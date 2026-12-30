@@ -1,9 +1,10 @@
+import type { PluralMessageKey } from "@/lib/i18n";
 import type { MessageKey } from "@/lib/messages.en";
 
 /**
  * French catalogue for layerling interface.
  */
-export const MESSAGES_FR: Partial<Record<MessageKey, string>> = {
+export const MESSAGES_FR: Partial<Record<MessageKey | PluralMessageKey, string>> = {
   "common.cancel": "Annuler",
   "common.save": "Enregistrer",
   "common.delete": "Supprimer",
