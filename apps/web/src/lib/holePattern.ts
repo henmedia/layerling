@@ -1851,7 +1851,9 @@ function perimeterRing(
     const region = new runtime.CrossSection([outer.map((point): [number, number] => [point.u, point.v])], "EvenOdd");
     made.push(region);
     // Round keeps a notch in the edge a smooth bend for the ring; the face's own corners stay corners.
-    const shrunk = inset > 0 ? region.offset(-inset, "Round", 2, 48) : region;
+    // Finer arcs on larger insets keep chord sag below `touching`'s 1e-3 mm slack so holes on inward corners stay.
+    const arcSegments = inset > 5e-4 ? Math.max(48, Math.ceil(Math.PI / (2 * Math.asin(Math.sqrt(5e-4 / (2 * inset)))))) : 48;
+    const shrunk = inset > 0 ? region.offset(-inset, "Round", 2, arcSegments) : region;
     if (shrunk !== region) made.push(shrunk);
     const simple = shrunk.simplify(1e-6);
     made.push(simple);
