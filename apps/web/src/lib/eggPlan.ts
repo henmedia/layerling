@@ -16,7 +16,9 @@
  * so the seam closes before the neck touches bottom. Neck and socket are the same outline, the gap apart all round.
  *
  * Both halves stand on their seam, the egg's round ends up: the shoulder between the neck and the seam is a cone, and so
- * are the steps inside. Only the ceiling inside the round ends is flatter than 45 degrees.
+ * are the steps inside. The ceiling inside the round ends is a cone too, unless that is switched off. The lower half
+ * stands on its neck, so the ring it closes with hangs over: in an egg with `eggV2` that ring is bevelled (eggSeamBevel).
+ * Eggs saved before keep a level ring, and a ceiling flatter than 45 degrees.
  *
  * It can also be cracked (eggCrack.ts): in one piece with a jagged groove round it, or broken along that line into two
  * plain shells, without a joint. Those lie as the halves do, both on their teeth.
@@ -591,7 +593,32 @@ export function eggPlan(fields: EggFields): EggPlan {
     biteLimit: clicks(parts) ? biteLimit : 0,
   };
   if (parts === "hinge") plan.hinge = eggHinge(radius);
+  // The bevel takes away the lower half's widest circle. It still stands at the edge of the frame, which stays as wide.
+  if (plan.supportFree) plan.lowerX += eggSeamBevel({ ...plan, joint: plan.joint }).radius - radius;
   return plan;
+}
+
+/**
+ * The bevel on the lower half's ring, where that half prints without supports (`eggV2`): from the mouth of the socket,
+ * where the two halves meet, down and out to the egg's outside, a little steeper than 45 degrees. Closed, it is a fine
+ * groove along the seam, as wide as the ring. How far below the seam it ends, and how far from the axis.
+ */
+export function eggSeamBevel({ radius, seam, lowerAxis, joint }: Pick<EggPlan, "radius" | "seam" | "lowerAxis"> & { joint: Pick<EggJoint, "mouth"> }) {
+  const depth = halve(0, seam, (down) => joint.mouth + down / EGG_SUPPORT_FREE_SLOPE >= ellipseRadius(radius, lowerAxis, down));
+  return { depth, radius: ellipseRadius(radius, lowerAxis, depth) };
+}
+
+/**
+ * The neck's outside from the seam up to where it is `inner` from the axis, heights from the seam. Bevelled it begins at
+ * the socket's mouth and goes on as steep as the bevel until it meets the shoulder, so nothing of the ring is level.
+ */
+export function eggNeckFoot(joint: EggJoint, inner: number): Array<{ x: number; z: number }> {
+  const { mouth, gap } = joint;
+  const foot = mouth - gap;
+  const shoulder = { x: inner, z: (foot - inner) / EGG_CONE_SLOPE };
+  const meets = gap / (1 / EGG_SUPPORT_FREE_SLOPE - EGG_CONE_SLOPE);
+  if (meets >= shoulder.z) return [{ x: mouth, z: 0 }, { x: inner, z: (mouth - inner) * EGG_SUPPORT_FREE_SLOPE }];
+  return [{ x: mouth, z: 0 }, { x: mouth - meets / EGG_SUPPORT_FREE_SLOPE, z: meets }, shoulder];
 }
 
 /** The egg's outside as eggCrack.ts takes it. */
@@ -943,6 +970,11 @@ const reversedArcs = (arcs: EggArc[]) => arcs.map((arc) => ({ ...arc, start: arc
 
 /** The outside of the lower half up to its seam, from the axis at the bottom. */
 function lowerOutside(plan: EggPlan): EggPiece[] {
+  if (plan.supportFree && plan.joint) {
+    const [arc] = eggOuterArcs(plan, "bottom", "seam");
+    const { depth } = eggSeamBevel({ ...plan, joint: plan.joint });
+    return [...(plan.baseRadius > 1e-9 ? [line(plan.baseRadius, 0)] : []), { ...arc, end: -angleAt(plan.lowerAxis, depth) }, line(plan.joint.mouth, plan.seam)];
+  }
   return [...(plan.baseRadius > 1e-9 ? [line(plan.baseRadius, 0)] : []), ...eggOuterArcs(plan, "bottom", "seam")];
 }
 
@@ -953,8 +985,10 @@ function lowerOutside(plan: EggPlan): EggPiece[] {
 export function eggLowerOutline(plan: EggPlan, bead = true): EggOutline {
   const joint: EggJoint = bead ? plan.joint! : { ...plan.joint!, bead: null };
   const hollow = eggLowerHollow(plan);
+  const neck = eggPlainWall(joint, joint.neck, joint.gap);
+  if (plan.supportFree) neck.splice(0, 2, ...eggNeckFoot(joint, joint.outer - joint.gap));
   return outlineOf({ x: 0, z: 0 }, lowerOutside(plan),
-    eggPlainWall(joint, joint.neck, joint.gap).map((point) => line(point.x, plan.seam + point.z)),
+    neck.map((point) => line(point.x, plan.seam + point.z)),
     [line(hollow.start.x, hollow.start.z)], hollow.pieces, [line(0, 0)]);
 }
 
@@ -990,20 +1024,21 @@ export const eggUpperOutline = (plan: EggPlan) => upperOutline(plan, eggPlainWal
 export function eggScrewSections(plan: EggPlan, core: number) {
   const joint = plan.joint!;
   const { seam } = plan;
-  const foot = joint.mouth - joint.gap;
+  const foot = plan.supportFree ? joint.mouth : joint.mouth - joint.gap;
   const tip = joint.outer - joint.gap - joint.depth - EGG_TIP_INSET;
   const root = joint.outer - joint.gap - joint.depth - core;
   const bore = joint.outer - joint.depth - core;
   const end = seam + joint.socket;
   const relief = joint.outer + EGG_RELIEF;
   const hollow = eggLowerHollow(plan);
-  const shoulder = seam + (foot - root) / EGG_CONE_SLOPE;
+  // From the seam up to the thread's root, then level to the axis.
+  const slant = plan.supportFree ? eggNeckFoot(joint, root) : [{ x: foot, z: 0 }, { x: root, z: (foot - root) / EGG_CONE_SLOPE }];
   return {
     foot, tip, relief,
     lower: outlineOf({ x: 0, z: 0 }, lowerOutside(plan), [line(foot, seam), line(tip, seam + joint.neck), line(hollow.start.x, hollow.start.z)], hollow.pieces, [line(0, 0)]),
     upper: upperOutline(plan, [{ x: joint.mouth, z: 0 }, { x: relief, z: joint.socket }]),
     /** The neck's shoulder, running in under the thread. */
-    shoulder: outlineOf({ x: 0, z: seam }, [line(foot, seam), line(root, shoulder), line(0, shoulder), line(0, seam)]),
+    shoulder: outlineOf({ x: 0, z: seam }, [...slant.map((point) => line(point.x, seam + point.z)), line(0, seam + slant[slant.length - 1].z), line(0, seam)]),
     /** What the neck's thread is trimmed to: the tip and its chamfer. */
     trim: outlineOf({ x: 0, z: seam - 1 }, [
       line(joint.outer + 1, seam - 1),

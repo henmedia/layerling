@@ -5,7 +5,7 @@ import { eggCrackCorners, eggCrackOn, eggCrackSlope, eggInset, eggRoundRadius, e
 import { EGG_HINGE_INSET, eggCatchShare, eggHingeInner, eggLowerKnuckle, eggTab, eggUpperKnuckle, type EggHingeSection } from "@/lib/eggHinge";
 import { eggHalfTransform, eggOpenWallCutterMesh, eggOpenWallPlan, type EggOpenWallCell } from "@/lib/eggOpenWall";
 import {
-  EGG_CONE_SLOPE, EGG_RUNOUT, EGG_TIP_INSET, eggArcPoint, eggBrokenCeilings, eggHasHalves, eggLowerOutline, eggPlan, eggRound, eggScrewSections, eggSides, eggThreadProfile, eggUpperOutline, eggWholeOutline,
+  EGG_CONE_SLOPE, EGG_RUNOUT, EGG_TIP_INSET, eggArcPoint, eggBrokenCeilings, eggHasHalves, eggLowerOutline, eggNeckFoot, eggPlan, eggRound, eggScrewSections, eggSides, eggThreadProfile, eggUpperOutline, eggWholeOutline, EGG_SUPPORT_FREE_SLOPE,
   type EggFields, type EggOutline, type EggPlan,
 } from "@/lib/eggPlan";
 import { freeManifold, loadedManifoldRuntime, noteManifoldFault, requestManifoldRuntime } from "@/lib/manifoldHandle";
@@ -63,15 +63,17 @@ function screwedLower(builder: Builder, angles: readonly number[], plan: EggPlan
   const { seam } = plan;
   const major = joint.outer - joint.gap;
   const minor = major - joint.depth;
-  const foot = joint.mouth - joint.gap;
+  const { foot, lower } = eggScrewSections(plan, 0);
+  const shoulder = joint.mouth - joint.gap;
+  const bevel = (y: number) => (plan.supportFree ? joint.mouth - (y - seam) / EGG_SUPPORT_FREE_SLOPE : 0);
   const limit = (y: number, radius: number) => Math.min(
-    Math.max(radius, foot - (y - seam) * EGG_CONE_SLOPE),
+    Math.max(radius, shoulder - (y - seam) * EGG_CONE_SLOPE, bevel(y)),
     minor - EGG_TIP_INSET + (seam + joint.neck - y) * EGG_CONE_SLOPE,
   );
-  const band = Math.max((foot - minor) / EGG_CONE_SLOPE, joint.tip) + joint.pitch / 2;
+  const band = Math.max(plan.supportFree ? eggNeckFoot(joint, minor).at(-1)!.z : (foot - minor) / EGG_CONE_SLOPE, joint.tip) + joint.pitch / 2;
   const { bottomEdge, topEdge } = threadWall(builder, angles, seam, seam + joint.neck, major, minor, joint.pitch, -1, false, limit, 6, band, eggThreadProfile(joint));
   // From the bottom's middle over the outside to the thread, and from its tip through the hollow to the floor.
-  const points = outlinePoints(eggScrewSections(plan, 0).lower, segments);
+  const points = outlinePoints(lower, segments);
   const at = points.findIndex((point) => Math.abs(point.x - foot) < 1e-7 && Math.abs(point.z - seam) < 1e-7);
   turnRun(builder, angles, points.slice(0, at + 1), undefined, bottomEdge);
   turnRun(builder, angles, points.slice(at + 1), topEdge);
@@ -100,7 +102,7 @@ const KNUCKLE_STEP = Math.PI / 12;
  * A knuckle or the tab as a closed body of its own that reaches into the shell, as the exact one does before it is joined:
  * a section across the hinge's axis, drawn along it, its inner edge following the round of the shell.
  */
-function hingePiece(builder: Builder, plan: EggPlan, section: EggHingeSection, from: number, to: number, side: 1 | -1, bore: number) {
+function hingePiece(builder: Builder, plan: EggPlan, section: EggHingeSection, from: number, to: number, side: 1 | -1, bore: number, inner: (z: number, y: number) => number) {
   const hinge = plan.hinge!;
   const around = (angle: number, radius: number) => ({ x: hinge.x + radius * Math.cos(angle), z: hinge.axis + radius * Math.sin(angle) });
   const rim = section.points.flatMap((point, index) => {
@@ -115,13 +117,12 @@ function hingePiece(builder: Builder, plan: EggPlan, section: EggHingeSection, f
   // Clockwise, as a hole is.
   const steps = Math.round((2 * Math.PI) / KNUCKLE_STEP);
   const hole = bore > 0 ? Array.from({ length: steps }, (_, step) => around((-2 * Math.PI * step) / steps, bore)) : [];
-  const round = eggInset(eggRound(plan), EGG_HINGE_INSET);
   const slices = 8;
   const { positions, indices } = builder;
   const rows = Array.from({ length: slices + 1 }, (_, slice) => {
     const y = from + ((to - from) * slice) / slices;
     const start = positions.length / 3;
-    for (const point of [...rim, ...hole] as typeof rim) positions.push(side * (point.inside ? eggHingeInner(round, point.z, y) : point.x), plan.seam + point.z, -y);
+    for (const point of [...rim, ...hole] as typeof rim) positions.push(side * (point.inside ? inner(point.z, y) : point.x), plan.seam + point.z, -y);
     return { start, y };
   });
   // Seen from the front of the section (from y below) its corners run counter-clockwise; before the egg it is mirrored.
@@ -136,7 +137,7 @@ function hingePiece(builder: Builder, plan: EggPlan, section: EggHingeSection, f
       }
     }
   }
-  const flat = (points: typeof rim, y: number) => points.map((point) => new THREE.Vector2(point.inside ? eggHingeInner(round, point.z, y) : point.x, point.z));
+  const flat = (points: typeof rim, y: number) => points.map((point) => new THREE.Vector2(point.inside ? inner(point.z, y) : point.x, point.z));
   for (const { start, y } of [rows[0], rows[slices]]) {
     for (const [a, b, c] of THREE.ShapeUtils.triangulateShape(flat(rim, y), hole.length ? [flat(hole, y)] : [])) {
       if (start === rows[0].start) face(start + a, start + b, start + c);
@@ -150,9 +151,13 @@ function hingePiece(builder: Builder, plan: EggPlan, section: EggHingeSection, f
 function hingePieces(builder: Builder, plan: EggPlan, half: "lower" | "upper", ends: number[]) {
   ends.push(builder.indices.length);
   const hinge = plan.hinge!;
+  const round = eggInset(eggRound(plan), EGG_HINGE_INSET);
+  // Under the bevel of the lower half's ring the shell begins further in.
+  const bevel = plan.supportFree && half === "lower" ? plan.joint!.mouth - EGG_HINGE_INSET : Infinity;
+  const inner = (z: number, y: number) => eggHingeInner(round, z, y, bevel - z / EGG_SUPPORT_FREE_SLOPE);
   const section = half === "lower" ? eggLowerKnuckle(hinge, plan.seam) : eggUpperKnuckle(hinge);
-  for (const knuckle of hinge.knuckles) if (knuckle.half === half) hingePiece(builder, plan, section, knuckle.from, knuckle.to, 1, half === "lower" ? hinge.tight : hinge.loose), ends.push(builder.indices.length);
-  if (half === "upper") hingePiece(builder, plan, eggTab(hinge), hinge.tab.from, hinge.tab.to, -1, 0), ends.push(builder.indices.length);
+  for (const knuckle of hinge.knuckles) if (knuckle.half === half) hingePiece(builder, plan, section, knuckle.from, knuckle.to, 1, half === "lower" ? hinge.tight : hinge.loose, inner), ends.push(builder.indices.length);
+  if (half === "upper") hingePiece(builder, plan, eggTab(hinge), hinge.tab.from, hinge.tab.to, -1, 0, inner), ends.push(builder.indices.length);
 }
 
 /**

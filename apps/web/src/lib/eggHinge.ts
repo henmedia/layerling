@@ -123,10 +123,10 @@ export function eggTab(hinge: EggHinge): EggHingeSection {
   return { points: [{ x: 0, z: 0, inside: true }, { x: reach, z: 0 }, { x: reach, z: TAB.edge }, { x: reach - TAB.out, z: top }, { x: 0, z: top, inside: true }], arcs: [] };
 }
 
-/** How far a point of the section lies from the egg's axis, `y` along the hinge: on the shell's inner line where it is inside. */
-export function eggHingeInner(round: EggRound, z: number, y: number) {
+/** How far a point of the section lies from the egg's axis, `y` along the hinge: on the shell's inner line where it is inside, no further out than `most`. */
+export function eggHingeInner(round: EggRound, z: number, y: number, most = Infinity) {
   const up = z / (z > 0 ? round.upperAxis : round.lowerAxis);
-  return Math.sqrt(Math.max(0, round.radius ** 2 * (1 - up ** 2) - y ** 2));
+  return Math.sqrt(Math.max(0, Math.min(round.radius ** 2 * (1 - up ** 2), most ** 2) - y ** 2));
 }
 
 /** How much of the ridge there is at this angle round the egg, 0 to 1; the hinge lies at angle 0, the front at half a turn. */
