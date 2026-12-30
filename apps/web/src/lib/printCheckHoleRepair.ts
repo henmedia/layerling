@@ -286,10 +286,13 @@ export function applyPrintCheckHoleRepair(
       uncloseableNames.push(name);
       continue;
     }
-    // For multicolor bundles, confirm no remaining open children were left uncloseable.
-    const stillOpen = repaired.shape.multicolor && repaired.shape.groupedShapes?.length
-      ? repaired.shape.groupedShapes.some((child) => child.importedMesh && printCheckOpenMeshes([child]).length > 0)
-      : printCheckOpenMeshes([repaired.shape]).length > 0;
+    // For multicolor bundles (including nested bundles), confirm no remaining open children were left uncloseable.
+    const hasOpenMeshInShape = (candidate: WorkplaneShape): boolean => (
+      candidate.multicolor && candidate.groupedShapes?.length
+        ? candidate.groupedShapes.some(hasOpenMeshInShape)
+        : Boolean(candidate.importedMesh && printCheckOpenMeshes([candidate]).length > 0)
+    );
+    const stillOpen = hasOpenMeshInShape(repaired.shape);
     if (stillOpen) {
       uncloseableNames.push(name);
       continue;
