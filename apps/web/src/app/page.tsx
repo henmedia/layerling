@@ -3935,6 +3935,7 @@ export default function Home() {
     newestRequestedRevision.set(projectId, revision);
     wakeWaitingProjectSaves(projectId);
     await settledProjectSaves(projectShapeSaveQueuesRef.current, projectId);
+    projectUnsavedSince.delete(projectId);
     return revision;
   }, []);
 
