@@ -824,7 +824,7 @@ Halvdeler og skall står side ved side, klare for utskrift; {{ui:inspector.separ
 
 ![Foran et egg i to halvdeler som skrus sammen, bak det et egg i ett stykke med en takkete sprekk, ved siden av innstillingene med bredde, høyde, deler og bredeste punkt.](shot:egg)
 
-På hule halvdeler og knuste skall skjærer {{ui:shell.openWall}} gjennomgående Voronoi-celler gjennom begge delene, mens skjøteringen, koblingen, hengselleddene, åpnetappen, en flat bunn og snorhullet forblir hele. {{ui:shell.openWallCell}}, {{ui:shell.openWallWeb}} og {{ui:shell.openWallShuffle}} styrer mønsteret; {{ui:shell.openWallSupportFree}} er på fra start og peker toppen av hver celle oppover i utskriftsretningen slik at veggene skrives ut uten støtte. Når {{ui:shell.openWall}} slås på, slås {{ui:prop.eggPointedCeiling}} av for jevn veggtykkelse helt ut i tuppene (du kan når som helst slå det på igjen; da skrives også innsiden nær tuppene ut uten støtte).
+På hule halvdeler og knuste skall skjærer {{ui:shell.openWall}} gjennomgående Voronoi-celler gjennom begge delene, mens skjøteringen, koblingen, hengselleddene, åpnetappen, en flat bunn og snorhullet forblir hele. {{ui:shell.openWallCell}}, {{ui:shell.openWallWeb}} og {{ui:shell.openWallShuffle}} styrer mønsteret; {{ui:shell.openWallSupportFree}} er på fra start og peker toppen av hver celle oppover i utskriftsretningen slik at cellene skrives ut uten støtte. Når {{ui:shell.openWall}} slås på, slås {{ui:prop.eggPointedCeiling}} av for jevn veggtykkelse helt ut i tuppene (du kan når som helst slå det på igjen; da skrives også innsiden nær tuppene ut uten støtte).
 
 ![Et hengslet egg med åpen Voronoi-vegg, begge halvdelene side om side klare til utskrift ved siden av innstillingene.](shot:egg-open-wall)
 

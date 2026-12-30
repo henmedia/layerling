@@ -3,6 +3,7 @@ import { createHash } from "node:crypto";
 import { strFromU8, strToU8, unzipSync, zipSync } from "fflate";
 import manifoldModule, { type ManifoldToplevel } from "manifold-3d";
 import { createEggGeometry } from "@/lib/eggGeometry";
+import { EGG_HINGE_REACH } from "@/lib/eggHinge";
 import { EGG_CONE_SLOPE, EGG_SUPPORT_FREE_SLOPE, eggArcPoint, eggCeilingNote, eggLowerHollow, eggNeckFoot, eggOpenWallPatch, eggPartsPatch, eggPlan, eggSeamBevel, eggUpperHollow, type EggFields } from "@/lib/eggPlan";
 import { editorHistoryEntry } from "@/lib/editorHistory";
 import { checkLayersOfSolid } from "@/lib/layerCheck";
@@ -10,6 +11,8 @@ import { exportLylProject, importLylProject } from "@/lib/lylProject";
 import { rememberManifoldRuntime } from "@/lib/manifoldHandle";
 import { MCP_SHAPE_SETTING_KEYS, mcpPulleySizePatch } from "@/lib/mcpShapeSettings";
 import { makeShapeFromAsset, sceneShape, toolbarShapeAssets } from "@/lib/shapeCatalog";
+import { overhangFigures } from "@/lib/overhangFigures";
+import { DEFAULT_OVERHANG_ANGLE } from "@/lib/overhangLimits";
 import { shapeDefaultsAsset, shapeDefaultsFromShape } from "@/lib/shapeDefaults";
 import { DEFAULT_SNAP_GRID, DEFAULT_WORKPLANE_WORKSPACE, normalizeWorkspaceSettings } from "@/lib/workplaneSettings";
 import { canonicalizeShape, cloneWorkplaneShapeTreeWithFreshIds, workplaneShapesEqual } from "@/lib/workplaneShapes";
@@ -154,11 +157,13 @@ describe("a new egg's halves and shells", () => {
     expect(solid.status()).toBe("NoError");
     return solid;
   }
-  /** The overhangs the layer check finds, without the ones a hinge's knuckles and a crack's teeth have by themselves. */
+  /** The overhangs the layer check finds, without the ones a hinge's knuckles (by where they are) and a crack's teeth (by their height) have by themselves. */
   function overhangs(fields: EggFields) {
     const solid = solidOf(fields);
-    const own = fields.eggParts === "hinge" ? 6 : fields.eggParts === "broken" ? 13 : 0;
-    const found = checkLayersOfSolid(runtime, solid, {}).findings.filter(({ kind, point }) => (kind === "overhang" || kind === "unsupported") && point[1] > own);
+    const plan = eggPlan(fields);
+    const teeth = plan.crack ? plan.crack.top - plan.crack.bottom + 1 : 0;
+    const knuckle = ([x]: readonly number[]) => plan.hinge !== null && [plan.lowerX, plan.upperX].some((at) => x > at + plan.joint!.bore && x < at + plan.radius + EGG_HINGE_REACH + 0.1 && (at === plan.upperX || x < plan.upperX - plan.radius));
+    const found = checkLayersOfSolid(runtime, solid, {}).findings.filter(({ kind, point }) => (kind === "overhang" || kind === "unsupported") && point[1] > teeth && !knuckle(point));
     solid.delete();
     return found.map(({ value, areaMm2, point }) => `${value.toFixed(0)} deg ${areaMm2.toFixed(1)} mm2 at ${point.map((at) => at.toFixed(1)).join()}`);
   }
@@ -173,6 +178,16 @@ describe("a new egg's halves and shells", () => {
     expect(overhangs(fields).length).toBeGreaterThan(0);
     expect(eggCeilingNote(eggPlan({ ...fields, eggV2: true }))).toBeNull();
     expect(eggCeilingNote(eggPlan(fields))).toBe("old");
+  });
+
+  it("have no overhang in the print check, but for a hinge's knuckles and the notches of a crack", { timeout: 60_000 }, () => {
+    const area = (shape: WorkplaneShape) => overhangFigures([shape], DEFAULT_OVERHANG_ANGLE).areaMm2;
+    for (const eggParts of ["screw", "slip", "click"] as const) {
+      expect(area(fresh({ eggParts })), eggParts).toBe(0);
+      expect(area(saved({ eggParts })), eggParts).toBeGreaterThan(1000);
+    }
+    expect(area(fresh({ eggParts: "hinge" }))).toBeLessThan(120);
+    expect(area(fresh({ eggParts: "broken" }))).toBeLessThan(120);
   });
 
   it.each(["screw", "hinge", "broken"] as const)("print without supports with an open wall and the pointed ceiling as well: %s", { timeout: 60_000 }, (eggParts) => {

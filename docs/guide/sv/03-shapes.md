@@ -824,7 +824,7 @@ Halvor och skal står bredvid varandra, klara att skriva ut; {{ui:inspector.sepa
 
 ![Längst fram ett ägg i två halvor som skruvas ihop, bakom det ett ägg i ett stycke med en taggig spricka, bredvid dem inställningarna med bredd, höjd, delar och bredaste punkt.](shot:egg)
 
-På ihåliga halvor och knäckta skal skär {{ui:shell.openWall}} genomgående Voronoiceller genom båda delarna samtidigt som fogringen, fästet, gångjärnslederna, fliken, en platt botten och snörhålet förblir hela. {{ui:shell.openWallCell}}, {{ui:shell.openWallWeb}} och {{ui:shell.openWallShuffle}} styr mönstret; {{ui:shell.openWallSupportFree}} är på från start och spetsar cellerna uppåt i utskriftsläget så att väggarna går att skriva ut utan stöd. När {{ui:shell.openWall}} slås på stängs {{ui:prop.eggPointedCeiling}} av för jämn väggtjocklek ända ut i spetsarna (du kan slå på det igen när du vill; då skrivs även insidan nära spetsarna ut utan stöd).
+På ihåliga halvor och knäckta skal skär {{ui:shell.openWall}} genomgående Voronoiceller genom båda delarna samtidigt som fogringen, fästet, gångjärnslederna, fliken, en platt botten och snörhålet förblir hela. {{ui:shell.openWallCell}}, {{ui:shell.openWallWeb}} och {{ui:shell.openWallShuffle}} styr mönstret; {{ui:shell.openWallSupportFree}} är på från start och spetsar cellerna uppåt i utskriftsläget så att cellerna går att skriva ut utan stöd. När {{ui:shell.openWall}} slås på stängs {{ui:prop.eggPointedCeiling}} av för jämn väggtjocklek ända ut i spetsarna (du kan slå på det igen när du vill; då skrivs även insidan nära spetsarna ut utan stöd).
 
 ![Ett gångjärnsägg med öppen Voronoivägg, båda halvorna bredvid varandra klara att skriva ut, intill inställningarna.](shot:egg-open-wall)
 
