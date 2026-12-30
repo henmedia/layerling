@@ -60,21 +60,21 @@ describe("Audit gp22-04: face-tool mutual exclusion in LayerlingEditor", () => {
     const hpIdx = src.indexOf("if (!holePatternTool) return;");
     expect(hpIdx).toBeGreaterThan(-1);
     const hpBlock = src.slice(hpIdx, hpIdx + 900);
-    for (const tool of ["lidTool", "moldTool", "cookieCutterTool", "adapterTool", "cableTool", "flexiTool", "cutOutTool", "punchTool"]) {
+    for (const tool of ["lidTool", "moldTool", "cookieCutterTool", "adapterTool", "cableTool", "flexiTool", "jigsawTool", "cutOutTool", "punchTool"]) {
       expect(hpBlock).toContain(tool);
     }
 
     const ftIdx = src.indexOf("if (!faceTool) return;");
     expect(ftIdx).toBeGreaterThan(-1);
     const ftBlock = src.slice(ftIdx, ftIdx + 900);
-    for (const tool of ["lidTool", "moldTool", "cookieCutterTool", "adapterTool", "cableTool", "flexiTool", "cutOutTool", "punchTool"]) {
+    for (const tool of ["lidTool", "moldTool", "cookieCutterTool", "adapterTool", "cableTool", "flexiTool", "jigsawTool", "cutOutTool", "punchTool"]) {
       expect(ftBlock).toContain(tool);
     }
 
     const sbIdx = src.indexOf("if (!stencilBridgeTool) return;");
     expect(sbIdx).toBeGreaterThan(-1);
     const sbBlock = src.slice(sbIdx, sbIdx + 950);
-    for (const tool of ["lidTool", "moldTool", "cookieCutterTool", "adapterTool", "cableTool", "flexiTool", "cutOutTool"]) {
+    for (const tool of ["lidTool", "moldTool", "cookieCutterTool", "adapterTool", "cableTool", "flexiTool", "jigsawTool", "cutOutTool"]) {
       expect(sbBlock).toContain(tool);
     }
   });
