@@ -1321,10 +1321,11 @@ function resizeShapeFromFrameHandleBox(
     if (signs.x) nextWidth = clampAxis(frame.xAxis, nextWidth);
     if (signs.z) nextDepth = clampAxis(frame.zAxis, nextDepth);
   }
+  let preScaledTurningKnob: Partial<WorkplaneShape> | null = null;
   if (isParametricTurningKnob(shape) && (signs.x || signs.z)) {
     if (!lying) {
       const fitted = uniformScale !== 1
-        ? turningKnobScaledPatch(shape, nextWidth / Math.max(MIN_SHAPE_SIZE, width), nextDepth / Math.max(MIN_SHAPE_SIZE, depth), uniformScale)
+        ? (preScaledTurningKnob = turningKnobScaledPatch(shape, nextWidth / Math.max(MIN_SHAPE_SIZE, width), nextDepth / Math.max(MIN_SHAPE_SIZE, depth), uniformScale))
         : turningKnobSizedPatch(shape, { ...(signs.x ? { width: nextWidth } : {}), ...(signs.z ? { depth: nextDepth } : {}) });
       if (typeof fitted.width === "number") nextWidth = fitted.width;
       if (typeof fitted.depth === "number") nextDepth = fitted.depth;
@@ -1338,7 +1339,7 @@ function resizeShapeFromFrameHandleBox(
         scales[ownX] = nextWidth / Math.max(MIN_SHAPE_SIZE, width);
         scales[ownZ] = nextDepth / Math.max(MIN_SHAPE_SIZE, depth);
         scales[ownY] = uniformScale;
-        fitted = turningKnobScaledPatch(shape, scales.width, scales.depth, scales.height);
+        fitted = preScaledTurningKnob = turningKnobScaledPatch(shape, scales.width, scales.depth, scales.height);
       } else {
         const wanted: Partial<WorkplaneShape> = {};
         if (ownX && signs.x) wanted[ownX] = nextWidth;
@@ -1605,11 +1606,12 @@ function resizeShapeFromFrameHandleBox(
       staysRoundWhenSized(shape),
       uniformScale !== 1,
       altKey,
+      preScaledTurningKnob,
     ));
   }
   const scaleX = nextWidth / Math.max(MIN_SHAPE_SIZE, width);
   const scaleZ = nextDepth / Math.max(MIN_SHAPE_SIZE, depth);
-  const proportionalFollow = uniformScale !== 1 ? keptProportionsPatch(shape, scaleX, scaleZ, uniformScale) : {};
+  const proportionalFollow = preScaledTurningKnob ?? (uniformScale !== 1 ? keptProportionsPatch(shape, scaleX, scaleZ, uniformScale) : {});
   if (shapeHasTaper(shape)) {
     const scaled = scaledHorizontalShapePatch(shape, scaleX, scaleZ);
     return anchorBuiltHorizontal(patchWithUniformHeightScale(shape, {
@@ -2721,6 +2723,8 @@ export function turnedItemScalePatch(
   proportional?: boolean,
   /** True for Alt / Grow from the centre: keep the body's centre on heightAnchor instead of predicting bottom from uniformScale. */
   centred = false,
+  /** Pre-clamped proportional patch already computed from the un-clamped drag ratios (turningKnob). */
+  preScaledPatch?: Partial<WorkplaneShape> | null,
 ): Partial<WorkplaneShape> {
   const turn = quaternionForShape(shape);
   const stretch = (own: THREE.Vector3) => {
@@ -2756,6 +2760,17 @@ export function turnedItemScalePatch(
   const eggScaled = isParametricEgg(shape) && (proportionalAll || (!frame.lying && innerFollow && Math.abs(uniformScale - 1) > 1e-9))
     ? eggScaledPatch(shape, proportionalAll ? widthScale : uniformScale)
     : null;
+  const innerPatch = preScaledPatch ?? (innerFollow ? keptProportionsPatch(shape, actualScaleX, actualScaleZ, actualScaleY) : {});
+  const rawPatch: Partial<WorkplaneShape> = {
+    ...scaledHorizontalShapePatch(shape, actualScaleX, actualScaleZ),
+    ...(height !== shape.height ? { height, ...boxFrameHeightFollowerPatch(shape, height) } : {}),
+    ...innerPatch,
+    x: center.x,
+    z: center.z,
+    elevation: center.y - (innerPatch.height ?? height) / 2,
+  };
+  const innerPreScaled = (shape.kind === "turningKnob" || shape.kind === "shelfConnector" || shape.kind === "pipeFitting" || shape.kind === "shapedCylinder")
+    && hasOwnParametricSetting(shape, innerPatch);
   const patch: Partial<WorkplaneShape> = eggScaled
     ? {
         ...eggScaled,
@@ -2763,14 +2778,9 @@ export function turnedItemScalePatch(
         z: center.z,
         elevation: center.y - (eggScaled.height ?? height) / 2,
       }
-    : pulleySizedPatch(shape, {
-        ...scaledHorizontalShapePatch(shape, actualScaleX, actualScaleZ),
-        ...(height !== shape.height ? { height, ...boxFrameHeightFollowerPatch(shape, height) } : {}),
-        ...(innerFollow ? keptProportionsPatch(shape, actualScaleX, actualScaleZ, actualScaleY) : {}),
-        x: center.x,
-        z: center.z,
-        elevation: center.y - height / 2,
-      });
+    : innerPreScaled
+      ? rawPatch
+      : pulleySizedPatch(shape, rawPatch);
   const axis = heightHoldAxis(frame);
   const bottomOf = (body: WorkplaneShape) => (axis.y === 1 ? worldBoxOfShapes([body]).min.y : measuredShapesExtent([body], axis, axis, axis, new THREE.Vector3()).min.x);
   const centerOf = (body: WorkplaneShape) => {
