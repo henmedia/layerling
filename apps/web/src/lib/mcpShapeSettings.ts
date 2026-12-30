@@ -12,6 +12,7 @@ import { GRIDFINITY_LABEL_OUTSIDE_KEYS, GRIDFINITY_LABEL_OUTSIDE_WIDTH_KEYS, GRI
 import { loftFrameSize, loftMeasuresPatch, loftShapePatch, loftStoredMeasures, type LoftMeasures } from "@/lib/loftGeometry";
 import { eggFootprint, eggFromSize, eggOpenWallPatch, eggPartsPatch, isParametricEgg, normalizeEggParts } from "@/lib/eggPlan";
 import { getPrinterPlay } from "@/lib/printerPlay";
+import { isParametricLatch, latchFromSize, normalizeLatchPart } from "@/lib/latchShape";
 import { normalizePulleyGroove, pulleySizedPatch } from "@/lib/pulleyGeometry";
 import { footprintFollowerPatch, worldBoxOfShapes } from "@/lib/scaleByPercent";
 import { heightPatchKeepingBase, shapeIsTurned } from "@/lib/rotationPivot";
@@ -418,6 +419,33 @@ export function mcpGridfinityListParams(params: Record<string, unknown>) {
     if (key in params && typeof params[key] !== "number") lists[key] = list(params[key]);
   }
   return lists;
+}
+
+/**
+ * Maps explicit MCP box dimensions (`width`, `depth`, `height`, `size`) on a parametric latch onto
+ * `latchWidth` / `latchSpacing` and the matching `latchBox`, matching typed fields, ruler and handles
+ * (`latchSizedPatch`), while letting explicit `latchWidth` / `latchSpacing` parameters win.
+ */
+export function mcpLatchSizePatch(
+  target: WorkplaneShape,
+  patch: Partial<WorkplaneShape>,
+  params: Record<string, unknown>,
+): Partial<WorkplaneShape> {
+  if (!isParametricLatch(target)) return {};
+  const { width, depth, height, size: _size, ...rest } = patch;
+  if (width === undefined && depth === undefined && height === undefined) return {};
+  const partChanged = rest.latchPart !== undefined && normalizeLatchPart(rest.latchPart) !== normalizeLatchPart(target.latchPart);
+  const asked = partChanged
+    ? { ...target, ...rest, width: undefined, depth: undefined, height: undefined }
+    : { ...target, ...rest };
+  const isClip = normalizeLatchPart(asked.latchPart) === "clip";
+  const widthAsked = params.latchWidth !== undefined;
+  const spacingAsked = params.latchSpacing !== undefined;
+  return latchFromSize(asked, {
+    width: (isClip ? spacingAsked : widthAsked) ? undefined : width,
+    depth,
+    height: (isClip ? widthAsked : spacingAsked) ? undefined : height,
+  });
 }
 
 /**
