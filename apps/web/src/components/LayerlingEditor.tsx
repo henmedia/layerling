@@ -9931,6 +9931,8 @@ export function LayerlingEditor({
       serverSaveStoppedRef.current = false;
       serverSavePendingRef.current = false;
       serverSaveFailuresRef.current = 0;
+      clearServerSaveSchedule();
+      cancelPendingNoteCommitRef.current();
       const nextAttachments = from.attachments ?? NO_ATTACHMENTS;
       if (attachmentsFingerprint(nextAttachments) !== attachmentsFingerprint(projectAttachmentsRef.current)) {
         projectAttachmentsRef.current = nextAttachments;
@@ -9990,9 +9992,10 @@ export function LayerlingEditor({
   useEffect(() => {
     if (projectInteractionActive || !localStateHeldRef.current) return;
     localStateHeldRef.current = false;
-    if (owedToPageRef.current || projectSyncTimerRef.current !== null || pendingProjectShapesRef.current !== null) return;
+    if (owedToPageRef.current || projectSyncTimerRef.current !== null || pendingProjectShapesRef.current !== null || pendingNoteValueRef.current?.current) return;
     // A value typed and taken as the field was left is not on its way to the page yet: it stays, the other tab's state does not go over it.
     if (projectShapesFingerprint(canonicalShapeList(shapesRef.current)) !== lastProjectShapesSyncRef.current) return;
+    if (lastProjectMetaEchoRef.current !== null && projectMetaFingerprint(notesRef.current, projectAttachmentsRef.current) !== lastProjectMetaEchoRef.current) return;
     setServerTakeRound((round) => round + 1);
   }, [projectInteractionActive]);
 
