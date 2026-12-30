@@ -483,9 +483,13 @@ describe("the colours of a large cut group with a painted part", () => {
     const inside = copiesOf(one, 10);
     const bundle = { ...group("bundle"), importedMesh: undefined, multicolor: undefined, groupOperation: "bundle", groupedShapes: [...inside, broken] } as unknown as WorkplaneShape;
     inside.slice(0, 8).forEach((shape) => getPartColoredMeshGeometry(shape));
-    expect(() => rebuildShapes(state, [bundle], [], edges)).toThrow("cannot be drawn");
+    // It stands there as a red wire box, and the drawing goes on (gp45-04).
+    const reported = vi.spyOn(console, "error").mockImplementation(() => {});
+    rebuildShapes(state, [bundle], [], edges);
+    expect(reported.mock.calls.map((call) => String(call[1]))).toEqual(["Error: cannot be drawn"]);
+    reported.mockRestore();
     await settled();
-    expect(state.shapeLayer.children).toHaveLength(0);
+    expect(state.shapeLayer.children.map((child) => Boolean(child.userData.brokenFallback))).toEqual([true]);
     expect(partColorJobsDone()).toBeNull();
     expect(partColorsDrawn(state)).toBeNull();
     rebuildShapes(state, [], [], edges);

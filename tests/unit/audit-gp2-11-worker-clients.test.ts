@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { BUILD_ID } from "@/lib/buildStamp";
 import { DEFAULT_VASE_SETTINGS } from "@/lib/vaseSettings";
 
 class FakeWorker {
@@ -110,6 +111,8 @@ describe("Audit gp2-11: worker client construction, postMessage, and stale-onmes
       (patch) => applied.push(patch),
     );
     const firstWorker = FakeWorker.instances[0];
+    // It has started (its first word is its build): one that never did is not tried again (gp45-04).
+    firstWorker.onmessage!(new MessageEvent("message", { data: { type: "build", build: BUILD_ID } }));
     // Drop first worker via error (triggers main-thread fallback).
     firstWorker.onerror!(new Event("error"));
     expect(applied).toHaveLength(1);
@@ -152,6 +155,8 @@ describe("Audit gp2-11: worker client construction, postMessage, and stale-onmes
     FakeWorker.throwOnConstruct = false;
     const first = textureSurfaceOffThread(new Float64Array(9), settings);
     const firstWorker = FakeWorker.instances[0];
+    // It has started (its first word is its build): one that never did is not tried again (gp45-04).
+    firstWorker.onmessage!(new MessageEvent("message", { data: { type: "build", build: BUILD_ID } }));
     firstWorker.onerror!(new Event("error"));
     await expect(first).rejects.toThrow("The surface texture worker stopped");
 
