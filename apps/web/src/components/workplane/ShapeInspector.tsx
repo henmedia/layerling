@@ -223,7 +223,7 @@ import { marbleTrackSettingsPatch } from "@/lib/marbleTrackEdit";
 import { houseRoofSettingsPatch, type HouseRoofHouseChange } from "@/lib/houseRoofEdit";
 import { LATTICE_TOWER_CHOICES, LATTICE_TOWER_LIMITS, LATTICE_TOWER_THIN, latticeTowerLayout, normalizeLatticeTowerNumber, type LatticeTowerChoiceKey, type LatticeTowerFields, type LatticeTowerNumberKey } from "@/lib/latticeTower";
 import { latticeTowerSettingsPatch } from "@/lib/latticeTowerEdit";
-import { DEFAULT_PANEL_SCALE_SHAFT_DIAMETER, DEFAULT_PANEL_SCALE_SLOT_WIDTH, PANEL_SCALE_LIMITS, PANEL_SCALE_TYPES, normalizePanelScaleNumber, panelScaleDialShowsNumbers, panelScaleLinearNumberSide, type PanelScaleFields, type PanelScaleNumberKey, type PanelScaleNumbers, type PanelScaleType } from "@/lib/panelScale";
+import { DEFAULT_PANEL_SCALE_SHAFT_DIAMETER, DEFAULT_PANEL_SCALE_SLOT_WIDTH, PANEL_SCALE_LIMITS, PANEL_SCALE_SIGNED_KEYS, PANEL_SCALE_TYPES, normalizePanelScaleNumber, panelScaleDialShowsNumbers, panelScaleLinearNumberSide, type PanelScaleFields, type PanelScaleNumberKey, type PanelScaleNumbers, type PanelScaleType } from "@/lib/panelScale";
 import { panelScaleSettingsPatch } from "@/lib/panelScaleEdit";
 import { panelScaleResolvedLayout } from "@/lib/panelScaleText";
 import { GRATING_PLATFORM_EDGES, GRATING_PLATFORM_LIMITS, GRATING_PLATFORM_OPENINGS, GRATING_PLATFORM_RAIL_KEY, gratingPlatformLayout, normalizeGratingPlatformBarsAlong, normalizeGratingPlatformGrating, normalizeGratingPlatformNumber, normalizeGratingPlatformOpening, type GratingPlatformFields, type GratingPlatformNumberKey, type GratingPlatformSwitchKey } from "@/lib/gratingPlatform";
@@ -1308,6 +1308,8 @@ type RangePropertyConfig = {
   value: number;
   min: number;
   max: number;
+  /** Lowest value accepted when typed, when wider than the slider's `min`. */
+  typedMin?: number;
   /** Highest value accepted when typed, when wider than the slider's `max`. */
   typedMax?: number;
   /** Highest value the reset arrow sets, where typing more is taken but changes another measure along (Discussion #3169). */
@@ -4190,6 +4192,7 @@ function getShapePropertiesWithAppLimits(
       value: settings[key],
       min,
       max,
+      typedMin: PANEL_SCALE_LIMITS[key].min,
       typedMax: PANEL_SCALE_LIMITS[key].max,
       step,
       hint,
@@ -18727,8 +18730,9 @@ function propertyFallback(property: ShapePropertyConfig, defaults?: PropertyDefa
   // A default the part has no room for changed nothing when the arrow was pressed, and the arrow stayed.
   if (property.startsWith === undefined) {
     if (typeof saved !== "number") return saved;
+    const floor = property.typedMin === undefined ? property.min : Math.min(property.min, property.typedMin);
     const ceiling = property.resetMax !== undefined ? property.resetMax : property.typedMax === undefined ? typedSizeCeiling(property.id, property.max) : Math.max(property.max, property.typedMax);
-    return Math.max(property.min, Math.min(saved, ceiling));
+    return Math.max(floor, Math.min(saved, ceiling));
   }
   const value = typeof saved === "number" ? saved : property.startsWith;
   return value < property.min ? undefined : Math.min(value, property.max);
@@ -19283,6 +19287,7 @@ export function RangeProperty({
   value,
   min,
   max,
+  typedMin,
   typedMax,
   step: explicitStep,
   stepFixed,
@@ -19335,14 +19340,16 @@ export function RangeProperty({
   const safeMax = Math.max(safeMin, Number.isFinite(max) ? max : safeMin);
   // A cylinder's diameter and a cone's radii too (drucktipps3d forum: a cylinder of 198 mm was cut to 160).
   const allowsAboveSliderMax = allowsTypedAboveSliderMax(id);
+  const minTyped = typedMin !== undefined ? Math.min(safeMin, typedMin) : safeMin;
   const maxTyped = typedMax !== undefined ? Math.max(safeMax, typedMax) : allowsAboveSliderMax ? Math.max(safeMax, POSITION_TYPED_LIMIT) : safeMax;
   const isLength = propertyUsesLengthUnit(id);
+  const keepFraction = isLength || PANEL_SCALE_SIGNED_KEYS.has(id as PanelScaleNumberKey);
   const accuracy = workspace.accuracy;
   // A position can be typed beyond the slider, on both sides (#425).
   const freePosition = id === "positionX" || id === "positionY" || id === "positionZ" || id === "pivotX" || id === "pivotY" || id === "pivotZ";
   // A turn goes round: 216 typed is the same turn as -144, and the wheel carries on past 180 (Discussion #1842).
   const fullTurn = id === "rotateX" || id === "rotateY" || id === "rotateZ";
-  const actualValue = freePosition && Number.isFinite(value) ? value : Math.max(safeMin, Number.isFinite(value) ? value : safeMin);
+  const actualValue = freePosition && Number.isFinite(value) ? value : Math.max(minTyped, Number.isFinite(value) ? value : safeMin);
   const controlValue = isLength ? millimetersToDisplay(actualValue, workspace) : actualValue;
   const controlMin = isLength ? millimetersToDisplay(safeMin, workspace) : safeMin;
   const controlMax = isLength ? millimetersToDisplay(safeMax, workspace) : safeMax;
@@ -19356,7 +19363,7 @@ export function RangeProperty({
   };
   const position = ((sliderValue - controlMin) / Math.max(Number.EPSILON, controlMax - controlMin)) * 100;
   const [editing, setEditing] = useState(false);
-  const [draft, setDraftState] = useState(ROTATION_PROPERTY_IDS.has(id) ? String(Number(controlValue.toFixed(2))) : formatPropertyNumber(controlValue, accuracy, controlStep, isLength));
+  const [draft, setDraftState] = useState(ROTATION_PROPERTY_IDS.has(id) ? String(Number(controlValue.toFixed(2))) : formatPropertyNumber(controlValue, accuracy, controlStep, keepFraction));
   // Kept in step with `draft` synchronously so rapid wheel/arrow steps and batched blur commits never read a stale render value.
   const draftRef = useRef(draft);
   const setDraft = (next: string) => {
@@ -19368,7 +19375,7 @@ export function RangeProperty({
   // An angle keeps two decimals (11.25 stays 11.25, #552); the other whole-step fields show whole numbers.
   const formatShown = (shown: number) => (unit === "in" && showsInchFractions(workspace)
     ? formatFractionalInches(shown)
-    : ROTATION_PROPERTY_IDS.has(id) ? String(Number(shown.toFixed(2))) : formatPropertyNumber(shown, accuracy, controlStep, isLength));
+    : ROTATION_PROPERTY_IDS.has(id) ? String(Number(shown.toFixed(2))) : formatPropertyNumber(shown, accuracy, controlStep, keepFraction));
   // A unit typed behind a number ("1 in") is read in the fields that hold a length.
   const readable = (text: string) => isLength ? lengthInputText(text, workspace) : text;
   const toModelValue = (nextValue: number) => isLength ? displayToMillimeters(nextValue, workspace) : nextValue;
@@ -19408,7 +19415,7 @@ export function RangeProperty({
     // The formula rides along with the value it set, in the same change; a plain number clears it.
     onFormula?.(formulaToRemember(currentDraft));
     // A size typed beyond the slider stops where a typed position does (100 m, #425): only a guard against a typo such as 1e9.
-    onChange(fullTurn ? signedDegrees(nextModelValue) : freePosition ? clamp(nextModelValue, -POSITION_TYPED_LIMIT, POSITION_TYPED_LIMIT) : clamp(nextModelValue, safeMin, maxTyped));
+    onChange(fullTurn ? signedDegrees(nextModelValue) : freePosition ? clamp(nextModelValue, -POSITION_TYPED_LIMIT, POSITION_TYPED_LIMIT) : clamp(nextModelValue, minTyped, maxTyped));
     onFormula?.(undefined);
     openedWithRef.current = currentDraft;
     return true;
@@ -19439,17 +19446,18 @@ export function RangeProperty({
   // The wheel stops at the field's lower limit, also for the figure shown: it went on below it, into negative sizes, which the body
   // then kept at the limit and the field showed again as 0.01 only when it was left (#576, prmod3d). Returns the figure to show.
   const setSteppedValue = (turned: number, from: number) => {
-    const next = fullTurn ? signedDegrees(turned) : freePosition ? turned : Math.max(acrossGap(turned, from), controlMin);
+    const next = fullTurn ? signedDegrees(turned) : freePosition ? turned : Math.max(acrossGap(turned, from), controlTypedMin);
     const nextModelValue = toModelValue(next);
-    const clampedModel = freePosition ? clamp(nextModelValue, -POSITION_TYPED_LIMIT, POSITION_TYPED_LIMIT) : clamp(nextModelValue, safeMin, maxTyped);
+    const clampedModel = freePosition ? clamp(nextModelValue, -POSITION_TYPED_LIMIT, POSITION_TYPED_LIMIT) : clamp(nextModelValue, minTyped, maxTyped);
     onChange(clampedModel);
     const clampedControl = isLength ? millimetersToDisplay(clampedModel, workspace) : clampedModel;
     return formatShown(clampedControl);
   };
   // Step buttons (− and +, Discussion #3209): shared hold hook with repeat, acceleration, and single undo step.
+  const controlTypedMin = isLength ? millimetersToDisplay(minTyped, workspace) : minTyped;
   const controlTypedMax = isLength ? millimetersToDisplay(maxTyped, workspace) : maxTyped;
   const controlPosLimit = isLength ? millimetersToDisplay(POSITION_TYPED_LIMIT, workspace) : POSITION_TYPED_LIMIT;
-  const stepLowerLimit = fullTurn ? -Infinity : freePosition ? -controlPosLimit : controlMin;
+  const stepLowerLimit = fullTurn ? -Infinity : freePosition ? -controlPosLimit : controlTypedMin;
   const stepUpperLimit = fullTurn ? Infinity : freePosition ? controlPosLimit : controlTypedMax;
   const readStepStart = () => {
     if (disabled) return { ok: false as const, value: Number.NaN, canDecrease: false, canIncrease: false };
@@ -19510,12 +19518,12 @@ export function RangeProperty({
         ? signedDegrees(turned)
         : freePosition
           ? clamp(turned, -controlPosLimit, controlPosLimit)
-          : clamp(Math.max(acrossGap(turned, from), controlMin), controlMin, controlTypedMax);
+          : clamp(Math.max(acrossGap(turned, from), controlTypedMin), controlTypedMin, controlTypedMax);
       const nextModel = fullTurn
         ? signedDegrees(turned)
         : freePosition
           ? clamp(toModelValue(turned), -POSITION_TYPED_LIMIT, POSITION_TYPED_LIMIT)
-          : clamp(toModelValue(Math.max(acrossGap(turned, from), controlMin)), safeMin, maxTyped);
+          : clamp(toModelValue(Math.max(acrossGap(turned, from), controlTypedMin)), minTyped, maxTyped);
       const atLimit = !fullTurn && (direction < 0 ? nextDisplay <= stepLowerLimit + STEP_LIMIT_EPS : nextDisplay >= stepUpperLimit - STEP_LIMIT_EPS);
       return { nextDisplay, nextModel, atLimit };
     },

@@ -2958,6 +2958,8 @@ export function cadModifierEnclosureForShape(shape: WorkplaneShape, { forStep = 
     // Panel scale (Discussion #2731): ticks, optional circular arc and font Bezier glyph loops extruded to height.
     const layout = panelScaleResolvedLayout(shape, height);
     const glyphs = panelScaleGlyphLoops(layout);
+    // Without loaded fonts, glyph loops are empty: refuse exact build rather than silently dropping all numbers.
+    if (layout.labels.length > 0 && glyphs.length === 0) return null;
     const totalSolids = (layout.arc ? 1 : layout.ticks.length) + glyphs.length;
     if (totalSolids === 0 || totalSolids > PANEL_SCALE_EXACT_MAX_SOLIDS) return null;
     const stretch: [number, number, number] = [width / layout.width, 1, depth / layout.depth];

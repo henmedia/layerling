@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
+import { cadModifierEnclosureForShape } from "@/lib/cadProfileExtrusion";
 import { panelScaleLayout, type Point2D } from "@/lib/panelScale";
+import { makeShapeFromAsset, toolbarShapeAssets } from "@/lib/shapeCatalog";
+import { textFontsLoaded } from "@/lib/textFonts";
+import type { WorkplaneShape } from "@/types/layerling";
 
 function polyDistance2D(a: readonly Point2D[], b: readonly Point2D[]): number {
   const axes: Point2D[] = [];
@@ -83,5 +87,15 @@ describe("GP48-02 panelScale near-360° labels and end-tick separation", () => {
     // Ordinary 270° and 360° dials remain completely unchanged.
     expect(panelScaleLayout({ panelScaleType: "dial", panelScaleDiameter: 24, panelScaleAngle: 270, panelScaleSteps: 10 }).ticks).toHaveLength(21);
     expect(panelScaleLayout({ panelScaleType: "dial", panelScaleDiameter: 24, panelScaleAngle: 360, panelScaleSteps: 12 }).ticks).toHaveLength(24);
+  });
+
+  it("refuses exact CAD enclosure when a numbered panel scale is requested before fonts load", () => {
+    // Unit environment starts with textFontsLoaded() === false unless explicitly loaded.
+    expect(textFontsLoaded()).toBe(false);
+    const asset = toolbarShapeAssets.find((entry) => entry.kind === "panelScale")!;
+    const numbered = makeShapeFromAsset(asset) as WorkplaneShape;
+    expect(cadModifierEnclosureForShape(numbered)).toBeNull();
+    const unnumbered = { ...makeShapeFromAsset(asset), panelScaleNumbers: "none" } as WorkplaneShape;
+    expect(cadModifierEnclosureForShape(unnumbered)).not.toBeNull();
   });
 });

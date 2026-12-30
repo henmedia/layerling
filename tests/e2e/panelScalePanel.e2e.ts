@@ -98,4 +98,29 @@ describe("Panel scale inspector panel (Discussion #2731)", () => {
     });
     expect(onPanelScaleHole).toHaveBeenCalledWith(2);
   });
+
+  it("preserves negative values below -100 and decimals in panelScaleFrom and panelScaleTo", () => {
+    const { container: el, onUpdate } = mountInspector(makeScale({ panelScaleFrom: -250, panelScaleTo: 2.5 }));
+    const inputByLabel = (text: string) => {
+      const label = Array.from(el.querySelectorAll<HTMLLabelElement>("label")).find((l) => l.textContent?.trim() === text);
+      return label?.htmlFor ? el.querySelector<HTMLInputElement>(`#${CSS.escape(label.htmlFor)}`) : null;
+    };
+    const fromInput = inputByLabel("First value")!;
+    const toInput = inputByLabel("Last value")!;
+    expect(fromInput).not.toBeNull();
+    expect(toInput).not.toBeNull();
+    expect(fromInput.value).toBe("-250");
+    expect(Number(toInput.value)).toBe(2.5);
+
+    // Typing -500 must not clamp to the slider min (-100).
+    const nativeSetter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!;
+    act(() => {
+      fromInput.focus();
+      nativeSetter.call(fromInput, "-500");
+      fromInput.dispatchEvent(new Event("input", { bubbles: true }));
+      fromInput.blur();
+    });
+    expect(onUpdate).toHaveBeenCalled();
+    expect(onUpdate.mock.calls.at(-1)?.[0]).toMatchObject({ panelScaleFrom: -500 });
+  });
 });
