@@ -85,8 +85,11 @@ export function innerMeasuresScaledPatch(shape: WorkplaneShape, scaleX: number, 
 /** What follows beside its box when a body built from its settings is dragged or typed larger with its proportions kept. */
 export function keptProportionsPatch(shape: WorkplaneShape, scaleX: number, scaleZ = scaleX, scaleHeight = scaleX): Partial<WorkplaneShape> {
   const plain = !shape.importedMesh && !shape.cadBrep && !shape.groupedShapes?.length;
+  const uniform = Math.abs(scaleX - scaleZ) <= 1e-6 * Math.max(1, scaleX, scaleZ)
+    && Math.abs(scaleX - scaleHeight) <= 1e-6 * Math.max(1, scaleX, scaleHeight);
   return {
     ...(scaledSlopePatch(shape, { x: scaleX, z: scaleZ, height: scaleHeight }) ?? {}),
+    ...(plain && uniform && shape.kind === "cagedLadder" ? cagedLadderScaledPatch(shape, scaleHeight) : {}),
     ...(plain ? innerMeasuresScaledPatch(shape, scaleX, scaleZ, scaleHeight) : {}),
   };
 }
