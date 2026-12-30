@@ -1232,6 +1232,10 @@ const tapeShapeEdgePaths = new WeakMap<WorkplaneShape, THREE.Vector3[][]>();
 
 /** Up to here the edges of a mesh are worked out when its body changes; a finer one is left to the check of before. */
 const TAPE_FOLLOW_MAX_TRIANGLES = 30_000;
+/** Fewer for one that keeps its bands: it changes at every step of a drag, a hollowed one only once it is hollowed again. */
+const TAPE_FOLLOW_MAX_TRIANGLES_EACH_STEP = 4_000;
+/** The same for the number of its edges. */
+const TAPE_FOLLOW_MAX_EDGES = 3_000;
 
 /**
  * A body of a mesh whose walls, fillets or chamfers keep their measure when its size changes (Discussion #3234): a hollowed
@@ -1239,8 +1243,9 @@ const TAPE_FOLLOW_MAX_TRIANGLES = 30_000;
  * parts of its size. One that is tapered or twisted on top of that is left out.
  */
 function keepsMeasuresInMesh(shape: WorkplaneShape) {
-  return Boolean(shape.edgeTreatmentHistory?.length || preservesEdgeTreatmentSize(shape))
-    && (shape.importedMesh?.positions.length ?? 0) / 9 <= TAPE_FOLLOW_MAX_TRIANGLES
+  const banded = preservesEdgeTreatmentSize(shape);
+  return Boolean(shape.edgeTreatmentHistory?.length || banded)
+    && (shape.importedMesh?.positions.length ?? 0) / 9 <= (banded ? TAPE_FOLLOW_MAX_TRIANGLES_EACH_STEP : TAPE_FOLLOW_MAX_TRIANGLES)
     && !shapeHasShapeDeform(shape);
 }
 
@@ -1253,7 +1258,7 @@ function edgesOfMeshBody(shape: WorkplaneShape): THREE.Vector3[][] {
   const paths = tapeWorldPaths(new THREE.LineSegments(edges), edges.getAttribute("position"));
   geometry.dispose();
   edges.dispose();
-  return paths;
+  return paths.length <= TAPE_FOLLOW_MAX_EDGES ? paths : [];
 }
 
 /**

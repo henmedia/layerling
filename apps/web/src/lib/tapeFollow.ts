@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { circleOfEdgePoints, pointOnCircle } from "@/lib/tapeCircle";
 
 /**
  * Where the corners and edges of a body went when its size or one of its settings changed (Discussion #3165). A
@@ -14,6 +15,9 @@ import * as THREE from "three";
 export type TapeEdgePaths = ReadonlyArray<readonly THREE.Vector3[]>;
 
 const AXES = ["x", "y", "z"] as const;
+
+/** How many corners may be walked in all to find the parts of a body again: a moment's work, and some megabytes. */
+const MOST_CORNERS_WALKED = 100_000;
 
 /** Below this part of its length an edge does not run along an axis at all. */
 const LEVEL = 1e-3;
@@ -181,11 +185,14 @@ function walkOpenEdges(before: TapeEdgePaths, after: TapeEdgePaths, closedBefore
     return went.size === part.length && found.size === edges.size && reached.size === edges.size ? found : null;
   };
 
+  const alike = (corner: number) => byLook.get(old[corner].look)?.length ?? 0;
+  const startOf = (corners: number[]) => corners.reduce((best, corner) => (alike(corner) < alike(best) ? corner : best));
+  // Every part is laid on every other of its form: with thousands of one form, as in a perforated wall, that is too much.
+  if (oldParts.reduce((sum, corners) => sum + corners.length * alike(startOf(corners)), 0) > MOST_CORNERS_WALKED) return false;
   const groups = new Map<string, Array<{ part: number; onto: Map<number, Map<number, Partner>> }>>();
   for (let part = 0; part < oldParts.length; part += 1) {
     const corners = oldParts[part];
-    const alike = (corner: number) => byLook.get(old[corner].look)?.length ?? 0;
-    const from = corners.reduce((best, corner) => (alike(corner) < alike(best) ? corner : best));
+    const from = startOf(corners);
     const onto = new Map<number, Map<number, Partner>>();
     for (const corner of byLook.get(old[from].look) ?? []) {
       if (newParts[partOf[corner]].length !== corners.length) continue;
@@ -318,9 +325,21 @@ export function matchTapeEdges(before: TapeEdgePaths, after: TapeEdgePaths): Tap
     });
     return best as { index: number; hit: ReturnType<typeof nearestOnPath> } | null;
   };
+  const circles = new Map<readonly THREE.Vector3[], ReturnType<typeof circleOfEdgePoints>>();
+  const circleOf = (path: readonly THREE.Vector3[]) => {
+    if (!circles.has(path)) circles.set(path, circleOfEdgePoints(path));
+    return circles.get(path)!;
+  };
+  const onTrueCircle = (index: number, place: THREE.Vector3) => {
+    const circle = closed[index] ? circleOf(before[index]) : null;
+    return Boolean(circle && pointOnCircle(circle, place).distanceTo(place) <= reach);
+  };
   const moveOn = (index: number, place: THREE.Vector3, along: number, total: number) => {
     const to = became[index];
     if (!closed[index]) return pointAlong(to, total > 0 ? (along / total) * nearestOnPath(to, to[0]).total : 0);
+    // On a circle the tape measure puts its points on the true one, a little outside the drawn sides, and there they stay.
+    const [round, rounded] = [circleOf(before[index]), circleOf(to)];
+    if (round && rounded) return rounded.center.clone().addScaledVector(place.clone().sub(round.center), rounded.radius / round.radius);
     // A closed edge begins anywhere: the place goes where the box round the edge takes it, and onto the edge from there.
     const from = new THREE.Box3().setFromPoints(before[index] as THREE.Vector3[]);
     const into = new THREE.Box3().setFromPoints(to as THREE.Vector3[]);
@@ -342,7 +361,7 @@ export function matchTapeEdges(before: TapeEdgePaths, after: TapeEdgePaths): Tap
         }
       }
       const found = nearestEdge(place);
-      return found && found.hit.off <= reach ? moveOn(found.index, place, found.hit.along, found.hit.total) : null;
+      return found && (found.hit.off <= reach || onTrueCircle(found.index, place)) ? moveOn(found.index, place, found.hit.along, found.hit.total) : null;
     },
     edge(points) {
       if (points.length < 2) return null;

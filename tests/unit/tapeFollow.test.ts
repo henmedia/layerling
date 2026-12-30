@@ -58,6 +58,9 @@ function follow(model: TapeModel, before: WorkplaneShape[], after: WorkplaneShap
   };
 }
 
+/** Three places, without the minus of a nought that is a rounding below zero. */
+const inThousandths = (value: number) => (Math.round(value * 1000) / 1000 + 0).toFixed(3);
+
 /** The corners of a body on its front, as they are drawn. */
 const frontCorners = (shape: WorkplaneShape) => tapeEdgesOfShape(shape)
   .flatMap((path) => [path[0], path[path.length - 1]])
@@ -120,8 +123,8 @@ describe("a measurement goes with the corner it was put on when the body changes
     for (const after of [scaled(before, 1.1, 1.1), { ...before, width: 33 }, { ...before, height: 34 }, { ...before, depth: 90 }]) {
       const match = matchTapeEdges(tapeEdgesOfShape(before), tapeEdgesOfShape(after));
       expect(match).not.toBeNull();
-      const wanted = new Set(frontCorners(after).map((point) => `${point.x.toFixed(3)},${point.y.toFixed(3)}`));
-      const found = new Set(frontCorners(before).map((point) => match!.point(point, true)!).map((point) => `${point.x.toFixed(3)},${point.y.toFixed(3)}`));
+      const wanted = new Set(frontCorners(after).map((point) => `${inThousandths(point.x)},${inThousandths(point.y)}`));
+      const found = new Set(frontCorners(before).map((point) => match!.point(point, true)!).map((point) => `${inThousandths(point.x)},${inThousandths(point.y)}`));
       expect(found).toEqual(wanted);
     }
   });
@@ -348,6 +351,16 @@ describe("a measurement inside a hollowed body goes along (Discussion #3234)", (
     const there = follow(measured(before, ...floor(before, 2)), [before], [after]);
     expect(there.moved).toBe(2);
     expect(lengths(there.model, [after])[0]).toBeCloseTo(76, 3);
+  });
+
+  it("gives no answer for a wall of hundreds of pockets of one form, instead of running out of memory", () => {
+    const cube = (x: number, size: number) => {
+      const corners = [0, 1, 2, 3, 4, 5, 6, 7].map((n) => new THREE.Vector3(x + (n & 1) * size, (n >> 1 & 1) * size, (n >> 2) * size));
+      return [[0, 1], [2, 3], [4, 5], [6, 7], [0, 2], [1, 3], [4, 6], [5, 7], [0, 4], [1, 5], [2, 6], [3, 7]].map(([a, b]) => [corners[a], corners[b]]);
+    };
+    const row = (count: number, size: number) => Array.from({ length: count }, (_, index) => cube(index * 5, size)).flat();
+    expect(matchTapeEdges(row(20, 2), row(20, 3))).not.toBeNull();
+    expect(matchTapeEdges(row(2000, 2), row(2000, 3))).toBeNull();
   });
 
   it("knows no edges of an imported mesh, which is only stretched", () => {
