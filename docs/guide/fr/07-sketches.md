@@ -373,7 +373,7 @@ Les congés et les chanfreins sur les arêtes disparaissent lorsque le corps est
 
 ## Murs inclinés, pour les tampons
 
-Une esquisse extrudée comporte des parois verticales. Un tampon, une matrice de gaufrage ou un poinçon doivent être inclinés, à l'extérieur comme à l'intérieur, avec la même épaisseur de paroi sur toute la longueur. Layerling n'a pas d'angle de dépouille pour une extrusion, mais pour des contours simples, {{ui:inspector.taper}} vous y amène. Une méthode qui fonctionne :
+Une esquisse extrudée comporte des parois verticales. Un tampon, une matrice de gaufrage ou un poinçon doivent être inclinés, à l'extérieur comme à l'intérieur, avec la même épaisseur de paroi sur toute la longueur. layerling n'a pas d'angle de dépouille pour une extrusion, mais pour des contours simples, {{ui:inspector.taper}} vous y amène. Une méthode qui fonctionne :
 
 1. Dessinez le contour avec le trou dont il a besoin et faites-en un corps. Dupliquez le corps ([[Ctrl]]+[[D]]).
 2. Sur le premier corps, activez {{ui:prop.sketchSilhouette}} pour que le trou soit rempli et donnez-lui un fond plus large que le haut avec {{ui:inspector.taper}}.

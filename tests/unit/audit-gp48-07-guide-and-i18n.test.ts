@@ -29,4 +29,47 @@ describe("audit gp48-07: guide 07-sketches shortcuts, DE panelScale cutout wordi
     expect(line).not.toContain("mittig zur Skala");
     expect(line).toContain("ausgerichtet");
   });
+
+  it("writes layerling in lower case in guide and README prose across all 28 languages", () => {
+    for (const lang of LANGUAGES) {
+      const ch04 = readFileSync(join(GUIDE, lang, "04-select-and-arrange.md"), "utf8");
+      expect(ch04, `${lang}/04-select-and-arrange.md`).not.toMatch(/\bLayerling\w*/);
+    }
+    for (const rel of [
+      "docs/guide/en/03-shapes.md",
+      "docs/guide/en/06-edges-and-hollowing.md",
+      "docs/guide/en/07-sketches.md",
+      "docs/guide/en/11-printing.md",
+      "docs/guide/cs/01-getting-started.md",
+      "docs/guide/cs/05-solids-and-holes.md",
+      "docs/guide/sl/02-view-and-workplane.md",
+    ]) {
+      const text = readFileSync(join(ROOT, rel), "utf8");
+      const without3dx = text.split(/\r?\n/).filter((line) => !line.includes("3DxWare")).join("\n");
+      expect(without3dx, rel).not.toMatch(/\bLayerling\w*/);
+    }
+    const readme = readFileSync(join(ROOT, "README.md"), "utf8");
+    expect(readme).not.toContain("before Layerling's scripts");
+  });
+
+  it("uses informal tu consistently in new European Portuguese (pt-pt) hover hints", () => {
+    const pt = readFileSync(join(ROOT, "apps/web/src/lib/messages.pt-pt.ts"), "utf8");
+    for (const key of [
+      "workspace.shadowStrengthHint",
+      "workspace.shadowSoftnessHint",
+      "workspace.lightAzimuthHint",
+      "workspace.zoomSpeedHint",
+      "lid.gapHint",
+      "scalePercent.scalePresetsHint",
+      "supportRib.layerHeightHint",
+      "export.png.plateHint",
+      "favorites.floatHint",
+      "workspace.startInPerspectiveHint",
+      "workspace.showShadowsHint",
+      "bellEnd.endBendLockedHint",
+    ]) {
+      const line = pt.split(/\r?\n/).find((l) => l.includes(`"${key}":`)) ?? "";
+      expect(line, `pt-pt ${key} must not use formal você`).not.toMatch(/\b(?:Faça|Aumente|suas|Escolha|seu|desative|Desative|Pode)\b/);
+    }
+  });
 });

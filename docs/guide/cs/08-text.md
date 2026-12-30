@@ -51,7 +51,7 @@ Arabština, perština, urdština a hebrejština se píší zprava doleva. První
 
 | Prohlížeč | Soubor písma | Nainstalované písmo |
 | --- | --- | --- |
-| Chrome a Edge na počítači včetně nainstalovaného Layerlingu | ano | ano, po udělení přístupu |
+| Chrome a Edge na počítači včetně nainstalovaného layerlingu | ano | ano, po udělení přístupu |
 | Firefox | ano | ne |
 | Safari na Macu | ano | ne |
 | Tablet a telefon | ano, ze souborů zařízení | ne |
@@ -75,7 +75,7 @@ Takže:
 - **Projekt se všude zobrazí správně**, i bez nainstalovaného písma. Texty lze přesouvat, otáčet, měnit velikost i zaoblovat.
 - **Nové znaky potřebují písmo.** Pokud někdo zadá znak, jehož obrys projekt neobsahuje, použije se Sans. V {{ui:prop.font}} je písmo označené {{ui:font.fromDesign}}. Přidání původního souboru obnoví všechny znaky.
 - **Exporty přenášejí geometrii.** STL, 3MF, OBJ, STEP a SVG obsahují tělesa či obrysy, nikoli písmo.
-- **Starší verze Layerlingu** vlastní písma neznají a takový text zobrazují v Multilanguage.
+- **Starší verze layerlingu** vlastní písma neznají a takový text zobrazují v Multilanguage.
 
 **Licence:** Písmo je autorské dílo a jeho licence určuje povolené použití. Vložené obrysy jednotlivých znaků se přenášejí podobně jako v PDF a většina licencí to umožňuje. Návrh vždy nese A až Z a a až z, kdežto PDF obvykle jen použité znaky. Některá komerční písma ale zakazují i sdílení jednotlivých znaků. Před zveřejněním projektu licenci ověřte. Volná písma, například z Google Fonts převážně pod SIL Open Font License, takové předávání běžně umožňují. Samotný výtisk či STL už obsahuje pouze geometrii, nikoli soubor písma.
 

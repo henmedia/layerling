@@ -3,17 +3,17 @@ title: Začínáme
 summary: Od prázdné plochy k prvnímu dílu pro 3D tiskárnu za pět minut, bez účtu a instalace.
 ---
 
-Layerling je modelovací program pro 3D tisk, který běží přímo v prohlížeči. Díly sestavujete z jednoduchých tvarů, vytváříte v nich otvory, zaoblujete hrany a výsledek předáte sliceru. Není potřeba nic instalovat ani se registrovat. Vaše modely zůstávají na vašem počítači.
+layerling je modelovací program pro 3D tisk, který běží přímo v prohlížeči. Díly sestavujete z jednoduchých tvarů, vytváříte v nich otvory, zaoblujete hrany a výsledek předáte sliceru. Není potřeba nic instalovat ani se registrovat. Vaše modely zůstávají na vašem počítači.
 
-![Úvodní stránka Layerlingu: nahoře vytvoření nového projektu, pod ním uložené projekty a stručný průvodce.](shot:start-page)
+![Úvodní stránka layerlingu: nahoře vytvoření nového projektu, pod ním uložené projekty a stručný průvodce.](shot:start-page)
 
 ## Vytvoření projektu
 
 Otevřete [layerling.com](https://layerling.com/) a na úvodní stránce klikněte na {{ui:dashboard.createDesign}}. Editor otevře prázdnou pracovní rovinu, tedy podložku s mřížkou, na které budete modelovat.
 
-Máte-li soubor, ve kterém chcete pokračovat, zvolte {{ui:dashboard.importGeometry}}. Otevřít lze projekty Layerlingu (`.lyl`) i soubory STL, OBJ, 3MF, STEP, SVG, DXF, PNG nebo JPG. Soubor můžete také přetáhnout ze správce souborů na úvodní stránku.
+Máte-li soubor, ve kterém chcete pokračovat, zvolte {{ui:dashboard.importGeometry}}. Otevřít lze projekty layerlingu (`.lyl`) i soubory STL, OBJ, 3MF, STEP, SVG, DXF, PNG nebo JPG. Soubor můžete také přetáhnout ze správce souborů na úvodní stránku.
 
-Všechny projekty se později zobrazují na úvodní stránce s náhledem. Uchovávají se v úložišti prohlížeče a ukládají automaticky po každé změně, proto zde není tlačítko pro ukládání. **Layerling nenese odpovědnost za projekty uložené v prohlížeči.** Prohlížeč může selhat nebo jeho aktualizace může způsobit potíže, proto si projekty čas od času zálohujte tlačítkem {{ui:dashboard.backupAll}} na úvodní stránce, nebo je uložte jako soubory. Záloha se vrátí tlačítkem {{ui:dashboard.restoreBackup}}. Jak projekty zabalit do souboru a předat dál, vysvětluje kapitola [Soubory a ukládání](chapter:files-and-saving). Pokud chcete připomínku, zapněte v nastavení (ozubené kolo v titulním řádku) {{ui:workspace.confirmTabClose}}: prohlížeč se pak zeptá, než se karta s otevřeným návrhem zavře nebo obnoví. Toto nastavení platí pro každý návrh v tomto prohlížeči.
+Všechny projekty se později zobrazují na úvodní stránce s náhledem. Uchovávají se v úložišti prohlížeče a ukládají automaticky po každé změně, proto zde není tlačítko pro ukládání. **layerling nenese odpovědnost za projekty uložené v prohlížeči.** Prohlížeč může selhat nebo jeho aktualizace může způsobit potíže, proto si projekty čas od času zálohujte tlačítkem {{ui:dashboard.backupAll}} na úvodní stránce, nebo je uložte jako soubory. Záloha se vrátí tlačítkem {{ui:dashboard.restoreBackup}}. Jak projekty zabalit do souboru a předat dál, vysvětluje kapitola [Soubory a ukládání](chapter:files-and-saving). Pokud chcete připomínku, zapněte v nastavení (ozubené kolo v titulním řádku) {{ui:workspace.confirmTabClose}}: prohlížeč se pak zeptá, než se karta s otevřeným návrhem zavře nebo obnoví. Toto nastavení platí pro každý návrh v tomto prohlížeči.
 
 ## Přehled editoru
 

@@ -1,6 +1,6 @@
 ---
 title: Vše na první pohled
-summary: Všechny nástroje a volby Layerlingu v jednom seznamu, abyste si mohli dohledat, co program umí a kde začít.
+summary: Všechny nástroje a volby layerlingu v jednom seznamu, abyste si mohli dohledat, co program umí a kde začít.
 ---
 
 Tohle je dlouhý seznam: vše, co layerling umí, v jedné větě nebo několika. Předchozí kapitoly vysvětlují každý nástroj krok za krokem; vyhledávací pole nahoře najde slovo i v tomto seznamu.

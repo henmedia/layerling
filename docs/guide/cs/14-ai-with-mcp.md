@@ -55,7 +55,7 @@ Nejdřív zkuste nejjednodušší cestu na začátku této kapitoly: dejte své 
 
 ### Claude Code
 
-Projekt obsahuje registraci serveru v `.mcp.json` i dovednost v `.claude/skills/layerling-mcp-skill`. Stačí otevřít jeho složku v Claude Code a požádat například: „Pomocí nástrojů Layerling MCP vypiš otevřené editory a prohlédni scénu.“
+Projekt obsahuje registraci serveru v `.mcp.json` i dovednost v `.claude/skills/layerling-mcp-skill`. Stačí otevřít jeho složku v Claude Code a požádat například: „Pomocí nástrojů layerling MCP vypiš otevřené editory a prohlédni scénu.“
 
 ### Claude Desktop
 
@@ -83,7 +83,7 @@ Editory může vypisovat a ovládat jen klient se správným tokenem. Samotné s
 
 ## Co AI dokáže
 
-AI používá stejné funkce a stejné zpracování příkazů jako ruční ovládání editoru. Nové funkce Layerlingu dostávají odpovídající akce MCP. Dostupné nástroje:
+AI používá stejné funkce a stejné zpracování příkazů jako ruční ovládání editoru. Nové funkce layerlingu dostávají odpovídající akce MCP. Dostupné nástroje:
 
 | Nástroj | Funkce |
 | --- | --- |
