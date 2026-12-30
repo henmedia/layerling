@@ -77,12 +77,22 @@ export async function drawerBench(parts: { rails?: typeof shellRailsSolid; inser
     return body;
   };
 
+  const boxCache = new Map<string, { solid: ShapeHandle; body: BenchBody }>();
   const boxFor = (given: DrawerCase) => {
+    const key = given.after
+      ? null
+      : `${given.original}|${given.wall ?? 2}|${given.openings.join(",")}|${given.edges ?? "round"}|${given.rails ? JSON.stringify(given.rails) : ""}`;
+    if (key) {
+      const cached = boxCache.get(key);
+      if (cached) return cached;
+    }
     const hollow = shellSolid(cad, given.original, given.wall ?? 2, given.openings, given.edges ?? "round");
     const box = given.rails ? railed(cad, given.original, hollow, given.rails, given.openings) : hollow;
     const solid = given.after ? given.after(box) : box;
     if (!cad.isValid(solid)) throw new Error("box: not valid");
-    return { solid, body: meshed(solid) };
+    const built = { solid, body: meshed(solid) };
+    if (key) boxCache.set(key, built);
+    return built;
   };
 
   /** The most of the box the drawer runs into anywhere on its way out, in mm³. */

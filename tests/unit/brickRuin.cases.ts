@@ -1,4 +1,5 @@
-import { beforeAll, describe, expect, it } from "vitest";
+import { beforeAll, describe, expect } from "vitest";
+import { itOfPart } from "./partOfTests";
 import type { Manifold, ManifoldToplevel } from "manifold-3d";
 import { normalizeRuinSettings, ruinedBricks, type RuinSettings } from "@/lib/brickRuin";
 import { hasLooseBricks, openedRuinHouse, punchSelectionStillMatches, RUIN_MISS_MESSAGE, RUIN_NOTHING_LEFT_MESSAGE, RUIN_PLASTER_MESSAGE, ruinPair } from "@/lib/editorBrickRuin";
@@ -15,6 +16,14 @@ import type { WorkplaneShape } from "@/types/layerling";
  * and that what is left is one piece whose faces are flat.
  */
 let runtime: ManifoldToplevel;
+const it = itOfPart([1, 14, 23]);
+let cachedHouse: Manifold | null = null;
+let cachedGabled: Manifold | null = null;
+const bodyBricksCache = new WeakMap<Manifold, {
+  soup: Float64Array;
+  bricks: ReturnType<typeof looseBricks>["bricks"];
+  prepared: Array<LooseBrick & { body?: Float64Array }>;
+}>();
 beforeAll(async () => {
   setManifoldAssetBase(new URL("../../apps/web/public/", import.meta.url).href);
   runtime = await getManifoldRuntime();
@@ -32,16 +41,27 @@ const solidOf = (soup: ArrayLike<number>) => {
 const block = (x: number, y: number, z: number, w: number, h: number, d: number) => runtime.Manifold.cube([w, h, d]).translate([x, y, z]);
 const ball = (r: number, x: number, y: number, z: number) => runtime.Manifold.sphere(r, 32).translate([x, y, z]);
 /** A box open at the top, with walls 3 mm thick on a floor of 2 mm. */
-const house = () => block(-30, 0, -20, 60, 40, 40).subtract(block(-27, 2, -17, 54, 60, 34));
+const house = () => (cachedHouse ??= block(-30, 0, -20, 60, 40, 40).subtract(block(-27, 2, -17, 54, 60, 34)));
 const brickSolid = ({ size, outline, u, v, n, center }: LooseBrick) =>
   (outline ? new runtime.CrossSection(outline, "EvenOdd").extrude(size[2], 0, 0, [1, 1], true) : runtime.Manifold.cube(size, true)).transform([...u, 0, ...v, 0, ...n, 0, ...center, 1]);
 
 const dot = (a: readonly number[], b: readonly number[]) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 
+function bricksForBody(body: Manifold) {
+  let cached = bodyBricksCache.get(body);
+  if (!cached) {
+    const soup = soupOf(body);
+    const { bricks } = looseBricks(runtime, soup, normalizeSurfaceTexture({ pattern: "bricks", patternPart: true, brickLoose: true, spacing: 9, brickHeight: 4, brickJoint: 0.8, depth: 1 }));
+    const prepared = bricks.map((brick) => ({ ...brick, body: brick.outline ? soupOf(brickSolid(brick)) : undefined }));
+    cached = { soup, bricks, prepared };
+    bodyBricksCache.set(body, cached);
+  }
+  return cached;
+}
+
 function ruin(body: Manifold, shape: Manifold, settings: Partial<RuinSettings> = {}) {
-  const soup = soupOf(body);
-  const { bricks } = looseBricks(runtime, soup, normalizeSurfaceTexture({ pattern: "bricks", patternPart: true, brickLoose: true, spacing: 9, brickHeight: 4, brickJoint: 0.8, depth: 1 }));
-  const result = ruinedBricks(runtime, soup, bricks.map((brick) => ({ ...brick, body: brick.outline ? soupOf(brickSolid(brick)) : undefined })), soupOf(shape), normalizeRuinSettings(settings));
+  const { soup, bricks, prepared } = bricksForBody(body);
+  const result = ruinedBricks(runtime, soup, prepared, soupOf(shape), normalizeRuinSettings(settings));
   const left = result.body ? solidOf(result.body) : body;
   const stay = bricks.filter((_, i) => !result.gone.includes(i));
   return { ...result, bricks, stay, left, whole: () => runtime.Manifold.union([left, ...stay.map((brick) => brickSolid(brick).scale(1.0001))]) };
@@ -110,8 +130,8 @@ describe("a brick wall broken into a ruin", () => {
   });
 
   /** The house with a gable at both ends and a door, whose walls cut bricks to their slope. */
-  const gabled = () => runtime.Manifold.extrude(new runtime.CrossSection([[[-20, 0], [20, 0], [20, 28], [0, 44], [-20, 28]]], "NonZero"), 60).translate([0, 0, -30])
-    .subtract(block(-17, 2, -27, 34, 60, 54)).subtract(block(-5, 2, 26, 10, 18, 5));
+  const gabled = () => (cachedGabled ??= runtime.Manifold.extrude(new runtime.CrossSection([[[-20, 0], [20, 0], [20, 28], [0, 44], [-20, 28]]], "NonZero"), 60).translate([0, 0, -30])
+    .subtract(block(-17, 2, -27, 34, 60, 54)).subtract(block(-5, 2, 26, 10, 18, 5)));
   it("leaves no crumbs of the wall on the ground beside it", () => {
     expect(ruin(house(), ball(15.966693153589356, 24.150723039242777, 11.367884858682697, -18), { seed: 77, rough: 1 }).left.decompose()).toHaveLength(1);
   });
@@ -131,12 +151,15 @@ describe("a brick wall broken into a ruin", () => {
     const { vertProperties, triVerts } = solid.getMesh();
     return measureThinWalls(vertProperties, triVerts, 0.8).places;
   };
-  /** The tip of a gable has thin bricks before anything breaks. Measured once, as it takes seconds. */
-  let known: ReturnType<typeof thinPlaces>;
-  beforeAll(() => {
-    const before = ruin(gabled(), ball(5, 200, 0, 0));
-    known = thinPlaces(runtime.Manifold.union([before.left, ...before.bricks.map(brickSolid)]));
-  }, 30_000);
+  /** The tip of a gable has thin bricks before anything breaks. Measured once lazily, only in parts that run gabled tests. */
+  let known: ReturnType<typeof thinPlaces> | null = null;
+  const getKnown = () => {
+    if (!known) {
+      const before = ruin(gabled(), ball(5, 200, 0, 0));
+      known = thinPlaces(runtime.Manifold.union([before.left, ...before.bricks.map(brickSolid)]));
+    }
+    return known;
+  };
   const covers = { gable: [15, 0, 42, 30], door: [11, 6, 22, 30], eaves: [20, 20, 30, 28] } as const;
   // One place each, as measuring takes seconds.
   it.each([[0, 4], [0.4, 1], [0.4, 2], [1, 1], [1, 2], [1, 3]].flatMap(([rough, seed]) => (Object.keys(covers) as (keyof typeof covers)[]).map((place) => [rough, seed, place] as const)))("leaves nothing too thin to print, and what it breaks of a cut brick keeps its slope, %f rough (break %i, %s)", (rough, seed, place) => {
@@ -145,7 +168,8 @@ describe("a brick wall broken into a ruin", () => {
     const pieces = new Map(broken.map(({ brick, body }) => [brick, solidOf(body)]));
     for (const [brick, piece] of pieces) expect(piece.subtract(brickSolid(bricks[brick])).volume()).toBeLessThan(0.02);
     const whole = runtime.Manifold.union([left, ...bricks.flatMap((brick, i) => (gone.includes(i) ? [] : [pieces.get(i) ?? brickSolid(brick)]))]);
-    const made = thinPlaces(whole).filter(({ box }) => !known.some((old) => [0, 1, 2].every((axis) => box.min[axis] < old.box.max[axis] + 0.1 && box.max[axis] > old.box.min[axis] - 0.1)));
+    const knownThin = getKnown();
+    const made = thinPlaces(whole).filter(({ box }) => !knownThin.some((old) => [0, 1, 2].every((axis) => box.min[axis] < old.box.max[axis] + 0.1 && box.max[axis] > old.box.min[axis] - 0.1)));
     expect(made.map(({ thinnestMm, point, box }) => ({ thinnestMm, point, box }))).toEqual([]);
   });
 
