@@ -490,7 +490,7 @@ Meer: [Patronen: rij en cirkel](chapter:select-and-arrange#patronen-rij-en-cirke
 
 ### Hoe splits ik een onderdeel in meer dan twee stukken?
 
-Selecteer het onderdeel, open {{ui:split.title}}, blijf op {{ui:split.modeSplit}} en zet {{ui:split.pieces}} op een getal van 2 tot 10. Alle sneden worden in één keer op gelijke afstand gemaakt, en elke snede krijgt de verbindingen die je hebt ingesteld. Is het onderdeel te groot voor je printer, kies dan in plaats daarvan {{ui:split.modeFit}}: dat snijdt tegelijk in X, Y en Z, in zo min mogelijk stukken als op de plaat passen.
+Selecteer het onderdeel, open {{ui:split.title}}, blijf op {{ui:split.modeSplit}} en zet {{ui:split.pieces}} op een getal van 2 tot 10. Alle sneden worden in één keer op gelijke afstand gemaakt, en elke snede krijgt de verbindingen die je hebt ingesteld. Is het onderdeel te groot voor je printer, kies dan in plaats daarvan {{ui:split.modeFit}}: dat snijdt tegelijk in X, Y en Z, in zo min mogelijk stukken die op de plaat passen.
 
 Bij meer dan twee stukken kun je niet elke snede met de hand plaatsen. Voor sneden op je eigen plekken laat je {{ui:split.pieces}} op 2 staan en splits je, selecteer je daarna het stuk dat je verder wilt snijden en splits je dat op de volgende plek.
 
