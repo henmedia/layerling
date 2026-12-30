@@ -1,6 +1,7 @@
 "use client";
 
 import { t } from "@/lib/i18n";
+import { settingHintProps } from "@/lib/settingHelpCard";
 import { SPOT_CORNERS, type SpotCorner } from "@/lib/threadInsertGeometry";
 import { useLanguage } from "@/lib/useLanguage";
 
@@ -28,7 +29,7 @@ export function SpotCornerFields({
   return (
     <>
       <label className="edge-modifier-field">
-        <span>{t("threadInsert.corner")}</span>
+        <span {...settingHintProps(t("threadInsert.corner"), t("threadInsert.cornerHint"))}>{t("threadInsert.corner")}</span>
         <select value={corner} disabled={busy} onChange={(event) => onCorner(event.target.value as SpotCorner)}>
           {SPOT_CORNERS.map((name) => (
             <option key={name} value={name}>{t(`threadInsert.corner.${name}`)}</option>
@@ -37,7 +38,7 @@ export function SpotCornerFields({
       </label>
       <label className="edge-modifier-check" title={t("threadInsert.allCornersHint")}>
         <input type="checkbox" checked={allCorners} disabled={busy} onChange={(event) => onAllCorners(event.currentTarget.checked)} />
-        <span>{t("threadInsert.allCorners")}</span>
+        <span {...settingHintProps(t("threadInsert.allCorners"), t("threadInsert.allCornersHint"))}>{t("threadInsert.allCorners")}</span>
       </label>
       {allCorners && problem ? (
         <div className="edge-modifier-target">

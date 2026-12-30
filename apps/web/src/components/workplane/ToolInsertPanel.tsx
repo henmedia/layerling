@@ -902,7 +902,7 @@ export function ToolInsertPanel({ workspace, projectId = null, editing = null, o
         {keptPockets ? <small className="qr-code-note" role="status" data-testid="tool-insert-kept-pockets">{t("toolInsert.keptPockets")}</small> : null}
         {!keptPockets && source?.kind !== "drawing" ? (
           <label className="icon-tag-width tool-insert-paper">
-            <span>{t("toolInsert.paper")}</span>
+            <span {...settingHintProps(t("toolInsert.paper"), t("toolInsert.paperHint"))}>{t("toolInsert.paper")}</span>
             <select value={format} disabled={busy} data-testid="tool-insert-paper" onChange={(event) => { setFormat(event.currentTarget.value as PaperFormat); setError(""); }}>
               {PAPER_FORMAT_IDS.map((id) => <option key={id} value={id}>{id === "custom" ? t("toolInsert.paper.custom") : PAPER_FORMAT_NAMES[id]}</option>)}
             </select>
@@ -922,14 +922,14 @@ export function ToolInsertPanel({ workspace, projectId = null, editing = null, o
         ) : null}
         {source?.kind === "drawing" ? (
           <label className="icon-tag-width">
-            <span>{t("toolInsert.drawingWidth")}</span>
+            <span {...settingHintProps(t("toolInsert.drawingWidth"), t("toolInsert.drawingWidthHint", { min: MIN_DRAWING_WIDTH, max: MAX_DRAWING_WIDTH }))}>{t("toolInsert.drawingWidth")}</span>
             <input type="text" inputMode="decimal" value={drawingWidth} disabled={busy} aria-invalid={!drawingWidthOk} data-testid="tool-insert-drawing-width" onChange={(event) => setDrawingWidth(event.currentTarget.value)} />
             <small>{t("toolInsert.drawingWidthHint", { min: MIN_DRAWING_WIDTH, max: MAX_DRAWING_WIDTH })}</small>
           </label>
         ) : null}
         {photo ? (
           <div className="edge-modifier-field shell-openings" role="radiogroup" aria-label={t("toolInsert.view")}>
-            <span>{t("toolInsert.view")}</span>
+            <span {...settingHintProps(t("toolInsert.view"), t("toolInsert.viewHint"))}>{t("toolInsert.view")}</span>
             <div className="shell-opening-options">
               {VIEWS.map((option) => (
                 <button key={option} type="button" role="radio" aria-checked={view === option} className={view === option ? "active" : ""} onClick={() => setView(option)}>
@@ -1046,10 +1046,10 @@ export function ToolInsertPanel({ workspace, projectId = null, editing = null, o
           <EdgeModifierSlider label={t("toolInsert.width")} value={settings.width} min={MIN_TOOL_INSERT_SIZE} max={MAX_TOOL_INSERT_SIZE} step={0.5} coarse={{ step: 1, max: 400 }} workspace={workspace} length disabled={busy} onChange={(value) => change({ width: value })} />
           <EdgeModifierSlider label={t("toolInsert.depth")} value={settings.depth} min={MIN_TOOL_INSERT_SIZE} max={MAX_TOOL_INSERT_SIZE} step={0.5} coarse={{ step: 1, max: 400 }} workspace={workspace} length disabled={busy} onChange={(value) => change({ depth: value })} />
         </>) : (
-          <EdgeModifierSlider label={t("toolInsert.rim")} value={settings.rim} min={MIN_TOOL_INSERT_RIM} max={MAX_TOOL_INSERT_RIM} step={0.5} coarse={{ step: 0.5, max: 20 }} workspace={workspace} length disabled={busy} onChange={(value) => change({ rim: value })} />
+          <EdgeModifierSlider label={t("toolInsert.rim")} hint={t("toolInsert.rimHint")} value={settings.rim} min={MIN_TOOL_INSERT_RIM} max={MAX_TOOL_INSERT_RIM} step={0.5} coarse={{ step: 0.5, max: 20 }} workspace={workspace} length disabled={busy} onChange={(value) => change({ rim: value })} />
         )}
         {settings.base === "box" ? (
-          <EdgeModifierSlider label={t("toolInsert.cornerRadius")} value={settings.cornerRadius} min={0} max={MAX_TOOL_INSERT_CORNER_RADIUS} step={0.5} workspace={workspace} length disabled={busy} onChange={(value) => change({ cornerRadius: value })} />
+          <EdgeModifierSlider label={t("toolInsert.cornerRadius")} hint={t("prop.cornerFilletHint")} picture="corner-fillet" value={settings.cornerRadius} min={0} max={MAX_TOOL_INSERT_CORNER_RADIUS} step={0.5} workspace={workspace} length disabled={busy} onChange={(value) => change({ cornerRadius: value })} />
         ) : null}
         {sizeNote ? <small className="qr-code-note tool-insert-size" role="status" data-testid="tool-insert-size">{sizeNote}</small> : null}
         {error || problem ? <p className="icon-tag-error" role="alert">{error || problem}</p> : null}
