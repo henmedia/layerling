@@ -217,12 +217,32 @@
       "da": "Ændre størrelse: liggende dele bliver på pladen"
     },
     "body": {
-      "en": "– A lying SKÅDIS or Gridfinity part no longer floats or sinks when you open a group you resized, or take back a fillet on it.\n– “Duplicate” with repeat carries inner measures along, for example those of a pipe clamp, when you resized the first copy with its proportions kept.\n– The rungs, rails and hoops of a caged ladder grow with it.\n– Sloped holes along the edge of a face no longer go missing on one side.",
-      "de": "– Ein liegendes SKÅDIS- oder Gridfinity-Teil schwebt nicht mehr und sinkt nicht mehr ein, wenn du eine in der Größe geänderte Gruppe öffnest oder eine Verrundung zurücknimmst.\n– „Duplizieren“ mit Wiederholen nimmt innere Maße mit, zum Beispiel die einer Rohrschelle, wenn du die erste Kopie mit gleichen Proportionen vergrößert hast.\n– Sprossen, Holme und Bügel einer Steigleiter mit Rückenschutz wachsen mit.\n– Geneigte Löcher am Rand einer Fläche fehlen nicht mehr auf einer Seite.",
-      "da": "– En liggende SKÅDIS- eller Gridfinity-del svæver eller synker ikke længere, når du åbner en gruppe, du har ændret størrelse på, eller fortryder en afrunding.\n– „Duplikér“ med gentagelse tager de indre mål med, for eksempel en rørbøjles, når du har ændret den første kopi med samme proportioner.\n– Trin, vanger og bøjler på en stige med rygbøjler vokser med.\n– Skrå huller langs kanten af en flade mangler ikke længere i den ene side."
+      "en": "– A lying SKÅDIS or Gridfinity part no longer floats or sinks when you open a group you resized, or take back a fillet on it.\n– “Duplicate” with repeat carries inner measures along, for example those of a pipe clamp, when you resized the first copy with its proportions kept.\n– The rungs, rails and hoops of a caged ladder grow with it.\n– Sloped holes along the edge of a face no longer go missing on one side.\n– With “Keep proportions”, a typed size now scales a pipe clamp, an egg in halves and SKÅDIS parts evenly too.",
+      "de": "– Ein liegendes SKÅDIS- oder Gridfinity-Teil schwebt nicht mehr und sinkt nicht mehr ein, wenn du eine in der Größe geänderte Gruppe öffnest oder eine Verrundung zurücknimmst.\n– „Duplizieren“ mit Wiederholen nimmt innere Maße mit, zum Beispiel die einer Rohrschelle, wenn du die erste Kopie mit gleichen Proportionen vergrößert hast.\n– Sprossen, Holme und Bügel einer Steigleiter mit Rückenschutz wachsen mit.\n– Geneigte Löcher am Rand einer Fläche fehlen nicht mehr auf einer Seite.\n– Mit „Proportionen beibehalten“ skaliert eine eingetippte Größe jetzt auch Rohrschelle, Ei in Hälften und SKÅDIS-Teile gleichmäßig.",
+      "da": "– En liggende SKÅDIS- eller Gridfinity-del svæver eller synker ikke længere, når du åbner en gruppe, du har ændret størrelse på, eller fortryder en afrunding.\n– „Duplikér“ med gentagelse tager de indre mål med, for eksempel en rørbøjles, når du har ændret den første kopi med samme proportioner.\n– Trin, vanger og bøjler på en stige med rygbøjler vokser med.\n– Skrå huller langs kanten af en flade mangler ikke længere i den ene side.\n– Med „Bevar proportioner“ skalerer en indtastet størrelse nu også en rørbøjle, et æg i halvdele og SKÅDIS-dele jævnt."
     },
     "guide": {
       "section": "holePattern"
+    }
+  },
+  {
+    "topic": {
+      "en": "Help and operation",
+      "de": "Hilfe und Bedienung",
+      "da": "Hjælp og betjening"
+    },
+    "title": {
+      "en": "Typing numbers: units, limits and the tablet keyboard",
+      "de": "Zahlen eintippen: Einheiten, Grenzen und die Tablet-Tastatur",
+      "da": "Indtastning af tal: enheder, grænser og tablettens tastatur"
+    },
+    "body": {
+      "en": "– Change the unit while a length field is open, and the number in it changes too.\n– The − and + buttons reach the exact limit in inches, metres and feet as well.\n– On a tablet, the field you type in stays visible above the on-screen keyboard. Turn the tablet while you hold a slider, and the value no longer jumps.",
+      "de": "– Wechselst du die Einheit, während ein Längenfeld offen ist, ändert sich auch die Zahl darin.\n– Die Knöpfe − und + erreichen die genaue Grenze jetzt auch in Zoll, Metern und Fuß.\n– Auf dem Tablet bleibt das Feld, in das du tippst, über der Bildschirmtastatur sichtbar. Drehst du das Tablet, während du einen Regler hältst, springt der Wert nicht mehr.",
+      "da": "– Skifter du enhed, mens et længdefelt er åbent, ændres tallet i det også.\n– Knapperne − og + når nu også den præcise grænse i tommer, meter og fod.\n– På en tablet forbliver feltet, du skriver i, synligt over skærmtastaturet. Drejer du tabletten, mens du holder en skyder, springer værdien ikke længere."
+    },
+    "guide": {
+      "chapter": "view"
     }
   }
 ]

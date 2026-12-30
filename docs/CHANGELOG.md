@@ -50,6 +50,22 @@ code still carries it - so a lower number further down is older, not newer.
 
 - **A part of the program that does not load (found in an audit):** When the connection drops or a new version has just been published, layerling tries once more, says so in your language instead of a technical English message, and looks for the new version at once. **Simplify mesh** no longer suggests another number of triangles in that case.
 
+- **Typed numbers and units (found in an audit):** Changing the unit while a length field is open now changes the number in it as well; before, an arrow key could turn 25.4 mm into 646 mm. The **−** and **+** buttons reach the exact limit in inches, metres and feet too. Leaving a field of the workspace settings without a change no longer rounds it or clears the chosen printer. Fractions with the narrow space of French numbers, Arabic digits and unit names, and Hebrew unit names are understood in more fields.
+
+- **Resizing: typed sizes, clips and pulleys (found in an audit):** With **Keep proportions**, a typed size now scales a pipe clamp, an egg in halves and SKÅDIS parts just as **Scale by percent** does, and so does a corner dragged with several bodies selected. A lying body with a least size or whole units stays on the plate when its size is typed. A pulley, pipe clamp or bearing in a group made much smaller no longer sinks when the group is opened. A latch sized over the AI bridge keeps its shape.
+
+- **Hole pattern along the edge: inward corners and narrow necks (found in an audit):** With a large margin, holes at inward corners no longer go missing. Where the face is narrow, holes no longer run into each other; the window says how many were left out and why.
+
+- **Tablet and pen (found in an audit):** A held **−** or **+** button stops when a second finger touches the screen or the tablet is turned, and a held slider no longer jumps then. The field you type in stays visible above the on-screen keyboard, and fields that take a minus or a fraction open a keyboard with these keys. In the workspace settings the help cards stand beside the window.
+
+- **Print check and layer check: fewer false alarms (found in an audit):** Round tubes and pipe fittings with a wall of exactly 0.8 mm are no longer called too thin all round, and bodies such as the 0.6 mm panel scale no longer get a layer too many.
+
+- **STEP export, stairs and cones (found in an audit):** A hinge with very large corner radii came out of the STEP export as one welded body; it is two leaves again. Entry stairs with 13 or more risers no longer have closed hollows inside. A cone given another bottom radius over the AI bridge has the same size on screen and in STEP.
+
+- **Faster with many bodies (found in an audit):** 50 linear rails and carriages are built in about 0.4 instead of 6.7 seconds, and 50 panel scales are exported in about 0.4 instead of 1.6 seconds. Changing a rail and exporting eggs with an open wall are faster too.
+
+- **Tape measure (found in an audit):** A diameter measured on the inner rim of a hollowed cylinder goes when the hollow is removed, instead of jumping to the outer rim.
+
 ## 1.219.0
 
 ### New shapes and threads
