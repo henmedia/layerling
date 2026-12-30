@@ -25,7 +25,7 @@ import { displayShapeName } from "@/lib/shapeCatalog";
 import { bodyLocked } from "@/lib/shapeLock";
 import { useLanguage } from "@/lib/useLanguage";
 import { useMovablePanel, type MovablePanelOptions } from "@/lib/useMovablePanel";
-import { meshSimplifySourcePositions } from "@/lib/simplifiedMeshShape";
+import { meshSimplifySourcePositions, simplifyPreviewPose } from "@/lib/simplifiedMeshShape";
 import { preservesEdgeTreatmentSize, shapeDepth, shapeWidth } from "@/lib/workplaneShapes";
 import type { MouseScheme, WorkplaneShape } from "@/types/layerling";
 
@@ -410,6 +410,8 @@ export function MeshSimplifyPanel({
     shapeDepth(shape) / Math.max(0.001, mesh.baseDepth),
   ] : [1, 1, 1], [asStanding, mesh, shape.width, shape.depth, shape.height, shape.size]);
 
+  const { rotation, rotationX, rotationZ, mirrorX, mirrorY, mirrorZ } = shape;
+
   // The mesh as it is: also what the camera is set up for, once per mesh.
   useEffect(() => {
     const state = stateRef.current;
@@ -418,12 +420,7 @@ export function MeshSimplifyPanel({
     geometry.computeBoundingBox();
     const box = geometry.boundingBox ?? new THREE.Box3();
     const stretch = new THREE.Vector3(...scale);
-    const center = box.getCenter(new THREE.Vector3()).multiply(stretch);
     const radius = Math.max(0.5, box.getSize(new THREE.Vector3()).multiply(stretch).length() / 2);
-    state.sides.forEach((group) => {
-      group.scale.copy(stretch);
-      group.position.copy(center).negate();
-    });
     const verticalFov = THREE.MathUtils.degToRad(state.camera.fov);
     const horizontalFov = 2 * Math.atan(Math.tan(verticalFov / 2) * state.camera.aspect);
     const distance = radius / Math.sin(Math.min(verticalFov, horizontalFov) / 2) * 1.05;
@@ -435,6 +432,22 @@ export function MeshSimplifyPanel({
     state.controls.update();
     state.needsRender = true;
   }, [positions, scale]);
+
+  // Both halves lie as the body does on the workplane. Apart from the camera: turning or mirroring the body while the
+  // panel is open leaves the view as it was set.
+  useEffect(() => {
+    const state = stateRef.current;
+    if (!state || !positions) return;
+    const source = state.sides[0].children[0];
+    const box = (source instanceof THREE.Mesh ? source.geometry.boundingBox : null) ?? new THREE.Box3();
+    const pose = simplifyPreviewPose({ rotation, rotationX, rotationZ, mirrorX, mirrorY, mirrorZ }, scale, box.getCenter(new THREE.Vector3()));
+    state.sides.forEach((group) => {
+      group.scale.copy(pose.scale);
+      group.quaternion.copy(pose.quaternion);
+      group.position.copy(pose.position);
+    });
+    state.needsRender = true;
+  }, [positions, scale, rotation, rotationX, rotationZ, mirrorX, mirrorY, mirrorZ]);
 
   useEffect(() => {
     const state = stateRef.current;
