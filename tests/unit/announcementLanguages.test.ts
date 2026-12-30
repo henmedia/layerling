@@ -56,6 +56,8 @@ describe("announcements for some languages only", () => {
       expect([latest.shown?.id, latest.extras.length, latest.closedButActive]).toEqual(["everyone", 0, true]);
       await act(async () => latest.reopen());
       expect([latest.extras.length, latest.closedButActive]).toEqual([1, false]);
+      // The card nobody had closed does not pull the page down to itself.
+      expect([latest.extras[0].reopened, latest.reopened]).toEqual([true, false]);
     });
   });
 });

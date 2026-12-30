@@ -155,7 +155,7 @@ export function useAnnouncements() {
     .map((entry) => ({
       announcement: entry,
       dismissible: isDismissibleAt(entry, now ?? 0),
-      reopened: reopenedExtras.includes(entry.id),
+      reopened: reopenedExtras[0] === entry.id,
       close: () => {
         setReopenedExtras((ids) => ids.filter((id) => id !== entry.id));
         hide(entry.id);
@@ -165,7 +165,8 @@ export function useAnnouncements() {
   const currentId = current?.id ?? null;
   const hiddenExtras = bound.filter((entry) => hidden(entry) && !reopenedExtras.includes(entry.id)).map((entry) => entry.id);
   const reopen = () => {
-    setReopenedId(currentId);
+    // Only what was closed here comes back, and with it only that scrolls into view.
+    if (isClosed) setReopenedId(currentId);
     setReopenedExtras((ids) => [...ids, ...hiddenExtras]);
   };
 
@@ -177,7 +178,8 @@ export function useAnnouncements() {
     /** An announcement that is running but was closed here: the footer offers it again. */
     closedButActive: Boolean(current && isClosed && !reopened) || hiddenExtras.length > 0,
     /** Opened again from the footer: the card scrolls into view. */
-    reopened,
+    // One card scrolls into view: the upper one, where one of the extras comes back too.
+    reopened: reopened && reopenedExtras.length === 0,
     close,
     reopen,
     /** Those for this language only, shown above the one of everyone. */
