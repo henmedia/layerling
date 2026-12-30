@@ -164,5 +164,25 @@
     "guide": {
       "section": "tapeMeasure"
     }
+  },
+  {
+    "topic": {
+      "en": "Hole pattern",
+      "de": "Lochmuster",
+      "da": "Hulmønster"
+    },
+    "title": {
+      "en": "Hole pattern: holes along the edge move in with the margin",
+      "de": "Lochmuster: Löcher am Rand rücken mit dem Randabstand nach innen",
+      "da": "Hulmønster: huller langs kanten flytter ind med margenen"
+    },
+    "body": {
+      "en": "Screw holes on a flange: choose “Along the edge” in the Hole pattern window and move the holes inward with “Margin to the face's edge”. The margin now counts from the outer edge only.\n\nBefore, holes disappeared as soon as they came nearer to the inner edge than the margin. Now they can go almost up to it; at least 0.4 mm always stay. If there is no room for some, the window says how many were left out.",
+      "de": "Schraubenlöcher auf einem Flansch: Wähle im Fenster Lochmuster „Am Rand“ und schiebe die Löcher mit „Rand zur Flächenkante“ nach innen. Der Abstand zählt jetzt nur noch vom Außenrand.\n\nBisher verschwanden Löcher, sobald sie der inneren Kante näher kamen als der eingestellte Rand. Jetzt dürfen sie fast bis an sie heran, mindestens 0,4 mm bleiben immer stehen. Haben einige keinen Platz, sagt das Fenster, wie viele weggelassen wurden.",
+      "da": "Skruehuller på en flange: Vælg “Langs kanten” i vinduet Hulmønster, og flyt hullerne indad med “Margen til fladens kant”. Margenen regnes nu kun fra yderkanten.\n\nFør forsvandt huller, så snart de kom tættere på den indre kant end margenen. Nu kan de komme næsten helt hen til den; mindst 0,4 mm bliver altid stående. Er der ikke plads til nogle af dem, siger vinduet, hvor mange der blev udeladt."
+    },
+    "guide": {
+      "section": "holePattern"
+    }
   }
 ]

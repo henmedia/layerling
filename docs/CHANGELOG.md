@@ -6,6 +6,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+- **Hole pattern along the edge: the margin moves the holes in (Discussion #3235, bobrrr1967):** On a flange, with **Along the edge**, holes disappeared above a certain **Margin to the face's edge** instead of moving inward, as the same margin was kept to the inner edge too. It now counts from the outer edge only; an inner edge (an opening, or the foot of a raised part) just stays whole by at least 0.4 mm. On a 20 mm wide flange, 6 mm holes can go in as far as 13.5 mm instead of 7. If some have no room there, the window says how many were left out, and so does `perforate_face` over MCP (`ring.skipped`). A margin of 0 no longer loses holes along the edge either.
+
 - **FAQ: splitting only part of a model (Discussion #3239, Richard6360):** A new question explains how to cut the walls of a house without cutting the roof: select only the walls, or take the roof off first with a level cut, in every language of the guide.
 
 - **Simplify mesh: the preview shows the body the way it lies on the workplane (#3238, uninteressant2026):** A body that was mirrored top to bottom stood upside down in both halves of the preview, and a turned one was shown unturned. The simplified body itself was always right.
