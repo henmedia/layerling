@@ -119,7 +119,7 @@ describe("the joint of an egg in the panel", () => {
       return found;
     };
     expect(notes({ eggParts: "screw" })).toEqual([]);
-    expect(notes({ eggParts: "screw" }, { eggV2: undefined })).toEqual(["This egg is from an earlier version: its ceiling is flatter than 45° and may need supports. A new egg prints without."]);
+    expect(notes({ eggParts: "screw" }, { eggV2: undefined })).toEqual(["This egg is from an earlier version: its ceiling is flatter than 45° and may need supports. A new egg's ceiling prints without."]);
     expect(notes({ eggParts: "screw", eggWidth: 70, eggHeight: 50 })).toEqual(["There is not enough height here for a ceiling of 45°: near the tips this egg may need supports. A taller egg has room for it."]);
     expect(notes({ eggParts: "screw", eggPointedCeiling: false }, { eggV2: undefined })).toEqual([]);
     expect(notes({ eggParts: "whole" }, { eggV2: undefined })).toEqual([]);
