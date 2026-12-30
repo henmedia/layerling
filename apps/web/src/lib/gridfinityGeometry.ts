@@ -340,7 +340,8 @@ const LABEL_RISE = Math.tan((36 * Math.PI) / 180);
 /** How far above the floor the widest shelf's underside ends, rather than on the floor's edge; 0.1 mm on a tray's shelf lowered for a text. */
 const LABEL_FLOOR_CLEARANCE = 0.5;
 /** The shortest set length; anything shorter would be a peg, not a shelf for a label. */
-const LABEL_MIN_LENGTH = 10;
+export const MIN_GRIDFINITY_LABEL_LENGTH = 10;
+const LABEL_MIN_LENGTH = MIN_GRIDFINITY_LABEL_LENGTH;
 export const MIN_GRIDFINITY_LABEL_HEIGHT_UNITS = 3;
 export const MIN_GRIDFINITY_LABEL_WIDTH = 4;
 export const DEFAULT_GRIDFINITY_LABEL_WIDTH = 14;

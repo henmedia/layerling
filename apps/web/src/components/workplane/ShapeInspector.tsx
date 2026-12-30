@@ -221,7 +221,7 @@ import { marbleTrackSettingsPatch } from "@/lib/marbleTrackEdit";
 import { houseRoofSettingsPatch, type HouseRoofHouseChange } from "@/lib/houseRoofEdit";
 import { GRATING_PLATFORM_EDGES, GRATING_PLATFORM_LIMITS, GRATING_PLATFORM_OPENINGS, GRATING_PLATFORM_RAIL_KEY, gratingPlatformLayout, normalizeGratingPlatformBarsAlong, normalizeGratingPlatformGrating, normalizeGratingPlatformNumber, normalizeGratingPlatformOpening, type GratingPlatformFields, type GratingPlatformNumberKey, type GratingPlatformSwitchKey } from "@/lib/gratingPlatform";
 import { gratingPlatformSettingsPatch } from "@/lib/gratingPlatformEdit";
-import { BRICK_COMMON_SIZES, BRICK_GEAR_MAX_SIZE, BRICK_LIMITS, BRICK_PIN_MAX_LENGTH, BRICK_WALL, BRICK_WALL_LIMITS, BRICK_WALL_TOUCH, brickGearPlan, brickHasFixedHeight, brickHasHollowWalls, brickTakesPins, normalizeBrickWall, brickFitIsUnder, brickHasGrip, brickHasNoStuds, brickIsAdapter, brickIsFigure, brickIsMotionPart, brickIsOneWide, brickMeasures, BRICK_STUDS, BRICK_TYPES, brickNaturalSize, brickPlatesLimits, brickSettings, brickSlopeAngle, brickWarnings, normalizeBrickNumber, normalizeBrickPlayUnder, normalizeBrickScale, normalizeBrickStuds, normalizeBrickType, BRICK_PITCH_LIMITS, brickFitTestScale, BRICK_SCALE_CHOICES, normalizeBrickPitch, type BrickFields, type BrickNumberKey, type BrickFixedScale } from "@/lib/brick";
+import { BRICK_COMMON_SIZES, BRICK_GEAR_MAX_SIZE, BRICK_GEAR_MIN_SIZE, BRICK_LIMITS, BRICK_PIN_MAX_LENGTH, BRICK_WALL, BRICK_WALL_LIMITS, BRICK_WALL_TOUCH, brickGearPlan, brickHasFixedHeight, brickHasHollowWalls, brickTakesPins, normalizeBrickWall, brickFitIsUnder, brickHasGrip, brickHasNoStuds, brickIsAdapter, brickIsFigure, brickIsMotionPart, brickIsOneWide, brickMeasures, BRICK_STUDS, BRICK_TYPES, brickNaturalSize, brickPlatesLimits, brickSettings, brickSlopeAngle, brickWarnings, normalizeBrickNumber, normalizeBrickPlayUnder, normalizeBrickScale, normalizeBrickStuds, normalizeBrickType, BRICK_PITCH_LIMITS, brickFitTestScale, BRICK_SCALE_CHOICES, normalizeBrickPitch, type BrickFields, type BrickNumberKey, type BrickFixedScale } from "@/lib/brick";
 import { brickSettingsPatch } from "@/lib/brickEdit";
 import { brickFitOf, type BrickFit } from "@/lib/brickFit";
 import { BRAILLE_GRADES, BRAILLE_ISO_DEFAULTS, BRAILLE_ISO_RANGES, BRAILLE_LIMITS, BRAILLE_MAX_TEXT_LENGTH, brailleIsIsoDefault, brailleIsoOutOfRangeKeys, brailleLayout, brailleSettings, normalizeBrailleGrade, normalizeBrailleNumber, normalizeBraillePlate, normalizeBrailleText, type BrailleFields, type BrailleGrade, type BrailleIsoKey } from "@/lib/braille";
@@ -688,6 +688,7 @@ import {
   gridfinityLabelOutsideSize,
   GRIDFINITY_LABEL_OUTSIDE_LENGTH_KEYS,
   GRIDFINITY_LABEL_OUTSIDE_WIDTH_KEYS,
+  MIN_GRIDFINITY_LABEL_LENGTH,
   MIN_GRIDFINITY_LABEL_OUTSIDE_LENGTH,
   MIN_GRIDFINITY_LABEL_OUTSIDE_WIDTH,
   MAX_GRIDFINITY_LABEL_OUTSIDE_WIDTH,
@@ -926,7 +927,7 @@ import {
 } from "@/lib/bearingGeometry";
 import {
   DEFAULT_EGG_BEAD, EGG_HOLE_SHARE, EGG_PARTS, MAX_EGG_BASE, MAX_EGG_HOLE, MAX_EGG_NECK, MAX_EGG_WALL, MAX_EGG_WIDEST, MIN_EGG_BEAD, MIN_EGG_HALVES_HEIGHT,
-  MIN_EGG_HALVES_WIDTH, MIN_EGG_NECK, MIN_EGG_PITCH, MIN_EGG_SIZE, MIN_EGG_WALL, MIN_EGG_WIDEST, eggFootprint, eggHasHalves, eggLeastSides, eggNeckLimit, eggPlan, eggProportionPatch, eggSides, eggSize, eggWallLimit, normalizeEggSides, MAX_EGG_SIDES,
+  MIN_EGG_HALVES_WIDTH, MIN_EGG_HOLE, MIN_EGG_NECK, MIN_EGG_PITCH, MIN_EGG_SIZE, MIN_EGG_WALL, MIN_EGG_WIDEST, eggFootprint, eggHasHalves, eggLeastSides, eggNeckLimit, eggPlan, eggProportionPatch, eggSides, eggSize, eggWallLimit, normalizeEggSides, MAX_EGG_SIDES,
   eggGapStart, eggPartsPatch, normalizeEggBase, normalizeEggBead, normalizeEggGap, normalizeEggHole, normalizeEggNeck, normalizeEggParts, normalizeEggPitch, normalizeEggWall, normalizeEggWidest, type EggParts,
 } from "@/lib/eggPlan";
 import {
@@ -3005,7 +3006,7 @@ function skadisHookCountRow(shape: WorkplaneShape, layout: SkadisLayout, slots: 
     id: "skadisHookCount",
     label: t("prop.skadisHookCount"),
     value: layout.columns.length,
-    min: 0,
+    min: shape.skadisHookCount === undefined ? 1 : 0,
     max: Math.min(slots, most),
     typedMax: most,
     step: 1,
@@ -4141,9 +4142,9 @@ function getShapePropertiesWithAppLimits(
       id: key,
       label: t(label),
       value: settings[key],
-      min: key === "brickPlates" ? platesLimits.min : BRICK_LIMITS[key].min,
+      min: key === "brickPlates" ? platesLimits.min : key === "brickLength" && type === "gear" ? BRICK_GEAR_MIN_SIZE : BRICK_LIMITS[key].min,
       max,
-      typedMax: key === "brickPlates" ? platesLimits.max : BRICK_LIMITS[key].max,
+      typedMax: key === "brickArm" ? max : key === "brickPlates" ? platesLimits.max : BRICK_LIMITS[key].max,
       step,
       hint,
       showHint,
@@ -6758,7 +6759,7 @@ function getShapePropertiesWithAppLimits(
         const length = gridfinityLabelLength(fields, wall);
         properties.push(
           { id: keys.width, label: t("prop.gridfinityLabelWidth"), value: gridfinityLabelWidth(fields, wall), min: MIN_GRIDFINITY_LABEL_WIDTH, max: Math.max(MIN_GRIDFINITY_LABEL_WIDTH, maxWidth), step: 0.5, onChange: (value) => onUpdate({ [keys.width]: clamp(value, MIN_GRIDFINITY_LABEL_WIDTH, limits.across) }) },
-          { id: keys.length, label: t("prop.gridfinityLabelLength"), value: Math.min(length, limits.length), min: 0, max: limits.length, step: 1, hint: t("gridfinity.labelLengthHint"), onChange: (value) => onUpdate({ [keys.length]: clamp(value, 0, limits.length) }) },
+          { id: keys.length, label: t("prop.gridfinityLabelLength"), value: Math.min(length, limits.length), min: 0, max: limits.length, step: 1, gap: { from: 0, to: MIN_GRIDFINITY_LABEL_LENGTH, typedUp: true }, hint: t("gridfinity.labelLengthHint"), onChange: (value) => onUpdate({ [keys.length]: clamp(value, 0, limits.length) }) },
         );
         if (limits.offset > 0) {
           properties.push({ id: keys.offset, label: t("prop.gridfinityLabelOffset"), value: clamp(shape[keys.offset] ?? 0, -limits.offset, limits.offset), min: -limits.offset, max: limits.offset, step: 1, onChange: (value) => onUpdate({ [keys.offset]: value }) });
@@ -6980,6 +6981,7 @@ function getShapePropertiesWithAppLimits(
         min: 0,
         max: 100,
         step: 0.5,
+        gap: { from: 0, to: 1, typedUp: true },
         hint: t("prop.hingeKnuckleWidthHint"),
         onChange: (value: number) => onUpdate({ hingeKnuckleWidth: normalizeHingeKnuckleWidth(value) }),
       }]),
@@ -7929,6 +7931,7 @@ function getShapePropertiesWithAppLimits(
         min: 0,
         max: Math.min(MAX_EGG_HOLE, plan.eggWidth * EGG_HOLE_SHARE),
         step: 0.5,
+        gap: { from: 0, to: MIN_EGG_HOLE, typedUp: true },
         hint: t("prop.eggHoleHint"),
         onChange: (value) => applyEgg({ eggHole: normalizeEggHole(value) }),
       },
@@ -19529,6 +19532,8 @@ function SelectionSizesCard({
             max={field.max}
             typedMax={field.typedMax}
             step={field.step}
+            stepFixed={field.stepFixed}
+            gap={field.gap}
             workspace={workspace}
             disabled={disabled}
             onInteractionActiveChange={onInteractionActiveChange}

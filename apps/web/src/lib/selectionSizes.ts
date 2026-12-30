@@ -37,7 +37,7 @@ export const SELECTION_SIZE_IDS: ReadonlySet<string> = new Set([
 ]);
 
 type SizeProperty =
-  | { type?: "range"; id: string; label: string; value: number; min: number; max: number; /** The most a typed value may be, past the slider's end. */ typedMax?: number; step?: number; disabled?: boolean; onChange: (value: number) => void }
+  | { type?: "range"; id: string; label: string; value: number; min: number; max: number; /** The most a typed value may be, past the slider's end. */ typedMax?: number; step?: number; stepFixed?: boolean; gap?: { from: number; to: number; typedUp?: boolean }; disabled?: boolean; onChange: (value: number) => void }
   | { type: "select"; id: string; label: string; value: string; options: Array<{ value: string; label: string; group?: string }>; disabled?: boolean; onChange: (value: string) => void };
 
 export type SelectionSizeField =
@@ -52,6 +52,8 @@ export type SelectionSizeField =
     max: number;
     typedMax?: number;
     step?: number;
+    stepFixed?: boolean;
+    gap?: { from: number; to: number; typedUp?: boolean };
     /** The same value for every part. */
     apply: (value: number) => void;
     /** "120%": every part gets that share of its own value. */
@@ -112,6 +114,8 @@ export function selectionSizeFields(lists: ReadonlyArray<ReadonlyArray<{ id: str
     const min = Math.max(...ranges.map((entry) => entry.min));
     const max = Math.min(...ranges.map((entry) => entry.max));
     const typedMax = ranges.every((entry) => entry.typedMax !== undefined) ? Math.min(...ranges.map((entry) => entry.typedMax!)) : undefined;
+    const stepFixed = ranges.every((entry) => entry.stepFixed && entry.step === own.step) ? true : undefined;
+    const gap = own.gap && ranges.every((entry) => entry.gap && entry.gap.from === own.gap!.from && entry.gap.to === own.gap!.to) ? own.gap : undefined;
     fields.push({
       type: "range",
       id: own.id,
@@ -122,6 +126,8 @@ export function selectionSizeFields(lists: ReadonlyArray<ReadonlyArray<{ id: str
       max: min <= max ? max : own.max,
       typedMax,
       step: own.step,
+      stepFixed,
+      gap,
       apply: (value) => ranges.forEach((entry) => entry.onChange(value)),
       // Each part's share stops where a value typed into its own field would (Antigravity, round 31: 100000% had no ceiling).
       applyPercent: (percent) => ranges.forEach((entry) => entry.onChange(Math.min(entry.typedMax ?? typedSizeCeiling(own.id, entry.max), Math.max(entry.min, entry.value * (percent / 100))))),
