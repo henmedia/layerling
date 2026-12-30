@@ -2,7 +2,7 @@ import * as THREE from "three";
 import type { ManifoldToplevel } from "manifold-3d";
 import { toCreasedNormals } from "@/lib/creasedNormals";
 import { latticeTowerLayout, type LatticeTowerFields, type LatticeTowerLayout, type LatticeTowerRod } from "@/lib/latticeTower";
-import { freeManifold, loadedManifoldRuntime, requestManifoldRuntime } from "@/lib/manifoldHandle";
+import { freeManifold, loadedManifoldRuntime, noteManifoldFault, requestManifoldRuntime } from "@/lib/manifoldHandle";
 import { registerSessionCacheCleanup, trimByteLru } from "@/lib/sessionCacheRelease";
 
 /**
@@ -144,7 +144,8 @@ function joined(runtime: ManifoldToplevel, layout: LatticeTowerLayout): Float32A
       for (let axis = 0; axis < 3; axis += 1) out[i * 3 + axis] = mesh.vertProperties[at + axis];
     }
     return out;
-  } catch {
+  } catch (error) {
+    noteManifoldFault(error);
     return null;
   } finally {
     made.forEach((value) => freeManifold(value));
