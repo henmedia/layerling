@@ -209,7 +209,8 @@ function reachToLoop(loop: readonly Point2[], from: FacePlace) {
 /** Whether the middle of a circle lies in a round edge unless told otherwise: on a ring, whose middle is an opening, and on a round disc. */
 function circleCenterOn(face: ThreadInsertFace, pattern: SpotPattern): SpotCircleCenter {
   const near = roundEdgeNear(face);
-  const wanted = pattern.circleCenter ?? (near && (near.isOuter || (near.inner > 0 && isRing(near))) ? "round" : "spot");
+  // The ring has to be the one that was clicked, not a hole somewhere else in the face.
+  const wanted = pattern.circleCenter ?? (near && (near.isOuter || (near.inner > 0 && isRing(near) && Math.hypot(near.u, near.v) <= near.outer * 1.5)) ? "round" : "spot");
   return wanted === "round" && !near ? "spot" : wanted;
 }
 
@@ -262,6 +263,20 @@ export function resolveSpotPattern(face: ThreadInsertFace, pattern: SpotPattern,
     edgeDistance: pattern.edgeDistance ?? suggestedEdgeDistance(face, need),
     roundAvailable: roundEdgeNear(face) !== null,
   };
+}
+
+/** The pattern with the numbers its arrangement left to the tool written down as they came out: on another face, or for another drill, it stays as it is. */
+export function settledPattern(pattern: SpotPattern, resolved: ResolvedSpotPattern): SpotPattern {
+  const { rowAngle, rowMargin, rowSpacing, circleCenter, circleDiameter, edgeDistance } = resolved;
+  if (pattern.arrangement === "row") return { ...pattern, rowAngle, rowMargin, rowSpacing };
+  if (pattern.arrangement === "circle") return { ...pattern, circleCenter, circleDiameter };
+  return pattern.arrangement === "edge" ? { ...pattern, edgeDistance } : pattern;
+}
+
+/** A settled pattern left to the tool again where it was before, but for what was set since. */
+export function reopenedPattern(pattern: SpotPattern, open: SpotPattern, settled: SpotPattern): SpotPattern {
+  const fields = ["rowAngle", "rowMargin", "rowSpacing", "circleCenter", "circleDiameter", "edgeDistance"] as const;
+  return fields.reduce((now, field) => (open[field] === null && now[field] === settled[field] ? { ...now, [field]: null } : now), pattern);
 }
 
 /**
@@ -501,6 +516,9 @@ function farSideBehind(face: Exclude<ThreadInsertFace, { round: unknown }>, body
   return far > 0 && square ? far : null;
 }
 
+/** So many faces of the far side are looked at for one arrangement. */
+const MAX_FAR_FACES = 24;
+
 /** The same spots straight through the part on the side opposite, one behind each; a wall's spots half a turn on. Null where the part has no flat face there. */
 export function spotsOpposite(face: ThreadInsertFace, places: readonly FacePlace[], side: number): PatternSpot[] | null {
   if (isRoundWallFace(face)) return places.map((at) => spotOn(face, { u: at.u + Math.PI * face.round.radius, v: at.v }, side));
@@ -509,21 +527,24 @@ export function spotsOpposite(face: ThreadInsertFace, places: readonly FacePlace
   const depths = places.map((at) => farSideBehind(face, body, at));
   const known = depths.find((depth) => depth !== null);
   if (known === undefined || known === null) return null;
-  // Spots at one depth lie in one face; a step in the far side gives each of its levels a face of its own.
-  const read = new Map<number, ThreadInsertFace | null>();
+  // The far side may have several faces, at one depth as well: legs, feet, the land beside a groove. Each is read once.
+  const read: ThreadInsertFace[] = [];
+  let reads = 0;
   const { normal: n } = face.workplane;
   const back = { x: -n.x, y: -n.y, z: -n.z };
   return places.map((at, index) => {
     const depth = depths[index] ?? known;
     const { origin } = spotWorkplane(face, at);
     const point = { x: origin.x - n.x * depth, y: origin.y - n.y * depth, z: origin.z - n.z * depth };
-    const level = Math.round(depth * 1000);
-    let there = read.get(level);
-    if (there === undefined) {
+    const pick = { point, normal: back };
+    let there = read.find((known) => pickOnFace(known, pick)) ?? null;
+    if (!there && reads < MAX_FAR_FACES) {
+      reads += 1;
       const found = readHolePatternFace(body, point, back);
-      there = found.ok && !isRoundWallFace(found.face) ? found.face : null;
-      read.set(level, there);
+      if (found.ok && !isRoundWallFace(found.face)) read.push(there = found.face);
     }
+    // Beside every face: measured on the one at that depth, whose edge it lies past.
+    there ??= read.find((known) => onPlaneOf(known, pick)) ?? null;
     if (!there) {
       // Nothing flat to read there: the spot is shown where it would be, and is blocked.
       return spotOn({ workplane: { ...face.workplane, origin: point, normal: back, xAxis: { x: -face.workplane.xAxis.x, y: -face.workplane.xAxis.y, z: -face.workplane.xAxis.z } }, outline: { loops: [] }, thickness: 0 }, { u: 0, v: 0 }, side);
@@ -534,13 +555,34 @@ export function spotsOpposite(face: ThreadInsertFace, places: readonly FacePlace
   });
 }
 
-/** Whether a pick lies in the flat face already chosen: it faces the same way and lies in the same plane. */
-export function pickOnFace(face: ThreadInsertFace, pick: { point: { x: number; y: number; z: number }; normal: { x: number; y: number; z: number } }) {
+type FacePick = { point: { x: number; y: number; z: number }; normal: { x: number; y: number; z: number } };
+
+/** Whether a pick faces the same way as a flat face and lies in its plane. */
+function onPlaneOf(face: ThreadInsertFace, { point, normal }: FacePick) {
   if (isRoundWallFace(face)) return false;
   const { origin, normal: n } = face.workplane;
-  const { point, normal } = pick;
   return n.x * normal.x + n.y * normal.y + n.z * normal.z >= 0.995
     && Math.abs((point.x - origin.x) * n.x + (point.y - origin.y) * n.y + (point.z - origin.z) * n.z) < 0.05;
+}
+
+/** Whether a pick lies in the flat face already chosen, within its own edges: the next of four posts of one height is another face. */
+export function pickOnFace(face: ThreadInsertFace, pick: FacePick) {
+  if (isRoundWallFace(face) || !onPlaneOf(face, pick)) return false;
+  const { origin, xAxis: x, zAxis: z } = face.workplane;
+  const from = { x: pick.point.x - origin.x, y: pick.point.y - origin.y, z: pick.point.z - origin.z };
+  const at = { u: from.x * x.x + from.y * x.y + from.z * x.z, v: from.x * z.x + from.y * z.y + from.z * z.z };
+  return insideLoops(face.outline.loops, at.u, at.v) || face.outline.loops.some((loop) => reachToLoop(loop, at) < 0.05);
+}
+
+/** A face of the body found again after the body changed, from where it was; null where another face, looking the other way, lies nearest now. */
+export function faceAgain(triangles: ArrayLike<number>, frame: PlacementWorkplane): ThreadInsertFace | null {
+  const read = readHolePatternFace(triangles, frame.origin, frame.normal);
+  if (!read.ok || isRoundWallFace(read.face)) return null;
+  const o = (read.face.hit ?? 0) * 9;
+  const [ax, ay, az] = [0, 1, 2].map((i) => triangles[o + 3 + i] - triangles[o + i]);
+  const [bx, by, bz] = [0, 1, 2].map((i) => triangles[o + 6 + i] - triangles[o + i]);
+  const { x, y, z } = frame.normal;
+  return (ay * bz - az * by) * x + (az * bx - ax * bz) * y + (ax * by - ay * bx) * z > 0 ? read.face : null;
 }
 
 export type SpotPlan = {
@@ -568,8 +610,7 @@ export function planSpots(face: ThreadInsertFace, corner: SpotCorner, pattern: S
     const from = spotFromCorner(face, corner);
     if (!from) return { spots, layout };
     // What was left to the tool is taken over as it came out here: the same direction and the same distances there.
-    const { rowAngle, rowMargin, rowSpacing, circleCenter, circleDiameter, edgeDistance } = resolveSpotPattern(face, pattern, spec);
-    const same: SpotPattern = { ...pattern, rowAngle, rowMargin, rowSpacing, circleCenter, circleDiameter, edgeDistance };
+    const same = settledPattern(pattern, resolveSpotPattern(face, pattern, spec));
     const carried = others.map((other) => {
       const placed = faceWithSpotFromCorner(other, corner, from.x, from.y);
       return { placed, own: layOutSpots(placed, corner, same, spec) };

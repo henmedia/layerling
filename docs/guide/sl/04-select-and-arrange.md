@@ -256,7 +256,7 @@ Da natisnjen del priviješ na les ali kovino, morajo biti tam enake luknje. {{ui
 2. {{ui:drillJig.use}} pove, čemu je luknja namenjena, {{ui:drillJig.size}} pa zanjo nastavi sveder, za M2 do M8, #4-40 do 5/16-18 in običajne lesne vijake. {{ui:drillJig.use.own}} sprejme kateri koli sveder. Z izbiro {{ui:drillJig.bushing}} so vodilne luknje narejene za jeklene puše, ki jih vtisneš vanje; okno navede tisto za tvoj sveder.
 3. {{ui:drillJig.stop}} ponudi, kar ustreza ploskvi: prislone čez en ali dva robova, čep za okroglo odprtino ali ovratnik okoli okrogle plošče. {{ui:drillJig.marks}} dodajo tanke črte in zareze, da šablono položiš na križ, zarisan na obdelovancu.
 4. {{ui:drillJig.thickness}} je dolžina, na kateri je sveder voden; naravnost ga drži vsaj dvakratnik njegovega premera. {{ui:drillJig.label}} zapiše velikost na zgornjo stran, {{ui:drillJig.screws}} pa omogočita, da šablono pritrdiš tam, kamor spona ne seže. Drugo je pod {{ui:supportRib.more}}.
-5. {{ui:drillJig.apply}} položi šablono poleg dela, tako kot se natisne brez podpor.
+5. {{ui:drillJig.apply}} položi šablono poleg dela, tako kot se natisne brez podpor. Če boš ta del privijačil na obdelovanec in vrtaš s te strani, označi {{ui:drillJig.mirror}}: od tam so luknje videti zrcalno.
 
 Na steni cevi je šablona sedlo, kjer gredo luknje okoli cevi, pa tulec, ki ga natakneš na njen konec. Preizkusi sveder v prvem natisu: če gre pretesno, malo povečaj vrednost {{ui:drillJig.play}}. Šablona je navadna skupina kvadrov in valjev, natančna tudi v datoteki STEP, {{ui:editor.tool.ungroup}} pa jo razstavi. Umetna inteligenca jo naredi z `layerling_drilling_jig` (glej poglavje [Umetna inteligenca z MCP](chapter:ai-with-mcp)).
 

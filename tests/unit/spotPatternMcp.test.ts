@@ -2,7 +2,7 @@ import manifoldModule from "manifold-3d";
 import * as THREE from "three";
 import { beforeAll, describe, expect, it } from "vitest";
 import { DEFAULT_DRILL_JIG, drillSizes, DRILL_USES, planDrillJig } from "@/lib/drillJig";
-import { MCP_JIG_PROBLEMS, mcpDrillJigReport, readMcpDrillJig } from "@/lib/drillJigMcp";
+import { MCP_JIG_PROBLEMS, mcpDrillJigReport, mcpJigNotAsked, readMcpDrillJig } from "@/lib/drillJigMcp";
 import { readHolePatternFace } from "@/lib/holePatternShapes";
 import { rememberManifoldRuntime } from "@/lib/manifoldHandle";
 import { DEFAULT_SPOT_PATTERN, SPOT_PATTERN_LIMITS } from "@/lib/spotPattern";
@@ -82,6 +82,17 @@ describe("spots of thread_insert, magnet_pocket and drilling_jig", () => {
     expect(spotPatternState(topOf(50, 30), read.corner, { ...read.pattern, rowSpacing: 24, leaveOut: true }, m3, []).make).toHaveLength(1);
   });
 
+  it("says in a check already why an arrangement has no spots, and offers to leave out only what is left", () => {
+    const wall = new THREE.CylinderGeometry(20, 20, 60, 128).toNonIndexed();
+    const turn = Math.PI / 128;
+    const read = readHolePatternFace(Float64Array.from(wall.getAttribute("position").array as Float32Array), { x: 20 * Math.cos(turn) * Math.sin(turn), y: 0, z: 20 * Math.cos(turn) ** 2 }, { x: Math.sin(turn), y: 0, z: Math.cos(turn) });
+    if (!read.ok) throw new Error(read.reason);
+    const round = readMcpSpots({ arrangement: "row", angle: 0 }, "thread_insert")!;
+    expect(mcpSpotsReport(spotPatternState(read.face, round.corner, round.pattern, m3, []))).toMatchObject({ count: 0, places: [], problem: expect.stringContaining("goes all the way round") });
+    const none = readMcpSpots({ arrangement: "row", count: 2, spacing: 60, leaveOut: true }, "thread_insert")!;
+    expect(mcpSpotsRefusal(spotPatternState(topOf(50, 30), none.corner, none.pattern, m3, []))).not.toContain("leaveOut");
+  });
+
   it("numbers spots in short", () => {
     expect([spotNumbers([1, 2, 3, 4, 7, 9]), spotNumbers([1, 2]), spotNumbers([5])]).toEqual(["1–4, 7, 9", "1, 2", "5"]);
   });
@@ -100,6 +111,9 @@ describe("drilling_jig", () => {
     expect(readMcpDrillJig({ corner: "topRight" }).settings).toMatchObject({ stop: "two", sideAcross: "right", sideUp: "top" });
     expect(readMcpDrillJig({ side: "left" }).settings).toMatchObject({ stop: "one", oneSide: "left" });
     expect(readMcpDrillJig({ holes: 4.5 }).holes).toBe(4.5);
+    expect(readMcpDrillJig({ mirror: true }).settings.mirror).toBe(true);
+    // The short inserts take the same hole.
+    expect(readMcpDrillJig({ drillFor: "insert", size: "M3 short" }).settings).toMatchObject({ use: "insert", size: "M3", drill: 4 });
   });
 
   it("refuses with the reason", () => {
@@ -126,7 +140,12 @@ describe("drilling_jig", () => {
     if ("problem" in plan) throw new Error(plan.problem);
     const report = mcpDrillJigReport(plan, settings, [{ origin: { x: 0, y: 20, z: 0 }, normal: { x: 0, y: 1, z: 0 } }], []);
     expect(report).toMatchObject({ form: "plate", drill: 3.4, guideDiameter: 3.6, stop: "two", offeredStops: ["none", "one", "two"], printedUpsideDown: true, guides: [{ point: [0, 20, 0], normal: [0, 1, 0] }] });
-    expect(Object.keys(MCP_JIG_PROBLEMS).sort()).toEqual(["close", "noSpots", "tooLarge", "tooSteep"]);
+    expect(mcpJigNotAsked(settings, plan)).toBeNull();
+    const asked = readMcpDrillJig({ stop: "rim" }).settings;
+    const other = planDrillJig(topOf(60, 40), [{ u: 0, v: 0 }], asked, null);
+    if ("problem" in other) throw new Error(other.problem);
+    expect(mcpJigNotAsked(asked, other)).toBe("this face takes no stop rim; it offers none, one, two");
+    expect(Object.keys(MCP_JIG_PROBLEMS).sort()).toEqual(["blocked", "close", "noSpots", "tooLarge", "tooSteep"]);
   });
 
   it("is offered with the same sizes and limits as the program takes", () => {
@@ -137,7 +156,7 @@ describe("drilling_jig", () => {
     const spots = fields.spots.properties;
     expect([spots.span.minimum, spots.span.maximum]).toEqual([SPOT_PATTERN_LIMITS.circleSpan.min, SPOT_PATTERN_LIMITS.circleSpan.max]);
     for (const name of ["layerling_thread_insert", "layerling_magnet_pocket"]) {
-      expect(tools.find((entry: { name: string }) => entry.name === name).inputSchema.properties.spots).toEqual(fields.spots);
+      expect(tools.find((entry: { name: string }) => entry.name === name).inputSchema.properties.spots.properties).toEqual(fields.spots.properties);
     }
     // Everything the schema offers is read by the program.
     for (const [name, field] of Object.entries(fields) as [string, { minimum?: number; maximum?: number }][]) {

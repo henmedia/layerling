@@ -184,12 +184,12 @@ import { roundFaceNear } from "@/lib/roundFaceAxis";
 import { carriedOntoFace } from "@/lib/carryOntoFace";
 import { CUSTOM_THREAD_INSERT, THREAD_INSERT_DEFAULT, THREAD_INSERT_SIZES, threadInsertSpec, type ThreadInsertSpec } from "@/lib/threadInsert";
 import { faceWithSpotFromCorner, flatFaceExtent, makeThreadInsertHole, measureThreadInsert, spotFromCorner, spotWorkplane, threadInsertSurfaceCenter, type FacePlace, type SpotCorner, type ThreadInsertFace } from "@/lib/threadInsertGeometry";
-import { DEFAULT_SPOT_PATTERN, faceOfSpot, MAX_OTHER_FACES, normalizeSpotPattern, pickOnFace, type SpotPattern } from "@/lib/spotPattern";
+import { DEFAULT_SPOT_PATTERN, faceAgain, faceOfSpot, MAX_OTHER_FACES, normalizeSpotPattern, pickOnFace, reopenedPattern, settledPattern, type SpotPattern } from "@/lib/spotPattern";
 import { spotPatternState } from "@/lib/spotReport";
 import { mcpSpotsRefusal, mcpSpotsReport, readMcpSpots, type McpSpots } from "@/lib/spotPatternMcp";
 import { DEFAULT_DRILL_JIG, drillJigWithSize, holesInFace, holeSizesInFace, jigGuideDiameter, MAX_JIG_SIZE, normalizeDrillJig, planDrillJig, type DrillJigSettings, type JigPlan } from "@/lib/drillJig";
 import { DRILL_JIG_COLOR, DRILL_JIG_NAME, drillJigLabel, drillJigParts, formatDrill, jigFrameOnPart, jigFrameToPrint, jigText } from "@/lib/drillJigShapes";
-import { MCP_JIG_PROBLEMS, mcpDrillJigReport, readMcpDrillJig } from "@/lib/drillJigMcp";
+import { MCP_JIG_PROBLEMS, mcpDrillJigReport, mcpJigNotAsked, readMcpDrillJig } from "@/lib/drillJigMcp";
 import { loadTextFonts } from "@/lib/textFonts";
 import type { MagnetPartnerState } from "./workplane/MagnetPocketPanel";
 import { MAGNET_POCKET_DEFAULTS, MAGNET_POCKET_SHAPES, MAGNET_POCKET_START_GAPS, MAX_MAGNET_POCKET_CHAMFER, MAX_MAGNET_POCKET_DIAMETER, MAX_MAGNET_POCKET_GAP, MAX_MAGNET_POCKET_HEIGHT, MIN_MAGNET_POCKET_DIAMETER, MIN_MAGNET_POCKET_GAP, MIN_MAGNET_POCKET_HEIGHT, changeMagnetPocketSpec, magnetPocketMeasures, magnetSizeLabel, magnetSizeName, normalizeMagnetPocketSpec, type MagnetPocketSpec } from "@/lib/magnetPocket";
@@ -18582,7 +18582,8 @@ export function LayerlingEditor({
     () => (jigTool && threadInsertFaceCurrent && threadInsertTool?.face
       ? planDrillJig(threadInsertTool.face, drillJigPlaces, drillJig, drillJigWords, drillJigFrom === "spots" ? spotState?.middle : undefined)
       : null),
-    [jigTool, threadInsertFaceCurrent, threadInsertTool?.face, drillJigPlaces, drillJig, drillJigWords, drillJigFrom, spotState?.middle],
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- laid out again with each kernel that arrives: it tells what stands beside the jig
+    [jigTool, threadInsertFaceCurrent, threadInsertTool?.face, drillJigPlaces, drillJig, drillJigWords, drillJigFrom, spotState?.middle, manifoldRevision()],
   );
   useEffect(() => {
     if (!jigTool || drillJigFonts) return;
@@ -18692,19 +18693,35 @@ export function LayerlingEditor({
   // The purple mark: the middle of the picked face, a place to start from.
   const threadInsertCenter = useMemo(() => (threadInsertTool?.face ? threadInsertSurfaceCenter(threadInsertTool.face) : null), [threadInsertTool?.face]);
 
+  // Written down for the jig only: on another face, and in the other tools, the numbers are left to the tool again.
+  const settledSpotsRef = useRef<{ open: SpotPattern; settled: SpotPattern; face: unknown } | null>(null);
+  const spotFaceKey = threadInsertTool?.face ? (isRoundWallFace(threadInsertTool.face) ? "wall" : threadInsertTool.face.triangles) : null;
+  useEffect(() => {
+    const kept = settledSpotsRef.current;
+    if (!kept || (jigTool && kept.face === spotFaceKey)) return;
+    settledSpotsRef.current = null;
+    setSpotPattern((current) => reopenedPattern(current, kept.open, kept.settled));
+  }, [jigTool, spotFaceKey]);
+
   /**
    * The drilling jig. Opened from another of these tools it takes the spots laid out there, and the screw of the insert
-   * chosen: that goes through the other workpiece.
+   * chosen: that goes through the other workpiece. What was left to the tool is written down as it came out, or a drill
+   * thinner than the insert would lay the holes out anew.
    */
   const toggleDrillJig = useCallback(() => {
     if (threadInsertTool?.kind !== "jig" && !threadInsertTool?.busy) {
       setDrillJigSource({ from: threadInsertTool?.face ? "spots" : null, diameter: null });
+      if (spotState) {
+        const settled = settledPattern(spotState.pattern, spotState.resolved);
+        settledSpotsRef.current = { open: spotState.pattern, settled, face: spotFaceKey };
+        setSpotPattern(settled);
+      }
       if (threadInsertTool?.kind === "insert" && threadInsertPreset !== CUSTOM_THREAD_INSERT) {
         setDrillJig((current) => drillJigWithSize(current, "clear", threadInsertPreset.replace(" short", "")));
       }
     }
     toggleThreadInsert("jig");
-  }, [threadInsertTool, threadInsertPreset, toggleThreadInsert]);
+  }, [threadInsertTool, threadInsertPreset, spotState, spotFaceKey, toggleThreadInsert]);
 
   // Other faces get the same spots (Discussion #3241): a click on one adds it, a second one takes it out again.
   const pickingOtherFaces = spotState?.side === "faces";
@@ -18720,8 +18737,8 @@ export function LayerlingEditor({
       if (pickingOtherFaces && !pickOnFace(face, pick)) return current;
       if (!isRoundWallFace(face)) {
         const w = face.workplane;
-        const sameFace = pick.normal.x * w.normal.x + pick.normal.y * w.normal.y + pick.normal.z * w.normal.z >= 0.995;
-        if (sameFace) {
+        // Another face at the same height, the next of four posts, is read with its own outline.
+        if (pickOnFace(face, pick)) {
           const dx = pick.point.x - w.origin.x;
           const dy = pick.point.y - w.origin.y;
           const dz = pick.point.z - w.origin.z;
@@ -19040,10 +19057,7 @@ export function LayerlingEditor({
         }
         threadInsertTrianglesRef.current = triangles;
         // The other faces chosen for the same spots are found again as well; one that is gone is left out.
-        const otherFaces = others.flatMap((frame) => {
-          const again = readHolePatternFace(triangles, frame.origin, frame.normal);
-          return again.ok && !isRoundWallFace(again.face) ? [again.face] : [];
-        });
+        const otherFaces = others.flatMap((frame) => faceAgain(triangles, frame) ?? []);
         setThreadInsertTool((current) => (current?.sourceId === source.id && !current.face ? { ...current, face: read.face, others: otherFaces, geometryFingerprint: fingerprint } : current));
       } catch {
         if (!controller.signal.aborted && run === threadInsertRunRef.current) setNotice(t("threadInsert.status.readFailed"), true);
@@ -24893,12 +24907,12 @@ export function LayerlingEditor({
   const placeDrillJig = useCallback(async (face: ThreadInsertFace, places: readonly FacePlace[], settings: DrillJigSettings, middle?: FacePlace): Promise<{ shape: WorkplaneShape; plan: JigPlan } | { error: string }> => {
     let plan: JigPlan | null = null;
     const made = await placeTestPiece(async () => {
-      await loadTextFonts();
+      await Promise.all([loadTextFonts(), getManifoldRuntime()]);
       const words = settings.label ? jigText(drillJigLabel(settings, workspaceSettingsRef.current)) : null;
       const planned = planDrillJig(face, places, settings, words, middle);
       if ("problem" in planned) throw new Error(t(`drillJig.problem.${planned.problem}`, { limit: formatLengthWithUnit(MAX_JIG_SIZE, workspaceSettingsRef.current) }));
       plan = planned;
-      const built = await buildGroupedShapeOffThread(drillJigParts(planned, jigFrameToPrint(planned), words), workspaceSettingsRef.current.booleanTriangleLimit, geometryAbortRef.current?.signal);
+      const built = await buildGroupedShapeOffThread(drillJigParts(planned, jigFrameToPrint(planned), words, settings.mirror), workspaceSettingsRef.current.booleanTriangleLimit, geometryAbortRef.current?.signal);
       if (!built.group) throw new Error(built.failureNotice || t("drillJig.status.failed"));
       return canonicalizeShape({ ...built.group, id: createLocalId("drill-jig"), name: DRILL_JIG_NAME, color: DRILL_JIG_COLOR, groupOperation: "group" });
     }, tPlural(places.length, "drillJig.status.createdOne", "drillJig.status.created", { diameter: formatDrill(jigGuideDiameter(settings), workspaceSettingsRef.current) }), { building: t("drillJig.status.building"), failed: t("drillJig.status.failed") });
@@ -28335,10 +28349,13 @@ export function LayerlingEditor({
         const laidOut = chosen ? null : await mcpSpotState(target, triangles, face, asked ?? { pattern: DEFAULT_SPOT_PATTERN, corner: "bottomLeft", faces: [] }, { name: "jig", d3: settings.drill, L: 0.1, W: 0.01 }, "drilling_jig", true);
         if (laidOut && !laidOut.make) throw new Error(`No drilling jig made: ${mcpSpotsRefusal(laidOut)}`);
         const places = chosen ? chosen.holes.map((hole) => hole.at) : laidOut!.make!.map((spot) => spot.at);
-        await loadTextFonts();
+        // The kernel tells what of the body stands beside the jig.
+        await Promise.all([loadTextFonts(), getManifoldRuntime()]);
         const words = settings.label ? jigText(drillJigLabel(settings, workspaceSettingsRef.current)) : null;
         const plan = planDrillJig(face, places, settings, words, laidOut?.middle);
         if ("problem" in plan) throw new Error(`No drilling jig made: ${MCP_JIG_PROBLEMS[plan.problem]}`);
+        const refused = mcpJigNotAsked(settings, plan);
+        if (refused) throw new Error(`No drilling jig made: ${refused}`);
         if (projectInfoRef.current.projectId !== sourceProjectId) throw new Error("Another project was opened; run the command again");
         const report = mcpDrillJigReport(plan, settings, places.map((at) => spotWorkplane(face, at)), sizes);
         if (dryRun) return { made: false, ...report };

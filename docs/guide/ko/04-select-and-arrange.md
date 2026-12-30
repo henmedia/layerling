@@ -256,7 +256,7 @@ AI도 MCP 브리지를 통해 `layerling_perforate_face` 도구로 동일한 작
 2. {{ui:drillJig.use}}에서 구멍을 무엇에 쓸지 고르고, {{ui:drillJig.size}}에서 거기에 맞는 드릴을 정합니다. M2~M8, #4-40~5/16-18, 흔히 쓰는 목재 나사가 있습니다. {{ui:drillJig.use.own}}을 고르면 어떤 드릴이든 쓸 수 있습니다. {{ui:drillJig.bushing}} 옵션을 켜면 가이드 구멍이 강철 부싱을 눌러 끼울 수 있는 크기가 되고, 드릴에 맞는 부싱이 창에 표시됩니다.
 3. {{ui:drillJig.stop}}에는 그 면에 맞는 방법만 나옵니다. 한 변이나 두 변에 걸리는 벽, 둥근 구멍에 넣는 핀, 원판 둘레를 감싸는 테두리입니다. {{ui:drillJig.marks}} 옵션은 가는 선과 홈을 넣어, 공작물에 그은 십자선에 지그를 맞출 수 있게 합니다.
 4. {{ui:drillJig.thickness}}는 드릴을 잡아 주는 길이입니다. 드릴 지름의 2배 이상이면 드릴이 곧게 들어갑니다. {{ui:drillJig.label}} 옵션은 크기를 윗면에 새기고, {{ui:drillJig.screws}} 옵션은 클램프가 닿지 않는 곳에서 지그를 고정할 때 씁니다. 나머지는 {{ui:supportRib.more}}에 있습니다.
-5. {{ui:drillJig.apply}} 버튼을 누르면 서포트 없이 출력할 수 있는 방향으로 지그가 부품 옆에 놓입니다.
+5. {{ui:drillJig.apply}} 버튼을 누르면 서포트 없이 출력할 수 있는 방향으로 지그가 부품 옆에 놓입니다. 이 부품을 공작물에 나사로 고정하고 그 면에서 뚫는다면 {{ui:drillJig.mirror}} 항목을 켜세요. 그쪽에서 보면 구멍 위치가 좌우로 뒤집힙니다.
 
 파이프의 벽에서는 지그가 안장 모양이 되고, 구멍이 파이프를 빙 두를 때는 파이프 끝에 끼우는 슬리브 모양이 됩니다. 처음 출력한 지그에 드릴을 넣어 보고, 너무 빡빡하면 {{ui:drillJig.play}} 값을 조금 늘리세요. 지그는 상자와 원기둥으로 이루어진 일반 그룹이고 STEP 파일에서도 정확한 형상이며, {{ui:editor.tool.ungroup}}로 나눌 수 있습니다. AI는 `layerling_drilling_jig` 도구로 지그를 만듭니다([MCP로 AI 활용하기](chapter:ai-with-mcp) 장 참조).
 

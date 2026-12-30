@@ -256,7 +256,7 @@ Aby se dal vytištěný díl přišroubovat ke dřevu nebo kovu, musí tam být 
 2. {{ui:drillJig.use}} říká, k čemu otvor je, a {{ui:drillJig.size}} k němu nastaví vrták, pro M2 až M8, #4-40 až 5/16-18 a běžné vruty do dřeva. {{ui:drillJig.use.own}} přijme jakýkoli vrták. S volbou {{ui:drillJig.bushing}} se vodicí otvory udělají pro ocelová pouzdra, která do nich zalisujete; okno uvádí to, které patří k vašemu vrtáku.
 3. {{ui:drillJig.stop}} nabízí to, co se k ploše hodí: dorazy přes jednu nebo dvě hrany, čep do kulatého otvoru, nebo límec, který obejme kotouč. {{ui:drillJig.marks}} přidají jemné čáry a zářezy, abyste mohli šablonu položit na kříž narýsovaný na obrobku.
 4. {{ui:drillJig.thickness}} je délka, na které je vrták vedený; rovně ho udrží alespoň dvojnásobek jeho průměru. {{ui:drillJig.label}} vyryje velikost do horní strany a {{ui:drillJig.screws}} umožní šablonu upevnit tam, kam žádná svěrka nedosáhne. Zbytek najdete pod {{ui:supportRib.more}}.
-5. {{ui:drillJig.apply}} položí šablonu vedle dílu tak, jak se tiskne bez podpěr.
+5. {{ui:drillJig.apply}} položí šablonu vedle dílu tak, jak se tiskne bez podpěr. Pokud se tento díl přišroubuje k obrobku a vrtáte z této strany, zaškrtněte {{ui:drillJig.mirror}}: odtud jsou otvory vidět zrcadlově.
 
 Na stěně trubky je šablona sedlo, a kde otvory jdou kolem trubky, objímka, která se nasune na její konec. Vyzkoušejte vrták v prvním výtisku: jde-li dovnitř ztuha, trochu zvětšete hodnotu {{ui:drillJig.play}}. Šablona je obyčejná skupina kvádrů a válců, přesná i v souboru STEP, a {{ui:editor.tool.ungroup}} ji rozebere. AI ji udělá pomocí `layerling_drilling_jig`, viz [Modelování s AI](chapter:ai-with-mcp).
 

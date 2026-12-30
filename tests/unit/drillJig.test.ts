@@ -100,7 +100,8 @@ describe("the drill for a screw", () => {
     expect(jigGuideDiameter(set({ play: 0.25 }))).toBeCloseTo(3.9);
     // DIN 179: up to 3.3 a bushing of 6, up to 4 one of 7.
     expect([3.3, 3.4, 4, 6, 15].map((drill) => drillBushing(drill)?.outside)).toEqual([6, 7, 7, 10, 22]);
-    expect(drillBushing(16)).toBeNull();
+    expect([16, 18, 22, 26, 30].map((drill) => drillBushing(drill)?.outside)).toEqual([26, 26, 30, 35, 42]);
+    expect(drillBushing(31)).toBeNull();
     expect(jigGuideDiameter(set({ bushing: true }))).toBe(7);
     expect(jigGuideDiameter(set({ bushing: true, bushingDiameter: 8.1 }))).toBe(8.1);
     expect(jigBushingDiameter({ drill: 5, bushingDiameter: 2 })).toBe(6);

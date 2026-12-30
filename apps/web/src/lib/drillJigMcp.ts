@@ -40,11 +40,13 @@ export function readMcpDrillJig(params: Given): { settings: DrillJigSettings; ho
   const drill = number("drill", "drill");
   const use: DrillUse = choice("drillFor", DRILL_USES) ?? (drill !== undefined ? "own" : has("size") || !has("drillFor") ? "clear" : "own");
   const sizes = drillSizes(use);
-  if (has("size") && !sizes.some((size) => size.name === params.size)) {
+  // The short inserts of the thread insert's list take the same hole.
+  const wanted = has("size") ? (use === "insert" ? String(params.size).replace(/ short$/, "") : params.size) : undefined;
+  if (has("size") && !sizes.some((size) => size.name === wanted)) {
     fail("size", sizes.length ? `one of ${sizes.map((size) => size.name).join(", ")} for drillFor ${use}` : "left out with a drill of your own");
   }
   if (use === "own" && drill === undefined) fail("drill", "given with drillFor own, in mm");
-  let settings = drillJigWithSize(DEFAULT_DRILL_JIG, use, has("size") ? String(params.size) : undefined);
+  let settings = drillJigWithSize(DEFAULT_DRILL_JIG, use, has("size") ? String(wanted) : undefined);
   if (drill !== undefined) settings = { ...settings, drill };
 
   const bushing = has("bushing") && typeof params.bushing !== "boolean" ? number("bushing", "bushingDiameter") : undefined;
@@ -68,6 +70,7 @@ export function readMcpDrillJig(params: Given): { settings: DrillJigSettings; ho
       sideAcross: corner ? (corner.endsWith("Left") ? "left" : "right") : null,
       sideUp: corner ? (corner.startsWith("top") ? "top" : "bottom") : null,
       stopDepth: number("stopDepth", "stopDepth") ?? settings.stopDepth,
+      mirror: flag("mirror") ?? settings.mirror,
       marks: flag("marks") ?? settings.marks,
       label: flag("label") ?? settings.label,
       screws: screws !== undefined || params.screwHoles === true,
@@ -81,9 +84,18 @@ export function readMcpDrillJig(params: Given): { settings: DrillJigSettings; ho
 export const MCP_JIG_PROBLEMS: Record<JigProblem, string> = {
   noSpots: "there are no holes to guide",
   close: "the guide holes would run into each other: set the holes further apart, or leave the bushings out",
+  blocked: "the body stands in the way of the plate there: a smaller border, other holes, or another face",
   tooSteep: "no jig fits this wall: it is too narrow for the drill, or it is the inside of a bore",
   tooLarge: `the jig would be larger than ${MAX_JIG_SIZE} mm: stops nearer to the holes, or stop none`,
 };
+
+/** Why the jig is not what the command asked for, where the face does not have that stop or that side; null where it is. */
+export function mcpJigNotAsked(settings: DrillJigSettings, plan: JigPlan): string | null {
+  const { stops, sides } = plan.offered;
+  if (settings.stop && settings.stop !== plan.stop) return `this face takes no stop ${settings.stop}; it offers ${stops.join(", ")}`;
+  const missing = [settings.oneSide, settings.sideAcross, settings.sideUp].find((side) => side && !plan.sides.includes(side));
+  return missing ? `there is no edge to stop against on side ${missing}; this face offers ${sides.join(", ") || "none"}` : null;
+}
 
 const round = (value: number) => Number(value.toFixed(3)) + 0;
 
@@ -100,6 +112,8 @@ export function mcpDrillJigReport(
     guideDiameter: round(jigGuideDiameter(settings)),
     stop: plan.stop,
     ...(plan.sides.length ? { sides: plan.sides } : {}),
+    ...(plan.stopDepth ? { stopDepth: round(plan.stopDepth) } : {}),
+    ...(settings.mirror && plan.form === "plate" ? { mirrored: true } : {}),
     offeredStops: plan.offered.stops,
     guides: places.map(({ origin, normal }) => ({ point: [round(origin.x), round(origin.y), round(origin.z)], normal: [round(normal.x), round(normal.y), round(normal.z)] })),
     ...(holesInFace.length ? { holesInFace: holesInFace.map((size) => ({ diameter: size.diameter, count: size.holes.length })) } : {}),

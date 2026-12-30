@@ -3339,7 +3339,7 @@ export function WorkplaneViewport({
     const state = threeRef.current;
     if (!state || !threadInsertPreview || !Number.isFinite(threadInsertPreview.diameter) || threadInsertPreview.diameter <= 0) return;
     const radius = threadInsertPreview.diameter/2;
-    const marker=(origin:{x:number;y:number;z:number},normal:{x:number;y:number;z:number},allowed:boolean)=>{
+    const marker=(origin:{x:number;y:number;z:number},normal:{x:number;y:number;z:number},allowed:boolean,among=false)=>{
       const n = new THREE.Vector3(normal.x,normal.y,normal.z).normalize();
       const center = new THREE.Vector3(origin.x,origin.y,origin.z).addScaledVector(n,0.025);
       const u = new THREE.Vector3(0,1,0);
@@ -3371,7 +3371,7 @@ export function WorkplaneViewport({
         center.clone().addScaledVector(w,-radius*.35),center.clone().addScaledVector(w,radius*.35)
       ]),new THREE.LineBasicMaterial({color,depthTest:false,depthWrite:false}));
       bars.renderOrder=10000;
-      const marks=[fill,halo,ring,bars];
+      const marks:(THREE.Mesh|THREE.LineSegments)[]=[fill,halo,ring,bars];
       // Seen from behind, through the part, a ring is only hinted at: the holes on the far side are told from the near ones.
       marks.forEach((mark)=>{
         const material=mark.material as THREE.Material;
@@ -3381,10 +3381,21 @@ export function WorkplaneViewport({
           const facing=(camera as THREE.OrthographicCamera).isOrthographicCamera
             ? -camera.getWorldDirection(new THREE.Vector3()).dot(n)
             : camera.position.clone().sub(center).dot(n);
-          material.opacity=facing>=0 ? full : full*.22;
+          material.opacity=facing>=0 && !among ? full : full*.22;
         };
       });
-      return marks;
+      if (!among) return marks;
+      // Among several, one behind a part of the body is no more than hinted at too: what is drawn in full goes by the depth.
+      return [...marks,...marks.map((mark)=>{
+        const shown=mark.clone() as typeof mark;
+        const material=(mark.material as THREE.MeshBasicMaterial).clone();
+        material.depthTest=true;
+        material.polygonOffset=true;
+        material.polygonOffsetFactor=-4;
+        material.polygonOffsetUnits=-8;
+        shown.material=material;
+        return shown;
+      })];
     };
     // The number of a spot that does not fit, beside its ring, as the window names it.
     const numbered=(spot:{origin:{x:number;y:number;z:number};normal:{x:number;y:number;z:number}},number:number)=>{
@@ -3424,7 +3435,7 @@ export function WorkplaneViewport({
     const { spots, middle } = threadInsertPreview;
     const objects:(THREE.Mesh|THREE.LineSegments|THREE.Sprite)[]=[
       ...(spots
-        ? spots.flatMap((spot)=>[...marker(spot.origin,spot.normal,spot.allowed),...(spot.number ? numbered(spot,spot.number) : [])])
+        ? spots.flatMap((spot)=>[...marker(spot.origin,spot.normal,spot.allowed,true),...(spot.number ? numbered(spot,spot.number) : [])])
         : marker(threadInsertPreview.origin,threadInsertPreview.normal,threadInsertPreview.allowed)),
       ...(partner ? marker(partner.origin,partner.normal,partner.allowed) : []),
       ...(middle ? cross(middle) : []),

@@ -256,7 +256,7 @@ AI 可以透過 MCP 橋接使用 `layerling_perforate_face` 完成同樣的事�
 2. 在 {{ui:drillJig.use}} 中選擇孔要用來做什麼，{{ui:drillJig.size}} 會設好對應的鑽頭，適用於 M2 至 M8、#4-40 至 5/16-18 以及常見的木螺絲。{{ui:drillJig.use.own}} 可以使用任何鑽頭。勾選 {{ui:drillJig.bushing}} 後，導引孔會做成可以壓入鋼製襯套的尺寸；視窗會標明與你的鑽頭相配的襯套。
 3. {{ui:drillJig.stop}} 只列出適合這個面的方式：扣住一條或兩條邊的擋邊、插入圓形開口的定位銷，或者套在圓盤外面的圍邊。{{ui:drillJig.marks}} 會加上細線和缺口，方便把治具對準畫在工件上的十字線。
 4. {{ui:drillJig.thickness}} 是鑽頭受到引導的長度，至少取鑽頭直徑的兩倍，才能鑽得直。{{ui:drillJig.label}} 把規格刻在頂面；夾具搆不到時，可以用 {{ui:drillJig.screws}} 來固定治具。其餘設定在 {{ui:supportRib.more}} 下。
-5. {{ui:drillJig.apply}} 會把治具放在零件旁邊，方向正好不需支撐就能列印。
+5. {{ui:drillJig.apply}} 會把治具放在零件旁邊，方向正好不需支撐就能列印。如果此零件要用螺絲固定到工件上，而你從貼合面鑽孔，請勾選 {{ui:drillJig.mirror}}：從那一面看，孔的位置是左右相反的。
 
 在圓管的側壁上，治具呈鞍形；如果孔繞圓管一圈，治具就是套在管端的套筒。第一次列印出來後，先用鑽頭試一下：如果太緊，就把 {{ui:drillJig.play}} 調大一點。治具是由長方體和圓柱體組成的一般群組，在 STEP 檔案中同樣是精確的，用 {{ui:editor.tool.ungroup}} 就能把它拆開。AI 可以用 `layerling_drilling_jig` 製作治具（參見 [AI 與 MCP](chapter:ai-with-mcp) 一章）。
 

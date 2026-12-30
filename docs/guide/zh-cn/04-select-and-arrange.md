@@ -256,7 +256,7 @@ AI 可以通过 MCP 桥接使用 `layerling_perforate_face` 完成同样的事�
 2. 在 {{ui:drillJig.use}} 中选择孔用来做什么，{{ui:drillJig.size}} 会设好对应的钻头，适用于 M2 至 M8、#4-40 至 5/16-18 以及常见的木螺丝。{{ui:drillJig.use.own}} 可以使用任意钻头。勾选 {{ui:drillJig.bushing}} 后，导向孔会做成可以压入钢制钻套的尺寸；窗口会标明与你的钻头相配的钻套。
 3. {{ui:drillJig.stop}} 只列出适合这个面的方式：扣住一条或两条边的挡边、插入圆形开口的定位销，或者套在圆盘外面的围边。{{ui:drillJig.marks}} 会加上细线和缺口，方便把模板对准画在工件上的十字线。
 4. {{ui:drillJig.thickness}} 是钻头受到导向的长度，至少取钻头直径的两倍，才能钻得直。{{ui:drillJig.label}} 把规格刻在顶面；夹具够不到时，可以用 {{ui:drillJig.screws}} 来固定模板。其余设置在 {{ui:supportRib.more}} 下。
-5. {{ui:drillJig.apply}} 会把模板放在零件旁边，朝向正好可以无支撑打印。
+5. {{ui:drillJig.apply}} 会把模板放在零件旁边，朝向正好可以无支撑打印。如果此零件要用螺丝固定到工件上，而你从贴合面钻孔，请勾选 {{ui:drillJig.mirror}}：从那一面看，孔的位置是左右相反的。
 
 在圆管的侧壁上，模板呈鞍形；如果孔绕圆管一圈，模板就是套在管端的套筒。第一次打印出来后，先用钻头试一下：如果太紧，就把 {{ui:drillJig.play}} 调大一点。模板是由长方体和圆柱体组成的普通分组，在 STEP 文件中同样是精确的，用 {{ui:editor.tool.ungroup}} 就能把它拆开。AI 可以用 `layerling_drilling_jig` 制作模板（参见 [AI 与 MCP](chapter:ai-with-mcp) 一章）。
 

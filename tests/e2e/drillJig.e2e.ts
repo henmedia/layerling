@@ -220,6 +220,25 @@ describe("a drilling jig as one exact body (Discussion #3241)", () => {
     }
   });
 
+  it("comes out mirrored for the side the part goes against, its lettering still to be read", async () => {
+    const part = body({ width: 80, depth: 50, height: 16 });
+    const face = faceAt(part, { x: 0, y: 16, z: 0 }, up);
+    const settings = normalizeDrillJig({ ...DEFAULT_DRILL_JIG, stop: "two", sideAcross: "left", sideUp: "top" });
+    const words = jigText(drillJigLabel(settings, workspace));
+    const plan = planDrillJig(face, [{ u: -30, v: -12 }, { u: 5, v: 4 }], settings, words);
+    if ("problem" in plan) throw new Error(plan.problem);
+    const [plain, mirrored] = [false, true].map((mirror) => drillJigParts(plan, jigFrameOnPart(face, plan), words, mirror));
+    const at = (shapes: WorkplaneShape[], name: string) => shapes.filter((shape) => shape.name === name).map((shape) => [Math.round(shape.x * 100) / 100, Math.round(shape.z * 100) / 100]);
+    expect(at(plain, "Guide hole")).toEqual([[-30, -12], [5, 4]]);
+    expect(at(mirrored, "Guide hole")).toEqual([[30, -12], [-5, 4]]);
+    const [a, b] = [plain, mirrored].map((shapes) => shapes.find((shape) => shape.kind === "text")!);
+    expect(b.x).toBeCloseTo(-a.x, 3);
+    expect([b.mirrorX, b.rotation]).toEqual([a.mirrorX, a.rotation]);
+    const mesh = measured(await grouped(mirrored));
+    expect([mesh.status, mesh.pieces]).toEqual(["NoError", 1]);
+    expect(mesh.volume).toBeCloseTo(measured(await grouped(plain)).volume, -1);
+  });
+
   it("finds a ring by a pin in its bore or a rim round it", async () => {
     const ring = await grouped([
       body({ kind: "cylinder", width: 80, depth: 80, size: 80, height: 14, sides: 128 } as Partial<WorkplaneShape>),

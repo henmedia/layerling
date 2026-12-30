@@ -6,14 +6,17 @@ import { rememberManifoldRuntime } from "@/lib/manifoldHandle";
 import {
   checkSpots,
   DEFAULT_SPOT_PATTERN,
+  faceAgain,
   faceOfSpot,
   layOutSpots,
   MAX_EDGE_SPOTS,
   normalizeSpotPattern,
   pickOnFace,
   planSpots,
+  reopenedPattern,
   resolveSpotPattern,
   roundEdgesOf,
+  settledPattern,
   spotArrangementsOn,
   spotsToMake,
   type SpotPattern,
@@ -165,6 +168,14 @@ describe("a circle of spots", () => {
     expect(resolveSpotPattern(faceAt(plate(drilled, 20, 48), { x: 10, y: 20, z: 3 }, up), pattern({ arrangement: "circle" }), m3).circleCenter).toBe("spot");
   });
 
+  it("stays about the picked spot where the only round edge is a hole far from it", () => {
+    const shape = rounded(120, 80, 2);
+    shape.holes.push(new THREE.Path().absarc(-50, 0, 4, 0, Math.PI * 2, true));
+    const face = faceAt(plate(shape, 20), { x: 10, y: 20, z: 0 }, up);
+    expect(resolveSpotPattern(face, pattern({ arrangement: "circle" }), m3).circleCenter).toBe("spot");
+    expect(spotsOf(face, { arrangement: "circle", circleDiameter: 30 }).checked.every((spot) => !spot.trouble)).toBe(true);
+  });
+
   it("goes round a cylinder's outside wall, each spot straight out of it", () => {
     const face = faceAt(trianglesOf(new THREE.CylinderGeometry(20, 20, 40, 96), 20), { x: 0, y: 20, z: 20 }, { x: 0, y: 0, z: 1 });
     expect(isRoundWallFace(face)).toBe(true);
@@ -276,6 +287,43 @@ describe("the same on another side", () => {
     expect(pickOnFace(front, { point: { x: 50, y: 5, z: 3 }, normal: { x: 1, y: 0, z: 0 } })).toBe(false);
   });
 
+  /** Bodies side by side, each its own box [x, z, w, d, from, to]. */
+  const boxes = (...parts: [number, number, number, number, number, number][]) => {
+    const all = parts.map(([x, z, w, d, low, high]) => trianglesOf(new THREE.BoxGeometry(w, high - low, d).translate(x, 0, z), (low + high) / 2));
+    const body = new Float64Array(all.reduce((sum, part) => sum + part.length, 0));
+    all.reduce((start, part) => { body.set(part, start); return start + part.length; }, 0);
+    return body;
+  };
+  const corners: [number, number][] = [[-40, -25], [40, -25], [-40, 25], [40, 25]];
+
+  it("reaches every foot of a table straight below its corners, though all end at one height", () => {
+    const table = boxes([0, 0, 100, 70, 40, 50], ...corners.map(([x, z]): [number, number, number, number, number, number] => [x, z, 16, 16, 0, 40]));
+    const picked = faceWithSpotFromCorner(faceAt(table, { x: 0, y: 50, z: 0 }, up), "bottomLeft", 10, 10);
+    const { checked } = spotsOf(picked, { arrangement: "corners", side: "opposite" });
+    expect(checked.map((spot) => spot.trouble)).toEqual(Array(8).fill(null));
+    expect(new Set(checked.slice(4).map((spot) => spot.face)).size).toBe(4);
+  });
+
+  it("tells posts of one height apart, so the next one can take the same spots", () => {
+    const posts = boxes(...corners.map(([x, z]): [number, number, number, number, number, number] => [x, z, 20, 20, 0, 30]));
+    const first = faceAt(posts, { x: -40, y: 30, z: 25 }, up);
+    expect(pickOnFace(first, { point: { x: -31, y: 30, z: 16 }, normal: up })).toBe(true);
+    expect(pickOnFace(first, { point: { x: 40, y: 30, z: 25 }, normal: up })).toBe(false);
+    const second = faceAt(posts, { x: 40, y: 30, z: 25 }, up);
+    const { checked, at } = spotsOf(first, { arrangement: "single", side: "faces" }, [second]);
+    expect(at).toEqual([[-40, 30, 25], [40, 30, 25]]);
+    expect(checked.every((spot) => !spot.trouble)).toBe(true);
+  });
+
+  it("finds a chosen face again on the changed body, and no other in its place", () => {
+    const right = faceAt(box(100, 40, 40), { x: 50, y: 20, z: 0 }, { x: 1, y: 0, z: 0 });
+    const wider = faceAgain(box(140, 40, 40), right.workplane);
+    expect(wider?.workplane.origin.x).toBeCloseTo(70, 3);
+    // Moved so far that the left side stands nearest to where the right one was: that one looks the other way.
+    const moved = box(100, 40, 40).map((value, index) => (index % 3 === 0 ? value + 110 : value));
+    expect(faceAgain(moved, right.workplane)).toBeNull();
+  });
+
   it("goes half a turn round a wall for its other side", () => {
     const wall = faceAt(trianglesOf(new THREE.CylinderGeometry(20, 20, 40, 96), 20), { x: 0, y: 12, z: 20 }, { x: 0, y: 0, z: 1 });
     const { at } = spotsOf(wall, { side: "opposite" });
@@ -288,6 +336,25 @@ describe("the settings", () => {
     const wild = normalizeSpotPattern({ arrangement: "spiral" as never, rowCount: 0, circleCount: 1e9, circleSpan: -4, rowSpacing: Number.NaN, edgeDistance: -3, rowMargin: 0, circleDiameter: null, side: "up" as never });
     expect(wild).toMatchObject({ arrangement: "single", rowCount: 2, circleCount: 72, circleSpan: 1, rowSpacing: null, edgeDistance: 0.5, rowMargin: 0, circleDiameter: null, side: "none", leaveOut: false });
     expect(normalizeSpotPattern({ rowCount: 2.6 }).rowCount).toBe(3);
+  });
+
+  it("keep the spots where they are for another size once they are written down", () => {
+    const face = faceAt(box(100, 20, 60), { x: 0, y: 20, z: 0 }, up);
+    const drill = { name: "jig", d3: 9, L: 0.1, W: 0.01 };
+    for (const patch of [{ arrangement: "edge" }, { arrangement: "row" }, { arrangement: "circle" }] as Partial<SpotPattern>[]) {
+      const open = pattern(patch);
+      const places = layOutSpots(face, "bottomLeft", open, m3).places;
+      expect(layOutSpots(face, "bottomLeft", settledPattern(open, resolveSpotPattern(face, open, m3)), drill).places).toEqual(places);
+      // Left open they follow the hole's size: that is what "suggested" means.
+      if (patch.arrangement === "edge") expect(layOutSpots(face, "bottomLeft", open, drill).places).not.toEqual(places);
+    }
+    // Back in the insert's window, what was not touched since is the tool's again.
+    const row = pattern({ arrangement: "row" });
+    const settled = settledPattern(row, resolveSpotPattern(face, row, m3));
+    expect(settled.rowMargin).toBeGreaterThan(0);
+    expect(reopenedPattern(settled, row, settled)).toEqual(row);
+    expect(reopenedPattern({ ...settled, rowMargin: 14, rowCount: 5 }, row, settled)).toEqual({ ...row, rowMargin: 14, rowCount: 5 });
+    expect(settledPattern(DEFAULT_SPOT_PATTERN, resolveSpotPattern(face, DEFAULT_SPOT_PATTERN, m3))).toEqual(DEFAULT_SPOT_PATTERN);
   });
 
   it("leave the single spot as it was", () => {

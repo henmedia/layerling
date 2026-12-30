@@ -115,9 +115,22 @@ const PART_NAMES: Record<JigPartName, MessageKey> = {
   bore: "drillJig.part.bore",
 };
 
-/** The jig's parts as shapes in a frame, bodies first, then what is cut out of them. */
-export function drillJigParts(plan: JigPlan, frame: Frame, label: JigText | null): WorkplaneShape[] {
-  const shapes = plan.parts.flatMap((part) => partShapes(part, frame, plan.round, label));
+/** A part of a plate as in a mirror: on the other side of the plate's middle line, the lettering still the right way round. */
+function mirrored(part: JigPart): JigPart {
+  if (part.kind === "lying") return part;
+  if (part.kind !== "block") return { ...part, a: -part.a };
+  const flipped = { ...part, a: [-part.a[1], -part.a[0]] as [number, number], ...(part.turn ? { turn: -part.turn } : {}) };
+  if (!part.corners) return flipped;
+  const [backLeft, backRight, frontRight, frontLeft] = part.corners;
+  return { ...flipped, corners: [backRight, backLeft, frontLeft, frontRight] };
+}
+
+/**
+ * The jig's parts as shapes in a frame, bodies first, then what is cut out of them. `mirror` makes the plate for the side
+ * of the workpiece that the part goes against; on a round wall there is no such side.
+ */
+export function drillJigParts(plan: JigPlan, frame: Frame, label: JigText | null, mirror = false): WorkplaneShape[] {
+  const shapes = (mirror && plan.form === "plate" ? plan.parts.map(mirrored) : plan.parts).flatMap((part) => partShapes(part, frame, plan.round, label));
   return [...shapes.filter((shape) => !shape.hole), ...shapes.filter((shape) => shape.hole)];
 }
 

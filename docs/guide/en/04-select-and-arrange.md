@@ -256,7 +256,7 @@ To screw a printed part to wood or metal, the same holes have to go in there. Th
 2. {{ui:drillJig.use}} says what the hole is for, and {{ui:drillJig.size}} sets the drill for it, for M2 to M8, #4-40 to 5/16-18 and common wood screws. {{ui:drillJig.use.own}} takes any drill. With {{ui:drillJig.bushing}} the guide holes are made for steel bushings that you press in; the window names the one for your drill.
 3. {{ui:drillJig.stop}} offers what suits the face: walls that hang over one edge or two, a pin for a round opening, or a rim that goes round a disc. {{ui:drillJig.marks}} adds fine lines and notches, to lay the jig on a cross drawn on the workpiece.
 4. {{ui:drillJig.thickness}} is the length over which the drill is led; at least twice its diameter keeps it straight. {{ui:drillJig.label}} cuts the size into the top, and {{ui:drillJig.screws}} lets you fasten the jig where no clamp reaches. The rest is under {{ui:supportRib.more}}.
-5. {{ui:drillJig.apply}} lays the jig beside the part, the way it prints without supports.
+5. {{ui:drillJig.apply}} lays the jig beside the part, the way it prints without supports. If this part will be screwed to the workpiece and you drill from that side, tick {{ui:drillJig.mirror}}: seen from there the holes lie the other way round.
 
 On the wall of a pipe the jig is a saddle, and where the holes go round the pipe, a sleeve that slips over its end. Try the drill in the first print: if it is too tight, give {{ui:drillJig.play}} a little more. The jig is an ordinary group of boxes and cylinders, exact in a STEP file as well, and {{ui:editor.tool.ungroup}} takes it apart. An AI makes one with `layerling_drilling_jig` (see the chapter [AI with MCP](chapter:ai-with-mcp)).
 

@@ -1,9 +1,10 @@
+import type { Manifold } from "manifold-3d";
 import { convexHull, outerLoop, outlineBox, roundOutline, type Point2 } from "@/lib/holePattern";
 import { HOLE_OVERSHOOT, isRoundWallFace, type PerforableFace, type RoundWallFace } from "@/lib/holePatternShapes";
 import { metricClearanceHoleDiameter } from "@/lib/screwHoleSizes";
-import { ringOf, roundEdgesOf, type RoundRing } from "@/lib/spotPattern";
+import { askJigBody, insideLoop, type JigBody, type JigLoops, type JigSolids } from "@/lib/drillJigBody";
 import { THREAD_INSERT_SIZES } from "@/lib/threadInsert";
-import { insideLoops, placeOnWall, type FacePlace, type ThreadInsertFace } from "@/lib/threadInsertGeometry";
+import { insideLoops, placeOnWall, spotWorkplane, type FacePlace, type ThreadInsertFace } from "@/lib/threadInsertGeometry";
 
 /*
  * The drilling jig (Discussion #3241): a plate of its own that lies on a workpiece and guides the drill, so holes land in
@@ -86,6 +87,10 @@ export const DRILL_BUSHINGS = [
   { drill: 10, outside: 15, lengths: [12, 20, 25] },
   { drill: 12, outside: 18, lengths: [12, 20, 25] },
   { drill: 15, outside: 22, lengths: [16, 28, 36] },
+  { drill: 18, outside: 26, lengths: [16, 28, 36] },
+  { drill: 22, outside: 30, lengths: [20, 36, 45] },
+  { drill: 26, outside: 35, lengths: [20, 36, 45] },
+  { drill: 30, outside: 42, lengths: [25, 45, 56] },
 ] as const;
 
 /** The bushing made for this drill, or null for one wider than they go. */
@@ -121,8 +126,10 @@ export type DrillJigSettings = {
   sideUp: "top" | "bottom" | null;
   /** With one stop: whether it is the one across or the one up; null takes the nearer. */
   oneSide: JigSide | null;
-  /** How far the stops, the pin or the rim reach over the workpiece's edge. */
+  /** How far the stops, the pin or the rim reach over the workpiece's edge, at most: no further than it is thick. */
   stopDepth: number;
+  /** For the side of the workpiece this part goes against: seen from there its holes lie the other way round. A plate only. */
+  mirror: boolean;
   /** Lines through the middle of the holes, to lay the jig on lines drawn on the workpiece. */
   marks: boolean;
   /** Screw size and drill engraved. */
@@ -146,6 +153,7 @@ export const DEFAULT_DRILL_JIG: DrillJigSettings = {
   sideUp: null,
   oneSide: null,
   stopDepth: 8,
+  mirror: false,
   marks: true,
   label: true,
   screws: false,
@@ -193,6 +201,7 @@ export function normalizeDrillJig(input: Partial<DrillJigSettings>): DrillJigSet
     sideUp: orNull(input.sideUp, ["top", "bottom"]),
     oneSide: orNull(input.oneSide, JIG_SIDES),
     stopDepth: held("stopDepth", input.stopDepth, d.stopDepth),
+    mirror: input.mirror === true,
     marks: input.marks !== false,
     label: input.label !== false,
     screws: input.screws === true,
@@ -228,7 +237,7 @@ export function jigLabelText(settings: Pick<DrillJigSettings, "use" | "size">, d
 /** A round hole in a face: where its middle lies from the picked spot, and how wide it is. */
 export type FaceHole = { at: FacePlace; diameter: number };
 /** Openings wider than this are no drilled holes but the bore of a ring or a window. */
-const MAX_FACE_HOLE = 40;
+const MAX_FACE_HOLE = 40.05;
 
 /** The round holes a face has, whoever made them: a hole pattern, thread inserts made earlier, holes set by hand, an imported part. */
 export function holesInFace(face: ThreadInsertFace): FaceHole[] {
@@ -321,7 +330,7 @@ export type JigPart =
   | { kind: "text"; hole: true; name: JigPartName; a: number; b: number; y: [number, number]; size: number; turned: boolean; around?: number };
 export type JigPartName = "plate" | "stop" | "pin" | "rim" | "guide" | "mark" | "screw" | "label" | "relief" | "bore";
 
-export type JigProblem = "noSpots" | "close" | "tooSteep" | "tooLarge";
+export type JigProblem = "noSpots" | "close" | "blocked" | "tooSteep" | "tooLarge";
 export type JigForm = "plate" | "saddle" | "sleeve";
 export type JigPlan = {
   form: JigForm;
@@ -336,6 +345,8 @@ export type JigPlan = {
   offered: { stops: JigStop[]; sides: JigSide[] };
   /** Overall size, stops included. */
   size: { width: number; depth: number; height: number };
+  /** How far the stops, the pin or the rim reach: as set, or as far as the workpiece is thick; 0 without them. */
+  stopDepth: number;
   /** Lies with its top down to print, so its stops stand up. */
   turnOver: boolean;
   /** The label or the screw holes found no room. */
@@ -457,141 +468,289 @@ export function planDrillJig(face: ThreadInsertFace, places: readonly FacePlace[
   return isRoundWallFace(face) ? planOnWall(face, places, settings, label) : planOnFlat(face, places, settings, label, middleOf);
 }
 
-/** The round opening a pin finds the place by: the one nearest to the middle of the holes, but none that is drilled itself. */
-function openingForPin(face: PerforableFace, places: readonly FacePlace[], play: number): RoundRing | null {
-  const edges = roundEdgesOf(face);
-  const middle = middleOfSpots(places.map(({ u, v }) => ({ a: u, b: v })));
-  const from = (edge: { u: number; v: number }) => Math.hypot(edge.u - middle.a, edge.v - middle.b);
-  const open = edges
-    .filter((edge) => !edge.outer && edge.radius - play >= 2 && places.every((place) => Math.hypot(place.u - edge.u, place.v - edge.v) > edge.radius))
-    .sort((p, q) => from(p) - from(q));
-  return open.length ? ringOf(face, edges, open[0]) : null;
+/** What the jig is laid against, in its own frame: the workpiece over the stops' depth, and what of it stands up beside the face. */
+type Around = {
+  outer: Point2[];
+  openings: Point2[][];
+  /** Other parts of the body beside the stops, and all that stands higher than the face. */
+  beside: JigLoops[];
+  above: JigLoops[];
+};
+
+/** The outline of the workpiece where the stops, a pin or a rim touch it: past chamfers and rounded edges, which the face alone does not tell. */
+function aroundFlat(face: PerforableFace, loops: Point2[][], deep: number, thickness: number): Around {
+  const outer = loops.length ? outerLoop(loops) : [];
+  const alone: Around = { outer, openings: loops.filter((loop) => loop !== outer), beside: [], above: [] };
+  if (!outer.length) return alone;
+  const { origin, xAxis, zAxis, normal } = face.workplane;
+  const seen = askJigBody(face.body, { origin, a: xAxis, b: zAxis, y: normal }, (body) => ({ beside: body.seen(-deep, -0.02), above: body.seen(0.02, thickness + 0.5) }));
+  if (!seen) return alone;
+  // The piece the face belongs to is the one its outline lies on, a hair inside it.
+  const middle = { u: outer.reduce((sum, point) => sum + point.u, 0) / outer.length, v: outer.reduce((sum, point) => sum + point.v, 0) / outer.length };
+  const on = outer.map((point) => ({ u: point.u + (middle.u - point.u) * 1e-3, v: point.v + (middle.v - point.v) * 1e-3 }));
+  const own = seen.beside.find((piece) => on.some((point) => insideLoop(piece.outer, point.u, point.v)));
+  if (!own) return { ...alone, above: seen.above };
+  return { ...own, beside: seen.beside.filter((piece) => piece !== own), above: seen.above };
 }
 
+/** Whether a piece of the workpiece reaches into an area by more than a hair. An area in the middle of an opening is clear of it. */
+function meets({ outer, openings }: JigLoops, area: Area) {
+  const loops = [outer, ...openings];
+  const box = areaBox(area);
+  if (loops.reduce((inside, loop) => inside !== insideLoop(loop, (box.a[0] + box.a[1]) / 2, (box.b[0] + box.b[1]) / 2), false)) return true;
+  return loops.some((loop) => reachesInto(loop, area));
+}
+
+function reachesInto(loop: readonly Point2[], area: Area) {
+  const room = 0.05;
+  if (loop.some((point) => insideBy(area, point.u, point.v) > room)) return true;
+  // An edge may pass through with both its ends outside.
+  return loop.some((p, index) => {
+    const q = loop[(index + 1) % loop.length];
+    const [da, db] = [q.u - p.u, q.v - p.v];
+    if (area.kind === "disc") {
+      const along = Math.max(0, Math.min(1, ((area.a - p.u) * da + (area.b - p.v) * db) / (da * da + db * db || 1)));
+      return insideBy(area, p.u + along * da, p.v + along * db) > room;
+    }
+    let [low, high] = [0, 1];
+    for (const [from, by, least, most] of [[p.u, da, area.a[0] + room, area.a[1] - room], [p.v, db, area.b[0] + room, area.b[1] - room]]) {
+      if (Math.abs(by) < 1e-12) {
+        if (from <= least || from >= most) return false;
+        continue;
+      }
+      const [s, t] = [(least - from) / by, (most - from) / by];
+      low = Math.max(low, Math.min(s, t));
+      high = Math.min(high, Math.max(s, t));
+    }
+    return high - low > 1e-9;
+  });
+}
+
+/** How far a point is from the nearest of some lines. */
+const farFrom = (loops: readonly (readonly Point2[])[], a: number, b: number) => loops.reduce((nearest, loop) => loop.reduce((least, p, index) => {
+  const q = loop[(index + 1) % loop.length];
+  const [du, dv] = [q.u - p.u, q.v - p.v];
+  const along = Math.max(0, Math.min(1, ((a - p.u) * du + (b - p.v) * dv) / (du * du + dv * dv || 1)));
+  return Math.min(least, Math.hypot(p.u + along * du - a, p.v + along * dv - b));
+}, nearest), Infinity);
+
+/** One way to lay the plate: where it lies, by what it finds its place, and what is cut out of it for parts of the workpiece that stand up through it. */
+type Lay = { stop: JigStop; sides: JigSide[]; area: Area; room: JigPart[]; clear: Circle[]; standing: JigLoops[] };
+
 function planOnFlat(face: PerforableFace, places: readonly FacePlace[], settings: DrillJigSettings, label: JigText | null, middleOf?: FacePlace): JigPlan | { problem: JigProblem } {
-  const loops = face.outline.loops.filter((loop) => loop.length >= 3);
-  const outerRaw = loops.length ? outerLoop(loops) : [];
+  const T = settings.thickness;
+  // No deeper than the workpiece is thick: what it lies on is in the way there.
+  const deep = face.thickness > 0 ? Math.min(settings.stopDepth, Math.max(1, face.thickness - 0.2)) : settings.stopDepth;
+  const around = aroundFlat(face, face.outline.loops.filter((loop) => loop.length >= 3), deep, T);
   // The jig lies along the sides of the workpiece, however that is turned in the face's frame.
-  const hull = convexHull(outerRaw);
+  const hull = convexHull(around.outer);
   const turn = hull.length >= 3 && !roundOutline(hull) ? outlineBox(hull)?.angle ?? 0 : 0;
   const cos = Math.cos(turn);
   const sin = Math.sin(turn);
   const into = (point: Point2) => ({ a: point.u * cos + point.v * sin, b: -point.u * sin + point.v * cos });
-  const outer = outerRaw.map((point) => { const { a, b } = into(point); return { u: a, v: b }; });
+  const turned = (loop: readonly Point2[]) => loop.map((point) => { const { a, b } = into(point); return { u: a, v: b }; });
+  const outer = turned(around.outer);
+  const openings = around.openings.map(turned);
+  const piece = ({ outer: line, openings: inner }: JigLoops): JigLoops => ({ outer: turned(line), openings: inner.map(turned) });
+  const beside = around.beside.map(piece);
+  const above = around.above.map(piece);
+  const material = face.outline.loops.map(turned);
   const holes = places.map(into);
   const radius = jigGuideDiameter(settings) / 2;
   if (holesTooClose(holes, radius)) return { problem: "close" };
-
-  // What the face offers to find the place by.
-  const round = openingForPin(face, places, settings.play);
-  const straight: Record<JigSide, number | null> = outer.length ? straightSides(outer) : { left: null, right: null, top: null, bottom: null };
-  const sides = JIG_SIDES.filter((side) => straight[side] !== null);
-  const pinRadius = round?.inner ?? null;
-  const outerCircle = outer.length ? roundOutline(outer) : null;
-  const middleRound = round ? into(round) : null;
-  const offered: JigStop[] = ["none", ...(sides.length ? ["one" as const] : []), ...(sides.some((side) => side === "left" || side === "right") && sides.some((side) => side === "top" || side === "bottom") ? ["two" as const] : []), ...(pinRadius ? ["pin" as const] : []), ...(outerCircle ? ["rim" as const] : [])];
-  const wanted = settings.stop && offered.includes(settings.stop) ? settings.stop : outerCircle ? (round ? "pin" : "rim") : isRingLike(round) ? "pin" : offered.includes("two") ? "two" : offered.includes("one") ? "one" : "none";
-  const reach = (side: JigSide) => {
-    const at = straight[side];
-    if (at === null) return Infinity;
-    return Math.min(...holes.map((hole) => Math.abs((side === "left" || side === "right" ? hole.a : hole.b) - at)));
-  };
-  const nearer = <T extends JigSide>(first: T, second: T) => (reach(first) <= reach(second) + 1e-6 ? first : second);
-  const chosen: JigSide[] = [];
-  if (wanted === "two") {
-    const across = settings.sideAcross && straight[settings.sideAcross] !== null ? settings.sideAcross : nearer("left", "right");
-    const upright = settings.sideUp && straight[settings.sideUp] !== null ? settings.sideUp : nearer("bottom", "top");
-    chosen.push(across, upright);
-  } else if (wanted === "one") {
-    chosen.push(settings.oneSide && straight[settings.oneSide] !== null ? settings.oneSide : [...sides].sort((p, q) => reach(p) - reach(q))[0]);
-  }
-
-  const parts: JigPart[] = [];
-  const T = settings.thickness;
-  const deep = settings.stopDepth;
-  const border = radius + settings.border;
   const middle = middleOf ? into(middleOf) : middleOfSpots(holes);
-  let area: Area;
-  /** Where the workpiece lies under the plate: only there a screw holds, a little in from its edge. */
-  const over = (a: number, b: number) => {
-    const room = settings.screwDiameter / 2 + 2;
-    return !outer.length || [[0, 0], [room, 0], [-room, 0], [0, room], [0, -room]].every(([da, db]) => insideLoops([outer], a + da, b + db));
+  const border = radius + settings.border;
+
+  /** The walls round a tray's floor, where all the holes are on the floor; else what stands up has the plate go round it. */
+  const pitOf = (up: JigLoops) => up.openings.find((loop) => holes.every((hole) => insideLoop(loop, hole.a, hole.b)));
+  /**
+   * Fits the plate round what stands up from the workpiece: an opening for a boss or a neck inside it, an edge drawn back
+   * from an upright beside it, and within the walls of a tray. Null where the guide holes would lose their own wall.
+   */
+  const fitted = (stop: JigStop, sides: JigSide[], from: Area): Lay | null => {
+    let area = from;
+    const { play } = settings;
+    const least = radius + GUIDE_WALL;
+    const inside: JigLoops[] = [];
+    const drawnBack = (box: { a: [number, number]; b: [number, number] }) => {
+      if (area.kind !== "rect") return false;
+      const rect = area;
+      // The edge without a stop that has to give way least, as long as the guide holes keep their wall.
+      const cuts = ([
+        { side: "left", at: box.a[1], lost: box.a[1] - rect.a[0], fits: holes.every((hole) => hole.a - box.a[1] >= least) },
+        { side: "right", at: box.a[0], lost: rect.a[1] - box.a[0], fits: holes.every((hole) => box.a[0] - hole.a >= least) },
+        { side: "top", at: box.b[1], lost: box.b[1] - rect.b[0], fits: holes.every((hole) => hole.b - box.b[1] >= least) },
+        { side: "bottom", at: box.b[0], lost: rect.b[1] - box.b[0], fits: holes.every((hole) => box.b[0] - hole.b >= least) },
+      ] as const).filter((cut) => cut.fits && !sides.includes(cut.side)).sort((p, q) => p.lost - q.lost);
+      if (!cuts.length) return false;
+      const { side, at } = cuts[0];
+      area = {
+        kind: "rect",
+        a: side === "left" ? [at, rect.a[1]] : side === "right" ? [rect.a[0], at] : rect.a,
+        b: side === "top" ? [at, rect.b[1]] : side === "bottom" ? [rect.b[0], at] : rect.b,
+      };
+      return true;
+    };
+    const boxOf = (loop: readonly Point2[], by: number): { a: [number, number]; b: [number, number] } => {
+      const us = loop.map((point) => point.u);
+      const vs = loop.map((point) => point.v);
+      return { a: [Math.min(...us) - by, Math.max(...us) + by], b: [Math.min(...vs) - by, Math.max(...vs) + by] };
+    };
+    for (const up of above) {
+      if (!meets(up, area)) continue;
+      const pit = pitOf(up);
+      const box = boxOf(up.outer, play);
+      if (pit) {
+        if (area.kind === "disc") area = { ...area, radius: Math.min(area.radius, farFrom([pit], area.a, area.b) - play) };
+        else {
+          // Walls all round leave a stop nowhere to go. Rounded corners between them take a little more off.
+          if (sides.length) return null;
+          const rect = area;
+          const within = [0, 1, 2, 4, 7].map((inset): Area => {
+            const free = boxOf(pit, -play - inset);
+            return { kind: "rect", a: [Math.max(rect.a[0], free.a[0]), Math.min(rect.a[1], free.a[1])], b: [Math.max(rect.b[0], free.b[0]), Math.min(rect.b[1], free.b[1])] };
+          });
+          area = within.find((next) => !meets(up, next)) ?? within[within.length - 1];
+        }
+        if (holes.some((hole) => insideBy(area, hole.a, hole.b) < least) || meets(up, area)) return null;
+      } else if (Math.min(...box.a.flatMap((a) => box.b.map((b) => insideBy(area, a, b)))) >= 0) inside.push(up);
+      else if (!drawnBack(box)) return null;
+    }
+    const room: JigPart[] = [];
+    const clear: Circle[] = [];
+    const y: [number, number] = [-HOLE_OVERSHOOT, T + HOLE_OVERSHOOT];
+    for (const up of inside) {
+      if (!meets(up, area)) continue;
+      const circle = roundOutline(convexHull(up.outer));
+      const box = boxOf(up.outer, play);
+      const across = circle ? circle.radius + play : Math.hypot(box.a[1] - box.a[0], box.b[1] - box.b[0]) / 2;
+      const [a, b] = circle ? [circle.u, circle.v] : [(box.a[0] + box.a[1]) / 2, (box.b[0] + box.b[1]) / 2];
+      const away = (hole: { a: number; b: number }) => (circle
+        ? Math.hypot(hole.a - a, hole.b - b) - across
+        : Math.hypot(Math.max(box.a[0] - hole.a, 0, hole.a - box.a[1]), Math.max(box.b[0] - hole.b, 0, hole.b - box.b[1])));
+      const edge = circle ? insideBy(area, a, b) - across : Math.min(...box.a.flatMap((at) => box.b.map((bt) => insideBy(area, at, bt))));
+      if (holes.some((hole) => away(hole) < least) || edge < 3) return null;
+      room.push(circle ? { kind: "round", hole: true, name: "bore", a, b, radius: across, y } : { kind: "block", hole: true, name: "bore", a: box.a, b: box.b, y });
+      clear.push({ a, b, radius: across });
+    }
+    return { stop, sides, area, room, clear, standing: above.filter((up) => !inside.includes(up)) };
   };
 
-  if (wanted === "pin" || wanted === "rim") {
-    const centre = wanted === "rim" && outerCircle ? { a: outerCircle.u, b: outerCircle.v } : middleRound!;
-    const farthest = Math.max(...holes.map((hole) => Math.hypot(hole.a - centre.a, hole.b - centre.b))) + border;
-    if (wanted === "pin") {
-      const pin = pinRadius! - settings.play;
-      area = { kind: "disc", ...centre, radius: Math.max(farthest, pin + 2) };
-      parts.push({ kind: "round", hole: false, name: "pin", ...centre, radius: pin, y: [-deep, 0.5], bottom: Math.min(1, pin / 3, deep / 3) });
-      // A wide pin is a ring: it centres as well and takes a quarter of the plastic.
-      if (pin > 3 * PIN_WALL) parts.push({ kind: "round", hole: true, name: "pin", ...centre, radius: pin - PIN_WALL, y: [-deep - HOLE_OVERSHOOT, 0] });
-    } else {
-      const inside = outerCircle!.radius + settings.play;
-      area = { kind: "disc", ...centre, radius: Math.max(farthest, inside + PIN_WALL) };
-      parts.push({ kind: "round", hole: false, name: "rim", ...centre, radius: area.radius, y: [-deep, 0.5] });
-      parts.push({ kind: "round", hole: true, name: "bore", ...centre, radius: inside, y: [-deep - HOLE_OVERSHOOT, 0], bottom: 0.6 + HOLE_OVERSHOOT });
-    }
-    parts.unshift({ kind: "round", hole: false, name: "plate", ...centre, radius: area.radius, y: [0, T] });
-  } else {
-    const lowA = Math.min(...holes.map((hole) => hole.a)) - border;
-    const highA = Math.max(...holes.map((hole) => hole.a)) + border;
-    const lowB = Math.min(...holes.map((hole) => hole.b)) - border;
-    const highB = Math.max(...holes.map((hole) => hole.b)) + border;
-    const edge = (side: JigSide) => (chosen.includes(side) ? straight[side] : null);
-    // Against a stop the plate begins at the workpiece's edge; its wall stands outside of that.
-    area = {
+  // What the workpiece offers to find the place by.
+  const straight: Record<JigSide, number | null> = outer.length ? straightSides(outer) : { left: null, right: null, top: null, bottom: null };
+  const span = (axis: "a" | "b"): [number, number] => [Math.min(...holes.map((hole) => hole[axis])) - border, Math.max(...holes.map((hole) => hole[axis])) + border];
+  const plate = (sides: JigSide[]): Lay | null => {
+    const edge = (side: JigSide) => (sides.includes(side) ? straight[side] : null);
+    const [a, b] = [span("a"), span("b")];
+    const lay = fitted(sides.length === 2 ? "two" : sides.length ? "one" : "none", sides, {
       kind: "rect",
-      a: [edge("left") !== null ? edge("left")! - STOP_WALL : lowA, edge("right") !== null ? edge("right")! + STOP_WALL : highA],
-      b: [edge("top") !== null ? edge("top")! - STOP_WALL : lowB, edge("bottom") !== null ? edge("bottom")! + STOP_WALL : highB],
-    };
+      // Against a stop the plate begins at the workpiece's edge; its wall stands outside of that.
+      a: [edge("left") !== null ? edge("left")! - STOP_WALL : a[0], edge("right") !== null ? edge("right")! + STOP_WALL : a[1]],
+      b: [edge("top") !== null ? edge("top")! - STOP_WALL : b[0], edge("bottom") !== null ? edge("bottom")! + STOP_WALL : b[1]],
+    });
+    if (!lay || lay.area.kind !== "rect") return null;
+    const rect = lay.area;
+    return sides.some((side) => beside.some((loop) => meets(loop, stopArea(side, straight[side]!, rect)))) ? null : lay;
+  };
+  const alone = JIG_SIDES.flatMap((side) => (straight[side] !== null ? plate([side]) ?? [] : []));
+  const sides = alone.map((lay) => lay.sides[0]);
+  const reach = (side: JigSide) => Math.min(...holes.map((hole) => Math.abs((side === "left" || side === "right" ? hole.a : hole.b) - straight[side]!)));
+  /** The side asked for first, then the nearest; of two as near the one named first here. */
+  const inTurn = (first: readonly JigSide[], wantedSide: JigSide | null) => first.filter((side) => sides.includes(side)).sort((p, q) => {
+    if ((p === wantedSide) !== (q === wantedSide)) return p === wantedSide ? -1 : 1;
+    const nearer = reach(p) - reach(q);
+    return Math.abs(nearer) > 1e-6 ? nearer : first.indexOf(p) - first.indexOf(q);
+  });
+  const pairs = inTurn(["left", "right"], settings.sideAcross).flatMap((across) => inTurn(["bottom", "top"], settings.sideUp).map((upright) => [across, upright]));
+  const two = pairs.reduce<Lay | null>((found, pair) => found ?? plate(pair), null);
+  const one = alone.find((lay) => lay.sides[0] === inTurn(JIG_SIDES, settings.oneSide)[0]) ?? null;
+  const none = plate([]);
+
+  const farthest = (centre: { a: number; b: number }) => Math.max(...holes.map((hole) => Math.hypot(hole.a - centre.a, hole.b - centre.b))) + border;
+  // The round opening nearest to the middle of the holes, but none that is drilled itself, and not the bore of a neck.
+  const opening = openings.flatMap((loop) => roundOutline(loop) ?? [])
+    .filter((circle) => !above.some((up) => insideLoop(up.outer, circle.u, circle.v) && !pitOf(up)))
+    .filter((circle) => circle.radius - settings.play >= 2 && holes.every((hole) => Math.hypot(hole.a - circle.u, hole.b - circle.v) > circle.radius))
+    .sort((p, q) => Math.hypot(p.u - middle.a, p.v - middle.b) - Math.hypot(q.u - middle.a, q.v - middle.b))[0] ?? null;
+  const pin = opening && fitted("pin", [], { kind: "disc", a: opening.u, b: opening.v, radius: Math.max(farthest({ a: opening.u, b: opening.v }), opening.radius - settings.play + 2) });
+  const disc = outer.length ? roundOutline(outer) : null;
+  const rimArea: Area | null = disc && { kind: "disc", a: disc.u, b: disc.v, radius: Math.max(farthest({ a: disc.u, b: disc.v }), disc.radius + settings.play + PIN_WALL) };
+  const rim = rimArea && !beside.some((loop) => meets(loop, rimArea)) ? fitted("rim", [], rimArea) : null;
+
+  const lays: Record<JigStop, Lay | null> = { none, one, two, pin, rim };
+  const offered = JIG_STOPS.filter((stop) => lays[stop]);
+  const small = (lay: Lay | null) => {
+    if (!lay) return false;
+    const box = areaBox(lay.area);
+    return Math.max(box.a[1] - box.a[0], box.b[1] - box.b[0]) <= MAX_JIG_SIZE;
+  };
+  // A pin or a rim only where the outside is round too: elsewhere the jig could turn about it, and edges hold it.
+  const order: JigStop[] = disc ? ["pin", "rim", "none"] : ["two", "one", "pin", "none"];
+  const wanted = settings.stop && lays[settings.stop] ? settings.stop : order.find((stop) => small(lays[stop])) ?? order.find((stop) => lays[stop]) ?? null;
+  const lay = wanted && lays[wanted];
+  if (!wanted || !lay) return { problem: "blocked" };
+  const chosen = lay.sides;
+  let { area } = lay;
+
+  const parts: JigPart[] = [...lay.room];
+  if (wanted === "pin") {
+    const wide = opening!.radius - settings.play;
+    const centre = { a: opening!.u, b: opening!.v };
+    parts.push({ kind: "round", hole: false, name: "pin", ...centre, radius: wide, y: [-deep, 0.5], bottom: Math.min(1, wide / 3, deep / 3) });
+    // A wide pin is a ring: it centres as well and takes a quarter of the plastic.
+    if (wide > 3 * PIN_WALL) parts.push({ kind: "round", hole: true, name: "pin", ...centre, radius: wide - PIN_WALL, y: [-deep - HOLE_OVERSHOOT, 0] });
+  } else if (wanted === "rim") {
+    const centre = { a: disc!.u, b: disc!.v };
+    parts.push({ kind: "round", hole: true, name: "bore", ...centre, radius: disc!.radius + settings.play, y: [-deep - HOLE_OVERSHOOT, 0], bottom: Math.min(0.6, deep / 3) + HOLE_OVERSHOOT });
   }
 
-  const cut: Circle[] = holes.map((hole) => ({ ...hole, radius: radius + GUIDE_CHAMFER }));
-  const grow = (() => {
-    /** Room added on a side without a stop, the lower one first: under the holes is where a label is looked for. */
-    const free = area.kind === "rect" ? (["bottom", "top", "right", "left"] as const).filter((side) => !chosen.includes(side)) : [];
-    return (by: number, upright: boolean) => {
-      if (area.kind !== "rect") {
-        area.radius += by;
-        return;
-      }
+  const cut: Circle[] = [...lay.clear, ...holes.map((hole) => ({ ...hole, radius: radius + GUIDE_CHAMFER }))];
+  /** Room added on a side without a stop, the lower one first: under the holes is where a label is looked for. Not where the workpiece stands up. */
+  const grow = (by: number, upright: boolean, sidesFirst: readonly JigSide[] = ["bottom", "top", "right", "left"]) => {
+    const tries: Area[] = [];
+    const now = area;
+    if (now.kind === "disc") tries.push({ ...now, radius: now.radius + by });
+    else {
+      const free = sidesFirst.filter((side) => !chosen.includes(side));
       const fit = free.filter((side) => upright === (side === "top" || side === "bottom"));
-      const side = fit[0] ?? free[0];
-      if (side === "bottom") area.b = [area.b[0], area.b[1] + by];
-      else if (side === "top") area.b = [area.b[0] - by, area.b[1]];
-      else if (side === "right") area.a = [area.a[0], area.a[1] + by];
-      else if (side === "left") area.a = [area.a[0] - by, area.a[1]];
-    };
-  })();
+      for (const side of [...fit, ...free.filter((other) => !fit.includes(other))]) {
+        tries.push({
+          kind: "rect",
+          a: side === "right" ? [now.a[0], now.a[1] + by] : side === "left" ? [now.a[0] - by, now.a[1]] : now.a,
+          b: side === "bottom" ? [now.b[0], now.b[1] + by] : side === "top" ? [now.b[0] - by, now.b[1]] : now.b,
+        });
+      }
+    }
+    area = tries.find((next) => !lay.standing.some((loop) => meets(loop, next)) && !chosen.some((side) => next.kind === "rect" && beside.some((loop) => meets(loop, stopArea(side, straight[side]!, next))))) ?? area;
+  };
 
   let noScrews = false;
   if (settings.screws) {
     const screw = settings.screwDiameter / 2;
+    /** Where the workpiece lies under the plate: only there a screw holds, a little in from its edges and from the holes it has. */
+    const over = (a: number, b: number) => !outer.length || ([[outer, ...openings], material].every((loops) => insideLoops(loops, a, b) && farFrom(loops, a, b) >= screw + 2));
     let found = roomForScrews(area, over, screw, cut);
     for (let tries = 0; !found && tries < 4; tries += 1) {
       const wide = area.kind === "rect" && area.a[1] - area.a[0] >= area.b[1] - area.b[0];
       grow(2 * screw + 5, !wide);
-      if (area.kind === "rect") {
-        const rect = area;
-        const other = (["left", "top"] as const).find((side) => !chosen.includes(side) && (side === "left") === wide);
-        if (other === "left") rect.a = [rect.a[0] - 2 * screw - 5, rect.a[1]];
-        else if (other === "top") rect.b = [rect.b[0] - 2 * screw - 5, rect.b[1]];
-      }
+      if (area.kind === "rect") grow(2 * screw + 5, !wide, ["left", "top", "right", "bottom"]);
       found = roomForScrews(area, over, screw, cut);
     }
     if (found) {
       cut.push(...found);
       parts.push(...found.map((hole): JigPart => ({ kind: "round", hole: true, name: "screw", a: hole.a, b: hole.b, radius: hole.radius, y: [-HOLE_OVERSHOOT, T + HOLE_OVERSHOOT] })));
-    } else noScrews = true;
+    } else {
+      noScrews = true;
+      area = lay.area;
+    }
   }
 
-  // Lines through the middle of the holes: a pencil cross on the workpiece shows in the notches in the plate's edge.
+  // Lines through the middle of the holes: a pencil cross on the workpiece shows in the notches at the plate's edge.
   const marked = settings.marks && wanted !== "rim";
   const lines = marked ? { a: middle.a, b: middle.b } : { a: null, b: null };
   let noLabel = false;
   if (label) {
+    const before = area;
     let found: { a: number; b: number; turned: boolean } | null = null;
     let size: number = LABEL_SIZES[0];
     for (let tries = 0; !found && tries < 3; tries += 1) {
@@ -603,7 +762,10 @@ function planOnFlat(face: PerforableFace, places: readonly FacePlace[], settings
       if (!found) grow(LABEL_SIZES[0] + 4, true);
     }
     if (found) parts.push({ kind: "text", hole: true, name: "label", a: found.a, b: found.b, y: [T - LABEL_DEPTH, T + HOLE_OVERSHOOT], size, turned: found.turned });
-    else noLabel = true;
+    else {
+      noLabel = true;
+      area = before;
+    }
   }
 
   if (area.kind === "rect") {
@@ -611,10 +773,8 @@ function planOnFlat(face: PerforableFace, places: readonly FacePlace[], settings
     const roundCorner = (across: "left" | "right", upright: "top" | "bottom") => (chosen.includes(across) || chosen.includes(upright) ? 0 : Math.min(3, (rect.a[1] - rect.a[0]) / 4, (rect.b[1] - rect.b[0]) / 4));
     parts.unshift({ kind: "block", hole: false, name: "plate", a: rect.a, b: rect.b, y: [0, T], corners: [roundCorner("left", "top"), roundCorner("right", "top"), roundCorner("right", "bottom"), roundCorner("left", "bottom")] });
     for (const side of chosen) {
-      const at = straight[side]!;
-      const across = side === "left" || side === "right";
-      const wall: [number, number] = side === "left" || side === "top" ? [at - STOP_WALL, at] : [at, at + STOP_WALL];
-      parts.push({ kind: "block", hole: false, name: "stop", a: across ? wall : rect.a, b: across ? rect.b : wall, y: [-deep, 0.5] });
+      const wall = stopArea(side, straight[side]!, rect);
+      parts.push({ kind: "block", hole: false, name: "stop", a: wall.a, b: wall.b, y: [-deep, 0.5] });
     }
     // Where the two stops meet, a corner of the workpiece that is not quite sharp, or a chip, must not hold the jig off.
     if (chosen.length === 2) {
@@ -622,9 +782,9 @@ function planOnFlat(face: PerforableFace, places: readonly FacePlace[], settings
       parts.push({ kind: "block", hole: true, name: "relief", a: [a - 1.2, a + 1.2], b: [b - 1.2, b + 1.2], y: [-deep - HOLE_OVERSHOOT, 0], turn: 45 });
     }
   } else {
-    const disc = area;
-    parts.forEach((part) => { if (part.kind === "round" && part.name === "plate") part.radius = disc.radius; });
-    if (wanted === "rim") parts.forEach((part) => { if (part.kind === "round" && part.name === "rim") part.radius = disc.radius; });
+    const whole = { a: area.a, b: area.b, radius: area.radius };
+    if (wanted === "rim") parts.unshift({ kind: "round", hole: false, name: "rim", ...whole, y: [-deep, 0.5] });
+    parts.unshift({ kind: "round", hole: false, name: "plate", ...whole, y: [0, T] });
   }
   if (marked) parts.push(...markLines(area, middle, T, chosen));
   parts.push(...holes.map((hole): JigPart => ({ kind: "round", hole: true, name: "guide", a: hole.a, b: hole.b, radius, y: [-HOLE_OVERSHOOT, T + HOLE_OVERSHOOT], top: GUIDE_CHAMFER + HOLE_OVERSHOOT, bottom: settings.bushing ? 0 : GUIDE_CHAMFER + HOLE_OVERSHOOT })));
@@ -632,10 +792,14 @@ function planOnFlat(face: PerforableFace, places: readonly FacePlace[], settings
   const box = areaBox(area);
   const size = { width: round2(box.a[1] - box.a[0]), depth: round2(box.b[1] - box.b[0]), height: round2(T + (wanted === "none" ? 0 : deep)) };
   if (Math.max(size.width, size.depth) > MAX_JIG_SIZE) return { problem: "tooLarge" };
-  return { form: "plate", parts, round: 0, frame: { at: { u: 0, v: 0 }, turn }, stop: wanted, sides: chosen, offered: { stops: offered, sides: [...sides] }, size, turnOver: wanted !== "none", ...(noLabel ? { noLabel } : {}), ...(noScrews ? { noScrews } : {}) };
+  return { form: "plate", parts, round: 0, frame: { at: { u: 0, v: 0 }, turn }, stop: wanted, sides: chosen, offered: { stops: offered, sides }, size, stopDepth: wanted === "none" ? 0 : deep, turnOver: wanted !== "none", ...(noLabel ? { noLabel } : {}), ...(noScrews ? { noScrews } : {}) };
 }
 
-const isRingLike = (near: { inner: number; outer: number } | null) => near !== null && near.outer < near.inner * 3;
+/** Where the wall of a stop stands: outside of the workpiece's edge, along the whole plate. */
+function stopArea(side: JigSide, at: number, plate: { a: [number, number]; b: [number, number] }): { kind: "rect"; a: [number, number]; b: [number, number] } {
+  const wall: [number, number] = side === "left" || side === "top" ? [at - STOP_WALL, at] : [at, at + STOP_WALL];
+  return side === "left" || side === "right" ? { kind: "rect", a: wall, b: plate.b } : { kind: "rect", a: plate.a, b: wall };
+}
 
 /** Lines on the plate's top through the middle of the holes, and a notch where each reaches the plate's rim. */
 function markLines(area: Area, middle: { a: number; b: number }, thickness: number, chosen: readonly JigSide[]): JigPart[] {
@@ -687,75 +851,168 @@ function wallEnds(face: RoundWallFace): { low: number; high: number } | null {
 function planOnWall(face: RoundWallFace, places: readonly FacePlace[], settings: DrillJigSettings, label: JigText | null): JigPlan | { problem: JigProblem } {
   const { round } = face;
   const R = round.radius;
-  if (!round.outside) return { problem: "tooSteep" };
   const radius = jigGuideDiameter(settings) / 2;
-  const T = settings.thickness;
+  if (!round.outside || radius + 1 >= R) return { problem: "tooSteep" };
+  const first = places[0].u / R;
+  const sameWay = places.every((place) => Math.abs(Math.sin((place.u / R - first) / 2)) < 0.005);
+  const frame = { at: { u: sameWay ? places[0].u : 0, v: 0 }, turn: Math.PI };
+  const plan = sameWay ? planSaddle : planSleeve;
+  const { origin, xAxis, zAxis, normal } = spotWorkplane(face, frame.at);
+  const back = ({ x, y, z }: { x: number; y: number; z: number }) => ({ x: -x, y: -y, z: -z });
+  return askJigBody(face.body, { origin, a: back(xAxis), b: back(zAxis), y: normal }, (body) => plan(face, places, settings, label, frame, body))
+    ?? plan(face, places, settings, label, frame, null);
+}
+
+/** As much of the workpiece in a jig on a round wall counts as touching it, in cubic millimetres: facets of a round wall beside true circles. */
+const TOUCHES = 1;
+/** Past the end of a round wall a chamfer or a rounding goes on this far at most; anything longer is no end to stop against. */
+const END_ROUNDING = 6;
+
+type WallSide = "top" | "bottom";
+/** The jig on a wall for one side it stops against, or none: what it is made of, its reach along the wall, and whether the workpiece leaves it room. */
+type WallLay = { side: WallSide | null; b: [number, number]; ends: Record<WallSide, number | null> };
+
+/**
+ * The ways a jig fits on a wall, by the side it stops against. `beyond` is where a stop meets the workpiece past the
+ * wall's end, `solid` the jig without its holes: it may not touch the workpiece, and is drawn back from what stands beside it.
+ */
+function wallLays(
+  face: RoundWallFace,
+  bs: readonly number[],
+  settings: DrillJigSettings,
+  body: JigBody | null,
+  beyond: (solids: JigSolids, b: [number, number]) => Manifold,
+  solid: (solids: JigSolids, lay: WallLay) => Manifold,
+) {
+  const radius = jigGuideDiameter(settings) / 2;
+  const border = radius + settings.border;
   const ends = wallEnds(face);
   // On a wall `b` runs down the axis, so its lower end is the jig's bottom side.
-  const straight = { bottom: ends ? -ends.low : null, top: ends ? -ends.high : null };
-  const offered: JigStop[] = ends ? ["none", "one"] : ["none"];
-  const sides: JigSide[] = ends ? ["top", "bottom"] : [];
-  const bs = places.map((place) => -place.v);
-  const near = (side: "top" | "bottom") => Math.min(...bs.map((b) => Math.abs(b - straight[side]!)));
-  const stop: JigStop = settings.stop === "none" || !ends ? "none" : "one";
-  const side: "top" | "bottom" | null = stop === "none" ? null : settings.oneSide === "top" || settings.oneSide === "bottom" ? settings.oneSide : settings.sideUp ?? (near("bottom") <= near("top") ? "bottom" : "top");
-  const border = radius + settings.border;
-  const turnOf = (place: FacePlace) => place.u / R;
-  const first = turnOf(places[0]);
-  const sameWay = places.every((place) => Math.abs(Math.sin((turnOf(place) - first) / 2)) < 0.005);
-  const inner = R + settings.play;
-  if (radius + 1 >= R) return { problem: "tooSteep" };
-  // Straight up from the wall's crown, how far the end stop reaches in front of the end face.
-  const range = (extra: number): [number, number] => {
-    const low = Math.min(...bs) - border - extra;
-    const high = Math.max(...bs) + border + extra;
-    return [side === "top" ? straight.top! - STOP_WALL : low, side === "bottom" ? straight.bottom! + STOP_WALL : high];
-  };
-
-  if (sameWay) {
-    const holes = bs.map((b) => ({ a: 0, b }));
-    if (holesTooClose(holes, radius)) return { problem: "close" };
-    const legs = Math.min(R * Math.sin((50 * Math.PI) / 180), Math.max(20, radius + settings.border));
-    const half = legs + 4;
-    const drop = R - Math.sqrt(Math.max(0, R * R - legs * legs));
-    const area: Area = { kind: "rect", a: [-half, half], b: range(0) };
-    const cut: Circle[] = holes.map((hole) => ({ ...hole, radius: radius + GUIDE_CHAMFER }));
-    const parts: JigPart[] = [];
-    const middle = middleOfSpots(holes);
-    let noLabel = false;
-    // No screws: beside the wall's crown they would slip off it. A saddle is held by a strap or a clamp.
-    const lines = settings.marks ? { a: 0, b: middle.b } : { a: null, b: null };
-    if (label) {
-      let found: { a: number; b: number; turned: boolean } | null = null;
-      let size: number = LABEL_SIZES[0];
-      for (let tries = 0; !found && tries < 3; tries += 1) {
-        for (const height of LABEL_SIZES) {
-          found = roomForLabel(area, label.wide * height, height, cut, lines, middle);
-          size = height;
-          if (found) break;
-        }
-        if (!found) area.b = side === "top" ? [area.b[0], area.b[1] + label.wide * 4 + 4] : [area.b[0] - label.wide * 4 - 4, area.b[1]];
-      }
-      if (found) parts.push({ kind: "text", hole: true, name: "label", a: found.a, b: found.b, y: [T - LABEL_DEPTH, T + HOLE_OVERSHOOT], size, turned: found.turned });
-      else noLabel = true;
+  const straight: Record<WallSide, number | null> = { bottom: ends ? -ends.low : null, top: ends ? -ends.high : null };
+  const [low, high] = [Math.min(...bs), Math.max(...bs)];
+  if (body) {
+    for (const side of ["top", "bottom"] as const) {
+      const at = straight[side];
+      if (at === null) continue;
+      const more = body.within((solids) => beyond(solids, side === "bottom" ? [at + 0.01, at + 500] : [at - 500, at - 0.01]));
+      const end = !more ? at : side === "bottom" ? more.b[1] : more.b[0];
+      straight[side] = Math.abs(end - at) <= END_ROUNDING ? end : null;
     }
-    const boreEnds: [number, number] = [side === "top" ? straight.top! : area.b[0] - 1, side === "bottom" ? straight.bottom! : area.b[1] + 1];
-    parts.unshift(
-      { kind: "block", hole: false, name: "plate", a: area.a, b: area.b, y: [-drop, T] },
-      { kind: "lying", hole: true, name: "bore", y: -R, radius: inner, b: boreEnds },
-    );
-    if (settings.marks) parts.push(...markLines(area, middle, T, ["left", "right", ...(side ? [side] : [])]));
-    parts.push(...holes.map((hole): JigPart => ({ kind: "round", hole: true, name: "guide", ...hole, radius, y: [-(R - Math.sqrt(R * R - radius * radius)) - 1, T + HOLE_OVERSHOOT], top: GUIDE_CHAMFER + HOLE_OVERSHOOT })));
-    const size = { width: round2(2 * half), depth: round2(area.b[1] - area.b[0]), height: round2(T + drop) };
-    if (Math.max(size.width, size.depth) > MAX_JIG_SIZE) return { problem: "tooLarge" };
-    return { form: "saddle", parts, round: R, frame: { at: { u: places[0].u, v: 0 }, turn: Math.PI }, stop, sides: side ? [side] : [], offered: { stops: offered, sides }, size, turnOver: true, ...(noLabel ? { noLabel } : {}), ...(settings.screws ? { noScrews: true } : {}) };
   }
+  const fit = (side: WallSide | null, from: [number, number]): WallLay | null => {
+    let b = from;
+    for (let tries = 0; tries < 4; tries += 1) {
+      const lay: WallLay = { side, b, ends: straight };
+      const met = body?.within((solids) => solid(solids, lay));
+      if (!met || met.volume <= TOUCHES) return lay;
+      const least = radius + GUIDE_WALL;
+      if (side !== "top" && met.b[1] + 0.3 <= low - least) b = [met.b[1] + 0.3, b[1]];
+      else if (side !== "bottom" && met.b[0] - 0.3 >= high + least) b = [b[0], met.b[0] - 0.3];
+      else return null;
+    }
+    return null;
+  };
+  const range = (side: WallSide | null): [number, number] => [side === "top" ? straight.top! - STOP_WALL : low - border, side === "bottom" ? straight.bottom! + STOP_WALL : high + border];
+  const lays = (["bottom", "top"] as const).flatMap((side) => (straight[side] !== null ? fit(side, range(side)) ?? [] : []));
+  const none = fit(null, range(null));
+  const near = (lay: WallLay) => Math.min(...bs.map((b) => Math.abs(b - straight[lay.side!]!)));
+  const asked = settings.oneSide === "top" || settings.oneSide === "bottom" ? settings.oneSide : settings.sideUp;
+  const one = lays.find((lay) => lay.side === asked) ?? (lays.length === 2 && near(lays[1]) < near(lays[0]) ? lays[1] : lays[0]) ?? null;
+  const lay = settings.stop === "none" ? none ?? one : one ?? none;
+  const sides: JigSide[] = lays.map((entry) => entry.side!).reverse();
+  const offered: JigStop[] = [...(none ? ["none" as const] : []), ...(lays.length ? ["one" as const] : [])];
+  return { lay, offered: { stops: offered, sides }, fit };
+}
 
-  // Holes that point different ways: a sleeve that slips over the end of the wall.
+/** Where the wall is hollowed out of the jig: up to the workpiece's end where it stops against that, else right through. */
+const boreOf = ({ side, b, ends }: WallLay): [number, number] => [side === "top" ? ends.top! : b[0] - 1, side === "bottom" ? ends.bottom! : b[1] + 1];
+
+type WallPlanner = (face: RoundWallFace, places: readonly FacePlace[], settings: DrillJigSettings, label: JigText | null, frame: JigPlan["frame"], body: JigBody | null) => JigPlan | { problem: JigProblem };
+
+/** Holes in a row along the wall: a block with the wall's round hollowed out of it. */
+const planSaddle: WallPlanner = (face, places, settings, label, frame, body) => {
+  const R = face.round.radius;
+  const radius = jigGuideDiameter(settings) / 2;
+  const T = settings.thickness;
+  const inner = R + settings.play;
+  const holes = places.map((place) => ({ a: 0, b: -place.v }));
+  const bs = holes.map((hole) => hole.b);
+  if (holesTooClose(holes, radius)) return { problem: "close" };
+  /** Legs as far round as the wall goes there: on a rounded corner they are shorter than on a pipe. */
+  const widest = Math.min(R * Math.sin((50 * Math.PI) / 180), Math.max(20, radius + settings.border));
+  const tried = [1, 0.75, 0.55, 0.4].map((part) => widest * part).filter((legs, index) => index === 0 || (body !== null && legs >= radius + 2)).map((legs) => {
+    const half = legs + (legs === widest ? 4 : 0);
+    const drop = R - Math.sqrt(Math.max(0, R * R - legs * legs));
+    const across: [number, number] = [-half, half];
+    return {
+      half,
+      drop,
+      ...wallLays(face, bs, settings, body,
+        (solids, b) => solids.block(across, b, [-drop, T]),
+        (solids, lay) => solids.less(solids.block(across, lay.b, [-drop, T]), solids.lying(inner, boreOf(lay), -R))),
+    };
+  });
+  const { half, drop, lay, offered, fit } = tried.find((entry) => entry.lay) ?? tried[0];
+  if (!lay) return { problem: "blocked" };
+  let { b } = lay;
+  const cut: Circle[] = holes.map((hole) => ({ ...hole, radius: radius + GUIDE_CHAMFER }));
+  const parts: JigPart[] = [];
+  const middle = middleOfSpots(holes);
+  let noLabel = false;
+  // No screws: beside the wall's crown they would slip off it. A saddle is held by a strap or a clamp.
+  const lines = settings.marks ? { a: 0, b: middle.b } : { a: null, b: null };
+  if (label) {
+    let found: { a: number; b: number; turned: boolean } | null = null;
+    let size: number = LABEL_SIZES[0];
+    for (let tries = 0; !found && tries < 3; tries += 1) {
+      for (const height of LABEL_SIZES) {
+        found = roomForLabel({ kind: "rect", a: [-half, half], b }, label.wide * height, height, cut, lines, middle);
+        size = height;
+        if (found) break;
+      }
+      if (found) break;
+      const more = label.wide * 4 + 4;
+      const longer = ([[b[0] - more, b[1]], [b[0], b[1] + more]] as [number, number][])
+        .filter((_, index) => lay.side !== (index === 0 ? "top" : "bottom"))
+        .map((next) => fit(lay.side, next)).find((next) => next && next.b[1] - next.b[0] > b[1] - b[0] + more - 1e-6);
+      if (!longer) break;
+      b = longer.b;
+    }
+    if (found) parts.push({ kind: "text", hole: true, name: "label", a: found.a, b: found.b, y: [T - LABEL_DEPTH, T + HOLE_OVERSHOOT], size, turned: found.turned });
+    else {
+      noLabel = true;
+      b = lay.b;
+    }
+  }
+  const area: Area = { kind: "rect", a: [-half, half], b };
+  parts.unshift(
+    { kind: "block", hole: false, name: "plate", a: area.a, b, y: [-drop, T] },
+    { kind: "lying", hole: true, name: "bore", y: -R, radius: inner, b: boreOf({ ...lay, b }) },
+  );
+  if (settings.marks) parts.push(...markLines(area, middle, T, ["left", "right", ...(lay.side ? [lay.side] : [])]));
+  parts.push(...holes.map((hole): JigPart => ({ kind: "round", hole: true, name: "guide", ...hole, radius, y: [-(R - Math.sqrt(R * R - radius * radius)) - 1, T + HOLE_OVERSHOOT], top: GUIDE_CHAMFER + HOLE_OVERSHOOT })));
+  const size = { width: round2(2 * half), depth: round2(b[1] - b[0]), height: round2(T + drop) };
+  if (Math.max(size.width, size.depth) > MAX_JIG_SIZE) return { problem: "tooLarge" };
+  return { form: "saddle", parts, round: R, frame, stop: lay.side ? "one" : "none", sides: lay.side ? [lay.side] : [], offered, size, stopDepth: 0, turnOver: true, ...(noLabel ? { noLabel } : {}), ...(settings.screws ? { noScrews: true } : {}) };
+};
+
+/** Holes that point different ways: a sleeve that slips over the end of the wall. */
+const planSleeve: WallPlanner = (face, places, settings, label, frame, body) => {
+  const R = face.round.radius;
+  const radius = jigGuideDiameter(settings) / 2;
+  const T = settings.thickness;
+  const inner = R + settings.play;
+  const turnOf = (place: FacePlace) => place.u / R;
   const chord = (p: FacePlace, q: FacePlace) => Math.hypot(2 * inner * Math.sin((turnOf(p) - turnOf(q)) / 2), p.v - q.v);
   if (places.some((p, index) => places.slice(index + 1).some((q) => chord(p, q) < 2 * radius + GUIDE_WALL - 1e-6))) return { problem: "close" };
   const outside = inner + T;
-  const span = range(0);
+  // The stop is a ring against the end face; what sticks out of the workpiece's middle there passes through it.
+  const ring = R > 6 ? R - Math.min(4, R / 3) : 0;
+  const { lay, offered, fit } = wallLays(face, places.map((place) => -place.v), settings, body,
+    (solids, b) => (ring ? solids.less(solids.lying(R, b, -R), solids.lying(ring, [b[0] - 1, b[1] + 1], -R)) : solids.lying(R, b, -R)),
+    (solids, at) => solids.less(solids.lying(outside, at.b, -R), solids.lying(inner, boreOf(at), -R), ...(at.side && ring ? [solids.lying(ring, [at.b[0] - 1, at.b[1] + 1], -R)] : [])));
+  if (!lay) return { problem: "blocked" };
+  let { b: span } = lay;
   const parts: JigPart[] = [];
   let noLabel = false;
   let labelAt: { turn: number; b: number; size: number } | null = null;
@@ -764,22 +1021,21 @@ function planOnWall(face: RoundWallFace, places: readonly FacePlace[], settings:
     const turns = places.map((place) => (((turnOf(place) % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI))).sort((p, q) => p - q);
     const gaps = turns.map((value, index) => ({ from: value, wide: (index + 1 < turns.length ? turns[index + 1] : turns[0] + 2 * Math.PI) - value }));
     const gap = gaps.reduce((best, entry) => (entry.wide > best.wide + 1e-6 ? entry : best));
-    const size = LABEL_SIZES.find((height) => gap.wide * outside > height + 2 * (radius + GUIDE_CHAMFER) + 3);
-    if (size) {
-      const missing = label.wide * size + 4 - (span[1] - span[0]);
-      if (missing > 0) {
-        if (side === "top") span[1] += missing;
-        else span[0] -= missing;
-      }
+    for (const size of LABEL_SIZES.filter((height) => gap.wide * outside > height + 2 * (radius + GUIDE_CHAMFER) + 3)) {
+      const missing = Math.max(0, label.wide * size + 4 - (span[1] - span[0]));
+      const longer = missing ? fit(lay.side, lay.side === "top" ? [span[0], span[1] + missing] : [span[0] - missing, span[1]]) : lay;
+      if (!longer || longer.b[1] - longer.b[0] < label.wide * size + 4 - 1e-6) continue;
+      span = longer.b;
       labelAt = { turn: gap.from + gap.wide / 2, b: (span[0] + span[1]) / 2, size };
-    } else noLabel = true;
+      break;
+    }
+    noLabel = !labelAt;
   }
   const size = { width: round2(2 * outside), depth: round2(span[1] - span[0]), height: round2(2 * outside) };
   if (Math.max(size.width, size.depth) > MAX_JIG_SIZE) return { problem: "tooLarge" };
   parts.push({ kind: "lying", hole: false, name: "plate", y: -R, radius: outside, b: span });
-  parts.push({ kind: "lying", hole: true, name: "bore", y: -R, radius: inner, b: [side === "top" ? straight.top! : span[0] - 1, side === "bottom" ? straight.bottom! : span[1] + 1] });
-  // The stop is a ring against the end face; what sticks out of the workpiece's middle there passes through it.
-  if (side && R > 6) parts.push({ kind: "lying", hole: true, name: "bore", y: -R, radius: R - Math.min(4, R / 3), b: [span[0] - 1, span[1] + 1] });
+  parts.push({ kind: "lying", hole: true, name: "bore", y: -R, radius: inner, b: boreOf({ ...lay, b: span }) });
+  if (lay.side && ring) parts.push({ kind: "lying", hole: true, name: "bore", y: -R, radius: ring, b: [span[0] - 1, span[1] + 1] });
   const guideFrom = -(R - Math.sqrt(R * R - radius * radius)) - 1;
   const top = settings.play + T;
   parts.push(...places.map((place): JigPart => ({ kind: "round", hole: true, name: "guide", a: 0, b: -place.v, radius, y: [guideFrom, top + HOLE_OVERSHOOT], top: GUIDE_CHAMFER + HOLE_OVERSHOOT, around: turnOf(place) })));
@@ -788,13 +1044,14 @@ function planOnWall(face: RoundWallFace, places: readonly FacePlace[], settings:
     form: "sleeve",
     parts,
     round: R,
-    frame: { at: { u: 0, v: 0 }, turn: Math.PI },
-    stop,
-    sides: side ? [side] : [],
-    offered: { stops: offered, sides },
+    frame,
+    stop: lay.side ? "one" : "none",
+    sides: lay.side ? [lay.side] : [],
+    offered,
     size,
+    stopDepth: 0,
     turnOver: false,
     ...(noLabel ? { noLabel } : {}),
     ...(settings.screws ? { noScrews: true } : {}),
   };
-}
+};

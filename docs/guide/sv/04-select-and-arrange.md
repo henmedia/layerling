@@ -256,7 +256,7 @@ För att en utskriven del ska kunna skruvas fast i trä eller metall måste samm
 2. {{ui:drillJig.use}} säger vad hålet är till för, och {{ui:drillJig.size}} ställer in rätt borr, för M2 till M8, #4-40 till 5/16-18 och vanliga träskruvar. {{ui:drillJig.use.own}} tar vilken borr som helst. Med {{ui:drillJig.bushing}} görs styrhålen för stålbussningar som du pressar i; fönstret anger vilken som hör till din borr.
 3. Under {{ui:drillJig.stop}} finns det som passar ytan: väggar som går ner över en eller två kanter, en tapp för en rund öppning eller en krage som går runt en skiva. {{ui:drillJig.marks}} lägger till fina linjer och skåror, så att du kan lägga mallen på ett kryss som du har ritat på arbetsstycket.
 4. {{ui:drillJig.thickness}} är längden som borren styrs på; minst två gånger borrens diameter håller den rak. {{ui:drillJig.label}} skriver storleken på ovansidan, och med {{ui:drillJig.screws}} fäster du mallen där ingen tving kommer åt. Resten finns under {{ui:supportRib.more}}.
-5. {{ui:drillJig.apply}} lägger mallen bredvid delen, så som den skrivs ut utan stöd.
+5. {{ui:drillJig.apply}} lägger mallen bredvid delen, så som den skrivs ut utan stöd. Ska delen skruvas fast på arbetsstycket och du borrar från den sidan, bocka i {{ui:drillJig.mirror}}: därifrån sett ligger hålen spegelvända.
 
 På väggen av ett rör är mallen en sadel, och där hålen går runt röret en hylsa som träs över rörets ände. Prova borren i den första utskriften: går den för trögt ökar du {{ui:drillJig.play}} lite. Mallen är en vanlig grupp av boxar och cylindrar, exakt även i en STEP-fil, och {{ui:editor.tool.ungroup}} tar isär den. En AI gör en med `layerling_drilling_jig` (se kapitlet [AI med MCP](chapter:ai-with-mcp)).
 

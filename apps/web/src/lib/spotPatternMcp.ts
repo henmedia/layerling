@@ -120,6 +120,7 @@ export function mcpSpotsReport(state: SpotPatternState) {
     ...(arrangement === "edge" ? { distance: resolved.edgeDistance } : {}),
     count: state.report.count,
     fit: state.report.fit,
+    ...(state.report.problem ? { problem: PROBLEMS[state.report.problem] } : {}),
     ...(state.noOpposite ? { note: "the part has no flat face straight behind this one" } : {}),
     places: state.spots.map((spot, index) => ({
       number: index + 1,
@@ -140,5 +141,5 @@ export function mcpSpotsRefusal(state: SpotPatternState) {
   if (report.problem) return PROBLEMS[report.problem];
   if (state.noOpposite) return "the part has no flat face straight behind this one";
   const reasons = Object.entries(report.troubles).map(([name, group]) => `spot ${group.spots}: ${TROUBLES[name as SpotTrouble]}`);
-  return `${report.count - report.fit} of ${report.count} spots do not fit (${reasons.join("; ")}); leaveOut makes the others`;
+  return `${report.count - report.fit} of ${report.count} spots do not fit (${reasons.join("; ")})${report.fit > 0 && !state.pattern.leaveOut ? "; leaveOut makes the others" : ""}`;
 }

@@ -256,7 +256,7 @@ Skal en utskrevet del skrus fast i tre eller metall, må de samme hullene lages 
 2. {{ui:drillJig.use}} sier hva hullet skal brukes til, og {{ui:drillJig.size}} stiller inn riktig bor, for M2 til M8, #4-40 til 5/16-18 og vanlige treskruer. {{ui:drillJig.use.own}} tar et hvilket som helst bor. Med {{ui:drillJig.bushing}} lages styrehullene for stålbøssinger som du presser inn; vinduet sier hvilken som passer til boret ditt.
 3. Under {{ui:drillJig.stop}} finner du det som passer til flaten: vegger som går ned over én eller to kanter, en tapp til en rund åpning eller en krage som går rundt en skive. {{ui:drillJig.marks}} legger til tynne linjer og hakk, så du kan legge malen på et kryss du har tegnet på arbeidsstykket.
 4. {{ui:drillJig.thickness}} er lengden boret styres over; minst to ganger diameteren på boret holder det rett. {{ui:drillJig.label}} skriver størrelsen på oversiden, og med {{ui:drillJig.screws}} fester du malen der ingen tvinge kommer til. Resten ligger under {{ui:supportRib.more}}.
-5. {{ui:drillJig.apply}} legger malen ved siden av delen, slik den skrives ut uten støtte.
+5. {{ui:drillJig.apply}} legger malen ved siden av delen, slik den skrives ut uten støtte. Skal delen skrus på arbeidsstykket og du borer fra den siden, kryss av for {{ui:drillJig.mirror}}: sett derfra ligger hullene speilvendt.
 
 På veggen til et rør er malen en sadel, og der hullene går rundt røret, en hylse som skyves inn over enden. Prøv boret i den første utskriften: sitter det for stramt, øker du {{ui:drillJig.play}} litt. Malen er en vanlig gruppe av bokser og sylindere, nøyaktig også i en STEP-fil, og {{ui:editor.tool.ungroup}} tar den fra hverandre. En KI lager en med `layerling_drilling_jig` (se kapittelet [KI med MCP](chapter:ai-with-mcp)).
 

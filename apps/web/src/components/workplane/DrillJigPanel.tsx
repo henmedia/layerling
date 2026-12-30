@@ -254,6 +254,12 @@ export function DrillJigPanel({
           ) : null}
         </>
       ) : null}
+      {ready && jig?.form === "plate" ? (
+        <label className="edge-modifier-check" title={t("drillJig.mirrorHint")}>
+          <input type="checkbox" checked={settings.mirror} disabled={busy} onChange={(event) => onSettings({ mirror: event.currentTarget.checked })} />
+          <span {...settingHintProps(t("drillJig.mirror"), t("drillJig.mirrorHint"))}>{t("drillJig.mirror")}</span>
+        </label>
+      ) : null}
       {slider("thickness", t("drillJig.thickness"), t("drillJig.thicknessHint"), settings.thickness, 30)}
       <label className="edge-modifier-check" title={t("drillJig.labelHint")}>
         <input type="checkbox" checked={settings.label} disabled={busy} onChange={(event) => onSettings({ label: event.currentTarget.checked })} />
@@ -272,7 +278,7 @@ export function DrillJigPanel({
       {settings.screws && !wall ? slider("screwDiameter", t("drillJig.screwDiameter"), t("drillJig.screwsHint"), settings.screwDiameter, 8, 0.1) : null}
       <details className="edge-modifier-field">
         <summary>{t("supportRib.more")}</summary>
-        {jig && jig.form === "plate" && jig.stop !== "none" ? slider("stopDepth", t("drillJig.stopDepth"), t("drillJig.stopDepthHint"), settings.stopDepth, 30) : null}
+        {jig && jig.stopDepth > 0 ? slider("stopDepth", t("drillJig.stopDepth"), t("drillJig.stopDepthHint"), Math.min(settings.stopDepth, Math.max(DRILL_JIG_LIMITS.stopDepth.min, jig.stopDepth)), 30) : null}
         {slider("border", t("drillJig.border"), t("drillJig.borderHint"), settings.border, 30)}
         {slider("play", t("drillJig.play"), t("drillJig.playHint"), settings.play, 0.5, 0.05, undefined, "clearance")}
       </details>
