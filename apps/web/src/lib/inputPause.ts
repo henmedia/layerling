@@ -36,11 +36,9 @@ export function watchUserInput() {
   }, options);
   window.addEventListener("pointerup", (event) => {
     activePointers.delete(event.pointerId);
-    noteUserInput();
   }, options);
   window.addEventListener("pointercancel", (event) => {
     activePointers.delete(event.pointerId);
-    noteUserInput();
   }, options);
   window.addEventListener("blur", () => {
     activePointers.clear();
