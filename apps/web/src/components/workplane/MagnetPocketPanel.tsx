@@ -241,6 +241,8 @@ export function MagnetPocketPanel({
   const sizeId = magnetSizeId(spec);
   const measures = magnetPocketMeasures(spec);
   const mouth = magnetPocketMouthSummary(measures, workspace);
+  // The press fit was tried and found good with the hexagon only, so a round pocket's window does not suggest it (Discussion #2963).
+  const gapHint = spec.shape === "hex" ? t("magnetPocket.gapHint") : undefined;
 
   return (
     <MovableToolPanel className="edge-modifier-panel thread-insert-panel magnet-pocket-panel" ariaLabel={title}>
@@ -290,15 +292,6 @@ export function MagnetPocketPanel({
           </label>
         </div>
       </div>
-      <label className="edge-modifier-field">
-        <span {...settingHintProps(t("magnetPocket.gap"), t("magnetPocket.gapHint"), "clearance")}>{t("magnetPocket.gap")}</span>
-        <input type="text" inputMode="text" aria-label={t("magnetPocket.gap")} value={gapText} disabled={busy} onFocus={() => focusField("gap")} onBlur={() => blurField("gap")} onKeyDown={(event) => onFieldKeyDown("gap", event)} onChange={(event) => changeMeasure("gap", event.target.value, setGapText)} />
-        <span className="shell-openings-summary">{t("magnetPocket.gapHint")}</span>
-      </label>
-      <label className="edge-modifier-field" title={t("magnetPocket.chamferHint")}>
-        <span {...settingHintProps(t("magnetPocket.chamfer"), t("magnetPocket.chamferHint"), "chamfer")}>{t("magnetPocket.chamfer")}</span>
-        <input type="text" inputMode="decimal" value={chamferText} disabled={busy} onFocus={() => focusField("chamfer")} onBlur={() => blurField("chamfer")} onKeyDown={(event) => onFieldKeyDown("chamfer", event)} onChange={(event) => changeMeasure("chamfer", event.target.value, setChamferText)} />
-      </label>
       <div className="edge-modifier-field shell-openings" role="radiogroup" aria-label={t("magnetPocket.shape")} title={t("magnetPocket.shapeHint")}>
         <span {...settingHintProps(t("magnetPocket.shape"), t("magnetPocket.shapeHint"))}>{t("magnetPocket.shape")}</span>
         <div className="shell-opening-options">
@@ -309,6 +302,15 @@ export function MagnetPocketPanel({
           ))}
         </div>
       </div>
+      <label className="edge-modifier-field">
+        <span {...settingHintProps(t("magnetPocket.gap"), gapHint, "clearance")}>{t("magnetPocket.gap")}</span>
+        <input type="text" inputMode="text" aria-label={t("magnetPocket.gap")} value={gapText} disabled={busy} onFocus={() => focusField("gap")} onBlur={() => blurField("gap")} onKeyDown={(event) => onFieldKeyDown("gap", event)} onChange={(event) => changeMeasure("gap", event.target.value, setGapText)} />
+        {gapHint ? <span className="shell-openings-summary">{gapHint}</span> : null}
+      </label>
+      <label className="edge-modifier-field" title={t("magnetPocket.chamferHint")}>
+        <span {...settingHintProps(t("magnetPocket.chamfer"), t("magnetPocket.chamferHint"), "chamfer")}>{t("magnetPocket.chamfer")}</span>
+        <input type="text" inputMode="decimal" value={chamferText} disabled={busy} onFocus={() => focusField("chamfer")} onBlur={() => blurField("chamfer")} onKeyDown={(event) => onFieldKeyDown("chamfer", event)} onChange={(event) => changeMeasure("chamfer", event.target.value, setChamferText)} />
+      </label>
       <label className="edge-modifier-check" title={t("magnetPocket.wellHint")}>
         <input type="checkbox" checked={spec.well} disabled={busy} onChange={(event) => onSpec({ ...spec, well: event.currentTarget.checked })} />
         <span {...settingHintProps(t("magnetPocket.well"), t("magnetPocket.wellHint"))}>{t("magnetPocket.well")}</span>

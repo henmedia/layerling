@@ -182,7 +182,7 @@ describe("the magnet pocket window", () => {
     input.dispatchEvent(new Event("input", { bubbles: true }));
   });
 
-  it("takes room below 0 as it is typed, and tells to measure the magnet", () => {
+  it("takes room below 0 as it is typed", () => {
     const given = open();
     const gap = field("Room round the magnet");
     // A phone's number pad has no minus key.
@@ -192,11 +192,28 @@ describe("the magnet pocket window", () => {
     expect(given.at(-1)!.gap).toBe(-0.05);
     act(() => gap.blur());
     expect(gap.value).toBe("-0.05");
-    expect(container!.textContent).toContain("Measure the magnet with a caliper first");
     expect(container!.textContent).toContain("Pocket Ø 5.9 mm");
     type(gap, "-0");
     act(() => gap.blur());
     expect(gap.value).toBe("0");
+  });
+
+  it("tells of the press fit without glue with the hexagon only, beside the field and on its card", () => {
+    const hint = "holds it without glue. Measure the magnet with a caliper first";
+    open();
+    expect(container!.innerHTML).not.toContain(hint);
+    act(() => root!.unmount());
+    container!.remove();
+    open({ ...MAGNET_POCKET_DEFAULTS, shape: "hex", gap: -0.05 });
+    expect(container!.textContent).toContain(hint);
+  });
+
+  it("asks for the shape right after the magnet's size, before the room that goes with it", () => {
+    open();
+    const text = container!.textContent!;
+    const places = ["Magnet diameter", "Magnet height", "Pocket shape", "Room round the magnet", "Chamfer at the opening", "Glue well below"].map((label) => text.indexOf(label));
+    expect(places[0]).toBeGreaterThan(-1);
+    expect(places).toEqual([...places].sort((a, b) => a - b));
   });
 
   it("takes the chamfer and says what the opening comes to; Escape takes it back", () => {
