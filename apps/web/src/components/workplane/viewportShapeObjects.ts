@@ -549,6 +549,8 @@ export function tapeShapeTopologyText(shape: WorkplaneShape): string {
     ? Array.from({ length: Math.min(8, brep.length) }, (_, index) => brep.charCodeAt(Math.floor(index * (brep.length - 1) / Math.max(1, Math.min(8, brep.length) - 1)))).join(",")
     : "";
   return JSON.stringify({
+    // The same mesh with bands that keep their measure is another form at another size (Discussion #3234).
+    bandedSize: preservesEdgeTreatmentSize(shape) ? [shapeWidth(shape), shape.height, shapeDepth(shape)] : undefined,
     kind: shape.kind,
     radius: shape.radius,
     steps: shape.steps,

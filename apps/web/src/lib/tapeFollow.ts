@@ -115,6 +115,11 @@ function partsOf(corners: Corners) {
   return { partOf, parts };
 }
 
+/** Whether a box holds another one whole and is larger than it. */
+function holds(outer: THREE.Box3, inner: THREE.Box3, reach: number) {
+  return outer.clone().expandByScalar(reach).containsBox(inner) && !inner.clone().expandByScalar(reach).containsBox(outer);
+}
+
 /** For each of some places a text saying the how manieth it is along each axis; places level with each other share one. */
 function ranksOf(places: number[][], reach: number) {
   const levels = (places[0] ?? []).map((_, axis) => places.map((place) => place[axis]).sort((a, b) => a - b)
@@ -214,7 +219,18 @@ function walkOpenEdges(before: TapeEdgePaths, after: TapeEdgePaths, closedBefore
     if (options.length !== members.length) return false;
     const oldBoxes = members.map(({ part }) => boxOf(old, oldParts[part]));
     const newBoxes = options.map((part) => boxOf(now, newParts[part]));
-    const ranked = (read: (box: THREE.Box3) => number[]) => [ranksOf(oldBoxes.map(read), reachOf(before, 1e-4, 1e-5)), ranksOf(newBoxes.map(read), reachOf(after, 1e-4, 1e-5))];
+    // How deep a part lies in the others goes first, and only parts as deep are told by their order: with a floor of its own, the middle of a hollow can be above or below
+    // that of its box, and a change from one to the other must not swap the two.
+    const ranked = (read: (box: THREE.Box3) => number[]) => ([[oldBoxes, before], [newBoxes, after]] as const).map(([boxes, paths]) => {
+      const reach = reachOf(paths, 1e-4, 1e-5);
+      const depths = boxes.map((box) => boxes.filter((other) => other !== box && holds(other, box, reach)).length);
+      const names: string[] = [];
+      new Set(depths).forEach((depth) => {
+        const level = boxes.flatMap((_, index) => (depths[index] === depth ? [index] : []));
+        ranksOf(level.map((index) => read(boxes[index])), reach).forEach((rank, at) => { names[level[at]] = `${depth} ${rank}`; });
+      });
+      return names;
+    });
     const told = (ranks: string[][]) => ranks.every((list) => new Set(list).size === members.length);
     let ranks = ranked(middleOf);
     // The hollow of a closed box has the same middle as the box: the two are told by their size.
@@ -338,8 +354,9 @@ export function matchTapeEdges(before: TapeEdgePaths, after: TapeEdgePaths): Tap
     const to = became[index];
     if (!closed[index]) return pointAlong(to, total > 0 ? (along / total) * nearestOnPath(to, to[0]).total : 0);
     // On a circle the tape measure puts its points on the true one, a little outside the drawn sides, and there they stay.
+    // A point on a side, such as the flat of a D, goes with that side below.
     const [round, rounded] = [circleOf(before[index]), circleOf(to)];
-    if (round && rounded) return rounded.center.clone().addScaledVector(place.clone().sub(round.center), rounded.radius / round.radius);
+    if (round && rounded && onTrueCircle(index, place)) return rounded.center.clone().addScaledVector(place.clone().sub(round.center), rounded.radius / round.radius);
     // A closed edge begins anywhere: the place goes where the box round the edge takes it, and onto the edge from there.
     const from = new THREE.Box3().setFromPoints(before[index] as THREE.Vector3[]);
     const into = new THREE.Box3().setFromPoints(to as THREE.Vector3[]);
