@@ -70,6 +70,7 @@ export function sweepCachedGeometries() {
     geometry.dispose();
     disposed += 1;
   }
-  if (released.size > 0 && timer === undefined) timer = setTimeout(sweepCachedGeometries, SWEEP_DELAY_MS * 4);
+  // Any geometry still in `released` shares attributes with one currently drawn in a watched scene.
+  // Do not re-arm a polling timer while idle; the next release or scene unwatch will sweep it.
   return disposed;
 }
