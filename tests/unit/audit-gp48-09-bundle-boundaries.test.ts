@@ -66,7 +66,10 @@ describe("Audit gp48-09: first-load bundle boundaries", () => {
 
   it("keeps STEP/OBJ/STL importers and meshSimplify lazy in geometryWorker", () => {
     const workerBridge = readSrc("apps/web/src/lib/geometryWorker.ts");
-    expect(workerBridge).not.toMatch(/^import\s+(?!type\b)[\s\S]*?from\s+["']@\/lib\/(stepExport|stepFileImport|stlImport|objImport|meshSimplify)["']/m);
+    const staticImports = [...workerBridge.matchAll(/^import\s+(?!type\b)[^;]+;$/gm)].map((m) => m[0]);
+    for (const stmt of staticImports) {
+      expect(stmt).not.toMatch(/from\s+["']@\/lib\/(stepExport|stepFileImport|stlImport|objImport|meshSimplify)["']/);
+    }
   });
 
   it("lazy-loads PenHoverTips in AppFooter so toolCards and settingHelpCard stay off the start page", () => {
