@@ -230,7 +230,7 @@ describe("audit gp38-13: where a new design goes", () => {
     await until(() => expect(said()).toContain(t("notice.backupCopied", { count: 1 })));
     await settle();
     await restore(backup);
-    await until(() => expect(said()).toContain(t("notice.backupAllThere", { count: 1, name: "layerling backup 2026-12-26 02-00-00.zip" })));
+    await until(() => expect(said()).toContain(t("notice.backupAllThereOne", { name: "layerling backup 2026-12-26 02-00-00.zip" })));
     expect(button(t("backupDiffers.copy"))).toBeUndefined();
     expect(server.files.size).toBe(1);
   }, 60_000);

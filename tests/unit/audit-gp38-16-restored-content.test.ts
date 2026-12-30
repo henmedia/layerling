@@ -442,7 +442,7 @@ describe("audit gp38-16: a design of the backup counts as there only with its co
     await selectTab(tab);
     await restoreAndWait(backup);
     expect(await onServer()).toEqual({ "Bracket (copy).lyl": 77, "Bracket.lyl": 20 });
-    expect(said()).toContain(t("notice.backupRestored", { count: 1, name: ZIP_NAME }));
+    expect(said()).toContain(t("notice.backupRestoredOne", { name: ZIP_NAME }));
 
     await restoreAndWait(backup);
     expect(await onServer()).toEqual({ "Bracket (copy).lyl": 77, "Bracket.lyl": 20 });
