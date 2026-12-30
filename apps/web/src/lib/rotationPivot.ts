@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { quaternionForShape } from "@/lib/geometryRotation";
-import { mirrorSign, normalizeDegrees, shapeDepth, shapeHasExtrudeDeform, shapeWidth } from "@/lib/workplaneShapes";
+import { canonicalizeShape, mirrorSign, normalizeDegrees, shapeDepth, shapeHasExtrudeDeform, shapeWidth } from "@/lib/workplaneShapes";
 import type { WorkplaneShape } from "@/types/layerling";
 import { triangleGraph } from "@/lib/roundFaceAxis";
 
@@ -772,10 +772,14 @@ function lyingClampPatchKeepingBottom(shape: WorkplaneShape, patch: Partial<Work
 }
 
 function heightPatchKeepingItsFace(shape: WorkplaneShape, patch: Partial<WorkplaneShape>, keep: "base" | "top"): Partial<WorkplaneShape> {
-  const height = patch.height;
-  if (typeof height !== "number" || !Number.isFinite(height) || height === shape.height) return patch;
+  const rawHeight = patch.height;
+  if (typeof rawHeight !== "number" || !Number.isFinite(rawHeight)) return patch;
   if ("x" in patch || "z" in patch || "elevation" in patch) return patch;
   if (!shapeIsTurned(shape)) return patch;
+  // A body whose height is clamped or fixed by canonicalizeShape (Gridfinity baseplate/bin, Skadis joiner/bin, ...)
+  // builds at its canonical height: placing the face for the raw height left a lying body floating or sunk under the plate.
+  const height = canonicalizeShape({ ...shape, ...patch }).height;
+  if (Math.abs(height - shape.height) < 1e-9) return patch;
   // A mirrored body is mirrored about its own middle, so it fills the same room and its base is still the face below
   // along the turned up axis; the mirror must not turn that axis round.
   const up = new THREE.Vector3(0, 1, 0).applyQuaternion(quaternionForShape(shape));

@@ -207,7 +207,7 @@ import { tapeAttachmentFromWorld, withTapeTopologyKeys, followTapeEdges, tapeEdg
 export type { LayFlatPick } from "@/components/workplane/viewportPicking";
 import { companionItems, liftedPatches, movingItems, slidPatches, transformDragItem, turnedPatches, typedTurnCompanions } from "@/components/workplane/transformPatches";
 import { hiddenCompanions, measuredOf } from "@/lib/hiddenSelection";
-import { MIN_ELEVATION, MAX_ELEVATION, bulgeHandlePatch, ResizeSigns, ResizeAnchorMemory, TransformDragState, TransformDragItem, ResizeSnapSide, cornerKeepsBothSides, heightDragHasNewHeight, heightPatchesKeepingCenter, heightResizeLandedFaceY, patchKeepingFaceAcrossHeight, patchesFromDragStart, snapResizeSides, snapValue, selectionHeightAnchor, selectionWorldYBounds, resizeSignsForHandle, resizeAnchorPointForFrame, resizeCenterFromAnchor, resizeSignsForDimension, patchKeepingWorldCenter, patchKeepingWorldCenterWhenResized, diameterKeepsAxis, turnedLengthKeepingBottom, patchWithResizeAnchor, patchWithUniformHeightScale, builtDraft, resizeShapeFromFrameHandle, resizeShapeAlongFrameNormal, resizeSelectionFromHandle, scaleCompanions, companionHeights, companionsOfLoneResize, companionsOfTypedSize, scaleSelectionItems, resizeKeepingProportionsFromHeight } from "./workplane/viewportResize";
+import { MIN_ELEVATION, MAX_ELEVATION, bulgeHandlePatch, ResizeSigns, ResizeAnchorMemory, TransformDragState, TransformDragItem, ResizeSnapSide, cornerKeepsBothSides, hasOwnParametricSetting, heightDragHasNewHeight, heightPatchesKeepingCenter, heightResizeLandedFaceY, patchKeepingFaceAcrossHeight, patchesFromDragStart, snapResizeSides, snapValue, selectionHeightAnchor, selectionWorldYBounds, resizeSignsForHandle, resizeAnchorPointForFrame, resizeCenterFromAnchor, resizeSignsForDimension, patchKeepingWorldCenter, patchKeepingWorldCenterWhenResized, diameterKeepsAxis, turnedLengthKeepingBottom, patchWithResizeAnchor, patchWithUniformHeightScale, builtDraft, resizeShapeFromFrameHandle, resizeShapeAlongFrameNormal, resizeSelectionFromHandle, scaleCompanions, companionHeights, companionsOfLoneResize, companionsOfTypedSize, scaleSelectionItems, resizeKeepingProportionsFromHeight } from "./workplane/viewportResize";
 import { pulleySizedPatch } from "@/lib/pulleyGeometry";
 import { reconcileTubeBellPatch, tubeBellSizedPatch, tubeHasActiveBell } from "@/lib/tubeBell";
 import { hingeScaledPatch } from "@/lib/hingeGeometry";
@@ -792,14 +792,26 @@ function scaledWithKeptProportions(
   const depthStep = targetDepth / Math.max(MIN_SHAPE_SIZE, shapeDepth(draft));
   const heightStep = factor * shape.height / Math.max(MIN_SHAPE_SIZE, draft.height);
   // A cone's top radius, a pyramid's top face, a slope/narrowing, the walls and waves inside a body (keptProportionsPatch), and a lean the typed measure left as they were follow by the same factor.
+  const inner = keptProportionsPatch(shape, factor);
   const followers = Object.fromEntries(Object.entries({
     ...footprintFollowerPatch(shape, factor, factor),
     ...boxFrameHeightFollowerPatch(shape, draft.height),
-    ...keptProportionsPatch(shape, factor),
+    ...inner,
   }).filter(([key]) => !(key in patch)));
+  // A pipeFitting, turningKnob or shelfConnector's keptProportionsPatch already clamps its full box (width, depth, height):
+  // keeping the raw unclamped typed axis over it left a lying body's vertical extent wrong before canonicalizeShape ran.
+  const clampedBox = (shape.kind === "pipeFitting" || shape.kind === "turningKnob" || shape.kind === "shelfConnector")
+    && Object.keys(inner).length > 0
+    ? {
+        ...(inner.width !== undefined ? { width: inner.width } : {}),
+        ...(inner.depth !== undefined ? { depth: inner.depth } : {}),
+        ...(inner.height !== undefined ? { height: inner.height } : {}),
+        ...(inner.size !== undefined ? { size: inner.size } : {}),
+      }
+    : {};
   const rawHorizontal = Math.abs(widthStep - 1) > 1e-6 || Math.abs(depthStep - 1) > 1e-6
-    ? { ...patch, ...scaledHorizontalShapePatch(draft, widthStep, depthStep), ...followers }
-    : Object.keys(followers).length ? { ...patch, ...followers } : patch;
+    ? { ...patch, ...scaledHorizontalShapePatch(draft, widthStep, depthStep), ...followers, ...clampedBox }
+    : Object.keys(followers).length || Object.keys(clampedBox).length ? { ...patch, ...followers, ...clampedBox } : patch;
   const horizontal = (shape.kind === "tube" || shape.kind === "ring") && tubeHasActiveBell(shape)
     ? tubeBellSizedPatch(shape, rawHorizontal)
     : rawHorizontal;
@@ -8434,8 +8446,8 @@ export function WorkplaneViewport({
   const dimensionPatchFor = useCallback((shape: WorkplaneShape, axis: "width" | "depth" | "height", text: string, keepProportions = false): Partial<WorkplaneShape> | null => {
     const sized = dimensionSizePatchFor(shape, axis, text, keepProportions);
     if (!sized) return null;
-    // A GT2 pulley (Discussion #1319) takes a typed size as teeth and belt width.
-    const pulleySized = pulleySizedPatch(shape, sized);
+    // A GT2 pulley (Discussion #1319) takes a typed size as teeth and belt width; skip if keptProportions already produced parametric settings.
+    const pulleySized = hasOwnParametricSetting(shape, sized) ? sized : pulleySizedPatch(shape, sized);
     // The height on the screen of a body that lies, or on a tilted workplane, is its own width or depth.
     const pressedY = lastResizeAnchorRef.current?.shapeId === shape.id ? lastResizeAnchorRef.current.pressedY : null;
     const patch = axis === "height" && pressedY && !rulerCountsToMiddle("height") && ownAxisForMark(shape, axis) !== "height"

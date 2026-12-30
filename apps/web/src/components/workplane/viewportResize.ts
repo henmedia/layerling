@@ -133,7 +133,7 @@ function isParametricSized(shape: WorkplaneShape) {
 }
 
 /** Whether `patch` already carries own parametric settings (from Inspector/MCP) rather than a pure box-size request. */
-function hasOwnParametricSetting(shape: WorkplaneShape, patch: Partial<WorkplaneShape>) {
+export function hasOwnParametricSetting(shape: WorkplaneShape, patch: Partial<WorkplaneShape>) {
   const keys = Object.keys(patch);
   if (shape.kind === "brick") return keys.some((key) => key.startsWith("brick"));
   if (shape.kind === "braille") return keys.some((key) => key.startsWith("braille"));
@@ -169,7 +169,7 @@ function brickAxisIsFixed(shape: WorkplaneShape, axis: "width" | "depth" | "heig
 export function builtDraft(shape: WorkplaneShape, patch: Partial<WorkplaneShape>): WorkplaneShape {
   const sizedPatch = fittedParametricBoxPatch(shape, patch);
   const draft = { ...shape, ...sizedPatch } as WorkplaneShape;
-  return isParametricPipeClamp(shape) || isParametricClampedSkadis(draft) || shape.kind === "gridfinity" || shape.kind === "thread" ? canonicalizeShape(draft) : draft;
+  return isParametricSized(shape) || isParametricPipeClamp(shape) || isParametricClampedSkadis(draft) || shape.kind === "gridfinity" || shape.kind === "thread" ? canonicalizeShape(draft) : draft;
 }
 
 /** An egg's size along one of its own axes when it is asked to be `next` there. */
@@ -722,8 +722,18 @@ export function patchWithResizeAnchor(
   if (axis === "height") {
     const keep = anchor?.shapeId === shape.id && anchor.pressedY === "bottom" ? "top" : "bottom";
     // A turned body grows along its own up axis from the middle of its base, as with the handle; keeping only its
-    // lowest point at the same height let the base slide along a sloped face (#808).
-    if (shapeIsTurned(shape)) return heightPatchKeepingBase(shape, patch, keep === "top" ? "top" : "base");
+    // lowest point at the same height let the base slide along a sloped face (#808). When height also changes width
+    // or depth (e.g. a 3D shelf connector) on a body resting on the plate, keep its lowest point on the plate too.
+    if (shapeIsTurned(shape)) {
+      const kept = heightPatchKeepingBase(shape, patch, keep === "top" ? "top" : "base");
+      const draft = builtDraft(shape, kept);
+      const coupledAcross = Math.abs(shapeWidth(draft) - shapeWidth(shape)) > 1e-6 || Math.abs(shapeDepth(draft) - shapeDepth(shape)) > 1e-6;
+      if (coupledAcross) {
+        const frame = selectionFrameForShapes([shape], [shape.id]);
+        if (frame && restsAt(frame, restHeights)) return patchWithPreservedWorldBottom(shape, kept);
+      }
+      return kept;
+    }
     return patchWithPreservedWorldYEdge(shape, patch, keep);
   }
 
