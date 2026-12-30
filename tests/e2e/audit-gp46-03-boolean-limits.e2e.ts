@@ -98,4 +98,37 @@ describe("Audit gp46-03: boolean operations at dimensional and touching limits",
     expect(resConsumed.group).toBeNull();
     expect(resConsumed.consumed).toBe(true);
   });
+
+  it("cuts 0.01 mm thin box plates and 0.002..0.009 mm overlapping box holes instead of skipping them in boxedBooleanMeshShape", async () => {
+    const thinPlate = mk({ kind: "box", x: 0, z: 0, width: 20, depth: 20, height: 0.01 });
+    const boxHole = mk({ kind: "box", x: 0, z: 0, width: 6, depth: 6, height: 0.01, hole: true });
+    const thinCut = await buildGroupedShapeFromSelection([thinPlate, boxHole], LIMIT);
+    expect(thinCut.group).not.toBeNull();
+    const thinMesh = meshForShape(thinCut.group!);
+    expect(positionsBoundaryEdges(meshDataPositions(thinMesh)).length).toBe(0);
+    expect(meshVolume(thinMesh)).toBeCloseTo(3.64, 2);
+
+    // Box hole engulfing a 0.01 mm thin box plate must report consumed: true, not return an uncut box
+    const engulfBoxHole = mk({ kind: "box", x: 0, z: 0, width: 30, depth: 30, height: 10, hole: true });
+    const resBoxConsumed = await buildGroupedShapeFromSelection([thinPlate, engulfBoxHole], LIMIT);
+    expect(resBoxConsumed.group).toBeNull();
+    expect(resBoxConsumed.consumed).toBe(true);
+
+    for (const eps of [0.002, 0.005, 0.009]) {
+      const solid = mk({ kind: "box", x: 0, z: 0, width: 20, depth: 20, height: 20 });
+      const hole = mk({ kind: "box", x: 20 - eps, z: 0, width: 20, depth: 20, height: 20, hole: true });
+      const cut = await buildGroupedShapeFromSelection([solid, hole], LIMIT);
+      expect(cut.group).not.toBeNull();
+      const m = meshForShape(cut.group!);
+      expect(positionsBoundaryEdges(meshDataPositions(m)).length).toBe(0);
+      expect(meshVolume(m)).toBeCloseTo(8000 - eps * 20 * 20, 0);
+    }
+
+    // Normal box cut (> 0.01 mm) keeps boxedBooleanMeshShape fast path unchanged
+    const normalSolid = mk({ kind: "box", x: 0, z: 0, width: 20, depth: 20, height: 20 });
+    const normalHole = mk({ kind: "box", x: 0, z: 0, width: 6, depth: 6, height: 20, hole: true });
+    const normalCut = await buildGroupedShapeFromSelection([normalSolid, normalHole], LIMIT);
+    expect(normalCut.group).not.toBeNull();
+    expect(normalCut.group!.id).toMatch(/^grouped-boolean-/);
+  });
 });

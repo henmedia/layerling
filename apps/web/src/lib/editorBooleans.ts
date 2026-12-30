@@ -5805,8 +5805,25 @@ function boxedBooleanMeshShape(selection: WorkplaneShape[], groupChildren?: Work
     return null;
   }
 
+  const solidBoxes = solids.map(shapeAabb);
+  if (solidBoxes.some((box) => !positiveCuboid(box))) {
+    return null;
+  }
+  const rawCutters = holes.map(shapeAabb);
   const cutters = holes.map((hole) => shapeAabb(paddedCutterShape(hole)));
-  const cuboids = solids.flatMap((solid) => cutters.reduce<Cuboid[]>((parts, cutter) => parts.flatMap((part) => subtractCuboid(part, cutter)), [shapeAabb(solid)]));
+  for (const solidBox of solidBoxes) {
+    for (let i = 0; i < cutters.length; i += 1) {
+      const raw = rawCutters[i];
+      const reaches =
+        Math.min(solidBox.maxX, raw.maxX) - Math.max(solidBox.minX, raw.minX) > 1e-4 &&
+        Math.min(solidBox.maxY, raw.maxY) - Math.max(solidBox.minY, raw.minY) > 1e-4 &&
+        Math.min(solidBox.maxZ, raw.maxZ) - Math.max(solidBox.minZ, raw.minZ) > 1e-4;
+      if (reaches && !cuboidsOverlap(solidBox, cutters[i])) {
+        return null;
+      }
+    }
+  }
+  const cuboids = solidBoxes.flatMap((solidBox) => cutters.reduce<Cuboid[]>((parts, cutter) => parts.flatMap((part) => subtractCuboid(part, cutter)), [solidBox]));
   if (cuboids.length === 0) {
     return null;
   }
