@@ -57,6 +57,7 @@ import {
   MIN_BAYONET_AXIAL_GAP,
   MIN_BAYONET_DEPTH,
   MIN_BAYONET_LUGS,
+  MIN_BAYONET_TURN,
   MIN_CLICK_BUMP_HEIGHT,
   MIN_FLIP_TOP_OPENING,
   MIN_HINGE_GAP,
@@ -501,6 +502,7 @@ export function LidPanel({
             min={0}
             max={MAX_BAYONET_TURN}
             step={5}
+            gap={{ from: 0, to: MIN_BAYONET_TURN }}
             unit="°"
             workspace={workspace}
             decimals={0}
@@ -1003,7 +1005,8 @@ export function LidPanel({
             value={settings.hingeKnuckles}
             min={0}
             max={MAX_HINGE_KNUCKLES}
-            step={1}
+            step={2}
+            gap={{ from: 0, to: 3 }}
             workspace={workspace}
             decimals={0}
             disabled={busy}
@@ -1447,6 +1450,7 @@ export function LidPanel({
               min={0}
               max={MAX_LID_LABEL_SIZE}
               step={0.5}
+              gap={{ from: 0, to: MIN_LID_LABEL_SIZE }}
               workspace={workspace}
               length
               disabled={busy}

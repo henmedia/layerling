@@ -136,6 +136,7 @@ export function EdgeModifierSlider({
   parseWorkspace,
   disabled = false,
   coarse,
+  gap,
   autoFocus = false,
   decimals,
   onEnter,
@@ -158,6 +159,8 @@ export function EdgeModifierSlider({
    * still takes the exact value and anything up to the full range: a slider of 3,000 steps gives crooked values (forum, DrJones).
    */
   coarse?: { step: number; max: number };
+  /** Forbidden band (in model units) between `from` (e.g. 0 = auto/off) and the least real value `to`: steps jump cleanly across it. */
+  gap?: { from: number; to: number };
   /** The field takes the focus when it appears, so a tool opened from the keyboard can be typed into at once (#760). */
   autoFocus?: boolean;
   /** The field keeps and shows up to this many decimals while the slider moves in `step`; without it a step of 1 shows whole numbers. */
@@ -217,6 +220,16 @@ export function EdgeModifierSlider({
     : parseWorkspace ? parseLengthInput(text, parseWorkspace)
     : parseMeasurementInput(text);
   const toModelValue = (nextValue: number) => length ? displayToMillimeters(nextValue, workspace) : nextValue;
+  const controlGap = gap
+    ? {
+      from: length ? millimetersToDisplay(gap.from, workspace) : gap.from,
+      to: length ? millimetersToDisplay(gap.to, workspace) : gap.to,
+    }
+    : null;
+  const acrossGap = (next: number, from: number) => {
+    if (!controlGap || !(next > controlGap.from + STEP_LIMIT_EPS && next < controlGap.to - STEP_LIMIT_EPS)) return next;
+    return next < from ? controlGap.from : controlGap.to;
+  };
 
   // The mouse wheel in the clicked field (#536). What the wheel wrote stays as it is when the field is left, so
   // the rounded reading does not replace the exact value.
@@ -235,7 +248,7 @@ export function EdgeModifierSlider({
     const parsed = readDraft(draftRef.current);
     const current = Number.isFinite(parsed) ? parsed : controlValue;
     const autoStep = wheelBaseStep(controlMin, controlMax, controlStep, length && unitLabel === "in");
-    const next = clamp(wheelNextValue(current, direction, length ? lengthFieldWheelStep(autoStep) : autoStep, keys), controlMin, controlMax);
+    const next = clamp(acrossGap(wheelNextValue(current, direction, length ? lengthFieldWheelStep(autoStep) : autoStep, keys), current), controlMin, controlMax);
     const shown = formatSliderValue(next, workspace.accuracy, controlStep, shownDecimals);
     wheelShownRef.current = shown;
     // The value has changed under the field: typing back what it opened with is a change again.
@@ -244,7 +257,7 @@ export function EdgeModifierSlider({
     onChange(clamp(toModelValue(next), safeMin, safeMax));
   });
 
-  const wholeOnly = !length && step >= 1 && decimals === undefined;
+  const wholeOnly = !length && step >= 1 && (decimals === undefined || decimals === 0);
   const readStepStart = () => {
     if (disabled) return { ok: false as const, value: Number.NaN, canDecrease: false, canIncrease: false };
     let current = controlValue;
@@ -277,12 +290,13 @@ export function EdgeModifierSlider({
         explicitStep: coarse ? coarse.step : step >= 0.01 ? step : undefined,
         unit: length ? (unitLabel ?? null) : null,
         inchFractions: false,
-        accuracy: shownDecimals ?? workspace.accuracy,
+        accuracy: shownDecimals ?? (controlStep >= 1 ? 0 : workspace.accuracy),
       });
       const effectiveModifiers = wholeOnly ? { shift: modifiers.shift, ctrl: false, alt: false } : modifiers;
       const effectiveStep = base * wheelValueFactor(effectiveModifiers);
       const raw = snapStepFromTinyFloor(from, wheelNextValue(from, direction, base, effectiveModifiers), direction, controlMin, effectiveStep);
-      const nextDisplay = clamp(wholeOnly ? Math.round(raw) : raw, controlMin, controlMax);
+      const crossed = acrossGap(raw, from);
+      const nextDisplay = clamp(wholeOnly ? Math.round(crossed) : crossed, controlMin, controlMax);
       const nextModel = clamp(toModelValue(nextDisplay), safeMin, safeMax);
       const clampedDisplay = length ? millimetersToDisplay(nextModel, workspace) : nextModel;
       const shown = formatSliderValue(clampedDisplay, workspace.accuracy, controlStep, shownDecimals);
@@ -319,7 +333,7 @@ export function EdgeModifierSlider({
   };
 
   const handleSliderChange = (nextValue: number) => {
-    const next = clamp(Number.isFinite(nextValue) ? nextValue : controlMin, controlMin, controlMax);
+    const next = clamp(acrossGap(Number.isFinite(nextValue) ? nextValue : controlMin, controlValue), controlMin, controlMax);
     onChange(clamp(toModelValue(next), safeMin, safeMax));
     openedWithRef.current = null;
     setDraft(formatSliderValue(next, workspace.accuracy, controlStep, shownDecimals));
