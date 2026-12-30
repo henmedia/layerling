@@ -640,6 +640,13 @@ function svgCssRules(root: Element, allowModern: boolean): SvgCssRule[] {
   return rules;
 }
 
+/** Whether SVGLoader reads this colour; anything else it draws white. */
+function readablePaint(value: string): boolean {
+  const paint = value.trim().toLowerCase();
+  return /^(?:none|currentcolor|inherit|transparent|url\(.*|#[0-9a-f]{3}|#[0-9a-f]{6}|(?:rgb|hsl)a?\([^,]+,[^,]+,[^)]+\))$/.test(paint)
+    || Object.hasOwn(THREE.Color.NAMES, paint);
+}
+
 type InlineStyleEntry = { property: string; rawName: string; value: string; important: boolean };
 
 function parseInlineStyle(styleAttr: string): InlineStyleEntry[] {
@@ -714,13 +721,13 @@ function resolveSvgStylesAndRectsInternal(source: string, options: SvgReadOption
     const complexUniversal: ComplexBucket[] = [];
     // The same property twice in one rule: the later value counts, as in CSS, unless it is a colour SVGLoader cannot read
     // (`fill:#D90000;fill:color(display-p3 …)`). A design saved before took the first one, and keeps it.
-    const laterInRule = (challenger: BucketDecl, current: BucketDecl) =>
-      allowModern && challenger.order === current.order && !/^(?:color|color-mix|lab|lch|oklab|oklch|hwb|var|env|light-dark)\s*\(/i.test(challenger.value);
-    const beats = (challenger: BucketDecl, current: BucketDecl) =>
-      challenger.important !== current.important
-        ? challenger.important
-        : challenger.specificity > current.specificity
-          || (challenger.specificity === current.specificity && (challenger.order > current.order || laterInRule(challenger, current)));
+    const beats = (challenger: BucketDecl, current: BucketDecl, property: string) => {
+      const sameRule = challenger.order === current.order;
+      if (allowModern && sameRule && /^(?:fill|stroke|color)$/.test(property) && !readablePaint(challenger.value)) return false;
+      if (challenger.important !== current.important) return challenger.important;
+      if (challenger.specificity !== current.specificity) return challenger.specificity > current.specificity;
+      return sameRule ? allowModern : challenger.order > current.order;
+    };
     let declOrder = 0;
     for (const rule of rules) {
       const { selector } = rule;
@@ -753,7 +760,7 @@ function resolveSvgStylesAndRectsInternal(source: string, options: SvgReadOption
           const existing = bucket.decls.get(property);
           if (!existing) {
             bucket.decls.set(property, incoming);
-          } else if (beats(incoming, existing)) {
+          } else if (beats(incoming, existing, property)) {
             bucket.decls.set(property, { ...incoming, firstDeclOrder: existing.firstDeclOrder });
           }
         }
@@ -769,7 +776,7 @@ function resolveSvgStylesAndRectsInternal(source: string, options: SvgReadOption
         const existing = bucket.get(property);
         if (!existing) {
           bucket.set(property, incoming);
-        } else if (beats(incoming, existing)) {
+        } else if (beats(incoming, existing, property)) {
           const wonByImportant = important && !existing.important && (rule.order < existing.order);
           const wonInRule = rule.order === existing.order && value !== existing.value;
           bucket.set(property, { ...incoming, firstDeclOrder: existing.firstDeclOrder, fromModern: existing.fromModern || wonByImportant || wonInRule });

@@ -62,7 +62,7 @@ export function scaleSvgText(source: string, factor: number, keepPageSize = fals
 
 const MM_PER_UNIT: Record<string, number> = { mm: 1, cm: 10, in: 25.4, pt: 25.4 / 72, pc: 25.4 / 6 };
 const MM_PER_CSS_PX = 25.4 / SVG_CSS_DPI;
-const SHAPE_PHYSICAL_ATTR = /\s(?:x|y|width|height|rx|ry|cx|cy|r|x1|y1|x2|y2)\s*=\s*(["'])\s*[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?\s*(?:mm|cm|in|pt|pc)\s*\1/i;
+const SHAPE_PHYSICAL_ATTR = /\s(?:x|y|width|height|rx|ry|cx|cy|r|x1|y1|x2|y2)\s*=\s*(["'])\s*[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?\s*(?:mm|cm|in|pt|pc)\s*\1/i;
 const MEASURED_SHAPES = new Set(["rect", "circle", "ellipse", "line", "use", "svg"]);
 const NOT_DRAWN_HERE = new Set(["defs", "symbol", "clippath", "mask", "pattern", "marker", "style", "title", "desc", "metadata", "text", "foreignobject"]);
 

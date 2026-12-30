@@ -25,8 +25,8 @@ describe("gp48-25, second reader: what the import must leave as it was", () => {
     expect(importedShapeFromSvgWithReport("twice.svg", svg, { legacyMarkup: true }).shape.width).toBeCloseTo(saved, 3);
   });
 
-  it("keeps the readable colour where a wide-gamut one follows it", () => {
-    const svg = page('width="100" height="50"', "<style>.a{fill:#D90000;fill:color(display-p3 0.85 0 0)}.b{fill:#00ff00}</style><rect class=\"a\" width=\"40\" height=\"50\"/><rect class=\"b\" x=\"60\" width=\"40\" height=\"50\"/>");
+  it.each(["color(display-p3 0.85 0 0)", "color(display-p3 0.85 0 0)!important", "#008000ff", "rgb(0 128 0 / 50%)", "nonsense"])("keeps the readable colour where %s follows it", (second) => {
+    const svg = page('width="100" height="50"', `<style>.a{fill:#D90000;fill:${second}}.b{fill:#00ff00}</style><rect class="a" width="40" height="50"/><rect class="b" x="60" width="40" height="50"/>`);
     const colours = importedColourShapesFromSvg("p3.svg", svg, importedShapeFromSvgWithReport("p3.svg", svg));
     expect(colours!.parts.map((part) => part.shape.color.toLowerCase()).sort()).toEqual(["#00ff00", "#d90000"]);
   });
