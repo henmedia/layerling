@@ -197,12 +197,32 @@
       "da": "Skruehuller og NPT-gevind med de rigtige mål"
     },
     "body": {
-      "en": "– The countersunk hole for M14 is now wide enough for the head to lie flush, and the counterbore for M30 fits its screw head.\n– NPT pipe threads of 1 to 2 inches keep their 11.5 threads per inch.\n– A pipe fitting or turning knob in a group you made smaller stays in its place when you open the group.\n– Holes in your saved designs stay as they are.",
-      "de": "– Das Senkloch für M14 ist jetzt weit genug, damit der Schraubenkopf bündig sitzt, und die Zylindersenkung für M30 passt zum Kopf.\n– NPT-Rohrgewinde von 1 bis 2 Zoll behalten ihre 11,5 Gänge pro Zoll.\n– Ein Rohrfitting oder Drehknopf in einer verkleinerten Gruppe bleibt an seinem Platz, wenn du die Gruppe öffnest.\n– Löcher in deinen gespeicherten Entwürfen bleiben, wie sie sind.",
-      "da": "– Det undersænkede hul til M14 er nu bredt nok til, at skruehovedet ligger plant, og den cylindriske undersænkning til M30 passer til hovedet.\n– NPT-rørgevind fra 1 til 2 tommer beholder deres 11,5 gevind pr. tomme.\n– En rørfitting eller drejeknap i en gruppe, du har gjort mindre, bliver på sin plads, når du åbner gruppen.\n– Huller i dine gemte design forbliver, som de er."
+      "en": "– The countersunk hole for M14 is now wide enough for the head to lie flush, and the counterbore for M30 fits its screw head.\n– NPT pipe threads of 1 to 2 inches keep their 11.5 threads per inch.\n– Holes in your saved designs stay as they are.",
+      "de": "– Das Senkloch für M14 ist jetzt weit genug, damit der Schraubenkopf bündig sitzt, und die Zylindersenkung für M30 passt zum Kopf.\n– NPT-Rohrgewinde von 1 bis 2 Zoll behalten ihre 11,5 Gänge pro Zoll.\n– Löcher in deinen gespeicherten Entwürfen bleiben, wie sie sind.",
+      "da": "– Det undersænkede hul til M14 er nu bredt nok til, at skruehovedet ligger plant, og den cylindriske undersænkning til M30 passer til hovedet.\n– NPT-rørgevind fra 1 til 2 tommer beholder deres 11,5 gevind pr. tomme.\n– Huller i dine gemte design forbliver, som de er."
     },
     "guide": {
       "section": "threads"
+    }
+  },
+  {
+    "topic": {
+      "en": "Corrected",
+      "de": "Berichtigt",
+      "da": "Rettet"
+    },
+    "title": {
+      "en": "Resizing: parts lying on their side stay on the plate",
+      "de": "Größe ändern: Liegende Teile bleiben auf der Platte",
+      "da": "Ændre størrelse: liggende dele bliver på pladen"
+    },
+    "body": {
+      "en": "– A lying SKÅDIS or Gridfinity part no longer floats or sinks when you open a group you resized, or take back a fillet on it.\n– “Duplicate” with repeat carries inner measures along, for example those of a pipe clamp, when you resized the first copy with its proportions kept.\n– The rungs, rails and hoops of a caged ladder grow with it.\n– Sloped holes along the edge of a face no longer go missing on one side.",
+      "de": "– Ein liegendes SKÅDIS- oder Gridfinity-Teil schwebt nicht mehr und sinkt nicht mehr ein, wenn du eine in der Größe geänderte Gruppe öffnest oder eine Verrundung zurücknimmst.\n– „Duplizieren“ mit Wiederholen nimmt innere Maße mit, zum Beispiel die einer Rohrschelle, wenn du die erste Kopie mit gleichen Proportionen vergrößert hast.\n– Sprossen, Holme und Bügel einer Steigleiter mit Rückenschutz wachsen mit.\n– Geneigte Löcher am Rand einer Fläche fehlen nicht mehr auf einer Seite.",
+      "da": "– En liggende SKÅDIS- eller Gridfinity-del svæver eller synker ikke længere, når du åbner en gruppe, du har ændret størrelse på, eller fortryder en afrunding.\n– „Duplikér“ med gentagelse tager de indre mål med, for eksempel en rørbøjles, når du har ændret den første kopi med samme proportioner.\n– Trin, vanger og bøjler på en stige med rygbøjler vokser med.\n– Skrå huller langs kanten af en flade mangler ikke længere i den ene side."
+    },
+    "guide": {
+      "section": "holePattern"
     }
   }
 ]

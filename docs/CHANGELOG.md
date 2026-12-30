@@ -38,11 +38,17 @@ code still carries it - so a lower number further down is older, not newer.
 
 - **Wording (found in our own check):** Three messages read better in eight languages, and the guide calls the linear carriage by its name.
 
-- **Screw holes, pipe threads and resized groups (found in an audit):** The countersunk hole for an M14 screw was too small, the head stood 1.4 mm proud: it is now 31.2 mm wide instead of 28. The counterbore for M30 is 50 mm instead of 48. Holes in saved designs keep their size. An NPT pipe thread of 1" to 2" has 11.5 threads per inch; the field turned that into 12, and the thread no longer fitted. A pipe fitting or turning knob in a group that was made smaller stood in the wrong place once the group was opened, a pipe fitting by up to 22 mm. Six messages of the exact bodies came in English in every language.
+- **Screw holes and pipe threads (found in an audit):** The countersunk hole for an M14 screw was too small, the head stood 1.4 mm proud: it is now 31.2 mm wide instead of 28. The counterbore for M30 is 50 mm instead of 48. Holes in saved designs keep their size. An NPT pipe thread of 1" to 2" has 11.5 threads per inch; the field turned that into 12, and the thread no longer fitted. Six messages of the exact bodies came in English in every language.
 
 - **AI bridge: a command right after opening a design is answered (found in an audit):** After `layerling_open_project` or `layerling_open_backup` the next command ran into its time limit every time. The bridge also refuses settings that contradict each other on a panel scale, an egg with an open wall and a pipe fitting, with a message that says what is allowed, and reports only the ones that count. The descriptions of the fans (6025 to 12025 are 25.4 mm thick) and of the SBC boards are right again.
 
 - **The editor loads a little less at the start (found in an audit):** STEP export, the readers for imported files and Simplify mesh are fetched when they are first used. With 1,500 bodies, opening, dragging and typing take as long as before.
+
+- **Resizing: what lies on its side stays on the plate, and inner measures follow everywhere (found in an audit):** Some shapes keep a least size or whole units, such as SKÅDIS and Gridfinity parts, pipe fittings and turning knobs. Lying on their side in a group that was resized and then opened, or after taking back a fillet, chamfer or Hollow, they floated over the plate or sank into it. **Duplicate** with repeat now carries the inner measures of a shape along when the first copy was resized with its proportions kept (a pipe clamp came out up to 48 % off); a turning knob dragged smaller at a corner with **Shift** takes the same size as when it is typed; the rungs, rails and hoops of a caged ladder grow with it.
+
+- **Hole pattern along the edge: sloped holes, and bent tubes with a bell end (found in an audit):** Sloped holes along the edge went missing on one side of a face. On a bent tube of several pieces, a straight piece can no longer be made shorter than its bell end needs. Settings and a turn of a panel scale given in one AI bridge command are now both applied at the right place.
+
+- **A part of the program that does not load (found in an audit):** When the connection drops or a new version has just been published, layerling tries once more, says so in your language instead of a technical English message, and looks for the new version at once. **Simplify mesh** no longer suggests another number of triangles in that case.
 
 ## 1.219.0
 
