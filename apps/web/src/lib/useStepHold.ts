@@ -58,6 +58,8 @@ export type UseStepHoldOptions = {
 // Only one step-button hold runs at a time across inspector and tool windows, so a second finger
 // on another row cannot release a shared interaction hold early or start competing repeats.
 let activeStepHoldStop: (() => void) | null = null;
+// A second finger that stopped a touch hold must not immediately start a new hold on another step button.
+const stoppedBySecondTouchEvents = new WeakSet<Event>();
 
 /**
  * Steps cleanly upward from a tiny positive floor below the step size (e.g. min = 0.001 mm with step = 0.1 mm):
@@ -164,6 +166,7 @@ export function useStepHold({
 
   const startHold = (direction: 1 | -1, event: ReactPointerEvent<HTMLButtonElement>) => {
     if (event.pointerType === "mouse" && event.button !== 0) return;
+    if (stoppedBySecondTouchEvents.has(event.nativeEvent)) return;
     if (holdRef.current || activeStepHoldStop) return;
     event.preventDefault();
     event.stopPropagation();
@@ -188,6 +191,12 @@ export function useStepHold({
     const isTouch = event.pointerType === "touch";
     const hadPrimaryButton = !isTouch && (event.buttons & 1) !== 0;
     if (!isTouch) capturePointer(button, pointerId);
+    const onPointerDown = (down: PointerEvent) => {
+      if (isTouch && down.pointerType === "touch" && down.pointerId !== pointerId) {
+        stoppedBySecondTouchEvents.add(down);
+        stop();
+      }
+    };
     const onPointerEnd = (released: PointerEvent) => {
       if (released.pointerId === pointerId) stop();
     };
@@ -219,20 +228,26 @@ export function useStepHold({
       if (document.hidden) stop();
     };
     const cleanup = () => {
+      window.removeEventListener("pointerdown", onPointerDown, true);
       window.removeEventListener("pointerup", onPointerEnd, true);
       window.removeEventListener("pointercancel", onPointerEnd, true);
       window.removeEventListener("pointermove", onPointerMove, true);
       window.removeEventListener("scroll", onScroll, true);
       window.removeEventListener("keydown", onKeyDown, true);
       window.removeEventListener("blur", stop);
+      window.removeEventListener("resize", stop);
+      window.removeEventListener("orientationchange", stop);
       document.removeEventListener("visibilitychange", onVisibility);
     };
+    window.addEventListener("pointerdown", onPointerDown, true);
     window.addEventListener("pointerup", onPointerEnd, true);
     window.addEventListener("pointercancel", onPointerEnd, true);
     window.addEventListener("pointermove", onPointerMove, true);
     window.addEventListener("scroll", onScroll, true);
     window.addEventListener("keydown", onKeyDown, true);
     window.addEventListener("blur", stop);
+    window.addEventListener("resize", stop);
+    window.addEventListener("orientationchange", stop);
     document.addEventListener("visibilitychange", onVisibility);
     activeStepHoldStop = stop;
     holdRef.current = {
