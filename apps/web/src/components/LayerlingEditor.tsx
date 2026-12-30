@@ -4965,11 +4965,11 @@ export function LayerlingEditor({
    */
   const shellRunRef = useRef(0);
   const shellCancelAbortRef = useRef<AbortController | null>(null);
-  const shellCancelledPreviewKeyRef = useRef<string | null>(null);
-  const [shellTool, setShellTool] = useState<{ mode?: "offset"; shrink?: boolean; sideways?: boolean; keepCopy?: boolean; copyAs?: OffsetCopyRole; thickness: number; openings: ShellOpenings; edges: ShellEdges; outward?: boolean; clearance?: number; keepOriginal?: boolean; stack?: number; stackFoot?: ShellStackFoot | null; gridCells?: number; gridFit?: boolean; gridMagnets?: boolean; gridScrews?: boolean; gridColumns?: number; gridRows?: number; dividers?: ShellDividers | null; shelf?: number; shelfHeight?: number; shelfSlope?: boolean; shelfCount?: number; shelfSpacing?: number; floor?: number | null; openWall?: ShellOpenWall | null; busy: boolean; cancelDisabled?: boolean; error: string | null; simplifyId?: string } | null>(null);
+  const [shellTool, setShellTool] = useState<{ mode?: "offset"; shrink?: boolean; sideways?: boolean; keepCopy?: boolean; copyAs?: OffsetCopyRole; thickness: number; openings: ShellOpenings; edges: ShellEdges; outward?: boolean; clearance?: number; keepOriginal?: boolean; stack?: number; stackFoot?: ShellStackFoot | null; gridCells?: number; gridFit?: boolean; gridMagnets?: boolean; gridScrews?: boolean; gridColumns?: number; gridRows?: number; dividers?: ShellDividers | null; shelf?: number; shelfHeight?: number; shelfSlope?: boolean; shelfCount?: number; shelfSpacing?: number; floor?: number | null; openWall?: ShellOpenWall | null; busy: boolean; cancelDisabled?: boolean; cancelled?: boolean; error: string | null; simplifyId?: string } | null>(null);
   const shellToolKind = shellTool ? (shellTool.mode ?? "hollow") : null;
   useEffect(() => {
     shellRunRef.current += 1;
+    shellCancelAbortRef.current = null;
   }, [shellToolKind]);
   /**
    * The Hollow panel's preview (Discussion #1811): the body hollowed with the panel's settings, shown in the body's place
@@ -5068,6 +5068,8 @@ export function LayerlingEditor({
     reject: (error: Error) => void;
     cancelTimer: () => void;
   }>());
+  // Requests cancelled while another caller still waited on the same worker: their late replies are dropped cleanly.
+  const cadModifierIgnoredRef = useRef(new Set<number>());
   const cadModifierRequestRef = useRef(0);
   const cadModifierPrepareRef = useRef(0);
   const cadModifierLatestPreviewRef = useRef(0);
@@ -5138,6 +5140,7 @@ export function LayerlingEditor({
         pending.reject(new Error(message));
       });
       cadModifierPendingRef.current.clear();
+      cadModifierIgnoredRef.current.clear();
     };
     const reportWorkerFailure = (worker: Worker | null) => {
       if (worker && cadModifierWorkerRef.current !== worker) return;
@@ -5219,6 +5222,10 @@ export function LayerlingEditor({
         return;
       }
       const message = event.data;
+      if (cadModifierIgnoredRef.current.delete(message.requestId)) {
+        if (message.type === "error" && message.resetSession) reopenEdgeToolAfterKernelReset(false);
+        return;
+      }
       clearCadModifierWatchdog(message.requestId);
       const pending = cadModifierPendingRef.current.get(message.requestId);
       if (pending) {
@@ -6243,11 +6250,11 @@ export function LayerlingEditor({
     return {
       // As a loose insert the dividers leave the box smooth: no finger scoops in it.
       source: shellWallsDividers?.insert ? { ...source, scoops: [], scoopsOffered: false } : source,
-      onWallsChange: (walls: ShellDividerWall[]) => setShellTool((current) => current ? { ...current, dividers: { ...(current.dividers ?? { x: 0, z: 0 }), manual: true, walls }, error: null } : current),
+      onWallsChange: (walls: ShellDividerWall[]) => setShellTool((current) => current ? { ...current, dividers: { ...(current.dividers ?? { x: 0, z: 0 }), manual: true, walls }, cancelled: false, error: null } : current),
       onScoopsChange: (scoops: ShellScoop[]) => setShellTool((current) => {
         if (!current) return current;
         const { scoops: _scoops, ...rest } = current.dividers ?? { x: 0, z: 0 };
-        return { ...current, dividers: scoops.length > 0 ? { ...rest, scoops } : rest, error: null };
+        return { ...current, dividers: scoops.length > 0 ? { ...rest, scoops } : rest, cancelled: false, error: null };
       }),
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps -- measured again with each kernel that arrives
@@ -12679,8 +12686,13 @@ export function LayerlingEditor({
         cadModifierPendingRef.current.delete(requestId);
         cancelTimer();
         reject(new HollowCalledOff());
-        // OCCT cannot be interrupted mid-call: terminate and replace the worker immediately so the editor and next run stay fast.
         if (cadModifierWorkerRef.current !== worker) return;
+        // Another request waits on this worker: keep the worker and its timers alive and drop our late answer when it returns.
+        if (cadModifierPendingRef.current.size > 0 || cadModifierWatchdogRef.current !== null) {
+          cadModifierIgnoredRef.current.add(requestId);
+          return;
+        }
+        // OCCT cannot be interrupted mid-call: terminate and replace the worker immediately so the editor and next run stay fast.
         clearCadModifierWatchdog();
         cadPreviewQueueRef.current.reset();
         const invalidationId = cadModifierRequestRef.current + 1;
@@ -12688,7 +12700,7 @@ export function LayerlingEditor({
         cadModifierLatestPreviewRef.current = invalidationId;
         cadModifierPrepareRef.current = invalidationId;
         if (cadModifierBaseShapeRef.current !== null) {
-          const message = cadModifierTimeoutMessage("preview");
+          const message = cadModifierUserErrorMessage(CAD_WORKER_RESTARTED_MESSAGE) ?? CAD_WORKER_RESTARTED_MESSAGE;
           setEdgeModifier((current) => current ? { ...current, busy: false, prepared: false, preview: null, searchingLargest: false, error: message } : current);
         }
         cadModifierWorkerRestartRef.current();
@@ -13529,7 +13541,7 @@ export function LayerlingEditor({
         if (outward && error instanceof MeshTooDenseError) return error;
         throw error;
       }),
-      outward ? cableTagWallParts(shape, thickness, edges, extras.hardCancel).catch((error: unknown) => (hollowCalledOff(error) ? null : null)) : null,
+      outward ? cableTagWallParts(shape, thickness, edges, extras.hardCancel).catch(() => null) : null,
     ]);
     if (isCalledOff()) throw new HollowCalledOff();
     // Letters of too many triangles for the kernel: the tag's own exact body goes to the worker, and only for that wall.
@@ -13572,7 +13584,7 @@ export function LayerlingEditor({
     const timeoutMs = cadModifierShellTimeoutMs(prepareTimeoutMs);
     let bodyLost = false;
     const fromOutlines = cableTag ? await postCadModifierRequestAsync({ ...request, shellTag: cableTag, sessionId: response.requestId }, [], timeoutMs, extras.hardCancel).catch((error: unknown) => {
-      if (hollowCalledOff(error) || isCalledOff()) throw error;
+      if (error instanceof HollowCalledOff || isCalledOff()) throw new HollowCalledOff();
       if (!cadWorkerCouldNot(error) || tooDense) throw error;
       bodyLost = cadWorkerLostBody(error);
       return null;
@@ -13585,7 +13597,13 @@ export function LayerlingEditor({
     const asked = tooDense && fromOutlines ? Promise.resolve(fromOutlines) : postCadModifierRequestAsync({ ...request, sessionId }, [], (await offset?.limitMs) ?? (fromOutlines || (outward && isCutCableTag(shape)) ? CAD_MODIFIER_CABLE_OFFSET_TIMEOUT_MS : timeoutMs), extras.hardCancel);
     // Now and then the kernel answers with nothing in it.
     const previewResponse = await asked.then((answer) => (fromOutlines && answer.type === "preview" && answer.indices.length === 0 ? fromOutlines : answer)).catch(async (error: unknown) => {
-      if (hollowCalledOff(error) || isCalledOff()) throw new HollowCalledOff();
+      if (error instanceof HollowCalledOff) throw error;
+      if (isCalledOff()) {
+        if (!offset && !outward && offersMeshHollow(shape) && error instanceof Error && [CANNOT_HOLLOW_MESSAGE, TOO_THICK_MESSAGE].some((message) => error.message.includes(message))) {
+          kernelRefusalsRef.current.add(shape, thickness, openings, ask, { message: error.message });
+        }
+        throw new HollowCalledOff();
+      }
       if (fromOutlines && cadWorkerCouldNot(error)) return fromOutlines;
       // "Too thick" too: on such a mesh the kernel often manages a hair-thin wall and nothing more.
       // For a body the kernel has exactly it is a real answer: a thinner wall comes out exact.
@@ -13659,8 +13677,13 @@ export function LayerlingEditor({
     try {
       return await shellShapeExact(...args);
     } catch (error) {
-      if (error instanceof HollowGridRefusal || hollowCalledOff(error) || extras.wanted?.aborted || extras.hardCancel?.aborted || !(error instanceof Error)) throw error;
-      const refusal = !extras.outward && [CANNOT_HOLLOW_MESSAGE, TOO_THICK_MESSAGE].some((message) => error.message.includes(message));
+      if (error instanceof HollowCalledOff) throw error;
+      const refusal = !extras.outward && error instanceof Error && [CANNOT_HOLLOW_MESSAGE, TOO_THICK_MESSAGE].some((message) => error.message.includes(message));
+      if (extras.wanted?.aborted || extras.hardCancel?.aborted) {
+        if (refusal) refusals.add(shape, thickness, openings, ask, { message: error.message });
+        throw new HollowCalledOff();
+      }
+      if (error instanceof HollowGridRefusal || !(error instanceof Error)) throw error;
       if (!kernelGaveUpHollowing(error, Boolean(shape.importedMesh && !shape.cadBrep) && !exactBehindMesh(shape))) {
         // Too thick for a body the kernel has exactly: its answer, and the same one next time.
         if (refusal && !shape.importedMesh) refusals.add(shape, thickness, openings, ask, { message: error.message });
@@ -13732,9 +13755,23 @@ export function LayerlingEditor({
   /** The parts of a group grown one by one through their outlines, joined into one body again. */
   const joinOutlineParts = useCallback(async (parts: WorkplaneShape[], signal?: AbortSignal) => {
     const combined = combineAbortSignals(geometryAbortRef.current?.signal, signal);
+    const abortSignal = combined.signal;
+    if (abortSignal?.aborted) {
+      combined.dispose();
+      throw new HollowCalledOff();
+    }
     try {
-      if (combined.signal?.aborted) throw new HollowCalledOff();
-      return (await buildGroupedShapeOffThread(parts, workspaceSettingsRef.current.booleanTriangleLimit, combined.signal)).group ?? null;
+      const built = await (abortSignal
+        ? new Promise<Awaited<ReturnType<typeof buildGroupedShapeOffThread>>>((resolve, reject) => {
+          const onAbort = () => reject(new HollowCalledOff());
+          abortSignal.addEventListener("abort", onAbort, { once: true });
+          buildGroupedShapeOffThread(parts, workspaceSettingsRef.current.booleanTriangleLimit, abortSignal).then(
+            (value) => { abortSignal.removeEventListener("abort", onAbort); resolve(value); },
+            (error) => { abortSignal.removeEventListener("abort", onAbort); reject(error); },
+          );
+        })
+        : buildGroupedShapeOffThread(parts, workspaceSettingsRef.current.booleanTriangleLimit));
+      return built.group ?? null;
     } finally {
       combined.dispose();
     }
@@ -13815,7 +13852,7 @@ export function LayerlingEditor({
     try {
       return finished(await shellShape(source, distance, "none", edges, target, { shrink, sideways, limitMs: limitMs ?? frameLimitMs }, { wanted: signal, hardCancel: signal, onCancellable }), false);
     } catch (error) {
-      if (hollowCalledOff(error) || signal?.aborted) throw new HollowCalledOff();
+      if (error instanceof HollowCalledOff || signal?.aborted) throw new HollowCalledOff();
       const cableTag = await throughChannel;
       if (signal?.aborted) throw new HollowCalledOff();
       const tooDense = error instanceof MeshTooDenseError;
@@ -13908,7 +13945,7 @@ export function LayerlingEditor({
       minDeflection: shape.cadMeshDeflection,
       sessionId: response.requestId,
     }, [], 45000, signal).catch((error: unknown) => {
-      if (hollowCalledOff(error) || signal?.aborted) throw new HollowCalledOff();
+      if (error instanceof HollowCalledOff || signal?.aborted) throw new HollowCalledOff();
       // On some faces of a detailed import the kernel does not finish; the worker is then stopped.
       if (error instanceof Error && error.message.includes("Timed out waiting for the CAD worker")) {
         throw new Error("Deleting these faces took too long and was stopped; the body is unchanged");
@@ -14705,7 +14742,8 @@ export function LayerlingEditor({
    * knows exactly (a rounded box hollowed with its top open), laid where the mesh lid lies. Null wherever it cannot be,
    * and with posts for the magnets, which the lip has to go round: the mesh lid stays then.
    */
-  const exactLid = useCallback(async (targets: readonly WorkplaneShape[], options: LidOptions, meshLid: WorkplaneShape, magnets?: { posts: WorkplaneShape[]; pockets: WorkplaneShape[] }): Promise<WorkplaneShape | null> => {
+  const exactLid = useCallback(async (targets: readonly WorkplaneShape[], options: LidOptions, meshLid: WorkplaneShape, magnets?: { posts: WorkplaneShape[]; pockets: WorkplaneShape[] }, signal?: AbortSignal): Promise<WorkplaneShape | null> => {
+    if (signal?.aborted) return null;
     // A hinged lid stays the mesh lid for now: the exact one has no knuckles, nor click bumps or a pull tab; nor a thread,
     // screwed on or in, a bayonet's slots or a slide-in lid's tongues; nor a stacking top's foot and tray.
     // Nor the holes for screws in the corners, which go through the plate (Discussion #1938).
@@ -14727,8 +14765,8 @@ export function LayerlingEditor({
     };
     try {
       invalidateCadModifierSession();
-      const { response: prepared } = await prepareCadModifierForMcp(targets[0], 25);
-      const response = await postCadModifierRequestAsync({ type: "preview", kind: "lid", edgeIds: [], amount: options.thickness, quality: "standard", chamferAngle: 45, lid: request, sessionId: prepared.requestId }, [], 60000);
+      const { response: prepared } = await prepareCadModifierForMcp(targets[0], 25, { signal });
+      const response = await postCadModifierRequestAsync({ type: "preview", kind: "lid", edgeIds: [], amount: options.thickness, quality: "standard", chamferAngle: 45, lid: request, sessionId: prepared.requestId }, [], 60000, signal);
       if (response.type !== "preview") return null;
       const exact = shapeFromCadMesh(meshLid, response.positions, response.normals, response.indices, response.brep, response.deflection);
       return exact ? canonicalizeShape({ ...exact, cadDisplayEdges: cadDisplayEdgesForShape(exact, response.displayEdges), cadDisplayEdgesVersion: 2 as const }) : null;
@@ -14747,7 +14785,8 @@ export function LayerlingEditor({
    * lid, its panel and the insert all ask for it.
    */
   const dividedTwinsRef = useRef(new Map<string, Promise<WorkplaneShape | null>>());
-  const dividedTwin = useCallback((body: WorkplaneShape): Promise<WorkplaneShape | null> => {
+  const dividedTwin = useCallback((body: WorkplaneShape, signal?: AbortSignal): Promise<WorkplaneShape | null> => {
+    if (signal?.aborted) return Promise.resolve(null);
     const feature = shellRebuildEntry(body)?.feature;
     const dividers = feature?.shellDividers;
     const rehollow = rehollowRef.current;
@@ -14764,20 +14803,26 @@ export function LayerlingEditor({
         stack: feature.shellStack ?? 0, stackFoot: feature.shellStackFoot ?? null, grid: null, dividers: fixed,
         ...(feature.shellShelf ? { shelf: { width: feature.shellShelf, height: feature.shellShelfHeight ?? DEFAULT_SHELL_SHELF_HEIGHT, ...(feature.shellShelfSlope ? { slope: true } : {}), ...(feature.shellShelfCount ? { count: feature.shellShelfCount, spacing: feature.shellShelfSpacing } : {}) } } : {}),
         ...(feature.shellFloor ? { floor: feature.shellFloor } : {}),
+        ...(signal ? { wanted: signal, hardCancel: signal } : {}),
       },
     }).catch(() => null);
     dividedTwinsRef.current.set(key, made);
+    const dropIfCancelled = () => {
+      if (dividedTwinsRef.current.get(key) === made) dividedTwinsRef.current.delete(key);
+    };
+    signal?.addEventListener("abort", dropIfCancelled, { once: true });
     // A failure is not kept: the next time may find the kernel free.
     void made.then((twin) => {
-      if (!twin) dividedTwinsRef.current.delete(key);
+      signal?.removeEventListener("abort", dropIfCancelled);
+      if (!twin) dropIfCancelled();
     });
     if (dividedTwinsRef.current.size > 6) dividedTwinsRef.current.delete(dividedTwinsRef.current.keys().next().value!);
     return made;
   }, []);
   /** What a lid is worked out from: the bodies themselves, or `dividedTwin` of a box whose dividers are a loose insert. */
-  const lidGeometryTargets = useCallback(async (targets: readonly WorkplaneShape[]): Promise<WorkplaneShape[]> => {
+  const lidGeometryTargets = useCallback(async (targets: readonly WorkplaneShape[], signal?: AbortSignal): Promise<WorkplaneShape[]> => {
     if (targets.length !== 1 || targets[0].hole) return [...targets];
-    const twin = await dividedTwin(targets[0]);
+    const twin = await dividedTwin(targets[0], signal);
     return twin ? [twin] : [...targets];
   }, [dividedTwin]);
 
@@ -14787,7 +14832,7 @@ export function LayerlingEditor({
    * what a lid put into the box (posts for magnets); a box whose dividers are fixed again loses it. Without dividers the
    * insert is a plain tray (Discussion #2193), which rests on the box's shelf ledge where it has one.
    */
-  const withInsertRemade = useCallback(async (list: WorkplaneShape[], body: WorkplaneShape, how: { clear?: boolean } = {}) => {
+  const withInsertRemade = useCallback(async (list: WorkplaneShape[], body: WorkplaneShape, how: { clear?: boolean; stillWanted?: () => boolean; signal?: AbortSignal } = {}) => {
     let shapes = list;
     const olds = shapes.filter((shape) => shape.insertFor?.body === body.id && shape.id !== body.id);
     const dividers = shellRebuildEntry(body)?.feature.shellDividers;
@@ -14795,6 +14840,8 @@ export function LayerlingEditor({
     let insertFailed: string | null = null;
     // No dividers: a tray, and none to go back into the box when it is taken away.
     const plain = shellDividerCount(dividers) === 0;
+    const wanted = () => (how.stillWanted ? how.stillWanted() : true) && !how.signal?.aborted;
+    if (!wanted()) return { shapes, insert, insertFailed, insertPlain: plain, insertHeld: false };
     // A locked insert stays as it is (Antigravity round 39): made again or taken away it lost its lock unseen.
     const held = olds.find((shape) => bodyLocked(shape));
     if (held) {
@@ -14804,7 +14851,8 @@ export function LayerlingEditor({
     if (dividers?.insert) {
       const standing = shapes.find((shape) => shape.id === body.id) ?? body;
       const feature = shellRebuildEntry(body)?.feature;
-      const twin = plain ? body : await dividedTwin(body);
+      const twin = plain ? body : await dividedTwin(body, how.signal);
+      if (!wanted()) return { shapes, insert, insertFailed, insertPlain: plain, insertHeld: false };
       const made = twin
         ? await shellInsertForShapes(twin, body, {
           rule: shellInsertRule(olds[0]), play: dividers.insertPlay, name: t(plain ? "shell.trayName" : "shell.insertName", { name: displayShapeName(body) }), ...(standing.groupedShapes?.length ? { also: standing } : {}),
@@ -14856,9 +14904,9 @@ export function LayerlingEditor({
    * The same code the MCP action uses.
    */
   // `stillWanted`: false once the panel that asked was closed meanwhile; nothing is laid in then, and nothing said.
-  const makeLid = useCallback(async (given?: Partial<Record<keyof LidOptions, unknown>>, only?: readonly WorkplaneShape[], into?: (made: LidMade) => void, stillWanted: () => boolean = () => true, amendNewest = false) => {
+  const makeLid = useCallback(async (given?: Partial<Record<keyof LidOptions, unknown>>, only?: readonly WorkplaneShape[], into?: (made: LidMade) => void, stillWanted: () => boolean = () => true, amendNewest = false, signal?: AbortSignal) => {
     const fail = (message: string) => {
-      if (stillWanted()) setNotice(message);
+      if (stillWanted() && !signal?.aborted) setNotice(message);
       return { ok: false as const, message };
     };
     // Why the box's loose insert could not be made again to go with the lid.
@@ -14877,7 +14925,7 @@ export function LayerlingEditor({
     const sourceFingerprint = projectShapesFingerprint(shapesRef.current);
     const sourceProjectId = projectInfoRef.current.projectId;
     const sourceHistoryJump = historyJumpRef.current;
-    const changed = () => !stillWanted() || Boolean(geometryAbortRef.current?.signal.aborted) || projectInfoRef.current.projectId !== sourceProjectId || (!into && (historyJumpRef.current !== sourceHistoryJump || projectShapesFingerprint(shapesRef.current) !== sourceFingerprint));
+    const changed = () => !stillWanted() || Boolean(signal?.aborted) || Boolean(geometryAbortRef.current?.signal.aborted) || projectInfoRef.current.projectId !== sourceProjectId || (!into && (historyJumpRef.current !== sourceHistoryJump || projectShapesFingerprint(shapesRef.current) !== sourceFingerprint));
     // The box, the new lid, their loose parts and the box's loose insert, moved together into the middle of the plate the
     // box stands on (Discussion #2308), so the lid laid beside the box does not reach past the plate. A locked body stays.
     let centred = { dx: 0, dz: 0 };
@@ -14892,6 +14940,7 @@ export function LayerlingEditor({
       centred = lidSetToPlateMiddle(workspaceSettingsRef.current, list.filter((shape) => boxIds.has(shape.id)), list.filter((shape) => ids.has(shape.id)));
       return lidSetMoved(list, ids, centred);
     };
+    if (!stillWanted() || signal?.aborted) return { ok: false as const, message: "" };
     setNotice(t("lid.working"), true);
     // A body that has magnets' pockets or screws' holes from an earlier lid (Discussion #1985): the new lid's magnets or
     // screws take their place, posts and all. A lid that brings none leaves the body as it is, and is worked out as if
@@ -14904,7 +14953,8 @@ export function LayerlingEditor({
     const lidTargets = withoutCorners.targets;
     const bodyTargets = replacesCorners ? lidTargets : targets;
     // A box whose dividers are a loose insert is taken with them fixed in it: a lip and a label for every compartment.
-    const geometry = await lidGeometryTargets(lidTargets);
+    const geometry = await lidGeometryTargets(lidTargets, signal);
+    if (changed()) return fail(t("lid.error.changed"));
     const twinned = geometry[0] !== lidTargets[0];
     const result = await lidForShapesOffThread(geometry, options, undefined, workspaceSettingsRef.current);
     if (!result.lid) return fail(result.error);
@@ -14932,7 +14982,7 @@ export function LayerlingEditor({
     // A lip or a rim that follows a leaning wall (issue #1868) stays the mesh lid: the exact one is upright. So does a lid
     // that leaves an opening through the body open (Discussion #1988): the exact one would close it.
     // Labelled, it stays the mesh lid too: the labels' places are worked out on it as it lies.
-    let lid = (result.leaning || result.openings || result.labels?.length || twinned ? null : await exactLid(lidTargets, options, result.lid, result.magnets)) ?? result.lid;
+    let lid = (result.leaning || result.openings || result.labels?.length || twinned ? null : await exactLid(lidTargets, options, result.lid, result.magnets, signal)) ?? result.lid;
     if (changed()) return fail(t("lid.error.changed"));
     // The compartments' labels: texts cut into the plate, so they can be changed later as any text can; in the face that
     // lies on the plate, mirrored front to back so they read right once the lid is turned over.
@@ -15248,9 +15298,10 @@ export function LayerlingEditor({
    * yet, the group under a texture), and `isBox` what was taken for its box: a part of the person's own in that group, a
    * handle or a hole, goes back into the group (`lidGroupOwnParts`).
    */
-  const withLidsRemade = useCallback(async (given: WorkplaneShape[], bare: WorkplaneShape, how: { change?: { lidId: string; options: LidOptions }; clear?: boolean; from?: WorkplaneShape; isBox?: (child: WorkplaneShape) => boolean } = {}) => {
+  const withLidsRemade = useCallback(async (given: WorkplaneShape[], bare: WorkplaneShape, how: { change?: { lidId: string; options: LidOptions }; clear?: boolean; from?: WorkplaneShape; isBox?: (child: WorkplaneShape) => boolean; stillWanted?: () => boolean; signal?: AbortSignal } = {}) => {
     let list = given;
     let body = bare;
+    const wanted = () => (how.stillWanted ? how.stillWanted() : true) && !how.signal?.aborted;
     // With `change`, that one lid is made again with other settings (the Lid tool opened on a box that has a lid).
     // Without it, the lids follow only where each sits on the end that is up, as the body stands in the design: one on
     // the other end (Discussion #2052) would be made for the wrong end, so the lids stay as they are.
@@ -15275,6 +15326,10 @@ export function LayerlingEditor({
       workDone();
       return { shapes: given, remade: 0, failed: localizedThrownError(error), last: null };
     };
+    if (!wanted()) {
+      workDone();
+      return { shapes: given, remade: 0, failed: null, last: null };
+    }
     // Without a lid's parts in the group the lid was made for the box and the person's parts as one, and is again.
     if (own.parts.length && !own.lidParts) {
       try {
@@ -15292,6 +15347,10 @@ export function LayerlingEditor({
     const sourceProjectId = projectInfoRef.current.projectId;
     let lidParts = false;
     for (const old of lids) {
+      if (!wanted()) {
+        workDone();
+        return { shapes: given, remade: 0, failed: null, last: null };
+      }
       const link = old.lidFor!;
       const lockedLoose = (link.parts ?? []).some((id) => {
         const part = shapes.find((candidate) => candidate.id === id);
@@ -15308,10 +15367,18 @@ export function LayerlingEditor({
       const inner: WorkplaneShape = { ...body, id: createLocalId(`${body.id}-body`), hidden: false, pinnedSizes: undefined, pinnedSelections: undefined };
       // Labels stay with their compartments where the box has other ones now; set anew in the panel, they are as set.
       const labels = Array.isArray(link.options.labels) ? link.options.labels.map((label) => (typeof label === "string" ? label : "")) : [];
-      const rooms = !how.change && link.rooms?.length && labels.some(Boolean) ? await lidRoomsOffThread(await lidGeometryTargets([inner])) : null;
+      const rooms = !how.change && link.rooms?.length && labels.some(Boolean) ? await lidRoomsOffThread(await lidGeometryTargets([inner], how.signal)) : null;
+      if (!wanted()) {
+        workDone();
+        return { shapes: given, remade: 0, failed: null, last: null };
+      }
       const options = how.change ? how.change.options : rooms ? { ...link.options, labels: lidLabelsMoved(labels, link.rooms!, rooms) } : link.options;
       let made: LidMade | null = null;
-      const result = await makeLid(options, [inner], (plan) => { made = plan; });
+      const result = await makeLid(options, [inner], (plan) => { made = plan; }, wanted, false, how.signal);
+      if (!wanted()) {
+        workDone();
+        return { shapes: given, remade: 0, failed: null, last: null };
+      }
       const plan = made as LidMade | null;
       if (!result.ok || !plan) {
         failed = result.ok ? "" : result.message;
@@ -15372,6 +15439,10 @@ export function LayerlingEditor({
     // All of it side by side in one group, so the box is found in it the next time: with a lid's parts new in the group, the
     // box and the person's parts, which the lid was made for as one, come out of the group they were put in for that.
     if (remade && own.parts.length && (own.lidParts || lidParts)) {
+      if (!wanted()) {
+        workDone();
+        return { shapes: given, remade: 0, failed: null, last: null };
+      }
       try {
         const made = shapes.find((shape) => shape.id === body.id) ?? body;
         const parts = lidParts ? restoreGroupedChildren(made.hidden ? { ...made, hidden: false } : made) : [alone(made)];
@@ -15392,9 +15463,12 @@ export function LayerlingEditor({
    * afterwards in the old one's place under its id and name - cut clear of what the lid put into the box (posts for
    * magnets); a box whose dividers are fixed again loses it.
    */
-  const withPartsRemade = useCallback(async (list: WorkplaneShape[], body: WorkplaneShape, how: { clear?: boolean; change?: { lidId: string; options: LidOptions }; from?: WorkplaneShape; isBox?: (child: WorkplaneShape) => boolean } = {}) => {
+  const withPartsRemade = useCallback(async (list: WorkplaneShape[], body: WorkplaneShape, how: { clear?: boolean; change?: { lidId: string; options: LidOptions }; from?: WorkplaneShape; isBox?: (child: WorkplaneShape) => boolean; stillWanted?: () => boolean; signal?: AbortSignal } = {}) => {
     // The lids first: what they put into the box (posts for magnets) the insert stays clear of.
     const lids = await withLidsRemade(list, body, how);
+    if ((how.stillWanted && !how.stillWanted()) || how.signal?.aborted) {
+      return { ...lids, insert: null as "made" | "remade" | "removed" | null, insertFailed: null as string | null, insertPlain: false, insertHeld: false };
+    }
     const insert = await withInsertRemade(lids.shapes, body, how);
     return { ...lids, ...insert };
   }, [withInsertRemade, withLidsRemade]);
@@ -15502,7 +15576,8 @@ export function LayerlingEditor({
     // Hollow is still open on the body: what it shows is kept first, as its Apply keeps it, so the lid is made for the
     // hollowed box and not for the block under the preview.
     const hollow = shellKeepRef.current;
-    if (hollow && shellToolRef.current === hollow.tool && !hollow.tool.busy && !hollow.tool.error && targets.some((shape) => shape.id === hollow.target.id)) {
+    if (hollow && shellToolRef.current === hollow.tool && !hollow.tool.busy && !hollow.tool.error && !hollow.tool.cancelled && targets.some((shape) => shape.id === hollow.target.id)) {
+      shellCancelAbortRef.current = null;
       void keepHollowingRef.current(hollow.target, hollow.tool).then((kept) => {
         // The original kept, the wall round it is a new body: the lid is for that one.
         const box = typeof kept === "string" ? shapesRef.current.find((shape) => shape.id === kept) : undefined;
@@ -16246,8 +16321,7 @@ export function LayerlingEditor({
     const { thickness, openings, edges } = shellTool;
     const sourceProjectId = projectInfoRef.current.projectId;
     const sourceHistoryJump = historyJumpRef.current;
-    shellCancelledPreviewKeyRef.current = null;
-    setShellTool((current) => current ? { ...current, busy: true, cancelDisabled: false, error: null } : current);
+    setShellTool((current) => current ? { ...current, busy: true, cancelDisabled: false, cancelled: false, error: null } : current);
     shellRunRef.current += 1;
     const run = shellRunRef.current;
     const onCancellable = (cancellable: boolean) => {
@@ -16262,7 +16336,6 @@ export function LayerlingEditor({
       // Every selected body, one after the other (the CAD worker holds one body at a time) with the same settings; one
       // that fails stops the lot and nothing is changed (Discussion #2379). Each result stays a body of its own.
       const targets = selectedShapes.slice();
-      shellCancelAbortRef.current?.abort();
       const cancelAbort = new AbortController();
       shellCancelAbortRef.current = cancelAbort;
       void (async () => {
@@ -16274,7 +16347,7 @@ export function LayerlingEditor({
             const { shape: offset, asMesh } = await offsetShape(one, thickness, shrink, edges, copyRole ?? false, shellTool.sideways === true, cancelAbort.signal, onCancellable);
             made.push({ target: one, offset, asMesh });
           } catch (error) {
-            if (hollowCalledOff(error) || cancelAbort.signal.aborted) throw new HollowCalledOff();
+            if (error instanceof HollowCalledOff || cancelAbort.signal.aborted) throw new HollowCalledOff();
             // Translated once here; the panel shows the text as it is (a name in front must not be lost or wrapped again).
             const raw = error instanceof Error ? error.message : String(error);
             const message = cadModifierUserErrorMessage(raw) ?? localizedError(raw);
@@ -16357,9 +16430,12 @@ export function LayerlingEditor({
     const key = shellPreviewKey(targetFingerprint, shellTool);
     const keepsOriginal = shellKeepsOriginal(shellTool, target);
     void shellPreviewRunnerRef.current.request(key, (wanted) => {
+      if (shellRunRef.current !== run) return Promise.reject(new HollowCalledOff());
       const cancelAbort = new AbortController();
       shellCancelAbortRef.current = cancelAbort;
-      return hollowedWithTool(target, shellTool, wanted, cancelAbort.signal, onCancellable);
+      return hollowedWithTool(target, shellTool, wanted, cancelAbort.signal, onCancellable).finally(() => {
+        if (shellCancelAbortRef.current === cancelAbort) shellCancelAbortRef.current = null;
+      });
     }, { retryFailed: true, group: shellPreviewGroup(targetFingerprint, shellTool) })
       .then(async (made) => {
         if (droppedUnderHistory(sourceProjectId, shellRunRef, run)) return;
@@ -16377,7 +16453,17 @@ export function LayerlingEditor({
         // A lid made for this body follows it: made again for the box as it is now, in the same step.
         const before = shapesRef.current;
         const hollowFrom = standing?.groupedShapes?.length && lidGroup ? lidGroupForHollow(before, standing) : null;
-        const next = keepsOriginal ? await withPartsRemade([...before, modifiedShape], modifiedShape) : await withPartsRemade(before.map((candidate) => candidate.id === target.id ? modifiedShape : candidate), modifiedShape, hollowFrom ? { from: hollowFrom.from, isBox: hollowFrom.isBox } : undefined);
+        const remakeAbort = new AbortController();
+        shellCancelAbortRef.current = remakeAbort;
+        const stillWanted = () => shellRunRef.current === run && !remakeAbort.signal.aborted;
+        const remakeHow = { ...(hollowFrom ? { from: hollowFrom.from, isBox: hollowFrom.isBox } : {}), stillWanted, signal: remakeAbort.signal };
+        let next: Awaited<ReturnType<typeof withPartsRemade>>;
+        try {
+          next = keepsOriginal ? await withPartsRemade([...before, modifiedShape], modifiedShape, { stillWanted, signal: remakeAbort.signal }) : await withPartsRemade(before.map((candidate) => candidate.id === target.id ? modifiedShape : candidate), modifiedShape, remakeHow);
+        } finally {
+          if (shellCancelAbortRef.current === remakeAbort) shellCancelAbortRef.current = null;
+        }
+        if (!stillWanted()) return;
         await waitForInteractionEnd();
         if (droppedUnderHistory(sourceProjectId, shellRunRef, run)) return;
         if (shellRunRef.current !== run || editorClosedRef.current) return;
@@ -16419,6 +16505,7 @@ export function LayerlingEditor({
     [shellPreviewFingerprint, shellPreviewTarget, shellTool],
   );
   const shellToolBusy = shellTool?.busy === true;
+  const shellToolCancelled = shellTool?.cancelled === true;
   useEffect(() => {
     const runner = shellPreviewRunnerRef.current;
     const target = shellPreviewTarget;
@@ -16426,17 +16513,13 @@ export function LayerlingEditor({
     const key = shellPreviewKeyNow;
     const fingerprint = shellPreviewFingerprint;
     if (!tool || !target || !key || !fingerprint) {
-      shellCancelledPreviewKeyRef.current = null;
       runner.reset();
       setShellPreview(null);
       setShellPreviewBusy(false);
       return;
     }
-    // Apply or the stacking lid is at work.
-    if (shellToolBusy) return;
-    // The user cancelled this exact calculation: do not restart it in the background until a setting changes or Apply is pressed.
-    if (shellCancelledPreviewKeyRef.current === key) return;
-    shellCancelledPreviewKeyRef.current = null;
+    // Apply or the stacking lid is at work, or the user cancelled these settings.
+    if (shellToolBusy || shellToolCancelled) return;
     let overtaken = false;
     const timer = window.setTimeout(() => {
       setShellPreviewBusy(true);
@@ -16452,10 +16535,14 @@ export function LayerlingEditor({
         })()
         : tool;
       void runner.request(insert ? `${key}#insert` : key, (wanted) => {
+        if (overtaken) return Promise.reject(new HollowCalledOff());
         const cancelAbort = new AbortController();
         shellCancelAbortRef.current = cancelAbort;
         return hollowedWithTool(target, shown, wanted, cancelAbort.signal, (cancellable) => {
+          if (shellCancelAbortRef.current !== cancelAbort) return;
           setShellTool((current) => current && current.busy ? { ...current, cancelDisabled: !cancellable } : current);
+        }).finally(() => {
+          if (shellCancelAbortRef.current === cancelAbort) shellCancelAbortRef.current = null;
         });
       }, { group: insert ? undefined : shellPreviewGroup(fingerprint, tool) })
         .then((shape) => {
@@ -16478,7 +16565,7 @@ export function LayerlingEditor({
       overtaken = true;
       window.clearTimeout(timer);
     };
-  }, [shellPreviewKeyNow, shellToolBusy]);
+  }, [shellPreviewKeyNow, shellToolBusy, shellToolCancelled]);
 
   /*
    * Hollow, left by selecting something else or nothing: what the panel showed is kept, as if Apply had been pressed. The
@@ -16563,8 +16650,9 @@ export function LayerlingEditor({
     shellKeepRef.current = null;
     if (!left || left.target.id === shellTargetId) return;
     const { target, tool } = left;
-    // Still the tool that was open when the selection changed, and not one that was closed on purpose just before.
-    if (shellToolRef.current !== tool || tool.busy || tool.error) return;
+    // Still the tool that was open when the selection changed, and not one that was closed or cancelled on purpose just before.
+    if (shellToolRef.current !== tool || tool.busy || tool.error || tool.cancelled) return;
+    shellCancelAbortRef.current = null;
     void keepHollowing(target, tool);
   }, [shellTargetId]);
   // After every render: the body the tool is open on, with the tool as it stands, for the effect above to find next time.
@@ -16605,15 +16693,17 @@ export function LayerlingEditor({
       edgeTreatmentHistory: undefined,
     });
     const sourceProjectId = projectInfoRef.current.projectId;
-    setShellTool((current) => current ? { ...current, busy: true, cancelDisabled: false, error: null } : current);
+    setShellTool((current) => current ? { ...current, busy: true, cancelDisabled: false, cancelled: false, error: null } : current);
     shellRunRef.current += 1;
     const run = shellRunRef.current;
-    shellCancelAbortRef.current?.abort();
     const cancelAbort = new AbortController();
     shellCancelAbortRef.current = cancelAbort;
     // A preview still at work comes back first: the CAD worker holds one body at a time.
     void shellPreviewRunnerRef.current.settled()
-      .then(() => shellShape(lid, wall, "top", shellTool.edges, null, undefined, { stack, wanted: cancelAbort.signal, hardCancel: cancelAbort.signal }))
+      .then(() => {
+        if (shellRunRef.current !== run || cancelAbort.signal.aborted) throw new HollowCalledOff();
+        return shellShape(lid, wall, "top", shellTool.edges, null, undefined, { stack, wanted: cancelAbort.signal, hardCancel: cancelAbort.signal });
+      })
       .then((made) => {
         if (shellCancelAbortRef.current === cancelAbort) shellCancelAbortRef.current = null;
         if (droppedUnderHistory(sourceProjectId, shellRunRef, run)) return;
@@ -16639,7 +16729,7 @@ export function LayerlingEditor({
       .catch((error: unknown) => {
         if (shellCancelAbortRef.current === cancelAbort) shellCancelAbortRef.current = null;
         if (droppedUnderHistory(sourceProjectId, shellRunRef, run)) return;
-        if (shellRunRef.current !== run || cancelAbort.signal.aborted || hollowCalledOff(error)) return;
+        if (shellRunRef.current !== run || cancelAbort.signal.aborted || error instanceof HollowCalledOff) return;
         const message = error instanceof Error ? localizedError(error.message) : String(error);
         if (!geometryAbortRef.current?.signal.aborted && projectInfoRef.current.projectId === sourceProjectId) {
           setShellTool((current) => current ? { ...current, busy: false, cancelDisabled: false, error: message } : current);
@@ -16661,22 +16751,20 @@ export function LayerlingEditor({
       shellCancelAbortRef.current = null;
       abort?.abort();
       if (shellTool.mode !== "offset") {
-        shellCancelledPreviewKeyRef.current = shellPreviewKeyNow;
         openWallClosedRef.current = null;
+        shellPreviewBuiltRef.current = null;
         shellPreviewRunnerRef.current.reset();
+        setShellPreview(null);
         setShellPreviewBusy(false);
       }
-      setShellTool((current) => current ? { ...current, busy: false, cancelDisabled: false, error: null, simplifyId: undefined } : current);
+      setShellTool((current) => current ? { ...current, busy: false, cancelDisabled: false, cancelled: true, error: null, simplifyId: undefined } : current);
       setNotice(t(shellTool.mode === "offset" ? "status.offsetCancelled" : "status.shellCancelled"));
       return;
     }
     shellRunRef.current += 1;
-    shellCancelledPreviewKeyRef.current = null;
-    const abort = shellCancelAbortRef.current;
     shellCancelAbortRef.current = null;
-    abort?.abort();
     setShellTool(null);
-  }, [shellPreviewKeyNow, shellTool]);
+  }, [shellTool]);
   // A selected body locked (Ctrl+L, Ctrl+Shift+L, MCP), hidden or removed while the panel is open closes it as well
   // (Antigravity round 36), and so does another conflicting tool opening (Audit gp24-07).
   useEffect(() => {
@@ -16758,7 +16846,7 @@ export function LayerlingEditor({
     try {
       return await relaidEdgeTreatment(body, later, false, false, undefined, false, signal);
     } catch (error) {
-      if (hollowCalledOff(error) || signal?.aborted) throw new HollowCalledOff();
+      if (error instanceof HollowCalledOff || signal?.aborted) throw new HollowCalledOff();
       // Hollowed again with other settings (a collar, a floor, dividers), the edges of an old rounding may not be there any more:
       // that rounding is left out, and the new settings still apply. After a resize it stays an error.
       if (!newSettings) throw error;
@@ -19983,20 +20071,15 @@ export function LayerlingEditor({
   const readDeleteFaces = useCallback((target: WorkplaneShape, error: string | null = null) => {
     const run = deleteFaceRunRef.current + 1;
     deleteFaceRunRef.current = run;
-    deleteFaceCancelAbortRef.current?.abort();
-    const cancelAbort = new AbortController();
-    deleteFaceCancelAbortRef.current = cancelAbort;
     setDeleteFaceTool({ shapeId: target.id, fingerprint: projectShapesFingerprint([target]), faces: null, selectedFaceIds: [], busy: false, error });
-    void prepareCadModifierForMcp(target, 25, { faces: true, faceMesh: true, signal: cancelAbort.signal })
+    void prepareCadModifierForMcp(target, 25, { faces: true, faceMesh: true })
       .then(({ response }) => {
-        if (deleteFaceCancelAbortRef.current === cancelAbort) deleteFaceCancelAbortRef.current = null;
-        if (deleteFaceRunRef.current !== run || cancelAbort.signal.aborted) return;
+        if (deleteFaceRunRef.current !== run) return;
         const faces = response.faces?.mesh ? response.faces : null;
         setDeleteFaceTool((current) => current && current.shapeId === target.id ? { ...current, faces, error: faces ? current.error : "The faces of this body could not be read" } : current);
       })
       .catch((error: unknown) => {
-        if (deleteFaceCancelAbortRef.current === cancelAbort) deleteFaceCancelAbortRef.current = null;
-        if (deleteFaceRunRef.current !== run || cancelAbort.signal.aborted || hollowCalledOff(error)) return;
+        if (deleteFaceRunRef.current !== run) return;
         const message = error instanceof Error ? error.message : String(error);
         setDeleteFaceTool((current) => current && current.shapeId === target.id ? { ...current, error: message } : current);
       });
@@ -20077,7 +20160,6 @@ export function LayerlingEditor({
     const sourceProjectId = projectInfoRef.current.projectId;
     const run = deleteFaceRunRef.current + 1;
     deleteFaceRunRef.current = run;
-    deleteFaceCancelAbortRef.current?.abort();
     const cancelAbort = new AbortController();
     deleteFaceCancelAbortRef.current = cancelAbort;
     setDeleteFaceTool((current) => current ? { ...current, busy: true, error: null } : current);
@@ -20101,7 +20183,7 @@ export function LayerlingEditor({
       .catch((error: unknown) => {
         if (deleteFaceCancelAbortRef.current === cancelAbort) deleteFaceCancelAbortRef.current = null;
         if (droppedUnderHistory(sourceProjectId, deleteFaceRunRef, run)) return;
-        if (deleteFaceRunRef.current !== run || cancelAbort.signal.aborted || hollowCalledOff(error) || geometryAbortRef.current?.signal.aborted) return;
+        if (deleteFaceRunRef.current !== run || cancelAbort.signal.aborted || error instanceof HollowCalledOff || geometryAbortRef.current?.signal.aborted) return;
         const message = error instanceof Error ? error.message : String(error);
         // The picked faces stay, so one too many can be taken off and Delete tried again.
         setDeleteFaceTool((current) => current ? { ...current, busy: false, error: message } : current);
@@ -20111,14 +20193,15 @@ export function LayerlingEditor({
   const cancelDeleteFaceTool = useCallback((notifyWhenIdle = false) => {
     if (!deleteFaceTool) return;
     deleteFaceRunRef.current += 1;
-    const abort = deleteFaceCancelAbortRef.current;
-    deleteFaceCancelAbortRef.current = null;
-    abort?.abort();
     if (deleteFaceTool.busy) {
+      const abort = deleteFaceCancelAbortRef.current;
+      deleteFaceCancelAbortRef.current = null;
+      abort?.abort();
       setDeleteFaceTool((current) => current ? { ...current, busy: false, error: null } : current);
       setNotice(t("status.deleteFaceCancelled"));
       return;
     }
+    deleteFaceCancelAbortRef.current = null;
     setDeleteFaceTool(null);
     if (notifyWhenIdle) setNotice(t("status.deleteFaceCancelled"));
   }, [deleteFaceTool]);
@@ -23391,7 +23474,7 @@ export function LayerlingEditor({
         return;
       }
       const pocketDepth = Math.max(1, Math.round(part.height * 10) / 10);
-      setShellTool((current) => current ? { ...current, dividers: { ...(current.dividers ?? { x: 0, z: 0 }), pockets: [...(current.dividers?.pockets ?? []), ...outlines.map((points) => ({ points, depth: pocketDepth }))].slice(0, MAX_SHELL_POCKETS) }, error: null } : current);
+      setShellTool((current) => current ? { ...current, dividers: { ...(current.dividers ?? { x: 0, z: 0 }), pockets: [...(current.dividers?.pockets ?? []), ...outlines.map((points) => ({ points, depth: pocketDepth }))].slice(0, MAX_SHELL_POCKETS) }, cancelled: false, error: null } : current);
       // A part of several outlines can run past the limit: say that pockets were left out, not that all were made (#2466).
       if (outlines.length < allOutlines.length) {
         setNotice(t("status.shellPocketsCut", { made: outlines.length, total: allOutlines.length, name: displayShapeName(part), count: MAX_SHELL_POCKETS }), true);
@@ -35018,7 +35101,7 @@ export function LayerlingEditor({
         }
         if (deleteFaceTool) {
           event.preventDefault();
-          cancelDeleteFaceTool(true);
+          if (!event.repeat) cancelDeleteFaceTool(true);
           return;
         }
         // The faces picked so far stay in the texture card.
@@ -35052,7 +35135,7 @@ export function LayerlingEditor({
         const atWork = () => undefined;
         const panelCancel = lidTool ? (lidTool.busy ? atWork : () => setLidTool(null))
           : moldTool ? () => setMoldTool(null)
-          : shellTool ? cancelShellTool
+          : shellTool ? (event.repeat ? atWork : cancelShellTool)
           : cableTool ? (cableTool.busy ? atWork : cableTool.picking ? () => setCableTool((current) => (current ? { ...current, picking: null } : current)) : () => setCableTool(null))
           : cutOutTool ? (cutOutTool.busy ? atWork : () => setCutOutTool(null))
           : punchTool ? (punchTool.busy ? atWork : () => {
@@ -37578,12 +37661,12 @@ export function LayerlingEditor({
           historyOptions={selectedShapes.length > 1 ? [] : selectedEdgeHistoryOptions}
           onRemoveFeature={removeEdgeTreatment}
           onEditFeature={editEdgeTreatment}
-          onDistanceChange={(value) => setShellTool((current) => current ? { ...current, thickness: value, error: null } : current)}
-          onShrinkChange={(value) => setShellTool((current) => current ? { ...current, shrink: value, error: null } : current)}
-          onSidewaysChange={(value) => setShellTool((current) => current ? { ...current, sideways: value, error: null } : current)}
-          onKeepCopyChange={(value) => setShellTool((current) => current ? { ...current, keepCopy: value, error: null } : current)}
-          onCopyAsChange={(value) => setShellTool((current) => current ? { ...current, copyAs: value, error: null } : current)}
-          onEdgesChange={(value) => setShellTool((current) => current ? { ...current, edges: value, error: null } : current)}
+          onDistanceChange={(value) => setShellTool((current) => current ? { ...current, thickness: value, cancelled: false, error: null } : current)}
+          onShrinkChange={(value) => setShellTool((current) => current ? { ...current, shrink: value, cancelled: false, error: null } : current)}
+          onSidewaysChange={(value) => setShellTool((current) => current ? { ...current, sideways: value, cancelled: false, error: null } : current)}
+          onKeepCopyChange={(value) => setShellTool((current) => current ? { ...current, keepCopy: value, cancelled: false, error: null } : current)}
+          onCopyAsChange={(value) => setShellTool((current) => current ? { ...current, copyAs: value, cancelled: false, error: null } : current)}
+          onEdgesChange={(value) => setShellTool((current) => current ? { ...current, edges: value, cancelled: false, error: null } : current)}
           onApply={applyShellTool}
           onCancel={cancelShellTool}
         />
@@ -37595,7 +37678,7 @@ export function LayerlingEditor({
           maxThickness={shellTool.outward ? MAX_SHELL_OUTWARD_WALL : shellMaxThickness({ width: shapeWidth(shellSizeBody), depth: shapeDepth(shellSizeBody), height: shellSizeBody.height }, shellTool.openings)}
           floor={shellTool.floor ?? null}
           maxFloor={shellMaxFloor(shellSizeBody.height, shellTool.thickness, shellTool.openings)}
-          onFloorChange={!shellTool.outward && shellFloorApplies(shellTool.openings) && !(shellTool.stack ?? 0) && !(shellTool.gridCells ?? 0) ? (value) => setShellTool((current) => current ? { ...current, floor: value, error: null } : current) : undefined}
+          onFloorChange={!shellTool.outward && shellFloorApplies(shellTool.openings) && !(shellTool.stack ?? 0) && !(shellTool.gridCells ?? 0) ? (value) => setShellTool((current) => current ? { ...current, floor: value, cancelled: false, error: null } : current) : undefined}
           openings={shellTool.openings}
           workspace={workspaceSettings}
           busy={shellTool.busy}
@@ -37608,7 +37691,7 @@ export function LayerlingEditor({
           historyOptions={selectedEdgeHistoryOptions}
           onRemoveFeature={removeEdgeTreatment}
           onEditFeature={editEdgeTreatment}
-          onThicknessChange={(value) => setShellTool((current) => current ? { ...current, thickness: value, error: null } : current)}
+          onThicknessChange={(value) => setShellTool((current) => current ? { ...current, thickness: value, cancelled: false, error: null } : current)}
           onOpeningsChange={(value) => setShellTool((current) => {
             if (!current) return current;
             // A wall that fitted a frame may be too thick once a floor has to stay.
@@ -37616,18 +37699,18 @@ export function LayerlingEditor({
             // Stacking, the Gridfinity floor and the dividers are only for a box with the top as its one open side; a drawer's
             // tray, its knob and a shelf ledge stay only where the openings still have room for them.
             const kept = shellKeptForOpenings(shellOpenSides(value), current.dividers, current.shelf ?? 0);
-            return { ...current, openings: value, thickness: Math.min(current.thickness, max), error: null, ...(kept.shelf !== (current.shelf ?? 0) ? { shelf: kept.shelf } : {}), ...(kept.topOnly ? { dividers: kept.dividers } : { stack: 0, gridCells: 0, gridFit: false, dividers: kept.dividers }) };
+            return { ...current, openings: value, thickness: Math.min(current.thickness, max), cancelled: false, error: null, ...(kept.shelf !== (current.shelf ?? 0) ? { shelf: kept.shelf } : {}), ...(kept.topOnly ? { dividers: kept.dividers } : { stack: 0, gridCells: 0, gridFit: false, dividers: kept.dividers }) };
           })}
           gridCells={shellTool.gridCells ?? 0}
           gridFit={shellTool.gridFit === true}
           gridMagnets={shellTool.gridMagnets === true}
-          onGridMagnetsChange={(magnets) => setShellTool((current) => current ? { ...current, gridMagnets: magnets, error: null } : current)}
+          onGridMagnetsChange={(magnets) => setShellTool((current) => current ? { ...current, gridMagnets: magnets, cancelled: false, error: null } : current)}
           gridScrews={shellTool.gridScrews === true}
-          onGridScrewsChange={(screws) => setShellTool((current) => current ? { ...current, gridScrews: screws, error: null } : current)}
+          onGridScrewsChange={(screws) => setShellTool((current) => current ? { ...current, gridScrews: screws, cancelled: false, error: null } : current)}
           gridMax={shellGridEstimate(shapeWidth(shellSizeBody), shapeDepth(shellSizeBody), shellTool.thickness).max}
           gridColumns={shellTool.gridColumns ?? shellGridEstimate(shapeWidth(shellSizeBody), shapeDepth(shellSizeBody), shellTool.thickness).columns}
           gridRows={shellTool.gridRows ?? shellGridEstimate(shapeWidth(shellSizeBody), shapeDepth(shellSizeBody), shellTool.thickness).rows}
-          onGridSize={(columns, rows) => setShellTool((current) => current ? { ...current, gridColumns: columns, gridRows: rows, error: null } : current)}
+          onGridSize={(columns, rows) => setShellTool((current) => current ? { ...current, gridColumns: columns, gridRows: rows, cancelled: false, error: null } : current)}
           dividers={shellTool.dividers ?? null}
           pocketParts={shellPocketParts}
           onAddPocket={(partId) => void addShellPocket(partId)}
@@ -37641,34 +37724,34 @@ export function LayerlingEditor({
           // or in a box closed at the top a little below the top's underside (Discussion #2256).
           trayFullHeight={Math.max(0, Math.round((shellSizeBody.height - shellToolFloor(shellSizeBody, shellTool) - ((shellTool.shelf ?? 0) > 0 ? shellTool.shelfHeight ?? DEFAULT_SHELL_SHELF_HEIGHT : shellRailSeat(shellTool.dividers?.insertRails)) - (shellOpenSides(shellTool.openings).includes("top") ? SHELL_INSERT_LID_ROOM : shellTool.thickness + SHELL_INSERT_ROOF_ROOM)) * 10) / 10)}
           // A Gridfinity floor takes the dividers away: its bins fill the cells, with no room for a divider.
-          onGridChange={(cells, fit) => setShellTool((current) => current ? { ...current, gridCells: cells, gridFit: fit, ...(cells > 0 ? { dividers: null } : {}), error: null } : current)}
-          onDividersChange={(value) => setShellTool((current) => current ? { ...current, dividers: value, ...(value?.insert ? { openWall: null } : {}), error: null } : current)}
+          onGridChange={(cells, fit) => setShellTool((current) => current ? { ...current, gridCells: cells, gridFit: fit, ...(cells > 0 ? { dividers: null } : {}), cancelled: false, error: null } : current)}
+          onDividersChange={(value) => setShellTool((current) => current ? { ...current, dividers: value, ...(value?.insert ? { openWall: null } : {}), cancelled: false, error: null } : current)}
           stack={shellTool.stack ?? 0}
           stackOffered={!shellTool.outward && shellOpenSides(shellTool.openings).length === 1 && shellOpenSides(shellTool.openings)[0] === "top"}
-          onStackChange={(value) => setShellTool((current) => current ? { ...current, stack: value, ...(value > 0 ? { openWall: null } : {}), error: null } : current)}
+          onStackChange={(value) => setShellTool((current) => current ? { ...current, stack: value, ...(value > 0 ? { openWall: null } : {}), cancelled: false, error: null } : current)}
           stackFoot={shellTool.stackFoot ?? null}
-          onStackFootChange={(value) => setShellTool((current) => current ? { ...current, stackFoot: value, error: null } : current)}
+          onStackFootChange={(value) => setShellTool((current) => current ? { ...current, stackFoot: value, cancelled: false, error: null } : current)}
           onStackLid={makeStackLid}
           shelf={shellTool.shelf ?? 0}
           shelfHeight={shellTool.shelfHeight ?? DEFAULT_SHELL_SHELF_HEIGHT}
           shelfOffered={!shellTool.outward && shellShelfEntry(shellOpenSides(shellTool.openings)) !== null}
           // The drawer lies on the ledge or on rails, not on both: a ledge takes the rails away (Discussion #2953).
-          onShelfChange={(value) => setShellTool((current) => current ? { ...current, shelf: value, ...(value > 0 && current.dividers?.insertRails ? { dividers: { ...current.dividers, insertRails: undefined, insertRailSize: undefined } } : {}), error: null } : current)}
-          onShelfHeightChange={(value) => setShellTool((current) => current ? { ...current, shelfHeight: value, error: null } : current)}
+          onShelfChange={(value) => setShellTool((current) => current ? { ...current, shelf: value, ...(value > 0 && current.dividers?.insertRails ? { dividers: { ...current.dividers, insertRails: undefined, insertRailSize: undefined } } : {}), cancelled: false, error: null } : current)}
+          onShelfHeightChange={(value) => setShellTool((current) => current ? { ...current, shelfHeight: value, cancelled: false, error: null } : current)}
           shelfSlope={shellTool.shelfSlope === true}
-          onShelfSlopeChange={(value) => setShellTool((current) => current ? { ...current, shelfSlope: value, error: null } : current)}
+          onShelfSlopeChange={(value) => setShellTool((current) => current ? { ...current, shelfSlope: value, cancelled: false, error: null } : current)}
           shelfCount={shellTool.shelfCount ?? 1}
-          onShelfCountChange={(value) => setShellTool((current) => current ? { ...current, shelfCount: value, error: null } : current)}
+          onShelfCountChange={(value) => setShellTool((current) => current ? { ...current, shelfCount: value, cancelled: false, error: null } : current)}
           shelfSpacing={shellTool.shelfSpacing ?? DEFAULT_SHELL_SHELF_SPACING}
-          onShelfSpacingChange={(value) => setShellTool((current) => current ? { ...current, shelfSpacing: value, error: null } : current)}
+          onShelfSpacingChange={(value) => setShellTool((current) => current ? { ...current, shelfSpacing: value, cancelled: false, error: null } : current)}
           openWall={shellTool.openWall ?? null}
           // The cells would cut the stacking foot and leave the loose insert out: switching them on turns those two off.
-          onOpenWallChange={shellTool.outward ? undefined : (value) => setShellTool((current) => current ? { ...current, openWall: value, ...(value ? { stack: 0, dividers: current.dividers?.insert ? { ...current.dividers, insert: undefined } : current.dividers } : {}), error: null } : current)}
+          onOpenWallChange={shellTool.outward ? undefined : (value) => setShellTool((current) => current ? { ...current, openWall: value, ...(value ? { stack: 0, dividers: current.dividers?.insert ? { ...current.dividers, insert: undefined } : current.dividers } : {}), cancelled: false, error: null } : current)}
           outward={shellTool.outward === true}
           clearance={shellTool.clearance ?? 0}
-          onClearanceChange={(value) => setShellTool((current) => current ? { ...current, clearance: value, error: null } : current)}
+          onClearanceChange={(value) => setShellTool((current) => current ? { ...current, clearance: value, cancelled: false, error: null } : current)}
           keepOriginal={shellTool.keepOriginal === true}
-          onKeepOriginalChange={shellRebuildEntry(shellBody) === null ? (value) => setShellTool((current) => current ? { ...current, keepOriginal: value } : current) : undefined}
+          onKeepOriginalChange={shellRebuildEntry(shellBody) === null ? (value) => setShellTool((current) => current ? { ...current, keepOriginal: value, cancelled: false } : current) : undefined}
           // Outward the outer corners stay sharp to begin with, so a box stays a box; a wall too thick for the way it now grows is made thinner.
           onOutwardChange={(outward) => setShellTool((current) => current ? {
             ...current,
@@ -37676,10 +37759,11 @@ export function LayerlingEditor({
             edges: outward ? "sharp" : "round",
             ...(outward && current.clearance === undefined ? { clearance: Math.min(MAX_SHELL_CLEARANCE, printerPlayStart("shell.clearance", getPrinterPlay()) ?? 0) } : {}),
             thickness: outward ? Math.min(current.thickness, MAX_SHELL_OUTWARD_WALL) : shellInwardThickness(current.thickness, shellMaxThickness({ width: shapeWidth(shellSizeBody), depth: shapeDepth(shellSizeBody), height: shellSizeBody.height }, current.openings)),
+            cancelled: false,
             error: null,
           } : current)}
           edges={shellTool.edges}
-          onEdgesChange={(value) => setShellTool((current) => current ? { ...current, edges: value, error: null } : current)}
+          onEdgesChange={(value) => setShellTool((current) => current ? { ...current, edges: value, cancelled: false, error: null } : current)}
           onMakeLid={startLidTool}
           onApply={applyShellTool}
           onCancel={cancelShellTool}
