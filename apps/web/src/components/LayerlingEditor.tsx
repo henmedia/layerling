@@ -13358,7 +13358,9 @@ export function LayerlingEditor({
     };
     // A mesh too dense for the kernel (a curved adapter) goes this way straight off, but not a body the kernel has exactly.
     const exactBody = exactBehindMesh(shape);
+    let levelsTried = false;
     if (byLevels && !exactBody && madeToKeep(() => meshForShape(shape)).faces.length > CAD_MODIFIER_PREPARE_TRIANGLE_LIMIT) {
+      levelsTried = true;
       const hollow = await hollowByLevels();
       if (hollow) return hollow;
     }
@@ -13368,7 +13370,7 @@ export function LayerlingEditor({
     const refused = offset || outward || !offersMeshHollow(shape) ? null : kernelRefusalsRef.current.find(shape, thickness, openings, ask);
     // Said again as the kernel said it; for a parametric body shellShape goes on from there as it did the first time.
     if (refused && (refused.meshToo || !shape.importedMesh)) throw new Error(refused.message);
-    if (!offset && !outward && offersMeshHollow(shape) && (refused || meshHollowRoute(shape) === "mesh")) return hollowedOnMesh(shape, thickness, openings, edges, watched, extras, hollowTargetStanding(watched), { levels: byLevels });
+    if (!offset && !outward && offersMeshHollow(shape) && (refused || meshHollowRoute(shape) === "mesh")) return hollowedOnMesh(shape, thickness, openings, edges, watched, extras, hollowTargetStanding(watched), levelsTried ? {} : { levels: byLevels });
     // The wall round a name tag with a cable channel is made from its outlines, without room in it (Discussion #3125).
     if (clearance > 0 && holdsCutCable(shape)) throw new Error(CANNOT_CLEARANCE_MESSAGE);
     // A wall outward round a name tag with a cable channel: the kernel stands still on most of them, as at Offset. So the

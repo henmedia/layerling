@@ -180,13 +180,13 @@ function extendOverOpenings(cad: OcctKernel, solid: ShapeHandle, open: ShapeHand
  * side is hollowed, which the kernel does well - and the cavity is cut from the body as it was. The
  * slab is taller than the wall, so the cavity reaches right up to the open face and through it.
  */
-function shellByExtension(cad: OcctKernel, solid: ShapeHandle, open: ShapeHandle[], wall: number, tolerance: number, joinType: JoinType.Arc | JoinType.Intersection, cutFrom: ShapeHandle = solid, preExtended?: () => ShapeHandle | null, preSharpenedExtended?: () => ShapeHandle | null) {
+function shellByExtension(cad: OcctKernel, solid: ShapeHandle, open: ShapeHandle[], wall: number, tolerance: number, joinType: JoinType.Arc | JoinType.Intersection, cutFrom: ShapeHandle = solid, preExtended?: () => ShapeHandle | null, preSharpenedExtended?: () => ShapeHandle | null, knownExtendedBase?: () => { volume: number; bounds: BoundingBox } | undefined) {
   let ownGrown: ShapeHandle | null = null;
   let cavity: ShapeHandle | null = null;
   try {
     const grown = preExtended ? preExtended() : (ownGrown = extendOverOpenings(cad, solid, open, wall));
     if (grown === null) throw new Error("invalid shell");
-    cavity = hollowCavity(cad, grown, wall, tolerance, joinType, preSharpenedExtended, open);
+    cavity = hollowCavity(cad, grown, wall, tolerance, joinType, preSharpenedExtended, open, preExtended ? knownExtendedBase?.() : undefined);
     return cad.cut(cutFrom, cavity);
   } finally {
     if (cavity !== null) releaseAll(cad, [cavity]);
@@ -202,10 +202,10 @@ function shellByExtension(cad: OcctKernel, solid: ShapeHandle, open: ShapeHandle
  * does well. That cavity ends a wall below each open face in a flat face of its own, which is pushed out through the
  * open face, so the opening is the open face and the walls keep their thickness under the rounding.
  */
-function shellByOpenedCavity(cad: OcctKernel, solid: ShapeHandle, open: ShapeHandle[], wall: number, tolerance: number, joinType: JoinType.Arc | JoinType.Intersection, sharpened: () => ShapeHandle | null) {
+function shellByOpenedCavity(cad: OcctKernel, solid: ShapeHandle, open: ShapeHandle[], wall: number, tolerance: number, joinType: JoinType.Arc | JoinType.Intersection, sharpened: () => ShapeHandle | null, knownBase?: { volume: number; bounds: BoundingBox }) {
   const handles: ShapeHandle[] = [];
   try {
-    const cavity = hollowCavity(cad, solid, wall, tolerance, joinType, sharpened, open);
+    const cavity = hollowCavity(cad, solid, wall, tolerance, joinType, sharpened, open, knownBase);
     handles.push(cavity);
     const lids = cad.getSubShapes(cavity, "face");
     for (const lid of lids) handles.push(lid);
@@ -246,7 +246,12 @@ function shellByOpenedCavity(cad: OcctKernel, solid: ShapeHandle, open: ShapeHan
  * body with sharp edges, grown over its open faces like shellByExtension, and cut from the body as it
  * is: the outside keeps its roundings.
  */
-function shellBySharpenedExtension(cad: OcctKernel, solid: ShapeHandle, sharp: ShapeHandle | null, openings: ShellOpenings, wall: number, tolerance: number, joinType: JoinType.Arc | JoinType.Intersection) {
+function shellBySharpenedExtension(cad: OcctKernel, solid: ShapeHandle, sharp: ShapeHandle | null, openings: ShellOpenings, wall: number, tolerance: number, joinType: JoinType.Arc | JoinType.Intersection, preSharpExtended?: () => { grown: ShapeHandle; open: ShapeHandle[]; base: { volume: number; bounds: BoundingBox } } | null) {
+  if (preSharpExtended) {
+    const prepared = preSharpExtended();
+    if (!prepared) throw new Error("invalid shell");
+    return shellByExtension(cad, prepared.grown, prepared.open, wall, tolerance, joinType, solid, () => prepared.grown, () => null, () => prepared.base);
+  }
   if (sharp === null) throw new Error("invalid shell");
   const faces = cad.getSubShapes(sharp, "face");
   try {
@@ -396,16 +401,21 @@ function shellBody(cad: OcctKernel, solid: ShapeHandle, thickness: number, openi
     let insideOut: ShapeHandle | null = null;
     let torn: ShapeHandle | null = null;
     let lastError: unknown = null;
+    let cachedTargetBounds: BoundingBox | null = null;
+    const getTargetBase = () => ({ volume: target === solid ? getSolidVolume() : cad.getVolume(target), bounds: (cachedTargetBounds ??= cad.getBoundingBox(target, false)) });
     const attempt = (wall: number, deadline: number, triedRef: { count: number }): ShapeHandle | null => {
       // The body without the rounded edges the wall swallows, and the body grown over its open faces,
       // worked out once for every (joinType, tolerance) try below.
       let sharp: ShapeHandle | null | undefined;
       const sharpened = () => (sharp === undefined ? (sharp = withoutSmallOutsideRounds(cad, target, wall)) : sharp);
       let extended: ShapeHandle | null | undefined;
+      let extendedBase: { volume: number; bounds: BoundingBox } | undefined;
       const extendedOverOpen = () => {
         if (extended !== undefined) return extended;
         try {
-          return (extended = extendOverOpenings(cad, target, open, wall));
+          extended = extendOverOpenings(cad, target, open, wall);
+          if (extended !== null) extendedBase = { volume: cad.getVolume(extended), bounds: cad.getBoundingBox(extended, false) };
+          return extended;
         } catch (error) {
           if (mustSurface(error)) throw error;
           return (extended = null);
@@ -417,15 +427,36 @@ function shellBody(cad: OcctKernel, solid: ShapeHandle, thickness: number, openi
         const grown = extendedOverOpen();
         return (sharpExtended = grown !== null ? withoutSmallOutsideRounds(cad, grown, wall) : null);
       };
+      let sharpOpenGrown: { grown: ShapeHandle; open: ShapeHandle[]; base: { volume: number; bounds: BoundingBox } } | null | undefined;
+      const sharpOpenHandles: ShapeHandle[] = [];
+      const preSharpExtended = () => {
+        if (sharpOpenGrown !== undefined) return sharpOpenGrown;
+        const s = sharpened();
+        if (s === null) return (sharpOpenGrown = null);
+        const sFaces = cad.getSubShapes(s, "face");
+        sharpOpenHandles.push(...sFaces);
+        try {
+          const sOpen = [...shellOpeningFacesBySide(cad, s, sFaces, openings).values()].flat();
+          if (sOpen.length === 0) return (sharpOpenGrown = null);
+          const grown = extendOverOpenings(cad, s, sOpen, wall);
+          if (grown === null) return (sharpOpenGrown = null);
+          sharpOpenHandles.push(grown);
+          return (sharpOpenGrown = { grown, open: sOpen, base: { volume: cad.getVolume(grown), bounds: cad.getBoundingBox(grown, false) } });
+        } catch (error) {
+          if (mustSurface(error)) throw error;
+          return (sharpOpenGrown = null);
+        }
+      };
       try {
-        return attemptWith(wall, sharpened, extendedOverOpen, sharpenedExtended, deadline, triedRef);
+        return attemptWith(wall, sharpened, extendedOverOpen, () => extendedBase, sharpenedExtended, preSharpExtended, deadline, triedRef);
       } finally {
+        releaseAll(cad, sharpOpenHandles);
         if (sharpExtended) cad.release(sharpExtended);
         if (sharp) cad.release(sharp);
         if (extended) cad.release(extended);
       }
     };
-    const attemptWith = (wall: number, sharpened: () => ShapeHandle | null, extendedOverOpen: () => ShapeHandle | null, sharpenedExtended: () => ShapeHandle | null, deadline: number, triedRef: { count: number }): ShapeHandle | null => {
+    const attemptWith = (wall: number, sharpened: () => ShapeHandle | null, extendedOverOpen: () => ShapeHandle | null, knownExtendedBase: () => { volume: number; bounds: BoundingBox } | undefined, sharpenedExtended: () => ShapeHandle | null, preSharpExtended: () => { grown: ShapeHandle; open: ShapeHandle[]; base: { volume: number; bounds: BoundingBox } } | null, deadline: number, triedRef: { count: number }): ShapeHandle | null => {
       for (const joinType of joinTypes) {
         for (const tolerance of [1e-6, 1e-3]) {
           // With faces to open, the thick solid first; where it fails, the body's own cavity opened through those
@@ -454,15 +485,15 @@ function shellBody(cad: OcctKernel, solid: ShapeHandle, thickness: number, openi
               if (!handedOn) releaseAll(cad, [thick]);
             }
           };
-          const openedCavity = () => shellByOpenedCavity(cad, target, open, wall, tolerance, joinType, sharpened);
+          const openedCavity = () => shellByOpenedCavity(cad, target, open, wall, tolerance, joinType, sharpened, getTargetBase());
           const builds: Array<() => ShapeHandle> = open.length > 0
             ? [
               ...(preferOpenedCavity ? [openedCavity, directThick] : [directThick, openedCavity]),
-              () => shellByExtension(cad, target, open, wall, tolerance, joinType, target, extendedOverOpen, sharpenedExtended),
-              () => shellBySharpenedExtension(cad, target, sharpened(), openings, wall, tolerance, joinType),
+              () => shellByExtension(cad, target, open, wall, tolerance, joinType, target, extendedOverOpen, sharpenedExtended, knownExtendedBase),
+              () => shellBySharpenedExtension(cad, target, sharpened(), openings, wall, tolerance, joinType, preSharpExtended),
             ]
             : [() => {
-              const cavity = hollowCavity(cad, target, wall, tolerance, joinType, sharpened);
+              const cavity = hollowCavity(cad, target, wall, tolerance, joinType, sharpened, [], getTargetBase());
               try {
                 return cad.cut(target, cavity);
               } finally {
@@ -2232,8 +2263,8 @@ function checkedOffsetMeasured(
 }
 
 /** The cavity of a hollowing: the body shrunk by the wall, checked like any offset (#1521). */
-function hollowCavity(cad: OcctKernel, body: ShapeHandle, wall: number, tolerance: number, joinType: JoinType.Arc | JoinType.Intersection, sharpened?: () => ShapeHandle | null, open: readonly ShapeHandle[] = []) {
-  const cavity = checkedOffset(cad, body, wall, true, [joinType], [tolerance], sharpened);
+function hollowCavity(cad: OcctKernel, body: ShapeHandle, wall: number, tolerance: number, joinType: JoinType.Arc | JoinType.Intersection, sharpened?: () => ShapeHandle | null, open: readonly ShapeHandle[] = [], knownBase?: { volume: number; bounds: BoundingBox }) {
+  const cavity = checkedOffsetMeasured(cad, body, wall, true, [joinType], [tolerance], sharpened, knownBase)?.solid ?? null;
   if (!cavity) throw new Error("invalid shell");
   // A pocket in an open face may well go with the lid it is in.
   if (!open.some((face) => cad.subShapeCount(face, "wire") > 1) && cavityTooNear(cad, body, cavity, wall)) {
