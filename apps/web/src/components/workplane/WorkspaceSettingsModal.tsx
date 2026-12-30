@@ -1306,8 +1306,8 @@ export function WorkspaceSettingsModal({
   };
   const setHistoryLimitMode = (mode: (typeof HISTORY_LIMIT_OPTIONS)[number]) => {
     if (mode === "custom") {
-      const parsed = Number.parseInt(customHistoryDraft, 10);
-      patchWorkspace({ historyLimit: Number.isFinite(parsed) ? clamp(parsed, 1, 5000) : HISTORY_CUSTOM_DEFAULT });
+      const parsed = parseIntegerCountInput(customHistoryDraft);
+      patchWorkspace({ historyLimit: Number.isFinite(parsed) ? Math.round(clamp(parsed, 1, 5000)) : HISTORY_CUSTOM_DEFAULT });
       return;
     }
     patchWorkspace({ historyLimit: mode });
@@ -1324,20 +1324,34 @@ export function WorkspaceSettingsModal({
     if (preset) patchWorkspace({ booleanTriangleLimit: preset.limit });
   };
   const setCustomBooleanLimit = (value: string) => {
-    const parsed = Number.parseInt(value, 10);
+    const parsed = parseIntegerCountInput(value);
     const next = Number.isFinite(parsed) ? Math.round(clamp(parsed, MIN_BOOLEAN_TRIANGLE_LIMIT, MAX_BOOLEAN_TRIANGLE_LIMIT)) : workspace.booleanTriangleLimit;
     setCustomBooleanLimitDraft(String(next));
-    patchWorkspace({ booleanTriangleLimit: next });
+    if (next !== workspace.booleanTriangleLimit) patchWorkspace({ booleanTriangleLimit: next });
   };
   // The window is moved by its title bar, like every other panel, and remembers where it stood.
   const movable = useMovablePanel<HTMLDivElement>("layerling.editor.settingsPosition", {
     floatingStyle: { position: "absolute", margin: 0 },
   });
   const setCustomHistoryLimit = (value: string) => {
-    const parsed = Number.parseInt(value, 10);
+    const parsed = parseIntegerCountInput(value);
     const next = Number.isFinite(parsed) ? Math.round(clamp(parsed, 1, 5000)) : HISTORY_CUSTOM_DEFAULT;
     setCustomHistoryDraft(String(next));
-    patchWorkspace({ historyLimit: next });
+    if (next !== workspace.historyLimit) patchWorkspace({ historyLimit: next });
+  };
+  // Track inputs that were actually edited during focus so focusing and blurring untouched fields never rounds or mutates settings.
+  const editedInputsRef = useRef(new WeakSet<HTMLInputElement>());
+  const focusTracked = (input: HTMLInputElement, select = true) => {
+    editedInputsRef.current.delete(input);
+    if (select) selectWholeValue(input);
+  };
+  const markEdited = (input: HTMLInputElement) => {
+    editedInputsRef.current.add(input);
+  };
+  const consumeEdited = (input: HTMLInputElement) => {
+    const edited = editedInputsRef.current.has(input);
+    editedInputsRef.current.delete(input);
+    return edited;
   };
 
   const dialogRef = useRef<HTMLDivElement>(null);
@@ -1928,13 +1942,17 @@ export function WorkspaceSettingsModal({
                     <label className="workspace-history-custom">
                       <span {...settingHintProps(t("workspace.booleanTriangleLimitCustom"), t("workspace.booleanTriangleLimitNote"))}>{t("workspace.booleanTriangleLimitCustom")}</span>
                       <input
-                        type="number"
-                        min={MIN_BOOLEAN_TRIANGLE_LIMIT}
-                        max={MAX_BOOLEAN_TRIANGLE_LIMIT}
-                        step={BOOLEAN_TRIANGLE_LIMIT_STEP}
+                        type="text"
+                        inputMode="numeric"
                         value={customBooleanLimitDraft}
-                        onChange={(event) => setCustomBooleanLimitDraft(event.currentTarget.value)}
-                        onBlur={(event) => setCustomBooleanLimit(event.currentTarget.value)}
+                        onFocus={(event) => focusTracked(event.currentTarget)}
+                        onChange={(event) => {
+                          markEdited(event.currentTarget);
+                          setCustomBooleanLimitDraft(event.currentTarget.value);
+                        }}
+                        onBlur={(event) => {
+                          if (consumeEdited(event.currentTarget)) setCustomBooleanLimit(event.currentTarget.value);
+                        }}
                         onKeyDown={(event) => {
                           if (event.nativeEvent.isComposing || event.keyCode === 229) return;
                           if (event.key === "Enter") event.currentTarget.blur();
@@ -2205,6 +2223,7 @@ export function WorkspaceSettingsModal({
                     value={workspace.wheelFieldStep}
                     unitLabel={lengthDisplayUnit(workspace).label}
                     perUnit={lengthDisplayUnit(workspace).millimetersPerUnit}
+                    parseWorkspace={workspace}
                     allowAuto
                     onChange={(wheelFieldStep) => patchWorkspace({ wheelFieldStep })}
                   />
@@ -2215,6 +2234,7 @@ export function WorkspaceSettingsModal({
                     value={workspace.wheelDragStep}
                     unitLabel={lengthDisplayUnit(workspace).label}
                     perUnit={lengthDisplayUnit(workspace).millimetersPerUnit}
+                    parseWorkspace={workspace}
                     onChange={(wheelDragStep) => patchWorkspace({ wheelDragStep })}
                   />
                   <WheelStepField
@@ -2336,13 +2356,16 @@ export function WorkspaceSettingsModal({
                         type="text"
                         inputMode="decimal"
                         data-wheel-step="mm"
-                        onFocus={(event) => selectWholeValue(event.currentTarget)}
+                        onFocus={(event) => focusTracked(event.currentTarget)}
                         value={dimensionDrafts.width}
                         onChange={(event) => {
+                          markEdited(event.currentTarget);
                           const value = event.currentTarget.value;
                           setDimensionDrafts((current) => ({ ...current, width: value }));
                         }}
-                        onBlur={(event) => setDimension("width", event.currentTarget.value)}
+                        onBlur={(event) => {
+                          if (consumeEdited(event.currentTarget)) setDimension("width", event.currentTarget.value);
+                        }}
                         onKeyDown={(event) => {
                           if (event.nativeEvent.isComposing || event.keyCode === 229) return;
                           if (event.key === "Enter") event.currentTarget.blur();
@@ -2355,13 +2378,16 @@ export function WorkspaceSettingsModal({
                         type="text"
                         inputMode="decimal"
                         data-wheel-step="mm"
-                        onFocus={(event) => selectWholeValue(event.currentTarget)}
+                        onFocus={(event) => focusTracked(event.currentTarget)}
                         value={dimensionDrafts.depth}
                         onChange={(event) => {
+                          markEdited(event.currentTarget);
                           const value = event.currentTarget.value;
                           setDimensionDrafts((current) => ({ ...current, depth: value }));
                         }}
-                        onBlur={(event) => setDimension("depth", event.currentTarget.value)}
+                        onBlur={(event) => {
+                          if (consumeEdited(event.currentTarget)) setDimension("depth", event.currentTarget.value);
+                        }}
                         onKeyDown={(event) => {
                           if (event.nativeEvent.isComposing || event.keyCode === 229) return;
                           if (event.key === "Enter") event.currentTarget.blur();
@@ -2409,10 +2435,15 @@ export function WorkspaceSettingsModal({
                           type="text"
                           inputMode="decimal"
                           data-wheel-step="mm"
-                          onFocus={(event) => selectWholeValue(event.currentTarget)}
+                          onFocus={(event) => focusTracked(event.currentTarget)}
                           value={gridBlockSizeDraft}
-                          onChange={(event) => setGridBlockSizeDraft(event.currentTarget.value)}
-                          onBlur={(event) => setGridBlockSize(event.currentTarget.value)}
+                          onChange={(event) => {
+                            markEdited(event.currentTarget);
+                            setGridBlockSizeDraft(event.currentTarget.value);
+                          }}
+                          onBlur={(event) => {
+                            if (consumeEdited(event.currentTarget)) setGridBlockSize(event.currentTarget.value);
+                          }}
                           onKeyDown={(event) => {
                             if (event.nativeEvent.isComposing || event.keyCode === 229) return;
                             if (event.key === "Enter") event.currentTarget.blur();
@@ -2479,9 +2510,12 @@ export function WorkspaceSettingsModal({
                             type="text"
                             inputMode="decimal"
                             data-wheel-step="mm"
-                            onFocus={(event) => selectWholeValue(event.currentTarget)}
+                            onFocus={(event) => focusTracked(event.currentTarget)}
+                            onChange={(event) => markEdited(event.currentTarget)}
                             defaultValue={(selectedShapeCustomization[key] ?? selectedShapeAppDefaults[key]).toFixed(workspace.accuracy)}
-                            onBlur={(event) => setShapeDefaultDimension(key, event.currentTarget.value)}
+                            onBlur={(event) => {
+                              if (consumeEdited(event.currentTarget)) setShapeDefaultDimension(key, event.currentTarget.value);
+                            }}
                             onKeyDown={(event) => {
                               if (event.key === "Enter") event.currentTarget.blur();
                             }}
@@ -2544,9 +2578,12 @@ export function WorkspaceSettingsModal({
                                   key={`${selectedShapeKind}-${field.key}-${String(customizedValue ?? "app")}-${field.defaultValue}`}
                                   type="text"
                                   inputMode="decimal"
-                                  onFocus={(event) => selectWholeValue(event.currentTarget)}
+                                  onFocus={(event) => focusTracked(event.currentTarget)}
+                                  onChange={(event) => markEdited(event.currentTarget)}
                                   defaultValue={field.step === 1 ? String(Math.round(numericValue)) : numericValue.toFixed(workspace.accuracy)}
-                                  onBlur={(event) => setShapeSpecialNumber(field, event.currentTarget.value)}
+                                  onBlur={(event) => {
+                                    if (consumeEdited(event.currentTarget)) setShapeSpecialNumber(field, event.currentTarget.value);
+                                  }}
                                   onKeyDown={(event) => {
                                     if (event.key === "Enter") event.currentTarget.blur();
                                   }}
@@ -2570,10 +2607,13 @@ export function WorkspaceSettingsModal({
                         type="text"
                         inputMode="decimal"
                         data-wheel-step="mm"
-                        onFocus={(event) => selectWholeValue(event.currentTarget)}
+                        onFocus={(event) => focusTracked(event.currentTarget)}
+                        onChange={(event) => markEdited(event.currentTarget)}
                         defaultValue={selectedShapeCustomization.maxDimension?.toFixed(workspace.accuracy) ?? ""}
                         placeholder={t("workspace.appLimits")}
-                        onBlur={(event) => setShapeLimit(event.currentTarget.value)}
+                        onBlur={(event) => {
+                          if (consumeEdited(event.currentTarget)) setShapeLimit(event.currentTarget.value);
+                        }}
                         onKeyDown={(event) => {
                           if (event.nativeEvent.isComposing || event.keyCode === 229) return;
                           if (event.key === "Enter") event.currentTarget.blur();
@@ -2627,13 +2667,17 @@ export function WorkspaceSettingsModal({
                       <label className="workspace-history-custom">
                         <span {...settingHintProps(t("workspace.actionsToRetain"), t("workspace.historyNote", { count: DEFAULT_WORKPLANE_WORKSPACE.historyLimit }))}>{t("workspace.actionsToRetain")}</span>
                         <input
-                          type="number"
-                          min={1}
-                          max={5000}
-                          step={1}
+                          type="text"
+                          inputMode="numeric"
                           value={customHistoryDraft}
-                          onChange={(event) => setCustomHistoryDraft(event.currentTarget.value)}
-                          onBlur={(event) => setCustomHistoryLimit(event.currentTarget.value)}
+                          onFocus={(event) => focusTracked(event.currentTarget)}
+                          onChange={(event) => {
+                            markEdited(event.currentTarget);
+                            setCustomHistoryDraft(event.currentTarget.value);
+                          }}
+                          onBlur={(event) => {
+                            if (consumeEdited(event.currentTarget)) setCustomHistoryLimit(event.currentTarget.value);
+                          }}
                           onKeyDown={(event) => {
                             if (event.nativeEvent.isComposing || event.keyCode === 229) return;
                             if (event.key === "Enter") event.currentTarget.blur();
@@ -3137,6 +3181,13 @@ function WorkspaceToggle({
  * One step of the mouse wheel, typed in the unit shown (`perUnit` of the stored unit each). Emptied, a field that
  * allows Auto goes back to it; otherwise an empty or unreadable entry keeps the step it had.
  */
+/** Parses an integer-only count input (e.g. triangle or history limit), accepting Arabic digits, formulas, and single or multiple thousands separators like "500,000" or "500 000". */
+function parseIntegerCountInput(raw: string): number {
+  const trimmed = raw.trim();
+  if (/^[+-]?\d{1,3}(?:[.,]\d{3})+$/.test(trimmed)) return Number(trimmed.replace(/[.,]/g, ""));
+  return parseMeasurementInput(trimmed);
+}
+
 export function WheelStepField({
   id,
   label,
@@ -3144,6 +3195,7 @@ export function WheelStepField({
   value,
   unitLabel,
   perUnit,
+  parseWorkspace,
   allowAuto,
   onChange,
 }: {
@@ -3153,6 +3205,7 @@ export function WheelStepField({
   value: number;
   unitLabel: string;
   perUnit: number;
+  parseWorkspace?: Pick<WorkplaneWorkspaceSettings, "units" | "scale">;
   allowAuto?: boolean;
   onChange: (value: number) => void;
 }) {
@@ -3171,11 +3224,11 @@ export function WheelStepField({
       if (allowAuto) onChange(0);
       return;
     }
-    const parsed = parseMeasurementInput(draft);
+    const parsed = parseWorkspace ? parseLengthInput(draft, parseWorkspace) : parseMeasurementInput(draft);
     if (!Number.isFinite(parsed) || !(parsed > 0 || (allowAuto && parsed === 0))) return;
     const raw = parsed * perUnit;
     if (!Number.isFinite(raw)) return;
-    onChange(normalizeWheelStep(raw, value, allowAuto));
+    onChange(normalizeWheelStep(raw > 0 ? Number(raw.toPrecision(12)) : raw, value, allowAuto));
   };
   return (
     <div className="workspace-select workspace-wheel-step" data-help={label}>
