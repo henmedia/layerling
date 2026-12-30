@@ -101,6 +101,8 @@ Zolang het gereedschapsvenster open is, wordt het lichaam al uitgehold getoond m
 
 ![Het uithollingsvenster met wanddikte, een schakelaar voor elke zijde die open blijft, en de binnenranden.](shot:hollow-panel)
 
+Terwijl {{ui:editor.tool.hollow}}, {{ui:editor.tool.offset}} of {{ui:editor.tool.deleteFace}} rekent, blijven {{ui:common.cancel}} en [[Esc]] bruikbaar: ze stoppen de berekening meteen en houden het venster open met de instellingen. Een tweede klik op {{ui:common.cancel}} of [[Esc]] sluit het venster.
+
 Met {{ui:shell.direction.inward}}, de instelling waarmee het begint, groeien de wanden naar binnen en blijft de buitenkant zoals hij is.
 
 Sommige lichamen van driehoeken, zoals een adapter of een omhulsel om een tandwiel, zijn te veel voor de CAD-kernel. {{ui:editor.tool.hollow}} holt ze dan laag voor laag uit: dat kan zolang het lichaam twee vlakke uiteinden heeft en overal daartussen één omtrek zonder gaten. De wanden zijn nergens dunner dan ingesteld, en iets dikker waar de zijkanten schuin staan. Alleen deze twee uiteinden kunnen open blijven, en op deze manier werken alleen gewone wanden naar binnen. Wat op geen van beide manieren lukt, zoals een mesh met een vrije vorm of een lichaam met een oppervlaktestructuur en één open zijde, wordt op een raster uitgehold. Dat geeft gewone wanden met afgeronde binnenranden, en het resultaat is een mesh; een open zijde heeft een vlak nodig dat plat is.

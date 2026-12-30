@@ -101,6 +101,8 @@ Mientras la ventana de la herramienta está abierta, el cuerpo ya se muestra vac
 
 ![La ventana de vaciado con el grosor de pared, un interruptor para cada lado que queda abierto y las aristas interiores.](shot:hollow-panel)
 
+Mientras {{ui:editor.tool.hollow}}, {{ui:editor.tool.offset}} o {{ui:editor.tool.deleteFace}} calcula, {{ui:common.cancel}} y [[Esc]] siguen activos: detienen el cálculo al instante y mantienen abierta la ventana con sus ajustes. Un segundo clic en {{ui:common.cancel}} o [[Esc]] cierra la ventana.
+
 Con {{ui:shell.direction.inward}}, el ajuste con el que empieza, las paredes crecen hacia dentro y el exterior se queda como está.
 
 Algunos cuerpos hechos de triángulos, como un adaptador o una envolvente alrededor de un engranaje, son demasiado para el núcleo CAD. {{ui:editor.tool.hollow}} los vacía entonces nivel por nivel: funciona mientras el cuerpo tenga dos extremos planos y, en todas partes entre ellos, un solo contorno sin agujeros. Las paredes no son en ningún sitio más finas de lo ajustado, y algo más gruesas donde los lados están inclinados. Solo estos dos extremos pueden quedar abiertos, y de esta forma solo funcionan las paredes sencillas hacia dentro. Lo que no se consigue de ninguna de las dos formas, como una malla de forma libre o un cuerpo con textura de superficie y un lado abierto, se vacía sobre una cuadrícula. Da paredes simples con aristas interiores redondeadas, y el resultado es una malla; un lado abierto necesita una cara plana.

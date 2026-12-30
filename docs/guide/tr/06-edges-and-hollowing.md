@@ -101,6 +101,8 @@ Araç penceresi açıkken gövde, yaptığınız ayarlarla içi boşaltılmış 
 
 ![Duvar kalınlığı, açık kalacak her yüzey için bir anahtar ve iç kenar seçeneklerini içeren iç boşaltma araç penceresi.](shot:hollow-panel)
 
+{{ui:editor.tool.hollow}}, {{ui:editor.tool.offset}} veya {{ui:editor.tool.deleteFace}} hesaplama yaparken {{ui:common.cancel}} ve [[Esc]] kullanılabilir kalır: hesaplamayı hemen durdurur ve araç penceresini ayarlarıyla birlikte açık tutar. {{ui:common.cancel}} veya [[Esc]] ikinci kez kullanıldığında pencere kapanır.
+
 Başlangıç ayarı olan {{ui:shell.direction.inward}} ile duvarlar içe doğru büyür ve dış yüzey olduğu gibi kalır.
 
 Üçgenlerden oluşan bazı gövdeler, örneğin bir adaptör ya da bir dişlinin etrafındaki kabuk, CAD çekirdeği için fazla gelir. {{ui:editor.tool.hollow}} bunları o zaman seviye seviye oyar: gövdenin iki düz ucu ve aralarında her yerde deliksiz tek bir dış hattı olduğu sürece bu çalışır. Duvarlar hiçbir yerde ayarladığınızdan ince değildir, kenarların eğimli olduğu yerlerde ise biraz daha kalındır. Yalnızca bu iki uç açık bırakılabilir ve bu yöntemle yalnızca içe doğru düz duvarlar yapılır. İki yolun da yapamadığı gövdeler, örneğin serbest biçimli bir ağ ya da yüzey dokulu ve bir tarafı açık bir gövde, bir ızgara üzerinde oyulur. Bu, iç kenarları yuvarlatılmış sade duvarlar verir ve sonuç bir ağdır; açık bir taraf için düz bir yüzey gerekir.

@@ -101,6 +101,8 @@ Semasa tetingkap alat dibuka, badan sudah ditunjukkan dalam keadaan kosong mengi
 
 ![Tetingkap alat pengosongan dengan ketebalan dinding, suis bagi setiap sisi yang kekal terbuka dan tepi dalaman.](shot:hollow-panel)
 
+Semasa {{ui:editor.tool.hollow}}, {{ui:editor.tool.offset}} atau {{ui:editor.tool.deleteFace}} mengira, {{ui:common.cancel}} dan [[Esc]] kekal boleh digunakan: ia menghentikan pengiraan serta-merta dan mengekalkan tetingkap alat terbuka dengan tetapannya. Klik kedua pada {{ui:common.cancel}} atau [[Esc]] menutup tetingkap.
+
 Dengan {{ui:shell.direction.inward}}, iaitu tetapan permulaannya, dinding tumbuh ke arah dalam dan bahagian luar kekal seperti sedia ada.
 
 Sesetengah badan daripada segi tiga, seperti penyesuai atau selaput di sekeliling gear, terlalu berat bagi kernel CAD. {{ui:editor.tool.hollow}} kemudian mengorek badan itu aras demi aras: ini berfungsi selagi badan itu mempunyai dua hujung rata dan satu garis luar tanpa lubang di mana-mana di antaranya. Dinding tidak pernah lebih nipis daripada yang ditetapkan, dan sedikit lebih tebal di tempat sisinya condong. Hanya dua hujung ini boleh dibiarkan terbuka, dan hanya dinding biasa ke arah dalam berfungsi dengan cara ini. Apa yang tidak dapat dibuat dengan kedua-dua cara itu, seperti jejaring bentuk bebas atau badan dengan tekstur permukaan dan satu sisi terbuka, dikorek pada grid. Hasilnya dinding biasa dengan tepi dalam yang dibundarkan, dan badan itu menjadi jejaring; sisi terbuka memerlukan muka yang rata.

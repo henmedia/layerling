@@ -101,6 +101,8 @@ Enquanto a janela da ferramenta estiver aberta, o corpo já é mostrado esvaziad
 
 ![A janela da ferramenta de esvaziamento com a espessura da parede, um seletor para cada lado que fica aberto e as arestas interiores.](shot:hollow-panel)
 
+Enquanto {{ui:editor.tool.hollow}}, {{ui:editor.tool.offset}} ou {{ui:editor.tool.deleteFace}} calcula, {{ui:common.cancel}} e [[Esc]] continuam ativos: interrompem o cálculo de imediato e mantêm a janela aberta com as definições. Um segundo clique em {{ui:common.cancel}} ou [[Esc]] fecha a janela.
+
 Com {{ui:shell.direction.inward}}, a definição inicial, as paredes crescem para dentro e o exterior mantém-se como está.
 
 Alguns corpos feitos de triângulos, como um adaptador ou um invólucro à volta de uma engrenagem, são demais para o núcleo CAD. {{ui:editor.tool.hollow}} esvazia-os então nível a nível: funciona enquanto o corpo tiver duas extremidades planas e, em todo o lado entre elas, um só contorno sem furos. As paredes não ficam em lado nenhum mais finas do que o definido, e um pouco mais grossas onde os lados são inclinados. Só estas duas extremidades podem ficar abertas, e desta forma só funcionam paredes simples para dentro. O que não se consegue de nenhuma das duas formas, como uma malha de forma livre ou um corpo com textura de superfície e um lado aberto, é esvaziado sobre uma grelha. Isso dá paredes simples com arestas interiores arredondadas, e o resultado é uma malha; um lado aberto precisa de uma face plana.

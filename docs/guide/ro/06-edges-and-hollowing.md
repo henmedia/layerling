@@ -101,6 +101,8 @@ Cât timp fereastra instrumentului este deschisă, corpul este deja arătat scob
 
 ![Fereastra instrumentului de scobire, cu grosimea peretelui, un comutator pentru fiecare latură care rămâne deschisă și muchiile interioare.](shot:hollow-panel)
 
+În timp ce {{ui:editor.tool.hollow}}, {{ui:editor.tool.offset}} sau {{ui:editor.tool.deleteFace}} calculează, {{ui:common.cancel}} și [[Esc]] rămân active: opresc calculul imediat și păstrează fereastra deschisă cu setările ei. Un al doilea clic pe {{ui:common.cancel}} sau [[Esc]] închide fereastra.
+
 Cu {{ui:shell.direction.inward}}, setarea de pornire, pereții cresc spre interior, iar exteriorul rămâne așa cum este.
 
 Unele corpuri din triunghiuri, cum ar fi un adaptor sau un înveliș în jurul unei roți dințate, sunt prea mult pentru nucleul CAD. {{ui:editor.tool.hollow}} le golește atunci nivel cu nivel: merge atâta timp cât corpul are două capete plane și, peste tot între ele, un singur contur fără găuri. Pereții nu sunt nicăieri mai subțiri decât ai setat și sunt puțin mai groși acolo unde laturile sunt înclinate. Numai aceste două capete pot rămâne deschise, iar în acest fel merg doar pereții simpli spre interior. Ce nu reușește în niciunul dintre cele două moduri, cum ar fi o plasă cu formă liberă sau un corp cu textură de suprafață și o latură deschisă, se golește pe o grilă. Rezultă pereți simpli cu muchii interioare rotunjite, iar rezultatul este o plasă; o latură deschisă are nevoie de o față plană.

@@ -101,6 +101,8 @@ Mens verktøyvinduet er åpent, vises legemet allerede uthulet med det du har st
 
 ![Verktøyvinduet for uthuling med veggtykkelse, en bryter for hver side som skal være åpen, og innvendige kanter.](shot:hollow-panel)
 
+Mens {{ui:editor.tool.hollow}}, {{ui:editor.tool.offset}} eller {{ui:editor.tool.deleteFace}} beregner, forblir {{ui:common.cancel}} og [[Esc]] aktive: de stopper beregningen med en gang og holder verktøyvinduet åpent med innstillingene. Et nytt trykk på {{ui:common.cancel}} eller [[Esc]] lukker vinduet.
+
 Med {{ui:shell.direction.inward}}, som er innstillingen det starter med, vokser veggene innover, og utsiden forblir som den er.
 
 Noen legemer av trekanter, for eksempel en adapter eller et hylster rundt et tannhjul, er for mye for CAD-kjernen. {{ui:editor.tool.hollow}} huler dem da ut nivå for nivå: det går så lenge legemet har to flate ender og overalt imellom ett omriss uten hull. Veggene er ingen steder tynnere enn du har stilt inn, og litt tykkere der sidene heller. Bare disse to endene kan stå åpne, og bare vanlige vegger innover virker på denne måten. Det ingen av de to måtene klarer, for eksempel et nett med fri form eller et legeme med overflatestruktur og én åpen side, hules ut på et rutenett. Det gir vanlige vegger med avrundede innvendige kanter, og resultatet er et nett; en åpen side trenger en plan flate.

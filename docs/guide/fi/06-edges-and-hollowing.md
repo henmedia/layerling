@@ -101,6 +101,8 @@ Kun työkaluikkuna on auki, kappale näkyy jo koverrettuna valitsemillasi asetuk
 
 ![Ontoksi-työkalun ikkuna, jossa ovat seinämän paksuus, kytkin jokaiselle avoimeksi jäävälle sivulle sekä sisäsärmät.](shot:hollow-panel)
 
+Kun {{ui:editor.tool.hollow}}, {{ui:editor.tool.offset}} tai {{ui:editor.tool.deleteFace}} laskee, {{ui:common.cancel}} ja [[Esc]] pysyvät käytettävissä: ne keskeyttävät laskennan heti ja jättävät työkaluikkunan auki asetuksineen. Toinen {{ui:common.cancel}}- tai [[Esc]]-painallus sulkee ikkunan.
+
 Valinnalla {{ui:shell.direction.inward}}, joka on alkuasetus, seinämät kasvavat sisäänpäin ja ulkopuoli pysyy ennallaan.
 
 Jotkin kolmioista koostuvat kappaleet, kuten sovitin tai hammaspyörän ympärille tehty verho, ovat CAD-ytimelle liikaa. Silloin {{ui:editor.tool.hollow}} kovertaa ne taso kerrallaan: se onnistuu, kun kappaleella on kaksi tasaista päätä ja kaikkialla niiden välissä yksi ääriviiva ilman reikiä. Seinämät eivät ole missään ohuempia kuin asetit, ja ne ovat hieman paksumpia siellä, missä kyljet ovat vinot. Vain nämä kaksi päätä voidaan jättää auki, ja näin toimivat vain tavalliset sisäänpäin kasvavat seinät. Se, mihin kumpikaan tapa ei pysty, kuten vapaamuotoinen verkko tai kappale, jossa on pintakuvio ja yksi avoin sivu, koverretaan ruudukon avulla. Tuloksena on tavalliset seinämät, joiden sisäreunat ovat pyöristetyt, ja kappaleesta tulee verkko; avoin sivu tarvitsee tasaisen pinnan.

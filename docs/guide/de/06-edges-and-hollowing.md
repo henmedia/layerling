@@ -101,6 +101,8 @@ Solange das Werkzeugfenster offen ist, zeigt die Ansicht den Körper schon ausge
 
 ![Das Aushöhlen-Fenster mit Wandstärke, einem Schalter für jede Seite, die offen bleibt, und den inneren Kanten.](shot:hollow-panel)
 
+Während {{ui:editor.tool.hollow}}, {{ui:editor.tool.offset}} oder {{ui:editor.tool.deleteFace}} rechnet, bleiben {{ui:common.cancel}} und [[Esc]] nutzbar: Sie stoppen die Rechnung sofort und lassen das Werkzeugfenster mit seinen Werten offen. Ein zweiter Klick auf {{ui:common.cancel}} oder [[Esc]] schließt das Fenster.
+
 Mit {{ui:shell.direction.inward}}, so ist es zu Beginn eingestellt, wachsen die Wände nach innen, und außen bleibt alles, wie es ist.
 
 Manche Körper aus Dreiecken, etwa ein Adapter oder eine Hülle um ein Zahnrad, sind für den CAD-Kern zu viel. {{ui:editor.tool.hollow}} höhlt sie dann Ebene für Ebene aus: Das geht, solange der Körper zwei ebene Enden hat und überall dazwischen einen Umriss ohne Löcher. Die Wände sind nirgends dünner als eingestellt und dort etwas dicker, wo die Seiten schräg stehen. Offen bleiben können dabei nur diese beiden Enden, und es gehen nur einfache Wände nach innen. Was auf beide Arten nicht geht, etwa ein frei geformtes Netz oder ein Körper mit Oberflächenstruktur und einer offenen Seite, wird auf einem Raster ausgehöhlt. Das ergibt einfache Wände mit gerundeten Innenkanten, und das Ergebnis ist ein Netz; eine offene Seite braucht eine ebene Fläche.

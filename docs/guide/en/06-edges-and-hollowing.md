@@ -101,6 +101,8 @@ While the tool window is open, the body is already shown hollowed with what you 
 
 ![The hollowing tool window with wall thickness, a switch for each side that stays open, and the inner edges.](shot:hollow-panel)
 
+While {{ui:editor.tool.hollow}}, {{ui:editor.tool.offset}} or {{ui:editor.tool.deleteFace}} calculates, {{ui:common.cancel}} and [[Esc]] stay usable: they stop the calculation at once and keep the tool window open with its settings. A second click on {{ui:common.cancel}} or [[Esc]] closes the window.
+
 With {{ui:shell.direction.inward}}, the setting it starts with, the walls grow inward and the outside stays as it is.
 
 Some bodies made of triangles, such as an adapter or a hull round a gear, are too much for the CAD kernel. {{ui:editor.tool.hollow}} then hollows them level by level: this works as long as the body has two flat ends and one outline without holes everywhere between them. The walls are nowhere thinner than you set, and a little thicker where the sides lean. Only these two ends can be left open, and only plain walls growing inward work this way. What neither way can do, such as a free-form mesh or a body with a surface texture and one side open, is hollowed on a grid. That gives plain walls with rounded inner edges, and the result is a mesh; an open side needs a flat face.
