@@ -325,7 +325,7 @@ function throwIfKernelBroken(error: unknown) {
   throw error;
 }
 
-/** The same for brepjs's importSTEP and clone, which catch the kernel's error and give it back in the result. */
+/** The same for brepjs calls (importSTEP, clone, cutAll, fuseAll, simplify) that catch the kernel's error and return it in the result. */
 function orThrowBroken<T extends { ok: boolean; error?: unknown }>(result: T): T {
   const fault = result.ok ? null : kernelFaultError(result.error);
   if (fault) throwIfKernelBroken(fault);
@@ -2083,7 +2083,7 @@ async function buildScope(brep: Brep, shapes: WorkplaneShape[], skipped: Skipped
 /** The body less the cutters, or null where the kernel cannot: it may say so, or throw (like fuseBodies). */
 function cutBodies(brep: Brep, body: BrepSolid, cutters: BrepSolid[]): BrepSolid | null {
   try {
-    const cut = brep.cutAll(body, cutters);
+    const cut = orThrowBroken(brep.cutAll(body, cutters));
     return cut.ok ? cut.value as BrepSolid : null;
   } catch (error) {
     throwIfKernelBroken(error);
@@ -2373,7 +2373,7 @@ function checkedCut(brep: Brep, body: BrepSolid, cutters: readonly BrepSolid[]):
 /** The bodies joined, or null where the kernel cannot: it may say so, or throw (issue #2792, where that lost the file). */
 function fuseBodies(brep: Brep, bodies: BrepSolid[]): BrepSolid | null {
   try {
-    const fused = brep.fuseAll(bodies as Parameters<Brep["fuseAll"]>[0]);
+    const fused = orThrowBroken(brep.fuseAll(bodies as Parameters<Brep["fuseAll"]>[0]));
     return fused.ok ? fused.value as BrepSolid : null;
   } catch (error) {
     throwIfKernelBroken(error);
