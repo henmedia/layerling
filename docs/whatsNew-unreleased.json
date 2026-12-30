@@ -1,6 +1,21 @@
 [
   {
     "title": {
+      "en": "Outward chamfer: choose the angle",
+      "de": "Fase nach außen: Winkel wählbar",
+      "da": "Affasning udad: vælg vinklen"
+    },
+    "body": {
+      "en": "A chamfer that runs outward (a negative size) was always 45°. Now the Angle slider works for it too, from 5° to 85°, so the wedge can meet a slanted wall the way you need it.\n\nOutward chamfers in saved designs stay at 45°.",
+      "de": "Eine Fase nach außen (negativer Wert) hatte immer 45°. Jetzt wirkt der Winkelregler auch dort, von 5° bis 85°, so kann der Keil an eine schräge Wand so anschließen, wie du es brauchst.\n\nFasen nach außen in gespeicherten Entwürfen bleiben bei 45°.",
+      "da": "En affasning udad (negativ størrelse) var altid 45°. Nu virker vinkelskyderen også dér, fra 5° til 85°, så kilen kan møde en skrå væg, som du har brug for.\n\nAffasninger udad i gemte designs forbliver på 45°."
+    },
+    "guide": {
+      "section": "edgeTreatment"
+    }
+  },
+  {
+    "title": {
       "en": "Hollow eggs: pointed ceiling for printing",
       "de": "Hohle Eier: spitze Decke für den Druck",
       "da": "Hule æg: spids top indeni til print"

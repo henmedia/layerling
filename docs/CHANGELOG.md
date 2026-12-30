@@ -6,6 +6,7 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+- **Outward chamfer: the angle can be chosen (Discussion #3214, ddemtlapps):** A chamfer run outward (a negative size) was always a 45° wedge. The **Angle** slider now works for it too, from 5° to 85°, in the edge tool and over MCP. Outward chamfers in saved designs stay at 45° when they are rebuilt.
 - **Egg: hollow halves get a pointed ceiling for printing (Discussion #3216, kanga71):** The inside of a hollow egg half was nearly flat under its round end, so it printed in mid-air and the tip could sag or stay open. The hollow now runs up to a 35° cone inside, in halves and broken shells, saved designs too. The outside and every fit stay as they were; the tip is thicker inside and takes more material. Turn off **Pointed ceiling inside** to get the round hollow back. Not test printed yet.
 - **3D mouse through 3DxWare: moving and zooming much slower (Issue #2257, Jeff-Haas):** 3Dconnexion's driver sends far larger steps for moving than the mouse read directly, so even the slowest setting of **3D mouse speed** was much too fast. Moving and zooming with the cap now go a fifth as far. Turning, the driver's view buttons and the way without 3DxWare are unchanged.
 - **A fireworks logo for New Year's Eve and New Year's Day:** On 31 December and 1 January a firework bursts above the layers of the logo and in the browser tab, in place of the December tree. The tree now stays until 30 December, and from 2 January the usual logo is back.
