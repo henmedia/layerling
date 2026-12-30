@@ -10754,4 +10754,7 @@ export const MESSAGES_ES: Partial<Record<MessageKey, string>> = {
   "bellEnd.limitHint": "Limitado a {max} para que el casquillo y su cono de 45° quepan en el tramo recto.",
   "bellEnd.minLengthHint": "Al menos {min} mientras el casquillo esté activo.",
   "bellEnd.endBendLockedHint": "Desactiva el casquillo final antes de curvar el último segmento.",
+  "prop.pipeFittingCurvedBranch": "Derivación curva",
+  "prop.pipeFittingCurvedBranchHint": "Curva la derivación suavemente desde el tubo principal (T sanitaria o Y de curva larga) en lugar de unirse en línea recta.",
+  "prop.pipeFittingCurvedWyeAngleHint": "Ángulo de salida de la derivación Y curva (60° a 90°, predeterminado 90°).",
 };

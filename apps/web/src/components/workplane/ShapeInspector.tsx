@@ -5023,7 +5023,7 @@ function getShapePropertiesWithAppLimits(
     // Parametric pipe fitting (Discussion #3212): elbow, tee, and wye with independent socket/spigot ends.
     const plan = pipeFittingPlan(pipeFittingFieldsOf(shape));
     const applyPf: ShapeInspectorUpdate = (edits) => onUpdate(pipeFittingResolvedPatch(shape, edits));
-    const angleBounds = pipeFittingAngleBounds(plan.type);
+    const angleBounds = pipeFittingAngleBounds(plan.type, plan.curvedBranch);
     const connOptions = PIPE_FITTING_CONNECTIONS.map((value) => ({
       value,
       label: t(`pipeFitting.connection.${value}` as MessageKey),
@@ -5043,6 +5043,16 @@ function getShapePropertiesWithAppLimits(
       },
     ];
 
+    if (plan.type !== "elbow") {
+      rows.push({
+        type: "toggle",
+        id: "pipeFittingCurvedBranch",
+        label: t("prop.pipeFittingCurvedBranch"),
+        value: plan.curvedBranch,
+        onChange: (value) => applyPf({ pipeFittingCurvedBranch: value }),
+      });
+    }
+
     if (plan.type !== "tee") {
       rows.push({
         id: "pipeFittingAngle",
@@ -5052,11 +5062,12 @@ function getShapePropertiesWithAppLimits(
         max: angleBounds.max,
         typedMax: angleBounds.max,
         step: 1,
+        ...(plan.type === "wye" && plan.curvedBranch ? { hint: t("prop.pipeFittingCurvedWyeAngleHint") } : {}),
         onChange: (value) => applyPf({ pipeFittingAngle: value }),
       });
     }
 
-    if (plan.type === "elbow") {
+    if (plan.type === "elbow" || plan.curvedBranch) {
       rows.push({
         id: "pipeFittingBendRadius",
         label: t("prop.pipeFittingBendRadius"),

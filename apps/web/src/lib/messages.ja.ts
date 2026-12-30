@@ -10725,4 +10725,7 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "bellEnd.limitHint": "ソケットと45°円錐が直線部に収まるよう {max} に制限されています。",
   "bellEnd.minLengthHint": "受け口ソケットが有効な間は {min} 以上が必要です。",
   "bellEnd.endBendLockedHint": "最後のセグメントを曲げる前に終端の受け口ソケットをオフにしてください。",
+  "prop.pipeFittingCurvedBranch": "カーブ分岐",
+  "prop.pipeFittingCurvedBranchHint": "分岐管を直線ではなく滑らかな曲線で本管から引き出します（サニタリーTやロングスイープY）。",
+  "prop.pipeFittingCurvedWyeAngleHint": "カーブY分岐の出口角度（60°〜90°、既定 90°）。",
 };

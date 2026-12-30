@@ -155,6 +155,8 @@ Een {{ui:shape.pipeFitting}} verbindt buizen of slangen voor afzuiging en ventil
 
 ![Een bocht met twee maten en een Y-stuk met drie maten op de bouwplaat.](shot:pipe-fitting)
 
+Bij een {{ui:pipeFitting.type.tee}} of {{ui:pipeFitting.type.wye}} buigt {{ui:prop.pipeFittingCurvedBranch}} de aftakking vloeiend uit de hoofdbuis in plaats van recht aan te sluiten — zoals een sanitair T-stuk (vertrek op 60° naar 90°) of een lang gebogen Y-stuk (vertrek op 45° naar 60°–90°, standaard 90°). {{ui:prop.pipeFittingBendRadius}} regelt de bocht dan net als bij een bochtstuk.
+
 Einde A staat onderaan vlak op de bouwplaat, B is de uitgang of bovenkant en C is de aftakking. Vul bij {{ui:pipeFitting.connection.socket}} de **buitendiameter** van de buis in en bij {{ui:pipeFitting.connection.spigot}} de **binnendiameter** van de buis of koppeling. Eén van elk op een bocht geeft een mof-spiebocht die direct in de volgende koppeling past. {{ui:prop.pipeFittingClearance}} geeft de speling per kant voor het insteken (begint met de gemeten speling van je printer) en {{ui:prop.pipeFittingWall}} stelt overal dezelfde wanddikte in.
 
 Print rechtop op einde A: een 45°-Y-stuk print zonder steunen, terwijl een T-aftakking en de buitenkant van een 90°-bocht wel steun nodig hebben. Maak eerst een proefprint van één uiteinde om de passing te controleren. PLA wordt zacht bij warme afvoerlucht en geprinte steekverbindingen zijn niet gegarandeerd luchtdicht — controleer de naden altijd en tape ze zo nodig af.

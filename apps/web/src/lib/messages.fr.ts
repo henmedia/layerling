@@ -10745,4 +10745,7 @@ export const MESSAGES_FR: Partial<Record<MessageKey | PluralMessageKey, string>>
   "bellEnd.limitHint": "Limité à {max} pour que l'emboîtement et son cône à 45° tiennent dans la partie droite.",
   "bellEnd.minLengthHint": "Au moins {min} tant que l'emboîtement est actif.",
   "bellEnd.endBendLockedHint": "Désactivez l'emboîtement de fin avant de courber le dernier segment.",
+  "prop.pipeFittingCurvedBranch": "Branche courbée",
+  "prop.pipeFittingCurvedBranchHint": "Courbe la branche en douceur depuis le conduit principal (té sanitaire ou culotte Y à grand rayon) au lieu d'un raccord droit.",
+  "prop.pipeFittingCurvedWyeAngleHint": "Angle de sortie de la culotte Y courbée (60° à 90°, par défaut 90°).",
 };

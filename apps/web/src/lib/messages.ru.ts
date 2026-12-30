@@ -11535,4 +11535,7 @@ export const MESSAGES_RU: Partial<Record<MessageKey | PluralMessageKey, string>>
   "bellEnd.limitHint": "Ограничено до {max}, чтобы раструб и конус 45° поместились на прямом участке.",
   "bellEnd.minLengthHint": "Не менее {min}, пока активен раструб.",
   "bellEnd.endBendLockedHint": "Выключите раструб в конце, прежде чем сгибать последний сегмент.",
+  "prop.pipeFittingCurvedBranch": "Плавный отвод",
+  "prop.pipeFittingCurvedBranchHint": "Плавно выводит ответвление из магистрали по дуге (санитарный тройник или длинный плавный Y-тройник) вместо прямого стыка.",
+  "prop.pipeFittingCurvedWyeAngleHint": "Угол выхода плавного Y-ответвления (60°–90°, по умолчанию 90°).",
 };

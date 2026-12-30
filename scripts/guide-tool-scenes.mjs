@@ -595,6 +595,9 @@ export const settingScenes = Object.fromEntries([
   settingScene("bell-end",
     (ctx) => make(ctx, "tube", { width: 28, depth: 28, height: 48, bevel: 2.5 }),
     (ctx, id) => ctx.mcp("update_object", { id, bellEnd: "start", bellDepth: 15, bellClearance: 0.2, color: ORANGE }), { frame: 58 }),
+  settingScene("curved-branch",
+    (ctx) => make(ctx, "pipeFitting", { pipeFittingType: "tee", pipeFittingEndADiameter: 32, pipeFittingEndBDiameter: 32, pipeFittingEndCDiameter: 32, pipeFittingEndALength: 16, pipeFittingEndBLength: 16, pipeFittingEndCLength: 16 }),
+    (ctx, id) => ctx.mcp("update_object", { id, pipeFittingCurvedBranch: true, color: ORANGE }), { face: "front-right-top", frame: 108 }),
 ]);
 
 Object.assign(toolScenes, diagramScenes);

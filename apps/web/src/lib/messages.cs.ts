@@ -11031,4 +11031,7 @@ export const MESSAGES_CS: Record<MessageKey, string> & Partial<Record<PluralMess
   "bellEnd.limitHint": "Omezeno na {max}, aby se hrdlo a 45° kužel vešly do rovné části.",
   "bellEnd.minLengthHint": "Minimálně {min}, dokud je hrdlo aktivní.",
   "bellEnd.endBendLockedHint": "Před ohnutím posledního úseku vypněte hrdlo na konci.",
+  "prop.pipeFittingCurvedBranch": "Oblouková odbočka",
+  "prop.pipeFittingCurvedBranchHint": "Vede odbočku plynulým obloukem z hlavního potrubí (sanitární T-kus nebo dlouhá oblouková Y-odbočka) místo rovného napojení.",
+  "prop.pipeFittingCurvedWyeAngleHint": "Výstupní úhel obloukové Y-odbočky (60° až 90°, výchozí 90°).",
 };

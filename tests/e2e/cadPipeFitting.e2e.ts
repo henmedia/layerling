@@ -274,4 +274,150 @@ describe("pipeFitting exact OCCT solid (Discussion #3212)", () => {
       cad.release(solid);
     }
   });
+
+  it("curved branch tee and wye (Discussion #3230): 60..90 deg every 5 deg, mixed sizes/sockets/spigots, extreme radii/walls, STEP", () => {
+    const cases: Array<[string, PipeFittingFields]> = [
+      ["curved tee default", { pipeFittingType: "tee", pipeFittingCurvedBranch: true }],
+      ["curved tee 3 different sizes mixed socket/spigot (C > run)", {
+        pipeFittingType: "tee",
+        pipeFittingCurvedBranch: true,
+        pipeFittingEndAConnection: "spigot",
+        pipeFittingEndADiameter: 40,
+        pipeFittingEndBConnection: "socket",
+        pipeFittingEndBDiameter: 50,
+        pipeFittingEndCConnection: "socket",
+        pipeFittingEndCDiameter: 80,
+      }],
+      ["curved tee min bend radius + thin wall 0.8 mm", {
+        pipeFittingType: "tee",
+        pipeFittingCurvedBranch: true,
+        pipeFittingBendRadius: 1,
+        pipeFittingWall: 0.8,
+        pipeFittingEndADiameter: 50,
+        pipeFittingEndBDiameter: 50,
+        pipeFittingEndCDiameter: 50,
+      }],
+      ["curved tee max bend radius + thick wall 12 mm", {
+        pipeFittingType: "tee",
+        pipeFittingCurvedBranch: true,
+        pipeFittingBendRadius: 999,
+        pipeFittingWall: 12,
+        pipeFittingEndADiameter: 80,
+        pipeFittingEndBDiameter: 60,
+        pipeFittingEndCDiameter: 70,
+      }],
+      ...([60, 65, 70, 75, 80, 85, 90] as const).map((angle): [string, PipeFittingFields] => [
+        `curved wye ${angle} deg equal sockets`,
+        { pipeFittingType: "wye", pipeFittingCurvedBranch: true, pipeFittingAngle: angle },
+      ]),
+      ["curved wye 60 deg min bend radius + small 16 mm spigots", {
+        pipeFittingType: "wye",
+        pipeFittingCurvedBranch: true,
+        pipeFittingAngle: 60,
+        pipeFittingBendRadius: 1,
+        pipeFittingWall: 1.2,
+        pipeFittingEndAConnection: "spigot",
+        pipeFittingEndADiameter: 16,
+        pipeFittingEndBConnection: "spigot",
+        pipeFittingEndBDiameter: 16,
+        pipeFittingEndCConnection: "spigot",
+        pipeFittingEndCDiameter: 16,
+      }],
+      ["curved wye 75 deg 3 sizes (C > run) + max bend radius", {
+        pipeFittingType: "wye",
+        pipeFittingCurvedBranch: true,
+        pipeFittingAngle: 75,
+        pipeFittingBendRadius: 999,
+        pipeFittingEndAConnection: "socket",
+        pipeFittingEndADiameter: 40,
+        pipeFittingEndBConnection: "spigot",
+        pipeFittingEndBDiameter: 50,
+        pipeFittingEndCConnection: "socket",
+        pipeFittingEndCDiameter: 90,
+      }],
+      ["curved wye 90 deg thick wall 12 mm", {
+        pipeFittingType: "wye",
+        pipeFittingCurvedBranch: true,
+        pipeFittingAngle: 90,
+        pipeFittingWall: 12,
+        pipeFittingEndADiameter: 80,
+        pipeFittingEndBDiameter: 80,
+        pipeFittingEndCDiameter: 80,
+      }],
+    ];
+
+    const allowed = ["plane", "cylinder", "cone", "torus"];
+    for (const [name, fields] of cases) {
+      const plan = pipeFittingPlan(fields);
+      const solid = pipeFittingSolid(cad, fields);
+      try {
+        expect(cad.isValid(solid), `${name}: invalid`).toBe(true);
+        const solids = cad.getSubShapes(solid, "solid");
+        expect(solids.length, `${name}: solids=${solids.length}`).toBe(1);
+        solids.forEach((s) => cad.release(s));
+
+        // Analytic faces only, with torus present
+        const faces = cad.getSubShapes(solid, "face");
+        const types = new Set<string>();
+        for (const face of faces) {
+          const surface = cad.surfaceType(face);
+          expect(allowed, `${name}: unexpected face ${surface}`).toContain(surface);
+          types.add(surface);
+          cad.release(face);
+        }
+        expect(types.has("plane"), `${name}: missing plane`).toBe(true);
+        expect(types.has("cylinder"), `${name}: missing cylinder`).toBe(true);
+        expect(types.has("torus"), `${name}: missing torus`).toBe(true);
+
+        // Volume within 1% of display mesh
+        const solidVol = cad.getVolume(solid);
+        expect(solidVol).toBeGreaterThan(0);
+        const mesh = createPipeFittingGeometry(fields, 128);
+        const mVol = meshVolume(mesh);
+        mesh.dispose();
+        expect(Math.abs(solidVol - mVol) / solidVol, `${name}: vol mismatch`).toBeLessThan(0.01);
+
+        // Bounding box matches plan
+        const bbox = cad.getBoundingBox(solid);
+        expect(bbox.ymin, `${name}: ymin`).toBeCloseTo(0, 2);
+        expect(bbox.xmax - bbox.xmin, `${name}: width`).toBeCloseTo(plan.width, 1);
+        expect(bbox.ymax - bbox.ymin, `${name}: height`).toBeCloseTo(plan.height, 1);
+        expect(bbox.zmax - bbox.zmin, `${name}: depth`).toBeCloseTo(plan.depth, 1);
+
+        // Open passage along run, mid-bend centre line, and End C rim
+        expect(pointDistance(solid, plan.xOffset, plan.junctionY, 0), `${name}: junction`).toBeGreaterThan(plan.bodyInnerRadius * 0.9);
+        expect(pointDistance(solid, plan.xOffset, plan.runHeight, 0), `${name}: end B`).toBeGreaterThan(plan.ends.b.passageRadius * 0.9);
+        const midT = (plan.junctionAngleRad + plan.angleRad) / 2;
+        const midX = plan.xOffset + plan.bendCenter[0] - plan.bendRadius * Math.cos(midT);
+        const midY = plan.bendCenter[1] + plan.bendRadius * Math.sin(midT);
+        expect(pointDistance(solid, midX, midY, 0), `${name}: mid-bend`).toBeGreaterThan(plan.bodyInnerRadius * 0.9);
+
+        const sinOut = Math.sin(plan.angleRad);
+        const cosOut = Math.cos(plan.angleRad);
+        const reachC = plan.branchOutStraight + plan.ends.c.totalEndLength;
+        const cRimX = plan.xOffset + plan.bendEnd[0] + reachC * sinOut;
+        const cRimY = plan.bendEnd[1] + reachC * cosOut;
+        expect(pointDistance(solid, cRimX, cRimY, 0), `${name}: end C`).toBeGreaterThan(plan.ends.c.passageRadius * 0.9);
+
+        // Wall thickness at mid-bend (outer & inner flanks on Z = 0)
+        const rMid = (plan.bodyInnerRadius + plan.bodyOuterRadius) / 2;
+        const radX = Math.cos(midT);
+        const radY = -Math.sin(midT);
+        expect(pointDistance(solid, midX + rMid * radX, midY + rMid * radY, 0), `${name}: bend wall mid`).toBeLessThan(1e-4);
+        expect(pointDistance(solid, midX + (plan.bodyOuterRadius + 0.1) * radX, midY + (plan.bodyOuterRadius + 0.1) * radY, 0), `${name}: bend outside`).toBeGreaterThan(0.05);
+        expect(pointDistance(solid, midX + (plan.bodyInnerRadius - 0.1) * radX, midY + (plan.bodyInnerRadius - 0.1) * radY, 0), `${name}: bend inside`).toBeGreaterThan(0.05);
+      } finally {
+        cad.release(solid);
+      }
+    }
+
+    // STEP export on curved wye
+    const wye = pipeFittingSolid(cad, { pipeFittingType: "wye", pipeFittingCurvedBranch: true, pipeFittingAngle: 90 });
+    try {
+      const step = cad.exportStep(wye);
+      expect(step.length).toBeGreaterThan(500);
+    } finally {
+      cad.release(wye);
+    }
+  });
 });

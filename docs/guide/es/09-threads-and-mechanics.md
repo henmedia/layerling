@@ -155,6 +155,8 @@ Un {{ui:shape.pipeFitting}} une tubos o mangueras para extracción y aspiración
 
 ![Un codo con dos tamaños distintos y una Y con tres tamaños sobre la placa de impresión.](shot:pipe-fitting)
 
+En {{ui:pipeFitting.type.tee}} o {{ui:pipeFitting.type.wye}}, activar {{ui:prop.pipeFittingCurvedBranch}} curva la derivación suavemente desde el tubo principal en lugar de unirse en línea recta — como una T sanitaria (sale a 60° y gira a 90°) o una Y de curva larga (sale a 45° y gira a 60°–90°, 90° por defecto). {{ui:prop.pipeFittingBendRadius}} controla entonces la curva igual que en un codo.
+
 El extremo A apoya abajo en la placa, el B es la salida o la parte superior y el C es la derivación. Para {{ui:pipeFitting.connection.socket}}, introduce el **diámetro exterior** del tubo; para {{ui:pipeFitting.connection.spigot}}, el **diámetro interior** del tubo o accesorio donde encaja. Combinar uno de cada tipo en un codo crea un codo macho-hembra que encaja directo en el siguiente accesorio. {{ui:prop.pipeFittingClearance}} añade la holgura de encaje por lado (parte de la holgura medida de tu impresora) y {{ui:prop.pipeFittingWall}} fija el mismo grosor de pared en todas partes.
 
 Imprime de pie sobre el extremo A: una Y a 45° imprime sin soportes; la rama horizontal de la T y el exterior de un codo a 90° necesitan soportes. Haz una prueba corta de un extremo primero. El PLA se ablanda con aire caliente, y las uniones impresas no garantizan estanqueidad para humos: revisa siempre las juntas y séllalas con cinta cuando haga falta.

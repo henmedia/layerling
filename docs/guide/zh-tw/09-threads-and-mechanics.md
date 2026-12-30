@@ -155,6 +155,8 @@ G 規格是符合 ISO 228-1 的平行惠氏管螺紋，常見於水、瓦斯、�
 
 ![列印平台上帶有兩種尺寸的彎頭與三種尺寸的 Y 形三通。](shot:pipe-fitting)
 
+對於 {{ui:pipeFitting.type.tee}} 或 {{ui:pipeFitting.type.wye}}，開啟 {{ui:prop.pipeFittingCurvedBranch}} 會讓支管以平滑弧線從主管引出，而非直線相交——如同順水三通（以 60° 引出並彎至 90°）或大弧度 Y 形三通（以 45° 引出並彎至 60°–90°，預設 90°）。此時 {{ui:prop.pipeFittingBendRadius}} 像在彎頭上一樣控制弧度半徑。
+
 A 端平放於列印平台底部，B 端為彎頭出口或直管頂部，C 端為支管。選擇 {{ui:pipeFitting.connection.socket}} 時輸入插入管材的**外徑**；選擇 {{ui:pipeFitting.connection.spigot}} 時輸入要插入的管材或管件**內徑**。在彎頭上各選一種即可得到直接插入下一個管件的承插彎頭。{{ui:prop.pipeFittingClearance}} 為每側增加插接間隙（初始值為您印表機測得的間隙），{{ui:prop.pipeFittingWall}} 讓各處壁厚保持一致。
 
 以 A 端朝下直立列印：45° 的 Y 形支管可無支撐列印，而三通水平支管與 90° 彎頭外側需要支撐。列印大件前請先試印一個短端確認鬆緊。PLA 在熱廢氣附近會軟化，列印的插接接口也不保證氣密或防煙——請務必檢查接縫，並在需要時以膠帶密封。

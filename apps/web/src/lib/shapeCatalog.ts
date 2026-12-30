@@ -1272,6 +1272,7 @@ export function shapeAssetSpecialDefaults(kind: ShapeKind, dimensions = shapeAss
     const plan = pipeFittingPlan({});
     return {
       pipeFittingType: DEFAULT_PIPE_FITTING_TYPE,
+      pipeFittingCurvedBranch: false,
       pipeFittingAngle: DEFAULT_PIPE_FITTING_ELBOW_ANGLE,
       pipeFittingBendRadius: plan.bendRadius,
       pipeFittingWall: DEFAULT_PIPE_FITTING_WALL,
@@ -2820,8 +2821,9 @@ export function makeShapeFromAsset(
     shelfConnectorScrewHead: shelfConnectorStart?.screwHead,
     shelfConnectorStandOnCorner: shelfConnectorStart?.type === "corner3d" ? shelfConnectorStart.standOnCorner : undefined,
     pipeFittingType: pipeFittingStart?.type,
+    pipeFittingCurvedBranch: pipeFittingStart && pipeFittingStart.type !== "elbow" && pipeFittingStart.curvedBranch ? true : undefined,
     pipeFittingAngle: pipeFittingStart && pipeFittingStart.type !== "tee" ? pipeFittingStart.angle : undefined,
-    pipeFittingBendRadius: pipeFittingStart?.type === "elbow" && customization.pipeFittingBendRadius !== undefined ? pipeFittingStart.bendRadius : undefined,
+    pipeFittingBendRadius: pipeFittingStart && (pipeFittingStart.type === "elbow" || pipeFittingStart.curvedBranch) && customization.pipeFittingBendRadius !== undefined ? pipeFittingStart.bendRadius : undefined,
     pipeFittingWall: pipeFittingStart?.wall,
     pipeFittingClearance: pipeFittingStart?.clearance,
     pipeFittingEndAConnection: pipeFittingStart?.ends.a.connection,

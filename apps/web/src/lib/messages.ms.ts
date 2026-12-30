@@ -10717,4 +10717,7 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "bellEnd.limitHint": "Dihadkan kepada {max} supaya soket dan kon 45° muat dalam bahagian lurus.",
   "bellEnd.minLengthHint": "Sekurang-kurangnya {min} semasa soket loceng aktif.",
   "bellEnd.endBendLockedHint": "Matikan soket di hujung sebelum membengkokkan segmen terakhir.",
+  "prop.pipeFittingCurvedBranch": "Cabang melengkung",
+  "prop.pipeFittingCurvedBranchHint": "Melengkungkan cabang dengan lancar dari paip utama (T sanitari atau Y lengkung panjang) dan bukannya bertemu lurus.",
+  "prop.pipeFittingCurvedWyeAngleHint": "Sudut keluar cabang Y melengkung (60° hingga 90°, lalai 90°).",
 };

@@ -683,8 +683,9 @@ function mcpPipeFittingSettings(shape: WorkplaneShape): Record<string, string | 
   const plan = pipeFittingPlan(pipeFittingFieldsOf(shape));
   const out: Record<string, string | number | boolean> = {
     pipeFittingType: plan.type,
+    ...(plan.type !== "elbow" ? { pipeFittingCurvedBranch: plan.curvedBranch } : {}),
     ...(plan.type !== "tee" ? { pipeFittingAngle: plan.angle } : {}),
-    ...(plan.type === "elbow" ? { pipeFittingBendRadius: plan.bendRadius } : {}),
+    ...(plan.type === "elbow" || plan.curvedBranch ? { pipeFittingBendRadius: plan.bendRadius } : {}),
     pipeFittingWall: plan.wall,
     pipeFittingClearance: plan.clearance,
     pipeFittingEndAConnection: plan.ends.a.connection,

@@ -10752,4 +10752,7 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "bellEnd.limitHint": "Begrensd op {max} zodat de mof en de 45°-kegel in het rechte deel passen.",
   "bellEnd.minLengthHint": "Minstens {min} zolang de mof actief is.",
   "bellEnd.endBendLockedHint": "Schakel de mof aan het einde uit voordat je het laatste segment buigt.",
+  "prop.pipeFittingCurvedBranch": "Gebogen aftakking",
+  "prop.pipeFittingCurvedBranchHint": "Buigt de aftakking vloeiend uit de hoofdbuis (sanitair T-stuk of lang gebogen Y-stuk) in plaats van recht aan te sluiten.",
+  "prop.pipeFittingCurvedWyeAngleHint": "Uitlaathoek van de gebogen Y-aftakking (60° tot 90°, standaard 90°).",
 };

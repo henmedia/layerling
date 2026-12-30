@@ -10717,4 +10717,7 @@ export const MESSAGES_TH: Partial<Record<MessageKey, string>> = {
   "bellEnd.limitHint": "จำกัดไว้ที่ {max} เพื่อให้เบ้าและกรวย 45° พอดีกับช่วงตรง",
   "bellEnd.minLengthHint": "อย่างน้อย {min} ขณะเปิดปลายบานสวม",
   "bellEnd.endBendLockedHint": "ปิดปลายบานสวมด้านปลายก่อนงอช่วงสุดท้าย",
+  "prop.pipeFittingCurvedBranch": "กิ่งแยกโค้ง",
+  "prop.pipeFittingCurvedBranchHint": "โค้งกิ่งแยกออกจากท่อหลักอย่างนุ่มนวล (สามทาง T โค้ง หรือสามทาง Y โค้งยาว) แทนการต่อตรง",
+  "prop.pipeFittingCurvedWyeAngleHint": "มุมออกของกิ่งแยก Y โค้ง (60° ถึง 90°, ค่าเริ่มต้น 90°)",
 };

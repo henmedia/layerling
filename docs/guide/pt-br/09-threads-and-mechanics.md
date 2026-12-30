@@ -155,6 +155,8 @@ Uma {{ui:shape.pipeFitting}} une tubos ou mangueiras para exaustão e coleta de 
 
 ![Um joelho com dois tamanhos e um Y com três tamanhos na mesa de impressão.](shot:pipe-fitting)
 
+Em {{ui:pipeFitting.type.tee}} ou {{ui:pipeFitting.type.wye}}, ativar {{ui:prop.pipeFittingCurvedBranch}} curva o ramal suavemente a partir do tubo principal em vez de unir em linha reta — como um T sanitário (sai a 60° e curva para 90°) ou um Y de curva longa (sai a 45° e curva para 60°–90°, padrão 90°). {{ui:prop.pipeFittingBendRadius}} controla então a curva da mesma forma que em um joelho.
+
 A ponta A apoia embaixo na mesa, B é a saída ou o topo e C é a derivação. Para {{ui:pipeFitting.connection.socket}}, informe o **diâmetro externo** do tubo; para {{ui:pipeFitting.connection.spigot}}, o **diâmetro interno** do tubo ou conexão onde ela entra. Combinar um de cada em um joelho cria um joelho macho-fêmea. {{ui:prop.pipeFittingClearance}} adiciona a folga de encaixe por lado (começa com a folga medida da sua impressora) e {{ui:prop.pipeFittingWall}} define a mesma espessura de parede em toda a peça.
 
 Imprima em pé sobre a ponta A: um Y a 45° imprime sem suportes; a derivação do T e o exterior de um joelho de 90° precisam de suportes. Faça primeiro um teste curto de uma ponta para conferir o encaixe. PLA amolece perto de exaustão quente e encaixes impressos não garantem vedação contra fumaça — verifique sempre as juntas e vede com fita quando necessário.

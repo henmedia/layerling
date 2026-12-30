@@ -155,6 +155,8 @@ Pri okrogli cevi z okroglo odprtino {{ui:prop.bellEnd}} razširi začetek, konec
 
 ![Koleno z dvema premeroma in Y-odcep s tremi premeri na tiskalni plošči.](shot:pipe-fitting)
 
+Pri {{ui:pipeFitting.type.tee}} ali {{ui:pipeFitting.type.wye}} vklop {{ui:prop.pipeFittingCurvedBranch}} mehko ukrivi odcep iz glavne cevi namesto ravnega spoja — kot sanitarni T-kos (izstop pri 60° in lok do 90°) ali dolg ukrivljen Y-odcep (izstop pri 45° in lok do 60°–90°, privzeto 90°). {{ui:prop.pipeFittingBendRadius}} nato uravnava lok enako kot pri kolenu.
+
 Konec A stoji spodaj na plošči, B je izhod ali vrh, C pa odcep. Pri {{ui:pipeFitting.connection.socket}} vnesi **zunanji premer** cevi, pri {{ui:pipeFitting.connection.spigot}} pa **notranji premer** cevi ali fitinga. Kombinacija obeh na kolenu ustvari vtično koleno. {{ui:prop.pipeFittingClearance}} doda zračnost spoja na vsaki strani (začne z izmerjeno zračnostjo tvojega tiskalnika), {{ui:prop.pipeFittingWall}} pa povsod nastavi enako debelino stene.
 
 Tiskaj stoje na koncu A: 45° Y-odcep se tiska brez podpor, medtem ko T-odcep in zunanja stran 90° kolena potrebujeta podpore. Najprej poskusno natisni en kratek konec. PLA se pri toplem izpuhu zmehča, tiskani spoji pa niso zagotovljeno neprepustni za dim — spoje vedno preveri in po potrebi zatesni s trakom.

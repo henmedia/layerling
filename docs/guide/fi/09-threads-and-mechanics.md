@@ -155,6 +155,8 @@ Pyöreässä putkessa, jossa on pyöreä aukko, {{ui:prop.bellEnd}} laajentaa al
 
 ![Kulma kahdella eri koolla ja Y-haara kolmella koolla tulostusalustalla.](shot:pipe-fitting)
 
+{{ui:pipeFitting.type.tee}}- tai {{ui:pipeFitting.type.wye}}-haarassa {{ui:prop.pipeFittingCurvedBranch}} taivuttaa haaran pehmeästi ulos päärungosta suoran liitoksen sijaan — kuten kaareva T-haara (lähtö 60° ja kaarto 90°:een) tai pitkäkaareinen Y-haara (lähtö 45° ja kaarto 60°–90°:een, oletus 90°). {{ui:prop.pipeFittingBendRadius}} säätää kaarta samoin kuin kulmassa.
+
 Pää A seisoo alustalla, pää B on lähtö tai yläpää ja pää C on haara. Valinnalla {{ui:pipeFitting.connection.socket}} syötetään putken **ulkohalkaisija**, valinnalla {{ui:pipeFitting.connection.spigot}} vastaputken tai liittimen **sisähalkaisija**. Yhdistämällä molemmat kulmaan saat suoraan seuraavaan liittimeen menevän kulman. {{ui:prop.pipeFittingClearance}} lisää liitosvälyksen kummallekin puolelle (alkuarvona tulostimesi mitattu välys), ja {{ui:prop.pipeFittingWall}} asettaa saman seinämäpaksuuden kaikkialle.
 
 Tulosta pystyssä pään A varassa: 45° Y-haara tulostuu ilman tukia, T-haara ja 90° kulman ulkopuoli tarvitsevat tukia. Testitulosta ensin yksi pää sopivuuden varmistamiseksi. PLA pehmenee kuuman poistoilman lähellä, eivätkä tulostetut liitokset ole taatusti ilmatiiviitä — tarkista liitokset ja tiivistä teipillä tarvittaessa.

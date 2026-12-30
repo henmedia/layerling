@@ -11542,4 +11542,7 @@ export const MESSAGES_SL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "bellEnd.limitHint": "Omejeno na {max}, da se objemka in 45° stožec prilegata ravnemu delu.",
   "bellEnd.minLengthHint": "Vsaj {min}, dokler je objemka aktivna.",
   "bellEnd.endBendLockedHint": "Izklopi končno objemko, preden upogneš zadnji odsek.",
+  "prop.pipeFittingCurvedBranch": "Ukrivljen odcep",
+  "prop.pipeFittingCurvedBranchHint": "Mehko ukrivi odcep iz glavne cevi (sanitarni T-kos ali dolg ukrivljen Y-odcep) namesto ravnega spoja.",
+  "prop.pipeFittingCurvedWyeAngleHint": "Izhodni kot ukrivljenega Y-odcepa (60° do 90°, privzeto 90°).",
 };

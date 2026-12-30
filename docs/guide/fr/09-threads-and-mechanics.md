@@ -155,6 +155,8 @@ Un {{ui:shape.pipeFitting}} relie des tuyaux ou gaines pour l'extraction et l'as
 
 ![Un coude à deux diamètres différents et une culotte Y à trois diamètres sur le plateau.](shot:pipe-fitting)
 
+Sur un {{ui:pipeFitting.type.tee}} ou une {{ui:pipeFitting.type.wye}}, activer {{ui:prop.pipeFittingCurvedBranch}} courbe la branche en douceur depuis le conduit principal au lieu d'un raccord droit — comme un té sanitaire (départ à 60° vers 90°) ou une culotte Y à grand rayon (départ à 45° vers 60°–90°, 90° par défaut). {{ui:prop.pipeFittingBendRadius}} règle alors la courbe comme sur un coude.
+
 L'extrémité A repose à plat sur le plateau, B est la sortie ou le haut et C est la branche. Pour {{ui:pipeFitting.connection.socket}}, saisissez le **diamètre extérieur** du tuyau ; pour {{ui:pipeFitting.connection.spigot}}, le **diamètre intérieur** du tuyau ou raccord récepteur. Associer un de chaque sur un coude donne un coude mâle-femelle qui s'emboîte directement dans le raccord suivant. {{ui:prop.pipeFittingClearance}} ajoute le jeu d'emboîtement par côté (au départ, le jeu mesuré de votre imprimante) et {{ui:prop.pipeFittingWall}} fixe la même épaisseur de paroi partout.
 
 Imprimez debout sur l'extrémité A : une culotte Y à 45° s'imprime sans supports ; la branche d'un té et l'extérieur d'un coude à 90° en ont besoin. Faites un essai sur une seule extrémité pour vérifier l'ajustement. Le PLA ramollit près d'un échappement chaud et les emboîtements imprimés ne garantissent pas l'étanchéité aux fumées — vérifiez les joints et étanchez-les au ruban adhésif si nécessaire.

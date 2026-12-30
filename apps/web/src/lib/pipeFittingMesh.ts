@@ -232,7 +232,7 @@ function addJunctionSurface(
   n: number,
   outward: boolean,
 ): { runLowRing: number[]; runHighRing: number[]; branchEndRing: number[] } {
-  const { xOffset, junctionY, juncA, juncB, juncC, angleRad } = plan;
+  const { xOffset, junctionY, juncA, juncB, juncC, junctionAngleRad: angleRad } = plan;
   const sinA = Math.sin(angleRad);
   const cosA = Math.cos(angleRad);
   const tanHalf = Math.tan(angleRad / 2);
@@ -379,10 +379,50 @@ function buildTeeOrWyeMesh(mb: MeshBuilder, plan: PipeFittingPlan, n: number) {
   const collarB: Vec3 = [xOffset, runHeight - plan.ends.b.totalEndLength, 0];
   buildOutwardEnd(plan.ends.b, collarB, [0, 1, 0], [1, 0, 0], outerJunc.runHighRing, innerJunc.runHighRing);
 
-  // 4. End C (starts at s = juncC along u = (sinA, cosA, 0), runs to branchTotalLength)
-  const sCollarC = branchTotalLength - plan.ends.c.totalEndLength;
-  const collarC: Vec3 = [xOffset + sCollarC * sinA, junctionY + sCollarC * cosA, 0];
-  buildOutwardEnd(plan.ends.c, collarC, [sinA, cosA, 0], [cosA, -sinA, 0], outerJunc.branchEndRing, innerJunc.branchEndRing);
+  // 4. End C: either straight from juncC along angleRad, or curved through a torus bend from junctionAngleRad to angleRad
+  if (plan.curvedBranch) {
+    const alpha0 = plan.junctionAngleRad;
+    const sweepAngle = angleRad - alpha0;
+    const bendSteps = Math.max(8, Math.ceil((sweepAngle / (2 * Math.PI)) * n));
+    const [cx, cy] = plan.bendCenter;
+    let prevOuter = outerJunc.branchEndRing;
+    let prevInner = innerJunc.branchEndRing;
+    for (let step = 1; step <= bendSteps; step += 1) {
+      const t = alpha0 + (sweepAngle * step) / bendSteps;
+      const st = Math.sin(t);
+      const ct = Math.cos(t);
+      const center: Vec3 = [xOffset + cx - plan.bendRadius * ct, cy + plan.bendRadius * st, 0];
+      const radU: Vec3 = [ct, -st, 0];
+      const nextOuter = mb.addRing(circlePoints(center, radU, radV, bodyOuterRadius, n));
+      const nextInner = mb.addRing(circlePoints(center, radU, radV, bodyInnerRadius, n));
+      mb.stitchRings(prevOuter, nextOuter, false);
+      mb.stitchRings(prevInner, nextInner, true);
+      prevOuter = nextOuter;
+      prevInner = nextInner;
+    }
+
+    const outAxis: Vec3 = [sinA, cosA, 0];
+    const radUOut: Vec3 = [cosA, -sinA, 0];
+    let collarC: Vec3 = [xOffset + plan.bendEnd[0], plan.bendEnd[1], 0];
+    if (plan.branchOutStraight > 1e-6) {
+      collarC = [
+        collarC[0] + outAxis[0] * plan.branchOutStraight,
+        collarC[1] + outAxis[1] * plan.branchOutStraight,
+        0,
+      ];
+      const nextOuter = mb.addRing(circlePoints(collarC, radUOut, radV, bodyOuterRadius, n));
+      const nextInner = mb.addRing(circlePoints(collarC, radUOut, radV, bodyInnerRadius, n));
+      mb.stitchRings(prevOuter, nextOuter, false);
+      mb.stitchRings(prevInner, nextInner, true);
+      prevOuter = nextOuter;
+      prevInner = nextInner;
+    }
+    buildOutwardEnd(plan.ends.c, collarC, outAxis, radUOut, prevOuter, prevInner);
+  } else {
+    const sCollarC = branchTotalLength - plan.ends.c.totalEndLength;
+    const collarC: Vec3 = [xOffset + sCollarC * sinA, junctionY + sCollarC * cosA, 0];
+    buildOutwardEnd(plan.ends.c, collarC, [sinA, cosA, 0], [cosA, -sinA, 0], outerJunc.branchEndRing, innerJunc.branchEndRing);
+  }
 }
 
 /** Builds a clean closed two-manifold Three.js BufferGeometry from PipeFittingFields. */

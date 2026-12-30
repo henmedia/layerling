@@ -11513,4 +11513,7 @@ export const MESSAGES_UK: Partial<Record<MessageKey | PluralMessageKey, string>>
   "bellEnd.limitHint": "Обмежено до {max}, щоб розтруб і конус 45° вмістилися на прямій ділянці.",
   "bellEnd.minLengthHint": "Щонайменше {min}, доки розтруб активний.",
   "bellEnd.endBendLockedHint": "Вимкніть розтруб наприкінці, перш ніж згинати останній сегмент.",
+  "prop.pipeFittingCurvedBranch": "Плавне відгалуження",
+  "prop.pipeFittingCurvedBranchHint": "Плавно виводить відгалуження з магістралі по дузі (санітарний трійник або довгий плавний Y-трійник) замість прямого стику.",
+  "prop.pipeFittingCurvedWyeAngleHint": "Кут виходу плавного Y-відгалуження (60°–90°, типово 90°).",
 };

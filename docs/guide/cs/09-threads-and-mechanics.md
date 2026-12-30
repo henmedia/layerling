@@ -155,6 +155,8 @@ U kulaté trubky s kulatým otvorem rozšíří {{ui:prop.bellEnd}} začátek, k
 
 ![Koleno se dvěma rozměry a Y-odbočka se třemi rozměry na tiskové podložce.](shot:pipe-fitting)
 
+U {{ui:pipeFitting.type.tee}} nebo {{ui:pipeFitting.type.wye}} zapnutí {{ui:prop.pipeFittingCurvedBranch}} vyvede odbočku plynulým obloukem z hlavního potrubí místo rovného napojení — jako sanitární T-kus (výstup pod 60° a oblouk na 90°) nebo dlouhá oblouková Y-odbočka (výstup pod 45° a oblouk na 60°–90°, výchozí 90°). {{ui:prop.pipeFittingBendRadius}} pak řídí oblouk stejně jako u kolena.
+
 Konec A stojí dole na podložce, konec B je výstup kolena nebo horní konec a konec C je odbočka. Pro {{ui:pipeFitting.connection.socket}} zadejte **vnější průměr** vkládané trubky, pro {{ui:pipeFitting.connection.spigot}} **vnitřní průměr** trubky či tvarovky. Kombinace obou na kolenu vytvoří zásuvné koleno. {{ui:prop.pipeFittingClearance}} přidává vůli pro zasunutí na každé straně (výchozí hodnotou je naměřená vůle vaší tiskárny) a {{ui:prop.pipeFittingWall}} nastavuje všude stejnou tloušťku stěny.
 
 Tiskněte tvarovku nastojato na konci A. Y-odbočka 45° se tiskne bez podpěr, T-kus a vnější oblouk 90° kolena podpěry potřebují. Nejprve vytiskněte zkušební kus jednoho konce. PLA u teplého odtahu měkne; tištěné spoje nejsou zaručeně těsné pro zplodiny — spoje vždy zkontrolujte a podle potřeby utěsněte páskou.

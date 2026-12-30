@@ -11297,4 +11297,7 @@ export const MESSAGES_PL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "bellEnd.limitHint": "Ograniczone do {max}, aby kielich i stożek 45° zmieściły się w prostym odcinku.",
   "bellEnd.minLengthHint": "Co najmniej {min}, gdy kielich jest aktywny.",
   "bellEnd.endBendLockedHint": "Wyłącz kielich na końcu przed wygięciem ostatniego segmentu.",
+  "prop.pipeFittingCurvedBranch": "Łukowe odgałęzienie",
+  "prop.pipeFittingCurvedBranchHint": "Płynnie wygina odgałęzienie z głównej rury (trójnik sanitarny lub długi łukowy trójnik Y) zamiast prostego połączenia.",
+  "prop.pipeFittingCurvedWyeAngleHint": "Kąt wyjścia łukowego odgałęzienia Y (60° do 90°, domyślnie 90°).",
 };

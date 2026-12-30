@@ -10717,4 +10717,7 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "bellEnd.limitHint": "Yuva ve 45° koninin düz kısma sığması için {max} ile sınırlı.",
   "bellEnd.minLengthHint": "Muflu uç etkinken en az {min}.",
   "bellEnd.endBendLockedHint": "Son bölümü bükmeden önce bitişteki muflu ucu kapatın.",
+  "prop.pipeFittingCurvedBranch": "Kavisli kol",
+  "prop.pipeFittingCurvedBranchHint": "Kolu ana borudan düz birleşmek yerine yumuşak bir kavisle çıkarır (sıhhi T veya uzun kavisli Y).",
+  "prop.pipeFittingCurvedWyeAngleHint": "Kavisli Y kolunun çıkış açısı (60°–90°, varsayılan 90°).",
 };

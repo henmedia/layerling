@@ -10999,4 +10999,7 @@ export const MESSAGES_HE: Partial<Record<MessageKey | PluralMessageKey, string>>
   "bellEnd.limitHint": "מוגבל ל-{max} כדי שהשקע וחרוט ה-45° ייכנסו בקטע הישר.",
   "bellEnd.minLengthHint": "לפחות {min} כל עוד השקע פעיל.",
   "bellEnd.endBendLockedHint": "כבה את שקע הסוף לפני כיפוף הקטע האחרון.",
+  "prop.pipeFittingCurvedBranch": "ענף מעוקל",
+  "prop.pipeFittingCurvedBranchHint": "מעקל את הענף בצורה חלקה מהצינור הראשי (מחבר T סניטרי או Y בעיקול ארוך) במקום חיבור ישר.",
+  "prop.pipeFittingCurvedWyeAngleHint": "זווית היציאה של ענף Y המעוקל (60° עד 90°, ברירת מחדל 90°).",
 };

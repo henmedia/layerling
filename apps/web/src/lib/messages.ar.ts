@@ -11556,4 +11556,7 @@ export const MESSAGES_AR: Partial<Record<MessageKey | PluralMessageKey, string>>
   "bellEnd.limitHint": "محدود عند {max} ليتسع المقبس ومخروط 45° في الجزء المستقيم.",
   "bellEnd.minLengthHint": "{min} على الأقل طالما المقبس الموسّع مفعّل.",
   "bellEnd.endBendLockedHint": "أوقف المقبس في النهاية قبل ثني المقطع الأخير.",
+  "prop.pipeFittingCurvedBranch": "فرع منحنٍ",
+  "prop.pipeFittingCurvedBranchHint": "يحني الفرع بسلاسة خارج الأنبوب الرئيسي (وصلة T صحية أو وصلة Y منحنية طويلة) بدلاً من الالتقاء المستقيم.",
+  "prop.pipeFittingCurvedWyeAngleHint": "زاوية مخرج فرع وصلة Y المنحنية (60° إلى 90°، الافتراضي 90°).",
 };

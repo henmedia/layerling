@@ -3057,6 +3057,9 @@ function validateShapeDefinition(definition: Record<string, unknown>, label: str
         throw new Error(`${label}.${key} must be a name`);
       }
     }
+    if (definition.pipeFittingCurvedBranch !== undefined && definition.pipeFittingCurvedBranch !== null && typeof definition.pipeFittingCurvedBranch !== "boolean") {
+      throw new Error(`${label}.pipeFittingCurvedBranch must be true or false`);
+    }
   }
   if (kind === "screwBoss" || kind === "snapFit") {
     // Lenient on purpose: the geometry clamps the values itself; only nonsense is refused.

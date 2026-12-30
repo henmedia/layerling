@@ -1363,6 +1363,7 @@ export function workplaneShapesEqual(a: WorkplaneShape, b: WorkplaneShape) {
     a.shelfConnectorScrewHead === b.shelfConnectorScrewHead &&
     a.shelfConnectorStandOnCorner === b.shelfConnectorStandOnCorner &&
     a.pipeFittingType === b.pipeFittingType &&
+    Boolean(a.pipeFittingCurvedBranch) === Boolean(b.pipeFittingCurvedBranch) &&
     a.pipeFittingAngle === b.pipeFittingAngle &&
     a.pipeFittingBendRadius === b.pipeFittingBendRadius &&
     a.pipeFittingWall === b.pipeFittingWall &&

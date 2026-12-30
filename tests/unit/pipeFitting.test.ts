@@ -24,6 +24,10 @@ import {
   type PipeFittingFields,
 } from "@/lib/pipeFittingPlan";
 import { createPipeFittingGeometry, pipeFittingRadialSegments } from "@/lib/pipeFittingMesh";
+import { exportLylProject, importLylProject } from "@/lib/lylProject";
+import { shapeDefaultsFromShape } from "@/lib/shapeDefaults";
+import { DEFAULT_SNAP_GRID, DEFAULT_WORKPLANE_WORKSPACE } from "@/lib/workplaneSettings";
+import { workplaneShapesEqual } from "@/lib/workplaneShapes";
 import type { WorkplaneShape } from "@/types/layerling";
 
 function meshVolume(geometry: THREE.BufferGeometry): number {
@@ -377,6 +381,200 @@ describe("createPipeFittingGeometry — closed two-manifold mesh & bounding box"
       const manifold = checkClosedManifold(geom);
       expect(manifold.ok, `seed iter ${i} (${type}) failed: ${JSON.stringify(manifold)}`).toBe(true);
       expect(meshVolume(geom)).toBeGreaterThan(0);
+      geom.dispose();
+    }
+  });
+});
+
+describe("pipeFitting curved branch (Discussion #3230)", () => {
+  it("leaves straight tee and wye unchanged when curvedBranch is off or missing", () => {
+    for (const base of [
+      { pipeFittingType: "tee" as const },
+      { pipeFittingType: "wye" as const, pipeFittingAngle: 45 },
+    ]) {
+      const planMissing = pipeFittingPlan(base);
+      const planOff = pipeFittingPlan({ ...base, pipeFittingCurvedBranch: false });
+      expect(planMissing.curvedBranch).toBe(false);
+      expect(planOff).toEqual(planMissing);
+
+      const gMissing = createPipeFittingGeometry(base, 32);
+      const gOff = createPipeFittingGeometry({ ...base, pipeFittingCurvedBranch: false }, 32);
+      expect(Array.from(gOff.getAttribute("position").array)).toEqual(Array.from(gMissing.getAttribute("position").array));
+      gMissing.dispose();
+      gOff.dispose();
+    }
+  });
+
+  it("switches wye angle between 90 deg (60..90) and 45 deg (30..60) when toggling curved branch", () => {
+    const straight = makeShape({ pipeFittingType: "wye", pipeFittingAngle: 45 });
+    const curvedPatch = pipeFittingResolvedPatch(straight, { pipeFittingCurvedBranch: true });
+    expect(curvedPatch.pipeFittingCurvedBranch).toBe(true);
+    expect(curvedPatch.pipeFittingAngle).toBe(90);
+
+    const curved = { ...straight, ...curvedPatch };
+    // Clamping range is 60..90 when curved
+    expect(pipeFittingPlan({ ...curved, pipeFittingAngle: 45 }).angle).toBe(60);
+    expect(pipeFittingPlan({ ...curved, pipeFittingAngle: 75 }).angle).toBe(75);
+    expect(pipeFittingPlan({ ...curved, pipeFittingAngle: 110 }).angle).toBe(90);
+
+    // Turning off restores 45 deg (30..60)
+    const backPatch = pipeFittingResolvedPatch(curved, { pipeFittingCurvedBranch: false });
+    expect(backPatch.pipeFittingCurvedBranch).toBeUndefined();
+    expect(backPatch.pipeFittingAngle).toBe(45);
+
+    // Switching straight -> curved -> straight -> curved stays consistent
+    const back = { ...curved, ...backPatch };
+    const curvedAgain = pipeFittingResolvedPatch(back, { pipeFittingCurvedBranch: true });
+    expect(curvedAgain.pipeFittingAngle).toBe(90);
+    expect(workplaneShapesEqual(curved, { ...back, ...curvedAgain })).toBe(true);
+  });
+
+  it("follows 1x body outer diameter for bend radius on curved tee/wye until customized", () => {
+    const curvedTee = makeShape({ pipeFittingType: "tee", pipeFittingCurvedBranch: true, pipeFittingEndADiameter: 50, pipeFittingEndBDiameter: 50, pipeFittingEndCDiameter: 50 });
+    expect(curvedTee.pipeFittingBendRadius).toBeUndefined();
+    const grown = { ...curvedTee, ...pipeFittingResolvedPatch(curvedTee, { pipeFittingEndADiameter: 100, pipeFittingEndBDiameter: 100, pipeFittingEndCDiameter: 100 }) };
+    const grownPlan = pipeFittingPlan(grown);
+    expect(grownPlan.bendRadius).toBeCloseTo(grownPlan.limits.defaultBendRadius, 4);
+    expect(grownPlan.bendRadius).toBeGreaterThan(95);
+
+    const custom = { ...curvedTee, ...pipeFittingResolvedPatch(curvedTee, { pipeFittingBendRadius: 95 }) };
+    expect(custom.pipeFittingBendRadius).toBe(95);
+    const customGrown = { ...custom, ...pipeFittingResolvedPatch(custom, { pipeFittingEndCDiameter: 60 }) };
+    expect(customGrown.pipeFittingBendRadius).toBe(95);
+  });
+
+  it("saves and reopens a curved wye at 90 deg in .lyl without clamping back to 60 deg", async () => {
+    const curvedWye = makeShape({
+      pipeFittingType: "wye",
+      pipeFittingCurvedBranch: true,
+      pipeFittingAngle: 90,
+      pipeFittingBendRadius: 72,
+      pipeFittingEndADiameter: 60,
+      pipeFittingEndBDiameter: 50,
+      pipeFittingEndCDiameter: 40,
+    });
+    const exported = await exportLylProject({
+      projectName: "Curved Wye Test",
+      shapes: [curvedWye],
+      selectedIds: [],
+      snapGrid: DEFAULT_SNAP_GRID,
+      workspace: DEFAULT_WORKPLANE_WORKSPACE,
+      assets: [],
+    });
+    const loaded = await importLylProject(exported);
+    expect(loaded.shapes.length).toBe(1);
+    const reopened = loaded.shapes[0];
+    expect(reopened.pipeFittingType).toBe("wye");
+    expect(reopened.pipeFittingCurvedBranch).toBe(true);
+    expect(reopened.pipeFittingAngle).toBe(90);
+    expect(reopened.pipeFittingBendRadius).toBe(72);
+
+    const defaults = shapeDefaultsFromShape(curvedWye, {});
+    expect(defaults?.pipeFittingCurvedBranch).toBe(true);
+    expect(pipeFittingPlan(defaults).angle).toBe(90);
+
+    const curved75 = makeShape({ pipeFittingType: "wye", pipeFittingCurvedBranch: true, pipeFittingAngle: 75 });
+    const defaults75 = shapeDefaultsFromShape(curved75, {});
+    expect(defaults75?.pipeFittingCurvedBranch).toBe(true);
+    expect(defaults75?.pipeFittingAngle).toBe(75);
+  });
+
+  it("keeps end A stationary when toggling curved branch or editing curve while rotated and mirrored", () => {
+    const base: WorkplaneShape = {
+      ...makeShape({ pipeFittingType: "tee", pipeFittingEndCLength: 25 }),
+      x: 20,
+      z: -10,
+      rotation: 90,
+      mirrorX: true,
+    };
+    const oldPlan = pipeFittingPlan(base);
+    const patch = pipeFittingResolvedPatch(base, { pipeFittingCurvedBranch: true, pipeFittingBendRadius: 85 });
+    const nextPlan = pipeFittingPlan({ ...base, ...patch });
+    // Under rotation=90 and mirrorX=true, local +X maps to world +Z; end A world Z must stay constant
+    const oldEndAZ = base.z + oldPlan.xOffset;
+    const newEndAZ = (patch.z ?? base.z) + nextPlan.xOffset;
+    expect(newEndAZ).toBeCloseTo(oldEndAZ, 4);
+  });
+
+  it("handles box resizing and scaling cleanly on curved tee and curved wye", () => {
+    const curvedTee = makeShape({ pipeFittingType: "tee", pipeFittingCurvedBranch: true, pipeFittingEndALength: 25, pipeFittingEndBLength: 25, pipeFittingEndCLength: 25 });
+    const widened = pipeFittingSizedPatch(curvedTee, { width: curvedTee.width + 18 });
+    expect(widened.pipeFittingEndCLength).toBeCloseTo(43, 3);
+    expect(widened.depth).toBeCloseTo(curvedTee.depth, 4);
+
+    const taller = pipeFittingSizedPatch(curvedTee, { height: curvedTee.height + 20 });
+    expect(taller.pipeFittingEndALength).toBeCloseTo(35, 3);
+    expect(taller.pipeFittingEndBLength).toBeCloseTo(35, 3);
+
+    const curvedWye = makeShape({ pipeFittingType: "wye", pipeFittingCurvedBranch: true, pipeFittingAngle: 75, pipeFittingEndALength: 25, pipeFittingEndBLength: 25, pipeFittingEndCLength: 25 });
+    const scaled = pipeFittingScaledPatch(curvedWye, 1.15, 1.15, 1.15);
+    expect(scaled.depth).toBeCloseTo(curvedWye.depth, 4);
+    expect(scaled.pipeFittingEndCLength).toBeGreaterThan(25);
+  });
+
+  it("builds closed 2-manifold meshes with exact boxes and collision clearance across 30 seeded curved configs", () => {
+    const explicit: PipeFittingFields[] = [
+      { pipeFittingType: "tee", pipeFittingCurvedBranch: true },
+      { pipeFittingType: "wye", pipeFittingCurvedBranch: true, pipeFittingAngle: 90 },
+      { pipeFittingType: "wye", pipeFittingCurvedBranch: true, pipeFittingAngle: 60 },
+      { pipeFittingType: "wye", pipeFittingCurvedBranch: true, pipeFittingAngle: 60, pipeFittingBendRadius: 1, pipeFittingEndADiameter: 5, pipeFittingEndBDiameter: 5, pipeFittingEndCDiameter: 5, pipeFittingWall: 0.8 },
+      { pipeFittingType: "tee", pipeFittingCurvedBranch: true, pipeFittingBendRadius: 999, pipeFittingEndADiameter: 40, pipeFittingEndBDiameter: 50, pipeFittingEndCDiameter: 80 },
+      { pipeFittingType: "wye", pipeFittingCurvedBranch: true, pipeFittingAngle: 75, pipeFittingEndAConnection: "spigot", pipeFittingEndADiameter: 80, pipeFittingEndBConnection: "socket", pipeFittingEndBDiameter: 50, pipeFittingEndCConnection: "spigot", pipeFittingEndCDiameter: 40 },
+    ];
+    let seed = 3230;
+    const rand = () => {
+      seed = (seed * 1664525 + 1013904223) >>> 0;
+      return seed / 0x100000000;
+    };
+    const conns = ["socket", "spigot"] as const;
+    const cases: PipeFittingFields[] = [...explicit];
+    for (let i = 0; i < 24; i += 1) {
+      const type = i % 2 === 0 ? "tee" : "wye";
+      cases.push({
+        pipeFittingType: type,
+        pipeFittingCurvedBranch: true,
+        pipeFittingAngle: type === "wye" ? 60 + rand() * 30 : 90,
+        pipeFittingBendRadius: 15 + rand() * 180,
+        pipeFittingWall: 0.8 + rand() * 8,
+        pipeFittingClearance: rand() * 1.5,
+        pipeFittingEndAConnection: conns[Math.floor(rand() * 2)],
+        pipeFittingEndADiameter: 12 + rand() * 120,
+        pipeFittingEndALength: 5 + rand() * 50,
+        pipeFittingEndBConnection: conns[Math.floor(rand() * 2)],
+        pipeFittingEndBDiameter: 12 + rand() * 120,
+        pipeFittingEndBLength: 5 + rand() * 50,
+        pipeFittingEndCConnection: conns[Math.floor(rand() * 2)],
+        pipeFittingEndCDiameter: 12 + rand() * 120,
+        pipeFittingEndCLength: 5 + rand() * 50,
+      });
+    }
+
+    for (let i = 0; i < cases.length; i += 1) {
+      const fields = cases[i];
+      const plan = pipeFittingPlan(fields);
+      const geom = createPipeFittingGeometry(fields, 32);
+      const manifold = checkClosedManifold(geom);
+      expect(manifold.ok, `curved case ${i} failed: ${JSON.stringify(manifold)}`).toBe(true);
+      expect(meshVolume(geom)).toBeGreaterThan(0);
+
+      geom.computeBoundingBox();
+      const box = geom.boundingBox!;
+      const size = new THREE.Vector3();
+      box.getSize(size);
+      expect(box.min.y).toBeGreaterThanOrEqual(-0.05);
+      expect(size.x).toBeCloseTo(plan.width, 0);
+      expect(size.y).toBeCloseTo(plan.height, 0);
+      expect(size.z).toBeCloseTo(plan.depth, 0);
+
+      // Verify End C outer profile stays strictly clear of End B's widened socket (x > maxRB + 1 mm)
+      const maxRB = Math.max(plan.bodyOuterRadius, plan.ends.b.rimOuterRadius);
+      const sinOut = Math.sin(plan.angleRad);
+      const cosOut = Math.cos(plan.angleRad);
+      for (const pt of plan.ends.c.outerProfile) {
+        const dist = plan.branchOutStraight + plan.ends.c.totalEndLength - pt.s;
+        const xLeft = plan.bendEnd[0] + dist * sinOut - pt.r * cosOut;
+        expect(xLeft).toBeGreaterThan(maxRB + 1.0);
+      }
       geom.dispose();
     }
   });

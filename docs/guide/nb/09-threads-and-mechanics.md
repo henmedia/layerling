@@ -155,6 +155,8 @@ En {{ui:shape.pipeFitting}} kobler sammen rør og slanger for avsug og ventilasj
 
 ![Et bend med to størrelser og et Y-rør med tre størrelser på byggeplaten.](shot:pipe-fitting)
 
+På et {{ui:pipeFitting.type.tee}} eller {{ui:pipeFitting.type.wye}} buer {{ui:prop.pipeFittingCurvedBranch}} grenen mykt ut fra hovedrøret i stedet for rett tilkobling — som et sanitær-T-stykke (utgang ved 60° og bue til 90°) eller en lang buet Y-gren (utgang ved 45° og bue til 60°–90°, standard 90°). {{ui:prop.pipeFittingBendRadius}} styrer deretter buen akkurat som på et bend.
+
 Ende A står nederst på byggeplaten, ende B er utløpet eller toppen og ende C er grenen. For {{ui:pipeFitting.connection.socket}} oppgir du rørets **utvendige diameter**; for {{ui:pipeFitting.connection.spigot}} oppgir du **innvendig diameter** på røret eller delen. Én av hver på et bend gir et innstikksbend. {{ui:prop.pipeFittingClearance}} gir klaring for sammenføyningen på hver side (starter med den målte klaringen til skriveren din), og {{ui:prop.pipeFittingWall}} setter samme veggtykkelse overalt.
 
 Skriv ut stående på ende A. En 45° Y-gren skrives ut uten støtte, mens T-grenen og utsiden av et 90° bend trenger støtte. Testskriv ut én ende først for å sjekke passformen. PLA mykner nær varm avtrekksluft, og trykte skjøter er ikke garantert luft- eller røyktette — kontroller alltid skjøtene og tett med tape ved behov.

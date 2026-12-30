@@ -10717,4 +10717,7 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "bellEnd.limitHint": "Rajoitettu arvoon {max}, jotta muhvi ja 45° kartio mahtuvat suoraan osuuteen.",
   "bellEnd.minLengthHint": "Vähintään {min}, kun muhvi on käytössä.",
   "bellEnd.endBendLockedHint": "Poista loppupään muhvi käytöstä ennen viimeisen osan taivuttamista.",
+  "prop.pipeFittingCurvedBranch": "Kaareva haara",
+  "prop.pipeFittingCurvedBranchHint": "Taivuttaa haaran pehmeästi ulos päärungosta (kaareva T-haara tai pitkäkaareinen Y-haara) suoran liitoksen sijaan.",
+  "prop.pipeFittingCurvedWyeAngleHint": "Kaarevan Y-haaran lähtökulma (60°–90°, oletus 90°).",
 };

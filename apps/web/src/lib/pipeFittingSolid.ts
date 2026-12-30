@@ -106,26 +106,21 @@ function elbowSolid(cad: OcctKernel, own: OwnShape, plan: PipeFittingPlan): Shap
 }
 
 function teeOrWyeSolid(cad: OcctKernel, own: OwnShape, plan: PipeFittingPlan): ShapeHandle {
-  const { xOffset, junctionY, runHeight, branchTotalLength, angleRad } = plan;
+  const { xOffset, junctionY, runHeight, branchTotalLength, angleRad, junctionAngleRad } = plan;
   const { a, b, c } = plan.ends;
-  const sinA = Math.sin(angleRad);
-  const cosA = Math.cos(angleRad);
+  const sinJ = Math.sin(junctionAngleRad);
+  const cosJ = Math.cos(junctionAngleRad);
 
   const run = hollowPiece(
     cad, own, { x: xOffset, y: 0, z: 0 }, { x: 0, y: 1, z: 0 }, { x: -1, y: 0, z: 0 },
     [...a.outerProfile, ...outward(b.outerProfile, runHeight)],
     [...a.innerProfile, ...outward(b.innerProfile, runHeight)],
   );
-  const branch = hollowPiece(
-    cad, own, { x: xOffset, y: junctionY, z: 0 }, { x: sinA, y: cosA, z: 0 }, { x: cosA, y: -sinA, z: 0 },
-    [{ s: -BRANCH_ROOT, r: plan.bodyOuterRadius }, ...outward(c.outerProfile, branchTotalLength)],
-    [{ s: -BRANCH_ROOT, r: plan.bodyInnerRadius }, ...outward(c.innerProfile, branchTotalLength)],
-  );
 
-  // The two seam planes: halfway between the branch and the run's lower part, and halfway to its upper part.
-  const low = { x: Math.cos(angleRad / 2), y: -Math.sin(angleRad / 2) };
+  // The two seam planes: halfway between the branch collar and the run's lower part, and halfway to its upper part.
+  const low = { x: Math.cos(junctionAngleRad / 2), y: -Math.sin(junctionAngleRad / 2) };
   const up = { x: -low.y, y: low.x };
-  const reach = 2 * (runHeight + branchTotalLength + plan.depth);
+  const reach = 2 * (runHeight + branchTotalLength + plan.width + plan.depth);
   const at = (alongLow: number, alongUp: number): Vec3 => ({
     x: xOffset + low.x * alongLow + up.x * alongUp,
     y: junctionY + low.y * alongLow + up.y * alongUp,
@@ -141,8 +136,70 @@ function teeOrWyeSolid(cad: OcctKernel, own: OwnShape, plan: PipeFittingPlan): S
     return Math.abs(x * low.x + y * low.y) < 1e-3 || Math.abs(x * up.x + y * up.y) < 1e-3;
   };
   const openRun = splitAtJoint(cad, own, own(cad.cut(run, corner)), onSeamPlane);
-  const trimmedBranch = splitAtJoint(cad, own, own(cad.intersect(branch, corner)), onSeamPlane);
-  return sewOneSolid(cad, own, [...openRun.rest, ...trimmedBranch.rest], `pipe fitting ${plan.type}`);
+
+  if (!plan.curvedBranch) {
+    const branch = hollowPiece(
+      cad, own, { x: xOffset, y: junctionY, z: 0 }, { x: sinJ, y: cosJ, z: 0 }, { x: cosJ, y: -sinJ, z: 0 },
+      [{ s: -BRANCH_ROOT, r: plan.bodyOuterRadius }, ...outward(c.outerProfile, branchTotalLength)],
+      [{ s: -BRANCH_ROOT, r: plan.bodyInnerRadius }, ...outward(c.innerProfile, branchTotalLength)],
+    );
+    const trimmedBranch = splitAtJoint(cad, own, own(cad.intersect(branch, corner)), onSeamPlane);
+    return sewOneSolid(cad, own, [...openRun.rest, ...trimmedBranch.rest], `pipe fitting ${plan.type}`);
+  }
+
+  // Curved branch: straight slanted collar trimmed by corner -> torus bend revolved from collar end annulus -> end C.
+  const collar = hollowPiece(
+    cad, own, { x: xOffset, y: junctionY, z: 0 }, { x: sinJ, y: cosJ, z: 0 }, { x: cosJ, y: -sinJ, z: 0 },
+    [{ s: -BRANCH_ROOT, r: plan.bodyOuterRadius }, { s: plan.juncC, r: plan.bodyOuterRadius }],
+    [{ s: -BRANCH_ROOT, r: plan.bodyInnerRadius }, { s: plan.juncC, r: plan.bodyInnerRadius }],
+  );
+  const trimmedCollar = own(cad.intersect(collar, corner));
+  const bendStart: Vec3 = { x: xOffset + plan.bendStart[0], y: plan.bendStart[1], z: 0 };
+  const collarEndFaces: ShapeHandle[] = [];
+  const collarRest: ShapeHandle[] = [];
+  for (const face of cad.getSubShapes(trimmedCollar, "face").map(own)) {
+    if (cad.surfaceType(face) === "plane") {
+      const centre = cad.getSurfaceCenterOfMass(face);
+      if (onSeamPlane(centre)) continue;
+      if (near(centre, bendStart)) {
+        collarEndFaces.push(face);
+        continue;
+      }
+    }
+    collarRest.push(face);
+  }
+  if (collarEndFaces.length !== 1) {
+    throw new Error(`The pipe fitting ${plan.type} curved branch came out with ${collarEndFaces.length} collar faces`);
+  }
+
+  const bendAxis = {
+    point: { x: xOffset + plan.bendCenter[0], y: plan.bendCenter[1], z: 0 },
+    direction: { x: 0, y: 0, z: -1 },
+  };
+  const bend = splitAtJoint(
+    cad,
+    own,
+    own(cad.revolve(collarEndFaces[0], bendAxis, angleRad - junctionAngleRad)),
+    () => true,
+  );
+
+  const sinOut = Math.sin(angleRad);
+  const cosOut = Math.cos(angleRad);
+  const bendEnd: Vec3 = { x: xOffset + plan.bendEnd[0], y: plan.bendEnd[1], z: 0 };
+  const rimAt = plan.branchOutStraight + c.totalEndLength;
+  const outerC = plan.branchOutStraight > EPS
+    ? [{ s: 0, r: plan.bodyOuterRadius }, ...outward(c.outerProfile, rimAt)]
+    : outward(c.outerProfile, rimAt);
+  const innerC = plan.branchOutStraight > EPS
+    ? [{ s: 0, r: plan.bodyInnerRadius }, ...outward(c.innerProfile, rimAt)]
+    : outward(c.innerProfile, rimAt);
+  const pieceC = hollowPiece(
+    cad, own, bendEnd, { x: sinOut, y: cosOut, z: 0 }, { x: cosOut, y: -sinOut, z: 0 },
+    outerC, innerC,
+  );
+  const endC = splitAtJoint(cad, own, pieceC, (centre) => near(centre, bendEnd));
+
+  return sewOneSolid(cad, own, [...openRun.rest, ...collarRest, ...bend.rest, ...endC.rest], `pipe fitting ${plan.type}`);
 }
 
 export function pipeFittingSolid(cad: OcctKernel, fields: PipeFittingFields = {}): ShapeHandle {

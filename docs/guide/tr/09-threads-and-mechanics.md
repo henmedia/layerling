@@ -155,6 +155,8 @@ Dışı ve içi yuvarlak borularda {{ui:prop.bellEnd}}, başlangıcı, bitişi v
 
 ![Baskı tablasında iki farklı çaplı bir dirsek ve üç çaplı bir Y parça.](shot:pipe-fitting)
 
+{{ui:pipeFitting.type.tee}} veya {{ui:pipeFitting.type.wye}} için {{ui:prop.pipeFittingCurvedBranch}} açıldığında kol ana borudan düz yerine yumuşak bir kavisle çıkar — sıhhi T (60° ile çıkıp 90°'ye döner) veya uzun kavisli Y (45° ile çıkıp 60°–90°'ye döner, varsayılan 90°) gibi. {{ui:prop.pipeFittingBendRadius}} tıpkı dirsekteki gibi kavisi ayarlar.
+
 Uç A tablanın üzerinde dik durur, B çıkış veya üst uçtur, C ise koldur. {{ui:pipeFitting.connection.socket}} için içine giren borunun **dış çapını**, {{ui:pipeFitting.connection.spigot}} için girdiği boru veya parçanın **iç çapını** girin. Dirsekte ikisini birleştirmek doğrudan sonraki parçaya giren soket-geçme dirsek oluşturur. {{ui:prop.pipeFittingClearance}} her yanda geçme boşluğu ekler (yazıcınızın ölçülen boşluğuyla başlar), {{ui:prop.pipeFittingWall}} ise her yerde aynı duvar kalınlığını belirler.
 
 Parçayı Uç A üzerinde dik yazdırın: 45° Y kolu desteksiz basılır; T kolu ve 90° dirseğin dışı destek gerektirir. Önce tek bir kısa ucu deneme baskısı alıp uyumu kontrol edin. PLA sıcak egzoz yanında yumuşar ve basılan geçme bağlantılar duman sızdırmazlığı garantisi vermez — bağlantıları her zaman kontrol edin ve gerekirse bantla kapatın.

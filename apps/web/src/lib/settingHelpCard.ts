@@ -41,6 +41,7 @@ export const SETTING_PICTURE_IDS = [
   "knurl-chamfer",
   "egg-open-wall",
   "bell-end",
+  "curved-branch",
 ] as const;
 
 export type SettingPictureId = (typeof SETTING_PICTURE_IDS)[number];
@@ -91,6 +92,7 @@ export const PROPERTY_PICTURE: Partial<Record<string, SettingPictureId>> = {
   bellClearance: "clearance",
   bellEnd: "bell-end",
   bellDepth: "bell-end",
+  pipeFittingCurvedBranch: "curved-branch",
   pipeClampPlay: "clearance",
   teeth: "gear-teeth",
   gearModule: "gear-teeth",
@@ -318,6 +320,7 @@ export const DEFAULT_PROPERTY_HINT_KEYS: Partial<Record<string, MessageKey>> = {
   shelfConnectorBaseScrews: "prop.shelfConnectorBaseScrewsHint",
   shelfConnectorSideScrews: "prop.shelfConnectorSideScrewsHint",
   pipeFittingType: "prop.pipeFittingTypeHint",
+  pipeFittingCurvedBranch: "prop.pipeFittingCurvedBranchHint",
   pipeFittingAngle: "prop.pipeFittingAngleHint",
   pipeFittingBendRadius: "prop.pipeFittingBendRadiusHint",
   pipeFittingClearance: "prop.pipeFittingClearanceHint",

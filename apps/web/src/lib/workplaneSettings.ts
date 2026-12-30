@@ -786,6 +786,7 @@ export function normalizeShapeCustomizations(value: unknown, fallback: ShapeCust
     }
     if (kind === "pipeFitting") {
       entry.pipeFittingType = source.pipeFittingType !== undefined ? normalizePipeFittingType(source.pipeFittingType) : fallbackEntry?.pipeFittingType;
+      entry.pipeFittingCurvedBranch = typeof source.pipeFittingCurvedBranch === "boolean" ? source.pipeFittingCurvedBranch : fallbackEntry?.pipeFittingCurvedBranch;
       entry.pipeFittingAngle = optionalShapeNumber(source.pipeFittingAngle, fallbackEntry?.pipeFittingAngle, PIPE_FITTING_ELBOW_MIN_ANGLE, PIPE_FITTING_ELBOW_MAX_ANGLE);
       entry.pipeFittingBendRadius = optionalShapeNumber(source.pipeFittingBendRadius, fallbackEntry?.pipeFittingBendRadius, 1, 2000);
       entry.pipeFittingWall = optionalShapeNumber(source.pipeFittingWall, fallbackEntry?.pipeFittingWall, PIPE_FITTING_MIN_WALL, PIPE_FITTING_MAX_WALL);

@@ -10717,4 +10717,7 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "bellEnd.limitHint": "소켓과 45° 원뿔이 직선 구간에 들어가도록 {max}까지 제한돼요.",
   "bellEnd.minLengthHint": "확관 소켓이 켜져 있는 동안 최소 {min} 이상이어야 해요.",
   "bellEnd.endBendLockedHint": "마지막 구간을 굽히기 전에 끝쪽 확관 소켓을 꺼주세요.",
+  "prop.pipeFittingCurvedBranch": "곡선 분기",
+  "prop.pipeFittingCurvedBranchHint": "직선 접합 대신 본관에서 부드러운 곡선으로 분기합니다(위생 T 또는 롱 스윕 Y).",
+  "prop.pipeFittingCurvedWyeAngleHint": "곡선 Y 분기의 출구 각도(60°~90°, 기본값 90°).",
 };

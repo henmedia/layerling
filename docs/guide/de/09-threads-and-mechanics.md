@@ -155,6 +155,8 @@ Ein {{ui:shape.pipeFitting}} verbindet Rohre oder Schläuche für Abluft, Absaug
 
 ![Ein Bogen mit zwei verschiedenen Rohrdurchmessern und ein Y-Abzweig mit drei Größen auf der Bauplatte, rechts die Einstellungen des Rohrfittings.](shot:pipe-fitting)
 
+Bei {{ui:pipeFitting.type.tee}} und {{ui:pipeFitting.type.wye}} führt {{ui:prop.pipeFittingCurvedBranch}} den Abzweig im Bogen aus dem Stammrohr statt gerade anzusetzen — wie ein Sanitär-T-Stück (Abgang bei 60°, Bogen auf 90°) oder ein langer Y-Bogen (Abgang bei 45°, Bogen auf 60°–90°, Standard 90°). {{ui:prop.pipeFittingBendRadius}} stellt den Bogen dann genau wie beim Bogen-Fitting ein.
+
 Ende A steht unten flach auf der Bauplatte, Ende B ist der Auslass eines Bogens bzw. das obere Ende von T- und Y-Stück, und Ende C ist der Abzweig. Für jedes Ende wählst du {{ui:pipeFitting.connection.socket}} (Muffe mit innerem 45°-Anschlag) oder {{ui:pipeFitting.connection.spigot}} (Stutzen). Ein Bogen mit je einem von beiden ergibt einen Steckbogen, der direkt in das nächste Fitting passt.
 
 Miss vor dem Eingeben genau: Bei {{ui:pipeFitting.connection.socket}} gibst du den **Außendurchmesser** des eingesteckten Rohrs an, bei {{ui:pipeFitting.connection.spigot}} den **Innendurchmesser** des Rohrs oder Fittings, in das der Stutzen gesteckt wird. {{ui:prop.pipeFittingClearance}} gibt das Steckspiel pro Seite an (startet beim gemessenen Spiel deines Druckers), und {{ui:prop.pipeFittingWall}} setzt eine einheitliche Wandstärke überall. Die Zeile unter den Einstellungen zeigt den kleinsten freien Durchgang.

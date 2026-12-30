@@ -10746,4 +10746,7 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "bellEnd.limitHint": "Begränsat till {max} så att muffen och 45°-konan får plats i den raka delen.",
   "bellEnd.minLengthHint": "Minst {min} medan muffen är aktiv.",
   "bellEnd.endBendLockedHint": "Stäng av muffen i slutet innan du böjer sista segmentet.",
+  "prop.pipeFittingCurvedBranch": "Böjd gren",
+  "prop.pipeFittingCurvedBranchHint": "Böjer ut grenen mjukt från huvudröret (sanitets-T eller lång böjd Y-gren) i stället för rakt anslutning.",
+  "prop.pipeFittingCurvedWyeAngleHint": "Utloppsvinkel för den böjda Y-grenen (60° till 90°, standard 90°).",
 };

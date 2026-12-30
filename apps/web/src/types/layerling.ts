@@ -313,9 +313,11 @@ export type ShapeCustomization = {
   shelfConnectorStandOnCorner?: boolean;
   /** Pipe fitting (pipeFittingPlan.ts, Discussion #3212): fitting type. */
   pipeFittingType?: "elbow" | "tee" | "wye";
-  /** Pipe fitting: bend angle (elbow 15..90 deg) or branch angle (wye 30..60 deg). */
+  /** Pipe fitting (tee & wye, Discussion #3230): curve the branch smoothly out of the run instead of joining straight. */
+  pipeFittingCurvedBranch?: boolean;
+  /** Pipe fitting: bend angle (elbow 15..90 deg) or branch angle (wye 30..60 deg, curved wye 60..90 deg). */
   pipeFittingAngle?: number;
-  /** Pipe fitting (elbow): bend radius on the centre line, mm. */
+  /** Pipe fitting (elbow, or tee/wye with curved branch): bend radius on the centre line, mm. */
   pipeFittingBendRadius?: number;
   /** Pipe fitting: uniform wall thickness measured square to the wall, mm. */
   pipeFittingWall?: number;
@@ -2190,9 +2192,11 @@ export type WorkplaneShape = {
   shelfConnectorStandOnCorner?: boolean;
   /** Pipe fitting (pipeFittingPlan.ts, Discussion #3212): fitting type. */
   pipeFittingType?: "elbow" | "tee" | "wye";
-  /** Pipe fitting: bend angle (elbow 15..90 deg) or branch angle (wye 30..60 deg). */
+  /** Pipe fitting (tee & wye, Discussion #3230): curve the branch smoothly out of the run instead of joining straight. */
+  pipeFittingCurvedBranch?: boolean;
+  /** Pipe fitting: bend angle (elbow 15..90 deg) or branch angle (wye 30..60 deg, curved wye 60..90 deg). */
   pipeFittingAngle?: number;
-  /** Pipe fitting (elbow): bend radius on the centre line, mm. */
+  /** Pipe fitting (elbow, or tee/wye with curved branch): bend radius on the centre line, mm. */
   pipeFittingBendRadius?: number;
   /** Pipe fitting: uniform wall thickness measured square to the wall, mm. */
   pipeFittingWall?: number;

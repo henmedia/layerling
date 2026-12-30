@@ -10717,4 +10717,7 @@ export const MESSAGES_PT_PT: Partial<Record<MessageKey, string>> = {
   "bellEnd.limitHint": "Limitado a {max} para o encaixe e o cone de 45° caberem no troço reto.",
   "bellEnd.minLengthHint": "Pelo menos {min} enquanto o encaixe estiver ativo.",
   "bellEnd.endBendLockedHint": "Desative o encaixe final antes de curvar o último segmento.",
+  "prop.pipeFittingCurvedBranch": "Ramal curvo",
+  "prop.pipeFittingCurvedBranchHint": "Curva o ramal suavemente a partir do tubo principal (T sanitário ou Y de curva longa) em vez de ligar a direito.",
+  "prop.pipeFittingCurvedWyeAngleHint": "Ângulo de saída do ramal Y curvo (60° a 90°, predefinição 90°).",
 };

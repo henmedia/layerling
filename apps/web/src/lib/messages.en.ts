@@ -10752,6 +10752,9 @@ export const MESSAGES_EN = {
   "bellEnd.limitHint": "Limited to {max} so the bell and its 45° cone fit in the straight length.",
   "bellEnd.minLengthHint": "At least {min} while the bell end is active.",
   "bellEnd.endBendLockedHint": "Turn off the end bell before bending the last segment.",
+  "prop.pipeFittingCurvedBranch": "Curved branch",
+  "prop.pipeFittingCurvedBranchHint": "Curves the branch smoothly out of the run (sanitary tee or long-sweep wye) instead of meeting straight.",
+  "prop.pipeFittingCurvedWyeAngleHint": "Outlet angle of the curved wye branch (60° to 90°, default 90°).",
 } as const;
 
 export type MessageKey = keyof typeof MESSAGES_EN;

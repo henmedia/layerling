@@ -11018,4 +11018,7 @@ export const MESSAGES_RO: Partial<Record<MessageKey | PluralMessageKey, string>>
   "bellEnd.limitHint": "Limitat la {max} pentru ca mufa și conul de 45° să încapă în porțiunea dreaptă.",
   "bellEnd.minLengthHint": "Cel puțin {min} cât timp mufa este activă.",
   "bellEnd.endBendLockedHint": "Dezactivează mufa de la capăt înainte de a îndoi ultimul segment.",
+  "prop.pipeFittingCurvedBranch": "Ramificație curbată",
+  "prop.pipeFittingCurvedBranchHint": "Curbează ramificația lin din conducta principală (teu sanitar sau ramificație Y cu rază lungă) în loc de racord drept.",
+  "prop.pipeFittingCurvedWyeAngleHint": "Unghiul de ieșire al ramificației Y curbate (60° la 90°, implicit 90°).",
 };

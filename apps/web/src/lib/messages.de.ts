@@ -10751,4 +10751,7 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "bellEnd.limitHint": "Auf {max} begrenzt, damit Muffe und 45°-Kegel in die gerade Länge passen.",
   "bellEnd.minLengthHint": "Mindestens {min}, solange die Muffe aktiv ist.",
   "bellEnd.endBendLockedHint": "Schalte die Muffe am Ende aus, bevor du das letzte Segment biegst.",
+  "prop.pipeFittingCurvedBranch": "Geschwungener Abzweig",
+  "prop.pipeFittingCurvedBranchHint": "Führt den Abzweig im Bogen aus dem Stammrohr (Sanitär-T-Stück oder langer Y-Bogen) statt gerade anzusetzen.",
+  "prop.pipeFittingCurvedWyeAngleHint": "Auslasswinkel des geschwungenen Y-Abzweigs (60° bis 90°, Standard 90°).",
 };

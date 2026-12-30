@@ -10729,4 +10729,7 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   "bellEnd.limitHint": "Limitato a {max} perché il bicchiere e il cono a 45° stiano nel tratto diritto.",
   "bellEnd.minLengthHint": "Almeno {min} mentre il bicchiere è attivo.",
   "bellEnd.endBendLockedHint": "Disattiva il bicchiere finale prima di piegare l'ultimo segmento.",
+  "prop.pipeFittingCurvedBranch": "Diramazione curva",
+  "prop.pipeFittingCurvedBranchHint": "Curva dolcemente la diramazione dal tubo principale (T sanitario o Y a curva ampia) anziché innestarsi dritta.",
+  "prop.pipeFittingCurvedWyeAngleHint": "Angolo di uscita della diramazione a Y curva (60° a 90°, predefinito 90°).",
 };

@@ -10723,4 +10723,7 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "bellEnd.limitHint": "{max} értékre korlátozva, hogy a tok és a 45°-os kúp elférjen az egyenes szakaszon.",
   "bellEnd.minLengthHint": "Legalább {min}, amíg a tok aktív.",
   "bellEnd.endBendLockedHint": "Kapcsold ki a végi tokot, mielőtt meghajlítod az utolsó szakaszt.",
+  "prop.pipeFittingCurvedBranch": "Ívelt leágazás",
+  "prop.pipeFittingCurvedBranchHint": "Sima ívvel vezeti ki a leágazást a főcsőből (íves T-idom vagy hosszú ívű Y-idom) egyenes csatlakozás helyett.",
+  "prop.pipeFittingCurvedWyeAngleHint": "Az ívelt Y-leágazás kilépési szöge (60°–90°, alapértelmezett 90°).",
 };

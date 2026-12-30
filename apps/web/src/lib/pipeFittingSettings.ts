@@ -24,6 +24,12 @@ export const PIPE_FITTING_ELBOW_MIN_ANGLE = 15;
 export const PIPE_FITTING_ELBOW_MAX_ANGLE = 90;
 export const PIPE_FITTING_WYE_MIN_ANGLE = 30;
 export const PIPE_FITTING_WYE_MAX_ANGLE = 60;
+export const PIPE_FITTING_CURVED_WYE_MIN_ANGLE = 60;
+export const PIPE_FITTING_CURVED_WYE_MAX_ANGLE = 90;
+/** Angle from the upward run (+Y) where a curved tee's branch leaves the run before sweeping to 90 deg. */
+export const PIPE_FITTING_CURVED_TEE_JUNCTION_ANGLE = 60;
+/** Angle from the upward run (+Y) where a curved wye's branch leaves the run before sweeping to the outlet angle. */
+export const PIPE_FITTING_CURVED_WYE_JUNCTION_ANGLE = 45;
 
 /** Minimum free passage diameter inside a spigot end (mm). */
 export const PIPE_FITTING_MIN_SPIGOT_PASSAGE = 2;
@@ -37,8 +43,10 @@ export const PIPE_FITTING_BEND_RADIUS_MARGIN = 0.5;
 export const PIPE_FITTING_MAX_BEND_RADIUS_FACTOR = 4;
 
 export const DEFAULT_PIPE_FITTING_TYPE: PipeFittingType = "elbow";
+export const DEFAULT_PIPE_FITTING_CURVED_BRANCH = false;
 export const DEFAULT_PIPE_FITTING_ELBOW_ANGLE = 90;
 export const DEFAULT_PIPE_FITTING_WYE_ANGLE = 45;
+export const DEFAULT_PIPE_FITTING_CURVED_WYE_ANGLE = 90;
 export const DEFAULT_PIPE_FITTING_CONNECTION: PipeFittingConnection = "socket";
 export const DEFAULT_PIPE_FITTING_DIAMETER = 50;
 export const DEFAULT_PIPE_FITTING_LENGTH = 25;
@@ -47,6 +55,7 @@ export const DEFAULT_PIPE_FITTING_CLEARANCE = 0.2;
 
 export type PipeFittingFields = {
   pipeFittingType?: PipeFittingType;
+  pipeFittingCurvedBranch?: boolean;
   pipeFittingAngle?: number;
   pipeFittingBendRadius?: number;
   pipeFittingWall?: number;
@@ -64,6 +73,7 @@ export type PipeFittingFields = {
 
 export const PIPE_FITTING_KEYS: readonly (keyof PipeFittingFields)[] = [
   "pipeFittingType",
+  "pipeFittingCurvedBranch",
   "pipeFittingAngle",
   "pipeFittingBendRadius",
   "pipeFittingWall",
@@ -99,8 +109,18 @@ export function pipeFittingEndsForType(type: PipeFittingType): readonly PipeFitt
   return type === "elbow" ? ["a", "b"] : ["a", "b", "c"];
 }
 
-export function pipeFittingAngleBounds(type: PipeFittingType): { min: number; max: number; fallback: number } {
+export function pipeFittingAngleBounds(
+  type: PipeFittingType,
+  curvedBranch = false,
+): { min: number; max: number; fallback: number } {
   if (type === "wye") {
+    if (curvedBranch) {
+      return {
+        min: PIPE_FITTING_CURVED_WYE_MIN_ANGLE,
+        max: PIPE_FITTING_CURVED_WYE_MAX_ANGLE,
+        fallback: DEFAULT_PIPE_FITTING_CURVED_WYE_ANGLE,
+      };
+    }
     return { min: PIPE_FITTING_WYE_MIN_ANGLE, max: PIPE_FITTING_WYE_MAX_ANGLE, fallback: DEFAULT_PIPE_FITTING_WYE_ANGLE };
   }
   if (type === "tee") {
@@ -113,6 +133,9 @@ export function pipeFittingAngleBounds(type: PipeFittingType): { min: number; ma
 export function validatePipeFittingMcpParams(params: Record<string, unknown>): void {
   if (params.pipeFittingType !== undefined && !isPipeFittingType(params.pipeFittingType)) {
     throw new Error(`pipeFittingType must be one of ${PIPE_FITTING_TYPES.join(", ")}`);
+  }
+  if (params.pipeFittingCurvedBranch !== undefined && typeof params.pipeFittingCurvedBranch !== "boolean") {
+    throw new Error("pipeFittingCurvedBranch must be true or false");
   }
   for (const key of ["pipeFittingEndAConnection", "pipeFittingEndBConnection", "pipeFittingEndCConnection"] as const) {
     if (params[key] !== undefined && !isPipeFittingConnection(params[key])) {

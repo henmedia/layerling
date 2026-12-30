@@ -421,6 +421,7 @@ export const settingKinds = {
   shelfConnectorScrewHead: ["shelfConnector"],
   shelfConnectorStandOnCorner: ["shelfConnector"],
   pipeFittingType: ["pipeFitting"],
+  pipeFittingCurvedBranch: ["pipeFitting"],
   pipeFittingAngle: ["pipeFitting"],
   pipeFittingBendRadius: ["pipeFitting"],
   pipeFittingWall: ["pipeFitting"],

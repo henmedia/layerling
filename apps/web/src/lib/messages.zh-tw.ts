@@ -10733,4 +10733,7 @@ export const MESSAGES_ZH_TW: Partial<Record<MessageKey, string>> = {
   "bellEnd.limitHint": "已限制為 {max}，確保承口與 45° 錐面留在直段內。",
   "bellEnd.minLengthHint": "承口開啟時至少需要 {min}。",
   "bellEnd.endBendLockedHint": "彎曲最後一段前請先關閉終點承口。",
+  "prop.pipeFittingCurvedBranch": "弧形支管",
+  "prop.pipeFittingCurvedBranchHint": "讓支管以平滑弧線從主管引出（順水三通或大弧度 Y 形三通），而非直線相交。",
+  "prop.pipeFittingCurvedWyeAngleHint": "弧形 Y 形支管的出口角度（60° 至 90°，預設 90°）。",
 };

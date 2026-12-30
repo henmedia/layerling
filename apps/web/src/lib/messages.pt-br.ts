@@ -10723,4 +10723,7 @@ export const MESSAGES_PT_BR: Partial<Record<MessageKey, string>> = {
   "bellEnd.limitHint": "Limitado a {max} para a bolsa e o cone de 45° caberem no trecho reto.",
   "bellEnd.minLengthHint": "Pelo menos {min} enquanto a bolsa estiver ativa.",
   "bellEnd.endBendLockedHint": "Desative a bolsa final antes de curvar o último segmento.",
+  "prop.pipeFittingCurvedBranch": "Ramal curvo",
+  "prop.pipeFittingCurvedBranchHint": "Curva o ramal suavemente a partir do tubo principal (T sanitário ou Y de curva longa) em vez de unir em linha reta.",
+  "prop.pipeFittingCurvedWyeAngleHint": "Ângulo de saída do ramal Y curvo (60° a 90°, padrão 90°).",
 };

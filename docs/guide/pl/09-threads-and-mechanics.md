@@ -155,6 +155,8 @@ Dla okrągłej rury z okrągłym otworem {{ui:prop.bellEnd}} poszerza początek,
 
 ![Kolanko o dwóch średnicach i trójnik Y o trzech średnicach na stole roboczym.](shot:pipe-fitting)
 
+W {{ui:pipeFitting.type.tee}} lub {{ui:pipeFitting.type.wye}} włączenie {{ui:prop.pipeFittingCurvedBranch}} płynnie wygina odgałęzienie z głównej rury zamiast prostego połączenia — jak trójnik sanitarny (wyjście pod 60° i łuk do 90°) lub długi łukowy trójnik Y (wyjście pod 45° i łuk do 60°–90°, domyślnie 90°). {{ui:prop.pipeFittingBendRadius}} reguluje wtedy łuk tak samo jak w kolanku.
+
 Koniec A stoi na dole na stole, B to wylot lub góra, a C to odgałęzienie. Dla {{ui:pipeFitting.connection.socket}} podaj **średnicę zewnętrzną** rury, a dla {{ui:pipeFitting.connection.spigot}} **średnicę wewnętrzną** rury lub złączki. Połączenie obu na kolanku daje kolanko kielichowo-króćcowe. {{ui:prop.pipeFittingClearance}} dodaje luz montażowy na stronę (początkowo zmierzony luz twojej drukarki), a {{ui:prop.pipeFittingWall}} ustawia wszędzie tę samą grubość ścianki.
 
 Drukuj pionowo na końcu A: trójnik Y pod kątem 45° drukuje się bez podpór, natomiast poziome ramię T i zewnętrzny łuk kolanka 90° wymagają podpór. Najpierw wydrukuj próbkę jednego końca. PLA mięknie przy gorącym wyciągu, a drukowane połączenia nie gwarantują szczelności na opary — zawsze sprawdzaj złącza i w razie potrzeby uszczelnij taśmą.

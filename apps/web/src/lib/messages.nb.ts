@@ -10717,4 +10717,7 @@ export const MESSAGES_NB: Partial<Record<MessageKey, string>> = {
   "bellEnd.limitHint": "Begrenset til {max} slik at muffen og 45°-kjeglen får plass i den rette lengden.",
   "bellEnd.minLengthHint": "Minst {min} mens muffen er aktiv.",
   "bellEnd.endBendLockedHint": "Slå av muffen i slutten før du bøyer det siste segmentet.",
+  "prop.pipeFittingCurvedBranch": "Buet gren",
+  "prop.pipeFittingCurvedBranchHint": "Buer grenen mykt ut fra hovedrøret (sanitær-T eller lang buet Y-gren) i stedet for rett tilkobling.",
+  "prop.pipeFittingCurvedWyeAngleHint": "Utløpsvinkel for den buede Y-grenen (60° til 90°, standard 90°).",
 };

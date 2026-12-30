@@ -829,14 +829,14 @@ export function specialFieldsForShape(
   }
   if (kind === "pipeFitting") {
     const plan = pipeFittingPlan(customization);
-    const angleBounds = pipeFittingAngleBounds(plan.type);
+    const angleBounds = pipeFittingAngleBounds(plan.type, plan.curvedBranch);
     const connOptions = PIPE_FITTING_CONNECTIONS.map((value) => ({ value, label: t(`pipeFitting.connection.${value}`) }));
     return [
       { type: "select", key: "pipeFittingType", label: t("prop.pipeFittingType"), defaultValue: DEFAULT_PIPE_FITTING_TYPE, options: PIPE_FITTING_TYPES.map((value) => ({ value, label: t(`pipeFitting.type.${value}`) })) },
       ...(plan.type !== "tee" ? [
         { type: "number" as const, key: "pipeFittingAngle" as const, label: t("prop.pipeFittingAngle"), defaultValue: angleBounds.fallback, min: angleBounds.min, max: angleBounds.max, step: 1, unit: "°" },
       ] : []),
-      ...(plan.type === "elbow" ? [
+      ...(plan.type === "elbow" || plan.curvedBranch ? [
         { type: "number" as const, key: "pipeFittingBendRadius" as const, label: t("prop.pipeFittingBendRadius"), defaultValue: plan.limits.defaultBendRadius, min: plan.limits.minBendRadius, max: plan.limits.maxBendRadius, step: 0.01, unit: "mm" },
       ] : []),
       { type: "select", key: "pipeFittingEndAConnection", label: t("prop.pipeFittingEndA"), defaultValue: DEFAULT_PIPE_FITTING_CONNECTION, options: connOptions },
