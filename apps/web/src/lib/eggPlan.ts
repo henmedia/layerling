@@ -725,6 +725,33 @@ export function eggBrokenCeilings(plan: EggPlan): { lower: { x: number; z: numbe
 }
 
 /**
+ * Why the pointed ceiling inside may still need supports: the egg is from before `eggV2` and keeps its flatter one, or it
+ * has no height for one of 45 degrees above the socket or the crack. Null where the ceiling prints without, and where there is none.
+ */
+export function eggCeilingNote(plan: EggPlan): "old" | "low" | null {
+  if (!plan.pointedCeiling) return null;
+  if (!plan.supportFree) return "old";
+  /** Whether going from `a` to `b` the hollow closes in flatter than 45 degrees. */
+  const flat = (a: { x: number; z: number }, b: { x: number; z: number }) => a.x - b.x > 1e-6 && Math.abs(b.z - a.z) < (a.x - b.x) * (1 - 1e-3);
+  if (plan.crack) {
+    const { lower, upper } = eggBrokenCeilings(plan);
+    const inside = eggInset(eggRound(plan), plan.wall);
+    const top = plan.holeRadius > 1e-9 ? eggRoundTop(inside, plan.holeRadius) : inside.seam + inside.upperAxis;
+    return (lower && flat(lower, { x: 0, z: plan.wall })) || (upper && flat(upper, { x: plan.holeRadius, z: top })) ? "low" : null;
+  }
+  const joint = plan.joint!;
+  for (const { start, pieces } of [eggLowerHollow(plan), eggUpperHollow(plan, joint.kind === "screw" ? joint.outer + EGG_RELIEF : joint.outer)]) {
+    let at = start;
+    for (const piece of pieces) {
+      const to = piece.kind === "line" ? piece : eggArcPoint(piece, piece.end);
+      if (piece.kind === "line" && flat(at, to)) return "low";
+      at = to;
+    }
+  }
+  return null;
+}
+
+/**
  * The lower half's hollow, from the neck's opening down (closed egg, z up): the bore through the neck, the 45 degree
  * cone out to the inner egg, and the inner egg down to its floor, a wall above the base.
  */

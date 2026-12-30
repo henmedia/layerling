@@ -820,11 +820,11 @@ layerling 里的每个零件都从一个形状开始。用这些形状，你可�
 - {{ui:eggParts.crack}}：一条槽沿锯齿线绕蛋一周，由{{ui:prop.eggCrackWidth}}和{{ui:prop.eggCrackDepth}}设定。{{ui:eggParts.broken}}：两片空心的蛋壳，锯齿状边缘彼此吻合，但没有固定它们的连接。在这两种情况下，{{ui:prop.eggTeeth}}、{{ui:prop.eggToothHeight}}和{{ui:prop.eggCrackAt}}都决定裂纹的形状。
 - 蛋会按其尺寸所需的边数绘制。关闭 {{ui:prop.sidesFollowSize}} 后，你可以自行设置 {{ui:prop.sides}}，范围为 32 到 512，每次增减 4；该值同时用于环绕方向和从下到上的方向。相互插接的两半不会比其尺寸所需的更粗糙，以保留它们之间的间隙。精确实体始终是圆的。
 
-两半或两片蛋壳并排放置，可直接打印；{{ui:inspector.separateParts}}会把它们变成两个对象。它们本来就是空心的，厚度由{{ui:prop.bentTubeWall}}设定。无论哪种形式，蛋都是精确实体，STEP 导出也会照此写出。整体的蛋可用{{ui:editor.tool.hollow}}做成空心；如果带有裂纹且壁{{ui:shell.direction.inward}}生长，它会随之变成三角网格。 {{ui:prop.eggPointedCeiling}} 默认开启，使内部收尖，圆形两端无需支撑即可打印；关闭后则为与外部相同的圆形空腔。
+两半或两片蛋壳并排放置，可直接打印；{{ui:inspector.separateParts}}会把它们变成两个对象。它们本来就是空心的，厚度由{{ui:prop.bentTubeWall}}设定。无论哪种形式，蛋都是精确实体，STEP 导出也会照此写出。整体的蛋可用{{ui:editor.tool.hollow}}做成空心；如果带有裂纹且壁{{ui:shell.direction.inward}}生长，它会随之变成三角网格。 {{ui:prop.eggPointedCeiling}} 默认开启，使内部收尖，圆形两端无需支撑即可打印；关闭后则为与外部相同的圆形空腔。又矮又宽的蛋容不下这么陡的顶，仍可能需要支撑，较早版本的蛋也一样。新的两半相接处，下半的边缘切成斜面，因此那里也无需支撑即可打印；合上后，蛋的那一圈会有一道细槽。
 
 ![前面是由两半旋合而成的蛋，后面是带锯齿状裂纹的整体蛋，旁边的设置中有宽度、高度、部分和最宽处。](shot:egg)
 
-在空心两半和破壳蛋形上，开启 {{ui:shell.openWall}} 会在两部分上切出贯通的沃罗诺伊镂空单元，同时保留接缝环、接口、铰链节、开启拨片、平底和穿绳孔为实体。{{ui:shell.openWallCell}}、{{ui:shell.openWallWeb}} 和 {{ui:shell.openWallShuffle}} 用于调整图案；{{ui:shell.openWallSupportFree}} 默认开启，会在打印方向上将每个单元顶部收尖以实现免支撑打印。开启 {{ui:shell.openWall}} 时会自动关闭 {{ui:prop.eggPointedCeiling}}，让壁厚一直到两端都保持均匀（随时可手动重新开启）。
+在空心两半和破壳蛋形上，开启 {{ui:shell.openWall}} 会在两部分上切出贯通的沃罗诺伊镂空单元，同时保留接缝环、接口、铰链节、开启拨片、平底和穿绳孔为实体。{{ui:shell.openWallCell}}、{{ui:shell.openWallWeb}} 和 {{ui:shell.openWallShuffle}} 用于调整图案；{{ui:shell.openWallSupportFree}} 默认开启，会在打印方向上将每个单元顶部收尖以实现免支撑打印。开启 {{ui:shell.openWall}} 时会自动关闭 {{ui:prop.eggPointedCeiling}}，让壁厚一直到两端都保持均匀（随时可手动重新开启；开启后靠近两端的内壁也无需支撑即可打印）。
 
 ![带铰链和沃罗诺伊镂空壁的蛋形，两半并排摆放随时可打印，右侧显示镂空壁设置。](shot:egg-open-wall)
 

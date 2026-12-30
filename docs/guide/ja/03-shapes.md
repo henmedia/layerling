@@ -820,11 +820,11 @@ Z方向に層として積み重ねたコピー（格子やリングの積み重�
 - {{ui:eggParts.crack}}：溝が卵のまわりをジグザグに一周します。{{ui:prop.eggCrackWidth}}と{{ui:prop.eggCrackDepth}}で調整します。{{ui:eggParts.broken}}：ギザギザの縁が互いにかみ合う、中空の 2 つの殻です。殻どうしを留める仕組みはありません。どちらの場合も、{{ui:prop.eggTeeth}}、{{ui:prop.eggToothHeight}}、{{ui:prop.eggCrackAt}}でひびの形が決まります。
 - 卵は大きさに応じた辺の数で描かれます。{{ui:prop.sidesFollowSize}}をオフにすると、{{ui:prop.sides}}を 32 から 512 まで 4 刻みで自分で設定できます。この値は周囲と下から上への両方に使われます。互いにはまり合う半分どうしは、間のすき間を保つため、大きさに必要な細かさより粗くはなりません。正確なボディは常に丸いままです。
 
-半分や殻は、すぐ印刷できるように横に並びます。{{ui:inspector.separateParts}}で 2 つのオブジェクトになります。どちらもすでに中空で、厚さは{{ui:prop.bentTubeWall}}で決まります。どの形でも卵は正確なボディで、STEP エクスポートでもそのように書き出されます。一体の卵は{{ui:editor.tool.hollow}}で中空にします。ひびがある卵で壁を{{ui:shell.direction.inward}}作ると、三角形のメッシュになります。 {{ui:prop.eggPointedCeiling}} は既定でオンになっており、内側が先端に向かってすぼまるため、丸い端をサポートなしでプリントできます。オフにすると外側と同じ丸い空洞になります。
+半分や殻は、すぐ印刷できるように横に並びます。{{ui:inspector.separateParts}}で 2 つのオブジェクトになります。どちらもすでに中空で、厚さは{{ui:prop.bentTubeWall}}で決まります。どの形でも卵は正確なボディで、STEP エクスポートでもそのように書き出されます。一体の卵は{{ui:editor.tool.hollow}}で中空にします。ひびがある卵で壁を{{ui:shell.direction.inward}}作ると、三角形のメッシュになります。 {{ui:prop.eggPointedCeiling}} は既定でオンになっており、内側が先端に向かってすぼまるため、丸い端をサポートなしでプリントできます。オフにすると外側と同じ丸い空洞になります。幅が広くて低い卵にはこれほど急な天井の余地がなく、サポートが必要になることがあります。以前のバージョンの卵も同じです。新しい卵では、合わせ目で下半分の縁が斜めに落としてあり、そこもサポートなしでプリントできます。閉じると、そこに細い溝が一周します。
 
 ![手前は、ねじで合わさる 2 つの半分からなる卵、その奥はギザギザのひびが入った一体の卵。横の設定には幅、高さ、パーツ、最も太い位置があります。](shot:egg)
 
-中空の半分と割れた殻では、{{ui:shell.openWall}} をオンにすると、合わせ目のリング・接合部・ヒンジのナックル・つまみ・平らな底・ひも穴を残したまま、両方の半分にボロノイの透かし穴が開きます。{{ui:shell.openWallCell}}、{{ui:shell.openWallWeb}}、{{ui:shell.openWallShuffle}} で模様を調整でき、{{ui:shell.openWallSupportFree}} は初期状態でオンになっていて印刷時の上向きにセルの頂点をとがらせるため、サポートなしで印刷できます。{{ui:shell.openWall}} をオンにすると、先端まで均一な壁厚になるよう {{ui:prop.eggPointedCeiling}} がオフになります（いつでもオンに戻せます）。
+中空の半分と割れた殻では、{{ui:shell.openWall}} をオンにすると、合わせ目のリング・接合部・ヒンジのナックル・つまみ・平らな底・ひも穴を残したまま、両方の半分にボロノイの透かし穴が開きます。{{ui:shell.openWallCell}}、{{ui:shell.openWallWeb}}、{{ui:shell.openWallShuffle}} で模様を調整でき、{{ui:shell.openWallSupportFree}} は初期状態でオンになっていて印刷時の上向きにセルの頂点をとがらせるため、サポートなしで印刷できます。{{ui:shell.openWall}} をオンにすると、先端まで均一な壁厚になるよう {{ui:prop.eggPointedCeiling}} がオフになります（いつでもオンに戻せます。オンにすると先端近くの内側もサポートなしでプリントできます）。
 
 ![ヒンジ付きでボロノイの透かし壁を持つ卵。2つの半分が印刷用に並び、右に設定が表示されています。](shot:egg-open-wall)
 

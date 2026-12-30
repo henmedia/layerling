@@ -977,7 +977,7 @@ import {
 import { eggOpenWallPlan } from "@/lib/eggOpenWall";
 import {
   DEFAULT_EGG_BEAD, EGG_HOLE_SHARE, EGG_OPEN_WALL_MAX_CELL, EGG_OPEN_WALL_MAX_CELLS, EGG_OPEN_WALL_MAX_SEED, EGG_OPEN_WALL_MAX_WEB, EGG_OPEN_WALL_MIN_CELL, EGG_OPEN_WALL_MIN_WEB, EGG_PARTS, MAX_EGG_BASE, MAX_EGG_HOLE, MAX_EGG_NECK, MAX_EGG_WALL, MAX_EGG_WIDEST, MIN_EGG_BEAD, MIN_EGG_HALVES_HEIGHT,
-  MIN_EGG_HALVES_WIDTH, MIN_EGG_HOLE, MIN_EGG_NECK, MIN_EGG_PITCH, MIN_EGG_SIZE, MIN_EGG_WALL, MIN_EGG_WIDEST, eggFootprint, eggHasHalves, eggLeastSides, eggNeckLimit, eggPlan, eggProportionPatch, eggSides, eggSize, eggWallLimit, normalizeEggSides, MAX_EGG_SIDES,
+  MIN_EGG_HALVES_WIDTH, MIN_EGG_HOLE, MIN_EGG_NECK, MIN_EGG_PITCH, MIN_EGG_SIZE, MIN_EGG_WALL, MIN_EGG_WIDEST, eggFootprint, eggHasHalves, eggLeastSides, eggNeckLimit, eggPlan, eggCeilingNote, eggProportionPatch, eggSides, eggSize, eggWallLimit, normalizeEggSides, MAX_EGG_SIDES,
   eggGapStart, eggOpenWallPatch, eggPartsPatch, normalizeEggBase, normalizeEggBead, normalizeEggGap, normalizeEggHole, normalizeEggNeck, normalizeEggOpenWallCell, normalizeEggOpenWallSeed, normalizeEggOpenWallWeb, normalizeEggParts, normalizeEggPitch, normalizeEggWall, normalizeEggWidest, type EggParts,
 } from "@/lib/eggPlan";
 import {
@@ -8448,6 +8448,7 @@ function getShapePropertiesWithAppLimits(
     const plan = eggPlan(shape);
     const { joint, crack } = plan;
     const inHalves = eggHasHalves(shape);
+    const ceilingNote = eggCeilingNote(plan);
     // As many sides as the size asks for, until the switch keeps a count of its own, as on a cylinder.
     const sidesFollow = shape.sides === undefined;
     const drawnSides = eggSides(shape);
@@ -8504,7 +8505,7 @@ function getShapePropertiesWithAppLimits(
       },
       ...(inHalves ? [
         { id: "eggWall", label: t("prop.bentTubeWall"), value: plan.wall, min: Math.min(MIN_EGG_WALL, eggWallLimit(plan)), max: Math.min(MAX_EGG_WALL, eggWallLimit(plan)), step: 0.1, hint: t("prop.eggWallHint"), onChange: (value: number) => applyEgg({ eggWall: normalizeEggWall(value) }) },
-        { type: "toggle" as const, id: "eggPointedCeiling", label: t("prop.eggPointedCeiling"), value: plan.pointedCeiling, hint: t("prop.eggPointedCeilingHint"), showHint: true, onChange: (value: boolean) => applyEgg({ eggPointedCeiling: value }) },
+        { type: "toggle" as const, id: "eggPointedCeiling", label: t("prop.eggPointedCeiling"), value: plan.pointedCeiling, hint: t("prop.eggPointedCeilingHint"), showHint: true, ...(ceilingNote ? { after: () => <p className="property-hint">{t(ceilingNote === "old" ? "prop.eggCeilingOldNote" : "prop.eggCeilingLowNote")}</p> } : {}), onChange: (value: boolean) => applyEgg({ eggPointedCeiling: value }) },
         ...(() => {
           const openWall = plan.openWall;
           const openWallState = openWall ? eggOpenWallPlan(plan) : null;
@@ -8575,7 +8576,7 @@ function getShapePropertiesWithAppLimits(
                 id: "eggOpenWallSupportFree",
                 label: t("shell.openWallSupportFree"),
                 value: openWall.supportFree,
-                hint: t("shell.openWallSupportFreeHint"),
+                hint: t("prop.eggOpenWallSupportFreeHint"),
                 onChange: (value: boolean) => applyEgg({ eggOpenWallSupportFree: value }),
               },
             ] : []),
