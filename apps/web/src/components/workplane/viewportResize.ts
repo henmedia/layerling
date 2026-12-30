@@ -1698,8 +1698,9 @@ export function resizeKeepingProportionsFromHeight(
     }
     if (isParametricPipeFitting(startShape)) {
       const minPf = pipeFittingSizedPatch(startShape, { width: MIN_SHAPE_SIZE, depth: MIN_SHAPE_SIZE, height: MIN_SHAPE_SIZE });
-      // Depth is fixed (outer diameter) and holds nothing back.
-      return Math.max((minPf.height ?? startShape.height) / startShape.height, (minPf.width ?? shapeWidth(startShape)) / shapeWidth(startShape));
+      // Depth is fixed (outer diameter) and holds nothing back; a coupler's width is fixed too.
+      const widthRatio = startShape.pipeFittingType === "coupler" ? 0 : (minPf.width ?? shapeWidth(startShape)) / shapeWidth(startShape);
+      return Math.max((minPf.height ?? startShape.height) / startShape.height, widthRatio);
     }
     if (isParametricThread(startShape)) {
       const minThread = threadFootprintPatch({ ...startShape, width: MIN_SHAPE_SIZE, depth: MIN_SHAPE_SIZE });
