@@ -527,6 +527,11 @@ export function showsInchFractions(workspace: { inchFormat?: WorkplaneWorkspaceS
   return workspace.inchFormat !== "decimal";
 }
 
+/** Whether the active workplane/sketch length unit currently formats inches as fractions. */
+export function currentShowsInchFractions() {
+  return showsInchFractions(lengthUnit);
+}
+
 /** Smallest positive distance (in mm) that does not format as zero in the active workspace length unit at `accuracy`. */
 export function currentZeroThresholdMm(
   accuracy: number,

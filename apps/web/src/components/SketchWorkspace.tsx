@@ -47,7 +47,7 @@ import { shownNumber, t, tPlural } from "@/lib/i18n";
 import { comboLabel } from "@/lib/keyNames";
 import { useLanguage } from "@/lib/useLanguage";
 import { useMovablePanel, type MovablePanelOptions } from "@/lib/useMovablePanel";
-import { currentLengthDisplayUnit, currentLengthUnitLabel, formatLengthMm, formatLengthWithUnit, lengthDisplayUnit, parseLengthMm, parseMeasurementInput, resolveLengthMm, setLengthUnit } from "@/lib/measurementUnits";
+import { currentLengthDisplayUnit, currentLengthUnitLabel, currentShowsInchFractions, formatLengthMm, formatLengthWithUnit, lengthDisplayUnit, parseLengthMm, parseMeasurementInput, resolveLengthMm, setLengthUnit } from "@/lib/measurementUnits";
 import { DEFAULT_SKETCH_EXTRUDE_HEIGHT, formatSketchExtrudeHeight, isSketchExtrudeHeight, MAX_SKETCH_EXTRUDE_HEIGHT, MIN_SKETCH_EXTRUDE_HEIGHT, parseSketchExtrudeHeightMm, type SketchExtrudeHeightWorkspace } from "@/lib/sketchExtrudeHeight";
 import { applySegmentDimension, SEGMENT_DIMENSION_CENTER } from "@/lib/sketchDimensions";
 import { applyCornerAngle, sketchCornerAt, type CornerTurn, type SketchCorner } from "@/lib/sketchAngles";
@@ -6340,7 +6340,7 @@ export function SketchImageRange({
         controlStep: whole ? 1 : isLength ? 0.1 / mmPerUnit : suffix === "°" ? 1 : displaySliderStep,
         explicitStep: whole ? 1 : suffix === "°" ? 1 : undefined,
         unit: isLength ? displayUnit : suffix || null,
-        inchFractions: false,
+        inchFractions: currentShowsInchFractions(),
         accuracy,
       });
       const effectiveModifiers = whole ? { shift: modifiers.shift, ctrl: false, alt: false } : modifiers;
