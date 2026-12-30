@@ -126,9 +126,11 @@ describe("Audit gp46-14: Self-crossing single outline detection in sketchFinishP
       fileURLToPath(new URL("../../apps/web/src/components/LayerlingEditor.tsx", import.meta.url)),
       "utf8",
     );
-    const anchor = editorSrc.indexOf("if (problems.ambiguous.length)");
+    // Only where the build failed: outlines that cross themselves are turned round an axis and inlaid all the same.
+    const anchor = editorSrc.indexOf("const markOpenEnds = (message: string) => {");
     expect(anchor).toBeGreaterThan(-1);
-    const snippet = editorSrc.slice(anchor, anchor + 600);
+    expect(editorSrc.split("status.sketchCrossings").length).toBe(2);
+    const snippet = editorSrc.slice(anchor, anchor + 800);
     expect(snippet).toContain("problems.crossings?.length");
     expect(snippet).toContain("setSketchOpenEnds({ profile: sketchProfile, points: problems.crossings })");
     expect(snippet).toContain("status.sketchCrossings");

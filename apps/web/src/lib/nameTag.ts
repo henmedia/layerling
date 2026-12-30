@@ -1,6 +1,6 @@
 import { curvedTextPatch, DEFAULT_TEXT_SIZE, displayTextOf, straightTextShapes, MAX_TEXT_SPACING, MIN_TEXT_SPACING, textBoxAroundLetters, textFitScale, textLayoutFont, textLetterBox, textLetterOffset, textSpacingOf, textTwoLinesOf } from "@/lib/textGeometry";
 import { MAX_LETTER_SIZE } from "@/lib/letterSizeLimits";
-import { customFontRevision, ensureJapaneseGlyphs, textFont } from "@/lib/textFonts";
+import { customFontRevision, ensureJapaneseGlyphs, textAsDrawn, textFont } from "@/lib/textFonts";
 import { DEFAULT_TEXT_LAYERS, MAX_TEXT_LAYERS, MAX_TEXT_LAYER_GROW, type TextLayer, type textLayersOf } from "@/lib/textLayers";
 import { boxWithLogo, textLogoBox, textLogoOf, textLogoSplit, TEXT_LOGO_GAP } from "@/lib/textLogo";
 import type { WorkplaneShape } from "@/types/layerling";
@@ -54,8 +54,8 @@ export function removeTextLayer(layers: readonly TextLayer[]): TextLayer[] {
 // at this font size, its outlines sampled with these curve segments, an empty text as a space.
 const LAYOUT_SIZE = 20;
 const curveSegmentsOf = (fontName: string) => (fontName === "Stencil" ? 1 : 8);
-const wordsOf = (shape: Pick<WorkplaneShape, "text">) => {
-  const words = (shape.text ?? "TEXT").normalize("NFC").trim() || " ";
+const wordsOf = (shape: Pick<WorkplaneShape, "text" | "font">) => {
+  const words = textAsDrawn(shape.text ?? "TEXT", shape.font ?? "Multilanguage").trim() || " ";
   ensureJapaneseGlyphs(words);
   return words;
 };

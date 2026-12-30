@@ -102,10 +102,12 @@ describe("Audit gp46-14: Honest kinematic interference check for involute intern
       expect(involuteGearPair(ring, pinion), `${alpha} deg ${zp}:${zr}`).toMatchObject({ pairMismatch: null, distance: zr - zp });
     }
 
-    // 30 deg very large ring where root clipping causes pinion tip to bottom out:
+    // 30 deg and a very large ring: its clipped roots leave the pinion's tips a hair too little room, less than counts.
     const clippedRing = makeRing("r", 68, 2, { gearPressureAngle: 30 });
     const clippedPinion = makePinion("p", 30, 2, 38, { gearPressureAngle: 30 });
-    expect(involuteGearPair(clippedRing, clippedPinion)).toMatchObject({ pairMismatch: "internalTeeth", distance: null });
+    expect(internalInvoluteDepth(clippedRing, clippedPinion, 2)).toBeGreaterThan(0);
+    expect(internalInvoluteDepth(clippedRing, clippedPinion, 2)).toBeLessThan(0.1);
+    expect(involuteGearPair(clippedRing, clippedPinion)).toMatchObject({ pairMismatch: null, distance: 38 });
   });
 
   it("accounts for backlash and pressure angle mismatch", () => {

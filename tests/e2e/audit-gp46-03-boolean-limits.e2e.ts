@@ -99,7 +99,7 @@ describe("Audit gp46-03: boolean operations at dimensional and touching limits",
     expect(resConsumed.consumed).toBe(true);
   });
 
-  it("cuts 0.01 mm thin box plates and 0.002..0.009 mm overlapping box holes instead of skipping them in boxedBooleanMeshShape", async () => {
+  it("cuts 0.01 mm thin box plates instead of skipping them in boxedBooleanMeshShape, and leaves grazed boxes alone", async () => {
     const thinPlate = mk({ kind: "box", x: 0, z: 0, width: 20, depth: 20, height: 0.01 });
     const boxHole = mk({ kind: "box", x: 0, z: 0, width: 6, depth: 6, height: 0.01, hole: true });
     const thinCut = await buildGroupedShapeFromSelection([thinPlate, boxHole], LIMIT);
@@ -114,14 +114,17 @@ describe("Audit gp46-03: boolean operations at dimensional and touching limits",
     expect(resBoxConsumed.group).toBeNull();
     expect(resBoxConsumed.consumed).toBe(true);
 
-    for (const eps of [0.002, 0.005, 0.009]) {
+    // A hole that only grazes a box leaves it as it was, so that a saved group is the same after a rebuild.
+    for (const eps of [0.0002, 0.005]) {
       const solid = mk({ kind: "box", x: 0, z: 0, width: 20, depth: 20, height: 20 });
-      const hole = mk({ kind: "box", x: 20 - eps, z: 0, width: 20, depth: 20, height: 20, hole: true });
-      const cut = await buildGroupedShapeFromSelection([solid, hole], LIMIT);
-      expect(cut.group).not.toBeNull();
-      const m = meshForShape(cut.group!);
-      expect(positionsBoundaryEdges(meshDataPositions(m)).length).toBe(0);
-      expect(meshVolume(m)).toBeCloseTo(8000 - eps * 20 * 20, 0);
+      const through = mk({ kind: "box", x: 0, z: 0, width: 6, depth: 6, height: 20, hole: true });
+      const grazing = mk({ kind: "box", x: 0, z: 0, elevation: 20 - eps, width: 6, depth: 6, height: 5, hole: true });
+      const aside = mk({ kind: "box", x: 60, z: 0, width: 20, depth: 20, height: 0.01 });
+      const plain = await buildGroupedShapeFromSelection([solid, through], LIMIT);
+      const cut = await buildGroupedShapeFromSelection([solid, through, grazing], LIMIT);
+      expect(meshForShape(cut.group!).faces.length).toBe(meshForShape(plain.group!).faces.length);
+      const withPlate = await buildGroupedShapeFromSelection([solid, aside, through], LIMIT);
+      expect(withPlate.group!.id).toMatch(/^grouped-boolean-/);
     }
 
     // Normal box cut (> 0.01 mm) keeps boxedBooleanMeshShape fast path unchanged

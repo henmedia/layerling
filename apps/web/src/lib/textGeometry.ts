@@ -4,7 +4,7 @@ import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js
 import { Font } from "three/examples/jsm/loaders/FontLoader.js";
 import { shapeText, textNeedsShaping } from "@/lib/arabicShaping";
 import { normalizeSketchStroke } from "@/lib/sketchStroke";
-import { customFontEntry, customFontRevision, ensureJapaneseGlyphs, textFont, textFontsLoaded } from "@/lib/textFonts";
+import { customFontEntry, customFontRevision, ensureJapaneseGlyphs, textAsDrawn, textFont, textFontsLoaded } from "@/lib/textFonts";
 import { isCustomFontId } from "@/lib/customFonts";
 import { MAX_TEXT_RADIUS, MIN_TEXT_RADIUS } from "@/lib/letterSizeLimits";
 import { shapeDepth, shapeWidth } from "@/lib/workplaneShapes";
@@ -29,8 +29,8 @@ function clamp(value: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, value));
 }
 
-function textOf(shape: Pick<WorkplaneShape, "text">) {
-  const text = (shape.text ?? "TEXT").normalize("NFC").trim() || " ";
+function textOf(shape: Pick<WorkplaneShape, "text" | "font">) {
+  const text = textAsDrawn(shape.text ?? "TEXT", shape.font ?? "Multilanguage").trim() || " ";
   // Kana or kanji: fetch the Japanese face if it is not here yet; the text is drawn again when it is.
   ensureJapaneseGlyphs(text);
   return text;

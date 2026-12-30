@@ -5806,22 +5806,13 @@ function boxedBooleanMeshShape(selection: WorkplaneShape[], groupChildren?: Work
   }
 
   const solidBoxes = solids.map(shapeAabb);
-  if (solidBoxes.some((box) => !positiveCuboid(box))) {
-    return null;
-  }
-  const rawCutters = holes.map(shapeAabb);
   const cutters = holes.map((hole) => shapeAabb(paddedCutterShape(hole)));
-  for (const solidBox of solidBoxes) {
-    for (let i = 0; i < cutters.length; i += 1) {
-      const raw = rawCutters[i];
-      const reaches =
-        Math.min(solidBox.maxX, raw.maxX) - Math.max(solidBox.minX, raw.minX) > 1e-4 &&
-        Math.min(solidBox.maxY, raw.maxY) - Math.max(solidBox.minY, raw.minY) > 1e-4 &&
-        Math.min(solidBox.maxZ, raw.maxZ) - Math.max(solidBox.minZ, raw.minZ) > 1e-4;
-      if (reaches && !cuboidsOverlap(solidBox, cutters[i])) {
-        return null;
-      }
-    }
+  // A box of 0.01 mm that a hole reaches: the cuboids below drop so thin a one whole, so the general cut takes it.
+  // One no hole reaches changes nothing, and a hole that only grazes a thicker box goes on leaving it alone, as saved groups do.
+  const reaches = (a: Cuboid, b: Cuboid) =>
+    Math.min(a.maxX, b.maxX) > Math.max(a.minX, b.minX) && Math.min(a.maxY, b.maxY) > Math.max(a.minY, b.minY) && Math.min(a.maxZ, b.maxZ) > Math.max(a.minZ, b.minZ);
+  if (solidBoxes.some((box) => !positiveCuboid(box) && cutters.some((cutter) => reaches(box, cutter)))) {
+    return null;
   }
   const cuboids = solidBoxes.flatMap((solidBox) => cutters.reduce<Cuboid[]>((parts, cutter) => parts.flatMap((part) => subtractCuboid(part, cutter)), [solidBox]));
   if (cuboids.length === 0) {

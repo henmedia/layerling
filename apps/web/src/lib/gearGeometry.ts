@@ -481,7 +481,7 @@ export function internalInvoluteDepth(ring: GearPairShape, pinion: GearPairShape
   const rf1 = pM.rootRadius;
   const ra2 = rM.rootRadius; // ring inner tip circle
   const rf2 = rM.tipRadius; // ring outer root circle
-  if (cd + ra1 > rf2 + 1e-6 || ra2 < cd - rf1 - 1e-6) return Infinity;
+  if (ra2 < cd - rf1 - 1e-6) return Infinity;
 
   const cosQ2 = clamp((ra2 * ra2 + cd * cd - ra1 * ra1) / (2 * cd * ra2), -1, 1);
   const q2 = Math.acos(cosQ2);
@@ -491,7 +491,8 @@ export function internalInvoluteDepth(ring: GearPairShape, pinion: GearPairShape
   const psi1 = involuteFlankHalfAngleAt(pM, ra1);
   const pitch1 = (2 * Math.PI) / pinionTeeth;
   const pitch2 = (2 * Math.PI) / ringTeeth;
-  let deepest = 0;
+  // Straight across the middle: the pinion's tips in the ring's roots, and the ring's tips in the pinion's.
+  let deepest = Math.max(0, cd + ra1 - rf2, cd + rf1 - ra2);
   const samples = 64;
 
   // Ring tip corners moving through the pinion's tooth space (catches ring tip inside base circle and involute root interference).

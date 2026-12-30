@@ -3,7 +3,7 @@ import { shapeText } from "@/lib/arabicShaping";
 import { sliceStartSafe } from "@/lib/exportNames";
 import { t } from "@/lib/i18n";
 import { freeManifold } from "@/lib/manifoldHandle";
-import { ensureJapaneseGlyphs, textFont } from "@/lib/textFonts";
+import { ensureJapaneseGlyphs, textAsDrawn, textFont } from "@/lib/textFonts";
 import type { TagBack } from "@/types/layerling";
 
 /**
@@ -46,7 +46,7 @@ const round = (value: number) => Math.round(value * 1000) / 1000;
 
 /** The back's lines as they are built: each line's ends trimmed, empty lines at the start and end dropped, at most MAX_BACK_LINES. */
 export function tagBackLines(text: string | undefined): string[] {
-  const lines = sliceStartSafe((text ?? "").normalize("NFC"), MAX_BACK_LENGTH).split(/\r?\n/).map((line) => line.trim());
+  const lines = sliceStartSafe(text ?? "", MAX_BACK_LENGTH).split(/\r?\n/).map((line) => line.trim());
   while (lines.length && !lines[0]) lines.shift();
   while (lines.length && !lines[lines.length - 1]) lines.pop();
   return lines.slice(0, MAX_BACK_LINES);
@@ -291,7 +291,7 @@ export function tagBackRegion(runtime: ManifoldToplevel, keep: (section: CrossSe
     if (!line) return;
     // Arabic and Hebrew shaped and turned round like the front's (displayTextOf): the mirroring below only turns the
     // letters for reading from the back, it does not put a right-to-left line in reading order.
-    const drawn = shapeText(line, (char) => Boolean(fontGlyphs[char]));
+    const drawn = shapeText(textAsDrawn(line, back.font), (char) => Boolean(fontGlyphs[char]));
     const glyphs = font.generateShapes(drawn, scale).map((glyph) => glyph.extractPoints(CURVE_SEGMENTS));
     let minX = Infinity;
     let maxX = -Infinity;

@@ -24,6 +24,13 @@ describe("audit gp46-05: decomposed NFD text normalizes to NFC across rendering,
     }
   });
 
+  it("leaves alone what the typeface draws as typed", () => {
+    // Script has the accents as characters of their own, and lacks some letters put together with them.
+    for (const text of ["café".normalize("NFD"), "o\u0328", "d\u0327"]) expect(displayTextOf({ text, font: "Script" })).toBe(text);
+    // The ohm sign has a drawing of its own beside the Greek letter.
+    for (const font of ["Multilanguage", "Rounded"]) expect(displayTextOf({ text: "\u2126 5", font })).toBe("\u2126 5");
+  });
+
   it("matches NFC in tagBackRegion, fontPreview, textCharacters, and Gridfinity labels", async () => {
     const runtime = await Module();
     runtime.setup();
@@ -42,7 +49,8 @@ describe("audit gp46-05: decomposed NFD text normalizes to NFC across rendering,
     }
 
     expect(fontPreview("Sans", "Café".normalize("NFD"))).toEqual(fontPreview("Sans", "Café"));
-    expect(textCharacters("Café".normalize("NFD"))).toEqual(textCharacters("Café"));
+    // A design keeps both forms: which one is drawn depends on what its font has.
+    for (const char of [...textCharacters("Café"), "\u0301"]) expect(textCharacters("Café".normalize("NFD")).has(char)).toBe(true);
 
     const gfBase = {
       kind: "gridfinity" as const,

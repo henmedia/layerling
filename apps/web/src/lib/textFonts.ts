@@ -512,3 +512,18 @@ export function onCustomFontsChanged(listener: () => void) {
     customFontListeners.delete(listener);
   };
 }
+
+/**
+ * A text whose accents came as characters of their own (pasted from a Mac or a PDF), put together where the typeface draws
+ * it only that way. A letter whose parts it has all of stays as typed, and so does a sign it has a drawing of its own for:
+ * those were drawn right before, in Script with accents of its own.
+ */
+export function textAsDrawn(text: string, fontName: string | undefined): string {
+  if (!loadedFonts || text.normalize("NFC") === text) return text;
+  const glyphs = (textFont(fontName).data as { glyphs?: Record<string, unknown> }).glyphs ?? {};
+  const missing = (part: string) => Array.from(part).filter((char) => !glyphs[char]).length;
+  return text.replace(/[^\p{M}]\p{M}*/gu, (cluster) => {
+    const composed = cluster.normalize("NFC");
+    return composed !== cluster && missing(composed) < missing(cluster) ? composed : cluster;
+  });
+}
