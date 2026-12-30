@@ -278,6 +278,35 @@ export function eggBodySolid(cad: OcctKernel, fields: EggFields, options?: Profi
   return withSolidHandles(cad, (own) => own(cad.transform(groovedEgg(cad, own, plan, options), Z_TO_Y_UP)));
 }
 
+/**
+ * Picks the single main solid after cutting an open wall: a single solid returns unchanged; if an extreme setting
+ * splits off microscopic numerical slivers (matching `eggGeometry.ts`'s `decompose()` drop), keeps the main solid
+ * while still rejecting a real split into multiple substantial pieces.
+ */
+export function openWallMainBody(
+  cad: Pick<OcctKernel, "isSolid" | "getSubShapes" | "getVolume">,
+  own: OwnShape,
+  shape: ShapeHandle,
+  what: string,
+): ShapeHandle {
+  const solids = cad.isSolid(shape) ? [shape] : cad.getSubShapes(shape, "solid").map(own);
+  if (solids.length === 1) return solids[0];
+  if (solids.length === 0) throw new Error(`The egg's ${what} came out as 0 solids`);
+  const measured = solids.map((solid) => {
+    const raw = cad.getVolume(solid);
+    return { solid, volume: Number.isFinite(raw) ? Math.abs(raw) : 0 };
+  });
+  let largest = measured[0];
+  for (let i = 1; i < measured.length; i += 1) {
+    if (measured[i].volume > largest.volume) largest = measured[i];
+  }
+  const otherVolume = measured.reduce((sum, entry) => (entry === largest ? sum : sum + entry.volume), 0);
+  if (!(largest.volume > 0) || otherVolume > Math.max(0.05, largest.volume * 1e-3)) {
+    throw new Error(`The egg's ${what} came out as ${solids.length} solids`);
+  }
+  return largest.solid;
+}
+
 /** Cuts one half's Voronoi cells out of its exact solid in a single compound boolean. */
 function cutOpenWallHalf(
   cad: OcctKernel,
@@ -295,7 +324,7 @@ function cutOpenWallHalf(
   });
   const cutter = own(cad.makeCompound(blocks));
   const cut = own(cad.cut(halfSolid, cutter));
-  const body = oneBody(cad, own, cut, what);
+  const body = openWallMainBody(cad, own, cut, what);
   const vol = cad.getVolume(body);
   if (!cad.isValid(body) || !(vol > 0) || !(vol < closedVol - 1e-3)) {
     throw new Error(`The egg's ${what} with open wall is not a valid solid`);
