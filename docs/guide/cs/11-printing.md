@@ -105,6 +105,7 @@ Papír neukáže odchylky vaší 3D tiskárny: plast se trochu smrští a otvory
 - **{{ui:printCheck.contact.title}}**: díl na podložce, jehož první vrstva je na jeho výšku velmi malá, například koule nebo kužel na špičce. Během tisku se může uvolnit. Upozornění přijde pod 0,5 mm² dosedací plochy, měřené 0,1 mm nad podložkou, na každý milimetr výšky: koule je vždy pod tím, krychle 10 mm má 10.
 - **{{ui:printCheck.overhang.title}}**: stejná čísla jako u **Zobrazit převisy**, s úhlem, který je tam nastavený.
 - **{{ui:printCheck.openMesh.title}}**: importovaná síť s otevřenými hranami nebo s hranami, které sdílejí tři a více ploch. Slicer pak musí hádat, kde je u takové sítě vnitřek.
+  Jsou-li otvory malé nebo jde o malé rovinné mezery, tlačítko {{ui:printCheck.openMesh.closeHoles}} je uzavře v jednom kroku zpět a ověří uzavření sítě; velké otvory zůstávají otevřené.
 
 ![Miska, jejíž pravá stěna má jen 0,6 mm: Zkontrolovat tisk ji obarví červeně a uvede ji v okně.](shot:print-check)
 

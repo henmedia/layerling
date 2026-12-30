@@ -105,6 +105,7 @@ Papiret viser ikke, hvordan din 3D-printer afviger: plasten krymper lidt, og hul
 - **{{ui:printCheck.contact.title}}**: en del på pladen, hvis første lag er meget lille i forhold til dens højde, som en kugle eller en kegle på spidsen. Den kan løsne sig under printet. Tjekket advarer under 0,5 mm² standflade, målt 0,1 mm over pladen, pr. millimeter højde: en kugle ligger altid under, en terning på 10 mm har 10.
 - **{{ui:printCheck.overhang.title}}**: de samme tal som **Vis overhæng**, med den vinkel der er sat der.
 - **{{ui:printCheck.openMesh.title}}**: et importeret mesh med åbne kanter, eller kanter som tre eller flere flader deler. Sliceren må så gætte, hvor indersiden er.
+  Hvor åbningerne er små eller små flade mellemrum, lukker {{ui:printCheck.openMesh.closeHoles}} dem i ét fortrydelsestrin og kontrollerer, at nettet er lukket; store åbninger forbliver åbne.
 
 ![En bakke, hvis højre væg kun er 0,6 mm tyk: Tjek print maler den rød og nævner den i vinduet.](shot:print-check)
 

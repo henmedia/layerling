@@ -105,6 +105,7 @@ Wat het papier niet laat zien, zijn de afwijkingen van je 3D-printer: het plasti
 - **{{ui:printCheck.contact.title}}**: een deel op de plaat waarvan de eerste laag erg klein is voor zijn hoogte, zoals een bol of een kegel op zijn punt. Het kan tijdens het printen loskomen. De controle waarschuwt onder 0,5 mm² standvlak, 0,1 mm boven de plaat gemeten, per millimeter hoogte: een bol zit daar altijd onder, een kubus van 10 mm heeft 10.
 - **{{ui:printCheck.overhang.title}}**: dezelfde getallen als bij **Overhang tonen**, met de hoek die daar is ingesteld.
 - **{{ui:printCheck.openMesh.title}}**: een geïmporteerde mesh met open randen, of randen waar drie of meer vlakken aan zitten. De slicer moet dan raden waar binnen is.
+  Wanneer de openingen klein zijn of kleine vlakke kieren zijn, sluit {{ui:printCheck.openMesh.closeHoles}} ze in één stap voor ongedaan maken en controleert daarna of het net gesloten is; grote openingen blijven open.
 
 ![Een bak waarvan de rechterwand maar 0,6 mm dik is: Print controleren kleurt hem rood en noemt hem in het venster.](shot:print-check)
 

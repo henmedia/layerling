@@ -105,6 +105,7 @@ Verktøyet {{ui:editor.tool.printCheck}}, ved siden av {{ui:editor.tool.clearanc
 - **{{ui:printCheck.contact.title}}**: en del på platen der det første laget er svært lite i forhold til høyden, for eksempel en kule eller en kjegle på spissen. Den kan løsne mens den skrives ut. Kontrollen varsler under 0,5 mm² kontaktflate, målt 0,1 mm over platen, per millimeter høyde: en kule ligger alltid under dette, mens en kube på 10 mm har 10.
 - **{{ui:printCheck.overhang.title}}**: de samme tallene som **Vis overheng**, med vinkelen som er stilt inn der.
 - **{{ui:printCheck.openMesh.title}}**: et importert nett med åpne kanter, eller kanter som deles av tre eller flere flater. På et slikt nett må sliceren gjette hva som er innsiden.
+  Der åpningene er små eller små flate glipper, lukker {{ui:printCheck.openMesh.closeHoles}} dem i ett angretrinn og kontrollerer at nettet er lukket; store åpninger forblir åpne.
 
 ![Et brett der høyre vegg bare er 0,6 mm tykk: Utskriftskontroll maler den rød og oppgir den i vinduet.](shot:print-check)
 

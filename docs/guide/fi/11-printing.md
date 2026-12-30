@@ -105,6 +105,7 @@ Ryhmän {{ui:editor.group.print}} työkalu {{ui:editor.tool.printCheck}}, joka s
 - **{{ui:printCheck.contact.title}}**: alustalla oleva osa, jonka ensimmäinen kerros on hyvin pieni sen korkeuteen nähden, kuten pallo tai kärjellään seisova kartio. Se voi irrota tulostuksen aikana. Tarkistus varoittaa, jos 0,1 mm alustan yläpuolelta mitattu kosketuspinta-ala on alle 0,5 mm² korkeuden millimetriä kohti: pallo jää aina sen alle, kun taas 10 mm:n kuutiolla suhde on 10.
 - **{{ui:printCheck.overhang.title}}**: samat luvut kuin toiminnossa **Näytä ylitykset**, siellä asetetulla kulmalla.
 - **{{ui:printCheck.openMesh.title}}**: tuotu kolmioverkko, jossa on avoimia särmiä tai särmiä, jotka kolme tai useampi pinta jakaa. Viipalointiohjelman on arvattava, missä tällaisen verkon sisäpuoli on.
+  Kun aukot ovat pieniä tai pieniä tasaisia rakoja, {{ui:printCheck.openMesh.closeHoles}} sulkee ne yhdellä kumousaskeleella ja tarkistaa, että verkko on suljettu; suuret aukot pysyvät avoimina.
 
 ![Tarjotin, jonka oikea seinämä on vain 0,6 mm paksu: Tulostustarkistus maalaa sen punaiseksi ja nimeää sen ikkunassa.](shot:print-check)
 

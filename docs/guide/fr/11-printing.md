@@ -105,6 +105,7 @@ Le papier ne montre pas les écarts de votre imprimante 3D : le plastique rétr�
 - **{{ui:printCheck.contact.title}}** : une pièce sur le plateau dont la première couche est très petite pour sa hauteur, comme une sphère ou un cône sur sa pointe. Elle peut se décoller pendant l'impression. L'avertissement vient sous 0,5 mm² d'appui, mesuré à 0,1 mm au-dessus du plateau, par millimètre de hauteur : une sphère est toujours en dessous, un cube de 10 mm a 10.
 - **{{ui:printCheck.overhang.title}}** : les mêmes chiffres que **Afficher les surplombs**, avec l'angle réglé là.
 - **{{ui:printCheck.openMesh.title}}** : un maillage importé avec des arêtes ouvertes, ou des arêtes partagées par trois faces ou plus. Le trancheur doit alors deviner où est l'intérieur.
+  Lorsque les ouvertures sont petites ou de petits manques plans, {{ui:printCheck.openMesh.closeHoles}} les ferme en une seule étape d'annulation et vérifie que le maillage est fermé ; les grandes ouvertures restent ouvertes.
 
 ![Un bac dont la paroi droite ne fait que 0,6 mm : Vérifier l'impression la peint en rouge et la signale dans la fenêtre.](shot:print-check)
 

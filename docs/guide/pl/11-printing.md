@@ -105,6 +105,7 @@ Papier nie pokaże odchyłek drukarki 3D: plastik nieco się kurczy, a otwory wy
 - **{{ui:printCheck.contact.title}}**: część na płycie, której pierwsza warstwa jest bardzo mała jak na jej wysokość, na przykład kula albo stożek na czubku. Może się oderwać podczas drukowania. Ostrzeżenie pojawia się poniżej 0,5 mm² podstawy, mierzonej 0,1 mm nad płytą, na każdy milimetr wysokości: kula zawsze jest poniżej, sześcian 10 mm ma 10.
 - **{{ui:printCheck.overhang.title}}**: te same liczby co w **Pokaż nawisy**, z ustawionym tam kątem.
 - **{{ui:printCheck.openMesh.title}}**: zaimportowana siatka z otwartymi krawędziami albo z krawędziami, które dzielą trzy lub więcej ścian. Slicer musi wtedy zgadywać, gdzie jest wnętrze.
+  Gdy otwory są małe lub są niewielkimi płaskimi szczelinami, {{ui:printCheck.openMesh.closeHoles}} zamyka je w jednym kroku cofania i sprawdza, czy siatka jest zamknięta; duże otwory pozostają otwarte.
 
 ![Tacka, której prawa ścianka ma tylko 0,6 mm: Sprawdź wydruk maluje ją na czerwono i podaje w oknie.](shot:print-check)
 
