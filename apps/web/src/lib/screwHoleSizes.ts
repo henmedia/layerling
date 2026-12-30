@@ -6,8 +6,8 @@
  * - Shaft: the clearance hole to ISO 273, medium series.
  * - Counterbore: diameter to DIN 974-1 for socket head cap screws (ISO 4762); depth the head height (the screw's
  *   diameter) plus 0.4 mm, so the head sits a little below the face.
- * - Countersink: diameter to ISO 15065 at 90 degrees, for countersunk screws (ISO 10642, ISO 7046). M12, M16
- *   and M20 are wide enough for the ISO 10642 head's sharp edge (26.9, 33.6 and 40.3 mm); they were twice the thread.
+ * - Countersink: diameter to ISO 15065 at 90 degrees, for countersunk screws (ISO 10642, ISO 7046). M12, M14, M16
+ *   and M20 are wide enough for the ISO 10642 head's sharp edge (26.9, 30.8, 33.6 and 40.3 mm); they were twice the thread.
  * - M3.5 (Discussion #1908) has a countersink only: ISO 4762 has no socket head cap screw of that size, so there is no
  *   head a counterbore could follow.
  *
@@ -37,19 +37,27 @@ const SCREW_HOLE_ROWS: Record<MetricScrewHoleSize, ScrewHoleRow> = {
   M8: { diameter: 8, shaft: 9, counterbore: 15, countersink: 17.3 },
   M10: { diameter: 10, shaft: 11, counterbore: 18, countersink: 20 },
   M12: { diameter: 12, shaft: 13.5, counterbore: 20, countersink: 27.2 },
-  M14: { diameter: 14, shaft: 15.5, counterbore: 24, countersink: 28 },
+  M14: { diameter: 14, shaft: 15.5, counterbore: 24, countersink: 31.2 },
   M16: { diameter: 16, shaft: 17.5, counterbore: 26, countersink: 34 },
   M20: { diameter: 20, shaft: 22, counterbore: 33, countersink: 40.7 },
   M24: { diameter: 24, shaft: 26, counterbore: 40 },
-  M30: { diameter: 30, shaft: 33, counterbore: 48 },
+  M30: { diameter: 30, shaft: 33, counterbore: 50 },
 };
 
 /** The countersinks these sizes had before: a stored hole, hole pattern or washer with one still shows its size. */
-const FORMER_COUNTERSINKS: Partial<Record<ScrewHoleSize, number>> = { M12: 24, M16: 32, M20: 40 };
+const FORMER_COUNTERSINKS: Partial<Record<ScrewHoleSize, number>> = { M12: 24, M14: 28, M16: 32, M20: 40 };
+
+/** The counterbores these sizes had before: a stored hole or hole pattern with one still shows its size. */
+const FORMER_COUNTERBORES: Partial<Record<ScrewHoleSize, number>> = { M30: 48 };
 
 /** Whether a countersink this wide is the size's, as it is now or as it was before. */
 export function isCountersinkOf(size: ScrewHoleSize, width: number | undefined, current: number | undefined) {
   return width !== undefined && [current, FORMER_COUNTERSINKS[size]].some((head) => head !== undefined && Math.abs(width - head) < 0.005);
+}
+
+/** Whether a counterbore this wide is the size's, as it is now or as it was before. */
+export function isCounterboreOf(size: ScrewHoleSize, width: number | undefined, current: number | undefined) {
+  return width !== undefined && [current, FORMER_COUNTERBORES[size]].some((head) => head !== undefined && Math.abs(width - head) < 0.005);
 }
 
 /** Inch body and largest head diameter to ASME B18.6.1, in inches. */
@@ -163,7 +171,7 @@ export function screwHoleSizeFor(
   const near = (a: number, b: number | undefined) => b !== undefined && Math.abs(a - b) < 0.005;
   return screwHoleSizesFor(kind).find((size) => {
     const fields = screwHoleFields(kind, size, 0);
-    return (kind === "counterbore" ? near(hole.width, fields.width) : isCountersinkOf(size, hole.width, fields.width))
+    return (kind === "counterbore" ? isCounterboreOf(size, hole.width, fields.width) : isCountersinkOf(size, hole.width, fields.width))
       && near(hole.screwHoleShaft, fields.screwHoleShaft)
       && (kind === "counterbore" ? near(hole.screwHoleHeadDepth, fields.screwHoleHeadDepth) : near(hole.screwHoleAngle, fields.screwHoleAngle));
   }) ?? null;
