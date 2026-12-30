@@ -3587,6 +3587,7 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "inspector.pulleyThrustRingDiameterHint": "Diameter luar gelang tujah dalam had muka hujung.",
   "inspector.gearPairMismatch": "Gear ini tidak bersirat: modul {a} dan modul {b}. Tetapkan modul yang sama untuk kedua-duanya.",
   "inspector.gearPairHelixMismatch": "Gear ini tidak bersirat: giginya condong ke arah yang salah atau pada sudut yang berbeza. Gear heliks dan tulang hering luaran memerlukan sudut yang sama dengan tanda bertentangan; gear gelang memerlukan sudut yang sama seperti pinionnya.",
+  "inspector.gearPairPressureAngleMismatch": "Gear ini tidak bercantum: sudut tekanannya berbeza. Beri kedua-duanya sudut tekanan yang sama.",
   "inspector.gearPairInternal": "Gear gelang dan pinion: jarak pusat {distance} diperlukan supaya gigi bersirat. Jarak pusat sekarang ialah {current}.",
   "inspector.gearPairInternalTeeth": "Gear gelang dan pinion tidak bersirat dengan lancar: dengan gigi involut, pinion memerlukan sekurang-kurangnya 9 gigi dan gelang sekurang-kurangnya 8 gigi lebih banyak daripada pinion.",
   "inspector.gearPairFit": "Modul {module} membolehkan gear bersirat pada kedudukan sekarang.",

@@ -3587,6 +3587,7 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "inspector.pulleyThrustRingDiameterHint": "Uç yüz sınırları içinde baskı halkasının dış çapı.",
   "inspector.gearPairMismatch": "Bu dişliler birbirine geçmez: modül {a} ve modül {b}. İkisine de aynı modülü verin.",
   "inspector.gearPairHelixMismatch": "Bu dişliler birbirine geçmez: dişleri yanlış yöne veya farklı açılara eğimlidir. Dış helisel ve çavuş dişliler zıt işaretli eşit açılar gerektirir; iç dişli ise pinyonuyla aynı açıyı gerektirir.",
+  "inspector.gearPairPressureAngleMismatch": "Bu dişliler birbirine geçmez: kavrama açıları farklıdır. İkisine de aynı kavrama açısını verin.",
   "inspector.gearPairInternal": "İç dişli ve pinyon: birbirine geçmeleri için eksen mesafesi {distance}. Merkezleri şu an {current} uzakta.",
   "inspector.gearPairInternalTeeth": "İç dişli ve pinyon düzgün biçimde birbirine geçmez: evolvent dişlerde pinyon en az 9 diş, iç dişli ise pinyondan en az 8 diş daha fazla gerektirir.",
   "inspector.gearPairFit": "{module} modülle şimdi durdukları yerde birbirine geçerlerdi.",

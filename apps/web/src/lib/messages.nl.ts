@@ -3603,6 +3603,7 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "inspector.pulleyThrustRingDiameterHint": "Buitendiameter van de aanloopring binnen het kopvlak.",
   "inspector.gearPairMismatch": "Deze tandwielen grijpen niet in elkaar: module {a} en module {b}. Geef ze allebei dezelfde module.",
   "inspector.gearPairHelixMismatch": "Deze tandwielen grijpen niet in elkaar: hun tanden staan de verkeerde kant op of onder verschillende hoeken. Uitwendige schuine en visgraattandwielen hebben gelijke hoeken met tegengesteld teken nodig; een binnentandwiel dezelfde hoek als zijn rondsel.",
+  "inspector.gearPairPressureAngleMismatch": "Deze tandwielen grijpen niet in elkaar: ze hebben een verschillende aangrijpingshoek. Geef beide dezelfde aangrijpingshoek.",
   "inspector.gearPairInternal": "Binnentandwiel en rondsel: hartafstand {distance} om in elkaar te grijpen. Hun middelpunten liggen nu {current} uit elkaar.",
   "inspector.gearPairInternalTeeth": "Binnentandwiel en rondsel grijpen niet schoon in elkaar: bij evolvente tanden heeft het rondsel minstens 9 tanden nodig en het binnentandwiel minstens 8 tanden meer dan het rondsel.",
   "inspector.gearPairFit": "Met module {module} zouden ze grijpen waar ze nu staan.",

@@ -3595,6 +3595,7 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "inspector.pulleyThrustRingDiameterHint": "端面の範囲内でのスラストリング外径。",
   "inspector.gearPairMismatch": "これらの歯車はかみ合いません: モジュール {a} とモジュール {b} です。両方を同じモジュールにしてください。",
   "inspector.gearPairHelixMismatch": "これら2つの歯車はかみ合いません。歯のねじれ方向または角度が合っていないためです。外歯のはすば歯車ややまば歯車は同じ角度で逆符号にし、内歯車は内側のピニオンと同じ角度にしてください。",
+  "inspector.gearPairPressureAngleMismatch": "これらの歯車は噛み合いません：圧力角が異なります。両方に同じ圧力角を設定してください。",
   "inspector.gearPairInternal": "内歯車とピニオン: かみ合わせるには中心距離 {distance} が必要です。現在の中心間の距離は {current} です。",
   "inspector.gearPairInternalTeeth": "内歯車とピニオンはきれいにかみ合いません。インボリュート歯ではピニオンに9歯以上、内歯車にピニオンより8歯以上多い歯数が必要です。",
   "inspector.gearPairFit": "モジュール {module} なら、今の位置でかみ合います。",

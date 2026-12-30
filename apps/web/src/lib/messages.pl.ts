@@ -3858,6 +3858,7 @@ export const MESSAGES_PL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "inspector.pulleyThrustRingDiameterHint": "Średnica zewnętrzna pierścienia oporowego w obrębie powierzchni czołowej.",
   "inspector.gearPairMismatch": "Te koła się nie zazębiają: moduł {a} i moduł {b}. Nadaj obu ten sam moduł.",
   "inspector.gearPairHelixMismatch": "Te koła zębate nie zazębiają się: ich zęby są pochylone w złą stronę albo pod różnymi kątami. Zewnętrzne koła śrubowe i daszkowe wymagają równych kątów o przeciwnych znakach, a wieniec wewnętrzny takiego samego kąta jak zębnik.",
+  "inspector.gearPairPressureAngleMismatch": "Te koła zębate nie zazębiają się: mają różne kąty przyporu. Ustaw taki sam kąt przyporu w obu.",
   "inspector.gearPairInternal": "Wieniec zębaty i zębnik: aby się zazębiały, odległość osi musi wynosić {distance}. Teraz ich środki są oddalone o {current}.",
   "inspector.gearPairInternalTeeth": "Wieniec zębaty i zębnik nie zazębiają się czysto: przy zębach ewolwentowych zębnik potrzebuje co najmniej 9 zębów, a wieniec co najmniej o 8 zębów więcej niż zębnik.",
   "inspector.gearPairFit": "Z modułem {module} zazębiałyby się tam, gdzie stoją teraz.",

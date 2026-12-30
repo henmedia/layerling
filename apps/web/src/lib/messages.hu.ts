@@ -3593,6 +3593,7 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "inspector.pulleyThrustRingDiameterHint": "A támgyűrű külső átmérője a homlokfelületen belül.",
   "inspector.gearPairMismatch": "Ezek a fogaskerekek nem kapcsolódnak: az egyik modulja {a}, a másiké {b}. Adj meg mindkettőnek azonos modult.",
   "inspector.gearPairHelixMismatch": "Ez a két fogaskerék nem kapcsolódik: a fogak rossz irányba vagy eltérő szögben dőlnek. Két külső ferde vagy nyílfogazású kerékhez azonos nagyságú, ellentétes előjelű szög kell; belső fogazású keréknél ugyanaz a szög kell, mint a kiskeréknél.",
+  "inspector.gearPairPressureAngleMismatch": "Ezek a fogaskerekek nem kapcsolódnak: eltérő a kapcsolószögük. Adj mindkettőnek azonos kapcsolószöget.",
   "inspector.gearPairInternal": "Belső fogazású kerék és kiskerék: a kapcsolódáshoz {distance} tengelytávolság kell. A középpontjaik most {current} távolságra vannak egymástól.",
   "inspector.gearPairInternalTeeth": "A belső fogazású kerék és a kiskerék nem kapcsolódik tisztán: evolvens fogaknál a kiskerékhez legalább 9 fog, a gyűrűhöz pedig legalább 8 foggal több kell.",
   "inspector.gearPairFit": "{module} modullal ott kapcsolódnának, ahol most állnak.",

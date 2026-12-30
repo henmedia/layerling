@@ -19859,7 +19859,9 @@ export function SelectionInspector({
                 ? t("inspector.gearPairWormHandMismatch")
                 : gearPair.wormMismatch === "diameterFactor"
                   ? t("inspector.gearPairWormFactorMismatch")
-                  : gearPair.pairMismatch === "helix"
+                  : gearPair.wormMismatch === "pressureAngle" || gearPair.pairMismatch === "pressureAngle"
+                    ? t("inspector.gearPairPressureAngleMismatch")
+                    : gearPair.pairMismatch === "helix"
                     ? t("inspector.gearPairHelixMismatch")
                     : gearPair.pairMismatch === "internalTeeth"
                       ? t("inspector.gearPairInternalTeeth")

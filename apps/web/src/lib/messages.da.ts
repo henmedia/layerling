@@ -4320,6 +4320,7 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "inspector.gearPair": "Tandhjulspar: centerafstand {distance} for at gribe. Deres centre er {current} fra hinanden nu.",
   "inspector.gearPairMismatch": "Disse tandhjul griber ikke: modul {a} og modul {b}. Giv dem begge det samme modul.",
   "inspector.gearPairHelixMismatch": "Disse tandhjul griber ikke i hinanden: deres tænder hælder forkert eller i forskellige vinkler. Udvendige skrå- og sildebenshjul skal have samme vinkel med modsat fortegn; et indvendigt tandhjul skal have samme vinkel som sit drev.",
+  "inspector.gearPairPressureAngleMismatch": "Disse tandhjul går ikke i indgreb: de har forskellig trykvinkel. Giv begge samme trykvinkel.",
   "inspector.gearPairInternal": "Indvendigt tandhjul og drev: centerafstand {distance} for at gribe. Deres centre er {current} fra hinanden nu.",
   "inspector.gearPairInternalTeeth": "Indvendigt tandhjul og drev griber ikke rent i hinanden: med evolventtænder skal drevet have mindst 9 tænder og det indvendige tandhjul mindst 8 tænder flere end det.",
   "inspector.gearPairFit": "Med modul {module} ville de gribe, hvor de står nu.",

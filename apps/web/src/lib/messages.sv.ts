@@ -3676,6 +3676,7 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "inspector.pulleyThrustRingDiameterHint": "Ytterdiameter på anslagsringen inom ändytan.",
   "inspector.gearPairMismatch": "Dessa kugghjul passar inte ihop: modul {a} och modul {b}. Ge båda samma modul.",
   "inspector.gearPairHelixMismatch": "Dessa kugghjul griper inte i varandra: tänderna lutar åt fel håll eller i olika vinklar. Utvändiga sned- och pilkugghjul behöver lika stora vinklar med motsatta tecken; en kuggring behöver samma vinkel som sitt drev.",
+  "inspector.gearPairPressureAngleMismatch": "Dessa kugghjul går inte i ingrepp: de har olika ingreppsvinkel. Ge båda samma ingreppsvinkel.",
   "inspector.gearPairInternal": "Kuggring och drev: centrumavstånd {distance} för att de ska gripa i varandra. Deras centra är {current} från varandra nu.",
   "inspector.gearPairInternalTeeth": "Kuggring och drev griper inte in rent i varandra: med evolventkuggar behöver drevet minst 9 kuggar och kuggringen minst 8 kuggar fler än drevet.",
   "inspector.gearPairFit": "En modul på {module} skulle få dem att gripa i varandra där de står nu.",

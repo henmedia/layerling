@@ -361,10 +361,10 @@ export function involuteCentreDistance(module: number, teethA: number, teethB: n
 }
 
 type GearPairShape = Pick<WorkplaneShape, "kind" | "gearProfile" | "gearType" | "gearRim" | "teeth" | "size" | "width" | "depth" | "x" | "z" | "wormStarts" | "wormDiameterFactor" | "wormHand" | "wormThroated">
-  & Partial<Pick<WorkplaneShape, "height" | "elevation" | "rotation" | "rotationX" | "rotationZ" | "helixAngle" | "ringRackHelixAngle" | "ringRackHerringbone" | "mirrorX" | "mirrorY" | "mirrorZ">>;
+  & Partial<Pick<WorkplaneShape, "gearPressureAngle" | "height" | "elevation" | "rotation" | "rotationX" | "rotationZ" | "helixAngle" | "ringRackHelixAngle" | "ringRackHerringbone" | "mirrorX" | "mirrorY" | "mirrorZ">>;
 
-export type WormPairMismatch = "module" | "starts" | "hand" | "diameterFactor";
-export type GearPairMismatch = "module" | "helix" | "internalTeeth";
+export type WormPairMismatch = "module" | "starts" | "hand" | "diameterFactor" | "pressureAngle";
+export type GearPairMismatch = "module" | "helix" | "internalTeeth" | "pressureAngle";
 
 export type WormPairPose = {
   /** Worm axis lies horizontally (within ~2 deg) and the wheel stands upright. */
@@ -460,6 +460,8 @@ export function involuteGearPair(a: GearPairShape, b: GearPairShape) {
     const qWheel = normalizeWormDiameterFactor(wheel.wormDiameterFactor, startsWheel);
     const handWorm = seenWormHand(worm);
     const handWheel = seenWormHand(wheel);
+    const paWorm = normalizeGearPressureAngle(worm.gearPressureAngle);
+    const paWheel = normalizeGearPressureAngle(wheel.gearPressureAngle);
     const wheelTeeth = normalizeGearTeeth(wheel.teeth);
     const wormPose = wormPairPose(worm, wheel);
     let wormMismatch: WormPairMismatch | null = null;
@@ -467,7 +469,8 @@ export function involuteGearPair(a: GearPairShape, b: GearPairShape) {
     else if (startsWorm !== startsWheel) wormMismatch = "starts";
     else if (handWorm !== handWheel) wormMismatch = "hand";
     else if (Math.abs(qWorm - qWheel) > 1e-3) wormMismatch = "diameterFactor";
-    const sameParams = startsWorm === startsWheel && handWorm === handWheel && Math.abs(qWorm - qWheel) <= 1e-3;
+    else if (Math.abs(paWorm - paWheel) > 1e-3) wormMismatch = "pressureAngle";
+    const sameParams = startsWorm === startsWheel && handWorm === handWheel && Math.abs(qWorm - qWheel) <= 1e-3 && Math.abs(paWorm - paWheel) <= 1e-3;
     const fitModule = sameParams && current > 1e-6 ? (current * 2) / (qWorm + wheelTeeth) : null;
     if (wormMismatch) return { modules, current, distance: null, internal: false, fitModule, worm: true as const, wormMismatch, wormPose, pairMismatch: null as GearPairMismatch | null };
     return { modules, current, distance: wormCentreDistance(mWorm, qWorm, wheelTeeth, startsWorm), internal: false, fitModule, worm: true as const, wormMismatch: null, wormPose, pairMismatch: null as GearPairMismatch | null };
@@ -502,6 +505,14 @@ export function involuteGearPair(a: GearPairShape, b: GearPairShape) {
     || (internal ? Math.abs(slantA.angle - slantB.angle) > 0.05 : Math.abs(slantA.angle + slantB.angle) > 0.05)
   );
   if (helixMismatch) return { modules, current, distance: null, internal, fitModule: null, worm: false as const, wormMismatch: null, wormPose: null, pairMismatch: "helix" as GearPairMismatch | null };
+  // Mating involute gears need the same pressure angle so their base pitches match.
+  if (gearToothProfile(a) === "involute") {
+    const paA = normalizeGearPressureAngle(a.gearPressureAngle);
+    const paB = normalizeGearPressureAngle(b.gearPressureAngle);
+    if (Math.abs(paA - paB) > 1e-3) {
+      return { modules, current, distance: null, internal, fitModule: null, worm: false as const, wormMismatch: null, wormPose: null, pairMismatch: "pressureAngle" as GearPairMismatch | null };
+    }
+  }
   // The module both would need to mesh where their centres stand now (#645): centre distance x 2 / (teeth + teeth),
   // inside a ring gear / (ring teeth - pinion teeth). None while the centres sit on one another.
   const teethSpan = internal ? ring - pinion : teethA + teethB;
@@ -558,10 +569,13 @@ export function gearPairKeepPatches(fixed: GearResizeShape, other: GearResizeSha
     const wormDiameterFactor = normalizeWormDiameterFactor(fixed.wormDiameterFactor, wormStarts);
     const wantedSeenHand = seenWormHand(fixed);
     const wormHand: ThreadHand = gearMirroredOdd(other) ? (wantedSeenHand === "left" ? "right" : "left") : wantedSeenHand;
+    const fixedPA = normalizeGearPressureAngle(fixed.gearPressureAngle);
+    const otherPA = normalizeGearPressureAngle(other.gearPressureAngle);
+    const pressurePatch: Partial<WorkplaneShape> = Math.abs(fixedPA - otherPA) > 1e-3 ? { gearPressureAngle: fixedPA } : {};
     const fixedIsWheel = normalizeGearType(fixed.gearType) === "wormWheel";
     const wheel = fixedIsWheel ? fixed : other;
     const distance = wormCentreDistance(module, wormDiameterFactor, wheel.teeth, wormStarts);
-    const syncedOther = { ...other, wormStarts, wormDiameterFactor, wormHand };
+    const syncedOther = { ...other, wormStarts, wormDiameterFactor, wormHand, ...pressurePatch };
     const [resized] = gearPairFitPatches(syncedOther, syncedOther, module);
     const fixedHeight = fixed.height ?? (fixedIsWheel ? DEFAULT_WORM_WHEEL_HEIGHT : DEFAULT_WORM_LENGTH);
     const otherHeight = other.height ?? (fixedIsWheel ? DEFAULT_WORM_LENGTH : DEFAULT_WORM_WHEEL_HEIGHT);
@@ -585,6 +599,7 @@ export function gearPairKeepPatches(fixed: GearResizeShape, other: GearResizeSha
           id: other.id,
           patch: {
             ...resized.patch,
+            ...pressurePatch,
             wormStarts,
             wormDiameterFactor,
             wormHand,
@@ -620,6 +635,7 @@ export function gearPairKeepPatches(fixed: GearResizeShape, other: GearResizeSha
         id: other.id,
         patch: {
           ...resized.patch,
+          ...pressurePatch,
           wormStarts,
           wormDiameterFactor,
           wormHand,
@@ -639,11 +655,14 @@ export function gearPairKeepPatches(fixed: GearResizeShape, other: GearResizeSha
   const teethOther = normalizeGearTeeth(other.teeth);
   const [ring, pinion] = isRing(fixed) ? [teethFixed, teethOther] : [teethOther, teethFixed];
   const distance = pair.internal ? (module * Math.max(0, ring - pinion)) / 2 : involuteCentreDistance(module, teethFixed, teethOther);
+  const fixedPA = normalizeGearPressureAngle(fixed.gearPressureAngle);
+  const otherPA = normalizeGearPressureAngle(other.gearPressureAngle);
+  const pressurePatch: Partial<WorkplaneShape> = gearToothProfile(fixed) === "involute" && Math.abs(fixedPA - otherPA) > 1e-3 ? { gearPressureAngle: fixedPA } : {};
   const [resized] = gearPairFitPatches(other, other, module);
   return {
     module,
     distance,
-    patch: { id: other.id, patch: { ...resized.patch, x: fixed.x + spurUx * distance, z: fixed.z + spurUz * distance } },
+    patch: { id: other.id, patch: { ...resized.patch, ...pressurePatch, x: fixed.x + spurUx * distance, z: fixed.z + spurUz * distance } },
   };
 }
 

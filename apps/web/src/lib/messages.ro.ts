@@ -3754,6 +3754,7 @@ export const MESSAGES_RO: Partial<Record<MessageKey | PluralMessageKey, string>>
   "inspector.pulleyThrustRingDiameterHint": "Diametrul exterior al inelului în limitele feței.",
   "inspector.gearPairMismatch": "Aceste roți dințate nu se angrenează: modul {a} și modul {b}. Dă-le același modul.",
   "inspector.gearPairHelixMismatch": "Aceste roți dințate nu se angrenează: dinții sunt înclinați greșit sau la unghiuri diferite. Roțile exterioare elicoidale și în V au nevoie de unghiuri egale cu semne opuse; o coroană interioară are nevoie de același unghi ca pinionul ei.",
+  "inspector.gearPairPressureAngleMismatch": "Aceste roți dințate nu angrenează: au unghiuri de presiune diferite. Setează același unghi de presiune la ambele.",
   "inspector.gearPairInternal": "Coroană dințată și pinion: distanța dintre centre de {distance} pentru a se angrena. Acum centrele lor sunt la {current} unul de altul.",
   "inspector.gearPairInternalTeeth": "Coroana dințată și pinionul nu se angrenează curat: cu dinți în evolventă pinionul are nevoie de cel puțin 9 dinți, iar coroana de cel puțin 8 dinți mai mult decât pinionul.",
   "inspector.gearPairFit": "Un modul de {module} le-ar face să se angreneze în poziția în care se află acum.",
