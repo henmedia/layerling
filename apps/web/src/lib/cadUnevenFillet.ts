@@ -113,9 +113,7 @@ export function unevenFilletSolid(
     const filleted = own(cad.fillet(stretched, wanted, amount));
     check?.(stretched, wanted, filleted);
 
-    const stretchedVolume = cad.getVolume(stretched);
-    const filletedVolume = cad.getVolume(filleted);
-    const volume = filletedVolume / factor;
+    const volume = cad.getVolume(filleted) / factor;
     const changed = Math.abs(volume - cad.getVolume(solid));
     const sound = (body: ShapeHandle) => cad.isValid(body)
       && cad.subShapeCount(body, "solid") === 1
@@ -127,38 +125,14 @@ export function unevenFilletSolid(
       return solids[0];
     };
     try {
-      // Exact set-difference identity: vol(stretched) - vol(filleted) === vol(taken) - vol(filled).
-      // Pure outer fillets have empty `filled`; pure inner fillets have empty `taken`. Skipping the
-      // provably empty boolean cut avoids an expensive OCCT general-fuse pass with identical output.
-      const netRemoved = stretchedVolume - filletedVolume;
-      const emptyTol = Math.max(1e-6, 1e-6 * Math.abs(netRemoved));
       let body = solid;
-      if (netRemoved >= 0) {
-        const taken = own(cad.cut(stretched, filleted));
-        const hasTaken = cad.subShapeCount(taken, "solid") > 0;
-        if (hasTaken) body = own(cad.cut(body, own(cad.generalTransform(taken, back))));
-        const needFilled = !hasTaken || cad.getVolume(taken) - netRemoved > emptyTol;
-        if (needFilled) {
-          const filled = own(cad.cut(filleted, stretched));
-          if (cad.subShapeCount(filled, "solid") > 0) {
-            body = own(cad.fuse(body, own(cad.generalTransform(filled, back))));
-            // What was filled in ends level with the faces beside it: one face each, not two.
-            body = own(cad.unifySameDomain(body));
-          }
-        }
-      } else {
-        const filled = own(cad.cut(filleted, stretched));
-        const hasFilled = cad.subShapeCount(filled, "solid") > 0;
-        const needTaken = !hasFilled || cad.getVolume(filled) + netRemoved > emptyTol;
-        if (needTaken) {
-          const taken = own(cad.cut(stretched, filleted));
-          if (cad.subShapeCount(taken, "solid") > 0) body = own(cad.cut(body, own(cad.generalTransform(taken, back))));
-        }
-        if (hasFilled) {
-          body = own(cad.fuse(body, own(cad.generalTransform(filled, back))));
-          // What was filled in ends level with the faces beside it: one face each, not two.
-          body = own(cad.unifySameDomain(body));
-        }
+      const taken = own(cad.cut(stretched, filleted));
+      if (cad.subShapeCount(taken, "solid") > 0) body = own(cad.cut(body, own(cad.generalTransform(taken, back))));
+      const filled = own(cad.cut(filleted, stretched));
+      if (cad.subShapeCount(filled, "solid") > 0) {
+        body = own(cad.fuse(body, own(cad.generalTransform(filled, back))));
+        // What was filled in ends level with the faces beside it: one face each, not two.
+        body = own(cad.unifySameDomain(body));
       }
       if (body !== solid) {
         body = single(body);
