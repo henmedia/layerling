@@ -269,6 +269,27 @@
           "zh-tw": "使用 layerling 製作\n[下載聖誕場景 .lyl 檔案](/assets/announcements/christmas-2026.lyl)"
         }
       }
+    },
+    {
+      "id": "interview-makeorama-2026-12",
+      "from": "2026-12-30T00:00:00+01:00",
+      "until": "2027-01-20T00:00:00+01:00",
+      "languages": ["de"],
+      "title": {
+        "de": "Interview bei Make-o-Rama: Wie layerling den 3D-Druck verändern soll"
+      },
+      "text": {
+        "de": "Der YouTube-Kanal Make-o-Rama 3D Druck hat mich zum Interview eingeladen. Es geht um layerling: warum 3D-Modellieren nicht kompliziert sein muss und was ich damit vorhabe.\n\nDas Interview ist auf Deutsch.\n\nVielen Dank an Make-o-Rama für die Einladung!\n\n[Interview auf YouTube ansehen](https://youtu.be/c6T7z2Cu-Aw)"
+      },
+      "image": {
+        "src": "/assets/announcements/makeorama-interview.webp",
+        "href": "https://youtu.be/c6T7z2Cu-Aw",
+        "width": 960,
+        "height": 540,
+        "alt": {
+          "de": "Vorschaubild des Interviews auf dem Kanal Make-o-Rama 3D Druck"
+        }
+      }
     }
   ]
 }

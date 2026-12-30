@@ -8894,6 +8894,7 @@ function Dashboard({
               <UpdatePreview update={update} currentVersion={LYL_CREATED_WITH_VERSION} />
             </aside>
           ) : null}
+          {simpleMode ? null : announcements.extras.map((extra) => <AnnouncementCard key={extra.announcement.id} announcement={extra.announcement} dismissible={extra.dismissible} reveal={extra.reopened} onClose={extra.close} />)}
           {announcements.shown && !simpleMode ? <AnnouncementCard announcement={announcements.shown} dismissible={announcements.dismissible} reveal={announcements.reopened} onClose={announcements.close} /> : null}
           {welcome.hidden === false && !simpleMode ? (
             <DashboardWelcome open={(!hasProjects && !sharedTotal) || welcomeReopened} onHide={welcome.hide} />

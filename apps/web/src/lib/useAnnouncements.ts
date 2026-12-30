@@ -9,6 +9,7 @@ import {
   isDismissibleAt,
   type Announcement,
 } from "@/lib/announcements";
+import { useLanguage } from "@/lib/useLanguage";
 
 const CLOSED_KEY = "layerling.announcementsClosed";
 
@@ -47,13 +48,17 @@ function rememberClosed(ids: string[]) {
  * released copy then reads the live list from GitHub and takes that instead,
  * so the author can add or correct one without a release. While developing,
  * the built-in file is the one being edited, so it is not overruled.
+ * Those bound to languages (`languages`) come on top of that one, each with a
+ * card of its own, while the program speaks one of them.
  */
 export function useAnnouncements() {
   const [list, setList] = useState<Announcement[]>([]);
   const [closed, setClosed] = useState<string[]>([]);
   // Which one was opened again from the footer: another that comes up meanwhile was not.
   const [reopenedId, setReopenedId] = useState<string | null>(null);
+  const [reopenedExtras, setReopenedExtras] = useState<string[]>([]);
   const [now, setNow] = useState<number | null>(null);
+  const language = useLanguage();
 
   useEffect(() => {
     if (SWITCHED_OFF) return;
@@ -121,25 +126,48 @@ export function useAnnouncements() {
     };
   }, [list]);
 
-  const running = now === null ? [] : activeAnnouncements(list, now);
+  const all = now === null ? [] : activeAnnouncements(list, now);
+  const running = all.filter((entry) => !entry.languages);
+  const bound = all.filter((entry) => entry.languages?.includes(language));
+  const hidden = (entry: Announcement) => isDismissibleAt(entry, now ?? 0) && closed.includes(entry.id);
   // Of two that run at once the older one comes up when the newest has been hidden.
   const current = running.find((entry) => !(isDismissibleAt(entry, now ?? 0) && closed.includes(entry.id))) ?? running[0] ?? null;
   const dismissible = current !== null && now !== null && isDismissibleAt(current, now);
   const isClosed = current && dismissible ? closed.includes(current.id) : false;
   const reopened = current !== null && reopenedId === current.id;
 
+  const hide = useCallback((id: string) => {
+    if (closed.includes(id)) return;
+    // With what another tab has hidden since this page was opened.
+    const next = [...new Set([...readClosed(), ...closed, id])];
+    setClosed(next);
+    rememberClosed(next);
+  }, [closed]);
+
   const close = useCallback(() => {
     if (!current || !dismissible) return;
     setReopenedId(null);
-    if (closed.includes(current.id)) return;
-    // With what another tab has hidden since this page was opened.
-    const next = [...new Set([...readClosed(), ...closed, current.id])];
-    setClosed(next);
-    rememberClosed(next);
-  }, [closed, current, dismissible]);
+    hide(current.id);
+  }, [current, dismissible, hide]);
+
+  const extras = bound
+    .filter((entry) => !hidden(entry) || reopenedExtras.includes(entry.id))
+    .map((entry) => ({
+      announcement: entry,
+      dismissible: isDismissibleAt(entry, now ?? 0),
+      reopened: reopenedExtras.includes(entry.id),
+      close: () => {
+        setReopenedExtras((ids) => ids.filter((id) => id !== entry.id));
+        hide(entry.id);
+      },
+    }));
 
   const currentId = current?.id ?? null;
-  const reopen = useCallback(() => setReopenedId(currentId), [currentId]);
+  const hiddenExtras = bound.filter((entry) => hidden(entry) && !reopenedExtras.includes(entry.id)).map((entry) => entry.id);
+  const reopen = () => {
+    setReopenedId(currentId);
+    setReopenedExtras((ids) => [...ids, ...hiddenExtras]);
+  };
 
   return {
     /** The announcement to show now, or null. */
@@ -147,10 +175,12 @@ export function useAnnouncements() {
     /** Whether that one can be hidden by now. */
     dismissible,
     /** An announcement that is running but was closed here: the footer offers it again. */
-    closedButActive: Boolean(current && isClosed && !reopened),
+    closedButActive: Boolean(current && isClosed && !reopened) || hiddenExtras.length > 0,
     /** Opened again from the footer: the card scrolls into view. */
     reopened,
     close,
     reopen,
+    /** Those for this language only, shown above the one of everyone. */
+    extras,
   };
 }

@@ -215,6 +215,7 @@ describe("the built-in announcements", async () => {
       const shape = (text: string) => whatsNewBlocks(text).map((block) => (block.kind === "list" ? block.items.length : 0));
       const links = (text: string) =>
         announcementInlines(text).flatMap((part) => (part.kind === "link" ? [part.href] : []));
+      // For one bound to languages this is the first of them.
       const english = announcement.text.en;
       for (const language of LANGUAGES) {
         const text = announcement.text[language];
