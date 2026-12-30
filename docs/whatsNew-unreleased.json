@@ -51,6 +51,21 @@
   },
   {
     "title": {
+      "en": "Change numbers with − and +",
+      "de": "Zahlen mit − und + ändern",
+      "da": "Ændr tal med − og +"
+    },
+    "body": {
+      "en": "The number fields in the properties can now have two buttons, − and +. A click changes a length by 0.1 mm. Hold a button and the value keeps going; one undo takes all of it back.\n\nIn simple mode the buttons are always there, which helps children and on a tablet. Otherwise switch on \"Step buttons at number fields\" in the settings under \"Measurement\".",
+      "de": "Die Zahlenfelder in den Eigenschaften können jetzt zwei Knöpfe haben, − und +. Ein Klick ändert eine Länge um 0,1 mm. Hältst du den Knopf gedrückt, zählt der Wert weiter; einmal Rückgängig nimmt alles davon zurück.\n\nIm einfachen Modus sind die Knöpfe immer da, das hilft Kindern und auf dem Tablet. Sonst schaltest du „Schritt-Knöpfe an Zahlenfeldern“ in den Einstellungen unter „Maße“ ein.",
+      "da": "Talfelterne i egenskaberne kan nu have to knapper, − og +. Et klik ændrer en længde med 0,1 mm. Hold en knap nede, så tæller værdien videre; én fortryd tager det hele tilbage.\n\nI enkel tilstand er knapperne der altid, hvilket hjælper børn og på en tablet. Ellers slår du \"Trinknapper ved talfelter\" til i indstillingerne under \"Mål\"."
+    },
+    "guide": {
+      "chapter": "shapes"
+    }
+  },
+  {
+    "title": {
       "en": "Help cards for many more tools, all shapes and the settings",
       "de": "Hilfekarten für viele weitere Werkzeuge, alle Formen und die Einstellungen",
       "da": "Hjælpekort til mange flere værktøjer, alle former og indstillingerne"
