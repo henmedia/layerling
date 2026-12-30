@@ -766,7 +766,7 @@ import { boundsForShapes, meshAabb } from "@/lib/editorMeshCore";
 import { drawnWithManifold, madeToKeep, manifoldFaults, manifoldRevision, measuredForView } from "@/lib/manifoldHandle";
 import { undersideOffsetFromBox } from "@/lib/positionUnderside";
 import { MAX_BUILD_PLATES, plateMiddleOfShapes, plateOffsetOfShape, plateOffsetZOfShape } from "@/lib/buildPlates";
-import { isNonSolidShape, normalizeGroupResize, resizedShapeSize, shapeDepth, shapeHasExtrudeDeform, shapeHasTaper, shapeLocalOffset, shapeOverallFootprintDimensions, shapeSupportsTaper, shapeTaperDimensions, shapeWidth, shapeWithParametricSource } from "@/lib/workplaneShapes";
+import { cleanRotationDegrees, isNonSolidShape, normalizeGroupResize, resizedShapeSize, shapeDepth, shapeHasExtrudeDeform, shapeHasTaper, shapeLocalOffset, shapeOverallFootprintDimensions, shapeSupportsTaper, shapeTaperDimensions, shapeWidth, shapeWithParametricSource } from "@/lib/workplaneShapes";
 import { shapeBeforeEdgeTreatments, tubeBeforeEdgeTreatments } from "@/lib/edgeTreatmentHistory";
 import { edgeHistoryLabel } from "@/lib/edgeHistoryLabel";
 import { MAX_SKETCH_REVOLVE_TURNS, normalizeSketchRevolveSettings } from "@/lib/sketchRevolve";
@@ -11893,15 +11893,21 @@ export function ShapeInspector({
   // The body's turn about X, Y and Z, as it is drawn. A new angle turns it
   // about its centre, or about its own pivot if it has one.
   const turnTo = (patch: Pick<Partial<WorkplaneShape>, "rotation" | "rotationX" | "rotationZ">) => {
+    // Clean the typed angles first so the pivot compensation matches the exact angles stored by cleanShapePatch.
+    const cleaned: Pick<Partial<WorkplaneShape>, "rotation" | "rotationX" | "rotationZ"> = {
+      ...(patch.rotation !== undefined ? { rotation: cleanRotationDegrees(patch.rotation) } : {}),
+      ...(patch.rotationX !== undefined ? { rotationX: cleanRotationDegrees(patch.rotationX) } : {}),
+      ...(patch.rotationZ !== undefined ? { rotationZ: cleanRotationDegrees(patch.rotationZ) } : {}),
+    };
     const before = shapePivotWorld(shape);
-    const turned = { ...shape, ...patch };
+    const turned = { ...shape, ...cleaned };
     const after = shapePivotWorld(turned);
     if (!before || !after) {
-      onUpdate(patch);
+      onUpdate(cleaned);
       return;
     }
     onUpdate({
-      ...patch,
+      ...cleaned,
       x: shape.x + before.x - after.x,
       z: shape.z + before.z - after.z,
       elevation: (shape.elevation ?? 0) + before.y - after.y,
