@@ -7529,13 +7529,14 @@ export function LayerlingEditor({
       // A step that changes the build plates with the bodies carries what it did to them, for Undo (Antigravity round 24).
       const changed = appendHistoryEntry(withHistoryPlateChange(editorHistoryEntry(canonicalNext, validSelection, nextNotes, placementWorkplaneRef.current), plateChange), replaceCurrent);
       if (cancelShapes) interactionCancelRef.current = { shapes: cancelShapes, step: changed ? historyRef.current[historyIndexRef.current] : interactionCancelRef.current?.step };
+      const poppedToBefore = replaceCurrent && historyIndexRef.current < currentIndex;
       if (keyRunKey !== undefined) {
-        // Only a step the keys just made can be replaced by the next press.
+        // Only a step the keys just made can be replaced by the next press; returning to the prior state ends the run.
         const newest = historyRef.current[historyIndexRef.current];
-        keyRunRef.current = changed && newest ? { key: keyRunKey, at: now, entry: newest } : changed ? null : keyRunRef.current;
+        keyRunRef.current = changed && newest && !poppedToBefore ? { key: keyRunKey, at: now, entry: newest } : changed ? null : keyRunRef.current;
       } else if (amendNewest && changed && keyRunRef.current?.entry === previousNewest) {
         const newest = historyRef.current[historyIndexRef.current];
-        keyRunRef.current = newest ? { ...keyRunRef.current, entry: newest } : null;
+        keyRunRef.current = newest && !poppedToBefore ? { ...keyRunRef.current, entry: newest } : null;
       } else if (changed) {
         // Any other step breaks the key run; keeping the old entry would pin its whole scene in memory.
         keyRunRef.current = null;
