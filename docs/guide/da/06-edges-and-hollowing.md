@@ -102,6 +102,8 @@ Så længe værktøjsvinduet er åbent, vises formen allerede udhulet med det, d
 
 ![Udhulingsvinduet med vægtykkelse, en kontakt for hver side der forbliver åben, og de indvendige kanter.](shot:hollow-panel)
 
+Mens {{ui:editor.tool.hollow}}, {{ui:editor.tool.offset}} eller {{ui:editor.tool.deleteFace}} regner, forbliver {{ui:common.cancel}} og [[Esc]] aktive: de stopper beregningen med det samme og holder værktøjsvinduet åbent med dets indstillinger. Et andet tryk på {{ui:common.cancel}} eller [[Esc]] lukker vinduet.
+
 Med {{ui:shell.direction.inward}}, den indstilling værktøjet starter med, vokser væggene indad, og ydersiden forbliver som den er.
 
 Nogle legemer af trekanter, for eksempel en adapter eller et hylster om et tandhjul, er for meget for CAD-kernen. {{ui:editor.tool.hollow}} udhuler dem så niveau for niveau: det virker, så længe legemet har to flade ender og overalt imellem dem ét omrids uden huller. Væggene er ingen steder tyndere, end du har indstillet, og lidt tykkere, hvor siderne hælder. Kun disse to ender kan være åbne, og kun almindelige vægge indad virker på den måde. Det, som ingen af de to måder kan klare, for eksempel et net med fri form eller et legeme med overfladestruktur og én åben side, udhules på et gitter. Det giver almindelige vægge med afrundede indvendige kanter, og resultatet er et trekantsnet; en åben side kræver en plan flade.

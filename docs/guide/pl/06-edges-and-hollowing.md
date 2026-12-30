@@ -102,6 +102,8 @@ Dopóki okno narzędzia jest otwarte, bryła jest już pokazywana jako wydrążo
 
 ![Okno drążenia z grubością ścianki, przełącznikiem dla każdej strony, która zostaje otwarta, i krawędziami wewnętrznymi.](shot:hollow-panel)
 
+Podczas obliczeń {{ui:editor.tool.hollow}}, {{ui:editor.tool.offset}} lub {{ui:editor.tool.deleteFace}} przycisk {{ui:common.cancel}} i klawisz [[Esc]] pozostają aktywne: od razu przerywają obliczenia i zostawiają okno narzędzia otwarte z jego ustawieniami. Drugie użycie {{ui:common.cancel}} lub [[Esc]] zamyka okno.
+
 Przy {{ui:shell.direction.inward}}, ustawieniu początkowym, ścianki rosną do środka, a zewnętrzna strona zostaje bez zmian.
 
 Niektóre bryły z trójkątów, na przykład adapter albo otoczka wokół koła zębatego, to dla jądra CAD za dużo. {{ui:editor.tool.hollow}} drąży je wtedy poziom po poziomie: działa to, dopóki bryła ma dwa płaskie końce, a wszędzie między nimi jeden obrys bez otworów. Ścianki nigdzie nie są cieńsze, niż ustawisz, a trochę grubsze tam, gdzie boki są pochylone. Otwarte mogą pozostać tylko te dwa końce, a w ten sposób powstają tylko zwykłe ścianki do wewnątrz. To, czego nie da się zrobić żadnym z tych sposobów, na przykład siatka o swobodnym kształcie albo bryła z teksturą powierzchni i jednym otwartym bokiem, jest drążone na siatce punktów. Daje to zwykłe ścianki z zaokrąglonymi krawędziami wewnętrznymi, a wynikiem jest siatka trójkątów; otwarty bok wymaga płaskiej powierzchni.

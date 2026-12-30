@@ -102,6 +102,8 @@ Dokler je okno orodja odprto, je telo že prikazano izdolbeno s tem, kar si nast
 
 ![Okno Izdolbi z debelino stene, stikalom za vsako stran, ki ostane odprta, in notranjimi robovi.](shot:hollow-panel)
 
+Medtem ko {{ui:editor.tool.hollow}}, {{ui:editor.tool.offset}} ali {{ui:editor.tool.deleteFace}} računa, {{ui:common.cancel}} in [[Esc]] ostaneta na voljo: takoj ustavita izračun in pustita okno orodja odprto z nastavitvami. Drugi klik na {{ui:common.cancel}} ali [[Esc]] okno zapre.
+
 Z nastavitvijo {{ui:shell.direction.inward}}, s katero se orodje začne, stene rastejo navznoter, zunaj pa ostane vse, kot je.
 
 Nekatera telesa iz trikotnikov, na primer adapter ali ovoj okoli zobnika, so za jedro CAD preveč. {{ui:editor.tool.hollow}} jih tedaj izdolbe raven za ravnjo: to deluje, dokler ima telo dva ravna konca in povsod med njima en obris brez lukenj. Stene niso nikjer tanjše od nastavljenega in so malo debelejše tam, kjer so stranice nagnjene. Odprta lahko ostaneta samo ta dva konca in na ta način delujejo le navadne stene navznoter. Kar ne uspe na nobenega od teh dveh načinov, na primer mreža proste oblike ali telo s teksturo površine in eno odprto stranjo, se izdolbe na rastru. Nastanejo navadne stene z zaobljenimi notranjimi robovi, rezultat pa je mreža; odprta stran potrebuje ravno ploskev.

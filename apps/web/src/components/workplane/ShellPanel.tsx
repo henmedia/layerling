@@ -110,6 +110,7 @@ export function ShellPanel({
   onOpenWallChange,
   workspace,
   busy,
+  cancelDisabled = false,
   previewBusy = false,
   error,
   roundedEdgesHint,
@@ -205,6 +206,8 @@ export function ShellPanel({
   onOpenWallChange?: (value: ShellOpenWall | null) => void;
   workspace: WorkplaneWorkspaceSettings;
   busy: boolean;
+  /** True only while an uninterruptible page-thread fallback runs. */
+  cancelDisabled?: boolean;
   /** The preview is being built for the settings as they are now (Discussion #1811). */
   previewBusy?: boolean;
   error: string | null;
@@ -437,7 +440,7 @@ export function ShellPanel({
         </div>
         <div className="panel-header-actions">
           <GuideHelpLink section="hollowing" />
-          <button type="button" aria-label={t("shell.cancel")} disabled={busy} onClick={onCancel}><X size={20} /></button>
+          <button type="button" aria-label={t("shell.cancel")} disabled={cancelDisabled} onClick={onCancel}><X size={20} /></button>
         </div>
       </div>
 
@@ -1242,7 +1245,7 @@ export function ShellPanel({
       ) : null}
       {error ? <div className="edge-modifier-error" role="alert">{shellErrorMessage(error, roundedEdgesHint)} <NoticeHelpLink message={shellErrorMessage(error, roundedEdgesHint)} /></div> : busy ? <span className="shell-openings-summary" role="status"><LoaderCircle className="edge-modifier-spinner" size={15} />{t("shell.working")}</span> : previewBusy ? <span className="shell-openings-summary shell-preview-status" role="status"><LoaderCircle className="edge-modifier-spinner" size={15} />{t("edge.previewBusy")}</span> : null}
       <div className="edge-modifier-footer">
-        <button type="button" className="secondary" disabled={busy} onClick={onCancel}>{t("common.cancel")}</button>
+        <button type="button" className="secondary" disabled={cancelDisabled} onClick={onCancel}>{t("common.cancel")}</button>
         <button type="button" className="primary" disabled={busy} onClick={onApply}>
           {busy ? <LoaderCircle className="edge-modifier-spinner" size={17} /> : <Check size={17} />}
           {busy ? t("shell.working") : t("shell.apply")}

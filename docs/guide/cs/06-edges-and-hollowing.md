@@ -102,6 +102,8 @@ Dokud je okno nástroje otevřené, těleso se už zobrazuje vydutě podle toho,
 
 ![Okno pro vytvoření dutiny: tloušťka stěny, otevřené strany a nastavení vnitřních hran.](shot:hollow-panel)
 
+Během výpočtu {{ui:editor.tool.hollow}}, {{ui:editor.tool.offset}} nebo {{ui:editor.tool.deleteFace}} zůstávají {{ui:common.cancel}} a [[Esc]] funkční: okamžitě zastaví výpočet a okno nástroje zůstane otevřené s původním nastavením. Druhé stisknutí {{ui:common.cancel}} nebo [[Esc]] okno zavře.
+
 S nastavením {{ui:shell.direction.inward}}, se kterým nástroj začíná, rostou stěny směrem dovnitř a vnější povrch zůstává zachovaný.
 
 Některá tělesa z trojúhelníků, například adaptér nebo obal kolem ozubeného kola, jsou na jádro CAD příliš. {{ui:editor.tool.hollow}} je pak vydlabe úroveň po úrovni: funguje to, pokud má těleso dva rovné konce a všude mezi nimi jeden obrys bez děr. Stěny nejsou nikde tenčí, než nastavíte, a o něco tlustší tam, kde jsou boky šikmé. Otevřené mohou zůstat jen tyto dva konce a tímto způsobem jdou jen obyčejné stěny směrem dovnitř. Co nejde ani jedním z těchto způsobů, například síť volného tvaru nebo těleso s texturou povrchu a jednou otevřenou stranou, se vydlabe na mřížce. Vzniknou obyčejné stěny se zaoblenými vnitřními hranami a výsledkem je síť; otevřená strana potřebuje rovnou plochu.
