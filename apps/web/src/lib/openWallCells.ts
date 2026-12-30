@@ -345,6 +345,11 @@ export function openWallCells(
       if (faces.length === 0) break;
     }
     if (faces.length === 0) continue;
+    if (!options?.depthAt) {
+      // Keep 1.219.0's clip order (depth before rims) so hollowed bodies built with shellOpenWall stay bit-identical.
+      if (length(seed.normal) > 0.5) faces = clipConvex(faces, scaled(seed.normal, -1), dot(scaled(seed.normal, -1), seed.point) + depth);
+      if (faces.length === 0) continue;
+    }
     for (const [normal, offset] of rims) {
       if (faces.length === 0) break;
       faces = clipConvex(faces, normal, offset - settings.web);
@@ -360,11 +365,13 @@ export function openWallCells(
       faces = clipConvex(faces, seed.normal, dot(seed.normal, seed.point) + options.outerReach);
       if (faces.length === 0) continue;
     }
-    const cellDepth = options?.depthAt ? options.depthAt(seed, faces) : depth;
-    if (!(cellDepth > 0)) continue;
-    // No deeper than through the wall and a little more, so the far side of a small body stays whole.
-    if (length(seed.normal) > 0.5) faces = clipConvex(faces, scaled(seed.normal, -1), dot(scaled(seed.normal, -1), seed.point) + cellDepth);
-    if (faces.length === 0) continue;
+    if (options?.depthAt) {
+      const cellDepth = options.depthAt(seed, faces);
+      if (!(cellDepth > 0)) continue;
+      // No deeper than through the wall and a little more, so the far side of a small body stays whole.
+      if (length(seed.normal) > 0.5) faces = clipConvex(faces, scaled(seed.normal, -1), dot(scaled(seed.normal, -1), seed.point) + cellDepth);
+      if (faces.length === 0) continue;
+    }
     if (faces.length > 0 && settings.supportFree && length(seed.normal) > 0.5) {
       // The peak is measured on the part of the block inside the body, not on the part reaching out into the air.
       const inWall = clipConvex(faces, seed.normal, dot(seed.normal, seed.point));
