@@ -12,7 +12,7 @@ export type CutResultNews = Partial<Pick<Awaited<ReturnType<typeof buildGroupedS
 /** What is wrong with the body a cut made, in the words Group has for it, or undefined when nothing is. */
 export function cutResultWarning({ group, openGapEdges, mergeWarning }: CutResultNews) {
   if (!group) return undefined;
-  return openGapEdges ? t("status.cutLeftOpen", { count: openGapEdges }) : mergeWarning;
+  return openGapEdges ? tPlural(openGapEdges, "status.cutLeftOpenOne", "status.cutLeftOpen") : mergeWarning;
 }
 
 /** Two bodies cut in one step, as one result: gaps and closed holes counted together, the first one's warning before the second's. */

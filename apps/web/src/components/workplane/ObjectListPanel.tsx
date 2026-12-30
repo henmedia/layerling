@@ -450,7 +450,7 @@ export const ObjectListPanel = memo(function ObjectListPanel({
     if (shape.groupedShapes?.length) {
       // Says which it is even after a rename: a group (merged) or a bundle (parts stay what they are).
       const kindName = t(shape.groupOperation === "bundle" ? "shape.bundle" : "shape.group");
-      return `${kindName} · ${tPlural(withoutWaitingPart(shape).groupedShapes!.length, "outliner.children", "outliner.children")}`;
+      return `${kindName} · ${tPlural(withoutWaitingPart(shape).groupedShapes!.length, "outliner.childrenOne", "outliner.children")}`;
     }
     // A rounded, hollowed or imported body says whether the STEP export can write it exactly (#1237).
     if (shape.kind === "mesh") return t(meshWritesExactly(shape) ? "shape.exactBody" : "shape.mesh");

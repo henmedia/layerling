@@ -6272,8 +6272,8 @@ export default function Home() {
     const withVersions = (text: string) => (versionsNote ? `${text}${/[.!?。]$/.test(text) ? "" : "."} ${versionsNote}` : text);
     if (restoredCount === 0 && failed === 0 && notKept === 0 && alreadyThere + onServer > 0) {
       const base = alreadyThere === 0
-        ? t("notice.backupAllOnServer", { count: onServer, name: file.name })
-        : withVersions(appendNoticeSentence(t("notice.backupAllThere", { count: alreadyThere + onServer, name: file.name }), onServerNote.trim()));
+        ? tPlural(onServer, "notice.backupAllOnServerOne", "notice.backupAllOnServer", { name: file.name })
+        : withVersions(appendNoticeSentence(tPlural(alreadyThere + onServer, "notice.backupAllThereOne", "notice.backupAllThere", { name: file.name }), onServerNote.trim()));
       setDashboardNotice([base, shapesNote, serverNote].filter(Boolean).reduce(appendNoticeSentence, ""), Boolean(serverNote));
       return;
     }
@@ -6282,8 +6282,8 @@ export default function Home() {
       onServer > 0 ? t("notice.backupOnServerToo", { count: onServer }) : "",
     ].filter(Boolean).reduce(appendNoticeSentence, "");
     const restoredText = appendNoticeSentence(failed
-      ? tPlural(restoredCount, "notice.backupRestoredPartly", "notice.backupRestoredPartly", { failed, name: file.name })
-      : tPlural(restoredCount, "notice.backupRestored", "notice.backupRestored", { name: file.name }), skippedNote);
+      ? tPlural(restoredCount, "notice.backupRestoredPartlyOne", "notice.backupRestoredPartly", { failed, name: file.name })
+      : tPlural(restoredCount, "notice.backupRestoredOne", "notice.backupRestored", { name: file.name }), skippedNote);
     const emptyText = emptyInBackup.length
       ? t("notice.backupEmptyInBackup", { count: emptyInBackup.length, names: emptyInBackup.join("; ") })
       : "";
@@ -8495,7 +8495,7 @@ function Dashboard({
             {description ? (
               <span className="project-card-description-mark" aria-hidden="true"><FileText size={12} /></span>
             ) : null}
-            {formatUpdated(project.updatedAt, language)} - {tPlural(project.shapes, "dashboard.shapeCount", "dashboard.shapeCount")}
+            {formatUpdated(project.updatedAt, language)} - {tPlural(project.shapes, "dashboard.shapeCountOne", "dashboard.shapeCount")}
           </>
         ),
         popover: description ? (
@@ -9396,7 +9396,7 @@ function Dashboard({
                           {projectDescriptions.get(project.id) ? (
                             <span className="project-card-description-mark" aria-hidden="true"><FileText size={12} /></span>
                           ) : null}
-                          {formatUpdated(project.updatedAt, language)} - {tPlural(project.shapes, "dashboard.shapeCount", "dashboard.shapeCount")}
+                          {formatUpdated(project.updatedAt, language)} - {tPlural(project.shapes, "dashboard.shapeCountOne", "dashboard.shapeCount")}
                         </span>
                       </button>
                       {isBrowserFavorite(designFavorites, project.id) ? <FavoriteStarMark /> : null}

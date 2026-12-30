@@ -132,7 +132,7 @@ export function useEditorNotes({
         collapsed: true,
       }));
       setNotesVisible(true);
-      commitNotes([...notesRef.current, ...created], tPlural(created.length, "status.pointsAdded", "status.pointsAdded"));
+      commitNotes([...notesRef.current, ...created], tPlural(created.length, "status.pointsAddedOne", "status.pointsAdded"));
       return created.map((point) => point.id);
     },
     [commitNotes, flushPendingNoteCommit, notesRef, setNotesVisible, setNotice],
@@ -143,7 +143,7 @@ export function useEditorNotes({
     if (points.length === 0) return;
     flushPendingNoteCommit();
     freshEmptyNoteRef.current = null;
-    commitNotes(notesRef.current.filter((note) => note.kind !== "point"), tPlural(points.length, "status.pointsRemoved", "status.pointsRemoved"));
+    commitNotes(notesRef.current.filter((note) => note.kind !== "point"), tPlural(points.length, "status.pointsRemovedOne", "status.pointsRemoved"));
   }, [commitNotes, flushPendingNoteCommit, notesRef]);
 
   /**
