@@ -31,7 +31,7 @@ layerling 里的每个零件都从一个形状开始。用这些形状，你可�
 - **{{ui:library.section.systems}}：** {{ui:shape.gridfinity}} 收纳盒和底板、{{ui:shape.toolInsert}}、{{ui:shape.sbcBoard}}（一块按实际尺寸做的单板计算机，用来围绕它设计外壳）、{{ui:shape.fan}}（离心和轴流风扇，其螺丝孔和风口可以穿过墙壁）、{{ui:shape.vesaPlate75}}、{{ui:shape.energyChain}}，以及用来拼搭弹珠滑道的 {{ui:shape.marbleTrack}}。
 - **{{ui:library.section.wallSystem}}：** {{ui:shape.skadis}}、{{ui:shape.skadisBin}}、{{ui:shape.skadisCup}} 和 {{ui:shape.skadisBoard}}，用于槽为 5 × 15 mm、间距 40 mm 的洞洞板，以及 {{ui:shape.skadisRail}}、{{ui:shape.skadisRailPeg}}、{{ui:shape.skadisOpenGrid}}、{{ui:shape.skadisOpenGridSnap}}、{{ui:shape.skadisOpenGridConnector}}、{{ui:shape.skadisTClip}}、{{ui:shape.skadisTClipSeat}}、{{ui:shape.skadisJoiner}}、{{ui:shape.skadisEdgeJoiner}} 和 {{ui:shape.skadisSnapPeg}}，还有适用于任何墙面的 {{ui:shape.frenchCleat}}和{{ui:shape.shelfConnector}}。更多见[螺纹与机械件](chapter:threads-and-mechanics)。
 - **{{ui:library.section.lettering}}：** {{ui:shape.text}}，也可沿圆弧或自绘曲线排列，以及 {{ui:shape.braille}}、{{ui:shape.nameTag}}、{{ui:shape.iconTag}} 和 {{ui:shape.qrCode}}。更多见[文字](chapter:text)。
-- **{{ui:library.section.decorative}}：** {{ui:shape.star}}、{{ui:shape.heart}}、{{ui:shape.crescent}}、用于握持的 {{ui:shape.knurl}}、{{ui:shape.patties}}（一块用于镂空模板和印章的图案板），以及 {{ui:shape.pictureFrame}}。
+- **{{ui:library.section.decorative}}：** {{ui:shape.star}}、{{ui:shape.heart}}、{{ui:shape.crescent}}、用于握持的 {{ui:shape.knurl}}、{{ui:shape.patties}}（一块用于镂空模板和印章的图案板），以及 {{ui:shape.pictureFrame}}。{{ui:shape.lithophane}} 在光线透过时显出照片，{{ui:shape.lithophaneStand}} 让它稳稳立住。
 - **{{ui:library.section.helpers}}：** {{ui:shape.ruler}}，它只是测量工具，永远不会出现在导出文件中。
 - **{{ui:library.section.architecture}}：** {{ui:shape.archPart}}（提供九种风格，用于窗户、门、屋顶和招牌）、{{ui:shape.houseRoof}}、{{ui:shape.corrugatedSheet}}、{{ui:shape.windowFrame}}、{{ui:shape.cagedLadder}}、{{ui:shape.latticeTower}}、{{ui:shape.entryStairs}} 和 {{ui:shape.gratingPlatform}}。
 - **{{ui:library.section.bricks}}：** 采用常见凸点间距的扣合积木，各种尺寸都有： {{ui:brick.entry.plate}}、{{ui:brick.entry.tile}}、{{ui:brick.entry.jumper}}、{{ui:brick.entry.corner}}、{{ui:brick.entry.baseplate}}、{{ui:shape.brick}}、斜坡、{{ui:brick.entry.ridge}}、{{ui:brick.entry.round}}、{{ui:brick.entry.cone}}、{{ui:brick.entry.arch}}、{{ui:brick.entry.steps}}、{{ui:brick.entry.gutter}}、{{ui:brick.type.figure}}、{{ui:brick.type.movingFigure}}、{{ui:brick.entry.pinHole}}，以及大号和迷你积木。
@@ -211,6 +211,8 @@ layerling 里的每个零件都从一个形状开始。用这些形状，你可�
 | {{ui:shape.knurl}} | 带有直纹、交叉网纹或圆滑滚花沟槽的圆柱手柄，适合做旋钮和工具握柄，纹路在{{ui:prop.knurlPattern}}中选择。 |
 | {{ui:shape.patties}} | 布满蜂窝、网格、条纹或爱心等重复孔洞或凸起图案的板件，适合做模板、散热栅和印章。通过{{ui:prop.pattiesPattern}}和{{ui:prop.pattiesMode}}设定图案与凹凸方式。 |
 | {{ui:shape.pictureFrame}} | 带有背面卡槽、背板、桌面支架或壁挂孔的可打印相框，适用于照片和立体浮雕画（Lithophane）。 |
+| {{ui:shape.lithophane}} | 把照片做成薄板，光线透过时显出画面：平面、弧形、圆形灯，或有四个面的灯笼。{{ui:lithophane.load}} 可载入你自己的照片，卡片会立即显示亮灯时的样子。 |
+| {{ui:shape.lithophaneStand}} | 带插槽的条形底座，用来立住平面的透光浮雕；或者圆形、方形的灯底座，可放入 LED 茶蜡灯，或安装 E27、E14 灯座。 |
 
 **{{ui:library.section.helpers}}**
 
@@ -649,6 +651,22 @@ layerling 里的每个零件都从一个形状开始。用这些形状，你可�
 比打印平台大的相框：相框设置下方的 {{ui:pictureFrame.split}} 会以 {{ui:split.modeFit}} 打开 {{ui:editor.tool.split}}，把相框切成能放上平台、用连接件拼接的块。按钮上方的一行会说明相框能否整块放下，或会被切成几块。外缘平滑的相框是精确实体：支持倒圆、倒角和开孔，并可随 STEP 导出。带花纹外缘的相框会保持为网格，仍可分组、切割并导出为 STL 或 3MF。
 
 顶边中间只有一个挂孔时，只要打印平台还有余地，切口会稍微移到锁孔槽旁边，这样两块都能得到连接件，锁孔槽也保持完整。
+
+## 透光浮雕
+
+{{ui:shape.lithophane}} 把照片变成一块薄板，板的厚度随画面的明暗变化：对着光看，照片就会显现。它在库的 {{ui:library.section.decorative}} 中。它按打印时的方向竖直立着，在你选择自己的照片之前，显示的是一张示例图片。
+
+- **{{ui:lithophane.photoCard}}：** {{ui:lithophane.load}} 可打开 JPG、PNG 或 WebP 文件；也可以把文件拖到图片上。这张图片显示打印件亮灯时的样子，由厚度计算得出，因此在打印之前就能判断效果。它下方是 {{ui:lithophane.turn}}、{{ui:lithophane.mirror}} 和 {{ui:lithophane.invert}}，然后是 {{ui:lithophane.zoom}}、{{ui:lithophane.brightness}}、{{ui:lithophane.contrast}} 和 {{ui:lithophane.sharpness}}。照片被裁切时，拖动图片即可选择显示哪一部分。照片以灰度保存在设计里，长边最多 1024 个点，所以之后仍可更改一切。
+- **{{ui:lithophane.form}}：** {{ui:lithophane.form.flat}} 适合放在底座上、窗边或相框里。{{ui:lithophane.form.curved}} 能自己立住，{{ui:lithophane.angle}} 决定它弯过多少。{{ui:lithophane.form.lamp}} 绕成完整的一圈，{{ui:lithophane.form.lantern}} 有四个面，拐角是圆的。灯会多次显示照片，次数由 {{ui:lithophane.count}} 设定。{{ui:lithophane.seam}} 把照片隔开；为 0 时，照片之间柔和过渡。{{ui:lithophane.taper}} 让灯的顶部更窄或更宽。
+- **{{ui:lithophane.format}}：** 只要照片完整显示，宽度和高度就会互相跟随。列表里有常见的照片尺寸，可装进同一尺寸的 {{ui:shape.pictureFrame}}。比例不同时，照片会被裁切：{{ui:lithophane.wholePhoto}} 让照片重新完整显示；照片卡片上的 {{ui:lithophane.fit.whole}} 则保持尺寸不变，改为加宽边框。
+- **{{ui:lithophane.thicknessSection}}：** {{ui:lithophane.thinnest}} 对应照片中的白色，{{ui:lithophane.thickest}} 对应黑色。选择 {{ui:lithophane.tone.light}} 时，layerling 会选取合适的厚度，让亮灯后的画面看起来和照片一样。{{ui:lithophane.translucency}} 表示你的耗材能透过多少光：如果打印件的中间调比预览暗，就把它调低一点。
+- **{{ui:lithophane.glow}}** 让透光浮雕在 3D 视图中也显示亮灯时的样子。关闭它就能看到浮雕的起伏。
+
+{{ui:lithophane.addStand}}、{{ui:lithophane.addBase}} 和 {{ui:lithophane.addFrame}} 会在旁边放上相配的零件，可以直接打印。平面的透光浮雕会得到一个 {{ui:shape.lithophaneStand}}，插槽略微后倾；灯会得到一个底座，上面有卡住灯壁的凹槽，中间有放 LED 茶蜡灯的凹坑。在 {{ui:lithophaneStand.light}} 中可以改选 E27 或 E14 灯座；这时底座是空心的，后面留有电线出口，并且要倒过来打印。相框用旋转扣固定浮雕板，不用玻璃和背板。
+
+**打印：** 透光浮雕要竖着打印，不要平放：只有这样，明暗才会细腻，而不是一级一级的台阶。使用白色耗材、100 % 填充和不超过 0.12 mm 的层高，慢速打印，并加裙边。灯里只能用 LED 光源：蜡烛或发热的灯泡会使塑料熔化。
+
+照片的表面是由许多小三角形组成的网格；{{ui:lithophane.detail}} 决定它有多精细。你可以对它分组、切割，并导出为 STL 或 3MF。底座和相框是精确实体，可用于边缘工具和 STEP。
 
 ## 模型房屋的建筑部件
 

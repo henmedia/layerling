@@ -31,7 +31,7 @@ summary: คลังรูปทรง การกำหนดขนาดด�
 - **{{ui:library.section.systems}}:** กล่องและแผ่นฐาน {{ui:shape.gridfinity}}, {{ui:shape.toolInsert}}, {{ui:shape.sbcBoard}} ซึ่งเป็นบอร์ดคอมพิวเตอร์ขนาดจริงเพื่อใช้ออกแบบเคสครอบ, {{ui:shape.fan}} ทั้งพัดลมหอยโข่ง (radial blower) และพัดลมแกน (axial fan) ที่รูสกรูและช่องลมสามารถเจาะทะลุผนังได้, {{ui:shape.vesaPlate75}}, {{ui:shape.energyChain}} และ {{ui:shape.marbleTrack}} สำหรับต่อเป็นทางวิ่งลูกแก้ว
 - **{{ui:library.section.wallSystem}}:** {{ui:shape.skadis}}, {{ui:shape.skadisBin}}, {{ui:shape.skadisCup}} และ {{ui:shape.skadisBoard}} สำหรับแผ่นเพ็กบอร์ดที่มีร่อง 5 × 15 mm บนกริด 40 mm รวมถึง {{ui:shape.skadisRail}}, {{ui:shape.skadisRailPeg}}, {{ui:shape.skadisOpenGrid}}, {{ui:shape.skadisOpenGridSnap}}, {{ui:shape.skadisOpenGridConnector}}, {{ui:shape.skadisTClip}}, {{ui:shape.skadisTClipSeat}}, {{ui:shape.skadisJoiner}}, {{ui:shape.skadisEdgeJoiner}} และ {{ui:shape.skadisSnapPeg}} และ {{ui:shape.frenchCleat}} และ {{ui:shape.shelfConnector}} สำหรับผนังทุกแบบ อ่านเพิ่มเติมได้ใน [เกลียวและกลไก](chapter:threads-and-mechanics)
 - **{{ui:library.section.lettering}}:** {{ui:shape.text}} รวมถึงแบบโค้งตามส่วนโค้งวงกลมหรือเส้นโค้งของคุณเอง, {{ui:shape.braille}}, {{ui:shape.nameTag}}, {{ui:shape.iconTag}} และ {{ui:shape.qrCode}} อ่านเพิ่มเติมได้ใน [ข้อความ](chapter:text)
-- **{{ui:library.section.decorative}}:** {{ui:shape.star}}, {{ui:shape.heart}}, {{ui:shape.crescent}}, {{ui:shape.knurl}} สำหรับทำลวดลายกันลื่นที่ด้ามจับ {{ui:shape.patties}} แผ่นที่มีลวดลายสำหรับทำแผ่นฉลุลายและตราปั๊ม และ {{ui:shape.pictureFrame}}
+- **{{ui:library.section.decorative}}:** {{ui:shape.star}}, {{ui:shape.heart}}, {{ui:shape.crescent}}, {{ui:shape.knurl}} สำหรับทำลวดลายกันลื่นที่ด้ามจับ {{ui:shape.patties}} แผ่นที่มีลวดลายสำหรับทำแผ่นฉลุลายและตราปั๊ม และ {{ui:shape.pictureFrame}} {{ui:shape.lithophane}} จะแสดงรูปถ่ายเมื่อมีแสงส่องผ่าน และ {{ui:shape.lithophaneStand}} ช่วยยึดให้ตั้งอยู่ได้
 - **{{ui:library.section.helpers}}:** {{ui:shape.ruler}} ซึ่งเป็นเครื่องมือวัดเพียงอย่างเดียวและจะไม่ปรากฏในการส่งออกไฟล์
 - **{{ui:library.section.architecture}}:** {{ui:shape.archPart}} (ในเก้าสไตล์สำหรับหน้าต่าง ประตู หลังคา และป้าย), {{ui:shape.houseRoof}}, {{ui:shape.corrugatedSheet}}, {{ui:shape.windowFrame}}, {{ui:shape.cagedLadder}}, {{ui:shape.latticeTower}}, {{ui:shape.entryStairs}} และ {{ui:shape.gratingPlatform}}
 - **{{ui:library.section.bricks}}:** ตัวต่อแบบสวมเข้ากันที่ใช้ระยะปุ่มทั่วไป ในทุกขนาด: {{ui:brick.entry.plate}}, {{ui:brick.entry.tile}}, {{ui:brick.entry.jumper}}, {{ui:brick.entry.corner}}, {{ui:brick.entry.baseplate}}, {{ui:shape.brick}}, ตัวต่อลาด, {{ui:brick.entry.ridge}}, {{ui:brick.entry.round}}, {{ui:brick.entry.cone}}, {{ui:brick.entry.arch}}, {{ui:brick.entry.steps}}, {{ui:brick.entry.gutter}}, {{ui:brick.type.figure}}, {{ui:brick.type.movingFigure}}, {{ui:brick.entry.pinHole}} รวมถึงตัวต่อขนาดใหญ่และขนาดมินิ
@@ -211,6 +211,8 @@ summary: คลังรูปทรง การกำหนดขนาดด�
 | {{ui:shape.knurl}} | แท่งจับทรงกลมที่มีร่องกันลื่นแบบเส้นตรง ลายไขว้ หรือร่องโค้งมนสำหรับปุ่มหมุนและด้ามจับเครื่องมือ เลือกลวดลายได้ใน {{ui:prop.knurlPattern}} |
 | {{ui:shape.patties}} | แผ่นที่เรียงเต็มไปด้วยรูเจาะซ้ำหรือลายนูน (รังผึ้ง ตาราง เส้นลายทาง หัวใจ) สำหรับทำแผ่นฉลุลาย ตะแกรง และตรายาง เลือกรูปแบบใน {{ui:prop.pattiesPattern}} และ {{ui:prop.pattiesMode}} |
 | {{ui:shape.pictureFrame}} | กรอบรูปที่พิมพ์ได้พร้อมบ่าหลุมด้านหลัง แผ่นปิดหลัง ขาตั้ง หรือหูแขวนผนัง สำหรับใส่ภาพถ่ายและภาพพิมพ์แสงทะลุ |
+| {{ui:shape.lithophane}} | รูปถ่ายที่ทำเป็นแผ่นบางที่แสดงภาพเมื่อมีแสงส่องผ่าน: แบบแบน แบบโค้ง แบบโคมไฟกลม หรือแบบโคมสี่ด้าน {{ui:lithophane.load}} ใช้เปิดรูปถ่ายของคุณเอง และการ์ดจะแสดงทันทีว่าเมื่อเปิดไฟแล้วเป็นอย่างไร |
+| {{ui:shape.lithophaneStand}} | แท่นยาวที่มีร่องสำหรับลิโทเฟนแบบแบน หรือฐานกลมหรือสี่เหลี่ยมสำหรับโคมไฟ มีที่สำหรับเทียนทีไลท์ LED หรือขั้วหลอด E27 หรือ E14 |
 
 **{{ui:library.section.helpers}}**
 
@@ -649,6 +651,22 @@ summary: คลังรูปทรง การกำหนดขนาดด�
 กรอบที่ใหญ่กว่าฐานพิมพ์: {{ui:pictureFrame.split}} ใต้การตั้งค่าของกรอบจะเปิด {{ui:editor.tool.split}} แบบ {{ui:split.modeFit}} ซึ่งตัดกรอบเป็นชิ้นที่วางบนฐานพิมพ์ได้และต่อกันด้วยตัวต่อ บรรทัดเหนือปุ่มบอกว่ากรอบวางได้ทั้งชิ้นหรือจะถูกตัดเป็นกี่ชิ้น กรอบรูปที่ขอบนอกเรียบเป็นชิ้นงานแบบแม่นยำ สามารถลบมุม ปาดเฉียง เจาะรู และส่งออกเป็น STEP ได้ ส่วนกรอบที่มีลวดลายที่ขอบนอกจะยังคงเป็นเมช ซึ่งยังสามารถจัดกลุ่ม ตัด และส่งออกเป็น STL หรือ 3MF ได้ตามปกติ
 
 เมื่อมีที่แขวนอันเดียวตรงกลางขอบบน แนวตัดจะขยับไปข้างรูกุญแจเล็กน้อยหากฐานพิมพ์ยังมีที่ ทั้งสองชิ้นจึงได้ตัวต่อ และรูกุญแจยังคงสมบูรณ์
+
+## ลิโทเฟน
+
+{{ui:shape.lithophane}} เปลี่ยนรูปถ่ายเป็นแผ่นบางที่มีความหนาไปตามภาพ เมื่อยกส่องกับแสง รูปถ่ายจะปรากฏขึ้น อยู่ในไลบรารีที่ {{ui:library.section.decorative}} ลิโทเฟนจะตั้งตรงตามแนวที่จะพิมพ์ และแสดงภาพตัวอย่างจนกว่าคุณจะเลือกรูปถ่ายของคุณเอง
+
+- **{{ui:lithophane.photoCard}}:** {{ui:lithophane.load}} ใช้เปิดไฟล์ JPG, PNG หรือ WebP หรือจะลากไฟล์มาวางบนภาพก็ได้ ภาพนี้แสดงว่างานพิมพ์จะเป็นอย่างไรเมื่อเปิดไฟ โดยคำนวณจากความหนา จึงดูผลได้ก่อนพิมพ์ ด้านล่างมี {{ui:lithophane.turn}} {{ui:lithophane.mirror}} และ {{ui:lithophane.invert}} ตามด้วย {{ui:lithophane.zoom}} {{ui:lithophane.brightness}} {{ui:lithophane.contrast}} และ {{ui:lithophane.sharpness}} ถ้ารูปถ่ายถูกตัดขอบ ให้ลากภาพเพื่อเลือกส่วนที่จะแสดง รูปถ่ายจะเก็บไว้ในงานออกแบบเป็นสีเทา ด้านยาวไม่เกิน 1024 จุด จึงเปลี่ยนทุกอย่างภายหลังได้
+- **{{ui:lithophane.form}}:** {{ui:lithophane.form.flat}} เหมาะกับขาตั้ง หน้าต่าง หรือกรอบรูป {{ui:lithophane.form.curved}} ตั้งได้ด้วยตัวเอง โดย {{ui:lithophane.angle}} กำหนดว่าจะโค้งรอบไปแค่ไหน {{ui:lithophane.form.lamp}} จะโค้งครบรอบ ส่วน {{ui:lithophane.form.lantern}} มีสี่ด้านและมุมมน โคมไฟจะแสดงรูปถ่ายซ้ำหลายครั้งตามที่ตั้งไว้ใน {{ui:lithophane.count}} โดยมี {{ui:lithophane.seam}} กั้นไว้ ถ้าตั้งเป็น 0 รูปจะกลืนเข้าหากัน {{ui:lithophane.taper}} ทำให้โคมไฟแคบลงหรือกว้างขึ้นที่ด้านบน
+- **{{ui:lithophane.format}}:** ตราบใดที่แสดงรูปถ่ายทั้งรูป ความกว้างและความสูงจะปรับตามกัน ในรายการมีขนาดรูปถ่ายที่ใช้กันทั่วไป ซึ่งใส่ใน {{ui:shape.pictureFrame}} ขนาดเดียวกันได้พอดี ถ้าใช้สัดส่วนอื่น รูปถ่ายจะถูกตัดขอบ {{ui:lithophane.wholePhoto}} จะทำให้เห็นทั้งรูปอีกครั้ง ส่วน {{ui:lithophane.fit.whole}} บนการ์ดรูปถ่ายจะคงขนาดเดิมไว้และทำให้ขอบกว้างขึ้นแทน
+- **{{ui:lithophane.thicknessSection}}:** {{ui:lithophane.thinnest}} คือสีขาวในรูปถ่าย {{ui:lithophane.thickest}} คือสีดำ เมื่อเลือก {{ui:lithophane.tone.light}} layerling จะเลือกความหนาให้ภาพที่เปิดไฟแล้วดูเหมือนรูปถ่าย {{ui:lithophane.translucency}} บอกว่าเส้นพลาสติกของคุณให้แสงผ่านได้เท่าไร ถ้าโทนกลางของงานพิมพ์ออกมามืดกว่าในภาพตัวอย่าง ให้ลดค่านี้ลงเล็กน้อย
+- **{{ui:lithophane.glow}}:** แสดงลิโทเฟนแบบเปิดไฟในมุมมอง 3 มิติด้วย ปิดตัวเลือกนี้เพื่อดูลายนูน
+
+{{ui:lithophane.addStand}} {{ui:lithophane.addBase}} และ {{ui:lithophane.addFrame}} จะวางชิ้นส่วนที่เข้าคู่กันไว้ข้าง ๆ พร้อมพิมพ์ ลิโทเฟนแบบแบนจะได้ {{ui:shape.lithophaneStand}} ที่มีร่องเอนไปด้านหลังเล็กน้อย ส่วนโคมไฟจะได้ฐานที่มีร่องสำหรับผนังโคมและช่องสำหรับเทียนทีไลท์ LED ในตัวเลือก {{ui:lithophaneStand.light}} คุณเลือกขั้วหลอด E27 หรือ E14 แทนได้ ฐานจะกลวง มีทางออกของสายไฟที่ด้านหลัง และพิมพ์แบบคว่ำ ส่วนกรอบรูปจะยึดแผ่นไว้ด้วยตัวล็อกหมุน โดยไม่มีกระจกและแผ่นหลัง
+
+**การพิมพ์:** พิมพ์ลิโทเฟนแบบตั้ง ไม่ใช่แบบนอน เพราะมีแต่แบบนี้ที่โทนจะออกมาละเอียด ไม่เป็นขั้น ๆ ใช้เส้นพลาสติกสีขาว อินฟิล 100 % และความหนาชั้น 0.12 มม. หรือบางกว่า พิมพ์ช้า ๆ และเพิ่มบริม ในโคมไฟให้ใช้ไฟ LED เท่านั้น เทียนหรือหลอดไฟร้อนจะทำให้พลาสติกละลาย
+
+พื้นผิวของรูปถ่ายเป็นเมชที่ประกอบด้วยสามเหลี่ยมเล็ก ๆ จำนวนมาก {{ui:lithophane.detail}} กำหนดว่าละเอียดแค่ไหน คุณจัดกลุ่ม ตัด และส่งออกเป็น STL หรือ 3MF ได้ ส่วนขาตั้งและกรอบรูปเป็นชิ้นงานแบบแม่นยำสำหรับเครื่องมือปรับขอบและ STEP
 
 ## ชิ้นส่วนอาคารสำหรับบ้านจำลอง
 

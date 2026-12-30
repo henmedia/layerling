@@ -31,7 +31,7 @@ summary: ספריית הצורות, מידות במספרים ובידיות, צ
 - **{{ui:library.section.systems}}:** מגירות ולוחות בסיס של {{ui:shape.gridfinity}}, ה-{{ui:shape.toolInsert}}, ה-{{ui:shape.sbcBoard}}, מחשב לוח יחיד בגודל אמיתי לבניית מעטפת סביבו, ה-{{ui:shape.fan}}, מפוחים רדיאליים ומאווררים צירים שחורי הברגים ופתחי האוויר שלהם יכולים לעבור דרך דופן, ה-{{ui:shape.vesaPlate75}}, ה-{{ui:shape.energyChain}} ו{{ui:shape.marbleTrack}} להרכבה מחלקים.
 - **{{ui:library.section.wallSystem}}:** ה-{{ui:shape.skadis}}, ה-{{ui:shape.skadisBin}}, ה-{{ui:shape.skadisCup}} וה-{{ui:shape.skadisBoard}}, ללוחות חורים עם חריצים של 5 × 15 מ"מ ברשת של 40 מ"מ, וכן {{ui:shape.skadisRail}}, {{ui:shape.skadisRailPeg}}, {{ui:shape.skadisOpenGrid}}, {{ui:shape.skadisOpenGridSnap}}, {{ui:shape.skadisOpenGridConnector}}, {{ui:shape.skadisTClip}}, {{ui:shape.skadisTClipSeat}}, {{ui:shape.skadisJoiner}}, {{ui:shape.skadisEdgeJoiner}} ו-{{ui:shape.skadisSnapPeg}}, וגם {{ui:shape.frenchCleat}} ו-{{ui:shape.shelfConnector}} לכל קיר. עוד ב-[הברגות ומכניקה](chapter:threads-and-mechanics).
 - **{{ui:library.section.lettering}}:** {{ui:shape.text}}, גם לאורך קשת מעגלית או עקומה משלכם, {{ui:shape.braille}}, ה-{{ui:shape.nameTag}}, ה-{{ui:shape.iconTag}} וה-{{ui:shape.qrCode}}. עוד ב-[טקסט](chapter:text).
-- **{{ui:library.section.decorative}}:** {{ui:shape.star}}, {{ui:shape.heart}}, {{ui:shape.crescent}}, ה-{{ui:shape.knurl}} לאחיזה, {{ui:shape.patties}}, לוח עם דגם לסטנסילים ולחותמות, ו-{{ui:shape.pictureFrame}}.
+- **{{ui:library.section.decorative}}:** {{ui:shape.star}}, {{ui:shape.heart}}, {{ui:shape.crescent}}, ה-{{ui:shape.knurl}} לאחיזה, {{ui:shape.patties}}, לוח עם דגם לסטנסילים ולחותמות, ו-{{ui:shape.pictureFrame}}. {{ui:shape.lithophane}} מציג צילום כשאור עובר דרכו, ו-{{ui:shape.lithophaneStand}} מחזיק אותו בעמידה.
 - **{{ui:library.section.helpers}}:** ה-{{ui:shape.ruler}}, שהוא כלי מדידה בלבד ואינו מופיע לעולם בייצוא.
 - **{{ui:library.section.architecture}}:** {{ui:shape.archPart}} (בתשעה סגנונות לחלונות, דלתות, גגות ושלטים), {{ui:shape.houseRoof}}, {{ui:shape.corrugatedSheet}}, {{ui:shape.windowFrame}}, {{ui:shape.cagedLadder}}, {{ui:shape.latticeTower}}, {{ui:shape.entryStairs}} ו-{{ui:shape.gratingPlatform}}.
 - **{{ui:library.section.bricks}}:** לבני הרכבה בפסיעת הבליטות המקובלת בכל גודל: {{ui:brick.entry.plate}}, {{ui:brick.entry.tile}}, {{ui:brick.entry.jumper}}, {{ui:brick.entry.corner}}, {{ui:brick.entry.baseplate}}, {{ui:shape.brick}}, שיפועים, {{ui:brick.entry.ridge}}, {{ui:brick.entry.round}}, {{ui:brick.entry.cone}}, {{ui:brick.entry.arch}}, {{ui:brick.entry.steps}}, {{ui:brick.entry.gutter}}, {{ui:brick.type.figure}}, {{ui:brick.type.movingFigure}}, {{ui:brick.entry.pinHole}} וכן לבנים גדולות ומיני.
@@ -211,6 +211,8 @@ summary: ספריית הצורות, מידות במספרים ובידיות, צ
 | {{ui:shape.knurl}} | גליל אחיזה עגול עם חריצים ישרים, מוצלבים או עגולים רכים לכפתורים וידיות כלים, לבחירה תחת {{ui:prop.knurlPattern}}. |
 | {{ui:shape.patties}} | לוחית מלאה בחורים חוזרים או צורות מובלטות (חלת דבש, רשת, פסים, לבבות) לשבלונות, סורגים וחותמות. בחרו {{ui:prop.pattiesPattern}} ו-{{ui:prop.pattiesMode}}. |
 | {{ui:shape.pictureFrame}} | מסגרת להדפסה עם מגרעת אחורית, לוח אחורי, מעמד או מתלה קיר עבור תמונות וליתופאנים. |
+| {{ui:shape.lithophane}} | צילום כלוח דק שמציג את התמונה כשאור עובר דרכו: שטוח, מעוקל, כמנורה עגולה או כפנס עם ארבע דפנות. {{ui:lithophane.load}} פותח צילום משלכם, והכרטיס מראה מיד איך הוא נראה מואר. |
+| {{ui:shape.lithophaneStand}} | מעמד ישר עם חריץ לליתופאן שטוח, או בסיס עגול או מרובע למנורה, עם מקום לנרונית LED או לבית נורה E27 או E14. |
 
 **{{ui:library.section.helpers}}**
 
@@ -649,6 +651,22 @@ summary: ספריית הצורות, מידות במספרים ובידיות, צ
 מסגרת גדולה ממשטח ההדפסה: {{ui:pictureFrame.split}}, תחת הגדרות המסגרת, פותח את {{ui:editor.tool.split}} במצב {{ui:split.modeFit}}, שחותך אותה לחלקים שנכנסים למשטח ומתחברים במחברים. השורה מעל הכפתור אומרת אם המסגרת נכנסת בשלמותה או לכמה חלקים היא נחתכת. מסגרת לתמונה עם שפה חיצונית חלקה היא גוף מדויק: היא מקבלת עיגולי קצה, פאזות וחורים ונכנסת לייצוא STEP. מסגרות עם שפה חיצונית מעוטרת נשארות רשת משולשים, שאפשר עדיין לקבץ, לחתוך ולייצא כ-STL או 3MF.
 
 עם תלייה אחת באמצע הפס העליון, החיתוך זז מעט לצד חריץ חור המנעול שלו, היכן שיש מקום במשטח, כך ששני החלקים מקבלים את המחברים שלהם והחריץ נשאר שלם.
+
+## ליתופאן
+
+{{ui:shape.lithophane}} הופך צילום ללוח דק שהעובי שלו עוקב אחר התמונה: החזיקו אותו מול האור והצילום מופיע. אפשר למצוא אותו בספרייה תחת {{ui:library.section.decorative}}. הוא עומד זקוף, כפי שהוא מודפס, ומציג תמונה לדוגמה עד שתבחרו צילום משלכם.
+
+- **{{ui:lithophane.photoCard}}:** {{ui:lithophane.load}} פותח קובץ JPG, PNG או WebP; אפשר גם לגרור אותו אל התמונה. התמונה הזאת מראה איך ההדפסה נראית כשהאור דולק, מחושב לפי העוביים, כך שאפשר להתרשם עוד לפני ההדפסה. מתחתיה נמצאים {{ui:lithophane.turn}}, {{ui:lithophane.mirror}} ו-{{ui:lithophane.invert}}, ואחריהם {{ui:lithophane.zoom}}, {{ui:lithophane.brightness}}, {{ui:lithophane.contrast}} ו-{{ui:lithophane.sharpness}}. כשהצילום חתוך, גררו את התמונה כדי לבחור את החלק המוצג. הצילום נשמר בעיצוב, באפור ועם 1024 נקודות לכל היותר בצלע הארוכה, כך שאפשר לשנות הכול גם אחר כך.
+- **{{ui:lithophane.form}}:** {{ui:lithophane.form.flat}} מתאים למעמד, לחלון או למסגרת לתמונה. {{ui:lithophane.form.curved}} עומד בכוחות עצמו; {{ui:lithophane.angle}} קובע כמה הוא מקיף. {{ui:lithophane.form.lamp}} מקיפה סיבוב שלם, ול-{{ui:lithophane.form.lantern}} יש ארבע דפנות עם פינות מעוגלות. מנורה מציגה את הצילום כמה פעמים, לפי מה שנקבע תחת {{ui:lithophane.count}}. {{ui:lithophane.seam}} מפריד ביניהם; ב-0 הם נמזגים זה בזה. {{ui:lithophane.taper}} עושה את המנורה צרה או רחבה יותר למעלה.
+- **{{ui:lithophane.format}}:** כל עוד הצילום מוצג בשלמותו, הרוחב והגובה משתנים יחד. ברשימה נמצאים הגדלים הנפוצים של צילומים, שנכנסים ל-{{ui:shape.pictureFrame}} באותו גודל. ביחס אחר הצילום נחתך: {{ui:lithophane.wholePhoto}} מציג שוב את כולו, ו-{{ui:lithophane.fit.whole}} בכרטיס הצילום שומר על הגודל ומרחיב במקום זה את השוליים.
+- **{{ui:lithophane.thicknessSection}}:** {{ui:lithophane.thinnest}} היא הלבן בצילום, {{ui:lithophane.thickest}} היא השחור. עם {{ui:lithophane.tone.light}}, layerling בוחר את העוביים כך שהתמונה המוארת נראית כמו הצילום. {{ui:lithophane.translucency}} אומר כמה אור עובר דרך הפילמנט שלכם: אם גווני הביניים בהדפסה יוצאים כהים יותר מאשר בתצוגה המקדימה, הקטינו אותו מעט.
+- **{{ui:lithophane.glow}}:** מציג את הליתופאן מואר גם בתצוגה התלת-ממדית. כבו את האפשרות כדי לראות את התבליט.
+
+{{ui:lithophane.addStand}}, {{ui:lithophane.addBase}} ו-{{ui:lithophane.addFrame}} מניחים לידו חלק מתאים, מוכן להדפסה. ליתופאן שטוח מקבל {{ui:shape.lithophaneStand}} עם חריץ שנוטה מעט לאחור; מנורה מקבלת בסיס עם חריץ לדופן שלה ושקע לנרונית LED. תחת {{ui:lithophaneStand.light}} אפשר לבחור במקומה בית נורה E27 או E14; הבסיס אז חלול, עם יציאה לכבל מאחור, ומודפס הפוך. המסגרת לתמונה מחזיקה את הלוח בתפסים מסתובבים, בלי זכוכית ובלי לוח גב.
+
+**הדפסה:** הדפיסו ליתופאן בעמידה ולא בשכיבה: רק כך הגוונים יוצאים עדינים ולא במדרגות. השתמשו בפילמנט לבן, ב-100% מילוי ובשכבות של 0.12 מ״מ או דקות יותר, הדפיסו לאט והוסיפו brim. במנורה השתמשו רק בתאורת LED: נר או נורה חמה ממיסים את הפלסטיק.
+
+פני השטח של הצילום הם רשת של הרבה משולשים קטנים; {{ui:lithophane.detail}} קובע כמה היא עדינה. אפשר לקבץ את הליתופאן, לחתוך אותו ולייצא אותו כ-STL או 3MF. המעמד והמסגרת לתמונה הם גופים מדויקים עבור כלי הקצוות ו-STEP.
 
 ## רכיבי בניין לדגמי בתים
 

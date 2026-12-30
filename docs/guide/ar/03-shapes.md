@@ -31,7 +31,7 @@ summary: مكتبة الأشكال، الأبعاد بالأرقام وبالم�
 - **{{ui:library.section.systems}}:** علب وألواح {{ui:shape.gridfinity}}، و{{ui:shape.toolInsert}}، و{{ui:shape.sbcBoard}}، حاسوب أحادي اللوحة بمقاسه الحقيقي لتبني حوله علبة، و{{ui:shape.fan}}، مراوح شعاعية ومحورية يمكن لثقوب براغيها وفتحات هوائها أن تمتد عبر الجدار، و{{ui:shape.vesaPlate75}}، و{{ui:shape.energyChain}}، و{{ui:shape.marbleTrack}} لألعاب الكرات المتدحرجة.
 - **{{ui:library.section.wallSystem}}:** {{ui:shape.skadis}} و{{ui:shape.skadisBin}} و{{ui:shape.skadisCup}} و{{ui:shape.skadisBoard}}، للألواح المثقّبة ذات الشقوق 5 × 15 مم على شبكة 40 مم، إضافة إلى {{ui:shape.skadisRail}} و{{ui:shape.skadisRailPeg}} و{{ui:shape.skadisOpenGrid}} و{{ui:shape.skadisOpenGridSnap}} و{{ui:shape.skadisOpenGridConnector}} و{{ui:shape.skadisTClip}} و{{ui:shape.skadisTClipSeat}} و{{ui:shape.skadisJoiner}} و{{ui:shape.skadisEdgeJoiner}} و{{ui:shape.skadisSnapPeg}}، و{{ui:shape.frenchCleat}} و{{ui:shape.shelfConnector}} لأي جدار. المزيد في [الأسنان اللولبية والميكانيكا](chapter:threads-and-mechanics).
 - **{{ui:library.section.lettering}}:** {{ui:shape.text}}، وأيضًا على طول قوس دائري أو منحنى خاص بك، و{{ui:shape.braille}} و{{ui:shape.nameTag}} و{{ui:shape.iconTag}} و{{ui:shape.qrCode}}. المزيد في [النص](chapter:text).
-- **{{ui:library.section.decorative}}:** {{ui:shape.star}} و{{ui:shape.heart}} و{{ui:shape.crescent}} و{{ui:shape.knurl}} للمقابض و{{ui:shape.patties}}، وهو لوح بنقش للاستنسل والأختام، و{{ui:shape.pictureFrame}}.
+- **{{ui:library.section.decorative}}:** {{ui:shape.star}} و{{ui:shape.heart}} و{{ui:shape.crescent}} و{{ui:shape.knurl}} للمقابض و{{ui:shape.patties}}، وهو لوح بنقش للاستنسل والأختام، و{{ui:shape.pictureFrame}}. يُظهر {{ui:shape.lithophane}} صورة فوتوغرافية عندما يمر الضوء عبره، ويثبّته {{ui:shape.lithophaneStand}} قائمًا.
 - **{{ui:library.section.helpers}}:** {{ui:shape.ruler}}، وهي أداة قياس فقط ولا تظهر أبدًا في التصدير.
 - **{{ui:library.section.architecture}}:** {{ui:shape.archPart}} (بتسعة طُرُز للنوافذ والأبواب والأسقف واللافتات)، و{{ui:shape.houseRoof}} و{{ui:shape.corrugatedSheet}} و{{ui:shape.windowFrame}} و{{ui:shape.cagedLadder}} و{{ui:shape.latticeTower}} و{{ui:shape.entryStairs}} و{{ui:shape.gratingPlatform}}.
 - **{{ui:library.section.bricks}}:** قطع بناء تثبت على نتوءات النظام المعتاد بكل المقاسات: {{ui:brick.entry.plate}}، {{ui:brick.entry.tile}}، {{ui:brick.entry.jumper}}، {{ui:brick.entry.corner}}، {{ui:brick.entry.baseplate}}، {{ui:shape.brick}}، قطع مائلة، {{ui:brick.entry.ridge}}، {{ui:brick.entry.round}}، {{ui:brick.entry.cone}}، {{ui:brick.entry.arch}}، {{ui:brick.entry.steps}}، {{ui:brick.entry.gutter}}، {{ui:brick.type.figure}}، {{ui:brick.type.movingFigure}}، {{ui:brick.entry.pinHole}}، وقطع كبيرة وصغيرة (ميني).
@@ -211,6 +211,8 @@ summary: مكتبة الأشكال، الأبعاد بالأرقام وبالم�
 | {{ui:shape.knurl}} | أسطوانة مسك دائرية بأخاديد مستقيمة أو متقاطعة أو مستديرة ناعمة للمقابض ومقابض الأدوات، تُختار من {{ui:prop.knurlPattern}}. |
 | {{ui:shape.patties}} | صفيحة مليئة بثقوب متكررة أو أشكال بارزة (قرص عسل أو شبكة أو خطوط أو قلوب) للإستنسل والشبكات والأختام. اختر {{ui:prop.pattiesPattern}} و{{ui:prop.pattiesMode}}. |
 | {{ui:shape.pictureFrame}} | إطار قابل للطباعة بتجويف خلفي ولوح خلفي وحامل أو علاقة حائط للصور والليثوفان. |
+| {{ui:shape.lithophane}} | صورة على شكل لوح رقيق تظهر عندما يمر الضوء عبره: مسطح أو منحنٍ أو على شكل مصباح دائري أو فانوس بأربعة جوانب. يفتح الزر {{ui:lithophane.load}} صورتك الخاصة، وتعرض البطاقة فورًا كيف تبدو والضوء مضاء. |
+| {{ui:shape.lithophaneStand}} | حامل مستقيم فيه شق لليثوفان مسطح، أو قاعدة دائرية أو مربعة لمصباح، تتسع لشمعة LED صغيرة أو دواة E27 أو E14. |
 
 **{{ui:library.section.helpers}}**
 
@@ -649,6 +651,22 @@ summary: مكتبة الأشكال، الأبعاد بالأرقام وبالم�
 إطار أكبر من سرير الطباعة: يفتح {{ui:pictureFrame.split}}، تحت إعدادات الإطار، أداة {{ui:editor.tool.split}} على {{ui:split.modeFit}}، فتقطعه إلى قطع تتسع على السرير وتُوصل بموصلات. يبيّن السطر فوق الزر هل يتسع الإطار كاملًا أو إلى كم قطعة يُقطع. إطار الصورة ذو الحافة الخارجية السادة جسم دقيق: يقبل الشطف والتنعيم والفتحات ويدخل في تصدير STEP. أما الإطارات ذات الحافة الخارجية المزخرفة فتبقى شبكة، ويمكن تجميعها وقصّها وتصديرها بصيغة STL أو 3MF.
 
 مع علّاقة واحدة في منتصف الضلع العلوي، يتحرك القطع قليلًا إلى جانب فتحة التعليق حيث يسمح سرير الطباعة بذلك، فتحصل القطعتان على وصلاتهما وتبقى الفتحة كاملة.
+
+## ليثوفان
+
+يحوّل {{ui:shape.lithophane}} صورة فوتوغرافية إلى لوح رقيق تتبع سماكته الصورة: ارفعه أمام الضوء فتظهر الصورة. تجده في المكتبة تحت {{ui:library.section.decorative}}. يقف قائمًا كما يُطبع، ويعرض صورة تجريبية إلى أن تختار صورة من صورك.
+
+- **{{ui:lithophane.photoCard}}:** يفتح {{ui:lithophane.load}} ملف JPG أو PNG أو WebP؛ ويمكنك أيضًا إفلات الملف فوق الصورة المعروضة. تُظهر هذه الصورة كيف تبدو القطعة المطبوعة والضوء مضاء، محسوبةً من السماكات، فتستطيع الحكم عليها قبل الطباعة. وتحتها {{ui:lithophane.turn}} و{{ui:lithophane.mirror}} و{{ui:lithophane.invert}}، ثم {{ui:lithophane.zoom}} و{{ui:lithophane.brightness}} و{{ui:lithophane.contrast}} و{{ui:lithophane.sharpness}}. وحيث تكون الصورة مقصوصة، اسحبها لاختيار الجزء الظاهر. تبقى الصورة محفوظة في التصميم بالرمادي وبحد أقصى 1024 نقطة على ضلعها الأطول، فيمكنك تغيير كل شيء لاحقًا.
+- **{{ui:lithophane.form}}:** الشكل {{ui:lithophane.form.flat}} يناسب حاملًا أو نافذة أو إطار صورة. والشكل {{ui:lithophane.form.curved}} يقف وحده؛ ويحدد {{ui:lithophane.angle}} مقدار التفافه. أما {{ui:lithophane.form.lamp}} فيلتف دورة كاملة، و{{ui:lithophane.form.lantern}} له أربعة جوانب بزوايا مستديرة. يعرض المصباح الصورة عدة مرات، بحسب ما يُضبط في {{ui:lithophane.count}}. ويفصل بينها {{ui:lithophane.seam}}؛ وعند 0 تتداخل الصور بعضها في بعض. ويجعل {{ui:lithophane.taper}} المصباح أضيق أو أعرض في الأعلى.
+- **{{ui:lithophane.format}}:** ما دامت الصورة تظهر كاملة، يتبع العرض والارتفاع أحدهما الآخر. وفي القائمة مقاسات الصور الشائعة، وهي تناسب {{ui:shape.pictureFrame}} بالمقاس نفسه. ومع نِسَب أخرى تُقص الصورة: يعيد {{ui:lithophane.wholePhoto}} إظهارها كلها، أما الخيار {{ui:lithophane.fit.whole}} في بطاقة الصورة فيُبقي المقاس ويوسّع الحافة بدلًا من ذلك.
+- **{{ui:lithophane.thicknessSection}}:** {{ui:lithophane.thinnest}} هو الأبيض في الصورة، و{{ui:lithophane.thickest}} هو الأسود. مع الخيار {{ui:lithophane.tone.light}} يختار layerling السماكات بحيث تشبه الصورةُ المضاءة الصورةَ الأصلية. ويبيّن {{ui:lithophane.translucency}} مقدار الضوء الذي يمرّ عبر خيط الطباعة لديك: إذا خرجت الدرجات الوسطى في مطبوعتك أغمق مما في المعاينة، فاخفض القيمة قليلًا.
+- **{{ui:lithophane.glow}}:** يُظهر الليثوفان مضاءً في العرض ثلاثي الأبعاد أيضًا. أوقفه لترى النقش البارز.
+
+تضع الأزرار {{ui:lithophane.addStand}} و{{ui:lithophane.addBase}} و{{ui:lithophane.addFrame}} قطعة ملائمة بجانبه، جاهزة للطباعة. يحصل الليثوفان المسطح على {{ui:shape.lithophaneStand}} فيه شق يميل قليلًا إلى الخلف؛ ويحصل المصباح على قاعدة فيها أخدود لجداره وتجويف لشمعة LED صغيرة. وتحت {{ui:lithophaneStand.light}} يمكنك اختيار دواة E27 أو E14 بدلًا منها؛ عندئذٍ تكون القاعدة مجوفة ولها مخرج للكابل من الخلف، وتُطبع مقلوبة. أما إطار الصورة فيثبّت اللوح بمزاليج دوّارة، دون زجاج ولا لوح خلفي.
+
+**الطباعة:** اطبع الليثوفان قائمًا لا مستلقيًا: هكذا فقط تخرج الدرجات ناعمة لا متدرجة كالسلالم. استخدم خيطًا أبيض وحشوة 100 % وطبقات 0.12 مم أو أرق، واطبع ببطء وأضف حافة (Brim). استخدم في المصباح ضوء LED فقط: الشمعة أو المصباح الساخن يذيب البلاستيك.
+
+سطح الصورة شبكة من مثلثات صغيرة كثيرة؛ ويحدد {{ui:lithophane.detail}} مدى دقتها. يمكنك تجميعه وقصّه وتصديره بصيغة STL أو 3MF. أما الحامل وإطار الصورة فهما جسمان دقيقان لأدوات الحواف ولصيغة STEP.
 
 ## أجزاء مبانٍ لمجسمات المنازل
 

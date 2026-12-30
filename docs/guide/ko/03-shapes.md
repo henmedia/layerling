@@ -31,7 +31,7 @@ layerling의 모든 파트는 도형에서 시작합니다. 도형을 조합하�
 - **{{ui:library.section.systems}}:** {{ui:shape.gridfinity}} 수납함 및 베이스플레이트, {{ui:shape.toolInsert}}, 케이스 제작을 위해 실제 크기로 구현된 싱글 보드 컴퓨터 모델인 {{ui:shape.sbcBoard}}, 나사 구멍과 통풍구가 벽을 관통하도록 구성할 수 있는 {{ui:shape.fan}}(블로워 팬 및 축류 팬), {{ui:shape.vesaPlate75}}, {{ui:shape.energyChain}}, 그리고 구슬 굴리기용 {{ui:shape.marbleTrack}}.
 - **{{ui:library.section.wallSystem}}:** 5 × 15 mm 슬롯이 40 mm 격자로 배치된 타공판용 {{ui:shape.skadis}}, {{ui:shape.skadisBin}}, {{ui:shape.skadisCup}}, {{ui:shape.skadisBoard}}, 그리고 {{ui:shape.skadisRail}}, {{ui:shape.skadisRailPeg}}, {{ui:shape.skadisOpenGrid}}, {{ui:shape.skadisOpenGridSnap}}, {{ui:shape.skadisOpenGridConnector}}, {{ui:shape.skadisTClip}}, {{ui:shape.skadisTClipSeat}}, {{ui:shape.skadisJoiner}}, {{ui:shape.skadisEdgeJoiner}} 및 {{ui:shape.skadisSnapPeg}}, 그리고 어느 벽에나 쓸 수 있는 {{ui:shape.frenchCleat}} 및 {{ui:shape.shelfConnector}}. 자세한 내용은 [나사산과 기구 설계](chapter:threads-and-mechanics)를 참고하세요.
 - **{{ui:library.section.lettering}}:** 원형 호나 직접 그린 곡선을 따라 배치할 수도 있는 {{ui:shape.text}}, {{ui:shape.braille}}, {{ui:shape.nameTag}}, {{ui:shape.iconTag}} 및 {{ui:shape.qrCode}}. 자세한 내용은 [텍스트](chapter:text)를 참고하세요.
-- **{{ui:library.section.decorative}}:** {{ui:shape.star}}, {{ui:shape.heart}}, {{ui:shape.crescent}}, 손잡이 미끄럼 방지용 {{ui:shape.knurl}}, 스텐실과 스탬프용 패턴 판인 {{ui:shape.patties}}, {{ui:shape.pictureFrame}}.
+- **{{ui:library.section.decorative}}:** {{ui:shape.star}}, {{ui:shape.heart}}, {{ui:shape.crescent}}, 손잡이 미끄럼 방지용 {{ui:shape.knurl}}, 스텐실과 스탬프용 패턴 판인 {{ui:shape.patties}}, {{ui:shape.pictureFrame}}. {{ui:shape.lithophane}}은 빛을 비추면 사진이 나타나는 판이고, {{ui:shape.lithophaneStand}}는 그 판을 세워 줍니다.
 - **{{ui:library.section.helpers}}:** 내보내기 파일에는 포함되지 않는 순수 측정 도구인 {{ui:shape.ruler}}.
 - **{{ui:library.section.architecture}}:** {{ui:shape.archPart}}(창문, 문, 지붕, 간판용 9가지 양식), {{ui:shape.houseRoof}}, {{ui:shape.corrugatedSheet}}, {{ui:shape.windowFrame}}, {{ui:shape.cagedLadder}}, {{ui:shape.latticeTower}}, {{ui:shape.entryStairs}} 및 {{ui:shape.gratingPlatform}}.
 - **{{ui:library.section.bricks}}:** 일반적인 돌기 간격의 끼움 블록을 모든 크기로: {{ui:brick.entry.plate}}, {{ui:brick.entry.tile}}, {{ui:brick.entry.jumper}}, {{ui:brick.entry.corner}}, {{ui:brick.entry.baseplate}}, {{ui:shape.brick}}, 경사 블록, {{ui:brick.entry.ridge}}, {{ui:brick.entry.round}}, {{ui:brick.entry.cone}}, {{ui:brick.entry.arch}}, {{ui:brick.entry.steps}}, {{ui:brick.entry.gutter}}, {{ui:brick.type.figure}}, {{ui:brick.type.movingFigure}}, {{ui:brick.entry.pinHole}} 그리고 대형 블록과 미니 블록.
@@ -211,6 +211,8 @@ layerling의 모든 파트는 도형에서 시작합니다. 도형을 조합하�
 | {{ui:shape.knurl}} | 손잡이와 공구 그립용으로 직선, 격자 또는 부드러운 원형 홈이 새겨진 둥근 손잡이 원기둥입니다. 무늬는 {{ui:prop.knurlPattern}} 항목에서 고릅니다. |
 | {{ui:shape.patties}} | 스텐실, 그릴, 도장용으로 벌집, 격자, 줄무늬, 하트 등의 반복 구멍이나 양각 무늬를 채운 판입니다. {{ui:prop.pattiesPattern}} 및 {{ui:prop.pattiesMode}} 항목을 선택하세요. |
 | {{ui:shape.pictureFrame}} | 사진과 리소페인용 뒷면 단차 홈, 뒷판, 받침대, 벽걸이 고리를 갖춘 출력형 액자입니다. |
+| {{ui:shape.lithophane}} | 빛을 비추면 사진이 나타나는 얇은 판입니다. 평면, 곡면, 원형 램프 또는 네 면으로 된 랜턴으로 만들 수 있습니다. {{ui:lithophane.load}} 버튼으로 내 사진을 불러오면 불을 켰을 때의 모습이 카드에 바로 표시됩니다. |
+| {{ui:shape.lithophaneStand}} | 평면 리소페인을 꽂는 슬롯이 있는 바, 또는 램프용 원형이나 사각 받침대입니다. 받침대에는 LED 티라이트나 E27, E14 소켓이 들어갈 자리가 있습니다. |
 
 **{{ui:library.section.helpers}}**
 
@@ -649,6 +651,22 @@ Z 방향으로 층층이 쌓은 복사본(격자나 링 더미 등)은 표면 �
 출력 베드보다 큰 액자: 액자 설정 아래의 {{ui:pictureFrame.split}}을 누르면 {{ui:editor.tool.split}}가 {{ui:split.modeFit}}로 열려, 베드에 들어가는 조각으로 자르고 커넥터로 잇습니다. 버튼 위의 줄은 액자가 통째로 들어가는지, 몇 조각으로 잘리는지 알려 줍니다. 바깥 테두리가 민무늬인 사진 액자는 정밀한 솔리드이므로 모깎기, 모따기, 구멍을 적용할 수 있고 STEP 내보내기에도 포함됩니다. 바깥 테두리에 무늬가 있는 액자는 메시로 남으며, 계속 그룹화·자르기 및 STL·3MF 내보내기가 가능합니다.
 
 윗변 가운데에 걸이가 하나 있으면, 베드에 여유가 있는 한 절단면이 열쇠 구멍 슬롯 옆으로 조금 비켜 가므로 두 조각 모두 연결 부품을 받고 슬롯도 온전히 남습니다.
+
+## 리소페인
+
+{{ui:shape.lithophane}} 도형은 사진을 얇은 판으로 바꿉니다. 판의 두께가 사진의 명암을 따라 달라지므로, 빛에 비추면 사진이 나타납니다. 라이브러리의 {{ui:library.section.decorative}} 섹션에 있습니다. 출력되는 방향 그대로 서 있으며, 내 사진을 선택하기 전까지는 예시 이미지를 보여 줍니다.
+
+- **{{ui:lithophane.photoCard}}:** {{ui:lithophane.load}} 버튼으로 JPG, PNG 또는 WebP 파일을 엽니다. 파일을 이미지 위에 끌어다 놓아도 됩니다. 이 이미지는 출력물에 불을 켰을 때의 모습을 두께로 계산해 보여 주므로, 출력하기 전에 결과를 판단할 수 있습니다. 그 아래에 {{ui:lithophane.turn}}, {{ui:lithophane.mirror}}, {{ui:lithophane.invert}}이 있고, 이어서 {{ui:lithophane.zoom}}, {{ui:lithophane.brightness}}, {{ui:lithophane.contrast}}, {{ui:lithophane.sharpness}}가 있습니다. 사진이 잘려 있으면 이미지를 드래그하여 보일 부분을 고르세요. 사진은 회색조로, 긴 변이 최대 1024개 점인 크기로 디자인에 저장되므로 나중에 모든 것을 바꿀 수 있습니다.
+- **{{ui:lithophane.form}}:** {{ui:lithophane.form.flat}}은 받침대, 창문, 사진 액자에 알맞습니다. {{ui:lithophane.form.curved}}은 받침 없이 스스로 서며, {{ui:lithophane.angle}}로 얼마나 둥글게 휘는지 정합니다. {{ui:lithophane.form.lamp}}는 한 바퀴를 모두 두르고, {{ui:lithophane.form.lantern}}은 모서리가 둥근 네 면으로 되어 있습니다. 램프에는 사진이 {{ui:lithophane.count}}에서 정한 만큼 여러 번 나타납니다. {{ui:lithophane.seam}}가 사진들을 나누며, 0이면 서로 부드럽게 이어집니다. {{ui:lithophane.taper}} 설정은 램프 위쪽을 더 좁거나 넓게 만듭니다.
+- **{{ui:lithophane.format}}:** 사진 전체가 보이는 동안에는 너비와 높이가 서로를 따라갑니다. 목록에는 흔히 쓰는 사진 크기가 있으며, 같은 크기의 {{ui:shape.pictureFrame}}에 들어갑니다. 비율이 다르면 사진이 잘립니다. {{ui:lithophane.wholePhoto}} 버튼을 누르면 다시 전체가 보이고, 사진 카드에서 {{ui:lithophane.fit.whole}} 옵션을 선택하면 크기는 그대로 두고 대신 테두리가 넓어집니다.
+- **{{ui:lithophane.thicknessSection}}:** {{ui:lithophane.thinnest}}은 사진의 흰색, {{ui:lithophane.thickest}}은 검은색에 해당합니다. {{ui:lithophane.tone.light}} 옵션을 선택하면 불을 켠 모습이 사진과 같아 보이도록 layerling이 두께를 정합니다. {{ui:lithophane.translucency}} 값은 필라멘트가 빛을 얼마나 통과시키는지를 나타냅니다. 출력물의 중간 톤이 미리보기보다 어둡게 나오면 이 값을 조금 낮추세요.
+- **{{ui:lithophane.glow}}** 설정은 사진 카드에서처럼 3D 보기에서도 불이 켜진 리소페인을 보여 줍니다. 끄면 부조가 보입니다.
+
+{{ui:lithophane.addStand}}, {{ui:lithophane.addBase}}, {{ui:lithophane.addFrame}} 버튼은 꼭 맞는 부품을 바로 출력할 수 있는 상태로 옆에 놓습니다. 평면 리소페인에는 슬롯이 조금 뒤로 기울어진 {{ui:shape.lithophaneStand}}가 생기고, 램프에는 램프 벽이 끼워지는 홈과 LED 티라이트를 넣는 자리가 있는 받침대가 생깁니다. {{ui:lithophaneStand.light}} 항목에서 대신 E27 또는 E14 소켓을 고를 수 있습니다. 그러면 받침대 속이 비고 뒤쪽에 케이블 출구가 생기며, 뒤집어서 출력합니다. 사진 액자는 유리와 뒤판 없이 회전 걸쇠로 판을 고정합니다.
+
+**출력:** 리소페인은 눕히지 말고 세워서 출력하세요. 그래야만 명암이 계단지지 않고 곱게 나옵니다. 흰색 필라멘트, 내부 채움 100 %, 레이어 높이 0.12 mm 이하를 사용하고, 브림을 붙여 천천히 출력하세요. 램프에는 LED 조명만 사용하세요. 촛불이나 뜨거운 전구는 플라스틱을 녹입니다.
+
+사진의 표면은 작은 삼각형이 많이 모인 메시이며, {{ui:lithophane.detail}}으로 얼마나 촘촘한지 정합니다. 그룹화하고 자를 수 있으며 STL이나 3MF로 내보낼 수 있습니다. 받침대와 사진 액자는 모서리 도구와 STEP에 쓸 수 있는 정밀 바디입니다.
 
 ## 모형 집을 위한 건축 부품
 

@@ -24,6 +24,8 @@ import { MAX_TORUS_ANGLE, normalizeTorusAngle, torusTubeRatio } from "@/lib/toru
 import { shapeHasAlongDeform } from "@/lib/slopeAlong";
 import { shapeCylinderSlice } from "@/lib/cylinderAngle";
 import { pictureFrameSettingsEqual } from "@/lib/pictureFrame/frameSettings";
+import { lithophaneBox, lithophaneSettingsEqual } from "@/lib/lithophane/settings";
+import { lithophaneStandBox, lithophaneStandSettingsEqual } from "@/lib/lithophane/stand";
 import { resourceSignatureCache } from "@/lib/resourceSignature";
 import { effectiveEdgeChamferAngle } from "@/lib/cadOutwardEdge";
 import { shellOutwardGrowth } from "@/lib/shellLimits";
@@ -418,7 +420,7 @@ export function shapeTaperDimensions(shape: WorkplaneShape) {
  * in festen Massen. Die Liste steht hier, damit das Merkmalsfeld, die
  * Vorschau und die MCP-Bruecke nicht je ihre eigene fuehren.
  */
-const SHAPES_WITHOUT_TAPER = new Set<WorkplaneShape["kind"]>(["shapedCylinder", "turningKnob", "shelfConnector", "pipeFitting", "egg", "gear", "hirth", "pulley", "bearing", "thread", "spring", "pyramid", "trapezohedron", "gemstone", "ruler", "hinge", "counterbore", "countersink", "doubleCountersink", "finishingWasher", "teardrop", "keyhole", "arrow", "port", "bentTube", "loft", "vase", "gridfinity", "screwBoss", "snapFit", "latch", "rib", "pipeClamp", "patties", "skadis", "vesaPlate", "cagedLadder", "entryStairs", "houseRoof", "marbleTrack", "gratingPlatform", "latticeTower", "panelScale", "brick", "braille", "profileBar", "corrugatedSheet"]);
+const SHAPES_WITHOUT_TAPER = new Set<WorkplaneShape["kind"]>(["shapedCylinder", "turningKnob", "shelfConnector", "pipeFitting", "egg", "gear", "hirth", "pulley", "bearing", "thread", "spring", "pyramid", "trapezohedron", "gemstone", "ruler", "hinge", "counterbore", "countersink", "doubleCountersink", "finishingWasher", "teardrop", "keyhole", "arrow", "port", "bentTube", "loft", "vase", "gridfinity", "screwBoss", "snapFit", "latch", "rib", "pipeClamp", "patties", "skadis", "vesaPlate", "cagedLadder", "entryStairs", "houseRoof", "marbleTrack", "gratingPlatform", "latticeTower", "panelScale", "lithophane", "lithophaneStand", "brick", "braille", "profileBar", "corrugatedSheet"]);
 
 export function shapeSupportsTaper(kind: WorkplaneShape["kind"]) {
   return !SHAPES_WITHOUT_TAPER.has(kind);
@@ -1166,6 +1168,12 @@ export function canonicalizeShape(unrepaired: WorkplaneShape): WorkplaneShape {
     next.height = pf.height;
     next.size = resizedShapeSize(pf.width, pf.depth);
   }
+  // A lithophane (Discussion #2976): its width and height are the picture's, how far it reaches from front to back follows
+  // from its form and thickness, so pulling it larger never makes the plate thicker. A stand always has room for its slot.
+  if ((shape.kind === "lithophane" || shape.kind === "lithophaneStand") && !shape.importedMesh && !shape.cadBrep && !shape.groupedShapes?.length) {
+    const box = shape.kind === "lithophane" ? lithophaneBox(next) : lithophaneStandBox(next);
+    Object.assign(next, box, { size: resizedShapeSize(box.width, box.depth) });
+  }
   // A cylinder's cross-section must always stay circular - width is
   // authoritative, depth follows. This is the single enforcement point: every
   // creation, edit and project load runs through canonicalizeShape.
@@ -1793,6 +1801,8 @@ export function workplaneShapesEqual(a: WorkplaneShape, b: WorkplaneShape) {
     a.archPartCutout === b.archPartCutout &&
     a.archPartSmoothTexture === b.archPartSmoothTexture &&
     pictureFrameSettingsEqual(a.pictureFrame, b.pictureFrame) &&
+    lithophaneSettingsEqual(a.lithophane, b.lithophane) &&
+    lithophaneStandSettingsEqual(a.lithophaneStand, b.lithophaneStand) &&
     a.windowFrameColumns === b.windowFrameColumns &&
     a.windowFrameRows === b.windowFrameRows &&
     a.windowFrameBorder === b.windowFrameBorder &&

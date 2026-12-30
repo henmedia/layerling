@@ -9,6 +9,7 @@ import type { SnapFitFields } from "@/lib/snapFit";
 import type { RibFields } from "@/lib/rib";
 import type { PipeClampFields } from "@/lib/pipeClamp";
 import type { FrameSolidFields } from "@/lib/pictureFrame/frameSolid";
+import type { LithophaneStandSolidFields } from "@/lib/lithophane/standSolid";
 import type { PattiesSolidFields } from "@/lib/pattiesSolid";
 import type { SkadisCadPart } from "@/lib/skadisGeometry";
 import type { ArchSolidPlan } from "@/lib/archPartSolid";
@@ -623,6 +624,7 @@ export type CadModifierEnclosurePart = (
   | { kind: "snapFit"; fields: SnapFitFields }
   | { kind: "latch"; fields: LatchFields }
   | { kind: "pictureFrame"; fields: FrameSolidFields }
+  | { kind: "lithophaneStand"; fields: LithophaneStandSolidFields }
   | { kind: "patties"; fields: PattiesSolidFields }
   | { kind: "skadis"; fields: SkadisCadPart }
   | { kind: "archPart"; fields: ArchSolidPlan }

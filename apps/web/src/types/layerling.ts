@@ -67,6 +67,8 @@ export type ShapeKind =
   | "ruler"
   | "archPart"
   | "pictureFrame"
+  | "lithophane"
+  | "lithophaneStand"
   | "windowFrame"
   | "vesaPlate"
   | "pipeClamp"
@@ -3272,6 +3274,13 @@ export type WorkplaneShape = {
    * glass, mat and backing. Its box is the frame's own size; every setting builds it anew (Discussion #2448).
    */
   pictureFrame?: import("@/lib/pictureFrame/frameSettings").PictureFrameSettings;
+  /**
+   * Lithophane (lib/lithophane/, Discussion #2976): the photo, how it is shown, the form and the thicknesses. Its box's
+   * width and height are the picture's; its depth follows from the form and the thickness (lithophaneBox).
+   */
+  lithophane?: import("@/lib/lithophane/settings").LithophaneSettings;
+  /** The stand of a lithophane (lib/lithophane/stand.ts): a bar with a slot, or a base for a lamp with room for its light. */
+  lithophaneStand?: import("@/lib/lithophane/stand").LithophaneStandSettings;
   /** Torus: how thick the tube is seen from above, as a share of the outer size; the height only squashes it (#981). */
   torusTubeRatio?: number;
   /** Torus: how far the tube's cut runs round its own middle, centred on its bottom, the gap opening at the top, in degrees (1 to 360; 180 is the lower half with a flat top). */

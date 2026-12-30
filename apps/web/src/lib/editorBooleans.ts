@@ -670,6 +670,8 @@ const WALL_WIDENED_PARAMETRIC_KINDS: ReadonlySet<WorkplaneShape["kind"]> = new S
   "counterbore",
   "doubleCountersink",
   "pictureFrame",
+  "lithophane",
+  "lithophaneStand",
   "windowFrame",
   "gratingPlatform",
   "cove",
