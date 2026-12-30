@@ -1504,8 +1504,13 @@ export function holePatternCenters(
     // The margin counts from the outer edge alone, so the ring moves in with it. The inner edges - openings, or where a
     // duct rises from its flange - only have to stay whole (Discussion #3235).
     const outer = outerLoop(loops);
-    const keepsMargin = holeFitter((point) => insideRegion([outer], point), loopSegments([outer]), footprint, margin);
-    const clearsInner = holeFitter((point) => insideRegion(loops, point), loopSegments(loops.filter((loop) => loop !== outer)), footprint, HOLE_PATTERN_MIN_WALL);
+    // At a margin of 0 the holes touch the outer edge; a micron smaller, a point on that edge counts as inside, also
+    // with the kernel's rounding of the line they go round on.
+    const slim = (length: number) => Math.sign(length) * Math.max(0, Math.abs(length) - 1e-3);
+    const touching = footprint.map((corner) => ({ u: slim(corner.u), v: slim(corner.v) }));
+    const keepsMargin = holeFitter((point) => insideRegion([outer], point), loopSegments([outer]), touching, margin);
+    const inner = loops.filter((loop) => loop !== outer);
+    const clearsInner = holeFitter((point) => !inner.some((loop) => insideRegion([loop], point)), loopSegments(inner), footprint, HOLE_PATTERN_MIN_WALL);
     // Counted apart: only what the inner edge leaves out is said to be its doing.
     const atMargin = ring.centers.filter(keepsMargin);
     const centers = atMargin.filter(clearsInner);

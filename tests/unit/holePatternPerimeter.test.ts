@@ -157,6 +157,14 @@ describe("holes round the edge of a flange", () => {
     }
   });
 
+  it.each<Partial<HolePatternSettings>>([{ form: "round" }, { form: "square" }, { form: "hexagon" }, { holeType: "countersink", headSize: 7 }])("keeps every hole at a margin of 0, where they touch the outer edge: %o", (patch) => {
+    for (const outline of [rectangleOutline(0, 0, 250, 200), flange()]) {
+      const { centers, ring: line } = holePatternCenters(outline, eight(0, patch));
+      expect(centers).toHaveLength(8);
+      expect(line?.skipped).toBe(0);
+    }
+  });
+
   it("does not blame an inner edge on a face that has none", () => {
     // A square hole's corners reach past the margin of a round edge, so these are left out at the outer edge.
     const { centers, ring: line } = holePatternCenters(circleOutline(30), ring({ form: "square", size: 6, margin: 4, perimeterBy: "count", perimeterCount: 8 }));
