@@ -983,11 +983,11 @@ export function LidPanel({
             min={0}
             max={MAX_LID_HINGE_DOT_REACH}
             step={0.05}
+            gap={{ from: 0, to: MIN_LID_HINGE_DOT_REACH }}
             workspace={workspace}
             length
             disabled={busy}
-            // Between automatic and the least there is nothing: a step goes across, down from the least to 0 as well as up from 0.
-            onChange={(value) => onChange({ hingeDotReach: value < MIN_LID_HINGE_DOT_REACH && settings.hingeDotReach > 0 ? 0 : normalizeLidHingeDotReach(value) })}
+            onChange={(value) => onChange({ hingeDotReach: normalizeLidHingeDotReach(value) })}
           />
         ) : (
           <EdgeModifierSlider
