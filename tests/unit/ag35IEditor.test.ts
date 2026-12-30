@@ -61,13 +61,13 @@ describe("Antigravity round 35, fork I: editor", () => {
     expect(editor).toMatch(/const startSimplifyTool[\s\S]{0,200}refuseBodyLockedSelection\(\)/);
   });
 
-  it("32, 33, 35: the History view closes the other tools, imports wait, tools close each other, Escape waits for busy panels", () => {
+  it("32, 33, 35: the History view closes the other tools, imports wait, tools close each other, Escape stops busy panels", () => {
     expect(editor).toMatch(/setToolInsertPanelOpen\(false\);\s*\/\/[^\n]*\n[^\n]*\n\s*setShellTool\(null\);[\s\S]{0,120}?setCutOutTool\(null\);/);
     expect(editor).toContain("onDropMyShape={historyViewState || presentationOn ? undefined :");
     expect(editor).toMatch(/if \(historyViewStateRef\.current\) \{\s*setNotice\(t\("status\.historyViewBlocksEdits"\)\);\s*return \{ importedIds: \[\], failures \};/);
     expect(editor.match(/closeOtherBodyTools\("(shell|lid|mold|flexi|cookie|cable)"\)/g)?.length).toBeGreaterThanOrEqual(6);
     expect(editor.match(/toolTargetsGone\(/g)?.length).toBeGreaterThanOrEqual(8);
-    expect(editor).toContain("cutOutTool ? (cutOutTool.busy ? atWork : () => setCutOutTool(null))");
+    expect(editor).toContain("cutOutTool ? (cutOutTool.busy ? callOffToolWork : () => setCutOutTool(null))");
     expect(editor).toContain("cableTool.picking ? () => setCableTool((current) => (current ? { ...current, picking: null } : current))");
     expect(editor).toMatch(/if \(imageCalibration\) \{\s*setImageCalibration\(null\);\s*return;/);
   });

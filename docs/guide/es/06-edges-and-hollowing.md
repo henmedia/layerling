@@ -102,7 +102,7 @@ Mientras la ventana de la herramienta está abierta, el cuerpo ya se muestra vac
 
 ![La ventana de vaciado con el grosor de pared, un interruptor para cada lado que queda abierto y las aristas interiores.](shot:hollow-panel)
 
-Mientras {{ui:editor.tool.hollow}}, {{ui:editor.tool.offset}} o {{ui:editor.tool.deleteFace}} calcula, {{ui:common.cancel}} y [[Esc]] siguen activos: detienen el cálculo al instante y mantienen abierta la ventana con sus ajustes. Un segundo clic en {{ui:common.cancel}} o [[Esc]] cierra la ventana.
+Mientras {{ui:editor.tool.hollow}}, {{ui:editor.tool.offset}} o {{ui:editor.tool.deleteFace}} calcula, {{ui:common.cancel}} y [[Esc]] siguen activos: detienen el cálculo al instante y mantienen abierta la ventana con sus ajustes. Un segundo clic en {{ui:common.cancel}} o [[Esc]] cierra la ventana. Lo mismo vale para: {{ui:split.title}}, {{ui:editor.tool.cutOut}}, {{ui:editor.tool.punch}}, {{ui:editor.tool.lid}}, {{ui:editor.tool.mold}}, {{ui:editor.tool.flexi}}, {{ui:editor.tool.cookieCutter}}, {{ui:editor.tool.adapter}}, {{ui:cable.title}}, {{ui:holePattern.title}}.
 
 Con {{ui:shell.direction.inward}}, el ajuste con el que empieza, las paredes crecen hacia dentro y el exterior se queda como está.
 

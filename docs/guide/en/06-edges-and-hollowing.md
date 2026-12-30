@@ -102,7 +102,7 @@ While the tool window is open, the body is already shown hollowed with what you 
 
 ![The hollowing tool window with wall thickness, a switch for each side that stays open, and the inner edges.](shot:hollow-panel)
 
-While {{ui:editor.tool.hollow}}, {{ui:editor.tool.offset}} or {{ui:editor.tool.deleteFace}} calculates, {{ui:common.cancel}} and [[Esc]] stay usable: they stop the calculation at once and keep the tool window open with its settings. A second click on {{ui:common.cancel}} or [[Esc]] closes the window.
+While {{ui:editor.tool.hollow}}, {{ui:editor.tool.offset}} or {{ui:editor.tool.deleteFace}} calculates, {{ui:common.cancel}} and [[Esc]] stay usable: they stop the calculation at once and keep the tool window open with its settings. A second click on {{ui:common.cancel}} or [[Esc]] closes the window. The same goes for: {{ui:split.title}}, {{ui:editor.tool.cutOut}}, {{ui:editor.tool.punch}}, {{ui:editor.tool.lid}}, {{ui:editor.tool.mold}}, {{ui:editor.tool.flexi}}, {{ui:editor.tool.cookieCutter}}, {{ui:editor.tool.adapter}}, {{ui:cable.title}}, {{ui:holePattern.title}}.
 
 With {{ui:shell.direction.inward}}, the setting it starts with, the walls grow inward and the outside stays as it is.
 

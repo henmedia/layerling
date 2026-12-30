@@ -102,7 +102,7 @@ Tant que la fenêtre de l'outil est ouverte, le corps est déjà affiché évid�
 
 ![La fenêtre Creuser avec l'épaisseur de la paroi, un interrupteur pour chaque côté qui reste ouvert et les bords intérieurs.](shot:hollow-panel)
 
-Pendant le calcul de {{ui:editor.tool.hollow}}, {{ui:editor.tool.offset}} ou {{ui:editor.tool.deleteFace}}, {{ui:common.cancel}} et [[Esc]] restent actifs : ils arrêtent aussitôt le calcul et laissent la fenêtre ouverte avec ses réglages. Un second clic sur {{ui:common.cancel}} ou [[Esc]] ferme la fenêtre.
+Pendant le calcul de {{ui:editor.tool.hollow}}, {{ui:editor.tool.offset}} ou {{ui:editor.tool.deleteFace}}, {{ui:common.cancel}} et [[Esc]] restent actifs : ils arrêtent aussitôt le calcul et laissent la fenêtre ouverte avec ses réglages. Un second clic sur {{ui:common.cancel}} ou [[Esc]] ferme la fenêtre. Il en va de même pour : {{ui:split.title}}, {{ui:editor.tool.cutOut}}, {{ui:editor.tool.punch}}, {{ui:editor.tool.lid}}, {{ui:editor.tool.mold}}, {{ui:editor.tool.flexi}}, {{ui:editor.tool.cookieCutter}}, {{ui:editor.tool.adapter}}, {{ui:cable.title}}, {{ui:holePattern.title}}.
 
 Avec {{ui:shell.direction.inward}}, le réglage de départ, les parois grandissent vers l’intérieur et l’extérieur reste tel quel.
 

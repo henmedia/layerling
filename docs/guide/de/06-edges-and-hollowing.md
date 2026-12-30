@@ -102,7 +102,7 @@ Solange das Werkzeugfenster offen ist, zeigt die Ansicht den Körper schon ausge
 
 ![Das Aushöhlen-Fenster mit Wandstärke, einem Schalter für jede Seite, die offen bleibt, und den inneren Kanten.](shot:hollow-panel)
 
-Während {{ui:editor.tool.hollow}}, {{ui:editor.tool.offset}} oder {{ui:editor.tool.deleteFace}} rechnet, bleiben {{ui:common.cancel}} und [[Esc]] nutzbar: Sie stoppen die Rechnung sofort und lassen das Werkzeugfenster mit seinen Werten offen. Ein zweiter Klick auf {{ui:common.cancel}} oder [[Esc]] schließt das Fenster.
+Während {{ui:editor.tool.hollow}}, {{ui:editor.tool.offset}} oder {{ui:editor.tool.deleteFace}} rechnet, bleiben {{ui:common.cancel}} und [[Esc]] nutzbar: Sie stoppen die Rechnung sofort und lassen das Werkzeugfenster mit seinen Werten offen. Ein zweiter Klick auf {{ui:common.cancel}} oder [[Esc]] schließt das Fenster. Das gilt genauso für: {{ui:split.title}}, {{ui:editor.tool.cutOut}}, {{ui:editor.tool.punch}}, {{ui:editor.tool.lid}}, {{ui:editor.tool.mold}}, {{ui:editor.tool.flexi}}, {{ui:editor.tool.cookieCutter}}, {{ui:editor.tool.adapter}}, {{ui:cable.title}}, {{ui:holePattern.title}}.
 
 Mit {{ui:shell.direction.inward}}, so ist es zu Beginn eingestellt, wachsen die Wände nach innen, und außen bleibt alles, wie es ist.
 

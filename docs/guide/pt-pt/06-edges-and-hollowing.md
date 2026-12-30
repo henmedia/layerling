@@ -102,7 +102,7 @@ Enquanto a janela da ferramenta estiver aberta, o corpo já é mostrado esvaziad
 
 ![A janela da ferramenta de esvaziamento com a espessura da parede, um seletor para cada lado que fica aberto e as arestas interiores.](shot:hollow-panel)
 
-Enquanto {{ui:editor.tool.hollow}}, {{ui:editor.tool.offset}} ou {{ui:editor.tool.deleteFace}} calcula, {{ui:common.cancel}} e [[Esc]] continuam ativos: interrompem o cálculo de imediato e mantêm a janela aberta com as definições. Um segundo clique em {{ui:common.cancel}} ou [[Esc]] fecha a janela.
+Enquanto {{ui:editor.tool.hollow}}, {{ui:editor.tool.offset}} ou {{ui:editor.tool.deleteFace}} calcula, {{ui:common.cancel}} e [[Esc]] continuam ativos: interrompem o cálculo de imediato e mantêm a janela aberta com as definições. Um segundo clique em {{ui:common.cancel}} ou [[Esc]] fecha a janela. O mesmo se aplica a: {{ui:split.title}}, {{ui:editor.tool.cutOut}}, {{ui:editor.tool.punch}}, {{ui:editor.tool.lid}}, {{ui:editor.tool.mold}}, {{ui:editor.tool.flexi}}, {{ui:editor.tool.cookieCutter}}, {{ui:editor.tool.adapter}}, {{ui:cable.title}}, {{ui:holePattern.title}}.
 
 Com {{ui:shell.direction.inward}}, a definição inicial, as paredes crescem para dentro e o exterior mantém-se como está.
 

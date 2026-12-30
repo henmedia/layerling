@@ -586,9 +586,9 @@
       "da": "Afbryd en lang beregning"
     },
     "body": {
-      "en": "Cancel and Esc now stop Offset, Hollow and Delete face while they calculate. Your settings stay in the window.",
-      "de": "Abbrechen und Esc halten Versetzen, Aushöhlen und Fläche löschen jetzt schon während der Rechnung an. Deine Einstellungen bleiben im Fenster.",
-      "da": "Annullér og Esc stopper nu forskydning, udhulning og sletning af flader, mens der beregnes. Dine indstillinger bliver i vinduet."
+      "en": "Cancel and Esc now stop Offset, Hollow, Split, Lid and other tools while they calculate. Your settings stay in the window.",
+      "de": "Abbrechen und Esc halten Versetzen, Aushöhlen, Teilen, Deckel und weitere Werkzeuge jetzt schon während der Rechnung an. Deine Einstellungen bleiben im Fenster.",
+      "da": "Annullér og Esc stopper nu forskydning, udhulning, opdeling, låg og andre værktøjer, mens der beregnes. Dine indstillinger bliver i vinduet."
     },
     "guide": {
       "chapter": "edges"

@@ -102,7 +102,7 @@ Enquanto a janela da ferramenta está aberta, o corpo já aparece vazado com o q
 
 ![A janela da ferramenta Vazar sólido com espessura da parede, um botão para cada lado que fica aberto e as arestas internas.](shot:hollow-panel)
 
-Enquanto {{ui:editor.tool.hollow}}, {{ui:editor.tool.offset}} ou {{ui:editor.tool.deleteFace}} calcula, {{ui:common.cancel}} e [[Esc]] continuam ativos: param o cálculo na hora e mantêm a janela aberta com os ajustes. Um segundo clique em {{ui:common.cancel}} ou [[Esc]] fecha a janela.
+Enquanto {{ui:editor.tool.hollow}}, {{ui:editor.tool.offset}} ou {{ui:editor.tool.deleteFace}} calcula, {{ui:common.cancel}} e [[Esc]] continuam ativos: param o cálculo na hora e mantêm a janela aberta com os ajustes. Um segundo clique em {{ui:common.cancel}} ou [[Esc]] fecha a janela. O mesmo vale para: {{ui:split.title}}, {{ui:editor.tool.cutOut}}, {{ui:editor.tool.punch}}, {{ui:editor.tool.lid}}, {{ui:editor.tool.mold}}, {{ui:editor.tool.flexi}}, {{ui:editor.tool.cookieCutter}}, {{ui:editor.tool.adapter}}, {{ui:cable.title}}, {{ui:holePattern.title}}.
 
 Com {{ui:shell.direction.inward}}, a opção inicial, as paredes crescem para dentro e o lado de fora fica como está.
 

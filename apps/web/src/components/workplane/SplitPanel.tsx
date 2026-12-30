@@ -496,7 +496,7 @@ export function SplitPanel({
         </div>
         <div className="panel-header-actions">
           <GuideHelpLink section="splitting" />
-          <button type="button" aria-label={t("split.cancelAria")} disabled={busy} onClick={onCancel}><X size={20} /></button>
+          <button type="button" aria-label={t("split.cancelAria")} onClick={onCancel}><X size={20} /></button>
         </div>
       </div>
 
@@ -1160,7 +1160,7 @@ export function SplitPanel({
       {error ? <div className="split-panel-error" role="alert">{error}</div> : null}
 
       <div className="split-panel-footer">
-        <button type="button" className="secondary" disabled={busy} onClick={onCancel}>{t("common.cancel")}</button>
+        <button type="button" className="secondary" onClick={onCancel}>{t("common.cancel")}</button>
         <button type="button" className="primary" disabled={busy || max - min <= 0.0001 || (fit && fitRefusal !== null) || (byColor && (colorRefusal !== null || !colors?.length)) || (mode === "stretch" && (Math.abs(stretch) < 0.001 || (stretchFill !== "cut" && stretch < 0)))} onClick={onApply}>
           {busy ? <LoaderCircle className="split-panel-spinner" size={17} /> : <Check size={17} />}
           {mode === "stretch" ? (stretchFill === "replace" ? busy ? t("split.replaceApplying") : t("split.replaceApply") : busy ? t("split.stretchApplying") : t("split.stretchApply")) : byColor ? busy ? t("split.colorsApplying") : t("split.colorsApply") : busy ? t("split.applying") : t("split.apply")}

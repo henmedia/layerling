@@ -102,7 +102,7 @@ Kun työkaluikkuna on auki, kappale näkyy jo koverrettuna valitsemillasi asetuk
 
 ![Ontoksi-työkalun ikkuna, jossa ovat seinämän paksuus, kytkin jokaiselle avoimeksi jäävälle sivulle sekä sisäsärmät.](shot:hollow-panel)
 
-Kun {{ui:editor.tool.hollow}}, {{ui:editor.tool.offset}} tai {{ui:editor.tool.deleteFace}} laskee, {{ui:common.cancel}} ja [[Esc]] pysyvät käytettävissä: ne keskeyttävät laskennan heti ja jättävät työkaluikkunan auki asetuksineen. Toinen {{ui:common.cancel}}- tai [[Esc]]-painallus sulkee ikkunan.
+Kun {{ui:editor.tool.hollow}}, {{ui:editor.tool.offset}} tai {{ui:editor.tool.deleteFace}} laskee, {{ui:common.cancel}} ja [[Esc]] pysyvät käytettävissä: ne keskeyttävät laskennan heti ja jättävät työkaluikkunan auki asetuksineen. Toinen {{ui:common.cancel}}- tai [[Esc]]-painallus sulkee ikkunan. Sama koskee näitä: {{ui:split.title}}, {{ui:editor.tool.cutOut}}, {{ui:editor.tool.punch}}, {{ui:editor.tool.lid}}, {{ui:editor.tool.mold}}, {{ui:editor.tool.flexi}}, {{ui:editor.tool.cookieCutter}}, {{ui:editor.tool.adapter}}, {{ui:cable.title}}, {{ui:holePattern.title}}.
 
 Valinnalla {{ui:shell.direction.inward}}, joka on alkuasetus, seinämät kasvavat sisäänpäin ja ulkopuoli pysyy ennallaan.
 

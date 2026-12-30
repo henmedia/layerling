@@ -102,7 +102,7 @@ Cât timp fereastra instrumentului este deschisă, corpul este deja arătat scob
 
 ![Fereastra instrumentului de scobire, cu grosimea peretelui, un comutator pentru fiecare latură care rămâne deschisă și muchiile interioare.](shot:hollow-panel)
 
-În timp ce {{ui:editor.tool.hollow}}, {{ui:editor.tool.offset}} sau {{ui:editor.tool.deleteFace}} calculează, {{ui:common.cancel}} și [[Esc]] rămân active: opresc calculul imediat și păstrează fereastra deschisă cu setările ei. Un al doilea clic pe {{ui:common.cancel}} sau [[Esc]] închide fereastra.
+În timp ce {{ui:editor.tool.hollow}}, {{ui:editor.tool.offset}} sau {{ui:editor.tool.deleteFace}} calculează, {{ui:common.cancel}} și [[Esc]] rămân active: opresc calculul imediat și păstrează fereastra deschisă cu setările ei. Un al doilea clic pe {{ui:common.cancel}} sau [[Esc]] închide fereastra. Același lucru este valabil pentru: {{ui:split.title}}, {{ui:editor.tool.cutOut}}, {{ui:editor.tool.punch}}, {{ui:editor.tool.lid}}, {{ui:editor.tool.mold}}, {{ui:editor.tool.flexi}}, {{ui:editor.tool.cookieCutter}}, {{ui:editor.tool.adapter}}, {{ui:cable.title}}, {{ui:holePattern.title}}.
 
 Cu {{ui:shell.direction.inward}}, setarea de pornire, pereții cresc spre interior, iar exteriorul rămâne așa cum este.
 

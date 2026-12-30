@@ -102,7 +102,7 @@ Semasa tetingkap alat dibuka, badan sudah ditunjukkan dalam keadaan kosong mengi
 
 ![Tetingkap alat pengosongan dengan ketebalan dinding, suis bagi setiap sisi yang kekal terbuka dan tepi dalaman.](shot:hollow-panel)
 
-Semasa {{ui:editor.tool.hollow}}, {{ui:editor.tool.offset}} atau {{ui:editor.tool.deleteFace}} mengira, {{ui:common.cancel}} dan [[Esc]] kekal boleh digunakan: ia menghentikan pengiraan serta-merta dan mengekalkan tetingkap alat terbuka dengan tetapannya. Klik kedua pada {{ui:common.cancel}} atau [[Esc]] menutup tetingkap.
+Semasa {{ui:editor.tool.hollow}}, {{ui:editor.tool.offset}} atau {{ui:editor.tool.deleteFace}} mengira, {{ui:common.cancel}} dan [[Esc]] kekal boleh digunakan: ia menghentikan pengiraan serta-merta dan mengekalkan tetingkap alat terbuka dengan tetapannya. Klik kedua pada {{ui:common.cancel}} atau [[Esc]] menutup tetingkap. Perkara yang sama terpakai untuk: {{ui:split.title}}, {{ui:editor.tool.cutOut}}, {{ui:editor.tool.punch}}, {{ui:editor.tool.lid}}, {{ui:editor.tool.mold}}, {{ui:editor.tool.flexi}}, {{ui:editor.tool.cookieCutter}}, {{ui:editor.tool.adapter}}, {{ui:cable.title}}, {{ui:holePattern.title}}.
 
 Dengan {{ui:shell.direction.inward}}, iaitu tetapan permulaannya, dinding tumbuh ke arah dalam dan bahagian luar kekal seperti sedia ada.
 

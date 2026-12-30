@@ -4373,6 +4373,8 @@ export function LayerlingEditor({
   const cableApplyRunRef = useRef(0);
   // Counts up when the lid or flexi panel closes: a lid or joints still being made for it are not laid in (Antigravity round 38).
   const lidApplyRunRef = useRef(0);
+  // Stops the kernel for the lid or the cut-out at work when its window is told to cancel (callOffToolWork).
+  const toolWorkAbortRef = useRef<AbortController | null>(null);
   const flexiApplyRunRef = useRef(0);
   const faceToolApplyRunRef = useRef(0);
   const supportRibApplyRunRef = useRef(0);
@@ -12098,7 +12100,8 @@ export function LayerlingEditor({
     splitRunRef.current += 1;
     // A split still running in the worker is called off too, so it does not hold up what comes next.
     splitAbortRef.current?.abort();
-    setSplitSession(null);
+    // At work, only the cut is called off: the window stays with its settings, and a second Cancel closes it.
+    setSplitSession((current) => current?.busy ? { ...current, busy: false, error: null } : null);
     setNotice(t("status.splitCancelled"));
   }, []);
 
@@ -12595,7 +12598,8 @@ export function LayerlingEditor({
         if (splitSession.picking || splitSession.spotPicking) {
           setSplitSession((current) => current ? { ...current, picking: false, spotPicking: false } : current);
           setNotice(t("status.splitReady"));
-        } else {
+        } else if (!event.repeat) {
+          // Held down it would call the cut off and close the window in one go.
           cancelSplit();
         }
         return;
@@ -14105,7 +14109,7 @@ export function LayerlingEditor({
    * With `keepBoth` (Facebook group, 30.11.2026) the part is only the cutting shape: what of `host` lay inside it comes
    * back as a piece of its own, without the clearance, and the caller drops the part, so the body is cut in two in place.
    */
-  const cutOutShape = useCallback(async (parts: WorkplaneShape[], host: WorkplaneShape, clearance: number, keepBoth = false, labels?: ReadonlyMap<string, string>, removeLoose = false) => {
+  const cutOutShape = useCallback(async (parts: WorkplaneShape[], host: WorkplaneShape, clearance: number, keepBoth = false, labels?: ReadonlyMap<string, string>, removeLoose = false, cancel?: AbortSignal) => {
     if (parts.length === 0) throw new Error("Cutting out needs two or more solids");
     if (parts.length > 1 && keepBoth) throw new Error("keepBoth is only available with one part");
     const seen = new Set<string>([host.id]);
@@ -14147,7 +14151,7 @@ export function LayerlingEditor({
       return outlineHole
         ? withHoleMode(outlineHole, true)
         : clearance > 0.0001
-        ? (await offsetShape(part, clearance, false, "round", true).catch((error: unknown) => {
+        ? (await offsetShape(part, clearance, false, "round", true, false, cancel).catch((error: unknown) => {
             if (!reportFailure) throw error;
             // The panel names the part in front of a failure to grow it (Discussion #2799, #3098).
             throw Object.assign(error instanceof Error ? error : new Error(String(error)), { grownPart: true, failedPartId: part.id });
@@ -14280,7 +14284,9 @@ export function LayerlingEditor({
     const sourceProjectId = projectInfoRef.current.projectId;
     const run = ++cutOutRunRef.current;
     setCutOutTool((current) => current ? { ...current, busy: true, error: null } : current);
-    void cutOutShape(parts, host, clearance, keepBoth, labels, removeLoose)
+    const abort = new AbortController();
+    toolWorkAbortRef.current = abort;
+    void cutOutShape(parts, host, clearance, keepBoth, labels, removeLoose, abort.signal)
       .then(({ group, piece, ...news }) => {
         if (droppedUnderHistory(sourceProjectId, cutOutRunRef, run)) return;
         if (cutOutRunRef.current !== run) return;
@@ -15493,7 +15499,7 @@ export function LayerlingEditor({
    * A textured box (Discussion #2281) has its lid changed on the body under the texture, and the texture is laid on the
    * changed box again with the same settings, so neither the lid and hinge nor the texture have to be made anew by hand.
    */
-  const changeLid = useCallback(async (given: Partial<Record<keyof LidOptions, unknown>>, targets: readonly WorkplaneShape[], stillWanted: () => boolean = () => true, amendNewest = false) => {
+  const changeLid = useCallback(async (given: Partial<Record<keyof LidOptions, unknown>>, targets: readonly WorkplaneShape[], stillWanted: () => boolean = () => true, amendNewest = false, signal?: AbortSignal) => {
     const body = targets.length === 1 && !targets[0].hole ? targets[0] : null;
     const plain = body ? lidBodyUnderTexture(body) : null;
     const change = plain ? lidChangePlan(shapesRef.current, plain) : null;
@@ -15502,7 +15508,7 @@ export function LayerlingEditor({
       if (stillWanted()) setNotice(message);
       return { ok: false as const, message };
     }
-    if (!body || !change) return makeLid(given, targets, undefined, stillWanted, amendNewest);
+    if (!body || !change) return makeLid(given, targets, undefined, stillWanted, amendNewest, signal);
     const { lid: old, bare, from, isBox } = change;
     // A locked lid or lid part is not made again, nor a locked box taken apart from its lid's parts (Antigravity round 32).
     const lockedPart = [old, ...(old.lidFor?.parts ?? []).map((id) => shapesRef.current.find((shape) => shape.id === id))].find((shape) => bodyLocked(shape))
@@ -15515,8 +15521,8 @@ export function LayerlingEditor({
     const sourceFingerprint = projectShapesFingerprint(shapesRef.current);
     const sourceProjectId = projectInfoRef.current.projectId;
     const sourceHistoryJump = historyJumpRef.current;
-    const next = await withPartsRemade(shapesRef.current.map((shape) => shape.id === body.id ? bare : shape), bare, { change: { lidId: old.id, options: normalizeLidOptions(given, lidDefaults(getPrinterPlay())) }, ...(from ? { from, isBox: isBox ?? isLidBox } : bare !== plain ? { from: plain!, isBox: isLidBox } : {}) });
-    if (geometryAbortRef.current?.signal.aborted) return { ok: false as const, message: "" };
+    const next = await withPartsRemade(shapesRef.current.map((shape) => shape.id === body.id ? bare : shape), bare, { change: { lidId: old.id, options: normalizeLidOptions(given, lidDefaults(getPrinterPlay())) }, ...(from ? { from, isBox: isBox ?? isLidBox } : bare !== plain ? { from: plain!, isBox: isLidBox } : {}), stillWanted, signal });
+    if (geometryAbortRef.current?.signal.aborted || !stillWanted()) return { ok: false as const, message: "" };
     if (!next.last) return { ok: false as const, message: next.failed ?? t("lid.error.changed") };
     let shapes = next.shapes;
     if (plain !== body) {
@@ -15524,7 +15530,7 @@ export function LayerlingEditor({
       const textured = remade ? await surfaceTexturedAgain(remade, body, shapes) : null;
       if (geometryAbortRef.current?.signal.aborted) return { ok: false as const, message: "" };
       if (!textured) {
-        if (projectInfoRef.current.projectId === sourceProjectId) setNotice(t("lid.error.textureAgain"));
+        if (stillWanted() && projectInfoRef.current.projectId === sourceProjectId) setNotice(t("lid.error.textureAgain"));
         return { ok: false as const, message: t("lid.error.textureAgain") };
       }
       shapes = shapes.map((shape) => shape.id === body.id ? textured : shape);
@@ -15612,7 +15618,9 @@ export function LayerlingEditor({
     // What the panel does not show is not asked for (lidPanelAsk), as its preview asks.
     const run = lidApplyRunRef.current;
     const stillWanted = () => lidApplyRunRef.current === run;
-    void changeLid(lidPanelAsk(options), targets, stillWanted).then((result) => {
+    const abort = new AbortController();
+    toolWorkAbortRef.current = abort;
+    void changeLid(lidPanelAsk(options), targets, stillWanted, false, abort.signal).then((result) => {
       if (droppedUnderHistory(sourceProjectId, lidApplyRunRef, run)) return;
       if (!stillWanted()) return;
       if (result.ok) setLidTool(null);
@@ -21887,6 +21895,37 @@ export function LayerlingEditor({
   useEffect(() => {
     if (!adapterToolOpen) adapterRunRef.current += 1;
   }, [adapterToolOpen]);
+
+  /**
+   * Cancel, the x or Escape while a tool window calculates: its result is dropped and the window stays with its settings,
+   * as Offset, Hollow, Delete face and Split do it. False where none is at work: the window closes then.
+   */
+  const callOffToolWork = useCallback(() => {
+    const atWork: [boolean | undefined, { current: number }, () => void][] = [
+      [lidTool?.busy, lidApplyRunRef, () => setLidTool((current) => current && { ...current, busy: false, error: null })],
+      [moldTool?.busy, moldApplyRunRef, () => setMoldTool((current) => current && { ...current, busy: false, error: null })],
+      [cableTool?.busy, cableApplyRunRef, () => setCableTool((current) => current && { ...current, busy: false, error: null })],
+      [cutOutTool?.busy, cutOutRunRef, () => setCutOutTool((current) => current && { ...current, busy: false, error: null })],
+      [punchTool?.busy, punchRunRef, () => setPunchTool((current) => current && { ...current, busy: false, error: null })],
+      [flexiTool?.busy, flexiApplyRunRef, () => setFlexiTool((current) => current && { ...current, busy: false, error: null })],
+      [cookieCutterTool?.busy, cookieCutterRunRef, () => setCookieCutterTool((current) => current && { ...current, busy: false, error: null })],
+      [adapterTool?.busy, adapterRunRef, () => setAdapterTool((current) => current && { ...current, busy: false, error: null })],
+      [holePatternTool?.busy, holePatternApplyRunRef, () => setHolePatternTool((current) => current && { ...current, busy: false })],
+    ];
+    const found = atWork.find(([busy]) => busy);
+    if (!found) return false;
+    const [, run, free] = found;
+    // The run first: what comes back from here on is no longer wanted.
+    run.current += 1;
+    if (lidTool?.busy || cutOutTool?.busy) {
+      toolWorkAbortRef.current?.abort();
+      toolWorkAbortRef.current = null;
+    }
+    if (moldTool?.busy) moldApplyAbortRef.current?.abort();
+    free();
+    setNotice(t("status.dragCancelled"));
+    return true;
+  }, [adapterTool?.busy, cableTool?.busy, cookieCutterTool?.busy, cutOutTool?.busy, flexiTool?.busy, holePatternTool?.busy, lidTool?.busy, moldTool?.busy, punchTool?.busy]);
   // The panel belongs to the two bodies it was opened for; another selection or conflicting tool closes it.
   useEffect(() => {
     const otherToolOpen = Boolean(
@@ -35113,8 +35152,12 @@ export function LayerlingEditor({
           return;
         }
         if (holePatternTool) {
-          // While the holes are being cut Esc waits (Antigravity round 35).
-          if (holePatternTool.busy) return;
+          // While the holes are being cut Esc stops that and leaves the window open.
+          if (event.repeat) return;
+          if (holePatternTool.busy) {
+            callOffToolWork();
+            return;
+          }
           holePatternPickRunRef.current += 1;
           setHolePatternTool(null);
           setNotice(t("status.holePatternCancelled"));
@@ -35173,22 +35216,24 @@ export function LayerlingEditor({
         }
         // The tool windows with a Cancel button go down as with it, and Align, Mirror and Select multiple end, before
         // the selection goes: Escape took the selection away from behind the open window (Antigravity, round 20).
-        // A window at work waits, as Delete face does: closed, its step still came in seconds later (Antigravity round 35).
+        // A window at work stops working and stays open, as Delete face does; held down, Escape does no more than that.
         // The cable channel picking an end, or the adapter picking its sides, only stops picking; the window stays with what it has.
         const atWork = () => undefined;
-        const panelCancel = lidTool ? (lidTool.busy ? atWork : () => setLidTool(null))
-          : moldTool ? () => setMoldTool(null)
+        const toolWindow = lidTool || moldTool || cableTool || cutOutTool || punchTool || flexiTool || cookieCutterTool || adapterTool;
+        const panelCancel = event.repeat && toolWindow ? atWork
+          : lidTool ? (lidTool.busy ? callOffToolWork : () => setLidTool(null))
+          : moldTool ? (moldTool.busy ? callOffToolWork : () => setMoldTool(null))
           : shellTool ? (event.repeat ? atWork : cancelShellTool)
-          : cableTool ? (cableTool.busy ? atWork : cableTool.picking ? () => setCableTool((current) => (current ? { ...current, picking: null } : current)) : () => setCableTool(null))
-          : cutOutTool ? (cutOutTool.busy ? atWork : () => setCutOutTool(null))
-          : punchTool ? (punchTool.busy ? atWork : () => {
+          : cableTool ? (cableTool.busy ? callOffToolWork : cableTool.picking ? () => setCableTool((current) => (current ? { ...current, picking: null } : current)) : () => setCableTool(null))
+          : cutOutTool ? (cutOutTool.busy ? callOffToolWork : () => setCutOutTool(null))
+          : punchTool ? (punchTool.busy ? callOffToolWork : () => {
             setPunchTool(null);
             // Ruin had only the shape selected; both are again, as with its Cancel button.
             if (punchTool.ruin) setSelectedIds([punchTool.targetId, punchTool.punchId]);
           })
-          : flexiTool ? (flexiTool.busy ? atWork : () => setFlexiTool(null))
-          : cookieCutterTool ? (cookieCutterTool.busy ? atWork : () => setCookieCutterTool(null))
-          : adapterTool ? (adapterTool.busy ? atWork : adapterTool.picking ? () => setAdapterTool((current) => (current ? { ...current, picking: false } : current)) : () => setAdapterTool(null))
+          : flexiTool ? (flexiTool.busy ? callOffToolWork : () => setFlexiTool(null))
+          : cookieCutterTool ? (cookieCutterTool.busy ? callOffToolWork : () => setCookieCutterTool(null))
+          : adapterTool ? (adapterTool.busy ? callOffToolWork : adapterTool.picking ? () => setAdapterTool((current) => (current ? { ...current, picking: false } : current)) : () => setAdapterTool(null))
           // The icon tag, QR code and tool insert windows close too, as their x does (Antigravity round 32).
           : iconTagPanelOpen ? () => setIconTagPanelOpen(false)
           : qrCodePanelOpen ? () => setQrCodePanelOpen(false)
@@ -35570,6 +35615,7 @@ export function LayerlingEditor({
     stencilBridgeTool,
     deleteFaceTool,
     applyDeleteFaceTool,
+    callOffToolWork,
     cancelDeleteFaceTool,
     cancelShellTool,
     surfaceFacePick,
@@ -37363,6 +37409,7 @@ export function LayerlingEditor({
           }}
           onApply={() => void applyHolePattern()}
           onCancel={() => {
+            if (callOffToolWork()) return;
             holePatternPickRunRef.current += 1;
             setHolePatternTool(null);
             setNotice(t("status.holePatternCancelled"));
@@ -37483,7 +37530,7 @@ export function LayerlingEditor({
           error={cookieCutterTool.error}
           onChange={(patch) => setCookieCutterTool((current) => current ? { ...current, ...patch, error: null } : current)}
           onApply={applyCookieCutterTool}
-          onCancel={() => { cookieCutterRunRef.current += 1; setCookieCutterTool(null); }}
+          onCancel={() => { if (callOffToolWork()) return; cookieCutterRunRef.current += 1; setCookieCutterTool(null); }}
         />
       ) : null}
       {adapterTool ? (
@@ -37501,7 +37548,7 @@ export function LayerlingEditor({
           onChange={(patch) => setAdapterTool((current) => current ? { ...current, settings: normalizeAdapterOptions({ ...current.settings, ...patch }), error: null } : current)}
           onPicking={(picking) => setAdapterTool((current) => current ? { ...current, picking } : current)}
           onApply={applyAdapterTool}
-          onCancel={() => { adapterRunRef.current += 1; setAdapterTool(null); }}
+          onCancel={() => { if (callOffToolWork()) return; adapterRunRef.current += 1; setAdapterTool(null); }}
         />
       ) : null}
       {flexiTool ? (() => {
@@ -37529,7 +37576,7 @@ export function LayerlingEditor({
               return { ...next, start: Math.min(next.start, endMax), end: Math.min(next.end, endMax) };
             })}
             onApply={applyFlexiTool}
-            onCancel={() => setFlexiTool(null)}
+            onCancel={() => { if (!callOffToolWork()) setFlexiTool(null); }}
           />
         );
       })() : null}
@@ -37546,7 +37593,7 @@ export function LayerlingEditor({
             setLidTool((current) => current ? { ...current, ...patch, error: null } : current);
           }}
           onApply={applyLidTool}
-          onCancel={() => setLidTool(null)}
+          onCancel={() => { if (!callOffToolWork()) setLidTool(null); }}
           neck={lidNeckTop && lidTool.type === "screw" && lidTool.threadStandard !== "own" ? {
             top: lidNeckTop.top,
             fit: lidNeckTargets.length === 1 ? lidNeckFitPatch(lidNeckTargets[0], lidTool.threadStandard)?.width ?? null : null,
@@ -37575,7 +37622,7 @@ export function LayerlingEditor({
           onOpeningKind={(openingKind) => setMoldTool((current) => current ? { ...current, openingKind } : current)}
           onChange={(patch) => setMoldTool((current) => current ? { ...moldPanelChange(current, patch), error: null } : current)}
           onApply={applyMoldTool}
-          onCancel={() => setMoldTool(null)}
+          onCancel={() => { if (!callOffToolWork()) setMoldTool(null); }}
         />
       ) : null}
       {cableTool ? (
@@ -37595,7 +37642,7 @@ export function LayerlingEditor({
           onChange={(patch) => setCableTool((current) => current ? { ...current, ...patch, error: null } : current)}
           onPick={(end) => setCableTool((current) => current ? { ...current, picking: end, error: null } : current)}
           onApply={applyCableTool}
-          onCancel={() => setCableTool(null)}
+          onCancel={() => { if (!callOffToolWork()) setCableTool(null); }}
         />
       ) : null}
       {cutOutTool ? (() => {
@@ -37634,7 +37681,7 @@ export function LayerlingEditor({
             onHostChange={(hostId) => setCutOutTool((current) => current && current.targetIds.includes(hostId) ? { ...current, hostId, keepBoth: false, error: null, simplifyId: undefined } : current)}
             onSimplify={cutOutTool.simplifyId ? () => openSimplifyFor(cutOutTool.simplifyId!, MESH_OFFSET_MAX_TRIANGLES) : undefined}
             onApply={applyCutOutTool}
-            onCancel={() => { cutOutRunRef.current += 1; setCutOutTool(null); }}
+            onCancel={() => { if (callOffToolWork()) return; cutOutRunRef.current += 1; setCutOutTool(null); }}
           />
         );
       })() : null}
@@ -37656,7 +37703,7 @@ export function LayerlingEditor({
             setPunchTool((current) => current?.ruin ? { ...current, error: null, ruin } : current);
           }}
           onApply={applyRuin}
-          onCancel={() => startPunchTool(true)}
+          onCancel={() => { if (!callOffToolWork()) startPunchTool(true); }}
         />
       ) : null}
       {punchTool && !punchTool.ruin ? (
@@ -37691,7 +37738,7 @@ export function LayerlingEditor({
             return { ...current, punchId: current.targetId, targetId: current.punchId, depth: Math.min(nextMax, Math.max(MIN_PUNCH_DEPTH, current.depth)), error: null };
           })}
           onApply={applyPunchTool}
-          onCancel={() => { punchRunRef.current += 1; setPunchTool(null); }}
+          onCancel={() => { if (callOffToolWork()) return; punchRunRef.current += 1; setPunchTool(null); }}
         />
       ) : null}
       {shellTool?.mode === "offset" && selectedShape ? (

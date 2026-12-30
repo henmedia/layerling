@@ -102,7 +102,7 @@ Finché la finestra dello strumento è aperta, il corpo viene già mostrato svuo
 
 ![La finestra Svuota, con lo spessore della parete, un interruttore per ogni lato da lasciare aperto e le opzioni per gli spigoli interni.](shot:hollow-panel)
 
-Mentre {{ui:editor.tool.hollow}}, {{ui:editor.tool.offset}} o {{ui:editor.tool.deleteFace}} calcola, {{ui:common.cancel}} e [[Esc]] restano attivi: fermano subito il calcolo e lasciano aperta la finestra con le sue impostazioni. Un secondo clic su {{ui:common.cancel}} o [[Esc]] chiude la finestra.
+Mentre {{ui:editor.tool.hollow}}, {{ui:editor.tool.offset}} o {{ui:editor.tool.deleteFace}} calcola, {{ui:common.cancel}} e [[Esc]] restano attivi: fermano subito il calcolo e lasciano aperta la finestra con le sue impostazioni. Un secondo clic su {{ui:common.cancel}} o [[Esc]] chiude la finestra. Lo stesso vale per: {{ui:split.title}}, {{ui:editor.tool.cutOut}}, {{ui:editor.tool.punch}}, {{ui:editor.tool.lid}}, {{ui:editor.tool.mold}}, {{ui:editor.tool.flexi}}, {{ui:editor.tool.cookieCutter}}, {{ui:editor.tool.adapter}}, {{ui:cable.title}}, {{ui:holePattern.title}}.
 
 Con {{ui:shell.direction.inward}}, l'impostazione di partenza, le pareti si sviluppano verso l’interno e l’esterno resta invariato.
 

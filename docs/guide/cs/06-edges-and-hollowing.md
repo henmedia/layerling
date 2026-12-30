@@ -102,7 +102,7 @@ Dokud je okno nástroje otevřené, těleso se už zobrazuje vydutě podle toho,
 
 ![Okno pro vytvoření dutiny: tloušťka stěny, otevřené strany a nastavení vnitřních hran.](shot:hollow-panel)
 
-Během výpočtu {{ui:editor.tool.hollow}}, {{ui:editor.tool.offset}} nebo {{ui:editor.tool.deleteFace}} zůstávají {{ui:common.cancel}} a [[Esc]] funkční: okamžitě zastaví výpočet a okno nástroje zůstane otevřené s původním nastavením. Druhé stisknutí {{ui:common.cancel}} nebo [[Esc]] okno zavře.
+Během výpočtu {{ui:editor.tool.hollow}}, {{ui:editor.tool.offset}} nebo {{ui:editor.tool.deleteFace}} zůstávají {{ui:common.cancel}} a [[Esc]] funkční: okamžitě zastaví výpočet a okno nástroje zůstane otevřené s původním nastavením. Druhé stisknutí {{ui:common.cancel}} nebo [[Esc]] okno zavře. Totéž platí pro: {{ui:split.title}}, {{ui:editor.tool.cutOut}}, {{ui:editor.tool.punch}}, {{ui:editor.tool.lid}}, {{ui:editor.tool.mold}}, {{ui:editor.tool.flexi}}, {{ui:editor.tool.cookieCutter}}, {{ui:editor.tool.adapter}}, {{ui:cable.title}}, {{ui:holePattern.title}}.
 
 S nastavením {{ui:shell.direction.inward}}, se kterým nástroj začíná, rostou stěny směrem dovnitř a vnější povrch zůstává zachovaný.
 

@@ -102,7 +102,7 @@ Zolang het gereedschapsvenster open is, wordt het lichaam al uitgehold getoond m
 
 ![Het uithollingsvenster met wanddikte, een schakelaar voor elke zijde die open blijft, en de binnenranden.](shot:hollow-panel)
 
-Terwijl {{ui:editor.tool.hollow}}, {{ui:editor.tool.offset}} of {{ui:editor.tool.deleteFace}} rekent, blijven {{ui:common.cancel}} en [[Esc]] bruikbaar: ze stoppen de berekening meteen en houden het venster open met de instellingen. Een tweede klik op {{ui:common.cancel}} of [[Esc]] sluit het venster.
+Terwijl {{ui:editor.tool.hollow}}, {{ui:editor.tool.offset}} of {{ui:editor.tool.deleteFace}} rekent, blijven {{ui:common.cancel}} en [[Esc]] bruikbaar: ze stoppen de berekening meteen en houden het venster open met de instellingen. Een tweede klik op {{ui:common.cancel}} of [[Esc]] sluit het venster. Hetzelfde geldt voor: {{ui:split.title}}, {{ui:editor.tool.cutOut}}, {{ui:editor.tool.punch}}, {{ui:editor.tool.lid}}, {{ui:editor.tool.mold}}, {{ui:editor.tool.flexi}}, {{ui:editor.tool.cookieCutter}}, {{ui:editor.tool.adapter}}, {{ui:cable.title}}, {{ui:holePattern.title}}.
 
 Met {{ui:shell.direction.inward}}, de instelling waarmee het begint, groeien de wanden naar binnen en blijft de buitenkant zoals hij is.
 

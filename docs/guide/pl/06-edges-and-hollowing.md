@@ -102,7 +102,7 @@ Dopóki okno narzędzia jest otwarte, bryła jest już pokazywana jako wydrążo
 
 ![Okno drążenia z grubością ścianki, przełącznikiem dla każdej strony, która zostaje otwarta, i krawędziami wewnętrznymi.](shot:hollow-panel)
 
-Podczas obliczeń {{ui:editor.tool.hollow}}, {{ui:editor.tool.offset}} lub {{ui:editor.tool.deleteFace}} przycisk {{ui:common.cancel}} i klawisz [[Esc]] pozostają aktywne: od razu przerywają obliczenia i zostawiają okno narzędzia otwarte z jego ustawieniami. Drugie użycie {{ui:common.cancel}} lub [[Esc]] zamyka okno.
+Podczas obliczeń {{ui:editor.tool.hollow}}, {{ui:editor.tool.offset}} lub {{ui:editor.tool.deleteFace}} przycisk {{ui:common.cancel}} i klawisz [[Esc]] pozostają aktywne: od razu przerywają obliczenia i zostawiają okno narzędzia otwarte z jego ustawieniami. Drugie użycie {{ui:common.cancel}} lub [[Esc]] zamyka okno. To samo dotyczy narzędzi: {{ui:split.title}}, {{ui:editor.tool.cutOut}}, {{ui:editor.tool.punch}}, {{ui:editor.tool.lid}}, {{ui:editor.tool.mold}}, {{ui:editor.tool.flexi}}, {{ui:editor.tool.cookieCutter}}, {{ui:editor.tool.adapter}}, {{ui:cable.title}}, {{ui:holePattern.title}}.
 
 Przy {{ui:shell.direction.inward}}, ustawieniu początkowym, ścianki rosną do środka, a zewnętrzna strona zostaje bez zmian.
 

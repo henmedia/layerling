@@ -102,7 +102,7 @@ Mens verktøyvinduet er åpent, vises legemet allerede uthulet med det du har st
 
 ![Verktøyvinduet for uthuling med veggtykkelse, en bryter for hver side som skal være åpen, og innvendige kanter.](shot:hollow-panel)
 
-Mens {{ui:editor.tool.hollow}}, {{ui:editor.tool.offset}} eller {{ui:editor.tool.deleteFace}} beregner, forblir {{ui:common.cancel}} og [[Esc]] aktive: de stopper beregningen med en gang og holder verktøyvinduet åpent med innstillingene. Et nytt trykk på {{ui:common.cancel}} eller [[Esc]] lukker vinduet.
+Mens {{ui:editor.tool.hollow}}, {{ui:editor.tool.offset}} eller {{ui:editor.tool.deleteFace}} beregner, forblir {{ui:common.cancel}} og [[Esc]] aktive: de stopper beregningen med en gang og holder verktøyvinduet åpent med innstillingene. Et nytt trykk på {{ui:common.cancel}} eller [[Esc]] lukker vinduet. Det samme gjelder for: {{ui:split.title}}, {{ui:editor.tool.cutOut}}, {{ui:editor.tool.punch}}, {{ui:editor.tool.lid}}, {{ui:editor.tool.mold}}, {{ui:editor.tool.flexi}}, {{ui:editor.tool.cookieCutter}}, {{ui:editor.tool.adapter}}, {{ui:cable.title}}, {{ui:holePattern.title}}.
 
 Med {{ui:shell.direction.inward}}, som er innstillingen det starter med, vokser veggene innover, og utsiden forblir som den er.
 

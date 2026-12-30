@@ -102,7 +102,7 @@ Så länge verktygsfönstret är öppet visas kroppen redan urgröpt med det du 
 
 ![Verktygsfönstret för urgröpning med väggtjocklek, knappar för sidor som lämnas öppna samt inre kanter.](shot:hollow-panel)
 
-Medan {{ui:editor.tool.hollow}}, {{ui:editor.tool.offset}} eller {{ui:editor.tool.deleteFace}} beräknar är {{ui:common.cancel}} och [[Esc]] fortfarande användbara: de avbryter beräkningen direkt och håller verktygsfönstret öppet med dess inställningar. Ett andra tryck på {{ui:common.cancel}} eller [[Esc]] stänger fönstret.
+Medan {{ui:editor.tool.hollow}}, {{ui:editor.tool.offset}} eller {{ui:editor.tool.deleteFace}} beräknar är {{ui:common.cancel}} och [[Esc]] fortfarande användbara: de avbryter beräkningen direkt och håller verktygsfönstret öppet med dess inställningar. Ett andra tryck på {{ui:common.cancel}} eller [[Esc]] stänger fönstret. Detsamma gäller för: {{ui:split.title}}, {{ui:editor.tool.cutOut}}, {{ui:editor.tool.punch}}, {{ui:editor.tool.lid}}, {{ui:editor.tool.mold}}, {{ui:editor.tool.flexi}}, {{ui:editor.tool.cookieCutter}}, {{ui:editor.tool.adapter}}, {{ui:cable.title}}, {{ui:holePattern.title}}.
 
 Med {{ui:shell.direction.inward}}, som är startinställningen, växer väggarna inåt och utsidan förblir densamma.
 

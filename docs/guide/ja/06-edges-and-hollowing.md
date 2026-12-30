@@ -102,7 +102,7 @@ STEP としてインポートしたパーツも CAD 形状を保っています�
 
 ![「中空にする」ツールウィンドウ：壁の厚さ、開けたままにする側ごとのスイッチ、内側のエッジの設定があります。](shot:hollow-panel)
 
-{{ui:editor.tool.hollow}}、{{ui:editor.tool.offset}}、{{ui:editor.tool.deleteFace}} の計算中でも、{{ui:common.cancel}} と [[Esc]] はそのまま使えます。押すと計算をすぐ中止し、設定を残したままツールウィンドウを開いた状態にします。もう一度 {{ui:common.cancel}} または [[Esc]] を押すとウィンドウが閉じます。
+{{ui:editor.tool.hollow}}、{{ui:editor.tool.offset}}、{{ui:editor.tool.deleteFace}} の計算中でも、{{ui:common.cancel}} と [[Esc]] はそのまま使えます。押すと計算をすぐ中止し、設定を残したままツールウィンドウを開いた状態にします。もう一度 {{ui:common.cancel}} または [[Esc]] を押すとウィンドウが閉じます。次のツールでも同じです：{{ui:split.title}}, {{ui:editor.tool.cutOut}}, {{ui:editor.tool.punch}}, {{ui:editor.tool.lid}}, {{ui:editor.tool.mold}}, {{ui:editor.tool.flexi}}, {{ui:editor.tool.cookieCutter}}, {{ui:editor.tool.adapter}}, {{ui:cable.title}}, {{ui:holePattern.title}}。
 
 最初の設定である{{ui:shell.direction.inward}}では、壁は内側に向かって作られ、外側はそのままです。
 

@@ -102,7 +102,7 @@ summary: שיפוע ועיגול פינה בקצוות שנבחרו, ודפנו�
 
 ![חלון כלי החילול עם עובי דופן, מתג לכל צד שנשאר פתוח, והקצוות הפנימיים.](shot:hollow-panel)
 
-בזמן ש-{{ui:editor.tool.hollow}}, {{ui:editor.tool.offset}} או {{ui:editor.tool.deleteFace}} מחשבים, {{ui:common.cancel}} ו-[[Esc]] נשארים זמינים: הם עוצרים את החישוב מיד ומשאירים את חלון הכלי פתוח עם ההגדרות שלו. לחיצה שנייה על {{ui:common.cancel}} או [[Esc]] סוגרת את החלון.
+בזמן ש-{{ui:editor.tool.hollow}}, {{ui:editor.tool.offset}} או {{ui:editor.tool.deleteFace}} מחשבים, {{ui:common.cancel}} ו-[[Esc]] נשארים זמינים: הם עוצרים את החישוב מיד ומשאירים את חלון הכלי פתוח עם ההגדרות שלו. לחיצה שנייה על {{ui:common.cancel}} או [[Esc]] סוגרת את החלון. אותו הדבר נכון גם עבור: {{ui:split.title}}, {{ui:editor.tool.cutOut}}, {{ui:editor.tool.punch}}, {{ui:editor.tool.lid}}, {{ui:editor.tool.mold}}, {{ui:editor.tool.flexi}}, {{ui:editor.tool.cookieCutter}}, {{ui:editor.tool.adapter}}, {{ui:cable.title}}, {{ui:holePattern.title}}.
 
 עם {{ui:shell.direction.inward}}, ההגדרה שאיתה הוא מתחיל, הדפנות גדלות פנימה והחלק החיצוני נשאר כפי שהוא.
 

@@ -102,7 +102,7 @@ Dokler je okno orodja odprto, je telo že prikazano izdolbeno s tem, kar si nast
 
 ![Okno Izdolbi z debelino stene, stikalom za vsako stran, ki ostane odprta, in notranjimi robovi.](shot:hollow-panel)
 
-Medtem ko {{ui:editor.tool.hollow}}, {{ui:editor.tool.offset}} ali {{ui:editor.tool.deleteFace}} računa, {{ui:common.cancel}} in [[Esc]] ostaneta na voljo: takoj ustavita izračun in pustita okno orodja odprto z nastavitvami. Drugi klik na {{ui:common.cancel}} ali [[Esc]] okno zapre.
+Medtem ko {{ui:editor.tool.hollow}}, {{ui:editor.tool.offset}} ali {{ui:editor.tool.deleteFace}} računa, {{ui:common.cancel}} in [[Esc]] ostaneta na voljo: takoj ustavita izračun in pustita okno orodja odprto z nastavitvami. Drugi klik na {{ui:common.cancel}} ali [[Esc]] okno zapre. Enako velja za: {{ui:split.title}}, {{ui:editor.tool.cutOut}}, {{ui:editor.tool.punch}}, {{ui:editor.tool.lid}}, {{ui:editor.tool.mold}}, {{ui:editor.tool.flexi}}, {{ui:editor.tool.cookieCutter}}, {{ui:editor.tool.adapter}}, {{ui:cable.title}}, {{ui:holePattern.title}}.
 
 Z nastavitvijo {{ui:shell.direction.inward}}, s katero se orodje začne, stene rastejo navznoter, zunaj pa ostane vse, kot je.
 

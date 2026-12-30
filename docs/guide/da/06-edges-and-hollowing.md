@@ -102,7 +102,7 @@ Så længe værktøjsvinduet er åbent, vises formen allerede udhulet med det, d
 
 ![Udhulingsvinduet med vægtykkelse, en kontakt for hver side der forbliver åben, og de indvendige kanter.](shot:hollow-panel)
 
-Mens {{ui:editor.tool.hollow}}, {{ui:editor.tool.offset}} eller {{ui:editor.tool.deleteFace}} regner, forbliver {{ui:common.cancel}} og [[Esc]] aktive: de stopper beregningen med det samme og holder værktøjsvinduet åbent med dets indstillinger. Et andet tryk på {{ui:common.cancel}} eller [[Esc]] lukker vinduet.
+Mens {{ui:editor.tool.hollow}}, {{ui:editor.tool.offset}} eller {{ui:editor.tool.deleteFace}} regner, forbliver {{ui:common.cancel}} og [[Esc]] aktive: de stopper beregningen med det samme og holder værktøjsvinduet åbent med dets indstillinger. Et andet tryk på {{ui:common.cancel}} eller [[Esc]] lukker vinduet. Det samme gælder for: {{ui:split.title}}, {{ui:editor.tool.cutOut}}, {{ui:editor.tool.punch}}, {{ui:editor.tool.lid}}, {{ui:editor.tool.mold}}, {{ui:editor.tool.flexi}}, {{ui:editor.tool.cookieCutter}}, {{ui:editor.tool.adapter}}, {{ui:cable.title}}, {{ui:holePattern.title}}.
 
 Med {{ui:shell.direction.inward}}, den indstilling værktøjet starter med, vokser væggene indad, og ydersiden forbliver som den er.
 

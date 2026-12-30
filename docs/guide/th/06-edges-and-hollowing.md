@@ -102,7 +102,7 @@ summary: การลบมุมเฉียงและลบมุมโค�
 
 ![หน้าต่างเครื่องมือเจาะกลวงพร้อมตัวเลือกความหนาผนัง สวิตช์สำหรับแต่ละด้านที่เปิดโล่ง และรูปแบบขอบด้านใน](shot:hollow-panel)
 
-ระหว่างที่ {{ui:editor.tool.hollow}}, {{ui:editor.tool.offset}} หรือ {{ui:editor.tool.deleteFace}} กำลังคำนวณ ปุ่ม {{ui:common.cancel}} และ [[Esc]] ยังคงใช้งานได้ โดยจะหยุดการคำนวณทันทีและเปิดหน้าต่างเครื่องมือค้างไว้พร้อมค่าเดิม กด {{ui:common.cancel}} หรือ [[Esc]] อีกครั้งเพื่อปิดหน้าต่าง
+ระหว่างที่ {{ui:editor.tool.hollow}}, {{ui:editor.tool.offset}} หรือ {{ui:editor.tool.deleteFace}} กำลังคำนวณ ปุ่ม {{ui:common.cancel}} และ [[Esc]] ยังคงใช้งานได้ โดยจะหยุดการคำนวณทันทีและเปิดหน้าต่างเครื่องมือค้างไว้พร้อมค่าเดิม กด {{ui:common.cancel}} หรือ [[Esc]] อีกครั้งเพื่อปิดหน้าต่าง เครื่องมือต่อไปนี้ก็ทำงานแบบเดียวกัน: {{ui:split.title}}, {{ui:editor.tool.cutOut}}, {{ui:editor.tool.punch}}, {{ui:editor.tool.lid}}, {{ui:editor.tool.mold}}, {{ui:editor.tool.flexi}}, {{ui:editor.tool.cookieCutter}}, {{ui:editor.tool.adapter}}, {{ui:cable.title}}, {{ui:holePattern.title}}
 
 เมื่อใช้ {{ui:shell.direction.inward}} ซึ่งเป็นค่าเริ่มต้น ผนังจะหนาตัวเข้าด้านในและส่วนภายนอกยังคงขนาดเดิม
 

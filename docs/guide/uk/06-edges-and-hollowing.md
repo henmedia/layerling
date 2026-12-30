@@ -102,7 +102,7 @@ summary: Фаска й заокруглення на вибраних ребра
 
 ![Вікно інструмента для видовбування з товщиною стінки, перемикачем для кожного боку, що лишається відкритим, і внутрішніми ребрами.](shot:hollow-panel)
 
-Поки {{ui:editor.tool.hollow}}, {{ui:editor.tool.offset}} або {{ui:editor.tool.deleteFace}} виконує обчислення, {{ui:common.cancel}} і [[Esc]] залишаються доступними: вони одразу зупиняють обчислення й залишають вікно інструмента відкритим із його налаштуваннями. Повторне натискання {{ui:common.cancel}} або [[Esc]] закриває вікно.
+Поки {{ui:editor.tool.hollow}}, {{ui:editor.tool.offset}} або {{ui:editor.tool.deleteFace}} виконує обчислення, {{ui:common.cancel}} і [[Esc]] залишаються доступними: вони одразу зупиняють обчислення й залишають вікно інструмента відкритим із його налаштуваннями. Повторне натискання {{ui:common.cancel}} або [[Esc]] закриває вікно. Те саме стосується інструментів: {{ui:split.title}}, {{ui:editor.tool.cutOut}}, {{ui:editor.tool.punch}}, {{ui:editor.tool.lid}}, {{ui:editor.tool.mold}}, {{ui:editor.tool.flexi}}, {{ui:editor.tool.cookieCutter}}, {{ui:editor.tool.adapter}}, {{ui:cable.title}}, {{ui:holePattern.title}}.
 
 Із варіантом {{ui:shell.direction.inward}}, який стоїть спочатку, стінки наростають усередину, а зовнішній бік лишається як є.
 

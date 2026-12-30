@@ -102,7 +102,7 @@ STEP으로 가져온 부품도 CAD 형상을 그대로 유지합니다. 화면�
 
 ![벽 두께, 열어 둘 각 면의 스위치, 안쪽 모서리 설정이 있는 속 비우기 도구 창.](shot:hollow-panel)
 
-{{ui:editor.tool.hollow}}, {{ui:editor.tool.offset}} 또는 {{ui:editor.tool.deleteFace}}가 계산하는 동안에도 {{ui:common.cancel}}과 [[Esc]]를 사용할 수 있습니다. 누르면 계산을 즉시 멈추고 설정을 유지한 채 도구 창을 열어 둡니다. {{ui:common.cancel}}이나 [[Esc]]를 한 번 더 누르면 창이 닫힙니다.
+{{ui:editor.tool.hollow}}, {{ui:editor.tool.offset}} 또는 {{ui:editor.tool.deleteFace}}가 계산하는 동안에도 {{ui:common.cancel}}과 [[Esc]]를 사용할 수 있습니다. 누르면 계산을 즉시 멈추고 설정을 유지한 채 도구 창을 열어 둡니다. {{ui:common.cancel}}이나 [[Esc]]를 한 번 더 누르면 창이 닫힙니다. 다음 도구에서도 마찬가지입니다: {{ui:split.title}}, {{ui:editor.tool.cutOut}}, {{ui:editor.tool.punch}}, {{ui:editor.tool.lid}}, {{ui:editor.tool.mold}}, {{ui:editor.tool.flexi}}, {{ui:editor.tool.cookieCutter}}, {{ui:editor.tool.adapter}}, {{ui:cable.title}}, {{ui:holePattern.title}}.
 
 기본 설정인 {{ui:shell.direction.inward}}에서는 벽이 안쪽으로 생성되며 바깥쪽 크기는 그대로 유지됩니다.
 

@@ -102,7 +102,7 @@ Araç penceresi açıkken gövde, yaptığınız ayarlarla içi boşaltılmış 
 
 ![Duvar kalınlığı, açık kalacak her yüzey için bir anahtar ve iç kenar seçeneklerini içeren iç boşaltma araç penceresi.](shot:hollow-panel)
 
-{{ui:editor.tool.hollow}}, {{ui:editor.tool.offset}} veya {{ui:editor.tool.deleteFace}} hesaplama yaparken {{ui:common.cancel}} ve [[Esc]] kullanılabilir kalır: hesaplamayı hemen durdurur ve araç penceresini ayarlarıyla birlikte açık tutar. {{ui:common.cancel}} veya [[Esc]] ikinci kez kullanıldığında pencere kapanır.
+{{ui:editor.tool.hollow}}, {{ui:editor.tool.offset}} veya {{ui:editor.tool.deleteFace}} hesaplama yaparken {{ui:common.cancel}} ve [[Esc]] kullanılabilir kalır: hesaplamayı hemen durdurur ve araç penceresini ayarlarıyla birlikte açık tutar. {{ui:common.cancel}} veya [[Esc]] ikinci kez kullanıldığında pencere kapanır. Aynısı şunlar için de geçerlidir: {{ui:split.title}}, {{ui:editor.tool.cutOut}}, {{ui:editor.tool.punch}}, {{ui:editor.tool.lid}}, {{ui:editor.tool.mold}}, {{ui:editor.tool.flexi}}, {{ui:editor.tool.cookieCutter}}, {{ui:editor.tool.adapter}}, {{ui:cable.title}}, {{ui:holePattern.title}}.
 
 Başlangıç ayarı olan {{ui:shell.direction.inward}} ile duvarlar içe doğru büyür ve dış yüzey olduğu gibi kalır.
 

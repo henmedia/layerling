@@ -102,7 +102,7 @@ summary: Фаска и скругление на выбранных кромка
 
 ![Окно создания оболочки: толщина стенки, переключатель для каждой стороны, которая остаётся открытой, и внутренние кромки.](shot:hollow-panel)
 
-Пока {{ui:editor.tool.hollow}}, {{ui:editor.tool.offset}} или {{ui:editor.tool.deleteFace}} выполняет расчёт, {{ui:common.cancel}} и [[Esc]] остаются доступными: они сразу останавливают расчёт и оставляют окно инструмента открытым с текущими настройками. Повторное нажатие {{ui:common.cancel}} или [[Esc]] закрывает окно.
+Пока {{ui:editor.tool.hollow}}, {{ui:editor.tool.offset}} или {{ui:editor.tool.deleteFace}} выполняет расчёт, {{ui:common.cancel}} и [[Esc]] остаются доступными: они сразу останавливают расчёт и оставляют окно инструмента открытым с текущими настройками. Повторное нажатие {{ui:common.cancel}} или [[Esc]] закрывает окно. То же самое относится к инструментам: {{ui:split.title}}, {{ui:editor.tool.cutOut}}, {{ui:editor.tool.punch}}, {{ui:editor.tool.lid}}, {{ui:editor.tool.mold}}, {{ui:editor.tool.flexi}}, {{ui:editor.tool.cookieCutter}}, {{ui:editor.tool.adapter}}, {{ui:cable.title}}, {{ui:holePattern.title}}.
 
 При {{ui:shell.direction.inward}}, настройке по умолчанию, стенки растут внутрь, а снаружи всё остаётся как есть.
 

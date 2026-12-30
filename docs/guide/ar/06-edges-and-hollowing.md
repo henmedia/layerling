@@ -102,7 +102,7 @@ summary: الشطف والتنعيم على حواف مختارة، وجدران
 
 ![نافذة التفريغ مع سمك الجدار، مفتاح لكل جانب يبقى مفتوحًا، والحواف الداخلية.](shot:hollow-panel)
 
-أثناء حساب {{ui:editor.tool.hollow}} أو {{ui:editor.tool.offset}} أو {{ui:editor.tool.deleteFace}}، يظل {{ui:common.cancel}} و[[Esc]] متاحين: يوقفان الحساب فورًا وتبقى نافذة الأداة مفتوحة بإعداداتها. نقرة ثانية على {{ui:common.cancel}} أو [[Esc]] تغلق النافذة.
+أثناء حساب {{ui:editor.tool.hollow}} أو {{ui:editor.tool.offset}} أو {{ui:editor.tool.deleteFace}}، يظل {{ui:common.cancel}} و[[Esc]] متاحين: يوقفان الحساب فورًا وتبقى نافذة الأداة مفتوحة بإعداداتها. نقرة ثانية على {{ui:common.cancel}} أو [[Esc]] تغلق النافذة. وينطبق الأمر نفسه على: {{ui:split.title}}, {{ui:editor.tool.cutOut}}, {{ui:editor.tool.punch}}, {{ui:editor.tool.lid}}, {{ui:editor.tool.mold}}, {{ui:editor.tool.flexi}}, {{ui:editor.tool.cookieCutter}}, {{ui:editor.tool.adapter}}, {{ui:cable.title}}, {{ui:holePattern.title}}.
 
 مع {{ui:shell.direction.inward}}، وهو الإعداد الذي يبدأ به، تنمو الجدران إلى الداخل ويبقى الخارج كما هو.
 

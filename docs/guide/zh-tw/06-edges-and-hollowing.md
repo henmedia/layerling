@@ -102,7 +102,7 @@ summary: 對選定的邊做倒角或圓角，為盒子、杯子與殼體抽出�
 
 ![抽殼視窗，包含壁厚、每個保持開口的面各自的開關，以及內壁的邊。](shot:hollow-panel)
 
-在 {{ui:editor.tool.hollow}}、{{ui:editor.tool.offset}} 或 {{ui:editor.tool.deleteFace}} 計算期間，{{ui:common.cancel}} 和 [[Esc]] 仍可使用：會立即停止計算並保留工具視窗與設定。再次點擊 {{ui:common.cancel}} 或按 [[Esc]] 會關閉視窗。
+在 {{ui:editor.tool.hollow}}、{{ui:editor.tool.offset}} 或 {{ui:editor.tool.deleteFace}} 計算期間，{{ui:common.cancel}} 和 [[Esc]] 仍可使用：會立即停止計算並保留工具視窗與設定。再次點擊 {{ui:common.cancel}} 或按 [[Esc]] 會關閉視窗。以下工具也是如此：{{ui:split.title}}, {{ui:editor.tool.cutOut}}, {{ui:editor.tool.punch}}, {{ui:editor.tool.lid}}, {{ui:editor.tool.mold}}, {{ui:editor.tool.flexi}}, {{ui:editor.tool.cookieCutter}}, {{ui:editor.tool.adapter}}, {{ui:cable.title}}, {{ui:holePattern.title}}。
 
 使用初始設定 {{ui:shell.direction.inward}} 時，壁會向內部生長，外部維持原樣。
 
