@@ -60,6 +60,7 @@ import {
   withoutHoleTilt,
   type HoleArrangement,
   type HoleForm,
+  type HolePatternRing,
   type HolePatternSettings,
   type HoleType,
   type RackFit,
@@ -110,8 +111,8 @@ export function HolePatternPanel({
   holeCount: number;
   tooMany: boolean;
   countShort?: boolean;
-  /** Holes round the edge (#1232): the length of the line they go round on, and whether they sit on its corners. */
-  ring?: { length: number; onCorners: boolean };
+  /** Holes round the edge (#1232): the length of the line they go round on, whether they sit on its corners, and how many the inner edge leaves no room for. */
+  ring?: HolePatternRing;
   /** Mounting holes on a round face (a round box's lid): they go evenly round a circle, any number from three. */
   roundFace?: boolean;
   /** Mounting holes on a round face: the diameter of the circle through their middles, as a machinist sets it. */
@@ -171,6 +172,8 @@ export function HolePatternPanel({
       ? t("holePattern.teardropLyingWall")
     : tooMany
       ? t("holePattern.tooMany", { limit: settings.allowMany ? HOLE_PATTERN_MANY_HOLES : HOLE_PATTERN_MAX_HOLES })
+      : perimeter && ring && ring.skipped > 0
+        ? t("holePattern.perimeterSkipped", { count: ring.skipped, placed: holeCount - (centerHole?.index != null ? 1 : 0) })
       : holeCount === 0
         ? t("holePattern.none")
         : countShort
@@ -673,7 +676,7 @@ export function HolePatternPanel({
 
       {forRack ? null : <EdgeModifierSlider
         label={t(mounting ? "holePattern.mounting.distance" : "holePattern.margin")}
-        hint={t(mounting ? "holePattern.mounting.distanceHint" : "holePattern.marginHint")}
+        hint={t(mounting ? "holePattern.mounting.distanceHint" : perimeter ? "holePattern.perimeterMarginHint" : "holePattern.marginHint")}
         value={settings.margin}
         min={0}
         max={HOLE_PATTERN_MAX_MARGIN / 2}

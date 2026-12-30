@@ -1,6 +1,6 @@
 import manifoldModule from "manifold-3d";
 import { beforeAll, describe, expect, it } from "vitest";
-import { holePatternCenters, normalizeHolePattern, rectangleOutline, type FaceOutline, type HolePatternSettings, type Point2 } from "@/lib/holePattern";
+import { HOLE_PATTERN_MIN_WALL, holeFitPolygon, holePatternCenters, normalizeHolePattern, rectangleOutline, segmentSegmentDistance, type FaceOutline, type HolePatternSettings, type Point2 } from "@/lib/holePattern";
 import { HOLE_OVERSHOOT, holePatternScrewPatch, holePatternScrewSize, holePatternShapes, type PerforableFace } from "@/lib/holePatternShapes";
 import { rememberManifoldRuntime } from "@/lib/manifoldHandle";
 
@@ -99,6 +99,79 @@ describe("holes round the edge of a face", () => {
     expect(plain.some((center) => near(center, { u: 5, v: 5 }))).toBe(true);
     // Half the 8 mm head plus the margin.
     expect(head.some((center) => near(center, { u: 7, v: 7 }))).toBe(true);
+  });
+});
+
+/*
+ * A flange (Discussion #3235): the margin counts from the face's outer edge alone, so the holes move in with it. The
+ * inner edge - an opening, or where a duct rises from the flange - only has to stay whole.
+ */
+describe("holes round the edge of a flange", () => {
+  /** The flange of a duct, 250 x 200 outside and 20 mm wide all round. */
+  const flange = (): FaceOutline => ({ loops: [...rectangleOutline(0, 0, 250, 200).loops, ...rectangleOutline(20, 20, 230, 180).loops] });
+  const eight = (margin: number, patch: Partial<HolePatternSettings> = {}) => ring({ size: 6, margin, perimeterBy: "count", perimeterCount: 8, ...patch });
+  /** The least distance from any hole to the inner edge. */
+  const toInner = (centers: Point2[], settings: HolePatternSettings) => {
+    const inner = flange().loops[1];
+    const footprint = holeFitPolygon(settings);
+    let least = Infinity;
+    for (const center of centers) {
+      footprint.forEach((corner, index) => {
+        const next = footprint[(index + 1) % footprint.length];
+        const a = { u: center.u + corner.u, v: center.v + corner.v };
+        const b = { u: center.u + next.u, v: center.v + next.v };
+        inner.forEach((start, edge) => { least = Math.min(least, segmentSegmentDistance(a, b, start, inner[(edge + 1) % inner.length])); });
+      });
+    }
+    return least;
+  };
+
+  it.each([7, 7.5, 9, 13.5])("keeps all eight holes and moves them in at a margin of %s mm", (margin) => {
+    const { centers, ring: line } = holePatternCenters(flange(), eight(margin));
+    expect(centers).toHaveLength(8);
+    expect(line?.skipped ?? 0).toBe(0);
+    expect(Math.min(...centers.map((center) => center.u))).toBeCloseTo(margin + 3, 3);
+    expect(Math.min(...centers.map((center) => center.v))).toBeCloseTo(margin + 3, 3);
+  });
+
+  it("leaves out and counts the holes that would come too close to the inner edge", () => {
+    const some = holePatternCenters(flange(), eight(14));
+    // The four on the corners have the diagonal's room, the four on the sides are out.
+    expect(some.centers).toHaveLength(4);
+    expect(some.ring?.skipped).toBe(4);
+    const none = holePatternCenters(flange(), eight(20));
+    expect(none.centers).toHaveLength(0);
+    expect(none.ring?.skipped).toBe(8);
+  });
+
+  it.each<[string, Partial<HolePatternSettings>]>([
+    ["round", {}],
+    ["a countersink", { holeType: "countersink", size: 3.4, headSize: 7 }],
+    ["a turned square", { form: "square", size: 5, holeAngle: 45 }],
+  ])("never cuts the inner edge: %s", (_name, patch) => {
+    for (let margin = 0; margin <= 20; margin += 0.5) {
+      const settings = eight(margin, patch);
+      const { centers, ring: line } = holePatternCenters(flange(), settings);
+      expect(centers.length + (line?.skipped ?? 0)).toBe(8);
+      if (centers.length) expect(toInner(centers, settings)).toBeGreaterThanOrEqual(HOLE_PATTERN_MIN_WALL - 1e-4);
+    }
+  });
+
+  it("does not count the hole in the middle among those left out", () => {
+    const outline = { loops: [...rectangleOutline(0, 0, 250, 200).loops, ...rectangleOutline(20, 90, 40, 110).loops] };
+    const { centers, ring: line, centerHole } = holePatternCenters(outline, eight(14, { centerHole: true }));
+    expect(centerHole?.index).toBe(centers.length - 1);
+    expect(centers.length - 1 + (line?.skipped ?? 0)).toBe(8);
+    expect(line?.skipped).toBe(1);
+  });
+
+  it("leaves the margin round openings as it was for a grid and staggered rows", () => {
+    for (const arrangement of ["grid", "staggered"] as const) {
+      const fitting = normalizeHolePattern({ form: "round", size: 6, margin: 5, spacing: 12, arrangement, depth: null });
+      const { centers } = holePatternCenters(flange(), fitting);
+      expect(centers.length).toBeGreaterThan(0);
+      expect(toInner(centers, fitting)).toBeGreaterThanOrEqual(5 - 1e-4);
+    }
   });
 });
 

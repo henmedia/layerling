@@ -746,6 +746,8 @@ function loopSegments(loops: readonly Point2[][]): Segment[] {
   return segments;
 }
 
+export type HolePatternRing = { length: number; onCorners: boolean; skipped: number };
+
 export type HolePatternResult = {
   /** Hole centres in the face's frame. */
   centers: Point2[];
@@ -753,8 +755,11 @@ export type HolePatternResult = {
   tooMany: boolean;
   /** Rows and columns of the lattice that was used (rows that carry at least one hole). */
   rows: number;
-  /** Perimeter only: how long the line is the holes go round on, and whether they sit on its corners. */
-  ring?: { length: number; onCorners: boolean };
+  /**
+   * Perimeter only: how long the line is the holes go round on, whether they sit on its corners, and how many of them
+   * were left out because they would come too close to the face's inner edge (Discussion #3235).
+   */
+  ring?: HolePatternRing;
   /** Mounting holes only: the face is round, so the holes go evenly round a circle instead of into corners. */
   roundFace?: boolean;
   /** Mounting holes on a round face: the diameter of the circle through the holes' middles (the bolt circle). */
@@ -1496,8 +1501,14 @@ export function holePatternCenters(
     }
     const ring = perimeterRing(runtime, loops, settings, wall);
     if (ring.tooMany) return { ...empty, tooMany: true };
-    const centers = ring.centers.filter(fits);
-    return { ...withCenterHole(centers), tooMany: false, rows: centers.length ? 1 : 0, ring: { length: ring.length, onCorners: ring.onCorners } };
+    // The margin counts from the outer edge alone, so the ring moves in with it. The inner edges - openings, or where a
+    // duct rises from its flange - only have to stay whole (Discussion #3235).
+    const outer = outerLoop(loops);
+    const onFace = (point: Point2) => insideRegion(loops, point);
+    const keepsMargin = holeFitter(onFace, loopSegments([outer]), footprint, margin);
+    const clearsInner = holeFitter(onFace, loopSegments(loops.filter((loop) => loop !== outer)), footprint, HOLE_PATTERN_MIN_WALL);
+    const centers = ring.centers.filter((center) => keepsMargin(center) && clearsInner(center));
+    return { ...withCenterHole(centers), tooMany: false, rows: centers.length ? 1 : 0, ring: { length: ring.length, onCorners: ring.onCorners, skipped: ring.centers.length - centers.length } };
   }
 
   const perRow = normalizeHoleCount(settings.perRow);
@@ -1746,6 +1757,11 @@ function loopArea(loop: readonly Point2[]) {
 /** A closed line measured along its length: its corners, and how far each one lies along it from the first. */
 type MeasuredPath = { points: Point2[]; along: number[]; length: number };
 
+/** The outline round the whole face: the loop with the largest area. The others are its openings. */
+function outerLoop(loops: readonly Point2[][]) {
+  return loops.reduce((best, loop) => (Math.abs(loopArea(loop)) > Math.abs(loopArea(best)) ? loop : best));
+}
+
 function measuredPath(points: Point2[]): MeasuredPath {
   const along = [0];
   for (let i = 1; i <= points.length; i += 1) {
@@ -1808,7 +1824,7 @@ function perimeterRing(
   wall: number,
 ): { centers: Point2[]; tooMany: boolean; length: number; onCorners: boolean } {
   const none = { centers: [], tooMany: false, length: 0, onCorners: false };
-  const outer = loops.reduce((best, loop) => (Math.abs(loopArea(loop)) > Math.abs(loopArea(best)) ? loop : best));
+  const outer = outerLoop(loops);
   const size = holeFootprintSize(settings);
   // A hole sloping through the wall is longer on the face and comes out shifted; the ring keeps clear of both ends.
   const squash = tiltSquash(settings);

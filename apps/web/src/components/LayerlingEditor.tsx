@@ -27908,6 +27908,7 @@ export function LayerlingEditor({
             ? `Too narrow for a 19" rack: the face is ${plan.rack.width} mm across, a rack panel is 482.6 mm`
             : `Too low for the rack holes: the face is ${plan.rack.height} mm high${plan.rack.standardHeight !== undefined ? `, the ${plan.rack.units}U holes need ${plan.rack.standardHeight} mm` : ""}`);
         }
+        if (plan.holes.length === 0 && plan.ring?.skipped) throw new Error("No hole of the ring fits: with this size and margin each one would come within 0.4 mm of the face's inner edge (an opening, or where the body rises from the face); a smaller margin or size makes room");
         if (plan.holes.length === 0) throw new Error("No hole fits on that face with this size and margin");
         const result = await holePatternGroup(target, plan);
         if (projectInfoRef.current.projectId !== sourceProjectId || projectShapesFingerprint(currentShapes()) !== sourceFingerprint) {
@@ -27929,7 +27930,7 @@ export function LayerlingEditor({
           ...(arrangement === "random" ? { asked: settings.randomCount } : {}),
           ...(plan.countShort ? { countShort: true } : {}),
           settings,
-          ...(plan.ring ? { ring: { length: Number(plan.ring.length.toFixed(2)), onCorners: plan.ring.onCorners } } : {}),
+          ...(plan.ring ? { ring: { length: Number(plan.ring.length.toFixed(2)), onCorners: plan.ring.onCorners, ...(plan.ring.skipped ? { skipped: plan.ring.skipped } : {}) } } : {}),
           ...(plan.boltCircle !== undefined ? { boltCircle: Number(plan.boltCircle.toFixed(2)) } : {}),
           ...(plan.edgeCut ? { edgeCut: { thin: plan.edgeCut.thin, wall: Number(plan.edgeCut.wall.toFixed(2)), border: plan.edgeCut.border } } : {}),
           ...(plan.centerHole ? { centerHole: plan.centerHole.index !== null } : {}),

@@ -25,6 +25,7 @@ import {
   roundWallCenters,
   withoutHoleTilt,
   type FaceOutline,
+  type HolePatternRing,
   type HolePatternSettings,
   type Point2,
   type RackFit,
@@ -582,7 +583,7 @@ export type HolePatternPlan = {
   holes: WorkplaneShape[];
   tooMany: boolean;
   /** Holes round the edge: the length of the line they go round on, and whether they sit on its corners. */
-  ring?: { length: number; onCorners: boolean };
+  ring?: HolePatternRing;
   /** Mounting holes on a round face: they go round a circle. */
   roundFace?: boolean;
   /** Mounting holes on a round face: the diameter of the circle through their middles (the bolt circle). */
