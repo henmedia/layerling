@@ -368,5 +368,35 @@
     "guide": {
       "chapter": "edges"
     }
+  },
+  {
+    "title": {
+      "en": "Export opens in front",
+      "de": "Exportieren liegt jetzt vorn",
+      "da": "Eksport åbner forrest"
+    },
+    "body": {
+      "en": "Export, Import and Attachments now lie above an open tool window. Escape closes them first, and your tool stays open.",
+      "de": "Exportieren, Importieren und Anhänge liegen jetzt vor einem offenen Werkzeugfenster. Escape schließt zuerst sie, dein Werkzeug bleibt offen.",
+      "da": "Eksport, import og vedhæftninger ligger nu foran et åbent værktøjsvindue. Escape lukker dem først, og dit værktøj forbliver åbent."
+    },
+    "guide": {
+      "chapter": "files"
+    }
+  },
+  {
+    "title": {
+      "en": "One broken body no longer blocks the view",
+      "de": "Ein kaputter Körper blockiert nichts mehr",
+      "da": "Et ødelagt legeme blokerer ikke længere"
+    },
+    "body": {
+      "en": "A body that cannot be drawn now shows as a red wire box. You can delete it, and everything else stays visible.",
+      "de": "Lässt sich ein Körper nicht zeichnen, erscheint er jetzt als roter Drahtkasten. Du kannst ihn löschen, alles andere bleibt sichtbar.",
+      "da": "Et legeme, der ikke kan tegnes, vises nu som en rød trådkasse. Du kan slette det, og alt andet forbliver synligt."
+    },
+    "guide": {
+      "chapter": "start"
+    }
   }
 ]
