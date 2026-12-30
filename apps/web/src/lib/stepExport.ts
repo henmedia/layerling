@@ -47,6 +47,7 @@ import { poleFaceBudget, repairedPoleFacesBrep, type PoleFaceBudget } from "@/li
 import { flushMove } from "@/lib/cadFlushParts";
 import { checkedFuse, checkedHoleCut, cutHoldsWhatItShould, joinHoldsAll, quickToShare, withoutOpenedMesh } from "@/lib/cadFuzzyCut";
 import { meshFaceComponents, withCavitiesJoined } from "@/lib/meshPartCount";
+import { ensureVasePatternMapsForShapes } from "@/lib/vasePatternMaps";
 
 /**
  * Why a body did not go into the STEP file, in a word the editor can say in the user's language
@@ -2946,6 +2947,7 @@ function withPoleFacesForFile(brep: Brep, solid: BrepSolid, budget: PoleFaceBudg
 }
 
 export async function exportShapesToStep(shapes: WorkplaneShape[]): Promise<StepExportResult> {
+  await ensureVasePatternMapsForShapes(shapes);
   const brep = await loadBrepWithOcct();
   // Everything the export makes in the kernel - the bodies, the holes, the cuts and joins, the turned copies - goes
   // when the file is written. brepjs lets its shapes go only when the page's garbage collector finds them, which the

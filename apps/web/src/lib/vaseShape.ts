@@ -365,6 +365,8 @@ export function vaseShapePatchOffThread(
   // Load pattern maps on the main thread in parallel with the worker so subsequent renders, exports, and print checks
   // on the main thread already have them once `apply(patch())` commits the patterned vase into the design.
   const mainMaps = needsMaps && !patternMapsLoaded() ? ensureVasePatternMaps() : null;
+  // Prevent an unhandled rejection if this request is cancelled or overtaken before `finishApply` attaches handlers.
+  mainMaps?.catch(() => undefined);
   const finishApply = () => {
     if (latestForShape.get(owner) !== requestId && !(options.steps && draft && vaseDraftBuild(shape.id))) return;
     if (!mainMaps || patternMapsLoaded()) {

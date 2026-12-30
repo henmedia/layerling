@@ -44,13 +44,18 @@ export function vaseNeedsPatternMaps(vase: unknown): boolean {
   return false;
 }
 
-/** Whether a shape (or any child in its `groupedShapes` tree) holds a vase that needs `vase-pattern-maps.mjs`. */
+/** Whether a shape (or any child in its `groupedShapes` or `edgeTreatmentHistory` tree) holds a vase that needs `vase-pattern-maps.mjs`. */
 export function shapeNeedsVasePatternMaps(shape: unknown): boolean {
   if (!shape || typeof shape !== "object") return false;
-  const item = shape as { kind?: unknown; vase?: unknown; groupedShapes?: unknown };
+  const item = shape as { kind?: unknown; vase?: unknown; groupedShapes?: unknown; edgeTreatmentHistory?: unknown };
   if (item.kind === "vase" && vaseNeedsPatternMaps(item.vase)) return true;
   if (Array.isArray(item.groupedShapes)) {
     for (const child of item.groupedShapes) if (shapeNeedsVasePatternMaps(child)) return true;
+  }
+  if (Array.isArray(item.edgeTreatmentHistory)) {
+    for (const entry of item.edgeTreatmentHistory) {
+      if (entry && typeof entry === "object" && shapeNeedsVasePatternMaps((entry as { before?: unknown }).before)) return true;
+    }
   }
   return false;
 }
