@@ -44,5 +44,25 @@
     "guide": {
       "chapter": "view"
     }
+  },
+  {
+    "topic": {
+      "en": "Help and operation",
+      "de": "Hilfe und Bedienung",
+      "da": "Hjælp og betjening"
+    },
+    "title": {
+      "en": "− and + buttons in the tool windows too",
+      "de": "−- und +-Knöpfe jetzt auch in den Werkzeugfenstern",
+      "da": "− og + knapper nu også i værktøjsvinduerne"
+    },
+    "body": {
+      "en": "Change a measure step by step without typing: the − and + buttons, so far only in the properties, now also stand at the sliders of the tool windows, for example Fillet, Lid, Hollow and Split, and in the section view.\n\nA click changes a length by 0.1 mm; hold the button and it keeps going.\n\nThey are off at first: switch on \"Step buttons at number fields\" under Measurement in the settings. In simple mode they are always there.",
+      "de": "Maße Schritt für Schritt ändern, ohne zu tippen: Die −- und +-Knöpfe gab es bisher nur in den Eigenschaften. Jetzt stehen sie auch an den Reglern der Werkzeugfenster, etwa bei Verrundung, Deckel, Aushöhlen und Teilen, und in der Schnittansicht.\n\nEin Klick ändert eine Länge um 0,1 mm; hältst du den Knopf gedrückt, läuft der Wert weiter.\n\nAnfangs sind sie aus: Schalte in den Einstellungen unter „Maße“ die „Schritt-Knöpfe an Zahlenfeldern“ ein. Im einfachen Modus sind sie immer da.",
+      "da": "Skift et mål trin for trin uden at taste: Knapperne − og + fandtes før kun i egenskaberne. Nu står de også ved skyderne i værktøjsvinduerne, for eksempel Rund, Låg, Udhul og Del, og i snitvisningen.\n\nEt klik ændrer en længde med 0,1 mm; hold knappen nede, så fortsætter værdien.\n\nDe er slået fra til at begynde med: slå „Trinknapper ved talfelter“ til under „Mål“ i indstillingerne. I enkel tilstand er de der altid."
+    },
+    "guide": {
+      "chapter": "shapes"
+    }
   }
 ]
