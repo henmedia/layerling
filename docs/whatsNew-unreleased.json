@@ -87,6 +87,31 @@
       "da": "Nye former og gevind"
     },
     "title": {
+      "en": "Pipe fitting: U-bends, longer drops and test rings",
+      "de": "Rohrfitting: U-Bögen, längere Schenkel und Testringe",
+      "da": "Rørfitting: U-bøjninger, længere ben og testringe"
+    },
+    "body": {
+      "en": "An elbow now bends up to 180°, so both openings can face down. Centre to opening sets for each end how far its opening lies from the centre of the bend, such as 305 mm for a 12-inch drop. A straight pipe fills the distance, and the socket keeps its depth.\n\nNot sure about the fit? Make test rings puts a low ring for each end on the plate, with the same diameters and clearance. Print those first and try them on your pipes.",
+      "de": "Ein Bogen biegt sich jetzt bis 180°, sodass beide Öffnungen nach unten zeigen können. „Mitte bis Öffnung“ legt für jedes Ende fest, wie weit seine Öffnung von der Mitte des Bogens entfernt liegt, zum Beispiel 305 mm für 12 Zoll nach unten. Ein gerades Rohr füllt den Abstand, und die Muffe behält ihre Tiefe.\n\nUnsicher, ob es passt? „Testringe erzeugen“ legt für jedes Ende einen niedrigen Ring mit denselben Durchmessern und demselben Spiel auf die Platte. Drucke diese zuerst und probiere sie an deinen Rohren.",
+      "da": "En bøjning kan nu bøje op til 180°, så begge åbninger kan pege nedad. »Midte til åbning« bestemmer for hver ende, hvor langt dens åbning ligger fra bøjningens midte, for eksempel 305 mm for 12 tommer. Et lige rør udfylder afstanden, og muffen beholder sin dybde.\n\nUsikker på pasformen? »Lav testringe« lægger en lav ring for hver ende på pladen med samme diametre og spillerum. Print dem først, og prøv dem på dine rør."
+    },
+    "guide": {
+      "section": "pipeFitting"
+    },
+    "image": {
+      "file": "pipe-fitting-ubend.jpg",
+      "width": 1200,
+      "height": 708
+    }
+  },
+  {
+    "topic": {
+      "en": "New shapes and threads",
+      "de": "Neue Formen und Gewinde",
+      "da": "Nye former og gevind"
+    },
+    "title": {
       "en": "Egg: a Voronoi pattern for eggs that open",
       "de": "Ei: Voronoi-Muster für Eier zum Öffnen",
       "da": "Æg: Voronoi-mønster til æg, der kan åbnes"
