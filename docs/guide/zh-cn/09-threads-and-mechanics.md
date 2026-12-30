@@ -353,9 +353,9 @@ A 端平放在打印平台底部，B 端为弯头出口或直管顶部，C 端�
 
 ### 槽背板和槽钉
 
-{{ui:shape.skadisRail}} 和 {{ui:shape.skadisRailPeg}} 适用于另一种常见的 25 mm 网格墙面：零件不是挂进孔里，而是从上方滑到圆形钉上。背板是一块背面带竖槽的板，槽间距 25 mm、居中排列，宽度能容纳多少就有多少；宽度下方的一行会显示数量。每条槽底部开口，在背面宽 15.3 mm，以 45° 扩展到 20.3 mm，深 5 mm，在上边缘下方 12.5 mm 处有圆形止位，因此零件从上方放到钉上并挂在钉上。{{ui:prop.skadisRailSlot}} 决定槽的种类。{{ui:skadis.railSlotRound}} 就是上面说的槽，适合像 {{ui:shape.skadisRailPeg}} 这样的圆形钉；这类墙面自带的钉也适用，带凹点的旧款和带卡扣的新款都可以，而且槽没有卡位，所以可以自由滑入滑出。{{ui:skadis.railSlotOctagon}} 适合自带八边形钉的墙面：在背面宽 13.75 mm，内部宽 17 mm，深 2.5 mm，止位也是八边形。{{ui:prop.skadisRailDepth}} 是板的厚度，至少 6.5 mm。把要承托的东西贴在正面，然后像挂钩一样把两者分组。
+{{ui:shape.skadisRail}} 和 {{ui:shape.skadisRailPeg}} 适用于另一种常见的 25 mm 网格墙面：零件不是挂进孔里，而是从上方滑到圆形钉上。背板是一块背面带竖槽的板，槽间距 25 mm、居中排列，宽度能容纳多少就有多少；宽度下方的一行会显示数量。每条槽底部开口，在背面宽 15.3 mm，以 45° 扩展到 20.3 mm，深 4.15 mm，在上边缘下方 12.5 mm 处有圆形止位，因此零件从上方放到钉上并挂在钉上。{{ui:prop.skadisRailSlot}} 决定槽的种类。{{ui:skadis.railSlotRound}} 就是上面说的槽，适合像 {{ui:shape.skadisRailPeg}} 这样的圆形钉；这类墙面自带的钉也适用，带凹点的旧款和带卡扣的新款都可以，而且槽没有卡位，所以可以自由滑入滑出。{{ui:skadis.railSlotOctagon}} 适合自带八边形钉的墙面：在背面宽 13.75 mm，内部宽 17 mm，深 2.5 mm，止位也是八边形。{{ui:prop.skadisRailDepth}} 是板的厚度，至少 6.5 mm。把要承托的东西贴在正面，然后像挂钩一样把两者分组。
 
-{{ui:shape.skadisRailPeg}} 只有一种尺寸：直径 20 mm、高 4.8 mm，带一个用于 4 mm 螺丝的沉头孔。把它拧在墙上或木板上，或使用这类墙面的钉子。背板正面朝下、槽朝上平放打印，槽钉以颈部朝下立着打印；两者都不需要支撑。
+{{ui:shape.skadisRailPeg}} 只有一种尺寸：直径 20 mm、高 3.95 mm，带一个用于 4 mm 螺丝的沉头孔。把它拧在墙上或木板上，或使用这类墙面的钉子。背板正面朝下、槽朝上平放打印，槽钉以颈部朝下立着打印；两者都不需要支撑。
 
 ### openGrid
 
@@ -425,6 +425,8 @@ A 端平放在打印平台底部，B 端为弯头出口或直管顶部，C 端�
 和盖子的铰链一样，{{ui:prop.hingeTeardrop}} 让孔顶部带一个 45° 的尖角，铰链平躺打印时孔不会下垂。尖角总是朝上，即使前片用 {{ui:prop.hingeAngle}} 折起也一样，并在上方至少留 0.8 mm 的铰节；小铰节里的粗销子会让尖角从稍低处开始。除了没有孔的 {{ui:hinge.styleCone}} 和卡夹顶部开口的 {{ui:hinge.styleSnap}}，其他样式都可以用。用一段耗材当销子时，选择 {{ui:prop.hingePinless}}，把 {{ui:prop.hingePinDiameter}} 设为你的耗材（1.75 mm），并打开 {{ui:prop.hingePinTight}}：后片的孔每侧只比销子大一半的间隙（至少 0.05 mm），销子在里面卡紧不会滑出，前片则以完整的间隙绕它转动，规则与盖子的铰链相同。耗材插不进去时，加大 {{ui:prop.hingeClearance}}。
 
 开启 {{ui:inspector.keepProportions}} 缩放铰链时，销子、叶片厚度、圆锥、圆角半径和铰节宽度会随之一起缩放，同时保持间隙不变。
+
+小盒子的盖子不需要这个形状：{{ui:editor.tool.lid}}工具可以做出靠两个凸点而不是销钉转动的铰链（勾选{{ui:lid.hingeDots}}）。参见[为开口的物体做盖子](chapter:edges-and-hollowing#a-lid-for-an-open-body)。
 
 ## 折叠提手
 

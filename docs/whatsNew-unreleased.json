@@ -107,6 +107,26 @@
   },
   {
     "topic": {
+      "en": "Boxes and lids",
+      "de": "Kisten und Deckel",
+      "da": "Kasser og låg"
+    },
+    "title": {
+      "en": "Lid: a hinge without a pin for small boxes",
+      "de": "Deckel: Scharnier ohne Stift für kleine Boxen",
+      "da": "Låg: et hængsel uden stift til små kasser"
+    },
+    "body": {
+      "en": "A thin hinge pin breaks easily on a small box. With Two dots instead of a pin, the lid now turns on two half-round dots: you press it down at the hinge until it clicks, and pull it up there to take it off. No pin, no loose part, and it prints without supports.\n\nYou find it in Lid under Hinge, with the hinge type Outside. Dots reach in sets their size; at 0 the size follows the box. If the box is too low, a message says how high it has to be. The hinge is new and has only been worked out so far, so print a small box first to try it.",
+      "de": "Ein dünner Scharnierstift bricht an einer kleinen Box leicht. Mit Zwei Noppen statt Stift dreht sich der Deckel jetzt auf zwei halbrunden Noppen: Du drückst ihn am Scharnier nach unten, bis er einrastet, und ziehst ihn dort zum Abnehmen nach oben. Kein Stift, kein loses Teil, und gedruckt wird ohne Stützen.\n\nDu findest es unter Deckel beim Scharnier, mit der Scharnier-Art Außen. Noppen greifen ein legt die Größe fest; bei 0 richtet sie sich nach der Box. Ist die Box zu niedrig, sagt eine Meldung, wie hoch sie sein muss. Das Scharnier ist neu und bisher nur berechnet, drucke zum Ausprobieren also erst eine kleine Box.",
+      "da": "En tynd hængselstift knækker let på en lille kasse. Med To knopper i stedet for en stift drejer låget nu på to halvrunde knopper: Du trykker det ned ved hængslet, til det klikker, og trækker det op samme sted for at tage det af. Ingen stift, ingen løse dele, og det printes uden støtte.\n\nDu finder det i Låg under Hængsel, med hængseltypen Udenpå. Der kan du også indstille knoppernes størrelse; ved 0 retter den sig efter kassen. Er kassen for lav, siger en besked, hvor høj den skal være. Hængslet er nyt og indtil videre kun beregnet, så print først en lille kasse for at prøve det."
+    },
+    "guide": {
+      "section": "lid"
+    }
+  },
+  {
+    "topic": {
       "en": "Help and operation",
       "de": "Hilfe und Bedienung",
       "da": "Hjælp og betjening"
@@ -167,6 +187,26 @@
   },
   {
     "topic": {
+      "en": "Printing",
+      "de": "Drucken",
+      "da": "Print"
+    },
+    "title": {
+      "en": "Print check: look at one finding alone",
+      "de": "Druck prüfen: einen Befund allein ansehen",
+      "da": "Tjek print: se på ét fund ad gangen"
+    },
+    "body": {
+      "en": "When the print check found several things on one part, they were all in the view together. Now each line has its own button that shows its finding and hides it again. Hide the thin walls, for example, and only the overhangs are left.\n\nWhen you close the window, Show overhangs is on or off again as it was before.",
+      "de": "Fand Druck prüfen an einem Teil mehreres, war alles zugleich zu sehen. Jetzt hat jede Zeile einen eigenen Knopf, der ihren Befund zeigt und wieder ausblendet. Blendest du zum Beispiel die dünnen Wände aus, bleiben nur die Überhänge übrig.\n\nBeim Schließen des Fensters ist Überhänge zeigen wieder an oder aus wie zuvor.",
+      "da": "Når Tjek print fandt flere ting på en del, blev de alle vist på én gang. Nu har hver linje sin egen knap, der viser fundet og skjuler det igen. Skjuler du for eksempel de tynde vægge, er kun overhængene tilbage.\n\nNår du lukker vinduet, er visningen af overhæng slået til eller fra som før."
+    },
+    "guide": {
+      "section": "printCheck"
+    }
+  },
+  {
+    "topic": {
       "en": "Measuring",
       "de": "Messen",
       "da": "Måling"
@@ -203,6 +243,46 @@
     },
     "guide": {
       "section": "holePattern"
+    }
+  },
+  {
+    "topic": {
+      "en": "Corrected",
+      "de": "Berichtigt",
+      "da": "Rettet"
+    },
+    "title": {
+      "en": "Slot Back: fits the pegs of common grid walls",
+      "de": "Slot Back: passt auf die Knöpfe verbreiteter Rasterwände",
+      "da": "Slot Back: passer på knopperne på gængse gittervægge"
+    },
+    "body": {
+      "en": "The round slots of the Slot Back had edges that were too thick, so it did not slide onto the pegs of many 25 mm grid walls. The slots are now 4.15 mm deep and fit, and the Slot Peg is 3.95 mm tall to match.\n\nThis also applies to saved designs when you open them. Print Slot Back and Slot Peg anew as a pair: a new peg does not go into a back printed before.",
+      "de": "Die runden Schlitze des Slot Back hatten zu dicke Kanten, darum ließ er sich auf die Knöpfe vieler Wände im 25-mm-Raster nicht aufschieben. Die Schlitze sind jetzt 4,15 mm tief und passen, der Slot Peg ist dazu 3,95 mm hoch.\n\nDas gilt auch für gespeicherte Entwürfe, sobald du sie öffnest. Drucke Slot Back und Slot Peg als Paar neu: Ein neuer Knopf passt nicht in eine früher gedruckte Rückwand.",
+      "da": "De runde slidser i Slot Back havde for tykke kanter, så den kunne ikke skubbes ned over knopperne på mange vægge med 25 mm gitter. Slidserne er nu 4,15 mm dybe og passer, og Slot Peg er tilsvarende 3,95 mm høj.\n\nDet gælder også gemte designs, når du åbner dem. Print Slot Back og Slot Peg på ny som et par: En ny knop passer ikke i en bagplade, der er printet før."
+    },
+    "guide": {
+      "section": "skadis"
+    }
+  },
+  {
+    "topic": {
+      "en": "Corrected",
+      "de": "Berichtigt",
+      "da": "Rettet"
+    },
+    "title": {
+      "en": "Multicolor: windows and holes in the right colours",
+      "de": "Mehrfarbig: Fenster und Löcher in den richtigen Farben",
+      "da": "Multifarve: vinduer og huller i de rigtige farver"
+    },
+    "body": {
+      "en": "If an opening went through parts of several colours, such as a window through red and light boards, its inner sides showed wrong colours in triangles. Now each part keeps its colour there too, in the view and in the 3MF and OBJ export. Saved designs show it right as soon as you open them.",
+      "de": "Ging eine Öffnung durch Teile in mehreren Farben, etwa ein Fenster durch rote und helle Bretter, zeigten ihre Innenseiten falsche Farben in Dreiecken. Jetzt behält auch dort jedes Teil seine Farbe, in der Ansicht und beim Export als 3MF und OBJ. Gespeicherte Entwürfe stimmen, sobald du sie öffnest.",
+      "da": "Gik en åbning gennem dele i flere farver, for eksempel et vindue gennem røde og lyse brædder, viste indersiderne forkerte farver i trekanter. Nu beholder hver del også sin farve dér, både i visningen og i eksporten som 3MF og OBJ. Gemte designs vises rigtigt, så snart du åbner dem."
+    },
+    "guide": {
+      "section": "grouping"
     }
   },
   {

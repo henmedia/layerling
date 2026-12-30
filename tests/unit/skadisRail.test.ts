@@ -1,3 +1,5 @@
+import { readdirSync, readFileSync } from "node:fs";
+import path from "node:path";
 import { restoreGroupedChildren } from "@/lib/editorBooleans";
 import { scaleShapesByPercent } from "@/lib/scaleByPercent";
 import { sizedShapesForSelection } from "@/lib/alignSize";
@@ -122,6 +124,16 @@ describe("Wall-System slot back and peg (Discussion #2449)", () => {
     expect(hx - nx).toBeCloseTo(hd - nd);
   });
 
+  it("lies flat against the wall on a grid wall's own peg, whose head widens 0.5 mm above the wall (Discussion #2449)", () => {
+    // Measured on the peg that jammed: 15 mm neck for 0.5 mm, widening at 45 degrees to 20 mm, 4 mm tall in all.
+    const wallPeg: Array<[number, number]> = [[0, 0], [7.5, 0], [7.5, 0.5], [10, 3], [10, 4], [0, 4]];
+    const slot = railSlotHalfProfile();
+    expect(SKADIS_RAIL_SLOT_DEPTH - 4).toBeCloseTo(0.15);
+    for (let h = 0; h <= 4; h += 0.05) {
+      expect(halfWidthAt(slot, h) - halfWidthAt(wallPeg, h), `at ${h.toFixed(2)} mm`).toBeGreaterThanOrEqual(0.1);
+    }
+  });
+
   it("builds the slot back as a closed body that fills its box, its slots cut into the back face", () => {
     const width = 75;
     const height = 75;
@@ -135,10 +147,10 @@ describe("Wall-System slot back and peg (Discussion #2449)", () => {
     expect(box.min.z).toBeCloseTo(-depth / 2);
     expect(box.max.z).toBeCloseTo(depth / 2);
     // The plate less three slots: their cross-section run from the bottom to the stop, and half a turned one above it.
-    // Narrow for 1.288 mm, widening at 45 degrees by 2.5 mm a side, wide for the rest of the 5 mm.
+    // Narrow for 0.438 mm, widening at 45 degrees by 2.5 mm a side, wide for the rest of the 4.15 mm.
     const neck = SKADIS_RAIL_SLOT_NECK / 2;
     const head = SKADIS_RAIL_SLOT_HEAD / 2;
-    const narrow = 1.288;
+    const narrow = 0.438;
     const widening = head - neck;
     const wide = SKADIS_RAIL_SLOT_DEPTH - narrow - widening;
     const slotArea = 2 * (neck * narrow + ((neck + head) / 2) * widening + head * wide);
@@ -158,7 +170,7 @@ describe("Wall-System slot back and peg (Discussion #2449)", () => {
     expect(box.max.z - box.min.z).toBeCloseTo(SKADIS_RAIL_PEG_DIAMETER, 1);
     expect(box.min.y).toBeCloseTo(0);
     expect(box.max.y).toBeCloseTo(SKADIS_RAIL_PEG_HEIGHT);
-    const solid = Math.PI * (7.5 ** 2 * 1.3 + (2.5 / 3) * (7.5 ** 2 + 7.5 * 10 + 10 ** 2) + 10 ** 2 * 1);
+    const solid = Math.PI * (7.5 ** 2 * 0.45 + (2.5 / 3) * (7.5 ** 2 + 7.5 * 10 + 10 ** 2) + 10 ** 2 * 1);
     const volume = signedVolume(geometry);
     expect(volume).toBeLessThan(solid - Math.PI * 2.25 ** 2 * SKADIS_RAIL_PEG_HEIGHT);
     expect(volume).toBeGreaterThan(solid * 0.75);
@@ -182,7 +194,7 @@ describe("Wall-System slot back and peg (Discussion #2449)", () => {
     expect(rail).toMatchObject({ kind: "skadis", skadisPart: "rail", width: 75, height: 75, depth: 6.5 });
     expect(rail.skadisFillet).toBeUndefined();
     const peg = make("skadisRailPeg");
-    expect(peg).toMatchObject({ kind: "skadis", skadisPart: "railPeg", width: 20, height: 4.8, depth: 20 });
+    expect(peg).toMatchObject({ kind: "skadis", skadisPart: "railPeg", width: 20, height: 3.95, depth: 20 });
     for (const shape of [rail, peg]) {
       expect(guideSectionForShape(shape)).toBe("skadis");
       expect(displayShapeName(shape)).toBe(shapeAssetLabel(libraryShapeAssets.find((asset) => asset.name === shape.name)!));
@@ -193,7 +205,7 @@ describe("Wall-System slot back and peg (Discussion #2449)", () => {
 describe("the Slot Peg's one size", () => {
   it("does not take another size, so the stored box stays the geometry's", () => {
     const peg = canonicalizeShape({ id: "peg", name: "Peg", kind: "skadis", skadisPart: "railPeg", color: "#888888", x: 0, z: 0, elevation: 0, rotation: 0, width: 50, depth: 40, height: 20, size: 50 } as WorkplaneShape);
-    expect([peg.width, peg.depth, peg.height, peg.size]).toEqual([20, 20, 4.8, 20]);
+    expect([peg.width, peg.depth, peg.height, peg.size]).toEqual([20, 20, 3.95, 20]);
     expect(hasFixedSize(peg)).toBe(true);
     expect(hasFixedSize({ kind: "skadis", skadisPart: "rail" })).toBe(false);
   });
@@ -201,7 +213,7 @@ describe("the Slot Peg's one size", () => {
 
 describe("the Slot Peg beside parts that are resized", () => {
   const base = { name: "P", color: "#888888", x: 0, z: 0, elevation: 0, rotation: 0 };
-  const peg = { ...base, id: "peg", kind: "skadis", skadisPart: "railPeg", width: 20, depth: 20, height: 4.8, size: 20, elevation: 10 } as WorkplaneShape;
+  const peg = { ...base, id: "peg", kind: "skadis", skadisPart: "railPeg", width: 20, depth: 20, height: 3.95, size: 20, elevation: 10 } as WorkplaneShape;
   const box = { ...base, id: "box", kind: "box", width: 60, depth: 60, height: 20, size: 60 } as WorkplaneShape;
 
   it("is not scaled by percent: alone it stays, in a layout it only moves", () => {
@@ -225,14 +237,29 @@ describe("the Slot Peg beside parts that are resized", () => {
   });
 
   it("comes out of a stretched group at its own size, in the middle the group gave it", () => {
-    const group = { ...base, id: "group", kind: "box", width: 40, depth: 40, height: 9.6, size: 40, groupedShapes: [{ ...peg, elevation: 0 }], groupedBounds: undefined } as unknown as WorkplaneShape;
+    const group = { ...base, id: "group", kind: "box", width: 40, depth: 40, height: 7.9, size: 40, groupedShapes: [{ ...peg, elevation: 0 }], groupedBounds: undefined } as unknown as WorkplaneShape;
     const [part] = restoreGroupedChildren(group);
-    expect([part.width, part.depth, part.height]).toEqual([20, 20, 4.8]);
-    expect(part.elevation! + part.height / 2).toBeCloseTo(4.8, 6);
+    expect([part.width, part.depth, part.height]).toEqual([20, 20, 3.95]);
+    expect(part.elevation! + part.height / 2).toBeCloseTo(3.95, 6);
   });
 
   it("is left where it is by a size alignment", () => {
     const result = sizedShapesForSelection([peg, box], ["peg", "box"], [peg, box], "box", "x", "middle");
     expect(result.nextShapes[0]).toBe(peg);
+  });
+});
+
+describe("the slot's depth in the inspector's hints", () => {
+  it("is the depth the slot is built with, in every language", () => {
+    const directory = path.resolve("apps/web/src/lib");
+    const files = readdirSync(directory).filter((name) => /^messages\.[a-z-]+\.ts$/.test(name));
+    expect(files.length).toBeGreaterThan(20);
+    for (const name of files) {
+      const lines = readFileSync(path.join(directory, name), "utf8").split("\n");
+      for (const key of ["skadis.railFitsHint", "skadis.railDepthHint"]) {
+        const line = lines.find((entry) => entry.includes(`"${key}"`));
+        expect(line?.replaceAll(",", "."), `${name}: ${key}`).toContain(String(SKADIS_RAIL_SLOT_DEPTH));
+      }
+    }
   });
 });

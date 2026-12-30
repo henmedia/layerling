@@ -23,10 +23,12 @@ import type { WorkplaneShape } from "@/types/layerling";
 const STRETCH_TOLERANCE = 1e-6;
 
 /**
- * Relative tolerance for treating a round body's cross-section or its resize across the axis as equal
- * in both directions (0.1% absorbs rounded size-field entries while rejecting any oval stretch).
+ * Relative tolerance for treating a round body's resize across the axis as equal in both directions,
+ * the same 1% as `isRoundCrossSection`. A group with a thread standing out of it is not exactly square
+ * (the helix reaches 25.78 by 25.83 mm), so the same size typed into width and depth stretches the body
+ * inside by about 0.2% more one way than the other; an oval stretch is far past 1%.
  */
-const UNIFORM_CROSS_SECTION_TOLERANCE = 1e-3;
+const UNIFORM_CROSS_SECTION_TOLERANCE = 1e-2;
 
 /**
  * Maximum angle deviation (in cos(angle) from 1) for two parts to count as sharing an axis (~0.8 deg),
@@ -119,7 +121,7 @@ function companionFromPart(before: WorkplaneShape, after: WorkplaneShape | undef
   if (w0 <= STRETCH_TOLERANCE || d0 <= STRETCH_TOLERANCE) return null;
   const sx = w1 / w0;
   const sz = d1 / d0;
-  if (Math.abs(sx - sz) > UNIFORM_CROSS_SECTION_TOLERANCE * Math.max(1, sx, sz)) return null;
+  if (Math.abs(sx - sz) > UNIFORM_CROSS_SECTION_TOLERANCE * Math.max(sx, sz)) return null;
   const scale = (sx + sz) / 2;
   if (Math.abs(scale - 1) <= STRETCH_TOLERANCE) return null;
 
@@ -244,7 +246,7 @@ function uniformCrossSectionScale(
   const s3 = scaleAlong((uAxis.x - vAxis.x) * INV_SQRT2, (uAxis.y - vAxis.y) * INV_SQRT2, (uAxis.z - vAxis.z) * INV_SQRT2);
   const sMin = Math.min(s0, s1, s2, s3);
   const sMax = Math.max(s0, s1, s2, s3);
-  if (sMax - sMin > UNIFORM_CROSS_SECTION_TOLERANCE * Math.max(1, sMax)) return null;
+  if (sMax - sMin > UNIFORM_CROSS_SECTION_TOLERANCE * sMax) return null;
   const scale = (s0 + s1 + s2 + s3) / 4;
   return Math.abs(scale - 1) > STRETCH_TOLERANCE ? scale : null;
 }

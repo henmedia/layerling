@@ -6452,7 +6452,9 @@ function partColorInputOf(mesh: NonNullable<WorkplaneShape["importedMesh"]>, par
               const positions = new Float32Array(list.length * 9);
               list.forEach((face, at) => face.forEach((corner, k) => positions.set(vertices[corner], at * 9 + k * 3)));
               const { r, g, b } = new THREE.Color(key);
-              sources.push({ positions, groups: [], color: [r, g, b], partKey: `${part.id}/${index}#${key}`, order: partIndex, mirrored: false });
+              const own = new THREE.Color(color);
+              const paintOn = byColor.size > 1 ? { body: `${part.id}/${index}`, color: [own.r, own.g, own.b] as [number, number, number] } : undefined;
+              sources.push({ positions, groups: [], color: [r, g, b], partKey: `${part.id}/${index}#${key}`, order: partIndex, mirrored: false, ...(paintOn ? { paintOn } : {}) });
             });
           });
           return;
@@ -6521,7 +6523,9 @@ function partColorInputOf(mesh: NonNullable<WorkplaneShape["importedMesh"]>, par
           const { r, g, b } = material instanceof THREE.MeshStandardMaterial ? material.color : new THREE.Color(part.color);
           // A paint colour's faces meet the part's own colour along an edge that changes the colour: a key of their own.
           const partKey = nodePainted && range ? `${part.id}:${part.groupedShapes?.length ? node.id : ""}#${range.materialIndex}` : part.groupedShapes?.length ? `${part.id}:${node.id}` : part.id;
-          sources.push({ positions, groups: geometry.groups, color: [r, g, b], partKey, order: partIndex, mirrored: (node.matrixWorld.determinant() < 0) !== insideOut });
+          // Each colour of a painted part is an open surface: what lies inside the part has its own colour, the first material's.
+          const own = nodePainted && ranges.length > 1 && Array.isArray(node.material) && node.material[0] instanceof THREE.MeshStandardMaterial ? node.material[0].color : null;
+          sources.push({ positions, groups: geometry.groups, color: [r, g, b], partKey, order: partIndex, mirrored: (node.matrixWorld.determinant() < 0) !== insideOut, ...(own ? { paintOn: { body: `${part.id}:${node.id}`, color: [own.r, own.g, own.b] as [number, number, number] } } : {}) });
         });
         if (flat !== source) flat.dispose();
       });

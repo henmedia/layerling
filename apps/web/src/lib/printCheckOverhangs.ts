@@ -1,31 +1,36 @@
 /**
- * Remembers whether "Show overhangs" is on because the print check switched it on (its Show on the overhang line), so
- * that closing the check can switch it off again (Discussion #2336). Left on, its line under the view stayed behind
- * after the window closed, and a reader took it for part of the check with no way to put it away. Switched on by hand,
- * before the check or after switching it off in between, it is the reader's own and stays on.
+ * Remembers what "Show overhangs" was before the print check switched it (Show and Hide on the overhang line), so that
+ * closing the check gives it back as it was (Discussions #2336 and #3226). Left on, its line under the view stayed
+ * behind after the window closed, and a reader took it for part of the check with no way to put it away; hidden in the
+ * check, it would be missing for a reader who had it on before. Switched by anyone else while the check is open - by its
+ * own button, by an AI - it is the reader's own from then on and stays.
  */
 export type PrintCheckOverhangs = {
-  /** The check switches Show overhangs on itself. */
-  switchedOnByCheck: () => void;
-  /** Show overhangs was found on or off; off, it is no longer the check's to switch off. */
+  /** The check switches Show overhangs itself, on or off. */
+  switchedByCheck: (from: boolean, to: boolean) => void;
+  /** Show overhangs was found on or off; not as the check left it, it is no longer the check's to give back. */
   seen: (shown: boolean) => void;
-  /** The check closes: true when Show overhangs, still on, is to be switched off with it. */
-  close: (shown: boolean) => boolean;
+  /** The check closes: what Show overhangs is to be switched back to, or null when it stays as it is. */
+  close: (shown: boolean) => boolean | null;
 };
 
 export function printCheckOverhangs(): PrintCheckOverhangs {
-  let byCheck = false;
+  /** What the reader had, and what the check made of it; null while the check has not switched anything. */
+  let switched: { before: boolean; now: boolean } | null = null;
+  const seen = (shown: boolean) => {
+    if (switched && shown !== switched.now) switched = null;
+  };
   return {
-    switchedOnByCheck: () => {
-      byCheck = true;
+    switchedByCheck: (from, to) => {
+      seen(from);
+      switched = { before: switched?.before ?? from, now: to };
     },
-    seen: (shown) => {
-      if (!shown) byCheck = false;
-    },
+    seen,
     close: (shown) => {
-      const switchOff = byCheck && shown;
-      byCheck = false;
-      return switchOff;
+      seen(shown);
+      const before = switched?.before ?? null;
+      switched = null;
+      return before === shown ? null : before;
     },
   };
 }
