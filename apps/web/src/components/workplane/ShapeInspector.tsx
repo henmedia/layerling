@@ -19,7 +19,7 @@ import { transparencySetting } from "@/lib/selectionTransparency";
 import { firstInnerShapeLocked, groupHeld, holdsShapeLock } from "@/lib/shapeLock";
 import { selectionTakesBaseline } from "@/lib/textBaselineAlign";
 import { allowsTypedAboveSliderMax, selectionSizeFields, selectionTakesSizes, typedSizeCeiling } from "@/lib/selectionSizes";
-import { leaveFieldForDrag } from "@/lib/blurActiveTextField";
+import { FLUSH_INPUT_DRAFTS_EVENT, leaveFieldForDrag } from "@/lib/blurActiveTextField";
 import { boltPinDiameter, boltSplitFits } from "@/lib/boltSplit";
 import { Fragment, createContext, useCallback, useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent, type Dispatch, type SetStateAction } from "react";
 import { DEFAULT_SKADIS_PATTERN_RIB, MAX_SKADIS_PATTERN_RIB, MIN_SKADIS_PATTERN_RIB, normalizeSkadisBoardPattern, normalizeSkadisPatternRib, SKADIS_BOARD_PATTERNS, skadisPatternRing, type SkadisBoardPattern } from "@/lib/skadisBoardPattern";
@@ -12009,6 +12009,17 @@ export function ShapeInspector({
     if (name !== undefined) onUpdate(typedNamePatch(shape, name));
     setNameDraft(null);
   };
+  const flushNameDraftRef = useRef(() => {});
+  flushNameDraftRef.current = () => {
+    if (activeNameDraft === null) return;
+    const name = renamedShapeName(shape, activeNameDraft);
+    if (name !== undefined) onUpdate(typedNamePatch(shape, name));
+  };
+  useEffect(() => {
+    const onFlush = () => flushNameDraftRef.current();
+    window.addEventListener(FLUSH_INPUT_DRAFTS_EVENT, onFlush);
+    return () => window.removeEventListener(FLUSH_INPUT_DRAFTS_EVENT, onFlush);
+  }, []);
 
   useEffect(() => () => onInteractionActiveChange?.(false), [onInteractionActiveChange]);
   // The snap grid control belongs to the inspector only while it is docked and open.
@@ -13362,6 +13373,22 @@ export function CompactMeasureField({ label, value, min, max, workspace, disable
     const parsed = parseLengthInput(currentDraft, workspace);
     if (currentDraft !== baseline && Number.isFinite(parsed)) set(parsed);
   };
+  const flushCompactDraftRef = useRef(() => {});
+  flushCompactDraftRef.current = () => {
+    if (disabled || cancelledRef.current || draftRef.current === null) return;
+    const currentDraft = draftRef.current;
+    const baseline = openedWithRef.current ?? shown;
+    if (currentDraft === baseline) return;
+    const parsed = parseLengthInput(currentDraft, workspace);
+    if (!Number.isFinite(parsed)) return;
+    set(parsed);
+    openedWithRef.current = currentDraft;
+  };
+  useEffect(() => {
+    const onFlush = () => flushCompactDraftRef.current();
+    window.addEventListener(FLUSH_INPUT_DRAFTS_EVENT, onFlush);
+    return () => window.removeEventListener(FLUSH_INPUT_DRAFTS_EVENT, onFlush);
+  }, []);
   return (
     <input
       ref={inputRef}
@@ -13707,6 +13734,16 @@ export function TagBackFields({ shapeId, back, layers, flush, font, followsTag, 
     }
     write(draft);
   };
+  const flushTagBackRef = useRef(() => {});
+  flushTagBackRef.current = () => {
+    if (disabled || timer.current === null) return;
+    settle();
+  };
+  useEffect(() => {
+    const onFlush = () => flushTagBackRef.current();
+    window.addEventListener(FLUSH_INPUT_DRAFTS_EVENT, onFlush);
+    return () => window.removeEventListener(FLUSH_INPUT_DRAFTS_EVENT, onFlush);
+  }, []);
   // A slider shows its value at once; the tag is built again once it rests a moment, not at every step of a drag.
   const change = (patch: Partial<typeof kept>) => {
     const settings = { ...kept, ...patch };
@@ -18140,6 +18177,17 @@ function HexColorField({ color, placeholder, disabled, onCommit, onInteractionAc
     const next = normalizeHexColor(typed);
     if (next && next !== color?.toLowerCase()) onCommit(next);
   };
+  const flushHexDraftRef = useRef(() => {});
+  flushHexDraftRef.current = () => {
+    if (disabled || draftRef.current === null) return;
+    const next = normalizeHexColor(draftRef.current);
+    if (next && next !== color?.toLowerCase()) onCommit(next);
+  };
+  useEffect(() => {
+    const onFlush = () => flushHexDraftRef.current();
+    window.addEventListener(FLUSH_INPUT_DRAFTS_EVENT, onFlush);
+    return () => window.removeEventListener(FLUSH_INPUT_DRAFTS_EVENT, onFlush);
+  }, []);
   return (
     <input
       ref={inputRef}
@@ -18519,22 +18567,22 @@ export function RangeProperty({
   const openedWithRef = useRef<string | null>(null);
   // Escape leaves the field: its blur runs at once, with the text typed still in this render's draft, and must not hand it on.
   const cancelledRef = useRef(false);
-  const commitDraft = () => {
+  const commitDraftValue = () => {
     const currentDraft = draftRef.current;
     // Leaving the field untouched keeps the exact value, not its rounded reading - and its formula.
     if (currentDraft === (openedWithRef.current ?? formatShown(controlValue))) {
-      setEditing(false);
-      holdInteraction(false);
-      return;
+      return false;
     }
     // Only the sizes card of several parts hands `onPercent`; there every size field takes a share (Antigravity, round 31:
     // "150%" in the wall of several tubes did nothing).
     if (onPercent && endsInPercent(currentDraft)) {
       const percent = percentInput(currentDraft);
-      if (Number.isFinite(percent) && percent > 0) onPercent(percent);
-      setEditing(false);
-      holdInteraction(false);
-      return;
+      if (Number.isFinite(percent) && percent > 0) {
+        onPercent(percent);
+        openedWithRef.current = currentDraft;
+        return true;
+      }
+      return false;
     }
     const next = RELATIVE_SIZE_PROPERTY_IDS.has(id)
       ? resolveMeasurementInput(readable(currentDraft), controlValue)
@@ -18543,18 +18591,31 @@ export function RangeProperty({
     // it set the shown value again and cleared the formula. With different values the shown one is only the first part's.
     const nextModelValue = Number.isFinite(next) ? toModelValue(acrossGap(next, controlValue, true)) : Number.NaN;
     if (!Number.isFinite(nextModelValue)) {
-      setEditing(false);
-      holdInteraction(false);
-      return;
+      return false;
     }
     // The formula rides along with the value it set, in the same change; a plain number clears it.
     onFormula?.(formulaToRemember(currentDraft));
     // A size typed beyond the slider stops where a typed position does (100 m, #425): only a guard against a typo such as 1e9.
     onChange(fullTurn ? signedDegrees(nextModelValue) : freePosition ? clamp(nextModelValue, -POSITION_TYPED_LIMIT, POSITION_TYPED_LIMIT) : clamp(nextModelValue, safeMin, maxTyped));
     onFormula?.(undefined);
+    openedWithRef.current = currentDraft;
+    return true;
+  };
+  const commitDraft = () => {
+    commitDraftValue();
     setEditing(false);
     holdInteraction(false);
   };
+  const flushDraftRef = useRef(() => {});
+  flushDraftRef.current = () => {
+    if (!editing || disabled || cancelledRef.current) return;
+    commitDraftValue();
+  };
+  useEffect(() => {
+    const onFlush = () => flushDraftRef.current();
+    window.addEventListener(FLUSH_INPUT_DRAFTS_EVENT, onFlush);
+    return () => window.removeEventListener(FLUSH_INPUT_DRAFTS_EVENT, onFlush);
+  }, []);
   // The mouse wheel in a field that has the focus changes its value (#226). Only a field that was clicked, so the
   // panel still scrolls under a pointer that merely passes over one. A listener of its own, as the browser treats a wheel
   // listener of React as one that may not stop the scroll.

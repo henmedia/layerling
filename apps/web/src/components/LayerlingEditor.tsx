@@ -316,6 +316,7 @@ import { distinctServerPlateBaseName, exportNameAsksForNewFile, exportNameWithAd
 import { useEditorNotice } from "@/components/workplane/useEditorNotice";
 import { rotateSketchPoints, selectedClosedSketchPoints } from "@/lib/sketchRotation";
 import { PROJECT_THUMBNAIL_IDLE_MS, projectThumbnailSceneChanged, type ProjectThumbnailSceneKey } from "@/lib/projectThumbnail";
+import { flushInputDrafts } from "@/lib/blurActiveTextField";
 import { scheduleWhenIdle } from "@/lib/inputPause";
 import { DEFAULT_IMPORT_COLOR, takeImportSvgSize } from "@/lib/importPreferences";
 import { normalizeCoveLand, normalizeCoveRadius } from "@/lib/coveGeometry";
@@ -6992,6 +6993,8 @@ export function LayerlingEditor({
 
   const saveProjectShapesNow = useCallback(() => {
     // A vase's value in use, or let go of a moment ago, counts: its body is built here.
+    finishVases(undefined, true);
+    flushInputDrafts();
     finishVases(undefined, true);
     flushLiveKeyRunRef.current();
     interactionHistoryFlushRef.current();
