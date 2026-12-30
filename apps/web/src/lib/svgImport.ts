@@ -209,11 +209,11 @@ const USE_OWN_ATTRIBUTES = new Set(["href", "xlink:href", "x", "y", "width", "he
  * The transform that fits a symbol's viewBox into the box a use gives it (width and height of the use, else of the
  * symbol), as SVG does with preserveAspectRatio (default xMidYMid meet). Empty without a viewBox or a box.
  */
-function symbolViewBoxTransform(symbol: Element, use: Element): string {
+function symbolViewBoxTransform(symbol: Element, use: Element, dpi: 90 | 96 = 96): string {
   const box = symbol.getAttribute("viewBox")?.trim().split(/[\s,]+/).map(Number);
   if (!box || box.length !== 4 || box.some((value) => !Number.isFinite(value)) || box[2] <= 0 || box[3] <= 0) return "";
-  const width = svgLength(use.getAttribute("width")) ?? svgLength(symbol.getAttribute("width"));
-  const height = svgLength(use.getAttribute("height")) ?? svgLength(symbol.getAttribute("height"));
+  const width = svgLength(use.getAttribute("width"), dpi) ?? svgLength(symbol.getAttribute("width"), dpi);
+  const height = svgLength(use.getAttribute("height"), dpi) ?? svgLength(symbol.getAttribute("height"), dpi);
   if (!width || !height || width <= 0 || height <= 0) return "";
   const [minX, minY, boxWidth, boxHeight] = box;
   const [align = "xMidYMid", fit = "meet"] = (symbol.getAttribute("preserveAspectRatio") ?? "").trim().split(/\s+/).filter(Boolean);
@@ -268,21 +268,22 @@ export function svgHasNestedSvg(source: string) {
 }
 
 function svgViewportGroup(element: Element, boxSource: Element, document: Document, ns: string | null, withOwnOffset: boolean, legacyMarkup: boolean) {
+  const dpi = legacyMarkup ? 90 : 96;
   const placed = document.createElementNS(ns, "g");
   for (const attribute of Array.from(element.attributes)) {
     if (!["viewBox", "preserveAspectRatio", "x", "y", "width", "height", "refX", "refY"].includes(attribute.name)) {
       placed.setAttributeNS(attribute.namespaceURI, attribute.name, attribute.value);
     }
   }
-  const ownX = withOwnOffset ? (svgLength(element.getAttribute("x")) ?? 0) : 0;
-  const ownY = withOwnOffset ? (svgLength(element.getAttribute("y")) ?? 0) : 0;
+  const ownX = withOwnOffset ? (svgLength(element.getAttribute("x"), dpi) ?? 0) : 0;
+  const ownY = withOwnOffset ? (svgLength(element.getAttribute("y"), dpi) ?? 0) : 0;
   const own = placed.getAttribute("transform")?.trim();
   // A nested <svg>'s own transform moves its whole box: it lies outside the offset and the viewBox, not in the viewBox's units.
   const ownOutside = element.localName === "svg" && !legacyMarkup;
   const fitted = [
     ownOutside ? own : "",
     ownX || ownY ? `translate(${ownX} ${ownY})` : "",
-    symbolViewBoxTransform(element, boxSource),
+    symbolViewBoxTransform(element, boxSource, dpi),
     ownOutside ? "" : own,
   ].filter(Boolean).join(" ");
   if (fitted) placed.setAttribute("transform", fitted);
@@ -342,9 +343,10 @@ function expandSvgUseElementsInternal(source: string, options: SvgReadOptions = 
           group.setAttributeNS(attribute.namespaceURI, attribute.name, attribute.value);
         }
       }
-      // In px with its unit, as SVGLoader reads the rest (Antigravity round 30: "20mm" was taken as 20 px).
-      const x = svgLength(use.getAttribute("x")) ?? (Number.parseFloat(use.getAttribute("x") ?? "") || 0);
-      const y = svgLength(use.getAttribute("y")) ?? (Number.parseFloat(use.getAttribute("y") ?? "") || 0);
+      // In px with its unit, as SVGLoader reads the rest (Antigravity round 30: "20mm" was taken as 20 px; 96 DPI on fresh imports).
+      const dpi = legacyMarkup ? 90 : 96;
+      const x = svgLength(use.getAttribute("x"), dpi) ?? (Number.parseFloat(use.getAttribute("x") ?? "") || 0);
+      const y = svgLength(use.getAttribute("y"), dpi) ?? (Number.parseFloat(use.getAttribute("y") ?? "") || 0);
       const transform = [use.getAttribute("transform")?.trim(), x || y ? `translate(${x} ${y})` : ""].filter(Boolean).join(" ");
       if (transform) group.setAttribute("transform", transform);
       const copy = template.cloneNode(true) as Element;
@@ -661,9 +663,10 @@ function resolveSvgStylesAndRectsInternal(source: string, options: SvgReadOption
   }
 
   if (hasRect) {
+    const dpi = options.legacyMarkup ? 90 : 96;
     for (const rect of Array.from(root.getElementsByTagName("*")).filter((element) => element.localName === "rect")) {
-      const width = svgLength(rect.getAttribute("width"));
-      const height = svgLength(rect.getAttribute("height"));
+      const width = svgLength(rect.getAttribute("width"), dpi);
+      const height = svgLength(rect.getAttribute("height"), dpi);
       if (width === null || height === null) continue;
       if (width <= 0 || height <= 0) {
         rect.parentNode?.removeChild(rect);
@@ -673,8 +676,8 @@ function resolveSvgStylesAndRectsInternal(source: string, options: SvgReadOption
       const rxRaw = rect.getAttribute("rx");
       const ryRaw = rect.getAttribute("ry");
       if (rxRaw === null && ryRaw === null) continue;
-      const rxGiven = svgLength(rxRaw);
-      const ryGiven = svgLength(ryRaw);
+      const rxGiven = svgLength(rxRaw, dpi);
+      const ryGiven = svgLength(ryRaw, dpi);
       // A radius that is no plain length (a percentage) is left to SVGLoader, as before.
       if ((rxRaw !== null && rxGiven === null) || (ryRaw !== null && ryGiven === null)) continue;
       const rxOwn = rxGiven !== null && rxGiven >= 0 ? rxGiven : null;
