@@ -13608,7 +13608,7 @@ export function WorkplaneViewport({
                     </label>
                     {/* Fein: ein schmales Fenster um die Stelle, an der der Grobregler
                         stand; nach dem Loslassen rueckt es mit, der Knopf springt in die Mitte. */}
-                    <label className="section-slider-line" title={t("camera.sectionFineHint", { span: shownNumber(formatLengthMm(fine.span, workspace.accuracy, workspace)) })}>
+                    <label className="section-slider-line" title={t("camera.sectionFineHint", { span: `${shownNumber(formatLengthMm(fine.span, workspace.accuracy, workspace))} ${lengthDisplayUnit(workspace).label}` })}>
                       <span className="section-slider-scale">{t("camera.sectionFine")}</span>
                       <input
                         type="range"
