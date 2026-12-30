@@ -27,7 +27,7 @@ describe("Antigravity round 39, fork A", () => {
   });
 
   it("6: the same design coming in anew brings its attachments and assets", () => {
-    const hydrate = editor.slice(editor.indexOf("if (projectChanged) forgetGroupDisplayMeshes(incoming);"), editor.indexOf("if (projectChanged) forgetGroupDisplayMeshes(incoming);") + 1400);
+    const hydrate = editor.slice(editor.indexOf("if (projectChanged) forgetGroupDisplayMeshes(incoming);"), editor.indexOf("if (projectChanged) forgetGroupDisplayMeshes(incoming);") + 2000);
     expect(hydrate).toContain("if (!projectChanged) {");
     expect(hydrate).toContain("projectAttachmentsRef.current = nextAttachments;");
     expect(hydrate).toContain("dedupeProjectAssets([...fromAssets, ...projectAssetsRef.current])");

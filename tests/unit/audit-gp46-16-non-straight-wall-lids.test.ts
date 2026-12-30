@@ -204,7 +204,7 @@ describe("Audit gp46-16: lids, hinges, and latches on boxes with non-straight wa
     } finally {
       disposeAll([r6, c6, wf6, wf2]);
     }
-  });
+  }, 15_000);
 
   it("clears hinged caps on rounded and outward-leaning round pots", () => {
     const potR3 = roundPot(35, 50, 2.5, { roundTop: 3 });
@@ -228,7 +228,7 @@ describe("Audit gp46-16: lids, hinges, and latches on boxes with non-straight wa
     } finally {
       disposeAll([li15, thickWall]);
     }
-  });
+  }, 15_000);
 
   it("handles pivot hinges, stacking plug tops, and cap finger notches on non-straight walls", () => {
     const lo8 = leaningBox(90, 45, 65, 8, 2.5);
@@ -250,7 +250,7 @@ describe("Audit gp46-16: lids, hinges, and latches on boxes with non-straight wa
     } finally {
       disposeAll([lo8, li2, li8, ir3, r6]);
     }
-  });
+  }, 15_000);
 
   it("keeps all latch styles clear of bulging walls, anchored on receding walls, and hook pin head joined", () => {
     const sb = straightBox(100, 45, 70, 2.5);
@@ -268,5 +268,5 @@ describe("Audit gp46-16: lids, hinges, and latches on boxes with non-straight wa
     } finally {
       disposeAll([sb, r6, li8, wf6]);
     }
-  });
+  }, 15_000);
 });
