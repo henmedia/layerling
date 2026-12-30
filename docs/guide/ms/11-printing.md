@@ -105,6 +105,7 @@ Perkara yang tidak dapat ditunjukkan oleh kertas ialah sisihan pencetak anda: pl
 - **{{ui:printCheck.contact.title}}**: bahagian di atas plat yang lapisan pertamanya terlalu kecil berbanding ketinggiannya, seperti sfera atau kon yang berdiri di hujungnya. Ia boleh tertanggal semasa dicetak. Semakan ini memberi amaran di bawah 0.5 mm² keluasan tapak, diukur 0.1 mm di atas plat, bagi setiap milimeter ketinggian: sfera sentiasa berada di bawah nilai itu, manakala kubus 10 mm mempunyai nilai 10.
 - **{{ui:printCheck.overhang.title}}**: angka yang sama seperti **Paparkan overhang**, pada sudut yang ditetapkan di sana.
 - **{{ui:printCheck.openMesh.title}}**: jejaring yang diimport dengan tepi terbuka, atau tepi yang dikongsi oleh tiga muka atau lebih. Slicer terpaksa meneka di mana bahagian dalam jejaring sedemikian.
+  Jika bukaan itu kecil atau celah rata yang kecil, {{ui:printCheck.openMesh.closeHoles}} menutupnya dalam satu langkah buat asal dan menyemak bahawa jaringan tertutup; bukaan besar kekal terbuka.
 
 ![Dulang yang dinding kanannya hanya setebal 0.6 mm: Semakan cetakan mewarnakannya merah dan menyatakannya dalam tetingkap.](shot:print-check)
 

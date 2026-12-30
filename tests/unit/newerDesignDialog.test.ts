@@ -63,8 +63,8 @@ describe("the warning about a design of a newer layerling", () => {
 
   it("is given on every way a design comes in", () => {
     const page = readFileSync("apps/web/src/app/page.tsx", "utf8");
-    // Opened from a file or the server, taken from the server, stored in this browser, and three ways out of a backup.
-    expect(page.match(/warnOfNewerDesign\(\w+\.name, \w+\.savedWithNewerVersion\)/g)).toHaveLength(6);
+    // Opened from a file or the server, taken from the server, stored in this browser, three ways out of a backup, and what could be read of a damaged one.
+    expect(page.match(/warnOfNewerDesign\(\w+\.name, \w+\.savedWithNewerVersion\)/g)).toHaveLength(7);
     expect(readFileSync("apps/web/src/lib/useCustomShapes.ts", "utf8")).toMatch(/warnOfNewerDesign\(file\.name/);
   });
 });

@@ -528,5 +528,50 @@
     "guide": {
       "chapter": "sketches"
     }
+  },
+  {
+    "title": {
+      "en": "Cancel a long calculation",
+      "de": "Lange Rechnung abbrechen",
+      "da": "Afbryd en lang beregning"
+    },
+    "body": {
+      "en": "Cancel and Esc now stop Offset, Hollow and Delete face while they calculate. Your settings stay in the window.",
+      "de": "Abbrechen und Esc halten Versetzen, Aushöhlen und Fläche löschen jetzt schon während der Rechnung an. Deine Einstellungen bleiben im Fenster.",
+      "da": "Annullér og Esc stopper nu forskydning, udhulning og sletning af flader, mens der beregnes. Dine indstillinger bliver i vinduet."
+    },
+    "guide": {
+      "chapter": "edges"
+    }
+  },
+  {
+    "title": {
+      "en": "Rescue a damaged design",
+      "de": "Beschädigten Entwurf retten",
+      "da": "Red et beskadiget design"
+    },
+    "body": {
+      "en": "If one body of a design is damaged, “Open the bodies that can be read” in the message opens the rest as a new design.",
+      "de": "Ist in einem Entwurf ein Körper beschädigt, öffnet „Lesbare Körper öffnen“ in der Meldung den Rest als neuen Entwurf.",
+      "da": "Er ét emne i et design beskadiget, åbner “Åbn de læsbare emner” i meddelelsen resten som et nyt design."
+    },
+    "guide": {
+      "chapter": "files"
+    }
+  },
+  {
+    "title": {
+      "en": "Close small holes in a mesh",
+      "de": "Kleine Löcher im Netz schließen",
+      "da": "Luk små huller i et net"
+    },
+    "body": {
+      "en": "The print check now offers “Close small holes” for meshes that are open only at small places.",
+      "de": "„Druck prüfen“ bietet jetzt „Kleine Löcher schließen“ an, wenn ein Netz nur an kleinen Stellen offen ist.",
+      "da": "“Tjek print” tilbyder nu “Luk små huller”, når et net kun er åbent på små steder."
+    },
+    "guide": {
+      "chapter": "printing"
+    }
   }
 ]

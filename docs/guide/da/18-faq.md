@@ -160,6 +160,12 @@ Mere: [Udseende: aksepile og kantlinjer](chapter:view-and-workplane#appearance-a
 
 Mere: [Detaljeniveau](chapter:view-and-workplane#detaljeniveau)
 
+### Hvordan flytter jeg en form lodret op eller ned med piletasterne?
+
+Markér formen og tryk på [[Ctrl]]+[[↑]] eller [[Ctrl]]+[[↓]] ([[Cmd]] på Mac) for at hæve eller sænke den, uanset visningen. På grundpladen er det lodret op og ned; på et arbejdsplan, du har lagt, går bevægelsen vinkelret på det arbejdsplan. Piletasterne uden [[Ctrl]] flytter formen på arbejdsplanet og følger visningen: [[↑]] flytter altid væk fra dig. Set oppefra (visningskuben øverst til venstre, «Top») passer de præcis til retningerne på skærmen.
+
+Mere: [Flytning med tastaturet](chapter:shapes#flytning-med-tastaturet)
+
 ### Kan jeg flytte værktøjspaneler eller menuer over på en anden skærm?
 
 Nej. Fordi layerling kører i browseren i stedet for som et indbygget skrivebordsprogram, tillader browsere ikke at trække paneler uden for browservinduet over på en anden skærm, og de begrænser pop op-vinduer og separate vinduer, fordi de ofte misbruges – og hver browser håndterer dem forskelligt. At lægge interaktive menuer i egne browservinduer ville også ødelægge træk-og-slip af former til arbejdsplanet, fjerne tastaturfokus fra genveje og skabe browserspecifikke fejl. Til to skærme kan du bruge {{ui:camera.secondView}} i visningsbjælken til at åbne en ekstra 3D-visning af dit design i sit eget vindue; i hovedvinduet kan værktøjspanelerne flyttes frit eller foldes sammen, så der er plads til arbejdsplanet.

@@ -44,11 +44,14 @@ describe("Hollow: meshes the CAD kernel cannot hollow", () => {
 
   it("are given up as soon as nobody waits for them: on the grid and level by level, by the panel and by the design (gp33-94)", () => {
     const at = source.indexOf("const hollowedOnMesh = ");
-    expect(source.slice(at, source.indexOf("const shellShapeExact = ", at))).toMatch(/hollowWatchRef\.current\.run\(\(signal\) => meshHollowPositionsOffThread\([^\n]*, signal\), [^\n]*, extras\.wanted\)/);
-    expect(body).toMatch(/hollowWatchRef\.current\.run\(\(signal\) => sectionShellPositionsOffThread\([^\n]*, signal\), [^\n]*, extras\.wanted\)/);
+    const meshBlock = source.slice(at, source.indexOf("const shellShapeExact = ", at));
+    expect(meshBlock).toContain("combineAbortSignals(extras.wanted, extras.hardCancel)");
+    expect(meshBlock).toMatch(/hollowWatchRef\.current\.run\(\(signal\) => meshHollowPositionsOffThread\([^\n]*, signal\), [^\n]*, combined\.signal\)/);
+    expect(body).toContain("combineAbortSignals(extras.wanted, extras.hardCancel)");
+    expect(body).toMatch(/hollowWatchRef\.current\.run\(\(signal\) => sectionShellPositionsOffThread\([^\n]*, signal\), [^\n]*, combined\.signal\)/);
     expect(source).toContain("useEffect(() => hollowWatchRef.current.designChanged(), [projectId, shapes]);");
     expect(source).toContain("return () => watch.left();");
-    expect(source.match(/\(wanted\) => hollowedWithTool\(target, (?:shellTool|shown), wanted\)/g)).toHaveLength(2);
+    expect(source.match(/hollowedWithTool\(target, (?:shellTool|shown), wanted, cancelAbort\.signal,/g)).toHaveLength(2);
   });
 
   it("are not asked of the kernel where the halves of an egg have no room for walls (gp33-94)", () => {

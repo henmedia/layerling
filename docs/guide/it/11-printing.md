@@ -105,6 +105,7 @@ La carta non mostra le deviazioni della tua stampante 3D: la plastica si ritira 
 - **{{ui:printCheck.contact.title}}**: una parte sul piatto il cui primo strato è molto piccolo per la sua altezza, come una sfera o un cono sulla punta. Può staccarsi durante la stampa. L'avviso compare sotto 0,5 mm² di appoggio, misurato 0,1 mm sopra il piatto, per ogni millimetro di altezza: una sfera è sempre sotto, un cubo di 10 mm ha 10.
 - **{{ui:printCheck.overhang.title}}**: gli stessi numeri di **Mostra le sporgenze**, con l'angolo impostato lì.
 - **{{ui:printCheck.openMesh.title}}**: una mesh importata con spigoli aperti, o spigoli condivisi da tre o più facce. Lo slicer deve allora indovinare dov'è l'interno.
+  Quando le aperture sono piccole o piccoli vuoti piani, {{ui:printCheck.openMesh.closeHoles}} le chiude in un solo passaggio di annullamento e verifica che la mesh sia chiusa; le aperture grandi restano aperte.
 
 ![Una vaschetta la cui parete destra è spessa solo 0,6 mm: Controlla la stampa la colora di rosso e la segnala nella finestra.](shot:print-check)
 

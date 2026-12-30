@@ -160,6 +160,12 @@ Více: [Vzhled: šipky os a hrany](chapter:view-and-workplane#appearance-axis-ar
 
 Více: [Úroveň detailů](chapter:view-and-workplane#uroven-detailu)
 
+### Jak posunu tvar pomocí šipek svisle nahoru nebo dolů?
+
+Vyberte tvar a stiskněte [[Ctrl]]+[[↑]] nebo [[Ctrl]]+[[↓]] (na Macu [[Cmd]]), čímž ho zvednete nebo spustíte bez ohledu na pohled. Na základní podložce se pohybuje svisle nahoru a dolů; na pracovní rovině, kterou jste položili, se pohybuje kolmo k této rovině. Šipky bez [[Ctrl]] posouvají tvar po pracovní rovině a řídí se pohledem: [[↑]] vždy posouvá směrem od vás. Při pohledu shora (orientační krychle vlevo nahoře, „Shora“) přesně odpovídají směrům na obrazovce.
+
+Více: [Posouvání klávesnicí](chapter:shapes#posouvani-klavesnici)
+
 ### Mohu přesunout panely nástrojů nebo nabídky na druhý monitor?
 
 Ne. Protože layerling běží v prohlížeči a ne jako nativní desktopová aplikace, prohlížeče nedovolují přetahovat panely mimo okno prohlížeče na jinou obrazovku a omezují vyskakovací i samostatná okna, protože bývají zneužívána – navíc se každý prohlížeč chová jinak. Přesunutí interaktivních nabídek do samostatných oken prohlížeče by také narušilo přetahování tvarů na pracovní plochu, odvádělo by fokus klávesnice od klávesových zkratek a přinášelo chyby závislé na prohlížeči. Pro dva monitory použijte {{ui:camera.secondView}} na liště pohledu, které otevře druhý 3D pohled na návrh ve vlastním okně; uvnitř hlavního okna lze panely nástrojů libovolně přesouvat nebo sbalit, aby zůstalo místo pro pracovní plochu.

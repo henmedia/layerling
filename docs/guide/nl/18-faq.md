@@ -160,6 +160,12 @@ Meer: [Weergave: aspijlen en randlijnen](chapter:view-and-workplane#weergave-asp
 
 Meer: [Detailniveau](chapter:view-and-workplane#detailniveau)
 
+### Hoe verplaats ik een vorm met de pijltjestoetsen recht omhoog of omlaag?
+
+Selecteer de vorm en druk op [[Ctrl]]+[[↑]] of [[Ctrl]]+[[↓]] ([[Cmd]] op een Mac) om hem ongeacht de weergave omhoog te tillen of te laten zakken. Op de grondplaat gaat dat recht omhoog en omlaag; op een werkvlak dat je hebt neergelegd, beweegt hij loodrecht op dat werkvlak. Zonder [[Ctrl]] verplaatsen de pijltjestoetsen de vorm over het werkvlak en volgen ze de weergave: [[↑]] beweegt altijd van je af. Van bovenaf gezien (weergavekubus linksboven, ‘Boven’) komen ze precies overeen met de richtingen op het scherm.
+
+Meer: [Verplaatsen met het toetsenbord](chapter:shapes#verplaatsen-met-het-toetsenbord)
+
 ### Kan ik gereedschapspanelen of menu's naar een tweede monitor verplaatsen?
 
 Nee. Omdat layerling in de browser draait in plaats van als een native desktopprogramma, staan browsers niet toe dat panelen buiten het browservenster naar een ander scherm worden gesleept, en beperken ze pop-ups en losse vensters omdat die vaak worden misbruikt — bovendien gaat elke browser er anders mee om. Interactieve menu's in aparte browservensters zetten zou ook het slepen van vormen naar het werkvlak verstoren, de toetsenbordfocus van sneltoetsen wegnemen en browserspecifieke fouten veroorzaken. Voor twee monitoren gebruik je {{ui:camera.secondView}} op de weergavebalk om een tweede 3D-weergave van je ontwerp in een eigen venster te openen; binnen het hoofdvenster kun je de gereedschapspanelen vrij verplaatsen of inklappen om ruimte te houden voor het werkvlak.

@@ -18,6 +18,28 @@ export function hollowCalledOff(error: unknown) {
   return error instanceof HollowCalledOff || (error instanceof Error && error.message.includes("changed while it was being hollowed"));
 }
 
+/** Joins up to two AbortSignals into one, cleaning up listeners when `dispose` is called. */
+export function combineAbortSignals(first?: AbortSignal, second?: AbortSignal): { signal?: AbortSignal; dispose: () => void } {
+  if (!first) return { signal: second, dispose: () => {} };
+  if (!second || first === second) return { signal: first, dispose: () => {} };
+  const combined = new AbortController();
+  if (first.aborted || second.aborted) {
+    combined.abort();
+    return { signal: combined.signal, dispose: () => {} };
+  }
+  const onAbort = () => {
+    dispose();
+    combined.abort();
+  };
+  const dispose = () => {
+    first.removeEventListener("abort", onAbort);
+    second.removeEventListener("abort", onAbort);
+  };
+  first.addEventListener("abort", onAbort, { once: true });
+  second.addEventListener("abort", onAbort, { once: true });
+  return { signal: combined.signal, dispose };
+}
+
 type AtWork = { unchanged: () => boolean; stop: (reason: Error, closing: boolean) => void };
 
 /** `callOff` aborts a task of the geometry worker (callOffGeometryTask). */

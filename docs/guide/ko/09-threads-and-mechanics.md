@@ -415,6 +415,7 @@ IKEA Skådis 타공판에 맞습니다. 5 × 15 mm 슬롯이 40 mm 간격으로 
 
 {{ui:hinge.styleSnap}} 옵션은 두 반쪽을 따로 출력한 뒤 딸깍 끼워 맞추는 스냅 경첩을 만듭니다. 뒤쪽 날개의 너클은 평소처럼 핀을 품고, 앞쪽 날개의 너클은 닫았을 때 반대쪽 날개를 마주 보는 면 위쪽이 트인 C자형 클립 형태입니다. 클립 입구는 핀 지름보다 {{ui:prop.hingeSnapGrip}} 값(기본 0.3 mm)만큼 좁으며 입구 앞쪽의 45° 경사가 핀을 안으로 안내합니다. {{ui:inspector.separateParts}} 버튼으로 두 반쪽을 분리한 뒤 바닥에 평평하게 눕힌 그대로 서포트 없이 출력하세요. 일반 구멍이라면 브리지가 필요한 자리가 클립이라 트여 있고, 핀도 너클 사이의 짧은 틈만 건너뛰기 때문입니다. 조립할 때는 경첩을 닫는 자세로 클립 쪽을 핀 위에 올려놓고 딸깍 소리가 날 때까지 누르세요. 그 뒤에는 핀 둘레의 {{ui:prop.hingeClearance}} 유격을 바탕으로 부드럽게 회전합니다. 그립 값이 클수록 더 단단히 물지만 끼우는 힘이 더 많이 드므로 클립이 부러지면 낮추고, 너무 쉽게 빠지면 높이세요. {{ui:hinge.leafRaised}} 옵션을 함께 쓰면 앞쪽 날개가 클립 입구 아래에서 이어지는 부분까지만 들어 올려집니다.
 
+현재 크기에서 {{ui:prop.hingeAngle}} 때문에 두 날개가 서로 겹치면 형상은 바꾸지 않고 필드 아래에 경고가 표시됩니다.
 뚜껑 경첩과 같이 {{ui:prop.hingeTeardrop}}는 구멍 위쪽에 45° 뾰족한 끝을 만들어, 경첩을 눕혀 출력할 때 처지지 않게 합니다. 끝은 앞쪽 날개를 {{ui:prop.hingeAngle}}로 접어도 항상 위를 향하고, 위로 너클을 최소 0.8 mm 남깁니다. 작은 너클에 굵은 핀이면 조금 더 낮게 시작합니다. 구멍이 없는 {{ui:hinge.styleCone}}과 클립 위가 열린 {{ui:hinge.styleSnap}}를 뺀 모든 스타일에서 됩니다. 필라멘트 조각을 핀으로 쓰려면 {{ui:prop.hingePinless}}를 고르고, {{ui:prop.hingePinDiameter}}를 필라멘트에 맞추고(1.75 mm), {{ui:prop.hingePinTight}}를 켜세요. 그러면 뒤쪽 날개의 구멍은 핀보다 한쪽당 간격의 절반(최소 0.05 mm)만 커서 핀이 꽉 끼어 빠지지 않고, 앞쪽 날개는 간격 전체로 핀 위에서 돕니다. 뚜껑 경첩과 같은 규칙입니다. 필라멘트가 들어가지 않으면 {{ui:prop.hingeClearance}}를 늘리세요.
 
 {{ui:inspector.keepProportions}}을 켠 상태로 경첩 크기를 조절하면 핀, 날개 두께, 원뿔, 모서리 둥글기, 너클 너비도 함께 비례하여 변하며 유격은 그대로 유지됩니다.
@@ -560,6 +561,7 @@ Raspberry Pi 보드에서는 microSD 카드 슬롯 역시 보드 아래쪽(Zero 
 ## 스냅핏
 
 나사 없이 딸깍 닫히는 뚜껑을 만들 때 사용합니다. {{ui:shape.snapFit}} 도형은 받침 발 위의 탄성 후크와 그 짝인 걸림턱(캐치) 한 쌍으로 이루어집니다. {{ui:prop.snapFitPart}} 설정을 {{ui:snapFit.both}} 옵션으로 두면 두 부품이 체결된 상태의 위치 그대로 놓이므로 상자와 뚜껑 경계에 한 번에 배치하기 좋으며, {{ui:snapFit.hook}} 또는 {{ui:snapFit.catch}} 옵션을 고르면 한쪽 부품만 생성됩니다. 걸쇠 턱 아래에는 밀려 들어가기 쉽도록 {{ui:prop.snapFitLeadAngle}}(30°면 부드럽게 진입) 경사가 있고, 위쪽에는 빠지지 않게 버티는 {{ui:prop.snapFitRetainAngle}} 유지면이 있습니다(90°면 영구 고정, 45°면 다시 당겨 열 수 있음). {{ui:prop.snapFitUndercut}} 값은 턱이 걸림턱 아래로 얼마나 깊게 걸리는지, {{ui:prop.snapFitClearance}} 값은 두 부품 사이의 유격을 정합니다.
+{{ui:prop.snapFitClearance}} 값이 {{ui:prop.snapFitUndercut}} 이상이면 걸쇠가 걸리지 않는다는 경고가 표시됩니다.
 
 ![체결된 상태 그대로 놓인 스냅핏의 후크와 걸림턱.](shot:snap-fit)
 

@@ -160,6 +160,12 @@ Lagi: [Penampilan: anak panah paksi dan garisan tepi](chapter:view-and-workplane
 
 Lagi: [Tahap perincian](chapter:view-and-workplane#tahap-perincian)
 
+### Bagaimana saya menggerakkan bentuk lurus ke atas atau ke bawah dengan kekunci anak panah?
+
+Pilih bentuk dan tekan [[Ctrl]]+[[↑]] atau [[Ctrl]]+[[↓]] ([[Cmd]] pada Mac) untuk menaikkannya atau menurunkannya, tidak kira pandangan. Pada plat asas ia bergerak lurus ke atas dan ke bawah; pada satah kerja yang anda letakkan, ia bergerak bersudut tepat dengan satah kerja itu. Kekunci anak panah tanpa [[Ctrl]] menggerakkan bentuk di atas satah kerja dan mengikut pandangan: [[↑]] sentiasa bergerak menjauhi anda. Dilihat dari atas (kiub paparan di kiri atas, “Top”), ia sepadan tepat dengan arah skrin.
+
+Lagi: [Menggerakkan dengan papan kekunci](chapter:shapes#menggerakkan-dengan-papan-kekunci)
+
 ### Bolehkah saya memindahkan panel alat atau menu ke monitor kedua?
 
 Tidak. Oleh sebab layerling berjalan di dalam pelayar dan bukannya sebagai aplikasi desktop asli, pelayar tidak membenarkan panel diseret keluar dari tetingkap pelayar ke skrin lain, serta mengehadkan tetingkap timbul dan tetingkap berasingan kerana sering disalahgunakan — dan setiap pelayar mengendalikannya secara berbeza. Memisahkan menu interaktif ke tetingkap pelayar lain juga akan mengganggu seretan bentuk ke satah kerja, mengalihkan fokus papan kekunci daripada pintasan dan menimbulkan pepijat khusus pelayar. Untuk dua monitor, gunakan {{ui:camera.secondView}} pada bar paparan untuk membuka paparan 3D kedua reka bentuk anda dalam tetingkapnya sendiri; di dalam tetingkap utama, panel alat boleh digerakkan secara bebas atau dilipat untuk memberi ruang kepada satah kerja.

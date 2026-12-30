@@ -1,7 +1,7 @@
 import type { ManifoldToplevel, Mat4 } from "manifold-3d";
 import { shapeToManifoldSolid } from "@/lib/editorBooleans";
 import { getManifoldRuntime, type ManifoldSolid } from "@/lib/editorMeshCore";
-import { t } from "@/lib/i18n";
+import { t, tPlural } from "@/lib/i18n";
 import { formatLengthWithUnit, lengthDisplayUnit } from "@/lib/measurementUnits";
 import { isProgramLoadError } from "@/lib/programLoadError";
 import { localizedErrorDetail } from "@/lib/userErrors";
@@ -322,7 +322,7 @@ export function boltSplitStatus(
     const pieces = result.filament.map((length) => withUnit(length)).join(", ");
     return t(result.placed.head ? "status.boltSplitFilament" : "status.boltSplitFilamentFlush", { name, pieces });
   }
-  if (result.pins) return t("status.boltSplitPins", { name, count: result.pins, diameter: withoutUnit(result.pinDiameter), length: withUnit(result.pinLength) });
+  if (result.pins) return tPlural(result.pins, "status.boltSplitPinsOne", "status.boltSplitPins", { name, diameter: withoutUnit(result.pinDiameter), length: withUnit(result.pinLength) });
   return askedForPins ? t("status.boltSplitNoPins", { name }) : t("status.boltSplit", { name });
 }
 

@@ -67,6 +67,7 @@ Na iPhonu in iPadu se namesto tega odpre meni za deljenje, »Shrani v Datoteke«
 Če želiš nekaj preizkusiti, ne da bi se dotaknil projekta, v njegovem meniju na začetni strani izberi {{ui:dashboard.openCopy}}. layerling naredi kopijo, kot jo naredi {{ui:common.duplicate}}, in takoj odpre kopijo; izvirnik ostane, kakršen je bil, karkoli narediš v kopiji. Na strežniku je kopija tam poleg izvirnika.
 
 Če se načrt odpira zelo počasi ali sploh ne, navadno zato, ker je njegova zgodovina korakov razveljavitve postala zelo velika, v njegovem meniju na začetni strani izberi {{ui:dashboard.openWithoutHistory}}. layerling nato prebere samo trenutno stanje, za vedno izbriše vse prejšnje korake in odpre načrt; prej vpraša, ker tega ni mogoče razveljaviti. Če želiš korake obdržati, načrt najprej varnostno kopiraj z {{ui:dashboard.backupSelected}}.
+Če datoteke `.lyl` ali projekta v brskalniku ni mogoče odpreti zaradi enega poškodovanega telesa, sporočilo ponudi {{ui:notice.openReadableBodies}}, kadar je preostanek še berljiv. Berljiva telesa se odprejo kot nova kopija brez spreminjanja poškodovane datoteke, z navedbo manjkajočih teles ter brez skupin in korakov zgodovine, ki so jih potrebovali.
 
 Posamezen načrt shraniš v urejevalniku: {{ui:editor.export}}, nato izberi obliko **LYL** in klikni {{ui:export.saveProject}}. Datoteka LYL je lasten načrtovalski format programa layerling in vsebuje vse: oblike, skupine, skice, podatke CAD, uvožene vire in zgodovino, torej korake razveljavitve. Pri {{ui:export.historyTitle}} izbereš, koliko zadnjih korakov naj potuje zraven; privzeto je to, kar nastavitve (zobnik v naslovni vrstici) pod {{ui:workspace.history}} hranijo. Prva postaja, {{ui:export.historyNone}}, shrani načrt samo s trenutnim stanjem – tako ga deliš brez korakov razveljavitve. Izvoz je kopija pod {{ui:export.fileName}}, ki ga vpišeš; načrt v brskalniku obdrži svojo zgodovino. Starejše datoteke `.skf` iz prejšnjih različic je še vedno mogoče odpreti, shrani se potem kot `.lyl`. Če je načrt z vsemi temi koraki za datoteko prevelik, gredo vanjo le najnovejši koraki, ki se prilegajo, kot v kopiji v brskalniku in v varnostnih kopijah, sporočilo pa pove, koliko; sam načrt se vedno shrani v celoti.
 
@@ -98,7 +99,7 @@ Klikni {{ui:editor.export}} ali pritisni [[Ctrl]]+[[E]].
 
 Če okno kaj zakriva, ga povleci za naslovno vrstico na drugo mesto; okni za uvoz in priloge se premikata enako. Dvoklik na naslovno vrstico ga vrne nazaj.
 
-![Okno za izvoz z oblikami STL, 3MF, OBJ, STEP, SVG, DXF, PNG, LYL in 2D.](shot:export-panel)
+![Okno za izvoz z oblikami LYL, STL, 3MF, OBJ, STEP, SVG, DXF, PNG in 2D.](shot:export-panel)
 
 Zgoraj je ime datoteke, pod njim izbereš obliko. Predlagano ime je ime načrta; če je izbrana poimenovana tiskalna plošča, je to ime te plošče; če izmed več teles izvoziš eno z lastnim imenom, je to ime tega telesa. Če je kaj označeno, se izvozi samo izbor, sicer celoten načrt. Če izbor izpusti vidne dele, to jasno pove opomba v oknu, {{ui:export.selectAll}} pa z enim klikom označi vse vidno. Ko je datoteka zapisana, se okno samo zapre; če izvoz ne uspe, ostane odprto s sporočilom.
 

@@ -550,6 +550,8 @@ export function serverDesignParts(projectId?: string, storage: KeptStorage | nul
       if (onTheirWay.size > 0 || goneOwes) return true;
       return Boolean(!own.full && inEditor()?.owes);
     },
+    /** Whether a server upload (including its canvas capture and zip) is actively running right now. */
+    sending: () => onTheirWay.size > 0,
     /** The editor has nothing of its own, only what another tab stored: that counts as the other tab's copy. */
     onlyShows: () => inEditor()?.owes === false,
     /**

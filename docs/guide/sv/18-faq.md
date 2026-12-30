@@ -160,6 +160,12 @@ Mer: [Utseende: axelpilar och kantlinjer](chapter:view-and-workplane#appearance-
 
 Mer: [Detaljnivå](chapter:view-and-workplane#detaljniva)
 
+### Hur flyttar jag en form rakt upp eller ned med piltangenterna?
+
+Markera formen och tryck [[Ctrl]]+[[↑]] eller [[Ctrl]]+[[↓]] ([[Cmd]] på Mac) för att höja eller sänka den, oavsett vyn. På grundplattan är det rakt upp och ned; på en arbetsyta du har lagt ut går det vinkelrätt mot den arbetsytan. Piltangenterna utan [[Ctrl]] flyttar formen på arbetsytan och följer vyn: [[↑]] flyttar alltid bort från dig. Sett uppifrån (vykuben uppe till vänster, ”Ovan”) stämmer de exakt med riktningarna på skärmen.
+
+Mer: [Flytta med tangentbordet](chapter:shapes#flytta-med-tangentbordet)
+
 ### Kan jag flytta verktygspaneler eller menyer till en andra bildskärm?
 
 Nej. Eftersom layerling körs i webbläsaren i stället för som ett fristående skrivbordsprogram tillåter webbläsare inte att paneler dras utanför webbläsarfönstret till en annan skärm, och de begränsar popup-fönster och separata fönster eftersom de ofta missbrukas – dessutom hanterar varje webbläsare dem olika. Att lägga interaktiva menyer i egna webbläsarfönster skulle också förstöra dra-och-släpp av former till arbetsytan, ta bort tangentbordsfokus från kortkommandon och orsaka webbläsarspecifika fel. För två bildskärmar kan du använda {{ui:camera.secondView}} i vyfältet för att öppna en andra 3D-vy av din design i ett eget fönster; i huvudfönstret kan verktygspanelerna flyttas fritt eller fällas ihop för att ge plats åt arbetsytan.

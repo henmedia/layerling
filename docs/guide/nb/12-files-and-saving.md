@@ -67,6 +67,7 @@ På en iPhone eller iPad åpnes delingsmenyen i stedet, og «Arkiver i Filer» l
 For å prøve ut noe uten å røre et design, velger du {{ui:dashboard.openCopy}} i menyen på startsiden. layerling lager en kopi, akkurat som {{ui:common.duplicate}} gjør, og åpner kopien med én gang; originalen forblir slik den var, uansett hva du gjør i kopien. På en server ligger kopien der ved siden av originalen.
 
 Hvis et design åpner seg veldig sakte eller ikke i det hele tatt, vanligvis fordi historikken over angretrinn har blitt svært stor, velger du {{ui:dashboard.openWithoutHistory}} i menyen på startsiden. layerling leser da bare den gjeldende tilstanden, sletter alle tidligere trinn for godt og åpner designet – etter å ha spurt først, siden dette ikke kan angres. For å ta vare på trinnene tar du først en sikkerhetskopi av designet med {{ui:dashboard.backupSelected}}.
+Hvis en `.lyl`-fil eller et design i nettleseren ikke kan åpnes på grunn av én skadet kropp, tilbyr meldingen {{ui:notice.openReadableBodies}} når resten fortsatt kan leses. De lesbare kroppene åpnes som en ny kopi uten å endre den skadede filen, nevner de manglende kroppene og utelater grupper eller historikktrinn som trenger dem.
 
 Du sikkerhetskopierer et enkelt design i editoren: klikk på {{ui:editor.export}}, velg formatet **LYL** og klikk på {{ui:export.saveProject}}. LYL-filen er det egne designformatet til layerling og inneholder alt: former, grupper, skisser, CAD-data, importerte kilder og historikken, det vil si angretrinnene. Under {{ui:export.historyTitle}} velger du hvor mange av de siste trinnene som skal følge med; den starter på det innstillingene (tannhjulet i tittelraden) tar vare på under {{ui:workspace.history}}. Det første valget, {{ui:export.historyNone}}, lagrer bare den gjeldende tilstanden til designet – måten å dele en fil uten angretrinnene på. Eksporten er en kopi under navnet du oppgir i {{ui:export.fileName}}; designet i nettleseren din beholder historikken sin. Eldre `.skf`-filer fra tidligere versjoner kan fortsatt åpnes; de blir da lagret som `.lyl`. Hvis designet blir for stort for filen med alle disse trinnene, blir bare de nyeste trinnene som får plass tatt med, akkurat som i nettleserens egen kopi og i sikkerhetskopiene, og meldingen sier hvor mange; selve designet lagres alltid helt.
 
@@ -98,7 +99,7 @@ Klikk på {{ui:editor.export}} eller trykk på [[Ctrl]]+[[E]].
 
 Hvis vinduet dekker over noe, drar du det etter tittellinjen til et annet sted; vinduene for import og vedlegg flyttes på samme måte. Et dobbeltklikk på tittellinjen setter det tilbake.
 
-![Eksportvinduet med formatene STL, 3MF, OBJ, STEP, SVG, DXF, PNG, LYL og 2D.](shot:export-panel)
+![Eksportvinduet med formatene LYL, STL, 3MF, OBJ, STEP, SVG, DXF, PNG og 2D.](shot:export-panel)
 
 Øverst står filnavnet, og nedenfor velger du formatet. Det foreslåtte navnet er designets navn; når én navngitt utskriftsplate er valgt, er det platens navn; når ett legeme blant flere eksporteres og har et eget navn, foreslås navnet til det legemet. Når noe er valgt, eksporteres bare utvalget, ellers hele designet. Hvis utvalget utelater synlige deler, sier en merknad i vinduet det rett ut, og {{ui:export.selectAll}} velger alt som er synlig med ett klikk. Så snart filen er skrevet, lukker vinduet seg av seg selv; hvis eksporten mislykkes, blir det stående åpent med meldingen.
 

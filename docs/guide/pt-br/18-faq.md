@@ -160,6 +160,12 @@ Saiba mais: [Appearance: axis arrows and edge lines](chapter:view-and-workplane#
 
 Saiba mais: [Nível de detalhe](chapter:view-and-workplane#nivel-de-detalhe)
 
+### Como mover uma forma na vertical para cima ou para baixo com as setas?
+
+Selecione a forma e pressione [[Ctrl]]+[[↑]] ou [[Ctrl]]+[[↓]] ([[Cmd]] no Mac) para levantá-la ou abaixá-la, independentemente da vista. Na mesa base, isso é reto para cima e para baixo; em um plano de trabalho que você colocou, o movimento é perpendicular a esse plano de trabalho. Sem [[Ctrl]], as setas movem a forma no plano de trabalho e acompanham a vista: [[↑]] sempre move para longe de você. Vista de cima (cubo de visualização no canto superior esquerdo, “Cima”), elas correspondem exatamente às direções da tela.
+
+Saiba mais: [Mover com o teclado](chapter:shapes#mover-com-o-teclado)
+
 ### Posso mover painéis de ferramentas ou menus para um segundo monitor?
 
 Não. Como o layerling roda no navegador em vez de ser um aplicativo nativo de desktop, os navegadores não permitem arrastar painéis para fora da janela do navegador para outra tela e restringem pop-ups e janelas separadas porque esses recursos costumam ser abusados — além de cada navegador tratá-los de forma diferente. Colocar menus interativos em janelas separadas também quebraria o arrastar formas para o plano de trabalho, tiraria o foco do teclado dos atalhos e traria erros específicos de cada navegador. Para dois monitores, use {{ui:camera.secondView}} na barra de visualização para abrir uma segunda vista 3D do seu projeto em janela própria; na janela principal, os painéis de ferramentas podem ser movidos livremente ou recolhidos para deixar espaço para o plano de trabalho.

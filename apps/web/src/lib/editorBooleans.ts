@@ -7139,7 +7139,7 @@ async function groupedShapeFromSelection(selected: WorkplaneShape[], triangleLim
   const fallbackGapEdges = group && built === fallbackCutGroup && group.importedMesh
     ? positionsBoundaryEdges(group.importedMesh.positions).length
     : 0;
-  const openCutWarning = fallbackGapEdges ? t("status.groupCutOpen", { count: fallbackGapEdges }) : undefined;
+  const openCutWarning = fallbackGapEdges ? tPlural(fallbackGapEdges, "status.groupCutOpenOne", "status.groupCutOpen") : undefined;
   const holes = summarizeHoleFillTally(holeTally);
   return {
     group,
@@ -7152,7 +7152,7 @@ async function groupedShapeFromSelection(selected: WorkplaneShape[], triangleLim
     hasImportedMesh,
     consumed,
     failureNotice: openPart
-      ? t("status.cutOpenPart", { name: openPart.name, count: openPart.count })
+      ? tPlural(openPart.count, "status.cutOpenPartOne", "status.cutOpenPart", { name: openPart.name })
       : holes.open > 0 && !group && !consumed
       ? t("status.holesTooLarge", { count: holes.open })
       : hasImportedMesh && hasSolid && hasHole

@@ -160,6 +160,12 @@ Mai mult: [Aspect: săgeți de axe și linii de muchie](chapter:view-and-workpla
 
 Mai mult: [Nivelul de detaliu](chapter:view-and-workplane#nivelul-de-detaliu)
 
+### Cum mut o formă drept în sus sau în jos cu tastele săgeată?
+
+Selectează forma și apasă [[Ctrl]]+[[↑]] sau [[Ctrl]]+[[↓]] ([[Cmd]] pe Mac) ca s-o ridici sau s-o cobori, indiferent de vizualizare. Pe placa de bază se mișcă drept în sus și în jos; pe un plan de lucru pe care l-ai pus, se mișcă perpendicular pe acel plan de lucru. Fără [[Ctrl]], tastele săgeată mută forma pe planul de lucru și urmează vizualizarea: [[↑]] mută mereu în depărtare de tine. Privind de sus (cubul de vizualizare în stânga sus, „Sus”), se potrivesc exact cu direcțiile de pe ecran.
+
+Mai mult: [Mutarea cu tastatura](chapter:shapes#mutarea-cu-tastatura)
+
 ### Pot muta panourile de instrumente sau meniurile pe un al doilea monitor?
 
 Nu. Deoarece layerling rulează în browser și nu ca aplicație desktop nativă, browserele nu permit tragerea panourilor în afara ferestrei browserului pe un alt ecran și restricționează ferestrele pop-up și ferestrele separate, deoarece acestea sunt adesea folosite abuziv — iar fiecare browser le gestionează diferit. Mutarea meniurilor interactive în ferestre separate ar bloca și tragerea formelor pe planul de lucru, ar lua focalizarea tastaturii de la scurtături și ar introduce erori specifice fiecărui browser. Pentru două monitoare, folosește {{ui:camera.secondView}} din bara de vizualizare pentru a deschide o a doua vizualizare 3D a proiectului în propria fereastră; în fereastra principală, panourile de instrumente pot fi mutate liber sau restrânse pentru a lăsa loc planului de lucru.

@@ -67,6 +67,7 @@ Na iPhonu a iPadu se místo toho otevře nabídka sdílení a „Uložit do Soub
 Chcete-li něco vyzkoušet a projekt přitom nezměnit, zvolte v jeho nabídce na úvodní stránce {{ui:dashboard.openCopy}}. layerling vytvoří kopii jako {{ui:common.duplicate}} a hned ji otevře; originál zůstane tak, jak byl, ať v kopii uděláte cokoli. Na serveru leží kopie vedle originálu.
 
 Pokud se projekt otevírá velmi pomalu nebo vůbec, obvykle proto, že jeho historie kroků Zpět příliš narostla, zvolte v jeho nabídce na úvodní stránce {{ui:dashboard.openWithoutHistory}}. layerling pak načte jen aktuální stav, trvale smaže všechny předchozí kroky a projekt otevře; nejdřív se zeptá, protože to nejde vrátit. Chcete-li kroky zachovat, nejdřív projekt zálohujte pomocí {{ui:dashboard.backupSelected}}.
+Pokud nelze otevřít soubor `.lyl` nebo návrh v prohlížeči kvůli jednomu poškozenému tělesu, zpráva nabídne {{ui:notice.openReadableBodies}}, kdykoli lze přečíst zbytek. Čitelná tělesa se otevřou jako nová kopie beze změny poškozeného souboru, s uvedením chybějících těles a vynecháním skupin či kroků historie, které je potřebují.
 
 Jeden projekt uložíte v editoru přes {{ui:editor.export}}, formát **LYL** a {{ui:export.saveProject}}. LYL je vlastní formát Layerlingu a obsahuje tvary, sloučení, náčrty, CAD data, importované podklady i historii kroků zpět. V {{ui:export.historyTitle}} určíte počet přenášených posledních kroků. Výchozí odpovídá nastavení {{ui:workspace.history}}. První volba {{ui:export.historyNone}} uloží jen současný stav, například pro sdílení bez historie. Export vytvoří kopii pod názvem {{ui:export.fileName}}; historie v prohlížeči zůstává zachovaná. Starší `.skf` lze stále otevřít, ale další uložení používá `.lyl`. Je-li návrh se všemi těmito kroky pro soubor příliš velký, uloží se jen nejnovější kroky, které se vejdou, stejně jako v kopii v prohlížeči a v zálohách, a hlášení řekne kolik; návrh sám se uloží vždy celý.
 
@@ -98,7 +99,7 @@ Použijte {{ui:editor.export}} nebo [[Ctrl]]+[[E]].
 
 Pokud okno něco zakrývá, přetáhněte ho za záhlaví na jiné místo; stejně se přesouvají okna Import a Přílohy. Dvojklik na záhlaví ho vrátí zpět.
 
-![Exportní okno s formáty STL, 3MF, OBJ, STEP, SVG, DXF, PNG, LYL a 2D.](shot:export-panel)
+![Exportní okno s formáty LYL, STL, 3MF, OBJ, STEP, SVG, DXF, PNG a 2D.](shot:export-panel)
 
 Nahoře je název souboru, pod ním formát. Navržený název je název projektu; je-li zvolena jedna pojmenovaná tisková podložka, je to název této podložky; exportuje-li se z více těles jedno s vlastním názvem, je to název tohoto tělesa. Je-li něco vybráno, exportuje se jen výběr, jinak celý projekt. Pokud výběr vynechává viditelné části, okno na to upozorní. {{ui:export.selectAll}} vybere vše viditelné. Úspěšný export okno zavře; při chybě zůstane otevřené s hlášením.
 

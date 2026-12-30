@@ -1,6 +1,6 @@
 
 import { Axis3d, Crosshair, Eye, EyeOff, Maximize2, MousePointer2, Plus, Rows3, X } from "lucide-react";
-import { useLayoutEffect, useRef, useState, type CSSProperties, type Dispatch, type MutableRefObject, type PointerEvent as ReactPointerEvent, type ReactNode, type RefObject, type SetStateAction } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type Dispatch, type MutableRefObject, type PointerEvent as ReactPointerEvent, type ReactNode, type RefObject, type SetStateAction } from "react";
 import type { CameraTurn } from "@/lib/viewCubeTransition";
 import * as THREE from "three";
 import { distanceBetweenElements, type TapeElement } from "@/lib/tapeElements";
@@ -17,7 +17,7 @@ import { currentLengthUnitLabel, currentZeroThresholdMm, displayToMillimeters, f
 import { cornerRulerArmCursor, CORNER_RULER_DEFAULT_ARM_ELEVATION, computeCornerRulerRelativeCoordinates, cornerRulerArmsShown, cornerRulerAxisModes, cornerRulerElevationFieldBesideBody, cornerRulerDimensionMatchesFromCorner, cornerRulerFlatRotation, cornerRulerTicks, pointAlongRuler, rulerDimensionMatch, rulerLiesFlat, spreadCornerRulerFields, thinCornerRulerLabels, worldAxisNameOfDirection, type CornerRulerAxis, type CornerRulerAxisModes, type CornerRulerFrame, type CornerRulerMode, type RulerDimensionField, type RulerDimensionMatch, type RulerPose } from "@/lib/rulerDimensions";
 import { type PlacementPoint, type PlacementWorkplane } from "@/lib/placementWorkplane";
 import { capturePointer, dragHeldByAnotherPointer } from "@/lib/pointerCapture";
-import { keepTypingOnPress } from "@/lib/blurActiveTextField";
+import { FLUSH_INPUT_DRAFTS_EVENT, keepTypingOnPress } from "@/lib/blurActiveTextField";
 import { markEscapeHandled } from "@/lib/escapeHandled";
 import { GuideHelpLink } from "@/components/GuideHelpLink";
 import { displayY, insideZ } from "@/lib/displayAxes";
@@ -1415,7 +1415,12 @@ export function PointCoordinateField({ label, value, workspace, onCommit }: {
   onCommit: (millimeters: number) => void;
 }) {
   const shown = formatMeasurementNumber(millimetersToDisplay(value, workspace), workspace.accuracy);
-  const [draft, setDraft] = useState<string | null>(null);
+  const [draft, setDraftState] = useState<string | null>(null);
+  const draftRef = useRef<string | null>(null);
+  const setDraft = (next: string | null) => {
+    draftRef.current = next;
+    setDraftState(next);
+  };
   // Escape leaves the field: its blur runs at once, with the text typed still in this render's draft, and must not hand
   // it on (it set the value Escape was meant to cancel; Antigravity, round 21).
   const cancelledRef = useRef(false);
@@ -1434,10 +1439,23 @@ export function PointCoordinateField({ label, value, workspace, onCommit }: {
       return;
     }
     editedRef.current = false;
-    const parsed = parseLengthInput(draft ?? shown, workspace);
+    const parsed = parseLengthInput(draftRef.current ?? shown, workspace);
     if (Number.isFinite(parsed)) onCommit(displayToMillimeters(parsed, workspace));
     setDraft(null);
   };
+  const flushCoordRef = useRef(() => {});
+  flushCoordRef.current = () => {
+    if (cancelledRef.current || !editedRef.current || draftRef.current === null) return;
+    const parsed = parseLengthInput(draftRef.current, workspace);
+    if (!Number.isFinite(parsed)) return;
+    editedRef.current = false;
+    onCommit(displayToMillimeters(parsed, workspace));
+  };
+  useEffect(() => {
+    const onFlush = () => flushCoordRef.current();
+    window.addEventListener(FLUSH_INPUT_DRAFTS_EVENT, onFlush);
+    return () => window.removeEventListener(FLUSH_INPUT_DRAFTS_EVENT, onFlush);
+  }, []);
   return (
     <label className="point-field">
       <span>{label}</span>

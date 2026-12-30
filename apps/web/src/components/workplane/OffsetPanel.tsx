@@ -31,6 +31,7 @@ export function OffsetPanel({
   edges,
   workspace,
   busy,
+  cancelDisabled = false,
   error,
   onSimplify,
   appliedFeatureCount,
@@ -58,6 +59,8 @@ export function OffsetPanel({
   edges: ShellEdges;
   workspace: WorkplaneWorkspaceSettings;
   busy: boolean;
+  /** True only while an uninterruptible page-thread fallback runs. */
+  cancelDisabled?: boolean;
   error: string | null;
   /** Opens Simplify mesh on the body that had too many triangles to be offset. */
   onSimplify?: () => void;
@@ -88,7 +91,7 @@ export function OffsetPanel({
         </div>
         <div className="panel-header-actions">
           <GuideHelpLink section="offset" />
-          <button type="button" aria-label={t("offset.cancel")} disabled={busy} onClick={onCancel}><X size={20} /></button>
+          <button type="button" aria-label={t("offset.cancel")} disabled={cancelDisabled} onClick={onCancel}><X size={20} /></button>
         </div>
       </div>
 
@@ -196,7 +199,7 @@ export function OffsetPanel({
         ) : null}
       </div> : null}
       <div className="edge-modifier-footer">
-        <button type="button" className="secondary" disabled={busy} onClick={onCancel}>{t("common.cancel")}</button>
+        <button type="button" className="secondary" disabled={cancelDisabled} onClick={onCancel}>{t("common.cancel")}</button>
         <button type="button" className="primary" disabled={busy} onClick={onApply}>
           {busy ? <LoaderCircle className="edge-modifier-spinner" size={17} /> : <Check size={17} />}
           {busy ? t("offset.working") : t("offset.apply")}

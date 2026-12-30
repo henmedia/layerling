@@ -42,23 +42,31 @@ describe("Audit gp24-08: DeleteFacePanel busy and idle button states", () => {
     onCancel: vi.fn(),
   };
 
-  it("disables close X and Cancel buttons while busy, matching ShellPanel and LayerlingEditor's busy guard", () => {
+  it("keeps close X and Cancel usable while busy so a long deletion can be cancelled, while Apply and Clear stay disabled", () => {
     const onCancel = vi.fn();
-    const view = mount(createElement(DeleteFacePanel, { ...baseProps, busy: true, onCancel }));
+    const onApply = vi.fn();
+    const onClear = vi.fn();
+    const view = mount(createElement(DeleteFacePanel, { ...baseProps, busy: true, onCancel, onApply, onClear }));
 
     const closeBtn = view.querySelector<HTMLButtonElement>(`button[aria-label="${t("deleteFace.cancel")}"]`)!;
     const cancelBtn = view.querySelector<HTMLButtonElement>(".edge-modifier-footer button.secondary")!;
+    const clearBtn = view.querySelector<HTMLButtonElement>(".edge-modifier-quick-actions button")!;
     const applyBtn = view.querySelector<HTMLButtonElement>(".edge-modifier-footer button.primary")!;
 
-    expect(closeBtn.disabled).toBe(true);
-    expect(cancelBtn.disabled).toBe(true);
+    expect(closeBtn.disabled).toBe(false);
+    expect(cancelBtn.disabled).toBe(false);
+    expect(clearBtn.disabled).toBe(true);
     expect(applyBtn.disabled).toBe(true);
 
     act(() => {
       closeBtn.click();
       cancelBtn.click();
+      clearBtn.click();
+      applyBtn.click();
     });
-    expect(onCancel).not.toHaveBeenCalled();
+    expect(onCancel).toHaveBeenCalledTimes(2);
+    expect(onClear).not.toHaveBeenCalled();
+    expect(onApply).not.toHaveBeenCalled();
   });
 
   it("keeps close X, Cancel, Clear and Apply working when idle with picked faces", () => {

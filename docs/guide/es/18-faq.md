@@ -160,6 +160,12 @@ Más información: [Aspecto: flechas de ejes y líneas de arista](chapter:view-a
 
 Más información: [Nivel de detalle](chapter:view-and-workplane#nivel-de-detalle)
 
+### ¿Cómo muevo una forma en vertical hacia arriba o hacia abajo con las teclas de flecha?
+
+Selecciona la forma y pulsa [[Ctrl]]+[[↑]] o [[Ctrl]]+[[↓]] ([[Cmd]] en Mac) para subirla o bajarla, independientemente de la vista. En la placa base es recto hacia arriba y hacia abajo; en un plano de trabajo que hayas colocado, se mueve en ángulo recto respecto a ese plano. Sin [[Ctrl]], las teclas de flecha mueven la forma sobre el plano de trabajo y siguen la vista: [[↑]] siempre la aleja de ti. Vista desde arriba (cubo de vista arriba a la izquierda, «Superior»), coinciden exactamente con las direcciones de la pantalla.
+
+Más información: [Mover con el teclado](chapter:shapes#mover-con-el-teclado)
+
 ### ¿Puedo mover los paneles de herramientas o los menús a un segundo monitor?
 
 No. Como layerling funciona en el navegador y no como una aplicación de escritorio nativa, los navegadores no permiten arrastrar paneles fuera de la ventana del navegador hacia otra pantalla y restringen las ventanas emergentes o separadas porque suelen usarse de forma abusiva, además de que cada navegador las gestiona de manera distinta. Llevar los menús interactivos a ventanas aparte también impediría arrastrar formas al plano de trabajo, quitaría el foco del teclado a los atajos y generaría errores propios de cada navegador. Para trabajar con dos monitores, usa {{ui:camera.secondView}} en la barra de vista para abrir una segunda vista 3D del diseño en su propia ventana; dentro de la ventana principal puedes mover o plegar los paneles libremente para dejar espacio al plano de trabajo.

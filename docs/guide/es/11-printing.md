@@ -105,6 +105,7 @@ Lo que el papel no muestra son las desviaciones de tu impresora 3D: el plástico
 - **{{ui:printCheck.contact.title}}**: una pieza en la placa cuya primera capa es muy pequeña para su altura, como una esfera o un cono sobre su punta. Puede despegarse mientras se imprime. El aviso salta por debajo de 0,5 mm² de apoyo, medido a 0,1 mm sobre la placa, por cada milímetro de altura: una esfera siempre queda por debajo, un cubo de 10 mm tiene 10.
 - **{{ui:printCheck.overhang.title}}**: las mismas cifras que **Mostrar voladizos**, con el ángulo ajustado allí.
 - **{{ui:printCheck.openMesh.title}}**: una malla importada con aristas abiertas, o aristas que comparten tres caras o más. El laminador tiene que adivinar dónde está el interior.
+  Cuando las aberturas son pequeñas o pequeños huecos planos, {{ui:printCheck.openMesh.closeHoles}} las cierra en un solo paso de deshacer y comprueba que la malla quede cerrada; las aberturas grandes siguen abiertas.
 
 ![Una bandeja cuya pared derecha solo tiene 0,6 mm: Comprobar impresión la pinta de rojo y la indica en la ventana.](shot:print-check)
 

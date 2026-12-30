@@ -160,6 +160,12 @@ More: [Appearance: axis arrows and edge lines](chapter:view-and-workplane#appear
 
 More: [Detail level](chapter:view-and-workplane#detail-level)
 
+### How do I move a shape straight up or down with the arrow keys?
+
+Select the shape and press [[Ctrl]]+[[↑]] or [[Ctrl]]+[[↓]] ([[Cmd]] on a Mac) to raise or lower it, regardless of the view. On the build plate that is straight up and down; on a workplane you have placed, it goes at right angles to that workplane. The arrow keys without [[Ctrl]] move the shape on the workplane and follow the view: [[↑]] always moves away from you. Seen from above (view cube at the top left, “Top”), they match the screen directions exactly.
+
+More: [Moving with the keyboard](chapter:shapes#moving-with-the-keyboard)
+
 ### Can I move tool panels or menus onto a second monitor?
 
 No. Because layerling runs in the browser rather than as a native desktop app, browsers do not allow dragging panels outside the browser window onto another screen, and they restrict pop-ups and separate windows because those mechanisms are often abused — with each browser handling them differently. Putting interactive menus into separate browser windows would also break dragging shapes onto the workplane, take keyboard focus away from shortcuts and introduce browser-specific bugs. For two monitors, use {{ui:camera.secondView}} in the view bar to open a second 3D view of your design in its own window; inside the main window, the tool panels can be moved freely or collapsed to leave room for the workplane.

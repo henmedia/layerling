@@ -65,6 +65,7 @@ import { signatureFromSerialized } from "@/lib/resourceSignature";
 import { notesForHistoryIndex } from "@/lib/workplaneNotes";
 import { detectLanguage, getRequestedLanguage, numberLocale, setLanguage, t, tPlural, translate, type Language } from "@/lib/i18n";
 import { isProgramLoadError } from "@/lib/programLoadError";
+import { recoveredLylProjectNotice, shouldProbeLylRecovery } from "@/lib/lylRecoveryNotice";
 import { localizedError, localizedThrownError } from "@/lib/userErrors";
 import { saveWithLessHistoryIfNeeded } from "@/lib/historyTrim";
 import { describeSaveError, probeBrowserStorage, saveFailureKind, retryQuotaWrite, storageWriteRefused, storageProbeText } from "@/lib/saveFailureDiagnosis";
@@ -114,7 +115,7 @@ import { findNewerRevision, openProjectShapesDatabase, PROJECT_SHAPE_RESOURCES_S
 import { sessionRaisePolicy } from "@/lib/projectShapesRaisePolicy";
 import { LEGACY_PROJECT_SHAPES_MIGRATED_KEY, migrateLegacyProjectShapes, migrateLegacyStorageKeys } from "@/lib/storageMigration";
 import { useLanguage } from "@/lib/useLanguage";
-import { waitForInputPause, watchUserInput } from "@/lib/inputPause";
+import { INPUT_PAUSE_MAX_MS, waitForInputPause, watchUserInput } from "@/lib/inputPause";
 import { createLocalId } from "@/lib/localIds";
 import type { HistoryProjectRequest } from "@/components/LayerlingEditor";
 import {
@@ -139,7 +140,7 @@ import { DESIGN_DESCRIPTION_MAX_LENGTH, DESIGN_DESCRIPTION_STORAGE_PREFIX, norma
 import { DesignDescriptionPopover } from "@/components/DesignDescriptionPopover";
 import { loadServerDescription, saveServerDescription, sendServerDescription, type ServerDescription } from "@/lib/serverDescription";
 import { useFileAccept } from "@/lib/fileAccept";
-import { deleteSketchDraft } from "@/lib/sketchDraftStore";
+import { deleteSketchDraft, hasPendingSketchDraftWrites } from "@/lib/sketchDraftStore";
 import { dropBackupTarget, forgetExportFile, forgetLylFile, linkedLylFile, lylFileAccessSupported, lylFileStamp, onLylFilesLaunched, pickBackupTarget, pickFilesToImport, rememberLylFile, writeBackupTarget, type LylFileHandle } from "@/lib/lylFileAccess";
 import { LYL_CREATED_WITH_VERSION, LYL_MEDIA_TYPE, PICTURE_FILE_ACCEPT } from "@/lib/lylConstants";
 import type { RemeshCadBrep } from "@/lib/cadMeshRelief";
@@ -773,6 +774,20 @@ function closingOnFailure<T>(database: IDBDatabase, pending: Promise<T>) {
   });
 }
 
+async function readStoredProjectPackage(projectId: string): Promise<ArrayBuffer | Uint8Array | null> {
+  const database = await openProjectShapesDb();
+  const record = await closingOnFailure(database, new Promise<ProjectShapeRecord | null>((resolve, reject) => {
+    const transaction = database.transaction(PROJECT_SHAPES_STORE_NAME, "readonly");
+    const request = transaction.objectStore(PROJECT_SHAPES_STORE_NAME).get(projectId);
+    request.onerror = () => reject(request.error ?? new Error("Could not load project shapes"));
+    request.onsuccess = () => resolve((request.result as ProjectShapeRecord | undefined) ?? null);
+    transaction.onerror = () => reject(transaction.error ?? new Error("Could not load project shapes"));
+    transaction.onabort = () => reject(transaction.error ?? new Error("Could not load project shapes"));
+  }));
+  database.close();
+  return record?.lylPackage ?? record?.skfPackage ?? null;
+}
+
 async function loadProjectShapes(projectId: string, options: { currentStateOnly?: boolean; inPassing?: boolean } = {}) {
   const database = await openProjectShapesDb();
   const record = await closingOnFailure(database, new Promise<ProjectShapeRecord | null>((resolve, reject) => {
@@ -1139,59 +1154,96 @@ async function writeProjectPackage(projectId: string, revision: number, lylPacka
 
 /** The newest revision of each project that the editor has asked to be saved. */
 const newestRequestedRevision = new Map<string, number>();
+/** Wakers for saves waiting on an input pause or idle slot: superseded or urgent flushes wake them at once. */
+const waitingProjectSaveFlushes = new Map<string, Set<() => void>>();
 
-function saveProjectShapesWhenIdle(projectId: string, entry: ProjectShapeCacheEntry, context: ProjectShapeSaveContext): Promise<ProjectShapesSaveResult | void> {
+/** Since when a project has a change that is not written yet: each newer change starts its wait anew, and without it work without a pause would put the save off for ever. */
+const projectUnsavedSince = new Map<string, number>();
+
+function wakeWaitingProjectSaves(projectId: string) {
+  const waiters = waitingProjectSaveFlushes.get(projectId);
+  if (!waiters) return;
+  [...waiters].forEach((wake) => wake());
+}
+
+function saveProjectShapesWhenIdle(projectId: string, entry: ProjectShapeCacheEntry, context: ProjectShapeSaveContext, immediate = false): Promise<ProjectShapesSaveResult | void> {
   // Saves of one project run one after another. Each change queues one, so a
   // run of quick changes would otherwise be written once per change, and a
   // dense design takes over a second to write. An older state whose newer one
   // is already waiting is skipped: the newer save holds everything it has.
   const superseded = () => (newestRequestedRevision.get(projectId) ?? 0) > entry.revision;
   return new Promise<ProjectShapesSaveResult | void>((resolve, reject) => {
+    const written = () => projectUnsavedSince.delete(projectId);
     const save = () => {
       if (superseded()) {
         resolve({ skipped: true });
         return;
       }
-      void saveProjectShapes(projectId, entry, context, { superseded }).then(resolve, (error) => {
-        if (superseded()) resolve({ skipped: true });
-        else reject(error);
+      // Past the longest wait it is written whatever comes in while it is packed, or a dense design worked on without a
+      // pause would be packed over and over and never kept.
+      const overdue = performance.now() - (projectUnsavedSince.get(projectId) ?? Number.POSITIVE_INFINITY) >= INPUT_PAUSE_MAX_MS;
+      void saveProjectShapes(projectId, entry, context, overdue ? undefined : { superseded }).then((result) => {
+        written();
+        resolve(result);
+      }, (error) => {
+        if (superseded()) {
+          resolve({ skipped: true });
+          return;
+        }
+        written();
+        reject(error);
       });
     };
     if (superseded()) {
       resolve({ skipped: true });
       return;
     }
-    // A hidden window may be frozen or closed before it is ever idle again.
-    if (typeof window === "undefined" || document.visibilityState === "hidden") {
+    // A hidden window or an explicit exit flush may be frozen or unloaded before it is ever idle again.
+    if (immediate || typeof window === "undefined" || document.visibilityState === "hidden") {
       save();
       return;
     }
     // Hold back while someone is dragging or typing; a click that comes in during a save has to wait for it.
     watchUserInput();
-    void waitForInputPause().then(() => {
+    let started = false;
+    let idleId: number | null = null;
+    let timerId: ReturnType<typeof globalThis.setTimeout> | null = null;
+    const pauseAbort = new AbortController();
+    const runNow = () => {
+      if (started) return;
+      started = true;
+      pauseAbort.abort();
+      if (idleId !== null && "cancelIdleCallback" in window) window.cancelIdleCallback(idleId);
+      if (timerId !== null) globalThis.clearTimeout(timerId);
+      document.removeEventListener("visibilitychange", onLeave);
+      window.removeEventListener("pagehide", runNow);
+      window.removeEventListener(SAVE_NOW_EVENT, runNow);
+      const waiters = waitingProjectSaveFlushes.get(projectId);
+      if (waiters) {
+        waiters.delete(runNow);
+        if (waiters.size === 0) waitingProjectSaveFlushes.delete(projectId);
+      }
+      save();
+    };
+    const onLeave = () => {
+      if (document.visibilityState === "hidden") runNow();
+    };
+    const waiters = waitingProjectSaveFlushes.get(projectId) ?? new Set<() => void>();
+    waiters.add(runNow);
+    waitingProjectSaveFlushes.set(projectId, waiters);
+    document.addEventListener("visibilitychange", onLeave);
+    window.addEventListener("pagehide", runNow);
+    window.addEventListener(SAVE_NOW_EVENT, runNow);
+    const unsavedSince = projectUnsavedSince.get(projectId) ?? performance.now();
+    projectUnsavedSince.set(projectId, unsavedSince);
+    void waitForInputPause(undefined, Math.max(0, INPUT_PAUSE_MAX_MS - (performance.now() - unsavedSince)), pauseAbort.signal).then(() => {
+      if (started) return;
       // The pause also ends when the window is hidden: then at once, as above. A timer in a hidden window is held
       // back by the browser, and a frozen one never runs it.
-      if (document.visibilityState === "hidden") {
-        save();
+      if (document.visibilityState === "hidden" || superseded()) {
+        runNow();
         return;
       }
-      let started = false;
-      let idleId: number | null = null;
-      let timerId: ReturnType<typeof globalThis.setTimeout> | null = null;
-      const runNow = () => {
-        if (started) return;
-        started = true;
-        if (idleId !== null && "cancelIdleCallback" in window) window.cancelIdleCallback(idleId);
-        if (timerId !== null) globalThis.clearTimeout(timerId);
-        document.removeEventListener("visibilitychange", onLeave);
-        window.removeEventListener("pagehide", runNow);
-        save();
-      };
-      const onLeave = () => {
-        if (document.visibilityState === "hidden") runNow();
-      };
-      document.addEventListener("visibilitychange", onLeave);
-      window.addEventListener("pagehide", runNow);
       if ("requestIdleCallback" in window) {
         idleId = window.requestIdleCallback(runNow, { timeout: 1200 });
         return;
@@ -1205,6 +1257,7 @@ async function deleteProjectShapes(projectId: string) {
   const database = await openProjectShapesDb();
   knownProjectResourceKeys.delete(projectId);
   newestRequestedRevision.delete(projectId);
+  projectUnsavedSince.delete(projectId);
   seenStoredDesigns.delete(projectId);
   return closingOnFailure(database, new Promise<void>((resolve, reject) => {
     const transaction = database.transaction([PROJECT_SHAPES_STORE_NAME, PROJECT_SHAPE_RESOURCES_STORE_NAME], "readwrite");
@@ -3086,6 +3139,8 @@ export default function Home() {
     const hasPendingSave = () => (
       Object.keys(projectShapeSaveQueuesRef.current).length > 0
       || Object.values(sharedSavesRef.current).some((step) => !readingSharedRef.current.has(step))
+      || Boolean(activeProjectIdRef.current && serverPartsOf(activeProjectIdRef.current).sending())
+      || hasPendingSketchDraftWrites()
     );
     const warnWhileSaving = (event: BeforeUnloadEvent) => {
       // A change of the last moment has not reached the save queue yet (the editor gathers changes for a moment
@@ -3406,7 +3461,23 @@ export default function Home() {
         // first change, the card would count 0 and a backup or a copy would take the empty one (#1638, #1639).
         // Back on the start page the stored design is untouched and can be opened again or without history.
         const reason = error instanceof Error ? localizedError(error.message) : t("notice.projectShapesLoadFailed");
-        setDashboardNotice(t("notice.designNotOpened", { name: activeProject.name, reason }), true);
+        const notice = t("notice.designNotOpened", { name: activeProject.name, reason });
+        setDashboardNotice(notice, true);
+        if (shouldProbeLylRecovery(error)) {
+          const failedProjectId = activeProjectId;
+          const failedProjectName = activeProject.name;
+          void readStoredProjectPackage(failedProjectId).then(async (storedPackage) => {
+            if (!storedPackage) return;
+            const { recoverReadableLylProject } = await loadLylProject();
+            const recovered = await recoverReadableLylProject(storedPackage, { inPassing: true }).catch(() => null);
+            if (!recovered) return;
+            setDashboardNoticeAction({
+              notice,
+              label: t("notice.openReadableBodies"),
+              run: () => void openRecoveredFromBytesRef.current(storedPackage, failedProjectName),
+            });
+          }).catch(() => undefined);
+        }
         setActiveProjectId(null);
         setEditorStarted(false);
         setEditorLoading(false);
@@ -3724,6 +3795,7 @@ export default function Home() {
     placementElevation: number;
     placementWorkplane: PlacementWorkplane;
     sketchPlacementWorkplane: PlacementWorkplane;
+    immediate?: boolean;
   }) => {
     // Deleted meanwhile, here or in another tab: what its editor still hands on would bring its shapes back.
     if (isDesignDeleted(deletedProjectIdsRef.current)(snapshot.projectId)) return;
@@ -3737,6 +3809,8 @@ export default function Home() {
     );
     nextProjectRevisionRef.current = revision;
     newestRequestedRevision.set(snapshot.projectId, revision);
+    // Wake any older queued save still waiting in inputPause/rIC so it skips immediately instead of blocking this one.
+    wakeWaitingProjectSaves(snapshot.projectId);
     const entry = projectShapeCacheEntryFromEditor(revision, snapshot.shapes, snapshot.history, snapshot.historyIndex, snapshot.assets, snapshot.attachments);
     const isServerDesign = () => projectsRef.current.some((project) => project.id === snapshot.projectId && project.sharedProject);
     if (editorHistoryLoaded) {
@@ -3772,7 +3846,7 @@ export default function Home() {
       placementWorkplane: normalizePlacementWorkplane(snapshot.placementWorkplane, snapshot.placementElevation),
       sketchPlacementWorkplane: normalizePlacementWorkplane(snapshot.sketchPlacementWorkplane),
     };
-    const queuedSave = previousSave.catch(() => undefined).then(() => saveProjectShapesWhenIdle(snapshot.projectId, entry, saveContext));
+    const queuedSave = previousSave.catch(() => undefined).then(() => saveProjectShapesWhenIdle(snapshot.projectId, entry, saveContext, Boolean(snapshot.immediate)));
     projectShapeSaveQueuesRef.current[snapshot.projectId] = queuedSave;
 
     /** The page has a newer state by now, another tab's too: this one is no longer what is here (`keepOnlyHere`). */
@@ -3890,7 +3964,9 @@ export default function Home() {
     );
     nextProjectRevisionRef.current = revision;
     newestRequestedRevision.set(projectId, revision);
+    wakeWaitingProjectSaves(projectId);
     await settledProjectSaves(projectShapeSaveQueuesRef.current, projectId);
+    projectUnsavedSince.delete(projectId);
     return revision;
   }, []);
 
@@ -3993,6 +4069,89 @@ export default function Home() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [bareEditorStart, mounted]);
 
+  const openRecoveredFromBytes = useCallback(async (rawBytes: ArrayBuffer | Uint8Array, fallbackName?: string) => {
+    let putBack: (() => Promise<void>) | null = null;
+    try {
+      const { recoverReadableLylProject } = await loadLylProject();
+      const recovery = await recoverReadableLylProject(rawBytes);
+      if (!recovery) {
+        setDashboardNotice(t("error.openProject"), true);
+        return { ok: false, message: t("error.openProject") };
+      }
+      const restored = (await relieveOverFineCadMeshes(recovery.project, remeshCadBrepLater)).project;
+      const now = Date.now();
+      const taken = projectsRef.current.map((candidate) => candidate.name);
+      const rawName = (fallbackName?.trim() || restored.projectName).replace(/\.(lyl|skf)$/i, "").trim() || restored.projectName;
+      const baseName = sliceStartSafe(rawName, PROJECT_NAME_LIMIT);
+      const nameTaken = taken.some((candidate) => candidate.trim().toLowerCase() === baseName.trim().toLowerCase());
+      const copyName = nameTaken
+        ? duplicateName(baseName, taken, duplicateNamePatterns(), PROJECT_NAME_LIMIT)
+        : baseName;
+      // Always a brand-new local copy: never linked to the damaged file handle, server file, or stored original.
+      const project: DashboardProject = {
+        ...newProject(copyName, projectsRef.current.length, restored.shapes.length, openFolderId),
+        createdAt: now,
+        updatedAt: now,
+        revision: now,
+        shapes: restored.shapes.length,
+        workspace: restored.workspace,
+        snapGrid: restored.snapGrid,
+        placementElevation: restored.placementElevation,
+        placementWorkplane: restored.placementWorkplane,
+        sketchPlacementWorkplane: restored.sketchPlacementWorkplane,
+        sharedProject: undefined,
+      };
+      const entry: ProjectShapeCacheEntry = {
+        revision: now,
+        shapes: restored.shapes,
+        history: restored.history,
+        historyIndex: restored.historyIndex,
+        assets: restored.assets,
+        attachments: restored.attachments ?? [],
+      };
+      putBack = () => { takeBackDesignStorage(project.id); return Promise.resolve(); };
+      if (restored.view) writeDesignView(project.id, restored.view);
+      if (restored.savedViews) writeSavedViews(project.id, restored.savedViews);
+      if (restored.selectionSets) writeSelectionSets(project.id, restored.selectionSets);
+      if (restored.drawingInfo) writeDesignDrawingInfo(project.id, restored.drawingInfo);
+      if (restored.presentationText) writePresentationText(project.id, restored.presentationText);
+      if (restored.description) writeDesignDescription(project.id, restored.description);
+      if (restored.cornerRulers) writeCornerRulers(project.id, restored.cornerRulers);
+      if (restored.tapeMeasurements) writeTape(project.id, restored.tapeMeasurements);
+      const saved = await saveProjectShapes(project.id, entry, projectShapeSaveContext(project));
+      markEntryStored(entry, saved);
+      putBack = null;
+      clearUnsavedProject(project.id, now);
+      updateProjectsNow((current) => [project, ...current], false);
+      setProjectShapesById((current) => ({ ...current, [project.id]: entry }));
+      const recoveryMessage = recoveredLylProjectNotice(recovery);
+      const versionMessage = restored.savedWithNewerVersion
+        ? appendNoticeSentence(recoveryMessage, t("notice.newerDesignOpened", { saved: restored.savedWithNewerVersion, current: LYL_CREATED_WITH_VERSION }))
+        : recoveryMessage;
+      const trimmedNotice = historyTrimmedText(saved.historyTrimmed);
+      const message = appendNoticeSentence(versionMessage, trimmedNotice);
+      setDashboardNoticeAction(null);
+      setDashboardNotice(message, true);
+      if (saved.historyTrimmed) trimmedHistoryToldRef.current.add(project.id);
+      setOpenedMessage({
+        projectId: project.id,
+        text: message,
+        wrong: true,
+        ...(saved.historyTrimmed ? { historyTrimmed: true } : {}),
+      });
+      warnOfNewerDesign(project.name, restored.savedWithNewerVersion);
+      openEditor(project.id, { allowMissingFromStorage: true });
+      return { ok: true, message };
+    } catch (error) {
+      await putBack?.();
+      const message = error instanceof Error ? localizedError(error.message) : t("error.openProject");
+      setDashboardNotice(message, true);
+      return { ok: false, message };
+    }
+  }, [clearUnsavedProject, openFolderId]);
+  const openRecoveredFromBytesRef = useRef(openRecoveredFromBytes);
+  openRecoveredFromBytesRef.current = openRecoveredFromBytes;
+
   const openLylProjectFromFile = useCallback(async (file: File, sharedProject?: SharedProject, fileHandle?: LylFileHandle, options?: { name?: string; onSlow?: (message: string) => void; fileRevision?: string; openIf?: () => boolean }) => {
     setDashboardNotice(t("notice.validatingFile", { name: file.name }));
     // An opening that does not end said nothing at all: "Validating …" stayed and nothing came (#1639). After a while
@@ -4007,11 +4166,20 @@ export default function Home() {
     }, OPENING_SLOW_NOTICE_MS);
     // Set while something is written that has to be put back if the design cannot be stored.
     let putBack: (() => Promise<void>) | null = null;
+    // Only set when `importLylProject` itself refused the file (never on step 3+ storage failures or read errors).
+    let importRefusedBytes: ArrayBuffer | null = null;
     try {
       const bytes = await file.arrayBuffer();
       step = 2;
       const { importLylProject } = await loadLylProject();
-      const restored = (await relieveOverFineCadMeshes(await importLylProject(bytes), remeshCadBrepLater)).project;
+      let imported: Awaited<ReturnType<typeof importLylProject>>;
+      try {
+        imported = await importLylProject(bytes);
+      } catch (importError) {
+        importRefusedBytes = bytes;
+        throw importError;
+      }
+      const restored = (await relieveOverFineCadMeshes(imported, remeshCadBrepLater)).project;
       step = 3;
       const now = Date.now();
       // A project on the server has one working copy here, not one per opening.
@@ -4145,12 +4313,29 @@ export default function Home() {
     } catch (error) {
       await putBack?.();
       const message = error instanceof Error ? localizedError(error.message) : t("error.openProject");
+      if (importRefusedBytes && shouldProbeLylRecovery(error)) {
+        try {
+          const { recoverReadableLylProject } = await loadLylProject();
+          const recovered = await recoverReadableLylProject(importRefusedBytes, { inPassing: true });
+          if (recovered) {
+            const bytesCopy = importRefusedBytes;
+            const fallbackName = sharedProject?.name ?? options?.name ?? file.name;
+            const label = t("notice.openReadableBodies");
+            const run = () => { void openRecoveredFromBytes(bytesCopy, fallbackName); };
+            setDashboardNotice(message, true);
+            setDashboardNoticeAction({ notice: message, label, run });
+            return { ok: false, message, recoverAction: { label, run } };
+          }
+        } catch {
+          // Leave the original refusal as is when recovery probing fails.
+        }
+      }
       setDashboardNotice(message);
       return { ok: false, message };
     } finally {
       window.clearInterval(slowTimer);
     }
-  }, [claimStoredWriteRevision, clearUnsavedProject, openFolderId, refreshSharedProjects]);
+  }, [claimStoredWriteRevision, clearUnsavedProject, openFolderId, openRecoveredFromBytes, refreshSharedProjects]);
 
   // A .lyl opened from the file manager with the installed app (#605), or an .stl or .3mf (#1287), which
   // becomes a new design as with Import on the start page. Only the first file: a design opens the editor,
@@ -6272,8 +6457,8 @@ export default function Home() {
     const withVersions = (text: string) => (versionsNote ? `${text}${/[.!?。]$/.test(text) ? "" : "."} ${versionsNote}` : text);
     if (restoredCount === 0 && failed === 0 && notKept === 0 && alreadyThere + onServer > 0) {
       const base = alreadyThere === 0
-        ? t("notice.backupAllOnServer", { count: onServer, name: file.name })
-        : withVersions(appendNoticeSentence(t("notice.backupAllThere", { count: alreadyThere + onServer, name: file.name }), onServerNote.trim()));
+        ? tPlural(onServer, "notice.backupAllOnServerOne", "notice.backupAllOnServer", { name: file.name })
+        : withVersions(appendNoticeSentence(tPlural(alreadyThere + onServer, "notice.backupAllThereOne", "notice.backupAllThere", { name: file.name }), onServerNote.trim()));
       setDashboardNotice([base, shapesNote, serverNote].filter(Boolean).reduce(appendNoticeSentence, ""), Boolean(serverNote));
       return;
     }
@@ -6282,8 +6467,8 @@ export default function Home() {
       onServer > 0 ? t("notice.backupOnServerToo", { count: onServer }) : "",
     ].filter(Boolean).reduce(appendNoticeSentence, "");
     const restoredText = appendNoticeSentence(failed
-      ? tPlural(restoredCount, "notice.backupRestoredPartly", "notice.backupRestoredPartly", { failed, name: file.name })
-      : tPlural(restoredCount, "notice.backupRestored", "notice.backupRestored", { name: file.name }), skippedNote);
+      ? tPlural(restoredCount, "notice.backupRestoredPartlyOne", "notice.backupRestoredPartly", { failed, name: file.name })
+      : tPlural(restoredCount, "notice.backupRestoredOne", "notice.backupRestored", { name: file.name }), skippedNote);
     const emptyText = emptyInBackup.length
       ? t("notice.backupEmptyInBackup", { count: emptyInBackup.length, names: emptyInBackup.join("; ") })
       : "";
@@ -6870,11 +7055,12 @@ export default function Home() {
     if (!nextName) return;
     const existing = projectsRef.current.find((project) => project.id === projectId);
     if (!existing || existing.name === nextName) return;
-    // At once into the list a queued save reads (Antigravity round 35).
+    // At once into the list a queued save reads (Antigravity round 35), and straight to storage so an immediate reload keeps the name.
     updateProjectsNow((current) => stampChangedCards(
       current,
       current.map((project) => (project.id === projectId && project.name !== nextName ? { ...project, name: nextName, updatedAt: Date.now() } : project)),
     ));
+    storeProjectListNow();
     if (projectsRef.current.find((project) => project.id === projectId)?.sharedProject) void renameSharedProjectFile(projectId, nextName);
   };
 
@@ -8495,7 +8681,7 @@ function Dashboard({
             {description ? (
               <span className="project-card-description-mark" aria-hidden="true"><FileText size={12} /></span>
             ) : null}
-            {formatUpdated(project.updatedAt, language)} - {tPlural(project.shapes, "dashboard.shapeCount", "dashboard.shapeCount")}
+            {formatUpdated(project.updatedAt, language)} - {tPlural(project.shapes, "dashboard.shapeCountOne", "dashboard.shapeCount")}
           </>
         ),
         popover: description ? (
@@ -9396,7 +9582,7 @@ function Dashboard({
                           {projectDescriptions.get(project.id) ? (
                             <span className="project-card-description-mark" aria-hidden="true"><FileText size={12} /></span>
                           ) : null}
-                          {formatUpdated(project.updatedAt, language)} - {tPlural(project.shapes, "dashboard.shapeCount", "dashboard.shapeCount")}
+                          {formatUpdated(project.updatedAt, language)} - {tPlural(project.shapes, "dashboard.shapeCountOne", "dashboard.shapeCount")}
                         </span>
                       </button>
                       {isBrowserFavorite(designFavorites, project.id) ? <FavoriteStarMark /> : null}

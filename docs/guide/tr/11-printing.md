@@ -105,6 +105,7 @@ Kâğıdın gösteremeyeceği şey yazıcınızın sapmasıdır: plastik biraz �
 - **{{ui:printCheck.contact.title}}**: Tablada duran ancak ilk katmanı yüksekliğine göre çok küçük olan bir parça (örneğin bir küre veya ucu üzerinde duran bir koni). Baskı sırasında yerinden kopabilir. Kontrol, tablanın 0,1 mm üzerinden ölçülen temas alanı her milimetre yükseklik için 0,5 mm²'nin altına düştüğünde uyarır: bir küre her zaman bunun altındadır, 10 mm'lik bir küpün değeri ise 10'dur.
 - **{{ui:printCheck.overhang.title}}**: Orada ayarlanan açıyla **Sarkmaları göster** ile aynı değerler.
 - **{{ui:printCheck.openMesh.title}}**: Açık kenarları veya üç ya da daha fazla yüzün paylaştığı kenarları olan içe aktarılmış bir ağ. Dilimleyici böyle bir ağın içinin neresi olduğunu tahmin etmek zorunda kalır.
+  Açıklıklar küçükse veya küçük düz boşluklarsa {{ui:printCheck.openMesh.closeHoles}} bunları tek bir geri alma adımında kapatır ve ağın kapandığını doğrular; büyük açıklıklar açık kalır.
 
 ![Sağ duvarı yalnızca 0,6 mm kalınlığında olan bir tepsi: Baskı kontrolü burayı kırmızıya boyar ve pencerede adını belirtir.](shot:print-check)
 

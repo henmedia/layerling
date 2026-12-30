@@ -426,7 +426,7 @@ const ACTIONS = [
     run: async (_, page) => {
       await page.getByRole("button", { name: "Exportieren", exact: true }).first().click();
       await page.waitForTimeout(400);
-      await page.locator(".export-format-slider button").nth(3).click();
+      await page.locator(".export-format-slider button", { hasText: "STEP" }).click();
       const [download] = await Promise.all([page.waitForEvent("download", { timeout: 300000 }), page.getByRole("button", { name: /exportieren$/ }).last().click()]);
       writeFileSync(join(scratch, "measure.step"), readFileSync(await download.path()));
     },

@@ -67,6 +67,7 @@ Na iPhonie i iPadzie otwiera się zamiast tego menu udostępniania, a „Zachowa
 Aby coś wypróbować bez zmieniania projektu, wybierz {{ui:dashboard.openCopy}} w jego menu na stronie startowej. layerling tworzy kopię, tak jak {{ui:common.duplicate}}, i od razu ją otwiera; oryginał pozostaje taki, jaki był, cokolwiek zrobisz w kopii. Na serwerze kopia leży tam obok oryginału.
 
 Jeśli projekt otwiera się bardzo wolno albo wcale, zwykle dlatego, że jego historia kroków cofania bardzo się rozrosła, wybierz {{ui:dashboard.openWithoutHistory}} w jego menu na stronie startowej. layerling wczyta wtedy tylko bieżący stan, usunie na dobre wszystkie wcześniejsze kroki i otworzy projekt; najpierw zapyta, bo tego nie da się cofnąć. Aby zachować kroki, najpierw zrób kopię projektu przez {{ui:dashboard.backupSelected}}.
+Jeśli pliku `.lyl` lub projektu w przeglądarce nie da się otworzyć z powodu jednej uszkodzonej bryły, komunikat oferuje {{ui:notice.openReadableBodies}}, gdy resztę można jeszcze odczytać. Czytelne bryły otwierają się jako nowa kopia bez zmiany uszkodzonego pliku, z podaniem brakujących brył i pominięciem grup oraz kroków historii, które ich wymagały.
 
 Pojedynczy projekt zapisujesz w edytorze: {{ui:editor.export}}, wybierz format **LYL** i kliknij {{ui:export.saveProject}}. Plik LYL to własny format projektu layerling i zawiera wszystko: kształty, grupy, szkice, dane CAD, zaimportowane źródła i historię, czyli kroki cofania. W {{ui:export.historyTitle}} wybierasz, ile ostatnich kroków ma trafić do pliku. Na początku jest to tyle, ile ustawienia (koło zębate w wierszu tytułu) przechowują w sekcji {{ui:workspace.history}}. Pierwsza pozycja, {{ui:export.historyNone}}, zapisuje projekt tylko w jego obecnym stanie. Tak udostępnisz plik bez kroków cofania. Eksport to kopia pod wpisaną nazwą ({{ui:export.fileName}}), a projekt w Twojej przeglądarce zachowuje swoją historię. Starsze pliki `.skf` z wcześniejszych wersji nadal się otwierają i są potem zapisywane jako `.lyl`. Jeśli projekt ze wszystkimi tymi krokami jest za duży dla pliku, trafiają do niego tylko najnowsze kroki, które się mieszczą, jak w kopii w przeglądarce i w kopiach zapasowych, a komunikat mówi ile; sam projekt zawsze zapisuje się w całości.
 
@@ -98,7 +99,7 @@ Kliknij {{ui:editor.export}} albo naciśnij [[Ctrl]]+[[E]].
 
 Jeśli okno coś zasłania, przeciągnij je za pasek tytułu w inne miejsce. Okna Importu i Załączników przesuwa się tak samo. Dwukrotne kliknięcie paska tytułu odkłada je z powrotem.
 
-![Okno eksportu z formatami STL, 3MF, OBJ, STEP, SVG, DXF, PNG, LYL i 2D.](shot:export-panel)
+![Okno eksportu z formatami LYL, STL, 3MF, OBJ, STEP, SVG, DXF, PNG i 2D.](shot:export-panel)
 
 Na górze jest nazwa pliku, pod nią wybierasz format. Proponowana nazwa to nazwa projektu; gdy wybrany jest jeden nazwany stół roboczy, jest to nazwa stołu; gdy z kilku brył eksportujesz jedną z własną nazwą, jest to nazwa tej bryły. Gdy coś jest zaznaczone, eksportowane jest tylko zaznaczenie, w przeciwnym razie cały projekt. Jeśli zaznaczenie pomija widoczne części, uwaga w oknie mówi o tym wprost, a {{ui:export.selectAll}} zaznacza jednym kliknięciem wszystko, co widoczne. Gdy plik zostanie zapisany, okno zamyka się samo. Jeśli eksport się nie uda, zostaje otwarte z komunikatem.
 

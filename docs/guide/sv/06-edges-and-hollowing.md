@@ -102,6 +102,8 @@ Så länge verktygsfönstret är öppet visas kroppen redan urgröpt med det du 
 
 ![Verktygsfönstret för urgröpning med väggtjocklek, knappar för sidor som lämnas öppna samt inre kanter.](shot:hollow-panel)
 
+Medan {{ui:editor.tool.hollow}}, {{ui:editor.tool.offset}} eller {{ui:editor.tool.deleteFace}} beräknar är {{ui:common.cancel}} och [[Esc]] fortfarande användbara: de avbryter beräkningen direkt och håller verktygsfönstret öppet med dess inställningar. Ett andra tryck på {{ui:common.cancel}} eller [[Esc]] stänger fönstret.
+
 Med {{ui:shell.direction.inward}}, som är startinställningen, växer väggarna inåt och utsidan förblir densamma.
 
 Vissa kroppar av trianglar, till exempel en adapter eller ett hölje runt ett kugghjul, är för mycket för CAD-kärnan. {{ui:editor.tool.hollow}} gröper då ur dem nivå för nivå: det fungerar så länge kroppen har två plana ändar och överallt däremellan en kontur utan hål. Väggarna är ingenstans tunnare än du ställt in, och lite tjockare där sidorna lutar. Bara dessa två ändar kan lämnas öppna, och bara vanliga väggar inåt fungerar på det här sättet. Det som inget av de två sätten klarar, till exempel ett nät med fri form eller en kropp med ytstruktur och en öppen sida, gröps ur på ett rutnät. Det ger vanliga väggar med rundade innerkanter, och resultatet är ett nät; en öppen sida behöver en plan yta.

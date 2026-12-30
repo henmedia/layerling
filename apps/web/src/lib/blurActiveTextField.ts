@@ -112,6 +112,17 @@ export function keepFocusFromPress() {
 }
 
 /**
+ * Dispatched synchronously right before an exit/hide save flush so focused inputs commit any valid
+ * edited draft without stealing focus if the tab merely went to the background and comes back.
+ */
+export const FLUSH_INPUT_DRAFTS_EVENT = "layerling:flush-input-drafts";
+
+export function flushInputDrafts() {
+  if (typeof window === "undefined") return;
+  window.dispatchEvent(new Event(FLUSH_INPUT_DRAFTS_EVENT));
+}
+
+/**
  * For a number typed at a mark in the view: a press anywhere but on `field` applies it, ahead of everything else that
  * hears of the press, and draws it at once. Returns what ends the listening.
  */

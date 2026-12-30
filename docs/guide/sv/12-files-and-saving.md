@@ -67,6 +67,7 @@ På iPhone och iPad öppnas i stället delningsmenyn, och ”Spara i Filer” l�
 Vill du prova något utan att röra en design väljer du {{ui:dashboard.openCopy}} i dess meny på startsidan. layerling gör en kopia, som {{ui:common.duplicate}}, och öppnar kopian direkt; originalet förblir som det var, vad du än gör i kopian. På en server ligger kopian där bredvid originalet.
 
 Om en design öppnas mycket långsamt eller inte alls, oftast för att dess historik av ångrasteg har vuxit sig väldigt stor, väljer du {{ui:dashboard.openWithoutHistory}} i dess meny på startsidan. layerling läser då bara in det aktuella läget, tar bort alla tidigare steg för gott och öppnar designen – efter en fråga, eftersom detta inte kan ångras. För att behålla stegen säkerhetskopierar du designen med {{ui:dashboard.backupSelected}} först.
+Om en `.lyl`-fil eller en design i webbläsaren inte går att öppna på grund av en skadad kropp erbjuder meddelandet {{ui:notice.openReadableBodies}} när resten fortfarande går att läsa. De läsbara kropparna öppnas som en ny kopia utan att röra den skadade filen, anger vilka kroppar som saknas och utelämnar grupper eller historiksteg som behövde dem.
 
 En enskild design säkerhetskopierar du i redigeraren: {{ui:editor.export}}, välj formatet **LYL** och klicka på {{ui:export.saveProject}}. LYL-filen är layerlings eget designformat och innehåller allting: former, grupper, skisser, CAD-data, importerade källor och historiken, alltså ångrastegen. Under {{ui:export.historyTitle}} väljer du hur många av de senaste stegen som ska följa med; det börjar på det antal som inställningarna (kugghjulet i rubrikraden) behåller under {{ui:workspace.history}}. Det första valet, {{ui:export.historyNone}}, sparar designen med enbart det aktuella läget – sättet att dela en fil utan dess ångrasteg. Exporten är en kopia under det {{ui:export.fileName}} du anger; designen i din webbläsare behåller sin historik. Äldre `.skf`-filer från tidigare versioner går fortfarande att öppna; de sparas sedan som `.lyl`. Är designen för stor för filen med alla de stegen följer bara de senaste steg med som får plats, som i webbläsarens egen kopia och i säkerhetskopiorna, och meddelandet säger hur många; själva designen sparas alltid hel.
 
@@ -98,7 +99,7 @@ Klicka på {{ui:editor.export}} eller tryck [[Ctrl]]+[[E]].
 
 Om fönstret skymmer något drar du det i namnlisten till en annan plats; fönstren för Importera och Bilagor flyttas på samma sätt. Ett dubbelklick på namnlisten sätter tillbaka det.
 
-![Exportfönstret med formaten STL, 3MF, OBJ, STEP, SVG, DXF, PNG, LYL och 2D.](shot:export-panel)
+![Exportfönstret med formaten LYL, STL, 3MF, OBJ, STEP, SVG, DXF, PNG och 2D.](shot:export-panel)
 
 Överst står filnamnet, och nedanför väljer du formatet. Det föreslagna namnet är designens; med en namngiven byggplatta vald är det plattans namn; exporteras en av flera kroppar med ett eget namn är det den kroppens namn. Är något markerat exporteras bara markeringen, annars hela designen. Om markeringen utelämnar synliga delar berättar en tydlig notis i fönstret det, och {{ui:export.selectAll}} markerar allt synligt med ett klick. När filen har skrivits stängs fönstret av sig själv; om exporten misslyckas stannar det öppet med meddelandet.
 

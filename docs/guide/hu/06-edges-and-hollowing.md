@@ -102,6 +102,8 @@ Amíg az eszközablak nyitva van, a test már kiüregelve látszik a beállítá
 
 ![A kiüregelés ablak a falvastagsággal, minden nyitva maradó oldalhoz egy kapcsolóval és a belső élekkel.](shot:hollow-panel)
 
+Amíg a {{ui:editor.tool.hollow}}, az {{ui:editor.tool.offset}} vagy a {{ui:editor.tool.deleteFace}} számol, a {{ui:common.cancel}} és az [[Esc]] használható marad: azonnal leállítja a számítást, és az eszköztár ablaka nyitva marad a beállításaival. Egy újabb {{ui:common.cancel}} vagy [[Esc]] bezárja az ablakot.
+
 A kezdeti {{ui:shell.direction.inward}} beállítással a falak befelé nőnek, és a külső oldal változatlan marad.
 
 Néhány háromszögekből álló test, például egy adapter vagy egy fogaskerék köré tett burok, túl sok a CAD-magnak. Ilyenkor a(z) {{ui:editor.tool.hollow}} szintről szintre üríti ki: ez addig működik, amíg a testnek két sík vége van, és közöttük mindenhol egyetlen, lyuk nélküli körvonala. A falak sehol sem vékonyabbak a beállítottnál, és kicsit vastagabbak ott, ahol az oldalak dőlnek. Nyitva csak ez a két vég maradhat, és így csak egyszerű, befelé növő falak készíthetők. Amit egyik mód sem tud, például egy szabad formájú hálót vagy egy felületi mintás testet egy nyitott oldallal, azt egy rácson üríti ki. Ez sima falakat ad lekerekített belső élekkel, és az eredmény háló; a nyitott oldalhoz sík felület kell.

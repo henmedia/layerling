@@ -105,6 +105,7 @@ Papir ne pokaže odstopanj tvojega 3D-tiskalnika: plastika se malo skrči, luknj
 - **{{ui:printCheck.contact.title}}**: del na plošči, katerega prva plast je za njegovo višino zelo majhna, na primer krogla ali stožec na konici. Med tiskanjem se lahko odlepi. Opozorilo se pokaže pod 0,5 mm² naležne površine, izmerjene 0,1 mm nad ploščo, na vsak milimeter višine: krogla je vedno pod tem, kocka z 10 mm ima 10.
 - **{{ui:printCheck.overhang.title}}**: iste številke kot pri **Pokaži previse**, s kotom, ki je nastavljen tam.
 - **{{ui:printCheck.openMesh.title}}**: uvožena mreža z odprtimi robovi ali z robovi, ki si jih delijo tri ali več ploskev. Rezalnik mora pri taki mreži ugibati, kje je notranjost.
+  Kadar so odprtine majhne ali majhne ravne reže, jih {{ui:printCheck.openMesh.closeHoles}} zapre v enem koraku razveljavitve in preveri, ali je mreža zaprta; velike odprtine ostanejo odprte.
 
 ![Pladenj, katerega desna stena je debela le 0,6 mm: Preveri tisk jo pobarva rdeče in jo navede v oknu.](shot:print-check)
 

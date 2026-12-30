@@ -105,6 +105,7 @@ Pappret visar inte hur din 3D-skrivare avviker: plasten krymper lite och hål bl
 - **{{ui:printCheck.contact.title}}**: en del på plattan vars första lager är mycket litet i förhållande till sin höjd, till exempel en sfär eller en kon på spetsen. Den riskerar att lossna under utskrift. Kontrollen varnar under 0,5 mm² kontaktyta mätt 0,1 mm över plattan per millimeter höjd: en sfär hamnar alltid under gränsen, medan en 10 mm kub har 10.
 - **{{ui:printCheck.overhang.title}}**: samma siffror som vid **Visa överhäng**, med den vinkel som är inställd där.
 - **{{ui:printCheck.openMesh.title}}**: ett importerat nät med öppna kanter, eller kanter som delas av tre eller fler trianglar. Slicern tvingas gissa vad som är insida i ett sådant nät.
+  När öppningarna är små eller små plana glipor stänger {{ui:printCheck.openMesh.closeHoles}} dem i ett ångrasteg och kontrollerar att nätet är slutet; stora öppningar lämnas öppna.
 
 ![En bricka vars högra vägg bara är 0,6 mm tjock: Utskriftskontroll färgar den röd och nämner det i fönstret.](shot:print-check)
 

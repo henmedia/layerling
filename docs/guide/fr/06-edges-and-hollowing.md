@@ -102,6 +102,8 @@ Tant que la fenêtre de l'outil est ouverte, le corps est déjà affiché évid�
 
 ![La fenêtre Creuser avec l'épaisseur de la paroi, un interrupteur pour chaque côté qui reste ouvert et les bords intérieurs.](shot:hollow-panel)
 
+Pendant le calcul de {{ui:editor.tool.hollow}}, {{ui:editor.tool.offset}} ou {{ui:editor.tool.deleteFace}}, {{ui:common.cancel}} et [[Esc]] restent actifs : ils arrêtent aussitôt le calcul et laissent la fenêtre ouverte avec ses réglages. Un second clic sur {{ui:common.cancel}} ou [[Esc]] ferme la fenêtre.
+
 Avec {{ui:shell.direction.inward}}, le réglage de départ, les parois grandissent vers l’intérieur et l’extérieur reste tel quel.
 
 Certains corps faits de triangles, comme un adaptateur ou une enveloppe autour d’un engrenage, dépassent le noyau CAO. {{ui:editor.tool.hollow}} les évide alors niveau par niveau : cela fonctionne tant que le corps a deux extrémités planes et, partout entre elles, un seul contour sans trous. Les parois ne sont nulle part plus fines que votre réglage, et un peu plus épaisses là où les côtés sont inclinés. Seules ces deux extrémités peuvent rester ouvertes, et seules des parois simples vers l'intérieur fonctionnent ainsi. Ce qu’aucune des deux manières ne permet, comme un maillage de forme libre ou un corps avec une texture de surface et un côté ouvert, est évidé sur une grille. On obtient des parois simples aux arêtes intérieures arrondies, et le résultat est un maillage ; un côté ouvert demande une face plane.

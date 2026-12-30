@@ -334,7 +334,7 @@ export async function importModelFiles(
               : cut;
             shapes.push(...(bands ?? [part]));
           }
-          if (uncut) result.notes.push(t("status.importHeightBandsUncut", { name: file.name, count: uncut }));
+          if (uncut) result.notes.push(tPlural(uncut, "status.importHeightBandsUncutOne", "status.importHeightBandsUncut", { name: file.name }));
           if (shapes.length > colored.shapes.length) {
             // The bands carry their own meshes: the file is not kept to build them again.
             result.shapes.push(...shapes);

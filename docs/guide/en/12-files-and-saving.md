@@ -67,6 +67,7 @@ On an iPhone or iPad the share menu opens instead, and "Save to Files" puts the 
 To try something out without touching a design, choose {{ui:dashboard.openCopy}} in its menu on the start page. layerling makes a copy, as {{ui:common.duplicate}} does, and opens the copy right away; the original stays as it was, whatever you do in the copy. On a server the copy lies there next to the original.
 
 If a design opens very slowly or not at all, usually because its history of undo steps has grown very large, choose {{ui:dashboard.openWithoutHistory}} in its menu on the start page. layerling then reads only the current state, deletes every earlier step for good and opens the design; after a question, because this cannot be undone. To keep the steps, back the design up with {{ui:dashboard.backupSelected}} first.
+If a `.lyl` file or a design in this browser cannot be opened because one body is damaged, the message offers {{ui:notice.openReadableBodies}} whenever the rest can still be read. It opens the readable bodies as a new copy and leaves the damaged file untouched, naming the missing bodies and dropping any group or history step that needed them.
 
 You back up a single design in the editor: {{ui:editor.export}}, choose the format **LYL** and click {{ui:export.saveProject}}. The LYL file is layerling's own design format and contains everything: shapes, groups, sketches, CAD data, imported sources and the history, meaning the undo steps. Under {{ui:export.historyTitle}} you choose how many of the last steps travel along; it starts at what the settings (the cogwheel in the title row) keep under {{ui:workspace.history}}. The first stop, {{ui:export.historyNone}}, saves the design with its current state only - the way to share a file without its undo steps. The export is a copy under the {{ui:export.fileName}} you give it; the design in your browser keeps its history. Older `.skf` files from earlier versions can still be opened; they are then saved as `.lyl`. If the design is too large for the file with all those steps, only the newest steps that fit go in, as in the browser's own copy and in the backups, and the message says how many; the design itself is always saved whole.
 
@@ -98,7 +99,7 @@ Click {{ui:editor.export}} or press [[Ctrl]]+[[E]].
 
 If the window covers something, drag it by its title bar to another spot; the Import and Attachments windows move the same way. A double click on the title bar puts it back.
 
-![The export window with the formats STL, 3MF, OBJ, STEP, SVG, DXF, PNG, LYL and 2D.](shot:export-panel)
+![The export window with the formats LYL, STL, 3MF, OBJ, STEP, SVG, DXF, PNG and 2D.](shot:export-panel)
 
 At the top is the file name, below it you choose the format. The suggested name is the design's; with one named build plate chosen, it is the plate's name; when one body of several is exported and has a name of its own, it is that body's name. With something selected, only the selection is exported, otherwise the whole design. If the selection leaves out visible parts, a note in the window says so plainly, and {{ui:export.selectAll}} selects everything visible in one click. Once the file is written, the window closes by itself; if the export fails, it stays open with the message.
 

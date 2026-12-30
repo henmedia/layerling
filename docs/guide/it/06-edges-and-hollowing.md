@@ -102,6 +102,8 @@ Finché la finestra dello strumento è aperta, il corpo viene già mostrato svuo
 
 ![La finestra Svuota, con lo spessore della parete, un interruttore per ogni lato da lasciare aperto e le opzioni per gli spigoli interni.](shot:hollow-panel)
 
+Mentre {{ui:editor.tool.hollow}}, {{ui:editor.tool.offset}} o {{ui:editor.tool.deleteFace}} calcola, {{ui:common.cancel}} e [[Esc]] restano attivi: fermano subito il calcolo e lasciano aperta la finestra con le sue impostazioni. Un secondo clic su {{ui:common.cancel}} o [[Esc]] chiude la finestra.
+
 Con {{ui:shell.direction.inward}}, l'impostazione di partenza, le pareti si sviluppano verso l’interno e l’esterno resta invariato.
 
 Alcuni corpi fatti di triangoli, come un adattatore o un involucro attorno a un ingranaggio, sono troppo per il kernel CAD. {{ui:editor.tool.hollow}} allora li svuota livello per livello: funziona finché il corpo ha due estremità piane e, ovunque tra di esse, un solo contorno senza fori. Le pareti non sono da nessuna parte più sottili di quanto impostato, e un po’ più spesse dove i lati sono inclinati. Solo queste due estremità possono restare aperte, e in questo modo funzionano solo le pareti semplici verso l'interno. Ciò che non riesce in nessuno dei due modi, come una mesh di forma libera o un corpo con una texture di superficie e un lato aperto, viene svuotato su una griglia. Si ottengono pareti semplici con spigoli interni arrotondati, e il risultato è una mesh; un lato aperto ha bisogno di una faccia piana.

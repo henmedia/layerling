@@ -105,6 +105,12 @@ const MAX_TRACKED_DRAFT_DESIGNS = 256;
 const carriedOut = new Map<string, number>();
 const newestDeletion = new Map<string, number>();
 let writes = 0;
+let activeDraftWrites = 0;
+
+/** Whether an open sketch draft is currently being written to IndexedDB (so update reloads wait for it). */
+export function hasPendingSketchDraftWrites(): boolean {
+  return activeDraftWrites > 0;
+}
 
 function trackDesignWrite(map: Map<string, number>, id: string, seq: number) {
   map.delete(id);
@@ -112,14 +118,19 @@ function trackDesignWrite(map: Map<string, number>, id: string, seq: number) {
   while (map.size > MAX_TRACKED_DRAFT_DESIGNS) map.delete(map.keys().next().value!);
 }
 
-function writeForDesign(id: string, kind: "save" | "delete", work: (store: IDBObjectStore) => void) {
+async function writeForDesign(id: string, kind: "save" | "delete", work: (store: IDBObjectStore) => void) {
   const own = ++writes;
   if (kind === "delete") trackDesignWrite(newestDeletion, id, own);
-  return withStore("readwrite", (store) => {
-    if (own < (carriedOut.get(id) ?? 0) || (kind === "save" && own < (newestDeletion.get(id) ?? 0))) return;
-    trackDesignWrite(carriedOut, id, own);
-    work(store);
-  });
+  activeDraftWrites += 1;
+  try {
+    return await withStore("readwrite", (store) => {
+      if (own < (carriedOut.get(id) ?? 0) || (kind === "save" && own < (newestDeletion.get(id) ?? 0))) return;
+      trackDesignWrite(carriedOut, id, own);
+      work(store);
+    });
+  } finally {
+    activeDraftWrites = Math.max(0, activeDraftWrites - 1);
+  }
 }
 
 /** Keeps the open sketch of a design, in place of the one kept before. Never fails: a draft that cannot be written is left out. */

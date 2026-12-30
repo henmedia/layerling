@@ -482,6 +482,20 @@ export type LylProjectPackageSummary = {
   formatVersion: number;
 };
 
+/** One body in the active scene that could not be read during partial recovery. */
+export type LylMissingBody = {
+  objectId?: string;
+  name?: string;
+};
+
+/** Result of opening only the readable bodies from a partially damaged .lyl package. */
+export type LylRecoveredProject = {
+  project: LylRestoredProject;
+  missingBodies: LylMissingBody[];
+  droppedHistorySteps: number;
+  droppedAttachments: number;
+};
+
 /** Reads an imported file again. `stl.yUp` reads an STL as it was read before 1.151.0 (Issue #1518). */
 export type LylSourceImporter = (asset: ProjectAsset, options?: { stl?: StlReadOptions; threemf?: ThreeMfReadOptions; svg?: SvgReadOptions }) => Promise<NonNullable<WorkplaneShape["importedMesh"]>>;
 
@@ -3809,6 +3823,66 @@ function restorePaint(definition: Record<string, unknown>, formatVersion: number
   }));
 }
 
+/** Validates a single shape node against `assetById` and restores file-backed paint into its definition. */
+function validateSingleShapeNode(
+  node: LylShapeNodeV1,
+  stateId: string,
+  stateIndex: number,
+  nodeIndex: number,
+  formatVersion: number,
+  assetById: ReadonlyMap<string, LylAssetRecordV1>,
+  files: ArchiveFiles,
+): { nodeId: string; objectId: string } {
+  const nodeId = stringValue(node?.nodeId, `states[${stateIndex}].nodes[${nodeIndex}].nodeId`);
+  const definition = objectRecord(node.definition, `node '${nodeId}'.definition`);
+  restorePaint(definition, formatVersion, assetById, files, nodeId);
+  const objectId = validateShapeDefinition(definition, `node '${nodeId}'`);
+  if (node.objectId !== objectId) throw new Error(`Node '${nodeId}' objectId does not match its shape definition`);
+  if (node.importedMesh) {
+    const source = node.importedMesh.sourceAssetId ? assetById.get(node.importedMesh.sourceAssetId) : undefined;
+    const mesh = node.importedMesh.meshAssetId ? assetById.get(node.importedMesh.meshAssetId) : undefined;
+    if (!source && !mesh) throw new Error(`Imported object '${objectId}' is missing its source or mesh asset`);
+    if (source && source.kind !== "source" || mesh && mesh.kind !== "derived-mesh") throw new Error(`Imported object '${objectId}' has an invalid asset reference`);
+    if (node.importedMesh.brepStepAssetId && assetById.get(node.importedMesh.brepStepAssetId)?.kind !== "brep") throw new Error(`Imported object '${objectId}' has a missing STEP B-Rep asset`);
+    for (const field of ["baseWidth", "baseDepth", "baseHeight"] as const) {
+      const dimension = finiteNumber(node.importedMesh[field], `object '${objectId}'.${field}`);
+      if (dimension <= 0 || dimension > 1e9) throw new Error(`object '${objectId}'.${field} is outside the supported range`);
+    }
+    const triangleCount = finiteNumber(node.importedMesh.triangleCount, `object '${objectId}'.triangleCount`);
+    if (!Number.isInteger(triangleCount) || triangleCount < 0) {
+      throw new Error(`object '${objectId}'.triangleCount must be a non-negative integer`);
+    }
+  }
+  if (node.cadBrepAssetId && assetById.get(node.cadBrepAssetId)?.kind !== "brep") throw new Error(`Object '${objectId}' has a missing exact B-Rep asset`);
+  if (node.cadDisplayEdgesAssetId && assetById.get(node.cadDisplayEdgesAssetId)?.kind !== "display-edges") {
+    throw new Error(`Object '${objectId}' has a missing display edge asset`);
+  }
+  const plate = definition.imagePlate as { assetId?: unknown } | undefined;
+  if (plate) {
+    const record = typeof plate.assetId === "string" ? assetById.get(plate.assetId) : undefined;
+    if (!record || record.kind !== "image") throw new Error(`Object '${objectId}' has a missing image asset`);
+  }
+  const sketchProfile = definition.sketchProfile as { images?: Array<{ assetId?: unknown }> } | undefined;
+  if (sketchProfile?.images) {
+    for (const image of sketchProfile.images) {
+      const record = typeof image.assetId === "string" ? assetById.get(image.assetId) : undefined;
+      if (!record || record.kind !== "image") throw new Error(`Sketch '${objectId}' has a missing image asset`);
+    }
+  }
+  if (node.groupedShapeNodeIds != null) {
+    stringArray(node.groupedShapeNodeIds, `node '${nodeId}'.groupedShapeNodeIds`);
+  }
+  if (node.edgeTreatmentHistory != null) {
+    if (!Array.isArray(node.edgeTreatmentHistory)) throw new Error(`node '${nodeId}'.edgeTreatmentHistory must be a list`);
+    node.edgeTreatmentHistory.forEach((entry, entryIndex) => {
+      const record = objectRecord(entry, `node '${nodeId}'.edgeTreatmentHistory[${entryIndex}]`);
+      stringValue(record.beforeNodeId, `node '${nodeId}'.edgeTreatmentHistory[${entryIndex}].beforeNodeId`);
+    });
+  }
+  void stateId;
+  return { nodeId, objectId };
+}
+
 /** With `listed` (lylPackageFitsItsDirectory) only how long each file is is known of all; `files` holds those kept without deflate. */
 async function validateDocumentAndAssets(raw: unknown, files: ArchiveFiles, listed: ReadonlyMap<string, number> | null = null) {
   const document = objectRecord(raw, "project.json") as unknown as LylProjectDocumentV1;
@@ -3887,53 +3961,8 @@ async function validateDocumentAndAssets(raw: unknown, files: ArchiveFiles, list
     if (!Array.isArray(state.nodes) || state.nodes.length > LYL_LIMITS.objectsPerState) throw new Error(`State '${stateId}' has too many objects`);
     const nodeById = new Map<string, LylShapeNodeV1>();
     state.nodes.forEach((node, nodeIndex) => {
-      const nodeId = stringValue(node?.nodeId, `states[${stateIndex}].nodes[${nodeIndex}].nodeId`);
+      const { nodeId } = validateSingleShapeNode(node, stateId, stateIndex, nodeIndex, document.formatVersion, assetById, files);
       if (nodeById.has(nodeId)) throw new Error(`State '${stateId}' contains duplicate node ID '${nodeId}'`);
-      const definition = objectRecord(node.definition, `node '${nodeId}'.definition`);
-      restorePaint(definition, document.formatVersion, assetById, files, nodeId);
-      const objectId = validateShapeDefinition(definition, `node '${nodeId}'`);
-      if (node.objectId !== objectId) throw new Error(`Node '${nodeId}' objectId does not match its shape definition`);
-      if (node.importedMesh) {
-        const source = node.importedMesh.sourceAssetId ? assetById.get(node.importedMesh.sourceAssetId) : undefined;
-        const mesh = node.importedMesh.meshAssetId ? assetById.get(node.importedMesh.meshAssetId) : undefined;
-        if (!source && !mesh) throw new Error(`Imported object '${objectId}' is missing its source or mesh asset`);
-        if (source && source.kind !== "source" || mesh && mesh.kind !== "derived-mesh") throw new Error(`Imported object '${objectId}' has an invalid asset reference`);
-        if (node.importedMesh.brepStepAssetId && assetById.get(node.importedMesh.brepStepAssetId)?.kind !== "brep") throw new Error(`Imported object '${objectId}' has a missing STEP B-Rep asset`);
-        for (const field of ["baseWidth", "baseDepth", "baseHeight"] as const) {
-          const dimension = finiteNumber(node.importedMesh[field], `object '${objectId}'.${field}`);
-          if (dimension <= 0 || dimension > 1e9) throw new Error(`object '${objectId}'.${field} is outside the supported range`);
-        }
-        const triangleCount = finiteNumber(node.importedMesh.triangleCount, `object '${objectId}'.triangleCount`);
-        if (!Number.isInteger(triangleCount) || triangleCount < 0) {
-          throw new Error(`object '${objectId}'.triangleCount must be a non-negative integer`);
-        }
-      }
-      if (node.cadBrepAssetId && assetById.get(node.cadBrepAssetId)?.kind !== "brep") throw new Error(`Object '${objectId}' has a missing exact B-Rep asset`);
-      if (node.cadDisplayEdgesAssetId && assetById.get(node.cadDisplayEdgesAssetId)?.kind !== "display-edges") {
-        throw new Error(`Object '${objectId}' has a missing display edge asset`);
-      }
-      const plate = definition.imagePlate as { assetId?: unknown } | undefined;
-      if (plate) {
-        const record = typeof plate.assetId === "string" ? assetById.get(plate.assetId) : undefined;
-        if (!record || record.kind !== "image") throw new Error(`Object '${objectId}' has a missing image asset`);
-      }
-      const sketchProfile = definition.sketchProfile as { images?: Array<{ assetId?: unknown }> } | undefined;
-      if (sketchProfile?.images) {
-        for (const image of sketchProfile.images) {
-          const record = typeof image.assetId === "string" ? assetById.get(image.assetId) : undefined;
-          if (!record || record.kind !== "image") throw new Error(`Sketch '${objectId}' has a missing image asset`);
-        }
-      }
-      if (node.groupedShapeNodeIds != null) {
-        stringArray(node.groupedShapeNodeIds, `node '${nodeId}'.groupedShapeNodeIds`);
-      }
-      if (node.edgeTreatmentHistory != null) {
-        if (!Array.isArray(node.edgeTreatmentHistory)) throw new Error(`node '${nodeId}'.edgeTreatmentHistory must be a list`);
-        node.edgeTreatmentHistory.forEach((entry, entryIndex) => {
-          const record = objectRecord(entry, `node '${nodeId}'.edgeTreatmentHistory[${entryIndex}]`);
-          stringValue(record.beforeNodeId, `node '${nodeId}'.edgeTreatmentHistory[${entryIndex}].beforeNodeId`);
-        });
-      }
       nodeById.set(nodeId, node);
     });
     const roots = stringArray(state.rootNodeIds, `state '${stateId}'.rootNodeIds`);
@@ -4855,4 +4884,573 @@ export async function importLylProject(input: ArrayBuffer | Uint8Array, options:
   }
   // Opened, but saved by a newer layerling: what it added may look different here.
   return isNewerLayerlingVersion(savedWith, LYL_CREATED_WITH_VERSION) ? { ...restored, savedWithNewerVersion: savedWith } : restored;
+}
+
+function rawMissingBodyInfo(node: unknown): LylMissingBody {
+  if (!node || typeof node !== "object") return {};
+  const record = node as { objectId?: unknown; definition?: unknown };
+  const objectId = typeof record.objectId === "string" && record.objectId.trim() ? record.objectId : undefined;
+  const def = record.definition && typeof record.definition === "object" ? record.definition as { name?: unknown } : null;
+  const name = typeof def?.name === "string" && def.name.trim() ? def.name.trim() : undefined;
+  return { ...(objectId ? { objectId } : {}), ...(name ? { name } : {}) };
+}
+
+function rawLegacyMissingBodyInfo(shape: unknown): LylMissingBody {
+  if (!shape || typeof shape !== "object") return {};
+  const record = shape as { id?: unknown; name?: unknown };
+  const objectId = typeof record.id === "string" && record.id.trim() ? record.id : undefined;
+  const name = typeof record.name === "string" && record.name.trim() ? record.name.trim() : undefined;
+  return { ...(objectId ? { objectId } : {}), ...(name ? { name } : {}) };
+}
+
+function collectRuntimeObjectIds(shapes: readonly WorkplaneShape[], out = new Set<string>()): Set<string> {
+  for (const shape of shapes) {
+    out.add(shape.id);
+    if (shape.groupedShapes) collectRuntimeObjectIds(shape.groupedShapes, out);
+  }
+  return out;
+}
+
+function validateRecoverableRootSubtree(
+  rootId: string,
+  nodeById: ReadonlyMap<string, LylShapeNodeV1>,
+  existingPrimaryIds: ReadonlySet<string>,
+  historySubtreeSize: Map<string, number>,
+  expandedAlready: number,
+): { ok: true; addedPrimaryIds: Set<string>; size: number } | { ok: false; limitExceeded: boolean } {
+  const expandedLimit = LYL_LIMITS.objectsPerState;
+  const rootNode = nodeById.get(rootId);
+  if (!rootNode) return { ok: false, limitExceeded: false };
+  if (existingPrimaryIds.has(rootNode.objectId)) return { ok: false, limitExceeded: false };
+  const addedPrimaryIds = new Set<string>([rootNode.objectId]);
+  const visiting = new Set<string>([rootId]);
+  const localHistorySizes = new Map<string, number>();
+  const stack: Array<{ nodeId: string; primary: boolean; node: LylShapeNodeV1; groupIndex: number; historyIndex: number; size: number }> = [
+    { nodeId: rootId, primary: true, node: rootNode, groupIndex: 0, historyIndex: 0, size: 1 },
+  ];
+  let rootSize = 0;
+  while (stack.length > 0) {
+    const frame = stack[stack.length - 1];
+    const groups = frame.node.groupedShapeNodeIds ?? [];
+    const history = frame.node.edgeTreatmentHistory ?? [];
+    let childId: string | undefined;
+    let childPrimary = false;
+    if (frame.groupIndex < groups.length) {
+      childId = groups[frame.groupIndex++];
+      childPrimary = frame.primary;
+    } else if (frame.historyIndex < history.length) {
+      childId = history[frame.historyIndex++].beforeNodeId;
+      childPrimary = false;
+    }
+    if (childId !== undefined) {
+      if (visiting.has(childId)) return { ok: false, limitExceeded: false };
+      if (!childPrimary) {
+        const cachedSize = localHistorySizes.get(childId) ?? historySubtreeSize.get(childId);
+        if (cachedSize !== undefined) {
+          frame.size += cachedSize;
+          if (expandedAlready + frame.size > expandedLimit) return { ok: false, limitExceeded: true };
+          continue;
+        }
+      }
+      const childNode = nodeById.get(childId);
+      if (!childNode) return { ok: false, limitExceeded: false };
+      if (childPrimary) {
+        if (existingPrimaryIds.has(childNode.objectId) || addedPrimaryIds.has(childNode.objectId)) {
+          return { ok: false, limitExceeded: false };
+        }
+        addedPrimaryIds.add(childNode.objectId);
+      }
+      visiting.add(childId);
+      stack.push({ nodeId: childId, primary: childPrimary, node: childNode, groupIndex: 0, historyIndex: 0, size: 1 });
+    } else {
+      visiting.delete(frame.nodeId);
+      if (!frame.primary) localHistorySizes.set(frame.nodeId, frame.size);
+      stack.pop();
+      if (stack.length > 0) {
+        const parent = stack[stack.length - 1];
+        parent.size += frame.size;
+        if (expandedAlready + parent.size > expandedLimit) return { ok: false, limitExceeded: true };
+      } else {
+        rootSize = frame.size;
+        if (expandedAlready + rootSize > expandedLimit) return { ok: false, limitExceeded: true };
+      }
+    }
+  }
+  for (const [id, size] of localHistorySizes) historySubtreeSize.set(id, size);
+  return { ok: true, addedPrimaryIds, size: rootSize };
+}
+
+/**
+ * Attempts to recover all readable bodies from a partially damaged .lyl file while keeping every
+ * archive, size, path, schema, and version guard strictly in force. Returns null when the file is
+ * not a valid .lyl container, violates any size/security guard, or has no readable bodies left.
+ */
+export async function recoverReadableLylProject(
+  input: ArrayBuffer | Uint8Array,
+  options: ImportLylOptions = {},
+): Promise<LylRecoveredProject | null> {
+  let bytes: Uint8Array;
+  try {
+    bytes = projectInputBytes(input);
+  } catch {
+    return null;
+  }
+  const prefix = strFromU8(bytes.subarray(0, Math.min(bytes.length, 64))).trimStart();
+  if (prefix.startsWith("{")) {
+    if (bytes.byteLength > LYL_LIMITS.projectJsonBytes) return null;
+    let raw: unknown;
+    try {
+      raw = parseJsonBytes(bytes);
+    } catch {
+      return null;
+    }
+    if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
+    const doc = raw as Record<string, unknown>;
+    if (!knownSchema(doc.schema) || doc.formatVersion !== 0) return null;
+    if (!doc.project || typeof doc.project !== "object" || Array.isArray(doc.project)) return null;
+    const project = doc.project as Record<string, unknown>;
+    const rawShapes = Array.isArray(doc.shapes) ? doc.shapes : [];
+    if (rawShapes.length > LYL_LIMITS.objectsPerState) return null;
+    const keptShapes: WorkplaneShape[] = [];
+    const seenIds = new Set<string>();
+    const missingBodies: LylMissingBody[] = [];
+    for (let index = 0; index < rawShapes.length; index += 1) {
+      const candidate = rawShapes[index] as WorkplaneShape;
+      try {
+        validateLegacyRuntimeShape(candidate, `shapes[${index}]`);
+        const ownIds = collectRuntimeObjectIds([candidate]);
+        for (const id of ownIds) {
+          if (seenIds.has(id)) throw new Error("Duplicate object ID");
+        }
+        ownIds.forEach((id) => seenIds.add(id));
+        keptShapes.push(canonicalizeShape(withoutStaleBaseplateMagnets(candidate)));
+      } catch {
+        missingBodies.push(rawLegacyMissingBodyInfo(candidate));
+      }
+    }
+    if (rawShapes.length > 0 && keptShapes.length === 0) return null;
+    let droppedHistorySteps = 0;
+    const rawHistory = Array.isArray(doc.history) ? doc.history : undefined;
+    if (rawHistory && rawHistory.length > LYL_LIMITS.states) return null;
+    let keptHistory: EditorHistoryEntry[] | undefined;
+    if (rawHistory) {
+      keptHistory = [];
+      for (let index = 0; index < rawHistory.length; index += 1) {
+        try {
+          const entry = objectRecord(rawHistory[index], `history[${index}]`);
+          if (!Array.isArray(entry.shapes) || entry.shapes.length > LYL_LIMITS.objectsPerState) throw new Error("Invalid history shapes");
+          const entryShapes = entry.shapes as WorkplaneShape[];
+          assertUniqueRuntimeObjectIds(entryShapes, `history[${index}]`);
+          entryShapes.forEach((shape, shapeIndex) => validateLegacyRuntimeShape(shape, `history[${index}].shapes[${shapeIndex}]`));
+          keptHistory.push({
+            ...(entry as unknown as EditorHistoryEntry),
+            shapes: entryShapes.map((shape) => canonicalizeShape(withoutStaleBaseplateMagnets(shape))),
+          });
+        } catch {
+          droppedHistorySteps += 1;
+        }
+      }
+    }
+    if (keptShapes.length === 0 && missingBodies.length === 0 && droppedHistorySteps === 0) return null;
+    const placementElevation = typeof doc.placementElevation === "number" && Number.isFinite(doc.placementElevation) ? doc.placementElevation : 0;
+    const placementWorkplane = normalizePlacementWorkplane(doc.placementWorkplane, placementElevation);
+    const hydrated = hydrateEditorHistoryState(keptShapes, keptHistory?.length ? keptHistory : undefined, undefined, "unlimited", [], placementWorkplane);
+    const now = Date.now();
+    const restored: LylRestoredProject = {
+      sourceProjectId: undefined,
+      projectName: typeof project.name === "string" && project.name.trim() ? project.name : "Imported Layerling project",
+      createdAt: safeTimestamp(typeof project.createdAt === "number" ? project.createdAt : now, now),
+      modifiedAt: safeTimestamp(typeof project.modifiedAt === "number" ? project.modifiedAt : now, now),
+      shapes: hydrated.entries[hydrated.index]?.shapes ?? keptShapes,
+      history: hydrated.entries,
+      historyIndex: hydrated.index,
+      assets: [],
+      workspace: normalizeWorkspaceSettings(doc.workspace),
+      snapGrid: normalizeSnapGrid(doc.snapGrid),
+      placementElevation,
+      placementWorkplane,
+      sketchPlacementWorkplane: normalizePlacementWorkplane(doc.sketchPlacementWorkplane),
+      migratedFromVersion: 0,
+    };
+    if (shapesNeedVasePatternMaps(restored.shapes) || historyNeedsVasePatternMaps(restored.history)) await ensureVasePatternMaps();
+    return { project: restored, missingBodies, droppedHistorySteps, droppedAttachments: 0 };
+  }
+
+  // Packaged .lyl: all zip size, entry, ratio, and path guards stay strictly in force.
+  let files: ArchiveFiles;
+  let raw: unknown;
+  try {
+    inspectZipBeforeExpansion(bytes);
+    files = await unzipAsync(bytes);
+    raw = parseJsonBytes(files["project.json"]);
+  } catch {
+    return null;
+  }
+
+  let document: LylProjectDocumentV1;
+  let createdAt: number;
+  let modifiedAt: number;
+  try {
+    document = objectRecord(raw, "project.json") as unknown as LylProjectDocumentV1;
+    if (!knownSchema(document.schema)) return null;
+    if (!Number.isInteger(document.formatVersion)) return null;
+    if (document.formatVersion > LYL_NEWEST_READABLE_FORMAT_VERSION || document.formatVersion < LYL_OLDEST_READABLE_FORMAT_VERSION) return null;
+    if (!Number.isInteger(document.minimumReaderVersion) || document.minimumReaderVersion > LYL_NEWEST_READABLE_FORMAT_VERSION) return null;
+    const metadata = objectRecord(document.metadata, "metadata");
+    stringValue(metadata.projectName, "metadata.projectName");
+    createdAt = parseIsoTimestamp(metadata.createdAt, "metadata.createdAt");
+    modifiedAt = parseIsoTimestamp(metadata.modifiedAt, "metadata.modifiedAt");
+    if (!Array.isArray(document.assets) || !Array.isArray(document.states) || !Array.isArray(document.history?.entries)) return null;
+    if (document.states.length === 0 || document.states.length > LYL_LIMITS.states) return null;
+    if (document.history.entries.length > LYL_LIMITS.states) return null;
+    if (Array.isArray(document.features) && document.features.length > LYL_LIMITS.features) return null;
+    const editor = objectRecord(document.editor, "editor");
+    finiteNumber(editor.placementElevation, "editor.placementElevation");
+    for (const fieldName of ["placementWorkplane", "sketchPlacementWorkplane"] as const) {
+      if (editor[fieldName] === undefined) continue;
+      const workplane = objectRecord(editor[fieldName], `editor.${fieldName}`);
+      for (const field of ["origin", "normal", "xAxis", "zAxis"] as const) {
+        const coordinates = objectRecord(workplane[field], `editor.${fieldName}.${field}`);
+        finiteNumber(coordinates.x, `editor.${fieldName}.${field}.x`);
+        finiteNumber(coordinates.y, `editor.${fieldName}.${field}.y`);
+        finiteNumber(coordinates.z, `editor.${fieldName}.${field}.z`);
+      }
+    }
+  } catch {
+    return null;
+  }
+
+  // Per-asset checks: security/size guards fail the whole file; missing/corrupt asset files are left out so only dependent bodies drop.
+  const assetById = new Map<string, LylAssetRecordV1>();
+  const seenAssetIds = new Set<string>();
+  const seenAssetPaths = new Set<string>();
+  const candidateAssets: Array<{ asset: LylAssetRecordV1; bytes: Uint8Array }> = [];
+  for (let index = 0; index < document.assets.length; index += 1) {
+    const asset = document.assets[index];
+    if (!asset || typeof asset !== "object") continue;
+    if (typeof asset.id !== "string" || !asset.id.trim()) continue;
+    if (seenAssetIds.has(asset.id)) return null;
+    seenAssetIds.add(asset.id);
+    if (typeof asset.path !== "string" || !safeArchivePath(asset.path) || seenAssetPaths.has(asset.path)) return null;
+    seenAssetPaths.add(asset.path);
+    if (typeof asset.byteLength === "number" && asset.byteLength > LYL_LIMITS.assetBytes) return null;
+    if (!LYL_ASSET_KINDS.includes(asset.kind)) continue;
+    const entryBytes = files[asset.path];
+    if (!(entryBytes instanceof Uint8Array)) continue;
+    if (entryBytes.byteLength > LYL_LIMITS.assetBytes) return null;
+    if (typeof asset.byteLength !== "number" || entryBytes.byteLength !== asset.byteLength) continue;
+    candidateAssets.push({ asset, bytes: entryBytes });
+  }
+  const hashes = await Promise.all(candidateAssets.map(({ bytes: entryBytes }) => sha256Hex(entryBytes)));
+  for (let index = 0; index < candidateAssets.length; index += 1) {
+    const { asset, bytes: entryBytes } = candidateAssets[index];
+    if (hashes[index] !== asset.sha256) continue;
+    if (asset.kind === "source" && !["stl", "obj", "svg", "step", "3mf"].includes(asset.sourceFormat ?? "")) continue;
+    if (asset.kind === "image" && (typeof asset.mediaType !== "string" || !asset.mediaType.trim() || /[;,\s]/.test(asset.mediaType))) continue;
+    if (asset.kind === "attachment") {
+      const type = attachmentTypeForMediaType(asset.mediaType);
+      if (!type || entryBytes.byteLength === 0 || entryBytes.byteLength > type.maxBytes || type.check(entryBytes)) continue;
+    }
+    assetById.set(asset.id, asset);
+  }
+
+  // Fonts: register whichever embedded fonts are valid; ignore corrupt fonts so texts fall back to default.
+  if (Array.isArray(document.fonts) && document.fonts.length <= LYL_MAX_FONTS) {
+    for (const rawFont of document.fonts) {
+      try {
+        validateFonts([rawFont]).forEach((font) => registerCustomFont(font, false, options.inPassing));
+      } catch {
+        // Leave out unreadable custom font.
+      }
+    }
+  }
+
+  // Attachments: keep valid attachments whose files passed integrity checks; drop missing or broken ones.
+  let droppedAttachments = 0;
+  const keptAttachmentRecords: LylAttachmentV3[] = [];
+  if (document.attachments !== undefined) {
+    if (document.formatVersion >= LYL_ATTACHMENTS_FORMAT_VERSION && Array.isArray(document.attachments)) {
+      const attachmentIds = new Set<string>();
+      for (const entry of document.attachments) {
+        try {
+          const record = objectRecord(entry, "attachment");
+          const id = stringValue(record.id, "attachment.id");
+          const fileName = stringValue(record.fileName, "attachment.fileName");
+          const assetId = stringValue(record.assetId, "attachment.assetId");
+          if (attachmentIds.has(id)) throw new Error("Duplicate attachment ID");
+          const asset = assetById.get(assetId);
+          if (!asset || asset.kind !== "attachment") throw new Error("Missing attachment file");
+          const type = attachmentTypeForFileName(fileName);
+          if (!type || type.mediaType !== asset.mediaType || type.formatVersion > document.formatVersion) throw new Error("Invalid attachment type");
+          attachmentIds.add(id);
+          keptAttachmentRecords.push({ id, fileName, assetId });
+        } catch {
+          droppedAttachments += 1;
+        }
+      }
+      if (keptAttachmentRecords.length > 0) {
+        const listProblem = attachmentListProblem(keptAttachmentRecords.map((record) => ({ name: record.fileName, byteLength: assetById.get(record.assetId)?.byteLength ?? 0 })));
+        const neededVersion = attachmentsFormatVersion(keptAttachmentRecords.map((record) => assetById.get(record.assetId)!));
+        if (listProblem || (neededVersion !== undefined && neededVersion > document.formatVersion)) {
+          droppedAttachments += keptAttachmentRecords.length;
+          keptAttachmentRecords.length = 0;
+        }
+      }
+    } else if (Array.isArray(document.attachments)) {
+      droppedAttachments = document.attachments.length;
+    }
+  }
+
+  // Map states by id and locate the active scene state.
+  const rawStateById = new Map<string, { state: LylStateV1; index: number }>();
+  for (let index = 0; index < document.states.length; index += 1) {
+    const state = document.states[index];
+    if (!state || typeof state !== "object" || typeof state.id !== "string" || !state.id.trim()) continue;
+    if (rawStateById.has(state.id)) return null;
+    if (Array.isArray(state.nodes) && state.nodes.length > LYL_LIMITS.objectsPerState) return null;
+    rawStateById.set(state.id, { state, index });
+  }
+  const sceneRecord = rawStateById.get(document.sceneStateId);
+  if (!sceneRecord || !Array.isArray(sceneRecord.state.nodes) || !Array.isArray(sceneRecord.state.rootNodeIds)) return null;
+
+  const runtimeAssetByArchiveId = new Map<string, ProjectAsset>();
+  for (const asset of assetById.values()) {
+    if (asset.kind !== "source") continue;
+    const entryBytes = new Uint8Array(files[asset.path]);
+    runtimeAssetByArchiveId.set(asset.id, normalizeProjectAsset({
+      id: asset.id,
+      name: asset.fileName ?? `Imported ${asset.sourceFormat?.toUpperCase() ?? "asset"}`,
+      mediaType: asset.mediaType,
+      sourceFormat: asset.sourceFormat as ProjectAssetSourceFormat,
+      bytes: entryBytes,
+      byteLength: entryBytes.byteLength,
+      sha256: asset.sha256,
+    }));
+  }
+
+  const sourceMeshCache = new Map<string, Promise<NonNullable<WorkplaneShape["importedMesh"]>>>();
+  const derivedMeshCache = new Map<string, ReturnType<typeof decodeMeshCache>>();
+  const displayEdgeCache = new Map<string, CadDisplayEdge[]>();
+  const sourceImporter = options.sourceImporter ?? defaultSourceImporter;
+
+  const validateStateNodes = (state: LylStateV1, stateIndex: number) => {
+    const validNodes = new Map<string, LylShapeNodeV1>();
+    const rawNodesById = new Map<string, unknown>();
+    for (let nodeIndex = 0; nodeIndex < state.nodes.length; nodeIndex += 1) {
+      const rawNode = state.nodes[nodeIndex];
+      const rawNodeId = rawNode && typeof rawNode === "object" && typeof rawNode.nodeId === "string" ? rawNode.nodeId : null;
+      if (rawNodeId && !rawNodesById.has(rawNodeId)) rawNodesById.set(rawNodeId, rawNode);
+      try {
+        // Clone definition shallowly (and its paint array) so restorePaint does not mutate the parsed JSON.
+        const rawDef = rawNode && typeof rawNode === "object" && rawNode.definition && typeof rawNode.definition === "object"
+          ? { ...(rawNode.definition as Record<string, unknown>) }
+          : rawNode?.definition;
+        const clonedNode: LylShapeNodeV1 = { ...rawNode, definition: rawDef as Record<string, unknown> };
+        const { nodeId } = validateSingleShapeNode(clonedNode, state.id, stateIndex, nodeIndex, document.formatVersion, assetById, files);
+        if (validNodes.has(nodeId)) {
+          validNodes.delete(nodeId);
+          continue;
+        }
+        validNodes.set(nodeId, clonedNode);
+      } catch {
+        // Unreadable node: omitted from validNodes so any root or group depending on it is dropped cleanly.
+      }
+    }
+    return { validNodes, rawNodesById };
+  };
+
+  // Active scene: recover every readable root body; drop any unreadable root or group cleanly.
+  const { validNodes: sceneValidNodes, rawNodesById: sceneRawNodesById } = validateStateNodes(sceneRecord.state, sceneRecord.index);
+  const scenePrimaryIds = new Set<string>();
+  const sceneHistorySizes = new Map<string, number>();
+  let sceneExpandedTotal = 0;
+  const recoveredSceneShapes: WorkplaneShape[] = [];
+  const missingBodies: LylMissingBody[] = [];
+  for (const rawRootId of sceneRecord.state.rootNodeIds) {
+    if (typeof rawRootId !== "string" || !rawRootId.trim()) {
+      missingBodies.push({});
+      continue;
+    }
+    const subtree = validateRecoverableRootSubtree(rawRootId, sceneValidNodes, scenePrimaryIds, sceneHistorySizes, sceneExpandedTotal);
+    if (!subtree.ok) {
+      if (subtree.limitExceeded) return null;
+      missingBodies.push(rawMissingBodyInfo(sceneRawNodesById.get(rawRootId)));
+      continue;
+    }
+    try {
+      const shape = await restoreShapeFromNode(
+        rawRootId,
+        sceneValidNodes,
+        assetById,
+        files,
+        runtimeAssetByArchiveId,
+        sourceMeshCache,
+        derivedMeshCache,
+        displayEdgeCache,
+        sourceImporter,
+      );
+      subtree.addedPrimaryIds.forEach((id) => scenePrimaryIds.add(id));
+      sceneExpandedTotal += subtree.size;
+      recoveredSceneShapes.push(shape);
+    } catch {
+      missingBodies.push(rawMissingBodyInfo(sceneRawNodesById.get(rawRootId)));
+    }
+  }
+  // All bodies in the active scene are broken -> nothing readable to offer.
+  if (sceneRecord.state.rootNodeIds.length > 0 && recoveredSceneShapes.length === 0) return null;
+
+  const restoredStates = new Map<string, WorkplaneShape[]>();
+  const restoredNotes = new Map<string, WorkplaneNote[]>();
+  const canonicalSceneShapes = canonicalShapeList(recoveredSceneShapes);
+  restoredStates.set(document.sceneStateId, canonicalSceneShapes);
+  restoredNotes.set(document.sceneStateId, normalizeNotes(sceneRecord.state.notes));
+
+  // Restore non-active history states: a history step that needs any broken body or group is dropped cleanly as a whole.
+  const referencedHistoryStateIds = new Set<string>();
+  for (const rawEntry of document.history.entries) {
+    if (rawEntry && typeof rawEntry === "object" && typeof rawEntry.stateId === "string" && rawEntry.stateId !== document.sceneStateId) {
+      referencedHistoryStateIds.add(rawEntry.stateId);
+    }
+  }
+  for (const stateId of referencedHistoryStateIds) {
+    const record = rawStateById.get(stateId);
+    if (!record || !Array.isArray(record.state.nodes) || !Array.isArray(record.state.rootNodeIds)) continue;
+    const { validNodes } = validateStateNodes(record.state, record.index);
+    const primaryIds = new Set<string>();
+    const historySizes = new Map<string, number>();
+    let expandedTotal = 0;
+    const stateShapes: WorkplaneShape[] = [];
+    let stateOk = true;
+    for (const rawRootId of record.state.rootNodeIds) {
+      if (typeof rawRootId !== "string" || !rawRootId.trim()) {
+        stateOk = false;
+        break;
+      }
+      const subtree = validateRecoverableRootSubtree(rawRootId, validNodes, primaryIds, historySizes, expandedTotal);
+      if (!subtree.ok) {
+        if (subtree.limitExceeded) return null;
+        stateOk = false;
+        break;
+      }
+      try {
+        const shape = await restoreShapeFromNode(
+          rawRootId,
+          validNodes,
+          assetById,
+          files,
+          runtimeAssetByArchiveId,
+          sourceMeshCache,
+          derivedMeshCache,
+          displayEdgeCache,
+          sourceImporter,
+        );
+        subtree.addedPrimaryIds.forEach((id) => primaryIds.add(id));
+        expandedTotal += subtree.size;
+        stateShapes.push(shape);
+      } catch {
+        stateOk = false;
+        break;
+      }
+    }
+    if (stateOk) {
+      restoredStates.set(stateId, canonicalShapeList(stateShapes));
+      restoredNotes.set(stateId, normalizeNotes(record.state.notes));
+    }
+  }
+
+  // Rebuild history cleanly without broken steps, keeping the active scene selected.
+  const keptHistory: EditorHistoryEntry[] = [];
+  let droppedHistorySteps = 0;
+  let activeHistoryIndex = -1;
+  const originalIndex = Number.isInteger(document.history.index) ? document.history.index : -1;
+  for (let index = 0; index < document.history.entries.length; index += 1) {
+    const rawEntry = document.history.entries[index];
+    if (!rawEntry || typeof rawEntry !== "object" || typeof rawEntry.stateId !== "string") {
+      droppedHistorySteps += 1;
+      continue;
+    }
+    const stateShapes = restoredStates.get(rawEntry.stateId);
+    if (!stateShapes) {
+      droppedHistorySteps += 1;
+      continue;
+    }
+    const validIds = collectRuntimeObjectIds(stateShapes);
+    const selectedObjectIds = Array.isArray(rawEntry.selectedObjectIds)
+      ? rawEntry.selectedObjectIds.filter((id): id is string => typeof id === "string" && validIds.has(id))
+      : [];
+    const recordedAt = typeof rawEntry.recordedAt === "string" ? historyRecordedAt(rawEntry.recordedAt) : undefined;
+    keptHistory.push(withHistoryPlateChange(
+      editorHistoryEntry(stateShapes, selectedObjectIds, restoredNotes.get(rawEntry.stateId) ?? [], rawEntry.workplane, recordedAt),
+      normalizeHistoryPlateChange(rawEntry.plates),
+    ));
+    if (index === originalIndex && rawEntry.stateId === document.sceneStateId) {
+      activeHistoryIndex = keptHistory.length - 1;
+    } else if (activeHistoryIndex < 0 && rawEntry.stateId === document.sceneStateId) {
+      activeHistoryIndex = keptHistory.length - 1;
+    }
+  }
+  const placementWorkplane = normalizePlacementWorkplane(document.editor.placementWorkplane, document.editor.placementElevation);
+  if (activeHistoryIndex < 0) {
+    keptHistory.push(editorHistoryEntry(canonicalSceneShapes, [], restoredNotes.get(document.sceneStateId) ?? [], placementWorkplane));
+    activeHistoryIndex = keptHistory.length - 1;
+  }
+  if (canonicalSceneShapes.length === 0 && missingBodies.length === 0 && droppedHistorySteps === 0 && droppedAttachments === 0) return null;
+
+  const hydrated = hydrateEditorHistoryState(canonicalSceneShapes, keptHistory, activeHistoryIndex, "unlimited", restoredNotes.get(document.sceneStateId) ?? [], placementWorkplane);
+  const restoredView = normalizeDesignView(document.editor.view);
+  const restoredSavedViews = normalizeSavedViews(document.editor.savedViews);
+  const restoredSelectionSets = normalizeSelectionSets(document.editor.selectionSets);
+  const restoredDrawingInfo = normalizeDesignDrawingInfo(document.editor.drawingInfo);
+  const restoredPresentationText = normalizePresentationText(document.editor.presentationText);
+  const restoredCornerRulers = normalizeSavedCornerRulers(document.editor.cornerRulers);
+  const restoredTape = normalizeSavedTape(document.editor.tapeMeasurements);
+  const attachments: ProjectAttachment[] = keptAttachmentRecords.map((record) => {
+    const asset = assetById.get(record.assetId) as LylAssetRecordV1;
+    const entryBytes = new Uint8Array(files[asset.path]);
+    return { id: record.id, name: record.fileName, mediaType: asset.mediaType, bytes: entryBytes, byteLength: entryBytes.byteLength, sha256: asset.sha256 };
+  });
+  // Only retain source assets referenced by surviving shapes so broken/unused assets do not bloat the copy.
+  const usedSourceAssetIds = new Set<string>();
+  const collectUsedSources = (shapes: readonly WorkplaneShape[]) => {
+    for (const shape of shapes) {
+      if (shape.importedMesh?.assetId) usedSourceAssetIds.add(shape.importedMesh.assetId);
+      if (shape.groupedShapes) collectUsedSources(shape.groupedShapes);
+      shape.edgeTreatmentHistory?.forEach((entry) => collectUsedSources([entry.before]));
+    }
+  };
+  hydrated.entries.forEach((entry) => collectUsedSources(entry.shapes));
+  const keptAssets = [...runtimeAssetByArchiveId.values()].filter((asset) => usedSourceAssetIds.has(asset.id));
+
+  const savedWith = document.createdWithVersion;
+  const restored: LylRestoredProject = {
+    sourceProjectId: undefined,
+    projectName: document.metadata.projectName,
+    ...(normalizeDesignDescription(document.metadata.description) ? { description: normalizeDesignDescription(document.metadata.description) } : {}),
+    createdAt,
+    modifiedAt,
+    shapes: hydrated.entries[hydrated.index]?.shapes ?? canonicalSceneShapes,
+    notes: hydrated.entries[hydrated.index]?.notes ?? restoredNotes.get(document.sceneStateId) ?? [],
+    history: hydrated.entries,
+    historyIndex: hydrated.index,
+    assets: keptAssets,
+    ...(attachments.length > 0 ? { attachments } : {}),
+    workspace: normalizeWorkspaceSettings(document.editor.workspace),
+    snapGrid: normalizeSnapGrid(document.editor.snapGrid),
+    placementElevation: document.editor.placementElevation,
+    placementWorkplane,
+    sketchPlacementWorkplane: normalizePlacementWorkplane(document.editor.sketchPlacementWorkplane),
+    ...(restoredView ? { view: restoredView } : {}),
+    ...(restoredSavedViews ? { savedViews: restoredSavedViews } : {}),
+    ...(restoredSelectionSets ? { selectionSets: restoredSelectionSets } : {}),
+    ...(restoredDrawingInfo ? { drawingInfo: restoredDrawingInfo } : {}),
+    ...(restoredPresentationText ? { presentationText: restoredPresentationText } : {}),
+    ...(restoredCornerRulers ? { cornerRulers: restoredCornerRulers } : {}),
+    ...(restoredTape ? { tapeMeasurements: restoredTape } : {}),
+    ...(document.formatVersion < LYL_FORMAT_VERSION ? { migratedFromVersion: document.formatVersion } : {}),
+    ...(isNewerLayerlingVersion(savedWith, LYL_CREATED_WITH_VERSION) ? { savedWithNewerVersion: savedWith } : {}),
+  };
+  if (shapesNeedVasePatternMaps(restored.shapes) || historyNeedsVasePatternMaps(restored.history)) {
+    await ensureVasePatternMaps();
+  }
+  return { project: restored, missingBodies, droppedHistorySteps, droppedAttachments };
 }

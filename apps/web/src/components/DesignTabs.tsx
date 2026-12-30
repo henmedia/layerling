@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type ButtonHTMLAttributes, type ReactNode } from "react";
 import { Archive, ShieldAlert, ShieldCheck } from "lucide-react";
 import { GuideHelpLink } from "@/components/GuideHelpLink";
-import { t } from "@/lib/i18n";
+import { t, tPlural } from "@/lib/i18n";
 import { escapeWasHandled, markEscapeHandled } from "@/lib/escapeHandled";
 import { modalHoldsKeys } from "@/lib/editorKeyTargets";
 import type { BackupNoteState } from "@/lib/backupState";
@@ -161,7 +161,7 @@ export function BrowserBackupNote({ state, when, urgency = "changed", days = 0, 
     ? t("storageNotice.chooseFolder")
     : loud
     ? state.kind === "never"
-      ? t("storageNotice.urgentNever", { count })
+      ? tPlural(count, "storageNotice.urgentNeverOne", "storageNotice.urgentNever")
       : t(urgency === "urgent" ? "storageNotice.urgentDays" : "storageNotice.overdue", { days, names })
     : state.kind === "never"
       ? t("storageNotice.line", { button })

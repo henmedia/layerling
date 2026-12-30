@@ -105,6 +105,7 @@ Was das Papier nicht zeigt, sind die Abweichungen deines 3D-Druckers: Der Kunsts
 - **{{ui:printCheck.contact.title}}**: ein Teil auf der Platte, dessen erste Schicht für seine Höhe sehr klein ist, etwa eine Kugel oder ein Kegel auf der Spitze. Es kann sich beim Drucken lösen. Gewarnt wird unter 0,5 mm² Standfläche, 0,1 mm über der Platte gemessen, je Millimeter Höhe: Eine Kugel liegt immer darunter, ein Würfel von 10 mm hat 10.
 - **{{ui:printCheck.overhang.title}}**: dieselben Zahlen wie bei **Überhänge zeigen**, mit dem dort eingestellten Winkel.
 - **{{ui:printCheck.openMesh.title}}**: ein importiertes Netz mit offenen Kanten oder mit Kanten, an denen drei oder mehr Flächen hängen. Bei so einem Netz muss der Slicer raten, wo innen ist.
+  Sind die Öffnungen klein oder kleine ebene Lücken, schließt {{ui:printCheck.openMesh.closeHoles}} sie in einem Rückgängig-Schritt und prüft danach, dass das Netz geschlossen ist; große Öffnungen bleiben offen.
 
 ![Eine Schale, deren rechte Wand nur 0,6 mm dick ist: Druck prüfen malt sie rot an und nennt sie im Fenster.](shot:print-check)
 
