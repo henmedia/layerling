@@ -85,6 +85,7 @@ import { displayY, insideZ } from "@/lib/displayAxes";
 import { axisLockForKey, lockSketchPoint, toggleAxisLock, type AxisLock } from "@/lib/axisLock";
 import { addSketchSelectionGroup, clampNudge, constrainToAxis, sketchAltDragCopies, sketchSegmentDragPointIds, sketchSelectedPointIds, sketchSelectedSegmentIds, sketchSelectionMoveImages, sketchSelectionMovePointIds, toggleSketchSelectionGroup, withMovedSketchParts, type SketchImagePlace, type SketchSelectableEntity, type SketchSelection } from "@/lib/sketchSelection";
 import { closedPathAt, closedPathRegions, cubicPoint, curveControls, isInsideEdges, orderedPaths, pathEdges, type DisplayPath, type PlaneEdge } from "@/lib/sketchPaths";
+import { orderedCadSketchPaths } from "@/lib/sketchCadProfile";
 import { capturePointer } from "@/lib/pointerCapture";
 import { pointerReach } from "@/lib/pointerReach";
 import { isSecondPress, type Press } from "@/lib/pressFollowUp";
@@ -1451,7 +1452,7 @@ export function SketchWorkspace({
     return images;
   }, [displayProfile.images, keyNudge, pointerAction, profile.images]);
   const pointById = useMemo(() => new Map(displayProfile.points.map((point) => [point.id, point])), [displayProfile.points]);
-  const paths = useMemo(() => orderedPaths(displayProfile), [displayProfile]);
+  const paths = useMemo(() => orderedCadSketchPaths(displayProfile), [displayProfile]);
   // Which outlines are bodies and which their holes changes with the lines only, not with the pointer.
   const fillRegions = useMemo(() => closedPathRegions(paths), [paths]);
   const closedEdges = useMemo(() => pathEdges(paths.filter((path) => path.closed)), [paths]);

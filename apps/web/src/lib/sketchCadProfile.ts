@@ -15,8 +15,7 @@ const EMPTY_SIDE = 1e-4;
  * the outline stays closed and the kernel is never asked for an edge it cannot make (it answered
  * "makeLineEdge: construction failed").
  */
-function withoutEmptySides(profile: SketchProfile): SketchProfile {
-  const pointById = new Map(profile.points.map((point) => [point.id, point]));
+function withoutEmptySides(profile: SketchProfile, pointById = sketchPointsById(profile)): SketchProfile {
   const mergedInto = new Map<string, string>();
   const kept = (id: string) => {
     let at = id;
@@ -354,26 +353,54 @@ function splitNonNestedPinchedPaths(profile: SketchProfile, plain: OrderedCadSke
 }
 
 export function orderedCadSketchPaths(drawn: SketchProfile): OrderedCadSketchPath[] {
-  const profile = withoutEmptySides(drawn);
+  const drawnPoints = sketchPointsById(drawn);
+  const profile = withoutEmptySides(drawn, drawnPoints);
+  const pointById = profile === drawn ? drawnPoints : sketchPointsById(profile);
   // Where the plain walk loses nothing - outlines pushed over each other, say - it stays as it always was,
   // splitting only non-nested pinched walks (figure-8, bow-tie) at even depth.
-  const plain = walkSketchPaths(profile, profile.segments);
+  const plain = walkSketchPaths(profile, profile.segments, pointById);
   if (takesEverySide(plain)) return splitNonNestedPinchedPaths(profile, plain);
-  const sides = outlineSides(profile);
+  const sides = profile.segments.filter((segment) => !isConstructionSegment(segment) && segment.startId !== segment.endId && pointById.has(segment.startId) && pointById.has(segment.endId));
   const degree = new Map<string, number>();
-  for (const side of sides) for (const end of [side.startId, side.endId]) degree.set(end, (degree.get(end) ?? 0) + 1);
-  if (![...degree.values()].some((count) => count > 2)) return plain;
+  let hasJunction = false;
+  for (const side of sides) {
+    const startCount = (degree.get(side.startId) ?? 0) + 1;
+    degree.set(side.startId, startCount);
+    const endCount = (degree.get(side.endId) ?? 0) + 1;
+    degree.set(side.endId, endCount);
+    if (startCount > 2 || endCount > 2) hasJunction = true;
+  }
+  if (!hasJunction) return plain;
   // With junctions each plain ring is walked on its own, so an end that sticks out or a second ring at a shared point
   // does not lead the walk astray; whatever is left is walked as before.
   const { loops } = sketchJunctions(sides);
-  const inLoop = new Set(loops.flat());
-  // Each ring is walked on its own; the points are looked up once for all of them, not again for every ring.
-  const pointById = sketchPointsById(profile);
-  const rings = loops.flatMap((loop) => {
-    const own = new Set(loop);
-    return walkSketchPaths(profile, profile.segments.filter((segment) => own.has(segment.id)), pointById);
-  });
-  return [...rings, ...walkSketchPaths(profile, profile.segments.filter((segment) => !inLoop.has(segment.id)), pointById)];
+  // Partition segments into each loop's bucket in one pass (preserving profile.segments order), falling back to
+  // per-loop filtering only if two distinct loops ever share a duplicate segment id.
+  const loopIndex = new Map<string, number>();
+  let duplicateIdAcrossLoops = false;
+  for (let index = 0; index < loops.length; index += 1) {
+    for (const id of loops[index]) {
+      if (loopIndex.has(id) && loopIndex.get(id) !== index) duplicateIdAcrossLoops = true;
+      else loopIndex.set(id, index);
+    }
+  }
+  if (duplicateIdAcrossLoops) {
+    const inLoop = new Set(loops.flat());
+    const rings = loops.flatMap((loop) => {
+      const own = new Set(loop);
+      return walkSketchPaths(profile, profile.segments.filter((segment) => own.has(segment.id)), pointById);
+    });
+    return [...rings, ...walkSketchPaths(profile, profile.segments.filter((segment) => !inLoop.has(segment.id)), pointById)];
+  }
+  const buckets: SketchSegment[][] = loops.map(() => []);
+  const rest: SketchSegment[] = [];
+  for (const segment of profile.segments) {
+    const index = loopIndex.get(segment.id);
+    if (index !== undefined) buckets[index].push(segment);
+    else rest.push(segment);
+  }
+  const rings = buckets.flatMap((bucket) => walkSketchPaths(profile, bucket, pointById));
+  return [...rings, ...walkSketchPaths(profile, rest, pointById)];
 }
 
 function sketchPointsById(profile: SketchProfile) {
