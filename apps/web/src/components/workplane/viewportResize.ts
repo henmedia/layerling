@@ -736,12 +736,19 @@ export function patchWithResizeAnchor(
   const width = Math.max(MIN_SHAPE_SIZE, draftFrame?.width ?? patch.width ?? shapeWidth(shape));
   const depth = Math.max(MIN_SHAPE_SIZE, draftFrame?.depth ?? patch.depth ?? shapeDepth(shape));
   const center = resizeCenterFromAnchor(frame, resizeAnchorPointForFrame(frame, signs), signs, width, depth);
-  return patchWithPreservedWorldBottom(shape, {
+  const anchored = {
     ...patch,
     x: cleanNearZero(center.x, 0.0005),
     z: cleanNearZero(center.z, 0.0005),
-    elevation: cleanNearZero(center.y - shape.height / 2, 0.0005),
-  });
+    elevation: cleanNearZero(center.y - draftShape.height / 2, 0.0005),
+  };
+  // A turned body resized along its own width or depth from a clicked handle keeps the opposite face anchored in 3D,
+  // just as dragging that handle does (and as height does above); preserving world-Y bottom would lift or drop it off
+  // a sloped workplane and pull the anchored face away.
+  if (shapeIsTurned(shape) && Math.abs(draftShape.height - shape.height) <= 1e-6) {
+    return anchored;
+  }
+  return patchWithPreservedWorldBottom(shape, anchored);
 }
 
 /**
