@@ -5469,8 +5469,23 @@ function lidForStandingSolid(runtime: ManifoldToplevel, body: ManifoldSolid, giv
     if (stackTop) options.topEdge = "square";
     let flareHeight = 0;
     let lidTop = top + options.thickness;
+    let stackOpening = opening;
+    if (stackTop && options.type === "plug" && hasOpening) {
+      const low = top - options.depth;
+      const steps = Math.max(1, Math.min(LEAN_MAX_STEPS, Math.ceil((rim - low) / LEAN_STEP)));
+      let free = opening;
+      for (let index = 1; index <= steps; index += 1) {
+        const z = rim - ((rim - low) * index) / steps;
+        const cut = keep(created, up.slice(z));
+        const open = keep(created, filled(runtime, cut, created).subtract(cut));
+        free = keep(created, free.intersect(open));
+      }
+      if (keep(created, opening.subtract(keep(created, free.offset(LEAN_MIN, "Round", 2, 48)))).area() > 1e-3) {
+        stackOpening = free;
+      }
+    }
     if (stackTop && options.type === "plug") {
-      const lip = keep(created, opening.offset(-options.gap, "Round", 2, 48));
+      const lip = keep(created, stackOpening.offset(-options.gap, "Round", 2, 48));
       if (lip.area() < MIN_OPENING_AREA) return { error: { code: "tooSmall" } };
       // Grown with mitred corners, so a square corner is reached when the sides are, not a wall's width later.
       while (keep(created, outline.subtract(keep(created, lip.offset(flareHeight, "Miter", 2, 48)))).area() > 1e-3) {
@@ -5554,6 +5569,29 @@ function lidForStandingSolid(runtime: ManifoldToplevel, body: ManifoldSolid, giv
     const cornerKnuckles = plan && style === "flush" && !options.hingeEndPlugs ? cornerKnucklePlan(turnedOutline, plan.segments, plan.axisY, plan.bodyHole, options.hingeGap) : null;
     const pivot = options.hinge && style === "pivot" ? pivotPlan(turnedOutline, turnedOpening, options, top, box.min[2]) : null;
     if (pivot && "error" in pivot) return { error: pivot.error };
+    let pivotWiden = false;
+    let pivotLowOpen: CrossSection | null = null;
+    if (pivot) {
+      // A pivot lid sits inside the opening down to top - thickness (and its bar to axisZ - radius): if the opening
+      // narrows below the rim past the gap, the plate or bar would jam into the wall.
+      const plateLow = Math.max(box.min[2] + 0.05, Math.min(top - options.thickness, pivot.axisZ - pivot.radius));
+      const checkSteps = Math.max(2, Math.ceil((rim - plateLow) / 0.5));
+      const plateInset = keep(created, opening.offset(-(options.gap - 0.02), "Round", 2, 48));
+      for (let i = 1; i <= checkSteps; i += 1) {
+        const z = rim - ((rim - plateLow) * i) / checkSteps;
+        const cut = keep(created, up.slice(z));
+        const open = keep(created, filled(runtime, cut, created).subtract(cut));
+        if (keep(created, plateInset.subtract(open)).area() > 0.05) return { error: { code: "pivotNoSides" } };
+      }
+      // On an outward-leaning wall the opening widens below the rim, so the pivot ledge must reach outward into the wall.
+      const ledgeLow = Math.max(box.min[2] + 0.05, top - options.thickness - PIVOT_LEDGE);
+      const cutLedge = keep(created, up.slice(ledgeLow));
+      const openLedge = keep(created, filled(runtime, cutLedge, created).subtract(cutLedge));
+      if (keep(created, openLedge.subtract(keep(created, opening.offset(0.05, "Round", 2, 48)))).area() > 0.05) {
+        pivotWiden = true;
+        pivotLowOpen = openLedge;
+      }
+    }
 
     // The magnets: a pocket in each corner with a wall round it, and a post where the body's wall cannot hold that.
     // Screws in the corners (Discussion #1938) go the same way: the pocket is the hole for the insert or the screw, the
@@ -5880,7 +5918,7 @@ function lidForStandingSolid(runtime: ManifoldToplevel, body: ManifoldSolid, giv
     } else if (options.type === "flat") {
       parts.push(prism(outline, top, top + options.thickness));
     } else if (stackTop && options.type === "plug") {
-      const lip = keep(created, opening.offset(-options.gap, "Round", 2, 48));
+      const lip = keep(created, stackOpening.offset(-options.gap, "Round", 2, 48));
       parts.push(stackFoot(lip));
       parts.push(slope(lip, top, outline, top + flareHeight));
       parts.push(prism(outline, top + flareHeight, top + flareHeight + options.thickness));
@@ -6160,14 +6198,27 @@ function lidForStandingSolid(runtime: ManifoldToplevel, body: ManifoldSolid, giv
       const pinHole = (from: number, to: number, radius: number, tip: 1 | -1) => (options.hingeTeardrop ? teardropAlong(from, to, radius, tip, pivot.radius - TEARDROP_WALL, pivot.axisY, pivot.axisZ) : along(from, to, radius, pivot.axisY, pivot.axisZ));
       const barHoles = unionOf([pinHole(pivot.barFrom - 1, pivot.barFrom + pivot.depth, pivot.lidHole, -1), pinHole(pivot.barTo - pivot.depth, pivot.barTo + 1, pivot.lidHole, -1)]);
       made = keep(created, keep(created, keep(created, made.subtract(unturned(back))).add(unturned(bar))).subtract(unturned(barHoles)));
-      bodyCuts = unturned(unionOf([pinHole(pivot.outer[0] - 1, pivot.inner[0] + 0.5, pivot.bodyHole, 1), pinHole(pivot.inner[1] - 0.5, pivot.outer[1] + 1, pivot.bodyHole, 1)]));
+      let pivotOuterLeft = pivot.outer[0];
+      let pivotOuterRight = pivot.outer[1];
+      if (pivotWiden) {
+        const atAxis = acrossAt(turnedPolygons(filled(runtime, keep(created, up.slice(Math.max(box.min[2] + 0.05, pivot.axisZ))), created).toPolygons() as Point[][], turn), pivot.axisY);
+        if (atAxis) {
+          pivotOuterLeft = Math.min(pivotOuterLeft, atAxis[0]);
+          pivotOuterRight = Math.max(pivotOuterRight, atAxis[1]);
+        }
+      }
+      bodyCuts = unturned(unionOf([pinHole(pivotOuterLeft - 1, pivot.inner[0] + 0.5, pivot.bodyHole, 1), pinHole(pivot.inner[1] - 0.5, pivotOuterRight + 1, pivot.bodyHole, 1)]));
       // The ledge, in three steps of a third of its width each, kept clear of the bar's turn at the back.
       const ledgeTop = top - options.thickness;
       const steps: ManifoldSolid[] = [];
       for (let step = 0; step < 3; step += 1) {
         const width = PIVOT_LEDGE * (3 - step) / 3;
-        const ring = keep(created, opening.subtract(keep(created, opening.offset(-width, "Miter", 2, 48))));
-        steps.push(prism(ring, ledgeTop - PIVOT_LEDGE * (step + 1) / 3, ledgeTop - PIVOT_LEDGE * step / 3));
+        const stepLow = ledgeTop - PIVOT_LEDGE * (step + 1) / 3;
+        const ringOuter = pivotWiden && pivotLowOpen
+          ? keep(created, keep(created, pivotLowOpen.offset(0.4, "Miter", 2, 48)).intersect(filled(runtime, keep(created, up.slice(Math.max(box.min[2] + 0.05, stepLow))), created)))
+          : opening;
+        const ring = keep(created, ringOuter.subtract(keep(created, opening.offset(-width, "Miter", 2, 48))));
+        steps.push(prism(ring, stepLow, ledgeTop - PIVOT_LEDGE * step / 3));
       }
       const barRoom = keep(created, keep(created, runtime.Manifold.cube([pivot.outer[1] - pivot.outer[0] + 20, 100, top - box.min[2] + 20])).translate([pivot.outer[0] - 10, pivot.axisY - pivot.radius - options.hingeGap, box.min[2] - 10]));
       bodyKnuckles = keep(created, unionOf(steps).subtract(unturned(barRoom)));
@@ -6929,6 +6980,26 @@ function lidForStandingSolid(runtime: ManifoldToplevel, body: ManifoldSolid, giv
       // millimetre narrower at a time until NOTCH_APART of wall is left between them; at twice NOTCH_RADIUS wide and
       // still too close, they are refused.
       const turns = notchTurns(options).map((extra) => handleTurn + extra);
+      // Below a rounded, chamfered, or leaning outer rim, a cap's finger notch sits at `edge` (`top - depth`): use the
+      // body's outer contour there so the notch opens to the outside instead of cutting inside the wall.
+      let notchOutline = outline;
+      let notchOpening = hasOpening ? opening : null;
+      if (edge < top) {
+        const edgeCut = keep(created, up.slice(edge));
+        const atEdge = filled(runtime, edgeCut, created);
+        const lowZ = Math.max(box.min[2] + 0.05, edge - NOTCH_RADIUS);
+        const lowCut = keep(created, up.slice(lowZ));
+        const atLow = filled(runtime, lowCut, created);
+        const wider = keep(created, atEdge.add(atLow));
+        if (keep(created, wider.subtract(keep(created, outline.offset(LEAN_MIN, "Round", 2, 48)))).area() > 1e-3 || keep(created, outline.subtract(keep(created, atEdge.offset(LEAN_MIN, "Round", 2, 48)))).area() > 1e-3) {
+          notchOutline = wider;
+          if (hasOpening) {
+            const openEdge = keep(created, atEdge.subtract(edgeCut));
+            const openLow = keep(created, atLow.subtract(lowCut));
+            notchOpening = keep(created, openEdge.add(openLow));
+          }
+        }
+      }
       let widest = NOTCH_WIDTH;
       let solids: ManifoldSolid[] = [];
       let areas: CrossSection[] = [];
@@ -6938,7 +7009,7 @@ function lidForStandingSolid(runtime: ManifoldToplevel, body: ManifoldSolid, giv
         const walls: CrossSection[] = [];
         let width = 0;
         for (const notchTurn of turns) {
-          const cut = fingerNotch(runtime, keep(created, outline.rotate(notchTurn)), hasOpening ? keep(created, opening.rotate(notchTurn)) : null, edge, edge >= top, widest, created);
+          const cut = fingerNotch(runtime, keep(created, notchOutline.rotate(notchTurn)), notchOpening ? keep(created, notchOpening.rotate(notchTurn)) : null, edge, edge >= top, widest, created);
           if ("error" in cut) return { error: cut.error };
           solids.push(notchTurn ? keep(created, cut.solid.rotate([0, 0, -notchTurn])) : cut.solid);
           areas.push(notchTurn ? keep(created, cut.area.rotate(-notchTurn)) : cut.area);
