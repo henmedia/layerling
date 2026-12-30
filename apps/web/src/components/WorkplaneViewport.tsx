@@ -786,7 +786,7 @@ function scaledWithKeptProportions(
   if (Math.abs(factor - 1) < 1e-6) return patch;
   // A parametric egg scales its own width and height equally (preserving ratio across halves gap/neck and stopping at limits),
   // matching handle drags, inspector eggWidth/eggHeight fields, and scale_objects.
-  if (isParametricEgg(shape)) {
+  if (isParametricEgg(shape) && axis) {
     const now = eggSize(shape);
     const asked = eggFromSize(shape, { [axis]: after });
     const ownScale = axis === "height" ? asked.eggHeight / Math.max(MIN_SHAPE_SIZE, now.height) : asked.eggWidth / Math.max(MIN_SHAPE_SIZE, now.width);
