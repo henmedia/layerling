@@ -23,10 +23,12 @@ import type { WorkplaneShape } from "@/types/layerling";
 const STRETCH_TOLERANCE = 1e-6;
 
 /**
- * Relative tolerance for treating a round body's cross-section or its resize across the axis as equal
- * in both directions (0.1% absorbs rounded size-field entries while rejecting any oval stretch).
+ * Relative tolerance for treating a round body's resize across the axis as equal in both directions,
+ * the same 1% as `isRoundCrossSection`. A group with a thread standing out of it is not exactly square
+ * (the helix reaches 25.78 by 25.83 mm), so the same size typed into width and depth stretches the body
+ * inside by about 0.2% more one way than the other; an oval stretch is far past 1%.
  */
-const UNIFORM_CROSS_SECTION_TOLERANCE = 1e-3;
+const UNIFORM_CROSS_SECTION_TOLERANCE = 1e-2;
 
 /**
  * Maximum angle deviation (in cos(angle) from 1) for two parts to count as sharing an axis (~0.8 deg),
@@ -124,7 +126,8 @@ function companionFromPart(before: WorkplaneShape, after: WorkplaneShape | undef
   if (Math.abs(scale - 1) <= STRETCH_TOLERANCE) return null;
 
   const walls: CompanionWall[] = [];
-  if (before.kind === "cylinder") {
+  // A cylinder given a width and a depth that differ a hair comes out of a resize as an ellipse.
+  if (before.kind === "cylinder" || before.kind === "ellipse") {
     if (!isRoundCrossSection(w0, d0)) return null;
     walls.push({ kind: "constant", radius: (w0 + d0) / 4, scale });
   } else if (before.kind === "tube" || before.kind === "ring") {
