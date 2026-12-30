@@ -2660,6 +2660,7 @@ export const MESSAGES_PL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "status.holePatternCreated.few": "Utworzono wzór otworów: {count} otwory, zgrupowane z bryłą",
   "status.holePatternCreatedPieces": "Wzór utworzony: {count} elementów, zgrupowanych z bryłą",
   "status.holePatternCreatedPieces.many": "Wzór utworzony: {count} elementów, zgrupowanych z bryłą",
+  "status.holePatternCreatedPieces.one": "Wzór utworzony: {count} element, zgrupowany z bryłą",
   "status.holePatternCreatedPieces.few": "Wzór utworzony: {count} elementy, zgrupowane z bryłą",
   "faceTool.title": "Ściana",
   "faceTool.subtitle": "Wyciągnij płaską ścianę na zewnątrz lub do środka",
