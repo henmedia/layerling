@@ -3,10 +3,14 @@ import { act, createElement, useState } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { PenHoverTips } from "@/components/PenHoverTips";
+import { EdgeModifierSlider } from "@/components/workplane/EdgeModifierPanel";
+import { SplitPanel } from "@/components/workplane/SplitPanel";
 import { ensureFocusedFieldVisible, installKeyboardViewportGuard, visualKeyboardInset } from "@/lib/keyboardViewport";
 import { installRangeTouch, rangeThumbX } from "@/lib/rangeTouch";
 import { settingHintProps } from "@/lib/settingHelpCard";
+import { SPLIT_CONNECTOR_DEFAULTS } from "@/lib/splitConnectors";
 import { useStepHold } from "@/lib/useStepHold";
+import { DEFAULT_WORKPLANE_WORKSPACE } from "@/lib/workplaneSettings";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -321,5 +325,55 @@ describe("Audit gp48-20: tablet and pen interactions", () => {
       delete document.documentElement.dataset.keyboardOpen;
       document.documentElement.style.removeProperty("--keyboard-inset");
     }
+  });
+
+  it("uses inputMode='text' for signed SplitPanel fields and inch EdgeModifierSlider fields so iOS/iPadOS keyboards show minus and slash", () => {
+    const c = mount(createElement(SplitPanel, {
+      axis: "z",
+      rotation: [0, 0],
+      position: 0,
+      facePosition: 0,
+      min: -20,
+      max: 20,
+      targetCount: 1,
+      workspace: { ...DEFAULT_WORKPLANE_WORKSPACE, showFieldStepButtons: true },
+      busy: false,
+      error: null,
+      picking: false,
+      connectors: SPLIT_CONNECTOR_DEFAULTS,
+      connectorPreview: { kind: "none" },
+      onPickToggle: vi.fn(),
+      onAxisChange: vi.fn(),
+      onAlignToWorkplane: vi.fn(),
+      onRotationChange: vi.fn(),
+      onPositionChange: vi.fn(),
+      onConnectorsChange: vi.fn(),
+      onApply: vi.fn(),
+      onCancel: vi.fn(),
+    }));
+    const posInput = c.querySelector<HTMLInputElement>('.split-position-control .split-position-value input[type="text"]')!;
+    const faceInput = c.querySelector<HTMLInputElement>('.split-position-face input[type="text"]')!;
+    const rotInputs = Array.from(c.querySelectorAll<HTMLInputElement>('.split-rotation-control input[type="text"]'));
+    expect(posInput.inputMode).toBe("text");
+    expect(faceInput.inputMode).toBe("text");
+    expect(rotInputs.length).toBeGreaterThanOrEqual(2);
+    for (const rot of rotInputs) expect(rot.inputMode).toBe("text");
+
+    act(() => root?.unmount());
+    host?.remove();
+    root = null;
+    host = null;
+
+    const c2 = mount(createElement(EdgeModifierSlider, {
+      label: "Depth",
+      value: 5,
+      min: 0.5,
+      max: 20,
+      step: 0.1,
+      length: true,
+      workspace: { ...DEFAULT_WORKPLANE_WORKSPACE, units: "Imperial", scale: "1:1 (inches)", inchFormat: "fraction" },
+      onChange: vi.fn(),
+    }));
+    expect(c2.querySelector<HTMLInputElement>('input[type="text"]')!.inputMode).toBe("text");
   });
 });

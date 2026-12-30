@@ -246,7 +246,7 @@ function SplitFaceOffsetField({ value, unit, workspace, step, disabled, onCommit
       <span className="split-position-value">
         <input
           type="text"
-          inputMode="decimal"
+          inputMode="text"
           value={editing ? draft : formatted}
           aria-label={t("split.fromFaceAria")}
           title={t("split.fromFaceHint")}
@@ -642,7 +642,7 @@ export function SplitPanel({
                 <input
                   ref={positionInputRef}
                   type="text"
-                  inputMode="decimal"
+                  inputMode={unit === "in" || displayMin < 0 ? "text" : "decimal"}
                   value={positionEditing ? positionDraft : formattedPosition}
                   aria-label={t("split.positionAria")}
                   aria-describedby="split-position-unit"
@@ -1458,7 +1458,7 @@ function SplitRotationControl({
       <input
         ref={inputRef}
         type="text"
-        inputMode="decimal"
+        inputMode="text"
         value={editing ? draft : formatted}
         aria-label={t("split.rotationAria", { axis: axisLabel })}
         aria-describedby={unitId}

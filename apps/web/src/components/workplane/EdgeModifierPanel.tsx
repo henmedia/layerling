@@ -380,7 +380,7 @@ export function EdgeModifierSlider({
         type="text"
         value={editing ? draft : formatSliderValue(controlValue, workspace.accuracy, controlStep, shownDecimals)}
         aria-description={hintText || undefined}
-        inputMode={controlMin < 0 ? "text" : "decimal"}
+        inputMode={controlMin < 0 || (length && unitLabel === "in") ? "text" : "decimal"}
         disabled={disabled}
         onFocus={(event) => {
           wheelShownRef.current = null;

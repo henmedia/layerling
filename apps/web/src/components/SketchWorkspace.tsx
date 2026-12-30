@@ -6389,7 +6389,7 @@ export function SketchImageRange({
       ref={inputRef}
       className="sketch-image-number-input"
       type="text"
-      inputMode={min < 0 ? "text" : "decimal"}
+      inputMode={min < 0 || (isLength && displayUnit === "in") ? "text" : "decimal"}
       onFocus={(event) => {
         cancelledRef.current = false;
         editedRef.current = false;

@@ -13500,7 +13500,7 @@ export function WorkplaneViewport({
                     <input
                       ref={sectionOffsetInputRef}
                       type="text"
-                      inputMode="decimal"
+                      inputMode={lengthDisplayUnit(workspace).label === "in" || sectionMinDisplay < 0 ? "text" : "decimal"}
                       className="section-number-input"
                       value={sectionOffsetDraft ?? String(shown)}
                       onFocus={(e) => {
