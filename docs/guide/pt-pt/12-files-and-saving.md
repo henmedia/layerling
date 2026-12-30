@@ -98,7 +98,7 @@ Clica em {{ui:editor.export}} ou prime [[Ctrl]]+[[E]].
 
 Se a janela tapar alguma coisa, arrasta-a pela barra de título para outro local; as janelas Importar e Anexos movem-se da mesma forma. Um duplo clique na barra de título volta a colocá-la no sítio.
 
-![A janela de exportação com os formatos STL, 3MF, OBJ, STEP, SVG, DXF, PNG, LYL e 2D.](shot:export-panel)
+![A janela de exportação com os formatos LYL, STL, 3MF, OBJ, STEP, SVG, DXF, PNG e 2D.](shot:export-panel)
 
 No topo está o nome do ficheiro e, por baixo, escolhes o formato. O nome sugerido é o do projeto; quando escolhes uma base de impressão com nome próprio, é o nome dessa base; quando exportas apenas um corpo de entre vários e este tem nome próprio, é usado o nome desse corpo. Se algo estiver selecionado, apenas a seleção é exportada; caso contrário, exporta-se todo o projeto. Se a seleção deixar de fora peças visíveis, uma nota na janela avisa-te claramente disso, e {{ui:export.selectAll}} seleciona tudo o que está visível com um clique. Assim que o ficheiro é gravado, a janela fecha-se sozinha; se a exportação falhar, mantém-se aberta com a mensagem.
 

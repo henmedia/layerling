@@ -98,7 +98,7 @@ Klik op {{ui:editor.export}} of druk op [[Ctrl]]+[[E]].
 
 Zit het venster iets in de weg, sleep het dan aan de titelbalk naar een andere plek; de vensters Importeren en Bijlagen verplaats je op dezelfde manier. Een dubbelklik op de titelbalk zet het terug.
 
-![Het exportvenster met de formaten STL, 3MF, OBJ, STEP, SVG, DXF, PNG, LYL en 2D.](shot:export-panel)
+![Het exportvenster met de formaten LYL, STL, 3MF, OBJ, STEP, SVG, DXF, PNG en 2D.](shot:export-panel)
 
 Bovenaan staat de bestandsnaam, daaronder kies je het formaat. De voorgestelde naam is die van het ontwerp; is één benoemde bouwplaat gekozen, dan is het de naam van die plaat; wordt van meerdere lichamen er één met een eigen naam geëxporteerd, dan is het de naam van dat lichaam. Is er iets geselecteerd, dan wordt alleen de selectie geëxporteerd, anders het hele ontwerp. Laat de selectie zichtbare delen weg, dan zegt een melding in het venster dat duidelijk, en {{ui:export.selectAll}} selecteert met één klik alles wat zichtbaar is. Zodra het bestand is geschreven, sluit het venster vanzelf; mislukt de export, dan blijft het open met de melding.
 

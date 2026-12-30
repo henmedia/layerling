@@ -98,7 +98,7 @@ Fai clic su {{ui:editor.export}} oppure premi [[Ctrl]]+[[E]].
 
 Se la finestra copre qualcosa, trascinala dalla barra del titolo in un altro punto; le finestre Importa e Allegati si spostano allo stesso modo. Un doppio clic sulla barra del titolo la riporta al suo posto.
 
-![La finestra di esportazione con i formati STL, 3MF, OBJ, STEP, SVG, DXF, PNG, LYL e 2D.](shot:export-panel)
+![La finestra di esportazione con i formati LYL, STL, 3MF, OBJ, STEP, SVG, DXF, PNG e 2D.](shot:export-panel)
 
 In alto trovi il nome del file; sotto puoi scegliere il formato. Il nome proposto è quello del progetto; se è scelto un piatto di stampa con nome proprio, è il nome di quel piatto; se tra più corpi se ne esporta uno con un nome proprio, è il nome di quel corpo. Se hai selezionato qualcosa, viene esportata solo la selezione; altrimenti viene esportato l’intero progetto. Se la selezione esclude parti visibili, la finestra lo segnala chiaramente e {{ui:export.selectAll}} seleziona con un clic tutto ciò che è visibile. Quando il file è stato creato, la finestra si chiude da sola; se l’esportazione non riesce, resta aperta e mostra un messaggio.
 

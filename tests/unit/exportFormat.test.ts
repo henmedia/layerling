@@ -1,4 +1,6 @@
 // @vitest-environment jsdom
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { act, createElement } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -119,6 +121,23 @@ describe("exportFormat helper (Discussion #2686)", () => {
 
     expect(readExportFormat(null)).toBe("stl");
     expect(() => writeExportFormat("step", null)).not.toThrow();
+  });
+});
+
+describe("order of the formats in the export window", () => {
+  it("offers layerling's own design format first, with STL still preselected", () => {
+    const host = renderExportPanel();
+    const labels = Array.from(host.querySelectorAll<HTMLButtonElement>(".export-format-slider button")).map((button) => button.textContent);
+    expect(labels.slice(0, 3)).toEqual(["LYL", "STL", "3MF"]);
+    expect(host.querySelector(".export-format-slider")?.getAttribute("data-format")).toBe("stl");
+  });
+
+  it("puts the marker under the button of each format", () => {
+    const css = readFileSync(resolve(process.cwd(), "apps/web/src/app/globals.css"), "utf8");
+    EXPORT_FORMATS.forEach((format, index) => {
+      const rule = css.match(new RegExp(`\\.export-format-slider\\[data-format="${format}"\\]::before \\{\\s*transform: translateX\\((\\d+)%\\)`));
+      expect(rule ? Number(rule[1]) : 0, format).toBe(index * 100);
+    });
   });
 });
 

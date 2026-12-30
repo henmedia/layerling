@@ -7051,31 +7051,31 @@ html[data-simple-mode="on"]:not([data-toolbar-size], [data-simple-mode-enlarge="
   transition: transform 180ms ease;
 }
 
-.export-format-slider[data-format="3mf"]::before {
+.export-format-slider[data-format="stl"]::before {
   transform: translateX(100%);
 }
 
-.export-format-slider[data-format="obj"]::before {
+.export-format-slider[data-format="3mf"]::before {
   transform: translateX(200%);
 }
 
-.export-format-slider[data-format="step"]::before {
+.export-format-slider[data-format="obj"]::before {
   transform: translateX(300%);
 }
 
-.export-format-slider[data-format="svg"]::before {
+.export-format-slider[data-format="step"]::before {
   transform: translateX(400%);
 }
 
-.export-format-slider[data-format="dxf"]::before {
+.export-format-slider[data-format="svg"]::before {
   transform: translateX(500%);
 }
 
-.export-format-slider[data-format="png"]::before {
+.export-format-slider[data-format="dxf"]::before {
   transform: translateX(600%);
 }
 
-.export-format-slider[data-format="lyl"]::before {
+.export-format-slider[data-format="png"]::before {
   transform: translateX(700%);
 }
 

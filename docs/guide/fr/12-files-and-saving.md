@@ -98,7 +98,7 @@ Cliquez sur {{ui:editor.export}} ou appuyez sur [[Ctrl]]+[[E]].
 
 Si la fenêtre recouvre quelque chose, faites-la glisser par sa barre de titre à un autre endroit ; les fenêtres d'import et des pièces jointes se déplacent de la même façon. Un double-clic sur la barre de titre la remet en place.
 
-![La fenêtre d'export avec les formats STL, 3MF, OBJ, STEP, SVG, DXF, PNG, LYL et 2D.](shot:export-panel)
+![La fenêtre d'export avec les formats LYL, STL, 3MF, OBJ, STEP, SVG, DXF, PNG et 2D.](shot:export-panel)
 
 En haut se trouve le nom du fichier, en dessous vous choisissez le format. Le nom proposé est celui du design ; si un plateau nommé est choisi, c'est le nom de ce plateau ; si un seul corps parmi plusieurs est exporté et porte son propre nom, c'est le nom de ce corps. Avec quelque chose de sélectionné, seule la sélection est exportée, sinon le design entier. Si la sélection laisse de côté les parties visibles, une note dans la fenêtre l'indique clairement et {{ui:export.selectAll}} sélectionne tout ce qui est visible en un seul clic. Une fois le fichier écrit, la fenêtre se ferme d'elle-même ; si l'exportation échoue, elle reste ouverte avec le message.
 

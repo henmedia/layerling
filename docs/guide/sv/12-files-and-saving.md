@@ -98,7 +98,7 @@ Klicka på {{ui:editor.export}} eller tryck [[Ctrl]]+[[E]].
 
 Om fönstret skymmer något drar du det i namnlisten till en annan plats; fönstren för Importera och Bilagor flyttas på samma sätt. Ett dubbelklick på namnlisten sätter tillbaka det.
 
-![Exportfönstret med formaten STL, 3MF, OBJ, STEP, SVG, DXF, PNG, LYL och 2D.](shot:export-panel)
+![Exportfönstret med formaten LYL, STL, 3MF, OBJ, STEP, SVG, DXF, PNG och 2D.](shot:export-panel)
 
 Överst står filnamnet, och nedanför väljer du formatet. Det föreslagna namnet är designens; med en namngiven byggplatta vald är det plattans namn; exporteras en av flera kroppar med ett eget namn är det den kroppens namn. Är något markerat exporteras bara markeringen, annars hela designen. Om markeringen utelämnar synliga delar berättar en tydlig notis i fönstret det, och {{ui:export.selectAll}} markerar allt synligt med ett klick. När filen har skrivits stängs fönstret av sig själv; om exporten misslyckas stannar det öppet med meddelandet.
 

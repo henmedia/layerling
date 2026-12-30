@@ -98,7 +98,7 @@ Klik {{ui:editor.export}} atau tekan [[Ctrl]]+[[E]].
 
 Jika tetingkap ini menutup sesuatu, seret bar tajuknya ke tempat lain; tetingkap Import dan Lampiran boleh dialihkan dengan cara yang sama. Klik dua kali pada bar tajuk untuk mengembalikannya ke tempat asal.
 
-![Tetingkap eksport dengan format STL, 3MF, OBJ, STEP, SVG, DXF, PNG, LYL dan 2D.](shot:export-panel)
+![Tetingkap eksport dengan format LYL, STL, 3MF, OBJ, STEP, SVG, DXF, PNG dan 2D.](shot:export-panel)
 
 Di bahagian atas ialah nama fail, dan di bawahnya anda memilih format. Nama yang dicadangkan ialah nama reka bentuk; apabila satu plat binaan yang dinamakan dipilih, nama plat itulah yang digunakan; apabila satu daripada beberapa jasad dieksport dan ia mempunyai nama sendiri, nama jasad itulah yang digunakan. Jika ada sesuatu yang dipilih, hanya pilihan tersebut yang dieksport; jika tidak, keseluruhan reka bentuk akan dieksport. Jika pilihan itu meninggalkan bahagian yang kelihatan, satu nota dalam tetingkap menyatakannya dengan jelas, dan {{ui:export.selectAll}} memilih semua objek yang kelihatan dengan satu klik. Setelah fail ditulis, tetingkap akan tertutup sendiri; jika eksport gagal, ia kekal terbuka bersama mesejnya.
 

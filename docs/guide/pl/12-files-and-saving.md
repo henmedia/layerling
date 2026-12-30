@@ -98,7 +98,7 @@ Kliknij {{ui:editor.export}} albo naciśnij [[Ctrl]]+[[E]].
 
 Jeśli okno coś zasłania, przeciągnij je za pasek tytułu w inne miejsce. Okna Importu i Załączników przesuwa się tak samo. Dwukrotne kliknięcie paska tytułu odkłada je z powrotem.
 
-![Okno eksportu z formatami STL, 3MF, OBJ, STEP, SVG, DXF, PNG, LYL i 2D.](shot:export-panel)
+![Okno eksportu z formatami LYL, STL, 3MF, OBJ, STEP, SVG, DXF, PNG i 2D.](shot:export-panel)
 
 Na górze jest nazwa pliku, pod nią wybierasz format. Proponowana nazwa to nazwa projektu; gdy wybrany jest jeden nazwany stół roboczy, jest to nazwa stołu; gdy z kilku brył eksportujesz jedną z własną nazwą, jest to nazwa tej bryły. Gdy coś jest zaznaczone, eksportowane jest tylko zaznaczenie, w przeciwnym razie cały projekt. Jeśli zaznaczenie pomija widoczne części, uwaga w oknie mówi o tym wprost, a {{ui:export.selectAll}} zaznacza jednym kliknięciem wszystko, co widoczne. Gdy plik zostanie zapisany, okno zamyka się samo. Jeśli eksport się nie uda, zostaje otwarte z komunikatem.
 
