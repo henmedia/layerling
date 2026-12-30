@@ -157,6 +157,13 @@ describe("holes round the edge of a flange", () => {
     }
   });
 
+  it("does not blame an inner edge on a face that has none", () => {
+    // A square hole's corners reach past the margin of a round edge, so these are left out at the outer edge.
+    const { centers, ring: line } = holePatternCenters(circleOutline(30), ring({ form: "square", size: 6, margin: 4, perimeterBy: "count", perimeterCount: 8 }));
+    expect(centers.length).toBeLessThan(8);
+    expect(line?.skipped).toBe(0);
+  });
+
   it("does not count the hole in the middle among those left out", () => {
     const outline = { loops: [...rectangleOutline(0, 0, 250, 200).loops, ...rectangleOutline(20, 90, 40, 110).loops] };
     const { centers, ring: line, centerHole } = holePatternCenters(outline, eight(14, { centerHole: true }));

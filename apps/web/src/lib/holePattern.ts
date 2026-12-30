@@ -1504,11 +1504,12 @@ export function holePatternCenters(
     // The margin counts from the outer edge alone, so the ring moves in with it. The inner edges - openings, or where a
     // duct rises from its flange - only have to stay whole (Discussion #3235).
     const outer = outerLoop(loops);
-    const onFace = (point: Point2) => insideRegion(loops, point);
-    const keepsMargin = holeFitter(onFace, loopSegments([outer]), footprint, margin);
-    const clearsInner = holeFitter(onFace, loopSegments(loops.filter((loop) => loop !== outer)), footprint, HOLE_PATTERN_MIN_WALL);
-    const centers = ring.centers.filter((center) => keepsMargin(center) && clearsInner(center));
-    return { ...withCenterHole(centers), tooMany: false, rows: centers.length ? 1 : 0, ring: { length: ring.length, onCorners: ring.onCorners, skipped: ring.centers.length - centers.length } };
+    const keepsMargin = holeFitter((point) => insideRegion([outer], point), loopSegments([outer]), footprint, margin);
+    const clearsInner = holeFitter((point) => insideRegion(loops, point), loopSegments(loops.filter((loop) => loop !== outer)), footprint, HOLE_PATTERN_MIN_WALL);
+    // Counted apart: only what the inner edge leaves out is said to be its doing.
+    const atMargin = ring.centers.filter(keepsMargin);
+    const centers = atMargin.filter(clearsInner);
+    return { ...withCenterHole(centers), tooMany: false, rows: centers.length ? 1 : 0, ring: { length: ring.length, onCorners: ring.onCorners, skipped: atMargin.length - centers.length } };
   }
 
   const perRow = normalizeHoleCount(settings.perRow);
