@@ -813,9 +813,12 @@ function resolveSvgStylesAndRectsInternal(source: string, options: SvgReadOption
     };
 
     if (!allowModern) {
-      // Legacy mode: preserve pre-GP48-25 single-selector matching bit-for-bit for saved designs.
+      // Legacy mode: preserve pre-GP48-25 single-selector matching bit-for-bit for saved designs,
+      // while still ignoring synthetic scaleSvgText wrappers (added in GP48-25) so `g { ... }` rules
+      // do not match the wrapper on `.lyl` reopen.
       for (const element of Array.from(root.getElementsByTagName("*"))) {
         if (element.localName === "style") continue;
+        if (element.localName === "g" && element.hasAttribute("data-layerling-scale")) continue;
         const tag = element.localName.toLowerCase();
         const classAttr = element.getAttribute("class");
         const id = element.getAttribute("id");
