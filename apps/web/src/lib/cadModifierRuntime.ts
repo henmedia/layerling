@@ -12,7 +12,8 @@ import { RAILS_FAILED_MESSAGE, RAILS_NEED_SIDE_MESSAGE, RAILS_NO_ROOM_MESSAGE } 
 import { SHELF_FAILED_MESSAGE, SHELF_HEIGHT_MESSAGE, SHELF_NEEDS_TOP_MESSAGE, SHELF_NOT_STRAIGHT_MESSAGE } from "@/lib/shellShelfMessages";
 import { STACK_FAILED_MESSAGE, STACK_NEEDS_TOP_MESSAGE, STACK_NOT_STRAIGHT_MESSAGE, STACK_TOO_LOW_MESSAGE, STACK_WALL_THIN_MESSAGE } from "@/lib/shellStackMessages";
 import { TREATMENT_LOST_FACES_MESSAGE } from "@/lib/cadLostFaces";
-import { shownNumber, t } from "@/lib/i18n";
+import { t } from "@/lib/i18n";
+import { formatCurrentLengthWithUnit } from "@/lib/measurementUnits";
 import { isKernelMemoryFault, isWasmMemoryFaultMessage } from "@/lib/kernelFault";
 import { isProgramLoadError } from "@/lib/programLoadError";
 import { localizedError } from "@/lib/userErrors";
@@ -685,7 +686,7 @@ export function cadModifierUserErrorMessage(rawError: string | null | undefined)
   }
   const tightBend = tightBendFromMessage(rawError);
   if (tightBend !== null) {
-    return t("edge.errorTightBend", { bend: `${shownNumber(tightBend)} mm` });
+    return t("edge.errorTightBend", { bend: formatCurrentLengthWithUnit(tightBend, 2) });
   }
   if (rawError.includes("cannot be filleted together")) {
     return t("edge.errorFilletTogether");

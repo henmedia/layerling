@@ -141,7 +141,7 @@ import {
 import { MAX_LID_LATCHES, MAX_LID_LATCH_GRIP, MAX_LID_LATCH_WIDTH, MIN_LID_LATCH_GRIP, MIN_LID_LATCH_WIDTH, lidLatchMeasures } from "@/lib/lidLatch";
 import { numberLocale, t } from "@/lib/i18n";
 import { settingHintProps } from "@/lib/settingHelpCard";
-import { formatLengthWithUnit, lengthDisplayUnit } from "@/lib/measurementUnits";
+import { formatLengthWithUnit, lengthDisplayUnit, parseMeasurementInput } from "@/lib/measurementUnits";
 import { fromPrinterPlay } from "@/lib/printerPlay";
 import { useLanguage } from "@/lib/useLanguage";
 import { usePrinterPlay } from "@/lib/usePrinterPlay";
@@ -1562,7 +1562,7 @@ function LidRoomsPlan({ rooms, labels, turn = 0 }: { rooms: { outline: [number, 
  */
 function LidSplitCountsField({ counts, busy, onChange }: { counts: readonly number[]; busy: boolean; onChange: (counts: number[]) => void }) {
   const [text, setText] = useState(counts.join(", "));
-  const parsed = (value: string) => value.split(/[\s,;+]+/).map(Number).filter((count) => Number.isFinite(count) && count >= 1).map(Math.round);
+  const parsed = (value: string) => value.split(/[\s,;+\u060C\uFF0C]+/).map((part) => parseMeasurementInput(part)).filter((count) => Number.isFinite(count) && count >= 1).map(Math.round);
   // Counts changed from elsewhere (another body's lid, the AI interface): shown as they are now.
   useEffect(() => {
     if (parsed(text).join(",") !== counts.join(",")) setText(counts.join(", "));

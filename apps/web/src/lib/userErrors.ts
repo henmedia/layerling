@@ -1,5 +1,6 @@
 import { hollowGridSettings } from "@/lib/hollowGridLimits";
 import { getLanguage, isInterfaceSentence, numberLocale, shownNumber, t } from "@/lib/i18n";
+import { formatCurrentLengthWithUnit } from "@/lib/measurementUnits";
 import type { MessageKey } from "@/lib/messages.en";
 import { isProgramLoadError, isProgramLoadErrorMessage } from "@/lib/programLoadError";
 
@@ -125,7 +126,7 @@ export const ERROR_RULES: ErrorRule[] = [
   { pattern: /The surface texture took too long/i, key: "status.computeTimedOut" },
   { pattern: /Compressing the design timed out/i, key: "status.computeTimedOut" },
   { pattern: /The surface texture worker stopped/i, key: "edge.errorWorkerRestarted" },
-  { pattern: /^The selected edges bend tighter than the fillet radius:.*radius of ([\d.]+) mm/, key: "edge.errorTightBend", values: (m) => ({ bend: `${shownNumber(Number(m[1]))} mm` }) },
+  { pattern: /^The selected edges bend tighter than the fillet radius:.*radius of ([\d.]+) mm/, key: "edge.errorTightBend", values: (m) => ({ bend: formatCurrentLengthWithUnit(Number(m[1]), 2) }) },
   { pattern: /cannot be filleted together/i, key: "edge.errorFilletTogether" },
   { pattern: /cannot be chamfered together/i, key: "edge.errorChamferTogether" },
   { pattern: /The CAD kernel could not complete this edge treatment/i, key: "edge.errorKernelFailed" },

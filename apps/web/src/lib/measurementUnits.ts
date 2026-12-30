@@ -618,3 +618,8 @@ export function formatLengthShort(
 export function formatCurrentLengthShort(valueMm: number) {
   return formatLengthShort(valueMm, lengthUnit);
 }
+
+/** {@link formatLengthWithUnit} in the unit the workplane labels are shown in right now, for notices and error messages. */
+export function formatCurrentLengthWithUnit(valueMm: number, accuracy: MeasurementAccuracy = 2) {
+  return formatLengthWithUnit(valueMm, { ...lengthUnit, accuracy });
+}

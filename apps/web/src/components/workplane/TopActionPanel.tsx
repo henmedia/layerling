@@ -15,7 +15,7 @@ import { DRAWING_INFO_MAX_LENGTH, drawingPrintPaper, readDesignDrawingInfo, read
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { t, tPlural, type MessageKey } from "@/lib/i18n";
 import { settingHintProps } from "@/lib/settingHelpCard";
-import { parseLengthInput } from "@/lib/measurementUnits";
+import { formatCurrentLengthWithUnit, parseLengthInput } from "@/lib/measurementUnits";
 import { useLanguage } from "@/lib/useLanguage";
 import { ToolbarImportIcon } from "../icons";
 import { AttachmentsPanel } from "./AttachmentsPanel";
@@ -1198,7 +1198,7 @@ function StencilBridgeControls({ on, options, onToggle, onChange }: { on: boolea
           <label>
             <strong {...settingHintProps(t("export.bridgeWidth"), t("export.bridgeWidthHint"))}>{t("export.bridgeWidth")}</strong>{" "}
             <select aria-label={t("export.bridgeWidth")} value={String(options.width)} onChange={(event) => onChange(normalizedStencilBridges({ ...options, width: Number(event.target.value) }))}>
-              {BRIDGE_WIDTHS.map((width) => <option key={width} value={String(width)}>{`${width} mm`}</option>)}
+              {BRIDGE_WIDTHS.map((width) => <option key={width} value={String(width)}>{formatCurrentLengthWithUnit(width, 2)}</option>)}
             </select>
           </label>
           <label>
