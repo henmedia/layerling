@@ -42,7 +42,7 @@ Najedź na przycisk, aby zobaczyć jego nazwę. Jeśli nie wiesz, co robi dany p
 
 ### Rozgrupuj
 
-{{ui:editor.tool.ungroup}} ([[Ctrl]]+[[Shift]]+[[G]]) rozkłada zaznaczoną grupę z powrotem na kształty, z których powstała.
+{{ui:editor.tool.ungroup}} ([[Ctrl]]+[[Shift]]+[[G]]) rozkłada zaznaczoną grupę z powrotem na kształty, z których powstała. Rozkłada także bryłę ze szkicu o kilku osobnych konturach na jedną bryłę dla każdego konturu, każdą z własnym szkicem.
 
 ### Ustawienia obszaru roboczego
 

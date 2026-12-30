@@ -42,7 +42,7 @@ Tudingkan tetikus pada butang untuk melihat namanya. Jika anda tidak pasti fungs
 
 ### Nyahkumpul
 
-{{ui:editor.tool.ungroup}} ([[Ctrl]]+[[Shift]]+[[G]]) meleraikan semula kumpulan yang dipilih menjadi bentuk-bentuk asalnya.
+{{ui:editor.tool.ungroup}} ([[Ctrl]]+[[Shift]]+[[G]]) meleraikan semula kumpulan yang dipilih menjadi bentuk-bentuk asalnya. Ia juga meleraikan jasad daripada lakaran yang mempunyai beberapa garisan luar berasingan menjadi satu jasad bagi setiap garisan luar, masing-masing dengan lakarannya sendiri.
 
 ### Tetapan ruang kerja
 

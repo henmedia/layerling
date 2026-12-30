@@ -42,7 +42,7 @@ Vidd az egeret egy gomb fölé, és látod a nevét. Ha nem vagy biztos benne, m
 
 ### Csoportbontás
 
-{{ui:editor.tool.ungroup}} ([[Ctrl]]+[[Shift]]+[[G]]) a kijelölt csoportot újra szétszedi azokra az alakzatokra, amelyekből készült.
+{{ui:editor.tool.ungroup}} ([[Ctrl]]+[[Shift]]+[[G]]) a kijelölt csoportot újra szétszedi azokra az alakzatokra, amelyekből készült. Ugyanígy szétszedi a több különálló körvonalú vázlatból készült testet is: minden körvonal önálló test lesz saját vázlattal.
 
 ### Munkaterület beállításai
 

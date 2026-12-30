@@ -42,7 +42,7 @@ Toate proiectele tale apar mai târziu pe pagina de start, cu o imagine de previ
 
 ### Desfacere grup
 
-{{ui:editor.tool.ungroup}} ([[Ctrl]]+[[Shift]]+[[G]]) desface din nou grupul selectat în formele din care a fost alcătuit.
+{{ui:editor.tool.ungroup}} ([[Ctrl]]+[[Shift]]+[[G]]) desface din nou grupul selectat în formele din care a fost alcătuit. De asemenea, desface un corp creat dintr-o schiță cu mai multe contururi separate într-un corp pentru fiecare contur, fiecare cu propria schiță.
 
 ### Setările spațiului de lucru
 

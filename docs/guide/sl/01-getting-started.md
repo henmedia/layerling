@@ -42,7 +42,7 @@ Z miško se ustavi nad gumbom in videl boš njegovo ime. Če nisi prepričan, ka
 
 ### Razdruži
 
-{{ui:editor.tool.ungroup}} ([[Ctrl]]+[[Shift]]+[[G]]) izbrano skupino spet razstavi na oblike, iz katerih je nastala.
+{{ui:editor.tool.ungroup}} ([[Ctrl]]+[[Shift]]+[[G]]) izbrano skupino spet razstavi na oblike, iz katerih je nastala. Prav tako razstavi telo iz skice z več ločenimi obrisi v po eno telo za vsak obris, vsako s svojo skico.
 
 ### Nastavitve delovnega prostora
 

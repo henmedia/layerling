@@ -42,7 +42,7 @@ Hold musen over en knapp for å se navnet på den. Hvis du er usikker på hva en
 
 ### Del opp gruppen
 
-{{ui:editor.tool.ungroup}} ([[Ctrl]]+[[Shift]]+[[G]]) løser opp den valgte gruppen tilbake til formene den ble laget av.
+{{ui:editor.tool.ungroup}} ([[Ctrl]]+[[Shift]]+[[G]]) løser opp den valgte gruppen tilbake til formene den ble laget av. Det deler også opp et legeme fra en skisse med flere adskilte omriss til ett legeme per omriss, hvert med sin egen skisse.
 
 ### Innstillinger for arbeidsområdet
 

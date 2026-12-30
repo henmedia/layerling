@@ -42,7 +42,7 @@ Vie osoitin painikkeen päälle nähdäksesi sen nimen. Jos et ole varma, mitä 
 
 ### Pura ryhmä
 
-{{ui:editor.tool.ungroup}} ([[Ctrl]]+[[Shift]]+[[G]]) purkaa valitun ryhmän takaisin niihin muotoihin, joista se on tehty.
+{{ui:editor.tool.ungroup}} ([[Ctrl]]+[[Shift]]+[[G]]) purkaa valitun ryhmän takaisin niihin muotoihin, joista se on tehty. Se purkaa myös useasta erillisestä ääriviivasta piirretystä luonnoksesta tehdyn kappaleen yhdeksi kappaleeksi kutakin ääriviivaa kohti, jokaiselle oman luonnoksensa.
 
 ### Työtilan asetukset
 

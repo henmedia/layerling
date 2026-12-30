@@ -42,7 +42,7 @@ Passa il puntatore su un pulsante per vederne il nome. Se non sai a cosa serve, 
 
 ### Separa gruppo
 
-{{ui:editor.tool.ungroup}} ([[Ctrl]]+[[Maiusc]]+[[G]]) separa il gruppo selezionato nelle forme che lo compongono.
+{{ui:editor.tool.ungroup}} ([[Ctrl]]+[[Maiusc]]+[[G]]) separa il gruppo selezionato nelle forme che lo compongono. Separa anche un corpo creato da uno schizzo con più contorni distinti in un corpo per contorno, ciascuno con il proprio schizzo.
 
 ### Impostazioni dello spazio di lavoro
 

@@ -42,7 +42,7 @@ Najeďte myší na tlačítko a uvidíte jeho název. Pokud si nejste jistí, co
 
 ### Rozdělit sloučení
 
-{{ui:editor.tool.ungroup}} ([[Ctrl]]+[[Shift]]+[[G]]) rozloží vybranou skupinu zpět na tvary, z nichž vznikla.
+{{ui:editor.tool.ungroup}} ([[Ctrl]]+[[Shift]]+[[G]]) rozloží vybranou skupinu zpět na tvary, z nichž vznikla. Stejně tak rozdělí těleso z náčrtu s několika oddělenými obrysy na jedno těleso pro každý obrys, každé s vlastním náčrtem.
 
 ### Nastavení pracovní plochy
 

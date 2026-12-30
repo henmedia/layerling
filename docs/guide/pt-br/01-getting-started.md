@@ -42,7 +42,7 @@ Passe o mouse sobre um botão para ver o nome dele. Se não tiver certeza do que
 
 ### Desagrupar
 
-{{ui:editor.tool.ungroup}} ([[Ctrl]]+[[Shift]]+[[G]]) desfaz o grupo de união selecionado, separando as formas que o compõem.
+{{ui:editor.tool.ungroup}} ([[Ctrl]]+[[Shift]]+[[G]]) desfaz o grupo de união selecionado, separando as formas que o compõem. Ele também separa um corpo feito a partir de um esboço com vários contornos distintos em um corpo por contorno, cada um com seu próprio esboço.
 
 ### Configurações da área de trabalho
 

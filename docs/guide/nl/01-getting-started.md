@@ -42,7 +42,7 @@ Houd de muis boven een knop om de naam te zien. Weet je niet zeker wat een knop 
 
 ### Groep opheffen
 
-{{ui:editor.tool.ungroup}} ([[Ctrl]]+[[Shift]]+[[G]]) haalt de geselecteerde groep weer uit elkaar in de vormen waaruit ze gemaakt is.
+{{ui:editor.tool.ungroup}} ([[Ctrl]]+[[Shift]]+[[G]]) haalt de geselecteerde groep weer uit elkaar in de vormen waaruit ze gemaakt is. Het haalt ook een lichaam uit een schets met meerdere losse omtrekken uit elkaar in één lichaam per omtrek, elk met een eigen schets.
 
 ### Werkruimte-instellingen
 

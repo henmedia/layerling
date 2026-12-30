@@ -42,7 +42,7 @@ Passa o ponteiro sobre um botão para veres o respetivo nome. Se não souberes o
 
 ### Desagrupar
 
-{{ui:editor.tool.ungroup}} ([[Ctrl]]+[[Shift]]+[[G]]) volta a separar o grupo selecionado nas formas que o constituem.
+{{ui:editor.tool.ungroup}} ([[Ctrl]]+[[Shift]]+[[G]]) volta a separar o grupo selecionado nas formas que o constituem. Também separa um corpo criado a partir de um esboço com vários contornos distintos num corpo por contorno, cada um com o seu próprio esboço.
 
 ### Definições da área de trabalho
 

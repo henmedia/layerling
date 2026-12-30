@@ -42,7 +42,7 @@ Hover over a button to see its name. If you are not sure what a button does, cli
 
 ### Ungroup
 
-{{ui:editor.tool.ungroup}} ([[Ctrl]]+[[Shift]]+[[G]]) takes the selected group apart again into the shapes it was made of.
+{{ui:editor.tool.ungroup}} ([[Ctrl]]+[[Shift]]+[[G]]) takes the selected group apart again into the shapes it was made of. It also takes apart a body made from a sketch with several separate outlines into one body per outline, each with its own sketch.
 
 ### Workspace settings
 

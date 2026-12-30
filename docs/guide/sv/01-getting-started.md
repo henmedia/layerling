@@ -42,7 +42,7 @@ Håll muspekaren över en knapp för att se dess namn. Om du är osäker på vad
 
 ### Dela upp grupp
 
-{{ui:editor.tool.ungroup}} ([[Ctrl]]+[[Skift]]+[[G]]) delar upp den markerade gruppen i de former den skapades av.
+{{ui:editor.tool.ungroup}} ([[Ctrl]]+[[Skift]]+[[G]]) delar upp den markerade gruppen i de former den skapades av. Den delar även upp en kropp från en skiss med flera skilda konturer i en kropp per kontur, var och en med sin egen skiss.
 
 ### Inställningar för arbetsyta
 

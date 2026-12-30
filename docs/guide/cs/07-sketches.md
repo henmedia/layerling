@@ -303,6 +303,8 @@ Konstrukční čára pomáhá umísťovat body, ale netvoří těleso. Kreslí s
 U vytažení můžete {{ui:sketch.extrudeHeight}} nastavit už předem v horní liště (ve výchozím stavu 10 mm, při úpravě existujícího tělesa je tam jeho aktuální výška). {{ui:sketch.finishSketch}} vytvoří těleso na pracovní rovině. Výšku, barvu a další parametry upravujete jako u jiného tvaru. Po změně velikosti se těleso znovu sestaví a spolu s ním se zvětší i náčrt. Přesná geometrie tak nadále podporuje úpravy hran a při opětovném otevření odpovídá náčrt tělesu.
 Náčrt, ve kterém nic není, {{ui:sketch.finishSketch}} prostě zavře, stejně jako {{ui:sketch.cancel}}. Pokud jste otevřeli náčrt tělesa a vše v něm smazali, {{ui:sketch.finishSketch}} těleso odstraní; Zpět ho vrátí. Není-li obrys uzavřený, řekne to hlášení a otevřené konce jsou červeně zakroužkované, dokud náčrt nezměníte.
 
+Několik obrysů v jednom náčrtu vytvoří jedno těleso; {{ui:editor.tool.ungroup}} nebo {{ui:inspector.separateParts}} udělá z každého obrysu samostatné těleso. Nejlépe to udělejte ještě před zaoblením hran, aby každé části zůstal vlastní náčrt.
+
 Každý uzavřený obrys musí být jednoznačný. Pokud se tři nebo více čar setkají tak, že to jasné není, třeba dva rohy obdélníku spojené ještě druhou cestou, {{ui:sketch.finishSketch}} nic nevytvoří: tyto body jsou zakroužkované červeně, dokud tam nesmažete nepotřebné čáry. Dva obrysy, které sdílejí jen jeden bod, nevadí. Čáry mimo uzavřený obrys, třeba přečnívající konec, k tělesu nepatří a zpráva řekne, kolik jich bylo. Strana bez délky, která vznikne přetažením bodu na sousední, se prostě vypustí.
 
 = {{ui:sketch.showPartEdges}} přepíná mezi zobrazením všech hran ostatních těles v rovině náčrtu, pouze bledými obrysy nebo jejich skrytím.

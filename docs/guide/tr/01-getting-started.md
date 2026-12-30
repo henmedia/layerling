@@ -42,7 +42,7 @@ Adını görmek için bir düğmenin üzerine gelin. Bir düğmenin ne yaptığ�
 
 ### Grubu çöz
 
-{{ui:editor.tool.ungroup}} ([[Ctrl]]+[[Shift]]+[[G]]), seçili grubu yeniden kendisini oluşturan şekillere ayırır.
+{{ui:editor.tool.ungroup}} ([[Ctrl]]+[[Shift]]+[[G]]), seçili grubu yeniden kendisini oluşturan şekillere ayırır. Birden fazla ayrı dış hat içeren bir eskizden oluşturulan gövdeyi de her dış hat için kendi eskizine sahip ayrı bir gövdeye böler.
 
 ### Çalışma alanı ayarları
 

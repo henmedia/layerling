@@ -42,7 +42,7 @@ Fahre mit der Maus über einen Knopf, dann siehst du seinen Namen. Wenn du nicht
 
 ### Gruppierung aufheben
 
-{{ui:editor.tool.ungroup}} ([[Strg]]+[[Umschalt]]+[[G]]) zerlegt die gewählte Gruppe wieder in die Formen, aus denen sie gemacht wurde.
+{{ui:editor.tool.ungroup}} ([[Strg]]+[[Umschalt]]+[[G]]) zerlegt die gewählte Gruppe wieder in die Formen, aus denen sie gemacht wurde. Auch ein Körper aus einer Skizze mit mehreren getrennten Umrissen zerfällt so in je einen eigenen Körper pro Umriss mit eigener Skizze.
 
 ### Arbeitsbereich-Einstellungen
 

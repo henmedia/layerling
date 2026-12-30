@@ -43,7 +43,7 @@ Hold musen over en knap for at se dens navn. Er du i tvivl om, hvad en knap gør
 
 ### Opdel gruppe
 
-{{ui:editor.tool.ungroup}} ([[Ctrl]]+[[Shift]]+[[G]]) skiller den valgte gruppe igen ad i de former, den blev lavet af.
+{{ui:editor.tool.ungroup}} ([[Ctrl]]+[[Shift]]+[[G]]) skiller den valgte gruppe igen ad i de former, den blev lavet af. Det skiller også et legeme fra en skitse med flere adskilte omrids ad i ét legeme pr. omrids, hver med sin egen skitse.
 
 ### Arbejdsområdeindstillinger
 

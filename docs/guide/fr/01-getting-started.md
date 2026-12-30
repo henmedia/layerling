@@ -42,7 +42,7 @@ Passez la souris sur un bouton pour voir son nom. Si vous ne savez pas ce que fa
 
 ### Dissocier
 
-{{ui:editor.tool.ungroup}} ([[Ctrl]]+[[Maj]]+[[G]]) défait le groupe sélectionné en les formes dont il était fait.
+{{ui:editor.tool.ungroup}} ([[Ctrl]]+[[Maj]]+[[G]]) défait le groupe sélectionné en les formes dont il était fait. Il sépare aussi un corps issu d'une esquisse à plusieurs contours distincts en un corps par contour, chacun avec sa propre esquisse.
 
 ### Paramètres de l'espace de travail
 

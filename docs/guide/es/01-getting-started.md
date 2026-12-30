@@ -42,7 +42,7 @@ Pasa el ratón por encima de un botón para ver su nombre. Si no tienes claro qu
 
 ### Desagrupar
 
-{{ui:editor.tool.ungroup}} ([[Ctrl]]+[[Mayús]]+[[G]]) vuelve a separar el grupo seleccionado en las formas con las que se hizo.
+{{ui:editor.tool.ungroup}} ([[Ctrl]]+[[Mayús]]+[[G]]) vuelve a separar el grupo seleccionado en las formas con las que se hizo. También separa un cuerpo hecho de un boceto con varios contornos independientes en un cuerpo por contorno, cada uno con su propio boceto.
 
 ### Ajustes del espacio de trabajo
 
