@@ -5478,7 +5478,7 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "toolInsert.browse": "Fotó vagy SVG-fájl kiválasztása",
   "toolInsert.noFile": "PNG, JPG vagy SVG",
   "toolInsert.paper": "Papírlap a szerszámok alatt",
-  "toolInsert.paperHint": "A papír mérete, amelyen a szerszámokat lefotóztad. A Layerling az ismert méret alapján méretezi pontosan a fészkeket.",
+  "toolInsert.paperHint": "A papír mérete, amelyen a szerszámokat lefotóztad. A layerling az ismert méret alapján méretezi pontosan a fészkeket.",
   "toolInsert.paper.custom": "Saját méret",
   "toolInsert.paperWidth": "Papírlap szélessége (mm)",
   "toolInsert.paperHeight": "Papírlap hossza (mm)",

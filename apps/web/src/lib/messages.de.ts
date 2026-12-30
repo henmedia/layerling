@@ -5488,7 +5488,7 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "toolInsert.browse": "Foto oder SVG-Datei wählen",
   "toolInsert.noFile": "PNG, JPG oder SVG",
   "toolInsert.paper": "Blatt Papier unter den Werkzeugen",
-  "toolInsert.paperHint": "Papierformat, auf dem die Werkzeuge fotografiert wurden. Layerling nutzt die bekannten Maße, um die Taschen genau zu skalieren.",
+  "toolInsert.paperHint": "Papierformat, auf dem die Werkzeuge fotografiert wurden. layerling nutzt die bekannten Maße, um die Taschen genau zu skalieren.",
   "toolInsert.paper.custom": "Eigenes Maß",
   "toolInsert.paperWidth": "Breite des Blatts (mm)",
   "toolInsert.paperHeight": "Länge des Blatts (mm)",

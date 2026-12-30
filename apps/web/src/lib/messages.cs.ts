@@ -5776,7 +5776,7 @@ export const MESSAGES_CS: Record<MessageKey, string> & Partial<Record<PluralMess
   "toolInsert.browse": "Vybrat fotografii nebo soubor SVG",
   "toolInsert.noFile": "PNG, JPG nebo SVG",
   "toolInsert.paper": "List papíru pod nástroji",
-  "toolInsert.paperHint": "Formát papíru, na kterém byly nástroje vyfoceny. Layerling podle jeho rozměrů přesně určí měřítko kapes.",
+  "toolInsert.paperHint": "Formát papíru, na kterém byly nástroje vyfoceny. layerling podle jeho rozměrů přesně určí měřítko kapes.",
   "toolInsert.paper.custom": "Vlastní rozměr",
   "toolInsert.paperWidth": "Šířka listu (mm)",
   "toolInsert.paperHeight": "Délka listu (mm)",

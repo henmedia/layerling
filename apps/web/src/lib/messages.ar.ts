@@ -6124,7 +6124,7 @@ export const MESSAGES_AR: Partial<Record<MessageKey | PluralMessageKey, string>>
   "toolInsert.browse": "اختيار صورة أو ملف SVG",
   "toolInsert.noFile": "PNG أو JPG أو SVG",
   "toolInsert.paper": "الورقة تحت الأدوات",
-  "toolInsert.paperHint": "مقاس الورقة التي صُوّرت عليها الأدوات. يستخدم Layerling أبعادها المعروفة لضبط مقياس الجيوب بدقة.",
+  "toolInsert.paperHint": "مقاس الورقة التي صُوّرت عليها الأدوات. يستخدم layerling أبعادها المعروفة لضبط مقياس الجيوب بدقة.",
   "toolInsert.paper.custom": "مقاس مخصص",
   "toolInsert.paperWidth": "عرض الورقة (مم)",
   "toolInsert.paperHeight": "طول الورقة (مم)",

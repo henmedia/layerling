@@ -5487,7 +5487,7 @@ export const MESSAGES_FR: Partial<Record<MessageKey | PluralMessageKey, string>>
   "toolInsert.browse": "Choisir une photo ou un fichier SVG",
   "toolInsert.noFile": "PNG, JPG ou SVG",
   "toolInsert.paper": "Feuille de papier sous les outils",
-  "toolInsert.paperHint": "Format du papier sur lequel les outils ont été photographiés. Layerling utilise ses dimensions connues pour mettre les logements à la bonne échelle.",
+  "toolInsert.paperHint": "Format du papier sur lequel les outils ont été photographiés. layerling utilise ses dimensions connues pour mettre les logements à la bonne échelle.",
   "toolInsert.paper.custom": "Taille personnalisée",
   "toolInsert.paperWidth": "Largeur de la feuille (mm)",
   "toolInsert.paperHeight": "Longueur de la feuille (mm)",

@@ -5665,7 +5665,7 @@ export const MESSAGES_HE: Partial<Record<MessageKey | PluralMessageKey, string>>
   "toolInsert.browse": "בחירת צילום או קובץ SVG",
   "toolInsert.noFile": "PNG, JPG או SVG",
   "toolInsert.paper": "דף הנייר שמתחת לכלים",
-  "toolInsert.paperHint": "גודל הנייר שעליו צולמו הכלים. Layerling משתמש במידות הידועות שלו כדי לקבוע במדויק את קנה המידה של הכיסים.",
+  "toolInsert.paperHint": "גודל הנייר שעליו צולמו הכלים. layerling משתמש במידות הידועות שלו כדי לקבוע במדויק את קנה המידה של הכיסים.",
   "toolInsert.paper.custom": "גודל מותאם",
   "toolInsert.paperWidth": "רוחב הדף (מ״מ)",
   "toolInsert.paperHeight": "אורך הדף (מ״מ)",
