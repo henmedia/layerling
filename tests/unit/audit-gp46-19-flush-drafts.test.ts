@@ -1,4 +1,6 @@
 // @vitest-environment jsdom
+import { readFileSync } from "node:fs";
+import path from "node:path";
 import { act, createElement } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -124,5 +126,13 @@ describe("Audit gp46-19: flushInputDrafts commits focused drafts without stealin
       act(() => root.unmount());
       host.remove();
     }
+  });
+
+  it("writes the updated design name to localStorage synchronously in renameProject", () => {
+    const page = readFileSync(path.resolve(process.cwd(), "apps/web/src/app/page.tsx"), "utf8");
+    const start = page.indexOf("const renameProject = (projectId: string, name: string) => {");
+    const end = page.indexOf("const renameSharedProjectFile =", start);
+    expect(start).toBeGreaterThan(-1);
+    expect(page.slice(start, end)).toContain("storeProjectListNow();");
   });
 });

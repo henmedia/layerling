@@ -6897,11 +6897,12 @@ export default function Home() {
     if (!nextName) return;
     const existing = projectsRef.current.find((project) => project.id === projectId);
     if (!existing || existing.name === nextName) return;
-    // At once into the list a queued save reads (Antigravity round 35).
+    // At once into the list a queued save reads (Antigravity round 35), and straight to storage so an immediate reload keeps the name.
     updateProjectsNow((current) => stampChangedCards(
       current,
       current.map((project) => (project.id === projectId && project.name !== nextName ? { ...project, name: nextName, updatedAt: Date.now() } : project)),
     ));
+    storeProjectListNow();
     if (projectsRef.current.find((project) => project.id === projectId)?.sharedProject) void renameSharedProjectFile(projectId, nextName);
   };
 

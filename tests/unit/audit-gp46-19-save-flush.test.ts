@@ -70,6 +70,8 @@ describe("Audit gp46-19: immediate exit flush and release-parity inputPause timi
         },
         flushHeldProjectShapes: () => undefined,
         finishVases: () => undefined,
+        flushInputDrafts: () => undefined,
+        flushServerSaveNowRef: { current: () => undefined },
         flushLiveKeyRunRef: { current: () => undefined },
         interactionHistoryFlushRef: { current: () => undefined },
         flushPendingNoteCommitRef: { current: () => undefined },

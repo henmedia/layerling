@@ -28,7 +28,7 @@ describe("audit gp2-06: async races, hydration, sketch draft isolation, and UI/k
     expect(snapshotBlock).toContain("window.cancelIdleCallback(idleHandle)");
     expect(snapshotBlock).toContain("if (!bytes || projectInfoRef.current.projectId !== snapshotProjectId) return false;");
 
-    const serverBlock = sliceBetween("const saveToServerNow = useCallback(async () => {", "const saveToServerRef = useRef");
+    const serverBlock = sliceBetween("const saveToServerNow = useCallback(", "const saveToServerRef = useRef");
     const serverPngPos = serverBlock.indexOf("await projectThumbnailPngBytes(thumbnailDataUrl)");
     const serverHistoryPos = serverBlock.indexOf("historyToStore(shapesNow)");
     expect(serverPngPos).toBeGreaterThan(-1);
