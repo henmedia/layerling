@@ -446,6 +446,21 @@
   },
   {
     "title": {
+      "en": "Sketch: zoom out to see large parts",
+      "de": "Skizze: große Teile ganz sehen",
+      "da": "Skitse: zoom ud og se store dele"
+    },
+    "body": {
+      "en": "Sketching on or beside a part that is larger than your print bed? The sketch now zooms out far enough to show all of it, and you can draw right up to its far end.",
+      "de": "Du zeichnest an einem Teil, das größer ist als dein Druckbett? Die Skizze zoomt jetzt so weit heraus, dass du es ganz siehst, und du kannst bis an sein Ende zeichnen.",
+      "da": "Tegner du ved en del, der er større end din printplade? Skitsen zoomer nu så langt ud, at du kan se hele delen, og du kan tegne helt ud til enden af den."
+    },
+    "guide": {
+      "section": "sketchDrawing"
+    }
+  },
+  {
+    "title": {
       "en": "Sketch: set the height right away",
       "de": "Skizze: die Höhe gleich festlegen",
       "da": "Skitse: angiv højden med det samme"
