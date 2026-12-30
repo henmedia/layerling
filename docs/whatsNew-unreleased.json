@@ -623,5 +623,20 @@
     "guide": {
       "chapter": "printing"
     }
+  },
+  {
+    "title": {
+      "en": "3D mouse: tilting sideways no longer turns the view",
+      "de": "3D-Maus: seitliches Kippen dreht die Ansicht nicht mehr",
+      "da": "3D-mus: at vippe sidelæns drejer ikke længere visningen"
+    },
+    "body": {
+      "en": "Through 3DxWare, tilting the cap to the left or right turned the view round. Now the view stays where it is. Twist the cap to turn it.",
+      "de": "Über 3DxWare drehte sich die Ansicht, wenn man die Kappe nach links oder rechts kippte. Jetzt bleibt sie stehen. Zum Drehen verdrehst du die Kappe.",
+      "da": "Gennem 3DxWare drejede visningen, når du vippede kuppelen til venstre eller højre. Nu bliver den stående. Drej kuppelen for at dreje visningen."
+    },
+    "guide": {
+      "chapter": "view"
+    }
   }
 ]
