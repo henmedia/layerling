@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { formatFileSize } from "@/lib/formatFileSize";
 import { t } from "@/lib/i18n";
+import { settingHintProps } from "@/lib/settingHelpCard";
 import { localizedError } from "@/lib/userErrors";
 import {
   FILE_BACKUP_SETTINGS_STORAGE_KEY,
@@ -88,7 +89,7 @@ export function FileBackupSettingsSection({ canShowBackups = true }: { canShowBa
       </div>
       <div className="workspace-backup-settings">
         <label className="workspace-select" data-help={t("backups.snapshotMinutes")}>
-          <span>{t("backups.snapshotMinutes")}</span>
+          <span {...settingHintProps(t("backups.snapshotMinutes"), t("backups.snapshotMinutesHint", { count: SNAPSHOT_COUNT }))}>{t("backups.snapshotMinutes")}</span>
           <select value={String(settings.snapshotMinutes)} onChange={(event) => patch({ snapshotMinutes: Number(event.currentTarget.value) })}>
             {SNAPSHOT_MINUTE_OPTIONS.map((minutes) => (
               <option key={minutes} value={String(minutes)}>{t("backups.everyMinutes", { minutes })}</option>
@@ -100,7 +101,7 @@ export function FileBackupSettingsSection({ canShowBackups = true }: { canShowBa
         {automatic ? null : (
           <>
             <label className="workspace-select" data-help={t("backups.reminderDays")}>
-              <span>{t("backups.reminderDays")}</span>
+              <span {...settingHintProps(t("backups.reminderDays"), t("backups.reminderDaysHint", { button: t("dashboard.backupAll") }))}>{t("backups.reminderDays")}</span>
               <select value={String(settings.reminderDays)} onChange={(event) => patch({ reminderDays: Number(event.currentTarget.value) })}>
                 {REMINDER_DAY_OPTIONS.map((days) => (
                   <option key={days} value={String(days)}>{days === 0 ? t("backups.never") : t("backups.afterDays", { days })}</option>
@@ -113,7 +114,7 @@ export function FileBackupSettingsSection({ canShowBackups = true }: { canShowBa
         )}
 
         <div className="workspace-backup-folder" data-help={t("backups.folder")}>
-          <strong>{t("backups.folder")}</strong>
+          <strong {...settingHintProps(t("backups.folder"), backupFolderSupported() ? t("backups.folderHint") : t("backups.folderUnsupported"))}>{t("backups.folder")}</strong>
           {backupFolderSupported() ? (
             <>
               <span>

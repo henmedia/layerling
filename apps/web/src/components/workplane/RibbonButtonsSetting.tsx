@@ -4,6 +4,7 @@ import { useId } from "react";
 import { ChevronDown, ChevronUp, Star, StarOff } from "lucide-react";
 import { GuideHelpLink } from "@/components/GuideHelpLink";
 import { t } from "@/lib/i18n";
+import { settingHintProps } from "@/lib/settingHelpCard";
 import { ribbonGroupKey, ribbonLayout, setRibbonEntryShown, useRibbonHidden, writeRibbonHidden } from "@/lib/ribbonHidden";
 import { isDefaultRibbonOrder, RIBBON_GROUP_ORDER, moveRibbonGroupPast, readRibbonOrder, type RibbonGroupName, useRibbonOrder, writeRibbonOrder } from "@/lib/ribbonOrder";
 import { moveRibbonTool, readRibbonToolOrder, useRibbonToolOrder, withRibbonToolOrder, writeRibbonToolOrder } from "@/lib/ribbonToolOrder";
@@ -32,7 +33,7 @@ export function RibbonButtonsSetting() {
     <div className="ribbon-buttons-setting" data-help={t("workspace.ribbonButtons")}>
       <div className="workspace-toggle ribbon-buttons-head">
         <span className="workspace-toggle-copy">
-          <span>
+          <span {...settingHintProps(t("workspace.ribbonButtons"), t("workspace.ribbonButtonsHint"))}>
             {t("workspace.ribbonButtons")} <GuideHelpLink section="ribbonButtons" iconSize={14} />
           </span>
           <small>{t("workspace.ribbonButtonsHint")}</small>
@@ -95,7 +96,7 @@ export function RibbonButtonsSetting() {
             </summary>
             <label className="workspace-toggle ribbon-buttons-row">
               <span className="workspace-toggle-copy">
-                <span>{t("workspace.ribbonGroupShown")}</span>
+                <span {...settingHintProps(t("workspace.ribbonGroupShown"), t("workspace.ribbonGroupShownHint"))}>{t("workspace.ribbonGroupShown")}</span>
               </span>
               <input
                 type="checkbox"
@@ -106,7 +107,7 @@ export function RibbonButtonsSetting() {
             {ribbonGroupFolds(group.group) ? (
               // How the group folds when the window is short of room (Discussion #1551).
               <label className="workspace-select ribbon-fold-row">
-                <span>{t("workspace.ribbonFold")}</span>
+                <span {...settingHintProps(t("workspace.ribbonFold"), t("workspace.ribbonFoldHint"))}>{t("workspace.ribbonFold")}</span>
                 <select
                   value={ribbonFoldOf(folds, group.group)}
                   disabled={!groupShown}
@@ -204,7 +205,7 @@ function FavoritesSetting() {
     <div className="ribbon-favorites-setting" data-help={t("favorites.title")}>
       <div className="workspace-toggle ribbon-buttons-head">
         <span className="workspace-toggle-copy">
-          <span>
+          <span {...settingHintProps(t("favorites.title"), t("favorites.settingsHint"))}>
             {t("favorites.title")} <GuideHelpLink section="ribbonButtons" iconSize={14} />
           </span>
           <small>{t("favorites.settingsHint")}</small>
@@ -217,13 +218,13 @@ function FavoritesSetting() {
       </div>
       <label className="workspace-toggle ribbon-buttons-row">
         <span className="workspace-toggle-copy">
-          <span>{t("workspace.ribbonGroupShown")}</span>
+          <span {...settingHintProps(t("workspace.ribbonGroupShown"), t("workspace.ribbonGroupShownHint"))}>{t("workspace.ribbonGroupShown")}</span>
         </span>
         <input type="checkbox" checked={groupShown} onChange={(event) => setRibbonEntryShown(ribbonGroupKey("favorites"), event.currentTarget.checked)} />
       </label>
       <label className={`workspace-toggle ribbon-buttons-row${groupShown ? "" : " is-disabled"}`}>
         <span className="workspace-toggle-copy">
-          <span>{t("favorites.float")}</span>
+          <span {...settingHintProps(t("favorites.float"), t("favorites.floatHint"))}>{t("favorites.float")}</span>
         </span>
         <input type="checkbox" disabled={!groupShown} checked={favorites.floating} onChange={(event) => setFavoritesFloating(event.currentTarget.checked)} />
       </label>

@@ -110,7 +110,7 @@ export function OffsetPanel({
       />
 
       <div className="edge-modifier-field shell-openings" role="radiogroup" aria-label={t("offset.direction")}>
-        <span>{t("offset.direction")}</span>
+        <span {...settingHintProps(t("offset.direction"), t("offset.directionHint"))}>{t("offset.direction")}</span>
         <div className="shell-opening-options">
           {[false, true].map((option) => (
             <button
@@ -130,6 +130,7 @@ export function OffsetPanel({
 
       <EdgeModifierSlider
         label={t("offset.distance")}
+        hint={t("offset.distanceHint")}
         value={distance}
         min={MIN_OFFSET}
         max={MAX_OFFSET}
@@ -181,6 +182,7 @@ export function OffsetPanel({
                 aria-checked={copyAs === option}
                 className={copyAs === option ? "active" : ""}
                 disabled={busy}
+                {...settingHintProps(t(option === "solid" ? "offset.copyAsSolid" : "offset.copyAsHole"), t("offset.copyRoleHint"))}
                 onClick={() => onCopyAsChange?.(option)}
               >
                 {t(option === "solid" ? "offset.copyAsSolid" : "offset.copyAsHole")}

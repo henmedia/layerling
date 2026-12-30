@@ -110,7 +110,7 @@ export function PaintPanel({
       </div>
 
       <div className="edge-modifier-field shell-openings" role="radiogroup" aria-label={t("paint.mode")}>
-        <span>{t("paint.mode")}</span>
+        <span {...settingHintProps(t("paint.mode"), t(`paint.mode.${settings.mode}Hint`))}>{t("paint.mode")}</span>
         <div className="shell-opening-options">
           {MODES.map((mode) => (
             <button

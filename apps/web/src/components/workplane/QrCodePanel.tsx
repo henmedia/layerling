@@ -220,7 +220,7 @@ export function QrCodePanel({ onClose, onCreate }: {
           </div>
         </div>
         <label className="icon-tag-width">
-          <span>{sizeBy === "width" ? t("qrCode.width") : t("qrCode.moduleSize")}</span>
+          <span {...(sizeBy === "module" ? settingHintProps(t("qrCode.moduleSize"), t("qrCode.moduleSizeHint")) : {})}>{sizeBy === "width" ? t("qrCode.width") : t("qrCode.moduleSize")}</span>
           <input type="text" inputMode="decimal" value={size} disabled={busy} aria-invalid={!widthOk && Boolean(matrix)} onChange={(event) => setSize(event.currentTarget.value)} />
           <small>
             {moduleSize !== null
@@ -235,7 +235,7 @@ export function QrCodePanel({ onClose, onCreate }: {
         </label>
         <small className="qr-code-note">{onPlate ? t("qrCode.quietZoneHint") : t("qrCode.quietZoneAlone")}</small>
         <label className="icon-tag-width">
-          <span>{heightLabel}</span>
+          <span {...(style === "code" ? {} : settingHintProps(heightLabel, t(style === "raised" ? "qrCode.heightRaisedHint" : "qrCode.heightEngravedHint")))}>{heightLabel}</span>
           <input type="text" inputMode="decimal" value={codeHeight} disabled={busy} aria-invalid={!heightOk || !depthOk} onChange={(event) => setCodeHeight(event.currentTarget.value)} />
           {!depthOk && heightOk ? <small className="qr-code-warning">{t("qrCode.tooDeep")}</small> : null}
         </label>

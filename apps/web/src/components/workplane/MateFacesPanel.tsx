@@ -80,7 +80,7 @@ export function MateFacesPanel({
       </div>
 
       <div className="edge-modifier-field shell-openings" role="radiogroup" aria-label={t("mate.mode")}>
-        <span>{t("mate.mode")}</span>
+        <span {...settingHintProps(t("mate.mode"), t("mate.modeHint"))}>{t("mate.mode")}</span>
         <div className="shell-opening-options">
           {MATE_MODES.map((option) => (
             <button
@@ -99,7 +99,7 @@ export function MateFacesPanel({
 
       {turning ? null : mode === "point" ? (
         <div className="edge-modifier-field shell-openings" role="group" aria-label={t("mate.axes")}>
-          <span>{t("mate.axes")}</span>
+          <span {...settingHintProps(t("mate.axes"), t("mate.axesHint"))}>{t("mate.axes")}</span>
           <div className="shell-opening-options punch-axis-options">
             {MATE_AXES.map((axis) => (
               <button
@@ -122,6 +122,7 @@ export function MateFacesPanel({
         <>
           <EdgeModifierSlider
             label={t("mate.gap")}
+            hint={t("mate.gapHint")}
             value={gap}
             min={0}
             max={MAX_GAP}
