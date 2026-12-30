@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { displayYTurn } from "@/lib/displayAxes";
 import { pressedKey } from "@/lib/keyPressed";
 import type { PlacementWorkplane } from "@/lib/placementWorkplane";
-import { cleanNearZero, cleanRotationDegrees, meshYawDegrees } from "@/lib/workplaneShapes";
+import { cleanNearZero, cleanRotationDegrees, meshYawDegrees, mirrorSign, shapeDepth, shapeWidth } from "@/lib/workplaneShapes";
 import type { WorkplaneShape } from "@/types/layerling";
 
 export const GEOMETRY_ROTATION_STEP_DEGREES = 45;
@@ -174,21 +174,41 @@ export function withReadableAngles(shape: WorkplaneShape): WorkplaneShape {
   return meshYawDegrees(next) === next.rotation ? next : shape;
 }
 
+function matchesOwnPivot(shape: WorkplaneShape, startCenter: THREE.Vector3, startQuaternion: THREE.Quaternion, pivot: THREE.Vector3): boolean {
+  const stored = shape.rotationPivot;
+  if (!stored || !stored.every(Number.isFinite)) return false;
+  const own = new THREE.Vector3(
+    stored[0] * Math.max(1e-6, shapeWidth(shape)) * mirrorSign(shape.mirrorX),
+    stored[1] * Math.max(1e-6, shape.height) * mirrorSign(shape.mirrorY),
+    stored[2] * Math.max(1e-6, shapeDepth(shape)) * mirrorSign(shape.mirrorZ),
+  ).applyQuaternion(startQuaternion).add(startCenter);
+  return own.distanceToSquared(pivot) < 1e-8;
+}
+
 export function rotatedGeometryShapePatch(
   shape: WorkplaneShape,
   rotationDelta: THREE.Quaternion,
   pivot: THREE.Vector3 | null,
+  pinPivot = false,
 ): Partial<WorkplaneShape> {
+  const startQuaternion = quaternionForShape(shape);
   const patch: Partial<WorkplaneShape> = rotationPatchFromQuaternion(
-    rotationDelta.clone().multiply(quaternionForShape(shape)),
+    rotationDelta.clone().multiply(startQuaternion),
   );
 
   if (pivot) {
     const startCenter = new THREE.Vector3(shape.x, (shape.elevation ?? 0) + shape.height / 2, shape.z);
-    const nextCenter = pivot.clone().add(startCenter.sub(pivot).applyQuaternion(rotationDelta));
-    patch.x = cleanNearZero(nextCenter.x, 0.0005);
-    patch.z = cleanNearZero(nextCenter.z, 0.0005);
-    patch.elevation = cleanNearZero(nextCenter.y - shape.height / 2, 0.0005);
+    // When turning around a pinned point on the body (its own pivot or a mated point), orbit the centre by the
+    // actual stored rotation rather than the unrounded delta so Euler rounding never drifts the pivot off its spot.
+    const pinned = pinPivot || matchesOwnPivot(shape, startCenter, startQuaternion, pivot);
+    const centerDelta = pinned
+      ? quaternionForShape(patch as ShapeRotation).multiply(startQuaternion.clone().invert())
+      : rotationDelta;
+    const nextCenter = pivot.clone().add(startCenter.sub(pivot).applyQuaternion(centerDelta));
+    const epsilon = pinned ? 1e-9 : 0.0005;
+    patch.x = cleanNearZero(nextCenter.x, epsilon);
+    patch.z = cleanNearZero(nextCenter.z, epsilon);
+    patch.elevation = cleanNearZero(nextCenter.y - shape.height / 2, epsilon);
   }
 
   return patch;

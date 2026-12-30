@@ -2711,7 +2711,7 @@ function pointMatedShapes(shapes: WorkplaneShape[], shapeId: string, source: Poi
  */
 function pointTurnedShapes(shapes: WorkplaneShape[], shapeId: string, rotation: THREE.Quaternion, pivot: PointPick["point"]): WorkplaneShape[] {
   const center = new THREE.Vector3(pivot.x, pivot.y, pivot.z);
-  return shapes.map((shape) => shape.id !== shapeId ? shape : canonicalizeShape({ ...shape, ...rotatedGeometryShapePatch(shape, rotation, center) }));
+  return shapes.map((shape) => shape.id !== shapeId ? shape : canonicalizeShape({ ...shape, ...rotatedGeometryShapePatch(shape, rotation, center, true) }));
 }
 
 /**
