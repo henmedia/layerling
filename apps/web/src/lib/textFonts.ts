@@ -122,6 +122,19 @@ export function withGlyphRepairs(name: string, data: FontData): FontData {
   return { ...data, glyphs } as FontData;
 }
 
+/**
+ * The Romanian letters with a comma below, which the built-in faces lack in part ("Ț" in all of them): the letter with
+ * a cedilla stands in, as old Romanian texts are written, where a "?" was drawn before.
+ */
+const COMMA_BELOW_STAND_INS = { "Ș": "Ş", "ș": "ş", "Ț": "Ţ", "ț": "ţ" };
+
+export function withCommaBelow(data: FontData): FontData {
+  const own = data.glyphs as Record<string, GlyphData>;
+  const lent = Object.entries(COMMA_BELOW_STAND_INS).filter(([char, standIn]) => !own[char] && own[standIn]);
+  if (!lent.length) return data;
+  return { ...data, glyphs: { ...own, ...Object.fromEntries(lent.map(([char, standIn]) => [char, own[standIn]])) } } as FontData;
+}
+
 export function loadTextFonts(): Promise<void> {
   if (loadedFonts) return Promise.resolve();
   fontsPromise ??= Promise.all(
@@ -135,7 +148,7 @@ export function loadTextFonts(): Promise<void> {
       entries = entries.map(([name, data]) => {
         let fixed = repaired.get(data);
         if (!fixed) {
-          fixed = withGlyphRepairs(name, data);
+          fixed = withCommaBelow(withGlyphRepairs(name, data));
           repaired.set(data, fixed);
         }
         return [name, fixed] as const;

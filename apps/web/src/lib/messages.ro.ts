@@ -10408,7 +10408,7 @@ export const MESSAGES_RO: Partial<Record<MessageKey | PluralMessageKey, string>>
   "prop.vaseSectionHint": "Forma văzută de sus: cerc, poligon, undă sau o secțiune desenată de tine.",
   "prop.vaseTwistHint": "Răsucește secțiunea transversală și modelul de suprafață în jurul axei verticale, de jos în sus.",
   "prop.vaseWatertightHint": "Face peretele și baza unei vaze goale groase de cel puțin 1,6 mm.",
-  "prop.vasePrintViewHint": "Arată vaza așa cum o imprimă modul vazǎ: subțire și deschisă sus. Dezactivat, arată corpul plin.",
+  "prop.vasePrintViewHint": "Arată vaza așa cum o imprimă modul vază: subțire și deschisă sus. Dezactivat, arată corpul plin.",
   "prop.vaseRubberFeetHint": "Numărul de adâncituri din bază pentru piciorușe de cauciuc; 0 pentru fără.",
   "prop.vaseLegsHint": "Picioare turnate în corp, picioare de înfipt sau un suport care ține vaza de dedesubt.",
   "prop.vaseSaucerHint": "Un vas care strânge apa: un bol în care să stea, atașat sub ghiveci sau ascuns în picior.",
