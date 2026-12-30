@@ -3,6 +3,7 @@ import { act, createElement, useState } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { PenHoverTips } from "@/components/PenHoverTips";
+import { ensureFocusedFieldVisible, installKeyboardViewportGuard, visualKeyboardInset } from "@/lib/keyboardViewport";
 import { installRangeTouch, rangeThumbX } from "@/lib/rangeTouch";
 import { settingHintProps } from "@/lib/settingHelpCard";
 import { useStepHold } from "@/lib/useStepHold";
@@ -248,6 +249,77 @@ describe("Audit gp48-20: tablet and pen interactions", () => {
     } finally {
       Object.defineProperty(window, "innerWidth", { configurable: true, value: origWidth });
       Object.defineProperty(window, "innerHeight", { configurable: true, value: origHeight });
+    }
+  });
+
+  it("scrolls a focused input back into view when the visual viewport shrinks by 45% for an on-screen keyboard", () => {
+    const origHeight = window.innerHeight;
+    const origVV = window.visualViewport;
+    try {
+      const panel = document.createElement("aside");
+      panel.className = "edge-modifier-panel";
+      panel.style.overflowY = "auto";
+      const input = document.createElement("input");
+      input.type = "text";
+      panel.appendChild(input);
+      document.body.appendChild(panel);
+
+      Object.defineProperty(panel, "scrollHeight", { configurable: true, value: 1200 });
+      Object.defineProperty(panel, "clientHeight", { configurable: true, value: 300 });
+      panel.scrollTop = 0;
+
+      // Case 1: resizes-content (innerHeight drops from 820 to 451, panel ends at 437, focused input sits at 742..776)
+      Object.defineProperty(window, "innerHeight", { configurable: true, value: 451 });
+      Object.defineProperty(window, "visualViewport", { configurable: true, value: undefined });
+      vi.spyOn(panel, "getBoundingClientRect").mockReturnValue({
+        left: 826, top: 133, right: 1166, bottom: 437, width: 340, height: 304, x: 826, y: 133, toJSON: () => ({}),
+      } as DOMRect);
+      vi.spyOn(input, "getBoundingClientRect").mockReturnValue({
+        left: 900, top: 742, right: 980, bottom: 776, width: 80, height: 34, x: 900, y: 742, toJSON: () => ({}),
+      } as DOMRect);
+
+      input.focus();
+      expect(ensureFocusedFieldVisible()).toBe(true);
+      expect(panel.scrollTop).toBeGreaterThan(400);
+
+      // Case 2: already visible input does not get scrolled
+      panel.scrollTop = 500;
+      vi.spyOn(input, "getBoundingClientRect").mockReturnValue({
+        left: 900, top: 260, right: 980, bottom: 294, width: 80, height: 34, x: 900, y: 260, toJSON: () => ({}),
+      } as DOMRect);
+      expect(ensureFocusedFieldVisible()).toBe(false);
+      expect(panel.scrollTop).toBe(500);
+
+      // Case 3: resizes-visual (iOS Safari: innerHeight stays 844 while visualViewport.height drops 45% to 464)
+      Object.defineProperty(window, "innerHeight", { configurable: true, value: 844 });
+      Object.defineProperty(window, "visualViewport", {
+        configurable: true,
+        value: { height: 464, offsetTop: 0, scale: 1, addEventListener: vi.fn(), removeEventListener: vi.fn() },
+      });
+      vi.spyOn(panel, "getBoundingClientRect").mockReturnValue({
+        left: 36, top: 140, right: 376, bottom: 830, width: 340, height: 690, x: 36, y: 140, toJSON: () => ({}),
+      } as DOMRect);
+      vi.spyOn(input, "getBoundingClientRect").mockReturnValue({
+        left: 100, top: 700, right: 180, bottom: 734, width: 80, height: 34, x: 100, y: 700, toJSON: () => ({}),
+      } as DOMRect);
+
+      expect(visualKeyboardInset(window)).toBe(380);
+      panel.scrollTop = 0;
+      expect(ensureFocusedFieldVisible()).toBe(true);
+      expect(document.documentElement.dataset.keyboardOpen).toBe("on");
+      expect(document.documentElement.style.getPropertyValue("--keyboard-inset")).toBe("380px");
+      expect(panel.scrollTop).toBeGreaterThan(350);
+
+      // Blurring clears the keyboard inset attribute
+      input.blur();
+      expect(ensureFocusedFieldVisible()).toBe(false);
+      expect(document.documentElement.dataset.keyboardOpen).toBeUndefined();
+      installKeyboardViewportGuard();
+    } finally {
+      Object.defineProperty(window, "innerHeight", { configurable: true, value: origHeight });
+      Object.defineProperty(window, "visualViewport", { configurable: true, value: origVV });
+      delete document.documentElement.dataset.keyboardOpen;
+      document.documentElement.style.removeProperty("--keyboard-inset");
     }
   });
 });
