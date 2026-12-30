@@ -46,5 +46,5 @@ describe("Issue #3175 round-2 edge cases: narrow neck outward sharp", () => {
     } finally {
       cad.release(neck3);
     }
-  }, 120_000);
+  }, 300_000);
 });

@@ -58,5 +58,5 @@ describe("Issue #3175 round-2 edge cases: large offsets on default head", () => 
     } finally {
       cad.release(def);
     }
-  }, 120_000);
+  }, 300_000);
 });

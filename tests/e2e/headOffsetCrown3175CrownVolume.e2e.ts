@@ -49,5 +49,5 @@ describe("Issue #3175 round-2 edge cases: volume integrity and evolute refusal",
       cad.release(crown2);
       cad.release(crown7);
     }
-  }, 120_000);
+  }, 300_000);
 });

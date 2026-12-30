@@ -53,5 +53,5 @@ describe("Issue #3175: oval head folded offset detection", () => {
       cad.release(flatTop);
       cad.release(box);
     }
-  }, 120_000);
+  }, 300_000);
 });

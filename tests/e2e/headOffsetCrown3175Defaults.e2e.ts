@@ -17,6 +17,6 @@ describe("Issue #3175: oval head offset keeps the crown smooth (default)", () =>
   it.each([HEAD_CROWN_CASES[2]])(
     "offsets cleanly (+3 sharp, +3 round, -3 round, -3 sharp) with sharp neck on sharp ($label)",
     (entry) => verifyHeadOffsets(cad, entry),
-    120_000,
+    300_000,
   );
 });

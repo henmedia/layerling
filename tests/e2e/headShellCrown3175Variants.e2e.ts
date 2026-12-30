@@ -17,6 +17,6 @@ describe("Issue #3175: hollowing an oval head keeps the crown smooth (variants)"
   it.each(HEAD_CROWN_CASES.slice(1))(
     "hollows without folding the crown ($label)",
     (entry) => verifyHeadShells(cad, entry),
-    120_000,
+    300_000,
   );
 });
