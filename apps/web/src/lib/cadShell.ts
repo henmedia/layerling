@@ -731,6 +731,34 @@ function hasOffsetFace(cad: OcctKernel, solid: ShapeHandle) {
 }
 
 /**
+ * Whether an offset solid with free-form offset surfaces left a non-sliver face completely unmeshed while opening
+ * the mesh of an otherwise closed body. A small seam/pole gap on a revolved surface whose faces all mesh (#1183 bowl)
+ * stays allowed; a broken offset boundary wire that drops an entire face (e.g. a 400 mm^2 side plane with 0 triangles)
+ * is rejected.
+ */
+function offsetLeavesUnmeshedFace(cad: OcctKernel, candidate: ShapeHandle, body: ShapeHandle): boolean {
+  const candCopy = cad.copy(candidate);
+  const owned: ShapeHandle[] = [candCopy];
+  try {
+    if (openMeshEdges(cad, candCopy) <= MAX_LOOSE_EDGES) return false;
+    const mesh = cad.meshShape(candCopy, { linearDeflection: 0.1, angularDeflection: 0.5 });
+    const indexed = new Set(mesh.faceGroupsIndexed ?? []);
+    if (indexed.size === 0) return false;
+    const faces = cad.getSubShapes(candCopy, "face");
+    owned.push(...faces);
+    if (!faces.some((face, index) => !indexed.has(index) && cad.getSurfaceArea(face) > 0.05)) return false;
+    const bodyCopy = cad.copy(body);
+    owned.push(bodyCopy);
+    return openMeshEdges(cad, bodyCopy) <= MAX_LOOSE_EDGES;
+  } catch (error) {
+    if (mustSurface(error)) throw error;
+    return false;
+  } finally {
+    releaseAll(cad, owned);
+  }
+}
+
+/**
  * Whether an open side is shut after all: as much flat face lies there, looking out, as before the hollowing. The kernel
  * now and then gives back a body with the opening closed by a skin of no thickness, and calls it valid.
  */
@@ -2145,6 +2173,7 @@ function checkedOffsetMeasured(
       if (!refined) return null;
       bounds = refined;
     }
+    if (hasOffsetFace(cad, candidate) && offsetLeavesUnmeshedFace(cad, candidate, body)) return null;
     return { solid: candidate, bounds, volume };
   };
   const attempt = (body: ShapeHandle): { solid: ShapeHandle; bounds: BoundingBox; volume: number } | null => {
@@ -2425,7 +2454,10 @@ function withoutSmallOutsideRounds(cad: OcctKernel, solid: ShapeHandle, distance
     let handedOn = false;
     try {
       sharpened = cad.defeature(solid, rounds, 1e-4);
-      if (isClosedSolid(cad, sharpened) && cad.getVolume(sharpened) >= cad.getVolume(solid) * (1 - 1e-9)) {
+      const baseVolume = cad.getVolume(solid);
+      const sharpenedVolume = isClosedSolid(cad, sharpened) ? cad.getVolume(sharpened) : 0;
+      // When defeature cannot remove any rounding it returns the unchanged solid; retrying offset on that repeats the same failure.
+      if (sharpenedVolume >= baseVolume * (1 - 1e-9) && (cad.subShapeCount(sharpened, "face") < faces.length || sharpenedVolume > baseVolume * (1 + 1e-9))) {
         handedOn = true;
         return sharpened;
       }
