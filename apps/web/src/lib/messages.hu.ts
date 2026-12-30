@@ -1559,6 +1559,7 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "printCheck.warnings": "Találat {count} ellenőrzésben a(z) {total} közül",
   "printCheck.listLabel": "Ellenőrzések",
   "printCheck.show": "Mutatás",
+  "printCheck.hide": "Elrejtés",
   "printCheck.more": "és még {count}",
   "printCheck.thin.title": "Vékony falak",
   "printCheck.thin.found": "Legvékonyabb: {thickness}, itt: „{name}”; {area} felület {wall} alatt",

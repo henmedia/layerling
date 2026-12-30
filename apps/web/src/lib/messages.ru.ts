@@ -1636,6 +1636,7 @@ export const MESSAGES_RU: Partial<Record<MessageKey | PluralMessageKey, string>>
   "printCheck.warnings": "Найдено в {count} из {total} проверок",
   "printCheck.listLabel": "Проверки",
   "printCheck.show": "Показать",
+  "printCheck.hide": "Скрыть",
   "printCheck.more": "и ещё {count}",
   "printCheck.thin.title": "Тонкие стенки",
   "printCheck.thin.found": "Тоньше всего {thickness} у «{name}», {area} поверхности тоньше {wall}",

@@ -1564,6 +1564,7 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "printCheck.warnings": "In {count} von {total} Prüfungen etwas gefunden",
   "printCheck.listLabel": "Prüfungen",
   "printCheck.show": "Zeigen",
+  "printCheck.hide": "Ausblenden",
   "printCheck.more": "und {count} weitere",
   "printCheck.thin.title": "Dünne Wände",
   "printCheck.thin.found": "Am dünnsten {thickness} an „{name}“, {area} Fläche unter {wall}",

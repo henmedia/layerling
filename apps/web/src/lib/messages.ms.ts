@@ -1553,6 +1553,7 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "printCheck.warnings": "Amaran ditemui dalam {count} daripada {total} pemeriksaan",
   "printCheck.listLabel": "Pemeriksaan",
   "printCheck.show": "Tunjukkan",
+  "printCheck.hide": "Sembunyikan",
   "printCheck.more": "dan {count} lagi",
   "printCheck.thin.title": "Dinding nipis",
   "printCheck.thin.found": "Paling nipis {thickness} pada “{name}”, {area} permukaan di bawah {wall}",

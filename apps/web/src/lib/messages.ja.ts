@@ -1561,6 +1561,7 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "printCheck.warnings": "{total}個のチェックのうち{count}個で見つかりました",
   "printCheck.listLabel": "チェック",
   "printCheck.show": "表示",
+  "printCheck.hide": "非表示",
   "printCheck.more": "ほか{count}個",
   "printCheck.thin.title": "うすい壁",
   "printCheck.thin.found": "いちばんうすいのは「{name}」の{thickness}で、{wall}よりうすい表面が{area}あります",

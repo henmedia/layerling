@@ -1565,6 +1565,7 @@ export const MESSAGES_EN = {
   "printCheck.warnings": "Something found in {count} of {total} checks",
   "printCheck.listLabel": "Checks",
   "printCheck.show": "Show",
+  "printCheck.hide": "Hide",
   "printCheck.more": "and {count} more",
   "printCheck.thin.title": "Thin walls",
   "printCheck.thin.found": "Thinnest {thickness} on \"{name}\", {area} of surface below {wall}",

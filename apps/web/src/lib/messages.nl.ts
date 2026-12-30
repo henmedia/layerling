@@ -1564,6 +1564,7 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "printCheck.warnings": "Iets gevonden bij {count} van de {total} controles",
   "printCheck.listLabel": "Controles",
   "printCheck.show": "Tonen",
+  "printCheck.hide": "Verbergen",
   "printCheck.more": "en nog {count}",
   "printCheck.thin.title": "Dunne wanden",
   "printCheck.thin.found": "Het dunst {thickness} aan ‘{name}’, {area} oppervlak onder {wall}",

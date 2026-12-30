@@ -10073,6 +10073,7 @@ export const MESSAGES_SL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "printCheck.warnings": "Nekaj najdeno pri {count} od {total} preverjanj",
   "printCheck.listLabel": "Preverjanja",
   "printCheck.show": "Pokaži",
+  "printCheck.hide": "Skrij",
   "printCheck.more": "in še {count}",
   "printCheck.thin.title": "Tanke stene",
   "printCheck.thin.found": "Najtanjše {thickness} na »{name}«, {area} površine pod {wall}",

@@ -1559,6 +1559,7 @@ export const MESSAGES_PT_BR: Partial<Record<MessageKey, string>> = {
   "printCheck.warnings": "Algo encontrado em {count} de {total} verificações",
   "printCheck.listLabel": "Verificações",
   "printCheck.show": "Mostrar",
+  "printCheck.hide": "Ocultar",
   "printCheck.more": "e mais {count}",
   "printCheck.thin.title": "Paredes finas",
   "printCheck.thin.found": "Mais fino: {thickness} em \"{name}\", {area} de superfície abaixo de {wall}",

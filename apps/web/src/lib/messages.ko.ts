@@ -1553,6 +1553,7 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "printCheck.warnings": "총 {total}개 항목 중 {count}개에서 확인 필요 사항 발견",
   "printCheck.listLabel": "점검 항목",
   "printCheck.show": "보기",
+  "printCheck.hide": "숨기기",
   "printCheck.more": "외 {count}개 더",
   "printCheck.thin.title": "얇은 벽",
   "printCheck.thin.found": "“{name}” 최소 두께 {thickness}, {wall} 미만 표면적 {area}",

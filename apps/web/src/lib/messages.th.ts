@@ -1553,6 +1553,7 @@ export const MESSAGES_TH: Partial<Record<MessageKey, string>> = {
   "printCheck.warnings": "พบปัญหาใน {count} จาก {total} รายการตรวจ",
   "printCheck.listLabel": "รายการตรวจ",
   "printCheck.show": "แสดง",
+  "printCheck.hide": "ซ่อน",
   "printCheck.more": "และอีก {count}",
   "printCheck.thin.title": "ผนังบาง",
   "printCheck.thin.found": "บางที่สุด {thickness} ที่ \"{name}\" พื้นผิว {area} บางกว่า {wall}",
