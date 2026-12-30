@@ -824,6 +824,10 @@ Z方向に層として積み重ねたコピー（格子やリングの積み重�
 
 ![手前は、ねじで合わさる 2 つの半分からなる卵、その奥はギザギザのひびが入った一体の卵。横の設定には幅、高さ、パーツ、最も太い位置があります。](shot:egg)
 
+中空の半分と割れた殻では、{{ui:shell.openWall}} をオンにすると、合わせ目のリング・接合部・ヒンジのナックル・つまみ・平らな底・ひも穴を残したまま、両方の半分にボロノイの透かし穴が開きます。{{ui:shell.openWallCell}}、{{ui:shell.openWallWeb}}、{{ui:shell.openWallShuffle}} で模様を調整でき、{{ui:shell.openWallSupportFree}} は初期状態でオンになっていて印刷時の上向きにセルの頂点をとがらせるため、サポートなしで印刷できます。{{ui:shell.openWall}} をオンにすると、先端まで均一な壁厚になるよう {{ui:prop.eggPointedCeiling}} がオフになります（いつでもオンに戻せます）。
+
+![ヒンジ付きでボロノイの透かし壁を持つ卵。2つの半分が印刷用に並び、右に設定が表示されています。](shot:egg-open-wall)
+
 ## 形材バー
 
 {{ui:library.section.basic}}にある{{ui:shape.profileBar}}は、構造用形材の断面を持つまっすぐなバーで、フレーム、レール、補強に使えます。{{ui:prop.profileBarType}}で断面を選びます：{{ui:profileBar.i}}、{{ui:profileBar.t}}、{{ui:profileBar.u}}、{{ui:profileBar.c}}、{{ui:profileBar.z}}、{{ui:profileBar.l}}、{{ui:profileBar.omega}}、{{ui:profileBar.slotted}}、{{ui:profileBar.insert}}。

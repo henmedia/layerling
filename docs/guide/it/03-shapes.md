@@ -824,6 +824,10 @@ Metà e gusci stanno affiancati, pronti per la stampa; {{ui:inspector.separatePa
 
 ![Davanti un uovo in due metà che si avvitano l'una nell'altra, dietro uno in un pezzo con una crepa dentellata, accanto le impostazioni con larghezza, altezza, parti e punto più largo.](shot:egg)
 
+Sulle metà cave e sui gusci spezzati, {{ui:shell.openWall}} taglia celle di Voronoi passanti in entrambe le parti mantenendo pieni l'anello di giunzione, l'incastro, i nodi della cerniera, la linguetta, la base piatta e il foro per il filo. {{ui:shell.openWallCell}}, {{ui:shell.openWallWeb}} e {{ui:shell.openWallShuffle}} regolano il motivo; {{ui:shell.openWallSupportFree}} è attivo all'avvio e orienta le punte delle celle verso l'alto in posizione di stampa senza supporti. Attivare {{ui:shell.openWall}} disattiva {{ui:prop.eggPointedCeiling}} per uno spessore uniforme fino alle punte (puoi riattivarlo quando vuoi).
+
+![Un uovo con cerniera e parete aperta di Voronoi, le due metà affiancate pronte per la stampa, accanto alle impostazioni.](shot:egg-open-wall)
+
 ## Barra profilata
 
 {{ui:shape.profileBar}} in {{ui:library.section.basic}} è una barra diritta con la sezione di un profilo strutturale, per telai, guide e rinforzi. {{ui:prop.profileBarType}} sceglie la sezione: {{ui:profileBar.i}}, {{ui:profileBar.t}}, {{ui:profileBar.u}}, {{ui:profileBar.c}}, {{ui:profileBar.z}}, {{ui:profileBar.l}}, {{ui:profileBar.omega}}, {{ui:profileBar.slotted}} o {{ui:profileBar.insert}}.

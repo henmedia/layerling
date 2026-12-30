@@ -514,6 +514,12 @@ Ta {{ui:shape.loft}} fra formbiblioteket (under {{ui:library.section.vessels}}).
 
 Mer: [Loft](chapter:threads-and-mechanics#loft)
 
+### Hvordan får jeg et Voronoi-mønster på et egg som kan åpnes?
+
+Legg ut et {{ui:shape.egg}}, velg hengslede, skrudde, skyvbare, klikkbare eller knuste halvdeler under {{ui:prop.eggParts}}, og slå på {{ui:shell.openWall}} direkte i eggets innstillinger — {{ui:editor.tool.hollow}} trengs ikke siden halvdelene allerede er hule. Skjøtering, kobling, hengselledd, åpnetapp, flat bunn og snorhull forblir hele, og {{ui:shell.openWallSupportFree}} er på som standard for utskrift uten støtte.
+
+Mer: [Egg](chapter:shapes#egg)
+
 ### Hvordan endrer jeg en tekst etter at jeg har viklet den rundt en sylinder?
 
 Viklingen baker teksten til et nett: tekstinnstillingene forsvinner, og den kan ikke lenger redigeres. Angre viklingen med {{ui:editor.tool.undo}} ([[Ctrl]]+[[Z]]), endre den flate teksten og vikl den på nytt med samme diameter; historikkvisningen kan se lenger tilbake. For sikkerhets skyld: dupliser den flate teksten før du vikler, og skjul kopien, så kan du alltid gå tilbake til den.

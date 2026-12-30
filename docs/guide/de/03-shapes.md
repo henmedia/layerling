@@ -823,6 +823,10 @@ Hälften und Schalen stehen druckfertig nebeneinander; {{ui:inspector.separatePa
 
 ![Vorn ein Ei aus zwei Hälften, die sich zusammenschrauben lassen, dahinter eines am Stück mit gezackter Bruchkante, daneben die Einstellungen mit Breite, Höhe, Teilen und breitester Stelle.](shot:egg)
 
+Bei hohlen Hälften und aufgebrochenen Schalen schneidet {{ui:shell.openWall}} durchbrochene Voronoi-Zellen durch beide Teile, während der Nahtring, die Verbindung (Hals, Gewinde, Wulst und Nut), die Scharniergelenke, die Griffzunge, ein flacher Boden und das Fadenloch geschlossen bleiben. {{ui:shell.openWallCell}}, {{ui:shell.openWallWeb}} und {{ui:shell.openWallShuffle}} bestimmen das Muster; {{ui:shell.openWallSupportFree}} ist von Beginn an eingeschaltet und spitzt jede Zelle in Druckrichtung nach oben zu, sodass die Wände ohne Stützen drucken. Beim Einschalten von {{ui:shell.openWall}} wird {{ui:prop.eggPointedCeiling}} für eine gleichmäßige Wandstärke bis in die Spitzen ausgeschaltet (du kannst es jederzeit wieder einschalten). Sehr feine durchbrochene Wände bleiben ein Dreiecksnetz; bis zur Grenze bleibt das Ei auch für den STEP-Export ein exakter Körper.
+
+![Ein aufklappbares Ei mit Scharnier und durchbrochener Voronoi-Wand, beide Hälften nebeneinander druckfertig, daneben die Einstellungen der durchbrochenen Wand.](shot:egg-open-wall)
+
 ## Profilstab
 
 {{ui:shape.profileBar}} unter {{ui:library.section.basic}} ist ein gerader Stab mit dem Querschnitt eines Bauprofils, für Rahmen, Schienen und Versteifungen. Unter {{ui:prop.profileBarType}} wählst du den Querschnitt: {{ui:profileBar.i}}, {{ui:profileBar.t}}, {{ui:profileBar.u}}, {{ui:profileBar.c}}, {{ui:profileBar.z}}, {{ui:profileBar.l}}, {{ui:profileBar.omega}}, {{ui:profileBar.slotted}} oder {{ui:profileBar.insert}}.

@@ -514,6 +514,12 @@ Prenez {{ui:shape.loft}} dans la bibliothèque de formes (sous {{ui:library.sect
 
 Pour en savoir plus : [Transition](chapter:threads-and-mechanics#transition)
 
+### Comment mettre un motif de Voronoï sur un œuf qui s'ouvre ?
+
+Placez un {{ui:shape.egg}}, choisissez des moitiés à charnière, à visser, à emboîter, à clipser ou cassées sous {{ui:prop.eggParts}}, puis activez {{ui:shell.openWall}} directement dans les réglages de l'œuf — inutile d'utiliser {{ui:editor.tool.hollow}}, les moitiés sont déjà creuses. L'anneau de jointure, l'assemblage, les charnons, la languette, la base plate et le trou de ficelle restent pleins, et {{ui:shell.openWallSupportFree}} est activé par défaut pour imprimer sans supports.
+
+Pour en savoir plus : [Œuf](chapter:shapes#uf)
+
 ### Comment modifier un texte après l’avoir enroulé autour d’un cylindre ?
 
 L’enroulement fige le texte en un maillage : ses réglages de texte disparaissent et il ne peut plus être modifié. Annulez l’enroulement avec {{ui:editor.tool.undo}} ([[Ctrl]]+[[Z]]), modifiez le texte à plat et enroulez-le de nouveau avec le même diamètre ; la vue de l’historique permet de remonter plus loin. Par précaution, dupliquez le texte à plat avant d’enrouler et masquez la copie : vous pourrez toujours y revenir.

@@ -824,6 +824,10 @@ Połówki i skorupki stoją obok siebie, gotowe do druku; {{ui:inspector.separat
 
 ![Z przodu jajko z dwóch skręcanych połówek, za nim jajko z jednej części z ząbkowanym pęknięciem, obok ustawienia z szerokością, wysokością, częściami i najszerszym miejscem.](shot:egg)
 
+W pustych połówkach i pękniętych skorupkach {{ui:shell.openWall}} wycina ażurowe komórki Woronoja na wylot w obu częściach, zachowując pełny pierścień łączenia, złącze, zawiasy, uchwyt, płaskie dno i otwór na sznurek. Wzór ustawiają {{ui:shell.openWallCell}}, {{ui:shell.openWallWeb}} i {{ui:shell.openWallShuffle}}; {{ui:shell.openWallSupportFree}} jest domyślnie włączone i zaostrza wierzchołki komórek w górę w pozycji druku, dzięki czemu ścianki drukują się bez podpór. Włączenie {{ui:shell.openWall}} wyłącza {{ui:prop.eggPointedCeiling}}, aby ścianka była równomierna aż po czubki (możesz je w każdej chwili włączyć z powrotem).
+
+![Otwierane jajko na zawiasie z ażurową ścianką Woronoja, obie połówki obok siebie gotowe do druku oraz ich ustawienia.](shot:egg-open-wall)
+
 ## Pręt profilowy
 
 {{ui:shape.profileBar}} w sekcji {{ui:library.section.basic}} to prosty pręt o przekroju profilu konstrukcyjnego, na ramy, prowadnice i usztywnienia. {{ui:prop.profileBarType}} wybiera przekrój: {{ui:profileBar.i}}, {{ui:profileBar.t}}, {{ui:profileBar.u}}, {{ui:profileBar.c}}, {{ui:profileBar.z}}, {{ui:profileBar.l}}, {{ui:profileBar.omega}}, {{ui:profileBar.slotted}} lub {{ui:profileBar.insert}}.

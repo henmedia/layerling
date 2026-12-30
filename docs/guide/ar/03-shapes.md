@@ -824,6 +824,10 @@ summary: مكتبة الأشكال، الأبعاد بالأرقام وبالم�
 
 ![في الأمام بيضة من نصفين يُثبَّتان معًا بسن لولبي، وخلفها بيضة من قطعة واحدة بشق متعرّج، وبجانبهما الإعدادات وفيها العرض والارتفاع والأجزاء وأعرض موضع.](shot:egg)
 
+في النصفين المجوّفين والقشرتين المكسورتين يقص {{ui:shell.openWall}} خلايا فورونوي نافذة عبر الجزأين، بينما تبقى حلقة الالتقاء والوصلة ومفاصل المفصلة ولسان الفتح والقاعدة المسطحة وثقب الخيط مصمتة. يضبط {{ui:shell.openWallCell}} و{{ui:shell.openWallWeb}} و{{ui:shell.openWallShuffle}} النمط، ويبدأ {{ui:shell.openWallSupportFree}} مفعّلًا ليوجّه قمة كل خلية لأعلى في وضع الطباعة دون دعامات. تشغيل {{ui:shell.openWall}} يوقف {{ui:prop.eggPointedCeiling}} لجدار منتظم حتى القمتين (ويمكنك إعادة تشغيله متى شئت).
+
+![بيضة بمفصلة وجدار فورونوي مفتوح، ونصفاها المفتوحان جنبًا إلى جنب جاهزين للطباعة مع الإعدادات.](shot:egg-open-wall)
+
 ## قضيب بروفيل
 
 {{ui:shape.profileBar}} ضمن {{ui:library.section.basic}} قضيب مستقيم له مقطع بروفيل إنشائي، للإطارات والقضبان الدليلية والتقوية. يحدد {{ui:prop.profileBarType}} المقطع: {{ui:profileBar.i}} أو {{ui:profileBar.t}} أو {{ui:profileBar.u}} أو {{ui:profileBar.c}} أو {{ui:profileBar.z}} أو {{ui:profileBar.l}} أو {{ui:profileBar.omega}} أو {{ui:profileBar.slotted}} أو {{ui:profileBar.insert}}.

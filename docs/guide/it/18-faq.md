@@ -514,6 +514,12 @@ Prendi {{ui:shape.loft}} dalla libreria delle forme (in {{ui:library.section.ves
 
 Per saperne di più: [Raccordo tra profili](chapter:threads-and-mechanics#raccordo-tra-profili)
 
+### Come ottengo un motivo Voronoi su un uovo apribile?
+
+Inserisci un {{ui:shape.egg}}, scegli metà con cerniera, a vite, a incastro, a scatto o spezzate in {{ui:prop.eggParts}} e attiva {{ui:shell.openWall}} direttamente nelle impostazioni dell'uovo: {{ui:editor.tool.hollow}} non serve perché le metà sono già cave. L'anello di giunzione, la chiusura, i nodi della cerniera, la linguetta, la base piatta e il foro per il filo restano pieni, e {{ui:shell.openWallSupportFree}} è attivo per stampare senza supporti.
+
+Per saperne di più: [Uovo](chapter:shapes#uovo)
+
 ### Come cambio un testo dopo averlo avvolto attorno a un cilindro?
 
 L’avvolgimento trasforma il testo in una mesh: le sue impostazioni di testo scompaiono e non si può più modificare. Annulla l’avvolgimento con {{ui:editor.tool.undo}} ([[Ctrl]]+[[Z]]), cambia il testo piatto e avvolgilo di nuovo con lo stesso diametro; la vista cronologia permette di guardare più indietro. Per sicurezza, duplica il testo piatto prima di avvolgere e nascondi la copia: potrai sempre tornarci.

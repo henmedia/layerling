@@ -824,6 +824,10 @@ Moitiés et coquilles sont posées côte à côte, prêtes à imprimer ; {{ui:in
 
 ![Devant, un œuf en deux moitiés qui se vissent l'une dans l'autre, derrière, un œuf d'une pièce avec une fissure en dents de scie, à côté, les réglages avec la largeur, la hauteur, les parties et le point le plus large.](shot:egg)
 
+Sur les moitiés creuses et les coquilles cassées, {{ui:shell.openWall}} découpe des cellules de Voronoï traversantes dans les deux pièces tout en gardant pleins l'anneau de jointure, l'assemblage, les charnons, la languette, la base plate et le trou de ficelle. {{ui:shell.openWallCell}}, {{ui:shell.openWallWeb}} et {{ui:shell.openWallShuffle}} règlent le motif ; {{ui:shell.openWallSupportFree}} est activé par défaut et pointe chaque cellule vers le haut en position d'impression pour imprimer sans supports. Activer {{ui:shell.openWall}} désactive {{ui:prop.eggPointedCeiling}} pour une épaisseur de paroi uniforme jusqu'aux pointes (vous pouvez le réactiver à tout moment).
+
+![Un œuf à charnière avec paroi ouverte de Voronoï, les deux moitiés côte à côte prêtes à imprimer, à côté des réglages.](shot:egg-open-wall)
+
 ## Barre profilée
 
 {{ui:shape.profileBar}}, sous {{ui:library.section.basic}}, est une barre droite qui a la section d’un profilé de construction, pour des cadres, des rails et des renforts. {{ui:prop.profileBarType}} choisit la section : {{ui:profileBar.i}}, {{ui:profileBar.t}}, {{ui:profileBar.u}}, {{ui:profileBar.c}}, {{ui:profileBar.z}}, {{ui:profileBar.l}}, {{ui:profileBar.omega}}, {{ui:profileBar.slotted}} ou {{ui:profileBar.insert}}.

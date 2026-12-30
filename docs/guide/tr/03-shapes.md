@@ -824,6 +824,10 @@ Yarımlar ve kabuklar yazdırılmaya hazır yan yana durur; {{ui:inspector.separ
 
 ![Önde birbirine vidalanan iki yarımdan oluşan bir yumurta, arkasında tırtıklı çatlağı olan tek parça bir yumurta, yanlarında ayarlar: genişlik, yükseklik, parçalar ve en geniş yer.](shot:egg)
 
+İçi boş yarımlarda ve kırık kabuklarda {{ui:shell.openWall}}, birleşim halkasını, bağlantıyı, menteşe boğumlarını, açma dilini, düz tabanı ve ip deliğini dolu bırakarak her iki parçada boydan boya Voronoi hücreleri açar. {{ui:shell.openWallCell}}, {{ui:shell.openWallWeb}} ve {{ui:shell.openWallShuffle}} deseni belirler; {{ui:shell.openWallSupportFree}} varsayılan olarak açıktır ve hücrelerin üstünü baskı yönünde sivrilterek desteksiz baskı sağlar. {{ui:shell.openWall}} açıldığında uçlara kadar eşit duvar kalınlığı için {{ui:prop.eggPointedCeiling}} kapatılır (istediğiniz zaman yeniden açabilirsiniz).
+
+![Açık Voronoi duvarlı menteşeli bir yumurta, baskıya hazır yan yana iki yarım ve ayarları.](shot:egg-open-wall)
+
 ## Profil çubuk
 
 {{ui:library.section.basic}} altındaki {{ui:shape.profileBar}}, yapı profili kesitine sahip düz bir çubuktur; çerçeveler, raylar ve takviyeler içindir. Kesiti {{ui:prop.profileBarType}} belirler: {{ui:profileBar.i}}, {{ui:profileBar.t}}, {{ui:profileBar.u}}, {{ui:profileBar.c}}, {{ui:profileBar.z}}, {{ui:profileBar.l}}, {{ui:profileBar.omega}}, {{ui:profileBar.slotted}} veya {{ui:profileBar.insert}}.

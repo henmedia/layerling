@@ -514,6 +514,12 @@ Escolhe {{ui:shape.loft}} na biblioteca de formas (em {{ui:library.section.vesse
 
 Mais informações: [Transição entre perfis](chapter:threads-and-mechanics#transicao-entre-perfis)
 
+### Como coloco um padrão Voronoi num ovo que abre?
+
+Coloca um {{ui:shape.egg}}, escolhe metades com dobradiça, rosca, encaixe, clique ou partidas em {{ui:prop.eggParts}} e ativa {{ui:shell.openWall}} diretamente nas definições do ovo — não precisas de usar {{ui:editor.tool.hollow}} porque as metades já são ocas. O anel de junção, o encaixe, os elos da dobradiça, a patilha, a base plana e o furo para fio mantêm-se maciços, e {{ui:shell.openWallSupportFree}} vem ativo para imprimir sem suportes.
+
+Mais informações: [Ovo](chapter:shapes#ovo)
+
 ### Como altero um texto depois de o envolver à volta de um cilindro?
 
 Ao envolver, o texto passa a ser uma malha: as definições de texto desaparecem e já não pode ser editado. Anule o envolvimento com {{ui:editor.tool.undo}} ([[Ctrl]]+[[Z]]), altere o texto plano e envolva-o de novo com o mesmo diâmetro; a vista do histórico permite olhar mais para trás. Por segurança, duplique o texto plano antes de envolver e oculte a cópia: assim pode sempre voltar a ele.

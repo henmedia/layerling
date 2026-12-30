@@ -824,6 +824,10 @@ Puolikkaat ja kuoret seisovat vierekkäin valmiina tulostettaviksi; {{ui:inspect
 
 ![Edessä muna kahtena puolikkaana, jotka kierretään yhteen, sen takana yhtenäinen muna, jossa on sahalaitainen halkeama, ja vieressä asetukset, joissa on leveys, korkeus, osat ja levein kohta.](shot:egg)
 
+Ontoissa puolikkaissa ja rikkoutuneissa kuorissa {{ui:shell.openWall}} leikkaa läpinäkyviä Voronoi-soluja molempien osien läpi ja jättää saumarenkaan, liitoksen, sarananivelet, avauslipan, tasaisen pohjan ja narureiän umpinaisiksi. {{ui:shell.openWallCell}}, {{ui:shell.openWallWeb}} ja {{ui:shell.openWallShuffle}} muokkaavat kuviota; {{ui:shell.openWallSupportFree}} on oletuksena päällä ja suuntaa solujen kärjet ylös tulostusasennossa ilman tukia. Kun {{ui:shell.openWall}} kytketään päälle, {{ui:prop.eggPointedCeiling}} kytkeytyy pois tasaisen seinämäpaksuuden vuoksi (voit kytkeä sen takaisin päälle milloin tahansa).
+
+![Saranoitu muna, jossa on avoin Voronoi-seinämä, molemmat puolikkaat vierekkäin valmiina tulostukseen asetusten vieressä.](shot:egg-open-wall)
+
 ## Profiilitanko
 
 {{ui:shape.profileBar}} kohdassa {{ui:library.section.basic}} on suora tanko, jolla on rakenneprofiilin poikkileikkaus, kehyksiin, kiskoihin ja jäykisteisiin. {{ui:prop.profileBarType}} valitsee poikkileikkauksen: {{ui:profileBar.i}}, {{ui:profileBar.t}}, {{ui:profileBar.u}}, {{ui:profileBar.c}}, {{ui:profileBar.z}}, {{ui:profileBar.l}}, {{ui:profileBar.omega}}, {{ui:profileBar.slotted}} tai {{ui:profileBar.insert}}.

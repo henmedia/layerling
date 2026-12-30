@@ -514,6 +514,12 @@ Ayrıntılar: [Bölme](chapter:solids-and-holes#boelme)
 
 Ayrıntılar: [Geçiş (loft)](chapter:threads-and-mechanics#gecis-loft)
 
+### Açılabilen bir yumurtaya Voronoi desenini nasıl eklerim?
+
+Bir {{ui:shape.egg}} yerleştirin, {{ui:prop.eggParts}} altından menteşeli, vidalı, geçmeli, tıklamalı veya kırık yarımları seçin ve {{ui:editor.tool.hollow}} aracını kullanmadan doğrudan yumurtanın ayarlarından {{ui:shell.openWall}} seçeneğini açın; yarımların içi zaten boştur. Birleşim halkası, bağlantı, menteşe boğumları, dil, düz taban ve ip deliği dolu kalır; {{ui:shell.openWallSupportFree}} varsayılan olarak açıktır.
+
+Ayrıntılar: [Yumurta](chapter:shapes#yumurta)
+
 ### Bir metni silindire sardıktan sonra nasıl değiştiririm?
 
 Sarma, metni bir ağa dönüştürür: metin ayarları kaybolur ve metin artık düzenlenemez. Sarmayı {{ui:editor.tool.undo}} ([[Ctrl]]+[[Z]]) ile geri alın, düz metni değiştirin ve aynı çapla yeniden sarın; geçmiş görünümü daha eskiye bakmanızı sağlar. Güvenlik için sarmadan önce düz metni çoğaltın ve kopyayı gizleyin: böylece ona her zaman dönebilirsiniz.

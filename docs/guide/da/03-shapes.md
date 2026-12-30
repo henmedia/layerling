@@ -826,6 +826,10 @@ Halvdele og skaller står side om side, klar til print; {{ui:inspector.separateP
 
 ![Forrest et æg i to halvdele, der skrues sammen, bagved et i ét stykke med en takket revne, ved siden af indstillingerne med bredde, højde, dele og bredeste punkt.](shot:egg)
 
+På hule halvdele og knækkede skaller skærer {{ui:shell.openWall}} gennemgående Voronoi-celler gennem begge dele, mens samlingsringen, samlingen, hængselleddene, åbningstappen, en flad bund og snorehullet forbliver lukkede. {{ui:shell.openWallCell}}, {{ui:shell.openWallWeb}} og {{ui:shell.openWallShuffle}} former mønsteret; {{ui:shell.openWallSupportFree}} er slået til fra start og peger cellernes top opad i printretningen uden støtte. Når {{ui:shell.openWall}} slås til, slås {{ui:prop.eggPointedCeiling}} fra for en ensartet vægtykkelse helt ud i spidserne (du kan altid slå det til igen).
+
+![Et hængslet æg med åben Voronoi-væg, begge halvdele ved siden af hinanden klar til print, ved siden af indstillingerne.](shot:egg-open-wall)
+
 ## Profilstang
 
 {{ui:shape.profileBar}} under {{ui:library.section.basic}} er en lige stang med tværsnit som en konstruktionsprofil, til rammer, skinner og afstivninger. {{ui:prop.profileBarType}} vælger tværsnittet: {{ui:profileBar.i}}, {{ui:profileBar.t}}, {{ui:profileBar.u}}, {{ui:profileBar.c}}, {{ui:profileBar.z}}, {{ui:profileBar.l}}, {{ui:profileBar.omega}}, {{ui:profileBar.slotted}} eller {{ui:profileBar.insert}}.

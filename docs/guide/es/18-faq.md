@@ -514,6 +514,12 @@ Toma {{ui:shape.loft}} de la biblioteca de formas (en {{ui:library.section.vesse
 
 Más información: [Recubrimiento](chapter:threads-and-mechanics#recubrimiento)
 
+### ¿Cómo consigo un patrón Voronoi en un huevo que se abre?
+
+Coloca un {{ui:shape.egg}}, elige mitades con bisagra, roscadas, encajables, de clic o rotas en {{ui:prop.eggParts}} y activa {{ui:shell.openWall}} directamente en los ajustes del huevo; no hace falta usar {{ui:editor.tool.hollow}} porque las mitades ya son huecas. El anillo de unión, el cierre, los nudillos, la pestaña, la base plana y el orificio del cordón se mantienen macizos, y {{ui:shell.openWallSupportFree}} viene activado para imprimir sin soportes.
+
+Más información: [Huevo](chapter:shapes#huevo)
+
 ### ¿Cómo cambio un texto después de envolverlo alrededor de un cilindro?
 
 Al envolver, el texto se convierte en una malla: sus ajustes de texto desaparecen y ya no se puede editar. Deshaz el envoltorio con {{ui:editor.tool.undo}} ([[Ctrl]]+[[Z]]), cambia el texto plano y envuélvelo de nuevo con el mismo diámetro; la vista del historial permite mirar más atrás. Por seguridad, duplica el texto plano antes de envolver y oculta la copia: así siempre puedes volver a él.

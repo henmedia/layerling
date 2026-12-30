@@ -824,6 +824,10 @@ layerling 里的每个零件都从一个形状开始。用这些形状，你可�
 
 ![前面是由两半旋合而成的蛋，后面是带锯齿状裂纹的整体蛋，旁边的设置中有宽度、高度、部分和最宽处。](shot:egg)
 
+在空心两半和破壳蛋形上，开启 {{ui:shell.openWall}} 会在两部分上切出贯通的沃罗诺伊镂空单元，同时保留接缝环、接口、铰链节、开启拨片、平底和穿绳孔为实体。{{ui:shell.openWallCell}}、{{ui:shell.openWallWeb}} 和 {{ui:shell.openWallShuffle}} 用于调整图案；{{ui:shell.openWallSupportFree}} 默认开启，会在打印方向上将每个单元顶部收尖以实现免支撑打印。开启 {{ui:shell.openWall}} 时会自动关闭 {{ui:prop.eggPointedCeiling}}，让壁厚一直到两端都保持均匀（随时可手动重新开启）。
+
+![带铰链和沃罗诺伊镂空壁的蛋形，两半并排摆放随时可打印，右侧显示镂空壁设置。](shot:egg-open-wall)
+
 ## 型材条
 
 {{ui:library.section.basic}}中的{{ui:shape.profileBar}}是一根直条，截面为结构型材，适合做框架、导轨和加强件。{{ui:prop.profileBarType}}用来选择截面：{{ui:profileBar.i}}、{{ui:profileBar.t}}、{{ui:profileBar.u}}、{{ui:profileBar.c}}、{{ui:profileBar.z}}、{{ui:profileBar.l}}、{{ui:profileBar.omega}}、{{ui:profileBar.slotted}}或{{ui:profileBar.insert}}。

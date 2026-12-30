@@ -824,6 +824,10 @@ summary: ספריית הצורות, מידות במספרים ובידיות, צ
 
 ![מלפנים ביצה משני חצאים שמתברגים זה לזה, מאחוריה ביצה מחלק אחד עם סדק משונן, ולצידן ההגדרות עם הרוחב, הגובה, החלקים והנקודה הרחבה ביותר.](shot:egg)
 
+בחצאים חלולים ובקליפות שבורות, {{ui:shell.openWall}} חותך תאי וורונוי שקופים דרך שני החלקים ומשאיר אטומים את טבעת החיבור, המחבר, פרקי הציר, לשונית הפתיחה, הבסיס השטוח וחור החוט. {{ui:shell.openWallCell}}, {{ui:shell.openWallWeb}} ו-{{ui:shell.openWallShuffle}} מעצבים את הדוגמה; {{ui:shell.openWallSupportFree}} פועל כברירת מחדל ומכוון את ראש כל תא כלפי מעלה בכיוון ההדפסה להדפסה ללא תמיכות. הפעלת {{ui:shell.openWall}} מכבה את {{ui:prop.eggPointedCeiling}} לקבלת עובי דופן אחיד עד הקצוות (ותמיד אפשר להפעיל שוב).
+
+![ביצה עם ציר ודופן וורונוי פתוחה, שני החצאים זה לצד זה מוכנים להדפסה, לצד ההגדרות.](shot:egg-open-wall)
+
 ## מוט פרופיל
 
 {{ui:shape.profileBar}} תחת {{ui:library.section.basic}} הוא מוט ישר עם חתך של פרופיל בנייה, למסגרות, למסילות ולחיזוקים. {{ui:prop.profileBarType}} בוחר את החתך: {{ui:profileBar.i}}, {{ui:profileBar.t}}, {{ui:profileBar.u}}, {{ui:profileBar.c}}, {{ui:profileBar.z}}, {{ui:profileBar.l}}, {{ui:profileBar.omega}}, {{ui:profileBar.slotted}} או {{ui:profileBar.insert}}.

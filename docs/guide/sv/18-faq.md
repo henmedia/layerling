@@ -514,6 +514,12 @@ Ta {{ui:shape.loft}} från formbiblioteket (under {{ui:library.section.vessels}}
 
 Mer: [Loft](chapter:threads-and-mechanics#loft)
 
+### Hur får jag ett Voronoimönster på ett ägg som går att öppna?
+
+Lägg in ett {{ui:shape.egg}}, välj halvor med gångjärn, gänga, instick, klick eller knäckt skal under {{ui:prop.eggParts}} och slå på {{ui:shell.openWall}} direkt i äggets inställningar — {{ui:editor.tool.hollow}} behövs inte eftersom halvorna redan är ihåliga. Fogring, fäste, gångjärnsleder, flik, platt botten och snörhål förblir hela, och {{ui:shell.openWallSupportFree}} är på som standard för utskrift utan stöd.
+
+Mer: [Ägg](chapter:shapes#aegg)
+
 ### Hur ändrar jag en text efter att jag har svept den runt en cylinder?
 
 Svepningen bakar texten till ett nät: dess textinställningar försvinner och den går inte längre att redigera. Ångra svepningen med {{ui:editor.tool.undo}} ([[Ctrl]]+[[Z]]), ändra den platta texten och svep den igen med samma diameter; historikvyn kan se längre tillbaka. För säkerhets skull: duplicera den platta texten innan du sveper och dölj kopian, så kan du alltid gå tillbaka till den.

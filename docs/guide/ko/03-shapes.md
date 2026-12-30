@@ -824,6 +824,10 @@ Z 방향으로 층층이 쌓은 복사본(격자나 링 더미 등)은 표면 �
 
 ![앞에는 나사로 결합되는 두 반쪽 달걀, 그 뒤에는 들쭉날쭉한 금이 간 한 조각 달걀이 있고, 옆의 설정에는 너비, 높이, 부분, 가장 넓은 곳이 있습니다.](shot:egg)
 
+속이 빈 반쪽과 깨진 껍질에서는 {{ui:shell.openWall}}을 켜면 접합부 링, 결합부, 경첩 마디, 손잡이 탭, 평평한 바닥, 끈 구멍은 막힌 채로 두고 양쪽 반쪽에 관통 보로노이 셀을 뚫습니다. {{ui:shell.openWallCell}}, {{ui:shell.openWallWeb}}, {{ui:shell.openWallShuffle}}로 패턴을 조절하며, {{ui:shell.openWallSupportFree}}는 기본으로 켜져 있어 출력 방향에서 셀 꼭대기를 뾰족하게 만들어 서포트 없이 출력할 수 있습니다. {{ui:shell.openWall}}을 켜면 끝부분까지 벽 두께가 균일하도록 {{ui:prop.eggPointedCeiling}}이 꺼집니다(원하면 다시 켤 수 있습니다).
+
+![열린 보로노이 벽이 있는 경첩 달걀의 두 반쪽이 나란히 놓여 있고 옆에 설정이 표시된 모습.](shot:egg-open-wall)
+
 ## 형강 바
 
 {{ui:library.section.basic}}에 있는 {{ui:shape.profileBar}}는 구조용 형강의 단면을 가진 곧은 막대로, 프레임, 레일, 보강재에 씁니다. {{ui:prop.profileBarType}}에서 단면을 고릅니다: {{ui:profileBar.i}}, {{ui:profileBar.t}}, {{ui:profileBar.u}}, {{ui:profileBar.c}}, {{ui:profileBar.z}}, {{ui:profileBar.l}}, {{ui:profileBar.omega}}, {{ui:profileBar.slotted}}, {{ui:profileBar.insert}}.

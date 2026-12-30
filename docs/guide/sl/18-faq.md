@@ -514,6 +514,12 @@ Vzemi {{ui:shape.loft}} iz knjižnice oblik (v {{ui:library.section.vessels}}). 
 
 Več: [Prehod](chapter:threads-and-mechanics#prehod)
 
+### Kako dobim Voronojev vzorec na jajce, ki se odpira?
+
+Postavi {{ui:shape.egg}}, pod {{ui:prop.eggParts}} izberi polovici s tečajem, navojem, natikanjem, zaskokom ali razbiti lupini in v nastavitvah jajca neposredno vklopi {{ui:shell.openWall}} — orodje {{ui:editor.tool.hollow}} ni potrebno, saj sta polovici že votli. Obroč stika, spoj, členki tečaja, jeziček, ravno dno in luknja za vrvico ostanejo polni, {{ui:shell.openWallSupportFree}} pa poskrbi za tisk brez podpor.
+
+Več: [Jajce](chapter:shapes#jajce)
+
 ### Kako spremenim besedilo, potem ko sem ga ovil okoli valja?
 
 Pri ovijanju se besedilo spremeni v mrežo: njegove nastavitve besedila izginejo in ga ni več mogoče urejati. Ovijanje razveljavi z {{ui:editor.tool.undo}} ([[Ctrl]]+[[Z]]), spremeni ploščato besedilo in ga znova ovij z istim premerom; pogled zgodovine omogoča pogled še dlje nazaj. Za vsak primer pred ovijanjem podvoji ploščato besedilo in skrij kopijo: tako se vedno lahko vrneš k njemu.

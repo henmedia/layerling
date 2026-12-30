@@ -824,6 +824,10 @@ Jumătățile și cojile stau una lângă alta, gata de imprimat; {{ui:inspector
 
 ![În față un ou din două jumătăți care se înșurubează una în alta, în spate unul dintr-o piesă cu o crăpătură zimțată, alături setările cu lățimea, înălțimea, părțile și punctul cel mai lat.](shot:egg)
 
+Pe jumătățile goale și cojile sparte, {{ui:shell.openWall}} taie celule Voronoi străpunse prin ambele piese și păstrează pline inelul de îmbinare, prinderea, balamalele, limba de deschidere, baza plată și gaura pentru șnur. {{ui:shell.openWallCell}}, {{ui:shell.openWallWeb}} și {{ui:shell.openWallShuffle}} reglează modelul; {{ui:shell.openWallSupportFree}} pornește activat și ascuțește vârful celulelor în sus în poziția de printare pentru printare fără suporturi. Activarea {{ui:shell.openWall}} dezactivează {{ui:prop.eggPointedCeiling}} pentru un perete uniform până la vârfuri (îl poți reactiva oricând).
+
+![Un ou cu balama și perete deschis Voronoi, cu cele două jumătăți alăturate gata de printare, lângă setări.](shot:egg-open-wall)
+
 ## Bară profilată
 
 {{ui:shape.profileBar}} din {{ui:library.section.basic}} este o bară dreaptă cu secțiunea unui profil de construcție, pentru cadre, șine și rigidizări. {{ui:prop.profileBarType}} alege secțiunea: {{ui:profileBar.i}}, {{ui:profileBar.t}}, {{ui:profileBar.u}}, {{ui:profileBar.c}}, {{ui:profileBar.z}}, {{ui:profileBar.l}}, {{ui:profileBar.omega}}, {{ui:profileBar.slotted}} sau {{ui:profileBar.insert}}.

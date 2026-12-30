@@ -514,6 +514,12 @@ Nimm den {{ui:shape.loft}} aus der Formenbibliothek (unter {{ui:library.section.
 
 Mehr dazu: [Übergang](chapter:threads-and-mechanics#uebergang)
 
+### Wie bekomme ich ein Voronoi-Muster auf ein Ei, das sich öffnen lässt?
+
+Lege ein {{ui:shape.egg}} auf die Platte, wähle unter {{ui:prop.eggParts}} aufklappbare, schraubbare, steckbare, klickbare oder aufgebrochene Hälften und schalte {{ui:shell.openWall}} direkt in den Einstellungen des Eis ein – {{ui:editor.tool.hollow}} brauchst du dafür nicht, weil die Hälften schon hohl sind. Nahtring, Verbindung, Scharniergelenke, Griffzunge, flacher Boden und Fadenloch bleiben geschlossen, damit das Ei sauber schließt. {{ui:shell.openWallSupportFree}} ist von Anfang an aktiv, sodass die Zellen ohne Stützen drucken.
+
+Mehr dazu: [Ei](chapter:shapes#ei)
+
 ### Wie ändere ich einen Text, nachdem ich ihn um einen Zylinder gewickelt habe?
 
 Das Wickeln backt den Text zu einem Netz: Seine Texteinstellungen sind danach weg, und er lässt sich nicht mehr bearbeiten. Mach das Wickeln mit {{ui:editor.tool.undo}} ([[Strg]]+[[Z]]) rückgängig, ändere den flachen Text und wickle ihn mit demselben Durchmesser erneut; weiter zurück führt die Verlaufsansicht. Zur Sicherheit: Dupliziere den flachen Text vor dem Wickeln und blende die Kopie aus, dann kommst du jederzeit zu ihm zurück.

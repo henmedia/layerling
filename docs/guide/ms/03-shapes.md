@@ -824,6 +824,10 @@ Belahan dan cangkerang terletak bersebelahan, sedia dicetak; {{ui:inspector.sepa
 
 ![Di hadapan, telur dalam dua belahan yang diskru bersama; di belakangnya, telur satu keping dengan retakan bergerigi; di sebelahnya, tetapan dengan lebar, tinggi, bahagian dan titik terlebar.](shot:egg)
 
+Pada belahan berongga dan cangkerang pecah, {{ui:shell.openWall}} memotong sel Voronoi tembus melalui kedua-dua bahagian sambil mengekalkan gelang cantuman, sambungan, buku engsel, tab pembuka, tapak rata dan lubang tali bertutup. {{ui:shell.openWallCell}}, {{ui:shell.openWallWeb}} dan {{ui:shell.openWallShuffle}} membentuk corak; {{ui:shell.openWallSupportFree}} dihidupkan secara lalai dan menajamkan bahagian atas sel mengikut orientasi cetakan supaya boleh dicetak tanpa sokongan. Menghidupkan {{ui:shell.openWall}} mematikan {{ui:prop.eggPointedCeiling}} untuk ketebalan dinding yang sekata sehingga ke hujung (anda masih boleh menghidupkannya semula).
+
+![Telur berengsel dengan dinding Voronoi terbuka, kedua-dua belahan bersebelahan sedia untuk dicetak bersama tetapannya.](shot:egg-open-wall)
+
 ## Bar profil
 
 {{ui:shape.profileBar}} di bawah {{ui:library.section.basic}} ialah bar lurus dengan keratan rentas profil struktur, untuk rangka, rel dan pengukuh. {{ui:prop.profileBarType}} memilih keratan: {{ui:profileBar.i}}, {{ui:profileBar.t}}, {{ui:profileBar.u}}, {{ui:profileBar.c}}, {{ui:profileBar.z}}, {{ui:profileBar.l}}, {{ui:profileBar.omega}}, {{ui:profileBar.slotted}} atau {{ui:profileBar.insert}}.

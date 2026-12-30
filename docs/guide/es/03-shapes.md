@@ -824,6 +824,10 @@ Las mitades y las cáscaras están una junto a otra, listas para imprimir; {{ui:
 
 ![Delante, un huevo en dos mitades que se enroscan entre sí; detrás, uno de una pieza con una grieta dentada; al lado, los ajustes con la anchura, la altura, las partes y el punto más ancho.](shot:egg)
 
+En las mitades huecas y las cáscaras rotas, {{ui:shell.openWall}} corta celdas de Voronoi pasantes en ambas piezas y mantiene macizos el anillo de unión, el encaje, los nudillos de la bisagra, la pestaña, la base plana y el orificio del cordón. {{ui:shell.openWallCell}}, {{ui:shell.openWallWeb}} y {{ui:shell.openWallShuffle}} ajustan el patrón; {{ui:shell.openWallSupportFree}} empieza activado y apunta cada celda hacia arriba en la orientación de impresión para imprimir sin soportes. Al activar {{ui:shell.openWall}}, se desactiva {{ui:prop.eggPointedCeiling}} para mantener una pared uniforme hasta las puntas (puedes volver a activarlo cuando quieras).
+
+![Un huevo con bisagra y pared abierta de Voronoi, con ambas mitades una junto a la otra listas para imprimir y sus ajustes.](shot:egg-open-wall)
+
 ## Barra perfilada
 
 {{ui:shape.profileBar}}, en {{ui:library.section.basic}}, es una barra recta con la sección de un perfil estructural, para bastidores, guías y refuerzos. {{ui:prop.profileBarType}} elige la sección: {{ui:profileBar.i}}, {{ui:profileBar.t}}, {{ui:profileBar.u}}, {{ui:profileBar.c}}, {{ui:profileBar.z}}, {{ui:profileBar.l}}, {{ui:profileBar.omega}}, {{ui:profileBar.slotted}} o {{ui:profileBar.insert}}.

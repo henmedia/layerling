@@ -514,6 +514,12 @@ Vezměte {{ui:shape.loft}} z knihovny tvarů (v {{ui:library.section.vessels}}).
 
 Více: [Propojení profilů](chapter:threads-and-mechanics#propojeni-profilu)
 
+### Jak dostanu Voronoi vzor na otevírací vejce?
+
+Vložte {{ui:shape.egg}}, v {{ui:prop.eggParts}} zvolte poloviny s pantem, závitem, nasouvací, zacvakávací nebo rozlomené a zapněte {{ui:shell.openWall}} přímo v nastavení vejce — nástroj {{ui:editor.tool.hollow}} není potřeba, protože poloviny už jsou duté. Prstenec spoje, klouby pantu, jazýček, ploché dno i otvor na provázek zůstávají plné a {{ui:shell.openWallSupportFree}} zajistí tisk bez podpěr.
+
+Více: [Vejce](chapter:shapes#vejce)
+
 ### Jak změním text, který jsem už obtočil kolem válce?
 
 Obtočení z textu udělá síť, takže jeho nastavení textu zmizí a už se nedá upravovat. Obtočení vraťte krokem {{ui:editor.tool.undo}} ([[Ctrl]]+[[Z]]), změňte plochý text a obtočte ho znovu se stejným průměrem; dál do minulosti vás dovede zobrazení historie. Pro jistotu si před obtočením plochý text zduplikujte a kopii skryjte: vždy se k němu můžete vrátit.

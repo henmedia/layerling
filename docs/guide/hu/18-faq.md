@@ -514,6 +514,12 @@ Vedd elő a(z) {{ui:shape.loft}} alakzatot az alakzatkönyvtárból (itt: {{ui:l
 
 Bővebben: [Átmenet](chapter:threads-and-mechanics#atmenet)
 
+### Hogyan készíthetek Voronoi-mintát egy kinyitható tojásra?
+
+Helyezz le egy {{ui:shape.egg}} formát, válassz a {{ui:prop.eggParts}} alatt zsanéros, csavaros, összetolható, pattintós vagy tört feleket, majd kapcsold be a {{ui:shell.openWall}} kapcsolót közvetlenül a tojás beállításainál — a {{ui:editor.tool.hollow}} eszközre nincs szükség, mert a felek már üregesek. A zárógyűrű, az illesztés, a zsanér, a nyitófül, a lapos alj és a zsinórlyuk tömör marad, a {{ui:shell.openWallSupportFree}} pedig támasz nélküli nyomtatást biztosít.
+
+Bővebben: [Tojás](chapter:shapes#tojas)
+
 ### Hogyan módosítom a szöveget, miután hengerre tekertem?
 
 A tekerés a szöveget hálóvá égeti, így a szövegbeállításai megszűnnek, és már nem szerkeszthető. Vonja vissza a tekerést a {{ui:editor.tool.undo}} ([[Ctrl]]+[[Z]]) gombbal, módosítsa a lapos szöveget, és tekerje fel újra ugyanazzal az átmérővel; az előzménynézet messzebbre is visszanéz. Biztonság kedvéért tekerés előtt duplikálja a lapos szöveget, és rejtse el a másolatot: így mindig visszatérhet hozzá.

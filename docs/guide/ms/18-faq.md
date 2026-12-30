@@ -514,6 +514,12 @@ Ambil {{ui:shape.loft}} daripada pustaka bentuk (di bawah {{ui:library.section.v
 
 Lagi: [Loft](chapter:threads-and-mechanics#loft)
 
+### Bagaimanakah cara mendapatkan corak Voronoi pada telur yang boleh dibuka?
+
+Letakkan {{ui:shape.egg}}, pilih belahan berengsel, skru, sorong, klik atau pecah di bawah {{ui:prop.eggParts}}, kemudian hidupkan {{ui:shell.openWall}} terus dalam tetapan telur — {{ui:editor.tool.hollow}} tidak diperlukan kerana belahannya sudah berongga. Gelang cantuman, sambungan, buku engsel, tab, tapak rata dan lubang tali kekal bertutup, dan {{ui:shell.openWallSupportFree}} dihidupkan secara lalai untuk cetakan tanpa sokongan.
+
+Lagi: [Telur](chapter:shapes#telur)
+
 ### Bagaimana saya menukar teks selepas membalutnya mengelilingi silinder?
 
 Membalut menjadikan teks sebagai jejaring: tetapan teksnya hilang dan ia tidak boleh disunting lagi. Buat asal pembalutan dengan {{ui:editor.tool.undo}} ([[Ctrl]]+[[Z]]), ubah teks yang rata, dan balut semula dengan diameter yang sama; paparan sejarah boleh melihat lebih jauh ke belakang. Untuk selamat, gandakan teks rata sebelum membalut dan sembunyikan salinan itu: anda sentiasa boleh kembali kepadanya.

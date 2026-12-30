@@ -823,6 +823,10 @@ Halves and shells stand side by side, ready to print; {{ui:inspector.separatePar
 
 ![In front an egg in two halves that screw together, behind it one in one piece with a jagged crack, beside them the settings with width, height, parts and widest point.](shot:egg)
 
+On hollow halves and broken shells, {{ui:shell.openWall}} cuts see-through Voronoi cells right through both parts while keeping the seam ring, the joint (neck, thread, ridge and groove), the hinge knuckles, the pull tab, a flat base and the string hole solid. {{ui:shell.openWallCell}}, {{ui:shell.openWallWeb}} and {{ui:shell.openWallShuffle}} shape the pattern; {{ui:shell.openWallSupportFree}} starts on and points every cell upwards in print orientation so the walls print without supports. Switching {{ui:shell.openWall}} on turns {{ui:prop.eggPointedCeiling}} off for an even wall thickness all the way to the tips (you can still turn it back on). Very dense open walls stay a triangle mesh; smaller counts keep an exact body for STEP export.
+
+![A hinged egg with an open Voronoi wall, both halves side by side ready to print, beside its open-wall settings.](shot:egg-open-wall)
+
 ## Profile bar
 
 {{ui:shape.profileBar}} under {{ui:library.section.basic}} is a straight bar with the cross-section of a structural profile, for frames, rails and stiffeners. {{ui:prop.profileBarType}} picks the section: {{ui:profileBar.i}}, {{ui:profileBar.t}}, {{ui:profileBar.u}}, {{ui:profileBar.c}}, {{ui:profileBar.z}}, {{ui:profileBar.l}}, {{ui:profileBar.omega}}, {{ui:profileBar.slotted}} or {{ui:profileBar.insert}}.

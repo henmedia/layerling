@@ -824,6 +824,10 @@ Metades e cascas ficam lado a lado, prontas a imprimir; {{ui:inspector.separateP
 
 ![À frente, um ovo em duas metades que se enroscam uma na outra; atrás, um de uma peça com uma fenda serrilhada; ao lado, as definições com largura, altura, partes e ponto mais largo.](shot:egg)
 
+Nas metades ocas e nas cascas partidas, {{ui:shell.openWall}} corta células de Voronoi vazadas nas duas partes e mantém maciços o anel de junção, o encaixe, os elos da dobradiça, a patilha, a base plana e o furo para fio. {{ui:shell.openWallCell}}, {{ui:shell.openWallWeb}} e {{ui:shell.openWallShuffle}} definem o padrão; {{ui:shell.openWallSupportFree}} começa ativo e aponta o topo de cada célula para cima na orientação de impressão para imprimir sem suportes. Ativar {{ui:shell.openWall}} desativa {{ui:prop.eggPointedCeiling}} para uma parede uniforme até às pontas (podes voltar a ativá-lo quando quiseres).
+
+![Um ovo com dobradiça e parede aberta de Voronoi, com as duas metades lado a lado prontas a imprimir e as respetivas definições.](shot:egg-open-wall)
+
 ## Barra perfilada
 
 {{ui:shape.profileBar}} em {{ui:library.section.basic}} é uma barra reta com a secção de um perfil estrutural, para estruturas, calhas e reforços. {{ui:prop.profileBarType}} escolhe a secção: {{ui:profileBar.i}}, {{ui:profileBar.t}}, {{ui:profileBar.u}}, {{ui:profileBar.c}}, {{ui:profileBar.z}}, {{ui:profileBar.l}}, {{ui:profileBar.omega}}, {{ui:profileBar.slotted}} ou {{ui:profileBar.insert}}.

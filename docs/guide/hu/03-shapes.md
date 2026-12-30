@@ -824,6 +824,10 @@ A felek és a héjak egymás mellett állnak, nyomtatásra készen; a {{ui:inspe
 
 ![Elöl egy két összecsavarható félből álló tojás, mögötte egy egydarabos, csipkés repedéssel, mellettük a beállítások a szélességgel, a magassággal, a részekkel és a legszélesebb ponttal.](shot:egg)
 
+Üreges feleken és tört héjakon a {{ui:shell.openWall}} áttört Voronoi-cellákat vág mindkét részbe, miközben tömören hagyja a zárógyűrűt, az illesztést, a zsanér szemeit, a nyitófület, a lapos aljat és a zsinórlyukat. A mintát a {{ui:shell.openWallCell}}, a {{ui:shell.openWallWeb}} és a {{ui:shell.openWallShuffle}} állítja; a {{ui:shell.openWallSupportFree}} alapból be van kapcsolva, és nyomtatási irányban felfelé csúcsosítja a cellákat, hogy támaszok nélkül nyomtatható legyen. A {{ui:shell.openWall}} bekapcsolása kikapcsolja a {{ui:prop.eggPointedCeiling}} opciót az egyenletes falvastagságért (bármikor visszakapcsolhatod).
+
+![Zsanéros tojás áttört Voronoi-fallal, a két fél egymás mellett nyomtatásra készen, mellettük a beállításokkal.](shot:egg-open-wall)
+
 ## Profilrúd
 
 A {{ui:shape.profileBar}} a {{ui:library.section.basic}} részben egyenes rúd, amelynek keresztmetszete egy szerkezeti profilé: keretekhez, sínekhez és merevítésekhez. A {{ui:prop.profileBarType}} választja ki a keresztmetszetet: {{ui:profileBar.i}}, {{ui:profileBar.t}}, {{ui:profileBar.u}}, {{ui:profileBar.c}}, {{ui:profileBar.z}}, {{ui:profileBar.l}}, {{ui:profileBar.omega}}, {{ui:profileBar.slotted}} vagy {{ui:profileBar.insert}}.

@@ -824,6 +824,10 @@ Polovici ali lupini stojita druga ob drugi, pripravljeni za tisk; {{ui:inspector
 
 ![Spredaj jajce iz dveh polovic, ki se privijeta skupaj, za njim jajce iz enega kosa z nazobčano razpoko, zraven nastavitve s širino, višino, deli in najširšim mestom.](shot:egg)
 
+Pri votlih polovicah in razbitih lupinah {{ui:shell.openWall}} izreže prosojne Voronojeve celice skozi oba dela, obroč stika, spoj, členki tečaja, jeziček, ravno dno in luknja za vrvico pa ostanejo polni. Vzorec oblikujejo {{ui:shell.openWallCell}}, {{ui:shell.openWallWeb}} in {{ui:shell.openWallShuffle}}; {{ui:shell.openWallSupportFree}} je privzeto vklopljen in vrhove celic v položaju za tisk zašilí navzgor, da tiskanje ne potrebuje podpor. Vklop {{ui:shell.openWall}} izklopi {{ui:prop.eggPointedCeiling}} za enakomerno debelino stene vse do vrhov (stikalo lahko kadarkoli znova vklopiš).
+
+![Jajce s tečajem in odprto Voronojevo steno, obe polovici druga ob drugi pripravljeni za tisk, zraven nastavitve.](shot:egg-open-wall)
+
 ## Profilna palica
 
 {{ui:shape.profileBar}} v razdelku {{ui:library.section.basic}} je ravna palica s prerezom gradbenega profila, za okvirje, vodila in ojačitve. {{ui:prop.profileBarType}} izbere prerez: {{ui:profileBar.i}}, {{ui:profileBar.t}}, {{ui:profileBar.u}}, {{ui:profileBar.c}}, {{ui:profileBar.z}}, {{ui:profileBar.l}}, {{ui:profileBar.omega}}, {{ui:profileBar.slotted}} ali {{ui:profileBar.insert}}.

@@ -514,6 +514,12 @@ Alege {{ui:shape.loft}} din biblioteca de forme (în {{ui:library.section.vessel
 
 Mai mult: [Loft](chapter:threads-and-mechanics#loft)
 
+### Cum pun un model Voronoi pe un ou care se deschide?
+
+Așază un {{ui:shape.egg}}, alege jumătăți cu balama, filet, glisare, clic sau sparte la {{ui:prop.eggParts}} și activează {{ui:shell.openWall}} direct din setările oului — nu ai nevoie de {{ui:editor.tool.hollow}} deoarece jumătățile sunt deja goale. Inelul de îmbinare, prinderea, balamalele, limba, baza plată și gaura pentru șnur rămân pline, iar {{ui:shell.openWallSupportFree}} este activat implicit pentru printare fără suporturi.
+
+Mai mult: [Ou](chapter:shapes#ou)
+
 ### Cum modific un text după ce l-am înfășurat în jurul unui cilindru?
 
 Înfășurarea transformă textul într-o plasă: setările lui de text dispar și nu mai poate fi editat. Anulează înfășurarea cu {{ui:editor.tool.undo}} ([[Ctrl]]+[[Z]]), modifică textul plat și înfășoară-l din nou cu același diametru; vizualizarea istoricului permite să te uiți mai în urmă. Pentru siguranță, dublează textul plat înainte de înfășurare și ascunde copia: te poți întoarce oricând la el.

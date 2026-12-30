@@ -514,6 +514,12 @@ Neem de {{ui:shape.loft}} uit de vormenbibliotheek (onder {{ui:library.section.v
 
 Meer: [Loft](chapter:threads-and-mechanics#loft)
 
+### Hoe krijg ik een Voronoi-patroon op een ei dat open kan?
+
+Plaats een {{ui:shape.egg}}, kies onder {{ui:prop.eggParts}} scharnierende, schroefbare, schuivende, klikkende of gebroken helften en zet {{ui:shell.openWall}} direct aan in de instellingen van het ei — {{ui:editor.tool.hollow}} is niet nodig omdat de helften al hol zijn. Naadring, verbinding, scharnierogen, lipje, platte onderkant en het gat voor het touwtje blijven dicht, en {{ui:shell.openWallSupportFree}} staat standaard aan voor printen zonder steunen.
+
+Meer: [Ei](chapter:shapes#ei)
+
 ### Hoe verander ik een tekst nadat ik hem om een cilinder heb gewikkeld?
 
 Het wikkelen bakt de tekst tot een mesh: de tekstinstellingen zijn dan weg en de tekst is niet meer te bewerken. Maak het wikkelen ongedaan met {{ui:editor.tool.undo}} ([[Ctrl]]+[[Z]]), pas de platte tekst aan en wikkel hem opnieuw met dezelfde diameter; de geschiedenisweergave kijkt verder terug. Voor de zekerheid: dupliceer de platte tekst vóór het wikkelen en verberg de kopie, dan kun je er altijd naar terug.

@@ -514,6 +514,12 @@ Weź {{ui:shape.loft}} z biblioteki kształtów (w {{ui:library.section.vessels}
 
 Więcej: [Przejście profili](chapter:threads-and-mechanics#przejscie-profili)
 
+### Jak uzyskać wzór Woronoja na otwieranym jajku?
+
+Dodaj {{ui:shape.egg}}, w {{ui:prop.eggParts}} wybierz połówki na zawiasie, skręcane, wsuwane, na zatrzask lub rozbite, a następnie włącz {{ui:shell.openWall}} bezpośrednio w ustawieniach jajka — narzędzie {{ui:editor.tool.hollow}} nie jest potrzebne, bo połówki są już puste w środku. Pierścień łączenia, złącze, zawiasy, uchwyt, płaskie dno i otwór na sznurek pozostają pełne, a {{ui:shell.openWallSupportFree}} zapewnia druk bez podpór.
+
+Więcej: [Jajko](chapter:shapes#jajko)
+
 ### Jak zmienić tekst po owinięciu go wokół walca?
 
 Owijanie zamienia tekst w siatkę: jego ustawienia tekstu znikają i nie można go już edytować. Cofnij owijanie przyciskiem {{ui:editor.tool.undo}} ([[Ctrl]]+[[Z]]), zmień płaski tekst i owiń go ponownie z tą samą średnicą; widok historii pozwala sięgnąć dalej wstecz. Dla pewności zduplikuj płaski tekst przed owinięciem i ukryj kopię: zawsze będzie można do niego wrócić.
