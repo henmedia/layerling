@@ -10699,15 +10699,11 @@ export function LayerlingEditor({
       };
 
       if (projectInteractionActiveRef.current) {
-        setShapes((current) => {
-          const { changed, next } = applyPatch(current);
-          if (!changed) {
-            return current;
-          }
-          interactionHistoryChangedRef.current = true;
-          shapesRef.current = next;
-          return next;
-        });
+        const { changed, next } = applyPatch(shapesRef.current);
+        if (!changed) return;
+        interactionHistoryChangedRef.current = true;
+        shapesRef.current = next;
+        setShapes(next);
         return;
       }
 
@@ -10763,18 +10759,16 @@ export function LayerlingEditor({
         if (changed) commitShapes(next, selectedIdsRef.current);
         return;
       }
-      setShapes((current) => {
-        const { changed, next } = shapesWithPatchesInTurn(
-          current,
-          patchesById,
-          (shape, { patch, bakeTransform, textBoxDone }) => shapeWithInspectorPatch(shape, patch, bakeTransform, textBoxDone),
-          workplaneShapesEqual,
-        );
-        if (!changed) return current;
-        interactionHistoryChangedRef.current = true;
-        shapesRef.current = next;
-        return next;
-      });
+      const { changed, next } = shapesWithPatchesInTurn(
+        shapesRef.current,
+        patchesById,
+        (shape, { patch, bakeTransform, textBoxDone }) => shapeWithInspectorPatch(shape, patch, bakeTransform, textBoxDone),
+        workplaneShapesEqual,
+      );
+      if (!changed) return;
+      interactionHistoryChangedRef.current = true;
+      shapesRef.current = next;
+      setShapes(next);
     },
     [commitShapes, setNotice, settleVases, updateShape],
   );
@@ -10823,13 +10817,11 @@ export function LayerlingEditor({
       };
       // While a slider is dragged, one undo step at its end, as for a single shape.
       if (projectInteractionActiveRef.current) {
-        setShapes((current) => {
-          const { changed, next } = applyPatches(current);
-          if (!changed) return current;
-          interactionHistoryChangedRef.current = true;
-          shapesRef.current = next;
-          return next;
-        });
+        const { changed, next } = applyPatches(shapesRef.current);
+        if (!changed) return;
+        interactionHistoryChangedRef.current = true;
+        shapesRef.current = next;
+        setShapes(next);
         return;
       }
       const { changed, next } = applyPatches(shapesRef.current);
@@ -23901,12 +23893,10 @@ export function LayerlingEditor({
     if (!next || next === label) return next;
     const withNext = (shapes: WorkplaneShape[]) => shapes.map((shape) => (shape.id === label.id ? next : shape));
     if (typing) {
-      setShapes((current) => {
-        const scene = withNext(current);
-        interactionHistoryChangedRef.current = true;
-        shapesRef.current = scene;
-        return scene;
-      });
+      const scene = withNext(shapesRef.current);
+      interactionHistoryChangedRef.current = true;
+      shapesRef.current = scene;
+      setShapes(scene);
     } else commitShapes(withNext(shapesRef.current), [next.id]);
     return next;
   }, [commitShapes]);
