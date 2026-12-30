@@ -1183,7 +1183,7 @@ function saveProjectShapesWhenIdle(projectId: string, entry: ProjectShapeCacheEn
       // pause would be packed over and over and never kept.
       const overdue = performance.now() - (projectUnsavedSince.get(projectId) ?? Number.POSITIVE_INFINITY) >= INPUT_PAUSE_MAX_MS;
       void saveProjectShapes(projectId, entry, context, overdue ? undefined : { superseded }).then((result) => {
-        written();
+        if (!result?.skipped) written();
         resolve(result);
       }, (error) => {
         if (superseded()) {
