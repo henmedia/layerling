@@ -8372,7 +8372,7 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "edge.unevenFlatFaceOnly": "Eşit olmayan yuvarlatma için seçilen tüm kenarların yanında ortak bir düz yüz veya paralel yüzler gerekir. Daha az kenar seçin, örneğin yalnızca üsttekileri.",
   "edge.unevenFailed": "Eşit olmayan yuvarlatma bu kenarlarda bu ölçülerle oluşturulamıyor. Daha küçük ölçüler veya daha az kenar seçin.",
   "edge.outward": "Dışa doğru (negatif değer)",
-  "edge.outwardHint": "Her kenarı kesmek yerine bir ayak gibi dışa doğru uzatır: kenarın yanındaki düz yüz boyunca içbükey bir yuvarlatma (radyus) veya 45° kama (pah). Alt kenarlar tablaya doğru açılır, üst kenarlar bir siperlik olur. Negatif değer de bunu açar.",
+  "edge.outwardHint": "Her kenarı kesmek yerine bir ayak gibi dışa doğru uzatır: kenarın yanındaki düz yüz boyunca içbükey bir yuvarlatma (radyus) veya seçilen açıda kama (pah). Alt kenarlar tablaya doğru açılır, üst kenarlar bir siperlik olur. Negatif değer de bunu açar.",
   "edge.outwardFlatFaceOnly": "Dışa doğru yuvarlatma veya pah, seçilen her kenarın yanında düz bir yüz gerektirir. İki eğri yüz arasındaki kenarları dışarıda bırakın.",
   "edge.outwardFailed": "Kenarlar bu boyutta dışa doğru uzatılamaz. Daha küçük bir boyut veya daha az kenar seçin.",
   "moulding.title": "Kenarlar boyunca süs çıtası",

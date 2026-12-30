@@ -8378,7 +8378,7 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "edge.unevenFlatFaceOnly": "Az egyenlőtlen lekerekítéshez minden kijelölt él mellett egy közös sík lap vagy párhuzamos lapok kellenek. Jelölj ki kevesebb élt, például csak a felsőket.",
   "edge.unevenFailed": "Az egyenlőtlen lekerekítés ezeken az éleken ezekkel a méretekkel nem készíthető el. Válassz kisebb méreteket vagy kevesebb élt.",
   "edge.outward": "Kifelé (negatív érték)",
-  "edge.outwardHint": "Minden élt kifelé futtat, mint egy talpat, ahelyett hogy levágná: homorú lekerekítés (lekerekítés) vagy 45°-os ék (letörés) az él melletti sík lap mentén. Az alsó élek kiszélesednek a tálcán, a felsők peremmé. Negatív érték is bekapcsolja.",
+  "edge.outwardHint": "Minden élt kifelé futtat, mint egy talpat, ahelyett hogy levágná: homorú lekerekítés (lekerekítés) vagy a választott szögű ék (letörés) az él melletti sík lap mentén. Az alsó élek kiszélesednek a tálcán, a felsők peremmé. Negatív érték is bekapcsolja.",
   "edge.outwardFlatFaceOnly": "A kifelé lekerekítéshez vagy letöréshez minden kiválasztott él mellett sík lap kell. Hagyd ki a két íves lap közötti éleket.",
   "edge.outwardFailed": "Az élek ebben a méretben nem futtathatók ki. Válassz kisebb méretet vagy kevesebb élt.",
   "moulding.title": "Díszléc az élek mentén",

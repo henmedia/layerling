@@ -8582,7 +8582,7 @@ export const MESSAGES_RO: Partial<Record<MessageKey | PluralMessageKey, string>>
   "edge.unevenFlatFaceOnly": "O rotunjire inegală are nevoie de o față plană sau de fețe paralele lângă toate muchiile alese. Alege mai puține muchii, de exemplu doar pe cele de sus.",
   "edge.unevenFailed": "Rotunjirea inegală nu poate fi construită pe aceste muchii cu aceste dimensiuni. Alege dimensiuni mai mici sau mai puține muchii.",
   "edge.outward": "Spre exterior (valoare negativă)",
-  "edge.outwardHint": "Prelungește fiecare muchie spre exterior ca un picior în loc s-o taie: o scobitură rotunjită (racordare) sau o pană de 45° (teșire) de-a lungul feței plane de lângă muchie. Muchiile de jos se lărgesc pe placă, cele de sus formează o bordură. O valoare negativă îl pornește și ea.",
+  "edge.outwardHint": "Prelungește fiecare muchie spre exterior ca un picior în loc s-o taie: o scobitură rotunjită (racordare) sau o pană la unghiul ales (teșire) de-a lungul feței plane de lângă muchie. Muchiile de jos se lărgesc pe placă, cele de sus formează o bordură. O valoare negativă îl pornește și ea.",
   "edge.outwardFlatFaceOnly": "O racordare sau teșire spre exterior are nevoie de o față plană lângă fiecare muchie aleasă. Lasă deoparte muchiile dintre două fețe curbe.",
   "edge.outwardFailed": "Muchiile nu pot fi prelungite spre exterior la această mărime. Alege o mărime mai mică sau mai puține muchii.",
   "moulding.title": "Baghetă de-a lungul muchiilor",

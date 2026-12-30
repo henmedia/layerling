@@ -8034,7 +8034,7 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "edge.unevenFlatFaceOnly": "En uens afrunding kræver én flad flade, eller parallelle flader, ved siden af alle valgte kanter. Vælg færre kanter, for eksempel kun de øverste.",
   "edge.unevenFailed": "Den uens afrunding kan ikke bygges på disse kanter med disse mål. Vælg mindre mål eller færre kanter.",
   "edge.outward": "Udad (negativ værdi)",
-  "edge.outwardHint": "Lader hver kant løbe ud som en fod i stedet for at skære den af: en hulkel (afrunding) eller en 45°-kile (affasning) langs den flade side ved kanten. Nederste kanter breder sig ud over pladen, øverste bliver en krave. En negativ værdi slår det også til.",
+  "edge.outwardHint": "Lader hver kant løbe ud som en fod i stedet for at skære den af: en hulkel (afrunding) eller en kile i den valgte vinkel (affasning) langs den flade side ved kanten. Nederste kanter breder sig ud over pladen, øverste bliver en krave. En negativ værdi slår det også til.",
   "edge.outwardFlatFaceOnly": "Udad kræver en flad side ved hver valgt kant. Udelad kanter mellem to buede sider.",
   "edge.outwardFailed": "Kanterne kan ikke løbe udad i denne størrelse. Vælg en mindre størrelse eller færre kanter.",
   "moulding.title": "Liste langs kanter",

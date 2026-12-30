@@ -8372,7 +8372,7 @@ export const MESSAGES_PT_PT: Partial<Record<MessageKey, string>> = {
   "edge.unevenFlatFaceOnly": "Um arredondamento desigual precisa de uma face plana, ou de faces paralelas, ao lado de todas as arestas escolhidas. Escolhe menos arestas, por exemplo só as de cima.",
   "edge.unevenFailed": "O arredondamento desigual não pode ser criado nestas arestas com estas medidas. Escolhe medidas menores ou menos arestas.",
   "edge.outward": "Para fora (valor negativo)",
-  "edge.outwardHint": "Prolonga cada aresta para fora como um pé em vez de a cortar: uma meia-cana (arredondamento) ou uma cunha de 45° (chanfro) ao longo da face plana junto à aresta. As arestas de baixo abrem-se sobre a base, as de cima formam uma aba. Um valor negativo também o liga.",
+  "edge.outwardHint": "Prolonga cada aresta para fora como um pé em vez de a cortar: uma meia-cana (arredondamento) ou uma cunha no ângulo escolhido (chanfro) ao longo da face plana junto à aresta. As arestas de baixo abrem-se sobre a base, as de cima formam uma aba. Um valor negativo também o liga.",
   "edge.outwardFlatFaceOnly": "Um arredondamento ou chanfro para fora precisa de uma face plana junto a cada aresta escolhida. Deixa de fora arestas entre duas faces curvas.",
   "edge.outwardFailed": "As arestas não podem ser prolongadas para fora neste tamanho. Escolhe um tamanho menor ou menos arestas.",
   "moulding.title": "Moldura ao longo das arestas",

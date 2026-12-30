@@ -46,6 +46,83 @@ describe("an outward fillet or chamfer runs an edge out into a foot with the rea
     expect(kernel.getVolume(result) - kernel.getVolume(box)).toBeCloseTo(40 * 8, 1);
   });
 
+  it("builds angled outward chamfers at 30, 45 and 60 degrees with exact reach and volume (Discussion #3214)", () => {
+    const box = kernel.makeBox(40, 20, 30);
+    const size = 4;
+    for (const angle of [30, 45, 60]) {
+      const climb = size * Math.tan((angle * Math.PI) / 180);
+      // Single bottom edge: triangular prism of base `size` (out along the flat face) and height `climb` (up the wall).
+      const single = outwardEdgeSolid(kernel, box, edgeAlongX(box, 0, 0), size, true, angle);
+      expect(kernel.isValid(single)).toBe(true);
+      expect(kernel.getSubShapes(single, "solid")).toHaveLength(1);
+      expect(kernel.getVolume(single) - kernel.getVolume(box)).toBeCloseTo(40 * 0.5 * size * climb, 1);
+      const singleBounds = kernel.getBoundingBox(single);
+      expect(singleBounds.zmin).toBeCloseTo(-size, 3);
+      expect(singleBounds.ymin).toBeCloseTo(0, 6);
+      expect(singleBounds.ymax).toBeCloseTo(20, 6);
+
+      // All four bottom edges with mitred corners: Pappus volume of the triangle swept round the 40 x 30 foot.
+      const ring = outwardEdgeSolid(kernel, box, edgesAt(box, 0), size, true, angle);
+      expect(kernel.isValid(ring)).toBe(true);
+      expect(kernel.getSubShapes(ring, "solid")).toHaveLength(1);
+      const ringBounds = kernel.getBoundingBox(ring);
+      expect(ringBounds.xmin).toBeCloseTo(-size, 3);
+      expect(ringBounds.xmax).toBeCloseTo(40 + size, 3);
+      expect(ringBounds.zmin).toBeCloseTo(-size, 3);
+      expect(ringBounds.zmax).toBeCloseTo(30 + size, 3);
+      expect(ringBounds.ymin).toBeCloseTo(0, 6);
+      const area = 0.5 * size * climb;
+      const centroid = size / 3;
+      expect(kernel.getVolume(ring) - kernel.getVolume(box)).toBeCloseTo(area * (2 * (40 + 30) + 8 * centroid), 0);
+    }
+  });
+
+  it("meets a 60 degree slanted side face at 90 degrees when chamferAngle is 30 (Discussion #3214)", () => {
+    // A 40 mm long prism standing on y = 0 whose front wall leans outward at 60 degrees to the plate:
+    // bottom z in [0, 30], top at y = 20 with front z = -20 / tan(60°).
+    // At the bottom front edge (z = 0, y = 0), the exterior angle between the plate (-z) and the slanted wall is 60°.
+    // An outward chamfer of size 6 mm at chamferAngle = 30° forms a 30-60-90 right triangle:
+    // hypotenuse = 6 mm on the plate, wall leg = 3 mm, bevel leg = 3 * sqrt(3) mm meeting the 60° wall at 90°.
+    const height = 20;
+    const shift = height / Math.tan((60 * Math.PI) / 180);
+    const pts = [
+      { x: 0, y: 0, z: 0 },
+      { x: 0, y: 0, z: 30 },
+      { x: 0, y: height, z: 30 },
+      { x: 0, y: height, z: -shift },
+    ];
+    const wire = kernel.makeWire(pts.map((p, i) => kernel.makeLineEdge(p, pts[(i + 1) % pts.length])));
+    const prism = kernel.extrude(kernel.makeFace(wire), 40, 0, 0);
+    const edge = edgeAlongX(prism, 0, 0);
+    expect(edge).toHaveLength(1);
+    const size = 6;
+    const result = outwardEdgeSolid(kernel, prism, edge, size, true, 30);
+    expect(kernel.isValid(result)).toBe(true);
+    expect(kernel.getSubShapes(result, "solid")).toHaveLength(1);
+    // Area of the 30-60-90 right triangle = 0.5 * (size * cos 60°) * (size * sin 60°) = 0.5 * 3 * 3*sqrt(3).
+    const expectedAddedVolume = 40 * 0.5 * (size * 0.5) * (size * Math.sqrt(3) / 2);
+    expect(kernel.getVolume(result) - kernel.getVolume(prism)).toBeCloseTo(expectedAddedVolume, 1);
+    // Check that the new chamfer bevel face is perpendicular (90°) to the 60° slanted wall.
+    // Wall normal (pointing out towards -z, -y): (0, -cos 60°, -sin 60°) = (0, -0.5, -sqrt(3)/2).
+    // Chamfer bevel normal (pointing out towards -z, +y): (0, cos 30°, -sin 30°) = (0, sqrt(3)/2, -0.5).
+    const wallNormal = { x: 0, y: -0.5, z: -Math.sqrt(3) / 2 };
+    const bevelFace = kernel.getSubShapes(result, "face").find((face) => {
+      if (kernel.surfaceType(face) !== "plane") return false;
+      const { uMin, uMax, vMin, vMax } = kernel.uvBounds(face);
+      const n = kernel.surfaceNormal(face, (uMin + uMax) / 2, (vMin + vMax) / 2);
+      const len = Math.hypot(n.x, n.y, n.z);
+      const ny = n.y / len;
+      const nz = n.z / len;
+      return Math.abs(ny - Math.sqrt(3) / 2) < 1e-3 && Math.abs(nz + 0.5) < 1e-3;
+    });
+    expect(bevelFace).toBeDefined();
+    const { uMin, uMax, vMin, vMax } = kernel.uvBounds(bevelFace!);
+    const bn = kernel.surfaceNormal(bevelFace!, (uMin + uMax) / 2, (vMin + vMax) / 2);
+    const blen = Math.hypot(bn.x, bn.y, bn.z);
+    const dotProduct = (bn.x * wallNormal.x + bn.y * wallNormal.y + bn.z * wallNormal.z) / blen;
+    expect(Math.abs(dotProduct)).toBeLessThan(1e-4);
+  });
+
   it("runs all four bottom edges out into one mitred foot", () => {
     const box = kernel.makeBox(40, 20, 30);
     const result = outwardEdgeSolid(kernel, box, edgesAt(box, 0), 3, true);

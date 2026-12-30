@@ -8468,7 +8468,7 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "edge.unevenFlatFaceOnly": "En ojämn avrundning behöver en plan yta, eller parallella ytor, bredvid alla valda kanter. Välj färre kanter, till exempel bara de översta.",
   "edge.unevenFailed": "Den ojämna avrundningen går inte att bygga på de här kanterna med de här måtten. Välj mindre mått eller färre kanter.",
   "edge.outward": "Utåt (negativt värde)",
-  "edge.outwardHint": "Låter varje kant löpa ut som en fot i stället för att skära av den: en hålkäl (avrundning) eller en 45°-kil (fasning) längs den plana sidan vid kanten. Nedre kanter breder ut sig över plattan, övre blir en krage. Ett negativt värde slår också på det.",
+  "edge.outwardHint": "Låter varje kant löpa ut som en fot i stället för att skära av den: en hålkäl (avrundning) eller en kil i vald vinkel (fasning) längs den plana sidan vid kanten. Nedre kanter breder ut sig över plattan, övre blir en krage. Ett negativt värde slår också på det.",
   "edge.outwardFlatFaceOnly": "Utåt kräver en plan sida vid varje vald kant. Utelämna kanter mellan två böjda sidor.",
   "edge.outwardFailed": "Kanterna kan inte löpa utåt i den här storleken. Välj en mindre storlek eller färre kanter.",
   "moulding.title": "Profillist längs kanter",

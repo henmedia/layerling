@@ -23,6 +23,7 @@ import { shapeHasAlongDeform } from "@/lib/slopeAlong";
 import { shapeCylinderSlice } from "@/lib/cylinderAngle";
 import { pictureFrameSettingsEqual } from "@/lib/pictureFrame/frameSettings";
 import { resourceSignatureCache } from "@/lib/resourceSignature";
+import { effectiveEdgeChamferAngle } from "@/lib/cadOutwardEdge";
 import { shellOutwardGrowth } from "@/lib/shellLimits";
 import { sameTextPath } from "@/lib/textPath";
 import type { EdgeTreatmentHistoryEntry, GroupResizeMode, SketchStroke, WorkplaneShape } from "@/types/layerling";
@@ -623,7 +624,12 @@ export function meshYawDegrees(shape: WorkplaneShape) {
 }
 
 function edgeTreatmentPreserveZone(shape: WorkplaneShape): number {
-  const own = Math.max(...(shape.edgeTreatments ?? []).map((feature) => Math.max(feature.amount, feature.endAmount ?? 0, feature.sideAmount ?? 0)), 0);
+  const own = Math.max(...(shape.edgeTreatments ?? []).map((feature) => {
+    const outwardReach = feature.kind === "chamfer" && feature.outward && feature.outwardAngle
+      ? feature.amount * Math.tan((effectiveEdgeChamferAngle(feature) * Math.PI) / 180)
+      : 0;
+    return Math.max(feature.amount, feature.endAmount ?? 0, feature.sideAmount ?? 0, outwardReach);
+  }), 0);
   const child = Math.max(...(shape.groupedShapes ?? []).map(edgeTreatmentPreserveZone), 0);
   return Math.max(own, child);
 }

@@ -1776,6 +1776,8 @@ export type EdgeTreatmentFeature = {
   concave?: boolean;
   /** Only for a fillet or chamfer (Discussion #2775): the edges were run out into a foot (a negative size) instead of cut back. */
   outward?: boolean;
+  /** Only for an outward chamfer (Discussion #3214): `chamferAngle` was applied to the outward wedge; saved outward chamfers without this flag were built at 45 degrees and keep 45 degrees when rebuilt. */
+  outwardAngle?: true;
   openings?: ShellOpenings;
   /** Only for "shell" and "offset"; missing means "round". */
   shellEdges?: ShellEdges;

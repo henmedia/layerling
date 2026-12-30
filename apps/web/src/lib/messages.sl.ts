@@ -7108,7 +7108,7 @@ export const MESSAGES_SL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "edge.unevenFlatFaceOnly": "Neenakomerna zaokrožitev potrebuje ob vseh izbranih robovih eno ravno ploskev ali vzporedne ploskve. Izberi manj robov, na primer samo zgornje.",
   "edge.unevenFailed": "Neenakomerne zaokrožitve na teh robovih s temi merami ni mogoče narediti. Izberi manjše mere ali manj robov.",
   "edge.outward": "Navzven (negativna vrednost)",
-  "edge.outwardHint": "Vsak rob izpelje navzven kot nogo, namesto da ga odreže: žlebič (zaokrožitev) ali klin 45° (posnetje) vzdolž ravne ploskve ob robu. Spodnji robovi se razširijo po plošči, zgornji v obrobo. Vklopi ga tudi negativna vrednost.",
+  "edge.outwardHint": "Vsak rob izpelje navzven kot nogo, namesto da ga odreže: žlebič (zaokrožitev) ali klin pod izbranim kotom (posnetje) vzdolž ravne ploskve ob robu. Spodnji robovi se razširijo po plošči, zgornji v obrobo. Vklopi ga tudi negativna vrednost.",
   "edge.outwardFlatFaceOnly": "Zaokrožitev ali posnetje navzven potrebuje ob vsakem izbranem robu ravno ploskev. Izpusti robove med dvema ukrivljenima ploskvama.",
   "edge.outwardFailed": "Robov pri tej velikosti ni mogoče izpeljati navzven. Izberi manjšo velikost ali manj robov.",
   "moulding.title": "Okrasna letev ob robovih",

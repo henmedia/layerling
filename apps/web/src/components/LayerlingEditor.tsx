@@ -1,4 +1,5 @@
 "use client";
+import { effectiveEdgeChamferAngle } from "@/lib/cadOutwardEdge";
 import { DEFAULT_TAG_CABLE_DIAMETER, DEFAULT_TAG_CABLE_GRIP, MAX_TAG_CABLE_DIAMETER, MIN_TAG_CABLE_DIAMETER, maxTagCableGrip, minTagCableGrip, normalizeTagCable } from "@/lib/tagCable";
 import type { TagCable } from "@/types/layerling";
 import { normalizeBoreRotation } from "@/lib/shaftBore";
@@ -7902,7 +7903,7 @@ export function LayerlingEditor({
       edgeEditRequestRef.current = {
         shapeId: restored.shape.id,
         historyLength: restored.shape.edgeTreatmentHistory?.length ?? 0,
-        preset: { kind: feature.kind, amount: feature.amount, chamferAngle: feature.chamferAngle ?? 45, endAmount: feature.endAmount ?? null, sideAmount: feature.sideAmount ?? null, concave: feature.concave === true, outward: feature.outward === true, ...(numberedOnLooseParts(entry) ? { looseParts: true } : {}), edgeIds: resolvedEdgeIds },
+        preset: { kind: feature.kind, amount: feature.amount, chamferAngle: effectiveEdgeChamferAngle(feature), endAmount: feature.endAmount ?? null, sideAmount: feature.sideAmount ?? null, concave: feature.concave === true, outward: feature.outward === true, ...(numberedOnLooseParts(entry) ? { looseParts: true } : {}), edgeIds: resolvedEdgeIds },
         ...(relay ? { relay, relayPoseTarget: selectedShape } : {}),
       };
       setEdgeEditRound((round) => round + 1);
@@ -12990,7 +12991,7 @@ export function LayerlingEditor({
     // A fillet whose radius runs from `amount` at the edge's start to `endAmount` at its end (#687).
     // A fillet that scoops the edges out instead of rounding them (#1160).
     const concave = kind === "fillet" && params.concave === true;
-    // A fillet or 45 degree chamfer run out into a foot instead of cut back (Discussion #2775): `outward: true`, or a
+    // A fillet or chamfer run out into a foot instead of cut back (Discussion #2775, #3214): `outward: true`, or a
     // negative amount as the panel takes it.
     const outward = (kind === "fillet" || kind === "chamfer") && !concave && (params.outward === true || (typeof params.amount === "number" && params.amount < 0));
     const endAmount = kind === "fillet" && !concave && !outward && params.endAmount !== undefined && params.endAmount !== null ? Math.max(MIN_EDGE_MODIFIER_AMOUNT, mcpNumber(params.endAmount, amount)) : undefined;
@@ -13071,6 +13072,7 @@ export function LayerlingEditor({
       ...(sideAmount !== undefined ? { sideAmount } : {}),
       ...(concave ? { concave } : {}),
       ...(outward ? { outward } : {}),
+      ...(kind === "chamfer" && outward ? { outwardAngle: true as const } : {}),
       ...(response.flushParts ? { flushParts: true as const } : {}),
     } satisfies NonNullable<WorkplaneShape["edgeTreatments"]>[number];
     const session: EdgeModifierSession = {
@@ -13274,7 +13276,7 @@ export function LayerlingEditor({
       edgeIds,
       preserveEdgeSize: true,
       ...(freshAngle < sharpAngle ? { sharpAngle: freshAngle } : {}),
-      ...(feature.chamferAngle !== undefined ? { chamferAngle: feature.chamferAngle } : {}),
+      ...(feature.chamferAngle !== undefined ? { chamferAngle: effectiveEdgeChamferAngle(feature) } : {}),
       ...(feature.endAmount !== undefined ? { endAmount: feature.endAmount } : {}),
       ...(feature.sideAmount !== undefined ? { sideAmount: feature.sideAmount } : {}),
       ...(feature.concave ? { concave: true } : {}),
@@ -16954,7 +16956,7 @@ export function LayerlingEditor({
       || Math.abs(shapeDepth(restored) - shapeDepth(entry.before)) > 1e-4
       || Math.abs(restored.height - entry.before.height) > 1e-4;
     if (newer.length === 0 && !resizedSinceEntry && !meshNumberedEdgeEntry(entry) && mcpEdgeTreatmentUnchanged(feature, params, MIN_EDGE_MODIFIER_AMOUNT)) {
-      const unchanged = { index, kind: feature.kind, amount: feature.amount, ...(feature.chamferAngle !== undefined ? { chamferAngle: feature.chamferAngle } : {}), ...(feature.endAmount !== undefined ? { endAmount: feature.endAmount } : {}), ...(feature.sideAmount !== undefined ? { sideAmount: feature.sideAmount } : {}), ...(feature.outward ? { outward: true } : {}) };
+      const unchanged = { index, kind: feature.kind, amount: feature.amount, ...(feature.chamferAngle !== undefined ? { chamferAngle: effectiveEdgeChamferAngle(feature) } : {}), ...(feature.endAmount !== undefined ? { endAmount: feature.endAmount } : {}), ...(feature.sideAmount !== undefined ? { sideAmount: feature.sideAmount } : {}), ...(feature.outward ? { outward: true } : {}) };
       return { object: mcpShapeSummary(target), changed: unchanged, relaid: 0, skipped: 0 };
     }
     const fingerprint = projectShapesFingerprint([target]);
@@ -16971,7 +16973,7 @@ export function LayerlingEditor({
       // "largest" has no sign: an outward one searched for its largest size stays outward.
       ...(feature.outward && params.amount === "largest" ? { outward: true } : {}),
       ...(params.maxAmount !== undefined ? { maxAmount: params.maxAmount } : {}),
-      ...(feature.kind !== "fillet" ? { chamferAngle: params.chamferAngle ?? feature.chamferAngle ?? 45 } : {}),
+      ...(feature.kind !== "fillet" ? { chamferAngle: params.chamferAngle ?? effectiveEdgeChamferAngle(feature) } : {}),
       // 0 (or null) takes the second radius away again: the fillet then has one radius along the whole edge.
       ...(feature.kind === "fillet" && (params.endAmount ?? feature.endAmount) !== undefined && params.endAmount !== null && params.endAmount !== 0 ? { endAmount: params.endAmount ?? feature.endAmount } : {}),
       // The same for the second size of an uneven one; run out into a foot it has only one.
@@ -17117,6 +17119,7 @@ export function LayerlingEditor({
       ...(edgeModifier.kind === "fillet" && edgeModifier.sideAmount != null ? { sideAmount: edgeModifier.sideAmount } : {}),
       ...(edgeModifier.kind === "fillet" && edgeModifier.concave ? { concave: true } : {}),
       ...((edgeModifier.kind === "fillet" || edgeModifier.kind === "chamfer") && edgeModifier.outward ? { outward: true } : {}),
+      ...(edgeModifier.kind === "chamfer" && edgeModifier.outward ? { outwardAngle: true as const } : {}),
       ...(edgeModifier.flushParts ? { flushParts: true as const } : {}),
     } satisfies NonNullable<WorkplaneShape["edgeTreatments"]>[number];
     const createdAt = Date.now();

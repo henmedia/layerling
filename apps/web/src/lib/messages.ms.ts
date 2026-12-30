@@ -8372,7 +8372,7 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "edge.unevenFlatFaceOnly": "Fillet tidak sekata memerlukan satu muka rata, atau muka yang selari, di sebelah semua tepi yang dipilih. Pilih lebih sedikit tepi, misalnya tepi atas sahaja.",
   "edge.unevenFailed": "Fillet tidak sekata tidak dapat dibina pada tepi ini dengan saiz ini. Pilih saiz yang lebih kecil atau lebih sedikit tepi.",
   "edge.outward": "Ke luar (nilai negatif)",
-  "edge.outwardHint": "Memanjangkan setiap tepi ke luar seperti tapak dan bukan memotongnya: lekuk bulat (bulatan) atau baji 45° (serong) di sepanjang muka rata di sebelah tepi. Tepi bawah mengembang di atas plat, tepi atas menjadi bibir. Nilai negatif juga menghidupkannya.",
+  "edge.outwardHint": "Memanjangkan setiap tepi ke luar seperti tapak dan bukan memotongnya: lekuk bulat (bulatan) atau baji pada sudut yang dipilih (serong) di sepanjang muka rata di sebelah tepi. Tepi bawah mengembang di atas plat, tepi atas menjadi bibir. Nilai negatif juga menghidupkannya.",
   "edge.outwardFlatFaceOnly": "Bulatan atau serong ke luar memerlukan muka rata di sebelah setiap tepi yang dipilih. Tinggalkan tepi di antara dua muka melengkung.",
   "edge.outwardFailed": "Tepi tidak boleh dipanjangkan ke luar pada saiz ini. Pilih saiz lebih kecil atau kurang tepi.",
   "moulding.title": "Kumai di sepanjang tepi",

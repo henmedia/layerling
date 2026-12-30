@@ -8454,7 +8454,7 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   "edge.unevenFlatFaceOnly": "Un raccordo disuguale richiede una faccia piana, o facce parallele, accanto a tutti gli spigoli scelti. Scegli meno spigoli, per esempio solo quelli superiori.",
   "edge.unevenFailed": "Il raccordo disuguale non si può costruire su questi spigoli con queste misure. Scegli misure minori o meno spigoli.",
   "edge.outward": "Verso l'esterno (valore negativo)",
-  "edge.outwardHint": "Prolunga ogni spigolo verso l'esterno come un piede invece di tagliarlo: una gola (raccordo) o un cuneo a 45° (smusso) lungo la faccia piana accanto allo spigolo. Gli spigoli in basso si allargano sul piano, quelli in alto in una tesa. Anche un valore negativo lo attiva.",
+  "edge.outwardHint": "Prolunga ogni spigolo verso l'esterno come un piede invece di tagliarlo: una gola (raccordo) o un cuneo all'angolo scelto (smusso) lungo la faccia piana accanto allo spigolo. Gli spigoli in basso si allargano sul piano, quelli in alto in una tesa. Anche un valore negativo lo attiva.",
   "edge.outwardFlatFaceOnly": "Un raccordo o smusso verso l'esterno richiede una faccia piana accanto a ogni spigolo scelto. Escludi gli spigoli tra due facce curve.",
   "edge.outwardFailed": "Gli spigoli non si possono prolungare verso l'esterno con questa misura. Scegli una misura più piccola o meno spigoli.",
   "moulding.title": "Modanatura lungo gli spigoli",

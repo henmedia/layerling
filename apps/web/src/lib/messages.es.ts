@@ -8476,7 +8476,7 @@ export const MESSAGES_ES: Partial<Record<MessageKey, string>> = {
   "edge.unevenFlatFaceOnly": "Un redondeo desigual necesita una cara plana, o varias paralelas, junto a todas las aristas elegidas. Elige menos aristas, por ejemplo solo las superiores.",
   "edge.unevenFailed": "El redondeo desigual no se puede construir en estas aristas con estas medidas. Elige medidas menores o menos aristas.",
   "edge.outward": "Hacia fuera (valor negativo)",
-  "edge.outwardHint": "Prolonga cada arista hacia fuera como un pie en lugar de recortarla: una media caña (redondeo) o una cuña de 45° (chaflán) a lo largo de la cara plana junto a la arista. Las aristas inferiores se abren sobre la cama, las superiores en un ala. Un valor negativo también lo activa.",
+  "edge.outwardHint": "Prolonga cada arista hacia fuera como un pie en lugar de recortarla: una media caña (redondeo) o una cuña con el ángulo elegido (chaflán) a lo largo de la cara plana junto a la arista. Las aristas inferiores se abren sobre la cama, las superiores en un ala. Un valor negativo también lo activa.",
   "edge.outwardFlatFaceOnly": "Un redondeo o chaflán hacia fuera necesita una cara plana junto a cada arista elegida. Deja fuera las aristas entre dos caras curvas.",
   "edge.outwardFailed": "Las aristas no se pueden prolongar hacia fuera con este tamaño. Elige un tamaño menor o menos aristas.",
   "moulding.title": "Moldura a lo largo de las aristas",

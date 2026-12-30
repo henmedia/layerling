@@ -8380,7 +8380,7 @@ export const MESSAGES_ZH_TW: Partial<Record<MessageKey, string>> = {
   "edge.unevenFlatFaceOnly": "不等圓角需要所有選取的邊旁邊有一個共同的平面或互相平行的平面。請少選一些邊，例如只選頂部的邊。",
   "edge.unevenFailed": "無法用這些尺寸在這些邊上產生不等圓角。請選擇較小的尺寸或較少的邊。",
   "edge.outward": "向外（負值）",
-  "edge.outwardHint": "讓每條邊像底腳一樣向外延伸，而不是切掉：沿邊旁的平面加一道內凹圓弧（圓角）或 45° 楔形（倒角）。底邊在列印平台上向外展開，頂邊形成外簷。輸入負值也會開啟。",
+  "edge.outwardHint": "讓每條邊像底腳一樣向外延伸，而不是切掉：沿邊旁的平面加一道內凹圓弧（圓角）或 所選角度的楔形（倒角）。底邊在列印平台上向外展開，頂邊形成外簷。輸入負值也會開啟。",
   "edge.outwardFlatFaceOnly": "向外圓角或倒角需要每條所選邊旁有一個平面。請不要選擇兩個曲面之間的邊。",
   "edge.outwardFailed": "在此尺寸下無法讓這些邊向外延伸。請選擇更小的尺寸或更少的邊。",
   "moulding.title": "沿邊加上線板",

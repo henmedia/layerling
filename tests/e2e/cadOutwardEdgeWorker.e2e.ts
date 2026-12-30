@@ -70,5 +70,21 @@ describe("an outward fillet or chamfer in the edge tool's worker", () => {
       expect(tall.type).toBe("error");
       expect((tall as { message?: string }).message).toContain("outward fillet or chamfer cannot be built");
     }
+    // An angled outward chamfer (60°) climbs steeper (size * tan 60°), so 6 mm (> 10 / tan 60° = 5.77 mm) is refused,
+    // while 4 mm succeeds and "largest" finds the ~5.77 mm limit.
+    const steepTooTall = await ask({ type: "preview", kind: "chamfer", edgeIds: bottom, amount: 6, quality: "draft", chamferAngle: 60, outward: true });
+    expect(steepTooTall.type).toBe("error");
+    expect((steepTooTall as { message?: string }).message).toContain("outward fillet or chamfer cannot be built");
+    const steepOk = await ask({ type: "preview", kind: "chamfer", edgeIds: bottom, amount: 4, quality: "draft", chamferAngle: 60, outward: true });
+    if (steepOk.type !== "preview") throw new Error(`no steep preview: ${JSON.stringify(steepOk).slice(0, 300)}`);
+    const steepSolid = cad.fromBREP(steepOk.brep);
+    const steepBounds = cad.getBoundingBox(steepSolid);
+    expect(steepBounds.xmin).toBeCloseTo(-4, 2);
+    expect(steepBounds.xmax).toBeCloseTo(34, 2);
+    expect(steepBounds.ymax).toBeCloseTo(10, 4);
+    const largest = await ask({ type: "largest", kind: "chamfer", edgeIds: bottom, amount: 10, chamferAngle: 60, outward: true });
+    if (largest.type !== "largest") throw new Error(`no largest: ${JSON.stringify(largest).slice(0, 300)}`);
+    expect(largest.amount).toBeGreaterThan(5.5);
+    expect(largest.amount).toBeLessThan(5.8);
   }, 300_000);
 });

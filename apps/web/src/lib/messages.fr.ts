@@ -8387,7 +8387,7 @@ export const MESSAGES_FR: Partial<Record<MessageKey | PluralMessageKey, string>>
   "edge.unevenFlatFaceOnly": "Un congé inégal demande une face plane, ou des faces parallèles, à côté de toutes les arêtes choisies. Choisissez moins d'arêtes, par exemple seulement celles du haut.",
   "edge.unevenFailed": "Le congé inégal ne peut pas être construit sur ces arêtes avec ces tailles. Choisissez des tailles plus petites ou moins d'arêtes.",
   "edge.outward": "Vers l'extérieur (valeur négative)",
-  "edge.outwardHint": "Prolonge chaque arête vers l'extérieur comme un pied au lieu de la couper : une gorge (congé) ou un coin à 45° (chanfrein) le long de la face plane voisine. Les arêtes du bas s'évasent sur le plateau, celles du haut en rebord. Une valeur négative l'active aussi.",
+  "edge.outwardHint": "Prolonge chaque arête vers l'extérieur comme un pied au lieu de la couper : une gorge (congé) ou un biseau à l'angle choisi (chanfrein) le long de la face plane voisine. Les arêtes du bas s'évasent sur le plateau, celles du haut en rebord. Une valeur négative l'active aussi.",
   "edge.outwardFlatFaceOnly": "Un congé ou chanfrein vers l'extérieur a besoin d'une face plane à côté de chaque arête choisie. Laissez de côté les arêtes entre deux faces courbes.",
   "edge.outwardFailed": "Les arêtes ne peuvent pas être prolongées vers l'extérieur à cette taille. Choisissez une taille plus petite ou moins d'arêtes.",
   "moulding.title": "Moulure le long des arêtes",

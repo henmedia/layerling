@@ -8372,7 +8372,7 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "edge.unevenFlatFaceOnly": "Epätasainen pyöristys tarvitsee kaikkien valittujen reunojen viereen yhteisen tasopinnan tai yhdensuuntaiset tasopinnat. Valitse vähemmän reunoja, esimerkiksi vain yläreunat.",
   "edge.unevenFailed": "Epätasaista pyöristystä ei voi tehdä näihin reunoihin näillä mitoilla. Valitse pienemmät mitat tai vähemmän reunoja.",
   "edge.outward": "Ulospäin (negatiivinen arvo)",
-  "edge.outwardHint": "Jatkaa jokaisen reunan ulospäin jalaksi sen sijaan, että leikkaisi sen pois: kourupyöristys (pyöristys) tai 45° kiila (viiste) reunan vieressä olevaa tasopintaa pitkin. Alareunat levenevät alustalle, yläreunat lieriksi. Myös negatiivinen arvo kytkee sen päälle.",
+  "edge.outwardHint": "Jatkaa jokaisen reunan ulospäin jalaksi sen sijaan, että leikkaisi sen pois: kourupyöristys (pyöristys) tai valitun kulman kiila (viiste) reunan vieressä olevaa tasopintaa pitkin. Alareunat levenevät alustalle, yläreunat lieriksi. Myös negatiivinen arvo kytkee sen päälle.",
   "edge.outwardFlatFaceOnly": "Ulospäin pyöristys tai viiste tarvitsee tasopinnan jokaisen valitun reunan viereen. Jätä pois reunat kahden kaarevan pinnan välissä.",
   "edge.outwardFailed": "Reunoja ei voi jatkaa ulospäin tällä koolla. Valitse pienempi koko tai vähemmän reunoja.",
   "moulding.title": "Lista särmiä pitkin",

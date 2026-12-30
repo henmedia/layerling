@@ -8765,7 +8765,7 @@ export const MESSAGES_PL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "edge.unevenFlatFaceOnly": "Nierówne zaokrąglenie wymaga jednej płaskiej ściany lub ścian równoległych obok wszystkich wybranych krawędzi. Wybierz mniej krawędzi, na przykład tylko górne.",
   "edge.unevenFailed": "Nierównego zaokrąglenia nie da się zbudować na tych krawędziach przy tych wymiarach. Wybierz mniejsze wymiary lub mniej krawędzi.",
   "edge.outward": "Na zewnątrz (wartość ujemna)",
-  "edge.outwardHint": "Wyprowadza każdą krawędź na zewnątrz jak stopkę zamiast ją ścinać: wyoblenie wklęsłe (zaokrąglenie) lub klin 45° (fazowanie) wzdłuż płaskiej ściany przy krawędzi. Dolne krawędzie rozchodzą się po stole, górne w rondo. Wartość ujemna również to włącza.",
+  "edge.outwardHint": "Wyprowadza każdą krawędź na zewnątrz jak stopkę zamiast ją ścinać: wyoblenie wklęsłe (zaokrąglenie) lub klin pod wybranym kątem (fazowanie) wzdłuż płaskiej ściany przy krawędzi. Dolne krawędzie rozchodzą się po stole, górne w rondo. Wartość ujemna również to włącza.",
   "edge.outwardFlatFaceOnly": "Zaokrąglenie lub fazowanie na zewnątrz wymaga płaskiej ściany przy każdej wybranej krawędzi. Pomiń krawędzie między dwiema zakrzywionymi ścianami.",
   "edge.outwardFailed": "Krawędzi nie da się wyprowadzić na zewnątrz w tym rozmiarze. Wybierz mniejszy rozmiar lub mniej krawędzi.",
   "moulding.title": "Listwa wzdłuż krawędzi",

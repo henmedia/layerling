@@ -8396,7 +8396,7 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "edge.unevenFlatFaceOnly": "Een ongelijke afronding heeft naast alle gekozen randen één plat vlak of evenwijdige vlakken nodig. Kies minder randen, bijvoorbeeld alleen de bovenste.",
   "edge.unevenFailed": "De ongelijke afronding kan op deze randen niet met deze maten worden gemaakt. Kies kleinere maten of minder randen.",
   "edge.outward": "Naar buiten (negatieve waarde)",
-  "edge.outwardHint": "Laat elke rand naar buiten uitlopen als een voet in plaats van hem weg te snijden: een holle afronding (afronding) of een wig van 45° (afschuining) langs het vlakke vlak naast de rand. Onderranden lopen uit over het bed, bovenranden als rand. Een negatieve waarde zet het ook aan.",
+  "edge.outwardHint": "Laat elke rand naar buiten uitlopen als een voet in plaats van hem weg te snijden: een holle afronding (afronding) of een wig onder de gekozen hoek (afschuining) langs het vlakke vlak naast de rand. Onderranden lopen uit over het bed, bovenranden als rand. Een negatieve waarde zet het ook aan.",
   "edge.outwardFlatFaceOnly": "Naar buiten heeft naast elke gekozen rand een plat vlak nodig. Laat randen tussen twee gebogen vlakken weg.",
   "edge.outwardFailed": "De randen kunnen op deze maat niet naar buiten uitlopen. Kies een kleinere maat of minder randen.",
   "moulding.title": "Lijstwerk langs randen",

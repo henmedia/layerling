@@ -8396,7 +8396,7 @@ export const MESSAGES_EN = {
   "edge.unevenFlatFaceOnly": "An uneven fillet needs one flat face, or parallel ones, beside all picked edges. Pick fewer edges, such as only the top ones.",
   "edge.unevenFailed": "The uneven fillet cannot be built on these edges at these sizes. Choose smaller sizes or fewer edges.",
   "edge.outward": "Outward (negative size)",
-  "edge.outwardHint": "Runs each edge out into a foot instead of cutting it back: a cove (fillet) or a 45° wedge (chamfer) along the flat face beside the edge. Bottom edges flare out over the plate, top edges into a brim. A negative size switches it on as well.",
+  "edge.outwardHint": "Runs each edge out into a foot instead of cutting it back: a cove (fillet) or a wedge at the chosen angle (chamfer) along the flat face beside the edge. Bottom edges flare out over the plate, top edges into a brim. A negative size switches it on as well.",
   "edge.outwardFlatFaceOnly": "An outward fillet or chamfer needs a flat face beside each picked edge. Leave out edges between two curved faces.",
   "edge.outwardFailed": "The edges cannot be run out at this size. Choose a smaller size or fewer edges.",
   "moulding.title": "Moulding along edges",

@@ -8372,7 +8372,7 @@ export const MESSAGES_NB: Partial<Record<MessageKey, string>> = {
   "edge.unevenFlatFaceOnly": "En ujevn avrunding trenger én plan flate, eller parallelle flater, ved siden av alle valgte kanter. Velg færre kanter, for eksempel bare de øverste.",
   "edge.unevenFailed": "Den ujevne avrundingen kan ikke bygges på disse kantene med disse målene. Velg mindre mål eller færre kanter.",
   "edge.outward": "Utover (negativ verdi)",
-  "edge.outwardHint": "Lar hver kant løpe ut som en fot i stedet for å kutte den av: en hulkil (avrunding) eller en 45°-kile (fasing) langs den flate siden ved kanten. Nedre kanter brer seg ut over platen, øvre blir en krage. En negativ verdi slår det også på.",
+  "edge.outwardHint": "Lar hver kant løpe ut som en fot i stedet for å kutte den av: en hulkil (avrunding) eller en kile i valgt vinkel (fasing) langs den flate siden ved kanten. Nedre kanter brer seg ut over platen, øvre blir en krage. En negativ verdi slår det også på.",
   "edge.outwardFlatFaceOnly": "Utover krever en flat side ved hver valgt kant. Utelat kanter mellom to buede sider.",
   "edge.outwardFailed": "Kantene kan ikke løpe utover i denne størrelsen. Velg en mindre størrelse eller færre kanter.",
   "moulding.title": "List langs kanter",

@@ -5,6 +5,21 @@ import { isKernelMemoryFault } from "@/lib/kernelFault";
 export const OUTWARD_EDGE_FLAT_FACE_MESSAGE = "An outward fillet or chamfer needs a flat face beside each picked edge";
 export const OUTWARD_EDGE_FAILED_MESSAGE = "The outward fillet or chamfer cannot be built on these edges at this size";
 
+/**
+ * The chamfer angle a stored edge feature was actually built with (Discussion #3214): before outward chamfers took an
+ * angle, the window and MCP still saved `chamferAngle` on outward chamfers while building a 45 degree wedge. Saved
+ * outward chamfers without `outwardAngle` therefore keep 45 degrees when rebuilt (history, edit, resize, copy).
+ */
+export function effectiveEdgeChamferAngle(feature: {
+  kind: string;
+  chamferAngle?: number;
+  outward?: boolean;
+  outwardAngle?: true;
+}): number {
+  if (feature.kind === "chamfer" && feature.outward && !feature.outwardAngle) return 45;
+  return feature.chamferAngle ?? 45;
+}
+
 type Plane = { point: Vec3; normal: Vec3 };
 
 const dot = (a: Vec3, b: Vec3) => a.x * b.x + a.y * b.y + a.z * b.z;
@@ -150,9 +165,38 @@ function onlySolid(cad: OcctKernel, shape: ShapeHandle, own: OwnShape) {
 }
 
 /**
- * An outward fillet or chamfer (Discussion #2775): a "negative" size that runs the edge out into a foot instead of
- * cutting it back. The picked edge's flat face (see runOutPlane) is carried on past the edge by `size`, and the corner
- * between it and the other face is filled with a quarter round (a cove) or a 45 degree wedge.
+ * The slab's face in `plane` next to each target edge on `fused`: its outward normal points opposite to `plane.normal`
+ * (into the body), so `chamferDistAngle` measures `size` outward along the continuation of the flat reference face and
+ * `chamferAngle` up from it — the mirror of an inward chamfer.
+ */
+function slabReferenceFaces(cad: OcctKernel, fused: ShapeHandle, plane: Plane, targets: ShapeHandle[], own: OwnShape): ShapeHandle[] {
+  const fusedFaces = cad.getSubShapes(fused, "face").map(own);
+  const adjacent = cad.ancestorsIndexed(fused, "edge", "face");
+  return targets.map((target) => {
+    const index = cad.subShapesIndexed(fused, target, "edge")[0] ?? -1;
+    if (index < 0 || index + 1 >= adjacent.offsets.length) throw new Error(OUTWARD_EDGE_FAILED_MESSAGE);
+    const middle = edgeMiddle(cad, target);
+    let best: ShapeHandle | null = null;
+    let bestDot = -0.99;
+    for (let cursor = adjacent.offsets[index]; cursor < adjacent.offsets[index + 1]; cursor += 1) {
+      const face = fusedFaces[adjacent.values[cursor]];
+      if (!isPlanarFace(cad, face)) continue;
+      const alignment = dot(outwardPlane(cad, face, middle).normal, plane.normal);
+      if (alignment < bestDot) {
+        bestDot = alignment;
+        best = face;
+      }
+    }
+    if (!best) throw new Error(OUTWARD_EDGE_FAILED_MESSAGE);
+    return best;
+  });
+}
+
+/**
+ * An outward fillet or chamfer (Discussion #2775, #3214): a "negative" size that runs the edge out into a foot instead
+ * of cutting it back. The picked edge's flat face (see runOutPlane) is carried on past the edge by `size`, and the
+ * corner between it and the other face is filled with a quarter round (a cove) or a wedge at `chamferAngle` (default 45°),
+ * with `size` and `chamferAngle` measured from that flat face — the mirror of an inward chamfer.
  *
  * The kernel only rounds an edge where two faces meet, so the body is given that face for a moment, as the shape's
  * Foot and Top Flare do (cadFlare.ts): a slab far wider than the body laid against the flat face, fused with it, the
@@ -160,8 +204,9 @@ function onlySolid(cad: OcctKernel, shape: ShapeHandle, own: OwnShape) {
  * and the slab cut away again. Edges on one plane take one slab, so a ring of edges round a foot is filled as one
  * chain with its corners mitred.
  */
-export function outwardEdgeSolid(cad: OcctKernel, solid: ShapeHandle, edges: ShapeHandle[], size: number, chamfer: boolean): ShapeHandle {
+export function outwardEdgeSolid(cad: OcctKernel, solid: ShapeHandle, edges: ShapeHandle[], size: number, chamfer: boolean, chamferAngle = 45): ShapeHandle {
   if (!(size > 0) || edges.length === 0) throw new Error(OUTWARD_EDGE_FAILED_MESSAGE);
+  if (chamfer && (!Number.isFinite(chamferAngle) || chamferAngle <= 0 || chamferAngle >= 90)) throw new Error(OUTWARD_EDGE_FAILED_MESSAGE);
   return withSolidHandles(cad, (own) => {
     const box = cad.getBoundingBox(solid);
     const extent = Math.max(box.xmax - box.xmin, box.ymax - box.ymin, box.zmax - box.zmin, size);
@@ -198,7 +243,13 @@ export function outwardEdgeSolid(cad: OcctKernel, solid: ShapeHandle, edges: Sha
       if (runsOnAlongWall(cad, plane, targets, others, cad.getSubShapes(body, "edge").map(own), tolerance, own)) throw new Error(OUTWARD_EDGE_FAILED_MESSAGE);
       let filled: ShapeHandle;
       try {
-        filled = onlySolid(cad, own(chamfer ? cad.chamfer(fused, targets, size) : cad.fillet(fused, targets, size)), own);
+        const angled = chamfer && Math.abs(chamferAngle - 45) >= 0.001;
+        const shape = angled
+          ? cad.chamferDistAngle(fused, targets, size, chamferAngle, slabReferenceFaces(cad, fused, plane, targets, own))
+          : chamfer
+            ? cad.chamfer(fused, targets, size)
+            : cad.fillet(fused, targets, size);
+        filled = onlySolid(cad, own(shape), own);
       } catch (error) {
         if (isKernelMemoryFault(error)) throw error;
         throw new Error(OUTWARD_EDGE_FAILED_MESSAGE);

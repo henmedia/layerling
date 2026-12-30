@@ -4,10 +4,11 @@ import { createRoot } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { EdgeModifierPanel } from "@/components/workplane/EdgeModifierPanel";
 import type { CadModifierKind } from "@/lib/cadModifierTypes";
-import { OUTWARD_EDGE_FAILED_MESSAGE, OUTWARD_EDGE_FLAT_FACE_MESSAGE } from "@/lib/cadOutwardEdge";
+import { OUTWARD_EDGE_FAILED_MESSAGE, OUTWARD_EDGE_FLAT_FACE_MESSAGE, effectiveEdgeChamferAngle } from "@/lib/cadOutwardEdge";
 import { cadModifierPresetValues, cadModifierPreviewKey, cadModifierSizeRefusal, cadModifierUserErrorMessage } from "@/lib/cadModifierRuntime";
 import { edgeHistoryLabel } from "@/lib/edgeHistoryLabel";
 import { setLanguage } from "@/lib/i18n";
+import { mcpEdgeTreatmentUnchanged } from "@/lib/layerlingMcpProtocol";
 import { localizedError } from "@/lib/userErrors";
 import { DEFAULT_WORKPLANE_WORKSPACE } from "@/lib/workplaneSettings";
 
@@ -117,9 +118,11 @@ describe("an outward fillet or chamfer in the edge panel", () => {
     expect(onAmountChange).toHaveBeenLastCalledWith(1.5);
   });
 
-  it("hides the chamfer's angle for the 45 degree wedge, and offers no negative size where it has no meaning", () => {
-    const outward = mount("chamfer", true);
-    expect([...outward.querySelectorAll(".range-property-name")].map((name) => name.textContent)).not.toContain("Angle");
+  it("shows the chamfer's angle for outward chamfers, hides it for outward fillets, and offers no negative size where it has no meaning", () => {
+    const outwardChamfer = mount("chamfer", true);
+    expect([...outwardChamfer.querySelectorAll(".range-property-name")].map((name) => name.textContent)).toContain("Angle");
+    const outwardFillet = mount("fillet", true);
+    expect([...outwardFillet.querySelectorAll(".range-property-name")].map((name) => name.textContent)).not.toContain("Angle");
     // A chamfillet, a scooped fillet and a variable radius have no outward form: the field stays positive.
     for (const [kind, extra] of [["chamfillet", {}], ["fillet", { concave: true }], ["fillet", { endAmount: 3, onEndAmountChange: () => {} }]] as const) {
       const root = mount(kind, true, {}, extra);
@@ -155,5 +158,26 @@ describe("an outward fillet or chamfer outside the panel", () => {
     // A size too large for the wall offers the search for the largest one that fits; a missing flat face does not.
     expect(cadModifierSizeRefusal(OUTWARD_EDGE_FAILED_MESSAGE)).toBe(true);
     expect(cadModifierSizeRefusal(OUTWARD_EDGE_FLAT_FACE_MESSAGE)).toBe(false);
+  });
+
+  it("keeps legacy outward chamfers at 45 degrees while newly applied ones use their chamferAngle (Discussion #3214)", () => {
+    // Saved before Discussion #3214: carried a non-45 chamferAngle from the panel, but was built at 45°.
+    const legacy = { kind: "chamfer" as const, amount: 2, outward: true, chamferAngle: 30 };
+    expect(effectiveEdgeChamferAngle(legacy)).toBe(45);
+    // Asking MCP to keep the same size without a new angle sees it as unchanged (still 45°).
+    expect(mcpEdgeTreatmentUnchanged(legacy, { amount: -2 })).toBe(true);
+    expect(mcpEdgeTreatmentUnchanged(legacy, { amount: -2, chamferAngle: 45 })).toBe(true);
+    // Explicitly asking for 30° on a legacy 45° outward chamfer triggers a rebuild!
+    expect(mcpEdgeTreatmentUnchanged(legacy, { chamferAngle: 30 })).toBe(false);
+
+    // Newly applied or edited outward chamfer carries outwardAngle: true and uses its chamferAngle.
+    const modern = { kind: "chamfer" as const, amount: 2, outward: true, chamferAngle: 30, outwardAngle: true as const };
+    expect(effectiveEdgeChamferAngle(modern)).toBe(30);
+    expect(mcpEdgeTreatmentUnchanged(modern, { amount: -2 })).toBe(true);
+    expect(mcpEdgeTreatmentUnchanged(modern, { chamferAngle: 30 })).toBe(true);
+    expect(mcpEdgeTreatmentUnchanged(modern, { chamferAngle: 60 })).toBe(false);
+
+    // Inward chamfers always use their chamferAngle regardless of outwardAngle.
+    expect(effectiveEdgeChamferAngle({ kind: "chamfer", chamferAngle: 60 })).toBe(60);
   });
 });

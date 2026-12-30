@@ -8395,7 +8395,7 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "edge.unevenFlatFaceOnly": "Eine ungleiche Verrundung braucht neben allen gewählten Kanten eine gemeinsame flache Fläche oder parallele. Wähle weniger Kanten, etwa nur die oberen.",
   "edge.unevenFailed": "Die ungleiche Verrundung lässt sich an diesen Kanten mit diesen Maßen nicht bauen. Wähle kleinere Maße oder weniger Kanten.",
   "edge.outward": "Nach außen (negativer Wert)",
-  "edge.outwardHint": "Lässt jede Kante nach außen auslaufen wie einen Fuß, statt sie abzuschneiden: eine Hohlkehle (Verrundung) oder ein 45°-Keil (Fase) entlang der flachen Fläche neben der Kante. Untere Kanten laufen auf der Druckplatte aus, obere als Krempe. Ein negativer Wert schaltet es ebenfalls ein.",
+  "edge.outwardHint": "Lässt jede Kante nach außen auslaufen wie einen Fuß, statt sie abzuschneiden: eine Hohlkehle (Verrundung) oder ein Keil im gewählten Winkel (Fase) entlang der flachen Fläche neben der Kante. Untere Kanten laufen auf der Druckplatte aus, obere als Krempe. Ein negativer Wert schaltet es ebenfalls ein.",
   "edge.outwardFlatFaceOnly": "Nach außen braucht neben jeder gewählten Kante eine flache Fläche. Lass Kanten zwischen zwei gewölbten Flächen weg.",
   "edge.outwardFailed": "Die Kanten können in dieser Größe nicht nach außen auslaufen. Wähle einen kleineren Wert oder weniger Kanten.",
   "moulding.title": "Zierleiste entlang von Kanten",

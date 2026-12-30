@@ -8558,7 +8558,7 @@ export const MESSAGES_CS: Record<MessageKey, string> & Partial<Record<PluralMess
   "edge.unevenFlatFaceOnly": "Nestejnoměrné zaoblení potřebuje vedle všech vybraných hran jednu rovnou plochu nebo rovnoběžné plochy. Vyberte méně hran, například jen horní.",
   "edge.unevenFailed": "Nestejnoměrné zaoblení nelze na těchto hranách s těmito rozměry vytvořit. Zvolte menší rozměry nebo méně hran.",
   "edge.outward": "Ven (záporná hodnota)",
-  "edge.outwardHint": "Vytáhne každou hranu ven jako patku, místo aby ji ořízla: výžlabek (zaoblení) nebo klín 45° (zkosení) podél rovné plochy vedle hrany. Spodní hrany se rozšíří po podložce, horní do okraje. Zapne se i zápornou hodnotou.",
+  "edge.outwardHint": "Vytáhne každou hranu ven jako patku, místo aby ji ořízla: výžlabek (zaoblení) nebo klín ve zvoleném úhlu (zkosení) podél rovné plochy vedle hrany. Spodní hrany se rozšíří po podložce, horní do okraje. Zapne se i zápornou hodnotou.",
   "edge.outwardFlatFaceOnly": "Zaoblení nebo zkosení ven potřebuje vedle každé vybrané hrany rovnou plochu. Vynechte hrany mezi dvěma zakřivenými plochami.",
   "edge.outwardFailed": "Hrany nelze v této velikosti vytáhnout ven. Zvolte menší velikost nebo méně hran.",
   "moulding.title": "Lišta podél hran",
