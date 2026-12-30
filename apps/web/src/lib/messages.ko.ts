@@ -5153,7 +5153,7 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "prop.eggWallHint": "반쪽 껍데기의 두께입니다. 이음에 자리가 필요한 목 근처에서는 더 두꺼울 수 있습니다.",
   "prop.eggPointedCeiling": "내부 뾰족한 천장",
   "prop.eggPointedCeilingHint": "끝부분을 서포트 없이 3D 프린팅하기 위해 추가됩니다. 끔: 바깥쪽과 같은 둥근 속.",
-  "prop.eggCeilingOldNote": "이 달걀은 이전 버전에서 만든 것입니다. 천장이 45°보다 평평해 서포트가 필요할 수 있습니다. 새 달걀은 서포트 없이 출력됩니다.",
+  "prop.eggCeilingOldNote": "이 달걀은 이전 버전에서 만든 것입니다. 천장이 45°보다 평평해 서포트가 필요할 수 있습니다. 새 달걀의 천장은 서포트 없이 출력됩니다.",
   "prop.eggCeilingLowNote": "여기서는 높이가 모자라 45° 천장을 만들 수 없습니다. 이 달걀은 끝부분 근처에 서포트가 필요할 수 있습니다. 더 높은 달걀에는 자리가 있습니다.",
   "prop.eggOpenWallHint": "접합부 링, 결합부, 경첩 마디, 손잡이 탭, 평평한 바닥, 끈 구멍은 그대로 두고 양쪽 반쪽에 관통 보로노이 셀을 뚫습니다.",
   "prop.eggOpenWallSupportFreeHint": "각 셀의 위쪽이 뾰족해지고 벽이 기울수록 더 가팔라져 셀이 서포트 없이 출력됩니다. 그만큼 셀은 작아집니다. 달걀 끝부분 근처의 둥근 안쪽은 45°보다 평평하게 남습니다. 이때는 “내부 뾰족한 천장”을 켜세요.",

@@ -5121,7 +5121,7 @@ export const MESSAGES_ZH_CN: Partial<Record<MessageKey, string>> = {
   "prop.eggWallHint": "两半外壳的厚度。在颈部附近，连接处需要空间时可能更厚。",
   "prop.eggPointedCeiling": "内部尖顶",
   "prop.eggPointedCeilingHint": "为 3D 打印添加，使顶部无需支撑即可打印。关闭：与外部相同的圆形空腔。",
-  "prop.eggCeilingOldNote": "这个蛋来自较早的版本：它的内顶比 45° 更平，可能需要支撑。新的蛋无需支撑即可打印。",
+  "prop.eggCeilingOldNote": "这个蛋来自较早的版本：它的内顶比 45° 更平，可能需要支撑。新蛋的内顶无需支撑即可打印。",
   "prop.eggCeilingLowNote": "这里的高度不够做 45° 的顶：靠近两端处，这个蛋可能需要支撑。更高的蛋里有足够的空间。",
   "prop.eggOpenWallHint": "在两半上切出贯通的沃罗诺伊镂空单元，同时保持接缝环、接口、铰链节、开启拨片、平底和穿绳孔为实体。",
   "prop.eggOpenWallSupportFreeHint": "每个单元格顶部变尖，壁越倾斜就越陡，因此单元格无需支撑即可打印。单元格会因此变小。靠近蛋的两端，圆形内壁仍比 45° 更平；可用“内部尖顶”解决。",

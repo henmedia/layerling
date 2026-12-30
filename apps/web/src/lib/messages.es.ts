@@ -5269,7 +5269,7 @@ export const MESSAGES_ES: Partial<Record<MessageKey, string>> = {
   "prop.eggWallHint": "El grosor de la cáscara de las mitades. Cerca del cuello puede ser mayor, donde la unión necesita espacio.",
   "prop.eggPointedCeiling": "Techo interior puntiagudo",
   "prop.eggPointedCeilingHint": "Añadido para impresión 3D para que la punta se imprima sin soportes. Desactivado: hueco redondo como el exterior.",
-  "prop.eggCeilingOldNote": "Este huevo es de una versión anterior: su techo es más plano que 45° y puede necesitar soportes. Un huevo nuevo se imprime sin ellos.",
+  "prop.eggCeilingOldNote": "Este huevo es de una versión anterior: su techo es más plano que 45° y puede necesitar soportes. El techo de un huevo nuevo se imprime sin ellos.",
   "prop.eggCeilingLowNote": "Aquí no hay altura suficiente para un techo de 45°: cerca de las puntas este huevo puede necesitar soportes. En un huevo más alto sí cabe.",
   "prop.eggOpenWallHint": "Corta celdas de Voronoi pasantes en ambas mitades y mantiene macizos el anillo de unión, el encaje, los nudillos de la bisagra, la pestaña, la base plana y el orificio del cordón.",
   "prop.eggOpenWallSupportFreeHint": "Cada celda recibe una punta arriba, más empinada donde la pared se inclina, así que las celdas se imprimen sin soportes. Con ello se hacen más pequeñas. Cerca de las puntas del huevo el interior redondo sigue siendo más plano que 45°; de eso se encarga «Techo interior puntiagudo».",

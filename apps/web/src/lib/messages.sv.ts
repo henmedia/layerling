@@ -5261,7 +5261,7 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "prop.eggWallHint": "Hur tjockt skalet på halvorna är. Vid halsen kan det vara tjockare, där fogen behöver platsen.",
   "prop.eggPointedCeiling": "Spetsigt innertak",
   "prop.eggPointedCeilingHint": "Tillagt för 3D-utskrift så att toppen skrivs ut utan stöd. Av: rund hålighet som utsidan.",
-  "prop.eggCeilingOldNote": "Det här ägget är från en tidigare version: taket är flackare än 45° och kan behöva stöd. Ett nytt ägg skrivs ut utan.",
+  "prop.eggCeilingOldNote": "Det här ägget är från en tidigare version: taket är flackare än 45° och kan behöva stöd. Taket i ett nytt ägg skrivs ut utan.",
   "prop.eggCeilingLowNote": "Höjden räcker inte här för ett tak på 45°: nära spetsarna kan det här ägget behöva stöd. I ett högre ägg finns det plats för det.",
   "prop.eggOpenWallHint": "Skär genomgående Voronoiceller genom båda halvorna och behåller fogringen, fästet, gångjärnslederna, fliken, den platta botten och snörhålet hela.",
   "prop.eggOpenWallSupportFreeHint": "Varje cell får en spetsig topp, brantare där väggen lutar, så cellerna skrivs ut utan stöd. De blir mindre av det. Nära äggets spetsar förblir den runda insidan flackare än 45°; det löser ”Spetsigt innertak”.",

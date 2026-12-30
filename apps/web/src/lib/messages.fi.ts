@@ -5153,7 +5153,7 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "prop.eggWallHint": "Kuinka paksu puolikkaiden kuori on. Kaulan lähellä se voi olla paksumpi, missä liitos tarvitsee tilaa.",
   "prop.eggPointedCeiling": "Terävä sisäkatto",
   "prop.eggPointedCeilingHint": "Lisätty 3D-tulostusta varten, jotta kärki tulostuu ilman tukia. Pois: pyöreä ontelo kuten ulkopuoli.",
-  "prop.eggCeilingOldNote": "Tämä muna on aiemmasta versiosta: sen sisäkatto on loivempi kuin 45° ja voi tarvita tukia. Uusi muna tulostuu ilman.",
+  "prop.eggCeilingOldNote": "Tämä muna on aiemmasta versiosta: sen sisäkatto on loivempi kuin 45° ja voi tarvita tukia. Uuden munan sisäkatto tulostuu ilman.",
   "prop.eggCeilingLowNote": "Korkeus ei riitä tässä 45°:n sisäkattoon: kärkien lähellä tämä muna voi tarvita tukia. Korkeammassa munassa sille on tilaa.",
   "prop.eggOpenWallHint": "Leikkaa läpinäkyviä Voronoi-soluja molempien puolikkaiden läpi ja jättää saumarenkaan, liitoksen, sarananivelet, avauslipan, tasaisen pohjan ja narureiän umpinaisiksi.",
   "prop.eggOpenWallSupportFreeHint": "Jokainen solu saa ylös kärjen, joka on jyrkempi siellä, missä seinä kallistuu, joten solut tulostuvat ilman tukia. Solut pienenevät samalla. Munan kärkien lähellä pyöreä sisäpuoli jää loivemmaksi kuin 45°; siihen auttaa ”Terävä sisäkatto”.",

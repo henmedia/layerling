@@ -5167,7 +5167,7 @@ export const MESSAGES_FR: Partial<Record<MessageKey | PluralMessageKey, string>>
   "prop.eggWallHint": "L'épaisseur de la coque des moitiés. Près du col, elle peut être plus épaisse là où l'assemblage a besoin de place.",
   "prop.eggPointedCeiling": "Plafond intérieur pointu",
   "prop.eggPointedCeilingHint": "Ajouté pour l'impression 3D afin que la pointe s'imprime sans supports. Désactivé : cavité ronde comme l'extérieur.",
-  "prop.eggCeilingOldNote": "Cet œuf vient d'une version antérieure : son plafond est plus plat que 45° et peut avoir besoin de supports. Un nouvel œuf s'imprime sans.",
+  "prop.eggCeilingOldNote": "Cet œuf vient d'une version antérieure : son plafond est plus plat que 45° et peut avoir besoin de supports. Le plafond d'un nouvel œuf s'imprime sans.",
   "prop.eggCeilingLowNote": "La hauteur ne suffit pas ici pour un plafond à 45° : près des pointes, cet œuf peut avoir besoin de supports. Un œuf plus haut a la place qu'il faut.",
   "prop.eggOpenWallHint": "Découpe des cellules de Voronoï traversantes dans les deux moitiés tout en gardant pleins l'anneau de jointure, l'assemblage, les charnons, la languette, la base plate et le trou de ficelle.",
   "prop.eggOpenWallSupportFreeHint": "Chaque cellule reçoit une pointe en haut, plus raide là où la paroi s'incline, donc les cellules s'impriment sans supports. Elles rapetissent. Près des pointes de l'œuf, l'intérieur rond reste plus plat que 45° ; « Plafond intérieur pointu » y remédie.",

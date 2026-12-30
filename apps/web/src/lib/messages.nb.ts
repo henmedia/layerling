@@ -5153,7 +5153,7 @@ export const MESSAGES_NB: Partial<Record<MessageKey, string>> = {
   "prop.eggWallHint": "Hvor tykt skallet på halvdelene er. Ved halsen kan det være tykkere, der skjøten trenger plassen.",
   "prop.eggPointedCeiling": "Spiss innvendig topp",
   "prop.eggPointedCeilingHint": "Lagt til for 3D-utskrift slik at toppen skrives ut uten støtte. Av: rundt hulrom som utsiden.",
-  "prop.eggCeilingOldNote": "Dette egget er fra en tidligere versjon: taket er flatere enn 45° og kan trenge støtte. Et nytt egg skrives ut uten.",
+  "prop.eggCeilingOldNote": "Dette egget er fra en tidligere versjon: taket er flatere enn 45° og kan trenge støtte. Taket i et nytt egg skrives ut uten.",
   "prop.eggCeilingLowNote": "Det er ikke høyt nok her til et tak på 45°: nær tuppene kan dette egget trenge støtte. I et høyere egg er det plass til det.",
   "prop.eggOpenWallHint": "Skjærer gjennomgående Voronoi-celler gjennom begge halvdelene, mens skjøteringen, koblingen, hengselleddene, åpnetappen, den flate bunnen og snorhullet forblir hele.",
   "prop.eggOpenWallSupportFreeHint": "Hver celle får en spiss topp, brattere der veggen heller, så cellene skrives ut uten støtte. De blir mindre av det. Nær tuppene av egget forblir den runde innsiden flatere enn 45°; det ordner «Spiss innvendig topp».",

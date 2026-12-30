@@ -5659,7 +5659,7 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "prop.eggWallHint": "Hvor tyk skallen på halvdelene er. Ved halsen kan den være tykkere, hvor samlingen har brug for pladsen.",
   "prop.eggPointedCeiling": "Spids indvendig top",
   "prop.eggPointedCeilingHint": "Tilføjet til 3D-print, så spidsen printer uden støtte. Fra: rund hulhed som ydersiden.",
-  "prop.eggCeilingOldNote": "Dette æg er fra en tidligere version: loftet er fladere end 45° og kan kræve støtter. Et nyt æg printer uden.",
+  "prop.eggCeilingOldNote": "Dette æg er fra en tidligere version: loftet er fladere end 45° og kan kræve støtter. Loftet i et nyt æg printer uden.",
   "prop.eggCeilingLowNote": "Der er ikke højde nok her til et loft på 45°: ved spidserne kan dette æg kræve støtter. I et højere æg er der plads til det.",
   "prop.eggOpenWallHint": "Skærer gennemgående Voronoi-celler gennem begge halvdele, mens samlingsringen, samlingen, hængselleddene, åbningstappen, den flade bund og snorehullet forbliver lukkede.",
   "prop.eggOpenWallSupportFreeHint": "Hver celle får en spids top, stejlere hvor væggen hælder, så cellerne printes uden støtter. De bliver mindre af det. Ved æggets spidser forbliver den runde inderside fladere end 45°; det klarer “Spids indvendig top”.",

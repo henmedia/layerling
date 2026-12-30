@@ -5485,7 +5485,7 @@ export const MESSAGES_PL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "prop.eggWallHint": "Grubość skorupki połówek. Przy szyjce może być grubsza, gdy połączenie potrzebuje miejsca.",
   "prop.eggPointedCeiling": "Spiczasty sufit wewnątrz",
   "prop.eggPointedCeilingHint": "Dodane do druku 3D, aby czubek drukował się bez podpór. Wył.: okrągłe wnętrze jak na zewnątrz.",
-  "prop.eggCeilingOldNote": "To jajko pochodzi z wcześniejszej wersji: jego sufit jest bardziej płaski niż 45° i może wymagać podpór. Nowe jajko drukuje się bez nich.",
+  "prop.eggCeilingOldNote": "To jajko pochodzi z wcześniejszej wersji: jego sufit jest bardziej płaski niż 45° i może wymagać podpór. Sufit nowego jajka drukuje się bez nich.",
   "prop.eggCeilingLowNote": "Wysokość nie wystarcza tu na sufit 45°: przy czubkach to jajko może wymagać podpór. W wyższym jajku jest na niego miejsce.",
   "prop.eggOpenWallHint": "Wycina ażurowe komórki Woronoja na wylot w obu połówkach, pozostawiając pełny pierścień łączenia, złącze, zawiasy, uchwyt, płaskie dno i otwór na sznurek.",
   "prop.eggOpenWallSupportFreeHint": "Każda komórka dostaje u góry szpic, bardziej stromy tam, gdzie ścianka się pochyla, więc komórki drukują się bez podpór. Stają się przez to mniejsze. Przy czubkach jajka okrągłe wnętrze pozostaje bardziej płaskie niż 45°; pomaga na to „Spiczasty sufit wewnątrz”.",

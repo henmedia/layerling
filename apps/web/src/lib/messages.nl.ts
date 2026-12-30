@@ -5170,7 +5170,7 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "prop.eggWallHint": "Hoe dik de schaal van de helften is. Bij de hals kan die dikker zijn, waar de verbinding ruimte nodig heeft.",
   "prop.eggPointedCeiling": "Spits plafond binnenin",
   "prop.eggPointedCeilingHint": "Toegevoegd voor 3D-printen zodat de punt zonder steunen print. Uit: ronde holte zoals de buitenkant.",
-  "prop.eggCeilingOldNote": "Dit ei komt uit een eerdere versie: het plafond is vlakker dan 45° en kan steunen nodig hebben. Een nieuw ei print zonder.",
+  "prop.eggCeilingOldNote": "Dit ei komt uit een eerdere versie: het plafond is vlakker dan 45° en kan steunen nodig hebben. Het plafond van een nieuw ei print zonder.",
   "prop.eggCeilingLowNote": "De hoogte is hier niet genoeg voor een plafond van 45°: bij de punten kan dit ei steunen nodig hebben. In een hoger ei is er plaats voor.",
   "prop.eggOpenWallHint": "Snijdt doorzichtige Voronoi-cellen door beide helften en houdt de naadring, verbinding, scharnierogen, lipje, platte onderkant en het gat voor het touwtje dicht.",
   "prop.eggOpenWallSupportFreeHint": "Elke cel krijgt bovenaan een punt, steiler waar de wand overhelt, dus de cellen printen zonder steunen. Ze worden er kleiner van. Bij de punten van het ei blijft de ronde binnenkant vlakker dan 45°; daar helpt “Spits plafond binnenin” tegen.",

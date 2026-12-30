@@ -5159,7 +5159,7 @@ export const MESSAGES_PT_BR: Partial<Record<MessageKey, string>> = {
   "prop.eggWallHint": "A espessura da casca das metades. Perto do pescoço ela pode ser maior, onde a união precisa de espaço.",
   "prop.eggPointedCeiling": "Teto interno pontudo",
   "prop.eggPointedCeilingHint": "Adicionado para impressão 3D para que a ponta imprima sem suportes. Desativado: interior redondo como o exterior.",
-  "prop.eggCeilingOldNote": "Este ovo é de uma versão anterior: o teto é mais plano que 45° e pode precisar de suportes. Um ovo novo imprime sem eles.",
+  "prop.eggCeilingOldNote": "Este ovo é de uma versão anterior: o teto é mais plano que 45° e pode precisar de suportes. O teto de um ovo novo imprime sem eles.",
   "prop.eggCeilingLowNote": "Aqui não há altura suficiente para um teto de 45°: perto das pontas este ovo pode precisar de suportes. Em um ovo mais alto há espaço para ele.",
   "prop.eggOpenWallHint": "Corta células de Voronoi vazadas nas duas metades, mantendo maciços o anel de junção, o encaixe, os elos da dobradiça, a aba de abertura, a base plana e o furo para cordão.",
   "prop.eggOpenWallSupportFreeHint": "Cada célula ganha uma ponta em cima, mais íngreme onde a parede se inclina, então as células imprimem sem suportes. Com isso ficam menores. Perto das pontas do ovo o interior redondo continua mais plano que 45°; “Teto interno pontudo” resolve isso.",

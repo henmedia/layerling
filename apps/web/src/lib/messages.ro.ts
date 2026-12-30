@@ -5354,7 +5354,7 @@ export const MESSAGES_RO: Partial<Record<MessageKey | PluralMessageKey, string>>
   "prop.eggWallHint": "Cât de groasă este coaja jumătăților. Lângă gât poate fi mai groasă, unde îmbinarea are nevoie de loc.",
   "prop.eggPointedCeiling": "Tavan interior ascuțit",
   "prop.eggPointedCeilingHint": "Adăugat pentru imprimare 3D ca vârful să se imprime fără suporturi. Oprit: cavitate rotundă ca exteriorul.",
-  "prop.eggCeilingOldNote": "Acest ou este dintr-o versiune anterioară: tavanul lui este mai plat de 45° și poate avea nevoie de suporturi. Un ou nou se imprimă fără.",
+  "prop.eggCeilingOldNote": "Acest ou este dintr-o versiune anterioară: tavanul lui este mai plat de 45° și poate avea nevoie de suporturi. Tavanul unui ou nou se imprimă fără.",
   "prop.eggCeilingLowNote": "Aici înălțimea nu ajunge pentru un tavan de 45°: lângă vârfuri acest ou poate avea nevoie de suporturi. Într-un ou mai înalt este loc pentru el.",
   "prop.eggOpenWallHint": "Taie celule Voronoi străpunse prin ambele jumătăți, păstrând pline inelul de îmbinare, prinderea, balamalele, limba de deschidere, baza plată și gaura pentru șnur.",
   "prop.eggOpenWallSupportFreeHint": "Fiecare celulă primește un vârf sus, mai abrupt unde peretele se înclină, așa că celulele se imprimă fără suporturi. Astfel devin mai mici. Lângă vârfurile oului interiorul rotund rămâne mai plat de 45°; aici ajută „Tavan interior ascuțit”.",

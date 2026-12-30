@@ -4,7 +4,7 @@ import { strFromU8, strToU8, unzipSync, zipSync } from "fflate";
 import manifoldModule, { type ManifoldToplevel } from "manifold-3d";
 import { createEggGeometry } from "@/lib/eggGeometry";
 import { EGG_HINGE_REACH } from "@/lib/eggHinge";
-import { EGG_CONE_SLOPE, EGG_SUPPORT_FREE_SLOPE, eggArcPoint, eggCeilingNote, eggLowerHollow, eggNeckFoot, eggOpenWallPatch, eggPartsPatch, eggPlan, eggSeamBevel, eggUpperHollow, type EggFields } from "@/lib/eggPlan";
+import { eggArcPoint, eggCeilingNote, eggLowerHollow, eggLowerOutline, eggOpenWallPatch, eggPartsPatch, eggPlainWall, eggPlan, eggUpperHollow, type EggFields } from "@/lib/eggPlan";
 import { editorHistoryEntry } from "@/lib/editorHistory";
 import { checkLayersOfSolid } from "@/lib/layerCheck";
 import { exportLylProject, importLylProject } from "@/lib/lylProject";
@@ -28,7 +28,7 @@ const pack = (shapes: WorkplaneShape[]) => exportLylProject({
   workspace: DEFAULT_WORKPLANE_WORKSPACE, snapGrid: DEFAULT_SNAP_GRID, placementElevation: 0,
 });
 
-describe("which eggs print without supports", () => {
+describe("which eggs have a ceiling that prints without supports", () => {
   it("are the new ones, from the library, with saved defaults and from the AI bridge", () => {
     expect(fresh().eggV2).toBe(true);
     const asset = toolbarShapeAssets.find((entry) => entry.kind === "egg")!;
@@ -130,7 +130,8 @@ describe("the body of a saved egg", () => {
     const marked = createEggGeometry({ ...fields, eggV2: true });
     const now = Array.from(marked.getAttribute("position").array, (value) => Math.round(value * 1e4) / 1e4 + 0);
     marked.dispose();
-    if (fields.eggParts === "whole" || fields.eggParts === "crack") expect(now).toEqual(rounded);
+    // Without a hollow, or with a round one, a new egg is the same.
+    if (fields.eggParts === "whole" || fields.eggParts === "crack" || fields.eggPointedCeiling === false) expect(now).toEqual(rounded);
     else expect(now).not.toEqual(rounded);
   });
 });
@@ -157,13 +158,16 @@ describe("a new egg's halves and shells", () => {
     expect(solid.status()).toBe("NoError");
     return solid;
   }
-  /** The overhangs the layer check finds, without the ones a hinge's knuckles (by where they are) and a crack's teeth (by their height) have by themselves. */
+  /** The ring the lower half closes with at the seam, level all round: its area. It is meant to be there, on every egg with a joint. */
+  const ringArea = (plan: ReturnType<typeof eggPlan>) => (plan.joint ? Math.PI * (plan.radius ** 2 - (plan.joint.mouth - plan.joint.gap) ** 2) : 0);
+  /** The overhangs the layer check finds, without that ring, a hinge's knuckles (by where they are) and a crack's teeth (by their height). */
   function overhangs(fields: EggFields) {
     const solid = solidOf(fields);
     const plan = eggPlan(fields);
     const teeth = plan.crack ? plan.crack.top - plan.crack.bottom + 1 : 0;
     const knuckle = ([x]: readonly number[]) => plan.hinge !== null && [plan.lowerX, plan.upperX].some((at) => x > at + plan.joint!.bore && x < at + plan.radius + EGG_HINGE_REACH + 0.1 && (at === plan.upperX || x < plan.upperX - plan.radius));
-    const found = checkLayersOfSolid(runtime, solid, {}).findings.filter(({ kind, point }) => (kind === "overhang" || kind === "unsupported") && point[1] > teeth && !knuckle(point));
+    const ring = ([x, y]: readonly number[], area: number) => plan.joint !== null && x < plan.lowerX + plan.radius + 0.1 && Math.abs(y - plan.joint.neck) < 0.25 && area < ringArea(plan) * 1.1 + 1;
+    const found = checkLayersOfSolid(runtime, solid, {}).findings.filter(({ kind, point, areaMm2 }) => (kind === "overhang" || kind === "unsupported") && point[1] > teeth && !knuckle(point) && !ring(point, areaMm2));
     solid.delete();
     return found.map(({ value, areaMm2, point }) => `${value.toFixed(0)} deg ${areaMm2.toFixed(1)} mm2 at ${point.map((at) => at.toFixed(1)).join()}`);
   }
@@ -173,24 +177,26 @@ describe("a new egg's halves and shells", () => {
     { eggParts: "screw", eggWidth: 60, eggHeight: 85, eggWall: 4 }, { eggParts: "slip", eggWidth: 80, eggHeight: 115, eggHole: 6, eggBase: 0.4 },
   ];
 
-  it.each(kinds)("print without supports: %o", { timeout: 60_000 }, (fields) => {
+  it.each(kinds)("print without supports inside: %o", { timeout: 60_000 }, (fields) => {
     expect(overhangs({ ...fields, eggV2: true })).toEqual([]);
     expect(overhangs(fields).length).toBeGreaterThan(0);
     expect(eggCeilingNote(eggPlan({ ...fields, eggV2: true }))).toBeNull();
     expect(eggCeilingNote(eggPlan(fields))).toBe("old");
   });
 
-  it("have no overhang in the print check, but for a hinge's knuckles and the notches of a crack", { timeout: 60_000 }, () => {
+  it("have no overhang in the print check, but for the ring at the seam, a hinge's knuckles and the notches of a crack", { timeout: 60_000 }, () => {
     const area = (shape: WorkplaneShape) => overhangFigures([shape], DEFAULT_OVERHANG_ANGLE).areaMm2;
     for (const eggParts of ["screw", "slip", "click"] as const) {
-      expect(area(fresh({ eggParts })), eggParts).toBe(0);
+      const now = area(fresh({ eggParts }));
+      expect(now, eggParts).toBeGreaterThan(0);
+      expect(now, eggParts).toBeLessThanOrEqual(ringArea(eggPlan(fresh({ eggParts }))) + 0.01);
       expect(area(saved({ eggParts })), eggParts).toBeGreaterThan(1000);
     }
-    expect(area(fresh({ eggParts: "hinge" }))).toBeLessThan(120);
+    expect(area(fresh({ eggParts: "hinge" }))).toBeLessThan(120 + ringArea(eggPlan(fresh({ eggParts: "hinge" }))));
     expect(area(fresh({ eggParts: "broken" }))).toBeLessThan(120);
   });
 
-  it.each(["screw", "hinge", "broken"] as const)("print without supports with an open wall and the pointed ceiling as well: %s", { timeout: 60_000 }, (eggParts) => {
+  it.each(["screw", "hinge", "broken"] as const)("print without supports inside with an open wall and the pointed ceiling as well: %s", { timeout: 60_000 }, (eggParts) => {
     const fields: EggFields = { eggParts, eggBead: 0.15, eggOpenWall: true, eggPointedCeiling: true };
     expect(overhangs({ ...fields, eggV2: true })).toEqual([]);
     expect(overhangs(fields).length).toBeGreaterThan(10);
@@ -231,20 +237,16 @@ describe("a new egg's halves and shells", () => {
     }
   });
 
-  it("meet at the same height, with a bevel no flatter than 45 degrees and the neck clear of the socket", () => {
+  it("fit into each other just as before", () => {
     for (const eggParts of ["screw", "slip", "click", "hinge"] as const) for (const eggWidth of [20, 45, 120]) for (const eggGap of [0.05, 0.2, 0.6]) {
-      const plan = eggPlan({ eggParts, eggWidth, eggHeight: eggWidth * 1.4, eggGap, eggWall: 3, eggV2: true });
-      const joint = plan.joint!;
-      const { depth, radius } = eggSeamBevel({ ...plan, joint });
-      expect(depth / (radius - joint.mouth)).toBeCloseTo(EGG_SUPPORT_FREE_SLOPE, 6);
-      expect(depth).toBeLessThan(plan.seam);
-      const foot = eggNeckFoot(joint, joint.outer - joint.gap);
-      expect(foot[0]).toEqual({ x: joint.mouth, z: 0 });
-      for (let index = 1; index < foot.length; index += 1) {
-        expect(foot[index].z).toBeGreaterThan(foot[index - 1].z);
-        // The socket's mouth closes in by EGG_CONE_SLOPE: the neck stays on its inner side all the way up.
-        expect(foot[index].x).toBeLessThanOrEqual(Math.max(joint.outer, joint.mouth - foot[index].z * EGG_CONE_SLOPE) + 1e-9);
-      }
+      const fields: EggFields = { eggParts, eggWidth, eggHeight: eggWidth * 1.4, eggGap, eggWall: 3 };
+      const [now, before] = [eggPlan({ ...fields, eggV2: true }), eggPlan(fields)];
+      expect(now.joint).toEqual(before.joint);
+      expect([now.lowerX, now.upperX, now.lowerFoot, now.upperFoot]).toEqual([before.lowerX, before.upperX, before.lowerFoot, before.upperFoot]);
+      // Everything outside the hollow: the egg's outside, the ring at the seam and the neck.
+      const outside = (plan: typeof now) => { const { pieces } = eggLowerOutline(plan); return pieces.slice(0, pieces.length - eggLowerHollow(plan).pieces.length - 1); };
+      expect(outside(now)).toEqual(outside(before));
+      expect(eggPlainWall(now.joint!, now.joint!.socket, 0)).toEqual(eggPlainWall(before.joint!, before.joint!.socket, 0));
     }
   });
 });

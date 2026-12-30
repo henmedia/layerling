@@ -403,7 +403,7 @@ export type ShapeCustomization = {
   eggOpenWallWeb?: number;
   eggOpenWallSeed?: number;
   eggOpenWallSupportFree?: boolean;
-  /** Version gate for eggs created since 1.220.0, whose hollow halves and shells print without supports (45 degree ceiling, bevelled seam, steeper cell tops); missing on older saved designs so released eggs keep their body. */
+  /** Version gate for new eggs, whose hollow halves and shells have a ceiling of 45 degrees, no level step above the socket and steeper cell tops; missing on older saved designs so released eggs keep their body. */
   eggV2?: true;
   /** Egg with a crack: how many teeth it has round the egg, how high they are and how high its middle lies, both as shares of the height. */
   eggTeeth?: number;
@@ -2290,7 +2290,7 @@ export type WorkplaneShape = {
   eggOpenWallWeb?: number;
   eggOpenWallSeed?: number;
   eggOpenWallSupportFree?: boolean;
-  /** Version gate for eggs created since 1.220.0, whose hollow halves and shells print without supports (45 degree ceiling, bevelled seam, steeper cell tops); missing on older saved designs so released eggs keep their body. */
+  /** Version gate for new eggs, whose hollow halves and shells have a ceiling of 45 degrees, no level step above the socket and steeper cell tops; missing on older saved designs so released eggs keep their body. */
   eggV2?: true;
   /** Egg with a crack: how many teeth it has round the egg, how high they are and how high its middle lies, both as shares of the height. */
   eggTeeth?: number;

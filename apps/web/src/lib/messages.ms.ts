@@ -5153,7 +5153,7 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "prop.eggWallHint": "Ketebalan cangkerang belahan. Berhampiran leher ia boleh lebih tebal, di tempat sambungan memerlukan ruang.",
   "prop.eggPointedCeiling": "Siling dalam runcing",
   "prop.eggPointedCeilingHint": "Ditambah untuk cetakan 3D supaya hujung dicetak tanpa sokongan. Mati: rongga bulat seperti bahagian luar.",
-  "prop.eggCeilingOldNote": "Telur ini daripada versi terdahulu: silingnya lebih rata daripada 45° dan mungkin memerlukan sokongan. Telur baharu dicetak tanpanya.",
+  "prop.eggCeilingOldNote": "Telur ini daripada versi terdahulu: silingnya lebih rata daripada 45° dan mungkin memerlukan sokongan. Siling telur baharu dicetak tanpanya.",
   "prop.eggCeilingLowNote": "Ketinggian di sini tidak cukup untuk siling 45°: berhampiran hujungnya telur ini mungkin memerlukan sokongan. Telur yang lebih tinggi ada ruang untuknya.",
   "prop.eggOpenWallHint": "Memotong sel Voronoi tembus melalui kedua-dua belahan sambil mengekalkan gelang cantuman, sambungan, buku engsel, tab pembuka, tapak rata dan lubang tali bertutup.",
   "prop.eggOpenWallSupportFreeHint": "Setiap sel mendapat puncak runcing, lebih curam di tempat dinding condong, jadi sel dicetak tanpa sokongan. Sel menjadi lebih kecil. Berhampiran hujung telur, bahagian dalam yang bulat kekal lebih rata daripada 45°; “Siling dalam runcing” menyelesaikannya.",

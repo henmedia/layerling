@@ -23,7 +23,7 @@ const cases: Array<[string, EggFields]> = [
   ["open wall on a hinge, round inside", { eggParts: "hinge", eggWidth: 45, eggHeight: 60, eggBead: 0.15, eggPointedCeiling: false, eggOpenWall: true, eggOpenWallCell: 12 }],
 ];
 
-describe("eggs that print without supports, as exact bodies", () => {
+describe("eggs whose ceiling prints without supports, as exact bodies", () => {
   let cad: OcctKernel;
   let runtime: ManifoldToplevel;
 

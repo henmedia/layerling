@@ -5159,7 +5159,7 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "prop.eggWallHint": "Milyen vastag a felek héja. A nyaknál vastagabb lehet, ahol a kötésnek hely kell.",
   "prop.eggPointedCeiling": "Hegyes belső tető",
   "prop.eggPointedCeilingHint": "3D nyomtatáshoz hozzáadva, hogy a csúcs támaszok nélkül nyomtatható legyen. Ki: kerek üreg, mint kívül.",
-  "prop.eggCeilingOldNote": "Ez a tojás egy korábbi verzióból való: a teteje laposabb 45°-nál, és támaszra lehet szüksége. Egy új tojás anélkül nyomtatható.",
+  "prop.eggCeilingOldNote": "Ez a tojás egy korábbi verzióból való: a teteje laposabb 45°-nál, és támaszra lehet szüksége. Egy új tojás teteje anélkül nyomtatható.",
   "prop.eggCeilingLowNote": "Itt nincs elég magasság egy 45°-os tetőhöz: a csúcsok közelében ennek a tojásnak támaszra lehet szüksége. Egy magasabb tojásban van hely neki.",
   "prop.eggOpenWallHint": "Áttört Voronoi-cellákat vág mindkét félbe, miközben tömören hagyja a zárógyűrűt, az illesztést, a zsanér szemeit, a nyitófület, a lapos aljat és a zsinórlyukat.",
   "prop.eggOpenWallSupportFreeHint": "Minden cella hegyes tetőt kap, meredekebbet ott, ahol a fal dől, így a cellák támasz nélkül nyomtathatók. Ettől kisebbek lesznek. A tojás csúcsai közelében a kerek belső laposabb marad 45°-nál; ezen a „Hegyes belső tető” segít.",

@@ -5121,7 +5121,7 @@ export const MESSAGES_ZH_TW: Partial<Record<MessageKey, string>> = {
   "prop.eggWallHint": "兩半外殼的厚度。在頸部附近，連接處需要空間時可能更厚。",
   "prop.eggPointedCeiling": "內部尖頂",
   "prop.eggPointedCeilingHint": "為 3D 列印加入，讓頂部不需支撐即可列印。關閉：與外部相同的圓形空腔。",
-  "prop.eggCeilingOldNote": "這顆蛋來自較早的版本：它的內頂比 45° 更平，可能需要支撐。新的蛋不需支撐即可列印。",
+  "prop.eggCeilingOldNote": "這顆蛋來自較早的版本：它的內頂比 45° 更平，可能需要支撐。新蛋的內頂不需支撐即可列印。",
   "prop.eggCeilingLowNote": "這裡的高度不夠做 45° 的頂：靠近兩端處，這顆蛋可能需要支撐。更高的蛋裡有足夠的空間。",
   "prop.eggOpenWallHint": "在兩半上切出貫通的沃羅諾伊鏤空單元，同時保持接縫環、接口、鉸鏈節、開啟撥片、平底與穿繩孔為實體。",
   "prop.eggOpenWallSupportFreeHint": "每個格子頂部變尖，壁越傾斜就越陡，因此格子不需支撐即可列印。格子會因此變小。靠近蛋的兩端，圓形內壁仍比 45° 更平；可用「內部尖頂」解決。",

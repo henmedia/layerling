@@ -1,7 +1,7 @@
 import { eggInset, eggRoundRadius, eggRoundTop } from "@/lib/eggCrack";
 import { EGG_HINGE_HOLD, EGG_TAB_TOP } from "@/lib/eggHinge";
 import {
-  EGG_OPEN_WALL_MAX_CELLS, EGG_RELIEF, eggArcPoint, eggBrokenCeilings, eggLowerHollow, eggOuterArcs, eggRound, eggSeamBevel, eggUpperHollow,
+  EGG_OPEN_WALL_MAX_CELLS, EGG_RELIEF, eggArcPoint, eggBrokenCeilings, eggLowerHollow, eggOuterArcs, eggRound, eggUpperHollow,
   type EggOutline, type EggPlan,
 } from "@/lib/eggPlan";
 import type { MeshData, Vec3 } from "@/lib/editorMeshCore";
@@ -84,9 +84,7 @@ export function eggOpenWallZones(plan: EggPlan): EggOpenWallZones {
   } else {
     const joint = plan.joint!;
     const lowerHold = plan.hinge ? Math.min(EGG_HINGE_HOLD, plan.seam / 2) : 0;
-    // The bars' solid ring lies below the bevel of the closing ring, where there is one.
-    const bevel = plan.supportFree ? eggSeamBevel({ ...plan, joint }).depth : 0;
-    lowerKeepY = plan.seam - Math.max(lowerHold, bevel) - web;
+    lowerKeepY = plan.seam - lowerHold - web;
     const upperFeature = Math.max(
       plan.seam + joint.socket,
       plan.hinge ? plan.seam + Math.max(plan.hinge.axis + plan.hinge.radius, EGG_TAB_TOP) : 0,
