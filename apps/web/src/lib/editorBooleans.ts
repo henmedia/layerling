@@ -6259,6 +6259,7 @@ export function restoreGroupedChildren(group: WorkplaneShape, placements?: reado
         : plain && resized && child.kind === "pipeClamp"
           ? pipeClampScaledPatch(child, pipeClampFactor, height)
           : child.kind === "pulley" || child.kind === "bearing" || child.kind === "egg" || child.kind === "hinge" || child.kind === "braille"
+              || (plain && resized && (child.kind === "tube" || child.kind === "ring") && tubeHasActiveBell(child))
             ? pulleySizedPatch(child, { width, depth, height })
             : null;
     const finalHeight = parametricSizePatch?.height ?? height;
