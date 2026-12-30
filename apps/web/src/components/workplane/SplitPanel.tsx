@@ -219,12 +219,11 @@ function SplitFaceOffsetField({ value, unit, workspace, step, disabled, onCommit
   const formatted = formatMeasurementNumber(value, workspace.accuracy, step);
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(formatted);
-  useEffect(() => {
-    if (!editing) setDraft(formatted);
-  }, [formatted, editing]);
-  // Escape drops what was typed: the blur it ends with must not take the draft after all (Antigravity round 32).
   const cancelledRef = useRef(false);
   const editedRef = useRef(false);
+  useEffect(() => {
+    if (!editing || !editedRef.current) setDraft(formatted);
+  }, [formatted, editing]);
   const commit = () => {
     if (cancelledRef.current) {
       cancelledRef.current = false;
@@ -457,13 +456,12 @@ export function SplitPanel({
   const applyDisplayPosition = (value: number) => {
     if (Number.isFinite(value)) onPositionChange(splitPositionFromShown(axis, displayToMillimeters(value, workspace)));
   };
-  useEffect(() => {
-    if (!positionEditing) setPositionDraft(formattedPosition);
-  }, [formattedPosition, positionEditing]);
-  // The mouse wheel in the clicked field (#536); what it wrote stays as it is when the field is left.
   const positionInputRef = useRef<HTMLInputElement>(null);
   const positionWheelShownRef = useRef<string | null>(null);
   const positionEditedRef = useRef(false);
+  useEffect(() => {
+    if (!positionEditing || !positionEditedRef.current) setPositionDraft(formattedPosition);
+  }, [formattedPosition, positionEditing]);
   useWheelField(positionInputRef, positionEditing && !busy, ({ direction, keys }) => {
     const parsed = parseLengthInput(positionDraftRef.current, workspace);
     const current = Number.isFinite(parsed) ? parsed : displayPosition;

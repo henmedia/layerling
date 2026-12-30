@@ -14105,16 +14105,30 @@ export function CompactMeasureField({ label, value, min, max, workspace, disable
     setDraftState(next);
   };
   const openedWithRef = useRef<string | null>(null);
+  const unitKey = `${workspace.units}|${workspace.scale}|${workspace.inchFormat ?? ""}`;
   const prevValueRef = useRef(value);
+  const prevUnitRef = useRef({ key: unitKey, workspace });
   // Escape leaves the field: its blur runs at once, with the text typed still in this render's draft, and must not hand it on.
   const cancelledRef = useRef(false);
   useEffect(() => {
     const changed = !Object.is(prevValueRef.current, value);
+    const prevUnit = prevUnitRef.current;
+    const unitChanged = prevUnit.key !== unitKey;
     prevValueRef.current = value;
-    if (!changed || draftRef.current === null || draftRef.current !== openedWithRef.current) return;
-    openedWithRef.current = shown;
-    setDraft(shown);
-  }, [value, shown]);
+    prevUnitRef.current = { key: unitKey, workspace };
+    if ((!changed && !unitChanged) || draftRef.current === null) return;
+    if (draftRef.current === openedWithRef.current) {
+      openedWithRef.current = shown;
+      setDraft(shown);
+    } else if (unitChanged) {
+      const parsed = parseLengthInput(draftRef.current, prevUnit.workspace);
+      if (Number.isFinite(parsed)) {
+        const mm = displayToMillimeters(parsed, prevUnit.workspace);
+        openedWithRef.current = shown;
+        setDraft(formatPropertyNumber(millimetersToDisplay(mm, workspace), workspace.accuracy, step));
+      }
+    }
+  }, [value, shown, unitKey, workspace, step]);
   useEffect(() => {
     if (editingTargetRef.current === null || editingTargetRef.current === targetId) return;
     editingTargetRef.current = null;
@@ -19630,15 +19644,31 @@ export function RangeProperty({
     openedWithRef.current = null;
     setEditing(false);
   }, [disabled, editing]);
-  // Undo or another external change while the field is open without uncommitted edits: keep showing what the body really has.
+  // Undo, unit switch, or another external change while the field is open: keep showing the right unit and value.
+  const unitKey = isLength ? `${workspace.units}|${workspace.scale}|${workspace.inchFormat ?? ""}` : "";
   const prevValueRef = useRef(value);
+  const prevUnitRef = useRef({ key: unitKey, workspace });
   useEffect(() => {
     const changed = !Object.is(prevValueRef.current, value);
+    const prevUnit = prevUnitRef.current;
+    const unitChanged = prevUnit.key !== unitKey;
     prevValueRef.current = value;
-    if (!changed || !editing || draftRef.current !== openedWithRef.current) return;
-    const nextOpening = openingDraft();
-    openedWithRef.current = nextOpening;
-    setDraft(nextOpening);
+    prevUnitRef.current = { key: unitKey, workspace };
+    if (!editing || (!changed && !unitChanged)) return;
+    if (draftRef.current === openedWithRef.current) {
+      const nextOpening = openingDraft();
+      openedWithRef.current = nextOpening;
+      setDraft(nextOpening);
+    } else if (unitChanged && isLength) {
+      const prevDisplay = RELATIVE_SIZE_PROPERTY_IDS.has(id)
+        ? resolveMeasurementInput(lengthInputText(draftRef.current, prevUnit.workspace), millimetersToDisplay(value, prevUnit.workspace))
+        : parseMeasurementInput(lengthInputText(draftRef.current, prevUnit.workspace));
+      if (Number.isFinite(prevDisplay)) {
+        const mm = displayToMillimeters(prevDisplay, prevUnit.workspace);
+        openedWithRef.current = openingDraft();
+        setDraft(formatShown(millimetersToDisplay(mm, workspace)));
+      }
+    }
   });
   useLayoutEffect(() => {
     const input = numberInputRef.current;

@@ -204,20 +204,33 @@ export function EdgeModifierSlider({
     draftRef.current = next;
     setDraftState(next);
   };
+  const unitKey = length ? `${workspace.units}|${workspace.scale}|${workspace.inchFormat ?? ""}` : "";
   const prevValueRef = useRef(value);
+  const prevUnitRef = useRef({ key: unitKey, workspace });
 
   useEffect(() => {
     const changed = !Object.is(prevValueRef.current, value);
+    const prevUnit = prevUnitRef.current;
+    const unitChanged = prevUnit.key !== unitKey;
     prevValueRef.current = value;
+    prevUnitRef.current = { key: unitKey, workspace };
     const formatted = formatSliderValue(controlValue, workspace.accuracy, controlStep, shownDecimals);
     if (!editing) {
       setDraft(formatted);
-    } else if (changed && (draftRef.current === openedWithRef.current || (wheelShownRef.current !== null && draftRef.current === wheelShownRef.current))) {
+    } else if ((changed || unitChanged) && (draftRef.current === openedWithRef.current || (wheelShownRef.current !== null && draftRef.current === wheelShownRef.current))) {
       openedWithRef.current = formatted;
       wheelShownRef.current = null;
       setDraft(formatted);
+    } else if (unitChanged && length) {
+      const parsed = parseLengthInput(draftRef.current, prevUnit.workspace);
+      if (Number.isFinite(parsed)) {
+        const mm = displayToMillimeters(parsed, prevUnit.workspace);
+        openedWithRef.current = formatted;
+        wheelShownRef.current = null;
+        setDraft(formatSliderValue(millimetersToDisplay(mm, workspace), workspace.accuracy, controlStep, shownDecimals));
+      }
     }
-  }, [controlStep, controlValue, editing, shownDecimals, value, workspace.accuracy]);
+  }, [controlStep, controlValue, editing, length, shownDecimals, unitKey, value, workspace]);
 
   const readDraft = (text: string) =>
     length ? parseLengthInput(text, workspace)
