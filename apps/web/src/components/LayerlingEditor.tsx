@@ -9868,6 +9868,12 @@ export function LayerlingEditor({
       if (!waiting) localStateHeldRef.current = true;
       return;
     }
+    // A change made here a moment ago that has not reached the page stays, and is saved over the other tab's state: it
+    // would go before one's eyes. Only a real change counts, or a state that comes while a timer runs would be passed over.
+    if (!waiting && lastProjectIdRef.current === projectId
+      && (owedToPageRef.current || projectSyncTimerRef.current !== null || pendingProjectShapesRef.current !== null)
+      && (projectShapesFingerprint(canonicalShapeList(shapesRef.current)) !== lastProjectShapesSyncRef.current
+        || (lastProjectMetaEchoRef.current !== null && projectMetaFingerprint(notesRef.current, projectAttachmentsRef.current) !== lastProjectMetaEchoRef.current))) return;
     localStateHeldRef.current = false;
     const projectChanged = lastProjectIdRef.current !== projectId;
     if (projectChanged) {

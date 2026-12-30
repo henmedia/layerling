@@ -139,7 +139,7 @@ import { DESIGN_DESCRIPTION_MAX_LENGTH, DESIGN_DESCRIPTION_STORAGE_PREFIX, norma
 import { DesignDescriptionPopover } from "@/components/DesignDescriptionPopover";
 import { loadServerDescription, saveServerDescription, sendServerDescription, type ServerDescription } from "@/lib/serverDescription";
 import { useFileAccept } from "@/lib/fileAccept";
-import { deleteSketchDraft } from "@/lib/sketchDraftStore";
+import { deleteSketchDraft, hasPendingSketchDraftWrites } from "@/lib/sketchDraftStore";
 import { dropBackupTarget, forgetExportFile, forgetLylFile, linkedLylFile, lylFileAccessSupported, lylFileStamp, onLylFilesLaunched, pickBackupTarget, pickFilesToImport, rememberLylFile, writeBackupTarget, type LylFileHandle } from "@/lib/lylFileAccess";
 import { LYL_CREATED_WITH_VERSION, LYL_MEDIA_TYPE, PICTURE_FILE_ACCEPT } from "@/lib/lylConstants";
 import type { RemeshCadBrep } from "@/lib/cadMeshRelief";
@@ -3108,6 +3108,7 @@ export default function Home() {
       Object.keys(projectShapeSaveQueuesRef.current).length > 0
       || Object.values(sharedSavesRef.current).some((step) => !readingSharedRef.current.has(step))
       || Boolean(activeProjectIdRef.current && serverPartsOf(activeProjectIdRef.current).sending())
+      || hasPendingSketchDraftWrites()
     );
     const warnWhileSaving = (event: BeforeUnloadEvent) => {
       // A change of the last moment has not reached the save queue yet (the editor gathers changes for a moment
