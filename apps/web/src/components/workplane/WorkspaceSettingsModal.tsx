@@ -16,7 +16,7 @@ import {
 } from "@/lib/eggCrack";
 import { MAX_OVERHANG_ANGLE, MIN_OVERHANG_ANGLE } from "@/lib/overhangLimits";
 import { ArchiveRestore, ArrowDownWideNarrow, Box as BoxIcon, ChevronDown, ChevronUp, Download, GripVertical, Grid3X3, History, MousePointer2, Palette, PanelTop, Plus, RotateCcw, Ruler, Search, Trash2, X, type LucideIcon } from "lucide-react";
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from "react";
 import { useModalDialog } from "@/lib/useModalDialog";
 import { isSaveShortcut } from "@/lib/keyPressed";
 import { escapeWasHandled, markEscapeHandled } from "@/lib/escapeHandled";
@@ -1944,6 +1944,7 @@ export function WorkspaceSettingsModal({
                       <input
                         type="text"
                         inputMode="numeric"
+                        data-wheel-step={BOOLEAN_TRIANGLE_LIMIT_STEP}
                         value={customBooleanLimitDraft}
                         onFocus={(event) => focusTracked(event.currentTarget)}
                         onChange={(event) => {
@@ -1955,6 +1956,10 @@ export function WorkspaceSettingsModal({
                         }}
                         onKeyDown={(event) => {
                           if (event.nativeEvent.isComposing || event.keyCode === 229) return;
+                          stepCountOnArrow(event, BOOLEAN_TRIANGLE_LIMIT_STEP, MIN_BOOLEAN_TRIANGLE_LIMIT, MAX_BOOLEAN_TRIANGLE_LIMIT, (text) => {
+                            markEdited(event.currentTarget);
+                            setCustomBooleanLimitDraft(text);
+                          });
                           if (event.key === "Enter") event.currentTarget.blur();
                         }}
                       />
@@ -2669,6 +2674,7 @@ export function WorkspaceSettingsModal({
                         <input
                           type="text"
                           inputMode="numeric"
+                          data-wheel-step={1}
                           value={customHistoryDraft}
                           onFocus={(event) => focusTracked(event.currentTarget)}
                           onChange={(event) => {
@@ -2680,6 +2686,10 @@ export function WorkspaceSettingsModal({
                           }}
                           onKeyDown={(event) => {
                             if (event.nativeEvent.isComposing || event.keyCode === 229) return;
+                            stepCountOnArrow(event, 1, 1, 5000, (text) => {
+                              markEdited(event.currentTarget);
+                              setCustomHistoryDraft(text);
+                            });
                             if (event.key === "Enter") event.currentTarget.blur();
                           }}
                         />
@@ -3177,10 +3187,6 @@ function WorkspaceToggle({
   );
 }
 
-/**
- * One step of the mouse wheel, typed in the unit shown (`perUnit` of the stored unit each). Emptied, a field that
- * allows Auto goes back to it; otherwise an empty or unreadable entry keeps the step it had.
- */
 /** Parses an integer-only count input (e.g. triangle or history limit), accepting Arabic digits, formulas, and single or multiple thousands separators like "500,000" or "500 000". */
 function parseIntegerCountInput(raw: string): number {
   const trimmed = raw.trim();
@@ -3188,6 +3194,19 @@ function parseIntegerCountInput(raw: string): number {
   return parseMeasurementInput(trimmed);
 }
 
+/** Arrow up and down in a count field step it as a number field does; the new text goes in as if it were typed. */
+function stepCountOnArrow(event: ReactKeyboardEvent<HTMLInputElement>, step: number, min: number, max: number, onDraft: (text: string) => void) {
+  if (event.key !== "ArrowUp" && event.key !== "ArrowDown") return;
+  const current = parseIntegerCountInput(event.currentTarget.value);
+  if (!Number.isFinite(current)) return;
+  event.preventDefault();
+  onDraft(String(Math.round(clamp(current + (event.key === "ArrowUp" ? step : -step), min, max))));
+}
+
+/**
+ * One step of the mouse wheel, typed in the unit shown (`perUnit` of the stored unit each). Emptied, a field that
+ * allows Auto goes back to it; otherwise an empty or unreadable entry keeps the step it had.
+ */
 export function WheelStepField({
   id,
   label,

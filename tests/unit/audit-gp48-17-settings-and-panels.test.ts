@@ -136,6 +136,11 @@ describe("GP48-17: WorkspaceSettingsModal, LidSplitCountsField, and tight-bend u
     expect(boolInput.type).toBe("text");
     act(() => { boolInput.focus(); setInputValue(boolInput, "500,000"); boolInput.blur(); });
     expect(onWsChange).toHaveBeenLastCalledWith(expect.objectContaining({ booleanTriangleLimit: 500000 }));
+    // As a number field it stepped by 10,000 with the arrow keys and the wheel; that stays.
+    expect(boolInput.dataset.wheelStep).toBe("10000");
+    act(() => { boolInput.focus(); boolInput.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowUp", bubbles: true })); });
+    act(() => boolInput.blur());
+    expect(onWsChange).toHaveBeenLastCalledWith(expect.objectContaining({ booleanTriangleLimit: 510000 }));
 
     const historyNav = navs.find((b) => /history/i.test(b.textContent ?? ""))!;
     act(() => historyNav.click());
