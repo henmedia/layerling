@@ -1,9 +1,9 @@
 [
   {
     "title": {
-      "en": "Hollow eggs print cleanly without supports",
-      "de": "Hohle Eier drucken sauber ohne Stützen",
-      "da": "Hule æg printer pænt uden støtte"
+      "en": "Hollow eggs: pointed ceiling for printing",
+      "de": "Hohle Eier: spitze Decke für den Druck",
+      "da": "Hule æg: spids top indeni til print"
     },
     "body": {
       "en": "The round ceiling inside a hollow egg half was nearly flat at the tip, so filament could sag or leave the tip open when printed. Now the hollow tapers inside to a self-supporting 35-degree cone, while the outside, seam, thread, hinge and catch stay the same.\n\nThis is on by default for all hollow halves and broken shells, including saved designs. Turn off \"Pointed ceiling inside\" in the properties if you need the round hollow like the outside.",
