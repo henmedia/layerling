@@ -120,4 +120,15 @@ describe("Audit gp48-19: proportional scaling parity for pipeClamp, egg halves, 
     const multiGrid = multiScale(openGrid, 0.4);
     expect(shapeDepth(multiGrid)).toBeCloseTo(6.8, 4);
   });
+
+  it("holds the top when the height is typed at the lower handle", () => {
+    for (const body of [makeShape("box", { rotation: 90 }), makeShape("egg"), makeShape("pipeClamp")]) {
+      const start = standAtZero(body);
+      const top = worldBoxOfShapes([start]).max.y;
+      const anchor = { shapeId: start.id, handleKey: "height-bottom", signs: { x: 0, z: 0 }, pressedY: "bottom" } as Parameters<typeof patchFromInspector>[4];
+      const typed = canonicalizeShape({ ...start, ...patchFromInspector(start, { height: start.height * 0.6 }, { resizeAxis: "height" }, true, anchor) });
+      expect(typed.height).toBeLessThan(start.height);
+      expect(worldBoxOfShapes([typed]).max.y).toBeCloseTo(top, 2);
+    }
+  });
 });

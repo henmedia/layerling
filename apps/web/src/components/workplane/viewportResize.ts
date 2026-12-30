@@ -728,7 +728,7 @@ export function patchWithResizeAnchor(
       const kept = heightPatchKeepingBase(shape, patch, keep === "top" ? "top" : "base");
       const draft = builtDraft(shape, kept);
       const coupledAcross = Math.abs(shapeWidth(draft) - shapeWidth(shape)) > 1e-6 || Math.abs(shapeDepth(draft) - shapeDepth(shape)) > 1e-6;
-      if (coupledAcross) {
+      if (coupledAcross && keep !== "top") {
         const frame = selectionFrameForShapes([shape], [shape.id]);
         if (frame && restsAt(frame, restHeights)) return patchWithPreservedWorldBottom(shape, kept);
       }
@@ -2627,10 +2627,9 @@ export function scaleSelectionItems(
       };
     }
     const width = sized(shapeWidth(item.startShape) * Math.abs(nextX.scale));
-    const evenAcross = Math.abs(Math.abs(nextX.scale) - Math.abs(nextZ.scale)) < 1e-6 && Math.abs(Math.abs(nextX.scale) - 1) > 1e-9;
     const depth = isParametricOpenGrid(item.startShape)
       ? shapeDepth(item.startShape)
-      : isParametricSkadisHolder(item.startShape) && (proportional || evenAcross)
+      : isParametricSkadisHolder(item.startShape) && proportional
         ? sized(skadisDepthForHolder(skadisHolderDepth(shapeDepth(item.startShape), item.startShape.skadisClearance) * Math.abs(nextZ.scale), item.startShape.skadisClearance))
         : sized(shapeDepth(item.startShape) * Math.abs(nextZ.scale));
     const actualScaleX = width / Math.max(MIN_SHAPE_SIZE, shapeWidth(item.startShape));

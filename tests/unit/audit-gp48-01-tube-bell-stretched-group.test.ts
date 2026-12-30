@@ -41,7 +41,8 @@ describe("GP48-01: tube with active bell end stays round and valid when ungroupe
     expect(restored.height).toBeGreaterThanOrEqual(origPlan.limits.minHeight - 1e-4);
     expect(plan.active).toBe(true);
     expect(plan.effectiveBellEnd).toBe("start");
-    expect(restored.elevation).toBeCloseTo(group.height / 2 - restored.height / 2, 4);
+    // It stood on the plate in the flat group, and stands there at its least height too.
+    expect(restored.elevation).toBeCloseTo(0, 4);
   });
 
   it("clamps bell width to minBoxWidth when group is scaled down uniformly", () => {
