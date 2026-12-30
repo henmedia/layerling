@@ -246,11 +246,12 @@ export function useCustomShapes(options: CustomShapesOptions) {
 
   const insertMyShape = useCallback(async (id: string, point?: PlacementPoint) => {
     const sourceProjectId = projectInfoRef.current.projectId;
+    const sourceHistoryJump = historyJumpRef?.current;
     // Refused before the package is read; addInsertedBodies asks again for a History view opened meanwhile (Antigravity round 35).
     if (historyViewStateRef.current) throw new Error(t("status.historyViewBlocksEdits"));
     const name = customShapeName(id);
     const restored = await importLylProject(await readCustomShapePackage(id));
-    if (projectInfoRef.current.projectId !== sourceProjectId) throw new Error(t("status.pasteCancelled"));
+    if (projectInfoRef.current.projectId !== sourceProjectId || (historyJumpRef && historyJumpRef.current !== sourceHistoryJump)) throw new Error(t("status.pasteCancelled"));
     if (restored.shapes.length === 0) throw new Error(t("status.insertDesignEmpty", { name }));
     const placed = placeCustomShape(restored, point ?? options.newShapeOrigin?.(placementWorkplaneRef.current) ?? placementWorkplaneRef.current.origin, notesRef.current);
     const inserted = addInsertedBodies(restored.assets, placed, t("status.myShapeInserted", { name }));
