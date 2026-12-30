@@ -3733,6 +3733,15 @@ const intersectPreviewTriangles = (shapes: WorkplaneShape[]) =>
 /** The files of a design that has none: one list, so that nothing sees a change where there is none. */
 const NO_ATTACHMENTS: ProjectAttachment[] = [];
 
+/** Fingerprint of notes, attachments and workplane so incoming changes to them are not dropped as a shapes-only echo. */
+function projectMetaFingerprint(
+  notes: WorkplaneNote[],
+  attachments: ProjectAttachment[],
+  workplane: PlacementWorkplane,
+) {
+  return `${projectSceneFingerprint([], notes, workplane)}|${attachmentsFingerprint(attachments)}`;
+}
+
 /** A new group or bundle with the pivot that was set for the bodies it is made of, if there was one. */
 function withSelectionPivot(shape: WorkplaneShape, pivot: PivotPoint | null): WorkplaneShape {
   return pivot ? { ...shape, rotationPivot: shapePivotFromWorld(shape, pivot) } : shape;
@@ -4600,6 +4609,8 @@ export function LayerlingEditor({
   const heldProjectSyncTimerRef = useRef<number | null>(null);
   const lastProjectShapesSyncRef = useRef("");
   const lastProjectShapesEchoRef = useRef<string | null>(null);
+  const lastProjectMetaEchoRef = useRef<string | null>(null);
+  const localStateHeldRef = useRef(false);
   const lastProjectIdRef = useRef<string | null>(null);
   const projectSnapshotRunRef = useRef(0);
   const lastProjectSnapshotRef = useRef<ProjectThumbnailSceneKey | null>(null);
@@ -6826,6 +6837,7 @@ export function LayerlingEditor({
       }
       lastProjectShapesSyncRef.current = serialized;
       lastProjectShapesEchoRef.current = serialized;
+      lastProjectMetaEchoRef.current = projectMetaFingerprint(notesRef.current, projectAttachmentsRef.current, placementWorkplaneRef.current);
       owedToPageRef.current = false;
       // A file no body and no history step names any more leaves memory too; a save has left it out all along.
       // An opened group's original (Cancel puts it back, also from an undone step) and what Ctrl+X took count too (Antigravity round 29).
@@ -9720,9 +9732,15 @@ export function LayerlingEditor({
    * changes here, and no automatic save goes over the server file. `superseded`: the page holds a later state of this
    * editor by now, not the one from the server.
    */
+  const initialMetaEcho = () => projectMetaFingerprint(
+    notesForHistoryIndex(initialHistory, initialHistoryIndex),
+    initialAttachments ?? NO_ATTACHMENTS,
+    normalizePlacementWorkplane(initialPlacementWorkplane, Number.isFinite(initialPlacementElevation) ? initialPlacementElevation : 0),
+  );
   const takeMergedParts = (merged: NonNullable<ReturnType<typeof mergeServerParts>>, serverBodies: string, superseded: boolean) => {
     // The page's state is taken care of with this; it does not come in once more before the page has the new one.
     lastProjectShapesEchoRef.current = projectShapesFingerprint(canonicalShapeList(initialShapes));
+    lastProjectMetaEchoRef.current = initialMetaEcho();
     if (merged.limit) {
       setNotice(`${serverPartsLimitText(merged.limit)} ${t("status.serverSaveStopped")}`, "stay");
     } else {
@@ -9790,6 +9808,8 @@ export function LayerlingEditor({
       lastProjectIdRef.current = null;
       lastProjectShapesSyncRef.current = "";
       lastProjectShapesEchoRef.current = null;
+      lastProjectMetaEchoRef.current = null;
+      localStateHeldRef.current = false;
       return;
     }
     // From the server file, not from the browser's storage: another computer may have changed the files and notes.
@@ -9799,8 +9819,10 @@ export function LayerlingEditor({
     } else if (!waiting || waiting !== serverStateDrawnRef.current || lastProjectIdRef.current !== projectId) return;
     if (projectInteractionActiveRef.current) {
       if (waiting && interactionStartShapesRef.current) serverParts!.heldStart ??= projectShapesFingerprint(canonicalShapeList(interactionStartShapesRef.current));
+      if (!waiting) localStateHeldRef.current = true;
       return;
     }
+    localStateHeldRef.current = false;
     const projectChanged = lastProjectIdRef.current !== projectId;
     if (projectChanged) {
       serverOpeningRef.current = serverParts?.start({
@@ -9832,6 +9854,7 @@ export function LayerlingEditor({
       surfaceTextureRunsRef.current.clear();
       lastProjectShapesSyncRef.current = "";
       lastProjectShapesEchoRef.current = null;
+      lastProjectMetaEchoRef.current = null;
       const nextAssets = dedupeProjectAssets(fromAssets);
       projectAssetsRef.current = nextAssets;
       namedProjectAssetsRef.current = new Set();
@@ -9844,18 +9867,21 @@ export function LayerlingEditor({
     }
     const incoming = canonicalShapeList(from.shapes);
     const incomingSerialized = projectShapesFingerprint(incoming);
+    const incomingNotes = notesForHistoryIndex(from.history, from.historyIndex);
+    const incomingMetaSerialized = projectMetaFingerprint(incomingNotes, from.attachments ?? NO_ATTACHMENTS, incomingNormalizedWorkplane);
     // The parent echoes shapes after a local save; rehydrating that echo can reset active transform state.
     // Those of here also stay where the file has the ones they were changed from (whoseBodies). Where something is known of
     // the file that alone decides, not whether the page gave the same ones before.
     if (!projectChanged && (merged?.bodies === "mine" || (!merged?.known && lastProjectShapesEchoRef.current !== null && incomingSerialized === lastProjectShapesEchoRef.current))) {
       lastProjectShapesSyncRef.current = incomingSerialized;
       if (merged) takeMergedParts(merged, incomingSerialized, superseded);
-      return;
+      if (merged || lastProjectMetaEchoRef.current === null || incomingMetaSerialized === lastProjectMetaEchoRef.current) return;
     }
     lastProjectShapesSyncRef.current = incomingSerialized;
     // What the parent hands over now is an echo too when it comes again: before the first change had reached the parent,
     // any new render of it (a build plate added, a setting changed) brought the state from opening back and wiped that change.
     lastProjectShapesEchoRef.current = incomingSerialized;
+    lastProjectMetaEchoRef.current = incomingMetaSerialized;
     if (projectSyncTimerRef.current !== null) {
       window.clearTimeout(projectSyncTimerRef.current);
       projectSyncTimerRef.current = null;
@@ -9863,9 +9889,8 @@ export function LayerlingEditor({
     // The current shapes, not the ones this effect last saw: it leaves `shapes` out on purpose.
     if (!projectChanged && incomingSerialized === projectShapesFingerprint(shapesRef.current)) {
       if (merged) takeMergedParts(merged, incomingSerialized, superseded);
-      return;
+      if (merged || incomingMetaSerialized === projectMetaFingerprint(notesRef.current, projectAttachmentsRef.current, placementWorkplaneRef.current)) return;
     }
-    const incomingNotes = notesForHistoryIndex(from.history, from.historyIndex);
     const hydratedHistory = hydrateEditorHistoryState(
       incoming,
       from.history,
@@ -9946,6 +9971,15 @@ export function LayerlingEditor({
   useEffect(() => {
     takeIncomingState(true);
   }, [initialAssets, initialAttachments, initialHistory, initialHistoryIndex, initialPlacementElevation, initialPlacementWorkplane, initialShapes, projectId, projectRevision, serverStateHeld, serverTakeRound]);
+
+  // A local revision from another tab or a restored backup that arrived while an input or drag was active
+  // is taken once that interaction ends, provided this tab has no local edits waiting to be sent.
+  useEffect(() => {
+    if (projectInteractionActive || !localStateHeldRef.current) return;
+    localStateHeldRef.current = false;
+    if (owedToPageRef.current || projectSyncTimerRef.current !== null || pendingProjectShapesRef.current !== null) return;
+    setServerTakeRound((round) => round + 1);
+  }, [projectInteractionActive]);
 
   // A design opened with hidden shapes says so once, with a button to show them (#489). Only once the
   // language and the shapes have settled, or the message would be wiped as out of date.

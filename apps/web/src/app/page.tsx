@@ -6720,7 +6720,8 @@ export default function Home() {
     if (!source) return;
     setDashboardNotice(t("notice.duplicating", { name: source.name }));
     try {
-      const stored = projectShapesById[projectId] ?? await loadProjectShapes(projectId);
+      const cached = projectShapesById[projectId];
+      const stored = cached && cached.revision >= (source.revision ?? 0) ? cached : await loadProjectShapes(projectId);
       if (!stored) throw new Error(t("notice.projectShapesLoadFailed"));
       const now = Date.now();
       const { sharedProject: _bound, ...carried } = source;
@@ -6728,6 +6729,7 @@ export default function Home() {
         ...carried,
         id: createLocalId("project"),
         name: duplicateName(source.name, projects.map((project) => project.name), duplicateNamePatterns(), PROJECT_NAME_LIMIT),
+        shapes: (stored.shapes ?? []).length,
         createdAt: now,
         updatedAt: now,
         revision: now,
