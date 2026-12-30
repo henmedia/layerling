@@ -18586,11 +18586,8 @@ export function RangeProperty({
     direction: 1 | -1;
     modifiers: { shift: boolean; ctrl: boolean; alt: boolean };
     value: number;
-    initialPropValue: number;
     prevPropValue: number;
-    prevBeforeSend: number;
     expectedModel: number;
-    controlled: boolean;
     steps: number;
     startX: number;
     startY: number;
@@ -18748,11 +18745,8 @@ export function RangeProperty({
       direction,
       modifiers,
       value: first.nextDisplay,
-      initialPropValue,
       prevPropValue: initialPropValue,
-      prevBeforeSend: initialPropValue,
       expectedModel: first.nextModel,
-      controlled: false,
       steps: 0,
       startX,
       startY,
@@ -18771,13 +18765,6 @@ export function RangeProperty({
           const h = stepHoldRef.current;
           if (!h) return;
           h.frameId = null;
-          // If the model controls this field and clamped the last step without moving, stop instead of running away.
-          const currentModel = stepActionRef.current.readValue();
-          if (h.controlled && h.steps >= 1 && Math.abs(currentModel - h.prevBeforeSend) < STEP_LIMIT_EPS && Math.abs(h.expectedModel - h.prevBeforeSend) > STEP_LIMIT_EPS) {
-            stopStepHold();
-            return;
-          }
-          h.prevBeforeSend = currentModel;
           const result = stepActionRef.current.perform(h.direction, h.modifiers, h.value, h.targetId);
           if (!result) {
             stopStepHold();
@@ -18923,7 +18910,6 @@ export function RangeProperty({
     if (!hold || Object.is(hold.prevPropValue, value)) return;
     const prev = hold.prevPropValue;
     hold.prevPropValue = value;
-    hold.controlled = true;
     // External undo or jump away from what the hold sent: stop immediately so the next repeat never overwrites it.
     if (!fullTurn && (value - prev) * hold.direction < -1e-5) {
       stopStepHold();
