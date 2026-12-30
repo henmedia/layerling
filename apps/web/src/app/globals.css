@@ -13445,6 +13445,10 @@ html[data-theme="dark"] .property-defaults-actions button {
 
 .range-property-header.has-step-buttons .range-property-name {
   flex: 1 1 76px;
+  /* A long name is not broken inside a word: the buttons go to the next line instead. */
+  min-width: min-content;
+  max-width: 100%;
+  overflow-wrap: break-word;
 }
 
 .range-value-stepper {

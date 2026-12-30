@@ -1417,8 +1417,9 @@ function plainNumber(value: number) {
   return shownNumber(Math.round(value * 100) / 100);
 }
 
-function formatPropertyNumber(value: number, accuracy: MeasurementAccuracy, step: number) {
-  if (step >= 1 && Math.abs(value - Math.round(value)) < 1e-6) return String(Math.round(value));
+/** A field that goes in whole steps shows whole numbers; `keepFraction` shows a fraction all the same (a length set by 0.1 mm). */
+function formatPropertyNumber(value: number, accuracy: MeasurementAccuracy, step: number, keepFraction = false) {
+  if (step >= 1 && !(keepFraction && Math.abs(value - Math.round(value)) >= 1e-6)) return String(Math.round(value));
   return formatMeasurementNumber(value, accuracy, step);
 }
 
@@ -18482,7 +18483,7 @@ export function RangeProperty({
   };
   const position = ((sliderValue - controlMin) / Math.max(Number.EPSILON, controlMax - controlMin)) * 100;
   const [editing, setEditing] = useState(false);
-  const [draft, setDraftState] = useState(ROTATION_PROPERTY_IDS.has(id) ? String(Number(controlValue.toFixed(2))) : formatPropertyNumber(controlValue, accuracy, controlStep));
+  const [draft, setDraftState] = useState(ROTATION_PROPERTY_IDS.has(id) ? String(Number(controlValue.toFixed(2))) : formatPropertyNumber(controlValue, accuracy, controlStep, isLength));
   // Kept in step with `draft` synchronously so rapid wheel/arrow steps and batched blur commits never read a stale render value.
   const draftRef = useRef(draft);
   const setDraft = (next: string) => {
@@ -18494,7 +18495,7 @@ export function RangeProperty({
   // An angle keeps two decimals (11.25 stays 11.25, #552); the other whole-step fields show whole numbers.
   const formatShown = (shown: number) => (unit === "in" && showsInchFractions(workspace)
     ? formatFractionalInches(shown)
-    : ROTATION_PROPERTY_IDS.has(id) ? String(Number(shown.toFixed(2))) : formatPropertyNumber(shown, accuracy, controlStep));
+    : ROTATION_PROPERTY_IDS.has(id) ? String(Number(shown.toFixed(2))) : formatPropertyNumber(shown, accuracy, controlStep, isLength));
   // A unit typed behind a number ("1 in") is read in the fields that hold a length.
   const readable = (text: string) => isLength ? lengthInputText(text, workspace) : text;
   const toModelValue = (nextValue: number) => isLength ? displayToMillimeters(nextValue, workspace) : nextValue;
