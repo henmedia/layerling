@@ -46,15 +46,43 @@ const wideDumbbell = (): FaceOutline => ({
   ]],
 });
 
+const wideLShape = (): FaceOutline => ({
+  loops: [[
+    { u: 0, v: 0 },
+    { u: 200, v: 0 },
+    { u: 200, v: 100 },
+    { u: 100, v: 100 },
+    { u: 100, v: 200 },
+    { u: 0, v: 200 },
+  ]],
+});
+
 describe("perimeter hole pattern around inward corners", () => {
-  it.each([20, 30])("keeps all 20 round holes around an L-shape inward corner at margin %s mm", (margin) => {
+  it("keeps all 20 round holes around an L-shape inward corner at margin 20 mm", () => {
     for (const perimeterCorners of [true, false]) {
       const { centers, ring: line } = holePatternCenters(
         lShape(),
-        ring({ margin, perimeterBy: "count", perimeterCount: 20, perimeterCorners }),
+        ring({ margin: 20, perimeterBy: "count", perimeterCount: 20, perimeterCorners }),
       );
       expect(centers).toHaveLength(20);
       expect(line?.skipped ?? 0).toBe(0);
+    }
+  });
+
+  it("keeps all 20 round holes around a wide L-shape inward corner at margin 30 mm (and loses none to chord sag on a narrow arm)", () => {
+    for (const perimeterCorners of [true, false]) {
+      const wide = holePatternCenters(
+        wideLShape(),
+        ring({ margin: 30, perimeterBy: "count", perimeterCount: 20, perimeterCorners }),
+      );
+      expect(wide.centers).toHaveLength(20);
+      expect(wide.ring?.skipped ?? 0).toBe(0);
+
+      const narrow = holePatternCenters(
+        lShape(),
+        ring({ margin: 30, perimeterBy: "count", perimeterCount: 20, perimeterCorners }),
+      );
+      expect(narrow.centers.length + (narrow.ring?.skipped ?? 0)).toBe(20);
     }
   });
 

@@ -1511,9 +1511,9 @@ export function holePatternCenters(
     const keepsMargin = holeFitter((point) => insideRegion([outer], point), loopSegments([outer]), touching, margin);
     const inner = loops.filter((loop) => loop !== outer);
     const clearsInner = holeFitter((point) => !inner.some((loop) => insideRegion([loop], point)), loopSegments(inner), footprint, HOLE_PATTERN_MIN_WALL);
-    // Counted apart: only what the inner edge leaves out is said to be its doing.
+    // Counted apart: what the inner edge or another ring hole on a narrow neck leaves out is counted in `skipped`.
     const atMargin = ring.centers.filter(keepsMargin);
-    const centers = atMargin.filter(clearsInner);
+    const centers = separateRingHoles(atMargin.filter(clearsInner), settings);
     return { ...withCenterHole(centers), tooMany: false, rows: centers.length ? 1 : 0, ring: { length: ring.length, onCorners: ring.onCorners, skipped: atMargin.length - centers.length } };
   }
 
@@ -1912,6 +1912,70 @@ function perimeterRing(
     for (let k = 0; k < total; k += 1) centers.push(pointAlong(path, start + (path.length * k) / total));
   }
   return { centers, tooMany: false, length: path.length, onCorners };
+}
+
+/**
+ * Drops ring holes that would overlap or leave less than `HOLE_PATTERN_MIN_WALL` between them (e.g. across a narrow
+ * neck). Holes without a conflict always stay so the ring stays even where the face is wide; among conflicting holes
+ * the one with the fewest remaining conflicts is kept first (earliest along the ring on a tie) so as many as possible
+ * stay deterministically.
+ */
+function separateRingHoles(centers: Point2[], settings: HolePatternSettings): Point2[] {
+  const count = centers.length;
+  if (count <= 1) return centers;
+  const polygon = holeCrossSection(settings);
+  const squash = tiltSquash(settings);
+  const gap = HOLE_PATTERN_MIN_WALL - EPSILON;
+  const reach = footprintReach(polygon, HOLE_PATTERN_MIN_WALL);
+  const conflicts: number[][] = Array.from({ length: count }, () => []);
+  let hasConflict = false;
+  for (let i = 0; i < count; i += 1) {
+    const a = centers[i];
+    for (let j = i + 1; j < count; j += 1) {
+      const b = centers[j];
+      const dU = b.u - a.u;
+      if (Math.abs(dU) >= reach.u) continue;
+      const dV = (b.v - a.v) * squash;
+      if (Math.abs(dV) >= reach.v) continue;
+      if (footprintsCloserThan(polygon, dU, dV, gap)) {
+        conflicts[i].push(j);
+        conflicts[j].push(i);
+        hasConflict = true;
+      }
+    }
+  }
+  if (!hasConflict) return centers;
+  // 0 = undecided, 1 = kept, -1 = dropped.
+  const state = new Int8Array(count);
+  const degree = conflicts.map((list) => list.length);
+  let remaining = 0;
+  for (let i = 0; i < count; i += 1) {
+    if (degree[i] === 0) state[i] = 1;
+    else remaining += 1;
+  }
+  while (remaining > 0) {
+    let pick = -1;
+    let lowest = Infinity;
+    for (let i = 0; i < count; i += 1) {
+      if (state[i] === 0 && degree[i] < lowest) {
+        lowest = degree[i];
+        pick = i;
+        if (lowest === 0) break;
+      }
+    }
+    if (pick < 0) break;
+    state[pick] = 1;
+    remaining -= 1;
+    for (const neighbor of conflicts[pick]) {
+      if (state[neighbor] !== 0) continue;
+      state[neighbor] = -1;
+      remaining -= 1;
+      for (const other of conflicts[neighbor]) {
+        if (state[other] === 0) degree[other] -= 1;
+      }
+    }
+  }
+  return centers.filter((_, index) => state[index] === 1);
 }
 
 /** A rectangle as an outline, for tests and for faces known to be plain rectangles. */
