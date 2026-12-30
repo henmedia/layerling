@@ -7774,7 +7774,7 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "viewScroll.down": "화면을 아래로 밀기",
   "viewScroll.horizontal": "화면을 좌우로 밀기",
   "viewScroll.vertical": "화면을 위아래로 밀기",
-  "secondView.title": "Layerling 보기",
+  "secondView.title": "layerling 보기",
   "camera.placeWorkplane": "작업 평면 배치",
   "camera.sketchFromFace": "면에서 스케치",
   "camera.sketchFromFaceHint": "면에서 스케치: 평평한 면을 클릭하면 해당 면의 윤곽선과 구멍을 포함한 새 스케치가 시작됩니다.",

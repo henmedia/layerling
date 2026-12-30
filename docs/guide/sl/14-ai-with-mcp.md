@@ -73,7 +73,7 @@ Google Antigravity (aplikacija in v ukazni vrstici `agy`) sam najde veščino v 
 
 Grok Build, orodje za ukazno vrstico podjetja xAI (`grok`), prebere tudi datoteko `.mcp.json` projekta: zaženi ga v mapi layerling in strežnik je tam. Drugje ga dodaš z ukazom `grok mcp add layerling -- node /path/to/layerling/scripts/layerling-mcp-server.mjs`, s polno potjo na tvojem računalniku. Klepet Grok na spletni strani, v njegovi aplikaciji ali na X tega ne zmore, ker na tvojem računalniku ne more ničesar zagnati. Sami Grok Build še nismo preizkusili.
 
-Podrobna navodila za vsak odjemalec so v [README na GitHubu](https://github.com/henmedia/layerling/blob/main/README.de.md#layerling-mcp-skill).
+Podrobna navodila za vsak odjemalec so v [README na GitHubu](https://github.com/henmedia/layerling/blob/main/README.sl.md#spretnost-layerling-mcp).
 
 ## Kopija na NAS ali strežniku
 

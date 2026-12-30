@@ -7780,7 +7780,7 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "viewScroll.down": "Nézet csúsztatása lefelé",
   "viewScroll.horizontal": "Nézet csúsztatása oldalra",
   "viewScroll.vertical": "Nézet csúsztatása fel és le",
-  "secondView.title": "Layerling nézet",
+  "secondView.title": "layerling nézet",
   "camera.placeWorkplane": "Munkasík elhelyezése",
   "camera.sketchFromFace": "Vázlat lapból",
   "camera.sketchFromFaceHint": "Vázlat lapból: kattints egy sík lapra, és egy új vázlat indul rajta annak körvonalával és furataival",

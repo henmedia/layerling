@@ -8455,7 +8455,7 @@ export const MESSAGES_AR: Partial<Record<MessageKey | PluralMessageKey, string>>
   "viewScroll.down": "تحريك العرض لأسفل",
   "viewScroll.horizontal": "تحريك العرض جانبيًا",
   "viewScroll.vertical": "تحريك العرض لأعلى ولأسفل",
-  "secondView.title": "عرض Layerling",
+  "secondView.title": "عرض layerling",
   "camera.placeWorkplane": "وضع سطح العمل",
   "camera.sketchFromFace": "رسم من وجه",
   "camera.sketchFromFaceHint": "رسم من وجه: انقر وجهًا مستويًا فيبدأ عليه رسم جديد بمحيطه وثقوبه",

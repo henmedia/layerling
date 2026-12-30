@@ -7774,7 +7774,7 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "viewScroll.down": "Alihkan paparan ke bawah",
   "viewScroll.horizontal": "Alihkan paparan ke sisi",
   "viewScroll.vertical": "Alihkan paparan ke atas dan ke bawah",
-  "secondView.title": "Paparan Layerling",
+  "secondView.title": "Paparan layerling",
   "camera.placeWorkplane": "Letakkan Platform kerja",
   "camera.sketchFromFace": "Lakar daripada permukaan",
   "camera.sketchFromFaceHint": "Lakar daripada permukaan: klik permukaan rata untuk memulakan lakaran baharu padanya, lengkap dengan garis luar dan lubang",

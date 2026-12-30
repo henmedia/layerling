@@ -730,6 +730,11 @@ export const kindNotes = {
   vase: "A plain round vase (circle section, no pattern, straight rim and foot, no drain holes, open wall, lid, lamp, plug-in or moulded legs, or wall rail) is an exact body of revolution. Any other vase is a mesh: edge treatments cannot work on it, so round its rim and foot with rimEdge/baseEdge instead.",
   patties: "An exact body (fillets, chamfers, holes, STEP export); very large patterns stay a mesh.",
   sketch: "Open lines with stroke take stroke.side (\"left\" or \"right\", seen in the direction the line was drawn; omit or null for centred) to put the full width on one side so the drawn line is an edge of the body. Closed outlines use stroke.align.",
+  turningKnob: "Prints upright without supports: the grip stands on the plate at y = 0 and the collar (workpiece side) is on top. Grip forms: star, wing, pointer, fluted; centre types: hex, insert, shaft (bore forms: round, d, doubleD, spline), round, none.",
+  shelfConnector: "Connector for shelf boards (types: corner, t, cross, straight, corner3d). Configure board thickness per arm, grip depth, wall/base thickness, brace (none, straight, rounded) and screw holes via its settings.",
+  pipeFitting: "Pipe fitting (types: elbow, tee, wye) with socket or spigot ends. Configure branch angle, diameter, length, wall thickness and clearance via its settings.",
+  latticeTower: "Antenna mast parts (`towerPart`: section, top, basePlate, topPlate). Place stacked parts at the same x and z, each at the elevation of the leg ends below.",
+  gemstone: "Six classic cuts (round, emerald, princess, pear, marquise, cabochon) standing upright from y = 0 to height. gemFlatBack is on by default (flat underside at the girdle for glueing/printing without supports; turn off for a pointed pavilion).",
 };
 
 const topicsOf = (key) => Object.entries(gridfinityTopicPatterns).filter(([, pattern]) => pattern.test(key)).map(([topic]) => topic);

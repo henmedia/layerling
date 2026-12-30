@@ -142,6 +142,8 @@ export const DEFAULT_PROPERTY_HINT_KEYS: Partial<Record<string, MessageKey>> = {
   boxFrameInnerEach: "prop.boxFrameInnerEachHint",
   boxFrameInnerRadius: "prop.boxFrameInnerRadiusHint",
   boxFrameInnerTop: "prop.boxFrameInnerRadiusHint",
+  boxFrameInnerFront: "prop.boxFrameInnerRadiusHint",
+  boxFrameInnerSide: "prop.boxFrameInnerRadiusHint",
   cylinderAngle: "prop.cylinderAngleHint",
   sectorAngle: "prop.sectorAngleHint",
   torusRingAngle: "prop.torusRingAngleHint",
@@ -593,6 +595,11 @@ export function inlineHelpCardFor(hit: Element | null): InlineSettingCard | null
   const direct = settingCardOf(hit);
   if (direct) return direct;
   if (!hit) return null;
+  const label = hit.closest("label");
+  if (label) {
+    const namedInLabel = label.querySelector<HTMLElement>(`[${SETTING_CARD_TEXT}]`);
+    if (namedInLabel) return readInlineCard(namedInLabel);
+  }
   const row = hit.closest(".range-property, .select-property, .check-property, .text-property, .edge-modifier-field, .edge-modifier-check");
   if (!row) return null;
   const named = row.querySelector<HTMLElement>(`[${SETTING_CARD_TEXT}]`);

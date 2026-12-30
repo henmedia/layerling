@@ -7782,7 +7782,7 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "viewScroll.down": "ビューを下にずらす",
   "viewScroll.horizontal": "ビューを左右にずらす",
   "viewScroll.vertical": "ビューを上下にずらす",
-  "secondView.title": "Layerling ビュー",
+  "secondView.title": "layerling ビュー",
   "camera.placeWorkplane": "作業平面を配置",
   "camera.sketchFromFace": "面からスケッチ",
   "camera.sketchFromFaceHint": "面からスケッチ：平らな面をクリックすると、その面の輪郭と穴を持った新しいスケッチがそこに始まります",

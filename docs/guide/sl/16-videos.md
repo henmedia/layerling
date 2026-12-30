@@ -19,4 +19,4 @@ Ti videoposnetki ne izvirajo iz tega projekta. Povezave odprejo YouTube; od tam 
 - [Proyectos en Layerling](https://www.youtube.com/playlist?list=PLTEdmvVC2bxs) – Fulcro 1900 (španščina). Seznam predvajanja s projekti v layerlingu, zaenkrat s predstavitvijo layerlinga kot brezplačnega orodja, popolnejšega od Tinkercada, pisalniškimi dodatki (trije modeli), ovitkom za telefon ter navojno palico, matico in vijakom.
 - [Layerling](https://www.youtube.com/playlist?list=PLQuXPoMXTnRQ) – Werkplaats Marc (nizozemščina). Seznam predvajanja o layerlingu, zaenkrat s prvim pogledom za uporabnike Tinkercada („Layerling - De Gratis Tussenstap van Tinkercad naar Fusion 360“) in vodnikom za skice: obris fotografije, vrtenje in vlečenje po poti („Schetsen Uitgelegd“).
 
-Poznaš še kakšen videoposnetek ali si ga naredil sam? Povej v [forumu](https://forum.drucktipps3d.de/forum/board/127-layerling/) ali na [GitHubu](https://github.com/henmedia/layerling/discussions), pa pride sem.
+Poznaš še kakšen videoposnetek ali si ga naredil sam? Povej v [razpravah na GitHubu](https://github.com/henmedia/layerling/discussions), pa pride sem.

@@ -412,12 +412,13 @@ Den Baum neben einem Haus, eine Figur vor unruhigem Hintergrund – wo keine Far
 | Taste | Wirkung |
 | --- | --- |
 | [[Esc]] | das Notizwerkzeug ablegen; sonst die angefangene Linie beenden, dann Werkzeug ablegen (zurück zu {{ui:sketch.select}}), dann Auswahl aufheben |
-| [[Entf]] | gewähltes Element löschen |
+| [[Entf]], [[Rücktaste]] | gewähltes Element löschen |
 | [[Strg]]+[[C]] | Auswahl kopieren |
 | [[Strg]]+[[X]] | Auswahl ausschneiden |
 | [[Strg]]+[[V]] | einfügen |
 | [[Strg]]+[[D]] | Auswahl duplizieren |
 | [[Strg]]+[[Z]] | rückgängig |
+| [[Strg]]+[[Umschalt]]+[[Z]], [[Strg]]+[[Y]] | wiederherstellen |
 | [[Strg]]+[[A]] | alle Punkte und Linien auswählen |
 | [[Strg]]+[[I]] | {{ui:sketch.addImage}} |
 | [[Umschalt]] | beim Zeichnen: Linie in 15°-Schritten einrasten; beim Ziehen: Bewegung auf eine Achse beschränken |

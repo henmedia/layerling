@@ -412,12 +412,13 @@ The tree beside a house, a figure before a busy background – where no colour t
 | Key | Effect |
 | --- | --- |
 | [[Esc]] | put the note tool down; otherwise end the line being drawn, then put the tool down (back to {{ui:sketch.select}}), then clear the selection |
-| [[Delete]] | delete the selected element |
+| [[Delete]], [[Backspace]] | delete the selected element |
 | [[Ctrl]]+[[C]] | copy the selection |
 | [[Ctrl]]+[[X]] | cut the selection |
 | [[Ctrl]]+[[V]] | paste |
 | [[Ctrl]]+[[D]] | duplicate the selection |
 | [[Ctrl]]+[[Z]] | undo |
+| [[Ctrl]]+[[Shift]]+[[Z]], [[Ctrl]]+[[Y]] | redo |
 | [[Ctrl]]+[[A]] | select every point and line |
 | [[Ctrl]]+[[I]] | {{ui:sketch.addImage}} |
 | [[Shift]] | while drawing: snap the line in 15° steps; while dragging: keep movement on one axis |

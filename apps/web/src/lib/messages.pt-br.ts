@@ -7780,7 +7780,7 @@ export const MESSAGES_PT_BR: Partial<Record<MessageKey, string>> = {
   "viewScroll.down": "Deslocar a vista para baixo",
   "viewScroll.horizontal": "Deslocar a vista para os lados",
   "viewScroll.vertical": "Deslocar a vista para cima e para baixo",
-  "secondView.title": "Vista do Layerling",
+  "secondView.title": "Vista do layerling",
   "camera.placeWorkplane": "Posicionar plano de trabalho",
   "camera.sketchFromFace": "Esboço a partir da face",
   "camera.sketchFromFaceHint": "Esboço a partir da face: clique em uma face plana, e um novo esboço começa nela com o contorno e os furos dela",

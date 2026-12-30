@@ -73,7 +73,7 @@ Google Antigravity (l'application, et `agy` en ligne de commande) trouve tout se
 
 Grok Build, l'outil en ligne de commande de xAI (`grok`), lit aussi le fichier `.mcp.json` du projet : lancez-le dans le dossier layerling et le serveur est là. Ailleurs, ajoutez-le avec `grok mcp add layerling -- node /path/to/layerling/scripts/layerling-mcp-server.mjs`, avec le chemin complet sur votre ordinateur. Le chat Grok sur le site, dans son application ou sur X ne le peut pas, car il ne peut rien lancer sur votre ordinateur. Nous n'avons pas encore essayé Grok Build nous-mêmes.
 
-Les instructions détaillées pour les trois se trouvent dans le [README sur GitHub](https://github.com/henmedia/layerling/blob/main/README.md#layerling-mcp-skill).
+Les instructions détaillées pour chaque client se trouvent dans le [README sur GitHub](https://github.com/henmedia/layerling/blob/main/README.md#layerling-mcp-skill).
 
 ## Une copie sur un NAS ou un serveur
 

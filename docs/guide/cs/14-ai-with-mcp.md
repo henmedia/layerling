@@ -73,7 +73,7 @@ Google Antigravity (aplikace a v příkazovém řádku `agy`) najde skill ve slo
 
 Grok Build, nástroj příkazové řádky od xAI (`grok`), čte také soubor `.mcp.json` projektu: spusťte ho ve složce layerling a server je k dispozici. Jinde ho přidáte příkazem `grok mcp add layerling -- node /path/to/layerling/scripts/layerling-mcp-server.mjs` s úplnou cestou na vašem počítači. Chat Grok na webu, v jeho aplikaci nebo na X to neumí, protože na vašem počítači nemůže nic spustit. Sami jsme Grok Build zatím nevyzkoušeli.
 
-Podrobné návody pro všechny tři klienty jsou v [README na GitHubu](https://github.com/henmedia/layerling/blob/main/README.md#layerling-mcp-skill).
+Podrobné návody pro každého klienta jsou v [README na GitHubu](https://github.com/henmedia/layerling/blob/main/README.md#layerling-mcp-skill).
 
 ## Instalace na NASu nebo serveru
 
