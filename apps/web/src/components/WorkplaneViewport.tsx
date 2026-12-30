@@ -11379,10 +11379,9 @@ export function WorkplaneViewport({
         // Once a frame at most: a large body's pick each time the mouse reports would make the pointer lag.
         // With a button held the pointer turns or moves the view, and a finger only touches to paint: no area is lit up
         // then. The colour picker draws nothing, but the fill goes on from where it was clicked.
+        const nothingLit = (paintPickRef.current.mode === "fill" || paintPickRef.current.mode === "pick") && (event.buttons !== 0 || event.pointerType === "touch");
         // While a pen hovers (buttons === 0), pressure is 0: show the configured diameter instead of the 20% floor.
-        paintCursorAtRef.current = (paintPickRef.current.mode === "fill" || paintPickRef.current.mode === "pick") && (event.buttons !== 0 || event.pointerType === "touch")
-          ? null
-          : { x: event.clientX, y: event.clientY, pressure: event.pointerType === "pen" && event.buttons !== 0 ? event.pressure : null };
+        paintCursorAtRef.current = nothingLit ? null : { x: event.clientX, y: event.clientY, pressure: event.pointerType === "pen" && event.buttons !== 0 ? event.pressure : null };
         if (paintCursorFrameRef.current === null) {
           paintCursorFrameRef.current = requestAnimationFrame(() => {
             paintCursorFrameRef.current = null;
