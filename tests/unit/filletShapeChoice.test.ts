@@ -316,6 +316,33 @@ describe("fillet shape radio group in EdgeModifierPanel (Issue #3215)", () => {
     expect(shapeRadios(container).map((r) => r.tabIndex)).toEqual([-1, -1, -1, -1, 0]);
   });
 
+  it("keeps the arrow keys from the editor, which would move the object, and lets them through with a modifier", () => {
+    const onFilletShapeChange = vi.fn();
+    container = document.createElement("div");
+    document.body.appendChild(container);
+    const root = createRoot(container);
+    act(() => root.render(createElement(EdgeModifierPanel, baseProps({ onFilletShapeChange }))));
+    const reached: string[] = [];
+    const onWindowKey = (event: KeyboardEvent) => { reached.push(event.key); };
+    window.addEventListener("keydown", onWindowKey);
+    const press = (init: KeyboardEventInit) => act(() => {
+      shapeRadios(container!)[0].dispatchEvent(new KeyboardEvent("keydown", { bubbles: true, cancelable: true, ...init }));
+    });
+    try {
+      for (const key of ["ArrowRight", "ArrowLeft", "ArrowUp", "ArrowDown", "Home", "End"]) press({ key });
+      expect(reached).toEqual([]);
+      expect(onFilletShapeChange).toHaveBeenCalled();
+      onFilletShapeChange.mockClear();
+      press({ key: "ArrowRight", altKey: true });
+      press({ key: "Escape" });
+      expect(reached).toEqual(["ArrowRight", "Escape"]);
+      expect(onFilletShapeChange).not.toHaveBeenCalled();
+    } finally {
+      window.removeEventListener("keydown", onWindowKey);
+      act(() => root.unmount());
+    }
+  });
+
   it("leaves Chamfer with its single Outward checkbox and Moulding without a shape group", () => {
     const { container: chamferRoot } = mount({ kind: "chamfer", onKindChange: () => {} });
     expect(shapeGroup(chamferRoot)).toBeNull();

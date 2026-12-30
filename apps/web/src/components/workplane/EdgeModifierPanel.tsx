@@ -538,6 +538,8 @@ export function EdgeModifierPanel({
   };
   const handleFilletShapeKeyDown = (event: KeyboardEvent<HTMLButtonElement>, index: number) => {
     if (!prepared || filletShapeOptions.length <= 1) return;
+    // With a modifier the arrows belong to the view and the browser.
+    if (event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
     const rtl = typeof window !== "undefined" && window.getComputedStyle(event.currentTarget).direction === "rtl";
     let nextIndex = -1;
     if (event.key === "ArrowRight") nextIndex = (index + (rtl ? -1 : 1) + filletShapeOptions.length) % filletShapeOptions.length;
@@ -548,6 +550,8 @@ export function EdgeModifierPanel({
     else if (event.key === "End") nextIndex = filletShapeOptions.length - 1;
     if (nextIndex < 0) return;
     event.preventDefault();
+    // The editor's own arrow keys listen on the window: they would move the object and close this tool.
+    event.stopPropagation();
     selectFilletShape(filletShapeOptions[nextIndex].id);
     shapeButtonRefs.current[nextIndex]?.focus();
   };
