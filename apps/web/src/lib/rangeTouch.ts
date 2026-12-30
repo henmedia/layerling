@@ -129,8 +129,11 @@ export function installRangeTouch() {
   /** The sliders whose knob is held now: by which pointer, and what ends that drag when its own end never comes. */
   const holds = new Map<HTMLInputElement, { pointerId: number; pointerType: string; letGo: () => void }>();
   const letGoAll = (which: (pointerType: string) => boolean) => [...holds.values()].filter((hold) => which(hold.pointerType)).forEach((hold) => hold.letGo());
-  // Once the window has lost the focus a release may never come.
-  window.addEventListener("blur", () => letGoAll(() => true));
+  // Once the window has lost focus or rotated/resized, the held knob geometry is stale and a release may never come.
+  const letGoAllPointers = () => letGoAll(() => true);
+  window.addEventListener("blur", letGoAllPointers);
+  window.addEventListener("resize", letGoAllPointers);
+  window.addEventListener("orientationchange", letGoAllPointers);
 
   /** Native range input hit-tested while data-pointer was "mouse": also block its paired touchstart jump. */
   let suppressTouchStartFor: HTMLInputElement | null = null;

@@ -2,6 +2,7 @@
 import { act, createElement, useState } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { installRangeTouch, rangeThumbX } from "@/lib/rangeTouch";
 import { useStepHold } from "@/lib/useStepHold";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -124,5 +125,56 @@ describe("Audit gp48-20: tablet and pen interactions", () => {
     act(() => { vi.advanceTimersByTime(600); });
     expect(valuesA.length).toBe(countBeforeOrient);
     expect(holdStates.at(-1)).toBe(false);
+  });
+
+  it("releases an active rangeTouch slider knob hold on resize and orientationchange so rotation does not jump the value", () => {
+    const spy = vi.spyOn(window, "addEventListener");
+    installRangeTouch();
+    const onPointerDown = spy.mock.calls.find(([type]) => type === "pointerdown")?.[1] as ((event: unknown) => void) | undefined;
+    spy.mockRestore();
+    expect(onPointerDown).toBeTypeOf("function");
+
+    const wrap = document.createElement("div");
+    const slider = document.createElement("input");
+    slider.type = "range";
+    slider.min = "0";
+    slider.max = "100";
+    slider.step = "1";
+    slider.value = "40";
+    slider.style.pointerEvents = "none";
+    wrap.appendChild(slider);
+    document.body.appendChild(wrap);
+
+    vi.spyOn(slider, "getBoundingClientRect").mockReturnValue({
+      left: 100, top: 200, width: 217, height: 16, right: 317, bottom: 216, x: 100, y: 200, toJSON: () => ({}),
+    } as DOMRect);
+
+    const cancels: number[] = [];
+    slider.addEventListener("pointercancel", (ev) => cancels.push((ev as PointerEvent).pointerId));
+
+    // Hold knob on touch
+    const knobX = rangeThumbX({ left: 100, width: 217, min: 0, max: 100, value: 40 });
+    onPointerDown!({
+      isTrusted: true, type: "pointerdown", target: wrap, clientX: knobX, clientY: 208,
+      pointerId: 11, pointerType: "touch", isPrimary: true, button: 0, buttons: 1,
+      preventDefault: vi.fn(), stopPropagation: vi.fn(),
+    });
+
+    // Rotate (resize) -> must cancel hold; subsequent pointermove at stale coords must not jump value
+    window.dispatchEvent(new Event("resize"));
+    expect(cancels).toEqual([11]);
+    window.dispatchEvent(ptr("pointermove", { pointerId: 11, pointerType: "touch", clientX: knobX + 80, clientY: 208 }));
+    expect(slider.value).toBe("40");
+
+    // Hold again and rotate via orientationchange
+    onPointerDown!({
+      isTrusted: true, type: "pointerdown", target: wrap, clientX: knobX, clientY: 208,
+      pointerId: 12, pointerType: "touch", isPrimary: true, button: 0, buttons: 1,
+      preventDefault: vi.fn(), stopPropagation: vi.fn(),
+    });
+    window.dispatchEvent(new Event("orientationchange"));
+    expect(cancels).toEqual([11, 12]);
+    window.dispatchEvent(ptr("pointermove", { pointerId: 12, pointerType: "touch", clientX: knobX + 80, clientY: 208 }));
+    expect(slider.value).toBe("40");
   });
 });
