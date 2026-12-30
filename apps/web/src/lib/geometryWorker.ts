@@ -254,13 +254,14 @@ function startWorker(): Promise<Worker | null> {
     const giveUp = () => {
       if (started) return;
       started = true;
+      if (cancelStart === stopStarting) cancelStart = null;
       created.terminate();
       disabled = true;
       workerReady = null;
       resolve(null);
     };
     const startTimer = setTimeout(giveUp, GEOMETRY_WORKER_START_TIMEOUT_MS);
-    cancelStart = () => {
+    const stopStarting = () => {
       if (started) return;
       started = true;
       clearTimeout(startTimer);
@@ -268,6 +269,7 @@ function startWorker(): Promise<Worker | null> {
       // Not the worker in use: whoever waits for it asks for the next one.
       resolve(created);
     };
+    cancelStart = stopStarting;
     created.onmessage = (event: MessageEvent<GeometryWorkerResponse>) => {
       if (isBuildMessage(event.data)) {
         if (started) return;
@@ -279,6 +281,7 @@ function startWorker(): Promise<Worker | null> {
           return;
         }
         started = true;
+        if (cancelStart === stopStarting) cancelStart = null;
         worker = created;
         resolve(created);
         return;
@@ -945,12 +948,12 @@ export function simplifyTrianglePositionsOffThread(positions: ArrayLike<number>,
 
 /**
  * A mesh body grown or shrunk by rolling a ball over it (meshOffsetPositions in lib/meshOffset.ts, Issue #1562), off the
- * page: up to a few seconds for a few thousand triangles.
+ * page: up to a few seconds for a few thousand triangles. Called off, it is stopped at once and never answers.
  */
-export function meshOffsetPositionsOffThread(shape: WorkplaneShape, distance: number, shrink: boolean): Promise<MeshOffsetResult> {
+export function meshOffsetPositionsOffThread(shape: WorkplaneShape, distance: number, shrink: boolean, signal?: AbortSignal): Promise<MeshOffsetResult> {
   return runGeometryTask<MeshOffsetResult>("meshOffset", { shape, distance, shrink }, () => meshOffsetPositions(shape, distance, shrink), () => {
     throw new Error(t("status.computeTimedOut"));
-  });
+  }, signal, false, undefined, false, true);
 }
 
 /** sectionShellPositions (lib/sectionShell.ts) off the page: a mesh body hollowed level by level, about a second. */
@@ -959,6 +962,11 @@ export function sectionShellPositionsOffThread(shape: WorkplaneShape, thickness:
   return runGeometryTask<SectionShellResult>("sectionShell", { shape, thickness, open, edges, floor }, onPage, () => {
     throw new Error(t("status.computeTimedOut"));
   }, signal, false, undefined, false, true);
+}
+
+/** Whether mesh hollowing of `shape` runs in the geometry worker (text and disabled workers run on the page). */
+export function meshHollowRunsInWorker(shape: WorkplaneShape) {
+  return geometryWorkerUsable() && !containsText([shape]);
 }
 
 /**
@@ -973,24 +981,31 @@ export function meshHollowPositionsOffThread(shape: WorkplaneShape, wall: number
   }, signal, false, undefined, false, true);
 }
 
+/** Whether open-wall Voronoi cutting on `hollowed` runs in the geometry worker (text and disabled workers run on the page). */
+export function openWallRunsInWorker(hollowed: WorkplaneShape) {
+  return geometryWorkerUsable() && !containsText([hollowed]);
+}
+
 /**
  * A hollowed body with Voronoi cells cut through its wall (openWallPositions in lib/shellOpenWall.ts, Discussion #1880),
- * off the page: a second or two for a few hundred cells.
+ * off the page: a second or two for a few hundred cells. Called off, it is stopped at once and never answers.
  */
-export async function openWallPositionsOffThread(outer: WorkplaneShape, hollowed: WorkplaneShape, settings: ShellOpenWall, wall: number, openSides: ShellSide[]): Promise<OpenWallResult> {
-  if (containsText([hollowed])) return runFallback(() => openWallPositions(outer, hollowed, settings, wall, openSides), undefined, [outer, hollowed]);
+export async function openWallPositionsOffThread(outer: WorkplaneShape, hollowed: WorkplaneShape, settings: ShellOpenWall, wall: number, openSides: ShellSide[], signal?: AbortSignal): Promise<OpenWallResult> {
+  if (signal?.aborted) return new Promise<OpenWallResult>(() => {});
+  if (containsText([hollowed])) return runFallback(() => openWallPositions(outer, hollowed, settings, wall, openSides), signal, [outer, hollowed]);
   // Only the outside of a hollowed text needs the page's fonts: mesh it on the page, then run the Voronoi boolean in the worker.
   if (containsText([outer])) {
-    const outerMesh = await runFallback(async () => meshForShape(outer), undefined, outer);
+    const outerMesh = await runFallback(async () => meshForShape(outer), signal, outer);
+    if (signal?.aborted) return new Promise<OpenWallResult>(() => {});
     const onPage = () => openWallPositions(null, hollowed, settings, wall, openSides, undefined, outerMesh);
     return runGeometryTask<OpenWallResult>("openWall", { outer: null, outerMesh: packOpenWallMesh(outerMesh), hollowed, settings, wall, openSides }, onPage, () => {
       throw new Error(t("status.computeTimedOut"));
-    });
+    }, signal, false, undefined, false, true);
   }
   const onPage = () => openWallPositions(outer, hollowed, settings, wall, openSides);
   return runGeometryTask<OpenWallResult>("openWall", { outer, hollowed, settings, wall, openSides }, onPage, () => {
     throw new Error(t("status.computeTimedOut"));
-  });
+  }, signal, false, undefined, false, true);
 }
 
 /** The mesh the worker keeps for the simplify panel: the list it was read from, and the key it is kept under. */

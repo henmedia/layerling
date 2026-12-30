@@ -26,6 +26,7 @@ import { textKeyringsOf, textLetterOffset } from "@/lib/textGeometry";
 import { textLogoOf } from "@/lib/textLogo";
 import { canonicalizeShape, cloneWorkplaneShapeTreeWithFreshIds, shapeDepth, shapeHasShapeDeform, shapeWidth, withHoleMode } from "@/lib/workplaneShapes";
 import type { CadModifierMeshPart } from "@/lib/cadModifierTypes";
+import { HollowCalledOff } from "@/lib/hollowCallOff";
 import type { ShellEdges, SketchProfile, TagCable, WorkplaneShape } from "@/types/layerling";
 
 /*
@@ -406,11 +407,14 @@ type Extrude = (profile: SketchProfile, height: number, cable?: { cut: CableCut;
 const extrudeOnKernel: Extrude = (profile, height, cable) => (cable ? cadShapeFromCableTag(profile, height, cable) : cadShapeFromSketchProfile(profile, height));
 
 /** A flat body offset through its outline, standing where it stood: an exact body of the grown sketch, or its mesh. */
-export async function outlineOffsetShape(shape: WorkplaneShape, distance: number, shrink: boolean, edges: ShellEdges, sideways = false, extrude: Extrude = extrudeOnKernel, cable = false): Promise<WorkplaneShape | null> {
+export async function outlineOffsetShape(shape: WorkplaneShape, distance: number, shrink: boolean, edges: ShellEdges, sideways = false, extrude: Extrude = extrudeOnKernel, cable = false, signal?: AbortSignal): Promise<WorkplaneShape | null> {
+  if (signal?.aborted) throw new HollowCalledOff();
   if (!mayHaveFlatOutline(shape) || textHasEdge(shape)) return null;
   const plan = outlineOffsetPlan(await getManifoldRuntime(), shape, distance, shrink, edges, sideways, cable);
+  if (signal?.aborted) throw new HollowCalledOff();
   if (!plan) return null;
   const exact = plan.profile ? await extrude(plan.profile, plan.height, plan.cable && { cut: plan.cable, bounds: plan.bounds }).catch(() => null) : null;
+  if (signal?.aborted) throw new HollowCalledOff();
   const body = bodyOfPlan(plan, exact && builtAsPlanned(exact, plan) ? exact : null);
   if (!body) return null;
   const center = new THREE.Vector3(body.x, plan.middle - plan.height / 2 + (body.elevation ?? 0) + body.height / 2, body.z).applyQuaternion(quaternionForShape({ ...body, ...plan.turn }));
@@ -428,7 +432,7 @@ export async function outlineOffsetShape(shape: WorkplaneShape, distance: number
 }
 
 /** Joins the grown parts of a group into one body again; null when that fails. */
-export type JoinParts = (parts: WorkplaneShape[]) => Promise<WorkplaneShape | null>;
+export type JoinParts = (parts: WorkplaneShape[], signal?: AbortSignal) => Promise<WorkplaneShape | null>;
 
 /**
  * A straight text out of a resized group with the line round its letters as wide as the group draws it: opened, its box
@@ -488,9 +492,11 @@ function solidPartsOf(group: WorkplaneShape): WorkplaneShape[] | null {
  * parts of a group keep their paint, laid on the grown surface as offsetShape lays that of a single body; a hole shows none.
  * A name tag with a channel cut into it is the CAD kernel's first, as it always was, and only taken with `cable`.
  */
-export async function offsetThroughOutlines(shape: WorkplaneShape, distance: number, shrink: boolean, edges: ShellEdges, join: JoinParts, { sideways = false, keepPaint = false, cable = false, extrude }: { sideways?: boolean; keepPaint?: boolean; cable?: boolean; extrude?: Extrude } = {}): Promise<WorkplaneShape | null> {
+export async function offsetThroughOutlines(shape: WorkplaneShape, distance: number, shrink: boolean, edges: ShellEdges, join: JoinParts, { sideways = false, keepPaint = false, cable = false, extrude, signal }: { sideways?: boolean; keepPaint?: boolean; cable?: boolean; extrude?: Extrude; signal?: AbortSignal } = {}): Promise<WorkplaneShape | null> {
+  if (signal?.aborted) throw new HollowCalledOff();
   if (!shape.groupedShapes?.length) {
-    const moved = textOffsetAsFill(shape, distance, shrink, edges, sideways) ?? await outlineOffsetShape(shape, distance, shrink, edges, sideways, extrude, cable);
+    const moved = textOffsetAsFill(shape, distance, shrink, edges, sideways) ?? await outlineOffsetShape(shape, distance, shrink, edges, sideways, extrude, cable, signal);
+    if (signal?.aborted) throw new HollowCalledOff();
     if (!moved) return null;
     if (!keepPaint) return moved.paint?.length ? { ...moved, paint: undefined } : moved;
     return shape.paint?.length && canPaintShape(moved) ? withRebasedPaint(shape, moved) : moved;
@@ -499,11 +505,14 @@ export async function offsetThroughOutlines(shape: WorkplaneShape, distance: num
   if (!parts) return null;
   const grown: WorkplaneShape[] = [];
   for (const part of parts) {
-    const larger = await offsetThroughOutlines(part, distance, false, edges, join, { sideways, keepPaint, cable, extrude });
+    if (signal?.aborted) throw new HollowCalledOff();
+    const larger = await offsetThroughOutlines(part, distance, false, edges, join, { sideways, keepPaint, cable, extrude, signal });
     if (!larger) return null;
     grown.push(cloneWorkplaneShapeTreeWithFreshIds(larger, "offset"));
   }
-  const joined = grown.length === 1 ? grown[0] : await join(grown);
+  if (signal?.aborted) throw new HollowCalledOff();
+  const joined = grown.length === 1 ? grown[0] : await join(grown, signal);
+  if (signal?.aborted) throw new HollowCalledOff();
   if (!joined) return null;
   const { id, name, nameTyped, color, multicolor, multicolorFromPaint } = shape;
   const look = grown.length === 1 ? { id, name, nameTyped, ...(groupShowsPartColors(shape) ? {} : { color }) } : { id, name, nameTyped, color, multicolor, multicolorFromPaint };
@@ -515,7 +524,8 @@ export async function offsetThroughOutlines(shape: WorkplaneShape, distance: num
  * tag as it is and the tag grown by `wall`, each part as an exact body in place, to be joined and the one taken out of the
  * other. Null when a part has no exact body.
  */
-export async function cableTagWallParts(shape: WorkplaneShape, wall: number, edges: ShellEdges): Promise<{ tag: CadModifierMeshPart[]; grown: CadModifierMeshPart[] } | null> {
+export async function cableTagWallParts(shape: WorkplaneShape, wall: number, edges: ShellEdges, signal?: AbortSignal): Promise<{ tag: CadModifierMeshPart[]; grown: CadModifierMeshPart[] } | null> {
+  if (signal?.aborted) throw new HollowCalledOff();
   if (!holdsCutCable(shape)) return null;
   const parts = shape.groupedShapes?.length ? solidPartsOf(shape) : [shape];
   if (!parts) return null;
@@ -523,8 +533,10 @@ export async function cableTagWallParts(shape: WorkplaneShape, wall: number, edg
   for (const part of parts) {
     // Moved sideways by nothing it is the tag itself, its outline and channel exact, where the worker would read facets.
     for (const [into, distance] of [[made.grown, wall], [made.tag, 0]] as const) {
+      if (signal?.aborted) throw new HollowCalledOff();
       const still = distance === 0;
-      const body = await outlineOffsetShape(part, distance, still, still ? "sharp" : edges, still, undefined, true);
+      const body = await outlineOffsetShape(part, distance, still, still ? "sharp" : edges, still, undefined, true, signal);
+      if (signal?.aborted) throw new HollowCalledOff();
       if (!body?.cadBrep) return null;
       into.push({ brep: body.cadBrep, brepTransform: cadBrepTransformForShape(body), hole: false });
     }
