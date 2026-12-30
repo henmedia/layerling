@@ -27,6 +27,31 @@
   },
   {
     "topic": {
+      "en": "New shapes and threads",
+      "de": "Neue Formen und Gewinde",
+      "da": "Nye former og gevind"
+    },
+    "title": {
+      "en": "Egg: a Voronoi pattern for eggs that open",
+      "de": "Ei: Voronoi-Muster für Eier zum Öffnen",
+      "da": "Æg: Voronoi-mønster til æg, der kan åbnes"
+    },
+    "body": {
+      "en": "Would you like an Easter egg with a hinge and a see-through Voronoi pattern? Choose the halves under “Parts” in the egg's settings and switch on “Open wall”. You no longer need the Hollow tool for it. It also works for eggs that screw, slip or click together, and for broken shells.\n\nSet how large the cells are and how wide the webs between them, or try another layout until you like it. The seam, the hinge and the pull tab stay solid, so the egg still closes.\n\nThe cells have pointed tops, so they print better without supports.",
+      "de": "Du möchtest ein Osterei mit Scharnier und durchbrochenem Voronoi-Muster? Wähle in den Einstellungen des Eis unter „Teile“ die Hälften und schalte „Durchbrochene Wand“ ein. Das Werkzeug Aushöhlen brauchst du dafür nicht mehr. Es geht auch bei Eiern zum Schrauben, Stecken und Zusammenklicken und bei aufgebrochenen Schalen.\n\nStelle ein, wie groß die Zellen und wie breit die Stege dazwischen sind, oder probiere andere Anordnungen, bis dir eine gefällt. Naht, Scharnier und Griffzunge bleiben geschlossen, das Ei geht also weiterhin zu.\n\nDie Zellen laufen oben spitz zu, damit sie sich besser ohne Stützen drucken lassen.",
+      "da": "Vil du have et påskeæg med hængsel og et gennembrudt Voronoi-mønster? Vælg halvdelene under „Dele“ i æggets indstillinger, og slå „Gennembrudt væg“ til. Du behøver ikke længere værktøjet Udhul til det. Det virker også med æg, der skrues, skubbes eller klikkes sammen, og med knækkede skaller.\n\nIndstil, hvor store cellerne er, og hvor brede broerne mellem dem er, eller prøv andre mønstre, til du finder et, du kan lide. Samlingen, hængslet og åbningstappen forbliver lukkede, så ægget stadig kan lukkes.\n\nCellerne er spidse foroven, så de bedre kan printes uden støtte."
+    },
+    "guide": {
+      "section": "egg"
+    },
+    "image": {
+      "file": "egg-open-wall.webp",
+      "width": 1200,
+      "height": 556
+    }
+  },
+  {
+    "topic": {
       "en": "Help and operation",
       "de": "Hilfe und Bedienung",
       "da": "Hjælp og betjening"
