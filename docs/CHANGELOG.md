@@ -6,6 +6,14 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+- **Help cards for every option in the tool windows and the settings (Discussion #3140, minig0d):** Rest the mouse on the name of an option for a second, and a card says what it does and when you want it. Until now many tool windows had this for some of their options only, and the settings window for none. Lid, Hollow, Split, Hole pattern, Mold & die, Array, Flexi joints, Support rib, Tool insert, Import, Export and all the others now explain every option whose name does not say it all, and so do the workspace settings, on the start page too. More than 230 explanations are new, in all 28 languages. **Interactive Help** (Shift+F1) shows the same text on a click, on a tablet too.
+
+- **Lattice tower: braces that cross no longer leave edges where parts only touch (found in our own check):** With crossing braces and certain sizes a few edges in the exported mesh were shared by four triangles instead of two, which some slicers report. The second brace of a cross is now 2 % thinner, and a slanted brace is turned slightly about its own axis.
+
+- **Damaged .lyl files: recovery no longer tries the same broken part again and again (found in our own check).**
+
+- **Wording (found in our own check):** Three messages read better in eight languages, and the guide calls the linear carriage by its name.
+
 ## 1.219.0
 
 ### New shapes and threads

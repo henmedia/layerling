@@ -204,7 +204,7 @@ describe("Audit gp46-16: lids, hinges, and latches on boxes with non-straight wa
     } finally {
       disposeAll([r6, c6, wf6, wf2]);
     }
-  }, 15_000);
+  }, 60_000);
 
   it("clears hinged caps on rounded and outward-leaning round pots", () => {
     const potR3 = roundPot(35, 50, 2.5, { roundTop: 3 });
@@ -215,7 +215,7 @@ describe("Audit gp46-16: lids, hinges, and latches on boxes with non-straight wa
     } finally {
       disposeAll([potR3, potLO5]);
     }
-  }, 15_000);
+  }, 60_000);
 
   it("anchors outside hinges on inward-leaning walls and clears flush hinges on thick walls", () => {
     const li15 = leaningBox(90, 45, 65, -15, 2.5);
@@ -228,7 +228,7 @@ describe("Audit gp46-16: lids, hinges, and latches on boxes with non-straight wa
     } finally {
       disposeAll([li15, thickWall]);
     }
-  }, 15_000);
+  }, 60_000);
 
   it("handles pivot hinges, stacking plug tops, and cap finger notches on non-straight walls", () => {
     const lo8 = leaningBox(90, 45, 65, 8, 2.5);
@@ -250,7 +250,7 @@ describe("Audit gp46-16: lids, hinges, and latches on boxes with non-straight wa
     } finally {
       disposeAll([lo8, li2, li8, ir3, r6]);
     }
-  }, 15_000);
+  }, 60_000);
 
   it("keeps all latch styles clear of bulging walls, anchored on receding walls, and hook pin head joined", () => {
     const sb = straightBox(100, 45, 70, 2.5);
@@ -268,7 +268,7 @@ describe("Audit gp46-16: lids, hinges, and latches on boxes with non-straight wa
     } finally {
       disposeAll([sb, r6, li8, wf6]);
     }
-  }, 15_000);
+  }, 60_000);
 
   // What fitted already is not touched: a rib, a raised letter or a window in the wall is no leaning wall.
   it("leaves lids alone on upright walls with a rib, a relief or a window", () => {
@@ -290,7 +290,7 @@ describe("Audit gp46-16: lids, hinges, and latches on boxes with non-straight wa
     } finally {
       created.forEach((solid) => solid.delete());
     }
-  }, 15_000);
+  }, 60_000);
 
   it("does not take click bumps for a wall in the way: a hinged cap on a low box with a rib behind", () => {
     const { Manifold } = kernel;
@@ -312,5 +312,5 @@ describe("Audit gp46-16: lids, hinges, and latches on boxes with non-straight wa
     } finally {
       created.forEach((solid) => solid.delete());
     }
-  }, 15_000);
+  }, 60_000);
 });

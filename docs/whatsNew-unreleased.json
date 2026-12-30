@@ -1,1 +1,22 @@
-[]
+[
+  {
+    "topic": {
+      "en": "Help and operation",
+      "de": "Hilfe und Bedienung",
+      "da": "Hjælp og betjening"
+    },
+    "title": {
+      "en": "Hover help: now for every option in the tool windows and settings",
+      "de": "Hilfe beim Drüberfahren: jetzt für jede Option in Werkzeugfenstern und Einstellungen",
+      "da": "Hjælp ved museover: nu for alle valg i værktøjsvinduer og indstillinger"
+    },
+    "body": {
+      "en": "Not sure what an option in a tool window does? Rest the mouse on its name for a second, and a small card says what it changes and when you want it.\n\nThis now works in every tool window, such as Lid, Hollow, Split, Hole pattern, Mold & die or Export, and in the workspace settings. Only names that say everything, such as Width, have no card.\n\nOn a tablet, \"Interactive Help\" (the question mark, then tap the name) shows the same.",
+      "de": "Nicht sicher, was eine Option in einem Werkzeugfenster tut? Lass die Maus eine Sekunde auf ihrem Namen ruhen, und eine kleine Karte sagt, was sie ändert und wann du sie brauchst.\n\nDas geht jetzt in jedem Werkzeugfenster, etwa bei Deckel, Aushöhlen, Teilen, Lochmuster, Gussform oder Export, und in den Arbeitsbereich-Einstellungen. Nur Namen, die schon alles sagen, etwa Breite, haben keine Karte.\n\nAuf dem Tablet zeigt die „Interaktive Hilfe“ (das Fragezeichen, dann auf den Namen tippen) dasselbe.",
+      "da": "Er du i tvivl om, hvad et valg i et værktøjsvindue gør? Lad musen hvile et sekund på navnet, så fortæller et lille kort, hvad det ændrer, og hvornår du har brug for det.\n\nDet virker nu i alle værktøjsvinduer, for eksempel Låg, Udhul, Del, Hulmønster, Støbeform eller Eksport, og i Arbejdsområdeindstillinger. Kun navne, der siger det hele, såsom Bredde, har intet kort.\n\nPå en tablet viser „Interaktiv hjælp“ (spørgsmålstegnet, og tryk så på navnet) det samme."
+    },
+    "guide": {
+      "chapter": "view"
+    }
+  }
+]
