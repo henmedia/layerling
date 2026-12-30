@@ -6335,7 +6335,10 @@ export function restoreGroupedChildren(group: WorkplaneShape, placements?: reado
       mirrorZ: Boolean(child.mirrorZ) !== Boolean(group.mirrorZ) || undefined,
       hidden: group.hidden ? true : child.hidden,
     };
-    return canonicalizeShape(group.hole && !children.some(cutsAsHoleInGroup) ? withHoleMode(restored, true) : restored);
+    const canonical = canonicalizeShape(group.hole && !children.some(cutsAsHoleInGroup) ? withHoleMode(restored, true) : restored);
+    return Math.abs(canonical.height - finalHeight) > 1e-9
+      ? canonicalizeShape({ ...canonical, elevation: worldCenter.y - canonical.height / 2 })
+      : canonical;
   });
   const renamed = new Map(children.map((child, index) => [child.id, restoredChildren[index].id] as const));
   return relinkCrossBodyLinks(restoredChildren, renamed);
