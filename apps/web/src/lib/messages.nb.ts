@@ -5799,6 +5799,7 @@ export const MESSAGES_NB: Partial<Record<MessageKey, string>> = {
   "thread.axialClearanceHint": "Ekstra spillerom langs gjengen, i mm, i tillegg til klaringen: hver gjengetann i mutteren blir så mye tynnere mens diameteren forblir den samme. For en gjenge som går lett rundt uten å rakle sideveis: hold klaringen rundt 0,2 til 0,3 og sett 0,2 her. Ved 0 kommer spillerommet bare fra klaringen, noe som åpner flankene omtrent halvparten så mye.",
   "thread.clearanceHint": "Det ekstra rommet over hele diameteren. En utskrevet gjenge trenger mer enn man skulle tro: spalten mellom flankene er bare omtrent halvparten av dette. Rundt 0,3 er stramt, 0,4 vanlig og 0,5 løst. Skriv ut et prøvepar først.",
   "thread.boltClearanceHint": "Bare for en bolt som skal i en mutter eller gjenge du ikke har laget her, for eksempel en metallmutter: bolten blir så mye tynnere (0,3 til 0,4 mm) for å gi plass. Skriver du ut bolt og mutter her, la det stå på 0 og gi mutteren klaringen i dens eget felt Klaring (XY).",
+  "thread.playUsesUpThread": "Denne klaringen bruker opp gjengedybden (effektiv overlapping: {overlap}). Gjengene vil knapt holde — bruk mindre klaring eller dypere gjenger.",
   "prop.boltClearance": "Klaring for stenger og skruer",
   "prop.axialClearance": "Spillerom langs aksen (Z)",
   "prop.headHeight": "Hodehøyde",

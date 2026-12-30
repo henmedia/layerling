@@ -5767,6 +5767,7 @@ export const MESSAGES_ZH_TW: Partial<Record<MessageKey, string>> = {
   "thread.axialClearanceHint": "沿螺紋方向的額外活動量（mm），加在間隙之上：螺帽的每個牙會變薄這麼多，而直徑保持不變。若要螺紋轉動順暢又不左右晃動：把間隙維持在 0.2 到 0.3 左右，並在此處設為 0.2。設為 0 時，活動量只來自間隙，而間隙對牙面的張開只有大約一半的效果。",
   "thread.clearanceHint": "整個直徑上的額外餘裕。列印螺紋需要的餘裕比想像中更多：牙面之間的間隙大約只有它的一半。0.3 左右偏緊，0.4 常見，0.5 偏鬆。建議先列印一對測試件。",
   "thread.boltClearanceHint": "僅用於裝入不是在此製作的螺帽或螺紋（例如金屬螺帽）的螺栓：螺栓依此值變細（0.3 至 0.4 mm）以留出餘隙。如果在此同時列印螺栓和螺帽，請保持為 0，把餘隙設在螺帽自己的間隙欄裡。",
+  "thread.playUsesUpThread": "此間隙已耗盡螺紋深度（有效嚙合：{overlap}）。螺紋幾乎無法咬合——請減小間隙或選用更深的螺紋。",
   "prop.boltClearance": "用於桿件與螺絲的間隙",
   "prop.axialClearance": "沿軸向（Z）的活動量",
   "prop.headHeight": "頭部高度",

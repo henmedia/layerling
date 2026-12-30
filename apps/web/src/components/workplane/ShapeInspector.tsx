@@ -159,6 +159,8 @@ import {
   threadNaturalHeight,
   threadPitchLimits,
   threadQualityFields,
+  formatThreadPlayWarning,
+  threadProfileDepth,
   threadSettings,
   threadStandardSize,
   threadSizeById,
@@ -355,7 +357,7 @@ import { SURFACE_TEXTURE_SCALE_LIMITS, surfaceTextureSizesOpen, surfaceTextureTa
 import { BARK_STARTS, WOOD_RINGS } from "@/lib/surfaceTextureWood";
 import { hasZoneDeform, offersKeepShapeZone } from "@/lib/keepShapeZone";
 import { laysLooseBricks, looseBrickColors, offersSurfaceTextureMask, SURFACE_TEXTURE_LABELS, surfacePatternColor, surfacePatternLabel, surfacePatternPartWay, shapeUnderSurfaceTexture, surfaceTextureEntry, surfaceTextureLayerPlaced } from "@/lib/surfaceTextureShape";
-import { LIMITS as VASE_LIMITS, MATERIALS as VASE_MATERIALS, floorLayout, isPicturePattern as isVasePicturePattern, isReliefPattern as isVaseReliefPattern, lidSafeZoneTo, type VaseChoiceKey, type VaseNumberKey } from "@/lib/vase/vase-geometry.mjs";
+import { LIMITS as VASE_LIMITS, MATERIALS as VASE_MATERIALS, floorLayout, isPicturePattern as isVasePicturePattern, isReliefPattern as isVaseReliefPattern, lidSafeZoneTo, threadSize as vaseThreadSize, type VaseChoiceKey, type VaseNumberKey } from "@/lib/vase/vase-geometry.mjs";
 import { isComputedPattern } from "@/lib/vase/vase-computed-patterns.mjs";
 import { OWN_TEXT_LENGTH, normalizeOwnPicture } from "@/lib/vase/vase-own-picture.mjs";
 import { VASE_PURPOSE_PROFILES, normalizeVaseSettings, vaseFeetCountPatch, vasePurposeChoice, vaseSettingsInFrame, type VaseSettings } from "@/lib/vaseSettings";
@@ -6939,7 +6941,8 @@ function getShapePropertiesWithAppLimits(
       );
       properties.push(yesNo("lidKnob", "prop.vaseLidKnob"));
     } else if (vase.lidMode !== "keiner") {
-      properties.push(part(range("lidClearance", "prop.vaseLidClearance", 0.05)), part(range("lidThickness", "prop.vaseLidThickness", 0.1)), part(range("lidDepth", "prop.vaseLidDepth", 0.5)));
+      const screwLidWarning = vase.lidMode === "schraube" ? formatThreadPlayWarning(vaseThreadSize(vase).depth, vase.lidClearance, workspace) : undefined;
+      properties.push(part({ ...range("lidClearance", "prop.vaseLidClearance", 0.05), ...(screwLidWarning ? { warning: screwLidWarning } : {}) }), part(range("lidThickness", "prop.vaseLidThickness", 0.1)), part(range("lidDepth", "prop.vaseLidDepth", 0.5)));
       if (vase.lidMode === "schraube") properties.push(part(range("threadPitch", "prop.vaseThreadPitch", 0.1)), yesNo("lidGrip", "prop.vaseLidGrip"));
     }
     properties.push(part(range("fitClearance", "prop.vaseFitClearance", 0.05, "vase.fitHint")));
@@ -10133,6 +10136,11 @@ function getShapePropertiesWithAppLimits(
         },
       );
     }
+    const threadPlayWarning = formatThreadPlayWarning(
+      threadProfileDepth(settings),
+      (settings.role === "bore" || settings.role === "nut" ? settings.clearance : settings.boltClearance) / 2,
+      workspace,
+    );
     if (settings.role === "bore" || settings.role === "nut") {
       properties.push({
         id: "clearance",
@@ -10143,6 +10151,7 @@ function getShapePropertiesWithAppLimits(
         max: threadClearanceLimit(settings),
         step: 0.05,
         hint: t("thread.clearanceHint"),
+        ...(threadPlayWarning ? { warning: threadPlayWarning } : {}),
         onChange: (clearance) => applyThread({ clearance }),
       });
       // The play along the axis (#256): the tooth of the part gets thinner, the diameter stays.
@@ -10167,6 +10176,7 @@ function getShapePropertiesWithAppLimits(
         max: MAX_THREAD_BOLT_CLEARANCE,
         step: 0.05,
         hint: t("thread.boltClearanceHint"),
+        ...(threadPlayWarning ? { warning: threadPlayWarning } : {}),
         onChange: (boltClearance) => applyThread({ boltClearance }),
       });
     }

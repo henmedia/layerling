@@ -5799,6 +5799,7 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "thread.axialClearanceHint": "Boşluğun üstüne, diş boyunca mm cinsinden ekstra oynama: çap aynı kalırken somunun her dişi bu kadar incelir. Yanlara sallanmayan, rahat dönen bir diş için: boşluğu 0,2 ile 0,3 civarında tutun ve burayı 0,2 yapın. 0'da oynama sadece boşluktan gelir, bu da yanakları sadece yarısı kadar açar.",
   "thread.clearanceHint": "Tüm çap boyunca ekstra pay. Basılmış bir diş düşündüğünüzden fazlasına ihtiyaç duyar: yanaklar arasındaki aralık bunun sadece yarısı kadardır. 0,3 civarı sıkı, 0,4 normal, 0,5 gevşek. Önce bir test çifti basın.",
   "thread.boltClearanceHint": "Yalnızca burada yapmadığınız bir somuna veya dişe giren cıvata için, örneğin metal somun: cıvata bu kadar inceltilir (0,3 ila 0,4 mm), böylece boşluk kalır. Cıvatayı ve somununu burada basıyorsanız 0'da bırakın ve boşluğu somuna, kendi boşluk alanında verin.",
+  "thread.playUsesUpThread": "Bu boşluk diş derinliğini tüketiyor (etkin örtüşme: {overlap}). Dişler neredeyse hiç tutmayacak — daha az boşluk veya daha derin bir diş seç.",
   "prop.boltClearance": "Çubuk ve vidalar için boşluk",
   "prop.axialClearance": "Eksen boyunca oynama (Z)",
   "prop.headHeight": "Baş yüksekliği",

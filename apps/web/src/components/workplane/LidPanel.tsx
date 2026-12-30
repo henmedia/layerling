@@ -15,6 +15,7 @@ import { IconOptionSelector } from "@/components/workplane/IconOptionSelector";
 import { LidLatchPicture } from "@/components/workplane/LidLatchPictures";
 import { EdgeModifierSlider } from "@/components/workplane/EdgeModifierPanel";
 import { MAX_TEXT_SPACING, MIN_TEXT_SPACING } from "@/lib/textGeometry";
+import { formatThreadPlayWarning } from "@/lib/threadGeometry";
 import { lidTurnsWithHinge } from "@/lib/lidGroup";
 import {
   LID_FITS,
@@ -282,6 +283,9 @@ export function LidPanel({
   // A standard's thread sets its own pitch and turns: their sliders give way to what the standard is and what it takes.
   const neckStandard = screw && settings.threadStandard !== "own" ? settings.threadStandard : null;
   const standard = neckStandard ? lidStandardThread(neckStandard) : null;
+  const threadPlayWarning = (screw || screwIn)
+    ? formatThreadPlayWarning(standard ? (standard.major - standard.clear) / 2 : thread.depth, settings.gap, lenWs)
+    : undefined;
   // A flip-top's flap and hinge need a plate thick enough for them: thinner, it says how thick.
   const flipTopFits = lidFlipTopFits(settings);
   const flipTopNeeds = flipTopThickness(settings);
@@ -445,6 +449,7 @@ export function LidPanel({
           onChange={(value) => onChange({ gap: value })}
         />
         {fromPrinterPlay("lid.gap", settings.gap, printerPlay) ? <span className="shell-openings-summary">{t("printerPlay.fromFitTest")}</span> : null}
+        {threadPlayWarning ? <span className="shell-openings-summary property-hint property-warning" role="status" data-testid="lid-thread-play-warning">{threadPlayWarning}</span> : null}
         {/* A screw lid's rim, and a screw-in lid's plug, reach down as far as their thread goes: the pitch times the turns. */}
         {(screw && !standard) || screwIn ? (<>
           <EdgeModifierSlider

@@ -5816,6 +5816,7 @@ export const MESSAGES_EN = {
   "thread.axialClearanceHint": "Extra play along the thread, in mm, on top of the clearance: each tooth of the nut gets this much thinner while the diameter stays. For a loose-turning thread that does not rattle sideways: keep the clearance around 0.2 to 0.3 and set 0.2 here. At 0 the play comes from the clearance alone, which opens the flanks only about half as much.",
   "thread.clearanceHint": "The extra room across the whole diameter. A printed thread needs more than you would think: the gap between the flanks is only about half of it. Around 0.3 is tight, 0.4 usual, 0.5 loose. Print a test pair first.",
   "thread.boltClearanceHint": "Only for a bolt that goes into a nut or thread you did not make here, such as a metal nut: the bolt gets this much thinner (0.3 to 0.4 mm) to leave room. If you print the bolt and its nut here, leave this at 0 and give the room to the nut, in its own clearance field.",
+  "thread.playUsesUpThread": "This play uses up the thread depth (effective overlap: {overlap}). The threads will hardly hold — use less play or a deeper thread.",
   "prop.boltClearance": "Clearance for rods and screws",
   "prop.axialClearance": "Play along the axis (Z)",
   "prop.headHeight": "Head height",

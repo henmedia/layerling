@@ -5799,6 +5799,7 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "thread.axialClearanceHint": "Kelegaan tambahan sepanjang ulir, dalam mm, selain kelegaan biasa: setiap gigi nat menjadi lebih nipis sebanyak nilai ini, sementara diameter kekal. Untuk ulir yang berputar longgar tanpa bergoyang ke sisi, kekalkan kelegaan sekitar 0.2 hingga 0.3 dan tetapkan 0.2 di sini. Pada nilai 0, kelonggaran hanya datang daripada kelegaan biasa, yang membuka sisi ulir kira-kira separuh sahaja.",
   "thread.clearanceHint": "Ruang tambahan merentasi keseluruhan diameter. Ulir cetakan memerlukan ruang lebih besar daripada jangkaan: celah antara sisi ulir hanya kira-kira separuh daripada nilai ini. Sekitar 0.3 ketat, 0.4 biasa, 0.5 longgar. Cetak pasangan ujian terlebih dahulu.",
   "thread.boltClearanceHint": "Hanya untuk bolt yang masuk ke dalam nat atau ulir yang tidak anda buat di sini, contohnya nat logam: bolt menjadi lebih nipis sebanyak ini (0.3 hingga 0.4 mm) untuk memberi ruang. Jika anda mencetak bolt dan natnya di sini, biarkan 0 dan beri ruang kepada nat, dalam medan kelegaannya sendiri.",
+  "thread.playUsesUpThread": "Kelegaan ini menghabiskan kedalaman benang (pertindihan berkesan: {overlap}). Benang hampir tidak akan mencengkam — kurangkan kelegaan atau pilih benang yang lebih dalam.",
   "prop.boltClearance": "Kelegaan untuk rod dan skru",
   "prop.axialClearance": "Kelonggaran sepanjang paksi (Z)",
   "prop.headHeight": "Ketinggian kepala",

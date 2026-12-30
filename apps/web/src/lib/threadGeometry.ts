@@ -1,7 +1,9 @@
 import * as THREE from "three";
 import { toCreasedNormals } from "@/lib/creasedNormals";
 import { shaftBoreRing, type ShaftBore } from "@/lib/shaftBore";
-import type { ThreadDrive, ThreadHand, ThreadHead, ThreadProfile, ThreadRole } from "@/types/layerling";
+import type { MeasurementAccuracy, ThreadDrive, ThreadHand, ThreadHead, ThreadProfile, ThreadRole, WorkplaneWorkspaceSettings } from "@/types/layerling";
+import { t } from "@/lib/i18n";
+import { formatLengthWithUnit } from "@/lib/measurementUnits";
 import { isThreadProfile } from "@/lib/threadProfiles";
 import { KNOB_LOBES, KNOB_SCALLOP_CENTER, KNOB_SCALLOP_RADIUS, MAX_KNOB_LOBES, MIN_KNOB_LOBES, MIN_KNOB_SCALLOP_RADIUS, maxKnobScallopShare, knobOutline, outlineAngles, outlineDepth, outlineRadius, tiersFootprint, type ThreadOutline, type ThreadOutlineTier } from "@/lib/threadOutline";
 import type { MessageKey } from "@/lib/messages.en";
@@ -2051,6 +2053,56 @@ export function widenThreadProfile(points: readonly ThreadProfilePoint[], widthU
 /** Tiefe und Punktfolge eines Profils, fuer Tests und Auskunft. */
 export function threadProfileShape(profile: ThreadProfile): Readonly<ThreadProfileSpecification> {
   return threadProfileSpec(profile);
+}
+
+/**
+ * Real radial depth of a thread's teeth from its active profile, in mm: custom/bottle/NPT profiles keep
+ * their normalized `depth`; standard profiles scale their profile's `depthPerPitch` by `pitch`.
+ */
+export function threadProfileDepth(settings: Pick<ThreadSettings, "profile" | "pitch" | "depth">): number {
+  if (settings.profile === "custom") return settings.depth;
+  return settings.pitch * threadProfileSpec(settings.profile).depthPerPitch;
+}
+
+/** Share of radial thread depth eaten by play from which the hint warns (covers play >= depth and M2 at preset 0.4). */
+export const THREAD_PLAY_WARN_SHARE = 0.85;
+
+/**
+ * Effective radial overlap left between mating threads, in mm, and whether radial play uses up the thread.
+ * Inform-only: never clamps or alters any value.
+ */
+export function threadPlayOverlap(depthMm: number, radialPlayMm: number): { depth: number; radialPlay: number; overlap: number; low: boolean } {
+  const depth = Math.max(0, depthMm);
+  const radialPlay = Math.max(0, radialPlayMm);
+  const overlap = Math.max(0, depth - radialPlay);
+  const low = depth > 0 && radialPlay > 0 && radialPlay >= depth * THREAD_PLAY_WARN_SHARE - 1e-9;
+  return { depth, radialPlay, overlap, low };
+}
+
+/** Effective radial overlap for a normalized thread shape's active play field (clearance for nut/bore, boltClearance for screw/rod). */
+export function threadSettingsPlayOverlap(settings: Pick<ThreadSettings, "role" | "profile" | "pitch" | "depth" | "clearance" | "boltClearance">) {
+  const radialPlay = (settings.role === "nut" || settings.role === "bore" ? settings.clearance : settings.boltClearance) / 2;
+  return threadPlayOverlap(threadProfileDepth(settings), radialPlay);
+}
+
+type ThreadPlayWorkspace = Pick<WorkplaneWorkspaceSettings, "units" | "scale" | "accuracy"> & {
+  inchFormat?: WorkplaneWorkspaceSettings["inchFormat"];
+};
+
+/** Translated hint when radial play uses up a thread's depth, stating effective overlap in the workspace's unit; undefined otherwise. */
+export function formatThreadPlayWarning(depthMm: number, radialPlayMm: number, workspace: ThreadPlayWorkspace): string | undefined {
+  const check = threadPlayOverlap(depthMm, radialPlayMm);
+  if (!check.low) return undefined;
+  const accuracy = Math.max(workspace.accuracy, 2) as MeasurementAccuracy;
+  const overlap = formatLengthWithUnit(check.overlap, { ...workspace, accuracy });
+  return t("thread.playUsesUpThread", { overlap });
+}
+
+/** Translated hint for a thread shape when its active play setting uses up its real profile depth; undefined otherwise. */
+export function threadShapePlayWarning(shape: ThreadShapeFields, workspace: ThreadPlayWorkspace): string | undefined {
+  const settings = threadSettings(shape);
+  const radialPlay = (settings.role === "nut" || settings.role === "bore" ? settings.clearance : settings.boltClearance) / 2;
+  return formatThreadPlayWarning(threadProfileDepth(settings), radialPlay, workspace);
 }
 
 /** Die Kennzahlen des Whitworth-Profils, in Steigungen. */
