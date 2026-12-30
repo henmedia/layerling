@@ -41,7 +41,7 @@ import { shapesOfSameColor } from "@/lib/selectSameColor";
 import { useLanguage } from "@/lib/useLanguage";
 import { normalizeLoftMiddles, type LoftMeasures } from "@/lib/loftGeometry";
 import { loneMeasured, measuredOf } from "@/lib/hiddenSelection";
-import { eggHasOpenWall } from "@/lib/eggPlan";
+import { eggHasOpenWall, validateEggOpenWallMcpParams } from "@/lib/eggPlan";
 import { hingePartScope, hingeWorldParts } from "@/lib/hingeParts";
 import { copyViaSelectionField, decodeClipboardPayload, encodeClipboardPayload, LOCAL_CLIPBOARD_LIMIT, newestClipboard, type ClipboardPayload } from "@/lib/clipboardPayload";
 import { bentTubeNaturalDimensions, normalizedBentTubeFields } from "@/lib/bentTubeGeometry";
@@ -481,7 +481,7 @@ import { GRATING_PLATFORM_KEYS } from "@/lib/gratingPlatform";
 import { gratingPlatformUpdatePatch } from "@/lib/gratingPlatformEdit";
 import { LATTICE_TOWER_KEYS } from "@/lib/latticeTower";
 import { latticeTowerUpdatePatch } from "@/lib/latticeTowerEdit";
-import { PANEL_SCALE_KEYS } from "@/lib/panelScale";
+import { PANEL_SCALE_KEYS, validatePanelScaleMcpParams } from "@/lib/panelScale";
 import { panelScaleCompanionHole, panelScaleUpdatePatch } from "@/lib/panelScaleEdit";
 import { numberedOnFormerArchPart } from "@/lib/archPartEdgeNumbers";
 import { archPartPieceCount, archPartPieces } from "@/lib/archPartShape";
@@ -26165,6 +26165,8 @@ export function LayerlingEditor({
         if (kind === "turningKnob") validateTurningKnobMcpParams(params);
         if (kind === "shelfConnector") validateShelfConnectorMcpParams(params);
         if (kind === "pipeFitting") validatePipeFittingMcpParams(params);
+        if (kind === "panelScale") validatePanelScaleMcpParams(params);
+        if (kind === "egg") validateEggOpenWallMcpParams(params);
         if (kind === "tube" || kind === "ring" || kind === "bentTube") validateBellEndMcpParams(params);
         if (kind === "pipeClamp") validatePipeClampMcpParams(params);
         if (kind === "sketch") {
@@ -26203,7 +26205,11 @@ export function LayerlingEditor({
         } else if (asset) {
           // Eine Normgroesse beim Namen wird zuerst zu Durchmesser, Steigung
           // und Profil - danach geht alles den gewohnten Weg.
-          const shapeParams = asset.kind === "thread" ? mcpThreadSizeParams(params, DEFAULT_THREAD_PROFILE) : params;
+          const shapeParams = asset.kind === "thread"
+            ? mcpThreadSizeParams(params, DEFAULT_THREAD_PROFILE)
+            : asset.kind === "egg" && params.eggOpenWall === true && params.eggPointedCeiling === undefined
+              ? { ...params, eggPointedCeiling: false }
+              : params;
           // Welche Formen es gibt, sagt der Katalog - dieselbe Quelle wie das
           // Formenmenue. Eine eigene Aufzaehlung hier waere nur die naechste
           // Stelle, an der eine neue Form vergessen wird. Fehlende Werte fuellt
@@ -26685,6 +26691,8 @@ export function LayerlingEditor({
           throw new Error("This port opening is grouped with its screw holes: ungroup it first (ungroup_objects), then change portClearance or portProfile on the opening.");
         }
         if (target.kind === "pipeClamp") validatePipeClampMcpParams(params);
+        if (target.kind === "panelScale") validatePanelScaleMcpParams(params, target.panelScaleType);
+        if (target.kind === "egg") validateEggOpenWallMcpParams(params, target.eggParts);
         const settings = mcpShapeCustomization(target.kind, shapeParams);
         (Object.keys(settings) as (keyof ShapeCustomization)[]).forEach((key) => {
           const value = settings[key];

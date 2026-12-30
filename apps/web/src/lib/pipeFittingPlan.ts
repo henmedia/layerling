@@ -917,7 +917,10 @@ export function pipeFittingMcpUpdatePatch(
   params: Record<string, unknown>,
 ): Partial<WorkplaneShape> {
   if (isBakedPipeFitting(target)) return patch;
-  validatePipeFittingMcpParams(params);
+  validatePipeFittingMcpParams(params, {
+    type: normalizePipeFittingType(target.pipeFittingType),
+    curvedBranch: Boolean(target.pipeFittingCurvedBranch),
+  });
   const basePatch: Partial<WorkplaneShape> = { ...patch };
 
   const hasBoxWidth = typeof patch.width === "number" && Number.isFinite(patch.width);

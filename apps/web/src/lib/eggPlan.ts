@@ -247,6 +247,41 @@ export const eggIsTurned = (fields: Pick<EggFields, "eggParts">) => normalizeEgg
 export const eggHasHalves = (fields: Pick<EggFields, "eggParts">) => !eggIsTurned(fields) && normalizeEggParts(fields.eggParts) !== "crack";
 /** Whether the egg has an active open Voronoi wall (only on hollow halves and broken shells). */
 export const eggHasOpenWall = (fields: Pick<EggFields, "eggParts" | "eggOpenWall">) => eggHasHalves(fields) && normalizeEggOpenWall(fields.eggOpenWall);
+
+/** Validates eggParts and eggOpenWall* parameters passed through the AI bridge (MCP), refusing unsupported modes or out-of-range values. */
+export function validateEggOpenWallMcpParams(params: Record<string, unknown>, currentParts?: EggParts): void {
+  if (params.eggParts !== undefined && !isEggParts(params.eggParts)) {
+    throw new Error(`eggParts must be one of ${EGG_PARTS.join(", ")}`);
+  }
+  if (params.eggOpenWall !== undefined && typeof params.eggOpenWall !== "boolean") {
+    throw new Error("eggOpenWall must be true or false");
+  }
+  if (params.eggOpenWallSupportFree !== undefined && typeof params.eggOpenWallSupportFree !== "boolean") {
+    throw new Error("eggOpenWallSupportFree must be true or false");
+  }
+  const parts: EggParts = isEggParts(params.eggParts) ? params.eggParts : normalizeEggParts(currentParts);
+  if (params.eggOpenWall === true && !eggHasHalves({ eggParts: parts })) {
+    throw new Error(`eggOpenWall is not available on "${parts}" eggs: use hollow halves or shells (screw, slip, click, hinge, broken)`);
+  }
+  if (params.eggOpenWallCell !== undefined) {
+    if (typeof params.eggOpenWallCell !== "number" || !Number.isFinite(params.eggOpenWallCell)
+      || params.eggOpenWallCell < EGG_OPEN_WALL_MIN_CELL || params.eggOpenWallCell > EGG_OPEN_WALL_MAX_CELL) {
+      throw new Error(`eggOpenWallCell must be between ${EGG_OPEN_WALL_MIN_CELL} and ${EGG_OPEN_WALL_MAX_CELL} mm`);
+    }
+  }
+  if (params.eggOpenWallWeb !== undefined) {
+    if (typeof params.eggOpenWallWeb !== "number" || !Number.isFinite(params.eggOpenWallWeb)
+      || params.eggOpenWallWeb < EGG_OPEN_WALL_MIN_WEB || params.eggOpenWallWeb > EGG_OPEN_WALL_MAX_WEB) {
+      throw new Error(`eggOpenWallWeb must be between ${EGG_OPEN_WALL_MIN_WEB} and ${EGG_OPEN_WALL_MAX_WEB} mm`);
+    }
+  }
+  if (params.eggOpenWallSeed !== undefined) {
+    if (typeof params.eggOpenWallSeed !== "number" || !Number.isInteger(params.eggOpenWallSeed)
+      || params.eggOpenWallSeed < 1 || params.eggOpenWallSeed > EGG_OPEN_WALL_MAX_SEED) {
+      throw new Error(`eggOpenWallSeed must be an integer between 1 and ${EGG_OPEN_WALL_MAX_SEED}`);
+    }
+  }
+}
 /** Whether the egg's halves close with a neck, which needs room; two broken shells have none. */
 const hasJoint = (parts: EggParts): parts is EggJoint["kind"] => parts === "screw" || parts === "slip" || clicks(parts);
 /** Whether a ridge on the neck snaps into a groove: all round, or at the front of an egg with a hinge. */

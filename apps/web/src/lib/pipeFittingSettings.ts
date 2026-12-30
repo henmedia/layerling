@@ -138,8 +138,11 @@ export function pipeFittingAngleBounds(
   return { min: PIPE_FITTING_ELBOW_MIN_ANGLE, max: PIPE_FITTING_ELBOW_MAX_ANGLE, fallback: DEFAULT_PIPE_FITTING_ELBOW_ANGLE };
 }
 
-/** Validates enum parameters passed through the AI bridge (MCP), refusing unknown names. */
-export function validatePipeFittingMcpParams(params: Record<string, unknown>): void {
+/** Validates parameters passed through the AI bridge (MCP), refusing unknown names, contradictory modes, or out-of-range angles/lengths. */
+export function validatePipeFittingMcpParams(
+  params: Record<string, unknown>,
+  current?: { type?: PipeFittingType; curvedBranch?: boolean },
+): void {
   if (params.pipeFittingType !== undefined && !isPipeFittingType(params.pipeFittingType)) {
     throw new Error(`pipeFittingType must be one of ${PIPE_FITTING_TYPES.join(", ")}`);
   }
@@ -149,6 +152,41 @@ export function validatePipeFittingMcpParams(params: Record<string, unknown>): v
   for (const key of ["pipeFittingEndAConnection", "pipeFittingEndBConnection", "pipeFittingEndCConnection"] as const) {
     if (params[key] !== undefined && !isPipeFittingConnection(params[key])) {
       throw new Error(`${key} must be one of ${PIPE_FITTING_CONNECTIONS.join(", ")}`);
+    }
+  }
+  const type: PipeFittingType = isPipeFittingType(params.pipeFittingType)
+    ? params.pipeFittingType
+    : current?.type ?? DEFAULT_PIPE_FITTING_TYPE;
+  const curvedBranch = params.pipeFittingCurvedBranch !== undefined
+    ? params.pipeFittingCurvedBranch === true
+    : pipeFittingHasBranch(type) && Boolean(current?.curvedBranch);
+  if (params.pipeFittingCurvedBranch === true && !pipeFittingHasBranch(type)) {
+    throw new Error("pipeFittingCurvedBranch is only available on tee and wye fittings");
+  }
+  if (params.pipeFittingMiddleLength !== undefined) {
+    if (typeof params.pipeFittingMiddleLength !== "number" || !Number.isFinite(params.pipeFittingMiddleLength)) {
+      throw new Error(`pipeFittingMiddleLength must be a number between ${PIPE_FITTING_MIN_MIDDLE_LENGTH} and ${PIPE_FITTING_MAX_MIDDLE_LENGTH}`);
+    }
+    if (params.pipeFittingMiddleLength < PIPE_FITTING_MIN_MIDDLE_LENGTH || params.pipeFittingMiddleLength > PIPE_FITTING_MAX_MIDDLE_LENGTH) {
+      throw new Error(`pipeFittingMiddleLength must be between ${PIPE_FITTING_MIN_MIDDLE_LENGTH} and ${PIPE_FITTING_MAX_MIDDLE_LENGTH} mm`);
+    }
+    if (type !== "coupler" && params.pipeFittingMiddleLength > 0) {
+      throw new Error("pipeFittingMiddleLength is only available on coupler fittings");
+    }
+  }
+  if (params.pipeFittingAngle !== undefined) {
+    if (typeof params.pipeFittingAngle !== "number" || !Number.isFinite(params.pipeFittingAngle)) {
+      throw new Error("pipeFittingAngle must be a finite number");
+    }
+    if (type === "coupler") {
+      throw new Error("pipeFittingAngle is not used on coupler fittings");
+    }
+    const bounds = pipeFittingAngleBounds(type, curvedBranch);
+    if (params.pipeFittingAngle < bounds.min || params.pipeFittingAngle > bounds.max) {
+      if (type === "tee") {
+        throw new Error("pipeFittingAngle on a tee fitting is fixed at 90 degrees");
+      }
+      throw new Error(`pipeFittingAngle for ${curvedBranch && type === "wye" ? "curved wye" : type} must be between ${bounds.min} and ${bounds.max} degrees`);
     }
   }
 }

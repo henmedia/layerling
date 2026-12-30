@@ -8,6 +8,7 @@ import { normalizeShapedFullness, normalizeShapedRim, normalizeShapedSide, norma
 import { TURNING_KNOB_KEYS, turningKnobFieldsOf, turningKnobPlan } from "@/lib/turningKnob";
 import { SHELF_CONNECTOR_KEYS, shelfConnectorFieldsOf, shelfConnectorPlan } from "@/lib/shelfConnector";
 import { PIPE_FITTING_KEYS, pipeFittingFieldsOf, pipeFittingHasBranch, pipeFittingPlan } from "@/lib/pipeFittingPlan";
+import { PANEL_SCALE_KEYS, panelScaleDialShowsNumbers, panelScaleLinearNumberSide, panelScaleSettings } from "@/lib/panelScale";
 import { bentTubeBellPlanFromSettings, tubeBellPlan } from "@/lib/tubeBell";
 import { bentTubeSettings } from "@/lib/bentTubeGeometry";
 import { CUSTOM_THREAD_INSERT } from "@/lib/threadInsert";
@@ -187,6 +188,11 @@ function mcpShapeSettings(shape: WorkplaneShape): Record<string, string | number
   if (shape.kind === "pipeFitting" && !shape.importedMesh && !shape.groupedShapes?.length) {
     for (const key of PIPE_FITTING_KEYS) delete settings[key];
     Object.assign(settings, mcpPipeFittingSettings(shape));
+  }
+  // A panel scale reports only active resolved values for its dial or linear mode, matching ShapeInspector.
+  if (shape.kind === "panelScale" && !shape.importedMesh && !shape.groupedShapes?.length) {
+    for (const key of PANEL_SCALE_KEYS) delete settings[key];
+    Object.assign(settings, mcpPanelScaleSettings(shape));
   }
   // Tube and Bent Tube report active resolved bell end settings (matching ShapeInspector).
   if ((shape.kind === "tube" || shape.kind === "ring") && !shape.importedMesh && !shape.groupedShapes?.length) {
@@ -703,4 +709,26 @@ function mcpPipeFittingSettings(shape: WorkplaneShape): Record<string, string | 
     out.pipeFittingEndCLength = plan.ends.c.length;
   }
   return out;
+}
+
+/** The panel scale's active values as built (panelScaleSettings), matching ShapeInspector. */
+function mcpPanelScaleSettings(shape: WorkplaneShape): Record<string, string | number | boolean> {
+  const s = panelScaleSettings(shape);
+  const isDial = s.panelScaleType === "dial";
+  return {
+    panelScaleType: s.panelScaleType,
+    ...(isDial
+      ? { panelScaleDiameter: s.panelScaleDiameter, panelScaleAngle: s.panelScaleAngle, panelScaleArc: s.panelScaleArc }
+      : { panelScaleLength: s.panelScaleLength }),
+    panelScaleFrom: s.panelScaleFrom,
+    panelScaleTo: s.panelScaleTo,
+    panelScaleSteps: s.panelScaleSteps,
+    panelScaleMinor: s.panelScaleMinor,
+    panelScaleTickLength: s.panelScaleTickLength,
+    panelScaleTickWidth: s.panelScaleTickWidth,
+    panelScaleTextSize: s.panelScaleTextSize,
+    panelScaleNumbers: isDial
+      ? (panelScaleDialShowsNumbers(s.panelScaleNumbers) ? "outside" : "none")
+      : panelScaleLinearNumberSide(s.panelScaleNumbers),
+  };
 }

@@ -172,6 +172,42 @@ export function panelScaleSettings(fields: PanelScaleFields): PanelScaleSettings
   ) as PanelScaleSettings;
 }
 
+/** Validates panelScale parameters passed through the AI bridge (MCP), refusing unknown choices, out-of-range numbers or contradictory mode options. */
+export function validatePanelScaleMcpParams(params: Record<string, unknown>, currentType?: PanelScaleType): void {
+  if (params.panelScaleType !== undefined && !(PANEL_SCALE_TYPES as readonly unknown[]).includes(params.panelScaleType)) {
+    throw new Error(`panelScaleType must be one of ${PANEL_SCALE_TYPES.join(", ")}`);
+  }
+  if (params.panelScaleNumbers !== undefined && !(PANEL_SCALE_NUMBER_MODES as readonly unknown[]).includes(params.panelScaleNumbers)) {
+    throw new Error(`panelScaleNumbers must be one of ${PANEL_SCALE_NUMBER_MODES.join(", ")}`);
+  }
+  if (params.panelScaleArc !== undefined && typeof params.panelScaleArc !== "boolean") {
+    throw new Error("panelScaleArc must be true or false");
+  }
+  const type: PanelScaleType = (PANEL_SCALE_TYPES as readonly unknown[]).includes(params.panelScaleType)
+    ? (params.panelScaleType as PanelScaleType)
+    : currentType ?? PANEL_SCALE_DEFAULTS.panelScaleType;
+  if (type === "linear" && params.panelScaleArc === true) {
+    throw new Error("panelScaleArc is only available on dial panel scales");
+  }
+  if (type === "dial" && (params.panelScaleNumbers === "left" || params.panelScaleNumbers === "right")) {
+    throw new Error("panelScaleNumbers on a dial panel scale must be outside or none");
+  }
+  for (const key of Object.keys(PANEL_SCALE_LIMITS) as PanelScaleNumberKey[]) {
+    const value = params[key];
+    if (value === undefined) continue;
+    const { min, max } = PANEL_SCALE_LIMITS[key];
+    if (typeof value !== "number" || !Number.isFinite(value)) {
+      throw new Error(`${key} must be a number between ${min} and ${max}`);
+    }
+    if (INTEGER_KEYS.has(key) && !Number.isInteger(value)) {
+      throw new Error(`${key} must be an integer between ${min} and ${max}`);
+    }
+    if (value < min || value > max) {
+      throw new Error(`${key} must be between ${min} and ${max}`);
+    }
+  }
+}
+
 /** Whether numbers are shown for a dial scale. */
 export function panelScaleDialShowsNumbers(numbers: PanelScaleNumbers): boolean {
   return numbers !== "none";

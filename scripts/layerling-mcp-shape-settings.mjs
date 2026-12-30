@@ -735,6 +735,8 @@ export const kindNotes = {
   pipeFitting: "Pipe fitting (types: elbow, coupler, tee, wye) with socket or spigot ends. Configure angle, bend radius, curved branch, middle length (coupler), wall thickness and clearance, and per end the connection, diameter and length, via its settings.",
   latticeTower: "Antenna mast parts (`towerPart`: section, top, basePlate, topPlate). Place stacked parts at the same x and z, each at the elevation of the leg ends below.",
   gemstone: "Six classic cuts (round, emerald, princess, pear, marquise, cabochon) standing upright from y = 0 to height. gemFlatBack is on by default (flat underside at the girdle for glueing/printing without supports; turn off for a pointed pavilion).",
+  panelScale: "Graduated ticks and upright numbers for front panels (`panelScaleType`: dial around a rotary knob, or linear beside a slider/fader) with no base plate; set `hole: true` to recess/engrave into a panel.",
+  egg: "Egg in one piece (`whole`, `crack`) or two hollow halves/shells (`screw`, `slip`, `click`, `hinge`, `broken`) laid side by side ready to print. Set `eggOpenWall: true` on hollow halves or broken shells for a see-through Voronoi wall (turns `eggPointedCeiling` off unless set explicitly).",
 };
 
 const topicsOf = (key) => Object.entries(gridfinityTopicPatterns).filter(([, pattern]) => pattern.test(key)).map(([topic]) => topic);
