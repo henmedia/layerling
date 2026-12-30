@@ -1341,15 +1341,18 @@ export function WorkspaceSettingsModal({
   };
   // Track inputs that were actually edited during focus so focusing and blurring untouched fields never rounds or mutates settings.
   const editedInputsRef = useRef(new WeakSet<HTMLInputElement>());
+  const openedTextsRef = useRef(new WeakMap<HTMLInputElement, string>());
   const focusTracked = (input: HTMLInputElement, select = true) => {
     editedInputsRef.current.delete(input);
+    openedTextsRef.current.set(input, input.value);
     if (select) selectWholeValue(input);
   };
   const markEdited = (input: HTMLInputElement) => {
     editedInputsRef.current.add(input);
   };
   const consumeEdited = (input: HTMLInputElement) => {
-    const edited = editedInputsRef.current.has(input);
+    // Filled in without an input event, the text itself tells.
+    const edited = editedInputsRef.current.has(input) || input.value !== (openedTextsRef.current.get(input) ?? input.value);
     editedInputsRef.current.delete(input);
     return edited;
   };
