@@ -41,6 +41,7 @@ import { shapesOfSameColor } from "@/lib/selectSameColor";
 import { useLanguage } from "@/lib/useLanguage";
 import { normalizeLoftMiddles, type LoftMeasures } from "@/lib/loftGeometry";
 import { loneMeasured, measuredOf } from "@/lib/hiddenSelection";
+import { eggHasOpenWall } from "@/lib/eggPlan";
 import { hingePartScope, hingeWorldParts } from "@/lib/hingeParts";
 import { copyViaSelectionField, decodeClipboardPayload, encodeClipboardPayload, LOCAL_CLIPBOARD_LIMIT, newestClipboard, type ClipboardPayload } from "@/lib/clipboardPayload";
 import { bentTubeNaturalDimensions, normalizedBentTubeFields } from "@/lib/bentTubeGeometry";
@@ -3165,8 +3166,8 @@ const builtPartCounts: Array<{ shape: WorkplaneShape; count: number; fontState: 
 
 export function builtPartFontState(shape: WorkplaneShape) {
   if (shape.kind === "text") return `${fontChangeCount()}:${loadedManifoldRuntime() ? 1 : 0}`;
-  // A hinged egg is six loose pieces until the kernel joins them to its halves (Discussion #3161).
-  return shape.kind === "pictureFrame" || (shape.kind === "egg" && shape.eggParts === "hinge") ? `${loadedManifoldRuntime() ? 1 : 0}` : "";
+  // A hinged egg is six loose pieces and an open-wall egg is closed until the kernel builds them (Discussion #3161).
+  return shape.kind === "pictureFrame" || (shape.kind === "egg" && (shape.eggParts === "hinge" || eggHasOpenWall(shape))) ? `${loadedManifoldRuntime() ? 1 : 0}` : "";
 }
 
 /** Stand-ins for "no edges", the same arrays at every render, so the workplane does not draw the edge lines again for nothing. */

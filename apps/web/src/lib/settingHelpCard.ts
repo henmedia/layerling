@@ -39,6 +39,7 @@ export const SETTING_PICTURE_IDS = [
   "slope-angle",
   "torus-hollow",
   "knurl-chamfer",
+  "egg-open-wall",
 ] as const;
 
 export type SettingPictureId = (typeof SETTING_PICTURE_IDS)[number];
@@ -107,6 +108,7 @@ export const PROPERTY_PICTURE: Partial<Record<string, SettingPictureId>> = {
   wedgeAngle: "slope-angle",
   torusHollow: "torus-hollow",
   knurlChamfer: "knurl-chamfer",
+  eggOpenWall: "egg-open-wall",
 };
 
 export function settingPictureFor(propertyId: string | undefined): SettingPictureId | undefined {

@@ -98,7 +98,12 @@ function openSidePlane(side: ShellSide, box: Box): [Vec3, number] {
  * kept when no kept seed lies nearer than the least spacing. The seed number decides the throws, so a layout can be had
  * again. Seeds in the rim of an open side are left out, as nothing is cut there.
  */
-export function openWallSeeds(mesh: MeshData, settings: ShellOpenWall, openSides: readonly ShellSide[] = []): OpenWallSeed[] {
+export function openWallSeeds(
+  mesh: MeshData,
+  settings: ShellOpenWall,
+  openSides: readonly ShellSide[] = [],
+  accept?: (point: Vec3, normal: Vec3) => boolean,
+): OpenWallSeed[] {
   const box = meshBox(mesh);
   const areas: number[] = [];
   const normals: Vec3[] = [];
@@ -142,6 +147,7 @@ export function openWallSeeds(mesh: MeshData, settings: ShellOpenWall, openSides
       a[2] + u * (b[2] - a[2]) + v * (c[2] - a[2]),
     ];
     if (rims.some(([normal, offset]) => dot(normal, point) > offset - settings.web - spacing / 2)) continue;
+    if (accept && !accept(point, normals[low])) continue;
     const cx = Math.floor(point[0] / spacing), cy = Math.floor(point[1] / spacing), cz = Math.floor(point[2] / spacing);
     let crowded = false;
     for (let dx = -1; dx <= 1 && !crowded; dx += 1) {
@@ -218,8 +224,8 @@ const UP: Vec3 = [0, 1, 0];
  * the wall, which the peak is measured on, and `wallNormal` the outward normal of the wall at the cell. A wall lying
  * nearly flat has no ceiling over its holes and is left alone.
  */
-export function pointedCellTop(faces: Face[], part: Face[], wallNormal: Vec3): Face[] {
-  const along = cross(UP, wallNormal);
+export function pointedCellTop(faces: Face[], part: Face[], wallNormal: Vec3, up: Vec3 = UP): Face[] {
+  const along = cross(up, wallNormal);
   const run = length(along);
   if (run < 0.25 || faces.length === 0) return faces;
   // The cell as seen face on: across the wall (horizontal) and up along the wall. Up is taken along the wall, not
@@ -273,11 +279,31 @@ function boxFaces(box: Box): Face[] {
   ];
 }
 
+export type OpenWallCellOptions = {
+  /** Extra keep-out planes `[normal, offset]` for this seed (`dot(normal, x) <= offset`). */
+  clipsFor?: (seed: OpenWallSeed) => readonly [Vec3, number][];
+  /** Per-seed outward clip distance past `seed.point` along `seed.normal`; omitted leaves the box bound as is. */
+  outerReach?: number;
+  /** Per-seed depth into the body along `-seed.normal`, measured after neighbour and keep-out clips; returns <= 0 to skip. */
+  depthAt?: (seed: OpenWallSeed, faces: Face[]) => number;
+  /** Print-up direction for `pointedCellTop` at this seed; defaults to world y-up. */
+  upFor?: (seed: OpenWallSeed) => Vec3;
+  /** Optional filter/visitor on the finished convex polyhedron's faces; return false to drop a tiny or invalid cell. */
+  onCell?: (faces: Face[], seed: OpenWallSeed) => boolean;
+};
+
 /**
  * The corners of each cell's block that is to be cut out: the seed's Voronoi cell, cut back by half the web towards each
  * of its nearest seeds, reaching `depth` into the body below the seed and kept clear of the rim of each open side.
  */
-export function openWallCells(seeds: readonly OpenWallSeed[], settings: ShellOpenWall, outer: Box, depth: number, openSides: readonly ShellSide[] = []): Vec3[][] {
+export function openWallCells(
+  seeds: readonly OpenWallSeed[],
+  settings: ShellOpenWall,
+  outer: Box,
+  depth: number,
+  openSides: readonly ShellSide[] = [],
+  options?: OpenWallCellOptions,
+): Vec3[][] {
   const reach = settings.cell * 2;
   const bounds: Box = { min: sub(outer.min, [reach, reach, reach]), max: [outer.max[0] + reach, outer.max[1] + reach, outer.max[2] + reach] };
   const rims = openSides.map((side) => openSidePlane(side, outer));
@@ -319,18 +345,33 @@ export function openWallCells(seeds: readonly OpenWallSeed[], settings: ShellOpe
       if (faces.length === 0) break;
     }
     if (faces.length === 0) continue;
-    // No deeper than through the wall and a little more, so the far side of a small body stays whole.
-    if (length(seed.normal) > 0.5) faces = clipConvex(faces, scaled(seed.normal, -1), dot(scaled(seed.normal, -1), seed.point) + depth);
     for (const [normal, offset] of rims) {
       if (faces.length === 0) break;
       faces = clipConvex(faces, normal, offset - settings.web);
     }
+    if (options?.clipsFor) {
+      for (const [normal, offset] of options.clipsFor(seed)) {
+        if (faces.length === 0) break;
+        faces = clipConvex(faces, normal, offset);
+      }
+    }
+    if (faces.length === 0) continue;
+    if (options?.outerReach !== undefined && length(seed.normal) > 0.5) {
+      faces = clipConvex(faces, seed.normal, dot(seed.normal, seed.point) + options.outerReach);
+      if (faces.length === 0) continue;
+    }
+    const cellDepth = options?.depthAt ? options.depthAt(seed, faces) : depth;
+    if (!(cellDepth > 0)) continue;
+    // No deeper than through the wall and a little more, so the far side of a small body stays whole.
+    if (length(seed.normal) > 0.5) faces = clipConvex(faces, scaled(seed.normal, -1), dot(scaled(seed.normal, -1), seed.point) + cellDepth);
+    if (faces.length === 0) continue;
     if (faces.length > 0 && settings.supportFree && length(seed.normal) > 0.5) {
       // The peak is measured on the part of the block inside the body, not on the part reaching out into the air.
       const inWall = clipConvex(faces, seed.normal, dot(seed.normal, seed.point));
-      faces = pointedCellTop(faces, inWall, seed.normal);
+      faces = pointedCellTop(faces, inWall, seed.normal, options?.upFor ? options.upFor(seed) : UP);
     }
     if (faces.length === 0) continue;
+    if (options?.onCell && !options.onCell(faces, seed)) continue;
     const corners: Vec3[] = [];
     for (const face of faces) for (const p of face) if (!corners.some((q) => length(sub(p, q)) < 1e-7)) corners.push(p);
     if (corners.length >= 4) cells.push(corners);

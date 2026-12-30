@@ -109,4 +109,38 @@ describe("the joint of an egg in the panel", () => {
     act(() => toggle!.click());
     expect(onUpdate.mock.calls[0][0]).toMatchObject({ eggPointedCeiling: false });
   });
+
+  it("shows Open wall only on hollow halves/shells, toggles pointed ceiling off when switched on, and shows note when no cell fits", () => {
+    for (const eggParts of ["whole", "crack"] as const) {
+      expect(render({ eggParts }).label("Open wall")).toBeNull();
+      act(() => root!.unmount());
+      host!.remove();
+    }
+    const { label, onUpdate } = render({ eggParts: "hinge" });
+    expect(label("Open wall")).not.toBeNull();
+    expect(label("Cell size")).toBeNull();
+    const toggle = [...host!.querySelectorAll<HTMLInputElement>('input[type="checkbox"]')].find((el) => el.closest(".property-row, label")?.textContent?.includes("Open wall"));
+    expect(toggle?.checked).toBe(false);
+    act(() => toggle!.click());
+    expect(onUpdate.mock.calls[0][0]).toMatchObject({ eggOpenWall: true, eggPointedCeiling: false });
+    act(() => root!.unmount());
+    host!.remove();
+
+    // When switched on, shows Cell size, Web between the cells, Pattern layout + Another layout button, and Printable without supports.
+    const open = render({ eggParts: "hinge", eggOpenWall: true, eggPointedCeiling: false });
+    expect(open.label("Cell size")).not.toBeNull();
+    expect(open.label("Web between the cells")).not.toBeNull();
+    expect(open.label("Pattern layout")).not.toBeNull();
+    expect(open.label("Printable without supports")).not.toBeNull();
+    const shuffle = host!.querySelector<HTMLButtonElement>('[data-testid="egg-open-wall-shuffle"]');
+    expect(shuffle).not.toBeNull();
+    act(() => shuffle!.click());
+    expect(open.onUpdate.mock.calls[0][0]).toMatchObject({ eggOpenWallSeed: 2 });
+    act(() => root!.unmount());
+    host!.remove();
+
+    // When no cell fits, shows a note right under the switch.
+    render({ eggParts: "hinge", eggWidth: 20, eggHeight: 30, eggOpenWall: true, eggOpenWallCell: 60, eggOpenWallWeb: 15 });
+    expect(host!.textContent).toContain("No Voronoi cell fits");
+  });
 });

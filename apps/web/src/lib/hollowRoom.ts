@@ -101,7 +101,7 @@ export function hasRoomForWalls(shape: WorkplaneShape, least: number, openings: 
 export function hollowedAlreadyRefusal(shape: WorkplaneShape, wall: number, openings: ShellOpenings | undefined): string | null {
   // A hinge's knuckles and a pointed ceiling's wedge are thick enough for a bubble nobody means: the shells are asked without them.
   const shells: WorkplaneShape = isParametricEgg(shape) && eggHasHalves(shape)
-    ? { ...shape, ...(shape.eggParts === "hinge" ? { eggParts: "click" as const, eggNeck: EGG_HINGE_NECK } : {}), eggPointedCeiling: false }
+    ? { ...shape, ...(shape.eggParts === "hinge" ? { eggParts: "click" as const, eggNeck: EGG_HINGE_NECK } : {}), eggPointedCeiling: false, eggOpenWall: false }
     : shape;
   if (isParametricEgg(shape) && eggHasHalves(shape)) return hasRoomForWalls(shells, wall + LEAST_ROOM_IN_EGG, openings) ? null : HALVES_HOLLOW_MESSAGE;
   if (shape.kind === "loft" && !shape.importedMesh && (shape.loftWall ?? 0) > 0) return hasRoomForWalls(shape, wall * (1 - MESH_SHARE), openings) ? null : TOO_THICK_MESSAGE;

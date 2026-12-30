@@ -589,6 +589,9 @@ export const settingScenes = Object.fromEntries([
   settingScene("knurl-chamfer",
     (ctx) => make(ctx, "knurl", { width: 32, depth: 32, height: 28, knurlChamfer: 0 }),
     (ctx, id) => ctx.mcp("update_object", { id, knurlChamfer: 3.5, color: ORANGE }), { frame: 58 }),
+  settingScene("egg-open-wall",
+    (ctx) => make(ctx, "egg", { eggParts: "hinge", eggOpenWall: false }),
+    (ctx, id) => ctx.mcp("update_object", { id, eggOpenWall: true, eggPointedCeiling: false, color: ORANGE }), { face: "front-top", frame: 76 }),
 ]);
 
 Object.assign(toolScenes, diagramScenes);

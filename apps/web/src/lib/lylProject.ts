@@ -3305,11 +3305,13 @@ function validateShapeDefinition(definition: Record<string, unknown>, label: str
   }
   if (kind === "egg") {
     // Lenient on purpose: eggPlan clamps the values itself, and an unknown kind of halves reads as a whole egg; only nonsense is refused.
-    for (const key of ["eggWidth", "eggHeight", "eggWidest", "eggBase", "eggHole", "eggWall", "eggGap", "eggNeck", "eggPitch", "eggBead", "eggTeeth", "eggToothHeight", "eggCrackAt", "eggCrackWidth", "eggCrackDepth"] as const) {
+    for (const key of ["eggWidth", "eggHeight", "eggWidest", "eggBase", "eggHole", "eggWall", "eggGap", "eggNeck", "eggPitch", "eggBead", "eggOpenWallCell", "eggOpenWallWeb", "eggOpenWallSeed", "eggTeeth", "eggToothHeight", "eggCrackAt", "eggCrackWidth", "eggCrackDepth"] as const) {
       if (definition[key] !== undefined && definition[key] !== null) finiteNumber(definition[key], `${label}.${key}`);
     }
     if (definition.eggParts !== undefined && definition.eggParts !== null && typeof definition.eggParts !== "string") throw new Error(`${label}.eggParts must be a name`);
     if (definition.eggPointedCeiling !== undefined && definition.eggPointedCeiling !== null && typeof definition.eggPointedCeiling !== "boolean") throw new Error(`${label}.eggPointedCeiling must be true or false`);
+    if (definition.eggOpenWall !== undefined && definition.eggOpenWall !== null && typeof definition.eggOpenWall !== "boolean") throw new Error(`${label}.eggOpenWall must be true or false`);
+    if (definition.eggOpenWallSupportFree !== undefined && definition.eggOpenWallSupportFree !== null && typeof definition.eggOpenWallSupportFree !== "boolean") throw new Error(`${label}.eggOpenWallSupportFree must be true or false`);
   }
   if (kind === "bearing") {
     for (const key of BEARING_NUMBER_KEYS) {

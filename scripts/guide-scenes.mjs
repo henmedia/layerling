@@ -1385,6 +1385,17 @@ scenes["egg"] = async (ctx) => {
   await quiet(ctx);
   await ctx.shot("egg");
 };
+// A hinged egg with an open Voronoi wall, open halves beside each other, its open-wall settings shown.
+scenes["egg-open-wall"] = async (ctx) => {
+  await freshEditor(ctx);
+  const hinged = await create(ctx, { kind: "egg", x: 0, z: 0, eggParts: "hinge", eggOpenWall: true, eggPointedCeiling: false, color: "#e8b84a" });
+  await ctx.wait(3000);
+  await select(ctx, [hinged]);
+  await frameSelection(ctx);
+  await ctx.reveal(ctx.t("shell.openWall"));
+  await quiet(ctx);
+  await ctx.shot("egg-open-wall");
+};
 // The nine sections of the profile bar in two rows, their front ends to the viewer; the slotted one shows its settings.
 scenes["profile-bar"] = async (ctx) => {
   await freshEditor(ctx);

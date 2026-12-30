@@ -632,7 +632,7 @@ export function cadModifierUserErrorMessage(rawError: string | null | undefined)
   if (rawError.includes("This body cannot be hollowed with any wall thickness")) {
     return t("shell.errorCannotHollow");
   }
-  if (rawError.includes(HALVES_HOLLOW_MESSAGE)) return t("shell.errorHalvesHollow", { field: t("prop.bentTubeWall") });
+  if (rawError.includes(HALVES_HOLLOW_MESSAGE)) return t("shell.errorHalvesHollow", { field: t("prop.bentTubeWall"), openWall: t("shell.openWall") });
   if (rawError.includes("This revolved body is a helix and only a mesh")) {
     return t("edge.errorHelixMesh");
   }

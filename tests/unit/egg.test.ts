@@ -326,7 +326,7 @@ describe("the egg from outside", () => {
     expect(mcpPulleySizePatch(shape, { eggWidth: 50, width: 10 })).toMatchObject({ width: 50, eggWidth: 50 });
     expect(mcpPulleySizePatch(shape, { x: 5 })).toEqual({});
     const mine = Object.entries(settingKinds as Record<string, string[]>).filter(([key]) => key.startsWith("egg"));
-    expect(mine).toHaveLength(17);
+    expect(mine).toHaveLength(22);
     expect(mine.every(([, kinds]) => kinds.join() === "egg")).toBe(true);
   });
 

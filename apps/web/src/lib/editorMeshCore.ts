@@ -77,6 +77,7 @@ import { pipeFittingFieldsOf } from "@/lib/pipeFittingPlan";
 import { createFlaredShapeGeometry } from "@/lib/flaredShapeGeometry";
 import { shapeFlare } from "@/lib/shapeFlare";
 import { createEggGeometry } from "@/lib/eggGeometry";
+import { eggHasOpenWall } from "@/lib/eggPlan";
 import { createHeadGeometry } from "@/lib/headShape";
 import { createTrapezohedronGeometry } from "@/lib/trapezohedronShape";
 import { createScrewBossGeometry } from "@/lib/screwBoss";
@@ -1866,8 +1867,8 @@ function rememberUnplacedMesh(shape: WorkplaneShape, mesh: MeshData, forView: bo
   if (shape.kind === "latticeTower" && !loadedManifoldRuntime()) return;
   // Panel scale (Discussion #2731): needs fonts for numbers and Manifold when the connecting arc is on.
   if (shape.kind === "panelScale" && ((shape.panelScaleArc && !loadedManifoldRuntime()) || (shape.panelScaleNumbers !== "none" && !textFontsLoaded()))) return;
-  // And a hinged egg (Discussion #3161): its knuckles and tab overlap the halves until the kernel joins them.
-  if (shape.kind === "egg" && shape.eggParts === "hinge" && !loadedManifoldRuntime()) return;
+  // And a hinged or open-wall egg (Discussion #3161): its knuckles/cells need the kernel before caching.
+  if (shape.kind === "egg" && (shape.eggParts === "hinge" || eggHasOpenWall(shape)) && !loadedManifoldRuntime()) return;
   // And a double pipe clamp (Discussion #2613): before the kernel only the first ring is drawn.
   if (shape.kind === "pipeClamp" && pipeClampNeedsKernel(shape) && !loadedManifoldRuntime()) return;
   // And a building brick: before the kernel it is a plain block without studs, tubes or hollow.

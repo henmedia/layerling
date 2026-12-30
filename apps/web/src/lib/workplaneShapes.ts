@@ -1400,6 +1400,11 @@ export function workplaneShapesEqual(a: WorkplaneShape, b: WorkplaneShape) {
     a.eggNeck === b.eggNeck &&
     a.eggPitch === b.eggPitch &&
     a.eggBead === b.eggBead &&
+    a.eggOpenWall === b.eggOpenWall &&
+    a.eggOpenWallCell === b.eggOpenWallCell &&
+    a.eggOpenWallWeb === b.eggOpenWallWeb &&
+    a.eggOpenWallSeed === b.eggOpenWallSeed &&
+    a.eggOpenWallSupportFree === b.eggOpenWallSupportFree &&
     a.eggTeeth === b.eggTeeth &&
     a.eggToothHeight === b.eggToothHeight &&
     a.eggCrackAt === b.eggCrackAt &&

@@ -38,6 +38,7 @@ import { createShelfConnectorGeometry, shelfConnectorFieldsOf } from "@/lib/shel
 import { createPipeFittingGeometry } from "@/lib/pipeFittingMesh";
 import { pipeFittingFieldsOf } from "@/lib/pipeFittingPlan";
 import { createEggGeometry } from "@/lib/eggGeometry";
+import { eggHasOpenWall } from "@/lib/eggPlan";
 import { createHeadGeometry } from "@/lib/headShape";
 import { createScrewBossGeometry } from "@/lib/screwBoss";
 import { createSnapFitGeometry } from "@/lib/snapFit";
@@ -670,8 +671,13 @@ export function tapeShapeTopologyText(shape: WorkplaneShape): string {
     eggNeck: shape.eggNeck,
     eggPitch: shape.eggPitch,
     eggBead: shape.eggBead,
-    // The knuckles of a hinged egg are joined to its halves once the kernel is there (eggGeometry.ts).
-    eggKernel: shape.kind === "egg" && shape.eggParts === "hinge" ? manifoldRevision() : undefined,
+    eggOpenWall: shape.eggOpenWall,
+    eggOpenWallCell: shape.eggOpenWallCell,
+    eggOpenWallWeb: shape.eggOpenWallWeb,
+    eggOpenWallSeed: shape.eggOpenWallSeed,
+    eggOpenWallSupportFree: shape.eggOpenWallSupportFree,
+    // The knuckles of a hinged egg and the cells of an open-wall egg are built once the kernel is there (eggGeometry.ts).
+    eggKernel: shape.kind === "egg" && (shape.eggParts === "hinge" || eggHasOpenWall(shape)) ? manifoldRevision() : undefined,
     eggTeeth: shape.eggTeeth,
     eggToothHeight: shape.eggToothHeight,
     eggCrackAt: shape.eggCrackAt,
@@ -1686,8 +1692,13 @@ export function shapeGeometrySignature(shape: WorkplaneShape): string {
     eggNeck: shape.eggNeck,
     eggPitch: shape.eggPitch,
     eggBead: shape.eggBead,
-    // The knuckles of a hinged egg are joined to its halves once the kernel is there (eggGeometry.ts).
-    eggKernel: shape.kind === "egg" && shape.eggParts === "hinge" ? manifoldRevision() : undefined,
+    eggOpenWall: shape.eggOpenWall,
+    eggOpenWallCell: shape.eggOpenWallCell,
+    eggOpenWallWeb: shape.eggOpenWallWeb,
+    eggOpenWallSeed: shape.eggOpenWallSeed,
+    eggOpenWallSupportFree: shape.eggOpenWallSupportFree,
+    // The knuckles of a hinged egg and the cells of an open-wall egg are built once the kernel is there (eggGeometry.ts).
+    eggKernel: shape.kind === "egg" && (shape.eggParts === "hinge" || eggHasOpenWall(shape)) ? manifoldRevision() : undefined,
     eggTeeth: shape.eggTeeth,
     eggToothHeight: shape.eggToothHeight,
     eggCrackAt: shape.eggCrackAt,

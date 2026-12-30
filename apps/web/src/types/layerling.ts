@@ -389,6 +389,12 @@ export type ShapeCustomization = {
   eggNeck?: number;
   eggPitch?: number;
   eggBead?: number;
+  /** Egg in halves or broken shells: Voronoi open wall settings (eggOpenWall.ts). */
+  eggOpenWall?: boolean;
+  eggOpenWallCell?: number;
+  eggOpenWallWeb?: number;
+  eggOpenWallSeed?: number;
+  eggOpenWallSupportFree?: boolean;
   /** Egg with a crack: how many teeth it has round the egg, how high they are and how high its middle lies, both as shares of the height. */
   eggTeeth?: number;
   eggToothHeight?: number;
@@ -2254,6 +2260,12 @@ export type WorkplaneShape = {
   eggNeck?: number;
   eggPitch?: number;
   eggBead?: number;
+  /** Egg in halves or broken shells: Voronoi open wall settings (eggOpenWall.ts). */
+  eggOpenWall?: boolean;
+  eggOpenWallCell?: number;
+  eggOpenWallWeb?: number;
+  eggOpenWallSeed?: number;
+  eggOpenWallSupportFree?: boolean;
   /** Egg with a crack: how many teeth it has round the egg, how high they are and how high its middle lies, both as shares of the height. */
   eggTeeth?: number;
   eggToothHeight?: number;

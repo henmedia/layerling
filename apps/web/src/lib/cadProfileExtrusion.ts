@@ -59,7 +59,8 @@ import { SHAPED_CYLINDER_KEYS, type ShapedCylinderFields } from "@/lib/shapedCyl
 import { turningKnobFieldsOf } from "@/lib/turningKnob";
 import { shelfConnectorFieldsOf } from "@/lib/shelfConnector";
 import { pipeFittingFieldsOf } from "@/lib/pipeFittingPlan";
-import { eggFields, eggIsTurned, eggLoop, eggPlan, eggWholeOutline } from "@/lib/eggPlan";
+import { eggOpenWallPlan } from "@/lib/eggOpenWall";
+import { EGG_OPEN_WALL_EXACT_MAX_CELLS, eggFields, eggHasOpenWall, eggIsTurned, eggLoop, eggPlan, eggWholeOutline } from "@/lib/eggPlan";
 import { headLoftStations, headSection } from "@/lib/headShape";
 import { trapezohedronFaces } from "@/lib/trapezohedronShape";
 import { gemstoneFaces, gemstoneLayout } from "@/lib/gemstone";
@@ -2951,7 +2952,12 @@ export function cadModifierEnclosureForShape(shape: WorkplaneShape, { forStep = 
   }
   if (shape.kind === "egg") {
     // A whole egg is a turned profile (cadProfileForShapeKind); a cracked one and the halves are built at their own box, as their mesh is.
-    return eggIsTurned(shape) ? null : { kind: "egg", fields: eggFields(shape), transform };
+    if (eggIsTurned(shape)) return null;
+    if (eggHasOpenWall(shape)) {
+      const openWall = eggOpenWallPlan(eggPlan(shape));
+      if (openWall.status === "ok" && openWall.lower.length + openWall.upper.length > EGG_OPEN_WALL_EXACT_MAX_CELLS) return null;
+    }
+    return { kind: "egg", fields: eggFields(shape), transform };
   }
   if (shape.kind === "patties") {
     const fields = { patties: shape.patties, width: Math.max(1,width), depth: Math.max(1,depth), height: Math.max(PATTIES_MIN_HEIGHT,height) };
