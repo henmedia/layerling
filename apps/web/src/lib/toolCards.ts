@@ -245,6 +245,7 @@ export const TOOL_CARDS: Record<string, ToolCardSource> = {
   "shape-cagedLadder": { chapter: "03", section: "all-shapes-at-a-glance", key: "shape.cagedLadder", from: "table" },
   "shape-entryStairs": { chapter: "03", section: "all-shapes-at-a-glance", key: "shape.entryStairs", from: "table" },
   "shape-gratingPlatform": { chapter: "03", section: "all-shapes-at-a-glance", key: "shape.gratingPlatform", from: "table" },
+  "shape-latticeTower": { chapter: "03", section: "all-shapes-at-a-glance", key: "shape.latticeTower", from: "table" },
   "shape-brick-plate": { chapter: "03", section: "all-shapes-at-a-glance", key: "brick.entry.plate", from: "table" },
   "shape-brick-tile": { chapter: "03", section: "all-shapes-at-a-glance", key: "brick.entry.tile", from: "table" },
   "shape-brick-jumper": { chapter: "03", section: "all-shapes-at-a-glance", key: "brick.entry.jumper", from: "table" },

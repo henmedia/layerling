@@ -33,7 +33,7 @@ summary: คลังรูปทรง การกำหนดขนาดด�
 - **{{ui:library.section.lettering}}:** {{ui:shape.text}} รวมถึงแบบโค้งตามส่วนโค้งวงกลมหรือเส้นโค้งของคุณเอง, {{ui:shape.braille}}, {{ui:shape.nameTag}}, {{ui:shape.iconTag}} และ {{ui:shape.qrCode}} อ่านเพิ่มเติมได้ใน [ข้อความ](chapter:text)
 - **{{ui:library.section.decorative}}:** {{ui:shape.star}}, {{ui:shape.heart}}, {{ui:shape.crescent}}, {{ui:shape.knurl}} สำหรับทำลวดลายกันลื่นที่ด้ามจับ {{ui:shape.patties}} แผ่นที่มีลวดลายสำหรับทำแผ่นฉลุลายและตราปั๊ม และ {{ui:shape.pictureFrame}}
 - **{{ui:library.section.helpers}}:** {{ui:shape.ruler}} ซึ่งเป็นเครื่องมือวัดเพียงอย่างเดียวและจะไม่ปรากฏในการส่งออกไฟล์
-- **{{ui:library.section.architecture}}:** {{ui:shape.archPart}} (ในเก้าสไตล์สำหรับหน้าต่าง ประตู หลังคา และป้าย), {{ui:shape.houseRoof}}, {{ui:shape.corrugatedSheet}}, {{ui:shape.windowFrame}}, {{ui:shape.cagedLadder}}, {{ui:shape.entryStairs}} และ {{ui:shape.gratingPlatform}}
+- **{{ui:library.section.architecture}}:** {{ui:shape.archPart}} (ในเก้าสไตล์สำหรับหน้าต่าง ประตู หลังคา และป้าย), {{ui:shape.houseRoof}}, {{ui:shape.corrugatedSheet}}, {{ui:shape.windowFrame}}, {{ui:shape.cagedLadder}}, {{ui:shape.latticeTower}}, {{ui:shape.entryStairs}} และ {{ui:shape.gratingPlatform}}
 - **{{ui:library.section.bricks}}:** ตัวต่อแบบสวมเข้ากันที่ใช้ระยะปุ่มทั่วไป ในทุกขนาด: {{ui:brick.entry.plate}}, {{ui:brick.entry.tile}}, {{ui:brick.entry.jumper}}, {{ui:brick.entry.corner}}, {{ui:brick.entry.baseplate}}, {{ui:shape.brick}}, ตัวต่อลาด, {{ui:brick.entry.ridge}}, {{ui:brick.entry.round}}, {{ui:brick.entry.cone}}, {{ui:brick.entry.arch}}, {{ui:brick.entry.steps}}, {{ui:brick.entry.gutter}}, {{ui:brick.type.figure}}, {{ui:brick.type.movingFigure}}, {{ui:brick.entry.pinHole}} รวมถึงตัวต่อขนาดใหญ่และขนาดมินิ
 
 คุณสามารถสร้างรูปสามเหลี่ยมได้ 2 วิธี: {{ui:shape.polygon}} ที่มี 3 ด้านจะเป็นสามเหลี่ยมหน้าจั่วเหมือน "Roof" ใน Tinkercad และ {{ui:shape.wedge}} จะเป็นสามเหลี่ยมมุมฉาก ทั้งสองแบบเป็นปริซึมสามเหลี่ยมจริง หากต้องการทำรูสามเหลี่ยม ให้คัดลอกรูปทรง ปรับขนาดตัวสำเนาให้เล็กลง กำหนดให้เป็นรูเจาะ แล้วจัดแนวด้วย {{ui:editor.tool.centerOnWorkplane}} หรือ {{ui:editor.tool.align}} {{ui:editor.tool.align}} จะจัดกึ่งกลาง {{ui:shape.polygon}} แบบ 3 ด้านตามจุดศูนย์กลางทางเรขาคณิตของตัวมันเอง ไม่ใช่ตามกล่องขอบเขต ขณะที่ {{ui:editor.tool.centerOnWorkplane}} และ {{ui:shape.wedge}} จะใช้กล่องขอบเขต ซึ่งเป็นกล่องที่เล็กที่สุดที่ครอบรูปทรงนั้นไว้ ดังนั้นสี่เหลี่ยมจัตุรัสที่ถูกผ่าครึ่งก็ยังคงนับเป็นสี่เหลี่ยมจัตุรัสเต็มรูป การค้นหาคำสั่ง ([[Ctrl]]+[[K]]) ก็สามารถค้นหารูปทรงทั้งสองนี้ได้ด้วยคำว่า "triangle" และค้นหารูปหลายเหลี่ยมได้ด้วยคำว่า "roof" เช่นกัน ในคุณสมบัติของรูปลิ่มยังแสดงค่า {{ui:prop.wedgeAngle}} ซึ่งเป็นมุมเอียงเทียบกับฐานพิมพ์ เมื่อพิมพ์ค่ามุมลงไป ความสูงจะปรับตามให้สอดคล้องกันโดยใช้ความกว้างเดิม ซึ่งสะดวกมากสำหรับการตั้งค่าระนาบทำงานบนพื้นผิวตามมุมที่ต้องการ
@@ -235,6 +235,7 @@ summary: คลังรูปทรง การกำหนดขนาดด�
 | {{ui:shape.cagedLadder}} | บันไดลิงยึดผนังแนวตั้งสำหรับไซโล ถังเก็บ และผนังโรงงานจำลอง พร้อมตัวเลือกเพิ่มกรงนิรภัย {{ui:cagedLadder.cage}} |
 | {{ui:shape.entryStairs}} | บันไดทางเข้าอาคารจำลองช่วงสั้นพร้อมชานพักด้านบนและราวจับเสริม มีให้เลือกทั้งแบบคอนกรีตทึบหรือไม้โปร่งใน {{ui:entryStairs.style}} |
 | {{ui:shape.gratingPlatform}} | พื้นทางเดินโรงงานอุตสาหกรรมที่เลือกเปิดปิดราวกันตกแต่ละด้านและช่องเปิดบันไดได้ เลือกลายตะแกรงนูนหรือตะแกรงโปร่งได้ใน {{ui:gratingPlatform.grating}} |
+| {{ui:shape.latticeTower}} | ชิ้นส่วนเสาอากาศที่ต่อซ้อนกันได้ ได้แก่ ท่อนโครงถัก ท่อนยอดที่มีปลอกสำหรับท่อ แผ่นฐาน และแผ่นบน |
 
 **{{ui:library.section.bricks}}**
 
@@ -726,6 +727,16 @@ summary: คลังรูปทรง การกำหนดขนาดด�
 แต่ละขอบมีสวิตช์ราวจับของตัวเอง {{ui:gratingPlatform.postSpacing}} คือระยะห่างมากที่สุดระหว่างเสา {{ui:gratingPlatform.midrail}} และ {{ui:gratingPlatform.toePlate}} เพิ่มราวที่ครึ่งความสูงและแผ่นที่โคน {{ui:gratingPlatform.opening}} เว้นช่องในราวจับของขอบหนึ่งไว้สำหรับบันได โดยมีเสาทั้งสองข้าง {{ui:gratingPlatform.openingOffset}} นับจากปลายซ้ายของขอบหน้าและขอบหลัง และนับจากปลายด้านหลังของขอบซ้ายและขอบขวา
 
 ตัวอย่าง (สเกล N): 12 × 8 mm กรอบ 0.8 mm มีราวจับทั้งสี่ขอบ และช่องเปิด 4 mm ห่างจากมุม 2 mm บนขอบซ้าย คือกลางขอบด้านสั้น แท่งหลัก 0.3 mm ที่มีช่องว่างอย่างน้อย 0.5 mm ได้ 7 แท่ง ช่องว่าง 0.54 mm และแท่งขวางที่ห่างกันไม่เกิน 1.5 mm ได้ 6 แท่ง ห่างกัน 1.49 mm
+
+### เสาโครงถัก
+
+{{ui:shape.latticeTower}} ให้ชิ้นส่วนของเสาอากาศสำหรับฉากจำลอง อยู่ใต้ {{ui:library.section.architecture}} ที่ {{ui:latticeTower.part}} เลือกได้ระหว่าง {{ui:latticeTower.section}}, {{ui:latticeTower.top}} ที่มีปลอกสำหรับท่อเสาอากาศ, {{ui:latticeTower.basePlate}} และ {{ui:latticeTower.topPlate}} เสาจริงมักมีขาห่างกัน 30 ซม. ที่มาตราส่วน 1:10 จึงเท่ากับ 30 มม. ที่ {{ui:latticeTower.face}}
+
+ชิ้นส่วนที่มีค่า {{ui:latticeTower.plan}}, {{ui:latticeTower.face}}, {{ui:latticeTower.leg}} และเดือยเท่ากันจะต่อซ้อนกันได้ เดือยบนขาของชิ้นหนึ่งจะเสียบเข้ารูใต้ชิ้นถัดไป พิมพ์แผ่นฐานหนึ่งแผ่น ท่อนเสาจำนวนเท่าที่ต้องการ และท่อนยอดหนึ่งท่อน แล้วนำมาประกอบกัน ค่า 0 ที่ {{ui:latticeTower.pin}} จะไม่มีเดือยและรู
+
+{{ui:latticeTower.bracing}} กำหนดวิธีเชื่อมขาเข้าด้วยกัน ช่องจะแบ่งเท่า ๆ กันและไม่มีช่องใดสูงกว่า {{ui:latticeTower.bay}} หากตั้ง {{ui:latticeTower.end}} ให้มาก ปลายขาทั้งสองด้านจะว่าง เช่น เพื่อฝังลงในฐานราก
+
+หากต้องการประกอบชิ้นส่วนในแบบ ให้จัดแนวตามจุดกึ่งกลาง แล้วยกแต่ละชิ้นขึ้นจนฐานตั้งอยู่บนปลายขาของชิ้นล่าง เดือยจะอยู่ในรูพอดี
 
 ## แคลมป์รัดท่อ
 

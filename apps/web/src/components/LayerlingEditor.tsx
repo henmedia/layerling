@@ -461,6 +461,8 @@ import { marbleTrackUpdatePatch } from "@/lib/marbleTrackEdit";
 import { entryStairsUpdatePatch } from "@/lib/entryStairsEdit";
 import { GRATING_PLATFORM_KEYS } from "@/lib/gratingPlatform";
 import { gratingPlatformUpdatePatch } from "@/lib/gratingPlatformEdit";
+import { LATTICE_TOWER_KEYS } from "@/lib/latticeTower";
+import { latticeTowerUpdatePatch } from "@/lib/latticeTowerEdit";
 import { numberedOnFormerArchPart } from "@/lib/archPartEdgeNumbers";
 import { archPartPieceCount, archPartPieces } from "@/lib/archPartShape";
 import { archPartCutoutShape, mcpArchPartPatch, mcpNamesArchPartFields, withArchPartRegions } from "@/lib/archPartWall";
@@ -26289,6 +26291,10 @@ export function LayerlingEditor({
         if (target.kind === "gratingPlatform" && GRATING_PLATFORM_KEYS.some((key) => params[key] !== undefined)) {
           // Discussion #2637: the platform's box follows its settings, as in the panel, unless a size is asked for as well.
           Object.assign(patch, gratingPlatformUpdatePatch(target, patch));
+        }
+        if (target.kind === "latticeTower" && !target.importedMesh && !target.cadBrep && !target.groupedShapes?.length && LATTICE_TOWER_KEYS.some((key) => params[key] !== undefined)) {
+          // Discussion #3211: the tower part's box follows its settings, as in the panel, unless a size is asked for as well.
+          Object.assign(patch, latticeTowerUpdatePatch(target, patch));
         }
         if (target.kind === "brick" && !target.importedMesh && !target.cadBrep && !target.groupedShapes?.length && (BRICK_CHANGE_KEYS.some((key) => params[key] !== undefined) || ["width", "depth", "height", "size"].some((key) => params[key] !== undefined))) {
           // A building brick: its settings are brought within their limits and its box follows them, as in the panel; a size

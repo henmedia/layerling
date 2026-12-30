@@ -33,7 +33,7 @@ layerling でのパーツ作りは、どれもシェイプから始まります�
 - **{{ui:library.section.lettering}}：** 円弧や自分の曲線にそわせることもできる{{ui:shape.text}}、{{ui:shape.braille}}、{{ui:shape.nameTag}}、{{ui:shape.iconTag}}、{{ui:shape.qrCode}}。くわしくは[テキスト](chapter:text)を見てください。
 - **{{ui:library.section.decorative}}：** {{ui:shape.star}}、{{ui:shape.heart}}、{{ui:shape.crescent}}、持ち手用の{{ui:shape.knurl}}、ステンシルやスタンプ用の模様入りプレート{{ui:shape.patties}}、{{ui:shape.pictureFrame}}。
 - **{{ui:library.section.helpers}}：** {{ui:shape.ruler}}。測るためだけの道具で、エクスポートしたファイルには入りません。
-- **{{ui:library.section.architecture}}：** {{ui:shape.archPart}}（窓、ドア、屋根、看板用の 9 つのスタイル）、{{ui:shape.houseRoof}}、{{ui:shape.corrugatedSheet}}、{{ui:shape.windowFrame}}、{{ui:shape.cagedLadder}}、{{ui:shape.entryStairs}}、{{ui:shape.gratingPlatform}}。
+- **{{ui:library.section.architecture}}：** {{ui:shape.archPart}}（窓、ドア、屋根、看板用の 9 つのスタイル）、{{ui:shape.houseRoof}}、{{ui:shape.corrugatedSheet}}、{{ui:shape.windowFrame}}、{{ui:shape.cagedLadder}}、{{ui:shape.latticeTower}}、{{ui:shape.entryStairs}}、{{ui:shape.gratingPlatform}}。
 - **{{ui:library.section.bricks}}：** 一般的なポッチ間隔のはめ込みブロックを、あらゆるサイズで： {{ui:brick.entry.plate}}、{{ui:brick.entry.tile}}、{{ui:brick.entry.jumper}}、{{ui:brick.entry.corner}}、{{ui:brick.entry.baseplate}}、{{ui:shape.brick}}、スロープ、{{ui:brick.entry.ridge}}、{{ui:brick.entry.round}}、{{ui:brick.entry.cone}}、{{ui:brick.entry.arch}}、{{ui:brick.entry.steps}}、{{ui:brick.entry.gutter}}、{{ui:brick.type.figure}}、{{ui:brick.type.movingFigure}}、{{ui:brick.entry.pinHole}}、大型ブロックとミニブロック。
 
 三角形を作るには 2 つの方法があります。辺が 3 つの{{ui:shape.polygon}}は二等辺三角形（Tinkercad の「屋根」にあたります）で、{{ui:shape.wedge}}は直角三角形です。どちらも本物の三角柱です。三角形の穴をあけたいときは、シェイプをコピーして少し小さくし、「穴」にしてから{{ui:editor.tool.centerOnWorkplane}}か{{ui:editor.tool.align}}で位置を合わせます。{{ui:editor.tool.align}}は辺が 3 つの{{ui:shape.polygon}}をバウンディングボックスではなく幾何学的な中心にそろえますが、{{ui:editor.tool.centerOnWorkplane}}と{{ui:shape.wedge}}はバウンディングボックス（シェイプをぴったり囲むいちばん小さい四角い箱）を基準にするので、正方形を半分に切った形でも 1 つの正方形として計算されます。コマンド検索（[[Ctrl]]+[[K]]）では、「triangle」と打つと両方見つかり、「roof」と打つと多角形が見つかります。くさびのプロパティには、プレートに対する坂の角度を示す{{ui:prop.wedgeAngle}}もあります。角度を入力すると幅はそのままで高さが変わるので、面の作業平面を決まった角度にかたむけて置きたいときに便利です。
@@ -235,6 +235,7 @@ layerling でのパーツ作りは、どれもシェイプから始まります�
 | {{ui:shape.cagedLadder}} | 模型のサイロ、タンク、工場壁面用の直立固定はしごで、オプションで{{ui:cagedLadder.cage}}も付けられます。 |
 | {{ui:shape.entryStairs}} | 建築模型用の踊り場とオプション手すり付きの短い玄関階段で、{{ui:entryStairs.style}}から頑丈なコンクリート風かオープンな木製風を選べます。 |
 | {{ui:shape.gratingPlatform}} | 各辺ごとに手すりを切り替えられ、はしご用開口も付けられる工場用作業足場デッキです。{{ui:gratingPlatform.grating}}で凹凸レリーフか貫通グレーチングを選べます。 |
+| {{ui:shape.latticeTower}} | 互いに積み重ねられるアンテナ塔のパーツ：トラスの中間部、パイプ用スリーブ付きの頂部、ベースプレート、トッププレート。 |
 
 **{{ui:library.section.bricks}}**
 
@@ -726,6 +727,16 @@ Z方向に層として積み重ねたコピー（格子やリングの積み重�
 辺ごとに手すりのスイッチがあります。{{ui:gratingPlatform.postSpacing}}は支柱の間隔の上限です。{{ui:gratingPlatform.midrail}}と{{ui:gratingPlatform.toePlate}}で、中ほどの横桟と足もとの板を加えます。{{ui:gratingPlatform.opening}}は、はしごや階段のために一つの辺の手すりにすき間を空け、その両側に支柱を立てます。{{ui:gratingPlatform.openingOffset}}は、前と後ろの辺では左端から、左と右の辺では後ろ端から測ります。
 
 例(Nゲージ):12 × 8 mm、枠0.8 mm、4つの辺すべてに手すり、左の辺の角から2 mmの位置に4 mmの開口(短い辺の中央)。主バー0.3 mm、すき間0.5 mm以上で、バーは7本、すき間は0.54 mmになります。クロスバーの間隔を1.5 mm以下にすると6本になり、間隔は1.49 mmです。
+
+### トラス鉄塔
+
+{{ui:shape.latticeTower}}は、ジオラマ用のアンテナ塔のパーツです。{{ui:library.section.architecture}}の中にあります。{{ui:latticeTower.part}}で、{{ui:latticeTower.section}}、アンテナのパイプ用スリーブが付いた{{ui:latticeTower.top}}、{{ui:latticeTower.basePlate}}、{{ui:latticeTower.topPlate}}から選びます。実物の塔では脚の間隔が 30 cm のものが多く、縮尺 1:10 なら{{ui:latticeTower.face}}は 30 mm です。
+
+{{ui:latticeTower.plan}}、{{ui:latticeTower.face}}、{{ui:latticeTower.leg}}、ピンが同じパーツは積み重ねられます。下のパーツの脚の上にあるピンが、次のパーツの下の穴に入ります。ベースプレート、好きな数の中間部、頂部を印刷して組み立ててください。{{ui:latticeTower.pin}}を 0 にするとピンと穴がなくなります。
+
+{{ui:latticeTower.bracing}}で脚のつなぎ方を決めます。区画は均等に並び、{{ui:latticeTower.bay}}より高くなることはありません。{{ui:latticeTower.end}}を大きくすると、脚の両端に何もない部分が残り、たとえば基礎に埋め込めます。
+
+デザイン上で組み立てるには、パーツを中央でそろえ、それぞれの足元が下の脚の上端に載るまで持ち上げます。するとピンが穴に収まります。
 
 ## パイプクランプ
 

@@ -33,7 +33,7 @@ Ce oferă biblioteca:
 - **{{ui:library.section.lettering}}:** {{ui:shape.text}}, și de-a lungul unui arc de cerc sau al unei curbe proprii, {{ui:shape.braille}}, {{ui:shape.nameTag}}, {{ui:shape.iconTag}} și {{ui:shape.qrCode}}. Mai multe în [Text](chapter:text).
 - **{{ui:library.section.decorative}}:** {{ui:shape.star}}, {{ui:shape.heart}}, {{ui:shape.crescent}}, {{ui:shape.knurl}} pentru prindere, {{ui:shape.patties}}, o placă cu model pentru șabloane și ștampile, și {{ui:shape.pictureFrame}}.
 - **{{ui:library.section.helpers}}:** {{ui:shape.ruler}}, care este doar o unealtă de măsurare și nu apare niciodată într-un export.
-- **{{ui:library.section.architecture}}:** {{ui:shape.archPart}} (în nouă stiluri pentru ferestre, uși, acoperișuri și firme), {{ui:shape.houseRoof}}, {{ui:shape.corrugatedSheet}}, {{ui:shape.windowFrame}}, {{ui:shape.cagedLadder}}, {{ui:shape.entryStairs}} și {{ui:shape.gratingPlatform}}.
+- **{{ui:library.section.architecture}}:** {{ui:shape.archPart}} (în nouă stiluri pentru ferestre, uși, acoperișuri și firme), {{ui:shape.houseRoof}}, {{ui:shape.corrugatedSheet}}, {{ui:shape.windowFrame}}, {{ui:shape.cagedLadder}}, {{ui:shape.latticeTower}}, {{ui:shape.entryStairs}} și {{ui:shape.gratingPlatform}}.
 - **{{ui:library.section.bricks}}:** cărămizi de îmbinat cu pasul obișnuit al nopilor, în orice mărime: {{ui:brick.entry.plate}}, {{ui:brick.entry.tile}}, {{ui:brick.entry.jumper}}, {{ui:brick.entry.corner}}, {{ui:brick.entry.baseplate}}, {{ui:shape.brick}}, pante, {{ui:brick.entry.ridge}}, {{ui:brick.entry.round}}, {{ui:brick.entry.cone}}, {{ui:brick.entry.arch}}, {{ui:brick.entry.steps}}, {{ui:brick.entry.gutter}}, {{ui:brick.type.figure}}, {{ui:brick.type.movingFigure}}, {{ui:brick.entry.pinHole}} și cărămizi mari și mini.
 
 Un triunghi se obține în două feluri: {{ui:shape.polygon}} cu trei laturi este un triunghi isoscel, „Roof” din Tinkercad, iar {{ui:shape.wedge}} este un triunghi dreptunghic. Ambele sunt prisme triunghiulare adevărate. Pentru o gaură triunghiulară, copiază forma, fă copia mai mică, marchează-o ca gaură și aliniază-o cu {{ui:editor.tool.centerOnWorkplane}} sau {{ui:editor.tool.align}}. {{ui:editor.tool.align}} centrează un {{ui:shape.polygon}} cu trei laturi pe propriul centru geometric, nu pe caseta de încadrare, în timp ce {{ui:editor.tool.centerOnWorkplane}} și {{ui:shape.wedge}} folosesc caseta de încadrare, cea mai mică casetă care cuprinde forma, așa că un pătrat înjumătățit contează tot ca pătrat întreg. Căutarea de comenzi ([[Ctrl]]+[[K]]) găsește ambele forme și sub „triangle”, iar poligonul sub „roof”. Proprietățile penei arată și {{ui:prop.wedgeAngle}}, unghiul pantei ei față de platformă. Scrie un unghi și înălțimea se schimbă potrivit, la aceeași lățime, ceea ce este util pentru a așeza un plan de lucru pe o față, în unghi.
@@ -235,6 +235,7 @@ Toate formele din bibliotecă, grupate pe secțiuni, fiecare cu imaginea și num
 | {{ui:shape.cagedLadder}} | O scară fixă verticală pentru silozuri, rezervoare și pereți industriali în miniatură, cu {{ui:cagedLadder.cage}} opțional. |
 | {{ui:shape.entryStairs}} | O scară scurtă de intrare pentru clădiri în miniatură cu podest sus și balustrade opționale, din beton plin sau lemn deschis sub {{ui:entryStairs.style}}. |
 | {{ui:shape.gratingPlatform}} | O platformă industrială de trecere cu balustrade activabile pe fiecare latură și goluri opționale pentru scară, în relief sau cu bare deschise sub {{ui:gratingPlatform.grating}}. |
+| {{ui:shape.latticeTower}} | Piesele unui pilon de antenă care se potrivesc una peste alta: un tronson cu zăbrele, un vârf cu manșon pentru o țeavă, o placă de bază și o placă superioară. |
 
 **{{ui:library.section.bricks}}**
 
@@ -726,6 +727,16 @@ Exemplu (scara N): 3,6 mm până la prag în 3 contratrepte, 6,5 mm liber, trept
 Fiecare latură are propriul comutator de balustradă. {{ui:gratingPlatform.postSpacing}} este distanța cea mai mare dintre stâlpi; {{ui:gratingPlatform.midrail}} și {{ui:gratingPlatform.toePlate}} adaugă o bară la mijlocul înălțimii și o plintă jos. {{ui:gratingPlatform.opening}} lasă un gol în balustrada unei laturi pentru o scară, cu câte un stâlp pe fiecare parte; {{ui:gratingPlatform.openingOffset}} se măsoară de la capătul din stânga al laturilor din față și din spate și de la capătul din spate al laturilor din stânga și din dreapta.
 
 Exemplu (scara N): 12 × 8 mm cu o ramă de 0,8 mm, balustrade pe toate cele patru laturi și o deschidere de 4 mm la 2 mm de colț pe latura din stânga, adică la mijlocul laturii scurte. Bare principale de 0,3 mm cu goluri de cel puțin 0,5 mm dau 7 bare cu goluri de 0,54 mm, iar bare transversale la cel mult 1,5 mm una de alta dau 6 bare, la 1,49 mm una de alta.
+
+### Un turn cu zăbrele
+
+{{ui:shape.latticeTower}} îți oferă piesele unui pilon de antenă pentru o machetă. Îl găsești la {{ui:library.section.architecture}}. La {{ui:latticeTower.part}} alegi {{ui:latticeTower.section}}, {{ui:latticeTower.top}} cu un manșon pentru țeava antenei, {{ui:latticeTower.basePlate}} sau {{ui:latticeTower.topPlate}}. La pilonii reali, picioarele stau adesea la 30 cm unul de altul: la scara 1:10 înseamnă 30 mm la {{ui:latticeTower.face}}.
+
+Piesele cu aceleași valori la {{ui:latticeTower.plan}}, {{ui:latticeTower.face}}, {{ui:latticeTower.leg}} și aceleași cepuri se potrivesc una peste alta. Cepurile de pe picioarele unei piese intră în găurile de sub următoarea. Printează o placă de bază, câte tronsoane vrei și un vârf, apoi asamblează-le. Valoarea 0 la {{ui:latticeTower.pin}} elimină cepurile și găurile.
+
+{{ui:latticeTower.bracing}} stabilește cum sunt legate picioarele. Panourile sunt distribuite uniform, niciunul mai înalt decât {{ui:latticeTower.bay}}. O valoare mare la {{ui:latticeTower.end}} lasă picioarele libere la ambele capete, de exemplu pentru o fundație.
+
+Ca să asamblezi piesele în proiect, aliniază-le după mijloc și ridică fiecare piesă până când baza ei stă pe capătul de sus al picioarelor de dedesubt. Cepurile stau atunci în găuri.
 
 ## Colier de țeavă
 

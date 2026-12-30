@@ -33,7 +33,7 @@ summary: Бібліотека фігур, розміри числом і мар�
 - **{{ui:library.section.lettering}}:** {{ui:shape.text}}, також уздовж дуги кола або вашої власної кривої, {{ui:shape.braille}}, {{ui:shape.nameTag}}, {{ui:shape.iconTag}} і {{ui:shape.qrCode}}. Докладніше в розділі [Текст і вигнуті написи](chapter:text).
 - **{{ui:library.section.decorative}}:** {{ui:shape.star}}, {{ui:shape.heart}}, {{ui:shape.crescent}}, {{ui:shape.knurl}} для ручок, {{ui:shape.patties}} – пластина з візерунком для трафаретів і штампів – і {{ui:shape.pictureFrame}}.
 - **{{ui:library.section.helpers}}:** {{ui:shape.ruler}}, яка є лише вимірювальним інструментом і ніколи не потрапляє в експорт.
-- **{{ui:library.section.architecture}}:** {{ui:shape.archPart}} (дев’ять стилів для вікон, дверей, дахів і вивісок), {{ui:shape.houseRoof}}, {{ui:shape.corrugatedSheet}}, {{ui:shape.windowFrame}}, {{ui:shape.cagedLadder}}, {{ui:shape.entryStairs}} і {{ui:shape.gratingPlatform}}.
+- **{{ui:library.section.architecture}}:** {{ui:shape.archPart}} (дев’ять стилів для вікон, дверей, дахів і вивісок), {{ui:shape.houseRoof}}, {{ui:shape.corrugatedSheet}}, {{ui:shape.windowFrame}}, {{ui:shape.cagedLadder}}, {{ui:shape.latticeTower}}, {{ui:shape.entryStairs}} і {{ui:shape.gratingPlatform}}.
 - **{{ui:library.section.bricks}}:** цеглинки поширеної системи із шипами, що зчіплюються між собою, будь-якого розміру: {{ui:brick.entry.plate}}, {{ui:brick.entry.tile}}, {{ui:brick.entry.jumper}}, {{ui:brick.entry.corner}}, {{ui:brick.entry.baseplate}}, {{ui:shape.brick}}, схили, {{ui:brick.entry.ridge}}, {{ui:brick.entry.round}}, {{ui:brick.entry.cone}}, {{ui:brick.entry.arch}}, {{ui:brick.entry.steps}}, {{ui:brick.entry.gutter}}, {{ui:brick.type.figure}}, {{ui:brick.type.movingFigure}}, {{ui:brick.entry.pinHole}}, а також великі й міні-цеглинки.
 
 Трикутник можна отримати двома способами: {{ui:shape.polygon}} із трьома сторонами – це рівнобедрений трикутник, «Roof» із Tinkercad, а {{ui:shape.wedge}} – прямокутний трикутник. Обидва є справжніми тригранними призмами. Щоб зробити трикутний отвір, скопіюйте фігуру, зменште копію, позначте її як отвір і вирівняйте інструментом {{ui:editor.tool.centerOnWorkplane}} або {{ui:editor.tool.align}}. Інструмент {{ui:editor.tool.align}} центрує тристоронню фігуру {{ui:shape.polygon}} за її власним геометричним центром, а не за габаритною рамкою, тоді як для інструмента {{ui:editor.tool.centerOnWorkplane}} і для фігури {{ui:shape.wedge}} береться габаритна рамка – найменший паралелепіпед, що охоплює фігуру, – тому розрізаний навпіл квадрат і далі вважається цілим квадратом. Пошук команд ([[Ctrl]]+[[K]]) також знаходить обидві фігури за словом «трикутник», а багатокутник – за словом «дах». У властивостях клина є також {{ui:prop.wedgeAngle}} – кут його схилу до пластини. Введіть кут, і висота зміниться відповідно до нього за тієї самої ширини; це зручно, коли потрібно встановити робочу площину на грань під певним кутом.
@@ -235,6 +235,7 @@ summary: Бібліотека фігур, розміри числом і мар�
 | {{ui:shape.cagedLadder}} | Вертикальна стаціонарна драбина для модельних силосів, резервуарів і промислових стін із додатковим огородженням {{ui:cagedLadder.cage}}. |
 | {{ui:shape.entryStairs}} | Короткі вхідні сходи для макетів із верхнім майданчиком і поручнями за вибором, у монолітному бетонному або відкритому дерев'яному стилі в {{ui:entryStairs.style}}. |
 | {{ui:shape.gratingPlatform}} | Промисловий майданчик-місток з окремо вмиканими перилами по краях і додатковими люками під драбину, у рельєфному або відкритому ґратчастому стилі в {{ui:gratingPlatform.grating}}. |
+| {{ui:shape.latticeTower}} | Деталі антенної щогли, які підходять одна до одної: ґратчаста секція, верх із втулкою для труби, опорна плита й верхня плита. |
 
 **{{ui:library.section.bricks}}**
 
@@ -726,6 +727,16 @@ summary: Бібліотека фігур, розміри числом і мар�
 Кожен край має власний перемикач перил. {{ui:gratingPlatform.postSpacing}} – це найбільша відстань між стійками; {{ui:gratingPlatform.midrail}} і {{ui:gratingPlatform.toePlate}} додають поручень посередині й планку внизу. {{ui:gratingPlatform.opening}} лишає в перилах одного краю прохід для драбини або сходів зі стійкою з кожного боку; {{ui:gratingPlatform.openingOffset}} відлічується від лівого кінця переднього й заднього країв і від заднього кінця лівого й правого країв.
 
 Приклад (масштаб N): 12 × 8 mm з рамою 0,8 mm, перилами на всіх чотирьох краях і проходом 4 mm за 2 mm від кута лівого краю, тобто посередині короткого краю. Несні планки 0,3 mm із проміжками щонайменше 0,5 mm дають 7 планок із проміжками 0,54 mm, а поперечні планки щонайбільше через 1,5 mm – 6 планок через 1,49 mm.
+
+### Ґратчаста щогла
+
+{{ui:shape.latticeTower}} — це деталі антенної щогли для макета. Її можна знайти в розділі {{ui:library.section.architecture}}. У полі {{ui:latticeTower.part}} виберіть {{ui:latticeTower.section}}, {{ui:latticeTower.top}} із втулкою для труби антени, {{ui:latticeTower.basePlate}} або {{ui:latticeTower.topPlate}}. У справжніх щогл стійки часто стоять за 30 см одна від одної: у масштабі 1:10 це 30 мм у полі {{ui:latticeTower.face}}.
+
+Деталі з однаковими значеннями {{ui:latticeTower.plan}}, {{ui:latticeTower.face}}, {{ui:latticeTower.leg}} та однаковими штифтами підходять одна до одної. Штифти на стійках однієї деталі входять в отвори під наступною. Надрукуйте опорну плиту, скільки завгодно секцій і верх та складіть їх. Значення 0 у полі {{ui:latticeTower.pin}} прибирає штифти й отвори.
+
+{{ui:latticeTower.bracing}} визначає, як з'єднані стійки. Панелі розподілено рівномірно, жодна не вища за {{ui:latticeTower.bay}}. Велике значення {{ui:latticeTower.end}} залишає стійки вільними з обох кінців, наприклад для фундаменту.
+
+Щоб скласти деталі в проєкті, вирівняйте їх за серединами й підніміть кожну так, щоб її низ став на верх стійок під нею. Тоді штифти опиняться в отворах.
 
 ## Хомут для труби
 

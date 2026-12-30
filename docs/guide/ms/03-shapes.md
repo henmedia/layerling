@@ -33,7 +33,7 @@ Apa yang ditawarkan oleh pustaka:
 - **{{ui:library.section.lettering}}:** {{ui:shape.text}}, juga sepanjang lengkok bulatan atau lengkung anda sendiri, {{ui:shape.braille}}, {{ui:shape.nameTag}}, {{ui:shape.iconTag}} dan {{ui:shape.qrCode}}. Lanjut dalam [Teks](chapter:text).
 - **{{ui:library.section.decorative}}:** {{ui:shape.star}}, {{ui:shape.heart}}, {{ui:shape.crescent}}, {{ui:shape.knurl}} untuk cengkaman, {{ui:shape.patties}}, iaitu plat bercorak untuk stensil dan cop, serta {{ui:shape.pictureFrame}}.
 - **{{ui:library.section.helpers}}:** {{ui:shape.ruler}}, yang hanya merupakan alat pengukur dan tidak pernah muncul dalam eksport.
-- **{{ui:library.section.architecture}}:** {{ui:shape.archPart}} (dalam sembilan gaya untuk tingkap, pintu, bumbung dan papan tanda), {{ui:shape.houseRoof}}, {{ui:shape.corrugatedSheet}}, {{ui:shape.windowFrame}}, {{ui:shape.cagedLadder}}, {{ui:shape.entryStairs}} dan {{ui:shape.gratingPlatform}}.
+- **{{ui:library.section.architecture}}:** {{ui:shape.archPart}} (dalam sembilan gaya untuk tingkap, pintu, bumbung dan papan tanda), {{ui:shape.houseRoof}}, {{ui:shape.corrugatedSheet}}, {{ui:shape.windowFrame}}, {{ui:shape.cagedLadder}}, {{ui:shape.latticeTower}}, {{ui:shape.entryStairs}} dan {{ui:shape.gratingPlatform}}.
 - **{{ui:library.section.bricks}}:** blok sambung dengan jarak tonjolan lazim dalam setiap saiz: {{ui:brick.entry.plate}}, {{ui:brick.entry.tile}}, {{ui:brick.entry.jumper}}, {{ui:brick.entry.corner}}, {{ui:brick.entry.baseplate}}, {{ui:shape.brick}}, cerun, {{ui:brick.entry.ridge}}, {{ui:brick.entry.round}}, {{ui:brick.entry.cone}}, {{ui:brick.entry.arch}}, {{ui:brick.entry.steps}}, {{ui:brick.entry.gutter}}, {{ui:brick.type.figure}}, {{ui:brick.type.movingFigure}}, {{ui:brick.entry.pinHole}} serta blok besar dan mini.
 
 Anda boleh mendapatkan segi tiga melalui dua cara: {{ui:shape.polygon}} dengan tiga sisi ialah segi tiga sama kaki, iaitu "Roof" dalam Tinkercad, manakala {{ui:shape.wedge}} ialah segi tiga bersudut tegak. Kedua-duanya ialah prisma segi tiga sebenar. Untuk lubang segi tiga, salin bentuk tersebut, kecilkan salinannya, tandakannya sebagai lubang dan jajarkannya dengan {{ui:editor.tool.centerOnWorkplane}} atau {{ui:editor.tool.align}}. {{ui:editor.tool.align}} memusatkan {{ui:shape.polygon}} tiga sisi pada pusat geometrinya sendiri dan bukan kotak sempadannya, manakala {{ui:editor.tool.centerOnWorkplane}} dan {{ui:shape.wedge}} menggunakan kotak sempadan, iaitu kotak terkecil yang merangkumi bentuk itu, maka segi empat sama yang dibelah dua masih dikira sebagai segi empat sama penuh. Carian arahan ([[Ctrl]]+[[K]]) juga menemui kedua-dua bentuk ini di bawah "triangle", dan poligon di bawah "roof". Sifat baji turut memaparkan {{ui:prop.wedgeAngle}}, iaitu sudut kecondongannya terhadap plat. Taip suatu sudut dan ketinggiannya berubah mengikut kelebaran yang sama, yang sangat berguna untuk menetapkan satah kerja permukaan pada sudut tertentu.
@@ -235,6 +235,7 @@ Setiap bentuk dalam pustaka mengikut bahagiannya, lengkap dengan gambar dan nama
 | {{ui:shape.cagedLadder}} | Tangga tetap tegak untuk silo, tangki dan dinding industri model, dengan pilihan {{ui:cagedLadder.cage}}. |
 | {{ui:shape.entryStairs}} | Anak tangga masuk bangunan model yang pendek dengan pelantar atas dan susur tangan pilihan, dalam gaya konkrit padu atau kayu terbuka di bawah {{ui:entryStairs.style}}. |
 | {{ui:shape.gratingPlatform}} | Dek laluan pejalan kaki industri dengan pagar boleh pilih pada setiap sisi serta pilihan bukaan tangga, dalam gaya relief atau palang terbuka di bawah {{ui:gratingPlatform.grating}}. |
+| {{ui:shape.latticeTower}} | Bahagian tiang antena yang boleh disusun bertindih: seksyen kekisi, bahagian atas dengan sarung untuk paip, plat tapak dan plat atas. |
 
 **{{ui:library.section.bricks}}**
 
@@ -726,6 +727,16 @@ Contoh (skala N): 3.6 mm ke ambang dalam 3 anak tangga, lebar bersih 6.5 mm, ana
 Setiap tepi ada suis pagarnya sendiri. {{ui:gratingPlatform.postSpacing}} ialah jarak paling jauh antara tiang; {{ui:gratingPlatform.midrail}} dan {{ui:gratingPlatform.toePlate}} menambah rel di tengah dan plat di kaki. {{ui:gratingPlatform.opening}} meninggalkan celah dalam pagar satu tepi untuk tangga, dengan tiang di setiap sisi; {{ui:gratingPlatform.openingOffset}} dikira dari hujung kiri tepi hadapan dan belakang, dan dari hujung belakang tepi kiri dan kanan.
 
 Contoh (skala N): 12 × 8 mm dengan bingkai 0.8 mm, pagar pada keempat-empat tepi dan bukaan 4 mm sejauh 2 mm dari sudut tepi kiri, di tengah tepi pendek. Bar utama 0.3 mm dengan celah sekurang-kurangnya 0.5 mm memberi 7 bar dengan celah 0.54 mm, dan bar silang yang berjarak paling banyak 1.5 mm memberi 6 bar, 1.49 mm antara satu sama lain.
+
+### Menara kekisi
+
+{{ui:shape.latticeTower}} memberi anda bahagian tiang antena untuk landskap model. Anda menemuinya di bawah {{ui:library.section.architecture}}. Pada {{ui:latticeTower.part}} anda memilih {{ui:latticeTower.section}}, {{ui:latticeTower.top}} dengan sarung untuk paip antena, {{ui:latticeTower.basePlate}} atau {{ui:latticeTower.topPlate}}. Pada tiang sebenar, jarak kaki selalunya 30 cm: pada skala 1:10, itu 30 mm pada {{ui:latticeTower.face}}.
+
+Bahagian dengan nilai {{ui:latticeTower.plan}}, {{ui:latticeTower.face}}, {{ui:latticeTower.leg}} dan pin yang sama boleh disusun bertindih. Pin pada kaki satu bahagian masuk ke dalam lubang di bawah bahagian seterusnya. Cetak plat tapak, seberapa banyak seksyen yang anda mahu dan bahagian atas, kemudian pasangkannya. Nilai 0 pada {{ui:latticeTower.pin}} membuang pin dan lubang.
+
+{{ui:latticeTower.bracing}} menentukan cara kaki disambungkan. Petak diagihkan sama rata, tiada yang lebih tinggi daripada {{ui:latticeTower.bay}}. Nilai {{ui:latticeTower.end}} yang besar membiarkan kaki terdedah di kedua-dua hujung, contohnya untuk asas.
+
+Untuk memasang bahagian dalam reka bentuk, jajarkan mengikut bahagian tengahnya dan angkat setiap satu sehingga tapaknya berdiri di atas hujung kaki di bawahnya. Pin kemudian berada di dalam lubang.
 
 ## Pengapit paip
 

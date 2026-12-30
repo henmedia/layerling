@@ -20,6 +20,7 @@ import { eggBodySolid } from "@/lib/eggSolid";
 import { shapedCylinderSolid } from "@/lib/shapedCylinderSolid";
 import { turningKnobSolid } from "@/lib/turningKnobSolid";
 import { shelfConnectorSolid } from "@/lib/shelfConnectorSolid";
+import { latticeTowerSolid } from "@/lib/latticeTowerSolid";
 import { marbleTrackSolid } from "@/lib/marbleTrackSolid";
 
 /*
@@ -69,6 +70,7 @@ export const ENCLOSURE_PART_NAMES: Record<CadModifierEnclosurePart["kind"], stri
   turningKnob: "turning knob",
   shelfConnector: "shelf connector",
   marbleTrack: "marble track",
+  latticeTower: "lattice tower",
 };
 
 /** The enclosure part's exact solid (two for a snap-fit's hook and catch, or a two-halves pipe clamp) in the shape's own frame, y up. Throws when the kernel cannot build it. */
@@ -94,6 +96,7 @@ export function enclosurePartSolid(cad: OcctKernel, part: CadModifierEnclosurePa
     case "turningKnob": solid = turningKnobSolid(cad, part.fields, options); break;
     case "shelfConnector": solid = shelfConnectorSolid(cad, part.fields, options); break;
     case "marbleTrack": solid = marbleTrackSolid(cad, part.fields, part.stretch); break;
+    case "latticeTower": solid = latticeTowerSolid(cad, part.fields, part.stretch); break;
   }
   if (!cad.isValid(solid) || !(cad.getVolume(solid) > 0)) throw new Error(`The ${ENCLOSURE_PART_NAMES[part.kind]} is not a valid solid`);
   return solid;

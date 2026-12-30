@@ -33,7 +33,7 @@ summary: Библиотека фигур, размеры числами и ма�
 - {{ui:library.section.lettering}}: {{ui:shape.text}}, в том числе по дуге окружности или по своей кривой, {{ui:shape.braille}}, {{ui:shape.nameTag}}, {{ui:shape.iconTag}} и {{ui:shape.qrCode}}. Подробнее в разделе [Текст](chapter:text).
 - {{ui:library.section.decorative}}: {{ui:shape.star}}, {{ui:shape.heart}}, {{ui:shape.crescent}}, {{ui:shape.knurl}} для захвата, {{ui:shape.patties}} — пластина с узором для трафаретов и штампов, а также {{ui:shape.pictureFrame}}.
 - {{ui:library.section.helpers}}: {{ui:shape.ruler}}, которая служит только для измерений и никогда не попадает в экспорт.
-- {{ui:library.section.architecture}}: {{ui:shape.archPart}} (в девяти стилях для окон, дверей, крыш и вывесок), {{ui:shape.houseRoof}}, {{ui:shape.corrugatedSheet}}, {{ui:shape.windowFrame}}, {{ui:shape.cagedLadder}}, {{ui:shape.entryStairs}} и {{ui:shape.gratingPlatform}}.
+- {{ui:library.section.architecture}}: {{ui:shape.archPart}} (в девяти стилях для окон, дверей, крыш и вывесок), {{ui:shape.houseRoof}}, {{ui:shape.corrugatedSheet}}, {{ui:shape.windowFrame}}, {{ui:shape.cagedLadder}}, {{ui:shape.latticeTower}}, {{ui:shape.entryStairs}} и {{ui:shape.gratingPlatform}}.
 - {{ui:library.section.bricks}}: детали конструктора с привычным шагом шипов любого размера: {{ui:brick.entry.plate}}, {{ui:brick.entry.tile}}, {{ui:brick.entry.jumper}}, {{ui:brick.entry.corner}}, {{ui:brick.entry.baseplate}}, {{ui:shape.brick}}, скосы, {{ui:brick.entry.ridge}}, {{ui:brick.entry.round}}, {{ui:brick.entry.cone}}, {{ui:brick.entry.arch}}, {{ui:brick.entry.steps}}, {{ui:brick.entry.gutter}}, {{ui:brick.type.figure}}, {{ui:brick.type.movingFigure}}, {{ui:brick.entry.pinHole}}, а также большие и мини-кирпичики.
 
 Треугольник получается двумя способами: {{ui:shape.polygon}} с тремя сторонами — это равнобедренный треугольник, «крыша» из Tinkercad, а {{ui:shape.wedge}} — прямоугольный. Оба — настоящие треугольные призмы. Для треугольного отверстия скопируйте фигуру, сделайте копию меньше, пометьте её как отверстие и выровняйте через {{ui:editor.tool.centerOnWorkplane}} или {{ui:editor.tool.align}}. {{ui:editor.tool.align}} центрирует трёхсторонний {{ui:shape.polygon}} по его собственному геометрическому центру, а не по габаритной коробке, тогда как {{ui:editor.tool.centerOnWorkplane}} и {{ui:shape.wedge}} используют габаритную коробку — наименьшую, в которую вписывается фигура, — поэтому урезанный вдвое квадрат всё равно считается целым. Поиск команд ([[Ctrl]]+[[K]]) тоже находит обе фигуры по слову «треугольник», а многоугольник — по слову «крыша». В свойствах клина есть и {{ui:prop.wedgeAngle}} — угол его скоса к столу. Введите угол, и высота подстроится при той же ширине; это удобно, чтобы наклонить рабочую плоскость на грани.
@@ -235,6 +235,7 @@ summary: Библиотека фигур, размеры числами и ма�
 | {{ui:shape.cagedLadder}} | Вертикальная стационарная лестница для макетов силосов, резервуаров и заводских стен с дополнительным ограждением {{ui:cagedLadder.cage}}. |
 | {{ui:shape.entryStairs}} | Короткое входное крыльцо для макетов с верхней площадкой и поручнями по выбору, в массивном бетонном или открытом деревянном виде в {{ui:entryStairs.style}}. |
 | {{ui:shape.gratingPlatform}} | Промышленная площадка обслуживания с отключаемыми по краям перилами и опциональными люками под лестницу, рельефная или сквозная решётчатая в {{ui:gratingPlatform.grating}}. |
+| {{ui:shape.latticeTower}} | Детали антенной мачты, которые подходят друг к другу: решётчатая секция, верх с втулкой для трубы, опорная плита и верхняя плита. |
 
 **{{ui:library.section.bricks}}**
 
@@ -726,6 +727,16 @@ summary: Библиотека фигур, размеры числами и ма�
 У каждой стороны свой переключатель перил. {{ui:gratingPlatform.postSpacing}} — наибольшее расстояние между стойками; {{ui:gratingPlatform.midrail}} и {{ui:gratingPlatform.toePlate}} добавляют перекладину на половине высоты и лист внизу. {{ui:gratingPlatform.opening}} оставляет разрыв в перилах одной стороны для лестницы, со стойкой с каждой стороны; {{ui:gratingPlatform.openingOffset}} отсчитывается от левого конца передней и задней сторон и от заднего конца левой и правой сторон.
 
 Пример (масштаб N): 12 × 8 мм с рамой 0,8 мм, перила на всех четырёх сторонах и проём 4 мм в 2 мм от угла левой стороны, то есть посередине короткой стороны. Несущие полосы 0,3 мм с зазорами не меньше 0,5 мм дают 7 полос с зазорами 0,54 мм, а поперечины с шагом не больше 1,5 мм — 6 штук с шагом 1,49 мм.
+
+### Решётчатая мачта
+
+{{ui:shape.latticeTower}} — это детали антенной мачты для макета. Её можно найти в разделе {{ui:library.section.architecture}}. В поле {{ui:latticeTower.part}} выберите {{ui:latticeTower.section}}, {{ui:latticeTower.top}} с втулкой для трубы антенны, {{ui:latticeTower.basePlate}} или {{ui:latticeTower.topPlate}}. У настоящих мачт стойки часто стоят в 30 см друг от друга: в масштабе 1:10 это 30 мм в поле {{ui:latticeTower.face}}.
+
+Детали с одинаковыми значениями {{ui:latticeTower.plan}}, {{ui:latticeTower.face}}, {{ui:latticeTower.leg}} и одинаковыми штифтами подходят друг к другу. Штифты на стойках одной детали входят в отверстия под следующей. Напечатайте опорную плиту, сколько угодно секций и верх и соберите их. Значение 0 в поле {{ui:latticeTower.pin}} убирает штифты и отверстия.
+
+{{ui:latticeTower.bracing}} задаёт, как соединены стойки. Панели распределены равномерно, ни одна не выше, чем {{ui:latticeTower.bay}}. Большое значение {{ui:latticeTower.end}} оставляет стойки свободными с обоих концов, например для фундамента.
+
+Чтобы собрать детали в проекте, выровняйте их по серединам и поднимите каждую так, чтобы её низ встал на верх стоек под ней. Тогда штифты окажутся в отверстиях.
 
 ## Хомут для трубы
 

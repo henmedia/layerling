@@ -33,7 +33,7 @@ Co oferuje biblioteka:
 - **{{ui:library.section.lettering}}:** {{ui:shape.text}}, także wzdłuż łuku okręgu lub własnej krzywej, {{ui:shape.braille}}, {{ui:shape.nameTag}}, {{ui:shape.iconTag}} i {{ui:shape.qrCode}}. Więcej w rozdziale [Tekst](chapter:text).
 - **{{ui:library.section.decorative}}:** {{ui:shape.star}}, {{ui:shape.heart}}, {{ui:shape.crescent}}, {{ui:shape.knurl}} na uchwyty, {{ui:shape.patties}}, płytka ze wzorem na szablony i stemple, oraz {{ui:shape.pictureFrame}}.
 - **{{ui:library.section.helpers}}:** {{ui:shape.ruler}}, która jest tylko narzędziem pomiarowym i nigdy nie trafia do eksportu.
-- **{{ui:library.section.architecture}}:** {{ui:shape.archPart}} (w dziewięciu stylach do okien, drzwi, dachów i szyldów), {{ui:shape.houseRoof}}, {{ui:shape.corrugatedSheet}}, {{ui:shape.windowFrame}}, {{ui:shape.cagedLadder}}, {{ui:shape.entryStairs}} oraz {{ui:shape.gratingPlatform}}.
+- **{{ui:library.section.architecture}}:** {{ui:shape.archPart}} (w dziewięciu stylach do okien, drzwi, dachów i szyldów), {{ui:shape.houseRoof}}, {{ui:shape.corrugatedSheet}}, {{ui:shape.windowFrame}}, {{ui:shape.cagedLadder}}, {{ui:shape.latticeTower}}, {{ui:shape.entryStairs}} oraz {{ui:shape.gratingPlatform}}.
 - **{{ui:library.section.bricks}}:** klocki łączone na zwykłych wypustkach w każdym rozmiarze: {{ui:brick.entry.plate}}, {{ui:brick.entry.tile}}, {{ui:brick.entry.jumper}}, {{ui:brick.entry.corner}}, {{ui:brick.entry.baseplate}}, {{ui:shape.brick}}, skosy, {{ui:brick.entry.ridge}}, {{ui:brick.entry.round}}, {{ui:brick.entry.cone}}, {{ui:brick.entry.arch}}, {{ui:brick.entry.steps}}, {{ui:brick.entry.gutter}}, {{ui:brick.type.figure}}, {{ui:brick.type.movingFigure}}, {{ui:brick.entry.pinHole}} oraz duże i mini klocki.
 
 Trójkąt dostaniesz na dwa sposoby: {{ui:shape.polygon}} z trzema bokami to trójkąt równoramienny, „Dach” z Tinkercada, a {{ui:shape.wedge}} to trójkąt prostokątny. Oba są prawdziwymi graniastosłupami trójkątnymi. Aby zrobić trójkątny otwór, skopiuj kształt, zmniejsz kopię, oznacz ją jako otwór i wyrównaj przyciskiem {{ui:editor.tool.centerOnWorkplane}} albo {{ui:editor.tool.align}}. {{ui:editor.tool.align}} wyśrodkowuje trzyboczny {{ui:shape.polygon}} względem jego własnego środka geometrycznego, a nie prostopadłościanu otaczającego, natomiast {{ui:editor.tool.centerOnWorkplane}} i {{ui:shape.wedge}} korzystają z prostopadłościanu otaczającego, czyli najmniejszego pudełka mieszczącego kształt, więc przepołowiony kwadrat nadal liczy się jak cały kwadrat. Wyszukiwanie poleceń ([[Ctrl]]+[[K]]) znajduje oba kształty także pod hasłem „trójkąt”, a wielokąt pod hasłem „dach”. Właściwości klina pokazują też {{ui:prop.wedgeAngle}}, kąt jego skosu względem stołu. Wpisz kąt, a wysokość dopasuje się przy tej samej szerokości; przydaje się to do ustawienia płaszczyzny roboczej na ścianie pod kątem.
@@ -235,6 +235,7 @@ Wszystkie kształty z biblioteki w swoich działach, każdy z obrazkiem i nazwą
 | {{ui:shape.cagedLadder}} | Pionowa drabina stała do modelowych silosów, zbiorników i ścian przemysłowych, z opcjonalną osłoną {{ui:cagedLadder.cage}}. |
 | {{ui:shape.entryStairs}} | Krótki bieg schodów wejściowych do modeli budynków z górnym podestem i opcjonalnymi poręczami, w formie pełnego betonu lub ażurowego drewna w {{ui:entryStairs.style}}. |
 | {{ui:shape.gratingPlatform}} | Przemysłowy pomost roboczy z osobno włączanymi barierkami na każdej krawędzi i opcjonalnym otworem na drabinę, jako relief lub ażurowa krata w {{ui:gratingPlatform.grating}}. |
+| {{ui:shape.latticeTower}} | Części masztu antenowego, które do siebie pasują: segment kratowy, szczyt z tuleją na rurę, płyta podstawy i płyta górna. |
 
 **{{ui:library.section.bricks}}**
 
@@ -726,6 +727,16 @@ Przykład (skala N): 3,6 mm do progu w 3 stopniach, 6,5 mm w świetle, stopnie 1
 Każda krawędź ma własny przełącznik balustrady. {{ui:gratingPlatform.postSpacing}} to największa odległość między słupkami; {{ui:gratingPlatform.midrail}} i {{ui:gratingPlatform.toePlate}} dodają poprzeczkę w połowie wysokości i deskę przy podłodze. {{ui:gratingPlatform.opening}} zostawia przerwę w balustradzie jednej krawędzi na drabinę lub schody, ze słupkiem po każdej stronie; {{ui:gratingPlatform.openingOffset}} liczy się od lewego końca krawędzi przedniej i tylnej oraz od tylnego końca krawędzi lewej i prawej.
 
 Przykład (skala N): 12 × 8 mm z ramą 0,8 mm, balustradą na wszystkich czterech krawędziach i otworem 4 mm w odległości 2 mm od narożnika lewej krawędzi, pośrodku krótszego boku. Płaskowniki nośne 0,3 mm ze szczelinami co najmniej 0,5 mm dają 7 prętów ze szczelinami 0,54 mm, a pręty poprzeczne co najwyżej co 1,5 mm dają 6 prętów w odstępach 1,49 mm.
+
+### Maszt kratowy
+
+{{ui:shape.latticeTower}} daje ci części masztu antenowego do makiety. Znajdziesz go w sekcji {{ui:library.section.architecture}}. W polu {{ui:latticeTower.part}} wybierasz {{ui:latticeTower.section}}, {{ui:latticeTower.top}} z tuleją na rurę anteny, {{ui:latticeTower.basePlate}} lub {{ui:latticeTower.topPlate}}. W prawdziwych masztach nogi stoją często co 30 cm: w skali 1:10 to 30 mm w polu {{ui:latticeTower.face}}.
+
+Części o tych samych wartościach {{ui:latticeTower.plan}}, {{ui:latticeTower.face}}, {{ui:latticeTower.leg}} i tych samych czopach pasują do siebie. Czopy na nogach jednej części wchodzą w otwory pod następną. Wydrukuj płytę podstawy, dowolną liczbę segmentów i szczyt, a potem je złóż. Wartość 0 w polu {{ui:latticeTower.pin}} pomija czopy i otwory.
+
+{{ui:latticeTower.bracing}} określa, jak połączone są nogi. Pola są rozłożone równo i żadne nie jest wyższe niż {{ui:latticeTower.bay}}. Duża wartość {{ui:latticeTower.end}} zostawia nogi wolne na obu końcach, na przykład na fundament.
+
+Aby złożyć części w projekcie, wyrównaj je do środków i podnieś każdą, aż jej spód stanie na górze nóg pod nią. Czopy są wtedy w otworach.
 
 ## Obejma rurowa
 

@@ -492,6 +492,10 @@ export const DEFAULT_PROPERTY_HINT_KEYS: Partial<Record<string, MessageKey>> = {
   stairsRisers: "prop.stairsRisersHint",
   stairsTread: "prop.stairsTreadHint",
   marbleTrackType: "prop.marbleTrackTypeHint",
+  towerPart: "prop.towerPartHint",
+  towerFace: "prop.towerFaceHint",
+  towerEnd: "prop.towerEndHint",
+  towerPlay: "prop.towerPlayHint",
 };
 
 export function defaultPropertyHintKey(propertyId: string | undefined): MessageKey | undefined {

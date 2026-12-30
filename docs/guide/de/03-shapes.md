@@ -33,7 +33,7 @@ Was die Bibliothek bietet:
 - **{{ui:library.section.lettering}}:** {{ui:shape.text}}, auch auf einem Kreisbogen oder einer eigenen Kurve, {{ui:shape.braille}}, das {{ui:shape.nameTag}}, das {{ui:shape.iconTag}} und der {{ui:shape.qrCode}}. Mehr im Kapitel [Text](chapter:text).
 - **{{ui:library.section.decorative}}:** {{ui:shape.star}}, {{ui:shape.heart}}, {{ui:shape.crescent}}, die {{ui:shape.knurl}} für Griffe, {{ui:shape.patties}}, eine Platte mit Muster für Schablonen und Stempel, und der {{ui:shape.pictureFrame}}.
 - **{{ui:library.section.helpers}}:** das {{ui:shape.ruler}}, das nur ein Messwerkzeug ist und in keinem Export auftaucht.
-- **{{ui:library.section.architecture}}:** {{ui:shape.archPart}} (in neun Stilen für Fenster, Türen, Dächer und Schilder), {{ui:shape.houseRoof}}, {{ui:shape.corrugatedSheet}}, {{ui:shape.windowFrame}}, {{ui:shape.cagedLadder}}, {{ui:shape.entryStairs}} und {{ui:shape.gratingPlatform}}.
+- **{{ui:library.section.architecture}}:** {{ui:shape.archPart}} (in neun Stilen für Fenster, Türen, Dächer und Schilder), {{ui:shape.houseRoof}}, {{ui:shape.corrugatedSheet}}, {{ui:shape.windowFrame}}, {{ui:shape.cagedLadder}}, {{ui:shape.latticeTower}}, {{ui:shape.entryStairs}} und {{ui:shape.gratingPlatform}}.
 - **{{ui:library.section.bricks}}:** Klemmbausteine im üblichen Noppenmaß in jeder Größe: {{ui:brick.entry.plate}}, {{ui:brick.entry.tile}}, {{ui:brick.entry.jumper}}, {{ui:brick.entry.corner}}, {{ui:brick.entry.baseplate}}, {{ui:shape.brick}}, Dachsteine, {{ui:brick.entry.ridge}}, {{ui:brick.entry.round}}, {{ui:brick.entry.cone}}, {{ui:brick.entry.arch}}, {{ui:brick.entry.steps}}, {{ui:brick.entry.gutter}}, {{ui:brick.type.figure}}, {{ui:brick.type.movingFigure}}, {{ui:brick.entry.pinHole}} sowie große und Mini-Steine.
 
 Ein Dreieck bekommst du auf zwei Wegen: Der {{ui:shape.polygon}} mit drei Seiten ist ein gleichschenkliges Dreieck, das „Dach“ aus Tinkercad, der {{ui:shape.wedge}} ein rechtwinkliges. Beide sind echte Dreiecksprismen. Für ein dreieckiges Loch kopierst du die Form, machst die Kopie kleiner, markierst sie als Aussparung und richtest sie mit {{ui:editor.tool.centerOnWorkplane}} oder {{ui:editor.tool.align}} aus. {{ui:editor.tool.align}} zentriert einen dreiseitigen {{ui:shape.polygon}} auf seinen eigenen geometrischen Mittelpunkt statt auf den Umgrenzungskasten, während {{ui:editor.tool.centerOnWorkplane}} und der {{ui:shape.wedge}} den Umgrenzungskasten nutzen, also den kleinsten Quader, der die Form umschließt; ein halbiertes Quadrat gilt deshalb weiter als ganzes Quadrat. Mit der Befehlssuche ([[Strg]]+[[K]]) findest du beide Formen auch unter „Dreieck“ und den {{ui:shape.polygon}} unter „Dach“. In den Eigenschaften des Keils steht außerdem {{ui:prop.wedgeAngle}}, der Winkel seiner Schräge zur Platte. Tippst du einen Winkel ein, ändert sich die Höhe passend bei gleicher Breite. Das hilft, wenn du eine Arbeitsebene auf einer Fläche schräg stellen willst.
@@ -235,6 +235,7 @@ Alle Formen der Bibliothek in ihren Abschnitten, jeweils mit Bild und Namen. Der
 | {{ui:shape.cagedLadder}} | Eine stehende Steigleiter für Modellsilos, Tanks und Industriewände, auf Wunsch mit {{ui:cagedLadder.cage}}. |
 | {{ui:shape.entryStairs}} | Eine kurze Modellbau-Eingangstreppe mit Podest und optionalem Geländer, über {{ui:entryStairs.style}} in massivem Beton oder offenem Holz. |
 | {{ui:shape.gratingPlatform}} | Ein Industrie-Podest mit einzeln schaltbaren Geländern und optionaler Leiteröffnung, über {{ui:gratingPlatform.grating}} als Relief oder offener Rost. |
+| {{ui:shape.latticeTower}} | Die Teile eines Antennenmasts, die aufeinander passen: ein Mastschuss aus Gitterwerk, eine Spitze mit Hülse für ein Rohr, eine Fußplatte und eine Kopfplatte. |
 
 **{{ui:library.section.bricks}}**
 
@@ -726,6 +727,16 @@ Beispiel (Spur N): 3,6 mm bis zur Schwelle in 3 Steigungen, 6,5 mm lichte Breite
 Jede Kante hat ihren eigenen Schalter für das Geländer. {{ui:gratingPlatform.postSpacing}} ist der größte Abstand der Pfosten; {{ui:gratingPlatform.midrail}} und {{ui:gratingPlatform.toePlate}} fügen einen Holm in halber Höhe und eine Leiste am Fuß hinzu. {{ui:gratingPlatform.opening}} lässt an einer Kante eine Lücke im Geländer für eine Leiter oder Treppe, mit einem Pfosten auf jeder Seite; {{ui:gratingPlatform.openingOffset}} zählt bei vorne und hinten ab dem linken Ende, bei links und rechts ab dem hinteren Ende.
 
 Beispiel (Spur N): 12 × 8 mm mit 0,8 mm Rahmen, Geländer an allen vier Kanten und eine 4 mm breite Öffnung 2 mm von der Ecke der linken Kante, also mittig an der kurzen Seite. Tragstäbe von 0,3 mm mit mindestens 0,5 mm Lücke ergeben 7 Stäbe mit 0,54 mm Lücke, und Querstäbe mit höchstens 1,5 mm Abstand ergeben 6 Stück im Abstand von 1,49 mm.
+
+### Ein Gittermast
+
+{{ui:shape.latticeTower}} liefert dir die Teile eines Antennenmasts für eine Modelllandschaft. Du findest ihn unter {{ui:library.section.architecture}}. Bei {{ui:latticeTower.part}} wählst du {{ui:latticeTower.section}}, {{ui:latticeTower.top}} mit einer Hülse für das Rohr der Antenne, {{ui:latticeTower.basePlate}} oder {{ui:latticeTower.topPlate}}. Bei echten Masten stehen die Beine oft 30 cm auseinander: Im Maßstab 1:10 sind das 30 mm bei {{ui:latticeTower.face}}.
+
+Teile mit gleichen Werten bei {{ui:latticeTower.plan}}, {{ui:latticeTower.face}}, {{ui:latticeTower.leg}} und den Zapfen passen aufeinander. Die Zapfen auf den Beinen des einen Teils stecken in den Löchern unter dem nächsten. Drucke eine Fußplatte, so viele Mastschüsse, wie du willst, und eine Spitze und stecke sie zusammen. 0 bei {{ui:latticeTower.pin}} lässt Zapfen und Löcher weg.
+
+{{ui:latticeTower.bracing}} legt fest, wie die Beine verbunden sind. Die Felder sind gleichmäßig verteilt, keines ist höher als {{ui:latticeTower.bay}}. Ein großer Wert bei {{ui:latticeTower.end}} lässt die Beine an beiden Enden frei, zum Beispiel für ein Fundament.
+
+Um die Teile im Entwurf zusammenzusetzen, richte sie an ihren Mitten aus und hebe jedes Teil an, bis sein Fuß oben auf den Beinen darunter steht. Die Zapfen stehen dann in den Löchern.
 
 ## Rohrschelle
 

@@ -33,7 +33,7 @@ Amit a tár kínál:
 - **{{ui:library.section.lettering}}:** {{ui:shape.text}}, körív vagy saját görbe mentén is, a(z) {{ui:shape.braille}}, a(z) {{ui:shape.nameTag}}, a(z) {{ui:shape.iconTag}} és a(z) {{ui:shape.qrCode}}. Bővebben a [Szöveg](chapter:text) fejezetben.
 - **{{ui:library.section.decorative}}:** {{ui:shape.star}}, {{ui:shape.heart}}, {{ui:shape.crescent}}, a fogantyúkhoz való {{ui:shape.knurl}}, a {{ui:shape.patties}}, egy mintás lap sablonokhoz és bélyegzőkhöz, valamint a {{ui:shape.pictureFrame}}.
 - **{{ui:library.section.helpers}}:** a(z) {{ui:shape.ruler}}, amely csak mérőeszköz, és sosem kerül bele egy exportba.
-- **{{ui:library.section.architecture}}:** {{ui:shape.archPart}} (kilenc stílusban ablakokhoz, ajtókhoz, tetőkhöz és cégérekhez), {{ui:shape.houseRoof}}, {{ui:shape.corrugatedSheet}}, {{ui:shape.windowFrame}}, {{ui:shape.cagedLadder}}, {{ui:shape.entryStairs}} és {{ui:shape.gratingPlatform}}.
+- **{{ui:library.section.architecture}}:** {{ui:shape.archPart}} (kilenc stílusban ablakokhoz, ajtókhoz, tetőkhöz és cégérekhez), {{ui:shape.houseRoof}}, {{ui:shape.corrugatedSheet}}, {{ui:shape.windowFrame}}, {{ui:shape.cagedLadder}}, {{ui:shape.latticeTower}}, {{ui:shape.entryStairs}} és {{ui:shape.gratingPlatform}}.
 - **{{ui:library.section.bricks}}:** a szokásos bütyökkiosztású összekapcsolható kockák minden méretben: {{ui:brick.entry.plate}}, {{ui:brick.entry.tile}}, {{ui:brick.entry.jumper}}, {{ui:brick.entry.corner}}, {{ui:brick.entry.baseplate}}, {{ui:shape.brick}}, tetőelemek, {{ui:brick.entry.ridge}}, {{ui:brick.entry.round}}, {{ui:brick.entry.cone}}, {{ui:brick.entry.arch}}, {{ui:brick.entry.steps}}, {{ui:brick.entry.gutter}}, {{ui:brick.type.figure}}, {{ui:brick.type.movingFigure}}, {{ui:brick.entry.pinHole}} valamint nagy és mini kockák.
 
 Háromszöget kétféleképpen kapsz: a háromoldalú {{ui:shape.polygon}} egyenlő szárú háromszög, a Tinkercad „Roof” (tető) alakzata, az {{ui:shape.wedge}} pedig derékszögű háromszög. Mindkettő valódi háromszög alapú hasáb. Háromszög alakú lyukhoz másold le az alakzatot, kisebbítsd a másolatot, jelöld lyuknak, és igazítsd a {{ui:editor.tool.centerOnWorkplane}} vagy az {{ui:editor.tool.align}} paranccsal. Az {{ui:editor.tool.align}} a háromoldalú {{ui:shape.polygon}} alakzatot a saját geometriai középpontjára igazítja a befoglaló doboza helyett, míg a {{ui:editor.tool.centerOnWorkplane}} és az {{ui:shape.wedge}} a befoglaló dobozt használja, vagyis az alakzatot körülvevő legkisebb dobozt, így egy félbevágott négyzet is egész négyzetnek számít. A parancskereső ([[Ctrl]]+[[K]]) mindkét alakzatot megtalálja a „háromszög” szóra, a sokszöget pedig a „tető” szóra is. Az ék tulajdonságai a {{ui:prop.wedgeAngle}} értéket is mutatják, a lejtő szögét a tálcához képest. Írj be egy szöget, és a magasság ugyanakkora szélesség mellett hozzáigazodik; ez jól jön, ha egy felületen lévő munkasíkot ferdére akarsz állítani.
@@ -235,6 +235,7 @@ A könyvtár minden alakzata a maga szakaszában, képpel és névvel. A lista f
 | {{ui:shape.cagedLadder}} | Álló fix létra modellsilókhoz, tartályokhoz és ipari falakhoz, választható {{ui:cagedLadder.cage}} védőkosárral. |
 | {{ui:shape.entryStairs}} | Rövid modellépület-bejárati lépcső felső pihenővel és választható korláttal, tömör beton vagy nyitott fa stílusban {{ui:entryStairs.style}} alatt. |
 | {{ui:shape.gratingPlatform}} | Ipari járórács-emelvény oldalanként kapcsolható korláttal és választható létranyílással, dombornyomott vagy nyitott rács kivitelben {{ui:gratingPlatform.grating}} alatt. |
+| {{ui:shape.latticeTower}} | Egy antennatorony egymásra illő elemei: rácsos toronytag, csúcs csőhüvellyel, talplemez és fejlemez. |
 
 **{{ui:library.section.bricks}}**
 
@@ -726,6 +727,16 @@ Példa (N méretarány): 3,6 mm a küszöbig 3 fokban, 6,5 mm szabad szélesség
 Minden élnek saját korlátkapcsolója van. {{ui:gratingPlatform.postSpacing}} az oszlopok legnagyobb távolsága; {{ui:gratingPlatform.midrail}} és {{ui:gratingPlatform.toePlate}} egy középső rudat és egy lemezt ad a korlát aljához. {{ui:gratingPlatform.opening}} rést hagy egy él korlátjában létrának vagy lépcsőnek, mindkét oldalán egy oszloppal; {{ui:gratingPlatform.openingOffset}} az első és a hátsó élen a bal végétől, a bal és a jobb élen a hátsó végétől számít.
 
 Példa (N méretarány): 12 × 8 mm, 0,8 mm-es keret, korlát mind a négy élen és egy 4 mm-es nyílás a bal él sarkától 2 mm-re, a rövid él közepén. A 0,3 mm-es teherhordó rudak legalább 0,5 mm-es résekkel 7 rudat adnak 0,54 mm-es résekkel, a legfeljebb 1,5 mm-enkénti keresztrudakból pedig 6 lesz, 1,49 mm-enként.
+
+### Rácsos torony
+
+A(z) {{ui:shape.latticeTower}} egy antennatorony elemeit adja terepasztalhoz. A(z) {{ui:library.section.architecture}} alatt találod. A(z) {{ui:latticeTower.part}} beállításnál választhatsz: {{ui:latticeTower.section}}, {{ui:latticeTower.top}} hüvellyel az antenna csövének, {{ui:latticeTower.basePlate}} vagy {{ui:latticeTower.topPlate}}. A valódi tornyok lábai gyakran 30 cm-re állnak egymástól: 1:10 méretarányban ez 30 mm a(z) {{ui:latticeTower.face}} beállításnál.
+
+Az azonos {{ui:latticeTower.plan}}, {{ui:latticeTower.face}}, {{ui:latticeTower.leg}} értékű és azonos csapú elemek egymásra illenek. Az egyik elem lábain lévő csapok a következő alján lévő lyukakba kerülnek. Nyomtass egy talplemezt, tetszőleges számú toronytagot és egy csúcsot, majd rakd össze őket. A(z) {{ui:latticeTower.pin}} 0 értéke elhagyja a csapokat és a lyukakat.
+
+A(z) {{ui:latticeTower.bracing}} adja meg, hogyan kapcsolódnak a lábak. A mezők egyenletesen oszlanak el, egyik sem magasabb, mint a(z) {{ui:latticeTower.bay}}. Nagy {{ui:latticeTower.end}} érték mindkét végén szabadon hagyja a lábakat, például alapozáshoz.
+
+Ha a tervben szeretnéd összerakni az elemeket, igazítsd őket a közepükhöz, és emeld meg mindegyiket, amíg az alja az alatta lévő lábak tetején áll. A csapok ekkor a lyukakban vannak.
 
 ## Csőbilincs
 

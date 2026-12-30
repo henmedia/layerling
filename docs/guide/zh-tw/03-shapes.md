@@ -33,7 +33,7 @@ layerling 的每個零件都從一個形狀開始。其餘一切都是由形狀�
 - **{{ui:library.section.lettering}}：** {{ui:shape.text}}，也可沿圓弧或自繪曲線排列，以及 {{ui:shape.braille}}、{{ui:shape.nameTag}}、{{ui:shape.iconTag}} 與 {{ui:shape.qrCode}}。更多內容見[文字](chapter:text)。
 - **{{ui:library.section.decorative}}：** {{ui:shape.star}}、{{ui:shape.heart}}、{{ui:shape.crescent}}、用於握持的 {{ui:shape.knurl}}、{{ui:shape.patties}}（一塊用於鏤空模板和印章的圖案板），以及 {{ui:shape.pictureFrame}}。
 - **{{ui:library.section.helpers}}：** {{ui:shape.ruler}}，它只是量測工具，永遠不會出現在匯出檔案中。
-- **{{ui:library.section.architecture}}：** {{ui:shape.archPart}}（提供九種風格，用於窗戶、門、屋頂和招牌）、{{ui:shape.houseRoof}}、{{ui:shape.corrugatedSheet}}、{{ui:shape.windowFrame}}、{{ui:shape.cagedLadder}}、{{ui:shape.entryStairs}} 和 {{ui:shape.gratingPlatform}}。
+- **{{ui:library.section.architecture}}：** {{ui:shape.archPart}}（提供九種風格，用於窗戶、門、屋頂和招牌）、{{ui:shape.houseRoof}}、{{ui:shape.corrugatedSheet}}、{{ui:shape.windowFrame}}、{{ui:shape.cagedLadder}}、{{ui:shape.latticeTower}}、{{ui:shape.entryStairs}} 和 {{ui:shape.gratingPlatform}}。
 - **{{ui:library.section.bricks}}：** 採用常見凸點間距的扣合積木，各種尺寸都有： {{ui:brick.entry.plate}}、{{ui:brick.entry.tile}}、{{ui:brick.entry.jumper}}、{{ui:brick.entry.corner}}、{{ui:brick.entry.baseplate}}、{{ui:shape.brick}}、斜坡、{{ui:brick.entry.ridge}}、{{ui:brick.entry.round}}、{{ui:brick.entry.cone}}、{{ui:brick.entry.arch}}、{{ui:brick.entry.steps}}、{{ui:brick.entry.gutter}}、{{ui:brick.type.figure}}、{{ui:brick.type.movingFigure}}、{{ui:brick.entry.pinHole}}，以及大號與迷你積木。
 
 要得到三角形有兩種方式：三邊的 {{ui:shape.polygon}} 是等腰三角形，也就是 Tinkercad 的「Roof」；{{ui:shape.wedge}} 則是直角三角形。兩者都是真正的三角柱。想挖出三角形孔，可複製該形狀、把副本縮小、標記為孔，再用 {{ui:editor.tool.centerOnWorkplane}} 或 {{ui:editor.tool.align}} 對齊。{{ui:editor.tool.align}} 會按三邊 {{ui:shape.polygon}} 自身的幾何中心而非邊界框來置中，而 {{ui:editor.tool.centerOnWorkplane}} 和 {{ui:shape.wedge}} 則使用邊界框，也就是包住形狀的最小方框，所以切掉一半的正方形仍算作完整正方形。命令搜尋（[[Ctrl]]+[[K]]）在「triangle」下也找得到這兩種形狀，在「roof」下則找得到多邊形。楔形的屬性裡還有{{ui:prop.wedgeAngle}}，即其斜面與平台的夾角。輸入一個角度，高度會在寬度不變的情況下隨之改變，便於把面上的工作平面設成一定的傾角。
@@ -235,6 +235,7 @@ layerling 的每個零件都從一個形狀開始。其餘一切都是由形狀�
 | {{ui:shape.cagedLadder}} | 用於模型筒倉、儲槽與工廠牆面的直立固定爬梯，可選配{{ui:cagedLadder.cage}}。 |
 | {{ui:shape.entryStairs}} | 附頂端平台與選配扶手的模型建築入口短階梯，在{{ui:entryStairs.style}}可挑選實心水泥或鏤空木梯樣式。 |
 | {{ui:shape.gratingPlatform}} | 各邊可單獨開啟欄杆並附可選爬梯口的工業走道平台，在{{ui:gratingPlatform.grating}}選擇浮雕格紋或鏤空條柵。 |
+| {{ui:shape.latticeTower}} | 可以互相疊裝的天線塔部件：格構標準節、附管子套管的頂節、底板和頂板。 |
 
 **{{ui:library.section.bricks}}**
 
@@ -726,6 +727,16 @@ layerling 的每個零件都從一個形狀開始。其餘一切都是由形狀�
 每條邊都有自己的扶手開關。{{ui:gratingPlatform.postSpacing}} 是立柱之間的最大距離；{{ui:gratingPlatform.midrail}} 和 {{ui:gratingPlatform.toePlate}} 加上一根半高處的橫桿和一塊底部的擋板。{{ui:gratingPlatform.opening}} 在一條邊的扶手上留出缺口，供爬梯或階梯使用，缺口兩側各有一根立柱；{{ui:gratingPlatform.openingOffset}} 在前側和後側邊上從左端算起，在左側和右側邊上從後端算起。
 
 範例（N 比例）：12 × 8 mm，邊框 0.8 mm，四條邊都有扶手，左側邊上離角 2 mm 處有一個 4 mm 的開口，正好在短邊中間。0.3 mm 的主條、間隙至少 0.5 mm，得到 7 根主條、間隙 0.54 mm；橫條間距最多 1.5 mm，得到 6 根、間距 1.49 mm。
+
+### 格構塔架
+
+{{ui:shape.latticeTower}} 提供模型場景用的天線塔部件。它在 {{ui:library.section.architecture}} 下。在 {{ui:latticeTower.part}} 中選擇 {{ui:latticeTower.section}}、附天線管套管的 {{ui:latticeTower.top}}、{{ui:latticeTower.basePlate}} 或 {{ui:latticeTower.topPlate}}。真實塔架的塔腿通常相距 30 公分：按 1:10 的比例，就是把 {{ui:latticeTower.face}} 設為 30 公釐。
+
+{{ui:latticeTower.plan}}、{{ui:latticeTower.face}}、{{ui:latticeTower.leg}} 和插銷都相同的部件可以互相疊裝。一個部件塔腿上的插銷插進下一個部件底部的孔裡。列印一塊底板、任意數量的標準節和一個頂節，然後組裝起來。把 {{ui:latticeTower.pin}} 設為 0 則沒有插銷和孔。
+
+{{ui:latticeTower.bracing}} 決定塔腿如何連接。節間均勻分布，每個都不高於 {{ui:latticeTower.bay}}。{{ui:latticeTower.end}} 設得大，塔腿兩端就露出來，例如用來埋進基礎。
+
+要在設計中把部件組合起來，請按中心對齊，再把每個部件抬高，直到它的底部立在下面塔腿的頂端。這時插銷正好在孔裡。
 
 ## 管夾
 

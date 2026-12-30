@@ -33,7 +33,7 @@ What the library offers:
 - **{{ui:library.section.lettering}}:** {{ui:shape.text}}, also along a circular arc or a curve of your own, {{ui:shape.braille}}, the {{ui:shape.nameTag}}, the {{ui:shape.iconTag}} and the {{ui:shape.qrCode}}. More in [Text](chapter:text).
 - **{{ui:library.section.decorative}}:** {{ui:shape.star}}, {{ui:shape.heart}}, {{ui:shape.crescent}}, the {{ui:shape.knurl}} for grips, {{ui:shape.patties}}, a plate with a pattern for stencils and stamps, and the {{ui:shape.pictureFrame}}.
 - **{{ui:library.section.helpers}}:** the {{ui:shape.ruler}}, which is only a measuring tool and never shows up in an export.
-- **{{ui:library.section.architecture}}:** {{ui:shape.archPart}} (in nine styles for windows, doors, roofs and signs), {{ui:shape.houseRoof}}, {{ui:shape.corrugatedSheet}}, {{ui:shape.windowFrame}}, {{ui:shape.cagedLadder}}, {{ui:shape.entryStairs}} and {{ui:shape.gratingPlatform}}.
+- **{{ui:library.section.architecture}}:** {{ui:shape.archPart}} (in nine styles for windows, doors, roofs and signs), {{ui:shape.houseRoof}}, {{ui:shape.corrugatedSheet}}, {{ui:shape.windowFrame}}, {{ui:shape.cagedLadder}}, {{ui:shape.latticeTower}}, {{ui:shape.entryStairs}} and {{ui:shape.gratingPlatform}}.
 - **{{ui:library.section.bricks}}:** clamping bricks of the common stud system in every size: {{ui:brick.entry.plate}}, {{ui:brick.entry.tile}}, {{ui:brick.entry.jumper}}, {{ui:brick.entry.corner}}, {{ui:brick.entry.baseplate}}, {{ui:shape.brick}}, slopes, {{ui:brick.entry.ridge}}, {{ui:brick.entry.round}}, {{ui:brick.entry.cone}}, {{ui:brick.entry.arch}}, {{ui:brick.entry.steps}}, {{ui:brick.entry.gutter}}, {{ui:brick.type.figure}}, {{ui:brick.type.movingFigure}}, {{ui:brick.entry.pinHole}}, and large and mini bricks.
 
 You get a triangle in two ways: the {{ui:shape.polygon}} with three sides is an isosceles triangle, the "Roof" of Tinkercad, and the {{ui:shape.wedge}} is a right triangle. Both are true triangular prisms. For a triangular hole, copy the shape, make the copy smaller, mark it as a hole and line it up with {{ui:editor.tool.centerOnWorkplane}} or {{ui:editor.tool.align}}. {{ui:editor.tool.align}} centres a three-sided {{ui:shape.polygon}} on its own geometric centre rather than its bounding box, while {{ui:editor.tool.centerOnWorkplane}} and {{ui:shape.wedge}} use the bounding box, the smallest box that encloses the shape, so a halved square still counts as a whole square. The command search ([[Ctrl]]+[[K]]) also finds both shapes under "triangle", and the polygon under "roof". The wedge's properties also show {{ui:prop.wedgeAngle}}, the angle of its slope to the plate. Type an angle and the height changes to match at the same width, which is handy for setting a face workplane at an angle.
@@ -235,6 +235,7 @@ Every shape of the library in its sections, with its picture and name. The butto
 | {{ui:shape.cagedLadder}} | An upright fixed ladder for model silos, tanks and industrial walls, with an optional {{ui:cagedLadder.cage}}. |
 | {{ui:shape.entryStairs}} | A short flight of model-building entry steps with a top landing and optional handrails, in solid concrete or open wood under {{ui:entryStairs.style}}. |
 | {{ui:shape.gratingPlatform}} | An industrial walkway deck with per-edge railings and optional ladder openings, in relief or open bar style under {{ui:gratingPlatform.grating}}. |
+| {{ui:shape.latticeTower}} | The parts of an antenna mast that fit on each other: a lattice section, a top with a sleeve for a pipe, a base plate and a top plate. |
 
 **{{ui:library.section.bricks}}**
 
@@ -726,6 +727,16 @@ Example (N scale): 3.6 mm to the threshold in 3 risers, 6.5 mm clear, treads 1.3
 Each edge gets its own railing switch. {{ui:gratingPlatform.postSpacing}} is the most the posts stand apart; {{ui:gratingPlatform.midrail}} and {{ui:gratingPlatform.toePlate}} add a middle rail and a plate at the foot. {{ui:gratingPlatform.opening}} leaves a gap in one edge's railing for a ladder or stairs, with a post on each side; {{ui:gratingPlatform.openingOffset}} counts from the left end of the front and back edges and from the back end of the left and right edges.
 
 Example (N scale): 12 × 8 mm with a 0.8 mm frame, railings on all four edges and a 4 mm opening 2 mm from the corner of the left edge, the middle of the short edge. Main bars of 0.3 mm with gaps of at least 0.5 mm give 7 bars with 0.54 mm gaps, and cross bars at most 1.5 mm apart give 6 of them, 1.49 mm apart.
+
+### A lattice tower
+
+{{ui:shape.latticeTower}} gives you the parts of an antenna mast for a model landscape. You find it under {{ui:library.section.architecture}}. {{ui:latticeTower.part}} chooses between {{ui:latticeTower.section}}, {{ui:latticeTower.top}} with a sleeve for the antenna's pipe, {{ui:latticeTower.basePlate}} and {{ui:latticeTower.topPlate}}. A real mast often has legs 30 cm apart: at a scale of 1:10 that is a {{ui:latticeTower.face}} of 30 mm.
+
+Parts with the same {{ui:latticeTower.plan}}, {{ui:latticeTower.face}}, {{ui:latticeTower.leg}} and pins fit on each other. The pins on the legs of one part go into the holes under the next. Print a base plate, as many sections as you like and a top, and put them together. A {{ui:latticeTower.pin}} of 0 leaves pins and holes out.
+
+{{ui:latticeTower.bracing}} sets how the legs are joined. The bays are spread evenly, none higher than {{ui:latticeTower.bay}}. A large {{ui:latticeTower.end}} keeps the legs bare at both ends, for example to set them into a foundation.
+
+To put the parts together in the design, align them by their middles and lift each one until its foot stands on the top of the legs under it. The pins then stand in the holes.
 
 ## Pipe clamp
 

@@ -112,7 +112,7 @@ describe("what is drawn with the kernel when it breaks", () => {
         expect(drawn(state, shape), `${shape.kind}, broken at call ${at}`).toBe(whole);
       }
     }
-    expect([...new Set(used)].sort()).toEqual(["archPart", "braille", "brick", "cagedLadder", "entryStairs", "gratingPlatform", "gridfinity", "pictureFrame", "pipeClamp", "roundedBox", "skadis"]);
+    expect([...new Set(used)].sort()).toEqual(["archPart", "braille", "brick", "cagedLadder", "entryStairs", "gratingPlatform", "gridfinity", "latticeTower", "pictureFrame", "pipeClamp", "roundedBox", "skadis"]);
   });
 
   it("is drawn without the kernel once it broke two of them, not for ever anew", async () => {

@@ -33,7 +33,7 @@ summary: مكتبة الأشكال، الأبعاد بالأرقام وبالم�
 - **{{ui:library.section.lettering}}:** {{ui:shape.text}}، وأيضًا على طول قوس دائري أو منحنى خاص بك، و{{ui:shape.braille}} و{{ui:shape.nameTag}} و{{ui:shape.iconTag}} و{{ui:shape.qrCode}}. المزيد في [النص](chapter:text).
 - **{{ui:library.section.decorative}}:** {{ui:shape.star}} و{{ui:shape.heart}} و{{ui:shape.crescent}} و{{ui:shape.knurl}} للمقابض و{{ui:shape.patties}}، وهو لوح بنقش للاستنسل والأختام، و{{ui:shape.pictureFrame}}.
 - **{{ui:library.section.helpers}}:** {{ui:shape.ruler}}، وهي أداة قياس فقط ولا تظهر أبدًا في التصدير.
-- **{{ui:library.section.architecture}}:** {{ui:shape.archPart}} (بتسعة طُرُز للنوافذ والأبواب والأسقف واللافتات)، و{{ui:shape.houseRoof}} و{{ui:shape.corrugatedSheet}} و{{ui:shape.windowFrame}} و{{ui:shape.cagedLadder}} و{{ui:shape.entryStairs}} و{{ui:shape.gratingPlatform}}.
+- **{{ui:library.section.architecture}}:** {{ui:shape.archPart}} (بتسعة طُرُز للنوافذ والأبواب والأسقف واللافتات)، و{{ui:shape.houseRoof}} و{{ui:shape.corrugatedSheet}} و{{ui:shape.windowFrame}} و{{ui:shape.cagedLadder}} و{{ui:shape.latticeTower}} و{{ui:shape.entryStairs}} و{{ui:shape.gratingPlatform}}.
 - **{{ui:library.section.bricks}}:** قطع بناء تثبت على نتوءات النظام المعتاد بكل المقاسات: {{ui:brick.entry.plate}}، {{ui:brick.entry.tile}}، {{ui:brick.entry.jumper}}، {{ui:brick.entry.corner}}، {{ui:brick.entry.baseplate}}، {{ui:shape.brick}}، قطع مائلة، {{ui:brick.entry.ridge}}، {{ui:brick.entry.round}}، {{ui:brick.entry.cone}}، {{ui:brick.entry.arch}}، {{ui:brick.entry.steps}}، {{ui:brick.entry.gutter}}، {{ui:brick.type.figure}}، {{ui:brick.type.movingFigure}}، {{ui:brick.entry.pinHole}}، وقطع كبيرة وصغيرة (ميني).
 
 تحصل على مثلث بطريقتين: {{ui:shape.polygon}} بثلاثة أضلاع هو مثلث متساوي الساقين، وهو "Roof" في Tinkercad، و{{ui:shape.wedge}} هو مثلث قائم الزاوية. كلاهما منشورات ثلاثية حقيقية. لثقب مثلث، انسخ الشكل، واجعل النسخة أصغر، وعلمها كثقب وقم بمحاذاتها مع {{ui:editor.tool.centerOnWorkplane}} أو {{ui:editor.tool.align}}. يوسّط {{ui:editor.tool.align}} شكل {{ui:shape.polygon}} ثلاثي الأضلاع حول مركزه الهندسي بدلًا من مربع الإحاطة، بينما يعمل {{ui:editor.tool.centerOnWorkplane}} و{{ui:shape.wedge}} مع مربع الإحاطة، وهو أصغر صندوق يحيط بالشكل، لذا فإن المربع المنصف يظل محسوبًا كمربع كامل. البحث عن الأوامر ([[Ctrl]]+[[K]]) يجد كلا الشكلين أيضًا تحت "مثلث"، والمضلع تحت "سقف". تعرض خصائص الإسفين أيضًا {{ui:prop.wedgeAngle}}، أي زاوية ميله بالنسبة إلى اللوحة. اكتب زاوية فيتغير الارتفاع ليناسبها بالعرض نفسه، وهذا مفيد لإمالة سطح عمل على وجه.
@@ -235,6 +235,7 @@ summary: مكتبة الأشكال، الأبعاد بالأرقام وبالم�
 | {{ui:shape.cagedLadder}} | سلم عمودي ثابت لصوامع النماذج والخزانات والجدران الصناعية، مع قفص حماية اختياري {{ui:cagedLadder.cage}}. |
 | {{ui:shape.entryStairs}} | درج مدخل قصير لمباني النماذج مع بسطة علوية ودرابزين اختياري، بنمط خرساني مصمت أو خشبي مفتوح من {{ui:entryStairs.style}}. |
 | {{ui:shape.gratingPlatform}} | منصة ممر صناعية بدرابزين قابل للتفعيل لكل حافة وفتحات سلم اختيارية، بنمط بارز أو قضبان مفتوحة من {{ui:gratingPlatform.grating}}. |
+| {{ui:shape.latticeTower}} | أجزاء سارية هوائي تتراكب بعضها فوق بعض: مقطع شبكي وقمة بجلبة للأنبوب ولوح قاعدة ولوح علوي. |
 
 **{{ui:library.section.bricks}}**
 
@@ -726,6 +727,16 @@ summary: مكتبة الأشكال، الأبعاد بالأرقام وبالم�
 لكل حافة مفتاح درابزين خاص بها. {{ui:gratingPlatform.postSpacing}} هي أكبر مسافة بين القوائم؛ و{{ui:gratingPlatform.midrail}} و{{ui:gratingPlatform.toePlate}} يضيفان قضيبًا في المنتصف ولوحًا عند القاعدة. {{ui:gratingPlatform.opening}} تترك فجوة في درابزين حافة واحدة لسلم أو درج، مع قائم على كل جانب؛ و{{ui:gratingPlatform.openingOffset}} تُحسب من الطرف الأيسر للحافتين الأمامية والخلفية ومن الطرف الخلفي للحافتين اليسرى واليمنى.
 
 مثال (مقياس N): ‏12 × 8 مم بإطار 0.8 مم، ودرابزين على الحواف الأربع، وفتحة 4 مم على بعد 2 مم من زاوية الحافة اليسرى، أي في منتصف الحافة القصيرة. قضبان رئيسية من 0.3 مم بفجوات لا تقل عن 0.5 مم تعطي 7 قضبان بفجوات 0.54 مم، وقضبان عرضية لا تتباعد أكثر من 1.5 مم تعطي 6 منها، بين كل اثنين 1.49 مم.
+
+### برج شبكي
+
+يعطيك {{ui:shape.latticeTower}} أجزاء سارية هوائي لمجسم مصغّر. تجده ضمن {{ui:library.section.architecture}}. في {{ui:latticeTower.part}} تختار {{ui:latticeTower.section}} أو {{ui:latticeTower.top}} بجلبة لأنبوب الهوائي أو {{ui:latticeTower.basePlate}} أو {{ui:latticeTower.topPlate}}. في السواري الحقيقية تتباعد الأرجل غالبًا 30 سم: بمقياس 1:10 يساوي ذلك 30 مم في {{ui:latticeTower.face}}.
+
+الأجزاء ذات القيم نفسها في {{ui:latticeTower.plan}} و{{ui:latticeTower.face}} و{{ui:latticeTower.leg}} والأوتاد تتراكب بعضها فوق بعض. تدخل الأوتاد على أرجل جزء في الثقوب أسفل الجزء التالي. اطبع لوح قاعدة وما تشاء من المقاطع وقمة ثم ركّبها. القيمة 0 في {{ui:latticeTower.pin}} تلغي الأوتاد والثقوب.
+
+يحدد {{ui:latticeTower.bracing}} كيف تتصل الأرجل. تتوزع الحقول بالتساوي ولا يزيد ارتفاع أي منها على {{ui:latticeTower.bay}}. القيمة الكبيرة في {{ui:latticeTower.end}} تترك الأرجل حرة عند الطرفين، مثلًا من أجل أساس.
+
+لتركيب الأجزاء في التصميم حاذِها عند منتصفها وارفع كل جزء حتى تقف قاعدته على أعلى الأرجل التي تحته. عندها تكون الأوتاد في الثقوب.
 
 ## مشبك أنبوب
 

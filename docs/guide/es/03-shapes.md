@@ -33,7 +33,7 @@ Lo que ofrece la biblioteca:
 - **{{ui:library.section.lettering}}:** {{ui:shape.text}}, también a lo largo de un arco de circunferencia o de tu propia curva, {{ui:shape.braille}}, la {{ui:shape.nameTag}}, la {{ui:shape.iconTag}} y el {{ui:shape.qrCode}}. Más en [Texto](chapter:text).
 - **{{ui:library.section.decorative}}:** {{ui:shape.star}}, {{ui:shape.heart}}, {{ui:shape.crescent}}, el {{ui:shape.knurl}} para empuñaduras, {{ui:shape.patties}}, una placa con patrón para plantillas y sellos, y el {{ui:shape.pictureFrame}}.
 - **{{ui:library.section.helpers}}:** la {{ui:shape.ruler}}, que es solo una herramienta de medida y nunca aparece en una exportación.
-- **{{ui:library.section.architecture}}:** {{ui:shape.archPart}} (en nueve estilos para ventanas, puertas, tejados y letreros), {{ui:shape.houseRoof}}, {{ui:shape.corrugatedSheet}}, {{ui:shape.windowFrame}}, {{ui:shape.cagedLadder}}, {{ui:shape.entryStairs}} y {{ui:shape.gratingPlatform}}.
+- **{{ui:library.section.architecture}}:** {{ui:shape.archPart}} (en nueve estilos para ventanas, puertas, tejados y letreros), {{ui:shape.houseRoof}}, {{ui:shape.corrugatedSheet}}, {{ui:shape.windowFrame}}, {{ui:shape.cagedLadder}}, {{ui:shape.latticeTower}}, {{ui:shape.entryStairs}} y {{ui:shape.gratingPlatform}}.
 - **{{ui:library.section.bricks}}:** bloques de encaje con las espigas habituales en todos los tamaños: {{ui:brick.entry.plate}}, {{ui:brick.entry.tile}}, {{ui:brick.entry.jumper}}, {{ui:brick.entry.corner}}, {{ui:brick.entry.baseplate}}, {{ui:shape.brick}}, inclinados, {{ui:brick.entry.ridge}}, {{ui:brick.entry.round}}, {{ui:brick.entry.cone}}, {{ui:brick.entry.arch}}, {{ui:brick.entry.steps}}, {{ui:brick.entry.gutter}}, {{ui:brick.type.figure}}, {{ui:brick.type.movingFigure}}, {{ui:brick.entry.pinHole}} y bloques grandes y mini.
 
 Un triángulo se consigue de dos maneras: el {{ui:shape.polygon}} de tres lados es un triángulo isósceles, el «Tejado» de Tinkercad, y la {{ui:shape.wedge}} es un triángulo rectángulo. Los dos son prismas triangulares de verdad. Para un orificio triangular, copia la forma, haz la copia más pequeña, conviértela en orificio y alinéala con {{ui:editor.tool.centerOnWorkplane}} o {{ui:editor.tool.align}}. {{ui:editor.tool.align}} centra un {{ui:shape.polygon}} de tres lados en su propio centro geométrico en lugar de su cuadro delimitador, mientras que {{ui:editor.tool.centerOnWorkplane}} y {{ui:shape.wedge}} usan el cuadro delimitador, la caja más pequeña que contiene la forma, así que un cuadrado partido por la mitad sigue contando como un cuadrado entero. La búsqueda de comandos ([[Ctrl]]+[[K]]) también encuentra las dos formas si buscas «triángulo», y el polígono si buscas «tejado». Las propiedades de la cuña muestran también {{ui:prop.wedgeAngle}}, el ángulo de su pendiente respecto a la placa. Escribe un ángulo y la altura cambia para que encaje con el mismo ancho, útil para inclinar un plano de trabajo sobre una cara.
@@ -235,6 +235,7 @@ Todas las formas de la biblioteca en sus secciones, cada una con su imagen y su 
 | {{ui:shape.cagedLadder}} | Una escalera fija vertical para silos, depósitos y muros industriales en maquetas, con opción de {{ui:cagedLadder.cage}}. |
 | {{ui:shape.entryStairs}} | Un tramo corto de escalones de entrada para maquetas con rellano superior y barandillas opcionales, en hormigón macizo o madera abierta bajo {{ui:entryStairs.style}}. |
 | {{ui:shape.gratingPlatform}} | Una pasarela industrial con barandillas configurables por lado y huecos opcionales para escalera, en relieve o rejilla abierta bajo {{ui:gratingPlatform.grating}}. |
+| {{ui:shape.latticeTower}} | Las piezas de un mástil de antena que encajan unas sobre otras: un tramo de celosía, un remate con manguito para un tubo, una placa base y una placa superior. |
 
 **{{ui:library.section.bricks}}**
 
@@ -726,6 +727,16 @@ Ejemplo (escala N): 3,6 mm hasta el umbral en 3 contrahuellas, 6,5 mm libres, hu
 Cada borde tiene su propio interruptor de barandilla. {{ui:gratingPlatform.postSpacing}} es la distancia máxima entre postes; {{ui:gratingPlatform.midrail}} y {{ui:gratingPlatform.toePlate}} añaden una barra a media altura y una tabla al pie. {{ui:gratingPlatform.opening}} deja un hueco en la barandilla de un borde para una escalera, con un poste a cada lado; {{ui:gratingPlatform.openingOffset}} se cuenta desde el extremo izquierdo de los bordes delantero y trasero y desde el extremo trasero de los bordes izquierdo y derecho.
 
 Ejemplo (escala N): 12 × 8 mm con un marco de 0,8 mm, barandillas en los cuatro bordes y una abertura de 4 mm a 2 mm de la esquina del borde izquierdo, en el centro del borde corto. Barras principales de 0,3 mm con huecos de al menos 0,5 mm dan 7 barras con huecos de 0,54 mm, y barras transversales como mucho a 1,5 mm dan 6, a 1,49 mm una de otra.
+
+### Una torre de celosía
+
+{{ui:shape.latticeTower}} te da las piezas de un mástil de antena para un paisaje a escala. Está en {{ui:library.section.architecture}}. En {{ui:latticeTower.part}} eliges {{ui:latticeTower.section}}, {{ui:latticeTower.top}} con un manguito para el tubo de la antena, {{ui:latticeTower.basePlate}} o {{ui:latticeTower.topPlate}}. En los mástiles reales las patas suelen estar a 30 cm: a escala 1:10 son 30 mm en {{ui:latticeTower.face}}.
+
+Las piezas con los mismos valores de {{ui:latticeTower.plan}}, {{ui:latticeTower.face}}, {{ui:latticeTower.leg}} y espigas encajan unas sobre otras. Las espigas de las patas de una pieza entran en los agujeros de debajo de la siguiente. Imprime una placa base, tantos tramos como quieras y un remate, y móntalos. Con 0 en {{ui:latticeTower.pin}} no hay espigas ni agujeros.
+
+{{ui:latticeTower.bracing}} define cómo se unen las patas. Los módulos se reparten por igual y ninguno es más alto que {{ui:latticeTower.bay}}. Un valor grande en {{ui:latticeTower.end}} deja las patas libres en ambos extremos, por ejemplo para unos cimientos.
+
+Para montar las piezas en el diseño, alinéalas por sus centros y sube cada una hasta que su base se apoye en la parte alta de las patas de abajo. Las espigas quedan entonces en los agujeros.
 
 ## Abrazadera de tubo
 

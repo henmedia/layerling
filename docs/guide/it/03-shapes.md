@@ -33,7 +33,7 @@ La libreria contiene:
 - **{{ui:library.section.lettering}}:** {{ui:shape.text}}, anche disposto lungo un arco circolare o una curva propria, {{ui:shape.braille}}, {{ui:shape.nameTag}}, {{ui:shape.iconTag}} e {{ui:shape.qrCode}}. Altre informazioni in [Testo](chapter:text).
 - **{{ui:library.section.decorative}}:** {{ui:shape.star}}, {{ui:shape.heart}}, {{ui:shape.crescent}}, {{ui:shape.knurl}} per le impugnature, {{ui:shape.patties}}, una piastra a motivo per stencil e timbri, e la {{ui:shape.pictureFrame}}.
 - **{{ui:library.section.helpers}}:** {{ui:shape.ruler}}, che è solo uno strumento di misura e non compare mai nelle esportazioni.
-- **{{ui:library.section.architecture}}:** {{ui:shape.archPart}} (in nove stili per finestre, porte, tetti e insegne), {{ui:shape.houseRoof}}, {{ui:shape.corrugatedSheet}}, {{ui:shape.windowFrame}}, {{ui:shape.cagedLadder}}, {{ui:shape.entryStairs}} e {{ui:shape.gratingPlatform}}.
+- **{{ui:library.section.architecture}}:** {{ui:shape.archPart}} (in nove stili per finestre, porte, tetti e insegne), {{ui:shape.houseRoof}}, {{ui:shape.corrugatedSheet}}, {{ui:shape.windowFrame}}, {{ui:shape.cagedLadder}}, {{ui:shape.latticeTower}}, {{ui:shape.entryStairs}} e {{ui:shape.gratingPlatform}}.
 - **{{ui:library.section.bricks}}:** mattoncini a incastro con il passo dei bottoncini più comune, in ogni misura: {{ui:brick.entry.plate}}, {{ui:brick.entry.tile}}, {{ui:brick.entry.jumper}}, {{ui:brick.entry.corner}}, {{ui:brick.entry.baseplate}}, {{ui:shape.brick}}, spioventi, {{ui:brick.entry.ridge}}, {{ui:brick.entry.round}}, {{ui:brick.entry.cone}}, {{ui:brick.entry.arch}}, {{ui:brick.entry.steps}}, {{ui:brick.entry.gutter}}, {{ui:brick.type.figure}}, {{ui:brick.type.movingFigure}}, {{ui:brick.entry.pinHole}} e mattoncini grandi e mini.
 
 Puoi ottenere un triangolo in due modi: {{ui:shape.polygon}} con tre lati crea un triangolo isoscele, il “Tetto” di Tinkercad; {{ui:shape.wedge}} crea invece un triangolo rettangolo. Entrambi sono veri prismi triangolari. Per creare un foro triangolare, duplica la forma, rimpicciolisci la copia, impostala come foro e allineala con {{ui:editor.tool.centerOnWorkplane}} o {{ui:editor.tool.align}}. {{ui:editor.tool.align}} centra un {{ui:shape.polygon}} a tre lati sul suo centro geometrico anziché sul riquadro d’ingombro, mentre {{ui:editor.tool.centerOnWorkplane}} e {{ui:shape.wedge}} usano il riquadro d’ingombro, cioè il più piccolo parallelepipedo che contiene la forma; perciò anche un quadrato tagliato a metà viene considerato un quadrato intero. La ricerca dei comandi ([[Ctrl]]+[[K]]) trova entrambe le forme anche cercando “triangolo”, e il poligono cercando “tetto”. Le proprietà del cuneo mostrano anche {{ui:prop.wedgeAngle}}, l'angolo della sua pendenza rispetto al piatto. Digita un angolo e l'altezza cambia di conseguenza a parità di larghezza, utile per inclinare un piano di lavoro su una faccia.
@@ -235,6 +235,7 @@ Tutte le forme della libreria nelle loro sezioni, ciascuna con immagine e nome. 
 | {{ui:shape.cagedLadder}} | Una scala fissa verticale per silos, serbatoi e pareti industriali in miniatura, con {{ui:cagedLadder.cage}} opzionale. |
 | {{ui:shape.entryStairs}} | Una breve rampa di gradini d'ingresso per plastici con pianerottolo superiore e corrimano opzionali, in cemento pieno o legno aperto sotto {{ui:entryStairs.style}}. |
 | {{ui:shape.gratingPlatform}} | Una passerella industriale con parapetti attivabili per singolo lato e aperture opzionali per scale, in rilievo o grigliato aperto sotto {{ui:gratingPlatform.grating}}. |
+| {{ui:shape.latticeTower}} | Le parti di un'antenna a traliccio che si incastrano una sull'altra: un modulo a traliccio, una testa con manicotto per un tubo, una piastra di base e una piastra di testa. |
 
 **{{ui:library.section.bricks}}**
 
@@ -726,6 +727,16 @@ Esempio (scala N): 3,6 mm fino alla soglia in 3 alzate, 6,5 mm liberi, pedate di
 Ogni bordo ha il suo interruttore per il parapetto. {{ui:gratingPlatform.postSpacing}} è la distanza massima tra i montanti; {{ui:gratingPlatform.midrail}} e {{ui:gratingPlatform.toePlate}} aggiungono un corrente a metà altezza e una tavola al piede. {{ui:gratingPlatform.opening}} lascia un varco nel parapetto di un bordo per una scala, con un montante su ogni lato; {{ui:gratingPlatform.openingOffset}} si misura dall'estremità sinistra dei bordi davanti e dietro e dall'estremità posteriore dei bordi sinistro e destro.
 
 Esempio (scala N): 12 × 8 mm con un telaio di 0,8 mm, parapetti su tutti e quattro i bordi e un'apertura di 4 mm a 2 mm dall'angolo del bordo sinistro, al centro del lato corto. Barre portanti di 0,3 mm con spazi di almeno 0,5 mm danno 7 barre con spazi di 0,54 mm, e barre trasversali a non più di 1,5 mm danno 6 barre a 1,49 mm l'una dall'altra.
+
+### Un traliccio per antenne
+
+{{ui:shape.latticeTower}} ti dà le parti di un'antenna a traliccio per un plastico. Lo trovi sotto {{ui:library.section.architecture}}. In {{ui:latticeTower.part}} scegli {{ui:latticeTower.section}}, {{ui:latticeTower.top}} con un manicotto per il tubo dell'antenna, {{ui:latticeTower.basePlate}} o {{ui:latticeTower.topPlate}}. Nei tralicci veri le gambe distano spesso 30 cm: in scala 1:10 sono 30 mm in {{ui:latticeTower.face}}.
+
+Le parti con gli stessi valori di {{ui:latticeTower.plan}}, {{ui:latticeTower.face}}, {{ui:latticeTower.leg}} e perni si incastrano una sull'altra. I perni sulle gambe di una parte entrano nei fori sotto la successiva. Stampa una piastra di base, quanti moduli vuoi e una testa, poi montali. Con 0 in {{ui:latticeTower.pin}} perni e fori non ci sono.
+
+{{ui:latticeTower.bracing}} stabilisce come sono unite le gambe. I campi sono distribuiti in modo uniforme e nessuno è più alto di {{ui:latticeTower.bay}}. Un valore grande in {{ui:latticeTower.end}} lascia libere le gambe alle due estremità, per esempio per una fondazione.
+
+Per montare le parti nel progetto, allineale al centro e solleva ognuna finché il suo piede poggia sulla cima delle gambe sottostanti. I perni stanno allora nei fori.
 
 ## Fascetta per tubo
 

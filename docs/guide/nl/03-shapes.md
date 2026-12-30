@@ -33,7 +33,7 @@ Wat de bibliotheek te bieden heeft:
 - **{{ui:library.section.lettering}}:** {{ui:shape.text}}, ook langs een cirkelboog of een eigen curve, {{ui:shape.braille}}, het {{ui:shape.nameTag}}, het {{ui:shape.iconTag}} en de {{ui:shape.qrCode}}. Meer in [Tekst](chapter:text).
 - **{{ui:library.section.decorative}}:** {{ui:shape.star}}, {{ui:shape.heart}}, {{ui:shape.crescent}}, de {{ui:shape.knurl}} voor handgrepen, {{ui:shape.patties}}, een plaat met een patroon voor sjablonen en stempels, en de {{ui:shape.pictureFrame}}.
 - **{{ui:library.section.helpers}}:** de {{ui:shape.ruler}}, die alleen een meetinstrument is en nooit in een export terechtkomt.
-- **{{ui:library.section.architecture}}:** {{ui:shape.archPart}} (in negen stijlen voor ramen, deuren, daken en uithangborden), {{ui:shape.houseRoof}}, {{ui:shape.corrugatedSheet}}, {{ui:shape.windowFrame}}, {{ui:shape.cagedLadder}}, {{ui:shape.entryStairs}} en {{ui:shape.gratingPlatform}}.
+- **{{ui:library.section.architecture}}:** {{ui:shape.archPart}} (in negen stijlen voor ramen, deuren, daken en uithangborden), {{ui:shape.houseRoof}}, {{ui:shape.corrugatedSheet}}, {{ui:shape.windowFrame}}, {{ui:shape.cagedLadder}}, {{ui:shape.latticeTower}}, {{ui:shape.entryStairs}} en {{ui:shape.gratingPlatform}}.
 - **{{ui:library.section.bricks}}:** klembouwstenen met de gangbare noppenmaat in elke grootte: {{ui:brick.entry.plate}}, {{ui:brick.entry.tile}}, {{ui:brick.entry.jumper}}, {{ui:brick.entry.corner}}, {{ui:brick.entry.baseplate}}, {{ui:shape.brick}}, dakpannen, {{ui:brick.entry.ridge}}, {{ui:brick.entry.round}}, {{ui:brick.entry.cone}}, {{ui:brick.entry.arch}}, {{ui:brick.entry.steps}}, {{ui:brick.entry.gutter}}, {{ui:brick.type.figure}}, {{ui:brick.type.movingFigure}}, {{ui:brick.entry.pinHole}}, en grote en ministenen.
 
 Een driehoek krijg je op twee manieren: de {{ui:shape.polygon}} met drie zijden is een gelijkbenige driehoek, het "Roof" van Tinkercad, en de {{ui:shape.wedge}} is een rechthoekige driehoek. Beide zijn echte driehoekige prisma's. Voor een driehoekig gat kopieer je de vorm, maak je de kopie kleiner, markeer je hem als gat en lijn je hem uit met {{ui:editor.tool.centerOnWorkplane}} of {{ui:editor.tool.align}}. {{ui:editor.tool.align}} centreert een driezijdige {{ui:shape.polygon}} op zijn eigen geometrische middelpunt in plaats van de omhullende doos, terwijl {{ui:editor.tool.centerOnWorkplane}} en {{ui:shape.wedge}} de omhullende doos gebruiken, de kleinste doos waar de vorm in past, dus een gehalveerd vierkant telt nog steeds als een heel vierkant. Opdrachten zoeken ([[Ctrl]]+[[K]]) vindt beide vormen ook onder "driehoek", en de veelhoek onder "dak". In de eigenschappen van de wig staat ook {{ui:prop.wedgeAngle}}, de hoek van de schuine kant ten opzichte van de plaat. Typ een hoek en de hoogte past zich aan bij dezelfde breedte, handig om een werkvlak op een vlak schuin te zetten.
@@ -235,6 +235,7 @@ Alle vormen uit de bibliotheek in hun secties, elk met afbeelding en naam. De kn
 | {{ui:shape.cagedLadder}} | Een staande vaste kooiladder voor modelsilo's, tanks en industriewanden, optioneel met {{ui:cagedLadder.cage}}. |
 | {{ui:shape.entryStairs}} | Een korte modelbouwentreetrap met bordes en optionele leuningen, in massief beton of open hout onder {{ui:entryStairs.style}}. |
 | {{ui:shape.gratingPlatform}} | Een industrieel loopbordes met per zijde schakelbare relingen en optionele ladderopeningen, als reliëf of open rooster onder {{ui:gratingPlatform.grating}}. |
+| {{ui:shape.latticeTower}} | De onderdelen van een antennemast die op elkaar passen: een mastdeel van vakwerk, een top met een huls voor een buis, een voetplaat en een kopplaat. |
 
 **{{ui:library.section.bricks}}**
 
@@ -726,6 +727,16 @@ Voorbeeld (spoor N): 3,6 mm tot de drempel in 3 optredes, 6,5 mm vrij, treden va
 Elke kant heeft een eigen schakelaar voor de leuning. {{ui:gratingPlatform.postSpacing}} is de grootste afstand tussen de palen; {{ui:gratingPlatform.midrail}} en {{ui:gratingPlatform.toePlate}} voegen een regel halverwege en een plank onderaan toe. {{ui:gratingPlatform.opening}} laat een opening in de leuning van één kant voor een ladder of trap, met een paal aan elke zijde; {{ui:gratingPlatform.openingOffset}} telt vanaf het linkereinde van de voor- en achterkant en vanaf het achterste einde van de linker- en rechterkant.
 
 Voorbeeld (spoor N): 12 × 8 mm met een rand van 0,8 mm, leuningen aan alle vier de kanten en een opening van 4 mm op 2 mm van de hoek van de linkerkant, het midden van de korte kant. Draagstaven van 0,3 mm met openingen van minstens 0,5 mm geven 7 staven met openingen van 0,54 mm, en dwarsstaven op hoogstens 1,5 mm afstand geven er 6, op 1,49 mm van elkaar.
+
+### Een vakwerkmast
+
+{{ui:shape.latticeTower}} geeft je de onderdelen van een antennemast voor een modellandschap. Je vindt hem onder {{ui:library.section.architecture}}. Bij {{ui:latticeTower.part}} kies je {{ui:latticeTower.section}}, {{ui:latticeTower.top}} met een huls voor de buis van de antenne, {{ui:latticeTower.basePlate}} of {{ui:latticeTower.topPlate}}. Bij echte masten staan de poten vaak 30 cm uit elkaar: op schaal 1:10 is dat 30 mm bij {{ui:latticeTower.face}}.
+
+Onderdelen met dezelfde waarden bij {{ui:latticeTower.plan}}, {{ui:latticeTower.face}}, {{ui:latticeTower.leg}} en de pennen passen op elkaar. De pennen op de poten van het ene deel gaan in de gaten onder het volgende. Print een voetplaat, zoveel mastdelen als je wilt en een top, en zet ze in elkaar. 0 bij {{ui:latticeTower.pin}} laat pennen en gaten weg.
+
+{{ui:latticeTower.bracing}} bepaalt hoe de poten verbonden zijn. De vakken zijn gelijk verdeeld, geen enkel vak is hoger dan {{ui:latticeTower.bay}}. Een grote waarde bij {{ui:latticeTower.end}} laat de poten aan beide uiteinden vrij, bijvoorbeeld voor een fundering.
+
+Om de onderdelen in het ontwerp samen te zetten, lijn je ze uit op hun midden en til je elk deel op tot zijn voet boven op de poten eronder staat. De pennen staan dan in de gaten.
 
 ## Buisklem
 

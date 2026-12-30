@@ -33,7 +33,7 @@ Vad biblioteket erbjuder:
 - **{{ui:library.section.lettering}}:** {{ui:shape.text}}, även längs en cirkelbåge eller en egen kurva, {{ui:shape.braille}}, {{ui:shape.nameTag}}, {{ui:shape.iconTag}} och {{ui:shape.qrCode}}. Mer i [Text](chapter:text).
 - **{{ui:library.section.decorative}}:** {{ui:shape.star}}, {{ui:shape.heart}}, {{ui:shape.crescent}}, {{ui:shape.knurl}} för grepp, {{ui:shape.patties}}, en platta med mönster för schabloner och stämplar, och {{ui:shape.pictureFrame}}.
 - **{{ui:library.section.helpers}}:** {{ui:shape.ruler}}, som bara är ett mätverktyg och aldrig kommer med i en export.
-- **{{ui:library.section.architecture}}:** {{ui:shape.archPart}} (i nio stilar för fönster, dörrar, tak och skyltar), {{ui:shape.houseRoof}}, {{ui:shape.corrugatedSheet}}, {{ui:shape.windowFrame}}, {{ui:shape.cagedLadder}}, {{ui:shape.entryStairs}} och {{ui:shape.gratingPlatform}}.
+- **{{ui:library.section.architecture}}:** {{ui:shape.archPart}} (i nio stilar för fönster, dörrar, tak och skyltar), {{ui:shape.houseRoof}}, {{ui:shape.corrugatedSheet}}, {{ui:shape.windowFrame}}, {{ui:shape.cagedLadder}}, {{ui:shape.latticeTower}}, {{ui:shape.entryStairs}} och {{ui:shape.gratingPlatform}}.
 - **{{ui:library.section.bricks}}:** byggklossar med vanligt knoppavstånd i alla storlekar: {{ui:brick.entry.plate}}, {{ui:brick.entry.tile}}, {{ui:brick.entry.jumper}}, {{ui:brick.entry.corner}}, {{ui:brick.entry.baseplate}}, {{ui:shape.brick}}, lutande klossar, {{ui:brick.entry.ridge}}, {{ui:brick.entry.round}}, {{ui:brick.entry.cone}}, {{ui:brick.entry.arch}}, {{ui:brick.entry.steps}}, {{ui:brick.entry.gutter}}, {{ui:brick.type.figure}}, {{ui:brick.type.movingFigure}}, {{ui:brick.entry.pinHole}} samt stora klossar och miniklossar.
 
 En triangel får du på två sätt: {{ui:shape.polygon}} med tre sidor är en likbent triangel – Tinkercads ”Roof” – och {{ui:shape.wedge}} är en rätvinklig triangel. Båda är riktiga triangulära prismor. För ett triangulärt hål kopierar du formen, gör kopian mindre, gör den till ett hål och riktar in den med {{ui:editor.tool.centerOnWorkplane}} eller {{ui:editor.tool.align}}. {{ui:editor.tool.align}} centrerar en tresidig {{ui:shape.polygon}} på sin egen geometriska mittpunkt i stället för den omslutande lådan, medan {{ui:editor.tool.centerOnWorkplane}} och {{ui:shape.wedge}} använder den omslutande lådan, den minsta box som omsluter formen, så en halverad kvadrat räknas fortfarande som en hel kvadrat. Kommandosökningen ([[Ctrl]]+[[K]]) hittar också båda formerna under ”triangle”, och polygonen under ”roof”. Kilens egenskaper visar också {{ui:prop.wedgeAngle}}, vinkeln på dess sluttning mot plattan. Skriv en vinkel så ändras höjden så att den passar vid samma bredd, praktiskt för att ställa en arbetsyta på en yta snett.
@@ -235,6 +235,7 @@ Alla former i biblioteket i sina avsnitt, var och en med bild och namn. Knappen 
 | {{ui:shape.cagedLadder}} | En stående fast stege för modellsilor, tankar och industriväggar, med valfri {{ui:cagedLadder.cage}}. |
 | {{ui:shape.entryStairs}} | En kort entrétrappa för modellbyggnader med övre vilplan och valfria räcken, i massiv betong eller öppet trä under {{ui:entryStairs.style}}. |
 | {{ui:shape.gratingPlatform}} | Ett industriellt gångdäck med räcken per kant och valfria stegöppningar, i relief eller öppet galler under {{ui:gratingPlatform.grating}}. |
+| {{ui:shape.latticeTower}} | Delarna till en antennmast som passar på varandra: en fackverkssektion, en topp med hylsa för ett rör, en bottenplatta och en topplatta. |
 
 **{{ui:library.section.bricks}}**
 
@@ -726,6 +727,16 @@ Exempel (skala N): 3,6 mm till tröskeln i 3 sättsteg, 6,5 mm fri bredd, steg p
 Varje kant har sin egen brytare för räcket. {{ui:gratingPlatform.postSpacing}} är det största avståndet mellan stolparna; {{ui:gratingPlatform.midrail}} och {{ui:gratingPlatform.toePlate}} lägger till en stång på halva höjden och en list nedtill. {{ui:gratingPlatform.opening}} lämnar ett glapp i en kants räcke för en stege eller trappa, med en stolpe på var sida; {{ui:gratingPlatform.openingOffset}} räknas från vänstra änden av den främre och bakre kanten och från bakre änden av vänster och höger kant.
 
 Exempel (skala N): 12 × 8 mm med en ram på 0,8 mm, räcken på alla fyra kanterna och en öppning på 4 mm, 2 mm från hörnet på vänster kant, alltså mitt på den korta kanten. Bärstavar på 0,3 mm med minst 0,5 mm mellanrum ger 7 stavar med 0,54 mm mellanrum, och tvärstavar högst 1,5 mm isär ger 6 stycken, 1,49 mm isär.
+
+### En fackverksmast
+
+{{ui:shape.latticeTower}} ger dig delarna till en antennmast för ett modellandskap. Du hittar den under {{ui:library.section.architecture}}. Under {{ui:latticeTower.part}} väljer du {{ui:latticeTower.section}}, {{ui:latticeTower.top}} med en hylsa för antennens rör, {{ui:latticeTower.basePlate}} eller {{ui:latticeTower.topPlate}}. På riktiga master står benen ofta 30 cm från varandra: i skala 1:10 är det 30 mm under {{ui:latticeTower.face}}.
+
+Delar med samma värden för {{ui:latticeTower.plan}}, {{ui:latticeTower.face}}, {{ui:latticeTower.leg}} och tappar passar på varandra. Tapparna på den ena delens ben går in i hålen under nästa. Skriv ut en bottenplatta, så många sektioner du vill och en topp, och sätt ihop dem. 0 under {{ui:latticeTower.pin}} utelämnar tappar och hål.
+
+{{ui:latticeTower.bracing}} bestämmer hur benen är förbundna. Facken är jämnt fördelade och inget är högre än {{ui:latticeTower.bay}}. Ett stort värde för {{ui:latticeTower.end}} lämnar benen fria i båda ändar, till exempel för ett fundament.
+
+För att sätta ihop delarna i designen justerar du dem efter mitten och lyfter varje del tills dess fot står ovanpå benen under den. Då står tapparna i hålen.
 
 ## Rörklämma
 
