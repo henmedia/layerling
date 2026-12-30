@@ -1,7 +1,7 @@
 "use client";
 
 import { Heart, Sparkles } from "lucide-react";
-import { memo, useEffect, useRef, useState, type ReactNode } from "react";
+import { memo, useEffect, useRef, useState, type ComponentProps, type ReactNode } from "react";
 import { useFocusFooterPeek } from "@/lib/focusMode";
 import { guideHref, logosHref } from "@/lib/guideLinks";
 import { LANGUAGE_INFO, t, type Language } from "@/lib/i18n";
@@ -12,7 +12,12 @@ import { useAppUpdate } from "@/lib/useAppUpdate";
 import { SHOW_WHATS_NEW_EVENT } from "@/lib/useWhatsNew";
 import { InstallAppHint } from "@/components/InstallAppHint";
 import { TabletHint } from "@/components/TabletHint";
-import { PenHoverTips } from "@/components/PenHoverTips";
+import { lazyPanel } from "@/lib/lazyPanel";
+
+const PenHoverTips = lazyPanel<NonNullable<ComponentProps<typeof import("@/components/PenHoverTips").PenHoverTips>>>(
+  () => import("@/components/PenHoverTips").then((mod) => mod.PenHoverTips),
+  () => null,
+);
 import { SupportNudge } from "@/components/SupportNudge";
 import { supportCardEnabled, supportLink, type SupportSettings } from "@/lib/supportLink";
 
