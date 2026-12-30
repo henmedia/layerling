@@ -13444,9 +13444,9 @@ html[data-theme="dark"] .property-defaults-actions button {
 }
 
 .range-property-header.has-step-buttons .range-property-name {
-  flex: 1 1 76px;
-  /* A long name is not broken inside a word: the buttons go to the next line instead. */
-  min-width: min-content;
+  flex: 1 1 min-content;
+  /* A long name wraps the buttons to the next line instead of breaking inside a word, while still breaking words wider than the panel. */
+  min-width: 0;
   max-width: 100%;
   overflow-wrap: break-word;
 }
