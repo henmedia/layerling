@@ -1390,6 +1390,8 @@ export type WorkplaneWorkspaceSettings = {
   /** The 3D view centres on the part the properties panel leaves open, so the model sits in the middle of what is seen and its lines run straight ahead (viewCentre.ts); on by default. */
   viewCentredOnOpenArea: boolean;
   zoomSpeed: number;
+  /** Visible − and + buttons beside the number fields in the properties panel (Discussion #3209); off by default, always on in simple mode. */
+  showFieldStepButtons: boolean;
   /** One mouse wheel notch in a length field that has the focus, in millimetres; 0 is Auto (the field's own step). */
   wheelFieldStep: number;
   /** One mouse wheel notch while a handle, a body or a sketch point is dragged, or a sketch line drawn, in millimetres. */

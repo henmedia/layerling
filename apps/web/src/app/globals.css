@@ -13437,6 +13437,126 @@ html[data-theme="dark"] .property-defaults-actions button {
   transform: translateY(-3px);
 }
 
+/* Step buttons (− and +) beside a property's number field (Discussion #3209). */
+.range-property-header.has-step-buttons {
+  flex-wrap: wrap;
+  gap: 6px 8px;
+}
+
+.range-property-header.has-step-buttons .range-property-name {
+  flex: 1 1 76px;
+}
+
+.range-value-stepper {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: stretch;
+  margin-inline-start: auto;
+  max-width: 100%;
+  background: #fff;
+  border: 1px solid #d8c9ba;
+  border-radius: 6px;
+  box-shadow: inset 0 1px 1px rgba(65, 46, 25, 0.04);
+  overflow: hidden;
+}
+
+.range-value-stepper:focus-within {
+  border-color: #c3792d;
+  box-shadow: 0 0 0 3px rgba(161, 83, 0, 0.14);
+}
+
+.range-value-stepper .range-value-control {
+  min-width: 0;
+  min-height: 29px;
+  padding: 0 5px;
+  gap: 3px;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.range-value-stepper .range-value-control:focus-within {
+  border-color: transparent;
+  box-shadow: none;
+}
+
+.range-value-stepper .range-value-control input {
+  width: 58px;
+}
+
+.range-step-button {
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 auto;
+  min-width: 26px;
+  min-height: 29px;
+  padding: 0;
+  color: #6b5640;
+  background: #f8f4ee;
+  border: 0;
+  font: 700 15px/1 var(--font-ui);
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  touch-action: pan-y;
+}
+
+.range-step-decrease {
+  border-inline-end: 1px solid #e2d5c7;
+}
+
+.range-step-increase {
+  border-inline-start: 1px solid #e2d5c7;
+}
+
+.range-step-button:hover:not(:disabled) {
+  color: #4b3825;
+  background: #f0e5d7;
+}
+
+.range-step-button:active:not(:disabled) {
+  color: #3d2c1b;
+  background: #e6d4be;
+}
+
+.range-step-button:disabled {
+  color: #b7a896;
+  background: #faf7f3;
+  cursor: default;
+}
+
+@media (pointer: coarse), (any-pointer: coarse) {
+  .range-step-button {
+    min-width: 34px;
+    min-height: 34px;
+    font-size: 17px;
+  }
+
+  .range-value-stepper .range-value-control {
+    min-height: 34px;
+  }
+
+  .range-value-stepper .range-value-control input {
+    height: 34px;
+  }
+}
+
+html[data-simple-mode="on"]:not([data-simple-mode-enlarge="off"]) .range-step-button {
+  min-width: 34px;
+  min-height: 34px;
+  font-size: 17px;
+}
+
+html[data-simple-mode="on"]:not([data-simple-mode-enlarge="off"]) .range-value-stepper .range-value-control {
+  min-height: 34px;
+}
+
+html[data-simple-mode="on"]:not([data-simple-mode-enlarge="off"]) .range-value-stepper .range-value-control input {
+  height: 34px;
+}
+
 .edge-modifier-slider.range-property {
   margin-top: 12px;
   color: #6e5841;
@@ -18615,11 +18735,45 @@ html[data-theme="dark"] .shape-state-card button:not(:disabled):hover {
 
 html[data-theme="dark"] .range-value-control,
 html[data-theme="dark"] .range-value-control input,
+html[data-theme="dark"] .range-value-stepper,
 html[data-theme="dark"] .snap-select,
 html[data-theme="dark"] .shape-control-cluster button {
   color: #ede3d2;
   background: #231a11;
   border-color: #5c4b3a;
+}
+
+html[data-theme="dark"] .range-value-stepper .range-value-control {
+  background: transparent;
+  border-color: transparent;
+}
+
+html[data-theme="dark"] .range-step-button {
+  color: #dfd1bd;
+  background: #302418;
+}
+
+html[data-theme="dark"] .range-step-decrease {
+  border-inline-end-color: #4d3e30;
+}
+
+html[data-theme="dark"] .range-step-increase {
+  border-inline-start-color: #4d3e30;
+}
+
+html[data-theme="dark"] .range-step-button:hover:not(:disabled) {
+  color: #f6efe2;
+  background: #423324;
+}
+
+html[data-theme="dark"] .range-step-button:active:not(:disabled) {
+  color: #ffffff;
+  background: #52402d;
+}
+
+html[data-theme="dark"] .range-step-button:disabled {
+  color: #776654;
+  background: #271d14;
 }
 
 html[data-theme="dark"] .workspace-modal-card {

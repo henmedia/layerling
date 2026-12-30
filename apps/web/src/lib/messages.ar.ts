@@ -74,6 +74,8 @@ export const MESSAGES_AR: Partial<Record<MessageKey | PluralMessageKey, string>>
   "aria.useColor": "{name}: استخدام {color}",
   "aria.colorHex": "{name}: القيمة الست عشرية (Hex)",
   "aria.resetColor": "{name}: إعادة ضبط",
+  "aria.stepDecrease": "{name}: أصغر",
+  "aria.stepIncrease": "{name}: أكبر",
   "aria.colorValue": "{name} {color}",
   "aria.setColor": "تعيين اللون {color}",
 
@@ -8538,6 +8540,9 @@ export const MESSAGES_AR: Partial<Record<MessageKey | PluralMessageKey, string>>
   "workspace.customSnapGridsHint": "قياس خاص بك، مثل خطوة الأرجل 2.54 مم للرقاقات ورؤوس الدبابيس ولوحات التجارب. قائمة الالتقاط تقدمه كاملًا ونصفه وربعه؛ أوقف \"النصف والربع أيضًا\" لتبقى الخطوة نفسها فقط.",
   "workspace.customSnapGridName": "الاسم",
   "workspace.customSnapGridSize": "الحجم بالمليمترات",
+  "workspace.showFieldStepButtons": "أزرار الخطوات بجانب حقول الأرقام",
+  "workspace.showFieldStepButtonsHint": "يعرض زري − و+ بجانب حقول الأرقام في لوحة الخصائص.",
+  "workspace.showFieldStepButtonsSimpleHint": "ظاهرة دائمًا في الوضع البسيط.",
   "workspace.wheelFieldStep": "خطوة العجلة في الحقول",
   "workspace.wheelFieldStepHint": "نقرة واحدة لعجلة الفأرة في حقل يحمل طولًا، بعد النقر داخله. الفارغ يعني تلقائي: وحدة كاملة، أو عُشر وحدة في نطاق قصير.",
   "workspace.wheelDragStep": "خطوة العجلة أثناء السحب",

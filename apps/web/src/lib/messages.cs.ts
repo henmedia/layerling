@@ -331,6 +331,8 @@ export const MESSAGES_CS: Record<MessageKey, string> & Partial<Record<PluralMess
   "aria.useColor": "{name}: použít {color}",
   "aria.colorHex": "{name}: šestnáctková hodnota",
   "aria.resetColor": "{name}: obnovit",
+  "aria.stepDecrease": "{name}: menší",
+  "aria.stepIncrease": "{name}: větší",
   "aria.colorValue": "{name} {color}",
   "aria.setColor": "Nastavit barvu {color}",
 
@@ -8133,6 +8135,9 @@ export const MESSAGES_CS: Record<MessageKey, string> & Partial<Record<PluralMess
   "workspace.customSnapGridsHint": "Vlastní rozměr, například rozteč vývodů 2,54 mm u součástek, kolíkových lišt a univerzálních plošných spojů. Nabídka přichytávání nabídne celý krok, polovinu a čtvrtinu. Pro samotný celý krok vypněte „Také polovinu a čtvrtinu“.",
   "workspace.customSnapGridName": "Název",
   "workspace.customSnapGridSize": "Velikost v milimetrech",
+  "workspace.showFieldStepButtons": "Kroková tlačítka u číselných polí",
+  "workspace.showFieldStepButtonsHint": "Zobrazuje tlačítka − a + vedle číselných polí v panelu vlastností.",
+  "workspace.showFieldStepButtonsSimpleHint": "V jednoduchém režimu jsou vždy zobrazena.",
   "workspace.wheelFieldStep": "Krok kolečka v polích",
   "workspace.wheelFieldStepHint": "Jedno cvaknutí kolečka myši v poli s délkou, jakmile do něj kliknete. Prázdné je Automaticky: celá jednotka, nebo desetina na krátkém rozsahu.",
   "workspace.wheelDragStep": "Krok kolečka při tažení",

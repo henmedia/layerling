@@ -64,6 +64,8 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "aria.useColor": "{name}: {color} verwenden",
   "aria.colorHex": "{name}: Hexadezimalwert",
   "aria.resetColor": "{name}: zurücksetzen",
+  "aria.stepDecrease": "{name}: kleiner",
+  "aria.stepIncrease": "{name}: größer",
   "aria.colorValue": "{name} {color}",
   "aria.setColor": "Farbe {color} setzen",
 
@@ -7966,6 +7968,9 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "workspace.customSnapGridsHint": "Ein eigenes Maß, etwa das Rastermaß von 2,54 mm bei Chips, Stiftleisten und Lochrasterplatinen. Das Rastermenü bietet es ganz, halbiert und geviertelt an; ohne Haken bei „Auch halb und viertel“ nur die Größe selbst.",
   "workspace.customSnapGridName": "Name",
   "workspace.customSnapGridSize": "Größe in Millimetern",
+  "workspace.showFieldStepButtons": "Schritt-Knöpfe an Zahlenfeldern",
+  "workspace.showFieldStepButtonsHint": "Zeigt − und + neben den Zahlenfeldern in den Eigenschaften.",
+  "workspace.showFieldStepButtonsSimpleHint": "Im einfachen Modus immer sichtbar.",
   "workspace.wheelFieldStep": "Mausrad-Schritt in Feldern",
   "workspace.wheelFieldStepHint": "Eine Raste des Mausrads in einem Feld mit einer Länge, sobald du hineingeklickt hast. Leer ist Automatisch: eine ganze Einheit, bei einem kurzen Bereich ein Zehntel.",
   "workspace.wheelDragStep": "Mausrad-Schritt beim Ziehen",

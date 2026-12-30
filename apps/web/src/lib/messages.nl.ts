@@ -64,6 +64,8 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "aria.useColor": "{name}: {color} gebruiken",
   "aria.colorHex": "{name}: hexadecimale waarde",
   "aria.resetColor": "{name}: herstellen",
+  "aria.stepDecrease": "{name}: kleiner",
+  "aria.stepIncrease": "{name}: groter",
   "aria.colorValue": "{name} {color}",
   "aria.setColor": "Kleur {color} instellen",
 
@@ -7967,6 +7969,9 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "workspace.customSnapGridsHint": "Een eigen maat, zoals de pinafstand van 2,54 mm van chips, pinheaders en gaatjesprint. Het uitlijnmenu biedt hem heel, gehalveerd en gekwartierd aan; zonder vinkje bij \"Ook half en kwart\" alleen de maat zelf.",
   "workspace.customSnapGridName": "Naam",
   "workspace.customSnapGridSize": "Grootte in millimeters",
+  "workspace.showFieldStepButtons": "Stapknoppen bij getalvelden",
+  "workspace.showFieldStepButtonsHint": "Toont − en + naast de getalvelden in het eigenschappenpaneel.",
+  "workspace.showFieldStepButtonsSimpleHint": "Altijd zichtbaar in de eenvoudige modus.",
   "workspace.wheelFieldStep": "Wielstap in velden",
   "workspace.wheelFieldStepHint": "Eén klik van het muiswiel in een veld met een lengte, zodra je erin hebt geklikt. Leeg is Automatisch: een hele eenheid, of een tiende bij een kort bereik.",
   "workspace.wheelDragStep": "Wielstap bij slepen",

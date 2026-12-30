@@ -67,6 +67,8 @@ export const MESSAGES_ES: Partial<Record<MessageKey, string>> = {
   "aria.useColor": "{name}: usar {color}",
   "aria.colorHex": "{name}: valor hexadecimal",
   "aria.resetColor": "{name}: restablecer",
+  "aria.stepDecrease": "{name}: menor",
+  "aria.stepIncrease": "{name}: mayor",
   "aria.colorValue": "{name} {color}",
   "aria.setColor": "Aplicar el color {color}",
 
@@ -8047,6 +8049,9 @@ export const MESSAGES_ES: Partial<Record<MessageKey, string>> = {
   "workspace.customSnapGridsHint": "Una medida propia, como el paso de 2,54 mm entre patillas de chips, tiras de pines y placas perforadas. El menú de ajuste la ofrece entera, a la mitad y a un cuarto; desactiva «También mitad y cuarto» para tener solo la medida en sí.",
   "workspace.customSnapGridName": "Nombre",
   "workspace.customSnapGridSize": "Tamaño en milímetros",
+  "workspace.showFieldStepButtons": "Botones de paso en campos numéricos",
+  "workspace.showFieldStepButtonsHint": "Muestra botones − y + junto a los campos numéricos en el panel de propiedades.",
+  "workspace.showFieldStepButtonsSimpleHint": "Siempre visibles en el modo sencillo.",
   "workspace.wheelFieldStep": "Paso de la rueda en los campos",
   "workspace.wheelFieldStepHint": "Un paso de la rueda del ratón en un campo con una longitud, una vez que has hecho clic en él. Vacío es Automático: una unidad entera, o una décima en un rango corto.",
   "workspace.wheelDragStep": "Paso de la rueda al arrastrar",

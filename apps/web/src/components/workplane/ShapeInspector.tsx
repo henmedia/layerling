@@ -21,7 +21,7 @@ import { selectionTakesBaseline } from "@/lib/textBaselineAlign";
 import { allowsTypedAboveSliderMax, selectionSizeFields, selectionTakesSizes, typedSizeCeiling } from "@/lib/selectionSizes";
 import { leaveFieldForDrag } from "@/lib/blurActiveTextField";
 import { boltPinDiameter, boltSplitFits } from "@/lib/boltSplit";
-import { Fragment, createContext, useCallback, useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode, type PointerEvent as ReactPointerEvent, type Dispatch, type SetStateAction } from "react";
+import { Fragment, createContext, useCallback, useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent, type Dispatch, type SetStateAction } from "react";
 import { DEFAULT_SKADIS_PATTERN_RIB, MAX_SKADIS_PATTERN_RIB, MIN_SKADIS_PATTERN_RIB, normalizeSkadisBoardPattern, normalizeSkadisPatternRib, SKADIS_BOARD_PATTERNS, skadisPatternRing, type SkadisBoardPattern } from "@/lib/skadisBoardPattern";
 import {
   DEFAULT_GEAR_HELIX_ANGLE,
@@ -517,7 +517,8 @@ import {
 import { MAX_DOVETAIL_CLEARANCE, maxDovetailNeckWidth, minDovetailNeckWidth, normalizeDovetailClearance, normalizeDovetailNeckWidth } from "@/lib/dovetailGeometry";
 import { DEFAULT_SKETCH_STROKE, MAX_SKETCH_STROKE_WIDTH, MIN_SKETCH_STROKE_EDGE, MIN_SKETCH_STROKE_WIDTH, normalizeSketchStroke, SKETCH_STROKE_JOINS, sketchLineKinds } from "@/lib/sketchStroke";
 import { isTextEdgeSide, MAX_EDGED_TEXT_LENGTH, MAX_TEXT_EDGE, maxTextEdgeSize, MIN_TEXT_EDGE, normalizeTextEdge, SLOW_BOTH_EDGES_LENGTH, TEXT_EDGE_SIDES, textAllowsEdge, textEdgeBuildsSlowly, textEdgeSide, textHasEdge } from "@/lib/textEdge";
-import { lengthFieldWheelStep, wheelBaseStep, wheelNextValue, wheelTurn } from "@/lib/wheelValueStep";
+import { lengthFieldWheelStep, stepButtonBaseStep, wheelBaseStep, wheelNextValue, wheelTurn } from "@/lib/wheelValueStep";
+import { useSimpleMode } from "@/lib/useSimpleMode";
 import { proportionsKeptOnce, withCenterKeptOnce, withProportionsKeptOnce } from "@/lib/keepProportions";
 import { textEdgeFootFloats, textFillIsEmpty, textHasFill } from "@/lib/textFill";
 import { TEXT_FILL_CHOICES, textFillChoice, textStrokeForChoice, type TextFillChoice } from "@/lib/textFillChoice";
@@ -18405,7 +18406,7 @@ export function RangeProperty({
   min,
   max,
   typedMax,
-  step = 0.01,
+  step: explicitStep,
   hint, showHint,
   note,
   warning,
@@ -18430,6 +18431,9 @@ export function RangeProperty({
   onPercent?: (percent: number) => void;
 }) {
   const [infoOpen, setInfoOpen] = useState(false);
+  const step = explicitStep ?? 0.01;
+  const simple = useSimpleMode();
+  const showStepButtons = simple || workspace.showFieldStepButtons;
   const targetId = useRowTarget(target);
   const editingTargetRef = useRef<string | null>(null);
   const holdInteraction = useInteractionHold(onInteractionActiveChange, disabled);
@@ -18550,6 +18554,198 @@ export function RangeProperty({
     const clampedControl = isLength ? millimetersToDisplay(clampedModel, workspace) : clampedModel;
     return formatShown(clampedControl);
   };
+  // Step buttons (− and +, Discussion #3209): repeat while held (400 ms pause, then steady, faster after 10 repeats),
+  // at most one step per animation frame so slow rebuilds never pile up, and one undo step for the whole press.
+  const STEP_REPEAT_DELAY_MS = 400;
+  const STEP_REPEAT_INTERVAL_MS = 110;
+  const STEP_REPEAT_FAST_INTERVAL_MS = 50;
+  const STEP_REPEAT_FAST_AFTER = 10;
+  const STEP_LIMIT_EPS = 1e-6;
+  const stepHoldRef = useRef<{
+    pointerId: number;
+    button: HTMLButtonElement;
+    direction: 1 | -1;
+    modifiers: { shift: boolean; ctrl: boolean; alt: boolean };
+    value: number;
+    steps: number;
+    startX: number;
+    startY: number;
+    timerId: number | null;
+    frameId: number | null;
+    cleanup: () => void;
+  } | null>(null);
+  const stepPointerHandledRef = useRef(false);
+  const stopStepHold = useCallback(() => {
+    const hold = stepHoldRef.current;
+    if (!hold) return;
+    stepHoldRef.current = null;
+    if (hold.timerId !== null) window.clearTimeout(hold.timerId);
+    if (hold.frameId !== null && typeof window.cancelAnimationFrame === "function") window.cancelAnimationFrame(hold.frameId);
+    hold.cleanup();
+    if (hold.button.hasPointerCapture?.(hold.pointerId)) {
+      try { hold.button.releasePointerCapture(hold.pointerId); } catch {}
+    }
+    holdInteraction(false, "stepButton");
+  }, [holdInteraction]);
+  const controlTypedMax = isLength ? millimetersToDisplay(maxTyped, workspace) : maxTyped;
+  const controlPosLimit = isLength ? millimetersToDisplay(POSITION_TYPED_LIMIT, workspace) : POSITION_TYPED_LIMIT;
+  const stepLowerLimit = fullTurn ? -Infinity : freePosition ? -controlPosLimit : controlMin;
+  const stepUpperLimit = fullTurn ? Infinity : freePosition ? controlPosLimit : controlTypedMax;
+  const readStepStart = () => {
+    if (disabled) return { ok: false as const, value: Number.NaN, canDecrease: false, canIncrease: false };
+    let current = controlValue;
+    if (editing) {
+      const parsed = parseMeasurementInput(readable(draftRef.current));
+      if (Number.isFinite(parsed)) current = parsed;
+      else if (mixed) return { ok: false as const, value: Number.NaN, canDecrease: false, canIncrease: false };
+    } else if (mixed) {
+      return { ok: false as const, value: Number.NaN, canDecrease: false, canIncrease: false };
+    }
+    if (!Number.isFinite(current)) return { ok: false as const, value: Number.NaN, canDecrease: false, canIncrease: false };
+    return {
+      ok: true as const,
+      value: current,
+      canDecrease: fullTurn || current > stepLowerLimit + STEP_LIMIT_EPS,
+      canIncrease: fullTurn || current < stepUpperLimit - STEP_LIMIT_EPS,
+    };
+  };
+  const stepButtonState = showStepButtons ? readStepStart() : null;
+  const stepActionRef = useRef<{
+    readStart: typeof readStepStart;
+    perform: (direction: 1 | -1, modifiers: { shift: boolean; ctrl: boolean; alt: boolean }, from: number) => { nextDisplay: number; atLimit: boolean } | null;
+  }>({ readStart: readStepStart, perform: () => null });
+  if (showStepButtons) {
+    stepActionRef.current = {
+      readStart: readStepStart,
+      perform: (direction, modifiers, from) => {
+        if (disabled || !Number.isFinite(from)) return null;
+        const base = stepButtonBaseStep({
+          isLength,
+          min: controlMin,
+          max: controlMax,
+          controlStep,
+          explicitStep,
+          unit,
+          inchFractions: showsInchFractions(workspace),
+        });
+        const shiftStep = isLength && snapStepMm > 0 ? millimetersToDisplay(snapStepMm, workspace) : undefined;
+        const turned = wheelNextValue(from, direction, base, modifiers, shiftStep);
+        const shown = setSteppedValue(turned, from);
+        if (editing) {
+          openedWithRef.current = shown;
+          setDraft(shown);
+        }
+        const nextDisplay = fullTurn
+          ? signedDegrees(turned)
+          : freePosition
+            ? clamp(turned, -controlPosLimit, controlPosLimit)
+            : clamp(Math.max(acrossGap(turned, from), controlMin), controlMin, controlTypedMax);
+        const atLimit = !fullTurn && (direction < 0 ? nextDisplay <= stepLowerLimit + STEP_LIMIT_EPS : nextDisplay >= stepUpperLimit - STEP_LIMIT_EPS);
+        return { nextDisplay, atLimit };
+      },
+    };
+  }
+  const startStepHold = (direction: 1 | -1, event: ReactPointerEvent<HTMLButtonElement>) => {
+    if (event.pointerType === "mouse" && event.button !== 0) return;
+    if (stepHoldRef.current) return;
+    event.preventDefault();
+    event.stopPropagation();
+    stepPointerHandledRef.current = true;
+    const button = event.currentTarget;
+    // Commit any other row's focused field first as its own undo step; leave this row's own field focused if it is.
+    leaveFieldForDrag(button.closest(".range-property"));
+    if (!button.isConnected || numberInputRef.current?.disabled) return;
+    const start = stepActionRef.current.readStart();
+    if (!start.ok || (direction < 0 ? !start.canDecrease : !start.canIncrease)) return;
+    const modifiers = { shift: event.shiftKey, ctrl: event.ctrlKey || event.metaKey, alt: event.altKey };
+    holdInteraction(true, "stepButton");
+    const first = stepActionRef.current.perform(direction, modifiers, start.value);
+    if (!first || first.atLimit) {
+      holdInteraction(false, "stepButton");
+      return;
+    }
+    const pointerId = event.pointerId;
+    if (event.pointerType !== "touch") capturePointer(button, pointerId);
+    const onPointerEnd = (released: PointerEvent) => {
+      if (released.pointerId === pointerId) stopStepHold();
+    };
+    const onVisibility = () => {
+      if (document.hidden) stopStepHold();
+    };
+    const cleanup = () => {
+      window.removeEventListener("pointerup", onPointerEnd, true);
+      window.removeEventListener("pointercancel", onPointerEnd, true);
+      window.removeEventListener("blur", stopStepHold);
+      document.removeEventListener("visibilitychange", onVisibility);
+    };
+    window.addEventListener("pointerup", onPointerEnd, true);
+    window.addEventListener("pointercancel", onPointerEnd, true);
+    window.addEventListener("blur", stopStepHold);
+    document.addEventListener("visibilitychange", onVisibility);
+    stepHoldRef.current = {
+      pointerId,
+      button,
+      direction,
+      modifiers,
+      value: first.nextDisplay,
+      steps: 0,
+      startX: event.clientX,
+      startY: event.clientY,
+      timerId: null,
+      frameId: null,
+      cleanup,
+    };
+    const scheduleNext = (delay: number) => {
+      const current = stepHoldRef.current;
+      if (!current) return;
+      current.timerId = window.setTimeout(() => {
+        const active = stepHoldRef.current;
+        if (!active) return;
+        active.timerId = null;
+        const tick = () => {
+          const h = stepHoldRef.current;
+          if (!h) return;
+          h.frameId = null;
+          const result = stepActionRef.current.perform(h.direction, h.modifiers, h.value);
+          if (!result) {
+            stopStepHold();
+            return;
+          }
+          h.value = result.nextDisplay;
+          h.steps += 1;
+          if (result.atLimit) {
+            stopStepHold();
+            return;
+          }
+          scheduleNext(h.steps >= STEP_REPEAT_FAST_AFTER ? STEP_REPEAT_FAST_INTERVAL_MS : STEP_REPEAT_INTERVAL_MS);
+        };
+        if (typeof window.requestAnimationFrame === "function") {
+          active.frameId = window.requestAnimationFrame(tick);
+        } else {
+          tick();
+        }
+      }, delay);
+    };
+    scheduleNext(STEP_REPEAT_DELAY_MS);
+  };
+  const handleStepClick = (direction: 1 | -1, event: ReactMouseEvent<HTMLButtonElement>) => {
+    event.preventDefault();
+    event.stopPropagation();
+    if (stepPointerHandledRef.current) {
+      stepPointerHandledRef.current = false;
+      return;
+    }
+    // Assistive technology or programmatic click without pointerdown: perform one step as its own undo step.
+    const button = event.currentTarget;
+    leaveFieldForDrag(button.closest(".range-property"));
+    if (!button.isConnected || numberInputRef.current?.disabled) return;
+    const start = stepActionRef.current.readStart();
+    if (!start.ok || (direction < 0 ? !start.canDecrease : !start.canIncrease)) return;
+    const modifiers = { shift: event.shiftKey, ctrl: event.ctrlKey || event.metaKey, alt: event.altKey };
+    holdInteraction(true, "stepButton");
+    stepActionRef.current.perform(direction, modifiers, start.value);
+    holdInteraction(false, "stepButton");
+  };
   // Dragging the field's name to the left or right changes the value, as in Blender or Figma: a wheel notch for every few pixels,
   // with the same keys as the wheel. A drag that moved does not then put the cursor into the field, as a click on the name does.
   const scrubRef = useRef<{ pointerId: number; heldBy: Element | null; x: number; start: number; moved: boolean } | null>(null);
@@ -18643,7 +18839,14 @@ export function RangeProperty({
     window.clearTimeout(sliderReleaseTimerRef.current);
     sliderReleaseListenerRef.current?.();
     wheelFollowCleanupRef.current?.();
-  }, []);
+    stopStepHold();
+  }, [stopStepHold]);
+  useEffect(() => {
+    if (disabled || !showStepButtons) stopStepHold();
+  }, [disabled, showStepButtons, stopStepHold]);
+  useEffect(() => {
+    stopStepHold();
+  }, [targetId, stopStepHold]);
   useEffect(() => {
     if (editingTargetRef.current === null || editingTargetRef.current === targetId) return;
     editingTargetRef.current = null;
@@ -18695,9 +18898,100 @@ export function RangeProperty({
     onChange(clamp(toModelValue(next), safeMin, safeMax));
     setDraft(formatShown(next));
   };
+  const valueControl = (
+    <span className="range-value-control">
+      <input
+        id={numberInputId}
+        ref={numberInputRef}
+        type="text"
+        value={editing ? draft : mixed ? "" : formatShown(controlValue)}
+        placeholder={mixed ? t("inspector.selectionMixedColors") : undefined}
+        disabled={disabled}
+        // The decimal pad of an iPhone or iPad has no minus key (#686): a field that takes negative values asks for the keyboard with signs.
+        inputMode={unit === "in" || freePosition || controlMin < 0 ? "text" : "decimal"}
+        title={shownFormula ? `= ${shownFormula}` : undefined}
+        data-formula={shownFormula ? "" : undefined}
+        onFocus={(event) => {
+          cancelledRef.current = false;
+          editingTargetRef.current = targetId;
+          holdInteraction(true);
+          const opening = openingDraft();
+          openedWithRef.current = opening;
+          setDraft(opening);
+          setEditing(true);
+          selectWholeValue(event.currentTarget);
+        }}
+        onChange={(event) => {
+          keepSelectedRef.current = false;
+          setDraft(event.currentTarget.value);
+        }}
+        onBlur={() => {
+          editingTargetRef.current = null;
+          keepSelectedRef.current = false;
+          if (cancelledRef.current) {
+            cancelledRef.current = false;
+            return;
+          }
+          commitDraft();
+        }}
+        onKeyDown={(event) => {
+          if (event.nativeEvent.isComposing || event.keyCode === 229) return;
+          if (event.key === "Enter") {
+            // Leaving the field hands the value on. With Shift held, a size takes the other two along (#1872);
+            // with Alt held, it grows round its middle in all three directions (Discussion #2000).
+            const input = event.currentTarget;
+            const leave = () => (event.shiftKey ? withProportionsKeptOnce(() => input.blur()) : input.blur());
+            if (event.altKey) withCenterKeptOnce(leave);
+            else leave();
+          } else if (event.key === "Escape") {
+            // Escape leaves the field with its value as it was: it stayed in the field, still taking keys, which changed
+            // the hidden draft and were handed on when it was left later (Antigravity, round 21).
+            event.preventDefault();
+            event.stopPropagation();
+            markEscapeHandled(event.nativeEvent);
+            editingTargetRef.current = null;
+            cancelledRef.current = true;
+            setDraft(openingDraft());
+            setEditing(false);
+            holdInteraction(false);
+            event.currentTarget.blur();
+          } else if ((event.key === "ArrowUp" || event.key === "ArrowDown") && !disabled && editing && !event.metaKey) {
+            event.preventDefault();
+            stepFieldValue(event.key === "ArrowUp" ? 1 : -1, { shift: event.shiftKey, ctrl: event.ctrlKey || event.metaKey, alt: event.altKey });
+          }
+        }}
+      />
+      {unit ? <span className={`range-value-unit${unit === "°" ? " degree" : ""}`}>{unit}</span> : null}
+    </span>
+  );
+  const stepButtonProps = (direction: 1 | -1) => ({
+    type: "button" as const,
+    tabIndex: -1,
+    className: `range-step-button ${direction < 0 ? "range-step-decrease" : "range-step-increase"}`,
+    "aria-label": t(direction < 0 ? "aria.stepDecrease" : "aria.stepIncrease", { name: label }),
+    disabled: direction < 0 ? !stepButtonState?.canDecrease : !stepButtonState?.canIncrease,
+    onPointerDown: (event: ReactPointerEvent<HTMLButtonElement>) => startStepHold(direction, event),
+    onPointerMove: (event: ReactPointerEvent<HTMLButtonElement>) => {
+      const hold = stepHoldRef.current;
+      if (!hold || hold.pointerId !== event.pointerId || event.pointerType !== "touch") return;
+      if (Math.hypot(event.clientX - hold.startX, event.clientY - hold.startY) > 10) stopStepHold();
+    },
+    onPointerUp: (event: ReactPointerEvent<HTMLButtonElement>) => {
+      if (stepHoldRef.current?.pointerId === event.pointerId) stopStepHold();
+    },
+    onPointerCancel: (event: ReactPointerEvent<HTMLButtonElement>) => {
+      if (stepHoldRef.current?.pointerId === event.pointerId) stopStepHold();
+    },
+    onLostPointerCapture: (event: ReactPointerEvent<HTMLButtonElement>) => {
+      if (stepHoldRef.current?.pointerId === event.pointerId) stopStepHold();
+    },
+    onMouseDown: (event: ReactMouseEvent<HTMLButtonElement>) => event.preventDefault(),
+    onClick: (event: ReactMouseEvent<HTMLButtonElement>) => handleStepClick(direction, event),
+    onContextMenu: (event: ReactMouseEvent<HTMLButtonElement>) => event.preventDefault(),
+  });
   const row = (
     <label className="range-property" data-property={id} data-runs={runs} htmlFor={numberInputId} style={{ "--slider-pos": `${position}%` } as CSSProperties}>
-      <span className="range-property-header">
+      <span className={showStepButtons ? "range-property-header has-step-buttons" : "range-property-header"}>
         <span
           className={`range-property-name${scrubbable ? " scrubbable" : ""}`}
           title={scrubbable ? t("editor.property.dragToChange") : undefined}
@@ -18745,70 +19039,13 @@ export function RangeProperty({
             event.preventDefault();
           }}
         >{label}{onReset ? <PropertyResetButton onClick={onReset} /> : null}{hint && !showHint ? <PropertyInfoButton open={infoOpen} onToggle={() => setInfoOpen((current) => !current)} /> : null}</span>
-        <span className="range-value-control">
-          <input
-            id={numberInputId}
-            ref={numberInputRef}
-            type="text"
-            value={editing ? draft : mixed ? "" : formatShown(controlValue)}
-            placeholder={mixed ? t("inspector.selectionMixedColors") : undefined}
-            disabled={disabled}
-            // The decimal pad of an iPhone or iPad has no minus key (#686): a field that takes negative values asks for the keyboard with signs.
-            inputMode={unit === "in" || freePosition || controlMin < 0 ? "text" : "decimal"}
-            title={shownFormula ? `= ${shownFormula}` : undefined}
-            data-formula={shownFormula ? "" : undefined}
-            onFocus={(event) => {
-              cancelledRef.current = false;
-              editingTargetRef.current = targetId;
-              holdInteraction(true);
-              const opening = openingDraft();
-              openedWithRef.current = opening;
-              setDraft(opening);
-              setEditing(true);
-              selectWholeValue(event.currentTarget);
-            }}
-            onChange={(event) => {
-              keepSelectedRef.current = false;
-              setDraft(event.currentTarget.value);
-            }}
-            onBlur={() => {
-              editingTargetRef.current = null;
-              keepSelectedRef.current = false;
-              if (cancelledRef.current) {
-                cancelledRef.current = false;
-                return;
-              }
-              commitDraft();
-            }}
-            onKeyDown={(event) => {
-              if (event.nativeEvent.isComposing || event.keyCode === 229) return;
-              if (event.key === "Enter") {
-                // Leaving the field hands the value on. With Shift held, a size takes the other two along (#1872);
-                // with Alt held, it grows round its middle in all three directions (Discussion #2000).
-                const input = event.currentTarget;
-                const leave = () => (event.shiftKey ? withProportionsKeptOnce(() => input.blur()) : input.blur());
-                if (event.altKey) withCenterKeptOnce(leave);
-                else leave();
-              } else if (event.key === "Escape") {
-                // Escape leaves the field with its value as it was: it stayed in the field, still taking keys, which changed
-                // the hidden draft and were handed on when it was left later (Antigravity, round 21).
-                event.preventDefault();
-                event.stopPropagation();
-                markEscapeHandled(event.nativeEvent);
-                editingTargetRef.current = null;
-                cancelledRef.current = true;
-                setDraft(openingDraft());
-                setEditing(false);
-                holdInteraction(false);
-                event.currentTarget.blur();
-              } else if ((event.key === "ArrowUp" || event.key === "ArrowDown") && !disabled && editing && !event.metaKey) {
-                event.preventDefault();
-                stepFieldValue(event.key === "ArrowUp" ? 1 : -1, { shift: event.shiftKey, ctrl: event.ctrlKey || event.metaKey, alt: event.altKey });
-              }
-            }}
-          />
-          {unit ? <span className={`range-value-unit${unit === "°" ? " degree" : ""}`}>{unit}</span> : null}
-        </span>
+        {showStepButtons ? (
+          <span className="range-value-stepper">
+            <button {...stepButtonProps(-1)}><span aria-hidden="true">−</span></button>
+            {valueControl}
+            <button {...stepButtonProps(1)}><span aria-hidden="true">+</span></button>
+          </span>
+        ) : valueControl}
       </span>
       <div className="range-control">
         <input

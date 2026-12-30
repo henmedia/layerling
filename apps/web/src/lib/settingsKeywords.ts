@@ -31,6 +31,7 @@ export const SETTINGS_KEYWORDS: Partial<Record<MessageKey, readonly string[]>> =
   "workspace.toolbarSize": ["ribbon", "icons", "bigger", "smaller", "menüband", "symbole", "größer", "kleiner"],
   "workspace.units": ["inch", "millimetre", "millimeter", "metric", "imperial", "zoll", "metrisch"],
   "workspace.accuracy": ["decimals", "decimal places", "precision", "rounding", "nachkommastellen", "dezimalstellen", "rundung"],
+  "workspace.showFieldStepButtons": ["stepper", "spinner", "plus", "minus", "buttons", "step", "schritt", "tasten", "knöpfe", "schaltflächen", "touch", "tablet"],
   "workspace.snapGrid": ["snap", "step", "fangen", "einrasten", "schrittweite"],
   "workspace.objectSnap": ["snap", "magnet", "fangen", "einrasten", "magnetisch"],
   "workspace.startWithCornerRuler": ["ruler", "lineal"],

@@ -65,6 +65,8 @@ export const MESSAGES_EN = {
   "aria.useColor": "{name}: use {color}",
   "aria.colorHex": "{name}: hexadecimal value",
   "aria.resetColor": "{name}: reset",
+  "aria.stepDecrease": "{name}: smaller",
+  "aria.stepIncrease": "{name}: larger",
   "aria.colorValue": "{name} {color}",
   "aria.setColor": "Set color {color}",
 
@@ -7967,6 +7969,9 @@ export const MESSAGES_EN = {
   "workspace.customSnapGridsHint": "A measure of your own, such as the 2.54 mm pin pitch of chips, pin headers and perfboard. The snap menu offers it whole, halved and quartered; switch off \"Also half and quarter\" for just the size itself.",
   "workspace.customSnapGridName": "Name",
   "workspace.customSnapGridSize": "Size in millimetres",
+  "workspace.showFieldStepButtons": "Step buttons at number fields",
+  "workspace.showFieldStepButtonsHint": "Show − and + buttons beside the number fields in the properties panel.",
+  "workspace.showFieldStepButtonsSimpleHint": "Always shown in simple mode.",
   "workspace.wheelFieldStep": "Wheel step in fields",
   "workspace.wheelFieldStepHint": "One notch of the mouse wheel in a field that holds a length, once you have clicked into it. Empty is Auto: a whole unit, or a tenth on a short range.",
   "workspace.wheelDragStep": "Wheel step while dragging",

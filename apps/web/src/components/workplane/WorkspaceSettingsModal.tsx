@@ -981,6 +981,7 @@ export function WorkspaceSettingsModal({
   // A default saved earlier or just now: what "Use my default" puts on this design (#754).
   const savedDefault = useMemo(() => readWorkspaceDefault(), [defaultSaved]);
   useLanguage();
+  const simple = useSimpleMode();
   // The play of the printer chosen here (Discussion #1406), as a new shape for it starts from.
   const { play: printerPlay } = usePrinterPlayFor(workspace.printer ?? "");
   const [activeSection, setActiveSection] = useState<WorkspaceSettingsSection>("appearance");
@@ -2096,6 +2097,13 @@ export function WorkspaceSettingsModal({
                       else if (resized && resized.from === current.size) onSnapChange(customSnapGridSize(resized.to, current.divisor));
                       else if (!customSnapGrids.some((grid) => grid.size === current.size)) onSnapChange(workspace.units === "Imperial" ? "1/8 in" : DEFAULT_SNAP_GRID);
                     }}
+                  />
+                  <WorkspaceToggle
+                    label={t("workspace.showFieldStepButtons")}
+                    description={t(simple ? "workspace.showFieldStepButtonsSimpleHint" : "workspace.showFieldStepButtonsHint")}
+                    checked={simple || workspace.showFieldStepButtons}
+                    disabled={simple}
+                    onChange={(showFieldStepButtons) => patchWorkspace({ showFieldStepButtons })}
                   />
                   <WheelStepField
                     id="workspace-wheel-field-step"

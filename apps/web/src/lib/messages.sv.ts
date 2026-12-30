@@ -60,6 +60,8 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "aria.useColor": "{name}: använd {color}",
   "aria.colorHex": "{name}: hexadecimalt värde",
   "aria.resetColor": "{name}: återställ",
+  "aria.stepDecrease": "{name}: mindre",
+  "aria.stepIncrease": "{name}: större",
   "aria.colorValue": "{name} {color}",
   "aria.setColor": "Välj färg {color}",
 
@@ -8039,6 +8041,9 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "workspace.customSnapGridsHint": "Ett eget mått, till exempel stiftdelningen på 2,54 mm för kretsar, stiftlister och experimentkort. Fästmenyn erbjuder det helt, halverat och i fjärdedelar; stäng av ”Även hälften och fjärdedelen” för att bara få själva måttet.",
   "workspace.customSnapGridName": "Namn",
   "workspace.customSnapGridSize": "Storlek i millimeter",
+  "workspace.showFieldStepButtons": "Stegknappar vid sifferfält",
+  "workspace.showFieldStepButtonsHint": "Visar − och + bredvid sifferfälten i egenskapspanelen.",
+  "workspace.showFieldStepButtonsSimpleHint": "Alltid synliga i enkelt läge.",
   "workspace.wheelFieldStep": "Hjulsteg i fält",
   "workspace.wheelFieldStepHint": "Ett hack på mushjulet i ett fält med en längd, när du har klickat i det. Tomt är Automatisk: en hel enhet, eller en tiondel på ett kort område.",
   "workspace.wheelDragStep": "Hjulsteg vid dragning",
