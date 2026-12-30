@@ -3880,7 +3880,7 @@ export const MESSAGES_CS: Record<MessageKey, string> & Partial<Record<PluralMess
   "inspector.pulleyThrustRingDiameterHint": "Vnější průměr opěrného kroužku v mezích čelní plochy.",
   "inspector.gearPairMismatch": "Kola do sebe nezapadají: modul {a} a modul {b}. Nastavte oběma stejný modul.",
   "inspector.gearPairHelixMismatch": "Tato ozubená kola nezabírají: jejich zuby mají špatný směr nebo jiný úhel sklonu. Vnější šikmá a šípová kola potřebují stejný úhel s opačným znaménkem, věnec stejný úhel jako pastorek.",
-  "inspector.gearPairPressureAngleMismatch": "Tato ozubená kola do sebe nezapadají: mají různý úhel záběru. Nastav oběma stejný úhel záběru.",
+  "inspector.gearPairPressureAngleMismatch": "Tato ozubená kola do sebe nezapadají: mají různý úhel záběru. Nastavte oběma stejný úhel záběru.",
   "inspector.gearPairInternal": "Věnec a pastorek: pro záběr je třeba osová vzdálenost {distance}. Nyní jsou středy od sebe {current}.",
   "inspector.gearPairInternalTeeth": "Věnec a pastorek nezabírají čistě: u evolventních zubů potřebuje pastorek alespoň 9 zubů a věnec alespoň o 8 zubů více než pastorek.",
   "inspector.gearPairFit": "S modulem {module} by do sebe zapadala tam, kde teď stojí.",
