@@ -8130,7 +8130,7 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "workspace.softLighting": "Zacht licht",
   "workspace.softLightingHint": "Het meeste licht komt uit je kijkrichting en draait mee met het beeld, zodat geen vlak donker blijft of wit overstraald wordt. Schaduwen blijven.",
   "workspace.overhangAngle": "Overhang markeren vanaf {angle}°",
-  "workspace.overhangAngleHint": "Hoek vanaf verticaal waarboven Overhangen tonen en Printcontrole steile onderkanten markeren die steunen kunnen vereisen.",
+  "workspace.overhangAngleHint": "Hoek vanaf verticaal waarboven Overhang tonen en Print controleren steile onderkanten markeren die steunen kunnen vereisen.",
   "workspace.overhangStrict": "30° (voorzichtig)",
   "workspace.overhangLoose": "70° (goede koeling)",
   "workspace.showShadows": "Schaduwen tonen",

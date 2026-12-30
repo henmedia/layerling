@@ -892,7 +892,7 @@ export const MESSAGES_ZH_TW: Partial<Record<MessageKey, string>> = {
   "flexi.bend.side": "左右擺動",
   "flexi.bend.fold": "上下翻折",
   "flexi.fold": "上下翻折角度",
-  "flexi.foldHint": "相鄰條帶接觸之前，每個絞鏈向上或向下翻折的最大角度。",
+  "flexi.foldHint": "相鄰條帶接觸之前，每個鉸鏈向上或向下翻折的最大角度。",
   "flexi.helpFold": "實體沿長度方向被橫切成條帶，每個切口處都有一個一體列印的鉸鏈，列印後條帶可以上下翻折，就像柔性鑰匙圈一樣。請先把實體平放在平台上；放鉸鏈的位置至少應約 5 mm 高、12 mm 寬。",
   "flexi.autoSize": "依實體自動決定關節尺寸",
   "flexi.autoSizeHint": "自動選用不超過 12 毫米且適合實體高度和寬度的關節直徑。取消勾選可自行設定關節直徑。",

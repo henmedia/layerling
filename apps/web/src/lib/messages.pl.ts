@@ -8523,7 +8523,7 @@ export const MESSAGES_PL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "workspace.softLighting": "Miękkie światło",
   "workspace.softLightingHint": "Większość światła pada stamtąd, skąd patrzysz, i obraca się z widokiem, więc żadna ściana nie zostaje ciemna ani prześwietlona na biało. Cienie zostają.",
   "workspace.overhangAngle": "Oznaczaj nawisy od {angle}°",
-  "workspace.overhangAngleHint": "Kąt od pionu, od którego Pokaż nawisy i Kontrola druku zaznaczają strome spody mogące wymagać podpór.",
+  "workspace.overhangAngleHint": "Kąt od pionu, od którego Pokaż nawisy i Sprawdź wydruk zaznaczają strome spody mogące wymagać podpór.",
   "workspace.overhangStrict": "30° (ostrożnie)",
   "workspace.overhangLoose": "70° (dobre chłodzenie)",
   "workspace.showShadows": "Pokazuj cienie",

@@ -8212,7 +8212,7 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   "workspace.softLighting": "Illuminazione uniforme",
   "workspace.softLightingHint": "La maggior parte della luce proviene dalla direzione da cui osservi e segue la rotazione della vista, così nessuna faccia rimane al buio e nessuna diventa completamente bianca. Le ombre rimangono attive.",
   "workspace.overhangAngle": "Evidenzia le sporgenze a partire da {angle}°",
-  "workspace.overhangAngleHint": "Angolo dalla verticale da cui Mostra sbalzi e Controllo stampa evidenziano le parti inferiori che potrebbero richiedere supporti.",
+  "workspace.overhangAngleHint": "Angolo dalla verticale da cui Mostra le sporgenze e Controlla la stampa evidenziano le parti inferiori che potrebbero richiedere supporti.",
   "workspace.overhangStrict": "30° (prudente)",
   "workspace.overhangLoose": "70° (raffreddamento efficace)",
   "workspace.showShadows": "Mostra le ombre",
