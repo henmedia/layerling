@@ -27,12 +27,16 @@ function sidesOf(radius: number) {
 
 function rodPiece({ from, to, radius }: LatticeTowerRod): Piece {
   const along = new THREE.Vector3(to.x - from.x, to.y - from.y, to.z - from.z).normalize();
+  const upright = Math.abs(along.y) > 1 - 1e-9;
   // Across the rod: along x and z on an upright one, level and square to the rod on any other.
-  const across = Math.abs(along.y) > 1 - 1e-9 ? new THREE.Vector3(1, 0, 0) : new THREE.Vector3(0, 1, 0).cross(along).normalize();
+  const across = upright ? new THREE.Vector3(1, 0, 0) : new THREE.Vector3(0, 1, 0).cross(along).normalize();
   const third = along.clone().cross(across);
   const sides = sidesOf(radius);
+  // Half-step phase on non-upright braces keeps their bottom/top edges off the legs' flat end caps when towerEnd = 0,
+  // avoiding tangent non-manifold pinch edges in Manifold.union while upright legs keep exact ±radius extents.
+  const phase = upright ? 0 : 0.5;
   const ring = (middle: LatticeTowerRod["from"]) => Array.from({ length: sides }, (_, i): Point => {
-    const turn = (2 * Math.PI * i) / sides;
+    const turn = (2 * Math.PI * (i + phase)) / sides;
     const [c, s] = [radius * Math.cos(turn), radius * Math.sin(turn)];
     return [middle.x + across.x * c + third.x * s, middle.y + across.y * c + third.y * s, middle.z + across.z * c + third.z * s];
   });
