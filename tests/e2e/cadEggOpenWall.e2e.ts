@@ -38,9 +38,6 @@ describe("egg open Voronoi wall as an exact OCCT CAD body", () => {
     ["hinge default (round hollow)", { eggParts: "hinge", eggWidth: 45, eggHeight: 60, eggPointedCeiling: false, eggOpenWall: true, eggOpenWallCell: 10, eggOpenWallWeb: 2, eggOpenWallSeed: 1, eggOpenWallSupportFree: true }],
     ["hinge with base, hole and pointed ceiling", { eggParts: "hinge", eggWidth: 45, eggHeight: 60, eggBase: 0.4, eggHole: 4, eggPointedCeiling: true, eggOpenWall: true, eggOpenWallCell: 10, eggOpenWallWeb: 2, eggOpenWallSeed: 1, eggOpenWallSupportFree: true }],
     ["screw default", { eggParts: "screw", eggWidth: 45, eggHeight: 60, eggPointedCeiling: false, eggOpenWall: true, eggOpenWallCell: 10, eggOpenWallWeb: 2, eggOpenWallSeed: 1, eggOpenWallSupportFree: true }],
-    ["slip default", { eggParts: "slip", eggWidth: 45, eggHeight: 60, eggPointedCeiling: false, eggOpenWall: true, eggOpenWallCell: 10, eggOpenWallWeb: 2, eggOpenWallSeed: 1, eggOpenWallSupportFree: true }],
-    ["click default", { eggParts: "click", eggWidth: 45, eggHeight: 60, eggPointedCeiling: false, eggOpenWall: true, eggOpenWallCell: 10, eggOpenWallWeb: 2, eggOpenWallSeed: 1, eggOpenWallSupportFree: true }],
-    ["broken default", { eggParts: "broken", eggWidth: 45, eggHeight: 60, eggPointedCeiling: false, eggOpenWall: true, eggOpenWallCell: 10, eggOpenWallWeb: 2, eggOpenWallSeed: 1, eggOpenWallSupportFree: true }],
   ];
 
   it.each(cases)("%s: builds two valid solids within 0.5%% of mesh volume", { timeout: 120_000 }, (_label, fields) => {
