@@ -937,6 +937,10 @@ type NoteDragState = {
   pointerId: number;
   heldBy: Element | null;
   moved: boolean;
+  startX: number;
+  startY: number;
+  startZ: number;
+  startAnchor?: WorkplaneNote["anchor"];
 };
 
 /** What the viewport hands back to the editor to keep across the sketch (see `toolMemory`). */
@@ -952,6 +956,8 @@ type TapePointDragState = {
   heldBy: Element | null;
   /** Where the dragged end stood when the drag began: an axis lock runs through it. */
   origin: { x: number; y: number; z: number };
+  startPoints: TapePoint[];
+  startSegments: TapeModel["segments"];
 };
 
 type ShapeUpdatePatch = Partial<WorkplaneShape> & { bakeTransform?: boolean; textBoxDone?: boolean };
@@ -3875,8 +3881,8 @@ export function WorkplaneViewport({
   const cornerRulerModelRef = useRef<CornerRulerInstance[]>(storedCornerRulers.current);
   const cornerRulerOverlayRef = useRef<CornerRulerOverlayState | null>(null);
   const cornerRulerIdRef = useRef(toolMemory?.current.cornerRulerId ?? storedCornerRulers.current.length);
-  const cornerRulerDragRef = useRef<{ id: string; pointerId: number; heldBy: Element | null; moved: boolean } | null>(null);
-  const cornerRulerArmDragRef = useRef<{ id: string; arm: CornerRulerAxis; pointerId: number; heldBy: Element | null } | null>(null);
+  const cornerRulerDragRef = useRef<{ id: string; pointerId: number; heldBy: Element | null; moved: boolean; startCorner?: { x: number; y: number; z: number } } | null>(null);
+  const cornerRulerArmDragRef = useRef<{ id: string; arm: CornerRulerAxis; pointerId: number; heldBy: Element | null; startLength?: number } | null>(null);
   const protractorOpenRef = useRef(false);
   const protractorModelRef = useRef<ProtractorModel>(EMPTY_PROTRACTOR);
   const protractorOverlayRef = useRef<ProtractorOverlayState | null>(null);
@@ -9347,7 +9353,16 @@ export function WorkplaneViewport({
       return;
     }
     if (dragHeldByAnotherPointer(noteDragRef.current, event.pointerId)) return;
-    noteDragRef.current = { noteId, pointerId: event.pointerId, heldBy: event.currentTarget, moved: false };
+    noteDragRef.current = {
+      noteId,
+      pointerId: event.pointerId,
+      heldBy: event.currentTarget,
+      moved: false,
+      startX: pinned?.x ?? 0,
+      startY: pinned?.y ?? 0,
+      startZ: pinned?.z ?? 0,
+      startAnchor: pinned?.anchor,
+    };
     capturePointer(event.currentTarget, event.pointerId);
   }, [onPivotPick, selectTapeCandidate]);
 
@@ -9436,7 +9451,11 @@ export function WorkplaneViewport({
     if (event.currentTarget.hasPointerCapture(event.pointerId)) {
       event.currentTarget.releasePointerCapture(event.pointerId);
     }
-    if (event.type === "pointercancel" || !drag.moved) return;
+    if (event.type === "pointercancel") {
+      if (drag.moved) onNoteUpdate?.(noteId, { x: drag.startX, y: drag.startY, z: drag.startZ, anchor: drag.startAnchor }, true);
+      return;
+    }
+    if (!drag.moved) return;
     // Nach einem Zug darf der Klick die Notiz nicht auch noch auf- oder
     // zuklappen - er kommt trotzdem, also wird er hier entwertet.
     noteClickSuppressedRef.current = noteId;
@@ -9951,7 +9970,8 @@ export function WorkplaneViewport({
     event.preventDefault();
     event.stopPropagation();
     if (dragHeldByAnotherPointer(cornerRulerDragRef.current, event.pointerId)) return;
-    cornerRulerDragRef.current = { id, pointerId: event.pointerId, heldBy: event.currentTarget, moved: false };
+    const current = cornerRulerModelRef.current.find((ruler) => ruler.id === id);
+    cornerRulerDragRef.current = { id, pointerId: event.pointerId, heldBy: event.currentTarget, moved: false, startCorner: current ? { ...current.corner } : undefined };
     capturePointer(event.currentTarget, event.pointerId);
   }, []);
 
@@ -9975,7 +9995,14 @@ export function WorkplaneViewport({
     if (event.currentTarget.hasPointerCapture(event.pointerId)) {
       event.currentTarget.releasePointerCapture(event.pointerId);
     }
-    if (event.type === "pointercancel" || event.type === "lostpointercapture" || drag.moved) return;
+    if (event.type === "pointercancel") {
+      if (drag.moved && drag.startCorner) {
+        const startCorner = drag.startCorner;
+        storeCornerRulerModel(cornerRulerModelRef.current.map((ruler) => ruler.id === id ? { ...ruler, corner: startCorner } : ruler));
+      }
+      return;
+    }
+    if (event.type === "lostpointercapture" || drag.moved) return;
     storeCornerRulerModel(cornerRulerModelRef.current.map((ruler) => ruler.id === id ? { ...ruler, frame: rotateCornerRulerFrame(ruler.frame) } : ruler));
   }, [storeCornerRulerModel]);
 
@@ -9985,7 +10012,9 @@ export function WorkplaneViewport({
     event.preventDefault();
     event.stopPropagation();
     if (dragHeldByAnotherPointer(cornerRulerArmDragRef.current, event.pointerId)) return;
-    cornerRulerArmDragRef.current = { id, arm, pointerId: event.pointerId, heldBy: event.currentTarget };
+    const current = cornerRulerModelRef.current.find((ruler) => ruler.id === id);
+    const key = arm === "elevation" ? "armLengthElevation" : arm === "x" ? "armLengthX" : "armLengthZ";
+    cornerRulerArmDragRef.current = { id, arm, pointerId: event.pointerId, heldBy: event.currentTarget, startLength: current?.[key] };
     capturePointer(event.currentTarget, event.pointerId);
   }, []);
 
@@ -10039,7 +10068,11 @@ export function WorkplaneViewport({
     if (event.currentTarget.hasPointerCapture(event.pointerId)) {
       event.currentTarget.releasePointerCapture(event.pointerId);
     }
-  }, []);
+    if (event.type === "pointercancel") {
+      const key = arm === "elevation" ? "armLengthElevation" : arm === "x" ? "armLengthX" : "armLengthZ";
+      storeCornerRulerModel(cornerRulerModelRef.current.map((ruler) => ruler.id === id ? { ...ruler, [key]: drag.startLength } : ruler));
+    }
+  }, [storeCornerRulerModel]);
 
   /** Both arms as long as the build plate: the arm that runs along its width gets the width, the other its depth (Discussion #1469). */
   const cornerRulerArmsToPlate = useCallback((id: string) => {
@@ -11174,7 +11207,8 @@ export function WorkplaneViewport({
       }
       // Gehoert die Flaeche gerade der Kamera, hat hier niemand etwas zu
       // schweben oder zu ziehen - die Finger bewegen die Ansicht.
-      if (cameraTouchRef.current) return;
+      // Only touch pointers belong to the touch camera: a mouse or pen dragging/painting simultaneously still moves.
+      if (cameraTouchRef.current && event.pointerType === "touch") return;
       // A mouse that moves without the button its drag began with cannot be dragging: its release never reached us (a Magic
       // Mouse does that now and then, #1540). End the move, handle drag, box or lasso where it is, as the release would.
       // Only the mouse's own drag: a pen or finger dragging is not ended by the mouse moving about (Antigravity, round 29).
@@ -11245,7 +11279,8 @@ export function WorkplaneViewport({
       }
       if (paintPickRef.current && (paintPickRef.current.mode === "brush" || paintPickRef.current.mode === "circle" || paintPickRef.current.mode === "height")) {
         // Once a frame at most: a large body's pick each time the mouse reports would make the pointer lag.
-        paintCursorAtRef.current = { x: event.clientX, y: event.clientY, pressure: event.pointerType === "pen" ? event.pressure : null };
+        // While a pen hovers (buttons === 0), pressure is 0: show the configured diameter instead of the 20% floor.
+        paintCursorAtRef.current = { x: event.clientX, y: event.clientY, pressure: event.pointerType === "pen" && event.buttons !== 0 ? event.pressure : null };
         if (paintCursorFrameRef.current === null) {
           paintCursorFrameRef.current = requestAnimationFrame(() => {
             paintCursorFrameRef.current = null;
@@ -12889,7 +12924,14 @@ export function WorkplaneViewport({
         const state = threeRef.current;
         const start = state ? tapePointWorld(state, dragged) : new THREE.Vector3(dragged.x, dragged.y, dragged.z);
         capturePointer(event.currentTarget, event.pointerId);
-        tapePointDragRef.current = { pointId, pointerId: event.pointerId, heldBy: event.currentTarget, origin: { x: start.x, y: start.y, z: start.z } };
+        tapePointDragRef.current = {
+          pointId,
+          pointerId: event.pointerId,
+          heldBy: event.currentTarget,
+          origin: { x: start.x, y: start.y, z: start.z },
+          startPoints: tapeModelRef.current.points,
+          startSegments: tapeModelRef.current.segments,
+        };
         tapePointerRef.current = { clientX: event.clientX, clientY: event.clientY };
         return;
       }
@@ -12958,6 +13000,10 @@ export function WorkplaneViewport({
       tapePointDragRef.current = null;
       setTapeAxisLock(null);
       const current = tapeModelRef.current;
+      if (event.type === "pointercancel") {
+        storeTapeModel({ ...current, points: drag.startPoints, segments: drag.startSegments, hover: null });
+        return;
+      }
       storeTapeModel({ ...current, hover: null });
     },
     [setTapeAxisLock, storeTapeModel],

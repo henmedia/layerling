@@ -1192,7 +1192,7 @@ export function SketchWorkspace({
   };
   // A freehand stroke (#1280) in progress: its samples in a ref, not in state, so no move of a fast pen is lost
   // between two renders, and its preview drawn straight into the polyline, without rendering the workspace.
-  const freehandRef = useRef<{ pointerId: number; buttonBit: number; samples: Array<{ x: number; z: number }> } | null>(null);
+  const freehandRef = useRef<{ pointerId: number; pointerType: string; buttonBit: number; samples: Array<{ x: number; z: number }> } | null>(null);
   // The pointers down now: a drag whose pointer went up where its end never arrived does not hold the plate (round 28).
   const pointersHeldRef = useRef<Set<number>>(new Set());
   useHeldPointers(pointersHeldRef);
@@ -2276,6 +2276,19 @@ export function SketchWorkspace({
     // A second finger or the pen while another pointer drags, pans or draws does nothing: it neither takes the drag
     // over nor starts one of its own (Antigravity, round 28).
     const held = (id: number) => pointersHeldRef.current.has(id);
+    const svg = svgRef.current;
+    // A touch freehand stroke yields to a pen (palm-before-pen) and cancels when a second finger lands (two-finger gesture).
+    const activeFreehand = freehandRef.current;
+    if (activeFreehand && activeFreehand.pointerType === "touch" && activeFreehand.pointerId !== event.pointerId && held(activeFreehand.pointerId)) {
+      if (svg?.hasPointerCapture(activeFreehand.pointerId)) svg.releasePointerCapture(activeFreehand.pointerId);
+      freehandRef.current = null;
+      freehandLineRef.current?.setAttribute("points", "");
+      if (event.pointerType === "touch") {
+        event.preventDefault();
+        event.stopPropagation();
+        return;
+      }
+    }
     if (!pointerOwnsDrag(pointerActionRef.current, event.pointerId, held) || !pointerOwnsDrag(freehandRef.current, event.pointerId, held)) {
       event.preventDefault();
       event.stopPropagation();
@@ -2283,7 +2296,6 @@ export function SketchWorkspace({
     }
     // An earlier pointer whose up/cancel was lost is no longer in pointersHeldRef: drop its orphaned drag or stroke
     // so the fresh press can begin cleanly instead of being blocked by stale refs.
-    const svg = svgRef.current;
     if (freehandRef.current && freehandRef.current.pointerId !== event.pointerId) {
       if (svg?.hasPointerCapture(freehandRef.current.pointerId)) svg.releasePointerCapture(freehandRef.current.pointerId);
       freehandRef.current = null;
@@ -2339,7 +2351,7 @@ export function SketchWorkspace({
     event.preventDefault();
     event.stopPropagation();
     capturePointer(svgRef.current, event.pointerId);
-    freehandRef.current = { pointerId: event.pointerId, buttonBit: dragButtonBit(event), samples: [at] };
+    freehandRef.current = { pointerId: event.pointerId, pointerType: event.pointerType, buttonBit: dragButtonBit(event), samples: [at] };
     freehandLineRef.current?.setAttribute("points", `${at.x},${at.z}`);
   };
 
