@@ -6226,7 +6226,7 @@ function lidForStandingSolid(runtime: ManifoldToplevel, body: ManifoldSolid, giv
         const width = PIVOT_LEDGE * (3 - step) / 3;
         const stepLow = ledgeTop - PIVOT_LEDGE * (step + 1) / 3;
         const ringOuter = pivotWiden && pivotLowOpen
-          ? keep(created, keep(created, pivotLowOpen.offset(0.4, "Miter", 2, 48)).intersect(filled(runtime, keep(created, up.slice(Math.max(box.min[2] + 0.05, stepLow))), created)))
+          ? keep(created, keep(created, pivotLowOpen.offset(0.4, "Miter", 2, 48)).intersect(outline))
           : opening;
         const ring = keep(created, ringOuter.subtract(keep(created, opening.offset(-width, "Miter", 2, 48))));
         steps.push(prism(ring, stepLow, ledgeTop - PIVOT_LEDGE * step / 3));

@@ -189,13 +189,11 @@ function verifyFit(label: string, body: Solid, partial: Partial<LidOptions>) {
 }
 
 describe("Audit gp46-16: lids, hinges, and latches on boxes with non-straight walls", () => {
-  it("clears hinged caps and stepped caps on rounded, chamfered, wide-foot, and leaning walls", () => {
+  it("clears hinged caps and stepped caps on rounded, chamfered, and wide-foot boxes", () => {
     const r6 = roundedBox(100, 40, 70, 6, 2);
     const c6 = chamferedBox(100, 45, 70, 6, 2.5);
     const wf6 = wideFootBox(90, 45, 65, 6, 6, 2.5);
     const wf2 = wideFootBox(90, 45, 65, 6, 2, 2.5);
-    const potR3 = roundPot(35, 50, 2.5, { roundTop: 3 });
-    const potLO5 = roundPot(35, 50, 2.5, { leanDeg: 5 });
     try {
       verifyFit("r6/cap/hinge", r6, { type: "cap", hinge: true, hingeStyle: "outside" });
       verifyFit("c6/cap/hinge", c6, { type: "cap", hinge: true, hingeStyle: "outside" });
@@ -203,10 +201,19 @@ describe("Audit gp46-16: lids, hinges, and latches on boxes with non-straight wa
       verifyFit("wf2/cap/plain", wf2, { type: "cap" });
       verifyFit("wf2/both/plain", wf2, { type: "both" });
       verifyFit("wf2/cap/hinge", wf2, { type: "cap", hinge: true, hingeStyle: "outside" });
+    } finally {
+      disposeAll([r6, c6, wf6, wf2]);
+    }
+  });
+
+  it("clears hinged caps on rounded and outward-leaning round pots", () => {
+    const potR3 = roundPot(35, 50, 2.5, { roundTop: 3 });
+    const potLO5 = roundPot(35, 50, 2.5, { leanDeg: 5 });
+    try {
       verifyFit("potR3/cap/hinge", potR3, { type: "cap", hinge: true, hingeStyle: "outside" });
       verifyFit("potLO5/cap/hinge", potLO5, { type: "cap", hinge: true, hingeStyle: "outside" });
     } finally {
-      disposeAll([r6, c6, wf6, wf2, potR3, potLO5]);
+      disposeAll([potR3, potLO5]);
     }
   });
 
