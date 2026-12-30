@@ -165,7 +165,10 @@ export function measureThinWalls(
       const vertex = indices[tri * 3 + k];
       for (let axis = 0; axis < 3; axis += 1) corners[tri * 9 + k * 3 + axis] = positions[vertex * 3 + axis];
     }
-    const [ax, ay, az, bx, by, bz, cx, cy, cz] = corners.subarray(tri * 9, tri * 9 + 9);
+    const base9 = tri * 9;
+    const ax = corners[base9], ay = corners[base9 + 1], az = corners[base9 + 2];
+    const bx = corners[base9 + 3], by = corners[base9 + 4], bz = corners[base9 + 5];
+    const cx = corners[base9 + 6], cy = corners[base9 + 7], cz = corners[base9 + 8];
     const ux = bx - ax, uy = by - ay, uz = bz - az;
     const vx = cx - ax, vy = cy - ay, vz = cz - az;
     const nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
@@ -213,34 +216,18 @@ export function measureThinWalls(
   const offsets = new Uint32Array(triangles + 1);
   for (let tri = 0; tri < triangles; tri += 1) offsets[tri + 1] = offsets[tri] + splits[tri] * splits[tri];
 
-  const geometry = new THREE.BufferGeometry();
   const posArray = positions instanceof Float32Array ? positions : new Float32Array(positions);
   const idxArray = indices instanceof Uint32Array ? indices : new Uint32Array(indices);
-  geometry.setAttribute("position", new THREE.BufferAttribute(posArray, 3));
-  geometry.setIndex(new THREE.BufferAttribute(idxArray, 1));
-  // indirect: the tree keeps the triangles in their order. Without it the tree sorts them, a hit's faceIndex is a
-  // place in the sorted list, and "the ray hit its own triangle" below compared two different numberings: a thin
-  // wall went unseen whenever the far face happened to sit at this triangle's number.
-  const bvh = new MeshBVH(geometry, { indirect: true });
+  const posAttr = new THREE.BufferAttribute(posArray, 3);
   // The thickness behind each piece, 0 where it is no thin wall.
   const thickness = new Float32Array(offsets[triangles]);
   const thinCount = new Uint32Array(triangles);
-  try {
-    const ray = new THREE.Ray();
-    const castPiece = (tri: number, baseOffset: number, pieceIndex: number, nx: number, ny: number, nz: number, a0: number, a1: number, a2: number, b0: number, b1: number, b2: number, c0: number, c1: number, c2: number) => {
-      ray.origin.set((a0 + b0 + c0) / 3 - nx * RAY_OFFSET, (a1 + b1 + c1) / 3 - ny * RAY_OFFSET, (a2 + b2 + c2) / 3 - nz * RAY_OFFSET);
-      const hit = bvh.raycastFirst(ray, THREE.DoubleSide, RAY_OFFSET, minimumWall);
-      if (!hit?.face || hit.faceIndex === tri) return;
-      // The far face leaves the material (it faces along the ray) and runs nearly parallel to this one.
-      if (hit.face.normal.dot(ray.direction) < WALL_PARALLEL_COS) return;
-      const across = hit.distance + RAY_OFFSET;
-      const coordMag = Math.max(Math.abs(ray.origin.x), Math.abs(ray.origin.y), Math.abs(ray.origin.z));
-      const tolerance = Math.max(THIN_WALL_TOLERANCE, coordMag * 2 ** -22);
-      if (across >= minimumWall - tolerance) return;
-      thickness[baseOffset + pieceIndex] = across;
-      thinCount[tri] += 1;
-    };
-    for (let tri = 0; tri < triangles; tri += 1) {
+  const ray = new THREE.Ray();
+
+  const castTriangles = (bvh: MeshBVH, triList: Int32Array | null) => {
+    const count = triList ? triList.length : triangles;
+    for (let local = 0; local < count; local += 1) {
+      const tri = triList ? triList[local] : local;
       const n = splits[tri];
       if (!n) continue;
       const nx = normals[tri * 3], ny = normals[tri * 3 + 1], nz = normals[tri * 3 + 2];
@@ -251,6 +238,19 @@ export function measureThinWalls(
       const acx = corners[base + 6] - ax, acy = corners[base + 7] - ay, acz = corners[base + 8] - az;
       const baseOffset = offsets[tri];
       let index = 0;
+      const castPiece = (pieceIndex: number, a0: number, a1: number, a2: number, b0: number, b1: number, b2: number, c0: number, c1: number, c2: number) => {
+        ray.origin.set((a0 + b0 + c0) / 3 - nx * RAY_OFFSET, (a1 + b1 + c1) / 3 - ny * RAY_OFFSET, (a2 + b2 + c2) / 3 - nz * RAY_OFFSET);
+        const hit = bvh.raycastFirst(ray, THREE.DoubleSide, RAY_OFFSET, minimumWall);
+        if (!hit?.face || hit.faceIndex === local) return;
+        // The far face leaves the material (it faces along the ray) and runs nearly parallel to this one.
+        if (hit.face.normal.dot(ray.direction) < WALL_PARALLEL_COS) return;
+        const across = hit.distance + RAY_OFFSET;
+        const coordMag = Math.max(Math.abs(ray.origin.x), Math.abs(ray.origin.y), Math.abs(ray.origin.z));
+        const tolerance = Math.max(THIN_WALL_TOLERANCE, coordMag * 2 ** -22);
+        if (across >= minimumWall - tolerance) return;
+        thickness[baseOffset + pieceIndex] = across;
+        thinCount[tri] += 1;
+      };
       for (let i = 0; i < n; i += 1) {
         for (let j = 0; j < n - i; j += 1) {
           const p0x = ax + (abx * i + acx * j) / n;
@@ -262,19 +262,126 @@ export function measureThinWalls(
           const p2x = ax + (abx * i + acx * (j + 1)) / n;
           const p2y = ay + (aby * i + acy * (j + 1)) / n;
           const p2z = az + (abz * i + acz * (j + 1)) / n;
-          castPiece(tri, baseOffset, index++, nx, ny, nz, p0x, p0y, p0z, p1x, p1y, p1z, p2x, p2y, p2z);
+          castPiece(index++, p0x, p0y, p0z, p1x, p1y, p1z, p2x, p2y, p2z);
           if (j < n - i - 1) {
             const p3x = ax + (abx * (i + 1) + acx * (j + 1)) / n;
             const p3y = ay + (aby * (i + 1) + acy * (j + 1)) / n;
             const p3z = az + (abz * (i + 1) + acz * (j + 1)) / n;
-            castPiece(tri, baseOffset, index++, nx, ny, nz, p1x, p1y, p1z, p3x, p3y, p3z, p2x, p2y, p2z);
+            castPiece(index++, p1x, p1y, p1z, p3x, p3y, p3z, p2x, p2y, p2z);
           }
         }
       }
     }
-  } finally {
-    geometry.boundsTree = undefined;
-    geometry.dispose();
+  };
+
+  // When bodies stand further than `minimumWall` apart, no thin-wall ray from one cluster can reach another:
+  // building a shallow BVH per spatial cluster keeps every ray identical while avoiding traversal of the whole scene.
+  let clusterTriLists: Int32Array[] | null = null;
+  if (options.owners && options.owners.length === triangles) {
+    let maxOwner = -1;
+    let validOwners = true;
+    for (let tri = 0; tri < triangles; tri += 1) {
+      const o = Number(options.owners[tri]);
+      if (o < 0) {
+        validOwners = false;
+        break;
+      }
+      if (o > maxOwner) maxOwner = o;
+    }
+    if (validOwners && maxOwner >= 1) {
+      const ownerCount = maxOwner + 1;
+      const bounds: ExportBounds[] = Array.from({ length: ownerCount }, () => ({
+        minX: Infinity, minY: Infinity, minZ: Infinity, maxX: -Infinity, maxY: -Infinity, maxZ: -Infinity,
+      }));
+      const ownerCounts = new Int32Array(ownerCount);
+      for (let tri = 0; tri < triangles; tri += 1) {
+        const o = Number(options.owners[tri]);
+        ownerCounts[o] += 1;
+        const b = bounds[o];
+        const base = tri * 9;
+        for (let k = 0; k < 9; k += 3) {
+          const x = corners[base + k], y = corners[base + k + 1], z = corners[base + k + 2];
+          if (x < b.minX) b.minX = x;
+          if (x > b.maxX) b.maxX = x;
+          if (y < b.minY) b.minY = y;
+          if (y > b.maxY) b.maxY = y;
+          if (z < b.minZ) b.minZ = z;
+          if (z > b.maxZ) b.maxZ = z;
+        }
+      }
+      const activeOwners: number[] = [];
+      const activeBounds: ExportBounds[] = [];
+      for (let o = 0; o < ownerCount; o += 1) {
+        if (ownerCounts[o] > 0) {
+          activeOwners.push(o);
+          activeBounds.push(bounds[o]);
+        }
+      }
+      if (activeOwners.length >= 2) {
+        const clusters = overlappingExportClusters(activeBounds, minimumWall + 0.01);
+        if (clusters.length >= 2) {
+          const ownerCluster = new Int32Array(ownerCount).fill(-1);
+          const clusterSizes = new Int32Array(clusters.length);
+          clusters.forEach((cluster, cIdx) => {
+            for (const aIdx of cluster) {
+              const o = activeOwners[aIdx];
+              ownerCluster[o] = cIdx;
+              clusterSizes[cIdx] += ownerCounts[o];
+            }
+          });
+          clusterTriLists = Array.from({ length: clusters.length }, (_, cIdx) => new Int32Array(clusterSizes[cIdx]));
+          const writePos = new Int32Array(clusters.length);
+          for (let tri = 0; tri < triangles; tri += 1) {
+            const cIdx = ownerCluster[Number(options.owners[tri])];
+            clusterTriLists[cIdx][writePos[cIdx]++] = tri;
+          }
+        }
+      }
+    }
+  }
+
+  if (clusterTriLists) {
+    for (const triList of clusterTriLists) {
+      let hasRays = false;
+      for (let i = 0; i < triList.length; i += 1) {
+        if (splits[triList[i]]) {
+          hasRays = true;
+          break;
+        }
+      }
+      if (!hasRays) continue;
+      const subIndices = new Uint32Array(triList.length * 3);
+      for (let i = 0; i < triList.length; i += 1) {
+        const tri = triList[i];
+        subIndices[i * 3] = idxArray[tri * 3];
+        subIndices[i * 3 + 1] = idxArray[tri * 3 + 1];
+        subIndices[i * 3 + 2] = idxArray[tri * 3 + 2];
+      }
+      const geometry = new THREE.BufferGeometry();
+      geometry.setAttribute("position", posAttr);
+      geometry.setIndex(new THREE.BufferAttribute(subIndices, 1));
+      const bvh = new MeshBVH(geometry, { indirect: true });
+      try {
+        castTriangles(bvh, triList);
+      } finally {
+        geometry.boundsTree = undefined;
+        geometry.dispose();
+      }
+    }
+  } else {
+    const geometry = new THREE.BufferGeometry();
+    geometry.setAttribute("position", posAttr);
+    geometry.setIndex(new THREE.BufferAttribute(idxArray, 1));
+    // indirect: the tree keeps the triangles in their order. Without it the tree sorts them, a hit's faceIndex is a
+    // place in the sorted list, and "the ray hit its own triangle" below compared two different numberings: a thin
+    // wall went unseen whenever the far face happened to sit at this triangle's number.
+    const bvh = new MeshBVH(geometry, { indirect: true });
+    try {
+      castTriangles(bvh, null);
+    } finally {
+      geometry.boundsTree = undefined;
+      geometry.dispose();
+    }
   }
 
   // Thin triangles that share an edge are one place.
