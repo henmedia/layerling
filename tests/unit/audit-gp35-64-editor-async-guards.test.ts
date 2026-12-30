@@ -133,7 +133,7 @@ describe("audit gp35-64: LayerlingEditor async scene-writing guards", () => {
         "shellRebuildEntry", "restoreShapeBeforeEdgeTreatment", "shellRebuildReference", "shellStackFloor",
         "shapeWidth", "cloneWorkplaneShapeTreeWithFreshIds", "canonicalizeShape", "displayShapeName",
         "shellShape", "commitShapes", "statusLength", "localizedError", "projectShapesFingerprint",
-        "shellCancelAbortRef", "hollowCalledOff",
+        "shellCancelAbortRef", "HollowCalledOff",
         code,
       )(
         (cb: unknown) => cb,
@@ -166,7 +166,7 @@ describe("audit gp35-64: LayerlingEditor async scene-writing guards", () => {
         (m: string) => m,
         (shapes: unknown) => JSON.stringify(shapes),
         { current: null },
-        () => false,
+        class HollowCalledOff extends Error {},
       ) as () => void;
 
       makeStackLid();

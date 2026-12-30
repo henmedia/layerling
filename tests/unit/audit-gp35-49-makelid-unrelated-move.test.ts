@@ -162,6 +162,7 @@ describe("audit gp35-49: makeLid with into ignores unrelated moves and hollow re
           selectedShapes: [standing],
           shellBody: bare,
           shellRunRef: { current: 1 },
+          shellCancelAbortRef: { current: null },
           shapesRef,
           selectedIdsRef: { current: ["box"] },
           notesRef: { current: [] },

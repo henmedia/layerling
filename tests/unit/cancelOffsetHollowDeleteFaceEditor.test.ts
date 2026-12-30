@@ -360,7 +360,7 @@ describe("Cancel while calculating for Offset, Hollow and Delete face", () => {
     expect(MockCadWorker.instances.filter((w) => w.terminated).length).toBeGreaterThanOrEqual(10);
   });
 
-  it("rejects a concurrent MCP bridge call with a clear restarted error instead of hanging when user cancels", async () => {
+  it("keeps the CAD worker alive for a concurrent MCP bridge call when user cancels Offset, and ignores Offset's late answer", async () => {
     const { t } = await import("@/lib/i18n");
     const mcpResults: Array<{ commandId?: string; ok?: boolean; error?: string }> = [];
     let pollSent = false;
@@ -402,19 +402,31 @@ describe("Cancel while calculating for Offset, Hollow and Delete face", () => {
     // Wait for MCP hollow_object to post its prepare request to the CAD worker
     await until(() => expect(activeWorker().posted.filter((m) => m.type === "prepare")).toHaveLength(1));
     const w1 = activeWorker();
+    const mcpPrepId = w1.posted.filter((m) => m.type === "prepare")[0].requestId as number;
 
     // User opens Offset and clicks Apply (posts a second prepare request to the same CAD worker)
     await act(async () => tools().onOffset());
     await until(() => expect(applyBtn()).toBeTruthy());
     await act(async () => applyBtn()!.click());
     await until(() => expect(w1.posted.filter((m) => m.type === "prepare")).toHaveLength(2));
+    const offsetPrepId = w1.posted.filter((m) => m.type === "prepare")[1].requestId as number;
 
-    // User clicks Cancel: terminates worker -> MCP bridge call must fail promptly with clear error (no hang!)
+    // User clicks Cancel: worker stays alive for MCP; Offset panel is free immediately
     await act(async () => cancelBtn()!.click());
+    await settle(30);
+    expect(w1.terminated).toBe(false);
+    expect(applyBtn()!.disabled).toBe(false);
+    expect(errorEl()).toBeNull();
+    expect(container!.textContent).toContain(t("status.offsetCancelled"));
+
+    // Late answer for cancelled Offset is ignored; MCP finishes cleanly on the same worker
+    await act(async () => w1.emit({ type: "error", requestId: offsetPrepId, message: "Kernel error" }));
+    await act(async () => w1.emit({ type: "ready", requestId: mcpPrepId, edges: [], selectableEdgeIds: [] }));
+    await until(() => expect(w1.latest("preview")).toBeTruthy());
+    await act(async () => w1.emit(fakePreview(w1.latest("preview")!.requestId as number)));
     await until(() => expect(mcpResults).toHaveLength(1));
     expect(mcpResults[0].commandId).toBe("mcp-1");
-    expect(mcpResults[0].ok).toBe(false);
-    expect(mcpResults[0].error).toBe(t("edge.errorWorkerRestarted"));
+    expect(mcpResults[0].ok).toBe(true);
     expect(CAD_WORKER_RESTARTED_MESSAGE).toBe("The CAD worker was restarted; try again");
   });
 });

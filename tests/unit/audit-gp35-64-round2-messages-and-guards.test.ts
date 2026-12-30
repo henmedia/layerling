@@ -154,7 +154,7 @@ describe("audit gp35-64 round 2: fitting messages (F4) and narrow guard rules (F
         "shellRebuildEntry", "restoreShapeBeforeEdgeTreatment", "shellRebuildReference", "shellStackFloor",
         "shapeWidth", "cloneWorkplaneShapeTreeWithFreshIds", "canonicalizeShape", "displayShapeName",
         "shellShape", "commitShapes", "statusLength", "localizedError", "projectShapesFingerprint",
-        "shellCancelAbortRef", "hollowCalledOff",
+        "shellCancelAbortRef", "HollowCalledOff",
         stackCode,
       )(
         (cb: unknown) => cb, { busy: false, stack: 3, thickness: 2, edges: "round" }, box, [box], shapesRef, { current: { projectId: "p1" } },
@@ -163,7 +163,7 @@ describe("audit gp35-64 round 2: fitting messages (F4) and narrow guard rules (F
         () => null, (s: unknown) => s, () => null, () => 2,
         () => 20, (s: { id: string }) => ({ ...s, id: "lid-1" }), (s: unknown) => s, (s: { id: string }) => s.id,
         async (lid: unknown) => { await gate; return lid; }, (n: unknown) => { commits.push(n); return true; }, (n: number) => `${n}`, (m: string) => m, (s: unknown) => JSON.stringify(s),
-        { current: null }, () => false,
+        { current: null }, class HollowCalledOff extends Error {},
       ) as () => void;
       fn();
       await Promise.resolve();
