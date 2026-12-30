@@ -12450,7 +12450,7 @@ export function LayerlingEditor({
 
     const runId = splitRunRef.current + 1;
     splitRunRef.current = runId;
-    setSplitSession({ ...session, busy: true, error: null, picking: false });
+    setSplitSession({ ...session, busy: true, error: null, picking: false, spotPicking: false });
     // A new split calls off the one before it, which would be thrown away anyway, and the connectors' preview.
     splitAbortRef.current?.abort();
     splitConnectorAbortRef.current?.abort();
@@ -12595,7 +12595,7 @@ export function LayerlingEditor({
           setTopPanel(null);
           return;
         }
-        if (splitSession.picking || splitSession.spotPicking) {
+        if (!splitSession.busy && (splitSession.picking || splitSession.spotPicking)) {
           setSplitSession((current) => current ? { ...current, picking: false, spotPicking: false } : current);
           setNotice(t("status.splitReady"));
         } else if (!event.repeat) {
@@ -21944,6 +21944,14 @@ export function LayerlingEditor({
     setNotice(t("status.dragCancelled"));
     return true;
   }, [adapterTool?.busy, cableTool?.busy, cookieCutterTool?.busy, cutOutTool?.busy, flexiTool?.busy, holePatternTool?.busy, lidTool?.busy, moldTool?.busy, punchTool?.busy]);
+  // Closed at work by its toolbar button: nothing goes on for it either. Under the History view the run goes on to its end,
+  // which says there why it was not laid in (droppedUnderHistory).
+  const toolWindowOpen = Boolean(lidTool || cableTool || cutOutTool || punchTool || flexiTool || cookieCutterTool || adapterTool || holePatternTool);
+  useEffect(() => {
+    if (toolWindowOpen || historyViewStateRef.current) return;
+    toolWorkAbortRef.current?.abort();
+    toolWorkAbortRef.current = null;
+  }, [toolWindowOpen]);
   // The panel belongs to the two bodies it was opened for; another selection or conflicting tool closes it.
   useEffect(() => {
     const otherToolOpen = Boolean(

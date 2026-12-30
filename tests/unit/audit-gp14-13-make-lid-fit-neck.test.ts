@@ -61,7 +61,7 @@ describe("audit gp14-13: make_lid with fitNeck merges undo step and rolls back f
 
   it("panel fitLidNeck and applyLidTool stay separate user steps", () => {
     const applyBody = callback("applyLidTool");
-    expect(applyBody).toContain("changeLid(lidPanelAsk(options), targets, stillWanted)");
+    expect(applyBody).toContain("changeLid(lidPanelAsk(options), targets, stillWanted, false, abort.signal)");
     expect(applyBody).not.toContain("fitBodyToNeck");
   });
 

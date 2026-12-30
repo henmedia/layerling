@@ -156,4 +156,19 @@ describe("Cancel and Escape while a tool window calculates", () => {
       expect(view().shapes).toBe(before);
     });
   }
+
+  it("the toolbar button closes a lid at work, and the worker is told to stop", async () => {
+    await openEditor();
+    await act(async () => view().onSelectShape(["box-1"]));
+    await act(async () => tools().onLid());
+    await until(() => expect(button("primary")?.disabled).toBe(false));
+    const before = view().shapes;
+    await click("primary");
+    await until(() => expect(seen.waiting.some((entry) => entry.what === "lid")).toBe(true));
+    await act(async () => tools().onLid());
+    await settle();
+    expect(button("primary")).toBeNull();
+    expect(seen.waiting.find((entry) => entry.what === "lid")!.signal?.aborted).toBe(true);
+    expect(view().shapes).toBe(before);
+  });
 });
