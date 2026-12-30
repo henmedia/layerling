@@ -190,7 +190,7 @@ export function SettingsLengthInput({
     }
   }, [valueMm, shown, unitKey, workspace, trimTrailingZeros]);
 
-  const commit = (fallbackValue: string) => {
+  const commit = (domValue: string) => {
     if (cancelledRef.current) {
       cancelledRef.current = false;
       editedRef.current = false;
@@ -198,7 +198,8 @@ export function SettingsLengthInput({
       setDraft(null);
       return;
     }
-    const currentDraft = draftRef.current ?? fallbackValue;
+    // Filled in without an input event (e.g. autofill or direct .value assignment): the DOM value itself tells.
+    const currentDraft = editedRef.current ? (draftRef.current ?? domValue) : domValue;
     const openedWith = openedWithRef.current;
     const wasEdited = editedRef.current || (openedWith !== null && currentDraft !== openedWith);
     editedRef.current = false;
