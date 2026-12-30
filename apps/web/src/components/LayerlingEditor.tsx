@@ -25752,7 +25752,7 @@ export function LayerlingEditor({
     backUpMyShapes, loadMyShapeFiles,
   } = useCustomShapes({
     sharedProjectsEnabled, setNotice, commitShapes, setProjectAssets, downloadBlob: downloadBlobFile,
-    shapesRef, selectedIdsRef, notesRef, historyViewStateRef, historyJumpRef, projectAssetsRef, workspaceSettingsRef, snapGridRef, projectInfoRef, placementWorkplaneRef,
+    shapesRef, selectedIdsRef, notesRef, historyViewStateRef, projectAssetsRef, workspaceSettingsRef, snapGridRef, projectInfoRef, placementWorkplaneRef,
     newShapeOrigin: buildPlates.newShapeOrigin,
   });
   const noticeError = (error: unknown) => setNotice(localizedThrownError(error));
@@ -34680,7 +34680,6 @@ export function LayerlingEditor({
       return none;
     }
     const sourceProjectId = projectInfoRef.current.projectId;
-    const sourceHistoryJump = historyJumpRef.current;
     let modelImport: Awaited<ReturnType<typeof loadModelImport>>;
     try {
       modelImport = await loadModelImport();
@@ -34691,13 +34690,13 @@ export function LayerlingEditor({
       }
       return { importedIds: [], failures: selected.map((file) => ({ fileName: file.name, reason: MESSAGES_EN["error.programPartLoadFailed"] })) };
     }
-    if (geometryAbortRef.current?.signal.aborted || projectInfoRef.current.projectId !== sourceProjectId || historyJumpRef.current !== sourceHistoryJump) {
+    if (geometryAbortRef.current?.signal.aborted || projectInfoRef.current.projectId !== sourceProjectId) {
       if (!geometryAbortRef.current?.signal.aborted) setNotice(tPlural(selected.length, "status.importCancelledOne", "status.importCancelled"));
       return none;
     }
     const { importFailureReason, importFailureSummary, importModelFiles } = modelImport;
     const result = await importModelFiles(selected, {
-      cancelled: () => Boolean(geometryAbortRef.current?.signal.aborted) || projectInfoRef.current.projectId !== sourceProjectId || historyJumpRef.current !== sourceHistoryJump,
+      cancelled: () => Boolean(geometryAbortRef.current?.signal.aborted) || projectInfoRef.current.projectId !== sourceProjectId,
       svgKeepPagePosition: importOptions?.keepSvgPage,
       // Through the AI bridge it is asked for in the call; in the editor the import window's setting counts (Issue #1939).
       keepMeshPosition: importOptions?.keepMeshPosition,
@@ -34756,7 +34755,7 @@ export function LayerlingEditor({
       }), isStep ? "stay" : true),
     });
     if (geometryAbortRef.current?.signal.aborted) return none;
-    if (!result || projectInfoRef.current.projectId !== sourceProjectId || historyJumpRef.current !== sourceHistoryJump) {
+    if (!result || projectInfoRef.current.projectId !== sourceProjectId) {
       setNotice(tPlural(selected.length, "status.importCancelledOne", "status.importCancelled"));
       return none;
     }
