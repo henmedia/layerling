@@ -184,5 +184,25 @@
     "guide": {
       "section": "holePattern"
     }
+  },
+  {
+    "topic": {
+      "en": "Corrected",
+      "de": "Berichtigt",
+      "da": "Rettet"
+    },
+    "title": {
+      "en": "Screw holes and NPT threads with the right measures",
+      "de": "Schraubenlöcher und NPT-Gewinde mit richtigen Maßen",
+      "da": "Skruehuller og NPT-gevind med de rigtige mål"
+    },
+    "body": {
+      "en": "– The countersunk hole for M14 is now wide enough for the head to lie flush, and the counterbore for M30 fits its screw head.\n– NPT pipe threads of 1 to 2 inches keep their 11.5 threads per inch.\n– A pipe fitting or turning knob in a group you made smaller stays in its place when you open the group.\n– Holes in your saved designs stay as they are.",
+      "de": "– Das Senkloch für M14 ist jetzt weit genug, damit der Schraubenkopf bündig sitzt, und die Zylindersenkung für M30 passt zum Kopf.\n– NPT-Rohrgewinde von 1 bis 2 Zoll behalten ihre 11,5 Gänge pro Zoll.\n– Ein Rohrfitting oder Drehknopf in einer verkleinerten Gruppe bleibt an seinem Platz, wenn du die Gruppe öffnest.\n– Löcher in deinen gespeicherten Entwürfen bleiben, wie sie sind.",
+      "da": "– Det undersænkede hul til M14 er nu bredt nok til, at skruehovedet ligger plant, og den cylindriske undersænkning til M30 passer til hovedet.\n– NPT-rørgevind fra 1 til 2 tommer beholder deres 11,5 gevind pr. tomme.\n– En rørfitting eller drejeknap i en gruppe, du har gjort mindre, bliver på sin plads, når du åbner gruppen.\n– Huller i dine gemte design forbliver, som de er."
+    },
+    "guide": {
+      "section": "threads"
+    }
   }
 ]

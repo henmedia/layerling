@@ -38,6 +38,12 @@ code still carries it - so a lower number further down is older, not newer.
 
 - **Wording (found in our own check):** Three messages read better in eight languages, and the guide calls the linear carriage by its name.
 
+- **Screw holes, pipe threads and resized groups (found in an audit):** The countersunk hole for an M14 screw was too small, the head stood 1.4 mm proud: it is now 31.2 mm wide instead of 28. The counterbore for M30 is 50 mm instead of 48. Holes in saved designs keep their size. An NPT pipe thread of 1" to 2" has 11.5 threads per inch; the field turned that into 12, and the thread no longer fitted. A pipe fitting or turning knob in a group that was made smaller stood in the wrong place once the group was opened, a pipe fitting by up to 22 mm. Six messages of the exact bodies came in English in every language.
+
+- **AI bridge: a command right after opening a design is answered (found in an audit):** After `layerling_open_project` or `layerling_open_backup` the next command ran into its time limit every time. The bridge also refuses settings that contradict each other on a panel scale, an egg with an open wall and a pipe fitting, with a message that says what is allowed, and reports only the ones that count. The descriptions of the fans (6025 to 12025 are 25.4 mm thick) and of the SBC boards are right again.
+
+- **The editor loads a little less at the start (found in an audit):** STEP export, the readers for imported files and Simplify mesh are fetched when they are first used. With 1,500 bodies, opening, dragging and typing take as long as before.
+
 ## 1.219.0
 
 ### New shapes and threads
