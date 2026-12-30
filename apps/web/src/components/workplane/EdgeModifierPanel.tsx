@@ -316,7 +316,9 @@ export function EdgeModifierSlider({
       const raw = snapStepFromTinyFloor(start, wheelNextValue(start, direction, base, effectiveModifiers), direction, controlMin, effectiveStep);
       const crossed = acrossGap(raw, from);
       const nextDisplay = clamp(wholeOnly ? Math.round(crossed) : crossed, controlMin, controlMax);
-      const nextModel = clamp(toModelValue(nextDisplay), safeMin, safeMax);
+      const snapMin = direction < 0 && nextDisplay <= controlMin + STEP_LIMIT_EPS;
+      const snapMax = direction > 0 && nextDisplay >= controlMax - STEP_LIMIT_EPS;
+      const nextModel = snapMin ? safeMin : snapMax ? safeMax : clamp(toModelValue(nextDisplay), safeMin, safeMax);
       const clampedDisplay = length ? millimetersToDisplay(nextModel, workspace) : nextModel;
       const shown = formatSliderValue(clampedDisplay, workspace.accuracy, controlStep, shownDecimals);
       onChange(nextModel);

@@ -6347,7 +6347,9 @@ export function SketchImageRange({
       const effectiveStep = base * wheelValueFactor(effectiveModifiers);
       const raw = snapStepFromTinyFloor(from, wheelNextValue(from, direction, base, effectiveModifiers), direction, displayMin, effectiveStep);
       const nextDisplay = clamp(whole ? Math.round(raw) : raw, displayMin, displayMax);
-      const nextModel = clamp(isLength ? nextDisplay * mmPerUnit : nextDisplay, min, upperLimit);
+      const snapMin = direction < 0 && nextDisplay <= displayMin + STEP_LIMIT_EPS;
+      const snapMax = direction > 0 && nextDisplay >= displayMax - STEP_LIMIT_EPS;
+      const nextModel = snapMin ? min : snapMax ? upperLimit : clamp(isLength ? nextDisplay * mmPerUnit : nextDisplay, min, upperLimit);
       const finalModel = whole ? Math.round(nextModel) : nextModel;
       editedRef.current = false;
       onChange(finalModel, sliderRunRef.current);

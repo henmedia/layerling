@@ -507,7 +507,8 @@ export function SplitPanel({
         inchFractions: false,
         accuracy: workspace.accuracy,
       });
-      const nextDisplay = Math.min(displayMax, Math.max(displayMin, wheelNextValue(from, direction, base, modifiers)));
+      const rawDisplay = Math.min(displayMax, Math.max(displayMin, wheelNextValue(from, direction, base, modifiers)));
+      const nextDisplay = direction < 0 && rawDisplay <= displayMin + STEP_LIMIT_EPS ? displayMin : direction > 0 && rawDisplay >= displayMax - STEP_LIMIT_EPS ? displayMax : rawDisplay;
       const shown = formatMeasurementNumber(nextDisplay, workspace.accuracy, displayStep);
       positionWheelShownRef.current = shown;
       positionEditedRef.current = false;

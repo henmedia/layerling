@@ -19450,8 +19450,10 @@ export function RangeProperty({
   // The wheel stops at the field's lower limit, also for the figure shown: it went on below it, into negative sizes, which the body
   // then kept at the limit and the field showed again as 0.01 only when it was left (#576, prmod3d). Returns the figure to show.
   const setSteppedValue = (turned: number, from: number) => {
-    const next = fullTurn ? signedDegrees(turned) : freePosition ? turned : Math.max(acrossGap(turned, from), controlTypedMin);
-    const nextModelValue = toModelValue(next);
+    const crossed = fullTurn ? signedDegrees(turned) : freePosition ? turned : Math.max(acrossGap(turned, from), controlTypedMin);
+    const snapMin = !fullTurn && !freePosition && crossed < from && crossed <= controlTypedMin + STEP_LIMIT_EPS;
+    const snapMax = !fullTurn && !freePosition && crossed > from && crossed >= controlTypedMax - STEP_LIMIT_EPS;
+    const nextModelValue = snapMin ? minTyped : snapMax ? maxTyped : toModelValue(crossed);
     const clampedModel = freePosition ? clamp(nextModelValue, -POSITION_TYPED_LIMIT, POSITION_TYPED_LIMIT) : clamp(nextModelValue, minTyped, maxTyped);
     onChange(clampedModel);
     const clampedControl = isLength ? millimetersToDisplay(clampedModel, workspace) : clampedModel;
@@ -19518,16 +19520,19 @@ export function RangeProperty({
         openedWithRef.current = shown;
         setDraft(shown);
       }
-      const nextDisplay = fullTurn
+      const crossed = fullTurn
         ? signedDegrees(turned)
         : freePosition
           ? clamp(turned, -controlPosLimit, controlPosLimit)
           : clamp(Math.max(acrossGap(turned, from), controlTypedMin), controlTypedMin, controlTypedMax);
+      const snapMin = !fullTurn && !freePosition && direction < 0 && crossed <= controlTypedMin + STEP_LIMIT_EPS;
+      const snapMax = !fullTurn && !freePosition && direction > 0 && crossed >= controlTypedMax - STEP_LIMIT_EPS;
       const nextModel = fullTurn
         ? signedDegrees(turned)
         : freePosition
           ? clamp(toModelValue(turned), -POSITION_TYPED_LIMIT, POSITION_TYPED_LIMIT)
-          : clamp(toModelValue(Math.max(acrossGap(turned, from), controlTypedMin)), minTyped, maxTyped);
+          : snapMin ? minTyped : snapMax ? maxTyped : clamp(toModelValue(crossed), minTyped, maxTyped);
+      const nextDisplay = fullTurn ? nextModel : isLength ? millimetersToDisplay(nextModel, workspace) : nextModel;
       const atLimit = !fullTurn && (direction < 0 ? nextDisplay <= stepLowerLimit + STEP_LIMIT_EPS : nextDisplay >= stepUpperLimit - STEP_LIMIT_EPS);
       return { nextDisplay, nextModel, atLimit };
     },
