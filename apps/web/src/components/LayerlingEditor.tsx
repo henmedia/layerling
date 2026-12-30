@@ -5489,7 +5489,9 @@ export function LayerlingEditor({
     return () => window.removeEventListener("storage", onStorage);
   }, []);
 
-  useEffect(() => {
+  // Before the next pointer event, not after it: a drag computes each step from this ref, and a passive effect of the step
+  // before, run late, put it back (1, 2, 1 left the body at 2).
+  useLayoutEffect(() => {
     shapesRef.current = shapes;
   }, [shapes]);
 
@@ -7865,7 +7867,6 @@ export function LayerlingEditor({
     }
     const sourceFingerprint = projectShapesFingerprint([selectedShape]);
     const sourceProjectId = projectInfoRef.current.projectId;
-    const sourceHistoryJump = historyJumpRef.current;
     const restored = await restoreEdgeTreatmentInShape(selectedShape, option.path, option.entryId, workspaceSettingsRef.current.booleanTriangleLimit);
     if (geometryAbortRef.current?.signal.aborted) return;
     if (!restored) {
@@ -7875,7 +7876,7 @@ export function LayerlingEditor({
       return;
     }
     const currentTarget = shapesRef.current.find((shape) => shape.id === selectedShape.id);
-    if (projectInfoRef.current.projectId !== sourceProjectId || historyJumpRef.current !== sourceHistoryJump || !currentTarget || projectShapesFingerprint([currentTarget]) !== sourceFingerprint) {
+    if (projectInfoRef.current.projectId !== sourceProjectId || !currentTarget || projectShapesFingerprint([currentTarget]) !== sourceFingerprint) {
       setNotice(t("status.edgeRemoveChanged"));
       return;
     }
@@ -7928,7 +7929,6 @@ export function LayerlingEditor({
     }
     const sourceFingerprint = projectShapesFingerprint([selectedShape]);
     const sourceProjectId = projectInfoRef.current.projectId;
-    const sourceHistoryJump = historyJumpRef.current;
     const restored = await restoreEdgeTreatmentInShape(selectedShape, option.path, option.entryId, workspaceSettingsRef.current.booleanTriangleLimit);
     if (geometryAbortRef.current?.signal.aborted) return;
     if (!restored) {
@@ -7938,7 +7938,7 @@ export function LayerlingEditor({
       return;
     }
     const currentTarget = shapesRef.current.find((shape) => shape.id === selectedShape.id);
-    if (projectInfoRef.current.projectId !== sourceProjectId || historyJumpRef.current !== sourceHistoryJump || !currentTarget || projectShapesFingerprint([currentTarget]) !== sourceFingerprint) {
+    if (projectInfoRef.current.projectId !== sourceProjectId || !currentTarget || projectShapesFingerprint([currentTarget]) !== sourceFingerprint) {
       setNotice(t("status.edgeRemoveChanged"));
       return;
     }
@@ -7965,7 +7965,7 @@ export function LayerlingEditor({
       }
       if (geometryAbortRef.current?.signal.aborted) return;
       const afterMatch = shapesRef.current.find((shape) => shape.id === selectedShape.id);
-      if (projectInfoRef.current.projectId !== sourceProjectId || historyJumpRef.current !== sourceHistoryJump || !afterMatch || projectShapesFingerprint([afterMatch]) !== sourceFingerprint) {
+      if (projectInfoRef.current.projectId !== sourceProjectId || !afterMatch || projectShapesFingerprint([afterMatch]) !== sourceFingerprint) {
         setNotice(t("status.edgeRemoveChanged"));
         return;
       }
@@ -11792,7 +11792,6 @@ export function LayerlingEditor({
     });
     if (!payload) return refuse(t("newFromSelection.emptySelection"));
     const sourceProjectId = projectInfoRef.current.projectId;
-    const sourceHistoryJump = historyJumpRef.current;
     const capturedView = (typeof window !== "undefined" ? window.layerlingCurrentDesignView?.() : null) ?? readDesignView(sourceProjectId);
     const copiedFingerprints = remove
       ? new Map(taken.map((shape) => [shape.id, projectShapesFingerprint([shape])]))
@@ -11837,7 +11836,7 @@ export function LayerlingEditor({
       let removedIds: string[] = [];
       let keptChangedIds: string[] = [];
       if (remove && copiedFingerprints && !editorClosedRef.current && projectInfoRef.current.projectId === sourceProjectId) {
-        if (historyViewStateRef.current || openGroupsRef.current.length > 0 || historyJumpRef.current !== sourceHistoryJump) {
+        if (historyViewStateRef.current || openGroupsRef.current.length > 0) {
           keptChangedIds = [...copiedFingerprints.keys()];
         } else {
           const plan = planSelectionRemovalAfterCopy(
@@ -17422,7 +17421,6 @@ export function LayerlingEditor({
     const applied = shapesRef.current.find((shape) => shape.id === shapeId);
     if (!applied) return;
     const sourceProjectId = projectInfoRef.current.projectId;
-    const sourceHistoryJump = historyJumpRef.current;
     const fingerprint = projectShapesFingerprint([applied]);
     setNotice(tPlural(entries.length, "status.edgeNewerRelayingOne", "status.edgeNewerRelaying"), true);
     let rebuilt = applied;
@@ -17436,7 +17434,6 @@ export function LayerlingEditor({
     }
     if (droppedUnderHistory(sourceProjectId)) return;
     if (projectInfoRef.current.projectId !== sourceProjectId || historyViewStateRef.current) return;
-    if (historyJumpRef.current !== sourceHistoryJump) return;
     if (rebuilt !== applied) {
       if (!replaceRebuiltShape(shapeId, fingerprint, rebuilt)) {
         // The body was changed while they were laid: it stays as it is now, without them.
@@ -17465,7 +17462,6 @@ export function LayerlingEditor({
     const built = shapesRef.current.find((shape) => shape.id === shapeId);
     if (!built) return;
     const sourceProjectId = projectInfoRef.current.projectId;
-    const sourceHistoryJump = historyJumpRef.current;
     const fingerprint = projectShapesFingerprint([built]);
     setNotice(tPlural(entries.length, "status.sketchEdgesRelayingOne", "status.sketchEdgesRelaying"), true);
     let rebuilt = built;
@@ -17482,7 +17478,6 @@ export function LayerlingEditor({
     }
     if (droppedUnderHistory(sourceProjectId)) return;
     if (projectInfoRef.current.projectId !== sourceProjectId || historyViewStateRef.current) return;
-    if (historyJumpRef.current !== sourceHistoryJump) return;
     if (rebuilt !== built) {
       if (!replaceRebuiltShape(shapeId, fingerprint, rebuilt)) {
         setNotice(t("status.edgeNewerChanged"));

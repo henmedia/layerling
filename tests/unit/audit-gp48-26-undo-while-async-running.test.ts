@@ -4,8 +4,11 @@ import { resolve } from "node:path";
 import type { WorkplaneShape } from "@/types/layerling";
 import { editorPiece, editorSource } from "./editorPiece";
 
-describe("Audit gp48-26: undo while async edge removal/relay or selection split runs drops the late result", () => {
-  it("drops removeEdgeTreatment when undo happens while restoring the edge treatment", async () => {
+describe("Audit gp48-26: an undo while an edge is being removed drops the late result only where that body changed", () => {
+  it.each([
+    ["another body was put back: the edge is removed", false],
+    ["this body was put back: the late result is dropped, and it says so", true],
+  ])("%s", async (_name, sameBody) => {
     let release!: () => void;
     const gate = new Promise<void>((r) => { release = r; });
     const target = { id: "s1", kind: "box", name: "Box" } as WorkplaneShape;
@@ -45,9 +48,10 @@ describe("Audit gp48-26: undo while async edge removal/relay or selection split 
     );
     const run = api().removeEdgeTreatment("opt-1");
     historyJumpRef.current += 1;
+    if (sameBody) shapesRef.current = [{ ...target, name: "Before" } as WorkplaneShape];
     release();
     await run;
-    expect(commits).toHaveLength(0);
-    expect(notices).toContain("status.edgeRemoveChanged");
+    expect(commits).toHaveLength(sameBody ? 0 : 1);
+    expect(notices.includes("status.edgeRemoveChanged")).toBe(sameBody);
   });
 });
