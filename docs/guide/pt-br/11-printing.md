@@ -105,6 +105,7 @@ O que o papel não mostra é quanto a sua impressora desvia: o plástico encolhe
 - **{{ui:printCheck.contact.title}}**: uma peça na mesa cuja primeira camada é muito pequena para a sua altura, como uma esfera ou um cone sobre a ponta. Ela pode se soltar durante a impressão. O aviso aparece abaixo de 0,5 mm² de apoio, medido 0,1 mm acima da mesa, por milímetro de altura: uma esfera sempre fica abaixo disso, um cubo de 10 mm tem 10.
 - **{{ui:printCheck.overhang.title}}**: os mesmos números de **Mostrar saliências**, com o ângulo ajustado lá.
 - **{{ui:printCheck.openMesh.title}}**: uma malha importada com arestas abertas, ou arestas compartilhadas por três faces ou mais. O fatiador precisa então adivinhar onde fica o interior.
+  Quando as aberturas são pequenas ou pequenas lacunas planas, {{ui:printCheck.openMesh.closeHoles}} fecha-as em uma única etapa de desfazer e verifica se a malha ficou fechada; aberturas grandes permanecem abertas.
 
 ![Uma bandeja cuja parede direita tem só 0,6 mm: Verificar impressão a pinta de vermelho e a aponta na janela.](shot:print-check)
 

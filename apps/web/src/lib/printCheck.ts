@@ -7,6 +7,7 @@ import { getManifoldRuntime, importedMeshWorldPositions, meshForShape } from "@/
 import { mergeStraddlingOpenCorners, weldFlatOnGrid, weldOnGrid } from "@/lib/gridWeld";
 import { t } from "@/lib/i18n";
 import type { ManifoldSolid } from "@/lib/manifoldSplit";
+import { closeSmallMeshHoles, HOLE_FILL_MAX_RIM_SHARE } from "@/lib/meshHoleFill";
 import { overhangFigures, type OverhangFigures } from "@/lib/overhangFigures";
 import { DEFAULT_OVERHANG_ANGLE, normalizeOverhangAngle, OVERHANG_PLATE_TOLERANCE } from "@/lib/overhangLimits";
 import { EdgeTable } from "@/lib/edgeTable";
@@ -524,8 +525,17 @@ export type PrintCheckThinPlace = {
   box: ClearanceBox;
 };
 
+/**
+ * Maximum rim perimeter of a flat opening closed from the print check, as a share of the mesh's
+ * bounding-box diagonal (25%). Non-flat openings stay within HOLE_FILL_MAX_RIM_SHARE (10%);
+ * hair-thin seams up to SLIVER_WIDTH (0.15 mm) are still closed as slivers.
+ */
+export const PRINT_CHECK_MAX_FLAT_RIM_SHARE = 0.25;
+/** Above this triangle count we skip the eager off-thread hole-fill probe during print check. */
+export const PRINT_CHECK_HOLE_FILL_PROBE_MAX_TRIANGLES = 250_000;
+
 /** An object whose mesh is not closed, with its box to show it. */
-export type PrintCheckOpenMesh = { id: string; name: string; openEdges: number; nonManifoldEdges: number; box: ClearanceBox };
+export type PrintCheckOpenMesh = { id: string; name: string; openEdges: number; nonManifoldEdges: number; box: ClearanceBox; canCloseHoles?: boolean };
 
 export type PrintCheckResult = {
   nozzleMm: number;
@@ -548,7 +558,11 @@ export type PrintCheckResult = {
  * surface texture counts them (surfaceMeshReport), on corners joined where they lie within a ten-thousandth of a
  * millimetre, by number (weldOnGrid): text keys took close to a second for 200,000 triangles.
  */
-export function printCheckOpenMeshes(shapes: readonly WorkplaneShape[], reported?: Set<WorkplaneShape>): PrintCheckOpenMesh[] {
+export function printCheckOpenMeshes(
+  shapes: readonly WorkplaneShape[],
+  reported?: Set<WorkplaneShape>,
+  options?: { probeHoleFill?: boolean },
+): PrintCheckOpenMesh[] {
   const found: PrintCheckOpenMesh[] = [];
   for (const shape of shapes) {
     if (!shape.importedMesh) continue;
@@ -629,7 +643,26 @@ export function printCheckOpenMeshes(shapes: readonly WorkplaneShape[], reported
       }
     }
     reported?.add(shape);
-    found.push({ id: exportBundleScopeOf(shape) ?? shape.id, name: displayShapeName(shape), openEdges: report.openEdges, nonManifoldEdges: report.nonManifoldEdges, box });
+    // Probe off-thread whether meshHoleFill can close every opening within PRINT_CHECK_MAX_FLAT_RIM_SHARE,
+    // only when requested (Print Check), never during Layer Check or post-repair verification.
+    let canCloseHoles = false;
+    if (options?.probeHoleFill && !shape.locked && shape.importedMesh.triangleCount <= PRINT_CHECK_HOLE_FILL_PROBE_MAX_TRIANGLES && shape.importedMesh.positions.length >= 9) {
+      const pos = shape.importedMesh.positions;
+      const triCount = Math.floor(pos.length / 9);
+      const vertices: [number, number, number][] = new Array(triCount * 3);
+      const faces: [number, number, number][] = new Array(triCount);
+      for (let tri = 0; tri < triCount; tri += 1) {
+        const base = tri * 9;
+        const v0 = tri * 3;
+        vertices[v0] = [pos[base], pos[base + 1], pos[base + 2]];
+        vertices[v0 + 1] = [pos[base + 3], pos[base + 4], pos[base + 5]];
+        vertices[v0 + 2] = [pos[base + 6], pos[base + 7], pos[base + 8]];
+        faces[tri] = [v0, v0 + 1, v0 + 2];
+      }
+      const probe = closeSmallMeshHoles({ name: shape.name ?? shape.id, vertices, faces }, HOLE_FILL_MAX_RIM_SHARE, PRINT_CHECK_MAX_FLAT_RIM_SHARE);
+      canCloseHoles = probe.closed > 0 && probe.open === 0;
+    }
+    found.push({ id: exportBundleScopeOf(shape) ?? shape.id, name: displayShapeName(shape), openEdges: report.openEdges, nonManifoldEdges: report.nonManifoldEdges, box, ...(canCloseHoles ? { canCloseHoles: true } : {}) });
   }
   return found;
 }
@@ -685,7 +718,7 @@ export async function checkPrint(source: readonly WorkplaneShape[], given: Parti
     wallTriangles: 0,
     // A support rib's bridges are overhangs on purpose, a layer high across a small gap (Discussion #1385).
     overhang: overhangFigures(shapes.filter((shape) => !isSupportRib(shape)), options.overhangAngle),
-    openMeshes: printCheckOpenMeshes(shapes),
+    openMeshes: printCheckOpenMeshes(shapes, undefined, { probeHoleFill: true }),
     unchecked: [],
     joined: true,
   };

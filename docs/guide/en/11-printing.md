@@ -105,6 +105,7 @@ What the paper cannot show is how your printer deviates: the plastic shrinks a l
 - **{{ui:printCheck.contact.title}}**: a part on the plate whose first layer is very small for its height, such as a sphere or a cone on its tip. It can come loose while it prints. The check warns below 0.5 mm² of footprint, measured 0.1 mm above the plate, for each millimetre of height: a sphere is always below that, a cube of 10 mm has 10.
 - **{{ui:printCheck.overhang.title}}**: the same figures as **Show overhangs**, at the angle set there.
 - **{{ui:printCheck.openMesh.title}}**: an imported mesh with open edges, or edges that three or more faces share. The slicer has to guess where such a mesh is inside.
+  Where the openings are small or small flat gaps, {{ui:printCheck.openMesh.closeHoles}} closes them in one undo step and checks that the mesh is closed; large openings stay open.
 
 ![A tray whose right wall is only 0.6 mm thick: Print check paints it red and names it in the window.](shot:print-check)
 

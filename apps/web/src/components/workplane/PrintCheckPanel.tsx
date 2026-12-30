@@ -1,6 +1,6 @@
 "use client";
 
-import { AlertTriangle, CircleCheck, CircleSlash, Download, Eye, LoaderCircle, RefreshCw, X } from "lucide-react";
+import { AlertTriangle, CircleCheck, CircleSlash, Download, Eye, LoaderCircle, RefreshCw, Wrench, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { GuideHelpLink } from "@/components/GuideHelpLink";
 import { MovableToolPanel } from "@/components/workplane/MovableToolPanel";
@@ -250,6 +250,9 @@ export function PrintCheckPanel({
   onChange,
   onCheck,
   onShow,
+  canCloseOpenMeshes = false,
+  openMeshRepairNote = null,
+  onCloseSmallHoles,
   onExport,
   onClose,
 }: {
@@ -268,6 +271,12 @@ export function PrintCheckPanel({
   onChange: (patch: Partial<PrintCheckSettings>) => void;
   onCheck: () => void;
   onShow: (line: PrintCheckLine) => void;
+  /** Whether at least one reported open mesh can have its small/flat holes closed automatically. */
+  canCloseOpenMeshes?: boolean;
+  /** Optional note shown under the open-mesh finding (beforehand loss warning or why holes cannot be closed). */
+  openMeshRepairNote?: string | null;
+  /** Closes small/flat holes on closeable open meshes as one undo step and re-checks. */
+  onCloseSmallHoles?: () => void;
   /** Closes the check and opens the export window. */
   onExport: () => void;
   onClose: () => void;
@@ -331,6 +340,23 @@ export function PrintCheckPanel({
                   <strong>{row.title}</strong>
                   <span>{row.detail}</span>
                   {row.meaning ? <span className="print-check-meaning">{row.meaning}</span> : null}
+                  {row.line === "openMesh" && row.state === "warning" && openMeshRepairNote ? (
+                    <span className="print-check-repair-note">{openMeshRepairNote}</span>
+                  ) : null}
+                  {row.line === "openMesh" && row.state === "warning" && canCloseOpenMeshes && onCloseSmallHoles ? (
+                    <span className="print-check-row-inline-actions">
+                      <button
+                        type="button"
+                        className="print-check-show"
+                        aria-label={`${t("printCheck.openMesh.closeHoles")}: ${row.title}`}
+                        disabled={stale || running}
+                        onClick={onCloseSmallHoles}
+                      >
+                        <Wrench size={14} aria-hidden="true" />
+                        {t("printCheck.openMesh.closeHoles")}
+                      </button>
+                    </span>
+                  ) : null}
                 </span>
                 {row.state === "warning" ? (
                   <button

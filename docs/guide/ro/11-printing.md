@@ -105,6 +105,7 @@ Ce nu poate arăta hârtia este cum deviază imprimanta ta: plasticul se contrac
 - **{{ui:printCheck.contact.title}}**: o piesă pe platformă al cărei prim strat este foarte mic pentru înălțimea ei, cum ar fi o sferă sau un con pe vârf. Se poate desprinde în timpul printării. Verificarea avertizează sub 0,5 mm² de amprentă, măsurată la 0,1 mm deasupra platformei, pentru fiecare milimetru de înălțime: o sferă este mereu sub aceasta, un cub de 10 mm are 10.
 - **{{ui:printCheck.overhang.title}}**: aceleași cifre ca la **Arată surplombele**, la unghiul setat acolo.
 - **{{ui:printCheck.openMesh.title}}**: o plasă (mesh) importată cu muchii deschise sau cu muchii pe care le împart trei sau mai multe fețe. Slicerul trebuie să ghicească unde este interiorul unei asemenea plase.
+  Când deschiderile sunt mici sau goluri plane mici, {{ui:printCheck.openMesh.closeHoles}} le închide într-un singur pas de anulare și verifică dacă plasa este închisă; deschiderile mari rămân deschise.
 
 ![O tavă al cărei perete drept are doar 0,6 mm grosime: Verificarea la printare îl colorează în roșu și îl numește în fereastră.](shot:print-check)
 

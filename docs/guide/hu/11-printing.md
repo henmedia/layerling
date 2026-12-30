@@ -105,6 +105,7 @@ A {{ui:editor.tool.printCheck}} a {{ui:editor.group.print}} csoportban, a {{ui:e
 - **{{ui:printCheck.contact.title}}**: a tálcán álló alkatrész, amelynek első rétege a magasságához képest nagyon kicsi, például egy gömb vagy egy hegyén álló kúp. Nyomtatás közben leválhat. A figyelmeztetés 0,5 mm² alatti talpfelületnél jelenik meg magasságmilliméterenként, a tálca felett 0,1 mm-rel mérve: egy gömb mindig ez alatt van, egy 10 mm-es kocka 10-et ad.
 - **{{ui:printCheck.overhang.title}}**: ugyanazok a számok, mint a **Túlnyúlások mutatása** esetén, az ott beállított szöggel.
 - **{{ui:printCheck.openMesh.title}}**: importált háló nyitott élekkel, vagy olyan élekkel, amelyeken három vagy több lap osztozik. A szeletelőnek ilyenkor találgatnia kell, hol van a belseje.
+  Ha a nyílások kicsik vagy kis sík hézagok, a {{ui:printCheck.openMesh.closeHoles}} egyetlen visszavonási lépésben bezárja őket, és ellenőrzi, hogy a háló zárt-e; a nagy nyílások nyitva maradnak.
 
 ![Egy tálca, amelynek jobb fala csak 0,6 mm vastag: a nyomtatás ellenőrzése pirosra festi, és megnevezi az ablakban.](shot:print-check)
 

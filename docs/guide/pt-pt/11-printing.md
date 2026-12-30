@@ -105,6 +105,7 @@ O que o papel não consegue mostrar é como a tua impressora se desvia: o plást
 - **{{ui:printCheck.contact.title}}**: uma peça na placa cuja primeira camada é muito pequena para a sua altura, como uma esfera ou um cone sobre a ponta. Pode soltar-se enquanto imprime. A verificação avisa abaixo de 0,5 mm² de área de contacto, medida 0,1 mm acima da placa, por cada milímetro de altura: uma esfera está sempre abaixo disso, um cubo de 10 mm tem 10.
 - **{{ui:printCheck.overhang.title}}**: os mesmos valores de **Mostrar zonas em balanço**, com o ângulo aí definido.
 - **{{ui:printCheck.openMesh.title}}**: uma malha importada com arestas abertas, ou arestas partilhadas por três ou mais faces. O slicer tem de adivinhar onde fica o interior dessa malha.
+  Quando as aberturas são pequenas ou pequenas lacunas planas, {{ui:printCheck.openMesh.closeHoles}} fecha-as num único passo de anular e verifica se a malha ficou fechada; aberturas grandes permanecem abertas.
 
 ![Um tabuleiro cuja parede direita tem apenas 0,6 mm de espessura: Verificar impressão pinta-a a vermelho e indica-a na janela.](shot:print-check)
 

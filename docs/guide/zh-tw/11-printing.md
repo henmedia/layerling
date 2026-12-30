@@ -105,6 +105,7 @@ FLSun、SeeMeCNC 等品牌的三角洲（Delta）印表機以及 Anycubic Predat
 - **{{ui:printCheck.contact.title}}**：平台上第一層相對其高度很小的零件，例如球體或尖端朝下的圓錐。它在列印時可能脫落。當每公釐高度對應的立足面（在平台上方 0.1 mm 處量測）小於 0.5 mm² 時發出警告：球體總是低於這個值，10 mm 的立方體為 10。
 - **{{ui:printCheck.overhang.title}}**：與**顯示懸垂**相同的數值，使用那裡設定的角度。
 - **{{ui:printCheck.openMesh.title}}**：有開放邊、或有三個以上面共用的邊的匯入網格。切片軟體只能猜測這種網格的內部在哪裡。
+  若開口較小或為小型平面縫隙，{{ui:printCheck.openMesh.closeHoles}} 會在一次復原步驟中將其封閉，並檢查網格是否已封閉；大型開口保持不變。
 
 ![右側壁只有 0.6 mm 厚的托盤：列印檢查把它塗成紅色，並在視窗中列出。](shot:print-check)
 
