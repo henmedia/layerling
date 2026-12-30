@@ -228,6 +228,22 @@ export function useEditorNotes({
     [canReplaceFreshNote, commitNotes, getLatestHistoryEntry, notesRef, setNotes],
   );
 
+  /** Notes still being typed go on over a state taken from another tab: stored as one step when the hand rests. */
+  const resumePendingNotes = useCallback(
+    (next: WorkplaneNote[]) => {
+      cancelPendingNoteCommit();
+      pendingNotesRef.current = next;
+      notesRef.current = next;
+      setNotes(next);
+      noteCommitTimerRef.current = window.setTimeout(() => {
+        noteCommitTimerRef.current = null;
+        pendingNotesRef.current = null;
+        commitNotes(notesRef.current);
+      }, NOTE_COMMIT_IDLE_MS);
+    },
+    [cancelPendingNoteCommit, commitNotes, notesRef, setNotes],
+  );
+
   const removeNote = useCallback(
     (id: string) => {
       flushPendingNoteCommit();
@@ -243,5 +259,5 @@ export function useEditorNotes({
     [commitNotes, flushPendingNoteCommit, notesRef],
   );
 
-  return { addNote, addReferencePoints, removeAllReferencePoints, addGuideLines, removeAllGuideLines, updateNote, removeNote, flushPendingNoteCommit, cancelPendingNoteCommit, pendingNotesRef };
+  return { addNote, addReferencePoints, removeAllReferencePoints, addGuideLines, removeAllGuideLines, updateNote, removeNote, flushPendingNoteCommit, cancelPendingNoteCommit, resumePendingNotes, pendingNotesRef };
 }

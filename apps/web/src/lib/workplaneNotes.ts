@@ -234,6 +234,19 @@ export function notesForInsertedShapes(
  * haelt `hydrateEditorHistoryState` den Stand fuer einen anderen und wirft den
  * ganzen Verlauf weg.
  */
+/**
+ * Another tab's notes with what is being typed or dragged here laid over them: only the notes changed since `before`,
+ * the last step here. One the other tab took away meanwhile stays, as its words would be gone otherwise.
+ */
+export function notesWithTyped(theirs: WorkplaneNote[], typed: WorkplaneNote[], before: WorkplaneNote[]): WorkplaneNote[] {
+  const was = new Map(normalizeNotes(before).map((note) => [note.id, JSON.stringify(note)]));
+  const changed = new Map(normalizeNotes(typed).filter((note) => was.get(note.id) !== JSON.stringify(note)).map((note) => [note.id, note]));
+  if (changed.size === 0) return theirs;
+  const kept = theirs.map((note) => changed.get(note.id) ?? note);
+  const there = new Set(theirs.map((note) => note.id));
+  return normalizeNotes([...kept, ...[...changed.values()].filter((note) => !there.has(note.id))]);
+}
+
 export function notesForHistoryIndex(entries: EditorHistoryEntry[] | undefined, index: number | undefined): WorkplaneNote[] {
   if (!Array.isArray(entries) || entries.length === 0) return [];
   const bounded = Number.isInteger(index) ? Math.min(Math.max(0, index as number), entries.length - 1) : entries.length - 1;

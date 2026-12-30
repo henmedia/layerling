@@ -4,6 +4,7 @@ import { normalizePlacementWorkplane } from "@/lib/placementWorkplane";
 import { attachmentsFingerprint } from "@/lib/projectAttachments";
 import { sceneShape } from "@/lib/shapeCatalog";
 import { normalizeWorkspaceSettings } from "@/lib/workplaneSettings";
+import { notesWithTyped } from "@/lib/workplaneNotes";
 import type { EditorHistoryEntry, ProjectAttachment, WorkplaneNote, WorkplaneShape } from "@/types/layerling";
 import { editorPiece, editorSource } from "./editorPiece";
 
@@ -81,7 +82,7 @@ function createStage() {
       NO_ATTACHMENTS: [],
       SERVER_SAVE_IDLE_MS: 2000,
       shapesRef,
-      notes: notesRef.current,
+      resumePendingNotesRef: { current: (next: WorkplaneNote[]) => { notesRef.current = next; pendingNoteValueRef.current.current = next; } },
       notesRef,
       selectedIdsRef,
       projectAssetsRef,
@@ -127,6 +128,7 @@ function createStage() {
       projectMetaFingerprint: (notes: WorkplaneNote[], attachments: ProjectAttachment[]) =>
         `${projectSceneFingerprint([], notes)}|${attachmentsFingerprint(attachments)}`,
       notesForHistoryIndex,
+      notesWithTyped,
       hydrateEditorHistoryState,
       workplaneForHistoryIndex,
       normalizePlacementWorkplane,
@@ -240,19 +242,27 @@ describe("Audit gp46-17: two-tab note edits and idle server-save schedule", () =
     expect(stage.clearServerSaveSchedule).toHaveBeenCalledTimes(1);
   });
 
-  it("lets another tab's state wait while a note is being typed, with no drag going on", () => {
+  it("takes another tab's bodies at once and goes on with the note being typed over them", () => {
     const stage = createStage();
     const a = box("b1", 0);
-    const history = (text: string) => ({ initialShapes: [a], initialHistory: [{ shapes: [a], selectedIds: [], notes: [note("n1", text)] }], initialHistoryIndex: 0 });
-    stage.setProps({ projectRevision: 1, ...history("initial") });
+    const moved = box("b1", 25);
+    const history = (shape: WorkplaneShape, notes: WorkplaneNote[]) => ({ initialShapes: [shape], initialHistory: [{ shapes: [shape], selectedIds: [], notes }], initialHistoryIndex: 0 });
+    stage.setProps({ projectRevision: 1, ...history(a, [note("n1", "initial"), note("n2", "other")]) });
     stage.render();
-    stage.cancelPendingNoteCommit.mockClear();
-    const typed = [note("n1", "half a sen")];
+    const typed = [note("n1", "half a sen"), note("n2", "other")];
     stage.notesRef.current = typed;
     stage.pendingNoteValueRef.current.current = typed;
-    stage.setProps({ projectRevision: 2, ...history("from-tab-2") });
+    stage.setProps({ projectRevision: 2, ...history(moved, [note("n1", "initial"), note("n2", "from-tab-2")]) });
     stage.render();
-    expect(stage.notesRef.current[0].text).toBe("half a sen");
-    expect(stage.cancelPendingNoteCommit).not.toHaveBeenCalled();
+    expect(stage.shapesRef.current[0].x).toBe(moved.x);
+    expect(stage.notesRef.current.map((one) => one.text)).toEqual(["half a sen", "from-tab-2"]);
+    expect(stage.pendingNoteValueRef.current.current?.[0].text).toBe("half a sen");
+  });
+
+  it("keeps the note being typed though the other tab took it away, and nothing when it is as it was", () => {
+    const before = [note("n1", "initial"), note("n2", "other")];
+    expect(notesWithTyped([note("n2", "new")], [note("n1", "words"), note("n2", "other")], before).map((one) => one.text)).toEqual(["new", "words"]);
+    const theirs = [note("n2", "new")];
+    expect(notesWithTyped(theirs, before, before)).toBe(theirs);
   });
 });

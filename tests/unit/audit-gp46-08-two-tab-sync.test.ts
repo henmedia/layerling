@@ -6,6 +6,7 @@ import { normalizePlacementWorkplane } from "@/lib/placementWorkplane";
 import { attachmentsFingerprint } from "@/lib/projectAttachments";
 import { sceneShape } from "@/lib/shapeCatalog";
 import { normalizeWorkspaceSettings } from "@/lib/workplaneSettings";
+import { notesWithTyped } from "@/lib/workplaneNotes";
 import type { EditorHistoryEntry, ProjectAttachment, WorkplaneNote, WorkplaneShape } from "@/types/layerling";
 import { editorPiece, editorSource } from "./editorPiece";
 
@@ -87,7 +88,7 @@ function createIncomingStage() {
       NO_ATTACHMENTS: [],
       SERVER_SAVE_IDLE_MS: 2000,
       shapesRef,
-      notes: notesRef.current,
+      resumePendingNotesRef: { current: (next: WorkplaneNote[]) => { notesRef.current = next; } },
       notesRef,
       selectedIdsRef,
       projectAssetsRef,
@@ -133,6 +134,7 @@ function createIncomingStage() {
       projectMetaFingerprint: (notes: WorkplaneNote[], attachments: ProjectAttachment[]) =>
         `${projectSceneFingerprint([], notes)}|${attachmentsFingerprint(attachments)}`,
       notesForHistoryIndex,
+      notesWithTyped,
       hydrateEditorHistoryState,
       workplaneForHistoryIndex,
       normalizePlacementWorkplane,

@@ -389,7 +389,7 @@ import { turningKnobMcpUpdatePatch, validateTurningKnobMcpParams } from "@/lib/t
 import { shelfConnectorMcpUpdatePatch, validateShelfConnectorMcpParams } from "@/lib/shelfConnector";
 import { MCP_GRIDFINITY_SPLIT_NEEDS, MCP_ROUND_DEPTH_NOT_TAKEN, mcpArrowStyleChange, mcpCorrugatedPatch, mcpGemstonePatch, mcpProfileBarTypeChange, mcpFinishingWasherPatch, mcpGearHirthPatch, mcpGridfinityOutlinePatch, mcpGridfinityOverhangPatch, mcpGridfinityLabelWedgePatch, mcpHingeUpdatePatch, mcpHoleSetting, mcpKeyholeSettingsPatch, mcpNonSolidRefusal, mcpLoftCreatePatch, mcpLoftPatch, mcpGridfinityPatch, mcpFootprintSizePatch, mcpPolygonTrapezohedronPatch, mcpPortClearancePatch, mcpPulleySizePatch, mcpRoundSizePatch, mcpGridfinityPaddingPatch, mcpGridfinitySplitCheck, mcpRibStylePatch, mcpScrewBossPatch, mcpScrewHoleSlotPatch, mcpSkadisSnapLockPatch, mcpSkadisUpdatePatch, mcpSnapFitPatch, mcpSpringFormPatch, mcpThreadSizeParams } from "@/lib/mcpShapeSettings";
 import { pyramidSidesPatch } from "@/lib/pyramidGeometry";
-import { createNoteId, guideLines, isConstructionNote, normalizeNotes, NOTE_COUNT_LIMIT, NOTE_TEXT_LIMIT, referencePoints } from "@/lib/workplaneNotes";
+import { createNoteId, guideLines, isConstructionNote, normalizeNotes, NOTE_COUNT_LIMIT, NOTE_TEXT_LIMIT, notesWithTyped, referencePoints } from "@/lib/workplaneNotes";
 import { activePlateSpan, GUIDE_LINE_EDGES, guideLinesForBox, type GuideLineEdge, type GuideLineSegment } from "@/lib/guideLines";
 import { DEFAULT_GUIDE_LINE_SETTINGS, GuideLinePanel, type GuideLineSettings } from "@/components/workplane/GuideLinePanel";
 import { findShapeInHistoryState } from "@/lib/historyRestore";
@@ -6960,6 +6960,7 @@ export function LayerlingEditor({
    */
   const flushPendingNoteCommitRef = useRef<() => void>(() => undefined);
   const cancelPendingNoteCommitRef = useRef<() => void>(() => undefined);
+  const resumePendingNotesRef = useRef<(next: WorkplaneNote[]) => void>(() => undefined);
   const pendingNoteValueRef = useRef<{ current: WorkplaneNote[] | null } | null>(null);
   const flushLiveKeyRunRef = useRef<() => void>(() => undefined);
   const interactionHistoryFlushRef = useRef<() => void>(() => undefined);
@@ -7642,9 +7643,10 @@ export function LayerlingEditor({
     () => (historyIndexRef.current === historyRef.current.length - 1 ? historyRef.current[historyIndexRef.current] ?? null : null),
     [],
   );
-  const { addNote, addReferencePoints, removeAllReferencePoints, addGuideLines, removeAllGuideLines, updateNote, removeNote, flushPendingNoteCommit, cancelPendingNoteCommit, pendingNotesRef } = useEditorNotes({ notesRef, setNotes, commitNotes, setNotice, setNotesVisible: showNotes, getLatestHistoryEntry: getLatestEditorHistoryEntry });
+  const { addNote, addReferencePoints, removeAllReferencePoints, addGuideLines, removeAllGuideLines, updateNote, removeNote, flushPendingNoteCommit, cancelPendingNoteCommit, resumePendingNotes, pendingNotesRef } = useEditorNotes({ notesRef, setNotes, commitNotes, setNotice, setNotesVisible: showNotes, getLatestHistoryEntry: getLatestEditorHistoryEntry });
   flushPendingNoteCommitRef.current = flushPendingNoteCommit;
   cancelPendingNoteCommitRef.current = cancelPendingNoteCommit;
+  resumePendingNotesRef.current = resumePendingNotes;
   pendingNoteValueRef.current = pendingNotesRef;
 
   const markSelectionPoints = useCallback(
@@ -9838,11 +9840,6 @@ export function LayerlingEditor({
       if (!waiting) localStateHeldRef.current = true;
       return;
     }
-    // A note being typed is not in the design yet: the other tab's state waits until it is, or the words would go.
-    if (!waiting && lastProjectIdRef.current === projectId && pendingNoteValueRef.current?.current) {
-      localStateHeldRef.current = true;
-      return;
-    }
     localStateHeldRef.current = false;
     const projectChanged = lastProjectIdRef.current !== projectId;
     if (projectChanged) {
@@ -9929,6 +9926,9 @@ export function LayerlingEditor({
     if (projectChanged) clearPaintedMeshCache();
     // A vase still being built or held was one of the design before.
     dropVases(true);
+    // A note being typed goes on over the state that came in, so neither the words nor the other tab's change is lost.
+    const typing = projectChanged ? null : pendingNoteValueRef.current?.current ?? null;
+    const typedNotes = typing ? notesWithTyped(incomingNotes, typing, notesForHistoryIndex(historyRef.current, historyIndexRef.current)) : incomingNotes;
     if (!projectChanged) {
       // The same design came in anew (a server design opened again from the start page or a backup restored, Antigravity round 39):
       // reset open-group levels, History View, workplane and any server-save conflict stop from the superseded copy.
@@ -9972,6 +9972,7 @@ export function LayerlingEditor({
     serverSavedFingerprintRef.current = { projectId: projectId ?? null, fingerprint: projectSceneFingerprint(incoming, incomingNotes) + attachmentsFingerprint(projectAttachmentsRef.current) };
     // Ein geoeffneter Entwurf ist keine Meldung wert: Dass er da ist, sieht man.
     setNotice("");
+    if (typedNotes !== incomingNotes) resumePendingNotesRef.current(typedNotes);
     if (merged) takeMergedParts(merged, incomingSerialized, superseded);
     else if (arrived) serverParts?.take({ attachments: projectAttachmentsRef.current, notes: incomingNotes }, { mine: incomingSerialized, theirs: incomingSerialized });
     else if (projectChanged && serverParts?.owes && serverFileName) {
@@ -10000,12 +10001,13 @@ export function LayerlingEditor({
   useEffect(() => {
     if (projectInteractionActive || !localStateHeldRef.current) return;
     localStateHeldRef.current = false;
-    if (owedToPageRef.current || projectSyncTimerRef.current !== null || pendingProjectShapesRef.current !== null || pendingNoteValueRef.current?.current) return;
+    if (owedToPageRef.current || projectSyncTimerRef.current !== null || pendingProjectShapesRef.current !== null) return;
     // A value typed and taken as the field was left is not on its way to the page yet: it stays, the other tab's state does not go over it.
     if (projectShapesFingerprint(canonicalShapeList(shapesRef.current)) !== lastProjectShapesSyncRef.current) return;
-    if (lastProjectMetaEchoRef.current !== null && projectMetaFingerprint(notesRef.current, projectAttachmentsRef.current) !== lastProjectMetaEchoRef.current) return;
+    // A note still being typed is laid over that state (takeIncomingState).
+    if (!pendingNoteValueRef.current?.current && lastProjectMetaEchoRef.current !== null && projectMetaFingerprint(notesRef.current, projectAttachmentsRef.current) !== lastProjectMetaEchoRef.current) return;
     setServerTakeRound((round) => round + 1);
-  }, [notes, projectInteractionActive]);
+  }, [projectInteractionActive]);
 
   // A design opened with hidden shapes says so once, with a button to show them (#489). Only once the
   // language and the shapes have settled, or the message would be wiped as out of date.
