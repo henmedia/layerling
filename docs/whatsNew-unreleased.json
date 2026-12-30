@@ -147,6 +147,26 @@
   },
   {
     "topic": {
+      "en": "Help and operation",
+      "de": "Hilfe und Bedienung",
+      "da": "Hjælp og betjening"
+    },
+    "title": {
+      "en": "Typing numbers: units, limits and the tablet keyboard",
+      "de": "Zahlen eintippen: Einheiten, Grenzen und die Tablet-Tastatur",
+      "da": "Indtastning af tal: enheder, grænser og tablettens tastatur"
+    },
+    "body": {
+      "en": "– Change the unit while a length field is open, and the number in it changes too.\n– The − and + buttons reach the exact limit in inches, metres and feet as well.\n– On a tablet, the field you type in stays visible above the on-screen keyboard. Turn the tablet while you hold a slider, and the value no longer jumps.",
+      "de": "– Wechselst du die Einheit, während ein Längenfeld offen ist, ändert sich auch die Zahl darin.\n– Die Knöpfe − und + erreichen die genaue Grenze jetzt auch in Zoll, Metern und Fuß.\n– Auf dem Tablet bleibt das Feld, in das du tippst, über der Bildschirmtastatur sichtbar. Drehst du das Tablet, während du einen Regler hältst, springt der Wert nicht mehr.",
+      "da": "– Skifter du enhed, mens et længdefelt er åbent, ændres tallet i det også.\n– Knapperne − og + når nu også den præcise grænse i tommer, meter og fod.\n– På en tablet forbliver feltet, du skriver i, synligt over skærmtastaturet. Drejer du tabletten, mens du holder en skyder, springer værdien ikke længere."
+    },
+    "guide": {
+      "chapter": "view"
+    }
+  },
+  {
+    "topic": {
       "en": "Measuring",
       "de": "Messen",
       "da": "Måling"
@@ -223,26 +243,6 @@
     },
     "guide": {
       "section": "holePattern"
-    }
-  },
-  {
-    "topic": {
-      "en": "Help and operation",
-      "de": "Hilfe und Bedienung",
-      "da": "Hjælp og betjening"
-    },
-    "title": {
-      "en": "Typing numbers: units, limits and the tablet keyboard",
-      "de": "Zahlen eintippen: Einheiten, Grenzen und die Tablet-Tastatur",
-      "da": "Indtastning af tal: enheder, grænser og tablettens tastatur"
-    },
-    "body": {
-      "en": "– Change the unit while a length field is open, and the number in it changes too.\n– The − and + buttons reach the exact limit in inches, metres and feet as well.\n– On a tablet, the field you type in stays visible above the on-screen keyboard. Turn the tablet while you hold a slider, and the value no longer jumps.",
-      "de": "– Wechselst du die Einheit, während ein Längenfeld offen ist, ändert sich auch die Zahl darin.\n– Die Knöpfe − und + erreichen die genaue Grenze jetzt auch in Zoll, Metern und Fuß.\n– Auf dem Tablet bleibt das Feld, in das du tippst, über der Bildschirmtastatur sichtbar. Drehst du das Tablet, während du einen Regler hältst, springt der Wert nicht mehr.",
-      "da": "– Skifter du enhed, mens et længdefelt er åbent, ændres tallet i det også.\n– Knapperne − og + når nu også den præcise grænse i tommer, meter og fod.\n– På en tablet forbliver feltet, du skriver i, synligt over skærmtastaturet. Drejer du tabletten, mens du holder en skyder, springer værdien ikke længere."
-    },
-    "guide": {
-      "chapter": "view"
     }
   }
 ]
