@@ -144,5 +144,25 @@
     "guide": {
       "chapter": "shapes"
     }
+  },
+  {
+    "topic": {
+      "en": "Measuring",
+      "de": "Messen",
+      "da": "Måling"
+    },
+    "title": {
+      "en": "Dimensions inside a hollowed box go along",
+      "de": "Innenmaße einer ausgehöhlten Box gehen mit",
+      "da": "Indvendige mål i en udhulet boks følger med"
+    },
+    "body": {
+      "en": "Hollow a box, measure its floor on the inside with the tape measure, and then change the size of the box or its wall: the dimension stays on the inner corners and shows the new value. No need to measure again.\n\nBefore, it disappeared or could show a slightly wrong number.",
+      "de": "Höhle eine Box aus, miss innen mit dem Maßband ihren Boden und ändere dann die Größe der Box oder die Wandstärke: Das Maß bleibt an den inneren Ecken und zeigt den neuen Wert. Du musst nicht neu messen.\n\nBisher verschwand es oder konnte eine leicht falsche Zahl zeigen.",
+      "da": "Udhul en boks, mål bunden indvendigt med målebåndet, og skift så boksens størrelse eller vægtykkelse: Målet bliver på de indvendige hjørner og viser den nye værdi. Du behøver ikke måle igen.\n\nFør forsvandt det eller kunne vise et lidt forkert tal."
+    },
+    "guide": {
+      "section": "tapeMeasure"
+    }
   }
 ]
