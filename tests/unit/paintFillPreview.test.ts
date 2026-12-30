@@ -345,6 +345,14 @@ describe("a colour replaced everywhere on a body", () => {
     expect(shownPaintColors(same)).toEqual([BLUE, GREEN]);
   });
 
+  it("turns the colours of a body that cannot be laid just now: a text before its typeface is there", () => {
+    const text = body("text", { paint: painted().paint });
+    expect(() => paintedBodyMesh(text)).toThrow(/fonts/);
+    const [next] = withPaintColorReplaced([text], [text.id], RED, "#ffd43b");
+    expect(next.paint!.map((stroke) => stroke.color)).toEqual(["#ffd43b", GREEN, "#ffd43b", "#ffd43b"]);
+    expect(shownPaintColors(next)).toEqual([BLUE, "#ffd43b", GREEN]);
+  });
+
   it("lays the strokes again where filled gaps could tell the two colours apart", () => {
     const gaps = normalizePaintStroke({ mode: "gaps", size: [20, 20, 20], area: 60 })!;
     // The red circle on the green side, 50 mm², goes with the gaps; its colour counts as the side's once both are one.

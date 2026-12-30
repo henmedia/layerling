@@ -2096,7 +2096,12 @@ export function carryPaintedMesh(before: WorkplaneShape, after: WorkplaneShape, 
   const [old, now] = [from.toLowerCase(), to.toLowerCase()];
   const repainted = before.paint !== after.paint;
   if (repainted && before.paint?.some((stroke) => stroke.mode === "gaps") && before.paint.some((stroke) => stroke.color?.toLowerCase() === now)) return;
-  const painted = paintedBodyMesh(before);
+  let painted: PaintedMesh | null = null;
+  try {
+    painted = paintedBodyMesh(before);
+  } catch {
+    // Not to be laid just now: the colour changes all the same, the body is laid when it is shown.
+  }
   if (painted) rememberPaintedBodyMesh(after, repainted ? { ...painted, colors: painted.colors.map((color) => (color === old ? now : color)) } : painted, manifoldRevision());
 }
 
