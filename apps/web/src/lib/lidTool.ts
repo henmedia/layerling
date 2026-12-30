@@ -5771,6 +5771,37 @@ function lidByWalls(runtime: ManifoldToplevel, body: ManifoldSolid, given: LidOp
       const missing = face + LID_HINGE_DOT_WALL_GAP - (at.axisY - at.radius - at.backY);
       if (missing > 1e-6) plan = hingePlanAt(at.axisY - at.radius - options.hingeGap - at.backY - (options.type === "cap" ? options.gap + options.wall : 0) + missing);
     }
+    if (plan && !("error" in plan) && plan.dots && !plan.curved) {
+      // On an outward-leaning box the back wall narrows below the rim: keep the two outer parts inside the wall's
+      // span down to their base so their stops stay rooted on the wall instead of floating off the corners.
+      const spanAt = (z: number): { from: number; to: number; back: number } | null => {
+        const section = keep(created, up.slice(Math.min(rim, Math.max(box.min[2] + 0.05, z))));
+        const polys = turnedPolygons(keep(created, section.hull()).toPolygons() as Point[][], turn);
+        if (!polys.length) return null;
+        const back = Math.max(...polys.flat().map(([, y]) => y));
+        const xs = polys.flat().filter(([, y]) => y >= back - 0.1).map(([x]) => x);
+        return xs.length >= 2 ? { from: Math.min(...xs), to: Math.max(...xs), back } : null;
+      };
+      const lowZ = Math.min(plan.low, stackTop ? Math.max(box.min[2] + 0.4, Math.min(plan.low, top - 2 * (plan.axisZ - top))) : plan.low);
+      const rootSpan = spanAt(plan.axisZ - plan.dots.length);
+      const lowSpan = spanAt(lowZ);
+      const footZ = lowSpan && lowZ > box.min[2] + 1e-9 ? lowZ + (lowSpan.back - plan.backY) : box.min[2] + 0.05;
+      const footSpan = spanAt(footZ);
+      const spans = [rootSpan, lowSpan, footSpan].filter((entry): entry is NonNullable<typeof entry> => entry !== null);
+      if (spans.length) {
+        const start = Math.max(plan.start, ...spans.map((entry) => entry.from + HINGE_END_MARGIN));
+        const end = Math.min(plan.end, ...spans.map((entry) => entry.to - HINGE_END_MARGIN));
+        if (start > plan.start + 1e-6 || end < plan.end - 1e-6) {
+          const { dots } = plan;
+          const gap = options.hingeGap;
+          if (end - start - 2 * (dots.width + gap) >= Math.max(MIN_KNUCKLE_WIDTH, dots.between)) {
+            plan = { ...plan, start, end, segments: [[start, start + dots.width], [start + dots.width + gap, end - dots.width - gap], [end - dots.width, end]] };
+          } else {
+            return { error: { code: "hingeNoBack" } };
+          }
+        }
+      }
+    }
     if (plan && "error" in plan) return { error: plan.error };
     // In the wall, a knuckle needs the wall to run straight along it.
     if (plan && style === "flush" && plan.curved) return { error: { code: "hingeStyleStraight" } };
@@ -6557,7 +6588,9 @@ function lidByWalls(runtime: ManifoldToplevel, body: ManifoldSolid, given: LidOp
         };
         // Under a stacking top they grow out of the wall as far below the rim as the pin hinge's knuckles do.
         const low = Math.min(plan.low, stackTop ? stripLow : plan.low);
-        bodyPieces.push(...lidHingeDotParts(runtime, plan.dots, { ...plan, low }, { bottom: box.min[2], wallTop: stripTop, clearFrom: top - options.hingeGap, top: lidTop, wallAt }, (value) => keep(created, value)));
+        const wallThickness = innerBack !== undefined ? plan.backY - innerBack : Infinity;
+        const wallReach = wallThickness < 0.5 ? Math.max(0.1, wallThickness * 0.5) : undefined;
+        bodyPieces.push(...lidHingeDotParts(runtime, plan.dots, { ...plan, low }, { bottom: box.min[2], wallTop: stripTop, clearFrom: top - options.hingeGap, top: lidTop, wallAt, wallReach }, (value) => keep(created, value)));
       }
       // A teardrop hole points up as each part is printed: the body stands upright, the lid lies turned over, so its
       // point faces the lid's inside. The pin turns in the lid's round part, with its play; in the body's it sits tight
