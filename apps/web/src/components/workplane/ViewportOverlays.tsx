@@ -107,6 +107,8 @@ export type ThreeState = {
   workplanePreviewLayer: THREE.Group;
   /** The face "Lay flat" would turn down, drawn while the pointer is over it. */
   layFlatHoverLayer?: THREE.Group;
+  /** The area a click with the paint tool's fill would paint, drawn while the pointer is over it (paintFillPreview.ts). */
+  paintFillLayer?: THREE.Group;
   /** The bent-tube segment the settings are about, drawn over the tube. */
   bentTubeSegmentLayer?: THREE.Group;
   /** Delete face: the faces picked and the one under the pointer. */

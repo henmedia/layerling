@@ -26,11 +26,12 @@ import * as THREE from "three";
 import type { CrossSection, Manifold, ManifoldToplevel } from "manifold-3d";
 import { MeshBVH } from "three-mesh-bvh";
 import { meshForShape, sameShapeApartFromPlacement, twistedFaceSources, type MeshData, type Vec3 } from "@/lib/editorMeshCore";
+import { normalizeHexColor } from "@/lib/coloredImport";
 import { DirectedEdgeTable } from "@/lib/edgeTable";
 import { cutAlongFacePaint, facetRises, PAINT_CUT_PREVIEW_TIME, PAINT_CUT_TIME, type FacetRises, type PaintCutMesh } from "@/lib/facePaintCut";
 import { closeSeams } from "@/lib/meshSeams";
 import { loadedManifoldRuntime, manifoldBrokeOn, manifoldGaveUpOn, manifoldRevision, noteManifoldFault, requestManifoldRuntime } from "@/lib/manifoldHandle";
-import { canPaintShape, normalizePaintStroke, PAINT_MAX_PATH_POINTS, paintStrokeCuts, pressureDiameter, type PaintStroke, type PaintToolSettings, type PaintVec3 } from "@/lib/paint";
+import { canPaintShape, DEFAULT_PAINT_TOOL, normalizePaintStroke, paintColors, PAINT_MAX_PATH_POINTS, paintStrokeCuts, pressureDiameter, type PaintStroke, type PaintToolSettings, type PaintVec3 } from "@/lib/paint";
 import { isNonSolidShape, mirroredAxisCount, mirrorSign, shapeDepth, shapeWidth } from "@/lib/workplaneShapes";
 import { gridfinityLabelTextGiven } from "@/lib/gridfinityGeometry";
 import { isKeepShapeZone } from "@/lib/keepShapeZone";
@@ -1470,25 +1471,64 @@ function brushRegion(mesh: WorkMesh, normals: Float64Array, inside: Uint8Array, 
  */
 const sharedMeshes = new WeakMap<object, object>();
 
+/** A mesh's corners and faces, each in one list of numbers. */
+function flatMesh(source: Pick<MeshData, "vertices" | "faces">): Pick<WorkMesh, "positions" | "faces"> {
+  const positions: number[] = [];
+  source.vertices.forEach(([x, y, z]) => positions.push(x, y, z));
+  const faces: number[] = [];
+  source.faces.forEach(([a, b, c]) => faces.push(a, b, c));
+  return { positions, faces };
+}
+
+/**
+ * A mesh as the strokes are laid on it: its corners shared as far as they are the same (an import comes with three of its
+ * own to each face), each face with its colour of `startColors`, and which face of `source` each came from (null for a
+ * mesh that was as closeSeams leaves it already).
+ */
+function sharedWorkMesh(source: MeshData, startColors?: readonly (string | null)[]): { mesh: WorkMesh; source: ArrayLike<number> | null; closed: boolean } {
+  const flat = flatMesh(source);
+  // A mesh this gave out before as closeSeams left it (a stroke laid on later, see paintedBodyMesh) is not put together again.
+  const shared = sharedMeshes.get(source.vertices) === source.faces
+    ? { ...flat, source: null, closed: true }
+    : closeSeams(flat.positions, flat.faces, 1e-6);
+  // A mesh painted already (its colours given) keeps them: its faces as closeSeams left them, each with its face's colour.
+  const colors = startColors && startColors.length === source.faces.length
+    ? (shared.source ? shared.source.map((face) => startColors[face] ?? null) : startColors.map((color) => color ?? null))
+    : shared.faces.length ? new Array(shared.faces.length / 3).fill(null) : [];
+  return { mesh: { positions: shared.positions, faces: shared.faces, colors }, source: shared.source, closed: shared.closed };
+}
+
+/** How far from a body's surface a stroke's point may lie, by the box round the body. */
+const reachFor = (box: THREE.Box3) => PAINT_SEED_REACH + PAINT_SEED_SHARE * box.getSize(new THREE.Vector3()).length();
+
+/**
+ * The faces a fill covers: from the one its point lies on over every edge flatter than its angle, or null where the point
+ * is not on the body. `size` is the body's size now.
+ */
+function fillRegion(mesh: WorkMesh, normals: Float64Array, neighbours: () => Int32Array, stroke: PaintStroke, size: PaintVec3, reach: number, known?: Uint8Array | null): Uint8Array | null {
+  const stretch = new THREE.Vector3(size[0] / stroke.size[0], size[1] / stroke.size[1], size[2] / stroke.size[2]);
+  const point = new THREE.Vector3(...stroke.point!).multiply(stretch);
+  const normal = new THREE.Vector3(...stroke.normal!).divide(stretch).normalize();
+  const seed = seedFace(mesh, normals, point, normal, reach);
+  if (seed < 0) return null;
+  // Reached one from the other, the faces reach the same ones: an area the seed lies in (`known`, of the same angle) is its own.
+  if (known?.[seed]) return known;
+  const limit = Math.cos(THREE.MathUtils.degToRad(stroke.angle ?? 30)) - 1e-9;
+  return spread(mesh, neighbours(), seed, (from, to) => {
+    const dot = normals[from * 3] * normals[to * 3] + normals[from * 3 + 1] * normals[to * 3 + 1] + normals[from * 3 + 2] * normals[to * 3 + 2];
+    // A face that shrank to nothing has no normal and does not stop the fill.
+    return dot >= limit || (normals[from * 3] === 0 && normals[from * 3 + 1] === 0 && normals[from * 3 + 2] === 0)
+      || (normals[to * 3] === 0 && normals[to * 3 + 1] === 0 && normals[to * 3 + 2] === 0);
+  });
+}
+
 /**
  * A mesh with its strokes laid on, in the frame the mesh is in (the body's own, at its size now, `size`).
  * `runtime` is the geometry kernel; without it (null) the circles and lassos colour whole faces.
  */
 export function paintMeshWithStrokes(runtime: ManifoldToplevel | null, source: MeshData, strokes: readonly PaintStroke[], size: PaintVec3, startColors?: readonly (string | null)[], options?: { cutsOnly?: boolean; sourceFaces?: { count: number; of: readonly number[] } | null }): PaintedMesh {
-  // The corners shared as far as they are the same: an import comes with three of its own to each face.
-  const flat: number[] = [];
-  source.vertices.forEach(([x, y, z]) => flat.push(x, y, z));
-  const sourceFaces: number[] = [];
-  source.faces.forEach(([a, b, c]) => sourceFaces.push(a, b, c));
-  // A mesh this gave out before as closeSeams left it (a stroke laid on later, see paintedBodyMesh) is not put together again.
-  const shared = sharedMeshes.get(source.vertices) === source.faces
-    ? { positions: flat, faces: sourceFaces, source: null, closed: true }
-    : closeSeams(flat, sourceFaces, 1e-6);
-  // A mesh painted already (its colours given) keeps them: its faces as closeSeams left them, each with its face's colour.
-  const colors = startColors && startColors.length === source.faces.length
-    ? (shared.source ? shared.source.map((face) => startColors[face] ?? null) : startColors.map((color) => color ?? null))
-    : shared.faces.length ? new Array(shared.faces.length / 3).fill(null) : [];
-  let mesh: WorkMesh = { positions: shared.positions, faces: shared.faces, colors };
+  const shared = sharedWorkMesh(source, startColors);
+  let mesh = shared.mesh;
   // Which face of `source` each face of the mesh came from, for strokes of faces read from a file: they name the faces
   // of the body's own mesh. Known until a cut makes the mesh anew, and not for a mesh a stroke laid before gave out.
   let baseOf: ArrayLike<number> | null = shared.source;
@@ -1498,7 +1538,6 @@ export function paintMeshWithStrokes(runtime: ManifoldToplevel | null, source: M
   let cut = canCut;
   let cuts = 0;
   let skipped = 0;
-  const reachFor = (box: THREE.Box3) => PAINT_SEED_REACH + PAINT_SEED_SHARE * box.getSize(new THREE.Vector3()).length();
   // The box, face normals and neighbours of the mesh as it stands, kept from stroke to stroke: only a cut makes a new mesh
   // (nothing else changes its corners or faces), so fills and strokes that did not cut reuse them (Antigravity round 40, point 22).
   let measuredFaces: WorkMesh["faces"] | null = null;
@@ -1558,20 +1597,7 @@ export function paintMeshWithStrokes(runtime: ManifoldToplevel | null, source: M
     // The box before this stroke's cut, as the seed's reach has always been measured.
     const box = options?.cutsOnly ? null : boxOf();
     if (stroke.mode === "fill") {
-      const normals = normalsOf();
-      const point = new THREE.Vector3(...stroke.point!).multiply(stretch);
-      const normal = new THREE.Vector3(...stroke.normal!).divide(stretch).normalize();
-      const seed = seedFace(mesh, normals, point, normal, reachFor(box!));
-      if (seed >= 0) {
-        const limit = Math.cos(THREE.MathUtils.degToRad(stroke.angle ?? 30)) - 1e-9;
-        const neighbours = neighboursOf();
-        region = spread(mesh, neighbours, seed, (from, to) => {
-          const dot = normals[from * 3] * normals[to * 3] + normals[from * 3 + 1] * normals[to * 3 + 1] + normals[from * 3 + 2] * normals[to * 3 + 2];
-          // A face that shrank to nothing has no normal and does not stop the fill.
-          return dot >= limit || (normals[from * 3] === 0 && normals[from * 3 + 1] === 0 && normals[from * 3 + 2] === 0)
-            || (normals[to * 3] === 0 && normals[to * 3 + 1] === 0 && normals[to * 3 + 2] === 0);
-        });
-      }
+      region = fillRegion(mesh, normalsOf(), neighboursOf, stroke, size, reachFor(box!));
     } else {
       // The stroke's volume, in its own frame, stretched with the body onto the mesh.
       const frameBox = stretch.x === 1 && stretch.y === 1 && stretch.z === 1 ? (box ?? boxOf()) : strokeFrameBounds(mesh, stretch);
@@ -1874,8 +1900,209 @@ export function paintColoursWholeFaces(shape: WorkplaneShape) {
   }
 }
 
+/** The area a fill would cover, as the view lights it up under the pointer (paintFillPreview.ts), in the body's own frame. */
+export type PaintFillArea = {
+  /** The corners of the body's mesh, three numbers each: the same list for every area of that mesh. */
+  positions: Float32Array;
+  /** The faces the fill covers, three corners each. */
+  faces: Uint32Array;
+  /** The edges round them, two corners each. */
+  border: Uint32Array;
+  /** The colour all of them have now, null for the body's own; left out where they have several. */
+  color?: string | null;
+};
+
+/** What finding such an area needs of a body: its mesh as a click finds it, measured once and kept while the pointer is over it. */
+type FillSurface = {
+  shape: WorkplaneShape;
+  revision: number;
+  fontState: string;
+  mesh: WorkMesh;
+  positions: Float32Array;
+  normals: Float64Array;
+  neighbours: Int32Array;
+  reach: number;
+  last: { angle: number; region: Uint8Array; area: PaintFillArea } | null;
+};
+const fillSurfaces = new Set<FillSurface>();
+/** The faces the surfaces kept may hold together: a wall of bricks is gone over without measuring each brick again and again. */
+const MAX_FILL_SURFACE_FACES = 1_000_000;
+
+/** Whether a painted mesh has the corners and faces `mesh` has: a fill colours the faces and leaves them as they were. */
+function sameFaces(mesh: WorkMesh, { vertices, faces }: PaintedMesh) {
+  if (mesh.positions.length !== vertices.length * 3 || mesh.faces.length !== faces.length * 3) return false;
+  return faces.every((face, at) => face[0] === mesh.faces[at * 3] && face[1] === mesh.faces[at * 3 + 1] && face[2] === mesh.faces[at * 3 + 2])
+    && vertices.every((vertex, at) => vertex[0] === mesh.positions[at * 3] && vertex[1] === mesh.positions[at * 3 + 1] && vertex[2] === mesh.positions[at * 3 + 2]);
+}
+
+/** A body's mesh without a stroke on it, put together as the first stroke would, which carries on from it (paintedBodyMesh). */
+function unpaintedMesh(shape: WorkplaneShape, revision: number, fontState: string): PaintedMesh {
+  const bare = paintMeshWithStrokes(null, paintBaseMesh(shape), [], size3(shape));
+  // An open mesh is put together again with each stroke, so the first one starts from the body itself.
+  if (bare.faces.length && sharedMeshes.get(bare.vertices) === bare.faces) storePaintedCacheEntry({ ...shape, paint: [] }, revision, fontState, bare);
+  return bare;
+}
+
+function fillSurface(shape: WorkplaneShape): FillSurface | null {
+  const painted = paintedBodyMesh(shape);
+  // Asked after the paint is laid: a kernel that breaks on it is a new one then.
+  const revision = manifoldRevision();
+  const fontState = paintFontState(shape);
+  // Where a body stands and its name do not matter, what is painted on it does.
+  const paint = shape.paint?.length ? shape.paint : undefined;
+  // An open mesh is put together again by the next stroke and can come out another one.
+  const closed = painted !== null && sharedMeshes.get(painted.vertices) === painted.faces;
+  let known: FillSurface | null = null;
+  for (const entry of fillSurfaces) {
+    if (entry.revision !== revision || entry.fontState !== fontState || !sameShapeApartFromPlacement(entry.shape, shape)) continue;
+    if (entry.shape.paint === paint) {
+      fillSurfaces.delete(entry);
+      fillSurfaces.add(entry);
+      return entry;
+    }
+    if (painted && closed && sameFaces(entry.mesh, painted)) known = entry;
+  }
+  let mesh: WorkMesh;
+  if (painted && known) {
+    // Filled since, the body has other colours on the faces it had: nothing to measure again.
+    mesh = { ...known.mesh, colors: painted.colors };
+  } else if (painted) {
+    mesh = sharedWorkMesh({ name: shape.name, vertices: painted.vertices, faces: painted.faces }, painted.colors).mesh;
+  } else {
+    const unpainted = unpaintedMesh(shape, revision, fontState);
+    mesh = { ...flatMesh(unpainted), colors: unpainted.colors };
+  }
+  if (!mesh.faces.length) return null;
+  const made: FillSurface = {
+    shape: { ...shape, paint },
+    revision,
+    fontState,
+    mesh,
+    positions: known?.positions ?? new Float32Array(mesh.positions),
+    normals: known?.normals ?? faceNormals(mesh),
+    neighbours: known?.neighbours ?? faceNeighbours(mesh),
+    reach: known?.reach ?? reachFor(bounds(mesh)),
+    last: null,
+  };
+  let faces = mesh.faces.length / 3;
+  for (const entry of fillSurfaces) {
+    // As it was before this stroke, the body is not pointed at again.
+    if (entry.shape.id === shape.id) fillSurfaces.delete(entry);
+    else faces += entry.mesh.faces.length / 3;
+  }
+  for (const entry of fillSurfaces) {
+    if (faces <= MAX_FILL_SURFACE_FACES) break;
+    fillSurfaces.delete(entry);
+    faces -= entry.mesh.faces.length / 3;
+  }
+  fillSurfaces.add(made);
+  return made;
+}
+
+/**
+ * Measures the bodies for paintFillArea before the pointer is over them, as many as go into a tenth of a second: a large
+ * mesh takes a moment the first time, which is felt less when the tool opens than while the mouse moves.
+ */
+export function preparePaintFillAreas(shapes: readonly WorkplaneShape[]) {
+  const start = performance.now();
+  for (const shape of shapes) {
+    try {
+      fillSurface(shape);
+    } catch {
+      // Told when it is painted.
+    }
+    if (performance.now() - start > 100) return;
+  }
+}
+
+/** Lets go of what paintFillArea keeps of the bodies: the paint tool is closed. */
+export function forgetPaintFillAreas() {
+  fillSurfaces.clear();
+}
+
+/**
+ * What a click with the fill at `point` would paint, `normal` the surface's there, both in the world: the very faces
+ * paintStrokeAt and paintedBodyMesh would find for that click with that `angle`. Null where it would find none. Asked at
+ * every move of the pointer: the area stays the same object as long as the pointer stays in it, and only a new one is
+ * spread over the mesh.
+ */
+export function paintFillArea(shape: WorkplaneShape, point: THREE.Vector3Like, normal: THREE.Vector3Like, angle: number): PaintFillArea | null {
+  const stroke = paintStrokeAt(shape, point, normal, { ...DEFAULT_PAINT_TOOL, angle });
+  if (!stroke) return null;
+  let surface: FillSurface | null;
+  try {
+    surface = fillSurface(shape);
+  } catch {
+    // A body the kernel breaks on is told of when it is painted; pointing at it is no error.
+    return null;
+  }
+  if (!surface) return null;
+  const { mesh, last } = surface;
+  const known = last?.angle === stroke.angle ? last!.region : null;
+  const region = fillRegion(mesh, surface.normals, () => surface.neighbours, stroke, size3(shape), surface.reach, known);
+  if (!region) return null;
+  if (region === known) return last!.area;
+  let count = 0;
+  for (let face = 0; face < region.length; face += 1) count += region[face];
+  const faces = new Uint32Array(count * 3);
+  const border: number[] = [];
+  let color: string | null | undefined;
+  let at = 0;
+  for (let face = 0; face < region.length; face += 1) {
+    if (!region[face]) continue;
+    if (at === 0) color = mesh.colors[face];
+    else if (color !== mesh.colors[face]) color = undefined;
+    for (let corner = 0; corner < 3; corner += 1) {
+      const from = mesh.faces[face * 3 + corner];
+      faces[at++] = from;
+      const next = surface.neighbours[face * 3 + corner];
+      if (next < 0 || !region[next]) border.push(from, mesh.faces[face * 3 + ((corner + 1) % 3)]);
+    }
+  }
+  const area: PaintFillArea = { positions: surface.positions, faces, border: Uint32Array.from(border), ...(color === undefined ? {} : { color }) };
+  surface.last = { angle: stroke.angle!, region, area };
+  return area;
+}
+
+/** The colours the faces of each painted mesh have, null for the body's own among them. */
+const shownColors = new WeakMap<PaintedMesh, ReadonlySet<string | null>>();
+
+/**
+ * The colours a body shows, as "#rrggbb": its own first, where a face is left bare, then those of its paint that a face
+ * has. A colour painted over everywhere is not among them (paintColors lists it, as its strokes are still kept).
+ */
+export function shownPaintColors(shape: WorkplaneShape): string[] {
+  const own = normalizeHexColor(shape.color);
+  let painted: PaintedMesh | null = null;
+  try {
+    painted = paintedBodyMesh(shape);
+  } catch {
+    // Not to be laid just now: what the strokes say.
+    return [...new Set([...(own ? [own] : []), ...paintColors(shape)])];
+  }
+  if (!painted) return own ? [own] : [];
+  let shown = shownColors.get(painted);
+  if (!shown) shownColors.set(painted, shown = new Set(painted.colors));
+  return [...new Set([...(own && shown.has(null) ? [own] : []), ...paintColors(shape).filter((color) => shown.has(color))])];
+}
+
+/**
+ * `after`, the body `before` with the colour `from` turned into `to` (shapesWithColorReplaced), shows the mesh it had
+ * with that colour changed: known at once, where laying a few hundred strokes again takes seconds. Not where a "gaps"
+ * stroke could tell the two colours apart before and cannot any more: that one is laid again.
+ */
+export function carryPaintedMesh(before: WorkplaneShape, after: WorkplaneShape, from: string, to: string) {
+  if (!after.paint?.length) return;
+  const [old, now] = [from.toLowerCase(), to.toLowerCase()];
+  const repainted = before.paint !== after.paint;
+  if (repainted && before.paint?.some((stroke) => stroke.mode === "gaps") && before.paint.some((stroke) => stroke.color?.toLowerCase() === now)) return;
+  const painted = paintedBodyMesh(before);
+  if (painted) rememberPaintedBodyMesh(after, repainted ? { ...painted, colors: painted.colors.map((color) => (color === old ? now : color)) } : painted, manifoldRevision());
+}
+
 /** Forget the painted meshes kept: in tests, on design switch, and when the editor closes (Antigravity round 40, point 9). */
 export function clearPaintedMeshCache() {
+  fillSurfaces.clear();
   paintedMeshCache.clear();
   paintedMeshFaces = 0;
   for (const entry of sightBodies) entry.geometry.dispose();

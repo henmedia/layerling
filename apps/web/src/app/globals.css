@@ -3908,6 +3908,13 @@ html[data-theme="dark"] .model-scale-result {
   cursor: pointer;
 }
 
+/* The colour picker and the eraser side by side. */
+.paint-color-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 8px;
+}
+
 .paint-eraser.active {
   color: #5f3000;
   background: #f6d9ae;
@@ -23885,6 +23892,20 @@ html[data-theme="dark"] .layer-view-chart path {
 .paint-panel .paint-gaps > .paint-gaps-button:disabled {
   cursor: default;
   opacity: 0.55;
+}
+
+/* Replacing a colour: the colours the body shows, and the button with the one that goes and the one that comes. */
+.paint-panel .paint-replace > span {
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.paint-replace-swatch {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  border: 1px solid rgba(0, 0, 0, 0.35);
+  border-radius: 4px;
 }
 
 /* The material look at the bottom of the colour card (Discussion #1529): finishes as small chips, ready materials as swatches with their name. */
