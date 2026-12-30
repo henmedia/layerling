@@ -46,7 +46,7 @@ Několik praktických pravidel:
 
 ## Zobrazení převisů
 
-V nabídce vedle oka ({{ui:editor.visibilityOptions}}) zapněte **zobrazení převisů**. Plochy mířící dolů pod úhlem větším než 45° se červenobíle vyšrafují. Zde by tiskárna potřebovala podpěry. Plochy ležící na podložce se neoznačují. Už při návrhu tak vidíte, zda se koule, oblouk nebo vodorovný otvor vytiskne bez podpěr. Právě k tomu slouží [kapkovitý otvor](chapter:threads-and-mechanics). Po otočení dílu nebo položení na jinou plochu pomocí {{ui:editor.tool.layFlat}} se šrafování okamžitě přepočítá.
+V nabídce vedle oka ({{ui:editor.visibilityOptions}}) zapněte **Zobrazit převisy**. Plochy mířící dolů pod úhlem větším než 45° se červenobíle vyšrafují. Zde by tiskárna potřebovala podpěry. Plochy ležící na podložce se neoznačují. Už při návrhu tak vidíte, zda se koule, oblouk nebo vodorovný otvor vytiskne bez podpěr. Právě k tomu slouží [kapkovitý otvor](chapter:threads-and-mechanics). Po otočení dílu nebo položení na jinou plochu pomocí {{ui:editor.tool.layFlat}} se šrafování okamžitě přepočítá.
 
 Mezní úhel nastavíte v části {{ui:workspace.appearance}}, od 30° pro opatrnější tisk po 70° pro tiskárny s dobrým chlazením výtisku. Plocha, která leží uvnitř jiného tělesa nebo se o něj opírá, může zůstat šrafovaná, ale nezapočítává se do údajů pod pohledem ani do kontroly tisku: vytiskne se jako vnitřek toho tělesa.
 
@@ -103,12 +103,12 @@ Papír neukáže odchylky vaší 3D tiskárny: plast se trochu smrští a otvory
 - **{{ui:printCheck.thin.title}}**: místa tenčí než dvě linky trysky - 0,8 mm u trysky 0,4 mm. Slicer takovou stěnu vynechá, nebo ji vytiskne jako jednu slabou linku. Nahoře v okně v části {{ui:printCheck.nozzle}} vyberte svou trysku (0,2 až 0,8 jedním kliknutím, jinou do pole). Tenká místa se na tělesech obarví červeně se světlou mřížkou a řádek uvede nejtenčí místo a kolik plochy je příliš tenké. Místa pod 1 mm² a ostré hrany, například hrana klínu, se nepočítají.
 - **{{ui:printCheck.floating.title}}**: těleso nebo oddělený díl tělesa, který se nedotýká podložky ani jiného dílu (s tolerancí 0,05 mm). Tiskl by se ve vzduchu. Díl, který leží na stojícím dílu, je v pořádku.
 - **{{ui:printCheck.contact.title}}**: díl na podložce, jehož první vrstva je na jeho výšku velmi malá, například koule nebo kužel na špičce. Během tisku se může uvolnit. Upozornění přijde pod 0,5 mm² dosedací plochy, měřené 0,1 mm nad podložkou, na každý milimetr výšky: koule je vždy pod tím, krychle 10 mm má 10.
-- **{{ui:printCheck.overhang.title}}**: stejná čísla jako u **zobrazení převisů**, s úhlem, který je tam nastavený.
+- **{{ui:printCheck.overhang.title}}**: stejná čísla jako u **Zobrazit převisy**, s úhlem, který je tam nastavený.
 - **{{ui:printCheck.openMesh.title}}**: importovaná síť s otevřenými hranami nebo s hranami, které sdílejí tři a více ploch. Slicer pak musí hádat, kde je u takové sítě vnitřek.
 
 ![Miska, jejíž pravá stěna má jen 0,6 mm: Zkontrolovat tisk ji obarví červeně a uvede ji v okně.](shot:print-check)
 
-{{ui:printCheck.show}} u řádku tam přenese kameru; vybere díly ve vzduchu, díly s malou opěrou a otevřené sítě, a u převisů zapne **zobrazení převisů** a po zavření okna ho zase vypne (zapnuté ručně zůstane zapnuté). Tělesa, která se překrývají, se kontrolují sloučená, jak je sloučí slicer. Když model změníte, zatímco je okno otevřené, objeví se {{ui:printCheck.stale}}; klikněte na to nebo na {{ui:printCheck.checkAgain}}. [[Esc]] okno zavře. Na modelu se nic nezmění. AI dělá stejnou kontrolu přes `layerling_check_print`. Okno jen kontroluje, nic netiskne ani neukládá: k tisku model exportujte pro slicer pomocí {{ui:editor.export}} ve skupině {{ui:editor.group.file}}. {{ui:printCheck.openExport}} v okně kontrolu zavře a otevře export.
+{{ui:printCheck.show}} u řádku tam přenese kameru; vybere díly ve vzduchu, díly s malou opěrou a otevřené sítě, a u převisů zapne **Zobrazit převisy** a po zavření okna ho zase vypne (zapnuté ručně zůstane zapnuté). Tělesa, která se překrývají, se kontrolují sloučená, jak je sloučí slicer. Když model změníte, zatímco je okno otevřené, objeví se {{ui:printCheck.stale}}; klikněte na to nebo na {{ui:printCheck.checkAgain}}. [[Esc]] okno zavře. Na modelu se nic nezmění. AI dělá stejnou kontrolu přes `layerling_check_print`. Okno jen kontroluje, nic netiskne ani neukládá: k tisku model exportujte pro slicer pomocí {{ui:editor.export}} ve skupině {{ui:editor.group.file}}. {{ui:printCheck.openExport}} v okně kontrolu zavře a otevře export.
 
 ### Analýza tisku a zobrazení vrstev
 
