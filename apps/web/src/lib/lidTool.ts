@@ -3102,13 +3102,22 @@ export type FlipTopPlan = {
 };
 
 /**
+ * How deep the 45 degree seat under the flap's top reaches, in mm: FLIP_SEAT for ordinary gaps, and at least
+ * FLIP_SNAP wider than the gap across the 45 degree slope (`gap * sqrt(2)`) so the flap stays wider than the
+ * opening even above the catch cut and rests on the seat instead of falling through.
+ */
+function flipTopSeat(gap: number) {
+  return Math.max(FLIP_SEAT, gap * Math.SQRT2 + FLIP_SNAP);
+}
+
+/**
  * How a flip-top's flap and hinge lie for an opening `opening` mm across with the lid's `gap`, round its middle, in mm:
  * see `flipTopPlan`. The flap's back is far enough back that the plate's top behind the strip is clear of the round
  * opening, the slit under the strip clear of the opening at the plate's underside, and at least FLIP_MIN_BACK of the
  * radius behind the middle; how far everything cut out of the plate reaches grows with the opening.
  */
 function flipTopLayout(opening: number, gap: number) {
-  const radius = opening / 2 + FLIP_SEAT - gap;
+  const radius = opening / 2 + flipTopSeat(gap) - gap;
   const lean = (FLIP_HINGE_LENGTH - gap) / 2;
   const back = Math.max(radius + gap * Math.SQRT2 - FLIP_HINGE_LENGTH, opening / 2 + FLIP_BACK_MARGIN - lean - gap, FLIP_MIN_BACK * radius);
   const half = Math.sqrt(radius ** 2 - back ** 2);
@@ -3133,7 +3142,7 @@ function flipTopGap(options: Pick<LidOptions, "gap">) {
  */
 export function flipTopThickness(options: Pick<LidOptions, "gap">) {
   const gap = flipTopGap(options);
-  const needed = Math.max(FLIP_HINGE_THICKNESS + (FLIP_HINGE_LENGTH - gap) / 2, FLIP_SEAT + gap * Math.SQRT2 + gap + FLIP_SNAP, FLIP_GROOVE + FLIP_GROOVE_SKIN);
+  const needed = Math.max(FLIP_HINGE_THICKNESS + (FLIP_HINGE_LENGTH - gap) / 2, flipTopSeat(gap) + gap * Math.SQRT2 + gap + FLIP_SNAP, FLIP_GROOVE + FLIP_GROOVE_SKIN);
   return Math.ceil(needed * 10 - 1e-6) / 10;
 }
 
@@ -4449,8 +4458,9 @@ function flipTopSolids(runtime: ManifoldToplevel, plan: FlipTopPlan, options: Li
   };
   const box = (from: [number, number, number], to: [number, number, number]) =>
     keep(created, keep(created, runtime.Manifold.cube([to[0] - from[0], to[1] - from[1], to[2] - from[2]])).translate(from));
-  const shank = plan.radius - FLIP_SEAT;
-  const foot = high - FLIP_SEAT;
+  const seat = flipTopSeat(gap);
+  const shank = plan.radius - seat;
+  const foot = high - seat;
   const catchWidth = plan.catchWidth;
   const slope = gap * Math.SQRT2;
   const strip = FLIP_HINGE_THICKNESS;
@@ -4481,7 +4491,7 @@ function flipTopSolids(runtime: ManifoldToplevel, plan: FlipTopPlan, options: Li
   return {
     cut: keep(created, runtime.Manifold.union([roundRoom, catchRoom, slot])),
     flap,
-    strip: box([x - half, back - 1, high - strip], [x + half, back + FLIP_HINGE_LENGTH + 1, high]),
+    strip: box([x - half, Math.max(y, back - 1), high - strip], [x + half, back + FLIP_HINGE_LENGTH + 1, high]),
   };
 }
 

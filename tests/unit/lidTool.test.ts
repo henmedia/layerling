@@ -1431,8 +1431,8 @@ describe("a flip-top on a screw or bayonet cap", () => {
     // The strip's 0.4 and the V's 1.4 (half of 3 less the gap): 1.8 mm; with no gap the V is deeper.
     expect(flipTopThickness({ gap: 0.2 })).toBe(1.8);
     expect(flipTopThickness({ gap: 0 })).toBe(1.9);
-    // 0.6 of seat, the gap at 45 degrees and once more, and 0.2 of catch: 2.25, up to 2.3.
-    expect(flipTopThickness({ gap: 0.6 })).toBe(2.3);
+    // At gap 0.6 the seat deepens to gap*sqrt(2) + 0.2 (~1.05) so the flap still rests on it above the catch cut: 1.05 + 0.85 + 0.6 + 0.2 = 2.70.
+    expect(flipTopThickness({ gap: 0.6 })).toBe(2.7);
   });
 
   describe("where the flap and its hinge go", () => {
@@ -1482,7 +1482,7 @@ describe("a flip-top on a screw or bayonet cap", () => {
     it("refuses a plate thinner than the flap and its hinge need, saying how thick", () => {
       expect(flipTopPlan(options({ thickness: 1.7 }), [0, 0], opening())).toEqual({ error: { code: "flipTopThin", thickness: 1.8 } });
       expect("error" in flipTopPlan(options({ thickness: 1.8 }), [0, 0], opening())).toBe(false);
-      expect(flipTopPlan(options({ gap: 0.6 }), [0, 0], opening())).toEqual({ error: { code: "flipTopThin", thickness: 2.3 } });
+      expect(flipTopPlan(options({ gap: 0.6 }), [0, 0], opening())).toEqual({ error: { code: "flipTopThin", thickness: 2.7 } });
     });
   });
 });
