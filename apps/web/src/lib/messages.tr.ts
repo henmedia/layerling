@@ -3589,7 +3589,7 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "inspector.gearPairHelixMismatch": "Bu dişliler birbirine geçmez: dişleri yanlış yöne veya farklı açılara eğimlidir. Dış helisel ve çavuş dişliler zıt işaretli eşit açılar gerektirir; iç dişli ise pinyonuyla aynı açıyı gerektirir.",
   "inspector.gearPairPressureAngleMismatch": "Bu dişliler birbirine geçmez: kavrama açıları farklıdır. İkisine de aynı kavrama açısını verin.",
   "inspector.gearPairInternal": "İç dişli ve pinyon: birbirine geçmeleri için eksen mesafesi {distance}. Merkezleri şu an {current} uzakta.",
-  "inspector.gearPairInternalTeeth": "İç dişli ve pinyon düzgün biçimde birbirine geçmez: evolvent dişlerde pinyon en az 9 diş, iç dişli ise pinyondan en az 8 diş daha fazla gerektirir.",
+  "inspector.gearPairInternalTeeth": "İç dişli ve pinyon düzgün biçimde birbirine geçmez: bu diş sayısı ve kavrama açısında evolvent dişler birbirine sürter. Daha fazla diş, iç dişli ile pinyon arasında daha büyük bir fark veya daha büyük bir kavrama açısı kullanın.",
   "inspector.gearPairFit": "{module} modülle şimdi durdukları yerde birbirine geçerlerdi.",
   "inspector.gearPairFitApply": "İkisinin modülünü uydur",
   "inspector.gearPairFitHint": "İki dişliyi bu modüle göre boyutlandırır, böylece yerlerinde birbirine geçerler. Dişler, yükseklik ve orta delik aynı kalır.",

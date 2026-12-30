@@ -3671,7 +3671,7 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   "inspector.gearPairHelixMismatch": "Questi ingranaggi non ingranano: i denti sono inclinati nel verso sbagliato o con angoli diversi. Due ingranaggi elicoidali o a spina di pesce esterni richiedono angoli uguali di segno opposto; una corona interna richiede lo stesso angolo del suo pignone.",
   "inspector.gearPairPressureAngleMismatch": "Questi ingranaggi non ingranano: hanno angoli di pressione diversi. Imposta lo stesso angolo di pressione per entrambi.",
   "inspector.gearPairInternal": "Corona dentata e pignone: per ingranare, la distanza tra i centri deve essere {distance}. Attualmente i centri distano {current}.",
-  "inspector.gearPairInternalTeeth": "Corona dentata e pignone non ingranano in modo pulito: con denti a evolvente il pignone richiede almeno 9 denti e la corona almeno 8 denti in più del pignone.",
+  "inspector.gearPairInternalTeeth": "Corona dentata e pignone non ingranano in modo pulito: i denti a evolvente interferiscono con questo numero di denti e questo angolo di pressione. Usa più denti, una differenza maggiore tra corona e pignone oppure un angolo di pressione più grande.",
   "inspector.gearPairFit": "Con modulo {module} ingranerebbero dove si trovano ora.",
   "inspector.gearPairFitApply": "Adatta il modulo di entrambi",
   "inspector.gearPairFitHint": "Ridimensiona entrambi gli ingranaggi a questo modulo, così ingranano dove si trovano. Denti, altezza e foro centrale restano.",

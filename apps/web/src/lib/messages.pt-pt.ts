@@ -3589,7 +3589,7 @@ export const MESSAGES_PT_PT: Partial<Record<MessageKey, string>> = {
   "inspector.gearPairHelixMismatch": "Estas engrenagens não engrenam: os dentes estão inclinados no sentido errado ou com ângulos diferentes. Engrenagens helicoidais e de espinha exteriores precisam de ângulos iguais de sinal oposto; uma coroa interior precisa do mesmo ângulo que o pinhão.",
   "inspector.gearPairPressureAngleMismatch": "Estas engrenagens não engrenam: têm ângulos de pressão diferentes. Define o mesmo ângulo de pressão em ambas.",
   "inspector.gearPairInternal": "Coroa de dentado interior e pinhão: a distância entre centros deve ser de {distance} para engrenarem. Atualmente, os centros estão separados por {current}.",
-  "inspector.gearPairInternalTeeth": "A coroa de dentado interior e o pinhão não engrenam de forma limpa: com dentes evolventes o pinhão precisa de pelo menos 9 dentes e a coroa de pelo menos 8 dentes a mais do que o pinhão.",
+  "inspector.gearPairInternalTeeth": "A coroa de dentado interior e o pinhão não engrenam de forma limpa: os dentes evolventes interferem com este número de dentes e este ângulo de pressão. Usa mais dentes, uma diferença maior entre a coroa e o pinhão ou um ângulo de pressão maior.",
   "inspector.gearPairFit": "Um módulo de {module} permitiria que engrenassem nas posições atuais.",
   "inspector.gearPairFitApply": "Ajustar o módulo de ambas",
   "inspector.gearPairFitHint": "Redimensiona ambas as engrenagens para este módulo, de modo a engrenarem nas posições atuais. O número de dentes, a altura e o furo central mantêm-se.",

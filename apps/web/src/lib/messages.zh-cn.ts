@@ -3557,7 +3557,7 @@ export const MESSAGES_ZH_CN: Partial<Record<MessageKey, string>> = {
   "inspector.gearPairHelixMismatch": "这两个齿轮无法啮合：它们的齿斜向不对或螺旋角不同。外啮合斜齿轮和人字齿轮需要大小相等、符号相反的角度；内齿圈需要与小齿轮相同的角度。",
   "inspector.gearPairPressureAngleMismatch": "这两个齿轮无法啮合：它们的压力角不同。请将两者的压力角设为相同。",
   "inspector.gearPairInternal": "内齿圈与小齿轮：啮合所需的中心距为 {distance}。当前中心距为 {current}。",
-  "inspector.gearPairInternalTeeth": "内齿圈与小齿轮无法顺畅啮合：渐开线齿需要小齿轮至少 9 个齿，且齿圈至少比小齿轮多 8 个齿。",
+  "inspector.gearPairInternalTeeth": "内齿圈与小齿轮无法顺畅啮合：在此齿数和压力角下渐开线齿会发生干涉。请增加齿数、加大齿圈与小齿轮的齿数差，或增大压力角。",
   "inspector.gearPairFit": "将模数设为 {module} 可让它们按当前位置啮合。",
   "inspector.gearPairFitApply": "适配两者的模数",
   "inspector.gearPairFitHint": "将两个齿轮调整为此模数，使其按当前位置啮合。齿数、高度和中心孔保持不变。",

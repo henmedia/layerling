@@ -3882,7 +3882,7 @@ export const MESSAGES_CS: Record<MessageKey, string> & Partial<Record<PluralMess
   "inspector.gearPairHelixMismatch": "Tato ozubená kola nezabírají: jejich zuby mají špatný směr nebo jiný úhel sklonu. Vnější šikmá a šípová kola potřebují stejný úhel s opačným znaménkem, věnec stejný úhel jako pastorek.",
   "inspector.gearPairPressureAngleMismatch": "Tato ozubená kola do sebe nezapadají: mají různý úhel záběru. Nastavte oběma stejný úhel záběru.",
   "inspector.gearPairInternal": "Věnec a pastorek: pro záběr je třeba osová vzdálenost {distance}. Nyní jsou středy od sebe {current}.",
-  "inspector.gearPairInternalTeeth": "Věnec a pastorek nezabírají čistě: u evolventních zubů potřebuje pastorek alespoň 9 zubů a věnec alespoň o 8 zubů více než pastorek.",
+  "inspector.gearPairInternalTeeth": "Věnec a pastorek nezabírají čistě: při tomto počtu zubů a úhlu záběru do sebe evolventní zuby narážejí. Použijte více zubů, větší rozdíl mezi věncem a pastorkem nebo větší úhel záběru.",
   "inspector.gearPairFit": "S modulem {module} by do sebe zapadala tam, kde teď stojí.",
   "inspector.gearPairFitApply": "Upravit modul obou",
   "inspector.gearPairFitHint": "Změní velikost obou kol na tento modul, aby do sebe zapadala na svém místě. Zuby, výška a středový otvor zůstanou.",

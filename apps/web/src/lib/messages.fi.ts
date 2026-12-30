@@ -3589,7 +3589,7 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "inspector.gearPairHelixMismatch": "Nämä hammaspyörät eivät kytkeydy: hampaat ovat vinoon väärään suuntaan tai eri kulmassa. Ulkopuoliset vino- ja nuolihammaspyörät tarvitsevat yhtä suuret kulmat vastakkaisilla etumerkeillä; sisähammaspyörä tarvitsee saman kulman kuin pikkupyöränsä.",
   "inspector.gearPairPressureAngleMismatch": "Nämä hammaspyörät eivät sovi yhteen: niillä on eri ryntökulma. Anna molemmille sama ryntökulma.",
   "inspector.gearPairInternal": "Sisähammaspyörä ja pikkupyörä: tarvittava akseliväli kytkeytymiseen on {distance}. Keskipisteiden etäisyys on nyt {current}.",
-  "inspector.gearPairInternalTeeth": "Sisähammaspyörä ja pikkupyörä eivät kytkeydy puhtaasti: evolventtihampailla pikkupyörässä tarvitaan vähintään 9 hammasta ja sisähammaspyörässä vähintään 8 hammasta enemmän.",
+  "inspector.gearPairInternalTeeth": "Sisähammaspyörä ja pikkupyörä eivät kytkeydy puhtaasti: evolventtihampaat osuvat toisiinsa tällä hammasluvulla ja ryntökulmalla. Käytä enemmän hampaita, suurempaa eroa sisähammaspyörän ja pikkupyörän välillä tai suurempaa ryntökulmaa.",
   "inspector.gearPairFit": "Kun moduuli on {module}, ne kytkeytyvät nykyisillä paikoillaan.",
   "inspector.gearPairFitApply": "Sovita molempien moduuli",
   "inspector.gearPairFitHint": "Muuttaa molempien hammaspyörien koon tälle moduulille, jotta ne kytkeytyvät nykyisillä paikoillaan. Hampaiden määrä, korkeus ja keskireikä säilyvät.",

@@ -3605,7 +3605,7 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "inspector.gearPairHelixMismatch": "Diese Zahnräder greifen nicht ineinander: Ihre Zähne stehen falsch oder verschieden schräg. Außenverzahnte Schräg- und Pfeilzahnräder brauchen denselben Winkel mit umgekehrtem Vorzeichen, ein Hohlrad denselben Winkel wie sein Ritzel.",
   "inspector.gearPairPressureAngleMismatch": "Diese Zahnräder greifen nicht ineinander: Sie haben verschiedene Eingriffswinkel. Gib beiden denselben Eingriffswinkel.",
   "inspector.gearPairInternal": "Hohlrad und Ritzel: Achsabstand {distance}, damit sie ineinandergreifen. Die Mitten stehen gerade {current} auseinander.",
-  "inspector.gearPairInternalTeeth": "Hohlrad und Ritzel greifen nicht sauber ineinander: Bei Evolventenzähnen braucht das Ritzel mindestens 9 Zähne und das Hohlrad mindestens 8 Zähne mehr als das Ritzel.",
+  "inspector.gearPairInternalTeeth": "Hohlrad und Ritzel greifen nicht sauber ineinander: Bei dieser Zähnezahl und diesem Eingriffswinkel stoßen die Evolventenzähne aneinander. Nimm mehr Zähne, einen größeren Unterschied zwischen Hohlrad und Ritzel oder einen größeren Eingriffswinkel.",
   "inspector.gearPairFit": "Mit Modul {module} griffen sie dort ineinander, wo sie jetzt stehen.",
   "inspector.gearPairFitApply": "Modul beider anpassen",
   "inspector.gearPairFitHint": "Bringt beide Zahnräder auf diesen Modul, damit sie an ihrem Platz ineinandergreifen. Zähne, Höhe und Bohrung bleiben.",

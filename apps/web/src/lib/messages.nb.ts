@@ -3589,7 +3589,7 @@ export const MESSAGES_NB: Partial<Record<MessageKey, string>> = {
   "inspector.gearPairHelixMismatch": "Disse tannhjulene går ikke i inngrep: tennene heller feil vei eller i ulike vinkler. Utvendige skrå- og fiskebeinshjul må ha like vinkler med motsatt fortegn; en tannkrans må ha samme vinkel som pinjongen sin.",
   "inspector.gearPairPressureAngleMismatch": "Disse tannhjulene går ikke i inngrep: de har ulik inngrepsvinkel. Gi begge samme inngrepsvinkel.",
   "inspector.gearPairInternal": "Tannkrans og pinjong: senteravstand {distance} for at de skal gå i inngrep. Avstanden mellom sentrene er nå {current}.",
-  "inspector.gearPairInternalTeeth": "Tannkrans og pinjong går ikke rent i inngrep: med evolventtenner trenger pinjongen minst 9 tenner og tannkransen minst 8 tenner flere enn pinjongen.",
+  "inspector.gearPairInternalTeeth": "Tannkrans og pinjong går ikke rent i inngrep: evolventtennene støter sammen ved dette tanntallet og denne inngrepsvinkelen. Bruk flere tenner, større forskjell mellom tannkrans og pinjong, eller en større inngrepsvinkel.",
   "inspector.gearPairFit": "En modul på {module} ville fått dem til å gå i inngrep der de står nå.",
   "inspector.gearPairFitApply": "Tilpass modulen på begge",
   "inspector.gearPairFitHint": "Endrer størrelsen på begge tannhjulene til denne modulen, slik at de går i inngrep der de står. Tanntall, høyde og senterhull forblir uendret.",

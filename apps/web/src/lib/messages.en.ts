@@ -3606,7 +3606,7 @@ export const MESSAGES_EN = {
   "inspector.gearPairHelixMismatch": "These gears do not mesh: their teeth slant the wrong way or at different angles. External helical and herringbone gears need equal angles of opposite sign; a ring gear needs the same angle as its pinion.",
   "inspector.gearPairPressureAngleMismatch": "These gears do not mesh: they have different pressure angles. Give both the same pressure angle.",
   "inspector.gearPairInternal": "Ring gear and pinion: centre distance {distance} for them to mesh. Their centres are {current} apart now.",
-  "inspector.gearPairInternalTeeth": "Ring gear and pinion do not mesh cleanly: with involute teeth the pinion needs at least 9 teeth and the ring at least 8 teeth more than the pinion.",
+  "inspector.gearPairInternalTeeth": "Ring gear and pinion do not mesh cleanly: the involute teeth interfere at this tooth count and pressure angle. Use more teeth, a larger difference between ring and pinion, or a larger pressure angle.",
   "inspector.gearPairFit": "A module of {module} would let them mesh where they stand now.",
   "inspector.gearPairFitApply": "Fit module of both",
   "inspector.gearPairFitHint": "Resizes both gears to this module, so they mesh where they stand. Teeth, height and centre hole stay.",

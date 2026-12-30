@@ -3686,7 +3686,7 @@ export const MESSAGES_ES: Partial<Record<MessageKey, string>> = {
   "inspector.gearPairHelixMismatch": "Estos engranajes no engranan: sus dientes están inclinados al revés o con ángulos distintos. Dos engranajes helicoidales o en espiga exteriores necesitan el mismo ángulo con signo opuesto; una corona interior necesita el mismo ángulo que su piñón.",
   "inspector.gearPairPressureAngleMismatch": "Estos engranajes no engranan: tienen ángulos de presión distintos. Pon el mismo ángulo de presión en ambos.",
   "inspector.gearPairInternal": "Corona interior y piñón: distancia entre centros de {distance} para que engranen. Ahora sus centros están a {current}.",
-  "inspector.gearPairInternalTeeth": "La corona interior y el piñón no engranan limpiamente: con dientes de evolvente el piñón necesita al menos 9 dientes y la corona al menos 8 dientes más que el piñón.",
+  "inspector.gearPairInternalTeeth": "La corona interior y el piñón no engranan limpiamente: los dientes de evolvente interfieren con este número de dientes y ángulo de presión. Usa más dientes, una diferencia mayor entre la corona y el piñón o un ángulo de presión mayor.",
   "inspector.gearPairFit": "Con un módulo de {module} engranarían donde están ahora.",
   "inspector.gearPairFitApply": "Ajustar el módulo de ambos",
   "inspector.gearPairFitHint": "Cambia el tamaño de los dos engranajes a este módulo para que engranen donde están. Los dientes, la altura y el orificio central se mantienen.",
