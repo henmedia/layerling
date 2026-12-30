@@ -218,13 +218,32 @@ function SplitFaceOffsetField({ value, unit, workspace, step, disabled, onCommit
 }) {
   const formatted = formatMeasurementNumber(value, workspace.accuracy, step);
   const [editing, setEditing] = useState(false);
-  const [draft, setDraft] = useState(formatted);
+  const [draft, setDraftState] = useState(formatted);
+  const draftRef = useRef(draft);
+  const setDraft = (next: string) => {
+    draftRef.current = next;
+    setDraftState(next);
+  };
   const cancelledRef = useRef(false);
   const editedRef = useRef(false);
+  const unitKey = `${workspace.units}|${workspace.scale}|${workspace.inchFormat ?? ""}`;
+  const prevUnitRef = useRef({ key: unitKey, workspace });
   useEffect(() => {
-    if (!editing || !editedRef.current) setDraft(formatted);
-  }, [formatted, editing]);
+    const prevUnit = prevUnitRef.current;
+    const unitChanged = prevUnit.key !== unitKey;
+    prevUnitRef.current = { key: unitKey, workspace };
+    if (!editing || !editedRef.current) {
+      setDraft(formatted);
+    } else if (unitChanged) {
+      const parsed = parseLengthInput(draftRef.current, prevUnit.workspace);
+      if (Number.isFinite(parsed)) {
+        const mm = displayToMillimeters(parsed, prevUnit.workspace);
+        setDraft(formatMeasurementNumber(millimetersToDisplay(mm, workspace), workspace.accuracy, step));
+      }
+    }
+  }, [formatted, editing, step, unitKey, workspace]);
   const commit = () => {
+    const currentDraft = draftRef.current;
     if (cancelledRef.current) {
       cancelledRef.current = false;
       editedRef.current = false;
@@ -236,7 +255,7 @@ function SplitFaceOffsetField({ value, unit, workspace, step, disabled, onCommit
       return;
     }
     editedRef.current = false;
-    const parsed = parseLengthInput(draft, workspace);
+    const parsed = parseLengthInput(currentDraft, workspace);
     if (Number.isFinite(parsed)) onCommit(parsed);
     setEditing(false);
   };
@@ -459,9 +478,22 @@ export function SplitPanel({
   const positionInputRef = useRef<HTMLInputElement>(null);
   const positionWheelShownRef = useRef<string | null>(null);
   const positionEditedRef = useRef(false);
+  const positionUnitKey = `${workspace.units}|${workspace.scale}|${workspace.inchFormat ?? ""}`;
+  const prevPositionUnitRef = useRef({ key: positionUnitKey, workspace });
   useEffect(() => {
-    if (!positionEditing || !positionEditedRef.current) setPositionDraft(formattedPosition);
-  }, [formattedPosition, positionEditing]);
+    const prevUnit = prevPositionUnitRef.current;
+    const unitChanged = prevUnit.key !== positionUnitKey;
+    prevPositionUnitRef.current = { key: positionUnitKey, workspace };
+    if (!positionEditing || !positionEditedRef.current) {
+      setPositionDraft(formattedPosition);
+    } else if (unitChanged) {
+      const parsed = parseLengthInput(positionDraftRef.current, prevUnit.workspace);
+      if (Number.isFinite(parsed)) {
+        const mm = displayToMillimeters(parsed, prevUnit.workspace);
+        setPositionDraft(formatMeasurementNumber(millimetersToDisplay(mm, workspace), workspace.accuracy, displayStep));
+      }
+    }
+  }, [displayStep, formattedPosition, positionEditing, positionUnitKey, workspace]);
   useWheelField(positionInputRef, positionEditing && !busy, ({ direction, keys }) => {
     const parsed = parseLengthInput(positionDraftRef.current, workspace);
     const current = Number.isFinite(parsed) ? parsed : displayPosition;

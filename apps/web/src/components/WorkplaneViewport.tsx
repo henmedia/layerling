@@ -3273,6 +3273,31 @@ export function WorkplaneViewport({
     sectionOffsetEditedRef.current = false;
     handleSectionOffsetChange(sign * displayToMillimeters(next, display));
   });
+  const sectionUnitKey = `${workspace.units}|${workspace.scale}|${workspace.inchFormat ?? ""}`;
+  const prevSectionUnitRef = useRef({ key: sectionUnitKey, workspace });
+  useEffect(() => {
+    const prevUnit = prevSectionUnitRef.current;
+    const unitChanged = prevUnit.key !== sectionUnitKey;
+    prevSectionUnitRef.current = { key: sectionUnitKey, workspace };
+    if (!unitChanged || sectionOffsetDraftRef.current === null) return;
+    const sign = sectionSettingsRef.current.axis === "z" ? -1 : 1;
+    const wheelShown = sectionWheelShownRef.current;
+    if (!sectionOffsetEditedRef.current || (wheelShown !== null && sectionOffsetDraftRef.current === wheelShown)) {
+      const nextShown = String(Math.round(millimetersToDisplay(sign * sectionSettingsRef.current.offset, workspace) * 1000) / 1000 || 0);
+      sectionWheelShownRef.current = null;
+      sectionOffsetDraftRef.current = nextShown;
+      setSectionOffsetDraft(nextShown);
+    } else {
+      const parsed = parseLengthInput(sectionOffsetDraftRef.current, prevUnit.workspace);
+      if (Number.isFinite(parsed)) {
+        const mm = displayToMillimeters(parsed, prevUnit.workspace);
+        const nextShown = String(Math.round(millimetersToDisplay(mm, workspace) * 1000) / 1000 || 0);
+        sectionWheelShownRef.current = null;
+        sectionOffsetDraftRef.current = nextShown;
+        setSectionOffsetDraft(nextShown);
+      }
+    }
+  }, [sectionUnitKey, workspace]);
   const sectionFineDraggingRef = useRef(false);
   const sectionFineCleanupRef = useRef<(() => void) | null>(null);
   useEffect(() => () => { sectionFineCleanupRef.current?.(); sectionFineCleanupRef.current = null; }, []);
