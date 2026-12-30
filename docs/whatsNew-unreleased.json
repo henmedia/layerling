@@ -1,6 +1,21 @@
 [
   {
     "title": {
+      "en": "Ungroup works on sketches too",
+      "de": "Gruppierung aufheben geht auch bei Skizzen",
+      "da": "Opdel gruppe virker også på skitser"
+    },
+    "body": {
+      "en": "Several outlines drawn in one sketch become one body. Ungroup now takes it apart: every outline becomes a body of its own, with its own sketch.\n\nUse the button, the right-click menu or Ctrl+Shift+G. Undo joins them again.",
+      "de": "Mehrere Umrisse in einer Skizze werden zu einem Körper. „Gruppierung aufheben“ trennt ihn jetzt: Aus jedem Umriss wird ein eigener Körper mit eigener Skizze.\n\nDas geht mit dem Knopf, per Rechtsklick oder mit Strg+Umschalt+G. Rückgängig fügt sie wieder zusammen.",
+      "da": "Flere omrids i én skitse bliver til ét legeme. Opdel gruppe skiller det nu ad: Hvert omrids bliver til et legeme for sig med sin egen skitse.\n\nBrug knappen, højrekliksmenuen eller Ctrl+Shift+G. Fortryd samler dem igen."
+    },
+    "guide": {
+      "section": "sketchToBody"
+    }
+  },
+  {
+    "title": {
       "en": "New shape: lattice tower",
       "de": "Neue Form: Gittermast",
       "da": "Ny form: gittermast"
