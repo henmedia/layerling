@@ -653,7 +653,7 @@ export function EdgeModifierPanel({
 
       {kind === "fillet" && filletShapeOptions.length > 1 ? (
         <div className="edge-modifier-field shell-openings fillet-shape-group" role="radiogroup" aria-label={t("edge.shape")}>
-          <span>{t("edge.shape")}</span>
+          <span {...settingHintProps(t("edge.shape"), activeFilletOption?.hint, activeFilletOption?.picture)}>{t("edge.shape")}</span>
           <div className="shell-opening-options fillet-shape-options">
             {filletShapeOptions.map((option, index) => {
               const checked = option.id === currentFilletShape;
@@ -692,6 +692,7 @@ export function EdgeModifierPanel({
 
       {moulding ? null : <EdgeModifierSlider
         label={kind === "fillet" ? t(variable ? "edge.radiusStart" : uneven ? "edge.unevenFace" : "edge.radius") : t("edge.distance")}
+        hint={kind === "fillet" ? t(variable ? "edge.radiusStartHint" : uneven ? "edge.unevenFaceHint" : "edge.radiusHint") : t("edge.distanceHint")}
         value={outwardOn ? -amount : amount}
         min={outwardAvailable ? -amountMax : amountMin}
         max={amountMax}
@@ -711,6 +712,7 @@ export function EdgeModifierPanel({
         <>
           <EdgeModifierSlider
             label={t("edge.radiusEnd")}
+            hint={t("edge.radiusEndHint")}
             value={endAmount ?? amount}
             min={amountMin}
             max={amountMax}
@@ -732,6 +734,7 @@ export function EdgeModifierPanel({
         <>
           <EdgeModifierSlider
             label={t("edge.unevenSides")}
+            hint={t("edge.unevenSidesHint")}
             value={sideAmount ?? amount}
             min={amountMin}
             max={amountMax}
@@ -748,7 +751,7 @@ export function EdgeModifierPanel({
         </>
       ) : null}
 
-      {kind === "chamfer" || kind === "chamfillet" ? <EdgeModifierSlider label={t("edge.angle")} value={chamferAngle} min={kind === "chamfillet" ? 15 : 5} max={kind === "chamfillet" ? 75 : 85} step={1} decimals={2} unit="°" workspace={workspace} disabled={!prepared} onChange={onChamferAngleChange} /> : null}
+      {kind === "chamfer" || kind === "chamfillet" ? <EdgeModifierSlider label={t("edge.angle")} hint={t("edge.angleHint")} value={chamferAngle} min={kind === "chamfillet" ? 15 : 5} max={kind === "chamfillet" ? 75 : 85} step={1} decimals={2} unit="°" workspace={workspace} disabled={!prepared} onChange={onChamferAngleChange} /> : null}
 
       {plateOverhang && !outwardOn && !moulding ? (
         // A rounded edge on the plate begins level with it, so its first layers hang in the air: say it here, where

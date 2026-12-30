@@ -78,7 +78,7 @@ export function FaceToolPanel({
       ) : null}
 
       <div className="edge-modifier-field shell-openings" role="radiogroup" aria-label={t("faceTool.direction")}>
-        <span>{t("faceTool.direction")}</span>
+        <span {...settingHintProps(t("faceTool.direction"), t("faceTool.directionHint"))}>{t("faceTool.direction")}</span>
         <div className="shell-opening-options">
           {DIRECTIONS.map((option) => (
             <button
@@ -97,6 +97,7 @@ export function FaceToolPanel({
 
       <EdgeModifierSlider
         label={t("faceTool.inset")}
+        hint={t("faceTool.insetHint")}
         value={settings.inset}
         min={0}
         max={FACE_TOOL_MAX_INSET / 2}
@@ -107,6 +108,7 @@ export function FaceToolPanel({
       />
       <EdgeModifierSlider
         label={t("faceTool.radius")}
+        hint={t("faceTool.radiusHint")}
         value={settings.radius}
         min={0}
         max={FACE_TOOL_MAX_RADIUS / 2}
@@ -117,6 +119,7 @@ export function FaceToolPanel({
       />
       <EdgeModifierSlider
         label={t("faceTool.depth")}
+        hint={t("faceTool.depthHint")}
         value={settings.depth}
         min={FACE_TOOL_MIN_DEPTH}
         max={maxDepth}

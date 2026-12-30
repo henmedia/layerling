@@ -240,7 +240,7 @@ function SplitFaceOffsetField({ value, unit, workspace, step, disabled, onCommit
   };
   return (
     <span className="split-position-face">
-      <strong title={t("split.fromFaceHint")}>{t("split.fromFace")}</strong>
+      <strong title={t("split.fromFaceHint")} {...settingHintProps(t("split.fromFace"), t("split.fromFaceHint"))}>{t("split.fromFace")}</strong>
       <span className="split-position-value">
         <input
           type="text"
@@ -506,7 +506,7 @@ export function SplitPanel({
       </div>
 
       <fieldset className="split-axis-control split-mode-control" disabled={busy}>
-        <legend>{t("split.mode")}</legend>
+        <legend {...settingHintProps(t("split.mode"), t((SPLIT_MODES.find((entry) => entry.mode === mode) ?? SPLIT_MODES[0]).hint))}>{t("split.mode")}</legend>
         <div>
           {SPLIT_MODES.map((entry) => (
             <button
@@ -515,6 +515,7 @@ export function SplitPanel({
               aria-pressed={mode === entry.mode}
               key={entry.mode}
               title={t(entry.hint)}
+              {...settingHintProps(t(entry.label), t(entry.hint))}
               onClick={() => onModeChange(entry.mode)}
             >
               {t(entry.label)}
@@ -547,7 +548,7 @@ export function SplitPanel({
         />
       ) : (<>
       <fieldset className="split-axis-control" disabled={busy}>
-        <legend>{t("split.orientation")}</legend>
+        <legend {...settingHintProps(t("split.orientation"), t("split.orientationHint"))}>{t("split.orientation")}</legend>
         <div>
           {SPLIT_AXIS_DISPLAY_ORDER.map((candidate) => (
             <button
@@ -566,10 +567,10 @@ export function SplitPanel({
       {/* On the plate's own workplane the row did what X, Y and Z do (Discussion #2428): shown only for a workplane of one's own. */}
       {workplaneAlignable ? (
         <fieldset className="split-axis-control split-workplane-control" disabled={busy}>
-          <legend>{t("split.workplane")}</legend>
+          <legend {...settingHintProps(t("split.workplane"), t("split.workplaneHint"))}>{t("split.workplane")}</legend>
           <div>
             {SPLIT_WORKPLANE_DIRECTIONS.map(({ direction, label, hint }) => (
-              <button type="button" key={direction} title={t(hint)} onClick={() => onAlignToWorkplane(direction)}>
+              <button type="button" key={direction} title={t(hint)} {...settingHintProps(t(label), t(hint))} onClick={() => onAlignToWorkplane(direction)}>
                 {t(label)}
               </button>
             ))}
@@ -579,7 +580,7 @@ export function SplitPanel({
 
       <div className="split-position-control">
         <span>
-          <strong>{t("split.position")}</strong>
+          <strong {...settingHintProps(t("split.position"), t("split.positionHint"))}>{t("split.position")}</strong>
           <span className="split-position-value">
             <input
               ref={positionInputRef}
@@ -681,7 +682,7 @@ export function SplitPanel({
       {byColor ? (<>
         <label className="edge-modifier-check" title={t("split.colorFitHint")}>
           <input type="checkbox" checked={colorFit} disabled={busy} onChange={(event) => onColorFitChange(event.currentTarget.checked)} />
-          <span>{t("split.colorFit")}</span>
+          <span {...settingHintProps(t("split.colorFit"), t("split.colorFitHint"))}>{t("split.colorFit")}</span>
         </label>
         {colorFit && fitBed ? (
           <SplitFitSection
@@ -702,6 +703,7 @@ export function SplitPanel({
       {mode === "split" ? (<>
         <EdgeModifierSlider
           label={t("split.pieces")}
+          hint={t("split.piecesHint")}
           value={pieces}
           min={2}
           max={MAX_SPLIT_PIECES}
@@ -740,7 +742,7 @@ export function SplitPanel({
         </button>
         {/* What fills the length (Discussions #2493, #2494): the cut drawn out, the pattern repeated, or a stretch replaced. */}
         <fieldset className="split-axis-control split-stretch-fill" disabled={busy}>
-          <legend>{t("split.fill")}</legend>
+          <legend {...settingHintProps(t("split.fill"), t((STRETCH_FILLS.find((entry) => entry.fill === stretchFill) ?? STRETCH_FILLS[0]).hint))}>{t("split.fill")}</legend>
           <div>
             {STRETCH_FILLS.map((entry) => (
               <button
@@ -749,6 +751,7 @@ export function SplitPanel({
                 aria-pressed={stretchFill === entry.fill}
                 key={entry.fill}
                 title={t(entry.hint)}
+                {...settingHintProps(t(entry.label), t(entry.hint))}
                 onClick={() => onStretchFillChange(entry.fill)}
               >
                 {t(entry.label)}
@@ -758,6 +761,7 @@ export function SplitPanel({
         </fieldset>
         <EdgeModifierSlider
           label={t(stretchFill === "replace" ? "split.replaceLength" : "split.stretchLength")}
+          hint={t(stretchFill === "pattern" ? "split.fillPatternHelp" : stretchFill === "replace" ? "split.fillReplaceHelp" : "split.stretchHelp")}
           value={stretch}
           min={stretchFill === "cut" ? -STRETCH_SLIDER_LIMIT : 0}
           max={STRETCH_SLIDER_LIMIT}
@@ -771,6 +775,7 @@ export function SplitPanel({
         {stretchFill === "pattern" ? (
           <EdgeModifierSlider
             label={t("split.patternPeriod")}
+            hint={t("split.fillPatternHelp")}
             value={stretchPeriod}
             min={0}
             max={PATTERN_PERIOD_MAX}
@@ -786,21 +791,25 @@ export function SplitPanel({
         <p className="split-panel-help">{t(stretchFill === "pattern" ? "split.fillPatternHelp" : stretchFill === "replace" ? "split.fillReplaceHelp" : "split.stretchHelp")}</p>
       </>) : byColor && !colorFit ? null : (<>
       <fieldset className="split-axis-control split-connector-control" disabled={busy}>
-        <legend>{t("split.connectors")}</legend>
+        <legend {...settingHintProps(t("split.connectors"), t(`split.connectors.${connectors.kind}Hint`))}>{t("split.connectors")}</legend>
         <div>
-          {SPLIT_CONNECTOR_KINDS.map((kind) => (
-            <button
-              type="button"
-              className={connectors.kind === kind ? "active" : ""}
-              aria-pressed={connectors.kind === kind}
-              key={kind}
-              title={t(fitCrossed && splitFitConnectorNeedsOneDirection(kind) ? (kind === "teeth" ? "split.fitOneDirectionTeeth" : "split.fitOneDirection") : `split.connectors.${kind}Hint`)}
-              disabled={fitCrossed && splitFitConnectorNeedsOneDirection(kind)}
-              onClick={() => onConnectorsChange({ kind })}
-            >
-              {t(`split.connectors.${kind}`)}
-            </button>
-          ))}
+          {SPLIT_CONNECTOR_KINDS.map((kind) => {
+            const connectorHint = t(fitCrossed && splitFitConnectorNeedsOneDirection(kind) ? (kind === "teeth" ? "split.fitOneDirectionTeeth" : "split.fitOneDirection") : `split.connectors.${kind}Hint`);
+            return (
+              <button
+                type="button"
+                className={connectors.kind === kind ? "active" : ""}
+                aria-pressed={connectors.kind === kind}
+                key={kind}
+                title={connectorHint}
+                {...settingHintProps(t(`split.connectors.${kind}`), connectorHint)}
+                disabled={fitCrossed && splitFitConnectorNeedsOneDirection(kind)}
+                onClick={() => onConnectorsChange({ kind })}
+              >
+                {t(`split.connectors.${kind}`)}
+              </button>
+            );
+          })}
         </div>
       </fieldset>
       {connectors.kind === "none" ? null : (<>
@@ -809,6 +818,7 @@ export function SplitPanel({
         {connectors.kind === "lip" ? null : (
           <EdgeModifierSlider
             label={t("split.connectorCount")}
+            hint={t("split.connectorCountHint")}
             value={connectors.count}
             min={0}
             max={MAX_CONNECTOR_COUNT}
@@ -845,6 +855,7 @@ export function SplitPanel({
         {connectors.kind === "lip" ? (<>
           <EdgeModifierSlider
             label={t("split.lipDepth")}
+            hint={t("split.lipDepthHint")}
             value={connectors.depth}
             min={MIN_CONNECTOR_DEPTH}
             max={MAX_CONNECTOR_DEPTH}
@@ -856,6 +867,7 @@ export function SplitPanel({
           />
           <EdgeModifierSlider
             label={t("split.lipWidth")}
+            hint={t("split.lipWidthAuto")}
             value={connectors.lipWidth}
             min={0}
             max={MAX_LIP_WIDTH}
@@ -870,6 +882,7 @@ export function SplitPanel({
         </>) : connectors.kind === "dovetail" ? (<>
           <EdgeModifierSlider
             label={t("split.dovetailWidth")}
+            hint={t("split.dovetailWidthHint")}
             value={connectors.dovetailWidth}
             min={MIN_DOVETAIL_WIDTH}
             max={MAX_DOVETAIL_WIDTH}
@@ -881,6 +894,7 @@ export function SplitPanel({
           />
           <EdgeModifierSlider
             label={t("split.dovetailDepth")}
+            hint={t("split.dovetailDepthHint")}
             value={connectors.dovetailDepth}
             min={MIN_DOVETAIL_DEPTH}
             max={MAX_DOVETAIL_DEPTH}
@@ -892,6 +906,7 @@ export function SplitPanel({
           />
           <EdgeModifierSlider
             label={t("split.dovetailAngle")}
+            hint={t("split.dovetailAngleHint")}
             value={connectors.dovetailAngle}
             min={MIN_DOVETAIL_ANGLE}
             max={MAX_DOVETAIL_ANGLE}
@@ -922,7 +937,7 @@ export function SplitPanel({
           />
           {connectors.dovetailStop > 0 ? (
             <label className="edge-modifier-field">
-              <span>{t("split.dovetailStopEnd")}</span>
+              <span {...settingHintProps(t("split.dovetailStopEnd"), t("split.dovetailStopEndHint"))}>{t("split.dovetailStopEnd")}</span>
               <select
                 aria-label={t("split.dovetailStopEnd")}
                 value={connectors.dovetailStopEnd}
@@ -943,6 +958,7 @@ export function SplitPanel({
           {connectors.dovetailAutoTurn ? null : (
             <EdgeModifierSlider
               label={t("split.dovetailTurn")}
+              hint={t("split.dovetailTurnHint")}
               value={connectors.dovetailTurn}
               min={-MAX_DOVETAIL_TURN}
               max={MAX_DOVETAIL_TURN}
@@ -955,7 +971,7 @@ export function SplitPanel({
           )}
         </>) : connectors.kind === "teeth" ? (<>
           <label className="edge-modifier-field">
-            <span>{t("split.teethShape")}</span>
+            <span {...settingHintProps(t("split.teethShape"), t("split.teethShapeHint"))}>{t("split.teethShape")}</span>
             <select
               aria-label={t("split.teethShape")}
               value={connectors.teethShape}
@@ -968,6 +984,7 @@ export function SplitPanel({
           </label>
           <EdgeModifierSlider
             label={t("split.teethDepth")}
+            hint={t("split.teethDepthHint")}
             value={connectors.teethDepth}
             min={MIN_TEETH_DEPTH}
             max={MAX_TEETH_DEPTH}
@@ -979,6 +996,7 @@ export function SplitPanel({
           />
           <EdgeModifierSlider
             label={t("split.teethTurn")}
+            hint={t("split.teethTurnHint")}
             value={connectors.teethTurn}
             min={-MAX_DOVETAIL_TURN}
             max={MAX_DOVETAIL_TURN}
@@ -990,6 +1008,7 @@ export function SplitPanel({
           />
           <EdgeModifierSlider
             label={t("split.teethEdge")}
+            hint={t("split.teethEdgeHint")}
             value={connectors.teethEdge}
             min={0}
             max={MAX_TEETH_EDGE}
@@ -1001,7 +1020,7 @@ export function SplitPanel({
           />
         </>) : connectors.kind === "magnets" ? (<>
           <label className="edge-modifier-field">
-            <span>{t("magnetPocket.size")}</span>
+            <span {...settingHintProps(t("magnetPocket.size"), t("magnetPocket.sizeHint"))}>{t("magnetPocket.size")}</span>
             <select
               aria-label={t("magnetPocket.size")}
               value={magnetSizeId({ diameter: connectors.magnetDiameter, height: connectors.magnetHeight })}
@@ -1039,12 +1058,13 @@ export function SplitPanel({
           />
           <label className="edge-modifier-check" title={t("magnetPocket.wellHint")}>
             <input type="checkbox" checked={connectors.magnetWell} disabled={busy} onChange={(event) => onConnectorsChange({ magnetWell: event.currentTarget.checked })} />
-            <span>{t("magnetPocket.well")}</span>
+            <span {...settingHintProps(t("magnetPocket.well"), t("magnetPocket.wellHint"))}>{t("magnetPocket.well")}</span>
           </label>
           <span className="shell-openings-summary">{magnetPocketSummary(splitMagnetPocket(connectors), workspace)}</span>
         </>) : connectors.kind === "snaps" ? (<>
           <EdgeModifierSlider
             label={t("split.snapDepth")}
+            hint={t("split.snapDepthHint")}
             value={connectors.snapDepth}
             min={MIN_SNAP_DEPTH}
             max={MAX_SNAP_DEPTH}
@@ -1056,6 +1076,7 @@ export function SplitPanel({
           />
           <EdgeModifierSlider
             label={t("split.snapThickness")}
+            hint={t("split.snapThicknessHint")}
             value={connectors.snapThickness}
             min={MIN_SNAP_THICKNESS}
             max={MAX_SNAP_THICKNESS}
@@ -1067,6 +1088,7 @@ export function SplitPanel({
           />
           <EdgeModifierSlider
             label={t("split.snapHold")}
+            hint={t("split.snapHoldHint")}
             value={connectors.snapHold}
             min={MIN_SNAP_HOLD}
             max={MAX_SNAP_HOLD}
@@ -1088,7 +1110,7 @@ export function SplitPanel({
             // Pieces of filament as the dowels, for a plate too thin for a printed one (Discussion #1986).
             <label className="edge-modifier-check" title={t("split.dowelFilamentHint")}>
               <input type="checkbox" checked={connectors.dowelFilament} disabled={busy} onChange={(event) => onConnectorsChange({ dowelFilament: event.currentTarget.checked })} />
-              <span>{t("split.dowelFilament")}</span>
+              <span {...settingHintProps(t("split.dowelFilament"), t("split.dowelFilamentHint"))}>{t("split.dowelFilament")}</span>
             </label>
           ) : null}
           {filamentDowels(connectors) ? null : (
@@ -1106,6 +1128,7 @@ export function SplitPanel({
           )}
           <EdgeModifierSlider
             label={t("split.connectorDepth")}
+            hint={t("split.connectorDepthHint")}
             value={connectors.depth}
             min={MIN_CONNECTOR_DEPTH}
             max={MAX_CONNECTOR_DEPTH}
@@ -1121,12 +1144,14 @@ export function SplitPanel({
             // For a printer whose bed moves, where the standing dowels wobble loose (breakawayBase.ts).
             <label className="edge-modifier-check" title={t("split.dowelBaseHint")}>
               <input type="checkbox" checked={connectors.dowelBase} disabled={busy} onChange={(event) => onConnectorsChange({ dowelBase: event.currentTarget.checked })} />
-              <span>{t("split.dowelBase")}</span>
+              <span {...settingHintProps(t("split.dowelBase"), t("split.dowelBaseHint"))}>{t("split.dowelBase")}</span>
             </label>
           ) : null}
         </>)}
         <EdgeModifierSlider
           label={t("split.connectorClearance")}
+          hint={t("split.connectorClearanceHint")}
+          picture="clearance"
           value={connectors.clearance}
           min={0}
           max={MAX_CONNECTOR_CLEARANCE}
@@ -1154,7 +1179,7 @@ export function SplitPanel({
       <div className="edge-modifier-check" title={t("split.seeThroughHint")}>
         <label className="split-see-through">
           <input type="checkbox" checked={seeThrough} onChange={(event) => onSeeThroughChange(event.currentTarget.checked)} />
-          <span>{t("split.seeThrough")}</span>
+          <span {...settingHintProps(t("split.seeThrough"), t("split.seeThroughHint"))}>{t("split.seeThrough")}</span>
         </label>
       </div>
       {error ? <div className="split-panel-error" role="alert">{error}</div> : null}
@@ -1199,7 +1224,7 @@ function SplitColorSection({ colors, refusal, depth, workspace, busy, onDepthCha
           {colors.length > MAX_COLOR_SPLIT_COLORS ? <span>{t("split.colorsTooMany", { max: MAX_COLOR_SPLIT_COLORS })}</span> : null}
         </>) : null}
       </div>
-      <EdgeModifierSlider label={t("split.colorDepth")} value={depth} min={0} max={COLOR_SPLIT_DEPTH_MAX} step={0.5} coarse={{ step: 1, max: 50 }} workspace={workspace} length disabled={busy} onChange={(value) => onDepthChange(Math.max(0, Math.min(COLOR_SPLIT_DEPTH_MAX, value)))} />
+      <EdgeModifierSlider label={t("split.colorDepth")} hint={t(depth > 0 ? "split.colorDepthHelp" : "split.colorDepthAutoHelp")} value={depth} min={0} max={COLOR_SPLIT_DEPTH_MAX} step={0.5} coarse={{ step: 1, max: 50 }} workspace={workspace} length disabled={busy} onChange={(value) => onDepthChange(Math.max(0, Math.min(COLOR_SPLIT_DEPTH_MAX, value)))} />
       <p className="split-panel-help">{t(depth > 0 ? "split.colorDepthHelp" : "split.colorDepthAutoHelp")}</p>
     </div>
   );
@@ -1233,8 +1258,8 @@ function SplitFitSection({ bed, source, margin, plan, overhang, refusal, workspa
       {bed.round ? null : (
         <EdgeModifierSlider label={t("split.fitDepth")} value={bed.depth} min={SPLIT_FIT_BED_MIN} max={SPLIT_FIT_BED_MAX} step={1} workspace={workspace} length disabled={busy} onChange={(value) => onBedChange({ depth: value })} />
       )}
-      <EdgeModifierSlider label={t("split.fitHeight")} value={bed.height} min={0} max={SPLIT_FIT_BED_MAX} step={1} workspace={workspace} length disabled={busy} onChange={(value) => onBedChange({ height: value })} />
-      <EdgeModifierSlider label={t("split.fitMargin")} value={margin} min={0} max={SPLIT_FIT_MARGIN_MAX} step={0.5} workspace={workspace} length disabled={busy} onChange={onMarginChange} />
+      <EdgeModifierSlider label={t("split.fitHeight")} hint={t("split.fitHeightHint")} value={bed.height} min={0} max={SPLIT_FIT_BED_MAX} step={1} workspace={workspace} length disabled={busy} onChange={(value) => onBedChange({ height: value })} />
+      <EdgeModifierSlider label={t("split.fitMargin")} hint={t("split.fitHelp")} value={margin} min={0} max={SPLIT_FIT_MARGIN_MAX} step={0.5} workspace={workspace} length disabled={busy} onChange={onMarginChange} />
       <div className="split-connector-summary split-fit-summary" role="status">
         {ready ? (
           <span>{t("split.fitPlan", {
@@ -1308,7 +1333,7 @@ function SplitRotationControl({
   return (
     <div className="split-position-control split-rotation-control">
       <span>
-        <strong>{t("split.rotation", { axis: axisLabel })}</strong>
+        <strong {...settingHintProps(t("split.rotation", { axis: axisLabel }), t("split.rotationHint"))}>{t("split.rotation", { axis: axisLabel })}</strong>
         <span className="split-position-value">
           <input
             ref={inputRef}

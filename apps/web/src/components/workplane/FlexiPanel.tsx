@@ -6,6 +6,7 @@ import { Check, LoaderCircle, X } from "lucide-react";
 import { EdgeModifierSlider } from "@/components/workplane/EdgeModifierPanel";
 import { MAX_FLEXI_CLEARANCE, MAX_FLEXI_FOLD, MAX_FLEXI_JOINTS, MAX_FLEXI_SWING, MIN_FLEXI_CLEARANCE, MIN_FLEXI_SWING, type FlexiBend } from "@/lib/flexiJoints";
 import { t } from "@/lib/i18n";
+import { settingHintProps } from "@/lib/settingHelpCard";
 import { useLanguage } from "@/lib/useLanguage";
 import type { WorkplaneWorkspaceSettings } from "@/types/layerling";
 
@@ -77,7 +78,7 @@ export function FlexiPanel({
       </div>
 
       <div className="edge-modifier-field shell-openings" role="radiogroup" aria-label={t("flexi.axis")}>
-        <span>{t("flexi.axis")}</span>
+        <span {...settingHintProps(t("flexi.axis"), t("flexi.axisHint"))}>{t("flexi.axis")}</span>
         <div className="shell-opening-options">
           {AXES.map((option) => (
             <button
@@ -96,7 +97,7 @@ export function FlexiPanel({
       </div>
 
       <div className="edge-modifier-field shell-openings" role="radiogroup" aria-label={t("flexi.bend")}>
-        <span>{t("flexi.bend")}</span>
+        <span {...settingHintProps(t("flexi.bend"), t(fold ? "flexi.helpFold" : "flexi.help"))}>{t("flexi.bend")}</span>
         <div className="shell-opening-options">
           {BENDS.map((option) => (
             <button
@@ -116,6 +117,7 @@ export function FlexiPanel({
 
       <EdgeModifierSlider
         label={t("flexi.joints")}
+        hint={t("flexi.jointsHint")}
         value={settings.joints}
         min={1}
         max={MAX_FLEXI_JOINTS}
@@ -142,6 +144,7 @@ export function FlexiPanel({
 
       <EdgeModifierSlider
         label={t(fold ? "flexi.fold" : "flexi.swing")}
+        hint={t(fold ? "flexi.foldHint" : "flexi.swingHint")}
         value={settings.swing}
         min={MIN_FLEXI_SWING}
         max={fold ? MAX_FLEXI_FOLD : MAX_FLEXI_SWING}
@@ -155,12 +158,13 @@ export function FlexiPanel({
       {fold ? null : (
         <label className="edge-modifier-field offset-copy">
           <input type="checkbox" checked={settings.autoSize} disabled={busy} onChange={(event) => onChange({ autoSize: event.target.checked })} />
-          <span>{t("flexi.autoSize")}</span>
+          <span {...settingHintProps(t("flexi.autoSize"), t("flexi.autoSizeHint"))}>{t("flexi.autoSize")}</span>
         </label>
       )}
       {fold || settings.autoSize ? null : (
         <EdgeModifierSlider
           label={t("flexi.size")}
+          hint={t("flexi.sizeHint")}
           value={settings.size}
           min={4}
           max={30}
@@ -174,11 +178,12 @@ export function FlexiPanel({
 
       <label className="edge-modifier-field offset-copy">
         <input type="checkbox" checked={settings.evenLinks} disabled={busy} onChange={(event) => onChange({ evenLinks: event.target.checked })} />
-        <span>{t("flexi.evenLinks")}</span>
+        <span {...settingHintProps(t("flexi.evenLinks"), t("flexi.evenLinksHint"))}>{t("flexi.evenLinks")}</span>
       </label>
       {settings.evenLinks ? null : (<>
         <EdgeModifierSlider
           label={t("flexi.start")}
+          hint={t("flexi.startHint")}
           value={Math.min(settings.start, endMax)}
           min={1}
           max={endMax}
@@ -190,6 +195,7 @@ export function FlexiPanel({
         />
         <EdgeModifierSlider
           label={t("flexi.end")}
+          hint={t("flexi.endHint")}
           value={Math.min(settings.end, endMax)}
           min={1}
           max={endMax}

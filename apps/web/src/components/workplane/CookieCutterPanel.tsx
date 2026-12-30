@@ -89,6 +89,7 @@ export function CookieCutterPanel({
       {settings.support === "plate" ? (
         <EdgeModifierSlider
           label={t("cookieCutter.plate")}
+          hint={t("cookieCutter.plateHint")}
           value={settings.plate}
           min={0.4}
           max={5}
@@ -130,7 +131,7 @@ export function CookieCutterPanel({
 
       <label className="edge-modifier-field offset-copy">
         <input type="checkbox" checked={settings.mirror} disabled={busy} onChange={(event) => onChange({ mirror: event.target.checked })} />
-        <span>{t("cookieCutter.mirror")}</span>
+        <span {...settingHintProps(t("cookieCutter.mirror"), t("cookieCutter.mirrorHint"))}>{t("cookieCutter.mirror")}</span>
       </label>
 
       {error ? <div className="edge-modifier-error" role="alert">{error}</div> : null}
