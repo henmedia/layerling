@@ -192,6 +192,13 @@ describe("Audit gp46-20: standard threads, split caps, and feature-bearing walls
       expect(made({ type: "screw", threadStandard: "gl45" }, groove, [2.6, 7.4, 12.2])).toEqual(["made", "made", "made"]);
       const bead = (z: number) => k(makeNeck(60, 40, 3, { zFromTop: z, height: 0.6, out: 1 }));
       expect(made({ type: "screwIn", threadTurns: 4 }, bead, [4.5, 7.5, 10.5])).toEqual(["made", "made", "made"]);
+      // A small hole through the wall opens the ring where it is looked at.
+      const pot = k(makeNeck(60, 40, 3));
+      const drilled = (z: number) => k(pot.subtract(k(k(Manifold.cylinder(40, 1, 1, 16)).translate([0, 40 - z, 0]))));
+      expect(made({ type: "screwIn", threadTurns: 4 }, drilled, [2, 4.5, 7.5, 10.5])).toEqual(["made", "made", "made", "made"]);
+      // A bead within the lid's play.
+      const slight = (z: number) => k(makeNeck(60, 40, 3, { zFromTop: z, height: 0.6, out: 0.4 }));
+      expect(made({ type: "bayonet", depth: 15, gap: 0.5 }, slight, [5, 7, 9, 12])).toEqual(["made", "made", "made", "made"]);
     } finally {
       disposeAll(created);
     }

@@ -2629,7 +2629,7 @@ export function screwPlan(sliceAt: LidSlicer, options: LidOptions, top: number, 
   const reach = options.threadOffset + thread.height;
   const height = Math.round(reach * 10) / 10;
   if (top - reach < bottom + SCREW_FLOOR) return { error: { code: "screwTooLow", height } };
-  const found = roundWall(sliceAt, top, rim, reach, bottom + SCREW_FLOOR, SCREW_MIN_WALL);
+  const found = roundWall(sliceAt, top, rim, reach, bottom + SCREW_FLOOR, SCREW_MIN_WALL, options.gap);
   if ("error" in found) return { error: found.error === "notRound" ? { code: "screwNotRound" } : found.error === "thinWall" ? { code: "screwThinWall" } : { code: "screwRimRound", height } };
   const { centre, radius, inner, wall } = found.body;
   return {
@@ -2674,7 +2674,7 @@ function standardScrewPlan(sliceAt: LidSlicer, options: LidOptions, standard: Ex
   }
   if (from < bottom + SCREW_FLOOR) return { error: { code: "screwStandardTooLow", standard, height: Math.round(thread.end * 10) / 10 } };
   const lowest = Math.max(top - thread.capDepth, bottom + SCREW_FLOOR);
-  const body = roundBody(sliceAt, rim, lowest + 0.05);
+  const body = roundBody(sliceAt, rim, lowest + 0.05, gap);
   if (!body || lidNeckFit(standard, { outer: body.radius, inner: body.inner })) return { error: { code: "screwStandardNeck", standard, depth: Math.round((top - Math.max(top - thread.capDepth, bottom)) * 10) / 10 } };
   if (body.wall < SCREW_MIN_WALL - 1e-9) return { error: { code: "screwThinWall" } };
   const { centre, radius, inner, wall } = body;
@@ -2694,7 +2694,7 @@ export type LidSlicer = (z: number) => { outline: readonly (readonly Point[])[];
  * square opening, two side by side, one off the middle, one that narrows or ends. A bead between those heights is found
  * too, on the outside or, for a lid that goes `inside`, in the opening.
  */
-function roundBody(sliceAt: LidSlicer, rim: number, lowest: number, inside = false): (RoundBody & { hole: { radius: number; inner: number } | null }) | null {
+function roundBody(sliceAt: LidSlicer, rim: number, lowest: number, gap: number, inside = false): (RoundBody & { hole: { radius: number; inner: number } | null }) | null {
   const atRim = sliceAt(rim);
   const round = roundOutline(atRim.outline);
   if (!round) return null;
@@ -2716,13 +2716,14 @@ function roundBody(sliceAt: LidSlicer, rim: number, lowest: number, inside = fal
       : null;
   }
   // Between those heights only what is in the lid's way counts: a bead round the neck, or one round the opening for a
-  // plug. A groove or sunk lettering there takes the lid as well.
+  // plug. A groove, sunk lettering or a hole through the wall there takes the lid as well, and a bead within its play.
+  const bead = Math.max(ROUND_BODY_BEAD, gap);
   const steps = Math.ceil((rim - lowest) / ROUND_BODY_STEP);
   for (let index = 1; steps > 4 && index < steps; index += 1) {
     const level = sliceAt(lowest + ((rim - lowest) * index) / steps);
     if (inside) {
-      if (hole && (!level.opening.length || nearestOnOutline(level.opening, round.centre).distance < hole.inner - ROUND_BODY_BEAD)) hole = null;
-    } else if (level.outline.some((contour) => contour.some(([x, y]) => Math.hypot(x - round.centre[0], y - round.centre[1]) > round.outer + ROUND_BODY_BEAD))) return null;
+      if (hole && level.opening.length && nearestOnOutline(level.opening, round.centre).distance < hole.inner - bead) hole = null;
+    } else if (level.outline.some((contour) => contour.some(([x, y]) => Math.hypot(x - round.centre[0], y - round.centre[1]) > round.outer + bead))) return null;
   }
   return { centre: round.centre, radius, inner, wall: inner - opening, hole };
 }
@@ -2770,7 +2771,7 @@ export function screwInPlan(sliceAt: LidSlicer, options: LidOptions, top: number
   const from = top - options.threadOffset - thread.height;
   const height = Math.round((options.threadOffset + thread.height) * 10) / 10;
   if (from < bottom + SCREW_FLOOR) return { error: { code: "screwTooLow", height } };
-  const body = roundBody(sliceAt, rim, from + 0.05, true);
+  const body = roundBody(sliceAt, rim, from + 0.05, options.gap, true);
   if (!body) return { error: { code: "screwInNotRound" } };
   // The plug's end stays SCREW_FLOOR above a floor: below it, the opening is still there.
   if (!sliceAt(Math.max(from - SCREW_FLOOR, bottom + 0.01)).opening.length) return { error: { code: "screwInShallow", height } };
@@ -2856,14 +2857,14 @@ function rimShoulder(sliceAt: LidSlicer, rim: number, lowest: number): number | 
  * rounded or chamfered (`rimShoulder`), the same from where the rounding begins (Discussion #1426). What is refused says
  * why: not round, a wall too thin, or a rounding that leaves too little straight wall below it, down to `lowest`.
  */
-function roundWall(sliceAt: LidSlicer, top: number, rim: number, reach: number, lowest: number, minWall: number):
+function roundWall(sliceAt: LidSlicer, top: number, rim: number, reach: number, lowest: number, minWall: number, gap: number):
   { body: RoundBody; wallTop: number } | { error: "notRound" | "thinWall" | "rimRound" } {
-  const atRim = roundBody(sliceAt, rim, top - reach + 0.05);
+  const atRim = roundBody(sliceAt, rim, top - reach + 0.05, gap);
   if (atRim && atRim.wall >= minWall - 1e-9) return { body: atRim, wallTop: top };
   const shoulder = rimShoulder(sliceAt, rim, lowest);
   if (shoulder === null) return { error: atRim ? "thinWall" : "notRound" };
   if (shoulder - reach < lowest) return { error: "rimRound" };
-  const below = roundBody(sliceAt, shoulder, shoulder - reach + 0.05);
+  const below = roundBody(sliceAt, shoulder, shoulder - reach + 0.05, gap);
   if (!below) return { error: "notRound" };
   if (below.wall < minWall - 1e-9) return { error: "thinWall" };
   return { body: below, wallTop: shoulder };
@@ -2937,7 +2938,7 @@ export type BayonetPlan = {
 export function bayonetPlan(sliceAt: LidSlicer, options: LidOptions, top: number, bottom: number, rim: number): BayonetPlan | { error: LidError } {
   const depth = options.bayonetDepth;
   if (top - depth < bottom + SCREW_FLOOR) return { error: { code: "bayonetTooLow", height: Math.round(depth * 10) / 10 } };
-  const found = roundWall(sliceAt, top, rim, depth, bottom + SCREW_FLOOR, BAYONET_MIN_WALL);
+  const found = roundWall(sliceAt, top, rim, depth, bottom + SCREW_FLOOR, BAYONET_MIN_WALL, options.gap);
   if ("error" in found) return { error: found.error === "notRound" ? { code: "bayonetNotRound" } : found.error === "thinWall" ? { code: "bayonetThinWall" } : { code: "bayonetRimRound", height: Math.round(depth * 10) / 10 } };
   const { centre, radius, inner, wall } = found.body;
   const wallTop = found.wallTop;
@@ -3074,7 +3075,7 @@ export function tetherPlan(sliceAt: LidSlicer, options: LidOptions, top: number,
   const lowest = beadLow - (play + TETHER_HOLD + SCREW_ROUND + SCREW_REACH);
   const noNeck = { error: { code: "tetherNoNeck" as const, length: Math.ceil((from - lowest) * 10 - 1e-6) / 10 } };
   if (lowest < bottom + SCREW_FLOOR) return noNeck;
-  const body = roundBody(sliceAt, rim, lowest);
+  const body = roundBody(sliceAt, rim, lowest, options.gap);
   if (!body) return noNeck;
   if (body.wall < SCREW_MIN_WALL - 1e-9) return { error: { code: "tetherThinWall" } };
   const { centre, radius, inner, wall } = body;
