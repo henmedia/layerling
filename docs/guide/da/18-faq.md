@@ -384,9 +384,9 @@ En gruppe, der ændres i størrelse, strækker alt i den, som om det var tegnet 
 
 Mere: [Ændre størrelse på en gruppe: huller og små dele bevares](chapter:solids-and-holes#ndre-st-rrelse-pa-en-gruppe-huller-og-sma-dele-bevares)
 
-### Hvorfor beholder mit gevind sin størrelse – eller gør ikke – når jeg gør en gruppe større?
+### Hvorfor beholder mit gevind den samme størrelse, når jeg gør en gruppe større?
 
-Et gevind på væggen af et rundt legeme, for eksempel en krukke eller et låg, vokser i diameter med det, når du ændrer gruppen ens i begge retninger på tværs af aksen, mens stigningen forbliver den samme; skaler begge halvdele (krukke og låg) ens, så de stadig passer sammen. Et gevind i en plade eller uden en sådan rund væg beholder sin størrelse, så skruen stadig passer. Hvis du selv vil indstille diameteren, skal du åbne gruppen eller ophæve den, vælge gevindet og indtaste diameteren.
+Et gevind i en plade eller uden en rund væg omkring sig beholder sin størrelse, så skruen stadig passer. Et gevind på væggen af en rund krop, som en dåse eller et låg, vokser i diameter med den, når du gør gruppen ens større i begge retninger på tværs af aksen. Stigningen forbliver den samme. Ændr størrelsen på begge halvdele (dåse og låg) ens, så de stadig passer sammen. Vil du selv sætte diameteren, så åbn gruppen eller ophæv grupperingen, vælg gevindet og indtast diameteren.
 
 Mere: [Ændre størrelse på en gruppe: huller og små dele bevares](chapter:solids-and-holes#ndre-st-rrelse-pa-en-gruppe-huller-og-sma-dele-bevares)
 

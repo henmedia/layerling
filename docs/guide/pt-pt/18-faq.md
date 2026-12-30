@@ -384,9 +384,9 @@ Um grupo redimensionado estica tudo o que contém, como se estivesse desenhado e
 
 Mais informações: [Redimensionar um grupo: manter furos e peças pequenas](chapter:solids-and-holes#resizing-a-group-keeping-holes-and-small-parts)
 
-### Porque é que a minha rosca mantém o tamanho, ou não, quando aumento um grupo?
+### Porque é que a minha rosca mantém o mesmo tamanho quando aumento um grupo?
 
-Uma rosca na parede de um corpo redondo, como um frasco ou uma tampa, cresce em diâmetro com ele quando redimensionas o grupo por igual nas duas direções perpendiculares ao eixo, mantendo o mesmo passo; redimensiona ambas as metades (frasco e tampa) da mesma forma para continuarem a encaixar. Uma rosca numa placa ou sem essa parede redonda mantém o tamanho para que o parafuso continue a encaixar. Para definires o diâmetro tu mesmo, abre o grupo ou desagrupa-o, seleciona a rosca e escreve o diâmetro.
+Uma rosca numa placa ou sem uma parede redonda à volta mantém o tamanho para que o parafuso continue a servir. Uma rosca na parede de um corpo redondo, como um frasco ou uma tampa, cresce de diâmetro com ele quando aumentas o grupo por igual em ambas as direções transversais ao eixo. O passo mantém-se igual. Redimensiona ambas as metades (frasco e tampa) por igual para continuarem a encaixar. Para definir o diâmetro por ti próprio, abre o grupo ou desagrupa-o, seleciona a rosca e escreve o diâmetro.
 
 Mais informações: [Redimensionar um grupo: manter furos e peças pequenas](chapter:solids-and-holes#resizing-a-group-keeping-holes-and-small-parts)
 

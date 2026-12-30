@@ -384,9 +384,9 @@ En grupp som får ny storlek sträcker ut allt i den, som om det vore ritat på 
 
 Mer: [Ändra storlek på en grupp: behålla hål och små delar](chapter:solids-and-holes#aendra-storlek-pa-en-grupp-behalla-hal-och-sma-delar)
 
-### Varför behåller min gänga sin storlek, eller inte, när jag gör en grupp större?
+### Varför behåller min gänga samma storlek när jag gör en grupp större?
 
-En gänga på väggen av en rund kropp, till exempel en burk eller ett lock, växer i diameter med den när du ändrar gruppens storlek lika mycket i båda riktningarna tvärs över axeln, medan stigningen förblir densamma; ändra båda halvorna (burk och lock) lika mycket så att de fortsätter passa ihop. En gänga i en platta eller utan en sådan rund vägg behåller sin storlek så att skruven fortfarande passar. Vill du ställa in diametern själv, öppna gruppen eller lös upp den, markera gängan och skriv in diametern.
+En gänga i en platta eller utan en rund vägg omkring sig behåller sin storlek så att skruven fortfarande passar. En gänga på väggen av en rund kropp, som en burk eller ett lock, växer i diameter med den när du gör gruppen lika mycket större i båda riktningarna tvärs axeln. Stigningen förblir densamma. Ändra storleken på båda halvorna (burk och lock) lika mycket så att de fortfarande passar ihop. Vill du sätta diametern själv, öppna gruppen eller dela upp den, välj gängan och skriv in diametern.
 
 Mer: [Ändra storlek på en grupp: behålla hål och små delar](chapter:solids-and-holes#aendra-storlek-pa-en-grupp-behalla-hal-och-sma-delar)
 

@@ -384,9 +384,9 @@ Kumpulan yang diubah saiz meregangkan segala-galanya di dalamnya, seolah-olah di
 
 Lagi: [Mengubah saiz kumpulan: mengekalkan lubang dan bahagian kecil](chapter:solids-and-holes#resizing-a-group-keeping-holes-and-small-parts)
 
-### Mengapa benang saya mengekalkan saiznya, atau tidak, apabila saya membesarkan kumpulan?
+### Mengapa benang saya kekal sama saiz apabila saya membesarkan kumpulan?
 
-Benang pada dinding badan bulat, seperti balang atau penutup, membesar diameternya bersama badan itu apabila anda mengubah saiz kumpulan secara sama rata dalam kedua-dua arah merentasi paksi, manakala picnya kekal sama; ubah saiz kedua-dua bahagian (balang dan penutup) dengan cara yang sama supaya kedua-duanya masih sepadan. Benang pada plat atau tanpa dinding bulat sedemikian mengekalkan saiznya supaya skru masih muat. Untuk menetapkan diameter sendiri, buka kumpulan atau nyahkumpulnya, pilih benang dan taipkan diameternya.
+Benang pada plat atau tanpa dinding bulat di sekelilingnya mengekalkan saiznya supaya skru masih muat. Benang pada dinding badan bulat, seperti balang atau penutup, membesar diameternya bersama badan itu apabila anda membesarkan kumpulan secara sama rata pada kedua-dua arah melintang paksinya. Picnya kekal sama. Ubah saiz kedua-dua bahagian (balang dan penutup) dengan cara yang sama supaya ia masih muat bersama. Untuk menetapkan diameter sendiri, buka kumpulan atau nyahkumpulkannya, pilih benang dan taip diameternya.
 
 Lagi: [Mengubah saiz kumpulan: mengekalkan lubang dan bahagian kecil](chapter:solids-and-holes#resizing-a-group-keeping-holes-and-small-parts)
 

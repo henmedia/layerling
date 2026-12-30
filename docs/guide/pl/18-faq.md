@@ -384,9 +384,9 @@ Grupa, której zmieniasz rozmiar, rozciąga wszystko, co w niej jest, jakby był
 
 Więcej: [Zmiana rozmiaru grupy: otwory i małe części zostają](chapter:solids-and-holes#zmiana-rozmiaru-grupy-otwory-i-male-czesci-zostaja)
 
-### Dlaczego gwint zachowuje swój rozmiar albo rośnie, gdy powiększam grupę?
+### Dlaczego mój gwint zachowuje ten sam rozmiar, gdy powiększam grupę?
 
-Gwint na ściance okrągłego korpusu, na przykład słoika lub pokrywki, rośnie w średnicy razem z nim, gdy powiększasz grupę równo w obu kierunkach w poprzek osi, podczas gdy skok pozostaje bez zmian; zmień rozmiar obu połówek (słoika i pokrywki) tak samo, aby nadal do siebie pasowały. Gwint w płycie lub bez takiej okrągłej ścianki zachowuje swój rozmiar, aby śruba nadal pasowała. Aby ustawić średnicę samodzielnie, otwórz grupę lub rozgrupuj ją, zaznacz gwint i wpisz średnicę.
+Gwint w płycie lub bez okrągłej ścianki wokół niego zachowuje swój rozmiar, aby śruba nadal pasowała. Gwint na ściance okrągłego ciała, na przykład słoika lub pokrywki, rośnie na średnicy razem z nim, gdy powiększasz grupę równo w obu kierunkach w poprzek osi. Jego skok pozostaje bez zmian. Zmień rozmiar obu połówek (słoika i pokrywki) tak samo, aby nadal do siebie pasowały. Jeśli chcesz ustawić średnicę ręcznie, otwórz grupę lub ją rozgrupuj, wybierz gwint i wpisz średnicę.
 
 Więcej: [Zmiana rozmiaru grupy: otwory i małe części zostają](chapter:solids-and-holes#zmiana-rozmiaru-grupy-otwory-i-male-czesci-zostaja)
 

@@ -384,9 +384,9 @@ Az átméretezett csoport mindent megnyújt, ami benne van, mintha gumira lenne 
 
 Bővebben: [Csoport átméretezése: a lyukak és kis részek megmaradnak](chapter:solids-and-holes#csoport-atmeretezese-a-lyukak-es-kis-reszek-megmaradnak)
 
-### Miért tartja meg a menet a méretét – vagy miért nem –, ha nagyobbra veszek egy csoportot?
+### Miért marad ugyanakkora a menetem, amikor nagyobbá teszek egy csoportot?
 
-Egy kerek test, például egy tégely vagy fedél falán lévő menet átmérője együtt nő a testtel, ha a csoportot a tengelyre merőleges mindkét irányban egyformán nagyítod, miközben a menetemelkedés változatlan marad; mindkét felet (a tégelyt és a fedelet) ugyanúgy méretezd át, hogy továbbra is összeilleszkedjenek. Egy lemezben vagy ilyen kerek fal nélkül lévő menet megtartja a méretét, hogy a csavar továbbra is illeszkedjen. Ha magad akarod megadni az átmérőt, nyisd meg vagy bontsd fel a csoportot, jelöld ki a menetet, és írd be az átmérőt.
+Egy lapban vagy kerek fal nélkül álló menet megtartja a méretét, hogy a csavar továbbra is illeszkedjen. Egy kerek test, például tégely vagy fedél falán ülő menet átmérője együtt nő a testtel, ha a csoportot a tengelyre merőleges mindkét irányban egyformán nagyítod. A menetemelkedés változatlan marad. Méretezd át mindkét felet (a tégelyt és a fedelet) egyformán, hogy továbbra is illeszkedjenek. Ha magad akarod megadni az átmérőt, nyisd meg vagy bontsd fel a csoportot, jelöld ki a menetet, és írd be az átmérőt.
 
 Bővebben: [Csoport átméretezése: a lyukak és kis részek megmaradnak](chapter:solids-and-holes#csoport-atmeretezese-a-lyukak-es-kis-reszek-megmaradnak)
 

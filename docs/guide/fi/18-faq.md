@@ -384,9 +384,9 @@ Ryhmän koon muuttaminen venyttää kaikkea sen sisällä ikään kuin kappale o
 
 Lisätietoja: [Ryhmän koon muuttaminen: reikien ja pienten osien säilyttäminen](chapter:solids-and-holes#resizing-a-group-keeping-holes-and-small-parts)
 
-### Miksi kierre säilyttää kokonsa – tai ei säilytä – kun suurennan ryhmää?
+### Miksi kierteeni pysyy samankokoisena, kun suurennan ryhmää?
 
-Pyöreän kappaleen, kuten purkin tai kannen, seinämällä oleva kierre kasvaa halkaisijaltaan sen mukana, kun suurennat ryhmää yhtä paljon molemmissa akseliin nähden poikittaisissa suunnissa, ja nousu pysyy samana; muuta molempien puoliskojen (purkin ja kannen) kokoa samalla tavalla, jotta ne sopivat yhä yhteen. Levyssä tai ilman tällaista pyöreää seinämää oleva kierre säilyttää kokonsa, jotta ruuvi sopii yhä. Jos haluat asettaa halkaisijan itse, avaa ryhmä tai pura se, valitse kierre ja kirjoita halkaisija.
+Levyssä oleva kierre tai kierre ilman ympäröivää pyöreää seinämää säilyttää kokonsa, jotta ruuvi sopii edelleen. Pyöreän kappaleen, kuten purkin tai kannen, seinämällä oleva kierre kasvaa halkaisijaltaan mukana, kun suurennat ryhmää yhtä paljon molempiin akselin poikittaissuuntiin. Sen nousu pysyy samana. Muuta molempien puoliskojen (purkin ja kannen) kokoa samalla tavalla, jotta ne sopivat yhä yhteen. Jos haluat asettaa halkaisijan itse, avaa ryhmä tai pura se, valitse kierre ja kirjoita halkaisija.
 
 Lisätietoja: [Ryhmän koon muuttaminen: reikien ja pienten osien säilyttäminen](chapter:solids-and-holes#resizing-a-group-keeping-holes-and-small-parts)
 

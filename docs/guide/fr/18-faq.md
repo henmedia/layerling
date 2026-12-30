@@ -384,9 +384,9 @@ Un groupe que l'on redimensionne étire tout ce qu'il contient, comme si c'étai
 
 Pour en savoir plus : [Redimensionner un groupe : garder trous et petites pièces](chapter:solids-and-holes#redimensionner-un-groupe-garder-trous-et-petites-pieces)
 
-### Pourquoi mon filetage garde-t-il sa taille, ou non, quand j'agrandis un groupe ?
+### Pourquoi mon filetage garde-t-il la même taille quand j'agrandis un groupe ?
 
-Un filetage placé sur la paroi d'un corps rond, comme un bocal ou un couvercle, grandit en diamètre avec lui lorsque vous redimensionnez le groupe de façon égale dans les deux directions perpendiculaires à l'axe, tandis que le pas reste inchangé ; redimensionnez les deux moitiés (bocal et couvercle) de la même manière pour qu'elles continuent de s'emboîter. Un filetage dans une plaque ou sans paroi ronde de ce type garde sa taille afin que la vis continue de s'ajuster. Pour régler le diamètre vous-même, ouvrez le groupe ou dissociez-le, sélectionnez le filetage et saisissez le diamètre.
+Un filetage dans une plaque ou sans paroi ronde autour de lui garde sa taille pour que la vis continue d'aller. Un filetage sur la paroi d'un corps rond, comme un pot ou un couvercle, change de diamètre avec lui lorsque vous agrandissez le groupe pareillement dans les deux directions perpendiculaires à son axe. Son pas reste le même. Redimensionnez les deux moitiés (pot et couvercle) de la même façon pour qu'elles s'emboîtent encore. Pour fixer le diamètre vous-même, ouvrez le groupe ou dissociez-le, sélectionnez le filetage et saisissez le diamètre.
 
 Pour en savoir plus : [Redimensionner un groupe : garder trous et petites pièces](chapter:solids-and-holes#redimensionner-un-groupe-garder-trous-et-petites-pieces)
 

@@ -384,9 +384,9 @@ A group that is resized stretches everything in it, as if it were drawn on rubbe
 
 More: [Resizing a group: keeping holes and small parts](chapter:solids-and-holes#resizing-a-group-keeping-holes-and-small-parts)
 
-### Why does my thread keep its size, or not, when I make a group larger?
+### Why does my thread stay the same size when I make a group larger?
 
-A thread sitting on the wall of a round body, such as a jar or a lid, grows with it in diameter when you resize the group equally in both directions across its axis, while its pitch stays the same; resize both halves (jar and lid) alike so they still fit together. A thread in a plate or without such a round wall keeps its size so that the screw still fits. To set the diameter yourself, open the group or ungroup it, select the thread and type the diameter.
+A thread in a plate or without a round wall around it keeps its size so the screw still fits. A thread on the wall of a round body, such as a jar or a lid, grows with it in diameter when you resize the group equally in both directions across its axis. Its pitch stays the same. Resize both halves (jar and lid) alike so they still fit together. To set the diameter yourself, open the group or ungroup it, select the thread and type the diameter.
 
 More: [Resizing a group: keeping holes and small parts](chapter:solids-and-holes#resizing-a-group-keeping-holes-and-small-parts)
 

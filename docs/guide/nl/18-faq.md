@@ -384,9 +384,9 @@ Een groep die van formaat verandert, rekt alles erin uit, alsof het op rubber ge
 
 Meer: [Een groep van formaat veranderen: gaten en kleine onderdelen behouden](chapter:solids-and-holes#een-groep-van-formaat-veranderen-gaten-en-kleine-onderdelen-behouden)
 
-### Waarom houdt mijn schroefdraad zijn maat – of juist niet – als ik een groep groter maak?
+### Waarom blijft mijn schroefdraad even groot als ik een groep groter maak?
 
-Een schroefdraad op de wand van een rond lichaam, zoals een pot of een deksel, groeit in diameter mee wanneer je de groep in beide richtingen dwars op de as gelijk vergroot, terwijl de spoed hetzelfde blijft; pas beide helften (pot en deksel) op dezelfde manier aan zodat ze op elkaar blijven passen. Een schroefdraad in een plaat of zonder zo'n ronde wand behoudt zijn maat zodat de schroef blijft passen. Wil je de diameter zelf instellen, open of degroepeer de groep, selecteer de schroefdraad en typ de diameter in.
+Een schroefdraad in een plaat of zonder ronde wand eromheen behoudt zijn maat, zodat de schroef blijft passen. Een schroefdraad op de wand van een rond lichaam, zoals een pot of een deksel, groeit in diameter mee wanneer je de groep in beide richtingen haaks op de as gelijk groter maakt. De spoed blijft gelijk. Pas beide helften (pot en deksel) op dezelfde manier aan, zodat ze op elkaar blijven passen. Wil je de diameter zelf instellen, open dan de groep of hef de groepering op, kies de schroefdraad en typ de diameter in.
 
 Meer: [Een groep van formaat veranderen: gaten en kleine onderdelen behouden](chapter:solids-and-holes#een-groep-van-formaat-veranderen-gaten-en-kleine-onderdelen-behouden)
 

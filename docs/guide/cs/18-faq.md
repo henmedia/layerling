@@ -384,9 +384,9 @@ Sloučení, jehož velikost měníte, natáhne všechno uvnitř, jako by bylo na
 
 Více: [Změna velikosti sloučení: výřezy a malé díly zůstanou](chapter:solids-and-holes#zmena-velikosti-slouceni-vyrezy-a-male-dily-zustanou)
 
-### Proč si závit při zvětšení sloučení někdy ponechá velikost a jindy ne?
+### Proč můj závit zůstává stejně velký, když zvětším skupinu?
 
-Závit na stěně kulatého tělesa, například nádoby nebo víčka, roste v průměru společně s ním, když sloučení zvětšíte stejně v obou směrech napříč osou, zatímco stoupání zůstává; obě poloviny (nádobu i víčko) zvětšete stejně, aby k sobě dál pasovaly. Závit v desce nebo bez takové kulaté stěny si ponechá svou velikost, aby šroub dál pasoval. Chcete-li průměr nastavit sami, otevřete sloučení nebo ho zrušte, vyberte závit a zadejte průměr.
+Závit v desce nebo bez kulaté stěny kolem sebe si zachová velikost, aby šroub dál seděl. Závit na stěně kulatého tělesa, například dózy nebo víčka, roste v průměru spolu s ním, když skupinu zvětšíte stejně v obou směrech napříč osou. Jeho stoupání zůstává stejné. Změňte velikost obou polovin (dózy i víčka) stejně, aby k sobě dál pasovaly. Chcete-li průměr nastavit ručně, otevřete skupinu nebo ji zrušte, vyberte závit a zadejte průměr.
 
 Více: [Změna velikosti sloučení: výřezy a malé díly zůstanou](chapter:solids-and-holes#zmena-velikosti-slouceni-vyrezy-a-male-dily-zustanou)
 

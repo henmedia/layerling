@@ -384,9 +384,9 @@ Un gruppo che viene ridimensionato allunga tutto quello che contiene, come se fo
 
 Per saperne di più: [Ridimensionare un gruppo: mantenere fori e parti piccole](chapter:solids-and-holes#ridimensionare-un-gruppo-mantenere-fori-e-parti-piccole)
 
-### Perché la mia filettatura mantiene la dimensione, oppure no, quando ingrandisco un gruppo?
+### Perché la mia filettatura resta della stessa misura quando ingrandisco un gruppo?
 
-Una filettatura sulla parete di un corpo rotondo, come un barattolo o un coperchio, cresce di diametro insieme a esso quando ridimensioni il gruppo in modo uguale in entrambe le direzioni trasversali all'asse, mentre il passo resta uguale; ridimensiona allo stesso modo entrambe le metà (barattolo e coperchio) affinché continuino a combaciare. Una filettatura in una piastra o senza una tale parete rotonda mantiene la sua dimensione perché la vite continui a entrare. Per impostare il diametro da solo, apri il gruppo o separalo, seleziona la filettatura e digita il diametro.
+Una filettatura in una piastra o senza una parete tonda attorno mantiene la sua misura così la vite entra ancora. Una filettatura sulla parete di un corpo tondo, come un barattolo o un coperchio, cresce di diametro insieme al corpo quando ingrandisci il gruppo allo stesso modo in entrambe le direzioni trasversali all'asse. Il passo resta uguale. Ridimensiona entrambe le metà (barattolo e coperchio) allo stesso modo perché continuino a combaciare. Se vuoi impostare il diametro da solo, apri il gruppo o separalo, seleziona la filettatura e digita il diametro.
 
 Per saperne di più: [Ridimensionare un gruppo: mantenere fori e parti piccole](chapter:solids-and-holes#ridimensionare-un-gruppo-mantenere-fori-e-parti-piccole)
 

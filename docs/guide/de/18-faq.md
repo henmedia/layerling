@@ -384,9 +384,9 @@ Eine Gruppe, deren Größe geändert wird, streckt alles in ihr, als wäre es au
 
 Mehr dazu: [Größe ändern: Aussparungen und kleine Teile behalten](chapter:solids-and-holes#groesse-aendern-aussparungen-und-kleine-teile-behalten)
 
-### Warum behält mein Gewinde seine Größe – oder eben nicht –, wenn ich eine Gruppe größer mache?
+### Warum bleibt mein Gewinde gleich groß, wenn ich eine Gruppe größer mache?
 
-Ein Gewinde an der Wand eines runden Körpers, etwa einer Dose oder eines Deckels, wächst im Durchmesser mit, wenn du die Gruppe quer zur Achse gleichmäßig vergrößerst, während die Steigung gleich bleibt; ändere beide Hälften (Dose und Deckel) gleichermaßen, damit sie weiter zusammenpassen. Ein Gewinde in einer Platte oder ohne solche runde Wand behält seine Größe, damit die Schraube weiter passt. Wenn du den Durchmesser selbst festlegen willst, öffne die Gruppe oder hebe die Gruppierung auf, wähle das Gewinde und tippe den Durchmesser ein.
+Ein Gewinde in einer Platte oder ohne runde Wand darum herum behält seine Größe, damit die Schraube weiter passt. Ein Gewinde an der Wand eines runden Körpers, etwa einer Dose oder eines Deckels, wächst im Durchmesser mit, wenn du die Gruppe quer zur Achse gleichmäßig vergrößerst. Die Steigung bleibt gleich. Ändere beide Hälften (Dose und Deckel) gleichermaßen, damit sie weiter zusammenpassen. Wenn du den Durchmesser selbst festlegen willst, öffne die Gruppe oder hebe die Gruppierung auf, wähle das Gewinde und tippe den Durchmesser ein.
 
 Mehr dazu: [Größe ändern: Aussparungen und kleine Teile behalten](chapter:solids-and-holes#groesse-aendern-aussparungen-und-kleine-teile-behalten)
 

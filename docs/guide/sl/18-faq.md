@@ -384,9 +384,9 @@ Skupina, ki ji spremeniš velikost, raztegne vse v sebi, kot bi bilo narisano na
 
 Več: [Spreminjanje velikosti skupine: luknje in majhni deli ostanejo](chapter:solids-and-holes#spreminjanje-velikosti-skupine-luknje-in-majhni-deli-ostanejo)
 
-### Zakaj moj navoj ohrani svojo velikost – ali pa ne – ko povečam skupino?
+### Zakaj moj navoj ostane enako velik, ko povečam skupino?
 
-Navoj na steni okroglega telesa, na primer kozarca ali pokrova, raste v premeru skupaj z njim, ko skupino enako povečaš v obeh smereh prečno na os, korak pa ostane enak; obe polovici (kozarec in pokrov) povečaj enako, da se bosta še naprej ujemali. Navoj v plošči ali brez takšne okrogle stene ohrani svojo velikost, da se vijak še vedno prilega. Če želiš premer nastaviti sam, odpri skupino ali jo razdruži, izberi navoj in vpiši premer.
+Navoj v plošči ali brez okrogle stene okoli sebe ohrani svojo velikost, da se vijak še vedno prilega. Navoj na steni okroglega telesa, na primer posode ali pokrova, se po premeru poveča skupaj z njim, ko skupino enako povečaš v obeh smereh prečno na os. Njegov korak ostane enak. Obe polovici (posodo in pokrov) povečaj ali zmanjšaj enako, da se bosta še naprej prilegali. Če želiš premer nastaviti sam, odpri skupino ali jo razdruži, izberi navoj in vpiši premer.
 
 Več: [Spreminjanje velikosti skupine: luknje in majhni deli ostanejo](chapter:solids-and-holes#spreminjanje-velikosti-skupine-luknje-in-majhni-deli-ostanejo)
 

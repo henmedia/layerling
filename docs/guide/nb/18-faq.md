@@ -384,9 +384,9 @@ En gruppe som endrer størrelse, strekker alt i seg, som om det var tegnet på g
 
 Mer: [Endre størrelse på en gruppe: beholde hull og små deler](chapter:solids-and-holes#resizing-a-group-keeping-holes-and-small-parts)
 
-### Hvorfor beholder gjengen størrelsen sin – eller ikke – når jeg gjør en gruppe større?
+### Hvorfor beholder gjengen min samme størrelse når jeg gjør en gruppe større?
 
-En gjenge på veggen til et rundt legeme, som en krukke eller et lokk, vokser i diameter med det når du endrer gruppen likt i begge retninger på tvers av aksen, mens stigningen forblir den samme; endre størrelsen på begge halvdelene (krukke og lokk) likt slik at de fortsatt passer sammen. En gjenge i en plate eller uten en slik rund vegg beholder størrelsen sin slik at skruen fortsatt passer. Vil du sette diameteren selv, åpner du gruppen eller løser den opp, velger gjengen og skriver inn diameteren.
+En gjenge i en plate eller uten en rund vegg rundt seg beholder størrelsen sin, slik at skruen fortsatt passer. En gjenge på veggen til en rund kropp, som en boks eller et lokk, vokser i diameter med den når du gjør gruppen likt større i begge retningene på tvers av aksen. Stigningen forblir den samme. Endre størrelsen på begge halvdelene (boks og lokk) likt, slik at de fortsatt passer sammen. Vil du sette diameteren selv, åpne gruppen eller løs den opp, velg gjengen og skriv inn diameteren.
 
 Mer: [Endre størrelse på en gruppe: beholde hull og små deler](chapter:solids-and-holes#resizing-a-group-keeping-holes-and-small-parts)
 

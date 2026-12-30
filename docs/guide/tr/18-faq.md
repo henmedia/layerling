@@ -384,9 +384,9 @@ Yeniden boyutlandırılan bir grup, sanki lastik üzerine çizilmiş gibi içind
 
 Daha fazla bilgi: [Grubu yeniden boyutlandırma: delikleri ve küçük parçaları koruma](chapter:solids-and-holes#resizing-a-group-keeping-holes-and-small-parts)
 
-### Bir grubu büyüttüğümde dişim neden boyutunu koruyor ya da korumuyor?
+### Bir grubu büyüttüğümde dişim neden aynı boyutta kalıyor?
 
-Kavanoz veya kapak gibi yuvarlak bir gövdenin duvarındaki diş, grubu eksene dik her iki yönde eşit biçimde büyüttüğünüzde adımı aynı kalarak çap olarak gövdeyle birlikte büyür; birbirine uymaya devam etmeleri için her iki parçayı da (kavanoz ve kapak) aynı şekilde yeniden boyutlandırın. Bir plakadaki ya da böyle yuvarlak bir duvarı olmayan diş ise vidanın hâlâ uyması için boyutunu korur. Çapı kendiniz belirlemek için grubu açın veya grubu çözün, dişi seçin ve çapı yazın.
+Bir plakadaki ya da etrafında yuvarlak bir duvar olmayan diş, vidanın uymaya devam etmesi için boyutunu korur. Kavanoz ya da kapak gibi yuvarlak bir gövdenin duvarındaki diş ise, grubu eksene dik iki yönde eşit büyüttüğünüzde gövdeyle birlikte çap olarak büyür. Adımı aynı kalır. İki yarıyı (kavanoz ve kapak) aynı şekilde boyutlandırın, böylece birbirine uymaya devam eder. Çapı kendiniz belirlemek isterseniz grubu açın veya grubu çözün, dişi seçin ve çapı yazın.
 
 Daha fazla bilgi: [Grubu yeniden boyutlandırma: delikleri ve küçük parçaları koruma](chapter:solids-and-holes#resizing-a-group-keeping-holes-and-small-parts)
 
