@@ -291,16 +291,27 @@ function stretchedTo(shape: WorkplaneShape, size: OwnSize, axis: AlignAxis, targ
   for (const along of ALIGN_AXES) {
     const now = range(bounds, along);
     const before = range(start, along);
+    const direction = frame[along];
     // Keep the fixed anchor of the stretch when a part clamps or snaps to discrete sizes (pulley teeth, grid units, min bounds):
     // max fixes min, min fixes max, center fixes the middle. When unclamped all three give the same shift.
+    // On an orthogonal world-vertical axis, a body standing on the plate stays on it when its height follows the stretch;
+    // one that is not on the plate (or whose height did not follow) keeps its middle.
+    const verticalUp = Math.abs(direction.x) <= 1e-6 && Math.abs(direction.z) <= 1e-6 && direction.y >= ALONG;
+    const verticalDown = Math.abs(direction.x) <= 1e-6 && Math.abs(direction.z) <= 1e-6 && direction.y <= -ALONG;
+    const heightFollowed = Math.abs((now.max - now.min) - (before.max - before.min)) > ALIGN_EPSILON;
+    const keepsPlate = along !== axis && heightFollowed && (
+      (verticalUp && Math.abs(before.min) <= ALIGN_EPSILON)
+      || (verticalDown && Math.abs(before.max) <= ALIGN_EPSILON)
+    );
     const delta = along === axis
       ? target === "max"
         ? wanted.min - now.min
         : target === "min"
           ? wanted.max - now.max
           : (wanted.min + wanted.max) / 2 - (now.min + now.max) / 2
-      : (before.min + before.max) / 2 - (now.min + now.max) / 2;
-    const direction = frame[along];
+      : keepsPlate
+        ? (verticalUp ? before.min - now.min : before.max - now.max)
+        : (before.min + before.max) / 2 - (now.min + now.max) / 2;
     shift.x += direction.x * delta;
     shift.y += direction.y * delta;
     shift.z += direction.z * delta;
