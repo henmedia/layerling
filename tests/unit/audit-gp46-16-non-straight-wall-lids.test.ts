@@ -269,4 +269,26 @@ describe("Audit gp46-16: lids, hinges, and latches on boxes with non-straight wa
       disposeAll([sb, r6, li8, wf6]);
     }
   }, 15_000);
+
+  // What fitted already is not touched: a rib, a raised letter or a window in the wall is no leaning wall.
+  it("leaves lids alone on upright walls with a rib, a relief or a window", () => {
+    const { Manifold } = kernel;
+    const created: Solid[] = [];
+    const k = (solid: Solid) => (created.push(solid), solid);
+    const cube = (from: [number, number, number], to: [number, number, number]) => k(k(Manifold.cube([to[0] - from[0], to[1] - from[1], to[2] - from[2]])).translate(from));
+    const box = (height: number) => k(cube([-40, 0, -25], [40, height, 25]).subtract(cube([-38, 2, -23], [38, height + 1, 23])));
+    try {
+      const tall = box(50);
+      verifyFit("window/stackTop", k(tall.subtract(cube([-30, 20, 20], [30, 43, 30]))), { type: "plug", stackTop: true, depth: 8 });
+      verifyFit("relief/clip", k(tall.add(cube([-3, 5, 24], [3, 48, 25.6]))), { type: "plug", latches: 1, latchStyle: "clip" });
+      const low = box(16);
+      const partial = { type: "cap", hinge: true, hingeStyle: "outside", depth: 4 } as const;
+      const plain = lidForSolid(kernel, low, normalizeLidOptions(partial));
+      if ("error" in plain) return;
+      created.push(plain.lid);
+      verifyFit("rib/cap/hinge", k(low.add(cube([-38, 0, -27], [-36, 8, -24]))), partial);
+    } finally {
+      created.forEach((solid) => solid.delete());
+    }
+  }, 15_000);
 });
