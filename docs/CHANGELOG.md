@@ -66,6 +66,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 - **Tape measure (found in an audit):** A diameter measured on the inner rim of a hollowed cylinder goes when the hollow is removed, instead of jumping to the outer rim.
 
+- **Importing SVG and DXF (found in an audit):** Combined style rules in an SVG such as `rect.cls-1` or `.a.b` are read, so a hidden background no longer comes in as a body. Cancelling the import of a drawing with many parts stops at once. A DXF that cannot be read says why in your language.
+
 ## 1.219.0
 
 ### New shapes and threads
