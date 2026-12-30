@@ -924,7 +924,9 @@ export function createHingeGeometry(shape: HingeShapeFields): THREE.BufferGeomet
   return geometry;
 }
 
-export type HingeLocalPart = Pick<WorkplaneShape, "kind" | "x" | "z" | "elevation" | "width" | "depth" | "height" | "rotation" | "rotationX" | "rotationZ" | "bevel" | "hole" | "screwHoleShaft" | "screwHoleAngle" | "sides" | "cylinderAngle"> & {
+export type HingeLocalPart = Pick<WorkplaneShape, "kind" | "x" | "z" | "elevation" | "width" | "depth" | "height" | "rotationX" | "rotationZ" | "bevel" | "hole" | "screwHoleShaft" | "screwHoleAngle" | "sides" | "cylinderAngle"> & {
+  /** Local yaw in degrees for an oriented part (quarter-cylinder leaf corner). */
+  rotation?: number;
   /** Its knuckle's index in `plan.segments`, for a knuckle of B whose parts are joined and cut on their own (the cone and snap hinges). */
   knuckle?: number;
 };
