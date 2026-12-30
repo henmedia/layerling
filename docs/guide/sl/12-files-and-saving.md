@@ -226,4 +226,4 @@ Drugi izvozni formati (STL, 3MF, OBJ, STEP, SVG, DXF, PNG in risba) lahko gredo 
 
 To ni hkratno urejanje: kdor odpre datoteko, dela na lastni kopiji. Če je medtem kdo drug datoteko spremenil, layerling prepis zavrne. Takrat načrt znova odpri z začetne strani: datoteke, opombe in meritve z obeh strani se združijo. Če so bila na obeh straneh spremenjena tudi telesa, se odpre različica s strežnika, tvoja pa ostane kot samostojen načrt v tem brskalniku; sporočilo pove njegovo ime.
 
-Na layerling.com ta funkcija ni vklopljena. Kako jo nastaviš na lastnem strežniku, piše v [README na GitHubu](https://github.com/henmedia/layerling/blob/main/README.sl.md).
+Na layerling.com ta funkcija ni vklopljena. Kako jo nastaviš na lastnem strežniku, piše v [README na GitHubu](https://github.com/henmedia/layerling/blob/main/README.sl.md#skupni-projekti-v-omrežju).
