@@ -13660,9 +13660,90 @@ html[data-simple-mode="on"]:not([data-simple-mode-enlarge="off"]) .range-value-s
   border-color: #c4ad96;
 }
 
+.edge-modifier-slider .range-value-stepper .range-value-control {
+  min-width: 0;
+  border-color: transparent;
+}
+
 .edge-modifier-slider .range-value-control input {
   width: 50px;
   font-size: 13px;
+}
+
+.split-position-control > span.has-step-buttons {
+  flex-wrap: wrap;
+  gap: 6px 8px;
+}
+
+.split-position-control > span.has-step-buttons > strong {
+  flex: 1 1 min-content;
+  min-width: 0;
+  max-width: 100%;
+  margin-bottom: 0;
+  overflow-wrap: break-word;
+}
+
+.split-position-control .range-value-stepper .split-position-value {
+  gap: 3px;
+  padding: 0 5px;
+}
+
+.split-position-control .range-value-stepper .split-position-value input {
+  width: 56px;
+  height: 29px;
+  padding: 0 2px;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.split-position-control .range-value-stepper .split-position-value small {
+  min-width: 0;
+}
+
+.mesh-compare-field-box {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.mesh-compare-field .range-value-stepper .mesh-compare-field-box {
+  gap: 3px;
+  padding: 0 5px;
+}
+
+.mesh-compare-field .range-value-stepper .mesh-compare-field-box input {
+  width: 48px;
+  height: 29px;
+  padding: 0 2px;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.section-slider-head.has-step-buttons {
+  flex-wrap: wrap;
+}
+
+.section-slider-head .range-value-stepper .section-number-wrap {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  padding: 0 4px;
+}
+
+@media (pointer: coarse), (any-pointer: coarse) {
+  .split-position-control .range-value-stepper .split-position-value input,
+  .mesh-compare-field .range-value-stepper .mesh-compare-field-box input {
+    height: 34px;
+  }
+}
+
+html[data-simple-mode="on"]:not([data-simple-mode-enlarge="off"]) .split-position-control .range-value-stepper .split-position-value input,
+html[data-simple-mode="on"]:not([data-simple-mode-enlarge="off"]) .mesh-compare-field .range-value-stepper .mesh-compare-field-box input {
+  height: 34px;
 }
 
 .edge-modifier-slider .range-value-unit {

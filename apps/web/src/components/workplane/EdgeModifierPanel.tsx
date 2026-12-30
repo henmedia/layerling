@@ -4,7 +4,8 @@ import { getEditorProfile } from "@/lib/editorProfile";
 import { NoticeHelpLink } from "@/components/NoticeHelpLink";
 import { GuideHelpLink } from "@/components/GuideHelpLink";
 import { MovableToolPanel } from "@/components/workplane/MovableToolPanel";
-import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from "react";
+import { StepButton } from "@/components/workplane/StepButton";
+import { useEffect, useId, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from "react";
 import { Check, LoaderCircle, Minus, Pencil, Plus, RotateCcw, X } from "lucide-react";
 import { displayStepFromMillimeters, displayToMillimeters, formatMeasurementNumber, lengthDisplayUnit, millimetersToDisplay, parseMeasurementInput, parseLengthInput } from "@/lib/measurementUnits";
 import type { CadModifierKind, CadModifierQuality } from "@/lib/cadModifierTypes";
@@ -14,10 +15,12 @@ import { settingHintProps, type SettingPictureId } from "@/lib/settingHelpCard";
 import { markEscapeHandled } from "@/lib/escapeHandled";
 import type { PlateEdgeOverhang } from "@/lib/overhangFigures";
 import { useLanguage } from "@/lib/useLanguage";
+import { useSimpleMode } from "@/lib/useSimpleMode";
 import type { WorkplaneWorkspaceSettings } from "@/types/layerling";
 import { selectWholeValue } from "@/lib/numberField";
+import { STEP_LIMIT_EPS, snapStepFromTinyFloor, useStepHold } from "@/lib/useStepHold";
 import { useWheelField } from "@/lib/useWheelField";
-import { lengthFieldWheelStep, wheelBaseStep, wheelNextValue } from "@/lib/wheelValueStep";
+import { lengthFieldWheelStep, stepButtonBaseStep, wheelBaseStep, wheelNextValue, wheelValueFactor } from "@/lib/wheelValueStep";
 
 const MIN_EDGE_MODIFIER_AMOUNT = 0.001;
 const EDGE_MODIFIER_AMOUNT_STEP = 0.001;
@@ -163,6 +166,9 @@ export function EdgeModifierSlider({
   onEnter?: (value: number) => void;
   onChange: (value: number) => void;
 }) {
+  const simple = useSimpleMode();
+  const showStepButtons = simple || workspace.showFieldStepButtons;
+  const numberInputId = useId();
   const lengthUnit = length ? lengthDisplayUnit(workspace) : null;
   const unitLabel = lengthUnit ? lengthUnit.label : unit;
   // Scale decimals with the workspace unit (e.g. +1 for cm/stud, +2 for in, +3 for ft/m) so small mm values never display as "0".
@@ -185,7 +191,12 @@ export function EdgeModifierSlider({
   const sliderValue = clamp(controlValue, rangeMin, rangeMax);
   const position = ((sliderValue - rangeMin) / Math.max(Number.EPSILON, rangeMax - rangeMin)) * 100;
   const [editing, setEditing] = useState(false);
-  const [draft, setDraft] = useState(formatSliderValue(controlValue, workspace.accuracy, controlStep, shownDecimals));
+  const [draft, setDraftState] = useState(formatSliderValue(controlValue, workspace.accuracy, controlStep, shownDecimals));
+  const draftRef = useRef(draft);
+  const setDraft = (next: string) => {
+    draftRef.current = next;
+    setDraftState(next);
+  };
   const prevValueRef = useRef(value);
 
   useEffect(() => {
@@ -194,12 +205,12 @@ export function EdgeModifierSlider({
     const formatted = formatSliderValue(controlValue, workspace.accuracy, controlStep, shownDecimals);
     if (!editing) {
       setDraft(formatted);
-    } else if (changed && (draft === openedWithRef.current || (wheelShownRef.current !== null && draft === wheelShownRef.current))) {
+    } else if (changed && (draftRef.current === openedWithRef.current || (wheelShownRef.current !== null && draftRef.current === wheelShownRef.current))) {
       openedWithRef.current = formatted;
       wheelShownRef.current = null;
       setDraft(formatted);
     }
-  }, [controlStep, controlValue, draft, editing, shownDecimals, value, workspace.accuracy]);
+  }, [controlStep, controlValue, editing, shownDecimals, value, workspace.accuracy]);
 
   const readDraft = (text: string) =>
     length ? parseLengthInput(text, workspace)
@@ -221,7 +232,7 @@ export function EdgeModifierSlider({
   // instead of taking the rounded reading (Antigravity round 33, as RangeProperty does).
   const openedWithRef = useRef<string | null>(null);
   useWheelField(numberInputRef, editing && !disabled, ({ direction, keys }) => {
-    const parsed = readDraft(draft);
+    const parsed = readDraft(draftRef.current);
     const current = Number.isFinite(parsed) ? parsed : controlValue;
     const autoStep = wheelBaseStep(controlMin, controlMax, controlStep, length && unitLabel === "in");
     const next = clamp(wheelNextValue(current, direction, length ? lengthFieldWheelStep(autoStep) : autoStep, keys), controlMin, controlMax);
@@ -233,18 +244,72 @@ export function EdgeModifierSlider({
     onChange(clamp(toModelValue(next), safeMin, safeMax));
   });
 
+  const wholeOnly = !length && step >= 1 && decimals === undefined;
+  const readStepStart = () => {
+    if (disabled) return { ok: false as const, value: Number.NaN, canDecrease: false, canIncrease: false };
+    let current = controlValue;
+    if (editing && draftRef.current !== openedWithRef.current && (wheelShownRef.current === null || draftRef.current !== wheelShownRef.current)) {
+      const parsed = readDraft(draftRef.current);
+      if (Number.isFinite(parsed)) current = parsed;
+    }
+    if (!Number.isFinite(current)) return { ok: false as const, value: Number.NaN, canDecrease: false, canIncrease: false };
+    return {
+      ok: true as const,
+      value: current,
+      canDecrease: current > controlMin + STEP_LIMIT_EPS,
+      canIncrease: current < controlMax - STEP_LIMIT_EPS,
+    };
+  };
+  const stepButtonState = showStepButtons ? readStepStart() : null;
+  const stepHold = useStepHold({
+    enabled: showStepButtons,
+    disabled,
+    value: actualValue,
+    inputRef: numberInputRef,
+    readStart: readStepStart,
+    perform: (direction, modifiers, from) => {
+      if (disabled || !Number.isFinite(from)) return null;
+      const base = stepButtonBaseStep({
+        isLength: length,
+        min: controlMin,
+        max: controlMax,
+        controlStep: rangeStep,
+        explicitStep: coarse ? coarse.step : step >= 0.01 ? step : undefined,
+        unit: length ? (unitLabel ?? null) : null,
+        inchFractions: false,
+        accuracy: shownDecimals ?? workspace.accuracy,
+      });
+      const effectiveModifiers = wholeOnly ? { shift: modifiers.shift, ctrl: false, alt: false } : modifiers;
+      const effectiveStep = base * wheelValueFactor(effectiveModifiers);
+      const raw = snapStepFromTinyFloor(from, wheelNextValue(from, direction, base, effectiveModifiers), direction, controlMin, effectiveStep);
+      const nextDisplay = clamp(wholeOnly ? Math.round(raw) : raw, controlMin, controlMax);
+      const nextModel = clamp(toModelValue(nextDisplay), safeMin, safeMax);
+      const clampedDisplay = length ? millimetersToDisplay(nextModel, workspace) : nextModel;
+      const shown = formatSliderValue(clampedDisplay, workspace.accuracy, controlStep, shownDecimals);
+      onChange(nextModel);
+      if (editing) {
+        wheelShownRef.current = shown;
+        openedWithRef.current = shown;
+      }
+      setDraft(shown);
+      const atLimit = direction < 0 ? clampedDisplay <= controlMin + STEP_LIMIT_EPS : clampedDisplay >= controlMax - STEP_LIMIT_EPS;
+      return { nextDisplay: clampedDisplay, nextModel, atLimit };
+    },
+  });
+
   const commitDraft = () => {
-    if (wheelShownRef.current !== null && draft === wheelShownRef.current) {
+    const currentDraft = draftRef.current;
+    if (wheelShownRef.current !== null && currentDraft === wheelShownRef.current) {
       wheelShownRef.current = null;
       setEditing(false);
       return;
     }
     wheelShownRef.current = null;
-    if (openedWithRef.current !== null && draft === openedWithRef.current) {
+    if (openedWithRef.current !== null && currentDraft === openedWithRef.current) {
       setEditing(false);
       return;
     }
-    const next = readDraft(draft);
+    const next = readDraft(currentDraft);
     const finiteNext = Number.isFinite(next) ? next : controlValue;
     const committed = clamp(toModelValue(finiteNext), safeMin, safeMax);
     // Leaving the field without a change is no change: reporting it threw the preview
@@ -260,63 +325,75 @@ export function EdgeModifierSlider({
     setDraft(formatSliderValue(next, workspace.accuracy, controlStep, shownDecimals));
   };
 
+  const valueControl = (
+    <span className="range-value-control">
+      <input
+        id={numberInputId}
+        ref={numberInputRef}
+        type="text"
+        value={editing ? draft : formatSliderValue(controlValue, workspace.accuracy, controlStep, shownDecimals)}
+        inputMode={controlMin < 0 ? "text" : "decimal"}
+        disabled={disabled}
+        onFocus={(event) => {
+          wheelShownRef.current = null;
+          cancelledRef.current = false;
+          const opened = formatSliderValue(controlValue, workspace.accuracy, controlStep, shownDecimals);
+          openedWithRef.current = opened;
+          setDraft(opened);
+          setEditing(true);
+          selectWholeValue(event.currentTarget);
+        }}
+        onChange={(event) => {
+          wheelShownRef.current = null;
+          setDraft(event.currentTarget.value);
+        }}
+        onBlur={() => {
+          if (cancelledRef.current) {
+            cancelledRef.current = false;
+            return;
+          }
+          commitDraft();
+        }}
+        onKeyDown={(event) => {
+          if (event.nativeEvent.isComposing || event.keyCode === 229) return;
+          if (event.key === "Enter") {
+            event.preventDefault();
+            event.stopPropagation();
+            // What the field holds now, as commitDraft will take it (a wheel step is already in the value).
+            const currentDraft = draftRef.current;
+            const typed = readDraft(currentDraft);
+            const entered = wheelShownRef.current !== null && currentDraft === wheelShownRef.current || currentDraft === openedWithRef.current || !Number.isFinite(typed)
+              ? actualValue
+              : clamp(toModelValue(typed), safeMin, safeMax);
+            event.currentTarget.blur();
+            onEnter?.(entered);
+          } else if (event.key === "Escape") {
+            event.preventDefault();
+            event.stopPropagation();
+            markEscapeHandled(event.nativeEvent);
+            wheelShownRef.current = null;
+            cancelledRef.current = true;
+            setDraft(formatSliderValue(controlValue, workspace.accuracy, controlStep, shownDecimals));
+            setEditing(false);
+            event.currentTarget.blur();
+          }
+        }}
+      />
+      {unitLabel ? <span className={`range-value-unit${unitLabel === "°" ? " degree" : ""}`}>{unitLabel}</span> : null}
+    </span>
+  );
+
   return (
-    <label className="edge-modifier-field edge-modifier-slider range-property" style={{ "--slider-pos": `${position}%` } as CSSProperties}>
-      <span className="range-property-header">
+    <label className="edge-modifier-field edge-modifier-slider range-property" htmlFor={numberInputId} style={{ "--slider-pos": `${position}%` } as CSSProperties}>
+      <span className={showStepButtons ? "range-property-header has-step-buttons" : "range-property-header"}>
         <span className="range-property-name" {...settingHintProps(label, hint, picture)}>{label}</span>
-        <span className="range-value-control">
-          <input
-            ref={numberInputRef}
-            type="text"
-            value={editing ? draft : formatSliderValue(controlValue, workspace.accuracy, controlStep, shownDecimals)}
-            inputMode={controlMin < 0 ? "text" : "decimal"}
-            disabled={disabled}
-            onFocus={(event) => {
-              wheelShownRef.current = null;
-              cancelledRef.current = false;
-              const opened = formatSliderValue(controlValue, workspace.accuracy, controlStep, shownDecimals);
-              openedWithRef.current = opened;
-              setDraft(opened);
-              setEditing(true);
-              selectWholeValue(event.currentTarget);
-            }}
-            onChange={(event) => {
-              wheelShownRef.current = null;
-              setDraft(event.currentTarget.value);
-            }}
-            onBlur={() => {
-              if (cancelledRef.current) {
-                cancelledRef.current = false;
-                return;
-              }
-              commitDraft();
-            }}
-            onKeyDown={(event) => {
-              if (event.nativeEvent.isComposing || event.keyCode === 229) return;
-              if (event.key === "Enter") {
-                event.preventDefault();
-                event.stopPropagation();
-                // What the field holds now, as commitDraft will take it (a wheel step is already in the value).
-                const typed = readDraft(draft);
-                const entered = wheelShownRef.current !== null && draft === wheelShownRef.current || draft === openedWithRef.current || !Number.isFinite(typed)
-                  ? actualValue
-                  : clamp(toModelValue(typed), safeMin, safeMax);
-                event.currentTarget.blur();
-                onEnter?.(entered);
-              } else if (event.key === "Escape") {
-                event.preventDefault();
-                event.stopPropagation();
-                markEscapeHandled(event.nativeEvent);
-                wheelShownRef.current = null;
-                cancelledRef.current = true;
-                setDraft(formatSliderValue(controlValue, workspace.accuracy, controlStep, shownDecimals));
-                setEditing(false);
-                event.currentTarget.blur();
-              }
-            }}
-          />
-          {unitLabel ? <span className={`range-value-unit${unitLabel === "°" ? " degree" : ""}`}>{unitLabel}</span> : null}
-        </span>
+        {showStepButtons ? (
+          <span className="range-value-stepper">
+            <StepButton direction={-1} label={label} disabled={!stepButtonState?.canDecrease} handlers={stepHold.buttonHandlers(-1)} />
+            {valueControl}
+            <StepButton direction={1} label={label} disabled={!stepButtonState?.canIncrease} handlers={stepHold.buttonHandlers(1)} />
+          </span>
+        ) : valueControl}
       </span>
       <div className="range-control">
         <input

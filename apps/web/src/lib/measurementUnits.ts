@@ -512,6 +512,11 @@ export function setLengthUnit(workspace: Pick<WorkplaneWorkspaceSettings, "units
   lengthUnit = { units: workspace.units, scale: workspace.scale, inchFormat: workspace.inchFormat };
 }
 
+/** The display unit (label and mm per unit) the workplane labels are shown in right now. */
+export function currentLengthDisplayUnit(): LengthDisplayUnit {
+  return lengthDisplayUnit(lengthUnit);
+}
+
 /** The label of the unit the workplane labels are shown in right now ("mm", "in", ...). */
 export function currentLengthUnitLabel() {
   return lengthDisplayUnit(lengthUnit).label;

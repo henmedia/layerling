@@ -2,8 +2,11 @@
 
 import { ArrowLeftRight, Check, LoaderCircle, MousePointerClick, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { StepButton } from "@/components/workplane/StepButton";
+import { useSimpleMode } from "@/lib/useSimpleMode";
+import { STEP_LIMIT_EPS, useStepHold } from "@/lib/useStepHold";
 import { useWheelField } from "@/lib/useWheelField";
-import { lengthFieldWheelStep, wheelBaseStep, wheelNextValue } from "@/lib/wheelValueStep";
+import { lengthFieldWheelStep, stepButtonBaseStep, wheelBaseStep, wheelNextValue } from "@/lib/wheelValueStep";
 import { displayStepFromMillimeters, displayToMillimeters, formatLengthWithUnit, formatMeasurementNumber, lengthDisplayUnit, millimetersToDisplay, parseLengthInput, parseMeasurementInput, showsInchFractions } from "@/lib/measurementUnits";
 import { MAX_SPLIT_PIECES, SPLIT_AXIS_DISPLAY_ORDER, clampSplitPieces, splitAxisLabel, splitPositionFromShown, splitRotationAxes, splitShownPosition, type SplitRotation } from "@/lib/modelSplit";
 import { GuideHelpLink } from "@/components/GuideHelpLink";
@@ -422,6 +425,8 @@ export function SplitPanel({
   onCancel: () => void;
 }) {
   useLanguage();
+  const simple = useSimpleMode();
+  const showStepButtons = simple || workspace.showFieldStepButtons;
   // The clearance says when it is still what the printer's play gave it (printerPlay.ts).
   const printerPlay = usePrinterPlay();
   // A cut across Y counts towards the back like the position fields (#182); inside it runs along z.
@@ -443,7 +448,12 @@ export function SplitPanel({
   // A dovetail and a lip run across the whole cut face: to fit the printer only on a part cut in one direction.
   const fitCrossed = fit && splitFitDirections(fitPlan) > 1;
   const [positionEditing, setPositionEditing] = useState(false);
-  const [positionDraft, setPositionDraft] = useState(formattedPosition);
+  const [positionDraft, setPositionDraftState] = useState(formattedPosition);
+  const positionDraftRef = useRef(positionDraft);
+  const setPositionDraft = (next: string) => {
+    positionDraftRef.current = next;
+    setPositionDraftState(next);
+  };
   const applyDisplayPosition = (value: number) => {
     if (Number.isFinite(value)) onPositionChange(splitPositionFromShown(axis, displayToMillimeters(value, workspace)));
   };
@@ -455,7 +465,7 @@ export function SplitPanel({
   const positionWheelShownRef = useRef<string | null>(null);
   const positionEditedRef = useRef(false);
   useWheelField(positionInputRef, positionEditing && !busy, ({ direction, keys }) => {
-    const parsed = parseLengthInput(positionDraft, workspace);
+    const parsed = parseLengthInput(positionDraftRef.current, workspace);
     const current = Number.isFinite(parsed) ? parsed : displayPosition;
     const next = Math.min(displayMax, Math.max(displayMin, wheelNextValue(current, direction, lengthFieldWheelStep(wheelBaseStep(displayMin, displayMax, displayStep, unit === "in")), keys)));
     const shown = formatMeasurementNumber(next, workspace.accuracy, displayStep);
@@ -464,8 +474,54 @@ export function SplitPanel({
     setPositionDraft(shown);
     applyDisplayPosition(next);
   });
+  const readPositionStepStart = () => {
+    if (positionLocked) return { ok: false as const, value: Number.NaN, canDecrease: false, canIncrease: false };
+    let current = displayPosition;
+    if (positionEditing && positionEditedRef.current) {
+      const parsed = parseLengthInput(positionDraftRef.current, workspace);
+      if (Number.isFinite(parsed)) current = parsed;
+    }
+    if (!Number.isFinite(current)) return { ok: false as const, value: Number.NaN, canDecrease: false, canIncrease: false };
+    return {
+      ok: true as const,
+      value: current,
+      canDecrease: current > displayMin + STEP_LIMIT_EPS,
+      canIncrease: current < displayMax - STEP_LIMIT_EPS,
+    };
+  };
+  const positionStepState = showStepButtons ? readPositionStepStart() : null;
+  const positionStepHold = useStepHold({
+    enabled: showStepButtons,
+    disabled: positionLocked,
+    value: displayPosition,
+    containerSelector: ".split-position-control",
+    inputRef: positionInputRef,
+    readStart: readPositionStepStart,
+    perform: (direction, modifiers, from) => {
+      if (positionLocked || !Number.isFinite(from)) return null;
+      const base = stepButtonBaseStep({
+        isLength: true,
+        min: displayMin,
+        max: displayMax,
+        controlStep: displayStep,
+        explicitStep: 0.1,
+        unit,
+        inchFractions: false,
+        accuracy: workspace.accuracy,
+      });
+      const nextDisplay = Math.min(displayMax, Math.max(displayMin, wheelNextValue(from, direction, base, modifiers)));
+      const shown = formatMeasurementNumber(nextDisplay, workspace.accuracy, displayStep);
+      positionWheelShownRef.current = shown;
+      positionEditedRef.current = false;
+      setPositionDraft(shown);
+      applyDisplayPosition(nextDisplay);
+      const atLimit = direction < 0 ? nextDisplay <= displayMin + STEP_LIMIT_EPS : nextDisplay >= displayMax - STEP_LIMIT_EPS;
+      return { nextDisplay, nextModel: nextDisplay, atLimit };
+    },
+  });
   const positionCancelledRef = useRef(false);
   const commitPositionDraft = () => {
+    const currentDraft = positionDraftRef.current;
     if (positionCancelledRef.current) {
       positionCancelledRef.current = false;
       positionWheelShownRef.current = null;
@@ -473,7 +529,7 @@ export function SplitPanel({
       setPositionEditing(false);
       return;
     }
-    if (!positionEditedRef.current || (positionWheelShownRef.current !== null && positionDraft === positionWheelShownRef.current)) {
+    if (!positionEditedRef.current || (positionWheelShownRef.current !== null && currentDraft === positionWheelShownRef.current)) {
       positionWheelShownRef.current = null;
       positionEditedRef.current = false;
       setPositionEditing(false);
@@ -481,7 +537,7 @@ export function SplitPanel({
     }
     positionWheelShownRef.current = null;
     positionEditedRef.current = false;
-    const value = parseLengthInput(positionDraft, workspace);
+    const value = parseLengthInput(currentDraft, workspace);
     if (Number.isFinite(value)) applyDisplayPosition(value);
     setPositionEditing(false);
   };
@@ -579,57 +635,68 @@ export function SplitPanel({
       ) : null}
 
       <div className="split-position-control">
-        <span>
+        <span className={showStepButtons ? "has-step-buttons" : undefined}>
           <strong {...settingHintProps(t("split.position"), t("split.positionHint"))}>{t("split.position")}</strong>
-          <span className="split-position-value">
-            <input
-              ref={positionInputRef}
-              type="text"
-              inputMode="decimal"
-              value={positionEditing ? positionDraft : formattedPosition}
-              aria-label={t("split.positionAria")}
-              aria-describedby="split-position-unit"
-              disabled={positionLocked}
-              onFocus={(event) => {
-                positionCancelledRef.current = false;
-                positionWheelShownRef.current = null;
-                positionEditedRef.current = false;
-                setPositionDraft(formattedPosition);
-                setPositionEditing(true);
-                selectWholeValue(event.currentTarget);
-              }}
-              onInput={() => {
-                positionWheelShownRef.current = null;
-                positionEditedRef.current = true;
-              }}
-              onChange={(event) => {
-                positionWheelShownRef.current = null;
-                positionEditedRef.current = true;
-                setPositionDraft(event.currentTarget.value);
-              }}
-              onBlur={commitPositionDraft}
-              onKeyDown={(event) => {
-                if (event.nativeEvent.isComposing || event.keyCode === 229) return;
-                if (event.key === "Enter") {
-                  event.preventDefault();
-                  event.stopPropagation();
-                  event.currentTarget.blur();
-                } else if (event.key === "Escape") {
-                  event.preventDefault();
-                  event.stopPropagation();
-                  markEscapeHandled(event.nativeEvent);
-                  positionWheelShownRef.current = null;
-                  positionEditedRef.current = false;
-                  setPositionDraft(formattedPosition);
-                  setPositionEditing(false);
-                  positionCancelledRef.current = true;
-                  event.currentTarget.blur();
-                  positionCancelledRef.current = false;
-                }
-              }}
-            />
-            <small id="split-position-unit">{unit}</small>
-          </span>
+          {(() => {
+            const valueBox = (
+              <span className="split-position-value">
+                <input
+                  ref={positionInputRef}
+                  type="text"
+                  inputMode="decimal"
+                  value={positionEditing ? positionDraft : formattedPosition}
+                  aria-label={t("split.positionAria")}
+                  aria-describedby="split-position-unit"
+                  disabled={positionLocked}
+                  onFocus={(event) => {
+                    positionCancelledRef.current = false;
+                    positionWheelShownRef.current = null;
+                    positionEditedRef.current = false;
+                    setPositionDraft(formattedPosition);
+                    setPositionEditing(true);
+                    selectWholeValue(event.currentTarget);
+                  }}
+                  onInput={() => {
+                    positionWheelShownRef.current = null;
+                    positionEditedRef.current = true;
+                  }}
+                  onChange={(event) => {
+                    positionWheelShownRef.current = null;
+                    positionEditedRef.current = true;
+                    setPositionDraft(event.currentTarget.value);
+                  }}
+                  onBlur={commitPositionDraft}
+                  onKeyDown={(event) => {
+                    if (event.nativeEvent.isComposing || event.keyCode === 229) return;
+                    if (event.key === "Enter") {
+                      event.preventDefault();
+                      event.stopPropagation();
+                      event.currentTarget.blur();
+                    } else if (event.key === "Escape") {
+                      event.preventDefault();
+                      event.stopPropagation();
+                      markEscapeHandled(event.nativeEvent);
+                      positionWheelShownRef.current = null;
+                      positionEditedRef.current = false;
+                      setPositionDraft(formattedPosition);
+                      setPositionEditing(false);
+                      positionCancelledRef.current = true;
+                      event.currentTarget.blur();
+                      positionCancelledRef.current = false;
+                    }
+                  }}
+                />
+                <small id="split-position-unit">{unit}</small>
+              </span>
+            );
+            return showStepButtons ? (
+              <span className="range-value-stepper">
+                <StepButton direction={-1} label={t("split.position")} disabled={!positionStepState?.canDecrease} handlers={positionStepHold.buttonHandlers(-1)} />
+                {valueBox}
+                <StepButton direction={1} label={t("split.position")} disabled={!positionStepState?.canIncrease} handlers={positionStepHold.buttonHandlers(1)} />
+              </span>
+            ) : valueBox;
+          })()}
         </span>
         {/* With its name beside the symbol (Discussion #2082): the symbol alone did not say what it does. */}
         <button
@@ -673,6 +740,7 @@ export function SplitPanel({
           // A tilt about Y turns the right-handed way (#182): minus the inside turn about z.
           rotation={rotationAxis === "z" ? -rotation[index] || 0 : rotation[index]}
           busy={busy}
+          showStepButtons={showStepButtons}
           onChange={(value) => onRotationChange(index as 0 | 1, rotationAxis === "z" ? -value || 0 : value)}
         />
       ))}
@@ -1286,17 +1354,24 @@ function SplitRotationControl({
   axisLabel,
   rotation,
   busy,
+  showStepButtons,
   onChange,
 }: {
   axisLabel: "X" | "Y" | "Z";
   rotation: number;
   busy: boolean;
+  showStepButtons: boolean;
   onChange: (rotation: number) => void;
 }) {
   const formatted = String(Number(rotation.toFixed(2)));
   const unitId = `split-rotation-${axisLabel.toLowerCase()}-unit`;
   const [editing, setEditing] = useState(false);
-  const [draft, setDraft] = useState(formatted);
+  const [draft, setDraftState] = useState(formatted);
+  const draftRef = useRef(draft);
+  const setDraft = (next: string) => {
+    draftRef.current = next;
+    setDraftState(next);
+  };
   useEffect(() => {
     if (!editing) setDraft(formatted);
   }, [formatted, editing]);
@@ -1304,75 +1379,129 @@ function SplitRotationControl({
   const inputRef = useRef<HTMLInputElement>(null);
   const wheelShownRef = useRef<string | null>(null);
   useWheelField(inputRef, editing && !busy, ({ direction, keys }) => {
-    const parsed = parseMeasurementInput(draft);
+    const parsed = parseMeasurementInput(draftRef.current);
     const next = Math.min(180, Math.max(-180, wheelNextValue(Number.isFinite(parsed) ? parsed : rotation, direction, 1, keys)));
     const shown = String(Number(next.toFixed(2)));
     wheelShownRef.current = shown;
     setDraft(shown);
     onChange(next);
   });
+  const readStepStart = () => {
+    if (busy) return { ok: false as const, value: Number.NaN, canDecrease: false, canIncrease: false };
+    let current = rotation;
+    if (editing && (wheelShownRef.current === null || draftRef.current !== wheelShownRef.current)) {
+      const parsed = parseMeasurementInput(draftRef.current);
+      if (Number.isFinite(parsed)) current = parsed;
+    }
+    if (!Number.isFinite(current)) return { ok: false as const, value: Number.NaN, canDecrease: false, canIncrease: false };
+    return {
+      ok: true as const,
+      value: current,
+      canDecrease: current > -180 + STEP_LIMIT_EPS,
+      canIncrease: current < 180 - STEP_LIMIT_EPS,
+    };
+  };
+  const stepState = showStepButtons ? readStepStart() : null;
+  const stepHold = useStepHold({
+    enabled: showStepButtons,
+    disabled: busy,
+    value: rotation,
+    containerSelector: ".split-rotation-control",
+    inputRef,
+    readStart: readStepStart,
+    perform: (direction, modifiers, from) => {
+      if (busy || !Number.isFinite(from)) return null;
+      const base = stepButtonBaseStep({
+        isLength: false,
+        min: -180,
+        max: 180,
+        controlStep: 1,
+        explicitStep: 1,
+        unit: "°",
+      });
+      const next = Math.min(180, Math.max(-180, wheelNextValue(from, direction, base, modifiers)));
+      const shown = String(Number(next.toFixed(2)));
+      wheelShownRef.current = shown;
+      setDraft(shown);
+      onChange(next);
+      const atLimit = direction < 0 ? next <= -180 + STEP_LIMIT_EPS : next >= 180 - STEP_LIMIT_EPS;
+      return { nextDisplay: next, nextModel: next, atLimit };
+    },
+  });
   const cancelledRef = useRef(false);
   const commitDraft = () => {
+    const currentDraft = draftRef.current;
     if (cancelledRef.current) {
       cancelledRef.current = false;
       wheelShownRef.current = null;
       setEditing(false);
       return;
     }
-    if (wheelShownRef.current !== null && draft === wheelShownRef.current) {
+    if (wheelShownRef.current !== null && currentDraft === wheelShownRef.current) {
       wheelShownRef.current = null;
       setEditing(false);
       return;
     }
     wheelShownRef.current = null;
-    const value = parseMeasurementInput(draft);
+    const value = parseMeasurementInput(currentDraft);
     if (Number.isFinite(value)) onChange(value);
     setEditing(false);
   };
 
+  const label = t("split.rotation", { axis: axisLabel });
+  const valueBox = (
+    <span className="split-position-value">
+      <input
+        ref={inputRef}
+        type="text"
+        inputMode="decimal"
+        value={editing ? draft : formatted}
+        aria-label={t("split.rotationAria", { axis: axisLabel })}
+        aria-describedby={unitId}
+        disabled={busy}
+        onFocus={(event) => {
+          wheelShownRef.current = formatted;
+          setDraft(formatted);
+          setEditing(true);
+          selectWholeValue(event.currentTarget);
+        }}
+        onChange={(event) => {
+          wheelShownRef.current = null;
+          setDraft(event.currentTarget.value);
+        }}
+        onBlur={commitDraft}
+        onKeyDown={(event) => {
+          if (event.key === "Enter") {
+            event.preventDefault();
+            event.stopPropagation();
+            event.currentTarget.blur();
+          } else if (event.key === "Escape") {
+            event.preventDefault();
+            event.stopPropagation();
+            markEscapeHandled(event.nativeEvent);
+            setDraft(formatted);
+            setEditing(false);
+            cancelledRef.current = true;
+            event.currentTarget.blur();
+            cancelledRef.current = false;
+          }
+        }}
+      />
+      <small id={unitId}>{t("split.degrees")}</small>
+    </span>
+  );
+
   return (
     <div className="split-position-control split-rotation-control">
-      <span>
-        <strong {...settingHintProps(t("split.rotation", { axis: axisLabel }), t("split.rotationHint"))}>{t("split.rotation", { axis: axisLabel })}</strong>
-        <span className="split-position-value">
-          <input
-            ref={inputRef}
-            type="text"
-            inputMode="decimal"
-            value={editing ? draft : formatted}
-            aria-label={t("split.rotationAria", { axis: axisLabel })}
-            aria-describedby={unitId}
-            disabled={busy}
-            onFocus={(event) => {
-              wheelShownRef.current = formatted;
-              setDraft(formatted);
-              setEditing(true);
-              selectWholeValue(event.currentTarget);
-            }}
-            onChange={(event) => {
-              wheelShownRef.current = null;
-              setDraft(event.currentTarget.value);
-            }}
-            onBlur={commitDraft}
-            onKeyDown={(event) => {
-              if (event.key === "Enter") {
-                event.preventDefault();
-                event.stopPropagation();
-                event.currentTarget.blur();
-              } else if (event.key === "Escape") {
-                event.preventDefault();
-                event.stopPropagation();
-                markEscapeHandled(event.nativeEvent);
-                setDraft(formatted);
-                setEditing(false);
-                cancelledRef.current = true;
-                event.currentTarget.blur();
-                cancelledRef.current = false;
-              }
-            }}
-          />
-          <small id={unitId}>{t("split.degrees")}</small>
-        </span>
+      <span className={showStepButtons ? "has-step-buttons" : undefined}>
+        <strong {...settingHintProps(label, t("split.rotationHint"))}>{label}</strong>
+        {showStepButtons ? (
+          <span className="range-value-stepper">
+            <StepButton direction={-1} label={label} disabled={!stepState?.canDecrease} handlers={stepHold.buttonHandlers(-1)} />
+            {valueBox}
+            <StepButton direction={1} label={label} disabled={!stepState?.canIncrease} handlers={stepHold.buttonHandlers(1)} />
+          </span>
+        ) : valueBox}
       </span>
       <input
         type="range"

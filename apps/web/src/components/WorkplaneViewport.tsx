@@ -75,7 +75,10 @@ import { carriedOntoFace } from "@/lib/carryOntoFace";
 import { centerKeptOnce, keepsProportionsForUpdate, keepsProportionsOnAxis, proportionsKeptOnce } from "@/lib/keepProportions";
 import type { GroupHoleChange } from "@/lib/groupHoles";
 import { useWheelField } from "@/lib/useWheelField";
-import { currentWheelSettings, lengthFieldWheelStep, wheelBaseStep, wheelNextValue, wheelNudgeAfterTurn, wheelTurn } from "@/lib/wheelValueStep";
+import { currentWheelSettings, lengthFieldWheelStep, stepButtonBaseStep, wheelBaseStep, wheelNextValue, wheelNudgeAfterTurn, wheelTurn } from "@/lib/wheelValueStep";
+import { StepButton } from "@/components/workplane/StepButton";
+import { useSimpleMode } from "@/lib/useSimpleMode";
+import { STEP_LIMIT_EPS, useStepHold } from "@/lib/useStepHold";
 import { createLatestRunner, type LatestRunner } from "@/lib/latestRunner";
 import { onManifoldReady } from "@/lib/manifoldHandle";
 import { pressureDiameter, type PaintToolMode } from "@/lib/paint";
@@ -100,7 +103,7 @@ import type { TurnPictures } from "@/lib/turnRecording";
 import { applyViewCentre, glideInset, lensMayGlide, MAX_COVERED_SHARE, watchViewCover, withLensCentred, cameraRightInset } from "@/components/workplane/viewCentre";
 import { disposeCutPreviewResources, renderFrame } from "@/components/workplane/renderFrame";
 import { DIMENSION_FORMULA_FIELDS, formulaMatchesMillimeters, formulaToRemember, withFieldFormula } from "@/lib/fieldFormulas";
-import { currentZeroThresholdMm, displayToMillimeters, formatLengthMm, lengthDisplayUnit, measurementOptionLabel, millimetersToDisplay, parseLengthMm, parseMeasurementInput, resolveLengthMm, setLengthUnit, parseLengthInput } from "@/lib/measurementUnits";
+import { currentZeroThresholdMm, displayStepFromMillimeters, displayToMillimeters, formatLengthMm, lengthDisplayUnit, measurementOptionLabel, millimetersToDisplay, parseLengthMm, parseMeasurementInput, resolveLengthMm, setLengthUnit, parseLengthInput } from "@/lib/measurementUnits";
 import { computeCornerRulerRelativeCoordinates, cornerRulerArmLength, cornerRulerElevationArmLength, toggledCornerRulerArms, cornerRulerAxisModes, cornerRulerPlateArms, cornerRulerFrameForWorkplane, cornerRulerShiftVector, pointAlongRuler, rotateCornerRulerFrame, rulerDimensionMatch, toggledCornerRulerAxis, toggledCornerRulerMode, type CornerRulerAxis, type RulerDimensionField } from "@/lib/rulerDimensions";
 import { createMoveDimensionOverlay, type MoveDimensionAxis, type MoveDimensionOverlayData, moveDimensionHolds, typedMoveDelta } from "@/lib/moveDimensionLines";
 import { computeOriginAxisDistance, createOriginDimensionOverlay, type OriginDimensionOverlayData } from "@/lib/originDimensionLines";
@@ -2916,6 +2919,7 @@ export function WorkplaneViewport({
   onSectionBodies,
   onSectionCancel,
 }: WorkplaneViewportProps) {
+  const simpleMode = useSimpleMode();
   // The cylinder the wrap card shows while it is open (Discussion #2580).
   const [cylinderWrapPreview, setCylinderWrapPreview] = useState<CylinderWrapPreview | null>(null);
   // The font the list under Font points at, shown on the selected text without changing the design (Discussion #2835).
@@ -13431,9 +13435,64 @@ export function WorkplaneViewport({
                   sectionFineDraggingRef.current = false;
                   setSectionFineAnchor(sectionSettingsRef.current.offset);
                 };
+                const showSectionStepButtons = simpleMode || workspace.showFieldStepButtons;
+                const sectionMinDisplay = millimetersToDisplay(sign > 0 ? bounds.min : -bounds.max, workspace);
+                const sectionMaxDisplay = millimetersToDisplay(sign > 0 ? bounds.max : -bounds.min, workspace);
+                const sectionNumberWrap = (
+                  <div className="section-number-wrap">
+                    {/* Text, not a number input: such a field reads the decimal mark by the
+                        browser's language, and a German one refused "12.5" (#210). */}
+                    <input
+                      ref={sectionOffsetInputRef}
+                      type="text"
+                      inputMode="decimal"
+                      className="section-number-input"
+                      value={sectionOffsetDraft ?? String(shown)}
+                      onFocus={(e) => {
+                        sectionWheelShownRef.current = null;
+                        sectionOffsetEditedRef.current = false;
+                        sectionOffsetCancelRef.current = false;
+                        setSectionOffsetDraft(String(shown));
+                        e.currentTarget.select();
+                      }}
+                      onInput={() => {
+                        sectionWheelShownRef.current = null;
+                        sectionOffsetEditedRef.current = true;
+                      }}
+                      onChange={(e) => {
+                        sectionWheelShownRef.current = null;
+                        sectionOffsetEditedRef.current = true;
+                        setSectionOffsetDraft(e.target.value);
+                      }}
+                      onBlur={() => {
+                        const fromWheel = sectionWheelShownRef.current !== null && sectionOffsetDraft === sectionWheelShownRef.current;
+                        const val = parseLengthInput(sectionOffsetDraft ?? "", workspace);
+                        if (sectionOffsetEditedRef.current && !fromWheel && !sectionOffsetCancelRef.current && Number.isFinite(val)) handleSectionOffsetChange(sign * displayToMillimeters(val, workspace));
+                        sectionOffsetEditedRef.current = false;
+                        sectionWheelShownRef.current = null;
+                        sectionOffsetCancelRef.current = false;
+                        setSectionOffsetDraft(null);
+                      }}
+                      onKeyDown={(e) => {
+                        if (e.nativeEvent.isComposing || e.keyCode === 229) return;
+                        if (e.key === "Enter") e.currentTarget.blur();
+                        if (e.key === "Escape") {
+                          e.preventDefault();
+                          e.stopPropagation();
+                          markEscapeHandled(e.nativeEvent);
+                          sectionOffsetEditedRef.current = false;
+                          sectionOffsetCancelRef.current = true;
+                          e.currentTarget.blur();
+                        }
+                      }}
+                      aria-label={t("camera.sectionOffset")}
+                    />
+                    <span className="section-unit">{lengthDisplayUnit(workspace).label}</span>
+                  </div>
+                );
                 return (
                   <div className="section-popover-slider-row">
-                    <div className="section-slider-head">
+                    <div className={showSectionStepButtons ? "section-slider-head has-step-buttons" : "section-slider-head"}>
                       <span className="section-label">{t("camera.sectionOffset")}</span>
                       {/* Top and Bottom (#2123): the cut just inside the end of the selection, or of the whole design. */}
                       <div className="section-end-buttons">
@@ -13457,56 +13516,27 @@ export function WorkplaneViewport({
                           );
                         })}
                       </div>
-                      <div className="section-number-wrap">
-                        {/* Text, not a number input: such a field reads the decimal mark by the
-                            browser's language, and a German one refused "12.5" (#210). */}
-                        <input
-                          ref={sectionOffsetInputRef}
-                          type="text"
-                          inputMode="decimal"
-                          className="section-number-input"
-                          value={sectionOffsetDraft ?? String(shown)}
-                          onFocus={(e) => {
-                            sectionWheelShownRef.current = null;
+                      {showSectionStepButtons ? (
+                        <SectionOffsetStepper
+                          label={t("camera.sectionOffset")}
+                          valueDisplay={shown}
+                          minDisplay={sectionMinDisplay}
+                          maxDisplay={sectionMaxDisplay}
+                          draft={sectionOffsetDraft}
+                          edited={sectionOffsetEditedRef.current}
+                          workspace={workspace}
+                          inputRef={sectionOffsetInputRef}
+                          onStep={(nextDisplay) => {
+                            const shownNext = String(Math.round(nextDisplay * 1000) / 1000 || 0);
+                            sectionWheelShownRef.current = shownNext;
                             sectionOffsetEditedRef.current = false;
-                            sectionOffsetCancelRef.current = false;
-                            setSectionOffsetDraft(String(shown));
-                            e.currentTarget.select();
+                            if (sectionOffsetDraft !== null) setSectionOffsetDraft(shownNext);
+                            handleSectionOffsetChange(sign * displayToMillimeters(nextDisplay, workspace));
                           }}
-                          onInput={() => {
-                            sectionWheelShownRef.current = null;
-                            sectionOffsetEditedRef.current = true;
-                          }}
-                          onChange={(e) => {
-                            sectionWheelShownRef.current = null;
-                            sectionOffsetEditedRef.current = true;
-                            setSectionOffsetDraft(e.target.value);
-                          }}
-                          onBlur={() => {
-                            const fromWheel = sectionWheelShownRef.current !== null && sectionOffsetDraft === sectionWheelShownRef.current;
-                            const val = parseLengthInput(sectionOffsetDraft ?? "", workspace);
-                            if (sectionOffsetEditedRef.current && !fromWheel && !sectionOffsetCancelRef.current && Number.isFinite(val)) handleSectionOffsetChange(sign * displayToMillimeters(val, workspace));
-                            sectionOffsetEditedRef.current = false;
-                            sectionWheelShownRef.current = null;
-                            sectionOffsetCancelRef.current = false;
-                            setSectionOffsetDraft(null);
-                          }}
-                          onKeyDown={(e) => {
-                            if (e.nativeEvent.isComposing || e.keyCode === 229) return;
-                            if (e.key === "Enter") e.currentTarget.blur();
-                            if (e.key === "Escape") {
-                              e.preventDefault();
-                              e.stopPropagation();
-                              markEscapeHandled(e.nativeEvent);
-                              sectionOffsetEditedRef.current = false;
-                              sectionOffsetCancelRef.current = true;
-                              e.currentTarget.blur();
-                            }
-                          }}
-                          aria-label={t("camera.sectionOffset")}
-                        />
-                        <span className="section-unit">{lengthDisplayUnit(workspace).label}</span>
-                      </div>
+                        >
+                          {sectionNumberWrap}
+                        </SectionOffsetStepper>
+                      ) : sectionNumberWrap}
                     </div>
                     <label className="section-slider-line">
                       <span className="section-slider-scale">{t("camera.sectionCoarse")}</span>
@@ -15123,4 +15153,76 @@ function prepareCruiseGhost(object: THREE.Object3D) {
   // The shared looks the ghost let go of may leave the cache now, as when a body is taken away (Antigravity round 37).
   // Its own looks were never drawn, so they hold nothing on the graphics card.
   trimSharedShapeMaterialCache();
+}
+
+function SectionOffsetStepper({
+  label,
+  valueDisplay,
+  minDisplay,
+  maxDisplay,
+  draft,
+  edited,
+  workspace,
+  inputRef,
+  onStep,
+  children,
+}: {
+  label: string;
+  valueDisplay: number;
+  minDisplay: number;
+  maxDisplay: number;
+  draft: string | null;
+  edited: boolean;
+  workspace: WorkplaneWorkspaceSettings;
+  inputRef: React.RefObject<HTMLInputElement | null>;
+  onStep: (nextDisplay: number) => void;
+  children: React.ReactNode;
+}) {
+  const unit = lengthDisplayUnit(workspace).label;
+  const readStart = () => {
+    let current = valueDisplay;
+    if (edited && draft !== null) {
+      const parsed = parseLengthInput(draft, workspace);
+      if (Number.isFinite(parsed)) current = parsed;
+    }
+    if (!Number.isFinite(current)) return { ok: false as const, value: Number.NaN, canDecrease: false, canIncrease: false };
+    return {
+      ok: true as const,
+      value: current,
+      canDecrease: current > minDisplay + STEP_LIMIT_EPS,
+      canIncrease: current < maxDisplay - STEP_LIMIT_EPS,
+    };
+  };
+  const state = readStart();
+  const hold = useStepHold({
+    enabled: true,
+    value: valueDisplay,
+    containerSelector: ".section-slider-head",
+    inputRef,
+    readStart,
+    perform: (direction, modifiers, from) => {
+      if (!Number.isFinite(from)) return null;
+      const base = stepButtonBaseStep({
+        isLength: true,
+        min: minDisplay,
+        max: maxDisplay,
+        controlStep: displayStepFromMillimeters(0.1, workspace),
+        explicitStep: 0.1,
+        unit,
+        inchFractions: false,
+        accuracy: workspace.accuracy,
+      });
+      const nextDisplay = Math.min(maxDisplay, Math.max(minDisplay, wheelNextValue(from, direction, base, modifiers)));
+      onStep(nextDisplay);
+      const atLimit = direction < 0 ? nextDisplay <= minDisplay + STEP_LIMIT_EPS : nextDisplay >= maxDisplay - STEP_LIMIT_EPS;
+      return { nextDisplay, nextModel: nextDisplay, atLimit };
+    },
+  });
+  return (
+    <span className="range-value-stepper">
+      <StepButton direction={-1} label={label} disabled={!state.canDecrease} handlers={hold.buttonHandlers(-1)} />
+      {children}
+      <StepButton direction={1} label={label} disabled={!state.canIncrease} handlers={hold.buttonHandlers(1)} />
+    </span>
+  );
 }

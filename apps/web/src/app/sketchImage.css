@@ -258,6 +258,29 @@ html[data-theme="dark"] .sketch-image-hint {
   font-size: 12px;
 }
 
+.sketch-image-range-row.has-step-buttons .range-value-stepper {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin-inline-start: 0;
+}
+
+.sketch-image-range-row.has-step-buttons .range-value-stepper .sketch-image-number-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 29px;
+  padding: 0 6px;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.sketch-image-range-row.has-step-buttons .range-value-stepper .range-step-button span {
+  min-width: 0;
+  color: inherit;
+  font-size: inherit;
+}
+
 .sketch-image-range > input[type="range"] {
   width: 100%;
   height: 12px;

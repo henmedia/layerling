@@ -37382,6 +37382,7 @@ export function LayerlingEditor({
           shape={simplifyToolShape}
           fitTriangles={simplifyFit}
           mouseScheme={workspaceSettings.mouseScheme}
+          showFieldStepButtons={workspaceSettings.showFieldStepButtons}
           onApply={applySimplifyTool}
           onCancel={() => setSimplifyToolId(null)}
         />
