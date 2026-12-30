@@ -73,16 +73,32 @@ function createMeshBuilder(): MeshBuilder {
   return { positions, indices, addVertex, addRing, stitchRings, pushQuad, pushTri };
 }
 
+const unitCircleCache = new Map<number, Float64Array>();
+
+function unitCircleTable(n: number): Float64Array {
+  let table = unitCircleCache.get(n);
+  if (!table) {
+    table = new Float64Array(n * 2);
+    for (let k = 0; k < n; k += 1) {
+      const phi = (2 * Math.PI * k) / n;
+      table[k * 2] = Math.cos(phi);
+      table[k * 2 + 1] = Math.sin(phi);
+    }
+    unitCircleCache.set(n, table);
+  }
+  return table;
+}
+
 /**
  * Generates a circle of `n` points around `center` in the plane spanned by `radU` (angle 0)
  * and `radV` (angle +90 deg). Note: `radU x radV` is the positive axis direction.
  */
 function circlePoints(center: Vec3, radU: Vec3, radV: Vec3, radius: number, n: number): Vec3[] {
+  const table = unitCircleTable(n);
   const pts: Vec3[] = new Array(n);
   for (let k = 0; k < n; k += 1) {
-    const phi = (2 * Math.PI * k) / n;
-    const c = Math.cos(phi) * radius;
-    const s = Math.sin(phi) * radius;
+    const c = table[k * 2] * radius;
+    const s = table[k * 2 + 1] * radius;
     pts[k] = [
       center[0] + radU[0] * c + radV[0] * s,
       center[1] + radU[1] * c + radV[1] * s,
@@ -439,8 +455,8 @@ function buildTeeOrWyeMesh(mb: MeshBuilder, plan: PipeFittingPlan, n: number) {
   }
 }
 
-/** Builds a clean closed two-manifold Three.js BufferGeometry from PipeFittingFields. */
-export function createPipeFittingGeometry(fields: PipeFittingFields = {}, sides?: number): THREE.BufferGeometry {
+/** Raw indexed mesh for PipeFittingFields (no creased normals; shared by viewport and mesh export/bounds). */
+export function pipeFittingRawMesh(fields: PipeFittingFields = {}, sides?: number): { positions: number[]; indices: number[] } {
   const plan = pipeFittingPlan(fields);
   const n = pipeFittingRadialSegments(plan, sides);
   const mb = createMeshBuilder();
@@ -452,6 +468,13 @@ export function createPipeFittingGeometry(fields: PipeFittingFields = {}, sides?
   } else {
     buildTeeOrWyeMesh(mb, plan, n);
   }
+
+  return { positions: mb.positions, indices: mb.indices };
+}
+
+/** Builds a clean closed two-manifold Three.js BufferGeometry from PipeFittingFields. */
+export function createPipeFittingGeometry(fields: PipeFittingFields = {}, sides?: number): THREE.BufferGeometry {
+  const mb = pipeFittingRawMesh(fields, sides);
 
   const raw = new THREE.BufferGeometry();
   raw.setAttribute("position", new THREE.Float32BufferAttribute(mb.positions, 3));
