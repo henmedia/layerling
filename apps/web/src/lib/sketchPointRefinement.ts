@@ -226,17 +226,73 @@ function lineCandidatePairs(lines: readonly SketchSegment[], pointById: Readonly
 export function addLineIntersectionPoints(profile: SketchProfile, createId: IdFactory) {
   const pointById = new Map(profile.points.map((point) => [point.id, point]));
   const lines = profile.segments.filter((segment) => isStraightSegment(segment) && pointById.has(segment.startId) && pointById.has(segment.endId));
+  const candidatePairs = lineCandidatePairs(lines, pointById);
+  if (candidatePairs.length === 0) return profile;
   const splits = new Map<string, SegmentSplit[]>();
   const addedPoints: SketchPoint[] = [];
 
+  // Lazily indexed 3x3 spatial hash of width 2 * POINT_EPSILON, preserving exact linear-scan precedence
+  // (lowest index across profile.points then addedPoints) while avoiding O(K * (N + K)) scans on dense crossings.
+  const CELL_SIZE = 2 * POINT_EPSILON;
+  const MAX_GRID_COORD = 1e8;
+  let cells: Map<string, Array<{ index: number; point: SketchPoint }>> | null = null;
+  const overflowPoints: Array<{ index: number; point: SketchPoint }> = [];
+  const inGridRange = (point: { x: number; z: number }) =>
+    Math.abs(point.x) <= MAX_GRID_COORD && Math.abs(point.z) <= MAX_GRID_COORD;
+  const indexPoint = (point: SketchPoint, index: number) => {
+    if (!cells) return;
+    if (!inGridRange(point)) {
+      overflowPoints.push({ index, point });
+      return;
+    }
+    const key = `${Math.floor(point.x / CELL_SIZE)}:${Math.floor(point.z / CELL_SIZE)}`;
+    const bucket = cells.get(key);
+    if (bucket) bucket.push({ index, point });
+    else cells.set(key, [{ index, point }]);
+  };
+  const ensureCells = () => {
+    if (cells) return;
+    cells = new Map();
+    for (let i = 0; i < profile.points.length; i += 1) indexPoint(profile.points[i], i);
+    for (let i = 0; i < addedPoints.length; i += 1) indexPoint(addedPoints[i], profile.points.length + i);
+  };
+
   const pointNear = (position: { x: number; z: number }) => {
-    for (const point of profile.points) {
-      if (Math.hypot(point.x - position.x, point.z - position.z) <= POINT_EPSILON) return point;
+    if (!inGridRange(position)) {
+      for (const point of profile.points) {
+        if (Math.hypot(point.x - position.x, point.z - position.z) <= POINT_EPSILON) return point;
+      }
+      for (const point of addedPoints) {
+        if (Math.hypot(point.x - position.x, point.z - position.z) <= POINT_EPSILON) return point;
+      }
+      return null;
     }
-    for (const point of addedPoints) {
-      if (Math.hypot(point.x - position.x, point.z - position.z) <= POINT_EPSILON) return point;
+    ensureCells();
+    const cx = Math.floor(position.x / CELL_SIZE);
+    const cz = Math.floor(position.z / CELL_SIZE);
+    let bestIndex = Number.POSITIVE_INFINITY;
+    let bestPoint: SketchPoint | null = null;
+    for (let dx = -1; dx <= 1; dx += 1) {
+      for (let dz = -1; dz <= 1; dz += 1) {
+        const bucket = cells!.get(`${cx + dx}:${cz + dz}`);
+        if (!bucket) continue;
+        for (let i = 0; i < bucket.length; i += 1) {
+          const entry = bucket[i];
+          if (entry.index < bestIndex && Math.hypot(entry.point.x - position.x, entry.point.z - position.z) <= POINT_EPSILON) {
+            bestIndex = entry.index;
+            bestPoint = entry.point;
+          }
+        }
+      }
     }
-    return null;
+    for (let i = 0; i < overflowPoints.length; i += 1) {
+      const entry = overflowPoints[i];
+      if (entry.index < bestIndex && Math.hypot(entry.point.x - position.x, entry.point.z - position.z) <= POINT_EPSILON) {
+        bestIndex = entry.index;
+        bestPoint = entry.point;
+      }
+    }
+    return bestPoint;
   };
 
   const addSplit = (segment: SketchSegment, amount: number, pointId: string) => {
@@ -248,7 +304,7 @@ export function addLineIntersectionPoints(profile: SketchProfile, createId: IdFa
     }
   };
 
-  for (const [firstIndex, secondIndex] of lineCandidatePairs(lines, pointById)) {
+  for (const [firstIndex, secondIndex] of candidatePairs) {
     const firstSegment = lines[firstIndex];
     const a = pointById.get(firstSegment.startId)!;
     const b = pointById.get(firstSegment.endId)!;
@@ -289,7 +345,9 @@ export function addLineIntersectionPoints(profile: SketchProfile, createId: IdFa
     let intersectionPoint = firstEndpoint ?? secondEndpoint ?? pointNear(position);
     if (!intersectionPoint) {
       intersectionPoint = { id: createId("sketch-point"), ...position, mode: "corner" };
+      const addedIndex = profile.points.length + addedPoints.length;
       addedPoints.push(intersectionPoint);
+      indexPoint(intersectionPoint, addedIndex);
     }
     addSplit(firstSegment, clampedFirst, intersectionPoint.id);
     addSplit(secondSegment, clampedSecond, intersectionPoint.id);
