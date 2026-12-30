@@ -65,12 +65,21 @@ export function sketchPartAxes(shape: WorkplaneShape) {
 }
 
 /**
+ * Whether an extruded sketch body has several outlines that Ungroup / Separate Parts can take apart,
+ * disregarding whether the body is locked (so locked bodies still know why the action is refused).
+ */
+export function hasSeparableSketchOutlines(shape: WorkplaneShape) {
+  if (!shape.sketchProfile || (shape.sketchOperation ?? (shape.sketchRevolve ? "revolve" : "extrude")) !== "extrude") return false;
+  if (shape.groupedShapes?.length || shape.edgeTreatments?.length) return false;
+  return sketchOutlineParts(shape.sketchProfile).length > 1;
+}
+
+/**
  * Whether an extruded sketch body comes apart by its sketch rather than by its triangles: its
  * outlines are rebuilt one by one, so every part stays an exact body with its own sketch. A body
  * with rounded or chamfered edges would lose those in the rebuild and is taken apart as a mesh.
  */
 export function separatesBySketch(shape: WorkplaneShape) {
-  if (!shape.sketchProfile || (shape.sketchOperation ?? (shape.sketchRevolve ? "revolve" : "extrude")) !== "extrude") return false;
-  if (shape.locked || shape.groupedShapes?.length || shape.edgeTreatments?.length) return false;
-  return sketchOutlineParts(shape.sketchProfile).length > 1;
+  if (shape.locked) return false;
+  return hasSeparableSketchOutlines(shape);
 }

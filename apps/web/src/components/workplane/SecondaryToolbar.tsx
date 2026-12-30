@@ -241,6 +241,8 @@ export type SelectionFacts = {
   locked: boolean;
   /** Something selected is a group, or was one before its edges were treated. */
   hasGroup: boolean;
+  /** One extruded sketch body with several outlines that Ungroup can take apart (Discussion #3219). */
+  hasSeparableSketch?: boolean;
   /** Something selected holds nested groups that Ungroup all levels would open. */
   hasNestedGroups?: boolean;
   /** One imported mesh with enough triangles to simplify. */
@@ -264,7 +266,7 @@ function onlyLockMissing(key: ToolNeed, facts: SelectionFacts) {
     case "loft": return facts.loftable;
     // An adapter leaves its two bodies as they are: a lock is never in its way.
     case "adapter": return false;
-    case "group": return facts.hasGroup;
+    case "group": return facts.hasGroup || Boolean(facts.hasSeparableSketch);
     default: return facts.count >= 1;
   }
 }

@@ -296,7 +296,7 @@ import { createCadPreviewQueue } from "@/lib/cadPreviewQueue";
 import { cloneWorkplaneShapeSnapshot, compactEdgeTreatmentHistory, edgeTreatmentAppliedFrame, edgeTreatmentsToRelay, laidTurned, newerEdgeTreatmentsToRelay, restoreShapeBeforeEdgeTreatment, sketchRebuildDropsTreatments, tubeBeforeEdgeTreatments, wasGroupBeforeEdgeTreatments } from "@/lib/edgeTreatmentHistory";
 import { canMergeGroup, mergedGroupBody } from "@/components/workplane/mergeGroup";
 import { poseChangeMatrix, rebuiltInPoseOf, shapeInHollowingPose } from "@/lib/shellRebuildPose";
-import { hasGroupsInside, ungroupAllLevels, ungroupedParts, withoutWaitingPart } from "@/lib/ungroupAllLevels";
+import { canUngroupSelection, hasGroupsInside, ungroupAllLevels, ungroupedParts, withoutWaitingPart } from "@/lib/ungroupAllLevels";
 import { describeHistoryStep, historyStepsAround } from "@/lib/historyStepDescription";
 import { objectStepTouch } from "@/lib/historyObjectSteps";
 import { historyStepText } from "@/lib/historyStepText";
@@ -428,7 +428,7 @@ import { sketchNumbersUsable } from "@/lib/sketchNumbers";
 import { notesWithSketchNotes, resolvedInitialSketchNotes, sketchNoteFrame } from "@/lib/sketchNotes";
 import { useSketchNotes } from "@/lib/useSketchNotes";
 import { useEditorNotes } from "@/lib/useEditorNotes";
-import { separatesBySketch, sketchPartAxes, sketchPartsForBody } from "@/lib/sketchOutlineParts";
+import { hasSeparableSketchOutlines, separatesBySketch, sketchPartAxes, sketchPartsForBody } from "@/lib/sketchOutlineParts";
 import { sketchOutlineBounds } from "@/lib/sketchKeyring";
 import { meshSlicePath, planeCutsPoints } from "@/lib/sketchSlice";
 import { projectedEdgesPath } from "@/lib/sketchEdges";
@@ -6002,10 +6002,14 @@ export function LayerlingEditor({
   // A building part counts its pieces once the kernel has loaded.
   const [partsKernelRevision, setPartsKernelRevision] = useState(() => manifoldRevision());
   useEffect(() => onManifoldReady(() => setPartsKernelRevision(manifoldRevision())), []);
+  const selectedSeparatesBySketch = useMemo(
+    () => selectedShapes.length === 1 && Boolean(selectedShape && hasSeparableSketchOutlines(selectedShape)),
+    [selectedShape, selectedShapes.length],
+  );
   const canSeparateSelectedParts = useMemo(
-    () => selectedShapes.length === 1 && Boolean(selectedShape && selectedShape.groupOperation !== "bundle" && (separatesBySketch(selectedShape) || separablePartCount(selectedShape) > 1)),
+    () => selectedShapes.length === 1 && Boolean(selectedShape && selectedShape.groupOperation !== "bundle" && ((selectedSeparatesBySketch && !selectedShape.locked) || separablePartCount(selectedShape) > 1)),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [selectedShape, selectedShapes.length, partsKernelRevision],
+    [selectedShape, selectedShapes.length, selectedSeparatesBySketch, partsKernelRevision],
   );
   // A bundle has no loose bodies to split off: "Separate Parts" takes it apart, as Ctrl+Shift+G does.
   const selectedIsSingleBundle = selectedShapes.length === 1 && selectedShape?.groupOperation === "bundle" && Boolean(selectedShape.groupedShapes?.length);
@@ -22836,12 +22840,55 @@ export function LayerlingEditor({
     openGroupForEditing(selectedShapes[0].id);
   }, [openGroupForEditing, selectedShapes]);
 
+  /** One exact body per outline, each with its own sketch (#669); shared by Separate Parts and Ungroup (Discussion #3219). */
+  const separateSketchOutlines = useCallback((target: WorkplaneShape) => {
+    if (historyViewStateRef.current) {
+      setNotice(t("status.historyViewBlocksEdits"));
+      return;
+    }
+    setNotice(t("status.buildingSketch"), true);
+    const sourceProjectId = projectInfoRef.current.projectId;
+    const sourceFingerprint = projectShapesFingerprint([target]);
+    void separateSketchBodyParts(target).then(
+      (parts) => {
+        if (geometryAbortRef.current?.signal.aborted) return;
+        const current = shapesRef.current;
+        if (parts.length <= 1) return;
+        // Another design opened, or the body changed while its outlines were built: they belong to the body as it was (round 35).
+        const now = current.find((shape) => shape.id === target.id);
+        if (projectInfoRef.current.projectId !== sourceProjectId || !now || projectShapesFingerprint([now]) !== sourceFingerprint) {
+          setNotice(t("threadInsert.status.changedWhile"));
+          return;
+        }
+        if (historyViewStateRef.current) {
+          setNotice(t("status.historyViewBlocksEdits"));
+          return;
+        }
+        commitShapes(
+          [...current.filter((shape) => shape.id !== target.id), ...parts],
+          parts.map((shape) => shape.id),
+          tPlural(parts.length, "status.separatedOutlines", "status.separatedOutlines"),
+        );
+      },
+      (error) => {
+        if (!geometryAbortRef.current?.signal.aborted && projectInfoRef.current.projectId === sourceProjectId) {
+          setNotice(error instanceof Error ? localizedError(error.message) : t("status.sketchCannotExtrude"));
+        }
+      },
+    );
+  }, [commitShapes, setNotice]);
+
   // `allLevels`: the groups inside the selected ones too, in one step (asked by Shawn Lamble in the Facebook group).
   const ungroupSelection = useCallback((allLevels: boolean) => {
     if (refuseHeldGroupSelection()) return;
     const { shapes, selectedShapes } = liveSelection();
     const groups = selectedShapes.filter((shape) => shape.groupedShapes?.length || wasGroupBeforeEdgeTreatments(shape));
     if (groups.length === 0) {
+      // A single extruded sketch body with several outlines comes apart the same way Separate Parts takes it apart (Discussion #3219).
+      if (!allLevels && selectedShapes.length === 1 && separatesBySketch(selectedShapes[0])) {
+        separateSketchOutlines(selectedShapes[0]);
+        return;
+      }
       setNotice(t("status.selectGroupFirst"));
       return;
     }
@@ -22854,7 +22901,7 @@ export function LayerlingEditor({
       restored.map((shape) => shape.id),
       tookEdgesBack ? t("status.ungroupedEdgesTakenBack") : allLevels ? t("status.ungroupedAll", { count: restored.length }) : tPlural(groups.length, "status.ungroupedOne", "status.ungroupedMany"),
     );
-  }, [commitShapes, liveSelection, refuseHeldGroupSelection]);
+  }, [commitShapes, liveSelection, refuseHeldGroupSelection, separateSketchOutlines]);
   const ungroupSelected = useCallback(() => ungroupSelection(false), [ungroupSelection]);
   /** The group as one body, without its parts (Discussion #3139). */
   const mergeSelectedGroup = useCallback(async () => {
@@ -25181,60 +25228,32 @@ export function LayerlingEditor({
   }, [commitShapes, setNotice, simplifyToolShape]);
 
   const separateSelectedParts = useCallback(() => {
-    if (selectedShapes.length !== 1 || !selectedShape) {
+    const { shapes: currentShapes, selectedShapes: currentSelected } = liveSelection();
+    const target = currentSelected.length === 1 ? currentSelected[0] : null;
+    if (!target) {
       setNotice(t("status.selectOneToSeparate"));
       return;
     }
-    if (bodyLocked(selectedShape)) {
-      setNotice(bodyLockRefusalMessage([selectedShape]));
+    if (bodyLocked(target)) {
+      setNotice(bodyLockRefusalMessage([target]));
       return;
     }
-    if (separatesBySketch(selectedShape)) {
+    if (separatesBySketch(target)) {
       // One body per outline, each with its own sketch (#669); the build takes a moment.
-      const target = selectedShape;
-      setNotice(t("status.buildingSketch"), true);
-      const sourceProjectId = projectInfoRef.current.projectId;
-      const sourceFingerprint = projectShapesFingerprint([target]);
-      void separateSketchBodyParts(target).then(
-        (parts) => {
-          if (geometryAbortRef.current?.signal.aborted) return;
-          const current = shapesRef.current;
-          if (parts.length <= 1) return;
-          // Another design opened, or the body changed while its outlines were built: they belong to the body as it was (round 35).
-          const now = current.find((shape) => shape.id === target.id);
-          if (projectInfoRef.current.projectId !== sourceProjectId || !now || projectShapesFingerprint([now]) !== sourceFingerprint) {
-            setNotice(t("threadInsert.status.changedWhile"));
-            return;
-          }
-          if (historyViewStateRef.current) {
-            setNotice(t("status.historyViewBlocksEdits"));
-            return;
-          }
-          commitShapes(
-            [...current.filter((shape) => shape.id !== target.id), ...parts],
-            parts.map((shape) => shape.id),
-            tPlural(parts.length, "status.separatedOutlines", "status.separatedOutlines"),
-          );
-        },
-        (error) => {
-          if (!geometryAbortRef.current?.signal.aborted && projectInfoRef.current.projectId === sourceProjectId) {
-            setNotice(error instanceof Error ? localizedError(error.message) : t("status.sketchCannotExtrude"));
-          }
-        },
-      );
+      separateSketchOutlines(target);
       return;
     }
-    const parts = separateShapeParts(selectedShape);
+    const parts = separateShapeParts(target);
     if (parts.length <= 1) {
       setNotice(t("status.onlyOnePart"));
       return;
     }
     commitShapes(
-      [...shapes.filter((shape) => shape.id !== selectedShape.id), ...parts],
+      [...currentShapes.filter((shape) => shape.id !== target.id), ...parts],
       parts.map((shape) => shape.id),
       tPlural(parts.length, "status.separatedParts", "status.separatedParts"),
     );
-  }, [commitShapes, selectedShape, selectedShapes.length, shapes]);
+  }, [commitShapes, liveSelection, separateSketchOutlines, setNotice]);
 
   const mcpSceneSnapshot = useCallback((includeRawShapes = false): LayerlingMcpSceneSummary & { rawShapes?: WorkplaneShape[] } => {
     const projectInfo = projectInfoRef.current;
@@ -29705,8 +29724,14 @@ export function LayerlingEditor({
       if (command.action === "ungroup_objects") {
         const requestedIds = mcpObjectIds(params.ids ?? params.id);
         const ids = requestedIds.length ? new Set(requestedIds) : new Set(selectedIdsRef.current);
-        const groups = currentShapes().filter((shape) => ids.has(shape.id) && (shape.groupedShapes?.length || wasGroupBeforeEdgeTreatments(shape)));
-        if (groups.length === 0) throw new Error("Select at least one group to ungroup");
+        const targets = currentShapes().filter((shape) => ids.has(shape.id));
+        const groups = targets.filter((shape) => shape.groupedShapes?.length || wasGroupBeforeEdgeTreatments(shape));
+        if (groups.length === 0) {
+          if (targets.some(hasSeparableSketchOutlines)) {
+            throw new Error("A sketch body with several outlines is not a group; use layerling_separate_parts to take its outlines apart into separate bodies.");
+          }
+          throw new Error("Select at least one group to ungroup");
+        }
         if (groups.some((shape) => groupHeld(shape))) throw new Error("Unlock the groups before ungrouping them");
         const groupIds = new Set(groups.map((shape) => shape.id));
         // A group with a fillet or chamfer is one mesh; its edge features are taken back first (#514).
@@ -35746,7 +35771,7 @@ export function LayerlingEditor({
     }
     if (!bodyHeld && ruinPair(selectedShapes)) items.push({ key: "ruin", label: t("editor.tool.ruin"), onSelect: () => startPunchTool(true) });
     const lockedGroupReason = selectionLocked ? t("editor.needs.locked") : t("status.shapeLockRefused");
-    if (single && (single.groupedShapes?.length || wasGroupBeforeEdgeTreatments(single))) {
+    if (single && (single.groupedShapes?.length || wasGroupBeforeEdgeTreatments(single) || selectedSeparatesBySketch)) {
       items.push({ key: "ungroup", label: t("contextMenu.ungroup"), shortcut: "Ctrl+Shift+G", disabled: groupsHeld, title: groupsHeld ? lockedGroupReason : undefined, onSelect: ungroupSelected });
     }
     if (selectedShapes.some(hasGroupsInside)) {
@@ -35899,11 +35924,12 @@ export function LayerlingEditor({
       locked: selectionLocked,
       bodyLocked: selectionBodyLocked,
       hasGroup: selectionHasGroup,
+      hasSeparableSketch: selectedSeparatesBySketch,
       hasNestedGroups: selectionHasNestedGroups,
       isMesh: selectionIsMesh,
       loftable: selectionLoftable,
     }),
-    [selectedShapes.length, selectionLocked, selectionBodyLocked, selectionHasGroup, selectionHasNestedGroups, selectionIsMesh, selectionLoftable],
+    [selectedShapes.length, selectionLocked, selectionBodyLocked, selectionHasGroup, selectedSeparatesBySketch, selectionHasNestedGroups, selectionIsMesh, selectionLoftable],
   );
   const toolbarObjects = useStableToolbarObjects(shapes, editorLanguage);
   const toolbarSelectionSetNames = useStableStringArray(selectionSets.sets.map((set) => set.name));
@@ -36346,7 +36372,7 @@ export function LayerlingEditor({
         cableChannelActive={Boolean(cableTool)}
         onCableChannel={toolbarHandlers.onCableChannel}
         canLoftSketches={!selectionLocked && !selectionBodyLocked && selectionLoftable}
-        canUngroup={!selectionLocked && !selectedShapes.some(groupHeld) && selectionHasGroup}
+        canUngroup={canUngroupSelection(selectedShapes, selectedSeparatesBySketch)}
         canModifySelection={hasSelection && !selectionLocked}
         hasClipboard={clipboard.length > 0 || systemClipboardSupported}
         hasSelection={hasSelection}

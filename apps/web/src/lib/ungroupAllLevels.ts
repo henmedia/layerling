@@ -2,6 +2,7 @@ import { groupBeforeEdgeTreatments, wasGroupBeforeEdgeTreatments } from "@/lib/e
 import { restoreGroupedChildren } from "@/lib/editorBooleans";
 import { withReadableAngles } from "@/lib/geometryRotation";
 import { groupHeld } from "@/lib/shapeLock";
+import { hasSeparableSketchOutlines } from "@/lib/sketchOutlineParts";
 import { shapeHasShapeDeform } from "@/lib/workplaneShapes";
 import type { WorkplaneShape } from "@/types/layerling";
 
@@ -47,4 +48,18 @@ export function ungroupAllLevels(group: WorkplaneShape): WorkplaneShape[] {
   const opened = group.groupedShapes?.length ? group : groupBeforeEdgeTreatments(group);
   if (opened && isParametricPartGroup(opened)) return ungroupedParts(group);
   return ungroupedParts(group).flatMap((part) => opensFurther(part) ? ungroupAllLevels(part) : [part]);
+}
+
+/**
+ * Whether Ungroup is enabled for the current selection: at least one group (or treated group),
+ * or a single extruded sketch body with several outlines (Discussion #3219), and nothing selected is locked or shape-locked.
+ * Callers can pass a precomputed `separatesSketch` flag so outline analysis stays memoized.
+ */
+export function canUngroupSelection(
+  selectedShapes: readonly WorkplaneShape[],
+  separatesSketch = selectedShapes.length === 1 && hasSeparableSketchOutlines(selectedShapes[0]),
+): boolean {
+  if (selectedShapes.some((shape) => shape.locked || groupHeld(shape))) return false;
+  const hasGroup = selectedShapes.some((shape) => Boolean(shape.groupedShapes?.length) || wasGroupBeforeEdgeTreatments(shape));
+  return hasGroup || separatesSketch;
 }
