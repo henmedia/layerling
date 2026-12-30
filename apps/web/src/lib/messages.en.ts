@@ -8209,7 +8209,7 @@ export const MESSAGES_EN = {
   "workspace.customSnapGridName": "Name",
   "workspace.customSnapGridSize": "Size in millimetres",
   "workspace.showFieldStepButtons": "Step buttons at number fields",
-  "workspace.showFieldStepButtonsHint": "Show − and + buttons beside the number fields in the properties panel.",
+  "workspace.showFieldStepButtonsHint": "Show − and + buttons beside the number fields in the properties and at the sliders of the tool windows.",
   "workspace.showFieldStepButtonsSimpleHint": "Always shown in simple mode.",
   "workspace.wheelFieldStep": "Wheel step in fields",
   "workspace.wheelFieldStepHint": "One notch of the mouse wheel in a field that holds a length, once you have clicked into it. Empty is Auto: a whole unit, or a tenth on a short range.",

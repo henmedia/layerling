@@ -8190,7 +8190,7 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "workspace.customSnapGridName": "이름",
   "workspace.customSnapGridSize": "크기 (밀리미터)",
   "workspace.showFieldStepButtons": "숫자 입력란 단계 버튼",
-  "workspace.showFieldStepButtonsHint": "속성 패널의 숫자 입력란 옆에 − 및 + 버튼을 표시합니다.",
+  "workspace.showFieldStepButtonsHint": "속성의 숫자 입력란과 도구 창의 슬라이더 옆에 − 및 + 버튼을 표시합니다.",
   "workspace.showFieldStepButtonsSimpleHint": "간편 모드에서는 항상 표시됩니다.",
   "workspace.wheelFieldStep": "입력란의 휠 단계",
   "workspace.wheelFieldStepHint": "길이가 들어 있는 입력란을 클릭한 뒤 마우스 휠 한 칸으로 바뀌는 양입니다. 비워 두면 자동: 한 단위, 범위가 짧으면 그 10분의 1입니다.",

@@ -8300,7 +8300,7 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "workspace.customSnapGridName": "Namn",
   "workspace.customSnapGridSize": "Storlek i millimeter",
   "workspace.showFieldStepButtons": "Stegknappar vid sifferfält",
-  "workspace.showFieldStepButtonsHint": "Visar − och + bredvid sifferfälten i egenskapspanelen.",
+  "workspace.showFieldStepButtonsHint": "Visar − och + bredvid sifferfälten i egenskaperna och vid reglagen i verktygsfönstren.",
   "workspace.showFieldStepButtonsSimpleHint": "Alltid synliga i enkelt läge.",
   "workspace.wheelFieldStep": "Hjulsteg i fält",
   "workspace.wheelFieldStepHint": "Ett hack på mushjulet i ett fält med en längd, när du har klickat i det. Tomt är Automatisk: en hel enhet, eller en tiondel på ett kort område.",

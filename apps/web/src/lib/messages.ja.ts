@@ -8198,7 +8198,7 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "workspace.customSnapGridName": "名前",
   "workspace.customSnapGridSize": "サイズ（ミリメートル）",
   "workspace.showFieldStepButtons": "数値欄の増減ボタン",
-  "workspace.showFieldStepButtonsHint": "プロパティパネルの数値欄の横に − と + ボタンを表示します。",
+  "workspace.showFieldStepButtonsHint": "プロパティの数値欄やツールウィンドウのスライダーの横に − と + ボタンを表示します。",
   "workspace.showFieldStepButtonsSimpleHint": "かんたんモードでは常に表示されます。",
   "workspace.wheelFieldStep": "入力欄でのホイールの刻み",
   "workspace.wheelFieldStepHint": "長さの入力欄をクリックした後、マウスホイール1ノッチで変わる量です。空欄は自動: 1単位、範囲が狭いときはその10分の1。",

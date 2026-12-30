@@ -8209,7 +8209,7 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "workspace.customSnapGridName": "Naam",
   "workspace.customSnapGridSize": "Grootte in millimeters",
   "workspace.showFieldStepButtons": "Stapknoppen bij getalvelden",
-  "workspace.showFieldStepButtonsHint": "Toont − en + naast de getalvelden in het eigenschappenpaneel.",
+  "workspace.showFieldStepButtonsHint": "Toont − en + naast de getalvelden in de eigenschappen en bij de schuifregelaars van de gereedschapsvensters.",
   "workspace.showFieldStepButtonsSimpleHint": "Altijd zichtbaar in de eenvoudige modus.",
   "workspace.wheelFieldStep": "Wielstap in velden",
   "workspace.wheelFieldStepHint": "Eén klik van het muiswiel in een veld met een lengte, zodra je erin hebt geklikt. Leeg is Automatisch: een hele eenheid, of een tiende bij een kort bereik.",

@@ -8208,7 +8208,7 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "workspace.customSnapGridName": "Name",
   "workspace.customSnapGridSize": "Größe in Millimetern",
   "workspace.showFieldStepButtons": "Schritt-Knöpfe an Zahlenfeldern",
-  "workspace.showFieldStepButtonsHint": "Zeigt − und + neben den Zahlenfeldern in den Eigenschaften.",
+  "workspace.showFieldStepButtonsHint": "Zeigt − und + neben den Zahlenfeldern in den Eigenschaften und an den Reglern der Werkzeugfenster.",
   "workspace.showFieldStepButtonsSimpleHint": "Im einfachen Modus immer sichtbar.",
   "workspace.wheelFieldStep": "Mausrad-Schritt in Feldern",
   "workspace.wheelFieldStepHint": "Eine Raste des Mausrads in einem Feld mit einer Länge, sobald du hineingeklickt hast. Leer ist Automatisch: eine ganze Einheit, bei einem kurzen Bereich ein Zehntel.",

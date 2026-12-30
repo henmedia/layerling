@@ -8198,7 +8198,7 @@ export const MESSAGES_ZH_TW: Partial<Record<MessageKey, string>> = {
   "workspace.customSnapGridName": "名稱",
   "workspace.customSnapGridSize": "尺寸（公釐）",
   "workspace.showFieldStepButtons": "數值欄步進按鈕",
-  "workspace.showFieldStepButtonsHint": "在屬性面板的數值欄旁顯示 − 和 + 按鈕。",
+  "workspace.showFieldStepButtonsHint": "在屬性的數值欄旁以及工具視窗的滑桿旁顯示 − 和 + 按鈕。",
   "workspace.showFieldStepButtonsSimpleHint": "簡易模式下始終顯示。",
   "workspace.wheelFieldStep": "欄位中的滾輪步長",
   "workspace.wheelFieldStepHint": "點進含有長度的欄位後，滑鼠滾輪每滾一格改變的量。留空即自動：一個整單位，範圍較短時為十分之一。",

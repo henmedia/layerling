@@ -8196,7 +8196,7 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "workspace.customSnapGridName": "Név",
   "workspace.customSnapGridSize": "Méret milliméterben",
   "workspace.showFieldStepButtons": "Léptetőgombok a számmezőknél",
-  "workspace.showFieldStepButtonsHint": "− és + gombokat jelenít meg a tulajdonságok panel számmezői mellett.",
+  "workspace.showFieldStepButtonsHint": "− és + gombokat jelenít meg a tulajdonságok számmezői mellett és az eszközablakok csúszkáinál.",
   "workspace.showFieldStepButtonsSimpleHint": "Egyszerű módban mindig láthatók.",
   "workspace.wheelFieldStep": "Görgőlépés a mezőkben",
   "workspace.wheelFieldStepHint": "Az egérgörgő egy kattanása egy hosszt tartalmazó mezőben, miután belekattintottál. Üresen Automatikus: egy egész egység, rövid tartományon egy tized.",

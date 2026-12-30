@@ -8190,7 +8190,7 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "workspace.customSnapGridName": "Ad",
   "workspace.customSnapGridSize": "Milimetre cinsinden boyut",
   "workspace.showFieldStepButtons": "Sayı alanlarında adım düğmeleri",
-  "workspace.showFieldStepButtonsHint": "Özellikler panelindeki sayı alanlarının yanında − ve + düğmelerini gösterir.",
+  "workspace.showFieldStepButtonsHint": "Özelliklerdeki sayı alanlarının ve araç pencerelerindeki kaydırıcıların yanında − ve + düğmelerini gösterir.",
   "workspace.showFieldStepButtonsSimpleHint": "Basit modda her zaman görünür.",
   "workspace.wheelFieldStep": "Alanlarda tekerlek adımı",
   "workspace.wheelFieldStepHint": "İçine tıkladıktan sonra, uzunluk içeren bir alanda fare tekerleğinin bir çentiği. Boş, Otomatik demektir: tam bir birim veya kısa bir aralıkta onda biri.",

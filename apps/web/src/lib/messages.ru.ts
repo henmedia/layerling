@@ -8770,7 +8770,7 @@ export const MESSAGES_RU: Partial<Record<MessageKey | PluralMessageKey, string>>
   "workspace.customSnapGridName": "Название",
   "workspace.customSnapGridSize": "Размер в миллиметрах",
   "workspace.showFieldStepButtons": "Кнопки шага у числовых полей",
-  "workspace.showFieldStepButtonsHint": "Показывает кнопки − и + рядом с числовыми полями в панели свойств.",
+  "workspace.showFieldStepButtonsHint": "Показывает кнопки − и + рядом с числовыми полями в свойствах и у ползунков окон инструментов.",
   "workspace.showFieldStepButtonsSimpleHint": "Всегда видны в простом режиме.",
   "workspace.wheelFieldStep": "Шаг колеса в полях",
   "workspace.wheelFieldStepHint": "Один щелчок колеса мыши в поле с длиной, после того как вы щёлкнули в нём. Пусто — Автоматически: целая единица или десятая часть на коротком диапазоне.",

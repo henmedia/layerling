@@ -8602,7 +8602,7 @@ export const MESSAGES_PL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "workspace.customSnapGridName": "Nazwa",
   "workspace.customSnapGridSize": "Rozmiar w milimetrach",
   "workspace.showFieldStepButtons": "Przyciski kroków przy polach liczbowych",
-  "workspace.showFieldStepButtonsHint": "Pokazuje przyciski − i + obok pól liczbowych w panelu właściwości.",
+  "workspace.showFieldStepButtonsHint": "Pokazuje przyciski − i + obok pól liczbowych we właściwościach oraz przy suwakach w oknach narzędzi.",
   "workspace.showFieldStepButtonsSimpleHint": "Zawsze widoczne w trybie prostym.",
   "workspace.wheelFieldStep": "Krok kółka w polach",
   "workspace.wheelFieldStepHint": "Jeden ząbek kółka myszy w polu z długością, gdy już w nie klikniesz. Puste to Automatyczny: cała jednostka albo jedna dziesiąta przy krótkim zakresie.",

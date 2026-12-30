@@ -8190,7 +8190,7 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "workspace.customSnapGridName": "Nama",
   "workspace.customSnapGridSize": "Saiz dalam milimeter",
   "workspace.showFieldStepButtons": "Butang langkah pada medan nombor",
-  "workspace.showFieldStepButtonsHint": "Memaparkan butang − dan + di sebelah medan nombor dalam panel sifat.",
+  "workspace.showFieldStepButtonsHint": "Memaparkan butang − dan + di sebelah medan nombor dalam sifat dan pada peluncur tetingkap alat.",
   "workspace.showFieldStepButtonsSimpleHint": "Sentiasa dipaparkan dalam mod ringkas.",
   "workspace.wheelFieldStep": "Langkah roda dalam medan",
   "workspace.wheelFieldStepHint": "Satu takuk roda tetikus dalam medan yang memegang panjang, selepas anda mengklik di dalamnya. Kosong bermaksud Automatik: satu unit penuh, atau sepersepuluh pada julat pendek.",

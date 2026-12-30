@@ -8291,7 +8291,7 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   "workspace.customSnapGridName": "Nome",
   "workspace.customSnapGridSize": "Dimensione in millimetri",
   "workspace.showFieldStepButtons": "Pulsanti di passo nei campi numerici",
-  "workspace.showFieldStepButtonsHint": "Mostra i pulsanti − e + accanto ai campi numerici nel pannello delle proprietà.",
+  "workspace.showFieldStepButtonsHint": "Mostra i pulsanti − e + accanto ai campi numerici nelle proprietà e ai cursori delle finestre degli strumenti.",
   "workspace.showFieldStepButtonsSimpleHint": "Sempre visibili nella modalità semplice.",
   "workspace.wheelFieldStep": "Passo della rotella nei campi",
   "workspace.wheelFieldStepHint": "Uno scatto della rotella del mouse in un campo che contiene una lunghezza, dopo averci cliccato dentro. Vuoto è Automatico: un'unità intera, o un decimo su un intervallo breve.",

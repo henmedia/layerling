@@ -8205,7 +8205,7 @@ export const MESSAGES_FR: Partial<Record<MessageKey | PluralMessageKey, string>>
   "workspace.customSnapGridName": "Nom",
   "workspace.customSnapGridSize": "Taille en millimètres",
   "workspace.showFieldStepButtons": "Boutons de pas aux champs numériques",
-  "workspace.showFieldStepButtonsHint": "Affiche des boutons − et + à côté des champs numériques dans le panneau des propriétés.",
+  "workspace.showFieldStepButtonsHint": "Affiche des boutons − et + à côté des champs numériques dans les propriétés et près des curseurs des fenêtres d'outils.",
   "workspace.showFieldStepButtonsSimpleHint": "Toujours affichés en mode simple.",
   "workspace.wheelFieldStep": "Pas de la molette dans les champs",
   "workspace.wheelFieldStepHint": "Un cran de molette dans un champ qui contient une longueur, une fois que vous avez cliqué dedans. Vide signifie Automatique : une unité entière, ou un dixième sur une plage courte.",

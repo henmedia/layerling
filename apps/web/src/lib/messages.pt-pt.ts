@@ -8190,7 +8190,7 @@ export const MESSAGES_PT_PT: Partial<Record<MessageKey, string>> = {
   "workspace.customSnapGridName": "Nome",
   "workspace.customSnapGridSize": "Dimensão em milímetros",
   "workspace.showFieldStepButtons": "Botões de passo nos campos numéricos",
-  "workspace.showFieldStepButtonsHint": "Mostra botões − e + junto aos campos numéricos no painel de propriedades.",
+  "workspace.showFieldStepButtonsHint": "Mostra botões − e + junto aos campos numéricos nas propriedades e nos controlos deslizantes das janelas de ferramentas.",
   "workspace.showFieldStepButtonsSimpleHint": "Sempre visíveis no modo simples.",
   "workspace.wheelFieldStep": "Passo da roda nos campos",
   "workspace.wheelFieldStepHint": "Um entalhe da roda do rato num campo que contém um comprimento, depois de clicares nele. Vazio é Automático: uma unidade inteira, ou um décimo num intervalo curto.",

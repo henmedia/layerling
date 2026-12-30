@@ -8190,7 +8190,7 @@ export const MESSAGES_TH: Partial<Record<MessageKey, string>> = {
   "workspace.customSnapGridName": "ชื่อ",
   "workspace.customSnapGridSize": "ขนาดเป็นมิลลิเมตร",
   "workspace.showFieldStepButtons": "ปุ่มปรับขั้นที่ช่องตัวเลข",
-  "workspace.showFieldStepButtonsHint": "แสดงปุ่ม − และ + ข้างช่องตัวเลขในแผงคุณสมบัติ",
+  "workspace.showFieldStepButtonsHint": "แสดงปุ่ม − และ + ข้างช่องตัวเลขในคุณสมบัติและที่แถบเลื่อนของหน้าต่างเครื่องมือ",
   "workspace.showFieldStepButtonsSimpleHint": "แสดงเสมอในโหมดง่าย",
   "workspace.wheelFieldStep": "ระยะลูกกลิ้งในช่องกรอก",
   "workspace.wheelFieldStepHint": "ระยะที่เปลี่ยนต่อหนึ่งจังหวะของลูกกลิ้งเมาส์ในช่องกรอกความยาว หลังจากคลิกเข้าไปในช่องแล้ว เว้นว่างไว้คืออัตโนมัติ: หนึ่งหน่วยเต็ม หรือหนึ่งในสิบเมื่อช่วงค่าสั้น",

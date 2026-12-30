@@ -8883,7 +8883,7 @@ export const MESSAGES_AR: Partial<Record<MessageKey | PluralMessageKey, string>>
   "workspace.customSnapGridName": "الاسم",
   "workspace.customSnapGridSize": "الحجم بالمليمترات",
   "workspace.showFieldStepButtons": "أزرار الخطوات بجانب حقول الأرقام",
-  "workspace.showFieldStepButtonsHint": "يعرض زري − و+ بجانب حقول الأرقام في لوحة الخصائص.",
+  "workspace.showFieldStepButtonsHint": "يعرض زري − و+ بجانب حقول الأرقام في لوحة الخصائص وعند أشرطة التمرير في نوافذ الأدوات.",
   "workspace.showFieldStepButtonsSimpleHint": "ظاهرة دائمًا في الوضع البسيط.",
   "workspace.wheelFieldStep": "خطوة العجلة في الحقول",
   "workspace.wheelFieldStepHint": "نقرة واحدة لعجلة الفأرة في حقل يحمل طولًا، بعد النقر داخله. الفارغ يعني تلقائي: وحدة كاملة، أو عُشر وحدة في نطاق قصير.",

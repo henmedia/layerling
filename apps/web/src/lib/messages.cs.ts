@@ -8399,7 +8399,7 @@ export const MESSAGES_CS: Record<MessageKey, string> & Partial<Record<PluralMess
   "workspace.customSnapGridName": "Název",
   "workspace.customSnapGridSize": "Velikost v milimetrech",
   "workspace.showFieldStepButtons": "Kroková tlačítka u číselných polí",
-  "workspace.showFieldStepButtonsHint": "Zobrazuje tlačítka − a + vedle číselných polí v panelu vlastností.",
+  "workspace.showFieldStepButtonsHint": "Zobrazuje tlačítka − a + vedle číselných polí v panelu vlastností a u posuvníků v oknech nástrojů.",
   "workspace.showFieldStepButtonsSimpleHint": "V jednoduchém režimu jsou vždy zobrazena.",
   "workspace.wheelFieldStep": "Krok kolečka v polích",
   "workspace.wheelFieldStepHint": "Jedno cvaknutí kolečka myši v poli s délkou, jakmile do něj kliknete. Prázdné je Automaticky: celá jednotka, nebo desetina na krátkém rozsahu.",

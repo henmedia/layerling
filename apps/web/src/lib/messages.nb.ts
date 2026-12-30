@@ -8190,7 +8190,7 @@ export const MESSAGES_NB: Partial<Record<MessageKey, string>> = {
   "workspace.customSnapGridName": "Navn",
   "workspace.customSnapGridSize": "Størrelse i millimeter",
   "workspace.showFieldStepButtons": "Trinnknapper ved tallfelt",
-  "workspace.showFieldStepButtonsHint": "Viser − og + ved siden av tallfeltene i egenskapspanelet.",
+  "workspace.showFieldStepButtonsHint": "Viser − og + ved siden av tallfeltene i egenskapene og ved glidebryterne i verktøyvinduene.",
   "workspace.showFieldStepButtonsSimpleHint": "Alltid synlige i enkel modus.",
   "workspace.wheelFieldStep": "Hjultrinn i felt",
   "workspace.wheelFieldStepHint": "Ett hakk på musehjulet i et felt med en lengde, når du har klikket i det. Tomt er Automatisk: en hel enhet, eller en tidel på et kort område.",

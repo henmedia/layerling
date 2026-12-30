@@ -8190,7 +8190,7 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "workspace.customSnapGridName": "Nimi",
   "workspace.customSnapGridSize": "Koko millimetreinä",
   "workspace.showFieldStepButtons": "Askelpainikkeet numerokentissä",
-  "workspace.showFieldStepButtonsHint": "Näyttää −- ja +-painikkeet ominaisuuspaneelin numerokenttien vieressä.",
+  "workspace.showFieldStepButtonsHint": "Näyttää −- ja +-painikkeet ominaisuuksien numerokenttien ja työkaluikkunoiden liukusäätimien vieressä.",
   "workspace.showFieldStepButtonsSimpleHint": "Aina näkyvissä yksinkertaisessa tilassa.",
   "workspace.wheelFieldStep": "Rullan askel kentissä",
   "workspace.wheelFieldStepHint": "Hiiren rullan yksi napsahdus kentässä, jossa on pituus, kun olet napsauttanut sitä. Tyhjä on Automaattinen: kokonainen yksikkö, tai lyhyellä alueella kymmenesosa.",

@@ -8396,7 +8396,7 @@ export const MESSAGES_HE: Partial<Record<MessageKey | PluralMessageKey, string>>
   "workspace.customSnapGridName": "שם",
   "workspace.customSnapGridSize": "גודל במילימטרים",
   "workspace.showFieldStepButtons": "כפתורי צעד ליד שדות מספרים",
-  "workspace.showFieldStepButtonsHint": "מציג כפתורי − ו-+ ליד שדות המספרים בחלונית המאפיינים.",
+  "workspace.showFieldStepButtonsHint": "מציג כפתורי − ו-+ ליד שדות המספרים במאפיינים וליד המחוונים בחלונות הכלים.",
   "workspace.showFieldStepButtonsSimpleHint": "מוצגים תמיד במצב הפשוט.",
   "workspace.wheelFieldStep": "צעד הגלגלת בשדות",
   "workspace.wheelFieldStepHint": "נקישה אחת של גלגלת העכבר בשדה של אורך, לאחר שלוחצים בתוכו. ריק פירושו אוטומטי: יחידה שלמה, או עשירית בטווח קצר.",

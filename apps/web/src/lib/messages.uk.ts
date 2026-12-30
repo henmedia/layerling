@@ -8758,7 +8758,7 @@ export const MESSAGES_UK: Partial<Record<MessageKey | PluralMessageKey, string>>
   "workspace.customSnapGridName": "Назва",
   "workspace.customSnapGridSize": "Розмір у міліметрах",
   "workspace.showFieldStepButtons": "Кнопки кроку біля числових полів",
-  "workspace.showFieldStepButtonsHint": "Показує кнопки − та + поруч із числовими полями на панелі властивостей.",
+  "workspace.showFieldStepButtonsHint": "Показує кнопки − та + поруч із числовими полями у властивостях і біля повзунків вікон інструментів.",
   "workspace.showFieldStepButtonsSimpleHint": "Завжди видимі у простому режимі.",
   "workspace.wheelFieldStep": "Крок коліщатка в полях",
   "workspace.wheelFieldStepHint": "Одна поділка коліщатка миші в полі з довжиною, після того як ви клацнули в нього. Порожньо – «Авто»: ціла одиниця або десята частка для малого діапазону.",

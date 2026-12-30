@@ -8411,7 +8411,7 @@ export const MESSAGES_RO: Partial<Record<MessageKey | PluralMessageKey, string>>
   "workspace.customSnapGridName": "Nume",
   "workspace.customSnapGridSize": "Mărime în milimetri",
   "workspace.showFieldStepButtons": "Butoane de pas la câmpurile numerice",
-  "workspace.showFieldStepButtonsHint": "Afișează butoane − și + lângă câmpurile numerice din panoul de proprietăți.",
+  "workspace.showFieldStepButtonsHint": "Afișează butoane − și + lângă câmpurile numerice din proprietăți și la cursoarele ferestrelor de unelte.",
   "workspace.showFieldStepButtonsSimpleHint": "Întotdeauna afișate în modul simplu.",
   "workspace.wheelFieldStep": "Pasul rotiței în câmpuri",
   "workspace.wheelFieldStepHint": "O treaptă a rotiței mouse-ului într-un câmp care conține o lungime, după ce ai dat clic în el. Gol înseamnă Automat: o unitate întreagă sau o zecime pe un interval scurt.",

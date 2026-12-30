@@ -6887,7 +6887,7 @@ export const MESSAGES_SL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "workspace.customSnapGridName": "Ime",
   "workspace.customSnapGridSize": "Velikost v milimetrih",
   "workspace.showFieldStepButtons": "Gumbi za korake ob številskih poljih",
-  "workspace.showFieldStepButtonsHint": "Prikaže gumba − in + ob številskih poljih v plošči lastnosti.",
+  "workspace.showFieldStepButtonsHint": "Prikaže gumba − in + ob številskih poljih v lastnostih in pri drsnikih oken orodij.",
   "workspace.showFieldStepButtonsSimpleHint": "V preprostem načinu vedno vidni.",
   "workspace.wheelFieldStep": "Korak kolesca v poljih",
   "workspace.wheelFieldStepHint": "En zarez kolesca miške v polju z dolžino, ko vanj klikneš. Prazno pomeni Samodejno: cela enota ali desetina pri kratkem obsegu.",
