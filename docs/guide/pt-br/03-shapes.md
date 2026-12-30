@@ -33,7 +33,7 @@ O que a biblioteca oferece:
 - **{{ui:library.section.lettering}}:** {{ui:shape.text}}, também ao longo de um arco circular ou de uma curva sua, {{ui:shape.braille}}, a {{ui:shape.nameTag}}, a {{ui:shape.iconTag}} e o {{ui:shape.qrCode}}. Mais em [Texto](chapter:text).
 - **{{ui:library.section.decorative}}:** {{ui:shape.star}}, {{ui:shape.heart}}, {{ui:shape.crescent}}, o {{ui:shape.knurl}} para empunhaduras, {{ui:shape.patties}}, uma placa com um padrão para estênceis e carimbos, e o {{ui:shape.pictureFrame}}.
 - **{{ui:library.section.helpers}}:** a {{ui:shape.ruler}}, que é apenas uma ferramenta de medição e nunca aparece em uma exportação.
-- **{{ui:library.section.architecture}}:** {{ui:shape.archPart}} (em nove estilos para janelas, portas, telhados e placas), {{ui:shape.houseRoof}}, {{ui:shape.corrugatedSheet}}, {{ui:shape.windowFrame}}, {{ui:shape.cagedLadder}}, {{ui:shape.entryStairs}} e {{ui:shape.gratingPlatform}}.
+- **{{ui:library.section.architecture}}:** {{ui:shape.archPart}} (em nove estilos para janelas, portas, telhados e placas), {{ui:shape.houseRoof}}, {{ui:shape.corrugatedSheet}}, {{ui:shape.windowFrame}}, {{ui:shape.cagedLadder}}, {{ui:shape.latticeTower}}, {{ui:shape.entryStairs}} e {{ui:shape.gratingPlatform}}.
 - **{{ui:library.section.bricks}}:** blocos de encaixe com o passo de pinos comum em todos os tamanhos: {{ui:brick.entry.plate}}, {{ui:brick.entry.tile}}, {{ui:brick.entry.jumper}}, {{ui:brick.entry.corner}}, {{ui:brick.entry.baseplate}}, {{ui:shape.brick}}, inclinados, {{ui:brick.entry.ridge}}, {{ui:brick.entry.round}}, {{ui:brick.entry.cone}}, {{ui:brick.entry.arch}}, {{ui:brick.entry.steps}}, {{ui:brick.entry.gutter}}, {{ui:brick.type.figure}}, {{ui:brick.type.movingFigure}}, {{ui:brick.entry.pinHole}} e blocos grandes e mini.
 
 Você consegue um triângulo de duas maneiras: o {{ui:shape.polygon}} com três lados é um triângulo isósceles, o "Telhado" do Tinkercad, e a {{ui:shape.wedge}} é um triângulo retângulo. Ambos são prismas triangulares de verdade. Para um furo triangular, copie a forma, deixe a cópia menor, marque-a como buraco e alinhe-a com {{ui:editor.tool.centerOnWorkplane}} ou {{ui:editor.tool.align}}. {{ui:editor.tool.align}} centraliza um {{ui:shape.polygon}} de três lados em seu próprio centro geométrico em vez da caixa envolvente, enquanto {{ui:editor.tool.centerOnWorkplane}} e {{ui:shape.wedge}} usam a caixa envolvente, a menor caixa que contém a forma, então um quadrado cortado ao meio ainda conta como um quadrado inteiro. A busca de comandos ([[Ctrl]]+[[K]]) também encontra as duas formas por "triângulo", e o polígono por "telhado". As propriedades da rampa também mostram {{ui:prop.wedgeAngle}}, o ângulo da inclinação dela em relação à mesa. Digite um ângulo e a altura muda para acompanhar com a mesma largura, o que é prático para posicionar um plano de trabalho sobre uma face inclinada.
@@ -236,6 +236,7 @@ Todas as formas da biblioteca em suas seções, cada uma com imagem e nome. O bo
 | {{ui:shape.cagedLadder}} | Uma escada fixa vertical tipo marinheiro para silos, tanques e paredes industriais em miniatura, com {{ui:cagedLadder.cage}} opcional. |
 | {{ui:shape.entryStairs}} | Um lance curto de degraus de entrada para maquetes com patamar superior e corrimãos opcionais, em concreto maciço ou madeira vazada em {{ui:entryStairs.style}}. |
 | {{ui:shape.gratingPlatform}} | Uma passarela industrial com guarda-corpos por lado e aberturas opcionais para escada, em relevo ou grade aberta em {{ui:gratingPlatform.grating}}. |
+| {{ui:shape.latticeTower}} | As peças de um mastro de antena que se encaixam umas sobre as outras: um módulo treliçado, um topo com luva para um tubo, uma placa de base e uma placa de topo. |
 
 **{{ui:library.section.bricks}}**
 
@@ -727,6 +728,16 @@ Exemplo (escala N): 3,6 mm até a soleira em 3 espelhos, 6,5 mm livres, pisos de
 Cada borda tem a sua própria chave de guarda-corpo. {{ui:gratingPlatform.postSpacing}} é a maior distância entre os postes; {{ui:gratingPlatform.midrail}} e {{ui:gratingPlatform.toePlate}} acrescentam uma travessa no meio e uma placa junto ao piso. {{ui:gratingPlatform.opening}} deixa um vão no guarda-corpo de uma borda para uma escada, com um poste de cada lado; {{ui:gratingPlatform.openingOffset}} conta a partir da ponta esquerda das bordas da frente e de trás e da ponta de trás das bordas esquerda e direita.
 
 Exemplo (escala N): 12 × 8 mm com moldura de 0,8 mm, guarda-corpo nas quatro bordas e uma abertura de 4 mm a 2 mm do canto da borda esquerda, no meio do lado curto. Barras portantes de 0,3 mm com vãos de pelo menos 0,5 mm dão 7 barras com vãos de 0,54 mm, e barras transversais a no máximo 1,5 mm dão 6 delas, a 1,49 mm uma da outra.
+
+### Uma torre treliçada
+
+{{ui:shape.latticeTower}} traz as peças de um mastro de antena para uma maquete. Fica em {{ui:library.section.architecture}}. Em {{ui:latticeTower.part}} você escolhe {{ui:latticeTower.section}}, {{ui:latticeTower.top}} com uma luva para o tubo da antena, {{ui:latticeTower.basePlate}} ou {{ui:latticeTower.topPlate}}. Em mastros reais, as pernas costumam ficar a 30 cm umas das outras: na escala 1:10, são 30 mm em {{ui:latticeTower.face}}.
+
+Peças com os mesmos valores de {{ui:latticeTower.plan}}, {{ui:latticeTower.face}}, {{ui:latticeTower.leg}} e pinos se encaixam umas sobre as outras. Os pinos nas pernas de uma peça entram nos furos embaixo da seguinte. Imprima uma placa de base, quantos módulos quiser e um topo, e monte tudo. O valor 0 em {{ui:latticeTower.pin}} remove pinos e furos.
+
+{{ui:latticeTower.bracing}} define como as pernas são ligadas. Os vãos são distribuídos por igual, nenhum mais alto que {{ui:latticeTower.bay}}. Um valor grande em {{ui:latticeTower.end}} deixa as pernas livres nas duas pontas, por exemplo para uma fundação.
+
+Para montar as peças no projeto, alinhe-as pelo centro e levante cada uma até que sua base fique sobre o topo das pernas de baixo. Os pinos ficam então nos furos.
 
 ## Abraçadeira de tubo
 

@@ -33,7 +33,7 @@ Hvad biblioteket tilbyder:
 - **{{ui:library.section.lettering}}:** {{ui:shape.text}}, også langs en cirkelbue eller din egen kurve, {{ui:shape.braille}}, {{ui:shape.nameTag}}, {{ui:shape.iconTag}} og {{ui:shape.qrCode}}. Mere i [Tekst](chapter:text).
 - **{{ui:library.section.decorative}}:** {{ui:shape.star}}, {{ui:shape.heart}}, {{ui:shape.crescent}}, {{ui:shape.knurl}} til greb, {{ui:shape.patties}}, en plade med mønster til skabeloner og stempler, og {{ui:shape.pictureFrame}}.
 - **{{ui:library.section.helpers}}:** {{ui:shape.ruler}}, som kun er et måleværktøj og aldrig vises i en eksport.
-- **{{ui:library.section.architecture}}:** {{ui:shape.archPart}} (i ni stilarter til vinduer, døre, tage og skilte), {{ui:shape.houseRoof}}, {{ui:shape.corrugatedSheet}}, {{ui:shape.windowFrame}}, {{ui:shape.cagedLadder}}, {{ui:shape.entryStairs}} og {{ui:shape.gratingPlatform}}.
+- **{{ui:library.section.architecture}}:** {{ui:shape.archPart}} (i ni stilarter til vinduer, døre, tage og skilte), {{ui:shape.houseRoof}}, {{ui:shape.corrugatedSheet}}, {{ui:shape.windowFrame}}, {{ui:shape.cagedLadder}}, {{ui:shape.latticeTower}}, {{ui:shape.entryStairs}} og {{ui:shape.gratingPlatform}}.
 - **{{ui:library.section.bricks}}:** byggeklodser med de almindelige knopper i alle størrelser: {{ui:brick.entry.plate}}, {{ui:brick.entry.tile}}, {{ui:brick.entry.jumper}}, {{ui:brick.entry.corner}}, {{ui:brick.entry.baseplate}}, {{ui:shape.brick}}, skråklodser, {{ui:brick.entry.ridge}}, {{ui:brick.entry.round}}, {{ui:brick.entry.cone}}, {{ui:brick.entry.arch}}, {{ui:brick.entry.steps}}, {{ui:brick.entry.gutter}}, {{ui:brick.type.figure}}, {{ui:brick.type.movingFigure}}, {{ui:brick.entry.pinHole}} samt store og mini-klodser.
 
 Du får en trekant på to måder: {{ui:shape.polygon}} med tre sider er en ligebenet trekant, Tinkercads "Roof", og {{ui:shape.wedge}} er en retvinklet trekant. Begge er ægte trekantede prismer. For et trekantet hul, kopier formen, gør kopien mindre, markér den som et hul og justér den med {{ui:editor.tool.centerOnWorkplane}} eller {{ui:editor.tool.align}}. {{ui:editor.tool.align}} centrerer et tresidet {{ui:shape.polygon}} omkring dets eget geometriske centrum i stedet for begrænsningsboksen, mens {{ui:editor.tool.centerOnWorkplane}} og {{ui:shape.wedge}} bruger begrænsningsboksen, den mindste kasse der omslutter formen, så en halveret firkant stadig tæller som en hel firkant. Kommandosøgningen ([[Ctrl]]+[[K]]) finder også begge former under "triangle", og polygonet under "roof". Kilens egenskaber viser også {{ui:prop.wedgeAngle}}, vinklen på dens skrå side i forhold til pladen. Skriv en vinkel, så ændres højden til at passe ved samme bredde; det er praktisk, når et arbejdsplan på en flade skal stå skråt.
@@ -236,6 +236,7 @@ Alle bibliotekets former i deres sektioner, hver med billede og navn. Knappen ov
 | {{ui:shape.cagedLadder}} | En opretstående fast stige til modelsiloer, tanke og industrivægge, med valgfri {{ui:cagedLadder.cage}}. |
 | {{ui:shape.entryStairs}} | En kort indgangstrappe til modelbygninger med repos øverst og valgfrit gelænder, i massiv beton eller åbent træ under {{ui:entryStairs.style}}. |
 | {{ui:shape.gratingPlatform}} | Et industrielt gangdæk med gelændere for hver kant og valgfrie stigeåbninger, i relief eller åben rist under {{ui:gratingPlatform.grating}}. |
+| {{ui:shape.latticeTower}} | Delene til en antennemast, der passer oven på hinanden: en gittersektion, en top med muffe til et rør, en bundplade og en topplade. |
 
 **{{ui:library.section.bricks}}**
 
@@ -729,6 +730,16 @@ Eksempel (spor N): 3,6 mm til dørtrinnet i 3 trin, 6,5 mm fri bredde, trin på 
 Hver kant har sin egen kontakt til gelænderet. {{ui:gratingPlatform.postSpacing}} er den største afstand mellem stolperne; {{ui:gratingPlatform.midrail}} og {{ui:gratingPlatform.toePlate}} tilføjer en mellemliste og en liste ved foden. {{ui:gratingPlatform.opening}} efterlader et hul i én kants gelænder til en stige eller trappe, med en stolpe på hver side; {{ui:gratingPlatform.openingOffset}} måles fra venstre ende af for- og bagkanten og fra bageste ende af venstre og højre kant.
 
 Eksempel (spor N): 12 × 8 mm med en ramme på 0,8 mm, gelænder på alle fire kanter og en åbning på 4 mm, 2 mm fra hjørnet af venstre kant, midt på den korte kant. Bærestænger på 0,3 mm med mellemrum på mindst 0,5 mm giver 7 stænger med 0,54 mm mellemrum, og tværstænger højst 1,5 mm fra hinanden giver 6 af dem med 1,49 mm afstand.
+
+### En gittermast
+
+{{ui:shape.latticeTower}} giver dig delene til en antennemast i et modellandskab. Du finder den under {{ui:library.section.architecture}}. Under {{ui:latticeTower.part}} vælger du {{ui:latticeTower.section}}, {{ui:latticeTower.top}} med en muffe til antennens rør, {{ui:latticeTower.basePlate}} eller {{ui:latticeTower.topPlate}}. På rigtige master står benene ofte 30 cm fra hinanden: i målestok 1:10 er det 30 mm under {{ui:latticeTower.face}}.
+
+Dele med samme værdier for {{ui:latticeTower.plan}}, {{ui:latticeTower.face}}, {{ui:latticeTower.leg}} og tappe passer oven på hinanden. Tappene på den ene dels ben går ned i hullerne under den næste. Print en bundplade, så mange sektioner du vil, og en top, og sæt dem sammen. 0 under {{ui:latticeTower.pin}} udelader tappe og huller.
+
+{{ui:latticeTower.bracing}} bestemmer, hvordan benene er forbundet. Felterne er fordelt jævnt, og ingen er højere end {{ui:latticeTower.bay}}. En stor værdi for {{ui:latticeTower.end}} lader benene være frie i begge ender, for eksempel til et fundament.
+
+For at samle delene i designet skal du justere dem efter deres midte og løfte hver del, til dens fod står oven på benene under den. Så står tappene i hullerne.
 
 ## Rørbøjle
 

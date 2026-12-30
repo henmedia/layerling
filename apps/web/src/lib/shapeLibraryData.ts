@@ -49,7 +49,7 @@ export const SHAPE_LIBRARY_SECTIONS: readonly { id: Exclude<ShapeLibrarySectionI
   { id: "lettering", shapes: ["text", "braille", "nameTag", "iconTag", "qrCode"] },
   { id: "decorative", shapes: ["star", "heart", "crescent", "knurl", "patties", "pictureFrame"] },
   { id: "helpers", shapes: ["ruler"] },
-  { id: "architecture", shapes: ["archPart-cottage", "archPart-brick", "archPart-victorian", "archPart-industrial", "archPart-western", "archPart-gothic", "archPart-signs", "archPart", "archPart-roof", "houseRoof", "corrugatedSheet", "windowFrame", "cagedLadder", "entryStairs", "gratingPlatform"] },
+  { id: "architecture", shapes: ["archPart-cottage", "archPart-brick", "archPart-victorian", "archPart-industrial", "archPart-western", "archPart-gothic", "archPart-signs", "archPart", "archPart-roof", "houseRoof", "corrugatedSheet", "windowFrame", "cagedLadder", "entryStairs", "gratingPlatform", "latticeTower"] },
   // Building bricks (brick.ts): one kind, an entry per type in a common size; flat ones first, then bricks, slopes, round ones and the rest.
   { id: "bricks", shapes: ["brick-plate", "brick-tile", "brick-jumper", "brick-corner", "brick-baseplate", "brick", "brick-slope", "brick-slopeFlat", "brick-slopeSteep", "brick-slopeInverted", "brick-ridge", "brick-round", "brick-roundPlate", "brick-cone", "brick-arch", "brick-steps", "brick-gutter", "brick-figure", "brick-movingFigure", "brick-pinHole", "brick-large", "brick-mini"] },
   // The parts that go with them: windows, doors and fences, and gears and wheels that turn on an axle of one's own, with
@@ -124,6 +124,7 @@ export const SHAPE_LABEL_KEYS: Record<string, MessageKey> = {
   houseRoof: "shape.houseRoof",
   marbleTrack: "shape.marbleTrack",
   gratingPlatform: "shape.gratingPlatform",
+  latticeTower: "shape.latticeTower",
   // Building bricks (brick.ts): the kind's own entry is the 2 x 4 brick, every other entry is named after its type.
   brick: "shape.brick",
   braille: "shape.braille",

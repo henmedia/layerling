@@ -75,6 +75,7 @@ export type ShapeKind =
   | "houseRoof"
   | "marbleTrack"
   | "gratingPlatform"
+  | "latticeTower"
   | "brick"
   | "braille"
   | "mesh";
@@ -710,6 +711,26 @@ export type ShapeCustomization = {
   marbleTrackSlope?: number;
   marbleTrackSolid?: boolean;
   marbleTrackPinHole?: number;
+  /** Lattice tower (lib/latticeTower.ts, Discussion #3211): which part of the mast it is, three legs or four, the bracing, the distance between the legs' middles, the legs, braces, height, bays and bare ends in mm, the top section's lean, the plates with their margin and bolt holes (0: none), the pipe's sleeve, and the pins that join the parts (0: none). */
+  towerPart?: "section" | "top" | "basePlate" | "topPlate";
+  towerPlan?: "triangle" | "square";
+  towerBracing?: "rungs" | "cross" | "zigzag";
+  towerFace?: number;
+  towerLeg?: number;
+  towerBrace?: number;
+  towerHeight?: number;
+  towerBay?: number;
+  towerEnd?: number;
+  towerTaper?: number;
+  towerPlate?: number;
+  towerMargin?: number;
+  towerBolt?: number;
+  towerPipe?: number;
+  towerPipeWall?: number;
+  towerPipeLength?: number;
+  towerPin?: number;
+  towerPinLength?: number;
+  towerPlay?: number;
   /** Grating platform (lib/gratingPlatform.ts, Discussion #2637): the deck, its frame and its bar grating (open or as a relief), the railings on each edge and an opening for a ladder or stairs, in mm. */
   platformLength?: number;
   platformWidth?: number;
@@ -2600,6 +2621,26 @@ export type WorkplaneShape = {
   marbleTrackSlope?: number;
   marbleTrackSolid?: boolean;
   marbleTrackPinHole?: number;
+  /** Lattice tower (lib/latticeTower.ts, Discussion #3211): which part of the mast it is, three legs or four, the bracing, the distance between the legs' middles, the legs, braces, height, bays and bare ends in mm, the top section's lean, the plates with their margin and bolt holes (0: none), the pipe's sleeve, and the pins that join the parts (0: none). */
+  towerPart?: "section" | "top" | "basePlate" | "topPlate";
+  towerPlan?: "triangle" | "square";
+  towerBracing?: "rungs" | "cross" | "zigzag";
+  towerFace?: number;
+  towerLeg?: number;
+  towerBrace?: number;
+  towerHeight?: number;
+  towerBay?: number;
+  towerEnd?: number;
+  towerTaper?: number;
+  towerPlate?: number;
+  towerMargin?: number;
+  towerBolt?: number;
+  towerPipe?: number;
+  towerPipeWall?: number;
+  towerPipeLength?: number;
+  towerPin?: number;
+  towerPinLength?: number;
+  towerPlay?: number;
   /** Grating platform (lib/gratingPlatform.ts, Discussion #2637): the deck, its frame and its bar grating (open or as a relief), the railings on each edge and an opening for a ladder or stairs, in mm. */
   platformLength?: number;
   platformWidth?: number;

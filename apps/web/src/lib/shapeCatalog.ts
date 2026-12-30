@@ -321,6 +321,7 @@ import { cagedLadderNaturalSize, cagedLadderSettings, DEFAULT_CAGED_LADDER_HEIGH
 import { entryStairsNaturalSize, entryStairsSettings } from "@/lib/entryStairs";
 import { houseRoofSettings, houseRoofStartSize } from "@/lib/houseRoof";
 import { marbleTrackNaturalSize, marbleTrackSettings } from "@/lib/marbleTrack";
+import { latticeTowerNaturalSize, latticeTowerSettings } from "@/lib/latticeTower";
 import { gratingPlatformNaturalSize, gratingPlatformSettings } from "@/lib/gratingPlatform";
 import { BRICK_LIBRARY_ENTRIES, brickEntrySettings, brickIsCutter, brickNaturalSize } from "@/lib/brick";
 import { brailleNaturalSize, brailleSettings, translateGrade2SyncIfLoaded } from "@/lib/braille";
@@ -447,6 +448,7 @@ export const toolbarShapeAssets: ToolbarShapeAsset[] = [
   { id: "houseRoof", name: "House roof", src: "assets/editor/shape-icons-gray/houseRoof.png", menuIcon: "assets/editor/shape-icons-gray/houseRoof.png", kind: "houseRoof", color: "#a65a42" },
   { id: "profileBar", name: "Profile bar", src: "assets/editor/shape-icons-gray/profileBar.png", menuIcon: "assets/editor/shape-icons-gray/profileBar.png", kind: "profileBar", color: "#8794a0" },
   { id: "marbleTrack", name: "Marble track", src: "assets/editor/shape-icons-gray/marbleTrack.png", menuIcon: "assets/editor/shape-icons-gray/marbleTrack.png", kind: "marbleTrack", color: "#3f8fd2" },
+  { id: "latticeTower", name: "Lattice tower", src: "assets/editor/shape-icons-gray/latticeTower.png", menuIcon: "assets/editor/shape-icons-gray/latticeTower.png", kind: "latticeTower", color: "#98a2ab" },
   { id: "corrugatedSheet", name: "Corrugated sheet", src: "assets/editor/shape-icons-gray/corrugatedSheet.png", menuIcon: "assets/editor/shape-icons-gray/corrugatedSheet.png", kind: "corrugatedSheet", color: "#a3adb5" },
   { id: "gemstone", name: "Gemstone", src: "assets/editor/shape-icons-gray/gemstone.png", menuIcon: "assets/editor/shape-icons-gray/gemstone.png", kind: "gemstone", color: "#4da6ff" },
   { id: "ruler", name: "Ruler", src: "assets/editor/shape-icons-gray/ruler.png", menuIcon: "assets/editor/shape-icons-gray/ruler.png", kind: "ruler", color: "#f2e4b8" },
@@ -1029,6 +1031,7 @@ export function shapeAssetDefaultDimensions(kind: ShapeKind) {
     // The N-scale stairs of Discussion #2602: the box is what the settings give, handrails included.
     return entryStairsNaturalSize({});
   }
+  if (kind === "latticeTower") return latticeTowerNaturalSize({});
   if (kind === "gratingPlatform") {
     // The N-scale landing of Discussion #2637: 12 x 8 mm, the box what the settings give, railings included.
     return gratingPlatformNaturalSize({});
@@ -1822,6 +1825,25 @@ export function sceneShape(shape: Partial<WorkplaneShape> & Pick<WorkplaneShape,
     marbleTrackSlope: shape.marbleTrackSlope,
     marbleTrackSolid: shape.marbleTrackSolid,
     marbleTrackPinHole: shape.marbleTrackPinHole,
+    towerPart: shape.towerPart,
+    towerPlan: shape.towerPlan,
+    towerBracing: shape.towerBracing,
+    towerFace: shape.towerFace,
+    towerLeg: shape.towerLeg,
+    towerBrace: shape.towerBrace,
+    towerHeight: shape.towerHeight,
+    towerBay: shape.towerBay,
+    towerEnd: shape.towerEnd,
+    towerTaper: shape.towerTaper,
+    towerPlate: shape.towerPlate,
+    towerMargin: shape.towerMargin,
+    towerBolt: shape.towerBolt,
+    towerPipe: shape.towerPipe,
+    towerPipeWall: shape.towerPipeWall,
+    towerPipeLength: shape.towerPipeLength,
+    towerPin: shape.towerPin,
+    towerPinLength: shape.towerPinLength,
+    towerPlay: shape.towerPlay,
     platformLength: shape.platformLength,
     platformWidth: shape.platformWidth,
     platformThickness: shape.platformThickness,
@@ -2201,7 +2223,7 @@ const KNOWN_SHAPE_KINDS: Record<ShapeKind, true> = {
   star: true, heart: true, crescent: true, sector: true, gear: true, hirth: true, pulley: true, bearing: true, patties: true, honeycomb: true, hinge: true,
   knurl: true, dovetail: true, skadis: true, screwBoss: true, snapFit: true, latch: true, rib: true, counterbore: true, countersink: true,
   doubleCountersink: true, finishingWasher: true, turningKnob: true, shelfConnector: true, pipeFitting: true, teardrop: true, keyhole: true, arrow: true, port: true, loft: true, vase: true, thread: true, spring: true,
-  gridfinity: true, ring: true, wedge: true, cove: true, profileBar: true, corrugatedSheet: true, gemstone: true, archPart: true, pictureFrame: true, windowFrame: true, vesaPlate: true, pipeClamp: true, cagedLadder: true, entryStairs: true, houseRoof: true, marbleTrack: true, gratingPlatform: true, brick: true, braille: true,
+  gridfinity: true, ring: true, wedge: true, cove: true, profileBar: true, corrugatedSheet: true, gemstone: true, archPart: true, pictureFrame: true, windowFrame: true, vesaPlate: true, pipeClamp: true, cagedLadder: true, entryStairs: true, houseRoof: true, marbleTrack: true, gratingPlatform: true, latticeTower: true, brick: true, braille: true,
   polygon: true, icosahedron: true, ruler: true, mesh: true,
 };
 
@@ -2277,6 +2299,8 @@ export function makeShapeFromAsset(
           : asset.kind === "marbleTrack" ? marbleTrackNaturalSize(customization)
           // So does a grating platform.
           : asset.kind === "gratingPlatform" ? gratingPlatformNaturalSize(customization)
+          // And a part of a lattice tower.
+          : asset.kind === "latticeTower" ? latticeTowerNaturalSize(customization)
           // A building brick starts as its library entry's part, as large as its studs and plates make it.
           : asset.kind === "brick" ? brickNaturalSize(brickEntrySettings(asset.id, customization))
           // Braille starts at the exact ISO 17049 layout box for its text and settings (with Grade 2 cells populated when liblouis is loaded).
@@ -2981,6 +3005,8 @@ export function makeShapeFromAsset(
     // And a grating platform.
     ...(asset.kind === "gratingPlatform" ? gratingPlatformSettings(customization) : {}),
     platformV2: asset.kind === "gratingPlatform" ? true : undefined,
+    // And a part of a lattice tower.
+    ...(asset.kind === "latticeTower" ? latticeTowerSettings(customization) : {}),
     // And a building brick, as its library entry starts it.
     ...(asset.kind === "brick" ? brickEntrySettings(asset.id, customization) : {}),
     brickV2: asset.kind === "brick" ? true : undefined,

@@ -33,7 +33,7 @@ Knihovna nabízí:
 - **{{ui:library.section.lettering}}:** {{ui:shape.text}}, i po oblouku nebo po vlastní křivce, {{ui:shape.braille}}, {{ui:shape.nameTag}}, {{ui:shape.iconTag}} a {{ui:shape.qrCode}}, viz [Text](chapter:text).
 - **{{ui:library.section.decorative}}:** {{ui:shape.star}}, {{ui:shape.heart}}, {{ui:shape.crescent}}, {{ui:shape.knurl}} pro úchopy, {{ui:shape.patties}}, deska se vzorem pro šablony a razítka, a {{ui:shape.pictureFrame}}.
 - **{{ui:library.section.helpers}}:** {{ui:shape.ruler}}, které pouze měří a neexportuje se.
-- **{{ui:library.section.architecture}}:** {{ui:shape.archPart}} (v devíti stylech pro okna, dveře, střechy a štíty), {{ui:shape.houseRoof}}, {{ui:shape.corrugatedSheet}}, {{ui:shape.windowFrame}}, {{ui:shape.cagedLadder}}, {{ui:shape.entryStairs}} a {{ui:shape.gratingPlatform}}.
+- **{{ui:library.section.architecture}}:** {{ui:shape.archPart}} (v devíti stylech pro okna, dveře, střechy a štíty), {{ui:shape.houseRoof}}, {{ui:shape.corrugatedSheet}}, {{ui:shape.windowFrame}}, {{ui:shape.cagedLadder}}, {{ui:shape.latticeTower}}, {{ui:shape.entryStairs}} a {{ui:shape.gratingPlatform}}.
 - **{{ui:library.section.bricks}}:** stavebnicové kostky v obvyklém rozměru výstupků v každé velikosti: {{ui:brick.entry.plate}}, {{ui:brick.entry.tile}}, {{ui:brick.entry.jumper}}, {{ui:brick.entry.corner}}, {{ui:brick.entry.baseplate}}, {{ui:shape.brick}}, střechy, {{ui:brick.entry.ridge}}, {{ui:brick.entry.round}}, {{ui:brick.entry.cone}}, {{ui:brick.entry.arch}}, {{ui:brick.entry.steps}}, {{ui:brick.entry.gutter}}, {{ui:brick.type.figure}}, {{ui:brick.type.movingFigure}}, {{ui:brick.entry.pinHole}} a velké a mini kostky.
 
 Trojúhelník získáte dvěma způsoby. {{ui:shape.polygon}} se třemi stranami tvoří rovnoramenný trojúhelník, obdobu střechy v Tinkercadu. {{ui:shape.wedge}} má pravoúhlý trojúhelník. Oba jsou skutečné trojboké hranoly. Pro trojúhelníkový otvor tvar zkopírujte, zmenšete, přepněte na výřez a zarovnejte přes {{ui:editor.tool.centerOnWorkplane}} nebo {{ui:editor.tool.align}}. {{ui:editor.tool.align}} centruje trojstranný {{ui:shape.polygon}} na jeho vlastní geometrický střed, nikoli podle ohraničujícího kvádru, zatímco {{ui:editor.tool.centerOnWorkplane}} a {{ui:shape.wedge}} používají ohraničující kvádr — nejmenší kvádr obklopující tvar, takže i polovina čtverce má stejné krajní rozměry jako celý čtverec. Vyhledávání [[Ctrl]]+[[K]] najde oba tvary i pod názvem „triangle“ a mnohoúhelník pod názvem „roof“. Vlastnosti klínu ukazují také {{ui:prop.wedgeAngle}}, úhel jeho šikmé plochy vůči podložce. Zadejte úhel a výška se při stejné šířce přizpůsobí, což se hodí k naklonění pracovní roviny na ploše.
@@ -236,6 +236,7 @@ Všechny tvary z knihovny v jejich oddílech, každý s obrázkem a názvem. Tla
 | {{ui:shape.cagedLadder}} | Svislý pevný žebřík pro modelová sila, nádrže a průmyslové stěny, s volitelným prvkem {{ui:cagedLadder.cage}}. |
 | {{ui:shape.entryStairs}} | Krátké vstupní schodiště k modelům budov s horní podestou a volitelným zábradlím, v plném betonu nebo otevřeném dřevě podle {{ui:entryStairs.style}}. |
 | {{ui:shape.gratingPlatform}} | Průmyslová pochozí lávka s jednotlivě zapínatelným zábradlím na okrajích a volitelnými otvory pro žebřík, v reliéfním nebo otevřeném roštovém provedení pod {{ui:gratingPlatform.grating}}. |
+| {{ui:shape.latticeTower}} | Díly anténního stožáru, které na sebe pasují: příhradový dílec, vrchol s objímkou pro trubku, patní deska a horní deska. |
 
 **{{ui:library.section.bricks}}**
 
@@ -727,6 +728,16 @@ Příklad (měřítko N): 3,6 mm k prahu ve 3 stupních, 6,5 mm světlá šířk
 Každá hrana má vlastní vypínač zábradlí. {{ui:gratingPlatform.postSpacing}} je největší vzdálenost mezi sloupky; {{ui:gratingPlatform.midrail}} a {{ui:gratingPlatform.toePlate}} přidají střední tyč a lištu u paty. {{ui:gratingPlatform.opening}} nechá v zábradlí jedné hrany mezeru pro žebřík nebo schodiště, se sloupkem na každé straně; {{ui:gratingPlatform.openingOffset}} se počítá od levého konce přední a zadní hrany a od zadního konce levé a pravé hrany.
 
 Příklad (měřítko N): 12 × 8 mm s rámem 0,8 mm, zábradlí na všech čtyřech hranách a průchod 4 mm, 2 mm od rohu levé hrany, tedy uprostřed krátké hrany. Hlavní pruty 0,3 mm s mezerami aspoň 0,5 mm dají 7 prutů s mezerami 0,54 mm a příčné pruty nejvýš 1,5 mm od sebe dají 6 prutů po 1,49 mm.
+
+### Příhradový stožár
+
+{{ui:shape.latticeTower}} vám dá díly anténního stožáru pro modelovou krajinu. Najdete ho v části {{ui:library.section.architecture}}. V nastavení {{ui:latticeTower.part}} zvolíte {{ui:latticeTower.section}}, {{ui:latticeTower.top}} s objímkou pro trubku antény, {{ui:latticeTower.basePlate}} nebo {{ui:latticeTower.topPlate}}. U skutečných stožárů jsou nohy často 30 cm od sebe: v měřítku 1:10 je to 30 mm v nastavení {{ui:latticeTower.face}}.
+
+Díly se stejnými hodnotami {{ui:latticeTower.plan}}, {{ui:latticeTower.face}}, {{ui:latticeTower.leg}} a stejnými čepy na sebe pasují. Čepy na nohách jednoho dílu zapadnou do otvorů pod dalším. Vytiskněte patní desku, kolik dílců chcete, a vrchol a sestavte je. Hodnota 0 u {{ui:latticeTower.pin}} čepy i otvory vynechá.
+
+{{ui:latticeTower.bracing}} určuje, jak jsou nohy spojené. Pole jsou rozložená rovnoměrně, žádné není vyšší než {{ui:latticeTower.bay}}. Velká hodnota {{ui:latticeTower.end}} nechá nohy na obou koncích volné, například pro základ.
+
+Chcete-li díly složit v návrhu, zarovnejte je podle středů a každý zvedněte tak, aby jeho pata stála na horním konci noh pod ním. Čepy pak stojí v otvorech.
 
 ## Trubková objímka
 

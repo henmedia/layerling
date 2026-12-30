@@ -33,7 +33,7 @@ Kütüphanenin sundukları:
 - **{{ui:library.section.lettering}}:** dairesel bir yay ya da kendi eğriniz boyunca da yerleştirilebilen {{ui:shape.text}}, {{ui:shape.braille}}, {{ui:shape.nameTag}}, {{ui:shape.iconTag}} ve {{ui:shape.qrCode}}. Ayrıntılar için bkz. [Metin](chapter:text).
 - **{{ui:library.section.decorative}}:** {{ui:shape.star}}, {{ui:shape.heart}}, {{ui:shape.crescent}}, tutamak yüzeyleri için {{ui:shape.knurl}}, şablonlar ile damgalar için desenli bir plaka olan {{ui:shape.patties}} ve {{ui:shape.pictureFrame}}.
 - **{{ui:library.section.helpers}}:** yalnızca bir ölçüm aracı olan ve dışa aktarımlarda asla yer almayan {{ui:shape.ruler}}.
-- **{{ui:library.section.architecture}}:** {{ui:shape.archPart}} (pencereler, kapılar, çatılar ve tabelalar için dokuz üslupta), {{ui:shape.houseRoof}}, {{ui:shape.corrugatedSheet}}, {{ui:shape.windowFrame}}, {{ui:shape.cagedLadder}}, {{ui:shape.entryStairs}} ve {{ui:shape.gratingPlatform}}.
+- **{{ui:library.section.architecture}}:** {{ui:shape.archPart}} (pencereler, kapılar, çatılar ve tabelalar için dokuz üslupta), {{ui:shape.houseRoof}}, {{ui:shape.corrugatedSheet}}, {{ui:shape.windowFrame}}, {{ui:shape.cagedLadder}}, {{ui:shape.latticeTower}}, {{ui:shape.entryStairs}} ve {{ui:shape.gratingPlatform}}.
 - **{{ui:library.section.bricks}}:** olağan çıkıntı aralığındaki geçmeli bloklar, her boyutta: {{ui:brick.entry.plate}}, {{ui:brick.entry.tile}}, {{ui:brick.entry.jumper}}, {{ui:brick.entry.corner}}, {{ui:brick.entry.baseplate}}, {{ui:shape.brick}}, eğimli bloklar, {{ui:brick.entry.ridge}}, {{ui:brick.entry.round}}, {{ui:brick.entry.cone}}, {{ui:brick.entry.arch}}, {{ui:brick.entry.steps}}, {{ui:brick.entry.gutter}}, {{ui:brick.type.figure}}, {{ui:brick.type.movingFigure}}, {{ui:brick.entry.pinHole}} ile büyük ve mini bloklar.
 
 Üçgen elde etmenin iki yolu vardır: üç kenarlı {{ui:shape.polygon}} bir ikizkenar üçgendir — Tinkercad'deki "Roof" gibi — ve {{ui:shape.wedge}} bir dik üçgendir. İkisi de gerçek üçgen prizmadır. Üçgen bir delik için şekli kopyalayın, kopyayı küçültün, delik olarak işaretleyin ve {{ui:editor.tool.centerOnWorkplane}} veya {{ui:editor.tool.align}} ile hizalayın. {{ui:editor.tool.align}}, üç kenarlı bir {{ui:shape.polygon}} şeklini sınır kutusu yerine kendi geometrik merkezine göre ortalar; {{ui:editor.tool.centerOnWorkplane}} ve {{ui:shape.wedge}} ise şeklin sınır kutusunu — yani onu çevreleyen en küçük kutuyu — kullanır, bu nedenle ikiye bölünmüş bir kare hâlâ tam bir kare olarak hesaplanır. Komut araması ([[Ctrl]]+[[K]]) da her iki şekli "üçgen" ("triangle"), çokgeni ise "çatı" ("roof") aramalarında bulur. Takozun özelliklerinde eğimin plakaya göre açısı olan {{ui:prop.wedgeAngle}} da yer alır. Bir açı girdiğinizde genişlik aynı kalarak yükseklik buna uyacak biçimde değişir; bu da eğimli bir yüzey çalışma düzlemi ayarlamak için kullanışlıdır.
@@ -236,6 +236,7 @@ Kütüphanedeki tüm şekiller, bölümlerine göre resmi ve adıyla birlikte. L
 | {{ui:shape.cagedLadder}} | Model silolar, tanklar ve endüstriyel duvarlar için isteğe bağlı {{ui:cagedLadder.cage}} ile dikey sabit merdiven. |
 | {{ui:shape.entryStairs}} | {{ui:entryStairs.style}} altında masif beton veya açık ahşap tarzında, üst sahanlıklı ve isteğe bağlı tırabzanlı kısa model bina giriş basamakları. |
 | {{ui:shape.gratingPlatform}} | {{ui:gratingPlatform.grating}} altında kabartma veya açık çubuk tarzında, kenarlara göre ayarlanabilen korkuluklu ve isteğe bağlı merdiven açıklıklı endüstriyel yürüme platformu. |
+| {{ui:shape.latticeTower}} | Bir anten direğinin birbirinin üzerine oturan parçaları: kafes bölümü, boru için kovanlı tepe, taban plakası ve üst plaka. |
 
 **{{ui:library.section.bricks}}**
 
@@ -727,6 +728,16 @@ Açıklıklar kalanı paylaşır ve hepsi aynı boydadır. {{ui:windowFrame.divi
 Her kenarın kendi korkuluk anahtarı vardır. {{ui:gratingPlatform.postSpacing}} dikmeler arasındaki en büyük mesafedir; {{ui:gratingPlatform.midrail}} ve {{ui:gratingPlatform.toePlate}} yarı yüksekliğe bir çubuk ve dibe bir levha ekler. {{ui:gratingPlatform.opening}} bir kenarın korkuluğunda merdiven için bir boşluk bırakır, iki yanında birer dikme olur; {{ui:gratingPlatform.openingOffset}} ön ve arka kenarlarda sol uçtan, sol ve sağ kenarlarda arka uçtan ölçülür.
 
 Örnek (N ölçeği): 0,8 mm çerçeveli 12 × 8 mm, dört kenarda da korkuluk ve sol kenarda köşeden 2 mm uzakta 4 mm'lik bir açıklık, yani kısa kenarın ortası. En az 0,5 mm boşluklu 0,3 mm'lik ana çubuklar 0,54 mm boşluklu 7 çubuk verir; aralarında en fazla 1,5 mm olan enine çubuklar ise 1,49 mm arayla 6 tane olur.
+
+### Bir kafes kule
+
+{{ui:shape.latticeTower}}, maket manzaraları için bir anten direğinin parçalarını verir. Onu {{ui:library.section.architecture}} altında bulursunuz. {{ui:latticeTower.part}} ayarında {{ui:latticeTower.section}}, antenin borusu için kovanlı {{ui:latticeTower.top}}, {{ui:latticeTower.basePlate}} veya {{ui:latticeTower.topPlate}} seçilir. Gerçek direklerde ayaklar çoğu zaman 30 cm aralıklıdır: 1:10 ölçekte bu, {{ui:latticeTower.face}} için 30 mm eder.
+
+{{ui:latticeTower.plan}}, {{ui:latticeTower.face}}, {{ui:latticeTower.leg}} değerleri ve pimleri aynı olan parçalar birbirinin üzerine oturur. Bir parçanın ayaklarındaki pimler, sonraki parçanın altındaki deliklere girer. Bir taban plakası, istediğiniz kadar bölüm ve bir tepe basın, sonra bunları birleştirin. {{ui:latticeTower.pin}} için 0, pimleri ve delikleri kaldırır.
+
+{{ui:latticeTower.bracing}} ayakların nasıl bağlandığını belirler. Bölmeler eşit dağıtılır, hiçbiri {{ui:latticeTower.bay}} değerinden yüksek olmaz. Büyük bir {{ui:latticeTower.end}} değeri ayakları iki uçta boş bırakır, örneğin bir temel için.
+
+Parçaları tasarımda birleştirmek için onları ortalarına göre hizalayın ve her birini, tabanı alttaki ayakların üstüne oturana kadar yükseltin. Pimler o zaman deliklerin içinde durur.
 
 ## Boru kelepçesi
 

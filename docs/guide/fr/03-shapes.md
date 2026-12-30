@@ -33,7 +33,7 @@ Ce que propose la bibliothèque :
 - **{{ui:library.section.lettering}} :** {{ui:shape.text}}, également selon un arc de cercle ou votre propre courbe, le {{ui:shape.braille}}, le {{ui:shape.nameTag}}, le {{ui:shape.iconTag}} et le {{ui:shape.qrCode}}. Plus dans [Texte](chapter:text).
 - **{{ui:library.section.decorative}} :** {{ui:shape.star}}, {{ui:shape.heart}}, {{ui:shape.crescent}}, le {{ui:shape.knurl}} pour les poignées, {{ui:shape.patties}}, une plaque à motif pour pochoirs et tampons, et le {{ui:shape.pictureFrame}}.
 - **{{ui:library.section.helpers}} :** la {{ui:shape.ruler}}, qui n'est qu'un outil de mesure et n'apparaît jamais dans une exportation.
-- **{{ui:library.section.architecture}} :** {{ui:shape.archPart}} (en neuf styles pour fenêtres, portes, toits et enseignes), {{ui:shape.houseRoof}}, {{ui:shape.corrugatedSheet}}, {{ui:shape.windowFrame}}, {{ui:shape.cagedLadder}}, {{ui:shape.entryStairs}} et {{ui:shape.gratingPlatform}}.
+- **{{ui:library.section.architecture}} :** {{ui:shape.archPart}} (en neuf styles pour fenêtres, portes, toits et enseignes), {{ui:shape.houseRoof}}, {{ui:shape.corrugatedSheet}}, {{ui:shape.windowFrame}}, {{ui:shape.cagedLadder}}, {{ui:shape.latticeTower}}, {{ui:shape.entryStairs}} et {{ui:shape.gratingPlatform}}.
 - **{{ui:library.section.bricks}} :** briques à emboîter au pas de tenons habituel, dans toutes les tailles : {{ui:brick.entry.plate}}, {{ui:brick.entry.tile}}, {{ui:brick.entry.jumper}}, {{ui:brick.entry.corner}}, {{ui:brick.entry.baseplate}}, {{ui:shape.brick}}, pentes, {{ui:brick.entry.ridge}}, {{ui:brick.entry.round}}, {{ui:brick.entry.cone}}, {{ui:brick.entry.arch}}, {{ui:brick.entry.steps}}, {{ui:brick.entry.gutter}}, {{ui:brick.type.figure}}, {{ui:brick.type.movingFigure}}, {{ui:brick.entry.pinHole}} ainsi que grandes briques et mini-briques.
 
 Vous obtenez un triangle de deux manières : le {{ui:shape.polygon}} à trois côtés est un triangle isocèle, le "Toit" de Tinkercad, et le {{ui:shape.wedge}} est un triangle rectangle. Les deux sont de véritables prismes triangulaires. Pour un trou triangulaire, copiez la forme, réduisez la taille de la copie, marquez-la comme un trou et alignez-la avec {{ui:editor.tool.centerOnWorkplane}} ou {{ui:editor.tool.align}}. {{ui:editor.tool.align}} centre un {{ui:shape.polygon}} à trois côtés sur son propre centre géométrique plutôt que sur son cadre de délimitation, tandis que {{ui:editor.tool.centerOnWorkplane}} et {{ui:shape.wedge}} utilisent le cadre de délimitation, le plus petit cadre qui entoure la forme, de sorte qu'un carré divisé en deux compte toujours comme un carré entier. La recherche par commande ([[Ctrl]]+[[K]]) trouve également les deux formes sous « triangle », et le polygone sous « toit ». Les propriétés du coin affichent aussi {{ui:prop.wedgeAngle}}, l'angle de sa pente par rapport à la plaque. Saisissez un angle et la hauteur s'adapte pour la même largeur, pratique pour incliner un plan de travail posé sur une face.
@@ -236,6 +236,7 @@ Toutes les formes de la bibliothèque dans leurs sections, chacune avec son imag
 | {{ui:shape.cagedLadder}} | Une échelle fixe verticale pour silos, réservoirs et parois industrielles miniatures, avec {{ui:cagedLadder.cage}} en option. |
 | {{ui:shape.entryStairs}} | Une courte volée de marches d'entrée pour maquettes avec palier haut et garde-corps en option, en béton plein ou bois ajouré sous {{ui:entryStairs.style}}. |
 | {{ui:shape.gratingPlatform}} | Une passerelle industrielle avec garde-corps activables par côté et trémies d'échelle en option, en relief ou caillebotis ajouré sous {{ui:gratingPlatform.grating}}. |
+| {{ui:shape.latticeTower}} | Les pièces d'un mât d'antenne qui s'emboîtent : un tronçon en treillis, une tête avec manchon pour un tube, une platine de base et une platine de tête. |
 
 **{{ui:library.section.bricks}}**
 
@@ -727,6 +728,16 @@ Exemple (échelle N) : 3,6 mm jusqu'au seuil en 3 contremarches, 6,5 mm de large
 Chaque bord a son propre interrupteur de garde-corps. {{ui:gratingPlatform.postSpacing}} est l'écart maximal entre les poteaux ; {{ui:gratingPlatform.midrail}} et {{ui:gratingPlatform.toePlate}} ajoutent une lisse à mi-hauteur et une plinthe en bas. {{ui:gratingPlatform.opening}} laisse un passage dans le garde-corps d'un bord pour une échelle ou un escalier, avec un poteau de chaque côté ; {{ui:gratingPlatform.openingOffset}} se compte depuis l'extrémité gauche des bords avant et arrière et depuis l'extrémité arrière des bords gauche et droit.
 
 Exemple (échelle N) : 12 × 8 mm avec un cadre de 0,8 mm, des garde-corps sur les quatre bords et une ouverture de 4 mm à 2 mm du coin du bord gauche, au milieu du petit côté. Des barres porteuses de 0,3 mm avec des écarts d'au moins 0,5 mm donnent 7 barres avec des écarts de 0,54 mm, et des entretoises espacées d'au plus 1,5 mm en donnent 6, espacées de 1,49 mm.
+
+### Un pylône en treillis
+
+{{ui:shape.latticeTower}} vous donne les pièces d'un mât d'antenne pour un paysage miniature. Vous le trouvez sous {{ui:library.section.architecture}}. {{ui:latticeTower.part}} permet de choisir entre {{ui:latticeTower.section}}, {{ui:latticeTower.top}} avec un manchon pour le tube de l'antenne, {{ui:latticeTower.basePlate}} et {{ui:latticeTower.topPlate}}. Sur un vrai mât, les pieds sont souvent espacés de 30 cm : à l'échelle 1:10, cela donne 30 mm pour {{ui:latticeTower.face}}.
+
+Les pièces qui ont les mêmes valeurs pour {{ui:latticeTower.plan}}, {{ui:latticeTower.face}}, {{ui:latticeTower.leg}} et les tenons s'emboîtent. Les tenons des pieds d'une pièce entrent dans les trous sous la suivante. Imprimez une platine de base, autant de tronçons que vous voulez et une tête, puis assemblez-les. 0 pour {{ui:latticeTower.pin}} supprime tenons et trous.
+
+{{ui:latticeTower.bracing}} définit comment les pieds sont reliés. Les travées sont réparties régulièrement, aucune n'est plus haute que {{ui:latticeTower.bay}}. Une grande valeur pour {{ui:latticeTower.end}} laisse les pieds nus aux deux bouts, par exemple pour une fondation.
+
+Pour assembler les pièces dans le modèle, alignez-les par leurs milieux et soulevez chacune jusqu'à ce que sa base repose sur le haut des pieds du dessous. Les tenons sont alors dans les trous.
 
 ## Collier de serrage
 

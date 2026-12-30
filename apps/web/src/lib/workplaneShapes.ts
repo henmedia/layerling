@@ -417,7 +417,7 @@ export function shapeTaperDimensions(shape: WorkplaneShape) {
  * in festen Massen. Die Liste steht hier, damit das Merkmalsfeld, die
  * Vorschau und die MCP-Bruecke nicht je ihre eigene fuehren.
  */
-const SHAPES_WITHOUT_TAPER = new Set<WorkplaneShape["kind"]>(["shapedCylinder", "turningKnob", "shelfConnector", "pipeFitting", "egg", "gear", "hirth", "pulley", "bearing", "thread", "spring", "pyramid", "trapezohedron", "gemstone", "ruler", "hinge", "counterbore", "countersink", "doubleCountersink", "finishingWasher", "teardrop", "keyhole", "arrow", "port", "bentTube", "loft", "vase", "gridfinity", "screwBoss", "snapFit", "latch", "rib", "pipeClamp", "patties", "skadis", "vesaPlate", "cagedLadder", "entryStairs", "houseRoof", "marbleTrack", "gratingPlatform", "brick", "braille", "profileBar", "corrugatedSheet"]);
+const SHAPES_WITHOUT_TAPER = new Set<WorkplaneShape["kind"]>(["shapedCylinder", "turningKnob", "shelfConnector", "pipeFitting", "egg", "gear", "hirth", "pulley", "bearing", "thread", "spring", "pyramid", "trapezohedron", "gemstone", "ruler", "hinge", "counterbore", "countersink", "doubleCountersink", "finishingWasher", "teardrop", "keyhole", "arrow", "port", "bentTube", "loft", "vase", "gridfinity", "screwBoss", "snapFit", "latch", "rib", "pipeClamp", "patties", "skadis", "vesaPlate", "cagedLadder", "entryStairs", "houseRoof", "marbleTrack", "gratingPlatform", "latticeTower", "brick", "braille", "profileBar", "corrugatedSheet"]);
 
 export function shapeSupportsTaper(kind: WorkplaneShape["kind"]) {
   return !SHAPES_WITHOUT_TAPER.has(kind);
@@ -1871,6 +1871,25 @@ export function workplaneShapesEqual(a: WorkplaneShape, b: WorkplaneShape) {
     a.marbleTrackSlope === b.marbleTrackSlope &&
     a.marbleTrackSolid === b.marbleTrackSolid &&
     a.marbleTrackPinHole === b.marbleTrackPinHole &&
+    a.towerPart === b.towerPart &&
+    a.towerPlan === b.towerPlan &&
+    a.towerBracing === b.towerBracing &&
+    a.towerFace === b.towerFace &&
+    a.towerLeg === b.towerLeg &&
+    a.towerBrace === b.towerBrace &&
+    a.towerHeight === b.towerHeight &&
+    a.towerBay === b.towerBay &&
+    a.towerEnd === b.towerEnd &&
+    a.towerTaper === b.towerTaper &&
+    a.towerPlate === b.towerPlate &&
+    a.towerMargin === b.towerMargin &&
+    a.towerBolt === b.towerBolt &&
+    a.towerPipe === b.towerPipe &&
+    a.towerPipeWall === b.towerPipeWall &&
+    a.towerPipeLength === b.towerPipeLength &&
+    a.towerPin === b.towerPin &&
+    a.towerPinLength === b.towerPinLength &&
+    a.towerPlay === b.towerPlay &&
     a.platformLength === b.platformLength &&
     a.platformWidth === b.platformWidth &&
     a.platformThickness === b.platformThickness &&

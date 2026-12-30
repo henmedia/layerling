@@ -1581,9 +1581,9 @@ export function pulleyShellPlanOf(parts: readonly CadModifierMeshPart[]): Pulley
   // A facade is a collection of narrow bars, ledges and panes. Offsetting all its relief faces can hang.
   if (!part.hole && part.enclosure?.kind === "archPart" && part.enclosure.fields.prisms.length > 1) return { kind: "refuse" };
   if (!part.hole && part.enclosure?.kind === "patties" && !pattiesCanHollow(part.enclosure.fields)) return { kind: "refuse" };
-  // A grating platform or a caged ladder is bars, rails and hoops: there is nothing to hollow, and the kernel would
+  // A grating platform, a caged ladder or a lattice tower is bars, rails and hoops: there is nothing to hollow, and the kernel would
   // spend seconds finding that out (twelfth pass).
-  if (!part.hole && (part.enclosure?.kind === "gratingPlatform" || part.enclosure?.kind === "cagedLadder")) return { kind: "refuse" };
+  if (!part.hole && (part.enclosure?.kind === "gratingPlatform" || part.enclosure?.kind === "cagedLadder" || part.enclosure?.kind === "latticeTower")) return { kind: "refuse" };
   // A slot back is a plate hardly thicker than its slots are deep: the kernel finds no wall that clears them, after
   // seconds of trying, so the editor says so at once. The slot peg is a ring round its screw hole, under 5 mm thick
   // at its neck, with no room for a cavity either. The snap peg is a thin spring, and a hook with its snap lock has

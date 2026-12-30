@@ -53,6 +53,8 @@ import { createVesaPlateGeometry } from "@/lib/vesaPlate";
 import { createPipeClampGeometry } from "@/lib/pipeClamp";
 import { createCagedLadderGeometry } from "@/lib/cagedLadderGeometry";
 import { createHouseRoofGeometry } from "@/lib/houseRoofGeometry";
+import { createLatticeTowerGeometry } from "@/lib/latticeTowerGeometry";
+import { latticeTowerNaturalSize } from "@/lib/latticeTower";
 import { createMarbleTrackGeometry } from "@/lib/marbleTrackGeometry";
 import { marbleTrackNaturalSize } from "@/lib/marbleTrack";
 import { createEntryStairsGeometry } from "@/lib/entryStairsGeometry";
@@ -1621,6 +1623,24 @@ describe("palette icon of the marble track", () => {
       azimuth: 35,
       elevation: 34,
       build: () => createMarbleTrackGeometry(track),
+    });
+  });
+});
+
+describe("palette icon of the lattice tower", () => {
+  it("renders a short section with crossed braces, its rods thick enough to read at icon size", async () => {
+    // Joined by the kernel into one body, as the editor shows it.
+    const runtime = await manifoldModule();
+    runtime.setup();
+    rememberManifoldRuntime(runtime);
+    const tower = { towerBracing: "cross" as const, towerFace: 30, towerLeg: 5, towerBrace: 2.6, towerHeight: 62, towerBay: 26, towerEnd: 5, towerPin: 0 };
+    render({
+      name: "apps/web/public/assets/editor/shape-icons-gray/latticeTower.png",
+      height: latticeTowerNaturalSize(tower).height,
+      lay: false,
+      azimuth: 20,
+      elevation: 22,
+      build: () => createLatticeTowerGeometry(tower),
     });
   });
 });

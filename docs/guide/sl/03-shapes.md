@@ -33,7 +33,7 @@ Kaj ponuja knjižnica:
 - **{{ui:library.section.lettering}}:** {{ui:shape.text}}, tudi na krožnem loku ali lastni krivulji, {{ui:shape.braille}}, {{ui:shape.nameTag}}, {{ui:shape.iconTag}} in {{ui:shape.qrCode}}. Več v poglavju [Besedilo](chapter:text).
 - **{{ui:library.section.decorative}}:** {{ui:shape.star}}, {{ui:shape.heart}}, {{ui:shape.crescent}}, {{ui:shape.knurl}} za ročaje, {{ui:shape.patties}}, plošča z vzorcem za šablone in žige, ter {{ui:shape.pictureFrame}}.
 - **{{ui:library.section.helpers}}:** {{ui:shape.ruler}}, ki je samo merilno orodje in se v nobenem izvozu ne pojavi.
-- **{{ui:library.section.architecture}}:** {{ui:shape.archPart}} (v devetih slogih za okna, vrata, strehe in izveske), {{ui:shape.houseRoof}}, {{ui:shape.corrugatedSheet}}, {{ui:shape.windowFrame}}, {{ui:shape.cagedLadder}}, {{ui:shape.entryStairs}} in {{ui:shape.gratingPlatform}}.
+- **{{ui:library.section.architecture}}:** {{ui:shape.archPart}} (v devetih slogih za okna, vrata, strehe in izveske), {{ui:shape.houseRoof}}, {{ui:shape.corrugatedSheet}}, {{ui:shape.windowFrame}}, {{ui:shape.cagedLadder}}, {{ui:shape.latticeTower}}, {{ui:shape.entryStairs}} in {{ui:shape.gratingPlatform}}.
 - **{{ui:library.section.bricks}}:** gradniki z običajnimi čepki v vseh velikostih: {{ui:brick.entry.plate}}, {{ui:brick.entry.tile}}, {{ui:brick.entry.jumper}}, {{ui:brick.entry.corner}}, {{ui:brick.entry.baseplate}}, {{ui:shape.brick}}, strešniki, {{ui:brick.entry.ridge}}, {{ui:brick.entry.round}}, {{ui:brick.entry.cone}}, {{ui:brick.entry.arch}}, {{ui:brick.entry.steps}}, {{ui:brick.entry.gutter}}, {{ui:brick.type.figure}}, {{ui:brick.type.movingFigure}}, {{ui:brick.entry.pinHole}} ter veliki in mini gradniki.
 
 Trikotnik dobiš na dva načina: {{ui:shape.polygon}} s tremi stranicami je enakokraki trikotnik, »streha« iz Tinkercada, {{ui:shape.wedge}} pa pravokotni. Oba sta prava trikotna prizma. Za trikotno luknjo oblike kopiraš, kopijo narediš manjšo, jo označiš kot luknjo in jo poravnaš z {{ui:editor.tool.centerOnWorkplane}} ali {{ui:editor.tool.align}}. {{ui:editor.tool.align}} centrira tristrani {{ui:shape.polygon}} na njegovo lastno geometrijsko središče namesto na obdajajočo škatlo, medtem ko {{ui:editor.tool.centerOnWorkplane}} in {{ui:shape.wedge}} uporabljata obdajajočo škatlo, torej najmanjši kvader, ki obdaja obliko; razpolovljen kvadrat zato še vedno velja kot cel kvadrat. Z iskanjem ukazov ([[Ctrl]]+[[K]]) najdeš obe obliki tudi pod »trikotnik«, mnogokotnik pa pod »streha«. Lastnosti klina kažejo tudi {{ui:prop.wedgeAngle}}, kot njegove poševnine glede na ploščo. Vpiši kot in višina se pri enaki širini ustrezno spremeni, kar je priročno za nagib delovne ravnine na ploskvi.
@@ -236,6 +236,7 @@ Vse oblike iz knjižnice v svojih razdelkih, vsaka s sliko in imenom. Gumb nad p
 | {{ui:shape.cagedLadder}} | Pokončna pritrjena lestev za modelne silose, cisterne in industrijske stene, z izbirno zaščito {{ui:cagedLadder.cage}}. |
 | {{ui:shape.entryStairs}} | Kratke vhodne stopnice za modelne stavbe z zgornjim podestom in izbirnimi ograjami, v izvedbi polnega betona ali odprtega lesa pod {{ui:entryStairs.style}}. |
 | {{ui:shape.gratingPlatform}} | Industrijski pohodno-rešetkasti podest z ograjami za vsak rob posebej in izbirnimi odprtinami za lestev, v reliefnem ali odprtem paličnem slogu pod {{ui:gratingPlatform.grating}}. |
+| {{ui:shape.latticeTower}} | Deli antenskega stolpa, ki se prilegajo drug na drugega: palični odsek, vrh s tulcem za cev, temeljna plošča in vrhnja plošča. |
 
 **{{ui:library.section.bricks}}**
 
@@ -727,6 +728,16 @@ Primer (merilo N): 3,6 mm do praga v 3 stopnicah, 6,5 mm svetle širine, nastopn
 Vsak rob ima svoje stikalo za ograjo. {{ui:gratingPlatform.postSpacing}} je največja razdalja med stebrički; {{ui:gratingPlatform.midrail}} in {{ui:gratingPlatform.toePlate}} dodata prečko na polovici višine in letev ob dnu. {{ui:gratingPlatform.opening}} pusti vrzel v ograji enega roba za lestev ali stopnice, s stebričkom na vsaki strani; {{ui:gratingPlatform.openingOffset}} se šteje od levega konca sprednjega in zadnjega roba ter od zadnjega konca levega in desnega roba.
 
 Primer (merilo N): 12 × 8 mm z okvirjem 0,8 mm, ograja na vseh štirih robovih in odprtina 4 mm, 2 mm od vogala levega roba, torej na sredini kratkega roba. Nosilne palice 0,3 mm z razmiki vsaj 0,5 mm dajo 7 palic z razmiki 0,54 mm, prečke z razdaljo največ 1,5 mm pa 6 prečk na razdalji 1,49 mm.
+
+### Palični stolp
+
+{{ui:shape.latticeTower}} ti da dele antenskega stolpa za maketo pokrajine. Najdeš ga pod {{ui:library.section.architecture}}. Pri {{ui:latticeTower.part}} izbereš {{ui:latticeTower.section}}, {{ui:latticeTower.top}} s tulcem za cev antene, {{ui:latticeTower.basePlate}} ali {{ui:latticeTower.topPlate}}. Pri pravih stolpih so noge pogosto 30 cm narazen: v merilu 1:10 je to 30 mm pri {{ui:latticeTower.face}}.
+
+Deli z enakimi vrednostmi {{ui:latticeTower.plan}}, {{ui:latticeTower.face}}, {{ui:latticeTower.leg}} in enakimi čepi se prilegajo drug na drugega. Čepi na nogah enega dela gredo v luknje pod naslednjim. Natisni temeljno ploščo, poljubno število odsekov in vrh ter jih sestavi. Vrednost 0 pri {{ui:latticeTower.pin}} izpusti čepe in luknje.
+
+{{ui:latticeTower.bracing}} določa, kako so noge povezane. Polja so razporejena enakomerno, nobeno ni višje od {{ui:latticeTower.bay}}. Velika vrednost {{ui:latticeTower.end}} pusti noge na obeh koncih proste, na primer za temelj.
+
+Če želiš dele sestaviti v načrtu, jih poravnaj po sredinah in vsakega dvigni, dokler njegovo dno ne stoji na vrhu nog pod njim. Čepi so potem v luknjah.
 
 ## Objemka za cev
 

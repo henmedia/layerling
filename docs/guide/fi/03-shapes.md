@@ -33,7 +33,7 @@ Mitä kirjasto tarjoaa:
 - **{{ui:library.section.lettering}}:** {{ui:shape.text}}, myös ympyrän kaarta tai omaa käyrää pitkin, {{ui:shape.braille}}, {{ui:shape.nameTag}}, {{ui:shape.iconTag}} ja {{ui:shape.qrCode}}. Lisää aiheesta luvussa [Teksti](chapter:text).
 - **{{ui:library.section.decorative}}:** {{ui:shape.star}}, {{ui:shape.heart}}, {{ui:shape.crescent}}, {{ui:shape.knurl}} pitopinnoille, {{ui:shape.patties}}, kuvioitu levy sapluunoita ja leimasimia varten, sekä {{ui:shape.pictureFrame}}.
 - **{{ui:library.section.helpers}}:** {{ui:shape.ruler}}, joka on vain mittaustyökalu eikä koskaan tule mukaan vientiin.
-- **{{ui:library.section.architecture}}:** {{ui:shape.archPart}} (yhdeksässä tyylissä ikkunoille, oville, katoille ja kylteille), {{ui:shape.houseRoof}}, {{ui:shape.corrugatedSheet}}, {{ui:shape.windowFrame}}, {{ui:shape.cagedLadder}}, {{ui:shape.entryStairs}} ja {{ui:shape.gratingPlatform}}.
+- **{{ui:library.section.architecture}}:** {{ui:shape.archPart}} (yhdeksässä tyylissä ikkunoille, oville, katoille ja kylteille), {{ui:shape.houseRoof}}, {{ui:shape.corrugatedSheet}}, {{ui:shape.windowFrame}}, {{ui:shape.cagedLadder}}, {{ui:shape.latticeTower}}, {{ui:shape.entryStairs}} ja {{ui:shape.gratingPlatform}}.
 - **{{ui:library.section.bricks}}:** rakennuspalikoita tavallisella nuppivälillä kaikissa kooissa: {{ui:brick.entry.plate}}, {{ui:brick.entry.tile}}, {{ui:brick.entry.jumper}}, {{ui:brick.entry.corner}}, {{ui:brick.entry.baseplate}}, {{ui:shape.brick}}, kattopalikat, {{ui:brick.entry.ridge}}, {{ui:brick.entry.round}}, {{ui:brick.entry.cone}}, {{ui:brick.entry.arch}}, {{ui:brick.entry.steps}}, {{ui:brick.entry.gutter}}, {{ui:brick.type.figure}}, {{ui:brick.type.movingFigure}}, {{ui:brick.entry.pinHole}} sekä isot ja mini-palikat.
 
 Kolmion saa kahdella tavalla: kolmesivuinen {{ui:shape.polygon}} on tasakylkinen kolmio, Tinkercadin ”Roof”-muoto, ja {{ui:shape.wedge}} on suorakulmainen kolmio. Molemmat ovat aitoja kolmioprismoja. Kolmionmuotoista reikää varten kopioi muoto, pienennä kopiota, merkitse se reiäksi ja kohdista se työkalulla {{ui:editor.tool.centerOnWorkplane}} tai {{ui:editor.tool.align}}. {{ui:editor.tool.align}} keskittää kolmesivuisen {{ui:shape.polygon}}-muodon sen omaan geometriseen keskipisteeseen rajaavan laatikon sijaan, kun taas {{ui:editor.tool.centerOnWorkplane}} ja {{ui:shape.wedge}} käyttävät rajaavaa laatikkoa – siis pienintä muodon sulkevaa laatikkoa –, joten puolitettu neliö lasketaan edelleen kokonaiseksi neliöksi. Komentohaku ([[Ctrl]]+[[K]]) löytää molemmat muodot myös hakusanalla ”kolmio” ja monikulmion hakusanalla ”katto”. Kiilan ominaisuuksissa näkyy myös {{ui:prop.wedgeAngle}}, eli sen luiskan kulma tulostusalustaan nähden. Kirjoita kulma, niin korkeus muuttuu vastaavasti samalla leveydellä – tämä on kätevää, kun haluat asettaa pintatyötason tiettyyn kulmaan.
@@ -236,6 +236,7 @@ Kaikki kirjaston muodot omissa osioissaan, jokainen kuvan ja nimen kanssa. Luett
 | {{ui:shape.cagedLadder}} | Pystysuora kiinteä tikas pienoismallisiiloille, säiliöille ja teollisuusseinille, valinnaisella osalla {{ui:cagedLadder.cage}}. |
 | {{ui:shape.entryStairs}} | Lyhyt pienoismallirakennuksen sisäänkäyntiporras ylätasanteella ja valinnaisilla kaiteilla, massiivibetonina tai avopuuna valinnalla {{ui:entryStairs.style}}. |
 | {{ui:shape.gratingPlatform}} | Teollinen kulkutaso reunakohtaisilla kaiteilla ja valinnaisilla tikasaukoilla, kohokuviona tai avoimena ritilänä valinnalla {{ui:gratingPlatform.grating}}. |
+| {{ui:shape.latticeTower}} | Antennimaston päällekkäin sopivat osat: ristikko-osa, huippu, jossa on holkki putkelle, pohjalevy ja päätylevy. |
 
 **{{ui:library.section.bricks}}**
 
@@ -727,6 +728,16 @@ Esimerkki (N-mittakaava): 3,6 mm kynnykseen 3 nousussa, 6,5 mm vapaata leveyttä
 Jokaisella reunalla on oma kaidekytkimensä. {{ui:gratingPlatform.postSpacing}} on pylväiden suurin etäisyys toisistaan; {{ui:gratingPlatform.midrail}} ja {{ui:gratingPlatform.toePlate}} lisäävät välijohteen ja listan alas. {{ui:gratingPlatform.opening}} jättää yhden reunan kaiteeseen aukon tikkaille tai portaille, pylväs kummallakin puolella; {{ui:gratingPlatform.openingOffset}} lasketaan etu- ja takareunan vasemmasta päästä sekä vasemman ja oikean reunan takapäästä.
 
 Esimerkki (N-mittakaava): 12 × 8 mm, 0,8 mm:n kehys, kaiteet kaikilla neljällä reunalla ja 4 mm:n aukko 2 mm:n päässä vasemman reunan kulmasta, lyhyen reunan keskellä. 0,3 mm:n kantavat sauvat vähintään 0,5 mm:n välein antavat 7 sauvaa 0,54 mm:n välein, ja enintään 1,5 mm:n välein olevat poikkisauvat antavat niitä 6, 1,49 mm:n välein.
+
+### Ristikkomasto
+
+{{ui:shape.latticeTower}} antaa antennimaston osat pienoismaisemaan. Löydät sen kohdasta {{ui:library.section.architecture}}. Kohdassa {{ui:latticeTower.part}} valitset {{ui:latticeTower.section}}, {{ui:latticeTower.top}}, jossa on holkki antennin putkelle, {{ui:latticeTower.basePlate}} tai {{ui:latticeTower.topPlate}}. Oikeissa mastoissa jalkojen väli on usein 30 cm: mittakaavassa 1:10 se on 30 mm kohdassa {{ui:latticeTower.face}}.
+
+Osat, joilla on samat arvot kohdissa {{ui:latticeTower.plan}}, {{ui:latticeTower.face}}, {{ui:latticeTower.leg}} ja samat tapit, sopivat päällekkäin. Yhden osan jalkojen tapit menevät seuraavan alla oleviin reikiin. Tulosta pohjalevy, niin monta masto-osaa kuin haluat ja huippu, ja kokoa ne. Arvo 0 kohdassa {{ui:latticeTower.pin}} jättää tapit ja reiät pois.
+
+{{ui:latticeTower.bracing}} määrää, miten jalat yhdistetään. Kentät jakautuvat tasaisesti, eikä mikään ole korkeampi kuin {{ui:latticeTower.bay}}. Suuri arvo kohdassa {{ui:latticeTower.end}} jättää jalat vapaiksi molemmista päistä, esimerkiksi perustusta varten.
+
+Kun kokoat osat suunnitelmassa, tasaa ne keskikohtiensa mukaan ja nosta kutakin, kunnes sen alapää seisoo alla olevien jalkojen päällä. Tapit ovat silloin rei'issä.
 
 ## Putkikiinnike
 
