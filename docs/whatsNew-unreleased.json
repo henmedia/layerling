@@ -413,5 +413,35 @@
     "guide": {
       "chapter": "start"
     }
+  },
+  {
+    "title": {
+      "en": "Notes arrive in the other window",
+      "de": "Notizen kommen im anderen Fenster an",
+      "da": "Noter når frem til det andet vindue"
+    },
+    "body": {
+      "en": "With the same design open in two windows, notes and attachments now appear in both, and nothing you type meanwhile is lost.",
+      "de": "Hast du denselben Entwurf in zwei Fenstern offen, erscheinen Notizen und Anhänge jetzt in beiden, und was du gerade eintippst, geht nicht verloren.",
+      "da": "Har du samme design åbent i to vinduer, vises noter og vedhæftninger nu i begge, og det, du er ved at skrive, går ikke tabt."
+    },
+    "guide": {
+      "chapter": "files"
+    }
+  },
+  {
+    "title": {
+      "en": "See where a sketch crosses itself",
+      "de": "Sehen, wo sich eine Skizze kreuzt",
+      "da": "Se, hvor en skitse krydser sig selv"
+    },
+    "body": {
+      "en": "When a sketch cannot be built because its outline crosses itself, red rings now mark the places.",
+      "de": "Lässt sich eine Skizze nicht bauen, weil sich ihr Umriss kreuzt, zeigen rote Ringe jetzt die Stellen.",
+      "da": "Kan en skitse ikke bygges, fordi omridset krydser sig selv, viser røde ringe nu stederne."
+    },
+    "guide": {
+      "chapter": "sketches"
+    }
   }
 ]
