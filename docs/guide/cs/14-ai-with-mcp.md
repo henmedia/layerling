@@ -129,6 +129,7 @@ AI používá stejné funkce a stejné zpracování příkazů jako ruční ovl�
 | `layerling_make_adapter` | vytvoří adaptér mezi dvěma tělesy: nové těleso od konce jednoho ke konci druhého, plné nebo s průchodem (Adaptér) |
 | `layerling_cookie_cutter` | vytvoří z objektů vykrajovátko: stěnu s řeznou hranou a lem kolem zrcadleného obrysu (Vykrajovátko) |
 | `layerling_flexi_joints` | rozřeže ploché těleso na články s klouby tištěnými na místě, které se ohýbají do stran nebo nahoru a dolů (Flexi klouby) |
+| `layerling_jigsaw_puzzle` | rozřeže ploché těleso s libovolným obrysem na dílky puzzle, i s barvami a vystouplými částmi, na přání s rámečkem a čísly na zadní straně (Puzzle) |
 | `layerling_make_lid` | vytvoří víko pro těleso otevřené nahoře: vkládací, nasazené nebo ploché, se zvoleným lícováním a případně magnety (Víko) |
 | `layerling_make_mold` | vytvoří ze vzoru formu nebo raznici: dvoudílnou formu k odlévání (také ve čtyřech částech, litou spárou, s otvorem pro knot), rámeček na silikon, tenkou silikonovou formu se skořepinou, formu s jádrem pro nádobu, dvě vaničky pro lití polovin formy, sádrovou licí formu z dílů s tištěnými krabicemi k jejich lití, otevřenou formu nebo razník s matricí pro tenký materiál; odpoví, kolik materiálu namíchat (Formy a raznice) |
 | `layerling_bar_between_points` | vytvoří tyč mezi dvěma body, válec s průměrem a délkou, o kterou přesahuje za každý bod (Tyč podél měření) |

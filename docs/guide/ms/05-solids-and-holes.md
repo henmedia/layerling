@@ -240,6 +240,31 @@ Kumpulan ialah pengecualian: apabila dibelah tanpa penyambung, ia menjadi dua ku
 
 Jejaring yang diimport memerlukan permukaan tertutup untuk dibelah, dikumpulkan atau dipotong. Jika ia mempunyai bukaan, seperti mata figura yang dibiarkan terbuka atau rekahan dalam imbasan, layerling menutupnya dengan penutup rata terlebih dahulu dan menyatakan berapa banyak yang ditutupnya. Ia menutup bukaan kecil dan bukaan rata daripada sebarang saiz; bukaan besar yang tepinya melengkung diserahkan kepada anda, dan mesej akan memaklumkannya. Tutupnya dalam program asal model itu, atau dengan alat pembaikan jejaring, dan importnya semula.
 
+## Puzzle
+
+{{ui:editor.tool.jigsaw}} dalam bahagian {{ui:editor.section.splitShape}} memotong badan rata menjadi kepingan puzzle (susun suai gambar). Garis luar badan itu boleh berbentuk apa sahaja: plat, hati, papan nama, atau lukisan yang anda import. Gambar yang dicat padanya, dengan {{ui:referenceImage.paint}} pada kad gambar rujukan, serta huruf timbul atau huruf berukir kekal pada kepingan, begitu juga lubang dalam badan.
+
+![Plat biru dengan hati timbul yang dipotong menjadi kepingan puzzle, dan di sebelahnya dulang dengan potongan yang diukir pada lantainya.](shot:jigsaw-puzzle)
+
+Pilih badan (beberapa bahagian dicantumkan, lubang di antaranya dipotong keluar) dan klik {{ui:editor.tool.jigsaw}}. Garis putih pada badan menunjukkan tempat ia akan dipotong dan berubah mengikut setiap tetapan:
+
+- {{ui:jigsaw.columns}} dan {{ui:jigsaw.rows}}: berapa banyak kepingan yang ada. Di bawahnya, tetingkap menyatakan saiz setiap satu. Pada badan yang bukan segi empat tepat, sesetengah tempat di tepi terlalu kecil untuk menjadi kepingan sendiri; tempat itu dicantumkan dengan kepingan di sebelahnya, jadi bentuk hati mempunyai kurang beberapa kepingan berbanding plat.
+- {{ui:jigsaw.play}}: ruang di sekeliling setiap kepingan, 0.2 mm pada permulaan. Setelah anda mengukur kelonggaran pencetak anda dengan ujian padanan (dalam bab mengenai pencetakan), nilainya bermula daripada ukuran itu.
+- {{ui:jigsaw.tabShape}} dan {{ui:jigsaw.tabSize}}: {{ui:jigsaw.tabShape.round}} ialah tombol klasik, {{ui:jigsaw.tabShape.wide}} lebih rendah dan lebih luas, {{ui:jigsaw.tabShape.angular}} kelihatan seperti tikar puzzle kanak-kanak. Kepala setiap tab lebih lebar daripada lehernya, jadi kepingan saling memegang. Jika tab terlalu dekat dengan tepi, lubang atau tab lain, ia beralih ke sisi atau dikecilkan secara automatik.
+- {{ui:jigsaw.irregular}}: pada 0, semua potongan lurus dan kepingan kelihatan serupa; semakin tinggi nilainya, semakin jelas setiap kepingan hanya ada satu tempat.
+- {{ui:jigsaw.another}} mengacak semula potongan. Nombor di bawah {{ui:jigsaw.seed}} mengembalikan puzzle yang sama.
+- {{ui:jigsaw.result}}: {{ui:jigsaw.result.place}} membiarkan kepingan terletak seperti dalam puzzle yang sudah siap. Ruang di antaranya membolehkan anda mencetak semuanya sekali gus begitu. {{ui:jigsaw.result.apart}} memisahkan kepingan satu sama lain, dan {{ui:jigsaw.spread}} menentukan sejauh mana.
+- {{ui:jigsaw.numbers}} mengukir nombor pada bahagian bawah setiap kepingan, yang membantu apabila puzzle tidak bergambar.
+- {{ui:jigsaw.tray}} menambah dulang berbibir di sebelah puzzle. Dengan {{ui:jigsaw.trayLines}}, tempat setiap kepingan dapat dilihat pada lantainya, sesuai untuk kanak-kanak kecil.
+
+{{ui:jigsaw.apply}} meletakkan kepingan di tempat badan itu sebagai satu himpunan; {{ui:editor.tool.ungroup}} membolehkan anda menggerakkan kepingan satu demi satu, dan satu Buat asal mengembalikan badan itu. Dulang ialah badan yang berasingan. Badan yang berdiri atau terletak dalam keadaan berputar tetap dipotong serenjang dengan sisi ratanya.
+
+Jika badan itu badan tepat, setiap kepingan juga ialah badan CAD tepat: ia masuk ke dalam fail STEP dengan dinding rata dan bulat, serta boleh difilet dan diserongkan. Kepingan daripada jaringan yang diimport, seperti STL, kekal sebagai jaringan, begitu juga dulang yang mempunyai potongan lebih daripada 60 kepingan pada lantainya. Mulai kira-kira 120 kepingan, pemotongan mengambil sedikit masa; had tertinggi ialah 400.
+
+> **Petua:** Cetak puzzle kecil 2 × 2 kepingan dahulu dan lihat sama ada kelegaannya sesuai dengan pencetak anda. Jika kepingan hanya melekat di bahagian bawah, lapisan pertama telah melebar: hidupkan pampasan kaki gajah (elephant foot) dalam slicer anda. Plat setebal 3 hingga 4 mm selesa dipegang.
+
+> **Kanak-kanak:** Kepingan kecil tidak sesuai untuk kanak-kanak bawah 3 tahun, yang mungkin tertelan kepingan itu. Apa sahaja yang boleh melalui tiub kadbod gulungan tisu tandas terlalu kecil untuk mereka.
+
 ## Memisahkan bahagian
 
 Jika sesuatu bentuk terdiri daripada beberapa kepingan berasingan, seperti teks yang diperbuat daripada huruf tunggal, {{ui:inspector.separateParts}} memisahkannya kepada bentuk-bentuk bebas. Pilihan ini juga ada dalam menu yang anda peroleh dengan klik kanan pada bentuk tersebut. Ia juga berfungsi untuk lubang: lubang yang terdiri daripada beberapa kepingan berasingan, seperti lekuk pada penutup, berpisah menjadi satu lubang bagi setiap kepingan.

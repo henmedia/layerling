@@ -12,6 +12,7 @@ import type { SectionPlaneAxis } from "@/lib/sectionView";
 import { packValue, packedTransfer, unpackValue } from "@/lib/geometryTransfer";
 import type { AdapterResult } from "@/lib/adapterBody";
 import type { AdapterOptions } from "@/lib/adapterOptions";
+import { jigsawOutline, jigsawShapes, type JigsawOptions, type JigsawOutline, type JigsawOutlineResult, type JigsawShapesResult } from "@/lib/jigsawPuzzle";
 import { articulateShapes, type FlexiLengthWorkspace, type FlexiOptions, type FlexiShapesResult } from "@/lib/flexiJoints";
 import { lidForShapes, lidRoomsForShapes, lidTopForShapes, type LidOptions, type LidShapeResult } from "@/lib/lidTool";
 import { analyseMoldForShapes, moldForShapes, type MoldAnalysisResult, type MoldOptions, type MoldShapeResult } from "@/lib/moldTool";
@@ -635,6 +636,20 @@ export function articulateShapesOffThread(targets: readonly WorkplaneShape[], op
   const onPage = () => articulateShapes([...targets], options, workspace);
   if (containsText([...targets])) return runFallback(onPage, signal, targets);
   return runGeometryTask<FlexiShapesResult>("flexi", { targets: [...targets], options, workspace }, onPage, () => ({ links: null, error: t("status.computeTimedOut") }), signal);
+}
+
+/** jigsawOutline (lib/jigsawPuzzle.ts) off the page: what the bodies look like from above, for the preview of the cuts. */
+export function jigsawOutlineOffThread(targets: readonly WorkplaneShape[], signal?: AbortSignal): Promise<JigsawOutlineResult> {
+  const onPage = () => jigsawOutline([...targets]);
+  if (containsText([...targets])) return runFallback(onPage, signal, targets);
+  return runGeometryTask<JigsawOutlineResult>("jigsawOutline", { targets: [...targets] }, onPage, () => ({ outline: null, error: t("status.computeTimedOut") }), signal, true);
+}
+
+/** jigsawShapes (lib/jigsawPuzzle.ts) off the page: the pieces of a puzzle, cut by Manifold and by the CAD kernel. */
+export function jigsawShapesOffThread(targets: readonly WorkplaneShape[], options: JigsawOptions, outline?: JigsawOutline | null, signal?: AbortSignal, workspace?: FlexiLengthWorkspace): Promise<JigsawShapesResult> {
+  const onPage = () => jigsawShapes([...targets], options, outline, workspace);
+  if (containsText([...targets])) return runFallback(onPage, signal, targets);
+  return runGeometryTask<JigsawShapesResult>("jigsaw", { targets: [...targets], options, outline, workspace }, onPage, () => ({ pieces: null, error: t("status.computeTimedOut") }), signal);
 }
 
 /**

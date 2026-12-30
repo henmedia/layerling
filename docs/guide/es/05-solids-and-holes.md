@@ -240,6 +240,31 @@ Un grupo es la excepción: dividido sin conectores, se convierte en dos grupos. 
 
 Una malla importada necesita una superficie cerrada para poder dividirla, agruparla o recortarla. Si tiene aberturas, como los ojos de una figura que se quedaron abiertos o una grieta de un escaneo, layerling las cierra antes con una tapa plana y te dice cuántas ha cerrado. Cierra las aberturas pequeñas y las planas de cualquier tamaño; una abertura grande cuyo borde se curva te la deja a ti, y el mensaje te lo indica. Ciérrala en el programa del que viene el modelo, o con una herramienta de reparación de mallas, y vuelve a importarla.
 
+## Puzle
+
+{{ui:editor.tool.jigsaw}}, en el grupo {{ui:editor.section.splitShape}}, corta un cuerpo plano en las piezas de un puzle. El cuerpo puede tener cualquier contorno: una placa, un corazón, un letrero con un nombre, un dibujo que hayas importado. Una imagen pintada encima, con {{ui:referenceImage.paint}} en la tarjeta de una imagen de referencia, y las letras en relieve o grabadas se quedan en las piezas, igual que los orificios del cuerpo.
+
+![Una placa azul con un corazón en relieve, cortada en piezas de puzle, y a su lado la bandeja con los cortes dibujados en el fondo.](shot:jigsaw-puzzle)
+
+Selecciona el cuerpo (varios cuerpos se unen y los orificios que haya entre ellos se recortan) y haz clic en {{ui:editor.tool.jigsaw}}. Unas líneas blancas sobre el cuerpo muestran por dónde se cortará y se adaptan a cada ajuste:
+
+- {{ui:jigsaw.columns}} y {{ui:jigsaw.rows}}: cuántas piezas habrá. Debajo, la ventana indica el tamaño de cada una. En un cuerpo que no es un rectángulo, algunas zonas del borde serían demasiado pequeñas para una pieza propia; se unen a una vecina, así que un corazón tiene unas pocas piezas menos que una placa.
+- {{ui:jigsaw.play}}: la separación alrededor de cada pieza, al principio 0,2 mm. Cuando hayas medido la holgura de tu impresora con la prueba de ajuste (en el capítulo sobre la impresión), empieza con ella.
+- {{ui:jigsaw.tabShape}} y {{ui:jigsaw.tabSize}}: {{ui:jigsaw.tabShape.round}} es la cabeza clásica, {{ui:jigsaw.tabShape.wide}} es más baja y más extendida, {{ui:jigsaw.tabShape.angular}} recuerda a una alfombra puzle infantil. Cada cabeza es más ancha que su cuello, y por eso las piezas se sujetan unas a otras. Donde una pestaña quedaría demasiado cerca del borde, de un orificio o de otra pestaña, se aparta o se hace más pequeña por sí sola.
+- {{ui:jigsaw.irregular}}: con 0, todos los cortes van rectos y las piezas se parecen; cuanto más alto es el valor, más claro queda que cada pieza solo tiene un sitio.
+- {{ui:jigsaw.another}} vuelve a trazar los cortes. El número de {{ui:jigsaw.seed}} recupera el mismo puzle.
+- {{ui:jigsaw.result}}: {{ui:jigsaw.result.place}} deja las piezas como en el puzle terminado. Gracias a la separación entre ellas, puedes imprimirlas así todas a la vez. {{ui:jigsaw.result.apart}} coloca cada pieza por su cuenta, y {{ui:jigsaw.spread}} dice a qué distancia.
+- {{ui:jigsaw.numbers}} graba un número en la parte de abajo de cada pieza, lo que ayuda en un puzle sin imagen.
+- {{ui:jigsaw.tray}} añade junto al puzle una bandeja con borde. Con {{ui:jigsaw.trayLines}}, el fondo muestra dónde va cada pieza, ideal para los más pequeños.
+
+{{ui:jigsaw.apply}} pone las piezas en el lugar del cuerpo, como conjunto; con {{ui:editor.tool.ungroup}} puedes mover las piezas por separado, y basta con deshacer una vez para recuperar el cuerpo. La bandeja es un cuerpo aparte. Un cuerpo que está de pie o girado se corta igualmente en perpendicular a su cara plana.
+
+Si el cuerpo es exacto, cada pieza es también un cuerpo CAD exacto: pasa a un archivo STEP con sus paredes planas y curvas y admite redondeos y chaflanes. Las piezas de una malla importada, como un STL, siguen siendo mallas, y lo mismo ocurre con una bandeja que lleva en el fondo los cortes de más de 60 piezas. A partir de unas 120 piezas, el corte tarda un rato; el máximo son 400.
+
+> **Consejo:** Imprime primero un puzle pequeño de 2 × 2 piezas y comprueba si la holgura va bien con tu impresora. Si las piezas solo se pegan por abajo, es que la primera capa se ha ensanchado: activa la compensación de la pata de elefante en tu laminador. Una placa de 3 a 4 mm de grosor se maneja muy bien.
+
+> **Niños:** Las piezas pequeñas no son para niños menores de 3 años, que podrían tragárselas. Todo lo que pasa por el tubo de cartón de un rollo de papel higiénico es demasiado pequeño para ellos.
+
 ## Separar piezas
 
 Si una forma está hecha de varios trozos sueltos, como un texto formado por letras independientes, {{ui:inspector.separateParts}} la divide en formas independientes. La opción también está en el menú que aparece al hacer clic derecho sobre la forma. También funciona con un orificio: un orificio de varias piezas sueltas, como los hoyuelos de una tapa, se separa en un orificio por pieza.

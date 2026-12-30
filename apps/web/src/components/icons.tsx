@@ -168,6 +168,7 @@ export {
   ToolbarFilletIcon,
   ToolbarMouldingIcon,
   ToolbarFlexiIcon,
+  ToolbarJigsawIcon,
   ToolbarHistoryIcon,
   ToolbarHollowIcon,
   ToolbarOffsetIcon,

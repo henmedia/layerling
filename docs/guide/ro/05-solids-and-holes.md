@@ -240,6 +240,31 @@ Un grup este excepția: divizat fără conectori, devine două grupuri. O parte 
 
 O plasă importată are nevoie de o suprafață închisă pentru a fi divizată, grupată sau tăiată. Dacă are deschideri, cum ar fi ochii unei figurine lăsați deschiși sau o fisură dintr-o scanare, layerling le închide mai întâi cu un capac plat și spune câte a închis. Închide deschiderile mici și pe cele plate de orice mărime; o deschidere mare al cărei contur se curbează îți este lăsată ție, iar mesajul spune asta. Închide-o în programul din care provine modelul sau cu o unealtă de reparare a plaselor și importă din nou.
 
+## Puzzle
+
+{{ui:editor.tool.jigsaw}} din zona {{ui:editor.section.splitShape}} taie un corp plat în piesele unui puzzle. Corpul poate avea orice contur: o placă, o inimă, o plăcuță cu nume, un desen importat de tine. O imagine pictată pe el, cu {{ui:referenceImage.paint}} de pe cardul unei imagini de referință, și literele în relief sau gravate rămân pe piese, la fel și găurile din corp.
+
+![O placă albastră cu o inimă în relief, tăiată în piese de puzzle, iar lângă ea tava cu tăieturile desenate pe fund.](shot:jigsaw-puzzle)
+
+Selectează corpul (mai multe corpuri sunt unite, găurile dintre ele sunt tăiate) și fă clic pe {{ui:editor.tool.jigsaw}}. Liniile albe de pe corp arată pe unde va fi tăiat și se schimbă cu fiecare setare:
+
+- {{ui:jigsaw.columns}} și {{ui:jigsaw.rows}}: câte piese sunt. Dedesubt, fereastra spune cât de mare este fiecare. La un corp care nu este dreptunghi, unele locuri de la margine ar fi prea mici pentru o piesă proprie; ele sunt unite cu o piesă vecină, așa că o inimă are câteva piese mai puțin decât o placă.
+- {{ui:jigsaw.play}}: spațiul din jurul fiecărei piese, 0,2 mm la început. După ce ai măsurat jocul imprimantei tale cu testul de potrivire (în capitolul despre printare), pornește de la acesta.
+- {{ui:jigsaw.tabShape}} și {{ui:jigsaw.tabSize}}: {{ui:jigsaw.tabShape.round}} are capul clasic, {{ui:jigsaw.tabShape.wide}} este mai joasă și mai largă, {{ui:jigsaw.tabShape.angular}} arată ca la un covoraș puzzle pentru copii. Fiecare cap este mai lat decât gâtul lui, așa că piesele se țin una de alta. Unde o îmbinare ar ajunge prea aproape de margine, de o gaură sau de altă îmbinare, se dă la o parte sau se micșorează singură.
+- {{ui:jigsaw.irregular}}: la 0, toate tăieturile sunt drepte și piesele seamănă între ele; cu cât valoarea e mai mare, cu atât e mai clar că fiecare piesă are un singur loc.
+- {{ui:jigsaw.another}} desenează tăieturile din nou. Cu numărul de la {{ui:jigsaw.seed}} revine același puzzle.
+- {{ui:jigsaw.result}}: {{ui:jigsaw.result.place}} lasă piesele ca în puzzle-ul terminat. Datorită spațiului dintre ele, le poți printa așa pe toate deodată. {{ui:jigsaw.result.apart}} așază fiecare piesă la distanță de celelalte, iar {{ui:jigsaw.spread}} spune cât de departe.
+- {{ui:jigsaw.numbers}} gravează un număr dedesubtul fiecărei piese, ceea ce ajută la un puzzle fără imagine.
+- {{ui:jigsaw.tray}} adaugă lângă puzzle o tavă cu margine. Cu {{ui:jigsaw.trayLines}}, fundul ei arată unde vine fiecare piesă, ceea ce îi ajută pe cei mici.
+
+{{ui:jigsaw.apply}} pune piesele în locul corpului, într-un pachet; cu {{ui:editor.tool.ungroup}} poți muta piesele una câte una, iar o singură anulare aduce corpul înapoi. Tava este un corp separat. Un corp care stă în picioare sau este rotit este tăiat tot perpendicular pe fața lui plată.
+
+Dacă corpul este exact, și fiecare piesă este un corp CAD exact: ajunge într-un fișier STEP cu pereți plani și curbi și acceptă rotunjiri și teșituri. Piesele unei plase importate, de exemplu dintr-un STL, rămân plase, la fel și o tavă care are pe fund tăieturile a peste 60 de piese. De la aproximativ 120 de piese, tăierea durează ceva timp; maximul este 400.
+
+> **Sfat:** Printează mai întâi un puzzle mic, de 2 × 2 piese, și vezi dacă jocul se potrivește imprimantei tale. Dacă piesele se lipesc doar jos, primul strat s-a întins: activează în slicer compensarea pentru „picior de elefant”. O placă groasă de 3–4 mm stă bine în mână.
+
+> **Copii:** Piesele mici nu sunt pentru copii sub 3 ani, care le-ar putea înghiți. Tot ce trece prin tubul de carton al unui sul de hârtie igienică este prea mic pentru ei.
+
 ## Separarea pieselor
 
 Dacă o formă constă din mai multe piese separate, cum ar fi un text făcut din litere individuale, {{ui:inspector.separateParts}} o împarte în forme independente. Opțiunea se găsește și în meniul pe care îl obții cu clic dreapta pe formă. Funcționează și pentru o gaură: o gaură din mai multe bucăți separate, cum ar fi adânciturile unui capac, se desparte într-o gaură pentru fiecare bucată.
