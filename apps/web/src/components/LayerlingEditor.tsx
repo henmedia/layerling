@@ -9838,6 +9838,11 @@ export function LayerlingEditor({
       if (!waiting) localStateHeldRef.current = true;
       return;
     }
+    // A note being typed is not in the design yet: the other tab's state waits until it is, or the words would go.
+    if (!waiting && lastProjectIdRef.current === projectId && pendingNoteValueRef.current?.current) {
+      localStateHeldRef.current = true;
+      return;
+    }
     localStateHeldRef.current = false;
     const projectChanged = lastProjectIdRef.current !== projectId;
     if (projectChanged) {
@@ -10000,7 +10005,7 @@ export function LayerlingEditor({
     if (projectShapesFingerprint(canonicalShapeList(shapesRef.current)) !== lastProjectShapesSyncRef.current) return;
     if (lastProjectMetaEchoRef.current !== null && projectMetaFingerprint(notesRef.current, projectAttachmentsRef.current) !== lastProjectMetaEchoRef.current) return;
     setServerTakeRound((round) => round + 1);
-  }, [projectInteractionActive]);
+  }, [notes, projectInteractionActive]);
 
   // A design opened with hidden shapes says so once, with a button to show them (#489). Only once the
   // language and the shapes have settled, or the message would be wiped as out of date.

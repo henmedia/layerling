@@ -81,6 +81,7 @@ function createStage() {
       NO_ATTACHMENTS: [],
       SERVER_SAVE_IDLE_MS: 2000,
       shapesRef,
+      notes: notesRef.current,
       notesRef,
       selectedIdsRef,
       projectAssetsRef,
@@ -237,5 +238,21 @@ describe("Audit gp46-17: two-tab note edits and idle server-save schedule", () =
     expect(stage.notesRef.current[0].text).toBe("from-tab-2");
     expect(stage.cancelPendingNoteCommit).toHaveBeenCalledTimes(1);
     expect(stage.clearServerSaveSchedule).toHaveBeenCalledTimes(1);
+  });
+
+  it("lets another tab's state wait while a note is being typed, with no drag going on", () => {
+    const stage = createStage();
+    const a = box("b1", 0);
+    const history = (text: string) => ({ initialShapes: [a], initialHistory: [{ shapes: [a], selectedIds: [], notes: [note("n1", text)] }], initialHistoryIndex: 0 });
+    stage.setProps({ projectRevision: 1, ...history("initial") });
+    stage.render();
+    stage.cancelPendingNoteCommit.mockClear();
+    const typed = [note("n1", "half a sen")];
+    stage.notesRef.current = typed;
+    stage.pendingNoteValueRef.current.current = typed;
+    stage.setProps({ projectRevision: 2, ...history("from-tab-2") });
+    stage.render();
+    expect(stage.notesRef.current[0].text).toBe("half a sen");
+    expect(stage.cancelPendingNoteCommit).not.toHaveBeenCalled();
   });
 });

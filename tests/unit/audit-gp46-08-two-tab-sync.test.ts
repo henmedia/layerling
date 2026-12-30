@@ -87,6 +87,7 @@ function createIncomingStage() {
       NO_ATTACHMENTS: [],
       SERVER_SAVE_IDLE_MS: 2000,
       shapesRef,
+      notes: notesRef.current,
       notesRef,
       selectedIdsRef,
       projectAssetsRef,
