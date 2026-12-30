@@ -330,7 +330,7 @@ export function relinkCrossBodyLinks(shapes: WorkplaneShape[], renamed?: Readonl
         const partBase = localIdBase(partId);
         const sameBaseAsBody = partBase === localIdBase(shape.lidFor!.body);
         const matches = (byBase.get(partBase) ?? []).filter(
-          (candidate) => candidate.id !== shape.id && candidate.id !== body && (!sameBaseAsBody || !isRenamedOwner(candidate.id, shape.lidFor!.body)),
+          (candidate) => candidate.id !== shape.id && candidate.id !== body && (sameBaseAsBody ? !isRenamedOwner(candidate.id, shape.lidFor!.body) : isSameBodyRegrouped(candidate.id, partId)),
         );
         return matches.length === 1 ? matches[0].id : partId;
       });
