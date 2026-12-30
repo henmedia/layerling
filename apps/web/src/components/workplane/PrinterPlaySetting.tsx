@@ -3,6 +3,7 @@ import { markEscapeHandled } from "@/lib/escapeHandled";
 import { chooseFitTestPinBase, fitTestPinBaseChosen } from "@/lib/breakawayBase";
 import { fitTestLabel } from "@/lib/fitTest";
 import { numberLocale, t } from "@/lib/i18n";
+import { settingHintProps } from "@/lib/settingHelpCard";
 import { FIT_TEST_CLEARANCES, normalizePrinterPlay, setPrinterPlayFor } from "@/lib/printerPlay";
 import { usePrinterPlayFor } from "@/lib/usePrinterPlay";
 
@@ -41,7 +42,7 @@ export function PrinterPlaySetting({ onMakeFitTest, printer = "", printerName = 
       : t("workspace.printerPlayGeneral", { printer: printerName });
   return (
     <div className="workspace-select workspace-printer-play" data-help={t("workspace.printerPlay")}>
-      <label htmlFor="workspace-printer-play-input">{t("workspace.printerPlay")}</label>
+      <label htmlFor="workspace-printer-play-input" {...settingHintProps(t("workspace.printerPlay"), t(play === null ? "workspace.printerPlayHint" : "workspace.printerPlaySetHint"))}>{t("workspace.printerPlay")}</label>
       <span className="workspace-printer-play-field">
         <input
           id="workspace-printer-play-input"
@@ -101,7 +102,7 @@ export function PrinterPlaySetting({ onMakeFitTest, printer = "", printerName = 
               chooseFitTestPinBase(on);
             }}
           />
-          <span>{t("workspace.fitTestBase")}</span>
+          <span {...settingHintProps(t("workspace.fitTestBase"), t("workspace.fitTestBaseHint"))}>{t("workspace.fitTestBase")}</span>
         </label>
         <button type="button" className="workspace-custom-snap-add workspace-printer-play-make" onClick={onMakeFitTest}>
           {t("workspace.fitTestMake")}

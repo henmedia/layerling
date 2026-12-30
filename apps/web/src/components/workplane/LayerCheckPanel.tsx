@@ -465,7 +465,7 @@ export function LayerCheckPanel({
                 onKey={key}
               />
               <div className="edge-modifier-field shell-openings" role="radiogroup" aria-label={t("layerCheck.view.mode")}>
-                <span>{t("layerCheck.view.mode")}</span>
+                <span {...settingHintProps(t("layerCheck.view.mode"), t("layerCheck.view.modeHint"))}>{t("layerCheck.view.mode")}</span>
                 <div className="shell-opening-options">
                   {LAYER_VIEW_MODES.map((mode) => (
                     <button key={mode} type="button" role="radio" aria-checked={view.mode === mode} className={view.mode === mode ? "active" : ""} onClick={() => onView({ mode, ...(mode === "range" && view.from >= view.layer ? { from: Math.max(1, view.layer - 10) } : {}) })}>
@@ -476,14 +476,14 @@ export function LayerCheckPanel({
               </div>
               {view.mode === "range" ? (
                 <label className="edge-modifier-field layer-view-from">
-                  <span>{t("layerCheck.view.from")}</span>
+                  <span {...settingHintProps(t("layerCheck.view.from"), t("layerCheck.view.fromHint"))}>{t("layerCheck.view.from")}</span>
                   <input type="range" min={1} max={view.layer} value={Math.min(view.from, view.layer)} onChange={(event) => onView({ from: Number(event.currentTarget.value) })} />
                   <output>{Math.min(view.from, view.layer)}</output>
                 </label>
               ) : null}
               <label className="edge-modifier-field offset-copy">
                 <input type="checkbox" checked={view.ghost} onChange={(event) => onView({ ghost: event.currentTarget.checked })} />
-                <span>{t("layerCheck.view.ghost")}</span>
+                <span {...settingHintProps(t("layerCheck.view.ghost"), t("layerCheck.view.ghostHint"))}>{t("layerCheck.view.ghost")}</span>
               </label>
               <div className="layer-view-play">
                 <button type="button" className="print-check-show" onClick={() => onView({ playing: !view.playing, ...(view.layer >= count ? { layer: 1 } : {}) })}>

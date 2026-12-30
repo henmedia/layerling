@@ -116,6 +116,7 @@ export function ScalePercentPanel({
               aria-checked={settings.by === option}
               className={settings.by === option ? "active" : ""}
               title={t(`scalePercent.by.${option}Hint`)}
+              {...settingHintProps(t(`scalePercent.by.${option}`), t(`scalePercent.by.${option}Hint`))}
               onClick={() => onChange({ by: option })}
             >
               {t(`scalePercent.by.${option}`)}
@@ -127,6 +128,7 @@ export function ScalePercentPanel({
       {settings.by === "percent" ? (
         <EdgeModifierSlider
           label={t("scalePercent.percent")}
+          hint={t("scalePercent.help")}
           value={settings.percent}
           min={SCALE_PERCENT_MIN}
           max={SCALE_PERCENT_MAX}
@@ -207,7 +209,7 @@ function ModelScaleFields({
   return (
     <>
       <div className="edge-modifier-field shell-openings" role="radiogroup" aria-label={t("scalePercent.scalePresets")}>
-        <span>{t("scalePercent.scalePresets")}</span>
+        <span {...settingHintProps(t("scalePercent.scalePresets"), t("scalePercent.scalePresetsHint"))}>{t("scalePercent.scalePresets")}</span>
         <div className="shell-opening-options model-scale-presets">
           {MODEL_SCALE_PRESETS.map((preset) => {
             const active = Math.abs(settings.ratio - preset.ratio) < 1e-9;
@@ -283,6 +285,7 @@ function ModelScaleFields({
           </div>
           <EdgeModifierSlider
             label={t("scalePercent.realSize")}
+            hint={t("scalePercent.original.realSizeHint")}
             value={settings.realSize / real.millimetres}
             min={0.001}
             max={100_000}

@@ -2,6 +2,7 @@
 
 import { BROWSER_BACK_EVENT, BROWSER_BACK_LEAVES_STORAGE_KEY, readBrowserBackLeaves, writeBrowserBackLeaves } from "@/lib/browserBackGuard";
 import { GuideHelpLink } from "@/components/GuideHelpLink";
+import { defaultPropertyHintKey, settingHintProps } from "@/lib/settingHelpCard";
 import { RibbonButtonsSetting } from "@/components/workplane/RibbonButtonsSetting";
 import { ViewBarButtonsSetting } from "@/components/workplane/ViewBarButtonsSetting";
 import { MAX_SHAPED_BULGE, MAX_SHAPED_RIM, MAX_SHAPED_WALL, MAX_SHAPED_WIDEST, MIN_SHAPED_WIDEST, normalizeShapedBottomMode, SHAPED_BOTTOM_MODES, SHAPED_CYLINDER_DEFAULTS } from "@/lib/shapedCylinderSettings";
@@ -1441,7 +1442,7 @@ export function WorkspaceSettingsModal({
                     onChange={(fastMode) => patchWorkspace({ fastMode })}
                   />
                   <label className="workspace-select" data-help={t("workspace.theme")}>
-                    <span>{t("workspace.theme")}</span>
+                    <span {...settingHintProps(t("workspace.theme"), t("workspace.themeHint"))}>{t("workspace.theme")}</span>
                     <select
                       value={themePreference}
                       onChange={(event) => onThemePreferenceChange?.(event.currentTarget.value as AppThemePreference)}
@@ -1460,7 +1461,7 @@ export function WorkspaceSettingsModal({
                     onChange={setShapeColors}
                   />
                   <label className="workspace-select view-cube-position-setting" data-help={t("workspace.viewCubePosition")}>
-                    <span>{t("workspace.viewCubePosition")}</span>
+                    <span {...settingHintProps(t("workspace.viewCubePosition"), t("workspace.viewCubePositionHint"))}>{t("workspace.viewCubePosition")}</span>
                     <select
                       value={viewCubePosition}
                       onChange={(event) => setViewCubePosition(event.currentTarget.value as ViewCubePosition)}
@@ -1487,7 +1488,7 @@ export function WorkspaceSettingsModal({
                     onChange={(nextSurface) => patchWorkspace({ surfaceColor: nextSurface })}
                   />
                   <label className="workspace-range" data-help={t("workspace.surfaceOpacityBelow")} title={t("workspace.surfaceOpacityBelowHint")}>
-                    <span>{t("workspace.surfaceOpacityBelow")}: {workspace.surfaceOpacityBelow} %</span>
+                    <span {...settingHintProps(t("workspace.surfaceOpacityBelow"), t("workspace.surfaceOpacityBelowHint"))}>{t("workspace.surfaceOpacityBelow")}: {workspace.surfaceOpacityBelow} %</span>
                     <input
                       type="range"
                       min={0}
@@ -1530,7 +1531,7 @@ export function WorkspaceSettingsModal({
                     onChange={(strongHoles) => patchWorkspace({ strongHoles })}
                   />
                   <label className="workspace-range" data-help={t("workspace.holeOpacity")} title={t("workspace.holeOpacityHint")}>
-                    <span>
+                    <span {...settingHintProps(t("workspace.holeOpacity"), t("workspace.holeOpacityHint"))}>
                       {t("workspace.holeOpacity")}: {effectiveHoleOpacity(workspace)} %
                       {workspace.holeOpacity ? "" : ` (${t("workspace.holeOpacityAuto")})`}
                     </span>
@@ -1548,7 +1549,7 @@ export function WorkspaceSettingsModal({
                     </small>
                   </label>
                   <label className="workspace-select" data-help={t("workspace.holeColor")}>
-                    <span>{t("workspace.holeColor")}</span>
+                    <span {...settingHintProps(t("workspace.holeColor"), t("workspace.holeColorHint"))}>{t("workspace.holeColor")}</span>
                     <select
                       value={workspace.holeColorMode}
                       onChange={(event) => patchWorkspace({ holeColorMode: normalizeHoleColorMode(event.currentTarget.value) })}
@@ -1568,7 +1569,7 @@ export function WorkspaceSettingsModal({
                     onChange={(holeColor) => patchWorkspace({ holeColor })}
                   />
                   <label className="workspace-select" data-help={t("workspace.flushFaces")}>
-                    <span>{t("workspace.flushFaces")}</span>
+                    <span {...settingHintProps(t("workspace.flushFaces"), t("workspace.flushFacesHint"))}>{t("workspace.flushFaces")}</span>
                     <select
                       value={workspace.flushFaces}
                       onChange={(event) => patchWorkspace({ flushFaces: normalizeFlushFaces(event.currentTarget.value, undefined, undefined, DEFAULT_WORKPLANE_WORKSPACE.flushFaces) })}
@@ -1620,16 +1621,19 @@ export function WorkspaceSettingsModal({
                   <hr className="workspace-divider" />
                   <WorkspaceToggle
                     label={t("workspace.showMoveDimensions")}
+                    hint={t("workspace.showMoveDimensionsHint")}
                     checked={moveDimensionsEnabled}
                     onChange={onMoveDimensionsEnabledChange}
                   />
                   <WorkspaceToggle
                     label={t("workspace.showOriginDimensions")}
+                    hint={t("workspace.showOriginDimensionsHint")}
                     checked={originDimensionsEnabled}
                     onChange={onOriginDimensionsEnabledChange}
                   />
                   <WorkspaceToggle
                     label={t("workspace.dimensionsAlwaysVisible")}
+                    hint={t("workspace.dimensionsAlwaysVisibleHint")}
                     checked={workspace.dimensionsAlwaysVisible}
                     onChange={(dimensionsAlwaysVisible) => patchWorkspace({ dimensionsAlwaysVisible })}
                   />
@@ -1641,6 +1645,7 @@ export function WorkspaceSettingsModal({
                   />
                   <WorkspaceToggle
                     label={t("workspace.showRotationAngles")}
+                    hint={t("workspace.showRotationAnglesHint")}
                     checked={workspace.showRotationAngles}
                     onChange={(showRotationAngles) => patchWorkspace({ showRotationAngles })}
                   />
@@ -1680,11 +1685,13 @@ export function WorkspaceSettingsModal({
                   ) : null}
                   <WorkspaceToggle
                     label={t("workspace.startInPerspective")}
+                    hint={t("workspace.startInPerspectiveHint")}
                     checked={startInPerspective}
                     onChange={onStartInPerspectiveChange}
                   />
                   <WorkspaceToggle
                     label={t("workspace.startWithScrollbars")}
+                    hint={t("workspace.startWithScrollbarsHint")}
                     checked={workspace.startWithScrollbars}
                     onChange={(startWithScrollbars) => patchWorkspace({ startWithScrollbars })}
                   />
@@ -1731,7 +1738,7 @@ export function WorkspaceSettingsModal({
                     onChange={(viewCentredOnOpenArea) => patchWorkspace({ viewCentredOnOpenArea })}
                   />
                   <div className="workspace-reset-row" data-help={t("workspace.startView")}>
-                    <span>{t("workspace.startView")}</span>
+                    <span {...settingHintProps(t("workspace.startView"), t("workspace.startViewHint"))}>{t("workspace.startView")}</span>
                     <div className="property-defaults-actions">
                       {onSaveStartView ? (
                         <button type="button" title={t("workspace.startViewHint")} onClick={onSaveStartView}>
@@ -1747,12 +1754,13 @@ export function WorkspaceSettingsModal({
                   <WorkspaceToggle
                     label={t("workspace.showShadows")}
                     description={workspace.fastMode ? t("workspace.offInFastMode") : undefined}
+                    hint={workspace.fastMode ? t("workspace.offInFastMode") : t("workspace.showShadowsHint")}
                     checked={workspace.showShadows && !workspace.fastMode}
                     disabled={workspace.fastMode}
                     onChange={(showShadows) => patchWorkspace({ showShadows })}
                   />
                   <label className="workspace-range" data-help={t("workspace.shadowStrength")}>
-                    <span>{t("workspace.shadowStrength")}: {workspace.shadowStrength} %</span>
+                    <span {...settingHintProps(t("workspace.shadowStrength"), t("workspace.shadowStrengthHint"))}>{t("workspace.shadowStrength")}: {workspace.shadowStrength} %</span>
                     <input
                       type="range"
                       min={0}
@@ -1765,7 +1773,7 @@ export function WorkspaceSettingsModal({
                     />
                   </label>
                   <label className="workspace-range" data-help={t("workspace.shadowSoftness")}>
-                    <span>{t("workspace.shadowSoftness")}: {workspace.shadowSoftness} %</span>
+                    <span {...settingHintProps(t("workspace.shadowSoftness"), t("workspace.shadowSoftnessHint"))}>{t("workspace.shadowSoftness")}: {workspace.shadowSoftness} %</span>
                     <input
                       type="range"
                       min={0}
@@ -1782,7 +1790,7 @@ export function WorkspaceSettingsModal({
                     </small>
                   </label>
                   <label className="workspace-range" data-help={t("workspace.lightAzimuth")}>
-                    <span>{t("workspace.lightAzimuth")}: {workspace.lightAzimuth}°</span>
+                    <span {...settingHintProps(t("workspace.lightAzimuth"), t("workspace.lightAzimuthHint"))}>{t("workspace.lightAzimuth")}: {workspace.lightAzimuth}°</span>
                     <input
                       type="range"
                       min={-180}
@@ -1799,7 +1807,7 @@ export function WorkspaceSettingsModal({
                     </small>
                   </label>
                   <label className="workspace-range" data-help={t("workspace.lightElevation")}>
-                    <span>{t("workspace.lightElevation")}: {workspace.lightElevation}°</span>
+                    <span {...settingHintProps(t("workspace.lightElevation"), t("workspace.lightElevationHint"))}>{t("workspace.lightElevation")}: {workspace.lightElevation}°</span>
                     <input
                       type="range"
                       min={10}
@@ -1821,7 +1829,7 @@ export function WorkspaceSettingsModal({
                     onChange={(softLighting) => patchWorkspace({ softLighting })}
                   />
                   <label className="workspace-range" data-help={t("workspace.shadeContrast")}>
-                    <span>{t("workspace.shadeContrast")}: {workspace.shadeContrast}</span>
+                    <span {...settingHintProps(t("workspace.shadeContrast"), t("workspace.shadeContrastHint"))}>{t("workspace.shadeContrast")}: {workspace.shadeContrast}</span>
                     <input
                       type="range"
                       min={-100}
@@ -1860,7 +1868,7 @@ export function WorkspaceSettingsModal({
                     </button>
                   </div>
                   <label className="workspace-range" data-help={t("workspace.overhangAngle", { angle: "{angle}" })}>
-                    <span>{t("workspace.overhangAngle", { angle: workspace.overhangAngle })}</span>
+                    <span {...settingHintProps(t("workspace.overhangAngle", { angle: workspace.overhangAngle }), t("workspace.overhangAngleHint"))}>{t("workspace.overhangAngle", { angle: workspace.overhangAngle })}</span>
                     <input
                       type="range"
                       min={MIN_OVERHANG_ANGLE}
@@ -1876,7 +1884,7 @@ export function WorkspaceSettingsModal({
                     </small>
                   </label>
                   <label className="workspace-select" data-help={t("workspace.booleanTriangleLimit")}>
-                    <span>{t("workspace.booleanTriangleLimit")}</span>
+                    <span {...settingHintProps(t("workspace.booleanTriangleLimit"), t("workspace.booleanTriangleLimitNote"))}>{t("workspace.booleanTriangleLimit")}</span>
                     <select
                       value={booleanLimitMode}
                       onChange={(event) => setBooleanLimitMode(event.currentTarget.value as BooleanTriangleLimitPreset | "custom")}
@@ -1891,7 +1899,7 @@ export function WorkspaceSettingsModal({
                   </label>
                   {booleanLimitMode === "custom" ? (
                     <label className="workspace-history-custom">
-                      <span>{t("workspace.booleanTriangleLimitCustom")}</span>
+                      <span {...settingHintProps(t("workspace.booleanTriangleLimitCustom"), t("workspace.booleanTriangleLimitNote"))}>{t("workspace.booleanTriangleLimitCustom")}</span>
                       <input
                         type="number"
                         min={MIN_BOOLEAN_TRIANGLE_LIMIT}
@@ -1919,6 +1927,7 @@ export function WorkspaceSettingsModal({
                   </div>
                   <WorkspaceToggle
                     label={t("workspace.selectBeforeMoving")}
+                    hint={t("workspace.selectBeforeMovingHint")}
                     checked={workspace.selectBeforeMove}
                     onChange={(selectBeforeMove) => patchWorkspace({ selectBeforeMove })}
                   />
@@ -1948,37 +1957,43 @@ export function WorkspaceSettingsModal({
                   />
                   <WorkspaceToggle
                     label={t("workspace.doubleClickOpensSketch")}
+                    hint={t("workspace.doubleClickOpensSketchHint")}
                     checked={workspace.doubleClickOpensSketch}
                     onChange={(doubleClickOpensSketch) => patchWorkspace({ doubleClickOpensSketch })}
                   />
                   <WorkspaceToggle
                     label={t("workspace.doubleClickOpensGroup")}
+                    hint={t("workspace.doubleClickOpensGroupHint")}
                     checked={workspace.doubleClickOpensGroup}
                     onChange={(doubleClickOpensGroup) => patchWorkspace({ doubleClickOpensGroup })}
                   />
                   <WorkspaceToggle
                     label={t("workspace.doubleClickCentersView")}
+                    hint={t("workspace.doubleClickCentersViewHint")}
                     checked={workspace.doubleClickCentersView}
                     onChange={(doubleClickCentersView) => patchWorkspace({ doubleClickCentersView })}
                   />
                   <WorkspaceToggle
                     label={t("workspace.objectSnap")}
+                    hint={t("workspace.objectSnapHint")}
                     checked={workspace.objectSnap}
                     onChange={(objectSnap) => patchWorkspace({ objectSnap })}
                   />
                   <WorkspaceToggle
                     label={t("workspace.snapHighlight")}
+                    hint={t("workspace.snapHighlightHint")}
                     checked={workspace.snapHighlight}
                     disabled={!workspace.objectSnap}
                     onChange={(snapHighlight) => patchWorkspace({ snapHighlight })}
                   />
                   <WorkspaceToggle
                     label={t("workspace.cruise")}
+                    hint={t("workspace.cruiseHint")}
                     checked={workspace.clickToPlaceShapes}
                     onChange={(clickToPlaceShapes) => patchWorkspace({ clickToPlaceShapes })}
                   />
                   <label className="workspace-range" data-help={t("workspace.zoomSpeed")}>
-                    <span>{t("workspace.zoomSpeed")}</span>
+                    <span {...settingHintProps(t("workspace.zoomSpeed"), t("workspace.zoomSpeedHint"))}>{t("workspace.zoomSpeed")}</span>
                     <input
                       type="range"
                       min={1}
@@ -1993,7 +2008,7 @@ export function WorkspaceSettingsModal({
                     </small>
                   </label>
                   <label className="workspace-range" data-help={t("workspace.panSpeed")} title={t("workspace.panSpeedHint")}>
-                    <span>{t("workspace.panSpeed")}</span>
+                    <span {...settingHintProps(t("workspace.panSpeed"), t("workspace.panSpeedHint"))}>{t("workspace.panSpeed")}</span>
                     <input
                       type="range"
                       min={1}
@@ -2008,7 +2023,7 @@ export function WorkspaceSettingsModal({
                     </small>
                   </label>
                   <label className="workspace-select" data-help={t("workspace.mouseScheme")}>
-                    <span>{t("workspace.mouseScheme")}</span>
+                    <span {...settingHintProps(t("workspace.mouseScheme"), t(MOUSE_SCHEME_HINTS[workspace.mouseScheme] ?? MOUSE_SCHEME_HINTS.layerling))}>{t("workspace.mouseScheme")}</span>
                     <select
                       value={workspace.mouseScheme}
                       onChange={(event) => patchWorkspace({ mouseScheme: normalizeMouseScheme(event.currentTarget.value, "layerling") })}
@@ -2065,7 +2080,7 @@ export function WorkspaceSettingsModal({
                     <span>{t("workspace.ribbonHint")}</span>
                   </div>
                   <label className="workspace-select" data-help={t("workspace.toolbarSize")}>
-                    <span>{t("workspace.toolbarSize")}</span>
+                    <span {...settingHintProps(t("workspace.toolbarSize"), t("workspace.toolbarSizeHint"))}>{t("workspace.toolbarSize")}</span>
                     <select
                       value={toolbarSize}
                       onChange={(event) => setToolbarSize(event.currentTarget.value as ToolbarSize)}
@@ -2089,6 +2104,7 @@ export function WorkspaceSettingsModal({
                   </div>
                   <WorkspaceSelect
                     label={t("workspace.units")}
+                    hint={t("workspace.unitsHint")}
                     value={workspace.units}
                     options={WORKSPACE_UNIT_OPTIONS}
                     optionLabel={measurementOptionLabel}
@@ -2101,6 +2117,7 @@ export function WorkspaceSettingsModal({
                   {workspace.units === "Imperial" ? (
                     <WorkspaceSelect
                       label={t("workspace.inchFormat")}
+                      hint={t("workspace.inchFormatHint")}
                       value={workspace.inchFormat}
                       options={["fraction", "decimal"]}
                       optionLabel={(value) => t(value === "decimal" ? "workspace.inchFormatDecimal" : "workspace.inchFormatFraction")}
@@ -2109,6 +2126,7 @@ export function WorkspaceSettingsModal({
                   ) : null}
                   <WorkspaceSelect
                     label={t("workspace.scale")}
+                    hint={t("workspace.scaleHint")}
                     value={scaleValue}
                     options={scaleOptions}
                     optionLabel={measurementOptionLabel}
@@ -2116,12 +2134,14 @@ export function WorkspaceSettingsModal({
                   />
                   <WorkspaceSelect
                     label={t("workspace.accuracy")}
+                    hint={t("workspace.accuracyHint")}
                     value={`0.${"0".repeat(workspace.accuracy)}`}
                     options={["0.0", "0.00", "0.000"]}
                     onChange={(accuracy) => patchWorkspace({ accuracy: accuracy.slice(2).length as WorkspaceSettings["accuracy"] })}
                   />
                   <WorkspaceSelect
                     label={t("workspace.snapGrid")}
+                    hint={t("workspace.snapGridHint")}
                     value={snap}
                     options={snapGridOptions(workspace.units, workspace.customSnapGrids)}
                     optionLabel={(option) => customSnapGridLabel(option, workspace.customSnapGrids) ?? measurementOptionLabel(option)}
@@ -2199,7 +2219,7 @@ export function WorkspaceSettingsModal({
                   />
                   {startWithCornerRuler ? (
                     <label className="workspace-select" data-help={t("workspace.startCornerRulerPlace")}>
-                      <span>{t("workspace.startCornerRulerPlace")}</span>
+                      <span {...settingHintProps(t("workspace.startCornerRulerPlace"), t("workspace.startCornerRulerPlaceHint"))}>{t("workspace.startCornerRulerPlace")}</span>
                       <select
                         data-testid="start-corner-ruler-place"
                         value={startCornerRulerPlace}
@@ -2224,7 +2244,7 @@ export function WorkspaceSettingsModal({
                     <span>{t("workspace.workplaneHint")}</span>
                   </div>
                   <label className="workspace-select" data-help={t("workspace.printer")}>
-                    <span>{t("workspace.printer")}</span>
+                    <span {...settingHintProps(t("workspace.printer"), t("workspace.printerHint"))}>{t("workspace.printer")}</span>
                     <select value={chosenPrinter?.id ?? ""} onChange={(event) => setPrinter(event.currentTarget.value)}>
                       <option value="">{t("workspace.printerNone")}</option>
                       {PRINTER_VENDORS.map((vendor) => (
@@ -2276,6 +2296,7 @@ export function WorkspaceSettingsModal({
                   />
                   <WorkspaceSelect
                     label={t("workspace.size")}
+                    hint={t("workspace.sizeHint")}
                     value={workspace.sizePreset}
                     options={WORKSPACE_SIZE_PRESETS.map((preset) => preset.label)}
                     optionLabel={gridBlockPresetLabel}
@@ -2323,10 +2344,11 @@ export function WorkspaceSettingsModal({
                   </div>
                   <WorkspaceToggle
                     label={t("workspace.showGrid")}
+                    hint={t("workspace.showGridHint")}
                     checked={workspace.showGrid}
                     onChange={(showGrid) => patchWorkspace({ showGrid })}
                   />
-                  <WorkspaceSelect label={t("workspace.gridBlockSize")} value={workspace.gridBlockPreset} options={workspace.units === "Imperial" ? [...IMPERIAL_GRID_BLOCK_PRESETS, "Custom"] : GRID_BLOCK_PRESETS}
+                  <WorkspaceSelect label={t("workspace.gridBlockSize")} hint={t("workspace.gridBlockSizeHint")} value={workspace.gridBlockPreset} options={workspace.units === "Imperial" ? [...IMPERIAL_GRID_BLOCK_PRESETS, "Custom"] : GRID_BLOCK_PRESETS}
                     optionLabel={gridBlockPresetLabel} onChange={setGridBlockPreset} />
                   <ColorSettingControl
                     label={t("workspace.gridColor")}
@@ -2338,6 +2360,7 @@ export function WorkspaceSettingsModal({
                   {workspace.units === "Imperial" ? null : (
                     <WorkspaceSelect
                       label={t("workspace.gridMajorEvery")}
+                      hint={t("workspace.gridMajorEveryHint")}
                       value={String(workspace.gridMajorInterval === 10 ? 10 : 5)}
                       options={["5", "10"]}
                       optionLabel={(option) => t("workspace.gridMajorSteps", { count: Number(option) })}
@@ -2354,7 +2377,7 @@ export function WorkspaceSettingsModal({
                   {workspace.gridBlockPreset === "Custom" ? (
                     <div className="workspace-dimensions workspace-grid-dimensions">
                       <label>
-                        <span>{t("workspace.blockSize")}</span>
+                        <span {...settingHintProps(t("workspace.blockSize"), t("workspace.gridBlockSizeHint"))}>{t("workspace.blockSize")}</span>
                         <input
                           type="text"
                           inputMode="decimal"
@@ -2450,10 +2473,12 @@ export function WorkspaceSettingsModal({
                           {selectedShapeSpecialFields.map((field) => {
                             const customizedValue = selectedShapeCustomization[field.key];
                             const effectiveValue = customizedValue ?? field.defaultValue;
+                            const fieldHintKey = defaultPropertyHintKey(field.key);
+                            const fieldHint = fieldHintKey ? t(fieldHintKey) : t("workspace.shapeDetailsHint");
                             if (field.type === "select") {
                               return (
                                 <label data-help={t("workspace.shapeDefaults")} key={`${selectedShapeKind}-${field.key}`}>
-                                  <span>{field.label}</span>
+                                  <span {...settingHintProps(field.label, fieldHint)}>{field.label}</span>
                                   <select
                                     value={String(effectiveValue)}
                                     onChange={(event) => patchShapeCustomization(selectedShapeKind, { [field.key]: event.currentTarget.value, ...(field.key === "arrowStyle" ? { width: undefined, depth: undefined } : field.key === "corrugatedType" ? corrugatedDefaultsForType(selectedShapeCustomization, normalizeCorrugatedType(event.currentTarget.value)) : field.key === "profileBarType" ? profileBarDefaultsForType(selectedShapeCustomization, normalizeProfileBarType(event.currentTarget.value)) : {}) })}
@@ -2469,7 +2494,7 @@ export function WorkspaceSettingsModal({
                             if (field.type === "text") {
                               return (
                                 <label data-help={t("workspace.shapeDefaults")} key={`${selectedShapeKind}-${field.key}`}>
-                                  <span>{field.label}</span>
+                                  <span {...settingHintProps(field.label, fieldHint)}>{field.label}</span>
                                   <input
                                     key={`${selectedShapeKind}-${field.key}-${String(customizedValue ?? "app")}`}
                                     type="text"
@@ -2487,7 +2512,7 @@ export function WorkspaceSettingsModal({
                             const numericValue = Number(effectiveValue);
                             return (
                               <label data-help={t("workspace.shapeDefaults")} key={`${selectedShapeKind}-${field.key}`}>
-                                <span>{field.label}</span>
+                                <span {...settingHintProps(field.label, fieldHint)}>{field.label}</span>
                                 <input
                                   key={`${selectedShapeKind}-${field.key}-${String(customizedValue ?? "app")}-${field.defaultValue}`}
                                   type="text"
@@ -2510,7 +2535,7 @@ export function WorkspaceSettingsModal({
                     ) : null}
                     <label className="workspace-shape-limit" data-help={t("workspace.customLimit")}>
                       <span>
-                        <strong>{t("workspace.customLimit")}</strong>
+                        <strong {...settingHintProps(t("workspace.customLimit"), t("workspace.customLimitHint"))}>{t("workspace.customLimit")}</strong>
                         <small>{t("workspace.customLimitHint")}</small>
                       </span>
                       <input
@@ -2573,7 +2598,7 @@ export function WorkspaceSettingsModal({
                     </div>
                     {historyLimitMode === "custom" ? (
                       <label className="workspace-history-custom">
-                        <span>{t("workspace.actionsToRetain")}</span>
+                        <span {...settingHintProps(t("workspace.actionsToRetain"), t("workspace.historyNote", { count: DEFAULT_WORKPLANE_WORKSPACE.historyLimit }))}>{t("workspace.actionsToRetain")}</span>
                         <input
                           type="number"
                           min={1}
@@ -3030,7 +3055,7 @@ function SimpleModeSetting() {
   return (
     <div className="workspace-toggle simple-mode-setting" data-help={t("workspace.simpleMode")}>
       <span className="workspace-toggle-copy">
-        <span>{t("workspace.simpleMode")}</span>
+        <span {...settingHintProps(t("workspace.simpleMode"), t("workspace.simpleModeHint"))}>{t("workspace.simpleMode")}</span>
         <small>{t("workspace.simpleModeHint")}</small>
       </span>
       <button
@@ -3058,12 +3083,14 @@ function SimpleModeSetting() {
 function WorkspaceToggle({
   label,
   description,
+  hint,
   checked,
   disabled,
   onChange,
 }: {
   label: string;
   description?: string;
+  hint?: string;
   checked: boolean;
   disabled?: boolean;
   onChange: (checked: boolean) => void;
@@ -3071,7 +3098,7 @@ function WorkspaceToggle({
   return (
     <label className={disabled ? "workspace-toggle is-disabled" : "workspace-toggle"} data-help={label}>
       <span className="workspace-toggle-copy">
-        <span>{label}</span>
+        <span {...settingHintProps(label, hint ?? description)}>{label}</span>
         {description ? <small>{description}</small> : null}
       </span>
       <input type="checkbox" checked={checked} disabled={disabled} onChange={(event) => onChange(event.currentTarget.checked)} />
@@ -3125,7 +3152,7 @@ export function WheelStepField({
   };
   return (
     <div className="workspace-select workspace-wheel-step" data-help={label}>
-      <label htmlFor={id}>{label}</label>
+      <label htmlFor={id} {...settingHintProps(label, description)}>{label}</label>
       <span className="workspace-wheel-step-field">
         <input
           id={id}
@@ -3232,7 +3259,7 @@ function CustomSnapGridList({
   return (
     <div className="workspace-custom-snap" ref={listRef}>
       <div className="workspace-custom-snap-heading">
-        <strong>{t("workspace.customSnapGrids")}</strong>
+        <strong {...settingHintProps(t("workspace.customSnapGrids"), t("workspace.customSnapGridsHint"))}>{t("workspace.customSnapGrids")}</strong>
         <span>{t("workspace.customSnapGridsHint")}</span>
       </div>
       {order.map((index, place) => { const grid = grids[index]; return (
@@ -3342,7 +3369,7 @@ function CustomSnapGridList({
                 }));
               }}
             />
-            <span>{t("workspace.customSnapGridParts")}</span>
+            <span {...settingHintProps(t("workspace.customSnapGridParts"), t("workspace.customSnapGridsHint"))}>{t("workspace.customSnapGridParts")}</span>
           </label>
           <button
             type="button"
@@ -3378,12 +3405,14 @@ function CustomSnapGridList({
 
 function WorkspaceSelect({
   label,
+  hint,
   value,
   options,
   optionLabel,
   onChange,
 }: {
   label: string;
+  hint?: string;
   value: string;
   options: readonly string[];
   /** Uebersetzt einzelne Eintraege; Masszahlen bleiben ohne. */
@@ -3392,7 +3421,7 @@ function WorkspaceSelect({
 }) {
   return (
     <label className="workspace-select" data-help={label}>
-      <span>{label}</span>
+      <span {...settingHintProps(label, hint)}>{label}</span>
       <select value={value} onChange={(event) => onChange(event.currentTarget.value)}>
         {options.map((option) => (
           <option key={option} value={option}>

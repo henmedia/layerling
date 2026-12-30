@@ -505,7 +505,7 @@ export function MeshSimplifyPanel({
         </div>
         <label className="mesh-compare-check" onPointerDown={(event) => event.stopPropagation()}>
           <input type="checkbox" checked={showTriangles} onChange={(event) => setShowTriangles(event.currentTarget.checked)} />
-          <span>{t("simplify.showTriangles")}</span>
+          <span {...settingHintProps(t("simplify.showTriangles"), t("simplify.showTrianglesHint"))}>{t("simplify.showTriangles")}</span>
         </label>
         <GuideHelpLink section="simplifyMesh" />
         <button type="button" className="mesh-compare-close" aria-label={t("common.cancel")} title={t("common.cancel")} onClick={onCancel}>
@@ -557,7 +557,7 @@ export function MeshSimplifyPanel({
           <span {...settingHintProps(t("simplify.keepEdges"), t("simplify.keepEdgesHint"))}>{t("simplify.keepEdges")}</span>
         </label>
         <label className="mesh-compare-slider">
-          <span>{t("simplify.keep")}</span>
+          <span {...settingHintProps(t("simplify.keep"), t("simplify.keepHint"))}>{t("simplify.keep")}</span>
           <input
             type="range"
             min={sliderMin}

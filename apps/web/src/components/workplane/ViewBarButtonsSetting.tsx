@@ -2,6 +2,7 @@
 
 import { useId } from "react";
 import { t } from "@/lib/i18n";
+import { settingHintProps } from "@/lib/settingHelpCard";
 import { setViewBarButtonShown, useViewBarHidden, VIEW_BAR_BUTTONS, writeViewBarHidden } from "@/lib/viewBarHidden";
 
 /**
@@ -15,7 +16,7 @@ export function ViewBarButtonsSetting() {
     <div className="ribbon-buttons-setting view-bar-buttons-setting" data-help={t("workspace.viewBarButtons")}>
       <div className="workspace-toggle ribbon-buttons-head">
         <span className="workspace-toggle-copy">
-          <span>{t("workspace.viewBarButtons")}</span>
+          <span {...settingHintProps(t("workspace.viewBarButtons"), t("workspace.viewBarButtonsHint"))}>{t("workspace.viewBarButtons")}</span>
           <small>{t("workspace.viewBarButtonsHint")}</small>
         </span>
         <span className="ribbon-buttons-head-actions">
