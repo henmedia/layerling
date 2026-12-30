@@ -9,185 +9,140 @@ import {
 
 /*
  * Exact B-Rep solid for the parametric Pipe fitting (Discussion #3212), built from the exact same
- * `pipeFittingPlan` as its display mesh.
+ * `pipeFittingPlan` as its display mesh. Every face is analytic: cylinders, cones, torus pieces (elbow), planar rims.
  *
- * Every face is strictly analytic: cylinders, cones, torus pieces (elbow), and planar rim rings.
- * - Elbow: fuses outer pieces (end A, torus bend, end B), fuses inner passages (extended past both rims),
- *   cuts the inner passage in one operation, then unifies same-domain faces.
- * - Tee & Wye: fuses the full outer run (revolved) and outer branch (revolved), fuses the full inner run
- *   and inner branch (extended past all three rims), cuts the inner union in one go, then unifies same-domain faces.
+ * The pieces are hollow from the start and sewn together along the circles or ellipses they share. No boolean
+ * between two round faces: the pipes of a tee or wye have the same radius and cross on one axis point, so their
+ * surfaces touch where the seams cross, and the kernel loses the body there at some angles (50.35 or 42.55 degrees).
+ * - Elbow: end A, the bend (end A's open ring turned about the bend axis) and end B.
+ * - Tee and wye: both seams lie in planes at right angles, so one square corner cuts the opening out of the run
+ *   and trims the branch to fit it.
  */
 
 type Vec3 = { x: number; y: number; z: number };
 
-const CUTTER_REACH = 1;
 const EPS = 1e-6;
+const SEW_TOLERANCE = 1e-4;
+/** How far the branch starts below the junction centre; the corner cut takes it away again. */
+const BRANCH_ROOT = 1;
 
-function oneSolid(cad: OcctKernel, own: OwnShape, shape: ShapeHandle, what: string): ShapeHandle {
-  const solids = cad.isSolid(shape) ? [shape] : cad.getSubShapes(shape, "solid").map(own);
-  if (solids.length !== 1) throw new Error(`The ${what} came out as ${solids.length} solids`);
-  return solids[0];
-}
-
-/**
- * Builds a closed solid of revolution around `{ origin, axisDir }` from a piecewise-linear
- * profile `(s, r)` (where `s` runs along `axisDir` and `r` along `radialDir`).
- * Produces strictly analytic cylinder, cone, and planar cap faces.
- */
-function makeRevolvedProfileSolid(
+/** A hollow piece turned around `{ origin, axis }` from its outer and inner profile `(s along the axis, r)`. */
+function hollowPiece(
   cad: OcctKernel,
   own: OwnShape,
   origin: Vec3,
-  axisDir: Vec3,
-  radialDir: Vec3,
-  profile: PipeFittingProfilePoint[],
+  axis: Vec3,
+  radial: Vec3,
+  outer: PipeFittingProfilePoint[],
+  inner: PipeFittingProfilePoint[],
 ): ShapeHandle {
-  const cleaned: PipeFittingProfilePoint[] = [];
-  for (const pt of profile) {
-    const prev = cleaned[cleaned.length - 1];
-    if (prev && Math.abs(prev.s - pt.s) < EPS && Math.abs(prev.r - pt.r) < EPS) continue;
-    cleaned.push(pt);
-  }
-  const sFirst = cleaned[0].s;
-  const sLast = cleaned[cleaned.length - 1].s;
-  const section: Array<[number, number]> = [[0, sFirst]];
-  for (const pt of cleaned) section.push([pt.r, pt.s]);
-  section.push([0, sLast]);
-
-  const pts = section.map(([r, s]): Vec3 => ({
-    x: origin.x + axisDir.x * s + radialDir.x * r,
-    y: origin.y + axisDir.y * s + radialDir.y * r,
-    z: origin.z + axisDir.z * s + radialDir.z * r,
+  const section = [...outer, ...[...inner].reverse()].filter((pt, i, all) => {
+    const prev = all[(i + all.length - 1) % all.length];
+    return Math.abs(prev.s - pt.s) > EPS || Math.abs(prev.r - pt.r) > EPS;
+  });
+  const pts = section.map(({ s, r }): Vec3 => ({
+    x: origin.x + axis.x * s + radial.x * r,
+    y: origin.y + axis.y * s + radial.y * r,
+    z: origin.z + axis.z * s + radial.z * r,
   }));
-
-  const edges: ShapeHandle[] = [];
-  for (let i = 0; i < pts.length; i += 1) {
-    const a = pts[i];
-    const b = pts[(i + 1) % pts.length];
-    if (Math.hypot(b.x - a.x, b.y - a.y, b.z - a.z) > 1e-7) {
-      edges.push(own(cad.makeLineEdge(a, b)));
-    }
-  }
+  const edges = pts.map((a, i) => own(cad.makeLineEdge(a, pts[(i + 1) % pts.length])));
   const face = own(cad.makeFace(own(cad.makeWire(edges))));
-  return own(cad.revolve(face, { point: origin, direction: axisDir }, 2 * Math.PI));
+  return own(cad.revolve(face, { point: origin, direction: axis }, 2 * Math.PI));
 }
 
-/** Builds a torus sector solid by revolving a circular disk of radius `radius` around the bend axis. */
-function makeTorusBendSolid(
+/** The piece's faces, split into those on one of the joint planes and the rest. */
+function splitAtJoint(
   cad: OcctKernel,
   own: OwnShape,
-  xOffset: number,
-  yBend: number,
-  bendRadius: number,
-  radius: number,
-  angleRad: number,
-): ShapeHandle {
-  const circle = own(
-    cad.makeCircleEdge(
-      { x: xOffset, y: yBend, z: 0 },
-      { x: 0, y: 1, z: 0 },
-      radius,
-    ),
-  );
-  const disk = own(cad.makeFace(own(cad.makeWire([circle]))));
-  return own(
-    cad.revolve(
-      disk,
-      { point: { x: xOffset + bendRadius, y: yBend, z: 0 }, direction: { x: 0, y: 0, z: -1 } },
-      angleRad,
-    ),
-  );
+  piece: ShapeHandle,
+  onJoint: (centre: Vec3) => boolean,
+): { joint: ShapeHandle[]; rest: ShapeHandle[] } {
+  const joint: ShapeHandle[] = [];
+  const rest: ShapeHandle[] = [];
+  for (const face of cad.getSubShapes(piece, "face").map(own)) {
+    const isJoint = cad.surfaceType(face) === "plane" && onJoint(cad.getSurfaceCenterOfMass(face));
+    (isJoint ? joint : rest).push(face);
+  }
+  return { joint, rest };
 }
 
-function extendStart(profile: PipeFittingProfilePoint[], reach: number): PipeFittingProfilePoint[] {
-  return [{ s: profile[0].s - reach, r: profile[0].r }, ...profile];
+const near = (a: Vec3, b: Vec3) => Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z) < 1e-3;
+
+function sewOneSolid(cad: OcctKernel, own: OwnShape, faces: ShapeHandle[], what: string): ShapeHandle {
+  const sewn = own(cad.sewAndSolidify(faces, SEW_TOLERANCE));
+  const unified = own(cad.unifySameDomain(sewn));
+  const solids = cad.isSolid(unified) ? [unified] : cad.getSubShapes(unified, "solid").map(own);
+  if (solids.length !== 1) throw new Error(`The ${what} came out as ${solids.length} solids`);
+  const solid = cad.getVolume(solids[0]) < 0 ? own(cad.reverseShape(solids[0])) : solids[0];
+  if (!cad.isValid(solid)) throw new Error(`The ${what} is not a valid solid`);
+  return solid;
 }
 
-function extendEnd(profile: PipeFittingProfilePoint[], reach: number): PipeFittingProfilePoint[] {
-  const last = profile[profile.length - 1];
-  return [...profile, { s: last.s + reach, r: last.r }];
-}
+/** An end's profile seen from the body: `s` runs from `start` (where the body begins) out to the rim. */
+const outward = (profile: PipeFittingProfilePoint[], rimAt: number): PipeFittingProfilePoint[] =>
+  [...profile].reverse().map((pt) => ({ s: rimAt - pt.s, r: pt.r }));
 
 function elbowSolid(cad: OcctKernel, own: OwnShape, plan: PipeFittingPlan): ShapeHandle {
-  const { xOffset, bendRadius, angleRad, bodyOuterRadius, bodyInnerRadius } = plan;
+  const { xOffset, bendRadius, angleRad } = plan;
+  const { a, b } = plan.ends;
   const sinA = Math.sin(angleRad);
   const cosA = Math.cos(angleRad);
-  const yBend = plan.ends.a.totalEndLength;
+  const bendStart: Vec3 = { x: xOffset, y: a.totalEndLength, z: 0 };
+  const bendEnd: Vec3 = { x: xOffset + bendRadius * (1 - cosA), y: a.totalEndLength + bendRadius * sinA, z: 0 };
 
-  const pA: Vec3 = { x: xOffset, y: 0, z: 0 };
-  const axisA: Vec3 = { x: 0, y: 1, z: 0 };
-  const radA: Vec3 = { x: 1, y: 0, z: 0 };
+  const pieceA = hollowPiece(cad, own, { x: xOffset, y: 0, z: 0 }, { x: 0, y: 1, z: 0 }, { x: 1, y: 0, z: 0 }, a.outerProfile, a.innerProfile);
+  const endA = splitAtJoint(cad, own, pieceA, (centre) => near(centre, bendStart));
+  if (endA.joint.length !== 1) throw new Error(`The pipe fitting elbow came out as ${endA.joint.length} solids`);
 
-  const pB0: Vec3 = { x: xOffset + bendRadius * (1 - cosA), y: yBend + bendRadius * sinA, z: 0 };
-  const axisB: Vec3 = { x: sinA, y: cosA, z: 0 };
-  const radB: Vec3 = { x: cosA, y: -sinA, z: 0 };
+  const bendAxis = { point: { x: xOffset + bendRadius, y: a.totalEndLength, z: 0 }, direction: { x: 0, y: 0, z: -1 } };
+  const bend = splitAtJoint(cad, own, own(cad.revolve(endA.joint[0], bendAxis, angleRad)), () => true);
 
-  const revB = (profile: PipeFittingProfilePoint[]) =>
-    [...profile].reverse().map((pt) => ({ s: plan.ends.b.totalEndLength - pt.s, r: pt.r }));
-
-  // Outer union: end A + bend torus + end B
-  const outerA = makeRevolvedProfileSolid(cad, own, pA, axisA, radA, plan.ends.a.outerProfile);
-  const outerBend = makeTorusBendSolid(cad, own, xOffset, yBend, bendRadius, bodyOuterRadius, angleRad);
-  const outerB = makeRevolvedProfileSolid(cad, own, pB0, axisB, radB, revB(plan.ends.b.outerProfile));
-  let outer = oneSolid(cad, own, own(cad.fuse(outerA, outerBend)), "pipe fitting elbow outer A+bend");
-  outer = oneSolid(cad, own, own(cad.fuse(outer, outerB)), "pipe fitting elbow outer");
-
-  // Inner passage union (extended past rim A and rim B so both ends cut cleanly open)
-  const innerA = makeRevolvedProfileSolid(cad, own, pA, axisA, radA, extendStart(plan.ends.a.innerProfile, CUTTER_REACH));
-  const innerBend = makeTorusBendSolid(cad, own, xOffset, yBend, bendRadius, bodyInnerRadius, angleRad);
-  const innerB = makeRevolvedProfileSolid(cad, own, pB0, axisB, radB, extendEnd(revB(plan.ends.b.innerProfile), CUTTER_REACH));
-  let inner = oneSolid(cad, own, own(cad.fuse(innerA, innerBend)), "pipe fitting elbow inner A+bend");
-  inner = oneSolid(cad, own, own(cad.fuse(inner, innerB)), "pipe fitting elbow inner");
-
-  const cut = oneSolid(cad, own, own(cad.cut(outer, inner)), "pipe fitting elbow");
-  return oneSolid(cad, own, own(cad.unifySameDomain(cut)), "pipe fitting elbow");
+  const pieceB = hollowPiece(
+    cad, own, bendEnd, { x: sinA, y: cosA, z: 0 }, { x: cosA, y: -sinA, z: 0 },
+    outward(b.outerProfile, b.totalEndLength), outward(b.innerProfile, b.totalEndLength),
+  );
+  const endB = splitAtJoint(cad, own, pieceB, (centre) => near(centre, bendEnd));
+  return sewOneSolid(cad, own, [...endA.rest, ...bend.rest, ...endB.rest], "pipe fitting elbow");
 }
 
 function teeOrWyeSolid(cad: OcctKernel, own: OwnShape, plan: PipeFittingPlan): ShapeHandle {
-  const { xOffset, junctionY, runHeight, branchTotalLength, angleRad, bodyOuterRadius, bodyInnerRadius } = plan;
+  const { xOffset, junctionY, runHeight, branchTotalLength, angleRad } = plan;
+  const { a, b, c } = plan.ends;
   const sinA = Math.sin(angleRad);
   const cosA = Math.cos(angleRad);
 
-  // Full run profile from y = 0 (rim A) to y = runHeight (rim B)
-  const buildRunProfile = (which: "outerProfile" | "innerProfile", extend: number): PipeFittingProfilePoint[] => {
-    const aPts = plan.ends.a[which];
-    const bPts = [...plan.ends.b[which]].reverse().map((pt) => ({ s: runHeight - pt.s, r: pt.r }));
-    const pts: PipeFittingProfilePoint[] = [];
-    if (extend > 0) pts.push({ s: aPts[0].s - extend, r: aPts[0].r });
-    pts.push(...aPts, ...bPts);
-    if (extend > 0) pts.push({ s: bPts[bPts.length - 1].s + extend, r: bPts[bPts.length - 1].r });
-    return pts;
+  const run = hollowPiece(
+    cad, own, { x: xOffset, y: 0, z: 0 }, { x: 0, y: 1, z: 0 }, { x: -1, y: 0, z: 0 },
+    [...a.outerProfile, ...outward(b.outerProfile, runHeight)],
+    [...a.innerProfile, ...outward(b.innerProfile, runHeight)],
+  );
+  const branch = hollowPiece(
+    cad, own, { x: xOffset, y: junctionY, z: 0 }, { x: sinA, y: cosA, z: 0 }, { x: cosA, y: -sinA, z: 0 },
+    [{ s: -BRANCH_ROOT, r: plan.bodyOuterRadius }, ...outward(c.outerProfile, branchTotalLength)],
+    [{ s: -BRANCH_ROOT, r: plan.bodyInnerRadius }, ...outward(c.innerProfile, branchTotalLength)],
+  );
+
+  // The two seam planes: halfway between the branch and the run's lower part, and halfway to its upper part.
+  const low = { x: Math.cos(angleRad / 2), y: -Math.sin(angleRad / 2) };
+  const up = { x: -low.y, y: low.x };
+  const reach = 2 * (runHeight + branchTotalLength + plan.depth);
+  const at = (alongLow: number, alongUp: number): Vec3 => ({
+    x: xOffset + low.x * alongLow + up.x * alongUp,
+    y: junctionY + low.y * alongLow + up.y * alongUp,
+    z: -reach,
+  });
+  const square = [at(0, 0), at(reach, 0), at(reach, reach), at(0, reach)];
+  const squareEdges = square.map((p, i) => own(cad.makeLineEdge(p, square[(i + 1) % 4])));
+  const corner = own(cad.extrude(own(cad.makeFace(own(cad.makeWire(squareEdges)))), 0, 0, 2 * reach));
+
+  const onSeamPlane = (centre: Vec3) => {
+    const x = centre.x - xOffset;
+    const y = centre.y - junctionY;
+    return Math.abs(x * low.x + y * low.y) < 1e-3 || Math.abs(x * up.x + y * up.y) < 1e-3;
   };
-
-  // Full branch C profile from s = 0 (junction centre) to s = branchTotalLength (rim C)
-  const buildBranchProfile = (which: "outerProfile" | "innerProfile", bodyR: number, extend: number): PipeFittingProfilePoint[] => {
-    const cPts = [...plan.ends.c[which]].reverse().map((pt) => ({ s: branchTotalLength - pt.s, r: pt.r }));
-    const pts: PipeFittingProfilePoint[] = [{ s: 0, r: bodyR }, ...cPts];
-    if (extend > 0) pts.push({ s: cPts[cPts.length - 1].s + extend, r: cPts[cPts.length - 1].r });
-    return pts;
-  };
-
-  const runOrigin: Vec3 = { x: xOffset, y: 0, z: 0 };
-  const runAxis: Vec3 = { x: 0, y: 1, z: 0 };
-  const runRad: Vec3 = { x: 1, y: 0, z: 0 };
-
-  const branchOrigin: Vec3 = { x: xOffset, y: junctionY, z: 0 };
-  const branchAxis: Vec3 = { x: sinA, y: cosA, z: 0 };
-  const branchRad: Vec3 = { x: cosA, y: -sinA, z: 0 };
-
-  // 1. Outer union (run outer + branch outer)
-  const runOuter = makeRevolvedProfileSolid(cad, own, runOrigin, runAxis, runRad, buildRunProfile("outerProfile", 0));
-  const branchOuter = makeRevolvedProfileSolid(cad, own, branchOrigin, branchAxis, branchRad, buildBranchProfile("outerProfile", bodyOuterRadius, 0));
-  const outer = oneSolid(cad, own, own(cad.fuse(runOuter, branchOuter)), `pipe fitting ${plan.type} outer`);
-
-  // 2. Inner union (run inner + branch inner, extended past all three rims)
-  const runInner = makeRevolvedProfileSolid(cad, own, runOrigin, runAxis, runRad, buildRunProfile("innerProfile", CUTTER_REACH));
-  const branchInner = makeRevolvedProfileSolid(cad, own, branchOrigin, branchAxis, branchRad, buildBranchProfile("innerProfile", bodyInnerRadius, CUTTER_REACH));
-  const inner = oneSolid(cad, own, own(cad.fuse(runInner, branchInner)), `pipe fitting ${plan.type} inner`);
-
-  // 3. Cut inner union from outer union in one go
-  const cut = oneSolid(cad, own, own(cad.cut(outer, inner)), `pipe fitting ${plan.type}`);
-  return oneSolid(cad, own, own(cad.unifySameDomain(cut)), `pipe fitting ${plan.type}`);
+  const openRun = splitAtJoint(cad, own, own(cad.cut(run, corner)), onSeamPlane);
+  const trimmedBranch = splitAtJoint(cad, own, own(cad.intersect(branch, corner)), onSeamPlane);
+  return sewOneSolid(cad, own, [...openRun.rest, ...trimmedBranch.rest], `pipe fitting ${plan.type}`);
 }
 
 export function pipeFittingSolid(cad: OcctKernel, fields: PipeFittingFields = {}): ShapeHandle {

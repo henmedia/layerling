@@ -252,6 +252,15 @@ describe("pipeFittingPlan — defaults, limits, and geometry", () => {
     expect(scaled.pipeFittingEndCLength).toBeGreaterThan(25);
   });
 
+  it("reaches the size asked for where another end sets the box", () => {
+    // A long branch stands higher than end B: only end A raises the top.
+    const wye = makeShape({ pipeFittingType: "wye", pipeFittingAngle: 31, pipeFittingEndCLength: 80, pipeFittingEndBLength: 10 });
+    expect(pipeFittingSizedPatch(wye, { height: wye.height + 7 }).height).toBeCloseTo(wye.height + 7, 2);
+    // A small outlet hides beside the wide lower socket until it is long enough.
+    const elbow = makeShape({ pipeFittingType: "elbow", pipeFittingAngle: 19, pipeFittingEndADiameter: 150, pipeFittingEndBDiameter: 20, pipeFittingEndBLength: 5 });
+    expect(pipeFittingSizedPatch(elbow, { width: elbow.width + 7 }).width).toBeCloseTo(elbow.width + 7, 1);
+  });
+
   it("keeps bend radius following 1x body outer diameter until explicitly set by the user", () => {
     const elbow = makeShape({ pipeFittingType: "elbow", pipeFittingEndADiameter: 50, pipeFittingEndBDiameter: 50 });
     expect(elbow.pipeFittingBendRadius).toBeUndefined();

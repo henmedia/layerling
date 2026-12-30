@@ -165,7 +165,6 @@ function cleanProfile(points: PipeFittingProfilePoint[]): PipeFittingProfilePoin
     if (prev && Math.abs(prev.s - pt.s) < EPS && Math.abs(prev.r - pt.r) < EPS) continue;
     out.push({ s: pt.s, r: pt.r });
   }
-  // Drop collinear intermediate points on constant-radius horizontal segments if s didn't advance.
   return out;
 }
 
@@ -650,13 +649,22 @@ export function pipeFittingSizedPatch(shape: WorkplaneShape, patch: Partial<Work
 
   // Width: changes the reaching-out end (B for elbow, C for tee/wye)
   if (wantedWidth !== undefined) {
-    const sinA = Math.max(0.1, Math.sin(current.angleRad));
-    const deltaW = wantedWidth - current.width;
-    if (current.type === "elbow") {
-      edits.pipeFittingEndBLength = round4(clamp(current.ends.b.length + deltaW / sinA, PIPE_FITTING_MIN_LENGTH, PIPE_FITTING_MAX_LENGTH));
-    } else {
-      edits.pipeFittingEndCLength = round4(clamp(current.ends.c.length + deltaW / sinA, PIPE_FITTING_MIN_LENGTH, PIPE_FITTING_MAX_LENGTH));
+    const reachKey = current.type === "elbow" ? "pipeFittingEndBLength" : "pipeFittingEndCLength";
+    const length = current.type === "elbow" ? current.ends.b.length : current.ends.c.length;
+    const widthAt = (value: number) => pipeFittingPlan(pipeFittingFieldsOf({ ...shape, [reachKey]: value })).width;
+    let next = clamp(length + (wantedWidth - current.width) / Math.sin(current.angleRad), PIPE_FITTING_MIN_LENGTH, PIPE_FITTING_MAX_LENGTH);
+    // A short end can lie behind the body or a wider end, which then sets the width: go on until it reaches out far enough.
+    if (wantedWidth > current.width && widthAt(next) < wantedWidth - 0.005) {
+      let short = next;
+      let long = PIPE_FITTING_MAX_LENGTH;
+      while (long - short > 0.001) {
+        const middle = (short + long) / 2;
+        if (widthAt(middle) < wantedWidth) short = middle;
+        else long = middle;
+      }
+      next = long;
     }
+    edits[reachKey] = round4(next);
   }
 
   // Height: changes upright end(s) (A for elbow, A and B for tee/wye)
@@ -679,6 +687,9 @@ export function pipeFittingSizedPatch(shape: WorkplaneShape, patch: Partial<Work
         if (Math.abs(usedA - half) < 1e-6) nextA = clamp(nextA + rem, PIPE_FITTING_MIN_LENGTH, PIPE_FITTING_MAX_LENGTH);
         else nextB = clamp(nextB + rem, PIPE_FITTING_MIN_LENGTH, PIPE_FITTING_MAX_LENGTH);
       }
+      // Where the branch stands higher than end B, only end A moves the top: it takes what is still missing.
+      const reached = pipeFittingPlan(pipeFittingFieldsOf({ ...shape, ...edits, pipeFittingEndALength: nextA, pipeFittingEndBLength: nextB })).height;
+      nextA = clamp(nextA + wantedHeight - reached, PIPE_FITTING_MIN_LENGTH, PIPE_FITTING_MAX_LENGTH);
       edits.pipeFittingEndALength = round4(nextA);
       edits.pipeFittingEndBLength = round4(nextB);
     }

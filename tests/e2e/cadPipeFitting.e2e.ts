@@ -235,6 +235,24 @@ describe("pipeFitting exact OCCT solid (Discussion #3212)", () => {
     }
   });
 
+  it("stays one valid solid at crooked angles, where fusing the round pipes lost the body", () => {
+    const cases: PipeFittingFields[] = [
+      { pipeFittingType: "wye", pipeFittingAngle: 50.35, pipeFittingWall: 0.8, pipeFittingClearance: 0.24, pipeFittingEndADiameter: 365.1, pipeFittingEndALength: 18.53, pipeFittingEndBDiameter: 371.37, pipeFittingEndBLength: 59.41, pipeFittingEndCDiameter: 208.65 },
+      { pipeFittingType: "wye", pipeFittingAngle: 30.41, pipeFittingWall: 2.59, pipeFittingClearance: 0.35, pipeFittingEndAConnection: "spigot", pipeFittingEndADiameter: 110.39, pipeFittingEndALength: 10.32, pipeFittingEndBConnection: "spigot", pipeFittingEndBDiameter: 98.24, pipeFittingEndBLength: 17.21, pipeFittingEndCConnection: "spigot", pipeFittingEndCDiameter: 7.81 },
+      { pipeFittingType: "elbow", pipeFittingAngle: 86.94, pipeFittingBendRadius: 393.21, pipeFittingWall: 1.71, pipeFittingClearance: 1.72, pipeFittingEndADiameter: 44.18, pipeFittingEndALength: 45.36, pipeFittingEndBDiameter: 44.18, pipeFittingEndBLength: 25.03 },
+      ...Array.from({ length: 20 }, (_, i): PipeFittingFields => ({ pipeFittingType: "wye", pipeFittingAngle: 30.37 + i * 1.53, pipeFittingEndCDiameter: 20 + i * 3.7 })),
+    ];
+    for (const fields of cases) {
+      const solid = pipeFittingSolid(cad, fields);
+      const mesh = createPipeFittingGeometry(fields, 128);
+      const volume = cad.getVolume(solid);
+      expect(cad.isValid(solid), JSON.stringify(fields)).toBe(true);
+      expect(Math.abs(volume - meshVolume(mesh)) / volume, JSON.stringify(fields)).toBeLessThan(0.01);
+      mesh.dispose();
+      cad.release(solid);
+    }
+  });
+
   it("supports edge fillet on a rim and STEP export", () => {
     const solid = pipeFittingSolid(cad, { pipeFittingType: "elbow" });
     try {
