@@ -1247,7 +1247,14 @@ function isUsableBooleanGroup(group: WorkplaneShape | null, sourceTriangleCount 
   }
 
   const minTriangles = enforceMinimumTriangles && sourceTriangleCount > 0 ? Math.max(2, Math.min(48, Math.floor(sourceTriangleCount * 0.004))) : 2;
-  return triangleCount >= minTriangles && group.width > 0.01 && group.height > 0.01 && group.depth > 0.01;
+  if (triangleCount < minTriangles || group.width < MIN_SHAPE_DIMENSION || group.height < MIN_SHAPE_DIMENSION || group.depth < MIN_SHAPE_DIMENSION) {
+    return false;
+  }
+  if (group.width > MIN_SHAPE_DIMENSION && group.height > MIN_SHAPE_DIMENSION && group.depth > MIN_SHAPE_DIMENSION) {
+    return true;
+  }
+  const bounds = boundsForPositions(positions);
+  return bounds.maxX - bounds.minX > 1e-4 && bounds.maxY - bounds.minY > 1e-4 && bounds.maxZ - bounds.minZ > 1e-4;
 }
 
 function looksLikeUnchangedBooleanResult(group: WorkplaneShape | null, sourceTriangleCount: number, requireChanged = true) {
@@ -5352,7 +5359,7 @@ export function canIntersectShapes(groupable: WorkplaneShape[]) {
 
 function intersectionOperandsOverlap(operands: WorkplaneShape[][]) {
   const [first, ...rest] = operands;
-  return rest.every((operand) => hasSolidHoleOverlap(first, operand));
+  return rest.every((operand) => first.some((left) => operand.some((right) => cutterReachesBody(left, right))));
 }
 
 /**
@@ -5855,7 +5862,7 @@ function cutFullyConsumesSolids(selection: WorkplaneShape[]) {
   }
 
   const sourceMesh = mergedSolidMeshData(solids);
-  if (sourceMesh.faces.length === 0 || !hasSolidHoleOverlap(solids, holes)) {
+  if (sourceMesh.faces.length === 0 || !solids.some((solid) => holes.some((hole) => cutterReachesBody(solid, hole)))) {
     return false;
   }
 
