@@ -265,4 +265,11 @@ describe("Audit gp46-17: two-tab note edits and idle server-save schedule", () =
     const theirs = [note("n2", "new")];
     expect(notesWithTyped(theirs, before, before)).toBe(theirs);
   });
+
+  it("joins words typed here with a place given there, and the other way round", () => {
+    const before = [note("n1", "initial")];
+    const movedThere = [{ ...note("n1", "initial"), x: 40 }];
+    expect(notesWithTyped(movedThere, [note("n1", "typed")], before)[0]).toMatchObject({ text: "typed", x: 40 });
+    expect(notesWithTyped([note("n1", "typed there")], [{ ...note("n1", "initial"), x: 12 }], before)[0]).toMatchObject({ text: "typed there", x: 12 });
+  });
 });
