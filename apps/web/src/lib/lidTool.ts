@@ -5475,6 +5475,7 @@ function lidFit(runtime: ManifoldToplevel, body: ManifoldSolid, result: Exclude<
     const free = still;
     if (result.latch) still = keep(created, still.add(result.latch.body));
     if (result.handle?.notch) still = keep(created, still.subtract(result.handle.notch));
+    if (result.clickBumps) still = keep(created, still.subtract(result.clickBumps.dimples));
     const lid = result.closed ? keep(created, result.lid.transform(result.closed as unknown as Parameters<ManifoldSolid["transform"]>[0])) : result.lid;
     const loose = Math.max(0, pieces(still) - pieces(body)) + Math.max(0, pieces(lid) - 1);
     let closed = shared(lid, still);
@@ -5487,7 +5488,8 @@ function lidFit(runtime: ManifoldToplevel, body: ManifoldSolid, result: Exclude<
     if (axis) {
       const standing = (solid: ManifoldSolid) => keep(created, keep(created, keep(created, solid.transform(SCENE_TO_UP)).rotate([0, 0, axis.turn])).translate([0, -axis.y, -axis.z]));
       const [turning, wall] = [standing(lid), standing(free)];
-      for (const angle of [2, 15, 45, 90]) open = Math.max(open, shared(keep(created, turning.rotate([-angle, 0, 0])), wall));
+      // Click bumps are meant to rub on the wall as the lid starts to open.
+      for (const angle of result.clickBumps ? [45, 90] : [2, 15, 45, 90]) open = Math.max(open, shared(keep(created, turning.rotate([-angle, 0, 0])), wall));
     } else if (!result.clickBumps) {
       for (const lift of [1, 4, 8]) open = Math.max(open, shared(keep(created, lid.translate([0, lift, 0])), free));
     }

@@ -291,4 +291,26 @@ describe("Audit gp46-16: lids, hinges, and latches on boxes with non-straight wa
       created.forEach((solid) => solid.delete());
     }
   }, 15_000);
+
+  it("does not take click bumps for a wall in the way: a hinged cap on a low box with a rib behind", () => {
+    const { Manifold } = kernel;
+    const created: Solid[] = [];
+    const k = (solid: Solid) => (created.push(solid), solid);
+    const cube = (from: [number, number, number], to: [number, number, number]) => k(k(Manifold.cube([to[0] - from[0], to[1] - from[1], to[2] - from[2]])).translate(from));
+    try {
+      const box = k(cube([-50, 0, -35], [50, 16, 35]).subtract(cube([-48, 2, -33], [48, 17, 33])));
+      const ribbed = k(box.add(cube([-1.5, 0, -37], [1.5, 15, -34])));
+      const options = normalizeLidOptions({ type: "cap", hinge: true, hingeStyle: "outside", clickBumps: true });
+      const volumes = [box, ribbed].map((body) => {
+        const result = lidForSolid(kernel, body, options);
+        if ("error" in result) throw new Error(result.error.code);
+        [result.lid, result.hinge?.knuckles, result.hinge?.cuts, result.hinge?.pin, result.clickBumps?.dimples].forEach((solid) => solid && created.push(solid));
+        return result.lid.volume();
+      });
+      // The rib takes a little of the rim; a hinge moved out for it would add over 1,000 mm³.
+      expect(Math.abs(volumes[1] - volumes[0])).toBeLessThan(50);
+    } finally {
+      created.forEach((solid) => solid.delete());
+    }
+  }, 15_000);
 });
