@@ -13296,7 +13296,7 @@ export function WorkplaneViewport({
         // Alt+digit and comma/period pick the snap step without the menu (#748).
         event.preventDefault();
         chooseSnapGrid(nextSnap);
-        onNotice?.(`${t("workspace.snapGrid")}: ${customSnapGridLabel(nextSnap, workspaceRef.current.customSnapGrids) ?? measurementOptionLabel(nextSnap)}`);
+        onNotice?.(`${t("workspace.snapGrid")}: ${customSnapGridLabel(nextSnap, workspaceRef.current.customSnapGrids, workspaceRef.current) ?? measurementOptionLabel(nextSnap)}`);
       } else if (!editsHeld && !dragging && event.altKey && !event.ctrlKey && !event.metaKey && isLetterPressed(event, "w")) {
         // Ctrl+W would close the tab. Option+W types a sign on the Mac, so the key's position counts too.
         event.preventDefault();

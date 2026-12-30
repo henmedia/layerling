@@ -154,7 +154,7 @@ import {
 } from "@/lib/shelfConnectorSettings";
 import { EGG_OPEN_WALL_MAX_CELL, EGG_OPEN_WALL_MAX_SEED, EGG_OPEN_WALL_MAX_WEB, EGG_OPEN_WALL_MIN_CELL, EGG_OPEN_WALL_MIN_WEB, isEggParts, MAX_EGG_BASE, MAX_EGG_BEAD, MAX_EGG_GAP, MAX_EGG_HOLE, MAX_EGG_NECK, MAX_EGG_PITCH, MAX_EGG_SIDES, MAX_EGG_SIZE, MAX_EGG_WALL, MAX_EGG_WIDEST, MIN_EGG_BEAD, MIN_EGG_GAP, MIN_EGG_NECK, MIN_EGG_PITCH, MIN_EGG_SIDES, MIN_EGG_SIZE, MIN_EGG_WALL, MIN_EGG_WIDEST, normalizeEggSides } from "@/lib/eggPlan";
 import type { CustomSnapGrid, CustomSnapGridSize, FlushFacesMode, GridSize, HistoryRetentionLimit, HoleColorMode, MeasurementAccuracy, ShapeCustomization, ShapeCustomizationMap, ShapeKind, WorkplaneWorkspaceSettings, MouseScheme } from "@/types/layerling";
-import { normalizeScaleForUnits } from "@/lib/measurementUnits";
+import { formatLengthWithUnit, normalizeScaleForUnits } from "@/lib/measurementUnits";
 import { DEFAULT_IMPERIAL_GRID_BLOCK_PRESET, DEFAULT_METRIC_GRID_BLOCK_PRESET, DEFAULT_EDGE_LINE_COLOR, DEFAULT_LIGHT_AZIMUTH, DEFAULT_LIGHT_ELEVATION, DEFAULT_SKETCH_BACKGROUND, DEFAULT_SKETCH_GRID_COLOR, DEFAULT_SKETCH_PLATE_COLOR, DEFAULT_WORKPLANE_BACKGROUND, DEFAULT_WORKPLANE_GRID_COLOR, DEFAULT_WORKPLANE_SURFACE_COLOR, inchGridPresetMm } from "@/lib/workplaneGrid";
 import { isThreadProfile } from "@/lib/threadProfiles";
 import { isTextFontName } from "@/lib/textFontNames";
@@ -520,12 +520,18 @@ export function snapGridForShortcut(
 
 /**
  * What a custom snap step is called in a menu: "½ × MX Key Unit". A step whose
- * measure is no longer in the list keeps working and shows its millimetres.
+ * measure is no longer in the list keeps working and shows its length (in the
+ * workspace's unit when given, millimetres otherwise).
  */
-export function customSnapGridLabel(value: unknown, customGrids: CustomSnapGrid[] = []): string | null {
+export function customSnapGridLabel(
+  value: unknown,
+  customGrids: CustomSnapGrid[] = [],
+  workspace?: Pick<WorkplaneWorkspaceSettings, "units" | "scale" | "accuracy"> & { inchFormat?: WorkplaneWorkspaceSettings["inchFormat"] },
+): string | null {
   const parsed = parseCustomSnapGrid(value);
   if (!parsed) return null;
-  const name = customGrids.find((grid) => grid.size === parsed.size)?.name.trim() || `${parsed.size} mm`;
+  const fallbackSize = workspace ? formatLengthWithUnit(parsed.size, workspace) : `${parsed.size} mm`;
+  const name = customGrids.find((grid) => grid.size === parsed.size)?.name.trim() || fallbackSize;
   // Used whole, a grid carries its name alone: "10 mm", not "1 × 10 mm" (#329).
   if (parsed.divisor === 1) return name;
   return `${CUSTOM_SNAP_GRID_FRACTIONS[parsed.divisor] ?? `1/${parsed.divisor}`} × ${name}`;

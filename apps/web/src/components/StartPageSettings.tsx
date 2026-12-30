@@ -17,6 +17,9 @@ import {
   writeEditorViewPreference,
 } from "@/lib/editorViewPreferences";
 import { useAppTheme } from "@/lib/useAppTheme";
+import { lengthDisplayUnit, setLengthUnit } from "@/lib/measurementUnits";
+import { installWheelForNumberFields } from "@/lib/wheelAnyField";
+import { setWheelSettings } from "@/lib/wheelValueStep";
 import { WORKSPACE_DEFAULT_PULLED_EVENT } from "@/lib/serverWorkspaceDefault";
 import { DEFAULT_SNAP_GRID, normalizeSnapGrid, normalizeWorkspaceSettings, readWorkspaceDefault, saveWorkspaceDefault, WORKSPACE_DEFAULT_SAVED_EVENT, WORKSPACE_DEFAULT_STORAGE_KEY } from "@/lib/workplaneSettings";
 import type { GridSize, WorkplaneWorkspaceSettings } from "@/types/layerling";
@@ -48,6 +51,16 @@ export function StartPageSettings({ onClose }: { onClose: () => void }) {
   const [originDimensionsEnabled, setOriginDimensionsEnabled] = useState(readOriginDimensionsEnabled);
   const [startInPerspective, setStartInPerspective] = useState(readStartInPerspective);
   const [hasStartView, setHasStartView] = useState(() => readStartView() !== null);
+  useEffect(() => {
+    setLengthUnit(workspace);
+    setWheelSettings({
+      fieldStep: workspace.wheelFieldStep,
+      dragStep: workspace.wheelDragStep,
+      turnStep: workspace.wheelTurnStep,
+      millimetersPerUnit: lengthDisplayUnit(workspace).millimetersPerUnit,
+    });
+  }, [workspace]);
+  useEffect(() => installWheelForNumberFields(window), []);
   useEffect(() => {
     const syncViewPrefs = () => {
       setMoveDimensionsEnabled(readMoveDimensionsEnabled());

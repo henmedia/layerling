@@ -16939,21 +16939,23 @@ html[data-theme="dark"] .workspace-custom-snap-add:not(:disabled):hover {
 
 .workspace-dimensions {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 80px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px 48px;
   margin-left: 153px;
 }
 
 .workspace-dimensions label {
   display: grid;
   gap: 6px;
+  min-width: 0;
   color: #7a6550;
   font-size: 13px;
   font-weight: 600;
 }
 
 .workspace-dimensions input {
-  width: 80px;
+  width: 88px;
+  min-width: 0;
   height: 34px;
   padding: 0 7px;
   color: #563e24;
@@ -16961,6 +16963,33 @@ html[data-theme="dark"] .workspace-custom-snap-add:not(:disabled):hover {
   border: 1px solid #dacfc2;
   border-radius: 2px;
   font-weight: 600;
+}
+
+.workspace-length-field {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.workspace-length-field input {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.workspace-dimensions .workspace-length-field input {
+  flex: 0 1 88px;
+}
+
+.workspace-length-unit {
+  flex: 0 0 auto;
+  color: #756657;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.workspace-shape-limit-field {
+  flex: 0 0 auto;
 }
 
 .workspace-shape-picker {
@@ -17534,6 +17563,40 @@ html[data-theme="dark"] .workspace-reset-row button {
 
   .workspace-modal-footer {
     padding-inline: 16px;
+  }
+
+  .workspace-dimensions {
+    margin-left: 0;
+    gap: 12px;
+  }
+
+  .workspace-dimensions .workspace-length-field input {
+    flex: 1 1 auto;
+    width: 100%;
+  }
+
+  .workspace-shape-dimensions,
+  .workspace-shape-special-fields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .workspace-shape-limit {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .workspace-shape-limit-field {
+    width: 100%;
+  }
+
+  .workspace-shape-limit input {
+    flex: 1 1 auto;
+    width: 100%;
+  }
+
+  .workspace-custom-snap-steps {
+    white-space: normal;
+    text-align: right;
   }
 
   .action-buttons button {
@@ -18266,6 +18329,10 @@ html[data-theme="dark"] .workspace-printer-info {
 }
 
 html[data-theme="dark"] .workspace-printer-play-field {
+  color: #b9a58f;
+}
+
+html[data-theme="dark"] .workspace-length-unit {
   color: #b9a58f;
 }
 
