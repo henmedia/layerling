@@ -160,6 +160,7 @@ import {
   threadPitchLimits,
   threadQualityFields,
   formatThreadPlayWarning,
+  threadPairPlayWarning,
   threadProfileDepth,
   threadSettings,
   threadStandardSize,
@@ -6941,7 +6942,8 @@ function getShapePropertiesWithAppLimits(
       );
       properties.push(yesNo("lidKnob", "prop.vaseLidKnob"));
     } else if (vase.lidMode !== "keiner") {
-      const screwLidWarning = vase.lidMode === "schraube" ? formatThreadPlayWarning(vaseThreadSize(vase).depth, vase.lidClearance, workspace) : undefined;
+      const screwLidActive = vase.lidMode === "schraube" && vase.body === "hohl" && vase.lamp === "keine" && vase.insertMode !== "stecker" && vase.insertMode !== "roehrchen";
+      const screwLidWarning = screwLidActive ? formatThreadPlayWarning(vaseThreadSize(vase).depth, vase.lidClearance, workspace) : undefined;
       properties.push(part({ ...range("lidClearance", "prop.vaseLidClearance", 0.05), ...(screwLidWarning ? { warning: screwLidWarning } : {}) }), part(range("lidThickness", "prop.vaseLidThickness", 0.1)), part(range("lidDepth", "prop.vaseLidDepth", 0.5)));
       if (vase.lidMode === "schraube") properties.push(part(range("threadPitch", "prop.vaseThreadPitch", 0.1)), yesNo("lidGrip", "prop.vaseLidGrip"));
     }
@@ -20679,6 +20681,10 @@ export function SelectionInspector({
           <SelectionPivotCard shapes={shapes} pivot={pivot} workspace={workspace} disabled={anyLocked} onChange={onPivotChange} onRemove={onPivotRemove} onInteractionActiveChange={onInteractionActiveChange} />
         </SliderSnapContext.Provider>
       ) : null}
+      {(() => {
+        const pairWarning = threadPairPlayWarning(shapes, workspace);
+        return pairWarning ? <p className="selection-gear-pair property-warning" role="status" data-testid="selection-thread-play-warning">{pairWarning}</p> : null;
+      })()}
       {gearPair ? (
         <p className="selection-gear-pair" role="status">
           {gearPair.distance === null

@@ -26487,11 +26487,13 @@ export function LayerlingEditor({
         }
         commitShapes([...currentShapes(), committedShape], committedShape.id, t("status.shapeAddedMcp", { name: displayShapeName(committedShape) }));
         const threadPlayWarning = committedShape.kind === "thread"
-          ? threadShapePlayWarning(committedShape, workspaceSettingsRef.current)
+          ? threadShapePlayWarning(committedShape, workspaceSettingsRef.current, currentShapes())
           : committedShape.kind === "vase" && committedShape.vase
             ? (() => {
                 const vase = normalizeVaseSettings(committedShape.vase);
-                return vase.lidMode === "schraube" ? formatThreadPlayWarning(vaseThreadSize(vase).depth, vase.lidClearance, workspaceSettingsRef.current) : undefined;
+                return vase.lidMode === "schraube" && vase.body === "hohl" && vase.lamp === "keine" && vase.insertMode !== "stecker" && vase.insertMode !== "roehrchen"
+                  ? formatThreadPlayWarning(vaseThreadSize(vase).depth, vase.lidClearance, workspaceSettingsRef.current)
+                  : undefined;
               })()
             : undefined;
         if (committedShape.kind === "vase" && (params.vaseParts === true || params.vaseAssembled === true)) {
@@ -27489,11 +27491,13 @@ export function LayerlingEditor({
           updated = findShape(target.id) ?? updated;
         }
         const threadPlayWarning = updated.kind === "thread"
-          ? threadShapePlayWarning(updated, workspaceSettingsRef.current)
+          ? threadShapePlayWarning(updated, workspaceSettingsRef.current, currentShapes())
           : updated.kind === "vase" && updated.vase
             ? (() => {
                 const vase = normalizeVaseSettings(updated.vase);
-                return vase.lidMode === "schraube" ? formatThreadPlayWarning(vaseThreadSize(vase).depth, vase.lidClearance, workspaceSettingsRef.current) : undefined;
+                return vase.lidMode === "schraube" && vase.body === "hohl" && vase.lamp === "keine" && vase.insertMode !== "stecker" && vase.insertMode !== "roehrchen"
+                  ? formatThreadPlayWarning(vaseThreadSize(vase).depth, vase.lidClearance, workspaceSettingsRef.current)
+                  : undefined;
               })()
             : undefined;
         if (updated.kind === "vase" && (params.vaseParts === true || params.vaseAssembled === true)) {

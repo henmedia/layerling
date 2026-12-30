@@ -2080,7 +2080,9 @@ export function threadPlayOverlap(depthMm: number, radialPlayMm: number): { dept
 }
 
 /** Effective radial overlap for a normalized thread shape's active play field (clearance for nut/bore, boltClearance for screw/rod). */
-export function threadSettingsPlayOverlap(settings: Pick<ThreadSettings, "role" | "profile" | "pitch" | "depth" | "clearance" | "boltClearance">) {
+export function threadSettingsPlayOverlap(
+  settings: Pick<ThreadSettings, "role" | "profile" | "pitch" | "depth" | "clearance" | "boltClearance"> & Partial<Pick<ThreadSettings, "diameter">>,
+) {
   const radialPlay = (settings.role === "nut" || settings.role === "bore" ? settings.clearance : settings.boltClearance) / 2;
   return threadPlayOverlap(threadProfileDepth(settings), radialPlay);
 }
@@ -2098,11 +2100,62 @@ export function formatThreadPlayWarning(depthMm: number, radialPlayMm: number, w
   return t("thread.playUsesUpThread", { overlap });
 }
 
-/** Translated hint for a thread shape when its active play setting uses up its real profile depth; undefined otherwise. */
-export function threadShapePlayWarning(shape: ThreadShapeFields, workspace: ThreadPlayWorkspace): string | undefined {
+function isInternalThreadRole(role: ThreadRole): boolean {
+  return role === "nut" || role === "bore";
+}
+
+function threadsCanMate(a: ThreadSettings, b: ThreadSettings): boolean {
+  if (isInternalThreadRole(a.role) === isInternalThreadRole(b.role)) return false;
+  if (Math.abs(a.diameter - b.diameter) > 1e-4 || Math.abs(a.pitch - b.pitch) > 1e-4) return false;
+  if (a.profile !== b.profile || a.hand !== b.hand || a.taper !== b.taper || a.starts !== b.starts) return false;
+  if (a.profile === "custom" && Math.abs(a.depth - b.depth) > 1e-4) return false;
+  return true;
+}
+
+type ThreadCandidateShape = ThreadShapeFields & { id?: string; kind?: string };
+
+/**
+ * Translated hint for a thread shape when its active play (plus any mating opposite-role thread's play
+ * in `others`, when provided — a screw's bolt clearance and a nut's clearance add up) uses up its real
+ * profile depth; undefined otherwise.
+ */
+export function threadShapePlayWarning(
+  shape: ThreadCandidateShape,
+  workspace: ThreadPlayWorkspace,
+  others?: readonly ThreadCandidateShape[],
+): string | undefined {
   const settings = threadSettings(shape);
-  const radialPlay = (settings.role === "nut" || settings.role === "bore" ? settings.clearance : settings.boltClearance) / 2;
-  return formatThreadPlayWarning(threadProfileDepth(settings), radialPlay, workspace);
+  const depth = threadProfileDepth(settings);
+  const ownRadial = (isInternalThreadRole(settings.role) ? settings.clearance : settings.boltClearance) / 2;
+  let partnerRadial = 0;
+  if (others?.length && ownRadial > 0) {
+    for (const other of others) {
+      if (other === shape || (shape.id && other.id === shape.id)) continue;
+      if (other.kind && other.kind !== "thread") continue;
+      const otherSettings = threadSettings(other);
+      if (!threadsCanMate(settings, otherSettings)) continue;
+      const radial = (isInternalThreadRole(otherSettings.role) ? otherSettings.clearance : otherSettings.boltClearance) / 2;
+      if (radial > partnerRadial) partnerRadial = radial;
+    }
+  }
+  return formatThreadPlayWarning(depth, ownRadial + partnerRadial, workspace);
+}
+
+/**
+ * Translated hint for a selected pair of mating threads (one screw/rod and one nut/bore with matching
+ * thread geometry) when their combined radial play (`boltClearance / 2 + clearance / 2`) uses up the depth.
+ */
+export function threadPairPlayWarning(
+  shapes: readonly ThreadCandidateShape[],
+  workspace: ThreadPlayWorkspace,
+): string | undefined {
+  if (shapes.length !== 2 || shapes[0].kind !== "thread" || shapes[1].kind !== "thread") return undefined;
+  const a = threadSettings(shapes[0]);
+  const b = threadSettings(shapes[1]);
+  if (!threadsCanMate(a, b)) return undefined;
+  const radialA = (isInternalThreadRole(a.role) ? a.clearance : a.boltClearance) / 2;
+  const radialB = (isInternalThreadRole(b.role) ? b.clearance : b.boltClearance) / 2;
+  return formatThreadPlayWarning(threadProfileDepth(a), radialA + radialB, workspace);
 }
 
 /** Die Kennzahlen des Whitworth-Profils, in Steigungen. */

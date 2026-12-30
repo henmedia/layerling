@@ -124,12 +124,12 @@ describe("Audit gp48-31: thread play overlap hint", () => {
     const bottleClearance = getShapeProperties(shallowBottle, () => {}, MM_WS).find((prop) => prop.id === "clearance");
     expect(bottleClearance && "warning" in bottleClearance ? bottleClearance.warning : undefined).toContain("0 mm");
 
-    // Vase screw lid in ShapeInspector (pitch 2.0 -> depth 0.6 mm; lidClearance 0.6 -> 0 mm overlap).
-    const vaseWarn = makeVase({ lidMode: "schraube", threadPitch: 2, lidClearance: 0.6 });
+    // Vase screw lid in ShapeInspector (hollow vase, pitch 2.0 -> depth 0.6 mm; lidClearance 0.6 -> 0 mm overlap).
+    const vaseWarn = makeVase({ body: "hohl", lidMode: "schraube", threadPitch: 2, lidClearance: 0.6 });
     const vasePropWarn = getShapeProperties(vaseWarn, () => {}, MM_WS).find((prop) => prop.id === "vaseParts.lidClearance");
     expect(vasePropWarn && "warning" in vasePropWarn ? vasePropWarn.warning : undefined).toContain("0 mm");
 
-    const vaseQuiet = makeVase({ lidMode: "schraube", threadPitch: 3, lidClearance: 0.35 });
+    const vaseQuiet = makeVase({ body: "hohl", lidMode: "schraube", threadPitch: 3, lidClearance: 0.35 });
     const vasePropQuiet = getShapeProperties(vaseQuiet, () => {}, MM_WS).find((prop) => prop.id === "vaseParts.lidClearance");
     expect(vasePropQuiet && "warning" in vasePropQuiet ? vasePropQuiet.warning : undefined).toBeUndefined();
 
