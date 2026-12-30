@@ -119,7 +119,8 @@ describe("Audit gp46-03: boolean operations at dimensional and touching limits",
       const solid = mk({ kind: "box", x: 0, z: 0, width: 20, depth: 20, height: 20 });
       const through = mk({ kind: "box", x: 0, z: 0, width: 6, depth: 6, height: 20, hole: true });
       const grazing = mk({ kind: "box", x: 0, z: 0, elevation: 20 - eps, width: 6, depth: 6, height: 5, hole: true });
-      const aside = mk({ kind: "box", x: 60, z: 0, width: 20, depth: 20, height: 0.01 });
+      // Flush with the hole at its side, not cut by it.
+      const aside = mk({ kind: "box", x: 13, z: 0, width: 20, depth: 20, height: 0.01 });
       const plain = await buildGroupedShapeFromSelection([solid, through], LIMIT);
       const cut = await buildGroupedShapeFromSelection([solid, through, grazing], LIMIT);
       expect(meshForShape(cut.group!).faces.length).toBe(meshForShape(plain.group!).faces.length);

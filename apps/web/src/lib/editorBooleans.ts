@@ -5808,10 +5808,10 @@ function boxedBooleanMeshShape(selection: WorkplaneShape[], groupChildren?: Work
   const solidBoxes = solids.map(shapeAabb);
   const cutters = holes.map((hole) => shapeAabb(paddedCutterShape(hole)));
   // A box of 0.01 mm that a hole reaches: the cuboids below drop so thin a one whole, so the general cut takes it.
-  // One no hole reaches changes nothing, and a hole that only grazes a thicker box goes on leaving it alone, as saved groups do.
+  // One no hole reaches, or that one only touches, changes nothing, and a hole that only grazes a thicker box goes on leaving it alone, as saved groups do.
   const reaches = (a: Cuboid, b: Cuboid) =>
-    Math.min(a.maxX, b.maxX) > Math.max(a.minX, b.minX) && Math.min(a.maxY, b.maxY) > Math.max(a.minY, b.minY) && Math.min(a.maxZ, b.maxZ) > Math.max(a.minZ, b.minZ);
-  if (solidBoxes.some((box) => !positiveCuboid(box) && cutters.some((cutter) => reaches(box, cutter)))) {
+    Math.min(a.maxX, b.maxX) - Math.max(a.minX, b.minX) > 1e-4 && Math.min(a.maxY, b.maxY) - Math.max(a.minY, b.minY) > 1e-4 && Math.min(a.maxZ, b.maxZ) - Math.max(a.minZ, b.minZ) > 1e-4;
+  if (solidBoxes.some((box) => !positiveCuboid(box) && holes.some((hole) => reaches(box, shapeAabb(hole))))) {
     return null;
   }
   const cuboids = solidBoxes.flatMap((solidBox) => cutters.reduce<Cuboid[]>((parts, cutter) => parts.flatMap((part) => subtractCuboid(part, cutter)), [solidBox]));
