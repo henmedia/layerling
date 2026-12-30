@@ -614,6 +614,7 @@ type WorkplaneViewportProps = {
   onSectionContours?: (axis: SectionPlaneAxis, offset: number, frame: SectionFrame | null) => Promise<SectionLoop[]>;
   /** The bodies of the cut with their colours, to fill the cut face of the section view (#516). */
   onSectionBodies?: (axis: SectionPlaneAxis, offset: number, frame: SectionFrame | null) => Promise<SectionBody[]>;
+  onSectionCancel?: () => void;
 };
 /** How long a captured picture waits for the cut face of the section view, in ms. */
 const SECTION_FACE_WAIT_MS = 10_000;
@@ -2904,6 +2905,7 @@ export function WorkplaneViewport({
   onSketchFromSection,
   onSectionContours,
   onSectionBodies,
+  onSectionCancel,
 }: WorkplaneViewportProps) {
   // The cylinder the wrap card shows while it is open (Discussion #2580).
   const [cylinderWrapPreview, setCylinderWrapPreview] = useState<CylinderWrapPreview | null>(null);
@@ -4992,11 +4994,12 @@ export function WorkplaneViewport({
     // "Open" leaves the cut as the clipping makes it (#446): nothing is cut, nothing is drawn.
     if (!sectionSettings.enabled || !onSectionBodies || sectionCutFace === "open") {
       runner.clear();
+      onSectionCancel?.();
       if (threeRef.current) clearSectionCaps(threeRef.current);
       return;
     }
     runner.request({ axis: sectionSettings.axis, offset: sectionSettings.offset, frame: sectionSettings.frame ?? null, shapes, cutFace: sectionCutFace });
-  }, [sectionSettings.enabled, sectionSettings.axis, sectionSettings.offset, sectionSettings.frame, shapes, onSectionBodies, sectionCutFace]);
+  }, [sectionSettings.enabled, sectionSettings.axis, sectionSettings.offset, sectionSettings.frame, shapes, onSectionBodies, onSectionCancel, sectionCutFace]);
 
   useEffect(() => () => sectionCapRunnerRef.current?.clear(), []);
 

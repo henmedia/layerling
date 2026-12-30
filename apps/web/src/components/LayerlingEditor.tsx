@@ -507,7 +507,7 @@ import { HOLLOW_GRID_PLAIN_ONLY, HollowGridRefusal, notOnGrid } from "@/lib/holl
 import { exactBehindMesh, hollowAskOf, hollowedAsMesh, KernelRefusals, kernelGaveUpHollowing, meshHollowRoute, offersMeshHollow, type MeshHollowHow } from "@/lib/meshHollow";
 import { raisedTriangleLimit, withLooseHoleHint } from "@/lib/triangleLimitNotice";
 import { MESH_OFFSET_MAX_TRIANGLES, offersMeshFallback, offersMeshOffset } from "@/lib/meshOffset";
-import { adapterForShapesOffThread, buildBlendShapeOffThread, buildGroupedShapeOffThread, buildLoosePieceHoleShapesOffThread, exportSolidVolumeOffThread, callOffFaceRead, faceReadInWorker, createFaceReadKeeper, faceReadPositionsOffThread, punchPlanWithFilledLooseOffThread, simplifiedMeshShapeOffThread, simplifyTrianglePositionsOffThread, previewSplitConnectorsOffThread, previewStretchOffThread, articulateShapesOffThread, lidForShapesOffThread, lidPreviewOffThread, lidTopOffThread, lidRoomsOffThread, checkClearanceOffThread, checkPrintOffThread, moldForShapesOffThread, analyseMoldOffThread, forgetMoldMasterOffThread, checkLayersOffThread, subscribeGeometryBusy, verifyCutLooseCandidateOffThread, warmGeometryWorker, wholeOnThePage } from "@/lib/geometryWorker";
+import { adapterForShapesOffThread, buildBlendShapeOffThread, buildGroupedShapeOffThread, buildLoosePieceHoleShapesOffThread, exportSolidVolumeOffThread, callOffFaceRead, callOffGeometryTask, faceReadInWorker, createFaceReadKeeper, faceReadPositionsOffThread, punchPlanWithFilledLooseOffThread, sectionMeshesOffThread, simplifiedMeshShapeOffThread, simplifyTrianglePositionsOffThread, previewSplitConnectorsOffThread, previewStretchOffThread, articulateShapesOffThread, lidForShapesOffThread, lidPreviewOffThread, lidTopOffThread, lidRoomsOffThread, checkClearanceOffThread, checkPrintOffThread, moldForShapesOffThread, analyseMoldOffThread, forgetMoldMasterOffThread, checkLayersOffThread, subscribeGeometryBusy, verifyCutLooseCandidateOffThread, warmGeometryWorker, wholeOnThePage } from "@/lib/geometryWorker";
 import { buildSketchLoftFromSelection, rebuildSketchLoft, canSketchLoft, MAX_LOFT_SKETCHES, offersSmoothLoft } from "@/lib/sketchLoft";
 import { alignBounds, sizeAlignmentState, sizedShapesForSelection } from "@/lib/alignSize";
 import { BLEND_DETAILS, BLEND_RADIUS, blendStretch, drawnBlendRadius } from "@/lib/blendLimits";
@@ -24872,68 +24872,58 @@ export function LayerlingEditor({
   // The slow part of the section - the bodies of the design, joined and separated by colour - does not depend
   // on the plane, so it is made once per state of the design; only the slicing is made again when the plane
   // moves. That lets the filled cut face follow the plane while it is dragged (#516, rondlh).
-  const makeSectionMeshes = useCallback(async (shapesNow: WorkplaneShape[]) => {
-    // Counted before bundles are opened into their parts: after, a name tag of three layers counted -2 (Antigravity round 33).
-    const { visible, hiddenNote, hiddenCount } = visibleExportShapes(shapesNow);
-    const { solids, meshes: cut, cut: wasCut } = await wholeOnThePage(() => exportBodiesWithLooseHoles(visible));
-    if (solids.length === 0) return { solids, meshes: [], quellen: [] as number[], ownerGroups: [] as string[][], gescheitert: 0, hiddenNote, hiddenCount };
-    const { meshes, quellen, verschmolzen, gescheitert } = await colorSeparatedExportMeshes(solids, cut, wasCut);
-    const ownerOf = (shape: WorkplaneShape) => exportBundleScopeOf(shape) ?? shape.id;
-    // Each cut solid's box once, not once per section body (only needed when bodies were joined).
-    const solidBoxes = verschmolzen === 0 ? [] : cut.map((part) => meshBounds(part.vertices));
-    const ownerGroups = meshes.map((mesh, index) => {
-      const source = solids[quellen[index]];
-      if (!source) return [];
-      const primary = ownerOf(source);
-      if (verschmolzen === 0) return [primary];
-      const color = resolvedExportColor(source);
-      const box = meshBounds(mesh.vertices);
-      if (!box) return [primary];
-      const owners = new Set<string>([primary]);
-      solids.forEach((other, solidIndex) => {
-        if (resolvedExportColor(other) !== color) return;
-        const otherOwner = ownerOf(other);
-        if (owners.has(otherOwner)) return;
-        const otherBox = solidBoxes[solidIndex];
-        if (otherBox && boundsOverlap(box, otherBox, -1e-4)) owners.add(otherOwner);
-      });
-      return [...owners];
-    });
-    return { solids, meshes, quellen, ownerGroups, gescheitert, hiddenNote, hiddenCount };
-  }, []);
-  const sectionMeshCacheRef = useRef<{ shapes: WorkplaneShape[]; made: ReturnType<typeof makeSectionMeshes> } | null>(null);
+  const makeSectionMeshes = useCallback((shapesNow: WorkplaneShape[], signal: AbortSignal) => sectionMeshesOffThread(shapesNow, signal), []);
+  const sectionMeshCacheRef = useRef<{ shapes: WorkplaneShape[]; abort: AbortController; settled: boolean; made: ReturnType<typeof makeSectionMeshes> } | null>(null);
   // Drop the cached scene and its exported section meshes once the scene or History view changes.
   useEffect(() => {
     const shapesNow = historyViewState?.shapes ?? shapes;
     if (sectionMeshCacheRef.current && sectionMeshCacheRef.current.shapes !== shapesNow) {
+      callOffGeometryTask(sectionMeshCacheRef.current.abort);
       sectionMeshCacheRef.current = null;
     }
   }, [historyViewState, shapes]);
+  useEffect(() => () => {
+    if (sectionMeshCacheRef.current) {
+      callOffGeometryTask(sectionMeshCacheRef.current.abort, true);
+      sectionMeshCacheRef.current = null;
+    }
+  }, []);
+  const cancelSectionMeshes = useCallback(() => {
+    const cache = sectionMeshCacheRef.current;
+    if (!cache || cache.settled || sectionSvgRunningRef.current) return;
+    callOffGeometryTask(cache.abort);
+    sectionMeshCacheRef.current = null;
+  }, []);
   /** The bodies the section view cuts, built once for as long as the design stays as it is. */
   const sectionMeshes = useCallback(() => {
     // In the History view the state shown is cut, for the view, its measurements and the SVG (Antigravity round 25).
     const shapesNow = historyViewStateRef.current?.shapes ?? shapesRef.current;
     let cache = sectionMeshCacheRef.current;
     if (!cache || cache.shapes !== shapesNow) {
-      cache = { shapes: shapesNow, made: makeSectionMeshes(shapesNow) };
+      if (cache) callOffGeometryTask(cache.abort);
+      const abort = new AbortController();
+      const made = makeSectionMeshes(shapesNow, abort.signal);
+      cache = { shapes: shapesNow, abort, settled: false, made };
       sectionMeshCacheRef.current = cache;
-      cache.made.catch(() => {
+      made.then(() => {
+        cache!.settled = true;
+      }, () => {
         if (sectionMeshCacheRef.current === cache) sectionMeshCacheRef.current = null;
       });
     }
     return cache.made;
   }, [makeSectionMeshes]);
   const sectionBodiesAt = useCallback(async (axis: SectionPlaneAxis, offset: number, frame: SectionFrame | null = null) => {
-    const { solids, meshes, quellen, ownerGroups, gescheitert, hiddenNote, hiddenCount } = await sectionMeshes();
-    if (solids.length === 0) return { bodies: [], hiddenNote, hiddenCount, unionFailed: false };
+    const { solidsCount, meshes, parts, gescheitert, hiddenNote, hiddenCount } = await sectionMeshes();
+    if (solidsCount === 0) return { bodies: [], hiddenNote, hiddenCount, unionFailed: false };
     const bodies = meshes.map((mesh, index) => {
-      const source = solids[quellen[index]];
+      const part = parts[index];
       return {
-        name: source ? displayShapeName(source) : mesh.name,
-        sourceId: source?.id ?? null,
-        ownerIds: ownerGroups[index] ?? [],
-        color: resolvedExportColor(source) ?? "#000000",
-        seeThrough: Boolean(source?.transparent) && !source?.hole,
+        name: part?.name ?? mesh.name,
+        sourceId: part?.sourceId ?? null,
+        ownerIds: part?.ownerIds ?? [],
+        color: part?.color ?? "#000000",
+        seeThrough: Boolean(part?.seeThrough),
         // A turned plane (#644) slices the bodies moved into its frame; the outlines are then in the frame's terms.
         loops: sliceMeshContours(sectionMeshInFrame(mesh, frame), axis, offset),
       };
@@ -24956,8 +24946,8 @@ export function LayerlingEditor({
   const sectionContours = useCallback(async (axis: SectionPlaneAxis, offset: number, frame: SectionFrame | null = null) => {
     // The bodies the section view keeps for as long as the design stays as it is: building them again for every
     // step of the plane's slider cut the loose holes and joined the colours anew each time.
-    const { solids, meshes } = await sectionMeshes();
-    if (solids.length === 0) return [];
+    const { solidsCount, meshes } = await sectionMeshes();
+    if (solidsCount === 0) return [];
     return meshes.flatMap((mesh) => sliceMeshContours(sectionMeshInFrame(mesh, frame), axis, offset));
   }, [sectionMeshes]);
 
@@ -25039,8 +25029,8 @@ export function LayerlingEditor({
   const faceSketchAt = useCallback(async (workplane: PlacementWorkplane, shapeId: string | null, point: [number, number, number] | null = null) => {
     const frame = sectionFrameFromWorkplane(workplane);
     if (!frame) throw new Error(t("status.faceSketchNoFace"));
-    const { solids, meshes, quellen } = await sectionMeshes();
-    let ownMeshes = shapeId ? meshes.filter((_, index) => solids[quellen[index]]?.id === shapeId) : [];
+    const { meshes, parts } = await sectionMeshes();
+    let ownMeshes = shapeId ? meshes.filter((_, index) => parts[index]?.sourceId === shapeId) : [];
     // A bundle's parts come out of the export under ids of their own, and a body joined with a neighbour of its colour
     // under that one's: nothing matched, and the whole scene's outlines went into the sketch (Antigravity round 34).
     // The body is then read on its own, with the loose holes that cut it.
@@ -36532,6 +36522,7 @@ export function LayerlingEditor({
           onSketchFromSection={(settings) => void sketchFromSection(settings)}
           onSectionContours={sectionContours}
           onSectionBodies={sectionBodies}
+          onSectionCancel={cancelSectionMeshes}
           />
         )}
       </div>

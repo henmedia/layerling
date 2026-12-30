@@ -32,6 +32,7 @@ import type { ModelSplitPlane } from "@/lib/modelSplit";
 import type { SplitConnectorOptions } from "@/lib/splitConnectors";
 import { meshHollowPositions, type MeshHollowHow, type MeshHollowResult } from "@/lib/meshHollow";
 import { meshOffsetPositions, type MeshOffsetResult } from "@/lib/meshOffset";
+import { buildSectionMeshes, packSectionMeshes, unpackSectionMeshes, type PackedSectionMeshes, type SectionMeshesResult } from "@/lib/sectionMeshes";
 import type { SectionShellResult } from "@/lib/sectionShell";
 import { openWallPositions, packOpenWallMesh, type OpenWallResult, type ShellOpenWall } from "@/lib/shellOpenWall";
 import { simplifyTrianglePositions, type SimplifiedMesh, type SimplifyOptions } from "@/lib/meshSimplify";
@@ -877,6 +878,45 @@ export function importedShapesFromObjOffThread(fileName: string, text: string, m
   return runGeometryTask("obj", { fileName, text, mtlSources: [...mtlSources], placement }, async () => importedShapesFromObj(fileName, text, mtlSources, placement), () => {
     throw new Error(t("status.computeTimedOut"));
   }, undefined, true);
+}
+
+function rejectOnAbort<T>(promise: Promise<T>, signal?: AbortSignal): Promise<T> {
+  if (!signal) return promise;
+  if (signal.aborted) return Promise.reject(new DOMException("Aborted", "AbortError"));
+  let onAbort: (() => void) | null = null;
+  const aborted = new Promise<never>((_resolve, reject) => {
+    onAbort = () => reject(new DOMException("Aborted", "AbortError"));
+    signal.addEventListener("abort", onAbort, { once: true });
+  });
+  return Promise.race([promise, aborted]).finally(() => {
+    if (onAbort) signal.removeEventListener("abort", onAbort);
+  });
+}
+
+/**
+ * The section view's cut and colour-separated bodies (buildSectionMeshes in lib/sectionMeshes.ts) off the page: on a
+ * design with many overlapping bodies the first switch to section view held the page for seconds. Called off via
+ * `signal`, the worker is stopped and the returned promise rejects with AbortError so callers never hang.
+ */
+export function sectionMeshesOffThread(shapes: readonly WorkplaneShape[], signal?: AbortSignal): Promise<SectionMeshesResult> {
+  const onPage = () => buildSectionMeshes(shapes);
+  if (containsText(shapes)) return rejectOnAbort(runFallback(onPage, signal), signal);
+  return rejectOnAbort(
+    runGeometryTask<PackedSectionMeshes>(
+      "sectionMeshes",
+      { shapes: [...shapes] },
+      async () => packSectionMeshes(await buildSectionMeshes(shapes)),
+      () => {
+        throw new Error(t("status.computeTimedOut"));
+      },
+      signal,
+      true,
+      undefined,
+      false,
+      true,
+    ).then(unpackSectionMeshes),
+    signal,
+  );
 }
 
 /**

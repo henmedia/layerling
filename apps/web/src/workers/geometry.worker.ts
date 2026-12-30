@@ -27,6 +27,7 @@ import { prepareImportedMeshDisplay } from "@/lib/importedMeshDisplay";
 import { meshHollowPositions, type MeshHollowHow } from "@/lib/meshHollow";
 import { meshOffsetPositions } from "@/lib/meshOffset";
 import { partColorFaces, type PartColorInput } from "@/lib/partColorFaces";
+import { buildSectionMeshes, packSectionMeshes } from "@/lib/sectionMeshes";
 import { sectionShellPositions } from "@/lib/sectionShell";
 import { simplifiedMeshShape } from "@/lib/simplifiedMeshShape";
 import { openWallPositions, type PackedOpenWallMesh, type ShellOpenWall } from "@/lib/shellOpenWall";
@@ -223,6 +224,9 @@ async function handleRequest(event: MessageEvent<GeometryWorkerRequest>) {
     } else if (request.task === "meshExport") {
       const { shapes, format, title, thumbnail, options } = args as { shapes: WorkplaneShape[]; format: MeshExportFormat; title: string; thumbnail?: Uint8Array; options?: MeshExportOptions };
       result = await meshExportFile(shapes, format, title, thumbnail, options);
+    } else if (request.task === "sectionMeshes") {
+      const { shapes } = args as { shapes: WorkplaneShape[] };
+      result = packSectionMeshes(await buildSectionMeshes(shapes));
     } else if (request.task === "estimate") {
       const { source } = args as { source: WorkplaneShape[] };
       result = await exportSolidVolume(source);
@@ -268,7 +272,7 @@ async function handleRequest(event: MessageEvent<GeometryWorkerRequest>) {
     });
     // A file's bytes or a face read's positions are handed over, not copied: made for this answer and kept nowhere here,
     // unlike what other tasks give back (a simplified mesh stays kept under its key for the next count).
-    if (request.task === "meshExport" || request.task === "face" || request.task === "partColors") transfer.push(...viewTransfer(result, transfer));
+    if (request.task === "meshExport" || request.task === "sectionMeshes" || request.task === "face" || request.task === "partColors") transfer.push(...viewTransfer(result, transfer));
     post({ requestId: request.requestId, ok: true, payload: packed.value, buffers: packed.buffers, displays, ...(kernelLost() ? { kernelLost: true } : {}) }, transfer);
   } catch (error) {
     noteManifoldFault(error);
