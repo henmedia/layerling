@@ -132,7 +132,7 @@ Gira a roda do rato enquanto arrastas para levar o elemento um passo mais longe 
 ::: A moldura em torno da seleção
 Arrasta uma pega de canto para alterar a largura e a altura em conjunto; mantém [[Shift]] premida para manter as proporções e [[Alt]] para redimensionar em torno do centro (combinável com [[Shift]]).
 Arrasta uma pega lateral para alterar apenas numa direção (com [[Alt]], simetricamente em torno do centro).
-Clica na etiqueta da largura ou da altura para escrever um novo tamanho, também como soma ("60+12.5") ou em percentagem ("150%").
+Clica na etiqueta da largura ou da altura para escrever um novo tamanho, também como soma ("60+12,5") ou em percentagem ("150%").
 Arrasta as setas curvas para além dos cantos para rodar toda a seleção em torno do seu centro.
 => O valor sobre o ponteiro mostra o ângulo; com [[Shift]] premida, move-se em passos de 15°.
 => Enquanto rodas, aparece um anel: com o ponteiro dentro dele, a rotação encaixa de 22,5° em 22,5°; fora dele, avança em graus inteiros, seja qual for a grelha.
@@ -241,7 +241,7 @@ Clica na etiqueta da dimensão de uma linha reta e escreve o comprimento.
 
 Depois de marcares o primeiro ponto com {{ui:sketch.line}} ou {{ui:sketch.smooth}}, basta escreveres um número: abrem-se dois campos junto à linha, {{ui:sketch.typedLength}} na unidade da área de trabalho e {{ui:sketch.typedAngle}} em graus. [[<]] ou [[Tab]] muda para o ângulo, pelo que "50<30" cria uma linha com 50 mm de comprimento a 30°, como no AutoCAD. [[Enter]] fixa o ponto e podes escrever logo a linha seguinte; [[Esc]] fecha os campos sem terminar a cadeia de linhas.
 
-O ângulo conta no sentido contrário ao dos ponteiros do relógio a partir da direita: 0° para a direita, 90° para cima, 180° para a esquerda, 270° para baixo. Se o deixares vazio, a linha segue o ponteiro, pelo que indicas apenas o comprimento e mostras a direção com o rato. Somas como "40+12.5" funcionam em ambos os campos. Se o ponto ficar demasiado longe da placa, o campo avisa e aguarda outro valor.
+O ângulo conta no sentido contrário ao dos ponteiros do relógio a partir da direita: 0° para a direita, 90° para cima, 180° para a esquerda, 270° para baixo. Se o deixares vazio, a linha segue o ponteiro, pelo que indicas apenas o comprimento e mostras a direção com o rato. Somas como "40+12,5" funcionam em ambos os campos. Se o ponto ficar demasiado longe da placa, o campo avisa e aguarda outro valor.
 
 ## Curvar um lado reto
 
@@ -265,7 +265,7 @@ Clica num ponto de canto onde se encontram **duas linhas retas**: junto aos comp
 
 Um ponto bloqueado fica onde está e um valor escrito trabalha em torno dele: um comprimento move a extremidade livre da linha e um ângulo roda a linha cuja extremidade distante está livre. Também é possível bloquear um único ponto: seleciona-o e prime [[Ctrl]]+[[L]]. Desta forma, podes tornar um contorno exato canto após canto: bloqueia um canto, escreve o comprimento e o ângulo da linha seguinte, bloqueia a sua extremidade e continua.
 
-Mover um ponto altera três ângulos: no próprio ponto e nos dois cantos vizinhos nas extremidades distantes das suas linhas. Por isso, o layerling mostra também esses dois, e cada um pode ser clicado e editado. Assim, podes definir, por exemplo, o canto inferior esquerdo para 75,5° enquanto o ponto superior esquerdo, que se move para o efeito, está selecionado. Também podes fazer cálculos aqui, p. ex. "90-14.5".
+Mover um ponto altera três ângulos: no próprio ponto e nos dois cantos vizinhos nas extremidades distantes das suas linhas. Por isso, o layerling mostra também esses dois, e cada um pode ser clicado e editado. Assim, podes definir, por exemplo, o canto inferior esquerdo para 75,5° enquanto o ponto superior esquerdo, que se move para o efeito, está selecionado. Também podes fazer cálculos aqui, p. ex. "90-14,5".
 
 Um canto não mostra nenhum ângulo quando uma curva se encontra com ele ou quando se encontram mais de duas linhas. O botão {{ui:sketch.showMeasurements}} na barra de vistas à esquerda oculta o ângulo juntamente com os comprimentos.
 

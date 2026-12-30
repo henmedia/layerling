@@ -132,7 +132,7 @@ Otáčením kolečka myši během tažení posunete taženou věc o krok dál ve
 ::: Rámeček kolem výběru
 Tažením za rohový úchyt změníte šířku a výšku zároveň; podržením [[Shift]] zachováte poměr stran a s [[Alt]] změníte velikost souměrně kolem středu (lze kombinovat se [[Shift]]).
 Tažením za boční úchyt změníte jen jeden směr (s [[Alt]] souměrně kolem středu).
-Kliknutím na údaj šířky nebo výšky zadáte novou velikost, i jako součet („60+12.5“) nebo v procentech („150%“).
+Kliknutím na údaj šířky nebo výšky zadáte novou velikost, i jako součet („60+12,5“) nebo v procentech („150%“).
 Tažením za zahnuté šipky za rohy otočíte celý výběr kolem jeho středu.
 => Číslo nad ukazatelem ukazuje úhel; s podrženou [[Shift]] se otáčí po 15°.
 => Při otáčení se objeví kruh: s ukazatelem uvnitř se otočení přichytává po 22,5°, venku jde po celých stupních, bez ohledu na mřížku.
@@ -241,7 +241,7 @@ Klikněte na údaj délky přímé čáry a zadejte délku.
 
 Po prvním bodu nástroje {{ui:sketch.line}} nebo {{ui:sketch.smooth}} začněte psát číslo. Otevřou se {{ui:sketch.typedLength}} v jednotce pracovní plochy a {{ui:sketch.typedAngle}} ve stupních. [[<]] nebo [[Tab]] přepne na úhel. Zápis „50<30“ vytvoří úsečku délky 50 mm pod úhlem 30° jako v AutoCADu. [[Enter]] položí bod a můžete zadávat další úsek. [[Esc]] zavře pole, ale neukončí kreslení řetězce.
 
-Úhel se měří proti směru hodinových ručiček od pravé strany: 0° doprava, 90° nahoru, 180° doleva a 270° dolů. Prázdný úhel ponechá směr podle ukazatele, takže určíte jen délku. Obě pole přijímají výrazy jako „40+12.5“. Pokud by bod skončil příliš daleko mimo podložku, pole upozorní a čeká na jinou hodnotu.
+Úhel se měří proti směru hodinových ručiček od pravé strany: 0° doprava, 90° nahoru, 180° doleva a 270° dolů. Prázdný úhel ponechá směr podle ukazatele, takže určíte jen délku. Obě pole přijímají výrazy jako „40+12,5“. Pokud by bod skončil příliš daleko mimo podložku, pole upozorní a čeká na jinou hodnotu.
 
 ## Prohnutí přímé strany
 
@@ -265,7 +265,7 @@ U bodu spojujícího **dvě úsečky** se vedle délek zobrazuje **úhel** s mal
 
 Zamčený bod zůstává na místě a zadaná hodnota se tomu přizpůsobí: délka posune volný konec čáry a úhel otočí tu čáru, jejíž vzdálený konec je volný. Zamknout lze i jediný bod: vyberte ho a stiskněte [[Ctrl]]+[[L]]. Tak lze obrys zpřesnit roh po rohu: zamkněte roh, zadejte délku a úhel další čáry, zamkněte její konec a pokračujte.
 
-Posun bodu mění úhel v něm i ve dvou sousedních rozích. Zobrazují se proto všechny tři a každý lze zadat. Můžete například nastavit levý spodní roh na 75,5°, i když vybíráte levý horní bod, který se tím posune. Fungují i výpočty, například „90-14.5“.
+Posun bodu mění úhel v něm i ve dvou sousedních rozích. Zobrazují se proto všechny tři a každý lze zadat. Můžete například nastavit levý spodní roh na 75,5°, i když vybíráte levý horní bod, který se tím posune. Fungují i výpočty, například „90-14,5“.
 
 Úhel se nezobrazuje, když do rohu vstupuje křivka nebo více než dvě čáry. Tlačítko {{ui:sketch.showMeasurements}} v liště pohledu vlevo jej skryje spolu s délkami.
 

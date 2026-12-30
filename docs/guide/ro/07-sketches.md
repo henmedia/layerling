@@ -132,7 +132,7 @@ Rotește rotița mouse-ului în timp ce tragi ca să duci elementul un pas mai d
 ::: Cadrul din jurul selecției
 Trage de un mâner de colț ca să modifici lățimea și înălțimea împreună; ține apăsat [[Shift]] ca să păstrezi proporțiile și [[Alt]] ca să redimensionezi în jurul centrului (combinabil cu [[Shift]]).
 Trage de un mâner lateral ca să modifici o singură direcție (cu [[Alt]], simetric în jurul centrului).
-Fă clic pe pastila de lățime sau de înălțime ca să tastezi o nouă dimensiune, și ca sumă („60+12.5”) sau în procente („150%”).
+Fă clic pe pastila de lățime sau de înălțime ca să tastezi o nouă dimensiune, și ca sumă („60+12,5”) sau în procente („150%”).
 Trage săgețile curbe din afara colțurilor ca să rotești întreaga selecție în jurul mijlocului ei.
 => Numărul de deasupra cursorului arată unghiul; cu [[Shift]] apăsat, se mișcă în pași de 15°.
 => În timp ce rotești, apare un inel: cu cursorul în interiorul lui, rotirea se fixează la 22,5°, în afara lui merge în grade întregi, indiferent de grilă.
@@ -241,7 +241,7 @@ Fă clic pe pastila de cotă a unei linii drepte și tastează lungimea.
 
 După ce ai stabilit primul punct cu {{ui:sketch.line}} sau {{ui:sketch.smooth}}, tastează pur și simplu un număr: se deschid două câmpuri lângă linie, {{ui:sketch.typedLength}} în unitatea spațiului de lucru și {{ui:sketch.typedAngle}} în grade. [[<]] sau [[Tab]] trece la unghi, așa că „50<30” dă o linie de 50 mm lungime la 30°, ca în AutoCAD. [[Enter]] stabilește punctul și poți tasta imediat următoarea linie; [[Esc]] închide câmpurile fără a încheia lanțul de linii.
 
-Unghiul se măsoară în sens trigonometric (invers acelor de ceasornic) de la dreapta: 0° spre dreapta, 90° în sus, 180° spre stânga, 270° în jos. Lasă-l gol și linia urmează cursorul, așa că dai doar lungimea și arăți direcția cu mouse-ul. Sume ca „40+12.5” merg în ambele câmpuri. Dacă punctul ar ajunge prea departe în afara plăcii, câmpul spune asta și așteaptă o altă valoare.
+Unghiul se măsoară în sens trigonometric (invers acelor de ceasornic) de la dreapta: 0° spre dreapta, 90° în sus, 180° spre stânga, 270° în jos. Lasă-l gol și linia urmează cursorul, așa că dai doar lungimea și arăți direcția cu mouse-ul. Sume ca „40+12,5” merg în ambele câmpuri. Dacă punctul ar ajunge prea departe în afara plăcii, câmpul spune asta și așteaptă o altă valoare.
 
 ## Curbarea unei laturi drepte
 
@@ -265,7 +265,7 @@ Fă clic pe un punct de colț unde se întâlnesc **două linii drepte**: lâng�
 
 Un punct blocat rămâne unde este, iar o valoare tastată lucrează în jurul lui: o lungime mută capătul liber al liniei, iar un unghi rotește linia al cărei capăt îndepărtat este liber. Și un singur punct poate fi blocat: selectează-l și apasă [[Ctrl]]+[[L]]. Astfel poți face un contur exact, colț după colț: blochezi un colț, tastezi lungimea și unghiul următoarei linii, blochezi capătul ei și continui.
 
-Mutarea unui punct modifică trei unghiuri: la punctul însuși și la cele două colțuri vecine de la capetele îndepărtate ale liniilor lui. De aceea layerling le arată și pe aceste două, iar fiecare poate fi apăsat și tastat. Astfel poți seta, de exemplu, colțul din stânga jos la 75,5° în timp ce punctul din stânga sus, care se mută pentru el, este selectat. Poți calcula și aici, de exemplu „90-14.5”.
+Mutarea unui punct modifică trei unghiuri: la punctul însuși și la cele două colțuri vecine de la capetele îndepărtate ale liniilor lui. De aceea layerling le arată și pe aceste două, iar fiecare poate fi apăsat și tastat. Astfel poți seta, de exemplu, colțul din stânga jos la 75,5° în timp ce punctul din stânga sus, care se mută pentru el, este selectat. Poți calcula și aici, de exemplu „90-14,5”.
 
 Un colț nu arată unghi acolo unde se întâlnește cu o curbă sau unde se întâlnesc mai mult de două linii. Butonul {{ui:sketch.showMeasurements}} din bara de vizualizare din stânga ascunde unghiul împreună cu lungimile.
 

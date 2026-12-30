@@ -132,7 +132,7 @@ Draai tijdens het slepen aan het muiswiel om het een stap verder in de sleeprich
 ::: Het kader rond de selectie
 Sleep een hoekgreep om breedte en hoogte samen te veranderen; houd [[Shift]] ingedrukt om de verhoudingen te houden, en [[Alt]] om symmetrisch om het midden te schalen (combineerbaar met [[Shift]]).
 Sleep een zijgreep om maar één richting te veranderen (met [[Alt]] symmetrisch om het midden).
-Klik op het breedte- of hoogtelabel om een nieuwe maat in te typen, ook als som ("60+12.5") of in procenten ("150%").
+Klik op het breedte- of hoogtelabel om een nieuwe maat in te typen, ook als som ("60+12,5") of in procenten ("150%").
 Sleep de gebogen pijlen voorbij de hoeken om de hele selectie om haar midden te draaien.
 => Het getal boven de aanwijzer toont de hoek; met [[Shift]] ingedrukt gaat het in stappen van 15°.
 => Tijdens het draaien verschijnt een ring: met de aanwijzer erbinnen klikt de draaiing vast op 22,5°, erbuiten gaat ze in hele graden, wat het raster ook is.
@@ -241,7 +241,7 @@ Klik op het maatlabel van een rechte lijn en typ de lengte in.
 
 Heb je met {{ui:sketch.line}} of {{ui:sketch.smooth}} het eerste punt gezet, typ dan gewoon een getal: naast de lijn openen twee velden, {{ui:sketch.typedLength}} in de eenheid van de werkruimte en {{ui:sketch.typedAngle}} in graden. [[<]] of [[Tab]] springt naar de hoek, dus "50<30" geeft een lijn van 50 mm lang onder 30°, zoals in AutoCAD. [[Enter]] zet het punt, en je kunt meteen de volgende lijn intypen; [[Esc]] sluit de velden zonder de lijnketen te beëindigen.
 
-De hoek telt tegen de klok in vanaf rechts: 0° naar rechts, 90° omhoog, 180° naar links, 270° omlaag. Laat je hem leeg, dan volgt de lijn de aanwijzer, zodat je alleen de lengte opgeeft en de richting met de muis aanwijst. Sommen als "40+12.5" werken in beide velden. Zou het punt te ver buiten de plaat vallen, dan meldt het veld dat en wacht het op een andere waarde.
+De hoek telt tegen de klok in vanaf rechts: 0° naar rechts, 90° omhoog, 180° naar links, 270° omlaag. Laat je hem leeg, dan volgt de lijn de aanwijzer, zodat je alleen de lengte opgeeft en de richting met de muis aanwijst. Sommen als "40+12,5" werken in beide velden. Zou het punt te ver buiten de plaat vallen, dan meldt het veld dat en wacht het op een andere waarde.
 
 ## Een rechte zijde buigen
 
@@ -265,7 +265,7 @@ Klik op een hoekpunt waar **twee rechte lijnen** samenkomen: naast de lengtes to
 
 Een vergrendeld punt blijft waar het is, en een getypte waarde houdt daar rekening mee: een lengte verplaatst het vrije eind van de lijn, een hoek draait de lijn waarvan het verre eind vrij is. Ook één punt kun je vergrendelen: selecteer het en druk op [[Ctrl]]+[[L]]. Zo maak je een omtrek hoek voor hoek precies: vergrendel een hoek, typ de lengte en de hoek van de volgende lijn, vergrendel het eind ervan en ga zo door.
 
-Het verplaatsen van een punt verandert drie hoeken: bij het punt zelf en bij de twee buurhoeken aan de verre uiteinden van zijn lijnen. Daarom toont layerling die twee ook, en elk ervan kun je aanklikken en intypen. Zo zet je bijvoorbeeld de hoek linksonder op 75,5° terwijl het punt linksboven, dat daarvoor beweegt, geselecteerd is. Ook hier kun je rekenen, bijv. "90-14.5".
+Het verplaatsen van een punt verandert drie hoeken: bij het punt zelf en bij de twee buurhoeken aan de verre uiteinden van zijn lijnen. Daarom toont layerling die twee ook, en elk ervan kun je aanklikken en intypen. Zo zet je bijvoorbeeld de hoek linksonder op 75,5° terwijl het punt linksboven, dat daarvoor beweegt, geselecteerd is. Ook hier kun je rekenen, bijv. "90-14,5".
 
 Een hoek toont geen waarde waar een curve erop aansluit, of waar meer dan twee lijnen samenkomen. De knop {{ui:sketch.showMeasurements}} in de weergavebalk links verbergt de hoek samen met de lengtes.
 

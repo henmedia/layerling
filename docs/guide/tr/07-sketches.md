@@ -132,7 +132,7 @@ Sürüklerken fare tekerleğini çevirerek sürüklediğinizi sürükleme yönü
 ::: Seçimin etrafındaki çerçeve
 Genişliği ve yüksekliği birlikte değiştirmek için bir köşe tutamacını sürükleyin; oranları korumak için [[Shift]], merkeze göre ölçeklemek için [[Alt]] tuşunu basılı tutun ([[Shift]] ile birlikte kullanılabilir).
 Yalnızca tek bir yönü değiştirmek için bir kenar tutamacını sürükleyin ([[Alt]] ile merkeze göre simetrik).
-Yeni bir boyut yazmak için genişlik veya yükseklik kutucuğuna tıklayın; toplam ("60+12.5") veya yüzde ("150%") olarak da yazabilirsiniz.
+Yeni bir boyut yazmak için genişlik veya yükseklik kutucuğuna tıklayın; toplam ("60+12,5") veya yüzde ("150%") olarak da yazabilirsiniz.
 Seçimin tamamını kendi merkezi etrafında döndürmek için köşelerin ötesindeki kıvrımlı okları sürükleyin.
 => İşaretçinin üzerindeki sayı açıyı gösterir; [[Shift]] basılı tutulduğunda 15° adımlarla döner.
 => Döndürürken bir halka görünür: işaretçi halkanın içindeyken dönüş 22,5° adımlara oturur, dışındayken ızgaradan bağımsız olarak tam derecelerle ilerler.
@@ -241,7 +241,7 @@ Düz bir çizginin ölçü kutucuğuna tıklayın ve uzunluğu yazın.
 
 {{ui:sketch.line}} veya {{ui:sketch.smooth}} ile ilk noktayı belirledikten sonra sadece bir sayı yazın: çizginin yanında çalışma alanının birimi cinsinden {{ui:sketch.typedLength}} ve derece cinsinden {{ui:sketch.typedAngle}} olmak üzere iki alan açılır. [[<]] veya [[Tab]] açı alanına geçer; böylece AutoCAD'de olduğu gibi "50<30" yazmak 30° açıyla 50 mm uzunluğunda bir çizgi verir. [[Enter]] noktayı yerleştirir ve hemen bir sonraki çizgiyi yazabilirsiniz; [[Esc]] çizgi zincirini sonlandırmadan alanları kapatır.
 
-Açı sağdan başlayarak saat yönünün tersine sayılır: sağa 0°, yukarı 90°, sola 180°, aşağı 270°. Bu alanı boş bırakırsanız çizgi işaretçiyi takip eder; böylece yalnızca uzunluğu verir ve yönü fareyle gösterirsiniz. "40+12.5" gibi toplamlar her iki alanda da çalışır. Nokta tablanın çok dışına düşecek olursa alan bunu bildirir ve başka bir değer bekler.
+Açı sağdan başlayarak saat yönünün tersine sayılır: sağa 0°, yukarı 90°, sola 180°, aşağı 270°. Bu alanı boş bırakırsanız çizgi işaretçiyi takip eder; böylece yalnızca uzunluğu verir ve yönü fareyle gösterirsiniz. "40+12,5" gibi toplamlar her iki alanda da çalışır. Nokta tablanın çok dışına düşecek olursa alan bunu bildirir ve başka bir değer bekler.
 
 ## Düz bir kenarı eğriltme
 
@@ -265,7 +265,7 @@ Değerler de yazılabilir. Seçili bir nokta çubukta {{ui:sketch.selectionX}} v
 
 Kilitli bir nokta yerinde kalır ve yazılan bir değer bunun etrafında çalışır: bir uzunluk çizginin serbest ucunu hareket ettirir, bir açı ise uzak ucu serbest olan çizgiyi döndürür. Tek bir nokta da kilitlenebilir: seçin ve [[Ctrl]]+[[L]] tuşlarına basın. Bu şekilde bir dış hattı bir köşeden diğerine hassas biçimde oluşturabilirsiniz: bir köşeyi kilitleyin, sonraki çizginin uzunluğunu ve açısını yazın, ucunu kilitleyin ve devam edin.
 
-Bir noktayı taşımak üç açıyı değiştirir: noktanın kendisindeki ve çizgilerinin uzak uçlarındaki iki komşu köşedeki açıları. Bu yüzden layerling o ikisini de gösterir ve her birine tıklanıp değer yazılabilir. Böylece örneğin sol üst nokta seçiliyken (bunun için hareket eden nokta odur) sol alt köşeyi 75,5° olarak ayarlayabilirsiniz. Burada da hesaplama yapabilirsiniz, örn. "90-14.5".
+Bir noktayı taşımak üç açıyı değiştirir: noktanın kendisindeki ve çizgilerinin uzak uçlarındaki iki komşu köşedeki açıları. Bu yüzden layerling o ikisini de gösterir ve her birine tıklanıp değer yazılabilir. Böylece örneğin sol üst nokta seçiliyken (bunun için hareket eden nokta odur) sol alt köşeyi 75,5° olarak ayarlayabilirsiniz. Burada da hesaplama yapabilirsiniz, örn. "90-14,5".
 
 Bir eğrinin birleştiği veya ikiden fazla çizginin buluştuğu bir köşede açı gösterilmez. Soldaki görünüm çubuğundaki {{ui:sketch.showMeasurements}} düğmesi açıyı uzunluklarla birlikte gizler.
 

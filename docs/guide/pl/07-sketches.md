@@ -132,7 +132,7 @@ Obracaj kółkiem myszy podczas przeciągania, aby przesunąć element o krok da
 ::: Ramka wokół zaznaczenia
 Przeciągnij uchwyt narożny, aby zmienić szerokość i wysokość razem; przytrzymaj [[Shift]], aby zachować proporcje, i [[Alt]], aby skalować względem środka (można łączyć ze [[Shift]]).
 Przeciągnij uchwyt na boku, aby zmienić tylko jeden kierunek (z [[Alt]] symetrycznie względem środka).
-Kliknij etykietę szerokości albo wysokości, aby wpisać nowy rozmiar, także jako sumę („60+12.5”) albo w procentach („150%”).
+Kliknij etykietę szerokości albo wysokości, aby wpisać nowy rozmiar, także jako sumę („60+12,5”) albo w procentach („150%”).
 Przeciągnij zakrzywione strzałki przy narożnikach, aby obrócić całe zaznaczenie wokół jego środka.
 => Liczba nad wskaźnikiem pokazuje kąt, a z wciśniętym [[Shift]] obrót idzie co 15°.
 => Podczas obracania pojawia się pierścień: ze wskaźnikiem wewnątrz obrót przyciąga się co 22,5°, na zewnątrz idzie o pełne stopnie, niezależnie od siatki.
@@ -241,7 +241,7 @@ Kliknij etykietę wymiaru prostej linii i wpisz długość.
 
 Gdy postawisz pierwszy punkt narzędziem {{ui:sketch.line}} albo {{ui:sketch.smooth}}, po prostu wpisz liczbę: obok linii otworzą się dwa pola, {{ui:sketch.typedLength}} w jednostce obszaru roboczego i {{ui:sketch.typedAngle}} w stopniach. [[<]] albo [[Tab]] przechodzi do kąta, więc „50<30” daje linię o długości 50 mm pod kątem 30°, jak w AutoCAD. [[Enter]] stawia punkt i od razu możesz wpisać następną linię. [[Esc]] zamyka pola, nie kończąc łańcucha linii.
 
-Kąt liczy się przeciwnie do ruchu wskazówek zegara od prawej: 0° w prawo, 90° w górę, 180° w lewo, 270° w dół. Zostaw go pustym, a linia podąży za wskaźnikiem, więc podajesz tylko długość, a kierunek pokazujesz myszą. Sumy takie jak „40+12.5” działają w obu polach. Jeśli punkt wypadłby za daleko poza płytą, pole o tym informuje i czeka na inną wartość.
+Kąt liczy się przeciwnie do ruchu wskazówek zegara od prawej: 0° w prawo, 90° w górę, 180° w lewo, 270° w dół. Zostaw go pustym, a linia podąży za wskaźnikiem, więc podajesz tylko długość, a kierunek pokazujesz myszą. Sumy takie jak „40+12,5” działają w obu polach. Jeśli punkt wypadłby za daleko poza płytą, pole o tym informuje i czeka na inną wartość.
 
 ## Wyginanie prostego boku
 
@@ -265,7 +265,7 @@ Kliknij punkt narożny, w którym spotykają się **dwie proste linie**: obok d�
 
 Zablokowany punkt zostaje na miejscu, a wpisana wartość się do tego dostosowuje: długość przesuwa wolny koniec linii, a kąt obraca linię, której dalszy koniec jest wolny. Można też zablokować pojedynczy punkt: zaznacz go i naciśnij [[Ctrl]]+[[L]]. Tak dokładnie ustawisz kontur narożnik po narożniku: zablokuj narożnik, wpisz długość i kąt następnej linii, zablokuj jej koniec i idź dalej.
 
-Przesunięcie punktu zmienia trzy kąty: przy samym punkcie i przy dwóch sąsiednich narożnikach na dalszych końcach jego linii. Dlatego layerling pokazuje także te dwa, a każdy można kliknąć i wpisać. Tak ustawisz na przykład lewy dolny narożnik na 75,5°, gdy zaznaczony jest lewy górny punkt, który się przy tym przesuwa. Tu też możesz liczyć, np. „90-14.5”.
+Przesunięcie punktu zmienia trzy kąty: przy samym punkcie i przy dwóch sąsiednich narożnikach na dalszych końcach jego linii. Dlatego layerling pokazuje także te dwa, a każdy można kliknąć i wpisać. Tak ustawisz na przykład lewy dolny narożnik na 75,5°, gdy zaznaczony jest lewy górny punkt, który się przy tym przesuwa. Tu też możesz liczyć, np. „90-14,5”.
 
 Narożnik nie pokazuje kąta tam, gdzie dochodzi do niego krzywa albo gdzie spotykają się więcej niż dwie linie. Przycisk {{ui:sketch.showMeasurements}} na pasku widoku po lewej ukrywa kąt razem z długościami.
 
