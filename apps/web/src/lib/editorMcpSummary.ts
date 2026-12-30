@@ -7,7 +7,7 @@ import { loftEffectiveLips, loftMeasures } from "@/lib/loftGeometry";
 import { normalizeShapedFullness, normalizeShapedRim, normalizeShapedSide, normalizeShapedWall, normalizeShapedWidest, shapedBulges, shapedCylinderPlan } from "@/lib/shapedCylinder";
 import { TURNING_KNOB_KEYS, turningKnobFieldsOf, turningKnobPlan } from "@/lib/turningKnob";
 import { SHELF_CONNECTOR_KEYS, shelfConnectorFieldsOf, shelfConnectorPlan } from "@/lib/shelfConnector";
-import { PIPE_FITTING_KEYS, pipeFittingFieldsOf, pipeFittingPlan } from "@/lib/pipeFittingPlan";
+import { PIPE_FITTING_KEYS, pipeFittingFieldsOf, pipeFittingHasBranch, pipeFittingPlan } from "@/lib/pipeFittingPlan";
 import { bentTubeBellPlanFromSettings, tubeBellPlan } from "@/lib/tubeBell";
 import { bentTubeSettings } from "@/lib/bentTubeGeometry";
 import { CUSTOM_THREAD_INSERT } from "@/lib/threadInsert";
@@ -681,11 +681,13 @@ function mcpShelfConnectorSettings(shape: WorkplaneShape): Record<string, string
 /** The pipe fitting's active values as built (pipeFittingPlan), matching ShapeInspector. */
 function mcpPipeFittingSettings(shape: WorkplaneShape): Record<string, string | number | boolean> {
   const plan = pipeFittingPlan(pipeFittingFieldsOf(shape));
+  const hasBranch = pipeFittingHasBranch(plan.type);
   const out: Record<string, string | number | boolean> = {
     pipeFittingType: plan.type,
-    ...(plan.type !== "elbow" ? { pipeFittingCurvedBranch: plan.curvedBranch } : {}),
-    ...(plan.type !== "tee" ? { pipeFittingAngle: plan.angle } : {}),
+    ...(hasBranch ? { pipeFittingCurvedBranch: plan.curvedBranch } : {}),
+    ...(plan.type === "elbow" || plan.type === "wye" ? { pipeFittingAngle: plan.angle } : {}),
     ...(plan.type === "elbow" || plan.curvedBranch ? { pipeFittingBendRadius: plan.bendRadius } : {}),
+    ...(plan.type === "coupler" ? { pipeFittingMiddleLength: plan.middleLength } : {}),
     pipeFittingWall: plan.wall,
     pipeFittingClearance: plan.clearance,
     pipeFittingEndAConnection: plan.ends.a.connection,
@@ -695,7 +697,7 @@ function mcpPipeFittingSettings(shape: WorkplaneShape): Record<string, string | 
     pipeFittingEndBDiameter: plan.ends.b.diameter,
     pipeFittingEndBLength: plan.ends.b.length,
   };
-  if (plan.type !== "elbow") {
+  if (hasBranch) {
     out.pipeFittingEndCConnection = plan.ends.c.connection;
     out.pipeFittingEndCDiameter = plan.ends.c.diameter;
     out.pipeFittingEndCLength = plan.ends.c.length;

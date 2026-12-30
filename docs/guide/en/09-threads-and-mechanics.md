@@ -151,9 +151,11 @@ For a round pipe with a round opening, {{ui:prop.bellEnd}} widens the start, the
 
 ## Pipe fittings
 
-A {{ui:shape.pipeFitting}} connects pipes or hoses for exhaust, dust collection and adapters without assembling separate tubes. Under {{ui:prop.pipeFittingType}} you choose {{ui:pipeFitting.type.elbow}} (15° to 90°, two ends), {{ui:pipeFitting.type.tee}} (90° branch, three ends) or {{ui:pipeFitting.type.wye}} (30° to 60° branch, three ends).
+A {{ui:shape.pipeFitting}} connects pipes or hoses for exhaust, dust collection and adapters without assembling separate tubes. Under {{ui:prop.pipeFittingType}} you choose {{ui:pipeFitting.type.elbow}} (15° to 90°, two ends), {{ui:pipeFitting.type.coupler}} (two straight ends on one axis), {{ui:pipeFitting.type.tee}} (90° branch, three ends) or {{ui:pipeFitting.type.wye}} (30° to 60° branch, three ends).
 
 ![An elbow with two different pipe sizes and a wye with three sizes on the build plate, with the pipe fitting settings on the right.](shot:pipe-fitting)
+
+On a {{ui:pipeFitting.type.coupler}}, End A sits at the bottom and End B at the top on one straight axis — making a coupler (two sockets), reducer (two sizes), extension (socket and spigot) or inner connector (two spigots) from the same rules. {{ui:prop.pipeFittingMiddleLength}} (0 to 200 mm, default 0) adds a straight piece between the two ends' cones; at 0, two equal sockets share one middle stop that prints at 45° on both sides.
 
 On a {{ui:pipeFitting.type.tee}} or {{ui:pipeFitting.type.wye}}, switching on {{ui:prop.pipeFittingCurvedBranch}} curves the branch smoothly out of the run instead of meeting straight — like a sanitary tee (leaving at 60° and sweeping to 90°) or a long-sweep wye (leaving at 45° and sweeping to 60°–90°, 90° by default). {{ui:prop.pipeFittingBendRadius}} then controls the curve just as on an elbow.
 

@@ -4,17 +4,19 @@
  * through workplaneSettings.ts and must not load three.js.
  */
 
-export type PipeFittingType = "elbow" | "tee" | "wye";
+export type PipeFittingType = "elbow" | "coupler" | "tee" | "wye";
 export type PipeFittingConnection = "socket" | "spigot";
 export type PipeFittingEndId = "a" | "b" | "c";
 
-export const PIPE_FITTING_TYPES: readonly PipeFittingType[] = ["elbow", "tee", "wye"];
+export const PIPE_FITTING_TYPES: readonly PipeFittingType[] = ["elbow", "coupler", "tee", "wye"];
 export const PIPE_FITTING_CONNECTIONS: readonly PipeFittingConnection[] = ["socket", "spigot"];
 
 export const PIPE_FITTING_MIN_DIAMETER = 5;
 export const PIPE_FITTING_MAX_DIAMETER = 400;
 export const PIPE_FITTING_MIN_LENGTH = 5;
 export const PIPE_FITTING_MAX_LENGTH = 200;
+export const PIPE_FITTING_MIN_MIDDLE_LENGTH = 0;
+export const PIPE_FITTING_MAX_MIDDLE_LENGTH = 200;
 export const PIPE_FITTING_MIN_WALL = 0.8;
 export const PIPE_FITTING_MAX_WALL = 12;
 export const PIPE_FITTING_MIN_CLEARANCE = 0;
@@ -50,6 +52,7 @@ export const DEFAULT_PIPE_FITTING_CURVED_WYE_ANGLE = 90;
 export const DEFAULT_PIPE_FITTING_CONNECTION: PipeFittingConnection = "socket";
 export const DEFAULT_PIPE_FITTING_DIAMETER = 50;
 export const DEFAULT_PIPE_FITTING_LENGTH = 25;
+export const DEFAULT_PIPE_FITTING_MIDDLE_LENGTH = 0;
 export const DEFAULT_PIPE_FITTING_WALL = 2.4;
 export const DEFAULT_PIPE_FITTING_CLEARANCE = 0.2;
 
@@ -58,6 +61,7 @@ export type PipeFittingFields = {
   pipeFittingCurvedBranch?: boolean;
   pipeFittingAngle?: number;
   pipeFittingBendRadius?: number;
+  pipeFittingMiddleLength?: number;
   pipeFittingWall?: number;
   pipeFittingClearance?: number;
   pipeFittingEndAConnection?: PipeFittingConnection;
@@ -76,6 +80,7 @@ export const PIPE_FITTING_KEYS: readonly (keyof PipeFittingFields)[] = [
   "pipeFittingCurvedBranch",
   "pipeFittingAngle",
   "pipeFittingBendRadius",
+  "pipeFittingMiddleLength",
   "pipeFittingWall",
   "pipeFittingClearance",
   "pipeFittingEndAConnection",
@@ -90,11 +95,15 @@ export const PIPE_FITTING_KEYS: readonly (keyof PipeFittingFields)[] = [
 ] as const;
 
 export function isPipeFittingType(value: unknown): value is PipeFittingType {
-  return value === "elbow" || value === "tee" || value === "wye";
+  return value === "elbow" || value === "coupler" || value === "tee" || value === "wye";
 }
 
 export function normalizePipeFittingType(value: unknown): PipeFittingType {
   return isPipeFittingType(value) ? value : DEFAULT_PIPE_FITTING_TYPE;
+}
+
+export function pipeFittingHasBranch(type: PipeFittingType): boolean {
+  return type === "tee" || type === "wye";
 }
 
 export function isPipeFittingConnection(value: unknown): value is PipeFittingConnection {
@@ -106,7 +115,7 @@ export function normalizePipeFittingConnection(value: unknown): PipeFittingConne
 }
 
 export function pipeFittingEndsForType(type: PipeFittingType): readonly PipeFittingEndId[] {
-  return type === "elbow" ? ["a", "b"] : ["a", "b", "c"];
+  return pipeFittingHasBranch(type) ? ["a", "b", "c"] : ["a", "b"];
 }
 
 export function pipeFittingAngleBounds(

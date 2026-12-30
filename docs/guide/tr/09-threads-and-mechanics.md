@@ -151,9 +151,11 @@ Dışı ve içi yuvarlak borularda {{ui:prop.bellEnd}}, başlangıcı, bitişi v
 
 ## Boru bağlantı parçaları
 
-{{ui:shape.pipeFitting}}, egzoz ve toz toplama borularını birleştirir. {{ui:prop.pipeFittingType}} altından {{ui:pipeFitting.type.elbow}} (15°–90°), {{ui:pipeFitting.type.tee}} (90° kol) veya {{ui:pipeFitting.type.wye}} (30°–60° kol) seçin.
+{{ui:shape.pipeFitting}}, egzoz ve toz toplama borularını birleştirir. {{ui:prop.pipeFittingType}} altından {{ui:pipeFitting.type.elbow}} (15°–90°), {{ui:pipeFitting.type.coupler}} (2 düz uç), {{ui:pipeFitting.type.tee}} (90° kol) veya {{ui:pipeFitting.type.wye}} (30°–60° kol) seçin.
 
 ![Baskı tablasında iki farklı çaplı bir dirsek ve üç çaplı bir Y parça.](shot:pipe-fitting)
+
+{{ui:pipeFitting.type.coupler}} tipinde A ucu altta, B ucu üstte aynı düz eksendedir; aynı kurallarla manşon, redüksiyon, uzatma veya iç bağlantı oluşturur. {{ui:prop.pipeFittingMiddleLength}} (0–200 mm, varsayılan 0) iki koni arasına düz bölüm ekler; 0'da iki eşit yuva her iki yandan 45° basılabilen ortak bir orta durdurucu kullanır.
 
 {{ui:pipeFitting.type.tee}} veya {{ui:pipeFitting.type.wye}} için {{ui:prop.pipeFittingCurvedBranch}} açıldığında kol ana borudan düz yerine yumuşak bir kavisle çıkar — sıhhi T (60° ile çıkıp 90°'ye döner) veya uzun kavisli Y (45° ile çıkıp 60°–90°'ye döner, varsayılan 90°) gibi. {{ui:prop.pipeFittingBendRadius}} tıpkı dirsekteki gibi kavisi ayarlar.
 

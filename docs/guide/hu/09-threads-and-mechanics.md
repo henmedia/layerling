@@ -151,9 +151,11 @@ Kívül-belül kerek csőnél a {{ui:prop.bellEnd}} az elejét, a végét vagy m
 
 ## Csőidomok
 
-A {{ui:shape.pipeFitting}} csöveket és tömlőket köt össze elszíváshoz és szellőzéshez. A {{ui:prop.pipeFittingType}} alatt választhatsz {{ui:pipeFitting.type.elbow}} (15°–90°), {{ui:pipeFitting.type.tee}} (90°-os leágazás) vagy {{ui:pipeFitting.type.wye}} (30°–60°-os leágazás) között.
+A {{ui:shape.pipeFitting}} csöveket és tömlőket köt össze elszíváshoz és szellőzéshez. A {{ui:prop.pipeFittingType}} alatt választhatsz {{ui:pipeFitting.type.elbow}} (15°–90°), {{ui:pipeFitting.type.coupler}} (2 egyenes vég), {{ui:pipeFitting.type.tee}} (90°-os leágazás) vagy {{ui:pipeFitting.type.wye}} (30°–60°-os leágazás) között.
 
 ![Két különböző méretű könyök és három méretű Y-idom a tárgyasztalon.](shot:pipe-fitting)
+
+Az {{ui:pipeFitting.type.coupler}} típusnál az A vég alul, a B vég felül helyezkedik el egy közös egyenes tengelyen — ugyanazokkal a szabályokkal ad toldót, szűkítőt, hosszabbítót vagy belső összekötőt. A {{ui:prop.pipeFittingMiddleLength}} (0–200 mm, alapértelmezett 0) egyenes szakaszt ad a két kúp közé; 0-nál két egyforma tok egy mindkét oldalán 45°-ban nyomtatható középső ütközőn osztozik.
 
 {{ui:pipeFitting.type.tee}} vagy {{ui:pipeFitting.type.wye}} esetén a {{ui:prop.pipeFittingCurvedBranch}} bekapcsolása sima ívvel vezeti ki a leágazást a főcsőből egyenes csatlakozás helyett — mint egy íves T-idom (60°-os kilépés, 90°-ra ívelve) vagy hosszú ívű Y-idom (45°-os kilépés, 60°–90°-ra ívelve, alapértelmezett 90°). A {{ui:prop.pipeFittingBendRadius}} ezután a könyökhöz hasonlóan szabályozza az ívet.
 

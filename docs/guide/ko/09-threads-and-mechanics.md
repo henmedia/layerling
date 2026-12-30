@@ -151,9 +151,11 @@ G 규격은 물, 가스, 유압 및 공압 피팅에 쓰이는 ISO 228-1 평행 
 
 ## 파이프 피팅
 
-{{ui:shape.pipeFitting}}은 배기와 집진용 파이프나 호스를 연결합니다. {{ui:prop.pipeFittingType}}에서 {{ui:pipeFitting.type.elbow}}(15°~90°), {{ui:pipeFitting.type.tee}}(90° 분기), {{ui:pipeFitting.type.wye}}(30°~60° 분기)를 선택하세요.
+{{ui:shape.pipeFitting}}은 배기와 집진용 파이프나 호스를 연결합니다. {{ui:prop.pipeFittingType}}에서 {{ui:pipeFitting.type.elbow}}(15°~90°), {{ui:pipeFitting.type.coupler}}(일직선 2구), {{ui:pipeFitting.type.tee}}(90° 분기), {{ui:pipeFitting.type.wye}}(30°~60° 분기)를 선택하세요.
 
 ![두 가지 크기의 엘보와 세 가지 크기의 와이가 빌드 플레이트에 놓인 모습.](shot:pipe-fitting)
+
+{{ui:pipeFitting.type.coupler}}는 아래쪽 끝 A와 위쪽 끝 B가 한 직선 축에 놓여 같은 규칙으로 커플러, 리듀서, 연장관, 내부 연결관을 만듭니다. {{ui:prop.pipeFittingMiddleLength}}(0~200 mm, 기본값 0)는 양쪽 원뿔 사이의 직선 구간을 추가하며, 0이면 같은 소켓 둘이 양쪽 모두 45°로 출력되는 중앙 스톱 하나를 공유합니다.
 
 {{ui:pipeFitting.type.tee}} 또는 {{ui:pipeFitting.type.wye}}에서 {{ui:prop.pipeFittingCurvedBranch}}를 켜면 직선 접합 대신 분기관이 본관에서 부드러운 곡선으로 빠져나옵니다(위생 T는 60°로 나와 90°로, 롱 스윕 Y는 45°로 나와 60°~90°로, 기본값 90°). {{ui:prop.pipeFittingBendRadius}}로 엘보와 동일하게 곡률 반지름을 조절합니다.
 

@@ -151,9 +151,11 @@ På et rundt rør med rund åbning udvider {{ui:prop.bellEnd}} starten, slutning
 
 ## Rørfittings
 
-En {{ui:shape.pipeFitting}} samler rør og slanger til udsugning og ventilation. Under {{ui:prop.pipeFittingType}} vælger du {{ui:pipeFitting.type.elbow}} (15° til 90°), {{ui:pipeFitting.type.tee}} (90° gren) eller {{ui:pipeFitting.type.wye}} (30° til 60° gren).
+En {{ui:shape.pipeFitting}} samler rør og slanger til udsugning og ventilation. Under {{ui:prop.pipeFittingType}} vælger du {{ui:pipeFitting.type.elbow}} (15° til 90°), {{ui:pipeFitting.type.coupler}} (2 lige ender), {{ui:pipeFitting.type.tee}} (90° gren) eller {{ui:pipeFitting.type.wye}} (30° til 60° gren).
 
 ![En bøjning med to størrelser og et Y-stykke med tre størrelser på byggepladen.](shot:pipe-fitting)
+
+På en {{ui:pipeFitting.type.coupler}} sidder ende A nederst og ende B øverst på samme lige akse — det giver samlemuffe, reduktion, forlængelse eller indvendig samler ud fra de samme regler. {{ui:prop.pipeFittingMiddleLength}} (0 til 200 mm, standard 0) tilføjer et lige stykke mellem endernes kegler; ved 0 deler to ens muffer ét 45°-stop i midten.
 
 På et {{ui:pipeFitting.type.tee}} eller {{ui:pipeFitting.type.wye}} buer {{ui:prop.pipeFittingCurvedBranch}} grenen jævnt ud fra hovedrøret i stedet for en lige tilslutning — som et sanitets-T-stykke (udgang ved 60° og bue til 90°) eller et langt buet Y-stykke (udgang ved 45° og bue til 60°–90°, standard 90°). {{ui:prop.pipeFittingBendRadius}} styrer derefter buen på samme måde som på en bøjning.
 

@@ -151,9 +151,11 @@ För ett runt rör med rund öppning vidgar {{ui:prop.bellEnd}} start, slut elle
 
 ## Rörkopplingar
 
-En {{ui:shape.pipeFitting}} kopplar ihop rör och slangar för utsug och ventilation. Under {{ui:prop.pipeFittingType}} väljer du {{ui:pipeFitting.type.elbow}} (15° till 90°), {{ui:pipeFitting.type.tee}} (90° gren) eller {{ui:pipeFitting.type.wye}} (30° till 60° gren).
+En {{ui:shape.pipeFitting}} kopplar ihop rör och slangar för utsug och ventilation. Under {{ui:prop.pipeFittingType}} väljer du {{ui:pipeFitting.type.elbow}} (15° till 90°), {{ui:pipeFitting.type.coupler}} (2 raka ändar), {{ui:pipeFitting.type.tee}} (90° gren) eller {{ui:pipeFitting.type.wye}} (30° till 60° gren).
 
 ![En böj med två storlekar och ett Y-rör med tre storlekar på byggplattan.](shot:pipe-fitting)
+
+På en {{ui:pipeFitting.type.coupler}} sitter ände A nedtill och ände B upptill på en rak axel — samma regler ger koppling, förminskning, förlängning eller inre skarv. {{ui:prop.pipeFittingMiddleLength}} (0 till 200 mm, standard 0) lägger till ett rakt stycke mellan konorna; vid 0 delar två lika muffar ett 45°-stopp i mitten.
 
 På ett {{ui:pipeFitting.type.tee}} eller {{ui:pipeFitting.type.wye}} böjer {{ui:prop.pipeFittingCurvedBranch}} ut grenen mjukt från huvudröret i stället för rakt anslutning — som ett sanitets-T (utgång vid 60° och böj till 90°) eller en lång böjd Y-gren (utgång vid 45° och böj till 60°–90°, standard 90°). {{ui:prop.pipeFittingBendRadius}} styr då böjen precis som på en rörböj.
 

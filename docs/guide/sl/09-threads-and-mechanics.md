@@ -151,9 +151,11 @@ Pri okrogli cevi z okroglo odprtino {{ui:prop.bellEnd}} razširi začetek, konec
 
 ## Cevni fitingi
 
-{{ui:shape.pipeFitting}} povezuje cevi za odsesavanje in prezračevanje. Pod {{ui:prop.pipeFittingType}} izberi {{ui:pipeFitting.type.elbow}} (15° do 90°), {{ui:pipeFitting.type.tee}} (odcep 90°) ali {{ui:pipeFitting.type.wye}} (odcep 30° do 60°).
+{{ui:shape.pipeFitting}} povezuje cevi za odsesavanje in prezračevanje. Pod {{ui:prop.pipeFittingType}} izberi {{ui:pipeFitting.type.elbow}} (15° do 90°), {{ui:pipeFitting.type.coupler}} (2 ravna konca), {{ui:pipeFitting.type.tee}} (odcep 90°) ali {{ui:pipeFitting.type.wye}} (odcep 30° do 60°).
 
 ![Koleno z dvema premeroma in Y-odcep s tremi premeri na tiskalni plošči.](shot:pipe-fitting)
+
+Pri tipu {{ui:pipeFitting.type.coupler}} sta konec A spodaj in konec B zgoraj na isti ravni osi — po istih pravilih nastanejo spojka, redukcija, podaljšek ali notranji konektor. {{ui:prop.pipeFittingMiddleLength}} (0 do 200 mm, privzeto 0) doda raven del med stožcema; pri 0 si enaki objemki delita en sredinski 45° omejevalnik na obeh straneh.
 
 Pri {{ui:pipeFitting.type.tee}} ali {{ui:pipeFitting.type.wye}} vklop {{ui:prop.pipeFittingCurvedBranch}} mehko ukrivi odcep iz glavne cevi namesto ravnega spoja — kot sanitarni T-kos (izstop pri 60° in lok do 90°) ali dolg ukrivljen Y-odcep (izstop pri 45° in lok do 60°–90°, privzeto 90°). {{ui:prop.pipeFittingBendRadius}} nato uravnava lok enako kot pri kolenu.
 

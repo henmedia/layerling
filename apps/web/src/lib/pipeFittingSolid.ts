@@ -1,6 +1,7 @@
 import type { OcctKernel, ShapeHandle } from "occt-wasm";
 import { withSolidHandles, type OwnShape } from "@/lib/cadSolidHandles";
 import {
+  couplerProfiles,
   pipeFittingPlan,
   type PipeFittingFields,
   type PipeFittingPlan,
@@ -105,6 +106,25 @@ function elbowSolid(cad: OcctKernel, own: OwnShape, plan: PipeFittingPlan): Shap
   return sewOneSolid(cad, own, [...endA.rest, ...bend.rest, ...endB.rest], "pipe fitting elbow");
 }
 
+function couplerSolid(cad: OcctKernel, own: OwnShape, plan: PipeFittingPlan): ShapeHandle {
+  const { outerProfile, innerProfile } = couplerProfiles(plan);
+  const revolved = hollowPiece(
+    cad,
+    own,
+    { x: plan.xOffset, y: 0, z: 0 },
+    { x: 0, y: 1, z: 0 },
+    { x: 1, y: 0, z: 0 },
+    outerProfile,
+    innerProfile,
+  );
+  const unified = own(cad.unifySameDomain(revolved));
+  const solids = cad.isSolid(unified) ? [unified] : cad.getSubShapes(unified, "solid").map(own);
+  if (solids.length !== 1) throw new Error(`The pipe fitting coupler came out as ${solids.length} solids`);
+  const solid = cad.getVolume(solids[0]) < 0 ? own(cad.reverseShape(solids[0])) : solids[0];
+  if (!cad.isValid(solid)) throw new Error("The pipe fitting coupler is not a valid solid");
+  return solid;
+}
+
 function teeOrWyeSolid(cad: OcctKernel, own: OwnShape, plan: PipeFittingPlan): ShapeHandle {
   const { xOffset, junctionY, runHeight, branchTotalLength, angleRad, junctionAngleRad } = plan;
   const { a, b, c } = plan.ends;
@@ -205,6 +225,8 @@ function teeOrWyeSolid(cad: OcctKernel, own: OwnShape, plan: PipeFittingPlan): S
 export function pipeFittingSolid(cad: OcctKernel, fields: PipeFittingFields = {}): ShapeHandle {
   return withSolidHandles(cad, (own) => {
     const plan = pipeFittingPlan(fields);
-    return plan.type === "elbow" ? elbowSolid(cad, own, plan) : teeOrWyeSolid(cad, own, plan);
+    if (plan.type === "elbow") return elbowSolid(cad, own, plan);
+    if (plan.type === "coupler") return couplerSolid(cad, own, plan);
+    return teeOrWyeSolid(cad, own, plan);
   });
 }

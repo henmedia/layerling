@@ -67,8 +67,10 @@ import {
   DEFAULT_PIPE_FITTING_DIAMETER,
   DEFAULT_PIPE_FITTING_ELBOW_ANGLE,
   DEFAULT_PIPE_FITTING_LENGTH,
+  DEFAULT_PIPE_FITTING_MIDDLE_LENGTH,
   DEFAULT_PIPE_FITTING_TYPE,
   DEFAULT_PIPE_FITTING_WALL,
+  pipeFittingHasBranch,
   pipeFittingPlan,
   pipeFittingSizedPatch,
 } from "@/lib/pipeFittingPlan";
@@ -1275,6 +1277,7 @@ export function shapeAssetSpecialDefaults(kind: ShapeKind, dimensions = shapeAss
       pipeFittingCurvedBranch: false,
       pipeFittingAngle: DEFAULT_PIPE_FITTING_ELBOW_ANGLE,
       pipeFittingBendRadius: plan.bendRadius,
+      pipeFittingMiddleLength: DEFAULT_PIPE_FITTING_MIDDLE_LENGTH,
       pipeFittingWall: DEFAULT_PIPE_FITTING_WALL,
       pipeFittingClearance: DEFAULT_PIPE_FITTING_CLEARANCE,
       pipeFittingEndAConnection: DEFAULT_PIPE_FITTING_CONNECTION,
@@ -2618,7 +2621,7 @@ export function makeShapeFromAsset(
     const basePlan = pipeFittingPlan(customization);
     const boxReq: Partial<WorkplaneShape> = {};
     const reachKey = basePlan.type === "elbow" ? "pipeFittingEndBLength" : "pipeFittingEndCLength";
-    if (customization[reachKey] === undefined && typeof customization.width === "number" && Number.isFinite(customization.width) && Math.abs(customization.width - basePlan.width) > 1e-4) {
+    if (basePlan.type !== "coupler" && customization[reachKey] === undefined && typeof customization.width === "number" && Number.isFinite(customization.width) && Math.abs(customization.width - basePlan.width) > 1e-4) {
       boxReq.width = customization.width;
     }
     if (customization.pipeFittingEndALength === undefined && (basePlan.type === "elbow" || customization.pipeFittingEndBLength === undefined) && typeof customization.height === "number" && Number.isFinite(customization.height) && Math.abs(customization.height - basePlan.height) > 1e-4) {
@@ -2821,9 +2824,10 @@ export function makeShapeFromAsset(
     shelfConnectorScrewHead: shelfConnectorStart?.screwHead,
     shelfConnectorStandOnCorner: shelfConnectorStart?.type === "corner3d" ? shelfConnectorStart.standOnCorner : undefined,
     pipeFittingType: pipeFittingStart?.type,
-    pipeFittingCurvedBranch: pipeFittingStart && pipeFittingStart.type !== "elbow" && pipeFittingStart.curvedBranch ? true : undefined,
-    pipeFittingAngle: pipeFittingStart && pipeFittingStart.type !== "tee" ? pipeFittingStart.angle : undefined,
+    pipeFittingCurvedBranch: pipeFittingStart && pipeFittingHasBranch(pipeFittingStart.type) && pipeFittingStart.curvedBranch ? true : undefined,
+    pipeFittingAngle: pipeFittingStart && (pipeFittingStart.type === "elbow" || pipeFittingStart.type === "wye") ? pipeFittingStart.angle : undefined,
     pipeFittingBendRadius: pipeFittingStart && (pipeFittingStart.type === "elbow" || pipeFittingStart.curvedBranch) && customization.pipeFittingBendRadius !== undefined ? pipeFittingStart.bendRadius : undefined,
+    pipeFittingMiddleLength: pipeFittingStart?.type === "coupler" ? pipeFittingStart.middleLength : undefined,
     pipeFittingWall: pipeFittingStart?.wall,
     pipeFittingClearance: pipeFittingStart?.clearance,
     pipeFittingEndAConnection: pipeFittingStart?.ends.a.connection,
@@ -2832,9 +2836,9 @@ export function makeShapeFromAsset(
     pipeFittingEndBConnection: pipeFittingStart?.ends.b.connection,
     pipeFittingEndBDiameter: pipeFittingStart?.ends.b.diameter,
     pipeFittingEndBLength: pipeFittingStart?.ends.b.length,
-    pipeFittingEndCConnection: pipeFittingStart && pipeFittingStart.type !== "elbow" ? pipeFittingStart.ends.c.connection : undefined,
-    pipeFittingEndCDiameter: pipeFittingStart && pipeFittingStart.type !== "elbow" ? pipeFittingStart.ends.c.diameter : undefined,
-    pipeFittingEndCLength: pipeFittingStart && pipeFittingStart.type !== "elbow" ? pipeFittingStart.ends.c.length : undefined,
+    pipeFittingEndCConnection: pipeFittingStart && pipeFittingHasBranch(pipeFittingStart.type) ? pipeFittingStart.ends.c.connection : undefined,
+    pipeFittingEndCDiameter: pipeFittingStart && pipeFittingHasBranch(pipeFittingStart.type) ? pipeFittingStart.ends.c.diameter : undefined,
+    pipeFittingEndCLength: pipeFittingStart && pipeFittingHasBranch(pipeFittingStart.type) ? pipeFittingStart.ends.c.length : undefined,
     arrowStyle: asset.kind === "arrow" ? normalizeArrowStyle(customization.arrowStyle) : undefined,
     arrowShaft: asset.kind === "arrow" ? customization.arrowShaft ?? DEFAULT_ARROW_SHAFT : undefined,
     arrowHead: asset.kind === "arrow" ? customization.arrowHead ?? DEFAULT_ARROW_HEAD : undefined,

@@ -151,9 +151,11 @@ Num tubo redondo com abertura redonda, {{ui:prop.bellEnd}} alarga o início, o f
 
 ## Acessórios de tubagem
 
-Um {{ui:shape.pipeFitting}} liga tubos ou mangueiras para extração e aspiração. Em {{ui:prop.pipeFittingType}}, escolha {{ui:pipeFitting.type.elbow}} (15° a 90°), {{ui:pipeFitting.type.tee}} (derivação a 90°) ou {{ui:pipeFitting.type.wye}} (derivação de 30° a 60°).
+Um {{ui:shape.pipeFitting}} liga tubos ou mangueiras para extração e aspiração. Em {{ui:prop.pipeFittingType}}, escolha {{ui:pipeFitting.type.elbow}} (15° a 90°), {{ui:pipeFitting.type.coupler}} (2 extremidades coaxiais), {{ui:pipeFitting.type.tee}} (derivação a 90°) ou {{ui:pipeFitting.type.wye}} (derivação de 30° a 60°).
 
 ![Um joelho com dois diâmetros e um Y com três diâmetros na base de impressão.](shot:pipe-fitting)
+
+Numa {{ui:pipeFitting.type.coupler}}, a extremidade A fica em baixo e a extremidade B em cima no mesmo eixo reto — criando união, redução, extensão ou ligador interno com as mesmas regras. {{ui:prop.pipeFittingMiddleLength}} (0 a 200 mm, predefinição 0) acrescenta um troço reto entre os cones; a 0, dois encaixes fêmea iguais partilham um batente central a 45° em ambos os lados.
 
 Num {{ui:pipeFitting.type.tee}} ou {{ui:pipeFitting.type.wye}}, ativar {{ui:prop.pipeFittingCurvedBranch}} curva o ramal suavemente a partir do tubo principal em vez de ligar a direito — como um T sanitário (sai a 60° e curva para 90°) ou um Y de curva longa (sai a 45° e curva para 60°–90°, predefinição 90°). {{ui:prop.pipeFittingBendRadius}} controla então a curva tal como num cotovelo.
 

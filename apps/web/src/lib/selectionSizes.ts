@@ -34,7 +34,7 @@ export const SELECTION_SIZE_IDS: ReadonlySet<string> = new Set([
   "diameter", "outerDiameter", "innerDiameter", "length", "width", "height", "baseRadius", "topRadius", "thickness",
   "screwHoleSize", "screwHoleShaft", "screwHoleHeadDepth", "screwHoleAngle", "threadSize", "threadLength", "washerSize", "eggWidth", "eggHeight", "letterSize", "turningKnobDiameter", "turningKnobLength", "turningKnobHexSize",
   "shelfConnectorBoardThickness", "shelfConnectorClearance", "shelfConnectorArmLength", "shelfConnectorGripDepth", "shelfConnectorWall", "shelfConnectorBase", "shelfConnectorBrace", "shelfConnectorBraceSize", "shelfConnectorScrewHole", "shelfConnectorScrewHead",
-  "pipeFittingBendRadius", "pipeFittingWall", "pipeFittingClearance", "pipeFittingEndADiameter", "pipeFittingEndALength", "pipeFittingEndBDiameter", "pipeFittingEndBLength", "pipeFittingEndCDiameter", "pipeFittingEndCLength",
+  "pipeFittingBendRadius", "pipeFittingMiddleLength", "pipeFittingWall", "pipeFittingClearance", "pipeFittingEndADiameter", "pipeFittingEndALength", "pipeFittingEndBDiameter", "pipeFittingEndBLength", "pipeFittingEndCDiameter", "pipeFittingEndCLength",
   "bellEnd", "bellDepth", "bellClearance",
 ]);
 

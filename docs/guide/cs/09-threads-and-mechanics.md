@@ -151,9 +151,11 @@ U kulaté trubky s kulatým otvorem rozšíří {{ui:prop.bellEnd}} začátek, k
 
 ## Potrubní tvarovky
 
-{{ui:shape.pipeFitting}} spojuje trubky a hadice pro odsávání a větrání. Pod {{ui:prop.pipeFittingType}} zvolte {{ui:pipeFitting.type.elbow}} (15° až 90°), {{ui:pipeFitting.type.tee}} (odbočka 90°) nebo {{ui:pipeFitting.type.wye}} (odbočka 30° až 60°).
+{{ui:shape.pipeFitting}} spojuje trubky a hadice pro odsávání a větrání. Pod {{ui:prop.pipeFittingType}} zvolte {{ui:pipeFitting.type.elbow}} (15° až 90°), {{ui:pipeFitting.type.coupler}} (2 souosé konce), {{ui:pipeFitting.type.tee}} (odbočka 90°) nebo {{ui:pipeFitting.type.wye}} (odbočka 30° až 60°).
 
 ![Koleno se dvěma rozměry a Y-odbočka se třemi rozměry na tiskové podložce.](shot:pipe-fitting)
+
+U typu {{ui:pipeFitting.type.coupler}} sedí konec A dole a konec B nahoře na jedné přímé ose — vznikne tak spojka, redukce, prodloužení nebo vnitřní spojka podle stejných pravidel. {{ui:prop.pipeFittingMiddleLength}} (0 až 200 mm, výchozí 0) přidává rovný úsek mezi kužely obou konců; při 0 sdílejí dvě stejná hrdla jeden 45° doraz uprostřed.
 
 U {{ui:pipeFitting.type.tee}} nebo {{ui:pipeFitting.type.wye}} zapnutí {{ui:prop.pipeFittingCurvedBranch}} vyvede odbočku plynulým obloukem z hlavního potrubí místo rovného napojení — jako sanitární T-kus (výstup pod 60° a oblouk na 90°) nebo dlouhá oblouková Y-odbočka (výstup pod 45° a oblouk na 60°–90°, výchozí 90°). {{ui:prop.pipeFittingBendRadius}} pak řídí oblouk stejně jako u kolena.
 

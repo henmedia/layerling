@@ -10701,7 +10701,7 @@ export const MESSAGES_ES: Partial<Record<MessageKey, string>> = {
   "prop.vasePrintFriendlyHint": "Suaviza las caras inferiores empinadas del relieve para que se imprima limpio sin soportes.",
   "shape.pipeFitting": "Accesorio de tubería",
   "prop.pipeFittingType": "Tipo",
-  "prop.pipeFittingTypeHint": "Codo (2 extremos, 15° a 90°), T (derivación a 90°) o Y (derivación de 30° a 60° para extracción).",
+  "prop.pipeFittingTypeHint": "Codo (2 extremos, 15° a 90°), manguito (2 extremos rectos: unión, reductor o extensión), T (derivación a 90°) o Y (derivación de 30° a 60° para extracción).",
   "prop.pipeFittingAngle": "Ángulo",
   "prop.pipeFittingAngleHint": "Ángulo de curvatura del codo (15° a 90°) o de la derivación en Y (30° a 60°).",
   "prop.pipeFittingBendRadius": "Radio de curvatura",
@@ -10757,4 +10757,7 @@ export const MESSAGES_ES: Partial<Record<MessageKey, string>> = {
   "prop.pipeFittingCurvedBranch": "Derivación curva",
   "prop.pipeFittingCurvedBranchHint": "Curva la derivación suavemente desde el tubo principal (T sanitaria o Y de curva larga) en lugar de unirse en línea recta.",
   "prop.pipeFittingCurvedWyeAngleHint": "Ángulo de salida de la derivación Y curva (60° a 90°, predeterminado 90°).",
+  "pipeFitting.type.coupler": "Manguito",
+  "prop.pipeFittingMiddleLength": "Longitud central",
+  "prop.pipeFittingMiddleLengthHint": "Tramo recto entre los conos de ambos extremos. En 0, dos casquillos iguales comparten un tope central.",
 };

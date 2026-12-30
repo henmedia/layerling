@@ -151,9 +151,11 @@ Bij een ronde buis met ronde opening verwijdt {{ui:prop.bellEnd}} het begin, het
 
 ## Buiskoppelingen
 
-Een {{ui:shape.pipeFitting}} verbindt buizen of slangen voor afzuiging en ventilatie. Kies onder {{ui:prop.pipeFittingType}} tussen {{ui:pipeFitting.type.elbow}} (15° tot 90°), {{ui:pipeFitting.type.tee}} (90°-aftakking) of {{ui:pipeFitting.type.wye}} (30° tot 60°-aftakking).
+Een {{ui:shape.pipeFitting}} verbindt buizen of slangen voor afzuiging en ventilatie. Kies onder {{ui:prop.pipeFittingType}} tussen {{ui:pipeFitting.type.elbow}} (15° tot 90°), {{ui:pipeFitting.type.coupler}} (2 rechte uiteinden), {{ui:pipeFitting.type.tee}} (90°-aftakking) of {{ui:pipeFitting.type.wye}} (30° tot 60°-aftakking).
 
 ![Een bocht met twee maten en een Y-stuk met drie maten op de bouwplaat.](shot:pipe-fitting)
+
+Bij een {{ui:pipeFitting.type.coupler}} zitten uiteinde A onderaan en uiteinde B bovenaan op één rechte as — voor een koppeling, verloopstuk, verlenging of binnenkoppeling volgens dezelfde regels. {{ui:prop.pipeFittingMiddleLength}} (0 tot 200 mm, standaard 0) voegt een recht stuk tussen de kegels toe; bij 0 delen twee gelijke moffen één aan beide kanten op 45° printbare aanslag in het midden.
 
 Bij een {{ui:pipeFitting.type.tee}} of {{ui:pipeFitting.type.wye}} buigt {{ui:prop.pipeFittingCurvedBranch}} de aftakking vloeiend uit de hoofdbuis in plaats van recht aan te sluiten — zoals een sanitair T-stuk (vertrek op 60° naar 90°) of een lang gebogen Y-stuk (vertrek op 45° naar 60°–90°, standaard 90°). {{ui:prop.pipeFittingBendRadius}} regelt de bocht dan net als bij een bochtstuk.
 

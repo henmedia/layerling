@@ -10664,7 +10664,7 @@ export const MESSAGES_NB: Partial<Record<MessageKey, string>> = {
   "prop.vasePrintFriendlyHint": "Myker opp bratte undersider av relieffet slik at det skrives ut pent uten støtte.",
   "shape.pipeFitting": "Rørdel",
   "prop.pipeFittingType": "Type",
-  "prop.pipeFittingTypeHint": "Bend (2 ender, 15° til 90°), T-rør (90° gren) eller Y-rør (30° til 60° gren for avsug).",
+  "prop.pipeFittingTypeHint": "Bend (2 ender, 15° til 90°), skjøtemuffe (2 rette ender: skjøt, overgang eller forlengelse), T-rør (90° gren) eller Y-rør (30° til 60° gren for avsug).",
   "prop.pipeFittingAngle": "Vinkel",
   "prop.pipeFittingAngleHint": "Bøyevinkel for bend (15° til 90°) eller grenvinkel for Y-rør (30° til 60°).",
   "prop.pipeFittingBendRadius": "Bøyeradius",
@@ -10720,4 +10720,7 @@ export const MESSAGES_NB: Partial<Record<MessageKey, string>> = {
   "prop.pipeFittingCurvedBranch": "Buet gren",
   "prop.pipeFittingCurvedBranchHint": "Buer grenen mykt ut fra hovedrøret (sanitær-T eller lang buet Y-gren) i stedet for rett tilkobling.",
   "prop.pipeFittingCurvedWyeAngleHint": "Utløpsvinkel for den buede Y-grenen (60° til 90°, standard 90°).",
+  "pipeFitting.type.coupler": "Skjøtemuffe",
+  "prop.pipeFittingMiddleLength": "Midtlengde",
+  "prop.pipeFittingMiddleLengthHint": "Det rette stykket mellom kjeglene til de to endene. Ved 0 deler to like muffer ett stopp i midten.",
 };

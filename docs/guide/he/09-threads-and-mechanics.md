@@ -151,9 +151,11 @@ summary: ברגים, אומים וחורים מוברגים שמתאימים ז�
 
 ## מחברי צינור
 
-{{ui:shape.pipeFitting}} מחבר צינורות לשאיבה ואוורור. בחר תחת {{ui:prop.pipeFittingType}} בין {{ui:pipeFitting.type.elbow}} (15° עד 90°), {{ui:pipeFitting.type.tee}} (הסתעפות 90°) או {{ui:pipeFitting.type.wye}} (הסתעפות 30° עד 60°).
+{{ui:shape.pipeFitting}} מחבר צינורות לשאיבה ואוורור. בחר תחת {{ui:prop.pipeFittingType}} בין {{ui:pipeFitting.type.elbow}} (15° עד 90°), {{ui:pipeFitting.type.coupler}} (2 קצוות בקו ישר), {{ui:pipeFitting.type.tee}} (הסתעפות 90°) או {{ui:pipeFitting.type.wye}} (הסתעפות 30° עד 60°).
 
 ![ברך בשני גדלים ומחבר Y בשלושה גדלים על משטח ההדפסה.](shot:pipe-fitting)
+
+ב-{{ui:pipeFitting.type.coupler}} קצה A נמצא למטה וקצה B למעלה על ציר ישר אחד — ליצירת מצמד, מצמצם, הארכה או מחבר פנימי לפי אותם כללים. {{ui:prop.pipeFittingMiddleLength}} (0 עד 200 מ"מ, ברירת מחדל 0) מוסיף קטע ישר בין הקונוסים; ב-0 שני שקעים שווים חולקים מעצור אמצעי אחד ב-45° משני צדדיו.
 
 ב-{{ui:pipeFitting.type.tee}} או {{ui:pipeFitting.type.wye}}, הפעלת {{ui:prop.pipeFittingCurvedBranch}} מעקלת את הענף בצורה חלקה מהצינור הראשי במקום חיבור ישר — כמו מחבר T סניטרי (יציאה ב-60° ועיקול ל-90°) או מחבר Y בעיקול ארוך (יציאה ב-45° ועיקול ל-60°–90°, ברירת מחדל 90°). {{ui:prop.pipeFittingBendRadius}} שולט אז בעיקול כמו בכופף.
 

@@ -10673,7 +10673,7 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "prop.vasePrintFriendlyHint": "Udflader stejle undersider af relieffet, så det printer pænt uden støtte.",
   "shape.pipeFitting": "Rørfitting",
   "prop.pipeFittingType": "Type",
-  "prop.pipeFittingTypeHint": "Bøjning (2 ender, 15° til 90°), T-stykke (90° gren) eller Y-stykke (30° til 60° gren til udsugning).",
+  "prop.pipeFittingTypeHint": "Bøjning (2 ender, 15° til 90°), samlemuffe (2 lige ender: samling, reduktion eller forlængelse), T-stykke (90° gren) eller Y-stykke (30° til 60° gren til udsugning).",
   "prop.pipeFittingAngle": "Vinkel",
   "prop.pipeFittingAngleHint": "Bøjningsvinkel (15° til 90°) eller grenvinkel på Y-stykke (30° til 60°).",
   "prop.pipeFittingBendRadius": "Bøjningsradius",
@@ -10729,4 +10729,7 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "prop.pipeFittingCurvedBranch": "Buet gren",
   "prop.pipeFittingCurvedBranchHint": "Buer grenen jævnt ud fra hovedrøret (sanitets-T-stykke eller langt buet Y-stykke) i stedet for en lige tilslutning.",
   "prop.pipeFittingCurvedWyeAngleHint": "Udløbsvinkel for den buede Y-gren (60° til 90°, standard 90°).",
+  "pipeFitting.type.coupler": "Samlemuffe",
+  "prop.pipeFittingMiddleLength": "Midterlængde",
+  "prop.pipeFittingMiddleLengthHint": "Det lige stykke mellem de to enders kegler. Ved 0 deler to ens muffer ét stop i midten.",
 };

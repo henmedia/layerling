@@ -151,9 +151,11 @@ Pyöreässä putkessa, jossa on pyöreä aukko, {{ui:prop.bellEnd}} laajentaa al
 
 ## Putkiliittimet
 
-{{ui:shape.pipeFitting}} yhdistää putkia ja letkuja poistoilmaa ja purunpoistoa varten. Valitse {{ui:prop.pipeFittingType}}-kohdasta {{ui:pipeFitting.type.elbow}} (15°–90°), {{ui:pipeFitting.type.tee}} (90° haara) tai {{ui:pipeFitting.type.wye}} (30°–60° haara).
+{{ui:shape.pipeFitting}} yhdistää putkia ja letkuja poistoilmaa ja purunpoistoa varten. Valitse {{ui:prop.pipeFittingType}}-kohdasta {{ui:pipeFitting.type.elbow}} (15°–90°), {{ui:pipeFitting.type.coupler}} (2 suoraa päätä), {{ui:pipeFitting.type.tee}} (90° haara) tai {{ui:pipeFitting.type.wye}} (30°–60° haara).
 
 ![Kulma kahdella eri koolla ja Y-haara kolmella koolla tulostusalustalla.](shot:pipe-fitting)
+
+{{ui:pipeFitting.type.coupler}}-tyypissä pää A on alhaalla ja pää B ylhäällä samalla suoralla akselilla, jolloin samat säännöt tuottavat liittimen, supistimen, jatkeen tai sisäliittimen. {{ui:prop.pipeFittingMiddleLength}} (0–200 mm, oletus 0) lisää suoran osuuden kartioiden väliin; arvolla 0 kaksi samanlaista muhvia jakaa yhden molemmin puolin 45° tulostuvan vasteen.
 
 {{ui:pipeFitting.type.tee}}- tai {{ui:pipeFitting.type.wye}}-haarassa {{ui:prop.pipeFittingCurvedBranch}} taivuttaa haaran pehmeästi ulos päärungosta suoran liitoksen sijaan — kuten kaareva T-haara (lähtö 60° ja kaarto 90°:een) tai pitkäkaareinen Y-haara (lähtö 45° ja kaarto 60°–90°:een, oletus 90°). {{ui:prop.pipeFittingBendRadius}} säätää kaarta samoin kuin kulmassa.
 

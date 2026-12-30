@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { toCreasedNormals } from "@/lib/creasedNormals";
 import { automaticSideCount } from "@/lib/roundSideCount";
 import {
+  couplerProfiles,
   pipeFittingPlan,
   type PipeFittingEndPlan,
   type PipeFittingFields,
@@ -213,6 +214,19 @@ function buildElbowMesh(mb: MeshBuilder, plan: PipeFittingPlan, n: number) {
   const bInnerRim = buildFromBend(bInnerRev, prevInner, false);
   // At rim B, the open face points along +axisB (opposite of addRimCap which points along -axis).
   mb.stitchRings(bOuterRim, bInnerRim, false);
+}
+
+function buildCouplerMesh(mb: MeshBuilder, plan: PipeFittingPlan, n: number) {
+  const { outerProfile, innerProfile } = couplerProfiles(plan);
+  const origin: Vec3 = [plan.xOffset, 0, 0];
+  const axis: Vec3 = [0, 1, 0];
+  const radU: Vec3 = [1, 0, 0];
+  const radV: Vec3 = [0, 0, -1];
+  const outer = addEndProfile(mb, outerProfile, origin, axis, radU, radV, n, true);
+  const inner = addEndProfile(mb, innerProfile, origin, axis, radU, radV, n, false);
+  // Bottom rim faces -Y (flip = true via addRimCap); top rim faces +Y (flip = false).
+  addRimCap(mb, outer.rimRing, inner.rimRing);
+  mb.stitchRings(outer.bodyRing, inner.bodyRing, false);
 }
 
 /**
@@ -433,6 +447,8 @@ export function createPipeFittingGeometry(fields: PipeFittingFields = {}, sides?
 
   if (plan.type === "elbow") {
     buildElbowMesh(mb, plan, n);
+  } else if (plan.type === "coupler") {
+    buildCouplerMesh(mb, plan, n);
   } else {
     buildTeeOrWyeMesh(mb, plan, n);
   }

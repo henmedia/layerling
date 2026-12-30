@@ -10664,7 +10664,7 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "prop.vasePrintFriendlyHint": "부조의 가파른 아랫면을 완만하게 다듬어 서포트 없이 깔끔하게 출력되게 합니다.",
   "shape.pipeFitting": "파이프 피팅",
   "prop.pipeFittingType": "유형",
-  "prop.pipeFittingTypeHint": "엘보(2구, 15°~90°), 티(90° 분기) 또는 와이(배기·집진용 30°~60° 분기).",
+  "prop.pipeFittingTypeHint": "엘보(2구, 15°~90°), 커플러(일직선 2구: 커플러·리듀서·연장), 티(90° 분기) 또는 와이(배기·집진용 30°~60° 분기).",
   "prop.pipeFittingAngle": "각도",
   "prop.pipeFittingAngleHint": "엘보 굽힘 각도(15°~90°) 또는 와이 분기 각도(30°~60°).",
   "prop.pipeFittingBendRadius": "굽힘 반경",
@@ -10720,4 +10720,7 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "prop.pipeFittingCurvedBranch": "곡선 분기",
   "prop.pipeFittingCurvedBranchHint": "직선 접합 대신 본관에서 부드러운 곡선으로 분기합니다(위생 T 또는 롱 스윕 Y).",
   "prop.pipeFittingCurvedWyeAngleHint": "곡선 Y 분기의 출구 각도(60°~90°, 기본값 90°).",
+  "pipeFitting.type.coupler": "커플러",
+  "prop.pipeFittingMiddleLength": "중앙 길이",
+  "prop.pipeFittingMiddleLengthHint": "양쪽 끝 원뿔 사이의 직선 구간입니다. 0이면 같은 소켓 두 개가 중앙 스톱을 공유합니다.",
 };

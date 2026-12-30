@@ -10978,7 +10978,7 @@ export const MESSAGES_CS: Record<MessageKey, string> & Partial<Record<PluralMess
   "prop.vasePrintFriendlyHint": "Zmírní strmé spodní strany reliéfu, aby se dal čistě vytisknout bez podpor.",
   "shape.pipeFitting": "Potrubní tvarovka",
   "prop.pipeFittingType": "Typ",
-  "prop.pipeFittingTypeHint": "Koleno (2 konce, 15° až 90°), T-kus (odbočka 90°) nebo Y-odbočka (30° až 60° pro odsávání).",
+  "prop.pipeFittingTypeHint": "Koleno (2 konce, 15° až 90°), spojka (2 rovné konce: spojka, redukce nebo prodloužení), T-kus (odbočka 90°) nebo Y-odbočka (30° až 60° pro odsávání).",
   "prop.pipeFittingAngle": "Úhel",
   "prop.pipeFittingAngleHint": "Úhel ohybu kolena (15° až 90°) nebo úhel odbočky Y-kusu (30° až 60°).",
   "prop.pipeFittingBendRadius": "Poloměr ohybu",
@@ -11034,4 +11034,7 @@ export const MESSAGES_CS: Record<MessageKey, string> & Partial<Record<PluralMess
   "prop.pipeFittingCurvedBranch": "Oblouková odbočka",
   "prop.pipeFittingCurvedBranchHint": "Vede odbočku plynulým obloukem z hlavního potrubí (sanitární T-kus nebo dlouhá oblouková Y-odbočka) místo rovného napojení.",
   "prop.pipeFittingCurvedWyeAngleHint": "Výstupní úhel obloukové Y-odbočky (60° až 90°, výchozí 90°).",
+  "pipeFitting.type.coupler": "Spojka",
+  "prop.pipeFittingMiddleLength": "Střední délka",
+  "prop.pipeFittingMiddleLengthHint": "Rovná část mezi kužely obou konců. Při 0 sdílejí dvě stejná hrdla jeden středový doraz.",
 };

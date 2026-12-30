@@ -311,14 +311,16 @@ export type ShapeCustomization = {
   shelfConnectorScrewHead?: number;
   /** Shelf connector (3D corner): stand tilted on the cut corner foot so it prints without supports (default true). */
   shelfConnectorStandOnCorner?: boolean;
-  /** Pipe fitting (pipeFittingPlan.ts, Discussion #3212): fitting type. */
-  pipeFittingType?: "elbow" | "tee" | "wye";
+  /** Pipe fitting (pipeFittingPlan.ts, Discussion #3212, #3231): fitting type. */
+  pipeFittingType?: "elbow" | "coupler" | "tee" | "wye";
   /** Pipe fitting (tee & wye, Discussion #3230): curve the branch smoothly out of the run instead of joining straight. */
   pipeFittingCurvedBranch?: boolean;
   /** Pipe fitting: bend angle (elbow 15..90 deg) or branch angle (wye 30..60 deg, curved wye 60..90 deg). */
   pipeFittingAngle?: number;
   /** Pipe fitting (elbow, or tee/wye with curved branch): bend radius on the centre line, mm. */
   pipeFittingBendRadius?: number;
+  /** Pipe fitting (coupler, Discussion #3231): straight piece between the two ends' cones, 0..200 mm (default 0). */
+  pipeFittingMiddleLength?: number;
   /** Pipe fitting: uniform wall thickness measured square to the wall, mm. */
   pipeFittingWall?: number;
   /** Pipe fitting: fit clearance per side for all ends, mm. */
@@ -2190,14 +2192,16 @@ export type WorkplaneShape = {
   shelfConnectorScrewHead?: number;
   /** Shelf connector (3D corner): stand tilted on the cut corner foot so it prints without supports (default true). */
   shelfConnectorStandOnCorner?: boolean;
-  /** Pipe fitting (pipeFittingPlan.ts, Discussion #3212): fitting type. */
-  pipeFittingType?: "elbow" | "tee" | "wye";
+  /** Pipe fitting (pipeFittingPlan.ts, Discussion #3212, #3231): fitting type. */
+  pipeFittingType?: "elbow" | "coupler" | "tee" | "wye";
   /** Pipe fitting (tee & wye, Discussion #3230): curve the branch smoothly out of the run instead of joining straight. */
   pipeFittingCurvedBranch?: boolean;
   /** Pipe fitting: bend angle (elbow 15..90 deg) or branch angle (wye 30..60 deg, curved wye 60..90 deg). */
   pipeFittingAngle?: number;
   /** Pipe fitting (elbow, or tee/wye with curved branch): bend radius on the centre line, mm. */
   pipeFittingBendRadius?: number;
+  /** Pipe fitting (coupler, Discussion #3231): straight piece between the two ends' cones, 0..200 mm (default 0). */
+  pipeFittingMiddleLength?: number;
   /** Pipe fitting: uniform wall thickness measured square to the wall, mm. */
   pipeFittingWall?: number;
   /** Pipe fitting: fit clearance per side for all ends, mm. */

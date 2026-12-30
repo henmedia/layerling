@@ -151,9 +151,11 @@ En un tubo redondo con abertura redonda, {{ui:prop.bellEnd}} ensancha el inicio,
 
 ## Accesorios de tubería
 
-Un {{ui:shape.pipeFitting}} une tubos o mangueras para extracción y aspiración. En {{ui:prop.pipeFittingType}} elige {{ui:pipeFitting.type.elbow}} (15° a 90°), {{ui:pipeFitting.type.tee}} (derivación a 90°) o {{ui:pipeFitting.type.wye}} (derivación de 30° a 60°).
+Un {{ui:shape.pipeFitting}} une tubos o mangueras para extracción y aspiración. En {{ui:prop.pipeFittingType}} elige {{ui:pipeFitting.type.elbow}} (15° a 90°), {{ui:pipeFitting.type.coupler}} (2 extremos coaxiales), {{ui:pipeFitting.type.tee}} (derivación a 90°) o {{ui:pipeFitting.type.wye}} (derivación de 30° a 60°).
 
 ![Un codo con dos tamaños distintos y una Y con tres tamaños sobre la placa de impresión.](shot:pipe-fitting)
+
+En un {{ui:pipeFitting.type.coupler}}, el extremo A queda abajo y el extremo B arriba sobre un mismo eje recto, formando un manguito, reductor, extensión o conector interior con las mismas reglas. {{ui:prop.pipeFittingMiddleLength}} (0 a 200 mm, predeterminado 0) añade un tramo recto entre los conos; en 0, dos casquillos iguales comparten un tope central a 45° por ambos lados.
 
 En {{ui:pipeFitting.type.tee}} o {{ui:pipeFitting.type.wye}}, activar {{ui:prop.pipeFittingCurvedBranch}} curva la derivación suavemente desde el tubo principal en lugar de unirse en línea recta — como una T sanitaria (sale a 60° y gira a 90°) o una Y de curva larga (sale a 45° y gira a 60°–90°, 90° por defecto). {{ui:prop.pipeFittingBendRadius}} controla entonces la curva igual que en un codo.
 

@@ -10670,7 +10670,7 @@ export const MESSAGES_PT_BR: Partial<Record<MessageKey, string>> = {
   "prop.vasePrintFriendlyHint": "Suaviza partes inferiores íngremes do relevo para imprimir limpo sem suportes.",
   "shape.pipeFitting": "Conexão de tubo",
   "prop.pipeFittingType": "Tipo",
-  "prop.pipeFittingTypeHint": "Joelho (2 pontas, 15° a 90°), T (derivação a 90°) ou Y (derivação de 30° a 60° para exaustão).",
+  "prop.pipeFittingTypeHint": "Joelho (2 pontas, 15° a 90°), luva (2 pontas retas: união, redução ou extensão), T (derivação a 90°) ou Y (derivação de 30° a 60° para exaustão).",
   "prop.pipeFittingAngle": "Ângulo",
   "prop.pipeFittingAngleHint": "Ângulo de curva do joelho (15° a 90°) ou da derivação Y (30° a 60°).",
   "prop.pipeFittingBendRadius": "Raio de curva",
@@ -10726,4 +10726,7 @@ export const MESSAGES_PT_BR: Partial<Record<MessageKey, string>> = {
   "prop.pipeFittingCurvedBranch": "Ramal curvo",
   "prop.pipeFittingCurvedBranchHint": "Curva o ramal suavemente a partir do tubo principal (T sanitário ou Y de curva longa) em vez de unir em linha reta.",
   "prop.pipeFittingCurvedWyeAngleHint": "Ângulo de saída do ramal Y curvo (60° a 90°, padrão 90°).",
+  "pipeFitting.type.coupler": "Luva",
+  "prop.pipeFittingMiddleLength": "Comprimento central",
+  "prop.pipeFittingMiddleLengthHint": "Trecho reto entre os cones das duas pontas. Em 0, duas bolsas iguais compartilham um batente no meio.",
 };

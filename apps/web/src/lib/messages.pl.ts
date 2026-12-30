@@ -11244,7 +11244,7 @@ export const MESSAGES_PL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "prop.vasePrintFriendlyHint": "Łagodzi strome spody reliefu, aby drukował się czysto bez podpór.",
   "shape.pipeFitting": "Złączka rurowa",
   "prop.pipeFittingType": "Typ",
-  "prop.pipeFittingTypeHint": "Kolanko (2 końce, 15° do 90°), trójnik T (odgałęzienie 90°) lub trójnik Y (30° do 60° do odciągu).",
+  "prop.pipeFittingTypeHint": "Kolanko (2 końce, 15° do 90°), złączka (2 proste końce: mufa, redukcja lub przedłużka), trójnik T (odgałęzienie 90°) lub trójnik Y (30° do 60° do odciągu).",
   "prop.pipeFittingAngle": "Kąt",
   "prop.pipeFittingAngleHint": "Kąt gięcia kolanka (15° do 90°) lub odgałęzienia trójnika Y (30° do 60°).",
   "prop.pipeFittingBendRadius": "Promień gięcia",
@@ -11300,4 +11300,7 @@ export const MESSAGES_PL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "prop.pipeFittingCurvedBranch": "Łukowe odgałęzienie",
   "prop.pipeFittingCurvedBranchHint": "Płynnie wygina odgałęzienie z głównej rury (trójnik sanitarny lub długi łukowy trójnik Y) zamiast prostego połączenia.",
   "prop.pipeFittingCurvedWyeAngleHint": "Kąt wyjścia łukowego odgałęzienia Y (60° do 90°, domyślnie 90°).",
+  "pipeFitting.type.coupler": "Złączka",
+  "prop.pipeFittingMiddleLength": "Długość środkowa",
+  "prop.pipeFittingMiddleLengthHint": "Prosty odcinek między stożkami obu końców. Przy 0 dwa jednakowe kielichy dzielą jeden środkowy ogranicznik.",
 };

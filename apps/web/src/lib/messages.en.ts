@@ -10699,7 +10699,7 @@ export const MESSAGES_EN = {
   "prop.vasePrintFriendlyHint": "Softens steep undersides of the relief so it prints cleanly without supports.",
   "shape.pipeFitting": "Pipe fitting",
   "prop.pipeFittingType": "Type",
-  "prop.pipeFittingTypeHint": "Elbow (2 ends, 15° to 90°), tee (90° branch) or wye (30° to 60° branch for exhaust and dust collection).",
+  "prop.pipeFittingTypeHint": "Elbow (2 ends, 15° to 90°), coupler (2 straight ends: coupler, reducer or extension), tee (90° branch) or wye (30° to 60° branch for exhaust and dust collection).",
   "prop.pipeFittingAngle": "Angle",
   "prop.pipeFittingAngleHint": "Bend angle of the elbow (15° to 90°) or branch angle of the wye (30° to 60°).",
   "prop.pipeFittingBendRadius": "Bend radius",
@@ -10755,6 +10755,9 @@ export const MESSAGES_EN = {
   "prop.pipeFittingCurvedBranch": "Curved branch",
   "prop.pipeFittingCurvedBranchHint": "Curves the branch smoothly out of the run (sanitary tee or long-sweep wye) instead of meeting straight.",
   "prop.pipeFittingCurvedWyeAngleHint": "Outlet angle of the curved wye branch (60° to 90°, default 90°).",
+  "pipeFitting.type.coupler": "Coupler",
+  "prop.pipeFittingMiddleLength": "Middle length",
+  "prop.pipeFittingMiddleLengthHint": "Straight piece between the two ends' cones. At 0, two equal sockets share one stop in the middle.",
 } as const;
 
 export type MessageKey = keyof typeof MESSAGES_EN;

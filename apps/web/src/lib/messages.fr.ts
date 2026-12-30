@@ -10692,7 +10692,7 @@ export const MESSAGES_FR: Partial<Record<MessageKey | PluralMessageKey, string>>
   "prop.vasePrintFriendlyHint": "Adoucit les dessous abrupts du relief afin qu'il s'imprime proprement sans supports.",
   "shape.pipeFitting": "Raccord de tuyauterie",
   "prop.pipeFittingType": "Type",
-  "prop.pipeFittingTypeHint": "Coude (2 extrémités, 15° à 90°), té (branche à 90°) ou culotte Y (30° à 60° pour extraction et aspiration).",
+  "prop.pipeFittingTypeHint": "Coude (2 extrémités, 15° à 90°), manchon (2 extrémités droites : raccord, réducteur ou rallonge), té (branche à 90°) ou culotte Y (30° à 60° pour extraction et aspiration).",
   "prop.pipeFittingAngle": "Angle",
   "prop.pipeFittingAngleHint": "Angle du coude (15° à 90°) ou de la branche de la culotte Y (30° à 60°).",
   "prop.pipeFittingBendRadius": "Rayon de courbure",
@@ -10748,4 +10748,7 @@ export const MESSAGES_FR: Partial<Record<MessageKey | PluralMessageKey, string>>
   "prop.pipeFittingCurvedBranch": "Branche courbée",
   "prop.pipeFittingCurvedBranchHint": "Courbe la branche en douceur depuis le conduit principal (té sanitaire ou culotte Y à grand rayon) au lieu d'un raccord droit.",
   "prop.pipeFittingCurvedWyeAngleHint": "Angle de sortie de la culotte Y courbée (60° à 90°, par défaut 90°).",
+  "pipeFitting.type.coupler": "Manchon",
+  "prop.pipeFittingMiddleLength": "Longueur centrale",
+  "prop.pipeFittingMiddleLengthHint": "Section droite entre les cônes des deux extrémités. À 0, deux emboîtures identiques partagent une butée centrale.",
 };

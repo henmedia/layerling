@@ -10672,7 +10672,7 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "prop.vasePrintFriendlyHint": "レリーフの急な下面をなだらかにし、サポートなしできれいに印刷できるようにします。",
   "shape.pipeFitting": "配管継手",
   "prop.pipeFittingType": "タイプ",
-  "prop.pipeFittingTypeHint": "エルボ（2口、15°〜90°）、チーズ（90°分岐）、またはY字継手（排気・集塵用の30°〜60°分岐）。",
+  "prop.pipeFittingTypeHint": "エルボ（2口、15°〜90°）、カプラー（同軸2口：継手・異径・延長）、チーズ（90°分岐）、またはY字継手（排気・集塵用の30°〜60°分岐）。",
   "prop.pipeFittingAngle": "角度",
   "prop.pipeFittingAngleHint": "エルボの曲げ角度（15°〜90°）またはY字継手の分岐角度（30°〜60°）。",
   "prop.pipeFittingBendRadius": "曲げ半径",
@@ -10728,4 +10728,7 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "prop.pipeFittingCurvedBranch": "カーブ分岐",
   "prop.pipeFittingCurvedBranchHint": "分岐管を直線ではなく滑らかな曲線で本管から引き出します（サニタリーTやロングスイープY）。",
   "prop.pipeFittingCurvedWyeAngleHint": "カーブY分岐の出口角度（60°〜90°、既定 90°）。",
+  "pipeFitting.type.coupler": "カプラー",
+  "prop.pipeFittingMiddleLength": "中央長さ",
+  "prop.pipeFittingMiddleLengthHint": "両端のテーパー間の直線部分。0 のとき同じソケット同士は中央のストッパーを共有します。",
 };

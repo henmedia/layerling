@@ -10698,7 +10698,7 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "prop.vasePrintFriendlyHint": "Flacht steile Unterseiten des Reliefs ab, damit es ohne Stützen sauber druckt.",
   "shape.pipeFitting": "Rohrfitting",
   "prop.pipeFittingType": "Typ",
-  "prop.pipeFittingTypeHint": "Bogen (2 Enden, 15° bis 90°), T-Stück (90°-Abzweig) oder Y-Abzweig (30° bis 60° für Absaugung und Abluft).",
+  "prop.pipeFittingTypeHint": "Bogen (2 Enden, 15° bis 90°), Verbinder (2 gerade Enden: Muffe, Reduzierstück oder Verlängerung), T-Stück (90°-Abzweig) oder Y-Abzweig (30° bis 60° für Absaugung und Abluft).",
   "prop.pipeFittingAngle": "Winkel",
   "prop.pipeFittingAngleHint": "Biegewinkel des Bogens (15° bis 90°) oder Abzweigwinkel des Y-Stücks (30° bis 60°).",
   "prop.pipeFittingBendRadius": "Biegeradius",
@@ -10754,4 +10754,7 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "prop.pipeFittingCurvedBranch": "Geschwungener Abzweig",
   "prop.pipeFittingCurvedBranchHint": "Führt den Abzweig im Bogen aus dem Stammrohr (Sanitär-T-Stück oder langer Y-Bogen) statt gerade anzusetzen.",
   "prop.pipeFittingCurvedWyeAngleHint": "Auslasswinkel des geschwungenen Y-Abzweigs (60° bis 90°, Standard 90°).",
+  "pipeFitting.type.coupler": "Verbinder",
+  "prop.pipeFittingMiddleLength": "Mittellänge",
+  "prop.pipeFittingMiddleLengthHint": "Gerades Stück zwischen den Kegeln beider Enden. Bei 0 teilen sich zwei gleiche Muffen einen Anschlag in der Mitte.",
 };

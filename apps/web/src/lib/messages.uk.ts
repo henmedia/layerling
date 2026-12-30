@@ -11460,7 +11460,7 @@ export const MESSAGES_UK: Partial<Record<MessageKey | PluralMessageKey, string>>
   "prop.vasePrintFriendlyHint": "Пом’якшує круті нижні нависання рельєфу, щоб він охайно друкувався без підтримок.",
   "shape.pipeFitting": "Фітинг для труб",
   "prop.pipeFittingType": "Тип",
-  "prop.pipeFittingTypeHint": "Коліно (2 кінці, 15°–90°), трійник (відгалуження 90°) або Y-трійник (30°–60° для витяжки й аспірації).",
+  "prop.pipeFittingTypeHint": "Коліно (2 кінці, 15°–90°), муфта (2 співвісні кінці: муфта, перехідник або подовжувач), трійник (відгалуження 90°) або Y-трійник (30°–60° для витяжки й аспірації).",
   "prop.pipeFittingAngle": "Кут",
   "prop.pipeFittingAngleHint": "Кут вигину коліна (15°–90°) або кут відгалуження Y-трійника (30°–60°).",
   "prop.pipeFittingBendRadius": "Радіус вигину",
@@ -11516,4 +11516,7 @@ export const MESSAGES_UK: Partial<Record<MessageKey | PluralMessageKey, string>>
   "prop.pipeFittingCurvedBranch": "Плавне відгалуження",
   "prop.pipeFittingCurvedBranchHint": "Плавно виводить відгалуження з магістралі по дузі (санітарний трійник або довгий плавний Y-трійник) замість прямого стику.",
   "prop.pipeFittingCurvedWyeAngleHint": "Кут виходу плавного Y-відгалуження (60°–90°, типово 90°).",
+  "pipeFitting.type.coupler": "Муфта",
+  "prop.pipeFittingMiddleLength": "Середня довжина",
+  "prop.pipeFittingMiddleLengthHint": "Пряма ділянка між конусами обох кінців. При 0 два однакові розтруби мають спільний упор посередині.",
 };

@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { beforeAll, describe, expect, it } from "vitest";
 import { OcctKernel } from "occt-wasm";
-import { pipeFittingPlan, type PipeFittingFields, type PipeFittingProfilePoint } from "@/lib/pipeFittingPlan";
+import { couplerProfiles, pipeFittingPlan, type PipeFittingFields, type PipeFittingProfilePoint } from "@/lib/pipeFittingPlan";
 import { createPipeFittingGeometry } from "@/lib/pipeFittingMesh";
 import { pipeFittingSolid } from "@/lib/pipeFittingSolid";
 
@@ -418,6 +418,175 @@ describe("pipeFitting exact OCCT solid (Discussion #3212)", () => {
       expect(step.length).toBeGreaterThan(500);
     } finally {
       cad.release(wye);
+    }
+  });
+
+  it("coupler (Discussion #3231): every connection pairing, sizes, middle lengths, walls, limits, exact volume, wall, open centre, and pipe fit", () => {
+    const cases: Array<[string, PipeFittingFields]> = [
+      ["equal sockets mid 0", { pipeFittingType: "coupler", pipeFittingMiddleLength: 0 }],
+      ["equal sockets mid 50", { pipeFittingType: "coupler", pipeFittingMiddleLength: 50 }],
+      ["equal spigots mid 0", { pipeFittingType: "coupler", pipeFittingEndAConnection: "spigot", pipeFittingEndBConnection: "spigot", pipeFittingMiddleLength: 0 }],
+      ["equal spigots mid 50", { pipeFittingType: "coupler", pipeFittingEndAConnection: "spigot", pipeFittingEndBConnection: "spigot", pipeFittingMiddleLength: 50 }],
+      ["socket A + spigot B equal", { pipeFittingType: "coupler", pipeFittingEndAConnection: "socket", pipeFittingEndBConnection: "spigot", pipeFittingMiddleLength: 0 }],
+      ["spigot A + socket B equal mid 50", { pipeFittingType: "coupler", pipeFittingEndAConnection: "spigot", pipeFittingEndBConnection: "socket", pipeFittingMiddleLength: 50 }],
+      ["reducer A > B sockets (120 -> 25) mid 0", { pipeFittingType: "coupler", pipeFittingEndADiameter: 120, pipeFittingEndBDiameter: 25, pipeFittingMiddleLength: 0 }],
+      ["reducer B > A sockets (25 -> 120) mid 0", { pipeFittingType: "coupler", pipeFittingEndADiameter: 25, pipeFittingEndBDiameter: 120, pipeFittingMiddleLength: 0 }],
+      ["reducer A > B sockets (120 -> 25) mid 50", { pipeFittingType: "coupler", pipeFittingEndADiameter: 120, pipeFittingEndBDiameter: 25, pipeFittingMiddleLength: 50 }],
+      ["reducer B > A mixed (25 spigot -> 120 socket) mid 0", { pipeFittingType: "coupler", pipeFittingEndAConnection: "spigot", pipeFittingEndADiameter: 25, pipeFittingEndBConnection: "socket", pipeFittingEndBDiameter: 120, pipeFittingMiddleLength: 0 }],
+      ["reducer A > B mixed (120 socket -> 25 spigot) mid 0", { pipeFittingType: "coupler", pipeFittingEndAConnection: "socket", pipeFittingEndADiameter: 120, pipeFittingEndBConnection: "spigot", pipeFittingEndBDiameter: 25, pipeFittingMiddleLength: 0 }],
+      ["reducer A > B spigots (120 -> 25) mid 0", { pipeFittingType: "coupler", pipeFittingEndAConnection: "spigot", pipeFittingEndADiameter: 120, pipeFittingEndBConnection: "spigot", pipeFittingEndBDiameter: 25, pipeFittingMiddleLength: 0 }],
+      ["extreme thin wall 0.8 mm + min lengths 5 mm", { pipeFittingType: "coupler", pipeFittingWall: 0.8, pipeFittingEndALength: 5, pipeFittingEndBLength: 5, pipeFittingMiddleLength: 0 }],
+      ["extreme thick wall 12 mm (100 -> 60) mid 0", { pipeFittingType: "coupler", pipeFittingWall: 12, pipeFittingEndADiameter: 100, pipeFittingEndBDiameter: 60, pipeFittingMiddleLength: 0 }],
+      ["max lengths 200 + mid 50", { pipeFittingType: "coupler", pipeFittingEndALength: 200, pipeFittingEndBLength: 200, pipeFittingMiddleLength: 50 }],
+    ];
+
+    const allowed = ["plane", "cylinder", "cone"];
+    for (const [name, fields] of cases) {
+      const plan = pipeFittingPlan(fields);
+      const { outerProfile, innerProfile } = couplerProfiles(plan);
+      const solid = pipeFittingSolid(cad, fields);
+      try {
+        expect(cad.isValid(solid), `${name}: invalid`).toBe(true);
+        const solids = cad.getSubShapes(solid, "solid");
+        expect(solids.length, `${name}: solids=${solids.length}`).toBe(1);
+        solids.forEach((s) => cad.release(s));
+
+        // 1. Strictly analytic faces: planes, cylinders, and cones only (no torus, no bspline)
+        const faces = cad.getSubShapes(solid, "face");
+        const types = new Set<string>();
+        for (const face of faces) {
+          const surface = cad.surfaceType(face);
+          expect(allowed, `${name}: unexpected face ${surface}`).toContain(surface);
+          types.add(surface);
+          cad.release(face);
+        }
+        expect(types.has("plane"), `${name}: missing plane`).toBe(true);
+        expect(types.has("cylinder"), `${name}: missing cylinder`).toBe(true);
+        // Equal spigots have all outer & inner radii equal: strictly 4 faces (2 planes + 2 cylinders, zero needless faces)
+        if (plan.ends.a.connection === "spigot" && plan.ends.b.connection === "spigot" && plan.ends.a.diameter === plan.ends.b.diameter) {
+          expect(faces.length, `${name}: equal spigots face count`).toBe(4);
+          expect(types.has("cone"), `${name}: equal spigots unexpected cone`).toBe(false);
+        }
+
+        // 2. Exact analytical volume formula + <1% match against display mesh
+        const exactVol = revolvedProfileVolume(outerProfile) - revolvedProfileVolume(innerProfile);
+        const solidVol = cad.getVolume(solid);
+        expect(Math.abs(solidVol - exactVol) / exactVol, `${name}: exact vol`).toBeLessThan(1e-4);
+        const mesh = createPipeFittingGeometry(fields, 128);
+        const mVol = meshVolume(mesh);
+        mesh.dispose();
+        expect(Math.abs(solidVol - mVol) / solidVol, `${name}: mesh vol`).toBeLessThan(0.01);
+
+        // 3. Bounding box matches plan
+        const bbox = cad.getBoundingBox(solid);
+        expect(bbox.ymin, `${name}: ymin`).toBeCloseTo(0, 2);
+        expect(bbox.xmax - bbox.xmin, `${name}: width`).toBeCloseTo(plan.width, 1);
+        expect(bbox.ymax - bbox.ymin, `${name}: height`).toBeCloseTo(plan.height, 1);
+        expect(bbox.zmax - bbox.zmin, `${name}: depth`).toBeCloseTo(plan.depth, 1);
+
+        // 4. Centre line free from bottom to top
+        const minPassR = plan.smallestPassage / 2;
+        for (let i = 0; i <= 8; i += 1) {
+          const y = (plan.height * i) / 8;
+          expect(pointDistance(solid, 0, y, 0), `${name}: centre at y=${y}`).toBeGreaterThan(minPassR * 0.9);
+        }
+
+        // 5. Measured wall thickness at End A, middle, and End B
+        const checkWallAt = (y: number, rIn: number, rOut: number, label: string) => {
+          expect(pointDistance(solid, (rIn + rOut) / 2, y, 0), `${name}: ${label} mid`).toBeLessThan(1e-4);
+          expect(pointDistance(solid, rOut + 0.1, y, 0), `${name}: ${label} outside`).toBeGreaterThan(0.05);
+          expect(pointDistance(solid, rIn - 0.1, y, 0), `${name}: ${label} inside`).toBeGreaterThan(0.05);
+        };
+        checkWallAt(plan.ends.a.length * 0.5, plan.ends.a.rimInnerRadius, plan.ends.a.rimOuterRadius, "end A");
+        checkWallAt(plan.ends.a.totalEndLength + plan.middleLength * 0.5, plan.bodyInnerRadius, plan.bodyOuterRadius, "middle");
+        checkWallAt(plan.height - plan.ends.b.length * 0.5, plan.ends.b.rimInnerRadius, plan.ends.b.rimOuterRadius, "end B");
+      } finally {
+        cad.release(solid);
+      }
+    }
+
+    // Physical pipe fit test: a 50 mm OD tube slides into both sides of a 50 mm equal-socket coupler
+    // (middleLength = 0) up to the stop with the exact clearance all round, and hits the 45-deg stop past it.
+    const clearance = 0.25;
+    const depth = 25;
+    const pipeOD = 50;
+    const fields: PipeFittingFields = {
+      pipeFittingType: "coupler",
+      pipeFittingMiddleLength: 0,
+      pipeFittingEndAConnection: "socket",
+      pipeFittingEndADiameter: pipeOD,
+      pipeFittingEndALength: depth,
+      pipeFittingEndBConnection: "socket",
+      pipeFittingEndBDiameter: pipeOD,
+      pipeFittingEndBLength: depth,
+      pipeFittingWall: 2.4,
+      pipeFittingClearance: clearance,
+    };
+    const plan = pipeFittingPlan(fields);
+    const coupler = pipeFittingSolid(cad, fields);
+    const makePipe = (yBottom: number, len: number) => {
+      const outer = cad.makeCylinder(pipeOD / 2, len);
+      const inner = cad.makeCylinder(pipeOD / 2 - 2, len);
+      const tube = cad.cut(outer, inner);
+      cad.release(outer);
+      cad.release(inner);
+      // makeCylinder stands along +Z; rotate -90 deg about X to stand along +Y, then translate Y = yBottom
+      const upright = cad.rotate(tube, { point: { x: 0, y: 0, z: 0 }, direction: { x: 1, y: 0, z: 0 } }, -Math.PI / 2);
+      cad.release(tube);
+      const positioned = cad.translate(upright, 0, yBottom, 0);
+      cad.release(upright);
+      return positioned;
+    };
+    try {
+      // Bottom pipe inside the straight socket sleeve: exact uniform radial clearance = clearance all round
+      const botSleeve = makePipe(0, depth - 1);
+      expect(cad.distanceBetween(coupler, botSleeve)).toBeCloseTo(clearance, 3);
+      cad.release(botSleeve);
+
+      // Bottom pipe reaching socket depth: still clear of the 45-deg stop cone by clearance / sqrt(2)
+      const botAtDepth = makePipe(0, depth);
+      expect(cad.distanceBetween(coupler, botAtDepth)).toBeCloseTo(clearance / Math.SQRT2, 3);
+      cad.release(botAtDepth);
+
+      // Bottom pipe seated right on the 45-deg stop cone (depth + clearance): touches (dist = 0), zero overlap
+      const botSeated = makePipe(0, depth + clearance);
+      expect(cad.distanceBetween(coupler, botSeated)).toBeLessThan(1e-3);
+      cad.release(botSeated);
+
+      // Bottom pipe pushed past the stop interferes with the solid stop ledge
+      const botPast = makePipe(0, depth + clearance + 0.5);
+      const botOverlap = cad.intersect(coupler, botPast);
+      expect(cad.getVolume(botOverlap)).toBeGreaterThan(1);
+      cad.release(botOverlap);
+      cad.release(botPast);
+
+      // Top pipe inside the straight socket sleeve from above: exact uniform radial clearance all round
+      const topSleeve = makePipe(plan.height - depth + 1, depth - 1);
+      expect(cad.distanceBetween(coupler, topSleeve)).toBeCloseTo(clearance, 3);
+      cad.release(topSleeve);
+
+      // Top pipe reaching socket depth: still clear of the 45-deg stop cone by clearance / sqrt(2)
+      const topAtDepth = makePipe(plan.height - depth, depth);
+      expect(cad.distanceBetween(coupler, topAtDepth)).toBeCloseTo(clearance / Math.SQRT2, 3);
+      cad.release(topAtDepth);
+
+      // Top pipe seated on the 45-deg stop cone: touches (dist = 0)
+      const topSeated = makePipe(plan.height - depth - clearance, depth + clearance);
+      expect(cad.distanceBetween(coupler, topSeated)).toBeLessThan(1e-3);
+      cad.release(topSeated);
+
+      // Top pipe pushed past the stop interferes with the solid stop ledge
+      const topPast = makePipe(plan.height - depth - clearance - 0.5, depth + clearance + 0.5);
+      const topOverlap = cad.intersect(coupler, topPast);
+      expect(cad.getVolume(topOverlap)).toBeGreaterThan(1);
+      cad.release(topOverlap);
+      cad.release(topPast);
+
+      // STEP export works cleanly
+      const step = cad.exportStep(coupler);
+      expect(step.length).toBeGreaterThan(500);
+    } finally {
+      cad.release(coupler);
     }
   });
 });

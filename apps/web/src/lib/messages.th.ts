@@ -10664,7 +10664,7 @@ export const MESSAGES_TH: Partial<Record<MessageKey, string>> = {
   "prop.vasePrintFriendlyHint": "ลดความชันของด้านล่างลายนูน เพื่อให้พิมพ์ได้เรียบร้อยโดยไม่ต้องใช้ซัพพอร์ต",
   "shape.pipeFitting": "ข้อต่อท่อ",
   "prop.pipeFittingType": "ประเภท",
-  "prop.pipeFittingTypeHint": "ข้องอ (2 ปลาย, 15° ถึง 90°), สามทาง T (แยก 90°) หรือสามทาง Y (แยก 30° ถึง 60° สำหรับท่อดูดควันและฝุ่น)",
+  "prop.pipeFittingTypeHint": "ข้องอ (2 ปลาย, 15° ถึง 90°), ข้อต่อตรง (2 ปลายแนวตรง: ต่อตรง ลดขนาด หรือต่อยาว), สามทาง T (แยก 90°) หรือสามทาง Y (แยก 30° ถึง 60° สำหรับท่อดูดควันและฝุ่น)",
   "prop.pipeFittingAngle": "มุม",
   "prop.pipeFittingAngleHint": "มุมโค้งของข้องอ (15° ถึง 90°) หรือมุมแยกของสามทาง Y (30° ถึง 60°)",
   "prop.pipeFittingBendRadius": "รัศมีโค้ง",
@@ -10720,4 +10720,7 @@ export const MESSAGES_TH: Partial<Record<MessageKey, string>> = {
   "prop.pipeFittingCurvedBranch": "กิ่งแยกโค้ง",
   "prop.pipeFittingCurvedBranchHint": "โค้งกิ่งแยกออกจากท่อหลักอย่างนุ่มนวล (สามทาง T โค้ง หรือสามทาง Y โค้งยาว) แทนการต่อตรง",
   "prop.pipeFittingCurvedWyeAngleHint": "มุมออกของกิ่งแยก Y โค้ง (60° ถึง 90°, ค่าเริ่มต้น 90°)",
+  "pipeFitting.type.coupler": "ข้อต่อตรง",
+  "prop.pipeFittingMiddleLength": "ความยาวช่วงกลาง",
+  "prop.pipeFittingMiddleLengthHint": "ช่วงตรงระหว่างกรวยของปลายทั้งสอง เมื่อเป็น 0 เบ้าที่เท่ากันสองด้านจะใช้บ่ากั้นตรงกลางร่วมกัน",
 };

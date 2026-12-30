@@ -151,9 +151,11 @@ Em um tubo redondo com furo redondo, {{ui:prop.bellEnd}} alarga o início, o fim
 
 ## Conexões de tubo
 
-Uma {{ui:shape.pipeFitting}} une tubos ou mangueiras para exaustão e coleta de pó. Em {{ui:prop.pipeFittingType}}, escolha {{ui:pipeFitting.type.elbow}} (15° a 90°), {{ui:pipeFitting.type.tee}} (derivação a 90°) ou {{ui:pipeFitting.type.wye}} (derivação de 30° a 60°).
+Uma {{ui:shape.pipeFitting}} une tubos ou mangueiras para exaustão e coleta de pó. Em {{ui:prop.pipeFittingType}}, escolha {{ui:pipeFitting.type.elbow}} (15° a 90°), {{ui:pipeFitting.type.coupler}} (2 pontas coaxiais), {{ui:pipeFitting.type.tee}} (derivação a 90°) ou {{ui:pipeFitting.type.wye}} (derivação de 30° a 60°).
 
 ![Um joelho com dois tamanhos e um Y com três tamanhos na mesa de impressão.](shot:pipe-fitting)
+
+Na {{ui:pipeFitting.type.coupler}}, a ponta A fica embaixo e a ponta B em cima no mesmo eixo reto — formando luva, redução, extensão ou conector interno pelas mesmas regras. {{ui:prop.pipeFittingMiddleLength}} (0 a 200 mm, padrão 0) adiciona um trecho reto entre os cones; em 0, duas bolsas iguais compartilham um batente central a 45° nos dois lados.
 
 Em {{ui:pipeFitting.type.tee}} ou {{ui:pipeFitting.type.wye}}, ativar {{ui:prop.pipeFittingCurvedBranch}} curva o ramal suavemente a partir do tubo principal em vez de unir em linha reta — como um T sanitário (sai a 60° e curva para 90°) ou um Y de curva longa (sai a 45° e curva para 60°–90°, padrão 90°). {{ui:prop.pipeFittingBendRadius}} controla então a curva da mesma forma que em um joelho.
 

@@ -151,9 +151,11 @@ For et rundt rør med rund åpning utvider {{ui:prop.bellEnd}} start, slutt elle
 
 ## Rørdeler
 
-En {{ui:shape.pipeFitting}} kobler sammen rør og slanger for avsug og ventilasjon. Under {{ui:prop.pipeFittingType}} velger du {{ui:pipeFitting.type.elbow}} (15° til 90°), {{ui:pipeFitting.type.tee}} (90° gren) eller {{ui:pipeFitting.type.wye}} (30° til 60° gren).
+En {{ui:shape.pipeFitting}} kobler sammen rør og slanger for avsug og ventilasjon. Under {{ui:prop.pipeFittingType}} velger du {{ui:pipeFitting.type.elbow}} (15° til 90°), {{ui:pipeFitting.type.coupler}} (2 rette ender), {{ui:pipeFitting.type.tee}} (90° gren) eller {{ui:pipeFitting.type.wye}} (30° til 60° gren).
 
 ![Et bend med to størrelser og et Y-rør med tre størrelser på byggeplaten.](shot:pipe-fitting)
+
+På en {{ui:pipeFitting.type.coupler}} står ende A nederst og ende B øverst på én rett akse — som gir skjøtemuffe, reduksjon, forlengelse eller innvendig kobling etter de samme reglene. {{ui:prop.pipeFittingMiddleLength}} (0 til 200 mm, standard 0) legger til et rett stykke mellom kjeglene; ved 0 deler to like muffer ett 45°-stopp i midten.
 
 På et {{ui:pipeFitting.type.tee}} eller {{ui:pipeFitting.type.wye}} buer {{ui:prop.pipeFittingCurvedBranch}} grenen mykt ut fra hovedrøret i stedet for rett tilkobling — som et sanitær-T-stykke (utgang ved 60° og bue til 90°) eller en lang buet Y-gren (utgang ved 45° og bue til 60°–90°, standard 90°). {{ui:prop.pipeFittingBendRadius}} styrer deretter buen akkurat som på et bend.
 

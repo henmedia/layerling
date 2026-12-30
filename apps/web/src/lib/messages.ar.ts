@@ -11503,7 +11503,7 @@ export const MESSAGES_AR: Partial<Record<MessageKey | PluralMessageKey, string>>
   "prop.vasePrintFriendlyHint": "يلطّف الأسطح السفلية شديدة الانحدار في النقش البارز ليُطبع بنظافة دون دعامات.",
   "shape.pipeFitting": "وصلة أنابيب",
   "prop.pipeFittingType": "النوع",
-  "prop.pipeFittingTypeHint": "كوع (طرفان، 15° إلى 90°)، وصلة T (تفرع 90°) أو وصلة Y (تفرع 30° إلى 60° للشفط والتهوية).",
+  "prop.pipeFittingTypeHint": "كوع (طرفان، 15° إلى 90°)، وصلة مستقيمة (طرفان على محور واحد: وصلة أو مخفض أو إطالة)، وصلة T (تفرع 90°) أو وصلة Y (تفرع 30° إلى 60° للشفط والتهوية).",
   "prop.pipeFittingAngle": "الزاوية",
   "prop.pipeFittingAngleHint": "زاوية انحناء الكوع (15° إلى 90°) أو زاوية تفرع وصلة Y (30° إلى 60°).",
   "prop.pipeFittingBendRadius": "نصف قطر الانحناء",
@@ -11559,4 +11559,7 @@ export const MESSAGES_AR: Partial<Record<MessageKey | PluralMessageKey, string>>
   "prop.pipeFittingCurvedBranch": "فرع منحنٍ",
   "prop.pipeFittingCurvedBranchHint": "يحني الفرع بسلاسة خارج الأنبوب الرئيسي (وصلة T صحية أو وصلة Y منحنية طويلة) بدلاً من الالتقاء المستقيم.",
   "prop.pipeFittingCurvedWyeAngleHint": "زاوية مخرج فرع وصلة Y المنحنية (60° إلى 90°، الافتراضي 90°).",
+  "pipeFitting.type.coupler": "وصلة مستقيمة",
+  "prop.pipeFittingMiddleLength": "الطول الأوسط",
+  "prop.pipeFittingMiddleLengthHint": "الجزء المستقيم بين مخروطي الطرفين. عند 0 يتشارك طرفا جلبة متساويان حاجز توقف واحد في المنتصف.",
 };

@@ -151,9 +151,11 @@ Dla okrągłej rury z okrągłym otworem {{ui:prop.bellEnd}} poszerza początek,
 
 ## Złączki rurowe
 
-{{ui:shape.pipeFitting}} łączy rury i węże do odciągu oraz wentylacji. W polu {{ui:prop.pipeFittingType}} wybierz {{ui:pipeFitting.type.elbow}} (15° do 90°), {{ui:pipeFitting.type.tee}} (odgałęzienie 90°) lub {{ui:pipeFitting.type.wye}} (odgałęzienie 30° do 60°).
+{{ui:shape.pipeFitting}} łączy rury i węże do odciągu oraz wentylacji. W polu {{ui:prop.pipeFittingType}} wybierz {{ui:pipeFitting.type.elbow}} (15° do 90°), {{ui:pipeFitting.type.coupler}} (2 współosiowe końce), {{ui:pipeFitting.type.tee}} (odgałęzienie 90°) lub {{ui:pipeFitting.type.wye}} (odgałęzienie 30° do 60°).
 
 ![Kolanko o dwóch średnicach i trójnik Y o trzech średnicach na stole roboczym.](shot:pipe-fitting)
+
+W typie {{ui:pipeFitting.type.coupler}} koniec A znajduje się na dole, a koniec B na górze na jednej prostej osi — tworząc złączkę, redukcję, przedłużkę lub łącznik wewnętrzny według tych samych zasad. {{ui:prop.pipeFittingMiddleLength}} (0 do 200 mm, domyślnie 0) dodaje prosty odcinek między stożkami; przy 0 dwa jednakowe kielichy dzielą jeden ogranicznik 45° po obu stronach.
 
 W {{ui:pipeFitting.type.tee}} lub {{ui:pipeFitting.type.wye}} włączenie {{ui:prop.pipeFittingCurvedBranch}} płynnie wygina odgałęzienie z głównej rury zamiast prostego połączenia — jak trójnik sanitarny (wyjście pod 60° i łuk do 90°) lub długi łukowy trójnik Y (wyjście pod 45° i łuk do 60°–90°, domyślnie 90°). {{ui:prop.pipeFittingBendRadius}} reguluje wtedy łuk tak samo jak w kolanku.
 

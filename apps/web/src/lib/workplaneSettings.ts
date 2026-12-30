@@ -12,10 +12,12 @@ import {
   PIPE_FITTING_MAX_CLEARANCE,
   PIPE_FITTING_MAX_DIAMETER,
   PIPE_FITTING_MAX_LENGTH,
+  PIPE_FITTING_MAX_MIDDLE_LENGTH,
   PIPE_FITTING_MAX_WALL,
   PIPE_FITTING_MIN_CLEARANCE,
   PIPE_FITTING_MIN_DIAMETER,
   PIPE_FITTING_MIN_LENGTH,
+  PIPE_FITTING_MIN_MIDDLE_LENGTH,
   PIPE_FITTING_MIN_WALL,
   normalizePipeFittingConnection,
   normalizePipeFittingType,
@@ -789,6 +791,7 @@ export function normalizeShapeCustomizations(value: unknown, fallback: ShapeCust
       entry.pipeFittingCurvedBranch = typeof source.pipeFittingCurvedBranch === "boolean" ? source.pipeFittingCurvedBranch : fallbackEntry?.pipeFittingCurvedBranch;
       entry.pipeFittingAngle = optionalShapeNumber(source.pipeFittingAngle, fallbackEntry?.pipeFittingAngle, PIPE_FITTING_ELBOW_MIN_ANGLE, PIPE_FITTING_ELBOW_MAX_ANGLE);
       entry.pipeFittingBendRadius = optionalShapeNumber(source.pipeFittingBendRadius, fallbackEntry?.pipeFittingBendRadius, 1, 2000);
+      entry.pipeFittingMiddleLength = optionalShapeNumber(source.pipeFittingMiddleLength, fallbackEntry?.pipeFittingMiddleLength, PIPE_FITTING_MIN_MIDDLE_LENGTH, PIPE_FITTING_MAX_MIDDLE_LENGTH);
       entry.pipeFittingWall = optionalShapeNumber(source.pipeFittingWall, fallbackEntry?.pipeFittingWall, PIPE_FITTING_MIN_WALL, PIPE_FITTING_MAX_WALL);
       entry.pipeFittingClearance = optionalShapeNumber(source.pipeFittingClearance, fallbackEntry?.pipeFittingClearance, PIPE_FITTING_MIN_CLEARANCE, PIPE_FITTING_MAX_CLEARANCE);
       entry.pipeFittingEndAConnection = source.pipeFittingEndAConnection !== undefined ? normalizePipeFittingConnection(source.pipeFittingEndAConnection) : fallbackEntry?.pipeFittingEndAConnection;

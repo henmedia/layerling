@@ -10664,7 +10664,7 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "prop.vasePrintFriendlyHint": "Desteksiz temiz basılması için kabartmanın dik alt yüzeylerini yumuşatır.",
   "shape.pipeFitting": "Boru bağlantı parçası",
   "prop.pipeFittingType": "Tip",
-  "prop.pipeFittingTypeHint": "Dirsek (2 uç, 15°–90°), T parça (90° kol) veya Y parça (egzoz ve toz toplama için 30°–60° kol).",
+  "prop.pipeFittingTypeHint": "Dirsek (2 uç, 15°–90°), manşon (2 düz uç: birleştirici, redüksiyon veya uzatma), T parça (90° kol) veya Y parça (egzoz ve toz toplama için 30°–60° kol).",
   "prop.pipeFittingAngle": "Açı",
   "prop.pipeFittingAngleHint": "Dirsek büküm açısı (15°–90°) veya Y parça kol açısı (30°–60°).",
   "prop.pipeFittingBendRadius": "Büküm yarıçapı",
@@ -10720,4 +10720,7 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "prop.pipeFittingCurvedBranch": "Kavisli kol",
   "prop.pipeFittingCurvedBranchHint": "Kolu ana borudan düz birleşmek yerine yumuşak bir kavisle çıkarır (sıhhi T veya uzun kavisli Y).",
   "prop.pipeFittingCurvedWyeAngleHint": "Kavisli Y kolunun çıkış açısı (60°–90°, varsayılan 90°).",
+  "pipeFitting.type.coupler": "Manşon",
+  "prop.pipeFittingMiddleLength": "Orta uzunluk",
+  "prop.pipeFittingMiddleLengthHint": "İki ucun konileri arasındaki düz bölüm. 0 olduğunda iki eşit yuva ortada tek bir durdurucuyu paylaşır.",
 };

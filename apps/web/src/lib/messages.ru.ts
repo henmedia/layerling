@@ -11482,7 +11482,7 @@ export const MESSAGES_RU: Partial<Record<MessageKey | PluralMessageKey, string>>
   "prop.vasePrintFriendlyHint": "Смягчает крутые нижние свесы рельефа, чтобы он аккуратно печатался без поддержек.",
   "shape.pipeFitting": "Фитинг для труб",
   "prop.pipeFittingType": "Тип",
-  "prop.pipeFittingTypeHint": "Отвод (2 конца, 15°–90°), тройник (отвод 90°) или Y-тройник (30°–60° для вытяжки и стружкоудаления).",
+  "prop.pipeFittingTypeHint": "Отвод (2 конца, 15°–90°), муфта (2 соосных конца: муфта, переходник или удлинитель), тройник (отвод 90°) или Y-тройник (30°–60° для вытяжки и стружкоудаления).",
   "prop.pipeFittingAngle": "Угол",
   "prop.pipeFittingAngleHint": "Угол изгиба отвода (15°–90°) или угол ответвления Y-тройника (30°–60°).",
   "prop.pipeFittingBendRadius": "Радиус изгиба",
@@ -11538,4 +11538,7 @@ export const MESSAGES_RU: Partial<Record<MessageKey | PluralMessageKey, string>>
   "prop.pipeFittingCurvedBranch": "Плавный отвод",
   "prop.pipeFittingCurvedBranchHint": "Плавно выводит ответвление из магистрали по дуге (санитарный тройник или длинный плавный Y-тройник) вместо прямого стыка.",
   "prop.pipeFittingCurvedWyeAngleHint": "Угол выхода плавного Y-ответвления (60°–90°, по умолчанию 90°).",
+  "pipeFitting.type.coupler": "Муфта",
+  "prop.pipeFittingMiddleLength": "Длина середины",
+  "prop.pipeFittingMiddleLengthHint": "Прямой участок между конусами двух концов. При 0 два одинаковых раструба делят один упор посередине.",
 };

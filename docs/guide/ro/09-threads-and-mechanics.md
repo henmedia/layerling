@@ -151,9 +151,11 @@ La o țeavă rotundă cu deschidere rotundă, {{ui:prop.bellEnd}} lărgește în
 
 ## Fitinguri de țeavă
 
-Un {{ui:shape.pipeFitting}} conectează țevi sau furtunuri pentru exhaustare și aspirație. Sub {{ui:prop.pipeFittingType}} alege {{ui:pipeFitting.type.elbow}} (15° la 90°), {{ui:pipeFitting.type.tee}} (ramificație la 90°) sau {{ui:pipeFitting.type.wye}} (ramificație de 30° la 60°).
+Un {{ui:shape.pipeFitting}} conectează țevi sau furtunuri pentru exhaustare și aspirație. Sub {{ui:prop.pipeFittingType}} alege {{ui:pipeFitting.type.elbow}} (15° la 90°), {{ui:pipeFitting.type.coupler}} (2 capete drepte), {{ui:pipeFitting.type.tee}} (ramificație la 90°) sau {{ui:pipeFitting.type.wye}} (ramificație de 30° la 60°).
 
 ![Un cot cu două dimensiuni și o ramificație Y cu trei dimensiuni pe placa de imprimare.](shot:pipe-fitting)
+
+La {{ui:pipeFitting.type.coupler}}, capătul A stă jos și capătul B sus pe o singură axă dreaptă — obținând cuplaj, reducție, prelungire sau conector interior din aceleași reguli. {{ui:prop.pipeFittingMiddleLength}} (0 la 200 mm, implicit 0) adaugă o porțiune dreaptă între conuri; la 0, două mufe egale împart un opritor central la 45° pe ambele părți.
 
 La un {{ui:pipeFitting.type.tee}} sau {{ui:pipeFitting.type.wye}}, activarea {{ui:prop.pipeFittingCurvedBranch}} curbează ramificația lin din conducta principală în loc de racord drept — ca un teu sanitar (iese la 60° și se curbează la 90°) sau o ramificație Y cu rază lungă (iese la 45° și se curbează la 60°–90°, implicit 90°). {{ui:prop.pipeFittingBendRadius}} controlează apoi curbura la fel ca la un cot.
 

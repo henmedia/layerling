@@ -152,9 +152,11 @@ Su un tubo tondo con foro tondo, {{ui:prop.bellEnd}} allarga l'inizio, la fine o
 
 ## Raccordi per tubi
 
-Un {{ui:shape.pipeFitting}} collega tubi o condotti per aspirazione e scarico. Sotto {{ui:prop.pipeFittingType}} scegli {{ui:pipeFitting.type.elbow}} (15° a 90°), {{ui:pipeFitting.type.tee}} (diramazione a 90°) o {{ui:pipeFitting.type.wye}} (diramazione da 30° a 60°).
+Un {{ui:shape.pipeFitting}} collega tubi o condotti per aspirazione e scarico. Sotto {{ui:prop.pipeFittingType}} scegli {{ui:pipeFitting.type.elbow}} (15° a 90°), {{ui:pipeFitting.type.coupler}} (2 estremità coassiali), {{ui:pipeFitting.type.tee}} (diramazione a 90°) o {{ui:pipeFitting.type.wye}} (diramazione da 30° a 60°).
 
 ![Una curva con due diametri diversi e una Y con tre diametri sul piano di stampa.](shot:pipe-fitting)
+
+Nel {{ui:pipeFitting.type.coupler}}, l'estremità A è in basso e l'estremità B in alto sullo stesso asse diritto, ottenendo manicotto, riduzione, prolunga o giunto interno con le stesse regole. {{ui:prop.pipeFittingMiddleLength}} (da 0 a 200 mm, predefinito 0) aggiunge un tratto dritto tra i coni; a 0, due bicchieri uguali condividono un unico fermo centrale a 45° su entrambi i lati.
 
 Su un {{ui:pipeFitting.type.tee}} o una {{ui:pipeFitting.type.wye}}, attivare {{ui:prop.pipeFittingCurvedBranch}} curva dolcemente la diramazione dal tubo principale invece di innestarla dritta — come un T sanitario (uscita a 60° e curva a 90°) o una Y a curva ampia (uscita a 45° e curva a 60°–90°, predefinito 90°). {{ui:prop.pipeFittingBendRadius}} controlla poi la curva come su una curva.
 

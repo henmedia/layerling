@@ -323,6 +323,7 @@ export const DEFAULT_PROPERTY_HINT_KEYS: Partial<Record<string, MessageKey>> = {
   pipeFittingCurvedBranch: "prop.pipeFittingCurvedBranchHint",
   pipeFittingAngle: "prop.pipeFittingAngleHint",
   pipeFittingBendRadius: "prop.pipeFittingBendRadiusHint",
+  pipeFittingMiddleLength: "prop.pipeFittingMiddleLengthHint",
   pipeFittingClearance: "prop.pipeFittingClearanceHint",
   pipeFittingWall: "prop.pipeFittingWallHint",
   pipeFittingEndADiameter: "prop.pipeFittingDiameterSocketHint",

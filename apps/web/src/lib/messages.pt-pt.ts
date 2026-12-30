@@ -10664,7 +10664,7 @@ export const MESSAGES_PT_PT: Partial<Record<MessageKey, string>> = {
   "prop.vasePrintFriendlyHint": "Suaviza as partes inferiores íngremes do relevo para imprimir bem sem suportes.",
   "shape.pipeFitting": "Acessório de tubagem",
   "prop.pipeFittingType": "Tipo",
-  "prop.pipeFittingTypeHint": "Joelho (2 extremidades, 15° a 90°), T (derivação a 90°) ou Y (derivação de 30° a 60° para extração).",
+  "prop.pipeFittingTypeHint": "Joelho (2 extremidades, 15° a 90°), união (2 extremidades retas: união, redução ou extensão), T (derivação a 90°) ou Y (derivação de 30° a 60° para extração).",
   "prop.pipeFittingAngle": "Ângulo",
   "prop.pipeFittingAngleHint": "Ângulo de curva do joelho (15° a 90°) ou da derivação Y (30° a 60°).",
   "prop.pipeFittingBendRadius": "Raio de curvatura",
@@ -10720,4 +10720,7 @@ export const MESSAGES_PT_PT: Partial<Record<MessageKey, string>> = {
   "prop.pipeFittingCurvedBranch": "Ramal curvo",
   "prop.pipeFittingCurvedBranchHint": "Curva o ramal suavemente a partir do tubo principal (T sanitário ou Y de curva longa) em vez de ligar a direito.",
   "prop.pipeFittingCurvedWyeAngleHint": "Ângulo de saída do ramal Y curvo (60° a 90°, predefinição 90°).",
+  "pipeFitting.type.coupler": "União",
+  "prop.pipeFittingMiddleLength": "Comprimento central",
+  "prop.pipeFittingMiddleLengthHint": "Troço reto entre os cones das duas extremidades. A 0, dois encaixes fêmea iguais partilham um batente ao centro.",
 };

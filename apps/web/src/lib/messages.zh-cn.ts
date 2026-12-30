@@ -10680,7 +10680,7 @@ export const MESSAGES_ZH_CN: Partial<Record<MessageKey, string>> = {
   "prop.vasePrintFriendlyHint": "缓和浮雕陡峭的下表面，使其无需支撑即可清晰打印。",
   "shape.pipeFitting": "管件",
   "prop.pipeFittingType": "类型",
-  "prop.pipeFittingTypeHint": "弯头（两端，15° 至 90°）、三通（90° 支管）或 Y 形三通（30° 至 60° 支管，适合排烟和集尘）。",
+  "prop.pipeFittingTypeHint": "弯头（两端，15° 至 90°）、直通接头（同轴两端：直通、异径或延长）、三通（90° 支管）或 Y 形三通（30° 至 60° 支管，适合排烟和集尘）。",
   "prop.pipeFittingAngle": "角度",
   "prop.pipeFittingAngleHint": "弯头的弯曲角度（15° 至 90°）或 Y 形三通的支管角度（30° 至 60°）。",
   "prop.pipeFittingBendRadius": "弯曲半径",
@@ -10736,4 +10736,7 @@ export const MESSAGES_ZH_CN: Partial<Record<MessageKey, string>> = {
   "prop.pipeFittingCurvedBranch": "弧形支管",
   "prop.pipeFittingCurvedBranchHint": "让支管以平滑弧线从主管引出（顺水三通或大弧度 Y 形三通），而非直线相交。",
   "prop.pipeFittingCurvedWyeAngleHint": "弧形 Y 形支管的出口角度（60° 至 90°，默认 90°）。",
+  "pipeFitting.type.coupler": "直通接头",
+  "prop.pipeFittingMiddleLength": "中间长度",
+  "prop.pipeFittingMiddleLengthHint": "两端锥面之间的直段长度。为 0 时，两个相同承口共用中间一道限位台。",
 };

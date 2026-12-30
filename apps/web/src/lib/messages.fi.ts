@@ -10664,7 +10664,7 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "prop.vasePrintFriendlyHint": "Loiventaa kohokuvion jyrkkiä alapintoja, jotta se tulostuu siististi ilman tukia.",
   "shape.pipeFitting": "Putkiliitin",
   "prop.pipeFittingType": "Tyyppi",
-  "prop.pipeFittingTypeHint": "Kulma (2 päätä, 15°–90°), T-haara (90° haara) tai Y-haara (30°–60° haara poistoilmalle ja purunpoistolle).",
+  "prop.pipeFittingTypeHint": "Kulma (2 päätä, 15°–90°), liitin (2 suoraa päätä: liitin, supistin tai jatke), T-haara (90° haara) tai Y-haara (30°–60° haara poistoilmalle ja purunpoistolle).",
   "prop.pipeFittingAngle": "Kulma",
   "prop.pipeFittingAngleHint": "Kulmakappaleen taivutuskulma (15°–90°) tai Y-haaran kulma (30°–60°).",
   "prop.pipeFittingBendRadius": "Taivutussäde",
@@ -10720,4 +10720,7 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "prop.pipeFittingCurvedBranch": "Kaareva haara",
   "prop.pipeFittingCurvedBranchHint": "Taivuttaa haaran pehmeästi ulos päärungosta (kaareva T-haara tai pitkäkaareinen Y-haara) suoran liitoksen sijaan.",
   "prop.pipeFittingCurvedWyeAngleHint": "Kaarevan Y-haaran lähtökulma (60°–90°, oletus 90°).",
+  "pipeFitting.type.coupler": "Liitin",
+  "prop.pipeFittingMiddleLength": "Keskipituus",
+  "prop.pipeFittingMiddleLengthHint": "Suora osuus kahden pään kartioiden välissä. Arvolla 0 kaksi samanlaista muhvia jakaa yhden keskivasteen.",
 };

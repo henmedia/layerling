@@ -10676,7 +10676,7 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   "prop.vasePrintFriendlyHint": "Ammorbidisce le parti inferiori ripide del rilievo così stampa in modo pulito senza supporti.",
   "shape.pipeFitting": "Raccordo per tubi",
   "prop.pipeFittingType": "Tipo",
-  "prop.pipeFittingTypeHint": "Curva (2 estremità, 15° a 90°), T (diramazione a 90°) o Y (diramazione da 30° a 60° per aspirazione).",
+  "prop.pipeFittingTypeHint": "Curva (2 estremità, 15° a 90°), manicotto (2 estremità diritte: giunto, riduzione o prolunga), T (diramazione a 90°) o Y (diramazione da 30° a 60° per aspirazione).",
   "prop.pipeFittingAngle": "Angolo",
   "prop.pipeFittingAngleHint": "Angolo di piega della curva (15° a 90°) o della diramazione a Y (30° a 60°).",
   "prop.pipeFittingBendRadius": "Raggio di curvatura",
@@ -10732,4 +10732,7 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   "prop.pipeFittingCurvedBranch": "Diramazione curva",
   "prop.pipeFittingCurvedBranchHint": "Curva dolcemente la diramazione dal tubo principale (T sanitario o Y a curva ampia) anziché innestarsi dritta.",
   "prop.pipeFittingCurvedWyeAngleHint": "Angolo di uscita della diramazione a Y curva (60° a 90°, predefinito 90°).",
+  "pipeFitting.type.coupler": "Manicotto",
+  "prop.pipeFittingMiddleLength": "Lunghezza centrale",
+  "prop.pipeFittingMiddleLengthHint": "Tratto dritto tra i coni delle due estremità. A 0, due bicchieri uguali condividono un fermo centrale.",
 };

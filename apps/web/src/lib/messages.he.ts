@@ -10946,7 +10946,7 @@ export const MESSAGES_HE: Partial<Record<MessageKey | PluralMessageKey, string>>
   "prop.vasePrintFriendlyHint": "מרכך חלקים תחתונים תלולים של התבליט כדי שיודפס נקי בלי תמיכות.",
   "shape.pipeFitting": "מחבר צינור",
   "prop.pipeFittingType": "סוג",
-  "prop.pipeFittingTypeHint": "ברך (2 קצוות, 15° עד 90°), מחבר T (הסתעפות 90°) או מחבר Y (30° עד 60° לשאיבה ואוורור).",
+  "prop.pipeFittingTypeHint": "ברך (2 קצוות, 15° עד 90°), מצמד ישר (2 קצוות בקו ישר: חיבור, מצמצם או הארכה), מחבר T (הסתעפות 90°) או מחבר Y (30° עד 60° לשאיבה ואוורור).",
   "prop.pipeFittingAngle": "זווית",
   "prop.pipeFittingAngleHint": "זווית הכיפוף של הברך (15° עד 90°) או זווית ההסתעפות של Y (30° עד 60°).",
   "prop.pipeFittingBendRadius": "רדיוס כיפוף",
@@ -11002,4 +11002,7 @@ export const MESSAGES_HE: Partial<Record<MessageKey | PluralMessageKey, string>>
   "prop.pipeFittingCurvedBranch": "ענף מעוקל",
   "prop.pipeFittingCurvedBranchHint": "מעקל את הענף בצורה חלקה מהצינור הראשי (מחבר T סניטרי או Y בעיקול ארוך) במקום חיבור ישר.",
   "prop.pipeFittingCurvedWyeAngleHint": "זווית היציאה של ענף Y המעוקל (60° עד 90°, ברירת מחדל 90°).",
+  "pipeFitting.type.coupler": "מצמד ישר",
+  "prop.pipeFittingMiddleLength": "אורך אמצעי",
+  "prop.pipeFittingMiddleLengthHint": "הקטע הישר בין הקונוסים של שני הקצוות. ב-0 שני שקעים שווים חולקים מעצור אחד באמצע.",
 };

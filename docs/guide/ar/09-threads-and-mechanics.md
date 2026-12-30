@@ -151,9 +151,11 @@ summary: براغي وصواميل وثقوب ملولبة تتطابق معًا
 
 ## وصلات الأنابيب
 
-تصل {{ui:shape.pipeFitting}} الأنابيب أو الخراطيم للشفط والتهوية. اختر تحت {{ui:prop.pipeFittingType}} بين {{ui:pipeFitting.type.elbow}} (طرفان، 15° إلى 90°)، {{ui:pipeFitting.type.tee}} (تفرع 90°) أو {{ui:pipeFitting.type.wye}} (تفرع 30° إلى 60°).
+تصل {{ui:shape.pipeFitting}} الأنابيب أو الخراطيم للشفط والتهوية. اختر تحت {{ui:prop.pipeFittingType}} بين {{ui:pipeFitting.type.elbow}} (طرفان، 15° إلى 90°)، {{ui:pipeFitting.type.coupler}} (طرفان على محور واحد)، {{ui:pipeFitting.type.tee}} (تفرع 90°) أو {{ui:pipeFitting.type.wye}} (تفرع 30° إلى 60°).
 
 ![كوع بقطرين مختلفين ووصلة Y بثلاثة مقاسات على لوح الطباعة.](shot:pipe-fitting)
+
+في {{ui:pipeFitting.type.coupler}} يقع الطرف A في الأسفل والطرف B في الأعلى على محور مستقيم واحد — لعمل وصلة أو مخفض أو إطالة أو موصل داخلي من نفس قواعد الأطراف. يضيف {{ui:prop.pipeFittingMiddleLength}} (من 0 إلى 200 مم، افتراضياً 0) جزءاً مستقيماً بين مخروطي الطرفين؛ وعند 0 تتشارك جلبتان متساويتان حاجز توقف واحداً بزاوية 45° في المنتصف.
 
 في وصلة {{ui:pipeFitting.type.tee}} أو {{ui:pipeFitting.type.wye}}، يؤدي تفعيل {{ui:prop.pipeFittingCurvedBranch}} إلى انحناء الفرع بسلاسة خارج الأنبوب الرئيسي بدلاً من الالتقاء المستقيم — مثل وصلة T صحية (تخرج بزاوية 60° وتنحني إلى 90°) أو وصلة Y منحنية طويلة (تخرج بزاوية 45° وتنحني إلى 60°–90°، الافتراضي 90°). ويتحكم {{ui:prop.pipeFittingBendRadius}} في الانحناء كما في الكوع.
 

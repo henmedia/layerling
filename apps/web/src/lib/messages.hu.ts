@@ -10670,7 +10670,7 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "prop.vasePrintFriendlyHint": "Lágyítja a dombormű meredek alsó részeit, hogy támasz nélkül is tisztán nyomtatható legyen.",
   "shape.pipeFitting": "Csőidom",
   "prop.pipeFittingType": "Típus",
-  "prop.pipeFittingTypeHint": "Könyök (2 vég, 15°–90°), T-idom (90°-os leágazás) vagy Y-idom (30°–60°-os leágazás elszíváshoz).",
+  "prop.pipeFittingTypeHint": "Könyök (2 vég, 15°–90°), összekötő (2 egyenes vég: toldó, szűkítő vagy hosszabbító), T-idom (90°-os leágazás) vagy Y-idom (30°–60°-os leágazás elszíváshoz).",
   "prop.pipeFittingAngle": "Szög",
   "prop.pipeFittingAngleHint": "A könyök hajlásszöge (15°–90°) vagy az Y-idom leágazási szöge (30°–60°).",
   "prop.pipeFittingBendRadius": "Hajlítási sugár",
@@ -10726,4 +10726,7 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "prop.pipeFittingCurvedBranch": "Ívelt leágazás",
   "prop.pipeFittingCurvedBranchHint": "Sima ívvel vezeti ki a leágazást a főcsőből (íves T-idom vagy hosszú ívű Y-idom) egyenes csatlakozás helyett.",
   "prop.pipeFittingCurvedWyeAngleHint": "Az ívelt Y-leágazás kilépési szöge (60°–90°, alapértelmezett 90°).",
+  "pipeFitting.type.coupler": "Összekötő",
+  "prop.pipeFittingMiddleLength": "Középső hossz",
+  "prop.pipeFittingMiddleLengthHint": "Egyenes szakasz a két vég kúpjai között. 0 értéknél két egyforma tok egy közös középső ütközőn osztozik.",
 };

@@ -424,6 +424,7 @@ export const settingKinds = {
   pipeFittingCurvedBranch: ["pipeFitting"],
   pipeFittingAngle: ["pipeFitting"],
   pipeFittingBendRadius: ["pipeFitting"],
+  pipeFittingMiddleLength: ["pipeFitting"],
   pipeFittingWall: ["pipeFitting"],
   pipeFittingClearance: ["pipeFitting"],
   pipeFittingEndAConnection: ["pipeFitting"],

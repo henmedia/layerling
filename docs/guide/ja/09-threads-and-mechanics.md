@@ -151,9 +151,11 @@ G サイズは ISO 228-1 に沿ったウィット規格の平行管用ねじで�
 
 ## 配管継手
 
-{{ui:shape.pipeFitting}} は排気・集塵用のパイプやホースをつなぐ継手です。{{ui:prop.pipeFittingType}} から {{ui:pipeFitting.type.elbow}}（15°〜90°）、{{ui:pipeFitting.type.tee}}（90°分岐）、{{ui:pipeFitting.type.wye}}（30°〜60°分岐）を選べます。
+{{ui:shape.pipeFitting}} は排気・集塵用のパイプやホースをつなぐ継手です。{{ui:prop.pipeFittingType}} から {{ui:pipeFitting.type.elbow}}（15°〜90°）、{{ui:pipeFitting.type.coupler}}（同軸2口）、{{ui:pipeFitting.type.tee}}（90°分岐）、{{ui:pipeFitting.type.wye}}（30°〜60°分岐）を選べます。
 
 ![異なる2径のエルボと3径のY字継手をビルドプレートに並べた様子。](shot:pipe-fitting)
+
+{{ui:pipeFitting.type.coupler}} は下端 A と上端 B を一直線上に並べた形状で、同じルールでストレート継手・異径アダプター・延長継手・内側コネクターを作れます。{{ui:prop.pipeFittingMiddleLength}}（0〜200 mm、既定 0）は両端のテーパー間の直線長を設定し、0 のときは同じソケット同士が両面 45° の中央ストッパーを共有します。
 
 {{ui:pipeFitting.type.tee}} または {{ui:pipeFitting.type.wye}} で {{ui:prop.pipeFittingCurvedBranch}} をオンにすると、分岐管が直線ではなく滑らかな曲線で本管から引き出されます（サニタリーTは60°で出て90°へ、ロングスイープYは45°で出て60°〜90°へ、既定90°）。曲線の半径はエルボと同じく {{ui:prop.pipeFittingBendRadius}} で調整できます。
 

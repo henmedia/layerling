@@ -10965,7 +10965,7 @@ export const MESSAGES_RO: Partial<Record<MessageKey | PluralMessageKey, string>>
   "prop.vasePrintFriendlyHint": "Îndulcește părțile inferioare abrupte ale reliefului, ca să se imprime curat fără suporturi.",
   "shape.pipeFitting": "Fiting de țeavă",
   "prop.pipeFittingType": "Tip",
-  "prop.pipeFittingTypeHint": "Cot (2 capete, 15° la 90°), teu (ramificație la 90°) sau ramificație Y (30° la 60° pentru exhaustare).",
+  "prop.pipeFittingTypeHint": "Cot (2 capete, 15° la 90°), mufă dreaptă (2 capete coaxiale: cuplaj, reducție sau prelungire), teu (ramificație la 90°) sau ramificație Y (30° la 60° pentru exhaustare).",
   "prop.pipeFittingAngle": "Unghi",
   "prop.pipeFittingAngleHint": "Unghiul cotului (15° la 90°) sau al ramificației Y (30° la 60°).",
   "prop.pipeFittingBendRadius": "Raza de curbură",
@@ -11021,4 +11021,7 @@ export const MESSAGES_RO: Partial<Record<MessageKey | PluralMessageKey, string>>
   "prop.pipeFittingCurvedBranch": "Ramificație curbată",
   "prop.pipeFittingCurvedBranchHint": "Curbează ramificația lin din conducta principală (teu sanitar sau ramificație Y cu rază lungă) în loc de racord drept.",
   "prop.pipeFittingCurvedWyeAngleHint": "Unghiul de ieșire al ramificației Y curbate (60° la 90°, implicit 90°).",
+  "pipeFitting.type.coupler": "Mufă dreaptă",
+  "prop.pipeFittingMiddleLength": "Lungime centrală",
+  "prop.pipeFittingMiddleLengthHint": "Porțiunea dreaptă dintre conurile celor două capete. La 0, două mufe egale împart un singur opritor central.",
 };

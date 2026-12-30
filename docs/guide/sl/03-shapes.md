@@ -99,7 +99,7 @@ Vse oblike iz knjižnice v svojih razdelkih, vsaka s sliko in imenom. Gumb nad p
 | {{ui:shape.loft}} | Gladek prehod med dvema različnima obrisoma, na primer iz kvadrata v krog za cevne nastavke. Nastavi {{ui:prop.loftWall}} za votel kanal in {{ui:prop.loftSmooth}} za S-krivuljo. |
 | {{ui:shape.tube}} | Ravna votla cev ali puša z okroglim, kvadratnim, šestkotnim ali osemkotnim prerezom. Vnesi kateri koli dve vrednosti od {{ui:prop.outerDiameter}}, {{ui:prop.innerDiameter}} in {{ui:prop.bentTubeWall}}, tretja pa se izračuna sama. |
 | {{ui:shape.bentTube}} | Cev ali U-kanal iz do dvanajstih ravnih delov in kolen za napeljave in kable. U-kanal lahko dobi tudi {{ui:prop.uChannelLid}}. |
-| {{ui:shape.pipeFitting}} | Koleno (15° do 90°), T-kos ali Y-odcep (30° do 60°) za odsesavanje in adapterje cevi z objemko ({{ui:pipeFitting.connection.socket}}) ali nastavkom ({{ui:pipeFitting.connection.spigot}}) v poljubnih velikostih. |
+| {{ui:shape.pipeFitting}} | Koleno (15° do 90°), spojka, T-kos ali Y-odcep (30° do 60°) za odsesavanje in adapterje cevi z objemko ({{ui:pipeFitting.connection.socket}}) ali nastavkom ({{ui:pipeFitting.connection.spigot}}) v poljubnih velikostih. |
 | {{ui:shape.vase}} | Posoda z lastnim obrisom, rebri, zasukom in površinskimi vzorci za vaze in košarice. Vklopi {{ui:prop.vaseVaseMode}} za enostensko spiralno tiskanje. |
 | {{ui:vase.purposePot}} | Cvetlični lonec z odprtinami {{ui:prop.vaseDrainHoles}} na dnu ter po želji ujemajočim elementom {{ui:prop.vaseSaucer}}, notranjim lončkom ali stenskim nosilcem. |
 | {{ui:prop.vaseLamp}} | Senčnik za tisk brez podpor v obliki stožca, zvona, kupole, svetilke ali bobna z držalom za grlo ali podstavkom. {{ui:prop.vaseLampBulb}} preveri, ali gre žarnica noter. |

@@ -151,9 +151,11 @@ summary: สกรู น็อต และรูต๊าปเกลียว
 
 ## ข้อต่อท่อ
 
-{{ui:shape.pipeFitting}} ใช้เชื่อมต่อท่อหรือสายดูดควันและฝุ่น ภายใต้ {{ui:prop.pipeFittingType}} เลือก {{ui:pipeFitting.type.elbow}} (15° ถึง 90°), {{ui:pipeFitting.type.tee}} (แยก 90°) หรือ {{ui:pipeFitting.type.wye}} (แยก 30° ถึง 60°)
+{{ui:shape.pipeFitting}} ใช้เชื่อมต่อท่อหรือสายดูดควันและฝุ่น ภายใต้ {{ui:prop.pipeFittingType}} เลือก {{ui:pipeFitting.type.elbow}} (15° ถึง 90°), {{ui:pipeFitting.type.coupler}} (2 ปลายแนวตรง), {{ui:pipeFitting.type.tee}} (แยก 90°) หรือ {{ui:pipeFitting.type.wye}} (แยก 30° ถึง 60°)
 
 ![ข้องอที่มีสองขนาดและสามทาง Y ที่มีสามขนาดบนฐานพิมพ์](shot:pipe-fitting)
+
+สำหรับ {{ui:pipeFitting.type.coupler}} ปลาย A อยู่ด้านล่างและปลาย B อยู่ด้านบนบนแกนตรงเดียวกัน ทำให้ได้ข้อต่อตรง ข้อลด ข้อต่อขยาย หรือข้อต่อภายในจากกติกาเดียวกัน {{ui:prop.pipeFittingMiddleLength}} (0 ถึง 200 มม., ค่าเริ่มต้น 0) เพิ่มช่วงตรงระหว่างกรวยทั้งสอง เมื่อเป็น 0 เบ้าที่เท่ากันสองด้านจะใช้บ่ากั้น 45° ตรงกลางร่วมกัน
 
 สำหรับ {{ui:pipeFitting.type.tee}} หรือ {{ui:pipeFitting.type.wye}} การเปิด {{ui:prop.pipeFittingCurvedBranch}} จะโค้งกิ่งแยกออกจากท่อหลักอย่างนุ่มนวลแทนการต่อตรง — เช่น สามทาง T โค้ง (แยกที่ 60° แล้วโค้งสู่ 90°) หรือสามทาง Y โค้งยาว (แยกที่ 45° แล้วโค้งสู่ 60°–90°, ค่าเริ่มต้น 90°) โดย {{ui:prop.pipeFittingBendRadius}} จะควบคุมความโค้งเช่นเดียวกับข้องอ
 

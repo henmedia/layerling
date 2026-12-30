@@ -151,9 +151,11 @@ Untuk paip bulat dengan lubang bulat, {{ui:prop.bellEnd}} melebarkan mula, hujun
 
 ## Penyambung paip
 
-{{ui:shape.pipeFitting}} menyambung paip atau hos untuk ekzos dan pengumpulan habuk. Di bawah {{ui:prop.pipeFittingType}} pilih {{ui:pipeFitting.type.elbow}} (15° hingga 90°), {{ui:pipeFitting.type.tee}} (cabang 90°) atau {{ui:pipeFitting.type.wye}} (cabang 30° hingga 60°).
+{{ui:shape.pipeFitting}} menyambung paip atau hos untuk ekzos dan pengumpulan habuk. Di bawah {{ui:prop.pipeFittingType}} pilih {{ui:pipeFitting.type.elbow}} (15° hingga 90°), {{ui:pipeFitting.type.coupler}} (2 hujung lurus), {{ui:pipeFitting.type.tee}} (cabang 90°) atau {{ui:pipeFitting.type.wye}} (cabang 30° hingga 60°).
 
 ![Siku dengan dua saiz dan Y dengan tiga saiz di atas plat binaan.](shot:pipe-fitting)
+
+Pada {{ui:pipeFitting.type.coupler}}, hujung A di bawah dan hujung B di atas pada satu paksi lurus — membentuk pengganding, pengecil, sambungan atau penyambung dalam daripada peraturan yang sama. {{ui:prop.pipeFittingMiddleLength}} (0 hingga 200 mm, lalai 0) menambah bahagian lurus antara kon; pada 0, dua soket yang sama berkongsi satu penahan 45° di tengah.
 
 Pada {{ui:pipeFitting.type.tee}} atau {{ui:pipeFitting.type.wye}}, menghidupkan {{ui:prop.pipeFittingCurvedBranch}} melengkungkan cabang dengan lancar dari paip utama dan bukannya bertemu lurus — seperti T sanitari (keluar 60° lalu melengkung ke 90°) atau Y lengkung panjang (keluar 45° lalu melengkung ke 60°–90°, lalai 90°). {{ui:prop.pipeFittingBendRadius}} kemudian mengawal lengkungan sama seperti pada siku.
 

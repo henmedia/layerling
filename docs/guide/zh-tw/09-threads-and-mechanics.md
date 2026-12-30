@@ -151,9 +151,11 @@ G 規格是符合 ISO 228-1 的平行惠氏管螺紋，常見於水、瓦斯、�
 
 ## 管件
 
-{{ui:shape.pipeFitting}} 用於連接排煙、集塵與轉接管路。在 {{ui:prop.pipeFittingType}} 下選擇 {{ui:pipeFitting.type.elbow}}（15° 至 90°）、{{ui:pipeFitting.type.tee}}（90° 支管）或 {{ui:pipeFitting.type.wye}}（30° 至 60° 支管）。
+{{ui:shape.pipeFitting}} 用於連接排煙、集塵與轉接管路。在 {{ui:prop.pipeFittingType}} 下選擇 {{ui:pipeFitting.type.elbow}}（15° 至 90°）、{{ui:pipeFitting.type.coupler}}（同軸兩端）、{{ui:pipeFitting.type.tee}}（90° 支管）或 {{ui:pipeFitting.type.wye}}（30° 至 60° 支管）。
 
 ![列印平台上帶有兩種尺寸的彎頭與三種尺寸的 Y 形三通。](shot:pipe-fitting)
+
+選擇 {{ui:pipeFitting.type.coupler}} 時，A 端在下、B 端在上同軸直連，依同一套規則即可製作直通、異徑管、延長管或內接頭。{{ui:prop.pipeFittingMiddleLength}}（0 至 200 mm，預設 0）設定兩端錐面之間的直段；為 0 時兩個相同承口共用中間一道雙面 45° 可列印限位台。
 
 對於 {{ui:pipeFitting.type.tee}} 或 {{ui:pipeFitting.type.wye}}，開啟 {{ui:prop.pipeFittingCurvedBranch}} 會讓支管以平滑弧線從主管引出，而非直線相交——如同順水三通（以 60° 引出並彎至 90°）或大弧度 Y 形三通（以 45° 引出並彎至 60°–90°，預設 90°）。此時 {{ui:prop.pipeFittingBendRadius}} 像在彎頭上一樣控制弧度半徑。
 

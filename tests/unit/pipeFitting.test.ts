@@ -5,15 +5,21 @@ import {
   DEFAULT_PIPE_FITTING_DIAMETER,
   DEFAULT_PIPE_FITTING_ELBOW_ANGLE,
   DEFAULT_PIPE_FITTING_LENGTH,
+  DEFAULT_PIPE_FITTING_MIDDLE_LENGTH,
+  DEFAULT_PIPE_FITTING_TYPE,
   DEFAULT_PIPE_FITTING_WALL,
   PIPE_FITTING_MAX_CLEARANCE,
   PIPE_FITTING_MAX_DIAMETER,
   PIPE_FITTING_MAX_LENGTH,
+  PIPE_FITTING_MAX_MIDDLE_LENGTH,
   PIPE_FITTING_MAX_WALL,
   PIPE_FITTING_MIN_CLEARANCE,
   PIPE_FITTING_MIN_DIAMETER,
   PIPE_FITTING_MIN_LENGTH,
+  PIPE_FITTING_MIN_MIDDLE_LENGTH,
   PIPE_FITTING_MIN_WALL,
+  PIPE_FITTING_TYPES,
+  couplerProfiles,
   pipeFittingAnchorKeepPatch,
   pipeFittingMcpUpdatePatch,
   pipeFittingMinSpigotDiameter,
@@ -21,9 +27,12 @@ import {
   pipeFittingResolvedPatch,
   pipeFittingScaledPatch,
   pipeFittingSizedPatch,
+  validatePipeFittingMcpParams,
   type PipeFittingFields,
 } from "@/lib/pipeFittingPlan";
 import { createPipeFittingGeometry, pipeFittingRadialSegments } from "@/lib/pipeFittingMesh";
+import { toolbarShapeAssets, makeShapeFromAsset } from "@/lib/shapeCatalog";
+import { mcpShapeSummary } from "@/lib/editorMcpSummary";
 import { exportLylProject, importLylProject } from "@/lib/lylProject";
 import { shapeDefaultsFromShape } from "@/lib/shapeDefaults";
 import { DEFAULT_SNAP_GRID, DEFAULT_WORKPLANE_WORKSPACE } from "@/lib/workplaneSettings";
@@ -575,6 +584,267 @@ describe("pipeFitting curved branch (Discussion #3230)", () => {
         const xLeft = plan.bendEnd[0] + dist * sinOut - pt.r * cosOut;
         expect(xLeft).toBeGreaterThan(maxRB + 1.0);
       }
+      geom.dispose();
+    }
+  });
+});
+
+describe("pipeFitting coupler (Discussion #3231)", () => {
+  it("lists coupler after elbow while keeping elbow as default type", () => {
+    expect(PIPE_FITTING_TYPES).toEqual(["elbow", "coupler", "tee", "wye"]);
+    expect(DEFAULT_PIPE_FITTING_TYPE).toBe("elbow");
+    expect(DEFAULT_PIPE_FITTING_MIDDLE_LENGTH).toBe(0);
+    expect(PIPE_FITTING_MIN_MIDDLE_LENGTH).toBe(0);
+    expect(PIPE_FITTING_MAX_MIDDLE_LENGTH).toBe(200);
+  });
+
+  it("clamps middle length, shares one 45-deg middle stop at 0, and removes needless edges on equal radii", () => {
+    expect(pipeFittingPlan({ pipeFittingType: "coupler", pipeFittingMiddleLength: -10 }).middleLength).toBe(0);
+    expect(pipeFittingPlan({ pipeFittingType: "coupler", pipeFittingMiddleLength: 50 }).middleLength).toBe(50);
+    expect(pipeFittingPlan({ pipeFittingType: "coupler", pipeFittingMiddleLength: 999 }).middleLength).toBe(200);
+
+    // Two equal sockets at middleLength = 0: shared middle stop with 45-deg cones on both sides, no zero-width rings
+    const eqSock = pipeFittingPlan({ pipeFittingType: "coupler", pipeFittingMiddleLength: 0 });
+    expect(eqSock.activeEnds).toEqual(["a", "b"]);
+    expect(eqSock.xOffset).toBe(0);
+    expect(eqSock.width).toBeCloseTo(eqSock.depth, 4);
+    const sockProf = couplerProfiles(eqSock);
+    // Outer: bottom cyl -> 45-deg cone in -> 45-deg cone out -> top cyl (5 points, 4 segments)
+    expect(sockProf.outerProfile.length).toBe(5);
+    // Inner: socket A cyl -> 45-deg stop A -> single middle cylinder -> 45-deg stop B -> socket B cyl (6 points, 5 segments)
+    expect(sockProf.innerProfile.length).toBe(6);
+    const midCylLen = sockProf.innerProfile[3].s - sockProf.innerProfile[2].s;
+    expect(midCylLen).toBeCloseTo(2 * eqSock.wall * (Math.SQRT2 - 1), 4);
+    // Check 45-deg slopes on both inner stops
+    expect(Math.abs(sockProf.innerProfile[2].r - sockProf.innerProfile[1].r)).toBeCloseTo(
+      sockProf.innerProfile[2].s - sockProf.innerProfile[1].s,
+      4,
+    );
+    expect(Math.abs(sockProf.innerProfile[4].r - sockProf.innerProfile[3].r)).toBeCloseTo(
+      sockProf.innerProfile[4].s - sockProf.innerProfile[3].s,
+      4,
+    );
+
+    // Two equal spigots: all outer & inner radii equal -> strictly 2 profile points each (zero extra steps/faces)
+    for (const mid of [0, 50]) {
+      const eqSpig = pipeFittingPlan({
+        pipeFittingType: "coupler",
+        pipeFittingEndAConnection: "spigot",
+        pipeFittingEndBConnection: "spigot",
+        pipeFittingEndADiameter: 50,
+        pipeFittingEndBDiameter: 50,
+        pipeFittingMiddleLength: mid,
+      });
+      const spigProf = couplerProfiles(eqSpig);
+      expect(spigProf.outerProfile.length).toBe(2);
+      expect(spigProf.innerProfile.length).toBe(2);
+      expect(spigProf.outerProfile[1].s).toBeCloseTo(50 + mid, 4);
+    }
+  });
+
+  it("resizes coupler ends proportionally on height changes while width, depth, and middle length stay fixed", () => {
+    const coupler = makeShape({
+      pipeFittingType: "coupler",
+      pipeFittingEndALength: 20,
+      pipeFittingEndBLength: 40,
+      pipeFittingMiddleLength: 30,
+    });
+
+    // Width and depth change nothing
+    const widened = pipeFittingSizedPatch(coupler, { width: coupler.width + 25 });
+    expect(widened.width).toBeCloseTo(coupler.width, 4);
+    expect(widened.depth).toBeCloseTo(coupler.depth, 4);
+    expect(widened.pipeFittingEndALength).toBe(20);
+    expect(widened.pipeFittingEndBLength).toBe(40);
+
+    const deeper = pipeFittingSizedPatch(coupler, { depth: coupler.depth + 25 });
+    expect(deeper.width).toBeCloseTo(coupler.width, 4);
+    expect(deeper.depth).toBeCloseTo(coupler.depth, 4);
+    expect(deeper.pipeFittingEndALength).toBe(20);
+    expect(deeper.pipeFittingEndBLength).toBe(40);
+
+    // Height grows A and B in 1:2 proportion while middleLength stays 30
+    const taller = pipeFittingSizedPatch(coupler, { height: coupler.height + 30 });
+    expect(taller.pipeFittingEndALength).toBeCloseTo(30, 3);
+    expect(taller.pipeFittingEndBLength).toBeCloseTo(60, 3);
+    expect(taller.height).toBeCloseTo(coupler.height + 30, 3);
+    expect(taller.pipeFittingMiddleLength ?? coupler.pipeFittingMiddleLength).toBe(30);
+
+    // Shrinking past one end's min lets the other end absorb the remainder (lenA=20, lenB=40, delta=-48 -> A=5, B=7)
+    const shorter = pipeFittingSizedPatch(coupler, { height: coupler.height - 48 });
+    expect(shorter.pipeFittingEndALength).toBeCloseTo(5, 3);
+    expect(shorter.pipeFittingEndBLength).toBeCloseTo(7, 3);
+    expect(shorter.height).toBeCloseTo(coupler.height - 48, 3);
+
+    // Scaled patch never stretches diameter or width
+    const scaled = pipeFittingScaledPatch(coupler, 1.3, 1.3, 1.2);
+    expect(scaled.width).toBeCloseTo(coupler.width, 4);
+    expect(scaled.depth).toBeCloseTo(coupler.depth, 4);
+    expect(scaled.pipeFittingEndALength).toBeGreaterThan(20);
+    expect(scaled.pipeFittingEndBLength).toBeGreaterThan(40);
+  });
+
+  it("keeps end A in place when coupler settings change and when switching between types", () => {
+    const elbow: WorkplaneShape = {
+      ...makeShape({
+        pipeFittingType: "elbow",
+        pipeFittingAngle: 45,
+        pipeFittingBendRadius: 90,
+        pipeFittingEndAConnection: "spigot",
+        pipeFittingEndADiameter: 60,
+        pipeFittingEndALength: 30,
+        pipeFittingEndBConnection: "socket",
+        pipeFittingEndBDiameter: 40,
+        pipeFittingEndBLength: 20,
+      }),
+      x: 15,
+      z: -10,
+      rotation: 90,
+    };
+
+    // Switch elbow -> coupler -> elbow: keeps end A/B, angle, and custom bend radius
+    const toCouplerPatch = pipeFittingResolvedPatch(elbow, { pipeFittingType: "coupler" });
+    const asCoupler = { ...elbow, ...toCouplerPatch };
+    expect(asCoupler.pipeFittingType).toBe("coupler");
+    expect(asCoupler.pipeFittingEndAConnection).toBe("spigot");
+    expect(asCoupler.pipeFittingEndADiameter).toBe(60);
+    expect(asCoupler.pipeFittingEndALength).toBe(30);
+    expect(asCoupler.pipeFittingEndBConnection).toBe("socket");
+    expect(asCoupler.pipeFittingEndBDiameter).toBe(40);
+    expect(asCoupler.pipeFittingEndBLength).toBe(20);
+    expect(asCoupler.pipeFittingAngle).toBe(45);
+    expect(asCoupler.pipeFittingBendRadius).toBe(90);
+
+    // End A stays fixed on rotated switch
+    const oldElbowPlan = pipeFittingPlan(elbow);
+    const oldEndAZ = elbow.z - oldElbowPlan.xOffset; // rotation=90 maps local +X to world -Z
+    const newEndAZ = asCoupler.z - pipeFittingPlan(asCoupler).xOffset;
+    expect(newEndAZ).toBeCloseTo(oldEndAZ, 4);
+
+    // Edit middleLength on coupler, then switch back to elbow and back to coupler
+    const withMid = { ...asCoupler, ...pipeFittingResolvedPatch(asCoupler, { pipeFittingMiddleLength: 45 }) };
+    expect(withMid.pipeFittingMiddleLength).toBe(45);
+    const backToElbow = { ...withMid, ...pipeFittingResolvedPatch(withMid, { pipeFittingType: "elbow" }) };
+    expect(backToElbow.pipeFittingAngle).toBe(45);
+    expect(backToElbow.pipeFittingBendRadius).toBe(90);
+    const backToCoupler = { ...backToElbow, ...pipeFittingResolvedPatch(backToElbow, { pipeFittingType: "coupler" }) };
+    expect(backToCoupler.pipeFittingMiddleLength).toBe(45);
+
+    // Switch curved wye -> coupler -> wye preserves curvedBranch, angle, bendRadius, and end C
+    const wye = makeShape({
+      pipeFittingType: "wye",
+      pipeFittingCurvedBranch: true,
+      pipeFittingAngle: 75,
+      pipeFittingBendRadius: 95,
+      pipeFittingEndCDiameter: 70,
+      pipeFittingEndCLength: 35,
+    });
+    const wyeAsCoupler = { ...wye, ...pipeFittingResolvedPatch(wye, { pipeFittingType: "coupler" }) };
+    const wyeBack = { ...wyeAsCoupler, ...pipeFittingResolvedPatch(wyeAsCoupler, { pipeFittingType: "wye" }) };
+    expect(wyeBack.pipeFittingCurvedBranch).toBe(true);
+    expect(wyeBack.pipeFittingAngle).toBe(75);
+    expect(wyeBack.pipeFittingBendRadius).toBe(95);
+    expect(wyeBack.pipeFittingEndCDiameter).toBe(70);
+    expect(wyeBack.pipeFittingEndCLength).toBe(35);
+  });
+
+  it("saves, reopens, stores workspace defaults, and supports MCP create, update, and summary", async () => {
+    const asset = toolbarShapeAssets.find((item) => item.id === "pipeFitting")!;
+    validatePipeFittingMcpParams({ pipeFittingType: "coupler", pipeFittingEndAConnection: "socket", pipeFittingEndBConnection: "spigot" });
+    expect(() => validatePipeFittingMcpParams({ pipeFittingType: "invalid" })).toThrow();
+
+    // MCP create via shapeCatalog
+    const created = makeShapeFromAsset(asset, { x: 0, z: 0 }, {
+      pipeFittingType: "coupler",
+      pipeFittingMiddleLength: 35,
+      pipeFittingEndAConnection: "socket",
+      pipeFittingEndADiameter: 80,
+      pipeFittingEndALength: 30,
+      pipeFittingEndBConnection: "spigot",
+      pipeFittingEndBDiameter: 50,
+      pipeFittingEndBLength: 20,
+      pipeFittingWall: 3,
+      pipeFittingClearance: 0.25,
+    });
+    expect(created.pipeFittingType).toBe("coupler");
+    expect(created.pipeFittingMiddleLength).toBe(35);
+    expect(created.pipeFittingAngle).toBeUndefined();
+    expect(created.pipeFittingBendRadius).toBeUndefined();
+    expect(created.pipeFittingEndCDiameter).toBeUndefined();
+
+    // MCP summary reports coupler fields only (no angle, bendRadius, curvedBranch, or end C)
+    const summary = mcpShapeSummary(created);
+    const settings = summary.settings ?? {};
+    expect(settings.pipeFittingType).toBe("coupler");
+    expect(settings.pipeFittingMiddleLength).toBe(35);
+    expect(settings.pipeFittingAngle).toBeUndefined();
+    expect(settings.pipeFittingBendRadius).toBeUndefined();
+    expect(settings.pipeFittingCurvedBranch).toBeUndefined();
+    expect(settings.pipeFittingEndCDiameter).toBeUndefined();
+
+    // MCP update: changing middleLength and height (proportionally) while ignoring width
+    const mcpPatch = pipeFittingMcpUpdatePatch(
+      created,
+      { pipeFittingMiddleLength: 50, width: 200 },
+      { pipeFittingMiddleLength: 50, width: 200 },
+    );
+    const updated = { ...created, ...mcpPatch };
+    expect(updated.pipeFittingMiddleLength).toBe(50);
+    expect(updated.width).toBeCloseTo(created.width, 4);
+
+    // .lyl save & reopen round-trip
+    const exported = await exportLylProject({
+      projectName: "Coupler Roundtrip",
+      shapes: [updated],
+      selectedIds: [],
+      snapGrid: DEFAULT_SNAP_GRID,
+      workspace: DEFAULT_WORKPLANE_WORKSPACE,
+      assets: [],
+    });
+    const loaded = await importLylProject(exported);
+    expect(loaded.shapes.length).toBe(1);
+    const reopened = loaded.shapes[0];
+    expect(reopened.pipeFittingType).toBe("coupler");
+    expect(reopened.pipeFittingMiddleLength).toBe(50);
+    expect(workplaneShapesEqual(updated, reopened)).toBe(true);
+
+    // Workspace defaults capture coupler type and middleLength
+    const defaults = shapeDefaultsFromShape(updated, {});
+    expect(defaults?.pipeFittingType).toBe("coupler");
+    expect(defaults?.pipeFittingMiddleLength).toBe(50);
+  });
+
+  it("builds closed 2-manifold meshes with exact boxes across all connection pairings, sizes, middle lengths, walls, and length limits", () => {
+    const cases: Array<[string, PipeFittingFields]> = [
+      ["equal sockets mid 0", { pipeFittingType: "coupler", pipeFittingMiddleLength: 0 }],
+      ["equal sockets mid 50", { pipeFittingType: "coupler", pipeFittingMiddleLength: 50 }],
+      ["equal spigots mid 0", { pipeFittingType: "coupler", pipeFittingEndAConnection: "spigot", pipeFittingEndBConnection: "spigot", pipeFittingMiddleLength: 0 }],
+      ["equal spigots mid 50", { pipeFittingType: "coupler", pipeFittingEndAConnection: "spigot", pipeFittingEndBConnection: "spigot", pipeFittingMiddleLength: 50 }],
+      ["extension socket A + spigot B mid 0", { pipeFittingType: "coupler", pipeFittingEndAConnection: "socket", pipeFittingEndBConnection: "spigot", pipeFittingMiddleLength: 0 }],
+      ["extension spigot A + socket B mid 50", { pipeFittingType: "coupler", pipeFittingEndAConnection: "spigot", pipeFittingEndBConnection: "socket", pipeFittingMiddleLength: 50 }],
+      ["reducer A > B sockets (120 -> 25) mid 0", { pipeFittingType: "coupler", pipeFittingEndADiameter: 120, pipeFittingEndBDiameter: 25, pipeFittingMiddleLength: 0 }],
+      ["reducer B > A sockets (25 -> 120) mid 0", { pipeFittingType: "coupler", pipeFittingEndADiameter: 25, pipeFittingEndBDiameter: 120, pipeFittingMiddleLength: 0 }],
+      ["reducer A > B spigots (120 -> 25) mid 50", { pipeFittingType: "coupler", pipeFittingEndAConnection: "spigot", pipeFittingEndADiameter: 120, pipeFittingEndBConnection: "spigot", pipeFittingEndBDiameter: 25, pipeFittingMiddleLength: 50 }],
+      ["reducer B > A mixed (25 spigot -> 120 socket)", { pipeFittingType: "coupler", pipeFittingEndAConnection: "spigot", pipeFittingEndADiameter: 25, pipeFittingEndBConnection: "socket", pipeFittingEndBDiameter: 120, pipeFittingMiddleLength: 0 }],
+      ["extreme thin wall 0.8 mm + min lengths 5 mm", { pipeFittingType: "coupler", pipeFittingWall: 0.8, pipeFittingEndALength: 5, pipeFittingEndBLength: 5, pipeFittingMiddleLength: 0 }],
+      ["extreme thick wall 12 mm + max lengths 200 mm", { pipeFittingType: "coupler", pipeFittingWall: 12, pipeFittingEndADiameter: 100, pipeFittingEndBDiameter: 60, pipeFittingEndALength: 200, pipeFittingEndBLength: 200, pipeFittingMiddleLength: 200 }],
+    ];
+
+    for (const [name, fields] of cases) {
+      const plan = pipeFittingPlan(fields);
+      const geom = createPipeFittingGeometry(fields, 48);
+      const manifold = checkClosedManifold(geom);
+      expect(manifold, `${name}: manifold`).toEqual({ ok: true, openEdges: 0, nonManifoldEdges: 0 });
+      expect(meshVolume(geom), `${name}: vol`).toBeGreaterThan(0);
+
+      geom.computeBoundingBox();
+      const box = geom.boundingBox!;
+      const size = new THREE.Vector3();
+      box.getSize(size);
+      expect(box.min.y, `${name}: min.y`).toBeCloseTo(0, 2);
+      expect(size.x, `${name}: width`).toBeCloseTo(plan.width, 0);
+      expect(size.y, `${name}: height`).toBeCloseTo(plan.height, 0);
+      expect(size.z, `${name}: depth`).toBeCloseTo(plan.depth, 0);
       geom.dispose();
     }
   });

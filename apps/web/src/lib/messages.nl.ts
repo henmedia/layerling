@@ -10699,7 +10699,7 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "prop.vasePrintFriendlyHint": "Vlakt steile onderkanten van het reliëf af zodat het zonder steunen netjes print.",
   "shape.pipeFitting": "Buiskoppeling",
   "prop.pipeFittingType": "Type",
-  "prop.pipeFittingTypeHint": "Bocht (2 uiteinden, 15° tot 90°), T-stuk (90° aftakking) of Y-stuk (30° tot 60° aftakking voor afzuiging).",
+  "prop.pipeFittingTypeHint": "Bocht (2 uiteinden, 15° tot 90°), koppeling (2 rechte uiteinden: mof, verloopstuk of verlenging), T-stuk (90° aftakking) of Y-stuk (30° tot 60° aftakking voor afzuiging).",
   "prop.pipeFittingAngle": "Hoek",
   "prop.pipeFittingAngleHint": "Bochthoek (15° tot 90°) of aftakkingshoek van het Y-stuk (30° tot 60°).",
   "prop.pipeFittingBendRadius": "Buigradius",
@@ -10755,4 +10755,7 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "prop.pipeFittingCurvedBranch": "Gebogen aftakking",
   "prop.pipeFittingCurvedBranchHint": "Buigt de aftakking vloeiend uit de hoofdbuis (sanitair T-stuk of lang gebogen Y-stuk) in plaats van recht aan te sluiten.",
   "prop.pipeFittingCurvedWyeAngleHint": "Uitlaathoek van de gebogen Y-aftakking (60° tot 90°, standaard 90°).",
+  "pipeFitting.type.coupler": "Koppeling",
+  "prop.pipeFittingMiddleLength": "Middenlengte",
+  "prop.pipeFittingMiddleLengthHint": "Recht stuk tussen de kegels van beide uiteinden. Bij 0 delen twee gelijke moffen één aanslag in het midden.",
 };

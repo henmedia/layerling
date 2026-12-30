@@ -17,6 +17,7 @@ import {
   DEFAULT_PIPE_FITTING_CONNECTION,
   DEFAULT_PIPE_FITTING_DIAMETER,
   DEFAULT_PIPE_FITTING_LENGTH,
+  DEFAULT_PIPE_FITTING_MIDDLE_LENGTH,
   DEFAULT_PIPE_FITTING_WALL,
   PIPE_FITTING_BEND_RADIUS_MARGIN,
   PIPE_FITTING_CURVED_TEE_JUNCTION_ANGLE,
@@ -26,11 +27,13 @@ import {
   PIPE_FITTING_MAX_CLEARANCE,
   PIPE_FITTING_MAX_DIAMETER,
   PIPE_FITTING_MAX_LENGTH,
+  PIPE_FITTING_MAX_MIDDLE_LENGTH,
   PIPE_FITTING_MAX_STOP_LEDGE,
   PIPE_FITTING_MAX_WALL,
   PIPE_FITTING_MIN_CLEARANCE,
   PIPE_FITTING_MIN_DIAMETER,
   PIPE_FITTING_MIN_LENGTH,
+  PIPE_FITTING_MIN_MIDDLE_LENGTH,
   PIPE_FITTING_MIN_SPIGOT_PASSAGE,
   PIPE_FITTING_MIN_STOP_OPEN_RATIO,
   PIPE_FITTING_MIN_WALL,
@@ -38,6 +41,7 @@ import {
   normalizePipeFittingType,
   pipeFittingAngleBounds,
   pipeFittingEndsForType,
+  pipeFittingHasBranch,
   validatePipeFittingMcpParams,
   type PipeFittingConnection,
   type PipeFittingEndId,
@@ -128,6 +132,8 @@ export type PipeFittingPlan = {
   smallestPassage: number;
   /** Centre-line bend radius for elbow or curved branch (mm). */
   bendRadius: number;
+  /** Straight middle piece between the two ends' cones on a coupler (0..200 mm, default 0). */
+  middleLength: number;
   ends: {
     a: PipeFittingEndPlan;
     b: PipeFittingEndPlan;
@@ -177,6 +183,58 @@ export function pipeFittingMinSpigotDiameter(wall: number, clearance: number): n
 
 /** Deduplicates nearly identical consecutive (s, r) profile points. */
 const cleanProfile = cleanSocketProfile;
+
+/**
+ * Deduplicates consecutive coincident points and collapses intermediate collinear points
+ * along an axial `(s, r)` profile so equal-radius cylinders or matching cones never carry
+ * needless split edges, zero-width rings, or double faces.
+ */
+export function simplifyAxialProfile(points: PipeFittingProfilePoint[]): PipeFittingProfilePoint[] {
+  const deduped = cleanProfile(points);
+  if (deduped.length <= 2) return deduped;
+  const out: PipeFittingProfilePoint[] = [deduped[0]];
+  for (let i = 1; i < deduped.length; i += 1) {
+    const next = deduped[i];
+    while (out.length >= 2) {
+      const a = out[out.length - 2];
+      const b = out[out.length - 1];
+      const ds1 = b.s - a.s;
+      const dr1 = b.r - a.r;
+      const ds2 = next.s - a.s;
+      const dr2 = next.r - a.r;
+      const len = Math.hypot(ds2, dr2);
+      const cross = Math.abs(ds1 * dr2 - dr1 * ds2);
+      const forwardDot = ds1 * (next.s - b.s) + dr1 * (next.r - b.r);
+      if (len < EPS || (cross <= EPS * len && forwardDot >= -EPS)) {
+        out.pop();
+      } else {
+        break;
+      }
+    }
+    const prev = out[out.length - 1];
+    if (Math.abs(prev.s - next.s) >= EPS || Math.abs(prev.r - next.r) >= EPS) {
+      out.push(next);
+    }
+  }
+  return out;
+}
+
+/**
+ * Combined, collinear-simplified outer and inner axial profiles `(s in [0, height], r)` for a
+ * straight coupler (Discussion #3231), shared by display mesh, exact OCCT solid, and tests.
+ */
+export function couplerProfiles(plan: PipeFittingPlan): {
+  outerProfile: PipeFittingProfilePoint[];
+  innerProfile: PipeFittingProfilePoint[];
+} {
+  const totalHeight = plan.ends.a.totalEndLength + plan.middleLength + plan.ends.b.totalEndLength;
+  const revB = (profile: PipeFittingProfilePoint[]) =>
+    [...profile].reverse().map((pt) => ({ s: totalHeight - pt.s, r: pt.r }));
+  return {
+    outerProfile: simplifyAxialProfile([...plan.ends.a.outerProfile, ...revB(plan.ends.b.outerProfile)]),
+    innerProfile: simplifyAxialProfile([...plan.ends.a.innerProfile, ...revB(plan.ends.b.innerProfile)]),
+  };
+}
 
 function buildEndPlan(
   id: PipeFittingEndId,
@@ -279,7 +337,8 @@ function buildEndPlan(
  */
 export function pipeFittingPlan(fields: PipeFittingFields = {}): PipeFittingPlan {
   const type = normalizePipeFittingType(fields.pipeFittingType);
-  const curvedBranch = type !== "elbow" && Boolean(fields.pipeFittingCurvedBranch);
+  const hasBranch = pipeFittingHasBranch(type);
+  const curvedBranch = hasBranch && Boolean(fields.pipeFittingCurvedBranch);
   const activeEnds = pipeFittingEndsForType(type);
   const angleBounds = pipeFittingAngleBounds(type, curvedBranch);
   const angle = type === "tee"
@@ -289,6 +348,9 @@ export function pipeFittingPlan(fields: PipeFittingFields = {}): PipeFittingPlan
   const junctionAngleRad = curvedBranch
     ? (type === "tee" ? PIPE_FITTING_CURVED_TEE_JUNCTION_ANGLE : PIPE_FITTING_CURVED_WYE_JUNCTION_ANGLE) * DEG2RAD
     : angleRad;
+  const middleLength = round4(
+    clamp(finite(fields.pipeFittingMiddleLength, DEFAULT_PIPE_FITTING_MIDDLE_LENGTH), PIPE_FITTING_MIN_MIDDLE_LENGTH, PIPE_FITTING_MAX_MIDDLE_LENGTH),
+  );
 
   const connA = normalizePipeFittingConnection(fields.pipeFittingEndAConnection);
   const connB = normalizePipeFittingConnection(fields.pipeFittingEndBConnection);
@@ -326,7 +388,7 @@ export function pipeFittingPlan(fields: PipeFittingFields = {}): PipeFittingPlan
   const passB = passageOf(connB, diamB);
   const passC = passageOf(connC, diamC);
 
-  const activePassages = type === "elbow" ? [passA, passB] : [passA, passB, passC];
+  const activePassages = hasBranch ? [passA, passB, passC] : [passA, passB];
   const bodyInnerRadius = Math.max(...activePassages);
   const bodyOuterRadius = bodyInnerRadius + wall;
   const smallestPassage = round4(2 * Math.min(...activePassages));
@@ -339,7 +401,7 @@ export function pipeFittingPlan(fields: PipeFittingFields = {}): PipeFittingPlan
   const activeSpigotDiams: number[] = [];
   if (connA === "spigot") activeSpigotDiams.push(diamA);
   if (connB === "spigot") activeSpigotDiams.push(diamB);
-  if (type !== "elbow" && connC === "spigot") activeSpigotDiams.push(diamC);
+  if (hasBranch && connC === "spigot") activeSpigotDiams.push(diamC);
 
   const hasSpigot = activeSpigotDiams.length > 0;
   const smallestSpigotDiam = hasSpigot ? Math.min(...activeSpigotDiams) : PIPE_FITTING_MAX_DIAMETER;
@@ -404,6 +466,15 @@ export function pipeFittingPlan(fields: PipeFittingFields = {}): PipeFittingPlan
     for (const pt of endB.outerProfile) {
       const distFromB0 = endB.totalEndLength - pt.s;
       expandCircle(pB0x + distFromB0 * sinA, pB0y + distFromB0 * cosA, sinA, cosA, pt.r);
+    }
+  } else if (type === "coupler") {
+    // Straight coaxial coupler along +Y: end A at bottom (y = 0), optional straight middleLength, end B at top
+    runHeight = endA.totalEndLength + middleLength + endB.totalEndLength;
+    for (const pt of endA.outerProfile) {
+      expandCircle(0, pt.s, 0, 1, pt.r);
+    }
+    for (const pt of endB.outerProfile) {
+      expandCircle(0, runHeight - pt.s, 0, 1, pt.r);
     }
   } else if (curvedBranch) {
     // Curved tee (sanitary tee, 60 -> 90 deg) or curved wye (long-sweep wye, 45 -> 60..90 deg):
@@ -524,7 +595,7 @@ export function pipeFittingPlan(fields: PipeFittingFields = {}): PipeFittingPlan
   const width = round4(rawMaxX - rawMinX);
   const height = round4(rawMaxY);
   const depth = round4(2 * maxOuterR);
-  const xOffset = -(rawMinX + rawMaxX) / 2;
+  const xOffset = -(rawMinX + rawMaxX) / 2 || 0;
 
   return {
     type,
@@ -538,6 +609,7 @@ export function pipeFittingPlan(fields: PipeFittingFields = {}): PipeFittingPlan
     bodyOuterRadius,
     smallestPassage,
     bendRadius,
+    middleLength,
     ends: { a: endA, b: endB, c: endC },
     activeEnds,
     junctionY,
@@ -646,15 +718,25 @@ export function pipeFittingResolvedPatch(shape: WorkplaneShape, edits: Partial<W
   const oldPlan = pipeFittingPlan(pipeFittingFieldsOf(shape));
   const merged: WorkplaneShape = { ...shape, ...edits };
   const nextType = normalizePipeFittingType(merged.pipeFittingType);
-  const nextCurvedBranch = nextType !== "elbow" && Boolean(merged.pipeFittingCurvedBranch);
+  const hasBranch = pipeFittingHasBranch(nextType);
+  const nextCurvedBranch = hasBranch && Boolean(merged.pipeFittingCurvedBranch);
   const typeChanged = edits.pipeFittingType !== undefined && edits.pipeFittingType !== shape.pipeFittingType;
   const curvedChanged = edits.pipeFittingCurvedBranch !== undefined && Boolean(edits.pipeFittingCurvedBranch) !== Boolean(shape.pipeFittingCurvedBranch);
-  // When switching type or toggling Curved branch on a wye, reset angle to the new mode's default unless explicitly edited.
-  if ((typeChanged || (curvedChanged && nextType === "wye")) && edits.pipeFittingAngle === undefined) {
-    merged.pipeFittingAngle = pipeFittingAngleBounds(nextType, nextCurvedBranch).fallback;
+  // Toggling Curved branch on a wye resets angle to the new mode's default unless explicitly edited.
+  // Switching to elbow or wye keeps a stored angle that still lies in range; otherwise resets to that type's default.
+  if (edits.pipeFittingAngle === undefined) {
+    if (curvedChanged && nextType === "wye") {
+      merged.pipeFittingAngle = pipeFittingAngleBounds("wye", nextCurvedBranch).fallback;
+    } else if (typeChanged && (nextType === "elbow" || nextType === "wye")) {
+      const bounds = pipeFittingAngleBounds(nextType, nextCurvedBranch);
+      const prevAngle = shape.pipeFittingAngle;
+      if (typeof prevAngle !== "number" || !Number.isFinite(prevAngle) || prevAngle < bounds.min || prevAngle > bounds.max) {
+        merged.pipeFittingAngle = bounds.fallback;
+      }
+    }
   }
-  // When switching from elbow to tee/wye, seed end C from end A if end C was never set.
-  if (edits.pipeFittingType !== undefined && edits.pipeFittingType !== "elbow") {
+  // When switching from elbow or coupler to tee/wye, seed end C from end A if end C was never set.
+  if (edits.pipeFittingType !== undefined && hasBranch) {
     if (merged.pipeFittingEndCConnection === undefined) merged.pipeFittingEndCConnection = shape.pipeFittingEndAConnection ?? DEFAULT_PIPE_FITTING_CONNECTION;
     if (merged.pipeFittingEndCDiameter === undefined) merged.pipeFittingEndCDiameter = shape.pipeFittingEndADiameter ?? DEFAULT_PIPE_FITTING_DIAMETER;
     if (merged.pipeFittingEndCLength === undefined) merged.pipeFittingEndCLength = shape.pipeFittingEndALength ?? DEFAULT_PIPE_FITTING_LENGTH;
@@ -690,13 +772,16 @@ export function pipeFittingResolvedPatch(shape: WorkplaneShape, edits: Partial<W
     pipeFittingEndBDiameter: plan.ends.b.diameter,
     pipeFittingEndBLength: plan.ends.b.length,
   };
-  if (plan.type !== "tee") {
+  if (plan.type === "elbow" || plan.type === "wye") {
     resolved.pipeFittingAngle = plan.angle;
   }
   if (plan.type === "elbow" || plan.curvedBranch) {
     resolved.pipeFittingBendRadius = keepBendRadius ? plan.bendRadius : undefined;
   }
-  if (plan.type !== "elbow") {
+  if (plan.type === "coupler") {
+    resolved.pipeFittingMiddleLength = plan.middleLength;
+  }
+  if (pipeFittingHasBranch(plan.type)) {
     resolved.pipeFittingCurvedBranch = plan.curvedBranch ? true : undefined;
     resolved.pipeFittingEndCConnection = plan.ends.c.connection;
     resolved.pipeFittingEndCDiameter = plan.ends.c.diameter;
@@ -724,8 +809,8 @@ export function pipeFittingSizedPatch(shape: WorkplaneShape, patch: Partial<Work
     ? patch.height
     : undefined;
 
-  // Width: changes the reaching-out end (B for elbow, C for tee/wye)
-  if (wantedWidth !== undefined) {
+  // Width: changes the reaching-out end (B for elbow, C for tee/wye; nothing for coupler)
+  if (wantedWidth !== undefined && current.type !== "coupler") {
     const reachKey = current.type === "elbow" ? "pipeFittingEndBLength" : "pipeFittingEndCLength";
     const length = current.type === "elbow" ? current.ends.b.length : current.ends.c.length;
     const widthAt = (value: number) => pipeFittingPlan(pipeFittingFieldsOf({ ...shape, [reachKey]: value })).width;
@@ -744,7 +829,7 @@ export function pipeFittingSizedPatch(shape: WorkplaneShape, patch: Partial<Work
     edits[reachKey] = round4(next);
   }
 
-  // Height: changes upright end(s) (A for elbow, A and B for tee/wye)
+  // Height: changes upright end(s) (A for elbow; A and B in proportion for coupler; A and B for tee/wye)
   if (wantedHeight !== undefined) {
     // Re-measure height after any width edit (for elbow < 90 or wye where B/C also affects height).
     // Do not spread `patch` here because callers like scaleByPercent pass pre-scaled lengths alongside `height`.
@@ -752,6 +837,22 @@ export function pipeFittingSizedPatch(shape: WorkplaneShape, patch: Partial<Work
     const deltaH = wantedHeight - afterW.height;
     if (current.type === "elbow") {
       edits.pipeFittingEndALength = round4(clamp(current.ends.a.length + deltaH, PIPE_FITTING_MIN_LENGTH, PIPE_FITTING_MAX_LENGTH));
+    } else if (current.type === "coupler") {
+      // Scale end A and end B lengths in proportion to their current lengths (middleLength stays fixed).
+      const totalLen = current.ends.a.length + current.ends.b.length;
+      const shareA = deltaH * (current.ends.a.length / totalLen);
+      const shareB = deltaH - shareA;
+      let nextA = clamp(current.ends.a.length + shareA, PIPE_FITTING_MIN_LENGTH, PIPE_FITTING_MAX_LENGTH);
+      let nextB = clamp(current.ends.b.length + shareB, PIPE_FITTING_MIN_LENGTH, PIPE_FITTING_MAX_LENGTH);
+      const usedA = nextA - current.ends.a.length;
+      const usedB = nextB - current.ends.b.length;
+      const rem = deltaH - (usedA + usedB);
+      if (Math.abs(rem) > 1e-6) {
+        if (Math.abs(usedA - shareA) < 1e-6) nextA = clamp(nextA + rem, PIPE_FITTING_MIN_LENGTH, PIPE_FITTING_MAX_LENGTH);
+        else nextB = clamp(nextB + rem, PIPE_FITTING_MIN_LENGTH, PIPE_FITTING_MAX_LENGTH);
+      }
+      edits.pipeFittingEndALength = round4(nextA);
+      edits.pipeFittingEndBLength = round4(nextB);
     } else {
       // Split deltaH across end A and end B; if one hits a limit, the other absorbs the remainder.
       const half = deltaH / 2;
@@ -782,7 +883,7 @@ export function pipeFittingSizedPatch(shape: WorkplaneShape, patch: Partial<Work
     height: nextPlan.height,
     pipeFittingEndALength: nextPlan.ends.a.length,
     pipeFittingEndBLength: nextPlan.ends.b.length,
-    ...(nextPlan.type !== "elbow" ? { pipeFittingEndCLength: nextPlan.ends.c.length } : {}),
+    ...(pipeFittingHasBranch(nextPlan.type) ? { pipeFittingEndCLength: nextPlan.ends.c.length } : {}),
   };
 }
 
@@ -824,7 +925,7 @@ export function pipeFittingMcpUpdatePatch(
   const nextType = normalizePipeFittingType(basePatch.pipeFittingType ?? target.pipeFittingType);
 
   const reachLenKey = nextType === "elbow" ? "pipeFittingEndBLength" : "pipeFittingEndCLength";
-  const wantWidthFromBox = hasBoxWidth && params[reachLenKey] === undefined;
+  const wantWidthFromBox = nextType !== "coupler" && hasBoxWidth && params[reachLenKey] === undefined;
   const wantHeightFromBox = hasBoxHeight && params.pipeFittingEndALength === undefined
     && (nextType === "elbow" || params.pipeFittingEndBLength === undefined);
 

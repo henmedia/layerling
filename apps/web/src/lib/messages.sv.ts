@@ -10693,7 +10693,7 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "prop.vasePrintFriendlyHint": "Planar ut branta undersidor i reliefen så att den skrivs ut rent utan stöd.",
   "shape.pipeFitting": "Rörkoppling",
   "prop.pipeFittingType": "Typ",
-  "prop.pipeFittingTypeHint": "Böj (2 ändar, 15° till 90°), T-rör (90° gren) eller Y-rör (30° till 60° gren för utsug).",
+  "prop.pipeFittingTypeHint": "Böj (2 ändar, 15° till 90°), koppling (2 raka ändar: skarv, förminskning eller förlängning), T-rör (90° gren) eller Y-rör (30° till 60° gren för utsug).",
   "prop.pipeFittingAngle": "Vinkel",
   "prop.pipeFittingAngleHint": "Böjvinkel (15° till 90°) eller grenvinkel på Y-rör (30° till 60°).",
   "prop.pipeFittingBendRadius": "Böjradie",
@@ -10749,4 +10749,7 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "prop.pipeFittingCurvedBranch": "Böjd gren",
   "prop.pipeFittingCurvedBranchHint": "Böjer ut grenen mjukt från huvudröret (sanitets-T eller lång böjd Y-gren) i stället för rakt anslutning.",
   "prop.pipeFittingCurvedWyeAngleHint": "Utloppsvinkel för den böjda Y-grenen (60° till 90°, standard 90°).",
+  "pipeFitting.type.coupler": "Koppling",
+  "prop.pipeFittingMiddleLength": "Mittlängd",
+  "prop.pipeFittingMiddleLengthHint": "Rakt parti mellan de två ändarnas konor. Vid 0 delar två lika muffar ett stopp i mitten.",
 };

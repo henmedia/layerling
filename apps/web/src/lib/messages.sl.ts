@@ -11489,7 +11489,7 @@ export const MESSAGES_SL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "prop.vasePrintFriendlyHint": "Ublaži strme spodnje strani reliefa, da se čisto natisne brez podpor.",
   "shape.pipeFitting": "Cevni fiting",
   "prop.pipeFittingType": "Tip",
-  "prop.pipeFittingTypeHint": "Koleno (2 konca, 15° do 90°), T-kos (odcep 90°) ali Y-odcep (30° do 60° za odsesavanje).",
+  "prop.pipeFittingTypeHint": "Koleno (2 konca, 15° do 90°), spojka (2 ravna konca: spojka, redukcija ali podaljšek), T-kos (odcep 90°) ali Y-odcep (30° do 60° za odsesavanje).",
   "prop.pipeFittingAngle": "Kot",
   "prop.pipeFittingAngleHint": "Kot krivine kolena (15° do 90°) ali kot odcepa Y-kosa (30° do 60°).",
   "prop.pipeFittingBendRadius": "Polmer krivine",
@@ -11545,4 +11545,7 @@ export const MESSAGES_SL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "prop.pipeFittingCurvedBranch": "Ukrivljen odcep",
   "prop.pipeFittingCurvedBranchHint": "Mehko ukrivi odcep iz glavne cevi (sanitarni T-kos ali dolg ukrivljen Y-odcep) namesto ravnega spoja.",
   "prop.pipeFittingCurvedWyeAngleHint": "Izhodni kot ukrivljenega Y-odcepa (60° do 90°, privzeto 90°).",
+  "pipeFitting.type.coupler": "Spojka",
+  "prop.pipeFittingMiddleLength": "Srednja dolžina",
+  "prop.pipeFittingMiddleLengthHint": "Ravni del med stožcema obeh koncev. Pri 0 si enaki objemki delita en sredinski omejevalnik.",
 };

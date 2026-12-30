@@ -151,9 +151,11 @@ Pour un tube rond à ouverture ronde, {{ui:prop.bellEnd}} évase le début, la f
 
 ## Raccords de tuyauterie
 
-Un {{ui:shape.pipeFitting}} relie des tuyaux ou gaines pour l'extraction et l'aspiration. Sous {{ui:prop.pipeFittingType}}, choisissez {{ui:pipeFitting.type.elbow}} (15° à 90°), {{ui:pipeFitting.type.tee}} (branche à 90°) ou {{ui:pipeFitting.type.wye}} (branche de 30° à 60°).
+Un {{ui:shape.pipeFitting}} relie des tuyaux ou gaines pour l'extraction et l'aspiration. Sous {{ui:prop.pipeFittingType}}, choisissez {{ui:pipeFitting.type.elbow}} (15° à 90°), {{ui:pipeFitting.type.coupler}} (2 extrémités alignées), {{ui:pipeFitting.type.tee}} (branche à 90°) ou {{ui:pipeFitting.type.wye}} (branche de 30° à 60°).
 
 ![Un coude à deux diamètres différents et une culotte Y à trois diamètres sur le plateau.](shot:pipe-fitting)
+
+Sur un {{ui:pipeFitting.type.coupler}}, l'extrémité A est en bas et l'extrémité B en haut sur un même axe droit — permettant d'obtenir un manchon, un réducteur, une rallonge ou un raccord intérieur selon les mêmes règles. {{ui:prop.pipeFittingMiddleLength}} (0 à 200 mm, par défaut 0) ajoute une section droite entre les cônes ; à 0, deux emboîtures identiques partagent une butée centrale imprimable à 45° des deux côtés.
 
 Sur un {{ui:pipeFitting.type.tee}} ou une {{ui:pipeFitting.type.wye}}, activer {{ui:prop.pipeFittingCurvedBranch}} courbe la branche en douceur depuis le conduit principal au lieu d'un raccord droit — comme un té sanitaire (départ à 60° vers 90°) ou une culotte Y à grand rayon (départ à 45° vers 60°–90°, 90° par défaut). {{ui:prop.pipeFittingBendRadius}} règle alors la courbe comme sur un coude.
 
