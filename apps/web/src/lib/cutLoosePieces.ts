@@ -2,6 +2,7 @@ import type { ManifoldToplevel } from "manifold-3d";
 import * as THREE from "three";
 import { MeshBVH } from "three-mesh-bvh";
 import { bentTubeParameterPatch, bentTubeSettings } from "@/lib/bentTubeGeometry";
+import { bentTubeBellCutProfiles, bentTubeBellPlanFromSettings, tubeBellCutProfiles, tubeBellPlan } from "@/lib/tubeBell";
 import { restoreShapeBeforeEdgeTreatment } from "@/lib/edgeTreatmentHistory";
 import { disposeManifold, manifoldFromMeshData, manifoldMeshToPositions, restoreGroupedChildren } from "@/lib/editorBooleans";
 import {
@@ -807,6 +808,27 @@ export function exactFilledCutterPlan(
   // 2. Parametric hollow primitives without baked meshes or surface textures.
   if (!part.importedMesh && !part.groupedShapes?.length && !part.surfaceTexture) {
     if (part.kind === "tube" || part.kind === "ring") {
+      const bellPlan = tubeBellPlan(part);
+      if (bellPlan.active) {
+        const cuts = tubeBellCutProfiles(bellPlan);
+        if (cuts) {
+          const outerWidth = shapeWidth(part);
+          const outerDepth = shapeDepth(part);
+          const outerSides = roundSideCount(part.sides, outerWidth, outerDepth);
+          const { tubeBoreHole: _bore, bevel: _wall, bellEnd: _be, bellDepth: _bd, bellClearance: _bc, ...rest } = cloneWorkplaneShapeTreeWithFreshIds(part, "cutfill");
+          return {
+            kind: "shape",
+            shape: canonicalizeShape({
+              ...rest,
+              kind: "tube",
+              bentTubeProfile: "round",
+              bentTubeInnerProfile: "none",
+              bellCut: cuts.outerCut,
+              sides: outerSides,
+            }),
+          };
+        }
+      }
       if (tubeUsesProfiledGeometry(part)) {
         const { profile, innerProfile } = tubeProfilesOf(part);
         if (innerProfile === "none") return null;
@@ -822,8 +844,29 @@ export function exactFilledCutterPlan(
       return { kind: "shape", shape: canonicalizeShape({ ...rest, kind: "cylinder", bevel: 0, sides: outerSides }) };
     }
     if (part.kind === "bentTube") {
-      if (bentTubeSettings(part).innerProfile === "none") return null;
+      const settings = bentTubeSettings(part);
+      if (settings.innerProfile === "none") return null;
       const cloned = cloneWorkplaneShapeTreeWithFreshIds(part, "cutfill");
+      const bellPlan = bentTubeBellPlanFromSettings(settings);
+      if (bellPlan.active) {
+        const cuts = bentTubeBellCutProfiles(bellPlan);
+        if (cuts) {
+          const { tubeBoreHole: _bore, bellEnd: _be, bellDepth: _bd, bellClearance: _bc, ...rest } = cloned;
+          return {
+            kind: "shape",
+            shape: canonicalizeShape({
+              ...rest,
+              ...bentTubeParameterPatch(cloned, {
+                bentTubeInnerProfile: "none",
+                bellEnd: undefined,
+                bellDepth: undefined,
+                bellClearance: undefined,
+                bellCut: cuts.outerCut,
+              }),
+            }),
+          };
+        }
+      }
       const { tubeBoreHole: _bore, ...rest } = cloned;
       return { kind: "shape", shape: canonicalizeShape({ ...rest, ...bentTubeParameterPatch(cloned, { bentTubeInnerProfile: "none" }) }) };
     }

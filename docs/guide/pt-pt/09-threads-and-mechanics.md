@@ -147,6 +147,8 @@ O perfil {{ui:bentTube.profileUChannel}} é uma calha aberta para fita LED, mang
 
 ![Uma calha em U com uma curva e, à frente, a sua tampa, virada ao contrário como é impressa. O interruptor Tampa de encaixe nas definições está ligado.](shot:u-channel-lid)
 
+Num tubo redondo com abertura redonda, {{ui:prop.bellEnd}} alarga o início, o fim ou ambos num encaixe para outro tubo do mesmo diâmetro exterior, com {{ui:prop.bellDepth}}, {{ui:prop.bellClearance}} (da folga medida da impressora) e cone de batente interior a 45°. O encaixe fica no troço reto da extremidade e, com {{ui:prop.tubeBoreHole}}, o seu furo mais largo também corta ao agrupar. Com o encaixe para baixo não precisa de suportes devido ao cone de 45° (no topo também imprime); teste primeiro um troço curto — as ligações impressas não garantem estanquidade ao ar.
+
 ## Acessórios de tubagem
 
 Um {{ui:shape.pipeFitting}} liga tubos ou mangueiras para extração e aspiração. Em {{ui:prop.pipeFittingType}}, escolha {{ui:pipeFitting.type.elbow}} (15° a 90°), {{ui:pipeFitting.type.tee}} (derivação a 90°) ou {{ui:pipeFitting.type.wye}} (derivação de 30° a 60°).

@@ -592,6 +592,9 @@ export const settingScenes = Object.fromEntries([
   settingScene("egg-open-wall",
     (ctx) => make(ctx, "egg", { eggParts: "hinge", eggOpenWall: false }),
     (ctx, id) => ctx.mcp("update_object", { id, eggOpenWall: true, eggPointedCeiling: false, color: ORANGE }), { face: "front-top", frame: 76 }),
+  settingScene("bell-end",
+    (ctx) => make(ctx, "tube", { width: 28, depth: 28, height: 48, bevel: 2.5 }),
+    (ctx, id) => ctx.mcp("update_object", { id, bellEnd: "start", bellDepth: 15, bellClearance: 0.2, color: ORANGE }), { frame: 58 }),
 ]);
 
 Object.assign(toolScenes, diagramScenes);

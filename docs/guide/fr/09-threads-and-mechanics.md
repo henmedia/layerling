@@ -147,6 +147,8 @@ Le profil {{ui:bentTube.profileUChannel}} est une goulotte ouverte pour un ruban
 
 ![Une goulotte en U qui prend un virage et, devant elle, son couvercle, retourné comme il s'imprime. L'interrupteur Couvercle à clipser des réglages est activé.](shot:u-channel-lid)
 
+Pour un tube rond à ouverture ronde, {{ui:prop.bellEnd}} évase le début, la fin ou les deux en emboîtement pour un autre tuyau de même diamètre extérieur, avec {{ui:prop.bellDepth}}, {{ui:prop.bellClearance}} (issu du jeu mesuré de votre imprimante) et un cône de butée à 45° à l'intérieur. L'emboîtement reste dans la portion droite et, avec {{ui:prop.tubeBoreHole}}, son alésage élargi découpe aussi lors du groupement. Emboîtement en bas sur le plateau, aucun support n'est nécessaire grâce au cône à 45° (en haut aussi) ; imprimez d'abord un court morceau test — l'étanchéité à l'air n'est pas garantie.
+
 ## Raccords de tuyauterie
 
 Un {{ui:shape.pipeFitting}} relie des tuyaux ou gaines pour l'extraction et l'aspiration. Sous {{ui:prop.pipeFittingType}}, choisissez {{ui:pipeFitting.type.elbow}} (15° à 90°), {{ui:pipeFitting.type.tee}} (branche à 90°) ou {{ui:pipeFitting.type.wye}} (branche de 30° à 60°).

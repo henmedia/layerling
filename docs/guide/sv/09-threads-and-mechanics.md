@@ -147,6 +147,8 @@ Profilen {{ui:bentTube.profileUChannel}} är en öppen kanal för en LED-list, L
 
 ![En U-kanal runt en böj och framför den dess lock, upp och ner som det skrivs ut. Reglaget Snäpplock i inställningarna är på.](shot:u-channel-lid)
 
+För ett runt rör med rund öppning vidgar {{ui:prop.bellEnd}} start, slut eller båda till en insticksmuff för ett annat rör med samma ytterdiameter, med {{ui:prop.bellDepth}}, {{ui:prop.bellClearance}} (från skrivarens uppmätta spel) och en 45° stoppkona inuti. Muffen ligger i det raka ändstycket och med {{ui:prop.tubeBoreHole}} skär även den vidare öppningen ut vid gruppering. Med muffen nedåt behövs inga stöd tack vare 45°-konan (uppåt fungerar också); provskriv en kort bit först — utskrivna fogar är inte garanterat lufttäta.
+
 ## Rörkopplingar
 
 En {{ui:shape.pipeFitting}} kopplar ihop rör och slangar för utsug och ventilation. Under {{ui:prop.pipeFittingType}} väljer du {{ui:pipeFitting.type.elbow}} (15° till 90°), {{ui:pipeFitting.type.tee}} (90° gren) eller {{ui:pipeFitting.type.wye}} (30° till 60° gren).

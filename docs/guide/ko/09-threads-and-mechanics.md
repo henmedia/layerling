@@ -147,6 +147,8 @@ G 규격은 물, 가스, 유압 및 공압 피팅에 쓰이는 ISO 228-1 평행 
 
 ![굽은 구간이 있는 U 채널과 그 앞에 출력할 때처럼 뒤집혀 놓인 덮개. 설정의 스냅식 덮개 스위치가 켜져 있습니다.](shot:u-channel-lid)
 
+바깥과 안쪽이 모두 원형인 파이프에서는 {{ui:prop.bellEnd}}으로 시작, 끝 또는 양쪽을 같은 바깥지름 파이프가 들어가는 소켓으로 넓힐 수 있어요. {{ui:prop.bellDepth}}, {{ui:prop.bellClearance}}(프린터 측정 유격에서 시작)와 안쪽 45° 스토퍼 원뿔이 포함되며, 소켓은 직선 끝 구간 안에 자리 잡고 {{ui:prop.tubeBoreHole}} 사용 시 넓어진 구멍도 함께 잘라내요. 소켓을 아래로 두면 45° 원뿔 덕분에 서포트 없이 출력할 수 있고 위쪽도 출력돼요. 먼저 짧게 시험 출력해 확인하세요(기밀은 보장되지 않아요).
+
 ## 파이프 피팅
 
 {{ui:shape.pipeFitting}}은 배기와 집진용 파이프나 호스를 연결합니다. {{ui:prop.pipeFittingType}}에서 {{ui:pipeFitting.type.elbow}}(15°~90°), {{ui:pipeFitting.type.tee}}(90° 분기), {{ui:pipeFitting.type.wye}}(30°~60° 분기)를 선택하세요.

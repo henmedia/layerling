@@ -32,7 +32,8 @@ import { alongLevels, LYING_ALONG_KINDS, narrowCurveForShape, narrowHalfWidthAtD
 import { polygonFlatAngle, regularPolygonFootprintScale } from "@/lib/regularPolygonFootprint";
 import { roundSideCount } from "@/lib/roundSideCount";
 import { drawnRound, ROUND_FROM_BENT_TUBE_QUALITY, ROUND_FROM_HALF_SPHERE_STEPS, ROUND_FROM_ROOF_SIDES, ROUND_FROM_SIDES, ROUND_FROM_SPHERE_STEPS } from "@/lib/roundness";
-import { bentTubeLocalPlacement, bentTubeOuterProfilePoints, bentTubePathPieces, bentTubeProfileRadii, bentTubeSelfIntersects, bentTubeSettings, profilePoints as bentTubeProfilePoints } from "@/lib/bentTubeGeometry";
+import { bentTubeCadSweepPieces, bentTubeLocalPlacement, bentTubeOuterProfilePoints, bentTubeProfileRadii, bentTubeSelfIntersects, bentTubeSettings, profilePoints as bentTubeProfilePoints } from "@/lib/bentTubeGeometry";
+import { tubeBellAxialProfiles, tubeBellPlan } from "@/lib/tubeBell";
 import { tubeProfileRadii, tubeProfileScale, tubeProfilesOf, tubeUsesProfiledGeometry } from "@/lib/tubeProfile";
 import { sphereTessellation } from "@/lib/sphereTessellation";
 import { normalizeStarInnerFillet, normalizeStarInnerSize, normalizeStarOuterFillet, normalizeStarPoints } from "@/lib/starGeometry";
@@ -1219,9 +1220,11 @@ function bentTubeSweep(shape: WorkplaneShape, width: number, depth: number, desi
     ? polygonLoop(bentTubeOuterProfilePoints(settings).map(([a, b]) => ({ x: b, z: a })))
     : section(settings.profile, radii.outer)];
   if (settings.innerProfile !== "none" && radii.inner !== null) loops.push(section(settings.innerProfile, radii.inner));
-  const path: CadModifierSweepPiece[] = bentTubePathPieces(settings).map((piece) => (piece.kind === "straight"
+  const path: CadModifierSweepPiece[] = bentTubeCadSweepPieces(settings).map((piece) => (piece.kind === "straight"
     ? { kind: "straight", frame: piece.frame, length: piece.length }
-    : { kind: "bend", frame: piece.frame, center: [...piece.center], axis: [...piece.axis], angle: piece.angle }));
+    : piece.kind === "revolved"
+      ? { kind: "revolved", frame: piece.frame, length: piece.length, outer: piece.outer, ...(piece.inner ? { inner: piece.inner } : {}) }
+      : { kind: "bend", frame: piece.frame, center: [...piece.center], axis: [...piece.axis], angle: piece.angle }));
   if (!path.length) return null;
   const length = settings.segments.reduce((total, segment) => total + segment.length + (Math.abs(segment.bendAngle) * Math.PI / 180) * segment.bendRadius, 0);
   const { centre, factor } = bentTubeLocalPlacement({ ...shape, width, depth, height: shape.height });
@@ -1501,6 +1504,26 @@ export function cadProfileForShapeKind(shape: WorkplaneShape, designedRound = fa
     case "ring": {
       // createBooleanHollowCylinderGeometry: never fewer than 12 corners.
       const count = Math.max(12, Math.round(roundSideCount(shape.sides, width, depth)));
+      if (shape.bellCut) {
+        if (!designedRound && !drawnRound(shape.sides, ROUND_FROM_SIDES, count, width, depth)) return null;
+        const { outer } = tubeBellAxialProfiles(shape.height, { kind: "cut", cut: shape.bellCut });
+        const section = [
+          { x: 0, z: 0 },
+          ...outer.map(({ s, r }) => ({ x: r, z: s })),
+          { x: 0, z: shape.height },
+        ];
+        return { loops: [polygonLoop(section)], frame: { kind: "revolution", height: shape.height, local: upright() } };
+      }
+      const bellPlan = tubeBellPlan(shape);
+      if (bellPlan.active) {
+        if (!designedRound && !drawnRound(shape.sides, ROUND_FROM_SIDES, count, width, depth)) return null;
+        const { outer, inner } = tubeBellAxialProfiles(shape.height, { kind: "bell", plan: bellPlan });
+        const section = [
+          ...outer.map(({ s, r }) => ({ x: r, z: s })),
+          ...[...(inner ?? [])].reverse().map(({ s, r }) => ({ x: r, z: s })),
+        ];
+        return { loops: [polygonLoop(section)], frame: { kind: "revolution", height: shape.height, local: upright() } };
+      }
       if (tubeUsesProfiledGeometry(shape)) {
         const { profile, innerProfile } = tubeProfilesOf(shape);
         const { size, scaleX, scaleZ } = tubeProfileScale(profile, width, depth);

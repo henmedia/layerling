@@ -209,6 +209,7 @@ import { companionItems, liftedPatches, movingItems, slidPatches, transformDragI
 import { hiddenCompanions, measuredOf } from "@/lib/hiddenSelection";
 import { MIN_ELEVATION, MAX_ELEVATION, bulgeHandlePatch, ResizeSigns, ResizeAnchorMemory, TransformDragState, TransformDragItem, ResizeSnapSide, cornerKeepsBothSides, heightDragHasNewHeight, heightPatchesKeepingCenter, heightResizeLandedFaceY, patchKeepingFaceAcrossHeight, patchesFromDragStart, snapResizeSides, snapValue, selectionHeightAnchor, selectionWorldYBounds, resizeSignsForHandle, resizeAnchorPointForFrame, resizeCenterFromAnchor, resizeSignsForDimension, patchKeepingWorldCenter, patchKeepingWorldCenterWhenResized, diameterKeepsAxis, turnedLengthKeepingBottom, patchWithResizeAnchor, patchWithUniformHeightScale, builtDraft, resizeShapeFromFrameHandle, resizeShapeAlongFrameNormal, resizeSelectionFromHandle, scaleCompanions, companionHeights, companionsOfLoneResize, companionsOfTypedSize, scaleSelectionItems, resizeKeepingProportionsFromHeight } from "./workplane/viewportResize";
 import { pulleySizedPatch } from "@/lib/pulleyGeometry";
+import { reconcileTubeBellPatch } from "@/lib/tubeBell";
 import { hingeScaledPatch } from "@/lib/hingeGeometry";
 import { setPickRayFromCamera } from "@/lib/cameraRay";
 
@@ -726,8 +727,9 @@ export function patchFromInspector(
   // Der Inspektor rechnet in der Urform; ein gedrehter Koerper wird
   // daraus neu gebaut, also muss auch der Anker daher kommen.
   const inspected = shapeWithParametricSource(shape);
+  const reconciled = reconcileTubeBellPatch(inspected, patch);
   // Shift+Enter in a size field keeps the proportions for that one change, as on the body (#1872).
-  const resized = (proportionLock || proportionsKeptOnce()) && keepsProportionsForUpdate(inspected, options) ? patchWithKeptProportions(inspected, patch, options?.resizeAxis, anchor) : patch;
+  const resized = (proportionLock || proportionsKeptOnce()) && keepsProportionsForUpdate(inspected, options) ? patchWithKeptProportions(inspected, reconciled, options?.resizeAxis, anchor) : reconciled;
   // Alt+Enter in a size field: the body grows round its middle in all three directions (Discussion #2000).
   if ((growFromCenter || centerKeptOnce()) && options?.resizeAxis) return patchKeepingWorldCenter(inspected, resized);
   // With the switch on, a size of a body whose window names no axis (a thread, a pulley, a taper, a vase ...) keeps the middle too;

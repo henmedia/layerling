@@ -8,6 +8,8 @@ import { normalizeShapedFullness, normalizeShapedRim, normalizeShapedSide, norma
 import { TURNING_KNOB_KEYS, turningKnobFieldsOf, turningKnobPlan } from "@/lib/turningKnob";
 import { SHELF_CONNECTOR_KEYS, shelfConnectorFieldsOf, shelfConnectorPlan } from "@/lib/shelfConnector";
 import { PIPE_FITTING_KEYS, pipeFittingFieldsOf, pipeFittingPlan } from "@/lib/pipeFittingPlan";
+import { bentTubeBellPlanFromSettings, tubeBellPlan } from "@/lib/tubeBell";
+import { bentTubeSettings } from "@/lib/bentTubeGeometry";
 import { CUSTOM_THREAD_INSERT } from "@/lib/threadInsert";
 import { corrugatedLayout } from "@/lib/corrugatedSheet";
 import { gemstoneLayout } from "@/lib/gemstone";
@@ -185,6 +187,31 @@ function mcpShapeSettings(shape: WorkplaneShape): Record<string, string | number
   if (shape.kind === "pipeFitting" && !shape.importedMesh && !shape.groupedShapes?.length) {
     for (const key of PIPE_FITTING_KEYS) delete settings[key];
     Object.assign(settings, mcpPipeFittingSettings(shape));
+  }
+  // Tube and Bent Tube report active resolved bell end settings (matching ShapeInspector).
+  if ((shape.kind === "tube" || shape.kind === "ring") && !shape.importedMesh && !shape.groupedShapes?.length) {
+    const bell = tubeBellPlan(shape);
+    if (bell.active && bell.effectiveBellEnd !== "none") {
+      settings.bellEnd = bell.effectiveBellEnd;
+      settings.bellDepth = bell.depth;
+      settings.bellClearance = bell.clearance;
+    } else {
+      delete settings.bellEnd;
+      delete settings.bellDepth;
+      delete settings.bellClearance;
+    }
+  }
+  if (shape.kind === "bentTube" && !shape.importedMesh && !shape.groupedShapes?.length) {
+    const bell = bentTubeBellPlanFromSettings(bentTubeSettings(shape));
+    if (bell.active && bell.effectiveBellEnd !== "none") {
+      settings.bellEnd = bell.effectiveBellEnd;
+      settings.bellDepth = bell.depth;
+      settings.bellClearance = bell.clearance;
+    } else {
+      delete settings.bellEnd;
+      delete settings.bellDepth;
+      delete settings.bellClearance;
+    }
   }
   // So do a corrugated sheet and a profile bar: the stored measures may be more than the section takes.
   if ((shape.kind === "corrugatedSheet" || shape.kind === "profileBar") && !shape.importedMesh && !shape.groupedShapes?.length) {

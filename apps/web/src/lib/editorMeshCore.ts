@@ -74,6 +74,8 @@ import { createTurningKnobGeometry, turningKnobFieldsOf } from "@/lib/turningKno
 import { createShelfConnectorGeometry, shelfConnectorFieldsOf } from "@/lib/shelfConnector";
 import { createPipeFittingGeometry } from "@/lib/pipeFittingMesh";
 import { pipeFittingFieldsOf } from "@/lib/pipeFittingPlan";
+import { tubeBellPlan, tubeHasActiveBell } from "@/lib/tubeBell";
+import { createTubeBellCutGeometry, createTubeBellGeometry } from "@/lib/tubeBellMesh";
 import { createFlaredShapeGeometry } from "@/lib/flaredShapeGeometry";
 import { shapeFlare } from "@/lib/shapeFlare";
 import { createEggGeometry } from "@/lib/eggGeometry";
@@ -787,11 +789,18 @@ function rawGeometryForShape(shape: WorkplaneShape): THREE.BufferGeometry | null
       break;
     case "ring":
     case "tube":
-      if (tubeUsesProfiledGeometry(shape)) {
-        const { profile, innerProfile } = tubeProfilesOf(shape);
-        geometry = createProfiledTubeGeometry(width, height, depth, shape.bevel ?? 4, roundSideCount(shape.sides, width, depth), profile, innerProfile);
+      if (shape.bellCut) {
+        geometry = createTubeBellCutGeometry(height, shape.bellCut, roundSideCount(shape.sides, width, depth));
       } else {
-        geometry = createBooleanHollowCylinderGeometry(width, height, depth, shape.bevel ?? 4, roundSideCount(shape.sides, width, depth));
+        const bellPlan = tubeBellPlan(shape);
+        if (bellPlan.active) {
+          geometry = createTubeBellGeometry(height, bellPlan, roundSideCount(shape.sides, width, depth));
+        } else if (tubeUsesProfiledGeometry(shape)) {
+          const { profile, innerProfile } = tubeProfilesOf(shape);
+          geometry = createProfiledTubeGeometry(width, height, depth, shape.bevel ?? 4, roundSideCount(shape.sides, width, depth), profile, innerProfile);
+        } else {
+          geometry = createBooleanHollowCylinderGeometry(width, height, depth, shape.bevel ?? 4, roundSideCount(shape.sides, width, depth));
+        }
       }
       break;
     case "star":
@@ -1127,6 +1136,10 @@ function rawGeometryForShape(shape: WorkplaneShape): THREE.BufferGeometry | null
         bentTubeQuality: shape.bentTubeQuality,
         bentTubeSegments: shape.bentTubeSegments,
         bentTubeLid: shape.bentTubeLid,
+        bellEnd: shape.bellEnd,
+        bellDepth: shape.bellDepth,
+        bellClearance: shape.bellClearance,
+        bellCut: shape.bellCut,
       });
       break;
     case "roundedBox":
@@ -1609,7 +1622,7 @@ export function visitFramingShapeVertices(shape: WorkplaneShape, visit: (x: numb
       }
       return true;
     }
-    if ((shape.kind === "tube" || shape.kind === "ring") && !tubeUsesProfiledGeometry(shape)) {
+    if ((shape.kind === "tube" || shape.kind === "ring") && !tubeUsesProfiledGeometry(shape) && !shape.bellCut && !tubeHasActiveBell(shape)) {
       const safeHeight = Math.max(0.001, Number.isFinite(height) ? height : 0.001);
       const outerX = Math.max(0.02, (Number.isFinite(width) ? width : 0.04) / 2);
       const outerZ = Math.max(0.02, (Number.isFinite(depth) ? depth : 0.04) / 2);

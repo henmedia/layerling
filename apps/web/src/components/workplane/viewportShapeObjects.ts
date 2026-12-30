@@ -66,6 +66,8 @@ import { createCornerReliefBoxGeometry, shapeCornerReliefDiameter } from "@/lib/
 import { boxFrameHeightFollowerPatch, shapeBoxFrame } from "@/lib/boxFrame";
 import { shapeCylinderSlice } from "@/lib/cylinderAngle";
 import { createBentTubeGeometry, createBentTubeSegmentGeometry } from "@/lib/bentTubeGeometry";
+import { tubeBellPlan } from "@/lib/tubeBell";
+import { createTubeBellCutGeometry, createTubeBellGeometry } from "@/lib/tubeBellMesh";
 import { createProfiledTubeGeometry, tubeProfilesOf, tubeUsesProfiledGeometry } from "@/lib/tubeProfile";
 import { createThreadGeometry } from "@/lib/threadGeometry";
 import { createSpringGeometry } from "@/lib/springGeometry";
@@ -645,6 +647,10 @@ export function tapeShapeTopologyText(shape: WorkplaneShape): string {
     pipeFittingEndCConnection: shape.pipeFittingEndCConnection,
     pipeFittingEndCDiameter: shape.pipeFittingEndCDiameter,
     pipeFittingEndCLength: shape.pipeFittingEndCLength,
+    bellEnd: shape.bellEnd,
+    bellDepth: shape.bellDepth,
+    bellClearance: shape.bellClearance,
+    bellCut: shape.bellCut,
     keyholeShank: shape.keyholeShank,
     keyholeLip: shape.keyholeLip,
     arrowStyle: shape.arrowStyle,
@@ -1666,6 +1672,10 @@ export function shapeGeometrySignature(shape: WorkplaneShape): string {
     pipeFittingEndCConnection: shape.pipeFittingEndCConnection,
     pipeFittingEndCDiameter: shape.pipeFittingEndCDiameter,
     pipeFittingEndCLength: shape.pipeFittingEndCLength,
+    bellEnd: shape.bellEnd,
+    bellDepth: shape.bellDepth,
+    bellClearance: shape.bellClearance,
+    bellCut: shape.bellCut,
     keyholeShank: shape.keyholeShank,
     keyholeLip: shape.keyholeLip,
     arrowStyle: shape.arrowStyle,
@@ -4040,6 +4050,10 @@ export function syncBentTubeSegment(state: ThreeState | null, shape: WorkplaneSh
     bentTubeQuality: shape.bentTubeQuality,
     bentTubeSegments: shape.bentTubeSegments,
     bentTubeLid: shape.bentTubeLid,
+    bellEnd: shape.bellEnd,
+    bellDepth: shape.bellDepth,
+    bellClearance: shape.bellClearance,
+    bellCut: shape.bellCut,
   }, segment.index);
   if (!geometry) return;
 
@@ -5109,6 +5123,13 @@ export function createShapeObject(
     case "ring":
     case "tube":
       addMesh(group, sharedShapeGeometry(geometryCacheKey, () => {
+        if (shape.bellCut) {
+          return createTubeBellCutGeometry(height, shape.bellCut, roundSideCount(shape.sides, width, depth));
+        }
+        const bellPlan = tubeBellPlan(shape);
+        if (bellPlan.active) {
+          return createTubeBellGeometry(height, bellPlan, roundSideCount(shape.sides, width, depth));
+        }
         if (tubeUsesProfiledGeometry(shape)) {
           const { profile, innerProfile } = tubeProfilesOf(shape);
           return createProfiledTubeGeometry(width, height, depth, shape.bevel ?? 4, roundSideCount(shape.sides, width, depth), profile, innerProfile);
@@ -5225,6 +5246,10 @@ export function createShapeObject(
         bentTubeQuality: shape.bentTubeQuality,
         bentTubeSegments: shape.bentTubeSegments,
         bentTubeLid: shape.bentTubeLid,
+        bellEnd: shape.bellEnd,
+        bellDepth: shape.bellDepth,
+        bellClearance: shape.bellClearance,
+        bellCut: shape.bellCut,
       })), material, shape);
       break;
     case "roundedBox":

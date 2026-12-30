@@ -61,6 +61,7 @@ export function isTubeWasher(shape: {
   washer?: boolean;
   bentTubeProfile?: string;
   bentTubeInnerProfile?: string;
+  bellEnd?: string;
   width?: number;
   depth?: number;
   size?: number;
@@ -70,6 +71,7 @@ export function isTubeWasher(shape: {
   if (shape.kind !== "tube" && shape.kind !== "ring") return false;
   if (shape.bentTubeProfile && shape.bentTubeProfile !== "round") return false;
   if (shape.bentTubeInnerProfile && shape.bentTubeInnerProfile !== "round") return false;
+  if (shape.bellEnd && shape.bellEnd !== "none" && shape.washer !== true) return false;
   const width = shape.width ?? shape.size ?? 0;
   const depth = shape.depth ?? shape.size ?? width;
   if (Math.abs(width - depth) >= 0.01) return false;

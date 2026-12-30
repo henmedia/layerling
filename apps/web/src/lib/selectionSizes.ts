@@ -35,6 +35,7 @@ export const SELECTION_SIZE_IDS: ReadonlySet<string> = new Set([
   "screwHoleSize", "screwHoleShaft", "screwHoleHeadDepth", "screwHoleAngle", "threadSize", "threadLength", "washerSize", "eggWidth", "eggHeight", "letterSize", "turningKnobDiameter", "turningKnobLength", "turningKnobHexSize",
   "shelfConnectorBoardThickness", "shelfConnectorClearance", "shelfConnectorArmLength", "shelfConnectorGripDepth", "shelfConnectorWall", "shelfConnectorBase", "shelfConnectorBrace", "shelfConnectorBraceSize", "shelfConnectorScrewHole", "shelfConnectorScrewHead",
   "pipeFittingBendRadius", "pipeFittingWall", "pipeFittingClearance", "pipeFittingEndADiameter", "pipeFittingEndALength", "pipeFittingEndBDiameter", "pipeFittingEndBLength", "pipeFittingEndCDiameter", "pipeFittingEndCLength",
+  "bellEnd", "bellDepth", "bellClearance",
 ]);
 
 type SizeProperty =

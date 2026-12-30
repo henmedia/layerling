@@ -393,6 +393,14 @@ import { mcpCheckLidWords } from "@/lib/mcpLidWords";
 import { turningKnobMcpUpdatePatch, validateTurningKnobMcpParams } from "@/lib/turningKnob";
 import { shelfConnectorMcpUpdatePatch, validateShelfConnectorMcpParams } from "@/lib/shelfConnector";
 import { pipeFittingMcpUpdatePatch, validatePipeFittingMcpParams } from "@/lib/pipeFittingPlan";
+import {
+  DEFAULT_BELL_CLEARANCE,
+  reconcileTubeBellPatch,
+  tubeBellTogglePatch,
+  tubeBellValuePatch,
+  tubePipeOuterDiameter,
+  validateBellEndMcpParams,
+} from "@/lib/tubeBell";
 import { MCP_GRIDFINITY_SPLIT_NEEDS, MCP_ROUND_DEPTH_NOT_TAKEN, mcpArrowStyleChange, mcpCorrugatedPatch, mcpGemstonePatch, mcpProfileBarTypeChange, mcpFinishingWasherPatch, mcpGearHirthPatch, mcpGridfinityOutlinePatch, mcpGridfinityOverhangPatch, mcpGridfinityLabelWedgePatch, mcpHingeUpdatePatch, mcpHoleSetting, mcpKeyholeSettingsPatch, mcpNonSolidRefusal, mcpLoftCreatePatch, mcpLoftPatch, mcpGridfinityPatch, mcpFootprintSizePatch, mcpPolygonTrapezohedronPatch, mcpPortClearancePatch, mcpPulleySizePatch, mcpRoundSizePatch, mcpGridfinityPaddingPatch, mcpGridfinitySplitCheck, mcpRibStylePatch, mcpScrewBossPatch, mcpScrewHoleSlotPatch, mcpSkadisSnapLockPatch, mcpSkadisUpdatePatch, mcpSnapFitPatch, mcpSpringFormPatch, mcpThreadSizeParams } from "@/lib/mcpShapeSettings";
 import { pyramidSidesPatch } from "@/lib/pyramidGeometry";
 import { createNoteId, guideLines, isConstructionNote, normalizeNotes, NOTE_COUNT_LIMIT, NOTE_TEXT_LIMIT, notesWithTyped, referencePoints } from "@/lib/workplaneNotes";
@@ -3406,7 +3414,7 @@ function mcpLoftChange(params: Record<string, unknown>): Partial<LoftMeasures> {
 const MCP_GRIDFINITY_KEYS_NEEDS = "gridfinityKeys needs a Gridfinity baseplate with gridfinitySwallowtail and pockets at its back or right, sides without padding or with exactly 21 mm of padding and gridfinityHalfCells";
 const MCP_GRIDFINITY_CLIPS_NEEDS = "gridfinityClips needs a Gridfinity baseplate with gridfinityClipNotches, not fitted to an outline";
 const MCP_GRIDFINITY_LABELS_NEEDS = "gridfinityLabels needs a Gridfinity bin or tray with gridfinityLabelSwap and a label shelf or compartment label with a slot, or a bin or tray with a wall label whose pocket or wedge is built (gridfinityLabelOutsideBack, gridfinityLabelOutsideFront, gridfinityLabelOutsideLeft or gridfinityLabelOutsideRight)";
-const MCP_BENT_TUBE_KEYS = ["bentTubeProfile", "bentTubeInnerProfile", "bentTubeSize", "bentTubeProfileWidth", "bentTubeWall", "bentTubeQuality", "bentTubeSegments"] as const;
+const MCP_BENT_TUBE_KEYS = ["bentTubeProfile", "bentTubeInnerProfile", "bentTubeSize", "bentTubeProfileWidth", "bentTubeWall", "bentTubeQuality", "bentTubeSegments", "bellEnd", "bellDepth", "bellClearance"] as const;
 
 /**
  * Ein gebogenes Rohr bekommt seinen Rahmen aus Profil und Segmenten. Nur wer
@@ -26138,6 +26146,7 @@ export function LayerlingEditor({
         if (kind === "turningKnob") validateTurningKnobMcpParams(params);
         if (kind === "shelfConnector") validateShelfConnectorMcpParams(params);
         if (kind === "pipeFitting") validatePipeFittingMcpParams(params);
+        if (kind === "tube" || kind === "ring" || kind === "bentTube") validateBellEndMcpParams(params);
         if (kind === "pipeClamp") validatePipeClampMcpParams(params);
         if (kind === "sketch") {
           const sourceProjectId = projectInfoRef.current.projectId;
@@ -26294,8 +26303,16 @@ export function LayerlingEditor({
           shape = { ...shape, ...mcpSlopePatch(shape, params) };
           // Recompute a new loft's frame at its actual height, clamp lips, apply sections/through, and keep its requested x/z.
           if (shape.kind === "loft") shape = { ...shape, ...mcpLoftCreatePatch(shape, mcpLoftChange(params), params) };
+          if ((shape.kind === "tube" || shape.kind === "ring") && params.bellEnd !== undefined && params.bellEnd !== "none" && params.bellClearance === undefined) {
+            const play = printerPlayStart("bellEnd.clearance", getPrinterPlay());
+            if (play !== null) shape = { ...shape, ...tubeBellValuePatch(shape, { bellClearance: play }) };
+          }
           if (shape.kind === "bentTube") {
-            shape = { ...shape, ...mcpBentTubePatch(shape, params) };
+            const bentParams = params.bellEnd !== undefined && params.bellEnd !== "none" && params.bellClearance === undefined
+              ? { ...params, bellClearance: printerPlayStart("bellEnd.clearance", getPrinterPlay()) ?? DEFAULT_BELL_CLEARANCE }
+              : params;
+            shape = { ...shape, ...(bentParams.bellClearance !== undefined ? { bellClearance: bentParams.bellClearance as number } : {}) };
+            shape = { ...shape, ...mcpBentTubePatch(shape, bentParams) };
           }
           if (shape.kind === "vase") {
             const requested = parseVaseSettingsInput(params.vase);
@@ -26958,6 +26975,29 @@ export function LayerlingEditor({
         Object.assign(patch, mcpGridfinityLabelWedgePatch(target, patch, params));
         // An outline (#1061) sets the plate's box and place after everything else that sizes it.
         Object.assign(patch, mcpGridfinityOutlinePatch({ ...target, ...patch }, params));
+        if (target.kind === "tube" || target.kind === "ring" || target.kind === "bentTube") {
+          validateBellEndMcpParams(params);
+        }
+        if ((target.kind === "tube" || target.kind === "ring") && (params.bellEnd !== undefined || params.bellDepth !== undefined || params.bellClearance !== undefined)) {
+          const play = printerPlayStart("bellEnd.clearance", getPrinterPlay());
+          if (params.bellEnd !== undefined) {
+            const toggled = tubeBellTogglePatch({ ...target, ...patch }, params.bellEnd as "none" | "start" | "end" | "both", play);
+            Object.assign(patch, toggled);
+            if (params.bellEnd !== "none" && (params.bellDepth !== undefined || params.bellClearance !== undefined)) {
+              Object.assign(patch, tubeBellValuePatch({ ...target, ...patch }, {
+                bellDepth: typeof params.bellDepth === "number" ? params.bellDepth : undefined,
+                bellClearance: typeof params.bellClearance === "number" ? params.bellClearance : undefined,
+              }));
+            }
+          } else {
+            Object.assign(patch, tubeBellValuePatch({ ...target, ...patch }, {
+              bellDepth: typeof params.bellDepth === "number" ? params.bellDepth : undefined,
+              bellClearance: typeof params.bellClearance === "number" ? params.bellClearance : undefined,
+            }));
+          }
+          if (typeof params.width === "number") patch.width = params.width;
+          if (typeof params.depth === "number") patch.depth = params.depth;
+        }
         if ((target.kind === "tube" || target.kind === "ring") && (params.bentTubeProfile !== undefined || params.bentTubeInnerProfile !== undefined)) {
           if (params.bentTubeProfile === "rectangle") throw new Error("bentTubeProfile rectangle is for a bent tube: give a straight tube the square profile and its width and depth");
           if (params.bentTubeProfile === "uChannel") throw new Error("bentTubeProfile uChannel is for a bent tube: a straight tube has no open side");
@@ -26966,9 +27006,10 @@ export function LayerlingEditor({
           if (patch.bentTubeProfile === "round") patch.bentTubeProfile = undefined;
           if (patch.bentTubeInnerProfile === "round") patch.bentTubeInnerProfile = undefined;
           if (prev.profile !== next.profile && params.width === undefined && params.depth === undefined && params.size === undefined) {
-            // As the inspector does: a regular tube stays regular, a stretched one keeps its stretch.
-            const width = shapeWidth(target);
-            const depth = shapeDepth(target);
+            // As the inspector does: a regular tube stays regular, a stretched one keeps its stretch (using pipe OD when bell was active).
+            const pipeDia = prev.profile === "round" && prev.innerProfile === "round" ? tubePipeOuterDiameter(target) : null;
+            const width = pipeDia ?? shapeWidth(target);
+            const depth = pipeDia ?? shapeDepth(target);
             let box: { width: number; depth: number };
             if (tubeProfileIsRegular(prev.profile, width, depth)) {
               box = tubeProfileFootprint(next.profile, tubeProfileSize(prev.profile, width, depth));
@@ -26988,7 +27029,18 @@ export function LayerlingEditor({
             patch.bevel = Math.min(limits.max, Math.max(limits.min, wall));
           }
         }
+        if (target.kind === "tube" || target.kind === "ring") {
+          Object.assign(patch, reconcileTubeBellPatch(target, patch));
+        }
         if (target.kind === "bentTube" && MCP_BENT_TUBE_KEYS.some((key) => params[key] !== undefined)) {
+          const play = printerPlayStart("bellEnd.clearance", getPrinterPlay());
+          if (params.bellEnd === "none") {
+            patch.bellEnd = undefined;
+            patch.bellDepth = undefined;
+            patch.bellClearance = undefined;
+          } else if (params.bellEnd !== undefined && params.bellClearance === undefined && target.bellClearance === undefined) {
+            patch.bellClearance = play ?? DEFAULT_BELL_CLEARANCE;
+          }
           const withSettings = { ...target, ...patch };
           const requested = {
             width: typeof params.width === "number" ? params.width : undefined,

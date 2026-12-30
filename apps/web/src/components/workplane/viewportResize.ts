@@ -33,6 +33,7 @@ import type { WorkplaneShape } from "@/types/layerling";
 import { directionIsOwnShapeAxis } from "@/lib/geometryRotation";
 import { isBakedShelfConnector, shelfConnectorScaledPatch, shelfConnectorSizedPatch } from "@/lib/shelfConnector";
 import { isBakedPipeFitting, pipeFittingScaledPatch, pipeFittingSizedPatch } from "@/lib/pipeFittingPlan";
+import { tubeHasActiveBell } from "@/lib/tubeBell";
 import { isBakedTurningKnob, turningKnobScaledPatch, turningKnobSizedPatch } from "@/lib/turningKnob";
 import { threadFootprintPatch } from "@/lib/threadGeometry";
 import { measuredShapeExtent, measuredShapesExtent, projectShapeExtent, quaternionForShape, shapeCenter } from "@/components/workplane/ViewportOverlays";
@@ -127,7 +128,8 @@ function isParametricSized(shape: WorkplaneShape) {
     || isParametricEgg(shape)
     || isParametricLatch(shape)
     || isParametricShapedCylinder(shape)
-    || ((shape.kind === "bearing" || shape.kind === "pulley" || shape.kind === "turningKnob" || shape.kind === "shelfConnector" || shape.kind === "pipeFitting") && !shape.importedMesh && !shape.cadBrep && !shape.groupedShapes?.length);
+    || ((shape.kind === "bearing" || shape.kind === "pulley" || shape.kind === "turningKnob" || shape.kind === "shelfConnector" || shape.kind === "pipeFitting") && !shape.importedMesh && !shape.cadBrep && !shape.groupedShapes?.length)
+    || ((shape.kind === "tube" || shape.kind === "ring") && tubeHasActiveBell(shape));
 }
 
 /** Whether `patch` already carries own parametric settings (from Inspector/MCP) rather than a pure box-size request. */
@@ -143,6 +145,7 @@ function hasOwnParametricSetting(shape: WorkplaneShape, patch: Partial<Workplane
   if (shape.kind === "turningKnob") return keys.some((key) => key.startsWith("turningKnob") || key === "centerHoleSize" || key.startsWith("bore"));
   if (shape.kind === "shelfConnector") return keys.some((key) => key.startsWith("shelfConnector"));
   if (shape.kind === "pipeFitting") return keys.some((key) => key.startsWith("pipeFitting"));
+  if (shape.kind === "tube" || shape.kind === "ring") return keys.some((key) => key.startsWith("bell"));
   return false;
 }
 

@@ -147,6 +147,8 @@ Het profiel {{ui:bentTube.profileUChannel}} is een open goot voor een ledstrip, 
 
 ![Een U-goot met een bocht en daarvoor het deksel, ondersteboven zoals het geprint wordt. De schakelaar Klikdeksel in de instellingen staat aan.](shot:u-channel-lid)
 
+Bij een ronde buis met ronde opening verwijdt {{ui:prop.bellEnd}} het begin, het einde of beide tot een schuifmof voor een andere buis met dezelfde buitendiameter, met {{ui:prop.bellDepth}}, {{ui:prop.bellClearance}} (vanuit de gemeten printerspeeling) en een 45°-aanslagkegel binnenin. De mof zit in het rechte uiteinde en bij {{ui:prop.tubeBoreHole}} snijdt de bredere opening mee. Met de mof omlaag zijn geen steunen nodig dankzij de 45°-kegel (bovenaan print ook); maak eerst een korte proefprint — geprinte verbindingen zijn niet gegarandeerd luchtdicht.
+
 ## Buiskoppelingen
 
 Een {{ui:shape.pipeFitting}} verbindt buizen of slangen voor afzuiging en ventilatie. Kies onder {{ui:prop.pipeFittingType}} tussen {{ui:pipeFitting.type.elbow}} (15° tot 90°), {{ui:pipeFitting.type.tee}} (90°-aftakking) of {{ui:pipeFitting.type.wye}} (30° tot 60°-aftakking).

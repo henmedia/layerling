@@ -147,6 +147,8 @@ El perfil {{ui:bentTube.profileUChannel}} es un canal abierto para una tira LED,
 
 ![Un canal en U con una curva y, delante, su tapa, boca abajo como se imprime. El interruptor Tapa a presión de los ajustes está activado.](shot:u-channel-lid)
 
+En un tubo redondo con abertura redonda, {{ui:prop.bellEnd}} ensancha el inicio, el final o ambos en un casquillo para otro tubo del mismo diámetro exterior, con {{ui:prop.bellDepth}}, {{ui:prop.bellClearance}} (desde la holgura medida de tu impresora) y un cono de tope de 45° en el interior. El casquillo queda en el tramo recto final y con {{ui:prop.tubeBoreHole}} su abertura más ancha también corta al agrupar. Con el casquillo abajo sobre la placa no necesita soportes por el cono de 45° (hacia arriba también imprime); haz una prueba corta primero, ya que las uniones impresas no garantizan estanqueidad.
+
 ## Accesorios de tubería
 
 Un {{ui:shape.pipeFitting}} une tubos o mangueras para extracción y aspiración. En {{ui:prop.pipeFittingType}} elige {{ui:pipeFitting.type.elbow}} (15° a 90°), {{ui:pipeFitting.type.tee}} (derivación a 90°) o {{ui:pipeFitting.type.wye}} (derivación de 30° a 60°).

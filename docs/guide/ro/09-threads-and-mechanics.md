@@ -147,6 +147,8 @@ Profilul {{ui:bentTube.profileUChannel}} este un canal deschis pentru o bandă L
 
 ![Un canal U cu o cotitură, iar în fața lui capacul, întors cum se printează. Comutatorul Capac cu clic din setări este pornit.](shot:u-channel-lid)
 
+La o țeavă rotundă cu deschidere rotundă, {{ui:prop.bellEnd}} lărgește începutul, capătul sau ambele într-o mufă pentru o altă țeavă cu același diametru exterior, cu {{ui:prop.bellDepth}}, {{ui:prop.bellClearance}} (din jocul măsurat al imprimantei) și con interior de oprire la 45°. Mufa stă în porțiunea dreaptă de la capăt, iar cu {{ui:prop.tubeBoreHole}} și deschiderea ei mai largă decupează la grupare. Cu mufa în jos nu necesită suporturi datorită conului de 45° (și în sus se imprimă); testează întâi o piesă scurtă — îmbinările imprimate nu sunt garantat etanșe.
+
 ## Fitinguri de țeavă
 
 Un {{ui:shape.pipeFitting}} conectează țevi sau furtunuri pentru exhaustare și aspirație. Sub {{ui:prop.pipeFittingType}} alege {{ui:pipeFitting.type.elbow}} (15° la 90°), {{ui:pipeFitting.type.tee}} (ramificație la 90°) sau {{ui:pipeFitting.type.wye}} (ramificație de 30° la 60°).

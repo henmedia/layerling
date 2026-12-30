@@ -3,6 +3,7 @@ import { eggHasHalves, eggScaledPatch, isParametricEgg } from "@/lib/eggPlan";
 import { archPartSteadyBodies } from "@/lib/archPartShape";
 import { pulleySizedPatch } from "@/lib/pulleyGeometry";
 import { bentTubeParameterPatch, bentTubeProfileRadii, bentTubeSettings } from "@/lib/bentTubeGeometry";
+import { bentTubeBellCutProfiles, bentTubeBellPlanFromSettings, evalAxialProfileRadius, tubeBellAxialProfiles, tubeBellCutProfiles, tubeBellPlan, tubeHasActiveBell } from "@/lib/tubeBell";
 import { tubeProfileFootprint, tubeProfileInnerSize, tubeProfileScale, tubeProfilesOf, tubeUsesProfiledGeometry } from "@/lib/tubeProfile";
 import { BUNDLE_SCOPE_BASE, isBundleScopeKey } from "@/lib/cadModifierGroups";
 import { removeLooseSplinters, type DrawnMesh } from "@/lib/meshSplinters";
@@ -904,8 +905,16 @@ function pointInsideHoleShape(point: Vec3, shape: WorkplaneShape, strictInterior
   if (shapeBoxFrame(shape) || shapeCylinderSlice(shape) !== undefined) return pointInsidePartialHole(shape, local, localY, strictInterior);
   // A flare (shapeFlare.ts) widens the hole near its foot and top: as far out as it reaches at this height.
   const flareReach = shapeFlareReachAt(shape, localY);
-  const halfWidth = shapeWidth(shape) / 2 + flareReach;
-  const halfDepth = shapeDepth(shape) / 2 + flareReach;
+  let halfWidth = shapeWidth(shape) / 2 + flareReach;
+  let halfDepth = shapeDepth(shape) / 2 + flareReach;
+  if ((shape.kind === "tube" || shape.kind === "ring") && (shape.bellCut || tubeHasActiveBell(shape))) {
+    const profile = shape.bellCut
+      ? tubeBellAxialProfiles(shape.height, { kind: "cut", cut: shape.bellCut }).outer
+      : tubeBellAxialProfiles(shape.height, { kind: "bell", plan: tubeBellPlan(shape) }).outer;
+    const r = evalAxialProfileRadius(profile, localY);
+    halfWidth = r;
+    halfDepth = r;
+  }
   if (strictInterior) {
     const yInset = Math.min(CUTTER_RESIDUAL_INSET, shape.height * 0.25);
     const xInset = Math.min(CUTTER_RESIDUAL_INSET, halfWidth * 0.25);
@@ -6352,7 +6361,7 @@ export function groupOpensAsDrawn(group: WorkplaneShape): boolean {
     if (!resized) return true;
     // A print-in-place bearing keeps its bore, clearance, ridge depth and circular footprint when reopened,
     // and braille keeps its ISO 17049 dot spacing, so a group that stretches it does not draw what restoreGroupedChildren produces.
-    if ((child.kind === "bearing" || child.kind === "egg" || child.kind === "braille" || child.kind === "pipeFitting") && !child.importedMesh && !child.cadBrep) return false;
+    if ((child.kind === "bearing" || child.kind === "egg" || child.kind === "braille" || child.kind === "pipeFitting" || ((child.kind === "tube" || child.kind === "ring") && tubeHasActiveBell(child))) && !child.importedMesh && !child.cadBrep) return false;
     // A pipe clamp made wider and higher takes its mm settings along when opened. Stretched in height alone it opens as it
     // did in 1.218.0, its screw holes round: its exact edges keep their numbers.
     if (child.kind === "pipeClamp" && !child.importedMesh && !child.cadBrep && !even(partScale.height, 1) && !(even(partScale.width, 1) && even(partScale.depth, 1))) return false;
@@ -6703,6 +6712,39 @@ function splitBentTubeBore(shape: WorkplaneShape): WorkplaneShape[] {
   const settings = bentTubeSettings(shape);
   const radii = bentTubeProfileRadii(settings);
   if (settings.innerProfile === "none" || radii.inner === null) return [shape];
+  const bellPlan = bentTubeBellPlanFromSettings(settings);
+  if (bellPlan.active) {
+    const cuts = bentTubeBellCutProfiles(bellPlan);
+    if (cuts) {
+      const { tubeBoreHole: _flag, bellEnd: _be, bellDepth: _bd, bellClearance: _bc, ...rest } = shape;
+      const solid = {
+        ...rest,
+        ...bentTubeParameterPatch(shape, {
+          bentTubeInnerProfile: "none",
+          bellEnd: undefined,
+          bellDepth: undefined,
+          bellClearance: undefined,
+          bellCut: cuts.outerCut,
+        }),
+      };
+      const bore = {
+        ...rest,
+        ...bentTubeParameterPatch(shape, {
+          bentTubeProfile: "round",
+          bentTubeInnerProfile: "none",
+          bentTubeSize: bellPlan.pipeInnerDiameter,
+          bentTubeSegments: settings.segments,
+          bellEnd: undefined,
+          bellDepth: undefined,
+          bellClearance: undefined,
+          bellCut: cuts.boreCut,
+        }),
+        id: derivedLocalId(shape.id, "bore"),
+        hole: true,
+      };
+      return [solid, bore];
+    }
+  }
   const sides = settings.innerProfile === "square" ? 4 : settings.innerProfile === "hexagon" ? 6 : settings.innerProfile === "octagon" ? 8 : 0;
   const boreSize = sides === 0 ? 2 * radii.inner : 2 * radii.inner * Math.cos(Math.PI / sides);
   const { tubeBoreHole: _flag, ...rest } = shape;
@@ -6750,6 +6792,40 @@ function splitBoreTubeParts(shape: WorkplaneShape): WorkplaneShape[] {
   if (tube) return [{ ...shape, tubeBoreHole: undefined }, ...splitBoreTubeParts({ ...tube, tubeBoreHole: true }).slice(1)];
   if (shape.tubeBoreHole === true && !shape.hole && !shape.importedMesh && shape.kind === "bentTube") return splitBentTubeBore(shape);
   if (shape.tubeBoreHole !== true || shape.hole || shape.importedMesh || (shape.kind !== "tube" && shape.kind !== "ring")) return [shape];
+  const bellPlan = tubeBellPlan(shape);
+  if (bellPlan.active) {
+    const cuts = tubeBellCutProfiles(bellPlan);
+    if (cuts) {
+      const outerWidth = shapeWidth(shape);
+      const outerDepth = shapeDepth(shape);
+      const outerSides = roundSideCount(shape.sides, outerWidth, outerDepth);
+      const { tubeBoreHole: _flag, bevel: _wall, bellEnd: _be, bellDepth: _bd, bellClearance: _bc, ...rest } = shape;
+      const boreDia = bellPlan.bellInnerDiameter;
+      return [
+        {
+          ...rest,
+          kind: "tube",
+          bentTubeProfile: "round",
+          bentTubeInnerProfile: "none",
+          bellCut: cuts.outerCut,
+          sides: outerSides,
+        },
+        {
+          ...rest,
+          id: derivedLocalId(shape.id, "bore"),
+          kind: "tube",
+          hole: true,
+          bentTubeProfile: "round",
+          bentTubeInnerProfile: "none",
+          bellCut: cuts.boreCut,
+          sides: outerSides,
+          width: boreDia,
+          depth: boreDia,
+          size: boreDia,
+        },
+      ];
+    }
+  }
   if (tubeUsesProfiledGeometry(shape)) {
     const { profile, innerProfile } = tubeProfilesOf(shape);
     if (innerProfile === "none") return [shape];

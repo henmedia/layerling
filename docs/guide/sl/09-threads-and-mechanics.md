@@ -147,6 +147,8 @@ Profil {{ui:bentTube.profileUChannel}} je odprt kanal za LED trak, LED cev ali k
 
 ![U-kanal z zavojem in pred njim njegov pokrov, obrnjen, kot se tiska. Stikalo Pokrov na zaskok v nastavitvah je vklopljeno.](shot:u-channel-lid)
 
+Pri okrogli cevi z okroglo odprtino {{ui:prop.bellEnd}} razširi začetek, konec ali oba v natično objemko za drugo cev enakega zunanjega premera, z {{ui:prop.bellDepth}}, {{ui:prop.bellClearance}} (iz izmerjene zračnosti tiskalnika) in notranjim 45° stožcem. Objemka leži v ravnem končnem delu, pri vključenem {{ui:prop.tubeBoreHole}} pa izreže tudi svojo širšo odprtino. Z objemko navzdol podpore niso potrebne zaradi 45° stožca (tudi zgoraj se tiska); najprej natisni kratek vzorec — zrakotesnost ni zagotovljena.
+
 ## Cevni fitingi
 
 {{ui:shape.pipeFitting}} povezuje cevi za odsesavanje in prezračevanje. Pod {{ui:prop.pipeFittingType}} izberi {{ui:pipeFitting.type.elbow}} (15° do 90°), {{ui:pipeFitting.type.tee}} (odcep 90°) ali {{ui:pipeFitting.type.wye}} (odcep 30° do 60°).

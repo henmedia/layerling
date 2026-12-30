@@ -147,6 +147,8 @@ G 規格是符合 ISO 228-1 的平行惠氏管螺紋，常見於水、瓦斯、�
 
 ![一段帶彎曲的U形槽，前面是它的蓋子，依列印方向倒放。設定中的「卡扣蓋」開關已開啟。](shot:u-channel-lid)
 
+對於外圓內圓的管子，{{ui:prop.bellEnd}} 可將起點、終點或兩端擴大為插接承口，用來接入另一根相同外徑的管子，具備 {{ui:prop.bellDepth}}、{{ui:prop.bellClearance}}（取自印表機實測間隙）與內部 45° 止檔錐面。承口位於端部直段內，開啟 {{ui:prop.tubeBoreHole}} 時其較寬內孔也會隨群組一同挖空。承口朝下放置時因內部 45° 錐面無須支撐（朝上也能列印）；請先試印一小段確認配合，列印插接接頭不保證氣密。
+
 ## 管件
 
 {{ui:shape.pipeFitting}} 用於連接排煙、集塵與轉接管路。在 {{ui:prop.pipeFittingType}} 下選擇 {{ui:pipeFitting.type.elbow}}（15° 至 90°）、{{ui:pipeFitting.type.tee}}（90° 支管）或 {{ui:pipeFitting.type.wye}}（30° 至 60° 支管）。

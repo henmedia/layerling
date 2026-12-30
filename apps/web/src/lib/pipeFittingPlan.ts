@@ -42,11 +42,18 @@ import {
   type PipeFittingFields,
   type PipeFittingType,
 } from "@/lib/pipeFittingSettings";
+import {
+  buildSocketProfiles,
+  cleanSocketProfile,
+  SOCKET_SQRT2_MINUS_1,
+  socketInnerRadius,
+  type SocketProfilePoint,
+} from "@/lib/pipeSocketMath";
 import type { WorkplaneShape } from "@/types/layerling";
 
 export * from "@/lib/pipeFittingSettings";
 
-const SQRT2_MINUS_1 = Math.SQRT2 - 1;
+const SQRT2_MINUS_1 = SOCKET_SQRT2_MINUS_1;
 const DEG2RAD = Math.PI / 180;
 const EPS = 1e-6;
 /** Straight collar beyond the exact outer cylinder intersection seam so sockets/cones never kiss the seam edge. */
@@ -61,10 +68,7 @@ const clamp = (value: number, min: number, max: number) => Math.min(max, Math.ma
 const finite = (value: unknown, fallback: number) => (typeof value === "number" && Number.isFinite(value) ? value : fallback);
 
 /** A station (s along the end axis inward from the rim, radius r). */
-export type PipeFittingProfilePoint = {
-  s: number;
-  r: number;
-};
+export type PipeFittingProfilePoint = SocketProfilePoint;
 
 export type PipeFittingEndPlan = {
   id: PipeFittingEndId;
@@ -156,15 +160,7 @@ export function pipeFittingMinSpigotDiameter(wall: number, clearance: number): n
 }
 
 /** Deduplicates nearly identical consecutive (s, r) profile points. */
-function cleanProfile(points: PipeFittingProfilePoint[]): PipeFittingProfilePoint[] {
-  const out: PipeFittingProfilePoint[] = [];
-  for (const pt of points) {
-    const prev = out[out.length - 1];
-    if (prev && Math.abs(prev.s - pt.s) < EPS && Math.abs(prev.r - pt.r) < EPS) continue;
-    out.push({ s: pt.s, r: pt.r });
-  }
-  return out;
-}
+const cleanProfile = cleanSocketProfile;
 
 function buildEndPlan(
   id: PipeFittingEndId,
@@ -233,66 +229,31 @@ function buildEndPlan(
     };
   }
 
-  // Socket end
-  const rSockIn = diameter / 2 + clearance;
-  const rSockOut = rSockIn + wall;
+  // Socket end (shared coaxial socket math from pipeSocketMath.ts)
+  const rSockIn = socketInnerRadius(diameter, clearance);
   const minOpenRadius = (PIPE_FITTING_MIN_STOP_OPEN_RATIO * diameter) / 2;
   const stopLedge = Math.max(0, Math.min(wall, PIPE_FITTING_MAX_STOP_LEDGE, rSockIn - minOpenRadius));
-  const rPass = rSockIn - stopLedge;
-
-  const sLedgeEnd = length + stopLedge;
-  const widenDelta = Math.max(0, bodyInnerRadius - rPass);
-  const sInEnd = sLedgeEnd + widenDelta;
-
-  let outerProfile: PipeFittingProfilePoint[];
-  let totalEndLength: number;
-
-  if (bodyOuterRadius <= rSockOut + EPS) {
-    // Outer narrows (or stays equal) from rSockOut down to bodyOuterRadius along a 45-deg cone.
-    const drop = Math.max(0, rSockOut - bodyOuterRadius);
-    const sOutStart = length + wall * SQRT2_MINUS_1;
-    const sOutEnd = sOutStart + drop;
-    totalEndLength = Math.max(sInEnd, sOutEnd);
-    outerProfile = cleanProfile([
-      { s: 0, r: rSockOut },
-      { s: sOutStart, r: rSockOut },
-      { s: sOutEnd, r: bodyOuterRadius },
-      { s: totalEndLength, r: bodyOuterRadius },
-    ]);
-  } else {
-    // Outer widens from rSockOut up to bodyOuterRadius along a 45-deg cone parallel to the inner widening cone.
-    const rise = bodyOuterRadius - rSockOut;
-    const sOutStart = Math.max(0, length + 2 * stopLedge - wall * SQRT2_MINUS_1);
-    const sOutEnd = sOutStart + rise;
-    totalEndLength = Math.max(sInEnd, sOutEnd);
-    outerProfile = cleanProfile([
-      { s: 0, r: rSockOut },
-      { s: sOutStart, r: rSockOut },
-      { s: sOutEnd, r: bodyOuterRadius },
-      { s: totalEndLength, r: bodyOuterRadius },
-    ]);
-  }
-
-  const innerProfile = cleanProfile([
-    { s: 0, r: rSockIn },
-    { s: length, r: rSockIn },
-    { s: sLedgeEnd, r: rPass },
-    { s: sInEnd, r: bodyInnerRadius },
-    { s: totalEndLength, r: bodyInnerRadius },
-  ]);
+  const socket = buildSocketProfiles({
+    pipeOuterDiameter: diameter,
+    depth: length,
+    wall,
+    clearance,
+    bodyInnerRadius,
+    stopLedge,
+  });
 
   return {
     id,
     connection,
     diameter,
     length,
-    rimInnerRadius: rSockIn,
-    rimOuterRadius: rSockOut,
-    passageRadius: rPass,
-    stopLedge,
-    totalEndLength,
-    outerProfile,
-    innerProfile,
+    rimInnerRadius: socket.rimInnerRadius,
+    rimOuterRadius: socket.rimOuterRadius,
+    passageRadius: socket.passageRadius,
+    stopLedge: socket.stopLedge,
+    totalEndLength: socket.totalEndLength,
+    outerProfile: socket.outerProfile,
+    innerProfile: socket.innerProfile,
   };
 }
 

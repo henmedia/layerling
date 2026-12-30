@@ -147,6 +147,8 @@ Profilen {{ui:bentTube.profileUChannel}} er en åpen kanal for en LED-stripe, LE
 
 ![En U-kanal rundt en sving og foran den lokket, opp ned slik det printes. Bryteren Klikklokk i innstillingene er på.](shot:u-channel-lid)
 
+For et rundt rør med rund åpning utvider {{ui:prop.bellEnd}} start, slutt eller begge til en skyvemuffe for et annet rør med samme utvendige diameter, med {{ui:prop.bellDepth}}, {{ui:prop.bellClearance}} (fra skriverens målte klaring) og en 45° stoppkjegle innvendig. Muffen sitter i den rette enden, og med {{ui:prop.tubeBoreHole}} skjærer også den videre åpningen ut ved gruppering. Med muffen ned på platen trengs ingen støtter takket være 45°-kjeglen (øverst fungerer også); prøveskriv et kort stykke først — utskrevne skjøter er ikke garantert lufttette.
+
 ## Rørdeler
 
 En {{ui:shape.pipeFitting}} kobler sammen rør og slanger for avsug og ventilasjon. Under {{ui:prop.pipeFittingType}} velger du {{ui:pipeFitting.type.elbow}} (15° til 90°), {{ui:pipeFitting.type.tee}} (90° gren) eller {{ui:pipeFitting.type.wye}} (30° til 60° gren).

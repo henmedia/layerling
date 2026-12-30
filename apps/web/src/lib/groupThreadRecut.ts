@@ -14,6 +14,7 @@ import { withNameOf } from "@/lib/shapeCatalog";
 import { carryPreservedShapeMetadata } from "@/lib/shapeMetadataCarry";
 import { threadSettings, threadWallBounds, threadWithDiameter } from "@/lib/threadGeometry";
 import { tubeInnerDiameter } from "@/lib/tubeDiameters";
+import { tubeBellPlan, tubePipeOuterDiameter } from "@/lib/tubeBell";
 import { tubeProfileInnerSize, tubeProfileIsRegular, tubeProfileSize, tubeProfilesOf } from "@/lib/tubeProfile";
 import { meshYawDegrees, mirrorSign, preservesEdgeTreatmentSize, resizedImportedCoordinates, resizedShapeSize, shapeDepth, shapeHasShapeDeform, shapeWidth } from "@/lib/workplaneShapes";
 import type { WorkplaneShape } from "@/types/layerling";
@@ -93,6 +94,8 @@ function tubeInnerRadius(shape: WorkplaneShape): number | null {
   const wall = shape.bevel ?? 4;
   if (profile === "round") {
     if (!isRoundCrossSection(width, depth)) return null;
+    const bell = tubeBellPlan(shape);
+    if (bell.active) return bell.pipeInnerDiameter / 2;
     return tubeInnerDiameter((width + depth) / 2, wall) / 2;
   }
   if (!tubeProfileIsRegular(profile, width, depth)) return null;
@@ -127,7 +130,15 @@ function companionFromPart(before: WorkplaneShape, after: WorkplaneShape | undef
   } else if (before.kind === "tube" || before.kind === "ring") {
     const { profile } = tubeProfilesOf(before);
     if (profile === "round" && isRoundCrossSection(w0, d0)) {
-      walls.push({ kind: "constant", radius: (w0 + d0) / 4, scale });
+      const pipeBefore = tubePipeOuterDiameter(before);
+      const pipeAfter = tubePipeOuterDiameter(after);
+      const pipeScale = pipeBefore > STRETCH_TOLERANCE ? pipeAfter / pipeBefore : scale;
+      if (Math.abs(pipeScale - 1) > STRETCH_TOLERANCE) {
+        walls.push({ kind: "constant", radius: pipeBefore / 2, scale: pipeScale });
+      }
+      if (tubeBellPlan(before).active) {
+        walls.push({ kind: "constant", radius: (w0 + d0) / 4, scale });
+      }
     }
     const innerBefore = tubeInnerRadius(before);
     const innerAfter = tubeInnerRadius(after);

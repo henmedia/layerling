@@ -143,7 +143,14 @@ export type CadModifierProfileLoop = {
  */
 export type CadModifierSweepPiece =
   | { kind: "straight"; frame: number[]; length: number }
-  | { kind: "bend"; frame: number[]; center: [number, number, number]; axis: [number, number, number]; angle: number };
+  | { kind: "bend"; frame: number[]; center: [number, number, number]; axis: [number, number, number]; angle: number }
+  | {
+      kind: "revolved";
+      frame: number[];
+      length: number;
+      outer: Array<{ s: number; r: number }>;
+      inner?: Array<{ s: number; r: number }>;
+    };
 
 /**
  * A catalog shape whose body is its outline pushed straight up (or a section turned around an axis): the CAD worker

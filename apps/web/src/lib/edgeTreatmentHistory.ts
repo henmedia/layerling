@@ -12,6 +12,7 @@ import { shapedScaledPatch } from "@/lib/shapedCylinder";
 import { turningKnobScaledPatch } from "@/lib/turningKnob";
 import { shelfConnectorScaledPatch } from "@/lib/shelfConnector";
 import { pipeFittingScaledPatch } from "@/lib/pipeFittingPlan";
+import { tubeBellSizedPatch, tubeHasActiveBell } from "@/lib/tubeBell";
 import { starSettingsForSize } from "@/lib/starGeometry";
 import { shapePivotFromWorld, shapePivotWorld } from "@/lib/rotationPivot";
 import { PRESERVED_SHAPE_METADATA_KEYS } from "@/lib/shapeMetadataCarry";
@@ -282,6 +283,14 @@ function scaledRestoredParamsPatch(before: WorkplaneShape, stretch: { x: number;
   if (before.kind === "turningKnob") Object.assign(patch, turningKnobScaledPatch(before, scaleX, scaleZ, scaleY));
   if (before.kind === "shelfConnector") Object.assign(patch, shelfConnectorScaledPatch(before, scaleX, scaleZ, scaleY));
   if (before.kind === "pipeFitting") Object.assign(patch, pipeFittingScaledPatch(before, scaleX, scaleZ, scaleY));
+  if ((before.kind === "tube" || before.kind === "ring") && tubeHasActiveBell(before)) {
+    const sized = tubeBellSizedPatch(before, {
+      width: shapeWidth(before) * scaleX,
+      depth: shapeDepth(before) * scaleZ,
+      height: before.height * scaleY,
+    });
+    Object.assign(patch, sized);
+  }
   if (before.kind === "star") {
     const [width, depth] = [shapeWidth(before), shapeDepth(before)];
     // It becomes round at its larger side, also where only its depth was pulled.

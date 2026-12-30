@@ -1,5 +1,12 @@
 import { sliceStartSafe } from "@/lib/exportNames";
 import {
+  isBellEndMode,
+  MAX_BELL_CLEARANCE,
+  MAX_BELL_DEPTH,
+  MIN_BELL_CLEARANCE,
+  MIN_BELL_DEPTH,
+} from "@/lib/pipeSocketMath";
+import {
   PIPE_FITTING_ELBOW_MAX_ANGLE,
   PIPE_FITTING_ELBOW_MIN_ANGLE,
   PIPE_FITTING_MAX_CLEARANCE,
@@ -810,6 +817,14 @@ export function normalizeShapeCustomizations(value: unknown, fallback: ShapeCust
     // The switch came only from the panel: the AI bridge's tubeBoreHole fell away here and the bore never cut (#1067).
     if (kind === "tube" || kind === "ring" || kind === "bentTube") {
       entry.tubeBoreHole = typeof source.tubeBoreHole === "boolean" ? source.tubeBoreHole : fallbackEntry?.tubeBoreHole;
+      const bellEnd = source.bellEnd === undefined
+        ? fallbackEntry?.bellEnd
+        : isBellEndMode(source.bellEnd)
+          ? source.bellEnd === "none" ? undefined : source.bellEnd
+          : fallbackEntry?.bellEnd;
+      entry.bellEnd = bellEnd;
+      entry.bellDepth = optionalShapeNumber(source.bellDepth, fallbackEntry?.bellDepth, MIN_BELL_DEPTH, MAX_BELL_DEPTH);
+      entry.bellClearance = optionalShapeNumber(source.bellClearance, fallbackEntry?.bellClearance, MIN_BELL_CLEARANCE, MAX_BELL_CLEARANCE);
     }
     if (kind === "star") {
       entry.starPoints = optionalShapeNumber(source.starPoints, fallbackEntry?.starPoints, 3, 32, true);

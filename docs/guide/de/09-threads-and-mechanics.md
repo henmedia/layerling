@@ -147,6 +147,8 @@ Das Profil {{ui:bentTube.profileUChannel}} ist ein offener Kanal für einen LED-
 
 ![Ein U-Kanal um eine Biegung und davor sein Deckel, kopfüber, wie er gedruckt wird. Der Schalter Aufschnappdeckel in den Einstellungen ist an.](shot:u-channel-lid)
 
+Bei einem runden Rohr mit runder Öffnung weitet {{ui:prop.bellEnd}} den Anfang, das Ende oder beide Enden zu einer Steckmuffe für ein weiteres Rohr gleichen Außendurchmessers — mit {{ui:prop.bellDepth}}, {{ui:prop.bellClearance}} (vom gemessenen Druckerspiel) und einem 45°-Anschlagkegel innen. Die Muffe liegt im geraden Endstück; bei aktivem {{ui:prop.tubeBoreHole}} schneidet auch ihre weitere Bohrung mit aus. Mit der Muffe nach unten auf der Bauplatte braucht der Druck wegen des 45°-Innenkegels keine Stützen (auch eine Muffe oben druckt sauber); drucke zuerst ein kurzes Probestück zur Passprobe — gedruckte Steckverbindungen sind nicht garantiert luftdicht.
+
 ## Rohrfittings
 
 Ein {{ui:shape.pipeFitting}} verbindet Rohre oder Schläuche für Abluft, Absaugung und Adapter in einem Stück. Unter {{ui:prop.pipeFittingType}} wählst du {{ui:pipeFitting.type.elbow}} (15° bis 90°, zwei Enden), {{ui:pipeFitting.type.tee}} (90°-Abzweig, drei Enden) oder {{ui:pipeFitting.type.wye}} (30° bis 60°-Abzweig, drei Enden).

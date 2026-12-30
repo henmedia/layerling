@@ -13,6 +13,7 @@ import { pulleyFootprint } from "@/lib/pulleyGeometry";
 import { turningKnobFieldsOf, turningKnobPlan } from "@/lib/turningKnob";
 import { shelfConnectorFieldsOf, shelfConnectorPlan } from "@/lib/shelfConnector";
 import { pipeFittingFieldsOf, pipeFittingPlan } from "@/lib/pipeFittingPlan";
+import { tubeHasActiveBell } from "@/lib/tubeBell";
 import { GRIDFINITY_LABEL_OUTSIDE_LENGTH_KEYS, GRIDFINITY_LABEL_OUTSIDE_WIDTH_KEYS, GRIDFINITY_LABEL_WEDGE_PULL_KEYS, GRIDFINITY_OVERHANG_KEYS, GRIDFINITY_PADDING_KEYS, normalizeGridfinityOverhang, normalizeGridfinityLabelOutsideLength, normalizeGridfinityLabelOutsideWidth, normalizeGridfinityLabelWedgeAngle, normalizeGridfinityLabelWedgePull, gridfinityCompartmentLabelsEqual, gridfinityCompartmentSplitsEqual, gridfinityDividerPositionsEqual, gridfinityFootprintPatch, gridfinityOpeningsEqual, gridfinityOutlinesEqual, gridfinityPuzzleFit, gridfinityStripsEqual, normalizeGridfinityPadding, normalizeGridfinityPuzzleSides, normalizeGridfinityStrip, normalizeGridfinityType } from "@/lib/gridfinityGeometry";
 import { MCP_SHAPE_SETTING_KEYS } from "@/lib/mcpShapeSettings";
 import { bentTubeSegmentsEqual, normalizeBentTubeInnerProfile } from "@/lib/bentTubeGeometry";
@@ -971,6 +972,7 @@ export function keepsRoundFootprint(shape: Pick<WorkplaneShape, "kind" | "gearTy
 export function staysRoundWhenSized(shape: WorkplaneShape): boolean {
   if (keepsRoundFootprint(shape)) return true;
   if (shape.groupedShapes?.length) return false;
+  if ((shape.kind === "tube" || shape.kind === "ring") && tubeHasActiveBell(shape)) return true;
   const screwHole = shape.kind === "counterbore" || shape.kind === "countersink" || shape.kind === "doubleCountersink";
   const circle = (screwHole && !shape.screwHoleSlot) || shape.kind === "sector" || (shape.kind === "arrow" && shape.arrowStyle === "curved");
   return circle && ((!shape.importedMesh && !shape.cadBrep) || !isOvalFootprint(shape));
@@ -1575,6 +1577,10 @@ export function workplaneShapesEqual(a: WorkplaneShape, b: WorkplaneShape) {
     a.hingeKnuckles === b.hingeKnuckles &&
     a.hingeKnuckleWidth === b.hingeKnuckleWidth &&
     a.tubeBoreHole === b.tubeBoreHole &&
+    a.bellEnd === b.bellEnd &&
+    a.bellDepth === b.bellDepth &&
+    a.bellClearance === b.bellClearance &&
+    (a.bellCut === b.bellCut || (Boolean(a.bellCut) && Boolean(b.bellCut) && a.bellCut!.end === b.bellCut!.end && a.bellCut!.pipeRadius === b.bellCut!.pipeRadius && a.bellCut!.bellRadius === b.bellCut!.bellRadius && a.bellCut!.coneStart === b.bellCut!.coneStart && a.bellCut!.coneEnd === b.bellCut!.coneEnd)) &&
     a.tClipSeatWall === b.tClipSeatWall &&
     a.washer === b.washer &&
     a.hingeStyle === b.hingeStyle &&

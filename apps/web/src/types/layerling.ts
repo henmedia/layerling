@@ -819,6 +819,12 @@ export type ShapeCustomization = {
    * T-Clip seat: grouped, it cuts its own round hole through the part it sits in (Discussion #2482), as deep as `tClipSeatWall`.
    */
   tubeBoreHole?: boolean;
+  /** Tube and Bent Tube (Discussion #3229): widened bell end ("none" | "start" | "end" | "both"). Missing = no bell. */
+  bellEnd?: "none" | "start" | "end" | "both";
+  /** Tube and Bent Tube (Discussion #3229): straight socket depth of the bell in mm (2 to 200). */
+  bellDepth?: number;
+  /** Tube and Bent Tube (Discussion #3229): radial push-fit clearance per side in mm (0 to 2). */
+  bellClearance?: number;
   /** T-Clip seat that cuts its own hole: how thick the part's wall is from the seat's back to its front, in mm (default 10). */
   tClipSeatWall?: number;
   /** Hinge: the knuckles are at most this wide in mm and their number follows; left out, the count of `hingeKnuckles` stands (#907). */
@@ -2754,6 +2760,12 @@ export type WorkplaneShape = {
    * T-Clip seat: grouped, it cuts its own round hole through the part it sits in (Discussion #2482), as deep as `tClipSeatWall`.
    */
   tubeBoreHole?: boolean;
+  /** Tube and Bent Tube (Discussion #3229): widened bell end ("none" | "start" | "end" | "both"). Missing = no bell. */
+  bellEnd?: "none" | "start" | "end" | "both";
+  /** Tube and Bent Tube (Discussion #3229): straight socket depth of the bell in mm (2 to 200). */
+  bellDepth?: number;
+  /** Tube and Bent Tube (Discussion #3229): radial push-fit clearance per side in mm (0 to 2). */
+  bellClearance?: number;
   /** T-Clip seat that cuts its own hole: how thick the part's wall is from the seat's back to its front, in mm (default 10). */
   tClipSeatWall?: number;
   /**
@@ -2761,6 +2773,17 @@ export type WorkplaneShape = {
    * through. The seat is then built as what it takes away instead of the seat itself.
    */
   tClipSeatCut?: number;
+  /**
+   * Internal explicit bell profile used when splitting a bell tube / bent tube into solid + bore hole
+   * (`splitBoreTubeParts`, `splitBentTubeBore`, `cutLoosePieces`). Never stored as a user setting.
+   */
+  bellCut?: {
+    end: "start" | "end" | "both";
+    pipeRadius: number;
+    bellRadius: number;
+    coneStart: number;
+    coneEnd: number;
+  };
   /** Hinge: the knuckles are at most this wide in mm and their number follows; left out, the count of `hingeKnuckles` stands (#907). */
   hingeKnuckleWidth?: number;
   /** Hinge, cone style: the diameter of the cones at their root in mm; left out, the largest that fits (#907). */

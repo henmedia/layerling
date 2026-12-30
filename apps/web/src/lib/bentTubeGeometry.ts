@@ -1,5 +1,18 @@
 import * as THREE from "three";
 import { toCreasedNormals } from "@/lib/creasedNormals";
+import {
+  bentTubeBellPlanFromSettings,
+  cleanSocketProfile,
+  evalAxialProfileRadius,
+  MAX_BELL_CLEARANCE,
+  MAX_BELL_DEPTH,
+  MIN_BELL_CLEARANCE,
+  MIN_BELL_DEPTH,
+  normalizeBellEnd,
+  type BellCutProfile,
+  type BellEndMode,
+  type SocketProfilePoint,
+} from "@/lib/tubeBell";
 import type { BentTubeInnerProfile, BentTubeLid, BentTubeProfile, BentTubeSegment, WorkplaneShape } from "@/types/layerling";
 
 /*
@@ -85,6 +98,12 @@ export type BentTubeShapeFields = {
   bentTubeSegments?: BentTubeSegment[];
   /** U channel only: this tube is the channel's snap-on lid, laid upside down for printing. */
   bentTubeLid?: BentTubeLid;
+  /** Widened bell end on round/round bent tubes (Discussion #3229). */
+  bellEnd?: BellEndMode;
+  bellDepth?: number;
+  bellClearance?: number;
+  /** Internal explicit bell profile for splitBentTubeBore / cutLoosePieces (never saved). */
+  bellCut?: BellCutProfile;
 };
 
 export type BentTubeSettings = {
@@ -98,6 +117,10 @@ export type BentTubeSettings = {
   segments: BentTubeSegment[];
   /** U channel only: the lid's play, when this tube is the lid; null for the channel and every other tube. */
   lidPlay: number | null;
+  bellEnd?: BellEndMode;
+  bellDepth?: number;
+  bellClearance?: number;
+  bellCut?: BellCutProfile;
 };
 
 function clamp(value: number, min: number, max: number) {
@@ -277,6 +300,7 @@ export function bentTubeSettings(shape: BentTubeShapeFields): BentTubeSettings {
   const quality = normalizeBentTubeQuality(shape.bentTubeQuality);
   const width = profile === "rectangle" || uChannel ? normalizeBentTubeProfileWidth(shape.bentTubeProfileWidth, size) : size;
   const wall = normalizeBentTubeWall(shape.bentTubeWall, profile, innerProfile, size, quality, width);
+  const bellEnd = normalizeBellEnd(shape.bellEnd);
   return {
     profile,
     innerProfile,
@@ -286,6 +310,10 @@ export function bentTubeSettings(shape: BentTubeShapeFields): BentTubeSettings {
     wall,
     segments: normalizeBentTubeSegments(shape.bentTubeSegments, profile, size, quality, width, wall),
     lidPlay: uChannel && shape.bentTubeLid ? clamp(finite(shape.bentTubeLid.play, DEFAULT_U_CHANNEL_LID_PLAY), 0, MAX_U_CHANNEL_LID_PLAY) : null,
+    ...(bellEnd !== "none" ? { bellEnd } : {}),
+    ...(typeof shape.bellDepth === "number" && Number.isFinite(shape.bellDepth) ? { bellDepth: clamp(shape.bellDepth, MIN_BELL_DEPTH, MAX_BELL_DEPTH) } : {}),
+    ...(typeof shape.bellClearance === "number" && Number.isFinite(shape.bellClearance) ? { bellClearance: clamp(shape.bellClearance, MIN_BELL_CLEARANCE, MAX_BELL_CLEARANCE) } : {}),
+    ...(shape.bellCut ? { bellCut: shape.bellCut } : {}),
   };
 }
 
@@ -293,8 +321,16 @@ export function bentTubeSettings(shape: BentTubeShapeFields): BentTubeSettings {
  * The stored fields exactly as the geometry will read them. The rectangle's width only for a rectangle, so the other
  * tubes are stored as before; a width kept from a rectangle stays, should the profile become a rectangle again.
  */
-export function normalizedBentTubeFields(shape: BentTubeShapeFields): Required<Omit<BentTubeShapeFields, "bentTubeProfileWidth" | "bentTubeLid">> & Pick<BentTubeShapeFields, "bentTubeProfileWidth"> {
+export function normalizedBentTubeFields(shape: BentTubeShapeFields): Required<Omit<BentTubeShapeFields, "bentTubeProfileWidth" | "bentTubeLid" | "bellEnd" | "bellDepth" | "bellClearance" | "bellCut">> & Pick<BentTubeShapeFields, "bentTubeProfileWidth" | "bellEnd" | "bellDepth" | "bellClearance" | "bellCut"> {
   const settings = bentTubeSettings(shape);
+  const bellFields: Pick<BentTubeShapeFields, "bellEnd" | "bellDepth" | "bellClearance" | "bellCut"> = {};
+  if (settings.bellEnd && settings.bellEnd !== "none") {
+    const plan = bentTubeBellPlanFromSettings(settings);
+    bellFields.bellEnd = settings.bellEnd;
+    bellFields.bellDepth = plan.active ? plan.depth : settings.bellDepth;
+    bellFields.bellClearance = plan.active ? plan.clearance : settings.bellClearance;
+  }
+  if (settings.bellCut) bellFields.bellCut = settings.bellCut;
   return {
     bentTubeProfile: settings.profile,
     // The U channel draws no opening of its own, but keeps the one chosen before, for when the profile is changed back.
@@ -304,6 +340,7 @@ export function normalizedBentTubeFields(shape: BentTubeShapeFields): Required<O
     bentTubeWall: settings.wall,
     bentTubeQuality: settings.quality,
     bentTubeSegments: settings.segments,
+    ...bellFields,
   };
 }
 
@@ -517,6 +554,176 @@ export type BentTubePathPiece =
   | { kind: "straight"; frame: number[]; length: number }
   | { kind: "bend"; frame: number[]; center: Vec3; axis: Vec3; angle: number };
 
+export type BentTubeCadSweepPiece =
+  | BentTubePathPiece
+  | { kind: "revolved"; frame: number[]; length: number; outer: SocketProfilePoint[]; inner?: SocketProfilePoint[] };
+
+type BentTubeBellEvaluator = {
+  hasStart: boolean;
+  hasEnd: boolean;
+  totalPathLength: number;
+  pipeOuterRadius: number;
+  pipeInnerRadius: number | null;
+  maxOuterRadius: number;
+  outerEndProfile: SocketProfilePoint[];
+  innerEndProfile: SocketProfilePoint[] | null;
+  outerRadiusAt: (distance: number) => number;
+  innerRadiusAt: (distance: number) => number | null;
+  extraDistances: () => number[];
+};
+
+function bentTubeBellEvaluator(settings: BentTubeSettings): BentTubeBellEvaluator | null {
+  if (settings.bellCut) {
+    const cut = settings.bellCut;
+    const totalPathLength = settings.segments.reduce(
+      (total, seg) => total + seg.length + (Math.abs(seg.bendAngle) * Math.PI / 180) * seg.bendRadius,
+      0,
+    );
+    const hasStart = cut.end === "start" || cut.end === "both";
+    const hasEnd = cut.end === "end" || cut.end === "both";
+    const outerEndProfile = cleanSocketProfile([
+      { s: 0, r: cut.bellRadius },
+      { s: cut.coneStart, r: cut.bellRadius },
+      { s: cut.coneEnd, r: cut.pipeRadius },
+    ]);
+    const outerRadiusAt = (distance: number): number => {
+      if (hasStart && distance < cut.coneEnd - STATION_EPSILON) {
+        return evalAxialProfileRadius(outerEndProfile, distance);
+      }
+      if (hasEnd && totalPathLength - distance < cut.coneEnd - STATION_EPSILON) {
+        return evalAxialProfileRadius(outerEndProfile, totalPathLength - distance);
+      }
+      return cut.pipeRadius;
+    };
+    const extraDistances = () => {
+      const ds: number[] = [];
+      if (hasStart) {
+        for (const pt of outerEndProfile) {
+          if (pt.s > STATION_EPSILON && pt.s < totalPathLength - STATION_EPSILON) ds.push(pt.s);
+        }
+      }
+      if (hasEnd) {
+        for (const pt of outerEndProfile) {
+          const d = totalPathLength - pt.s;
+          if (d > STATION_EPSILON && d < totalPathLength - STATION_EPSILON) ds.push(d);
+        }
+      }
+      return ds.sort((a, b) => a - b);
+    };
+    return {
+      hasStart,
+      hasEnd,
+      totalPathLength,
+      pipeOuterRadius: cut.pipeRadius,
+      pipeInnerRadius: null,
+      maxOuterRadius: Math.max(cut.pipeRadius, cut.bellRadius),
+      outerEndProfile,
+      innerEndProfile: null,
+      outerRadiusAt,
+      innerRadiusAt: () => null,
+      extraDistances,
+    };
+  }
+
+  if (!settings.bellEnd || settings.bellEnd === "none") return null;
+  const plan = bentTubeBellPlanFromSettings(settings);
+  if (!plan.active || plan.effectiveBellEnd === "none") return null;
+  const totalPathLength = settings.segments.reduce(
+    (total, seg) => total + seg.length + (Math.abs(seg.bendAngle) * Math.PI / 180) * seg.bendRadius,
+    0,
+  );
+  const hasStart = plan.effectiveBellEnd === "start" || plan.effectiveBellEnd === "both";
+  const hasEnd = plan.effectiveBellEnd === "end" || plan.effectiveBellEnd === "both";
+  const pipeOuterRadius = plan.pipeOuterDiameter / 2;
+  const pipeInnerRadius = plan.pipeInnerDiameter / 2;
+  const bellLen = plan.oneBellLength;
+
+  const outerRadiusAt = (distance: number): number => {
+    if (hasStart && distance < bellLen - STATION_EPSILON) {
+      return evalAxialProfileRadius(plan.outerProfile, distance);
+    }
+    if (hasEnd && totalPathLength - distance < bellLen - STATION_EPSILON) {
+      return evalAxialProfileRadius(plan.outerProfile, totalPathLength - distance);
+    }
+    return pipeOuterRadius;
+  };
+  const innerRadiusAt = (distance: number): number => {
+    if (hasStart && distance < bellLen - STATION_EPSILON) {
+      return evalAxialProfileRadius(plan.innerProfile, distance);
+    }
+    if (hasEnd && totalPathLength - distance < bellLen - STATION_EPSILON) {
+      return evalAxialProfileRadius(plan.innerProfile, totalPathLength - distance);
+    }
+    return pipeInnerRadius;
+  };
+  const extraDistances = () => {
+    const raw: number[] = [];
+    const addFrom = (profile: readonly SocketProfilePoint[]) => {
+      if (hasStart) {
+        for (const pt of profile) {
+          if (pt.s > STATION_EPSILON && pt.s < totalPathLength - STATION_EPSILON) raw.push(pt.s);
+        }
+      }
+      if (hasEnd) {
+        for (const pt of profile) {
+          const d = totalPathLength - pt.s;
+          if (d > STATION_EPSILON && d < totalPathLength - STATION_EPSILON) raw.push(d);
+        }
+      }
+    };
+    addFrom(plan.outerProfile);
+    addFrom(plan.innerProfile);
+    raw.sort((a, b) => a - b);
+    const unique: number[] = [];
+    for (const d of raw) {
+      if (unique.length === 0 || d - unique[unique.length - 1] > STATION_EPSILON) unique.push(d);
+    }
+    return unique;
+  };
+  return {
+    hasStart,
+    hasEnd,
+    totalPathLength,
+    pipeOuterRadius,
+    pipeInnerRadius,
+    maxOuterRadius: plan.bellOuterDiameter / 2,
+    outerEndProfile: plan.outerProfile,
+    innerEndProfile: plan.innerProfile,
+    outerRadiusAt,
+    innerRadiusAt,
+    extraDistances,
+  };
+}
+
+function insertBellStations(stations: BentTubeStation[], extraDistances: readonly number[]): BentTubeStation[] {
+  if (extraDistances.length === 0 || stations.length < 2) return stations;
+  const out: BentTubeStation[] = [stations[0]];
+  let ei = 0;
+  for (let i = 0; i + 1 < stations.length; i += 1) {
+    const a = stations[i];
+    const b = stations[i + 1];
+    while (ei < extraDistances.length && extraDistances[ei] <= a.distance + STATION_EPSILON) ei += 1;
+    // Only subdivide straight spans (identical tangent)
+    const isStraight = dot(a.tangent, b.tangent) > 1 - 1e-9;
+    while (ei < extraDistances.length && extraDistances[ei] < b.distance - STATION_EPSILON) {
+      const d = extraDistances[ei];
+      if (isStraight) {
+        const along = d - a.distance;
+        out.push({
+          point: add(a.point, scale(a.tangent, along)),
+          tangent: a.tangent,
+          u: a.u,
+          v: a.v,
+          distance: d,
+        });
+      }
+      ei += 1;
+    }
+    out.push(b);
+  }
+  return out;
+}
+
 /**
  * The centre line as straight runs and true circular bends, walked exactly as
  * bentTubeStations walks it; the exact body is the section pushed along each
@@ -557,10 +764,99 @@ export function bentTubePathPieces(settings: BentTubeSettings): BentTubePathPiec
 }
 
 /**
+ * Path pieces for the exact CAD solid: identical to `bentTubePathPieces` when there is no bell,
+ * and replaces straight end runs carrying a bell with analytic `"revolved"` pieces (cylinders + 45-deg cones)
+ * that `sweptSolid` sews seamlessly to the bends.
+ */
+export function bentTubeCadSweepPieces(settings: BentTubeSettings): BentTubeCadSweepPiece[] {
+  const raw = bentTubePathPieces(settings);
+  const bell = bentTubeBellEvaluator(settings);
+  if (!bell) return raw;
+
+  // Merge consecutive collinear straight pieces so a bell on a split straight run becomes one revolved piece.
+  const merged: BentTubePathPiece[] = [];
+  for (const piece of raw) {
+    const prev = merged[merged.length - 1];
+    if (prev && prev.kind === "straight" && piece.kind === "straight") {
+      const dotT = prev.frame[1] * piece.frame[1] + prev.frame[5] * piece.frame[5] + prev.frame[9] * piece.frame[9];
+      if (dotT > 1 - 1e-9) {
+        merged[merged.length - 1] = { kind: "straight", frame: prev.frame, length: prev.length + piece.length };
+        continue;
+      }
+    }
+    merged.push(piece);
+  }
+
+  const out: BentTubeCadSweepPiece[] = [];
+  for (let i = 0; i < merged.length; i += 1) {
+    const piece = merged[i];
+    if (piece.kind !== "straight") {
+      out.push(piece);
+      continue;
+    }
+    const atStart = i === 0 && bell.hasStart;
+    const atEnd = i === merged.length - 1 && bell.hasEnd;
+    if (!atStart && !atEnd) {
+      out.push(piece);
+      continue;
+    }
+    const combine = (endProfile: SocketProfilePoint[], pipeR: number): SocketProfilePoint[] => {
+      const pts: SocketProfilePoint[] = [];
+      if (atStart) {
+        for (const pt of endProfile) pts.push({ s: pt.s, r: pt.r });
+      } else {
+        pts.push({ s: 0, r: pipeR });
+      }
+      if (atEnd) {
+        for (let k = endProfile.length - 1; k >= 0; k -= 1) {
+          pts.push({ s: piece.length - endProfile[k].s, r: endProfile[k].r });
+        }
+      } else {
+        pts.push({ s: piece.length, r: pipeR });
+      }
+      return cleanSocketProfile(pts);
+    };
+    const outer = combine(bell.outerEndProfile, bell.pipeOuterRadius);
+    const inner = bell.innerEndProfile !== null && bell.pipeInnerRadius !== null
+      ? combine(bell.innerEndProfile, bell.pipeInnerRadius)
+      : undefined;
+    out.push({ kind: "revolved", frame: piece.frame, length: piece.length, outer, inner });
+  }
+  return out;
+}
+
+/**
  * Outer bounding box in the tube's own frame, computed from outer rings only
  * (skipping inner wall rings, indices and cap triangulation).
  */
 export function bentTubeOuterBounds(settings: BentTubeSettings): BentTubeBounds {
+  const bell = bentTubeBellEvaluator(settings);
+  if (bell) {
+    const stations = insertBellStations(bentTubeStations(settings), bell.extraDistances());
+    const unit = profilePoints("round", 1, settings.quality);
+    const min: Vec3 = [Infinity, Infinity, Infinity];
+    const max: Vec3 = [-Infinity, -Infinity, -Infinity];
+    for (let s = 0; s < stations.length; s += 1) {
+      const { point, u, v, distance } = stations[s];
+      const r = bell.outerRadiusAt(distance);
+      const px = point[0], py = point[1], pz = point[2];
+      const ux = u[0] * r, uy = u[1] * r, uz = u[2] * r;
+      const vx = v[0] * r, vy = v[1] * r, vz = v[2] * r;
+      for (let i = 0; i < unit.length; i += 1) {
+        const a = unit[i][0], b = unit[i][1];
+        const x = px + ux * a + vx * b;
+        const y = py + uy * a + vy * b;
+        const z = pz + uz * a + vz * b;
+        if (x < min[0]) min[0] = x;
+        if (x > max[0]) max[0] = x;
+        if (y < min[1]) min[1] = y;
+        if (y > max[1]) max[1] = y;
+        if (z < min[2]) min[2] = z;
+        if (z > max[2]) max[2] = z;
+      }
+    }
+    return { min, max };
+  }
   const stations = bentTubeStations(settings);
   const outer = bentTubeOuterProfilePoints(settings);
   const min: Vec3 = [Infinity, Infinity, Infinity];
@@ -645,6 +941,76 @@ export type BentTubeMesh = {
 
 /** The body in its own frame, before it is centred and fitted to a size. */
 export function buildBentTubeMesh(settings: BentTubeSettings): BentTubeMesh {
+  const bell = bentTubeBellEvaluator(settings);
+  if (bell) {
+    const stations = insertBellStations(bentTubeStations(settings), bell.extraDistances());
+    const unit = profilePoints("round", 1, settings.quality);
+    const ringCount = unit.length;
+    const hollow = bell.innerRadiusAt(0) !== null;
+    const positions: number[] = [];
+    const indices: number[] = [];
+    const placeScaled = (station: BentTubeStation, radius: number) => {
+      for (let i = 0; i < ringCount; i += 1) {
+        const a = unit[i][0] * radius;
+        const b = unit[i][1] * radius;
+        positions.push(
+          station.point[0] + station.u[0] * a + station.v[0] * b,
+          station.point[1] + station.u[1] * a + station.v[1] * b,
+          station.point[2] + station.u[2] * a + station.v[2] * b,
+        );
+      }
+    };
+    stations.forEach((station) => placeScaled(station, bell.outerRadiusAt(station.distance)));
+    const outerVertexCount = positions.length / 3;
+    if (hollow) stations.forEach((station) => placeScaled(station, bell.innerRadiusAt(station.distance)!));
+
+    const outerIndex = (station: number, corner: number) => station * ringCount + (corner % ringCount);
+    const innerIndex = (station: number, corner: number) => outerVertexCount + station * ringCount + (corner % ringCount);
+
+    for (let station = 0; station + 1 < stations.length; station += 1) {
+      for (let corner = 0; corner < ringCount; corner += 1) {
+        const a = outerIndex(station, corner);
+        const b = outerIndex(station, corner + 1);
+        const c = outerIndex(station + 1, corner + 1);
+        const d = outerIndex(station + 1, corner);
+        indices.push(a, b, c, a, c, d);
+      }
+      if (hollow) {
+        for (let corner = 0; corner < ringCount; corner += 1) {
+          const a = innerIndex(station, corner);
+          const b = innerIndex(station, corner + 1);
+          const c = innerIndex(station + 1, corner + 1);
+          const d = innerIndex(station + 1, corner);
+          indices.push(a, c, b, a, d, c);
+        }
+      }
+    }
+
+    const last = stations.length - 1;
+    if (hollow) {
+      // Annulus caps: CCW in (u, v) faces +tangent (outward at last, inward at 0).
+      for (let corner = 0; corner < ringCount; corner += 1) {
+        const o0Start = outerIndex(0, corner);
+        const o1Start = outerIndex(0, corner + 1);
+        const i0Start = innerIndex(0, corner);
+        const i1Start = innerIndex(0, corner + 1);
+        indices.push(o0Start, i1Start, o1Start, o0Start, i0Start, i1Start);
+
+        const o0End = outerIndex(last, corner);
+        const o1End = outerIndex(last, corner + 1);
+        const i0End = innerIndex(last, corner);
+        const i1End = innerIndex(last, corner + 1);
+        indices.push(o0End, o1End, i1End, o0End, i1End, i0End);
+      }
+    } else {
+      const caps = capTriangles({ outer: unit, inner: null });
+      caps.forEach(([a, b, c]) => {
+        indices.push(outerIndex(0, a), outerIndex(0, c), outerIndex(0, b));
+        indices.push(outerIndex(last, a), outerIndex(last, b), outerIndex(last, c));
+      });
+    }
+    return { positions, indices, outerVertexCount };
+  }
   const stations = bentTubeStations(settings);
   const profiles = bentTubeProfiles(settings);
   const outerCount = profiles.outer.length;
@@ -792,25 +1158,35 @@ export function createBentTubeSegmentGeometry(options: BentTubeGeometryOptions, 
   const before = bentTubeStations({ ...settings, segments: settings.segments.slice(0, segmentIndex) });
   const through = bentTubeStations({ ...settings, segments: settings.segments.slice(0, segmentIndex + 1) });
   // The stations of a shorter chain are the first stations of a longer one.
-  const stations = through.slice(before.length - 1);
-  if (stations.length < 2) return null;
-  const ring = bentTubeOuterProfilePoints(settings, margin);
+  const baseStations = through.slice(before.length - 1);
+  if (baseStations.length < 2) return null;
+  const bell = bentTubeBellEvaluator(settings);
+  const stations = bell ? insertBellStations(baseStations, bell.extraDistances()) : baseStations;
+  const unit = bell ? profilePoints("round", 1, settings.quality) : null;
+  const ring = bell ? null : bentTubeOuterProfilePoints(settings, margin);
+  const ringLength = unit ? unit.length : ring!.length;
   const positions: number[] = [];
-  stations.forEach((station) => ring.forEach(([a, b]) => {
-    const local = toLocal([
-      station.point[0] + station.u[0] * a + station.v[0] * b,
-      station.point[1] + station.u[1] * a + station.v[1] * b,
-      station.point[2] + station.u[2] * a + station.v[2] * b,
-    ]);
-    positions.push(local[0], local[1], local[2]);
-  }));
+  stations.forEach((station) => {
+    const r = bell ? bell.outerRadiusAt(station.distance) + margin : 1;
+    const pts = unit ?? ring!;
+    for (let i = 0; i < pts.length; i += 1) {
+      const a = pts[i][0] * r;
+      const b = pts[i][1] * r;
+      const local = toLocal([
+        station.point[0] + station.u[0] * a + station.v[0] * b,
+        station.point[1] + station.u[1] * a + station.v[1] * b,
+        station.point[2] + station.u[2] * a + station.v[2] * b,
+      ]);
+      positions.push(local[0], local[1], local[2]);
+    }
+  });
   const indices: number[] = [];
   for (let station = 0; station + 1 < stations.length; station += 1) {
-    for (let corner = 0; corner < ring.length; corner += 1) {
-      const a = station * ring.length + corner;
-      const b = station * ring.length + ((corner + 1) % ring.length);
-      const c = (station + 1) * ring.length + ((corner + 1) % ring.length);
-      const d = (station + 1) * ring.length + corner;
+    for (let corner = 0; corner < ringLength; corner += 1) {
+      const a = station * ringLength + corner;
+      const b = station * ringLength + ((corner + 1) % ringLength);
+      const c = (station + 1) * ringLength + ((corner + 1) % ringLength);
+      const d = (station + 1) * ringLength + corner;
       indices.push(a, b, c, a, c, d);
     }
   }
@@ -830,13 +1206,17 @@ export function createBentTubeSegmentGeometry(options: BentTubeGeometryOptions, 
  */
 export function bentTubeSelfIntersects(shape: BentTubeShapeFields) {
   const settings = bentTubeSettings(shape);
-  const radius = bentTubeOuterCircumradius(settings.profile, settings.size, settings.quality, settings.width, settings.wall);
-  const stations = bentTubeStations(settings, radius);
+  const bell = bentTubeBellEvaluator(settings);
+  const baseRadius = bentTubeOuterCircumradius(settings.profile, settings.size, settings.quality, settings.width, settings.wall);
+  const maxRadius = bell ? Math.max(baseRadius, bell.maxOuterRadius) : baseRadius;
+  const rawStations = bentTubeStations(settings, baseRadius);
+  const stations = bell ? insertBellStations(rawStations, bell.extraDistances()) : rawStations;
+  const radii = bell ? stations.map((station) => bell.outerRadiusAt(station.distance)) : null;
   // Two sections only overlap when their centres are closer than two radii, so the centres go in
   // cubes of that size and each section is held only against those in its own cube and the 26
   // round it. Every section is checked: only the first 800 were before, which let a long tube
   // cross its own start unreported.
-  const size = radius * 2;
+  const size = maxRadius * 2;
   // A cube is a number within the stations' box and one cube round it, not a text: 27 texts per section before
   // (Antigravity, 04.12.2026; the same answer).
   const low = [Infinity, Infinity, Infinity], high = [-Infinity, -Infinity, -Infinity];
@@ -852,11 +1232,12 @@ export function bentTubeSelfIntersects(shape: BentTubeShapeFields) {
   const cubes = new Map<number, number[]>();
   for (let index = 0; index < stations.length; index += 1) {
     const [x, y, z] = stations[index].point.map((value) => Math.floor(value / size));
+    const rIndex = radii ? radii[index] : baseRadius;
     for (let dx = -1; dx <= 1; dx += 1) {
       for (let dy = -1; dy <= 1; dy += 1) {
         for (let dz = -1; dz <= 1; dz += 1) {
           for (const other of cubes.get(cubeKey(x + dx, y + dy, z + dz)) ?? []) {
-            if (sectionsOverlap(stations[other], stations[index], radius)) return true;
+            if (sectionsOverlap(stations[other], stations[index], radii ? radii[other] : baseRadius, rIndex)) return true;
           }
         }
       }
@@ -869,7 +1250,7 @@ export function bentTubeSelfIntersects(shape: BentTubeShapeFields) {
   return false;
 }
 
-function sectionsOverlap(a: BentTubeStation, b: BentTubeStation, radius: number) {
+function sectionsOverlap(a: BentTubeStation, b: BentTubeStation, radiusA: number, radiusB = radiusA) {
   const n1 = a.tangent;
   const n2 = b.tangent;
   const direction = cross(n1, n2);
@@ -878,7 +1259,7 @@ function sectionsOverlap(a: BentTubeStation, b: BentTubeStation, radius: number)
   if (sine < 1e-9) {
     // Parallel sections only touch when they lie in the same plane.
     if (Math.abs(dot(n1, between)) > 1e-6) return false;
-    return Math.hypot(between[0], between[1], between[2]) < radius * 2 - 1e-6;
+    return Math.hypot(between[0], between[1], between[2]) < radiusA + radiusB - 1e-6;
   }
   const lineDirection = scale(direction, 1 / sine);
   const k = dot(n1, n2);
@@ -886,7 +1267,7 @@ function sectionsOverlap(a: BentTubeStation, b: BentTubeStation, radius: number)
   const h2 = dot(n2, b.point);
   const denominator = 1 - k * k;
   const onLine = add(scale(n1, (h1 - h2 * k) / denominator), scale(n2, (h2 - h1 * k) / denominator));
-  const chord = (centre: Vec3) => {
+  const chord = (centre: Vec3, radius: number) => {
     const along = dot(sub(centre, onLine), lineDirection);
     const nearest = add(onLine, scale(lineDirection, along));
     const offset = sub(centre, nearest);
@@ -895,8 +1276,8 @@ function sectionsOverlap(a: BentTubeStation, b: BentTubeStation, radius: number)
     const half = Math.sqrt(radius * radius - gap * gap);
     return [along - half, along + half] as const;
   };
-  const first = chord(a.point);
-  const second = chord(b.point);
+  const first = chord(a.point, radiusA);
+  const second = chord(b.point, radiusB);
   if (!first || !second) return false;
   return Math.min(first[1], second[1]) - Math.max(first[0], second[0]) > 1e-6;
 }

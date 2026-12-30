@@ -2264,6 +2264,23 @@ function validateBentTubeDefinition(definition: Record<string, unknown>, label: 
       if (Math.abs(roll) > 360) throw new Error(`${segmentLabel}.roll is outside the supported range`);
     });
   }
+  validateBellEndDefinition(definition, label);
+}
+
+const BELL_END_VALUES = new Set(["none", "start", "end", "both"]);
+
+function validateBellEndDefinition(definition: Record<string, unknown>, label: string) {
+  if (definition.bellEnd !== undefined && (typeof definition.bellEnd !== "string" || !BELL_END_VALUES.has(definition.bellEnd))) {
+    throw new Error(`${label}.bellEnd is invalid`);
+  }
+  if (definition.bellDepth !== undefined) {
+    const depth = finiteNumber(definition.bellDepth, `${label}.bellDepth`);
+    if (depth < 0 || depth > 1e6) throw new Error(`${label}.bellDepth is outside the supported range`);
+  }
+  if (definition.bellClearance !== undefined) {
+    const clearance = finiteNumber(definition.bellClearance, `${label}.bellClearance`);
+    if (clearance < 0 || clearance > 100) throw new Error(`${label}.bellClearance is outside the supported range`);
+  }
 }
 
 function validateShapeDefinition(definition: Record<string, unknown>, label: string) {
@@ -3707,6 +3724,7 @@ function validateShapeDefinition(definition: Record<string, unknown>, label: str
     if (definition.washer !== undefined && typeof definition.washer !== "boolean") {
       throw new Error(`${label}.washer must be true or false`);
     }
+    validateBellEndDefinition(definition, label);
   }
   if (kind === "port" && definition.portProfile !== undefined && !PORT_PROFILES.includes(definition.portProfile as PortProfile)) {
     throw new Error(`${label}.portProfile is not supported`);

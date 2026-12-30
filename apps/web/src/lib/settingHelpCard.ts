@@ -40,6 +40,7 @@ export const SETTING_PICTURE_IDS = [
   "torus-hollow",
   "knurl-chamfer",
   "egg-open-wall",
+  "bell-end",
 ] as const;
 
 export type SettingPictureId = (typeof SETTING_PICTURE_IDS)[number];
@@ -87,6 +88,9 @@ export const PROPERTY_PICTURE: Partial<Record<string, SettingPictureId>> = {
   hingeClearance: "clearance",
   shelfConnectorClearance: "clearance",
   pipeFittingClearance: "clearance",
+  bellClearance: "clearance",
+  bellEnd: "bell-end",
+  bellDepth: "bell-end",
   pipeClampPlay: "clearance",
   teeth: "gear-teeth",
   gearModule: "gear-teeth",
@@ -327,6 +331,9 @@ export const DEFAULT_PROPERTY_HINT_KEYS: Partial<Record<string, MessageKey>> = {
   pipeFittingEndALength: "prop.pipeFittingLengthHint",
   pipeFittingEndBLength: "prop.pipeFittingLengthHint",
   pipeFittingEndCLength: "prop.pipeFittingLengthHint",
+  bellEnd: "prop.bellEndHint",
+  bellDepth: "prop.bellDepthHint",
+  bellClearance: "prop.bellClearanceHint",
   honeycombCellSize: "prop.honeycombCellSizeHint",
   honeycombWallThickness: "prop.honeycombWallThicknessHint",
   honeycombFrameWidth: "prop.honeycombFrameWidthHint",

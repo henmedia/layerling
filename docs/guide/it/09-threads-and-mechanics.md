@@ -148,6 +148,8 @@ Il profilo {{ui:bentTube.profileUChannel}} è una canalina aperta per una strisc
 
 ![Una canalina a U con una curva e, davanti, il suo coperchio, capovolto come si stampa. L'interruttore Coperchio a scatto nelle impostazioni è attivo.](shot:u-channel-lid)
 
+Su un tubo tondo con foro tondo, {{ui:prop.bellEnd}} allarga l'inizio, la fine o entrambi in un bicchiere a innesto per un altro tubo dello stesso diametro esterno, con {{ui:prop.bellDepth}}, {{ui:prop.bellClearance}} (dal gioco misurato della stampante) e un cono di battuta interno a 45°. Il bicchiere resta nel tratto diritto e con {{ui:prop.tubeBoreHole}} anche il suo foro più largo taglia nel raggruppamento. Con il bicchiere rivolto in basso non servono supporti grazie al cono a 45° (anche in alto si stampa bene); stampa prima un pezzo corto di prova — la tenuta d'aria non è garantita.
+
 ## Raccordi per tubi
 
 Un {{ui:shape.pipeFitting}} collega tubi o condotti per aspirazione e scarico. Sotto {{ui:prop.pipeFittingType}} scegli {{ui:pipeFitting.type.elbow}} (15° a 90°), {{ui:pipeFitting.type.tee}} (diramazione a 90°) o {{ui:pipeFitting.type.wye}} (diramazione da 30° a 60°).

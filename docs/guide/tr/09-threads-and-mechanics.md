@@ -147,6 +147,8 @@ Yuvarlak bir profil için {{ui:prop.outerDiameter}}, kare, altıgen veya sekizge
 
 ![Bir dirsekten dönen U kanal ve önünde, basıldığı gibi ters duran kapağı. Ayarlardaki Geçmeli kapak anahtarı açık.](shot:u-channel-lid)
 
+Dışı ve içi yuvarlak borularda {{ui:prop.bellEnd}}, başlangıcı, bitişi veya her ikisini aynı dış çaptaki başka bir boru için geçmeli yuvaya genişletir; {{ui:prop.bellDepth}}, {{ui:prop.bellClearance}} (yazıcınızın ölçülen boşluğundan) ve içte 45° dayanak konisi bulunur. Muflu uç düz bitiş parçasında yer alır ve {{ui:prop.tubeBoreHole}} açıkken genişleyen delik de gruplamada keser. Muflu uç aşağı bakarken 45° koni sayesinde destek gerekmez (yukarıda da basılır); önce kısa bir parça test edin — bağlantılar hava sızdırmaz garantili değildir.
+
 ## Boru bağlantı parçaları
 
 {{ui:shape.pipeFitting}}, egzoz ve toz toplama borularını birleştirir. {{ui:prop.pipeFittingType}} altından {{ui:pipeFitting.type.elbow}} (15°–90°), {{ui:pipeFitting.type.tee}} (90° kol) veya {{ui:pipeFitting.type.wye}} (30°–60° kol) seçin.

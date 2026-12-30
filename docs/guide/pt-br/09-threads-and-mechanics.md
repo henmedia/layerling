@@ -147,6 +147,8 @@ O perfil {{ui:bentTube.profileUChannel}} é uma canaleta aberta para fita de LED
 
 ![Uma canaleta em U com uma curva e, à frente, a tampa dela, de cabeça para baixo como é impressa. O interruptor Tampa de encaixe nas configurações está ligado.](shot:u-channel-lid)
 
+Em um tubo redondo com furo redondo, {{ui:prop.bellEnd}} alarga o início, o fim ou ambos em uma bolsa para outro tubo do mesmo diâmetro externo, com {{ui:prop.bellDepth}}, {{ui:prop.bellClearance}} (da folga medida da sua impressora) e cone de batente de 45° interno. A bolsa fica no trecho reto da ponta e, com {{ui:prop.tubeBoreHole}}, seu furo mais largo também corta ao agrupar. Com a bolsa voltada para baixo não precisa de suportes graças ao cone de 45° (no topo também imprime); teste um trecho curto primeiro — encaixes impressos não são garantidamente herméticos.
+
 ## Conexões de tubo
 
 Uma {{ui:shape.pipeFitting}} une tubos ou mangueiras para exaustão e coleta de pó. Em {{ui:prop.pipeFittingType}}, escolha {{ui:pipeFitting.type.elbow}} (15° a 90°), {{ui:pipeFitting.type.tee}} (derivação a 90°) ou {{ui:pipeFitting.type.wye}} (derivação de 30° a 60°).

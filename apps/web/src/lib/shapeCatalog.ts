@@ -72,6 +72,8 @@ import {
   pipeFittingPlan,
   pipeFittingSizedPatch,
 } from "@/lib/pipeFittingPlan";
+import { normalizeBellEnd } from "@/lib/pipeSocketMath";
+import { tubeBellTogglePatch } from "@/lib/tubeBell";
 import { DEFAULT_CURVED_CONE_BEND, DEFAULT_CURVED_CONE_TOP, normalizeCurvedConeBend, normalizeCurvedConeTop } from "@/lib/curvedCone";
 import { DEFAULT_EGG_CRACK_AT, DEFAULT_EGG_CRACK_DEPTH, DEFAULT_EGG_CRACK_WIDTH, DEFAULT_EGG_TEETH, DEFAULT_EGG_TOOTH_HEIGHT } from "@/lib/eggCrack";
 import { DEFAULT_EGG_BASE, DEFAULT_EGG_BEAD, DEFAULT_EGG_GAP, DEFAULT_EGG_HEIGHT, DEFAULT_EGG_HOLE, DEFAULT_EGG_NECK, DEFAULT_EGG_OPEN_WALL, DEFAULT_EGG_OPEN_WALL_CELL, DEFAULT_EGG_OPEN_WALL_SEED, DEFAULT_EGG_OPEN_WALL_SUPPORT_FREE, DEFAULT_EGG_OPEN_WALL_WEB, DEFAULT_EGG_PARTS, DEFAULT_EGG_PITCH, DEFAULT_EGG_POINTED_CEILING, DEFAULT_EGG_WALL, DEFAULT_EGG_WIDEST, DEFAULT_EGG_WIDTH, eggFootprint, eggSettings, normalizeEggSides } from "@/lib/eggPlan";
@@ -2382,6 +2384,9 @@ export function makeShapeFromAsset(
     bentTubeProfileWidth: customization.bentTubeProfileWidth,
     bentTubeWall: customization.bentTubeWall,
     bentTubeQuality: customization.bentTubeQuality,
+    bellEnd: customization.bellEnd,
+    bellDepth: customization.bellDepth,
+    bellClearance: customization.bellClearance,
   }) : null;
   const bentTubeFootprint = bentTube ? bentTubeNaturalDimensions(bentTube) : null;
   // A transition's frame is what its two ends need together (#188).
@@ -2737,6 +2742,9 @@ export function makeShapeFromAsset(
     torusWall: asset.kind === "torus" && (customization.torusWall ?? 0) > 0 ? customization.torusWall : undefined,
     // A tube saved as default with its bore cutting through what it stands in starts that way.
     tubeBoreHole: (asset.kind === "tube" || asset.kind === "ring" || asset.kind === "bentTube" || skadisPart === "tClipSeat") && customization.tubeBoreHole ? true : undefined,
+    bellEnd: (asset.kind === "tube" || asset.kind === "ring") && !isWasherAsset && normalizeBellEnd(customization.bellEnd) !== "none" ? normalizeBellEnd(customization.bellEnd) : undefined,
+    bellDepth: (asset.kind === "tube" || asset.kind === "ring") && !isWasherAsset && normalizeBellEnd(customization.bellEnd) !== "none" ? customization.bellDepth : undefined,
+    bellClearance: (asset.kind === "tube" || asset.kind === "ring") && !isWasherAsset && normalizeBellEnd(customization.bellEnd) !== "none" ? customization.bellClearance : undefined,
     washer: (asset.kind === "tube" || asset.kind === "ring") && (isWasherAsset || customization.washer === true) ? true : undefined,
     // Saved as default: a capsule's smaller end (two equal ends are no setting), a cove's edge thickness and radius.
     slotEndRatio: asset.kind === "slot" && customization.slotEndRatio !== undefined && normalizeSlotEndRatio(customization.slotEndRatio) < 1 ? normalizeSlotEndRatio(customization.slotEndRatio) : undefined,
@@ -3285,6 +3293,17 @@ export function makeShapeFromAsset(
   // fonts not loaded yet (a test, a worker) it is laid out once it is first changed.
   if (made.kind === "text" && made.textCurved && textFontsLoaded()) {
     return setFieldsOnly(made, curvedTextPatch({ ...made, textCurved: false }, { textCurved: true, textRadius: made.textRadius, textSize: made.textSize }));
+  }
+  // A straight tube created with a bellEnd and no explicit width/depth converts its default pipe OD to the bell OD.
+  if ((made.kind === "tube" || made.kind === "ring") && made.bellEnd && made.bellEnd !== "none" && customization.width === undefined && customization.depth === undefined) {
+    const patch = tubeBellTogglePatch({ ...made, bellEnd: undefined }, made.bellEnd, customization.bellClearance ?? null);
+    if (patch.bellEnd) {
+      return setFieldsOnly(made, {
+        ...patch,
+        ...(customization.bellDepth !== undefined ? { bellDepth: customization.bellDepth } : {}),
+        ...(customization.bellClearance !== undefined ? { bellClearance: customization.bellClearance } : {}),
+      });
+    }
   }
   return made;
 }
