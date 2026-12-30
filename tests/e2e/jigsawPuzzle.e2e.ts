@@ -243,7 +243,7 @@ describe("the pieces of a jigsaw puzzle", () => {
   });
 
   it("leaves the pieces and the tray of a standing plate above the workplane, beside one another", async () => {
-    for (const stand of [{ rotationX: 90, elevation: 38.5, rotation: 30 }, { rotationX: 90, rotationY: 20, elevation: 60 }, { rotationX: 50, elevation: 40 }]) {
+    for (const stand of [{ rotationX: 90, elevation: 38.5, rotation: 30 }, { rotationX: 90, rotationZ: 20, elevation: 60 }, { rotationX: 50, elevation: 40 }]) {
       const body = plate(stand);
       const floor = Math.min(...meshForShape(body).vertices.map((vertex) => vertex[1]));
       const lowest = (shape: WorkplaneShape) => Math.min(...meshForShape(shape).vertices.map((vertex) => vertex[1]));
