@@ -1,0 +1,78 @@
+{
+ "on": "オン",
+ "off": "オフ",
+ "freeText": "自由入力",
+ "typeRange": "（入力は {low}～{high}）",
+ "typeUpTo": "（入力は {high} まで）",
+ "typeDownTo": "（入力は {low} まで小さくできます）",
+ "above": "{value} より大きい",
+ "andMore": "{list}、ほか {count} 件",
+ "condition": "{label}：{value}",
+ "or": "または",
+ "conditions": "{outer}、{inner}",
+ "toolEntry": "選択した本体に使うツールで、専用のウィンドウがあります。",
+ "noteNameTag": "名前、レイヤー、キーホルダー用の穴は「{t:shape.nameTag}」カードで設定します。文字には「{t:shape.text}」の設定があります。",
+ "noteWormGearSet": "ウォームとウォームホイールを置きます。どちらにも「{t:shape.gear}」の設定と「{t:inspector.gearType}」があります。",
+ "noteGridfinity": "区画、仕切り、そのラベルには専用のカードがあります。",
+ "noteBentTube": "区間（長さと曲げ角度）には専用のカードがあります。",
+ "noteArchPart": "スタイルと型は「{t:shape.archPart}」カードで選びます。このカードでは壁の開口も追加できます。",
+ "windowIconTag": "専用のウィンドウで SVG、PNG、JPG ファイルから作り、その後「{t:iconTag.title}」カードで調整します。",
+ "windowQrCode": "専用のウィンドウでテキストから作ります。",
+ "windowToolInsert": "専用のウィンドウで工具の写真や図面から作り、Gridfinity または普通の箱の土台にのせます。「{t:toolInsert.edit}」でウィンドウをもう一度開けます。",
+ "boardWithCamera": "「{t:sbcBoard.board}」がカメラ付きのもの",
+ "upThroughLid": "リボンケーブル、ピンヘッダー、カメラレンズをふたから上に出す：{on}",
+ "title": "シェイプと設定",
+ "coverTitleStart": "シェイプと",
+ "coverTitleEnd": "設定",
+ "coverText": "シェイプライブラリのすべてのシェイプと全設定。初期値、範囲、はたらきをまとめています。",
+ "version": "バージョン {version}",
+ "shapeCount": "シェイプ {count} 種類",
+ "sectionCount": "セクション数：{count}",
+ "howToTitle": "このカタログの読み方",
+ "howToPage": "読み方",
+ "howToLead": "ライブラリのすべてのシェイプについて、プロパティパネルの全設定を、プログラムに表示されるとおりの名前、範囲、選択肢、ヒントで載せています。プログラムから生成しているため、バージョン {version} と一致します。",
+ "howTo": [
+  [
+   "範囲または選択肢",
+   "数値の場合はスライダーで指定できる範囲です。長さは mm、角度は度で表します。+ は、欄にもっと大きい値を {maximum} まで入力できることを示します。入力の上限・下限が別の値の場合は、その値を記載しています。シェイプのサイズによって変わる上限もあり、ここではライブラリから置いたばかりのシェイプの値を示しています。"
+  ],
+  [
+   "初期値",
+   "新しいシェイプが持つ値です。自分で保存した既定値や、お使いのプリンターで測定した遊びによって変わることがあります。"
+  ],
+  [
+   "「表示される条件」",
+   "これらの設定は、別の設定が指定の値のときだけ表示されます。たとえばスイッチがオンまたはオフのとき、あるいは数値が 0 より大きいときです。"
+  ],
+  [
+   "ソリッドと穴",
+   "どのシェイプもソリッドか穴のどちらかです。穴は、同じグループにしたソリッドから材料を取り除きます。色は「{t:inspector.solid}」ボタンで選び、どのシェイプも半透明にできます。"
+  ],
+  [
+   "位置と回転",
+   "どのシェイプも、ハンドルをドラッグするか数値を入力して移動・回転できます。これらはシェイプごとには繰り返し載せていません。"
+  ],
+  [
+   "専用の設定",
+   "ネームタグのレイヤーや工具インサートのポケットのように、専用のパネルを持つシェイプもあります。単純なシェイプには「{t:inspector.keepShapeZone}」スイッチもあります。オンにするとそのシェイプは補助になり、ほかの本体を拡大縮小したり伸ばしたりしても、覆っている部分はそのまま保たれます。詳しくは layerling.com のユーザーガイドをご覧ください。"
+  ]
+ ],
+ "contents": "目次",
+ "shapesOne": "シェイプ 1 種類",
+ "shapesMany": "シェイプ {count} 種類",
+ "index": "名前順の索引",
+ "indexPage": "索引",
+ "sectionNumber": "セクション {number}",
+ "continued": "{name}（続き）",
+ "forExample": "例：{example}",
+ "sameAs": "設定は「{name}」と同じです（{page} ページ）。",
+ "notHere": "ここにはない項目：{list}。",
+ "differentHere": "ここで異なる点：",
+ "hintAsFor": "「{name}」と同じです（{page} ページ）。",
+ "shownWith": "表示される条件：{condition}",
+ "choicesInAll": "（選択肢は全部で {count} 個）",
+ "colSetting": "設定",
+ "colStart": "初期値",
+ "colValues": "範囲または選択肢",
+ "colHint": "はたらき"
+}

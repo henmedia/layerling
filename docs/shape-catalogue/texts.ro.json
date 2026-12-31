@@ -1,0 +1,598 @@
+{
+ "box": {
+  "about": "Un bloc dreptunghiular, punctul de plecare al majorității pieselor. Poate fi și un cadru deschis din douăsprezece bare.",
+  "example": "O carcasă de 60 × 40 × 25 mm pentru o plăcuță cu circuite."
+ },
+ "roundedBox": {
+  "about": "O cutie cu muchiile rotunjite din start.",
+  "example": "O tavă cu muchii line sau carcasa unei telecomenzi."
+ },
+ "cylinder": {
+  "about": "O coloană rotundă, un disc sau un știft; sub 360° se decupează o felie.",
+  "example": "Un distanțier de 20 mm pentru un ax."
+ },
+ "shapedCylinder": {
+  "about": "Un cilindru al cărui vârf și fund se pot bomba în afară sau curba în interior, și ca inel.",
+  "example": "O farfurie puțin adâncă sau un buton în formă de lentilă."
+ },
+ "slot": {
+  "about": "O bară cu capete semirotunde, unul mai îngust dacă vrei.",
+  "example": "O gaură alungită pentru un șurub reglabil sau o apărătoare de curea."
+ },
+ "ellipse": {
+  "about": "O coloană sau un disc oval.",
+  "example": "O trecere ovală de cabluri pentru un birou."
+ },
+ "polygon": {
+  "about": "O prismă cu trei sau mai multe laturi.",
+  "example": "Un suport hexagonal de creioane."
+ },
+ "wedge": {
+  "about": "O prismă în triunghi dreptunghic, cu o față înclinată.",
+  "example": "Un opritor de ușă."
+ },
+ "cove": {
+  "about": "O fâșie curbată și concavă pentru un colț interior.",
+  "example": "Rotunjirea colțului în care se întâlnesc doi pereți ai unei cutii."
+ },
+ "profileBar": {
+  "about": "O grindă cu secțiune în I, T, U, L, șină DIN sau profil cu canal.",
+  "example": "O bucată de șină DIN în jurul căreia să proiectezi o clemă."
+ },
+ "sphere": {
+  "about": "O bilă.",
+  "example": "Un buton de tras sau o bilă pentru o pistă cu bile."
+ },
+ "cone": {
+  "about": "Un con, cu vârful retezat dacă vrei.",
+  "example": "Un distanțier în formă de pâlnie sau un copac pentru o machetă."
+ },
+ "curvedCone": {
+  "about": "Un con a cărui latură se curbează în interior ca o trompetă sau în afară ca o cupolă.",
+  "example": "Pavilionul unui mic corn."
+ },
+ "pyramid": {
+  "about": "O piramidă cu trei sau mai multe laturi.",
+  "example": "Acoperișul unui turnuleț."
+ },
+ "trapezohedron": {
+  "about": "Un corp cu fețe în formă de zmeu, de două ori mai multe decât laturile.",
+  "example": "Un zar cu zece fețe."
+ },
+ "gemstone": {
+  "about": "O piatră șlefuită cu fațete.",
+  "example": "O bijuterie pentru coroana dintr-un joc de societate."
+ },
+ "roof": {
+  "about": "O prismă cu trei laturi culcată pe o față plată, gata de folosit ca acoperiș.",
+  "example": "Acoperișul unei căsuțe pentru păsări."
+ },
+ "round-roof": {
+  "about": "Un semicilindru culcat.",
+  "example": "Intrarea într-un tunel sau capacul unei cutii poștale."
+ },
+ "half-sphere": {
+  "about": "O cupolă cu baza plată.",
+  "example": "Un picior de tip cauciuc sau capacul unei lămpi."
+ },
+ "paraboloid": {
+  "about": "O cupolă care se îngustează într-un vârf rotunjit.",
+  "example": "Vârful unei rachete."
+ },
+ "head": {
+  "about": "Un semifabricat neted de cap sau cască, fără față.",
+  "example": "Baza pentru o cască de cosplay."
+ },
+ "egg": {
+  "about": "Un ou întreg sau două jumătăți goale care se închid peste o surpriză.",
+  "example": "Un ou de Paște care se înșurubează."
+ },
+ "torus": {
+  "about": "Un inel cu secțiune rotundă.",
+  "example": "Aspectul unui O-ring sau un inel de șervețel."
+ },
+ "sector": {
+  "about": "O felie dintr-un disc.",
+  "example": "Un ghidaj în formă de felie sau semifabricatul unui raportor."
+ },
+ "arrow": {
+  "about": "O săgeată plată, dreaptă sau curbată.",
+  "example": "Un indicator de direcție pe un capac."
+ },
+ "loft": {
+  "about": "O trecere lină de la un contur la altul, plină sau goală.",
+  "example": "Un adaptor din pătrat în rotund pentru furtunul unui aspirator."
+ },
+ "tube": {
+  "about": "O țeavă dreaptă sau un manșon, rotund sau cu colțuri.",
+  "example": "Un manșon de 25 mm în jurul unei tije."
+ },
+ "bentTube": {
+  "about": "O țeavă din bucăți drepte cu coturi între ele.",
+  "example": "Un cârlig sau un ghidaj de cabluri."
+ },
+ "pipeFitting": {
+  "about": "Cot, mufă, teu sau ramificație în Y, cu capete mufă sau nut.",
+  "example": "Îmbinarea a două furtunuri de aspirare a prafului."
+ },
+ "vase": {
+  "about": "O vază cu formă a corpului, model, fund și picioare proprii.",
+  "example": "O vază în spirală imprimată în modul vază."
+ },
+ "planter": {
+  "about": "Vaza configurată ca ghiveci.",
+  "example": "Un ghiveci cu farfurie pentru pervaz."
+ },
+ "lampshade": {
+  "about": "Vaza configurată ca abajur.",
+  "example": "Un abajur cu model pentru un bec LED."
+ },
+ "counterbore": {
+  "about": "O gaură cu o adâncitură plată pentru capul unui șurub.",
+  "example": "Îngroparea într-un capac a unui șurub M4 cu cap cilindric."
+ },
+ "countersink": {
+  "about": "O gaură cu o adâncitură conică pentru un șurub cu cap înecat.",
+  "example": "Prinderea unui suport de perete cu șuruburi la nivel."
+ },
+ "teardrop": {
+  "about": "O gaură orizontală cu vârf ascuțit sus, care se imprimă fără suporturi.",
+  "example": "O gaură pentru o tijă prin latura unei piese."
+ },
+ "port": {
+  "about": "Un decupaj pentru mufe USB, HDMI, DisplayPort sau de rețea.",
+  "example": "Deschiderea USB-C a unei carcase."
+ },
+ "keyhole": {
+  "about": "O fantă cu care o piesă se agață de capul unui șurub.",
+  "example": "Agățarea unui raft în două șuruburi."
+ },
+ "threadInsert": {
+  "about": "O unealtă care taie în corpul selectat gaura pentru o inserție montată la cald. Nu se așază ca formă.",
+  "example": "Inserții M3 pentru un capac pe care îl deschizi des."
+ },
+ "magnetPocket": {
+  "about": "O unealtă care taie în corpul selectat un locaș pentru un magnet. Nu se așază ca formă.",
+  "example": "Un capac magnetic fără șuruburi."
+ },
+ "drillJig": {
+  "about": "O unealtă care face o placă cu găuri de ghidare din locurile sau găurile de pe corpul selectat. Nu se așază ca formă.",
+  "example": "Găurirea unei scânduri pentru un suport printat."
+ },
+ "thread": {
+  "about": "O tijă filetată, un șurub, o piuliță sau o gaură filetată.",
+  "example": "Un buton M8 și gaura filetată potrivită."
+ },
+ "washer": {
+  "about": "O șaibă conform ISO 7089.",
+  "example": "O șaibă imprimată care distribuie forța unui șurub."
+ },
+ "finishingWasher": {
+  "about": "O șaibă în formă de cupă pentru un șurub cu cap înecat.",
+  "example": "Un cap de șurub îngrijit pe un panou vizibil."
+ },
+ "turningKnob": {
+  "about": "Un mâner pentru un șurub, o piuliță, o inserție sau un ax din comerț.",
+  "example": "Un buton fluture pentru un șurub M6."
+ },
+ "hinge": {
+  "about": "O balama imprimată gata asamblată, sau din două jumătăți care se scot, se prind cu clic ori se îmbină cu un știft al tău.",
+  "example": "Capacul unei cutiuțe."
+ },
+ "foldingHandle": {
+  "about": "Un mâner de transport care se pliază plat, imprimat gata asamblat.",
+  "example": "Mânerul unei truse de scule."
+ },
+ "dovetail": {
+  "about": "O îmbinare culisantă din coadă și canalul ei.",
+  "example": "Îmbinarea a două jumătăți ale unei piese lungi."
+ },
+ "pipeClamp": {
+  "about": "Un colier care ține o țeavă sau o tijă pe o suprafață.",
+  "example": "Fixarea unei țevi de 22 mm pe perete."
+ },
+ "screwBoss": {
+  "about": "Un bosaj pentru un șurub sau o inserție montată la cald.",
+  "example": "Stâlpii din colțurile unei carcase."
+ },
+ "snapFit": {
+  "about": "Un cârlig elastic și pragul în care se prinde.",
+  "example": "Un capac care se închide cu clic, fără șuruburi."
+ },
+ "latch": {
+  "about": "O clemă care se prinde peste două știfturi, unul pe cutie și unul pe capac.",
+  "example": "Închiderea unei cutii de depozitare."
+ },
+ "rib": {
+  "about": "O nervură de rigidizare sau un colțar.",
+  "example": "Întărirea colțului unei console de raft."
+ },
+ "panelScale": {
+  "about": "Gradații și numere pentru panoul frontal al unui aparat electronic.",
+  "example": "Scala din jurul unui potențiometru."
+ },
+ "spring": {
+  "about": "Un arc elicoidal sau plat.",
+  "example": "Un arc de revenire pentru un buton imprimat."
+ },
+ "gear": {
+  "about": "Roți dințate drepte, elicoidale, conice, inelare, melcate și cu clichet, plus cremaliere.",
+  "example": "Două roți dințate de modul 2 pentru o mică transmisie cu manivelă."
+ },
+ "wormGearSet": {
+  "about": "Un melc și roata lui ca pereche potrivită.",
+  "example": "O acționare lentă, cu autoblocare, pentru o masă rotativă."
+ },
+ "hirth": {
+  "about": "Un disc dințat care se blochează cu o copie întoarsă, în unghiuri fixe.",
+  "example": "O articulație reglabilă pentru un suport de telefon."
+ },
+ "pulley": {
+  "about": "O fulie pentru curea dințată, GT2 din start; se pot alege curele HTD, T5 și AT5, curele trapezoidale și frânghii.",
+  "example": "Fulia motorului unui plotter."
+ },
+ "ropePulley": {
+  "about": "O roată de scripete pentru frânghie sau șnur, cu locaș de rulment opțional.",
+  "example": "Un scripete pentru șnurul unei perdele."
+ },
+ "bearing": {
+  "about": "Un lagăr de alunecare în dimensiunile rulmenților cu bile obișnuiți: două inele fără bile, imprimate gata asamblate, care se rotesc unul în altul.",
+  "example": "Un 608 imprimat pentru a roti o bobină pe o tijă de 8 mm."
+ },
+ "stepperMotor": {
+  "about": "Un motor NEMA 17 la scară reală.",
+  "example": "Construirea suportului de motor al unei imprimante."
+ },
+ "linearRail": {
+  "about": "O șină MGN9 sau MGN12 cu căruciorul ei, la scară reală.",
+  "example": "Planificarea unei mici axe CNC."
+ },
+ "gridfinity": {
+  "about": "Casete, plăci de bază și tăvi pe grila Gridfinity de 42 mm.",
+  "example": "Un sertar cu casete pentru șuruburi."
+ },
+ "toolInsert": {
+  "about": "O tavă cu locașuri conturate în jurul sculelor tale, pe o bază Gridfinity sau pe o bază simplă.",
+  "example": "O inserție de sertar pentru clești și șurubelnițe."
+ },
+ "sbcBoard": {
+  "about": "Un computer cu o singură placă la scară reală.",
+  "example": "Proiectarea unei carcase pentru Raspberry Pi."
+ },
+ "fan": {
+  "about": "Un ventilator axial sau o suflantă radială, cu găuri care pot străpunge un perete.",
+  "example": "Deschiderea pentru ventilator într-o carcasă."
+ },
+ "vesaPlate75": {
+  "about": "O placă de montare VESA.",
+  "example": "Montarea unui mini PC în spatele unui monitor."
+ },
+ "energyChain": {
+  "about": "Un lanț portcablu imprimat gata asamblat, înfășurat în spirală.",
+  "example": "Ghidarea cablurilor unui cap de imprimare în mișcare."
+ },
+ "marbleTrack": {
+  "about": "O piesă de pistă pentru bile.",
+  "example": "O curbă pentru o pistă pe masa din bucătărie."
+ },
+ "skadis": {
+  "about": "O placă cu cârlig pentru panouri perforate cu fante de 5 × 15 mm, cu mai multe feluri de cârlige.",
+  "example": "Un suport de căști pe un panou perforat."
+ },
+ "skadisBin": {
+  "about": "O casetă care se agață pe panoul perforat.",
+  "example": "Piese mărunte la îndemână."
+ },
+ "skadisCup": {
+  "about": "Un pahar rotund sau oval pentru panoul perforat.",
+  "example": "Pixuri și pensule deasupra biroului."
+ },
+ "skadisBoard": {
+  "about": "Un panou perforat al tău, împărțit pentru patul de imprimare dacă e nevoie.",
+  "example": "Un mic panou de perete lângă imprimantă."
+ },
+ "skadisRail": {
+  "about": "Un spate cu fante tip gaură de cheie care alunecă pe știfturi de perete pe o grilă de 25 mm.",
+  "example": "Propriul tău suport pe un perete cu știfturi deja montat."
+ },
+ "skadisRailPeg": {
+  "about": "Un știft de perete cu gaură de șurub pentru Slot Back.",
+  "example": "Înșurubarea a două știfturi pe o scândură."
+ },
+ "skadisOpenGrid": {
+  "about": "O placă de perete openGrid pe o grilă de 28 mm.",
+  "example": "Un perete modular deasupra unui banc de lucru."
+ },
+ "skadisOpenGridSnap": {
+  "about": "O clemă care se prinde într-o celulă openGrid și îți poartă suportul.",
+  "example": "Un suport de șurubelnițe pe openGrid."
+ },
+ "skadisOpenGridConnector": {
+  "about": "Îmbină două plăci openGrid muchie la muchie.",
+  "example": "Extinderea unui perete cu încă o placă."
+ },
+ "skadisTClip": {
+  "about": "Un element de prindere cu un sfert de tură pentru fantele panoului perforat.",
+  "example": "O piesă care se scoate dintr-o răsucire."
+ },
+ "skadisTClipSeat": {
+  "about": "Locașul din piesa ta care primește un T-Clip.",
+  "example": "Spatele unui suport făcut de tine."
+ },
+ "skadisJoiner": {
+  "about": "O placă cu știfturi în spatele îmbinării a două panouri.",
+  "example": "Două panouri alăturate ca unul singur."
+ },
+ "skadisEdgeJoiner": {
+  "about": "O clemă peste marginea exterioară unde se întâlnesc două panouri, fără să ocupe vreo fantă.",
+  "example": "Îmbinarea panourilor fără a pierde fante."
+ },
+ "skadisSnapPeg": {
+  "about": "Un singur știft care intră cu clic într-o fantă.",
+  "example": "Agățarea unui inel de chei."
+ },
+ "frenchCleat": {
+  "about": "Două șipci teșite: una pe perete, una pe piesă.",
+  "example": "Un raft care se scoate pur și simplu ridicându-l."
+ },
+ "shelfConnector": {
+  "about": "Un conector în U care îmbină scânduri într-un raft.",
+  "example": "Un raft din cuburi făcut din scânduri tăiate."
+ },
+ "text": {
+  "about": "Litere 3D, drepte, pe un arc sau de-a lungul unei curbe desenate de tine.",
+  "example": "Un nume în relief pe un capac."
+ },
+ "braille": {
+  "about": "Braille englezesc în puncte reliefate, literă cu literă sau cu contracții.",
+  "example": "O etichetă pentru o cutie de depozitare."
+ },
+ "nameTag": {
+  "about": "O etichetă cu un nume în straturi, cu inel de chei opțional.",
+  "example": "O etichetă cu nume în două culori pentru ghiozdan."
+ },
+ "iconTag": {
+  "about": "O etichetă făcută dintr-o imagine sau un simbol, cu inel de chei opțional.",
+  "example": "Un breloc cu o amprentă de lăbuță."
+ },
+ "qrCode": {
+  "about": "Un cod QR ca corp imprimabil.",
+  "example": "Accesul la Wi-Fi pentru musafiri."
+ },
+ "star": {
+  "about": "O stea cu 3 până la 32 de colțuri.",
+  "example": "Un vârf pentru bradul de Crăciun."
+ },
+ "heart": {
+  "about": "O formă de inimă.",
+  "example": "O etichetă de cadou."
+ },
+ "crescent": {
+  "about": "O semilună.",
+  "example": "Fața unei lămpi de veghe."
+ },
+ "knurl": {
+  "about": "O suprafață de prindere cu striații mici.",
+  "example": "Un buton ușor de rotit cu mâinile ude."
+ },
+ "patties": {
+  "about": "O placă cu un model repetat, și ca șablon sau ștampilă.",
+  "example": "O aerisire tip fagure într-un capac."
+ },
+ "pictureFrame": {
+  "about": "O ramă foto cu profil, loc pentru geam și spate și găuri tip cheie pentru agățare.",
+  "example": "O ramă pentru o fotografie de 10 × 15 cm."
+ },
+ "ruler": {
+  "about": "O unealtă de măsurare care nu se exportă niciodată.",
+  "example": "Verificarea unei distanțe pe platformă."
+ },
+ "archPart-cottage": {
+  "about": "Ferestre, uși și detalii de căsuță englezească pentru modelism.",
+  "example": "Fațada unei căsuțe la scara H0."
+ },
+ "archPart-brick": {
+  "about": "Elemente pentru case din cărămidă și case de oraș.",
+  "example": "Ferestre pentru o stradă dintr-un orășel în miniatură."
+ },
+ "archPart-victorian": {
+  "about": "Elemente pentru clădiri victoriene și din centrul vechi.",
+  "example": "O vitrină de magazin pentru o machetă feroviară."
+ },
+ "archPart-industrial": {
+  "about": "Elemente din epoca industrială.",
+  "example": "Ferestrele unei mici fabrici."
+ },
+ "archPart-western": {
+  "about": "Elemente pentru un oraș din Vestul Sălbatic.",
+  "example": "Fațada unui saloon."
+ },
+ "archPart-gothic": {
+  "about": "Ferestre, ornamente și garguie gotice.",
+  "example": "O capelă pentru un joc de masă."
+ },
+ "archPart-signs": {
+  "about": "Firme istorice.",
+  "example": "Firma unui han deasupra unei uși."
+ },
+ "archPart": {
+  "about": "Ferestre, uși și rame clasice.",
+  "example": "O fereastră simplă pentru orice casă."
+ },
+ "archPart-roof": {
+  "about": "Elemente de acoperiș și coșuri.",
+  "example": "Finisarea unei case în miniatură."
+ },
+ "houseRoof": {
+  "about": "Un acoperiș cu panta aleasă peste un plan al casei.",
+  "example": "Acoperișul unei gări în miniatură."
+ },
+ "corrugatedSheet": {
+  "about": "O tablă ondulată.",
+  "example": "Acoperișul unui șopron pe o machetă."
+ },
+ "windowFrame": {
+  "about": "O ramă de fereastră cu șprosuri.",
+  "example": "O ramă de schimb pentru geamul unei machete."
+ },
+ "cagedLadder": {
+  "about": "O scară cu colivie de protecție.",
+  "example": "Detaliu pentru un castel de apă."
+ },
+ "entryStairs": {
+  "about": "Trepte de intrare cu variante de balustradă.",
+  "example": "Treptele din fața unei case."
+ },
+ "gratingPlatform": {
+  "about": "O platformă cu grătar.",
+  "example": "O pasarelă pe o machetă industrială."
+ },
+ "latticeTower": {
+  "about": "Un turn sau un catarg cu zăbrele.",
+  "example": "Un catarg radio pentru o machetă."
+ },
+ "brick-plate": {
+  "about": "O placă subțire cu butoni, compatibilă cu sistemele obișnuite de cărămizi.",
+  "example": "O placă 2 × 4 care lipsește."
+ },
+ "brick-tile": {
+  "about": "O placă cu fața de sus netedă.",
+  "example": "O podea într-un model din cărămizi."
+ },
+ "brick-jumper": {
+  "about": "O placă cu un singur buton la mijloc.",
+  "example": "Decalarea unei piese cu o jumătate de buton."
+ },
+ "brick-corner": {
+  "about": "O placă în formă de L.",
+  "example": "Legarea a doi pereți."
+ },
+ "brick-baseplate": {
+  "about": "O bază mare pe care să construiești.",
+  "example": "Terenul unui model mic."
+ },
+ "brick": {
+  "about": "O cărămidă din sistemul obișnuit cu butoni, în orice mărime.",
+  "example": "O cărămidă cu numele tău."
+ },
+ "brick-slope": {
+  "about": "O pantă de acoperiș de 45°.",
+  "example": "Un acoperiș în pantă."
+ },
+ "brick-slopeFlat": {
+  "about": "O pantă lină.",
+  "example": "Un acoperiș domol sau o rampă."
+ },
+ "brick-slopeSteep": {
+  "about": "O pantă abruptă.",
+  "example": "Turla ascuțită a unei biserici."
+ },
+ "brick-slopeInverted": {
+  "about": "O pantă care se lărgește în sus.",
+  "example": "Consola unui bovindou."
+ },
+ "brick-ridge": {
+  "about": "Cărămida care închide vârful unui acoperiș.",
+  "example": "Coama unui acoperiș."
+ },
+ "brick-round": {
+  "about": "O cărămidă rotundă.",
+  "example": "O coloană sau un coș."
+ },
+ "brick-roundPlate": {
+  "about": "O placă rotundă.",
+  "example": "O lampă sau un detaliu de tip buton."
+ },
+ "brick-cone": {
+  "about": "O cărămidă conică.",
+  "example": "Vârful unui turn."
+ },
+ "brick-arch": {
+  "about": "Un arc.",
+  "example": "Un portal."
+ },
+ "brick-steps": {
+  "about": "Trepte în formă de cărămidă.",
+  "example": "O scară până la o ușă."
+ },
+ "brick-gutter": {
+  "about": "O cărămidă cu jgheab.",
+  "example": "Detaliul de scurgere a apei pe un acoperiș."
+ },
+ "brick-figure": {
+  "about": "O figurină mică ce stă pe butoni.",
+  "example": "Un om pentru model."
+ },
+ "brick-movingFigure": {
+  "about": "O figurină cu capul care se rotește și brațele care se balansează.",
+  "example": "O figurină care face cu mâna."
+ },
+ "brick-pinHole": {
+  "about": "O cărămidă cu găuri în laturi pentru știfturi și axe.",
+  "example": "O articulație rotativă."
+ },
+ "brick-large": {
+  "about": "Cărămida de mărime dublă pentru mâini mici.",
+  "example": "Cuburi de construit pentru copii mici."
+ },
+ "brick-mini": {
+  "about": "Cărămida la jumătate de mărime.",
+  "example": "Un model minuscul de birou."
+ },
+ "brick-window": {
+  "about": "O ramă de fereastră care se zidește într-un perete din cărămizi.",
+  "example": "O fereastră într-o casă."
+ },
+ "brick-windowWide": {
+  "about": "O ramă de fereastră mai lată.",
+  "example": "O vitrină de magazin."
+ },
+ "brick-door": {
+  "about": "O ramă de ușă pentru pereți din cărămizi.",
+  "example": "Ușa de la intrare."
+ },
+ "brick-fence": {
+  "about": "Un gard pe butoni.",
+  "example": "Un gard de grădină."
+ },
+ "brick-gear": {
+  "about": "O roată dințată cu 16 dinți care se rotește pe un ax al tău.",
+  "example": "Un angrenaj simplu."
+ },
+ "brick-gearMedium": {
+  "about": "O roată dințată cu 24 de dinți.",
+  "example": "O treaptă într-un raport de transmisie."
+ },
+ "brick-gearLarge": {
+  "about": "O roată dințată cu 40 de dinți.",
+  "example": "O transmisie finală lentă."
+ },
+ "brick-wheel": {
+  "about": "O roată pentru modele din cărămizi.",
+  "example": "O mașinuță."
+ },
+ "brick-axleHole": {
+  "about": "O placă cu o gaură verticală pentru un ax.",
+  "example": "Lagărul unei mese rotative."
+ },
+ "brick-hinge": {
+  "about": "O placă cu balama.",
+  "example": "Un capac sau o rampă care se deschide."
+ },
+ "brick-hingeWide": {
+  "about": "O placă cu balama mai lată.",
+  "example": "O clapă mare."
+ },
+ "brick-studHoles": {
+  "about": "Găuri care primesc butoni, decupate din forma ta.",
+  "example": "Ca o figurină să stea pe cărămizi."
+ },
+ "brick-undersideHole": {
+  "about": "Partea de dedesubt goală, decupată în forma ta.",
+  "example": "Transformarea oricărui bloc într-o cărămidă."
+ },
+ "brick-looseStuds": {
+  "about": "Butoni separați, de grupat pe o formă.",
+  "example": "Butoni deasupra unei piese modelate."
+ }
+}

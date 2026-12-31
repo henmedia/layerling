@@ -1,0 +1,598 @@
+{
+ "box": {
+  "about": "Hranatý blok, od kterého začíná většina dílů. Může to být i otevřený rám z dvanácti tyčí.",
+  "example": "Krabička 60 × 40 × 25 mm na malou desku plošných spojů."
+ },
+ "roundedBox": {
+  "about": "Kvádr, jehož hrany jsou zaoblené už od začátku.",
+  "example": "Tácek s jemnými hranami nebo kryt dálkového ovladače."
+ },
+ "cylinder": {
+  "about": "Kulatý sloup, kotouč nebo kolík; méně než 360° z něj vyřízne výseč.",
+  "example": "20mm distanční podložka na hřídel."
+ },
+ "shapedCylinder": {
+  "about": "Válec, jehož horní a spodní plocha se může vyklenout nebo prohnout dovnitř, i jako kroužek.",
+  "example": "Mělká miska nebo čočkovité tlačítko."
+ },
+ "slot": {
+  "about": "Tyč s půlkulatými konci, podle potřeby s jedním koncem užším.",
+  "example": "Podlouhlý otvor pro stavitelný šroub nebo kryt řemene."
+ },
+ "ellipse": {
+  "about": "Oválný sloup nebo kotouč.",
+  "example": "Oválná kabelová průchodka do stolu."
+ },
+ "polygon": {
+  "about": "Hranol se třemi nebo více stranami.",
+  "example": "Šestihranný stojánek na tužky."
+ },
+ "wedge": {
+  "about": "Hranol s průřezem pravoúhlého trojúhelníku se šikmou plochou.",
+  "example": "Dveřní zarážka."
+ },
+ "cove": {
+  "about": "Dutá zaoblená lišta do vnitřního rohu.",
+  "example": "Zaoblení rohu, kde se stýkají dvě stěny krabičky."
+ },
+ "profileBar": {
+  "about": "Nosník s průřezem například I, T, U, L, DIN lišty nebo drážkovaného profilu.",
+  "example": "Kousek DIN lišty, kolem kterého navrhnete sponu."
+ },
+ "sphere": {
+  "about": "Koule.",
+  "example": "Knoflík nebo kulička do kuličkové dráhy."
+ },
+ "cone": {
+  "about": "Kužel, na přání s plochým vrškem.",
+  "example": "Kuželová distanční vložka nebo stromeček do modelu."
+ },
+ "curvedCone": {
+  "about": "Kužel, jehož stěna se prohýbá dovnitř jako trychtýř trubky nebo ven jako kopule.",
+  "example": "Ozvučník malého rohu."
+ },
+ "pyramid": {
+  "about": "Jehlan se třemi nebo více stranami.",
+  "example": "Střecha malé věže."
+ },
+ "trapezohedron": {
+  "about": "Těleso se stěnami ve tvaru deltoidu, kterých je dvakrát víc než stran.",
+  "example": "Desetistěnná hrací kostka."
+ },
+ "gemstone": {
+  "about": "Broušený kámen s fazetami.",
+  "example": "Drahokam do koruny v deskové hře."
+ },
+ "roof": {
+  "about": "Trojboký hranol ležící na rovné straně, hotová střecha.",
+  "example": "Střecha ptačí budky."
+ },
+ "round-roof": {
+  "about": "Polovina válce ležící naplocho.",
+  "example": "Vjezd do tunelu nebo víko poštovní schránky."
+ },
+ "half-sphere": {
+  "about": "Kopule s rovnou základnou.",
+  "example": "Gumová nožka nebo krytka lampy."
+ },
+ "paraboloid": {
+  "about": "Kopule zužující se do zaoblené špičky.",
+  "example": "Špička rakety."
+ },
+ "head": {
+  "about": "Hladký polotovar hlavy nebo helmy bez obličeje.",
+  "example": "Základ cosplay helmy."
+ },
+ "egg": {
+  "about": "Celé vejce nebo dvě duté poloviny, které se zavřou nad překvapením.",
+  "example": "Šroubovací velikonoční vajíčko."
+ },
+ "torus": {
+  "about": "Kroužek s kulatým průřezem.",
+  "example": "Vzhled O-kroužku nebo kroužek na ubrousek."
+ },
+ "sector": {
+  "about": "Výseč kotouče.",
+  "example": "Vodítko ve tvaru kousku dortu nebo polotovar úhloměru."
+ },
+ "arrow": {
+  "about": "Plochá šipka, rovná nebo zahnutá.",
+  "example": "Směrová značka na víku."
+ },
+ "loft": {
+  "about": "Plynulý přechod z jednoho obrysu do druhého, plný nebo dutý.",
+  "example": "Redukce ze čtverce na kruh pro hadici vysavače."
+ },
+ "tube": {
+  "about": "Rovná trubka nebo pouzdro, kulaté nebo hranaté.",
+  "example": "25mm pouzdro na tyč."
+ },
+ "bentTube": {
+  "about": "Trubka z rovných úseků s oblouky mezi nimi.",
+  "example": "Háček nebo vedení kabelu."
+ },
+ "pipeFitting": {
+  "about": "Koleno, spojka, T-kus nebo Y-odbočka s hrdly nebo nátrubky na koncích.",
+  "example": "Spojení dvou hadic odsávání prachu."
+ },
+ "vase": {
+  "about": "Váza s vlastním tvarem těla, vzorem, dnem a nohami.",
+  "example": "Spirálová váza tištěná v režimu vázy."
+ },
+ "planter": {
+  "about": "Váza nastavená jako květináč.",
+  "example": "Květináč s miskou na parapet."
+ },
+ "lampshade": {
+  "about": "Váza nastavená jako stínidlo.",
+  "example": "Vzorované stínidlo na LED žárovku."
+ },
+ "counterbore": {
+  "about": "Otvor s rovným zahloubením pro hlavu šroubu.",
+  "example": "Zapuštění imbusového šroubu M4 do víka."
+ },
+ "countersink": {
+  "about": "Otvor s kuželovým zahloubením pro šroub se zápustnou hlavou.",
+  "example": "Přišroubování držáku na zeď zapuštěnými šrouby."
+ },
+ "teardrop": {
+  "about": "Vodorovný otvor se špičatým vrškem, který se tiskne bez podpěr.",
+  "example": "Otvor pro tyč bokem dílu."
+ },
+ "port": {
+  "about": "Výřez pro zásuvky USB, HDMI, DisplayPort nebo síťové.",
+  "example": "Otvor pro USB-C v krytu."
+ },
+ "keyhole": {
+  "about": "Drážka, za kterou díl visí na hlavě vrutu.",
+  "example": "Zavěšení poličky na dva vruty."
+ },
+ "threadInsert": {
+  "about": "Nástroj, který do vybraného tělesa vyřízne otvor pro zatavovací závitovou vložku. Neumisťuje se jako tvar.",
+  "example": "Vložky M3 pro víko, které často otevíráte."
+ },
+ "magnetPocket": {
+  "about": "Nástroj, který do vybraného tělesa vyřízne kapsu pro magnet. Neumisťuje se jako tvar.",
+  "example": "Magnetický kryt bez šroubů."
+ },
+ "drillJig": {
+  "about": "Nástroj, který z míst nebo otvorů na vybraném tělese udělá desku s vodicími otvory. Neumisťuje se jako tvar.",
+  "example": "Vyvrtání otvorů pro tištěný držák do prkna."
+ },
+ "thread": {
+  "about": "Závitová tyč, šroub, matice nebo otvor se závitem.",
+  "example": "Knoflík M8 a k němu závitový otvor."
+ },
+ "washer": {
+  "about": "Podložka podle ISO 7089.",
+  "example": "Tištěná podložka k rozložení tlaku šroubu."
+ },
+ "finishingWasher": {
+  "about": "Miskovitá podložka pod zápustný šroub.",
+  "example": "Úhledná hlava šroubu na viditelném panelu."
+ },
+ "turningKnob": {
+  "about": "Úchop pro koupený šroub, matici, vložku nebo hřídel.",
+  "example": "Křídlový knoflík na šroub M6."
+ },
+ "hinge": {
+  "about": "Pant tištěný v jednom kuse, nebo ze dvou polovin, které se dají sejmout, zacvaknout nebo spojit vlastním čepem.",
+  "example": "Víko malé krabičky."
+ },
+ "foldingHandle": {
+  "about": "Sklopné držadlo na nošení, tištěné v jednom kuse, které se složí naplocho.",
+  "example": "Držadlo kufříku na nářadí."
+ },
+ "dovetail": {
+  "about": "Posuvný spoj z rybinového čepu a jeho drážky.",
+  "example": "Spojení dvou polovin dlouhého dílu."
+ },
+ "pipeClamp": {
+  "about": "Objímka, která drží trubku nebo tyč na ploše.",
+  "example": "Upevnění 22mm trubky na zeď."
+ },
+ "screwBoss": {
+  "about": "Sloupek pro vrut nebo zatavovací závitovou vložku.",
+  "example": "Rohové sloupky uvnitř krytu."
+ },
+ "snapFit": {
+  "about": "Pružný háček se západkou.",
+  "example": "Víko, které zaklapne bez šroubů."
+ },
+ "latch": {
+  "about": "Spona, která se nacvakne na dva kolíky, jeden na krabičce a jeden na víku.",
+  "example": "Zavírání úložné krabičky."
+ },
+ "rib": {
+  "about": "Výztužné žebro nebo vzpěra.",
+  "example": "Zpevnění rohu držáku police."
+ },
+ "panelScale": {
+  "about": "Dílky a čísla pro čelní panel elektroniky.",
+  "example": "Stupnice kolem potenciometru."
+ },
+ "spring": {
+  "about": "Vinutá nebo plochá pružina.",
+  "example": "Vratná pružina tištěného tlačítka."
+ },
+ "gear": {
+  "about": "Čelní, šikmá, kuželová, vnitřní, šneková a rohatková ozubená kola a ozubené hřebeny.",
+  "example": "Dvě kola s modulem 2 pro malý pohon na kliku."
+ },
+ "wormGearSet": {
+  "about": "Šnek a šnekové kolo jako sladěná dvojice.",
+  "example": "Pomalý samosvorný pohon otočného talíře."
+ },
+ "hirth": {
+  "about": "Ozubený kotouč, který se v pevných úhlech zajistí s převrácenou kopií.",
+  "example": "Nastavitelný kloub stojánku na telefon."
+ },
+ "pulley": {
+  "about": "Řemenice pro ozubený řemen, od začátku GT2; zvolit lze řemeny HTD, T5 a AT5, klínové řemeny a lanka.",
+  "example": "Řemenice na motoru plotru."
+ },
+ "ropePulley": {
+  "about": "Kladka pro lano nebo šňůru, volitelně s uložením ložiska.",
+  "example": "Kladka na šňůru od závěsu."
+ },
+ "bearing": {
+  "about": "Kluzné ložisko v rozměrech běžných kuličkových ložisek: dva kroužky bez kuliček, tištěné v jednom kuse, které se v sobě otáčejí.",
+  "example": "Tištěné ložisko 608 pro otáčení cívky na 8mm tyči."
+ },
+ "stepperMotor": {
+  "about": "Motor NEMA 17 ve skutečné velikosti.",
+  "example": "Stavba držáku motoru v tiskárně."
+ },
+ "linearRail": {
+  "about": "Kolejnice MGN9 nebo MGN12 s vozíkem, ve skutečné velikosti.",
+  "example": "Rozvržení malé CNC osy."
+ },
+ "gridfinity": {
+  "about": "Boxy, základové desky a podnosy v rastru Gridfinity 42 mm.",
+  "example": "Zásuvka s boxy na šrouby."
+ },
+ "toolInsert": {
+  "about": "Podnos s kapsami obkreslenými podle vašeho nářadí, na základně Gridfinity nebo obyčejné krabičce.",
+  "example": "Vložka do zásuvky na kleště a šroubováky."
+ },
+ "sbcBoard": {
+  "about": "Jednodeskový počítač ve skutečné velikosti.",
+  "example": "Návrh krabičky pro Raspberry Pi."
+ },
+ "fan": {
+  "about": "Axiální ventilátor nebo radiální dmychadlo, s otvory, které mohou procházet stěnou.",
+  "example": "Otvor pro ventilátor v krytu."
+ },
+ "vesaPlate75": {
+  "about": "Montážní deska VESA.",
+  "example": "Upevnění mini PC za monitor."
+ },
+ "energyChain": {
+  "about": "Energetický řetěz tištěný v jednom kuse, stočený do spirály.",
+  "example": "Vedení kabelů pohyblivé tiskové hlavy."
+ },
+ "marbleTrack": {
+  "about": "Díl kuličkové dráhy.",
+  "example": "Zatáčka dráhy na kuchyňském stole."
+ },
+ "skadis": {
+  "about": "Deska s háčky do děrovaných stěn s otvory 5 × 15 mm, s několika druhy háčků.",
+  "example": "Držák sluchátek na děrované stěně."
+ },
+ "skadisBin": {
+  "about": "Krabička, která se věší na děrovanou stěnu.",
+  "example": "Drobné součástky po ruce."
+ },
+ "skadisCup": {
+  "about": "Kulatý nebo oválný kelímek na děrovanou stěnu.",
+  "example": "Pera a štětce nad stolem."
+ },
+ "skadisBoard": {
+  "about": "Vlastní děrovaná deska, v případě potřeby rozdělená podle tiskové podložky.",
+  "example": "Malý nástěnný panel vedle tiskárny."
+ },
+ "skadisRail": {
+  "about": "Zadní deska s klíčovými otvory, která se nasune na nástěnné kolíky v rastru 25 mm.",
+  "example": "Vlastní držák na stávající kolíkové stěně."
+ },
+ "skadisRailPeg": {
+  "about": "Nástěnný kolík s otvorem pro vrut pro Slot Back.",
+  "example": "Přišroubování dvou kolíků na prkno."
+ },
+ "skadisOpenGrid": {
+  "about": "Nástěnná deska openGrid v rastru 28 mm.",
+  "example": "Modulární stěna nad pracovním stolem."
+ },
+ "skadisOpenGridSnap": {
+  "about": "Klip, který zacvakne do buňky openGrid a nese váš držák.",
+  "example": "Držák šroubováků na openGrid."
+ },
+ "skadisOpenGridConnector": {
+  "about": "Spojuje dvě desky openGrid hranou k hraně.",
+  "example": "Rozšíření stěny o druhou desku."
+ },
+ "skadisTClip": {
+  "about": "Čtvrtotáčková pojistka do otvorů děrované stěny.",
+  "example": "Díl, který se sundá jedním pootočením."
+ },
+ "skadisTClipSeat": {
+  "about": "Lůžko ve vašem dílu, do kterého patří T-Clip.",
+  "example": "Zadní strana vlastního držáku."
+ },
+ "skadisJoiner": {
+  "about": "Deska s kolíky za spárou dvou desek.",
+  "example": "Dvě desky vedle sebe jako jedna."
+ },
+ "skadisEdgeJoiner": {
+  "about": "Spona přes vnější hranu v místě styku dvou desek, která nezabere žádný otvor.",
+  "example": "Spojení desek bez ztráty otvorů."
+ },
+ "skadisSnapPeg": {
+  "about": "Jediný kolík, který zacvakne do otvoru.",
+  "example": "Zavěšení kroužku s klíči."
+ },
+ "frenchCleat": {
+  "about": "Dvě zkosené lišty: jedna na zdi, druhá na dílu.",
+  "example": "Polička, která se sundá přímo nahoru."
+ },
+ "shelfConnector": {
+  "about": "Spojka s průřezem U, která spojuje desky do regálu.",
+  "example": "Kostkový regál z nařezaných desek."
+ },
+ "text": {
+  "about": "3D písmo, rovné, do oblouku nebo po vlastní křivce.",
+  "example": "Vystouplé jméno na víku."
+ },
+ "braille": {
+  "about": "Anglické Braillovo písmo jako vystouplé body, psané po písmenech nebo se zkratkami.",
+  "example": "Štítek na úložnou krabičku."
+ },
+ "nameTag": {
+  "about": "Štítek se jménem ve vrstvách, volitelně s očkem na kroužek.",
+  "example": "Dvoubarevná jmenovka na školní aktovku."
+ },
+ "iconTag": {
+  "about": "Štítek vytvořený z obrázku nebo symbolu, volitelně s očkem na kroužek.",
+  "example": "Přívěsek na klíče s otiskem tlapky."
+ },
+ "qrCode": {
+  "about": "QR kód jako tisknutelné těleso.",
+  "example": "Přístup k Wi-Fi pro hosty."
+ },
+ "star": {
+  "about": "Hvězda se 3 až 32 cípy.",
+  "example": "Špička na vánoční stromek."
+ },
+ "heart": {
+  "about": "Tvar srdce.",
+  "example": "Visačka na dárek."
+ },
+ "crescent": {
+  "about": "Srpek měsíce.",
+  "example": "Čelo noční lampičky."
+ },
+ "knurl": {
+  "about": "Úchopový povrch z drobných rýh.",
+  "example": "Knoflík, který se dobře točí mokrýma rukama."
+ },
+ "patties": {
+  "about": "Deska s opakujícím se vzorem, i jako šablona nebo razítko.",
+  "example": "Voštinové větrací otvory ve víku."
+ },
+ "pictureFrame": {
+  "about": "Rámeček na obraz s profilovanou lištou, místem na sklo a zadní desku a klíčovými otvory k zavěšení.",
+  "example": "Rámeček na fotku 10 × 15 cm."
+ },
+ "ruler": {
+  "about": "Měřicí nástroj, který se nikdy neexportuje.",
+  "example": "Kontrola vzdálenosti na podložce."
+ },
+ "archPart-cottage": {
+  "about": "Okna, dveře a detaily anglického venkovského domku pro modelářství.",
+  "example": "Průčelí domku v měřítku H0."
+ },
+ "archPart-brick": {
+  "about": "Díly pro cihlové a městské domy.",
+  "example": "Okna pro ulici modelového městečka."
+ },
+ "archPart-victorian": {
+  "about": "Díly pro viktoriánské budovy a stará města.",
+  "example": "Výloha na modelové kolejiště."
+ },
+ "archPart-industrial": {
+  "about": "Díly z průmyslové éry.",
+  "example": "Okna malé továrny."
+ },
+ "archPart-western": {
+  "about": "Díly pro městečko na Divokém západě.",
+  "example": "Průčelí saloonu."
+ },
+ "archPart-gothic": {
+  "about": "Gotická okna, ozdoby a chrliče.",
+  "example": "Kaple pro stolní hru."
+ },
+ "archPart-signs": {
+  "about": "Historické vývěsní štíty.",
+  "example": "Vývěsní štít hostince nade dveřmi."
+ },
+ "archPart": {
+  "about": "Klasická okna, dveře a rámy.",
+  "example": "Obyčejné okno pro jakýkoli dům."
+ },
+ "archPart-roof": {
+  "about": "Střešní díly a komíny.",
+  "example": "Dokončení modelu domu."
+ },
+ "houseRoof": {
+  "about": "Střecha se zvoleným sklonem nad půdorysem.",
+  "example": "Střecha modelového nádraží."
+ },
+ "corrugatedSheet": {
+  "about": "Vlnitý plech.",
+  "example": "Střecha kůlny na kolejišti."
+ },
+ "windowFrame": {
+  "about": "Okenní rám s příčkami.",
+  "example": "Náhradní rám okenní tabulky do modelu."
+ },
+ "cagedLadder": {
+  "about": "Žebřík s ochranným košem.",
+  "example": "Detail vodárenské věže."
+ },
+ "entryStairs": {
+  "about": "Vstupní schody s volbami zábradlí.",
+  "example": "Schody před domem."
+ },
+ "gratingPlatform": {
+  "about": "Plošina s pororoštem.",
+  "example": "Lávka na průmyslovém modelu."
+ },
+ "latticeTower": {
+  "about": "Příhradový stožár nebo věž.",
+  "example": "Rádiový stožár na kolejiště."
+ },
+ "brick-plate": {
+  "about": "Tenká destička s výstupky, která pasuje k běžným stavebnicím.",
+  "example": "Chybějící destička 2 × 4."
+ },
+ "brick-tile": {
+  "about": "Destička s hladkým vrškem.",
+  "example": "Podlaha v modelu z kostek."
+ },
+ "brick-jumper": {
+  "about": "Destička s jedním výstupkem uprostřed.",
+  "example": "Posunutí dílu o půl výstupku."
+ },
+ "brick-corner": {
+  "about": "Destička ve tvaru L.",
+  "example": "Svázání dvou stěn."
+ },
+ "brick-baseplate": {
+  "about": "Velká základna na stavění.",
+  "example": "Terén malého modelu."
+ },
+ "brick": {
+  "about": "Kostka běžného systému s výstupky v libovolné velikosti.",
+  "example": "Kostka s vlastním jménem."
+ },
+ "brick-slope": {
+  "about": "Střešní šikmina 45°.",
+  "example": "Šikmá střecha."
+ },
+ "brick-slopeFlat": {
+  "about": "Mírná šikmina.",
+  "example": "Pozvolná střecha nebo rampa."
+ },
+ "brick-slopeSteep": {
+  "about": "Strmá šikmina.",
+  "example": "Kostelní věžička."
+ },
+ "brick-slopeInverted": {
+  "about": "Šikmina, která se nahoru rozšiřuje.",
+  "example": "Převis arkýře."
+ },
+ "brick-ridge": {
+  "about": "Kostka, která uzavírá vršek střechy.",
+  "example": "Hřeben střechy."
+ },
+ "brick-round": {
+  "about": "Kulatá kostka.",
+  "example": "Sloup nebo komín."
+ },
+ "brick-roundPlate": {
+  "about": "Kulatá destička.",
+  "example": "Detail lampy nebo tlačítka."
+ },
+ "brick-cone": {
+  "about": "Kuželová kostka.",
+  "example": "Vršek věže."
+ },
+ "brick-arch": {
+  "about": "Oblouk.",
+  "example": "Brána."
+ },
+ "brick-steps": {
+  "about": "Schody v podobě kostky.",
+  "example": "Schody ke dveřím."
+ },
+ "brick-gutter": {
+  "about": "Kostka se žlábkem.",
+  "example": "Detail odvodu vody na střeše."
+ },
+ "brick-figure": {
+  "about": "Malá figurka, která stojí na výstupcích.",
+  "example": "Postavička do modelu."
+ },
+ "brick-movingFigure": {
+  "about": "Figurka s otočnou hlavou a pohyblivýma rukama.",
+  "example": "Figurka, která mává."
+ },
+ "brick-pinHole": {
+  "about": "Kostka s otvory v bocích pro kolíky a osy.",
+  "example": "Otočný kloub."
+ },
+ "brick-large": {
+  "about": "Kostka dvojnásobné velikosti pro malé ruce.",
+  "example": "Kostky pro batolata."
+ },
+ "brick-mini": {
+  "about": "Kostka poloviční velikosti.",
+  "example": "Drobný model na stůl."
+ },
+ "brick-window": {
+  "about": "Okenní rám, který se vestaví do zdi z kostek.",
+  "example": "Okno v domě."
+ },
+ "brick-windowWide": {
+  "about": "Širší okenní rám.",
+  "example": "Výloha obchodu."
+ },
+ "brick-door": {
+  "about": "Dveřní rám pro zdi z kostek.",
+  "example": "Vchodové dveře."
+ },
+ "brick-fence": {
+  "about": "Plot na výstupcích.",
+  "example": "Zahradní plot."
+ },
+ "brick-gear": {
+  "about": "Ozubené kolo se 16 zuby, které se točí na vlastní ose.",
+  "example": "Jednoduchý ozubený převod."
+ },
+ "brick-gearMedium": {
+  "about": "Ozubené kolo s 24 zuby.",
+  "example": "Stupeň převodu."
+ },
+ "brick-gearLarge": {
+  "about": "Ozubené kolo se 40 zuby.",
+  "example": "Pomalý koncový pohon."
+ },
+ "brick-wheel": {
+  "about": "Kolo pro modely z kostek.",
+  "example": "Malé auto."
+ },
+ "brick-axleHole": {
+  "about": "Destička s otvorem pro osu přímo dolů.",
+  "example": "Ložisko otočného stolu."
+ },
+ "brick-hinge": {
+  "about": "Pantová destička.",
+  "example": "Víko nebo rampa, které se otevírají."
+ },
+ "brick-hingeWide": {
+  "about": "Širší pantová destička.",
+  "example": "Velká klapka."
+ },
+ "brick-studHoles": {
+  "about": "Otvory pro výstupky vyříznuté do vašeho vlastního tvaru.",
+  "example": "Figurka, která sedí na kostkách."
+ },
+ "brick-undersideHole": {
+  "about": "Dutá spodní strana vyříznutá do vašeho vlastního tvaru.",
+  "example": "Proměna libovolného bloku v kostku."
+ },
+ "brick-looseStuds": {
+  "about": "Samostatné výstupky ke sloučení s tvarem.",
+  "example": "Výstupky na vršku modelovaného dílu."
+ }
+}

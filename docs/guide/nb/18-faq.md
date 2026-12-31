@@ -578,7 +578,7 @@ Mer: [Skjære ut et legeme av et annet](chapter:solids-and-holes#cutting-one-bod
 
 ### Finnes det en liste over alle former og innstillingene deres?
 
-Ja. [Formkatalogen (PDF, på engelsk)](https://layerling.com/downloads/layerling-shapes.pdf) viser hver form i biblioteket med alle innstillinger: startverdi, hvor langt den rekker og hva den gjør. Den lages på nytt ved hver utgivelse.
+Ja. [Formkatalogen (PDF)](https://layerling.com/downloads/layerling-shapes-nb.pdf) viser hver form i biblioteket med alle innstillinger: startverdi, hvor langt den rekker og hva den gjør. Den lages på nytt ved hver utgivelse.
 
 Mer: [Alle former på ett sted](chapter:shapes#alle-former-pa-ett-sted)
 
@@ -619,6 +619,12 @@ Mer: [Eksportere](chapter:files-and-saving#exporting)
 layerlings 3MF har ingen egne plater: Bambu Studio og OrcaSlicer leser bare platene fra en 3MF sammen med prosjektinnstillingene, og de ville ha erstattet dine egne skriver-, filament- og prosessprofiler, så eksporten utelater dem. Trykk **Arrange** (A) i slicer-programmet etter at filen er åpnet: deler som tar det meste av utskriftsplaten, havner én per plate. Eller velg {{ui:export.platesEach}} under {{ui:export.plates}} i eksporten: da får du en ZIP med én 3MF per plate, eller med {{ui:export.saveToShared}} enkeltfilene i servermappen.
 
 Mer: [Eksportere](chapter:files-and-saving#exporting)
+
+### Kan jeg designe noe som er større enn platen på skriveren min?
+
+Ja: i {{ui:workspace.title}} under {{ui:workspace.workplane}} går listen {{ui:workspace.size}} opp til 2000 × 2000 mm, og i {{ui:workspace.width}} og {{ui:workspace.length}} kan du skrive inn opptil 5000 mm. Når du vil skrive ut, lager du først en kopi med {{ui:dashboard.openCopy}} i menyen til designet på startsiden, for de neste trinnene flytter delene fra hverandre. I kopien velger du skriveren din på samme sted under {{ui:workspace.printer}}: da er hver utskriftsplate like stor som platen på skriveren. Velg en del som er for stor, og del den med {{ui:split.modeFit}} i {{ui:editor.tool.split}}. Klikk deretter, uten at noe er valgt, på {{ui:editor.tool.buildPlates}} og i linjen på {{ui:plates.arrange}}; det som ikke får plass på en plate, blir stående, og [[D]] setter ned valgte deler som henger i luften.
+
+Mer: [Utskriftsplater](chapter:view-and-workplane#utskriftsplater)
 
 ### Hvordan kommer fargene mine over i sliceren?
 

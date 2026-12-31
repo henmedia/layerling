@@ -1,0 +1,598 @@
+{
+ "box": {
+  "about": "Prostopadłościenny blok, od którego zaczyna się większość części. Może też być otwartą ramą z dwunastu prętów.",
+  "example": "Obudowa 60 × 40 × 25 mm na małą płytkę drukowaną."
+ },
+ "roundedBox": {
+  "about": "Prostopadłościan z krawędziami zaokrąglonymi od początku.",
+  "example": "Taca o miękkich krawędziach albo obudowa pilota."
+ },
+ "cylinder": {
+  "about": "Okrągła kolumna, krążek lub kołek; przy kącie poniżej 360° powstaje wycinek.",
+  "example": "Tulejka dystansowa 20 mm na wałek."
+ },
+ "shapedCylinder": {
+  "about": "Walec, którego góra i dół mogą się wybrzuszać lub wklęsać, także jako pierścień.",
+  "example": "Płytka miseczka albo przycisk w kształcie soczewki."
+ },
+ "slot": {
+  "about": "Pręt z półokrągłymi końcami, w razie potrzeby z jednym końcem węższym.",
+  "example": "Podłużny otwór pod śrubę z regulacją albo osłona paska."
+ },
+ "ellipse": {
+  "about": "Owalna kolumna lub krążek.",
+  "example": "Owalny przepust kablowy do biurka."
+ },
+ "polygon": {
+  "about": "Graniastosłup o trzech lub więcej bokach.",
+  "example": "Sześciokątny pojemnik na ołówki."
+ },
+ "wedge": {
+  "about": "Graniastosłup o przekroju trójkąta prostokątnego ze skośną ścianą.",
+  "example": "Klin pod drzwi."
+ },
+ "cove": {
+  "about": "Wklęsła listwa do wewnętrznego narożnika.",
+  "example": "Zaokrąglenie narożnika, w którym spotykają się dwie ścianki pudełka."
+ },
+ "profileBar": {
+  "about": "Belka o przekroju takim jak I, T, U, L, szyna DIN lub profil rowkowy.",
+  "example": "Kawałek szyny DIN, wokół którego projektujesz klips."
+ },
+ "sphere": {
+  "about": "Kula.",
+  "example": "Gałka albo kulka do toru kulkowego."
+ },
+ "cone": {
+  "about": "Stożek, na życzenie z płaskim wierzchołkiem.",
+  "example": "Stożkowa tulejka dystansowa albo drzewko do makiety."
+ },
+ "curvedCone": {
+  "about": "Stożek, którego ścianka wygina się do środka jak trąbka lub na zewnątrz jak kopuła.",
+  "example": "Czara małego rogu."
+ },
+ "pyramid": {
+  "about": "Ostrosłup o trzech lub więcej bokach.",
+  "example": "Dach małej wieży."
+ },
+ "trapezohedron": {
+  "about": "Bryła o ściankach w kształcie deltoidów, dwa razy liczniejszych niż jej boki.",
+  "example": "Dziesięciościenna kostka do gry."
+ },
+ "gemstone": {
+  "about": "Szlifowany kamień z fasetami.",
+  "example": "Klejnot do korony w grze planszowej."
+ },
+ "roof": {
+  "about": "Graniastosłup trójkątny leżący na płaskim boku, gotowy jako dach.",
+  "example": "Dach budki dla ptaków."
+ },
+ "round-roof": {
+  "about": "Połowa walca leżąca na płasko.",
+  "example": "Wjazd do tunelu albo pokrywa skrzynki na listy."
+ },
+ "half-sphere": {
+  "about": "Kopuła o płaskiej podstawie.",
+  "example": "Gumowa nóżka albo kapturek lampy."
+ },
+ "paraboloid": {
+  "about": "Kopuła zwężająca się ku zaokrąglonemu czubkowi.",
+  "example": "Stożek nosowy rakiety."
+ },
+ "head": {
+  "about": "Gładka forma głowy lub kasku bez twarzy.",
+  "example": "Podstawa kasku do cosplayu."
+ },
+ "egg": {
+  "about": "Całe jajko albo dwie puste połówki zamykające się nad niespodzianką.",
+  "example": "Skręcane jajko wielkanocne."
+ },
+ "torus": {
+  "about": "Pierścień o okrągłym przekroju.",
+  "example": "Imitacja O-ringu albo obrączka na serwetkę."
+ },
+ "sector": {
+  "about": "Wycinek krążka.",
+  "example": "Prowadnica w kształcie kawałka tortu albo półfabrykat kątomierza."
+ },
+ "arrow": {
+  "about": "Płaska strzałka, prosta lub zakrzywiona.",
+  "example": "Znak kierunku na pokrywce."
+ },
+ "loft": {
+  "about": "Płynne przejście od jednego zarysu do drugiego, pełne lub puste.",
+  "example": "Przejściówka z kwadratu na koło do węża odkurzacza."
+ },
+ "tube": {
+  "about": "Prosta rura lub tuleja, okrągła lub kanciasta.",
+  "example": "Tuleja 25 mm na pręt."
+ },
+ "bentTube": {
+  "about": "Rura z prostych odcinków połączonych łukami.",
+  "example": "Hak albo prowadnica kabla."
+ },
+ "pipeFitting": {
+  "about": "Kolanko, złączka, trójnik T lub Y z kielichami lub króćcami na końcach.",
+  "example": "Łączenie dwóch węży odciągu pyłu."
+ },
+ "vase": {
+  "about": "Wazon z własną formą korpusu, wzorem, dnem i nóżkami.",
+  "example": "Spiralny wazon drukowany w trybie wazy."
+ },
+ "planter": {
+  "about": "Wazon ustawiony jako doniczka.",
+  "example": "Doniczka z podstawką na parapet."
+ },
+ "lampshade": {
+  "about": "Wazon ustawiony jako abażur.",
+  "example": "Wzorzysty klosz na żarówkę LED."
+ },
+ "counterbore": {
+  "about": "Otwór z płaskim zagłębieniem na łeb śruby.",
+  "example": "Schowanie śruby imbusowej M4 w pokrywie."
+ },
+ "countersink": {
+  "about": "Otwór ze stożkowym zagłębieniem na śrubę z łbem stożkowym.",
+  "example": "Przykręcenie wspornika do ściany śrubami licującymi."
+ },
+ "teardrop": {
+  "about": "Poziomy otwór ze szpiczastą górą, który drukuje się bez podpór.",
+  "example": "Otwór na pręt przez bok części."
+ },
+ "port": {
+  "about": "Wycięcie na gniazda USB, HDMI, DisplayPort lub sieciowe.",
+  "example": "Otwór USB-C w obudowie."
+ },
+ "keyhole": {
+  "about": "Szczelina, na której część wisi na łbie wkręta.",
+  "example": "Zawieszenie półki na dwóch wkrętach."
+ },
+ "threadInsert": {
+  "about": "Narzędzie, które wycina w zaznaczonej bryle otwór na wtapianą wkładkę gwintowaną. Nie wstawia się go jako kształtu.",
+  "example": "Wkładki M3 w pokrywie, którą często otwierasz."
+ },
+ "magnetPocket": {
+  "about": "Narzędzie, które wycina w zaznaczonej bryle gniazdo na magnes. Nie wstawia się go jako kształtu.",
+  "example": "Osłona na magnesy, bez śrub."
+ },
+ "drillJig": {
+  "about": "Narzędzie, które z miejsc lub otworów na zaznaczonej bryle robi płytkę z otworami prowadzącymi. Nie wstawia się go jako kształtu.",
+  "example": "Wiercenie w desce otworów pod drukowany uchwyt."
+ },
+ "thread": {
+  "about": "Pręt gwintowany, śruba, nakrętka lub otwór z gwintem.",
+  "example": "Gałka M8 i pasujący otwór gwintowany."
+ },
+ "washer": {
+  "about": "Podkładka według ISO 7089.",
+  "example": "Drukowana podkładka rozkładająca docisk śruby."
+ },
+ "finishingWasher": {
+  "about": "Miseczkowa podkładka pod śrubę z łbem stożkowym.",
+  "example": "Estetyczny łeb śruby na widocznym panelu."
+ },
+ "turningKnob": {
+  "about": "Uchwyt na kupioną śrubę, nakrętkę, wkładkę lub wałek.",
+  "example": "Pokrętło skrzydełkowe na śrubę M6."
+ },
+ "hinge": {
+  "about": "Zawias drukowany w jednym kawałku albo w dwóch połówkach do zdejmowania, zatrzaskiwania lub łączenia własnym trzpieniem.",
+  "example": "Pokrywka małego pudełka."
+ },
+ "foldingHandle": {
+  "about": "Uchwyt do przenoszenia składany na płasko, drukowany w jednym kawałku.",
+  "example": "Uchwyt do walizki na narzędzia."
+ },
+ "dovetail": {
+  "about": "Przesuwne połączenie z czopa w kształcie jaskółczego ogona i jego rowka.",
+  "example": "Łączenie dwóch połówek długiej części."
+ },
+ "pipeClamp": {
+  "about": "Obejma mocująca rurę lub pręt do powierzchni.",
+  "example": "Mocowanie rury 22 mm do ściany."
+ },
+ "screwBoss": {
+  "about": "Słupek na wkręt lub wtapianą wkładkę gwintowaną.",
+  "example": "Narożne słupki wewnątrz obudowy."
+ },
+ "snapFit": {
+  "about": "Sprężysty haczyk z zaczepem.",
+  "example": "Pokrywka, która zatrzaskuje się bez śrub."
+ },
+ "latch": {
+  "about": "Klips zatrzaskiwany na dwóch kołkach, jednym na pudełku i jednym na pokrywce.",
+  "example": "Zamykanie pudełka do przechowywania."
+ },
+ "rib": {
+  "about": "Żebro usztywniające lub zastrzał.",
+  "example": "Wzmocnienie narożnika wspornika półki."
+ },
+ "panelScale": {
+  "about": "Kreski i liczby na panel przedni urządzenia elektronicznego.",
+  "example": "Skala wokół potencjometru."
+ },
+ "spring": {
+  "about": "Sprężyna śrubowa lub płaska.",
+  "example": "Sprężyna powrotna drukowanego przycisku."
+ },
+ "gear": {
+  "about": "Koła zębate walcowe, śrubowe, stożkowe, wewnętrzne, ślimakowe i zapadkowe oraz listwy zębate.",
+  "example": "Dwa koła o module 2 do małego napędu na korbkę."
+ },
+ "wormGearSet": {
+  "about": "Ślimak i ślimacznica jako dopasowana para.",
+  "example": "Wolny, samohamowny napęd talerza obrotowego."
+ },
+ "hirth": {
+  "about": "Zębata tarcza, która blokuje się z odwróconą kopią pod stałymi kątami.",
+  "example": "Regulowany przegub do stojaka na telefon."
+ },
+ "pulley": {
+  "about": "Koło pasowe do paska zębatego, domyślnie GT2; do wyboru paski HTD, T5 i AT5, paski klinowe i linki.",
+  "example": "Koło pasowe na silniku plotera."
+ },
+ "ropePulley": {
+  "about": "Krążek na linę lub sznurek, opcjonalnie z gniazdem łożyska.",
+  "example": "Krążek na sznurek do zasłon."
+ },
+ "bearing": {
+  "about": "Łożysko ślizgowe w rozmiarach popularnych łożysk kulkowych: dwa pierścienie bez kulek, drukowane w jednym kawałku, obracające się w sobie.",
+  "example": "Drukowane łożysko 608 do obracania szpuli na pręcie 8 mm."
+ },
+ "stepperMotor": {
+  "about": "Silnik NEMA 17 w rzeczywistym rozmiarze.",
+  "example": "Budowa mocowania silnika w drukarce."
+ },
+ "linearRail": {
+  "about": "Szyna MGN9 lub MGN12 z wózkiem, w rzeczywistym rozmiarze.",
+  "example": "Rozplanowanie małej osi CNC."
+ },
+ "gridfinity": {
+  "about": "Pojemniki, płyty bazowe i tacki w siatce Gridfinity 42 mm.",
+  "example": "Szuflada pojemników na śrubki."
+ },
+ "toolInsert": {
+  "about": "Taca z wnękami obrysowanymi wokół Twoich narzędzi, na bazie Gridfinity lub zwykłego pudełka.",
+  "example": "Wkład do szuflady na szczypce i wkrętaki."
+ },
+ "sbcBoard": {
+  "about": "Komputer jednopłytkowy w rzeczywistym rozmiarze.",
+  "example": "Projektowanie obudowy Raspberry Pi."
+ },
+ "fan": {
+  "about": "Wentylator osiowy lub dmuchawa promieniowa, z otworami, które mogą przechodzić przez ściankę.",
+  "example": "Otwór na wentylator w obudowie."
+ },
+ "vesaPlate75": {
+  "about": "Płytka montażowa VESA.",
+  "example": "Mocowanie mini PC za monitorem."
+ },
+ "energyChain": {
+  "about": "Prowadnik kablowy drukowany w jednym kawałku, zwinięty w spiralę.",
+  "example": "Prowadzenie przewodów ruchomej głowicy drukującej."
+ },
+ "marbleTrack": {
+  "about": "Odcinek toru kulkowego.",
+  "example": "Zakręt toru na kuchennym stole."
+ },
+ "skadis": {
+  "about": "Płytka z hakami na tablice perforowane ze szczelinami 5 × 15 mm, z kilkoma rodzajami haków.",
+  "example": "Uchwyt na słuchawki na tablicy perforowanej."
+ },
+ "skadisBin": {
+  "about": "Pudełko wieszane na tablicy perforowanej.",
+  "example": "Drobne części pod ręką."
+ },
+ "skadisCup": {
+  "about": "Okrągły lub owalny kubek na tablicę perforowaną.",
+  "example": "Długopisy i pędzle nad biurkiem."
+ },
+ "skadisBoard": {
+  "about": "Własna tablica perforowana, w razie potrzeby podzielona pod rozmiar stołu.",
+  "example": "Mały panel ścienny obok drukarki."
+ },
+ "skadisRail": {
+  "about": "Tylna płytka z otworami dziurkowymi, nasuwana na kołki ścienne w siatce 25 mm.",
+  "example": "Własny uchwyt na istniejącej ścianie z kołkami."
+ },
+ "skadisRailPeg": {
+  "about": "Kołek ścienny z otworem na wkręt do Slot Back.",
+  "example": "Przykręcenie dwóch kołków do deski."
+ },
+ "skadisOpenGrid": {
+  "about": "Płytka ścienna openGrid w siatce 28 mm.",
+  "example": "Modułowa ściana nad stołem warsztatowym."
+ },
+ "skadisOpenGridSnap": {
+  "about": "Klips zatrzaskiwany w komórce openGrid, który trzyma Twój uchwyt.",
+  "example": "Uchwyt na wkrętaki na openGrid."
+ },
+ "skadisOpenGridConnector": {
+  "about": "Łączy dwie płyty openGrid brzeg do brzegu.",
+  "example": "Powiększenie ściany o drugą płytkę."
+ },
+ "skadisTClip": {
+  "about": "Zamek ćwierćobrotowy do szczelin tablicy perforowanej.",
+  "example": "Część, którą zdejmuje się jednym przekręceniem."
+ },
+ "skadisTClipSeat": {
+  "about": "Gniazdo w Twojej części, które przyjmuje T-Clip.",
+  "example": "Tył własnego uchwytu."
+ },
+ "skadisJoiner": {
+  "about": "Płytka z kołkami za stykiem dwóch tablic.",
+  "example": "Dwie tablice obok siebie jak jedna."
+ },
+ "skadisEdgeJoiner": {
+  "about": "Klips na zewnętrzną krawędź w miejscu styku dwóch tablic, niezajmujący żadnej szczeliny.",
+  "example": "Łączenie tablic bez utraty szczelin."
+ },
+ "skadisSnapPeg": {
+  "about": "Pojedynczy kołek zatrzaskiwany w szczelinie.",
+  "example": "Wieszanie kółka z kluczami."
+ },
+ "frenchCleat": {
+  "about": "Dwie skośne listwy: jedna na ścianie, druga na części.",
+  "example": "Półka, którą zdejmuje się prosto w górę."
+ },
+ "shelfConnector": {
+  "about": "Łącznik o przekroju U, który składa płyty w regał.",
+  "example": "Regał z kostek z przyciętych płyt."
+ },
+ "text": {
+  "about": "Napisy 3D: proste, po łuku lub wzdłuż własnej krzywej.",
+  "example": "Wypukłe imię na pokrywce."
+ },
+ "braille": {
+  "about": "Angielski alfabet Braille'a jako wypukłe punkty, zapisany literami lub ze skrótami.",
+  "example": "Etykieta na pudełko do przechowywania."
+ },
+ "nameTag": {
+  "about": "Plakietka z imieniem w warstwach, opcjonalnie z oczkiem na kółko.",
+  "example": "Dwukolorowa plakietka z imieniem na plecak szkolny."
+ },
+ "iconTag": {
+  "about": "Plakietka z obrazka lub symbolu, opcjonalnie z oczkiem na kółko.",
+  "example": "Breloczek z odciskiem łapy."
+ },
+ "qrCode": {
+  "about": "Kod QR jako bryła do druku.",
+  "example": "Dostęp do Wi-Fi dla gości."
+ },
+ "star": {
+  "about": "Gwiazda o 3 do 32 ramionach.",
+  "example": "Czubek na choinkę."
+ },
+ "heart": {
+  "about": "Kształt serca.",
+  "example": "Zawieszka do prezentu."
+ },
+ "crescent": {
+  "about": "Półksiężyc.",
+  "example": "Front lampki nocnej."
+ },
+ "knurl": {
+  "about": "Powierzchnia chwytna z drobnych rowków.",
+  "example": "Pokrętło, które łatwo obrócić mokrymi rękami."
+ },
+ "patties": {
+  "about": "Płytka z powtarzającym się wzorem, także jako szablon lub stempel.",
+  "example": "Otwory wentylacyjne w plaster miodu w pokrywce."
+ },
+ "pictureFrame": {
+  "about": "Ramka na zdjęcie z profilowaną listwą, miejscem na szybę i tył oraz otworami do zawieszenia.",
+  "example": "Ramka na zdjęcie 10 × 15 cm."
+ },
+ "ruler": {
+  "about": "Narzędzie pomiarowe, którego nigdy się nie eksportuje.",
+  "example": "Sprawdzanie odległości na płycie."
+ },
+ "archPart-cottage": {
+  "about": "Okna, drzwi i detale angielskiego domku wiejskiego do modelarstwa.",
+  "example": "Front domku w skali H0."
+ },
+ "archPart-brick": {
+  "about": "Elementy do domów z cegły i kamienic.",
+  "example": "Okna do ulicy w modelowym miasteczku."
+ },
+ "archPart-victorian": {
+  "about": "Elementy do budynków wiktoriańskich i starówek.",
+  "example": "Witryna sklepowa na makietę kolejową."
+ },
+ "archPart-industrial": {
+  "about": "Elementy z epoki przemysłowej.",
+  "example": "Okna małej fabryki."
+ },
+ "archPart-western": {
+  "about": "Elementy miasteczka z Dzikiego Zachodu.",
+  "example": "Front saloonu."
+ },
+ "archPart-gothic": {
+  "about": "Gotyckie okna, ornamenty i gargulce.",
+  "example": "Kaplica do gry bitewnej."
+ },
+ "archPart-signs": {
+  "about": "Zabytkowe szyldy.",
+  "example": "Szyld gospody nad drzwiami."
+ },
+ "archPart": {
+  "about": "Klasyczne okna, drzwi i ramy.",
+  "example": "Zwykłe okno do dowolnego domu."
+ },
+ "archPart-roof": {
+  "about": "Elementy dachu i kominy.",
+  "example": "Wykończenie modelu domu."
+ },
+ "houseRoof": {
+  "about": "Dach o wybranym nachyleniu nad rzutem poziomym.",
+  "example": "Dach modelu dworca."
+ },
+ "corrugatedSheet": {
+  "about": "Blacha falista.",
+  "example": "Dach szopy na makiecie."
+ },
+ "windowFrame": {
+  "about": "Rama okienna ze szprosami.",
+  "example": "Zastępcza rama szyby do modelu."
+ },
+ "cagedLadder": {
+  "about": "Drabina z koszem ochronnym.",
+  "example": "Detal wieży ciśnień."
+ },
+ "entryStairs": {
+  "about": "Schody wejściowe z opcjami poręczy.",
+  "example": "Stopnie przed domem."
+ },
+ "gratingPlatform": {
+  "about": "Podest z kratą.",
+  "example": "Pomost na modelu przemysłowym."
+ },
+ "latticeTower": {
+  "about": "Maszt lub wieża kratowa.",
+  "example": "Maszt radiowy na makietę."
+ },
+ "brick-plate": {
+  "about": "Cienka płytka z wypustkami, pasująca do popularnych systemów klocków.",
+  "example": "Brakująca płytka 2 × 4."
+ },
+ "brick-tile": {
+  "about": "Płytka o gładkim wierzchu.",
+  "example": "Podłoga w modelu z klocków."
+ },
+ "brick-jumper": {
+  "about": "Płytka z jedną wypustką pośrodku.",
+  "example": "Przesunięcie elementu o pół wypustki."
+ },
+ "brick-corner": {
+  "about": "Płytka w kształcie litery L.",
+  "example": "Związanie ze sobą dwóch ścian."
+ },
+ "brick-baseplate": {
+  "about": "Duża podstawa do budowania.",
+  "example": "Grunt małego modelu."
+ },
+ "brick": {
+  "about": "Klocek popularnego systemu z wypustkami w dowolnym rozmiarze.",
+  "example": "Klocek z własnym imieniem."
+ },
+ "brick-slope": {
+  "about": "Skos dachowy 45°.",
+  "example": "Dach spadzisty."
+ },
+ "brick-slopeFlat": {
+  "about": "Płaski skos.",
+  "example": "Łagodny dach albo rampa."
+ },
+ "brick-slopeSteep": {
+  "about": "Stromy skos.",
+  "example": "Iglica kościoła."
+ },
+ "brick-slopeInverted": {
+  "about": "Skos rozszerzający się ku górze.",
+  "example": "Nawis wykusza."
+ },
+ "brick-ridge": {
+  "about": "Klocek zamykający szczyt dachu.",
+  "example": "Kalenica dachu."
+ },
+ "brick-round": {
+  "about": "Okrągły klocek.",
+  "example": "Kolumna albo komin."
+ },
+ "brick-roundPlate": {
+  "about": "Okrągła płytka.",
+  "example": "Detal lampy lub przycisku."
+ },
+ "brick-cone": {
+  "about": "Klocek stożkowy.",
+  "example": "Szczyt wieży."
+ },
+ "brick-arch": {
+  "about": "Łuk.",
+  "example": "Brama."
+ },
+ "brick-steps": {
+  "about": "Schody w formie klocka.",
+  "example": "Schody do drzwi."
+ },
+ "brick-gutter": {
+  "about": "Klocek z rynienką.",
+  "example": "Odpływ wody na dachu."
+ },
+ "brick-figure": {
+  "about": "Mała figurka stojąca na wypustkach.",
+  "example": "Postać do modelu."
+ },
+ "brick-movingFigure": {
+  "about": "Figurka z obracaną głową i ruchomymi rękami.",
+  "example": "Figurka, która macha."
+ },
+ "brick-pinHole": {
+  "about": "Klocek z otworami w bokach na kołki i osie.",
+  "example": "Przegub obrotowy."
+ },
+ "brick-large": {
+  "about": "Klocek o podwójnym rozmiarze dla małych rączek.",
+  "example": "Klocki dla maluchów."
+ },
+ "brick-mini": {
+  "about": "Klocek o połówkowym rozmiarze.",
+  "example": "Maleńki model na biurko."
+ },
+ "brick-window": {
+  "about": "Rama okienna do wbudowania w ścianę z klocków.",
+  "example": "Okno w domu."
+ },
+ "brick-windowWide": {
+  "about": "Szersza rama okienna.",
+  "example": "Witryna sklepowa."
+ },
+ "brick-door": {
+  "about": "Rama drzwiowa do ścian z klocków.",
+  "example": "Drzwi wejściowe."
+ },
+ "brick-fence": {
+  "about": "Płot na wypustkach.",
+  "example": "Płot ogrodowy."
+ },
+ "brick-gear": {
+  "about": "Koło zębate o 16 zębach obracające się na własnej osi.",
+  "example": "Prosta przekładnia zębata."
+ },
+ "brick-gearMedium": {
+  "about": "Koło zębate o 24 zębach.",
+  "example": "Stopień przełożenia."
+ },
+ "brick-gearLarge": {
+  "about": "Koło zębate o 40 zębach.",
+  "example": "Wolny napęd końcowy."
+ },
+ "brick-wheel": {
+  "about": "Koło do modeli z klocków.",
+  "example": "Mały samochód."
+ },
+ "brick-axleHole": {
+  "about": "Płytka z pionowym otworem na oś.",
+  "example": "Łożysko obrotnicy."
+ },
+ "brick-hinge": {
+  "about": "Płytka zawiasowa.",
+  "example": "Otwierana pokrywa lub rampa."
+ },
+ "brick-hingeWide": {
+  "about": "Szersza płytka zawiasowa.",
+  "example": "Duża klapa."
+ },
+ "brick-studHoles": {
+  "about": "Otwory na wypustki wycinane w Twoim własnym kształcie.",
+  "example": "Figurka, która siedzi na klockach."
+ },
+ "brick-undersideHole": {
+  "about": "Pusty spód wycinany w Twoim własnym kształcie.",
+  "example": "Zamiana dowolnego bloku na klocek."
+ },
+ "brick-looseStuds": {
+  "about": "Same wypustki do zgrupowania z kształtem.",
+  "example": "Wypustki na wierzchu rzeźbionej części."
+ }
+}

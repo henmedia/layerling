@@ -578,7 +578,7 @@ Lagi: [Memotong satu jasad keluar daripada jasad lain](chapter:solids-and-holes#
 
 ### Adakah senarai semua bentuk dan tetapannya?
 
-Ya. [Katalog bentuk (PDF, bahasa Inggeris)](https://layerling.com/downloads/layerling-shapes.pdf) menyenaraikan setiap bentuk dalam pustaka dengan semua tetapan: nilai permulaan, julat dan fungsinya. Ia dibuat semula pada setiap keluaran.
+Ya. [Katalog bentuk (PDF)](https://layerling.com/downloads/layerling-shapes-ms.pdf) menyenaraikan setiap bentuk dalam pustaka dengan semua tetapan: nilai permulaan, julat dan fungsinya. Ia dibuat semula pada setiap keluaran.
 
 Lagi: [Semua bentuk sepintas lalu](chapter:shapes#semua-bentuk-sepintas-lalu)
 
@@ -619,6 +619,12 @@ Lagi: [Mengeksport](chapter:files-and-saving#exporting)
 3MF layerling tidak membawa plat sendiri: Bambu Studio dan OrcaSlicer hanya membaca plat daripada 3MF bersama tetapan projeknya, dan tetapan itu akan menggantikan profil pencetak, filamen dan proses anda sendiri, jadi eksport meninggalkannya. Selepas fail dibuka, tekan **Arrange** (A) dalam slicer: bahagian yang memenuhi hampir seluruh katil diletakkan satu pada setiap plat. Atau pilih {{ui:export.platesEach}} di bawah {{ui:export.plates}} semasa eksport: anda mendapat ZIP dengan satu 3MF bagi setiap plat, atau dengan {{ui:export.saveToShared}} fail-fail berasingan di dalam folder pelayan.
 
 Lagi: [Mengeksport](chapter:files-and-saving#exporting)
+
+### Bolehkah saya mereka bentuk sesuatu yang lebih besar daripada plat pencetak saya?
+
+Ya: dalam {{ui:workspace.title}} di bawah {{ui:workspace.workplane}}, senarai {{ui:workspace.size}} mencapai 2000 × 2000 mm, dan {{ui:workspace.width}} serta {{ui:workspace.length}} masing-masing menerima sehingga 5000 mm. Untuk mencetak, buat salinan dahulu dengan {{ui:dashboard.openCopy}} dalam menu reka bentuk di halaman mula, kerana langkah seterusnya menjauhkan bahagian-bahagian itu antara satu sama lain. Dalam salinan itu, pilih pencetak anda di tempat yang sama di bawah {{ui:workspace.printer}}: setiap plat binaan kemudian sama besar dengan plat pencetak anda. Pilih bahagian yang terlalu besar dan potong dengan {{ui:split.modeFit}} dalam {{ui:editor.tool.split}}. Kemudian, tanpa memilih apa-apa, klik {{ui:editor.tool.buildPlates}} dan pada bar klik {{ui:plates.arrange}}; apa yang tidak muat pada satu plat kekal di tempatnya, dan [[D]] menurunkan bahagian terpilih yang tergantung di udara.
+
+Lagi: [Plat binaan](chapter:view-and-workplane#plat-binaan)
 
 ### Bagaimanakah warna saya masuk ke dalam slicer?
 

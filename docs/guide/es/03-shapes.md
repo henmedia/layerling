@@ -60,7 +60,7 @@ El {{ui:shape.polygon}} tiene el control deslizante {{ui:prop.cornerFillet}} deb
 
 Todas las formas de la biblioteca en sus secciones, cada una con su imagen y su nombre. El botón sobre la lista imprime este resumen por separado o lo guarda como PDF; en la impresión hay una línea debajo de cada forma para tus propias notas.
 
-Todas las formas con cada ajuste, su intervalo y su efecto están también en el [catálogo de formas (PDF, en inglés)](https://layerling.com/downloads/layerling-shapes.pdf).
+Todas las formas con cada ajuste, su intervalo y su efecto están también en el [catálogo de formas (PDF)](https://layerling.com/downloads/layerling-shapes-es.pdf).
 
 {{shape-sheet}}
 

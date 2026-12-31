@@ -168,6 +168,7 @@ AI:n arbetar med samma funktioner som du, via samma väg som din användning i r
 | `layerling_show_overhangs` | slår på eller av överhängsskrafferingen, ställer in vinkeln och anger för varje kropp den yta som skulle behöva stöd |
 | `layerling_estimate_print` | beräknar volym, vikt och filament för markeringen eller hela designen: för en massiv kropp, och som en grov uppskattning med väggar och fyllning som exportfönstret |
 | `layerling_check_clearance` | kontrollerar före utskrift vilka delar som överlappar, nuddar varandra eller kommer närmare än ett minsta mellanrum (Kontrollera spelrum), även de lösa delarna i ett och samma objekt, och hur mycket plats ett stängt lock har i sidled |
+| `layerling_fit_piece` | skär ut stället där två delar går in i varandra ur båda, som två små bitar att skriva ut först (Skapa provbit) |
 | `layerling_printer_play` | läser av, ställer in eller rensar skrivarens spel ({{ui:workspace.printerPlay}} i inställningarna) och placerar passningstestet som mäter upp det |
 | `layerling_brick_fit_test` | {{ui:library.section.bricks}}: {{ui:workspace.fitTestMake}} |
 | `layerling_pipe_test_rings` | {{ui:shape.pipeFitting}}: {{ui:pipeFitting.testRings}} |
@@ -198,7 +199,7 @@ AI:n arbetar med samma funktioner som du, via samma väg som din användning i r
 | `layerling_delete_custom_shape` | tar bort en egen form; redan infogade kroppar stannar kvar |
 | `layerling_show_workplane` | döljer och visar plattan med dess rutnät, till exempel för en bild av undersidan (endast vyn) |
 | `layerling_focus_mode` | slår på och av fokusläge: döljer rubrikraden och sidfoten för mer plats (endast redigerarens ram) |
-| `layerling_view_mode` | slår på och av förhandsvisningen (fält och paneler borta, arbetsytan blir kvar) eller presentationen (bara modellen, helskärm); sparar ett varv som video eller animerad GIF; ger presentationen en egen bakgrund; visar en text bredvid modellen |
+| `layerling_view_mode` | slår på och av förhandsvisningen (fält och paneler borta, arbetsytan blir kvar) eller presentationen (bara modellen, helskärm); sparar ett varv som video eller animerad GIF; ger presentationen en egen bakgrund; visar en text bredvid modellen; drar isär delarna som i en sprängskiss |
 | `layerling_detail_level` | läser eller ställer in detaljnivån för redigeraren eller skissen: hur många hjälpmedel som ritas runt modellen (endast vyn) |
 | `layerling_set_section_view` | skär upp vyn längs ett plan för att titta inuti (endast vyn, ingenting skärs isär) |
 | `layerling_measurements` | visar eller döljer måttbandets mätningar och listar dem med sina längder, döljer eller visar måtten runt markeringen som [[Q]], och skriver in en längd för en av dem, vilket flyttar kroppen i dess ände precis som ett klick på dess siffra |

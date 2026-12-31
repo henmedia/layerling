@@ -1,0 +1,598 @@
+{
+ "box": {
+  "about": "Blok segi empat tepat, permulaan bagi kebanyakan bahagian. Ia juga boleh menjadi rangka terbuka daripada dua belas batang.",
+  "example": "Perumah 60 × 40 × 25 mm untuk papan litar kecil."
+ },
+ "roundedBox": {
+  "about": "Kotak yang tepinya sudah dibulatkan sejak awal.",
+  "example": "Dulang bertepi lembut atau sarung alat kawalan jauh."
+ },
+ "cylinder": {
+  "about": "Tiang, cakera atau pasak bulat; kurang daripada 360° memotong satu hirisan daripadanya.",
+  "example": "Penjarak 20 mm untuk aci."
+ },
+ "shapedCylinder": {
+  "about": "Silinder yang bahagian atas dan bawahnya boleh membonjol atau melengkung ke dalam, juga sebagai cincin.",
+  "example": "Piring cetek atau butang berbentuk kanta."
+ },
+ "slot": {
+  "about": "Batang dengan hujung separuh bulat, satu hujung lebih sempit jika mahu.",
+  "example": "Lubang panjang untuk skru boleh laras, atau pelindung tali sawat."
+ },
+ "ellipse": {
+  "about": "Tiang atau cakera bujur.",
+  "example": "Grommet kabel bujur untuk meja."
+ },
+ "polygon": {
+  "about": "Prisma dengan tiga sisi atau lebih.",
+  "example": "Bekas pensel heksagon."
+ },
+ "wedge": {
+  "about": "Prisma segi tiga tepat dengan muka condong.",
+  "example": "Penahan pintu."
+ },
+ "cove": {
+  "about": "Jalur melengkung berongga untuk sudut dalam.",
+  "example": "Membulatkan sudut tempat dua dinding kotak bertemu."
+ },
+ "profileBar": {
+  "about": "Rasuk dengan keratan rentas seperti I, T, U, L, DIN rail atau ekstrusi beralur.",
+  "example": "Sekeping DIN rail untuk mereka bentuk klip di sekelilingnya."
+ },
+ "sphere": {
+  "about": "Sebiji bola.",
+  "example": "Tombol, atau bola untuk landasan guli."
+ },
+ "cone": {
+  "about": "Kon, dengan puncak rata jika anda tetapkan.",
+  "example": "Penjarak berbentuk corong atau pokok untuk model."
+ },
+ "curvedCone": {
+  "about": "Kon yang sisinya melengkung ke dalam seperti trompet atau ke luar seperti kubah.",
+  "example": "Corong bunyi sebuah hon kecil."
+ },
+ "pyramid": {
+  "about": "Piramid dengan tiga sisi atau lebih.",
+  "example": "Bumbung untuk menara kecil."
+ },
+ "trapezohedron": {
+  "about": "Jasad dengan muka berbentuk layang-layang, dua kali ganda bilangan sisinya.",
+  "example": "Dadu sepuluh muka."
+ },
+ "gemstone": {
+  "about": "Batu yang dipotong dengan faset.",
+  "example": "Permata untuk mahkota dalam permainan papan."
+ },
+ "roof": {
+  "about": "Prisma tiga sisi yang baring pada satu sisi rata, sedia sebagai bumbung.",
+  "example": "Bumbung rumah burung."
+ },
+ "round-roof": {
+  "about": "Separuh silinder yang baring rata.",
+  "example": "Pintu masuk terowong atau penutup peti surat."
+ },
+ "half-sphere": {
+  "about": "Kubah dengan tapak rata.",
+  "example": "Bentuk kaki getah atau tudung lampu."
+ },
+ "paraboloid": {
+  "about": "Kubah yang menirus ke hujung yang bulat.",
+  "example": "Kon hidung untuk roket."
+ },
+ "head": {
+  "about": "Bentuk asas kepala atau topi keledar yang licin tanpa muka.",
+  "example": "Asas untuk topi keledar cosplay."
+ },
+ "egg": {
+  "about": "Sebiji telur penuh, atau dua belahan berongga yang menutup satu kejutan.",
+  "example": "Telur Paskah yang diskru bersama."
+ },
+ "torus": {
+  "about": "Cincin dengan keratan rentas bulat.",
+  "example": "Rupa O-ring atau gelang napkin."
+ },
+ "sector": {
+  "about": "Hirisan cakera.",
+  "example": "Pemandu berbentuk hirisan pai atau asas jangka sudut."
+ },
+ "arrow": {
+  "about": "Anak panah rata, lurus atau melengkung.",
+  "example": "Penunjuk arah pada penutup."
+ },
+ "loft": {
+  "about": "Peralihan licin dari satu garis luar ke garis luar yang lain, pejal atau berongga.",
+  "example": "Penyesuai segi empat ke bulat untuk hos pembersih hampagas."
+ },
+ "tube": {
+  "about": "Paip atau sesarung lurus, bulat atau bersudut.",
+  "example": "Sesarung 25 mm di sekeliling batang."
+ },
+ "bentTube": {
+  "about": "Paip yang terdiri daripada bahagian lurus dengan bengkokan di antaranya.",
+  "example": "Cangkuk atau pemandu kabel."
+ },
+ "pipeFitting": {
+  "about": "Siku, gandingan, tee atau wye, dengan soket atau muncung pada hujungnya.",
+  "example": "Menyambung dua hos pengumpul habuk."
+ },
+ "vase": {
+  "about": "Pasu dengan bentuk badan, corak, lantai dan kakinya sendiri.",
+  "example": "Pasu lingkaran yang dicetak dalam mod pasu."
+ },
+ "planter": {
+  "about": "Pasu yang disediakan sebagai pasu tanaman.",
+  "example": "Pasu dengan piring untuk ambang tingkap."
+ },
+ "lampshade": {
+  "about": "Pasu yang disediakan sebagai terendak lampu.",
+  "example": "Terendak bercorak untuk mentol LED."
+ },
+ "counterbore": {
+  "about": "Lubang dengan ceruk rata untuk kepala skru.",
+  "example": "Membenamkan skru kepala soket M4 ke dalam penutup."
+ },
+ "countersink": {
+  "about": "Lubang dengan ceruk kon untuk skru kepala rata.",
+  "example": "Memasang pendakap pada dinding dengan skru yang rata dengan permukaan."
+ },
+ "teardrop": {
+  "about": "Lubang mendatar dengan puncak tajam yang boleh dicetak tanpa sokongan.",
+  "example": "Lubang batang menembusi sisi sesuatu bahagian."
+ },
+ "port": {
+  "about": "Potongan untuk soket USB, HDMI, DisplayPort atau rangkaian.",
+  "example": "Bukaan USB-C pada perumah."
+ },
+ "keyhole": {
+  "about": "Alur yang menggantung sesuatu bahagian pada kepala skru.",
+  "example": "Menggantung rak pada dua skru."
+ },
+ "threadInsert": {
+  "about": "Alat yang memotong lubang untuk sisipan heat-set ke dalam jasad yang dipilih. Ia tidak diletakkan sebagai bentuk.",
+  "example": "Sisipan M3 untuk penutup yang kerap anda buka."
+ },
+ "magnetPocket": {
+  "about": "Alat yang memotong poket magnet ke dalam jasad yang dipilih. Ia tidak diletakkan sebagai bentuk.",
+  "example": "Penutup magnet tanpa skru."
+ },
+ "drillJig": {
+  "about": "Alat yang membuat plat dengan lubang pandu daripada lokasi atau lubang pada jasad yang dipilih. Ia tidak diletakkan sebagai bentuk.",
+  "example": "Menggerudi lubang untuk pendakap bercetak pada papan."
+ },
+ "thread": {
+  "about": "Batang berulir, skru, nat atau lubang berulir.",
+  "example": "Tombol M8 dan lubang berulir yang sepadan."
+ },
+ "washer": {
+  "about": "Sesendal mengikut ISO 7089.",
+  "example": "Sesendal bercetak untuk mengagihkan beban skru."
+ },
+ "finishingWasher": {
+  "about": "Sesendal cawan di bawah skru countersunk.",
+  "example": "Kepala skru yang kemas pada panel yang kelihatan."
+ },
+ "turningKnob": {
+  "about": "Pemegang untuk skru, nat, sisipan atau aci yang dibeli.",
+  "example": "Tombol bersayap untuk bolt M6."
+ },
+ "hinge": {
+  "about": "Engsel yang dicetak siap terpasang, atau dalam dua bahagian untuk ditanggalkan, dipasang secara snap atau disambung dengan pin anda sendiri.",
+  "example": "Penutup sebuah kotak kecil."
+ },
+ "foldingHandle": {
+  "about": "Pemegang jinjing yang dilipat rata, dicetak siap terpasang.",
+  "example": "Pemegang untuk beg perkakas."
+ },
+ "dovetail": {
+  "about": "Sambungan gelongsor yang terdiri daripada ekor dan alurnya.",
+  "example": "Menyambung dua belahan bahagian yang panjang."
+ },
+ "pipeClamp": {
+  "about": "Pengapit yang menahan paip atau batang pada permukaan.",
+  "example": "Memasang paip 22 mm pada dinding."
+ },
+ "screwBoss": {
+  "about": "Tiang untuk skru atau sisipan heat-set.",
+  "example": "Tiang sudut di dalam perumah."
+ },
+ "snapFit": {
+  "about": "Cangkuk berspring dan penangkapnya.",
+  "example": "Penutup yang berklik tertutup tanpa skru."
+ },
+ "latch": {
+  "about": "Klip yang mengancing pada dua pin, satu pada kotak dan satu pada penutupnya.",
+  "example": "Menutup kotak simpanan."
+ },
+ "rib": {
+  "about": "Rusuk pengukuh atau gusset.",
+  "example": "Menguatkan sudut pendakap rak."
+ },
+ "panelScale": {
+  "about": "Tanda dan nombor untuk panel depan elektronik.",
+  "example": "Skala di sekeliling potensiometer."
+ },
+ "spring": {
+  "about": "Spring gegelung atau spring rata.",
+  "example": "Spring balik untuk butang bercetak."
+ },
+ "gear": {
+  "about": "Gear taji, heliks, serong, gelang, ulir dan roda ratcet serta rak gear.",
+  "example": "Dua gear modul 2 untuk pemacu engkol kecil."
+ },
+ "wormGearSet": {
+  "about": "Ulir dan roda ulir sebagai pasangan yang sepadan.",
+  "example": "Pemacu meja putar yang perlahan dan mengunci sendiri."
+ },
+ "hirth": {
+  "about": "Cakera bergigi yang mengunci dengan salinan terbaliknya pada sudut tetap.",
+  "example": "Sendi boleh laras untuk dudukan telefon."
+ },
+ "pulley": {
+  "about": "Takal tali sawat pemasaan, GT2 sejak awal; tali sawat HTD, T5 dan AT5, tali sawat V dan tali boleh dipilih.",
+  "example": "Takal motor bagi sebuah plotter."
+ },
+ "ropePulley": {
+  "about": "Roda takal untuk tali atau kord, dengan dudukan galas pilihan.",
+  "example": "Takal untuk tali langsir."
+ },
+ "bearing": {
+  "about": "Galas biasa dalam saiz galas bebola lazim: dua cincin tanpa bebola, dicetak siap terpasang, yang berputar antara satu sama lain.",
+  "example": "608 bercetak untuk memutar gelendong pada batang 8 mm."
+ },
+ "stepperMotor": {
+  "about": "Motor NEMA 17 mengikut saiz sebenar.",
+  "example": "Membina dudukan motor sebuah pencetak."
+ },
+ "linearRail": {
+  "about": "Rel MGN9 atau MGN12 dengan gerabaknya, mengikut saiz sebenar.",
+  "example": "Merancang paksi CNC kecil."
+ },
+ "gridfinity": {
+  "about": "Bekas, plat tapak dan dulang pada grid Gridfinity 42 mm.",
+  "example": "Laci penuh bekas untuk skru."
+ },
+ "toolInsert": {
+  "about": "Dulang dengan poket yang mengikut bentuk perkakas anda, pada tapak Gridfinity atau kotak biasa.",
+  "example": "Sisipan laci untuk playar dan pemutar skru."
+ },
+ "sbcBoard": {
+  "about": "Komputer papan tunggal mengikut saiz sebenar.",
+  "example": "Mereka bentuk sarung Raspberry Pi."
+ },
+ "fan": {
+  "about": "Kipas paksi atau peniup jejari, dengan lubang yang boleh menembusi dinding.",
+  "example": "Bukaan kipas pada perumah."
+ },
+ "vesaPlate75": {
+  "about": "Plat pemasangan VESA.",
+  "example": "Memasang PC mini di belakang monitor."
+ },
+ "energyChain": {
+  "about": "Rantai kabel yang dicetak siap terpasang, digulung sebagai lingkaran.",
+  "example": "Memandu kabel kepala cetak yang bergerak."
+ },
+ "marbleTrack": {
+  "about": "Sekeping landasan guli.",
+  "example": "Selekoh untuk landasan di atas meja dapur."
+ },
+ "skadis": {
+  "about": "Plat cangkuk untuk papan berlubang dengan alur 5 × 15 mm, dengan beberapa gaya cangkuk.",
+  "example": "Pemegang fon kepala pada papan berlubang."
+ },
+ "skadisBin": {
+  "about": "Kotak yang digantung pada papan berlubang.",
+  "example": "Barang kecil dalam jangkauan."
+ },
+ "skadisCup": {
+  "about": "Cawan bulat atau bujur untuk papan berlubang.",
+  "example": "Pen dan berus di atas meja."
+ },
+ "skadisBoard": {
+  "about": "Papan berlubang anda sendiri, dibahagi untuk plat cetak jika perlu.",
+  "example": "Panel dinding kecil di sebelah pencetak."
+ },
+ "skadisRail": {
+  "about": "Bahagian belakang dengan alur lubang kunci yang disorong pada pasak dinding pada grid 25 mm.",
+  "example": "Pemegang anda sendiri pada dinding pasak sedia ada."
+ },
+ "skadisRailPeg": {
+  "about": "Pasak dinding dengan lubang skru untuk Slot Back.",
+  "example": "Memasang dua pasak pada papan dengan skru."
+ },
+ "skadisOpenGrid": {
+  "about": "Jubin dinding openGrid pada grid 28 mm.",
+  "example": "Dinding modular di atas meja kerja."
+ },
+ "skadisOpenGridSnap": {
+  "about": "Klip yang snap ke dalam sel openGrid dan membawa pemegang anda.",
+  "example": "Pemegang pemutar skru pada openGrid."
+ },
+ "skadisOpenGridConnector": {
+  "about": "Menyambung dua papan openGrid tepi ke tepi.",
+  "example": "Meluaskan dinding dengan jubin kedua."
+ },
+ "skadisTClip": {
+  "about": "Pengancing suku pusingan untuk alur papan berlubang.",
+  "example": "Bahagian yang tertanggal dengan satu pusingan."
+ },
+ "skadisTClipSeat": {
+  "about": "Soket dalam bahagian anda yang menerima T-Clip.",
+  "example": "Bahagian belakang pemegang tersuai."
+ },
+ "skadisJoiner": {
+  "about": "Plat dengan pasak di belakang sambungan dua papan.",
+  "example": "Dua papan bersebelahan sebagai satu."
+ },
+ "skadisEdgeJoiner": {
+  "about": "Klip pada tepi luar tempat dua papan bertemu, tanpa menggunakan alur.",
+  "example": "Menyambung papan tanpa kehilangan alur."
+ },
+ "skadisSnapPeg": {
+  "about": "Satu pasak yang berklik masuk ke dalam alur.",
+  "example": "Menggantung gelang kunci."
+ },
+ "frenchCleat": {
+  "about": "Dua rel bersudut: satu pada dinding, satu pada bahagian.",
+  "example": "Rak yang boleh diangkat terus."
+ },
+ "shelfConnector": {
+  "about": "Pendakap saluran U yang menyambung papan menjadi unit rak.",
+  "example": "Rak kiub daripada papan yang dipotong."
+ },
+ "text": {
+  "about": "Huruf 3D, lurus, pada lengkok atau mengikut lengkung anda sendiri.",
+  "example": "Nama timbul pada penutup."
+ },
+ "braille": {
+  "about": "Braille bahasa Inggeris sebagai titik timbul, dieja penuh atau dengan singkatan.",
+  "example": "Label untuk kotak simpanan."
+ },
+ "nameTag": {
+  "about": "Tag dengan nama berlapis, dengan gelang kunci pilihan.",
+  "example": "Tag nama dua warna untuk beg sekolah."
+ },
+ "iconTag": {
+  "about": "Tag daripada gambar atau simbol, dengan gelang kunci pilihan.",
+  "example": "Rantai kunci bercorak tapak kaki haiwan."
+ },
+ "qrCode": {
+  "about": "Kod QR sebagai jasad yang boleh dicetak.",
+  "example": "Akses Wi-Fi untuk tetamu."
+ },
+ "star": {
+  "about": "Bintang dengan 3 hingga 32 bucu.",
+  "example": "Hiasan puncak pokok."
+ },
+ "heart": {
+  "about": "Bentuk hati.",
+  "example": "Tag hadiah."
+ },
+ "crescent": {
+  "about": "Bulan sabit.",
+  "example": "Muka depan lampu tidur."
+ },
+ "knurl": {
+  "about": "Permukaan genggaman dengan rabung kecil.",
+  "example": "Tombol yang mudah dipusing dengan tangan basah."
+ },
+ "patties": {
+  "about": "Plat dengan corak berulang, juga sebagai stensil atau cop.",
+  "example": "Bolong udara sarang lebah untuk penutup."
+ },
+ "pictureFrame": {
+  "about": "Bingkai gambar dengan profil hiasan, ruang untuk kaca dan alas belakang, serta lubang kunci untuk digantung.",
+  "example": "Bingkai untuk foto 10 × 15 cm."
+ },
+ "ruler": {
+  "about": "Alat pengukur yang tidak pernah dieksport.",
+  "example": "Menyemak jarak di atas plat."
+ },
+ "archPart-cottage": {
+  "about": "Tingkap, pintu dan butiran kotej Inggeris untuk pembinaan model.",
+  "example": "Bahagian depan kotej pada skala H0."
+ },
+ "archPart-brick": {
+  "about": "Bahagian untuk rumah bata dan rumah bandar.",
+  "example": "Tingkap untuk jalan bandar model."
+ },
+ "archPart-victorian": {
+  "about": "Bahagian untuk bangunan Victoria dan bandar lama.",
+  "example": "Muka kedai untuk susun atur kereta api."
+ },
+ "archPart-industrial": {
+  "about": "Bahagian dari era perindustrian.",
+  "example": "Tingkap sebuah kilang kecil."
+ },
+ "archPart-western": {
+  "about": "Bahagian untuk bandar Barat Liar.",
+  "example": "Muka depan saloon."
+ },
+ "archPart-gothic": {
+  "about": "Tingkap, hiasan dan gargoyle Gothic.",
+  "example": "Gereja kecil untuk permainan atas meja."
+ },
+ "archPart-signs": {
+  "about": "Papan tanda bersejarah.",
+  "example": "Papan tanda rumah tumpangan di atas pintu."
+ },
+ "archPart": {
+  "about": "Tingkap, pintu dan bingkai klasik.",
+  "example": "Tingkap ringkas untuk mana-mana rumah."
+ },
+ "archPart-roof": {
+  "about": "Bahagian bumbung dan serombong.",
+  "example": "Menyiapkan rumah model."
+ },
+ "houseRoof": {
+  "about": "Bumbung dengan kecondongan pilihan di atas pelan lantai.",
+  "example": "Bumbung stesen model."
+ },
+ "corrugatedSheet": {
+  "about": "Kepingan beralun.",
+  "example": "Bumbung bangsal pada susun atur."
+ },
+ "windowFrame": {
+  "about": "Bingkai tingkap dengan jeriji.",
+  "example": "Bingkai cermin ganti untuk model."
+ },
+ "cagedLadder": {
+  "about": "Tangga dengan sangkar keselamatan.",
+  "example": "Butiran untuk menara air."
+ },
+ "entryStairs": {
+  "about": "Anak tangga masuk dengan pilihan susur tangan.",
+  "example": "Anak tangga di hadapan rumah."
+ },
+ "gratingPlatform": {
+  "about": "Pelantar jeriji.",
+  "example": "Laluan pejalan kaki pada model industri."
+ },
+ "latticeTower": {
+  "about": "Menara atau tiang kekisi.",
+  "example": "Tiang radio untuk susun atur."
+ },
+ "brick-plate": {
+  "about": "Plat stad nipis yang sesuai dengan sistem blok biasa.",
+  "example": "Plat 2 × 4 yang hilang."
+ },
+ "brick-tile": {
+  "about": "Plat dengan bahagian atas licin.",
+  "example": "Lantai dalam model blok."
+ },
+ "brick-jumper": {
+  "about": "Plat dengan satu stad di tengah.",
+  "example": "Menganjakkan bahagian sebanyak setengah stad."
+ },
+ "brick-corner": {
+  "about": "Plat berbentuk L.",
+  "example": "Mengikat dua dinding bersama."
+ },
+ "brick-baseplate": {
+  "about": "Tapak besar untuk dibina di atasnya.",
+  "example": "Permukaan tanah sebuah model kecil."
+ },
+ "brick": {
+  "about": "Blok sistem stad biasa dalam sebarang saiz.",
+  "example": "Blok dengan nama anda sendiri."
+ },
+ "brick-slope": {
+  "about": "Cerun bumbung 45°.",
+  "example": "Bumbung berpuncak."
+ },
+ "brick-slopeFlat": {
+  "about": "Cerun landai.",
+  "example": "Bumbung landai atau tanjakan."
+ },
+ "brick-slopeSteep": {
+  "about": "Cerun curam.",
+  "example": "Puncak menara gereja."
+ },
+ "brick-slopeInverted": {
+  "about": "Cerun yang melebar ke atas.",
+  "example": "Bahagian menjulur sebuah tingkap anjung."
+ },
+ "brick-ridge": {
+  "about": "Blok yang menutup puncak bumbung.",
+  "example": "Rabung bumbung."
+ },
+ "brick-round": {
+  "about": "Blok bulat.",
+  "example": "Tiang atau serombong."
+ },
+ "brick-roundPlate": {
+  "about": "Plat bulat.",
+  "example": "Butiran lampu atau butang."
+ },
+ "brick-cone": {
+  "about": "Blok kon.",
+  "example": "Puncak menara."
+ },
+ "brick-arch": {
+  "about": "Gerbang lengkung.",
+  "example": "Pintu gerbang."
+ },
+ "brick-steps": {
+  "about": "Anak tangga dalam bentuk blok.",
+  "example": "Tangga naik ke pintu."
+ },
+ "brick-gutter": {
+  "about": "Blok dengan longkang.",
+  "example": "Butiran saliran air pada bumbung."
+ },
+ "brick-figure": {
+  "about": "Figura kecil yang berdiri di atas stad.",
+  "example": "Orang untuk model."
+ },
+ "brick-movingFigure": {
+  "about": "Figura dengan kepala yang berpusing dan lengan yang berayun.",
+  "example": "Figura yang melambai."
+ },
+ "brick-pinHole": {
+  "about": "Blok dengan lubang menembusi sisinya untuk pin dan gandar.",
+  "example": "Sendi berputar."
+ },
+ "brick-large": {
+  "about": "Blok bersaiz dua kali ganda untuk tangan kecil.",
+  "example": "Blok binaan untuk kanak-kanak kecil."
+ },
+ "brick-mini": {
+  "about": "Blok bersaiz separuh.",
+  "example": "Model meja yang sangat kecil."
+ },
+ "brick-window": {
+  "about": "Bingkai tingkap yang dibina ke dalam dinding blok.",
+  "example": "Tingkap pada sebuah rumah."
+ },
+ "brick-windowWide": {
+  "about": "Bingkai tingkap yang lebih lebar.",
+  "example": "Tingkap kedai."
+ },
+ "brick-door": {
+  "about": "Bingkai pintu untuk dinding blok.",
+  "example": "Pintu depan."
+ },
+ "brick-fence": {
+  "about": "Pagar di atas stad.",
+  "example": "Pagar taman."
+ },
+ "brick-gear": {
+  "about": "Gear 16 gigi yang berputar pada gandar anda sendiri.",
+  "example": "Rangkaian gear ringkas."
+ },
+ "brick-gearMedium": {
+  "about": "Gear 24 gigi.",
+  "example": "Satu peringkat dalam nisbah gear."
+ },
+ "brick-gearLarge": {
+  "about": "Gear 40 gigi.",
+  "example": "Pemacu akhir yang perlahan."
+ },
+ "brick-wheel": {
+  "about": "Roda untuk model blok.",
+  "example": "Kereta kecil."
+ },
+ "brick-axleHole": {
+  "about": "Plat dengan lubang tegak ke bawah untuk gandar.",
+  "example": "Galas meja putar."
+ },
+ "brick-hinge": {
+  "about": "Plat engsel.",
+  "example": "Penutup atau tanjakan yang boleh dibuka."
+ },
+ "brick-hingeWide": {
+  "about": "Plat engsel yang lebih lebar.",
+  "example": "Kepak yang besar."
+ },
+ "brick-studHoles": {
+  "about": "Lubang yang menerima stad, dipotong daripada bentuk anda sendiri.",
+  "example": "Membolehkan figura duduk di atas blok."
+ },
+ "brick-undersideHole": {
+  "about": "Bahagian bawah berongga, dipotong ke dalam bentuk anda sendiri.",
+  "example": "Menukar mana-mana bongkah menjadi blok binaan."
+ },
+ "brick-looseStuds": {
+  "about": "Stad berasingan, untuk dikumpulkan pada sesuatu bentuk.",
+  "example": "Stad di atas bahagian yang diukir."
+ }
+}

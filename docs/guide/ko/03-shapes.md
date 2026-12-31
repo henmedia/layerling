@@ -60,7 +60,7 @@ layerling의 모든 파트는 도형에서 시작합니다. 도형을 조합하�
 
 라이브러리의 모든 도형을 섹션별로 그림과 이름과 함께 모았습니다. 목록 위의 버튼을 누르면 이 개요만 따로 인쇄하거나 PDF로 저장할 수 있으며, 인쇄물에는 각 도형 아래에 메모를 적을 수 있는 줄이 들어갑니다.
 
-모든 도형의 모든 설정과 범위, 기능은 [도형 카탈로그(PDF, 영어)](https://layerling.com/downloads/layerling-shapes.pdf)에서도 볼 수 있습니다.
+모든 도형의 모든 설정과 범위, 기능은 [도형 카탈로그(PDF)](https://layerling.com/downloads/layerling-shapes-ko.pdf)에서도 볼 수 있습니다.
 
 {{shape-sheet}}
 

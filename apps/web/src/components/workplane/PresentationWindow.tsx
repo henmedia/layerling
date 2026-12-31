@@ -5,13 +5,15 @@ import { GuideHelpLink } from "@/components/GuideHelpLink";
 import { appleKeyboard } from "@/lib/keyNames";
 
 /**
- * A button in the presentation's corner with a small window below it: "Background" (Discussion #3092) and "Text"
- * (Discussion #3173). Whether it is open is the editor's to know, as Esc closes the window first and the presentation
- * after it.
+ * A button in the presentation's corner with a small window below it: "Explode" (Discussion #3129), "Background"
+ * (Discussion #3092) and "Text" (Discussion #3173). Whether it is open is the editor's to know, as Esc closes the
+ * window first and the presentation after it.
  */
-export function PresentationWindow({ open, onOpenChange, label, hint, icon, className = "", footer, children }: {
+export function PresentationWindow({ open, onOpenChange, active = false, label, hint, icon, className = "", footer, children }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  /** What the window sets is on, also while it is closed. */
+  active?: boolean;
   label: string;
   hint: string;
   icon: ReactNode;
@@ -26,7 +28,7 @@ export function PresentationWindow({ open, onOpenChange, label, hint, icon, clas
   useEffect(() => {
     if (!open) return;
     const root = rootRef.current;
-    root?.querySelector<HTMLElement>("[role=dialog] :is(textarea, button)")?.focus({ preventScroll: true });
+    root?.querySelector<HTMLElement>("[role=dialog] :is(textarea, input[type=range], button)")?.focus({ preventScroll: true });
     const onPointerDown = (event: PointerEvent) => {
       if (!(event.target instanceof Node && root?.contains(event.target))) onOpenChange(false);
     };
@@ -40,7 +42,7 @@ export function PresentationWindow({ open, onOpenChange, label, hint, icon, clas
 
   return (
     <div className="view-mode-background" ref={rootRef}>
-      <button ref={buttonRef} type="button" aria-haspopup="dialog" aria-expanded={open} title={hint} onClick={() => onOpenChange(!open)}>
+      <button ref={buttonRef} type="button" className={active ? "active" : undefined} aria-haspopup="dialog" aria-expanded={open} title={hint} onClick={() => onOpenChange(!open)}>
         {icon}
         <span>{label}</span>
       </button>

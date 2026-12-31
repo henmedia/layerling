@@ -60,7 +60,7 @@ De {{ui:shape.polygon}} heeft de schuifregelaar {{ui:prop.cornerFillet}} onder {
 
 Alle vormen uit de bibliotheek in hun secties, elk met afbeelding en naam. De knop boven het overzicht drukt het apart af of slaat het op als pdf; op de afdruk staat onder elke vorm een lijn voor je eigen aantekeningen.
 
-Elke vorm met alle instellingen, hun bereik en werking staat ook in de [vormencatalogus (PDF, Engels)](https://layerling.com/downloads/layerling-shapes.pdf).
+Elke vorm met alle instellingen, hun bereik en werking staat ook in de [vormencatalogus (PDF)](https://layerling.com/downloads/layerling-shapes-nl.pdf).
 
 {{shape-sheet}}
 

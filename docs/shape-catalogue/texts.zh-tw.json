@@ -1,0 +1,598 @@
+{
+ "box": {
+  "about": "長方體方塊，大多數零件的起點。也可以做成由十二根桿組成的中空框架。",
+  "example": "裝小電路板的 60 × 40 × 25 mm 外殼。"
+ },
+ "roundedBox": {
+  "about": "一開始就帶圓角稜邊的長方體。",
+  "example": "邊緣柔和的托盤或遙控器外殼。"
+ },
+ "cylinder": {
+  "about": "圓柱、圓盤或圓銷；小於 360° 時會切去一個扇形。",
+  "example": "用於軸的 20 mm 墊柱。"
+ },
+ "shapedCylinder": {
+  "about": "頂面和底面可以鼓起或內凹的圓柱體，也可做成環。",
+  "example": "淺碟或透鏡形按鈕。"
+ },
+ "slot": {
+  "about": "兩端為半圓的長條，需要時一端可以更窄。",
+  "example": "可調螺絲用的長孔，或皮帶護罩。"
+ },
+ "ellipse": {
+  "about": "橢圓柱或橢圓盤。",
+  "example": "書桌上的橢圓形理線孔蓋。"
+ },
+ "polygon": {
+  "about": "三邊或更多邊的角柱。",
+  "example": "六角形筆筒。"
+ },
+ "wedge": {
+  "about": "帶斜面的直角三角柱。",
+  "example": "門擋。"
+ },
+ "cove": {
+  "about": "用於內角的內凹弧形條。",
+  "example": "把盒子兩壁相接的內角做成圓角。"
+ },
+ "profileBar": {
+  "about": "截面可為 I、T、U、L、DIN 導軌或鋁擠型等的長樑。",
+  "example": "一段 DIN 導軌，用來圍繞它設計卡扣。"
+ },
+ "sphere": {
+  "about": "一顆球。",
+  "example": "旋鈕，或彈珠軌道上的球。"
+ },
+ "cone": {
+  "about": "圓錐，也可以做成平頂。",
+  "example": "漏斗形墊柱或模型上的樹。"
+ },
+ "curvedCone": {
+  "about": "側面可像喇叭一樣內凹或像穹頂一樣外凸的圓錐。",
+  "example": "小號角的喇叭口。"
+ },
+ "pyramid": {
+  "about": "三邊或更多邊的角錐。",
+  "example": "小塔樓的屋頂。"
+ },
+ "trapezohedron": {
+  "about": "由箏形面組成的立體，面數是邊數的兩倍。",
+  "example": "十面骰子。"
+ },
+ "gemstone": {
+  "about": "帶刻面的切割寶石。",
+  "example": "桌遊王冠上的寶石。"
+ },
+ "roof": {
+  "about": "平放的三角柱，可直接當屋頂。",
+  "example": "鳥屋的屋頂。"
+ },
+ "round-roof": {
+  "about": "平放的半圓柱。",
+  "example": "隧道口或信箱蓋。"
+ },
+ "half-sphere": {
+  "about": "底面平整的穹頂。",
+  "example": "橡膠腳墊造型或燈帽。"
+ },
+ "paraboloid": {
+  "about": "向圓鈍頂端收窄的穹頂。",
+  "example": "火箭的鼻錐。"
+ },
+ "head": {
+  "about": "沒有五官的光滑頭部或頭盔素胚。",
+  "example": "角色扮演頭盔的基礎造型。"
+ },
+ "egg": {
+  "about": "完整的蛋，或可扣合藏入驚喜的兩個中空半殼。",
+  "example": "可旋合的復活節彩蛋。"
+ },
+ "torus": {
+  "about": "截面為圓形的環。",
+  "example": "O-ring 造型或餐巾環。"
+ },
+ "sector": {
+  "about": "圓盤的一個扇形切片。",
+  "example": "扇形導引件或量角器素胚。"
+ },
+ "arrow": {
+  "about": "扁平箭頭，直的或彎的。",
+  "example": "蓋子上的方向標示。"
+ },
+ "loft": {
+  "about": "從一個輪廓平滑過渡到另一個輪廓，實心或中空。",
+  "example": "吸塵器軟管的方轉圓接頭。"
+ },
+ "tube": {
+  "about": "圓形或多邊形的直管或套筒。",
+  "example": "套在桿上的 25 mm 套筒。"
+ },
+ "bentTube": {
+  "about": "由直段和彎頭組成的管子。",
+  "example": "掛鉤或線材導引件。"
+ },
+ "pipeFitting": {
+  "about": "彎頭、直通、三通或 Y 形三通，兩端為承口或插口。",
+  "example": "連接兩條集塵軟管。"
+ },
+ "vase": {
+  "about": "可分別設定主體造型、花紋、底部和支腳的花瓶。",
+  "example": "以花瓶模式列印的螺旋花瓶。"
+ },
+ "planter": {
+  "about": "設成花盆的花瓶。",
+  "example": "窗台上附底盤的花盆。"
+ },
+ "lampshade": {
+  "about": "設成燈罩的花瓶。",
+  "example": "給 LED 燈泡用的帶花紋燈罩。"
+ },
+ "counterbore": {
+  "about": "帶平底沉槽、可容納螺絲頭的孔。",
+  "example": "把 M4 內六角螺絲沉入蓋子。"
+ },
+ "countersink": {
+  "about": "用於沉頭螺絲的錐形沉槽孔。",
+  "example": "用齊平的螺絲把支架固定到牆上。"
+ },
+ "teardrop": {
+  "about": "頂部呈尖角的水平孔，列印時不需要支撐。",
+  "example": "穿過零件側面的桿孔。"
+ },
+ "port": {
+  "about": "用於 USB、HDMI、DisplayPort 或網路插孔的開口。",
+  "example": "外殼上的 USB-C 開口。"
+ },
+ "keyhole": {
+  "about": "把零件掛在螺絲頭上的長槽。",
+  "example": "用兩顆螺絲掛起層板。"
+ },
+ "threadInsert": {
+  "about": "在所選實體上切出熱熔螺帽孔的工具，不作為形狀放置。",
+  "example": "經常開合的蓋子用的 M3 熱熔螺帽。"
+ },
+ "magnetPocket": {
+  "about": "在所選實體上切出磁鐵槽的工具，不作為形狀放置。",
+  "example": "不用螺絲的磁吸蓋板。"
+ },
+ "drillJig": {
+  "about": "依所選實體上的位置或孔製作帶導引孔板子的工具，不作為形狀放置。",
+  "example": "在木板上鑽出列印支架的安裝孔。"
+ },
+ "thread": {
+  "about": "螺紋桿、螺絲、螺帽或螺紋孔。",
+  "example": "M8 旋鈕和配套的螺紋孔。"
+ },
+ "washer": {
+  "about": "符合 ISO 7089 的墊圈。",
+  "example": "分散螺絲受力的列印墊圈。"
+ },
+ "finishingWasher": {
+  "about": "用在沉頭螺絲下方的碗形墊圈。",
+  "example": "讓外露面板上的螺絲頭整潔美觀。"
+ },
+ "turningKnob": {
+  "about": "用於市售螺絲、螺帽、熱熔螺帽或軸的手柄。",
+  "example": "M6 螺栓用的蝶形旋鈕。"
+ },
+ "hinge": {
+  "about": "原位列印的鉸鏈，或分成兩半，可提起取下、卡扣裝配或用自備銷軸連接。",
+  "example": "小盒子的蓋子。"
+ },
+ "foldingHandle": {
+  "about": "可折平的提把，原位列印。",
+  "example": "工具箱的提把。"
+ },
+ "dovetail": {
+  "about": "由燕尾榫和榫槽組成的滑動接合。",
+  "example": "接合長零件的兩半。"
+ },
+ "pipeClamp": {
+  "about": "把管子或桿固定到表面上的管夾。",
+  "example": "把 22 mm 管子固定到牆上。"
+ },
+ "screwBoss": {
+  "about": "用於螺絲或熱熔螺帽的立柱。",
+  "example": "外殼內部四角的立柱。"
+ },
+ "snapFit": {
+  "about": "有彈性的卡鉤和配套卡座。",
+  "example": "不用螺絲、一扣即合的蓋子。"
+ },
+ "latch": {
+  "about": "扣住兩個銷子的卡扣，銷子一個在盒身、一個在蓋上。",
+  "example": "扣緊收納盒。"
+ },
+ "rib": {
+  "about": "加強用的肋條或角撐板。",
+  "example": "加固層板支架的轉角。"
+ },
+ "panelScale": {
+  "about": "電子設備前面板用的刻線和數字。",
+  "example": "電位器周圍的刻度。"
+ },
+ "spring": {
+  "about": "螺旋彈簧或平面彈簧。",
+  "example": "列印按鈕的復位彈簧。"
+ },
+ "gear": {
+  "about": "直齒、斜齒、傘齒輪、內齒圈、蝸輪蝸桿、棘輪以及齒條。",
+  "example": "小型手搖傳動用的兩個模數 2 齒輪。"
+ },
+ "wormGearSet": {
+  "about": "相互匹配的一對蝸桿和蝸輪。",
+  "example": "低速、可自鎖的轉盤傳動。"
+ },
+ "hirth": {
+  "about": "帶齒的圓盤，與翻面的複本在固定角度上嚙合鎖定。",
+  "example": "手機支架的可調角度關節。"
+ },
+ "pulley": {
+  "about": "同步輪，預設為 GT2；也可選擇 HTD、T5 和 AT5 皮帶、V 型皮帶以及繩索。",
+  "example": "繪圖機的馬達同步輪。"
+ },
+ "ropePulley": {
+  "about": "用於繩索的滑輪，可選軸承座。",
+  "example": "窗簾繩的滑輪。"
+ },
+ "bearing": {
+  "about": "常見滾珠軸承尺寸的滑動軸承：兩個不含滾珠的圓環原位列印，可相對轉動。",
+  "example": "列印的 608 軸承，讓料盤在 8 mm 桿上轉動。"
+ },
+ "stepperMotor": {
+  "about": "實際尺寸的 NEMA 17 馬達。",
+  "example": "設計印表機的馬達座。"
+ },
+ "linearRail": {
+  "about": "附滑塊的 MGN9 或 MGN12 滑軌，實際尺寸。",
+  "example": "規劃小型 CNC 軸。"
+ },
+ "gridfinity": {
+  "about": "依 42 mm Gridfinity 格線製作的收納盒、底板和托盤。",
+  "example": "抽屜裡裝螺絲的一組收納盒。"
+ },
+ "toolInsert": {
+  "about": "依工具輪廓挖槽的托盤，底座可以是 Gridfinity 或普通盒子。",
+  "example": "放鉗子和螺絲起子的抽屜內襯。"
+ },
+ "sbcBoard": {
+  "about": "實際尺寸的單板電腦。",
+  "example": "設計 Raspberry Pi 外殼。"
+ },
+ "fan": {
+  "about": "軸流風扇或離心風扇，其孔位可貫穿壁面。",
+  "example": "外殼上的風扇開口。"
+ },
+ "vesaPlate75": {
+  "about": "VESA 安裝板。",
+  "example": "把迷你電腦裝在螢幕背面。"
+ },
+ "energyChain": {
+  "about": "原位列印、呈螺旋狀盤繞的拖鏈。",
+  "example": "導引移動列印頭的線材。"
+ },
+ "marbleTrack": {
+  "about": "一段彈珠軌道。",
+  "example": "餐桌上賽道的一個彎道。"
+ },
+ "skadis": {
+  "about": "用於 5 × 15 mm 長孔洞洞板的掛鉤板，有多種掛鉤樣式。",
+  "example": "洞洞板上的耳機掛架。"
+ },
+ "skadisBin": {
+  "about": "掛在洞洞板上的盒子。",
+  "example": "小零件隨手可取。"
+ },
+ "skadisCup": {
+  "about": "洞洞板用的圓形或橢圓形杯子。",
+  "example": "書桌上方放筆和刷子。"
+ },
+ "skadisBoard": {
+  "about": "自製的洞洞板，需要時可依列印床分割。",
+  "example": "印表機旁的小牆板。"
+ },
+ "skadisRail": {
+  "about": "帶鑰匙孔槽的背板，滑掛到 25 mm 間距的牆面掛樁上。",
+  "example": "把自製支架裝到現有的掛樁牆上。"
+ },
+ "skadisRailPeg": {
+  "about": "供 Slot Back 使用、帶螺絲孔的牆面掛樁。",
+  "example": "把兩個掛樁用螺絲固定在木板上。"
+ },
+ "skadisOpenGrid": {
+  "about": "28 mm 格線的 openGrid 牆面板塊。",
+  "example": "工作台上方的模組化牆面。"
+ },
+ "skadisOpenGridSnap": {
+  "about": "卡入 openGrid 格子、用來承載支架的卡扣。",
+  "example": "openGrid 上的螺絲起子架。"
+ },
+ "skadisOpenGridConnector": {
+  "about": "把兩塊 openGrid 板邊對邊連接起來。",
+  "example": "再加一塊板擴充牆面。"
+ },
+ "skadisTClip": {
+  "about": "用於洞洞板長孔的四分之一圈旋轉扣件。",
+  "example": "一扭即可取下的部件。"
+ },
+ "skadisTClipSeat": {
+  "about": "在你的零件上容納 T-Clip 的插座。",
+  "example": "自製支架的背面。"
+ },
+ "skadisJoiner": {
+  "about": "裝在兩塊板接縫背後、帶插銷的連接板。",
+  "example": "把兩塊並排的板拼成一塊。"
+ },
+ "skadisEdgeJoiner": {
+  "about": "夾在兩塊板相接處外緣的卡夾，不占用長孔。",
+  "example": "連接洞洞板而不損失孔位。"
+ },
+ "skadisSnapPeg": {
+  "about": "卡入長孔的單支插銷。",
+  "example": "掛鑰匙圈。"
+ },
+ "frenchCleat": {
+  "about": "兩條斜面掛條：一條裝在牆上，一條裝在零件上。",
+  "example": "向上一提即可取下的層板。"
+ },
+ "shelfConnector": {
+  "about": "把板材接成置物架的 U 形槽連接件。",
+  "example": "用裁好的板做格子櫃。"
+ },
+ "text": {
+  "about": "立體文字，可沿直線、圓弧或自繪曲線排列。",
+  "example": "蓋子上凸起的名字。"
+ },
+ "braille": {
+  "about": "用凸點表示的英文點字，可逐字母拼寫或使用縮寫。",
+  "example": "收納盒的標籤。"
+ },
+ "nameTag": {
+  "about": "分層顯示名字的標牌，可選鑰匙圈。",
+  "example": "書包上的雙色名牌。"
+ },
+ "iconTag": {
+  "about": "由圖片或符號製成的標牌，可選鑰匙圈。",
+  "example": "帶爪印的鑰匙圈。"
+ },
+ "qrCode": {
+  "about": "可列印的立體 QR Code。",
+  "example": "給客人用的 Wi-Fi 連線資訊。"
+ },
+ "star": {
+  "about": "3 到 32 個角的星形。",
+  "example": "聖誕樹頂飾。"
+ },
+ "heart": {
+  "about": "心形。",
+  "example": "禮物吊牌。"
+ },
+ "crescent": {
+  "about": "一彎新月。",
+  "example": "小夜燈的面板。"
+ },
+ "knurl": {
+  "about": "由細小紋路構成的防滑握持面。",
+  "example": "濕手也好轉的旋鈕。"
+ },
+ "patties": {
+  "about": "帶重複圖案的板，也可做鏤空模板或印章。",
+  "example": "蓋子上的蜂巢通風口。"
+ },
+ "pictureFrame": {
+  "about": "帶線板邊框、可放玻璃和背板、並有鑰匙孔掛孔的相框。",
+  "example": "放 10 × 15 cm 照片的相框。"
+ },
+ "ruler": {
+  "about": "永遠不會被匯出的量測工具。",
+  "example": "檢查列印板上的距離。"
+ },
+ "archPart-cottage": {
+  "about": "模型製作用的英式鄉村小屋門窗與細部。",
+  "example": "H0 比例小屋的正面。"
+ },
+ "archPart-brick": {
+  "about": "磚房和城鎮房屋的構件。",
+  "example": "模型街道上的窗戶。"
+ },
+ "archPart-victorian": {
+  "about": "維多利亞式和舊城區建築的構件。",
+  "example": "鐵道場景中的店面。"
+ },
+ "archPart-industrial": {
+  "about": "工業時代的構件。",
+  "example": "小工廠的窗戶。"
+ },
+ "archPart-western": {
+  "about": "美國西部小鎮的構件。",
+  "example": "酒館的門面。"
+ },
+ "archPart-gothic": {
+  "about": "哥德式窗戶、裝飾和滴水獸。",
+  "example": "桌遊中的小禮拜堂。"
+ },
+ "archPart-signs": {
+  "about": "歷史風格的招牌。",
+  "example": "門上方的客棧招牌。"
+ },
+ "archPart": {
+  "about": "經典的門、窗和框。",
+  "example": "適用於任何房屋的簡潔窗戶。"
+ },
+ "archPart-roof": {
+  "about": "屋頂構件和煙囪。",
+  "example": "為模型房屋收尾。"
+ },
+ "houseRoof": {
+  "about": "依所選坡度覆蓋在平面輪廓上的屋頂。",
+  "example": "模型車站的屋頂。"
+ },
+ "corrugatedSheet": {
+  "about": "浪板。",
+  "example": "場景中棚屋的屋頂。"
+ },
+ "windowFrame": {
+  "about": "帶窗格條的窗框。",
+  "example": "模型的替換窗框。"
+ },
+ "cagedLadder": {
+  "about": "附安全護籠的爬梯。",
+  "example": "水塔上的細節。"
+ },
+ "entryStairs": {
+  "about": "可選欄杆的入口階梯。",
+  "example": "房屋門前的階梯。"
+ },
+ "gratingPlatform": {
+  "about": "格柵平台。",
+  "example": "工業模型上的走道。"
+ },
+ "latticeTower": {
+  "about": "格構式塔架或桅杆。",
+  "example": "場景中的無線電天線桿。"
+ },
+ "brick-plate": {
+  "about": "相容常見積木系統的帶凸點薄板。",
+  "example": "補一塊缺少的 2 × 4 薄板。"
+ },
+ "brick-tile": {
+  "about": "頂面光滑的薄板。",
+  "example": "積木模型裡的地板。"
+ },
+ "brick-jumper": {
+  "about": "中央只有一個凸點的薄板。",
+  "example": "讓部件錯開半個凸點。"
+ },
+ "brick-corner": {
+  "about": "L 形薄板。",
+  "example": "把兩面牆接在一起。"
+ },
+ "brick-baseplate": {
+  "about": "用來搭建的大底板。",
+  "example": "小模型的地面。"
+ },
+ "brick": {
+  "about": "通用凸點系統的積木，尺寸任意。",
+  "example": "刻有你名字的積木。"
+ },
+ "brick-slope": {
+  "about": "45° 屋頂斜坡磚。",
+  "example": "斜屋頂。"
+ },
+ "brick-slopeFlat": {
+  "about": "緩坡斜坡磚。",
+  "example": "平緩的屋頂或坡道。"
+ },
+ "brick-slopeSteep": {
+  "about": "陡坡斜坡磚。",
+  "example": "教堂尖塔。"
+ },
+ "brick-slopeInverted": {
+  "about": "向上變寬的斜坡磚。",
+  "example": "凸窗的懸挑部分。"
+ },
+ "brick-ridge": {
+  "about": "封住屋頂頂端的積木。",
+  "example": "屋脊。"
+ },
+ "brick-round": {
+  "about": "圓磚。",
+  "example": "柱子或煙囪。"
+ },
+ "brick-roundPlate": {
+  "about": "圓形薄板。",
+  "example": "燈或按鈕細節。"
+ },
+ "brick-cone": {
+  "about": "圓錐積木。",
+  "example": "塔頂。"
+ },
+ "brick-arch": {
+  "about": "拱形件。",
+  "example": "門洞。"
+ },
+ "brick-steps": {
+  "about": "積木形式的階梯。",
+  "example": "通往門口的樓梯。"
+ },
+ "brick-gutter": {
+  "about": "帶排水槽的積木。",
+  "example": "屋頂上的排水細節。"
+ },
+ "brick-figure": {
+  "about": "可站在凸點上的小人偶。",
+  "example": "模型裡的一個人物。"
+ },
+ "brick-movingFigure": {
+  "about": "頭能轉動、手臂能擺動的人偶。",
+  "example": "會揮手的人偶。"
+ },
+ "brick-pinHole": {
+  "about": "側面帶插銷和車軸通孔的積木。",
+  "example": "可轉動的關節。"
+ },
+ "brick-large": {
+  "about": "適合小手的雙倍尺寸積木。",
+  "example": "幼兒用的積木。"
+ },
+ "brick-mini": {
+  "about": "半尺寸積木。",
+  "example": "桌上迷你小模型。"
+ },
+ "brick-window": {
+  "about": "可砌入積木牆的窗框。",
+  "example": "房子上的窗戶。"
+ },
+ "brick-windowWide": {
+  "about": "更寬的窗框。",
+  "example": "商店櫥窗。"
+ },
+ "brick-door": {
+  "about": "用於積木牆的門框。",
+  "example": "房子的大門。"
+ },
+ "brick-fence": {
+  "about": "裝在凸點上的柵欄。",
+  "example": "花園圍籬。"
+ },
+ "brick-gear": {
+  "about": "在自備車軸上轉動的 16 齒齒輪。",
+  "example": "簡單的齒輪組。"
+ },
+ "brick-gearMedium": {
+  "about": "24 齒齒輪。",
+  "example": "齒輪比中的一級。"
+ },
+ "brick-gearLarge": {
+  "about": "40 齒齒輪。",
+  "example": "低速的末級傳動。"
+ },
+ "brick-wheel": {
+  "about": "積木模型用的車輪。",
+  "example": "一輛小車。"
+ },
+ "brick-axleHole": {
+  "about": "帶垂直向下軸孔的薄板。",
+  "example": "轉盤的軸承座。"
+ },
+ "brick-hinge": {
+  "about": "鉸鏈板。",
+  "example": "可打開的蓋子或坡道。"
+ },
+ "brick-hingeWide": {
+  "about": "更寬的鉸鏈板。",
+  "example": "大型翻板。"
+ },
+ "brick-studHoles": {
+  "about": "在你自己的形狀上切出容納凸點的孔。",
+  "example": "讓人偶坐穩在積木上。"
+ },
+ "brick-undersideHole": {
+  "about": "把積木的中空底面切進你自己的形狀。",
+  "example": "把任意方塊變成積木。"
+ },
+ "brick-looseStuds": {
+  "about": "單獨的凸點，可與形狀群組使用。",
+  "example": "在造型件頂部加凸點。"
+ }
+}

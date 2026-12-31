@@ -1,0 +1,598 @@
+{
+ "box": {
+  "about": "En rektangulær blok, starten på de fleste dele. Den kan også være en åben ramme af tolv stænger.",
+  "example": "Et kabinet på 60 × 40 × 25 mm til et lille printkort."
+ },
+ "roundedBox": {
+  "about": "En kasse, hvis kanter er rundede fra starten.",
+  "example": "En skål med bløde kanter eller skallen til en fjernbetjening."
+ },
+ "cylinder": {
+  "about": "En rund søjle, skive eller tap; under 360° skærer et stykke ud af den.",
+  "example": "Et afstandsstykke på 20 mm til en aksel."
+ },
+ "shapedCylinder": {
+  "about": "En cylinder, hvis top og bund kan bule ud eller krumme indad, også som ring.",
+  "example": "En flad skål eller en linseformet knap."
+ },
+ "slot": {
+  "about": "En stang med halvrunde ender, hvis man vil med den ene ende smallere.",
+  "example": "Et aflangt hul til en justerbar skrue eller en remskærm."
+ },
+ "ellipse": {
+  "about": "En oval søjle eller skive.",
+  "example": "En oval kabelgennemføring til et skrivebord."
+ },
+ "polygon": {
+  "about": "Et prisme med tre eller flere sider.",
+  "example": "En sekskantet blyantsholder."
+ },
+ "wedge": {
+  "about": "Et retvinklet trekantprisme med en skrå flade.",
+  "example": "En dørstopper."
+ },
+ "cove": {
+  "about": "En hul, buet liste til et indvendigt hjørne.",
+  "example": "Runding af hjørnet, hvor to vægge i en kasse mødes."
+ },
+ "profileBar": {
+  "about": "En bjælke med et tværsnit som I, T, U, L, DIN-skinne eller sporprofil.",
+  "example": "Et stykke DIN-skinne at designe en klips omkring."
+ },
+ "sphere": {
+  "about": "En kugle.",
+  "example": "En knop eller en kugle til en kuglebane."
+ },
+ "cone": {
+  "about": "En kegle, med flad top, hvis du giver den en.",
+  "example": "Et tragtformet afstandsstykke eller et træ til en model."
+ },
+ "curvedCone": {
+  "about": "En kegle, hvis side buer indad som en trompet eller udad som en kuppel.",
+  "example": "Klokkestykket på et lille horn."
+ },
+ "pyramid": {
+  "about": "En pyramide med tre eller flere sider.",
+  "example": "Et tag til et lille tårn."
+ },
+ "trapezohedron": {
+  "about": "Et legeme med drageformede flader, dobbelt så mange som dets sider.",
+  "example": "En tisidet terning."
+ },
+ "gemstone": {
+  "about": "En slebet sten med facetter.",
+  "example": "En ædelsten til en krone i et brætspil."
+ },
+ "roof": {
+  "about": "Et trekantet prisme, der ligger på en flad side, klar som tag.",
+  "example": "Taget på et fuglehus."
+ },
+ "round-roof": {
+  "about": "En halv cylinder, der ligger fladt.",
+  "example": "En tunnelindgang eller låget på en postkasse."
+ },
+ "half-sphere": {
+  "about": "En kuppel med flad bund.",
+  "example": "En gummifod eller en lampehætte."
+ },
+ "paraboloid": {
+  "about": "En kuppel, der snævrer ind til en rundet spids.",
+  "example": "Næsekeglen på en raket."
+ },
+ "head": {
+  "about": "Et glat hoved- eller hjelmemne uden ansigt.",
+  "example": "Grundlaget for en cosplayhjelm."
+ },
+ "egg": {
+  "about": "Et helt æg eller to hule halvdele, der lukker om en overraskelse.",
+  "example": "Et påskeæg, der skrues sammen."
+ },
+ "torus": {
+  "about": "En ring med rundt tværsnit.",
+  "example": "Et O-ring-udseende eller en servietring."
+ },
+ "sector": {
+  "about": "Et udsnit af en skive.",
+  "example": "En lagkageformet styreflade eller et emne til en vinkelmåler."
+ },
+ "arrow": {
+  "about": "En flad pil, lige eller buet.",
+  "example": "Et retningsskilt på et låg."
+ },
+ "loft": {
+  "about": "En jævn overgang fra ét omrids til et andet, solid eller hul.",
+  "example": "En adapter fra firkantet til rund til en støvsugerslange."
+ },
+ "tube": {
+  "about": "Et lige rør eller en muffe, rund eller kantet.",
+  "example": "En muffe på 25 mm omkring en stang."
+ },
+ "bentTube": {
+  "about": "Et rør af lige stykker med bøjninger imellem.",
+  "example": "En krog eller en kabelføring."
+ },
+ "pipeFitting": {
+  "about": "Bøjning, samlemuffe, T-stykke eller Y-stykke med muffer eller studser i enderne.",
+  "example": "Sammenkobling af to slanger til støvsugning."
+ },
+ "vase": {
+  "about": "En vase med egen kropsform, mønster, bund og ben.",
+  "example": "En spiralvase printet i vasetilstand."
+ },
+ "planter": {
+  "about": "Vasen sat op som urtepotte.",
+  "example": "En potte med underskål til vindueskarmen."
+ },
+ "lampshade": {
+  "about": "Vasen sat op som lampeskærm.",
+  "example": "En mønstret skærm til en LED-pære."
+ },
+ "counterbore": {
+  "about": "Et hul med en flad fordybning til et skruehoved.",
+  "example": "Forsænkning af en M4-unbrakoskrue i et låg."
+ },
+ "countersink": {
+  "about": "Et hul med en konisk fordybning til en undersænket skrue.",
+  "example": "Opskruning af et beslag på væggen med skruer, der flugter."
+ },
+ "teardrop": {
+  "about": "Et vandret hul med spids top, der kan printes uden støtte.",
+  "example": "Et stanghul gennem siden af en del."
+ },
+ "port": {
+  "about": "En udskæring til USB-, HDMI-, DisplayPort- eller netværksstik.",
+  "example": "USB-C-åbningen i et kabinet."
+ },
+ "keyhole": {
+  "about": "En slids, der hænger en del op på et skruehoved.",
+  "example": "Ophængning af en hylde på to skruer."
+ },
+ "threadInsert": {
+  "about": "Et værktøj, der skærer hullet til en varmeindsats i den valgte form. Det placeres ikke som en form.",
+  "example": "M3-indsatser til et låg, du åbner tit."
+ },
+ "magnetPocket": {
+  "about": "Et værktøj, der skærer en lomme til en magnet i den valgte form. Det placeres ikke som en form.",
+  "example": "Et magnetisk dæksel uden skruer."
+ },
+ "drillJig": {
+  "about": "Et værktøj, der laver en plade med styrehuller ud fra stederne eller hullerne på den valgte form. Det placeres ikke som en form.",
+  "example": "At bore hullerne til et printet beslag i et bræt."
+ },
+ "thread": {
+  "about": "En gevindstang, skrue, møtrik eller et gevindhul.",
+  "example": "En M8-knop og det tilhørende gevindhul."
+ },
+ "washer": {
+  "about": "En spændeskive efter ISO 7089.",
+  "example": "En printet skive, der fordeler belastningen fra en skrue."
+ },
+ "finishingWasher": {
+  "about": "En rosetskive under en undersænket skrue.",
+  "example": "Et pænt skruehoved på en synlig plade."
+ },
+ "turningKnob": {
+  "about": "Et greb til en købt skrue, møtrik, indsats eller aksel.",
+  "example": "En vingeknop til en M6-bolt."
+ },
+ "hinge": {
+  "about": "Et hængsel printet samlet eller i to halvdele, der kan løftes af, klikkes på eller samles med din egen stift.",
+  "example": "Låget på en lille æske."
+ },
+ "foldingHandle": {
+  "about": "Et bærehåndtag, der foldes fladt, printet samlet.",
+  "example": "Et håndtag til en værktøjskasse."
+ },
+ "dovetail": {
+  "about": "En skydesamling af en svalehale og dens not.",
+  "example": "Samling af to halvdele af en lang del."
+ },
+ "pipeClamp": {
+  "about": "En bøjle, der holder et rør eller en stang fast på en flade.",
+  "example": "Fastgørelse af et 22 mm rør på en væg."
+ },
+ "screwBoss": {
+  "about": "En tap til en skrue eller varmeindsats.",
+  "example": "Hjørnetappene inde i et kabinet."
+ },
+ "snapFit": {
+  "about": "En fjedrende krog og dens modhage.",
+  "example": "Et låg, der klikker i uden skruer."
+ },
+ "latch": {
+  "about": "En bøjle, der klikker over to stifter, en på kassen og en på låget.",
+  "example": "Lukning af en opbevaringskasse."
+ },
+ "rib": {
+  "about": "En afstivende ribbe eller knudeplade.",
+  "example": "Forstærkning af hjørnet på en hyldeknægt."
+ },
+ "panelScale": {
+  "about": "Delestreger og tal til frontpladen på elektronik.",
+  "example": "Skalaen omkring et potentiometer."
+ },
+ "spring": {
+  "about": "En spiralfjeder eller flad fjeder.",
+  "example": "En returfjeder til en printet knap."
+ },
+ "gear": {
+  "about": "Cylindriske, skråfortandede og koniske tandhjul, ringhjul, snekker, skraldehjul og tandstænger.",
+  "example": "To tandhjul med modul 2 til et lille håndsvingstræk."
+ },
+ "wormGearSet": {
+  "about": "En snekke og dens snekkehjul som et passende par.",
+  "example": "Et langsomt, selvspærrende træk til en drejeskive."
+ },
+ "hirth": {
+  "about": "En tandet skive, der låser med en vendt kopi i faste vinkler.",
+  "example": "Et justerbart led til en telefonholder."
+ },
+ "pulley": {
+  "about": "En tandremskive, GT2 fra starten; HTD-, T5- og AT5-remme, kileremme og reb kan vælges.",
+  "example": "Motorremskiven på en plotter."
+ },
+ "ropePulley": {
+  "about": "En skive til reb eller snor, med mulighed for lejesæde.",
+  "example": "En trisse til en gardinsnor."
+ },
+ "bearing": {
+  "about": "Et glideleje i almindelige kuglelejers mål: to ringe uden kugler, printet samlet, der drejer i hinanden.",
+  "example": "Et printet 608, så en spole kan dreje på en 8 mm stang."
+ },
+ "stepperMotor": {
+  "about": "En NEMA 17-motor i rigtig størrelse.",
+  "example": "Opbygning af motorbeslaget til en printer."
+ },
+ "linearRail": {
+  "about": "En MGN9- eller MGN12-skinne med vogn, i rigtig størrelse.",
+  "example": "Udlægning af en lille CNC-akse."
+ },
+ "gridfinity": {
+  "about": "Kasser, bundplader og bakker på Gridfinitys 42 mm-gitter.",
+  "example": "En skuffe med kasser til skruer."
+ },
+ "toolInsert": {
+  "about": "En indsats med lommer tegnet efter dit værktøj, på en Gridfinity- eller almindelig kassebund.",
+  "example": "En skuffeindsats til tænger og skruetrækkere."
+ },
+ "sbcBoard": {
+  "about": "En enkeltkortscomputer i rigtig størrelse.",
+  "example": "Design af et kabinet til en Raspberry Pi."
+ },
+ "fan": {
+  "about": "En aksial- eller radialblæser med huller, der kan nå gennem en væg.",
+  "example": "En blæseråbning i et kabinet."
+ },
+ "vesaPlate75": {
+  "about": "En VESA-monteringsplade.",
+  "example": "Montering af en mini-pc bag en skærm."
+ },
+ "energyChain": {
+  "about": "En kabelkæde printet samlet, oprullet som en spiral.",
+  "example": "Føring af kablerne til et printhoved i bevægelse."
+ },
+ "marbleTrack": {
+  "about": "Et stykke kuglebane.",
+  "example": "Et sving til en bane på køkkenbordet."
+ },
+ "skadis": {
+  "about": "En krogplade til hulplader med slidser på 5 × 15 mm, med flere slags kroge.",
+  "example": "En holder til høretelefoner på en hulplade."
+ },
+ "skadisBin": {
+  "about": "En kasse, der hænger på hulpladen.",
+  "example": "Smådele inden for rækkevidde."
+ },
+ "skadisCup": {
+  "about": "Et rundt eller ovalt bæger til hulpladen.",
+  "example": "Penne og pensler over skrivebordet."
+ },
+ "skadisBoard": {
+  "about": "Din egen hulplade, delt til printpladen, hvis det er nødvendigt.",
+  "example": "Et lille vægpanel ved siden af printeren."
+ },
+ "skadisRail": {
+  "about": "En bagplade med nøglehulsslidser, der skubbes ned på vægtappe i et 25 mm-gitter.",
+  "example": "Din egen holder på en eksisterende tapvæg."
+ },
+ "skadisRailPeg": {
+  "about": "En vægtap med skruehul til Slot Back.",
+  "example": "To tappe skruet fast på et bræt."
+ },
+ "skadisOpenGrid": {
+  "about": "En openGrid-vægflise i et 28 mm-gitter.",
+  "example": "En modulær væg over en arbejdsbænk."
+ },
+ "skadisOpenGridSnap": {
+  "about": "En klips, der klikker i en openGrid-celle og bærer din holder.",
+  "example": "En holder til skruetrækkere på openGrid."
+ },
+ "skadisOpenGridConnector": {
+  "about": "Samler to openGrid-plader kant mod kant.",
+  "example": "Udvidelse af en væg med en flise mere."
+ },
+ "skadisTClip": {
+  "about": "Et kvartdrejningsbeslag til slidserne i en hulplade.",
+  "example": "En del, der kommer af med et drej."
+ },
+ "skadisTClipSeat": {
+  "about": "Sædet i din del, der tager imod en T-Clip.",
+  "example": "Bagsiden af en hjemmelavet holder."
+ },
+ "skadisJoiner": {
+  "about": "En plade med tappe bag samlingen mellem to plader.",
+  "example": "To plader side om side som én."
+ },
+ "skadisEdgeJoiner": {
+  "about": "En klips over yderkanten, hvor to plader mødes, uden at bruge en slids.",
+  "example": "Samling af plader uden at miste slidser."
+ },
+ "skadisSnapPeg": {
+  "about": "En enkelt tap, der klikker i en slids.",
+  "example": "Ophængning af et nøglebundt."
+ },
+ "frenchCleat": {
+  "about": "To skrå lister: en på væggen og en på delen.",
+  "example": "En hylde, der kan løftes lige af."
+ },
+ "shelfConnector": {
+  "about": "Et U-formet beslag, der samler brædder til en reol.",
+  "example": "En kassereol af tilskårne brædder."
+ },
+ "text": {
+  "about": "3D-bogstaver, lige, på en bue eller langs din egen kurve.",
+  "example": "Et ophøjet navn på et låg."
+ },
+ "braille": {
+  "about": "Engelsk punktskrift som hævede punkter, i fuldskrift eller kortskrift.",
+  "example": "En mærkat til en opbevaringskasse."
+ },
+ "nameTag": {
+  "about": "Et skilt med et navn i lag, eventuelt med nøglering.",
+  "example": "Et tofarvet navneskilt til en skoletaske."
+ },
+ "iconTag": {
+  "about": "Et skilt lavet af et billede eller symbol, eventuelt med nøglering.",
+  "example": "En nøglering med et poteaftryk."
+ },
+ "qrCode": {
+  "about": "En QR-kode som en form, der kan printes.",
+  "example": "Wi-Fi-adgangen til gæster."
+ },
+ "star": {
+  "about": "En stjerne med 3 til 32 takker.",
+  "example": "En topstjerne til juletræet."
+ },
+ "heart": {
+  "about": "En hjerteform.",
+  "example": "Et gavemærke."
+ },
+ "crescent": {
+  "about": "En halvmåne.",
+  "example": "Fronten på en natlampe."
+ },
+ "knurl": {
+  "about": "En gribeflade af små riller.",
+  "example": "En knop, der er let at dreje med våde hænder."
+ },
+ "patties": {
+  "about": "En plade med et gentaget mønster, også som skabelon eller stempel.",
+  "example": "En bikubeformet udluftning i et låg."
+ },
+ "pictureFrame": {
+  "about": "En billedramme med profilliste, plads til glas og bagplade og nøglehuller til ophæng.",
+  "example": "En ramme til et foto på 10 × 15 cm."
+ },
+ "ruler": {
+  "about": "Et måleværktøj, der aldrig eksporteres.",
+  "example": "Kontrol af en afstand på pladen."
+ },
+ "archPart-cottage": {
+  "about": "Vinduer, døre og detaljer fra et engelsk cottage til modelbyggeri.",
+  "example": "Forsiden af et cottage i skala H0."
+ },
+ "archPart-brick": {
+  "about": "Dele til murstens- og byhuse.",
+  "example": "Vinduer til en gade i en modelby."
+ },
+ "archPart-victorian": {
+  "about": "Dele til victorianske bygninger og huse i gamle bydele.",
+  "example": "En butiksfacade til et modeljernbaneanlæg."
+ },
+ "archPart-industrial": {
+  "about": "Dele fra industrialderen.",
+  "example": "Vinduerne til en lille fabrik."
+ },
+ "archPart-western": {
+  "about": "Dele til en by i Det Vilde Vesten.",
+  "example": "En saloonfacade."
+ },
+ "archPart-gothic": {
+  "about": "Gotiske vinduer, ornamenter og vandspyere.",
+  "example": "Et kapel til et figurspil."
+ },
+ "archPart-signs": {
+  "about": "Historiske skilte.",
+  "example": "Et kroskilt over en dør."
+ },
+ "archPart": {
+  "about": "Klassiske vinduer, døre og karme.",
+  "example": "Et enkelt vindue til ethvert hus."
+ },
+ "archPart-roof": {
+  "about": "Tagdele og skorstene.",
+  "example": "Færdiggørelse af et modelhus."
+ },
+ "houseRoof": {
+  "about": "Et tag med valgt hældning over en grundplan.",
+  "example": "Taget på en modelstation."
+ },
+ "corrugatedSheet": {
+  "about": "En bølgeplade.",
+  "example": "Taget på et skur på et anlæg."
+ },
+ "windowFrame": {
+  "about": "En vinduesramme med sprosser.",
+  "example": "En erstatningsramme til en rude i en model."
+ },
+ "cagedLadder": {
+  "about": "En stige med sikkerhedsbur.",
+  "example": "En detalje til et vandtårn."
+ },
+ "entryStairs": {
+  "about": "Indgangstrin med valg af gelænder.",
+  "example": "Trappen foran et hus."
+ },
+ "gratingPlatform": {
+  "about": "En platform med gitterrist.",
+  "example": "En gangbro på en industrimodel."
+ },
+ "latticeTower": {
+  "about": "Et gittertårn eller en gittermast.",
+  "example": "En radiomast til et anlæg."
+ },
+ "brick-plate": {
+  "about": "En tynd plade med knopper, der passer til almindelige klodssystemer.",
+  "example": "En manglende 2 × 4-plade."
+ },
+ "brick-tile": {
+  "about": "En plade med glat overside.",
+  "example": "Et gulv i en klodsmodel."
+ },
+ "brick-jumper": {
+  "about": "En plade med én knop i midten.",
+  "example": "Forskydning af en del med en halv knop."
+ },
+ "brick-corner": {
+  "about": "En L-formet plade.",
+  "example": "Sammenbinding af to vægge."
+ },
+ "brick-baseplate": {
+  "about": "En stor bundplade at bygge på.",
+  "example": "Grunden til en lille model."
+ },
+ "brick": {
+  "about": "En klods i det almindelige knopsystem i alle størrelser.",
+  "example": "En klods med dit eget navn på."
+ },
+ "brick-slope": {
+  "about": "En taghældning på 45°.",
+  "example": "Et tag med rejsning."
+ },
+ "brick-slopeFlat": {
+  "about": "En flad hældning.",
+  "example": "Et fladt tag eller en rampe."
+ },
+ "brick-slopeSteep": {
+  "about": "En stejl hældning.",
+  "example": "Et kirkespir."
+ },
+ "brick-slopeInverted": {
+  "about": "En hældning, der bliver bredere opad.",
+  "example": "Udhænget på en karnap."
+ },
+ "brick-ridge": {
+  "about": "Klodsen, der lukker toppen af et tag.",
+  "example": "En tagryg."
+ },
+ "brick-round": {
+  "about": "En rund klods.",
+  "example": "En søjle eller en skorsten."
+ },
+ "brick-roundPlate": {
+  "about": "En rund plade.",
+  "example": "En lampe eller en knapdetalje."
+ },
+ "brick-cone": {
+  "about": "En kegleklods.",
+  "example": "Toppen af et tårn."
+ },
+ "brick-arch": {
+  "about": "En bue.",
+  "example": "En port."
+ },
+ "brick-steps": {
+  "about": "Trin i klodsform.",
+  "example": "En trappe op til en dør."
+ },
+ "brick-gutter": {
+  "about": "En klods med tagrende.",
+  "example": "Vandafløb som detalje på et tag."
+ },
+ "brick-figure": {
+  "about": "En lille figur, der står på knopper.",
+  "example": "En person til modellen."
+ },
+ "brick-movingFigure": {
+  "about": "En figur med et hoved, der kan drejes, og arme, der kan svinge.",
+  "example": "En figur, der vinker."
+ },
+ "brick-pinHole": {
+  "about": "En klods med huller gennem siderne til stifter og aksler.",
+  "example": "Et drejeled."
+ },
+ "brick-large": {
+  "about": "Klodsen i dobbelt størrelse til små hænder.",
+  "example": "Byggeklodser til småbørn."
+ },
+ "brick-mini": {
+  "about": "Klodsen i halv størrelse.",
+  "example": "En bittelille model til skrivebordet."
+ },
+ "brick-window": {
+  "about": "En vinduesramme, der bygges ind i en klodsvæg.",
+  "example": "Et vindue i et hus."
+ },
+ "brick-windowWide": {
+  "about": "En bredere vinduesramme.",
+  "example": "Et butiksvindue."
+ },
+ "brick-door": {
+  "about": "En dørkarm til klodsvægge.",
+  "example": "Hoveddøren."
+ },
+ "brick-fence": {
+  "about": "Et hegn på knopper.",
+  "example": "Et havehegn."
+ },
+ "brick-gear": {
+  "about": "Et tandhjul med 16 tænder, der drejer på din egen aksel.",
+  "example": "Et enkelt tandhjulstræk."
+ },
+ "brick-gearMedium": {
+  "about": "Et tandhjul med 24 tænder.",
+  "example": "Et trin i en udveksling."
+ },
+ "brick-gearLarge": {
+  "about": "Et tandhjul med 40 tænder.",
+  "example": "Et langsomt sidste gear."
+ },
+ "brick-wheel": {
+  "about": "Et hjul til klodsmodeller.",
+  "example": "En lille bil."
+ },
+ "brick-axleHole": {
+  "about": "En plade med et hul lige ned til en aksel.",
+  "example": "Lejet til en drejeskive."
+ },
+ "brick-hinge": {
+  "about": "En hængselplade.",
+  "example": "Et låg eller en rampe, der kan åbnes."
+ },
+ "brick-hingeWide": {
+  "about": "En bredere hængselplade.",
+  "example": "En stor klap."
+ },
+ "brick-studHoles": {
+  "about": "Huller, der tager imod knopper, skåret ud af din egen form.",
+  "example": "Så en figur kan sidde på klodser."
+ },
+ "brick-undersideHole": {
+  "about": "Den hule underside, skåret ind i din egen form.",
+  "example": "Forvandling af en vilkårlig blok til en klods."
+ },
+ "brick-looseStuds": {
+  "about": "Løse knopper til at gruppere på en form.",
+  "example": "Knopper oven på en modelleret del."
+ }
+}

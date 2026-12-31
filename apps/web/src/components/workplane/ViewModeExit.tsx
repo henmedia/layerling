@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Download, Film, ImagePlay, Minimize2, RefreshCw, X } from "lucide-react";
 import { GuideHelpLink } from "@/components/GuideHelpLink";
 import { PresentationBackground } from "@/components/workplane/PresentationBackground";
+import { PresentationExplode } from "@/components/workplane/PresentationExplode";
 import { PresentationTextTool } from "@/components/workplane/PresentationTextTool";
 import { t } from "@/lib/i18n";
 import { comboLabel } from "@/lib/keyNames";
@@ -24,16 +25,18 @@ function TurnPercent() {
  * The way back from the preview and the presentation (Discussion #2858), for a tablet without keys as well: a small
  * button in the top right corner. In the presentation it fades while the pointer rests and comes back when it moves.
  * A sketch is flat and has no turntable (Discussion #2954): without `onTurntable` its button stays away, and so does
- * "Save", which makes a video or a GIF of one turn (Discussion #3031), "Background" (Discussion #3092) and "Text" (Discussion #3173), as a sketch
- * lies on a sheet with a colour of its own. All it has to say stands here as well: the
+ * "Save", which makes a video or a GIF of one turn (Discussion #3031), "Explode" (Discussion #3129), "Background" (Discussion #3092) and "Text"
+ * (Discussion #3173), as a sketch lies on a sheet with a colour of its own. All it has to say stands here as well: the
  * presentation hides the editor's own messages.
  */
-export function ViewModeExit({ mode, onLeave, turntable, onTurntable, saving, backgroundOpen = false, onBackgroundOpenChange, textOpen = false, onTextOpenChange, projectId = null }: {
+export function ViewModeExit({ mode, onLeave, turntable, onTurntable, saving, explodeOpen = false, onExplodeOpenChange, backgroundOpen = false, onBackgroundOpenChange, textOpen = false, onTextOpenChange, projectId = null }: {
   mode: ViewMode;
   onLeave: () => void;
   turntable: boolean;
   onTurntable?: () => void;
   saving?: TurnSaving;
+  explodeOpen?: boolean;
+  onExplodeOpenChange?: (open: boolean) => void;
   backgroundOpen?: boolean;
   onBackgroundOpenChange?: (open: boolean) => void;
   textOpen?: boolean;
@@ -84,21 +87,31 @@ export function ViewModeExit({ mode, onLeave, turntable, onTurntable, saving, ba
   // What went wrong stands under the button until it goes by itself.
   const save = (format: TurnFormat) => void saving?.save(format).catch(() => undefined);
   // One window at a time: by the keys there is no press beside the open one that would close it.
-  const openBackground = useCallback((open: boolean) => {
-    if (open) {
-      setMenuOpen?.(false);
-      onTextOpenChange?.(false);
-    }
-    onBackgroundOpenChange?.(open);
-  }, [onBackgroundOpenChange, onTextOpenChange, setMenuOpen]);
-  const openText = useCallback((open: boolean) => {
+  const openExplode = useCallback((open: boolean) => {
     if (open) {
       setMenuOpen?.(false);
       onBackgroundOpenChange?.(false);
+      onTextOpenChange?.(false);
+    }
+    onExplodeOpenChange?.(open);
+  }, [onBackgroundOpenChange, onExplodeOpenChange, onTextOpenChange, setMenuOpen]);
+  const openBackground = useCallback((open: boolean) => {
+    if (open) {
+      setMenuOpen?.(false);
+      onExplodeOpenChange?.(false);
+      onTextOpenChange?.(false);
+    }
+    onBackgroundOpenChange?.(open);
+  }, [onBackgroundOpenChange, onExplodeOpenChange, onTextOpenChange, setMenuOpen]);
+  const openText = useCallback((open: boolean) => {
+    if (open) {
+      setMenuOpen?.(false);
+      onExplodeOpenChange?.(false);
+      onBackgroundOpenChange?.(false);
     }
     onTextOpenChange?.(open);
-  }, [onBackgroundOpenChange, onTextOpenChange, setMenuOpen]);
-  const awake = Boolean(canSave && (menuOpen || state.phase !== "idle")) || backgroundOpen || textOpen;
+  }, [onBackgroundOpenChange, onExplodeOpenChange, onTextOpenChange, setMenuOpen]);
+  const awake = Boolean(canSave && (menuOpen || state.phase !== "idle")) || explodeOpen || backgroundOpen || textOpen;
   const keys = comboLabel(mode === "presentation" ? PRESENTATION_SHORTCUT : PREVIEW_SHORTCUT);
   const label = mode === "presentation" ? t("viewMode.leavePresentation") : t("viewMode.leavePreview");
   return (
@@ -115,6 +128,7 @@ export function ViewModeExit({ mode, onLeave, turntable, onTurntable, saving, ba
           <span>{t("viewMode.turntable")}</span>
         </button>
       ) : null}
+      {mode === "presentation" && onTurntable && onExplodeOpenChange ? <PresentationExplode open={explodeOpen} onOpenChange={openExplode} /> : null}
       {mode === "presentation" && onTurntable && onBackgroundOpenChange ? <PresentationBackground open={backgroundOpen} onOpenChange={openBackground} /> : null}
       {mode === "presentation" && onTurntable && onTextOpenChange ? <PresentationTextTool projectId={projectId} open={textOpen} onOpenChange={openText} /> : null}
       {canSave ? (
@@ -126,6 +140,7 @@ export function ViewModeExit({ mode, onLeave, turntable, onTurntable, saving, ba
             </button>
           ) : (
             <button type="button" aria-haspopup="menu" aria-expanded={menuOpen} title={t("viewMode.saveHint")} onClick={() => {
+              onExplodeOpenChange?.(false);
               onBackgroundOpenChange?.(false);
               onTextOpenChange?.(false);
               saving.setMenuOpen(!menuOpen);

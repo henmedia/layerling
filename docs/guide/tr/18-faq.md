@@ -578,7 +578,7 @@ Ayrıntılar: [Bir gövdeyi diğerinden kesip çıkarma](chapter:solids-and-hole
 
 ### Tüm şekillerin ve ayarlarının bir listesi var mı?
 
-Evet. [Şekil kataloğu (PDF, İngilizce)](https://layerling.com/downloads/layerling-shapes.pdf) kitaplıktaki her şekli tüm ayarlarıyla listeler: başlangıç değeri, aralığı ve ne yaptığı. Her sürümde yeniden oluşturulur.
+Evet. [Şekil kataloğu (PDF)](https://layerling.com/downloads/layerling-shapes-tr.pdf) kitaplıktaki her şekli tüm ayarlarıyla listeler: başlangıç değeri, aralığı ve ne yaptığı. Her sürümde yeniden oluşturulur.
 
 Daha fazla bilgi: [Tüm şekillere bir bakış](chapter:shapes#tuem-sekillere-bir-bak-s)
 
@@ -619,6 +619,12 @@ Daha fazla bilgi: [Dışa aktarma](chapter:files-and-saving#exporting)
 layerling'in 3MF dosyası kendi plakalarını taşımaz: Bambu Studio ve OrcaSlicer bir 3MF'teki plakaları yalnızca proje ayarlarıyla birlikte okur, bu ayarlar da kendi yazıcı, filament ve işlem profillerinizin yerine geçeceği için dışa aktarma bunları dosyaya koymaz. Dosyayı açtıktan sonra dilimleyicide **Arrange** (A) tuşuna basın: tablanın çoğunu kaplayan parçalar plaka başına bir tane yerleşir. Ya da dışa aktarırken {{ui:export.plates}} altında {{ui:export.platesEach}} seçeneğini seçin: tabla başına bir 3MF içeren bir ZIP ya da {{ui:export.saveToShared}} ile sunucu klasöründe ayrı dosyalar alırsınız.
 
 Daha fazla bilgi: [Dışa aktarma](chapter:files-and-saving#exporting)
+
+### Yazıcımın tablasından daha büyük bir şey tasarlayabilir miyim?
+
+Evet: {{ui:workspace.title}} penceresinde, {{ui:workspace.workplane}} bölümündeki {{ui:workspace.size}} listesi 2000 × 2000 mm'ye kadar çıkar; {{ui:workspace.width}} ve {{ui:workspace.length}} alanlarına ise en fazla 5000 mm yazabilirsiniz. Yazdırmak için önce başlangıç sayfasında tasarımın menüsündeki {{ui:dashboard.openCopy}} ile bir kopya oluşturun, çünkü sonraki adımlar parçaları birbirinden ayırır. Kopyada aynı yerdeki {{ui:workspace.printer}} listesinden yazıcınızı seçin: her baskı tablası o zaman yazıcınızın tablası kadar olur. Çok büyük bir parçayı seçip {{ui:editor.tool.split}} aracındaki {{ui:split.modeFit}} seçeneğiyle bölün. Ardından hiçbir şey seçili değilken {{ui:editor.tool.buildPlates}} düğmesine, sonra çubuktaki {{ui:plates.arrange}} düğmesine tıklayın; bir tablaya sığmayan olduğu yerde kalır, [[D]] ise havada duran seçili parçaları aşağı indirir.
+
+Daha fazla bilgi: [Baskı tablaları](chapter:view-and-workplane#bask-tablalar)
 
 ### Renklerim dilimleyiciye nasıl aktarılır?
 

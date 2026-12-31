@@ -1,0 +1,598 @@
+{
+ "box": {
+  "about": "Suorakulmainen kappale, useimpien osien alku. Se voi olla myös kahdentoista sauvan avoin kehys.",
+  "example": "60 × 40 × 25 mm:n kotelo pienelle piirilevylle."
+ },
+ "roundedBox": {
+  "about": "Laatikko, jonka reunat ovat valmiiksi pyöristetyt.",
+  "example": "Pehmeäreunainen tarjotin tai kaukosäätimen kuori."
+ },
+ "cylinder": {
+  "about": "Pyöreä pylväs, kiekko tai tappi; alle 360° leikkaa siitä viipaleen pois.",
+  "example": "20 mm:n välikappale akselille."
+ },
+ "shapedCylinder": {
+  "about": "Sylinteri, jonka ylä- ja alapinta voivat pullistua tai kaartua sisäänpäin, myös renkaana.",
+  "example": "Matala vati tai linssin muotoinen nappi."
+ },
+ "slot": {
+  "about": "Sauva, jossa on puolipyöreät päät, toinen haluttaessa kapeampi.",
+  "example": "Pitkänomainen reikä säädettävälle ruuville tai hihnasuojus."
+ },
+ "ellipse": {
+  "about": "Soikea pylväs tai kiekko.",
+  "example": "Soikea kaapeliläpivienti työpöytään."
+ },
+ "polygon": {
+  "about": "Prisma, jossa on kolme tai useampia sivuja.",
+  "example": "Kuusikulmainen kynäteline."
+ },
+ "wedge": {
+  "about": "Suorakulmainen kolmioprisma, jossa on kalteva pinta.",
+  "example": "Ovenpysäytin."
+ },
+ "cove": {
+  "about": "Kovera, kaareva lista sisänurkkaan.",
+  "example": "Laatikon kahden seinän välisen nurkan pyöristäminen."
+ },
+ "profileBar": {
+  "about": "Palkki, jonka poikkileikkaus on esimerkiksi I, T, U, L, DIN-kisko tai uraprofiili.",
+  "example": "Pätkä DIN-kiskoa, jonka ympärille suunnitellaan klipsi."
+ },
+ "sphere": {
+  "about": "Pallo.",
+  "example": "Nuppi tai kuula kuularataan."
+ },
+ "cone": {
+  "about": "Kartio, jossa on tasainen huippu, jos annat sille sellaisen.",
+  "example": "Suppilon muotoinen välikappale tai puu pienoismalliin."
+ },
+ "curvedCone": {
+  "about": "Kartio, jonka kylki kaartuu sisäänpäin kuin trumpetissa tai ulospäin kuin kupolissa.",
+  "example": "Pienen torven kello-osa."
+ },
+ "pyramid": {
+  "about": "Pyramidi, jossa on kolme tai useampia sivuja.",
+  "example": "Katto pieneen torniin."
+ },
+ "trapezohedron": {
+  "about": "Kappale, jossa on leijan muotoisia tahkoja, kaksi kertaa niin monta kuin sivuja.",
+  "example": "Kymmentahkoinen noppa."
+ },
+ "gemstone": {
+  "about": "Viistehiottu kivi.",
+  "example": "Jalokivi lautapelin kruunuun."
+ },
+ "roof": {
+  "about": "Tasaisella sivullaan makaava kolmisivuinen prisma, valmiina katoksi.",
+  "example": "Linnunpöntön katto."
+ },
+ "round-roof": {
+  "about": "Lappeellaan makaava puolisylinteri.",
+  "example": "Tunnelin suuaukko tai postilaatikon kansi."
+ },
+ "half-sphere": {
+  "about": "Kupoli, jossa on tasainen pohja.",
+  "example": "Kumitassun muoto tai lampun kupu."
+ },
+ "paraboloid": {
+  "about": "Kupoli, joka kapenee pyöristettyyn kärkeen.",
+  "example": "Raketin nokkakartio."
+ },
+ "head": {
+  "about": "Sileä pään tai kypärän aihio ilman kasvoja.",
+  "example": "Cosplay-kypärän pohja."
+ },
+ "egg": {
+  "about": "Kokonainen muna tai kaksi onttoa puoliskoa, jotka sulkeutuvat yllätyksen ympärille.",
+  "example": "Yhteen kierrettävä pääsiäismuna."
+ },
+ "torus": {
+  "about": "Rengas, jonka poikkileikkaus on pyöreä.",
+  "example": "O-renkaan näköinen rengas tai lautasliinarengas."
+ },
+ "sector": {
+  "about": "Kiekon viipale.",
+  "example": "Kakkupalan muotoinen ohjain tai astelevyn aihio."
+ },
+ "arrow": {
+  "about": "Litteä nuoli, suora tai kaareva.",
+  "example": "Suuntaopaste kannessa."
+ },
+ "loft": {
+  "about": "Sulava siirtymä ääriviivasta toiseen, umpinainen tai ontto.",
+  "example": "Neliöstä pyöreäksi muuttuva sovitin pölynimurin letkuun."
+ },
+ "tube": {
+  "about": "Suora putki tai holkki, pyöreä tai kulmikas.",
+  "example": "25 mm:n holkki tangon ympärille."
+ },
+ "bentTube": {
+  "about": "Putki, joka koostuu suorista pätkistä ja niiden välisistä taivutuksista.",
+  "example": "Koukku tai kaapeliohjain."
+ },
+ "pipeFitting": {
+  "about": "Kulmaliitin, jatkomuhvi, T-haara tai viistohaara, päissä muhvit tai istukat.",
+  "example": "Kahden purunpoistoletkun liittäminen."
+ },
+ "vase": {
+  "about": "Maljakko, jolla on oma rungon muoto, kuvio, pohja ja jalat.",
+  "example": "Maljakkotilassa tulostettu spiraalimaljakko."
+ },
+ "planter": {
+  "about": "Maljakko kukkaruukuksi säädettynä.",
+  "example": "Aluslautasellinen ruukku ikkunalaudalle."
+ },
+ "lampshade": {
+  "about": "Maljakko lampunvarjostimeksi säädettynä.",
+  "example": "Kuvioitu varjostin LED-lampulle."
+ },
+ "counterbore": {
+  "about": "Reikä, jossa on tasapohjainen upotus ruuvin kannalle.",
+  "example": "M4-kuusiokoloruuvin upottaminen kanteen."
+ },
+ "countersink": {
+  "about": "Reikä, jossa on kartiomainen upotus uppokantaruuville.",
+  "example": "Kannattimen ruuvaaminen seinään pinnan tasoon jäävillä ruuveilla."
+ },
+ "teardrop": {
+  "about": "Vaakasuora reikä, jonka terävä yläosa tulostuu ilman tukia.",
+  "example": "Tangon reikä osan sivun läpi."
+ },
+ "port": {
+  "about": "Aukko USB-, HDMI-, DisplayPort- tai verkkoliittimelle.",
+  "example": "Kotelon USB-C-aukko."
+ },
+ "keyhole": {
+  "about": "Ura, jolla osa ripustetaan ruuvin kantaan.",
+  "example": "Hyllyn ripustaminen kahteen ruuviin."
+ },
+ "threadInsert": {
+  "about": "Työkalu, joka leikkaa valittuun kappaleeseen reiän lämmöllä upotettavalle kierreholkille. Sitä ei aseteta muotona.",
+  "example": "M3-kierreholkit usein avattavaan kanteen."
+ },
+ "magnetPocket": {
+  "about": "Työkalu, joka leikkaa valittuun kappaleeseen taskun magneetille. Sitä ei aseteta muotona.",
+  "example": "Ruuviton magneettikansi."
+ },
+ "drillJig": {
+  "about": "Työkalu, joka tekee valitun kappaleen paikoista tai rei'istä levyn, jossa on ohjausreiät. Sitä ei aseteta muotona.",
+  "example": "Tulostetun kannattimen reikien poraaminen lautaan."
+ },
+ "thread": {
+  "about": "Kierretanko, ruuvi, mutteri tai kierrereikä.",
+  "example": "M8-nuppi ja siihen sopiva kierrereikä."
+ },
+ "washer": {
+  "about": "ISO 7089 -standardin mukainen aluslevy.",
+  "example": "Tulostettu aluslevy, joka jakaa ruuvin puristusta."
+ },
+ "finishingWasher": {
+  "about": "Kuppimainen aluslevy uppokantaruuvin alle.",
+  "example": "Siisti ruuvinkanta näkyvään paneeliin."
+ },
+ "turningKnob": {
+  "about": "Ote ostetulle ruuville, mutterille, kierreholkille tai akselille.",
+  "example": "Siipinuppi M6-pulttiin."
+ },
+ "hinge": {
+  "about": "Sarana, joka tulostetaan valmiiksi koottuna tai kahtena puoliskona, jotka voi nostaa irti, napsauttaa yhteen tai liittää omalla tapilla.",
+  "example": "Pienen rasian kansi."
+ },
+ "foldingHandle": {
+  "about": "Lappeelleen taittuva kantokahva, tulostetaan valmiiksi koottuna.",
+  "example": "Kahva työkalulaukkuun."
+ },
+ "dovetail": {
+  "about": "Liukuliitos: lohenpyrstö ja sen ura.",
+  "example": "Pitkän osan kahden puoliskon liittäminen."
+ },
+ "pipeClamp": {
+  "about": "Kiinnike, joka pitää putken tai tangon pintaa vasten.",
+  "example": "22 mm:n putken kiinnittäminen seinään."
+ },
+ "screwBoss": {
+  "about": "Tappi ruuville tai kierreholkille.",
+  "example": "Kotelon sisäpuoliset kulmatapit."
+ },
+ "snapFit": {
+  "about": "Joustava koukku ja sen vastakappale.",
+  "example": "Kansi, joka napsahtaa kiinni ilman ruuveja."
+ },
+ "latch": {
+  "about": "Salpa, joka napsahtaa kahden tapin yli, toinen laatikossa ja toinen kannessa.",
+  "example": "Säilytyslaatikon sulkeminen."
+ },
+ "rib": {
+  "about": "Jäykistävä ripa tai kulmatuki.",
+  "example": "Hyllynkannattimen kulman vahvistaminen."
+ },
+ "panelScale": {
+  "about": "Asteikkoviivat ja numerot elektroniikan etupaneeliin.",
+  "example": "Asteikko potentiometrin ympärille."
+ },
+ "spring": {
+  "about": "Kierrejousi tai litteä jousi.",
+  "example": "Palautusjousi tulostettuun painikkeeseen."
+ },
+ "gear": {
+  "about": "Suorahampaiset, vinohampaiset ja kartiohammaspyörät, sisähammaspyörät, kierukkaruuvit, räikkäpyörät ja hammastangot.",
+  "example": "Kaksi moduulin 2 hammaspyörää pieneen kampikäyttöön."
+ },
+ "wormGearSet": {
+  "about": "Kierukkaruuvi ja kierukkapyörä yhteensopivana parina.",
+  "example": "Hidas, itselukittuva kääntöpöydän käyttö."
+ },
+ "hirth": {
+  "about": "Hammastettu kiekko, joka lukittuu käännettyyn kopioonsa kiinteissä kulmissa.",
+  "example": "Säädettävä nivel puhelintelineeseen."
+ },
+ "pulley": {
+  "about": "Hammashihnapyörä, oletuksena GT2; valittavissa ovat myös HTD-, T5- ja AT5-hihnat, kiilahihnat ja köydet.",
+  "example": "Piirturin moottorin hihnapyörä."
+ },
+ "ropePulley": {
+  "about": "Pyörä köydelle tai narulle, valinnaisella laakeripesällä.",
+  "example": "Väkipyörä verhon nyörille."
+ },
+ "bearing": {
+  "about": "Liukulaakeri tavallisten kuulalaakerien mitoissa: kaksi kuulatonta rengasta, jotka tulostetaan valmiiksi koottuina ja pyörivät toisissaan.",
+  "example": "Tulostettu 608, jolla kela pyörii 8 mm:n tangolla."
+ },
+ "stepperMotor": {
+  "about": "NEMA 17 -moottori todellisessa koossa.",
+  "example": "Tulostimen moottorikiinnikkeen suunnittelu."
+ },
+ "linearRail": {
+  "about": "MGN9- tai MGN12-johde vaunuineen, todellisessa koossa.",
+  "example": "Pienen CNC-akselin suunnittelu."
+ },
+ "gridfinity": {
+  "about": "Rasiat, pohjalevyt ja tarjottimet 42 mm:n Gridfinity-ruudukossa.",
+  "example": "Laatikollinen ruuvirasioita."
+ },
+ "toolInsert": {
+  "about": "Alusta, jossa on työkalujesi ääriviivojen mukaiset taskut, Gridfinity- tai tavallisella laatikkopohjalla.",
+  "example": "Laatikon sisäosa pihdeille ja ruuvitaltoille."
+ },
+ "sbcBoard": {
+  "about": "Yhden piirilevyn tietokone todellisessa koossa.",
+  "example": "Raspberry Pi -kotelon suunnittelu."
+ },
+ "fan": {
+  "about": "Aksiaali- tai radiaalipuhallin, jonka reiät voivat mennä seinän läpi.",
+  "example": "Tuulettimen aukko kotelossa."
+ },
+ "vesaPlate75": {
+  "about": "VESA-kiinnityslevy.",
+  "example": "Minitietokoneen kiinnittäminen näytön taakse."
+ },
+ "energyChain": {
+  "about": "Valmiiksi koottuna tulostettava kaapeliketju, kierrettynä spiraaliksi.",
+  "example": "Liikkuvan tulostuspään kaapeleiden ohjaaminen."
+ },
+ "marbleTrack": {
+  "about": "Kuularadan osa.",
+  "example": "Mutka keittiön pöydälle rakennettavaan rataan."
+ },
+ "skadis": {
+  "about": "Koukkulevy reikätauluihin, joissa on 5 × 15 mm:n urat, useita koukkutyylejä.",
+  "example": "Kuuloketeline reikätaulussa."
+ },
+ "skadisBin": {
+  "about": "Reikätauluun ripustettava laatikko.",
+  "example": "Pienosat käden ulottuvilla."
+ },
+ "skadisCup": {
+  "about": "Pyöreä tai soikea kuppi reikätauluun.",
+  "example": "Kynät ja siveltimet työpöydän yläpuolella."
+ },
+ "skadisBoard": {
+  "about": "Oma reikätaulu, tarvittaessa tulostusalustan mukaan jaettuna.",
+  "example": "Pieni seinäpaneeli tulostimen viereen."
+ },
+ "skadisRail": {
+  "about": "Taustalevy, jossa on avaimenreikäurat ja joka liu'utetaan 25 mm:n ruudukossa oleviin seinätappeihin.",
+  "example": "Oma pidike olemassa olevaan tappiseinään."
+ },
+ "skadisRailPeg": {
+  "about": "Ruuvireiällä varustettu seinätappi Slot Back -taustalle.",
+  "example": "Kahden tapin ruuvaaminen lautaan."
+ },
+ "skadisOpenGrid": {
+  "about": "openGrid-seinälaatta 28 mm:n ruudukossa.",
+  "example": "Modulaarinen seinä työpenkin yläpuolelle."
+ },
+ "skadisOpenGridSnap": {
+  "about": "Klipsi, joka napsahtaa openGrid-ruutuun ja kantaa pidikettäsi.",
+  "example": "Ruuvitalttateline openGridissä."
+ },
+ "skadisOpenGridConnector": {
+  "about": "Liittää kaksi openGrid-levyä reunoistaan yhteen.",
+  "example": "Seinän laajentaminen toisella laatalla."
+ },
+ "skadisTClip": {
+  "about": "Neljänneskierroskiinnike reikätaulun uriin.",
+  "example": "Osa, joka irtoaa kiertämällä."
+ },
+ "skadisTClipSeat": {
+  "about": "Osaasi tuleva pesä, johon T-Clip kiinnittyy.",
+  "example": "Oman pidikkeen takapuoli."
+ },
+ "skadisJoiner": {
+  "about": "Tapillinen levy kahden taulun sauman taakse.",
+  "example": "Kaksi taulua vierekkäin yhtenä."
+ },
+ "skadisEdgeJoiner": {
+  "about": "Klipsi ulkoreunaan kohtaan, jossa kaksi taulua kohtaavat; ei vie yhtään uraa.",
+  "example": "Taulujen liittäminen uria menettämättä."
+ },
+ "skadisSnapPeg": {
+  "about": "Yksittäinen tappi, joka napsahtaa uraan.",
+  "example": "Avaimenperän ripustaminen."
+ },
+ "frenchCleat": {
+  "about": "Kaksi viistettyä listaa: toinen seinään, toinen osaan.",
+  "example": "Hylly, jonka voi nostaa suoraan irti."
+ },
+ "shelfConnector": {
+  "about": "U-urainen liitin, joka yhdistää levyt hyllyköksi.",
+  "example": "Kuutiohylly sahatuista levyistä."
+ },
+ "text": {
+  "about": "3D-kirjaimet suorana, kaarella tai omaa käyrää pitkin.",
+  "example": "Koholla oleva nimi kannessa."
+ },
+ "braille": {
+  "about": "Englanninkielinen pistekirjoitus koholla olevina pisteinä, kirjain kirjaimelta tai lyhenteillä.",
+  "example": "Merkintä säilytyslaatikkoon."
+ },
+ "nameTag": {
+  "about": "Kyltti, jossa nimi on kerroksina, valinnaisella avainrenkaalla.",
+  "example": "Kaksivärinen nimikyltti koululaukkuun."
+ },
+ "iconTag": {
+  "about": "Kuvasta tai symbolista tehty kyltti, valinnaisella avainrenkaalla.",
+  "example": "Tassunjälkiavaimenperä."
+ },
+ "qrCode": {
+  "about": "QR-koodi tulostettavana kappaleena.",
+  "example": "Wi-Fi-tunnukset vieraille."
+ },
+ "star": {
+  "about": "Tähti, jossa on 3–32 sakaraa.",
+  "example": "Joulukuusen latvatähti."
+ },
+ "heart": {
+  "about": "Sydämen muoto.",
+  "example": "Pakettikortti."
+ },
+ "crescent": {
+  "about": "Puolikuu.",
+  "example": "Yövalon etulevy."
+ },
+ "knurl": {
+  "about": "Pienistä harjanteista muodostuva pitopinta.",
+  "example": "Nuppi, jota on helppo kiertää märin käsin."
+ },
+ "patties": {
+  "about": "Levy, jossa on toistuva kuvio, myös sapluunana tai leimasimena.",
+  "example": "Hunajakennotuuletusritilä kanteen."
+ },
+ "pictureFrame": {
+  "about": "Kuvakehys, jossa on lista, tila lasille ja taustalevylle sekä avaimenreiät ripustamiseen.",
+  "example": "Kehys 10 × 15 cm:n valokuvalle."
+ },
+ "ruler": {
+  "about": "Mittaustyökalu, jota ei koskaan viedä tiedostoon.",
+  "example": "Etäisyyden tarkistaminen alustalla."
+ },
+ "archPart-cottage": {
+  "about": "Englantilaisen mökin ikkunat, ovet ja yksityiskohdat pienoisrakentamiseen.",
+  "example": "Mökin julkisivu H0-mittakaavassa."
+ },
+ "archPart-brick": {
+  "about": "Osia tiili- ja kaupunkitaloihin.",
+  "example": "Ikkunat pienoiskaupungin kadulle."
+ },
+ "archPart-victorian": {
+  "about": "Osia viktoriaanisiin ja vanhankaupungin rakennuksiin.",
+  "example": "Kaupan julkisivu pienoisrautatielle."
+ },
+ "archPart-industrial": {
+  "about": "Osia teollisuuden aikakaudelta.",
+  "example": "Pienen tehtaan ikkunat."
+ },
+ "archPart-western": {
+  "about": "Osia villin lännen kaupunkiin.",
+  "example": "Saluunan julkisivu."
+ },
+ "archPart-gothic": {
+  "about": "Goottilaisia ikkunoita, koristeita ja irvikuvia.",
+  "example": "Kappeli pöytäpeliin."
+ },
+ "archPart-signs": {
+  "about": "Historiallisia kylttejä.",
+  "example": "Majatalon kyltti oven yläpuolella."
+ },
+ "archPart": {
+  "about": "Klassisia ikkunoita, ovia ja kehyksiä.",
+  "example": "Yksinkertainen ikkuna mihin tahansa taloon."
+ },
+ "archPart-roof": {
+  "about": "Katon osia ja savupiippuja.",
+  "example": "Pienoistalon viimeistely."
+ },
+ "houseRoof": {
+  "about": "Katto, jossa on valittu kaltevuus pohjapiirroksen yllä.",
+  "example": "Pienoisaseman katto."
+ },
+ "corrugatedSheet": {
+  "about": "Aaltopeltilevy.",
+  "example": "Vajan katto pienoisradalla."
+ },
+ "windowFrame": {
+  "about": "Ikkunankehys välipuitteineen.",
+  "example": "Uusi ikkunanpuite pienoismalliin."
+ },
+ "cagedLadder": {
+  "about": "Selkäsuojallinen tikas.",
+  "example": "Vesitornin yksityiskohta."
+ },
+ "entryStairs": {
+  "about": "Sisäänkäyntiportaat, joissa on kaidevaihtoja.",
+  "example": "Talon edessä olevat portaat."
+ },
+ "gratingPlatform": {
+  "about": "Ritilätaso.",
+  "example": "Kulkusilta teollisuusmallissa."
+ },
+ "latticeTower": {
+  "about": "Ristikkotorni tai -masto.",
+  "example": "Radiomasto pienoisradalle."
+ },
+ "brick-plate": {
+  "about": "Ohut nuppilevy, joka sopii yleisiin palikkajärjestelmiin.",
+  "example": "Puuttuva 2 × 4 -levy."
+ },
+ "brick-tile": {
+  "about": "Levy, jossa on sileä yläpinta.",
+  "example": "Lattia palikkamallissa."
+ },
+ "brick-jumper": {
+  "about": "Levy, jonka keskellä on yksi nuppi.",
+  "example": "Osan siirtäminen puolen nupin verran."
+ },
+ "brick-corner": {
+  "about": "L-muotoinen levy.",
+  "example": "Kahden seinän sitominen yhteen."
+ },
+ "brick-baseplate": {
+  "about": "Suuri pohjalevy, jolle rakennetaan.",
+  "example": "Pienen mallin maapohja."
+ },
+ "brick": {
+  "about": "Tavallisen nuppijärjestelmän palikka missä tahansa koossa.",
+  "example": "Palikka, jossa on oma nimesi."
+ },
+ "brick-slope": {
+  "about": "45°:n kattopalikka.",
+  "example": "Harjakatto."
+ },
+ "brick-slopeFlat": {
+  "about": "Loiva viiste.",
+  "example": "Loiva katto tai ramppi."
+ },
+ "brick-slopeSteep": {
+  "about": "Jyrkkä viiste.",
+  "example": "Kirkontornin huippu."
+ },
+ "brick-slopeInverted": {
+  "about": "Ylöspäin levenevä viiste.",
+  "example": "Erkkerin ulkonema."
+ },
+ "brick-ridge": {
+  "about": "Palikka, joka sulkee katon harjan.",
+  "example": "Katon harja."
+ },
+ "brick-round": {
+  "about": "Pyöreä palikka.",
+  "example": "Pylväs tai savupiippu."
+ },
+ "brick-roundPlate": {
+  "about": "Pyöreä levy.",
+  "example": "Lamppu tai nappiyksityiskohta."
+ },
+ "brick-cone": {
+  "about": "Kartiopalikka.",
+  "example": "Tornin huippu."
+ },
+ "brick-arch": {
+  "about": "Kaari.",
+  "example": "Porttiholvi."
+ },
+ "brick-steps": {
+  "about": "Portaat palikkamuodossa.",
+  "example": "Portaat ovelle."
+ },
+ "brick-gutter": {
+  "about": "Palikka, jossa on kouru.",
+  "example": "Sadevesikouru katolla."
+ },
+ "brick-figure": {
+  "about": "Pieni hahmo, joka seisoo nuppien päällä.",
+  "example": "Ihminen pienoismalliin."
+ },
+ "brick-movingFigure": {
+  "about": "Hahmo, jonka pää kääntyy ja kädet heiluvat.",
+  "example": "Vilkuttava hahmo."
+ },
+ "brick-pinHole": {
+  "about": "Palikka, jonka sivujen läpi menee reikiä tapeille ja akseleille.",
+  "example": "Kääntyvä nivel."
+ },
+ "brick-large": {
+  "about": "Kaksinkertaisen kokoinen palikka pienille käsille.",
+  "example": "Rakennuspalikoita taaperoille."
+ },
+ "brick-mini": {
+  "about": "Puolikokoinen palikka.",
+  "example": "Pikkuruinen pöytämalli."
+ },
+ "brick-window": {
+  "about": "Ikkunankehys, joka rakennetaan palikkaseinään.",
+  "example": "Talon ikkuna."
+ },
+ "brick-windowWide": {
+  "about": "Leveämpi ikkunankehys.",
+  "example": "Näyteikkuna."
+ },
+ "brick-door": {
+  "about": "Ovenkarmi palikkaseiniin.",
+  "example": "Ulko-ovi."
+ },
+ "brick-fence": {
+  "about": "Nupeille asennettava aita.",
+  "example": "Puutarha-aita."
+ },
+ "brick-gear": {
+  "about": "16-hampainen hammaspyörä, joka pyörii omalla akselilla.",
+  "example": "Yksinkertainen hammaspyörävälitys."
+ },
+ "brick-gearMedium": {
+  "about": "24-hampainen hammaspyörä.",
+  "example": "Välityssuhteen yksi porras."
+ },
+ "brick-gearLarge": {
+  "about": "40-hampainen hammaspyörä.",
+  "example": "Hidas viimeinen veto."
+ },
+ "brick-wheel": {
+  "about": "Pyörä palikkamalleihin.",
+  "example": "Pieni auto."
+ },
+ "brick-axleHole": {
+  "about": "Levy, jossa on suoraan alaspäin menevä reikä akselille.",
+  "example": "Kääntöpöydän laakerointi."
+ },
+ "brick-hinge": {
+  "about": "Saranalevy.",
+  "example": "Avautuva kansi tai ramppi."
+ },
+ "brick-hingeWide": {
+  "about": "Leveämpi saranalevy.",
+  "example": "Suuri läppä."
+ },
+ "brick-studHoles": {
+  "about": "Nupeille sopivat reiät, leikattuina omaan muotoosi.",
+  "example": "Hahmon saaminen istumaan palikoille."
+ },
+ "brick-undersideHole": {
+  "about": "Ontto alapuoli, leikattuna omaan muotoosi.",
+  "example": "Minkä tahansa kappaleen muuttaminen palikaksi."
+ },
+ "brick-looseStuds": {
+  "about": "Irralliset nupit, jotka voi ryhmittää muotoon.",
+  "example": "Nupit muotoillun osan päälle."
+ }
+}

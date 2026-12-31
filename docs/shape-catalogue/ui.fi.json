@@ -1,0 +1,78 @@
+{
+  "on": "Päällä",
+  "off": "Pois",
+  "freeText": "Vapaa teksti",
+  "typeRange": "(kirjoita {low}–{high})",
+  "typeUpTo": "(kirjoita enintään {high})",
+  "typeDownTo": "(kirjoita vähintään {low})",
+  "above": "yli {value}",
+  "andMore": "{list} ja {count} muuta",
+  "condition": "{label}: {value}",
+  "or": "tai",
+  "conditions": "{outer}, {inner}",
+  "toolEntry": "Työkalu valitulle kappaleelle; sillä on oma ikkunansa.",
+  "noteNameTag": "Nimi, kerrokset ja avainrengas säädetään kortissa ”{t:shape.nameTag}”; kirjaimilla on samat asetukset kuin muodolla ”{t:shape.text}”.",
+  "noteWormGearSet": "Asettaa kierukan ja sen kierukkapyörän; kummallakin on muodon ”{t:shape.gear}” asetukset, myös ”{t:inspector.gearType}”.",
+  "noteGridfinity": "Lokeroilla, väliseinillä ja niiden merkinnöillä on oma korttinsa.",
+  "noteBentTube": "Segmenteillä (pituudet ja taivutuskulmat) on oma korttinsa.",
+  "noteArchPart": "Tyyli ja osa valitaan kortissa ”{t:shape.archPart}”, joka lisää myös aukon seinää varten.",
+  "windowIconTag": "Luodaan SVG-, PNG- tai JPG-tiedostosta omassa ikkunassaan ja säädetään sitten kortissa ”{t:iconTag.title}”.",
+  "windowQrCode": "Luodaan tekstistä omassa ikkunassaan.",
+  "windowToolInsert": "Luodaan työkalujen valokuvasta tai piirroksesta omassa ikkunassaan, Gridfinity- tai tavallisella laatikkopohjalla; ”{t:toolInsert.edit}” avaa ikkunan uudelleen.",
+  "boardWithCamera": "{t:sbcBoard.board}: kamerallinen",
+  "upThroughLid": "Lattakaapelit, nastasto tai kameran linssi ylös kannen läpi: {on}",
+  "title": "Muodot ja asetukset",
+  "coverTitleStart": "Muodot",
+  "coverTitleEnd": "ja asetukset",
+  "coverText": "Koko muotokirjasto kaikkine asetuksineen: mistä kukin alkaa, kuinka pitkälle se menee ja mitä se tekee.",
+  "version": "Versio {version}",
+  "shapeCount": "Muotoja: {count}",
+  "sectionCount": "Osioita: {count}",
+  "howToTitle": "Näin luet tätä luetteloa",
+  "howToPage": "Lukuohje",
+  "howToLead": "Kirjaston jokainen muoto ja sen ominaisuuspaneelin jokainen asetus niillä nimillä, rajoilla, valinnoilla ja vihjeillä, jotka ohjelma itse näyttää. Luettelo luodaan ohjelmasta, joten se vastaa versiota {version}.",
+  "howTo": [
+    [
+      "Alue tai valinnat",
+      "Luvulle tämä on se, mitä liukusäädin tarjoaa; pituudet ovat millimetreinä (mm), kulmat asteina. Plusmerkki (+) tarkoittaa, että voit kirjoittaa kenttään suuremman arvon, enintään {maximum}; jos kirjoittamisella on muu raja, se mainitaan. Jotkin rajat riippuvat muodon koosta; ne on annettu uudelle muodolle sellaisena kuin se tulee kirjastosta."
+    ],
+    [
+      "Alkuarvo",
+      "Arvo, joka uudella muodolla on. Omat tallennetut oletusarvosi voivat muuttaa sitä, samoin tulostimellesi mitattu välys."
+    ],
+    [
+      "Näkyy, kun …",
+      "Nämä asetukset näkyvät vain, kun toisella asetuksella on mainittu arvo, esimerkiksi kytkin on päällä tai pois tai luku on yli 0."
+    ],
+    [
+      "Kiinteä tai reikä",
+      "Jokainen muoto on kiinteä tai reikä. Reikä poistaa materiaalia niistä kiinteistä kappaleista, joiden kanssa se on ryhmitetty. Väri valitaan painikkeella ”{t:inspector.solid}”, ja jokaisen muodon voi tehdä läpinäkyväksi."
+    ],
+    [
+      "Sijainti ja kierto",
+      "Jokaista muotoa voi siirtää ja kääntää vetämällä sen kahvoista tai kirjoittamalla luvut. Näitä ei toisteta kunkin muodon kohdalla."
+    ],
+    [
+      "Omat asetukset",
+      "Joillakin muodoilla on omat paneelinsa, esimerkiksi nimikyltin kerrokset tai työkalusisäosan taskut. Yksinkertaisissa muodoissa on lisäksi kytkin ”{t:inspector.keepShapeZone}”, joka tekee niistä apukappaleita: se, minkä ne peittävät toisesta kappaleesta, säilyy ennallaan, kun sitä kappaletta skaalataan tai venytetään. Käyttöohje osoitteessa layerling.com selittää ne."
+    ]
+  ],
+  "contents": "Sisällys",
+  "shapesOne": "1 muoto",
+  "shapesMany": "Muotoja: {count}",
+  "index": "Aakkosellinen hakemisto",
+  "indexPage": "Hakemisto",
+  "sectionNumber": "Osio {number}",
+  "continued": "{name} (jatkuu)",
+  "forExample": "Esimerkiksi: {example}",
+  "sameAs": "Asetukset kuten muodossa {name} (sivu {page}).",
+  "notHere": "Ei tässä: {list}.",
+  "differentHere": "Tässä toisin:",
+  "hintAsFor": "Kuten muodossa {name}, sivu {page}.",
+  "shownWith": "Näkyy, kun {condition}",
+  "choicesInAll": "(valintoja yhteensä: {count})",
+  "colSetting": "Asetus",
+  "colStart": "Alkuarvo",
+  "colValues": "Alue tai valinnat",
+  "colHint": "Mitä se tekee"
+}
