@@ -1,7 +1,7 @@
 import { strFromU8, strToU8, unzipSync, zipSync } from "fflate";
 import { describe, expect, it } from "vitest";
 import { editorHistoryEntry } from "@/lib/editorHistory";
-import { exportLylProject, importLylProject, inspectLylProjectPackage, LYL_LIMITS } from "@/lib/lylProject";
+import { exportLylProject, importLylProject, inspectLylProjectPackage, LYL_LIMITS, LYL_SCHEMA_ID, recoverReadableLylProject } from "@/lib/lylProject";
 import { sha256Hex } from "@/lib/projectAssets";
 import { DEFAULT_SNAP_GRID, DEFAULT_WORKPLANE_WORKSPACE } from "@/lib/workplaneSettings";
 import type { WorkplaneShape } from "@/types/layerling";
@@ -108,27 +108,69 @@ describe("Audit gp31-05: lylProject bounds history.entries, importedMesh dimensi
     expect(valid.shapes[0].importedMesh?.triangleCount).toBe(1);
   });
 
-  it("handles deeply nested JSON objects without stack overflow on import, currentStateOnly, and export", async () => {
+  const deepPictureData = "A".repeat(3000);
+
+  async function nestedPackage(depth: number, state = 1) {
     const doc = JSON.parse(await baseDocText());
-    let cur: Record<string, unknown> = {};
-    const root = cur;
-    for (let i = 0; i < 4000; i += 1) {
-      const next: Record<string, unknown> = {};
-      cur.nested = next;
-      cur = next;
-    }
-    const deepPictureData = "A".repeat(3000);
-    cur.imageOwn = { data: deepPictureData };
-    doc.states[1].nodes[0].definition.pictureFrame = root;
-    const bytes = zipSync({ "project.json": strToU8(JSON.stringify(doc)) });
+    doc.states[state].nodes[0].definition.pictureFrame = "PICTURE_PLACEHOLDER";
+    // Six containers above pictureFrame, plus the leaf object and its imageOwn.
+    // Build the chain as text: JSON.stringify itself overflows on the 4,000-level fixture.
+    const count = depth - 8;
+    const picture = '{"nested":'.repeat(count) + JSON.stringify({ imageOwn: { data: deepPictureData } }) + "}".repeat(count);
+    const json = JSON.stringify(doc).replace('"PICTURE_PLACEHOLDER"', picture);
+    return zipSync({ "project.json": strToU8(json) });
+  }
 
+  it.each([501, 4000])("refuses %i levels before reading even a subset of the project (#3256)", async (depth) => {
+    // Also cover a deep undo state that currentStateOnly would otherwise discard.
+    const bytes = await nestedPackage(depth, depth === 501 ? 0 : 1);
+    await expect(importLylProject(bytes)).rejects.toThrow(/nested too deeply/i);
+    await expect(importLylProject(bytes, { currentStateOnly: true })).rejects.toThrow(/nested too deeply/i);
+    await expect(inspectLylProjectPackage(bytes)).rejects.toThrow(/nested too deeply/i);
+    await expect(inspectLylProjectPackage(bytes, { bounded: true })).rejects.toThrow(/nested too deeply/i);
+    await expect(recoverReadableLylProject(bytes)).resolves.toBeNull();
+  });
+
+  it("counts arrays and objects alike and accepts exactly 500 levels", async () => {
+    expect(LYL_LIMITS.projectJsonDepth).toBe(500);
+    const doc = JSON.parse(await baseDocText());
+    doc.extra = "ARRAY_PLACEHOLDER";
+    const pack = (count: number) => zipSync({
+      "project.json": strToU8(JSON.stringify(doc).replace('"ARRAY_PLACEHOLDER"', "[".repeat(count) + "0" + "]".repeat(count))),
+    });
+    await expect(inspectLylProjectPackage(pack(499))).resolves.toBeDefined();
+    await expect(inspectLylProjectPackage(pack(500))).rejects.toThrow(/nested too deeply/i);
+  });
+
+  it("still opens groups nested directly in a legacy JSON project", async () => {
+    const group = (id: string, child: WorkplaneShape) => baseBox({ id, groupedShapes: [child] });
+    const project = {
+      schema: LYL_SCHEMA_ID,
+      formatVersion: 0,
+      project: { id: "p", name: "Legacy", createdAt: 100, modifiedAt: 200 },
+      shapes: [group("outer", group("inner", baseBox()))],
+      workspace: DEFAULT_WORKPLANE_WORKSPACE,
+      snapGrid: DEFAULT_SNAP_GRID,
+    };
+    const restored = await importLylProject(strToU8(JSON.stringify(project)));
+    expect(restored.shapes[0].groupedShapes?.[0].groupedShapes?.[0].id).toBe("box-1");
+    const deep = JSON.stringify({ ...project, extra: "ARRAY_PLACEHOLDER" }).replace('"ARRAY_PLACEHOLDER"', "[".repeat(500) + "0" + "]".repeat(500));
+    await expect(importLylProject(strToU8(deep))).rejects.toThrow(/nested too deeply/i);
+  });
+
+  it("imports, saves and reopens the picture just below the nesting limit", async () => {
+    const depth = LYL_LIMITS.projectJsonDepth - 1;
+    const bytes = await nestedPackage(depth);
     const full = await importLylProject(bytes);
-    expect(full.shapes).toHaveLength(1);
     const curOnly = await importLylProject(bytes, { currentStateOnly: true });
-    expect(curOnly.shapes).toHaveLength(1);
+    const checkPicture = (shape: WorkplaneShape) => {
+      let leaf = shape.pictureFrame as Record<string, unknown>;
+      for (let i = 0; i < depth - 8; i += 1) leaf = leaf.nested as Record<string, unknown>;
+      expect((leaf.imageOwn as { data?: string }).data).toBe(deepPictureData);
+    };
+    checkPicture(full.shapes[0]);
+    checkPicture(curOnly.shapes[0]);
 
-    // Re-export should also not stack overflow in hasSettingPicture / storeSettingPictures,
-    // and re-importing should restore the extracted setting picture iteratively.
     const reExported = await exportLylProject({
       projectId: "p",
       projectName: "P",
@@ -145,8 +187,6 @@ describe("Audit gp31-05: lylProject bounds history.entries, importedMesh dimensi
     expect(reExported.byteLength).toBeGreaterThan(0);
 
     const reopened = await importLylProject(reExported, { currentStateOnly: true });
-    let leaf = reopened.shapes[0].pictureFrame as Record<string, unknown>;
-    for (let i = 0; i < 4000; i += 1) leaf = leaf.nested as Record<string, unknown>;
-    expect((leaf.imageOwn as { data?: string }).data).toBe(deepPictureData);
+    checkPicture(reopened.shapes[0]);
   });
 });

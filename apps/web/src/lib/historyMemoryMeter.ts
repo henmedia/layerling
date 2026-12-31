@@ -56,6 +56,15 @@ export function memoryMeterZone(level: number): MemoryMeterZone {
   return "red";
 }
 
+/**
+ * Whether the bar is there: always, unless it is switched off in the settings (asked in the drucktipps3d.de forum). Even
+ * then it comes back by itself while it is orange or red, so nobody runs into a full memory without a word.
+ */
+export function memoryMeterShown(switchedOn: boolean, level: number): boolean {
+  const zone = memoryMeterZone(level);
+  return switchedOn || zone === "orange" || zone === "red";
+}
+
 /** How many steps are lit: rounded to the nearest step, and one at least once there is anything at all. */
 export function memoryMeterLitSteps(level: number): number {
   if (!(level > 0)) return 0;

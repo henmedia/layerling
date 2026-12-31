@@ -211,6 +211,21 @@ describe("exact bodies of building bricks", () => {
     }
   }, 60_000);
 
+  it("cuts the wider hole into the head of a large figure too (Discussion #3251)", () => {
+    const volume = (change: BrickFields) => {
+      const mark = cad.checkpoint();
+      try {
+        return cad.getVolume(brickSolid(cad, brick({ brickType: "movingFigure", brickPlates: 10, ...change })));
+      } finally {
+        cad.releaseSince(mark);
+      }
+    };
+    // A large figure is a normal one twice as big but for that hole: 0.1 mm wider, about 3.5 mm in radius and 8.7 mm deep.
+    const missing = 8 * volume({}) - volume({ brickScale: "large" });
+    expect(missing).toBeGreaterThan(7);
+    expect(missing).toBeLessThan(12);
+  }, 60_000);
+
   it("leaves a 48 × 48 baseplate to its mesh, and builds a 32 × 32 one in a few seconds", () => {
     expect(cadModifierEnclosureForShape(brick({ brickLength: 48, brickWidth: 48, brickPlates: 1, brickHollow: false }))).toBeNull();
     const mark = cad.checkpoint();

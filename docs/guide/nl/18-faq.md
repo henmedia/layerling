@@ -396,15 +396,21 @@ Zodat de andere helft erin schuift: als gat wordt een {{ui:shape.dovetail}} aan 
 
 Meer: [Zwaluwstaart](chapter:threads-and-mechanics#zwaluwstaart)
 
+### Hoe draai ik de zwaluwstaarten bij het splitsen?
+
+In de instellingen van de zwaluwstaart, niet met het vlak: zet bij {{ui:split.connectors.dovetail}} {{ui:split.dovetailAutoTurn}} uit en stel {{ui:split.dovetailTurn}} in. 0 legt de veren in de lengte, 90 dwars, en een hoek ertussen draait ze zoveel. {{ui:split.connectorCount}} bepaalt hoeveel veren naast elkaar staan. Het hele ontwerp draaien helpt niet, omdat de automatische richting het snijvlak volgt.
+
+Meer: [Splitsen](chapter:solids-and-holes#splitsen)
+
 ### Waarom blijft mijn schroefdraad even groot als ik een groep groter maak?
 
-Een schroefdraad in een plaat of zonder ronde wand eromheen behoudt zijn maat, zodat de schroef blijft passen. Een schroefdraad op de wand van een rond lichaam, zoals een pot of een deksel, groeit in diameter mee wanneer je de groep in beide richtingen haaks op de as gelijk groter maakt. De spoed blijft gelijk. Pas beide helften (pot en deksel) op dezelfde manier aan, zodat ze op elkaar blijven passen. Wil je de diameter zelf instellen, open dan de groep of hef de groepering op, kies de schroefdraad en typ de diameter in.
+Een schroefdraad in een plaat of zonder ronde wand eromheen behoudt zijn maat, zodat de schroef blijft passen. Een schroefdraad op de wand van een rond lichaam, zoals een pot of een deksel, groeit in diameter mee wanneer je de groep in beide richtingen haaks op de as gelijk groter maakt. De spoed blijft gelijk. Pas beide helften (pot en deksel) op dezelfde manier aan, zodat ze op elkaar blijven passen. Wil je de diameter zelf instellen, open dan de groep of hef de groepering op, kies de schroefdraad en typ de diameter in. Ook een getapt gat dat zonder eigen boring rechtstreeks in een dunne ronde ring is gesneden, groeit met de ring mee.
 
 Meer: [Een groep van formaat veranderen: gaten en kleine onderdelen behouden](chapter:solids-and-holes#een-groep-van-formaat-veranderen-gaten-en-kleine-onderdelen-behouden)
 
 ### Waarom is mijn getapte gat kleiner dan de maat die ik heb ingetypt?
 
-De breedte die in de weergave bij een getapt gat staat, telt de afschuining bij de opening mee, en die is breder dan de schroefdraad zelf. Typ je daar 97,5 mm in, dan wordt een schroefdraad met een spoed van 2 mm ongeveer 95,3 mm, en ook de spoed verandert een beetje. Typ de maat liever in bij {{ui:prop.diameter}} in het eigenschappenpaneel, voor het gat en voor de bijbehorende bout, en geef beide dezelfde waarde bij {{ui:prop.pitch}}. De waarde van {{ui:prop.clearance}} komt er bij het gat dan nog bij en maakt het wijder, nooit nauwer. Gemeten tussen de toppen van de schroefdraad is elk getapt gat nauwer dan zijn diameter.
+De breedte die in de weergave bij een getapt gat staat, telt de afschuining bij de opening mee, en die is breder dan de schroefdraad zelf. Typ je daar 97,5 mm in, dan wordt een schroefdraad met een spoed van 2 mm ongeveer 95,3 mm, en ook de spoed verandert een beetje. Typ de maat liever in bij {{ui:prop.diameter}} in het eigenschappenpaneel, voor het gat en voor de bijbehorende bout, en geef beide dezelfde waarde bij {{ui:prop.pitch}}. De waarde van {{ui:prop.clearance}} komt er bij het gat dan nog bij en maakt het wijder, nooit nauwer. Gemeten tussen de toppen van de schroefdraad is elk getapt gat nauwer dan zijn diameter. Is het gat aan het ene uiteinde nauwer dan aan het andere, dan is de schroefdraad conisch, vaak nog van een NPT-buismaat waarvan de maten later zijn veranderd. Klik in de eigenschappen op {{ui:inspector.threadMakeStraight}}, bij het gat en bij de bout. {{ui:prop.clearance}} telt alleen voor een {{ui:thread.bore}}: een {{ui:thread.rod}} als gat heeft geen speling.
 
 Meer: [Schroefdraad voor 3D-printen](chapter:threads-and-mechanics#schroefdraad-voor-3d-printen)
 

@@ -389,7 +389,7 @@ function capOnSkin(cap: SlabCap, skin: readonly SkinTriangle[]) {
  * shard stays when it is such a slab under the skin of a mesh it was drawn with, no seam and no foil (slabCaps,
  * capOnSkin). A grain a cut leaves is no slab, and a spike through another colour is a handful of triangles.
  */
-export function removeLooseSplinters(mesh: MeshData, drawn: readonly DrawnMesh[] = []): { mesh: MeshData; removed: number } {
+export function removeLooseSplinters(mesh: MeshData, drawn: readonly DrawnMesh[] = []): { mesh: MeshData; removed: number; kept?: number[] } {
   const faceCount = mesh.faces.length;
   if (faceCount < 8) return { mesh, removed: 0 };
 
@@ -577,9 +577,11 @@ export function removeLooseSplinters(mesh: MeshData, drawn: readonly DrawnMesh[]
     }
     return mapped;
   };
-  for (const face of mesh.faces) {
-    if (splinters.has(find(corner[face[0]]))) continue;
+  const kept: number[] = [];
+  mesh.faces.forEach((face, index) => {
+    if (splinters.has(find(corner[face[0]]))) return;
     faces.push([take(face[0]), take(face[1]), take(face[2])]);
-  }
-  return { mesh: { ...mesh, vertices, faces }, removed: splinters.size };
+    kept.push(index);
+  });
+  return { mesh: { ...mesh, vertices, faces }, removed: splinters.size, kept };
 }
