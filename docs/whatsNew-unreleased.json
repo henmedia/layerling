@@ -107,6 +107,21 @@
   },
   {
     "title": {
+      "en": "Cone roofs: shingles keep their width all the way up",
+      "de": "Kegeldächer: Schindeln bleiben bis oben gleich breit",
+      "da": "Kegletage: skifer og spån beholder bredden op til spidsen"
+    },
+    "body": {
+      "en": "The Roof pattern of the surface texture now lays fewer pieces in every course towards the tip of a cone. A round tower looks like a real slate roof, without slivers too thin to print. The very tip stays plain.\n\nIt works with shingles, shakes, slate and beaver tails, and is on for new textures. Roofs in your saved designs keep their look; switch on Fewer pieces towards a cone's tip there if you like it better.",
+      "de": "Das Muster Dach der Oberfläche legt zur Spitze eines Kegels hin jetzt in jeder Reihe weniger Stücke. Ein runder Turm sieht damit aus wie ein echtes Schieferdach, ohne Splitter, die zu schmal zum Drucken sind. Die äußerste Spitze bleibt glatt.\n\nDas geht mit Dachschindeln, Holzschindeln, Schiefer und Biberschwanz und ist bei neuen Oberflächen an. Dächer in deinen gespeicherten Entwürfen behalten ihr Aussehen; gefällt es dir besser, schalte dort Weniger Stücke zur Spitze eines Kegels hin ein.",
+      "da": "Overfladestrukturens tagmønster lægger nu færre stykker i hver række op mod spidsen af en kegle. Et rundt tårn ligner et rigtigt skifertag, uden splinter, der er for smalle at printe. Selve spidsen forbliver glat.\n\nDet virker med tagshingles, træspån, skifer og bæverhaler og er slået til for nye overflader. Tage i dine gemte designs beholder deres udseende; slå Færre stykker mod en kegles spids til dér, hvis du synes bedre om det."
+    },
+    "guide": {
+      "section": "surfaceTexture"
+    }
+  },
+  {
+    "title": {
       "en": "AI assistants: one final check before a design is finished",
       "de": "KI-Assistenten: eine Abschlussprüfung, bevor der Entwurf fertig ist",
       "da": "AI-assistenter: et sidste tjek, før designet er færdigt"
