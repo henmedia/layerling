@@ -687,7 +687,7 @@ Meer: [Een deksel voor een open vorm](chapter:edges-and-hollowing#een-deksel-voo
 
 ### Waarom zegt layerling dat een onderdeel niet in de printer past?
 
-Het onderdeel steekt over de rand van de plaat uit of is hoger dan de gekozen printer kan bouwen. Het is alleen een hint en je kunt hem sluiten. Kies je printer in de instellingen, of verdeel een te groot onderdeel met {{ui:editor.tool.split}}.
+Het onderdeel steekt over de rand van de plaat uit of is hoger dan de gekozen printer kan bouwen. Het is alleen een hint en je kunt hem sluiten. Kies je printer in de instellingen, of verdeel een te groot onderdeel met {{ui:editor.tool.split}}. Wil je de melding niet zien, klik er dan op {{ui:status.bedOverhangOff}}.
 
 Meer: [Als iets niet past](chapter:printing#als-iets-niet-past)
 

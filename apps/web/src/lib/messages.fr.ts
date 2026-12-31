@@ -8383,6 +8383,8 @@ export const MESSAGES_FR: Partial<Record<MessageKey | PluralMessageKey, string>>
   "status.bedOverhangMany": "{count} corps ne tiennent pas dans le volume d'impression de {printer}",
   "status.bedOverhangDismiss": "Masquer l'avertissement pour ces corps (un corps qui sort plus tard du volume d'impression est de nouveau signalé)",
   "status.bedOverhangMove": "Ramener sur le plateau",
+  "status.bedOverhangOff": "Ne plus avertir",
+  "status.bedOverhangOffDone": "Avertissement désactivé pour ce projet et les nouveaux. Réactivez-le dans les réglages, sous {page}.",
   "bed.side.left": "{mm} à gauche",
   "bed.side.right": "{mm} à droite",
   "bed.side.back": "{mm} à l'arrière",

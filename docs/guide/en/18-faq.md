@@ -687,7 +687,7 @@ More: [A lid for an open body](chapter:edges-and-hollowing#a-lid-for-an-open-bod
 
 ### Why does layerling say a part does not fit the printer?
 
-The part sticks out over the edge of the plate or is taller than the printer you chose can build. It is a hint only and can be closed. Pick your printer in the settings, or cut a part that is too large with {{ui:editor.tool.split}}.
+The part sticks out over the edge of the plate or is taller than the printer you chose can build. It is a hint only and can be closed. Pick your printer in the settings, or cut a part that is too large with {{ui:editor.tool.split}}. If you do not want the message, click {{ui:status.bedOverhangOff}} in it.
 
 More: [When something does not fit](chapter:printing#when-something-does-not-fit)
 

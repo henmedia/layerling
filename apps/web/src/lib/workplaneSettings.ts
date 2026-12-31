@@ -2001,6 +2001,16 @@ export function saveShapeDefaultsForNewDesigns(
   return saveWorkspaceDefault({ ...base, shapeCustomizations }, stored?.snap ?? DEFAULT_SNAP_GRID, storage);
 }
 
+/**
+ * "Don't warn again" in the build volume warning (Discussion #3273): new designs start with the warning off too.
+ * Only that setting changes, whatever else the saved default holds.
+ */
+export function saveBedOverhangWarningOffForNewDesigns(storage: Storage | null = browserStorage()) {
+  const stored = readWorkspaceDefault(storage);
+  const base = stored?.workspace ?? normalizeWorkspaceWithHabits(undefined, DEFAULT_WORKPLANE_WORKSPACE, readViewHabits(storage));
+  return saveWorkspaceDefault({ ...base, warnBedOverhang: false }, stored?.snap ?? DEFAULT_SNAP_GRID, storage);
+}
+
 export function saveWorkspaceDefault(
   workspace: WorkplaneWorkspaceSettings,
   snap: GridSize,

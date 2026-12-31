@@ -687,7 +687,7 @@ Ayrıntılar: [Açık bir gövde için kapak](chapter:edges-and-hollowing#ac-k-b
 
 ### layerling neden bir parçanın yazıcıya sığmadığını söylüyor?
 
-Parça, baskı tablasının kenarından dışarı taşıyor veya seçtiğiniz yazıcının basabileceğinden daha yüksektir. Bu yalnızca bir uyarıdır ve kapatılabilir. Ayarlardan yazıcınızı seçin veya çok büyük bir parçayı {{ui:editor.tool.split}} ile bölün.
+Parça, baskı tablasının kenarından dışarı taşıyor veya seçtiğiniz yazıcının basabileceğinden daha yüksektir. Bu yalnızca bir uyarıdır ve kapatılabilir. Ayarlardan yazıcınızı seçin veya çok büyük bir parçayı {{ui:editor.tool.split}} ile bölün. Mesajı istemiyorsanız içindeki {{ui:status.bedOverhangOff}} düğmesine tıklayın.
 
 Daha fazla bilgi: [Bir şey sığmadığında](chapter:printing#when-something-does-not-fit)
 
