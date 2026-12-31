@@ -172,7 +172,7 @@ export function taperAngleRequest(shape: WorkplaneShape, params: Record<string, 
     const asked = params[fields.angle];
     const top = params[fields.top];
     const now = ends(shape, axis);
-    const setUpright = given(asked) && normalizeTaperAngle(asked) === undefined && Math.abs(now.top - now.bottom) > CHANGED;
+    const setUpright = given(asked) && normalizeTaperAngle(asked) === undefined && (given(top) || Math.abs(now.top - now.bottom) > CHANGED);
     if (given(asked) && (setUpright || normalizeTaperAngle(asked) !== held)) patch[fields.angle] = asked;
     else if (held === undefined) continue;
     else if (given(top) && Math.abs(top - now.top) > SAME_SIZE) patch[fields.angle] = undefined;

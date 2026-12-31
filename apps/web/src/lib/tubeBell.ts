@@ -120,7 +120,8 @@ function tubeHasDeform(shape: TubeLike): boolean {
   if (Math.abs(shape.extrudeTwist ?? 0) > 1e-6) return true;
   if (Math.abs(shape.extrudeTopOffsetX ?? 0) > 1e-6) return true;
   if (Math.abs(shape.extrudeTopOffsetZ ?? 0) > 1e-6) return true;
-  // Taper
+  // Taper, also one by an angle whose ends are not worked out yet (withTaperAngles comes after the bell)
+  if (leans(shape.taperAngleWidth) || leans(shape.taperAngleDepth)) return true;
   const topScale = typeof shape.taperTopScale === "number" && Number.isFinite(shape.taperTopScale) ? shape.taperTopScale : 1;
   const botScale = typeof shape.taperBottomScale === "number" && Number.isFinite(shape.taperBottomScale) ? shape.taperBottomScale : 1;
   if (Math.abs(topScale - 1) > 1e-4 || Math.abs(botScale - 1) > 1e-4) return true;
@@ -516,17 +517,31 @@ export function tubeBellSizedPatch(shape: WorkplaneShape, patch: Partial<Workpla
   return out;
 }
 
-/** A change that sets sides upright (angle 0) without the taper's ends that are then the box again: a bell coming back makes the box wider. */
+/** Whether a side leans at this angle (Discussion #3292); less than this is upright, as in normalizeTaperAngle. */
+const leans = (angle: number | undefined) => typeof angle === "number" && Math.abs(angle) >= 1e-9;
+
+/**
+ * A change to the taper without the ends that are then the box again: a bell coming back makes the box wider, and they
+ * would stay behind. An end the change does not name grows with the box, so it is held against the box as it was.
+ */
 function uprightEndsDropped(prev: WorkplaneShape, change: Partial<WorkplaneShape>): Partial<WorkplaneShape> {
-  if (change.taperAngleWidth !== 0 && change.taperAngleDepth !== 0) return change;
-  const next = { ...prev, ...change };
-  const patch = { ...change };
-  const isBox = (end: number | undefined, box: number) => end === undefined || Math.abs(end - box) <= 1e-4;
-  if (isBox(next.taperBottomWidth, rawWidth(next)) && (change.taperAngleWidth === 0 || isBox(next.taperTopWidth, rawWidth(next)))) {
-    patch.taperTopWidth = patch.taperBottomWidth = undefined;
-  }
-  if (isBox(next.taperBottomDepth, rawDepth(next)) && (change.taperAngleDepth === 0 || isBox(next.taperTopDepth, rawDepth(next)))) {
-    patch.taperTopDepth = patch.taperBottomDepth = undefined;
+  let patch = change;
+  for (const [top, bottom, angle, box] of [
+    ["taperTopWidth", "taperBottomWidth", "taperAngleWidth", rawWidth],
+    ["taperTopDepth", "taperBottomDepth", "taperAngleDepth", rawDepth],
+  ] as const) {
+    if (!(top in change) && !(bottom in change) && !(angle in change)) continue;
+    const next = { ...prev, ...change };
+    if ((next.taperTopScale ?? 1) !== 1 || (next.taperBottomScale ?? 1) !== 1) continue;
+    const isBox = (end: typeof top | typeof bottom) => {
+      const value = next[end];
+      return value === undefined || Math.abs(value - box(end in change ? next : prev)) <= 1e-4;
+    };
+    const typedAngle = typeof change[angle] === "number";
+    // An angle kept from before goes with a top typed by hand.
+    if (typedAngle ? leans(change[angle]) : leans(prev[angle]) && !(top in change)) continue;
+    if (!isBox(bottom) || (!typedAngle && !isBox(top))) continue;
+    patch = { ...patch, [top]: undefined, [bottom]: undefined, ...(!typedAngle && leans(prev[angle]) ? { [angle]: undefined } : {}) };
   }
   return patch;
 }
@@ -547,9 +562,6 @@ export function reconcileTubeBellPatch(
   }
   const prevPlan = tubeBellPlan(prev);
   const merged: WorkplaneShape = { ...prev, ...patch };
-  // Sides given an angle (Discussion #3292): the ends come later (withTaperAngles), but the body is tapered from here on.
-  if (patch.taperAngleWidth) merged.taperTopWidth = (merged.taperBottomWidth ?? rawWidth(merged)) + patch.taperAngleWidth;
-  if (patch.taperAngleDepth) merged.taperTopDepth = (merged.taperBottomDepth ?? rawDepth(merged)) + patch.taperAngleDepth;
   const explicitBox = patch.width !== undefined || patch.depth !== undefined;
 
   // Case 1: Bell was active on `prev`.

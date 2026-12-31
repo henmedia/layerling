@@ -145,9 +145,30 @@ describe("sides at an angle (Discussion #3292)", () => {
     expect(shapeHasTaper(back)).toBe(false);
   });
 
+  it("the bell also comes back whole with both sides, a new width in the same call or the old top typed by hand", () => {
+    const typed = (shape: WorkplaneShape, patch: Partial<WorkplaneShape>) => change(shape, reconcileTubeBellPatch(shape, patch));
+    for (const kind of ["tube", "ring"] as const) {
+      const tube = box({ kind, width: 24.4, depth: 24.4, size: 24.4, height: 30, bevel: 2, bellEnd: "start", bellClearance: 0.2 });
+      const both = typed(tube, { taperAngleWidth: 1, taperAngleDepth: 1 });
+      expect(ends(both).bottomWidth).toBeCloseTo(20, 4);
+      expect(tubeBellPlan(typed(both, { taperAngleWidth: 0, taperAngleDepth: 3.4e-15 })).pipeOuterDiameter).toBeCloseTo(20, 4);
+      const one = typed(tube, { taperAngleWidth: 10 });
+      const wide = typed(one, { taperAngleWidth: 0, width: 30, depth: 30 });
+      expect(tubeBellPlan(wide)).toMatchObject({ active: true, pipeOuterDiameter: 30 });
+      const byHand = typed(one, { taperTopWidth: 20, taperTopDepth: 20 });
+      expect(tubeBellPlan(byHand)).toMatchObject({ active: true, pipeOuterDiameter: 20 });
+      expect(byHand.taperAngleWidth).toBeUndefined();
+      // An angle as large as the bell is wider, together with a new wall.
+      const wall = typed(tube, { bevel: 4, taperAngleWidth: 4 });
+      expect(ends(wall).bottomWidth).toBeCloseTo(20, 4);
+    }
+  });
+
   it("an AI's angle 0 sets a side upright that was tapered by its sizes", () => {
     const shape = box({ taperTopWidth: 10, taperBottomWidth: 30 });
     expect(ends(change(shape, taperAngleRequest(shape, { taperAngleWidth: 0 }))).topWidth).toBeCloseTo(30, 6);
+    const both = { taperTopWidth: 10, taperAngleWidth: 0 };
+    expect(ends(change(box(), { taperTopWidth: 10, ...taperAngleRequest(box(), both) })).topWidth).toBeCloseTo(30, 6);
   });
 
   it("an AI's settings block given back changes nothing, a new top lets the angle go, a new bottom keeps it", () => {
