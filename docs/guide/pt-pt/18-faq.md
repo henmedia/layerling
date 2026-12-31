@@ -620,6 +620,12 @@ O 3MF do layerling não traz placas próprias: o Bambu Studio e o OrcaSlicer só
 
 Mais informações: [Exportar](chapter:files-and-saving#exporting)
 
+### Posso criar algo maior do que a base da minha impressora?
+
+Sim: em {{ui:workspace.title}}, em {{ui:workspace.workplane}}, a lista {{ui:workspace.size}} vai até 2000 × 2000 mm, e em {{ui:workspace.width}} e {{ui:workspace.length}} podes escrever até 5000 mm. Para imprimir, faz primeiro uma cópia com {{ui:dashboard.openCopy}} no menu do projeto na página inicial, porque os passos seguintes afastam as peças umas das outras. Na cópia, escolhe a tua impressora no mesmo sítio, em {{ui:workspace.printer}}: cada base de impressão fica então com o tamanho da base dela. Seleciona uma peça demasiado grande e corta-a com {{ui:split.modeFit}} em {{ui:editor.tool.split}}. Depois, sem nada selecionado, clica em {{ui:editor.tool.buildPlates}} e, na barra, em {{ui:plates.arrange}}; o que não cabe numa base fica onde está, e [[D]] pousa as peças selecionadas que ficaram no ar.
+
+Mais informações: [Bases de impressão](chapter:view-and-workplane#bases-de-impressao)
+
 ### Como passam as minhas cores para o fatiador?
 
 Exporta em 3MF. Cada sólido mantém a sua cor, e um sólido pintado com várias cores leva a pintura nas faces. Ao abrir, o Bambu Studio e o OrcaSlicer perguntam como as cores correspondem aos teus filamentos. Cada sólido chega com o filamento da sua cor, que podes alterar no fatiador; um sólido de várias cores tem também as faces pintadas com os seus filamentos, pelo que o OrcaSlicer e os fatiadores baseados nele também assumem essas cores. A janela de exportação mostra as cores em {{ui:export.colors.title}}, numeradas pela ordem em que o fatiador as transforma nos filamentos 1, 2, 3 …: se as cores saírem trocadas na impressão, vê que filamento recebeu cada número. Duas cores quase iguais continuam a dar dois filamentos; {{ui:export.colors.merge}} junta-as numa só.

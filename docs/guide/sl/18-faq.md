@@ -620,6 +620,12 @@ Več: [Izvoz](chapter:files-and-saving#izvoz)
 
 Več: [Izvoz](chapter:files-and-saving#izvoz)
 
+### Ali lahko oblikujem nekaj večjega od plošče svojega tiskalnika?
+
+Da: v oknu {{ui:workspace.title}} pod {{ui:workspace.workplane}} seznam {{ui:workspace.size}} sega do 2000 × 2000 mm, v polji {{ui:workspace.width}} in {{ui:workspace.length}} pa lahko vpišeš do 5000 mm. Za tiskanje najprej naredi kopijo z ukazom {{ui:dashboard.openCopy}} v meniju načrta na začetni strani, ker naslednji koraki dele razmaknejo. V kopiji na istem mestu pod {{ui:workspace.printer}} izberi svoj tiskalnik: vsaka tiskalna plošča je potem velika kot njegova. Del, ki je zanjo prevelik, izberi in razreži z načinom {{ui:split.modeFit}} v orodju {{ui:editor.tool.split}}. Nato brez izbora klikni {{ui:editor.tool.buildPlates}} in v vrstici {{ui:plates.arrange}}; kar ne gre na ploščo, ostane na mestu, [[D]] pa spusti izbrane dele, ki visijo v zraku.
+
+Več: [Tiskalne plošče](chapter:view-and-workplane#tiskalne-plosce)
+
 ### Kako spravim svoje barve v rezalnik?
 
 Izvozi 3MF. Vsako telo ohrani svojo barvo, telo, pobarvano z več barvami, pa ima barve na svojih ploskvah. Bambu Studio in OrcaSlicer ob odpiranju vprašata, kako se barve ujemajo s tvojimi filamenti. Vsako telo pride s filamentom svoje barve, ki ga lahko v rezalniku spremeniš; telo z več barvami ima ploskve pobarvane še z njihovimi filamenti, tako da te barve prevzamejo tudi OrcaSlicer in rezalniki, zgrajeni na njem. Okno za izvoz pokaže barve pod {{ui:export.colors.title}}, oštevilčene v vrstnem redu, v katerem jih rezalnik spremeni v filamente 1, 2, 3 …: če pridejo barve v tisku zamenjane, poglej, kateri filament je dobila katera številka. Dve skoraj enaki barvi sta kljub temu dva filamenta; {{ui:export.colors.merge}} ju združi v eno.

@@ -6,6 +6,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+- **Presentation: an exploded view (Discussion #3129; PR #3268 by @yoerin):** **Explode** beside **Background** pulls the parts of a design apart with a slider, along X, Y or Z or in all directions, and shows how they fit together: case, board, lid, screws. The parts of a bundle move separately, a group moves as one, and with several build plates each plate comes apart by itself. The video and the GIF that **Save** makes show the parts as the slider has them. Only the picture changes, not the design, and every presentation starts at 0 %. The AI bridge takes `explode` and `explodeDirection` in `layerling_view_mode`.
+
 - **Check clearance: a fit piece, to print a fit before the parts (Discussion #3128; PR #3187 by @yoerin):** Click a pair in the list of **Check clearance**, then **Make fit piece**. Only the place where the two go into each other is cut out of both, as two small pieces beside the design, with the design's own gap between them. The panel proposes the length, and **Length of the fit** changes it: a peg or the section of a dovetail is kept whole, of a long fit one end or corner of about 20 mm is proposed. A lid is cut as it closes its box, wherever it lies, and its piece lies as the lid prints. One Undo takes both pieces away. Screw lids, lids that do not go straight down, loose parts of one object and bodies that are not closed have none, and the panel says why. The check itself now cuts visible loose holes out of a checked selection too, and names bodies that are not closed. AI bridge: `layerling_fit_piece`, and `notClosed` in `layerling_check_clearance`.
 
 - **Print check and Print analysis: loose holes count for a selection too (noticed by @yoerin in PR #3187):** With only a part selected, both left out a visible hole that was not grouped with it, although the export of that selection cuts it. They now measure the part with the hole cut out, as with nothing selected, and say that the design has changed when such a hole is moved. `layerling_check_print` and `layerling_check_layers` do the same.
@@ -32,6 +34,8 @@ code still carries it - so a lower number further down is older, not newer.
 - **"GT2 Pulley" is now called "Pulley":** It has long taken other belts too. Searching for GT2 still finds it, and existing designs show the new name. The guide has a picture of the new belts and the keyway.
 
 - **Fixes from a check of the whole program:** Merging a box with draw latches into one body no longer makes the clearance check report the break-off tabs as an overlap. Cancelling or undoing while the edge tool looks for the largest size that fits now stops the search at once. A few T and cross shelf connectors had a tiny gap in the mesh and are closed now. A hollowed body with a rounded edge and sharp inner edges keeps flat walls and an even floor when it is resized. Changing single corner radii or the layout of a text on a turned body shows at once. In the settings, a pulley's starting values follow the groove chosen there.
+
+- **OBJ export: goes out as a 3D model, so Apple devices should no longer add ".txt" to the name (reported in the drucktipps3d forum by MacoA10):** The file went out marked as plain text, and Apple devices could save it as "….obj.txt", which other programs do not open. It now goes out as a 3D model, as STL and 3MF do. A new question in the FAQ says how to design something bigger than the printer's bed and spread it over build plates afterwards.
 
 ## 1.220.0
 

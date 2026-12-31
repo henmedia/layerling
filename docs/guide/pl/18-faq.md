@@ -620,6 +620,12 @@ Więcej: [Eksport](chapter:files-and-saving#eksport)
 
 Więcej: [Eksport](chapter:files-and-saving#eksport)
 
+### Czy mogę zaprojektować coś większego niż stół mojej drukarki?
+
+Tak: w oknie {{ui:workspace.title}}, w części {{ui:workspace.workplane}}, lista {{ui:workspace.size}} sięga 2000 × 2000 mm, a w polach {{ui:workspace.width}} i {{ui:workspace.length}} możesz wpisać do 5000 mm. Aby to wydrukować, najpierw utwórz kopię poleceniem {{ui:dashboard.openCopy}} w menu projektu na stronie startowej, bo następne kroki rozsuwają części. W kopii wybierz w tym samym miejscu, w polu {{ui:workspace.printer}}, swoją drukarkę: każdy stół roboczy ma wtedy rozmiar jej stołu. Zaznacz część, która jest za duża, i potnij ją w trybie {{ui:split.modeFit}} narzędzia {{ui:editor.tool.split}}. Potem, gdy nic nie jest zaznaczone, kliknij {{ui:editor.tool.buildPlates}}, a na pasku {{ui:plates.arrange}}; co nie mieści się na stole, zostaje na miejscu, a [[D]] opuszcza zaznaczone części wiszące w powietrzu.
+
+Więcej: [Stoły robocze](chapter:view-and-workplane#stoly-robocze)
+
 ### Jak przenieść moje kolory do slicera?
 
 Wyeksportuj 3MF. Każda bryła zachowuje swój kolor, a bryła pomalowana w kilku kolorach ma te kolory na swoich powierzchniach. Bambu Studio i OrcaSlicer pytają przy otwieraniu, jak przypisać kolory do Twoich filamentów. Każda bryła trafia do slicera z filamentem swojego koloru, który możesz tam zmienić; bryła w kilku kolorach ma też ściany pomalowane ich filamentami, dzięki czemu te kolory przejmują także OrcaSlicer i slicery na nim oparte. Okno eksportu pokazuje kolory w sekcji {{ui:export.colors.title}}, ponumerowane w kolejności, w jakiej slicer zrobi z nich filamenty 1, 2, 3 …: jeśli na wydruku kolory wyjdą zamienione, sprawdź, jaki filament dostał każdy numer. Dwa prawie takie same kolory to nadal dwa filamenty; {{ui:export.colors.merge}} łączy je w jeden.

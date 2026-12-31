@@ -571,6 +571,7 @@ import { isTurntableKey, nextViewMode, useViewMode, viewModeForKey, viewModeSpac
 import { ViewModeExit } from "@/components/workplane/ViewModeExit";
 import { PresentationTextBox } from "@/components/workplane/PresentationTextTool";
 import { PRESENTATION_TEXT_CORNERS, PRESENTATION_TEXT_MAX_LENGTH, PRESENTATION_TEXT_MAX_LINES, presentationTextColor, presentationTextOf, readPresentationText, writePresentationText, type PresentationText } from "@/lib/presentationText";
+import { EXPLODED_DIRECTIONS, EXPLODED_MOST, getExplodedView, setExplodedView, TOGETHER } from "@/lib/explodedView";
 import { getPresentationBackground, normalizePresentationBackground, setPresentationBackground } from "@/lib/presentationBackground";
 import { customShortcutRecording } from "@/lib/customShortcuts";
 import { DEFAULT_KEYRING_DIAMETER } from "@/lib/textGeometry";
@@ -4812,7 +4813,9 @@ export function LayerlingEditor({
   const [turntable, setTurntable] = useState(false);
   const turntableRef = useRef(false);
   const turnEscapeRef = useRef<() => boolean>(() => false);
-  /** The colour window of the presentation's "Background" (Discussion #3092). */
+  /** The window of the presentation's "Explode" (Discussion #3129). */
+  const [presentationExplodeOpen, setPresentationExplodeOpen] = useState(false);
+  /** The colour window of its "Background" (Discussion #3092). */
   const [presentationBackgroundOpen, setPresentationBackgroundOpen] = useState(false);
   /** The window of its "Text" (Discussion #3173). */
   const [presentationTextOpen, setPresentationTextOpen] = useState(false);
@@ -4849,7 +4852,7 @@ export function LayerlingEditor({
         }
         return;
       }
-      // In the windows of "Background" and "Text" they move the colour (Discussion #3092); these keep them from the view by themselves.
+      // In the windows of "Explode", "Background" and "Text" they move the slider or the colour (Discussion #3092); these keep them from the view by themselves.
       if (viewModeRef.current === "presentation" && event.key.startsWith("Arrow") && event.target instanceof Element && event.target.closest(".view-mode-background-menu")) return;
       // The arrow keys turn and slide the view here as well, whatever is selected: the presentation hides the selection
       // and moves nothing. Left to the browser, Alt+left would go back a page (Antigravity, #2996).
@@ -4865,8 +4868,8 @@ export function LayerlingEditor({
         // the view only when nothing of that is left (the sketch's own escape below, Discussion #2954).
         if (sketchActiveRef.current && viewModeRef.current === "preview") return;
         event.preventDefault();
-        // The "Save" menu of the turntable and the windows of "Background" and "Text" close first, and a film being made
-        // ends first (Discussions #3031, #3092 and #3173).
+        // The "Save" menu of the turntable and the windows of "Explode", "Background" and "Text" close first, and a film
+        // being made ends first (Discussions #3031, #3129, #3092 and #3173).
         if (turnEscapeRef.current()) {
           event.stopPropagation();
           return;
@@ -4905,10 +4908,14 @@ export function LayerlingEditor({
   useEffect(() => {
     if (viewMode.mode === "presentation") return;
     setTurntable(false);
+    // Every presentation starts with the parts together (Discussion #3129).
+    setExplodedView(TOGETHER);
+    setPresentationExplodeOpen(false);
     setPresentationBackgroundOpen(false);
     setPresentationTextOpen(false);
   }, [viewMode.mode]);
   const turntableIds = () => (buildPlates.count > 1 ? shapesOnPlate(workspaceSettingsRef.current, shapesRef.current, buildPlates.active).map((shape) => shape.id) : undefined);
+  const plateIds = () => (buildPlates.count > 1 ? Array.from({ length: buildPlates.count }, (_, plate) => shapesOnPlate(workspaceSettingsRef.current, shapesRef.current, plate).map((shape) => shape.id)) : undefined);
   const turnSaving = useTurnRecording({
     allowed: viewMode.mode === "presentation" && !sketchActive,
     projectName: () => projectInfoRef.current.projectName,
@@ -4917,7 +4924,8 @@ export function LayerlingEditor({
     download: downloadBlobFile,
   });
   turnEscapeRef.current = () => {
-    if (!presentationBackgroundOpen && !presentationTextOpen) return turnSaving.escape();
+    if (!presentationExplodeOpen && !presentationBackgroundOpen && !presentationTextOpen) return turnSaving.escape();
+    setPresentationExplodeOpen(false);
     setPresentationBackgroundOpen(false);
     setPresentationTextOpen(false);
     return true;
@@ -32367,6 +32375,12 @@ export function LayerlingEditor({
           textPatch.corner = corner;
         }
         if (textGiven && (sketchActiveRef.current || askedMode !== "presentation")) throw new Error("The text belongs to the presentation of the 3D view: ask for mode presentation as well.");
+        const explode = params.explode;
+        if (explode !== undefined && (typeof explode !== "number" || !(explode >= 0 && explode <= EXPLODED_MOST))) throw new Error(`explode must be a number from 0 to ${EXPLODED_MOST}`);
+        const explodeDirection = EXPLODED_DIRECTIONS.find((name) => name === params.explodeDirection);
+        if (params.explodeDirection !== undefined && !explodeDirection) throw new Error(`explodeDirection must be one of ${EXPLODED_DIRECTIONS.join(", ")}`);
+        const explodeGiven = explode !== undefined || explodeDirection !== undefined;
+        if (explodeGiven && (sketchActiveRef.current || askedMode !== "presentation")) throw new Error("The exploded view belongs to the presentation of the 3D view: ask for mode presentation as well.");
         const save = params.save;
         if (save !== undefined && save !== "video" && save !== "gif") throw new Error('save must be "video" or "gif"');
         if (save !== undefined && (sketchActiveRef.current || askedMode !== "presentation")) throw new Error("A turn is saved from the presentation of the 3D view only: ask for mode presentation as well.");
@@ -32378,11 +32392,12 @@ export function LayerlingEditor({
           setTurntable(turning);
         }
         if (background !== undefined && mode === "presentation") setPresentationBackground(background);
+        if (explodeGiven && mode === "presentation") setExplodedView({ ...(explode === undefined ? {} : { percent: explode }), ...(explodeDirection ? { direction: explodeDirection } : {}) });
         const designId = projectInfoRef.current.projectId;
         if (textGiven && mode === "presentation") writePresentationText(designId, { ...readPresentationText(designId), ...textPatch });
         const textNow = readPresentationText(designId);
         const presentationNow = mode === "presentation" && !sketchActiveRef.current
-          ? { background: getPresentationBackground() || "editor", text: { shown: textNow.on && textNow.text.trim() !== "", text: textNow.text, color: textNow.color, box: textNow.box || "none", corner: textNow.corner } }
+          ? { explode: getExplodedView().percent, explodeDirection: getExplodedView().direction, background: getPresentationBackground() || "editor", text: { shown: textNow.on && textNow.text.trim() !== "", text: textNow.text, color: textNow.color, box: textNow.box || "none", corner: textNow.corner } }
           : {};
         if (save === undefined || mode !== "presentation") return { mode: mode ?? "off", turntable: turning, ...presentationNow };
         // The workplane and the selection go with the presentation's own drawing: a moment for it.
@@ -33939,7 +33954,7 @@ export function LayerlingEditor({
         } else if (format === "3mf") {
           await writeExport(projectExportFileName(exportName, "3mf"), bytes, THREE_MF_MEDIA_TYPE);
         } else {
-          await deliver(projectExportFileName(exportName, "obj"), new Blob([bytes as BlobPart], { type: "text/plain" }), "text/plain");
+          await deliver(projectExportFileName(exportName, "obj"), new Blob([bytes as BlobPart], { type: "model/obj" }), "model/obj");
         }
         // The file is written either way; the notice below only adds a caveat. One plate of several leaves the window
         // open until the last is made (Antigravity round 35).
@@ -37617,6 +37632,7 @@ export function LayerlingEditor({
           placementWorkplane={historyViewState ? historyViewState.placementWorkplane : placementWorkplane}
           workplaneHidden={workplaneHidden || viewMode.mode === "presentation"}
           presentationMode={viewMode.mode === "presentation"}
+          presentationPlates={plateIds}
           onToggleWorkplaneHidden={() => {
             const next = !workplaneHiddenRef.current;
             workplaneHiddenRef.current = next;
@@ -37878,7 +37894,7 @@ export function LayerlingEditor({
           onClose={closeShapeContextMenu}
         />
       ) : null}
-      {viewMode.mode ? <ViewModeExit mode={viewMode.mode} onLeave={() => viewMode.set(null)} turntable={turntable} onTurntable={sketchActive ? undefined : () => setTurntable((on) => !on)} saving={turnSaving} backgroundOpen={presentationBackgroundOpen} onBackgroundOpenChange={setPresentationBackgroundOpen} textOpen={presentationTextOpen} onTextOpenChange={setPresentationTextOpen} projectId={projectId ?? null} /> : null}
+      {viewMode.mode ? <ViewModeExit mode={viewMode.mode} onLeave={() => viewMode.set(null)} turntable={turntable} onTurntable={sketchActive ? undefined : () => setTurntable((on) => !on)} saving={turnSaving} explodeOpen={presentationExplodeOpen} onExplodeOpenChange={setPresentationExplodeOpen} backgroundOpen={presentationBackgroundOpen} onBackgroundOpenChange={setPresentationBackgroundOpen} textOpen={presentationTextOpen} onTextOpenChange={setPresentationTextOpen} projectId={projectId ?? null} /> : null}
       {presentationOn && !sketchActive ? <PresentationTextBox projectId={projectId ?? null} /> : null}
       <AppFooter variant="editor" focusFooterPeek={focusMode.active && !viewMode.mode} showHoverHints={workspaceSettings.showHoverHints || workspaceSettings.hoverHintsOffOnWorkplaneOnly} hoverHintsSkip={workspaceSettings.showHoverHints ? undefined : onTheWorkplane} toolCards={workspaceSettings.showToolCards} placing={Boolean(cruiseAsset || sketchCruisePrimitive)} version={LYL_CREATED_WITH_VERSION} onBugReport={footerHandlers.onBugReport} memoryMeter={meterInFooter ? memoryMeter : null} />
       {historyViewState && toolbarMode === "geometry" ? (

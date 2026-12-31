@@ -620,6 +620,12 @@ layerling 的 3MF 不帶自己的板：Bambu Studio 和 OrcaSlicer 只會連同�
 
 更多：[匯出](chapter:files-and-saving#exporting)
 
+### 我能設計比印表機熱床更大的東西嗎？
+
+可以。在{{ui:workspace.title}}的{{ui:workspace.workplane}}中，{{ui:workspace.size}}清單最大可選 2000 × 2000 公釐，{{ui:workspace.width}}和{{ui:workspace.length}}各可輸入最多 5000 公釐。要列印時，請先在開始頁面該設計的選單中用{{ui:dashboard.openCopy}}建立副本，因為接下來的步驟會把零件彼此移開。在副本中，於同一位置的{{ui:workspace.printer}}裡選擇你的印表機：每個列印板就會與它的熱床一樣大。零件太大時，選取它，用{{ui:editor.tool.split}}中的{{ui:split.modeFit}}切開。然後在不選取任何東西的情況下，按一下{{ui:editor.tool.buildPlates}}，再按一下列中的{{ui:plates.arrange}}；列印板放不下的會留在原處，懸在空中的零件選取後按 [[D]] 即可落下。
+
+更多：[列印板](chapter:view-and-workplane#build-plates)
+
 ### 怎樣把我的顏色帶進切片軟體？
 
 匯出 3MF。每個實體都保留自己的顏色，上了多種顏色的實體，其面上帶有上色資訊。Bambu Studio 和 OrcaSlicer 在開啟時會詢問這些顏色如何對應到你的線材。每個實體都會以其顏色對應的線材匯入，你可以在切片軟體中更改；有多種顏色的實體還會用對應的線材為其面塗色，這樣 OrcaSlicer 以及基於它的切片軟體也能帶上這些顏色。匯出視窗在 {{ui:export.colors.title}} 下列出各顏色，編號順序就是切片軟體把它們設為線材 1、2、3 … 的順序：如果印出來顏色對調了，請檢查每個編號對應的線材。兩種幾乎一樣的顏色仍會成為兩種線材；{{ui:export.colors.merge}} 會把它們合併為一種。

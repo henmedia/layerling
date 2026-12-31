@@ -620,6 +620,12 @@ Lagi: [Mengeksport](chapter:files-and-saving#exporting)
 
 Lagi: [Mengeksport](chapter:files-and-saving#exporting)
 
+### Bolehkah saya mereka bentuk sesuatu yang lebih besar daripada plat pencetak saya?
+
+Ya: dalam {{ui:workspace.title}} di bawah {{ui:workspace.workplane}}, senarai {{ui:workspace.size}} mencapai 2000 × 2000 mm, dan {{ui:workspace.width}} serta {{ui:workspace.length}} masing-masing menerima sehingga 5000 mm. Untuk mencetak, buat salinan dahulu dengan {{ui:dashboard.openCopy}} dalam menu reka bentuk di halaman mula, kerana langkah seterusnya menjauhkan bahagian-bahagian itu antara satu sama lain. Dalam salinan itu, pilih pencetak anda di tempat yang sama di bawah {{ui:workspace.printer}}: setiap plat binaan kemudian sama besar dengan plat pencetak anda. Pilih bahagian yang terlalu besar dan potong dengan {{ui:split.modeFit}} dalam {{ui:editor.tool.split}}. Kemudian, tanpa memilih apa-apa, klik {{ui:editor.tool.buildPlates}} dan pada bar klik {{ui:plates.arrange}}; apa yang tidak muat pada satu plat kekal di tempatnya, dan [[D]] menurunkan bahagian terpilih yang tergantung di udara.
+
+Lagi: [Plat binaan](chapter:view-and-workplane#plat-binaan)
+
 ### Bagaimanakah warna saya masuk ke dalam slicer?
 
 Eksport 3MF. Setiap badan mengekalkan warnanya, dan badan yang dicat dengan beberapa warna membawa cat itu pada mukanya. Bambu Studio dan OrcaSlicer akan bertanya semasa dibuka tentang cara warna dipetakan kepada filamen anda. Setiap badan masuk pada filamen warnanya, yang boleh anda tukar dalam slicer; badan berbilang warna juga mempunyai muka yang dicat dengan filamen masing-masing, jadi OrcaSlicer dan slicer yang dibina berasaskannya turut mengambil warna tersebut. Tetingkap eksport menyenaraikan warna di bawah {{ui:export.colors.title}}, bernombor mengikut susunan slicer menjadikannya filamen 1, 2, 3 …: jika warna tertukar dalam cetakan, semak filamen mana yang diterima oleh setiap nombor. Dua warna yang kelihatan hampir serupa masih menjadi dua filamen; {{ui:export.colors.merge}} menjadikannya satu.

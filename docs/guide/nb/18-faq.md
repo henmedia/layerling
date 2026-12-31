@@ -620,6 +620,12 @@ layerlings 3MF har ingen egne plater: Bambu Studio og OrcaSlicer leser bare plat
 
 Mer: [Eksportere](chapter:files-and-saving#exporting)
 
+### Kan jeg designe noe som er større enn platen på skriveren min?
+
+Ja: i {{ui:workspace.title}} under {{ui:workspace.workplane}} går listen {{ui:workspace.size}} opp til 2000 × 2000 mm, og i {{ui:workspace.width}} og {{ui:workspace.length}} kan du skrive inn opptil 5000 mm. Når du vil skrive ut, lager du først en kopi med {{ui:dashboard.openCopy}} i menyen til designet på startsiden, for de neste trinnene flytter delene fra hverandre. I kopien velger du skriveren din på samme sted under {{ui:workspace.printer}}: da er hver utskriftsplate like stor som platen på skriveren. Velg en del som er for stor, og del den med {{ui:split.modeFit}} i {{ui:editor.tool.split}}. Klikk deretter, uten at noe er valgt, på {{ui:editor.tool.buildPlates}} og i linjen på {{ui:plates.arrange}}; det som ikke får plass på en plate, blir stående, og [[D]] setter ned valgte deler som henger i luften.
+
+Mer: [Utskriftsplater](chapter:view-and-workplane#utskriftsplater)
+
 ### Hvordan kommer fargene mine over i sliceren?
 
 Eksporter 3MF. Hvert legeme beholder fargen sin, og et legeme som er malt i flere farger, har malingen på flatene sine. Bambu Studio og OrcaSlicer spør ved åpning hvordan fargene skal kobles til filamentene dine. Hvert legeme kommer inn på filamentet til fargen sin, noe du kan endre i sliceren; et legeme med flere farger har i tillegg flatene sine malt med filamentene sine, slik at OrcaSlicer og slicerne som bygger på den, også tar over disse fargene. Eksportvinduet lister opp fargene under {{ui:export.colors.title}}, nummerert i den rekkefølgen sliceren gjør dem til filament 1, 2, 3 …: hvis farger blir byttet om i utskriften, sjekk hvilket filament hvert nummer fikk. To farger som ser nesten like ut, blir likevel to filamenter; knappen {{ui:export.colors.merge}} slår dem sammen til én farge.

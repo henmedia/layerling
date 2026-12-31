@@ -100,6 +100,7 @@ import { timedCameraDamping } from "@/lib/cameraInertia";
 import { applyCameraReach, boxInSceneReach, CAMERA_FOV, cameraMaxDistanceOf, cameraSceneSpanOf, fitCameraDepthRange, frameBounds, frameBoundsToView, frameObjects, keepCameraSound, panCameraTo, pictureBounds, presentationCameraOf, resetCamera, restorePresentationCamera, SCENE_REACH_LIMIT, sceneReachSpan, selectionBounds, startViewOf, setCameraOntoPlane, setCameraToViewDirection, setCameraToViewFace, setViewCubeKeepsTurn, stepCameraTurn, stopCameraTurn, syncViewCube, toggleCameraProjection, viewDistanceOf, withinSceneReach, zoomCameraBy, type PresentationCameraSnapshot } from "@/components/workplane/cameraRig";
 import { goBackFromHeldView, holdView, letGoOfView, type HeldView } from "@/components/workplane/viewLock";
 import { captureCleanImage, openTurnPictures, showWholeDesign } from "@/components/workplane/turnPictures";
+import { partsTogether, pullPartsApart, withPartsApart } from "@/components/workplane/partsApart";
 import type { TurnPictures } from "@/lib/turnRecording";
 import { applyViewCentre, glideInset, lensMayGlide, MAX_COVERED_SHARE, watchViewCover, withLensCentred, cameraRightInset } from "@/components/workplane/viewCentre";
 import { disposeCutPreviewResources, renderFrame } from "@/components/workplane/renderFrame";
@@ -189,6 +190,7 @@ import { aimPickRay, firstShapeHit, intersectShapeLayer, liftedDragWorkplane, mo
 import { RENDER_LAYER_HELPERS, setObjectRenderLayer, activeClippingPlanes, hasActiveClipping, pointCutAway, type PointCardOffset, type ThreeState, type MoveDimensionSession, type NoteOverlayState, type TapePoint, type TapeAttachment, type TapeEdgeAttachment, type TapeModel, type TapeOverlayState, type TapeCandidate, type DragItem, quaternionForShape, projectPolylineToScreenRuns, projectSegmentToScreen, projectToScreen, projectToScreenInFront, viewScreenSize, syncMoveDimensionWorldLines, tapeShapeDimensions, tapePointWorld, tapeEdgeWorldPoints, tapeSegmentWorldPoints, tapeLengthMoverOf, tapeLengthRefusalText, syncTapeOverlay, tapeSegmentLengths, syncNoteOverlay, NoteOverlay, syncUnselectedPivotsOverlay, UnselectedPivotsOverlay, type UnselectedPivotsOverlayState, TapeOverlay, type RulerDimensionOverlayItem, type RulerDimensionOverlayState, syncRulerDimensionOverlay, RulerDimensionOverlay, type CornerRulerInstance, type CornerRulerOverlayState, syncCornerRulerToolOverlay, CornerRulerToolOverlay, syncOriginDimensionWorldLines, shapeCenter, shapeLocalExtents, projectShapeExtent, measuredRulerMatch, measuredShapesExtent, type OriginDimensionFrame, formatMeasure, findShapeObject, releaseSharedShapeMaterials, trimSharedShapeMaterialCache, disposeChildren, disposeObject } from "@/components/workplane/ViewportOverlays";
 import { MIN_SHAPE_SIZE, partColorsDrawn, RENDER_LAYER_PREVIEWS, overhangUniforms, setEdgeLineStyle, setStrongHoles, setHoleColor, setFlushFaces, syncFlushHatchOverlay, setTextureLookShape, setRulerInchScale, MODIFIER_EDGE_DEPTH_PULL, clamp, selectionFrameForShapes, turnCentreForFrame, refreshFrozenObjectMatrix, updateShapeObjectTransform, applySectionClipping, rebuildShapes, setShapeColorPreview, syncSectionCapColorPreview, withColorPreviewSuspended, rebuildModifierEdges, setModifierEdgeHover, rebuildSelectionHelpers, cadFacePickLayerMesh, syncCadFaceLayer, syncBentTubeSegment, TRANSPARENT_SOLID_OPACITY, createShapeObject, onGroupDisplayReady, tagsShownTurnedNow, suspendTagTurn, turnTagsShown, shownShapes, rulerMarkSizePatch, firstShapeById, tapeShapeTopologyKey } from "./workplane/viewportShapeObjects";
 import { getPresentationBackground, subscribeToPresentationBackground } from "@/lib/presentationBackground";
+import { getExplodedView, setExplodedView, subscribeToExplodedView } from "@/lib/explodedView";
 import type { PresentationText } from "@/lib/presentationText";
 import { movePivotToDepthUnder, WorkspaceSettings, createThreeScene, rebuildWorkplane, setOwnBackground, showWorkplanePlates, syncWorkplaneHoverPreview, syncShapeWorkplanePreview, updateSectionPlaneHelper, syncSplitPlane, updateSplitPlaneArrowScale, type SplitConnectorMarks, disposeOrbitControls, disposeViewportScene } from "./workplane/viewportScene";
 import { pointInsideOutline } from "@/lib/screenHull";
@@ -285,6 +287,8 @@ type WorkplaneViewportProps = {
   workplaneHidden?: boolean;
   /** True while the presentation view (Ctrl+Alt+F) hides everything but the model. */
   presentationMode?: boolean;
+  /** What stands on each build plate where there are several, for the presentation's exploded view. */
+  presentationPlates?: () => readonly (readonly string[])[] | undefined;
   onToggleWorkplaneHidden?: () => void;
   workplaneMode: boolean;
   /** The workplane tool's click starts "Sketch from face" instead (#2127). */
@@ -2788,6 +2792,7 @@ export function WorkplaneViewport({
   placementWorkplane,
   workplaneHidden = false,
   presentationMode = false,
+  presentationPlates,
   onToggleWorkplaneHidden,
   workplaneMode,
   faceSketchPick = false,
@@ -4114,6 +4119,8 @@ export function WorkplaneViewport({
   placementWorkplaneRef.current = placementWorkplane;
   const workplaneHiddenRef = useRef(workplaneHidden);
   workplaneHiddenRef.current = workplaneHidden;
+  const presentationPlatesRef = useRef(presentationPlates);
+  presentationPlatesRef.current = presentationPlates;
   const presentationModeRef = useRef(presentationMode);
   presentationModeRef.current = presentationMode;
   // Ausgeblendet zeichnet die Szene nur die Grundplatte; Platzieren, Drehen
@@ -5224,6 +5231,24 @@ export function WorkplaneViewport({
     syncViewCube(state, viewCubeRef.current);
   }, [letGoOfHeldView, presentationMode]);
 
+  // The presentation's exploded view (Discussion #3129), straight from its store as the background. After the view was
+  // noted above, as the view goes along with the parts; its end comes before the view goes back.
+  useEffect(() => {
+    if (!presentationMode) return;
+    const show = () => {
+      const state = threeRef.current;
+      if (!state) return;
+      const { percent, direction } = getExplodedView();
+      setExplodedView({ still: !pullPartsApart(state, percent, direction, () => presentationPlatesRef.current?.()) });
+    };
+    show();
+    const stop = subscribeToExplodedView(show);
+    return () => {
+      stop();
+      if (threeRef.current) partsTogether(threeRef.current);
+    };
+  }, [presentationMode]);
+
   useEffect(() => {
     noteModeRef.current = noteMode;
   }, [noteMode]);
@@ -5737,7 +5762,7 @@ export function WorkplaneViewport({
         // It turns round the middle of what is drawn: the view slides there first, then the turn begins. With several
         // build plates that is what stands on the current one (#2974); an empty plate leaves it to everything drawn.
         // Asked again while it turns (another plate), it slides over to the new middle and goes on.
-        const bounds = (onlyIds?.length ? pictureBounds(state, new Set(onlyIds)) : null) ?? pictureBounds(state);
+        const bounds = withPartsApart(state, () => (onlyIds?.length ? pictureBounds(state, new Set(onlyIds)) : null) ?? pictureBounds(state));
         if (bounds) panCameraTo(state, bounds.getCenter(new THREE.Vector3()));
         state.needsRender = true;
       } else if (on === false) {
@@ -5768,7 +5793,7 @@ export function WorkplaneViewport({
         try {
           return centredPicture(() => withColorPreviewSuspended(state, () => {
             state.camera.updateMatrixWorld();
-            renderFrame(state);
+            withPartsApart(state, () => renderFrame(state));
             return state.renderer.domElement.toDataURL("image/png");
           }));
         } finally {
@@ -6053,7 +6078,7 @@ export function WorkplaneViewport({
       }
       const renderStart = performance.now();
       fitCameraDepthRange(state.camera, state.controls.target, cameraSceneSpanOf(state));
-      renderFrame(state);
+      withPartsApart(state, () => renderFrame(state));
       const frameMs = performance.now() - renderStart;
       const perf = perfRef.current;
       perf.frameMs = frameMs;
@@ -6286,7 +6311,7 @@ export function WorkplaneViewport({
       if (request.frame) {
         const state = threeRef.current;
         if (!state) throw new Error("The view is not ready yet");
-        if (!frameObjects(state, request.frame)) throw new Error(request.frame.length ? "None of these objects is drawn in the view" : "There is no visible object to frame");
+        if (!withPartsApart(state, () => frameObjects(state, request.frame!))) throw new Error(request.frame.length ? "None of these objects is drawn in the view" : "There is no visible object to frame");
         syncViewCube(state, viewCubeRef.current);
       }
       const views = readSavedViews(projectIdRef.current);
