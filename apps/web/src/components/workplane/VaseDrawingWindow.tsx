@@ -21,7 +21,7 @@ import type { VaseSettings } from "@/lib/vase/vase-geometry.mjs";
 import { profileEditor, sectionEditor, twistEditor, type VaseDrawingBoard, type VaseDrawingOptions, type VaseEdgeLasso } from "@/lib/vase/vase-editors.mjs";
 import { vaseNote } from "@/lib/vaseNotes";
 import { applyVaseDrawing, beginVaseDraft, usePendingVase, vaseDrawingAsAsked, vaseDrawingShown, type VaseHold } from "@/lib/vaseDraft";
-import { AXIS_ARROW_COLORS } from "@/lib/workplaneGrid";
+import { AXIS_ARROW_COLORS, SKETCH_ZERO_LINE_WIDTH } from "@/lib/workplaneGrid";
 import { DEFAULT_WORKPLANE_WORKSPACE, snapGridStep } from "@/lib/workplaneSettings";
 import { resizedImportedMeshPositions } from "@/lib/workplaneShapes";
 import type { GridSize, WorkplaneShape, WorkplaneWorkspaceSettings } from "@/types/layerling";
@@ -158,7 +158,7 @@ export function VaseDrawingWindow({
   // The zero lines take the axis arrows' colours, as in the sketch, unless those are switched off.
   const sheetStyle = {
     ...sketchSheetColors(workspace),
-    ...(workspace.showAxes ? { "--zero-x": AXIS_ARROW_COLORS.x, "--zero-y": AXIS_ARROW_COLORS.y } : {}),
+    ...(workspace.showAxes ? { "--zero-x": AXIS_ARROW_COLORS.x, "--zero-y": AXIS_ARROW_COLORS.y, "--zero-width": `${SKETCH_ZERO_LINE_WIDTH}px` } : {}),
   } as CSSProperties;
   return createPortal(
     <aside
