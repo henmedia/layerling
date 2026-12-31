@@ -1,1 +1,16 @@
-[]
+[
+  {
+    "title": {
+      "en": "Shelf connector: screw heads inside the slots",
+      "de": "Regalverbinder: Schraubenköpfe innen in den Nuten"
+    },
+    "body": {
+      "en": "Countersink inside the slots lets the screw heads sit flush where the boards rest instead of on the outer faces, so you can screw the connector on before the boards go in.",
+      "de": "Mit „Senkung innen in den Nuten“ sitzen die Schraubenköpfe bündig dort, wo die Bretter anliegen, statt außen. So lässt sich der Verbinder festschrauben, bevor die Bretter eingesteckt werden."
+    },
+    "guide": {
+      "chapter": "threads",
+      "section": "shelfConnector"
+    }
+  }
+]
