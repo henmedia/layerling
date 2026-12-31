@@ -153,6 +153,8 @@ Profiili {{ui:bentTube.profileUChannel}} on avoin kouru LED-nauhalle, LED-letkul
 
 ![U-kouru mutkan ympäri ja sen edessä kansi, ylösalaisin kuten se tulostetaan. Asetusten kytkin Napsautettava kansi on päällä.](shot:u-channel-lid)
 
+{{ui:prop.channelDovetail}}: Napsauttaa kourut päistään yhteen: alku saa pohjaansa kolon ja loppu pyrstön, joka laskeutuu ylhäältä seuraavan kourun koloon. Ulkopinta pysyy sileänä, ja molemmat tulostuvat makuullaan ilman tukia. Kolo tarvitsee alkuun 18,5 mm suoraa kourua, pyrstö loppuun 9 mm. {{ui:prop.channelDovetailGap}}: Välys pyrstön kummallakin puolella: pienempi istuu tiukemmin, suurempi löysemmin. Vain kolo muuttuu, joten jokainen pyrstö sopii.
+
 Pyöreässä putkessa, jossa on pyöreä aukko, {{ui:prop.bellEnd}} laajentaa alun, lopun tai molemmat pistomuhviksi toiselle saman ulkohalkaisijan putkelle; mukana ovat {{ui:prop.bellDepth}}, {{ui:prop.bellClearance}} (tulostimesi mitatun välyksen mukaan) ja sisäinen 45° vastekartio. Muhvi pysyy suorassa päätyosassa ja {{ui:prop.tubeBoreHole}}-valinnalla myös sen leveämpi aukko leikkaa ryhmiteltäessä. Muhvi alaspäin ei tarvitse tukia 45° sisäkartion ansiosta (myös ylöspäin tulostuu); tulosta lyhyt testikappale ensin — tulostetut liitokset eivät ole taatusti ilmatiiviitä.
 
 ## Putkiliittimet

@@ -12,8 +12,8 @@ summary: 사용하는 프린터를 선택하고, 크기가 맞지 않을 때 경
 프린터를 선택하면 다음 세 가지가 적용됩니다.
 
 - 작업 평면이 출력 베드의 크기에 맞춰집니다.
-- 작업 평면의 모서리에 프린터 이름과 빌드 볼륨이 표시됩니다. 글자가 작업을 가린다면 {{ui:workspace.workplane}} 아래의 {{ui:workspace.showPlateLabels}} 옵션을 끄세요. 왼쪽 앞에 표시되는 디자인 이름도 함께 숨겨집니다.
-- 부품이 출력 영역에 맞지 않으면 layerling이 **경고**를 표시합니다. 플레이트 옆에 부품을 두어도 메시지가 나오지 않게 하려면 {{ui:workspace.workplane}}에서 {{ui:workspace.warnBedOverhang}}을(를) 끄세요. 내보낼 때는 계속 경고합니다.
+- 작업 평면의 모서리에 프린터 이름과 빌드 볼륨이 표시됩니다. 글자가 작업을 가린다면 {{ui:workspace.workplane}} 아래의 {{ui:workspace.showPlateLabels}} 옵션을 끄세요. 왼쪽 앞에 표시되는 디자인 이름도 함께 숨겨집니다. Bambu Lab H2D, H2D Pro, H2C, X2D에서는 두 노즐 중 하나만 닿는 띠 영역도 플레이트에 음영으로 표시됩니다.
+- 부품이 출력 영역에 맞지 않으면 layerling이 **경고**를 표시합니다. 플레이트 옆에 부품을 두어도 메시지가 나오지 않게 하려면 {{ui:workspace.workplane}}에서 {{ui:workspace.warnBedOverhang}}을(를) 끄세요. 내보낼 때는 계속 경고합니다. 메시지의 {{ui:status.bedOverhangOff}}을(를) 눌러도 같습니다.
 
 대부분의 프린터 프로필은 OrcaSlicer에서 가져온 것입니다. 프린터를 지정하지 않고 작업하려면 {{ui:workspace.printerNone}} 항목을 선택하세요. 작업 평면 크기를 직접 입력하여 설정할 수도 있습니다.
 

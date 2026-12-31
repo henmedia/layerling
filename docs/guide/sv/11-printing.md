@@ -12,8 +12,8 @@ summary: Välja skrivare, bli varnad när något inte får plats och lägga dele
 Tre saker händer:
 
 - Arbetsytan får samma storlek som byggplattan.
-- I hörnet av arbetsytan visas skrivarens namn och dess byggvolym. Om texten skymmer vyn kan du stänga av den med {{ui:workspace.showPlateLabels}} under {{ui:workspace.workplane}}; det gäller även designens namn längst fram till vänster.
-- layerling **varnar** när något inte får plats. Vill du ställa undan delar bredvid plattan utan meddelandet, stäng av {{ui:workspace.warnBedOverhang}} under {{ui:workspace.workplane}}; exporten varnar ändå.
+- I hörnet av arbetsytan visas skrivarens namn och dess byggvolym. Om texten skymmer vyn kan du stänga av den med {{ui:workspace.showPlateLabels}} under {{ui:workspace.workplane}}; det gäller även designens namn längst fram till vänster. Med en Bambu Lab H2D, H2D Pro, H2C eller X2D skuggar plattan även remsorna som bara det ena av de två munstyckena når.
+- layerling **varnar** när något inte får plats. Vill du ställa undan delar bredvid plattan utan meddelandet, stäng av {{ui:workspace.warnBedOverhang}} under {{ui:workspace.workplane}}; exporten varnar ändå. {{ui:status.bedOverhangOff}} i själva meddelandet gör samma sak.
 
 De flesta skrivarprofilerna kommer från OrcaSlicer. Om du hellre vill arbeta utan skrivare väljer du {{ui:workspace.printerNone}}. Du kan också ange måtten på arbetsytan för hand.
 

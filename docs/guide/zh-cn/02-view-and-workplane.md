@@ -328,6 +328,8 @@ X 和 [[Esc]] 会关闭窗口；如果正在测量，[[Esc]] 会先结束测量�
 
 {{ui:workspace.browserBackLeaves}}：浏览器的后退按钮会从设计返回起始页。如果可倾斜滚轮或鼠标侧键让你意外退出设计，请关闭；之后后退会让设计保持打开，主页按钮仍可离开。按住中键移动视图时，无论此设置如何，后退都会被忽略。
 
+{{ui:workspace.cornerRulerColor}}：直角尺的各臂、刻度和手柄会使用这种颜色，对此浏览器中的每个设计都有效。如果没有自选颜色，它们在浅色主题中为棕色，在深色主题中为橙色；颜色面板中的圆形箭头可恢复这一状态。
+
 {{ui:workspace.startWithCornerRuler}}：此浏览器中的每个新设计都会在原点自带一把直角尺，见 [测量与备注](chapter:measuring-and-notes)。已有的设计保持不变；你从某个设计中移除的直角尺也不会再出现。下方的 {{ui:workspace.startCornerRulerPlace}} 可选 {{ui:workspace.startCornerRulerPlace.origin}} 或 {{ui:workspace.startCornerRulerPlace.plateCorner}}：直角尺随后覆盖设计的构建平台，角位于左前方。
 
 ### 工作平面：平台与打印机

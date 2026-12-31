@@ -44,6 +44,8 @@ export const TOOL_CARDS: Record<string, ToolCardSource> = {
   "layer-check": { chapter: "11", section: "print-analysis-and-layer-view", key: "editor.tool.layerCheck" },
   mirror: { chapter: "04", section: "mirroring", key: "editor.tool.mirror" },
   pivot: { chapter: "04", section: "rotating-and-setting-the-pivot", key: "editor.tool.rotationPivot", after: "workspace.wheelTurnStep", long: true },
+  // Both direction buttons beside the angle field of a turn arrow.
+  "view-turn-direction": { chapter: "04", section: "rotating-and-setting-the-pivot", key: "transform.turnCounterclockwise", sentences: 1 },
   array: { chapter: "04", section: "patterns-row-and-circle", key: "editor.tool.array" },
   holePattern: { chapter: "04", section: "hole-pattern-on-a-face", key: "holePattern.title" },
   faceTool: { chapter: "04", section: "pushing-a-face-out-or-in", key: "faceTool.title" },

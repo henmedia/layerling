@@ -687,7 +687,7 @@ Mer: [Et lokk til et åpent legeme](chapter:edges-and-hollowing#et-lokk-til-et-a
 
 ### Hvorfor sier layerling at en del ikke får plass i skriveren?
 
-Delen stikker utenfor kanten av platen eller er høyere enn det skriveren du valgte kan skrive ut. Det er bare et tips og kan lukkes. Velg skriveren din i innstillingene, eller del opp en del som er for stor med {{ui:editor.tool.split}}.
+Delen stikker utenfor kanten av platen eller er høyere enn det skriveren du valgte kan skrive ut. Det er bare et tips og kan lukkes. Velg skriveren din i innstillingene, eller del opp en del som er for stor med {{ui:editor.tool.split}}. Vil du ikke se meldingen, klikk {{ui:status.bedOverhangOff}} i den.
 
 Mer: [Når noe ikke får plass](chapter:printing#when-something-does-not-fit)
 

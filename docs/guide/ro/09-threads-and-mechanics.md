@@ -153,6 +153,8 @@ Profilul {{ui:bentTube.profileUChannel}} este un canal deschis pentru o bandă L
 
 ![Un canal U cu o cotitură, iar în fața lui capacul, întors cum se printează. Comutatorul Capac cu clic din setări este pornit.](shot:u-channel-lid)
 
+{{ui:prop.channelDovetail}}: Prinde canalele cap la cap cu un clic: începutul primește un locaș în fund, iar capătul o coadă care intră de sus în locașul canalului următor. Exteriorul rămâne neted, iar ambele se printează culcate fără suporturi. Un locaș are nevoie de 18,5 mm de canal drept la început, iar o coadă de 9 mm la capăt. {{ui:prop.channelDovetailGap}}: Joc pe fiecare parte a cozii: mai puțin stă mai strâns, mai mult stă mai larg. Se schimbă doar locașul, deci orice coadă se potrivește.
+
 La o țeavă rotundă cu deschidere rotundă, {{ui:prop.bellEnd}} lărgește începutul, capătul sau ambele într-o mufă pentru o altă țeavă cu același diametru exterior, cu {{ui:prop.bellDepth}}, {{ui:prop.bellClearance}} (din jocul măsurat al imprimantei) și con interior de oprire la 45°. Mufa stă în porțiunea dreaptă de la capăt, iar cu {{ui:prop.tubeBoreHole}} și deschiderea ei mai largă decupează la grupare. Cu mufa în jos nu necesită suporturi datorită conului de 45° (și în sus se imprimă); testează întâi o piesă scurtă — îmbinările imprimate nu sunt garantat etanșe.
 
 ## Fitinguri de țeavă

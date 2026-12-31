@@ -12,8 +12,8 @@ Abra as configurações (a engrenagem na linha do título, {{ui:editor.workspace
 Três coisas acontecem:
 
 - O plano de trabalho assume o tamanho da mesa de impressão.
-- No canto do plano de trabalho aparecem o nome da impressora e o volume de impressão dela. Se o texto atrapalhar, desligue-o com {{ui:workspace.showPlateLabels}} em {{ui:workspace.workplane}}; isso vale também para o nome do projeto, na frente à esquerda.
-- layerling **avisa** quando algo não cabe. Para deixar peças ao lado da mesa sem o aviso, desligue {{ui:workspace.warnBedOverhang}} em {{ui:workspace.workplane}}; a exportação ainda avisa.
+- No canto do plano de trabalho aparecem o nome da impressora e o volume de impressão dela. Se o texto atrapalhar, desligue-o com {{ui:workspace.showPlateLabels}} em {{ui:workspace.workplane}}; isso vale também para o nome do projeto, na frente à esquerda. Com uma Bambu Lab H2D, H2D Pro, H2C ou X2D, a mesa também sombreia as faixas que só um dos dois bicos alcança.
+- layerling **avisa** quando algo não cabe. Para deixar peças ao lado da mesa sem o aviso, desligue {{ui:workspace.warnBedOverhang}} em {{ui:workspace.workplane}}; a exportação ainda avisa. {{ui:status.bedOverhangOff}} no próprio aviso faz o mesmo.
 
 A maioria dos perfis de impressora vem do OrcaSlicer. Se preferir trabalhar sem impressora, escolha {{ui:workspace.printerNone}}. Você também pode definir o tamanho do plano de trabalho à mão.
 

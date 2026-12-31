@@ -12,8 +12,8 @@ summary: Vælg din egen printer, bliv advaret når noget ikke passer, og læg de
 Tre ting sker:
 
 - Arbejdsplanet får størrelsen af printlejet.
-- I arbejdsplanets hjørne vises printerens navn og dens byggevolumen. Hvis teksten er i vejen, så slå den fra med {{ui:workspace.showPlateLabels}} under {{ui:workspace.workplane}}; det gælder også designets navn forrest til venstre.
-- layerling **advarer** når noget ikke passer. Vil du parkere dele ved siden af pladen uden beskeden, så slå {{ui:workspace.warnBedOverhang}} fra under {{ui:workspace.workplane}}; eksporten advarer stadig.
+- I arbejdsplanets hjørne vises printerens navn og dens byggevolumen. Hvis teksten er i vejen, så slå den fra med {{ui:workspace.showPlateLabels}} under {{ui:workspace.workplane}}; det gælder også designets navn forrest til venstre. Med en Bambu Lab H2D, H2D Pro, H2C eller X2D skraverer pladen også de striber, som kun den ene af de to dyser kan nå.
+- layerling **advarer** når noget ikke passer. Vil du parkere dele ved siden af pladen uden beskeden, så slå {{ui:workspace.warnBedOverhang}} fra under {{ui:workspace.workplane}}; eksporten advarer stadig. {{ui:status.bedOverhangOff}} i selve beskeden gør det samme.
 
 De fleste printerprofiler kommer fra OrcaSlicer. Hvis du hellere vil arbejde uden en printer, vælg {{ui:workspace.printerNone}}. Du kan også sætte arbejdsplanets størrelse i hånden.
 

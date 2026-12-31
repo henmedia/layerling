@@ -12,8 +12,8 @@ Ayarları (başlık satırındaki dişli çark, {{ui:editor.workspaceSettings}})
 Bunun üzerine üç şey gerçekleşir:
 
 - Çalışma düzlemi baskı tablasının boyutunu alır.
-- Çalışma düzleminin köşesinde yazıcının adı ve baskı hacmi görünür. Yazı engel oluyorsa {{ui:workspace.workplane}} altındaki {{ui:workspace.showPlateLabels}} seçeneğiyle kapatabilirsiniz; aynı şey sol öndeki tasarım adı için de geçerlidir.
-- Bir şey sığmadığında layerling **uyarı verir**. Parçaları mesaj çıkmadan plakanın yanında tutmak için {{ui:workspace.workplane}} altında {{ui:workspace.warnBedOverhang}} seçeneğini kapatın; dışa aktarma yine de uyarır.
+- Çalışma düzleminin köşesinde yazıcının adı ve baskı hacmi görünür. Yazı engel oluyorsa {{ui:workspace.workplane}} altındaki {{ui:workspace.showPlateLabels}} seçeneğiyle kapatabilirsiniz; aynı şey sol öndeki tasarım adı için de geçerlidir. Bambu Lab H2D, H2D Pro, H2C veya X2D ile tabla, iki nozuldan yalnızca birinin ulaştığı şeritleri de gölgeli gösterir.
+- Bir şey sığmadığında layerling **uyarı verir**. Parçaları mesaj çıkmadan plakanın yanında tutmak için {{ui:workspace.workplane}} altında {{ui:workspace.warnBedOverhang}} seçeneğini kapatın; dışa aktarma yine de uyarır. Mesajdaki {{ui:status.bedOverhangOff}} de aynı işi yapar.
 
 Yazıcı profillerinin çoğu OrcaSlicer'dan gelir. Yazıcı seçmeden çalışmayı tercih ederseniz {{ui:workspace.printerNone}} seçeneğini belirleyin. Çalışma düzleminin boyutunu elle de ayarlayabilirsiniz.
 

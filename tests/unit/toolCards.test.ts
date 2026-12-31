@@ -43,6 +43,7 @@ function kebab(id: string) {
 const UI_FILES_WITH_CARDS = [
   "apps/web/src/components/workplane/SecondaryToolbar.tsx",
   "apps/web/src/components/WorkplaneViewport.tsx",
+  "apps/web/src/components/workplane/TransformOverlay.tsx",
   "apps/web/src/components/workplane/DetailLevelControl.tsx",
   "apps/web/src/components/SketchWorkspace.tsx",
   "apps/web/src/components/workplane/SecondViewCameraBar.tsx",

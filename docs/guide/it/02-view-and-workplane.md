@@ -328,6 +328,8 @@ Nella stessa sezione, in {{ui:workspace.customSnapGrids}}, puoi aggiungere passi
 
 {{ui:workspace.browserBackLeaves}}: Indietro nel browser porta dal progetto alla pagina iniziale. Disattivalo se una rotellina inclinabile o un pulsante laterale del mouse ti fa uscire da un progetto per sbaglio; allora Indietro lascia il progetto aperto e il pulsante Home continua a uscirne. Finché tieni premuto il pulsante centrale per spostare la vista, Indietro viene comunque ignorato.
 
+{{ui:workspace.cornerRulerColor}}: i bracci, le tacche e le maniglie della squadra prendono questo colore, in ogni progetto in questo browser. Senza un colore scelto da te sono marroni nei temi chiari e arancioni in quelli scuri; la freccia rotonda nel campo del colore ripristina questi colori.
+
 {{ui:workspace.startWithCornerRuler}}: ogni nuovo progetto in questo browser parte allora con una squadra all’origine, vedi [Misurazioni e annotazioni](chapter:measuring-and-notes). I progetti che hai già restano come sono, e una squadra che togli da un progetto non torna. Sotto, {{ui:workspace.startCornerRulerPlace}} offre {{ui:workspace.startCornerRulerPlace.origin}} o {{ui:workspace.startCornerRulerPlace.plateCorner}}: la squadra copre allora il piano del progetto, con l’angolo davanti a sinistra.
 
 ### Piano di lavoro: piastra e stampante

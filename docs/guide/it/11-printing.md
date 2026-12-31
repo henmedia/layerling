@@ -12,8 +12,8 @@ Apri le impostazioni con l’ingranaggio nella riga del titolo ({{ui:editor.work
 Succedono tre cose:
 
 - Il piano di lavoro assume le dimensioni del piatto di stampa.
-- In un angolo del piano di lavoro compaiono il nome della stampante e il suo volume di stampa. Se le scritte sono d’intralcio, disattivale con {{ui:workspace.showPlateLabels}} nella sezione {{ui:workspace.workplane}}; puoi nascondere anche il nome del progetto, che appare davanti a sinistra.
-- layerling **mostra un avviso** se qualcosa non entra. Per tenere pezzi accanto al piano senza il messaggio, disattiva {{ui:workspace.warnBedOverhang}} sotto {{ui:workspace.workplane}}; l'esportazione avvisa comunque.
+- In un angolo del piano di lavoro compaiono il nome della stampante e il suo volume di stampa. Se le scritte sono d’intralcio, disattivale con {{ui:workspace.showPlateLabels}} nella sezione {{ui:workspace.workplane}}; puoi nascondere anche il nome del progetto, che appare davanti a sinistra. Con una Bambu Lab H2D, H2D Pro, H2C o X2D il piatto ombreggia anche le strisce raggiunte da uno solo dei due ugelli.
+- layerling **mostra un avviso** se qualcosa non entra. Per tenere pezzi accanto al piano senza il messaggio, disattiva {{ui:workspace.warnBedOverhang}} sotto {{ui:workspace.workplane}}; l'esportazione avvisa comunque. {{ui:status.bedOverhangOff}} nel messaggio fa la stessa cosa.
 
 La maggior parte dei profili delle stampanti proviene da OrcaSlicer. Se preferisci lavorare senza una stampante selezionata, scegli {{ui:workspace.printerNone}}. Puoi anche impostare manualmente le dimensioni del piano di lavoro.
 

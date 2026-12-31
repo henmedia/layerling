@@ -12,8 +12,8 @@ summary: 選擇自己的印表機、在零件放不下時收到警告，以及�
 會發生三件事：
 
 - 工作平面會採用列印平台的尺寸。
-- 工作平面的角落會顯示印表機名稱與其成型空間。如果這些文字擋住視線，可以用 {{ui:workspace.showPlateLabels}} 關閉（在 {{ui:workspace.workplane}} 下）；左前方的設計名稱也一樣。
-- 零件放不下時，layerling 會**警告**。想把零件放在平台旁而不出現提示，請在{{ui:workspace.workplane}}中關閉{{ui:workspace.warnBedOverhang}}；匯出時仍會警告。
+- 工作平面的角落會顯示印表機名稱與其成型空間。如果這些文字擋住視線，可以用 {{ui:workspace.showPlateLabels}} 關閉（在 {{ui:workspace.workplane}} 下）；左前方的設計名稱也一樣。使用 Bambu Lab H2D、H2D Pro、H2C 或 X2D 時，列印板上也會以陰影標出兩個噴嘴中只有一個能到達的長條區域。
+- 零件放不下時，layerling 會**警告**。想把零件放在平台旁而不出現提示，請在{{ui:workspace.workplane}}中關閉{{ui:workspace.warnBedOverhang}}；匯出時仍會警告。點擊提示中的 {{ui:status.bedOverhangOff}} 效果相同。
 
 大多數印表機設定來自 OrcaSlicer。如果不想使用印表機，選擇 {{ui:workspace.printerNone}}。也可以手動設定工作平面的尺寸。
 

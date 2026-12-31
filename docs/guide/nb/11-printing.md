@@ -12,8 +12,8 @@ summary: Velge din egen skriver, bli varslet når noe ikke får plass, og legge 
 Tre ting skjer:
 
 - Arbeidsplanet får samme størrelse som utskriftsplaten.
-- I hjørnet av arbeidsplanet vises navnet på skriveren og byggevolumet. Hvis teksten er i veien, slår du den av med {{ui:workspace.showPlateLabels}} under {{ui:workspace.workplane}}; det gjelder også navnet på designet foran til venstre.
-- layerling **varsler** når noe ikke får plass. Vil du parkere deler ved siden av platen uten meldingen, slå av {{ui:workspace.warnBedOverhang}} under {{ui:workspace.workplane}}; eksporten advarer fortsatt.
+- I hjørnet av arbeidsplanet vises navnet på skriveren og byggevolumet. Hvis teksten er i veien, slår du den av med {{ui:workspace.showPlateLabels}} under {{ui:workspace.workplane}}; det gjelder også navnet på designet foran til venstre. Med en Bambu Lab H2D, H2D Pro, H2C eller X2D skyggelegger platen også stripene som bare den ene av de to dysene når.
+- layerling **varsler** når noe ikke får plass. Vil du parkere deler ved siden av platen uten meldingen, slå av {{ui:workspace.warnBedOverhang}} under {{ui:workspace.workplane}}; eksporten advarer fortsatt. {{ui:status.bedOverhangOff}} i selve meldingen gjør det samme.
 
 De fleste skriverprofilene kommer fra OrcaSlicer. Hvis du heller vil jobbe uten skriver, velger du {{ui:workspace.printerNone}}. Du kan også stille inn størrelsen på arbeidsplanet for hånd.
 

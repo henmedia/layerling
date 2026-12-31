@@ -687,7 +687,7 @@ Lisätietoja: [Kansi avoimelle kappaleelle](chapter:edges-and-hollowing#kansi-av
 
 ### Miksi layerling sanoo, että osa ei mahdu tulostimeen?
 
-Osa ulottuu tulostusalustan reunan yli tai on korkeampi kuin valitsemasi tulostin pystyy tulostamaan. Kyseessä on vain huomautus, jonka voi sulkea. Valitse oma tulostimesi asetuksista tai katkaise liian suuri osa työkalulla {{ui:editor.tool.split}}.
+Osa ulottuu tulostusalustan reunan yli tai on korkeampi kuin valitsemasi tulostin pystyy tulostamaan. Kyseessä on vain huomautus, jonka voi sulkea. Valitse oma tulostimesi asetuksista tai katkaise liian suuri osa työkalulla {{ui:editor.tool.split}}. Jos et halua ilmoitusta, napsauta siinä {{ui:status.bedOverhangOff}}.
 
 Lisätietoja: [Kun jokin ei mahdu](chapter:printing#when-something-does-not-fit)
 

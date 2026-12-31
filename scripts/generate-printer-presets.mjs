@@ -24,6 +24,23 @@ import { PRINTERS, VENDOR_LABELS, bedFromArea, orcaCheckout, slug, vendorMachine
 const repositoryRoot = dirname(dirname(fileURLToPath(import.meta.url)));
 const OUT = join(repositoryRoot, "apps/web/src/lib/printerPresets.generated.ts");
 
+/**
+ * The strips along the sides of a two-nozzle plate that one nozzle alone reaches (Discussion #3280), from the area of
+ * each nozzle the profile gives, the left one first. Nothing for a printer whose nozzles reach the same.
+ */
+function nozzleAreasOf(profile) {
+  const areas = profile.extruder_printable_area;
+  if (!Array.isArray(areas) || areas.length !== 2) return {};
+  const span = (area) => {
+    const xs = String(area).split(",").map((point) => Number(point.split("x")[0]));
+    return { min: Math.min(...xs), max: Math.max(...xs) };
+  };
+  const [first, second] = areas.map(span);
+  const left = Math.max(0, second.min - first.min);
+  const right = Math.max(0, second.max - first.max);
+  return left > 0 || right > 0 ? { nozzleAreas: { left, right } } : {};
+}
+
 const { root, cleanup } = orcaCheckout(process.argv[2]);
 try {
   const profilesRoot = join(root, "resources", "profiles");
@@ -49,6 +66,7 @@ try {
       depth,
       height,
       ...(round ? { round } : {}),
+      ...nozzleAreasOf(profile),
     };
   });
 
@@ -82,7 +100,8 @@ try {
 // Bambu Lab P3C: https://bambulab.com/en-us/p3c/faq
 // Build plate width x depth and maximum print height in millimetres, for the
 // printer's standard 0.4 mm nozzle profile. A round plate (a delta printer's)
-// is as wide and deep as its diameter.
+// is as wide and deep as its diameter. nozzleAreas are the strips at the left
+// and right edge that only the left or only the right of two nozzles reaches.
 
 export type PrinterPreset = {
   id: string;
@@ -92,6 +111,7 @@ export type PrinterPreset = {
   depth: number;
   height: number;
   round?: boolean;
+  nozzleAreas?: { left: number; right: number };
 };
 
 export const PRINTER_PRESETS_SOURCE = ${JSON.stringify(`OrcaSlicer ${commit.slice(0, 7)}`)};
