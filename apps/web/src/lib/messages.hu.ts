@@ -2836,7 +2836,7 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "paint.mirror.xHint": "A test másik oldalát is festi, a közepétől balra és jobbra.",
   "paint.mirror.yHint": "A test másik oldalát is festi, a közepe fölött és alatt.",
   "paint.mirror.zHint": "A test másik oldalát is festi, a közepe előtt és mögött.",
-  "paint.mirrorHint": "Minden ecsetvonás a test másik oldalára is rákerül, a közepén átmenő átlátszó síkokra tükrözve. A síkok a testhez tartoznak, és vele együtt fordulnak. Ahol a másik oldalon nincs megfelelő felület, oda nem kerül festék.",
+  "paint.mirrorHint": "Minden ecsetvonás a test másik oldalára is rákerül, a közepén átmenő átlátszó síkokra tükrözve. A síkok a testhez tartoznak, és vele együtt fordulnak. A kitöltésnek, a körnek és az ecset vonalának megfelelő felület kell a másik oldalon, és ahol nincs ilyen, ott semmit sem festenek. A lasszó azt festi ki, ami a tükrözött körvonalán belül látszik, a magassági sáv pedig a tükrözött magasságban fut.",
   "status.paintSmoothed": "Határok kisimítva",
   "status.paintSmoothNothing": "Ott a határok már simák",
   "status.paintSmoothLimited": "A határok az új háromszögek korlátjáig simultak ki; a többi úgy maradt, ahogy volt. A folytatáshoz simíts újra.",

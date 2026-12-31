@@ -2842,7 +2842,7 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "paint.mirror.xHint": "Beschildert ook de andere kant van het lichaam, links en rechts van het midden.",
   "paint.mirror.yHint": "Beschildert ook de andere kant van het lichaam, boven en onder het midden.",
   "paint.mirror.zHint": "Beschildert ook de andere kant van het lichaam, voor en achter het midden.",
-  "paint.mirrorHint": "Elke streek komt ook op de andere kant van het lichaam, gespiegeld in de doorzichtige vlakken door het midden ervan. Die vlakken horen bij het lichaam en draaien mee. Waar de andere kant geen passend oppervlak heeft, wordt daar niets geschilderd.",
+  "paint.mirrorHint": "Elke streek komt ook op de andere kant van het lichaam, gespiegeld in de doorzichtige vlakken door het midden ervan. Die vlakken horen bij het lichaam en draaien mee. Vullen, cirkel en penseel hebben aan de andere kant een passend oppervlak nodig en schilderen niets waar dat ontbreekt. Een lasso beschildert wat binnen zijn gespiegelde omtrek te zien is, en een hoogteband loopt op de gespiegelde hoogte.",
   "status.paintSmoothed": "Kleurranden gladgemaakt",
   "status.paintSmoothNothing": "De kleurranden daar zijn al glad",
   "status.paintSmoothLimited": "Kleurranden gladgemaakt tot het maximum aan nieuwe driehoeken; de rest bleef zoals het was. Maak nog een keer glad om verder te gaan.",

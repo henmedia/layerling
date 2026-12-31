@@ -2843,7 +2843,7 @@ export const MESSAGES_EN = {
   "paint.mirror.xHint": "Also paints the other side of the body, left and right of its middle.",
   "paint.mirror.yHint": "Also paints the other side of the body, above and below its middle.",
   "paint.mirror.zHint": "Also paints the other side of the body, in front of and behind its middle.",
-  "paint.mirrorHint": "Every stroke is laid on the other side of the body too, across the see-through planes through its middle. They belong to the body and turn with it. Where the other side has no matching surface, nothing is painted there.",
+  "paint.mirrorHint": "Every stroke is laid on the other side of the body too, across the see-through planes through its middle. They belong to the body and turn with it. A fill, a circle or a brush line needs a matching surface on the other side and paints nothing where there is none. A lasso paints what is seen inside its mirrored outline, and a band runs at the mirrored height.",
   "status.paintSmoothed": "Borders smoothed",
   "status.paintSmoothNothing": "The borders there are smooth already",
   "status.paintSmoothLimited": "Borders smoothed up to the limit of new triangles; the rest stayed as it was. Smooth again to go on.",

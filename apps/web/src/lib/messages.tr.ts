@@ -2830,7 +2830,7 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "paint.mirror.xHint": "Gövdenin diğer tarafını da boyar: ortasının solunda ve sağında.",
   "paint.mirror.yHint": "Gövdenin diğer tarafını da boyar: ortasının üstünde ve altında.",
   "paint.mirror.zHint": "Gövdenin diğer tarafını da boyar: ortasının önünde ve arkasında.",
-  "paint.mirrorHint": "Her darbe, gövdenin ortasından geçen yarı saydam düzlemlere göre aynalanarak diğer tarafına da uygulanır. Düzlemler gövdeye aittir ve onunla birlikte döner. Diğer tarafta karşılık gelen bir yüzey yoksa orası boyanmaz.",
+  "paint.mirrorHint": "Her darbe, gövdenin ortasından geçen yarı saydam düzlemlere göre aynalanarak diğer tarafına da uygulanır. Düzlemler gövdeye aittir ve onunla birlikte döner. Dolgu, daire veya fırça çizgisi diğer tarafta karşılık gelen bir yüzeye ihtiyaç duyar ve yüzey olmayan yeri boyamaz. Kement, aynalanmış dış hattının içinde görüneni boyar; yükseklik şeridi ise aynalanmış yükseklikte dolaşır.",
   "status.paintSmoothed": "Sınırlar yumuşatıldı",
   "status.paintSmoothNothing": "Oradaki sınırlar zaten pürüzsüz",
   "status.paintSmoothLimited": "Sınırlar, eklenebilecek en fazla yeni üçgen sayısına kadar yumuşatıldı; gerisi olduğu gibi kaldı. Devam etmek için yeniden yumuşatın.",

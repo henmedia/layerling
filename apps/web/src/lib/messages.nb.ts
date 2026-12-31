@@ -2830,7 +2830,7 @@ export const MESSAGES_NB: Partial<Record<MessageKey, string>> = {
   "paint.mirror.xHint": "Maler også den andre siden av legemet, til venstre og høyre for midten.",
   "paint.mirror.yHint": "Maler også den andre siden av legemet, over og under midten.",
   "paint.mirror.zHint": "Maler også den andre siden av legemet, foran og bak midten.",
-  "paint.mirrorHint": "Hvert strøk legges også på den andre siden av legemet, speilet om de gjennomsiktige planene gjennom midten av det. De hører til legemet og dreier seg med det. Der den andre siden ikke har noen passende overflate, blir ingenting malt der.",
+  "paint.mirrorHint": "Hvert strøk legges også på den andre siden av legemet, speilet om de gjennomsiktige planene gjennom midten av det. De hører til legemet og dreier seg med det. Et fyll, en sirkel eller en penselstrek trenger en passende overflate på den andre siden og maler ingenting der det ikke finnes noen. En lasso maler det som er synlig innenfor det speilede omrisset sitt, og et høydebånd går i den speilede høyden.",
   "status.paintSmoothed": "Fargegrenser jevnet ut",
   "status.paintSmoothNothing": "Fargegrensene der er allerede jevne",
   "status.paintSmoothLimited": "Fargegrenser jevnet ut til det største antallet nye trekanter var nådd; resten ble som det var. Jevn ut en gang til for å fortsette.",

@@ -2798,7 +2798,7 @@ export const MESSAGES_ZH_TW: Partial<Record<MessageKey, string>> = {
   "paint.mirror.xHint": "以實體中間為界，左右兩側同時上色。",
   "paint.mirror.yHint": "以實體中間為界，上下兩側同時上色。",
   "paint.mirror.zHint": "以實體中間為界，前後兩側同時上色。",
-  "paint.mirrorHint": "每一筆也會畫到實體的另一側，以穿過實體中間的半透明平面為鏡面。這些平面屬於實體，會隨它一起轉動。另一側沒有對應表面的地方，不會上色。",
+  "paint.mirrorHint": "每一筆也會畫到實體的另一側，以穿過實體中間的半透明平面為鏡面。這些平面屬於實體，會隨它一起轉動。填色、圓和筆刷畫的線需要另一側有對應的表面，沒有的地方不會上色。套索會為鏡像後的輪廓內看得見的部分上色，高度帶則畫在鏡像後的高度上。",
   "status.paintSmoothed": "邊界已平滑",
   "status.paintSmoothNothing": "那裡的邊界已經是平滑的",
   "status.paintSmoothLimited": "邊界已平滑到新增三角形的上限；其餘部分保持原樣。再平滑一次即可繼續。",

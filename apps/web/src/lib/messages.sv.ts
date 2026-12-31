@@ -2934,7 +2934,7 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "paint.mirror.xHint": "Målar även kroppens andra sida, till vänster och höger om dess mitt.",
   "paint.mirror.yHint": "Målar även kroppens andra sida, ovanför och nedanför dess mitt.",
   "paint.mirror.zHint": "Målar även kroppens andra sida, framför och bakom dess mitt.",
-  "paint.mirrorHint": "Varje penseldrag läggs även på kroppens andra sida, speglat i de genomskinliga planen genom dess mitt. De hör till kroppen och vrids med den. Där den andra sidan saknar en passande yta målas inget där.",
+  "paint.mirrorHint": "Varje penseldrag läggs även på kroppens andra sida, speglat i de genomskinliga planen genom dess mitt. De hör till kroppen och vrids med den. En fyllning, en cirkel eller en pensellinje behöver en passande yta på den andra sidan och målar inget där det inte finns någon. En lasso målar det som syns innanför dess speglade kontur, och ett höjdband går på den speglade höjden.",
   "status.paintSmoothed": "Färgkanter utjämnade",
   "status.paintSmoothNothing": "Färgkanterna där är redan jämna",
   "status.paintSmoothLimited": "Färgkanter utjämnade tills gränsen för nya trianglar var nådd; resten blev som det var. Jämna ut igen för att fortsätta.",

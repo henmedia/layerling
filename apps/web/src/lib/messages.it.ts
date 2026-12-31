@@ -2931,7 +2931,7 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   "paint.mirror.xHint": "Dipinge anche l'altro lato del corpo, a sinistra e a destra del suo centro.",
   "paint.mirror.yHint": "Dipinge anche l'altro lato del corpo, sopra e sotto il suo centro.",
   "paint.mirror.zHint": "Dipinge anche l'altro lato del corpo, davanti e dietro il suo centro.",
-  "paint.mirrorHint": "Ogni tratto viene applicato anche sull'altro lato del corpo, specchiato rispetto ai piani trasparenti che passano per il suo centro. I piani fanno parte del corpo e ruotano con esso. Dove l'altro lato non ha una superficie corrispondente, lì non viene dipinto nulla.",
+  "paint.mirrorHint": "Ogni tratto viene applicato anche sull'altro lato del corpo, specchiato rispetto ai piani trasparenti che passano per il suo centro. I piani fanno parte del corpo e ruotano con esso. Un riempimento, un cerchio o una linea di pennello ha bisogno di una superficie corrispondente sull'altro lato e non dipinge nulla dove non c'è. Un lazo dipinge ciò che si vede dentro il suo contorno specchiato, e una fascia passa all'altezza specchiata.",
   "status.paintSmoothed": "Bordi levigati",
   "status.paintSmoothNothing": "Lì i bordi sono già lisci",
   "status.paintSmoothLimited": "Bordi levigati fino al limite di nuovi triangoli; il resto è rimasto com'era. Leviga di nuovo per continuare.",

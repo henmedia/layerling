@@ -2830,7 +2830,7 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "paint.mirror.xHint": "Maalaa myös kappaleen toisen puolen, keskikohdan vasemmalla ja oikealla puolella.",
   "paint.mirror.yHint": "Maalaa myös kappaleen toisen puolen, keskikohdan ylä- ja alapuolella.",
   "paint.mirror.zHint": "Maalaa myös kappaleen toisen puolen, keskikohdan edessä ja takana.",
-  "paint.mirrorHint": "Jokainen veto tehdään myös kappaleen toiselle puolelle, peilattuna sen keskikohdan läpi kulkevien läpikuultavien tasojen suhteen. Tasot kuuluvat kappaleeseen ja kääntyvät sen mukana. Jos toisella puolella ei ole vastaavaa pintaa, sinne ei maalata mitään.",
+  "paint.mirrorHint": "Jokainen veto tehdään myös kappaleen toiselle puolelle, peilattuna sen keskikohdan läpi kulkevien läpikuultavien tasojen suhteen. Tasot kuuluvat kappaleeseen ja kääntyvät sen mukana. Täyttö, ympyrä tai siveltimen viiva tarvitsee toiselle puolelle vastaavan pinnan eikä maalaa mitään, jos sellaista ei ole. Lasso maalaa sen, mikä näkyy sen peilatun ääriviivan sisällä, ja korkeusvyöhyke kulkee peilatulla korkeudella.",
   "status.paintSmoothed": "Värirajat tasoitettu",
   "status.paintSmoothNothing": "Värirajat ovat siinä jo tasaiset",
   "status.paintSmoothLimited": "Värirajat tasoitettu uusien kolmioiden enimmäismäärään asti; loppu jäi ennalleen. Jatka tasoittamalla uudelleen.",

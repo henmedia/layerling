@@ -2903,7 +2903,7 @@ export const MESSAGES_RO: Partial<Record<MessageKey | PluralMessageKey, string>>
   "paint.mirror.xHint": "Colorează și cealaltă parte a corpului, la stânga și la dreapta mijlocului lui.",
   "paint.mirror.yHint": "Colorează și cealaltă parte a corpului, mai sus și mai jos de mijlocul lui.",
   "paint.mirror.zHint": "Colorează și cealaltă parte a corpului, în fața și în spatele mijlocului lui.",
-  "paint.mirrorHint": "Fiecare traseu ajunge și pe cealaltă parte a corpului, oglindit față de planele transparente care trec prin mijlocul lui. Planele țin de corp și se rotesc odată cu el. Unde cealaltă parte nu are o suprafață potrivită, acolo nu se colorează nimic.",
+  "paint.mirrorHint": "Fiecare traseu ajunge și pe cealaltă parte a corpului, oglindit față de planele transparente care trec prin mijlocul lui. Planele țin de corp și se rotesc odată cu el. O umplere, un cerc sau o linie de pensulă are nevoie de o suprafață potrivită pe cealaltă parte și nu colorează nimic acolo unde nu există. Un lasou colorează ce se vede în interiorul conturului său oglindit, iar o bandă de înălțime trece la înălțimea oglindită.",
   "status.paintSmoothed": "Margini netezite",
   "status.paintSmoothNothing": "Marginile de acolo sunt deja netede",
   "status.paintSmoothLimited": "Margini netezite până la limita de triunghiuri noi; restul a rămas cum era. Netezește din nou ca să continui.",

@@ -159,7 +159,7 @@ describe("the paint tool's window", () => {
     const pressed = [...on.panel.querySelectorAll<HTMLButtonElement>("[role=group][aria-label='Mirror'] button")];
     expect(pressed.map((entry) => entry.getAttribute("aria-pressed"))).toEqual(["true", "false", "true"]);
     expect(on.panel.textContent).toContain("Every stroke is laid on the other side of the body too");
-    expect(on.panel.textContent).toContain("Where the other side has no matching surface, nothing is painted there.");
+    expect(on.panel.textContent).toContain("A lasso paints what is seen inside its mirrored outline, and a band runs at the mirrored height.");
     click(pressed[0]);
     expect(on.calls).toEqual([JSON.stringify({ mirrorX: false })]);
     // It is there for the tool that smooths as well: its brush is mirrored like any other.

@@ -2942,7 +2942,7 @@ export const MESSAGES_PL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "paint.mirror.xHint": "Maluje też drugą stronę bryły, na lewo i na prawo od jej środka.",
   "paint.mirror.yHint": "Maluje też drugą stronę bryły, nad jej środkiem i pod nim.",
   "paint.mirror.zHint": "Maluje też drugą stronę bryły, przed jej środkiem i za nim.",
-  "paint.mirrorHint": "Każde pociągnięcie trafia też na drugą stronę bryły, odbite względem przezroczystych płaszczyzn przechodzących przez jej środek. Należą one do bryły i obracają się razem z nią. Tam, gdzie po drugiej stronie nie ma pasującej powierzchni, nic nie jest malowane.",
+  "paint.mirrorHint": "Każde pociągnięcie trafia też na drugą stronę bryły, odbite względem przezroczystych płaszczyzn przechodzących przez jej środek. Należą one do bryły i obracają się razem z nią. Wypełnienie, koło i linia pędzla potrzebują po drugiej stronie pasującej powierzchni i nic nie malują tam, gdzie jej nie ma. Lasso maluje to, co widać wewnątrz jego odbitego obrysu, a pas biegnie na odbitej wysokości.",
   "status.paintSmoothed": "Brzegi wygładzone",
   "status.paintSmoothNothing": "Brzegi są tam już gładkie",
   "status.paintSmoothLimited": "Brzegi wygładzone do limitu nowych trójkątów; reszta została taka, jaka była. Wygładź jeszcze raz, aby iść dalej.",

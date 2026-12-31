@@ -2842,7 +2842,7 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "paint.mirror.xHint": "Bemalt auch die andere Seite des Körpers, links und rechts von seiner Mitte.",
   "paint.mirror.yHint": "Bemalt auch die andere Seite des Körpers, über und unter seiner Mitte.",
   "paint.mirror.zHint": "Bemalt auch die andere Seite des Körpers, vor und hinter seiner Mitte.",
-  "paint.mirrorHint": "Jeder Strich kommt auch auf die andere Seite des Körpers, gespiegelt an den durchsichtigen Flächen durch seine Mitte. Sie gehören zum Körper und drehen sich mit ihm. Wo die andere Seite keine passende Fläche hat, wird dort nichts bemalt.",
+  "paint.mirrorHint": "Jeder Strich kommt auch auf die andere Seite des Körpers, gespiegelt an den durchsichtigen Flächen durch seine Mitte. Sie gehören zum Körper und drehen sich mit ihm. Füllen, Kreis und Pinsel brauchen auf der anderen Seite eine passende Fläche und malen nichts, wo keine ist. Ein Lasso bemalt, was in seinem gespiegelten Umriss zu sehen ist, und ein Höhenband läuft auf der gespiegelten Höhe.",
   "status.paintSmoothed": "Ränder geglättet",
   "status.paintSmoothNothing": "Die Ränder dort sind schon glatt",
   "status.paintSmoothLimited": "Ränder geglättet, bis die Grenze für neue Dreiecke erreicht war; der Rest blieb, wie er war. Glätte noch einmal, um weiterzumachen.",

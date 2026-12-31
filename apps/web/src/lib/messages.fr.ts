@@ -2836,7 +2836,7 @@ export const MESSAGES_FR: Partial<Record<MessageKey | PluralMessageKey, string>>
   "paint.mirror.xHint": "Peint aussi l'autre côté du corps, à gauche et à droite de son milieu.",
   "paint.mirror.yHint": "Peint aussi l'autre côté du corps, au-dessus et en dessous de son milieu.",
   "paint.mirror.zHint": "Peint aussi l'autre côté du corps, devant et derrière son milieu.",
-  "paint.mirrorHint": "Chaque trait est aussi posé de l'autre côté du corps, en miroir par rapport aux plans transparents qui passent par son milieu. Ces plans font partie du corps et tournent avec lui. Là où l'autre côté n'a pas de surface qui corresponde, rien n'y est peint.",
+  "paint.mirrorHint": "Chaque trait est aussi posé de l'autre côté du corps, en miroir par rapport aux plans transparents qui passent par son milieu. Ces plans font partie du corps et tournent avec lui. Un remplissage, un cercle ou un trait de pinceau a besoin d'une surface correspondante de l'autre côté et ne peint rien là où il n'y en a pas. Un lasso peint ce que l'on voit à l'intérieur de son contour reflété, et une bande passe à la hauteur reflétée.",
   "status.paintSmoothed": "Bords lissés",
   "status.paintSmoothNothing": "Les bords sont déjà lisses à cet endroit",
   "status.paintSmoothLimited": "Bords lissés jusqu'à la limite de nouveaux triangles ; le reste n'a pas changé. Lissez de nouveau pour continuer.",

@@ -9290,7 +9290,7 @@ export const MESSAGES_SL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "paint.mirror.xHint": "Pobarva tudi drugo stran telesa, levo in desno od njegove sredine.",
   "paint.mirror.yHint": "Pobarva tudi drugo stran telesa, nad njegovo sredino in pod njo.",
   "paint.mirror.zHint": "Pobarva tudi drugo stran telesa, pred njegovo sredino in za njo.",
-  "paint.mirrorHint": "Vsaka poteza se položi tudi na drugo stran telesa, zrcaljeno čez prozorne ravnine skozi njegovo sredino. Te pripadajo telesu in se vrtijo z njim. Kjer druga stran nima ustrezne površine, se tam nič ne pobarva.",
+  "paint.mirrorHint": "Vsaka poteza se položi tudi na drugo stran telesa, zrcaljeno čez prozorne ravnine skozi njegovo sredino. Te pripadajo telesu in se vrtijo z njim. Polnilo, krog in črta čopiča potrebujejo na drugi strani ustrezno površino in ne pobarvajo ničesar, kjer je ni. Laso pobarva, kar je videti znotraj njegovega zrcaljenega obrisa, pas pa teče na zrcaljeni višini.",
   "status.paintSmoothed": "Robovi zglajeni",
   "status.paintSmoothNothing": "Robovi so tam že gladki",
   "status.paintSmoothLimited": "Robovi zglajeni do omejitve novih trikotnikov; drugo je ostalo, kot je bilo. Zgladi še enkrat, da nadaljuješ.",

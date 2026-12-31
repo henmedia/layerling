@@ -2830,7 +2830,7 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "paint.mirror.xHint": "Turut mengecat sisi badan yang satu lagi, di kiri dan kanan bahagian tengahnya.",
   "paint.mirror.yHint": "Turut mengecat sisi badan yang satu lagi, di atas dan bawah bahagian tengahnya.",
   "paint.mirror.zHint": "Turut mengecat sisi badan yang satu lagi, di depan dan belakang bahagian tengahnya.",
-  "paint.mirrorHint": "Setiap sapuan turut diletakkan pada sisi badan yang satu lagi, merentasi satah lut sinar yang melalui bahagian tengahnya. Satah itu milik badan tersebut dan berputar bersamanya. Jika sisi yang satu lagi tiada permukaan yang sepadan, tiada apa-apa dicat di situ.",
+  "paint.mirrorHint": "Setiap sapuan turut diletakkan pada sisi badan yang satu lagi, merentasi satah lut sinar yang melalui bahagian tengahnya. Satah itu milik badan tersebut dan berputar bersamanya. Isi, bulatan atau garisan berus memerlukan permukaan yang sepadan pada sisi yang satu lagi dan tidak mengecat apa-apa jika tiada. Laso mengecat apa yang kelihatan di dalam garis luarnya yang dicerminkan, dan jalur ketinggian terletak pada ketinggian yang dicerminkan.",
   "status.paintSmoothed": "Sempadan dilicinkan",
   "status.paintSmoothNothing": "Sempadan di situ sudah licin",
   "status.paintSmoothLimited": "Sempadan dilicinkan sehingga had segi tiga baharu; selebihnya kekal seperti sebelumnya. Licinkan sekali lagi untuk meneruskan.",

@@ -2942,7 +2942,7 @@ export const MESSAGES_ES: Partial<Record<MessageKey, string>> = {
   "paint.mirror.xHint": "Pinta también el otro lado del cuerpo, a la izquierda y a la derecha de su centro.",
   "paint.mirror.yHint": "Pinta también el otro lado del cuerpo, por encima y por debajo de su centro.",
   "paint.mirror.zHint": "Pinta también el otro lado del cuerpo, por delante y por detrás de su centro.",
-  "paint.mirrorHint": "Cada trazo se aplica también en el otro lado del cuerpo, reflejado en los planos transparentes que pasan por su centro. Los planos forman parte del cuerpo y giran con él. Donde el otro lado no tiene una superficie que corresponda, ahí no se pinta nada.",
+  "paint.mirrorHint": "Cada trazo se aplica también en el otro lado del cuerpo, reflejado en los planos transparentes que pasan por su centro. Los planos forman parte del cuerpo y giran con él. Un relleno, un círculo o una línea de pincel necesita en el otro lado una superficie que corresponda y no pinta nada donde no la hay. Un lazo pinta lo que se ve dentro de su contorno reflejado, y una franja va a la altura reflejada.",
   "status.paintSmoothed": "Bordes suavizados",
   "status.paintSmoothNothing": "Ahí los bordes ya son suaves",
   "status.paintSmoothLimited": "Bordes suavizados hasta el límite de triángulos nuevos; el resto se quedó como estaba. Suaviza otra vez para seguir.",

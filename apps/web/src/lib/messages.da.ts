@@ -9253,7 +9253,7 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "paint.mirror.xHint": "Maler også den anden side af legemet, til venstre og højre for dets midte.",
   "paint.mirror.yHint": "Maler også den anden side af legemet, over og under dets midte.",
   "paint.mirror.zHint": "Maler også den anden side af legemet, foran og bag dets midte.",
-  "paint.mirrorHint": "Hvert strøg lægges også på den anden side af legemet, spejlet i de gennemsigtige planer gennem dets midte. De hører til legemet og drejer med det. Hvor den anden side ikke har en passende overflade, bliver der ikke malet noget der.",
+  "paint.mirrorHint": "Hvert strøg lægges også på den anden side af legemet, spejlet i de gennemsigtige planer gennem dets midte. De hører til legemet og drejer med det. Et fyld, en cirkel eller en penselstreg kræver en passende overflade på den anden side og maler ikke noget, hvor der ikke er nogen. En lasso maler det, der ses inden for dens spejlede omrids, og et højdebånd løber i den spejlede højde.",
   "status.paintSmoothed": "Farvekanter udglattet",
   "status.paintSmoothNothing": "Farvekanterne der er allerede glatte",
   "status.paintSmoothLimited": "Farvekanter udglattet, indtil grænsen for nye trekanter var nået; resten blev, som det var. Udglat igen for at fortsætte.",

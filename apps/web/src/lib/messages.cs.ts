@@ -3157,7 +3157,7 @@ export const MESSAGES_CS: Record<MessageKey, string> & Partial<Record<PluralMess
   "paint.mirror.xHint": "Maluje i na druhou stranu tělesa, vlevo a vpravo od jeho středu.",
   "paint.mirror.yHint": "Maluje i na druhou stranu tělesa, nad jeho středem a pod ním.",
   "paint.mirror.zHint": "Maluje i na druhou stranu tělesa, před jeho středem a za ním.",
-  "paint.mirrorHint": "Každý tah se položí i na druhou stranu tělesa, zrcadlově přes průhledné roviny procházející jeho středem. Ty patří k tělesu a otáčejí se s ním. Kde druhá strana nemá odpovídající povrch, nic se tam nenamaluje.",
+  "paint.mirrorHint": "Každý tah se položí i na druhou stranu tělesa, zrcadlově přes průhledné roviny procházející jeho středem. Ty patří k tělesu a otáčejí se s ním. Výplň, kruh a čára štětce potřebují na druhé straně odpovídající povrch a nic nenamalují tam, kde žádný není. Laso namaluje, co je vidět uvnitř jeho zrcadleného obrysu, a pás vede ve zrcadlené výšce.",
   "status.paintSmoothed": "Okraje vyhlazeny",
   "status.paintSmoothNothing": "Okraje jsou tam už hladké",
   "status.paintSmoothLimited": "Okraje vyhlazeny až po limit nových trojúhelníků; zbytek zůstal, jak byl. Chcete-li pokračovat, vyhlaďte znovu.",

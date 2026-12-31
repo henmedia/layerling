@@ -2836,7 +2836,7 @@ export const MESSAGES_PT_BR: Partial<Record<MessageKey, string>> = {
   "paint.mirror.xHint": "Pinta também o outro lado do sólido, à esquerda e à direita do meio dele.",
   "paint.mirror.yHint": "Pinta também o outro lado do sólido, acima e abaixo do meio dele.",
   "paint.mirror.zHint": "Pinta também o outro lado do sólido, na frente e atrás do meio dele.",
-  "paint.mirrorHint": "Cada pincelada vai também para o outro lado do sólido, espelhada pelos planos transparentes que passam pelo meio dele. Os planos fazem parte do sólido e giram junto com ele. Onde o outro lado não tem uma superfície correspondente, nada é pintado ali.",
+  "paint.mirrorHint": "Cada pincelada vai também para o outro lado do sólido, espelhada pelos planos transparentes que passam pelo meio dele. Os planos fazem parte do sólido e giram junto com ele. Um preenchimento, um círculo ou uma linha de pincel precisa de uma superfície correspondente do outro lado e não pinta nada onde ela não existe. Um laço pinta o que se vê dentro do contorno espelhado dele, e uma faixa de altura passa na altura espelhada.",
   "status.paintSmoothed": "Bordas suavizadas",
   "status.paintSmoothNothing": "As bordas ali já estão suaves",
   "status.paintSmoothLimited": "Bordas suavizadas até o limite de triângulos novos; o resto ficou como estava. Suavize de novo para continuar.",
