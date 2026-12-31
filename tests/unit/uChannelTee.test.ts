@@ -13,7 +13,7 @@ import {
 import { uChannelLidFields } from "@/lib/bentTubeLid";
 import { mcpShapeSummary } from "@/lib/editorMcpSummary";
 import { meshIsClosed } from "@/lib/meshSeams";
-import { channelTeeAsset, makeShapeFromAsset, toolbarShapeAssets } from "@/lib/shapeCatalog";
+import { channelTeeAsset, makeShapeFromAsset, parseDroppedShapeAsset, toolbarShapeAssets } from "@/lib/shapeCatalog";
 import { assertMcpChannelBranchResult, channelBranchPlan, channelDovetailPlan, validateChannelBranchMcpParams } from "@/lib/uChannelDovetail";
 import type { WorkplaneShape } from "@/types/layerling";
 
@@ -97,6 +97,7 @@ describe("U channel with a side branch, a T piece", () => {
 
   it("has an entry of its own that starts joined, in the size saved for one's channels", () => {
     expect(makeShapeFromAsset(channelTeeAsset)).toMatchObject({ kind: "bentTube", name: "Channel T piece", bentTubeProfile: "uChannel", channelDovetail: "both", channelBranch: "tail", channelBranchLength: 30, width: 70, height: 10 });
+    expect(parseDroppedShapeAsset(JSON.stringify(channelTeeAsset))).toMatchObject({ id: "channelTee", kind: "bentTube" });
     const own = makeShapeFromAsset(channelTeeAsset, undefined, { bentTubeProfile: "uChannel", bentTubeSize: 11, bentTubeProfileWidth: 50, bentTubeWall: 2, channelDovetailGap: 0.2 });
     expect(own).toMatchObject({ bentTubeSize: 11, bentTubeProfileWidth: 50, bentTubeWall: 2, channelDovetailGap: 0.2, channelBranch: "tail", height: 11 });
     expect(channelBranchPlan(bentTubeSettings(own)).end).toBe("tail");
