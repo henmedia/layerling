@@ -8750,6 +8750,7 @@ export const MESSAGES_UK: Partial<Record<MessageKey | PluralMessageKey, string>>
   "workspace.showToolCardsHint": "Затримайте мишу на секунду на інструменті, і картка розповість, що він робить, для багатьох інструментів із зображенням. Вимкніть, якщо вам досить назви.",
   "workspace.startInPerspective": "Відкривати редактор у перспективі",
   "workspace.startInPerspectiveHint": "Відкриває проєкти в перспективному вигляді з глибиною замість плоского ортографічного. Перемкнути можна будь-коли на панелі вигляду.",
+  "workspace.cornerRulerColor": "Колір косинця",
   "workspace.startWithCornerRuler": "Починати нові проєкти з косинцем",
   "workspace.startWithCornerRulerHint": "Стосується кожного нового проєкту в цьому браузері. Наявні проєкти лишаються як є.",
   "workspace.browserBackLeaves": "Кнопка «Назад» браузера закриває проєкт",

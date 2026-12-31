@@ -16,7 +16,7 @@ import {
 } from "@/lib/eggCrack";
 import { MAX_OVERHANG_ANGLE, MIN_OVERHANG_ANGLE } from "@/lib/overhangLimits";
 import { ArchiveRestore, ArrowDownWideNarrow, Box as BoxIcon, ChevronDown, ChevronUp, Download, GripVertical, Grid3X3, History, MousePointer2, Palette, PanelTop, Plus, RotateCcw, Ruler, Search, Trash2, X, type LucideIcon } from "lucide-react";
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type KeyboardEvent as ReactKeyboardEvent } from "react";
 import { useModalDialog } from "@/lib/useModalDialog";
 import { isSaveShortcut } from "@/lib/keyPressed";
 import { escapeWasHandled, markEscapeHandled } from "@/lib/escapeHandled";
@@ -42,6 +42,7 @@ import { BUILT_IN_TEXT_FONTS } from "@/lib/textFontNames";
 import { customFontList, onCustomFontsChanged, textFontLabel } from "@/lib/textFonts";
 import { HexColorInput, HexColorPicker } from "react-colorful";
 import { APP_THEME_OPTIONS, type AppThemePreference } from "@/lib/appTheme";
+import { CORNER_RULER_COLOR_PRESETS, CORNER_RULER_THEME_COLOR, getCornerRulerColor, setCornerRulerColor, subscribeToCornerRulerColor } from "@/lib/cornerRulerColor";
 import { setToolbarSize, TOOLBAR_SIZE_OPTIONS, type ToolbarSize } from "@/lib/toolbarSize";
 import { useToolbarSize } from "@/lib/useToolbarSize";
 import { useSimpleMode } from "@/lib/useSimpleMode";
@@ -1140,6 +1141,9 @@ export function WorkspaceSettingsModal({
       window.removeEventListener("storage", onStorage);
     };
   }, []);
+  // The framing square's colour; without one of its own the field shows what the theme on the page gives it.
+  const cornerRulerColor = useSyncExternalStore(subscribeToCornerRulerColor, getCornerRulerColor, () => "");
+  const cornerRulerThemeColor = CORNER_RULER_THEME_COLOR[typeof document !== "undefined" && document.documentElement.dataset.theme === "dark" ? "dark" : "light"];
   const [query, setQuery] = useState("");
   const { bodyRef, counts, noHits, searching, setMarkedQuery } = useSettingsSearch(query);
   const showsSection = (section: WorkspaceSettingsSection) => searching || activeSection === section;
@@ -2310,6 +2314,13 @@ export function WorkspaceSettingsModal({
                       setBrowserBackLeaves(on);
                       writeBrowserBackLeaves(on);
                     }}
+                  />
+                  <ColorSettingControl
+                    label={t("workspace.cornerRulerColor")}
+                    color={cornerRulerColor || cornerRulerThemeColor}
+                    defaultColor={cornerRulerThemeColor}
+                    presets={[cornerRulerThemeColor, ...CORNER_RULER_COLOR_PRESETS]}
+                    onChange={(color) => setCornerRulerColor(color.toLowerCase() === cornerRulerThemeColor ? "" : color)}
                   />
                   <WorkspaceToggle
                     label={t("workspace.startWithCornerRuler")}

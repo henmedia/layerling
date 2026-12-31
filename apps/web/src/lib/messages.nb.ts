@@ -8182,6 +8182,7 @@ export const MESSAGES_NB: Partial<Record<MessageKey, string>> = {
   "workspace.showToolCardsHint": "La musen hvile et sekund på et verktøy, så forteller et kort hva det gjør, for mange verktøy med et bilde. Slå av hvis navnet er nok for deg.",
   "workspace.startInPerspective": "Start redigeringsvisningen i perspektivvisning",
   "workspace.startInPerspectiveHint": "Åpner design i perspektivvisning med dybde i stedet for flat ortografisk visning. Du kan alltid bytte i visningslinjen.",
+  "workspace.cornerRulerColor": "Farge på vinkelhaken",
   "workspace.startWithCornerRuler": "Start nye design med en vinkelhake",
   "workspace.startWithCornerRulerHint": "Gjelder for alle nye design i denne nettleseren. Design du allerede har, forblir som de er.",
   "workspace.browserBackLeaves": "Tilbake-knappen i nettleseren går ut av designet",

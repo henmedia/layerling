@@ -1,6 +1,6 @@
 
 import { Axis3d, Crosshair, Eye, EyeOff, Maximize2, MousePointer2, Plus, Rows3, X } from "lucide-react";
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type Dispatch, type MutableRefObject, type PointerEvent as ReactPointerEvent, type ReactNode, type RefObject, type SetStateAction } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type Dispatch, type MutableRefObject, type PointerEvent as ReactPointerEvent, type ReactNode, type RefObject, type SetStateAction } from "react";
 import type { CameraTurn } from "@/lib/viewCubeTransition";
 import type { PartsApart } from "@/components/workplane/partsApart";
 import * as THREE from "three";
@@ -13,6 +13,7 @@ import { LineSegments2 } from "three/examples/jsm/lines/LineSegments2.js";
 import { LineSegmentsGeometry } from "three/examples/jsm/lines/LineSegmentsGeometry.js";
 import { type PlateWorkspace } from "@/lib/buildPlates";
 import { type AppThemePalette, type ResolvedAppTheme } from "@/lib/appTheme";
+import { CORNER_RULER_THEME_COLOR, getCornerRulerColor, subscribeToCornerRulerColor } from "@/lib/cornerRulerColor";
 import { shownNumber, t, type MessageKey } from "@/lib/i18n";
 import { currentLengthUnitLabel, currentZeroThresholdMm, displayToMillimeters, formatLengthMm, formatMeasurementNumber, lengthDisplayUnit, millimetersToDisplay, parseLengthInput } from "@/lib/measurementUnits";
 import { cornerRulerArmCursor, CORNER_RULER_DEFAULT_ARM_ELEVATION, computeCornerRulerRelativeCoordinates, cornerRulerArmsShown, cornerRulerAxisModes, cornerRulerElevationFieldBesideBody, cornerRulerDimensionMatchesFromCorner, cornerRulerFlatRotation, cornerRulerTicks, pointAlongRuler, rulerDimensionMatch, rulerLiesFlat, spreadCornerRulerFields, thinCornerRulerLabels, worldAxisNameOfDirection, type CornerRulerAxis, type CornerRulerAxisModes, type CornerRulerFrame, type CornerRulerMode, type RulerDimensionField, type RulerDimensionMatch, type RulerPose } from "@/lib/rulerDimensions";
@@ -2680,9 +2681,11 @@ export function syncCornerRulerWorldLines(state: ThreeState, rulers: CornerRuler
   const layer = state.cornerRulerLayer;
   // Compared number by number: a JSON string of every tick's coordinates was built in each frame the view moved
   // (Antigravity round 37).
-  const previous = layer.userData.cornerRulerLines as { theme: ResolvedAppTheme; rulers: CornerRulerWorldLines[] } | undefined;
-  if (previous && previous.theme === theme && sameCornerRulerWorldLines(previous.rulers, rulers)) return;
-  layer.userData.cornerRulerLines = { theme, rulers };
+  // The square's own colour from the settings; "" leaves it to the theme.
+  const own = getCornerRulerColor();
+  const previous = layer.userData.cornerRulerLines as { theme: ResolvedAppTheme; own: string; rulers: CornerRulerWorldLines[] } | undefined;
+  if (previous && previous.theme === theme && previous.own === own && sameCornerRulerWorldLines(previous.rulers, rulers)) return;
+  layer.userData.cornerRulerLines = { theme, own, rulers };
   disposeChildren(layer);
   const rect = viewScreenSize(state);
   const addLines = (ruler: CornerRulerWorldLines, points: number[], style: { color: string; width: number; opacity: number; dashed?: boolean; order: number }) => {
@@ -2736,8 +2739,8 @@ export function syncCornerRulerWorldLines(state: ThreeState, rulers: CornerRuler
   rulers.forEach((ruler) => {
     addLines(ruler, ruler.arrows, { color: "#4caf50", width: 6, opacity: 0.35, order: 1000 });
     addLines(ruler, ruler.guides, { color: "#81c784", width: 1.2, opacity: 0.85, dashed: true, order: 1001 });
-    addLines(ruler, ruler.ticks, { color: dark ? "#d9b48a" : "#8a6a45", width: 1.2, opacity: 1, order: 1002 });
-    addLines(ruler, ruler.arms, { color: dark ? "#f2a65a" : "#5a3917", width: 2.2, opacity: 1, order: 1003 });
+    addLines(ruler, ruler.ticks, { color: own || (dark ? "#d9b48a" : "#8a6a45"), width: 1.2, opacity: 1, order: 1002 });
+    addLines(ruler, ruler.arms, { color: own || CORNER_RULER_THEME_COLOR[theme], width: 2.2, opacity: 1, order: 1003 });
   });
   state.needsRender = true;
 }
@@ -2782,11 +2785,16 @@ export function CornerRulerToolOverlay({
 }) {
   // The square whose three arm switches are open beside its arms button.
   const [armsOpenFor, setArmsOpenFor] = useState<string | null>(null);
+  const ownColor = useSyncExternalStore(subscribeToCornerRulerColor, getCornerRulerColor, () => "");
   if (overlay.items.length === 0) {
     return null;
   }
   return (
-    <div className="corner-ruler-overlay" aria-label={t("aria.cornerRulerTool")}>
+    <div
+      className="corner-ruler-overlay"
+      aria-label={t("aria.cornerRulerTool")}
+      style={ownColor ? { "--corner-ruler-color": ownColor } as CSSProperties : undefined}
+    >
       <svg className="corner-ruler-guides" width="100%" height="100%" aria-hidden="true">
         {overlay.items.map((item) => (
           <g key={item.id} className="corner-ruler-group">

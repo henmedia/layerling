@@ -8201,6 +8201,7 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "workspace.showToolCardsHint": "Laat de muis een seconde op een gereedschap rusten en een kaart zegt wat het doet, bij veel gereedschappen met een afbeelding. Zet uit als de naam genoeg voor je is.",
   "workspace.startInPerspective": "Editor starten in perspectiefweergave",
   "workspace.startInPerspectiveHint": "Opent ontwerpen in perspectiefweergave met diepte in plaats van vlakke orthografische weergave. Je kunt altijd wisselen in de weergavebalk.",
+  "workspace.cornerRulerColor": "Kleur van de winkelhaak",
   "workspace.startWithCornerRuler": "Nieuwe ontwerpen starten met een winkelhaak",
   "workspace.startWithCornerRulerHint": "Geldt voor elk nieuw ontwerp in deze browser. Bestaande ontwerpen blijven zoals ze zijn.",
   "workspace.browserBackLeaves": "Terugknop van de browser verlaat het ontwerp",

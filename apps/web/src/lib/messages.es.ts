@@ -8300,6 +8300,7 @@ export const MESSAGES_ES: Partial<Record<MessageKey, string>> = {
   "workspace.showToolCardsHint": "Deja el ratón un segundo sobre una herramienta y una tarjeta explica qué hace, en muchas herramientas con una imagen. Desactívalo si te basta con el nombre.",
   "workspace.startInPerspective": "Abrir el editor en vista en perspectiva",
   "workspace.startInPerspectiveHint": "Abre los diseños en vista en perspectiva con profundidad en lugar de vista ortográfica plana. Puedes cambiar en cualquier momento en la barra de vista.",
+  "workspace.cornerRulerColor": "Color de la escuadra",
   "workspace.startWithCornerRuler": "Empezar los diseños nuevos con una escuadra",
   "workspace.startWithCornerRulerHint": "Vale para cada diseño nuevo de este navegador. Los diseños que ya existen se quedan como están.",
   "workspace.browserBackLeaves": "El botón Atrás del navegador sale del diseño",

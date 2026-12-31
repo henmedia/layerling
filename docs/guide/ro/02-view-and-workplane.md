@@ -328,6 +328,8 @@ Sub {{ui:workspace.customSnapGrids}}, în același loc, adaugi pași de fixare p
 
 {{ui:workspace.browserBackLeaves}}: Înapoi din browser duce din proiect la pagina de start. Dezactivează-l dacă o rotiță care se înclină sau un buton lateral al mouse-ului te scoate din proiect din greșeală; atunci Înapoi lasă proiectul deschis, iar butonul de start îl părăsește în continuare. Cât timp ții apăsat butonul din mijloc pentru a muta vederea, Înapoi este oricum ignorat.
 
+{{ui:workspace.cornerRulerColor}}: brațele, gradațiile și mânerele echerului iau această culoare, în fiecare proiect din acest browser. Fără o culoare aleasă de tine, sunt maro în temele deschise și portocalii în cele închise; săgeata rotundă din câmpul de culoare readuce această stare.
+
 {{ui:workspace.startWithCornerRuler}}: fiecare proiect nou din acest browser pornește atunci cu un echer la origine, vezi [Măsurare și notițe](chapter:measuring-and-notes). Proiectele pe care le ai deja rămân cum sunt, iar un echer pe care îl scoți dintr-un proiect rămâne scos. Sub el, {{ui:workspace.startCornerRulerPlace}} oferă {{ui:workspace.startCornerRulerPlace.origin}} sau {{ui:workspace.startCornerRulerPlace.plateCorner}}: echerul acoperă atunci platforma proiectului, cu colțul în față-stânga.
 
 ### Plan de lucru: platformă și imprimantă

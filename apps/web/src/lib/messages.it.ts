@@ -8283,6 +8283,7 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   "workspace.showToolCardsHint": "Lascia il mouse per un secondo su uno strumento e una scheda dice che cosa fa, per molti strumenti con un'immagine. Disattiva se ti basta il nome.",
   "workspace.startInPerspective": "Avvia l'editor in vista prospettica",
   "workspace.startInPerspectiveHint": "Apre i progetti in vista prospettica con profondità invece della vista ortografica piatta. Puoi cambiare in qualsiasi momento dalla barra vista.",
+  "workspace.cornerRulerColor": "Colore della squadra",
   "workspace.startWithCornerRuler": "Avvia i nuovi progetti con una squadra",
   "workspace.startWithCornerRulerHint": "Vale per ogni nuovo progetto in questo browser. I progetti che esistono già restano come sono.",
   "workspace.browserBackLeaves": "Il pulsante Indietro del browser esce dal progetto",

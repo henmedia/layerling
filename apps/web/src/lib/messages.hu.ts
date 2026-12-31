@@ -8188,6 +8188,7 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "workspace.showToolCardsHint": "Tartsa az egeret egy másodpercig egy eszközön, és egy kártya elmondja, mire való, sok eszköznél képpel. Kapcsolja ki, ha elég a neve.",
   "workspace.startInPerspective": "A szerkesztő perspektivikus nézetben induljon",
   "workspace.startInPerspectiveHint": "Mélységhatású perspektív nézetben nyitja meg a terveket a lapos ortografikus helyett. A nézetsávon bármikor átváltható.",
+  "workspace.cornerRulerColor": "A derékszögvonalzó színe",
   "workspace.startWithCornerRuler": "Az új tervek derékszögvonalzóval induljanak",
   "workspace.startWithCornerRulerHint": "Minden új tervre érvényes ebben a böngészőben. A meglévő tervek változatlanok maradnak.",
   "workspace.browserBackLeaves": "A böngésző Vissza gombja kilép a tervből",

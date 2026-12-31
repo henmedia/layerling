@@ -8190,6 +8190,7 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "workspace.showToolCardsHint": "ツールの上にマウスを 1 秒置くと、そのツールで何ができるかをカードが説明します。多くのツールには画像も付きます。名前だけで十分ならオフにできます。",
   "workspace.startInPerspective": "エディターを透視投影表示で開始",
   "workspace.startInPerspectiveHint": "平行投影ではなく奥行きのある透視投影でデザインを開きます。ビューバーからいつでも切り替えられます。",
+  "workspace.cornerRulerColor": "角定規の色",
   "workspace.startWithCornerRuler": "新しいデザインを角定規を置いて開始",
   "workspace.startWithCornerRulerHint": "このブラウザーで作るすべての新しいデザインに適用されます。既存のデザインはそのままです。",
   "workspace.browserBackLeaves": "ブラウザーの「戻る」でデザインを閉じる",

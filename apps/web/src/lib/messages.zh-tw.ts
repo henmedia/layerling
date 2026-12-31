@@ -8190,6 +8190,7 @@ export const MESSAGES_ZH_TW: Partial<Record<MessageKey, string>> = {
   "workspace.showToolCardsHint": "將滑鼠停在工具上一秒，就會出現一張卡片說明它的作用，許多工具還附有圖片。如果只看名稱就夠了，可以關閉。",
   "workspace.startInPerspective": "編輯器以透視視圖啟動",
   "workspace.startInPerspectiveHint": "以帶景深的透視檢視而非平面正交檢視開啟設計。你仍可隨時在檢視列切換。",
+  "workspace.cornerRulerColor": "角尺顏色",
   "workspace.startWithCornerRuler": "新設計自帶角尺",
   "workspace.startWithCornerRulerHint": "適用於此瀏覽器中的每個新設計。既有的設計保持不變。",
   "workspace.browserBackLeaves": "瀏覽器上一頁按鈕會離開設計",

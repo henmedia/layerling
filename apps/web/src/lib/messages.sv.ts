@@ -8292,6 +8292,7 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "workspace.showToolCardsHint": "Låt musen vila en sekund på ett verktyg, så berättar ett kort vad det gör, för många verktyg med en bild. Stäng av om namnet räcker för dig.",
   "workspace.startInPerspective": "Starta redigeraren i perspektivvy",
   "workspace.startInPerspectiveHint": "Öppnar designer i perspektivvy med djup i stället för platt ortografisk vy. Du kan alltid byta i vyfältet.",
+  "workspace.cornerRulerColor": "Vinkelhakens färg",
   "workspace.startWithCornerRuler": "Starta nya designer med en vinkelhake",
   "workspace.startWithCornerRulerHint": "Gäller för varje ny design i den här webbläsaren. Designer du redan har förblir som de är.",
   "workspace.browserBackLeaves": "Webbläsarens Bakåt-knapp lämnar designen",

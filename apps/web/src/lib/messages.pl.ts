@@ -8594,6 +8594,7 @@ export const MESSAGES_PL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "workspace.showToolCardsHint": "Zatrzymaj mysz na sekundę na narzędziu, a karta powie, co ono robi, przy wielu narzędziach z obrazkiem. Wyłącz, jeśli wystarcza ci sama nazwa.",
   "workspace.startInPerspective": "Uruchamiaj edytor w widoku perspektywicznym",
   "workspace.startInPerspectiveHint": "Otwiera projekty w widoku perspektywicznym zamiast płaskiego rzutu równoległego. Możesz przełączyć w dowolnym momencie na pasku widoku.",
+  "workspace.cornerRulerColor": "Kolor kątownika",
   "workspace.startWithCornerRuler": "Zaczynaj nowe projekty z kątownikiem",
   "workspace.startWithCornerRulerHint": "Dotyczy każdego nowego projektu w tej przeglądarce. Istniejące projekty pozostają bez zmian.",
   "workspace.browserBackLeaves": "Przycisk Wstecz przeglądarki opuszcza projekt",

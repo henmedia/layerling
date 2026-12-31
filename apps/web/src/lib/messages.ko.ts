@@ -8182,6 +8182,7 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "workspace.showToolCardsHint": "도구 위에 마우스를 1초 동안 올려 두면 카드가 그 도구의 기능을 설명하며, 많은 도구에는 그림도 함께 나옵니다. 이름만으로 충분하면 끌 수 있습니다.",
   "workspace.startInPerspective": "원근 보기로 에디터 시작",
   "workspace.startInPerspectiveHint": "평면 직교 뷰 대신 원근감이 있는 투시 뷰로 디자인을 엽니다. 뷰 막대에서 언제든 전환할 수 있습니다.",
+  "workspace.cornerRulerColor": "직각자 색상",
   "workspace.startWithCornerRuler": "직각자를 배치한 상태로 새 디자인 시작",
   "workspace.startWithCornerRulerHint": "이 브라우저에서 만드는 모든 새 디자인에 적용됩니다. 이미 만든 디자인은 그대로 유지됩니다.",
   "workspace.browserBackLeaves": "브라우저 뒤로 버튼으로 디자인 나가기",

@@ -328,6 +328,8 @@ V {{ui:workspace.customSnapGrids}} přidáte vlastní pojmenovanou rozteč v mil
 
 {{ui:workspace.browserBackLeaves}}: Zpět v prohlížeči vede z návrhu na úvodní stránku. Vypněte to, když vás naklápěcí kolečko nebo boční tlačítko myši omylem vyhodí z návrhu; Zpět pak nechá návrh otevřený a tlačítkem domů ho dál opustíte. Dokud držíte prostřední tlačítko a posouváte pohled, Zpět se v každém případě ignoruje.
 
+{{ui:workspace.cornerRulerColor}}: ramena, dílky a úchyty úhelníku dostanou tuto barvu, a to v každém návrhu v tomto prohlížeči. Bez vlastní barvy jsou ve světlých motivech hnědé a v tmavých oranžové; kulatá šipka v poli barvy to vrátí.
+
 {{ui:workspace.startWithCornerRuler}}: každý nový návrh v tomto prohlížeči pak začne s úhelníkem v počátku souřadnic, viz [Měření a poznámky](chapter:measuring-and-notes). Stávající návrhy zůstanou, jak jsou, a úhelník, který z návrhu odstraníte, se už nevrátí. Pod tím nabízí {{ui:workspace.startCornerRulerPlace}} volbu {{ui:workspace.startCornerRulerPlace.origin}} nebo {{ui:workspace.startCornerRulerPlace.plateCorner}}: úhelník pak pokryje podložku návrhu, s rohem vpředu vlevo.
 
 ### Pracovní rovina: podložka a tiskárna

@@ -10613,7 +10613,7 @@ html[data-theme="dark"] .touch-multi-select {
 
 .corner-ruler-handle {
   fill: #ffffff;
-  stroke: #b66108;
+  stroke: var(--corner-ruler-color, #b66108);
   stroke-width: 2.4;
   vector-effect: non-scaling-stroke;
   pointer-events: all;
@@ -10630,7 +10630,7 @@ html[data-theme="dark"] .touch-multi-select {
    The pointer follows the arm's direction on the screen (cornerRulerArmCursor, Discussion #1743); ew-resize is the fallback. */
 .corner-ruler-end-handle {
   fill: #ffffff;
-  stroke: #b66108;
+  stroke: var(--corner-ruler-color, #b66108);
   stroke-width: 2;
   vector-effect: non-scaling-stroke;
   pointer-events: all;

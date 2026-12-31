@@ -8875,6 +8875,7 @@ export const MESSAGES_AR: Partial<Record<MessageKey | PluralMessageKey, string>>
   "workspace.showToolCardsHint": "أبقِ الفأرة ثانية واحدة على أداة، فتظهر بطاقة تشرح ما تفعله، مع صورة لكثير من الأدوات. أوقفها إذا كان الاسم يكفيك.",
   "workspace.startInPerspective": "بدء المحرر في عرض المنظور (Perspective)",
   "workspace.startInPerspectiveHint": "يفتح التصاميم بمنظور ثلاثي الأبعاد بعمق بدلًا من العرض المتوازي المسطح. يمكنك التبديل في أي وقت من شريط العرض.",
+  "workspace.cornerRulerColor": "لون زاوية النجار",
   "workspace.startWithCornerRuler": "بدء التصاميم الجديدة مع زاوية النجار",
   "workspace.startWithCornerRulerHint": "ينطبق على كل تصميم جديد في هذا المتصفح. تبقى التصاميم الموجودة كما هي.",
   "workspace.browserBackLeaves": "زر الرجوع في المتصفح يغادر التصميم",

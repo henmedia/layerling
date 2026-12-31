@@ -8182,6 +8182,7 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "workspace.showToolCardsHint": "Pidä hiirtä sekunnin ajan työkalun päällä, niin kortti kertoo, mitä se tekee, monista työkaluista myös kuvan kanssa. Poista käytöstä, jos nimi riittää sinulle.",
   "workspace.startInPerspective": "Avaa muokkain perspektiivinäkymässä",
   "workspace.startInPerspectiveHint": "Avaa mallit syvyysvaikutelman antavassa perspektiivinäkymässä litteän rinnakkaisnäkymän sijaan. Voit vaihtaa milloin tahansa näkymäpalkista.",
+  "workspace.cornerRulerColor": "Suorakulman väri",
   "workspace.startWithCornerRuler": "Aloita uudet suunnitelmat suorakulmalla",
   "workspace.startWithCornerRulerHint": "Koskee jokaista uutta suunnitelmaa tässä selaimessa. Jo olemassa olevat suunnitelmasi pysyvät ennallaan.",
   "workspace.browserBackLeaves": "Selaimen Takaisin-painike poistuu suunnitelmasta",
