@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { cameraSceneSpanOf, fitCameraDepthRange, pictureBounds } from "@/components/workplane/cameraRig";
+import { withPartsApart } from "@/components/workplane/partsApart";
 import { renderFrame } from "@/components/workplane/renderFrame";
 import { withLensCentred } from "@/components/workplane/viewCentre";
 import { applySectionClipping, overhangUniforms, RENDER_LAYER_MODIFIERS, RENDER_LAYER_PREVIEWS, tagsShownTurnedNow, turnTagsShown, withColorPreviewSuspended } from "@/components/workplane/viewportShapeObjects";
@@ -139,7 +140,7 @@ export function captureCleanImage(
       state.camera.updateMatrixWorld();
       targetBound = true;
       state.renderer.setRenderTarget(target);
-      renderFrame(state);
+      withPartsApart(state, () => renderFrame(state));
       const pixels = new Uint8Array(width * height * 4);
       const out = document.createElement("canvas");
       out.width = width;
@@ -199,7 +200,7 @@ function withoutFlippedTags<T>(state: ThreeState, fn: () => T): T {
  * `text` stands in its corner in every picture (Discussion #3173). Null while there is nothing to show.
  */
 export function openTurnPictures(state: ThreeState, side: number, onlyIds?: readonly string[], text?: PresentationText): TurnPictures | null {
-  const bounds = withoutFlippedTags(state, () => (onlyIds?.length ? pictureBounds(state, new Set(onlyIds)) : null) ?? pictureBounds(state));
+  const bounds = withPartsApart(state, () => withoutFlippedTags(state, () => (onlyIds?.length ? pictureBounds(state, new Set(onlyIds)) : null) ?? pictureBounds(state)));
   const view = state.renderer.domElement;
   if (!bounds || view.clientWidth < 2 || view.clientHeight < 2) return null;
   const { width, height } = turnPictureSize(view.clientWidth, view.clientHeight, side);
@@ -260,10 +261,10 @@ export function openTurnPictures(state: ThreeState, side: number, onlyIds?: read
         camera.updateMatrixWorld();
         targetBound = true;
         state.renderer.setRenderTarget(target);
-        withoutFlippedTags(state, () => {
+        withoutFlippedTags(state, () => withPartsApart(state, () => {
           renderFrame({ renderer: state.renderer, scene: state.scene, camera, shapeLayer: state.shapeLayer, shapeRecords: state.shapeRecords, sectionPlane: state.sectionPlane });
           readTargetUpright(state.renderer, target, pixels, image.data);
-        });
+        }));
       } finally {
         state.scene.background = backgroundBefore;
         state.scene.remove(camera);
