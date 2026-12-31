@@ -94,7 +94,7 @@
     "body": {
       "en": "An elbow now bends up to 180°, so both openings can face down. Centre to opening sets for each end how far its opening lies from the centre of the bend, such as 305 mm for a 12-inch drop. A straight pipe fills the distance, and the socket keeps its depth.\n\nNot sure about the fit? Make test rings puts a low ring for each end on the plate, with the same diameters and clearance. Print those first and try them on your pipes.",
       "de": "Ein Bogen biegt sich jetzt bis 180°, sodass beide Öffnungen nach unten zeigen können. „Mitte bis Öffnung“ legt für jedes Ende fest, wie weit seine Öffnung von der Mitte des Bogens entfernt liegt, zum Beispiel 305 mm für 12 Zoll nach unten. Ein gerades Rohr füllt den Abstand, und die Muffe behält ihre Tiefe.\n\nUnsicher, ob es passt? „Testringe erzeugen“ legt für jedes Ende einen niedrigen Ring mit denselben Durchmessern und demselben Spiel auf die Platte. Drucke diese zuerst und probiere sie an deinen Rohren.",
-      "da": "En bøjning kan nu bøje op til 180°, så begge åbninger kan pege nedad. »Midte til åbning« bestemmer for hver ende, hvor langt dens åbning ligger fra bøjningens midte, for eksempel 305 mm for 12 tommer. Et lige rør udfylder afstanden, og muffen beholder sin dybde.\n\nUsikker på pasformen? »Lav testringe« lægger en lav ring for hver ende på pladen med samme diametre og spillerum. Print dem først, og prøv dem på dine rør."
+      "da": "En bøjning kan nu bøje op til 180°, så begge åbninger kan pege nedad. „Midte til åbning“ bestemmer for hver ende, hvor langt dens åbning ligger fra bøjningens midte, for eksempel 305 mm for 12 tommer. Et lige rør udfylder afstanden, og muffen beholder sin dybde.\n\nUsikker på pasformen? „Lav testringe“ lægger en lav ring for hver ende på pladen med samme diametre og spillerum. Print dem først, og prøv dem på dine rør."
     },
     "guide": {
       "section": "pipeFitting"
@@ -182,7 +182,7 @@
       "da": "Hjælp ved museover: nu for alle valg i værktøjsvinduer og indstillinger"
     },
     "body": {
-      "en": "Not sure what an option in a tool window does? Rest the mouse on its name for a second, and a small card says what it changes and when you want it.\n\nThis now works in every tool window, such as Lid, Hollow, Split, Hole pattern, Mold & die or Export, and in the workspace settings. Only names that say everything, such as Width, have no card.\n\nOn a tablet, \"Interactive Help\" (the question mark, then tap the name) shows the same.",
+      "en": "Not sure what an option in a tool window does? Rest the mouse on its name for a second, and a small card says what it changes and when you want it.\n\nThis now works in every tool window, such as Lid, Hollow, Split, Hole pattern, Mold & die or Export, and in the workspace settings. Only names that say everything, such as Width, have no card.\n\nOn a tablet, “Interactive Help” (the question mark, then tap the name) shows the same.",
       "de": "Nicht sicher, was eine Option in einem Werkzeugfenster tut? Lass die Maus eine Sekunde auf ihrem Namen ruhen, und eine kleine Karte sagt, was sie ändert und wann du sie brauchst.\n\nDas geht jetzt in jedem Werkzeugfenster, etwa bei Deckel, Aushöhlen, Teilen, Lochmuster, Gussform oder Export, und in den Arbeitsbereich-Einstellungen. Nur Namen, die schon alles sagen, etwa Breite, haben keine Karte.\n\nAuf dem Tablet zeigt die „Interaktive Hilfe“ (das Fragezeichen, dann auf den Namen tippen) dasselbe.",
       "da": "Er du i tvivl om, hvad et valg i et værktøjsvindue gør? Lad musen hvile et sekund på navnet, så fortæller et lille kort, hvad det ændrer, og hvornår du har brug for det.\n\nDet virker nu i alle værktøjsvinduer, for eksempel Låg, Udhul, Del, Hulmønster, Støbeform eller Eksport, og i Arbejdsområdeindstillinger. Kun navne, der siger det hele, såsom Bredde, har intet kort.\n\nPå en tablet viser „Interaktiv hjælp“ (spørgsmålstegnet, og tryk så på navnet) det samme."
     },
@@ -202,7 +202,7 @@
       "da": "− og + knapper nu også i værktøjsvinduerne"
     },
     "body": {
-      "en": "Change a measure step by step without typing: the − and + buttons, so far only in the properties, now also stand at the sliders of the tool windows, for example Fillet, Lid, Hollow and Split, and in the section view.\n\nA click changes a length by 0.1 mm; hold the button and it keeps going.\n\nThey are off at first: switch on \"Step buttons at number fields\" under Measurement in the settings. In simple mode they are always there.",
+      "en": "Change a measure step by step without typing: the − and + buttons, so far only in the properties, now also stand at the sliders of the tool windows, for example Fillet, Lid, Hollow and Split, and in the section view.\n\nA click changes a length by 0.1 mm; hold the button and it keeps going.\n\nThey are off at first: switch on “Step buttons at number fields” under Measurement in the settings. In simple mode they are always there.",
       "de": "Maße Schritt für Schritt ändern, ohne zu tippen: Die −- und +-Knöpfe gab es bisher nur in den Eigenschaften. Jetzt stehen sie auch an den Reglern der Werkzeugfenster, etwa bei Verrundung, Deckel, Aushöhlen und Teilen, und in der Schnittansicht.\n\nEin Klick ändert eine Länge um 0,1 mm; hältst du den Knopf gedrückt, läuft der Wert weiter.\n\nAnfangs sind sie aus: Schalte in den Einstellungen unter „Maße“ die „Schritt-Knöpfe an Zahlenfeldern“ ein. Im einfachen Modus sind sie immer da.",
       "da": "Skift et mål trin for trin uden at taste: Knapperne − og + fandtes før kun i egenskaberne. Nu står de også ved skyderne i værktøjsvinduerne, for eksempel Rund, Låg, Udhul og Del, og i snitvisningen.\n\nEt klik ændrer en længde med 0,1 mm; hold knappen nede, så fortsætter værdien.\n\nDe er slået fra til at begynde med: slå „Trinknapper ved talfelter“ til under „Mål“ i indstillingerne. I enkel tilstand er de der altid."
     },
@@ -228,6 +228,23 @@
     },
     "guide": {
       "chapter": "view"
+    }
+  },
+  {
+    "topic": {
+      "en": "Help and operation",
+      "de": "Hilfe und Bedienung",
+      "da": "Hjælp og betjening"
+    },
+    "title": {
+      "en": "Resized bundles are exported as shown",
+      "de": "Vergrößerte Bündel: Ausfuhr wie angezeigt",
+      "da": "Bundter i ny størrelse eksporteres som vist"
+    },
+    "body": {
+      "en": "If you made a bundle larger or smaller as a whole, some of its parts were exported with their old wall thickness: tubes, springs, hinges and pipe fittings, for example. STL, 3MF, OBJ and STEP files now match what you see, and so do the print check, the layer view and the weight estimate.\n\nIf you exported such a bundle before, export it once more.\n\n“Separate Parts” now also keeps such parts exactly as shown; their settings are gone then. To keep the settings, use “Ungroup” instead.",
+      "de": "Hast du ein Bündel als Ganzes größer oder kleiner gemacht, kamen manche Teile mit ihrer alten Wandstärke in die Datei, zum Beispiel Rohre, Federn, Scharniere und Rohrverbinder. STL, 3MF, OBJ und STEP entsprechen jetzt dem, was du siehst, ebenso die Druckprüfung, die Schichtansicht und die Gewichtsschätzung.\n\nHast du so ein Bündel schon exportiert, exportiere es am besten noch einmal.\n\n„Teile trennen“ lässt solche Teile jetzt ebenfalls genau so, wie sie angezeigt werden; ihre Einstellungen haben sie dann nicht mehr. Willst du die Einstellungen behalten, nimm „Gruppierung aufheben“.",
+      "da": "Har du gjort et bundt større eller mindre som helhed, kom nogle af delene i filen med deres gamle vægtykkelse, for eksempel rør, fjedre, hængsler og rørfittings. STL, 3MF, OBJ og STEP svarer nu til det, du ser, og det gør printkontrollen, lagvisningen og vægtoverslaget også.\n\nHar du allerede eksporteret sådan et bundt, så eksportér det igen.\n\n„Adskil dele“ beholder nu også sådanne dele præcis som vist; deres indstillinger er så væk. Vil du beholde indstillingerne, så brug „Opdel gruppe“."
     }
   },
   {
@@ -324,7 +341,7 @@
     "body": {
       "en": "Screw holes on a flange: choose “Along the edge” in the Hole pattern window and move the holes inward with “Margin to the face's edge”. The margin now counts from the outer edge only.\n\nBefore, holes disappeared as soon as they came nearer to the inner edge than the margin. Now they can go almost up to it; at least 0.4 mm always stay. If there is no room for some, the window says how many were left out.",
       "de": "Schraubenlöcher auf einem Flansch: Wähle im Fenster Lochmuster „Am Rand“ und schiebe die Löcher mit „Rand zur Flächenkante“ nach innen. Der Abstand zählt jetzt nur noch vom Außenrand.\n\nBisher verschwanden Löcher, sobald sie der inneren Kante näher kamen als der eingestellte Rand. Jetzt dürfen sie fast bis an sie heran, mindestens 0,4 mm bleiben immer stehen. Haben einige keinen Platz, sagt das Fenster, wie viele weggelassen wurden.",
-      "da": "Skruehuller på en flange: Vælg “Langs kanten” i vinduet Hulmønster, og flyt hullerne indad med “Margen til fladens kant”. Margenen regnes nu kun fra yderkanten.\n\nFør forsvandt huller, så snart de kom tættere på den indre kant end margenen. Nu kan de komme næsten helt hen til den; mindst 0,4 mm bliver altid stående. Er der ikke plads til nogle af dem, siger vinduet, hvor mange der blev udeladt."
+      "da": "Skruehuller på en flange: Vælg „Langs kanten“ i vinduet Hulmønster, og flyt hullerne indad med „Margen til fladens kant“. Margenen regnes nu kun fra yderkanten.\n\nFør forsvandt huller, så snart de kom tættere på den indre kant end margenen. Nu kan de komme næsten helt hen til den; mindst 0,4 mm bliver altid stående. Er der ikke plads til nogle af dem, siger vinduet, hvor mange der blev udeladt."
     },
     "guide": {
       "section": "holePattern"
@@ -384,7 +401,7 @@
     "body": {
       "en": "– The countersunk hole for M14 is now wide enough for the head to lie flush, and the counterbore for M30 fits its screw head.\n– NPT pipe threads of 1 to 2 inches keep their 11.5 threads per inch.\n– Holes in your saved designs stay as they are.",
       "de": "– Das Senkloch für M14 ist jetzt weit genug, damit der Schraubenkopf bündig sitzt, und die Zylindersenkung für M30 passt zum Kopf.\n– NPT-Rohrgewinde von 1 bis 2 Zoll behalten ihre 11,5 Gänge pro Zoll.\n– Löcher in deinen gespeicherten Entwürfen bleiben, wie sie sind.",
-      "da": "– Det undersænkede hul til M14 er nu bredt nok til, at skruehovedet ligger plant, og den cylindriske undersænkning til M30 passer til hovedet.\n– NPT-rørgevind fra 1 til 2 tommer beholder deres 11,5 gevind pr. tomme.\n– Huller i dine gemte design forbliver, som de er."
+      "da": "– Det undersænkede hul til M14 er nu bredt nok til, at skruehovedet ligger plant, og den cylindriske undersænkning til M30 passer til hovedet.\n– NPT-rørgevind fra 1 til 2 tommer beholder deres 11,5 gevind pr. tomme.\n– Huller i dine gemte designs forbliver, som de er."
     },
     "guide": {
       "section": "threads"

@@ -6,6 +6,14 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+- **Resized bundles are exported as they are shown (found in an audit):** In a bundle made larger or smaller as a whole, parts with inner measures (tubes, springs, hinges, pipe fittings) were exported with their old walls; test rings at 120% lost 15% of their volume. STL, 3MF, OBJ and STEP, the print check, the layer view and the weight estimate now all use the body on screen. **Separate parts** gives such parts as fixed bodies that look as shown; **Ungroup** still gives them back with their settings. Grade 2 braille in a resized bundle is translated before the export.
+
+- **Grouping with a hole that does not touch, or that takes everything (found in an audit):** A hollowed or imported body grouped with a hole beside it now forms the group; it was refused as a broken mesh. An imported hole that removes the whole body says so instead of leaving a thin sliver. Error messages when importing an SVG into a sketch stay until you close them.
+
+- **AI bridge: warnings and limits (found in an audit):** Creating or changing a shape returns the same warning the settings show, for example when an open egg wall finds no room. Depth and clearance of a bell end outside their limits are refused instead of being changed without a word. The skill text names panel scales, bell ends and open egg walls.
+
+- **Languages (found in an audit):** The guide sections on panel scales, turning knobs, percentages and Torx sizes are complete in every language. Many wrong or awkward sentences are corrected, and Hebrew and European Portuguese use one form of address throughout.
+
 - **Eggs that open: a ceiling that prints without supports (found in an audit):** With **Pointed ceiling inside**, new eggs in halves or shells get a ceiling of 45° inside; it was 35° above the plate and needed supports. No level step is left above the socket, and the cells of an open wall get steeper tops where the wall leans. Where an egg is too low for such a ceiling, the settings say so. The hollow gets smaller and the egg takes more plastic. Eggs in saved designs keep their shape. The narrow level ring at the seam stays, so the halves close flush. Not test printed yet.
 
 - **Settings window: lengths in the chosen unit (found in an audit):** The workspace settings, on the start page as well, show and take their lengths in centimetres, metres, inches or feet: build plate, printer play, own snap steps, wheel steps and the starting sizes of shapes. The defaults of pipe fittings and of a bell end start from the printer play you measured. The window opens in front of tool windows such as the print check, and on touch screens its buttons and those of the print check are at least 40 pixels tall.
