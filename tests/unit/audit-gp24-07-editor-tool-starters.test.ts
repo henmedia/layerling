@@ -28,7 +28,7 @@ describe("Audit gp24-07: remaining tool starters and body/panel close guards in 
 
     // The #227 reopen effect must never refuse after a treatment has already been taken back or applied.
     const editEffect = sliceBetween(src, '// The body is back after an "Edit" (#227):', "const prepareCadModifierForMcp = useCallback(");
-    expect(editEffect).toContain("startEdgeModifier(request.preset.kind, { allowBusy: true, looseParts: request.preset.looseParts })");
+    expect(editEffect).toContain("startEdgeModifier(request.preset.kind, { allowBusy: true, looseParts: request.preset.looseParts, wallsSettled: true })");
 
     const startLid = sliceBetween(src, "const startLidTool = useCallback(", "const applyLidTool = useCallback(");
     expect(startLid).not.toContain("setMoldTool(null)");

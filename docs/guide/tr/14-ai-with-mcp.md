@@ -168,6 +168,7 @@ Yapay zekâ, düzenleyicideki kendi kullanımınızla aynı yol üzerinden sizin
 | `layerling_show_overhangs` | çıkıntı taramasını açar veya kapatır, açıyı ayarlar ve her gövde için destek gerektirecek alanı raporlar |
 | `layerling_estimate_print` | seçim veya tüm tasarım için hacim, ağırlık ve filament tahmini yapar: katı bir gövde için ve dışa aktarma penceresindeki gibi duvarlar ve dolguyla yaklaşık bir tahmin olarak |
 | `layerling_check_clearance` | baskıdan önce hangi parçaların üst üste bindiğini, birbirine değdiğini veya minimum bir aralıktan daha fazla yaklaştığını kontrol eder (Boşluk kontrolü), tek bir nesnenin ayrı parçalarını da dahil eder, ayrıca kapalı bir kapağın yanında ne kadar yer olduğunu da ölçer |
+| `layerling_fit_piece` | iki parçadan birbirine girdikleri yeri, önce basılacak iki küçük parça olarak keser (Deneme parçası yap) |
 | `layerling_printer_play` | yazıcının boşluk payını (ayarlarda {{ui:workspace.printerPlay}}) okur, ayarlar veya temizler ve bunu ölçen geçme testini yerleştirir |
 | `layerling_brick_fit_test` | {{ui:library.section.bricks}}: {{ui:workspace.fitTestMake}} |
 | `layerling_pipe_test_rings` | {{ui:shape.pipeFitting}}: {{ui:pipeFitting.testRings}} |

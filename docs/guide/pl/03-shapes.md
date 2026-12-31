@@ -26,12 +26,12 @@ Co oferuje biblioteka:
 - **{{ui:library.section.holes}}:** {{ui:shape.counterbore}} i {{ui:shape.countersink}} pod łby śrub, {{ui:shape.teardrop}} na otwory poziome oraz {{ui:shape.port}} na gniazda USB, HDMI, DisplayPort i RJ45. {{ui:threadInsert.title}} oraz {{ui:magnetPocket.title}} wycinają swoje otwory bezpośrednio w zaznaczonej bryle; nie przeciąga się ich do projektu. {{ui:shape.keyhole}} pozwala powiesić część na gwoździu lub wkręcie w ścianie.
 - **{{ui:library.section.connections}}:** {{ui:shape.thread}} (pręt gwintowany, śruba, nakrętka i otwór gwintowany), {{ui:shape.washer}} (ISO 7089), {{ui:shape.finishingWasher}} pod śrubę z łbem stożkowym, {{ui:shape.turningKnob}} (gwiazdkowe, motylkowe, ze wskazówką lub karbowane pod śrubę, nakrętkę, wkładkę lub wał), drukowany w całości {{ui:shape.hinge}}, {{ui:shape.foldingHandle}} (uchwyt do noszenia, który składa się na płasko, drukowany w całości), {{ui:shape.dovetail}} oraz {{ui:shape.pipeClamp}}. Więcej w rozdziale [Gwinty i mechanika](chapter:threads-and-mechanics).
 - **{{ui:library.section.enclosure}}:** {{ui:shape.screwBoss}} do wtapianych wkładek gwintowanych i wkrętów samogwintujących, {{ui:shape.snapFit}} z zaczepem, {{ui:shape.latch}} oraz {{ui:shape.rib}} lub węzłówka. Więcej w rozdziale [Gwinty i mechanika](chapter:threads-and-mechanics).
-- **{{ui:library.section.mechanics}}:** {{ui:shape.spring}}, {{ui:shape.gear}}, {{ui:shape.wormGearSet}}, {{ui:shape.hirth}}, {{ui:shape.pulley}}, {{ui:shape.ropePulley}} oraz {{ui:shape.bearing}}.
+- **{{ui:library.section.mechanics}}:** {{ui:shape.spring}}, {{ui:shape.gear}}, {{ui:shape.wormGearSet}}, {{ui:shape.hirth}}, {{ui:shape.pulley}}, {{ui:shape.ropePulley}}, {{ui:shape.knurl}} na uchwyty oraz {{ui:shape.bearing}}.
 - **{{ui:library.section.machineParts}}:** {{ui:shape.stepperMotor}} to silnik NEMA 17 w rzeczywistym rozmiarze, wokół którego zbudujesz uchwyt albo obudowę. {{ui:shape.linearRail}} to szyna MGN9 lub MGN12 w rzeczywistym rozmiarze, razem z wózkiem.
 - **{{ui:library.section.systems}}:** pojemniki i podstawy {{ui:shape.gridfinity}}, {{ui:shape.toolInsert}}, {{ui:shape.sbcBoard}}, komputer jednopłytkowy w prawdziwym rozmiarze, wokół którego budujesz obudowę, {{ui:shape.fan}}, wentylatory promieniowe i osiowe, których otwory na śruby i otwory powietrza mogą przechodzić przez ścianę, {{ui:shape.vesaPlate75}}, {{ui:shape.energyChain}} oraz {{ui:shape.marbleTrack}} do budowy kulodromu.
 - **{{ui:library.section.wallSystem}}:** {{ui:shape.skadis}}, {{ui:shape.skadisBin}}, {{ui:shape.skadisCup}} i {{ui:shape.skadisBoard}} do tablic perforowanych ze szczelinami 5 × 15 mm w siatce 40 mm, plus {{ui:shape.skadisRail}}, {{ui:shape.skadisRailPeg}}, {{ui:shape.skadisOpenGrid}}, {{ui:shape.skadisOpenGridSnap}}, {{ui:shape.skadisOpenGridConnector}}, {{ui:shape.skadisTClip}}, {{ui:shape.skadisTClipSeat}}, {{ui:shape.skadisJoiner}}, {{ui:shape.skadisEdgeJoiner}} oraz {{ui:shape.skadisSnapPeg}}, a do każdej ściany {{ui:shape.frenchCleat}} oraz {{ui:shape.shelfConnector}}. Więcej w rozdziale [Gwinty i mechanika](chapter:threads-and-mechanics).
 - **{{ui:library.section.lettering}}:** {{ui:shape.text}}, także wzdłuż łuku okręgu lub własnej krzywej, {{ui:shape.braille}}, {{ui:shape.nameTag}}, {{ui:shape.iconTag}} i {{ui:shape.qrCode}}. Więcej w rozdziale [Tekst](chapter:text).
-- **{{ui:library.section.decorative}}:** {{ui:shape.star}}, {{ui:shape.heart}}, {{ui:shape.crescent}}, {{ui:shape.knurl}} na uchwyty, {{ui:shape.patties}}, płytka ze wzorem na szablony i stemple, oraz {{ui:shape.pictureFrame}}.
+- **{{ui:library.section.decorative}}:** {{ui:shape.star}}, {{ui:shape.heart}}, {{ui:shape.crescent}}, {{ui:shape.patties}}, płytka ze wzorem na szablony i stemple, oraz {{ui:shape.pictureFrame}}.
 - **{{ui:library.section.helpers}}:** {{ui:shape.ruler}}, która jest tylko narzędziem pomiarowym i nigdy nie trafia do eksportu.
 - **{{ui:library.section.architecture}}:** {{ui:shape.archPart}} (w dziewięciu stylach do okien, drzwi, dachów i szyldów), {{ui:shape.houseRoof}}, {{ui:shape.corrugatedSheet}}, {{ui:shape.windowFrame}}, {{ui:shape.cagedLadder}}, {{ui:shape.latticeTower}}, {{ui:shape.entryStairs}} oraz {{ui:shape.gratingPlatform}}.
 - **{{ui:library.section.bricks}}:** klocki łączone na zwykłych wypustkach w każdym rozmiarze: {{ui:brick.entry.plate}}, {{ui:brick.entry.tile}}, {{ui:brick.entry.jumper}}, {{ui:brick.entry.corner}}, {{ui:brick.entry.baseplate}}, {{ui:shape.brick}}, skosy, {{ui:brick.entry.ridge}}, {{ui:brick.entry.round}}, {{ui:brick.entry.cone}}, {{ui:brick.entry.arch}}, {{ui:brick.entry.steps}}, {{ui:brick.entry.gutter}}, {{ui:brick.type.figure}}, {{ui:brick.type.movingFigure}}, {{ui:brick.entry.pinHole}} oraz duże i mini klocki.
@@ -59,6 +59,8 @@ W kształcie {{ui:shape.pyramid}} po zmianie {{ui:prop.sides}} dopasowują się 
 ## Wszystkie kształty na jednym arkuszu
 
 Wszystkie kształty z biblioteki w swoich działach, każdy z obrazkiem i nazwą. Przycisk nad zestawieniem drukuje je osobno albo zapisuje jako PDF; na wydruku pod każdym kształtem znajduje się linia na własne notatki.
+
+Wszystkie kształty z każdym ustawieniem, jego zakresem i działaniem znajdują się też w [katalogu kształtów (PDF)](https://layerling.com/downloads/layerling-shapes-pl.pdf).
 
 {{shape-sheet}}
 
@@ -149,6 +151,7 @@ Wszystkie kształty z biblioteki w swoich działach, każdy z obrazkiem i nazwą
 | {{ui:shape.hirth}} | Zębata tarcza sprzęgła blokująca się z odwróconą kopią samej siebie co stały kąt. Przełącz {{ui:prop.hirthProfile}} na {{ui:hirth.profileSaw}}, aby uzyskać jednokierunkową zapadkę. |
 | {{ui:shape.pulley}} | Koło pasowe do paska zębatego GT2/HTD/T5/AT5 lub klinowego z kołnierzami, piastą i otworem na wał silnika lub łożysko. Rodzaj rowka ustawisz w {{ui:prop.pulleyGroove}}, a gniazdo łożyska dodasz w {{ui:prop.pulleyBearing}}. |
 | {{ui:shape.ropePulley}} | Krążek linowy z półokrągłym rowkiem i bocznymi kołnierzami na linki, sznurki i cięgna, opcjonalnie z {{ui:prop.pulleyBearing}}. |
+| {{ui:shape.knurl}} | Okrągły walec uchwytu z prostymi, krzyżowymi lub miękkimi zaokrąglonymi rowkami na pokrętła i rękojeści narzędzi, wybierany w {{ui:prop.knurlPattern}}. |
 | {{ui:shape.bearing}} | Łożysko ślizgowe drukowane w jednym kawałku z dwóch nierozłącznych pierścieni, obracające się bez podpór. Wybierz {{ui:prop.bearingPreset}}, np. 608, i dopasuj {{ui:prop.bearingClearance}} do swojej drukarki. |
 
 **{{ui:library.section.machineParts}}**
@@ -208,7 +211,6 @@ Wszystkie kształty z biblioteki w swoich działach, każdy z obrazkiem i nazwą
 | {{ui:shape.star}} | Wieloramienna gwiazda na ozdoby, stemple i wycięcia. Zmień {{ui:prop.starPoints}} i {{ui:prop.starInnerSize}}, aby przejść od ostrych promieni do zwartej odznaki. |
 | {{ui:shape.heart}} | Serce 3D na prezenty, zawieszki i wstawki. {{ui:prop.heartTipFillet}} łagodzi ostry dolny czubek, a {{ui:editor.tool.cookieCutter}} zamienia je w foremkę do ciastek. |
 | {{ui:shape.crescent}} | Półksiężyc na biżuterię, zawieszki i wstawki. {{ui:prop.crescentThickness}} zwęża lub pogrubia łuk, a {{ui:prop.crescentTipFillet}} zaokrągla oba ostre końce. |
-| {{ui:shape.knurl}} | Okrągły walec uchwytu z prostymi, krzyżowymi lub miękkimi zaokrąglonymi rowkami na pokrętła i rękojeści narzędzi, wybierany w {{ui:prop.knurlPattern}}. |
 | {{ui:shape.patties}} | Płytka z powtarzanymi otworami lub wypukłymi figurami (plaster miodu, siatka, paski, serca) na szablony, kratki i stemple. Wybierz {{ui:prop.pattiesPattern}} i {{ui:prop.pattiesMode}}. |
 | {{ui:shape.pictureFrame}} | Drukowana ramka z tylnym felcem, tylną płytką, podstawką lub zawieszką ścienną do zdjęć i litofanii. |
 

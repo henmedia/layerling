@@ -51,7 +51,7 @@ Anda juga boleh **menjalankannya sendiri**: pasang sebagai aplikasi (ia kemudian
 - **Sedia digunakan** – lebih seratus bentuk dan alat, masing-masing dalam saiz yang anda perlukan:
   - **Penyimpanan:** bekas dan plat tapak Gridfinity, cangkuk, kotak dan cawan untuk papan pasak berlubang slot, openGrid, French cleat, sisipan alat yang dibuat daripada foto.
   - **Sarung dan elektronik:** Raspberry Pi dan papan lain, bukaan untuk soket USB, HDMI dan rangkaian, kipas, motor pelangkah, bos skru, snap-fit, penutup, corak lubang.
-  - **Mekanik:** ulir, skru dan nat, gear, takal, spring, engsel, rantai tenaga, rasuk dan profil berslot.
+  - **Mekanik:** ulir, skru dan nat, gear, takal, galas, spring, engsel, rantai tenaga, rasuk dan profil berslot.
   - **Permainan dan kraf:** blok binaan yang serasi dengan yang anda sudah ada, lengkap dengan figura, landasan guli, figura flexi, pemotong biskut dan acuan.
   - **Pembinaan model:** pintu, tingkap, bumbung, tangga dan dinding bata.
   - **Hiasan dan papan tanda:** pasu, terendak lampu, bingkai gambar, batu permata, tekstur permukaan, tag nama, kod QR, Braille.

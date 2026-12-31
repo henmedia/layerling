@@ -47,6 +47,8 @@ export type LanguageInfo = {
   guideDir: string;
   /** Where its community meets: the forum or the project's discussions. */
   communityUrl: string;
+  /** A Discord server of users of this language, run by one of them and not by the project; the footer links it. */
+  discord?: { url: string; hint: string };
   /** The README that explains the project in this language, as a file name in the repository. */
   readme: string;
   /** The anchor of the Windows quickstart section in that README. */
@@ -134,6 +136,7 @@ export const LANGUAGE_INFO: Readonly<Record<Language, LanguageInfo>> = {
     quotes: ["„", "“"],
     guideDir: "guide/de",
     communityUrl: DRUCKTIPPS_FORUM,
+    discord: { url: "https://discord.gg/x9PTqYtghp", hint: "Deutschsprachiger Discord-Server, privat betrieben" },
     readme: "README.de.md",
     quickstartAnchor: "schnellstart-unter-windows",
     legal: { imprint: "Impressum", privacy: "Datenschutz" },

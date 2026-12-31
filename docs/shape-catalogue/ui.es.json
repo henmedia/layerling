@@ -1,0 +1,78 @@
+{
+  "on": "Activado",
+  "off": "Desactivado",
+  "freeText": "Texto libre",
+  "typeRange": "(puedes escribir de {low} a {high})",
+  "typeUpTo": "(puedes escribir hasta {high})",
+  "typeDownTo": "(puedes escribir desde {low})",
+  "above": "más de {value}",
+  "andMore": "{list} y {count} más",
+  "condition": "{label}: {value}",
+  "or": "o",
+  "conditions": "{outer}, {inner}",
+  "toolEntry": "Una herramienta para el cuerpo seleccionado; tiene su propia ventana.",
+  "noteNameTag": "El nombre, las capas y la anilla del llavero se ajustan en la tarjeta «{t:shape.nameTag}»; las letras tienen los ajustes de «{t:shape.text}».",
+  "noteWormGearSet": "Coloca un sinfín y su corona; cada uno tiene los ajustes de «{t:shape.gear}», con su ajuste «{t:inspector.gearType}».",
+  "noteGridfinity": "Los compartimentos, los separadores y sus etiquetas tienen su propia tarjeta.",
+  "noteBentTube": "Los tramos (longitudes y ángulos de doblado) tienen su propia tarjeta.",
+  "noteArchPart": "El estilo y el modelo se eligen en la tarjeta «{t:shape.archPart}», que también añade el recorte para una pared.",
+  "windowIconTag": "Se crea a partir de un archivo SVG, PNG o JPG en su propia ventana y después se ajusta en la tarjeta «{t:iconTag.title}».",
+  "windowQrCode": "Se crea a partir de un texto en su propia ventana.",
+  "windowToolInsert": "Se crea a partir de una foto o un dibujo de las herramientas en su propia ventana, sobre una base Gridfinity o una caja simple; «{t:toolInsert.edit}» vuelve a abrir la ventana.",
+  "boardWithCamera": "{t:sbcBoard.board}: una con cámara",
+  "upThroughLid": "Cables planos, conector o lente de la cámara a través de la tapa: {on}",
+  "title": "Formas y ajustes",
+  "coverTitleStart": "Formas",
+  "coverTitleEnd": "y ajustes",
+  "coverText": "Toda la biblioteca de formas con cada ajuste: con qué valor empieza, hasta dónde llega y qué hace.",
+  "version": "Versión {version}",
+  "shapeCount": "{count} formas",
+  "sectionCount": "{count} secciones",
+  "howToTitle": "Cómo leer este catálogo",
+  "howToPage": "Cómo leerlo",
+  "howToLead": "Cada forma de la biblioteca con cada ajuste de su panel de propiedades, con los nombres, intervalos, opciones y consejos que muestra el propio programa. Se genera a partir del programa, así que corresponde a la versión {version}.",
+  "howTo": [
+    [
+      "Intervalo u opciones",
+      "En un número es lo que ofrece el control deslizante; las longitudes están en mm y los ángulos en grados. Un signo + significa que puedes escribir un valor mayor en el campo, hasta {maximum}; cuando al escribir se llega a otro límite, se indica ese límite. Algunos límites dependen del tamaño de la forma; se indican para una forma nueva, tal como sale de la biblioteca."
+    ],
+    [
+      "Valor inicial",
+      "El valor que tiene una forma nueva. Los valores predeterminados que hayas guardado pueden cambiarlo, y también la holgura medida para tu impresora."
+    ],
+    [
+      "Se muestra con …",
+      "Estos ajustes solo aparecen cuando otro ajuste tiene el valor indicado, por ejemplo un interruptor activado o desactivado o un número mayor que 0."
+    ],
+    [
+      "Sólido o agujero",
+      "Cada forma es un sólido o un agujero. Un agujero quita material de los sólidos con los que está agrupado. El color se elige en el botón «{t:inspector.solid}», y cualquier forma se puede hacer transparente."
+    ],
+    [
+      "Posición y giro",
+      "Todas las formas se pueden mover y girar, arrastrando sus tiradores o escribiendo números. Estos ajustes no se repiten en cada forma."
+    ],
+    [
+      "Ajustes propios",
+      "Algunas formas tienen paneles propios, por ejemplo las capas de una etiqueta con nombre o los huecos de un organizador de herramientas. Las formas sencillas tienen además el interruptor «{t:inspector.keepShapeZone}», que las convierte en auxiliares: lo que cubren en otro cuerpo se mantiene igual mientras ese cuerpo se escala o se estira. La guía de usuario en layerling.com los explica."
+    ]
+  ],
+  "contents": "Contenido",
+  "shapesOne": "1 forma",
+  "shapesMany": "{count} formas",
+  "index": "Índice alfabético",
+  "indexPage": "Índice",
+  "sectionNumber": "Sección {number}",
+  "continued": "{name} (continuación)",
+  "forExample": "Por ejemplo: {example}",
+  "sameAs": "Mismos ajustes que en {name} (página {page}).",
+  "notHere": "No están aquí: {list}.",
+  "differentHere": "Aquí cambia:",
+  "hintAsFor": "Como en {name}, página {page}.",
+  "shownWith": "Se muestra con {condition}",
+  "choicesInAll": "({count} opciones en total)",
+  "colSetting": "Ajuste",
+  "colStart": "Valor inicial",
+  "colValues": "Intervalo u opciones",
+  "colHint": "Qué hace"
+}

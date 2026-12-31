@@ -414,6 +414,12 @@ Un cilindru are un singur diametru, deci orice mâner schimbă ambele laturi oda
 
 Mai mult: [Setările formei](chapter:shapes#the-shape-s-settings)
 
+### Dimensiunea piesei se schimbă când rotesc rotița mouse-ului. Cum împiedic asta?
+
+După ce ai făcut clic într-un câmp numeric, rotița mouse-ului îi schimbă valoarea cât timp cursorul este deasupra câmpului, cu [[Ctrl]] în pași mici. Fă clic pe un spațiu gol după ce ai tastat, iar câmpul nu mai reacționează. Pentru a proteja permanent dimensiunea, selectează piesa și fă clic pe scutul din partea de sus a setărilor ({{ui:contextMenu.lockShape}}) sau apasă [[Ctrl]]+[[Shift]]+[[L]]: piesa poate fi în continuare mutată, rotită și grupată, dar își păstrează dimensiunea. Același clic sau aceeași comandă rapidă o deblochează.
+
+Mai mult: [Selectarea](chapter:select-and-arrange#selecting)
+
 ### De ce eșuează gruparea sau de ce rezultatul are goluri?
 
 Fie o piesă nu este închisă, lucru pe care mesajul îl numește, fie două piese aproape se ating fără să se atingă cu adevărat. Desparte grupul, aliniază exact piesele sau schimbă puțin o dimensiune ori o poziție și grupează din nou. Plasele foarte dense, peste limita pentru tăierea plaselor importate, nu sunt unite deloc.
@@ -569,6 +575,12 @@ Mai mult: [Așezarea pe o față](chapter:select-and-arrange#asezarea-pe-o-fata)
 Așază textul astfel încât să pătrundă în piesă cât de adânc vrei să fie înglobat, cu fața de sus la nivelul suprafeței. Selectează textul și piesa, apasă {{ui:editor.tool.cutOut}}, lasă {{ui:cutOut.clearance}} la 0 și apasă {{ui:cutOut.apply}}: piesa primește un buzunar în forma literelor, iar textul rămâne în el la nivel cu suprafața, ca un corp separat pe care îl poți colora altfel sau tipări cu alt filament. Un logo sau orice alt solid funcționează la fel.
 
 Mai mult: [Tăierea unui corp din altul](chapter:solids-and-holes#cutting-one-body-out-of-another)
+
+### Există o listă cu toate formele și setările lor?
+
+Da. [Catalogul de forme (PDF)](https://layerling.com/downloads/layerling-shapes-ro.pdf) prezintă fiecare formă din bibliotecă cu toate setările: valoarea inițială, până unde merge și ce face. Este generat din nou la fiecare versiune.
+
+Mai mult: [Toate formele dintr-o privire](chapter:shapes#toate-formele-dintr-o-privire)
 
 ### Cum îngrop un logo într-o piesă până la o anumită adâncime?
 

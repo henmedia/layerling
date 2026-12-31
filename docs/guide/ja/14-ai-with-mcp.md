@@ -168,6 +168,7 @@ AI は、あなたがエディターで操作するときと同じ仕組み・�
 | `layerling_show_overhangs` | オーバーハングの斜線表示をオン・オフにしたり角度を決めたりして、サポートが必要になる面の広さをボディごとに返します |
 | `layerling_estimate_print` | 選んだものまたはデザイン全体の体積・重さ・フィラメントの量を見積もります。中身がつまったソリッドの値と、エクスポートウィンドウと同じく壁とインフィルを入れただいたいの目安の両方を出します |
 | `layerling_check_clearance` | プリントする前に、重なっているパーツ、ふれているパーツ、最小のすき間より近いパーツがないかを調べます（1 つのオブジェクトの中の離れたパーツどうしも調べます。「すき間をチェック」）。閉じたふたの横のすき間も調べます |
+| `layerling_fit_piece` | 2 つのパーツがはまり合う部分を両方から切り出し、先にプリントする小さな 2 つのピースにします（「はめ合い試験片を作成」） |
 | `layerling_printer_play` | プリンターの誤差（設定の {{ui:workspace.printerPlay}}）を読みとったり、決めたり、消したりして、それを測るためのはめあいテストを置きます |
 | `layerling_brick_fit_test` | {{ui:library.section.bricks}}: {{ui:workspace.fitTestMake}} |
 | `layerling_pipe_test_rings` | {{ui:shape.pipeFitting}}: {{ui:pipeFitting.testRings}} |

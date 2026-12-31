@@ -414,6 +414,12 @@ Sylinterillä on yksi halkaisija, joten jokainen kahva muuttaa molempia puolia y
 
 Lisätietoja: [Muodon asetukset](chapter:shapes#the-shape-s-settings)
 
+### Osani koko muuttuu, kun pyöritän hiiren rullaa. Miten estän sen?
+
+Kun olet napsauttanut numerokenttää, hiiren rulla muuttaa sen lukua niin kauan kuin osoitin on kentän päällä, [[Ctrl]] pohjassa pienin askelin. Napsauta kirjoittamisen jälkeen tyhjää kohtaa, niin kenttä ei enää reagoi. Jos haluat suojata koon pysyvästi, valitse osa ja napsauta kilpeä asetusten yläreunassa ({{ui:contextMenu.lockShape}}) tai paina [[Ctrl]]+[[Shift]]+[[L]]: osaa voi yhä siirtää, kiertää ja ryhmitellä, mutta sen koko säilyy. Sama napsautus tai pikanäppäin avaa lukituksen.
+
+Lisätietoja: [Valitseminen](chapter:select-and-arrange#selecting)
+
 ### Miksi ryhmittely epäonnistuu tai tulokseen jää rakoja?
 
 Joko jokin osa ei ole suljettu, minkä ilmoitus nimeää, tai kaksi osaa melkein kohtaa toisensa koskettamatta kunnolla. Pura ryhmä, tasaa osat tarkasti tai muuta kokoa tai sijaintia hieman ja ryhmitä uudelleen. Hyvin tiheitä verkkoja, jotka ylittävät tuotujen verkkojen leikkausrajan, ei yhdistetä lainkaan.
@@ -569,6 +575,12 @@ Lisätietoja: [Asettaminen pinnalleen](chapter:select-and-arrange#asettaminen-pi
 Aseta teksti niin, että se ulottuu kappaleeseen niin syvälle kuin haluat sen upotettavan ja sen yläpinta on tasan pinnan kanssa. Valitse teksti ja kappale, napsauta {{ui:editor.tool.cutOut}}, jätä {{ui:cutOut.clearance}} arvoon 0 ja napsauta {{ui:cutOut.apply}}: kappaleeseen tulee kirjainten muotoinen tasku, ja teksti jää siihen tasan pinnan kanssa omana kappaleenaan, jolle voit antaa toisen värin tai jonka voit tulostaa toisella filamentilla. Logo tai mikä tahansa muu umpikappale toimii samoin.
 
 Lisätietoja: [Kappaleen leikkaaminen pois toisesta](chapter:solids-and-holes#cutting-one-body-out-of-another)
+
+### Onko olemassa luetteloa kaikista muodoista ja niiden asetuksista?
+
+Kyllä. [Muotoluettelo (PDF)](https://layerling.com/downloads/layerling-shapes-fi.pdf) esittelee kirjaston jokaisen muodon kaikkine asetuksineen: alkuarvon, arvoalueen ja vaikutuksen. Se tehdään uudelleen jokaisen julkaisun yhteydessä.
+
+Lisätietoja: [Kaikki muodot yhdellä silmäyksellä](chapter:shapes#kaikki-muodot-yhdellae-silmaeyksellae)
 
 ### Miten upotan logon kappaleeseen tiettyyn syvyyteen?
 

@@ -51,7 +51,7 @@ Du kan också **köra det själv**: installera det som en app (då startar det u
 - **Klart att använda** – över hundra former och verktyg, alla i dina mått:
   - **Förvaring:** Gridfinity-lådor och bottenplattor, krokar, lådor och muggar för hålskivor med avlånga hål, openGrid, French cleat, verktygsinsatser från ett foto.
   - **Kapslingar och elektronik:** Raspberry Pi och andra kort, öppningar för USB-, HDMI- och nätverksuttag, fläktar, stegmotorer, skruvtorn, snäpplås, lock, hålmönster.
-  - **Mekanik:** gängor, skruvar och muttrar, kugghjul, remskivor, fjädrar, gångjärn, kabelkedjor, balkar och spårprofiler.
+  - **Mekanik:** gängor, skruvar och muttrar, kugghjul, remskivor, lager, fjädrar, gångjärn, kabelkedjor, balkar och spårprofiler.
   - **Lek och pyssel:** byggklossar som passar dem du redan har, med figurer, kulbanor, flexifigurer, pepparkaksformar och gjutformar.
   - **Modellbygge:** dörrar, fönster, tak, trappor och tegelmurar.
   - **Dekoration och skyltar:** vaser, lampskärmar, tavelramar, ädelstenar, ytstrukturer, namnskyltar, QR-koder, punktskrift.

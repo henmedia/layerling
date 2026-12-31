@@ -414,6 +414,12 @@ Ein Zylinder hat nur einen Durchmesser, darum ändert jeder Griff beide Seiten z
 
 Mehr dazu: [Die Einstellungen der Form](chapter:shapes#die-einstellungen-der-form)
 
+### Beim Drehen am Mausrad ändert sich die Größe meines Teils. Wie verhindere ich das?
+
+Hast du in ein Zahlenfeld geklickt, ändert das Mausrad die Zahl, solange der Mauszeiger über dem Feld steht, mit [[Strg]] in kleinen Schritten. Klicke nach dem Eintippen auf eine leere Stelle, dann reagiert das Feld nicht mehr. Soll die Größe dauerhaft geschützt sein, wähle das Teil aus und klicke auf den Schild oben in den Einstellungen ({{ui:contextMenu.lockShape}}) oder drücke [[Strg]]+[[Umschalt]]+[[L]]: Das Teil lässt sich weiter verschieben, drehen und gruppieren, behält aber seine Größe. Derselbe Klick oder dieselbe Taste entsperrt es wieder.
+
+Mehr dazu: [Auswählen](chapter:select-and-arrange#auswaehlen)
+
 ### Warum klappt das Gruppieren nicht, oder warum hat das Ergebnis Lücken?
 
 Entweder ist ein Teil nicht geschlossen, das nennt die Meldung, oder zwei Teile treffen sich fast, ohne sich wirklich zu berühren. Löse die Gruppe auf, richte die Teile genau aus oder ändere eine Größe oder Position ein wenig, und gruppiere erneut. Sehr dichte Netze über der Grenze für das Schneiden importierter Netze werden gar nicht vereint.
@@ -569,6 +575,12 @@ Mehr dazu: [Auf eine Fläche legen](chapter:select-and-arrange#auf-eine-flaeche-
 Setze den Text so, dass er so tief in das Teil reicht, wie er eingelassen sein soll, und seine Oberseite mit der Fläche abschließt. Wähle Text und Teil aus, klicke auf {{ui:editor.tool.cutOut}}, lass {{ui:cutOut.clearance}} auf 0 und klicke auf {{ui:cutOut.apply}}: Das Teil bekommt eine Tasche in der Form der Buchstaben, und der Text bleibt bündig darin stehen, als eigener Körper, den du anders einfärben oder in einem anderen Filament drucken kannst. Ein Logo oder jeder andere Volumenkörper geht genauso.
 
 Mehr dazu: [Körper ausschneiden](chapter:solids-and-holes#koerper-ausschneiden)
+
+### Gibt es eine Liste aller Formen mit ihren Einstellungen?
+
+Ja. Der [Formenkatalog (PDF)](https://layerling.com/downloads/layerling-shapes-de.pdf) führt jede Form der Bibliothek mit allen Einstellungen auf: womit sie beginnt, wie weit sie reicht und was sie bewirkt. Er wird bei jedem Release neu erzeugt.
+
+Mehr dazu: [Alle Formen auf einen Blick](chapter:shapes#alle-formen-auf-einen-blick)
 
 ### Wie lasse ich ein Logo bis zu einer bestimmten Tiefe in ein Teil ein?
 

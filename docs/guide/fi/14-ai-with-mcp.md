@@ -168,6 +168,7 @@ Tekoäly toimii samoilla toiminnoilla kuin sinä ja kulkee samaa reittiä kuin o
 | `layerling_show_overhangs` | kytkee ylitysten viivoituksen päälle tai pois, asettaa kulman ja kertoo jokaisen kappaleen osalta tukia tarvitsevan pinta-alan |
 | `layerling_estimate_print` | arvioi valinnan tai koko suunnitelman tilavuuden, painon ja filamentin kulutuksen: sekä umpinaisena kappaleena että karkeana arviona seinämien ja täytön kanssa kuten vienti-ikkunassa |
 | `layerling_check_clearance` | tarkistaa ennen tulostusta, mitkä osat menevät päällekkäin, koskettavat toisiaan tai jäävät vähimmäisrakoa lähemmäs (Tarkista väljyys), mukaan lukien saman kohteen erilliset osat, sekä kuinka paljon tilaa suljetulla kannella on sivulla |
+| `layerling_fit_piece` | leikkaa kahdesta osasta kohdan, jossa ne menevät toisiinsa, kahdeksi pieneksi palaksi ensin tulostettavaksi (Tee sovituspala) |
 | `layerling_printer_play` | lukee, asettaa tai tyhjentää tulostimesi välyksen (asetusten kohta {{ui:workspace.printerPlay}}) ja asettaa sen mittaavan sovitustestin |
 | `layerling_brick_fit_test` | {{ui:library.section.bricks}}: {{ui:workspace.fitTestMake}} |
 | `layerling_pipe_test_rings` | {{ui:shape.pipeFitting}}: {{ui:pipeFitting.testRings}} |

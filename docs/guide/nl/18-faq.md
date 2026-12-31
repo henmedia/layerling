@@ -414,6 +414,12 @@ Een cilinder heeft één diameter, dus elke greep verandert beide zijden tegelij
 
 Meer: [De instellingen van de vorm](chapter:shapes#de-instellingen-van-de-vorm)
 
+### De grootte van mijn onderdeel verandert als ik aan het muiswiel draai. Hoe voorkom ik dat?
+
+Als je in een getalveld hebt geklikt, verandert het muiswiel het getal zolang de aanwijzer boven het veld staat, met [[Ctrl]] in kleine stappen. Klik na het typen op een lege plek, dan reageert het veld niet meer. Wil je de grootte blijvend beschermen, selecteer dan het onderdeel en klik op het schild bovenaan de instellingen ({{ui:contextMenu.lockShape}}) of druk op [[Ctrl]]+[[Shift]]+[[L]]: het onderdeel kan nog steeds worden verplaatst, gedraaid en gegroepeerd, maar houdt zijn grootte. Dezelfde klik of sneltoets ontgrendelt het weer.
+
+Meer: [Selecteren](chapter:select-and-arrange#selecting)
+
 ### Waarom mislukt het groeperen, of waarom heeft het resultaat openingen?
 
 Óf een onderdeel is niet gesloten, en dan noemt de melding het, óf twee onderdelen raken elkaar bijna zonder elkaar echt te raken. Hef de groep op, lijn de onderdelen precies uit of verander een maat of positie een klein beetje, en groepeer opnieuw. Heel dichte meshes boven de limiet voor het snijden van geïmporteerde meshes worden helemaal niet samengevoegd.
@@ -569,6 +575,12 @@ Meer: [Plat op een vlak leggen](chapter:select-and-arrange#plat-op-een-vlak-legg
 Plaats de tekst zo dat hij zo diep in het onderdeel reikt als je hem wilt inleggen, met de bovenkant gelijk aan het oppervlak. Selecteer de tekst en het onderdeel, klik op {{ui:editor.tool.cutOut}}, laat {{ui:cutOut.clearance}} op 0 staan en klik op {{ui:cutOut.apply}}: het onderdeel krijgt een uitsparing in de vorm van de letters en de tekst blijft er vlak in staan, als een eigen lichaam dat je een andere kleur kunt geven of in een ander filament kunt printen. Een logo of elk ander massief lichaam werkt hetzelfde.
 
 Meer: [Het ene lichaam uit het andere snijden](chapter:solids-and-holes#het-ene-lichaam-uit-het-andere-snijden)
+
+### Is er een lijst van alle vormen en hun instellingen?
+
+Ja. De [vormencatalogus (PDF)](https://layerling.com/downloads/layerling-shapes-nl.pdf) toont elke vorm uit de bibliotheek met alle instellingen: de beginwaarde, het bereik en wat de instelling doet. Hij wordt bij elke release opnieuw gemaakt.
+
+Meer: [Alle vormen in één oogopslag](chapter:shapes#alle-vormen-in-een-oogopslag)
 
 ### Hoe laat ik een logo tot een bepaalde diepte in een onderdeel verzinken?
 

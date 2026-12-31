@@ -414,6 +414,12 @@ En cylinder har bara en diameter, så varje handtag ändrar båda sidorna samtid
 
 Mer: [Formens inställningar](chapter:shapes#formens-instaellningar)
 
+### Storleken på min del ändras när jag rullar mushjulet. Hur hindrar jag det?
+
+När du har klickat i ett talfält ändrar mushjulet talet så länge pekaren är över fältet, med [[Ctrl]] i små steg. Klicka på en tom plats när du har skrivit, så reagerar fältet inte längre. Vill du skydda storleken varaktigt markerar du delen och klickar på skölden högst upp i inställningarna ({{ui:contextMenu.lockShape}}) eller trycker [[Ctrl]]+[[Skift]]+[[L]]: delen kan fortfarande flyttas, vridas och grupperas, men behåller sin storlek. Samma klick eller kortkommando låser upp den.
+
+Mer: [Markera](chapter:select-and-arrange#selecting)
+
 ### Varför misslyckas grupperingen, eller varför har resultatet glipor?
 
 Antingen är en del inte sluten, och då anger meddelandet vilken, eller så möts två delar nästan utan att röra vid varandra på riktigt. Dela upp gruppen, rikta in delarna exakt eller ändra en storlek eller en position lite, och gruppera igen. Mycket täta mesh över gränsen för att skära i importerade mesh slås inte ihop alls.
@@ -569,6 +575,12 @@ Mer: [Lägga platt på en yta](chapter:select-and-arrange#laegga-platt-pa-en-yta
 Placera texten så att den når lika djupt in i delen som den ska vara infälld, med ovansidan i jämnhöjd med ytan. Markera texten och delen, klicka på {{ui:editor.tool.cutOut}}, låt {{ui:cutOut.clearance}} stå på 0 och klicka på {{ui:cutOut.apply}}: Delen får en ficka i bokstävernas form, och texten blir kvar i den i jämnhöjd med ytan, som en egen kropp som du kan ge en annan färg eller skriva ut i ett annat filament. En logotyp eller någon annan massiv kropp fungerar på samma sätt.
 
 Mer: [Skära ut en kropp ur en annan](chapter:solids-and-holes#cutting-one-body-out-of-another)
+
+### Finns det en lista över alla former och deras inställningar?
+
+Ja. [Formkatalogen (PDF)](https://layerling.com/downloads/layerling-shapes-sv.pdf) visar varje form i biblioteket med alla inställningar: startvärde, hur långt den går och vad den gör. Den skapas på nytt vid varje version.
+
+Mer: [Alla former i en överblick](chapter:shapes#alla-former-i-en-oeverblick)
 
 ### Hur fäller jag in en logotyp till ett bestämt djup i en del?
 

@@ -157,6 +157,13 @@ const BRICK_SHAPE_KEYWORDS: readonly string[] = ["building brick", "building bri
 /** What people type for the little figure that stands on them. */
 const BRICK_FIGURE_KEYWORDS: readonly string[] = ["figure", "minifig", "minifigure", "movable", "moving", "articulated", "person", "people", "man", "woman", "child", "character", "miniature", "figurine", "doll", "figur", "beweglich", "mensch", "männchen", "maennchen", "spielfigur", "puppe", "kind"];
 
+/** A bore with a keyway: every shape with a shaft bore is found by it, in each language of the program. */
+const KEYWAY_KEYWORDS = [
+  "keyway", "parallel key", "passfedernut", "passfeder", "chavetero", "chaveta", "rainure de clavette", "clavette", "sede per linguetta", "linguetta",
+  "spiebaan", "notgang", "kilespor", "kilspår", "kiilaura", "rowek na wpust", "wpust", "drážka pro pero", "utor za moznik", "reteszhorony", "canal de pană",
+  "rasgo de chaveta", "escatel", "kama yuvası", "alur kekunci", "шпоночный паз", "шпонка", "шпонковий паз", "キー溝", "키 홈", "键槽", "鍵槽", "ร่องลิ่ม", "חריץ שגם", "مجرى خابور",
+];
+
 /** The words of a shape, beyond its name: what people call it elsewhere. */
 const OWN_SHAPE_KEYWORDS: Readonly<Record<string, readonly string[]>> = {
   threadInsert: ["thread insert", "threaded insert", "heat set", "heat-set", "heat set insert", "brass insert", "insert nut", "screw insert", "m3 insert", "hole for insert", "gewindeeinsatz", "gewindeeinsätze", "gewindebuchse", "einpressmutter", "einschmelzmutter", "messingeinsatz", "schraubeneinsatz", "bohrung für einsatz"],
@@ -266,7 +273,7 @@ const OWN_SHAPE_KEYWORDS: Readonly<Record<string, readonly string[]>> = {
   frenchCleat: ["french cleat", "cleat", "wall mount", "wall hanger", "wall rail", "hanging rail", "z clip", "workshop wall", "tool wall", "franzosenleiste", "keilleiste", "hängeleiste", "haengeleiste", "schrägleiste", "schraegleiste", "wandleiste", "wandhalter", "aufhängung", "aufhaengung", "werkstattwand", "werkzeugwand"],
   foldingHandle: ["handle", "carry handle", "folding handle", "bail", "bail handle", "grip", "lift handle", "tragegriff", "griff", "klappgriff", "bügelgriff", "buegelgriff", "henkel", "poignée", "poignee", "asa", "maniglia", "handvat", "uchwyt", "rukojeť", "ручка", "把手", "提手"],
   qrCode: ["qr", "qr code", "code", "barcode", "link", "url", "address", "website", "strichcode", "adresse", "webseite"],
-  pulley: ["pulley", "gt2", "2gt", "htd", "htd 3m", "htd 5m", "htd 8m", "t5", "at5", "keyway", "passfeder", "timing belt", "belt", "v pulley", "v-pulley", "v belt", "v-belt", "rope pulley", "sheave", "bearing", "riemenscheibe", "zahnriemen", "zahnriemenscheibe", "keilriemenscheibe", "keilriemen", "seilrolle", "kugellager", "riemen"],
+  pulley: ["pulley", "gt2", "2gt", "htd", "htd 3m", "htd 5m", "htd 8m", "htd3m", "htd5m", "htd8m", "t5", "at5", ...KEYWAY_KEYWORDS, "timing belt", "belt", "v pulley", "v-pulley", "v belt", "v-belt", "rope pulley", "sheave", "bearing", "riemenscheibe", "zahnriemen", "zahnriemenscheibe", "keilriemenscheibe", "keilriemen", "seilrolle", "kugellager", "riemen"],
   ropePulley: ["rope pulley", "pulley", "v pulley", "v-pulley", "sheave", "rope", "cord", "cable", "v belt", "v-belt", "bearing", "seilrolle", "seilscheibe", "seil", "keilriemenscheibe", "riemenscheibe", "kugellager", "flaschenzug", "poulie", "polea", "puleggia", "katrol", "koło pasowe", "kladka", "блок", "шків", "滑轮"],
   bearing: ["bearing", "608", "ball bearing", "plain bearing", "bushing", "print in place", "spool", "roller", "lager", "kugellager", "gleitlager", "wälzlager", "spulenhalter", "roulement", "palier", "rodamiento", "cojinete", "cuscinetto", "lagerblok", "łożysko", "ložisko", "подшипник", "підшипник", "轴承", "軸受", "베어링"],
   wormGearSet: ["worm", "worm gear", "worm wheel", "worm gear set", "schnecke", "schneckenrad", "schneckengetriebe", "vis sans fin", "tornillo sin fin", "vite senza fine", "wormwiel", "ślimak", "šnek", "червяк", "черв’як", "蜗杆", "蜗轮"],
@@ -276,8 +283,8 @@ const OWN_SHAPE_KEYWORDS: Readonly<Record<string, readonly string[]>> = {
     "muster", "musterplatte", "mustergenerator", "schablone", "stempel", "strukturmatte", "untersetzer", "gitter", "lüftungsgitter", "lueftungsgitter", "zellen", "punkte", "blüten", "blueten", "blumen", "schuppen", "wellen", "töpfern", "toepfern", "keramik", "ton", "glasur", "becher", "kegel",
     "motif", "pochoir", "tampon", "patroon", "sjabloon", "stempel", "patrón", "plantilla", "sello", "motivo", "stencil", "timbro", "wzór", "szablon",
   ],
-  hirth: ["hirth", "face teeth", "stirnverzahnung", "planverzahnung", "indexing", "rastung", "raster"],
-  gear: ["cog", "zahnrad", "zahnraeder", "zahnräder", "herringbone", "pfeilrad", "pfeilzahnrad", "helical", "schrägrad", "worm", "worm gear", "worm wheel", "schnecke", "schneckenrad", "schneckengetriebe", "ratchet", "ratchet wheel", "saw tooth", "sperrrad", "ratsche", "ratschenrad", "sägezahn", "saegezahn", "klinkenrad"],
+  hirth: [...KEYWAY_KEYWORDS, "hirth", "face teeth", "stirnverzahnung", "planverzahnung", "indexing", "rastung", "raster"],
+  gear: [...KEYWAY_KEYWORDS, "cog", "zahnrad", "zahnraeder", "zahnräder", "herringbone", "pfeilrad", "pfeilzahnrad", "helical", "schrägrad", "worm", "worm gear", "worm wheel", "schnecke", "schneckenrad", "schneckengetriebe", "ratchet", "ratchet wheel", "saw tooth", "sperrrad", "ratsche", "ratschenrad", "sägezahn", "saegezahn", "klinkenrad"],
   thread: ["screw", "bolt", "nut", "gewinde", "schraube", "mutter"],
   hinge: ["scharnier", "gelenk"],
   spring: ["coil", "feder", "spirale"],
@@ -299,6 +306,7 @@ const OWN_SHAPE_KEYWORDS: Readonly<Record<string, readonly string[]>> = {
   paraboloid: ["parabola", "parabel", "bullet", "kuppe"],
   shapedCylinder: ["dome", "domed", "lens", "dished", "crowned", "knob", "button", "ergonomic", "grip", "bean", "kidney", "d shape", "gewölbt", "linse", "knopf", "griff", "domború", "homorú", "gomb", "markolat", "lencse"],
   turningKnob: [
+    ...KEYWAY_KEYWORDS,
     "knob", "turning knob", "wing nut", "wing knob", "star knob", "star grip", "clamping knob", "clamp", "thumb screw", "thumbscrew", "pointer", "pointer knob", "dial", "fluted knob", "hand wheel", "handwheel",
     "drehknopf", "sterngriff", "flügelgriff", "fluegelgriff", "flügelmutter", "fluegelmutter", "klemmknopf", "klemmschraube", "zeigerknopf", "zeiger", "rändelknopf", "raendelknopf", "handrad", "knauf",
     "bouton", "bouton moleté", "bouton étoile", "écrou papillon", "perilla", "pomo", "tuerca de mariposa", "manopola", "pomello", "draaiknop", "sterknop", "vleugelmoer", "pokrętło", "otočný knoflík", "tekerőgomb", "ручка", "барашек", "маховик", "рукоятка", "旋钮", "つまみ", "노브",

@@ -414,6 +414,12 @@ Bir silindirin tek bir çapı vardır; bu nedenle {{ui:inspector.keepProportions
 
 Daha fazla bilgi: [Şeklin ayarları](chapter:shapes#the-shape-s-settings)
 
+### Fare tekerleğini çevirdiğimde parçamın boyutu değişiyor. Bunu nasıl önlerim?
+
+Bir sayı alanına tıkladıktan sonra, imleç alanın üzerinde olduğu sürece fare tekerleği sayıyı değiştirir; [[Ctrl]] ile küçük adımlarla. Yazdıktan sonra boş bir yere tıklayın, alan artık tepki vermez. Boyutu kalıcı olarak korumak için parçayı seçin ve ayarların üstündeki kalkana ({{ui:contextMenu.lockShape}}) tıklayın ya da [[Ctrl]]+[[Shift]]+[[L]] tuşlarına basın: parça yine taşınabilir, döndürülebilir ve gruplanabilir, ama boyutunu korur. Aynı tıklama veya kısayol kilidi açar.
+
+Daha fazla bilgi: [Seçme](chapter:select-and-arrange#selecting)
+
 ### Gruplama neden başarısız oluyor veya sonuçta neden boşluklar var?
 
 Ya bir parça kapalı değildir (mesaj bunu belirtir) ya da iki parça gerçekte birbirine değmeden neredeyse birleşiyordur. Grubu çözün, parçaları tam olarak hizalayın veya bir boyutu ya da konumu biraz değiştirip tekrar gruplayın. İçe aktarılan ağları kesme sınırının üzerindeki çok yoğun ağlar hiç birleştirilmez.
@@ -569,6 +575,12 @@ Ayrıntılar: [Bir yüzey üzerine düz yatırma](chapter:select-and-arrange#bir
 Yazıyı, gömülmesini istediğiniz derinlik kadar parçanın içine girecek ve üst yüzü yüzeyle aynı seviyede olacak şekilde yerleştirin. Yazıyı ve parçayı seçin, {{ui:editor.tool.cutOut}} düğmesine tıklayın, {{ui:cutOut.clearance}} değerini 0'da bırakın ve {{ui:cutOut.apply}} düğmesine tıklayın: parçada harflerin biçiminde bir cep oluşur, yazı da içinde yüzeyle aynı seviyede, başka bir renk verebileceğiniz ya da başka bir filamentle basabileceğiniz ayrı bir gövde olarak kalır. Bir logo ya da başka herhangi bir katı gövde de aynı şekilde çalışır.
 
 Ayrıntılar: [Bir gövdeyi diğerinden kesip çıkarma](chapter:solids-and-holes#cutting-one-body-out-of-another)
+
+### Tüm şekillerin ve ayarlarının bir listesi var mı?
+
+Evet. [Şekil kataloğu (PDF)](https://layerling.com/downloads/layerling-shapes-tr.pdf) kitaplıktaki her şekli tüm ayarlarıyla listeler: başlangıç değeri, aralığı ve ne yaptığı. Her sürümde yeniden oluşturulur.
+
+Daha fazla bilgi: [Tüm şekillere bir bakış](chapter:shapes#tuem-sekillere-bir-bak-s)
 
 ### Bir logoyu bir parçanın içine belirli bir derinliğe kadar nasıl gömerim?
 

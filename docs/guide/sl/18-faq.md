@@ -414,6 +414,12 @@ Valj ima en sam premer, zato vsaka ročica spremeni obe strani hkrati, ne glede 
 
 Več: [Nastavitve oblike](chapter:shapes#nastavitve-oblike)
 
+### Velikost mojega dela se spremeni, ko zavrtim kolesce miške. Kako to preprečim?
+
+Ko klikneš v številsko polje, kolesce miške spreminja število, dokler je kazalec nad poljem, s [[Ctrl]] v majhnih korakih. Po vnosu klikni prazno mesto in polje se ne odziva več. Za trajno zaščito velikosti izberi del in klikni ščit na vrhu nastavitev ({{ui:contextMenu.lockShape}}) ali pritisni [[Ctrl]]+[[Shift]]+[[L]]: del lahko še vedno premikaš, vrtiš in združuješ v skupine, velikost pa ohrani. Isti klik ali ista bližnjica ga odklene.
+
+Več: [Izbiranje](chapter:select-and-arrange#selecting)
+
 ### Zakaj združevanje v skupino ne uspe ali zakaj ima rezultat vrzeli?
 
 Bodisi kateri od delov ni zaprt, kar sporočilo imenuje, bodisi se dva dela skoraj srečata, a se v resnici ne dotikata. Razdruži skupino, dele natančno poravnaj ali nekoliko spremeni velikost ali položaj in jih znova združi. Zelo goste mreže nad mejo za rezanje uvoženih mrež se sploh ne spojijo.
@@ -569,6 +575,12 @@ Več: [Polaganje na ploskev](chapter:select-and-arrange#polaganje-na-ploskev)
 Besedilo postavi tako, da sega v del tako globoko, kot naj bo vstavljeno, njegova zgornja ploskev pa naj bo poravnana s površino. Izberi besedilo in del, klikni {{ui:editor.tool.cutOut}}, pusti {{ui:cutOut.clearance}} na 0 in klikni {{ui:cutOut.apply}}: del dobi žep v obliki črk, besedilo pa ostane v njem poravnano s površino kot samostojno telo, ki mu lahko daš drugo barvo ali ga natisneš z drugim filamentom. Logotip ali katero koli drugo polno telo deluje enako.
 
 Več: [Izrezovanje enega telesa iz drugega](chapter:solids-and-holes#izrezovanje-enega-telesa-iz-drugega)
+
+### Ali obstaja seznam vseh oblik in njihovih nastavitev?
+
+Da. [Katalog oblik (PDF)](https://layerling.com/downloads/layerling-shapes-sl.pdf) navaja vsako obliko iz knjižnice z vsemi nastavitvami: začetno vrednost, razpon in učinek. Ob vsaki izdaji nastane na novo.
+
+Več: [Vse oblike na en pogled](chapter:shapes#vse-oblike-na-en-pogled)
 
 ### Kako vdelam logotip v del do določene globine?
 

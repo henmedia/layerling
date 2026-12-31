@@ -26,12 +26,12 @@ Lo que ofrece la biblioteca:
 - **{{ui:library.section.holes}}:** el {{ui:shape.counterbore}} y el {{ui:shape.countersink}} para cabezas de tornillo, el {{ui:shape.teardrop}} para orificios horizontales y la {{ui:shape.port}} para conectores USB, HDMI, DisplayPort y RJ45. El {{ui:threadInsert.title}} y el {{ui:magnetPocket.title}} cortan sus orificios directamente en el cuerpo que seleccionaste; no se arrastran al diseño. Con el {{ui:shape.keyhole}}, una pieza cuelga de un clavo o un tornillo en la pared.
 - **{{ui:library.section.connections}}:** {{ui:shape.thread}} (varilla roscada, tornillo, tuerca y orificio roscado), la {{ui:shape.washer}} (ISO 7089), {{ui:shape.finishingWasher}} bajo un tornillo avellanado, la {{ui:shape.turningKnob}} (estrella, mariposa, puntero o estriada para tornillo, tuerca, inserto o eje comercial), la {{ui:shape.hinge}} que se imprime ya articulada, la {{ui:shape.foldingHandle}} (un asa de transporte que se pliega plana, impresa ya articulada), la {{ui:shape.dovetail}} y la {{ui:shape.pipeClamp}}. Más en [Roscas y mecánica](chapter:threads-and-mechanics).
 - **{{ui:library.section.enclosure}}:** la {{ui:shape.screwBoss}} para insertos termofijados y tornillos autorroscantes, el {{ui:shape.snapFit}} con su tope, el {{ui:shape.latch}} y el {{ui:shape.rib}} o la cartela. Más en [Roscas y mecánica](chapter:threads-and-mechanics).
-- **{{ui:library.section.mechanics}}:** {{ui:shape.spring}}, {{ui:shape.gear}}, {{ui:shape.wormGearSet}}, la {{ui:shape.hirth}}, la {{ui:shape.pulley}}, la {{ui:shape.ropePulley}} y el {{ui:shape.bearing}}.
+- **{{ui:library.section.mechanics}}:** {{ui:shape.spring}}, {{ui:shape.gear}}, {{ui:shape.wormGearSet}}, la {{ui:shape.hirth}}, la {{ui:shape.pulley}}, la {{ui:shape.ropePulley}}, el {{ui:shape.knurl}} para empuñaduras y el {{ui:shape.bearing}}.
 - **{{ui:library.section.machineParts}}:** El {{ui:shape.stepperMotor}} es un motor NEMA 17 a tamaño real, para construir a su alrededor un soporte o una caja. El {{ui:shape.linearRail}} es un raíl MGN9 o MGN12 a tamaño real con su carro.
 - **{{ui:library.section.systems}}:** cajas y placas base de {{ui:shape.gridfinity}}, el {{ui:shape.toolInsert}}, la {{ui:shape.sbcBoard}}, un ordenador de placa única a tamaño real para construirle una caja alrededor, el {{ui:shape.fan}}, ventiladores radiales y axiales cuyos agujeros de tornillo y aberturas de aire pueden atravesar una pared, la {{ui:shape.vesaPlate75}}, la {{ui:shape.energyChain}} y la {{ui:shape.marbleTrack}} para montar circuitos.
 - **{{ui:library.section.wallSystem}}:** el {{ui:shape.skadis}}, la {{ui:shape.skadisBin}}, el {{ui:shape.skadisCup}} y el {{ui:shape.skadisBoard}}, para tableros perforados con ranuras de 5 × 15 mm en una cuadrícula de 40 mm, además de {{ui:shape.skadisRail}}, {{ui:shape.skadisRailPeg}}, {{ui:shape.skadisOpenGrid}}, {{ui:shape.skadisOpenGridSnap}}, {{ui:shape.skadisOpenGridConnector}}, {{ui:shape.skadisTClip}}, {{ui:shape.skadisTClipSeat}}, {{ui:shape.skadisJoiner}}, {{ui:shape.skadisEdgeJoiner}} y {{ui:shape.skadisSnapPeg}}, y el {{ui:shape.frenchCleat}} y {{ui:shape.shelfConnector}} para cualquier pared. Más en [Roscas y mecánica](chapter:threads-and-mechanics).
 - **{{ui:library.section.lettering}}:** {{ui:shape.text}}, también a lo largo de un arco de circunferencia o de tu propia curva, {{ui:shape.braille}}, la {{ui:shape.nameTag}}, la {{ui:shape.iconTag}} y el {{ui:shape.qrCode}}. Más en [Texto](chapter:text).
-- **{{ui:library.section.decorative}}:** {{ui:shape.star}}, {{ui:shape.heart}}, {{ui:shape.crescent}}, el {{ui:shape.knurl}} para empuñaduras, {{ui:shape.patties}}, una placa con patrón para plantillas y sellos, y el {{ui:shape.pictureFrame}}.
+- **{{ui:library.section.decorative}}:** {{ui:shape.star}}, {{ui:shape.heart}}, {{ui:shape.crescent}}, {{ui:shape.patties}}, una placa con patrón para plantillas y sellos, y el {{ui:shape.pictureFrame}}.
 - **{{ui:library.section.helpers}}:** la {{ui:shape.ruler}}, que es solo una herramienta de medida y nunca aparece en una exportación.
 - **{{ui:library.section.architecture}}:** {{ui:shape.archPart}} (en nueve estilos para ventanas, puertas, tejados y letreros), {{ui:shape.houseRoof}}, {{ui:shape.corrugatedSheet}}, {{ui:shape.windowFrame}}, {{ui:shape.cagedLadder}}, {{ui:shape.latticeTower}}, {{ui:shape.entryStairs}} y {{ui:shape.gratingPlatform}}.
 - **{{ui:library.section.bricks}}:** bloques de encaje con las espigas habituales en todos los tamaños: {{ui:brick.entry.plate}}, {{ui:brick.entry.tile}}, {{ui:brick.entry.jumper}}, {{ui:brick.entry.corner}}, {{ui:brick.entry.baseplate}}, {{ui:shape.brick}}, inclinados, {{ui:brick.entry.ridge}}, {{ui:brick.entry.round}}, {{ui:brick.entry.cone}}, {{ui:brick.entry.arch}}, {{ui:brick.entry.steps}}, {{ui:brick.entry.gutter}}, {{ui:brick.type.figure}}, {{ui:brick.type.movingFigure}}, {{ui:brick.entry.pinHole}} y bloques grandes y mini.
@@ -59,6 +59,8 @@ El {{ui:shape.polygon}} tiene el control deslizante {{ui:prop.cornerFillet}} deb
 ## Todas las formas de un vistazo
 
 Todas las formas de la biblioteca en sus secciones, cada una con su imagen y su nombre. El botón sobre la lista imprime este resumen por separado o lo guarda como PDF; en la impresión hay una línea debajo de cada forma para tus propias notas.
+
+Todas las formas con cada ajuste, su intervalo y su efecto están también en el [catálogo de formas (PDF)](https://layerling.com/downloads/layerling-shapes-es.pdf).
 
 {{shape-sheet}}
 
@@ -149,6 +151,7 @@ Todas las formas de la biblioteca en sus secciones, cada una con su imagen y su 
 | {{ui:shape.hirth}} | Un disco de acoplamiento dentado que encaja con una copia invertida de sí mismo en ángulos fijos. Cambia {{ui:prop.hirthProfile}} a {{ui:hirth.profileSaw}} para obtener un trinquete unidireccional. |
 | {{ui:shape.pulley}} | Una polea para correa dentada GT2/HTD/T5/AT5 o correa trapezoidal con valonas, cubo y taladro para eje motor o rodamiento. Elige el canal en {{ui:prop.pulleyGroove}} y añade asiento de rodamiento en {{ui:prop.pulleyBearing}}. |
 | {{ui:shape.ropePulley}} | Una roldana acanalada con garganta redonda y valonas laterales para cuerdas, cordones y cables, con opción de {{ui:prop.pulleyBearing}}. |
+| {{ui:shape.knurl}} | Un cilindro de agarre redondo con estrías rectas, cruzadas o surcos suaves redondeados para pomos y mangos de herramientas, elegido en {{ui:prop.knurlPattern}}. |
 | {{ui:shape.bearing}} | Un cojinete liso impreso de una pieza con dos anillos cautivos que gira sin soportes. Elige un ajuste en {{ui:prop.bearingPreset}} como 608 y calibra {{ui:prop.bearingClearance}} para tu impresora. |
 
 **{{ui:library.section.machineParts}}**
@@ -208,7 +211,6 @@ Todas las formas de la biblioteca en sus secciones, cada una con su imagen y su 
 | {{ui:shape.star}} | Una estrella de varias puntas para adornos, sellos y recortes. Ajusta {{ui:prop.starPoints}} y {{ui:prop.starInnerSize}} para ir de rayos afilados a una insignia gruesa. |
 | {{ui:shape.heart}} | Un corazón en 3D para regalos, colgantes e incrustaciones. {{ui:prop.heartTipFillet}} suaviza la punta inferior y {{ui:editor.tool.cookieCutter}} lo convierte en un cortapastas. |
 | {{ui:shape.crescent}} | Una luna creciente para joyería, colgantes e incrustaciones. {{ui:prop.crescentThickness}} hace el arco fino o lleno, y {{ui:prop.crescentTipFillet}} suaviza las dos puntas. |
-| {{ui:shape.knurl}} | Un cilindro de agarre redondo con estrías rectas, cruzadas o surcos suaves redondeados para pomos y mangos de herramientas, elegido en {{ui:prop.knurlPattern}}. |
 | {{ui:shape.patties}} | Una placa cubierta de agujeros o figuras en relieve repetidas (panal, rejilla, rayas, corazones) para plantillas, rejillas de ventilación y sellos. Elige {{ui:prop.pattiesPattern}} y {{ui:prop.pattiesMode}}. |
 | {{ui:shape.pictureFrame}} | Un marco imprimible con rebaje trasero, tapa posterior, pie de apoyo o colgador de pared para fotos y litofanías. |
 

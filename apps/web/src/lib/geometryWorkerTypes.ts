@@ -3,7 +3,7 @@ import type { PreparedImportedMeshDisplay } from "@/lib/importedMeshDisplay";
 import type { WorkplaneShape } from "@/types/layerling";
 
 /** What the page asks the geometry worker (workers/geometry.worker.ts) to work out. */
-export type GeometryTask = "group" | "looseHoles" | "punchFillLoose" | "verifyLoose" | "split" | "splitConnectors" | "stl" | "obj" | "step" | "stepExport" | "meshExport" | "sectionMeshes" | "estimate" | "simplify" | "simplifyForget" | "simplifyPainted" | "partColors" | "meshOffset" | "meshHollow" | "sectionShell" | "openWall" | "face" | "flexi" | "jigsaw" | "jigsawOutline" | "adapter" | "blend" | "looseBricks" | "brickRuin" | "lid" | "lidTop" | "lidRooms" | "boltSplit" | "colorSplit" | "heightBands" | "mold" | "moldCheck" | "moldCheckForget" | "clearance" | "printCheck" | "layerCheck" | "overhangFigures" | "warm";
+export type GeometryTask = "group" | "looseHoles" | "punchFillLoose" | "verifyLoose" | "split" | "splitConnectors" | "stl" | "obj" | "step" | "stepExport" | "meshExport" | "sectionMeshes" | "estimate" | "simplify" | "simplifyForget" | "simplifyPainted" | "partColors" | "meshOffset" | "meshHollow" | "sectionShell" | "openWall" | "face" | "flexi" | "jigsaw" | "jigsawOutline" | "adapter" | "blend" | "looseBricks" | "brickRuin" | "lid" | "lidTop" | "lidRooms" | "boltSplit" | "colorSplit" | "heightBands" | "mold" | "moldCheck" | "moldCheckForget" | "clearance" | "fitPiece" | "printCheck" | "layerCheck" | "overhangFigures" | "warm";
 
 export interface GeometryWorkerRequest {
   requestId: number;
@@ -52,6 +52,7 @@ export function resultMeshes(task: GeometryTask, result: unknown): Array<Importe
     const made = result as { lid?: WorkplaneShape | null; magnets?: { posts?: WorkplaneShape[] } };
     return [made.lid?.importedMesh, ...(made.magnets?.posts ?? []).map((post) => post.importedMesh)];
   }
+  if (task === "fitPiece") return ((result as { pieces?: WorkplaneShape[] | null }).pieces ?? []).map((piece) => piece.importedMesh);
   if (task === "mold") return ((result as { parts?: WorkplaneShape[] | null }).parts ?? []).map((part) => part.importedMesh);
   if (task === "stl") return [(result as WorkplaneShape).importedMesh];
   if (task === "obj" || task === "step") return ((result as { shapes?: WorkplaneShape[] }).shapes ?? []).map((shape) => shape.importedMesh);

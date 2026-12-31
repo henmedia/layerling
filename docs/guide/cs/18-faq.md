@@ -414,6 +414,12 @@ Válec má jen jeden průměr, takže každé táhlo mění obě strany zárove�
 
 Více: [Nastavení tvaru](chapter:shapes#nastaveni-tvaru)
 
+### Při otáčení kolečkem myši se mění velikost dílu. Jak tomu zabráním?
+
+Jakmile kliknete do číselného pole, kolečko myši mění jeho hodnotu, dokud je ukazatel nad polem, s [[Ctrl]] po malých krocích. Po zadání klikněte na prázdné místo a pole už nereaguje. Chcete-li velikost chránit trvale, vyberte díl a klikněte na štít nahoře v nastavení ({{ui:contextMenu.lockShape}}) nebo stiskněte [[Ctrl]]+[[Shift]]+[[L]]: díl lze dál přesouvat, otáčet a slučovat, ale velikost si zachová. Stejným kliknutím nebo zkratkou ho odemknete.
+
+Více: [Výběr](chapter:select-and-arrange#selecting)
+
 ### Proč se sloučení nezdaří, nebo proč má výsledek mezery?
 
 Buď některý díl není uzavřený, a hlášení ho jmenuje, nebo se dva díly téměř setkávají, ale ve skutečnosti se nedotýkají. Sloučení zrušte, díly přesně zarovnejte nebo trochu změňte některý rozměr či polohu a slučte znovu. Velmi husté sítě nad limitem pro řezání importovaných sítí se nespojí vůbec.
@@ -569,6 +575,12 @@ Více: [Položení na plochu](chapter:select-and-arrange#polozeni-na-plochu)
 Umístěte text tak, aby zasahoval do dílu tak hluboko, jak má být zapuštěný, a jeho horní strana byla v rovině s povrchem. Vyberte text a díl, klikněte na {{ui:editor.tool.cutOut}}, nechte {{ui:cutOut.clearance}} na 0 a klikněte na {{ui:cutOut.apply}}: díl dostane kapsu ve tvaru písmen a text v ní zůstane v rovině s povrchem jako samostatné těleso, které můžete obarvit jinak nebo vytisknout z jiného filamentu. Logo nebo jakékoli jiné plné těleso funguje stejně.
 
 Více: [Vyříznutí jednoho tělesa z druhého](chapter:solids-and-holes#cutting-one-body-out-of-another)
+
+### Existuje seznam všech tvarů a jejich nastavení?
+
+Ano. [Katalog tvarů (PDF)](https://layerling.com/downloads/layerling-shapes-cs.pdf) uvádí každý tvar z knihovny se všemi nastaveními: výchozí hodnotu, rozsah a účinek. Vytváří se znovu při každém vydání.
+
+Více: [Všechny tvary na jeden pohled](chapter:shapes#vsechny-tvary-na-jeden-pohled)
 
 ### Jak zapustím logo do dílu do zvolené hloubky?
 

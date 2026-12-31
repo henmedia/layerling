@@ -26,12 +26,12 @@ Hvad biblioteket tilbyder:
 - **{{ui:library.section.holes}}:** {{ui:shape.counterbore}} og {{ui:shape.countersink}} til skruehoveder, {{ui:shape.teardrop}} til vandrette huller og {{ui:shape.port}} til USB-, HDMI-, DisplayPort- og RJ45-stik. {{ui:threadInsert.title}} og {{ui:magnetPocket.title}} skærer deres huller direkte ind i det legeme, du har valgt; de trækkes ikke ind i tegningen. Med {{ui:shape.keyhole}} hænger en del på et søm eller en skrue i væggen.
 - **{{ui:library.section.connections}}:** {{ui:shape.thread}} (gevindstang, skrue, møtrik og gevindhul), {{ui:shape.washer}} (ISO 7089), {{ui:shape.finishingWasher}} under en undersænket skrue, {{ui:shape.turningKnob}} (stjerne-, vinge-, viser- eller riflet greb til købt bolt, møtrik, indsats eller aksel), det print-in-place {{ui:shape.hinge}}, {{ui:shape.foldingHandle}} (et bærehåndtag, der kan klappes fladt, printet i ét stykke), {{ui:shape.dovetail}} og {{ui:shape.pipeClamp}}. Mere i [Gevind og mekanik](chapter:threads-and-mechanics).
 - **{{ui:library.section.enclosure}}:** {{ui:shape.screwBoss}} til varmeindsatser og selvskærende skruer, {{ui:shape.snapFit}} med sin lås, {{ui:shape.latch}} og {{ui:shape.rib}} eller knudepladen. Mere i [Gevind og mekanik](chapter:threads-and-mechanics).
-- **{{ui:library.section.mechanics}}:** {{ui:shape.spring}}, {{ui:shape.gear}}, {{ui:shape.wormGearSet}}, {{ui:shape.hirth}}, {{ui:shape.pulley}}, {{ui:shape.ropePulley}} og {{ui:shape.bearing}}.
+- **{{ui:library.section.mechanics}}:** {{ui:shape.spring}}, {{ui:shape.gear}}, {{ui:shape.wormGearSet}}, {{ui:shape.hirth}}, {{ui:shape.pulley}}, {{ui:shape.ropePulley}}, {{ui:shape.knurl}} til greb og {{ui:shape.bearing}}.
 - **{{ui:library.section.machineParts}}:** {{ui:shape.stepperMotor}} er en NEMA 17-motor i fuld størrelse, til at bygge et beslag eller et kabinet omkring. {{ui:shape.linearRail}} er en MGN9- eller MGN12-skinne i fuld størrelse med sin vogn.
 - **{{ui:library.section.systems}}:** Gridfinity-bakke og -grundplader med {{ui:shape.gridfinity}}, {{ui:shape.toolInsert}}, {{ui:shape.sbcBoard}}, en enkortscomputer i fuld størrelse at bygge et kabinet omkring, {{ui:shape.fan}}, radial- og aksialblæsere, hvis skruehuller og luftåbninger kan nå gennem en væg, {{ui:shape.vesaPlate75}}, {{ui:shape.energyChain}} og {{ui:shape.marbleTrack}} med lige stykker, kurver og spiraler.
 - **{{ui:library.section.wallSystem}}:** {{ui:shape.skadis}}, {{ui:shape.skadisBin}}, {{ui:shape.skadisCup}} og {{ui:shape.skadisBoard}} til hulplader med slidser på 5 × 15 mm i et raster på 40 mm, plus {{ui:shape.skadisRail}}, {{ui:shape.skadisRailPeg}}, {{ui:shape.skadisOpenGrid}}, {{ui:shape.skadisOpenGridSnap}}, {{ui:shape.skadisOpenGridConnector}}, {{ui:shape.skadisTClip}}, {{ui:shape.skadisTClipSeat}}, {{ui:shape.skadisJoiner}}, {{ui:shape.skadisEdgeJoiner}} og {{ui:shape.skadisSnapPeg}} samt {{ui:shape.frenchCleat}} og {{ui:shape.shelfConnector}} til enhver væg. Mere i [Gevind og mekanik](chapter:threads-and-mechanics).
 - **{{ui:library.section.lettering}}:** {{ui:shape.text}}, også langs en cirkelbue eller din egen kurve, {{ui:shape.braille}}, {{ui:shape.nameTag}}, {{ui:shape.iconTag}} og {{ui:shape.qrCode}}. Mere i [Tekst](chapter:text).
-- **{{ui:library.section.decorative}}:** {{ui:shape.star}}, {{ui:shape.heart}}, {{ui:shape.crescent}}, {{ui:shape.knurl}} til greb, {{ui:shape.patties}}, en plade med mønster til skabeloner og stempler, og {{ui:shape.pictureFrame}}.
+- **{{ui:library.section.decorative}}:** {{ui:shape.star}}, {{ui:shape.heart}}, {{ui:shape.crescent}}, {{ui:shape.patties}}, en plade med mønster til skabeloner og stempler, og {{ui:shape.pictureFrame}}.
 - **{{ui:library.section.helpers}}:** {{ui:shape.ruler}}, som kun er et måleværktøj og aldrig vises i en eksport.
 - **{{ui:library.section.architecture}}:** {{ui:shape.archPart}} (i ni stilarter til vinduer, døre, tage og skilte), {{ui:shape.houseRoof}}, {{ui:shape.corrugatedSheet}}, {{ui:shape.windowFrame}}, {{ui:shape.cagedLadder}}, {{ui:shape.latticeTower}}, {{ui:shape.entryStairs}} og {{ui:shape.gratingPlatform}}.
 - **{{ui:library.section.bricks}}:** byggeklodser med de almindelige knopper i alle størrelser: {{ui:brick.entry.plate}}, {{ui:brick.entry.tile}}, {{ui:brick.entry.jumper}}, {{ui:brick.entry.corner}}, {{ui:brick.entry.baseplate}}, {{ui:shape.brick}}, skråklodser, {{ui:brick.entry.ridge}}, {{ui:brick.entry.round}}, {{ui:brick.entry.cone}}, {{ui:brick.entry.arch}}, {{ui:brick.entry.steps}}, {{ui:brick.entry.gutter}}, {{ui:brick.type.figure}}, {{ui:brick.type.movingFigure}}, {{ui:brick.entry.pinHole}} samt store og mini-klodser.
@@ -59,6 +59,8 @@ På {{ui:shape.pyramid}} følger {{ui:prop.length}} og {{ui:prop.width}} med, n�
 ## Alle former på én gang
 
 Alle bibliotekets former i deres sektioner, hver med billede og navn. Knappen over oversigten udskriver den for sig selv eller gemmer den som PDF; på udskriften er der en linje under hver form til dine egne noter.
+
+Alle former med hver indstilling, dens område og virkning findes også i [formkataloget (PDF)](https://layerling.com/downloads/layerling-shapes-da.pdf).
 
 {{shape-sheet}}
 
@@ -149,6 +151,7 @@ Alle bibliotekets former i deres sektioner, hver med billede og navn. Knappen ov
 | {{ui:shape.hirth}} | En fortandet koblingsskive, der låser sammen med en vendt kopi af sig selv i faste vinkler. Skift {{ui:prop.hirthProfile}} til {{ui:hirth.profileSaw}} for en envejsskralde. |
 | {{ui:shape.pulley}} | En GT2/HTD/T5/AT5-tandremsskive eller kileremsskive med flanger, nav og aksel- eller lejehul. Vælg remtype under {{ui:prop.pulleyGroove}} og tilføj et lejesæde under {{ui:prop.pulleyBearing}}. |
 | {{ui:shape.ropePulley}} | En remskive med rund rille og sideflanger til snore, reb og kabler, eventuelt med {{ui:prop.pulleyBearing}}. |
+| {{ui:shape.knurl}} | En rund grebscylinder med lige, krydsede eller bløde runde riller til knapper og værktøjsgreb, valgt under {{ui:prop.knurlPattern}}. |
 | {{ui:shape.bearing}} | Et print-på-plads glideleje af to indespærrede ringe, der drejer uden støtte. Vælg en {{ui:prop.bearingPreset}} som 608 og finjuster {{ui:prop.bearingClearance}} til din printer. |
 
 **{{ui:library.section.machineParts}}**
@@ -208,7 +211,6 @@ Alle bibliotekets former i deres sektioner, hver med billede og navn. Knappen ov
 | {{ui:shape.star}} | En mange-takket stjerne til pynt, stempler og udskæringer. Ændr {{ui:prop.starPoints}} og {{ui:prop.starInnerSize}} fra skarpe stråler til et kompakt emblem. |
 | {{ui:shape.heart}} | Et 3D-hjerte til gaver, vedhæng og indlæg. {{ui:prop.heartTipFillet}} bløder den skarpe bundspids op, og {{ui:editor.tool.cookieCutter}} gør det til en kageudstikker. |
 | {{ui:shape.crescent}} | En halvmåne til smykker, vedhæng og indlæg. {{ui:prop.crescentThickness}} gør buen tynd eller fyldig, og {{ui:prop.crescentTipFillet}} bløder de to spidser op. |
-| {{ui:shape.knurl}} | En rund grebscylinder med lige, krydsede eller bløde runde riller til knapper og værktøjsgreb, valgt under {{ui:prop.knurlPattern}}. |
 | {{ui:shape.patties}} | En plade fyldt med gentagne huller eller hævede figurer (bikage, gitter, striber, hjerter) til skabeloner, gitre og stempler. Vælg {{ui:prop.pattiesPattern}} og {{ui:prop.pattiesMode}}. |
 | {{ui:shape.pictureFrame}} | En printbar ramme med fals, bagplade, fod eller vægophæng til billeder og litofaner. |
 

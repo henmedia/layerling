@@ -414,6 +414,12 @@ Um cilindro tem um só diâmetro, por isso cada pega muda os dois lados ao mesmo
 
 Mais informações: [As definições da forma](chapter:shapes#the-shape-s-settings)
 
+### O tamanho da minha peça muda quando rodo a roda do rato. Como evito isso?
+
+Depois de clicar num campo numérico, a roda do rato altera o número enquanto o ponteiro estiver sobre o campo, com [[Ctrl]] em passos pequenos. Clique num espaço vazio depois de escrever e o campo deixa de reagir. Para proteger o tamanho de forma permanente, selecione a peça e clique no escudo no topo das definições ({{ui:contextMenu.lockShape}}) ou prima [[Ctrl]]+[[Shift]]+[[L]]: a peça ainda pode ser movida, rodada e agrupada, mas mantém o tamanho. O mesmo clique ou atalho desbloqueia-a.
+
+Mais informações: [Selecionar](chapter:select-and-arrange#selecting)
+
 ### Porque é que o agrupamento falha, ou porque é que o resultado tem falhas?
 
 Ou uma peça não está fechada, e a mensagem diz qual, ou duas peças quase se encontram sem se tocarem realmente. Desagrupa, alinha as peças com exatidão ou altera um pouco um tamanho ou uma posição, e volta a agrupar. As malhas muito densas acima do limite para cortar malhas importadas não são unidas de todo.
@@ -569,6 +575,12 @@ Mais informações: [Assentar sobre uma face](chapter:select-and-arrange#assenta
 Posiciona o texto de modo que entre na peça tão fundo quanto queres embuti-lo, com a face superior rente à superfície. Seleciona o texto e a peça, clica em {{ui:editor.tool.cutOut}}, deixa {{ui:cutOut.clearance}} em 0 e clica em {{ui:cutOut.apply}}: a peça ganha um bolso com a forma das letras, e o texto fica nele rente à superfície, como um corpo próprio a que podes dar outra cor ou que podes imprimir noutro filamento. Um logótipo ou qualquer outro sólido funciona da mesma forma.
 
 Mais informações: [Cortar um corpo noutro](chapter:solids-and-holes#cutting-one-body-out-of-another)
+
+### Há uma lista de todas as formas e respetivas definições?
+
+Sim. O [catálogo de formas (PDF)](https://layerling.com/downloads/layerling-shapes-pt-pt.pdf) lista cada forma da biblioteca com todas as definições: o valor inicial, até onde vai e o que faz. É gerado de novo em cada versão.
+
+Mais informações: [Todas as formas num relance](chapter:shapes#todas-as-formas-num-relance)
 
 ### Como rebaixo um logótipo numa peça até uma profundidade definida?
 

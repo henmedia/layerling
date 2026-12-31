@@ -414,6 +414,12 @@ Silinder mempunyai satu diameter, jadi setiap pemegang mengubah kedua-dua sisi b
 
 Lagi: [Tetapan bentuk](chapter:shapes#the-shape-s-settings)
 
+### Saiz bahagian saya berubah apabila saya memutar roda tetikus. Bagaimana saya menghalangnya?
+
+Selepas anda mengklik dalam medan nombor, roda tetikus mengubah nombornya selagi penuding berada di atas medan itu, dengan [[Ctrl]] dalam langkah kecil. Klik ruang kosong selepas menaip, dan medan itu tidak lagi bertindak balas. Untuk melindungi saiz secara kekal, pilih bahagian itu dan klik perisai di bahagian atas tetapannya ({{ui:contextMenu.lockShape}}) atau tekan [[Ctrl]]+[[Shift]]+[[L]]: bahagian itu masih boleh dialihkan, diputar dan dikumpulkan, tetapi saiznya kekal. Klik atau pintasan yang sama membuka kuncinya.
+
+Lagi: [Memilih](chapter:select-and-arrange#selecting)
+
 ### Mengapa pengumpulan gagal, atau mengapa hasilnya mempunyai celah?
 
 Sama ada satu bahagian tidak tertutup, yang dinamakan dalam mesej, atau dua bahagian hampir bertemu tanpa benar-benar bersentuhan. Nyahkumpulkan, jajarkan bahagian-bahagian itu dengan tepat atau ubah sedikit saiz atau kedudukannya, kemudian kumpulkan semula. Mesh yang sangat padat melebihi had untuk memotong mesh yang diimport tidak akan dicantumkan sama sekali.
@@ -569,6 +575,12 @@ Lagi: [Meletakkan rata pada muka](chapter:select-and-arrange#meletakkan-rata-pad
 Letakkan teks supaya ia masuk ke dalam bahagian itu sedalam yang anda mahu, dengan permukaan atasnya sama aras dengan permukaan. Pilih teks dan bahagian itu, klik {{ui:editor.tool.cutOut}}, biarkan {{ui:cutOut.clearance}} pada 0 dan klik {{ui:cutOut.apply}}: bahagian itu mendapat poket berbentuk huruf, dan teks kekal di dalamnya sama aras sebagai jasad tersendiri yang boleh anda warnakan berbeza atau cetak dengan filamen lain. Logo atau pepejal lain berfungsi dengan cara yang sama.
 
 Lagi: [Memotong satu jasad keluar daripada jasad lain](chapter:solids-and-holes#cutting-one-body-out-of-another)
+
+### Adakah senarai semua bentuk dan tetapannya?
+
+Ya. [Katalog bentuk (PDF)](https://layerling.com/downloads/layerling-shapes-ms.pdf) menyenaraikan setiap bentuk dalam pustaka dengan semua tetapan: nilai permulaan, julat dan fungsinya. Ia dibuat semula pada setiap keluaran.
+
+Lagi: [Semua bentuk sepintas lalu](chapter:shapes#semua-bentuk-sepintas-lalu)
 
 ### Bagaimanakah cara saya membenamkan logo ke dalam bahagian hingga kedalaman tertentu?
 

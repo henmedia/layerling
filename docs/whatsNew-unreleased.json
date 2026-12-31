@@ -1,6 +1,21 @@
 [
   {
     "title": {
+      "en": "Check clearance: print a fit before the parts",
+      "de": "Spiel prüfen: die Passung vorab drucken",
+      "da": "Tjek spillerum: print pasningen før delene"
+    },
+    "body": {
+      "en": "Will the peg go into the hole, and the lid onto the box? Click the pair in the list of Check clearance and then Make fit piece. Only the place where the two go into each other is cut out of both, as two small pieces beside your design. The gap is the one of your design, and the parts stay as they are.\n\nThe panel proposes a length: round pegs and dovetails stay whole, of a long lid one corner is enough. You can change it.\n\n– Loose holes now count as well when you check only a selection, also in Print check and Print analysis.\n– Bodies that are not closed are now named instead of left out without a word.",
+      "de": "Passt der Zapfen ins Loch und der Deckel auf die Box? Klicke das Paar in der Liste von „Spiel prüfen“ an und dann auf „Passprobe erstellen“. Aus beiden wird nur die Stelle herausgeschnitten, an der sie ineinandergreifen, als zwei kleine Stücke neben deinem Entwurf. Das Spiel ist das deines Entwurfs, und die Teile bleiben, wie sie sind.\n\nDas Fenster schlägt eine Länge vor: Runde Zapfen und Schwalbenschwänze bleiben ganz, von einem langen Deckel genügt eine Ecke. Du kannst sie ändern.\n\n– Lose Aussparungen zählen jetzt auch, wenn du nur eine Auswahl prüfst, ebenso bei „Druck prüfen“ und „Druckanalyse“.\n– Körper, die nicht geschlossen sind, werden jetzt genannt statt wortlos ausgelassen.",
+      "da": "Passer tappen i hullet og låget på boksen? Klik på parret på listen i Tjek spillerum og så på Lav prøvestykke. Kun det sted, hvor de to går ind i hinanden, skæres ud af begge, som to små stykker ved siden af dit design. Spillerummet er det samme som i designet, og delene ændres ikke.\n\nPanelet foreslår en længde: runde tappe og svalehaler forbliver hele, og af et langt låg er ét hjørne nok. Du kan ændre den.\n\n– Løse huller tæller nu også med, når du kun tjekker et udvalg, også i Tjek print og Printanalyse.\n– Legemer, der ikke er lukkede, bliver nu nævnt i stedet for at blive udeladt uden besked."
+    },
+    "guide": {
+      "section": "clearanceCheck"
+    }
+  },
+  {
+    "title": {
       "en": "Pulleys for HTD, T5 and AT5 belts, and bores with a keyway",
       "de": "Riemenscheiben für HTD, T5 und AT5, dazu Bohrungen mit Passfedernut",
       "da": "Remskiver til HTD, T5 og AT5 samt huller med notgang"
@@ -33,6 +48,45 @@
     "guide": {
       "chapter": "threads",
       "section": "shelfConnector"
+    }
+  },
+  {
+    "title": {
+      "en": "All shapes and settings as a PDF",
+      "de": "Alle Formen und Einstellungen als PDF",
+      "da": "Alle former og indstillinger som PDF"
+    },
+    "body": {
+      "en": "A catalogue of every shape with every setting, its range and what it does, in the language of the program. The link is at the top of the shape library.",
+      "de": "Ein Katalog aller Formen mit jeder Einstellung, ihrem Bereich und ihrer Wirkung, in der Sprache des Programms. Der Link steht oben in der Formenbibliothek.",
+      "da": "Et katalog over alle former med hver indstilling, dens område og virkning, på programmets sprog. Linket står øverst i formbiblioteket."
+    },
+    "guide": {
+      "chapter": "shapes"
+    }
+  },
+  {
+    "title": {
+      "en": "Large designs: much smaller history, faster saving",
+      "de": "Große Entwürfe: viel kleinerer Verlauf, schnelleres Speichern",
+      "da": "Store designs: meget mindre historik, hurtigere gemning"
+    },
+    "body": {
+      "en": "A long history used to store every body again at each step. Now each unchanged body is stored once: with a reported design the data fell from 46 to 3 MB, and a further save now stops clicks for under 0.1 instead of about 0.3 seconds. Such a .lyl file needs this version or newer to open.",
+      "de": "Ein langer Verlauf speicherte bisher bei jedem Schritt jeden Körper neu. Jetzt wird jeder unveränderte Körper nur einmal gespeichert: Bei einem gemeldeten Entwurf schrumpften die Daten von 46 auf 3 MB, und ein weiteres Speichern hält Klicks noch unter 0,1 statt etwa 0,3 Sekunden auf. Eine solche .lyl-Datei braucht zum Öffnen diese Version oder eine neuere.",
+      "da": "En lang historik gemte før hvert legeme igen ved hvert trin. Nu gemmes hvert uændret legeme kun én gang: Med et indrapporteret design faldt dataene fra 46 til 3 MB, og en ny gemning forsinker nu klik under 0,1 i stedet for cirka 0,3 sekunder. Sådan en .lyl-fil kræver denne version eller nyere for at kunne åbnes."
+    }
+  },
+  {
+    "title": {
+      "en": "Paint opens faster on very large meshes, and small fixes",
+      "de": "Bemalen öffnet bei sehr großen Netzen schneller, dazu kleine Korrekturen",
+      "da": "Mal åbner hurtigere på meget store net, og små rettelser"
+    },
+    "body": {
+      "en": "On a very large mesh, such as a scan, Paint now opens about twice as fast.\n\n– Check clearance: no false alarm any more after merging a box with draw latches into one body.\n– Edge tool: cancelling stops the search for the largest size at once.\n– Hollow: walls and floor stay flat when a body with a rounded edge and sharp inner edges is resized.\n– Hollow: a fillet or chamfer right after a resize no longer leaves the walls too thick.\n– Shelf connector: a tiny gap in a few T and cross pieces is closed.\n– Turned bodies: changed corner radii and text layouts show at once.\n– Settings: a pulley's starting values follow the groove you choose.",
+      "de": "Bei einem sehr großen Netz, etwa einem Scan, öffnet sich das Bemalen jetzt etwa doppelt so schnell.\n\n– Spiel prüfen: kein Fehlalarm mehr, nachdem eine Box mit Spannverschlüssen zu einem Körper vereint wurde.\n– Kantenwerkzeug: Abbrechen beendet die Suche nach der größten Größe sofort.\n– Aushöhlen: Wände und Boden bleiben glatt, wenn du einen Körper mit runder Außenkante und scharfen Innenkanten in der Größe änderst.\n– Aushöhlen: Eine Verrundung oder Fase gleich nach dem Ändern der Größe lässt die Wände nicht mehr zu dick zurück.\n– Regalverbinder: Eine winzige Lücke in einigen T- und Kreuzstücken ist geschlossen.\n– Gedrehte Körper: Geänderte Eckradien und Textanordnungen erscheinen sofort.\n– Einstellungen: Die Startwerte der Riemenscheibe richten sich nach der gewählten Rille.",
+      "da": "På et meget stort net, for eksempel en scanning, åbner Mal nu cirka dobbelt så hurtigt.\n\n– Tjek spillerum: ingen falsk alarm længere, når en kasse med spændelåse er samlet til ét legeme.\n– Kantværktøj: Annuller stopper straks søgningen efter den største størrelse.\n– Udhul: vægge og bund forbliver plane, når et legeme med en afrundet kant og skarpe indvendige kanter ændrer størrelse.\n– Udhul: en afrunding eller fas lige efter en ændring af størrelsen efterlader ikke længere for tykke vægge.\n– Hyldesamler: et lillebitte hul i nogle få T- og krydsstykker er lukket.\n– Drejede legemer: ændrede hjørneradier og tekstlayout vises med det samme.\n– Indstillinger: remskivens startværdier følger den rille, du vælger."
     }
   }
 ]

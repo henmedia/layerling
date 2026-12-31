@@ -414,6 +414,12 @@ A cylinder has one diameter, so every handle changes both sides together, whethe
 
 More: [The shape's settings](chapter:shapes#the-shape-s-settings)
 
+### The size of my part changes when I turn the mouse wheel. How do I stop that?
+
+Once you have clicked into a number field, the mouse wheel changes its number while the pointer is over the field, with [[Ctrl]] in small steps. Click on empty space after typing, and the field no longer reacts. To protect the size for good, select the part and click the shield at the top of its settings ({{ui:contextMenu.lockShape}}) or press [[Ctrl]]+[[Shift]]+[[L]]: the part can still be moved, turned and grouped, but it keeps its size. The same click or key unlocks it.
+
+More: [Selecting](chapter:select-and-arrange#selecting)
+
 ### Why does grouping fail, or why does the result have gaps?
 
 Either a part is not closed, which the message names, or two parts almost meet without really touching. Ungroup, align the parts exactly or change a size or a position a little, and group again. Very dense meshes above the limit for cutting imported meshes are not joined at all.
@@ -569,6 +575,12 @@ More: [Laying flat on a face](chapter:select-and-arrange#laying-flat-on-a-face)
 Put the text so that it reaches into the part as deep as you want it inlaid, its top level with the surface. Select the text and the part, click {{ui:editor.tool.cutOut}}, leave {{ui:cutOut.clearance}} at 0 and click {{ui:cutOut.apply}}: the part gets a pocket in the shape of the letters, and the text stays in it, flush, as a body of its own that you can give another colour or print in another filament. A logo or any other solid works the same way.
 
 More: [Cutting one body out of another](chapter:solids-and-holes#cutting-one-body-out-of-another)
+
+### Is there a list of all shapes and their settings?
+
+Yes. The [shape catalogue (PDF)](https://layerling.com/downloads/layerling-shapes.pdf) lists every shape of the library with every setting, what it starts at, how far it goes and what it does. It is made again with each release.
+
+More: [All shapes at a glance](chapter:shapes#all-shapes-at-a-glance)
 
 ### How do I recess a logo into a part to a set depth?
 

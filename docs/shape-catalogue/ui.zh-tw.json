@@ -1,0 +1,78 @@
+{
+ "on": "開",
+ "off": "關",
+ "freeText": "任意文字",
+ "typeRange": "（可輸入 {low} 至 {high}）",
+ "typeUpTo": "（最大可輸入 {high}）",
+ "typeDownTo": "（最小可輸入 {low}）",
+ "above": "大於 {value}",
+ "andMore": "{list}，另有 {count} 項",
+ "condition": "{label}：{value}",
+ "or": "或",
+ "conditions": "{outer}，{inner}",
+ "toolEntry": "用於所選實體的工具，有自己的視窗。",
+ "noteNameTag": "名字、分層和鑰匙圈在「{t:shape.nameTag}」卡片中設定；字母的設定與「{t:shape.text}」相同。",
+ "noteWormGearSet": "放置一個蝸桿和與之配合的蝸輪；兩者都有「{t:shape.gear}」的設定，包括「{t:inspector.gearType}」。",
+ "noteGridfinity": "分格、隔板及其標籤有獨立的卡片。",
+ "noteBentTube": "各段（長度和彎曲角度）有獨立的卡片。",
+ "noteArchPart": "樣式和型號在「{t:shape.archPart}」卡片中選擇，該卡片還可加入牆上的開口。",
+ "windowIconTag": "在獨立的視窗中以 SVG、PNG 或 JPG 檔案製作，然後在「{t:iconTag.title}」卡片中調整。",
+ "windowQrCode": "在獨立的視窗中由文字產生。",
+ "windowToolInsert": "在獨立的視窗中依工具的照片或圖面製作，底座可以是 Gridfinity 或普通盒子；「{t:toolInsert.edit}」可再次開啟該視窗。",
+ "boardWithCamera": "「{t:sbcBoard.board}」選擇附相機的型號",
+ "upThroughLid": "排線、排針或相機鏡頭向上穿過蓋子：{on}",
+ "title": "形狀與設定",
+ "coverTitleStart": "形狀",
+ "coverTitleEnd": "與設定",
+ "coverText": "整個形狀庫及其全部設定：初始值、可調範圍和作用。",
+ "version": "版本 {version}",
+ "shapeCount": "{count} 個形狀",
+ "sectionCount": "{count} 個分類",
+ "howToTitle": "如何閱讀本目錄",
+ "howToPage": "閱讀方法",
+ "howToLead": "本目錄列出形狀庫中每個形狀的屬性面板全部設定，名稱、範圍、選項和提示均與程式中顯示的一致。內容由程式產生，因此與版本 {version} 相符。",
+ "howTo": [
+  [
+   "範圍或選項",
+   "對數值而言，這是滑桿可調的範圍；長度單位為 mm，角度單位為度。+ 表示可以在欄位中輸入更大的值，最大到 {maximum}；如果手動輸入的限制不同，會另外標出。有些限制取決於形狀的大小，這裡列出的是從形狀庫新放置的形狀的數值。"
+  ],
+  [
+   "初始值",
+   "新形狀帶有的數值。你儲存的預設值可能改變它，針對你的印表機量測到的間隙也可能改變它。"
+  ],
+  [
+   "顯示條件",
+   "這些設定只有當另一項設定為指定值時才出現，例如某個開關處於開或關，或某個數值大於 0。"
+  ],
+  [
+   "實體或孔",
+   "每個形狀不是實體就是孔。孔會從與它群組的實體中移除材料。顏色在「{t:inspector.solid}」按鈕上選擇，每個形狀都可以設為透明。"
+  ],
+  [
+   "位置與旋轉",
+   "每個形狀都可以拖曳控制點或輸入數值來移動和旋轉。這些內容不在每個形狀下重複列出。"
+  ],
+  [
+   "專屬設定",
+   "有些形狀有自己的面板，例如名牌的各層或工具內襯的凹槽。簡單形狀還有「{t:inspector.keepShapeZone}」開關，開啟後它就成為輔助體：當另一個實體縮放或拉伸時，它覆蓋的部分保持不變。詳情請見 layerling.com 上的使用指南。"
+  ]
+ ],
+ "contents": "目錄",
+ "shapesOne": "1 個形狀",
+ "shapesMany": "{count} 個形狀",
+ "index": "名稱索引",
+ "indexPage": "索引",
+ "sectionNumber": "第 {number} 類",
+ "continued": "{name}（續）",
+ "forExample": "例如：{example}",
+ "sameAs": "設定與「{name}」相同（第 {page} 頁）。",
+ "notHere": "此處沒有：{list}。",
+ "differentHere": "此處不同：",
+ "hintAsFor": "同「{name}」，見第 {page} 頁。",
+ "shownWith": "顯示條件：{condition}",
+ "choicesInAll": "（共 {count} 個選項）",
+ "colSetting": "設定",
+ "colStart": "初始值",
+ "colValues": "範圍或選項",
+ "colHint": "作用"
+}
