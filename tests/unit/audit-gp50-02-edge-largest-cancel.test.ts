@@ -37,6 +37,13 @@ describe("audit gp50-02: edge tool largest-size search cancels cleanly on cancel
     expect(body).toContain("if (!current || current.busy || current.searchingLargest) return;");
   });
 
+  it("ignores clicks on a face while searchingLargest is active, with picking faces switched on before", () => {
+    const start = editorSource.indexOf("const pickModifierFaceEdges = useCallback(");
+    expect(start).toBeGreaterThan(0);
+    const body = editorSource.slice(start, start + 400);
+    expect(body).toContain("current.busy || current.searchingLargest || !current.facePickMode) return;");
+  });
+
   it("disables edge-selection and shape controls in EdgeModifierPanel while searchingLargest is active", () => {
     const quickStart = panelSource.indexOf('className="edge-modifier-quick-actions"');
     expect(quickStart).toBeGreaterThan(0);

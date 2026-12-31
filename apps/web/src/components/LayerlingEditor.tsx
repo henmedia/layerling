@@ -6085,7 +6085,7 @@ export function LayerlingEditor({
   }, []);
   const pickModifierFaceEdges = useCallback((faceId: number, shift: boolean, ctrl = false) => {
     const current = edgeModifierRef.current;
-    if (!current?.prepared || current.busy || !current.facePickMode) return;
+    if (!current?.prepared || current.busy || current.searchingLargest || !current.facePickMode) return;
     const result = pickFaceEdgesSelection(current.edges, current.selectedEdgeIds, faceId, current.sharpAngle, current.tangentChain, shift || ctrl);
     if (result.matchedCount === 0) {
       const msg = t("edge.noFaceEdgesAtThreshold");
