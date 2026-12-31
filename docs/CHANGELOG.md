@@ -6,6 +6,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+- **Check clearance: a fit piece, to print a fit before the parts (Discussion #3128; PR #3187 by @yoerin):** Click a pair in the list of **Check clearance**, then **Make fit piece**. Only the place where the two go into each other is cut out of both, as two small pieces beside the design, with the design's own gap between them. The panel proposes the length, and **Length of the fit** changes it: a peg or the section of a dovetail is kept whole, of a long fit one end or corner of about 20 mm is proposed. A lid is cut as it closes its box, wherever it lies, and its piece lies as the lid prints. One Undo takes both pieces away. Screw lids, lids that do not go straight down, loose parts of one object and bodies that are not closed have none, and the panel says why. The check itself now cuts visible loose holes out of a checked selection too, and names bodies that are not closed. AI bridge: `layerling_fit_piece`, and `notClosed` in `layerling_check_clearance`.
+
 - **Shape library: the knurl stands under Mechanics & moving parts (Discussion #3266, nv1954-design):** It is a grip for knobs and tool handles and stood among the decorative outlines. The guide lists it there too. The start page and the README now name bearings among the mechanical shapes.
 
 - **A Discord server for the German community:** With the program in German, the footer now links it beside the forum, and a note on the start page tells about it. The server is run by a user, not by the layerling project.

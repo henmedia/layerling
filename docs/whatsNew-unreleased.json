@@ -1,6 +1,21 @@
 [
   {
     "title": {
+      "en": "Check clearance: print a fit before the parts",
+      "de": "Spiel prüfen: die Passung vorab drucken",
+      "da": "Tjek spillerum: print pasningen før delene"
+    },
+    "body": {
+      "en": "Will the peg go into the hole, and the lid onto the box? Click the pair in the list of Check clearance and then Make fit piece. Only the place where the two go into each other is cut out of both, as two small pieces beside your design. The gap is the one of your design, and the parts stay as they are.\n\nThe panel proposes a length: round pegs and dovetails stay whole, of a long lid one corner is enough. You can change it.\n\n– Loose holes now count as well when you check only a selection.\n– Bodies that are not closed are now named instead of left out without a word.",
+      "de": "Passt der Zapfen ins Loch und der Deckel auf die Box? Klicke das Paar in der Liste von „Spiel prüfen“ an und dann auf „Passprobe erstellen“. Aus beiden wird nur die Stelle herausgeschnitten, an der sie ineinandergreifen, als zwei kleine Stücke neben deinem Entwurf. Das Spiel ist das deines Entwurfs, und die Teile bleiben, wie sie sind.\n\nDas Fenster schlägt eine Länge vor: Runde Zapfen und Schwalbenschwänze bleiben ganz, von einem langen Deckel genügt eine Ecke. Du kannst sie ändern.\n\n– Lose Aussparungen zählen jetzt auch, wenn du nur eine Auswahl prüfst.\n– Körper, die nicht geschlossen sind, werden jetzt genannt statt wortlos ausgelassen.",
+      "da": "Passer tappen i hullet og låget på boksen? Klik på parret på listen i Tjek spillerum og så på Lav prøvestykke. Kun det sted, hvor de to går ind i hinanden, skæres ud af begge, som to små stykker ved siden af dit design. Spillerummet er det samme som i designet, og delene ændres ikke.\n\nPanelet foreslår en længde: runde tappe og svalehaler forbliver hele, og af et langt låg er ét hjørne nok. Du kan ændre den.\n\n– Løse huller tæller nu også med, når du kun tjekker et udvalg.\n– Legemer, der ikke er lukkede, bliver nu nævnt i stedet for at blive udeladt uden besked."
+    },
+    "guide": {
+      "section": "clearanceCheck"
+    }
+  },
+  {
+    "title": {
       "en": "Pulleys for HTD, T5 and AT5 belts, and bores with a keyway",
       "de": "Riemenscheiben für HTD, T5 und AT5, dazu Bohrungen mit Passfedernut",
       "da": "Remskiver til HTD, T5 og AT5 samt huller med notgang"
