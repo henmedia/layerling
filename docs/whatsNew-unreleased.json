@@ -152,6 +152,26 @@
   },
   {
     "topic": {
+      "en": "New shapes and threads",
+      "de": "Neue Formen und Gewinde",
+      "da": "Nye former og gevind"
+    },
+    "title": {
+      "en": "Open frame: a square tube with an even wall",
+      "de": "Offener Rahmen: Vierkantrohr mit gleichmäßiger Wand",
+      "da": "Åben ramme: firkantrør med jævn væg"
+    },
+    "body": {
+      "en": "A Rounded Box as an open frame with Opening Z at 0 is a square tube. With Even wall, its wall can now be thinner than the corner fillet and is as thick at the rounded corners as along the sides. Pull one side longer and the wall stays as it is.\n\nNew frames have it from the start. Your saved designs keep their look until you switch it on.",
+      "de": "Ein Abgerundeter Quader wird als offener Rahmen mit Öffnung Z auf 0 zum Vierkantrohr. Mit Gleichmäßige Wand darf seine Wand jetzt dünner sein als die Eckenrundung und ist an den runden Ecken so dick wie an den Seiten. Ziehst du eine Seite länger, bleibt die Wand, wie sie ist.\n\nNeue Rahmen haben das von Anfang an. Deine gespeicherten Entwürfe behalten ihr Aussehen, bis du es einschaltest.",
+      "da": "En Rundet kasse som åben ramme med Åbning Z på 0 er et firkantrør. Med Jævn væg kan væggen nu være tyndere end hjørnerundingen, og den er lige så tyk ved de runde hjørner som langs siderne. Trækker du en side længere, bliver væggen, som den er.\n\nNye rammer har det fra starten. Dine gemte designs beholder deres udseende, indtil du slår det til."
+    },
+    "guide": {
+      "chapter": "shapes"
+    }
+  },
+  {
+    "topic": {
       "en": "Boxes and lids",
       "de": "Kisten und Deckel",
       "da": "Kasser og låg"
@@ -168,6 +188,26 @@
     },
     "guide": {
       "section": "lid"
+    }
+  },
+  {
+    "topic": {
+      "en": "Colours",
+      "de": "Farben",
+      "da": "Farver"
+    },
+    "title": {
+      "en": "Paint: see the area before you click",
+      "de": "Bemalen: die Fläche sehen, bevor du klickst",
+      "da": "Mal: se området, før du klikker"
+    },
+    "body": {
+      "en": "With Fill, the area under the pointer now lights up in your colour before you click. Ctrl and the mouse wheel make the angle larger or smaller while you look, so you see at once where the fill stops.\n\nPick up a colour takes a colour off any body in the view. Replace a colour everywhere turns one colour into another on everything you are painting, in one step.",
+      "de": "Beim Füllen leuchtet die Fläche unter dem Mauszeiger jetzt in deiner Farbe auf, bevor du klickst. Strg und das Mausrad machen den Winkel dabei größer oder kleiner, so siehst du sofort, wo die Füllung anhält.\n\nFarbe aufnehmen holt eine Farbe von einem beliebigen Körper in der Ansicht. Eine Farbe überall ersetzen tauscht eine Farbe auf allem, was du gerade bemalst, in einem Schritt.",
+      "da": "Når du fylder, lyser området under markøren nu op i din farve, før du klikker. Ctrl og musehjulet gør vinklen større eller mindre imens, så du straks ser, hvor fyldningen stopper.\n\nHent farve tager en farve fra en vilkårlig figur i visningen. Erstat en farve overalt skifter én farve ud på alt det, du maler, i ét trin."
+    },
+    "guide": {
+      "section": "paint"
     }
   },
   {
