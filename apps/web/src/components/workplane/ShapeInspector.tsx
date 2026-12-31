@@ -5322,7 +5322,7 @@ function getShapePropertiesWithAppLimits(
     if (!is3d && plan.baseScrewsEnabled && plan.omittedBaseScrews.length > 0) {
       const anyArmShort = plan.omittedBaseScrews.some((o) => o.armTooShort);
       const boardThin = plan.omittedBaseScrews.filter((o) => o.boardTooThin);
-      const minArm = lenText(plan.omittedBaseScrews[0].minArmLength, 2);
+      const minArm = lenText(Math.max(...plan.omittedBaseScrews.filter((o) => o.armTooShort).map((o) => o.minArmLength), 0), 2);
       const minBoard = lenText(plan.omittedBaseScrews[0].minBoardThickness, 2);
       if (anyArmShort && boardThin.length > 0) {
         baseScrewHint = t("shelfConnector.baseScrewOmittedBoth", { minArm, minBoard });

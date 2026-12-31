@@ -632,7 +632,6 @@ export function shelfConnectorPlan(fields: ShelfConnectorFields = {}): ShelfConn
   const sideScrews: ShelfConnectorSideScrew[] = [];
   const omittedSideScrews: ShelfConnectorSideScrewOmission[] = [];
 
-  const minArmForBase = ceil2(baseScrewEffectiveHead + 2 * SHELF_CONNECTOR_SCREW_EDGE_MARGIN);
   const minBoardForBase = ceil2(
     Math.max(
       screwHole + SHELF_CONNECTOR_BASE_SCREW_BOARD_MARGIN,
@@ -648,6 +647,9 @@ export function shelfConnectorPlan(fields: ShelfConnectorFields = {}): ShelfConn
 
     // Base screw position: on channel axis, in the middle of the arm length.
     if (baseScrewsEnabled) {
+      // Inside, the head on this arm's floor may be narrower than the typed one, and then needs less arm.
+      const floorHead = countersinkInside ? round4(screwHole + 2 * insideBaseDepth(arm)) : baseScrewEffectiveHead;
+      const minArmForBase = ceil2(floorHead + 2 * SHELF_CONNECTOR_SCREW_EDGE_MARGIN);
       const armTooShort = armLength + 1e-6 < minArmForBase;
       const boardTooThin = board + 1e-6 < minBoardForBase;
       if (armTooShort || boardTooThin) {
@@ -680,7 +682,7 @@ export function shelfConnectorPlan(fields: ShelfConnectorFields = {}): ShelfConn
           z: bz,
           holeDiameter: screwHole,
           // Inside, the head lies on the channel floor and has to stay between its walls.
-          effectiveHead: countersinkInside ? round4(screwHole + 2 * insideBaseDepth(arm)) : baseScrewEffectiveHead,
+          effectiveHead: floorHead,
           countersinkDepth: countersinkInside ? insideBaseDepth(arm) : baseScrewCountersinkDepth,
         });
       }
