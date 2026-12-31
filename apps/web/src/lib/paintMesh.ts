@@ -38,6 +38,7 @@ import { isKeepShapeZone } from "@/lib/keepShapeZone";
 import { paintSmoothLines, smoothPaintBorders, type FaceNeighbours, type PaintSmoothLines, type PaintSmoothOptions, type PaintSmoothResult } from "@/lib/paintSmooth";
 import { paintFaceRuns } from "@/lib/slicerPaint";
 import { customFontRevision, fontChangeCount, textFontsLoaded } from "@/lib/textFonts";
+import { drawnMeshVolume, sameVolume } from "@/lib/touchingShells";
 import type { WorkplaneShape } from "@/types/layerling";
 
 export { closeSeams, meshIsClosed, PAINT_WELD } from "@/lib/meshSeams";
@@ -1400,6 +1401,15 @@ function cutAlong(runtime: ManifoldToplevel, mesh: WorkMesh, volume: Manifold): 
   }
 }
 
+/** A mesh of flat lists of corners and faces with a list for each. */
+export function meshOfFlat(name: string, { positions, faces }: { positions: readonly number[]; faces: readonly number[] }): MeshData {
+  return {
+    name,
+    vertices: Array.from({ length: positions.length / 3 }, (_, at): Vec3 => [positions[at * 3], positions[at * 3 + 1], positions[at * 3 + 2]]),
+    faces: Array.from({ length: faces.length / 3 }, (_, at): [number, number, number] => [faces[at * 3], faces[at * 3 + 1], faces[at * 3 + 2]]),
+  };
+}
+
 /** The faces a lasso's eye saw: turned towards it, with nothing of the body between them and it. */
 function seenFaces(mesh: WorkMesh, normals: Float64Array, candidates: Uint8Array, eye: THREE.Vector3 | null, look: THREE.Vector3) {
   // A lasso that missed the body: nothing to look for, so no tree over the whole mesh is built.
@@ -2292,8 +2302,19 @@ export function clearPaintedMeshCache() {
   sightBodyFaces = 0;
 }
 
-/** The export meshes paintedWorldMesh made, with the colours of their faces, while they are in use. */
+/** The export meshes whose colours are known face by face, with those, while they are in use: what paintedWorldMesh made, and what a cut left of it. */
 const paintedExportColors = new WeakMap<MeshData, string[]>();
+
+/** Notes the colour of every face of an export mesh, for paintedExportFaceColors to give out. */
+export function rememberExportFaceColors(mesh: MeshData, colors: string[]) {
+  paintedExportColors.set(mesh, colors);
+}
+
+/** The colours an export mesh was noted with, or null. */
+export function knownExportFaceColors(mesh: MeshData): string[] | null {
+  const colors = paintedExportColors.get(mesh);
+  return colors && colors.length === mesh.faces.length ? colors : null;
+}
 
 /**
  * A painted body as it is exported: its mesh in the world, cut along its strokes, and the colour of every
@@ -2379,7 +2400,8 @@ export function cutMeshAlongPaint(runtime: ManifoldToplevel, mesh: MeshData, sha
     faces: turn(cutMesh.faces),
   });
   const whole = cut(local);
-  if (whole) return placedBack(whole);
+  // Of parts that lie in each other the kernel can lose some on the way: a file had 1 % less of such a group.
+  if (whole && sameVolume(drawnMeshVolume(whole), drawnMeshVolume(local))) return placedBack(whole);
   // A group of parts laid side by side is no closed mesh as a whole (where two parts touch, faces lie on each other):
   // the faces of the painted part's own (each a hair inside it) are cut on their own, the rest stays as it is.
   const own = facesInsideBody(local, paintBaseMesh(shape));
@@ -2456,14 +2478,16 @@ const WALL_LEAN = 0.045;
  * middle, if the face lies on it, else the body's own colour.
  */
 export function paintedExportFaceColors(mesh: MeshData, shape: WorkplaneShape | undefined): string[] | null {
-  const own = paintedExportColors.get(mesh);
-  if (own && own.length === mesh.faces.length) return own;
-  if (!shape) return null;
+  return knownExportFaceColors(mesh) ?? (shape ? paintOfExportFaces(mesh, shape)?.map((color) => color ?? shape.color) ?? null : null);
+}
+
+/** The colours a painted body has where each face of an export mesh made of it lies, undefined for one that lies on none of its faces; null for a body without paint. */
+export function paintOfExportFaces(mesh: MeshData, shape: WorkplaneShape): (string | undefined)[] | null {
   const painted = paintedWorldMesh(shape);
   if (!painted) return null;
   const tree = paintedFaceTree(painted.mesh);
   try {
-    return colorsOfFacesBelow(mesh, painted.mesh, painted.faceColors, tree.bvh).map((color) => color ?? shape.color);
+    return colorsOfFacesBelow(mesh, painted.mesh, painted.faceColors, tree.bvh);
   } finally {
     tree.dispose();
   }
@@ -2474,6 +2498,22 @@ export function facesBelow(mesh: MeshData, painted: MeshData): (number | undefin
   const tree = paintedFaceTree(painted);
   try {
     return colorsOfFacesBelow(mesh, painted, painted.faces.map((_, face) => face), tree.bvh);
+  } finally {
+    tree.dispose();
+  }
+}
+
+/**
+ * A closed mesh divided along the borders of the colours of `painted`, which lies on it, with the colour of each face,
+ * null for one that lies on none of it, and the face of `mesh` it is a part of (`source`). Null where none runs through a
+ * face, or it would not close again or take too long.
+ */
+export function meshDividedAlongColors(runtime: ManifoldToplevel, mesh: MeshData, painted: MeshData, colors: readonly string[]): { mesh: MeshData; colors: (string | null)[]; source: number[] } | null {
+  const tree = paintedFaceTree(painted);
+  try {
+    const below = colorsOfFacesBelow(mesh, painted, painted.faces.map((_, face) => face), tree.bvh);
+    const cut = cutAlongFacePaint(runtime, mesh, painted, colors, below, tree.bvh, () => PAINT_TRANSFER_REACH);
+    return cut && cut !== "tooLong" ? { mesh: meshOfFlat(mesh.name, cut), colors: cut.colors, source: cut.source } : null;
   } finally {
     tree.dispose();
   }
