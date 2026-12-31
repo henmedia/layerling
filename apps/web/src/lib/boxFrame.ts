@@ -40,22 +40,31 @@ export function boxFrameHeightFollowerPatch(shape: WorkplaneShape, height: numbe
  * The openings of a tube with an even wall (Discussion #3240) after its footprint is stretched by `scaleX` and
  * `scaleZ`, or null for any other frame, whose openings stretch with the sides. Both walls grow by one factor, or one
  * side pulled longer would leave them uneven: by the whole of a stretch that keeps the proportions, by none of a pull
- * on one side alone, and in between by what the two have in common. A side left too narrow for its two walls stretches
- * its opening instead.
+ * on one side alone, and in between by what the two have in common. A side too narrow for its two walls keeps the
+ * smallest opening and walls as thick as that leaves; the panel's sizes stop before (boxFrameEvenLeastSize).
  */
 export function boxFrameEvenFootprintPatch(shape: WorkplaneShape, scaleX: number, scaleZ: number): Partial<WorkplaneShape> | null {
   if (!shape.boxFrameEven) return null;
   const frame = shapeBoxFrame(shape);
   if (!frame?.radii || !boxFrameHasEvenWall(shape)) return null;
   const common = Math.min(Math.max(1, Math.min(scaleX, scaleZ)), Math.max(scaleX, scaleZ));
-  const opening = (size: number, open: number, scale: number) => {
-    const kept = size * scale - (size - open) * common;
-    return kept > MIN_BOX_FRAME_BAR ? kept : open * scale;
-  };
+  const opening = (size: number, open: number, scale: number) => Math.max(MIN_EVEN_OPENING, size * scale - (size - open) * common);
   return {
     ...(shape.boxFrameX ? { boxFrameX: opening(shapeWidth(shape), frame.x, scaleX) } : {}),
     ...(shape.boxFrameY ? { boxFrameY: opening(shapeDepth(shape), frame.y, scaleZ) } : {}),
   };
+}
+
+/**
+ * The narrowest a side of a tube with an even wall gets in the panel: its two walls and the smallest opening between
+ * them, so a slider run down and up again, or a size typed too small, does not lose the wall. 0 for any other frame,
+ * and for an opening never set, whose bars are kept anyway.
+ */
+export function boxFrameEvenLeastSize(shape: WorkplaneShape, side: "width" | "depth") {
+  if (!shape.boxFrameEven || !(side === "width" ? shape.boxFrameX : shape.boxFrameY)) return 0;
+  const frame = shapeBoxFrame(shape);
+  if (!frame?.radii || !boxFrameHasEvenWall(shape)) return 0;
+  return (side === "width" ? shapeWidth(shape) - frame.x : shapeDepth(shape) - frame.y) + MIN_EVEN_OPENING;
 }
 
 /** The bars a box gets when it is first made a frame. */
@@ -63,6 +72,8 @@ export const DEFAULT_BOX_FRAME_BAR = 2;
 /** The thinnest bar the frame leaves; an opening starts at 0 (no cut that way). */
 const MIN_BOX_FRAME_BAR = 0.1;
 const MIN_BOX_FRAME_OPENING = 0;
+/** The smallest opening resizing a tube with an even wall leaves: 0 would make it solid. */
+const MIN_EVEN_OPENING = 0.1;
 
 /** The rounding of a Rounded box's four upright corners, or undefined where there is none. */
 export function shapeBoxFrameRadii(shape: WorkplaneShape): [number, number, number, number] | undefined {
@@ -138,9 +149,20 @@ export function boxFrameHasEvenWall(shape: WorkplaneShape) {
     && normalizeBoxFrameOpening(shape.boxFrameY, shapeDepth(shape), ends) > 0;
 }
 
-/** The rounding an opening keeps clear of: across (x and y) the corners, top and bottom, with an even wall only the top and bottom; up (z) the top and bottom. */
+/**
+ * The rounding an opening set in the panel keeps clear of: across (x and y) the corners, top and bottom, with an even
+ * wall only the top and bottom; up (z) the top and bottom. An opening still at 0 has the limit it gets once it is
+ * there, or it could not be brought back.
+ */
 export function boxFrameOpeningRadius(shape: WorkplaneShape, id: "boxFrameX" | "boxFrameY" | "boxFrameZ") {
-  return id === "boxFrameZ" || boxFrameHasEvenWall(shape) ? boxFrameEndRadius(shape) : boxFrameRadius(shape);
+  const even = Boolean(shape.boxFrameEven) && normalizeBoxFrameOpening(shape.boxFrameZ, shape.height, boxFrameEndRadius(shape)) === 0;
+  return id === "boxFrameZ" || even ? boxFrameEndRadius(shape) : boxFrameRadius(shape);
+}
+
+/** Whether the even wall does something on this frame, switched on or not: rounded corners and no opening up. */
+export function boxFrameTakesEvenWall(shape: WorkplaneShape) {
+  return Boolean(shape.boxFrame) && shapeTakesBoxFrame(shape) && Boolean(shapeBoxFrameRadii(shape))
+    && normalizeBoxFrameOpening(shape.boxFrameZ, shape.height, boxFrameEndRadius(shape)) === 0;
 }
 
 /**
@@ -157,7 +179,7 @@ export function boxFrameEvenInnerRadii(shape: WorkplaneShape, frame: Pick<BoxFra
 /** The opening the box is built with, or null while it is a solid box. */
 export function shapeBoxFrame(shape: WorkplaneShape): BoxFrame | null {
   if (!shape.boxFrame || !shapeTakesBoxFrame(shape)) return null;
-  const radius = boxFrameOpeningRadius(shape, "boxFrameX");
+  const radius = boxFrameHasEvenWall(shape) ? boxFrameEndRadius(shape) : boxFrameRadius(shape);
   const radii = shapeBoxFrameRadii(shape);
   const frame: BoxFrame = {
     x: normalizeBoxFrameOpening(shape.boxFrameX, shapeWidth(shape), radius),

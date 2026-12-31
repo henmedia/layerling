@@ -5,6 +5,7 @@ import { getShapeProperties } from "@/components/workplane/ShapeInspector";
 import { boxFrameOpeningRadius, createBoxFrameGeometry, maxBoxFrameOpening, shapeBoxFrame } from "@/lib/boxFrame";
 import { createBoxFrameWithEndsGeometry } from "@/lib/boxFrameEnds";
 import { rememberManifoldRuntime } from "@/lib/manifoldHandle";
+import { mcpFootprintSizePatch } from "@/lib/mcpShapeSettings";
 import { footprintFollowerPatch, scaleShapesByPercent } from "@/lib/scaleByPercent";
 import { DEFAULT_WORKPLANE_WORKSPACE } from "@/lib/workplaneSettings";
 import type { WorkplaneShape } from "@/types/layerling";
@@ -171,8 +172,9 @@ describe("even wall of a square tube", () => {
     for (const other of [tube({ boxFrameEven: undefined }), tube({ boxFrameZ: 12 }), tube({ cornerFillet: 0 }), tube({ kind: "box" })]) {
       expect(footprintFollowerPatch(other, 1.3, 1)).toMatchObject({ boxFrameX: 54 * 1.3, boxFrameY: 54 });
     }
-    // A side too narrow for its two walls keeps an opening.
-    expect(footprintFollowerPatch(tube(), 0.05, 1).boxFrameX).toBeCloseTo(2.7);
+    // A side too narrow for its two walls keeps the smallest opening, without a jump on the way there.
+    expect(footprintFollowerPatch(tube(), 6.2 / 60, 1).boxFrameX).toBeCloseTo(0.2);
+    expect(footprintFollowerPatch(tube(), 6.05 / 60, 1).boxFrameX).toBeCloseTo(0.1);
   });
 
   it("keeps the wall when the tube is scaled", () => {
@@ -193,10 +195,56 @@ describe("even wall in the properties", () => {
   it("shows the switch only where it does something", () => {
     expect(ids(tube())).toContain("boxFrameEven");
     expect(ids(tube({ boxFrameEven: undefined }))).toContain("boxFrameEven");
-    for (const extra of [{ boxFrameZ: 12 }, { cornerFillet: 0 }, { boxFrameX: 0 }, { boxFrame: undefined }] as Array<Partial<WorkplaneShape>>) {
+    for (const extra of [{ boxFrameZ: 12 }, { cornerFillet: 0 }, { boxFrame: undefined }] as Array<Partial<WorkplaneShape>>) {
       expect(ids(tube(extra)), JSON.stringify(extra)).not.toContain("boxFrameEven");
     }
     expect(ids(tube({ kind: "box" }))).not.toContain("boxFrameEven");
+  });
+
+  it("can be switched on again where the corners alone leave no opening (review)", () => {
+    for (const extra of [{ cornerFillet: 30 }, { width: 100, depth: 24, cornerFillet: 12, boxFrameX: 94, boxFrameY: 18 }] as Array<Partial<WorkplaneShape>>) {
+      const off = tube({ ...extra, boxFrameEven: false });
+      expect(Math.min(shapeBoxFrame(off)!.x, shapeBoxFrame(off)!.y)).toBe(0);
+      const changes: Array<Partial<WorkplaneShape>> = [];
+      (rows(off, changes).find((row) => row.id === "boxFrameEven") as { onChange: (value: boolean) => void }).onChange(true);
+      const on = shapeBoxFrame({ ...off, ...changes[0] })!;
+      expect(Math.min(on.x, on.y)).toBeGreaterThan(0);
+    }
+  });
+
+  it("takes an opening back from 0 at once (review)", () => {
+    for (const cornerFillet of [10, 30]) {
+      for (const id of ["boxFrameX", "boxFrameY"] as const) {
+        const changes: Array<Partial<WorkplaneShape>> = [];
+        const row = rows(tube({ cornerFillet, [id]: 0 }), changes).find((entry) => entry.id === id) as { max: number; onChange: (value: number) => void };
+        expect(row.max).toBeCloseTo(59.8);
+        row.onChange(54);
+        expect(changes[0][id]).toBe(54);
+      }
+    }
+  });
+
+  it("does not let a size typed or slid too small lose the wall (review)", () => {
+    for (const [id, field] of [["width", "width"], ["length", "depth"]] as const) {
+      const row = rows(tube()).find((entry) => entry.id === id) as { min: number };
+      expect(row.min).toBeCloseTo(6.1);
+      const narrow = { ...tube(), ...(field === "width" ? { width: row.min, ...footprintFollowerPatch(tube(), row.min / 60, 1) } : { depth: row.min, ...footprintFollowerPatch(tube(), 1, row.min / 60) }) };
+      const back = { ...narrow, [field]: 60, ...(field === "width" ? footprintFollowerPatch(narrow, 60 / row.min, 1) : footprintFollowerPatch(narrow, 1, 60 / row.min)) };
+      expect(back.boxFrameX).toBeCloseTo(54);
+      expect(back.boxFrameY).toBeCloseTo(54);
+    }
+    expect(rows(tube({ boxFrameEven: undefined })).find((entry) => entry.id === "width")).toMatchObject({ min: 0.01 });
+  });
+
+  it("keeps the wall even when one MCP call makes the tube and resizes it (review)", () => {
+    const made = { width: 80, boxFrameEven: true, boxFrameZ: 0 };
+    expect(mcpFootprintSizePatch(tube({ boxFrameEven: undefined, boxFrameZ: 12 }), made, made).boxFrameX).toBeCloseTo(74);
+    const rounded = { width: 80, cornerFillet: 10 };
+    expect(mcpFootprintSizePatch(tube({ cornerFillet: 0 }), rounded, rounded).boxFrameX).toBeCloseTo(74);
+    const off = { width: 80, boxFrameEven: false };
+    expect(mcpFootprintSizePatch(tube(), off, off).boxFrameX).toBeCloseTo(72);
+    const own = { width: 80, boxFrameX: 60 };
+    expect(mcpFootprintSizePatch(tube(), own, own)).not.toHaveProperty("boxFrameX");
   });
 
   it("switches it on for a frame made now and remembers one switched off", () => {

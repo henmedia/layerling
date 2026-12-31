@@ -594,7 +594,11 @@ export function mcpFootprintSizePatch(target: WorkplaneShape, patch: Partial<Wor
   const scaleX = oldWidth > 1e-9 ? nextWidth / oldWidth : 1;
   const scaleZ = oldDepth > 1e-9 ? nextDepth / oldDepth : 1;
   if (Math.abs(scaleX - 1) < 1e-9 && Math.abs(scaleZ - 1) < 1e-9) return own(heightFollow);
-  const out: Partial<WorkplaneShape> = { ...footprintFollowerPatch(target, scaleX, scaleZ), ...heightFollow };
+  // The even wall of a square tube is kept by the frame this call makes, not by the one before it.
+  const framed = target.boxFrameEven || patch.boxFrameEven
+    ? { ...target, ...Object.fromEntries(Object.entries(patch).filter(([key]) => key.startsWith("boxFrame") || key.startsWith("cornerFillet") || key === "topBottomFillet" || key === "bottomFillet" || key === "roundedBoxQuality")) }
+    : target;
+  const out: Partial<WorkplaneShape> = { ...footprintFollowerPatch(framed, scaleX, scaleZ), ...heightFollow };
   // A round body's width is its diameter and canonicalizeShape sets its depth from it: a depth given alone would be
   // undone there while its taper and lean had already grown, so the width comes along.
   if (round && patch.width === undefined) {
