@@ -1568,6 +1568,7 @@ export const MESSAGES_EN = {
   "fitPiece.no.flat": "the two only lie against or beside each other, neither goes into the other",
   "fitPiece.no.screw": "screw lids are not possible yet",
   "fitPiece.no.latch": "a draw latch prints in place on its box",
+  "fitPiece.no.short": "this length holds too little of the fit, take a longer one",
   "fitPiece.no.open": "one of the two is not a closed body",
   "clearance.lid.tight": "closed: only {gap} at the side, it may not go on",
   "clearance.hint": "Measured on the triangle mesh: round parts can be off by a few hundredths. Pairs further apart than {search} are not listed.",

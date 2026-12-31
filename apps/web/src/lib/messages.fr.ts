@@ -1560,6 +1560,7 @@ export const MESSAGES_FR: Partial<Record<MessageKey | PluralMessageKey, string>>
   "fitPiece.no.flat": "les deux sont seulement l'un contre l'autre ou côte à côte, aucun n'entre dans l'autre",
   "fitPiece.no.screw": "les couvercles à vis ne sont pas encore possibles",
   "fitPiece.no.latch": "une grenouillère s'imprime en place sur sa boîte",
+  "fitPiece.no.short": "cette longueur contient trop peu de l'ajustement, prenez-en une plus grande",
   "fitPiece.no.open": "l'un des deux n'est pas un corps fermé",
   "clearance.lid.tight": "fermé : seulement {gap} sur le côté, il risque de ne pas se mettre en place",
   "clearance.hint": "Mesuré sur le maillage de triangles : les parties rondes peuvent différer de quelques centièmes. Les paires éloignées de plus de {search} ne sont pas listées.",

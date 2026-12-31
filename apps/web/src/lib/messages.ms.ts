@@ -1556,6 +1556,7 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "fitPiece.no.flat": "kedua-duanya hanya bersentuhan atau bersebelahan, tiada yang masuk ke dalam yang lain",
   "fitPiece.no.screw": "penutup berskru belum boleh lagi",
   "fitPiece.no.latch": "selak tarik dicetak terus di tempatnya pada kotak",
+  "fitPiece.no.short": "panjang ini memuatkan terlalu sedikit daripada padanan, pilih yang lebih panjang",
   "fitPiece.no.open": "salah satu daripadanya bukan jasad tertutup",
   "clearance.lid.tight": "tertutup: hanya {gap} di sisi, mungkin tidak dapat masuk",
   "clearance.hint": "Diukur pada jejaring segi tiga: bahagian bulat mungkin tersasar beberapa perseratus. Pasangan yang lebih jauh daripada {search} tidak disenaraikan.",

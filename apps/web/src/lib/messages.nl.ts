@@ -1567,6 +1567,7 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "fitPiece.no.flat": "de twee liggen alleen tegen of naast elkaar, geen van beide gaat in de ander",
   "fitPiece.no.screw": "schroefdeksels kunnen nog niet",
   "fitPiece.no.latch": "een spansluiting wordt op zijn plek aan de doos geprint",
+  "fitPiece.no.short": "in deze lengte zit te weinig van de passing, neem een grotere",
   "fitPiece.no.open": "een van de twee is geen dicht lichaam",
   "clearance.lid.tight": "gesloten: maar {gap} opzij, gaat er misschien niet op",
   "clearance.hint": "Gemeten op het driehoeksnet: ronde delen kunnen enkele honderdsten afwijken. Paren die verder dan {search} uit elkaar liggen, staan niet in de lijst.",

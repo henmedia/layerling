@@ -1556,6 +1556,7 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "fitPiece.no.flat": "nämä kaksi ovat vain vastakkain tai vierekkäin, kumpikaan ei mene toiseen",
   "fitPiece.no.screw": "kierrekannet eivät vielä onnistu",
   "fitPiece.no.latch": "jännityssalpa tulostuu paikalleen laatikkoon",
+  "fitPiece.no.short": "tähän pituuteen mahtuu liian vähän sovituksesta, valitse suurempi",
   "fitPiece.no.open": "toinen näistä ei ole suljettu kappale",
   "clearance.lid.tight": "suljettuna: vain {gap} sivulla, ei ehkä mene paikalleen",
   "clearance.hint": "Mitattu kolmioverkosta: pyöreät osat voivat poiketa muutaman sadasosan. Pareja, jotka ovat kauempana toisistaan kuin {search}, ei listata.",

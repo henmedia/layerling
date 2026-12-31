@@ -1595,6 +1595,7 @@ export const MESSAGES_HE: Partial<Record<MessageKey | PluralMessageKey, string>>
   "fitPiece.no.flat": "השניים רק צמודים או מונחים זה לצד זה, אף אחד לא נכנס לאחר",
   "fitPiece.no.screw": "מכסים מתברגים עדיין אינם אפשריים",
   "fitPiece.no.latch": "סגר מנוף מודפס במקומו על הקופסה",
+  "fitPiece.no.short": "האורך הזה כולל מעט מדי מההתאמה, יש לבחור אורך גדול יותר",
   "fitPiece.no.open": "אחד מהשניים אינו גוף סגור",
   "clearance.lid.tight": "סגור: רק {gap} בצד, ייתכן שלא ייכנס למקומו",
   "clearance.hint": "נמדד על רשת המשולשים: חלקים עגולים יכולים לסטות בכמה מאיות. זוגות רחוקים יותר מ-{search} לא מופיעים.",

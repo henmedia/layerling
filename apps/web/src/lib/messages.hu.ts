@@ -1562,6 +1562,7 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "fitPiece.no.flat": "a kettő csak egymáshoz ér vagy egymás mellett van, egyik sem megy bele a másikba",
   "fitPiece.no.screw": "csavaros fedéllel ez még nem lehetséges",
   "fitPiece.no.latch": "a feszítőzár a helyén, a dobozon nyomtatódik ki",
+  "fitPiece.no.short": "ebbe a hosszba túl kevés fér bele az illesztésből, válassz nagyobbat",
   "fitPiece.no.open": "a kettő közül az egyik nem zárt test",
   "clearance.lid.tight": "zárva: csak {gap} oldalt, lehet, hogy nem megy a helyére",
   "clearance.hint": "A háromszöghálón mérve: kerek részeknél néhány századnyi eltérés lehet. Az ennél távolabbi párok nem szerepelnek a listában: {search}.",
