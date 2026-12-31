@@ -8210,6 +8210,8 @@ export const MESSAGES_ZH_TW: Partial<Record<MessageKey, string>> = {
   "workspace.startWithScrollbarsHint": "啟動 3D 檢視時顯示水平與垂直捲軸，用於平移底板。",
   "workspace.viewBarOpensOnHover": "滑鼠停留時開啟檢視列",
   "workspace.viewBarOpensOnHoverHint": "收合的檢視列在滑鼠停在其箭頭上時展開，滑鼠離開後再次收合。按一下箭頭可使其保持展開。",
+  "workspace.memoryBar": "頁尾的記憶體列",
+  "workspace.memoryBarHint": "顯示歷史記錄佔用程度的小列。關閉後，一旦變成橘色，它會自動重新出現。",
   "workspace.showViewBar": "顯示檢視列",
   "workspace.showViewBarHint": "關閉後，3D 編輯器中不顯示檢視列；按鍵、滑鼠和視圖立方體仍可使用。量測工具會隨之隱藏，除非它們有自己的列。",
   "workspace.measureBar": "量測工具使用單獨的列",

@@ -8208,6 +8208,8 @@ export const MESSAGES_PT_BR: Partial<Record<MessageKey, string>> = {
   "workspace.startWithScrollbarsHint": "Inicia a vista 3D com barras de rolagem horizontal e vertical para deslocar a mesa.",
   "workspace.viewBarOpensOnHover": "Abrir a barra de visualização ao passar o mouse",
   "workspace.viewBarOpensOnHoverHint": "Uma barra de visualização recolhida abre enquanto o mouse está sobre a seta dela e se recolhe de novo quando o mouse sai da barra. Um clique na seta a mantém aberta.",
+  "workspace.memoryBar": "Barra de memória no rodapé",
+  "workspace.memoryBarHint": "A pequena barra que mostra o quanto o histórico está cheio. Desativada, ela volta sozinha assim que fica laranja.",
   "workspace.showViewBar": "Mostrar a barra de visualização",
   "workspace.showViewBarHint": "Desligado, a barra de visualização não aparece no editor 3D; teclas, mouse e cubo de visualização continuam funcionando. As ferramentas de medição somem junto, a menos que tenham uma barra própria.",
   "workspace.measureBar": "Ferramentas de medição em uma barra própria",

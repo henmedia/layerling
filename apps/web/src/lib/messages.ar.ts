@@ -8895,6 +8895,8 @@ export const MESSAGES_AR: Partial<Record<MessageKey | PluralMessageKey, string>>
   "workspace.startWithScrollbarsHint": "يبدأ العرض ثلاثي الأبعاد بأشرطة تمرير أفقية ورأسية لتحريك اللوح.",
   "workspace.viewBarOpensOnHover": "فتح شريط العرض عند المرور بالمؤشر",
   "workspace.viewBarOpensOnHoverHint": "يُفتح شريط العرض المطوي ما دام المؤشر فوق سهمه، ويُطوى مجددًا عندما يغادره المؤشر. النقر على السهم يبقيه مفتوحًا.",
+  "workspace.memoryBar": "شريط الذاكرة في التذييل",
+  "workspace.memoryBarHint": "الشريط الصغير الذي يبيّن مدى امتلاء السجل. إذا أوقفته، عاد من تلقاء نفسه حين يصير برتقاليًا.",
   "workspace.showViewBar": "إظهار شريط العرض",
   "workspace.showViewBarHint": "عند الإيقاف لا يظهر شريط العرض في محرر ثلاثي الأبعاد؛ وتبقى المفاتيح والفأرة ومكعب العرض تعمل. تختفي أدوات القياس معه ما لم يكن لها شريط خاص.",
   "workspace.measureBar": "أدوات القياس في شريط خاص",

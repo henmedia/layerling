@@ -7918,6 +7918,8 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "workspace.startWithScrollbarsHint": "Starter 3D-visningen med vandrette og lodrette rullepaneler til at panorere pladen.",
   "workspace.viewBarOpensOnHover": "Åbn visningsbjælken, når musen holdes over den",
   "workspace.viewBarOpensOnHoverHint": "En foldet visningsbjælke åbner, mens musen er over dens pil, og folder sammen igen, når musen forlader den. Et klik på pilen holder den åben.",
+  "workspace.memoryBar": "Hukommelsesbjælke i sidefoden",
+  "workspace.memoryBarHint": "Den lille bjælke, der viser, hvor fuld historikken er. Slået fra kommer den igen af sig selv, når den bliver orange.",
   "workspace.showViewBar": "Vis visningsbjælken",
   "workspace.showViewBarHint": "Fra udelader visningsbjælken i 3D-editoren; taster, mus og visningskube virker stadig. Måleværktøjerne forsvinder med den, medmindre de har deres egen bjælke.",
   "workspace.measureBar": "Måleværktøjer i deres egen bjælke",

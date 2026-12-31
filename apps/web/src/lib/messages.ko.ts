@@ -8202,6 +8202,8 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "workspace.startWithScrollbarsHint": "플레이트를 이동할 수 있는 가로·세로 스크롤바가 표시된 상태로 3D 화면을 시작합니다.",
   "workspace.viewBarOpensOnHover": "마우스를 올리면 보기 막대 열기",
   "workspace.viewBarOpensOnHoverHint": "접힌 보기 막대의 화살표 위에 마우스를 올리면 열리고, 마우스가 벗어나면 다시 접힙니다. 화살표를 클릭하면 계속 열린 상태로 유지됩니다.",
+  "workspace.memoryBar": "바닥글의 메모리 막대",
+  "workspace.memoryBarHint": "작업 내역이 얼마나 찼는지 보여 주는 작은 막대입니다. 꺼도 주황색이 되면 저절로 다시 나타납니다.",
   "workspace.showViewBar": "보기 막대 표시",
   "workspace.showViewBarHint": "끄면 3D 에디터에서 보기 막대가 숨겨지지만 단축키, 마우스, 뷰 큐브는 계속 작동합니다. 측정 도구도 별도 막대를 쓰지 않는 한 함께 숨겨집니다.",
   "workspace.measureBar": "측정 도구를 별도 막대에 표시",

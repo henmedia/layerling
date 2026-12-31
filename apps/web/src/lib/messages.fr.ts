@@ -8217,6 +8217,8 @@ export const MESSAGES_FR: Partial<Record<MessageKey | PluralMessageKey, string>>
   "workspace.startWithScrollbarsHint": "Démarre la vue 3D avec des barres de défilement horizontale et verticale pour déplacer le plateau.",
   "workspace.viewBarOpensOnHover": "Ouvrir la barre de vue au survol",
   "workspace.viewBarOpensOnHoverHint": "Une barre de vue repliée s'ouvre tant que la souris est sur sa flèche et se replie quand la souris la quitte. Un clic sur la flèche la garde ouverte.",
+  "workspace.memoryBar": "Barre de mémoire dans le pied de page",
+  "workspace.memoryBarHint": "La petite barre qui montre à quel point l'historique est rempli. Désactivée, elle revient d'elle-même dès qu'elle devient orange.",
   "workspace.showViewBar": "Afficher la barre de vue",
   "workspace.showViewBarHint": "Désactivé, la barre de vue n'apparaît pas dans l'éditeur 3D ; les touches, la souris et le cube de vue fonctionnent toujours. Les outils de mesure disparaissent avec elle, sauf s'ils ont leur propre barre.",
   "workspace.measureBar": "Outils de mesure dans leur propre barre",

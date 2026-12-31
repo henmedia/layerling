@@ -8303,6 +8303,8 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   "workspace.startWithScrollbarsHint": "Avvia la vista 3D con barre di scorrimento orizzontali e verticali per spostare il piano.",
   "workspace.viewBarOpensOnHover": "Apri la barra della vista al passaggio del mouse",
   "workspace.viewBarOpensOnHoverHint": "Una barra della vista chiusa si apre mentre il mouse è sulla sua freccia e si richiude quando il mouse la lascia. Un clic sulla freccia la tiene aperta.",
+  "workspace.memoryBar": "Barra della memoria nel piè di pagina",
+  "workspace.memoryBarHint": "La piccola barra che mostra quanto è piena la cronologia. Se la disattivi, torna da sola quando diventa arancione.",
   "workspace.showViewBar": "Mostra la barra della vista",
   "workspace.showViewBarHint": "Disattivato, la barra della vista non compare nell'editor 3D; tasti, mouse e cubo di orientamento funzionano ancora. Gli strumenti di misura spariscono con essa, a meno che non abbiano una barra propria.",
   "workspace.measureBar": "Strumenti di misura in una barra propria",

@@ -8202,6 +8202,8 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "workspace.startWithScrollbarsHint": "Avaa 3D-näkymän vaaka- ja pystysuuntaisilla vierityspalkeilla alustan siirtämistä varten.",
   "workspace.viewBarOpensOnHover": "Avaa näkymäpalkki osoittimella",
   "workspace.viewBarOpensOnHoverHint": "Supistettu näkymäpalkki avautuu, kun hiiri on sen nuolen päällä, ja supistuu jälleen hiiren poistuessa. Nuolen napsautus pitää sen auki.",
+  "workspace.memoryBar": "Muistipalkki alatunnisteessa",
+  "workspace.memoryBarHint": "Pieni palkki, joka näyttää, kuinka täynnä historia on. Pois käytöstä otettuna se palaa itsestään, kun se muuttuu oranssiksi.",
   "workspace.showViewBar": "Näytä näkymäpalkki",
   "workspace.showViewBarHint": "Pois päältä jättää näkymäpalkin pois 3D-muokkaimesta; näppäimet, hiiri ja näkymäkuutio toimivat yhä. Mittaustyökalut katoavat sen mukana, ellei niillä ole omaa palkkiaan.",
   "workspace.measureBar": "Mittaustyökalut omassa palkissaan",

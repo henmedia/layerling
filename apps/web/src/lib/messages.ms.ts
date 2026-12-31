@@ -8202,6 +8202,8 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "workspace.startWithScrollbarsHint": "Memulakan paparan 3D dengan bar skrol mendatar dan menegak untuk menggeser plat.",
   "workspace.viewBarOpensOnHover": "Buka bar pandangan apabila penunjuk tetikus berada di atasnya",
   "workspace.viewBarOpensOnHoverHint": "Bar pandangan yang dilipat akan terbuka apabila tetikus berada di atas anak panahnya, dan dilipat semula apabila tetikus beralih. Klik anak panah untuk membiarkannya terbuka.",
+  "workspace.memoryBar": "Bar memori di pengaki",
+  "workspace.memoryBarHint": "Bar kecil yang menunjukkan sejauh mana sejarah sudah penuh. Jika dimatikan, bar ini muncul semula sendiri apabila bertukar jingga.",
   "workspace.showViewBar": "Paparkan bar pandangan",
   "workspace.showViewBarHint": "Jika dimatikan, bar pandangan tidak dipaparkan dalam editor 3D; kekunci, tetikus dan kubus pandangan masih berfungsi. Alat pengukuran turut disembunyikan kecuali mempunyai bar sendiri.",
   "workspace.measureBar": "Alat pengukuran pada bar berasingan",

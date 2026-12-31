@@ -1807,6 +1807,12 @@ export function WorkspaceSettingsModal({
                     onChange={(viewBarOpensOnHover) => patchWorkspace({ viewBarOpensOnHover })}
                   />
                   <WorkspaceToggle
+                    label={t("workspace.memoryBar")}
+                    description={t("workspace.memoryBarHint")}
+                    checked={viewBars.memoryBar}
+                    onChange={(memoryBar) => writeViewBars({ ...viewBars, memoryBar })}
+                  />
+                  <WorkspaceToggle
                     label={t("workspace.showStepNotices")}
                     description={t("workspace.showStepNoticesHint")}
                     checked={workspace.showStepNotices}

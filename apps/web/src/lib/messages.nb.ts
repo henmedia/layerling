@@ -8202,6 +8202,8 @@ export const MESSAGES_NB: Partial<Record<MessageKey, string>> = {
   "workspace.startWithScrollbarsHint": "Starter 3D-visningen med vannrette og loddrette rullefelt for å flytte platen.",
   "workspace.viewBarOpensOnHover": "Åpne visningslinjen når pekeren holdes over",
   "workspace.viewBarOpensOnHoverHint": "En sammenfoldet visningslinje åpnes mens musen er over pilen, og foldes sammen igjen når musen forlater den. Et klikk på pilen holder den åpen.",
+  "workspace.memoryBar": "Minnestolpe i bunnteksten",
+  "workspace.memoryBarHint": "Den lille stolpen som viser hvor full historikken er. Er den slått av, kommer den tilbake av seg selv når den blir oransje.",
   "workspace.showViewBar": "Vis visningslinjen",
   "workspace.showViewBarHint": "Av utelater visningslinjen fra 3D-redigeringsvisningen; taster, mus og visningskube fungerer fortsatt. Måleverktøyene blir med den med mindre de har sin egen linje.",
   "workspace.measureBar": "Måleverktøy i en egen linje",

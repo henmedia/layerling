@@ -8220,6 +8220,8 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "workspace.startWithScrollbarsHint": "Startet die 3D-Ansicht mit waagerechten und senkrechten Bildlaufleisten zum Verschieben der Platte.",
   "workspace.viewBarOpensOnHover": "Ansichtsleiste beim Darüberfahren öffnen",
   "workspace.viewBarOpensOnHoverHint": "Eine eingeklappte Ansichtsleiste klappt auf, solange die Maus über ihrem Pfeil ist, und wieder zu, wenn die Maus sie verlässt. Ein Klick auf den Pfeil lässt sie offen.",
+  "workspace.memoryBar": "Füllstandsanzeige in der Fußzeile",
+  "workspace.memoryBarHint": "Der kleine Balken, der zeigt, wie voll der Verlauf ist. Ausgeschaltet erscheint er von selbst wieder, sobald er orange wird.",
   "workspace.showViewBar": "Ansichtsleiste zeigen",
   "workspace.showViewBarHint": "Aus lässt die Ansichtsleiste im 3D-Editor weg; Tasten, Maus und Ansichtswürfel gehen weiter. Die Messwerkzeuge verschwinden mit, außer sie haben eine eigene Leiste.",
   "workspace.measureBar": "Messwerkzeuge in eigener Leiste",

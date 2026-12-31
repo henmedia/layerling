@@ -6,6 +6,7 @@ import {
   memoryMeterCaption,
   memoryMeterLevel,
   memoryMeterLitSteps,
+  memoryMeterShown,
   memoryMeterStepZone,
   memoryMeterZone,
   readBrowserStorageUse,
@@ -108,6 +109,24 @@ describe("the memory bar's colours", () => {
   });
 });
 
+describe("the memory bar switched off in the settings", () => {
+  it("is there at any level while it is switched on, as it is to begin with", () => {
+    for (const level of [0, 0.2, 0.5, 0.6, 0.8, 1]) expect(memoryMeterShown(true, level), String(level)).toBe(true);
+  });
+
+  it("is gone while it is green or yellow, and back by itself from orange on", () => {
+    for (const level of [0, 0.2, 0.4, 0.5, 0.599]) expect(memoryMeterShown(false, level), String(level)).toBe(false);
+    for (const level of [0.6, 0.7, 0.8, 1]) expect(memoryMeterShown(false, level), String(level)).toBe(true);
+  });
+
+  it("comes back for a full browser storage too, however small the history, and goes again once there is room", () => {
+    expect(memoryMeterShown(false, memoryMeterLevel(1 * MB, { usage: 590, quota: 1000 }))).toBe(false);
+    expect(memoryMeterShown(false, memoryMeterLevel(1 * MB, { usage: 600, quota: 1000 }))).toBe(true);
+    expect(memoryMeterShown(false, memoryMeterLevel(240 * MB))).toBe(true);
+    expect(memoryMeterShown(false, memoryMeterLevel(230 * MB))).toBe(false);
+  });
+});
+
 describe("how many steps are lit", () => {
   it("is none for nothing, one at least for anything, and all twenty when full", () => {
     expect(memoryMeterLitSteps(0)).toBe(0);
@@ -179,6 +198,13 @@ describe("the editor's memory bar", () => {
   it("opens the history's list of steps at a click, but leaves an open history view where it is", () => {
     expect(editor).toContain("<HistoryMemoryMeter historyBytes={historyBytes} storage={browserStorage} overView={!meterInFooter} onOpen={showHistorySteps} />");
     expect(editor).toMatch(/const showHistorySteps = useCallback\(\(\) => \{\s*if \(historyViewStateRef\.current\) return;\s*openHistoryStepListRef\.current\(\);\s*\}, \[\]\);/);
+  });
+
+  it("is left out where the settings switch it off, in the footer and over the view alike", () => {
+    expect(editor).toContain("const { memoryBar: memoryBarOn } = useViewBars();");
+    expect(editor).toContain("const meterShown = memoryMeterShown(memoryBarOn, memoryMeterLevel(historyBytes, browserStorage));");
+    // The one bar both places take: null, so nothing keeps its room either.
+    expect(editor).toMatch(/const memoryMeter = useMemo\(\s*\(\) => \(meterShown \? <HistoryMemoryMeter [^>]*(?:=>[^>]*)?\/> : null\),\s*\[meterShown,/);
   });
 
   it("stands in the footer, and over the view's foot only where the footer is not there or has no room", () => {
