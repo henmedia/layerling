@@ -45,6 +45,7 @@ const CARDS: Record<string, { card: string; controls: () => Record<string, unkno
 export const WINDOW_ENTRIES: Record<string, string> = {
   iconTag: "Made from an SVG file or symbol in a window of its own, then adjusted in the Icon tag card.",
   qrCode: "Made from a text in a window of its own.",
+  lightLetters: "Made from a text, a flat body or an SVG file in a window of its own; “Change text and settings” opens the window again.",
   toolInsert: "Made from a photo or drawing of the tools in a window of its own, on a Gridfinity or a plain box base; “Change settings” opens the window again.",
 };
 
