@@ -216,10 +216,24 @@ Um inserto roscado térmico é pressionado numa peça plástica com um ferro de 
 
 1. Escolha {{ui:threadInsert.size}} na janela: M2 a M8, os curtos M3, M4 e M5, ou 1/4-20. Com {{ui:threadInsert.custom}}, você digita o diâmetro do furo e o comprimento do inserto; a parede que precisa permanecer ao redor do furo decorre do diâmetro. A janela mostra o diâmetro e a profundidade do furo e essa parede.
 2. Clique no ponto desejado da peça. Uma face plana funciona, assim como a parede externa de um cilindro ou tubo; qualquer outra curva é recusada com um aviso. Um anel mostra o furo: verde onde a peça tem a parede ao lado do furo e a profundidade atrás dele de que o inserto precisa; vermelho onde uma das duas fica curta. O aviso em vermelho diz qual delas faltou, quanto faltou e quão larga a peça precisa ser em volta do furo.
-3. Mova o anel arrastando sobre a peça, ou digite a distância da borda esquerda e da borda inferior de uma face plana em {{ui:threadInsert.position}}. {{ui:threadInsert.center}} o coloca no meio da face, onde a marca roxa o indica. Cada movimento é medido novamente. {{ui:threadInsert.corner}} escolhe o canto a partir do qual as distâncias são contadas, e {{ui:threadInsert.allCorners}} faz um em cada um dos quatro cantos nessas distâncias. A janela {{ui:magnetPocket.title}} também tem os dois; lá a peça que toca a face não recebe bolso quando os quatro são feitos.
+3. Mova o anel arrastando sobre a peça, ou digite a distância da borda esquerda e da borda inferior de uma face plana em {{ui:threadInsert.position}}. {{ui:threadInsert.center}} o coloca no meio da face, onde a marca roxa o indica. Cada movimento é medido novamente. {{ui:threadInsert.corner}} escolhe o canto a partir do qual as distâncias são contadas. Para mais de um furo, veja a próxima seção.
 4. {{ui:threadInsert.repick}} escolhe outro ponto, e [[Esc]] fecha a ferramenta. Só {{ui:threadInsert.apply}} cria o furo, e apenas onde o anel está verde. Depois a ferramenta continua aberta na peça, então o próximo clique começa o próximo furo; {{ui:threadInsert.done}} a fecha. Aberta sem nada selecionado, a ferramenta espera você clicar na peça.
 
 O furo é um buraco comum agrupado com o corpo, como os furos do padrão de furos, e o núcleo CAD o corta como um cilindro verdadeiro, então a furação fica exata. {{ui:editor.tool.ungroup}} libera o buraco de novo. Ele tem a profundidade do comprimento do inserto e avança um pouco para fora da face para abrir limpo. Uma IA pode fazer o mesmo pela ponte MCP com `layerling_thread_insert` (veja o capítulo [Construindo com uma IA](chapter:ai-with-mcp)).
+
+## Vários furos de uma vez
+
+As janelas {{ui:threadInsert.title}} e {{ui:magnetPocket.title}} fazem um só furo no início. Em {{ui:spots.arrangement}}, elas distribuem vários a partir do ponto em que você clicou, numa face plana ou na parede externa de um cilindro ou tubo:
+
+- **{{ui:spots.arrangement.row}}:** Defina quantos. {{ui:spots.row.by.edges}} os espalha de uma borda à outra da face; {{ui:spots.row.by.spacing}} determina o espaço entre eles. A fileira segue o lado mais longo da face até você escolher outra {{ui:spots.row.angle}}.
+- **{{ui:spots.arrangement.circle}}:** Em volta do ponto, do {{ui:spots.circle.center.face}} ou da {{ui:spots.circle.center.round}} dela. Em um anel basta um clique em qualquer lugar: o círculo usa o centro do anel e passa pelo meio da parede dele. Uma {{ui:spots.circle.span}} menor que 360° dá um arco.
+- **{{ui:spots.arrangement.edge}}:** A volta inteira na mesma distância da borda, por exemplo para a tampa de uma caixa com cantos arredondados, por quantidade ou por distância e, se quiser, com um furo em cada canto.
+- **{{ui:threadInsert.allCorners}}:** Nas mesmas distâncias das laterais que o ponto escolhido.
+- **{{ui:spots.arrangement.round}}:** Em um cilindro ou tubo, os furos dão a volta na parede e todos apontam para o eixo dela.
+
+Um anel marca cada ponto antes de qualquer coisa ser feita: verde se couber, vermelho se não couber, e a janela dá o motivo para os números ao lado dos anéis vermelhos. Um só ponto vermelho bloqueia todos; marque {{ui:spots.leaveOut}} para criar os outros. {{ui:spots.side}} repete os furos: {{ui:spots.side.opposite}} os coloca bem atrás dos primeiros, {{ui:spots.side.faces}} os coloca em cada face em que você clicar, nas mesmas distâncias do canto escolhido. Todos os furos são um só passo, então basta desfazer uma vez para tirar todos. Com vários alojamentos para ímã, a peça que encosta na face não recebe nenhum.
+
+![Quatro insertos roscados na parede de um anel: um clique sugere o centro e o diâmetro do círculo.](shot:several-holes)
 
 ## Alojamento para ímã
 
@@ -233,6 +247,20 @@ Quem pinta miniaturas costuma encaixar pequenos ímãs redondos nas juntas de um
 ![A janela do alojamento para ímã: o anel marca o lugar do ímã, e o cilindro transparente em cima recebe o mesmo alojamento.](shot:magnet-pocket)
 
 Cada alojamento é um buraco comum agrupado com a sua peça, como o furo do inserto roscado, e {{ui:editor.tool.ungroup}} o libera de novo. Antes de prensar os ímãs, junte cada par para que se atraiam e marque o lado que fica para fora, senão um ímã acaba invertido. Para já colocar ímãs nas duas metades de uma peça que você divide, a ferramenta de dividir traz isso como conector (veja o capítulo sobre sólidos e buracos). Uma IA pode fazer o mesmo pela ponte MCP com `layerling_magnet_pocket` (veja o capítulo [Construindo com uma IA](chapter:ai-with-mcp)).
+
+## Gabarito de furação
+
+Para prender com parafusos uma peça impressa à madeira ou ao metal, é preciso fazer ali os mesmos furos. O {{ui:drillJig.title}} é uma placa impressa com furos de guia: você a coloca sobre a peça a furar, e ela leva a broca ao lugar certo e a mantém na vertical. A peça que serve de base para o gabarito não muda. Se você só quer furar uma tábua, desenhe uma caixa do tamanho da tábua e faça o gabarito a partir dela.
+
+![{{ui:drillJig.title}}](shot:tool-shape-drill-jig)
+
+1. Selecione um corpo, abra a biblioteca de formas e clique em {{ui:drillJig.title}} em {{ui:library.section.holes}}. Depois clique na face onde o gabarito vai ficar apoiado. Se essa face tem furos redondos, o gabarito usa esses furos, sejam de insertos roscados, de um padrão de furos, feitos à mão ou de uma peça importada; {{ui:drillJig.source.spots}} distribui outros, com as mesmas disposições da seção anterior. Na janela do inserto roscado, {{ui:drillJig.fromSpots}} abre o gabarito com os pontos distribuídos ali.
+2. {{ui:drillJig.use}} diz para que serve o furo, e {{ui:drillJig.size}} ajusta a broca certa para ele, de M2 a M8, de #4-40 a 5/16-18 e para parafusos comuns de madeira. {{ui:drillJig.use.own}} aceita qualquer broca. Com {{ui:drillJig.bushing}}, os furos de guia são feitos para buchas de aço que você coloca sob pressão; a janela indica qual serve para a sua broca.
+3. {{ui:drillJig.stop}} oferece o que combina com a face: paredes que descem por uma borda ou por duas, um pino para uma abertura redonda ou um aro que envolve um disco. {{ui:drillJig.marks}} acrescenta linhas finas e entalhes, para colocar o gabarito sobre uma cruz riscada na peça a furar.
+4. {{ui:drillJig.thickness}} é o comprimento em que a broca é guiada; pelo menos o dobro do diâmetro dela a mantém reta. {{ui:drillJig.label}} escreve o tamanho na face de cima, e {{ui:drillJig.screws}} permite prender o gabarito onde nenhum grampo alcança. O resto está em {{ui:supportRib.more}}.
+5. {{ui:drillJig.apply}} coloca o gabarito ao lado da peça, do jeito que é impresso sem suportes. Se esta peça vai ser parafusada na peça a furar e você fura por esse lado, marque {{ui:drillJig.mirror}}: vistos dali, os furos ficam invertidos.
+
+Na parede de um tubo, o gabarito tem a forma de uma sela; quando os furos dão a volta no tubo, é uma luva que se encaixa na ponta dele. Teste a broca na primeira impressão: se ela entrar apertada demais, aumente um pouco a {{ui:drillJig.play}}. O gabarito é um grupo comum de caixas e cilindros, exato também em um arquivo STEP, e {{ui:editor.tool.ungroup}} o separa em partes. Uma IA faz um com `layerling_drilling_jig` (veja o capítulo [Construindo com uma IA](chapter:ai-with-mcp)).
 
 ## Empurrando uma face para fora ou para dentro
 

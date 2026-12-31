@@ -155,6 +155,10 @@
   "about": "Ett verktyg som skär en ficka för en magnet i den markerade kroppen. Det placeras inte som en form.",
   "example": "Ett magnetlock utan skruvar."
  },
+ "drillJig": {
+  "about": "Ett verktyg som gör en platta med styrhål utifrån platserna eller hålen på den markerade kroppen. Det placeras inte som en form.",
+  "example": "Att borra hålen för ett utskrivet fäste i en bräda."
+ },
  "thread": {
   "about": "En gängstång, skruv, mutter eller ett gängat hål.",
   "example": "Ett M8-vred och det tillhörande gängade hålet."

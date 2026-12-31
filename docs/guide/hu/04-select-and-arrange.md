@@ -216,10 +216,24 @@ A beégetős menetes betétet forrasztópákával nyomják be a műanyag alkatr�
 
 1. Az ablakban válaszd ki a {{ui:threadInsert.size}} értéket: M2 to M8, a rövid M3, M4 és M5, vagy 1/4-20. A {{ui:threadInsert.custom}} esetén beírod a lyuk átmérőjét és a betét hosszát; a lyuk körül megmaradó falat az átmérő határozza meg. Az ablak megmutatja a lyuk átmérőjét és mélységét, valamint ezt a falat.
 2. Kattints az alkatrész egy pontjára. Egy sík lap megfelel, és egy henger vagy cső külső fala is; más görbe felületet a program tanáccsal elutasít. Egy gyűrű mutatja a lyukat: zöld, ha az alkatrészben megvan a betétnek szükséges fal a lyuk mellett és a mélység mögötte, piros, ha valamelyik hiányzik. A piros megmondja, melyik és mennyivel, és hogy milyen széles legyen az alkatrész a lyuk körül.
-3. A gyűrűt az alkatrész fölött húzva mozgathatod, vagy egy sík lapnál a {{ui:threadInsert.position}} alatt megadhatod a bal és az alsó éltől mért távolságot. A {{ui:threadInsert.center}} a lap közepére teszi, ahol a lila jel mutatja. Minden mozgatás után újra méri. {{ui:threadInsert.corner}} kiválasztja a sarkot, amelytől a távolságokat számolja, {{ui:threadInsert.allCorners}} pedig mind a négy sarokban készít egyet ezekkel a távolságokkal. A {{ui:magnetPocket.title}} ablakban mindkettő megvan; ott a lappal érintkező rész nem kap zsebet, ha mind a négyet elkészíted.
+3. A gyűrűt az alkatrész fölött húzva mozgathatod, vagy egy sík lapnál a {{ui:threadInsert.position}} alatt megadhatod a bal és az alsó éltől mért távolságot. A {{ui:threadInsert.center}} a lap közepére teszi, ahol a lila jel mutatja. Minden mozgatás után újra méri. A {{ui:threadInsert.corner}} alatt választod ki a sarkot, amelytől a távolságok számítanak. Ha egynél több lyuk kell, lásd a következő szakaszt.
 4. A {{ui:threadInsert.repick}} másik helyet választ, az [[Esc]] bezárja az eszközt. Csak a {{ui:threadInsert.apply}} készíti el a lyukat, és csak ott, ahol a gyűrű zöld. Utána az eszköz nyitva marad az alkatrészen, így a következő kattintás a következő furatot kezdi; a {{ui:threadInsert.done}} bezárja. Ha semmi sincs kiválasztva, az eszköz megvárja, hogy az alkatrészre kattints.
 
 A lyuk közönséges lyukforma, a testtel csoportosítva, mint a lyukminta lyukai, és a CAD-kernel valódi hengerként vágja ki, így a furat pontos. A {{ui:editor.tool.ungroup}} újra felszabadítja a lyukat. Olyan mély, amilyen hosszú a betét, és kissé kiáll a lapból, hogy tisztán nyíljon. Egy MI ugyanezt az MCP-hídon át a `layerling_thread_insert` eszközzel teheti meg (lásd az [MI MCP-vel](chapter:ai-with-mcp) fejezetet).
+
+## Több lyuk egyszerre
+
+A {{ui:threadInsert.title}} és a {{ui:magnetPocket.title}} ablaka alapból egy lyukat készít. Az {{ui:spots.arrangement}} alatt többet is elhelyezhetsz, abból a pontból kiindulva, ahová kattintottál, egy sík lapon vagy egy henger vagy cső külső falán:
+
+- **{{ui:spots.arrangement.row}}:** Add meg, hány legyen. Az {{ui:spots.row.by.edges}} a lap szélei között osztja el őket, a {{ui:spots.row.by.spacing}} azt adja meg, milyen messze legyenek egymástól. A sor a lap hosszabbik irányában fut, amíg más értéket nem adsz meg itt: {{ui:spots.row.angle}}.
+- **{{ui:spots.arrangement.circle}}:** A választott pont, a lap közepe vagy a lap kerek szélének középpontja körül ({{ui:spots.circle.center.face}}, {{ui:spots.circle.center.round}}). Gyűrűnél elég egyetlen kattintás bárhová: a kör a gyűrű közepéhez igazodik, és a fala közepén fut. Ív lesz belőle, ha 360°-nál kisebb értéket adsz meg itt: {{ui:spots.circle.span}}.
+- **{{ui:spots.arrangement.edge}}:** Végig körben, a széltől azonos távolságra, például egy lekerekített sarkú doboz fedeléhez, darabszám vagy távolság szerint, ha szeretnéd, minden sarkon egy lyukkal.
+- **{{ui:threadInsert.allCorners}}:** Sarkonként egy lyuk, a választott pont távolságaival.
+- **{{ui:spots.arrangement.round}}:** Hengeren vagy csövön a lyukak körbemennek a falon, és mind a tengelye felé mutatnak.
+
+Mielőtt bármi elkészülne, minden pontot egy gyűrű jelöl: a zöld megfelel, a piros nem, és az ablak a piros gyűrűk melletti számokhoz kiírja az okot. Egyetlen piros pont az összeset megállítja; jelöld be ezt: {{ui:spots.leaveOut}}, és a többi elkészül. Az {{ui:spots.side}} megismétli a lyukakat: a {{ui:spots.side.opposite}} pontosan az elsők mögé teszi őket, a {{ui:spots.side.faces}} pedig minden lapra, amelyre rákattintasz, a választott saroktól ugyanakkora távolságra. Az összes lyuk egyetlen lépés, így egyetlen visszavonás mindet eltünteti. Ha több mágnesfészket készítesz, a laphoz érő másik alkatrész nem kap fészket.
+
+![Négy menetes betét egy gyűrű falában: egy kattintás javasolja a kör közepét és átmérőjét.](shot:several-holes)
 
 ## Mágnesfészek
 
@@ -233,6 +247,20 @@ A figurafestők ragasztás helyett kis kerek mágneseket tesznek egy többrésze
 ![A mágnesfészek ablaka: a gyűrű jelzi a mágnes helyét, és a rajta álló átlátszó henger ugyanilyen fészket kap.](shot:magnet-pocket)
 
 Minden fészek egy közönséges lyuk, csoportosítva az alkatrészével; az {{ui:editor.tool.ungroup}} felszabadítja. A mágnesek bepréselése előtt tedd össze mindegyik párt, hogy vonzzák egymást, és jelöld meg a külső oldalt. A felosztó eszköz is kínál mágneseket kötőelemként. Egy MI ugyanezt teszi a `layerling_magnet_pocket` paranccsal (lásd a [MI és MCP](chapter:ai-with-mcp) fejezetet).
+
+## Fúrósablon
+
+Ha egy nyomtatott alkatrészt fához vagy fémhez csavarozol, abba is ugyanazok a furatok kellenek. A {{ui:drillJig.title}} egy nyomtatott lemez vezetőfuratokkal: ráfekteted a munkadarabra, és a jó helyre vezeti, közben pedig merőlegesen tartja a fúrót. Az alkatrész, amelyből készíted, nem változik. Ha csak egy deszkát szeretnél megfúrni, rajzolj egy dobozt a deszka méretében, és abból készítsd el a sablont.
+
+![{{ui:drillJig.title}}](shot:tool-shape-drill-jig)
+
+1. Jelölj ki egy testet, nyisd meg az alakzatkönyvtárat, és kattints a {{ui:drillJig.title}} elemre a {{ui:library.section.holes}} alatt. Ezután kattints arra a lapra, amelyre a sablon kerül. Ha ezen a lapon kerek lyukak vannak, a sablon azokat veszi át, legyenek akár menetes betétek, egy lyukminta, kézzel elhelyezett lyukak vagy egy importált alkatrész lyukai; az {{ui:drillJig.source.spots}} választásával másokat helyezhetsz el, a fenti elrendezésekkel. A menetes betét ablakában ott a {{ui:drillJig.fromSpots}} gomb, amely az ottani pontokkal nyitja meg a sablont.
+2. A {{ui:drillJig.use}} mondja meg, mire való a furat, a {{ui:drillJig.size}} pedig beállítja hozzá a fúrót, M2-től M8-ig, #4-40-től 5/16-18-ig és a szokásos facsavarokhoz. A {{ui:drillJig.use.own}} bármilyen fúróhoz jó. Ha a {{ui:drillJig.bushing}} be van jelölve, a vezetőfuratok acélperselyekhez készülnek, amelyeket te nyomsz bele; az ablak kiírja, melyik való a fúródhoz.
+3. A {{ui:drillJig.stop}} azt kínálja, ami a laphoz illik: falakat, amelyek egy vagy két élen átnyúlnak, csapot egy kerek nyíláshoz, vagy gallért, amely körbefog egy tárcsát. A {{ui:drillJig.marks}} finom vonalakat és bevágásokat ad hozzá, hogy a sablont a munkadarabra rajzolt keresztre fektethesd.
+4. A {{ui:drillJig.thickness}} az a hossz, amelyen a sablon a fúrót vezeti; ha legalább kétszerese a fúró átmérőjének, a fúró egyenesen marad. A {{ui:drillJig.label}} a felső oldalra írja a méretet, a {{ui:drillJig.screws}} pedig ott segít rögzíteni a sablont, ahová szorítóval nem férsz oda. A többi a {{ui:supportRib.more}} alatt van.
+5. A {{ui:drillJig.apply}} az alkatrész mellé teszi a sablont, úgy fektetve, ahogy támasz nélkül nyomtatható. Ha ezt az alkatrészt a munkadarabra csavarozod, és arról az oldalról fúrsz, pipáld be a {{ui:drillJig.mirror}} lehetőséget: onnan nézve a furatok tükörképben állnak.
+
+Egy cső falán a sablon nyereg, ha pedig a furatok körbemennek a csövön, hüvely, amelyet a cső végére húzol. Próbáld ki a fúrót az első nyomatban: ha szorul, növeld meg kicsit ezt az értéket: {{ui:drillJig.play}}. A sablon dobozokból és hengerekből álló közönséges csoport, STEP-fájlban is pontos, és a {{ui:editor.tool.ungroup}} szétszedi. Egy MI a `layerling_drilling_jig` eszközzel készít ilyet (lásd az [MI MCP-vel](chapter:ai-with-mcp) fejezetet).
 
 ## Lap kitolása vagy benyomása
 

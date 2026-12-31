@@ -216,10 +216,24 @@ En gängad värmeinsats pressas in i en plastdel med en lödkolv och ger skruvar
 
 1. Välj {{ui:threadInsert.size}} i fönstret: M2 till M8, de korta M3, M4 och M5 eller 1/4-20. Med {{ui:threadInsert.custom}} skriver du in hålets diameter och insatsens längd; väggen som måste finnas kvar runt hålet följer av diametern. Fönstret visar hålets diameter och djup samt den väggen.
 2. Klicka på platsen på kroppen. En plan yta fungerar, och det gör även utsidan av en cylinder eller ett rör; varje annan kurva avvisas med en hint. En ring visar hålet: grön där kroppen har den vägg bredvid hålet och det djup bakom det som insatsen behöver, röd där något av dem inte räcker. Röd säger vilket och med hur mycket, och hur bred kroppen måste vara runt hålet.
-3. Flytta ringen genom att dra över kroppen, eller skriv in avståndet från vänster- och nederkanten på en plan yta under {{ui:threadInsert.position}}. {{ui:threadInsert.center}} lägger den mitt på ytan, där det lila märket visar den. Varje flytt mäts om. {{ui:threadInsert.corner}} väljer hörnet som avstånden räknas från, och {{ui:threadInsert.allCorners}} gör en i vart och ett av de fyra hörnen med de avstånden. Fönstret {{ui:magnetPocket.title}} har också båda; där får delen som möter ytan ingen ficka när alla fyra görs.
+3. Flytta ringen genom att dra över kroppen, eller skriv in avståndet från vänster- och nederkanten på en plan yta under {{ui:threadInsert.position}}. {{ui:threadInsert.center}} lägger den mitt på ytan, där det lila märket visar den. Varje flytt mäts om. {{ui:threadInsert.corner}} väljer hörnet som avstånden räknas från. Behöver du fler än ett hål, se nästa avsnitt.
 4. {{ui:threadInsert.repick}} väljer en annan plats och [[Esc]] stänger verktyget. Först {{ui:threadInsert.apply}} skapar hålet, och bara där ringen är grön. Efteråt står verktyget kvar öppet på delen, så nästa klick börjar nästa hål; {{ui:threadInsert.done}} stänger det. Är inget markerat väntar verktyget på att du klickar på delen.
 
 Hålet är en vanlig hålform grupperad med kroppen, precis som hålen i hålmönstret, och CAD-kärnan skär ut det som en riktig cylinder, så borrningen blir exakt. {{ui:editor.tool.ungroup}} frigör det igen. Det är lika djupt som insatsen är lång och sticker ut en bit ur ytan så att det öppnas rent. En AI kan göra samma sak över MCP-bryggan med `layerling_thread_insert` (se kapitlet [AI med MCP](chapter:ai-with-mcp)).
+
+## Flera hål på en gång
+
+Fönstren {{ui:threadInsert.title}} och {{ui:magnetPocket.title}} gör från början ett hål. Under {{ui:spots.arrangement}} lägger de ut flera, med utgångspunkt från platsen du klickade på, på en plan yta eller på ytterväggen på en cylinder eller ett rör:
+
+- **{{ui:spots.arrangement.row}}:** Ange hur många. {{ui:spots.row.by.edges}} delar upp dem mellan ytans kanter, {{ui:spots.row.by.spacing}} anger hur långt ifrån varandra de sitter. Raden tar den längre vägen över ytan tills du ställer in en annan {{ui:spots.row.angle}}.
+- **{{ui:spots.arrangement.circle}}:** Runt platsen, runt {{ui:spots.circle.center.face}} eller runt mitten av kanten ({{ui:spots.circle.center.round}}). På en ring räcker det med ett klick var som helst: cirkeln utgår från ringens mitt och går mitt i dess vägg. {{ui:spots.circle.span}} under 360° ger en båge.
+- **{{ui:spots.arrangement.edge}}:** Hela vägen runt med samma avstånd till kanten, till exempel för locket till en låda med runda hörn, efter antal eller avstånd, med ett hål i varje hörn om du vill.
+- **{{ui:threadInsert.allCorners}}:** Ett hål per hörn, med samma avstånd som den valda platsen har.
+- **{{ui:spots.arrangement.round}}:** På en cylinder eller ett rör går hålen runt väggen och pekar alla mot dess axel.
+
+En ring markerar varje plats innan något görs: grön passar, röd passar inte, och fönstret anger orsaken för numren bredvid de röda ringarna. En enda röd plats stoppar alla; kryssa i {{ui:spots.leaveOut}} så görs de andra. {{ui:spots.side}} upprepar hålen: {{ui:spots.side.opposite}} sätter dem rakt bakom de första, {{ui:spots.side.faces}} sätter dem på varje yta du klickar på, med samma avstånd från det valda hörnet. Alla hål är ett enda steg, så du tar bort dem allihop genom att ångra en gång. Gör du flera magnetfickor får delen som möter ytan inga.
+
+![Fyra gänginsatser i väggen på en ring: ett klick föreslår cirkelns mitt och diameter.](shot:several-holes)
 
 ## Magnetficka
 
@@ -233,6 +247,20 @@ Figurmålare sätter små runda magneter i fogarna på en figur i flera delar i 
 ![Fönstret för magnetfickan: ringen visar platsen för magneten och den genomskinliga cylindern ovanpå får samma ficka.](shot:magnet-pocket)
 
 Varje ficka är ett vanligt hål grupperat med sin del; {{ui:editor.tool.ungroup}} frigör det. Håll ihop varje par magneter så att de drar till sig varandra och märk utsidan innan du trycker i dem. Även Dela-verktyget har magneter som förbindning. En AI gör samma sak med `layerling_magnet_pocket` (se kapitlet [AI med MCP](chapter:ai-with-mcp)).
+
+## Borrmall
+
+För att en utskriven del ska kunna skruvas fast i trä eller metall måste samma hål finnas där. {{ui:drillJig.title}} är en utskriven platta med styrhål: du lägger den på arbetsstycket, och den leder borren till rätt ställe och håller den lodrätt. Delen som du gör den från ändras inte. Vill du bara borra i en bräda ritar du en box i brädans storlek och gör mallen från den.
+
+![{{ui:drillJig.title}}](shot:tool-shape-drill-jig)
+
+1. Markera en kropp, öppna formbiblioteket och klicka på {{ui:drillJig.title}} under {{ui:library.section.holes}}. Klicka sedan på ytan som mallen ska ligga på. Har ytan runda hål tar mallen dem, vare sig det är gänginsatser, ett hålmönster, hål du har satt för hand eller hål i en importerad del; {{ui:drillJig.source.spots}} lägger ut andra, med samma placeringar som ovan. I gänginsatsens fönster finns {{ui:drillJig.fromSpots}}, som öppnar mallen med platserna därifrån.
+2. {{ui:drillJig.use}} säger vad hålet är till för, och {{ui:drillJig.size}} ställer in rätt borr, för M2 till M8, #4-40 till 5/16-18 och vanliga träskruvar. {{ui:drillJig.use.own}} tar vilken borr som helst. Med {{ui:drillJig.bushing}} görs styrhålen för stålbussningar som du pressar i; fönstret anger vilken som hör till din borr.
+3. Under {{ui:drillJig.stop}} finns det som passar ytan: väggar som går ner över en eller två kanter, en tapp för en rund öppning eller en krage som går runt en skiva. {{ui:drillJig.marks}} lägger till fina linjer och skåror, så att du kan lägga mallen på ett kryss som du har ritat på arbetsstycket.
+4. {{ui:drillJig.thickness}} är längden som borren styrs på; minst två gånger borrens diameter håller den rak. {{ui:drillJig.label}} skriver storleken på ovansidan, och med {{ui:drillJig.screws}} fäster du mallen där ingen tving kommer åt. Resten finns under {{ui:supportRib.more}}.
+5. {{ui:drillJig.apply}} lägger mallen bredvid delen, så som den skrivs ut utan stöd. Ska delen skruvas fast på arbetsstycket och du borrar från den sidan, bocka i {{ui:drillJig.mirror}}: därifrån sett ligger hålen spegelvända.
+
+På väggen av ett rör är mallen en sadel, och där hålen går runt röret en hylsa som träs över rörets ände. Prova borren i den första utskriften: går den för trögt ökar du {{ui:drillJig.play}} lite. Mallen är en vanlig grupp av boxar och cylindrar, exakt även i en STEP-fil, och {{ui:editor.tool.ungroup}} tar isär den. En AI gör en med `layerling_drilling_jig` (se kapitlet [AI med MCP](chapter:ai-with-mcp)).
 
 ## Dra ut eller trycka in en yta
 

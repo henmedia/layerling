@@ -155,6 +155,10 @@
   "about": "Et verktøy som skjærer en lomme til en magnet i det valgte legemet. Det plasseres ikke som en form.",
   "example": "Et magnetdeksel uten skruer."
  },
+ "drillJig": {
+  "about": "Et verktøy som lager en plate med styrehull ut fra stedene eller hullene på det valgte legemet. Det plasseres ikke som en form.",
+  "example": "Å bore hullene til et utskrevet feste i et bord."
+ },
  "thread": {
   "about": "En gjengestang, skrue, mutter eller et gjenget hull.",
   "example": "En M8-dreieknapp og det tilhørende gjengede hullet."

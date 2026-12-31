@@ -155,6 +155,10 @@
   "about": "O unealtă care taie în corpul selectat un locaș pentru un magnet. Nu se așază ca formă.",
   "example": "Un capac magnetic fără șuruburi."
  },
+ "drillJig": {
+  "about": "O unealtă care face o placă cu găuri de ghidare din locurile sau găurile de pe corpul selectat. Nu se așază ca formă.",
+  "example": "Găurirea unei scânduri pentru un suport printat."
+ },
  "thread": {
   "about": "O tijă filetată, un șurub, o piuliță sau o gaură filetată.",
   "example": "Un buton M8 și gaura filetată potrivită."

@@ -155,6 +155,10 @@
   "about": "Uma ferramenta que abre no corpo selecionado um alojamento para um íman. Não é colocada como forma.",
   "example": "Uma tampa magnética sem parafusos."
  },
+ "drillJig": {
+  "about": "Uma ferramenta que faz uma placa com furos de guia a partir dos pontos ou furos do corpo selecionado. Não é colocada como forma.",
+  "example": "Fazer numa tábua os furos para um suporte impresso."
+ },
  "thread": {
   "about": "Uma vareta roscada, um parafuso, uma porca ou um furo roscado.",
   "example": "Um manípulo M8 e o furo roscado correspondente."

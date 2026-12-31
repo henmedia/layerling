@@ -155,6 +155,10 @@
   "about": "Työkalu, joka leikkaa valittuun kappaleeseen taskun magneetille. Sitä ei aseteta muotona.",
   "example": "Ruuviton magneettikansi."
  },
+ "drillJig": {
+  "about": "Työkalu, joka tekee valitun kappaleen paikoista tai rei'istä levyn, jossa on ohjausreiät. Sitä ei aseteta muotona.",
+  "example": "Tulostetun kannattimen reikien poraaminen lautaan."
+ },
  "thread": {
   "about": "Kierretanko, ruuvi, mutteri tai kierrereikä.",
   "example": "M8-nuppi ja siihen sopiva kierrereikä."
