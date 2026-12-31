@@ -5538,11 +5538,8 @@ export function LayerlingEditor({
     return () => window.removeEventListener("storage", onStorage);
   }, []);
 
-  // Before the next pointer event, not after it: a drag computes each step from this ref, and a passive effect of the step
-  // before, run late, put it back (1, 2, 1 left the body at 2).
-  useLayoutEffect(() => {
-    shapesRef.current = shapes;
-  }, [shapes]);
+  // shapesRef follows no render: whoever calls setShapes writes it first. A render of the step before, finished late, put it
+  // back, and the next step built on that lost a body (1, 2, 1 left a dragged body at 2).
 
   useEffect(() => {
     notesRef.current = notes;
