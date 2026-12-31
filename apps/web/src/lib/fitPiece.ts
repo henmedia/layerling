@@ -281,7 +281,7 @@ function regionOf(runtime: ManifoldToplevel, a: Side, b: Side, near: THREE.Vecto
     const single = common(box, clusters.reduce((best, cluster) => (distance(cluster) < distance(best) ? cluster : best)));
     if (single.every((range) => extent(range) >= LEAST_DEPTH) && volumeOf(single) <= 0.9 * volumeOf(box)) {
       const own = contactsIn(single);
-      const holds = own.some((contact) => contact.of === [a, b][index] && own.some((facing) => facing.of === contact.of && contact.normal.dot(facing.normal) < -0.7 && contact.at.distanceTo(facing.at) > 1));
+      const holds = own.some((contact) => contact.of === [a, b][index] && own.some((facing) => facing.of === contact.of && contact.normal.dot(facing.normal) < -0.45 && contact.at.distanceTo(facing.at) > 1));
       if (holds && [a, b].every((side) => bodiesIn(inBox(runtime, side.solid, grown(single, FIT_PIECE_MARGIN), created), created) === 1)) [box, contacts] = [single, own];
     }
   }

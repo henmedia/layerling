@@ -209,6 +209,18 @@ describe("a fit piece", () => {
     expect(fitPieceRefusalText("short")).toBe("No fit piece: this length holds too little of the fit, take a longer one.");
   });
 
+  // The faces of a three-sided peg stand 120 degrees apart: none of them looks straight at another.
+  it("takes one of two three-sided pegs, not both with all that lies between them", async () => {
+    const at = [-30, 30];
+    const shapes = [
+      await group("Plate", part("solid", { width: 120, depth: 60, height: 10 }),
+        ...at.map((x) => part(`bore${x}`, { kind: "polygon", sides: 3, width: 20.8, depth: 20.8, height: 30, elevation: -5, x, hole: true }))),
+      await group("Pegs", part("cap", { width: 120, depth: 60, height: 4, elevation: 12 }),
+        ...at.map((x) => part(`peg${x}`, { kind: "polygon", sides: 3, width: 20, depth: 20, height: 14, elevation: -2, x }))),
+    ];
+    expect(done(await cut(shapes)).whole).toBeLessThan(40);
+  });
+
   it("still cuts a press fit whose faces all look one way, at the proposed length and as a whole", async () => {
     // Pressed 0.5 mm into each other: hardly anything but the two level faces lies beside the other part.
     const slabs = [part("Under", { width: 50, depth: 50, height: 10 }), part("Over", { width: 80, depth: 80, height: 10, elevation: 9.5 })];
