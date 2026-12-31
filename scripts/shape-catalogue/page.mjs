@@ -9,7 +9,7 @@ const MAX_CHOICE_CHARS = 280;
 const SHARED_MIN_ROWS = 8;
 const SHARED_SHARE = 0.7;
 
-function shortValues(setting) {
+function shortValues(setting, strings) {
   if (setting.kind !== "choice" || setting.values.length <= MAX_CHOICE_CHARS) return setting.values;
   const all = setting.values.split(" · ");
   const kept = [];
@@ -17,12 +17,12 @@ function shortValues(setting) {
     if ([...kept, value].join(" · ").length > MAX_CHOICE_CHARS - 30) break;
     kept.push(value);
   }
-  return `${kept.join(" · ")} … (${all.length} choices in all)`;
+  return `${kept.join(" · ")} … ${strings.choicesInAll.replace("{count}", all.length)}`;
 }
 
 /** The list that turns one entry into another differs on every page of a section without saying anything new. */
 const ENTRY_CHOICES = new Set(["brickType", "skadisPart"]);
-const rowKey = (setting) => ENTRY_CHOICES.has(setting.id) ? setting.id : [setting.id, setting.label, setting.kind, setting.start, setting.values, setting.hint, setting.when].join("\u0000");
+const rowKey = (setting) => ENTRY_CHOICES.has(setting.id) ? setting.id : [setting.id, setting.label, setting.kind, setting.start, setting.values, setting.plus ? "+" : "", setting.hint, setting.when].join("\u0000");
 
 /** The rows the panel shows at once first, then each group that a switch or choice brings up, together. */
 export function groupByCondition(rows) {
@@ -57,12 +57,12 @@ export function compareWithSection(shape, earlier) {
   };
 }
 
-export function prepare(sections, texts) {
+export function prepare(sections, texts, strings, language = "en") {
   return sections.map((section, index) => {
     const earlier = [];
     const shapes = section.shapes.map((shape) => {
       const text = texts[shape.id];
-      if (!text?.about || !text?.example) throw new Error(`Shape catalogue: no text for "${shape.id}" in docs/shape-catalogue/texts.en.json`);
+      if (!text?.about || !text?.example) throw new Error(`Shape catalogue: no text for "${shape.id}" in docs/shape-catalogue/texts.${language}.json`);
       const shared = compareWithSection(shape, earlier);
       earlier.push({ shape, base: shared?.base });
       return {
@@ -76,7 +76,9 @@ export function prepare(sections, texts) {
         rows: groupByCondition(shared ? shared.rows : shape.settings).map((setting) => ({
           label: setting.label,
           start: setting.kind === "switch" || setting.start.length <= 40 ? setting.start : `${setting.start.slice(0, 38)}…`,
-          values: shortValues(setting),
+          values: shortValues(setting, strings),
+          plus: Boolean(setting.plus),
+          kind: setting.kind,
           hint: setting.hint,
           when: setting.when,
         })),
@@ -111,8 +113,8 @@ h2.title { margin: 0 0 4mm; font-size: 22pt; letter-spacing: -0.01em; }
 .card b { display: block; margin-bottom: 0.6mm; font-size: 10pt; }
 .toc { display: flex; align-items: baseline; gap: 3mm; padding: 2.1mm 0; border-bottom: 0.6pt solid #ede4d4; font-size: 11pt; }
 .toc .no { width: 8mm; font-weight: 700; color: #965204; }
-.toc .count { margin-left: auto; font-size: 8.5pt; color: #6f5c48; }
-.toc .at { width: 10mm; text-align: right; font-weight: 700; }
+.toc .count { margin-inline-start: auto; font-size: 8.5pt; color: #6f5c48; }
+.toc .at { width: 10mm; text-align: end; font-weight: 700; }
 .section-head { margin: 0 0 4mm; padding: 3mm 4mm; border-radius: 2.5mm; background: #f6ecd9; display: flex; justify-content: space-between; align-items: baseline; }
 .section-head h2 { margin: 0; font-size: 16pt; }
 .section-head span { font-size: 8.5pt; color: #965204; font-weight: 700; }
@@ -124,7 +126,7 @@ h2.title { margin: 0 0 4mm; font-size: 22pt; letter-spacing: -0.01em; }
 .shared { margin: 0 0 1.5mm; font-size: 8.3pt; color: #6f5c48; line-height: 1.4; }
 .shared a { color: #965204; font-weight: 700; }
 table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 7.7pt; line-height: 1.32; }
-th { text-align: left; font-size: 6.6pt; letter-spacing: 0.07em; text-transform: uppercase; color: #6f5c48; border-bottom: 0.6pt solid #cbbfa8; padding: 0.8mm 1.5mm; }
+th { text-align: start; font-size: 6.6pt; letter-spacing: 0.07em; text-transform: uppercase; color: #6f5c48; border-bottom: 0.6pt solid #cbbfa8; padding: 0.8mm 1.5mm; }
 td { vertical-align: top; padding: 0.9mm 1.5mm; border-bottom: 0.4pt solid #f1eadc; overflow-wrap: anywhere; }
 td.name { font-weight: 700; }
 td.hint { color: #6f5c48; }
@@ -132,7 +134,19 @@ tr.when td { background: #f3ece0; font-weight: 700; color: #965204; font-size: 7
 .typed { color: #965204; font-weight: 700; }
 .index { column-count: 3; column-gap: 7mm; }
 .index a { display: flex; justify-content: space-between; gap: 2mm; padding: 0.4mm 0; border-bottom: 0.4pt solid #f1eadc; font-size: 7.6pt; break-inside: avoid; }
+bdi { unicode-bidi: isolate; }
 `;
+
+/** Letters that join or have no spaces take no letter spacing; each script names the Windows fonts it is set in. */
+const SCRIPT_FONTS = {
+  ar: '"Segoe UI", "Arial"', he: '"Segoe UI", "Arial"', th: '"Leelawadee UI", "Segoe UI"',
+  ja: '"Yu Gothic UI", "Meiryo", "Segoe UI"', ko: '"Malgun Gothic", "Segoe UI"',
+  "zh-cn": '"Microsoft YaHei UI", "Segoe UI"', "zh-tw": '"Microsoft JhengHei UI", "Segoe UI"',
+};
+const scriptStyle = (language) => SCRIPT_FONTS[language]
+  ? `html, body { font-family: ${SCRIPT_FONTS[language]}, sans-serif; } .cover h1, h2.title, th { letter-spacing: 0; }`
+  : "";
+export const RIGHT_TO_LEFT = new Set(["ar", "he"]);
 
 /** Runs in the browser: fills the sheets. Kept as plain script text, it has no part in the node side. */
 const LAYOUT = `
@@ -140,6 +154,8 @@ const LONG_HINT = ${LONG_HINT};
 const data = JSON.parse(document.getElementById("data").textContent);
 const el = (tag, className, html) => { const node = document.createElement(tag); if (className) node.className = className; if (html !== undefined) node.innerHTML = html; return node; };
 const esc = (text) => String(text).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+const s = data.strings;
+const say = (key, values = {}) => s[key].replace(/\\{(\\w+)\\}/g, (match, name) => (name in values ? values[name] : match));
 const pages = [];
 let area = null;
 function newPage(label) {
@@ -147,7 +163,7 @@ function newPage(label) {
   area = el("div", "area");
   page.append(area);
   const number = pages.length + 2;
-  page.append(el("div", "foot", "<span>layerling " + esc(data.version) + " · Shapes and settings</span><span>" + esc(label || "") + " · " + number + "</span>"));
+  page.append(el("div", "foot", "<span><bdi>layerling " + esc(data.version) + "</bdi> · " + esc(s.title) + "</span><span>" + esc(label || "") + " · " + number + "</span>"));
   document.body.append(page);
   pages.push(page);
   return number;
@@ -155,42 +171,51 @@ function newPage(label) {
 const fits = () => area.scrollHeight <= area.clientHeight + 0.5;
 const pageNumber = () => pages.length + 1;
 
-const values = (text) => esc(text).replace(/ \\(type up to 100,000\\)/, ' <span class="typed">+</span>');
+// A number's range keeps its order in a right-to-left page.
+const isolated = (text, kind) => '<bdi' + (kind === "number" ? ' dir="ltr"' : "") + ">" + esc(text) + "</bdi>";
+const values = (row) => isolated(row.values, row.kind === "number" && /^[-−\\d]/.test(row.values) && !/\\(/.test(row.values) ? "number" : row.kind) + (row.plus ? ' <span class="typed">+</span>' : "");
 
-newPage("How to read");
-area.append(el("h2", "title", "How to read this catalogue"));
-area.append(el("p", "lead", "Every shape of the library with every setting of its properties panel, with the names, ranges, choices and hints the program itself shows. It is generated from the program, so it matches version " + esc(data.version) + "."));
-for (const [head, body] of data.howTo) area.append(el("div", "card", "<b>" + esc(head) + "</b>" + esc(body)));
+function howToPage() {
+  newPage(s.howToPage);
+}
+howToPage();
+area.append(el("h2", "title", esc(s.howToTitle)));
+area.append(el("p", "lead", esc(say("howToLead", { version: data.version }))));
+for (const [head, body] of s.howTo) {
+  const card = el("div", "card", "<b>" + esc(head) + "</b>" + esc(body));
+  area.append(card);
+  if (!fits()) { card.remove(); howToPage(); area.append(card); }
+}
 
-newPage("Contents");
-area.append(el("h2", "title", "Contents"));
+newPage(s.contents);
+area.append(el("h2", "title", esc(s.contents)));
 const tocSlots = new Map();
 for (const section of data.sections) {
-  const row = el("a", "toc", '<span class="no">' + section.number + '</span><span>' + esc(section.name) + '</span><span class="count">' + section.shapes.length + (section.shapes.length === 1 ? " shape" : " shapes") + '</span><span class="at"></span>');
+  const row = el("a", "toc", '<span class="no">' + section.number + '</span><span>' + esc(section.name) + '</span><span class="count">' + esc(section.shapes.length === 1 ? s.shapesOne : say("shapesMany", { count: section.shapes.length })) + '</span><span class="at"></span>');
   row.href = "#section-" + section.id;
   area.append(row);
   tocSlots.set(section.id, row.querySelector(".at"));
 }
-const indexRow = el("a", "toc", '<span class="no"></span><span>Alphabetical index</span><span class="count"></span><span class="at"></span>');
+const indexRow = el("a", "toc", '<span class="no"></span><span>' + esc(s.index) + '</span><span class="count"></span><span class="at"></span>');
 indexRow.href = "#index";
 area.append(indexRow);
 
 const shapePages = new Map();
 const printedHints = new Map();
 function table() {
-  const node = el("table", "", '<colgroup><col style="width:22%"><col style="width:12%"><col style="width:33%"><col style="width:33%"></colgroup><thead><tr><th>Setting</th><th>Starts at</th><th>Range or choices</th><th>What it does</th></tr></thead><tbody></tbody>');
+  const node = el("table", "", '<colgroup><col style="width:22%"><col style="width:12%"><col style="width:33%"><col style="width:33%"></colgroup><thead><tr><th>' + esc(s.colSetting) + "</th><th>" + esc(s.colStart) + "</th><th>" + esc(s.colValues) + "</th><th>" + esc(s.colHint) + "</th></tr></thead><tbody></tbody>");
   return node;
 }
 // The headings become the PDF's bookmarks: a shape has one, on its first sheet.
 function shapeHead(shape, continued) {
-  const head = el("div", "shape-head", '<img src="' + esc(shape.src) + '" alt=""><div>' + (continued ? '<div class="again">' + esc(shape.name) + " (continued)</div>" : "<h3>" + esc(shape.name) + "</h3>") + (continued ? "" : "<p>" + esc(shape.about) + '</p><p class="example">For example: ' + esc(shape.example) + "</p>") + "</div>");
+  const head = el("div", "shape-head", '<img src="' + esc(shape.src) + '" alt=""><div>' + (continued ? '<div class="again">' + esc(say("continued", { name: shape.name })) + "</div>" : "<h3>" + esc(shape.name) + "</h3>") + (continued ? "" : "<p>" + esc(shape.about) + '</p><p class="example">' + esc(say("forExample", { example: shape.example })) + "</p>") + "</div>");
   return head;
 }
 
 for (const section of data.sections) {
   newPage(section.name);
   let started = false;
-  const sectionHead = el("div", "section-head", "<h2>" + esc(section.name) + "</h2><span>SECTION " + section.number + "</span>");
+  const sectionHead = el("div", "section-head", "<h2>" + esc(section.name) + "</h2><span>" + esc(say("sectionNumber", { number: section.number }).toUpperCase()) + "</span>");
   sectionHead.id = "section-" + section.id;
   area.append(sectionHead);
   tocSlots.get(section.id).textContent = pageNumber();
@@ -200,19 +225,21 @@ for (const section of data.sections) {
     parts[0].id = "shape-" + shape.id;
     if (shape.note) parts.push(el("p", "shared", esc(shape.note)));
     if (shape.sharedWith) {
-      const missing = shape.sharedWith.missing.length ? " Not here: " + shape.sharedWith.missing.join(", ") + "." : "";
-      parts.push(el("p", "shared", 'Settings as for <a href="#shape-' + esc(shape.sharedWith.id) + '">' + esc(shape.sharedWith.name) + "</a> (page " + shapePages.get(shape.sharedWith.id) + ")." + esc(missing) + (rows.length ? " Different here:" : "")));
+      const missing = shape.sharedWith.missing.length ? " " + say("notHere", { list: shape.sharedWith.missing.join(", ") }) : "";
+      const link = '<a href="#shape-' + esc(shape.sharedWith.id) + '">' + esc(shape.sharedWith.name) + "</a>";
+      const sameAs = esc(s.sameAs).replace("{name}", link).replace("{page}", shapePages.get(shape.sharedWith.id));
+      parts.push(el("p", "shared", sameAs + esc(missing) + (rows.length ? " " + esc(s.differentHere) : "")));
     }
     let body = null;
     let lastWhen = "";
     const addRow = (row) => {
       const nodes = [];
-      if (row.when !== lastWhen && row.when) nodes.push(el("tr", "when", '<td colspan="4">Shown with ' + esc(row.when) + "</td>"));
+      if (row.when !== lastWhen && row.when) nodes.push(el("tr", "when", '<td colspan="4">' + esc(say("shownWith", { condition: row.when })) + "</td>"));
       lastWhen = row.when;
       const key = row.label + "|" + row.hint;
       const known = row.hint.length > LONG_HINT ? printedHints.get(key) : null;
-      const hint = known && known.id !== shape.id ? "As for " + known.name + ", page " + known.page + "." : row.hint;
-      nodes.push(el("tr", "", '<td class="name">' + esc(row.label) + "</td><td>" + esc(row.start) + "</td><td>" + values(row.values) + '</td><td class="hint">' + esc(hint) + "</td>"));
+      const hint = known && known.id !== shape.id ? say("hintAsFor", { name: known.name, page: known.page }) : row.hint;
+      nodes.push(el("tr", "", '<td class="name">' + esc(row.label) + "</td><td>" + isolated(row.start, row.kind) + "</td><td>" + values(row) + '</td><td class="hint">' + esc(hint) + "</td>"));
       body.tBodies[0].append(...nodes);
       return nodes;
     };
@@ -251,37 +278,37 @@ for (const section of data.sections) {
   }
 }
 
-const all = data.sections.flatMap((section) => section.shapes).sort((a, b) => a.name.localeCompare(b.name, "en"));
+const all = data.sections.flatMap((section) => section.shapes).sort((a, b) => a.name.localeCompare(b.name, data.locale));
 let columns = null;
 function indexPage(first) {
-  newPage("Index");
-  if (first) { const title = el("h2", "title", "Alphabetical index"); title.id = "index"; area.append(title); indexRow.querySelector(".at").textContent = pageNumber(); }
+  newPage(s.indexPage);
+  if (first) { const title = el("h2", "title", esc(s.index)); title.id = "index"; area.append(title); indexRow.querySelector(".at").textContent = pageNumber(); }
   columns = el("div", "index");
   area.append(columns);
 }
 indexPage(true);
-const perPage = 165;
-all.forEach((shape, position) => {
-  if (position && position % perPage === 0) indexPage(false);
+for (const shape of all) {
   const row = el("a", "", "<span>" + esc(shape.name) + "</span><span>" + shapePages.get(shape.id) + "</span>");
   row.href = "#shape-" + shape.id;
   columns.append(row);
-});
+  if (!fits()) { row.remove(); indexPage(false); columns.append(row); }
+}
 const tooFull = pages.filter((page) => { const node = page.querySelector(".area"); return node.scrollHeight > node.clientHeight + 0.5; }).map((page) => page.querySelector(".foot").textContent).join("; ") || "0";
-document.title = "layerling " + data.version + " · Shapes and settings";
+document.title = "layerling " + data.version + " · " + s.title;
 document.body.dataset.overflow = String(tooFull);
 document.body.dataset.pages = String(pages.length + 1);
 `;
 
-export function renderPage({ sections, version, howTo, wordmark, assetUrl }) {
+export function renderPage({ sections, version, strings, language, htmlLang, locale, wordmark, assetUrl }) {
   const withSrc = sections.map((section) => ({ ...section, shapes: section.shapes.map((shape) => ({ ...shape, src: assetUrl(shape.icon) })) }));
   const all = withSrc.flatMap((section) => section.shapes);
   const mosaic = withSrc.filter((section) => section.shapes.length > 1).slice(0, 12).map((section) => `<div><img src="${escape(section.shapes[section.id === "basic" ? 0 : 1].src)}" alt=""></div>`).join("");
-  const data = JSON.stringify({ sections: withSrc, version, howTo }).replace(/</g, "\\u003c");
-  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>layerling shapes</title><style>${STYLE}</style></head><body>
-<div class="page cover"><div class="cover-inner"><img class="wordmark" src="${escape(wordmark)}" alt="layerling"><h1>Shapes&nbsp;<span>and settings</span></h1>
-<p>The whole shape library with every setting, what it starts at, how far it goes and what it does.</p>
-<div class="chips"><span>Version ${escape(version)}</span><span>${all.length} shapes</span><span>${withSrc.length} sections</span></div><div class="mosaic">${mosaic}</div></div></div>
+  const say = (key, values) => strings[key].replace(/\{(\w+)\}/g, (match, name) => (name in values ? values[name] : match));
+  const data = JSON.stringify({ sections: withSrc, version, strings, locale }).replace(/</g, "\\u003c");
+  return `<!doctype html><html lang="${htmlLang}" dir="${RIGHT_TO_LEFT.has(language) ? "rtl" : "ltr"}"><head><meta charset="utf-8"><title>layerling</title><style>${STYLE}${scriptStyle(language)}</style></head><body>
+<div class="page cover"><div class="cover-inner"><img class="wordmark" src="${escape(wordmark)}" alt="layerling"><h1>${escape(strings.coverTitleStart)} <span>${escape(strings.coverTitleEnd)}</span></h1>
+<p>${escape(strings.coverText)}</p>
+<div class="chips"><span>${escape(say("version", { version }))}</span><span>${escape(say("shapeCount", { count: all.length }))}</span><span>${escape(say("sectionCount", { count: withSrc.length }))}</span></div><div class="mosaic">${mosaic}</div></div></div>
 <script type="application/json" id="data">${data}</script>
 <script>window.addEventListener("load", () => {${LAYOUT}});</script>
 </body></html>`;
