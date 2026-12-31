@@ -842,7 +842,7 @@ import { snapFitCatchBox, snapFitDoesNotCatch, snapFitPlan, SNAP_FIT_STRAIN_PLA,
 import { MIN_RIB_FOOT_OVERHANG, MIN_RIB_FOOT_THICKNESS, normalizeRibFootShape, normalizeRibStyle, normalizeRibTop, ribBoxWidth, ribFootSwitch, ribGussetWallKeepingPlace, ribLengthKeepingPatch, ribSize, ribThicknessOnFootPatch } from "@/lib/rib";
 import { torusTessellation } from "@/lib/torusTessellation";
 import { twistUnseen } from "@/lib/twistUnseen";
-import { boxFrameEvenInnerRadii, boxFrameHasEvenWall, boxFrameOpeningRadius, boxFrameOwnOpeningRadius, maxBoxFrameOpening, maxBoxFrameOpeningCornerRadius, normalizeBoxFrameOpening, shapeBoxFrame, shapeTakesBoxFrame } from "@/lib/boxFrame";
+import { boxFrameEvenFootprintPatch, boxFrameEvenInnerRadii, boxFrameHasEvenWall, boxFrameOpeningRadius, boxFrameOwnOpeningRadius, maxBoxFrameOpening, maxBoxFrameOpeningCornerRadius, normalizeBoxFrameOpening, shapeBoxFrame, shapeTakesBoxFrame } from "@/lib/boxFrame";
 import { MAX_CYLINDER_ANGLE, MIN_CYLINDER_ANGLE, normalizeCylinderAngle, shapeCylinderSlice } from "@/lib/cylinderAngle";
 import { MAX_TORUS_ANGLE, MIN_TORUS_ANGLE, TORUS_MAX_TUBE_RATIO, TORUS_MIN_TUBE_RATIO, maxTorusWall, normalizeTorusAngle, normalizeTorusWall, torusTubeRatio, torusTubeThickness } from "@/lib/torusShape";
 import { normalizePyramidTop, pyramidSidesPatch } from "@/lib/pyramidGeometry";
@@ -3301,7 +3301,8 @@ function getShapePropertiesWithAppLimits(
   const taper = shapeTaperDimensions(shape);
   const widthPatch = (value: number): Partial<WorkplaneShape> => {
     if (!shapeHasTaper(shape)) {
-      return { width: value, size: resizedShapeSize(value, baseDepth) };
+      // A tube with an even wall keeps it, as with the handles (boxFrame.ts).
+      return { width: value, size: resizedShapeSize(value, baseDepth), ...boxFrameEvenFootprintPatch(shape, value / Math.max(MIN_SHAPE_SIZE, baseWidth), 1) };
     }
     const scale = value / Math.max(MIN_SHAPE_SIZE, width);
     const nextBaseWidth = Math.max(MIN_SHAPE_SIZE, baseWidth * scale);
@@ -3314,7 +3315,7 @@ function getShapePropertiesWithAppLimits(
   };
   const depthPatch = (value: number): Partial<WorkplaneShape> => {
     if (!shapeHasTaper(shape)) {
-      return { depth: value, size: resizedShapeSize(baseWidth, value) };
+      return { depth: value, size: resizedShapeSize(baseWidth, value), ...boxFrameEvenFootprintPatch(shape, 1, value / Math.max(MIN_SHAPE_SIZE, baseDepth)) };
     }
     const scale = value / Math.max(MIN_SHAPE_SIZE, depth);
     const nextBaseDepth = Math.max(MIN_SHAPE_SIZE, baseDepth * scale);

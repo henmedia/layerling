@@ -5,7 +5,7 @@ import { getShapeProperties } from "@/components/workplane/ShapeInspector";
 import { boxFrameOpeningRadius, createBoxFrameGeometry, maxBoxFrameOpening, shapeBoxFrame } from "@/lib/boxFrame";
 import { createBoxFrameWithEndsGeometry } from "@/lib/boxFrameEnds";
 import { rememberManifoldRuntime } from "@/lib/manifoldHandle";
-import { scaleShapesByPercent } from "@/lib/scaleByPercent";
+import { footprintFollowerPatch, scaleShapesByPercent } from "@/lib/scaleByPercent";
 import { DEFAULT_WORKPLANE_WORKSPACE } from "@/lib/workplaneSettings";
 import type { WorkplaneShape } from "@/types/layerling";
 
@@ -153,6 +153,28 @@ describe("even wall of a square tube", () => {
     expect(volume(geometry)).toBeGreaterThan(flat * 0.9);
   });
 
+  it("keeps the wall even when one side is pulled, and lets it grow with the proportions", () => {
+    const wallsAfter = (scaleX: number, scaleZ: number, extra: Partial<WorkplaneShape> = {}) => {
+      const before = tube(extra);
+      const after = { ...before, width: 60 * scaleX, depth: 60 * scaleZ, ...footprintFollowerPatch(before, scaleX, scaleZ) };
+      const frame = shapeBoxFrame(after)!;
+      return [(after.width - frame.x) / 2, (after.depth - frame.y) / 2].map((wall) => Math.round(wall * 1000) / 1000);
+    };
+    expect(wallsAfter(1.3, 1)).toEqual([3, 3]);
+    expect(wallsAfter(1, 0.5)).toEqual([3, 3]);
+    expect(wallsAfter(2, 2)).toEqual([6, 6]);
+    expect(wallsAfter(0.5, 0.5)).toEqual([1.5, 1.5]);
+    expect(wallsAfter(1.5, 1.2)).toEqual([3.6, 3.6]);
+    expect(wallsAfter(1.5, 0.8)).toEqual([3, 3]);
+    // Openings never typed keep the 2 mm bars; every other frame stretches as before.
+    expect(wallsAfter(1.3, 1, { boxFrameX: undefined, boxFrameY: undefined })).toEqual([2, 2]);
+    for (const other of [tube({ boxFrameEven: undefined }), tube({ boxFrameZ: 12 }), tube({ cornerFillet: 0 }), tube({ kind: "box" })]) {
+      expect(footprintFollowerPatch(other, 1.3, 1)).toMatchObject({ boxFrameX: 54 * 1.3, boxFrameY: 54 });
+    }
+    // A side too narrow for its two walls keeps an opening.
+    expect(footprintFollowerPatch(tube(), 0.05, 1).boxFrameX).toBeCloseTo(2.7);
+  });
+
   it("keeps the wall when the tube is scaled", () => {
     const result = scaleShapesByPercent([tube()], 200, "together", () => 1000);
     expect(result.ok).toBe(true);
@@ -183,6 +205,17 @@ describe("even wall in the properties", () => {
       const row = rows(tube({ boxFrame: undefined, boxFrameEven: before }), changes).find((entry) => entry.id === "boxFrame") as { onChange: (value: boolean) => void };
       row.onChange(true);
       expect(changes).toEqual([{ boxFrame: true, boxFrameEven: after }]);
+    }
+  });
+
+  it("keeps the wall when the width or the length is typed", () => {
+    for (const [id, field, opening] of [["width", "width", "boxFrameX"], ["length", "depth", "boxFrameY"]] as const) {
+      const changes: Array<Partial<WorkplaneShape>> = [];
+      (rows(tube(), changes).find((row) => row.id === id) as { onChange: (value: number) => void }).onChange(80);
+      expect(changes[0]).toMatchObject({ [field]: 80, [opening]: 74 });
+      const older: Array<Partial<WorkplaneShape>> = [];
+      (rows(tube({ boxFrameEven: undefined }), older).find((row) => row.id === id) as { onChange: (value: number) => void }).onChange(80);
+      expect(older[0]).not.toHaveProperty(opening);
     }
   });
 

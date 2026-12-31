@@ -36,6 +36,28 @@ export function boxFrameHeightFollowerPatch(shape: WorkplaneShape, height: numbe
   return { boxFrameZ: (shape.boxFrameZ * height) / shape.height };
 }
 
+/**
+ * The openings of a tube with an even wall (Discussion #3240) after its footprint is stretched by `scaleX` and
+ * `scaleZ`, or null for any other frame, whose openings stretch with the sides. Both walls grow by one factor, or one
+ * side pulled longer would leave them uneven: by the whole of a stretch that keeps the proportions, by none of a pull
+ * on one side alone, and in between by what the two have in common. A side left too narrow for its two walls stretches
+ * its opening instead.
+ */
+export function boxFrameEvenFootprintPatch(shape: WorkplaneShape, scaleX: number, scaleZ: number): Partial<WorkplaneShape> | null {
+  if (!shape.boxFrameEven) return null;
+  const frame = shapeBoxFrame(shape);
+  if (!frame?.radii || !boxFrameHasEvenWall(shape)) return null;
+  const common = Math.min(Math.max(1, Math.min(scaleX, scaleZ)), Math.max(scaleX, scaleZ));
+  const opening = (size: number, open: number, scale: number) => {
+    const kept = size * scale - (size - open) * common;
+    return kept > MIN_BOX_FRAME_BAR ? kept : open * scale;
+  };
+  return {
+    ...(shape.boxFrameX ? { boxFrameX: opening(shapeWidth(shape), frame.x, scaleX) } : {}),
+    ...(shape.boxFrameY ? { boxFrameY: opening(shapeDepth(shape), frame.y, scaleZ) } : {}),
+  };
+}
+
 /** The bars a box gets when it is first made a frame. */
 export const DEFAULT_BOX_FRAME_BAR = 2;
 /** The thinnest bar the frame leaves; an opening starts at 0 (no cut that way). */
