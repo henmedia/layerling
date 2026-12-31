@@ -60,7 +60,7 @@ Pri obliki {{ui:shape.pyramid}} se ob spremembi {{ui:prop.sides}} prilagodita tu
 
 Vse oblike iz knjižnice v svojih razdelkih, vsaka s sliko in imenom. Gumb nad pregledom ga natisne samostojno ali shrani kot PDF; na izpisu je pod vsako obliko črta za lastne opombe.
 
-Vse oblike z vsako nastavitvijo, njenim razponom in učinkom so tudi v [katalogu oblik (PDF, v angleščini)](https://layerling.com/downloads/layerling-shapes.pdf).
+Vse oblike z vsako nastavitvijo, njenim razponom in učinkom so tudi v [katalogu oblik (PDF)](https://layerling.com/downloads/layerling-shapes-sl.pdf).
 
 {{shape-sheet}}
 

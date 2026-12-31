@@ -60,7 +60,7 @@ layerling 里的每个零件都从一个形状开始。用这些形状，你可�
 
 按分类列出形状库中的全部形状，并附图片和名称。列表上方的按钮可单独打印此总览或保存为 PDF；打印页中每个形状下方都有一条空白横线，方便手写笔记。
 
-每个形状的全部设置、取值范围和作用也收录在[形状目录（PDF，英文）](https://layerling.com/downloads/layerling-shapes.pdf)中。
+每个形状的全部设置、取值范围和作用也收录在[形状目录（PDF）](https://layerling.com/downloads/layerling-shapes-zh-cn.pdf)中。
 
 {{shape-sheet}}
 

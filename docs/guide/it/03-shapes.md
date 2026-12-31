@@ -60,7 +60,7 @@ Il {{ui:shape.cylinder}} si può tagliare allo stesso modo: sotto i 360° l'{{ui
 
 Tutte le forme della libreria nelle loro sezioni, ciascuna con immagine e nome. Il pulsante sopra l’elenco stampa questa panoramica da sola o la salva come PDF; sulla stampa c’è una riga sotto ogni forma per i tuoi appunti.
 
-Ogni forma con tutte le impostazioni, i loro intervalli e il loro effetto si trova anche nel [catalogo delle forme (PDF, in inglese)](https://layerling.com/downloads/layerling-shapes.pdf).
+Ogni forma con tutte le impostazioni, i loro intervalli e il loro effetto si trova anche nel [catalogo delle forme (PDF)](https://layerling.com/downloads/layerling-shapes-it.pdf).
 
 {{shape-sheet}}
 

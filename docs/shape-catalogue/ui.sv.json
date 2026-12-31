@@ -1,0 +1,78 @@
+{
+  "on": "På",
+  "off": "Av",
+  "freeText": "Fri text",
+  "typeRange": "(skriv {low} till {high})",
+  "typeUpTo": "(skriv upp till {high})",
+  "typeDownTo": "(skriv ned till {low})",
+  "above": "över {value}",
+  "andMore": "{list} och {count} till",
+  "condition": "{label}: {value}",
+  "or": "eller",
+  "conditions": "{outer}, {inner}",
+  "toolEntry": "Ett verktyg för den markerade kroppen; det har ett eget fönster.",
+  "noteNameTag": "Namn, lager och nyckelring ställs in i kortet ”{t:shape.nameTag}”; bokstäverna har samma inställningar som ”{t:shape.text}”.",
+  "noteWormGearSet": "Placerar en snäcka och dess snäckhjul; var och en av dem har inställningarna för ”{t:shape.gear}” med ”{t:inspector.gearType}”.",
+  "noteGridfinity": "Fack, avdelare och deras etiketter har ett eget kort.",
+  "noteBentTube": "Segmenten (längder och bockningsvinklar) har ett eget kort.",
+  "noteArchPart": "Stil och del väljs i kortet ”{t:shape.archPart}”, som också lägger till urtaget för en vägg.",
+  "windowIconTag": "Skapas från en SVG-, PNG- eller JPG-fil i ett eget fönster och justeras sedan i kortet ”{t:iconTag.title}”.",
+  "windowQrCode": "Skapas från en text i ett eget fönster.",
+  "windowToolInsert": "Skapas från ett foto eller en ritning av verktygen i ett eget fönster, på en Gridfinity- eller vanlig lådbotten; ”{t:toolInsert.edit}” öppnar fönstret igen.",
+  "boardWithCamera": "{t:sbcBoard.board}: ett med kamera",
+  "upThroughLid": "Bandkablar, stiftlist eller kameralins upp genom locket: {on}",
+  "title": "Former och inställningar",
+  "coverTitleStart": "Former",
+  "coverTitleEnd": "och inställningar",
+  "coverText": "Hela formbiblioteket med varje inställning, vad den har för startvärde, hur långt den går och vad den gör.",
+  "version": "Version {version}",
+  "shapeCount": "Antal former: {count}",
+  "sectionCount": "Antal avsnitt: {count}",
+  "howToTitle": "Så läser du katalogen",
+  "howToPage": "Så läser du",
+  "howToLead": "Varje form i biblioteket med varje inställning i dess egenskapspanel, med de namn, intervall, val och tips som programmet självt visar. Katalogen genereras ur programmet och stämmer därför med version {version}.",
+  "howTo": [
+    [
+      "Intervall eller val",
+      "För ett tal är det här vad reglaget erbjuder; längder anges i mm, vinklar i grader. Ett plustecken (+) betyder att du kan skriva in ett större värde i fältet, upp till {maximum}; om inmatningen går till en annan gräns anges den gränsen. Vissa gränser beror på formens storlek; de anges för en ny form så som den kommer ur biblioteket."
+    ],
+    [
+      "Startvärde",
+      "Det värde en ny form har. Dina egna sparade standardvärden kan ändra det, och det kan även det spelrum som mätts upp för din skrivare."
+    ],
+    [
+      "Visas med …",
+      "De här inställningarna syns bara när en annan inställning har det angivna värdet, till exempel en brytare som är på eller av eller ett tal över 0."
+    ],
+    [
+      "Solid eller hål",
+      "Varje form är en solid eller ett hål. Ett hål tar bort material från de solider det grupperas med. Färgen väljs på knappen ”{t:inspector.solid}”, och varje form kan göras transparent."
+    ],
+    [
+      "Position och rotation",
+      "Varje form kan flyttas och vridas, genom att dra i handtagen eller skriva in tal. Detta upprepas inte för varje form."
+    ],
+    [
+      "Egna inställningar",
+      "Vissa former har egna paneler, till exempel lagren i en namnskylt eller fickorna i en verktygsinsats. Enkla former har dessutom brytaren ”{t:inspector.keepShapeZone}”, som gör dem till hjälpkroppar: det de täcker i en annan kropp behålls som det är när den kroppen skalas eller sträcks. Användarhandboken på layerling.com förklarar dem."
+    ]
+  ],
+  "contents": "Innehåll",
+  "shapesOne": "1 form",
+  "shapesMany": "Antal former: {count}",
+  "index": "Alfabetiskt register",
+  "indexPage": "Register",
+  "sectionNumber": "Avsnitt {number}",
+  "continued": "{name} (forts.)",
+  "forExample": "Till exempel: {example}",
+  "sameAs": "Samma inställningar som för {name} (sidan {page}).",
+  "notHere": "Saknas här: {list}.",
+  "differentHere": "Annorlunda här:",
+  "hintAsFor": "Som för {name}, sidan {page}.",
+  "shownWith": "Visas med {condition}",
+  "choicesInAll": "(antal val totalt: {count})",
+  "colSetting": "Inställning",
+  "colStart": "Startvärde",
+  "colValues": "Intervall eller val",
+  "colHint": "Vad den gör"
+}

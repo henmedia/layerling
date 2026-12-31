@@ -60,7 +60,7 @@ Der {{ui:shape.polygon}} hat unter {{ui:prop.sides}} den Regler {{ui:prop.corner
 
 Alle Formen der Bibliothek in ihren Abschnitten, jeweils mit Bild und Namen. Der Knopf über der Übersicht druckt sie für sich allein oder speichert sie als PDF; auf dem Ausdruck steht unter jeder Form eine Linie für eigene Notizen.
 
-Jede Form mit allen Einstellungen, ihren Bereichen und ihrer Wirkung steht außerdem im [Formenkatalog (PDF, Englisch)](https://layerling.com/downloads/layerling-shapes.pdf).
+Jede Form mit allen Einstellungen, ihren Bereichen und ihrer Wirkung steht außerdem im [Formenkatalog (PDF)](https://layerling.com/downloads/layerling-shapes-de.pdf).
 
 {{shape-sheet}}
 

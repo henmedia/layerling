@@ -578,7 +578,7 @@ Mere: [Skær et legeme ud af et andet](chapter:solids-and-holes#cutting-one-body
 
 ### Findes der en liste over alle former og deres indstillinger?
 
-Ja. [Formkataloget (PDF, på engelsk)](https://layerling.com/downloads/layerling-shapes.pdf) viser hver form i biblioteket med alle indstillinger: startværdi, hvor langt den rækker, og hvad den gør. Det laves på ny ved hver udgivelse.
+Ja. [Formkataloget (PDF)](https://layerling.com/downloads/layerling-shapes-da.pdf) viser hver form i biblioteket med alle indstillinger: startværdi, hvor langt den rækker, og hvad den gør. Det laves på ny ved hver udgivelse.
 
 Mere: [Alle former på én gang](chapter:shapes#alle-former-pa-en-gang)
 
@@ -619,6 +619,12 @@ Mere: [Eksport](chapter:files-and-saving#eksport)
 layerlings 3MF indeholder ingen egne plader: Bambu Studio og OrcaSlicer læser kun pladerne fra en 3MF sammen med dens projektindstillinger, og de ville erstatte dine egne printer-, filament- og procesprofiler, så eksporten udelader dem. Tryk **Arrange** (A) i slicer-programmet, når filen er åbnet: dele, der fylder det meste af byggepladen, kommer én på hver plade. Eller vælg {{ui:export.platesEach}} under {{ui:export.plates}} i eksporten: så får du en ZIP med én 3MF pr. plade, eller med {{ui:export.saveToShared}} de enkelte filer i servermappen.
 
 Mere: [Eksport](chapter:files-and-saving#eksport)
+
+### Kan jeg designe noget, der er større end min printers plade?
+
+Ja: i {{ui:workspace.title}} under {{ui:workspace.workplane}} går listen {{ui:workspace.size}} op til 2000 × 2000 mm, og i {{ui:workspace.width}} og {{ui:workspace.length}} kan du skrive op til 5000 mm. Når du vil printe, så lav først en kopi med {{ui:dashboard.openCopy}} i designets menu på startsiden, for de næste trin flytter delene fra hinanden. Vælg din printer i kopien samme sted under {{ui:workspace.printer}}: så er hver byggeplade lige så stor som printerens. Markér en del, der er for stor til den, og del den med {{ui:split.modeFit}} i {{ui:editor.tool.split}}. Klik derefter, uden at noget er markeret, på {{ui:editor.tool.buildPlates}} og i linjen på {{ui:plates.arrange}}; det, der ikke kan være på en plade, bliver stående, og [[D]] sætter markerede dele, der hænger i luften, ned.
+
+Mere: [Byggeplader](chapter:view-and-workplane#byggeplader)
 
 ### Hvordan får jeg mine farver ind i sliceren?
 

@@ -578,7 +578,7 @@ Mai mult: [Tăierea unui corp din altul](chapter:solids-and-holes#cutting-one-bo
 
 ### Există o listă cu toate formele și setările lor?
 
-Da. [Catalogul de forme (PDF, în engleză)](https://layerling.com/downloads/layerling-shapes.pdf) prezintă fiecare formă din bibliotecă cu toate setările: valoarea inițială, până unde merge și ce face. Este generat din nou la fiecare versiune.
+Da. [Catalogul de forme (PDF)](https://layerling.com/downloads/layerling-shapes-ro.pdf) prezintă fiecare formă din bibliotecă cu toate setările: valoarea inițială, până unde merge și ce face. Este generat din nou la fiecare versiune.
 
 Mai mult: [Toate formele dintr-o privire](chapter:shapes#toate-formele-dintr-o-privire)
 
@@ -619,6 +619,12 @@ Mai mult: [Exportul](chapter:files-and-saving#exporting)
 3MF-ul din layerling nu conține plăci proprii: Bambu Studio și OrcaSlicer citesc plăcile dintr-un 3MF doar împreună cu setările proiectului, iar acelea ți-ar înlocui propriile profiluri de imprimantă, filament și proces, de aceea exportul le omite. După ce deschizi fișierul, apasă **Arrange** (A) în slicer: piesele care ocupă aproape tot patul merg câte una pe placă. Sau alege la export, sub {{ui:export.plates}}, {{ui:export.platesEach}}: primești un ZIP cu un 3MF pe platformă, sau cu {{ui:export.saveToShared}} fișierele individuale în dosarul de pe server.
 
 Mai mult: [Exportul](chapter:files-and-saving#exporting)
+
+### Pot proiecta ceva mai mare decât platforma imprimantei mele?
+
+Da: în {{ui:workspace.title}}, la {{ui:workspace.workplane}}, lista {{ui:workspace.size}} ajunge până la 2000 × 2000 mm, iar la {{ui:workspace.width}} și {{ui:workspace.length}} poți introduce până la 5000 mm. Pentru printare, fă mai întâi o copie cu {{ui:dashboard.openCopy}} din meniul proiectului de pe pagina de start, pentru că pașii următori îndepărtează piesele unele de altele. În copie, alege-ți imprimanta în același loc, la {{ui:workspace.printer}}: fiecare platformă de printare are atunci mărimea platformei ei. Selectează o piesă prea mare și taie-o cu {{ui:split.modeFit}} din {{ui:editor.tool.split}}. Apoi, fără nimic selectat, fă clic pe {{ui:editor.tool.buildPlates}} și, în bară, pe {{ui:plates.arrange}}; ce nu încape pe o platformă rămâne unde este, iar [[D]] coboară piesele selectate care atârnă în aer.
+
+Mai mult: [Platforme de printare](chapter:view-and-workplane#platforme-de-printare)
 
 ### Cum ajung culorile mele în slicer?
 

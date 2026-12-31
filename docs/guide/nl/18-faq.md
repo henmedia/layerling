@@ -578,7 +578,7 @@ Meer: [Het ene lichaam uit het andere snijden](chapter:solids-and-holes#het-ene-
 
 ### Is er een lijst van alle vormen en hun instellingen?
 
-Ja. De [vormencatalogus (PDF, Engels)](https://layerling.com/downloads/layerling-shapes.pdf) toont elke vorm uit de bibliotheek met alle instellingen: de beginwaarde, het bereik en wat de instelling doet. Hij wordt bij elke release opnieuw gemaakt.
+Ja. De [vormencatalogus (PDF)](https://layerling.com/downloads/layerling-shapes-nl.pdf) toont elke vorm uit de bibliotheek met alle instellingen: de beginwaarde, het bereik en wat de instelling doet. Hij wordt bij elke release opnieuw gemaakt.
 
 Meer: [Alle vormen in één oogopslag](chapter:shapes#alle-vormen-in-een-oogopslag)
 
@@ -619,6 +619,12 @@ Meer: [Exporteren](chapter:files-and-saving#exporteren)
 De 3MF van layerling bevat geen eigen platen: Bambu Studio en OrcaSlicer lezen de platen uit een 3MF alleen samen met de projectinstellingen, en die zouden je eigen printer-, filament- en procesprofielen vervangen, daarom laat de export ze weg. Druk na het openen in de slicer op **Arrange** (A): onderdelen die het grootste deel van het bed innemen, komen één per plaat. Of kies bij het exporteren onder {{ui:export.plates}} {{ui:export.platesEach}}: je krijgt een ZIP met één 3MF per plaat, of met {{ui:export.saveToShared}} de losse bestanden in de servermap.
 
 Meer: [Exporteren](chapter:files-and-saving#exporteren)
+
+### Kan ik iets ontwerpen dat groter is dan het printbed van mijn printer?
+
+Ja: in {{ui:workspace.title}} onder {{ui:workspace.workplane}} gaat de lijst {{ui:workspace.size}} tot 2000 × 2000 mm, en bij {{ui:workspace.width}} en {{ui:workspace.length}} kun je elk tot 5000 mm invullen. Maak om te printen eerst een kopie met {{ui:dashboard.openCopy}} in het menu van het ontwerp op de startpagina, want de volgende stappen schuiven de onderdelen uit elkaar. Kies in de kopie op dezelfde plek je printer onder {{ui:workspace.printer}}: elke bouwplaat is dan zo groot als het printbed. Selecteer een onderdeel dat daarvoor te groot is en verdeel het met {{ui:split.modeFit}} in {{ui:editor.tool.split}}. Klik daarna, zonder iets te selecteren, op {{ui:editor.tool.buildPlates}} en in de balk op {{ui:plates.arrange}}; wat niet op een plaat past, blijft staan, en [[D]] zet geselecteerde onderdelen neer die in de lucht hangen.
+
+Meer: [Bouwplaten](chapter:view-and-workplane#bouwplaten)
 
 ### Hoe komen mijn kleuren in de slicer?
 

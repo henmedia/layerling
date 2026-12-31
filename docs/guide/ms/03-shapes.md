@@ -60,7 +60,7 @@ Pada {{ui:shape.pyramid}}, {{ui:prop.length}} dan {{ui:prop.width}} turut beruba
 
 Setiap bentuk dalam pustaka mengikut bahagiannya, lengkap dengan gambar dan nama. Butang di atas senarai mencetak gambaran keseluruhan ini secara berasingan atau menyimpannya sebagai PDF; pada cetakan terdapat garisan di bawah setiap bentuk untuk nota anda sendiri.
 
-Setiap bentuk dengan semua tetapan, julat dan fungsinya turut terdapat dalam [katalog bentuk (PDF, bahasa Inggeris)](https://layerling.com/downloads/layerling-shapes.pdf).
+Setiap bentuk dengan semua tetapan, julat dan fungsinya turut terdapat dalam [katalog bentuk (PDF)](https://layerling.com/downloads/layerling-shapes-ms.pdf).
 
 {{shape-sheet}}
 

@@ -167,6 +167,7 @@ AI는 사용자가 에디터에서 조작하는 것과 동일한 경로와 기�
 | `layerling_show_overhangs` | 오버행 빗금 표시를 켜거나 끄고 각도를 설정하며, 각 바디별로 서포트가 필요한 면적을 보고합니다 |
 | `layerling_estimate_print` | 선택된 개체 또는 전체 디자인의 부피, 무게 및 필라멘트 사용량을 추정합니다. 속이 꽉 찬 바디 기준 값과 내보내기 창처럼 벽·채우기 기준 대략적 추정치를 함께 제공합니다 |
 | `layerling_check_clearance` | 출력 전에 부품들이 서로 겹치거나 닿는지, 또는 최소 간격보다 가까운지 확인합니다(유격 확인). 한 개체 내부의 분리된 부품도 함께 검사합니다. 닫힌 뚜껑의 옆 간격도 확인합니다 |
+| `layerling_fit_piece` | 두 부품이 서로 끼워지는 부분을 양쪽에서 잘라 먼저 출력할 작은 조각 두 개로 만듭니다(맞춤 시험편 만들기) |
 | `layerling_printer_play` | 설정의 프린터 유격 값({{ui:workspace.printerPlay}})을 읽거나 설정·초기화하고, 유격을 측정할 수 있는 맞춤 테스트 모델을 배치합니다 |
 | `layerling_brick_fit_test` | {{ui:library.section.bricks}}: {{ui:workspace.fitTestMake}} |
 | `layerling_pipe_test_rings` | {{ui:shape.pipeFitting}}: {{ui:pipeFitting.testRings}} |
@@ -197,7 +198,7 @@ AI는 사용자가 에디터에서 조작하는 것과 동일한 경로와 기�
 | `layerling_delete_custom_shape` | 사용자 정의 도형을 삭제합니다. 이미 디자인에 삽입된 바디는 유지됩니다 |
 | `layerling_show_workplane` | 예를 들어 바닥면 촬영을 위해 그리드가 포함된 플레이트를 숨기거나 표시합니다(보기 상태만 변경) |
 | `layerling_focus_mode` | 제목 줄과 하단 막대를 숨겨 작업 공간을 넓히는 집중 모드를 켜고 끕니다(에디터 프레임만 변경) |
-| `layerling_view_mode` | 미리보기(막대와 패널을 숨기고 작업 평면은 남김) 또는 프레젠테이션(모델만, 전체 화면)을 켜고 끕니다; 한 바퀴를 동영상이나 움직이는 GIF로 저장; 프레젠테이션에 고유한 배경을 지정; 모델 옆에 텍스트를 표시 |
+| `layerling_view_mode` | 미리보기(막대와 패널을 숨기고 작업 평면은 남김) 또는 프레젠테이션(모델만, 전체 화면)을 켜고 끕니다; 한 바퀴를 동영상이나 움직이는 GIF로 저장; 프레젠테이션에 고유한 배경을 지정; 모델 옆에 텍스트를 표시; 부품을 떨어뜨려 분해도로 보여 줍니다 |
 | `layerling_detail_level` | 에디터나 스케치의 상세 수준(모델 주변에 표시할 보조 요소의 양)을 읽거나 설정합니다(보기 상태만 변경) |
 | `layerling_set_section_view` | 내부를 들여다볼 수 있도록 평면을 따라 화면을 절단해 보여 줍니다(보기 상태만 변경되며 실제 모델은 잘리지 않습니다) |
 | `layerling_measurements` | 줄자의 측정값을 표시하거나 숨기고 길이 목록을 조회하며, [[Q]] 키처럼 선택 영역 주변의 치수를 표시하거나 숨깁니다. 또한 치수 값을 직접 입력해 숫자를 클릭한 것처럼 끝쪽 개체를 이동할 수 있습니다 |

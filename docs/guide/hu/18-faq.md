@@ -578,7 +578,7 @@ Bővebben: [Egy test kivágása egy másikból](chapter:solids-and-holes#cutting
 
 ### Van lista az összes alakzatról és a beállításaikról?
 
-Igen. Az [alakzatkatalógus (PDF, angolul)](https://layerling.com/downloads/layerling-shapes.pdf) a könyvtár minden alakzatát felsorolja az összes beállítással: a kezdőértékkel, a tartománnyal és a hatással. Minden kiadáskor újra elkészül.
+Igen. Az [alakzatkatalógus (PDF)](https://layerling.com/downloads/layerling-shapes-hu.pdf) a könyvtár minden alakzatát felsorolja az összes beállítással: a kezdőértékkel, a tartománnyal és a hatással. Minden kiadáskor újra elkészül.
 
 Bővebben: [Minden alakzat egy pillantással](chapter:shapes#minden-alakzat-egy-pillantassal)
 
@@ -619,6 +619,12 @@ Bővebben: [Exportálás](chapter:files-and-saving#exportalas)
 A layerling 3MF-je nem hordoz saját lapokat: a Bambu Studio és az OrcaSlicer a lapokat csak a projektbeállításokkal együtt olvassa be egy 3MF-ből, ezek viszont felülírnák a saját nyomtató-, filament- és folyamatprofilodat, ezért az export kihagyja őket. A fájl megnyitása után nyomd meg a szeletelőben az **Arrange** (A) gombot: a nyomtatótér nagy részét kitöltő darabok egyenként kerülnek egy lapra. Vagy válaszd exportáláskor a {{ui:export.plates}} alatt a {{ui:export.platesEach}} lehetőséget: kapsz egy ZIP-et tárgyasztalonként egy 3MF-fel, vagy a(z) {{ui:export.saveToShared}} gombbal az egyes fájlokat a szervermappában.
 
 Bővebben: [Exportálás](chapter:files-and-saving#exportalas)
+
+### Tervezhetek a nyomtatóm tárgyasztalánál nagyobb dolgot?
+
+Igen: a {{ui:workspace.title}} ablakban, a {{ui:workspace.workplane}} részben a {{ui:workspace.size}} lista 2000 × 2000 mm-ig terjed, a {{ui:workspace.width}} és a {{ui:workspace.length}} mezőbe pedig legfeljebb 5000 mm-t írhatsz. Nyomtatáshoz először készíts másolatot a kezdőlapon, a terv menüjében: {{ui:dashboard.openCopy}}, mert a következő lépések széthúzzák az alkatrészeket. A másolatban ugyanitt, a {{ui:workspace.printer}} mezőben válaszd ki a nyomtatódat: ekkor minden tárgyasztal akkora lesz, mint a nyomtatódé. A túl nagy alkatrészt jelöld ki, és vágd szét a {{ui:editor.tool.split}} eszköz {{ui:split.modeFit}} módjával. Ezután kijelölés nélkül kattints a {{ui:editor.tool.buildPlates}} gombra, majd a sávban az {{ui:plates.arrange}} gombra; ami nem fér el egy tárgyasztalon, a helyén marad, a [[D]] pedig leteszi a kijelölt, levegőben lógó alkatrészeket.
+
+Bővebben: [Tárgyasztalok](chapter:view-and-workplane#targyasztalok)
 
 ### Hogyan jutnak el a színeim a szeletelőbe?
 

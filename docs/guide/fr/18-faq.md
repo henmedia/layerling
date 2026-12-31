@@ -578,7 +578,7 @@ Pour en savoir plus : [Découper un corps dans un autre](chapter:solids-and-hole
 
 ### Existe-t-il une liste de toutes les formes et de leurs réglages ?
 
-Oui. Le [catalogue des formes (PDF, en anglais)](https://layerling.com/downloads/layerling-shapes.pdf) présente chaque forme de la bibliothèque avec tous ses réglages : valeur de départ, limites et effet. Il est régénéré à chaque version.
+Oui. Le [catalogue des formes (PDF)](https://layerling.com/downloads/layerling-shapes-fr.pdf) présente chaque forme de la bibliothèque avec tous ses réglages : valeur de départ, limites et effet. Il est régénéré à chaque version.
 
 Pour en savoir plus : [Toutes les formes d'un coup d'œil](chapter:shapes#toutes-les-formes-d-un-coup-d-il)
 
@@ -619,6 +619,12 @@ Pour en savoir plus : [Exportation](chapter:files-and-saving#exportation)
 Le 3MF de layerling ne contient pas de plateaux propres : Bambu Studio et OrcaSlicer ne lisent les plateaux d'un 3MF qu'avec ses réglages de projet, qui remplaceraient vos propres profils d'imprimante, de filament et de procédé, c'est pourquoi l'export les omet. Une fois le fichier ouvert, appuyez sur **Arrange** (A) dans le trancheur : les pièces qui occupent presque tout le plateau passent une par plateau. Ou choisissez {{ui:export.platesEach}} sous {{ui:export.plates}} à l'export : vous obtenez un ZIP avec un 3MF par plateau, ou avec {{ui:export.saveToShared}} les fichiers séparés dans le dossier du serveur.
 
 Pour en savoir plus : [Exportation](chapter:files-and-saving#exportation)
+
+### Puis-je concevoir quelque chose de plus grand que le plateau de mon imprimante ?
+
+Oui : dans {{ui:workspace.title}}, sous {{ui:workspace.workplane}}, la liste {{ui:workspace.size}} va jusqu'à 2000 × 2000 mm, et {{ui:workspace.width}} et {{ui:workspace.length}} acceptent chacune jusqu'à 5000 mm. Pour imprimer, faites d'abord une copie avec {{ui:dashboard.openCopy}} dans le menu du design sur la page d'accueil, car les étapes suivantes écartent les pièces. Dans la copie, choisissez votre imprimante au même endroit, sous {{ui:workspace.printer}} : chaque plateau d'impression a alors la taille du sien. Sélectionnez une pièce trop grande et découpez-la avec {{ui:split.modeFit}} dans {{ui:editor.tool.split}}. Ensuite, sans rien sélectionner, cliquez sur {{ui:editor.tool.buildPlates}} puis, dans la barre, sur {{ui:plates.arrange}} ; ce qui ne tient pas sur un plateau reste en place, et [[D]] pose les pièces sélectionnées qui flottent en l'air.
+
+Pour en savoir plus : [Plateaux d'impression](chapter:view-and-workplane#plateaux-d-impression)
 
 ### Comment mes couleurs arrivent-elles dans le trancheur ?
 

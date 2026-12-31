@@ -578,7 +578,7 @@ Más información: [Recortar un cuerpo de otro](chapter:solids-and-holes#cutting
 
 ### ¿Hay una lista de todas las formas y sus ajustes?
 
-Sí. El [catálogo de formas (PDF, en inglés)](https://layerling.com/downloads/layerling-shapes.pdf) recoge cada forma de la biblioteca con todos sus ajustes: su valor inicial, hasta dónde llega y qué hace. Se vuelve a generar con cada versión.
+Sí. El [catálogo de formas (PDF)](https://layerling.com/downloads/layerling-shapes-es.pdf) recoge cada forma de la biblioteca con todos sus ajustes: su valor inicial, hasta dónde llega y qué hace. Se vuelve a generar con cada versión.
 
 Más información: [Todas las formas de un vistazo](chapter:shapes#todas-las-formas-de-un-vistazo)
 
@@ -619,6 +619,12 @@ Más información: [Exportar](chapter:files-and-saving#exportar)
 El 3MF de layerling no lleva placas propias: Bambu Studio y OrcaSlicer solo leen las placas de un 3MF junto con los ajustes del proyecto, y estos sustituirían tus propios perfiles de impresora, filamento y proceso, por eso la exportación los omite. Tras abrir el archivo pulsa **Arrange** (A) en el laminador: las piezas que ocupan casi toda la cama van una por placa. O elige {{ui:export.platesEach}} en {{ui:export.plates}} al exportar: obtienes un ZIP con un 3MF por placa, o con {{ui:export.saveToShared}} los archivos sueltos en la carpeta del servidor.
 
 Más información: [Exportar](chapter:files-and-saving#exportar)
+
+### ¿Puedo diseñar algo más grande que la cama de mi impresora?
+
+Sí: en {{ui:workspace.title}}, en {{ui:workspace.workplane}}, la lista {{ui:workspace.size}} llega hasta 2000 × 2000 mm, y en {{ui:workspace.width}} y {{ui:workspace.length}} puedes poner hasta 5000 mm. Para imprimirlo, haz primero una copia con {{ui:dashboard.openCopy}} en el menú del diseño en la página de inicio, porque los pasos siguientes separan las piezas. En la copia elige tu impresora en el mismo sitio, en {{ui:workspace.printer}}: cada placa de impresión tiene entonces el tamaño de su cama. Selecciona la pieza que sea demasiado grande y córtala con {{ui:split.modeFit}} en {{ui:editor.tool.split}}. Después, sin nada seleccionado, haz clic en {{ui:editor.tool.buildPlates}} y, en la barra, en {{ui:plates.arrange}}; lo que no cabe en una placa se queda donde está, y [[D]] baja las piezas seleccionadas que quedan en el aire.
+
+Más información: [Placas de impresión](chapter:view-and-workplane#placas-de-impresion)
 
 ### ¿Cómo llegan mis colores al laminador?
 

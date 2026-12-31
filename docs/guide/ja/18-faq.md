@@ -578,7 +578,7 @@ STL、OBJ、3MF には三角形のデータしか入っておらず、エッジ�
 
 ### すべての図形とその設定の一覧はありますか？
 
-はい。[図形カタログ（PDF、英語）](https://layerling.com/downloads/layerling-shapes.pdf)には、ライブラリのすべての図形について、各設定の初期値、範囲、働きが載っています。リリースのたびに作り直されます。
+はい。[図形カタログ（PDF）](https://layerling.com/downloads/layerling-shapes-ja.pdf)には、ライブラリのすべての図形について、各設定の初期値、範囲、働きが載っています。リリースのたびに作り直されます。
 
 くわしくは：[すべてのシェイプ一覧](chapter:shapes#all-shapes-at-a-glance)
 
@@ -619,6 +619,12 @@ STL ファイルには単位がなく、数値だけが入っています。laye
 layerlingの3MFには専用のプレートは入っていません。Bambu StudioとOrcaSlicerは3MFのプレートをプロジェクト設定と一緒にしか読み込まず、その設定は自分のプリンター・フィラメント・プロセスのプロファイルを置き換えてしまうため、書き出しでは省いています。ファイルを開いたらスライサーで**Arrange**（A）を押してください。ベッドの大半を占めるパーツは1枚に1つずつ配置されます。または書き出しの{{ui:export.plates}}で{{ui:export.platesEach}}を選ぶと、プレートごとに3MFが1つ入ったZIPが得られます（{{ui:export.saveToShared}}ではサーバーフォルダーに個別のファイルとして保存されます）。
 
 くわしくは：[エクスポート](chapter:files-and-saving#exporting)
+
+### プリンターのベッドより大きなものをデザインできますか？
+
+できます。{{ui:workspace.title}}の{{ui:workspace.workplane}}にある{{ui:workspace.size}}の一覧では 2000 × 2000 mm まで選べ、{{ui:workspace.width}}と{{ui:workspace.length}}にはそれぞれ 5000 mm まで入力できます。プリントするときは、このあとの手順でパーツどうしが離れるので、まずスタートページのデザインのメニューにある{{ui:dashboard.openCopy}}でコピーを作ってください。コピーでは同じ場所の{{ui:workspace.printer}}で自分のプリンターを選びます。すると、どのビルドプレートもそのベッドと同じ大きさになります。大きすぎるパーツは選択して、{{ui:editor.tool.split}}の{{ui:split.modeFit}}で切り分けます。そのあと何も選択せずに{{ui:editor.tool.buildPlates}}をクリックし、バーの{{ui:plates.arrange}}をクリックしてください。プレートに収まらないものはそのままの場所に残り、宙に浮いたパーツは選択して [[D]] を押すと下におります。
+
+くわしくは：[ビルドプレート](chapter:view-and-workplane#build-plates)
 
 ### 自分の付けた色をスライサーに持っていくにはどうしますか？
 
