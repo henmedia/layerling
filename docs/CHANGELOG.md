@@ -6,6 +6,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+- **Lattice tower: a model scale, and rods that still print (Discussion #3259, jmmile):** **Scale** brings a tower to O, H0, TT, N or a scale of your own such as 1:87.1: every measure follows, only the play and the bolt holes stay, and another scale brings the measures back exactly. **Least thickness** keeps legs, braces, pins and plates from getting too thin to print; a small scale sets it to 0.8 mm, 0 turns it off. The sizes can now also be set smaller than before. An AI sets both with `towerScale` and `towerMinRod`. Saved towers stay as they are. In a top with very low leaning legs the sleeve's bore no longer cuts into the braces under it.
+
 - **Chamfer and fillet: the search for the largest size is always there (Discussion #3261, ddemtlapps):** **Find the largest size that fits** showed only after a size had been refused, so people typed in one far too large to get to it. It now stands right under the size. From a size that fits it searches upwards, below one that is too large downwards as before. If nothing larger fits, the size stays and the status line says so.
 
 - **FAQ: a threaded hole that measures smaller than typed (Discussion #3213, lshantz-sketch):** A new question explains that the width shown in the view includes the chamfer at the hole's mouth, and that the thread's size goes into **Diameter** in the properties panel, in every language of the guide.

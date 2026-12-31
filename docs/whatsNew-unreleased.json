@@ -172,6 +172,31 @@
   },
   {
     "topic": {
+      "en": "New shapes and threads",
+      "de": "Neue Formen und Gewinde",
+      "da": "Nye former og gevind"
+    },
+    "title": {
+      "en": "Lattice tower: in your model railway's scale",
+      "de": "Gittermast: im Maßstab deiner Modellbahn",
+      "da": "Gittermast: i din modelbanes målestok"
+    },
+    "body": {
+      "en": "The lattice tower now has a Scale: O, H0, TT, N or one of your own. All its measures follow at once.\n\nThen type the size you want as a sum, for example 50ft/160 under Lattice height for a 50 ft tower in N.\n\nSo that small towers can still be printed, Least thickness keeps legs and braces at 0.8 mm or more. Choose another scale and the measures come back exactly.",
+      "de": "Der Gittermast hat jetzt einen Maßstab: O, H0, TT, N oder einen eigenen. Alle Maße gehen auf einmal mit.\n\nDanach tippst du das gewünschte Maß als Rechnung ein, zum Beispiel 15m/160 bei „Höhe des Gitters“ für einen 15 Meter hohen Mast in N.\n\nDamit sich auch kleine Masten drucken lassen, hält die Mindestdicke Beine und Streben bei mindestens 0,8 mm. Wählst du einen anderen Maßstab, kommen die Maße genau zurück.",
+      "da": "Gittermasten har nu en målestok: O, H0, TT, N eller din egen. Alle mål følger med på én gang.\n\nSkriv derefter det ønskede mål som et regnestykke, for eksempel 15m/160 under Gitterets højde for en 15 meter høj mast i N.\n\nFor at små master stadig kan printes, holder Mindste tykkelse ben og stivere på mindst 0,8 mm. Vælger du en anden målestok, kommer målene nøjagtigt tilbage."
+    },
+    "guide": {
+      "section": "latticeTower"
+    },
+    "image": {
+      "file": "lattice-tower-scale.jpg",
+      "width": 1200,
+      "height": 708
+    }
+  },
+  {
+    "topic": {
       "en": "Boxes and lids",
       "de": "Kisten und Deckel",
       "da": "Kasser og låg"
