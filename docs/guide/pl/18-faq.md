@@ -396,15 +396,21 @@ Więcej: [Zmiana rozmiaru grupy: otwory i małe części zostają](chapter:solid
 
 Więcej: [Jaskółczy ogon](chapter:threads-and-mechanics#jaskolczy-ogon)
 
+### Jak obrócić jaskółcze ogony przy dzieleniu części?
+
+W ustawieniach jaskółczego ogona, nie płaszczyzną: przy wybranym {{ui:split.connectors.dovetail}} wyłącz {{ui:split.dovetailAutoTurn}} i ustaw {{ui:split.dovetailTurn}}. 0 układa pióra wzdłuż, 90 w poprzek, a kąt pośredni obraca je o tyle. {{ui:split.connectorCount}} określa, ile piór stoi obok siebie. Obracanie całego projektu nie pomaga, bo kierunek automatyczny dopasowuje się do powierzchni cięcia.
+
+Więcej: [Dzielenie](chapter:solids-and-holes#dzielenie)
+
 ### Dlaczego mój gwint zachowuje ten sam rozmiar, gdy powiększam grupę?
 
-Gwint w płycie lub bez okrągłej ścianki wokół niego zachowuje swój rozmiar, aby śruba nadal pasowała. Gwint na ściance okrągłego ciała, na przykład słoika lub pokrywki, rośnie na średnicy razem z nim, gdy powiększasz grupę równo w obu kierunkach w poprzek osi. Jego skok pozostaje bez zmian. Zmień rozmiar obu połówek (słoika i pokrywki) tak samo, aby nadal do siebie pasowały. Jeśli chcesz ustawić średnicę ręcznie, otwórz grupę lub ją rozgrupuj, wybierz gwint i wpisz średnicę.
+Gwint w płycie lub bez okrągłej ścianki wokół niego zachowuje swój rozmiar, aby śruba nadal pasowała. Gwint na ściance okrągłego ciała, na przykład słoika lub pokrywki, rośnie na średnicy razem z nim, gdy powiększasz grupę równo w obu kierunkach w poprzek osi. Jego skok pozostaje bez zmian. Zmień rozmiar obu połówek (słoika i pokrywki) tak samo, aby nadal do siebie pasowały. Jeśli chcesz ustawić średnicę ręcznie, otwórz grupę lub ją rozgrupuj, wybierz gwint i wpisz średnicę. Otwór gwintowany wycięty wprost w cienkim okrągłym pierścieniu, bez własnego otworu, także rośnie razem z pierścieniem.
 
 Więcej: [Zmiana rozmiaru grupy: otwory i małe części zostają](chapter:solids-and-holes#zmiana-rozmiaru-grupy-otwory-i-male-czesci-zostaja)
 
 ### Dlaczego mój otwór gwintowany jest mniejszy niż wpisany rozmiar?
 
-Szerokość pokazywana w widoku przy otworze gwintowanym obejmuje fazkę u wlotu, a ta jest szersza niż sam gwint. Jeśli wpiszesz tam 97,5 mm, gwint o skoku 2 mm będzie miał około 95,3 mm, a skok też się trochę zmieni. Wpisz rozmiar raczej w polu {{ui:prop.diameter}} w panelu właściwości, dla otworu i dla pasującej do niego śruby, a w polu {{ui:prop.pitch}} ustaw dla obu tę samą wartość. Wartość {{ui:prop.clearance}} zostanie wtedy dodana do otworu i go poszerzy, nigdy nie zwęzi. Mierzony między wierzchołkami gwintu każdy otwór gwintowany jest węższy niż jego średnica.
+Szerokość pokazywana w widoku przy otworze gwintowanym obejmuje fazkę u wlotu, a ta jest szersza niż sam gwint. Jeśli wpiszesz tam 97,5 mm, gwint o skoku 2 mm będzie miał około 95,3 mm, a skok też się trochę zmieni. Wpisz rozmiar raczej w polu {{ui:prop.diameter}} w panelu właściwości, dla otworu i dla pasującej do niego śruby, a w polu {{ui:prop.pitch}} ustaw dla obu tę samą wartość. Wartość {{ui:prop.clearance}} zostanie wtedy dodana do otworu i go poszerzy, nigdy nie zwęzi. Mierzony między wierzchołkami gwintu każdy otwór gwintowany jest węższy niż jego średnica. Jeśli otwór jest z jednej strony węższy niż z drugiej, gwint jest stożkowy, często po rozmiarze rury NPT, którego wymiary później zmieniono. Kliknij {{ui:inspector.threadMakeStraight}} we właściwościach, dla otworu i dla śruby. {{ui:prop.clearance}} liczy się tylko dla typu {{ui:thread.bore}}: {{ui:thread.rod}} użyty jako otwór nie ma luzu.
 
 Więcej: [Gwinty do druku 3D](chapter:threads-and-mechanics#gwinty-do-druku-3d)
 

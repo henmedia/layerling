@@ -95,7 +95,7 @@ import { calibratedReferenceImage, dataUrlByteLength, isReferenceImage, LARGE_RE
 import { alignCoordinate, alignReferenceBounds, alignedShapesForSelection, middleOnSideAlignmentState } from "@/lib/alignMiddleOnSide";
 import { effectiveMirrorAnchorId, mirroredShapesForSelection } from "@/lib/mirrorPivot";
 import { clashingPockets, correctedOutline, mcpToolInsertOutlines } from "@/lib/toolInsertOutline";
-import { regeneratedToolInsertShape, TOOL_PHOTO_SIDE, toolDrawingFromSvg, toolDrawingPicture, toolInsertOf, toolInsertShape, toolPhotoSheet } from "@/lib/editorToolInsert";
+import { regeneratedToolInsertShape, TOOL_PHOTO_SIDE, toolDrawingFromSvg, toolDrawingPicture, toolInsertOf, toolInsertShape, toolPdfPage, toolPhotoSheet } from "@/lib/editorToolInsert";
 import { MAX_PAPER_SIDE, MIN_PAPER_SIDE, PAPER_FORMAT_IDS, normalizePaperFormat, type PaperCorners } from "@/lib/paperPhoto";
 import {
   defaultToolSensitivity,
@@ -122,6 +122,7 @@ import {
   MIN_TOOL_INSERT_RIM,
   MIN_TOOL_INSERT_SIZE,
   normalizeToolInsertSettings,
+  outlinesPicture,
   pocketOutline,
   TOOL_INSERT_DEFAULTS,
   toolField,
@@ -159,6 +160,7 @@ import { isSlottedBar, newProfileBarFill, profileBarFillKind, type ProfileBarFil
 import { profileBarFillBar } from "@/lib/profileBar";
 import { DEFAULT_SBC_BOARD, MAX_SBC_BUTTON_REACH, MAX_SBC_CLEARANCE, MAX_SBC_REACH, MAX_SBC_UP_REACH, MIN_SBC_UP_REACH, SBC_BOARD_ORDER, type SbcBoardSettings, type SbcBoardType } from "@/lib/sbcBoards";
 import { DEFAULT_QR_WIDTH, MAX_QR_HEIGHT, MAX_QR_WIDTH, MIN_QR_ENGRAVED_PLATE_THICKNESS, MIN_QR_HEIGHT, MIN_QR_WIDTH, QR_BYTE_CAPACITY, QR_ERROR_CORRECTIONS, QR_STYLES, normalizeQrSettings, qrByteLength, qrMatrix, qrModuleSize, qrModuleTooSmall, qrTextFits, type QrCodeSettings, type QrErrorCorrection, type QrStyle } from "@/lib/qrCode";
+import { isPdfFile } from "@/lib/pdfPicture";
 import { iconSourceFromFile, PICTURE_FILE_ACCEPT, picturePixels, type IconSource } from "@/lib/pictureIcon";
 import { drawnWithManifold, forgetManifoldRuntime, loadedManifoldRuntime, madeToKeep, madeToKeepOrNull, madeWhole, manifoldFaults, manifoldRevision, measuredForView, onManifoldReady } from "@/lib/manifoldHandle";
 import { canApplySketchCornerTreatment } from "@/lib/sketchFilletChamfer";
@@ -192,8 +194,9 @@ import type { MagnetPartnerState } from "./workplane/MagnetPocketPanel";
 import { MAGNET_POCKET_DEFAULTS, MAGNET_POCKET_SHAPES, MAGNET_POCKET_START_GAPS, MAX_MAGNET_POCKET_CHAMFER, MAX_MAGNET_POCKET_DIAMETER, MAX_MAGNET_POCKET_GAP, MAX_MAGNET_POCKET_HEIGHT, MIN_MAGNET_POCKET_DIAMETER, MIN_MAGNET_POCKET_GAP, MIN_MAGNET_POCKET_HEIGHT, changeMagnetPocketSpec, magnetPocketMeasures, magnetSizeLabel, magnetSizeName, normalizeMagnetPocketSpec, type MagnetPocketSpec } from "@/lib/magnetPocket";
 import { readMagnetPocketTicks, rememberMagnetPocketTicks } from "@/lib/magnetPocketMemory";
 import { checkMagnetPartner, findMagnetPartner, groupMagnetPartner, magnetInsertSpec, makeMagnetPocketHoles, readMagnetFace } from "@/lib/magnetPocketGeometry";
-import { PAINT_VIEW_SIDES, clearPaintedMeshCache, paintBrushStroke, paintColoursWholeFaces, paintedBodyMesh, paintLassoStroke, paintLassoStrokeInSight, paintOccluders, paintSideLasso, paintStrokeAt, paintSurfaceNormalAt, rebasePaintStrokes, shownPaintColors, withPaintFinished, withRebasedPaint, type PaintBrushSample, type PaintLassoView, type PaintOccluder } from "@/lib/paintMesh";
-import { canPaintShape, paintableBodies, DEFAULT_PAINT_TOOL, designPaintColors, normalizePaintStroke, normalizePaintTool, paintColors, paintStartColor, paintStrokeCuts, steppedFillAngle, PAINT_MAX_ANGLE, PAINT_MAX_BAND, PAINT_MAX_DIAMETER, PAINT_MAX_GAP_AREA, PAINT_MAX_STROKES, PAINT_MIN_ANGLE, PAINT_MIN_BAND, PAINT_MIN_DIAMETER, PAINT_MIN_GAP_AREA, type PaintStroke, type PaintToolSettings } from "@/lib/paint";
+import { PAINT_VIEW_SIDES, clearPaintedMeshCache, paintBrushStroke, paintColoursWholeFaces, paintedBodyMesh, paintLassoStroke, paintLassoStrokeInSight, paintOccluders, paintSideLasso, paintSmoothStroke, paintStrokeAt, paintSurfaceNormalAt, rebasePaintStrokes, shownPaintColors, withPaintFinished, withRebasedPaint, type PaintBrushSample, type PaintLassoView, type PaintOccluder, type PaintedMesh } from "@/lib/paintMesh";
+import { mirroredPaintStrokes, normalizePaintMirror } from "@/lib/paintMirror";
+import { canPaintShape, paintableBodies, DEFAULT_PAINT_TOOL, designPaintColors, normalizePaintStroke, normalizePaintTool, paintColors, paintMirrorAxes, paintStartColor, paintStrokeCuts, steppedFillAngle, PAINT_MAX_ANGLE, PAINT_MAX_BAND, PAINT_MAX_DIAMETER, PAINT_MAX_GAP_AREA, PAINT_MAX_STROKES, PAINT_MIN_ANGLE, PAINT_MIN_BAND, PAINT_MIN_DIAMETER, PAINT_MIN_GAP_AREA, PAINT_MIRROR_AXES, PAINT_SMOOTH_MAX_ANGLE, PAINT_SMOOTH_MAX_STRENGTH, PAINT_SMOOTH_MIN_ANGLE, PAINT_SMOOTH_MIN_STRENGTH, type PaintStroke, type PaintToolSettings } from "@/lib/paint";
 import { normalizePicturePaint, picturePaintSteps, picturePaintTargets, picturePassesThrough, pictureAreas, preparePicturePaint, PICTURE_PAINT_MAX_COLORS, PICTURE_PAINT_MIN_COLORS, PICTURE_PAINT_RASTER_SIDE, type PicturePaintSettings } from "@/lib/picturePaint";
 import { normalizeHexColor } from "@/lib/coloredImport";
 import { DEFAULT_FACE_TOOL, facesThickness, faceToolSettingsOn, normalizeFaceTool, sameFace, toggledFacePick, type FaceToolPick, type FaceToolSettings } from "@/lib/faceTool";
@@ -314,7 +317,7 @@ import { attachmentsFingerprint } from "@/lib/projectAttachments";
 import { DESIGN_SIDES_EVENT, designPartsOf, designSidesOf, sameFiles, sameNotes, serverPartsLimitText, type HeldDesignState, type PackedDesignParts, type ServerDesignParts, type ServerOpening } from "@/lib/serverDesignParts";
 import { ATTACHMENT_MCP_READ_ACTIONS, attachmentMcpCommand, attachmentMcpList } from "@/lib/projectAttachmentsMcp";
 import { appendEditorHistorySnapshot, boundedEditorHistoryState, canonicalShapeList, continuesKeyRun, type KeyRun, editorHistoryBranch, editorHistoryEntry, editorHistoryForExport, historyPlateChange, historyPlateLayoutChange, historyStateAt, historyWithPlateChangesFolded, historyWithPlateLayoutWritten, historyWithPlatesWritten, historyWithUnfinishedState, hydrateEditorHistoryState, jumpEditorHistoryState, notesForHistoryIndex, projectSceneFingerprint, projectShapesFingerprint, sameButForPaint, withHistoryPlateChange, workplaneForHistoryIndex, workspaceAcrossHistory, workspaceAcrossHistoryFollow, type EditorHistoryEntry, type EditorHistoryState, type HistoryPlateChange } from "@/lib/editorHistory";
-import { readBrowserStorageUse, sameBrowserStorageUse, type BrowserStorageUse } from "@/lib/historyMemoryMeter";
+import { memoryMeterLevel, memoryMeterShown, readBrowserStorageUse, sameBrowserStorageUse, type BrowserStorageUse } from "@/lib/historyMemoryMeter";
 import { HistoryMemoryMeter } from "./workplane/HistoryMemoryMeter";
 import { deleteHistoryEntries, formatHistoryBytes, historyFreedBytes, historyIndexAfterDelete, historyTotalBytes, largeHistoryNotice, veryLargeHistoryNotice } from "@/lib/historyStepSizes";
 import { snapShapeFootprintToVisibleGrid, visibleGridStep } from "@/lib/gridSnap";
@@ -545,6 +548,7 @@ import { BLEND_DETAILS, BLEND_RADIUS, blendStretch, drawnBlendRadius } from "@/l
 import { ALIGN_PLATE_ID, alignPlateShape, distributedShapesForSelection, distributionState, type DistributeProblem, type DistributeResult } from "@/lib/alignDistribute";
 import { type EdgeToolPart, clearMergedPlainGroupContentCache, cutterReachesBody, expandBundles, cloneAsGroupChild, closedMeshSolid, shapeToManifoldSolid, splitShapesIntoPieces, splitShapesIntoGrid, withLooseDowelsClear, splitFitPlaneGroups, splitFitNotice, splitFitPiecesOverBed, splitFitRefusal, withSplitConnectorRooms, mergeSplitConnectorPreviews, withClosedHolesNote, withConnectorsNote, stretchNotice, stretchLengthLabel, type RebuildStretchedGroup, MAX_STRETCH_LENGTH, DEFAULT_STRETCH_LENGTH, exportBodiesWithLooseHoles, formatSectionOffset, SECTION_SEEN_FROM_KEYS, visibleExportShapes, colorSeparatedExportMeshes, exportColorOrder, disposeManifold, canIntersectShapes, buildIntersectionShapeFromSelection, canBlendShapes, type BlendBuildOptions, canHullShapes, buildHullShapeFromSelection, groupedShape, rebuiltGroupFinish, quaternionForShape, rotationFromQuaternion, cleanShapePatch, restoreGroupedChildren, restoreGroupedChildrenForEdges, separateBundleParts, groupOpensAsDrawn, openEdgesAddedByEdgeTreatment, resolvedExportColor, unionOverlappingExportMeshes } from "@/lib/editorBooleans";
 import { handleViewArrowKey } from "@/lib/viewArrowKeys";
+import { useViewBars } from "@/lib/viewBars";
 import { stepAxisVector, type SelectionStep, type StepAxis } from "@/lib/stepCommands";
 import { createKeyRepeatBatch } from "@/lib/keyRepeatBatch";
 import { shapeAxisKeyHeld } from "@/lib/shapeAxisKey";
@@ -613,6 +617,16 @@ const HolePatternPanel = lazyPanel(() => import("./workplane/HolePatternPanel").
 const ThreadInsertPanel = lazyPanel(() => import("./workplane/ThreadInsertPanel").then((module) => module.ThreadInsertPanel));
 const MagnetPocketPanel = lazyPanel(() => import("./workplane/MagnetPocketPanel").then((module) => module.MagnetPocketPanel));
 const PaintPanel = lazyPanel(() => import("./workplane/PaintPanel").then((module) => module.PaintPanel));
+
+/** A stroke and what the tool's mirror makes of it on the other side of the body (paintMirror.ts), the stroke itself first. */
+function withPaintMirror(source: WorkplaneShape, stroke: PaintStroke | null, settings: PaintToolSettings) {
+  return [stroke, ...mirroredPaintStrokes(source, stroke, paintMirrorAxes(settings))];
+}
+
+/** A stroke from the mirror that paints what is painted already, a fill of the face the mirror runs through: it is left out. */
+function paintsNothingNew(was: PaintedMesh | null, laid: PaintedMesh | null) {
+  return Boolean(was && laid && laid.faces.length === was.faces.length && laid.colors.every((entry, face) => entry === was.colors[face]));
+}
 const FaceToolPanel = lazyPanel(() => import("./workplane/FaceToolPanel").then((module) => module.FaceToolPanel));
 const RuinPanel = lazyPanel(() => import("./workplane/RuinPanel").then((module) => module.RuinPanel));
 const SupportRibPanel = lazyPanel(() => import("./workplane/SupportRibPanel").then((module) => module.SupportRibPanel));
@@ -2410,6 +2424,17 @@ async function silhouetteLoops(shapes: WorkplaneShape[], cutMeshes: ReadonlyArra
 async function silhouetteDxf(shapes: WorkplaneShape[], cutMeshes: ReadonlyArray<MeshData | null> = [], bridges: StencilBridgeOptions | null = null): Promise<DxfResult & { openCount: number; bridgeCount: number; unheldCount: number }> {
   const { loops, bridgeCount, unheldCount } = await silhouetteLoops(shapes, cutMeshes, bridges);
   return { ...(await loadDxfExport()).outlinesToDxf({ loops }), openCount: 0, bridgeCount, unheldCount };
+}
+
+/**
+ * What a tool insert takes from shapes of the design (Discussion #3249): their outlines from above in mm, those that touch
+ * joined, with the holes selected along with them cut.
+ */
+async function toolOutlines(shapes: readonly WorkplaneShape[]) {
+  const { visible, hiddenNote } = visibleExportShapes(shapes);
+  if (!visible.some((shape) => !shape.hole)) throw new Error(t(hiddenNote ? "status.exportOnlyHidden" : "status.selectSolidBeforeExport"));
+  const { solids, meshes, cut } = await wholeOnThePage(() => exportBodiesWithLooseHoles(visible));
+  return (await silhouetteLoops(solids, meshes.map((mesh, index) => (cut[index] ? mesh : null)))).loops;
 }
 
 /**
@@ -4804,6 +4829,7 @@ export function LayerlingEditor({
   // Preview and presentation (Discussion #2858): the screen for the model for a while, by Ctrl+Alt+P and Ctrl+Alt+F.
   const viewMode = useViewMode();
   const footerRoom = useFooterRoom();
+  const { memoryBar: memoryBarOn } = useViewBars();
   const viewModeRef = useRef(viewMode.mode);
   viewModeRef.current = viewMode.mode;
   /** Whether a view can come now: in the 3D view or in an open sketch (Discussion #2954), not behind the start page. */
@@ -19722,10 +19748,11 @@ export function LayerlingEditor({
   const paintStrokeResetRef = useRef(0);
 
   /**
-   * A stroke onto the painted bodies `ids`, as one step of the history: `strokesOf` makes it for each of them. A body on
-   * which it finds nothing is left as it is.
+   * A stroke onto the painted bodies `ids`, as one step of the history: `strokesOf` makes it for each of them, the
+   * stroke itself first and then what the mirror makes of it. A body on which it finds nothing is left as it is.
+   * `smoothing`: the strokes smooth borders instead of painting, and the status line says so.
    */
-  const addPaintStroke = useCallback((ids: readonly string[], cuts: boolean, strokesOf: (source: WorkplaneShape, all: readonly WorkplaneShape[]) => ReadonlyArray<PaintStroke | null>) => {
+  const addPaintStroke = useCallback((ids: readonly string[], cuts: boolean, strokesOf: (source: WorkplaneShape, all: readonly WorkplaneShape[]) => ReadonlyArray<PaintStroke | null>, smoothing = false) => {
     const tool = paintTool;
     if (!tool) return;
     // As the bodies are when the stroke is drawn, not when its turn comes: one moved while it waits was not painted there.
@@ -19757,6 +19784,7 @@ export function LayerlingEditor({
       const painted = new Map<string, WorkplaneShape>();
       let color: string | undefined;
       let full = false;
+      let limited = false;
       let breath = performance.now();
       for (const source of sources) {
         if (performance.now() - breath > 80) {
@@ -19767,16 +19795,20 @@ export function LayerlingEditor({
           if (!stillPainting() || sources.some((entry) => !now.has(entry))) return;
         }
         let next = source;
-        for (const stroke of strokesOf(source, all)) {
+        for (const [index, stroke] of strokesOf(source, all).entries()) {
           if (!stroke) continue;
           color ??= stroke.color;
           const more = { ...next, paint: [...(next.paint ?? []), stroke] };
           // Laid now, the painted mesh is ready for the view; a stroke that found nothing would only sit in the file.
-          if ((paintedBodyMesh(more)?.skipped ?? 0) > (paintedBodyMesh(next)?.skipped ?? 0)) continue;
+          const laid = paintedBodyMesh(more);
+          const was = paintedBodyMesh(next);
+          if ((laid?.skipped ?? 0) > (was?.skipped ?? 0)) continue;
+          if (index > 0 && paintsNothingNew(was, laid)) continue;
           if ((next.paint?.length ?? 0) >= PAINT_MAX_STROKES) {
             full = true;
             break;
           }
+          limited ||= (laid?.smoothLimited ?? 0) > (was?.smoothLimited ?? 0);
           next = more;
         }
         if (full) break;
@@ -19788,10 +19820,11 @@ export function LayerlingEditor({
         return;
       }
       if (!painted.size) {
-        setNotice(t("status.paintNothing"));
+        setNotice(t(smoothing ? "status.paintSmoothNothing" : "status.paintNothing"));
         return;
       }
-      commitShapes(shapesRef.current.map((shape) => painted.get(shape.id) ?? shape), selectedIdsRef.current, t(color ? "status.paintAdded" : "status.paintErased"));
+      commitShapes(shapesRef.current.map((shape) => painted.get(shape.id) ?? shape), selectedIdsRef.current, t(smoothing ? "status.paintSmoothed" : color ? "status.paintAdded" : "status.paintErased"));
+      if (limited) setNotice(t("status.paintSmoothLimited"), true);
     };
     const run = paintRunRef.current.then(lay);
     paintRunRef.current = run.catch(() => undefined);
@@ -19807,7 +19840,7 @@ export function LayerlingEditor({
     }
     // A band runs level round every body it meets at that height; a fill or a circle is the clicked body's own.
     const ids = tool.settings.mode === "height" ? tool.sourceIds : [pick.shapeId];
-    void addPaintStroke(ids, tool.settings.mode !== "fill", (source) => [paintStrokeAt(source, pick.point, pick.normal, tool.settings)]);
+    void addPaintStroke(ids, tool.settings.mode !== "fill", (source) => withPaintMirror(source, paintStrokeAt(source, pick.point, pick.normal, tool.settings), tool.settings));
   }, [addPaintStroke, paintTool]);
 
   const paintBrush = useCallback((samples: PaintBrushSample[]) => {
@@ -19821,8 +19854,12 @@ export function LayerlingEditor({
       if (last?.id === id) last.samples.push(sample);
       else runs.push({ id, samples: [sample] });
     }
-    void addPaintStroke(tool.sourceIds.filter((id) => runs.some((run) => run.id === id)), true, (source) =>
-      runs.filter((run) => run.id === source.id).map((run) => paintBrushStroke(source, run.samples, tool.settings)));
+    // The brush that smooths lays no line: it says where the borders are smoothed (Discussion #3232).
+    const smoothing = tool.settings.mode === "smooth";
+    void addPaintStroke(tool.sourceIds.filter((id) => runs.some((run) => run.id === id)), !smoothing, (source) =>
+      runs.filter((run) => run.id === source.id).flatMap((run) => withPaintMirror(source, smoothing
+        ? paintSmoothStroke(source, tool.settings, run.samples.map((sample) => sample.point))
+        : paintBrushStroke(source, run.samples, tool.settings), tool.settings)), smoothing);
   }, [addPaintStroke, paintTool]);
 
   const paintLasso = useCallback((view: PaintLassoView, outline: Array<[number, number]>) => {
@@ -19830,10 +19867,22 @@ export function LayerlingEditor({
     if (!tool) return;
     // Over several bodies at once, what one of them or another body hides stays unpainted (Discussion #3096).
     let occluders: PaintOccluder[] | null = null;
-    void addPaintStroke(tool.sourceIds, true, (source, all) => [tool.sourceIds.length === 1
+    void addPaintStroke(tool.sourceIds, true, (source, all) => withPaintMirror(source, tool.sourceIds.length === 1
       ? paintLassoStroke(source, view, outline, tool.settings)
-      : paintLassoStrokeInSight(source, view, outline, tool.settings, (occluders ??= paintOccluders(all)))]);
+      : paintLassoStrokeInSight(source, view, outline, tool.settings, (occluders ??= paintOccluders(all))), tool.settings));
   }, [addPaintStroke, paintTool]);
+
+  /**
+   * Smooth all borders: a stroke of its own on every painted body whose colours meet in steps or waves, so Undo takes it
+   * back; none where the borders are smooth already (Discussion #3232).
+   */
+  const smoothPaintBorders = useCallback(() => {
+    const tool = paintTool;
+    if (!tool) return;
+    // Laid in turn with the strokes drawn before it: one still waiting would be left unsmoothed, or be dropped.
+    const ids = paintSourcesOf(tool).filter((source) => !source.hidden && (source.paint?.length || !source.locked)).map((source) => source.id);
+    void addPaintStroke(ids, false, (source) => [source.paint?.length ? paintSmoothStroke(source, tool.settings) : null], true);
+  }, [addPaintStroke, paintSourcesOf, paintTool]);
 
   /** Fill gaps: a stroke of its own on every body that has such specks, so Undo takes it back; none when no patch is that small. */
   const fillPaintGaps = useCallback(() => {
@@ -24945,6 +24994,19 @@ export function LayerlingEditor({
     return record ? { id: toolInsertEditId, record } : null;
   }, [shapes, toolInsertEditId, toolInsertPanelOpen]);
 
+  // The shapes selected while the window is open, whose outlines it can take as the tools (Discussion #3249); the insert it
+  // was opened again for is none of them.
+  const toolInsertSelection = useMemo(() => {
+    if (!toolInsertPanelOpen) return null;
+    const tools = selectedShapes.filter((shape) => shape.id !== toolInsertEditId);
+    const solids = visibleExportShapes(tools).visible.filter((shape) => !shape.hole);
+    if (!solids.length) return null;
+    return {
+      name: tools.length === 1 ? displayShapeName(tools[0]) : tPlural(tools.length, "array.targetMany", "array.targetMany"),
+      outlines: () => toolOutlines(tools),
+    };
+  }, [selectedShapes, toolInsertEditId, toolInsertPanelOpen]);
+
   // The tool insert card in the properties panel: "Change settings" opens the window again for the selected insert.
   const toolInsertControls = useMemo(() => {
     const record = selectedShapes.length === 1 && !bodyLocked(selectedShape) ? toolInsertOf(selectedShape) : null;
@@ -28813,16 +28875,51 @@ export function LayerlingEditor({
           [recolored] = withPaintColorReplaced([recolored], [target.id], from, to);
         });
         let strokes: PaintStroke[] = params.clear === true ? [] : [...(recolored.paint ?? [])];
+        // The strokes there already that stopped at the most triangles one may add: only one of this call is reported.
+        const limitedBefore = strokes.length ? paintedBodyMesh({ ...target, paint: strokes })?.smoothLimited ?? 0 : 0;
         let skipped = 0;
+        let mirrored = 0;
+        // A stroke laid onto those before it: false where it finds nothing on the body, so it is left out.
+        const lay = (stroke: PaintStroke, fromMirror = false) => {
+          const before = paintedBodyMesh({ ...target, paint: strokes });
+          const next = [...strokes, stroke];
+          const after = paintedBodyMesh({ ...target, paint: next });
+          if ((after?.skipped ?? 0) > (before?.skipped ?? 0) || (fromMirror && paintsNothingNew(before, after))) return false;
+          strokes = next;
+          return true;
+        };
         for (const [index, entry] of requested.entries()) {
           if (!entry || typeof entry !== "object" || Array.isArray(entry)) throw new Error(`strokes[${index}] must be an object`);
           const raw = entry as Record<string, unknown>;
-          const mode = raw.mode === "circle" || raw.mode === "lasso" || raw.mode === "fill" || raw.mode === "brush" || raw.mode === "height" || raw.mode === "gaps" ? raw.mode : null;
-          if (!mode) throw new Error(`strokes[${index}].mode must be fill, circle, brush, height, lasso or gaps`);
+          const mode = raw.mode === "circle" || raw.mode === "lasso" || raw.mode === "fill" || raw.mode === "brush" || raw.mode === "height" || raw.mode === "gaps" || raw.mode === "smooth" ? raw.mode : null;
+          if (!mode) throw new Error(`strokes[${index}].mode must be fill, circle, brush, height, lasso, gaps or smooth`);
+          // The mirror: the body's own axes the stroke is laid across too (paintMirror.ts).
+          if (raw.mirror !== undefined && raw.mirror !== null && (!Array.isArray(raw.mirror) || raw.mirror.some((axis) => !PAINT_MIRROR_AXES.some((known) => known === axis)))) {
+            throw new Error(`strokes[${index}].mirror must be a list of "x", "y" and "z"`);
+          }
+          const mirror = normalizePaintMirror(raw.mirror);
           if (mode === "gaps") {
+            if (mirror.length) throw new Error(`strokes[${index}].mirror: gaps are filled on the whole body, there is no other side to lay them on`);
             const area = paintRange(raw.area, PAINT_MIN_GAP_AREA, PAINT_MAX_GAP_AREA, `strokes[${index}].area`);
             const gaps = normalizePaintStroke({ mode: "gaps", size: [shapeWidth(target), target.height, shapeDepth(target)], area });
             if (gaps) strokes = [...strokes, gaps];
+            continue;
+          }
+          const layMirrored = (stroke: PaintStroke) => {
+            for (const other of mirroredPaintStrokes(target, stroke, mirror)) if (lay(other, true)) mirrored += 1;
+          };
+          if (mode === "smooth") {
+            // The borders between the colours laid so far smoothed (paintSmooth.ts): all of them, or along a path.
+            const strength = paintRange(raw.strength, PAINT_SMOOTH_MIN_STRENGTH, PAINT_SMOOTH_MAX_STRENGTH, `strokes[${index}].strength`);
+            const smoothAngle = paintRange(raw.angle, PAINT_SMOOTH_MIN_ANGLE, PAINT_SMOOTH_MAX_ANGLE, `strokes[${index}].angle`);
+            const brush = paintRange(raw.diameter, PAINT_MIN_DIAMETER, PAINT_MAX_DIAMETER, `strokes[${index}].diameter`);
+            const along = raw.path === undefined || raw.path === null ? null : Array.isArray(raw.path) ? raw.path.map(vec3) : [];
+            if (along && (!along.length || along.some((point) => !point))) throw new Error(`strokes[${index}].path must be a list of points [x, y, z] (y is the height), or be left out to smooth every border`);
+            if (!along && mirror.length) throw new Error(`strokes[${index}].mirror needs a path: without one every border is smoothed anyway`);
+            const smooth = paintSmoothStroke(target, normalizePaintTool({ smoothStrength: strength, smoothAngle, diameter: brush }), along ? (along as THREE.Vector3[]) : undefined);
+            if (!smooth) throw new Error(`strokes[${index}] could not be made into a stroke`);
+            if (lay(smooth)) layMirrored(smooth);
+            else skipped += 1;
             continue;
           }
           if (raw.erase !== undefined && raw.erase !== null && typeof raw.erase !== "boolean") throw new Error(`strokes[${index}].erase must be true or false`);
@@ -28868,13 +28965,11 @@ export function LayerlingEditor({
             stroke = paintStrokeAt(target, point, normal, settings);
           }
           if (!stroke) throw new Error(`strokes[${index}] could not be made into a stroke`);
-          const before = paintedBodyMesh({ ...target, paint: strokes })?.skipped ?? 0;
-          const next = [...strokes, stroke];
-          if ((paintedBodyMesh({ ...target, paint: next })?.skipped ?? 0) > before) {
+          if (!lay(stroke)) {
             skipped += 1;
             continue;
           }
-          strokes = next;
+          layMirrored(stroke);
         }
         if (strokes.length > PAINT_MAX_STROKES) throw new Error(`A body carries ${PAINT_MAX_STROKES} strokes at most; pass clear: true to start again`);
         const painted = { ...recolored, paint: strokes.length ? strokes : undefined };
@@ -28887,7 +28982,8 @@ export function LayerlingEditor({
           colors: paintColors(painted),
           ...(replacements.length ? { replaced: replacements.length } : {}),
           skipped,
-          ...(laid ? { cut: laid.cut || !strokes.some(paintStrokeCuts), paintedFaces: laid.colors.filter(Boolean).length } : {}),
+          ...(mirrored ? { mirrored } : {}),
+          ...(laid ? { cut: laid.cut || !strokes.some(paintStrokeCuts), paintedFaces: laid.colors.filter(Boolean).length, ...((laid.smoothLimited ?? 0) > limitedBefore ? { smoothLimited: true } : {}) } : {}),
         };
       }
 
@@ -29544,22 +29640,42 @@ export function LayerlingEditor({
         if (params.gripShape !== undefined && params.gripShape !== "straight" && params.gripShape !== "round") throw new Error("gripShape must be straight or round");
         if (params.magnets !== undefined && typeof params.magnets !== "boolean") throw new Error("magnets must be true or false");
         if (params.name !== undefined && typeof params.name !== "string") throw new Error("name must be a text");
-        if (params.fileName !== undefined && typeof params.fileName !== "string") throw new Error("fileName must be a file name ending in .png, .jpg or .jpeg");
+        if (params.fileName !== undefined && typeof params.fileName !== "string") throw new Error("fileName must be a file name ending in .png, .jpg, .jpeg or .pdf");
         if (params.svg !== undefined && typeof params.svg !== "string") throw new Error("svg must be the text of an SVG drawing");
-        if (params.base64 !== undefined && typeof params.base64 !== "string") throw new Error("base64 must be a base64-encoded PNG or JPG photo");
+        if (params.base64 !== undefined && typeof params.base64 !== "string") throw new Error("base64 must be a base64-encoded PNG or JPG photo or PDF");
         if ((params.width === undefined) !== (params.depth === undefined)) throw new Error("width and depth go together: give both for a box of a set size, or neither");
+        if (params.halfGrid !== undefined && typeof params.halfGrid !== "boolean") throw new Error("halfGrid must be true or false");
         const hasSvg = typeof params.svg === "string" && params.svg.trim() !== "";
+        const toolIds = params.ids === undefined ? null : mcpObjectIds(params.ids);
+        if (toolIds && !toolIds.length) throw new Error("ids must name at least one object");
         const hasPhoto = typeof params.base64 === "string" && params.base64 !== "";
-        if (hasSvg === hasPhoto) throw new Error("create_tool_insert needs either svg (the text of an SVG drawing of the tools) or base64 (a PNG or JPG photo of the tools on a sheet of paper)");
+        if ([hasSvg, hasPhoto, toolIds !== null].filter(Boolean).length !== 1) throw new Error("create_tool_insert needs one of these: svg (the text of an SVG drawing of the tools), base64 (a PNG or JPG photo of the tools on a sheet of paper, or a PDF) or ids (objects of the design whose outlines from above are the tools)");
         let picture: ToolPicture;
+        let page: { width: number; height: number } | null = null;
         let sheet: { found: boolean; corners: number[][] } | null = null;
         if (hasSvg) {
           const drawing = toolDrawingFromSvg(params.svg as string);
           picture = toolDrawingPicture(drawing, typeof params.drawingWidth === "number" ? params.drawingWidth : drawing.width);
+        } else if (toolIds) {
+          const seen = outlinesPicture(await toolOutlines(currentShapes().filter((shape) => toolIds.includes(shape.id))));
+          if (projectInfoRef.current.projectId !== sourceProjectId) throw new Error("The project changed while creating the tool insert");
+          if (!seen) throw new Error("The objects have no outline seen from above");
+          picture = seen;
+        } else if (isPdfFile({ name: mcpString(params.fileName, "").trim() })) {
+          let bytes: Uint8Array;
+          try {
+            bytes = Uint8Array.from(atob((params.base64 as string).replace(/\s+/g, "")), (character) => character.charCodeAt(0));
+          } catch {
+            throw new Error("base64 must be the PDF file, base64-encoded");
+          }
+          const read = await toolPdfPage(bytes);
+          if (projectInfoRef.current.projectId !== sourceProjectId) throw new Error("The project changed while creating the tool insert");
+          picture = read.picture;
+          page = { width: Math.round(read.width * 100) / 100, height: Math.round(read.height * 100) / 100 };
         } else {
           const fileName = mcpString(params.fileName, "tools.jpg").trim() || "tools.jpg";
           const mimeType = { png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg" }[fileName.split(".").pop()?.toLowerCase() ?? ""];
-          if (!mimeType) throw new Error("fileName must end in .png, .jpg or .jpeg");
+          if (!mimeType) throw new Error("fileName must end in .png, .jpg, .jpeg or .pdf");
           if (params.paper !== undefined && !(PAPER_FORMAT_IDS as unknown[]).includes(params.paper)) throw new Error(`paper must be one of ${PAPER_FORMAT_IDS.join(", ")}`);
           const format = normalizePaperFormat(params.paper);
           if (format === "custom" && (params.paperWidth === undefined || params.paperHeight === undefined)) throw new Error("paper custom needs paperWidth and paperHeight in mm");
@@ -29581,7 +29697,7 @@ export function LayerlingEditor({
           const share = (value: number, side: number) => Math.round((value / side) * 10000) / 10000;
           sheet = { found: !corners, corners: read.corners.map((corner) => [share(corner.x, photo.width), share(corner.y, photo.height)]) };
         }
-        const sensitivity = typeof params.sensitivity === "number" ? params.sensitivity : hasSvg ? TOOL_INSERT_DEFAULTS.sensitivity : defaultToolSensitivity(picture);
+        const sensitivity = typeof params.sensitivity === "number" ? params.sensitivity : hasSvg || toolIds ? TOOL_INSERT_DEFAULTS.sensitivity : defaultToolSensitivity(picture);
         const draft = normalizeToolInsertSettings({
           ...TOOL_INSERT_DEFAULTS,
           sensitivity,
@@ -29596,6 +29712,7 @@ export function LayerlingEditor({
           ...(typeof params.cornerRadius === "number" ? { cornerRadius: params.cornerRadius } : {}),
           ...(typeof params.gripDiameter === "number" ? { gripDiameter: params.gripDiameter } : {}),
           ...(params.gripShape === "round" ? { gripShape: "round" as const } : {}),
+          ...(params.halfGrid === true ? { halfGrid: true } : {}),
           ...(params.magnets === true ? { magnets: true } : {}),
           ...(typeof params.labelSize === "number" ? { labelSize: params.labelSize } : {}),
           ...(typeof params.labelDepth === "number" ? { labelDepth: params.labelDepth } : {}),
@@ -29631,6 +29748,7 @@ export function LayerlingEditor({
           pocketPlaces: mcpToolInsertPockets(outline, settings, order),
           sensitivity: settings.sensitivity,
           ...(sheet ? { sheet } : {}),
+          ...(page ? { page } : {}),
         };
       }
 
@@ -36815,12 +36933,14 @@ export function LayerlingEditor({
   // In the middle of the footer. The focus mode has none, and in a narrow window its links fill it: there the bar stands in
   // the same spot over the foot of the view, of the 3D view as of the sketch (PR #2817). The preview shows neither.
   const meterInFooter = !focusMode.active && (simpleMode || footerRoom);
+  // Switched off in the settings, it comes back by itself while it is orange or red.
+  const meterShown = memoryMeterShown(memoryBarOn, memoryMeterLevel(historyBytes, browserStorage));
   const footerHandlers = useStableCallbacks({
     onBugReport: () => void saveBugReport(),
   });
   const memoryMeter = useMemo(
-    () => <HistoryMemoryMeter historyBytes={historyBytes} storage={browserStorage} overView={!meterInFooter} onOpen={showHistorySteps} />,
-    [historyBytes, browserStorage, meterInFooter, showHistorySteps],
+    () => (meterShown ? <HistoryMemoryMeter historyBytes={historyBytes} storage={browserStorage} overView={!meterInFooter} onOpen={showHistorySteps} /> : null),
+    [meterShown, historyBytes, browserStorage, meterInFooter, showHistorySteps],
   );
   const viewMemoryMeter = meterInFooter || viewMode.mode ? null : memoryMeter;
 
@@ -37906,9 +38026,15 @@ export function LayerlingEditor({
             color: paintTool.settings.erase ? null : paintTool.settings.color,
             angle: paintTool.settings.angle,
             diameter: paintTool.settings.diameter,
-            pressure: paintTool.settings.pressure,
+            // The brush that smooths has one width: a pen's pressure does not make it narrower.
+            pressure: paintTool.settings.mode === "smooth" ? false : paintTool.settings.pressure,
             smooth: paintTool.settings.smooth,
             band: paintTool.settings.band,
+            smoothStrength: paintTool.settings.smoothStrength,
+            smoothAngle: paintTool.settings.smoothAngle,
+            mirrorX: paintTool.settings.mirrorX,
+            mirrorY: paintTool.settings.mirrorY,
+            mirrorZ: paintTool.settings.mirrorZ,
           } : null}
           onPaintPick={paintAtPick}
           onPaintBrush={paintBrush}
@@ -38320,6 +38446,7 @@ export function LayerlingEditor({
           onReplaceColor={replacePaintColor}
           onClear={clearPaint}
           onFillGaps={fillPaintGaps}
+          onSmoothAll={smoothPaintBorders}
           onClose={() => {
             setPaintTool(null);
             setNotice(t("status.paintClosed"));
@@ -39015,6 +39142,7 @@ export function LayerlingEditor({
           workspace={workspaceSettings}
           projectId={projectId ?? null}
           editing={toolInsertEditing}
+          selection={toolInsertSelection}
           onClose={() => setToolInsertPanelOpen(false)}
           onCreate={toolInsertEditId ? updateToolInsert : createToolInsert}
         />

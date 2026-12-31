@@ -5,7 +5,8 @@ import { useSyncExternalStore } from "react";
 /**
  * Which bars lie over the 3D view (Discussion #2073), kept in this browser like the ribbon's order: the view bar can be
  * left out altogether, and the measuring tools can stand in a bar of their own instead of inside it. The sketch keeps
- * its own view bar either way.
+ * its own view bar either way. The memory bar in the footer can be switched off here too (asked in the drucktipps3d.de
+ * forum); it comes back by itself once it is getting full, see `memoryMeterShown`.
  */
 export const VIEW_BARS_STORAGE_KEY = "layerling.viewBars";
 
@@ -14,15 +15,18 @@ export type ViewBars = Readonly<{
   viewBar: boolean;
   /** The measuring tools stand in a bar of their own. */
   measureBar: boolean;
+  /** The memory bar is always there; switched off, it shows only once it turns orange. */
+  memoryBar: boolean;
 }>;
 
-export const DEFAULT_VIEW_BARS: ViewBars = { viewBar: true, measureBar: false };
+export const DEFAULT_VIEW_BARS: ViewBars = { viewBar: true, measureBar: false, memoryBar: true };
 
 export function normalizeViewBars(value: unknown): ViewBars {
   const candidate = value && typeof value === "object" ? (value as Record<string, unknown>) : {};
   return {
     viewBar: typeof candidate.viewBar === "boolean" ? candidate.viewBar : DEFAULT_VIEW_BARS.viewBar,
     measureBar: typeof candidate.measureBar === "boolean" ? candidate.measureBar : DEFAULT_VIEW_BARS.measureBar,
+    memoryBar: typeof candidate.memoryBar === "boolean" ? candidate.memoryBar : DEFAULT_VIEW_BARS.memoryBar,
   };
 }
 

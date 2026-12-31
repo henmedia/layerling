@@ -459,9 +459,10 @@ function FloatingBar({ items, favorites }: { items: FavoriteItem[]; favorites: F
 /** What a right click on a button of the ribbon or of the favourites offers. */
 export type FavoriteMenuState = { id: string; label: string; x: number; y: number; inBar: boolean };
 
-export function FavoriteContextMenu({ menu, favorites, onClose }: { menu: FavoriteMenuState; favorites: FavoriteTools; onClose: () => void }) {
+/** The box of a right-click menu of the ribbon: placed inside the window, Escape and a press outside close it. */
+export function RibbonContextMenu({ x, y, label, onClose, children }: { x: number; y: number; label: string; onClose: () => void; children: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
-  const [spot, setSpot] = useState({ left: menu.x, top: menu.y });
+  const [spot, setSpot] = useState({ left: x, top: y });
   // The button right-clicked (or whatever had the focus) gets it back when Escape closes the menu. Read as the menu is
   // first drawn, before it takes the focus (an effect run twice would read the menu's own entry).
   const [before] = useState(() => (typeof document !== "undefined" && document.activeElement instanceof HTMLElement && document.activeElement !== document.body ? document.activeElement : null));
@@ -469,10 +470,10 @@ export function FavoriteContextMenu({ menu, favorites, onClose }: { menu: Favori
     const box = ref.current?.getBoundingClientRect();
     if (!box) return;
     setSpot({
-      left: Math.max(8, Math.min(menu.x, window.innerWidth - box.width - 8)),
-      top: Math.max(8, Math.min(menu.y, window.innerHeight - box.height - 8)),
+      left: Math.max(8, Math.min(x, window.innerWidth - box.width - 8)),
+      top: Math.max(8, Math.min(y, window.innerHeight - box.height - 8)),
     });
-  }, [menu.x, menu.y]);
+  }, [x, y]);
   useEffect(() => {
     const closeOutside = (event: PointerEvent) => {
       if (!ref.current?.contains(event.target as Node)) onClose();
@@ -506,6 +507,30 @@ export function FavoriteContextMenu({ menu, favorites, onClose }: { menu: Favori
       }
     };
   }, [before]);
+  return createPortal(
+    <div
+      ref={ref}
+      className="favorite-context-menu"
+      role="menu"
+      aria-label={label}
+      style={{ left: spot.left, top: spot.top }}
+      onContextMenu={(event) => event.preventDefault()}
+      onKeyDown={(event) => {
+        if (moveMenuFocus(ref.current, event)) {
+          event.stopPropagation();
+          event.nativeEvent.stopPropagation();
+        }
+      }}
+    >
+      <div className="favorite-context-menu-title">{label}</div>
+      {children}
+    </div>,
+    document.body,
+  );
+}
+
+/** What a right click on a button of the ribbon or of the favourites offers. */
+export function FavoriteContextMenu({ menu, favorites, onClose }: { menu: FavoriteMenuState; favorites: FavoriteTools; onClose: () => void }) {
   const isFavorite = favorites.ids.includes(menu.id);
   const index = favorites.ids.indexOf(menu.id);
   const upright = favorites.floating && favoriteColumns(favorites.columns, favorites.ids.length) === 1;
@@ -519,22 +544,8 @@ export function FavoriteContextMenu({ menu, favorites, onClose }: { menu: Favori
       <span>{label}</span>
     </button>
   );
-  return createPortal(
-    <div
-      ref={ref}
-      className="favorite-context-menu"
-      role="menu"
-      aria-label={menu.label}
-      style={{ left: spot.left, top: spot.top }}
-      onContextMenu={(event) => event.preventDefault()}
-      onKeyDown={(event) => {
-        if (moveMenuFocus(ref.current, event)) {
-          event.stopPropagation();
-          event.nativeEvent.stopPropagation();
-        }
-      }}
-    >
-      <div className="favorite-context-menu-title">{menu.label}</div>
+  return (
+    <RibbonContextMenu x={menu.x} y={menu.y} label={menu.label} onClose={onClose}>
       {isFavorite
         ? entry(t("favorites.remove"), <StarOff size={16} aria-hidden="true" />, () => setFavoriteTool(menu.id, false))
         : entry(t("favorites.add"), <Star size={16} aria-hidden="true" />, () => setFavoriteTool(menu.id, true), favorites.ids.length >= MAX_FAVORITES)}
@@ -547,7 +558,6 @@ export function FavoriteContextMenu({ menu, favorites, onClose }: { menu: Favori
             : entry(t("favorites.float"), <PictureInPicture2 size={16} aria-hidden="true" />, () => setFavoritesFloating(true))}
         </>
       ) : null}
-    </div>,
-    document.body,
+    </RibbonContextMenu>
   );
 }

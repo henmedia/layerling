@@ -396,15 +396,21 @@ Supaya separuh yang satu lagi dapat meluncur masuk: sebagai lubang, {{ui:shape.d
 
 Lagi: [Ekor merpati](chapter:threads-and-mechanics#ekor-merpati)
 
+### Bagaimana saya memusingkan sambungan ekor merpati semasa membelah bahagian?
+
+Dalam tetapan ekor merpati, bukan dengan satah: dengan {{ui:split.connectors.dovetail}} dipilih, matikan {{ui:split.dovetailAutoTurn}} dan tetapkan {{ui:split.dovetailTurn}}. 0 meletakkan lidah memanjang, 90 melintang, dan sudut di antaranya memusingkannya sebanyak itu. {{ui:split.connectorCount}} menentukan berapa banyak lidah bersebelahan. Memusingkan seluruh reka bentuk tidak membantu, kerana arah automatik mengikut muka potongan.
+
+Lagi: [Pembelahan](chapter:solids-and-holes#pembelahan)
+
 ### Mengapa benang saya kekal sama saiz apabila saya membesarkan kumpulan?
 
-Benang pada plat atau tanpa dinding bulat di sekelilingnya mengekalkan saiznya supaya skru masih muat. Benang pada dinding badan bulat, seperti balang atau penutup, membesar diameternya bersama badan itu apabila anda membesarkan kumpulan secara sama rata pada kedua-dua arah melintang paksinya. Picnya kekal sama. Ubah saiz kedua-dua bahagian (balang dan penutup) dengan cara yang sama supaya ia masih muat bersama. Untuk menetapkan diameter sendiri, buka kumpulan atau nyahkumpulkannya, pilih benang dan taip diameternya.
+Benang pada plat atau tanpa dinding bulat di sekelilingnya mengekalkan saiznya supaya skru masih muat. Benang pada dinding badan bulat, seperti balang atau penutup, membesar diameternya bersama badan itu apabila anda membesarkan kumpulan secara sama rata pada kedua-dua arah melintang paksinya. Picnya kekal sama. Ubah saiz kedua-dua bahagian (balang dan penutup) dengan cara yang sama supaya ia masih muat bersama. Untuk menetapkan diameter sendiri, buka kumpulan atau nyahkumpulkannya, pilih benang dan taip diameternya. Lubang berulir yang dipotong terus pada gelang bulat yang nipis, tanpa lubang gerek sendiri, turut membesar bersama gelang itu.
 
 Lagi: [Mengubah saiz kumpulan: mengekalkan lubang dan bahagian kecil](chapter:solids-and-holes#resizing-a-group-keeping-holes-and-small-parts)
 
 ### Mengapa lubang berulir saya lebih kecil daripada saiz yang saya taip?
 
-Lebar yang ditunjukkan pada lubang berulir dalam paparan termasuk serongan di mulutnya, yang lebih lebar daripada ulir itu sendiri. Jika anda menaip 97.5 mm di situ, ulir dengan pic 2 mm menjadi kira-kira 95.3 mm, dan picnya juga berubah sedikit. Sebaliknya, taip saiz itu dalam {{ui:prop.diameter}} pada panel sifat, untuk lubang dan untuk bolt yang sepadan, dan berikan nilai {{ui:prop.pitch}} yang sama kepada kedua-duanya. Nilai {{ui:prop.clearance}} kemudian ditambah pada lubang dan menjadikannya lebih lebar, tidak sekali-kali lebih sempit. Jika diukur antara hujung-hujung ulir, setiap lubang berulir lebih sempit daripada diameternya.
+Lebar yang ditunjukkan pada lubang berulir dalam paparan termasuk serongan di mulutnya, yang lebih lebar daripada ulir itu sendiri. Jika anda menaip 97.5 mm di situ, ulir dengan pic 2 mm menjadi kira-kira 95.3 mm, dan picnya juga berubah sedikit. Sebaliknya, taip saiz itu dalam {{ui:prop.diameter}} pada panel sifat, untuk lubang dan untuk bolt yang sepadan, dan berikan nilai {{ui:prop.pitch}} yang sama kepada kedua-duanya. Nilai {{ui:prop.clearance}} kemudian ditambah pada lubang dan menjadikannya lebih lebar, tidak sekali-kali lebih sempit. Jika diukur antara hujung-hujung ulir, setiap lubang berulir lebih sempit daripada diameternya. Jika lubang lebih sempit di satu hujung berbanding hujung yang lain, ulirnya tirus, selalunya kekal daripada saiz paip NPT yang ukurannya diubah kemudian. Klik {{ui:inspector.threadMakeStraight}} dalam sifat, untuk lubang dan untuk bolt. {{ui:prop.clearance}} hanya dikira bagi {{ui:thread.bore}}: {{ui:thread.rod}} yang dijadikan lubang tiada kelonggaran.
 
 Lagi: [Ulir untuk percetakan 3D](chapter:threads-and-mechanics#threads-for-3d-printing)
 
