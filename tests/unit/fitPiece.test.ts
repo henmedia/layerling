@@ -230,6 +230,23 @@ describe("a fit piece", () => {
     expect(await volumeOf(drilled.pieces[1])).toBeLessThan(await volumeOf(plain.pieces[1]) - 300);
   });
 
+  it("tells parts of a bundle apart that were cut from one body taken out of a group", async () => {
+    // The halves of a split, or the pieces of a puzzle: put into a bundle, their ids have one base.
+    const [plate, peg] = await pegged("cylinder", 20, 0.2);
+    const [other, wide] = await pegged("cylinder", 30, 0.4);
+    const named = [plate, peg, { ...other, x: other.x + 90 }, { ...wide, x: wide.x + 90 }].map((shape, index) => ({ ...shape, id: `body-ungroup-a-b-c-split-${index}-d-e-f`, name: `Part ${index + 1}` }));
+    const bundle = { ...groupedShape(named)!, id: "Bundle", groupOperation: "bundle" as const };
+    const result = await checkClearance([bundle]);
+    const gaps = [...result.tight, ...result.fine];
+    expect(gaps).toHaveLength(2);
+    for (const gap of gaps) {
+      const made = done(await fitPiece([bundle], fitPairOf(result, clearancePairKey(gap.a, gap.b))!, { make: true }));
+      const names = [gap.a, gap.b].map((key) => result.parts.find((entry) => entry.key === key)!.name);
+      expect(made.pieces.map(({ name }) => name)).toEqual(names.map((name) => `${name} (fit piece)`));
+      expect(Math.abs((await gapOf(made.pieces))! - gap.gapMm)).toBeLessThan(0.02);
+    }
+  });
+
   it("takes the loose holes round a selection along", async () => {
     const shapes = await pegged("cylinder", 20, 0.2);
     const drill = part("Drill", { kind: "cylinder", width: 12, depth: 12, height: 60, elevation: -20, hole: true });

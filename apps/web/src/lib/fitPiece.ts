@@ -1,10 +1,10 @@
 import type { ManifoldToplevel, Mat4 } from "manifold-3d";
 import * as THREE from "three";
 import type { MeshBVH } from "three-mesh-bvh";
-import { clearancePairKey, closestPointGeometry, isLatchOnBox, rightWayRound, type ClearanceResult, type ClearanceVec3 } from "@/lib/clearanceCheck";
+import { clearancePairKey, closestPointGeometry, isLatchOnBox, rightWayRound, type ClearanceBox, type ClearanceResult, type ClearanceVec3 } from "@/lib/clearanceCheck";
 import type { ClosedLidUnchecked } from "@/lib/closedLid";
 import { buildGroupedShapeFromSelection, buildIntersectionShapeFromSelection, disposeManifold, exportBundleScopeOf, shapeToManifoldSolid, visibleExportShapes, type ExportScopedShape } from "@/lib/editorBooleans";
-import { getManifoldRuntime } from "@/lib/editorMeshCore";
+import { getManifoldRuntime, meshAabb } from "@/lib/editorMeshCore";
 import { quaternionForShape, rotationPatchFromQuaternion } from "@/lib/geometryRotation";
 import { t } from "@/lib/i18n";
 import { createLocalId, localIdBase } from "@/lib/localIds";
@@ -52,8 +52,8 @@ const CRUMB = 0.01;
 /** At most about this many triangles of each part are measured. */
 const MAX_SAMPLES = 20_000;
 
-/** One body of the design: its id, and the bundle it is in ("" for none). */
-export type FitEnd = { scope: string; id: string };
+/** One body of the design: its id, the bundle it is in ("" for none), and where the check found it. */
+export type FitEnd = { scope: string; id: string; box?: ClearanceBox };
 
 /** The pair a row of the clearance check stands for. With `closing` the first is a lid, set closed by that move. */
 export type FitPair = {
@@ -98,7 +98,7 @@ export function fitPieceRefusalText(refusal: FitPieceRefusal): string {
 
 const endOf = (part: ClearanceResult["parts"][number]): FitEnd => {
   const id = part.part === null ? part.key : part.key.slice(0, -`#${part.part}`.length);
-  return { scope: part.id === id ? "" : part.id, id };
+  return { scope: part.id === id ? "" : part.id, id, box: part.box };
 };
 /** The parts of a bundle get an id of their own each time it is taken apart: what they are made from stays. */
 const sameEnd = (one: FitEnd, other: FitEnd) => one.scope === other.scope && (one.id === other.id || (one.scope !== "" && localIdBase(one.id) === localIdBase(other.id)));
@@ -134,6 +134,13 @@ export function fitPairKey(result: ClearanceResult, [one, other]: readonly strin
   // A lid that slides or screws has a row that measures nothing; closed on its box the two have one that does.
   if (lid && (!lid.unchecked || !pair)) return lid.key;
   return pair ? clearancePairKey(pair.a, pair.b) : null;
+}
+
+/** How far a box is from being the one of `shape`: first how far it reaches out of that, then how much smaller it is. */
+function missesBox(shape: WorkplaneShape, { min, max }: ClearanceBox) {
+  const own = meshAabb(shape);
+  const beyond = [own.minX - min[0], max[0] - own.maxX, own.minY - min[1], max[1] - own.maxY, own.minZ - min[2], max[2] - own.maxZ];
+  return beyond.reduce((sum, by) => sum + (by > 0 ? 1000 * by : -by), 0);
 }
 
 type Range = [number, number];
@@ -465,7 +472,14 @@ export async function fitPiece(source: readonly WorkplaneShape[], pair: FitPair,
   // The box of a lid as the check finds it, also one in a group: only among what is in the same bundle.
   const boxOfLid = (lid: WorkplaneShape) => lidOwner(visible.filter((shape) => exportBundleScopeOf(shape) === exportBundleScopeOf(lid)), lid);
   const matching = (end: FitEnd) => visible.filter((shape) => !shape.hole && sameEnd({ scope: exportBundleScopeOf(shape) ?? "", id: shape.id }, end));
-  let found: Array<WorkplaneShape | undefined> = [matching(pair.a)[0], matching(pair.b)[0]];
+  // In a bundle the halves of a split or the pieces of a puzzle can have one base: the one that stands where the check found it.
+  const best = (end: FitEnd) => {
+    const all = matching(end);
+    if (all.length < 2 || !end.box) return all[0];
+    const box = end.box;
+    return all.map((shape) => ({ shape, off: missesBox(shape, box) })).reduce((least, next) => (next.off < least.off ? next : least)).shape;
+  };
+  let found: Array<WorkplaneShape | undefined> = [best(pair.a), best(pair.b)];
   if (found[0] === found[1]) {
     // In a bundle, a lid made up to 1.217.0 for a box that was in a group has the box's base.
     const both = matching(pair.a);
