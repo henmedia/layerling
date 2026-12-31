@@ -171,9 +171,9 @@ describe("Audit gp48-31: thread play overlap hint", () => {
 
   it("wires the same warning note into MCP create_shape and update_object answers", () => {
     const editorSource = readFileSync(resolve(process.cwd(), "apps/web/src/components/LayerlingEditor.tsx"), "utf8");
-    const matches = editorSource.match(/threadShapePlayWarning\(/g) ?? [];
+    const matches = editorSource.match(/mcpShapeWarning\(/g) ?? [];
     expect(matches.length).toBeGreaterThanOrEqual(2);
-    expect(editorSource).toContain("...(threadPlayWarning ? { warning: threadPlayWarning } : {})");
+    expect(editorSource).toContain("...(shapeWarning ? { warning: shapeWarning } : {})");
 
     // Sanity check boundary at radialPlay === 0 and overlap clamping.
     expect(threadPlayOverlap(0.5, 0)).toEqual({ depth: 0.5, radialPlay: 0, overlap: 0.5, low: false });

@@ -2,8 +2,8 @@ import * as THREE from "three";
 import { toCreasedNormals } from "@/lib/creasedNormals";
 import { shaftBoreRing, type ShaftBore } from "@/lib/shaftBore";
 import type { MeasurementAccuracy, ThreadDrive, ThreadHand, ThreadHead, ThreadProfile, ThreadRole, WorkplaneWorkspaceSettings } from "@/types/layerling";
-import { t } from "@/lib/i18n";
-import { formatLengthWithUnit } from "@/lib/measurementUnits";
+import { numberLocale, t, translate, type Language } from "@/lib/i18n";
+import { formatFractionalInches, formatLengthWithUnit, lengthDisplayUnit, showsInchFractions } from "@/lib/measurementUnits";
 import { isThreadProfile } from "@/lib/threadProfiles";
 import { KNOB_LOBES, KNOB_SCALLOP_CENTER, KNOB_SCALLOP_RADIUS, MAX_KNOB_LOBES, MIN_KNOB_LOBES, MIN_KNOB_SCALLOP_RADIUS, maxKnobScallopShare, knobOutline, outlineAngles, outlineDepth, outlineRadius, tiersFootprint, type ThreadOutline, type ThreadOutlineTier } from "@/lib/threadOutline";
 import type { MessageKey } from "@/lib/messages.en";
@@ -2091,13 +2091,30 @@ type ThreadPlayWorkspace = Pick<WorkplaneWorkspaceSettings, "units" | "scale" | 
   inchFormat?: WorkplaneWorkspaceSettings["inchFormat"];
 };
 
+function formatThreadOverlap(valueMm: number, workspace: ThreadPlayWorkspace, language?: Language): string {
+  const accuracy = Math.max(workspace.accuracy, 2) as MeasurementAccuracy;
+  const ws = { ...workspace, accuracy };
+  if (!language) return formatLengthWithUnit(valueMm, ws);
+  const unit = lengthDisplayUnit(ws);
+  const shown = valueMm / unit.millimetersPerUnit;
+  if (unit.label === "in" && showsInchFractions(ws)) {
+    const fraction = formatFractionalInches(shown);
+    if (fraction !== "0" || Math.abs(shown) < 0.5e-6) return `${fraction} ${unit.label}`;
+  }
+  let decimals = Math.max(unit.label === "mm" ? 1 : 2, ws.accuracy);
+  if (Math.abs(shown) >= 0.5e-6) {
+    while (decimals < 6 && Math.abs(shown) < 0.5 * 10 ** -decimals) decimals += 1;
+  }
+  const rounded = Number(shown.toFixed(decimals));
+  return `${(Object.is(rounded, -0) ? 0 : rounded).toLocaleString(numberLocale(language), { maximumFractionDigits: 6 })} ${unit.label}`;
+}
+
 /** Translated hint when radial play uses up a thread's depth, stating effective overlap in the workspace's unit; undefined otherwise. */
-export function formatThreadPlayWarning(depthMm: number, radialPlayMm: number, workspace: ThreadPlayWorkspace): string | undefined {
+export function formatThreadPlayWarning(depthMm: number, radialPlayMm: number, workspace: ThreadPlayWorkspace, language?: Language): string | undefined {
   const check = threadPlayOverlap(depthMm, radialPlayMm);
   if (!check.low) return undefined;
-  const accuracy = Math.max(workspace.accuracy, 2) as MeasurementAccuracy;
-  const overlap = formatLengthWithUnit(check.overlap, { ...workspace, accuracy });
-  return t("thread.playUsesUpThread", { overlap });
+  const overlap = formatThreadOverlap(check.overlap, workspace, language);
+  return language ? translate(language, "thread.playUsesUpThread", { overlap }) : t("thread.playUsesUpThread", { overlap });
 }
 
 function isInternalThreadRole(role: ThreadRole): boolean {
@@ -2123,6 +2140,7 @@ export function threadShapePlayWarning(
   shape: ThreadCandidateShape,
   workspace: ThreadPlayWorkspace,
   others?: readonly ThreadCandidateShape[],
+  language?: Language,
 ): string | undefined {
   const settings = threadSettings(shape);
   const depth = threadProfileDepth(settings);
@@ -2138,7 +2156,7 @@ export function threadShapePlayWarning(
       if (radial > partnerRadial) partnerRadial = radial;
     }
   }
-  return formatThreadPlayWarning(depth, ownRadial + partnerRadial, workspace);
+  return formatThreadPlayWarning(depth, ownRadial + partnerRadial, workspace, language);
 }
 
 /**
