@@ -11,7 +11,7 @@ import { normalizeEnergyChain } from "@/lib/energyChain";
 import { DEFAULT_FAN, normalizeFanSettings } from "@/lib/fans";
 import { normalizeFoldingHandleSettings } from "@/lib/foldingHandle";
 import { normalizeFrenchCleatSettings } from "@/lib/frenchCleat";
-import { DEFAULT_LINEAR_RAIL, normalizeLinearRailSettings } from "@/lib/linearRails";
+import { DEFAULT_LINEAR_RAIL, linearRailHoles, normalizeLinearRailSettings } from "@/lib/linearRails";
 import { DEFAULT_SBC_BOARD, normalizeSbcBoardSettings } from "@/lib/sbcBoards";
 import { DEFAULT_STEPPER_MOTOR, normalizeStepperMotorSettings } from "@/lib/stepperMotors";
 import { DEFAULT_WORKPLANE_WORKSPACE } from "@/lib/workplaneSettings";
@@ -24,10 +24,10 @@ const plate = { width: 200, depth: 200 };
 const VARIANTS: Record<string, { when: string; controls: () => Record<string, unknown> }[]> = {
   sbcBoard: [
     { when: "Board: one with a camera", controls: () => ({ settings: normalizeSbcBoardSettings({ board: "esp32CamMb" }), onRegenerate: nothing }) },
-    { when: "Ribbon cables or header up through the lid: On", controls: () => ({ settings: normalizeSbcBoardSettings({ board: DEFAULT_SBC_BOARD, ribbonUp: true, gpioUp: true }), onRegenerate: nothing }) },
+    { when: "Ribbon cables, header or camera lens up through the lid: On", controls: () => ({ settings: normalizeSbcBoardSettings({ board: DEFAULT_SBC_BOARD, ribbonUp: true, gpioUp: true }), onRegenerate: nothing }) },
   ],
   linearRail: [
-    { when: "Same distance at both ends: Off", controls: () => ({ settings: normalizeLinearRailSettings({ ...DEFAULT_LINEAR_RAIL, firstHole: 10 }), hole: false, carriages: 1, onChange: () => {}, onCarriage: () => {} }) },
+    { when: "Same distance at both ends: Off", controls: () => ({ settings: normalizeLinearRailSettings({ ...DEFAULT_LINEAR_RAIL, firstHole: linearRailHoles(DEFAULT_LINEAR_RAIL)[0] }), hole: false, carriages: 1, onChange: () => {}, onCarriage: () => {} }) },
   ],
 };
 
@@ -43,7 +43,7 @@ const CARDS: Record<string, { card: string; controls: () => Record<string, unkno
 
 /** Entries made in a window of their own, from a picture or a text: there is no list of settings to read. */
 export const WINDOW_ENTRIES: Record<string, string> = {
-  iconTag: "Made from an SVG file or symbol in a window of its own, then adjusted in the Icon tag card.",
+  iconTag: "Made from an SVG, PNG or JPG file in a window of its own, then adjusted in the Icon tag card.",
   qrCode: "Made from a text in a window of its own.",
   toolInsert: "Made from a photo or drawing of the tools in a window of its own, on a Gridfinity or a plain box base; “Change settings” opens the window again.",
 };
