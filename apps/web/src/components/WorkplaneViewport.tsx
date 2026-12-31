@@ -190,6 +190,7 @@ import { aimPickRay, firstShapeHit, intersectShapeLayer, liftedDragWorkplane, mo
 import { RENDER_LAYER_HELPERS, setObjectRenderLayer, activeClippingPlanes, hasActiveClipping, pointCutAway, type PointCardOffset, type ThreeState, type MoveDimensionSession, type NoteOverlayState, type TapePoint, type TapeAttachment, type TapeEdgeAttachment, type TapeModel, type TapeOverlayState, type TapeCandidate, type DragItem, quaternionForShape, projectPolylineToScreenRuns, projectSegmentToScreen, projectToScreen, projectToScreenInFront, viewScreenSize, syncMoveDimensionWorldLines, tapeShapeDimensions, tapePointWorld, tapeEdgeWorldPoints, tapeSegmentWorldPoints, tapeLengthMoverOf, tapeLengthRefusalText, syncTapeOverlay, tapeSegmentLengths, syncNoteOverlay, NoteOverlay, syncUnselectedPivotsOverlay, UnselectedPivotsOverlay, type UnselectedPivotsOverlayState, TapeOverlay, type RulerDimensionOverlayItem, type RulerDimensionOverlayState, syncRulerDimensionOverlay, RulerDimensionOverlay, type CornerRulerInstance, type CornerRulerOverlayState, syncCornerRulerToolOverlay, CornerRulerToolOverlay, syncOriginDimensionWorldLines, shapeCenter, shapeLocalExtents, projectShapeExtent, measuredRulerMatch, measuredShapesExtent, type OriginDimensionFrame, formatMeasure, findShapeObject, releaseSharedShapeMaterials, trimSharedShapeMaterialCache, disposeChildren, disposeObject } from "@/components/workplane/ViewportOverlays";
 import { MIN_SHAPE_SIZE, partColorsDrawn, RENDER_LAYER_PREVIEWS, overhangUniforms, setEdgeLineStyle, setStrongHoles, setHoleColor, setFlushFaces, syncFlushHatchOverlay, setTextureLookShape, setRulerInchScale, MODIFIER_EDGE_DEPTH_PULL, clamp, selectionFrameForShapes, turnCentreForFrame, refreshFrozenObjectMatrix, updateShapeObjectTransform, applySectionClipping, rebuildShapes, setShapeColorPreview, syncSectionCapColorPreview, withColorPreviewSuspended, rebuildModifierEdges, setModifierEdgeHover, rebuildSelectionHelpers, cadFacePickLayerMesh, syncCadFaceLayer, syncBentTubeSegment, TRANSPARENT_SOLID_OPACITY, createShapeObject, onGroupDisplayReady, tagsShownTurnedNow, suspendTagTurn, turnTagsShown, shownShapes, rulerMarkSizePatch, firstShapeById, tapeShapeTopologyKey } from "./workplane/viewportShapeObjects";
 import { getPresentationBackground, subscribeToPresentationBackground } from "@/lib/presentationBackground";
+import { subscribeToCornerRulerColor } from "@/lib/cornerRulerColor";
 import { getExplodedView, setExplodedView, subscribeToExplodedView } from "@/lib/explodedView";
 import type { PresentationText } from "@/lib/presentationText";
 import { movePivotToDepthUnder, WorkspaceSettings, createThreeScene, rebuildWorkplane, setOwnBackground, showWorkplanePlates, syncWorkplaneHoverPreview, syncShapeWorkplanePreview, updateSectionPlaneHelper, syncSplitPlane, updateSplitPlaneArrowScale, type SplitConnectorMarks, disposeOrbitControls, disposeViewportScene } from "./workplane/viewportScene";
@@ -5214,6 +5215,11 @@ export function WorkplaneViewport({
     };
   }, [presentationMode]);
 
+  // The framing square's own colour, straight from its store: its lines are drawn again in it at once.
+  useEffect(() => subscribeToCornerRulerColor(() => {
+    syncCornerRulerToolOverlay(threeRef.current, cornerRulerModelRef.current, shapesRef.current, selectedIdsRef.current, cornerRulerOverlayRef, setCornerRulerOverlay, workspaceRef.current.accuracy, resolvedThemeRef.current);
+  }), []);
+
   // Leaving the presentation puts the view and zoom back as they were found, whether the turntable or a hand moved it (#2974).
   useEffect(() => {
     const state = threeRef.current;
@@ -9083,12 +9089,23 @@ export function WorkplaneViewport({
     setEditingRotation({
       axis,
       handleKey,
-      x: clamp(x, 38, Math.max(38, (transformOverlayRef.current?.width ?? 900) - 38)),
+      // Half the box's width with its two direction buttons.
+      x: clamp(x, 64, Math.max(64, (transformOverlayRef.current?.width ?? 900) - 64)),
       y: clamp(y, 38, Math.max(38, (transformOverlayRef.current?.height ?? 600) - 38)),
       value,
       original: value,
     });
   }, [rotationEditBase]);
+
+  // A number typed already stays and turns that way; the angle the field opened with makes room for the turn to type.
+  const pickTurnDirection = useCallback((turnSign: 1 | -1) => {
+    const edited = rotationEditedRef.current;
+    setEditingRotation((current) => {
+      if (!current) return current;
+      const given = current.turnSign === turnSign ? undefined : turnSign;
+      return { ...current, turnSign: given, value: edited ? current.value : given ? "" : current.original ?? "" };
+    });
+  }, []);
 
   // Applies what stands in the field, or the turn of a clicked tick (Discussion #3070) on from the angle the field opened with.
   const commitRotationEdit = useCallback((tickTurn?: number) => {
@@ -9098,7 +9115,10 @@ export function WorkplaneViewport({
     if (!edit) {
       return;
     }
-    const value = tickTurn === undefined ? parseMeasurementInput(edit.value) : rotationEditBase(edit.axis) + tickTurn;
+    // With a direction picked, the number turns on from there as a tick does (forum 633980).
+    const typed = tickTurn === undefined ? parseMeasurementInput(edit.value) : 0;
+    const change = tickTurn ?? (edit.turnSign ? typed * edit.turnSign : undefined);
+    const value = change === undefined ? typed : rotationEditBase(edit.axis) + change;
     // Left untouched as it opened, the field turns nothing, even if an assistant or another tab has turned the body meanwhile;
     // an explicitly typed angle (even equal to the opening text) always writes.
     const untouched = tickTurn === undefined && !edited;
@@ -14520,6 +14540,7 @@ export function WorkplaneViewport({
               }}
               onCommitRotationEdit={() => commitRotationEdit()}
               onTurnToTick={commitRotationEdit}
+              onPickTurnDirection={pickTurnDirection}
               onCancelRotationEdit={cancelRotationEdit}
             />
           ) : null}

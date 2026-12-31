@@ -1016,6 +1016,8 @@ export function tapeShapeTopologyText(shape: WorkplaneShape): string {
     panelScaleTextSize: shape.panelScaleTextSize,
     panelScaleNumbers: shape.panelScaleNumbers,
     panelScaleArc: shape.panelScaleArc,
+    panelScaleRotation: shape.panelScaleRotation,
+    panelScaleLabels: shape.panelScaleLabels,
     panelScaleFont: shape.kind === "panelScale" && shape.panelScaleNumbers !== "none" ? fontChangeCount() : undefined,
     panelScaleKernel: shape.kind === "panelScale" && shape.panelScaleArc ? manifoldRevision() : undefined,
     // A tyre and a rim (Discussion #2875): every setting, the fonts for a tyre's writing, the kernel for tread, windows and holes.
@@ -2112,6 +2114,8 @@ export function shapeGeometrySignature(shape: WorkplaneShape): string {
     panelScaleTextSize: shape.panelScaleTextSize,
     panelScaleNumbers: shape.panelScaleNumbers,
     panelScaleArc: shape.panelScaleArc,
+    panelScaleRotation: shape.panelScaleRotation,
+    panelScaleLabels: shape.panelScaleLabels,
     panelScaleFont: shape.kind === "panelScale" && shape.panelScaleNumbers !== "none" ? fontChangeCount() : undefined,
     panelScaleKernel: shape.kind === "panelScale" && shape.panelScaleArc ? manifoldRevision() : undefined,
     // A tyre and a rim (Discussion #2875): every setting, the fonts for a tyre's writing, the kernel for tread, windows and holes.

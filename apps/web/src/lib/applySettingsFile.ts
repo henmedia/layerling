@@ -4,6 +4,7 @@ import { writeBrowserBackLeaves } from "@/lib/browserBackGuard";
 import { storeViewHabits } from "@/lib/viewHabits";
 import { setAppTheme } from "@/lib/appTheme";
 import { writeStartCornerRulerPlace, writeStartWithCornerRuler } from "@/lib/cornerRulerStore";
+import { setCornerRulerColor } from "@/lib/cornerRulerColor";
 import { writeCustomShortcuts } from "@/lib/customShortcuts";
 import { writeStartView } from "@/lib/designView";
 import {
@@ -74,6 +75,7 @@ export function applySettingsFile(file: SettingsFile) {
   if (file.browser.startCornerRulerPlace === "origin" || file.browser.startCornerRulerPlace === "plateCorner") {
     writeStartCornerRulerPlace(file.browser.startCornerRulerPlace);
   }
+  if (file.browser.cornerRulerColor !== undefined) setCornerRulerColor(file.browser.cornerRulerColor);
   if (file.browser.fileBackupSettings) writeFileBackupSettings(file.browser.fileBackupSettings);
   if (file.browser.surfaceTextureDefault !== undefined) writeStoredSurfaceTextureDefault(file.browser.surfaceTextureDefault);
   // The file's profiles come to the ones of this browser; one of the same name is taken from the file. This

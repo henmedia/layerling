@@ -769,6 +769,8 @@ export type ShapeCustomization = {
   panelScaleTextSize?: number;
   panelScaleNumbers?: "outside" | "left" | "right" | "none";
   panelScaleArc?: boolean;
+  panelScaleRotation?: number;
+  panelScaleLabels?: string;
   /**
    * Tyre and rim (lib/modelWheel.ts, Discussion #2875). Both carry the sizes they share, so that a tyre and a rim with the same
    * ones fit: the preset they began as, the tyre's designation (205/55 R16) and the model scale it is brought to, the
@@ -2791,6 +2793,8 @@ export type WorkplaneShape = {
   panelScaleTextSize?: number;
   panelScaleNumbers?: "outside" | "left" | "right" | "none";
   panelScaleArc?: boolean;
+  panelScaleRotation?: number;
+  panelScaleLabels?: string;
   /**
    * Tyre and rim (lib/modelWheel.ts, Discussion #2875). Both carry the sizes they share, so that a tyre and a rim with the same
    * ones fit: the preset they began as, the tyre's designation (205/55 R16) and the model scale it is brought to, the

@@ -12,7 +12,7 @@ Abre los ajustes (la rueda dentada de la fila del título, {{ui:editor.workspace
 Pasan tres cosas:
 
 - El plano de trabajo toma el tamaño de la cama.
-- En la esquina del plano de trabajo aparecen el nombre de la impresora y su volumen de impresión. Si el texto te estorba, desactívalo con {{ui:workspace.showPlateLabels}}, en {{ui:workspace.workplane}}; eso vale también para el nombre del diseño, delante a la izquierda.
+- En la esquina del plano de trabajo aparecen el nombre de la impresora y su volumen de impresión. Si el texto te estorba, desactívalo con {{ui:workspace.showPlateLabels}}, en {{ui:workspace.workplane}}; eso vale también para el nombre del diseño, delante a la izquierda. Con una Bambu Lab H2D, H2D Pro, H2C o X2D, la placa además sombrea las franjas a las que solo llega una de las dos boquillas.
 - layerling te **avisa** cuando algo no cabe. Para dejar piezas junto a la placa sin el aviso, desactiva {{ui:workspace.warnBedOverhang}} en {{ui:workspace.workplane}}; la exportación sigue avisando. {{ui:status.bedOverhangOff}} en el propio aviso hace lo mismo.
 
 La mayoría de los perfiles de impresora provienen de OrcaSlicer. Si prefieres trabajar sin impresora, elige {{ui:workspace.printerNone}}. También puedes fijar a mano el tamaño del plano de trabajo.

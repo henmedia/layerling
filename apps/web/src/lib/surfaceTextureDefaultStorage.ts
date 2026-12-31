@@ -76,7 +76,7 @@ export const SURFACE_TEXTURE_DEFAULT_LIMITS: Record<string, readonly [number, nu
 
 const INTEGER_KEYS = new Set(["crackCount", "crackSeed", "seed", "woodKnots", "timberRails"]);
 const BOOLEAN_KEYS = new Set([
-  "keepEdges", "outside", "inside", "crackGold", "patternPart", "brickLoose", "textVertical", "tileFromBottom", "imageInvert",
+  "keepEdges", "outside", "inside", "crackGold", "patternPart", "brickLoose", "textVertical", "tileFromBottom", "imageInvert", "roofPerCourse",
 ]);
 const CHOICE_KEYS = new Set([
   "profile", "bumpGrid", "capStyle", "capEdge", "direction", "projection", "axis", "detail",

@@ -533,7 +533,7 @@ Z方向に層として積み重ねたコピー（格子やリングの積み重�
 
 {{ui:surfaceTexture.siding}}も模型の建物向けで、壁を板で包みます。{{ui:inspector.surfaceSidingBoards}}で、下から上へ横に並べる{{ui:surfaceTexture.sidingLevel}}か、横に立てて並べる{{ui:surfaceTexture.sidingUpright}}かを選び、{{ui:inspector.surfaceSpacingSiding}}で板 1 枚の幅を決めます。{{ui:inspector.surfaceSidingLap}}を大きくすると板どうしが斜めに重なり、100 % では下見板のように壁から奥までいっぱいに傾いて出っ張り、0 % では板が平らになってあいだに{{ui:inspector.surfaceSidingGap}}のすき間だけがあきます。横張りの板は下の角から始まるので、いちばん下にも 1 枚丸ごとの板が来ます。
 
-{{ui:surfaceTexture.roof}}は模型の建物の屋根をふきます。{{ui:inspector.surfaceRoofType}}で{{ui:surfaceTexture.roofShingles}}、{{ui:surfaceTexture.roofShakes}}、{{ui:surfaceTexture.roofSlate}}、{{ui:surfaceTexture.roofTiles}}、{{ui:surfaceTexture.roofSTile}}、{{ui:surfaceTexture.roofBeaver}}、{{ui:surfaceTexture.roofMetal}}から選べます。どの面でもいちばん低い軒先の辺から坂を上がるように段々に並べられるので、切妻屋根の両側ともあつい下側のはしが下に並びます。{{ui:inspector.surfaceSpacingRoof}}は 1 枚が表に出る長さ、{{ui:inspector.surfaceRoofWidth}}を 0 にするとその屋根材本来の幅になり、{{ui:inspector.surfaceRoofGap}}はとなりの材とのすき間です。深さは下のはしがどれくらい出っ張るかを決めます。金属屋根ではかわりに、{{ui:inspector.surfaceSpacingRoof}}の間かく（{{ui:inspector.surfaceRoofWidth}}を設定したときはその間かく）で出っ張ったつなぎ目（立平）が付きます。ほとんど水平な面はなめらかなまま残り、塔の円錐の屋根では 1 周に整数枚がぴったり並びます。
+{{ui:surfaceTexture.roof}}は模型の建物の屋根をふきます。{{ui:inspector.surfaceRoofType}}で{{ui:surfaceTexture.roofShingles}}、{{ui:surfaceTexture.roofShakes}}、{{ui:surfaceTexture.roofSlate}}、{{ui:surfaceTexture.roofTiles}}、{{ui:surfaceTexture.roofSTile}}、{{ui:surfaceTexture.roofBeaver}}、{{ui:surfaceTexture.roofMetal}}から選べます。どの面でもいちばん低い軒先の辺から坂を上がるように段々に並べられるので、切妻屋根の両側ともあつい下側のはしが下に並びます。{{ui:inspector.surfaceSpacingRoof}}は 1 枚が表に出る長さ、{{ui:inspector.surfaceRoofWidth}}を 0 にするとその屋根材本来の幅になり、{{ui:inspector.surfaceRoofGap}}はとなりの材とのすき間です。深さは下のはしがどれくらい出っ張るかを決めます。金属屋根ではかわりに、{{ui:inspector.surfaceSpacingRoof}}の間かく（{{ui:inspector.surfaceRoofWidth}}を設定したときはその間かく）で出っ張ったつなぎ目（立平）が付きます。ほとんど水平な面はなめらかなまま残り、塔の円錐の屋根では 1 周に整数枚がぴったり並びます。{{ui:inspector.surfaceRoofPerCourse}}をオンにすると、{{ui:surfaceTexture.roofShingles}}、{{ui:surfaceTexture.roofShakes}}、{{ui:surfaceTexture.roofSlate}}、{{ui:surfaceTexture.roofBeaver}}はこうした円錐の上のほうでも幅を保ちます。各段にはその位置に収まる枚数が並び、先端は無地のままです。楕円の円錐でも同じです。ドームやすそが反って広がる屋根では、どの段も同じ枚数のままです。
 
 {{ui:archPart.scale}}は、{{ui:surfaceTexture.bricks}}、{{ui:surfaceTexture.siding}}、{{ui:surfaceTexture.timber}}、{{ui:surfaceTexture.stones}}、{{ui:surfaceTexture.roof}}を H0（1:87）などの模型の縮尺に合わせます。同じ縮尺の窓やドアに合うように、どの寸法も実物から決まり、レンガは H0 で長さ 2.6 mm になります。レンガは目地を含めて 225 × 75 mm として数えます。どの寸法もあとから下で変更でき、別の縮尺、模様、屋根材を選ぶまで変更はそのまま残ります。目地と深さは、プリントで見えなくなるため 0.2 mm より小さくなりません。{{ui:archPart.scaleOwn}}では 1:10 から 1:500 までの縮尺を使えます。
 
@@ -931,8 +931,10 @@ Z方向に層として積み重ねたコピー（格子やリングの積み重�
 {{ui:library.section.enclosure}} の {{ui:shape.panelScale}} は、電子工作ケースのフロントパネル用に回転つまみやスライダーの目盛りと正立数字を作成します。ベース板はなく目盛り・接続円弧・数字のみで構成され（既定の高さ 0.6 mm）、ソリッドのままなら凸印刷や多色印刷に、{{ui:inspector.hole}} に切り替えれば凹刻印になります。
 
 - **{{ui:panelScale.type.dial}}:** つまみの周囲の円弧上に目盛りを配置します。{{ui:panelScale.diameter}}（既定 24 mm）と {{ui:panelScale.angle}}（30°〜360°、下に空きあり、360° では重複する終端目盛りを省略）を設定し、必要に応じて {{ui:panelScale.arc}} で全目盛りの内端をつなぎます。
+- **{{ui:panelScale.rotation}}:** （{{ui:panelScale.type.dial}} のみ）ラベルを正立させたまま円弧を時計回りに回します。{{ui:panelScale.angle}} が 270° のとき、45° にすると9時の位置から始まり6時の位置で終わります。
 - **{{ui:panelScale.type.linear}}:** {{ui:panelScale.length}}（既定 60 mm）の縦の直線に沿って横目盛りを並べ、{{ui:panelScale.numbers}} を左・右・なしから選べます。
 - **値と目盛り:** {{ui:panelScale.from}} と {{ui:panelScale.to}}（0〜11 や -20〜3 などの範囲にも対応）、{{ui:panelScale.steps}}、{{ui:panelScale.minor}}、{{ui:panelScale.tickLength}}、{{ui:panelScale.tickWidth}}、{{ui:panelScale.textSize}} を設定します。数字の間隔は文字高さから計算され、混み合った目盛りや数字は重ならないよう自動で間引かれます。
+- **{{ui:panelScale.labels}}:** 数字の代わりに、カンマで区切った語を入力します。たとえば入力切替なら AUX, CD, Radio, WWW です。各語に主目盛りが付くため、値とステップは不要になります。カンマの間を空けると、語のない目盛りになります。欄を空にすると数字に戻ります。どちらのスタイルでも使えます。
 - **パネルの切り抜き:** {{ui:panelScale.addShaftHole}}（既定 7 mm の円柱）または {{ui:panelScale.addSliderSlot}}（目盛り長さに合わせたカプセル長穴、既定幅 2 mm）で、目盛りに位置合わせされた通常の穴を追加してフロントパネルとグループ化できます。
 
 平面の目盛り面、真の円弧面、フォントの正確な曲線を持つ厳密な CAD ソリッドのため、STEP 出力やエッジ加工にも対応します。

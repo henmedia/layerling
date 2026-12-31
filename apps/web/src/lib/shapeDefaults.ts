@@ -74,7 +74,7 @@ const SHAPE_DEFAULT_FIELDS = [
   // Panel scale (Discussion #2731).
   "panelScaleType", "panelScaleDiameter", "panelScaleAngle", "panelScaleLength", "panelScaleFrom", "panelScaleTo",
   "panelScaleSteps", "panelScaleMinor", "panelScaleTickLength", "panelScaleTickWidth", "panelScaleTextSize",
-  "panelScaleNumbers", "panelScaleArc",
+  "panelScaleNumbers", "panelScaleArc", "panelScaleRotation", "panelScaleLabels",
 ] as const;
 
 function sameValue(a: unknown, b: unknown): boolean {

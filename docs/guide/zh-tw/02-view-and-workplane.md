@@ -328,6 +328,8 @@ X 與 [[Esc]] 會關閉視窗；若正在量測，[[Esc]] 會先結束量測。�
 
 {{ui:workspace.browserBackLeaves}}：瀏覽器的上一頁會從設計回到起始頁。如果可傾斜滾輪或滑鼠側鍵讓你不小心離開設計，請關閉；之後按上一頁設計仍保持開啟，主頁按鈕照樣可以離開。按住中鍵移動檢視時，不論此設定為何，上一頁都會被忽略。
 
+{{ui:workspace.cornerRulerColor}}：角尺的臂、刻度和控點會使用這個顏色，對此瀏覽器中的每個設計都有效。如果沒有自選顏色，它們在淺色主題中為棕色，在深色主題中為橘色；顏色面板中的圓形箭頭可恢復這個狀態。
+
 {{ui:workspace.startWithCornerRuler}}：此瀏覽器中的每個新設計都會在原點自帶一把角尺，見 [量測與備註](chapter:measuring-and-notes)。既有的設計保持不變；你從某個設計中移除的角尺也不會再出現。下方的 {{ui:workspace.startCornerRulerPlace}} 可選 {{ui:workspace.startCornerRulerPlace.origin}} 或 {{ui:workspace.startCornerRulerPlace.plateCorner}}：角尺隨後覆蓋設計的建構平台，角位於左前方。
 
 ### 工作平面：平台與印表機

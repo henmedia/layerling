@@ -1937,6 +1937,8 @@ export function workplaneShapesEqual(a: WorkplaneShape, b: WorkplaneShape) {
     a.panelScaleTextSize === b.panelScaleTextSize &&
     a.panelScaleNumbers === b.panelScaleNumbers &&
     a.panelScaleArc === b.panelScaleArc &&
+    a.panelScaleRotation === b.panelScaleRotation &&
+    a.panelScaleLabels === b.panelScaleLabels &&
     a.wheelPreset === b.wheelPreset &&
     a.wheelDesignation === b.wheelDesignation &&
     a.wheelScale === b.wheelScale &&

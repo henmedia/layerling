@@ -1887,6 +1887,8 @@ export function sceneShape(shape: Partial<WorkplaneShape> & Pick<WorkplaneShape,
     panelScaleTextSize: shape.panelScaleTextSize,
     panelScaleNumbers: shape.panelScaleNumbers,
     panelScaleArc: shape.panelScaleArc,
+    panelScaleRotation: shape.panelScaleRotation,
+    panelScaleLabels: shape.panelScaleLabels,
     // A tyre's and a rim's settings (lib/modelWheel.ts), every one of them.
     ...(Object.fromEntries(WHEEL_KEYS.map((key) => [key, shape[key]])) as Pick<WorkplaneShape, (typeof WHEEL_KEYS)[number]>),
     platformLength: shape.platformLength,
