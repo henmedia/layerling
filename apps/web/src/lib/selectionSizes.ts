@@ -52,6 +52,7 @@ export type SelectionSizeField =
     mixed: boolean;
     min: number;
     max: number;
+    typedMin?: number;
     typedMax?: number;
     step?: number;
     stepFixed?: boolean;
@@ -113,9 +114,10 @@ export function selectionSizeFields(lists: ReadonlyArray<ReadonlyArray<{ id: str
     }
     const ranges = all as Array<Extract<SizeProperty, { type?: "range" }>>;
     // A value every part takes; where their limits do not overlap, the first part's. One part's slider that stops early
-    // (the walls of a tube) does not hold back a size typed for all of them.
+    // (the walls of a tube) stops the shared one, but does not hold back a size typed for all of them.
     const least = (entry: { min: number; typedMin?: number }) => Math.min(entry.min, entry.typedMin ?? entry.min);
-    const min = Math.max(...ranges.map(least));
+    const min = Math.max(...ranges.map((entry) => entry.min));
+    const typedMin = ranges.some((entry) => entry.typedMin !== undefined) ? Math.max(...ranges.map(least)) : undefined;
     const max = Math.min(...ranges.map((entry) => entry.max));
     const typedMax = ranges.every((entry) => entry.typedMax !== undefined) ? Math.min(...ranges.map((entry) => entry.typedMax!)) : undefined;
     const stepFixed = ranges.every((entry) => entry.stepFixed && entry.step === own.step) ? true : undefined;
@@ -126,7 +128,8 @@ export function selectionSizeFields(lists: ReadonlyArray<ReadonlyArray<{ id: str
       label: own.label,
       value: own.value,
       mixed: ranges.some((entry) => Math.abs(entry.value - own.value) > 1e-6),
-      min: min <= max ? min : least(own),
+      min: min <= max ? min : own.min,
+      typedMin,
       max: min <= max ? max : own.max,
       typedMax,
       step: own.step,

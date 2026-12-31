@@ -233,8 +233,9 @@ describe("even wall in the properties", () => {
     // Walls that leave the slider no room do not stop it.
     expect(rows(tube({ width: 250, boxFrameX: 10 })).find((entry) => entry.id === "width")).toMatchObject({ min: 0.01 });
     const changes: Array<Partial<WorkplaneShape>> = [];
-    const field = selectionSizeFields([rows(thick, changes), rows(tube({ boxFrame: undefined, width: 40, depth: 40 }), changes)]).find((entry) => entry.id === "width") as { min: number; apply: (value: number) => void; applyPercent: (percent: number) => void };
-    expect(field.min).toBe(0.01);
+    const field = selectionSizeFields([rows(thick, changes), rows(tube({ boxFrame: undefined, width: 40, depth: 40 }), changes)]).find((entry) => entry.id === "width") as { min: number; typedMin: number; apply: (value: number) => void; applyPercent: (percent: number) => void };
+    expect(field.min).toBeCloseTo(36.1);
+    expect(field.typedMin).toBe(0.01);
     field.apply(20);
     expect(changes.map((change) => change.width)).toEqual([20, 20]);
     changes.length = 0;

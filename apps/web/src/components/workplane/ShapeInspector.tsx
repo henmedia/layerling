@@ -20383,6 +20383,7 @@ function SelectionSizesCard({
             mixed={field.mixed}
             min={field.min}
             max={field.max}
+            typedMin={field.typedMin}
             typedMax={field.typedMax}
             step={field.step}
             stepFixed={field.stepFixed}
