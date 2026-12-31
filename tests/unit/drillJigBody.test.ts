@@ -3,7 +3,7 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { DEFAULT_DRILL_JIG, normalizeDrillJig, planDrillJig, type DrillJigSettings, type JigPlan } from "@/lib/drillJig";
 import { readHolePatternFace } from "@/lib/holePatternShapes";
 import { rememberManifoldRuntime } from "@/lib/manifoldHandle";
-import { spotWorkplane, type FacePlace, type ThreadInsertFace } from "@/lib/threadInsertGeometry";
+import { faceWithSpotAt, spotWorkplane, type FacePlace, type ThreadInsertFace } from "@/lib/threadInsertGeometry";
 
 /*
  * The drilling jig on workpieces as people make them (Discussion #3241): with chamfered and rounded edges, an upright or a
@@ -243,5 +243,20 @@ describe("a jig on a round wall", () => {
     const row = [{ u: 0, v: -10 }, { u: 0, v: 10 }];
     expectFits(corner, wall, row, plan(wall, row), "corner");
     expect(problem(wall, [{ u: -5, v: 0 }, { u: 5, v: 0 }])).toBe("blocked");
+  });
+});
+
+describe("a spot moved on the same face", () => {
+  it("gives the jig a body asked for afresh gives, as what stands beside it is only shifted", () => {
+    const part = bevelled(80, 50, 20, 3).add(box([20, 30], [-10, 10], [19, 40]));
+    const face = faceAt(part, [-20, 0, 20]);
+    plan(face, [{ u: 0, v: 0 }]);
+    const moved = faceWithSpotAt(face, { u: -7, v: 6 });
+    expect("body" in moved && "body" in face && moved.body === face.body).toBe(true);
+    const near = plan(moved, [{ u: 0, v: 0 }]);
+    // A copy of the body is another body: nothing kept is used for it.
+    const afresh = plan({ ...moved, body: Float64Array.from((face as { body: Float64Array }).body) } as ThreadInsertFace, [{ u: 0, v: 0 }]);
+    const rounded = (made: JigPlan) => JSON.parse(JSON.stringify(made), (_key, value) => (typeof value === "number" ? Math.round(value * 100) / 100 + 0 : value));
+    expect(rounded(near)).toEqual(rounded(afresh));
   });
 });

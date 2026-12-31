@@ -645,7 +645,8 @@ function holesMeet(a: PatternSpot, b: PatternSpot, spec: ThreadInsertSpec) {
   if (facing < -0.999) {
     const through = -(between.x * m.x + between.y * m.y + between.z * m.z);
     const beside = Math.hypot(between.x + m.x * through, between.y + m.y * through, between.z + m.z * through);
-    return beside < wide && through < 2 * length + FLOOR_BETWEEN;
+    // Not above nothing: two faces that look at each other across a gap have their holes run away from each other.
+    return beside < wide && through > 0 && through < 2 * length + FLOOR_BETWEEN;
   }
   return segmentsApart(p, m, q, n, length) < wide;
 }

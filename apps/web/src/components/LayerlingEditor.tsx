@@ -3913,13 +3913,15 @@ async function mcpSpotState(target: WorkplaneShape, triangles: ArrayLike<number>
   if (isRoundWallFace(face) && (asked.pattern.arrangement === "corners" || asked.pattern.arrangement === "edge" || asked.pattern.side === "faces")) {
     throw new Error(`${action} spots: corners, edge and other faces need a flat face; a round wall takes row, circle and side opposite`);
   }
-  const others = asked.faces.map((entry) => {
+  const others: ThreadInsertFace[] = [];
+  for (const entry of asked.faces) {
     const spot = mcpFaceSpot(target, typeof entry === "string" ? { targetFace: entry } : entry && typeof entry === "object" ? entry as Record<string, unknown> : { point: entry }, `${action} spots.faces`);
     const read = readHolePatternFace(triangles, spot.point, spot.normal);
     if (!read.ok || isRoundWallFace(read.face)) throw new Error(`${action} spots.faces: ${JSON.stringify(entry)} is no flat face`);
     if (pickOnFace(face, spot)) throw new Error(`${action} spots.faces: ${JSON.stringify(entry)} is the face the spots are on already`);
-    return read.face;
-  });
+    if (others.some((other) => pickOnFace(other, spot))) throw new Error(`${action} spots.faces: ${JSON.stringify(entry)} is a face named twice`);
+    others.push(read.face);
+  }
   return spotPatternState(face, asked.corner, asked.pattern, spec, others, { oneFace });
 }
 
@@ -25400,13 +25402,18 @@ export function LayerlingEditor({
    * is taken, selected, `added` said when it is there. It returns the new bundle, or why it could not be made, as the
    * notice says it.
    */
-  const placeTestPiece = useCallback(async (build: () => Promise<WorkplaneShape>, added: string, words: { building: string; failed: string } = { building: t("fitTest.building"), failed: t("fitTest.failed") }): Promise<{ shape: WorkplaneShape } | { error: string }> => {
+  const placeTestPiece = useCallback(async (build: () => Promise<WorkplaneShape>, added: string, words: { building: string; failed: string } = { building: t("fitTest.building"), failed: t("fitTest.failed") }, dropped?: () => boolean): Promise<{ shape: WorkplaneShape } | { error: string }> => {
     const sourceProjectId = projectInfoRef.current.projectId;
     setNotice(words.building, true);
     try {
       const built = await wholeOnThePage(build);
       if (geometryAbortRef.current?.signal.aborted || projectInfoRef.current.projectId !== sourceProjectId) return { error: words.failed };
       if (droppedUnderHistory(sourceProjectId)) return { error: t("status.historyViewBlocksEdits") };
+      // The window it was asked from was closed meanwhile: nothing is placed.
+      if (dropped?.()) {
+        setNotice("");
+        return { error: words.failed };
+      }
       // Always on the plate, never on a face the workplane was set on: it is printed as it lies.
       const base = horizontalPlacementWorkplane();
       const origin = buildPlates.newShapeOrigin(base);
@@ -25420,7 +25427,8 @@ export function LayerlingEditor({
     } catch (error) {
       const message = error instanceof Error ? localizedError(error.message) : words.failed;
       if (!geometryAbortRef.current?.signal.aborted && projectInfoRef.current.projectId === sourceProjectId && !droppedUnderHistory(sourceProjectId)) {
-        setNotice(message, true);
+        if (dropped?.()) setNotice("");
+        else setNotice(message, true);
       }
       return { error: message };
     }
@@ -25430,7 +25438,7 @@ export function LayerlingEditor({
    * The drilling jig (drillJig.ts) for these places of a face, laid on the plate the way it prints; the part stays as it
    * is. The words engraved are measured with the typefaces, which are loaded first.
    */
-  const placeDrillJig = useCallback(async (face: ThreadInsertFace, places: readonly FacePlace[], settings: DrillJigSettings, middle?: FacePlace): Promise<{ shape: WorkplaneShape; plan: JigPlan } | { error: string }> => {
+  const placeDrillJig = useCallback(async (face: ThreadInsertFace, places: readonly FacePlace[], settings: DrillJigSettings, middle?: FacePlace, dropped?: () => boolean): Promise<{ shape: WorkplaneShape; plan: JigPlan } | { error: string }> => {
     let plan: JigPlan | null = null;
     const made = await placeTestPiece(async () => {
       await Promise.all([loadTextFonts(), getManifoldRuntime()]);
@@ -25441,7 +25449,7 @@ export function LayerlingEditor({
       const built = await buildGroupedShapeOffThread(drillJigParts(planned, jigFrameToPrint(planned), words, settings.mirror), workspaceSettingsRef.current.booleanTriangleLimit, geometryAbortRef.current?.signal);
       if (!built.group) throw new Error(built.failureNotice || t("drillJig.status.failed"));
       return canonicalizeShape({ ...built.group, id: createLocalId("drill-jig"), name: DRILL_JIG_NAME, color: DRILL_JIG_COLOR, groupOperation: "group" });
-    }, tPlural(places.length, "drillJig.status.createdOne", "drillJig.status.created", { diameter: formatDrill(jigGuideDiameter(settings), workspaceSettingsRef.current) }), { building: t("drillJig.status.building"), failed: t("drillJig.status.failed") });
+    }, tPlural(places.length, "drillJig.status.createdOne", "drillJig.status.created", { diameter: formatDrill(jigGuideDiameter(settings), workspaceSettingsRef.current) }), { building: t("drillJig.status.building"), failed: t("drillJig.status.failed") }, dropped);
     if ("error" in made) return made;
     return plan ? { shape: made.shape, plan } : { error: t("drillJig.status.failed") };
   }, [placeTestPiece]);
@@ -25456,7 +25464,7 @@ export function LayerlingEditor({
     }
     setThreadInsertTool({ ...tool, busy: true });
     const run = threadInsertRunRef.current;
-    const made = await placeDrillJig(tool.face, drillJigPlaces, drillJig, drillJigFrom === "spots" ? spotState?.middle : undefined);
+    const made = await placeDrillJig(tool.face, drillJigPlaces, drillJig, drillJigFrom === "spots" ? spotState?.middle : undefined, () => threadInsertRunRef.current !== run);
     // Made, the jig is selected and the window closes; otherwise it stays open with what was set.
     if (threadInsertRunRef.current !== run) return;
     if ("error" in made) setThreadInsertTool((current) => (current ? { ...current, busy: false } : current));

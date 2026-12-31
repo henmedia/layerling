@@ -62,6 +62,7 @@ describe("spots of thread_insert, magnet_pocket and drilling_jig", () => {
       [{ side: "faces" }, /needs faces/],
       [{ side: "opposite", faces: ["left"] }, /goes with side faces only/],
       [{ faces: "left" }, /must be a list/],
+      [{ faces: Array.from({ length: 13 }, () => "left") }, /at most 12/],
       [{ leaveOut: "yes" }, /true or false/],
     ];
     for (const [given, message] of refusals) expect(() => readMcpSpots(given, "thread_insert"), JSON.stringify(given)).toThrow(message);

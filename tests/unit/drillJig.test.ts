@@ -149,6 +149,20 @@ describe("the holes a face has", () => {
   });
 });
 
+describe("the holes a round wall has", () => {
+  const quarter = (radius: number, height: number) => {
+    const outline = new THREE.Shape().moveTo(0, 0).lineTo(radius, 0).absarc(0, 0, radius, 0, Math.PI / 2, false).lineTo(0, 0) as THREE.Shape;
+    return trianglesOf(new THREE.ExtrudeGeometry(outline, { depth: height, bevelEnabled: false, curveSegments: 48 }));
+  };
+  it("are not the edge of a wall that does not close, though it is as wide as it is high", () => {
+    const [radius, height] = [15, 15 * Math.SQRT2];
+    const out = Math.SQRT1_2;
+    const wall = faceAt(quarter(radius, height), { x: radius * out, y: radius * out, z: height / 2 }, { x: out, y: out, z: 0 });
+    expect("round" in wall).toBe(true);
+    expect(holesInFace(wall)).toEqual([]);
+  });
+});
+
 describe("a jig on a flat face", () => {
   const board = (holes: [number, number, number][] = []) => faceAt(plate(rect(100, 60), holes), { x: 0, y: 12, z: 0 });
   const row = [{ u: -30, v: -20 }, { u: 0, v: -20 }, { u: 30, v: -20 }];

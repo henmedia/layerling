@@ -1,6 +1,7 @@
 import {
   DEFAULT_SPOT_PATTERN,
   MAX_EDGE_SPOTS,
+  MAX_OTHER_FACES,
   SPOT_ARRANGEMENTS,
   SPOT_CIRCLE_CENTERS,
   SPOT_PATTERN_LIMITS,
@@ -61,6 +62,7 @@ export function readMcpSpots(value: unknown, action: string): McpSpots | null {
   };
   if (has("faces") && !Array.isArray(given.faces)) throw new Error(`${action} spots.faces must be a list of sides ("left") or of { point, normal }`);
   const faces = has("faces") ? given.faces as unknown[] : [];
+  if (faces.length > MAX_OTHER_FACES) throw new Error(`${action} spots.faces takes at most ${MAX_OTHER_FACES} other faces`);
   const side = choice("side", SIDES, faces.length ? "faces" : "none");
   if (side === "faces" && !faces.length) throw new Error(`${action} spots.side faces needs faces: the other faces, as sides ("left") or as { point, normal }`);
   if (side !== "faces" && faces.length) throw new Error(`${action} spots.faces goes with side faces only`);

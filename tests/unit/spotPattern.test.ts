@@ -263,6 +263,17 @@ describe("the same on another side", () => {
     expect(spotsOf(faceAt(box(60, 11.7, 40), { x: 0, y: 11.7, z: 0 }, up), { side: "opposite" }).checked.map((spot) => spot.trouble)).toEqual(["meets", "meets"]);
   });
 
+  it("lets holes in two faces that look at each other across a gap be: they run away from each other", () => {
+    // A bracket like a C, drawn from the side: two flanges 10 thick, 30 of air between them.
+    const outline = new THREE.Shape().moveTo(-30, 0).lineTo(30, 0).lineTo(30, 10).lineTo(-20, 10).lineTo(-20, 40).lineTo(30, 40).lineTo(30, 50).lineTo(-30, 50).closePath() as THREE.Shape;
+    const geometry = new THREE.ExtrudeGeometry(outline, { depth: 40, bevelEnabled: false });
+    const bracket = Float64Array.from((geometry.index ? geometry.toNonIndexed() : geometry).getAttribute("position").array as Float32Array);
+    const below = faceAt(bracket, { x: 5, y: 10, z: 20 }, up);
+    const above = faceAt(bracket, { x: 5, y: 40, z: 20 }, { x: 0, y: -1, z: 0 });
+    const { checked } = spotsOf(below, { side: "faces" }, [above]);
+    expect(checked.map((spot) => spot.trouble)).toEqual([null, null]);
+  });
+
   it("makes them on other faces as far from the same corner, spread over that face", () => {
     const triangles = box(100, 40, 60);
     const front = faceWithSpotFromCorner(faceAt(triangles, { x: 0, y: 20, z: 30 }, { x: 0, y: 0, z: 1 }), "bottomLeft", 50, 12);

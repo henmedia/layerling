@@ -281,6 +281,7 @@ function holesInWall(face: RoundWallFace): FaceHole[] {
     // Counted on from the first point the short way round, so a hole across the seam stays in one piece.
     const first = links.get(start)!.point;
     let lowU = 0, highU = 0, lowV = Infinity, highV = -Infinity;
+    const line: Point2[] = [];
     while (waiting.length) {
       const { point, to } = links.get(waiting.pop()!)!;
       const raw = turned(point.u - first.u);
@@ -289,6 +290,7 @@ function holesInWall(face: RoundWallFace): FaceHole[] {
       highU = Math.max(highU, u);
       lowV = Math.min(lowV, point.v);
       highV = Math.max(highV, point.v);
+      line.push({ u, v: point.v });
       for (const next of to) if (!seen.has(next)) {
         seen.add(next);
         waiting.push(next);
@@ -297,6 +299,13 @@ function holesInWall(face: RoundWallFace): FaceHole[] {
     const diameter = highV - lowV;
     const chord = 2 * radius * Math.sin(Math.min(Math.PI / 2, (highU - lowU) / (2 * radius)));
     if (!(diameter > 0.2) || diameter > MAX_FACE_HOLE || Math.abs(chord - diameter) > 0.04 * diameter + 0.02) continue;
+    // As wide as high is a square window too, and the edge of a wall that does not close: round is what counts, seen straight on.
+    const middle = { u: (lowU + highU) / 2, v: (lowV + highV) / 2 };
+    const round = line.length >= 8 && line.every((point) => {
+      const reach = Math.hypot(radius * Math.sin((point.u - middle.u) / radius), point.v - middle.v) / (diameter / 2);
+      return reach > 0.9 && reach < 1.1;
+    });
+    if (!round) continue;
     const u = first.u + (lowU + highU) / 2 - spot.u;
     holes.push({ at: { u: u - circumference * Math.round(u / circumference), v: (lowV + highV) / 2 - spot.v }, diameter: Math.round(diameter * 1000) / 1000 });
   }
@@ -477,13 +486,36 @@ type Around = {
   above: JigLoops[];
 };
 
+/** What the kernel last told of a body beside and above a flat face: a spot that is moved on the face only shifts it. */
+let lastSeen: { body: Float64Array; frame: PerforableFace["workplane"]; deep: number; thickness: number; seen: { beside: JigLoops[]; above: JigLoops[] } } | null = null;
+
+const sameWay = (p: { x: number; y: number; z: number }, q: { x: number; y: number; z: number }) => p.x === q.x && p.y === q.y && p.z === q.z;
+
+function seenRound(face: PerforableFace, deep: number, thickness: number) {
+  const { body, workplane: frame } = face;
+  const { origin, xAxis: x, zAxis: z, normal: n } = frame;
+  if (lastSeen && lastSeen.body === body && lastSeen.deep === deep && lastSeen.thickness === thickness && sameWay(lastSeen.frame.xAxis, x) && sameWay(lastSeen.frame.zAxis, z) && sameWay(lastSeen.frame.normal, n)) {
+    const from = lastSeen.frame.origin;
+    const by = { x: from.x - origin.x, y: from.y - origin.y, z: from.z - origin.z };
+    if (Math.abs(by.x * n.x + by.y * n.y + by.z * n.z) < 1e-6) {
+      const du = by.x * x.x + by.y * x.y + by.z * x.z;
+      const dv = by.x * z.x + by.y * z.y + by.z * z.z;
+      const moved = (loop: readonly Point2[]) => loop.map((point) => ({ u: point.u + du, v: point.v + dv }));
+      const all = (pieces: readonly JigLoops[]) => pieces.map((piece) => ({ outer: moved(piece.outer), openings: piece.openings.map(moved) }));
+      return { beside: all(lastSeen.seen.beside), above: all(lastSeen.seen.above) };
+    }
+  }
+  const seen = askJigBody(body, { origin, a: x, b: z, y: n }, (asked) => ({ beside: asked.seen(-deep, -0.02), above: asked.seen(0.02, thickness + 0.5) }));
+  lastSeen = seen && body ? { body, frame, deep, thickness, seen } : null;
+  return seen;
+}
+
 /** The outline of the workpiece where the stops, a pin or a rim touch it: past chamfers and rounded edges, which the face alone does not tell. */
 function aroundFlat(face: PerforableFace, loops: Point2[][], deep: number, thickness: number): Around {
   const outer = loops.length ? outerLoop(loops) : [];
   const alone: Around = { outer, openings: loops.filter((loop) => loop !== outer), beside: [], above: [] };
   if (!outer.length) return alone;
-  const { origin, xAxis, zAxis, normal } = face.workplane;
-  const seen = askJigBody(face.body, { origin, a: xAxis, b: zAxis, y: normal }, (body) => ({ beside: body.seen(-deep, -0.02), above: body.seen(0.02, thickness + 0.5) }));
+  const seen = seenRound(face, deep, thickness);
   if (!seen) return alone;
   // The piece the face belongs to is the one its outline lies on, a hair inside it.
   const middle = { u: outer.reduce((sum, point) => sum + point.u, 0) / outer.length, v: outer.reduce((sum, point) => sum + point.v, 0) / outer.length };
