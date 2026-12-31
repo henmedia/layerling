@@ -13050,7 +13050,7 @@ export function LayerlingEditor({
     if (
       selectedShape?.id !== edgeStart.shapeId || historyJumpRef.current !== edgeStart.historyJump
       || mateTool || layFlatPickMode || alignMode || mirrorMode || alignFramePickMode || pivotPickMode || arrayTool || scalePercentTool
-      || shellTool || lidTool || moldTool || cookieCutterTool || adapterTool || cableTool || flexiTool || cutOutTool || punchTool || deleteFaceTool
+      || shellTool || lidTool || moldTool || cookieCutterTool || adapterTool || cableTool || flexiTool || jigsawTool || cutOutTool || punchTool || deleteFaceTool
       || edgeModifier || splitSession || simplifyToolId || holePatternTool || faceTool || supportRibTool || stencilBridgeTool || paintTool || threadInsertTool
     ) {
       setEdgeStart(null);
@@ -13062,7 +13062,7 @@ export function LayerlingEditor({
     // Walls that could not be made again: that is said, and not covered by the tool's own hints.
     if (bodyIsLeft(rebuildLeftRef.current, selectedShape, shapesRef.current)) edgeToolKeepNoticeUntilRef.current = Date.now() + 20000;
     startEdgeModifier(edgeStart.kind, { ...edgeStart.options, wallsSettled: true });
-  }, [adapterTool, alignFramePickMode, alignMode, arrayTool, cableTool, cookieCutterTool, cutOutTool, deleteFaceTool, edgeModifier, edgeStart, faceTool, flexiTool, holePatternTool, layFlatPickMode, lidTool, mateTool, mirrorMode, moldTool, paintTool, pivotPickMode, punchTool, scalePercentTool, selectedShape, shellTool, simplifyToolId, splitSession, startEdgeModifier, stencilBridgeTool, supportRibTool, threadInsertTool]);
+  }, [adapterTool, alignFramePickMode, alignMode, arrayTool, cableTool, cookieCutterTool, cutOutTool, deleteFaceTool, edgeModifier, edgeStart, faceTool, flexiTool, jigsawTool, holePatternTool, layFlatPickMode, lidTool, mateTool, mirrorMode, moldTool, paintTool, pivotPickMode, punchTool, scalePercentTool, selectedShape, shellTool, simplifyToolId, splitSession, startEdgeModifier, stencilBridgeTool, supportRibTool, threadInsertTool]);
 
   // The body is back after an "Edit" (#227): open the tool on it with the value and the edges it had.
   useEffect(() => {

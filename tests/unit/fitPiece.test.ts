@@ -209,6 +209,12 @@ describe("a fit piece", () => {
     expect(fitPieceRefusalText("short")).toBe("No fit piece: this length holds too little of the fit, take a longer one.");
   });
 
+  it("still cuts a press fit whose faces all look one way, at the proposed length and as a whole", async () => {
+    // Pressed 0.5 mm into each other: hardly anything but the two level faces lies beside the other part.
+    const slabs = [part("Under", { width: 50, depth: 50, height: 10 }), part("Over", { width: 80, depth: 80, height: 10, elevation: 9.5 })];
+    for (const size of [undefined, 50]) expect(await cut(slabs, size)).toMatchObject({ refused: null });
+  });
+
   it("cuts parts that stand turned square to their own faces", async () => {
     const straight = await pegged("box", 20, 0.2);
     const turned = done(await cut(straight.map((shape) => ({ ...shape, rotation: 33 }))));

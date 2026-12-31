@@ -284,7 +284,16 @@ function regionOf(runtime: ManifoldToplevel, a: Side, b: Side, near: THREE.Vecto
 /** The way most of the faces of the fit look, and those that look another way; `first` is the part they are seen from. */
 function mainAndOther(contacts: readonly Contact[], first: Side) {
   const out = ({ of, normal }: Contact) => (of === first ? normal : normal.clone().negate());
-  const main = out(contacts.reduce((most, contact) => (contact.area > most.area ? contact : most)));
+  // By direction, not by the largest triangle: a flat face can come in many small ones.
+  const ways = new Map<string, { way: THREE.Vector3; area: number }>();
+  for (const contact of contacts) {
+    const way = out(contact);
+    const key = way.toArray().map((value) => Math.round(value * 100) || 0).join(" ");
+    const have = ways.get(key);
+    if (have) have.area += contact.area;
+    else ways.set(key, { way, area: contact.area });
+  }
+  const main = [...ways.values()].reduce((most, entry) => (entry.area > most.area ? entry : most)).way;
   return { alike: contacts.filter((contact) => out(contact).dot(main) >= ONE_WAY), other: contacts.filter((contact) => out(contact).dot(main) < ONE_WAY) };
 }
 
@@ -513,14 +522,28 @@ export async function fitPiece(source: readonly WorkplaneShape[], pair: FitPair,
     }) as Box3;
     const piecesIn = (block: Box3) => sides.map((side) => inBox(runtime, side.solid, block, created));
     // Beside the point of a triangle a corner can hold nothing of one of the two, and beside a tongue that runs at an angle nothing but the seam.
+    const bothIn = (pieces: readonly ManifoldSolid[]) => pieces.every((piece) => piece.volume() > 1);
+    const holds = (choice: Window) => {
+      const pieces = piecesIn(blockWith(choice, FIT_PIECE_MARGIN));
+      return bothIn(pieces) && holdsFit(pieces, sides, region);
+    };
     let window: Window | undefined;
-    for (const place of [cut.near, ...placesOnFit(region, sides[0], cut.near)]) {
-      window ??= windowsOf(region, size, place).find((choice) => {
-        const pieces = piecesIn(blockWith(choice, FIT_PIECE_MARGIN));
-        return pieces.every((piece) => piece.volume() > 1) && holdsFit(pieces, sides, region);
-      });
+    if (size < sizes.whole) {
+      const tried = new Set<string>();
+      for (const place of [cut.near, ...placesOnFit(region, sides[0], cut.near)]) {
+        window ??= windowsOf(region, size, place).find((choice) => {
+          // The corners are the same ones for every place.
+          const key = choice.box.flat().map((value) => value.toFixed(6)).join(" ");
+          if (tried.has(key)) return false;
+          tried.add(key);
+          return holds(choice);
+        });
+      }
+      // A longer piece only helps where the whole fit can be told from a seam; one too small or too shallow for that is cut as long as asked.
+      if (!window && holds(windowsOf(region, sizes.whole, cut.near)[0])) return { refused: "short" };
     }
-    if (!window) return { refused: size < sizes.whole ? "short" : "flat" };
+    window ??= windowsOf(region, size, cut.near).find((choice) => bothIn(piecesIn(blockWith(choice, FIT_PIECE_MARGIN))));
+    if (!window) return { refused: "flat" };
     // Where something of a part comes along loose, another margin may do.
     const margin = [FIT_PIECE_MARGIN, 2, 4, 6, 9, 13].find((value) => piecesIn(blockWith(window, value)).every((piece) => bodiesIn(piece, created) === 1));
     const block = blockWith(window, margin ?? FIT_PIECE_MARGIN);
