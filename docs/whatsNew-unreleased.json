@@ -177,6 +177,21 @@
   },
   {
     "title": {
+      "en": "Threads in lids and collars: grow along, and straight at a click",
+      "de": "Gewinde in Deckeln und Ringen: wachsen mit, und mit einem Klick gerade",
+      "da": "Gevind i låg og ringe: vokser med, og lige med et klik"
+    },
+    "body": {
+      "en": "A threaded hole cut straight into a thin round ring now grows and shrinks with its group, as one in a jar already did. Screw holes keep their size.\n\nIf a thread is tapered, as on NPT pipes, the properties now say so, and Make it straight switches the taper off. Handy when a lid gets tighter towards one end.",
+      "de": "Ein Gewindeloch, das direkt in einen dünnen runden Ring geschnitten ist, wächst und schrumpft jetzt mit seiner Gruppe, so wie bisher schon das in einem Glas. Schraubenlöcher behalten ihre Größe.\n\nIst ein Gewinde kegelig wie bei NPT-Rohren, steht das jetzt in den Eigenschaften, und „Gerade machen“ schaltet den Kegel aus. Praktisch, wenn ein Deckel zu einem Ende hin enger wird.",
+      "da": "Et gevindhul, der er skåret direkte i en tynd rund ring, vokser og krymper nu med sin gruppe, som det i et glas allerede gjorde. Skruehuller beholder deres størrelse.\n\nEr et gevind konisk som på NPT-rør, står det nu i egenskaberne, og Gør det lige slår konusen fra. Praktisk, når et låg bliver strammere mod den ene ende."
+    },
+    "guide": {
+      "chapter": "threads"
+    }
+  },
+  {
+    "title": {
       "en": "Cone roofs: shingles keep their width all the way up",
       "de": "Kegeldächer: Schindeln bleiben bis oben gleich breit",
       "da": "Kegletage: skifer og spån beholder bredden op til spidsen"
