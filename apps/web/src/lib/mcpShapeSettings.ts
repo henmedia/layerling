@@ -506,7 +506,7 @@ export function mcpPulleySizePatch(target: WorkplaneShape, patch: Partial<Workpl
     || "pulleyThrustRingDiameter" in rest || "pulleyBearing" in rest || "pulleyBearingCount" in rest
     || "pulleyBeltWidth" in rest || "pulleyFlange" in rest || "pulleyFlangeRise" in rest
     || "pulleyHubHeight" in rest || "pulleyHubDiameter" in rest || "centerHoleSize" in rest
-    || "boreClearance" in rest;
+    || "boreClearance" in rest || "boreForm" in rest || "boreFlat" in rest || "boreKeyWidth" in rest;
   if (width === undefined && depth === undefined && height === undefined && !hasPulleyField) return {};
   const nextGroove = normalizePulleyGroove("pulleyGroove" in rest ? rest.pulleyGroove : target.pulleyGroove);
   const diameterAsked = isToothedPulleyGroove(nextGroove) ? rest.teeth !== undefined : rest.pulleyDiameter !== undefined;

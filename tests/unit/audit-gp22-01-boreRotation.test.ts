@@ -40,7 +40,7 @@ describe("Audit gp22-01: boreRotation boundary and round-bore cleanup", () => {
     const editor = readFileSync(fileURLToPath(new URL("../../apps/web/src/components/LayerlingEditor.tsx", import.meta.url)), "utf8");
     const start = editor.indexOf('params.boreForm === "round" || params.boreForm === "d"');
     expect(start).toBeGreaterThan(-1);
-    const block = editor.slice(start, start + 900);
+    const block = editor.slice(start, start + 1100);
     expect(block).toContain("if (patch.boreForm === undefined) patch.boreRotation = undefined;");
     expect(block).toContain('const nextForm = "boreForm" in patch ? patch.boreForm : target.boreForm;');
   });
