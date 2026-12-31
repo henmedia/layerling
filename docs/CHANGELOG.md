@@ -6,6 +6,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+- **New shape Lithophane: a photo that shows when light shines through it (Discussion #2976; PR #3285 by @marcus040473, shown in Discussion #3286):** Under **Decorative outlines**, a photo becomes a thin plate, flat, curved, a round lamp or a lantern, with a lit preview. A stand, a lamp base or a picture frame is added with one click, and lampshades take up to eight photos in their own wall. MCP: `lithophane`, `lithophaneStand`, `vase.photoWall`.
+
 - **Ribbon: right-click a group to fold, move or take it out (Discussion #3227, bobrrr1967):** A right click on a group's name in the ribbon, on its folded button or on its free space opens a menu: fold the group only when there is no room, always or keep it open, move it left or right, take it out, or open the ribbon settings at once. On a touch screen, hold the name or the folded button. The simple mode has no such menu.
 
 - **A thread cut straight into a thin ring grows with its group, and a tapered thread says so (Discussion #3213, lshantz-sketch):** A threaded hole in a collar or a cap, without a bore of its own, kept its diameter when the group was resized. It now grows and shrinks with the ring; a screw hole in a boss or a disc keeps its size. A thread that is tapered (1:16, as on NPT pipes) at a size of your own now has a note in the properties with the button **Make it straight**: the taper stays on when an NPT size is chosen and its measures are changed later, and a lid then gets tighter towards one end. The guide and its FAQ explain both, in every language.

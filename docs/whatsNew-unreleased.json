@@ -1,6 +1,26 @@
 [
   {
     "title": {
+      "en": "Lithophane: your photo, lit from behind",
+      "de": "Lithophanie: dein Foto im Gegenlicht",
+      "da": "Litofani: dit foto med lys bagfra"
+    },
+    "body": {
+      "en": "New under Decorative outlines: choose a photo and it becomes a thin plate that shows the picture when light shines through it, flat, curved, as a round lamp or as a lantern. A stand, a lamp base or a picture frame is one click away.\n\nLampshades now take photos in their own wall. Print with white filament, standing, with LED light only.",
+      "de": "Neu unter Dekorative Umrisse: Wähle ein Foto, und daraus wird eine dünne Platte, die das Bild zeigt, wenn Licht hindurchscheint, flach, gebogen, als runde Lampe oder als Laterne. Ständer, Lampenfuß oder Bilderrahmen sind einen Klick entfernt.\n\nLampenschirme nehmen jetzt Fotos direkt in ihre Wand. Drucke mit weißem Filament, stehend, und beleuchte nur mit LED.",
+      "da": "Nyt under Dekorative omrids: vælg et foto, og det bliver en tynd plade, der viser billedet, når lyset skinner igennem, flad, buet, som rund lampe eller som lanterne. En holder, en lampefod eller en billedramme er ét klik væk.\n\nLampeskærme kan nu have fotos i selve væggen. Print med hvidt filament, stående, og brug kun LED-lys."
+    },
+    "guide": {
+      "section": "lithophane"
+    },
+    "image": {
+      "file": "lithophane.jpg",
+      "width": 1200,
+      "height": 380
+    }
+  },
+  {
+    "title": {
       "en": "Ribbon: right-click a group to set it up",
       "de": "Menüband: eine Gruppe per Rechtsklick einstellen",
       "da": "Båndet: indstil en gruppe med højreklik"
