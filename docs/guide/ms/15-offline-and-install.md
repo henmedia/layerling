@@ -7,7 +7,7 @@ summary: Jalankan layerling seperti program biasa, walaupun tanpa rangkaian, dan
 
 layerling boleh dipasang seperti program biasa. Ia kemudian mendapat ikon dan tetingkapnya sendiri, tanpa bar alamat. Selepas lawatan pertama, ia boleh dimulakan walaupun **tanpa internet**. Reka bentuk anda kekal pada komputer anda. Memasangnya amat berbaloi: aplikasi bermula dengan lebih pantas kerana tidak perlu dimuatkan semula setiap kali, ia berfungsi tanpa internet, dan ia meringankan beban pelayan. Anda tidak kehilangan apa-apa, kerana layerling masih akan memberitahu anda apabila versi baharu keluar. Ini juga melindungi reka bentuk anda: Safari pada Mac serta pada iPhone dan iPad memadamkan data tersimpan bagi laman web yang tidak dilawati selama tujuh hari, tetapi tidak bagi aplikasi yang dipasang.
 
-Kali pertama, layerling menyimpan salinan luar taliannya (kira-kira 100 MB) di latar belakang. Sebaik sahaja selesai, satu kad di bahagian kanan bawah memaparkan {{ui:offlineReady.title}}. Tunggu kad ini muncul sebelum anda memutuskan sambungan buat kali pertama.
+Kali pertama, layerling menyimpan salinan luar taliannya (kira-kira 100 MB) di latar belakang. Sebaik sahaja selesai, satu kad di bahagian kanan bawah memaparkan {{ui:offlineReady.title}}. Tunggu kad ini muncul sebelum anda memutuskan sambungan buat kali pertama. Daripada bahasa antara muka, salinan luar talian mengandungi bahasa Inggeris dan bahasa yang anda gunakan di sini; pilih bahasa lain sekali semasa anda bersambung, dan ia juga berfungsi di luar talian.
 
 Pada halaman mula, satu petunjuk dengan {{ui:installHint.install}} akan muncul jika pelayar anda menyokongnya. Jika tidak:
 

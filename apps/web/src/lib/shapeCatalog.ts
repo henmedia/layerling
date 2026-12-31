@@ -73,6 +73,7 @@ import {
   pipeFittingHasBranch,
   pipeFittingPlan,
   pipeFittingSizedPatch,
+  elbowCentreFields,
 } from "@/lib/pipeFittingPlan";
 import { normalizeBellEnd } from "@/lib/pipeSocketMath";
 import { tubeBellTogglePatch } from "@/lib/tubeBell";
@@ -380,6 +381,7 @@ import {
   pulleyFootprint,
   pulleyFromSize,
 } from "@/lib/pulleyGeometry";
+import { isToothedPulleyGroove } from "@/lib/pulleyBelts";
 import { DEFAULT_HIRTH_BORE, DEFAULT_HIRTH_DIAMETER, DEFAULT_HIRTH_HEIGHT, DEFAULT_HIRTH_TEETH, hirthRightAngleToothHeight, normalizeHirthBore, normalizeHirthSteepFlank, normalizeHirthTeeth, normalizeHirthToothHeight } from "@/lib/hirthGeometry";
 import { SHAPE_LABEL_KEYS, SHAPE_MENU_LABEL_KEYS, shapeLibraryIcon } from "@/lib/shapeLibraryData";
 
@@ -1272,6 +1274,7 @@ export function shapeAssetSpecialDefaults(kind: ShapeKind, dimensions = shapeAss
       shelfConnectorBraceSize: DEFAULT_SHELF_CONNECTOR_BRACE_SIZE,
       shelfConnectorBaseScrews: DEFAULT_SHELF_CONNECTOR_BASE_SCREWS,
       shelfConnectorSideScrews: DEFAULT_SHELF_CONNECTOR_SIDE_SCREWS,
+      shelfConnectorCountersinkInside: false,
       shelfConnectorScrewHole: DEFAULT_SHELF_CONNECTOR_SCREW_HOLE,
       shelfConnectorScrewHead: DEFAULT_SHELF_CONNECTOR_SCREW_HEAD,
       shelfConnectorStandOnCorner: DEFAULT_SHELF_CONNECTOR_STAND_ON_CORNER,
@@ -1608,6 +1611,7 @@ export function sceneShape(shape: Partial<WorkplaneShape> & Pick<WorkplaneShape,
     eggOpenWallWeb: shape.eggOpenWallWeb,
     eggOpenWallSeed: shape.eggOpenWallSeed,
     eggOpenWallSupportFree: shape.eggOpenWallSupportFree,
+    eggV2: shape.eggV2 === true ? true : undefined,
     eggTeeth: shape.eggTeeth,
     eggToothHeight: shape.eggToothHeight,
     eggCrackAt: shape.eggCrackAt,
@@ -1660,6 +1664,7 @@ export function sceneShape(shape: Partial<WorkplaneShape> & Pick<WorkplaneShape,
     boreForm: shape.boreForm,
     boreFlat: shape.boreFlat,
     boreTeeth: shape.boreTeeth,
+    boreKeyWidth: shape.boreKeyWidth,
     boreClearance: shape.boreClearance,
     boreRotation: shape.boreRotation,
     hirthSteepFlank: shape.hirthSteepFlank,
@@ -1867,6 +1872,8 @@ export function sceneShape(shape: Partial<WorkplaneShape> & Pick<WorkplaneShape,
     towerPin: shape.towerPin,
     towerPinLength: shape.towerPinLength,
     towerPlay: shape.towerPlay,
+    towerScale: shape.towerScale,
+    towerMinRod: shape.towerMinRod,
     panelScaleType: shape.panelScaleType,
     panelScaleDiameter: shape.panelScaleDiameter,
     panelScaleAngle: shape.panelScaleAngle,
@@ -2153,6 +2160,7 @@ export function sceneShape(shape: Partial<WorkplaneShape> & Pick<WorkplaneShape,
     boxFrameX: shape.boxFrameX,
     boxFrameY: shape.boxFrameY,
     boxFrameZ: shape.boxFrameZ,
+    boxFrameEven: shape.boxFrameEven,
     boxFrameInnerOwn: shape.boxFrameInnerOwn,
     boxFrameInnerRadius: shape.boxFrameInnerRadius,
     boxFrameInnerEach: shape.boxFrameInnerEach,
@@ -2511,9 +2519,9 @@ export function makeShapeFromAsset(
     const ropeDiameter = customization.pulleyRopeDiameter ?? DEFAULT_PULLEY_ROPE_DIAMETER;
     const fields = {
       pulleyGroove: groove === "gt2" ? undefined : groove,
-      teeth: normalizePulleyTeeth(customization.teeth),
+      teeth: normalizePulleyTeeth(customization.teeth, groove),
       centerHoleSize: customization.centerHoleSize ?? DEFAULT_PULLEY_BORE,
-      pulleyDiameter: groove !== "gt2" ? (customization.pulleyDiameter ?? DEFAULT_PULLEY_DIAMETER) : customization.pulleyDiameter,
+      pulleyDiameter: !isToothedPulleyGroove(groove) ? (customization.pulleyDiameter ?? DEFAULT_PULLEY_DIAMETER) : customization.pulleyDiameter,
       pulleyGrooveAngle: groove === "v" ? (customization.pulleyGrooveAngle ?? DEFAULT_PULLEY_GROOVE_ANGLE) : customization.pulleyGrooveAngle,
       pulleyGrooveDepth: groove === "v" ? (customization.pulleyGrooveDepth ?? DEFAULT_PULLEY_GROOVE_DEPTH) : customization.pulleyGrooveDepth,
       pulleyGrooveWidth: groove === "v" ? (customization.pulleyGrooveWidth ?? DEFAULT_PULLEY_GROOVE_WIDTH) : customization.pulleyGrooveWidth,
@@ -2531,8 +2539,8 @@ export function makeShapeFromAsset(
       pulleyV2: true as const,
     };
     const acrossAsked = customization.width ?? customization.depth;
-    const widthAsked = groove === "gt2" ? (customization.teeth === undefined ? acrossAsked : undefined) : (customization.pulleyDiameter === undefined ? acrossAsked : undefined);
-    const heightAsked = groove === "gt2"
+    const widthAsked = isToothedPulleyGroove(groove) ? (customization.teeth === undefined ? acrossAsked : undefined) : (customization.pulleyDiameter === undefined ? acrossAsked : undefined);
+    const heightAsked = isToothedPulleyGroove(groove)
       ? (customization.pulleyBeltWidth === undefined ? customization.height : undefined)
       : groove === "v"
         ? (customization.pulleyGrooveWidth === undefined ? customization.height : undefined)
@@ -2637,15 +2645,16 @@ export function makeShapeFromAsset(
   const pipeFittingStart = asset.kind === "pipeFitting" ? (() => {
     const basePlan = pipeFittingPlan(customization);
     const boxReq: Partial<WorkplaneShape> = {};
-    const reachKey = basePlan.type === "elbow" ? "pipeFittingEndBLength" : "pipeFittingEndCLength";
-    if (basePlan.type !== "coupler" && customization[reachKey] === undefined && typeof customization.width === "number" && Number.isFinite(customization.width) && Math.abs(customization.width - basePlan.width) > 1e-4) {
+    // On an elbow, pipeFittingSizedPatch leaves alone the ends and the bend that are given.
+    const elbow = basePlan.type === "elbow";
+    if (basePlan.type !== "coupler" && (elbow || customization.pipeFittingEndCLength === undefined) && typeof customization.width === "number" && Number.isFinite(customization.width) && Math.abs(customization.width - basePlan.width) > 1e-4) {
       boxReq.width = customization.width;
     }
-    if (customization.pipeFittingEndALength === undefined && (basePlan.type === "elbow" || customization.pipeFittingEndBLength === undefined) && typeof customization.height === "number" && Number.isFinite(customization.height) && Math.abs(customization.height - basePlan.height) > 1e-4) {
+    if ((elbow || (customization.pipeFittingEndALength === undefined && customization.pipeFittingEndBLength === undefined)) && typeof customization.height === "number" && Number.isFinite(customization.height) && Math.abs(customization.height - basePlan.height) > 1e-4) {
       boxReq.height = customization.height;
     }
     if (boxReq.width !== undefined || boxReq.height !== undefined) {
-      const sized = pipeFittingSizedPatch({ kind: "pipeFitting", ...customization } as WorkplaneShape, boxReq);
+      const sized = pipeFittingSizedPatch({ kind: "pipeFitting", ...customization } as WorkplaneShape, boxReq, customization);
       return pipeFittingPlan({ ...customization, ...sized });
     }
     return basePlan;
@@ -2753,6 +2762,7 @@ export function makeShapeFromAsset(
     boxFrameX: (asset.kind === "box" || asset.kind === "roundedBox") && customization.boxFrame ? customization.boxFrameX : undefined,
     boxFrameY: (asset.kind === "box" || asset.kind === "roundedBox") && customization.boxFrame ? customization.boxFrameY : undefined,
     boxFrameZ: (asset.kind === "box" || asset.kind === "roundedBox") && customization.boxFrame ? customization.boxFrameZ : undefined,
+    boxFrameEven: (asset.kind === "box" || asset.kind === "roundedBox") && customization.boxFrame ? customization.boxFrameEven : undefined,
     boxFrameInnerOwn: (asset.kind === "box" || asset.kind === "roundedBox") && customization.boxFrame && customization.boxFrameInnerOwn ? true : undefined,
     boxFrameInnerRadius: (asset.kind === "box" || asset.kind === "roundedBox") && customization.boxFrame && customization.boxFrameInnerOwn ? customization.boxFrameInnerRadius : undefined,
     boxFrameInnerEach: (asset.kind === "box" || asset.kind === "roundedBox") && customization.boxFrame && customization.boxFrameInnerOwn && customization.boxFrameInnerEach ? true : undefined,
@@ -2841,6 +2851,7 @@ export function makeShapeFromAsset(
     shelfConnectorBraceSize: shelfConnectorStart.type !== "straight" && shelfConnectorStart.brace !== "none" ? shelfConnectorStart.braceSize : undefined,
     shelfConnectorBaseScrews: shelfConnectorStart.baseScrewsEnabled,
     shelfConnectorSideScrews: shelfConnectorStart.sideScrewsEnabled,
+    shelfConnectorCountersinkInside: shelfConnectorStart.countersinkInside,
     shelfConnectorScrewHole: shelfConnectorStart.screwHole,
     shelfConnectorScrewHead: shelfConnectorStart.screwHead,
     shelfConnectorStandOnCorner: shelfConnectorStart.type === "corner3d" ? shelfConnectorStart.standOnCorner : undefined,
@@ -2849,13 +2860,15 @@ export function makeShapeFromAsset(
     pipeFittingType: pipeFittingStart.type,
     pipeFittingCurvedBranch: pipeFittingHasBranch(pipeFittingStart.type) && pipeFittingStart.curvedBranch ? true : undefined,
     pipeFittingAngle: pipeFittingStart.type === "elbow" || pipeFittingStart.type === "wye" ? pipeFittingStart.angle : undefined,
-    pipeFittingBendRadius: (pipeFittingStart.type === "elbow" || pipeFittingStart.curvedBranch) && customization.pipeFittingBendRadius !== undefined ? pipeFittingStart.bendRadius : undefined,
+    // Unset, it follows the pipe; a U-bend made to a width has it from there.
+    pipeFittingBendRadius: (pipeFittingStart.type === "elbow" || pipeFittingStart.curvedBranch) && (customization.pipeFittingBendRadius !== undefined || pipeFittingStart.bendRadius !== pipeFittingPlan(customization).bendRadius) ? pipeFittingStart.bendRadius : undefined,
     pipeFittingMiddleLength: pipeFittingStart.type === "coupler" ? pipeFittingStart.middleLength : undefined,
     pipeFittingWall: pipeFittingStart.wall,
     pipeFittingClearance: pipeFittingStart.clearance,
     pipeFittingEndAConnection: pipeFittingStart.ends.a.connection,
     pipeFittingEndADiameter: pipeFittingStart.ends.a.diameter,
     pipeFittingEndALength: pipeFittingStart.ends.a.length,
+    ...elbowCentreFields(pipeFittingStart),
     pipeFittingEndBConnection: pipeFittingStart.ends.b.connection,
     pipeFittingEndBDiameter: pipeFittingStart.ends.b.diameter,
     pipeFittingEndBLength: pipeFittingStart.ends.b.length,
@@ -2892,6 +2905,7 @@ export function makeShapeFromAsset(
     eggOpenWallWeb: eggPatch.eggOpenWallWeb,
     eggOpenWallSeed: eggPatch.eggOpenWallSeed,
     eggOpenWallSupportFree: eggPatch.eggOpenWallSupportFree,
+    eggV2: eggPatch.eggV2,
     eggTeeth: eggPatch.eggTeeth,
     eggToothHeight: eggPatch.eggToothHeight,
     eggCrackAt: eggPatch.eggCrackAt,

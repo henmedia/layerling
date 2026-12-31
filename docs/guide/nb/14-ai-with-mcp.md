@@ -112,7 +112,7 @@ KI-en arbeider med de samme funksjonene som deg, gjennom den samme veien som nå
 | `layerling_magnet_pocket` | skjærer en lomme for en rund magnet (2 × 1 til 12 × 3 mm eller egen størrelse) med en smalere limbrønn under i en plan flate eller ytterveggen på en sylinder eller et rør, etter den samme kontrollen, og den samme lommen mot den i delen som møter flaten der; hver lomme blir værende som et hull gruppert med delen sin |
 | `layerling_sweep_sketch` | drar et rektangulært eller rundt tverrsnitt langs en bane av punkter som ett eksakt legeme; en lukket bane gir en ring |
 | `layerling_push_face` | trekker en plan flate ut eller skjærer en lomme inn i den, eller flere flater på ett legeme samtidig (`targetFaces`), med innrykk fra kanten og hjørneradius; den nye delen er et skisselegeme gruppert med legemet, eller et eget fritt legeme med `separate` |
-| `layerling_paint` | maler deler av et legeme i egne farger for flerfarget utskrift (Maling): fyll en flate helt ut til de skarpe kantene, en rund flekk, et penselstrøk langs en bane, et vannrett bånd i en bestemt høyde, en lasso tegnet i en flat visning, eller fyll små løse flekker; visk ut, tøm; lagres med legemet og skrives til en 3MF-fil som malte flater |
+| `layerling_paint` | maler deler av et legeme i egne farger for flerfarget utskrift (Maling): fyll en flate helt ut til de skarpe kantene, en rund flekk, et penselstrøk langs en bane, et vannrett bånd i en bestemt høyde, en lasso tegnet i en flat visning, eller fyll små løse flekker; visk ut, tøm; lagres med legemet og skrives til en 3MF-fil som malte flater; erstatt én farge med en annen overalt |
 | `layerling_support_rib` | setter en tynn støtteribbe under den nedre flaten til en del som skrives ut på skrå på én kant, med broer som er ett lag høye (Støtteribbe) |
 | `layerling_stencil_bridges` | holder på plass delene av en plate med gjennomskåret tekst som ellers ville falt ut, med broer gruppert med platen, i den bredden og høyden som er angitt (Sjablongbroer) |
 | `layerling_mate_faces` | legger en flate på ett objekt inntil en flate på et annet, flate mot flate eller kant i kant, legger to runde flater på samme akse, eller flytter et punkt (eller opptil tre punktpar) til målpunkter |
@@ -167,8 +167,10 @@ KI-en arbeider med de samme funksjonene som deg, gjennom den samme veien som nå
 | `layerling_show_overhangs` | slår overhengsskraveringen av eller på, stiller inn vinkelen og oppgir for hvert legeme hvor stort område som ville trengt støtte |
 | `layerling_estimate_print` | beregner volum, vekt og filament for utvalget eller hele designet: for et massivt legeme, og som et grovt anslag med vegger og fyll slik som i eksportvinduet |
 | `layerling_check_clearance` | kontrollerer før utskrift hvilke deler som overlapper, berører hverandre eller kommer nærmere enn en minste klaring (Kontroller klaring), også de adskilte delene i ett og samme objekt, og hvor mye plass et lukket lokk har på siden |
+| `layerling_fit_piece` | skjærer stedet der to deler går inn i hverandre, ut av begge, som to små stykker å skrive ut først (Lag prøvestykke) |
 | `layerling_printer_play` | leser av, setter eller nullstiller skriverens spillerom (innstillingen {{ui:workspace.printerPlay}}) og plasserer passprøven som måler det |
 | `layerling_brick_fit_test` | {{ui:library.section.bricks}}: {{ui:workspace.fitTestMake}} |
+| `layerling_pipe_test_rings` | {{ui:shape.pipeFitting}}: {{ui:pipeFitting.testRings}} |
 | `layerling_check_print` | kontrollerer før utskrift hva som ville gått galt: vegger som er for tynne for dysen, svevende deler, liten kontakt mot utskriftsplaten, overheng og åpne nett (Utskriftskontroll) |
 | `layerling_check_layers` | deler utskriften inn i lag og lister opp hva som ville gått galt lag for lag: overheng, steder uten støtte, broer, tynne vegger, små øyer, eller en del nede i utskriftsplaten (Utskriftsanalyse) |
 | `layerling_split_bolt` | deler en skrue eller gjengestang på langs gjennom aksen og legger begge halvdelene på snittflaten for utskrift, eventuelt med sentreringspinner |
@@ -196,7 +198,7 @@ KI-en arbeider med de samme funksjonene som deg, gjennom den samme veien som nå
 | `layerling_delete_custom_shape` | fjerner en egen form; legemer som allerede er satt inn, blir værende |
 | `layerling_show_workplane` | skjuler og viser platen med rutenettet sitt, for eksempel for et bilde av undersiden (bare visningen) |
 | `layerling_focus_mode` | slår fokusmodus av og på: skjuler tittelraden og bunnteksten for å gi mer plass (bare rammen rundt editoren) |
-| `layerling_view_mode` | slår forhåndsvisningen (linjer og paneler borte, arbeidsplanet blir) eller presentasjonen (bare modellen, fullskjerm) av og på; lagrer én omdreining som video eller animert GIF; gir presentasjonen sin egen bakgrunn; viser en tekst ved siden av modellen |
+| `layerling_view_mode` | slår forhåndsvisningen (linjer og paneler borte, arbeidsplanet blir) eller presentasjonen (bare modellen, fullskjerm) av og på; lagrer én omdreining som video eller animert GIF; gir presentasjonen sin egen bakgrunn; viser en tekst ved siden av modellen; trekker delene fra hverandre i en sprengskisse |
 | `layerling_detail_level` | leser av eller stiller inn detaljnivået i editoren eller skissen: hvor mange hjelpevisninger som tegnes rundt modellen (bare visningen) |
 | `layerling_set_section_view` | skjærer visningen åpen langs et plan for å se innvendig (bare visningen, ingenting blir delt opp) |
 | `layerling_measurements` | viser eller skjuler målingene til målebåndet og lister dem opp med lengdene sine, skjuler eller viser målene rundt utvalget som [[Q]], og skriver inn en lengde for én av dem, noe som flytter legemet i enden akkurat som et klikk på tallet |

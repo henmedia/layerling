@@ -96,7 +96,7 @@ Mai mult: [Instalarea ca aplicație](chapter:offline-and-install#installing-as-a
 
 ### Funcționează layerling fără internet?
 
-Da, după prima vizită pornește fără rețea, cel mai bine instalat ca aplicație — odată ce copia offline a fost salvată în fundal, și nucleul CAD rămâne pe computerul tău. Doar seturile de caractere japoneze și chinezești și imaginile ghidului se descarcă la nevoie.
+Da, după prima vizită pornește fără rețea, cel mai bine instalat ca aplicație — odată ce copia offline a fost salvată în fundal, și nucleul CAD rămâne pe computerul tău. Doar seturile de caractere japoneze și chinezești și imaginile ghidului se descarcă la nevoie. Dintre limbile interfeței, copia offline conține engleza și pe cele pe care le folosești aici; alege alta o dată cât timp ești conectat și funcționează și ea offline.
 
 Mai mult: [Instalarea ca aplicație](chapter:offline-and-install#installing-as-an-app)
 
@@ -390,17 +390,35 @@ Un grup redimensionat întinde tot ce conține, ca și cum ar fi desenat pe cauc
 
 Mai mult: [Redimensionarea unui grup: păstrarea găurilor și a pieselor mici](chapter:solids-and-holes#resizing-a-group-keeping-holes-and-small-parts)
 
+### De ce se mărește coada de rândunică atunci când o transform în gaură?
+
+Pentru ca cealaltă jumătate să poată aluneca înăuntru: ca gaură, o {{ui:shape.dovetail}} crește pe fiecare latură cu valoarea {{ui:prop.dovetailClearance}}, la început 0,2 mm. Lățimea și lungimea afișate rămân cele ale solidului. La fel se comportă și {{ui:shape.profileBar}}. Dacă vrei doar un trapez, setează {{ui:prop.dovetailClearance}} la 0, iar gaura va fi exact cât solidul. Dacă piesa se află într-un grup, deschide-l cu {{ui:group.edit}} și selectează piesa pentru a o modifica.
+
+Mai mult: [Coadă de rândunică](chapter:threads-and-mechanics#coada-de-randunica)
+
 ### De ce își păstrează filetul meu aceeași mărime când măresc un grup?
 
 Un filet într-o placă sau fără un perete rotund în jurul lui își păstrează mărimea, ca șurubul să se potrivească în continuare. Un filet aflat pe peretele unui corp rotund, cum ar fi un borcan sau un capac, crește în diametru odată cu el când mărești grupul la fel în ambele direcții transversale pe axă. Pasul rămâne același. Redimensionează ambele jumătăți (borcanul și capacul) la fel, ca să se potrivească în continuare. Dacă vrei să alegi tu diametrul, deschide grupul sau degrupează-l, selectează filetul și scrie diametrul.
 
 Mai mult: [Redimensionarea unui grup: păstrarea găurilor și a pieselor mici](chapter:solids-and-holes#resizing-a-group-keeping-holes-and-small-parts)
 
+### De ce gaura mea filetată este mai mică decât mărimea pe care am scris-o?
+
+Lățimea afișată în vedere la o gaură filetată include teșitura de la gură, care este mai largă decât filetul însuși. Dacă scrii acolo 97,5 mm, un filet cu pasul de 2 mm iese de aproximativ 95,3 mm, iar pasul se schimbă și el puțin. Scrie în schimb mărimea la {{ui:prop.diameter}} în panoul de proprietăți, pentru gaură și pentru șurubul potrivit, și dă-le amândurora aceeași valoare la {{ui:prop.pitch}}. Valoarea {{ui:prop.clearance}} se adaugă apoi la gaură și o face mai largă, niciodată mai îngustă. Măsurată între vârfurile filetului, orice gaură filetată este mai îngustă decât diametrul ei.
+
+Mai mult: [Filete pentru printare 3D](chapter:threads-and-mechanics#threads-for-3d-printing)
+
 ### De ce cilindrul meu rămâne rotund când trag de o latură?
 
 Un cilindru are un singur diametru, deci orice mâner schimbă ambele laturi odată, indiferent dacă {{ui:inspector.keepProportions}} este activat sau nu. Pentru un oval, selectează cilindrul și fă clic pe {{ui:inspector.makeEllipse}} în proprietățile lui: devine o {{ui:shape.ellipse}}, același corp, a cărui lungime și lățime le stabilești apoi separat. Un cilindru cu teșitură, rotunjire sau perete, unul înfășurat, tăiat în felie sau grupat, ori unul transformat deja într-o plasă, nu poate fi schimbat astfel; pentru acestea ia {{ui:shape.ellipse}} de la început.
 
 Mai mult: [Setările formei](chapter:shapes#the-shape-s-settings)
+
+### Dimensiunea piesei se schimbă când rotesc rotița mouse-ului. Cum împiedic asta?
+
+După ce ai făcut clic într-un câmp numeric, rotița mouse-ului îi schimbă valoarea cât timp cursorul este deasupra câmpului, cu [[Ctrl]] în pași mici. Fă clic pe un spațiu gol după ce ai tastat, iar câmpul nu mai reacționează. Pentru a proteja permanent dimensiunea, selectează piesa și fă clic pe scutul din partea de sus a setărilor ({{ui:contextMenu.lockShape}}) sau apasă [[Ctrl]]+[[Shift]]+[[L]]: piesa poate fi în continuare mutată, rotită și grupată, dar își păstrează dimensiunea. Același clic sau aceeași comandă rapidă o deblochează.
+
+Mai mult: [Selectarea](chapter:select-and-arrange#selecting)
 
 ### De ce eșuează gruparea sau de ce rezultatul are goluri?
 
@@ -558,6 +576,12 @@ Așază textul astfel încât să pătrundă în piesă cât de adânc vrei să 
 
 Mai mult: [Tăierea unui corp din altul](chapter:solids-and-holes#cutting-one-body-out-of-another)
 
+### Există o listă cu toate formele și setările lor?
+
+Da. [Catalogul de forme (PDF)](https://layerling.com/downloads/layerling-shapes-ro.pdf) prezintă fiecare formă din bibliotecă cu toate setările: valoarea inițială, până unde merge și ce face. Este generat din nou la fiecare versiune.
+
+Mai mult: [Toate formele dintr-o privire](chapter:shapes#toate-formele-dintr-o-privire)
+
 ### Cum îngrop un logo într-o piesă până la o anumită adâncime?
 
 Așază logo-ul, de exemplu o schiță sau un SVG importat, în fața feței în care trebuie să intre, deasupra unui capac de pildă; cele două nu trebuie să se atingă. Selectează mai întâi logo-ul, apoi piesa și fă clic pe {{ui:editor.tool.punch}}. Alege {{ui:punch.depthLimit}}, setează {{ui:punch.depth}}, de exemplu 1 mm, și fă clic pe {{ui:punch.apply}}: piesa primește un locaș cu fund plat în forma logo-ului. Logo-ul rămâne unde este; șterge-l sau ascunde-l dacă nu mai ai nevoie de el. Dacă în locaș trebuie să intre o piesă de altă culoare, setează un {{ui:punch.clearance}} ca să încapă.
@@ -595,6 +619,12 @@ Mai mult: [Exportul](chapter:files-and-saving#exporting)
 3MF-ul din layerling nu conține plăci proprii: Bambu Studio și OrcaSlicer citesc plăcile dintr-un 3MF doar împreună cu setările proiectului, iar acelea ți-ar înlocui propriile profiluri de imprimantă, filament și proces, de aceea exportul le omite. După ce deschizi fișierul, apasă **Arrange** (A) în slicer: piesele care ocupă aproape tot patul merg câte una pe placă. Sau alege la export, sub {{ui:export.plates}}, {{ui:export.platesEach}}: primești un ZIP cu un 3MF pe platformă, sau cu {{ui:export.saveToShared}} fișierele individuale în dosarul de pe server.
 
 Mai mult: [Exportul](chapter:files-and-saving#exporting)
+
+### Pot proiecta ceva mai mare decât platforma imprimantei mele?
+
+Da: în {{ui:workspace.title}}, la {{ui:workspace.workplane}}, lista {{ui:workspace.size}} ajunge până la 2000 × 2000 mm, iar la {{ui:workspace.width}} și {{ui:workspace.length}} poți introduce până la 5000 mm. Pentru printare, fă mai întâi o copie cu {{ui:dashboard.openCopy}} din meniul proiectului de pe pagina de start, pentru că pașii următori îndepărtează piesele unele de altele. În copie, alege-ți imprimanta în același loc, la {{ui:workspace.printer}}: fiecare platformă de printare are atunci mărimea platformei ei. Selectează o piesă prea mare și taie-o cu {{ui:split.modeFit}} din {{ui:editor.tool.split}}. Apoi, fără nimic selectat, fă clic pe {{ui:editor.tool.buildPlates}} și, în bară, pe {{ui:plates.arrange}}; ce nu încape pe o platformă rămâne unde este, iar [[D]] coboară piesele selectate care atârnă în aer.
+
+Mai mult: [Platforme de printare](chapter:view-and-workplane#platforme-de-printare)
 
 ### Cum ajung culorile mele în slicer?
 
@@ -651,7 +681,7 @@ Mai mult: [Un capac pentru un corp deschis](chapter:edges-and-hollowing#un-capac
 
 ### Balamale și încuietori pentru capace: pe care să o aleg?
 
-La balamalele din {{ui:lid.hingeStyle}}, {{ui:lid.hingeStyle.outside}} se deschide cel mai mult și suportă cleme fără ax {{ui:lid.hingeSnap}} și capace împărțite, {{ui:lid.hingeStyle.flush}} ascunde balamaua în perete (deschidere de cca. 140°), iar {{ui:lid.hingeStyle.pivot}} rotește un capac încastrat pe pini laterali (cca. 95°). La încuietorile din {{ui:lid.latchStyle}}, {{ui:lid.latchStyle.draw}} strânge cel mai ferm (ideal cu {{ui:lid.gasket}}), {{ui:lid.latchStyle.snap}} se imprimă direct pe capac fără piese separate, iar clemele se imprimă și pe poziție cu {{ui:lid.latchInPlace}}. Dacă imprimi în PLA și deschizi des cutia, alege {{ui:lid.latchStyle.turn}}, {{ui:lid.latchStyle.bolt}}, {{ui:lid.latchStyle.slider}} sau {{ui:lid.latchStyle.hook}}, unde plasticul nu se îndoaie.
+La balamalele din {{ui:lid.hingeStyle}}, {{ui:lid.hingeStyle.outside}} se deschide cel mai mult și suportă cleme fără ax {{ui:lid.hingeSnap}} și capace împărțite, {{ui:lid.hingeStyle.flush}} ascunde balamaua în perete (deschidere de cca. 140°), iar {{ui:lid.hingeStyle.pivot}} rotește un capac încastrat pe pini laterali (cca. 95°). La o cutie mică, {{ui:lid.hingeDots}} nu are nevoie de un ax care s-ar putea rupe: două proeminențe se prind cu un clic în capac. La încuietorile din {{ui:lid.latchStyle}}, {{ui:lid.latchStyle.draw}} strânge cel mai ferm (ideal cu {{ui:lid.gasket}}), {{ui:lid.latchStyle.snap}} se imprimă direct pe capac fără piese separate, iar clemele se imprimă și pe poziție cu {{ui:lid.latchInPlace}}. Dacă imprimi în PLA și deschizi des cutia, alege {{ui:lid.latchStyle.turn}}, {{ui:lid.latchStyle.bolt}}, {{ui:lid.latchStyle.slider}} sau {{ui:lid.latchStyle.hook}}, unde plasticul nu se îndoaie.
 
 Mai mult: [Un capac pentru un corp deschis](chapter:edges-and-hollowing#un-capac-pentru-un-corp-deschis)
 

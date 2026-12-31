@@ -7,7 +7,7 @@ summary: Ağ bağlantısı olmadan bile layerling uygulamasını normal bir prog
 
 layerling normal bir program gibi yüklenebilir. Bu şekilde adres çubuğu olmayan kendi penceresine ve simgesine sahip olur. İlk ziyaretten sonra **internet olmadan** da başlar. Tasarımlarınız bilgisayarınızda kalır. Yüklemeye değer: Uygulama her seferinde yeniden indirilmek zorunda kalmadığı için daha hızlı açılır, internet olmadan çalışır ve sunucu yükünü azaltır. Hiçbir şey kaybetmezsiniz; çünkü layerling yeni bir sürüm çıktığında size yine de bildirir. Bu aynı zamanda tasarımlarınızı da korur: Mac, iPhone ve iPad'deki Safari yedi gün boyunca ziyaret edilmeyen bir web sitesinin depolanan verilerini siler, ancak yüklü bir uygulamanın verilerini silmez.
 
-İlk açılışta layerling çevrimdışı kopyasını (yaklaşık 100 MB) arka planda depolar. İşlem tamamlanır tamamlanmaz sağ altta {{ui:offlineReady.title}} mesajını gösteren bir kart belirir. İlk kez internet bağlantınızı kesmeden önce bu kartın görünmesini bekleyin.
+İlk açılışta layerling çevrimdışı kopyasını (yaklaşık 100 MB) arka planda depolar. İşlem tamamlanır tamamlanmaz sağ altta {{ui:offlineReady.title}} mesajını gösteren bir kart belirir. İlk kez internet bağlantınızı kesmeden önce bu kartın görünmesini bekleyin. Arayüz dillerinden çevrimdışı kopyada İngilizce ve burada kullandıklarınız bulunur; başka bir dili bağlıyken bir kez seçin, o da çevrimdışı çalışır.
 
 Tarayıcınız destekliyorsa başlangıç sayfasında {{ui:installHint.install}} düğmesini içeren bir ipucu görünür. Aksi durumda:
 

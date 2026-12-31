@@ -5,7 +5,7 @@ import {
   type EggOutline, type EggPlan,
 } from "@/lib/eggPlan";
 import type { MeshData, Vec3 } from "@/lib/editorMeshCore";
-import { clipConvex, openWallCells, openWallSeeds, type OpenWallSeed, type ShellOpenWall } from "@/lib/openWallCells";
+import { clipConvex, openWallCells, openWallSeeds, pointedRoof, type OpenWallSeed, type ShellOpenWall } from "@/lib/openWallCells";
 import { registerSessionCacheCleanup } from "@/lib/sessionCacheRelease";
 
 /*
@@ -180,7 +180,7 @@ function hollowPolylines(plan: EggPlan): { lower: Point2[]; upper: Point2[] } {
       upper: outlineToPolyline(eggUpperHollow(plan, upperStartR)),
     };
   }
-  // Broken shells: inner inset ellipse plus optional 35-degree pointed ceiling cone (matching eggGeometry.ts).
+  // Broken shells: inner inset ellipse plus optional pointed ceiling cone (matching eggGeometry.ts).
   const inside = eggInset(eggRound(plan), plan.wall);
   const ceilings = eggBrokenCeilings(plan);
   const sampleEllipse = (fromZ: number, toZ: number): Point2[] => {
@@ -273,6 +273,174 @@ function cellDepthFor(seed: OpenWallSeed, faces: Vec3[][], plan: EggPlan, hollow
   return depth > tWallSeed + 0.05 ? depth : 0;
 }
 
+/** An edge along the shell that rises at least this steeply, in degrees above the horizontal, prints without supports. */
+const EDGE_ANGLE = 45.3;
+/**
+ * The steepest pointed top a cell gets, in degrees seen face on. Steeper ones would leave no more than slits near the
+ * tips, and would gain nothing: up to a shell leaning 45 degrees, what is left of the corner is too small to hang.
+ */
+const STEEPEST_TOP = 62;
+
+/**
+ * How steep a cell's pointed top has to be where the shell leans. Its two planes are never flatter than 45 degrees. But
+ * where they come out of a shell that leans over, they leave a sharp corner of plastic, and that reaches out along the
+ * edge between plane and shell, which lies flatter than either: at 45 degrees seen face on, on a shell leaning 40, it
+ * rises by 33 only. So the top gets as steep as it takes for that edge to rise at 45, on the inside and on the outside.
+ * Where the shell itself leans more than that no top is steep enough.
+ */
+function cellTopPitch(seed: OpenWallSeed, faces: Vec3[][], inWall: Vec3[][], plan: EggPlan, hollowPoly: readonly Point2[], up: Vec3): number {
+  const n = seed.normal;
+  const least = Math.sin((EDGE_ANGLE * Math.PI) / 180);
+  const depthOut = dot(n, seed.point);
+  const round = eggRound(plan);
+  /** Whether the edge between a roof plane and the shell's surface with this normal (out of the plastic) is steep enough. */
+  const rises = (surface: Vec3, roof: Vec3) => {
+    // A surface that faces up holds what is printed on it.
+    if (dot(surface, up) > -1e-6) return true;
+    const edge = cross(surface, roof);
+    const size = length(edge);
+    return size < 1e-9 || Math.abs(dot(edge, up)) >= least * size;
+  };
+  const steepEnough = (pitch: number) => {
+    const top = pointedRoof(faces, inWall, n, up, pitch);
+    if (!top) return true;
+    const { side, rise, peak, peakAcross } = top;
+    const reach = (plan.openWall!.cell - plan.openWall!.web) / 2;
+    for (const direction of [1, -1]) {
+      const roof: Vec3 = [rise[0] + direction * pitch * side[0], rise[1] + direction * pitch * side[1], rise[2] + direction * pitch * side[2]];
+      for (const share of [0, 0.5, 1]) {
+        const across = peakAcross + direction * share * Math.min(reach, (2 * reach) / pitch);
+        const along = peak - pitch * share * Math.min(reach, (2 * reach) / pitch);
+        const at: Vec3 = [
+          side[0] * across + rise[0] * along + n[0] * depthOut,
+          side[1] * across + rise[1] * along + n[1] * depthOut,
+          side[2] * across + rise[2] * along + n[2] * depthOut,
+        ];
+        // The outside: the ellipse's own normal at this height.
+        const z = at[1] - round.seam;
+        const axis = z > 0 ? round.upperAxis : round.lowerAxis;
+        const away = Math.hypot(at[0], at[2]);
+        if (away < 1e-6) continue;
+        const [ax, az] = [at[0] / away, at[2] / away];
+        const slope = [Math.sqrt(Math.max(0, 1 - (z / axis) ** 2)) / round.radius, Math.max(-1, Math.min(1, z / axis)) / axis];
+        const size = Math.hypot(slope[0], slope[1]);
+        if (!rises([(ax * slope[0]) / size, slope[1] / size, (az * slope[0]) / size], roof)) return false;
+        // The inside, where a line through the wall comes out.
+        const inner = hollowNormal(at, n, hollowPoly);
+        if (inner && !rises(inner, roof)) return false;
+      }
+    }
+    return true;
+  };
+  if (steepEnough(1)) return 1;
+  const pitchOf = (degrees: number) => Math.tan((degrees * Math.PI) / 180);
+  let [low, high] = [45, STEEPEST_TOP];
+  for (let step = 0; step < 6; step += 1) {
+    const middle = (low + high) / 2;
+    if (steepEnough(pitchOf(middle))) high = middle;
+    else low = middle;
+  }
+  return pitchOf(high);
+}
+
+/**
+ * A cell without the ceilings its pointed top leaves in a thick wall. Its sides run between two seeds and so not quite
+ * along the wall's normal; on a shell that leans, a side steep enough seen face on may still hang over flatter than 45
+ * degrees. Such a side is tilted about its lowest corner in the wall until it does not, which only makes the cell smaller.
+ */
+function withoutHangingSides(faces: Vec3[][], seed: OpenWallSeed, up: Vec3): Vec3[][] {
+  const n = seed.normal;
+  const steepest = Math.cos((EDGE_ANGLE * Math.PI) / 180);
+  let out = faces;
+  for (const face of clipConvex(faces, n, dot(n, seed.point))) {
+    // The face's own normal, out of the cell and so into the plastic above it (Newell, for a face of any corners).
+    const sum: Vec3 = [0, 0, 0];
+    face.forEach((p, index) => {
+      const part = cross(p, face[(index + 1) % face.length]);
+      for (let axis = 0; axis < 3; axis += 1) sum[axis] += part[axis];
+    });
+    const size = length(sum);
+    if (size < 1e-6) continue;
+    const normal = scaled(sum, 1 / size);
+    const rise = dot(normal, up);
+    // The two ends of the block lie outside the wall and in the hollow.
+    if (rise <= steepest || Math.abs(dot(normal, n)) > 0.999) continue;
+    const level = sub(normal, scaled(up, rise));
+    const run = length(level);
+    if (run < 1e-3) continue;
+    const across = Math.sqrt(1 - steepest * steepest) / run;
+    const tilted: Vec3 = [level[0] * across + up[0] * steepest, level[1] * across + up[1] * steepest, level[2] * across + up[2] * steepest];
+    out = clipConvex(out, tilted, Math.min(...face.map((p) => dot(tilted, p))));
+    if (out.length === 0) return out;
+  }
+  return out;
+}
+
+/** The normal, out of the plastic, of the hollow's surface where the line from `at` against `n` first comes out of the wall. */
+function hollowNormal(at: Vec3, n: Vec3, poly: readonly Point2[]): Vec3 | null {
+  const r0 = Math.hypot(at[0], at[2]);
+  if (r0 < 1e-7) return null;
+  const [dr, dy] = [-(at[0] * n[0] + at[2] * n[2]) / r0, -n[1]];
+  let nearest = Infinity;
+  let normal: Vec3 | null = null;
+  for (let i = 0; i + 1 < poly.length; i += 1) {
+    const [a, b] = [poly[i], poly[i + 1]];
+    const [sx, sz] = [b.x - a.x, b.z - a.z];
+    const denom = dr * sz - dy * sx;
+    if (Math.abs(denom) < 1e-12) continue;
+    const t = ((a.x - r0) * sz - (a.z - at[1]) * sx) / denom;
+    const u = ((a.x - r0) * dy - (a.z - at[1]) * dr) / denom;
+    if (t <= -1 || t >= nearest || u < -1e-6 || u > 1 + 1e-6) continue;
+    nearest = t;
+    // Of the segment's two sides the one the line comes out on.
+    const size = Math.hypot(sx, sz) * (sz * dr - sx * dy > 0 ? 1 : -1);
+    normal = [(at[0] / r0) * (sz / size), -sx / size, (at[2] / r0) * (sz / size)];
+  }
+  return normal;
+}
+
+/**
+ * Whether a finished cell reaches cleanly into the inner hollow (past the inner surface by `clearance` mm), instead of
+ * pinching shut inside solid plastic as a blind pocket or leaving a paper-thin inner membrane when a steep ceiling, a
+ * keep-out plane or `withoutHangingSides` clips its deep end.
+ */
+function cellPiercesHollow(faces: Vec3[][], poly: readonly Point2[], clearance = 0.15): boolean {
+  const hollowRadiusAt = (y: number): number => {
+    for (let i = 0; i + 1 < poly.length; i += 1) {
+      const a = poly[i];
+      const b = poly[i + 1];
+      if ((a.z <= y && y <= b.z) || (b.z <= y && y <= a.z)) {
+        const dz = b.z - a.z;
+        if (Math.abs(dz) < 1e-9) return Math.max(a.x, b.x);
+        return a.x + ((b.x - a.x) * (y - a.z)) / dz;
+      }
+    }
+    return -1;
+  };
+  const distToPoly = (r: number, y: number): number => {
+    let best = Infinity;
+    for (let i = 0; i + 1 < poly.length; i += 1) {
+      const a = poly[i];
+      const b = poly[i + 1];
+      const sx = b.x - a.x;
+      const sz = b.z - a.z;
+      const lenSq = sx * sx + sz * sz;
+      const u = lenSq > 1e-12 ? Math.max(0, Math.min(1, ((r - a.x) * sx + (y - a.z) * sz) / lenSq)) : 0;
+      const d = Math.hypot(r - (a.x + u * sx), y - (a.z + u * sz));
+      if (d < best) best = d;
+    }
+    return best;
+  };
+  for (const face of faces) {
+    for (const p of face) {
+      const r = Math.hypot(p[0], p[2]);
+      const hR = hollowRadiusAt(p[1]);
+      if (hR > 0 && r < hR && distToPoly(r, p[1]) >= clearance) return true;
+    }
+  }
+  return false;
+}
+
 /** Reject tiny stub cells whose opening across the outer wall is narrower than a sensible minimum. */
 function cellHasOpening(faces: Vec3[][], seed: OpenWallSeed, minSpan: number, wall: number): boolean {
   const n = seed.normal;
@@ -312,7 +480,7 @@ function cacheKey(plan: EggPlan): string {
     r(plan.wall), plan.pointedCeiling ? 1 : 0,
     plan.joint ? `${r(plan.joint.socket)},${r(plan.joint.outer)},${r(plan.joint.bore)}` : "",
     plan.crack ? `${r(plan.crack.bottom)},${r(plan.crack.top)}` : "",
-    r(ow.cell), r(ow.web), ow.seed, ow.supportFree ? 1 : 0,
+    r(ow.cell), r(ow.web), ow.seed, ow.supportFree ? 1 : 0, plan.supportFree ? 1 : 0,
   ].join("|");
 }
 
@@ -385,6 +553,7 @@ export function eggOpenWallPlan(plan: EggPlan): EggOpenWallPlan {
     };
     const hollows = hollowPolylines(plan);
     const outerReach = Math.max(plan.wall, 2);
+    const steepSides = plan.supportFree && ow.supportFree;
     const minOpening = Math.min(1.2, Math.max(0.6, (ow.cell - ow.web) * 0.2));
 
     const lower: EggOpenWallCell[] = [];
@@ -397,8 +566,11 @@ export function eggOpenWallPlan(plan: EggPlan): EggOpenWallPlan {
         depthAt: (seed, faces) => cellDepthFor(seed, faces, plan, hollows.lower),
         // The lower half stands upside down in print orientation, so its pointed tops point down in the closed egg.
         upFor: () => [0, -1, 0],
-        onCell: (faces, seed) => {
+        ...(plan.supportFree ? { pitchFor: (seed, faces, inWall) => cellTopPitch(seed, faces, inWall, plan, hollows.lower, [0, -1, 0]) } : {}),
+        onCell: (cut, seed) => {
+          const faces = steepSides ? withoutHangingSides(cut, seed, [0, -1, 0]) : cut;
           if (!cellHasOpening(faces, seed, minOpening, plan.wall)) return false;
+          if (plan.supportFree && !cellPiercesHollow(faces, hollows.lower)) return false;
           lower.push({ seed, faces });
           return true;
         },
@@ -419,8 +591,11 @@ export function eggOpenWallPlan(plan: EggPlan): EggOpenWallPlan {
         outerReach,
         depthAt: (seed, faces) => cellDepthFor(seed, faces, plan, hollows.upper),
         upFor: () => [0, 1, 0],
-        onCell: (faces, seed) => {
+        ...(plan.supportFree ? { pitchFor: (seed, faces, inWall) => cellTopPitch(seed, faces, inWall, plan, hollows.upper, [0, 1, 0]) } : {}),
+        onCell: (cut, seed) => {
+          const faces = steepSides ? withoutHangingSides(cut, seed, [0, 1, 0]) : cut;
           if (!cellHasOpening(faces, seed, minOpening, plan.wall)) return false;
+          if (plan.supportFree && !cellPiercesHollow(faces, hollows.upper)) return false;
           upper.push({ seed, faces });
           return true;
         },

@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { toCreasedNormals } from "@/lib/creasedNormals";
-import { shaftBore, shaftBoreRing, type ShaftBore, type ShaftBoreFields } from "@/lib/shaftBore";
+import { shaftBore, shaftBoreRing, shaftDiameterLimit, type ShaftBore, type ShaftBoreFields } from "@/lib/shaftBore";
 import { createHelicalShaftGeometry } from "@/lib/threadGeometry";
 import type { GearProfile, GearType, RatchetDirection, ThreadHand, WorkplaneShape } from "@/types/layerling";
 import { MIN_GEAR_TEETH, MAX_GEAR_TEETH, MIN_RATCHET_TOOTH_DEPTH, MAX_RATCHET_TOOTH_DEPTH, ratchetDirectionOf } from "@/lib/shapeSettingLimits";
@@ -2169,7 +2169,7 @@ export function gearShaftBore(shape: { centerHoleSize?: number; toothSize?: numb
   const diameter = Number.isFinite(shape.centerHoleSize)
     ? clamp(shape.centerHoleSize as number, limits.min, limits.max)
     : normalizeGearCenterHoleSize(shape.centerHoleSize, width, depth, toothSize, profile);
-  return shaftBore(diameter, shape, limits.max);
+  return shaftBore(Math.min(diameter, shaftDiameterLimit(limits.max, shape)), shape, limits.max);
 }
 
 export function normalizeGearCenterHoleSize(value: number | undefined, width: number, depth: number, toothSize?: number, profile?: GearHoleLimitsOptions) {
@@ -2370,6 +2370,7 @@ export function createGearGeometry({
   boreForm,
   boreFlat,
   boreTeeth,
+  boreKeyWidth,
   boreClearance,
   boreRotation,
 }: GearGeometryOptions) {
@@ -2382,7 +2383,7 @@ export function createGearGeometry({
   if (type === "worm") {
     const measures = wormMeasures(safeWidth, safeDepth, safeHeight, { gearPressureAngle, gearBacklash, wormStarts, wormDiameterFactor, wormHand });
     const bore = gearShaftBore(
-      { centerHoleSize: requestedCenterHoleSize, toothSize: requestedToothSize, boreForm, boreFlat, boreTeeth, boreClearance, boreRotation },
+      { centerHoleSize: requestedCenterHoleSize, toothSize: requestedToothSize, boreForm, boreFlat, boreTeeth, boreKeyWidth, boreClearance, boreRotation },
       safeWidth,
       safeDepth,
       { gearType: "worm", gearPressureAngle, gearBacklash, wormStarts, wormDiameterFactor, wormHand },
@@ -2412,7 +2413,7 @@ export function createGearGeometry({
   if (type === "wormWheel") {
     const measures = wormWheelMeasures(safeWidth, safeDepth, { teeth, gearPressureAngle, gearBacklash, wormStarts, wormDiameterFactor, wormHand, wormThroated });
     const bore = gearShaftBore(
-      { centerHoleSize: requestedCenterHoleSize, toothSize: requestedToothSize, boreForm, boreFlat, boreTeeth, boreClearance, boreRotation },
+      { centerHoleSize: requestedCenterHoleSize, toothSize: requestedToothSize, boreForm, boreFlat, boreTeeth, boreKeyWidth, boreClearance, boreRotation },
       safeWidth,
       safeDepth,
       { teeth, gearType: "wormWheel", gearPressureAngle, gearBacklash, wormStarts, wormDiameterFactor, wormHand, wormThroated },
@@ -2560,7 +2561,7 @@ export function createGearGeometry({
   const involute = isRatchet ? null : involuteOutlineStretch(safeWidth, safeDepth, profile);
   // Round, or with the flats of a motor shaft (Discussion #2436), the clearance included.
   const bore = gearShaftBore(
-    { centerHoleSize: requestedCenterHoleSize, toothSize: requestedToothSize, boreForm, boreFlat, boreTeeth, boreClearance, boreRotation },
+    { centerHoleSize: requestedCenterHoleSize, toothSize: requestedToothSize, boreForm, boreFlat, boreTeeth, boreKeyWidth, boreClearance, boreRotation },
     safeWidth,
     safeDepth,
     { ...profile, gearType: requestedType, ratchetToothDepth, ratchetDirection },

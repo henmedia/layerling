@@ -249,7 +249,7 @@ Seleciona uma linha reta e clica em {{ui:sketch.curveLine}} na barra que aparece
 
 Um ponto mostra o seu tipo pela forma: um **círculo** é um ponto suave, um **quadrado** é um ponto cujas pegas se movem separadamente (pegas divididas) e um **losango** é um canto sem pegas.
 
-Com {{ui:sketch.select}}, [[Alt]] e um clique num ponto transformam um canto em ponto suave, e um ponto suave ou separado novamente em canto. Mantenha [[Alt]] ao agarrar um controlo: os dois controlos separam-se e só esse lado se move. [[8]] separa os controlos dos pontos suaves selecionados.
+Com {{ui:sketch.select}}, [[Alt]] e um clique num ponto transformam um canto em ponto suave, e um ponto suave ou separado novamente em canto. Mantém [[Alt]] ao agarrar um controlo: os dois controlos separam-se e só esse lado se move. [[8]] separa os controlos dos pontos suaves selecionados.
 
 Com {{ui:sketch.select}}, mantém [[Alt]] e arrasta em qualquer ponto de uma linha para curvar diretamente um lado reto ou remodelar uma curva com pré-visualização ao vivo; as extremidades ficam fixas e os controlos ajustam-se automaticamente (pontos suaves mantêm os controlos opostos alinhados). Largar grava num único passo de anulação, [[Esc]] cancela e o arraste normal continua a mover a linha.
 

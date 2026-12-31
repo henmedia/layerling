@@ -96,7 +96,7 @@ Více: [Instalace jako aplikace](chapter:offline-and-install#instalace-jako-apli
 
 ### Funguje layerling bez internetu?
 
-Ano, po první návštěvě se spustí i bez sítě, nejlépe nainstalovaný jako aplikace – jakmile se na pozadí uloží offline kopie, zůstane v počítači i jádro CAD. Až při potřebě se stahují jen japonské a čínské znaky a obrázky příručky.
+Ano, po první návštěvě se spustí i bez sítě, nejlépe nainstalovaný jako aplikace – jakmile se na pozadí uloží offline kopie, zůstane v počítači i jádro CAD. Až při potřebě se stahují jen japonské a čínské znaky a obrázky příručky. Z jazyků rozhraní obsahuje offline kopie angličtinu a ty, které zde používáte; jiný jazyk vyberte jednou, dokud jste připojeni, a bude fungovat i offline.
 
 Více: [Instalace jako aplikace](chapter:offline-and-install#instalace-jako-aplikace)
 
@@ -390,17 +390,35 @@ Sloučení, jehož velikost měníte, natáhne všechno uvnitř, jako by bylo na
 
 Více: [Změna velikosti sloučení: výřezy a malé díly zůstanou](chapter:solids-and-holes#zmena-velikosti-slouceni-vyrezy-a-male-dily-zustanou)
 
+### Proč se rybinový spoj zvětší, když z něj udělám výřez?
+
+Aby do něj zapadla druhá polovina: jako výřez je {{ui:shape.dovetail}} na každé straně větší o hodnotu {{ui:prop.dovetailClearance}}, zpočátku 0,2 mm. Zobrazená šířka a délka zůstávají stejné jako u tělesa. Stejně se chová {{ui:shape.profileBar}}. Pokud potřebujete jen lichoběžník, nastavte {{ui:prop.dovetailClearance}} na 0 a výřez bude přesně stejně velký jako těleso. Je-li díl ve sloučení, otevřete ho pomocí {{ui:group.edit}} a díl vyberte.
+
+Více: [Rybinový spoj](chapter:threads-and-mechanics#rybinovy-spoj)
+
 ### Proč můj závit zůstává stejně velký, když zvětším skupinu?
 
 Závit v desce nebo bez kulaté stěny kolem sebe si zachová velikost, aby šroub dál seděl. Závit na stěně kulatého tělesa, například dózy nebo víčka, roste v průměru spolu s ním, když skupinu zvětšíte stejně v obou směrech napříč osou. Jeho stoupání zůstává stejné. Změňte velikost obou polovin (dózy i víčka) stejně, aby k sobě dál pasovaly. Chcete-li průměr nastavit ručně, otevřete skupinu nebo ji zrušte, vyberte závit a zadejte průměr.
 
 Více: [Změna velikosti sloučení: výřezy a malé díly zůstanou](chapter:solids-and-holes#zmena-velikosti-slouceni-vyrezy-a-male-dily-zustanou)
 
+### Proč má můj závitový otvor menší rozměr, než jaký jsem zadal?
+
+Šířka zobrazená u závitového otvoru v pohledu zahrnuje zkosení u ústí, které je širší než samotný závit. Když tam zadáte 97,5 mm, vyjde závit se stoupáním 2 mm asi na 95,3 mm a trochu se změní i stoupání. Zadejte rozměr raději do pole {{ui:prop.diameter}} v panelu vlastností, u otvoru i u příslušného šroubu, a v poli {{ui:prop.pitch}} nastavte u obou stejnou hodnotu. Hodnota {{ui:prop.clearance}} se pak k otvoru přičte a rozšíří ho, nikdy ho nezmenší. Při měření přes hroty závitu je každý závitový otvor užší než jeho průměr.
+
+Více: [Závity pro 3D tisk](chapter:threads-and-mechanics#zavity-pro-3d-tisk)
+
 ### Proč zůstává můj válec kulatý, když táhnu za jednu stranu?
 
 Válec má jen jeden průměr, takže každé táhlo mění obě strany zároveň, ať je {{ui:inspector.keepProportions}} zapnuté, nebo ne. Pro ovál vyberte válec a ve vlastnostech klikněte na {{ui:inspector.makeEllipse}}: stane se z něj {{ui:shape.ellipse}}, stejné těleso, jehož délku a šířku pak nastavíte zvlášť. Válec se zkosením, zaoblením nebo stěnou, obtočený, zkrácený na dílek či sloučený, ani válec již převedený na síť takto změnit nelze; pro ně rovnou použijte {{ui:shape.ellipse}}.
 
 Více: [Nastavení tvaru](chapter:shapes#nastaveni-tvaru)
+
+### Při otáčení kolečkem myši se mění velikost dílu. Jak tomu zabráním?
+
+Jakmile kliknete do číselného pole, kolečko myši mění jeho hodnotu, dokud je ukazatel nad polem, s [[Ctrl]] po malých krocích. Po zadání klikněte na prázdné místo a pole už nereaguje. Chcete-li velikost chránit trvale, vyberte díl a klikněte na štít nahoře v nastavení ({{ui:contextMenu.lockShape}}) nebo stiskněte [[Ctrl]]+[[Shift]]+[[L]]: díl lze dál přesouvat, otáčet a slučovat, ale velikost si zachová. Stejným kliknutím nebo zkratkou ho odemknete.
+
+Více: [Výběr](chapter:select-and-arrange#selecting)
 
 ### Proč se sloučení nezdaří, nebo proč má výsledek mezery?
 
@@ -558,6 +576,12 @@ Umístěte text tak, aby zasahoval do dílu tak hluboko, jak má být zapuštěn
 
 Více: [Vyříznutí jednoho tělesa z druhého](chapter:solids-and-holes#cutting-one-body-out-of-another)
 
+### Existuje seznam všech tvarů a jejich nastavení?
+
+Ano. [Katalog tvarů (PDF)](https://layerling.com/downloads/layerling-shapes-cs.pdf) uvádí každý tvar z knihovny se všemi nastaveními: výchozí hodnotu, rozsah a účinek. Vytváří se znovu při každém vydání.
+
+Více: [Všechny tvary na jeden pohled](chapter:shapes#vsechny-tvary-na-jeden-pohled)
+
 ### Jak zapustím logo do dílu do zvolené hloubky?
 
 Umístěte logo, například náčrt nebo importované SVG, před plochu, do které má přijít, třeba nad víko; obě části se nemusí dotýkat. Vyberte nejprve logo, potom díl a klikněte na {{ui:editor.tool.punch}}. Zvolte {{ui:punch.depthLimit}}, nastavte {{ui:punch.depth}}, například 1 mm, a klikněte na {{ui:punch.apply}}: díl dostane kapsu s rovným dnem ve tvaru loga. Logo zůstane na svém místě; smažte ho nebo skryjte, pokud ho už nepotřebujete. Má-li v kapse ležet díl v druhé barvě, nastavte {{ui:punch.clearance}}, aby se dovnitř vešel.
@@ -595,6 +619,12 @@ Více: [Export](chapter:files-and-saving#export)
 3MF z layerlingu nenese vlastní desky: Bambu Studio a OrcaSlicer čtou desky z 3MF jen spolu s nastavením projektu a to by nahradilo vaše vlastní profily tiskárny, filamentu a procesu, proto je export vynechává. Po otevření souboru stiskněte ve slicru **Arrange** (A): kusy, které zabírají většinu podložky, půjdou po jednom na desku. Nebo zvolte při exportu v {{ui:export.plates}} možnost {{ui:export.platesEach}}: dostanete ZIP s jedním 3MF na desku, nebo s {{ui:export.saveToShared}} jednotlivé soubory ve složce na serveru.
 
 Více: [Export](chapter:files-and-saving#export)
+
+### Mohu navrhnout něco většího, než je podložka mé tiskárny?
+
+Ano: v okně {{ui:workspace.title}} v části {{ui:workspace.workplane}} sahá seznam {{ui:workspace.size}} až do 2000 × 2000 mm a do polí {{ui:workspace.width}} a {{ui:workspace.length}} můžete zadat až 5000 mm. Pro tisk si nejdřív vytvořte kopii pomocí {{ui:dashboard.openCopy}} v nabídce návrhu na úvodní stránce, protože další kroky díly od sebe rozestaví. V kopii vyberte na stejném místě v poli {{ui:workspace.printer}} svou tiskárnu: každá tisková podložka pak má velikost její podložky. Díl, který je na ni příliš velký, vyberte a rozřízněte pomocí {{ui:split.modeFit}} v nástroji {{ui:editor.tool.split}}. Potom bez jakéhokoli výběru klikněte na {{ui:editor.tool.buildPlates}} a v liště na {{ui:plates.arrange}}; co se na podložku nevejde, zůstane na místě, a [[D]] položí vybrané díly, které visí ve vzduchu.
+
+Více: [Tiskové podložky](chapter:view-and-workplane#tiskove-podlozky)
 
 ### Jak dostanu své barvy do sliceru?
 
@@ -651,7 +681,7 @@ Více: [Víko pro otevřené těleso](chapter:edges-and-hollowing#viko-pro-otevr
 
 ### Panty a západky víka: které vybrat?
 
-U pantů pod {{ui:lid.hingeStyle}} se {{ui:lid.hingeStyle.outside}} otevírá nejvíce a podporuje zaklapávací {{ui:lid.hingeSnap}} bez čepu i dělená víka, {{ui:lid.hingeStyle.flush}} schová pant do stěny (otevření asi 140°) a {{ui:lid.hingeStyle.pivot}} otáčí zapuštěné víko na bočních čepech (asi 95°). U západek pod {{ui:lid.latchStyle}} přitahuje nejsilněji {{ui:lid.latchStyle.draw}} (ideální k {{ui:lid.gasket}}), {{ui:lid.latchStyle.snap}} se tiskne přímo na víku bez volných dílů a klipové západky lze tisknout vcelku s {{ui:lid.latchInPlace}}. Pokud tisknete z PLA a krabičku často otevíráte, zvolte {{ui:lid.latchStyle.turn}}, {{ui:lid.latchStyle.bolt}}, {{ui:lid.latchStyle.slider}} nebo {{ui:lid.latchStyle.hook}}, kde se plast neohýbá.
+U pantů pod {{ui:lid.hingeStyle}} se {{ui:lid.hingeStyle.outside}} otevírá nejvíce a podporuje zaklapávací {{ui:lid.hingeSnap}} bez čepu i dělená víka, {{ui:lid.hingeStyle.flush}} schová pant do stěny (otevření asi 140°) a {{ui:lid.hingeStyle.pivot}} otáčí zapuštěné víko na bočních čepech (asi 95°). U malé krabičky se {{ui:lid.hingeDots}} obejde bez čepu, který by se mohl zlomit: dva výstupky zacvaknou do víka. U západek pod {{ui:lid.latchStyle}} přitahuje nejsilněji {{ui:lid.latchStyle.draw}} (ideální k {{ui:lid.gasket}}), {{ui:lid.latchStyle.snap}} se tiskne přímo na víku bez volných dílů a klipové západky lze tisknout vcelku s {{ui:lid.latchInPlace}}. Pokud tisknete z PLA a krabičku často otevíráte, zvolte {{ui:lid.latchStyle.turn}}, {{ui:lid.latchStyle.bolt}}, {{ui:lid.latchStyle.slider}} nebo {{ui:lid.latchStyle.hook}}, kde se plast neohýbá.
 
 Více: [Víko pro otevřené těleso](chapter:edges-and-hollowing#viko-pro-otevrene-teleso)
 

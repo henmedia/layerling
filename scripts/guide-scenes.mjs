@@ -588,6 +588,8 @@ scenes["print-check"] = async (ctx) => {
   await ctx.evaluate(`localStorage.setItem("layerling.printCheck", JSON.stringify({ nozzle: 0.4 })); true`);
   await ctx.click(ctx.t("editor.tool.printCheck"));
   await ctx.wait(6000);
+  // The thin walls are in the view already: hidden and shown again, the camera goes to them.
+  await ctx.click(`${ctx.t("printCheck.hide")}: ${ctx.t("printCheck.thin.title")}`);
   await ctx.click(`${ctx.t("printCheck.show")}: ${ctx.t("printCheck.thin.title")}`);
   await quiet(ctx, 3000);
   await ctx.shot("print-check");
@@ -775,6 +777,22 @@ scenes["motor-shaft-bore"] = async (ctx) => {
   await ctx.evaluate(`(() => { const select = [...document.querySelectorAll("select")].find((s) => [...s.options].some((o) => o.textContent.includes("NEMA 17"))); select?.scrollIntoView({ block: "center" }); return true; })()`);
   await quiet(ctx, 1500);
   await ctx.shot("motor-shaft-bore");
+};
+
+scenes["pulley-belts-keyway"] = async (ctx) => {
+  await freshEditor(ctx);
+  // Side by side across the picture, without flanges, so the teeth of the three belts can be compared.
+  const keyway = { kind: "pulley", centerHoleSize: 10, boreForm: "keyway", pulleyHubHeight: 0, pulleyFlange: 0 };
+  await create(ctx, { ...keyway, x: -20, z: 36, pulleyGroove: "gt2", teeth: 50, color: ORANGE });
+  const middle = await create(ctx, { ...keyway, x: 6, z: 10, pulleyGroove: "htd5", teeth: 20, color: BLUE });
+  await create(ctx, { ...keyway, x: 32, z: -16, pulleyGroove: "t5", teeth: 20, color: ORANGE });
+  await select(ctx, [middle]);
+  await ctx.click(ctx.t("camera.zoomIn"));
+  await ctx.wait(1500);
+  // The keyway's own fields lie further down the property panel.
+  await ctx.evaluate(`(() => { const select = [...document.querySelectorAll("select")].find((s) => [...s.options].some((o) => o.textContent.includes("NEMA 17"))); select?.scrollIntoView({ block: "start" }); return true; })()`);
+  await quiet(ctx, 1500);
+  await ctx.shot("pulley-belts-keyway");
 };
 
 scenes["section-view"] = async (ctx) => {

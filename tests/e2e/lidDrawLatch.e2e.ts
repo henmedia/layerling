@@ -48,7 +48,14 @@ describe("draw latches on a lid", () => {
       expect(latch.count).toBe(4);
       expect(latch.clamp).toBe(0.2);
       const up = (solid: Body) => keep(solid.transform(SCENE_TO_UP as never));
-      const body = keep(up(box).add(up(latch.body)));
+      const printed = keep(up(box).add(up(latch.body)));
+      // Once the lever's break-off tabs have snapped (#3166): what stands between the walls and the levers, from the rest
+      // up to the cross pin, is gone.
+      const tabs = lidDrawLatchMeasures(options.latchWidth, options.drawClamp);
+      const [tabLow, tabHigh] = [HEIGHT + THICKNESS - tabs.hookOutside + tabs.restTop, HEIGHT + THICKNESS - tabs.hookOutside + tabs.link[1]];
+      const core = keep(keep(kernel.Manifold.cube([WIDTH, DEPTH, 2 * HEIGHT], true)).translate([0, 0, HEIGHT]));
+      const zone = keep(keep(kernel.Manifold.cube([WIDTH, DEPTH + 2 * (tabs.handleIn + 0.7), tabHigh - tabLow], true)).translate([0, 0, (tabLow + tabHigh) / 2]));
+      const body = keep(printed.subtract(keep(zone.subtract(core))));
       const parts = up(latch.clips!);
       // A lever and a link for each latch, each one piece with its rings closed: the lever's three holes (its pin, and
       // the slot above and below the cross pin), the link's one round the cross pin; and under each hook the loose piece
@@ -59,6 +66,8 @@ describe("draw latches on a lid", () => {
       expect(pieces.map((piece) => piece.genus()).sort()).toEqual([0, 0, 0, 0, 1, 1, 1, 1, 3, 3, 3, 3]);
       // As they print: clear of the box, its blocks and each other by the play.
       expect(overlap(parts, body)).toBe(0);
+      // As it prints, each lever is held by its tabs and nothing else is.
+      expect(pieces.filter((piece) => overlap(piece, printed) > 1e-6).map((piece) => piece.genus())).toEqual([3, 3, 3, 3]);
       // The loose pieces only need to break away, so they keep the smaller gap of a support.
       const gapOf = (...some: Body[]) => (some.some((piece) => piece.genus() === 0) ? DRAW_LATCH_SUPPORT_GAP : DRAW_LATCH_PLAY) - 0.01;
       for (const piece of pieces) expect(piece.minGap(body, 1)).toBeGreaterThan(gapOf(piece));

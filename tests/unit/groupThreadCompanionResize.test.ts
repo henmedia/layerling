@@ -412,3 +412,45 @@ describe("thread on the wall of a round body grows with resized group (#3213)", 
     expect(tEdge.threadDiameter).toBeCloseTo(97, 4);
   });
 });
+
+describe("a thread standing out of a cylinder, the group not quite square (#3213)", () => {
+  const sizeOf = (group: WorkplaneShape, width: number, depth: number, height: number): WorkplaneShape => ({
+    ...group,
+    width,
+    depth,
+    height,
+    size: resizedShapeSize(width, depth),
+  });
+  const ringOf = (parts: WorkplaneShape[]) => parts.find((part) => part.kind === "thread")!;
+  const made = (diameter: number) => {
+    const group = makeGroup([cyl("body", 20, 20), threadShape("ring", diameter, 4.5, 5)]);
+    expect(Math.abs(group.width - group.depth)).toBeGreaterThan(0.02);
+    return group;
+  };
+
+  it("grows with the body when the same size is typed for width and depth", () => {
+    const group = made(27);
+    const parts = threadRecutParts(sizeOf(group, 49, 49, 38));
+    expect(threadSettings(ringOf(parts)).diameter).toBeCloseTo((27 * 49) / group.width, 0);
+  });
+
+  it("grows again after the cylinder came out of the first resize as an ellipse", () => {
+    const group = made(24);
+    const parts = threadRecutParts(sizeOf(group, 45, 45, 38));
+    expect(parts.find((part) => part.kind !== "thread")!.kind).toBe("ellipse");
+    const again = makeGroup(parts);
+    const larger = threadRecutParts(sizeOf(again, again.width * 1.2, again.depth * 1.2, again.height * 1.2));
+    expect(threadSettings(ringOf(larger)).diameter).toBeCloseTo(threadSettings(ringOf(parts)).diameter * 1.2, 0);
+  });
+
+  it("keeps its size when the cylinder is stretched oval", () => {
+    const parts = threadRecutParts(sizeOf(made(27), 49, 40, 20));
+    expect(threadSettings(ringOf(parts)).diameter).toBeCloseTo(27, 6);
+  });
+
+  it("keeps its size when the cylinder is shrunk slightly oval", () => {
+    const group = made(27);
+    const parts = threadRecutParts(sizeOf(group, group.width * 0.2, group.depth * 0.21, 20));
+    expect(threadSettings(ringOf(parts)).diameter).toBeCloseTo(27, 6);
+  });
+});

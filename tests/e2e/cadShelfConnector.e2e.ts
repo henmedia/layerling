@@ -54,6 +54,11 @@ const KERNEL_CASES: Array<[string, ShelfConnectorFields, { expectCylinders?: boo
   ["3D corner axis-parallel + 3 unequal boards + screws", { shelfConnectorType: "corner3d", shelfConnectorStandOnCorner: false, shelfConnectorPerArm: true, shelfConnectorBoardBottom: 24, shelfConnectorBoardSide: 12, shelfConnectorBoardBack: 18, shelfConnectorBrace: "straight", shelfConnectorBraceSize: 10, shelfConnectorSideScrews: true }, { expectCylinders: true, expectCones: true }],
 ];
 
+// The same with the heads inside the slots (Discussion #3263); a head narrowed by its channel may leave no cone.
+KERNEL_CASES.push(...KERNEL_CASES
+  .filter(([, fields]) => fields.shelfConnectorBaseScrews !== false || fields.shelfConnectorSideScrews)
+  .map(([name, fields, expected]): (typeof KERNEL_CASES)[number] => [`${name} + countersink inside`, { ...fields, shelfConnectorCountersinkInside: true }, { expectCylinders: expected.expectCylinders }]));
+
 describe("shelfConnector exact CAD solid (Discussion #3181)", () => {
   for (const [name, fields, expected] of KERNEL_CASES) {
     it(`${name}: valid, 1 solid, analytic faces, matches mesh volume and box`, () => {
@@ -405,6 +410,7 @@ describe("shelfConnector exact CAD solid (Discussion #3181)", () => {
         shelfConnectorScrewHole: hole,
         shelfConnectorScrewHead: rand() < 0.3 ? hole : hole + rand() * (14 - hole),
         shelfConnectorStandOnCorner: rand() < 0.7,
+        shelfConnectorCountersinkInside: i % 2 === 0,
       };
       const solid = shelfConnectorSolid(cad, fields);
       expect(cad.isValid(solid), `random ${i} (${type})`).toBe(true);

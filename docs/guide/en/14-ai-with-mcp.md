@@ -112,7 +112,7 @@ The AI works with the same functions as you, through the same path as your opera
 | `layerling_magnet_pocket` | cuts a pocket for a round magnet (2 × 1 to 12 × 3 mm or your own size) with a narrower glue well below it in a flat face or the outside wall of a cylinder or tube, after the same check, and the same pocket facing it in the part that meets the face there; each stays a hole grouped with its part |
 | `layerling_sweep_sketch` | pulls a rectangular or round cross-section along a path of points as one exact body; a closed path makes a ring |
 | `layerling_push_face` | pushes a flat face out or cuts a pocket into it, or several faces of one body at once (`targetFaces`), with an inset from the edge and a corner radius; the new part is a sketch body grouped with the body, or a free body of its own with `separate` |
-| `layerling_paint` | paints parts of a body in colours of their own for printing in several colours (Paint): fill a face up to its sharp edges, a round patch, a brush stroke along a path, a level band at a height, a lasso drawn in a flat view, or fill small stray gaps; erase, clear; saved with the body and written to a 3MF as painted faces |
+| `layerling_paint` | paints parts of a body in colours of their own for printing in several colours (Paint): fill a face up to its sharp edges, a round patch, a brush stroke along a path, a level band at a height, a lasso drawn in a flat view, or fill small stray gaps; erase, clear; saved with the body and written to a 3MF as painted faces; replace one colour by another everywhere |
 | `layerling_support_rib` | stands a thin support rib under the lower face of a part printed tilted on one edge, with bridges one layer high (Support rib) |
 | `layerling_stencil_bridges` | holds the parts of a plate with text cut through that would fall out, with bridges grouped with the plate, as wide and high as set (Stencil bridges) |
 | `layerling_mate_faces` | brings a face of one object against a face of another, face to face or flush, puts two round faces on one axis, or moves a point (or up to three point pairs) onto target points |
@@ -167,8 +167,10 @@ The AI works with the same functions as you, through the same path as your opera
 | `layerling_show_overhangs` | switches the overhang hatching on or off, sets the angle and reports for each body the area that would need supports |
 | `layerling_estimate_print` | estimates volume, weight and filament for the selection or the whole design: for a solid body, and as a rough guess with walls and infill like the export window |
 | `layerling_check_clearance` | checks before printing which parts overlap, touch or come closer than a minimum gap (Check clearance), the separate parts of one object too, and how much room a closed lid has at the side |
+| `layerling_fit_piece` | cuts the place where two parts go into each other out of both, as two small pieces to print first (Make fit piece) |
 | `layerling_printer_play` | reads, sets or clears the printer's play ({{ui:workspace.printerPlay}} in the settings) and places the fit test that measures it |
 | `layerling_brick_fit_test` | {{ui:library.section.bricks}}: {{ui:workspace.fitTestMake}} |
+| `layerling_pipe_test_rings` | {{ui:shape.pipeFitting}}: {{ui:pipeFitting.testRings}} |
 | `layerling_check_print` | checks before printing what would go wrong: walls too thin for the nozzle, floating parts, small contact with the plate, overhangs and open meshes (Print check) |
 | `layerling_check_layers` | cuts the print into layers and lists what would go wrong layer by layer: overhangs, places without support, bridges, thin walls, small islands, a part in the plate (Print analysis) |
 | `layerling_split_bolt` | splits a screw or threaded rod lengthwise through its axis and lays both halves on their cut faces for printing, optionally with centring pins |
@@ -196,7 +198,7 @@ The AI works with the same functions as you, through the same path as your opera
 | `layerling_delete_custom_shape` | removes a custom shape; inserted bodies stay |
 | `layerling_show_workplane` | hides and shows the plate with its grid, for a picture of the underside for example (only the view) |
 | `layerling_focus_mode` | switches focus mode on and off: hides the title row and the footer for more room (only the editor's frame) |
-| `layerling_view_mode` | switches the preview (bars and panels away, workplane kept) or the presentation (the model alone, full screen) on and off; saves one turn as a video or an animated GIF; gives the presentation a background of its own; shows a text beside the model |
+| `layerling_view_mode` | switches the preview (bars and panels away, workplane kept) or the presentation (the model alone, full screen) on and off; saves one turn as a video or an animated GIF; gives the presentation a background of its own; shows a text beside the model; pulls the parts apart in an exploded view |
 | `layerling_detail_level` | reads or sets the detail level of the editor or the sketch: how many aids are drawn round the model (only the view) |
 | `layerling_set_section_view` | cuts the view open along a plane to look inside (only the view, nothing is cut apart) |
 | `layerling_measurements` | shows or hides the measurements of the tape measure and lists them with their lengths, hides or shows the sizes around the selection like [[Q]], and types a length for one of them, which moves the body at its end like a click on its number |

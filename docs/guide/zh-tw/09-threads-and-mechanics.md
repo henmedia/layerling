@@ -11,7 +11,7 @@ summary: 能相互配合的螺絲、螺帽與螺紋孔，以及齒輪、彈簧�
 
 - **{{ui:thread.rod}}：** 帶螺紋的圓柱，例如沒有頭的螺絲。
 - **{{ui:thread.screw}}：** 帶頭部。頭部形狀在 {{ui:inspector.threadHead}} 選擇：{{ui:thread.headCylinder}}、{{ui:thread.headCountersunk}} 或 {{ui:thread.headHex}}。另有{{ui:thread.headSquare}}、{{ui:thread.headFlange}}（六角下帶一個圓盤）、{{ui:thread.headWing}}和{{ui:thread.headKnob}}：後兩種用手轉，初始寬度為螺紋直徑的五倍，可平放列印、不需支撐；其{{ui:prop.headDiameter}}（蝶形頭為{{ui:prop.headSpan}}）為螺紋直徑的兩倍（蝶形頭為 2.4 倍）到八倍。
-  再往下可以設定{{ui:prop.headDiameter}}(六角頭為{{ui:prop.headAcrossFlats}};沉頭的直徑隨高度而定)以及頭部端面的{{ui:inspector.threadDrive}}:{{ui:thread.driveHex}}、{{ui:thread.driveTorx}}、{{ui:thread.drivePhillips}}、{{ui:thread.driveSlot}}、{{ui:thread.driveRobertson}},或用手或扳手轉的螺絲選{{ui:thread.driveNone}}。{{ui:prop.driveSize}}是內六角的對邊寬度、星型的外徑或十字的跨度;{{ui:prop.driveDepth}}是它的深度,最多為頭部的十分之九,0 表示不要。只要不改動,這些值就隨尺寸變化;六角頭預設沒有驅動。驅動屬於精確實體,因此也會出現在 STEP 匯出中。選擇{{ui:thread.driveSlot}}時，{{ui:prop.driveSize}}是槽的長度，寬度為長度的五分之一，一字起子或硬幣都能轉；初始長度為頭部允許的最大值。 {{ui:thread.driveRobertson}}是加拿大常見的方頭驅動：{{ui:prop.driveSize}}是方孔的對邊寬度，預設取與規格相配的起子頭，M4 和 M5 為 2 號（2.84 公釐）。 {{ui:prop.driveBit}}依工具選擇尺寸：星型 T5 到 T100、公制和英制內六角扳手、Robertson #00 到 #4。凹槽會留出 0.2 公釐的間隙，讓真正的起子頭能插進列印的螺絲。頭部放不下的尺寸不在清單中，{{ui:thread.customSize}}則是你自己設定的任意尺寸。
+  再往下可以設定{{ui:prop.headDiameter}}(六角頭為{{ui:prop.headAcrossFlats}};沉頭的直徑隨高度而定)以及頭部端面的{{ui:inspector.threadDrive}}:{{ui:thread.driveHex}}、{{ui:thread.driveTorx}}、{{ui:thread.drivePhillips}}、{{ui:thread.driveSlot}}、{{ui:thread.driveRobertson}},或用手或扳手轉的螺絲選{{ui:thread.driveNone}}。{{ui:prop.driveSize}}是內六角的對邊寬度、星型的外徑或十字的跨度;{{ui:prop.driveDepth}}是它的深度,最多為頭部的十分之九,0 表示不要。只要不改動,這些值就隨尺寸變化;六角頭預設沒有驅動。驅動屬於精確實體,因此也會出現在 STEP 匯出中。選擇{{ui:thread.driveSlot}}時，{{ui:prop.driveSize}}是槽的長度，寬度為長度的五分之一，一字起子或硬幣都能轉；初始長度為頭部允許的最大值。 {{ui:thread.driveRobertson}}是加拿大常見的方頭驅動：{{ui:prop.driveSize}}是方孔的對邊寬度，預設取與規格相配的起子頭，M4 和 M5 為 2 號（2.84 公釐）。 {{ui:prop.driveBit}}依工具選擇尺寸：星型 T5 到 T100、公制和英制內六角扳手、Robertson #00 到 #4。凹槽會留出 0.2 公釐的間隙，讓真正的起子頭能插進列印的螺絲。頭部放不下的尺寸不在清單中，星形尖端與螺頭外緣之間剩餘壁厚小於 0.35 公釐的星型起子頭也不會出現；{{ui:thread.customSize}}則是你自己設定的任意尺寸。把螺絲改小後，若原本的星型起子頭放不下，會自動改用下一個放得下的較小規格。
   {{ui:prop.collarHeight}} 在頭部與螺紋之間加一個圓形軸肩，例如作為星形旋鈕下的墊塊，或讓頭部離開零件的台階；0 表示不加。{{ui:prop.collarDiameter}} 起始為螺紋直徑的兩倍，並始終在頭部之內，因此軸肩無需支撐就能列印在頭部上；螺紋保持原長。沉頭沒有軸肩。螺帽有相同的兩個欄位：它的軸肩立在上表面上，比螺帽窄，螺紋從中穿過，高度只計算主體。
   {{ui:thread.headHammer}}是橫跨桿身的扁平條，像用於 2020 型材的錘頭螺栓的頭部；{{ui:prop.headLength}}和{{ui:prop.headWidth}}由你自己設定。扁平條起初長為螺紋直徑的 2.4 倍（1.6 到 8 倍），寬為 1.2 倍（但至少比螺紋寬 0.4 公釐），高為 0.6 倍。
 - **{{ui:thread.nut}}：** 對應的螺帽。配套的墊圈是一個{{ui:shape.washer}}（{{ui:library.section.connections}}，從 M6 起）：在{{ui:prop.washerSize}}中選擇螺絲規格，外徑、內徑和厚度即依 ISO 7089 設定。在{{ui:inspector.threadNutShape}}中還可選{{ui:thread.nutSquare}}、{{ui:thread.nutFlange}}（六角下帶圓盤）、{{ui:thread.nutWing}}或用手轉的{{ui:thread.nutKnob}}；蝶翼平放，所以蝶形螺帽不需支撐即可列印。調整握持部分時螺紋保持不變：蝶形螺母有{{ui:prop.headSpan}}和{{ui:prop.wingWidth}}，星形旋鈕螺母有{{ui:prop.knobDiameter}}、{{ui:prop.knobLobes}}（3 到 12）和{{ui:prop.knobNotch}}；蝶形頭和星形頭螺絲同樣可以設定寬度、角數和缺口。{{ui:thread.nutRound}}螺帽是螺紋外的一個光滑圓環：寬度由{{ui:prop.outerDiameter}}決定。
@@ -113,13 +113,19 @@ G 規格是符合 ISO 228-1 的平行惠氏管螺紋，常見於水、瓦斯、�
 
 {{ui:shape.hirth}} 是一個圓盤，頂面是一圈從中心向外放射的 V 形齒。把它的副本翻過來，就能在一個齒的任意整數倍角度上與它嚙合：可用於可調角度的鉸鏈、三腳架雲台或會喀噠定位的旋鈕。每條齒頂線與齒根線都是穿過軸上同一點的直線，因此齒從中心的零高度增長到邊緣的全高，兩半會彼此自動對中。你設定 {{ui:prop.teeth}} 的數量（6 到 90）、邊緣處的 {{ui:prop.hirthToothHeight}}、{{ui:prop.centerHole}}（0 表示無）與 {{ui:prop.diameter}}；齒頂達到全高。齒高最多可達接頭的整個高度，但不超過其直徑的一半。達到整個高度時，齒根在邊緣處一直到達底面，適合放在另一個實體上面的齒。新接頭的齒為直角，改變齒數或尺寸時會保持齒面之間的夾角，屬性面板會顯示該角度；只有齒高會改變它。{{ui:prop.hirthProfile}} 可以從 {{ui:hirth.profileSymmetric}} 切換為 {{ui:hirth.profileSaw}}：此時每個齒的一個齒面在邊緣處以 {{ui:prop.hirthSteepFlank}} 中設定的角度立於端面（45° 到 90°，90° 即直角台階），另一個齒面佔據齒的其餘部分，因此接頭朝一個方向可沿平緩齒面轉過，朝另一個方向則卡住。{{ui:prop.hirthReverse}} 會交換兩者。此時屬性面板顯示平緩齒面的角度。翻轉的副本同樣能與鋸齒嚙合。接頭像圓柱一樣保持圓形，因為拉伸後齒就無法在整圈上嚙合：工作平面上的每個控制點都只改變它唯一的直徑。要做配對件，複製接頭，繞 X（前後方向）轉 180°，放到第一個上面，中心對中心，抬高其高度減去齒高：這樣每個齒頂都落在齒根裡。繞其他軸旋轉可能對不上，因為那樣會齒頂對齒頂。Hirth 接頭對邊緣工具與 STEP 匯出來說是精確實體。
 
-{{ui:shape.pulley}} 是用於節距 2 mm 的 GT2 同步帶的帶輪，多數 3D 印表機都用這種皮帶；齒槽為由圓弧構成的 GT2 形狀。節距固定，因此由 {{ui:prop.teeth}}（10 到 200）決定大小：外徑 = 齒數 × 2 mm / π 減 0.51 mm，20 齒為 12.22 mm。由下而上依序為：擋邊、寬度為 {{ui:prop.pulleyBeltWidth}} 的齒部（6 mm 皮帶約 7 mm）、第二個擋邊和輪轂；{{ui:prop.pulleyFlange}}（0 表示沒有）、{{ui:prop.pulleyFlangeRise}}、{{ui:prop.pulleyHubHeight}}（0 表示沒有）、{{ui:prop.pulleyHubDiameter}} 和 {{ui:prop.centerHole}} 在屬性中設定。側邊控點改變齒數，頂部控點改變皮帶寬度；如需止付螺絲，用一個孔圓柱穿過輪轂。帶輪是精確實體，可用於邊工具和 STEP 匯出；從約 117 齒起，邊工具會將其當作三角形網格處理，而 STEP 匯出仍保持精確。
+{{ui:shape.pulley}} 最初設定為用於節距 2 mm 的 GT2 同步帶，多數 3D 印表機都用這種皮帶；齒槽為由圓弧構成的 GT2 形狀。節距固定，因此由 {{ui:prop.teeth}}（10 到 200）決定大小：外徑 = 齒數 × 2 mm / π 減 0.51 mm，20 齒為 12.22 mm。由下而上依序為：擋邊、寬度為 {{ui:prop.pulleyBeltWidth}} 的齒部（6 mm 皮帶約 7 mm）、第二個擋邊和輪轂；{{ui:prop.pulleyFlange}}（0 表示沒有）、{{ui:prop.pulleyFlangeRise}}、{{ui:prop.pulleyHubHeight}}（0 表示沒有）、{{ui:prop.pulleyHubDiameter}} 和 {{ui:prop.centerHole}} 在屬性中設定。側邊控點改變齒數，頂部控點改變皮帶寬度；如需止付螺絲，用一個孔圓柱穿過輪轂。帶輪是精確實體，可用於邊工具和 STEP 匯出；從約 117 齒起，邊工具會將其當作三角形網格處理，而 STEP 匯出仍保持精確。
 
 在 {{ui:prop.pulleyGroove}} 中，皮帶輪可在 {{ui:prop.pulleyGrooveGt2}}、{{ui:prop.pulleyGrooveV}}（用於三角帶與繩索，依槽底 {{ui:prop.pulleyDiameter}}、{{ui:prop.pulleyGrooveAngle}} 20°–60°、{{ui:prop.pulleyGrooveDepth}} 與 {{ui:prop.pulleyGrooveWidth}} 設定）與 {{ui:prop.pulleyGrooveRound}}（用於 {{ui:prop.pulleyRopeDiameter}} d 的半圓繩槽，半徑 d/2 加少量間隙並帶兩側擋邊；亦可直接在形狀庫以 {{ui:shape.ropePulley}} 插入）之間切換。為減少摩擦，三種槽型皆可選配兩端面的 {{ui:prop.pulleyThrustRing}}，或取代軸孔的 {{ui:prop.pulleyBearing}}（623、625、688、608 或 6001，支援單側底部或雙側帶擋肩安裝）。V 形槽與圓弧繩輪皆為精確旋轉 CAD 實體，支援邊工具與 STEP 匯出。
 
-齒輪、Hirth 聯軸器和帶輪可以裝在帶平面的馬達軸上：在 {{ui:prop.centerHole}} 下方，{{ui:prop.boreShaft}} 可填入 NEMA 17、14 或 11（5 mm D 形）、NEMA 23（6.35 mm D 形）或 28BYJ-48（5 mm 雙 D 形）的軸孔。其他軸請把 {{ui:prop.boreForm}} 設為 {{ui:prop.boreFormD}} 或 {{ui:prop.boreFormDoubleD}}，並依規格書輸入 {{ui:prop.boreFlatD}} 或 {{ui:prop.boreFlatDoubleD}}。平面位於形狀建立時的右側（+X）。{{ui:prop.boreClearance}} 在每一側（包括平面）加上餘量：為 0 時孔與軸一樣大，印出來通常太緊；0.1 到 0.2 mm 可以推入。對於伺服機的帶齒輸出軸,{{ui:prop.boreForm}} 還有 {{ui:prop.boreFormSpline}},可設定 {{ui:prop.boreTeeth}} 和 {{ui:prop.boreFlatSpline}};{{ui:prop.boreShaft}} 會填入 25 齒(Futaba)、24 齒(Hitec)和 21 齒(SG90)的數值。不同廠牌的伺服機略有差異,而且齒非常細:請量測你的軸,並先列印一個薄的試件。{{ui:prop.boreRotation}} 可以以度為單位繞軸旋轉 D 形、雙 D 形或花鍵軸孔而不移動齒的位置;在齒輪上,旁邊的按鈕可一鍵設定半齒偏移 (360° ÷ (2 × 齒數))。
+對於其他同步帶，{{ui:prop.pulleyGroove}}中還有 HTD 3M、HTD 5M、HTD 8M、T5 和 AT5。HTD 的齒槽採用 ISO 13050 的標稱尺寸，T5 和 AT5 採用製造商的尺寸表。節距越大，帶輪越大：20 齒的 HTD 5M 外徑為 30.69 mm。HTD 3M 和 T5 最少 10 齒，HTD 5M 為 12，AT5 為 15，HTD 8M 為 22。請將{{ui:prop.pulleyBeltWidth}}設得比皮帶寬約 1 mm，並先列印一個薄的試件。邊線工具從約 88 齒起把這些帶輪作為三角網格處理，HTD 8M 從約 117 齒起。
+
+齒輪、Hirth 聯軸器和帶輪可以裝在帶平面的馬達軸上：在 {{ui:prop.centerHole}} 下方，{{ui:prop.boreShaft}} 可填入 NEMA 17、14 或 11（5 mm D 形）、NEMA 23（6.35 mm D 形）或 28BYJ-48（5 mm 雙 D 形）的軸孔。其他軸請把 {{ui:prop.boreForm}} 設為 {{ui:prop.boreFormD}} 或 {{ui:prop.boreFormDoubleD}}，並依規格書輸入 {{ui:prop.boreFlatD}} 或 {{ui:prop.boreFlatDoubleD}}。平面位於形狀建立時的右側（+X）。{{ui:prop.boreClearance}} 在每一側（包括平面）加上餘量：為 0 時孔與軸一樣大，印出來通常太緊；0.1 到 0.2 mm 可以推入。對於伺服機的帶齒輸出軸,{{ui:prop.boreForm}} 還有 {{ui:prop.boreFormSpline}},可設定 {{ui:prop.boreTeeth}} 和 {{ui:prop.boreFlatSpline}};{{ui:prop.boreShaft}} 會填入 25 齒(Futaba)、24 齒(Hitec)和 21 齒(SG90)的數值。不同廠牌的伺服機略有差異,而且齒非常細:請量測你的軸,並先列印一個薄的試件。{{ui:prop.boreRotation}} 可以以度為單位繞軸旋轉軸孔而不移動齒的位置;在齒輪上,旁邊的按鈕可一鍵設定半齒偏移 (360° ÷ (2 × 齒數))。
+
+對於帶平鍵的軸，請將{{ui:prop.boreForm}}設為{{ui:prop.boreFormKeyway}}。鍵槽依軸徑遵循 DIN 6885-1，例如 20 mm 時寬 6 mm、深 2.8 mm；{{ui:prop.boreKeyWidth}}和{{ui:prop.boreFlatKeyway}}也可輸入其他尺寸。它位於形狀建立時的右側（+X）。由於鍵槽超出圓孔，可用的最粗軸比圓孔時略小，帶輪的輪轂也會隨之變大。
 
 ![馬達軸設為 NEMA 17 的 GT2 同步輪：孔形狀 D 與平面到對側的尺寸已自動填好。](shot:motor-shaft-bore)
+
+![用於 GT2、HTD 5M 和 T5 皮帶的三個皮帶輪，孔內均有鍵槽；屬性中顯示依 DIN 6885-1 的鍵槽尺寸。](shot:pulley-belts-keyway)
 
 {{ui:library.section.mechanics}} 下的 {{ui:shape.bearing}} 會建立由獨立內環與外環組成的一體列印滑動軸承，平放在列印平台上無需支撐即可列印。預設為常見的 608 規格（{{ui:prop.bearingBore}} 8 mm、{{ui:prop.bearingOuterDiameter}} 22 mm、{{ui:prop.bearingWidth}} 7 mm），支援 {{ui:prop.bearingPreset}} 並可自由調整各項尺寸。內環上的 45° V形凸脊扣入外環凹槽（{{ui:prop.bearingRidgeDepth}}），以設定的徑向{{ui:prop.bearingClearance}}（依印表機間隙，未設定時為 0.4 mm）在軸向互不脫落且自由轉動。兩環在精確 CAD 實體、STEP 匯出與間隙檢查（{{ui:clearance.splitParts}}）中皆維持為兩個獨立零件。
 
@@ -151,9 +157,11 @@ G 規格是符合 ISO 228-1 的平行惠氏管螺紋，常見於水、瓦斯、�
 
 ## 管件
 
-{{ui:shape.pipeFitting}} 用於連接排煙、集塵與轉接管路。在 {{ui:prop.pipeFittingType}} 下選擇 {{ui:pipeFitting.type.elbow}}（15° 至 90°）、{{ui:pipeFitting.type.coupler}}（同軸兩端）、{{ui:pipeFitting.type.tee}}（90° 支管）或 {{ui:pipeFitting.type.wye}}（30° 至 60° 支管）。
+{{ui:shape.pipeFitting}} 用於連接排煙、集塵與轉接管路。在 {{ui:prop.pipeFittingType}} 下選擇 {{ui:pipeFitting.type.elbow}}（15° 至 180°）、{{ui:pipeFitting.type.coupler}}（同軸兩端）、{{ui:pipeFitting.type.tee}}（90° 支管）或 {{ui:pipeFitting.type.wye}}（30° 至 60° 支管）。
 
 ![列印平台上帶有兩種尺寸的彎頭與三種尺寸的 Y 形三通。](shot:pipe-fitting)
+
+{{ui:pipeFitting.type.elbow}} 最多可彎到 180°：{{ui:prop.pipeFittingAngle}} 設為 180° 時成為 U 形彎管，兩個管口都朝下。{{ui:prop.pipeFittingEndACentre}} 與 {{ui:prop.pipeFittingEndBCentre}} 決定管口離彎曲中心多遠，例如 12 英吋為 305 mm。中心是兩條軸線的交點；超過 90° 時，它與彎管中心線的最高點等高。這段距離由直管補足，端部保持自己的長度。
 
 選擇 {{ui:pipeFitting.type.coupler}} 時，A 端在下、B 端在上同軸直連，依同一套規則即可製作直通、異徑管、延長管或內接頭。{{ui:prop.pipeFittingMiddleLength}}（0 至 200 mm，預設 0）設定兩端錐面之間的直段；為 0 時兩個相同承口共用中間一道雙面 45° 可列印限位台。
 
@@ -161,7 +169,7 @@ G 規格是符合 ISO 228-1 的平行惠氏管螺紋，常見於水、瓦斯、�
 
 A 端平放於列印平台底部，B 端為彎頭出口或直管頂部，C 端為支管。選擇 {{ui:pipeFitting.connection.socket}} 時輸入插入管材的**外徑**；選擇 {{ui:pipeFitting.connection.spigot}} 時輸入要插入的管材或管件**內徑**。在彎頭上各選一種即可得到直接插入下一個管件的承插彎頭。{{ui:prop.pipeFittingClearance}} 為每側增加插接間隙（初始值為您印表機測得的間隙），{{ui:prop.pipeFittingWall}} 讓各處壁厚保持一致。
 
-以 A 端朝下直立列印：45° 的 Y 形支管可無支撐列印，而三通水平支管與 90° 彎頭外側需要支撐。列印大件前請先試印一個短端確認鬆緊。PLA 在熱廢氣附近會軟化，列印的插接接口也不保證氣密或防煙——請務必檢查接縫，並在需要時以膠帶密封。
+以 A 端朝下直立列印：45° 的 Y 形支管可無支撐列印，而三通水平支管與 90° 彎頭外側需要支撐。設定中的 {{ui:pipeFitting.testRings}} 會為每一端在平台上放置一個 8 mm 高、直徑與間隙相同的環：列印大件前請先列印這些環，並在你的管子上試配。PLA 在熱廢氣附近會軟化，列印的插接接口也不保證氣密或防煙——請務必檢查接縫，並在需要時以膠帶密封。
 
 ## 放樣
 
@@ -353,9 +361,9 @@ A 端平放於列印平台底部，B 端為彎頭出口或直管頂部，C 端�
 
 ### 槽背板和槽釘
 
-{{ui:shape.skadisRail}} 和 {{ui:shape.skadisRailPeg}} 適用於另一種常見的 25 mm 網格牆面：零件不是掛進孔裡，而是從上方滑到圓形釘上。背板是一塊背面帶直槽的板，槽間距 25 mm、置中排列，寬度能容納多少就有多少；寬度下方的一行會顯示數量。每條槽底部開口，在背面寬 15.3 mm，以 45° 擴展到 20.3 mm，深 5 mm，在上邊緣下方 12.5 mm 處有圓形止位，因此零件從上方放到釘上並掛在釘上。{{ui:prop.skadisRailSlot}} 決定槽的種類。{{ui:skadis.railSlotRound}} 就是上面說的槽，適合像 {{ui:shape.skadisRailPeg}} 這樣的圓形釘；這類牆面自帶的釘也適用，帶凹點的舊款和帶卡扣的新款都可以，而且槽沒有卡位，所以可以自由滑入滑出。{{ui:skadis.railSlotOctagon}} 適合自帶八邊形釘的牆面：在背面寬 13.75 mm，內部寬 17 mm，深 2.5 mm，止位也是八邊形。{{ui:prop.skadisRailDepth}} 是板的厚度，至少 6.5 mm。把要承托的東西貼在正面，然後像掛鉤一樣把兩者組成群組。
+{{ui:shape.skadisRail}} 和 {{ui:shape.skadisRailPeg}} 適用於另一種常見的 25 mm 網格牆面：零件不是掛進孔裡，而是從上方滑到圓形釘上。背板是一塊背面帶直槽的板，槽間距 25 mm、置中排列，寬度能容納多少就有多少；寬度下方的一行會顯示數量。每條槽底部開口，在背面寬 15.3 mm，以 45° 擴展到 20.3 mm，深 4.15 mm，在上邊緣下方 12.5 mm 處有圓形止位，因此零件從上方放到釘上並掛在釘上。{{ui:prop.skadisRailSlot}} 決定槽的種類。{{ui:skadis.railSlotRound}} 就是上面說的槽，適合像 {{ui:shape.skadisRailPeg}} 這樣的圓形釘；這類牆面自帶的釘也適用，帶凹點的舊款和帶卡扣的新款都可以，而且槽沒有卡位，所以可以自由滑入滑出。{{ui:skadis.railSlotOctagon}} 適合自帶八邊形釘的牆面：在背面寬 13.75 mm，內部寬 17 mm，深 2.5 mm，止位也是八邊形。{{ui:prop.skadisRailDepth}} 是板的厚度，至少 6.5 mm。把要承托的東西貼在正面，然後像掛鉤一樣把兩者組成群組。
 
-{{ui:shape.skadisRailPeg}} 只有一種尺寸：直徑 20 mm、高 4.8 mm，帶一個用於 4 mm 螺絲的沉頭孔。把它鎖在牆上或木板上，或使用這類牆面的釘子。背板正面朝下、槽朝上平放列印，槽釘以頸部朝下立著列印；兩者都不需要支撐。
+{{ui:shape.skadisRailPeg}} 只有一種尺寸：直徑 20 mm、高 3.95 mm，帶一個用於 4 mm 螺絲的沉頭孔。把它鎖在牆上或木板上，或使用這類牆面的釘子。背板正面朝下、槽朝上平放列印，槽釘以頸部朝下立著列印；兩者都不需要支撐。
 
 ### openGrid
 
@@ -426,6 +434,8 @@ A 端平放於列印平台底部，B 端為彎頭出口或直管頂部，C 端�
 
 開啟 {{ui:inspector.keepProportions}} 縮放鉸鏈時，銷釘、葉片厚度、圓錐、圓角半徑與鉸節寬度會一併縮放，並維持間隙不變。
 
+小盒子的蓋子不需要這個形狀：{{ui:editor.tool.lid}}工具可以做出靠兩個凸點而不是銷釘轉動的鉸鏈（勾選{{ui:lid.hingeDots}}）。參見[為開口的物體做蓋子](chapter:edges-and-hollowing#a-lid-for-an-open-body)。
+
 ## 折疊提把
 
 {{ui:library.section.connections}} 中的 {{ui:shape.foldingHandle}} 是一種可折平的提把，一次列印即組裝完成：一根橫桿兩端各有一條臂，每條臂末端是一個圓形軸眼，繞著旁邊支座伸出的銷軸轉動。它以折疊狀態產生。支座和銷軸立在面上，提把懸在其上方 {{ui:foldingHandle.play}} 的高度，就像切片軟體在零件和支撐之間留下的縫隙：列印後向上推一次，它就會脫開並轉動。在它的卡片中可以設定 {{ui:foldingHandle.span}}（兩臂之間的空間）、{{ui:foldingHandle.reach}}（從銷軸到橫桿外側）、{{ui:foldingHandle.grip}}、{{ui:foldingHandle.armWidth}}、{{ui:foldingHandle.thickness}} 和 {{ui:foldingHandle.pin}}；銷軸會保持夠細，讓軸眼保留 1.2 mm 的環，但銷軸絕不會細於 1.5 mm。{{ui:foldingHandle.play}} 是每根銷軸周圍、每個軸眼旁邊以及折疊提把下方的縫隙，起始為 0.3 mm；如果你已量測過印表機的間隙，提把會以它為起點。
@@ -474,7 +484,15 @@ A 端平放於列印平台底部，B 端為彎頭出口或直管頂部，C 端�
 
 ![四種握柄並排展示：星形、蝶形、指針形與直紋。](shot:turning-knob)
 
-旋鈕以握柄朝下立於列印板上，圓形軸肩在頂部朝向工件，因此無需支撐即可列印。在 {{ui:prop.turningKnobCenter}} 下可選擇中心結構：{{ui:turningKnob.center.hex}}（M3–M20 或自訂六角沉孔加通孔；設為 {{ui:turningKnob.pocketSide.grip}} 時沉孔朝向列印板，列印時頂面為小橋接）、{{ui:turningKnob.center.insert}}（軸肩側熱熔螺帽孔，比螺帽深 1 mm）、{{ui:turningKnob.center.shaft}}（圓軸、D 型軸、雙 D 軸或花鍵軸）、{{ui:turningKnob.center.round}} 或 {{ui:turningKnob.center.none}}。如需帶列印螺紋的旋鈕，請使用 {{ui:shape.thread}} 形狀。{{ui:prop.turningKnobPocketSide}}決定凹槽開在哪一側（螺母貼著工件時選{{ui:turningKnob.pocketSide.collar}}），{{ui:prop.turningKnobPocketRoom}}用於調整配合，{{ui:turningKnob.custom}}可填入自訂尺寸。對於軸，{{ui:prop.turningKnobHoleDepth}}為 0 時打通；更大的值從軸肩一側開孔。
+旋鈕以握柄朝下立在列印板上，選用的圓形凸台在上方朝向工件，因此不需支撐即可列印。{{ui:prop.chamfer}}會在握柄兩端外緣加上 45° 倒角，並在凸台邊緣加上一個小倒角。
+
+在{{ui:prop.turningKnobCenter}}下選擇中心結構：
+- **{{ui:turningKnob.center.hex}}：** 用於螺栓頭或螺帽的六角槽（M3 到 M20，或{{ui:turningKnob.custom}}）以及貫穿整個旋鈕的通孔。將{{ui:prop.turningKnobPocketSide}}設為{{ui:turningKnob.pocketSide.grip}}時，鎖緊會將螺栓頭或螺帽拉向槽底；六角槽朝列印板開口，因此槽頂在列印時是一小段橋接。若螺帽抵在工件上，則設為{{ui:turningKnob.pocketSide.collar}}。{{ui:prop.turningKnobPocketRoom}}用來調整鬆緊。
+- **{{ui:turningKnob.center.insert}}：** 在凸台一側開孔，用於熱熔螺帽（比熱熔螺帽深 1 公釐）。
+- **{{ui:turningKnob.center.shaft}}：** 圓形、D 形、雙 D 形、花鍵或鍵槽軸孔，附帶預設、間隙與旋轉角；{{ui:prop.turningKnobHoleDepth}}為 0 時貫通，較大數值則朝凸台一側開口。
+- **{{ui:turningKnob.center.round}}**或**{{ui:turningKnob.center.none}}：** 一般圓孔（貫通或在凸台一側開盲孔）或實心旋鈕。
+
+若改選較大的螺栓、熱熔螺帽或軸，凸台和握柄會自動放大，以始終保留至少 1.2 公釐的壁厚與 0.8 公釐的底厚；更換握柄或尺寸時中心軸保持不動。需要附列印螺紋的旋鈕時，請使用{{ui:shape.thread}}形狀。
 
 ## 燕尾
 
@@ -531,6 +549,12 @@ A 端平放於列印平台底部，B 端為彎頭出口或直管頂部，C 端�
 列印出來的滑塊可在列印的滑軌上滑動：滑槽裡的兩條楔形卡在滾珠槽中。{{ui:linearCarriage.slotGap}} 是它們之間的空間，起始為 0.2 mm：太緊就加大，太鬆就減小。滑塊依原樣立著列印，不需支撐。想讓滑槽上方的橋接乾淨，請在 Bambu Studio 中把橋接流量設為 1.6，橋接速度設為 10 mm/s。這些數值是用 PETG 和 0.4 mm 噴嘴在 Bambu Lab P2S 上試過的。
 
 ![滑塊依列印時的方向立在列印板上，滑槽在下方。](still:linear-carriage-print)
+
+### 風扇
+
+{{ui:shape.fan}} 是依實際尺寸製作的實心參考模型，方便圍繞它貼合設計風道、支架或外殼：離心渦輪風扇具備蝸殼、前側出風口與固定耳，軸流風扇為方形外框，表面標示進風口、軸心、出風口與螺絲孔。在 {{ui:fan.fan}} 下可挑選 16 種尺寸：5 款離心渦輪風扇（5015、寬出風口 5015、5020、4020 與方形 4010）以及 11 款軸流風扇（25 × 10、30 × 10、40 × 10、40 × 20、50 × 15、50 × 20、60 × 15、60 × 25、80 × 25、92 × 25 與 120 × 25 mm）。固定孔位於固定耳或四個角落，維持真實孔徑與孔距（5015 與 5020 為 2 孔，4020 為 3 孔，方形 4010 與所有軸流風扇為 4 孔）。尺寸來自公開圖面與實測樣品，不同廠商可能略有差異，列印前請先測量你的風扇。
+
+由於本體是實心的，將它切換為 {{ui:inspector.hole}} 並透過 {{ui:editor.tool.group}} 與零件結合，就能切出整齊的風扇容納槽。{{ui:fan.clearance}} 會在機身與風口四周加上間隙——列印件通常取 0.2 到 0.5 mm——螺絲孔的孔徑與位置則維持不變。設定 {{ui:fan.inletReach}} 可讓進風口向上穿過壁面，{{ui:fan.outletReach}} 可讓離心風扇的前出風口向前延伸或軸流風扇的出風口向下穿透，{{ui:fan.screwReach}} 則讓螺絲孔往上下兩面延伸——各項皆略大於壁厚即可。設為 0 時它們只會繪製在風扇表面。任何變更都會在原位重新建立風扇。
 
 ## 沉頭孔與錐形沉頭孔
 
@@ -605,4 +629,4 @@ A 端平放於列印平台底部，B 端為彎頭出口或直管頂部，C 端�
 
 {{ui:shelfConnector.type.corner3d}}在箱體角部連接三塊板材，例如{{ui:shelfConnector.arm.bottom}}、{{ui:shelfConnector.arm.side}}與{{ui:shelfConnector.arm.back}}。角節點與三條邊皆為實心，僅保留三個板材槽口；每塊板兩面夾緊，沿箱邊留出一個壁厚的間隙。預設開啟 {{ui:prop.shelfConnectorStandOnCorner}} 時，連接件立在實心角上切出的寬大平底腳上，所有板面呈 54.7°，無需支撐即可列印；底腳穩固貼合列印平台（僅壁厚很薄或臂很長時才需加 Brim）。關閉後則沿軸向平放且不切底腳。{{ui:prop.shelfConnectorCorner}} 控制外角形狀（{{ui:shelfConnector.corner.none}}、{{ui:shelfConnector.brace.straight}} 或 {{ui:shelfConnector.brace.rounded}}），{{ui:prop.shelfConnectorFaceScrews}} 為每塊板在外板與內板上各開一個外側沉頭孔。
 
-平面類型中，{{ui:prop.shelfConnectorBaseScrews}} 經底面鎖入板端面，{{ui:prop.shelfConnectorSideScrews}} 經兩側壁鎖入板面；在密底板或合板中，側壁螺絲比端面螺絲牢固得多。將 {{ui:prop.shelfConnectorScrewHead}} 設為與 {{ui:prop.shelfConnectorScrewHole}} 相等可建立直孔，空間不足的螺絲會自動省略並提示最小尺寸。支援邊緣處理與 STEP 匯出的精確 CAD 實體。
+平面類型中，{{ui:prop.shelfConnectorBaseScrews}} 經底面鎖入板端面，{{ui:prop.shelfConnectorSideScrews}} 經兩側壁鎖入板面；在密底板或合板中，側壁螺絲比端面螺絲牢固得多。將 {{ui:prop.shelfConnectorScrewHead}} 設為與 {{ui:prop.shelfConnectorScrewHole}} 相等可建立直孔，空間不足的螺絲會自動省略並提示最小尺寸。支援邊緣處理與 STEP 匯出的精確 CAD 實體。開啟{{ui:prop.shelfConnectorCountersinkInside}}後，螺絲頭在槽內齊平，可在插入板材之前先把連接件固定好。

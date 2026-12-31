@@ -96,7 +96,7 @@ Ayrıntılar: [Uygulama olarak yükleme](chapter:offline-and-install#installing-
 
 ### layerling internet olmadan çalışır mı?
 
-Evet, ilk ziyaretten sonra ağ olmadan başlar; en iyisi uygulama olarak yüklemektir — çevrimdışı kopya arka planda saklandıktan sonra CAD çekirdeği de bilgisayarınızda tutulur. Yalnızca Japonca ve Çince karakter kümeleri ile kılavuzun görselleri gerektiğinde indirilir.
+Evet, ilk ziyaretten sonra ağ olmadan başlar; en iyisi uygulama olarak yüklemektir — çevrimdışı kopya arka planda saklandıktan sonra CAD çekirdeği de bilgisayarınızda tutulur. Yalnızca Japonca ve Çince karakter kümeleri ile kılavuzun görselleri gerektiğinde indirilir. Arayüz dillerinden çevrimdışı kopyada İngilizce ve burada kullandıklarınız bulunur; başka bir dili bağlıyken bir kez seçin, o da çevrimdışı çalışır.
 
 Ayrıntılar: [Uygulama olarak yükleme](chapter:offline-and-install#installing-as-an-app)
 
@@ -390,17 +390,35 @@ Yeniden boyutlandırılan bir grup, sanki lastik üzerine çizilmiş gibi içind
 
 Daha fazla bilgi: [Grubu yeniden boyutlandırma: delikleri ve küçük parçaları koruma](chapter:solids-and-holes#resizing-a-group-keeping-holes-and-small-parts)
 
+### Kırlangıç kuyruğunu deliğe çevirdiğimde neden büyüyor?
+
+Diğer yarısı içine kayabilsin diye: {{ui:shape.dovetail}} delik olduğunda her kenarda {{ui:prop.dovetailClearance}} değeri kadar büyür; bu değer başlangıçta 0,2 mm'dir. Gösterilen genişlik ve uzunluk katı gövdeninki olarak kalır. {{ui:shape.profileBar}} için de aynısı geçerlidir. Yalnızca bir yamuk istiyorsanız {{ui:prop.dovetailClearance}} değerini 0 yapın; delik katı gövdeyle tam aynı boyutta olur. Parça bir gruptaysa grubu {{ui:group.edit}} ile açın ve değiştirmek için parçayı seçin.
+
+Daha fazla bilgi: [Kırlangıç kuyruğu](chapter:threads-and-mechanics#k-rlang-c-kuyrugu)
+
 ### Bir grubu büyüttüğümde dişim neden aynı boyutta kalıyor?
 
 Bir plakadaki ya da etrafında yuvarlak bir duvar olmayan diş, vidanın uymaya devam etmesi için boyutunu korur. Kavanoz ya da kapak gibi yuvarlak bir gövdenin duvarındaki diş ise, grubu eksene dik iki yönde eşit büyüttüğünüzde gövdeyle birlikte çap olarak büyür. Adımı aynı kalır. İki yarıyı (kavanoz ve kapak) aynı şekilde boyutlandırın, böylece birbirine uymaya devam eder. Çapı kendiniz belirlemek isterseniz grubu açın veya grubu çözün, dişi seçin ve çapı yazın.
 
 Daha fazla bilgi: [Grubu yeniden boyutlandırma: delikleri ve küçük parçaları koruma](chapter:solids-and-holes#resizing-a-group-keeping-holes-and-small-parts)
 
+### Diş açılmış deliğim neden yazdığım ölçüden küçük çıkıyor?
+
+Görünümde diş açılmış deliğin üzerinde gösterilen genişlik, ağızdaki pahı da içerir ve pah dişin kendisinden daha geniştir. Oraya 97,5 mm yazarsanız adımı 2 mm olan bir diş yaklaşık 95,3 mm çıkar, adım da biraz değişir. Bunun yerine ölçüyü özellikler panelindeki {{ui:prop.diameter}} alanına, hem delik hem de ona uyan cıvata için yazın ve ikisine de {{ui:prop.pitch}} alanında aynı değeri verin. {{ui:prop.clearance}} değeri o zaman deliğe eklenir ve onu genişletir, asla daraltmaz. Diş uçları arasından ölçüldüğünde her diş açılmış delik kendi çapından dardır.
+
+Daha fazla bilgi: [3B baskı için vida dişleri](chapter:threads-and-mechanics#threads-for-3d-printing)
+
 ### Bir kenarını çektiğimde silindirim neden yuvarlak kalıyor?
 
 Bir silindirin tek bir çapı vardır; bu nedenle {{ui:inspector.keepProportions}} açık veya kapalı olsun, her tutamaç iki tarafı birlikte değiştirir. Oval bir şekil için silindiri seçin ve özelliklerinde {{ui:inspector.makeEllipse}} düğmesine tıklayın: aynı gövde olan bir {{ui:shape.ellipse}} şekline dönüşür ve uzunluğu ile genişliğini tek tek ayarlayabilirsiniz. Pahlı, yuvarlatmalı veya duvarlı, sarılmış, dilimlenmiş ya da gruplanmış bir silindir veya zaten bir ağa dönüştürülmüş bir silindir bu şekilde değiştirilemez; bunlar için baştan {{ui:shape.ellipse}} kullanın.
 
 Daha fazla bilgi: [Şeklin ayarları](chapter:shapes#the-shape-s-settings)
+
+### Fare tekerleğini çevirdiğimde parçamın boyutu değişiyor. Bunu nasıl önlerim?
+
+Bir sayı alanına tıkladıktan sonra, imleç alanın üzerinde olduğu sürece fare tekerleği sayıyı değiştirir; [[Ctrl]] ile küçük adımlarla. Yazdıktan sonra boş bir yere tıklayın, alan artık tepki vermez. Boyutu kalıcı olarak korumak için parçayı seçin ve ayarların üstündeki kalkana ({{ui:contextMenu.lockShape}}) tıklayın ya da [[Ctrl]]+[[Shift]]+[[L]] tuşlarına basın: parça yine taşınabilir, döndürülebilir ve gruplanabilir, ama boyutunu korur. Aynı tıklama veya kısayol kilidi açar.
+
+Daha fazla bilgi: [Seçme](chapter:select-and-arrange#selecting)
 
 ### Gruplama neden başarısız oluyor veya sonuçta neden boşluklar var?
 
@@ -558,6 +576,12 @@ Yazıyı, gömülmesini istediğiniz derinlik kadar parçanın içine girecek ve
 
 Ayrıntılar: [Bir gövdeyi diğerinden kesip çıkarma](chapter:solids-and-holes#cutting-one-body-out-of-another)
 
+### Tüm şekillerin ve ayarlarının bir listesi var mı?
+
+Evet. [Şekil kataloğu (PDF)](https://layerling.com/downloads/layerling-shapes-tr.pdf) kitaplıktaki her şekli tüm ayarlarıyla listeler: başlangıç değeri, aralığı ve ne yaptığı. Her sürümde yeniden oluşturulur.
+
+Daha fazla bilgi: [Tüm şekillere bir bakış](chapter:shapes#tuem-sekillere-bir-bak-s)
+
 ### Bir logoyu bir parçanın içine belirli bir derinliğe kadar nasıl gömerim?
 
 Logoyu — örneğin bir eskizi veya içe aktarılmış bir SVG'yi — içine gireceği yüzeyin önüne, örneğin bir kapağın üstüne yerleştirin; ikisinin birbirine dokunması gerekmez. Önce logoyu, sonra parçayı seçin ve {{ui:editor.tool.punch}} aracına tıklayın. {{ui:punch.depthLimit}} seçeneğini seçin, {{ui:punch.depth}} değerini örneğin 1 mm olarak ayarlayın ve {{ui:punch.apply}} düğmesine tıklayın: parçada logo biçiminde düz tabanlı bir cep oluşur. Logo yerinde kalır; artık ihtiyacınız yoksa silin veya gizleyin. Cebin içine ikinci bir renkte parça oturacaksa, yerine sığması için bir {{ui:punch.clearance}} ayarlayın.
@@ -595,6 +619,12 @@ Daha fazla bilgi: [Dışa aktarma](chapter:files-and-saving#exporting)
 layerling'in 3MF dosyası kendi plakalarını taşımaz: Bambu Studio ve OrcaSlicer bir 3MF'teki plakaları yalnızca proje ayarlarıyla birlikte okur, bu ayarlar da kendi yazıcı, filament ve işlem profillerinizin yerine geçeceği için dışa aktarma bunları dosyaya koymaz. Dosyayı açtıktan sonra dilimleyicide **Arrange** (A) tuşuna basın: tablanın çoğunu kaplayan parçalar plaka başına bir tane yerleşir. Ya da dışa aktarırken {{ui:export.plates}} altında {{ui:export.platesEach}} seçeneğini seçin: tabla başına bir 3MF içeren bir ZIP ya da {{ui:export.saveToShared}} ile sunucu klasöründe ayrı dosyalar alırsınız.
 
 Daha fazla bilgi: [Dışa aktarma](chapter:files-and-saving#exporting)
+
+### Yazıcımın tablasından daha büyük bir şey tasarlayabilir miyim?
+
+Evet: {{ui:workspace.title}} penceresinde, {{ui:workspace.workplane}} bölümündeki {{ui:workspace.size}} listesi 2000 × 2000 mm'ye kadar çıkar; {{ui:workspace.width}} ve {{ui:workspace.length}} alanlarına ise en fazla 5000 mm yazabilirsiniz. Yazdırmak için önce başlangıç sayfasında tasarımın menüsündeki {{ui:dashboard.openCopy}} ile bir kopya oluşturun, çünkü sonraki adımlar parçaları birbirinden ayırır. Kopyada aynı yerdeki {{ui:workspace.printer}} listesinden yazıcınızı seçin: her baskı tablası o zaman yazıcınızın tablası kadar olur. Çok büyük bir parçayı seçip {{ui:editor.tool.split}} aracındaki {{ui:split.modeFit}} seçeneğiyle bölün. Ardından hiçbir şey seçili değilken {{ui:editor.tool.buildPlates}} düğmesine, sonra çubuktaki {{ui:plates.arrange}} düğmesine tıklayın; bir tablaya sığmayan olduğu yerde kalır, [[D]] ise havada duran seçili parçaları aşağı indirir.
+
+Daha fazla bilgi: [Baskı tablaları](chapter:view-and-workplane#bask-tablalar)
 
 ### Renklerim dilimleyiciye nasıl aktarılır?
 
@@ -651,7 +681,7 @@ Daha fazla bilgi: [Açık bir gövde için kapak](chapter:edges-and-hollowing#ac
 
 ### Kapak menteşeleri ve mandalları: hangisini seçmeliyim?
 
-{{ui:lid.hingeStyle}} altındaki menteşelerde {{ui:lid.hingeStyle.outside}} en geniş açılır ve pimsiz {{ui:lid.hingeSnap}} klipsleri ile bölünmüş kapakları destekler, {{ui:lid.hingeStyle.flush}} mafsalları duvara gömer (yaklaşık 140° açılır) ve {{ui:lid.hingeStyle.pivot}} gömme kapağı yan pimler üzerinde döndürür (yaklaşık 95°). {{ui:lid.latchStyle}} altındaki mandallarda {{ui:lid.latchStyle.draw}} en sıkı çeker ({{ui:lid.gasket}} ile en iyisidir), {{ui:lid.latchStyle.snap}} ayrı parça olmadan doğrudan kapakta basılır ve klips mandallar da {{ui:lid.latchInPlace}} ile yerinde basılabilir. PLA ile basıyor ve kutuyu sık açıyorsanız plastiği esnetmeyen {{ui:lid.latchStyle.turn}}, {{ui:lid.latchStyle.bolt}}, {{ui:lid.latchStyle.slider}} veya {{ui:lid.latchStyle.hook}} seçin.
+{{ui:lid.hingeStyle}} altındaki menteşelerde {{ui:lid.hingeStyle.outside}} en geniş açılır ve pimsiz {{ui:lid.hingeSnap}} klipsleri ile bölünmüş kapakları destekler, {{ui:lid.hingeStyle.flush}} mafsalları duvara gömer (yaklaşık 140° açılır) ve {{ui:lid.hingeStyle.pivot}} gömme kapağı yan pimler üzerinde döndürür (yaklaşık 95°). Küçük bir kutuda {{ui:lid.hingeDots}}, kırılabilecek bir pim gerektirmez: iki çıkıntı kapağa tık diye oturur. {{ui:lid.latchStyle}} altındaki mandallarda {{ui:lid.latchStyle.draw}} en sıkı çeker ({{ui:lid.gasket}} ile en iyisidir), {{ui:lid.latchStyle.snap}} ayrı parça olmadan doğrudan kapakta basılır ve klips mandallar da {{ui:lid.latchInPlace}} ile yerinde basılabilir. PLA ile basıyor ve kutuyu sık açıyorsanız plastiği esnetmeyen {{ui:lid.latchStyle.turn}}, {{ui:lid.latchStyle.bolt}}, {{ui:lid.latchStyle.slider}} veya {{ui:lid.latchStyle.hook}} seçin.
 
 Ayrıntılar: [Açık bir gövde için kapak](chapter:edges-and-hollowing#ac-k-bir-goevde-icin-kapak)
 

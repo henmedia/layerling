@@ -1082,6 +1082,7 @@ function rawGeometryForShape(shape: WorkplaneShape): THREE.BufferGeometry | null
         boreForm: shape.boreForm,
         boreFlat: shape.boreFlat,
         boreTeeth: shape.boreTeeth,
+        boreKeyWidth: shape.boreKeyWidth,
         boreClearance: shape.boreClearance,
         boreRotation: shape.boreRotation,
         gearType: shape.gearType,

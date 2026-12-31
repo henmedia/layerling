@@ -1284,10 +1284,10 @@ describe("palette icons of the Nordic Hook and the tools beside the shapes", () 
       elevation: 28,
       build: () => rail,
     });
-    const peg = createSkadisGeometry({ width: 20, height: 4.8, depth: 20, skadisPart: "railPeg" });
+    const peg = createSkadisGeometry({ width: 20, height: 3.95, depth: 20, skadisPart: "railPeg" });
     render({
       name: "apps/web/public/assets/editor/shape-icons-gray/skadisRailPeg.png",
-      height: 4.8,
+      height: 3.95,
       lay: false,
       azimuth: 35,
       elevation: 40,

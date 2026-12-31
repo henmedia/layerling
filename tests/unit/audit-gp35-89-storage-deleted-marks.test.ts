@@ -4,6 +4,9 @@ import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { DELETED_DESIGN_PREFIX, isDesignMarkedDeleted, readDeletedDesignMarks } from "@/lib/designListStorage";
 
+// The work itself takes a few seconds, and longer beside other tests.
+vi.setConfig({ testTimeout: 30_000, hookTimeout: 30_000 });
+
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
 const KEY = "layerling.projects";

@@ -94,6 +94,23 @@ function joinedBytes(parts: Uint8Array[]) {
   return joined;
 }
 
+/**
+ * A large file goes to its worker in pieces of this size (Discussion #3224). The worker deflates off the page, but
+ * fflate takes the CRC-32 of each piece on it, at every save for the files that change: tens of MB of project.json
+ * with a long history, in one stretch, held a click back for seconds. Between two pieces the page gets its turn.
+ */
+export const PROJECT_ZIP_PIECE_BYTES = 1024 * 1024;
+
+/** One turn of the page's event loop. A MessageChannel, because timers are held back in a window out of view. */
+const nextTurn = () => new Promise<void>((resolve) => {
+  const channel = new MessageChannel();
+  channel.port1.onmessage = () => {
+    channel.port1.close();
+    resolve();
+  };
+  channel.port2.postMessage(null);
+});
+
 // fflate.zip starts one worker per large entry. Bound jobs during project saves,
 // including the automatic save performed before an imported project opens.
 /**
@@ -196,6 +213,21 @@ export function boundedProjectZip(
       breather.port1.onmessage = resume;
       breather.port2.postMessage(null);
     }
+    // Hands a large file to its worker piece by piece; each piece is a copy, which the worker takes over.
+    async function pushInPieces(stream: AsyncZipDeflate, bytes: Uint8Array, armWorkerTimer: () => void) {
+      try {
+        for (let offset = 0; offset < bytes.byteLength; offset += PROJECT_ZIP_PIECE_BYTES) {
+          if (offset > 0 && !windowIsHidden()) await nextTurn();
+          if (settled) return;
+          // The time the page stood still between two pieces is not the worker's: it gets its full time from here.
+          armWorkerTimer();
+          const end = Math.min(bytes.byteLength, offset + PROJECT_ZIP_PIECE_BYTES);
+          stream.push(bytes.slice(offset, end), end === bytes.byteLength);
+        }
+      } catch (error) {
+        fail(error);
+      }
+    }
     function pump() {
       if (settled || ending || resting) return;
       try {
@@ -280,6 +312,8 @@ export function boundedProjectZip(
             const started = now();
             stream.push(isLazyZipFile(file) ? sizedLazyBytes(name, file) : file, true);
             held += now() - started;
+          } else if (asyncStream && size > PROJECT_ZIP_PIECE_BYTES) {
+            void pushInPieces(asyncStream, isLazyZipFile(file) ? sizedLazyBytes(name, file) : file, armWorkerTimer);
           } else if (isLazyZipFile(file)) {
             const bytes = sizedLazyBytes(name, file);
             // Made for this archive, so the worker may take the buffer: no copy as below.

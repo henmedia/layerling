@@ -23,10 +23,12 @@ import type { WorkplaneShape } from "@/types/layerling";
 const STRETCH_TOLERANCE = 1e-6;
 
 /**
- * Relative tolerance for treating a round body's cross-section or its resize across the axis as equal
- * in both directions (0.1% absorbs rounded size-field entries while rejecting any oval stretch).
+ * Relative tolerance for treating a round body's resize across the axis as equal in both directions,
+ * the same 1% as `isRoundCrossSection`. A group with a thread standing out of it is not exactly square
+ * (the helix reaches 25.78 by 25.83 mm), so the same size typed into width and depth stretches the body
+ * inside by about 0.2% more one way than the other; an oval stretch is far past 1%.
  */
-const UNIFORM_CROSS_SECTION_TOLERANCE = 1e-3;
+const UNIFORM_CROSS_SECTION_TOLERANCE = 1e-2;
 
 /**
  * Maximum angle deviation (in cos(angle) from 1) for two parts to count as sharing an axis (~0.8 deg),
@@ -119,7 +121,7 @@ function companionFromPart(before: WorkplaneShape, after: WorkplaneShape | undef
   if (w0 <= STRETCH_TOLERANCE || d0 <= STRETCH_TOLERANCE) return null;
   const sx = w1 / w0;
   const sz = d1 / d0;
-  if (Math.abs(sx - sz) > UNIFORM_CROSS_SECTION_TOLERANCE * Math.max(1, sx, sz)) return null;
+  if (Math.abs(sx - sz) > UNIFORM_CROSS_SECTION_TOLERANCE * Math.max(sx, sz)) return null;
   const scale = (sx + sz) / 2;
   if (Math.abs(scale - 1) <= STRETCH_TOLERANCE) return null;
 
@@ -244,21 +246,27 @@ function uniformCrossSectionScale(
   const s3 = scaleAlong((uAxis.x - vAxis.x) * INV_SQRT2, (uAxis.y - vAxis.y) * INV_SQRT2, (uAxis.z - vAxis.z) * INV_SQRT2);
   const sMin = Math.min(s0, s1, s2, s3);
   const sMax = Math.max(s0, s1, s2, s3);
-  if (sMax - sMin > UNIFORM_CROSS_SECTION_TOLERANCE * Math.max(1, sMax)) return null;
+  if (sMax - sMin > UNIFORM_CROSS_SECTION_TOLERANCE * sMax) return null;
   const scale = (s0 + s1 + s2 + s3) / 4;
   return Math.abs(scale - 1) > STRETCH_TOLERANCE ? scale : null;
 }
 
-/** Least-squares circle center distance from the origin for 12 sector centroids (Kåsa fit). */
-function circleCenterOffset(uArr: Float64Array, vArr: Float64Array): number {
+/**
+ * Checks whether 12 sector centroids lie on a coaxial circle (or linear cone r(t) = r0 + k*t):
+ * Kåsa center within `maxCenterOffset` of the thread axis and detrended radius spread within 1 %.
+ */
+function isRoundWallSectors(uArr: Float64Array, vArr: Float64Array, tArr: Float64Array, maxCenterOffset: number): boolean {
   let meanU = 0;
   let meanV = 0;
+  let meanT = 0;
   for (let i = 0; i < MESH_WALL_SECTORS; i += 1) {
     meanU += uArr[i];
     meanV += vArr[i];
+    meanT += tArr[i];
   }
   meanU /= MESH_WALL_SECTORS;
   meanV /= MESH_WALL_SECTORS;
+  meanT /= MESH_WALL_SECTORS;
   let suu = 0;
   let svv = 0;
   let suv = 0;
@@ -275,10 +283,36 @@ function circleCenterOffset(uArr: Float64Array, vArr: Float64Array): number {
     svvv += dv * r2 * 0.5;
   }
   const det = suu * svv - suv * suv;
-  if (Math.abs(det) < 1e-12) return Number.POSITIVE_INFINITY;
+  if (Math.abs(det) < 1e-12) return false;
   const cx = meanU + (suuu * svv - svvv * suv) / det;
   const cz = meanV + (suu * svvv - suv * suuu) / det;
-  return Math.hypot(cx, cz);
+  if (Math.hypot(cx, cz) > maxCenterOffset) return false;
+
+  // Allow conical/drafted walls (radius linear in t) while rejecting oval cross-sections.
+  let meanR = 0;
+  const radii = new Float64Array(MESH_WALL_SECTORS);
+  for (let i = 0; i < MESH_WALL_SECTORS; i += 1) {
+    const r = Math.hypot(uArr[i] - cx, vArr[i] - cz);
+    radii[i] = r;
+    meanR += r;
+  }
+  meanR /= MESH_WALL_SECTORS;
+  let stt = 0;
+  let str = 0;
+  for (let i = 0; i < MESH_WALL_SECTORS; i += 1) {
+    const dt = tArr[i] - meanT;
+    stt += dt * dt;
+    str += dt * (radii[i] - meanR);
+  }
+  const slope = stt > 1e-9 ? str / stt : 0;
+  let minAdj = Number.POSITIVE_INFINITY;
+  let maxAdj = Number.NEGATIVE_INFINITY;
+  for (let i = 0; i < MESH_WALL_SECTORS; i += 1) {
+    const adj = radii[i] - slope * (tArr[i] - meanT);
+    if (adj < minAdj) minAdj = adj;
+    if (adj > maxAdj) maxAdj = adj;
+  }
+  return maxAdj - minAdj <= Math.max(0.05, UNIFORM_CROSS_SECTION_TOLERANCE * maxAdj);
 }
 
 /**
@@ -287,7 +321,11 @@ function circleCenterOffset(uArr: Float64Array, vArr: Float64Array): number {
  * angular sectors around the axis. Stops as soon as all 12 sectors of either an inward- or
  * outward-facing coaxial wall are covered.
  */
-function meshHasRoundWall(before: WorkplaneShape, frame: ThreadAxisFrame): boolean {
+function meshHasRoundWall(
+  before: WorkplaneShape,
+  frame: ThreadAxisFrame,
+  meshCache?: Map<WorkplaneShape, ReturnType<typeof meshForShape>>,
+): boolean {
   const sCenter = shapeCenter(before);
   const w = shapeWidth(before);
   const h = before.height;
@@ -318,8 +356,10 @@ function meshHasRoundWall(before: WorkplaneShape, frame: ThreadAxisFrame): boole
   let outMask = 0;
   const inU = new Float64Array(MESH_WALL_SECTORS);
   const inV = new Float64Array(MESH_WALL_SECTORS);
+  const inT = new Float64Array(MESH_WALL_SECTORS);
   const outU = new Float64Array(MESH_WALL_SECTORS);
   const outV = new Float64Array(MESH_WALL_SECTORS);
+  const outT = new Float64Array(MESH_WALL_SECTORS);
 
   const checkFace = (
     au: number, av: number, at: number,
@@ -328,6 +368,7 @@ function meshHasRoundWall(before: WorkplaneShape, frame: ThreadAxisFrame): boole
   ): boolean => {
     const mu = (au + bu + cu) / 3;
     const mv = (av + bv + cv) / 3;
+    const mt = (at + bt + ct) / 3;
     const mr2 = mu * mu + mv * mv;
     if (mr2 < minR2 || mr2 > maxR2) return false;
     const e1u = bu - au;
@@ -354,13 +395,15 @@ function meshHasRoundWall(before: WorkplaneShape, frame: ThreadAxisFrame): boole
         outMask |= bit;
         outU[sector] = mu;
         outV[sector] = mv;
-        if (outMask === ALL_MESH_SECTORS && circleCenterOffset(outU, outV) <= maxCenterOffset) return true;
+        outT[sector] = mt;
+        if (outMask === ALL_MESH_SECTORS && isRoundWallSectors(outU, outV, outT, maxCenterOffset)) return true;
       }
     } else if ((inMask & bit) === 0) {
       inMask |= bit;
       inU[sector] = mu;
       inV[sector] = mv;
-      if (inMask === ALL_MESH_SECTORS && circleCenterOffset(inU, inV) <= maxCenterOffset) return true;
+      inT[sector] = mt;
+      if (inMask === ALL_MESH_SECTORS && isRoundWallSectors(inU, inV, inT, maxCenterOffset)) return true;
     }
     return false;
   };
@@ -448,7 +491,11 @@ function meshHasRoundWall(before: WorkplaneShape, frame: ThreadAxisFrame): boole
   }
 
   // Fallback for procedural shapes without an importedMesh (e.g. torus, polygon, shaped cylinder).
-  const mesh = meshForShape(before);
+  let mesh = meshCache?.get(before);
+  if (!mesh) {
+    mesh = meshForShape(before);
+    meshCache?.set(before, mesh);
+  }
   const verts = mesh.vertices;
   const faces = mesh.faces;
   const cx = frame.center.x, cy = frame.center.y, cz = frame.center.z;
@@ -502,6 +549,7 @@ function matchingMeshCompanionScale(
   before: WorkplaneShape,
   after: WorkplaneShape | undefined,
   toThreadFrame?: THREE.Matrix4,
+  meshCache?: Map<WorkplaneShape, ReturnType<typeof meshForShape>>,
 ): number | null {
   if (!after || before.hidden || before.kind === "thread" || shapeHasShapeDeform(before)) return null;
   const invFrame = toThreadFrame ? toThreadFrame.clone().invert() : undefined;
@@ -523,13 +571,13 @@ function matchingMeshCompanionScale(
         if (exactScale !== null) return exactScale;
         continue;
       }
-      const nestedScale = matchingMeshCompanionScale(thread, childBefore, childAfter, toThreadFrame);
+      const nestedScale = matchingMeshCompanionScale(thread, childBefore, childAfter, toThreadFrame, meshCache);
       if (nestedScale !== null) return nestedScale;
     }
     return null;
   }
 
-  return meshHasRoundWall(before, frame) ? scale : null;
+  return meshHasRoundWall(before, frame, meshCache) ? scale : null;
 }
 
 /**
@@ -586,10 +634,14 @@ function matchingExactCompanionScale(
   return null;
 }
 
-function matchingCompanionScale(thread: WorkplaneShape, companion: ThreadCompanion): number | null {
+function matchingCompanionScale(
+  thread: WorkplaneShape,
+  companion: ThreadCompanion,
+  meshCache?: Map<WorkplaneShape, ReturnType<typeof meshForShape>>,
+): number | null {
   return companion.kind === "exact"
     ? matchingExactCompanionScale(thread, companion)
-    : matchingMeshCompanionScale(thread, companion.before, companion.after, companion.toThreadFrame);
+    : matchingMeshCompanionScale(thread, companion.before, companion.after, companion.toThreadFrame, meshCache);
 }
 
 function transformExactCompanion(
@@ -698,13 +750,14 @@ export function threadPartsForGroupResize(
   const hasThread = children.some((child) => child.kind === "thread");
   if (!hasThread) return restored.map((part, index) => threadAsChosen(part, children[index]));
   const companions = collectCompanions(children, restored, outerCompanions);
+  const meshCache = new Map<WorkplaneShape, ReturnType<typeof meshForShape>>();
   return restored.map((part, index) => {
     const original = children[index];
     if (part.kind !== "thread" || original?.kind !== "thread") return part;
     let matchedScale: number | null = null;
     for (const companion of companions) {
       if (companion.sourceIndex === index) continue;
-      matchedScale = matchingCompanionScale(original, companion);
+      matchedScale = matchingCompanionScale(original, companion, meshCache);
       if (matchedScale !== null) break;
     }
     const base = threadAsChosen(part, original);

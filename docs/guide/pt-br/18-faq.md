@@ -96,7 +96,7 @@ Saiba mais: [Instalando como app](chapter:offline-and-install#instalando-como-ap
 
 ### O layerling funciona sem internet?
 
-Sim, depois da primeira visita ele abre sem rede, de preferência instalado como app — assim que a cópia offline é guardada em segundo plano, o núcleo CAD também fica no seu computador. Só os conjuntos de caracteres japoneses e chineses e as imagens do guia são baixados quando necessários.
+Sim, depois da primeira visita ele abre sem rede, de preferência instalado como app — assim que a cópia offline é guardada em segundo plano, o núcleo CAD também fica no seu computador. Só os conjuntos de caracteres japoneses e chineses e as imagens do guia são baixados quando necessários. Dos idiomas da interface, a cópia offline contém o inglês e os que você usa aqui; escolha outro uma vez enquanto estiver conectado, e ele também funciona offline.
 
 Saiba mais: [Instalando como app](chapter:offline-and-install#instalando-como-app)
 
@@ -390,17 +390,35 @@ Um grupo redimensionado estica tudo o que está dentro dele, como se estivesse d
 
 Saiba mais: [Redimensionando um grupo de união: mantendo furos e peças pequenas](chapter:solids-and-holes#redimensionando-um-grupo-de-uniao-mantendo-furos-e-pecas-pequenas)
 
+### Por que o meu rabo de andorinha fica maior quando o transformo em buraco?
+
+Para que a outra metade deslize para dentro: como buraco, um {{ui:shape.dovetail}} cresce de cada lado o valor de {{ui:prop.dovetailClearance}}, 0,2 mm no início. A largura e o comprimento mostrados continuam sendo os do sólido. O mesmo vale para a forma {{ui:shape.profileBar}}. Se você só quer um trapézio, coloque {{ui:prop.dovetailClearance}} em 0, e o buraco fica exatamente do tamanho do sólido. Se a peça estiver em um grupo, abra-o com {{ui:group.edit}} e selecione a peça para alterá-la.
+
+Saiba mais: [Rabo de andorinha](chapter:threads-and-mechanics#rabo-de-andorinha)
+
 ### Por que minha rosca continua do mesmo tamanho quando aumento um grupo?
 
 Uma rosca em uma placa ou sem uma parede redonda ao redor mantém o tamanho para que o parafuso continue servindo. Uma rosca na parede de um corpo redondo, como um pote ou uma tampa, cresce em diâmetro com ele quando você aumenta o grupo igualmente nas duas direções transversais ao eixo. O passo continua o mesmo. Redimensione as duas metades (pote e tampa) da mesma forma para que continuem encaixando. Para definir o diâmetro por conta própria, abra o grupo ou desagrupe, selecione a rosca e digite o diâmetro.
 
 Saiba mais: [Redimensionando um grupo de união: mantendo furos e peças pequenas](chapter:solids-and-holes#redimensionando-um-grupo-de-uniao-mantendo-furos-e-pecas-pequenas)
 
+### Por que meu furo roscado mede menos do que o tamanho que digitei?
+
+A largura mostrada na vista em um furo roscado inclui o chanfro da boca, que é mais largo que a própria rosca. Se você digitar 97,5 mm ali, uma rosca com passo de 2 mm fica com cerca de 95,3 mm, e o passo também muda um pouco. Em vez disso, digite a medida em {{ui:prop.diameter}} no painel de propriedades, para o furo e para o parafuso correspondente, e dê aos dois o mesmo valor em {{ui:prop.pitch}}. O valor de {{ui:prop.clearance}} é então somado ao furo e o deixa mais largo, nunca mais estreito. Medido entre as pontas da rosca, todo furo roscado é mais estreito que o seu diâmetro.
+
+Saiba mais: [Roscas para impressão 3D](chapter:threads-and-mechanics#roscas-para-impressao-3d)
+
 ### Por que meu cilindro continua redondo quando puxo um lado?
 
 Um cilindro tem um só diâmetro, então cada alça muda os dois lados juntos, com {{ui:inspector.keepProportions}} ligado ou não. Para um oval, selecione o cilindro e clique em {{ui:inspector.makeEllipse}} nas propriedades dele: ele vira uma {{ui:shape.ellipse}}, o mesmo corpo, cujo comprimento e largura você ajusta separadamente. Um cilindro com chanfro, arredondamento ou parede, envolvido, fatiado ou agrupado, ou já transformado em malha, não pode ser mudado assim; nesses casos, use a {{ui:shape.ellipse}} desde o início.
 
 Saiba mais: [As configurações da forma](chapter:shapes#the-shape-s-settings)
+
+### O tamanho da minha peça muda quando giro a roda do mouse. Como evito isso?
+
+Depois que você clica em um campo numérico, a roda do mouse muda o número enquanto o ponteiro estiver sobre o campo, com [[Ctrl]] em passos pequenos. Clique em um espaço vazio depois de digitar, e o campo não reage mais. Para proteger o tamanho de forma permanente, selecione a peça e clique no escudo no topo das configurações ({{ui:contextMenu.lockShape}}) ou pressione [[Ctrl]]+[[Shift]]+[[L]]: a peça ainda pode ser movida, girada e agrupada, mas mantém o tamanho. O mesmo clique ou atalho a desbloqueia.
+
+Saiba mais: [Selecionando](chapter:select-and-arrange#selecting)
 
 ### Por que o agrupamento falha, ou por que o resultado tem frestas?
 
@@ -558,6 +576,12 @@ Posicione o texto de modo que ele entre na peça tão fundo quanto você quer em
 
 Saiba mais: [Recortando um sólido de outro](chapter:solids-and-holes#cutting-one-body-out-of-another)
 
+### Existe uma lista de todas as formas e seus ajustes?
+
+Sim. O [catálogo de formas (PDF)](https://layerling.com/downloads/layerling-shapes-pt-br.pdf) lista cada forma da biblioteca com todos os ajustes: o valor inicial, até onde vai e o que faz. Ele é gerado de novo a cada versão.
+
+Saiba mais: [Todas as formas em resumo](chapter:shapes#todas-as-formas-em-resumo)
+
 ### Como rebaixar um logotipo em uma peça até uma profundidade definida?
 
 Posicione o logotipo, por exemplo um esboço ou um SVG importado, na frente da face onde ele deve entrar, acima de uma tampa por exemplo; os dois não precisam se tocar. Selecione primeiro o logotipo, depois a peça e clique em {{ui:editor.tool.punch}}. Escolha {{ui:punch.depthLimit}}, defina {{ui:punch.depth}}, por exemplo 1 mm, e clique em {{ui:punch.apply}}: a peça ganha uma cavidade de fundo plano no formato do logotipo. O logotipo fica onde está; apague ou oculte se não precisar mais dele. Se uma peça em uma segunda cor for encaixada na cavidade, defina uma {{ui:punch.clearance}} para que ela entre.
@@ -595,6 +619,12 @@ Saiba mais: [Exportando](chapter:files-and-saving#exporting)
 O 3MF do layerling não traz mesas próprias: o Bambu Studio e o OrcaSlicer só leem as mesas de um 3MF junto com as configurações do projeto, e elas substituiriam seus próprios perfis de impressora, filamento e processo, por isso a exportação as deixa de fora. Depois de abrir o arquivo, aperte **Arrange** (A) no fatiador: as peças que ocupam quase toda a mesa vão uma por mesa. Ou escolha {{ui:export.platesEach}} em {{ui:export.plates}} na exportação: você recebe um ZIP com um 3MF por mesa, ou com {{ui:export.saveToShared}} os arquivos separados na pasta do servidor.
 
 Saiba mais: [Exportando](chapter:files-and-saving#exporting)
+
+### Posso projetar algo maior que a mesa da minha impressora?
+
+Sim: em {{ui:workspace.title}}, em {{ui:workspace.workplane}}, a lista {{ui:workspace.size}} vai até 2000 × 2000 mm, e em {{ui:workspace.width}} e {{ui:workspace.length}} você pode digitar até 5000 mm. Para imprimir, faça primeiro uma cópia com {{ui:dashboard.openCopy}} no menu do projeto na página inicial, porque os próximos passos afastam as peças umas das outras. Na cópia, escolha a sua impressora no mesmo lugar, em {{ui:workspace.printer}}: cada mesa de impressão passa a ter o tamanho da mesa dela. Selecione uma peça grande demais e corte-a com {{ui:split.modeFit}} em {{ui:editor.tool.split}}. Depois, sem nada selecionado, clique em {{ui:editor.tool.buildPlates}} e, na barra, em {{ui:plates.arrange}}; o que não cabe em uma mesa fica onde está, e [[D]] baixa as peças selecionadas que ficaram no ar.
+
+Saiba mais: [Mesas de impressão](chapter:view-and-workplane#mesas-de-impressao)
 
 ### Como as minhas cores chegam ao fatiador?
 
@@ -651,7 +681,7 @@ Saiba mais: [Uma tampa para um corpo aberto](chapter:edges-and-hollowing#uma-tam
 
 ### Dobradiças e fechos de tampa: qual escolher?
 
-Nas dobradiças em {{ui:lid.hingeStyle}}, {{ui:lid.hingeStyle.outside}} abre mais e suporta clipes sem pino {{ui:lid.hingeSnap}} e tampas divididas, {{ui:lid.hingeStyle.flush}} esconde os elos na parede (abre cerca de 140°) e {{ui:lid.hingeStyle.pivot}} faz uma tampa embutida girar em pinos laterais (cerca de 95°). Nos fechos em {{ui:lid.latchStyle}}, {{ui:lid.latchStyle.draw}} aperta mais forte (ideal com {{ui:lid.gasket}}), {{ui:lid.latchStyle.snap}} imprime direto na tampa sem peças soltas e os clipes também imprimem no lugar com {{ui:lid.latchInPlace}}. Se você imprime em PLA e abre a caixa com frequência, escolha {{ui:lid.latchStyle.turn}}, {{ui:lid.latchStyle.bolt}}, {{ui:lid.latchStyle.slider}} ou {{ui:lid.latchStyle.hook}}, que travam sem flexionar plástico.
+Nas dobradiças em {{ui:lid.hingeStyle}}, {{ui:lid.hingeStyle.outside}} abre mais e suporta clipes sem pino {{ui:lid.hingeSnap}} e tampas divididas, {{ui:lid.hingeStyle.flush}} esconde os elos na parede (abre cerca de 140°) e {{ui:lid.hingeStyle.pivot}} faz uma tampa embutida girar em pinos laterais (cerca de 95°). Em uma caixa pequena, {{ui:lid.hingeDots}} dispensa um pino que possa quebrar: dois ressaltos encaixam na tampa. Nos fechos em {{ui:lid.latchStyle}}, {{ui:lid.latchStyle.draw}} aperta mais forte (ideal com {{ui:lid.gasket}}), {{ui:lid.latchStyle.snap}} imprime direto na tampa sem peças soltas e os clipes também imprimem no lugar com {{ui:lid.latchInPlace}}. Se você imprime em PLA e abre a caixa com frequência, escolha {{ui:lid.latchStyle.turn}}, {{ui:lid.latchStyle.bolt}}, {{ui:lid.latchStyle.slider}} ou {{ui:lid.latchStyle.hook}}, que travam sem flexionar plástico.
 
 Saiba mais: [Uma tampa para um corpo aberto](chapter:edges-and-hollowing#uma-tampa-para-um-corpo-aberto)
 

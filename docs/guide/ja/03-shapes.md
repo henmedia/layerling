@@ -26,12 +26,12 @@ layerling でのパーツ作りは、どれもシェイプから始まります�
 - **{{ui:library.section.holes}}：** ねじの頭用の{{ui:shape.counterbore}}と{{ui:shape.countersink}}、横向きの穴用の{{ui:shape.teardrop}}、USB・HDMI・DisplayPort・RJ45 コネクター用の{{ui:shape.port}}。{{ui:threadInsert.title}}と{{ui:magnetPocket.title}}は、選んだボディに直接穴を切り抜きます（デザインの中にドラッグして置くものではありません）。{{ui:shape.keyhole}} を使うと、部品を壁の釘やねじに掛けられます。
 - **{{ui:library.section.connections}}：** {{ui:shape.thread}}（全ねじ棒、ねじ、ナット、めねじ穴）、皿ねじの下に敷く{{ui:shape.washer}} (ISO 7089), {{ui:shape.finishingWasher}}、{{ui:shape.turningKnob}}（市販のボルト・ナット・インサート・シャフト用のスター／ウイング／ポインター／フルート型）、組み立てたまま一度に印刷できる{{ui:shape.hinge}}、{{ui:shape.foldingHandle}}（平らに折りたためる持ち手で、そのまま印刷できます）、{{ui:shape.dovetail}}、{{ui:shape.pipeClamp}}。くわしくは[ねじ、歯車、その他の部品](chapter:threads-and-mechanics)を見てください。
 - **{{ui:library.section.enclosure}}：** ヒートセットインサートやタッピンねじ用の{{ui:shape.screwBoss}}、受け側とセットの{{ui:shape.snapFit}}、{{ui:shape.latch}}、{{ui:shape.rib}}や三角リブ。くわしくは[ねじ、歯車、その他の部品](chapter:threads-and-mechanics)を見てください。
-- **{{ui:library.section.mechanics}}：** {{ui:shape.spring}}、{{ui:shape.gear}}、{{ui:shape.wormGearSet}}、{{ui:shape.hirth}}、{{ui:shape.pulley}}、{{ui:shape.ropePulley}}、{{ui:shape.bearing}}。
+- **{{ui:library.section.mechanics}}：** {{ui:shape.spring}}、{{ui:shape.gear}}、{{ui:shape.wormGearSet}}、{{ui:shape.hirth}}、{{ui:shape.pulley}}、{{ui:shape.ropePulley}}、持ち手用の{{ui:shape.knurl}}、{{ui:shape.bearing}}。
 - **{{ui:library.section.machineParts}}：** {{ui:shape.stepperMotor}}は、マウントやケースをまわりに作るための実寸のNEMA 17モーターです。{{ui:shape.linearRail}}は、キャリッジ付きの実寸のMGN9またはMGN12レールです。
 - **{{ui:library.section.systems}}：** {{ui:shape.gridfinity}}のビンとベースプレート、{{ui:shape.toolInsert}}、ケースを作るための実寸のシングルボードコンピューター{{ui:shape.sbcBoard}}、ねじ穴や風の通り道を壁に貫通させられるシロッコファンや軸流ファンの{{ui:shape.fan}}、{{ui:shape.vesaPlate75}}、{{ui:shape.energyChain}}、ビー玉転がし用の{{ui:shape.marbleTrack}}。
 - **{{ui:library.section.wallSystem}}：** 5 × 15 mm の穴が 40 mm 間隔で並ぶ有孔ボード用の{{ui:shape.skadis}}、{{ui:shape.skadisBin}}、{{ui:shape.skadisCup}}、{{ui:shape.skadisBoard}}、さらに{{ui:shape.skadisRail}}、{{ui:shape.skadisRailPeg}}、{{ui:shape.skadisOpenGrid}}、{{ui:shape.skadisOpenGridSnap}}、{{ui:shape.skadisOpenGridConnector}}、{{ui:shape.skadisTClip}}、{{ui:shape.skadisTClipSeat}}、{{ui:shape.skadisJoiner}}、{{ui:shape.skadisEdgeJoiner}}、{{ui:shape.skadisSnapPeg}}、そしてどんな壁にも使える{{ui:shape.frenchCleat}}と{{ui:shape.shelfConnector}}。くわしくは[ねじ、歯車、その他の部品](chapter:threads-and-mechanics)を見てください。
 - **{{ui:library.section.lettering}}：** 円弧や自分の曲線にそわせることもできる{{ui:shape.text}}、{{ui:shape.braille}}、{{ui:shape.nameTag}}、{{ui:shape.iconTag}}、{{ui:shape.qrCode}}。くわしくは[テキスト](chapter:text)を見てください。
-- **{{ui:library.section.decorative}}：** {{ui:shape.star}}、{{ui:shape.heart}}、{{ui:shape.crescent}}、持ち手用の{{ui:shape.knurl}}、ステンシルやスタンプ用の模様入りプレート{{ui:shape.patties}}、{{ui:shape.pictureFrame}}。
+- **{{ui:library.section.decorative}}：** {{ui:shape.star}}、{{ui:shape.heart}}、{{ui:shape.crescent}}、ステンシルやスタンプ用の模様入りプレート{{ui:shape.patties}}、{{ui:shape.pictureFrame}}。
 - **{{ui:library.section.helpers}}：** {{ui:shape.ruler}}。測るためだけの道具で、エクスポートしたファイルには入りません。
 - **{{ui:library.section.architecture}}：** {{ui:shape.archPart}}（窓、ドア、屋根、看板用の 9 つのスタイル）、{{ui:shape.houseRoof}}、{{ui:shape.corrugatedSheet}}、{{ui:shape.windowFrame}}、{{ui:shape.cagedLadder}}、{{ui:shape.latticeTower}}、{{ui:shape.entryStairs}}、{{ui:shape.gratingPlatform}}。
 - **{{ui:library.section.bricks}}：** 一般的なポッチ間隔のはめ込みブロックを、あらゆるサイズで： {{ui:brick.entry.plate}}、{{ui:brick.entry.tile}}、{{ui:brick.entry.jumper}}、{{ui:brick.entry.corner}}、{{ui:brick.entry.baseplate}}、{{ui:shape.brick}}、スロープ、{{ui:brick.entry.ridge}}、{{ui:brick.entry.round}}、{{ui:brick.entry.cone}}、{{ui:brick.entry.arch}}、{{ui:brick.entry.steps}}、{{ui:brick.entry.gutter}}、{{ui:brick.type.figure}}、{{ui:brick.type.movingFigure}}、{{ui:brick.entry.pinHole}}、大型ブロックとミニブロック。
@@ -50,7 +50,7 @@ layerling でのパーツ作りは、どれもシェイプから始まります�
 
 {{ui:shape.cylinder}}も同じように切り取れます。{{ui:prop.cylinderAngle}}を 360° より小さくすると、12 時の位置から時計回りに、ケーキの一切れのような形が残ります。そのとき、側面の数など一切れには効かない設定は隠れます。切り取った形も正確なソリッドのままです。
 
-{{ui:prop.boxFrame}}をオンにすると、{{ui:shape.box}}が一度でオープンフレームになり、12 本の辺に沿った棒だけが残ります。{{ui:prop.boxFrameX}}、{{ui:prop.boxFrameY}}、{{ui:prop.boxFrameZ}}で開口の大きさを決め、開口は 3 方向すべてに貫通します。幅・長さ・高さから開口を引いた残りが棒になり、最初は 2 mm の太さです。傾斜・幅の絞り・テーパーをかけた直方体はフレームにできないため、そのときスイッチはグレーになります。フレームも正確なソリッドのままなので、フィレットや STEP に使えます。 開口を 0 にすると、その開口を使う切り抜きはなくなります。{{ui:prop.boxFrameZ}}を 0 にすると角パイプになります。 {{ui:shape.roundedBox}}もフレームにできます。角の丸みはフレームの縦の外側の辺を、上下の丸みは上面と底面のまわりの外側の辺を丸め、どの開口も少なくともその分だけ側面・上面・底面から離れます。角の点のほかに、前面の点で上の辺の丸みを決めます。ふつうの{{ui:shape.box}}は最初に引くと{{ui:shape.roundedBox}}になります。ふつうの{{ui:shape.box}}のプロパティでは、{{ui:prop.cornerFillet}}と{{ui:prop.topBottomFillet}}で、2 つの点と同じことを数値で行えます。 3 つの開口すべての角、6 面すべてが同時に丸まります。{{ui:prop.boxFrameInnerLinked}}がオンのあいだは外側の角と同じに、オフにすると{{ui:prop.boxFrameInnerRadius}}で別に丸められ、各開口は最大で狭い辺の半分までです。 {{ui:prop.boxFrameInnerEach}}をオンにすると、開口ごとに上下・前後・左右の専用スライダーが出ます。
+{{ui:prop.boxFrame}}をオンにすると、{{ui:shape.box}}が一度でオープンフレームになり、12 本の辺に沿った棒だけが残ります。{{ui:prop.boxFrameX}}、{{ui:prop.boxFrameY}}、{{ui:prop.boxFrameZ}}で開口の大きさを決め、開口は 3 方向すべてに貫通します。幅・長さ・高さから開口を引いた残りが棒になり、最初は 2 mm の太さです。傾斜・幅の絞り・テーパーをかけた直方体はフレームにできないため、そのときスイッチはグレーになります。フレームも正確なソリッドのままなので、フィレットや STEP に使えます。 開口を 0 にすると、その開口を使う切り抜きはなくなります。{{ui:prop.boxFrameZ}}を 0 にすると角パイプになります。 {{ui:shape.roundedBox}}もフレームにできます。角の丸みはフレームの縦の外側の辺を、上下の丸みは上面と底面のまわりの外側の辺を丸め、どの開口も少なくともその分だけ側面・上面・底面から離れます。角の点のほかに、前面の点で上の辺の丸みを決めます。ふつうの{{ui:shape.box}}は最初に引くと{{ui:shape.roundedBox}}になります。ふつうの{{ui:shape.box}}のプロパティでは、{{ui:prop.cornerFillet}}と{{ui:prop.topBottomFillet}}で、2 つの点と同じことを数値で行えます。 3 つの開口すべての角、6 面すべてが同時に丸まります。{{ui:prop.boxFrameInnerLinked}}がオンのあいだは外側の角と同じに、オフにすると{{ui:prop.boxFrameInnerRadius}}で別に丸められ、各開口は最大で狭い辺の半分までです。 {{ui:prop.boxFrameInnerEach}}をオンにすると、開口ごとに上下・前後・左右の専用スライダーが出ます。角パイプ、つまり{{ui:prop.boxFrameZ}}が 0 で角が丸いとき、{{ui:prop.boxFrameEven}}は壁を角でも側面と同じ厚さに保ち、壁を{{ui:prop.cornerFillet}}より薄くできます。オフにすると、それより薄くはなりません。
 
 {{ui:shape.polygon}}には、{{ui:shape.roundedBox}}と同じように、{{ui:prop.sides}}の下に{{ui:prop.cornerFillet}}スライダーがあり、モデル上にもドラッグできる点があります。辺がいくつあっても、1 つの半径ですべての角が丸くなります。大きさはミリメートルで決まるので、縦や横に引き伸ばした多角形でも角は丸いままです。いちばん大きい値はとなりの丸めどうしが出会うところまでで、0 にするとふつうの多角形になります。
 
@@ -59,6 +59,8 @@ layerling でのパーツ作りは、どれもシェイプから始まります�
 ## すべてのシェイプ一覧
 
 ライブラリのすべてのシェイプをセクションごとに、画像と名前つきでまとめました。一覧の上にあるボタンを押すと、この一覧だけを印刷したり PDF として保存したりできます。印刷すると各シェイプの下にメモ用の線が入ります。
+
+すべての図形の全設定、その範囲と働きは[図形カタログ（PDF）](https://layerling.com/downloads/layerling-shapes-ja.pdf)にもまとめてあります。
 
 {{shape-sheet}}
 
@@ -99,7 +101,7 @@ layerling でのパーツ作りは、どれもシェイプから始まります�
 | {{ui:shape.loft}} | ホース変換アダプターのように、四角から丸など2つの異なる断面をなめらかにつなぐ形状です。{{ui:prop.loftWall}}で中空ダクトになり、{{ui:prop.loftSmooth}}でS字カーブになります。 |
 | {{ui:shape.tube}} | 丸、四角、六角、八角の断面を持つまっすぐな中空パイプやスリーブです。{{ui:prop.outerDiameter}}、{{ui:prop.innerDiameter}}、{{ui:prop.bentTubeWall}}のうち2つを入力すると残りの1つが自動で決まります。 |
 | {{ui:shape.bentTube}} | 最大12個の直線と曲げを組み合わせて、ダクトや配線ルートを作れるパイプやU字チャンネルです。U字チャンネルには{{ui:prop.uChannelLid}}も付けられます。 |
-| {{ui:shape.pipeFitting}} | 排気・集塵・ホース変換用のエルボ（15°〜90°）、カプラー、チーズ、Y字継手（30°〜60°）。各端をソケット（{{ui:pipeFitting.connection.socket}}）またはスピゴット（{{ui:pipeFitting.connection.spigot}}）で自由に設定できます。 |
+| {{ui:shape.pipeFitting}} | 排気・集塵・ホース変換用のエルボ（15°〜180°）、カプラー、チーズ、Y字継手（30°〜60°）。各端をソケット（{{ui:pipeFitting.connection.socket}}）またはスピゴット（{{ui:pipeFitting.connection.spigot}}）で自由に設定できます。 |
 | {{ui:shape.vase}} | 輪郭、リブ、ねじれ、表面模様を自由に組み合わせられる花瓶・バスケット向けの器です。{{ui:prop.vaseVaseMode}}をオンにすると、1本書きのらせん（花瓶モード）で印刷できます。 |
 | {{ui:vase.purposePot}} | 底に{{ui:prop.vaseDrainHoles}}を備えた植木鉢で、お好みで合うサイズの{{ui:prop.vaseSaucer}}、インナーポット、壁掛けホルダーも付けられます。 |
 | {{ui:prop.vaseLamp}} | 円錐、ベル、ドーム、ランタン、ドラム型から選べ、ソケットホルダーやベース付きのサポート不要ランプシェードです。{{ui:prop.vaseLampBulb}}で電球が中に収まるか確認できます。 |
@@ -149,8 +151,9 @@ layerling でのパーツ作りは、どれもシェイプから始まります�
 | {{ui:shape.gear}} | {{ui:inspector.gearType}}で平歯車、はすば歯車、やまば歯車、かさ歯車、内歯車、ラック、ウォーム、ウォームホイール、ラチェットを作れます。噛み合わせる歯車同士は{{ui:prop.gearModule}}を同じ値にしてください。 |
 | {{ui:shape.wormGearSet}} | ウォームとカーブしたウォームホイールを噛み合った位置関係のまま配置し、省スペースで高減速比の直角ドライブをすぐ作れます。 |
 | {{ui:shape.hirth}} | 上下反転したコピー同士が一定角度ごとにガッチリ噛み合う歯付きカップリング円板です。{{ui:prop.hirthProfile}}を{{ui:hirth.profileSaw}}に切り替えると一方向ラチェットになります。 |
-| {{ui:shape.pulley}} | フランジ、ハブ、モーター軸またはベアリング用の穴を備えたGT2タイミングベルト・Vベルト用プーリーです。{{ui:prop.pulleyGroove}}でベルト種類を選び、{{ui:prop.pulleyBearing}}でベアリング座を追加できます。 |
+| {{ui:shape.pulley}} | フランジ、ハブ、モーター軸またはベアリング用の穴を備えたGT2/HTD/T5/AT5タイミングベルト・Vベルト用プーリーです。{{ui:prop.pulleyGroove}}でベルト種類を選び、{{ui:prop.pulleyBearing}}でベアリング座を追加できます。 |
 | {{ui:shape.ropePulley}} | ひも、ロープ、ワイヤー用の丸底溝と両側フランジを持つ滑車ホイールで、オプションで{{ui:prop.pulleyBearing}}も付けられます。 |
+| {{ui:shape.knurl}} | ツマミや工具のグリップ向けに、直線・クロス・丸溝の滑り止め加工を施した円柱です。模様は{{ui:prop.knurlPattern}}で選びます。 |
 | {{ui:shape.bearing}} | 外れない2つのリングがサポートなしで一体印刷できる滑り軸受です。608などの{{ui:prop.bearingPreset}}を選び、お使いのプリンターに合わせて{{ui:prop.bearingClearance}}を調整してください。 |
 
 **{{ui:library.section.machineParts}}**
@@ -210,7 +213,6 @@ layerling でのパーツ作りは、どれもシェイプから始まります�
 | {{ui:shape.star}} | オーナメント、スタンプ、くり抜きに使える多角星形です。{{ui:prop.starPoints}}と{{ui:prop.starInnerSize}}を変えると、鋭い星形からずんぐりしたバッジ形まで作れます。 |
 | {{ui:shape.heart}} | ギフト、ペンダント、象嵌向けの立体ハートです。{{ui:prop.heartTipFillet}}で下端の尖りを丸められ、{{ui:editor.tool.cookieCutter}}を使うとクッキー型にもなります。 |
 | {{ui:shape.crescent}} | アクセサリー、ペンダント、象嵌向けの三日月です。{{ui:prop.crescentThickness}}で弧の太さを変え、{{ui:prop.crescentTipFillet}}で両端の尖りを丸められます。 |
-| {{ui:shape.knurl}} | ツマミや工具のグリップ向けに、直線・クロス・丸溝の滑り止め加工を施した円柱です。模様は{{ui:prop.knurlPattern}}で選びます。 |
 | {{ui:shape.patties}} | ステンシル、通気グリル、スタンプ用に、ハニカム・格子・ストライプ・ハートなどの穴や凸模様を並べたプレートです。{{ui:prop.pattiesPattern}}と{{ui:prop.pattiesMode}}で設定します。 |
 | {{ui:shape.pictureFrame}} | 写真やリトファン用の裏段差（落とし込み）、裏板、スタンド、壁掛けフックを備えた印刷可能なフォトフレームです。 |
 
@@ -339,7 +341,7 @@ layerling でのパーツ作りは、どれもシェイプから始まります�
 
 {{ui:inspector.narrow}}は、パイプとリング（横方向と縦方向で壁の厚さが変わってしまうため）をのぞく同じシェイプで使えます。細くした直方体や、細くしたり勾配を付けたりした（または両方の）くさび・かまぼこも、同じように正確な形のまま保たれます。それ以外の、細くした円柱・楕円・多角形・角丸直方体や、勾配と絞りを同時に使った直方体は、いまのところ表示用のメッシュだけになります。その場合、面取り、フィレット、STEP エクスポートは正確なボディではなくそのメッシュに対して働きます。
 
-ドラッグするよりも数字を入力するほうが正確です。どの数字のらんにもふつうの数字を入力でき、長さはミリメートルで読まれます。幅、長さ、高さ、直径のらんにはパーセントも入力できます。たとえば幅 40 mm のところに「50 %」と打つと 20 mm になります。計算もできます。「15*3」「120-2*4」「(40+2)/2」と打つとそれぞれ 45、112、21 になり、* のかわりに x も使えます。長さは単位をつけて入力したり貼りつけたりもできます。「25 mm」「2.5 cm」「5/8 in」「1 ft 2 in」はそのらんの単位に換算され、「1 in + 3 mm」のように計算の中でも使えます。単位のない数字は、そのらんの単位として読まれます。プロパティパネルでも、選んだボディのまわりに表示される寸法らんでも、らんは入力した式を覚えています。値が式の結果と同じままであれば、あとからもういちどクリックしたときに数字ではなく式が表示されるので、「(140+2)/2」を「(40+6)/2」のようにその場で書き直せます。ハンドルでボディをドラッグしたり拡大縮小したりして値が変わると式と合わなくなるため、らんにはまた数字だけが表示されます。クリックした数字のらんでは、マウスホイールや [[↑]]・[[↓]] キーで値が 1 歩ずつ変わり、[[Shift]] を押しながらだと大きく、[[Alt]] を押しながらだと細かく変わります。大きさや位置のらんで [[Shift]] を押しながらにするとスナップグリッドの 1 歩分ずつ（グリッドがオフのときは 10 歩分ずつ）変わります。らんをクリックしなくても変えられます。「幅」などの名前のところでマウスのボタンを押したまま左右にドラッグすると、ドラッグに合わせて値が変わり、ホイールと同じようにキーも使えます。 設定の{{ui:workspace.measurement}}で{{ui:workspace.showFieldStepButtons}}をオンにすると、プロパティの数値欄やツールウィンドウのスライダーの横に − と + ボタンが表示されます（{{ui:workspace.simpleMode}}では常に表示）。1回のクリックで長さは 0.1 mm、角度や個数などの他の項目はそれぞれの1ステップ分だけ変わります。ボタンを押し続けると連続して増減し、1回の元に戻す操作で押し続けた分すべてが戻ります。[[Shift]]・[[Ctrl]]・[[Alt]]は矢印キーと同じように刻みを変えます。
+ドラッグするよりも数字を入力するほうが正確です。どの数字のらんにもふつうの数字を入力でき、長さはミリメートルで読まれます。幅、長さ、高さ、直径のらんにはパーセントも入力できます。たとえば幅 40 mm のところに「50 %」と打つと 20 mm になります。パーセントは単独かかっこの後ろ（「(40+10) %」）に書きます。「10+10 %」は 10.1 とも 11 とも読めるため受けつけません。1 割大きくしたいときは「110 %」または「10*1.1」と入力します。計算もできます。「15*3」「120-2*4」「(40+2)/2」と打つとそれぞれ 45、112、21 になり、* のかわりに x も使えます。長さは単位をつけて入力したり貼りつけたりもできます。「25 mm」「2.5 cm」「5/8 in」「1 ft 2 in」はそのらんの単位に換算され、「1 in + 3 mm」のように計算の中でも使えます。単位のない数字は、そのらんの単位として読まれます。プロパティパネルでも、選んだボディのまわりに表示される寸法らんでも、らんは入力した式を覚えています。値が式の結果と同じままであれば、あとからもういちどクリックしたときに数字ではなく式が表示されるので、「(140+2)/2」を「(40+6)/2」のようにその場で書き直せます。ハンドルでボディをドラッグしたり拡大縮小したりして値が変わると式と合わなくなるため、らんにはまた数字だけが表示されます。クリックした数字のらんでは、マウスホイールや [[↑]]・[[↓]] キーで値が 1 ステップずつ変わり、[[Shift]] を押しながらだと大きく、[[Alt]] を押しながらだと細かく変わります。大きさや位置のらんで [[Shift]] を押しながらにするとスナップグリッドの 1 ステップ分ずつ（グリッドがオフのときは 10 ステップ分ずつ）変わります。らんをクリックしなくても変えられます。「幅」などの名前のところでマウスのボタンを押したまま左右にドラッグすると、ドラッグに合わせて値が変わり、ホイールと同じようにキーも使えます。 設定の{{ui:workspace.measurement}}で{{ui:workspace.showFieldStepButtons}}をオンにすると、プロパティの数値欄やツールウィンドウのスライダーの横に − と + ボタンが表示されます（{{ui:workspace.simpleMode}}では常に表示）。1回のクリックで長さは 0.1 mm、角度や個数などの他の項目はそれぞれの1ステップ分だけ変わります。ボタンを押し続けると連続して増減し、1回の元に戻す操作で押し続けた分すべてが戻ります。[[Shift]]・[[Ctrl]]・[[Alt]]は矢印キーと同じように刻みを変えます。
 
 ### 色を選ぶ
 
@@ -554,7 +556,7 @@ Z方向に層として積み重ねたコピー（格子やリングの積み重�
 
 ![{{ui:paint.title}}](shot:tool-paint)
 
-- {{ui:paint.mode.fill}}：お絵かきソフトのバケツツールのように、1 クリックでくっきりした角まで面全体をぬります。直方体の上面、円柱の側面、くぼみの底、穴の内側などをワンクリックでぬれます。{{ui:paint.angle}}は、どれくらい急な角でぬりつぶしを止めるかを決めます。90° にすると直方体の角をこえて広がります。
+- {{ui:paint.mode.fill}}：お絵かきソフトのバケツツールのように、1 クリックでくっきりした角まで面全体をぬります。直方体の上面、円柱の側面、くぼみの底、穴の内側などをワンクリックでぬれます。{{ui:paint.angle}}は、どれくらい急な角でぬりつぶしを止めるかを決めます。90° にすると直方体の角をこえて広がります。クリックする前に、ぬられる範囲がポインターの下で光ります。見ながら [[Ctrl]] とマウスホイールで角度を大きくしたり小さくしたりできます。
 - {{ui:paint.mode.circle}}：クリックした場所を中心に、決めた{{ui:paint.diameter}}の丸い色を表面につけます（曲がった面でも使えます）。ボディのくっきりした角で止まり、壁の裏側までぬけてしまうことはありません。
 - {{ui:paint.mode.brush}}：ボディの上でマウスボタンやペンを押したまま動かして、{{ui:paint.diameter}}の幅の線をぬります。曲面や角に沿って表面をなぞり、壁の裏側まで突きぬけることはありません。ペンやペンタブレットを使うときは、{{ui:paint.pressure}}をオンにすると軽くふれたときに直径の 5 分の 1 まで細くぬれるので、目や歯や細い線に向いています。[[Ctrl]] とマウスホイール、または [ と ] のキーでブラシや円の大きさを変えられ、ボディの上のすけたボールでぬれる範囲がわかります。{{ui:paint.ball}}をオンにすると、スライサーの球モードと同じように、円やブラシで角の裏側やくぼみの中も含めてボールの中にあるすべてに色をぬれます。
 - {{ui:paint.mode.height}}：クリックすると、その高さでボディのぐるり 1 周に、ハチマキのように{{ui:paint.band}}の高さの水平な帯をぬります。すけたリングでぬられる場所がわかります。
@@ -566,6 +568,8 @@ Z方向に層として積み重ねたコピー（格子やリングの積み重�
 ブロックの壁のように、いくつものボディをまとめてぬることもできます。すべて選んで{{ui:paint.title}}を開きます。{{ui:paint.mode.lasso}}、{{ui:paint.mode.magnet}}、{{ui:paint.mode.brush}}、{{ui:paint.mode.height}}は、選んだボディのうち届くものすべてをぬり、{{ui:paint.mode.fill}}と{{ui:paint.mode.circle}}はクリックしたボディをぬります。ボディはそれぞれ別のままで、全体にかけた1回は「元に戻す」でも1回分です。いくつものボディの上に描いたなげなわは、ほかのボディにかくれた所をぬりません。後ろにあるボディや、ブロックどうしがふれあう面です。
 
 {{ui:paint.eraser}}を使うと同じツールで色を消せ、{{ui:paint.clear}}ですべての色を一度に消せます。1 筆ごとに元に戻すの 1 回分になるので、[[Ctrl]]+[[Z]] で最後の 1 筆を取り消せます。ぬっているあいだも、ふだんどおりマウスの右ボタンでビューを回せます。{{ui:paint.done}}か [[Esc]] でパネルを閉じます。{{ui:paint.gaps}}は仕上げに便利です。{{ui:paint.gapArea}}より小さな 1 色の点々をまわりの色に合わせるので、小さなぬり残しが消え、プリンターが色を替える回数もへります。
+
+{{ui:paint.pick}}は、ビューにあるどのボディからでも色を取れます。その色が見えているところをクリックすると、続けてその色でぬれます。{{ui:paint.replace}}は、ぬっているボディでその色が見えているところを、ボディ自身の色もふくめて、すべて別の色に変えます。なくす色を選んでから、その下のボタンをクリックします。元に戻すのも 1 回です。
 
 円やなげなわの境目はボディのメッシュにきちんと切りこまれるので、直方体の面にぬった円もいくつかの三角形でガタガタにならずきれいな丸になり、ボディも閉じたまま保たれます。ぬった色はそのボディに付いているので、ボディといっしょに移動・回転し、大きさを変えるといっしょに伸び縮みします（変更したあと行き場がなくなった筆あとだけは省かれます）。3MF でエクスポートするとぬった面として書き出されるので、OrcaSlicer、Bambu Studio、PrusaSlicer でそれぞれのフィラメントを使って印刷できます（[ファイルと保存](chapter:files-and-saving)を見てください）。OBJ も色を保ちますが、STL は 1 色になります。逆に、これらのスライサーで塗った 3MF は、塗った面をボディのぬり色として持ちこみ、自分でぬった色と同じように変えられます。
 
@@ -746,6 +750,8 @@ Z方向に層として積み重ねたコピー（格子やリングの積み重�
 
 {{ui:latticeTower.plan}}、{{ui:latticeTower.face}}、{{ui:latticeTower.leg}}、ピンが同じパーツは積み重ねられます。下のパーツの脚の上にあるピンが、次のパーツの下の穴に入ります。ベースプレート、好きな数の中間部、頂部を印刷して組み立ててください。{{ui:latticeTower.pin}}を 0 にするとピンと穴がなくなります。
 
+鉄道模型では、まず{{ui:archPart.scale}}を選びます。タワーのすべての寸法が合わせて変わり、{{ui:latticeTower.play}}と{{ui:latticeTower.bolt}}だけはそのままです。次に、欲しい寸法を「実物の寸法÷縮尺」で入力します。N なら、たとえば `50ft/160` です。小さな縮尺では棒が細すぎて印刷できないため、{{ui:latticeTower.minRod}}が 0.8 mm になります。塔は実物より少し太めになり、脚にピンの入る余裕はありません。
+
 {{ui:latticeTower.bracing}}で脚のつなぎ方を決めます。区画は均等に並び、{{ui:latticeTower.bay}}より高くなることはありません。{{ui:latticeTower.end}}を大きくすると、脚の両端に何もない部分が残り、たとえば基礎に埋め込めます。
 
 デザイン上で組み立てるには、パーツを中央でそろえ、それぞれの足元が下の脚の上端に載るまで持ち上げます。するとピンが穴に収まります。
@@ -822,11 +828,11 @@ Z方向に層として積み重ねたコピー（格子やリングの積み重�
 - {{ui:eggParts.crack}}：溝が卵のまわりをジグザグに一周します。{{ui:prop.eggCrackWidth}}と{{ui:prop.eggCrackDepth}}で調整します。{{ui:eggParts.broken}}：ギザギザの縁が互いにかみ合う、中空の 2 つの殻です。殻どうしを留める仕組みはありません。どちらの場合も、{{ui:prop.eggTeeth}}、{{ui:prop.eggToothHeight}}、{{ui:prop.eggCrackAt}}でひびの形が決まります。
 - 卵は大きさに応じた辺の数で描かれます。{{ui:prop.sidesFollowSize}}をオフにすると、{{ui:prop.sides}}を 32 から 512 まで 4 刻みで自分で設定できます。この値は周囲と下から上への両方に使われます。互いにはまり合う半分どうしは、間のすき間を保つため、大きさに必要な細かさより粗くはなりません。正確なボディは常に丸いままです。
 
-半分や殻は、すぐ印刷できるように横に並びます。{{ui:inspector.separateParts}}で 2 つのオブジェクトになります。どちらもすでに中空で、厚さは{{ui:prop.bentTubeWall}}で決まります。どの形でも卵は正確なボディで、STEP エクスポートでもそのように書き出されます。一体の卵は{{ui:editor.tool.hollow}}で中空にします。ひびがある卵で壁を{{ui:shell.direction.inward}}作ると、三角形のメッシュになります。 {{ui:prop.eggPointedCeiling}} は既定でオンになっており、内側が先端に向かってすぼまるため、丸い端をサポートなしでプリントできます。オフにすると外側と同じ丸い空洞になります。
+半分や殻は、すぐ印刷できるように横に並びます。{{ui:inspector.separateParts}}で 2 つのオブジェクトになります。どちらもすでに中空で、厚さは{{ui:prop.bentTubeWall}}で決まります。どの形でも卵は正確なボディで、STEP エクスポートでもそのように書き出されます。一体の卵は{{ui:editor.tool.hollow}}で中空にします。ひびがある卵で壁を{{ui:shell.direction.inward}}作ると、三角形のメッシュになります。 {{ui:prop.eggPointedCeiling}} は既定でオンになっており、内側が先端に向かってすぼまるため、丸い端をサポートなしでプリントできます。オフにすると外側と同じ丸い空洞になります。幅が広くて低い卵にはこれほど急な天井の余地がなく、サポートが必要になることがあります。以前のバージョンの卵も同じです。
 
 ![手前は、ねじで合わさる 2 つの半分からなる卵、その奥はギザギザのひびが入った一体の卵。横の設定には幅、高さ、パーツ、最も太い位置があります。](shot:egg)
 
-中空の半分と割れた殻では、{{ui:shell.openWall}} をオンにすると、合わせ目のリング・接合部・ヒンジのナックル・つまみ・平らな底・ひも穴を残したまま、両方の半分にボロノイの透かし穴が開きます。{{ui:shell.openWallCell}}、{{ui:shell.openWallWeb}}、{{ui:shell.openWallShuffle}} で模様を調整でき、{{ui:shell.openWallSupportFree}} は初期状態でオンになっていて印刷時の上向きにセルの頂点をとがらせるため、サポートなしで印刷できます。{{ui:shell.openWall}} をオンにすると、先端まで均一な壁厚になるよう {{ui:prop.eggPointedCeiling}} がオフになります（いつでもオンに戻せます）。
+中空の半分と割れた殻では、{{ui:shell.openWall}} をオンにすると、合わせ目のリング・接合部・ヒンジのナックル・つまみ・平らな底・ひも穴を残したまま、両方の半分にボロノイの透かし穴が開きます。{{ui:shell.openWallCell}}、{{ui:shell.openWallWeb}}、{{ui:shell.openWallShuffle}} で模様を調整でき、{{ui:shell.openWallSupportFree}} は初期状態でオンになっていて印刷時の上向きにセルの頂点をとがらせるため、サポートなしで印刷できます。{{ui:shell.openWall}} をオンにすると、先端まで均一な壁厚になるよう {{ui:prop.eggPointedCeiling}} がオフになります（いつでもオンに戻せます。オンにすると先端近くの内側もサポートなしでプリントできます）。
 
 ![ヒンジ付きでボロノイの透かし壁を持つ卵。2つの半分が印刷用に並び、右に設定が表示されています。](shot:egg-open-wall)
 
@@ -905,11 +911,14 @@ Z方向に層として積み重ねたコピー（格子やリングの積み重�
 
 ## パネル目盛り
 
-{{ui:library.section.enclosure}} の {{ui:shape.panelScale}} は、電子工作ケースのフロントパネル用に回転つまみやスライダーの目盛りと正立数字を作成します。ベース板はなく目盛り・接続円弧・数字のみで構成され（既定の高さ 0.6 mm）、ソリッドなら凸印刷や多色印刷、{{ui:inspector.hole}} にすれば凹刻印になります。
+{{ui:library.section.enclosure}} の {{ui:shape.panelScale}} は、電子工作ケースのフロントパネル用に回転つまみやスライダーの目盛りと正立数字を作成します。ベース板はなく目盛り・接続円弧・数字のみで構成され（既定の高さ 0.6 mm）、ソリッドのままなら凸印刷や多色印刷に、{{ui:inspector.hole}} に切り替えれば凹刻印になります。
 
-- **{{ui:panelScale.type.dial}}:** {{ui:panelScale.diameter}}、{{ui:panelScale.angle}}（30°〜360°）、任意の {{ui:panelScale.arc}} で円弧上に配置します。
-- **{{ui:panelScale.type.linear}}:** {{ui:panelScale.length}} に沿って配置し、{{ui:panelScale.numbers}} を左・右・なしから選べます。
-- **値と穴:** {{ui:panelScale.from}}、{{ui:panelScale.to}}、{{ui:panelScale.steps}}、{{ui:panelScale.minor}}、{{ui:panelScale.tickLength}}、{{ui:panelScale.tickWidth}}、{{ui:panelScale.textSize}} を設定します。{{ui:panelScale.addShaftHole}} または {{ui:panelScale.addSliderSlot}} でパネルとグループ化できる通常の穴を追加します。
+- **{{ui:panelScale.type.dial}}:** つまみの周囲の円弧上に目盛りを配置します。{{ui:panelScale.diameter}}（既定 24 mm）と {{ui:panelScale.angle}}（30°〜360°、下に空きあり、360° では重複する終端目盛りを省略）を設定し、必要に応じて {{ui:panelScale.arc}} で全目盛りの内端をつなぎます。
+- **{{ui:panelScale.type.linear}}:** {{ui:panelScale.length}}（既定 60 mm）の縦の直線に沿って横目盛りを並べ、{{ui:panelScale.numbers}} を左・右・なしから選べます。
+- **値と目盛り:** {{ui:panelScale.from}} と {{ui:panelScale.to}}（0〜11 や -20〜3 などの範囲にも対応）、{{ui:panelScale.steps}}、{{ui:panelScale.minor}}、{{ui:panelScale.tickLength}}、{{ui:panelScale.tickWidth}}、{{ui:panelScale.textSize}} を設定します。数字の間隔は文字高さから計算され、混み合った目盛りや数字は重ならないよう自動で間引かれます。
+- **パネルの切り抜き:** {{ui:panelScale.addShaftHole}}（既定 7 mm の円柱）または {{ui:panelScale.addSliderSlot}}（目盛り長さに合わせたカプセル長穴、既定幅 2 mm）で、目盛りに位置合わせされた通常の穴を追加してフロントパネルとグループ化できます。
+
+平面の目盛り面、真の円弧面、フォントの正確な曲線を持つ厳密な CAD ソリッドのため、STEP 出力やエッジ加工にも対応します。
 
 ## タイヤとホイール
 

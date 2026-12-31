@@ -96,7 +96,7 @@ Per saperne di più: [Installare come app](chapter:offline-and-install#installar
 
 ### layerling funziona senza internet?
 
-Sì, dopo la prima visita si avvia senza rete, meglio se installato come app: una volta salvata in background la copia offline, anche il kernel CAD resta sul tuo computer. Solo i set di caratteri giapponesi e cinesi e le immagini della guida vengono scaricati su richiesta.
+Sì, dopo la prima visita si avvia senza rete, meglio se installato come app: una volta salvata in background la copia offline, anche il kernel CAD resta sul tuo computer. Solo i set di caratteri giapponesi e cinesi e le immagini della guida vengono scaricati su richiesta. Tra le lingue dell'interfaccia, la copia offline contiene l'inglese e quelle che usi qui; scegline un'altra una volta mentre sei connesso e funzionerà anche offline.
 
 Per saperne di più: [Installare come app](chapter:offline-and-install#installare-come-app)
 
@@ -390,17 +390,35 @@ Un gruppo che viene ridimensionato allunga tutto quello che contiene, come se fo
 
 Per saperne di più: [Ridimensionare un gruppo: mantenere fori e parti piccole](chapter:solids-and-holes#ridimensionare-un-gruppo-mantenere-fori-e-parti-piccole)
 
+### Perché la mia coda di rondine diventa più grande quando la trasformo in foro?
+
+Perché l'altra metà possa scorrervi dentro: come foro, una {{ui:shape.dovetail}} cresce su ogni lato del valore {{ui:prop.dovetailClearance}}, 0,2 mm all'inizio. La larghezza e la lunghezza mostrate restano quelle del solido. Lo stesso vale per la forma {{ui:shape.profileBar}}. Se ti serve solo un trapezio, imposta {{ui:prop.dovetailClearance}} su 0: il foro sarà grande esattamente come il solido. Se la parte è in un gruppo, aprilo con {{ui:group.edit}} e selezionala per modificarla.
+
+Per saperne di più: [Coda di rondine](chapter:threads-and-mechanics#coda-di-rondine)
+
 ### Perché la mia filettatura resta della stessa misura quando ingrandisco un gruppo?
 
 Una filettatura in una piastra o senza una parete tonda attorno mantiene la sua misura così la vite entra ancora. Una filettatura sulla parete di un corpo tondo, come un barattolo o un coperchio, cresce di diametro insieme al corpo quando ingrandisci il gruppo allo stesso modo in entrambe le direzioni trasversali all'asse. Il passo resta uguale. Ridimensiona entrambe le metà (barattolo e coperchio) allo stesso modo perché continuino a combaciare. Se vuoi impostare il diametro da solo, apri il gruppo o separalo, seleziona la filettatura e digita il diametro.
 
 Per saperne di più: [Ridimensionare un gruppo: mantenere fori e parti piccole](chapter:solids-and-holes#ridimensionare-un-gruppo-mantenere-fori-e-parti-piccole)
 
+### Perché il mio foro filettato misura meno di quanto ho digitato?
+
+La larghezza mostrata nella vista su un foro filettato comprende lo smusso dell'imbocco, che è più largo della filettatura stessa. Se lì digiti 97,5 mm, una filettatura con passo di 2 mm risulta di circa 95,3 mm, e anche il passo cambia un po'. Digita invece la misura in {{ui:prop.diameter}} nel pannello delle proprietà, per il foro e per la vite corrispondente, e dai a entrambi lo stesso valore in {{ui:prop.pitch}}. Il valore di {{ui:prop.clearance}} si aggiunge allora al foro e lo rende più largo, mai più stretto. Misurato tra le punte della filettatura, ogni foro filettato è più stretto del suo diametro.
+
+Per saperne di più: [Filettature per la stampa 3D](chapter:threads-and-mechanics#filettature-per-la-stampa-3d)
+
 ### Perché il mio cilindro resta rotondo quando tiro un lato?
 
 Un cilindro ha un solo diametro, quindi ogni maniglia cambia entrambi i lati insieme, che {{ui:inspector.keepProportions}} sia attivo o no. Per un ovale seleziona il cilindro e fai clic su {{ui:inspector.makeEllipse}} nelle sue proprietà: diventa un'{{ui:shape.ellipse}}, lo stesso corpo, di cui poi imposti lunghezza e larghezza separatamente. Un cilindro con smusso, raccordo o parete, uno avvolto, tagliato a fetta o raggruppato, oppure uno già trasformato in mesh, non si può cambiare così; in quel caso prendi subito l'{{ui:shape.ellipse}}.
 
 Per saperne di più: [Le impostazioni della forma](chapter:shapes#le-impostazioni-della-forma)
+
+### La dimensione della mia parte cambia quando giro la rotella del mouse. Come lo evito?
+
+Dopo aver fatto clic in un campo numerico, la rotella del mouse ne cambia il numero finché il puntatore è sopra il campo, con [[Ctrl]] a piccoli passi. Fai clic su uno spazio vuoto dopo aver digitato e il campo non reagisce più. Per proteggere la dimensione in modo permanente, seleziona la parte e fai clic sullo scudo in alto nelle impostazioni ({{ui:contextMenu.lockShape}}) o premi [[Ctrl]]+[[Maiusc]]+[[L]]: la parte si può ancora spostare, ruotare e raggruppare, ma mantiene la sua dimensione. Lo stesso clic o la stessa scorciatoia la sblocca.
+
+Per saperne di più: [Selezionare](chapter:select-and-arrange#selecting)
 
 ### Perché il raggruppamento non riesce, o perché il risultato ha delle aperture?
 
@@ -558,6 +576,12 @@ Posiziona il testo in modo che entri nel pezzo fin dove vuoi incassarlo, con la 
 
 Per saperne di più: [Ritagliare un corpo da un altro](chapter:solids-and-holes#cutting-one-body-out-of-another)
 
+### C’è un elenco di tutte le forme e delle loro impostazioni?
+
+Sì. Il [catalogo delle forme (PDF)](https://layerling.com/downloads/layerling-shapes-it.pdf) elenca ogni forma della libreria con tutte le impostazioni: valore iniziale, limiti ed effetto. Viene rigenerato a ogni versione.
+
+Per saperne di più: [Tutte le forme a colpo d’occhio](chapter:shapes#tutte-le-forme-a-colpo-d-occhio)
+
 ### Come incasso un logo in un pezzo fino a una profondità precisa?
 
 Posiziona il logo, per esempio uno schizzo o un SVG importato, davanti alla faccia in cui deve entrare, per esempio sopra un coperchio; i due non devono toccarsi. Seleziona prima il logo, poi il pezzo e fai clic su {{ui:editor.tool.punch}}. Scegli {{ui:punch.depthLimit}}, imposta {{ui:punch.depth}}, per esempio 1 mm, e fai clic su {{ui:punch.apply}}: il pezzo riceve una tasca a fondo piano a forma di logo. Il logo resta dov'è; eliminalo o nascondilo se non ti serve più. Se nella tasca deve entrare un pezzo di un secondo colore, imposta un {{ui:punch.clearance}} in modo che entri.
@@ -595,6 +619,12 @@ Per saperne di più: [Esportare](chapter:files-and-saving#esportare)
 Il 3MF di layerling non contiene piatti propri: Bambu Studio e OrcaSlicer leggono i piatti da un 3MF solo insieme alle sue impostazioni di progetto, che sostituirebbero i tuoi profili di stampante, filamento e processo, per questo l'esportazione le omette. Dopo aver aperto il file premi **Arrange** (A) nello slicer: i pezzi che occupano quasi tutto il piano vanno uno per piatto. Oppure scegli {{ui:export.platesEach}} sotto {{ui:export.plates}} nell'esportazione: ottieni uno ZIP con un 3MF per piatto, oppure con {{ui:export.saveToShared}} i singoli file nella cartella del server.
 
 Per saperne di più: [Esportare](chapter:files-and-saving#esportare)
+
+### Posso progettare qualcosa di più grande del piatto della mia stampante?
+
+Sì: in {{ui:workspace.title}}, sotto {{ui:workspace.workplane}}, l'elenco {{ui:workspace.size}} arriva a 2000 × 2000 mm, e in {{ui:workspace.width}} e {{ui:workspace.length}} puoi inserire fino a 5000 mm. Per stampare, crea prima una copia con {{ui:dashboard.openCopy}} nel menu del progetto nella pagina iniziale, perché i passi seguenti allontanano i pezzi tra loro. Nella copia scegli la tua stampante nello stesso punto, sotto {{ui:workspace.printer}}: ogni piatto di stampa ha allora la misura del suo. Seleziona un pezzo troppo grande e taglialo con {{ui:split.modeFit}} in {{ui:editor.tool.split}}. Poi, senza nulla di selezionato, fai clic su {{ui:editor.tool.buildPlates}} e, nella barra, su {{ui:plates.arrange}}; ciò che non entra in un piatto resta dov'è, e [[D]] appoggia i pezzi selezionati rimasti in aria.
+
+Per saperne di più: [Piatti di stampa](chapter:view-and-workplane#piatti-di-stampa)
 
 ### Come arrivano i miei colori nello slicer?
 
@@ -651,7 +681,7 @@ Per saperne di più: [Un coperchio per un corpo aperto](chapter:edges-and-hollow
 
 ### Cerniere e chiusure per coperchi: quale scegliere?
 
-Tra le cerniere in {{ui:lid.hingeStyle}}, {{ui:lid.hingeStyle.outside}} apre di più e supporta clip senza perno {{ui:lid.hingeSnap}} e coperchi divisi, {{ui:lid.hingeStyle.flush}} nasconde le nocche nella parete (apertura circa 140°) e {{ui:lid.hingeStyle.pivot}} fa ruotare un coperchio incassato su perni laterali (circa 95°). Tra le chiusure in {{ui:lid.latchStyle}}, {{ui:lid.latchStyle.draw}} serra con più forza (ideale con {{ui:lid.gasket}}), {{ui:lid.latchStyle.snap}} si stampa sul coperchio senza parti sciolte e le clip si stampano anche in posizione con {{ui:lid.latchInPlace}}. Se stampi in PLA e apri spesso la scatola, scegli {{ui:lid.latchStyle.turn}}, {{ui:lid.latchStyle.bolt}}, {{ui:lid.latchStyle.slider}} o {{ui:lid.latchStyle.hook}}, che chiudono senza flettere la plastica.
+Tra le cerniere in {{ui:lid.hingeStyle}}, {{ui:lid.hingeStyle.outside}} apre di più e supporta clip senza perno {{ui:lid.hingeSnap}} e coperchi divisi, {{ui:lid.hingeStyle.flush}} nasconde le nocche nella parete (apertura circa 140°) e {{ui:lid.hingeStyle.pivot}} fa ruotare un coperchio incassato su perni laterali (circa 95°). Su una scatola piccola {{ui:lid.hingeDots}} fa a meno di un perno che potrebbe rompersi: due bottoncini scattano nel coperchio. Tra le chiusure in {{ui:lid.latchStyle}}, {{ui:lid.latchStyle.draw}} serra con più forza (ideale con {{ui:lid.gasket}}), {{ui:lid.latchStyle.snap}} si stampa sul coperchio senza parti sciolte e le clip si stampano anche in posizione con {{ui:lid.latchInPlace}}. Se stampi in PLA e apri spesso la scatola, scegli {{ui:lid.latchStyle.turn}}, {{ui:lid.latchStyle.bolt}}, {{ui:lid.latchStyle.slider}} o {{ui:lid.latchStyle.hook}}, che chiudono senza flettere la plastica.
 
 Per saperne di più: [Un coperchio per un corpo aperto](chapter:edges-and-hollowing#un-coperchio-per-un-corpo-aperto)
 

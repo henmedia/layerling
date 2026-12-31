@@ -16,7 +16,7 @@ import { corrugatedLayout } from "@/lib/corrugatedSheet";
 import { gemstoneLayout } from "@/lib/gemstone";
 import { normalizeProfileBarClearance, normalizeProfileBarType, PROFILE_BAR_SLOT_TYPES, profileBarLayout } from "@/lib/profileBar";
 import { roundSideCount } from "@/lib/roundSideCount";
-import { eggHasOpenWall, eggSides, isParametricEgg } from "@/lib/eggPlan";
+import { eggHasOpenWall, eggPlan, eggSides, isParametricEgg, MIN_EGG_HOLE, MIN_EGG_NECK } from "@/lib/eggPlan";
 import { tubeProfileHasRoundCurve, tubeProfilesOf } from "@/lib/tubeProfile";
 import { tubeInnerDiameter } from "@/lib/tubeDiameters";
 import { washerSizeFor } from "@/lib/washerSizes";
@@ -169,6 +169,12 @@ function mcpShapeSettings(shape: WorkplaneShape): Record<string, string | number
   // An egg says how many sides it is drawn with: halves that go into each other are never coarser than their size asks.
   if (isParametricEgg(shape)) {
     settings.sides = eggSides(shape);
+    // The hole and the neck as built: a small egg has room for less than was asked. Not below what the bridge takes back.
+    const plan = eggPlan(shape);
+    const hole = Math.round(plan.holeRadius * 2e3) / 1e3;
+    if (typeof settings.eggHole === "number" && settings.eggHole > hole && hole >= MIN_EGG_HOLE) settings.eggHole = hole;
+    const neck = plan.joint ? Math.floor(plan.joint.neck * 1e3) / 1e3 : 0;
+    if (typeof settings.eggNeck === "number" && plan.parts !== "hinge" && settings.eggNeck > neck && neck >= MIN_EGG_NECK) settings.eggNeck = neck;
     // An open wall kept from halves means nothing on an egg in one piece, and the bridge would refuse it if sent back.
     if (!eggHasOpenWall(shape)) {
       for (const key of ["eggOpenWall", "eggOpenWallCell", "eggOpenWallWeb", "eggOpenWallSeed", "eggOpenWallSupportFree"]) delete settings[key];
@@ -642,6 +648,7 @@ function mcpTurningKnobSettings(shape: WorkplaneShape): Record<string, string | 
       out.boreForm = plan.boreForm;
       out.boreFlat = plan.boreFlat;
       if (plan.boreForm === "spline") out.boreTeeth = plan.boreTeeth;
+      if (plan.boreForm === "keyway") out.boreKeyWidth = plan.boreKeyWidth;
       if (plan.boreRotation !== 0) out.boreRotation = plan.boreRotation;
     }
     if (plan.boreClearance > 0) out.boreClearance = plan.boreClearance;
@@ -686,6 +693,7 @@ function mcpShelfConnectorSettings(shape: WorkplaneShape): Record<string, string
   if ((!is3d && plan.baseScrewsEnabled) || plan.sideScrewsEnabled) {
     out.shelfConnectorScrewHole = plan.screwHole;
     out.shelfConnectorScrewHead = plan.screwHead;
+    out.shelfConnectorCountersinkInside = plan.countersinkInside;
   }
   return out;
 }
@@ -705,9 +713,11 @@ function mcpPipeFittingSettings(shape: WorkplaneShape): Record<string, string | 
     pipeFittingEndAConnection: plan.ends.a.connection,
     pipeFittingEndADiameter: plan.ends.a.diameter,
     pipeFittingEndALength: plan.ends.a.length,
+    ...(plan.type === "elbow" ? { pipeFittingEndACentre: plan.ends.a.centre } : {}),
     pipeFittingEndBConnection: plan.ends.b.connection,
     pipeFittingEndBDiameter: plan.ends.b.diameter,
     pipeFittingEndBLength: plan.ends.b.length,
+    ...(plan.type === "elbow" ? { pipeFittingEndBCentre: plan.ends.b.centre } : {}),
   };
   if (hasBranch) {
     out.pipeFittingEndCConnection = plan.ends.c.connection;

@@ -96,7 +96,7 @@ More: [Installing as an app](chapter:offline-and-install#installing-as-an-app) a
 
 ### Does layerling work without internet?
 
-Yes, after the first visit it starts without a network, best installed as an app — once the offline copy is stored in the background, the CAD kernel is kept on your computer too. Only the Japanese and Chinese character sets and the guide's pictures are fetched on demand.
+Yes, after the first visit it starts without a network, best installed as an app — once the offline copy is stored in the background, the CAD kernel is kept on your computer too. Only the Japanese and Chinese character sets and the guide's pictures are fetched on demand. Of the interface languages, the offline copy holds English and those you use here; choose another one once while you are connected, and it works offline too.
 
 More: [Installing as an app](chapter:offline-and-install#installing-as-an-app)
 
@@ -390,17 +390,35 @@ A group that is resized stretches everything in it, as if it were drawn on rubbe
 
 More: [Resizing a group: keeping holes and small parts](chapter:solids-and-holes#resizing-a-group-keeping-holes-and-small-parts)
 
+### Why does my dovetail get larger when I make it a hole?
+
+So the other half slides in: as a hole, a {{ui:shape.dovetail}} grows by its {{ui:prop.dovetailClearance}} on each side, 0.2 mm at first. The width and length shown stay those of the solid. The {{ui:shape.profileBar}} does the same. If you only want a trapezoid, set {{ui:prop.dovetailClearance}} to 0, and the hole is exactly as large as the solid. In a group, open it with {{ui:group.edit}} and select the part to change it.
+
+More: [Dovetail](chapter:threads-and-mechanics#dovetail)
+
 ### Why does my thread stay the same size when I make a group larger?
 
 A thread in a plate or without a round wall around it keeps its size so the screw still fits. A thread on the wall of a round body, such as a jar or a lid, grows with it in diameter when you resize the group equally in both directions across its axis. Its pitch stays the same. Resize both halves (jar and lid) alike so they still fit together. To set the diameter yourself, open the group or ungroup it, select the thread and type the diameter.
 
 More: [Resizing a group: keeping holes and small parts](chapter:solids-and-holes#resizing-a-group-keeping-holes-and-small-parts)
 
+### Why does my threaded hole measure smaller than the size I typed?
+
+The width shown on a threaded hole in the view includes the chamfer at its mouth, which is wider than the thread itself. If you type 97.5 mm there, a thread with a pitch of 2 mm comes out at about 95.3 mm, and the pitch changes a little too. Type the size into {{ui:prop.diameter}} in the properties panel instead, for the hole and for the matching bolt, and give both the same {{ui:prop.pitch}}. The {{ui:prop.clearance}} is then added to the hole and makes it wider, never smaller. Measured across the tips of the thread, every threaded hole is narrower than its diameter.
+
+More: [Threads for 3D printing](chapter:threads-and-mechanics#threads-for-3d-printing)
+
 ### Why does my cylinder stay round when I pull one side?
 
 A cylinder has one diameter, so every handle changes both sides together, whether {{ui:inspector.keepProportions}} is on or off. For an oval, select the cylinder and click {{ui:inspector.makeEllipse}} in its properties: it becomes an {{ui:shape.ellipse}}, the same body, whose length and width you then set one by one. A cylinder with a chamfer, a fillet or a wall, a wrapped, sliced or grouped one, or one already turned into a mesh cannot be changed this way; take the {{ui:shape.ellipse}} from the start for those.
 
 More: [The shape's settings](chapter:shapes#the-shape-s-settings)
+
+### The size of my part changes when I turn the mouse wheel. How do I stop that?
+
+Once you have clicked into a number field, the mouse wheel changes its number while the pointer is over the field, with [[Ctrl]] in small steps. Click on empty space after typing, and the field no longer reacts. To protect the size for good, select the part and click the shield at the top of its settings ({{ui:contextMenu.lockShape}}) or press [[Ctrl]]+[[Shift]]+[[L]]: the part can still be moved, turned and grouped, but it keeps its size. The same click or key unlocks it.
+
+More: [Selecting](chapter:select-and-arrange#selecting)
 
 ### Why does grouping fail, or why does the result have gaps?
 
@@ -558,6 +576,12 @@ Put the text so that it reaches into the part as deep as you want it inlaid, its
 
 More: [Cutting one body out of another](chapter:solids-and-holes#cutting-one-body-out-of-another)
 
+### Is there a list of all shapes and their settings?
+
+Yes. The [shape catalogue (PDF)](https://layerling.com/downloads/layerling-shapes.pdf) lists every shape of the library with every setting, what it starts at, how far it goes and what it does. It is made again with each release.
+
+More: [All shapes at a glance](chapter:shapes#all-shapes-at-a-glance)
+
 ### How do I recess a logo into a part to a set depth?
 
 Place the logo, a sketch or an imported SVG for example, in front of the face it should go into, above a lid say; the two need not touch. Select the logo first, then the part, and click {{ui:editor.tool.punch}}. Choose {{ui:punch.depthLimit}}, set {{ui:punch.depth}}, for example 1 mm, and click {{ui:punch.apply}}: the part gets a pocket with a flat floor in the shape of the logo. The logo stays where it is; delete or hide it if you no longer need it. If a piece in a second colour should lie in the pocket, set a {{ui:punch.clearance}} so that it fits.
@@ -595,6 +619,12 @@ More: [Exporting](chapter:files-and-saving#exporting)
 layerling's 3MF carries no plates of its own: Bambu Studio and OrcaSlicer read the plates from a 3MF only together with its project settings, and those would replace your own printer, filament and process profiles, so the export leaves them out. After opening the file press **Arrange** (A) in the slicer: pieces that take up most of the bed go one to a plate. Or choose {{ui:export.platesEach}} under {{ui:export.plates}} in the export: you get a ZIP with one 3MF per plate, or with {{ui:export.saveToShared}} the single files in the server folder.
 
 More: [Exporting](chapter:files-and-saving#exporting)
+
+### Can I design something bigger than my printer's bed?
+
+Yes: in {{ui:workspace.title}} under {{ui:workspace.workplane}}, the list {{ui:workspace.size}} goes up to 2000 × 2000 mm, and {{ui:workspace.width}} and {{ui:workspace.length}} take up to 5000 mm each. To print it, first make a copy with {{ui:dashboard.openCopy}} in the design's menu on the start page, because the next steps move the parts apart. In the copy choose your printer under {{ui:workspace.printer}} in the same place: every build plate then has the size of its bed. Select a part that is too big for it and cut it with {{ui:split.modeFit}} in {{ui:editor.tool.split}}. Then, with nothing selected, click {{ui:editor.tool.buildPlates}} and in the bar {{ui:plates.arrange}}; what does not fit on a plate stays where it is, and [[D]] sets selected parts that hang in the air down.
+
+More: [Build plates](chapter:view-and-workplane#build-plates)
 
 ### How do my colours get into the slicer?
 
@@ -651,7 +681,7 @@ More: [A lid for an open body](chapter:edges-and-hollowing#a-lid-for-an-open-bod
 
 ### Lid hinges and latches: which one should I choose?
 
-For hinges under {{ui:lid.hingeStyle}}, {{ui:lid.hingeStyle.outside}} opens widest and supports the pinless {{ui:lid.hingeSnap}} and split lids, {{ui:lid.hingeStyle.flush}} hides the knuckles inside the wall (opening to about 140°), and {{ui:lid.hingeStyle.pivot}} lets an inset lid turn on side pins (about 95°). For latches under {{ui:lid.latchStyle}}, {{ui:lid.latchStyle.draw}} pull hardest (best with {{ui:lid.gasket}}), {{ui:lid.latchStyle.snap}} print directly on the lid with no loose parts, and clip latches also print in place with {{ui:lid.latchInPlace}}. If you print in PLA and open the box often, choose {{ui:lid.latchStyle.turn}}, {{ui:lid.latchStyle.bolt}}, {{ui:lid.latchStyle.slider}} or {{ui:lid.latchStyle.hook}}, which hold without bending plastic.
+For hinges under {{ui:lid.hingeStyle}}, {{ui:lid.hingeStyle.outside}} opens widest and supports the pinless {{ui:lid.hingeSnap}} and split lids, {{ui:lid.hingeStyle.flush}} hides the knuckles inside the wall (opening to about 140°), and {{ui:lid.hingeStyle.pivot}} lets an inset lid turn on side pins (about 95°). On a small box, {{ui:lid.hingeDots}} does without a pin that could break: two dots click into the lid. For latches under {{ui:lid.latchStyle}}, {{ui:lid.latchStyle.draw}} pull hardest (best with {{ui:lid.gasket}}), {{ui:lid.latchStyle.snap}} print directly on the lid with no loose parts, and clip latches also print in place with {{ui:lid.latchInPlace}}. If you print in PLA and open the box often, choose {{ui:lid.latchStyle.turn}}, {{ui:lid.latchStyle.bolt}}, {{ui:lid.latchStyle.slider}} or {{ui:lid.latchStyle.hook}}, which hold without bending plastic.
 
 More: [A lid for an open body](chapter:edges-and-hollowing#a-lid-for-an-open-body)
 

@@ -651,6 +651,15 @@ function shellBody(cad: OcctKernel, solid: ShapeHandle, thickness: number, openi
       if (smoothed) return smoothed;
       const skin = insideOut !== null ? skinOf(cad, target, insideOut) : "broken";
       const last = skin === "sound" ? insideOut : torn ?? (skin === "torn" ? insideOut : null);
+      // Sharp joins alone left an edge short of its corner on a stretched rounding: arc joins close it, and where no
+      // walls move apart the inside is the same.
+      if (last !== null && edges === "sharp" && edgesMissCorners(cad, last)) {
+        try {
+          return shellBody(cad, solid, thickness, openings, "round", { value: null }, options, skipBevels, externalDeadline);
+        } catch (error) {
+          if (mustSurface(error)) throw error;
+        }
+      }
       if (last !== null) return cad.copy(last);
     }
     if (slopedTop) {
@@ -690,10 +699,11 @@ function shellBody(cad: OcctKernel, solid: ShapeHandle, thickness: number, openi
 /**
  * The skin of a body the kernel hollowed and calls valid: "broken" where it lies over itself, is turned inside out or
  * runs through itself, "torn" where only its drawing has gaps the body did not have before. A body with free surfaces
- * is not judged: a small fold there (the bowl of #1183) has always been taken.
+ * is only asked whether its edges end at their corners: a small fold there (the bowl of #1183) has always been taken.
  */
 function skinOf(cad: OcctKernel, before: ShapeHandle, hollowed: ShapeHandle): "sound" | "torn" | "broken" {
-  if (cad.subShapeCount(hollowed, "face") > MAX_DRAWN_FACES || !onlyPlainFaces(cad, before)) return "sound";
+  if (cad.subShapeCount(hollowed, "face") > MAX_DRAWN_FACES) return "sound";
+  if (!onlyPlainFaces(cad, before)) return edgesMissCorners(cad, hollowed) && !edgesMissCorners(cad, before) ? "torn" : "sound";
   // All look at the same coarse mesh, on a copy: the body keeps the triangulation it carries.
   const copies = [cad.copy(hollowed)];
   try {
@@ -704,6 +714,40 @@ function skinOf(cad: OcctKernel, before: ShapeHandle, hollowed: ShapeHandle): "s
     return gaps > openMeshEdges(cad, copies[1]) + MAX_LOOSE_EDGES ? "torn" : "sound";
   } finally {
     releaseAll(cad, copies);
+  }
+}
+
+/** So far from its corner an edge may end, in mm. */
+const MAX_CORNER_MISS = 0.05;
+
+/**
+ * Whether an edge of the body ends away from its corners. With sharp inner edges the kernel leaves the inside of a
+ * stretched rounding too short to reach the walls beside it, widens the corners' tolerance over the gap (2 mm on a box
+ * of 40 mm) and calls the body valid; drawn, its floor and walls are dented towards the end of that short edge.
+ */
+function edgesMissCorners(cad: OcctKernel, solid: ShapeHandle) {
+  const edges = cad.getSubShapes(solid, "edge");
+  try {
+    return edges.some((edge) => {
+      const corners = cad.getSubShapes(edge, "vertex");
+      try {
+        if (corners.length === 0 || cad.curveLength(edge) < MAX_CORNER_MISS) return false;
+        const at = corners.map((corner) => cad.vertexPosition(corner));
+        const { first, last } = cad.curveParameters(edge);
+        return [first, last].some((parameter) => {
+          const end = cad.curvePointAtParam(edge, parameter);
+          return Math.min(...at.map((corner) => Math.hypot(corner.x - end.x, corner.y - end.y, corner.z - end.z))) > MAX_CORNER_MISS;
+        });
+      } finally {
+        releaseAll(cad, corners);
+      }
+    });
+  } catch (error) {
+    // An edge the kernel has no curve for says nothing.
+    if (mustSurface(error)) throw error;
+    return false;
+  } finally {
+    releaseAll(cad, edges);
   }
 }
 

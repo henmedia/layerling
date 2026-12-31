@@ -1,7 +1,9 @@
 import { NUT_POCKET_ROOM, nutPocketFields } from "@/lib/nutPocketSizes";
 import { screwHoleFields } from "@/lib/screwHoleSizes";
+import { MAX_PIPE_CLAMP_DIAMETER, MAX_PIPE_CLAMP_EAR_LENGTH, MAX_PIPE_CLAMP_GAP, MAX_PIPE_CLAMP_PLAY, MAX_PIPE_CLAMP_SCREW_ROWS, MAX_PIPE_CLAMP_SLOT_DEPTH, MAX_PIPE_CLAMP_SLOT_PITCH, MAX_PIPE_CLAMP_SLOT_WIDTH, MAX_PIPE_CLAMP_SPACER_THICKNESS, MAX_PIPE_CLAMP_WALL, MIN_PIPE_CLAMP_DIAMETER, MIN_PIPE_CLAMP_GAP, MIN_PIPE_CLAMP_PLAY, MIN_PIPE_CLAMP_SCREW_ROWS, MIN_PIPE_CLAMP_SLOT_DEPTH, MIN_PIPE_CLAMP_SLOT_PITCH, MIN_PIPE_CLAMP_SLOT_WIDTH, MIN_PIPE_CLAMP_SPACER_THICKNESS, MIN_PIPE_CLAMP_WALL, type PipeClampScrewSize, isPipeClampScrewSize } from "@/lib/pipeClampLimits";
+export { PIPE_CLAMP_SCREW_SIZES, MIN_PIPE_CLAMP_DIAMETER, MAX_PIPE_CLAMP_DIAMETER, MIN_PIPE_CLAMP_PLAY, MAX_PIPE_CLAMP_PLAY, MIN_PIPE_CLAMP_WALL, MAX_PIPE_CLAMP_WALL, MIN_PIPE_CLAMP_SCREW_ROWS, MAX_PIPE_CLAMP_SCREW_ROWS, MIN_PIPE_CLAMP_GAP, MAX_PIPE_CLAMP_GAP, MAX_PIPE_CLAMP_EAR_LENGTH, MIN_PIPE_CLAMP_SPACER_THICKNESS, MAX_PIPE_CLAMP_SPACER_THICKNESS, MIN_PIPE_CLAMP_SLOT_WIDTH, MAX_PIPE_CLAMP_SLOT_WIDTH, MIN_PIPE_CLAMP_SLOT_PITCH, MAX_PIPE_CLAMP_SLOT_PITCH, MIN_PIPE_CLAMP_SLOT_DEPTH, MAX_PIPE_CLAMP_SLOT_DEPTH, isPipeClampScrewSize, type PipeClampScrewSize } from "@/lib/pipeClampLimits";
 
-// Plain numbers only: the start page loads this through the shapes' settings, so no three.js here (the mesh is in pipeClamp.ts).
+// Plain numbers only, no three.js here: the mesh is in pipeClamp.ts.
 /*
  * Pipe clamp (Discussion #2523, also #2199/#2208 and #2312): a ring around a pipe or rod with a clamping gap and two
  * ears tightened by a socket head cap screw (ISO 4762) and a hex nut (ISO 4032), either in one piece with a single gap
@@ -32,39 +34,24 @@ import { screwHoleFields } from "@/lib/screwHoleSizes";
  *   through both tabs (no head counterbore, no nut pocket); single pipe only.
  */
 
-export type PipeClampScrewSize = "M3" | "M4" | "M5" | "M6" | "M8";
-export const PIPE_CLAMP_SCREW_SIZES: readonly PipeClampScrewSize[] = ["M3", "M4", "M5", "M6", "M8"];
-
 export type PipeClampParts = "onePiece" | "twoHalves" | "strap" | "pClip";
 
 export const DEFAULT_PIPE_CLAMP_DIAMETER = 25;
-export const MIN_PIPE_CLAMP_DIAMETER = 4;
-export const MAX_PIPE_CLAMP_DIAMETER = 200;
 
 export const DEFAULT_PIPE_CLAMP_PLAY = 0.4;
-export const MIN_PIPE_CLAMP_PLAY = 0;
-export const MAX_PIPE_CLAMP_PLAY = 3;
 
 export const DEFAULT_PIPE_CLAMP_WALL = 4;
-export const MIN_PIPE_CLAMP_WALL = 1.2;
-export const MAX_PIPE_CLAMP_WALL = 20;
 
 /** The second pipe of a double clamp (Discussion #2613): 0 is none, else the same range as the first. */
 export const NO_PIPE_CLAMP_SECOND_PIPE = 0;
-/** Screws side by side along the pipe on a wide clamp (Discussion #2613). */
-export const MIN_PIPE_CLAMP_SCREW_ROWS = 1;
-export const MAX_PIPE_CLAMP_SCREW_ROWS = 8;
 export const DEFAULT_PIPE_CLAMP_SCREW_ROWS = 1;
 
 export const DEFAULT_PIPE_CLAMP_WIDTH = 12;
 
 export const DEFAULT_PIPE_CLAMP_GAP = 3;
-export const MIN_PIPE_CLAMP_GAP = 0.5;
-export const MAX_PIPE_CLAMP_GAP = 20;
 
 /** Ear length from the ring's outside to the ear's outer end in mm (Discussion #3176): 0 = automatic. */
 export const DEFAULT_PIPE_CLAMP_EAR_LENGTH = 0;
-export const MAX_PIPE_CLAMP_EAR_LENGTH = 100;
 
 export const DEFAULT_PIPE_CLAMP_SCREW_SIZE: PipeClampScrewSize = "M4";
 export const DEFAULT_PIPE_CLAMP_SINK_HEAD = true;
@@ -74,8 +61,6 @@ export const DEFAULT_PIPE_CLAMP_SINGLE_EAR = false;
 
 /** The wall strap's stand-off plate (Discussion #2730): a separate plate between strap and wall, its thickness in mm. */
 export const DEFAULT_PIPE_CLAMP_SPACER = false;
-export const MIN_PIPE_CLAMP_SPACER_THICKNESS = 1;
-export const MAX_PIPE_CLAMP_SPACER_THICKNESS = 50;
 export const DEFAULT_PIPE_CLAMP_SPACER_THICKNESS = 3;
 /** Free space between the strap and its stand-off plate on the print bed, in mm. */
 export const PIPE_CLAMP_SPACER_CLEARANCE = 4;
@@ -85,15 +70,8 @@ export const PIPE_CLAMP_SPACER_CLEARANCE = 4;
  * and many small fingers are left and the ring bends over a large pipe instead of being stressed. Single pipe only.
  */
 export const DEFAULT_PIPE_CLAMP_SLOTS = false;
-export const MIN_PIPE_CLAMP_SLOT_WIDTH = 0.6;
-export const MAX_PIPE_CLAMP_SLOT_WIDTH = 6;
 export const DEFAULT_PIPE_CLAMP_SLOT_WIDTH = 1.5;
-/** Distance from one slot's centre to the next, along the bore, in mm. */
-export const MIN_PIPE_CLAMP_SLOT_PITCH = 2;
-export const MAX_PIPE_CLAMP_SLOT_PITCH = 30;
 export const DEFAULT_PIPE_CLAMP_SLOT_PITCH = 4;
-export const MIN_PIPE_CLAMP_SLOT_DEPTH = 0.4;
-export const MAX_PIPE_CLAMP_SLOT_DEPTH = 19;
 export const DEFAULT_PIPE_CLAMP_SLOT_DEPTH = 2.5;
 /** Outer band of the wall that the slots never cut into, in mm. */
 export const PIPE_CLAMP_SLOT_MIN_BAND = 1.2;
@@ -158,10 +136,6 @@ export type PipeClampFastener = {
 
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
 const finite = (value: unknown): value is number => typeof value === "number" && Number.isFinite(value);
-
-export function isPipeClampScrewSize(value: unknown): value is PipeClampScrewSize {
-  return typeof value === "string" && (PIPE_CLAMP_SCREW_SIZES as readonly string[]).includes(value);
-}
 
 export function normalizePipeClampDiameter(value: unknown) {
   return finite(value) ? clamp(value, MIN_PIPE_CLAMP_DIAMETER, MAX_PIPE_CLAMP_DIAMETER) : DEFAULT_PIPE_CLAMP_DIAMETER;

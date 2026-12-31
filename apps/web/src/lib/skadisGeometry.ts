@@ -960,7 +960,7 @@ export const SKADIS_PART_START: Record<Exclude<SkadisPart, "hook">, { width: num
   label: { width: 64, height: 1, holder: 15 },
   // A slot back with three slots, and the peg in its one fixed size (its height is how far it stands off the wall).
   rail: { width: 75, height: 75, holder: 6.5 },
-  railPeg: { width: 20, height: 4.8, holder: 20 },
+  railPeg: { width: 20, height: 3.95, holder: 20 },
   // An openGrid board of 4 x 4 cells, the full kind, and the full snap.
   openGrid: { width: 112, height: 112, holder: 6.8 },
   openGridSnap: { width: 25.6, height: 25.6, holder: 6.8 },
@@ -1393,12 +1393,14 @@ export function skadisBoardPieces(width: number, height: number, bed: number, cl
  * apart and centred, as many as its width holds; each is open at the bottom and ends in a round stop near the top, so
  * the part is set on the pegs from above and hangs on them by its stops (Discussion #2844: the slots ran the other way
  * round before, open at the top, and such a part slid off again). A slot is narrow at the back face (15.3 mm) and
- * widens 45° to 20.3 mm deeper in, 5 mm deep in all, so the peg's head goes in from below and cannot come out towards
+ * widens 45° to 20.3 mm deeper in, 4.15 mm deep in all, so the peg's head goes in from below and cannot come out towards
  * the front. These are the measures of the openly published slot that many grid walls use, on the 25 mm grid of their
- * boards, so their pegs fit as well as this peg does. That wall's pegs come with a dimple (the older ones) or with
+ * boards, so their pegs fit as well as this peg does. The slot was 5 mm deep at first, narrow for 0.85 mm too long:
+ * the edges beside its mouth were then too thick to go between the wall and a head that widens 0.5 mm above it, and the
+ * back could not be slid onto such a peg (Discussion #2449). That wall's pegs come with a dimple (the older ones) or with
  * snaps (the newer ones) that click into a matching slot; this slot has neither, so both kinds slide in and out freely.
  *
- * The peg is that head on a short neck: 20 mm across, 1 mm straight, narrowing 45° to the 15 mm neck, 4.8 mm tall in
+ * The peg is that head on a short neck: 20 mm across, 1 mm straight, narrowing 45° to the 15 mm neck, 3.95 mm tall in
  * all, with a countersunk hole for a 4 mm screw. Screwed to a wall or a plank it carries any slot back; it is printed
  * standing on its neck. With 0.2 mm less height than the slot is deep and 0.15 mm room on each side, the back lies
  * flat against the wall.
@@ -1414,14 +1416,14 @@ export function skadisBoardPieces(width: number, height: number, bed: number, cl
 /** The slot: its width at the back face and deep inside, how deep it stays narrow, and its whole depth. */
 export const SKADIS_RAIL_SLOT_NECK = 15.3;
 export const SKADIS_RAIL_SLOT_HEAD = 20.3;
-const RAIL_SLOT_NECK_DEPTH = 1.288;
-export const SKADIS_RAIL_SLOT_DEPTH = 5;
+const RAIL_SLOT_NECK_DEPTH = 0.438;
+export const SKADIS_RAIL_SLOT_DEPTH = 4.15;
 /** The distance between the slots: the grid of the boards they hang on. */
 export const SKADIS_RAIL_PITCH = 25;
 /** How far the centre of a slot's stop lies below the back's top edge. */
 export const SKADIS_RAIL_STOP = 12.5;
 /** The least material in front of the slots and beside the outermost ones. */
-export const SKADIS_RAIL_FRONT = 1.5;
+export const SKADIS_RAIL_FRONT = 2.35;
 const RAIL_SIDE = 2;
 export const MIN_SKADIS_RAIL_WIDTH = SKADIS_RAIL_SLOT_HEAD + 2 * RAIL_SIDE;
 export const MIN_SKADIS_RAIL_HEIGHT = 25;
@@ -1431,7 +1433,7 @@ export const MAX_SKADIS_RAIL_DEPTH = 50;
 export const SKADIS_RAIL_PEG_DIAMETER = 20;
 export const SKADIS_RAIL_PEG_NECK = 15;
 const RAIL_PEG_HEAD = 1;
-export const SKADIS_RAIL_PEG_HEIGHT = 4.8;
+export const SKADIS_RAIL_PEG_HEIGHT = 3.95;
 
 export function normalizeSkadisRailDepth(value?: number) {
   return clamp(Number.isFinite(value) ? (value as number) : SKADIS_PART_START.rail.holder, MIN_SKADIS_RAIL_DEPTH, MAX_SKADIS_RAIL_DEPTH);

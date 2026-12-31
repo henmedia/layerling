@@ -96,7 +96,7 @@ Bővebben: [Telepítés alkalmazásként](chapter:offline-and-install#telepites-
 
 ### Működik a layerling internet nélkül?
 
-Igen, az első látogatás után hálózat nélkül is elindul, legjobb alkalmazásként telepítve – amint az offline másolat a háttérben eltárolódott, a CAD-mag is a gépeden marad. Csak a japán és kínai karakterkészletek, valamint az útmutató képei töltődnek le szükség esetén.
+Igen, az első látogatás után hálózat nélkül is elindul, legjobb alkalmazásként telepítve – amint az offline másolat a háttérben eltárolódott, a CAD-mag is a gépeden marad. Csak a japán és kínai karakterkészletek, valamint az útmutató képei töltődnek le szükség esetén. A felület nyelvei közül az offline másolat az angolt és az itt használtakat tartalmazza; válassz ki egy másikat egyszer, amíg van kapcsolat, és az is működik offline.
 
 Bővebben: [Telepítés alkalmazásként](chapter:offline-and-install#telepites-alkalmazaskent)
 
@@ -390,17 +390,35 @@ Az átméretezett csoport mindent megnyújt, ami benne van, mintha gumira lenne 
 
 Bővebben: [Csoport átméretezése: a lyukak és kis részek megmaradnak](chapter:solids-and-holes#csoport-atmeretezese-a-lyukak-es-kis-reszek-megmaradnak)
 
+### Miért lesz nagyobb a fecskefark, amikor lyukká alakítom?
+
+Hogy a másik fele becsússzon: lyukként a {{ui:shape.dovetail}} minden oldalon a {{ui:prop.dovetailClearance}} értékével nagyobb, ez kezdetben 0,2 mm. A megjelenített szélesség és hossz továbbra is a tömör testé. Ugyanez igaz erre is: {{ui:shape.profileBar}}. Ha csak egy trapézra van szükséged, állítsd a {{ui:prop.dovetailClearance}} értékét 0-ra, és a lyuk pontosan akkora lesz, mint a tömör test. Ha az alkatrész csoportban van, nyisd meg a {{ui:group.edit}} gombbal, és jelöld ki.
+
+Bővebben: [Fecskefark](chapter:threads-and-mechanics#fecskefark)
+
 ### Miért marad ugyanakkora a menetem, amikor nagyobbá teszek egy csoportot?
 
 Egy lapban vagy kerek fal nélkül álló menet megtartja a méretét, hogy a csavar továbbra is illeszkedjen. Egy kerek test, például tégely vagy fedél falán ülő menet átmérője együtt nő a testtel, ha a csoportot a tengelyre merőleges mindkét irányban egyformán nagyítod. A menetemelkedés változatlan marad. Méretezd át mindkét felet (a tégelyt és a fedelet) egyformán, hogy továbbra is illeszkedjenek. Ha magad akarod megadni az átmérőt, nyisd meg vagy bontsd fel a csoportot, jelöld ki a menetet, és írd be az átmérőt.
 
 Bővebben: [Csoport átméretezése: a lyukak és kis részek megmaradnak](chapter:solids-and-holes#csoport-atmeretezese-a-lyukak-es-kis-reszek-megmaradnak)
 
+### Miért kisebb a menetes furatom, mint a beírt méret?
+
+A nézetben a menetes furatnál látható szélességbe a nyílás letörése is beleszámít, az pedig szélesebb magánál a menetnél. Ha oda 97,5 mm-t írsz, egy 2 mm emelkedésű menet körülbelül 95,3 mm lesz, és az emelkedés is változik egy kicsit. Írd a méretet inkább a tulajdonságpanel {{ui:prop.diameter}} mezőjébe a furatnál és a hozzá való csavarnál is, és a {{ui:prop.pitch}} mezőben adj meg mindkettőnek azonos értéket. A {{ui:prop.clearance}} értéke ekkor hozzáadódik a furathoz, és szélesebbé teszi, sosem szűkebbé. A menet csúcsai között mérve minden menetes furat szűkebb az átmérőjénél.
+
+Bővebben: [Menetek 3D nyomtatáshoz](chapter:threads-and-mechanics#menetek-3d-nyomtatashoz)
+
 ### Miért marad kerek a hengerem, ha az egyik oldalát húzom?
 
 A hengernek egyetlen átmérője van, ezért minden fogantyú egyszerre változtatja mindkét oldalt, akár be van kapcsolva a(z) {{ui:inspector.keepProportions}}, akár nem. Oválishoz jelöld ki a hengert, és a tulajdonságai között kattints a(z) {{ui:inspector.makeEllipse}} gombra: {{ui:shape.ellipse}} lesz belőle, ugyanaz a test, amelynek hosszát és szélességét ezután külön állítod be. Letöréssel, lekerekítéssel vagy fallal ellátott, rátekert, szeletelt vagy csoportosított, illetve már hálóvá alakított henger így nem alakítható át; ezekhez eleve a(z) {{ui:shape.ellipse}} alakzatot használd.
 
 Bővebben: [Az alakzat beállításai](chapter:shapes#az-alakzat-beallitasai)
+
+### Az egér görgőjének forgatásakor megváltozik az elem mérete. Hogyan akadályozhatom meg?
+
+Ha belekattintottál egy számmezőbe, az egér görgője módosítja a számot, amíg a mutató a mező felett van, a [[Ctrl]] billentyűvel kis lépésekben. A beírás után kattints egy üres helyre, és a mező többé nem reagál. A méret tartós védelméhez jelöld ki az elemet, és kattints a pajzsra a beállítások tetején ({{ui:contextMenu.lockShape}}), vagy nyomd meg a [[Ctrl]]+[[Shift]]+[[L]] kombinációt: az elem továbbra is mozgatható, forgatható és csoportosítható, de a mérete megmarad. Ugyanaz a kattintás vagy billentyűkombináció oldja fel.
+
+Bővebben: [Kijelölés](chapter:select-and-arrange#selecting)
 
 ### Miért nem sikerül a csoportosítás, vagy miért vannak rések az eredményben?
 
@@ -558,6 +576,12 @@ Helyezd el a szöveget úgy, hogy olyan mélyen nyúljon az alkatrészbe, amilye
 
 Bővebben: [Egy test kivágása egy másikból](chapter:solids-and-holes#cutting-one-body-out-of-another)
 
+### Van lista az összes alakzatról és a beállításaikról?
+
+Igen. Az [alakzatkatalógus (PDF)](https://layerling.com/downloads/layerling-shapes-hu.pdf) a könyvtár minden alakzatát felsorolja az összes beállítással: a kezdőértékkel, a tartománnyal és a hatással. Minden kiadáskor újra elkészül.
+
+Bővebben: [Minden alakzat egy pillantással](chapter:shapes#minden-alakzat-egy-pillantassal)
+
 ### Hogyan süllyeszthetek egy logót adott mélységig egy alkatrészbe?
 
 Helyezd a logót, például egy vázlatot vagy importált SVG-t, az elé a felület elé, amelybe bele kell kerülnie, például egy fedél fölé; a kettőnek nem kell érintkeznie. Először a logót jelöld ki, aztán az alkatrészt, és kattints a(z) {{ui:editor.tool.punch}} gombra. Válaszd a(z) {{ui:punch.depthLimit}} opciót, állítsd be a(z) {{ui:punch.depth}} értékét, például 1 mm-re, és kattints a(z) {{ui:punch.apply}} gombra: az alkatrész lapos fenekű, logó alakú zsebet kap. A logó a helyén marad; töröld vagy rejtsd el, ha már nincs rá szükséged. Ha egy második színű darabnak kell a zsebbe kerülnie, állíts be egy {{ui:punch.clearance}} értéket, hogy beleilljen.
@@ -595,6 +619,12 @@ Bővebben: [Exportálás](chapter:files-and-saving#exportalas)
 A layerling 3MF-je nem hordoz saját lapokat: a Bambu Studio és az OrcaSlicer a lapokat csak a projektbeállításokkal együtt olvassa be egy 3MF-ből, ezek viszont felülírnák a saját nyomtató-, filament- és folyamatprofilodat, ezért az export kihagyja őket. A fájl megnyitása után nyomd meg a szeletelőben az **Arrange** (A) gombot: a nyomtatótér nagy részét kitöltő darabok egyenként kerülnek egy lapra. Vagy válaszd exportáláskor a {{ui:export.plates}} alatt a {{ui:export.platesEach}} lehetőséget: kapsz egy ZIP-et tárgyasztalonként egy 3MF-fel, vagy a(z) {{ui:export.saveToShared}} gombbal az egyes fájlokat a szervermappában.
 
 Bővebben: [Exportálás](chapter:files-and-saving#exportalas)
+
+### Tervezhetek a nyomtatóm tárgyasztalánál nagyobb dolgot?
+
+Igen: a {{ui:workspace.title}} ablakban, a {{ui:workspace.workplane}} részben a {{ui:workspace.size}} lista 2000 × 2000 mm-ig terjed, a {{ui:workspace.width}} és a {{ui:workspace.length}} mezőbe pedig legfeljebb 5000 mm-t írhatsz. Nyomtatáshoz először készíts másolatot a kezdőlapon, a terv menüjében: {{ui:dashboard.openCopy}}, mert a következő lépések széthúzzák az alkatrészeket. A másolatban ugyanitt, a {{ui:workspace.printer}} mezőben válaszd ki a nyomtatódat: ekkor minden tárgyasztal akkora lesz, mint a nyomtatódé. A túl nagy alkatrészt jelöld ki, és vágd szét a {{ui:editor.tool.split}} eszköz {{ui:split.modeFit}} módjával. Ezután kijelölés nélkül kattints a {{ui:editor.tool.buildPlates}} gombra, majd a sávban az {{ui:plates.arrange}} gombra; ami nem fér el egy tárgyasztalon, a helyén marad, a [[D]] pedig leteszi a kijelölt, levegőben lógó alkatrészeket.
+
+Bővebben: [Tárgyasztalok](chapter:view-and-workplane#targyasztalok)
 
 ### Hogyan jutnak el a színeim a szeletelőbe?
 
@@ -651,7 +681,7 @@ Bővebben: [Fedél nyitott testhez](chapter:edges-and-hollowing#fedel-nyitott-te
 
 ### Fedélzsanérok és zárak: melyiket válasszam?
 
-A {{ui:lid.hingeStyle}} zsanérjai közül a {{ui:lid.hingeStyle.outside}} nyílik a legszélesebbre és támogatja a csap nélküli {{ui:lid.hingeSnap}} pattintást meg az osztott fedeleket, a {{ui:lid.hingeStyle.flush}} a falba rejti a zsanért (kb. 140°-ig nyílik), a {{ui:lid.hingeStyle.pivot}} pedig oldalsó csapokon fordítja a süllyesztett fedelet (kb. 95°). A {{ui:lid.latchStyle}} zárak közül a {{ui:lid.latchStyle.draw}} szorít legerősebben ({{ui:lid.gasket}} mellé ideális), a {{ui:lid.latchStyle.snap}} külön alkatrészek nélkül közvetlenül a fedélre nyomtatódik, a kapcsok pedig {{ui:lid.latchInPlace}} opcióval egyben is nyomtathatók. Ha PLA-ból nyomtatsz és gyakran nyitod a dobozt, válaszd a {{ui:lid.latchStyle.turn}}, {{ui:lid.latchStyle.bolt}}, {{ui:lid.latchStyle.slider}} vagy {{ui:lid.latchStyle.hook}} megoldást, ahol nem hajlik a műanyag.
+A {{ui:lid.hingeStyle}} zsanérjai közül a {{ui:lid.hingeStyle.outside}} nyílik a legszélesebbre és támogatja a csap nélküli {{ui:lid.hingeSnap}} pattintást meg az osztott fedeleket, a {{ui:lid.hingeStyle.flush}} a falba rejti a zsanért (kb. 140°-ig nyílik), a {{ui:lid.hingeStyle.pivot}} pedig oldalsó csapokon fordítja a süllyesztett fedelet (kb. 95°). Kis doboznál a(z) {{ui:lid.hingeDots}} nem igényel csapot, ami eltörhetne: két bütyök pattan be a fedélbe. A {{ui:lid.latchStyle}} zárak közül a {{ui:lid.latchStyle.draw}} szorít legerősebben ({{ui:lid.gasket}} mellé ideális), a {{ui:lid.latchStyle.snap}} külön alkatrészek nélkül közvetlenül a fedélre nyomtatódik, a kapcsok pedig {{ui:lid.latchInPlace}} opcióval egyben is nyomtathatók. Ha PLA-ból nyomtatsz és gyakran nyitod a dobozt, válaszd a {{ui:lid.latchStyle.turn}}, {{ui:lid.latchStyle.bolt}}, {{ui:lid.latchStyle.slider}} vagy {{ui:lid.latchStyle.hook}} megoldást, ahol nem hajlik a műanyag.
 
 Bővebben: [Fedél nyitott testhez](chapter:edges-and-hollowing#fedel-nyitott-testhez)
 

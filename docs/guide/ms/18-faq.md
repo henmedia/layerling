@@ -96,7 +96,7 @@ Lagi: [Memasang sebagai aplikasi](chapter:offline-and-install#installing-as-an-a
 
 ### Adakah layerling berfungsi tanpa internet?
 
-Ya, selepas lawatan pertama ia boleh dimulakan tanpa rangkaian, dan paling baik dipasang sebagai aplikasi — sebaik sahaja salinan luar talian disimpan di latar belakang, kernel CAD turut disimpan pada komputer anda. Hanya set aksara Jepun dan Cina serta gambar panduan diambil apabila diperlukan.
+Ya, selepas lawatan pertama ia boleh dimulakan tanpa rangkaian, dan paling baik dipasang sebagai aplikasi — sebaik sahaja salinan luar talian disimpan di latar belakang, kernel CAD turut disimpan pada komputer anda. Hanya set aksara Jepun dan Cina serta gambar panduan diambil apabila diperlukan. Daripada bahasa antara muka, salinan luar talian mengandungi bahasa Inggeris dan bahasa yang anda gunakan di sini; pilih bahasa lain sekali semasa anda bersambung, dan ia juga berfungsi di luar talian.
 
 Lagi: [Memasang sebagai aplikasi](chapter:offline-and-install#installing-as-an-app)
 
@@ -390,17 +390,35 @@ Kumpulan yang diubah saiz meregangkan segala-galanya di dalamnya, seolah-olah di
 
 Lagi: [Mengubah saiz kumpulan: mengekalkan lubang dan bahagian kecil](chapter:solids-and-holes#resizing-a-group-keeping-holes-and-small-parts)
 
+### Mengapa sambungan dovetail saya menjadi lebih besar apabila saya menjadikannya lubang?
+
+Supaya separuh yang satu lagi dapat meluncur masuk: sebagai lubang, {{ui:shape.dovetail}} membesar pada setiap sisi mengikut {{ui:prop.dovetailClearance}}, 0.2 mm pada mulanya. Lebar dan panjang yang dipaparkan kekal seperti bentuk pejal. {{ui:shape.profileBar}} juga begitu. Jika anda hanya mahukan trapezoid, tetapkan {{ui:prop.dovetailClearance}} kepada 0, dan lubang itu sama besar dengan bentuk pejal. Jika bahagian itu berada dalam kumpulan, buka kumpulan dengan {{ui:group.edit}} dan pilih bahagian itu untuk mengubahnya.
+
+Lagi: [Ekor merpati](chapter:threads-and-mechanics#ekor-merpati)
+
 ### Mengapa benang saya kekal sama saiz apabila saya membesarkan kumpulan?
 
 Benang pada plat atau tanpa dinding bulat di sekelilingnya mengekalkan saiznya supaya skru masih muat. Benang pada dinding badan bulat, seperti balang atau penutup, membesar diameternya bersama badan itu apabila anda membesarkan kumpulan secara sama rata pada kedua-dua arah melintang paksinya. Picnya kekal sama. Ubah saiz kedua-dua bahagian (balang dan penutup) dengan cara yang sama supaya ia masih muat bersama. Untuk menetapkan diameter sendiri, buka kumpulan atau nyahkumpulkannya, pilih benang dan taip diameternya.
 
 Lagi: [Mengubah saiz kumpulan: mengekalkan lubang dan bahagian kecil](chapter:solids-and-holes#resizing-a-group-keeping-holes-and-small-parts)
 
+### Mengapa lubang berulir saya lebih kecil daripada saiz yang saya taip?
+
+Lebar yang ditunjukkan pada lubang berulir dalam paparan termasuk serongan di mulutnya, yang lebih lebar daripada ulir itu sendiri. Jika anda menaip 97.5 mm di situ, ulir dengan pic 2 mm menjadi kira-kira 95.3 mm, dan picnya juga berubah sedikit. Sebaliknya, taip saiz itu dalam {{ui:prop.diameter}} pada panel sifat, untuk lubang dan untuk bolt yang sepadan, dan berikan nilai {{ui:prop.pitch}} yang sama kepada kedua-duanya. Nilai {{ui:prop.clearance}} kemudian ditambah pada lubang dan menjadikannya lebih lebar, tidak sekali-kali lebih sempit. Jika diukur antara hujung-hujung ulir, setiap lubang berulir lebih sempit daripada diameternya.
+
+Lagi: [Ulir untuk percetakan 3D](chapter:threads-and-mechanics#threads-for-3d-printing)
+
 ### Mengapa silinder saya kekal bulat apabila saya menarik satu sisi?
 
 Silinder mempunyai satu diameter, jadi setiap pemegang mengubah kedua-dua sisi bersama-sama, sama ada {{ui:inspector.keepProportions}} dihidupkan atau dimatikan. Untuk bentuk bujur, pilih silinder dan klik {{ui:inspector.makeEllipse}} dalam sifatnya: ia menjadi {{ui:shape.ellipse}}, badan yang sama, yang panjang dan lebarnya kemudian boleh anda tetapkan satu demi satu. Silinder yang mempunyai chamfer, fillet atau dinding, yang dibalut, dihiris atau dikumpulkan, atau yang telah ditukar menjadi jejaring, tidak boleh diubah dengan cara ini; gunakan {{ui:shape.ellipse}} dari awal untuk keadaan tersebut.
 
 Lagi: [Tetapan bentuk](chapter:shapes#the-shape-s-settings)
+
+### Saiz bahagian saya berubah apabila saya memutar roda tetikus. Bagaimana saya menghalangnya?
+
+Selepas anda mengklik dalam medan nombor, roda tetikus mengubah nombornya selagi penuding berada di atas medan itu, dengan [[Ctrl]] dalam langkah kecil. Klik ruang kosong selepas menaip, dan medan itu tidak lagi bertindak balas. Untuk melindungi saiz secara kekal, pilih bahagian itu dan klik perisai di bahagian atas tetapannya ({{ui:contextMenu.lockShape}}) atau tekan [[Ctrl]]+[[Shift]]+[[L]]: bahagian itu masih boleh dialihkan, diputar dan dikumpulkan, tetapi saiznya kekal. Klik atau pintasan yang sama membuka kuncinya.
+
+Lagi: [Memilih](chapter:select-and-arrange#selecting)
 
 ### Mengapa pengumpulan gagal, atau mengapa hasilnya mempunyai celah?
 
@@ -558,6 +576,12 @@ Letakkan teks supaya ia masuk ke dalam bahagian itu sedalam yang anda mahu, deng
 
 Lagi: [Memotong satu jasad keluar daripada jasad lain](chapter:solids-and-holes#cutting-one-body-out-of-another)
 
+### Adakah senarai semua bentuk dan tetapannya?
+
+Ya. [Katalog bentuk (PDF)](https://layerling.com/downloads/layerling-shapes-ms.pdf) menyenaraikan setiap bentuk dalam pustaka dengan semua tetapan: nilai permulaan, julat dan fungsinya. Ia dibuat semula pada setiap keluaran.
+
+Lagi: [Semua bentuk sepintas lalu](chapter:shapes#semua-bentuk-sepintas-lalu)
+
 ### Bagaimanakah cara saya membenamkan logo ke dalam bahagian hingga kedalaman tertentu?
 
 Letakkan logo, misalnya lakaran atau SVG yang diimport, di hadapan permukaan tempat ia hendak masuk, contohnya di atas penutup; kedua-duanya tidak perlu bersentuhan. Pilih logo dahulu, kemudian bahagian itu, dan klik {{ui:editor.tool.punch}}. Pilih {{ui:punch.depthLimit}}, tetapkan {{ui:punch.depth}}, contohnya 1 mm, dan klik {{ui:punch.apply}}: bahagian itu mendapat poket berdasar rata berbentuk logo. Logo kekal di tempatnya; padam atau sembunyikannya jika anda tidak memerlukannya lagi. Jika kepingan warna kedua perlu diletakkan di dalam poket itu, tetapkan {{ui:punch.clearance}} supaya ia muat.
@@ -595,6 +619,12 @@ Lagi: [Mengeksport](chapter:files-and-saving#exporting)
 3MF layerling tidak membawa plat sendiri: Bambu Studio dan OrcaSlicer hanya membaca plat daripada 3MF bersama tetapan projeknya, dan tetapan itu akan menggantikan profil pencetak, filamen dan proses anda sendiri, jadi eksport meninggalkannya. Selepas fail dibuka, tekan **Arrange** (A) dalam slicer: bahagian yang memenuhi hampir seluruh katil diletakkan satu pada setiap plat. Atau pilih {{ui:export.platesEach}} di bawah {{ui:export.plates}} semasa eksport: anda mendapat ZIP dengan satu 3MF bagi setiap plat, atau dengan {{ui:export.saveToShared}} fail-fail berasingan di dalam folder pelayan.
 
 Lagi: [Mengeksport](chapter:files-and-saving#exporting)
+
+### Bolehkah saya mereka bentuk sesuatu yang lebih besar daripada plat pencetak saya?
+
+Ya: dalam {{ui:workspace.title}} di bawah {{ui:workspace.workplane}}, senarai {{ui:workspace.size}} mencapai 2000 × 2000 mm, dan {{ui:workspace.width}} serta {{ui:workspace.length}} masing-masing menerima sehingga 5000 mm. Untuk mencetak, buat salinan dahulu dengan {{ui:dashboard.openCopy}} dalam menu reka bentuk di halaman mula, kerana langkah seterusnya menjauhkan bahagian-bahagian itu antara satu sama lain. Dalam salinan itu, pilih pencetak anda di tempat yang sama di bawah {{ui:workspace.printer}}: setiap plat binaan kemudian sama besar dengan plat pencetak anda. Pilih bahagian yang terlalu besar dan potong dengan {{ui:split.modeFit}} dalam {{ui:editor.tool.split}}. Kemudian, tanpa memilih apa-apa, klik {{ui:editor.tool.buildPlates}} dan pada bar klik {{ui:plates.arrange}}; apa yang tidak muat pada satu plat kekal di tempatnya, dan [[D]] menurunkan bahagian terpilih yang tergantung di udara.
+
+Lagi: [Plat binaan](chapter:view-and-workplane#plat-binaan)
 
 ### Bagaimanakah warna saya masuk ke dalam slicer?
 
@@ -651,7 +681,7 @@ Lagi: [Penutup untuk jasad terbuka](chapter:edges-and-hollowing#penutup-untuk-ja
 
 ### Engsel dan selak penutup: yang manakah harus saya pilih?
 
-Bagi engsel di bawah {{ui:lid.hingeStyle}}, {{ui:lid.hingeStyle.outside}} terbuka paling luas serta menyokong klip tanpa pin {{ui:lid.hingeSnap}} dan penutup terpisah, {{ui:lid.hingeStyle.flush}} menyembunyikan buku engsel di dalam dinding (terbuka sekitar 140°), dan {{ui:lid.hingeStyle.pivot}} memutarkan penutup terbenam pada pin sisi (sekitar 95°). Bagi selak di bawah {{ui:lid.latchStyle}}, {{ui:lid.latchStyle.draw}} menarik paling kuat (terbaik dengan {{ui:lid.gasket}}), {{ui:lid.latchStyle.snap}} dicetak terus pada penutup tanpa bahagian longgar, dan selak klip juga boleh dicetak di tempatnya dengan {{ui:lid.latchInPlace}}. Jika anda mencetak dengan PLA dan kerap membuka kotak, pilih {{ui:lid.latchStyle.turn}}, {{ui:lid.latchStyle.bolt}}, {{ui:lid.latchStyle.slider}} atau {{ui:lid.latchStyle.hook}} yang mengunci tanpa membengkokkan plastik.
+Bagi engsel di bawah {{ui:lid.hingeStyle}}, {{ui:lid.hingeStyle.outside}} terbuka paling luas serta menyokong klip tanpa pin {{ui:lid.hingeSnap}} dan penutup terpisah, {{ui:lid.hingeStyle.flush}} menyembunyikan buku engsel di dalam dinding (terbuka sekitar 140°), dan {{ui:lid.hingeStyle.pivot}} memutarkan penutup terbenam pada pin sisi (sekitar 95°). Pada kotak kecil, {{ui:lid.hingeDots}} tidak memerlukan pin yang boleh patah: dua bonjol masuk ke penutup dengan bunyi klik. Bagi selak di bawah {{ui:lid.latchStyle}}, {{ui:lid.latchStyle.draw}} menarik paling kuat (terbaik dengan {{ui:lid.gasket}}), {{ui:lid.latchStyle.snap}} dicetak terus pada penutup tanpa bahagian longgar, dan selak klip juga boleh dicetak di tempatnya dengan {{ui:lid.latchInPlace}}. Jika anda mencetak dengan PLA dan kerap membuka kotak, pilih {{ui:lid.latchStyle.turn}}, {{ui:lid.latchStyle.bolt}}, {{ui:lid.latchStyle.slider}} atau {{ui:lid.latchStyle.hook}} yang mengunci tanpa membengkokkan plastik.
 
 Lagi: [Penutup untuk jasad terbuka](chapter:edges-and-hollowing#penutup-untuk-jasad-terbuka)
 

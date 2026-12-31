@@ -10,6 +10,7 @@ import { analyzeCutGroupLoosePieces, buildLoosePieceHoleShapes, punchPlanWithFil
 import type { PunchPlan } from "@/lib/punchTool";
 import type { SectionPlaneAxis } from "@/lib/sectionView";
 import { packValue, packedTransfer, unpackValue } from "@/lib/geometryTransfer";
+import { fitPiece, type FitPair, type FitPieceResult } from "@/lib/fitPiece";
 import type { AdapterResult } from "@/lib/adapterBody";
 import type { AdapterOptions } from "@/lib/adapterOptions";
 import { articulateShapes, type FlexiLengthWorkspace, type FlexiOptions, type FlexiShapesResult } from "@/lib/flexiJoints";
@@ -175,12 +176,32 @@ async function onThePage<T>(fallback: () => Promise<T>, signal?: AbortSignal, ar
 }
 
 /** Runs a page fallback while honouring `signal`: a request called off before or during fallback never settles. */
-function runFallback<T>(fallback: () => Promise<T>, signal?: AbortSignal, args?: unknown): Promise<T> {
+function runFallback<T>(fallback: () => Promise<T>, signal?: AbortSignal, args?: unknown, quiet = false): Promise<T> {
   if (signal?.aborted) return new Promise<T>(() => {});
+  let released = false;
+  const release = () => {
+    if (released) return;
+    released = true;
+    if (!quiet) {
+      busyWaits = Math.max(0, busyWaits - 1);
+      notifyBusy();
+    }
+  };
+  if (!quiet) {
+    busyWaits += 1;
+    notifyBusy();
+    signal?.addEventListener("abort", release, { once: true });
+  }
   return new Promise<T>((resolve, reject) => {
     asPageTask(() => onThePage(fallback, signal, args)).then(
-      (value) => { if (!signal?.aborted) resolve(value); },
+      (value) => {
+        release();
+        signal?.removeEventListener("abort", release);
+        if (!signal?.aborted) resolve(value);
+      },
       (error) => {
+        release();
+        signal?.removeEventListener("abort", release);
         reportIfProgramLoadError(error);
         if (!signal?.aborted) reject(error);
       },
@@ -239,7 +260,7 @@ function dropWorker(crashed: boolean) {
   const orphans = Array.from(pending.keys());
   orphans.forEach((requestId) => {
     const entry = settle(requestId);
-    if (entry) runFallback(entry.fallback, entry.signal).then(entry.resolve, entry.reject);
+    if (entry) runFallback(entry.fallback, entry.signal, undefined, entry.quiet).then(entry.resolve, entry.reject);
   });
 }
 
@@ -361,7 +382,7 @@ async function runGeometryTask<T>(task: GeometryTask, args: unknown, fallback: (
     if (!vasePatternMapsReady() && valueNeedsVasePatternMaps(args)) await ensureVasePatternMaps();
     return fallback();
   };
-  if (disabled || typeof Worker === "undefined" || typeof window === "undefined") return runFallback(safeFallback, signal);
+  if (disabled || typeof Worker === "undefined" || typeof window === "undefined") return runFallback(safeFallback, signal, undefined, quiet);
   const waiter = { signal };
   startingTasks.add(waiter);
   let ready: Worker | null;
@@ -371,14 +392,14 @@ async function runGeometryTask<T>(task: GeometryTask, args: unknown, fallback: (
     // If another task dropped the worker while we awaited startWorker(), `ready` is already terminated:
     // posting to it would hang until GEOMETRY_WORKER_TIMEOUT_MS and later drop the replacement worker.
     while (ready && ready !== worker) {
-      if (disabled) return runFallback(safeFallback, signal);
+      if (disabled) return runFallback(safeFallback, signal, undefined, quiet);
       ready = await startWorker();
       if (signal?.aborted) return new Promise<T>(() => {});
     }
   } finally {
     startingTasks.delete(waiter);
   }
-  if (!ready) return runFallback(safeFallback, signal);
+  if (!ready) return runFallback(safeFallback, signal, undefined, quiet);
   const requestId = ++requestCounter;
   const packed = packValue(args);
   const requestOf = ({ value, buffers }: typeof packed): GeometryWorkerRequest => ({
@@ -412,7 +433,7 @@ async function runGeometryTask<T>(task: GeometryTask, args: unknown, fallback: (
     };
     const toPage = () => {
       const entry = settle(requestId);
-      if (entry) runFallback(entry.fallback, entry.signal).then(entry.resolve, entry.reject);
+      if (entry) runFallback(entry.fallback, entry.signal, undefined, entry.quiet).then(entry.resolve, entry.reject);
     };
     const handOverAgain = () => {
       // The time it waited behind the task that was stopped does not count, nor does the start of the new worker.
@@ -663,9 +684,19 @@ export function ruinedBricksOffThread(body: Float64Array, bricks: RuinBrick[], s
  */
 export function checkClearanceOffThread(source: readonly WorkplaneShape[], options: Partial<ClearanceOptions>, signal?: AbortSignal): Promise<ClearanceResult> {
   const onPage = () => checkClearance([...source], options);
-  // The box of a lid checked alone comes in the options, and may carry a text as well.
-  if (containsText([...source, ...(options.lidMates ?? [])])) return runFallback(onPage, signal, [...source, ...(options.lidMates ?? [])]);
+  // The box of a lid checked alone and loose holes come in the options, and may carry a text as well.
+  const all = [...source, ...(options.lidMates ?? []), ...(options.looseHoles ?? [])];
+  if (containsText(all)) return runFallback(onPage, signal, all);
   return runGeometryTask<ClearanceResult>("clearance", { source: [...source], options }, onPage, () => {
+    throw new Error(t("status.computeTimedOut"));
+  }, signal);
+}
+
+/** fitPiece (lib/fitPiece.ts) off the page: the size of a fit piece, or its two bodies. One the signal calls off never answers. */
+export function fitPieceOffThread(source: readonly WorkplaneShape[], pair: FitPair, options: { size?: number; make?: boolean }, signal?: AbortSignal): Promise<FitPieceResult> {
+  const onPage = () => fitPiece(source, pair, options);
+  if (containsText([...source])) return runFallback(onPage, signal, source);
+  return runGeometryTask<FitPieceResult>("fitPiece", { source: [...source], pair, options }, onPage, () => {
     throw new Error(t("status.computeTimedOut"));
   }, signal);
 }
@@ -1094,7 +1125,7 @@ export function faceReadInWorker(shape: WorkplaneShape) {
  */
 export function faceReadPositionsOffThread(shape: WorkplaneShape, signal?: AbortSignal, quiet = false): Promise<Float64Array> {
   const onPage = () => faceReadPositions(shape);
-  if (!faceReadInWorker(shape)) return runFallback(onPage, signal, shape);
+  if (!faceReadInWorker(shape)) return runFallback(onPage, signal, shape, quiet);
   return runGeometryTask("face", { shape }, quiet ? () => Promise.reject(new Error("no geometry worker")) : onPage, () => {
     throw new Error(t("status.computeTimedOut"));
   }, signal, quiet);

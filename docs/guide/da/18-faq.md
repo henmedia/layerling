@@ -96,7 +96,7 @@ Mere: [Installér som app](chapter:offline-and-install#installer-som-app) og [K�
 
 ### Virker layerling uden internet?
 
-Ja, efter det første besøg starter det uden netværk, bedst installeret som app – når offline-kopien er gemt i baggrunden, er CAD-kernen også gemt på din computer. Kun de japanske og kinesiske tegnsæt og vejledningens billeder hentes efter behov.
+Ja, efter det første besøg starter det uden netværk, bedst installeret som app – når offline-kopien er gemt i baggrunden, er CAD-kernen også gemt på din computer. Kun de japanske og kinesiske tegnsæt og vejledningens billeder hentes efter behov. Af grænsefladens sprog indeholder offlinekopien engelsk og dem, du bruger her; vælg et andet én gang, mens du er på nettet, så virker det også offline.
 
 Mere: [Installér som app](chapter:offline-and-install#installer-som-app)
 
@@ -390,17 +390,35 @@ En gruppe, der ændres i størrelse, strækker alt i den, som om det var tegnet 
 
 Mere: [Ændre størrelse på en gruppe: huller og små dele bevares](chapter:solids-and-holes#ndre-st-rrelse-pa-en-gruppe-huller-og-sma-dele-bevares)
 
+### Hvorfor bliver min svalehale større, når jeg gør den til et hul?
+
+For at den anden halvdel kan glide ind: Som hul bliver en {{ui:shape.dovetail}} større på hver side med værdien i {{ui:prop.dovetailClearance}}, 0,2 mm fra starten. Den viste bredde og længde er stadig dem fra den massive form. Det samme gælder {{ui:shape.profileBar}}. Har du kun brug for et trapez, så sæt {{ui:prop.dovetailClearance}} til 0, så er hullet præcis lige så stort som den massive form. Sidder delen i en gruppe, så åbn den med {{ui:group.edit}} og vælg delen.
+
+Mere: [Svalehale](chapter:threads-and-mechanics#svalehale)
+
 ### Hvorfor beholder mit gevind den samme størrelse, når jeg gør en gruppe større?
 
 Et gevind i en plade eller uden en rund væg omkring sig beholder sin størrelse, så skruen stadig passer. Et gevind på væggen af en rund krop, som en dåse eller et låg, vokser i diameter med den, når du gør gruppen ens større i begge retninger på tværs af aksen. Stigningen forbliver den samme. Ændr størrelsen på begge halvdele (dåse og låg) ens, så de stadig passer sammen. Vil du selv sætte diameteren, så åbn gruppen eller ophæv grupperingen, vælg gevindet og indtast diameteren.
 
 Mere: [Ændre størrelse på en gruppe: huller og små dele bevares](chapter:solids-and-holes#ndre-st-rrelse-pa-en-gruppe-huller-og-sma-dele-bevares)
 
+### Hvorfor måler mit gevindhul mindre end det mål, jeg skrev?
+
+Bredden, der vises på et gevindhul i visningen, omfatter fasen ved mundingen, og den er bredere end selve gevindet. Skriver du 97,5 mm der, bliver et gevind med en stigning på 2 mm cirka 95,3 mm, og stigningen ændrer sig også en smule. Skriv i stedet målet i {{ui:prop.diameter}} i egenskabspanelet, både for hullet og for den bolt, der passer til, og giv begge samme værdi i {{ui:prop.pitch}}. {{ui:prop.clearance}} lægges så til hullet og gør det bredere, aldrig smallere. Målt hen over gevindets spidser er ethvert gevindhul smallere end sin diameter.
+
+Mere: [Gevind til 3D-print](chapter:threads-and-mechanics#gevind-til-3d-print)
+
 ### Hvorfor forbliver min cylinder rund, når jeg trækker i én side?
 
 En cylinder har kun én diameter, så hvert håndtag ændrer begge sider på én gang, uanset om {{ui:inspector.keepProportions}} er slået til. Vil du have en oval, så vælg cylinderen og klik på {{ui:inspector.makeEllipse}} i dens egenskaber: den bliver til en {{ui:shape.ellipse}}, det samme legeme, hvis længde og bredde du derefter indstiller hver for sig. En cylinder med affasning, runding eller væg, en viklet, opskåret eller grupperet cylinder, eller en der allerede er gjort til et mesh, kan ikke ændres sådan; brug {{ui:shape.ellipse}} fra starten i de tilfælde.
 
 Mere: [Formens indstillinger](chapter:shapes#formens-indstillinger)
+
+### Størrelsen på min del ændrer sig, når jeg drejer musehjulet. Hvordan undgår jeg det?
+
+Når du har klikket i et talfelt, ændrer musehjulet tallet, så længe markøren er over feltet, med [[Ctrl]] i små trin. Klik på et tomt sted efter indtastningen, så reagerer feltet ikke længere. Vil du beskytte størrelsen varigt, så vælg delen og klik på skjoldet øverst i indstillingerne ({{ui:contextMenu.lockShape}}), eller tryk [[Ctrl]]+[[Shift]]+[[L]]: Delen kan stadig flyttes, drejes og grupperes, men beholder sin størrelse. Det samme klik eller den samme genvej låser den op igen.
+
+Mere: [Valg](chapter:select-and-arrange#selecting)
 
 ### Hvorfor mislykkes gruppering, eller hvorfor har resultatet sprækker?
 
@@ -558,6 +576,12 @@ Placér teksten, så den rækker lige så dybt ind i delen, som den skal være i
 
 Mere: [Skær et legeme ud af et andet](chapter:solids-and-holes#cutting-one-body-out-of-another)
 
+### Findes der en liste over alle former og deres indstillinger?
+
+Ja. [Formkataloget (PDF)](https://layerling.com/downloads/layerling-shapes-da.pdf) viser hver form i biblioteket med alle indstillinger: startværdi, hvor langt den rækker, og hvad den gør. Det laves på ny ved hver udgivelse.
+
+Mere: [Alle former på én gang](chapter:shapes#alle-former-pa-en-gang)
+
 ### Hvordan forsænker jeg et logo til en bestemt dybde i en del?
 
 Placér logoet, for eksempel en skitse eller en importeret SVG, foran den flade, det skal ind i, for eksempel over et låg; de to behøver ikke at røre hinanden. Vælg først logoet, derefter delen, og klik på {{ui:editor.tool.punch}}. Vælg {{ui:punch.depthLimit}}, indstil {{ui:punch.depth}}, for eksempel 1 mm, og klik på {{ui:punch.apply}}: Delen får en lomme med flad bund i logoets form. Logoet bliver, hvor det er; slet eller skjul det, hvis du ikke længere skal bruge det. Skal et stykke i en anden farve ligge i lommen, så indstil et {{ui:punch.clearance}}, så det passer i.
@@ -595,6 +619,12 @@ Mere: [Eksport](chapter:files-and-saving#eksport)
 layerlings 3MF indeholder ingen egne plader: Bambu Studio og OrcaSlicer læser kun pladerne fra en 3MF sammen med dens projektindstillinger, og de ville erstatte dine egne printer-, filament- og procesprofiler, så eksporten udelader dem. Tryk **Arrange** (A) i slicer-programmet, når filen er åbnet: dele, der fylder det meste af byggepladen, kommer én på hver plade. Eller vælg {{ui:export.platesEach}} under {{ui:export.plates}} i eksporten: så får du en ZIP med én 3MF pr. plade, eller med {{ui:export.saveToShared}} de enkelte filer i servermappen.
 
 Mere: [Eksport](chapter:files-and-saving#eksport)
+
+### Kan jeg designe noget, der er større end min printers plade?
+
+Ja: i {{ui:workspace.title}} under {{ui:workspace.workplane}} går listen {{ui:workspace.size}} op til 2000 × 2000 mm, og i {{ui:workspace.width}} og {{ui:workspace.length}} kan du skrive op til 5000 mm. Når du vil printe, så lav først en kopi med {{ui:dashboard.openCopy}} i designets menu på startsiden, for de næste trin flytter delene fra hinanden. Vælg din printer i kopien samme sted under {{ui:workspace.printer}}: så er hver byggeplade lige så stor som printerens. Markér en del, der er for stor til den, og del den med {{ui:split.modeFit}} i {{ui:editor.tool.split}}. Klik derefter, uden at noget er markeret, på {{ui:editor.tool.buildPlates}} og i linjen på {{ui:plates.arrange}}; det, der ikke kan være på en plade, bliver stående, og [[D]] sætter markerede dele, der hænger i luften, ned.
+
+Mere: [Byggeplader](chapter:view-and-workplane#byggeplader)
 
 ### Hvordan får jeg mine farver ind i sliceren?
 
@@ -651,7 +681,7 @@ Mere: [Et låg til et åbent legeme](chapter:edges-and-hollowing#et-lag-til-et-a
 
 ### Låghængsler og låse: hvilken skal jeg vælge?
 
-Blandt hængsler under {{ui:lid.hingeStyle}} åbner {{ui:lid.hingeStyle.outside}} bredest og understøtter stifløse {{ui:lid.hingeSnap}}-klips og delte låg, {{ui:lid.hingeStyle.flush}} skjuler leddene i væggen (åbner ca. 140°), og {{ui:lid.hingeStyle.pivot}} lader et forsænket låg dreje på sidestifter (ca. 95°). Blandt låse under {{ui:lid.latchStyle}} trækker {{ui:lid.latchStyle.draw}} hårdest til (bedst med {{ui:lid.gasket}}), {{ui:lid.latchStyle.snap}} printes direkte på låget uden løse dele, og klipslåse kan også printes på plads med {{ui:lid.latchInPlace}}. Printer du i PLA og åbner kassen ofte, så vælg {{ui:lid.latchStyle.turn}}, {{ui:lid.latchStyle.bolt}}, {{ui:lid.latchStyle.slider}} eller {{ui:lid.latchStyle.hook}}, hvor ingen plast bøjer.
+Blandt hængsler under {{ui:lid.hingeStyle}} åbner {{ui:lid.hingeStyle.outside}} bredest og understøtter stiftløse {{ui:lid.hingeSnap}}-klips og delte låg, {{ui:lid.hingeStyle.flush}} skjuler leddene i væggen (åbner ca. 140°), og {{ui:lid.hingeStyle.pivot}} lader et forsænket låg dreje på sidestifter (ca. 95°). På en lille æske klarer {{ui:lid.hingeDots}} sig uden en stift, der kunne knække: to knopper klikker ind i låget. Blandt låse under {{ui:lid.latchStyle}} trækker {{ui:lid.latchStyle.draw}} hårdest til (bedst med {{ui:lid.gasket}}), {{ui:lid.latchStyle.snap}} printes direkte på låget uden løse dele, og klipslåse kan også printes på plads med {{ui:lid.latchInPlace}}. Printer du i PLA og åbner kassen ofte, så vælg {{ui:lid.latchStyle.turn}}, {{ui:lid.latchStyle.bolt}}, {{ui:lid.latchStyle.slider}} eller {{ui:lid.latchStyle.hook}}, hvor ingen plast bøjer.
 
 Mere: [Et låg til et åbent legeme](chapter:edges-and-hollowing#et-lag-til-et-abent-legeme)
 

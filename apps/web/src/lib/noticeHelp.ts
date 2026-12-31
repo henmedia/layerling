@@ -15,6 +15,7 @@ const NOTICE_HELP: ReadonlyArray<{ section: GuideSection; keys: readonly Message
   { section: "faqOpensSlowly", keys: ["notice.projectShapesLoadFailed", "notice.openWithoutHistoryFailed"] },
   { section: "faqStandsStill", keys: ["edge.errorKernelRestart", "status.edgeKernelReopened", "shell.errorTooSlow", "cutOut.errorTooSlow", "deleteFace.errorTooSlow", "edge.errorPrepareTimeout", "edge.errorPreviewTimeout"] },
   { section: "faqCutLimit", keys: ["status.cutTooComplex", "status.holeMayStayLoose"] },
+  { section: "faqHoleRoom", keys: ["status.selectionToHoleWithRoom"] },
   { section: "faqGroupingFails", keys: ["status.groupCutOpen", "status.groupCutOpenOne", "status.groupNotMerged"] },
   {
     section: "faqCutFails",

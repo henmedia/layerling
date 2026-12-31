@@ -96,7 +96,7 @@ Meer: [Installeren als app](chapter:offline-and-install#installeren-als-app) en 
 
 ### Werkt layerling zonder internet?
 
-Ja, na het eerste bezoek start het zonder netwerk, het best als geïnstalleerde app – zodra de offline kopie op de achtergrond is opgeslagen, staat ook de CAD-kernel op je computer. Alleen de Japanse en Chinese tekensets en de afbeeldingen van de handleiding worden pas bij gebruik opgehaald.
+Ja, na het eerste bezoek start het zonder netwerk, het best als geïnstalleerde app – zodra de offline kopie op de achtergrond is opgeslagen, staat ook de CAD-kernel op je computer. Alleen de Japanse en Chinese tekensets en de afbeeldingen van de handleiding worden pas bij gebruik opgehaald. Van de talen van de interface bevat de offline kopie Engels en de talen die je hier gebruikt; kies een andere één keer terwijl je verbonden bent, dan werkt die ook offline.
 
 Meer: [Installeren als app](chapter:offline-and-install#installeren-als-app)
 
@@ -390,17 +390,35 @@ Een groep die van formaat verandert, rekt alles erin uit, alsof het op rubber ge
 
 Meer: [Een groep van formaat veranderen: gaten en kleine onderdelen behouden](chapter:solids-and-holes#een-groep-van-formaat-veranderen-gaten-en-kleine-onderdelen-behouden)
 
+### Waarom wordt mijn zwaluwstaart groter als ik er een gat van maak?
+
+Zodat de andere helft erin schuift: als gat wordt een {{ui:shape.dovetail}} aan elke kant groter met de waarde van {{ui:prop.dovetailClearance}}, in het begin 0,2 mm. De getoonde breedte en lengte blijven die van de massieve vorm. Bij de {{ui:shape.profileBar}} is het net zo. Heb je alleen een trapezium nodig, zet {{ui:prop.dovetailClearance}} dan op 0: het gat is dan precies even groot als de massieve vorm. Zit het onderdeel in een groep, open die dan met {{ui:group.edit}} en selecteer het onderdeel.
+
+Meer: [Zwaluwstaart](chapter:threads-and-mechanics#zwaluwstaart)
+
 ### Waarom blijft mijn schroefdraad even groot als ik een groep groter maak?
 
 Een schroefdraad in een plaat of zonder ronde wand eromheen behoudt zijn maat, zodat de schroef blijft passen. Een schroefdraad op de wand van een rond lichaam, zoals een pot of een deksel, groeit in diameter mee wanneer je de groep in beide richtingen haaks op de as gelijk groter maakt. De spoed blijft gelijk. Pas beide helften (pot en deksel) op dezelfde manier aan, zodat ze op elkaar blijven passen. Wil je de diameter zelf instellen, open dan de groep of hef de groepering op, kies de schroefdraad en typ de diameter in.
 
 Meer: [Een groep van formaat veranderen: gaten en kleine onderdelen behouden](chapter:solids-and-holes#een-groep-van-formaat-veranderen-gaten-en-kleine-onderdelen-behouden)
 
+### Waarom is mijn getapte gat kleiner dan de maat die ik heb ingetypt?
+
+De breedte die in de weergave bij een getapt gat staat, telt de afschuining bij de opening mee, en die is breder dan de schroefdraad zelf. Typ je daar 97,5 mm in, dan wordt een schroefdraad met een spoed van 2 mm ongeveer 95,3 mm, en ook de spoed verandert een beetje. Typ de maat liever in bij {{ui:prop.diameter}} in het eigenschappenpaneel, voor het gat en voor de bijbehorende bout, en geef beide dezelfde waarde bij {{ui:prop.pitch}}. De waarde van {{ui:prop.clearance}} komt er bij het gat dan nog bij en maakt het wijder, nooit nauwer. Gemeten tussen de toppen van de schroefdraad is elk getapt gat nauwer dan zijn diameter.
+
+Meer: [Schroefdraad voor 3D-printen](chapter:threads-and-mechanics#schroefdraad-voor-3d-printen)
+
 ### Waarom blijft mijn cilinder rond als ik aan één kant trek?
 
 Een cilinder heeft één diameter, dus elke greep verandert beide zijden tegelijk, of {{ui:inspector.keepProportions}} nu aan staat of niet. Voor een ovaal selecteer je de cilinder en klik je in de eigenschappen op {{ui:inspector.makeEllipse}}: hij wordt een {{ui:shape.ellipse}}, hetzelfde lichaam, waarvan je lengte en breedte daarna los instelt. Een cilinder met een afschuining, afronding of wand, een omwikkelde, teruggesneden of gegroepeerde, of een die al een mesh is geworden, kan zo niet worden omgezet; neem daarvoor meteen de {{ui:shape.ellipse}}.
 
 Meer: [De instellingen van de vorm](chapter:shapes#de-instellingen-van-de-vorm)
+
+### De grootte van mijn onderdeel verandert als ik aan het muiswiel draai. Hoe voorkom ik dat?
+
+Als je in een getalveld hebt geklikt, verandert het muiswiel het getal zolang de aanwijzer boven het veld staat, met [[Ctrl]] in kleine stappen. Klik na het typen op een lege plek, dan reageert het veld niet meer. Wil je de grootte blijvend beschermen, selecteer dan het onderdeel en klik op het schild bovenaan de instellingen ({{ui:contextMenu.lockShape}}) of druk op [[Ctrl]]+[[Shift]]+[[L]]: het onderdeel kan nog steeds worden verplaatst, gedraaid en gegroepeerd, maar houdt zijn grootte. Dezelfde klik of sneltoets ontgrendelt het weer.
+
+Meer: [Selecteren](chapter:select-and-arrange#selecting)
 
 ### Waarom mislukt het groeperen, of waarom heeft het resultaat openingen?
 
@@ -558,6 +576,12 @@ Plaats de tekst zo dat hij zo diep in het onderdeel reikt als je hem wilt inlegg
 
 Meer: [Het ene lichaam uit het andere snijden](chapter:solids-and-holes#het-ene-lichaam-uit-het-andere-snijden)
 
+### Is er een lijst van alle vormen en hun instellingen?
+
+Ja. De [vormencatalogus (PDF)](https://layerling.com/downloads/layerling-shapes-nl.pdf) toont elke vorm uit de bibliotheek met alle instellingen: de beginwaarde, het bereik en wat de instelling doet. Hij wordt bij elke release opnieuw gemaakt.
+
+Meer: [Alle vormen in één oogopslag](chapter:shapes#alle-vormen-in-een-oogopslag)
+
 ### Hoe laat ik een logo tot een bepaalde diepte in een onderdeel verzinken?
 
 Plaats het logo, bijvoorbeeld een schets of een geïmporteerde SVG, voor het vlak waarin het moet komen, bijvoorbeeld boven een deksel; de twee hoeven elkaar niet te raken. Selecteer eerst het logo, dan het onderdeel, en klik op {{ui:editor.tool.punch}}. Kies {{ui:punch.depthLimit}}, stel {{ui:punch.depth}} in, bijvoorbeeld 1 mm, en klik op {{ui:punch.apply}}: het onderdeel krijgt een uitsparing met vlakke bodem in de vorm van het logo. Het logo blijft staan waar het staat; verwijder of verberg het als je het niet meer nodig hebt. Als er een stuk in een tweede kleur in de uitsparing moet liggen, stel dan een {{ui:punch.clearance}} in zodat het past.
@@ -595,6 +619,12 @@ Meer: [Exporteren](chapter:files-and-saving#exporteren)
 De 3MF van layerling bevat geen eigen platen: Bambu Studio en OrcaSlicer lezen de platen uit een 3MF alleen samen met de projectinstellingen, en die zouden je eigen printer-, filament- en procesprofielen vervangen, daarom laat de export ze weg. Druk na het openen in de slicer op **Arrange** (A): onderdelen die het grootste deel van het bed innemen, komen één per plaat. Of kies bij het exporteren onder {{ui:export.plates}} {{ui:export.platesEach}}: je krijgt een ZIP met één 3MF per plaat, of met {{ui:export.saveToShared}} de losse bestanden in de servermap.
 
 Meer: [Exporteren](chapter:files-and-saving#exporteren)
+
+### Kan ik iets ontwerpen dat groter is dan het printbed van mijn printer?
+
+Ja: in {{ui:workspace.title}} onder {{ui:workspace.workplane}} gaat de lijst {{ui:workspace.size}} tot 2000 × 2000 mm, en bij {{ui:workspace.width}} en {{ui:workspace.length}} kun je elk tot 5000 mm invullen. Maak om te printen eerst een kopie met {{ui:dashboard.openCopy}} in het menu van het ontwerp op de startpagina, want de volgende stappen schuiven de onderdelen uit elkaar. Kies in de kopie op dezelfde plek je printer onder {{ui:workspace.printer}}: elke bouwplaat is dan zo groot als het printbed. Selecteer een onderdeel dat daarvoor te groot is en verdeel het met {{ui:split.modeFit}} in {{ui:editor.tool.split}}. Klik daarna, zonder iets te selecteren, op {{ui:editor.tool.buildPlates}} en in de balk op {{ui:plates.arrange}}; wat niet op een plaat past, blijft staan, en [[D]] zet geselecteerde onderdelen neer die in de lucht hangen.
+
+Meer: [Bouwplaten](chapter:view-and-workplane#bouwplaten)
 
 ### Hoe komen mijn kleuren in de slicer?
 
@@ -651,7 +681,7 @@ Meer: [Een deksel voor een open vorm](chapter:edges-and-hollowing#een-deksel-voo
 
 ### Dekselscharnieren en sluitingen: welke moet ik kiezen?
 
-Bij scharnieren onder {{ui:lid.hingeStyle}} opent {{ui:lid.hingeStyle.outside}} het verst en ondersteunt het penloze {{ui:lid.hingeSnap}}-clips en gedeelde deksels, verbergt {{ui:lid.hingeStyle.flush}} de scharnierdelen in de wand (opent tot ca. 140°) en draait {{ui:lid.hingeStyle.pivot}} een verzonken deksel op zijpennen (ca. 95°). Bij sluitingen onder {{ui:lid.latchStyle}} trekt {{ui:lid.latchStyle.draw}} het stevigst aan (ideaal bij {{ui:lid.gasket}}), print {{ui:lid.latchStyle.snap}} zonder losse delen direct op het deksel en printen clipsluitingen met {{ui:lid.latchInPlace}} ook op hun plek. Print je in PLA en open je de doos vaak, kies dan {{ui:lid.latchStyle.turn}}, {{ui:lid.latchStyle.bolt}}, {{ui:lid.latchStyle.slider}} of {{ui:lid.latchStyle.hook}}, waar geen plastic buigt.
+Bij scharnieren onder {{ui:lid.hingeStyle}} opent {{ui:lid.hingeStyle.outside}} het verst en ondersteunt het penloze {{ui:lid.hingeSnap}}-clips en gedeelde deksels, verbergt {{ui:lid.hingeStyle.flush}} de scharnierdelen in de wand (opent tot ca. 140°) en draait {{ui:lid.hingeStyle.pivot}} een verzonken deksel op zijpennen (ca. 95°). Bij een kleine doos kan {{ui:lid.hingeDots}} zonder een pen die zou kunnen breken: twee nopjes klikken in het deksel. Bij sluitingen onder {{ui:lid.latchStyle}} trekt {{ui:lid.latchStyle.draw}} het stevigst aan (ideaal bij {{ui:lid.gasket}}), print {{ui:lid.latchStyle.snap}} zonder losse delen direct op het deksel en printen clipsluitingen met {{ui:lid.latchInPlace}} ook op hun plek. Print je in PLA en open je de doos vaak, kies dan {{ui:lid.latchStyle.turn}}, {{ui:lid.latchStyle.bolt}}, {{ui:lid.latchStyle.slider}} of {{ui:lid.latchStyle.hook}}, waar geen plastic buigt.
 
 Meer: [Een deksel voor een open vorm](chapter:edges-and-hollowing#een-deksel-voor-een-open-vorm)
 

@@ -96,7 +96,7 @@ Lisätietoja: [Asentaminen sovellukseksi](chapter:offline-and-install#installing
 
 ### Toimiiko layerling ilman internetiä?
 
-Kyllä, ensimmäisen käynnin jälkeen se käynnistyy ilman verkkoyhteyttä, ja se toimii parhaiten sovelluksena asennettuna – kun offline-kopio on tallennettu taustalla, myös CAD-ydin pysyy tietokoneella. Vain japanin- ja kiinankieliset merkistöt sekä oppaan kuvat haetaan vasta tarvittaessa.
+Kyllä, ensimmäisen käynnin jälkeen se käynnistyy ilman verkkoyhteyttä, ja se toimii parhaiten sovelluksena asennettuna – kun offline-kopio on tallennettu taustalla, myös CAD-ydin pysyy tietokoneella. Vain japanin- ja kiinankieliset merkistöt sekä oppaan kuvat haetaan vasta tarvittaessa. Käyttöliittymän kielistä offline-kopiossa ovat englanti ja täällä käyttämäsi kielet; valitse muu kieli kerran verkkoyhteyden aikana, niin sekin toimii ilman yhteyttä.
 
 Lisätietoja: [Asentaminen sovellukseksi](chapter:offline-and-install#installing-as-an-app)
 
@@ -390,17 +390,35 @@ Ryhmän koon muuttaminen venyttää kaikkea sen sisällä ikään kuin kappale o
 
 Lisätietoja: [Ryhmän koon muuttaminen: reikien ja pienten osien säilyttäminen](chapter:solids-and-holes#resizing-a-group-keeping-holes-and-small-parts)
 
+### Miksi lohenpyrstöni suurenee, kun teen siitä reiän?
+
+Jotta toinen puolisko liukuu sisään: reikänä {{ui:shape.dovetail}} kasvaa joka sivulta asetuksen {{ui:prop.dovetailClearance}} verran, aluksi 0,2 mm. Näytetty leveys ja pituus ovat edelleen kiinteän kappaleen mitat. Sama koskee muotoa {{ui:shape.profileBar}}. Jos tarvitset vain puolisuunnikkaan, aseta {{ui:prop.dovetailClearance}} arvoon 0, niin reikä on täsmälleen kiinteän kappaleen kokoinen. Jos osa on ryhmässä, avaa ryhmä valinnalla {{ui:group.edit}} ja valitse osa.
+
+Lisätietoja: [Lohenpyrstö](chapter:threads-and-mechanics#lohenpyrstoe)
+
 ### Miksi kierteeni pysyy samankokoisena, kun suurennan ryhmää?
 
 Levyssä oleva kierre tai kierre ilman ympäröivää pyöreää seinämää säilyttää kokonsa, jotta ruuvi sopii edelleen. Pyöreän kappaleen, kuten purkin tai kannen, seinämällä oleva kierre kasvaa halkaisijaltaan mukana, kun suurennat ryhmää yhtä paljon molempiin akselin poikittaissuuntiin. Sen nousu pysyy samana. Muuta molempien puoliskojen (purkin ja kannen) kokoa samalla tavalla, jotta ne sopivat yhä yhteen. Jos haluat asettaa halkaisijan itse, avaa ryhmä tai pura se, valitse kierre ja kirjoita halkaisija.
 
 Lisätietoja: [Ryhmän koon muuttaminen: reikien ja pienten osien säilyttäminen](chapter:solids-and-holes#resizing-a-group-keeping-holes-and-small-parts)
 
+### Miksi kierteitetty reikäni on pienempi kuin kirjoittamani mitta?
+
+Näkymässä kierteitetyn reiän kohdalla näkyvä leveys sisältää suuaukon viisteen, joka on leveämpi kuin itse kierre. Jos kirjoitat siihen 97,5 mm, kierteestä, jonka nousu on 2 mm, tulee noin 95,3 mm, ja myös nousu muuttuu hieman. Kirjoita mitta sen sijaan ominaisuuspaneelin kenttään {{ui:prop.diameter}} sekä reiälle että siihen sopivalle pultille, ja anna molemmille sama arvo kentässä {{ui:prop.pitch}}. Kentän {{ui:prop.clearance}} arvo lisätään silloin reikään ja tekee siitä leveämmän, ei koskaan kapeampaa. Kierteen kärkien välistä mitattuna jokainen kierteitetty reikä on halkaisijaansa kapeampi.
+
+Lisätietoja: [Kierteet 3D-tulostukseen](chapter:threads-and-mechanics#threads-for-3d-printing)
+
 ### Miksi sylinterini pysyy pyöreänä, kun vedän yhdestä reunasta?
 
 Sylinterillä on yksi halkaisija, joten jokainen kahva muuttaa molempia puolia yhdessä riippumatta siitä, onko valinta {{ui:inspector.keepProportions}} päällä vai pois. Jos haluat soikion, valitse sylinteri ja napsauta sen ominaisuuksissa painiketta {{ui:inspector.makeEllipse}}: siitä tulee muoto {{ui:shape.ellipse}}, sama kappale, jonka pituuden ja leveyden voit asettaa erikseen. Jos sylinterissä on viiste, pyöristys tai seinämä, jos se on ympärille kierretty, palaksi leikattu tai ryhmitetty tai jos se on jo muutettu verkoksi, sitä ei voi muuttaa näin; käytä sellaisissa tapauksissa muotoa {{ui:shape.ellipse}} alusta alkaen.
 
 Lisätietoja: [Muodon asetukset](chapter:shapes#the-shape-s-settings)
+
+### Osani koko muuttuu, kun pyöritän hiiren rullaa. Miten estän sen?
+
+Kun olet napsauttanut numerokenttää, hiiren rulla muuttaa sen lukua niin kauan kuin osoitin on kentän päällä, [[Ctrl]] pohjassa pienin askelin. Napsauta kirjoittamisen jälkeen tyhjää kohtaa, niin kenttä ei enää reagoi. Jos haluat suojata koon pysyvästi, valitse osa ja napsauta kilpeä asetusten yläreunassa ({{ui:contextMenu.lockShape}}) tai paina [[Ctrl]]+[[Shift]]+[[L]]: osaa voi yhä siirtää, kiertää ja ryhmitellä, mutta sen koko säilyy. Sama napsautus tai pikanäppäin avaa lukituksen.
+
+Lisätietoja: [Valitseminen](chapter:select-and-arrange#selecting)
 
 ### Miksi ryhmittely epäonnistuu tai tulokseen jää rakoja?
 
@@ -558,6 +576,12 @@ Aseta teksti niin, että se ulottuu kappaleeseen niin syvälle kuin haluat sen u
 
 Lisätietoja: [Kappaleen leikkaaminen pois toisesta](chapter:solids-and-holes#cutting-one-body-out-of-another)
 
+### Onko olemassa luetteloa kaikista muodoista ja niiden asetuksista?
+
+Kyllä. [Muotoluettelo (PDF)](https://layerling.com/downloads/layerling-shapes-fi.pdf) esittelee kirjaston jokaisen muodon kaikkine asetuksineen: alkuarvon, arvoalueen ja vaikutuksen. Se tehdään uudelleen jokaisen julkaisun yhteydessä.
+
+Lisätietoja: [Kaikki muodot yhdellä silmäyksellä](chapter:shapes#kaikki-muodot-yhdellae-silmaeyksellae)
+
 ### Miten upotan logon kappaleeseen tiettyyn syvyyteen?
 
 Aseta logo, esimerkiksi luonnos tai tuotu SVG, sen pinnan eteen, johon sen pitää tulla, vaikkapa kannen yläpuolelle; kappaleiden ei tarvitse koskettaa toisiaan. Valitse ensin logo, sitten kappale, ja napsauta työkalua {{ui:editor.tool.punch}}. Valitse {{ui:punch.depthLimit}}, aseta {{ui:punch.depth}}, esimerkiksi 1 mm, ja napsauta {{ui:punch.apply}}: kappaleeseen tulee logon muotoinen tasapohjainen tasku. Logo jää paikalleen; poista tai piilota se, jos et enää tarvitse sitä. Jos taskuun tulee toisen värinen osa, aseta {{ui:punch.clearance}}, jotta se mahtuu sisään.
@@ -595,6 +619,12 @@ Lisätietoja: [Vienti](chapter:files-and-saving#exporting)
 layerlingin 3MF ei sisällä omia alustoja: Bambu Studio ja OrcaSlicer lukevat alustat 3MF-tiedostosta vain yhdessä sen projektiasetusten kanssa, ja ne korvaisivat omat tulostin-, filamentti- ja prosessiprofiilisi, joten vienti jättää ne pois. Paina tiedoston avaamisen jälkeen viipalointiohjelmassa **Arrange** (A): kappaleet, jotka vievät suurimman osan pöydästä, menevät yksi kullekin alustalle. Tai valitse viennissä kohdassa {{ui:export.plates}} {{ui:export.platesEach}}: saat ZIP-tiedoston, jossa on yksi 3MF alustaa kohden, tai toiminnolla {{ui:export.saveToShared}} yksittäiset tiedostot palvelinkansioon.
 
 Lisätietoja: [Vienti](chapter:files-and-saving#exporting)
+
+### Voinko suunnitella jotain tulostimeni alustaa suurempaa?
+
+Kyllä: ikkunan {{ui:workspace.title}} osiossa {{ui:workspace.workplane}} luettelo {{ui:workspace.size}} ulottuu kokoon 2000 × 2000 mm, ja kenttiin {{ui:workspace.width}} ja {{ui:workspace.length}} voit kirjoittaa enintään 5000 mm. Kun haluat tulostaa, tee ensin kopio aloitussivulla suunnitelman valikon kohdasta {{ui:dashboard.openCopy}}, sillä seuraavat vaiheet siirtävät osat erilleen. Valitse kopiossa tulostimesi samassa paikassa kohdasta {{ui:workspace.printer}}: jokainen tulostusalusta on silloin tulostimesi alustan kokoinen. Valitse liian suuri osa ja leikkaa se työkalun {{ui:editor.tool.split}} tilassa {{ui:split.modeFit}}. Napsauta sitten, kun mitään ei ole valittuna, painiketta {{ui:editor.tool.buildPlates}} ja palkissa painiketta {{ui:plates.arrange}}; se, mikä ei mahdu alustalle, jää paikalleen, ja [[D]] laskee alas valitut osat, jotka jäävät ilmaan.
+
+Lisätietoja: [Tulostusalustat](chapter:view-and-workplane#tulostusalustat)
 
 ### Miten värini siirtyvät viipalointiohjelmaan?
 
@@ -651,7 +681,7 @@ Lisätietoja: [Kansi avoimelle kappaleelle](chapter:edges-and-hollowing#kansi-av
 
 ### Kannen saranat ja salvat: minkä valitsen?
 
-Saranoista kohdassa {{ui:lid.hingeStyle}} {{ui:lid.hingeStyle.outside}} avautuu leveimmälle ja tukee tapittomia {{ui:lid.hingeSnap}}-klipsejä ja jaettuja kansia, {{ui:lid.hingeStyle.flush}} upottaa nivelet seinämään (avautuu noin 140°) ja {{ui:lid.hingeStyle.pivot}} kääntää upotetun kannen sivutapeilla (noin 95°). Salvoista kohdassa {{ui:lid.latchStyle}} {{ui:lid.latchStyle.draw}} kiristää tiukimmin (paras tiivisteen {{ui:lid.gasket}} kanssa), {{ui:lid.latchStyle.snap}} tulostuu suoraan kanteen ilman irto-osia ja klipsisalvat tulostuvat myös paikoilleen asetuksella {{ui:lid.latchInPlace}}. Jos tulostat PLA:sta ja avaat laatikkoa usein, valitse {{ui:lid.latchStyle.turn}}, {{ui:lid.latchStyle.bolt}}, {{ui:lid.latchStyle.slider}} tai {{ui:lid.latchStyle.hook}}, joissa muovi ei taivu.
+Saranoista kohdassa {{ui:lid.hingeStyle}} {{ui:lid.hingeStyle.outside}} avautuu leveimmälle ja tukee tapittomia {{ui:lid.hingeSnap}}-klipsejä ja jaettuja kansia, {{ui:lid.hingeStyle.flush}} upottaa nivelet seinämään (avautuu noin 140°) ja {{ui:lid.hingeStyle.pivot}} kääntää upotetun kannen sivutapeilla (noin 95°). Pienessä laatikossa {{ui:lid.hingeDots}} pärjää ilman tappia, joka voisi katketa: kaksi nystyrää napsahtaa kanteen. Salvoista kohdassa {{ui:lid.latchStyle}} {{ui:lid.latchStyle.draw}} kiristää tiukimmin (paras tiivisteen {{ui:lid.gasket}} kanssa), {{ui:lid.latchStyle.snap}} tulostuu suoraan kanteen ilman irto-osia ja klipsisalvat tulostuvat myös paikoilleen asetuksella {{ui:lid.latchInPlace}}. Jos tulostat PLA:sta ja avaat laatikkoa usein, valitse {{ui:lid.latchStyle.turn}}, {{ui:lid.latchStyle.bolt}}, {{ui:lid.latchStyle.slider}} tai {{ui:lid.latchStyle.hook}}, joissa muovi ei taivu.
 
 Lisätietoja: [Kansi avoimelle kappaleelle](chapter:edges-and-hollowing#kansi-avoimelle-kappaleelle)
 

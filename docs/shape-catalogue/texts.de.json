@@ -1,0 +1,594 @@
+{
+ "box": {
+  "about": "Ein rechteckiger Klotz, der Anfang der meisten Teile. Er kann auch ein offener Rahmen aus zwölf Stäben sein.",
+  "example": "Ein Gehäuse von 60 × 40 × 25 mm für eine kleine Platine."
+ },
+ "roundedBox": {
+  "about": "Ein Quader, dessen Kanten von Anfang an abgerundet sind.",
+  "example": "Eine Schale mit weichen Kanten oder das Gehäuse einer Fernbedienung."
+ },
+ "cylinder": {
+  "about": "Eine runde Säule, Scheibe oder ein Zapfen; bei weniger als 360° wird ein Stück herausgeschnitten.",
+  "example": "Ein 20-mm-Abstandshalter für eine Welle."
+ },
+ "shapedCylinder": {
+  "about": "Ein Zylinder, dessen Ober- und Unterseite sich nach außen oder innen wölben können, auch als Ring.",
+  "example": "Eine flache Schale oder ein linsenförmiger Knopf."
+ },
+ "slot": {
+  "about": "Ein Stab mit halbrunden Enden, auf Wunsch mit einem schmaleren Ende.",
+  "example": "Ein Langloch für eine verstellbare Schraube oder ein Riemenschutz."
+ },
+ "ellipse": {
+  "about": "Eine ovale Säule oder Scheibe.",
+  "example": "Eine ovale Kabeldurchführung für einen Schreibtisch."
+ },
+ "polygon": {
+  "about": "Ein Prisma mit drei oder mehr Seiten.",
+  "example": "Ein sechseckiger Stifthalter."
+ },
+ "wedge": {
+  "about": "Ein Prisma mit rechtwinkligem Dreieck und einer schrägen Fläche.",
+  "example": "Ein Türstopper."
+ },
+ "cove": {
+  "about": "Eine hohl gerundete Leiste für eine Innenecke.",
+  "example": "Die Ecke ausrunden, an der zwei Wände einer Kiste zusammentreffen."
+ },
+ "profileBar": {
+  "about": "Ein Stab mit Querschnitt wie I, T, U, L, Hutschiene oder Nutprofil.",
+  "example": "Ein Stück Hutschiene, um einen Clip darum zu konstruieren."
+ },
+ "sphere": {
+  "about": "Eine Kugel.",
+  "example": "Ein Knopf oder eine Kugel für eine Murmelbahn."
+ },
+ "cone": {
+  "about": "Ein Kegel, auf Wunsch mit flacher Spitze.",
+  "example": "Ein trichterförmiger Abstandshalter oder ein Baum für ein Modell."
+ },
+ "curvedCone": {
+  "about": "Ein Kegel, dessen Mantel sich wie eine Trompete nach innen oder wie eine Kuppel nach außen biegt.",
+  "example": "Der Schalltrichter eines kleinen Horns."
+ },
+ "pyramid": {
+  "about": "Eine Pyramide mit drei oder mehr Seiten.",
+  "example": "Ein Dach für ein Türmchen."
+ },
+ "trapezohedron": {
+  "about": "Ein Körper mit drachenförmigen Flächen, doppelt so vielen wie Seiten.",
+  "example": "Ein zehnseitiger Würfel."
+ },
+ "gemstone": {
+  "about": "Ein geschliffener Stein mit Facetten.",
+  "example": "Ein Juwel für eine Krone in einem Brettspiel."
+ },
+ "roof": {
+  "about": "Ein dreiseitiges Prisma, das auf einer flachen Seite liegt, fertig als Dach.",
+  "example": "Das Dach eines Vogelhauses."
+ },
+ "round-roof": {
+  "about": "Ein halber Zylinder, flach liegend.",
+  "example": "Ein Tunneleingang oder ein Briefkastendeckel."
+ },
+ "half-sphere": {
+  "about": "Eine Kuppel mit flacher Unterseite.",
+  "example": "Ein Gummifuß oder eine Lampenkappe."
+ },
+ "paraboloid": {
+  "about": "Eine Kuppel, die zu einer runden Spitze zuläuft.",
+  "example": "Die Spitze einer Rakete."
+ },
+ "head": {
+  "about": "Ein glatter Kopf- oder Helmrohling ohne Gesicht.",
+  "example": "Die Grundlage für einen Cosplay-Helm."
+ },
+ "egg": {
+  "about": "Ein ganzes Ei oder zwei hohle Hälften, die sich um eine Überraschung schließen.",
+  "example": "Ein Osterei zum Zusammenschrauben."
+ },
+ "torus": {
+  "about": "Ein Ring mit rundem Querschnitt.",
+  "example": "Ein O-Ring-Look oder ein Serviettenring."
+ },
+ "sector": {
+  "about": "Ein Ausschnitt aus einer Scheibe.",
+  "example": "Eine tortenstückförmige Führung oder der Rohling für einen Winkelmesser."
+ },
+ "arrow": {
+  "about": "Ein flacher Pfeil, gerade oder gebogen.",
+  "example": "Ein Richtungshinweis auf einem Deckel."
+ },
+ "loft": {
+  "about": "Ein glatter Übergang von einem Umriss zu einem anderen, massiv oder hohl.",
+  "example": "Ein Adapter von eckig auf rund für einen Saugschlauch."
+ },
+ "tube": {
+  "about": "Ein gerades Rohr oder eine Hülse, rund oder eckig.",
+  "example": "Eine 25-mm-Hülse um einen Stab."
+ },
+ "bentTube": {
+  "about": "Ein Rohr aus geraden Stücken mit Bögen dazwischen.",
+  "example": "Ein Haken oder eine Kabelführung."
+ },
+ "pipeFitting": {
+  "about": "Bogen, Muffe, T-Stück oder Y-Stück, mit Muffen oder Stutzen an den Enden.",
+  "example": "Zwei Schläuche einer Staubabsaugung verbinden."
+ },
+ "vase": {
+  "about": "Eine Vase mit eigener Körperform, Muster, Boden und Füßen.",
+  "example": "Eine Spiralvase, gedruckt im Vasenmodus."
+ },
+ "planter": {
+  "about": "Die Vase, eingestellt als Blumentopf.",
+  "example": "Ein Topf mit Untersetzer für die Fensterbank."
+ },
+ "lampshade": {
+  "about": "Die Vase, eingestellt als Lampenschirm.",
+  "example": "Ein gemusterter Schirm für eine LED-Birne."
+ },
+ "counterbore": {
+  "about": "Ein Loch mit flacher Vertiefung für einen Schraubenkopf.",
+  "example": "Eine M4-Zylinderschraube in einem Deckel versenken."
+ },
+ "countersink": {
+  "about": "Ein Loch mit kegelförmiger Vertiefung für eine Senkkopfschraube.",
+  "example": "Einen Winkel mit bündigen Schrauben an die Wand schrauben."
+ },
+ "teardrop": {
+  "about": "Eine waagerechte Bohrung mit spitzem Dach, die ohne Stützen druckt.",
+  "example": "Ein Loch für eine Stange durch die Seite eines Teils."
+ },
+ "port": {
+  "about": "Ein Ausschnitt für USB-, HDMI-, DisplayPort- oder Netzwerkbuchsen.",
+  "example": "Die USB-C-Öffnung eines Gehäuses."
+ },
+ "keyhole": {
+  "about": "Ein Schlitz, mit dem ein Teil an einem Schraubenkopf hängt.",
+  "example": "Ein Regal an zwei Schrauben aufhängen."
+ },
+ "threadInsert": {
+  "about": "Ein Werkzeug, das das Loch für einen Einschmelz-Gewindeeinsatz in den gewählten Körper schneidet. Es wird nicht als Form gesetzt.",
+  "example": "M3-Einsätze für einen Deckel, den du oft öffnest."
+ },
+ "magnetPocket": {
+  "about": "Ein Werkzeug, das eine Tasche für einen Magneten in den gewählten Körper schneidet. Es wird nicht als Form gesetzt.",
+  "example": "Eine Magnetabdeckung ohne Schrauben."
+ },
+ "thread": {
+  "about": "Eine Gewindestange, Schraube, Mutter oder ein Gewindeloch.",
+  "example": "Ein M8-Drehknopf und das passende Gewindeloch."
+ },
+ "washer": {
+  "about": "Eine Unterlegscheibe nach ISO 7089.",
+  "example": "Eine gedruckte Scheibe, die die Last einer Schraube verteilt."
+ },
+ "finishingWasher": {
+  "about": "Eine Rosette unter einer Senkkopfschraube.",
+  "example": "Ein sauberer Schraubenkopf an einer sichtbaren Blende."
+ },
+ "turningKnob": {
+  "about": "Ein Griff für eine gekaufte Schraube, Mutter, einen Einsatz oder eine Welle.",
+  "example": "Ein Flügelknopf für eine M6-Schraube."
+ },
+ "hinge": {
+  "about": "Ein an Ort und Stelle gedrucktes Scharnier oder eines aus zwei Hälften zum Abheben, Aufschnappen oder Verbinden mit einem eigenen Stift.",
+  "example": "Der Deckel einer kleinen Kiste."
+ },
+ "foldingHandle": {
+  "about": "Ein Tragegriff, der flach wegklappt, an Ort und Stelle gedruckt.",
+  "example": "Ein Griff für einen Werkzeugkoffer."
+ },
+ "dovetail": {
+  "about": "Eine Schiebeverbindung aus Zinken und Nut.",
+  "example": "Zwei Hälften eines langen Teils verbinden."
+ },
+ "pipeClamp": {
+  "about": "Eine Schelle, die ein Rohr oder eine Stange an einer Fläche hält.",
+  "example": "Ein 22-mm-Rohr an der Wand befestigen."
+ },
+ "screwBoss": {
+  "about": "Ein Zapfen für eine Schraube oder einen Einschmelz-Gewindeeinsatz.",
+  "example": "Die Eckpfosten in einem Gehäuse."
+ },
+ "snapFit": {
+  "about": "Ein federnder Haken mit seiner Rastnase.",
+  "example": "Ein Deckel, der ohne Schrauben zuklickt."
+ },
+ "latch": {
+  "about": "Ein Bügel, der über zwei Stifte schnappt, einen an der Kiste und einen an ihrem Deckel.",
+  "example": "Eine Aufbewahrungsbox schließen."
+ },
+ "rib": {
+  "about": "Eine Versteifungsrippe oder ein Knotenblech.",
+  "example": "Die Ecke eines Regalwinkels verstärken."
+ },
+ "panelScale": {
+  "about": "Teilstriche und Zahlen für die Frontplatte eines Elektronikgeräts.",
+  "example": "Die Skala um ein Potentiometer."
+ },
+ "spring": {
+  "about": "Eine Schraubenfeder oder Flachfeder.",
+  "example": "Eine Rückstellfeder für einen gedruckten Taster."
+ },
+ "gear": {
+  "about": "Stirnräder, Schrägzahn-, Kegel-, Hohl-, Schnecken- und Sperrräder sowie Zahnstangen.",
+  "example": "Zwei Modul-2-Zahnräder für einen kleinen Kurbelantrieb."
+ },
+ "wormGearSet": {
+  "about": "Eine Schnecke und ihr Schneckenrad als passendes Paar.",
+  "example": "Ein langsamer, selbsthemmender Antrieb für einen Drehteller."
+ },
+ "hirth": {
+  "about": "Eine Zahnscheibe, die in ihr gespiegeltes Gegenstück in festen Winkeln einrastet.",
+  "example": "Ein verstellbares Gelenk für einen Handyständer."
+ },
+ "pulley": {
+  "about": "Eine Zahnriemenscheibe, anfangs GT2; wählbar sind auch HTD-, T5- und AT5-Riemen, Keilriemen und Seile.",
+  "example": "Die Motorriemenscheibe eines Plotters."
+ },
+ "ropePulley": {
+  "about": "Eine Rolle für Seil oder Schnur, wahlweise mit Lagersitz.",
+  "example": "Eine Umlenkrolle für eine Vorhangschnur."
+ },
+ "bearing": {
+  "about": "Ein Gleitlager in den Maßen gängiger Kugellager: zwei Ringe ohne Kugeln, an Ort und Stelle gedruckt, die sich ineinander drehen.",
+  "example": "Ein gedrucktes 608, auf dem sich eine Spule auf einer 8-mm-Stange dreht."
+ },
+ "stepperMotor": {
+  "about": "Ein NEMA-17-Motor in echter Größe.",
+  "example": "Die Motorhalterung eines Druckers bauen."
+ },
+ "linearRail": {
+  "about": "Eine MGN9- oder MGN12-Schiene mit ihrem Wagen, in echter Größe.",
+  "example": "Eine kleine CNC-Achse auslegen."
+ },
+ "gridfinity": {
+  "about": "Kisten, Grundplatten und Schalen im 42-mm-Raster von Gridfinity.",
+  "example": "Eine Schublade voller Schraubenkisten."
+ },
+ "toolInsert": {
+  "about": "Eine Einlage mit Taschen nach den Umrissen deiner Werkzeuge, auf einem Gridfinity- oder einfachen Kistenboden.",
+  "example": "Eine Schubladeneinlage für Zangen und Schraubendreher."
+ },
+ "sbcBoard": {
+  "about": "Ein Einplatinencomputer in echter Größe.",
+  "example": "Ein Gehäuse für einen Raspberry Pi entwerfen."
+ },
+ "fan": {
+  "about": "Ein Axial- oder Radiallüfter, dessen Löcher durch eine Wand reichen können.",
+  "example": "Eine Lüfteröffnung in einem Gehäuse."
+ },
+ "vesaPlate75": {
+  "about": "Eine VESA-Montageplatte.",
+  "example": "Einen Mini-PC hinter einem Monitor befestigen."
+ },
+ "energyChain": {
+  "about": "Eine an Ort und Stelle gedruckte Energiekette, als Spirale aufgerollt.",
+  "example": "Die Kabel eines bewegten Druckkopfs führen."
+ },
+ "marbleTrack": {
+  "about": "Ein Stück Murmelbahn.",
+  "example": "Eine Kurve für eine Bahn auf dem Küchentisch."
+ },
+ "skadis": {
+  "about": "Eine Hakenplatte für Lochwände mit 5 × 15-mm-Schlitzen, mit mehreren Hakenformen.",
+  "example": "Ein Kopfhörerhalter an einer Lochwand."
+ },
+ "skadisBin": {
+  "about": "Eine Kiste, die an der Lochwand hängt.",
+  "example": "Kleinteile griffbereit."
+ },
+ "skadisCup": {
+  "about": "Ein runder oder ovaler Becher für die Lochwand.",
+  "example": "Stifte und Pinsel über dem Schreibtisch."
+ },
+ "skadisBoard": {
+  "about": "Eine eigene Lochwand, bei Bedarf für das Druckbett geteilt.",
+  "example": "Eine kleine Wandtafel neben dem Drucker."
+ },
+ "skadisRail": {
+  "about": "Eine Rückwand mit Schlüssellochschlitzen, die auf Wandzapfen im 25-mm-Raster geschoben wird.",
+  "example": "Ein eigener Halter an einer vorhandenen Zapfenwand."
+ },
+ "skadisRailPeg": {
+  "about": "Ein Wandzapfen mit Schraubenloch für den Slot Back.",
+  "example": "Zwei Zapfen an ein Brett schrauben."
+ },
+ "skadisOpenGrid": {
+  "about": "Eine openGrid-Wandfliese im 28-mm-Raster.",
+  "example": "Eine modulare Wand über der Werkbank."
+ },
+ "skadisOpenGridSnap": {
+  "about": "Ein Clip, der in eine openGrid-Zelle einrastet und deinen Halter trägt.",
+  "example": "Ein Schraubendreherhalter an openGrid."
+ },
+ "skadisOpenGridConnector": {
+  "about": "Verbindet zwei openGrid-Tafeln Kante an Kante.",
+  "example": "Eine Wand um eine zweite Fliese erweitern."
+ },
+ "skadisTClip": {
+  "about": "Ein Vierteldrehverschluss für die Schlitze einer Lochwand.",
+  "example": "Ein Teil, das sich mit einer Drehung löst."
+ },
+ "skadisTClipSeat": {
+  "about": "Die Aufnahme in deinem Teil für einen T-Clip.",
+  "example": "Die Rückseite eines eigenen Halters."
+ },
+ "skadisJoiner": {
+  "about": "Eine Platte mit Zapfen hinter der Naht zweier Tafeln.",
+  "example": "Zwei Tafeln nebeneinander wie eine."
+ },
+ "skadisEdgeJoiner": {
+  "about": "Eine Klammer über der Außenkante, an der zwei Tafeln zusammenstoßen, ohne einen Schlitz zu belegen.",
+  "example": "Tafeln verbinden, ohne Schlitze zu verlieren."
+ },
+ "skadisSnapPeg": {
+  "about": "Ein einzelner Stift, der in einen Schlitz klickt.",
+  "example": "Einen Schlüsselbund aufhängen."
+ },
+ "frenchCleat": {
+  "about": "Zwei schräge Leisten: eine an der Wand, eine am Teil.",
+  "example": "Ein Regalbrett, das sich gerade abheben lässt."
+ },
+ "shelfConnector": {
+  "about": "Ein U-förmiger Verbinder, der Bretter zu einem Regal fügt.",
+  "example": "Ein Würfelregal aus zugeschnittenen Brettern."
+ },
+ "text": {
+  "about": "3D-Schrift, gerade, auf einem Bogen oder entlang deiner eigenen Kurve.",
+  "example": "Ein erhabener Name auf einem Deckel."
+ },
+ "braille": {
+  "about": "Englische Braille-Schrift als erhabene Punkte, in Vollschrift oder Kurzschrift.",
+  "example": "Ein Etikett für eine Aufbewahrungsbox."
+ },
+ "nameTag": {
+  "about": "Ein Schild mit einem Namen in Schichten, wahlweise mit Schlüsselring.",
+  "example": "Ein zweifarbiges Namensschild für den Schulranzen."
+ },
+ "iconTag": {
+  "about": "Ein Schild aus einem Bild oder Symbol, wahlweise mit Schlüsselring.",
+  "example": "Ein Schlüsselanhänger mit einem Pfotenabdruck."
+ },
+ "qrCode": {
+  "about": "Ein QR-Code als druckbarer Körper.",
+  "example": "Der WLAN-Zugang für Gäste."
+ },
+ "star": {
+  "about": "Ein Stern mit 3 bis 32 Zacken.",
+  "example": "Eine Christbaumspitze."
+ },
+ "heart": {
+  "about": "Eine Herzform.",
+  "example": "Ein Geschenkanhänger."
+ },
+ "crescent": {
+  "about": "Eine Mondsichel.",
+  "example": "Die Front eines Nachtlichts."
+ },
+ "knurl": {
+  "about": "Eine Grifffläche aus kleinen Rippen.",
+  "example": "Ein Knopf, der sich auch mit nassen Händen gut drehen lässt."
+ },
+ "patties": {
+  "about": "Eine Platte mit sich wiederholendem Muster, auch als Schablone oder Stempel.",
+  "example": "Ein Wabengitter zum Lüften in einem Deckel."
+ },
+ "pictureFrame": {
+  "about": "Ein Bilderrahmen mit Profilleiste, Platz für Glas und Rückwand und Schlüssellöchern zum Aufhängen.",
+  "example": "Ein Rahmen für ein Foto im Format 10 × 15 cm."
+ },
+ "ruler": {
+  "about": "Ein Messwerkzeug, das nie exportiert wird.",
+  "example": "Einen Abstand auf der Platte prüfen."
+ },
+ "archPart-cottage": {
+  "about": "Fenster, Türen und Details eines englischen Cottages für den Modellbau.",
+  "example": "Die Front eines Cottages im Maßstab H0."
+ },
+ "archPart-brick": {
+  "about": "Teile für Backstein- und Stadthäuser.",
+  "example": "Fenster für eine Straße in einer Modellstadt."
+ },
+ "archPart-victorian": {
+  "about": "Teile für viktorianische Häuser und Altstadtgebäude.",
+  "example": "Eine Ladenfront für eine Modellbahnanlage."
+ },
+ "archPart-industrial": {
+  "about": "Teile aus der Industriezeit.",
+  "example": "Die Fenster einer kleinen Fabrik."
+ },
+ "archPart-western": {
+  "about": "Teile für eine Westernstadt.",
+  "example": "Eine Saloonfront."
+ },
+ "archPart-gothic": {
+  "about": "Gotische Fenster, Ornamente und Wasserspeier.",
+  "example": "Eine Kapelle für ein Tabletop-Spiel."
+ },
+ "archPart-signs": {
+  "about": "Historische Schilder.",
+  "example": "Ein Wirtshausschild über einer Tür."
+ },
+ "archPart": {
+  "about": "Klassische Fenster, Türen und Rahmen.",
+  "example": "Ein schlichtes Fenster für jedes Haus."
+ },
+ "archPart-roof": {
+  "about": "Dachteile und Schornsteine.",
+  "example": "Ein Modellhaus fertigstellen."
+ },
+ "houseRoof": {
+  "about": "Ein Dach mit wählbarer Neigung über einem Grundriss.",
+  "example": "Das Dach eines Modellbahnhofs."
+ },
+ "corrugatedSheet": {
+  "about": "Ein Wellblech.",
+  "example": "Das Dach eines Schuppens auf einer Anlage."
+ },
+ "windowFrame": {
+  "about": "Ein Fensterrahmen mit Sprossen.",
+  "example": "Ein Ersatzrahmen mit Sprossen für ein Modell."
+ },
+ "cagedLadder": {
+  "about": "Eine Leiter mit Rückenschutzkorb.",
+  "example": "Ein Detail für einen Wasserturm."
+ },
+ "entryStairs": {
+  "about": "Eingangsstufen mit verschiedenen Geländern.",
+  "example": "Die Stufen vor einem Haus."
+ },
+ "gratingPlatform": {
+  "about": "Eine Plattform aus Gitterrost.",
+  "example": "Ein Laufsteg an einem Industriemodell."
+ },
+ "latticeTower": {
+  "about": "Ein Gitterturm oder Gittermast.",
+  "example": "Ein Funkmast für eine Anlage."
+ },
+ "brick-plate": {
+  "about": "Eine dünne Noppenplatte, die zu gängigen Bausteinsystemen passt.",
+  "example": "Eine fehlende 2 × 4-Platte."
+ },
+ "brick-tile": {
+  "about": "Eine Platte mit glatter Oberseite.",
+  "example": "Ein Boden in einem Bausteinmodell."
+ },
+ "brick-jumper": {
+  "about": "Eine Platte mit einer Noppe in der Mitte.",
+  "example": "Ein Teil um eine halbe Noppe versetzen."
+ },
+ "brick-corner": {
+  "about": "Eine L-förmige Platte.",
+  "example": "Zwei Wände miteinander verbinden."
+ },
+ "brick-baseplate": {
+  "about": "Eine große Grundplatte zum Bauen.",
+  "example": "Der Boden eines kleinen Modells."
+ },
+ "brick": {
+  "about": "Ein Stein des gängigen Noppensystems in jeder Größe.",
+  "example": "Ein Stein mit deinem Namen darauf."
+ },
+ "brick-slope": {
+  "about": "Eine 45°-Dachschräge.",
+  "example": "Ein Satteldach."
+ },
+ "brick-slopeFlat": {
+  "about": "Eine flache Schräge.",
+  "example": "Ein sanft geneigtes Dach oder eine Rampe."
+ },
+ "brick-slopeSteep": {
+  "about": "Eine steile Schräge.",
+  "example": "Ein Kirchturmhelm."
+ },
+ "brick-slopeInverted": {
+  "about": "Eine Schräge, die nach oben breiter wird.",
+  "example": "Der Überstand eines Erkers."
+ },
+ "brick-ridge": {
+  "about": "Der Stein, der ein Dach oben abschließt.",
+  "example": "Ein Dachfirst."
+ },
+ "brick-round": {
+  "about": "Ein runder Stein.",
+  "example": "Eine Säule oder ein Schornstein."
+ },
+ "brick-roundPlate": {
+  "about": "Eine runde Platte.",
+  "example": "Eine Lampe oder ein Knopfdetail."
+ },
+ "brick-cone": {
+  "about": "Ein Kegelstein.",
+  "example": "Die Spitze eines Turms."
+ },
+ "brick-arch": {
+  "about": "Ein Bogen.",
+  "example": "Ein Torbogen."
+ },
+ "brick-steps": {
+  "about": "Stufen in Bausteinform.",
+  "example": "Eine Treppe zu einer Tür."
+ },
+ "brick-gutter": {
+  "about": "Ein Stein mit Dachrinne.",
+  "example": "Die Wasserableitung an einem Dach."
+ },
+ "brick-figure": {
+  "about": "Eine kleine Figur, die auf Noppen steht.",
+  "example": "Ein Mensch für das Modell."
+ },
+ "brick-movingFigure": {
+  "about": "Eine Figur mit drehbarem Kopf und schwingenden Armen.",
+  "example": "Eine winkende Figur."
+ },
+ "brick-pinHole": {
+  "about": "Ein Stein mit Löchern in den Seiten für Stifte und Achsen.",
+  "example": "Ein Drehgelenk."
+ },
+ "brick-large": {
+  "about": "Der doppelt so große Stein für kleine Hände.",
+  "example": "Bausteine für Kleinkinder."
+ },
+ "brick-mini": {
+  "about": "Der Stein in halber Größe.",
+  "example": "Ein winziges Modell für den Schreibtisch."
+ },
+ "brick-window": {
+  "about": "Ein Fensterrahmen, der sich in eine Steinwand einbaut.",
+  "example": "Ein Fenster in einem Haus."
+ },
+ "brick-windowWide": {
+  "about": "Ein breiterer Fensterrahmen.",
+  "example": "Ein Schaufenster."
+ },
+ "brick-door": {
+  "about": "Ein Türrahmen für Steinwände.",
+  "example": "Die Haustür."
+ },
+ "brick-fence": {
+  "about": "Ein Zaun auf Noppen.",
+  "example": "Ein Gartenzaun."
+ },
+ "brick-gear": {
+  "about": "Ein Zahnrad mit 16 Zähnen, das sich auf einer eigenen Achse dreht.",
+  "example": "Ein einfaches Zahnradgetriebe."
+ },
+ "brick-gearMedium": {
+  "about": "Ein Zahnrad mit 24 Zähnen.",
+  "example": "Eine Stufe in einer Übersetzung."
+ },
+ "brick-gearLarge": {
+  "about": "Ein Zahnrad mit 40 Zähnen.",
+  "example": "Eine langsame Endstufe."
+ },
+ "brick-wheel": {
+  "about": "Ein Rad für Bausteinmodelle.",
+  "example": "Ein kleines Auto."
+ },
+ "brick-axleHole": {
+  "about": "Eine Platte mit einem senkrechten Loch für eine Achse.",
+  "example": "Das Lager eines Drehtellers."
+ },
+ "brick-hinge": {
+  "about": "Eine Scharnierplatte.",
+  "example": "Ein Deckel oder eine Rampe, die sich öffnet."
+ },
+ "brick-hingeWide": {
+  "about": "Eine breitere Scharnierplatte.",
+  "example": "Eine große Klappe."
+ },
+ "brick-studHoles": {
+  "about": "Löcher, die Noppen aufnehmen, aus deiner eigenen Form ausgeschnitten.",
+  "example": "Eine Figur auf Steine setzen können."
+ },
+ "brick-undersideHole": {
+  "about": "Die hohle Unterseite, in deine eigene Form geschnitten.",
+  "example": "Jeden beliebigen Klotz in einen Baustein verwandeln."
+ },
+ "brick-looseStuds": {
+  "about": "Einzelne Noppen, um sie mit einer Form zu gruppieren.",
+  "example": "Noppen auf einem modellierten Teil."
+ }
+}

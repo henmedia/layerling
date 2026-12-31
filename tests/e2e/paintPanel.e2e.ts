@@ -28,7 +28,7 @@ afterEach(() => {
   root = null;
 });
 
-function mount(props: { settings?: Partial<PaintToolSettings>; strokes?: number; wholeFaces?: boolean } = {}) {
+function mount(props: { settings?: Partial<PaintToolSettings>; strokes?: number; wholeFaces?: boolean; picking?: boolean; shownColors?: string[] } = {}) {
   const calls: string[] = [];
   container = document.createElement("div");
   document.body.appendChild(container);
@@ -42,6 +42,10 @@ function mount(props: { settings?: Partial<PaintToolSettings>; strokes?: number;
       wholeFaces: props.wholeFaces ?? false,
       workspace: DEFAULT_WORKPLANE_WORKSPACE,
       onChange: (patch) => calls.push(JSON.stringify(patch)),
+      picking: props.picking,
+      shownColors: props.shownColors,
+      onPickColor: () => calls.push("pick"),
+      onReplaceColor: (from, to) => calls.push(`replace ${from} ${to}`),
       onClear: () => calls.push("clear"),
       onFillGaps: () => calls.push("fill-gaps"),
       onClose: () => calls.push("close"),
@@ -142,6 +146,44 @@ describe("the paint tool's window", () => {
       JSON.stringify({ color: "#ae3ec9", erase: false }),
       JSON.stringify({ erase: true }),
     ]);
+  });
+
+  it("says that the fill shows its area before the click, and takes a colour off a body in the view (Discussion #3232)", () => {
+    const { panel, calls } = mount();
+    expect(panel.textContent).toContain("The area a click would fill lights up under the pointer.");
+    const pick = button(panel, "Pick up a colour")!;
+    expect(pick.getAttribute("aria-pressed")).toBe("false");
+    click(pick);
+    expect(calls).toEqual(["pick"]);
+    act(() => root?.unmount());
+    container?.remove();
+    // Waiting for that click, the window says so, and the eraser is not what the click does.
+    const waiting = mount({ picking: true, settings: { erase: true } });
+    expect(waiting.panel.querySelector("[role=status]")?.textContent).toBe("Click a body where it shows the colour to paint with.");
+    expect(button(waiting.panel, "Pick up a colour")!.getAttribute("aria-pressed")).toBe("true");
+    expect(button(waiting.panel, "Eraser")!.getAttribute("aria-pressed")).toBe("false");
+    act(() => root?.unmount());
+    container?.remove();
+    expect(mount({ settings: { mode: "circle" } }).panel.textContent).not.toContain("lights up");
+  });
+
+  it("replaces a colour the bodies show by the one chosen, once it is said which (Discussion #3232)", () => {
+    const { panel, calls } = mount({ shownColors: ["#1c7ed6", "#2f9e44", "#e03131"] });
+    const group = panel.querySelector<HTMLElement>("[role=radiogroup][aria-label='Replace a colour everywhere']")!;
+    const swatches = [...group.querySelectorAll<HTMLButtonElement>("button")];
+    // The green chosen to paint with is what the others become.
+    expect(swatches.map((entry) => entry.title)).toEqual(["#1C7ED6", "#E03131"]);
+    const replace = button(panel, "Replace with #2F9E44")!;
+    expect(replace.disabled).toBe(true);
+    click(swatches[1]);
+    expect(swatches.map((entry) => entry.getAttribute("aria-checked"))).toEqual(["false", "true"]);
+    expect(replace.disabled).toBe(false);
+    click(replace);
+    expect(calls).toEqual(["replace #e03131 #2f9e44"]);
+    act(() => root?.unmount());
+    container?.remove();
+    // Nothing but the chosen colour to be seen: nothing to replace.
+    expect(mount({ shownColors: ["#2f9e44"] }).panel.textContent).not.toContain("Replace a colour everywhere");
   });
 
   it("counts the strokes, clears them all and closes", () => {

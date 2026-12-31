@@ -96,7 +96,7 @@ Več: [Namestitev kot aplikacije](chapter:offline-and-install#namestitev-kot-apl
 
 ### Ali layerling deluje brez interneta?
 
-Da, po prvem obisku se zažene brez omrežja, najbolje nameščen kot aplikacija — ko je kopija brez povezave shranjena v ozadju, je na računalniku tudi jedro CAD. Šele ob potrebi se prenesejo le japonski in kitajski nabori znakov ter slike priročnika.
+Da, po prvem obisku se zažene brez omrežja, najbolje nameščen kot aplikacija — ko je kopija brez povezave shranjena v ozadju, je na računalniku tudi jedro CAD. Šele ob potrebi se prenesejo le japonski in kitajski nabori znakov ter slike priročnika. Od jezikov vmesnika kopija brez povezave vsebuje angleščino in tiste, ki jih tu uporabljaš; drugega izberi enkrat, ko je povezava na voljo, pa bo deloval tudi brez nje.
 
 Več: [Namestitev kot aplikacije](chapter:offline-and-install#namestitev-kot-aplikacije)
 
@@ -390,17 +390,35 @@ Skupina, ki ji spremeniš velikost, raztegne vse v sebi, kot bi bilo narisano na
 
 Več: [Spreminjanje velikosti skupine: luknje in majhni deli ostanejo](chapter:solids-and-holes#spreminjanje-velikosti-skupine-luknje-in-majhni-deli-ostanejo)
 
+### Zakaj se moj lastovičji rep poveča, ko ga spremenim v luknjo?
+
+Da vanj zdrsne druga polovica: kot luknja se {{ui:shape.dovetail}} na vsaki strani poveča za vrednost {{ui:prop.dovetailClearance}}, na začetku 0,2 mm. Prikazani širina in dolžina ostaneta takšni kot pri polnem telesu. Enako velja za obliko {{ui:shape.profileBar}}. Če potrebuješ samo trapez, nastavi {{ui:prop.dovetailClearance}} na 0 in luknja bo natanko tako velika kot polno telo. Če je del v skupini, jo odpri z {{ui:group.edit}} in izberi del.
+
+Več: [Lastovičji rep](chapter:threads-and-mechanics#lastovicji-rep)
+
 ### Zakaj moj navoj ostane enako velik, ko povečam skupino?
 
 Navoj v plošči ali brez okrogle stene okoli sebe ohrani svojo velikost, da se vijak še vedno prilega. Navoj na steni okroglega telesa, na primer posode ali pokrova, se po premeru poveča skupaj z njim, ko skupino enako povečaš v obeh smereh prečno na os. Njegov korak ostane enak. Obe polovici (posodo in pokrov) povečaj ali zmanjšaj enako, da se bosta še naprej prilegali. Če želiš premer nastaviti sam, odpri skupino ali jo razdruži, izberi navoj in vpiši premer.
 
 Več: [Spreminjanje velikosti skupine: luknje in majhni deli ostanejo](chapter:solids-and-holes#spreminjanje-velikosti-skupine-luknje-in-majhni-deli-ostanejo)
 
+### Zakaj je moja navojna luknja manjša od vpisane mere?
+
+Širina, ki je v pogledu prikazana pri navojni luknji, vključuje posnetje pri ustju, to pa je širše od samega navoja. Če tam vpišeš 97,5 mm, je navoj s korakom 2 mm širok približno 95,3 mm, malo pa se spremeni tudi korak. Mero raje vpiši v polje {{ui:prop.diameter}} v plošči z lastnostmi, za luknjo in za ustrezni vijak, v polju {{ui:prop.pitch}} pa obema nastavi enako vrednost. Vrednost {{ui:prop.clearance}} se nato prišteje luknji in jo razširi, nikoli je ne zoži. Merjena med vrhovi navoja je vsaka navojna luknja ožja od svojega premera.
+
+Več: [Navoji za 3D-tisk](chapter:threads-and-mechanics#navoji-za-3d-tisk)
+
 ### Zakaj moj valj ostane okrogel, ko vlečem eno stran?
 
 Valj ima en sam premer, zato vsaka ročica spremeni obe strani hkrati, ne glede na to, ali je {{ui:inspector.keepProportions}} vklopljeno. Za oval izberi valj in v njegovih lastnostih klikni {{ui:inspector.makeEllipse}}: postane {{ui:shape.ellipse}}, isto telo, ki mu nato dolžino in širino nastaviš posebej. Valja s posnetjem, zaokrožitvijo ali steno, ovitega, prirezanega ali združenega v skupino ter takega, ki je že spremenjen v mrežo, ni mogoče tako spremeniti; zanje že na začetku vzemi {{ui:shape.ellipse}}.
 
 Več: [Nastavitve oblike](chapter:shapes#nastavitve-oblike)
+
+### Velikost mojega dela se spremeni, ko zavrtim kolesce miške. Kako to preprečim?
+
+Ko klikneš v številsko polje, kolesce miške spreminja število, dokler je kazalec nad poljem, s [[Ctrl]] v majhnih korakih. Po vnosu klikni prazno mesto in polje se ne odziva več. Za trajno zaščito velikosti izberi del in klikni ščit na vrhu nastavitev ({{ui:contextMenu.lockShape}}) ali pritisni [[Ctrl]]+[[Shift]]+[[L]]: del lahko še vedno premikaš, vrtiš in združuješ v skupine, velikost pa ohrani. Isti klik ali ista bližnjica ga odklene.
+
+Več: [Izbiranje](chapter:select-and-arrange#selecting)
 
 ### Zakaj združevanje v skupino ne uspe ali zakaj ima rezultat vrzeli?
 
@@ -558,6 +576,12 @@ Besedilo postavi tako, da sega v del tako globoko, kot naj bo vstavljeno, njegov
 
 Več: [Izrezovanje enega telesa iz drugega](chapter:solids-and-holes#izrezovanje-enega-telesa-iz-drugega)
 
+### Ali obstaja seznam vseh oblik in njihovih nastavitev?
+
+Da. [Katalog oblik (PDF)](https://layerling.com/downloads/layerling-shapes-sl.pdf) navaja vsako obliko iz knjižnice z vsemi nastavitvami: začetno vrednost, razpon in učinek. Ob vsaki izdaji nastane na novo.
+
+Več: [Vse oblike na en pogled](chapter:shapes#vse-oblike-na-en-pogled)
+
 ### Kako vdelam logotip v del do določene globine?
 
 Postavi logotip, na primer skico ali uvožen SVG, pred ploskev, v katero naj gre, na primer nad pokrov; telesi se ne rabita dotikati. Najprej izberi logotip, nato del in klikni {{ui:editor.tool.punch}}. Izberi {{ui:punch.depthLimit}}, nastavi {{ui:punch.depth}}, na primer 1 mm, in klikni {{ui:punch.apply}}: del dobi žep z ravnim dnom v obliki logotipa. Logotip ostane, kjer je; izbriši ga ali skrij, če ga ne potrebuješ več. Če naj v žepu leži kos druge barve, nastavi {{ui:punch.clearance}}, da se prilega.
@@ -595,6 +619,12 @@ Več: [Izvoz](chapter:files-and-saving#izvoz)
 3MF iz layerlinga nima lastnih plošč: Bambu Studio in OrcaSlicer plošče iz 3MF prebereta le skupaj z nastavitvami projekta, te pa bi zamenjale tvoje profile tiskalnika, filamenta in procesa, zato jih izvoz izpusti. Po odprtju datoteke v rezalniku pritisni **Arrange** (A): kosi, ki zasedejo večino podlage, gredo po eden na ploščo. Ali pa pri izvozu pod {{ui:export.plates}} izberi {{ui:export.platesEach}}: dobiš ZIP z enim 3MF na ploščo, ali pa z {{ui:export.saveToShared}} posamezne datoteke v mapi na strežniku.
 
 Več: [Izvoz](chapter:files-and-saving#izvoz)
+
+### Ali lahko oblikujem nekaj večjega od plošče svojega tiskalnika?
+
+Da: v oknu {{ui:workspace.title}} pod {{ui:workspace.workplane}} seznam {{ui:workspace.size}} sega do 2000 × 2000 mm, v polji {{ui:workspace.width}} in {{ui:workspace.length}} pa lahko vpišeš do 5000 mm. Za tiskanje najprej naredi kopijo z ukazom {{ui:dashboard.openCopy}} v meniju načrta na začetni strani, ker naslednji koraki dele razmaknejo. V kopiji na istem mestu pod {{ui:workspace.printer}} izberi svoj tiskalnik: vsaka tiskalna plošča je potem velika kot njegova. Del, ki je zanjo prevelik, izberi in razreži z načinom {{ui:split.modeFit}} v orodju {{ui:editor.tool.split}}. Nato brez izbora klikni {{ui:editor.tool.buildPlates}} in v vrstici {{ui:plates.arrange}}; kar ne gre na ploščo, ostane na mestu, [[D]] pa spusti izbrane dele, ki visijo v zraku.
+
+Več: [Tiskalne plošče](chapter:view-and-workplane#tiskalne-plosce)
 
 ### Kako spravim svoje barve v rezalnik?
 
@@ -651,7 +681,7 @@ Več: [Pokrov za odprto telo](chapter:edges-and-hollowing#pokrov-za-odprto-telo)
 
 ### Tečaji in zapahi pokrova: katerega naj izberem?
 
-Pri tečajih pod {{ui:lid.hingeStyle}} se {{ui:lid.hingeStyle.outside}} odpre najbolj široko ter podpira sponke brez zatiča {{ui:lid.hingeSnap}} in deljene pokrove, {{ui:lid.hingeStyle.flush}} skrije člene v steno (odpre se okoli 140°), {{ui:lid.hingeStyle.pivot}} pa vrti vstavljen pokrov na stranskih zatičih (okoli 95°). Pri zapahih pod {{ui:lid.latchStyle}} najmočneje stisne {{ui:lid.latchStyle.draw}} (najboljši za {{ui:lid.gasket}}), {{ui:lid.latchStyle.snap}} se tiska neposredno na pokrov brez prostih delov, sponke pa se lahko tiskajo tudi na mestu z {{ui:lid.latchInPlace}}. Če tiskaš v PLA in škatlo pogosto odpiraš, izberi {{ui:lid.latchStyle.turn}}, {{ui:lid.latchStyle.bolt}}, {{ui:lid.latchStyle.slider}} ali {{ui:lid.latchStyle.hook}}, kjer se plastika ne upogiba.
+Pri tečajih pod {{ui:lid.hingeStyle}} se {{ui:lid.hingeStyle.outside}} odpre najbolj široko ter podpira sponke brez zatiča {{ui:lid.hingeSnap}} in deljene pokrove, {{ui:lid.hingeStyle.flush}} skrije člene v steno (odpre se okoli 140°), {{ui:lid.hingeStyle.pivot}} pa vrti vstavljen pokrov na stranskih zatičih (okoli 95°). Pri majhni škatli {{ui:lid.hingeDots}} ne potrebuje zatiča, ki bi se lahko zlomil: dva izbočka zaskočita v pokrov. Pri zapahih pod {{ui:lid.latchStyle}} najmočneje stisne {{ui:lid.latchStyle.draw}} (najboljši za {{ui:lid.gasket}}), {{ui:lid.latchStyle.snap}} se tiska neposredno na pokrov brez prostih delov, sponke pa se lahko tiskajo tudi na mestu z {{ui:lid.latchInPlace}}. Če tiskaš v PLA in škatlo pogosto odpiraš, izberi {{ui:lid.latchStyle.turn}}, {{ui:lid.latchStyle.bolt}}, {{ui:lid.latchStyle.slider}} ali {{ui:lid.latchStyle.hook}}, kjer se plastika ne upogiba.
 
 Več: [Pokrov za odprto telo](chapter:edges-and-hollowing#pokrov-za-odprto-telo)
 

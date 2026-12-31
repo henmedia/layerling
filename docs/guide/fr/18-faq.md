@@ -96,7 +96,7 @@ Pour en savoir plus : [Installation en tant qu'application](chapter:offline-and-
 
 ### layerling fonctionne-t-il sans internet ?
 
-Oui, après la première visite il démarre sans réseau, de préférence installé comme application — une fois la copie hors ligne enregistrée en arrière-plan, le noyau CAO est lui aussi conservé sur votre ordinateur. Seuls les jeux de caractères japonais et chinois et les images du guide sont chargés à la demande.
+Oui, après la première visite il démarre sans réseau, de préférence installé comme application — une fois la copie hors ligne enregistrée en arrière-plan, le noyau CAO est lui aussi conservé sur votre ordinateur. Seuls les jeux de caractères japonais et chinois et les images du guide sont chargés à la demande. Parmi les langues de l'interface, la copie hors ligne contient l'anglais et celles que vous utilisez ici ; choisissez-en une autre une fois pendant que vous êtes connecté, et elle fonctionne aussi hors ligne.
 
 Pour en savoir plus : [Installation en tant qu'application](chapter:offline-and-install#installation-en-tant-qu-application)
 
@@ -390,17 +390,35 @@ Un groupe que l'on redimensionne étire tout ce qu'il contient, comme si c'étai
 
 Pour en savoir plus : [Redimensionner un groupe : garder trous et petites pièces](chapter:solids-and-holes#redimensionner-un-groupe-garder-trous-et-petites-pieces)
 
+### Pourquoi ma queue d'aronde s'agrandit-elle quand j'en fais un trou ?
+
+Pour que l'autre moitié puisse y glisser : en tant que trou, une {{ui:shape.dovetail}} s'agrandit de chaque côté de la valeur {{ui:prop.dovetailClearance}}, 0,2 mm au départ. La largeur et la longueur affichées restent celles du solide. Il en va de même pour la forme {{ui:shape.profileBar}}. Si vous voulez seulement un trapèze, réglez {{ui:prop.dovetailClearance}} sur 0 : le trou a alors exactement la taille du solide. Si la pièce est dans un groupe, ouvrez-le avec {{ui:group.edit}} et sélectionnez-la pour la modifier.
+
+Pour en savoir plus : [Queue d'aronde](chapter:threads-and-mechanics#queue-d-aronde)
+
 ### Pourquoi mon filetage garde-t-il la même taille quand j'agrandis un groupe ?
 
 Un filetage dans une plaque ou sans paroi ronde autour de lui garde sa taille pour que la vis continue d'aller. Un filetage sur la paroi d'un corps rond, comme un pot ou un couvercle, change de diamètre avec lui lorsque vous agrandissez le groupe pareillement dans les deux directions perpendiculaires à son axe. Son pas reste le même. Redimensionnez les deux moitiés (pot et couvercle) de la même façon pour qu'elles s'emboîtent encore. Pour fixer le diamètre vous-même, ouvrez le groupe ou dissociez-le, sélectionnez le filetage et saisissez le diamètre.
 
 Pour en savoir plus : [Redimensionner un groupe : garder trous et petites pièces](chapter:solids-and-holes#redimensionner-un-groupe-garder-trous-et-petites-pieces)
 
+### Pourquoi mon trou taraudé mesure-t-il moins que la taille saisie ?
+
+La largeur affichée dans la vue sur un trou taraudé comprend le chanfrein de l'entrée, qui est plus large que le filetage lui-même. Si vous y saisissez 97,5 mm, un filetage au pas de 2 mm mesure environ 95,3 mm, et le pas change un peu lui aussi. Saisissez plutôt la taille dans {{ui:prop.diameter}}, dans le panneau des propriétés, pour le trou et pour la vis correspondante, et donnez aux deux la même valeur dans {{ui:prop.pitch}}. La valeur de {{ui:prop.clearance}} s'ajoute alors au trou et l'élargit, elle ne le rétrécit jamais. Mesuré entre les pointes du filetage, tout trou taraudé est plus étroit que son diamètre.
+
+Pour en savoir plus : [Filetages pour l'impression 3D](chapter:threads-and-mechanics#filetages-pour-l-impression-3d)
+
 ### Pourquoi mon cylindre reste-t-il rond quand je tire sur un côté ?
 
 Un cylindre n'a qu'un diamètre : chaque poignée change donc les deux côtés à la fois, que {{ui:inspector.keepProportions}} soit activé ou non. Pour un ovale, sélectionnez le cylindre et cliquez sur {{ui:inspector.makeEllipse}} dans ses propriétés : il devient une {{ui:shape.ellipse}}, le même corps, dont vous réglez ensuite la longueur et la largeur séparément. Un cylindre avec un chanfrein, un congé ou une paroi, un cylindre enroulé, coupé en part ou groupé, ou déjà converti en maillage, ne peut pas être changé ainsi ; prenez alors l'{{ui:shape.ellipse}} dès le départ.
 
 Pour en savoir plus : [Les paramètres de la forme](chapter:shapes#les-parametres-de-la-forme)
+
+### La taille de ma pièce change quand je tourne la molette de la souris. Comment l'éviter ?
+
+Une fois que vous avez cliqué dans un champ numérique, la molette de la souris modifie sa valeur tant que le pointeur est sur le champ, par petits pas avec [[Ctrl]]. Cliquez dans un espace vide après la saisie, et le champ ne réagit plus. Pour protéger durablement la taille, sélectionnez la pièce et cliquez sur le bouclier en haut de ses réglages ({{ui:contextMenu.lockShape}}) ou appuyez sur [[Ctrl]]+[[Maj]]+[[L]] : la pièce peut toujours être déplacée, tournée et groupée, mais elle garde sa taille. Le même clic ou raccourci la déverrouille.
+
+Pour en savoir plus : [Sélection](chapter:select-and-arrange#selecting)
 
 ### Pourquoi le groupement échoue-t-il, ou pourquoi le résultat a-t-il des trous ?
 
@@ -558,6 +576,12 @@ Placez le texte de façon qu'il pénètre dans la pièce aussi profondément que
 
 Pour en savoir plus : [Découper un corps dans un autre](chapter:solids-and-holes#cutting-one-body-out-of-another)
 
+### Existe-t-il une liste de toutes les formes et de leurs réglages ?
+
+Oui. Le [catalogue des formes (PDF)](https://layerling.com/downloads/layerling-shapes-fr.pdf) présente chaque forme de la bibliothèque avec tous ses réglages : valeur de départ, limites et effet. Il est régénéré à chaque version.
+
+Pour en savoir plus : [Toutes les formes d'un coup d'œil](chapter:shapes#toutes-les-formes-d-un-coup-d-il)
+
 ### Comment encastrer un logo dans une pièce sur une profondeur donnée ?
 
 Placez le logo, par exemple une esquisse ou un SVG importé, devant la face dans laquelle il doit entrer, au-dessus d'un couvercle par exemple ; les deux n'ont pas besoin de se toucher. Sélectionnez d'abord le logo, puis la pièce, et cliquez sur {{ui:editor.tool.punch}}. Choisissez {{ui:punch.depthLimit}}, réglez {{ui:punch.depth}}, par exemple 1 mm, et cliquez sur {{ui:punch.apply}} : la pièce reçoit une poche à fond plat en forme de logo. Le logo reste où il est ; supprimez-le ou masquez-le si vous n'en avez plus besoin. Si une pièce d'une seconde couleur doit se loger dans la poche, réglez un {{ui:punch.clearance}} pour qu'elle s'y ajuste.
@@ -595,6 +619,12 @@ Pour en savoir plus : [Exportation](chapter:files-and-saving#exportation)
 Le 3MF de layerling ne contient pas de plateaux propres : Bambu Studio et OrcaSlicer ne lisent les plateaux d'un 3MF qu'avec ses réglages de projet, qui remplaceraient vos propres profils d'imprimante, de filament et de procédé, c'est pourquoi l'export les omet. Une fois le fichier ouvert, appuyez sur **Arrange** (A) dans le trancheur : les pièces qui occupent presque tout le plateau passent une par plateau. Ou choisissez {{ui:export.platesEach}} sous {{ui:export.plates}} à l'export : vous obtenez un ZIP avec un 3MF par plateau, ou avec {{ui:export.saveToShared}} les fichiers séparés dans le dossier du serveur.
 
 Pour en savoir plus : [Exportation](chapter:files-and-saving#exportation)
+
+### Puis-je concevoir quelque chose de plus grand que le plateau de mon imprimante ?
+
+Oui : dans {{ui:workspace.title}}, sous {{ui:workspace.workplane}}, la liste {{ui:workspace.size}} va jusqu'à 2000 × 2000 mm, et {{ui:workspace.width}} et {{ui:workspace.length}} acceptent chacune jusqu'à 5000 mm. Pour imprimer, faites d'abord une copie avec {{ui:dashboard.openCopy}} dans le menu du design sur la page d'accueil, car les étapes suivantes écartent les pièces. Dans la copie, choisissez votre imprimante au même endroit, sous {{ui:workspace.printer}} : chaque plateau d'impression a alors la taille du sien. Sélectionnez une pièce trop grande et découpez-la avec {{ui:split.modeFit}} dans {{ui:editor.tool.split}}. Ensuite, sans rien sélectionner, cliquez sur {{ui:editor.tool.buildPlates}} puis, dans la barre, sur {{ui:plates.arrange}} ; ce qui ne tient pas sur un plateau reste en place, et [[D]] pose les pièces sélectionnées qui flottent en l'air.
+
+Pour en savoir plus : [Plateaux d'impression](chapter:view-and-workplane#plateaux-d-impression)
 
 ### Comment mes couleurs arrivent-elles dans le trancheur ?
 
@@ -651,7 +681,7 @@ Pour en savoir plus : [Un couvercle pour un corps ouvert](chapter:edges-and-holl
 
 ### Charnières et fermoirs de couvercle : lequel choisir ?
 
-Pour les charnières sous {{ui:lid.hingeStyle}}, {{ui:lid.hingeStyle.outside}} ouvre le plus largement et prend en charge les clips sans axe {{ui:lid.hingeSnap}} et les couvercles divisés, {{ui:lid.hingeStyle.flush}} dissimule les charnons dans la paroi (ouverture d'environ 140°) et {{ui:lid.hingeStyle.pivot}} fait pivoter un couvercle encastré sur deux axes latéraux (environ 95°). Pour les fermoirs sous {{ui:lid.latchStyle}}, {{ui:lid.latchStyle.draw}} serre le plus fort (idéal avec {{ui:lid.gasket}}), {{ui:lid.latchStyle.snap}} s'imprime directement sur le couvercle sans pièce détachée et les clips s'impriment aussi en place avec {{ui:lid.latchInPlace}}. Si vous imprimez en PLA et ouvrez souvent la boîte, choisissez {{ui:lid.latchStyle.turn}}, {{ui:lid.latchStyle.bolt}}, {{ui:lid.latchStyle.slider}} ou {{ui:lid.latchStyle.hook}}, qui tiennent sans fléchir le plastique.
+Pour les charnières sous {{ui:lid.hingeStyle}}, {{ui:lid.hingeStyle.outside}} ouvre le plus largement et prend en charge les clips sans axe {{ui:lid.hingeSnap}} et les couvercles divisés, {{ui:lid.hingeStyle.flush}} dissimule les charnons dans la paroi (ouverture d'environ 140°) et {{ui:lid.hingeStyle.pivot}} fait pivoter un couvercle encastré sur deux axes latéraux (environ 95°). Sur une petite boîte, {{ui:lid.hingeDots}} se passe d'un axe qui pourrait casser : deux bossages se clipsent dans le couvercle. Pour les fermoirs sous {{ui:lid.latchStyle}}, {{ui:lid.latchStyle.draw}} serre le plus fort (idéal avec {{ui:lid.gasket}}), {{ui:lid.latchStyle.snap}} s'imprime directement sur le couvercle sans pièce détachée et les clips s'impriment aussi en place avec {{ui:lid.latchInPlace}}. Si vous imprimez en PLA et ouvrez souvent la boîte, choisissez {{ui:lid.latchStyle.turn}}, {{ui:lid.latchStyle.bolt}}, {{ui:lid.latchStyle.slider}} ou {{ui:lid.latchStyle.hook}}, qui tiennent sans fléchir le plastique.
 
 Pour en savoir plus : [Un couvercle pour un corps ouvert](chapter:edges-and-hollowing#un-couvercle-pour-un-corps-ouvert)
 

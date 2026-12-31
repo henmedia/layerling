@@ -96,7 +96,7 @@ layerling はブラウザーからインストールできます。インスト�
 
 ### layerling はインターネットなしでも使えますか？
 
-はい。最初に一度開いたあとは、インターネットにつながっていなくても起動できます。アプリとしてインストールしておくのが一番おすすめです。オフライン用のコピーがバックグラウンドで保存されれば、CAD カーネルもコンピューター上に保存されます。必要になったときだけ読みこまれるのは、日本語と中国語の文字セットとガイドの画像だけです。
+はい。最初に一度開いたあとは、インターネットにつながっていなくても起動できます。アプリとしてインストールしておくのが一番おすすめです。オフライン用のコピーがバックグラウンドで保存されれば、CAD カーネルもコンピューター上に保存されます。必要になったときだけ読みこまれるのは、日本語と中国語の文字セットとガイドの画像だけです。画面の言語のうち、オフライン用のコピーに入るのは英語と、ここで使っている言語です。ほかの言語は、ネットワークにつながっているときに一度選べば、オフラインでも使えます。
 
 くわしくは：[アプリとしてインストールする](chapter:offline-and-install#installing-as-an-app)
 
@@ -390,17 +390,35 @@ STL、OBJ、3MF には三角形のデータしか入っておらず、エッジ�
 
 くわしくは：[グループのサイズを変える：穴と小さなパーツをそのまま保つ](chapter:solids-and-holes#resizing-a-group-keeping-holes-and-small-parts)
 
+### アリ溝を穴にすると大きくなるのはなぜですか？
+
+もう片方がすべり込めるようにするためです。{{ui:shape.dovetail}}を穴にすると、{{ui:prop.dovetailClearance}}の分だけ各辺が大きくなります（最初は 0.2 mm）。表示される幅と長さは、ソリッドのときのままです。{{ui:shape.profileBar}}も同じです。台形がほしいだけなら、{{ui:prop.dovetailClearance}}を 0 にすると、穴はソリッドとまったく同じ大きさになります。グループの中にあるときは、{{ui:group.edit}}で開いてからそのパーツを選んで変更します。
+
+くわしくは：[アリ溝](chapter:threads-and-mechanics#dovetail)
+
 ### グループを大きくしてもねじのサイズが変わらないのはなぜですか？
 
 板の中にあるねじや、周りに丸い壁のないねじは、ボルトがそのまま合うよう元のサイズを保ちます。容器やふたのような丸い本体の壁にあるねじは、軸に直角な二方向を同じ割合で大きくすると、本体と一緒に直径が大きくなります。ピッチはそのまま変わりません。ふたつのパーツ（容器とふた）を同じようにサイズ変更すれば、引き続き噛み合います。直径を自分で決めたいときは、グループを開くかグループ解除してねじを選び、直径を入力してください。
 
 くわしくは：[グループのサイズを変える：穴と小さなパーツをそのまま保つ](chapter:solids-and-holes#resizing-a-group-keeping-holes-and-small-parts)
 
+### ねじ穴が入力したサイズより小さくなるのはなぜですか？
+
+ビューでねじ穴に表示される幅には、入口の面取りが含まれています。面取りはねじそのものより広がっています。そこに 97.5 mm と入力すると、ピッチ 2 mm のねじは約 95.3 mm になり、ピッチも少し変わります。代わりに、プロパティパネルの{{ui:prop.diameter}}に寸法を入力してください。穴と、それに合うボルトの両方に入力し、{{ui:prop.pitch}}も同じ値にします。すると{{ui:prop.clearance}}の値が穴に加わり、穴は広くなります。狭くなることはありません。ねじ山の先端どうしの間で測ると、どのねじ穴も直径より狭くなります。
+
+くわしくは：[3D プリント用のねじ](chapter:threads-and-mechanics#threads-for-3d-printing)
+
 ### 片側だけ引っ張っても円柱が丸いままなのはなぜですか？
 
 円柱は直径が 1 つだけなので、{{ui:inspector.keepProportions}}がオンでもオフでも、どのハンドルを動かしても両方の向きがいっしょに変わります。だ円にしたいときは、円柱を選んでプロパティの{{ui:inspector.makeEllipse}}をクリックします。すると同じ形のまま{{ui:shape.ellipse}}になり、長さと幅を別々に決められます。面取り、フィレット、壁が付いた円柱、巻き付けたもの・切り取ったもの・グループ化したもの、あるいはすでにメッシュになっている円柱はこの方法では変えられないため、そういうときは最初から{{ui:shape.ellipse}}を使ってください。
 
 くわしくは：[シェイプの設定](chapter:shapes#the-shape-s-settings)
+
+### マウスホイールを回すとパーツのサイズが変わります。どうすれば防げますか？
+
+数値欄をクリックしたあとは、ポインターがその欄の上にある間、マウスホイールで数値が変わります（[[Ctrl]] を押すと細かい刻みになります）。入力後に何もない場所をクリックすると、その欄は反応しなくなります。サイズをずっと保護するには、パーツを選択して設定の上部にある盾（{{ui:contextMenu.lockShape}}）をクリックするか、[[Ctrl]]+[[Shift]]+[[L]] を押します。移動・回転・グループ化は引き続きできますが、サイズは変わりません。もう一度同じ操作をすると解除されます。
+
+くわしくは：[選択する](chapter:select-and-arrange#selecting)
 
 ### グループ化が失敗したり、結果にすき間ができたりするのはなぜですか？
 
@@ -558,6 +576,12 @@ STL、OBJ、3MF には三角形のデータしか入っておらず、エッジ�
 
 くわしくは：[ボディでほかのボディを型抜きする](chapter:solids-and-holes#cutting-one-body-out-of-another)
 
+### すべての図形とその設定の一覧はありますか？
+
+はい。[図形カタログ（PDF）](https://layerling.com/downloads/layerling-shapes-ja.pdf)には、ライブラリのすべての図形について、各設定の初期値、範囲、働きが載っています。リリースのたびに作り直されます。
+
+くわしくは：[すべてのシェイプ一覧](chapter:shapes#all-shapes-at-a-glance)
+
 ### パーツにロゴを指定した深さまで埋め込むにはどうすればいいですか？
 
 スケッチや読みこんだ SVG などのロゴを、掘り下げたい面の前（たとえばふたの上）に置きます。2 つがふれている必要はありません。先にロゴ、次にパーツの順に選び、{{ui:editor.tool.punch}}をクリックします。{{ui:punch.depthLimit}}を選び、{{ui:punch.depth}}をたとえば 1 mm に設定して{{ui:punch.apply}}をクリックすると、パーツにロゴの形の平らな底のポケットができます。ロゴはそのまま残るので、もう不要なら削除するか非表示にしてください。2 色目のパーツをポケットに収める場合は、はまるように{{ui:punch.clearance}}を設定します。
@@ -595,6 +619,12 @@ STL ファイルには単位がなく、数値だけが入っています。laye
 layerlingの3MFには専用のプレートは入っていません。Bambu StudioとOrcaSlicerは3MFのプレートをプロジェクト設定と一緒にしか読み込まず、その設定は自分のプリンター・フィラメント・プロセスのプロファイルを置き換えてしまうため、書き出しでは省いています。ファイルを開いたらスライサーで**Arrange**（A）を押してください。ベッドの大半を占めるパーツは1枚に1つずつ配置されます。または書き出しの{{ui:export.plates}}で{{ui:export.platesEach}}を選ぶと、プレートごとに3MFが1つ入ったZIPが得られます（{{ui:export.saveToShared}}ではサーバーフォルダーに個別のファイルとして保存されます）。
 
 くわしくは：[エクスポート](chapter:files-and-saving#exporting)
+
+### プリンターのベッドより大きなものをデザインできますか？
+
+できます。{{ui:workspace.title}}の{{ui:workspace.workplane}}にある{{ui:workspace.size}}の一覧では 2000 × 2000 mm まで選べ、{{ui:workspace.width}}と{{ui:workspace.length}}にはそれぞれ 5000 mm まで入力できます。プリントするときは、このあとの手順でパーツどうしが離れるので、まずスタートページのデザインのメニューにある{{ui:dashboard.openCopy}}でコピーを作ってください。コピーでは同じ場所の{{ui:workspace.printer}}で自分のプリンターを選びます。すると、どのビルドプレートもそのベッドと同じ大きさになります。大きすぎるパーツは選択して、{{ui:editor.tool.split}}の{{ui:split.modeFit}}で切り分けます。そのあと何も選択せずに{{ui:editor.tool.buildPlates}}をクリックし、バーの{{ui:plates.arrange}}をクリックしてください。プレートに収まらないものはそのままの場所に残り、宙に浮いたパーツは選択して [[D]] を押すと下におります。
+
+くわしくは：[ビルドプレート](chapter:view-and-workplane#build-plates)
 
 ### 自分の付けた色をスライサーに持っていくにはどうしますか？
 
@@ -651,7 +681,7 @@ layerling には動きや関節、流れのシミュレーションはありま�
 
 ### ふたのヒンジとラッチはどれを選べばよいですか？
 
-{{ui:lid.hingeStyle}} のヒンジでは、{{ui:lid.hingeStyle.outside}} が最も広く開きピン不要の {{ui:lid.hingeSnap}} や分割ふたにも対応、{{ui:lid.hingeStyle.flush}} は壁内に収まり（約 140° 開く）、{{ui:lid.hingeStyle.pivot}} は埋め込みふたを側面ピンで回します（約 95°）。{{ui:lid.latchStyle}} のラッチでは、{{ui:lid.latchStyle.draw}} が最も強く締まり（{{ui:lid.gasket}} と好相性）、{{ui:lid.latchStyle.snap}} は別パーツなしでふたに直接印刷でき、クリップも {{ui:lid.latchInPlace}} で一体印刷できます。PLA で頻繁に開閉する場合は、樹脂が曲がらない {{ui:lid.latchStyle.turn}}・{{ui:lid.latchStyle.bolt}}・{{ui:lid.latchStyle.slider}}・{{ui:lid.latchStyle.hook}} を選んでください。
+{{ui:lid.hingeStyle}} のヒンジでは、{{ui:lid.hingeStyle.outside}} が最も広く開きピン不要の {{ui:lid.hingeSnap}} や分割ふたにも対応、{{ui:lid.hingeStyle.flush}} は壁内に収まり（約 140° 開く）、{{ui:lid.hingeStyle.pivot}} は埋め込みふたを側面ピンで回します（約 95°）。小さな箱なら、{{ui:lid.hingeDots}}で折れやすいピンをなくせます。2つの突起がふたにカチッとはまります。{{ui:lid.latchStyle}} のラッチでは、{{ui:lid.latchStyle.draw}} が最も強く締まり（{{ui:lid.gasket}} と好相性）、{{ui:lid.latchStyle.snap}} は別パーツなしでふたに直接印刷でき、クリップも {{ui:lid.latchInPlace}} で一体印刷できます。PLA で頻繁に開閉する場合は、樹脂が曲がらない {{ui:lid.latchStyle.turn}}・{{ui:lid.latchStyle.bolt}}・{{ui:lid.latchStyle.slider}}・{{ui:lid.latchStyle.hook}} を選んでください。
 
 くわしくは：[上が開いたボディのふた](chapter:edges-and-hollowing#a-lid-for-an-open-body)
 

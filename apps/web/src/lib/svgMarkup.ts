@@ -215,12 +215,12 @@ const SVG_PHYSICAL_UNIT_TEXT = /\d\s*(?:mm|cm|in|pt|pc)\b/i;
 function normalizeInlineStrokeWidthUnits(style: string): string | null {
   if (!/stroke-width/i.test(style) || !SVG_PHYSICAL_UNIT_TEXT.test(style)) return null;
   let changed = false;
-  const replaced = style.replace(/(^|;\s*)(stroke-width\s*:\s*)([+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?)\s*(mm|cm|in|pt|pc)(\s*(?:!\s*important)?\s*(?:;|$))/gi,
-    (full, prefix: string, prop: string, rawNum: string, unit: string, suffix: string) => {
+  const replaced = style.replace(/((?:^|;)\s*)(stroke-width\s*:\s*)([+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?)\s*(mm|cm|in|pt|pc)(?=\s*(?:!\s*important)?\s*(?:;|$))/gi,
+    (full, prefix: string, prop: string, rawNum: string, unit: string) => {
       const length = Number(rawNum) * PX_PER_UNIT_96[unit.toLowerCase()];
       if (!Number.isFinite(length)) return full;
       changed = true;
-      return `${prefix}${prop}${Number(length.toPrecision(12))}${suffix}`;
+      return `${prefix}${prop}${Number(length.toPrecision(12))}`;
     });
   return changed ? replaced : null;
 }

@@ -4012,6 +4012,13 @@ html[data-theme="dark"] .model-scale-result {
   cursor: pointer;
 }
 
+/* The colour picker and the eraser side by side. */
+.paint-color-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 8px;
+}
+
 .paint-eraser.active {
   color: #5f3000;
   background: #f6d9ae;
@@ -9943,8 +9950,20 @@ html[data-theme="dark"] .inspector-bundle-note {
   line-height: 1.35;
 }
 
+.fit-piece {
+  margin-top: 10px;
+  padding-top: 4px;
+  border-top: 1px solid #ede5d6;
+}
+
+.fit-piece .edge-modifier-footer button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
 /* The print check (Druck prüfen): the nozzle as buttons with a field for any other, and a line for each of its five
-   checks - green when it found nothing, amber with what and where, and a Show button that points the view at it. */
+   checks - green when it found nothing, amber with what and where, and a button that shows it in the view or hides it. */
 .print-check-nozzles {
   grid-template-columns: repeat(4, minmax(0, 1fr)) minmax(0, 1.5fr);
 }
@@ -10090,6 +10109,7 @@ html[data-theme="dark"] .inspector-bundle-note {
 }
 
 .print-check-show:hover:not(:disabled),
+.print-check-show.shown,
 .print-check-show[aria-pressed="true"] {
   background: #fff1e0;
   border-color: #e08a2c;
@@ -15844,10 +15864,23 @@ html[data-theme="dark"] .snap-menu .snap-menu-title .snap-units button[aria-pres
   border-bottom: 1px solid var(--border);
 }
 
+/* Fixed positioning on .editor-body and container containment on .workplane-stage each create a stacking
+   context: lift both above floating tool panels (.edge-modifier-panel at 46, .vase-drawing-window at 47,
+   top panels at 48, notices at 50) while a modal is open so tool panels never cover the dialog. */
+.editor-body:has(.workspace-modal),
+.workplane-stage:has(> .workspace-modal) {
+  z-index: 55;
+}
+
+/* What the program reports (50) stays readable in front of the dialog, as it was before. */
+body:has(.workspace-modal) .editor-status {
+  z-index: 56;
+}
+
 .workspace-modal {
   position: absolute;
   inset: 0;
-  z-index: 30;
+  z-index: 55;
   display: grid;
   grid-template-rows: minmax(0, 1fr);
   align-items: start;
@@ -16938,21 +16971,23 @@ html[data-theme="dark"] .workspace-custom-snap-add:not(:disabled):hover {
 
 .workspace-dimensions {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 80px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px 48px;
   margin-left: 153px;
 }
 
 .workspace-dimensions label {
   display: grid;
   gap: 6px;
+  min-width: 0;
   color: #7a6550;
   font-size: 13px;
   font-weight: 600;
 }
 
 .workspace-dimensions input {
-  width: 80px;
+  width: 88px;
+  min-width: 0;
   height: 34px;
   padding: 0 7px;
   color: #563e24;
@@ -16960,6 +16995,33 @@ html[data-theme="dark"] .workspace-custom-snap-add:not(:disabled):hover {
   border: 1px solid #dacfc2;
   border-radius: 2px;
   font-weight: 600;
+}
+
+.workspace-length-field {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.workspace-length-field input {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.workspace-dimensions .workspace-length-field input {
+  flex: 0 1 88px;
+}
+
+.workspace-length-unit {
+  flex: 0 0 auto;
+  color: #756657;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.workspace-shape-limit-field {
+  flex: 0 0 auto;
 }
 
 .workspace-shape-picker {
@@ -17533,6 +17595,40 @@ html[data-theme="dark"] .workspace-reset-row button {
 
   .workspace-modal-footer {
     padding-inline: 16px;
+  }
+
+  .workspace-dimensions {
+    margin-left: 0;
+    gap: 12px;
+  }
+
+  .workspace-dimensions .workspace-length-field input {
+    flex: 1 1 auto;
+    width: 100%;
+  }
+
+  .workspace-shape-dimensions,
+  .workspace-shape-special-fields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .workspace-shape-limit {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .workspace-shape-limit-field {
+    width: 100%;
+  }
+
+  .workspace-shape-limit input {
+    flex: 1 1 auto;
+    width: 100%;
+  }
+
+  .workspace-custom-snap-steps {
+    white-space: normal;
+    text-align: right;
   }
 
   .action-buttons button {
@@ -18268,6 +18364,10 @@ html[data-theme="dark"] .workspace-printer-play-field {
   color: #b9a58f;
 }
 
+html[data-theme="dark"] .workspace-length-unit {
+  color: #b9a58f;
+}
+
 html[data-theme="dark"] .workspace-printer-play-field input {
   color: #ddccb9;
   background: #35281b;
@@ -18368,6 +18468,10 @@ html[data-theme="dark"] .clearance-row.active {
   background: #45311b;
 }
 
+html[data-theme="dark"] .fit-piece {
+  border-top-color: #53412f;
+}
+
 html[data-theme="dark"] .print-check-nozzle-field {
   background: #35281b;
   border-color: #5a4633;
@@ -18417,6 +18521,7 @@ html[data-theme="dark"] .print-check-show {
 }
 
 html[data-theme="dark"] .print-check-show:hover:not(:disabled),
+html[data-theme="dark"] .print-check-show.shown,
 html[data-theme="dark"] .print-check-show[aria-pressed="true"] {
   background: #4a3217;
   border-color: #c7772a;
@@ -24706,6 +24811,20 @@ html[data-theme="dark"] .layer-view-chart path {
   opacity: 0.55;
 }
 
+/* Replacing a colour: the colours the body shows, and the button with the one that goes and the one that comes. */
+.paint-panel .paint-replace > span {
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.paint-replace-swatch {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  border: 1px solid rgba(0, 0, 0, 0.35);
+  border-radius: 4px;
+}
+
 /* The material look at the bottom of the colour card (Discussion #1529): finishes as small chips, ready materials as swatches with their name. */
 .finish-choices {
   display: flex;
@@ -25129,4 +25248,87 @@ html[lang="he"] {
 }
 :where(html[lang="ar"], html[lang="he"]) :where(p, h1, h2, h3, h4, li, dt, dd, strong, small, label, button, a, span, summary, .edge-modifier-selection-help) {
   unicode-bidi: plaintext;
+}
+
+/* Touch screens: give Print Check and Settings controls a comfortable 40 px hit target. */
+@media (pointer: coarse) {
+  .print-check-panel .edge-modifier-header button,
+  .print-check-panel .edge-modifier-header .guide-help-link {
+    width: 40px;
+    height: 40px;
+    min-width: 40px;
+    min-height: 40px;
+  }
+
+  .print-check-nozzles {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .print-check-nozzles button {
+    min-height: 40px;
+  }
+
+  .print-check-nozzle-field {
+    grid-column: 1 / -1;
+    min-height: 42px;
+  }
+
+  .print-check-nozzle-field input {
+    min-height: 40px;
+  }
+
+  .print-check-show {
+    min-height: 40px;
+    padding: 6px 12px;
+  }
+
+  .print-check-panel .edge-modifier-footer button,
+  .print-check-panel .edge-modifier-footer a {
+    min-height: 40px;
+  }
+
+  .workspace-settings-search input,
+  .workspace-select select,
+  .workspace-printer-play-field input,
+  .workspace-wheel-step-field input,
+  .workspace-dimensions input,
+  .workspace-shape-picker-control select,
+  .workspace-shape-dimensions input,
+  .workspace-shape-special-fields input,
+  .workspace-shape-special-fields select,
+  .workspace-shape-limit input,
+  .workspace-custom-snap-row input {
+    min-height: 40px;
+    height: 40px;
+  }
+
+  .workspace-modal-header .guide-help-link {
+    width: 40px;
+    height: 40px;
+    min-width: 40px;
+    min-height: 40px;
+  }
+
+  .workspace-custom-snap-row button,
+  .workspace-custom-snap-add,
+  .workspace-shape-card-heading button,
+  .workspace-reset-row button,
+  .workspace-modal .make-default-button {
+    min-height: 40px;
+    height: 40px;
+    min-width: 40px;
+  }
+
+  .dashboard-topbar .theme-switch-button,
+  .whats-new-done {
+    min-height: 40px;
+  }
+
+  .whats-new-close,
+  .dashboard-welcome-hide {
+    width: 40px;
+    height: 40px;
+    min-width: 40px;
+    min-height: 40px;
+  }
 }

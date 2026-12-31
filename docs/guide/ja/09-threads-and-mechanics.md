@@ -11,7 +11,7 @@ summary: ぴったり合うねじ・ナット・ねじ穴、そして歯車、�
 
 - **{{ui:thread.rod}}：** ねじ山が付いた円柱です（たとえば頭のないねじ）。
 - **{{ui:thread.screw}}：** 頭のあるねじです。{{ui:inspector.threadHead}}から{{ui:thread.headCylinder}}、{{ui:thread.headCountersunk}}、{{ui:thread.headHex}}を選べます。ほかにも{{ui:thread.headSquare}}、{{ui:thread.headFlange}}（六角の下に円板が付いたもの）、{{ui:thread.headWing}}、{{ui:thread.headKnob}}があります。後ろの 2 つは手で回すためのもので、ねじの太さの 5 倍の幅から始まり、サポートなしで平らに寝かせてプリントできます。その{{ui:prop.headDiameter}}（蝶頭では{{ui:prop.headSpan}}）は、ねじの太さの 2 倍（蝶頭では 2.4 倍）から 8 倍まで変えられます。
-  さらに下では、頭の{{ui:prop.headDiameter}}（六角頭では{{ui:prop.headAcrossFlats}}。皿頭の直径は高さに合わせて決まります）と、頭の面の{{ui:inspector.threadDrive}}（ドライバーを差しこむみぞや穴の形）を決めます。{{ui:thread.driveHex}}、{{ui:thread.driveTorx}}、{{ui:thread.drivePhillips}}、{{ui:thread.driveSlot}}、{{ui:thread.driveRobertson}}、または手やスパナで回すねじ用の{{ui:thread.driveNone}}から選べます。{{ui:prop.driveSize}}は六角穴の二面幅、トルクス星の先端までの直径、またはプラスの十字の幅です。{{ui:prop.driveDepth}}は深さで、最大で頭の高さの 10 分の 9 まで、0 にするとなくなります。自分で変えるまではサイズに合わせて決まり、六角頭は最初はドライブなしで始まります。ドライブも正確なボディの一部なので、STEP エクスポートにも残ります。{{ui:thread.driveSlot}}では、{{ui:prop.driveSize}}がみぞの長さになり、幅はその 5 分の 1 なので、マイナスドライバーやコインで回せます。最初は頭におさまるいちばん長い長さになります。{{ui:thread.driveRobertson}}はカナダでよく使われる四角いドライブです。{{ui:prop.driveSize}}は四角の二面幅で、最初はサイズに合うビット（M4 と M5 では #2、2.84 mm）になります。{{ui:prop.driveBit}}では、工具に合わせてサイズを選べます。トルクスは T5 から T100、六角レンチはミリとインチ、ロバートソンは #00 から #4 です。実物のビットが印刷したねじに入るように、くぼみに 0.2 mm のすき間がつきます。頭におさまらないサイズは一覧に出ません。{{ui:thread.customSize}}は、自分で決めたサイズです。
+  さらに下では、頭の{{ui:prop.headDiameter}}（六角頭では{{ui:prop.headAcrossFlats}}。皿頭の直径は高さに合わせて決まります）と、頭の面の{{ui:inspector.threadDrive}}（ドライバーを差しこむみぞや穴の形）を決めます。{{ui:thread.driveHex}}、{{ui:thread.driveTorx}}、{{ui:thread.drivePhillips}}、{{ui:thread.driveSlot}}、{{ui:thread.driveRobertson}}、または手やスパナで回すねじ用の{{ui:thread.driveNone}}から選べます。{{ui:prop.driveSize}}は六角穴の二面幅、トルクス星の先端までの直径、またはプラスの十字の幅です。{{ui:prop.driveDepth}}は深さで、最大で頭の高さの 10 分の 9 まで、0 にするとなくなります。自分で変えるまではサイズに合わせて決まり、六角頭は最初はドライブなしで始まります。ドライブも正確なボディの一部なので、STEP エクスポートにも残ります。{{ui:thread.driveSlot}}では、{{ui:prop.driveSize}}がみぞの長さになり、幅はその 5 分の 1 なので、マイナスドライバーやコインで回せます。最初は頭におさまるいちばん長い長さになります。{{ui:thread.driveRobertson}}はカナダでよく使われる四角いドライブです。{{ui:prop.driveSize}}は四角の二面幅で、最初はサイズに合うビット（M4 と M5 では #2、2.84 mm）になります。{{ui:prop.driveBit}}では、工具に合わせてサイズを選べます。トルクスは T5 から T100、六角レンチはミリとインチ、ロバートソンは #00 から #4 です。実物のビットが印刷したねじに入るように、くぼみに 0.2 mm のすき間がつきます。頭におさまらないサイズや、星の先端と頭の外側とのあいだの壁が 0.35 mm 未満になるトルクスビットは一覧に出ません。{{ui:thread.customSize}}は、自分で決めたサイズです。ねじを小さくしてトルクスビットがおさまらなくなると、おさまる中で 1 つ小さいサイズに切り替わります。
   {{ui:prop.collarHeight}}を設定すると、頭とねじ山のあいだに丸いカラーが入ります。たとえば星形ノブの下のスペーサーや、頭を部品から浮かせる段として使え、0 にするとなくなります。{{ui:prop.collarDiameter}}はねじの太さの 2 倍から始まり、頭の内側におさまるので、サポートなしで頭の上にそのままプリントできます。ねじ部分の長さは変わりません。皿頭にカラーはありません。ナットにも同じ 2 つの項目があります。ナットのカラーは上面に立ち、ナットよりせまく、中をねじ穴が通ります。高さには本体ぶんだけが数えられます。
   {{ui:thread.headHammer}}は、2020プロファイル用のハンマーヘッドボルトの頭のように、軸を横切る平らなバーです。{{ui:prop.headLength}}と{{ui:prop.headWidth}}は自分で設定します。バーは最初、長さがねじ径の 2.4 倍（1.6〜8 倍）、幅が 1.2 倍（ただしねじより 0.4 mm 以上広い）、高さが 0.6 倍です。
 - **{{ui:thread.nut}}：** 対になるナットです。いっしょに使うワッシャーは{{ui:shape.washer}}（{{ui:library.section.connections}}、M6 から）で作ります。{{ui:prop.washerSize}}でねじのサイズを選ぶと、外径、内径、厚さが ISO 7089 に合わせて決まります。{{ui:inspector.threadNutShape}}では、{{ui:thread.nutSquare}}、{{ui:thread.nutFlange}}（六角の下に円板付き）、{{ui:thread.nutWing}}、または手で回す{{ui:thread.nutKnob}}も選べます。蝶の羽根は平らなので、蝶ナットもサポートなしでプリントできます。ねじ山はそのままで持ち手の形を変えられます。蝶ナットには{{ui:prop.headSpan}}と{{ui:prop.wingWidth}}、星形ノブナットには{{ui:prop.knobDiameter}}、{{ui:prop.knobLobes}}（3～12）、{{ui:prop.knobNotch}}があります。蝶頭や星形ノブ頭のねじでも、幅、山の数、くぼみを設定できます。{{ui:thread.nutRound}}のナットは、ねじのまわりの滑らかなリングです。幅は{{ui:prop.outerDiameter}}で決めます。
@@ -113,13 +113,19 @@ G サイズは ISO 228-1 に沿ったウィット規格の平行管用ねじで�
 
 {{ui:shape.hirth}}は、上面に中心から放射状にのびる V 字型の歯がリング状にならんだ円板です。コピーして裏返しにすると、歯 1 つぶんの好きな倍数の角度でかみ合うので、角度を変えられるヒンジや三脚の雲台、カチッと止まるつまみに使えます。歯の山も谷もすべて軸上の 1 点を通る直線になっているため、歯は中心の高さ 0 からふちに向かって高くなり、2 つのパーツはたがいに自然と中心がそろいます。{{ui:prop.teeth}}の数（6〜90）、ふちでの{{ui:prop.hirthToothHeight}}、{{ui:prop.centerHole}}（0 なら穴なし）、{{ui:prop.diameter}}を設定します。歯の山の頂上はボディ全体の高さまで届きます。歯の高さは部品全体の高さまで上げられますが、直径の半分を超えることはできません。全体の高さまで上げると、ふちで谷の底が底面に届くので、別のボディの上に歯を乗せたいときに便利です。新しいカップリングの歯は直角（90°）になっており、歯数や直径を変えても歯面どうしの角度（プロパティパネルに表示されます）は変わらず、歯の高さを変えたときだけ変わります。{{ui:prop.hirthProfile}}を{{ui:hirth.profileSymmetric}}から{{ui:hirth.profileSaw}}に変えると、各歯の片方の面がふちの上面に対して{{ui:prop.hirthSteepFlank}}で決めた角度（45°〜90°、90° はまっすぐな段）で立ち、もう片方の面が歯の残りを引きうけるので、ゆるやかな斜面側には回り、反対側には引っかかって止まります。{{ui:prop.hirthReverse}}を使うと 2 つが入れかわります。このときプロパティパネルにはゆるやかな斜面の角度が出ます。裏返したコピーも、のこぎり歯に同じようにかみ合います。この部品は円柱のように丸いままで、引きのばすと全周でかみ合わなくなるため、作業平面のどのハンドルを動かしても 1 つの直径だけが変わります。対になる部品を作るには、カップリングを複製し、X 軸（前後）まわりに 180° 回して最初の部品の上に中心どうしを合わせて乗せ、「部品の高さ − 歯の高さ」だけ上に持ち上げます。するとすべての山が谷におさまります。別の軸まわりに回すと、山と山がぶつかって合わないことがあります。ハースカップリングはエッジツールと STEP エクスポートで使える正確なボディです。
 
-{{ui:shape.pulley}}は、多くの 3D プリンターで使われているピッチ 2 mm の GT2 タイミングベルト用プーリーです。みぞは円弧で作られた本物の GT2 の形なので、市販のプーリーと同じようにベルトがはまります。ピッチが決まっているため、{{ui:prop.teeth}}（10〜200）で大きさが決まります。外径は「歯数 × 2 mm ÷ π から 0.51 mm を引いた値」（20 歯で 12.22 mm）になり、プロパティパネルにピッチ円の直径といっしょに表示されます。市販されている歯数だけでなく、好きな歯数で作れます。下から順番に、下のフランジ、{{ui:prop.pulleyBeltWidth}}の幅の歯部（幅 6 mm のベルトなら約 7 mm、10 mm なら 11 mm）、上のフランジ、そしてハブが並びます。{{ui:prop.pulleyFlange}}は各フランジの厚さ（0 ならなし）、{{ui:prop.pulleyFlangeRise}}は歯からどれだけ外に出るかを決めます。{{ui:prop.pulleyHubHeight}}（0 ならなし）と{{ui:prop.pulleyHubDiameter}}でハブを、{{ui:prop.centerHole}}で軸の穴を決めます。幅と高さはこれらの数値から決まり、作業平面の横のハンドルで歯数を、上のハンドルでベルト幅を変えられます。いもねじで軸に留めるには、ハブを横切る穴の円柱を入れてください。プーリーはエッジツールと STEP エクスポートで使える正確なボディですが、約 117 歯からはエッジツールには三角形のメッシュとして渡されます（STEP エクスポートは正確なままです）。
+{{ui:shape.pulley}}の初期設定は、多くの 3D プリンターで使われているピッチ 2 mm の GT2 タイミングベルト用です。みぞは円弧で作られた本物の GT2 の形なので、市販のプーリーと同じようにベルトがはまります。ピッチが決まっているため、{{ui:prop.teeth}}（10〜200）で大きさが決まります。外径は「歯数 × 2 mm ÷ π から 0.51 mm を引いた値」（20 歯で 12.22 mm）になり、プロパティパネルにピッチ円の直径といっしょに表示されます。市販されている歯数だけでなく、好きな歯数で作れます。下から順番に、下のフランジ、{{ui:prop.pulleyBeltWidth}}の幅の歯部（幅 6 mm のベルトなら約 7 mm、10 mm なら 11 mm）、上のフランジ、そしてハブが並びます。{{ui:prop.pulleyFlange}}は各フランジの厚さ（0 ならなし）、{{ui:prop.pulleyFlangeRise}}は歯からどれだけ外に出るかを決めます。{{ui:prop.pulleyHubHeight}}（0 ならなし）と{{ui:prop.pulleyHubDiameter}}でハブを、{{ui:prop.centerHole}}で軸の穴を決めます。幅と高さはこれらの数値から決まり、作業平面の横のハンドルで歯数を、上のハンドルでベルト幅を変えられます。いもねじで軸に留めるには、ハブを横切る穴の円柱を入れてください。プーリーはエッジツールと STEP エクスポートで使える正確なボディですが、約 117 歯からはエッジツールには三角形のメッシュとして渡されます（STEP エクスポートは正確なままです）。
 
 {{ui:prop.pulleyGroove}}では{{ui:prop.pulleyGrooveGt2}}、{{ui:prop.pulleyGrooveV}}（Vベルトやロープ用：溝底の{{ui:prop.pulleyDiameter}}、{{ui:prop.pulleyGrooveAngle}} 20°〜60°、{{ui:prop.pulleyGrooveDepth}}、{{ui:prop.pulleyGrooveWidth}}を設定）、{{ui:prop.pulleyGrooveRound}}（{{ui:prop.pulleyRopeDiameter}} dに対し半径 d/2＋わずかなクリアランスの半円溝と両側フランジ。ライブラリには{{ui:shape.ropePulley}}としても収録）を切り替えられます。摩擦低減のため、3種類すべてで両端面の{{ui:prop.pulleyThrustRing}}、または軸穴の代わりに下側または両側から入れる{{ui:prop.pulleyBearing}}（623、625、688、608、6001、間に段差付き）を選べます。V溝および丸ローププーリーはエッジツールとSTEP書き出しに対応する正確な回転CADソリッドです。
 
-歯車、ハースカップリング、プーリーは平面のあるモーター軸に合わせられます。{{ui:prop.centerHole}} の下の {{ui:prop.boreShaft}} で、NEMA 17・14・11(5 mm D カット)、NEMA 23(6.35 mm D カット)、28BYJ-48(5 mm 二面カット)の穴を入れられます。ほかの軸では {{ui:prop.boreForm}} を {{ui:prop.boreFormD}} か {{ui:prop.boreFormDoubleD}} にして、データシートの {{ui:prop.boreFlatD}} または {{ui:prop.boreFlatDoubleD}} を入力します。平面は作成したときの形の右側(+X)にあります。{{ui:prop.boreClearance}} は平面も含めて各側に余裕を足します。0 では穴が軸と同じ大きさになり、たいていきつく印刷されます。0.1〜0.2 mm で差し込めます。サーボの歯付き軸には、{{ui:prop.boreForm}} に {{ui:prop.boreFormSpline}} もあり、{{ui:prop.boreTeeth}} と {{ui:prop.boreFlatSpline}} を設定します。{{ui:prop.boreShaft}} は 25 歯(Futaba)、24 歯(Hitec)、21 歯(SG90)の値を入力します。サーボはメーカーによって少し異なり、歯はとても細かいので、軸を測り、まず薄い試し刷りをしてください。{{ui:prop.boreRotation}} は歯の位置を変えずに D 型・ダブル D 型・スプライン軸穴を軸まわりに度単位で回転させます。歯車では横のボタンをクリックするだけで半歯分のオフセット (360° ÷ (2 × 歯数)) を設定できます。
+ほかのタイミングベルト用に、{{ui:prop.pulleyGroove}}ではHTD 3M、HTD 5M、HTD 8M、T5、AT5も選べます。HTDの溝はISO 13050の呼び寸法、T5とAT5の溝はメーカーの寸法表に従います。ピッチが大きいほどプーリーも大きくなり、20歯のHTD 5Mは外径30.69 mmです。最小歯数はHTD 3MとT5が10、HTD 5Mが12、AT5が15、HTD 8Mが22です。{{ui:prop.pulleyBeltWidth}}はベルトより約1 mm広くし、まず薄い試し片を印刷してください。エッジツールはこれらのプーリーを約88歯から、HTD 8Mは約117歯から三角形メッシュとして扱います。
+
+歯車、ハースカップリング、プーリーは平面のあるモーター軸に合わせられます。{{ui:prop.centerHole}} の下の {{ui:prop.boreShaft}} で、NEMA 17・14・11(5 mm D カット)、NEMA 23(6.35 mm D カット)、28BYJ-48(5 mm 二面カット)の穴を入れられます。ほかの軸では {{ui:prop.boreForm}} を {{ui:prop.boreFormD}} か {{ui:prop.boreFormDoubleD}} にして、データシートの {{ui:prop.boreFlatD}} または {{ui:prop.boreFlatDoubleD}} を入力します。平面は作成したときの形の右側(+X)にあります。{{ui:prop.boreClearance}} は平面も含めて各側に余裕を足します。0 では穴が軸と同じ大きさになり、たいていきつく印刷されます。0.1〜0.2 mm で差し込めます。サーボの歯付き軸には、{{ui:prop.boreForm}} に {{ui:prop.boreFormSpline}} もあり、{{ui:prop.boreTeeth}} と {{ui:prop.boreFlatSpline}} を設定します。{{ui:prop.boreShaft}} は 25 歯(Futaba)、24 歯(Hitec)、21 歯(SG90)の値を入力します。サーボはメーカーによって少し異なり、歯はとても細かいので、軸を測り、まず薄い試し刷りをしてください。{{ui:prop.boreRotation}} は歯の位置を変えずに軸穴を軸まわりに度単位で回転させます。歯車では横のボタンをクリックするだけで半歯分のオフセット (360° ÷ (2 × 歯数)) を設定できます。
+
+平行キー付きの軸には、{{ui:prop.boreForm}}を{{ui:prop.boreFormKeyway}}にします。溝は軸径に応じてDIN 6885-1に従い、たとえば20 mmでは幅6 mm、深さ2.8 mmです。{{ui:prop.boreKeyWidth}}と{{ui:prop.boreFlatKeyway}}で別の寸法も指定できます。溝は作成したときの形の右側（+X）にあります。溝は丸穴より外へ出るため、使える最大の軸は丸穴のときより少し細くなり、プーリーのハブも合わせて大きくなります。
 
 ![モーター軸を NEMA 17 にした GT2 プーリー。穴の形 D と、平らな面までの寸法が入力されています。](shot:motor-shaft-bore)
+
+![GT2、HTD 5M、T5 ベルト用の 3 つのプーリー。どれも穴にキー溝があり、プロパティに DIN 6885-1 に基づく溝の寸法が表示されています。](shot:pulley-belts-keyway)
 
 {{ui:library.section.mechanics}} の {{ui:shape.bearing}} は、サポートなしで平置き一体造形できる2つの独立した同心リング（内輪・外輪）からなるすべり軸受を作成します。標準の608サイズ（{{ui:prop.bearingBore}} 8 mm、{{ui:prop.bearingOuterDiameter}} 22 mm、{{ui:prop.bearingWidth}} 7 mm）から始まり、{{ui:prop.bearingPreset}} の選択や各寸法の自由な変更が可能です。内輪の45° V字突起が外輪の溝に噛み合い（{{ui:prop.bearingRidgeDepth}}）、半径方向の {{ui:prop.bearingClearance}}（プリンターの遊び、未設定時は 0.4 mm）を保って軸方向に抜けずに回転します。2つのリングは正確な CAD ボディ、STEP出力、クリアランス検査（{{ui:clearance.splitParts}}）でも別々のパーツとして保たれます。
 
@@ -151,9 +157,11 @@ G サイズは ISO 228-1 に沿ったウィット規格の平行管用ねじで�
 
 ## 配管継手
 
-{{ui:shape.pipeFitting}} は排気・集塵用のパイプやホースをつなぐ継手です。{{ui:prop.pipeFittingType}} から {{ui:pipeFitting.type.elbow}}（15°〜90°）、{{ui:pipeFitting.type.coupler}}（同軸2口）、{{ui:pipeFitting.type.tee}}（90°分岐）、{{ui:pipeFitting.type.wye}}（30°〜60°分岐）を選べます。
+{{ui:shape.pipeFitting}} は排気・集塵用のパイプやホースをつなぐ継手です。{{ui:prop.pipeFittingType}} から {{ui:pipeFitting.type.elbow}}（15°〜180°）、{{ui:pipeFitting.type.coupler}}（同軸2口）、{{ui:pipeFitting.type.tee}}（90°分岐）、{{ui:pipeFitting.type.wye}}（30°〜60°分岐）を選べます。
 
 ![異なる2径のエルボと3径のY字継手をビルドプレートに並べた様子。](shot:pipe-fitting)
+
+{{ui:pipeFitting.type.elbow}} は 180° まで曲げられます。{{ui:prop.pipeFittingAngle}} を 180° にすると、両方の開口が下を向く U 字ベンドになります。{{ui:prop.pipeFittingEndACentre}} と {{ui:prop.pipeFittingEndBCentre}} は、曲がりの中心から開口までの距離を決めます（12 インチなら 305 mm）。中心は 2 本の軸が交わる点で、90° を超えると曲がりの中心線のいちばん高い点と同じ高さになります。距離は直管で埋められ、端の長さは変わりません。
 
 {{ui:pipeFitting.type.coupler}} は下端 A と上端 B を一直線上に並べた形状で、同じルールでストレート継手・異径アダプター・延長継手・内側コネクターを作れます。{{ui:prop.pipeFittingMiddleLength}}（0〜200 mm、既定 0）は両端のテーパー間の直線長を設定し、0 のときは同じソケット同士が両面 45° の中央ストッパーを共有します。
 
@@ -161,7 +169,7 @@ G サイズは ISO 228-1 に沿ったウィット規格の平行管用ねじで�
 
 端 A がビルドプレート上の底面、端 B がエルボ出口または上部、端 C が分岐です。{{ui:pipeFitting.connection.socket}} では差し込むパイプの**外径**、{{ui:pipeFitting.connection.spigot}} では差し込み先パイプ・継手の**内径**を入力します。エルボで両方を組み合わせると、次の継手に直接差し込めるストリートエルボになります。{{ui:prop.pipeFittingClearance}} は片側あたりのはめ合いのすき間を加え（初期値はお使いのプリンターで測定したすき間）、{{ui:prop.pipeFittingWall}} は全体を同じ壁の厚さにします。
 
-端 A を下にして立てて造形します。45°のY字分岐はサポートなしで造形できますが、T分岐や90°エルボの外側はサポートが必要です。まずは短い端を1つ試し刷りして嵌合を確認してください。PLAは高温排気で軟化します。また造形した差し込み継手は気密性や排煙安全性を保証しないため、必ず接合部を確認し必要に応じてテープで密閉してください。
+端 A を下にして立てて造形します。45°のY字分岐はサポートなしで造形できますが、T分岐や90°エルボの外側はサポートが必要です。設定の {{ui:pipeFitting.testRings}} は、各端と同じ直径・クリアランスの高さ 8 mm のリングをプレートに置きます。先にこれを印刷して、手持ちのパイプで試してください。PLAは高温排気で軟化します。また造形した差し込み継手は気密性や排煙安全性を保証しないため、必ず接合部を確認し必要に応じてテープで密閉してください。
 
 ## ロフト
 
@@ -353,9 +361,9 @@ IKEA Skådis の有孔ボードに合います。5 × 15 mm のスロットが 4
 
 ### スロット背板とペグ
 
-{{ui:shape.skadisRail}} と {{ui:shape.skadisRailPeg}} は、もう一つの一般的な 25 mm グリッドの壁用です。部品を穴に掛けるのではなく、丸いペグに上から差し込みます。背板は背面に縦のスロットがある板で、スロットは 25 mm 間隔で中央に揃い、幅に入るだけ並びます。数は幅の下の行に表示されます。各スロットは下が開いていて、背面で幅 15.3 mm、45° で 20.3 mm まで広がり、深さは 5 mm です。上端から 12.5 mm 下の位置に丸いストッパーがあるので、部品は上からペグに載せ、ペグに掛かります。{{ui:prop.skadisRailSlot}} でスロットの種類を選びます。{{ui:skadis.railSlotRound}} は上で説明したスロットで、{{ui:shape.skadisRailPeg}} のような丸いペグ用です。こうした壁のペグも合います。くぼみのある古いものも、スナップ付きの新しいものも使え、スロットにはクリックがないので自由に抜き差しできます。{{ui:skadis.railSlotOctagon}} はペグが八角形の壁用で、背面で幅 13.75 mm、奥で 17 mm、深さ 2.5 mm、ストッパーも八角形です。{{ui:prop.skadisRailDepth}} は板の厚さで、6.5 mm 以上です。保持したいものを前面に当て、フックと同じように二つをグループにします。
+{{ui:shape.skadisRail}} と {{ui:shape.skadisRailPeg}} は、もう一つの一般的な 25 mm グリッドの壁用です。部品を穴に掛けるのではなく、丸いペグに上から差し込みます。背板は背面に縦のスロットがある板で、スロットは 25 mm 間隔で中央に揃い、幅に入るだけ並びます。数は幅の下の行に表示されます。各スロットは下が開いていて、背面で幅 15.3 mm、45° で 20.3 mm まで広がり、深さは 4.15 mm です。上端から 12.5 mm 下の位置に丸いストッパーがあるので、部品は上からペグに載せ、ペグに掛かります。{{ui:prop.skadisRailSlot}} でスロットの種類を選びます。{{ui:skadis.railSlotRound}} は上で説明したスロットで、{{ui:shape.skadisRailPeg}} のような丸いペグ用です。こうした壁のペグも合います。くぼみのある古いものも、スナップ付きの新しいものも使え、スロットにはクリックがないので自由に抜き差しできます。{{ui:skadis.railSlotOctagon}} はペグが八角形の壁用で、背面で幅 13.75 mm、奥で 17 mm、深さ 2.5 mm、ストッパーも八角形です。{{ui:prop.skadisRailDepth}} は板の厚さで、6.5 mm 以上です。保持したいものを前面に当て、フックと同じように二つをグループにします。
 
-{{ui:shape.skadisRailPeg}} はサイズが一つで、直径 20 mm、高さ 4.8 mm、4 mm ねじ用の皿穴があります。壁や板にねじ留めするか、そうした壁のペグを使ってください。背板は前面を下にしてスロットを上に向けて、ペグは首を下にして立てて印刷します。どちらもサポートは不要です。
+{{ui:shape.skadisRailPeg}} はサイズが一つで、直径 20 mm、高さ 3.95 mm、4 mm ねじ用の皿穴があります。壁や板にねじ留めするか、そうした壁のペグを使ってください。背板は前面を下にしてスロットを上に向けて、ペグは首を下にして立てて印刷します。どちらもサポートは不要です。
 
 ### openGrid
 
@@ -426,6 +434,8 @@ IKEA Skådis の有孔ボードに合います。5 × 15 mm のスロットが 4
 
 {{ui:inspector.keepProportions}} をオンにしてヒンジを拡大・縮小すると、ピン、羽根の厚さ、円すい、角の丸み、ナックル幅もいっしょに変わり、すき間（遊び）は保たれます。
 
+小さな箱のふたには、この形は必要ありません。{{ui:editor.tool.lid}}ツールで、ピンの代わりに2つの突起で回るヒンジを作れます（{{ui:lid.hingeDots}}にチェックを入れます）。[上が開いたボディのふた](chapter:edges-and-hollowing#a-lid-for-an-open-body)を参照してください。
+
 ## 折りたたみハンドル
 
 {{ui:library.section.connections}}にある{{ui:shape.foldingHandle}}は、1 回のプリントで組み立てまでできる、平らに折りたためる持ち手です。バーの両はしにアームが付いており、各アームの先の丸い輪が、となりの支えから出たピンのまわりで回ります。できたときは折りたたんだ状態です。支えとピンは面の上に立ち、ハンドル本体はその上に{{ui:foldingHandle.play}}（スライサーがパーツとサポートのあいだに空けるのと同じすき間）だけ浮いています。プリントしたあと一度上に押し上げると、くっつきが外れて回るようになります。設定カードでは{{ui:foldingHandle.span}}（アームとアームのあいだの幅）、{{ui:foldingHandle.reach}}（ピンからバーの外側までの長さ）、{{ui:foldingHandle.grip}}、{{ui:foldingHandle.armWidth}}、{{ui:foldingHandle.thickness}}、{{ui:foldingHandle.pin}}を決められます。ピンの太さは、アームの輪に 1.2 mm の厚さが残る範囲におさえられますが、1.5 mm より細くなることはありません。{{ui:foldingHandle.play}}はピンのまわり、輪の横、折りたたんだハンドルの下に空くすき間で、最初は 0.3 mm（プリンターのあそびを測ったことがあればその値）から始まります。
@@ -474,7 +484,15 @@ PETG で印刷してください。PLA ではリンクのプレートが分解�
 
 ![4種類のグリップ：スター型、ウイング型、ポインター型、フルート型。](shot:turning-knob)
 
-ノブはグリップ面を下にしてビルドプレートに立ち、上側の丸いカラーがワーク側を向くため、サポートなしで印刷できます。{{ui:prop.turningKnobCenter}} で中央部を選びます：{{ui:turningKnob.center.hex}}（M3〜M20またはカスタムの六角ポケット＋貫通穴。{{ui:turningKnob.pocketSide.grip}} 側ではポケットの天井が印刷時に小さなブリッジになります）、{{ui:turningKnob.center.insert}}（カラー側の熱圧入インサート用穴、インサートより1 mm深め）、{{ui:turningKnob.center.shaft}}（丸・D・両D・スプライン軸）、{{ui:turningKnob.center.round}}、{{ui:turningKnob.center.none}}。印刷ねじ付きノブには {{ui:shape.thread}} を使います。{{ui:prop.turningKnobPocketSide}}でポケットが開く側を選びます（ナットをワークに当てる場合は{{ui:turningKnob.pocketSide.collar}}）。{{ui:prop.turningKnobPocketRoom}}ではめあいを調整し、{{ui:turningKnob.custom}}では自分の寸法を指定できます。軸の場合、{{ui:prop.turningKnobHoleDepth}}が0なら貫通し、大きい値ではカラー側に開きます。
+ノブはグリップを下にしてビルドプレートに直立し、任意の丸いカラーが上側で相手部品に向くため、サポートなしで印刷できます。{{ui:prop.chamfer}}はグリップの両外端に 45° の面取りを、カラーの縁に小さな面取りを付けます。
+
+{{ui:prop.turningKnobCenter}}で中央の加工を選びます。
+- **{{ui:turningKnob.center.hex}}：** ボルト頭やナット用の六角ポケット（M3〜M20、または{{ui:turningKnob.custom}}）と、ノブ全体を貫通する通し穴を作ります。{{ui:prop.turningKnobPocketSide}}を{{ui:turningKnob.pocketSide.grip}}にすると、締め付けたときにボルト頭やナットがポケットの底に引き寄せられます。ポケットはビルドプレート側に開くため、天井は印刷時に小さなブリッジになります。相手部品に当たるナットには{{ui:turningKnob.pocketSide.collar}}を選びます。{{ui:prop.turningKnobPocketRoom}}ではめ合いを調整します。
+- **{{ui:turningKnob.center.insert}}：** 熱圧入インサートナット用の穴をカラー側に開けます（インサートより 1 mm 深くします）。
+- **{{ui:turningKnob.center.shaft}}：** 丸軸、D カット、両面 D カット、スプライン軸、キー溝付きの穴をプリセット・すき間・回転角付きで作ります。{{ui:prop.turningKnobHoleDepth}}が 0 なら貫通、それより大きい値はカラー側に開きます。
+- **{{ui:turningKnob.center.round}}**または**{{ui:turningKnob.center.none}}：** 単純な丸穴（貫通またはカラー側の止まり穴）、または穴なしのノブです。
+
+より大きなボルトやインサート、軸を選ぶと、壁厚が常に 1.2 mm 以上、底厚が 0.8 mm 以上残るようにカラーとグリップが自動で大きくなります。グリップやサイズを変えても中心軸は動きません。印刷したねじ付きのノブには{{ui:shape.thread}}シェイプを使います。
 
 ## アリ溝
 
@@ -531,6 +549,12 @@ Raspberry Pi ボードでは、microSD カードスロットも左はしのコ�
 印刷したキャリッジは、印刷したレールの上をすべります。溝の中の2本のくさびがボール溝にはまります。{{ui:linearCarriage.slotGap}}はそのあいだのすき間で、最初は0.2 mmです。きついときは大きく、ゆるいときは小さくしてください。キャリッジは立てたまま、サポートなしで印刷します。溝の上のきれいなブリッジには、Bambu Studioでブリッジの流量を1.6、ブリッジの速度を10 mm/sにします。これはPETGと0.4 mmノズルを使い、Bambu Lab P2Sで試した値です。
 
 ![印刷するときの向きでプレートに立つキャリッジ。溝は下側です。](still:linear-carriage-print)
+
+### ファン
+
+{{ui:shape.fan}}は、ダクトやマウント、ケースをぴったり合わせるための実寸ソリッドモデルです。ブロワー（遠心ファン）は前面ノズルと取付耳を備えた渦巻き形状、軸流ファンは正方形フレームで、吸気口・ハブ・排気口・ねじ穴が面に描かれています。{{ui:fan.fan}}から16種類を選べます。ブロワー5種（5015、広口5015、5020、4020、正方形4010）と軸流ファン11種（25 × 10、30 × 10、40 × 10、40 × 20、50 × 15、50 × 20、60 × 15、60 × 25、80 × 25、92 × 25、120 × 25 mm）です。取付ねじ穴は耳または四隅に実寸の径と間隔で配置されます（5015と5020は2穴、4020は3穴、正方形4010とすべての軸流ファンは4穴）。寸法は公開図面と実測値に基づいているため、メーカー差を考慮して印刷前に手元のファンを測ってください。
+
+本体がソリッドなので、{{ui:inspector.hole}}に切り替えて{{ui:editor.tool.group}}で部品と組み合わせると、ファン用のきれいなポケットを切り抜けます。{{ui:fan.clearance}}は本体と吸排気口の全周に隙間を加えます（3Dプリント部品なら0.2〜0.5 mm）が、ねじ穴の径と位置は変わりません。{{ui:fan.inletReach}}で吸気口を上面から壁の外へ、{{ui:fan.outletReach}}でブロワー前面ノズルまたは軸流ファン底面から排気口を、{{ui:fan.screwReach}}でねじ穴を上下両面へ延長できます。いずれも壁厚より少し大きめに設定してください。0のときはファン表面に描かれたままです。設定を変えると、その場で作り直されます。
 
 ## 座ぐりと皿穴
 
@@ -605,4 +629,4 @@ Raspberry Pi ボードでは、microSD カードスロットも左はしのコ�
 
 {{ui:shelfConnector.type.corner3d}}は箱の角で3枚の板（例：{{ui:shelfConnector.arm.bottom}}・{{ui:shelfConnector.arm.side}}・{{ui:shelfConnector.arm.back}}）を接合します。角の節と辺は中実で、開いているのは3つの板ポケットだけです。各板は両面から挟まれ、箱の辺に沿って壁厚1枚分のすき間が残ります。{{ui:prop.shelfConnectorStandOnCorner}}がオン（既定）のときは、中実の角に大きく切り落とした平らな底面で傾いて立ち、すべての板が54.7°になるためサポートなしで造形できます。底面が広いためベッドに安定して密着します（ブリムは壁が非常に薄い場合や腕が長い場合だけで十分です）。オフにすると底面カットなしの軸平行になります。{{ui:prop.shelfConnectorCorner}}で外側の自由角の形（{{ui:shelfConnector.corner.none}}・{{ui:shelfConnector.brace.straight}}・{{ui:shelfConnector.brace.rounded}}）を選び、{{ui:prop.shelfConnectorFaceScrews}}で各板の外板・内板に皿穴を1か所ずつ開けます。
 
-平面タイプでは、{{ui:prop.shelfConnectorBaseScrews}} が底面から板の木口へ、{{ui:prop.shelfConnectorSideScrews}} が両側壁から板面へ皿穴付きネジ穴を開けます。MDFや合板では木口ネジより側面ネジの方がはるかに強く保持できます。{{ui:prop.shelfConnectorScrewHead}} を {{ui:prop.shelfConnectorScrewHole}} と同じ値にすると皿ざぐりなしの貫通穴になり、収まらないネジは省略されて必要最小値が表示されます。エッジ加工やSTEP出力に対応する正確なCADソリッドです。
+平面タイプでは、{{ui:prop.shelfConnectorBaseScrews}} が底面から板の木口へ、{{ui:prop.shelfConnectorSideScrews}} が両側壁から板面へ皿穴付きネジ穴を開けます。MDFや合板では木口ネジより側面ネジの方がはるかに強く保持できます。{{ui:prop.shelfConnectorScrewHead}} を {{ui:prop.shelfConnectorScrewHole}} と同じ値にすると皿ざぐりなしの貫通穴になり、収まらないネジは省略されて必要最小値が表示されます。エッジ加工やSTEP出力に対応する正確なCADソリッドです。{{ui:prop.shelfConnectorCountersinkInside}} をオンにすると、ねじ頭は溝の内側で面一になり、板を差し込む前にコネクターをねじ留めできます。

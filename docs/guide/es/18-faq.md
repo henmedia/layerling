@@ -96,7 +96,7 @@ Más información: [Instalar como aplicación](chapter:offline-and-install#insta
 
 ### ¿Funciona layerling sin internet?
 
-Sí, después de la primera visita arranca sin red, mejor si está instalado como aplicación: en cuanto se guarda en segundo plano la copia sin conexión, el núcleo CAD también queda guardado en tu ordenador. Solo se descargan cuando hacen falta los juegos de caracteres japoneses y chinos y las imágenes de la guía.
+Sí, después de la primera visita arranca sin red, mejor si está instalado como aplicación: en cuanto se guarda en segundo plano la copia sin conexión, el núcleo CAD también queda guardado en tu ordenador. Solo se descargan cuando hacen falta los juegos de caracteres japoneses y chinos y las imágenes de la guía. De los idiomas de la interfaz, la copia sin conexión contiene el inglés y los que usas aquí; elige otro una vez mientras tengas conexión y también funcionará sin ella.
 
 Más información: [Instalar como aplicación](chapter:offline-and-install#instalar-como-aplicacion)
 
@@ -390,17 +390,35 @@ Un grupo al que se le cambia el tamaño estira todo lo que contiene, como si est
 
 Más información: [Cambiar el tamaño de un grupo: mantener orificios y piezas pequeñas](chapter:solids-and-holes#cambiar-el-tamano-de-un-grupo-mantener-orificios-y-piezas-pequenas)
 
+### ¿Por qué mi cola de milano se hace más grande cuando la convierto en orificio?
+
+Para que la otra mitad entre deslizándose: como orificio, una {{ui:shape.dovetail}} crece por cada lado lo que indica {{ui:prop.dovetailClearance}}, 0,2 mm al principio. El ancho y el largo que se muestran siguen siendo los del sólido. Con {{ui:shape.profileBar}} ocurre lo mismo. Si solo quieres un trapecio, pon {{ui:prop.dovetailClearance}} en 0 y el orificio será exactamente igual de grande que el sólido. Si la pieza está en un grupo, ábrelo con {{ui:group.edit}} y selecciónala para cambiarla.
+
+Más información: [Cola de milano](chapter:threads-and-mechanics#cola-de-milano)
+
 ### ¿Por qué mi rosca mantiene el mismo tamaño cuando hago un grupo más grande?
 
 Una rosca en una placa o sin una pared redonda alrededor mantiene su tamaño para que el tornillo siga entrando. Una rosca en la pared de un cuerpo redondo, como un tarro o una tapa, crece de diámetro con él cuando agrandas el grupo por igual en ambas direcciones perpendiculares a su eje. Su paso sigue igual. Cambia el tamaño de ambas mitades (tarro y tapa) por igual para que sigan encajando. Si quieres elegir el diámetro tú mismo, abre el grupo o desagrúpalo, selecciona la rosca y escribe el diámetro.
 
 Más información: [Cambiar el tamaño de un grupo: mantener orificios y piezas pequeñas](chapter:solids-and-holes#cambiar-el-tamano-de-un-grupo-mantener-orificios-y-piezas-pequenas)
 
+### ¿Por qué mi orificio roscado mide menos de lo que escribí?
+
+El ancho que se muestra en la vista sobre un orificio roscado incluye el chaflán de la boca, que es más ancho que la propia rosca. Si escribes ahí 97,5 mm, una rosca con un paso de 2 mm queda en unos 95,3 mm, y el paso también cambia un poco. Escribe la medida en {{ui:prop.diameter}}, en el panel de propiedades, tanto para el orificio como para el tornillo que le corresponde, y pon en ambos el mismo valor en {{ui:prop.pitch}}. El valor de {{ui:prop.clearance}} se suma entonces al orificio y lo hace más ancho, nunca más estrecho. Medido entre las puntas de la rosca, todo orificio roscado es más estrecho que su diámetro.
+
+Más información: [Roscas para impresión 3D](chapter:threads-and-mechanics#roscas-para-impresion-3d)
+
 ### ¿Por qué mi cilindro sigue redondo cuando tiro de un lado?
 
 Un cilindro tiene un solo diámetro, así que cada tirador cambia los dos lados a la vez, esté {{ui:inspector.keepProportions}} activado o no. Para un óvalo, selecciona el cilindro y haz clic en {{ui:inspector.makeEllipse}} en sus propiedades: se convierte en una {{ui:shape.ellipse}}, el mismo cuerpo, cuyo largo y ancho ajustas luego por separado. Un cilindro con chaflán, redondeo o pared, uno envuelto, en porción o agrupado, o uno ya convertido en malla, no se puede cambiar así; para esos usa la {{ui:shape.ellipse}} desde el principio.
 
 Más información: [Los ajustes de la forma](chapter:shapes#los-ajustes-de-la-forma)
+
+### El tamaño de mi pieza cambia al girar la rueda del ratón. ¿Cómo lo evito?
+
+Después de hacer clic en un campo numérico, la rueda del ratón cambia su número mientras el puntero está sobre el campo, con [[Ctrl]] en pasos pequeños. Haz clic en un espacio vacío después de escribir y el campo dejará de reaccionar. Para proteger el tamaño de forma permanente, selecciona la pieza y haz clic en el escudo en la parte superior de sus ajustes ({{ui:contextMenu.lockShape}}) o pulsa [[Ctrl]]+[[Mayús]]+[[L]]: la pieza se puede seguir moviendo, girando y agrupando, pero conserva su tamaño. El mismo clic o atajo la desbloquea.
+
+Más información: [Seleccionar](chapter:select-and-arrange#selecting)
 
 ### ¿Por qué falla la agrupación, o por qué el resultado tiene huecos?
 
@@ -558,6 +576,12 @@ Coloca el texto de modo que entre en la pieza tanto como quieras que quede embut
 
 Más información: [Recortar un cuerpo de otro](chapter:solids-and-holes#cutting-one-body-out-of-another)
 
+### ¿Hay una lista de todas las formas y sus ajustes?
+
+Sí. El [catálogo de formas (PDF)](https://layerling.com/downloads/layerling-shapes-es.pdf) recoge cada forma de la biblioteca con todos sus ajustes: su valor inicial, hasta dónde llega y qué hace. Se vuelve a generar con cada versión.
+
+Más información: [Todas las formas de un vistazo](chapter:shapes#todas-las-formas-de-un-vistazo)
+
 ### ¿Cómo rebajo un logotipo hasta una profundidad determinada en una pieza?
 
 Coloca el logotipo, por ejemplo un boceto o un SVG importado, delante de la cara en la que debe entrar, sobre una tapa por ejemplo; no hace falta que se toquen. Selecciona primero el logotipo, luego la pieza y haz clic en {{ui:editor.tool.punch}}. Elige {{ui:punch.depthLimit}}, ajusta {{ui:punch.depth}}, por ejemplo 1 mm, y haz clic en {{ui:punch.apply}}: la pieza recibe una cavidad de fondo plano con la forma del logotipo. El logotipo se queda donde está; bórralo u ocúltalo si ya no lo necesitas. Si una pieza de otro color va a ir dentro de la cavidad, ajusta una {{ui:punch.clearance}} para que encaje.
@@ -595,6 +619,12 @@ Más información: [Exportar](chapter:files-and-saving#exportar)
 El 3MF de layerling no lleva placas propias: Bambu Studio y OrcaSlicer solo leen las placas de un 3MF junto con los ajustes del proyecto, y estos sustituirían tus propios perfiles de impresora, filamento y proceso, por eso la exportación los omite. Tras abrir el archivo pulsa **Arrange** (A) en el laminador: las piezas que ocupan casi toda la cama van una por placa. O elige {{ui:export.platesEach}} en {{ui:export.plates}} al exportar: obtienes un ZIP con un 3MF por placa, o con {{ui:export.saveToShared}} los archivos sueltos en la carpeta del servidor.
 
 Más información: [Exportar](chapter:files-and-saving#exportar)
+
+### ¿Puedo diseñar algo más grande que la cama de mi impresora?
+
+Sí: en {{ui:workspace.title}}, en {{ui:workspace.workplane}}, la lista {{ui:workspace.size}} llega hasta 2000 × 2000 mm, y en {{ui:workspace.width}} y {{ui:workspace.length}} puedes poner hasta 5000 mm. Para imprimirlo, haz primero una copia con {{ui:dashboard.openCopy}} en el menú del diseño en la página de inicio, porque los pasos siguientes separan las piezas. En la copia elige tu impresora en el mismo sitio, en {{ui:workspace.printer}}: cada placa de impresión tiene entonces el tamaño de su cama. Selecciona la pieza que sea demasiado grande y córtala con {{ui:split.modeFit}} en {{ui:editor.tool.split}}. Después, sin nada seleccionado, haz clic en {{ui:editor.tool.buildPlates}} y, en la barra, en {{ui:plates.arrange}}; lo que no cabe en una placa se queda donde está, y [[D]] baja las piezas seleccionadas que quedan en el aire.
+
+Más información: [Placas de impresión](chapter:view-and-workplane#placas-de-impresion)
 
 ### ¿Cómo llegan mis colores al laminador?
 
@@ -651,7 +681,7 @@ Más información: [Una tapa para un cuerpo abierto](chapter:edges-and-hollowing
 
 ### Bisagras y cierres de tapa: ¿cuál elijo?
 
-En bisagras bajo {{ui:lid.hingeStyle}}, {{ui:lid.hingeStyle.outside}} abre más y admite clips sin pasador {{ui:lid.hingeSnap}} y tapas divididas, {{ui:lid.hingeStyle.flush}} oculta los nudillos en la pared (abre unos 140°) y {{ui:lid.hingeStyle.pivot}} hace girar una tapa embutida sobre pasadores laterales (unos 95°). En cierres bajo {{ui:lid.latchStyle}}, {{ui:lid.latchStyle.draw}} cierra con más fuerza (ideal con {{ui:lid.gasket}}), {{ui:lid.latchStyle.snap}} se imprime en la tapa sin piezas sueltas y los clips también se imprimen montados con {{ui:lid.latchInPlace}}. Si imprimes en PLA y abres la caja a menudo, elige {{ui:lid.latchStyle.turn}}, {{ui:lid.latchStyle.bolt}}, {{ui:lid.latchStyle.slider}} o {{ui:lid.latchStyle.hook}}, que sujetan sin flexionar el plástico.
+En bisagras bajo {{ui:lid.hingeStyle}}, {{ui:lid.hingeStyle.outside}} abre más y admite clips sin pasador {{ui:lid.hingeSnap}} y tapas divididas, {{ui:lid.hingeStyle.flush}} oculta los nudillos en la pared (abre unos 140°) y {{ui:lid.hingeStyle.pivot}} hace girar una tapa embutida sobre pasadores laterales (unos 95°). En una caja pequeña, {{ui:lid.hingeDots}} no necesita un pasador que pueda romperse: dos topes encajan en la tapa. En cierres bajo {{ui:lid.latchStyle}}, {{ui:lid.latchStyle.draw}} cierra con más fuerza (ideal con {{ui:lid.gasket}}), {{ui:lid.latchStyle.snap}} se imprime en la tapa sin piezas sueltas y los clips también se imprimen montados con {{ui:lid.latchInPlace}}. Si imprimes en PLA y abres la caja a menudo, elige {{ui:lid.latchStyle.turn}}, {{ui:lid.latchStyle.bolt}}, {{ui:lid.latchStyle.slider}} o {{ui:lid.latchStyle.hook}}, que sujetan sin flexionar el plástico.
 
 Más información: [Una tapa para un cuerpo abierto](chapter:edges-and-hollowing#una-tapa-para-un-cuerpo-abierto)
 

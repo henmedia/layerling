@@ -5,7 +5,6 @@ import {
   estimatePanelScaleLabelBox,
   panelScaleLayout,
   type PanelScaleFields,
-  type PanelScaleLabel,
   type PanelScaleLayout,
 } from "@/lib/panelScale";
 import { fontChangeCount, textFont, textFontsLoaded } from "@/lib/textFonts";
@@ -217,8 +216,4 @@ export function panelScaleGlyphLoops(layout: PanelScaleLayout): CadModifierProfi
     if (ok) result.push([outer, ...holes]);
   }
   return result;
-}
-
-export function panelScaleLabelCount(labels: readonly PanelScaleLabel[]): number {
-  return labels.length;
 }

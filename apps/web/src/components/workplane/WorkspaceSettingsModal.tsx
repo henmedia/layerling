@@ -27,6 +27,13 @@ import { SpaceMouseSetting } from "@/components/workplane/SpaceMouseSetting";
 import { printerPlayShapeStart } from "@/lib/printerPlay";
 import { usePrinterPlayFor } from "@/lib/usePrinterPlay";
 import { PrinterPlaySetting } from "@/components/workplane/PrinterPlaySetting";
+import {
+  formatCompactSettingsLength,
+  formatPresetLengthWithUnit,
+  formatSettingsLengthPair,
+  SettingsLengthInput,
+  type SettingsLengthWorkspace,
+} from "@/components/workplane/SettingsLengthInput";
 import { WorkspaceProfiles } from "@/components/workplane/WorkspaceProfiles";
 import { SettingsFileButtons } from "@/components/workplane/SettingsFileButtons";
 import { FileBackupSettingsSection } from "@/components/workplane/FileBackupSettingsSection";
@@ -127,9 +134,9 @@ import {
   writeStartWithCornerRuler,
   type StartCornerRulerPlace,
 } from "@/lib/cornerRulerStore";
-import { formatLengthWithUnit, lengthDisplayUnit, measurementOptionLabel, normalizeScaleForUnits, parseMeasurementInput, scaleOptionsForUnits, WORKSPACE_UNIT_OPTIONS, parseLengthInput } from "@/lib/measurementUnits";
+import { formatLengthWithUnit, lengthDisplayUnit, measurementOptionLabel, normalizeScaleForUnits, parseMeasurementInput, scaleOptionsForUnits, showsInchFractions, WORKSPACE_UNIT_OPTIONS, parseLengthInput } from "@/lib/measurementUnits";
 import { shapeAssetDefaultDimensions, shapeAssetLabel, shapeAssetSpecialDefaults, toolbarShapeAssets } from "@/lib/shapeCatalog";
-import { BOOLEAN_TRIANGLE_LIMIT_PRESETS, BOOLEAN_TRIANGLE_LIMIT_STEP, DEFAULT_HOLE_COLOR, DEFAULT_WORKPLANE_WORKSPACE, HOLE_OPACITY_MAX, HOLE_OPACITY_MIN, effectiveHoleOpacity, ZOOM_SPEED_SLIDER_MAX, PAN_SPEED_SLIDER_MAX, MAX_BOOLEAN_TRIANGLE_LIMIT, MAX_CUSTOM_SHAPE_DIMENSION, MAX_GRID_BLOCK_SIZE, MAX_HIGH_RESOLUTION_SIDES, MAX_HIGH_RESOLUTION_STEPS, MAX_WORKSPACE_SIZE, MIN_BOOLEAN_TRIANGLE_LIMIT, MIN_CUSTOM_SHAPE_DIMENSION, MIN_GRID_BLOCK_SIZE, MIN_WORKSPACE_SIZE, booleanTriangleLimitPreset, workspaceForUnits, snapGridForUnits, type BooleanTriangleLimitPreset, DEFAULT_SNAP_GRID, MAX_CUSTOM_SNAP_GRID, MAX_CUSTOM_SNAP_GRID_NAME, MAX_CUSTOM_SNAP_GRIDS, MIN_CUSTOM_SNAP_GRID, customSnapGridDivisors, customSnapGridLabel, customSnapGridSize, moveCustomSnapGrid, normalizeFlushFaces, normalizeHoleColorMode, normalizeMouseScheme, parseCustomSnapGrid, readWorkspaceDefault, resetGridInSavedDefault, snapGridOptions, sortCustomSnapGridsBySize, standardGridSettings, workspaceWithSavedDefault } from "@/lib/workplaneSettings";
+import { BOOLEAN_TRIANGLE_LIMIT_PRESETS, BOOLEAN_TRIANGLE_LIMIT_STEP, DEFAULT_HOLE_COLOR, DEFAULT_WORKPLANE_WORKSPACE, HOLE_OPACITY_MAX, HOLE_OPACITY_MIN, effectiveHoleOpacity, ZOOM_SPEED_SLIDER_MAX, PAN_SPEED_SLIDER_MAX, MAX_BOOLEAN_TRIANGLE_LIMIT, MAX_CUSTOM_SHAPE_DIMENSION, MAX_GRID_BLOCK_SIZE, MAX_HIGH_RESOLUTION_SIDES, MAX_HIGH_RESOLUTION_STEPS, MAX_WORKSPACE_SIZE, MIN_BOOLEAN_TRIANGLE_LIMIT, MIN_CUSTOM_SHAPE_DIMENSION, MIN_GRID_BLOCK_SIZE, MIN_WORKSPACE_SIZE, booleanTriangleLimitPreset, workspaceForUnits, snapGridForUnits, snapGridStep, type BooleanTriangleLimitPreset, DEFAULT_SNAP_GRID, MAX_CUSTOM_SNAP_GRID, MAX_CUSTOM_SNAP_GRID_NAME, MAX_CUSTOM_SNAP_GRIDS, MIN_CUSTOM_SNAP_GRID, customSnapGridDivisors, customSnapGridLabel, customSnapGridSize, moveCustomSnapGrid, normalizeFlushFaces, normalizeHoleColorMode, normalizeMouseScheme, parseCustomSnapGrid, readWorkspaceDefault, resetGridInSavedDefault, snapGridOptions, sortCustomSnapGridsBySize, standardGridSettings, workspaceWithSavedDefault } from "@/lib/workplaneSettings";
 import { storeViewHabits } from "@/lib/viewHabits";
 import { DEFAULT_SKETCH_BACKGROUND, DEFAULT_SKETCH_GRID_COLOR, DEFAULT_SKETCH_PLATE_COLOR, IMPERIAL_GRID_BLOCK_PRESETS, inchGridPresetMm, workplaneGridPalette } from "@/lib/workplaneGrid";
 import type { BentTubeProfile, CustomSnapGrid, GearProfile, GearType, GridSize, MouseScheme, ShapeCustomization, ShapeKind, ThreadHand, ThreadHead, ThreadProfile, ThreadRole, WorkplaneWorkspaceSettings } from "@/types/layerling";
@@ -140,6 +147,7 @@ import { normalizeHexColor } from "@/lib/coloredImport";
 import { SOLID_COLORS } from "@/lib/solidColors";
 import { capturePointer, dragHeldByAnotherPointer } from "@/lib/pointerCapture";
 import {
+  defaultRoundFlangeRise,
   DEFAULT_PULLEY_BELT_WIDTH,
   DEFAULT_PULLEY_BORE,
   DEFAULT_PULLEY_DIAMETER,
@@ -169,9 +177,9 @@ import {
   MIN_PULLEY_GROOVE_DEPTH,
   MIN_PULLEY_GROOVE_WIDTH,
   MIN_PULLEY_ROPE_DIAMETER,
-  MIN_PULLEY_TEETH,
   normalizePulleyGroove,
 } from "@/lib/pulleyGeometry";
+import { isToothedPulleyGroove, minPulleyTeeth, PULLEY_BELT_OPTIONS } from "@/lib/pulleyBelts";
 import {
   DEFAULT_BEARING_BORE,
   DEFAULT_BEARING_CLEARANCE,
@@ -342,8 +350,33 @@ const VIEW_CUBE_POSITION_LABEL_KEYS: Record<ViewCubePosition, MessageKey> = {
   "bottom-right": "workspace.viewCubePositionBottomRight",
 };
 
-function gridBlockPresetLabel(preset: string) {
-  return preset === "Custom" ? t("workspace.custom") : preset;
+function workspaceSizePresetLabel(preset: string, workspace: SettingsLengthWorkspace) {
+  if (preset === "Custom") return t("workspace.custom");
+  if (lengthDisplayUnit(workspace).label === "mm") return preset;
+  const entry = WORKSPACE_SIZE_PRESETS.find((item) => item.label === preset);
+  return entry ? formatSettingsLengthPair(entry.width, entry.depth, workspace) : preset;
+}
+
+function gridBlockPresetLabel(preset: string, workspace: SettingsLengthWorkspace) {
+  if (preset === "Custom") return t("workspace.custom");
+  const unit = lengthDisplayUnit(workspace);
+  const inchMm = inchGridPresetMm(preset);
+  if (unit.label === "mm" && inchMm === null) return preset;
+  if (unit.label === "in" && showsInchFractions(workspace) && inchMm !== null) return preset;
+  const mm = inchMm ?? Number.parseFloat(preset);
+  return Number.isFinite(mm) && mm > 0 ? formatPresetLengthWithUnit(mm, workspace) : preset;
+}
+
+function snapGridOptionLabel(option: string, workspace: WorkspaceSettings) {
+  const custom = customSnapGridLabel(option, workspace.customSnapGrids, workspace);
+  if (custom) return custom;
+  if (option === "Off" || option === "Brick") return measurementOptionLabel(option);
+  const unit = lengthDisplayUnit(workspace);
+  const isInch = /^\d+(?:\/\d+)? in$/.test(option);
+  if (unit.label === "mm" && !isInch) return option;
+  if (unit.label === "in" && showsInchFractions(workspace) && isInch) return option;
+  const mm = snapGridStep(option as GridSize);
+  return mm > 0 ? formatPresetLengthWithUnit(mm, workspace) : measurementOptionLabel(option);
 }
 const HISTORY_LIMIT_OPTIONS = [30, 50, 100, "unlimited", "custom"] as const;
 const BOOLEAN_LIMIT_PRESET_LABEL_KEYS: Record<BooleanTriangleLimitPreset, MessageKey> = {
@@ -415,7 +448,7 @@ type ShapeSpecialNumberKey = "corrugatedThickness" | "corrugatedPitch" | "profil
   | "turningKnobDiameter" | "turningKnobLobes" | "turningKnobLength" | "turningKnobHubDiameter" | "turningKnobFlutes" | "turningKnobCollarHeight" | "turningKnobCollarDiameter" | "turningKnobChamfer"
   | "shelfConnectorBoardThickness" | "shelfConnectorClearance" | "shelfConnectorArmLength" | "shelfConnectorGripDepth" | "shelfConnectorWall" | "shelfConnectorBase" | "shelfConnectorBraceSize" | "shelfConnectorScrewHole" | "shelfConnectorScrewHead"
   | "bellDepth" | "bellClearance"
-  | "pipeFittingAngle" | "pipeFittingBendRadius" | "pipeFittingMiddleLength" | "pipeFittingWall" | "pipeFittingClearance" | "pipeFittingEndADiameter" | "pipeFittingEndALength" | "pipeFittingEndBDiameter" | "pipeFittingEndBLength" | "pipeFittingEndCDiameter" | "pipeFittingEndCLength"
+  | "pipeFittingAngle" | "pipeFittingBendRadius" | "pipeFittingMiddleLength" | "pipeFittingWall" | "pipeFittingClearance" | "pipeFittingEndADiameter" | "pipeFittingEndALength" | "pipeFittingEndACentre" | "pipeFittingEndBDiameter" | "pipeFittingEndBLength" | "pipeFittingEndBCentre" | "pipeFittingEndCDiameter" | "pipeFittingEndCLength"
   | "eggWidth" | "eggHeight" | "eggHole" | "eggWall" | "eggNeck" | "eggPitch" | "eggGap" | "eggBead" | "eggTeeth" | "eggCrackWidth" | "eggCrackDepth"
   | "bearingBore" | "bearingOuterDiameter" | "bearingWidth" | "bearingClearance" | "bearingRidgeDepth"
   | "wormStarts" | "wormDiameterFactor" | "ratchetToothDepth"
@@ -679,23 +712,25 @@ export function specialFieldsForShape(
     return fields;
   }
   if (kind === "pulley") {
-    const groove = normalizePulleyGroove(defaults.pulleyGroove);
+    // The fields are those of the groove chosen here; the app's own is only what stands under the choice.
+    const groove = normalizePulleyGroove(customization.pulleyGroove ?? defaults.pulleyGroove);
     const fields: ShapeSpecialField[] = [
       {
         type: "select",
         key: "pulleyGroove",
         label: t("prop.pulleyGroove"),
-        defaultValue: groove,
+        defaultValue: normalizePulleyGroove(defaults.pulleyGroove),
         options: [
           { value: "gt2", label: t("prop.pulleyGrooveGt2") },
+          ...PULLEY_BELT_OPTIONS,
           { value: "v", label: t("prop.pulleyGrooveV") },
           { value: "round", label: t("prop.pulleyGrooveRound") },
         ],
       },
     ];
-    if (groove === "gt2") {
+    if (isToothedPulleyGroove(groove)) {
       fields.push(
-        { type: "number", key: "teeth", label: t("prop.teeth"), defaultValue: defaults.teeth ?? DEFAULT_PULLEY_TEETH, min: MIN_PULLEY_TEETH, max: MAX_PULLEY_TEETH, step: 1 },
+        { type: "number", key: "teeth", label: t("prop.teeth"), defaultValue: Math.max(defaults.teeth ?? DEFAULT_PULLEY_TEETH, minPulleyTeeth(groove)), min: minPulleyTeeth(groove), max: MAX_PULLEY_TEETH, step: 1 },
         { type: "number", key: "pulleyBeltWidth", label: t("prop.pulleyBeltWidth"), defaultValue: defaults.pulleyBeltWidth ?? DEFAULT_PULLEY_BELT_WIDTH, min: MIN_PULLEY_BELT_WIDTH, max: MAX_PULLEY_BELT_WIDTH, unit: "mm" },
       );
     } else if (groove === "v") {
@@ -716,7 +751,7 @@ export function specialFieldsForShape(
       { type: "number", key: "pulleyFlange", label: t("prop.pulleyFlange"), defaultValue: defaults.pulleyFlange ?? DEFAULT_PULLEY_FLANGE, min: 0, max: MAX_PULLEY_FLANGE, unit: "mm" },
     );
     if (groove !== "v") {
-      fields.push({ type: "number", key: "pulleyFlangeRise", label: t("prop.pulleyFlangeRise"), defaultValue: defaults.pulleyFlangeRise ?? DEFAULT_PULLEY_FLANGE_RISE, min: MIN_PULLEY_FLANGE_RISE, max: MAX_PULLEY_FLANGE_RISE, unit: "mm" });
+      fields.push({ type: "number", key: "pulleyFlangeRise", label: t("prop.pulleyFlangeRise"), defaultValue: groove === "round" ? defaultRoundFlangeRise(customization.pulleyRopeDiameter ?? DEFAULT_PULLEY_ROPE_DIAMETER) : defaults.pulleyFlangeRise ?? DEFAULT_PULLEY_FLANGE_RISE, min: MIN_PULLEY_FLANGE_RISE, max: MAX_PULLEY_FLANGE_RISE, unit: "mm" });
     }
     fields.push(
       { type: "number", key: "pulleyHubHeight", label: t("prop.pulleyHubHeight"), defaultValue: defaults.pulleyHubHeight ?? DEFAULT_PULLEY_HUB_HEIGHT, min: 0, max: MAX_PULLEY_HUB_HEIGHT, unit: "mm" },
@@ -832,7 +867,10 @@ export function specialFieldsForShape(
     ];
   }
   if (kind === "pipeFitting") {
-    const plan = pipeFittingPlan(customization);
+    const plan = pipeFittingPlan({
+      ...(defaults.pipeFittingClearance !== undefined ? { pipeFittingClearance: defaults.pipeFittingClearance } : {}),
+      ...customization,
+    });
     const angleBounds = pipeFittingAngleBounds(plan.type, plan.curvedBranch);
     const hasBranch = pipeFittingHasBranch(plan.type);
     const connOptions = PIPE_FITTING_CONNECTIONS.map((value) => ({ value, label: t(`pipeFitting.connection.${value}`) }));
@@ -850,15 +888,21 @@ export function specialFieldsForShape(
       { type: "select", key: "pipeFittingEndAConnection", label: t("prop.pipeFittingEndA"), defaultValue: DEFAULT_PIPE_FITTING_CONNECTION, options: connOptions },
       { type: "number", key: "pipeFittingEndADiameter", label: t("prop.pipeFittingEndADiameter"), defaultValue: DEFAULT_PIPE_FITTING_DIAMETER, min: plan.ends.a.connection === "spigot" ? plan.limits.minSpigotDiameter : PIPE_FITTING_MIN_DIAMETER, max: PIPE_FITTING_MAX_DIAMETER, step: 0.01, unit: "mm" },
       { type: "number", key: "pipeFittingEndALength", label: t("prop.pipeFittingEndALength"), defaultValue: DEFAULT_PIPE_FITTING_LENGTH, min: PIPE_FITTING_MIN_LENGTH, max: PIPE_FITTING_MAX_LENGTH, step: 0.01, unit: "mm" },
+      ...(plan.type === "elbow" ? [
+        { type: "number" as const, key: "pipeFittingEndACentre" as const, label: t("prop.pipeFittingEndACentre"), defaultValue: plan.ends.a.minCentre, min: plan.ends.a.minCentre, max: plan.ends.a.maxCentre, step: 0.01, unit: "mm" },
+      ] : []),
       { type: "select", key: "pipeFittingEndBConnection", label: t(plan.type === "elbow" ? "prop.pipeFittingEndBOutlet" : "prop.pipeFittingEndBTop"), defaultValue: DEFAULT_PIPE_FITTING_CONNECTION, options: connOptions },
       { type: "number", key: "pipeFittingEndBDiameter", label: t("prop.pipeFittingEndBDiameter"), defaultValue: DEFAULT_PIPE_FITTING_DIAMETER, min: plan.ends.b.connection === "spigot" ? plan.limits.minSpigotDiameter : PIPE_FITTING_MIN_DIAMETER, max: PIPE_FITTING_MAX_DIAMETER, step: 0.01, unit: "mm" },
       { type: "number", key: "pipeFittingEndBLength", label: t("prop.pipeFittingEndBLength"), defaultValue: DEFAULT_PIPE_FITTING_LENGTH, min: PIPE_FITTING_MIN_LENGTH, max: PIPE_FITTING_MAX_LENGTH, step: 0.01, unit: "mm" },
+      ...(plan.type === "elbow" ? [
+        { type: "number" as const, key: "pipeFittingEndBCentre" as const, label: t("prop.pipeFittingEndBCentre"), defaultValue: plan.ends.b.minCentre, min: plan.ends.b.minCentre, max: plan.ends.b.maxCentre, step: 0.01, unit: "mm" },
+      ] : []),
       ...(hasBranch ? [
         { type: "select" as const, key: "pipeFittingEndCConnection" as const, label: t("prop.pipeFittingEndC"), defaultValue: DEFAULT_PIPE_FITTING_CONNECTION, options: connOptions },
         { type: "number" as const, key: "pipeFittingEndCDiameter" as const, label: t("prop.pipeFittingEndCDiameter"), defaultValue: DEFAULT_PIPE_FITTING_DIAMETER, min: plan.ends.c.connection === "spigot" ? plan.limits.minSpigotDiameter : PIPE_FITTING_MIN_DIAMETER, max: PIPE_FITTING_MAX_DIAMETER, step: 0.01, unit: "mm" },
         { type: "number" as const, key: "pipeFittingEndCLength" as const, label: t("prop.pipeFittingEndCLength"), defaultValue: DEFAULT_PIPE_FITTING_LENGTH, min: PIPE_FITTING_MIN_LENGTH, max: PIPE_FITTING_MAX_LENGTH, step: 0.01, unit: "mm" },
       ] : []),
-      { type: "number", key: "pipeFittingClearance", label: t("prop.pipeFittingClearance"), defaultValue: DEFAULT_PIPE_FITTING_CLEARANCE, min: PIPE_FITTING_MIN_CLEARANCE, max: plan.limits.maxClearance, step: 0.01, unit: "mm" },
+      { type: "number", key: "pipeFittingClearance", label: t("prop.pipeFittingClearance"), defaultValue: defaults.pipeFittingClearance ?? DEFAULT_PIPE_FITTING_CLEARANCE, min: PIPE_FITTING_MIN_CLEARANCE, max: plan.limits.maxClearance, step: 0.01, unit: "mm" },
       { type: "number", key: "pipeFittingWall", label: t("prop.pipeFittingWall"), defaultValue: DEFAULT_PIPE_FITTING_WALL, min: PIPE_FITTING_MIN_WALL, max: plan.limits.maxWall, step: 0.01, unit: "mm" },
     ];
   }
@@ -1098,11 +1142,7 @@ export function WorkspaceSettingsModal({
   const viewCubePosition = useViewCubePosition();
   const viewBars = useViewBars();
   const [selectedShapeKind, setSelectedShapeKind] = useState<ShapeKind>(toolbarShapeAssets[0].kind);
-  const [dimensionDrafts, setDimensionDrafts] = useState(() => ({
-    width: workspace.width.toFixed(workspace.accuracy),
-    depth: workspace.depth.toFixed(workspace.accuracy),
-  }));
-  const [gridBlockSizeDraft, setGridBlockSizeDraft] = useState(() => workspace.gridBlockSize.toFixed(workspace.accuracy));
+  const lengthUnitLabel = lengthDisplayUnit(workspace).label;
   const [customHistoryDraft, setCustomHistoryDraft] = useState(() =>
     typeof workspace.historyLimit === "number" && !isHistoryLimitPreset(workspace.historyLimit)
       ? String(workspace.historyLimit)
@@ -1176,15 +1216,6 @@ export function WorkspaceSettingsModal({
       : ["width", "depth", "height"];
   const selectedShapeCustomized = Object.keys(selectedShapeCustomization).length > 0;
   useEffect(() => {
-    setDimensionDrafts({
-      width: workspace.width.toFixed(workspace.accuracy),
-      depth: workspace.depth.toFixed(workspace.accuracy),
-    });
-  }, [workspace.accuracy, workspace.depth, workspace.width]);
-  useEffect(() => {
-    setGridBlockSizeDraft(workspace.gridBlockSize.toFixed(workspace.accuracy));
-  }, [workspace.accuracy, workspace.gridBlockSize]);
-  useEffect(() => {
     if (typeof workspace.historyLimit === "number" && !isHistoryLimitPreset(workspace.historyLimit)) {
       setCustomHistoryDraft(String(workspace.historyLimit));
     }
@@ -1205,10 +1236,9 @@ export function WorkspaceSettingsModal({
     else delete nextCustomizations[kind];
     patchWorkspace({ shapeCustomizations: nextCustomizations });
   };
-  const setShapeDefaultDimension = (key: "width" | "depth" | "height", rawValue: string) => {
-    const parsed = parseLengthInput(rawValue);
-    if (!Number.isFinite(parsed)) return;
-    const nextValue = clamp(parsed, MIN_CUSTOM_SHAPE_DIMENSION, MAX_CUSTOM_SHAPE_DIMENSION);
+  const setShapeDefaultDimension = (key: "width" | "depth" | "height", mm: number | null) => {
+    if (mm === null || !Number.isFinite(mm)) return;
+    const nextValue = clamp(mm, MIN_CUSTOM_SHAPE_DIMENSION, MAX_CUSTOM_SHAPE_DIMENSION);
     patchShapeCustomization(selectedShapeKind, key === "width" && selectedShapeKind === "cone"
       ? { width: nextValue, baseRadius: nextValue / 2 }
       : key === "width" && selectedShapeKind === "cylinder"
@@ -1222,19 +1252,30 @@ export function WorkspaceSettingsModal({
     const change = profileBarClearancePatch({ ...printerPlayShapeStart("profileBar", printerPlay, saved), ...saved, width, height }, value) as Partial<ShapeCustomization>;
     return Object.fromEntries(Object.entries(change).filter(([key]) => key === "profileBarClearance" || saved[key as keyof ShapeCustomization] !== undefined));
   };
-  const setShapeSpecialNumber = (field: Extract<ShapeSpecialField, { type: "number" }>, rawValue: string) => {
-    if (!rawValue.trim()) {
+  const setShapeSpecialLength = (field: Extract<ShapeSpecialField, { type: "number" }>, mm: number | null) => {
+    if (mm === null) {
       patchShapeCustomization(selectedShapeKind, { ...(field.key === "profileBarClearance" ? savedBarClearance(field.defaultValue) : {}), [field.key]: undefined });
       return;
     }
-    const parsed = field.unit === "mm" ? parseLengthInput(rawValue) : parseMeasurementInput(rawValue);
-    if (!Number.isFinite(parsed)) return;
-    const clamped = clamp(parsed, field.min, field.max);
-    const nextValue = selectedShapeKind === "egg" && field.key === "sides" ? normalizeEggSides(clamped) ?? clamped : field.step === 1 ? Math.round(clamped) : clamped;
+    if (!Number.isFinite(mm)) return;
+    const nextValue = clamp(mm, field.min, field.max);
     patchShapeCustomization(selectedShapeKind, field.key === "baseRadius" && selectedShapeKind === "cone"
       ? { baseRadius: nextValue, width: nextValue * 2, depth: nextValue * 2 }
       : field.key === "profileBarClearance" ? savedBarClearance(nextValue)
-      : { [field.key]: nextValue });
+      : (field.key === "pipeFittingEndACentre" || field.key === "pipeFittingEndBCentre") && nextValue <= field.min + 1e-4
+        ? { [field.key]: undefined }
+        : { [field.key]: nextValue });
+  };
+  const setShapeSpecialNumber = (field: Extract<ShapeSpecialField, { type: "number" }>, rawValue: string) => {
+    if (!rawValue.trim()) {
+      patchShapeCustomization(selectedShapeKind, { [field.key]: undefined });
+      return;
+    }
+    const parsed = parseMeasurementInput(rawValue);
+    if (!Number.isFinite(parsed)) return;
+    const clamped = clamp(parsed, field.min, field.max);
+    const nextValue = selectedShapeKind === "egg" && field.key === "sides" ? normalizeEggSides(clamped) ?? clamped : field.step === 1 ? Math.round(clamped) : clamped;
+    patchShapeCustomization(selectedShapeKind, { [field.key]: nextValue });
   };
   // The app's own colour is not stored, so the kind goes on following it (as with "Save as default").
   const setShapeDefaultColor = (rawColor: string) => {
@@ -1248,15 +1289,14 @@ export function WorkspaceSettingsModal({
     const nextValue = rawValue.slice(0, field.maxLength);
     patchShapeCustomization(selectedShapeKind, { [field.key]: nextValue || undefined });
   };
-  const setShapeLimit = (rawValue: string) => {
-    if (!rawValue.trim()) {
+  const setShapeLimit = (mm: number | null) => {
+    if (mm === null) {
       patchShapeCustomization(selectedShapeKind, { maxDimension: undefined });
       return;
     }
-    const parsed = parseLengthInput(rawValue);
-    if (!Number.isFinite(parsed)) return;
+    if (!Number.isFinite(mm)) return;
     patchShapeCustomization(selectedShapeKind, {
-      maxDimension: clamp(parsed, MIN_CUSTOM_SHAPE_DIMENSION, MAX_CUSTOM_SHAPE_DIMENSION),
+      maxDimension: clamp(mm, MIN_CUSTOM_SHAPE_DIMENSION, MAX_CUSTOM_SHAPE_DIMENSION),
     });
   };
   const resetSelectedShapeCustomization = () => {
@@ -1264,10 +1304,9 @@ export function WorkspaceSettingsModal({
     delete nextCustomizations[selectedShapeKind];
     patchWorkspace({ shapeCustomizations: nextCustomizations });
   };
-  const setDimension = (key: "width" | "depth", value: string) => {
-    const parsed = parseLengthInput(value);
-    const next = clamp(Number.isFinite(parsed) ? parsed : workspace[key], MIN_WORKSPACE_SIZE, MAX_WORKSPACE_SIZE);
-    setDimensionDrafts((current) => ({ ...current, [key]: next.toFixed(workspace.accuracy) }));
+  const setDimension = (key: "width" | "depth", mm: number | null) => {
+    if (mm === null || !Number.isFinite(mm)) return;
+    const next = clamp(mm, MIN_WORKSPACE_SIZE, MAX_WORKSPACE_SIZE);
     // A size typed by hand is no longer the chosen printer's plate.
     patchWorkspace({ [key]: next, sizePreset: "Custom", printer: "" } as Partial<WorkspaceSettings>);
   };
@@ -1292,16 +1331,14 @@ export function WorkspaceSettingsModal({
   const resetGrid = () => {
     const standard = standardGridSettings(workspace.units);
     patchWorkspace(standard);
-    setGridBlockSizeDraft(standard.gridBlockSize.toFixed(workspace.accuracy));
     resetGridInSavedDefault();
   };
   const setGridBlockPreset = (gridBlockPreset: string) => {
     patchWorkspace({ gridBlockPreset, gridBlockSize: gridBlockSizeForPreset(gridBlockPreset, workspace.gridBlockSize) });
   };
-  const setGridBlockSize = (value: string) => {
-    const parsed = parseLengthInput(value);
-    const next = clamp(Number.isFinite(parsed) ? parsed : workspace.gridBlockSize, MIN_GRID_BLOCK_SIZE, MAX_GRID_BLOCK_SIZE);
-    setGridBlockSizeDraft(next.toFixed(workspace.accuracy));
+  const setGridBlockSize = (mm: number | null) => {
+    if (mm === null || !Number.isFinite(mm)) return;
+    const next = clamp(mm, MIN_GRID_BLOCK_SIZE, MAX_GRID_BLOCK_SIZE);
     patchWorkspace({ gridBlockPreset: "Custom", gridBlockSize: next });
   };
   const setHistoryLimitMode = (mode: (typeof HISTORY_LIMIT_OPTIONS)[number]) => {
@@ -2199,7 +2236,7 @@ export function WorkspaceSettingsModal({
                     hint={t("workspace.snapGridHint")}
                     value={snap}
                     options={snapGridOptions(workspace.units, workspace.customSnapGrids)}
-                    optionLabel={(option) => customSnapGridLabel(option, workspace.customSnapGrids) ?? measurementOptionLabel(option)}
+                    optionLabel={(option) => snapGridOptionLabel(option, workspace)}
                     onChange={(next) => {
                       setDefaultSaved(false);
                       onSnapChange(next as GridSize);
@@ -2207,6 +2244,7 @@ export function WorkspaceSettingsModal({
                   />
                   <CustomSnapGridList
                     grids={workspace.customSnapGrids}
+                    workspace={workspace}
                     onChange={(customSnapGrids, resized) => {
                       patchWorkspace({ customSnapGrids });
                       // The step in use follows its measure: resized with it, back to the usual step when it goes.
@@ -2332,6 +2370,7 @@ export function WorkspaceSettingsModal({
                     onMakeFitTest={onMakeFitTest}
                     printer={chosenPrinter?.id ?? ""}
                     printerName={chosenPrinter ? `${chosenPrinter.vendor} ${chosenPrinter.model}` : ""}
+                    workspace={workspace}
                   />
                   <WorkspaceToggle
                     label={t("workspace.showPlateLabels")}
@@ -2356,53 +2395,35 @@ export function WorkspaceSettingsModal({
                     hint={t("workspace.sizeHint")}
                     value={workspace.sizePreset}
                     options={WORKSPACE_SIZE_PRESETS.map((preset) => preset.label)}
-                    optionLabel={gridBlockPresetLabel}
+                    optionLabel={(preset) => workspaceSizePresetLabel(preset, workspace)}
                     onChange={setWorkspaceSizePreset}
                   />
                   <div className="workspace-dimensions">
                     <label data-help={t("workspace.size")}>
                       <span>{t("workspace.width")}</span>
-                      <input
-                        type="text"
-                        inputMode="decimal"
-                        data-wheel-step="mm"
-                        onFocus={(event) => focusTracked(event.currentTarget)}
-                        value={dimensionDrafts.width}
-                        onChange={(event) => {
-                          markEdited(event.currentTarget);
-                          const value = event.currentTarget.value;
-                          setDimensionDrafts((current) => ({ ...current, width: value }));
-                        }}
-                        onBlur={(event) => {
-                          if (consumeEdited(event.currentTarget)) setDimension("width", event.currentTarget.value);
-                        }}
-                        onKeyDown={(event) => {
-                          if (event.nativeEvent.isComposing || event.keyCode === 229) return;
-                          if (event.key === "Enter") event.currentTarget.blur();
-                        }}
-                      />
+                      <span className="workspace-length-field">
+                        <SettingsLengthInput
+                          valueMm={workspace.width}
+                          workspace={workspace}
+                          minMm={MIN_WORKSPACE_SIZE}
+                          maxMm={MAX_WORKSPACE_SIZE}
+                          onCommitMm={(mm) => setDimension("width", mm)}
+                        />
+                        <span className="workspace-length-unit">{lengthUnitLabel}</span>
+                      </span>
                     </label>
                     <label data-help={t("workspace.size")}>
                       <span>{t("workspace.length")}</span>
-                      <input
-                        type="text"
-                        inputMode="decimal"
-                        data-wheel-step="mm"
-                        onFocus={(event) => focusTracked(event.currentTarget)}
-                        value={dimensionDrafts.depth}
-                        onChange={(event) => {
-                          markEdited(event.currentTarget);
-                          const value = event.currentTarget.value;
-                          setDimensionDrafts((current) => ({ ...current, depth: value }));
-                        }}
-                        onBlur={(event) => {
-                          if (consumeEdited(event.currentTarget)) setDimension("depth", event.currentTarget.value);
-                        }}
-                        onKeyDown={(event) => {
-                          if (event.nativeEvent.isComposing || event.keyCode === 229) return;
-                          if (event.key === "Enter") event.currentTarget.blur();
-                        }}
-                      />
+                      <span className="workspace-length-field">
+                        <SettingsLengthInput
+                          valueMm={workspace.depth}
+                          workspace={workspace}
+                          minMm={MIN_WORKSPACE_SIZE}
+                          maxMm={MAX_WORKSPACE_SIZE}
+                          onCommitMm={(mm) => setDimension("depth", mm)}
+                        />
+                        <span className="workspace-length-unit">{lengthUnitLabel}</span>
+                      </span>
                     </label>
                   </div>
                   <WorkspaceToggle
@@ -2412,7 +2433,7 @@ export function WorkspaceSettingsModal({
                     onChange={(showGrid) => patchWorkspace({ showGrid })}
                   />
                   <WorkspaceSelect label={t("workspace.gridBlockSize")} hint={t("workspace.gridBlockSizeHint")} value={workspace.gridBlockPreset} options={workspace.units === "Imperial" ? [...IMPERIAL_GRID_BLOCK_PRESETS, "Custom"] : GRID_BLOCK_PRESETS}
-                    optionLabel={gridBlockPresetLabel} onChange={setGridBlockPreset} />
+                    optionLabel={(preset) => gridBlockPresetLabel(preset, workspace)} onChange={setGridBlockPreset} />
                   <ColorSettingControl
                     label={t("workspace.gridColor")}
                     color={gridColor}
@@ -2441,24 +2462,16 @@ export function WorkspaceSettingsModal({
                     <div className="workspace-dimensions workspace-grid-dimensions">
                       <label>
                         <span {...settingHintProps(t("workspace.blockSize"), t("workspace.gridBlockSizeHint"))}>{t("workspace.blockSize")}</span>
-                        <input
-                          type="text"
-                          inputMode="decimal"
-                          data-wheel-step="mm"
-                          onFocus={(event) => focusTracked(event.currentTarget)}
-                          value={gridBlockSizeDraft}
-                          onChange={(event) => {
-                            markEdited(event.currentTarget);
-                            setGridBlockSizeDraft(event.currentTarget.value);
-                          }}
-                          onBlur={(event) => {
-                            if (consumeEdited(event.currentTarget)) setGridBlockSize(event.currentTarget.value);
-                          }}
-                          onKeyDown={(event) => {
-                            if (event.nativeEvent.isComposing || event.keyCode === 229) return;
-                            if (event.key === "Enter") event.currentTarget.blur();
-                          }}
-                        />
+                        <span className="workspace-length-field">
+                          <SettingsLengthInput
+                            valueMm={workspace.gridBlockSize}
+                            workspace={workspace}
+                            minMm={MIN_GRID_BLOCK_SIZE}
+                            maxMm={MAX_GRID_BLOCK_SIZE}
+                            onCommitMm={setGridBlockSize}
+                          />
+                          <span className="workspace-length-unit">{lengthUnitLabel}</span>
+                        </span>
                       </label>
                     </div>
                   ) : null}
@@ -2515,22 +2528,18 @@ export function WorkspaceSettingsModal({
                       {selectedShapeDimensionKeys.map((key) => (
                         <label data-help={t("workspace.shapeDefaults")} key={`${selectedShapeKind}-${key}`}>
                           <span>{t(key === "depth" ? "prop.length" : key === "width" ? (selectedShapeKind === "cylinder" ? "prop.diameter" : "prop.width") : "prop.height")}</span>
-                          <input
-                            key={`${selectedShapeKind}-${key}-${selectedShapeCustomization[key] ?? `app-${selectedShapeAppDefaults[key]}`}`}
-                            type="text"
-                            inputMode="decimal"
-                            data-wheel-step="mm"
-                            onFocus={(event) => focusTracked(event.currentTarget)}
-                            onChange={(event) => markEdited(event.currentTarget)}
-                            defaultValue={(selectedShapeCustomization[key] ?? selectedShapeAppDefaults[key]).toFixed(workspace.accuracy)}
-                            onBlur={(event) => {
-                              if (consumeEdited(event.currentTarget)) setShapeDefaultDimension(key, event.currentTarget.value);
-                            }}
-                            onKeyDown={(event) => {
-                              if (event.key === "Enter") event.currentTarget.blur();
-                            }}
-                          />
-                          <small>{t("workspace.appDefault", { value: `${shownNumber(selectedShapeAppDefaults[key])} mm` })}</small>
+                          <span className="workspace-length-field">
+                            <SettingsLengthInput
+                              key={`${selectedShapeKind}-${key}`}
+                              valueMm={selectedShapeCustomization[key] ?? selectedShapeAppDefaults[key]}
+                              workspace={workspace}
+                              minMm={MIN_CUSTOM_SHAPE_DIMENSION}
+                              maxMm={MAX_CUSTOM_SHAPE_DIMENSION}
+                              onCommitMm={(mm) => setShapeDefaultDimension(key, mm)}
+                            />
+                            <span className="workspace-length-unit">{lengthUnitLabel}</span>
+                          </span>
+                          <small>{t("workspace.appDefault", { value: formatLengthWithUnit(selectedShapeAppDefaults[key], workspace) })}</small>
                         </label>
                       ))}
                     </div>
@@ -2580,26 +2589,49 @@ export function WorkspaceSettingsModal({
                                 </label>
                               );
                             }
-                            const numericValue = Number(effectiveValue);
+                            const numericValue = selectedShapeKind === "pipeFitting" || (selectedShapeKind === "pulley" && field.key === "teeth")
+                              ? clamp(Number(effectiveValue), field.min, field.max)
+                              : Number(effectiveValue);
+                            const isLength = field.unit === "mm";
                             return (
                               <label data-help={t("workspace.shapeDefaults")} key={`${selectedShapeKind}-${field.key}`}>
                                 <span {...settingHintProps(field.label, fieldHint)}>{field.label}</span>
-                                <input
-                                  key={`${selectedShapeKind}-${field.key}-${String(customizedValue ?? "app")}-${field.defaultValue}`}
-                                  type="text"
-                                  inputMode="decimal"
-                                  onFocus={(event) => focusTracked(event.currentTarget)}
-                                  onChange={(event) => markEdited(event.currentTarget)}
-                                  defaultValue={field.step === 1 ? String(Math.round(numericValue)) : numericValue.toFixed(workspace.accuracy)}
-                                  onBlur={(event) => {
-                                    if (consumeEdited(event.currentTarget)) setShapeSpecialNumber(field, event.currentTarget.value);
-                                  }}
-                                  onKeyDown={(event) => {
-                                    if (event.key === "Enter") event.currentTarget.blur();
-                                  }}
-                                />
+                                {isLength ? (
+                                  <span className="workspace-length-field">
+                                    <SettingsLengthInput
+                                      key={`${selectedShapeKind}-${field.key}`}
+                                      valueMm={numericValue}
+                                      workspace={workspace}
+                                      minMm={field.min}
+                                      maxMm={field.max}
+                                      allowEmpty
+                                      onCommitMm={(mm) => setShapeSpecialLength(field, mm)}
+                                    />
+                                    <span className="workspace-length-unit">{lengthUnitLabel}</span>
+                                  </span>
+                                ) : (
+                                  <input
+                                    key={`${selectedShapeKind}-${field.key}-${String(customizedValue ?? "app")}-${field.defaultValue}${selectedShapeKind === "pulley" ? `-${field.min}` : ""}`}
+                                    type="text"
+                                    inputMode="decimal"
+                                    data-wheel-step={field.step}
+                                    data-wheel-min={field.min}
+                                    data-wheel-max={field.max}
+                                    onFocus={(event) => focusTracked(event.currentTarget)}
+                                    onChange={(event) => markEdited(event.currentTarget)}
+                                    defaultValue={field.step === 1 ? String(Math.round(numericValue)) : numericValue.toFixed(workspace.accuracy)}
+                                    onBlur={(event) => {
+                                      if (consumeEdited(event.currentTarget)) setShapeSpecialNumber(field, event.currentTarget.value);
+                                    }}
+                                    onKeyDown={(event) => {
+                                      if (event.key === "Enter") event.currentTarget.blur();
+                                    }}
+                                  />
+                                )}
                                 <small>{t(selectedShapePlayStart[field.key] !== undefined ? "workspace.fitTestDefault" : "workspace.appDefault", {
-                                    value: `${field.step === 1 ? Math.round(field.defaultValue) : shownNumber(Number(field.defaultValue.toFixed(workspace.accuracy)))}${field.unit ? ` ${field.unit}` : ""}`,
+                                    value: isLength
+                                      ? formatLengthWithUnit(field.defaultValue, workspace)
+                                      : `${field.step === 1 ? Math.round(field.defaultValue) : shownNumber(Number(field.defaultValue.toFixed(workspace.accuracy)))}${field.unit ? ` ${field.unit}` : ""}`,
                                   })}</small>
                               </label>
                             );
@@ -2612,23 +2644,19 @@ export function WorkspaceSettingsModal({
                         <strong {...settingHintProps(t("workspace.customLimit"), t("workspace.customLimitHint"))}>{t("workspace.customLimit")}</strong>
                         <small>{t("workspace.customLimitHint")}</small>
                       </span>
-                      <input
-                        key={`${selectedShapeKind}-limit-${selectedShapeCustomization.maxDimension ?? "app"}`}
-                        type="text"
-                        inputMode="decimal"
-                        data-wheel-step="mm"
-                        onFocus={(event) => focusTracked(event.currentTarget)}
-                        onChange={(event) => markEdited(event.currentTarget)}
-                        defaultValue={selectedShapeCustomization.maxDimension?.toFixed(workspace.accuracy) ?? ""}
-                        placeholder={t("workspace.appLimits")}
-                        onBlur={(event) => {
-                          if (consumeEdited(event.currentTarget)) setShapeLimit(event.currentTarget.value);
-                        }}
-                        onKeyDown={(event) => {
-                          if (event.nativeEvent.isComposing || event.keyCode === 229) return;
-                          if (event.key === "Enter") event.currentTarget.blur();
-                        }}
-                      />
+                      <span className="workspace-length-field workspace-shape-limit-field">
+                        <SettingsLengthInput
+                          key={`${selectedShapeKind}-limit`}
+                          valueMm={selectedShapeCustomization.maxDimension}
+                          workspace={workspace}
+                          minMm={MIN_CUSTOM_SHAPE_DIMENSION}
+                          maxMm={MAX_CUSTOM_SHAPE_DIMENSION}
+                          allowEmpty
+                          placeholder={t("workspace.appLimits")}
+                          onCommitMm={setShapeLimit}
+                        />
+                        <span className="workspace-length-unit">{lengthUnitLabel}</span>
+                      </span>
                     </label>
                     <p className="workspace-shape-note">{t("workspace.shapeNote", { max: formatLengthWithUnit(MAX_CUSTOM_SHAPE_DIMENSION, workspace) })}</p>
                   </div>
@@ -2715,7 +2743,6 @@ export function WorkspaceSettingsModal({
               snap={snap}
               suggestedName={chosenPrinter ? `${chosenPrinter.vendor} ${chosenPrinter.model}` : null}
               onWorkspaceChange={(next) => {
-                setGridBlockSizeDraft(next.gridBlockSize.toFixed(next.accuracy));
                 onWorkspaceChange({ ...next, scale: normalizeScaleForUnits(next.units, next.scale) });
               }}
               onSnapChange={onSnapChange}
@@ -2730,7 +2757,6 @@ export function WorkspaceSettingsModal({
                     title={t("workspace.useMyDefaultHint")}
                     onClick={() => {
                       const next = workspaceWithSavedDefault(workspace, savedDefault.workspace);
-                      setGridBlockSizeDraft(next.gridBlockSize.toFixed(next.accuracy));
                       onWorkspaceChange({ ...next, scale: normalizeScaleForUnits(next.units, next.scale) });
                       if (savedDefault.workspace.units === workspace.units) onSnapChange(savedDefault.snap);
                     }}
@@ -2742,7 +2768,6 @@ export function WorkspaceSettingsModal({
                   workspace={workspace}
                   snap={snap}
                   onWorkspaceChange={(next) => {
-                    setGridBlockSizeDraft(next.gridBlockSize.toFixed(next.accuracy));
                     onWorkspaceChange({ ...next, scale: normalizeScaleForUnits(next.units, next.scale) });
                   }}
                   onSnapChange={onSnapChange}
@@ -3231,7 +3256,7 @@ export function WheelStepField({
   value: number;
   unitLabel: string;
   perUnit: number;
-  parseWorkspace?: Pick<WorkplaneWorkspaceSettings, "units" | "scale">;
+  parseWorkspace?: Pick<WorkplaneWorkspaceSettings, "units" | "scale"> & Partial<Pick<WorkplaneWorkspaceSettings, "accuracy" | "inchFormat">>;
   allowAuto?: boolean;
   onChange: (value: number) => void;
 }) {
@@ -3256,37 +3281,60 @@ export function WheelStepField({
     if (!Number.isFinite(raw)) return;
     onChange(normalizeWheelStep(raw > 0 ? Number(raw.toPrecision(12)) : raw, value, allowAuto));
   };
+  const lengthWorkspace: SettingsLengthWorkspace | null = parseWorkspace
+    ? { units: parseWorkspace.units, scale: parseWorkspace.scale, accuracy: parseWorkspace.accuracy ?? 2, inchFormat: parseWorkspace.inchFormat }
+    : null;
   return (
     <div className="workspace-select workspace-wheel-step" data-help={label}>
       <label htmlFor={id} {...settingHintProps(label, description)}>{label}</label>
       <span className="workspace-wheel-step-field">
-        <input
-          id={id}
-          type="text"
-          inputMode="decimal"
-          data-wheel-step="off"
-          value={draft ?? shown}
-          placeholder={allowAuto ? t("workspace.wheelAuto") : undefined}
-          onFocus={(event) => {
-            cancelledRef.current = false;
-            selectWholeValue(event.currentTarget);
-          }}
-          onChange={(event) => setDraft(event.currentTarget.value)}
-          onBlur={commit}
-          onKeyDown={(event) => {
-            if (event.nativeEvent.isComposing || event.keyCode === 229) return;
-            if (event.key === "Enter") {
-              event.currentTarget.blur();
-            } else if (event.key === "Escape") {
-              event.preventDefault();
-              event.stopPropagation();
-              markEscapeHandled(event.nativeEvent);
-              cancelledRef.current = true;
-              setDraft(null);
-              event.currentTarget.blur();
-            }
-          }}
-        />
+        {lengthWorkspace ? (
+          <SettingsLengthInput
+            id={id}
+            valueMm={allowAuto && value <= 0 ? null : value}
+            workspace={lengthWorkspace}
+            wheelStep="off"
+            allowEmpty={allowAuto}
+            trimTrailingZeros
+            placeholder={allowAuto ? t("workspace.wheelAuto") : undefined}
+            onCommitMm={(mm) => {
+              if (mm === null) {
+                if (allowAuto) onChange(0);
+                return;
+              }
+              if (!(mm > 0 || (allowAuto && mm === 0))) return;
+              onChange(normalizeWheelStep(mm, value, allowAuto));
+            }}
+          />
+        ) : (
+          <input
+            id={id}
+            type="text"
+            inputMode="decimal"
+            data-wheel-step="off"
+            value={draft ?? shown}
+            placeholder={allowAuto ? t("workspace.wheelAuto") : undefined}
+            onFocus={(event) => {
+              cancelledRef.current = false;
+              selectWholeValue(event.currentTarget);
+            }}
+            onChange={(event) => setDraft(event.currentTarget.value)}
+            onBlur={commit}
+            onKeyDown={(event) => {
+              if (event.nativeEvent.isComposing || event.keyCode === 229) return;
+              if (event.key === "Enter") {
+                event.currentTarget.blur();
+              } else if (event.key === "Escape") {
+                event.preventDefault();
+                event.stopPropagation();
+                markEscapeHandled(event.nativeEvent);
+                cancelledRef.current = true;
+                setDraft(null);
+                event.currentTarget.blur();
+              }
+            }}
+          />
+        )}
         <span>{unitLabel}</span>
       </span>
       <small>{description}</small>
@@ -3295,26 +3343,27 @@ export function WheelStepField({
 }
 
 /**
- * The user's own snap measures: a name and a size in millimetres each. The
- * snap menu then offers every one whole, halved and quartered - for a key
- * unit of 19.05 mm that is 1U, 0.5U and 0.25U. The menu lists them in the
- * order of this list, after the fixed steps: a row is dragged by its grip or
- * moved with its arrows, and "Sort by size" puts them small to large once
- * (Discussion #2122).
+ * The user's own snap measures: a name and a size (stored in millimetres, shown and typed in the
+ * chosen workspace unit). The snap menu then offers every one whole, halved and quartered - for a
+ * key unit of 19.05 mm that is 1U, 0.5U and 0.25U. The menu lists them in the order of this list,
+ * after the fixed steps: a row is dragged by its grip or moved with its arrows, and "Sort by size"
+ * puts them small to large once (Discussion #2122).
  */
 function CustomSnapGridList({
   grids,
+  workspace,
   onChange,
 }: {
   grids: CustomSnapGrid[];
+  workspace: SettingsLengthWorkspace;
   /** `resized` names the measure whose size changed, so a snap step set to it can follow. */
   onChange: (grids: CustomSnapGrid[], resized?: { from: number; to: number }) => void;
 }) {
-  const [sizeDrafts, setSizeDrafts] = useState<Record<number, string>>({});
   const [nameDrafts, setNameDrafts] = useState<Record<number, string>>({});
   // The row being dragged and where it would land; the rows show that order until the grip is let go.
   const [drag, setDrag] = useState<{ from: number; to: number; pointerId: number; heldBy: Element | null } | null>(null);
   const listRef = useRef<HTMLDivElement>(null);
+  const unitLabel = lengthDisplayUnit(workspace).label;
   // A measure moved with the arrow keys keeps the focus on its grip, so the next press moves it further.
   const gripToFocus = useRef<number | null>(null);
   useEffect(() => {
@@ -3324,7 +3373,6 @@ function CustomSnapGridList({
   }, [grids]);
   const reorder = (next: CustomSnapGrid[]) => {
     // The drafts belong to a place in the list, not to a measure.
-    setSizeDrafts({});
     setNameDrafts({});
     onChange(next);
   };
@@ -3351,13 +3399,9 @@ function CustomSnapGridList({
   };
   const order = moveCustomSnapGrid(grids.map((_grid, index) => index), drag?.from ?? 0, drag?.to ?? 0);
   const sorted = grids.every((grid, index) => index === 0 || grids[index - 1].size <= grid.size);
-  const commitSize = (index: number) => {
-    const draft = sizeDrafts[index];
-    setSizeDrafts(({ [index]: _committed, ...rest }) => rest);
-    if (draft === undefined) return;
-    const parsed = parseLengthInput(draft);
-    if (!Number.isFinite(parsed) || parsed <= 0) return;
-    const size = Number(clamp(parsed, MIN_CUSTOM_SNAP_GRID, MAX_CUSTOM_SNAP_GRID).toFixed(4));
+  const commitSize = (index: number, mm: number | null) => {
+    if (mm === null || !Number.isFinite(mm) || mm <= 0) return;
+    const size = Number(clamp(mm, MIN_CUSTOM_SNAP_GRID, MAX_CUSTOM_SNAP_GRID).toFixed(4));
     const from = grids[index].size;
     if (size === from) return;
     onChange(grids.map((grid, at) => (at === index ? { ...grid, size } : grid)), { from, to: size });
@@ -3441,26 +3485,19 @@ function CustomSnapGridList({
             onBlur={() => setNameDrafts(({ [index]: _committed, ...rest }) => rest)}
           />
           <label>
-            <input
-              type="text"
-              inputMode="decimal"
-              data-wheel-step="mm"
-              value={sizeDrafts[index] ?? String(grid.size)}
-              aria-label={t("workspace.customSnapGridSize")}
-              onChange={(event) => {
-                // Read now: by the time the updater runs, the event has let go of its target.
-                const value = event.currentTarget.value;
-                setSizeDrafts((drafts) => ({ ...drafts, [index]: value }));
-              }}
-              onBlur={() => commitSize(index)}
-              onKeyDown={(event) => {
-                if (event.key === "Enter") event.currentTarget.blur();
-              }}
+            <SettingsLengthInput
+              valueMm={grid.size}
+              workspace={workspace}
+              minMm={MIN_CUSTOM_SNAP_GRID}
+              maxMm={MAX_CUSTOM_SNAP_GRID}
+              trimTrailingZeros
+              ariaLabel={t("workspace.customSnapGridSize")}
+              onCommitMm={(mm) => commitSize(index, mm)}
             />
-            <span>mm</span>
+            <span>{unitLabel}</span>
           </label>
-          <span className="workspace-custom-snap-steps" aria-hidden="true">
-            {customSnapGridDivisors(grid).map((divisor) => shownNumber(Number((grid.size / divisor).toFixed(4)))).join(" · ")}
+          <span className="workspace-custom-snap-steps" dir="ltr" aria-hidden="true">
+            {customSnapGridDivisors(grid).map((divisor) => formatCompactSettingsLength(grid.size / divisor, workspace)).join(" · ")}
           </span>
           <label className="workspace-custom-snap-parts">
             <input
@@ -3482,7 +3519,6 @@ function CustomSnapGridList({
             aria-label={t("workspace.customSnapGridRemove")}
             title={t("workspace.customSnapGridRemove")}
             onClick={() => {
-              setSizeDrafts({});
               setNameDrafts({});
               onChange(grids.filter((_entry, at) => at !== index));
             }}

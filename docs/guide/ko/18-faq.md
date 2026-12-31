@@ -96,7 +96,7 @@ layerling은 브라우저에서 바로 설치합니다. 설치하면 전용 아�
 
 ### layerling은 인터넷 없이도 작동하나요?
 
-네, 처음 한 번 방문한 뒤에는 네트워크 없이도 실행되며, 앱으로 설치해 두면 가장 편리합니다. 백그라운드에서 오프라인 사본이 저장되면 CAD 커널도 컴퓨터에 함께 보관됩니다. 필요할 때만 불러오는 것은 일본어와 중국어 문자 세트와 가이드 이미지뿐입니다.
+네, 처음 한 번 방문한 뒤에는 네트워크 없이도 실행되며, 앱으로 설치해 두면 가장 편리합니다. 백그라운드에서 오프라인 사본이 저장되면 CAD 커널도 컴퓨터에 함께 보관됩니다. 필요할 때만 불러오는 것은 일본어와 중국어 문자 세트와 가이드 이미지뿐입니다. 인터페이스 언어 중에서는 영어와 여기서 사용하는 언어가 오프라인 사본에 들어 있습니다. 다른 언어는 연결된 상태에서 한 번 선택해 두면 오프라인에서도 사용할 수 있습니다.
 
 자세히 보기: [앱으로 설치하기](chapter:offline-and-install#installing-as-an-app)
 
@@ -390,17 +390,35 @@ STL, OBJ, 3MF 파일은 삼각형 정보만 담고 있으며, 모서리 도구�
 
 자세히 보기: [그룹 크기 조절: 구멍과 작은 부품 유지하기](chapter:solids-and-holes#resizing-a-group-keeping-holes-and-small-parts)
 
+### 도브테일을 구멍으로 만들면 왜 더 커지나요?
+
+반대쪽 부품이 미끄러져 들어갈 수 있도록 하기 위해서입니다. {{ui:shape.dovetail}} 도형은 구멍이 되면 각 면이 {{ui:prop.dovetailClearance}} 값만큼 커지며, 처음 값은 0.2 mm입니다. 표시되는 너비와 길이는 솔리드일 때의 값 그대로입니다. {{ui:shape.profileBar}} 도형도 마찬가지입니다. 사다리꼴만 필요하다면 {{ui:prop.dovetailClearance}} 값을 0으로 설정하세요. 그러면 구멍이 솔리드와 정확히 같은 크기가 됩니다. 부품이 그룹 안에 있으면 {{ui:group.edit}} 버튼으로 그룹을 열고 부품을 선택해 변경하세요.
+
+자세히 보기: [도브테일](chapter:threads-and-mechanics#dovetail)
+
 ### 그룹을 크게 만들었는데 나사산 크기가 그대로인 이유는 무엇인가요?
 
 판 안에 있거나 주변에 둥근 벽이 없는 나사산은 나사가 계속 맞도록 원래 크기를 유지합니다. 용기나 뚜껑처럼 둥근 몸체의 벽에 있는 나사산은 축에 수직인 두 방향으로 그룹을 똑같이 키울 때 지름이 함께 커집니다. 피치는 그대로 유지됩니다. 두 부분(용기와 뚜껑)의 크기를 똑같이 바꾸면 계속 맞물립니다. 지름을 직접 정하려면 그룹을 열거나 그룹을 해제한 뒤 나사산을 선택해 지름을 입력하세요.
 
 자세히 보기: [그룹 크기 조절: 구멍과 작은 부품 유지하기](chapter:solids-and-holes#resizing-a-group-keeping-holes-and-small-parts)
 
+### 탭 구멍이 입력한 크기보다 작게 측정되는 이유는 무엇인가요?
+
+화면에서 탭 구멍에 표시되는 너비에는 입구의 모따기가 포함되며, 모따기는 나사산 자체보다 넓습니다. 그곳에 97.5mm를 입력하면 피치가 2mm인 나사산은 약 95.3mm가 되고 피치도 조금 바뀝니다. 대신 속성 패널의 {{ui:prop.diameter}} 항목에 크기를 입력하세요. 구멍과 여기에 맞는 볼트에 모두 입력하고 {{ui:prop.pitch}} 값도 똑같이 맞추세요. 그러면 {{ui:prop.clearance}} 값이 구멍에 더해져 구멍이 넓어지며, 좁아지는 일은 없습니다. 나사산 끝과 끝 사이를 재면 모든 탭 구멍은 지름보다 좁습니다.
+
+자세히 보기: [3D 프린팅용 나사산](chapter:threads-and-mechanics#threads-for-3d-printing)
+
 ### 원기둥의 한쪽 면만 당겼는데도 계속 원형을 유지하는 이유는 무엇인가요?
 
 원기둥은 지름 값을 하나만 가지므로 {{ui:inspector.keepProportions}} 옵션이 켜져 있든 꺼져 있든 어느 핸들을 당겨도 양쪽 크기가 함께 변합니다. 타원형으로 만들려면 원기둥을 선택하고 속성에서 {{ui:inspector.makeEllipse}} 버튼을 클릭하세요. 같은 형태의 {{ui:shape.ellipse}} 도형으로 바뀌어 가로와 세로 길이를 따로 설정할 수 있습니다. 모따기, 모깎기, 벽 두께가 적용된 원기둥, 감싸거나 조각으로 잘라냈거나 그룹화된 원기둥, 또는 이미 메시로 바뀐 원기둥은 이 방식으로 바꿀 수 없으므로 처음부터 {{ui:shape.ellipse}} 도형을 사용하세요.
 
 자세히 보기: [도형 설정](chapter:shapes#the-shape-s-settings)
+
+### 마우스 휠을 돌리면 부품 크기가 바뀝니다. 어떻게 막을 수 있나요?
+
+숫자 입력란을 클릭한 뒤에는 포인터가 입력란 위에 있는 동안 마우스 휠로 숫자가 바뀌며, [[Ctrl]]을 누르면 작은 단위로 바뀝니다. 입력한 뒤 빈 곳을 클릭하면 입력란이 더 이상 반응하지 않습니다. 크기를 계속 보호하려면 부품을 선택하고 설정 상단의 방패({{ui:contextMenu.lockShape}})를 클릭하거나 [[Ctrl]]+[[Shift]]+[[L]]을 누르세요. 부품은 여전히 이동, 회전, 그룹화할 수 있지만 크기는 그대로 유지됩니다. 같은 클릭이나 단축키로 잠금을 해제합니다.
+
+자세히 보기: [선택하기](chapter:select-and-arrange#selecting)
 
 ### 그룹화가 실패하거나 결과물에 빈틈이 생기는 이유는 무엇인가요?
 
@@ -558,6 +576,12 @@ STL, OBJ, 3MF 파일은 삼각형 정보만 담고 있으며, 모서리 도구�
 
 자세히 보기: [다른 바디에서 도려내기](chapter:solids-and-holes#cutting-one-body-out-of-another)
 
+### 모든 도형과 설정의 목록이 있나요?
+
+네. [도형 카탈로그(PDF)](https://layerling.com/downloads/layerling-shapes-ko.pdf)에는 라이브러리의 모든 도형이 모든 설정과 함께 실려 있습니다. 시작값, 범위, 기능을 확인할 수 있으며 릴리스할 때마다 새로 만듭니다.
+
+자세히 보기: [모든 도형 한눈에 보기](chapter:shapes#all-shapes-at-a-glance)
+
 ### 부품에 로고를 지정한 깊이만큼 파내려면 어떻게 하나요?
 
 스케치나 가져온 SVG 같은 로고를 파낼 면 앞(예: 뚜껑 위)에 놓습니다. 두 도형이 서로 닿아 있을 필요는 없습니다. 먼저 로고를 선택하고 다음으로 부품을 선택한 뒤 {{ui:editor.tool.punch}} 도구를 클릭합니다. {{ui:punch.depthLimit}}을(를) 선택하고 {{ui:punch.depth}}를 예를 들어 1 mm로 설정한 다음 {{ui:punch.apply}} 버튼을 클릭하면 부품에 로고 모양의 바닥이 평평한 홈이 생깁니다. 로고는 제자리에 남으므로 더 이상 필요하지 않으면 삭제하거나 숨기세요. 다른 색의 조각이 홈 안에 들어가야 한다면 잘 맞도록 {{ui:punch.clearance}} 값을 설정하세요.
@@ -595,6 +619,12 @@ STL 파일에는 단위가 없고 숫자만 있습니다. layerling은 밀리미
 layerling의 3MF에는 자체 플레이트가 들어 있지 않습니다. Bambu Studio와 OrcaSlicer는 3MF의 플레이트를 프로젝트 설정과 함께만 읽는데, 그 설정이 내 프린터·필라멘트·프로세스 프로필을 바꿔 버리므로 내보내기에서는 뺍니다. 파일을 연 뒤 슬라이서에서 **Arrange**(A)를 누르세요. 베드 대부분을 차지하는 부품은 플레이트마다 하나씩 놓입니다. 또는 내보내기의 {{ui:export.plates}}에서 {{ui:export.platesEach}}을(를) 고르면 플레이트마다 3MF 하나씩 든 ZIP을 받으며, {{ui:export.saveToShared}}을(를) 사용하면 서버 폴더에 개별 파일로 저장됩니다.
 
 자세히 보기: [내보내기](chapter:files-and-saving#exporting)
+
+### 프린터 베드보다 큰 것을 디자인할 수 있나요?
+
+네. {{ui:workspace.title}}의 {{ui:workspace.workplane}}에 있는 {{ui:workspace.size}} 목록에서는 2000 × 2000 mm까지 고를 수 있고, {{ui:workspace.width}} 및 {{ui:workspace.length}} 칸에는 각각 5000 mm까지 입력할 수 있습니다. 출력하려면 먼저 시작 페이지의 디자인 메뉴에서 {{ui:dashboard.openCopy}} 항목으로 사본을 만드세요. 다음 단계에서 부품들이 서로 떨어지기 때문입니다. 사본에서는 같은 곳의 {{ui:workspace.printer}} 목록에서 사용하는 프린터를 선택하세요. 그러면 모든 빌드 플레이트가 그 베드와 같은 크기가 됩니다. 너무 큰 부품은 선택한 다음 {{ui:editor.tool.split}} 도구의 {{ui:split.modeFit}} 모드로 나누세요. 그런 다음 아무것도 선택하지 않은 상태에서 {{ui:editor.tool.buildPlates}} 버튼을 클릭하고 막대에서 {{ui:plates.arrange}} 버튼을 클릭하세요. 플레이트에 들어가지 않는 것은 제자리에 남고, 공중에 떠 있는 부품은 선택한 뒤 [[D]] 키를 누르면 내려놓습니다.
+
+자세히 보기: [빌드 플레이트](chapter:view-and-workplane#build-plates)
 
 ### 색상을 슬라이서로 어떻게 가져가나요?
 
@@ -651,7 +681,7 @@ layerling에는 움직임, 관절, 유동 시뮬레이션이 없지만, 부품�
 
 ### 뚜껑 경첩과 걸쇠는 어떤 것을 고르는 게 좋나요?
 
-{{ui:lid.hingeStyle}} 경첩 중 {{ui:lid.hingeStyle.outside}}는 가장 넓게 열리고 핀 없는 {{ui:lid.hingeSnap}} 클립과 분할 뚜껑을 지원하며, {{ui:lid.hingeStyle.flush}}는 벽 안으로 숨겨져 약 140°까지 열리고, {{ui:lid.hingeStyle.pivot}}은 매립 뚜껑이 측면 핀으로 약 95° 회전합니다. {{ui:lid.latchStyle}} 걸쇠 중 {{ui:lid.latchStyle.draw}}가 가장 강하게 당겨 주어 {{ui:lid.gasket}}에 적합하고, {{ui:lid.latchStyle.snap}}은 별도 부품 없이 뚜껑에 바로 출력되며, 클립 걸쇠도 {{ui:lid.latchInPlace}}로 일체 출력할 수 있습니다. PLA로 출력해 자주 여닫는다면 플라스틱이 휘지 않는 {{ui:lid.latchStyle.turn}}, {{ui:lid.latchStyle.bolt}}, {{ui:lid.latchStyle.slider}}, {{ui:lid.latchStyle.hook}}을 선택하세요.
+{{ui:lid.hingeStyle}} 경첩 중 {{ui:lid.hingeStyle.outside}}는 가장 넓게 열리고 핀 없는 {{ui:lid.hingeSnap}} 클립과 분할 뚜껑을 지원하며, {{ui:lid.hingeStyle.flush}}는 벽 안으로 숨겨져 약 140°까지 열리고, {{ui:lid.hingeStyle.pivot}}은 매립 뚜껑이 측면 핀으로 약 95° 회전합니다. 작은 상자에서는 {{ui:lid.hingeDots}}로 부러질 수 있는 핀을 없앨 수 있습니다. 돌기 두 개가 뚜껑에 딸깍 끼워집니다. {{ui:lid.latchStyle}} 걸쇠 중 {{ui:lid.latchStyle.draw}}가 가장 강하게 당겨 주어 {{ui:lid.gasket}}에 적합하고, {{ui:lid.latchStyle.snap}}은 별도 부품 없이 뚜껑에 바로 출력되며, 클립 걸쇠도 {{ui:lid.latchInPlace}}로 일체 출력할 수 있습니다. PLA로 출력해 자주 여닫는다면 플라스틱이 휘지 않는 {{ui:lid.latchStyle.turn}}, {{ui:lid.latchStyle.bolt}}, {{ui:lid.latchStyle.slider}}, {{ui:lid.latchStyle.hook}}을 선택하세요.
 
 자세히 보기: [열린 바디에 뚜껑 만들기](chapter:edges-and-hollowing#a-lid-for-an-open-body)
 

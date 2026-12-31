@@ -4,8 +4,8 @@ import type { ClearanceBox } from "@/lib/clearanceCheck";
 
 /**
  * What the print check shows in the view: its thin walls painted red over the bodies, for as long as its result is
- * fresh, and the place the camera goes to when a line's Show is clicked. `request` counts those clicks: each one brings
- * the camera there, also when the same line is clicked again.
+ * fresh and their line does not hide them, and the place the camera goes to when a line's Show is clicked. `request`
+ * counts those clicks: each one brings the camera there, also when the same line is shown again.
  */
 export type PrintCheckView = {
   /** The thin places as triangles in the scene's frame (nine numbers each), or null for none. */

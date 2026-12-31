@@ -1,3 +1,4 @@
+import { loadedAlongside } from "@/lib/loadAlongside";
 import { PROGRAM_FILE_MISSING_EVENT } from "@/lib/newVersionWatch";
 import { isProgramLoadError } from "@/lib/programLoadError";
 
@@ -96,7 +97,7 @@ async function replaceFile(path: string): Promise<boolean> {
  * Loads a part of the program, and asks once more when that fails. A damaged file is replaced first; an error names only
  * one, and the editor alone consists of some fifty, so it goes on for as long as each try names another one.
  */
-export async function loadRepairing<T>(load: () => Promise<T>): Promise<T> {
+export async function loadFileRepairing<T>(load: () => Promise<T>): Promise<T> {
   const replaced = new Set<string>();
   let askedAgain = false;
   for (;;) {
@@ -112,6 +113,16 @@ export async function loadRepairing<T>(load: () => Promise<T>): Promise<T> {
       askedAgain = true;
     }
   }
+}
+
+/**
+ * Loads a part of the program as loadFileRepairing does, together with what all of them need, asked for at the same
+ * time. `dataOnly` for a file that shows no text of the interface, as the start page loads one or two by itself.
+ */
+export async function loadRepairing<T>(load: () => Promise<T>, { dataOnly = false }: { dataOnly?: boolean } = {}): Promise<T> {
+  const also = dataOnly ? undefined : loadedAlongside();
+  if (!also) return loadFileRepairing(load);
+  return (await Promise.all([loadFileRepairing(load), also]))[0];
 }
 
 /** Tells the open page that a program file could not be loaded, so it can check for a newer version at once. */

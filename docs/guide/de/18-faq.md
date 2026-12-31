@@ -96,7 +96,7 @@ Mehr dazu: [Als App installieren](chapter:offline-and-install#als-app-installier
 
 ### Läuft layerling ohne Internet?
 
-Ja, nach dem ersten Besuch startet es ohne Netz, am besten als App installiert – sobald die Offline-Kopie im Hintergrund gespeichert ist, liegt auch der CAD-Kern auf dem Rechner. Erst bei Bedarf geholt werden nur die japanischen und chinesischen Zeichensätze und die Bilder der Anleitung.
+Ja, nach dem ersten Besuch startet es ohne Netz, am besten als App installiert – sobald die Offline-Kopie im Hintergrund gespeichert ist, liegt auch der CAD-Kern auf dem Rechner. Erst bei Bedarf geholt werden nur die japanischen und chinesischen Zeichensätze und die Bilder der Anleitung. Von den Sprachen der Oberfläche enthält die Offline-Kopie Englisch und die, die du hier benutzt; wähle eine andere einmal, solange du verbunden bist, dann geht auch sie ohne Netz.
 
 Mehr dazu: [Als App installieren](chapter:offline-and-install#als-app-installieren)
 
@@ -390,17 +390,35 @@ Eine Gruppe, deren Größe geändert wird, streckt alles in ihr, als wäre es au
 
 Mehr dazu: [Größe ändern: Aussparungen und kleine Teile behalten](chapter:solids-and-holes#groesse-aendern-aussparungen-und-kleine-teile-behalten)
 
+### Warum wird mein Schwalbenschwanz größer, wenn ich ihn zur Aussparung mache?
+
+Damit das Gegenstück hineinpasst: Als Aussparung wird ein {{ui:shape.dovetail}} auf jeder Seite um {{ui:prop.dovetailClearance}} größer, anfangs 0,2 mm. Die angezeigte Breite und Länge bleiben die des Körpers. Beim {{ui:shape.profileBar}} ist es genauso. Brauchst du nur ein Trapez, stelle {{ui:prop.dovetailClearance}} auf 0, dann ist die Aussparung genau so groß wie der Körper. Steckt das Teil in einer Gruppe, öffne sie mit {{ui:group.edit}} und wähle es dort aus.
+
+Mehr dazu: [Schwalbenschwanz](chapter:threads-and-mechanics#schwalbenschwanz)
+
 ### Warum bleibt mein Gewinde gleich groß, wenn ich eine Gruppe größer mache?
 
 Ein Gewinde in einer Platte oder ohne runde Wand darum herum behält seine Größe, damit die Schraube weiter passt. Ein Gewinde an der Wand eines runden Körpers, etwa einer Dose oder eines Deckels, wächst im Durchmesser mit, wenn du die Gruppe quer zur Achse gleichmäßig vergrößerst. Die Steigung bleibt gleich. Ändere beide Hälften (Dose und Deckel) gleichermaßen, damit sie weiter zusammenpassen. Wenn du den Durchmesser selbst festlegen willst, öffne die Gruppe oder hebe die Gruppierung auf, wähle das Gewinde und tippe den Durchmesser ein.
 
 Mehr dazu: [Größe ändern: Aussparungen und kleine Teile behalten](chapter:solids-and-holes#groesse-aendern-aussparungen-und-kleine-teile-behalten)
 
+### Warum misst mein Gewindeloch weniger, als ich eingetippt habe?
+
+Die Breite, die im Bild an einem Gewindeloch steht, zählt die Fase an der Mündung mit, und die ist weiter als das Gewinde selbst. Tippst du dort 97,5 mm ein, wird ein Gewinde mit 2 mm Steigung etwa 95,3 mm weit, und auch die Steigung ändert sich ein wenig. Tippe das Maß stattdessen in den Eigenschaften bei {{ui:prop.diameter}} ein, beim Loch und beim passenden Bolzen, und gib beiden denselben Wert bei {{ui:prop.pitch}}. {{ui:prop.clearance}} kommt beim Loch dann noch dazu und macht es weiter, nie enger. Über die Gewindespitzen gemessen ist jedes Gewindeloch enger als sein Durchmesser.
+
+Mehr dazu: [Gewinde für den 3D-Druck](chapter:threads-and-mechanics#gewinde-fuer-den-3d-druck)
+
 ### Warum bleibt mein Zylinder rund, wenn ich an einer Seite ziehe?
 
 Ein Zylinder hat nur einen Durchmesser, darum ändert jeder Griff beide Seiten zugleich, ob {{ui:inspector.keepProportions}} an ist oder nicht. Für ein Oval wähle den Zylinder und klicke in seinen Eigenschaften auf {{ui:inspector.makeEllipse}}: Er wird zur {{ui:shape.ellipse}}, derselbe Körper, deren Länge und Breite du dann einzeln einstellst. Ein Zylinder mit Fase, Verrundung oder Wand, ein gewickelter, angeschnittener oder gruppierter oder einer, der schon zu einem Netz geworden ist, lässt sich so nicht umwandeln; nimm dafür gleich die {{ui:shape.ellipse}}.
 
 Mehr dazu: [Die Einstellungen der Form](chapter:shapes#die-einstellungen-der-form)
+
+### Beim Drehen am Mausrad ändert sich die Größe meines Teils. Wie verhindere ich das?
+
+Hast du in ein Zahlenfeld geklickt, ändert das Mausrad die Zahl, solange der Mauszeiger über dem Feld steht, mit [[Strg]] in kleinen Schritten. Klicke nach dem Eintippen auf eine leere Stelle, dann reagiert das Feld nicht mehr. Soll die Größe dauerhaft geschützt sein, wähle das Teil aus und klicke auf den Schild oben in den Einstellungen ({{ui:contextMenu.lockShape}}) oder drücke [[Strg]]+[[Umschalt]]+[[L]]: Das Teil lässt sich weiter verschieben, drehen und gruppieren, behält aber seine Größe. Derselbe Klick oder dieselbe Taste entsperrt es wieder.
+
+Mehr dazu: [Auswählen](chapter:select-and-arrange#auswaehlen)
 
 ### Warum klappt das Gruppieren nicht, oder warum hat das Ergebnis Lücken?
 
@@ -558,6 +576,12 @@ Setze den Text so, dass er so tief in das Teil reicht, wie er eingelassen sein s
 
 Mehr dazu: [Körper ausschneiden](chapter:solids-and-holes#koerper-ausschneiden)
 
+### Gibt es eine Liste aller Formen mit ihren Einstellungen?
+
+Ja. Der [Formenkatalog (PDF)](https://layerling.com/downloads/layerling-shapes-de.pdf) führt jede Form der Bibliothek mit allen Einstellungen auf: womit sie beginnt, wie weit sie reicht und was sie bewirkt. Er wird bei jedem Release neu erzeugt.
+
+Mehr dazu: [Alle Formen auf einen Blick](chapter:shapes#alle-formen-auf-einen-blick)
+
 ### Wie lasse ich ein Logo bis zu einer bestimmten Tiefe in ein Teil ein?
 
 Setze das Logo, etwa eine Skizze oder eine importierte SVG, vor die Fläche, in die es soll, zum Beispiel über einen Deckel; berühren müssen sich die beiden nicht. Wähle zuerst das Logo, dann das Teil und klicke auf {{ui:editor.tool.punch}}. Wähle {{ui:punch.depthLimit}}, stelle {{ui:punch.depth}} ein, zum Beispiel 1 mm, und klicke auf {{ui:punch.apply}}: Das Teil bekommt eine Tasche mit ebenem Boden in Form des Logos. Das Logo bleibt, wo es ist; lösche es oder blende es aus, wenn du es nicht mehr brauchst. Soll ein Stück in einer zweiten Farbe in der Tasche liegen, stelle ein {{ui:punch.clearance}} ein, damit es hineinpasst.
@@ -595,6 +619,12 @@ Mehr dazu: [Exportieren](chapter:files-and-saving#exportieren)
 Das 3MF von layerling enthält keine eigenen Platten: Bambu Studio und OrcaSlicer lesen die Platten aus einem 3MF nur zusammen mit dessen Projekteinstellungen, und die würden deine eigenen Drucker-, Filament- und Prozessprofile ersetzen, deshalb lässt der Export sie weg. Drücke nach dem Öffnen im Slicer **Anordnen** (Arrange, A): Teile, die den größten Teil des Druckbetts brauchen, kommen je eines auf eine Platte. Oder wähle im Export unter {{ui:export.plates}} {{ui:export.platesEach}}: Du bekommst eine ZIP-Datei mit einem 3MF je Platte, mit {{ui:export.saveToShared}} die einzelnen Dateien im Serverordner.
 
 Mehr dazu: [Exportieren](chapter:files-and-saving#exportieren)
+
+### Kann ich etwas entwerfen, das größer ist als mein Druckbett?
+
+Ja: In {{ui:workspace.title}} unter {{ui:workspace.workplane}} geht die Liste {{ui:workspace.size}} bis 2000 × 2000 mm, und bei {{ui:workspace.width}} und {{ui:workspace.length}} kannst du je bis zu 5000 mm eingeben. Zum Drucken legst du zuerst mit {{ui:dashboard.openCopy}} im Menü des Entwurfs auf der Startseite eine Kopie an, denn die nächsten Schritte rücken die Teile auseinander. In der Kopie wählst du an derselben Stelle unter {{ui:workspace.printer}} deinen Drucker: Jede Druckplatte ist dann so groß wie sein Druckbett. Ein Teil, das dafür zu groß ist, wählst du aus und zerlegst es mit {{ui:split.modeFit}} in {{ui:editor.tool.split}}. Klicke dann, ohne etwas auszuwählen, auf {{ui:editor.tool.buildPlates}} und in der Leiste auf {{ui:plates.arrange}}; was auf keine Platte passt, bleibt stehen, und [[D]] setzt ausgewählte Teile ab, die in der Luft hängen.
+
+Mehr dazu: [Druckplatten](chapter:view-and-workplane#druckplatten)
 
 ### Wie kommen meine Farben in den Slicer?
 
@@ -651,7 +681,7 @@ Mehr dazu: [Ein Deckel für einen offenen Körper](chapter:edges-and-hollowing#e
 
 ### Deckelscharniere und -verschlüsse: Welchen nehme ich?
 
-Bei den Scharnieren unter {{ui:lid.hingeStyle}} öffnet {{ui:lid.hingeStyle.outside}} am weitesten und unterstützt das stiftlose {{ui:lid.hingeSnap}} sowie geteilte Deckel, {{ui:lid.hingeStyle.flush}} versenkt die Gelenke bündig in der Wand (öffnet bis etwa 140°) und {{ui:lid.hingeStyle.pivot}} lässt einen eingelegten Deckel auf seitlichen Stiften drehen (etwa 95°). Bei den Verschlüssen unter {{ui:lid.latchStyle}} ziehen {{ui:lid.latchStyle.draw}} am kräftigsten zu (am besten mit {{ui:lid.gasket}}), {{ui:lid.latchStyle.snap}} drucken ohne lose Teile direkt am Deckel, und Clip-Verschlüsse lassen sich mit {{ui:lid.latchInPlace}} ebenfalls am Stück drucken. Druckst du in PLA und öffnest die Box oft, wähle {{ui:lid.latchStyle.turn}}, {{ui:lid.latchStyle.bolt}}, {{ui:lid.latchStyle.slider}} oder {{ui:lid.latchStyle.hook}} – dort biegt sich kein Kunststoff.
+Bei den Scharnieren unter {{ui:lid.hingeStyle}} öffnet {{ui:lid.hingeStyle.outside}} am weitesten und unterstützt das stiftlose {{ui:lid.hingeSnap}} sowie geteilte Deckel, {{ui:lid.hingeStyle.flush}} versenkt die Gelenke bündig in der Wand (öffnet bis etwa 140°) und {{ui:lid.hingeStyle.pivot}} lässt einen eingelegten Deckel auf seitlichen Stiften drehen (etwa 95°). Bei einer kleinen Box kommt {{ui:lid.hingeDots}} ohne einen Stift aus, der brechen könnte: Zwei Noppen rasten in den Deckel ein. Bei den Verschlüssen unter {{ui:lid.latchStyle}} ziehen {{ui:lid.latchStyle.draw}} am kräftigsten zu (am besten mit {{ui:lid.gasket}}), {{ui:lid.latchStyle.snap}} drucken ohne lose Teile direkt am Deckel, und Clip-Verschlüsse lassen sich mit {{ui:lid.latchInPlace}} ebenfalls am Stück drucken. Druckst du in PLA und öffnest die Box oft, wähle {{ui:lid.latchStyle.turn}}, {{ui:lid.latchStyle.bolt}}, {{ui:lid.latchStyle.slider}} oder {{ui:lid.latchStyle.hook}} – dort biegt sich kein Kunststoff.
 
 Mehr dazu: [Ein Deckel für einen offenen Körper](chapter:edges-and-hollowing#ein-deckel-fuer-einen-offenen-koerper)
 

@@ -11,7 +11,7 @@ import { freeManifold, loadedManifoldRuntime, noteManifoldFault, wasManifoldFaul
 import { isKernelMemoryFault, kernelFaultError } from "@/lib/kernelFault";
 import type { CadModifierProfilePart } from "@/lib/cadModifierTypes";
 import { preservesEdgeTreatmentSize, shapeDepth, shapeHasShapeDeform, shapeWidth } from "@/lib/workplaneShapes";
-import { cadBrepTransformForShape, cadModifierPrimitiveForAnalyticShape } from "@/lib/cadBakeMetadata";
+import { cadBrepTransformForShape } from "@/lib/cadBakeMetadata";
 import { torusSolid } from "@/lib/cadTorus";
 import { boxFrameSolid } from "@/lib/cadBoxFrame";
 import { shapeBoxFrame } from "@/lib/boxFrame";
@@ -28,12 +28,12 @@ import { enclosurePartSolid } from "@/lib/enclosureSolid";
 import { profileExtrusionSolid } from "@/lib/cadProfileSolid";
 import { applyCadTransform } from "@/lib/cadModifierRuntime";
 import { hingeWorldParts } from "@/lib/hingeParts";
-import { expandBundles, exportBundleScopeOf, groupOpensAsDrawn, meshMeasures, openedPartDeviation, restoreGroupedChildren, splitBoreTube, stretchIsEven } from "@/lib/editorBooleans";
+import { expandBundles, exportBundleDeformSourceOf, exportBundleOriginOf, exportBundleScopeOf, groupOpensAsDrawn, keptWholeForItsDeform, meshMeasures, openedPartDeviation, restoreGroupedChildren, splitBoreTube, stretchIsEven, type ExportBundleTransform } from "@/lib/editorBooleans";
 import { exportColorKey } from "@/lib/exportColors";
 import { groupShowsPartColors, multicolorIsFromPaint } from "@/lib/groupColors";
 import { groupIsResized, localGroupBounds, meshForShape } from "@/lib/editorMeshCore";
 import { groupedContentScale } from "@/lib/groupScale";
-import { shapeDrillPointAngle, shapeDrillPointLength } from "@/lib/drillPoint";
+import { shapeDrillPointLength } from "@/lib/drillPoint";
 import {
   classifyStepSource as classifyStepSourceBase,
   EXACT_KINDS,
@@ -325,7 +325,7 @@ function throwIfKernelBroken(error: unknown) {
   throw error;
 }
 
-/** The same for brepjs's importSTEP and clone, which catch the kernel's error and give it back in the result. */
+/** The same for brepjs calls (importSTEP, clone, cutAll, fuseAll, simplify) that catch the kernel's error and return it in the result. */
 function orThrowBroken<T extends { ok: boolean; error?: unknown }>(result: T): T {
   const fault = result.ok ? null : kernelFaultError(result.error);
   if (fault) throwIfKernelBroken(fault);
@@ -421,6 +421,8 @@ export type ExactExportBudget = {
   energyChainCache?: Map<string, CachedEnergyChainSolid | { skip: string }>;
   /** Memoizes openedPartDiffers per (group, part) within one export. */
   differsCache?: WeakMap<WorkplaneShape, WeakMap<WorkplaneShape, boolean>>;
+  /** Deformed bundles already reported as skipped during this export (deduplicates parts of one bundle without merging distinct bundles that share a name). */
+  reportedDeformSources?: WeakSet<WorkplaneShape>;
   /** How the cut group being built takes the stretch of what it holds (buildOpenableGroupScope); unset outside of one. */
   stretching?: { whole: boolean; parts: number; /** Cut the holes one after another. */ oneByOne: boolean; /** Some cut was too large to be measured. */ unmeasured: boolean; /** What went into the cut with a face that is not flat. */ round: RoundPart[] };
 };
@@ -1120,8 +1122,33 @@ export function skipCodeFor(shape: WorkplaneShape, reason: string): SkipCode {
   return "noExact";
 }
 
+function deformedBundleSkip(shape: WorkplaneShape, reason: string): { source: WorkplaneShape; entry: SkippedShape } | null {
+  const deformSource = exportBundleDeformSourceOf(shape);
+  if (!deformSource) return null;
+  if (!shape.hole && (reason.startsWith(FREEFORM_REASON) || reason.startsWith(MESH_NOT_EXACT_REASON))) {
+    const code: SkipCode = Math.abs(deformSource.extrudeTwist ?? 0) > 1e-9 ? "twist" : "deform";
+    return { source: deformSource, entry: { name: deformSource.name, kind: deformSource.kind, reason, code } };
+  }
+  if (shape.hole && deformSource.hole && (reason.startsWith(`hole ${FREEFORM_REASON}`) || reason.startsWith(`hole ${MESH_NOT_EXACT_REASON}`))) {
+    return { source: deformSource, entry: { name: deformSource.name, kind: deformSource.kind, reason, code: "hole" } };
+  }
+  return null;
+}
+
 function describe(shape: WorkplaneShape, reason: string): SkippedShape {
-  return { name: shape.name, kind: shape.kind, reason, code: skipCodeFor(shape, reason) };
+  return deformedBundleSkip(shape, reason)?.entry ?? { name: shape.name, kind: shape.kind, reason, code: skipCodeFor(shape, reason) };
+}
+
+function pushSkipped(skipped: SkippedShape[], shape: WorkplaneShape, reason: string, budget: ExactExportBudget): void {
+  const fromDeform = deformedBundleSkip(shape, reason);
+  if (fromDeform) {
+    const reported = (budget.reportedDeformSources ??= new WeakSet());
+    if (reported.has(fromDeform.source)) return;
+    reported.add(fromDeform.source);
+    skipped.push(fromDeform.entry);
+    return;
+  }
+  skipped.push(describe(shape, reason));
 }
 
 /** One entry for a text that is in the file without some of its letters. */
@@ -1267,6 +1294,8 @@ function withBundlesOpened(shapes: WorkplaneShape[]): { shape: WorkplaneShape; b
   // it was cut away in the STEP as in the STL).
   const scopes = new Map<string, number>();
   return shapes.flatMap((shape) => {
+    const origin = shape.groupOperation !== "bundle" ? exportBundleOriginOf(shape) : undefined;
+    if (origin) partOrigins.set(shape, origin);
     const scope = exportBundleScopeOf(shape);
     if (scope !== undefined && shape.groupOperation !== "bundle") {
       let bundle = scopes.get(scope);
@@ -1281,9 +1310,13 @@ function withBundlesOpened(shapes: WorkplaneShape[]): { shape: WorkplaneShape; b
       && !shape.cadBrep
       && !shape.importedMesh?.brepStep
       && !shape.edgeTreatments?.length
-      && !shapeHasShapeDeform(shape);
+      && !keptWholeForItsDeform(shape);
     if (!opens) return [{ shape }];
-    const parts = expandBundles([shape]);
+    const parts = expandBundles([shape], undefined, { keepExact: true });
+    parts.forEach((part) => {
+      const origin = exportBundleOriginOf(part);
+      if (origin) partOrigins.set(part, origin);
+    });
     // A tube whose bore cuts as a hole holds a hole too, as bundleParts takes it apart in the editor (#892).
     const holds = (part: WorkplaneShape) => part.hole || splitBoreTube(part).length > 1;
     if (shape.hole || !parts.some(holds) || !parts.some((part) => !part.hole)) return parts.map((part) => ({ shape: part, fromBundle: true }));
@@ -1393,7 +1426,7 @@ function transformGroupSolid(brep: Brep, solid: BrepSolid, group: WorkplaneShape
  * Where a part opened out of a resized group comes from: the part at its own size, its group and the group's stretch.
  * `tube`: for the bore of a tube, the tube, which it is stretched with.
  */
-type PartOrigin = { part: WorkplaneShape; group: WorkplaneShape; stretch: readonly [number, number, number]; tube?: PartOrigin };
+type PartOrigin = { part: WorkplaneShape; group: WorkplaneShape; stretch: readonly [number, number, number]; outer?: readonly ExportBundleTransform[]; tube?: PartOrigin };
 const partOrigins = new WeakMap<WorkplaneShape, PartOrigin>();
 /** Groups the editor opened when it cut the group they are in: their parts are drawn at the size opening gave them. */
 const openedByTheCut = new WeakSet<WorkplaneShape>();
@@ -1466,14 +1499,21 @@ async function buildBodyAsDrawn(brep: Brep, shape: WorkplaneShape, source: StepS
     // At its own size, where its mesh is that of the same body, and an even face still is one.
     if (own && !("skip" in own)) noteRoundPart(budget, origin.part, own.solid);
     stretchRoundParts(budget, noted, origin.stretch);
-    const solid = own && !("skip" in own) ? transformGroupSolid(brep, own.solid, origin.group, origin.stretch) : null;
+    let solid = own && !("skip" in own) ? transformGroupSolid(brep, own.solid, origin.group, origin.stretch) : null;
+    if (solid && origin.outer?.length) {
+      for (const step of origin.outer) {
+        if (!solid) break;
+        stretchRoundParts(budget, noted, step.stretch);
+        solid = transformGroupSolid(brep, solid, step.group, step.stretch);
+      }
+    }
     if (budget.stretching) {
       if (solid) budget.stretching.parts += 1;
       else budget.stretching.round.length = noted;
     }
     return solid && { solid, ...(own && "missing" in own && own.missing ? { missing: own.missing } : {}) };
   };
-  const differs = origin !== undefined && openedPartDiffers(origin.tube ?? origin, budget.differsCache);
+  const differs = origin !== undefined && (Boolean(origin.outer?.length) || openedPartDiffers(origin.tube ?? origin, budget.differsCache));
   if (differs) {
     const sourced = await stretchedBody();
     if (sourced) return { sourced, stretched: true };
@@ -1901,7 +1941,7 @@ async function collectHoles(brep: Brep, shapes: WorkplaneShape[], skipped: Skipp
     const { sourced, stretched } = await buildBodyAsDrawn(brep, shape, source, budget);
     const built = sourced ?? (shape.importedMesh && !shape.importedMesh.brepStep ? buildMeshMadeExact(brep, shape, budget) : null);
     if (!built || "skip" in built) {
-      skipped.push(describe(shape, `hole ${built?.skip ?? unsupportedReason()}; cut omitted`));
+      pushSkipped(skipped, shape, `hole ${built?.skip ?? unsupportedReason()}; cut omitted`, budget);
       continue;
     }
     skipped.push(...describeMissing(shape, built));
@@ -1968,7 +2008,7 @@ async function buildScope(brep: Brep, shapes: WorkplaneShape[], skipped: Skipped
       continue;
     }
     if ("skip" in built) {
-      skipped.push(describe(shape, built.skip));
+      pushSkipped(skipped, shape, built.skip, budget);
       continue;
     }
     skipped.push(...describeMissing(shape, built));
@@ -2083,7 +2123,7 @@ async function buildScope(brep: Brep, shapes: WorkplaneShape[], skipped: Skipped
 /** The body less the cutters, or null where the kernel cannot: it may say so, or throw (like fuseBodies). */
 function cutBodies(brep: Brep, body: BrepSolid, cutters: BrepSolid[]): BrepSolid | null {
   try {
-    const cut = brep.cutAll(body, cutters);
+    const cut = orThrowBroken(brep.cutAll(body, cutters));
     return cut.ok ? cut.value as BrepSolid : null;
   } catch (error) {
     throwIfKernelBroken(error);
@@ -2373,7 +2413,7 @@ function checkedCut(brep: Brep, body: BrepSolid, cutters: readonly BrepSolid[]):
 /** The bodies joined, or null where the kernel cannot: it may say so, or throw (issue #2792, where that lost the file). */
 function fuseBodies(brep: Brep, bodies: BrepSolid[]): BrepSolid | null {
   try {
-    const fused = brep.fuseAll(bodies as Parameters<Brep["fuseAll"]>[0]);
+    const fused = orThrowBroken(brep.fuseAll(bodies as Parameters<Brep["fuseAll"]>[0]));
     return fused.ok ? fused.value as BrepSolid : null;
   } catch (error) {
     throwIfKernelBroken(error);

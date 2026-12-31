@@ -1,3 +1,6 @@
+import { HOUSE_ROOF_DEFAULTS, HOUSE_ROOF_LIMITS, HOUSE_ROOF_TYPES, type HouseRoofNumberKey, type HouseRoofSettings, type HouseRoofType } from "@/lib/houseRoofLimits";
+export { HOUSE_ROOF_TYPES, HOUSE_ROOF_DEFAULTS, HOUSE_ROOF_KEYS, HOUSE_ROOF_LIMITS, type HouseRoofType, type HouseRoofSettings, type HouseRoofNumberKey } from "@/lib/houseRoofLimits";
+
 /**
  * The house roof (Discussion #2924): a roof for a model house in one of the common types, from its pitch, its overhang
  * and the house it sits on.
@@ -11,40 +14,9 @@
  * (houseRoofFittedPitches, written back by canonicalizeShape), so the panel, the file and MCP always say what is there.
  */
 
-export type HouseRoofType = "gable" | "hip" | "halfHip" | "gambrel" | "mansard" | "shed";
-export const HOUSE_ROOF_TYPES: readonly HouseRoofType[] = ["gable", "hip", "halfHip", "gambrel", "mansard", "shed"];
-
-/** A house of 80 x 56 mm, about 7 x 4.9 m in H0, under a hip roof that reaches 4 mm over its walls. */
-export const HOUSE_ROOF_DEFAULTS = {
-  houseRoofType: "hip" as HouseRoofType,
-  houseRoofPitch: 40,
-  /** Gambrel and mansard: the pitch of the steep lower part. */
-  houseRoofLowerPitch: 70,
-  /** Gambrel and mansard: how far in the steep part reaches, in percent of the way from the eaves to the ridge. */
-  houseRoofBreak: 25,
-  /** Half-hip: how much of the gable the small end slope takes, in percent of the roof's height from the top. */
-  houseRoofHip: 40,
-  houseRoofOverhang: 4,
-  /** The upright edge at the eaves: without one the roof would run out to a knife edge there. */
-  houseRoofEdge: 1,
-};
 export const HOUSE_ROOF_DEFAULT_WIDTH = 88;
 export const HOUSE_ROOF_DEFAULT_DEPTH = 64;
-
-export type HouseRoofSettings = typeof HOUSE_ROOF_DEFAULTS;
 export type HouseRoofFields = Partial<HouseRoofSettings>;
-export type HouseRoofNumberKey = Exclude<keyof HouseRoofSettings, "houseRoofType">;
-export const HOUSE_ROOF_KEYS = Object.keys(HOUSE_ROOF_DEFAULTS) as (keyof HouseRoofSettings)[];
-
-/** What each number may be asked for. A roof stretched by its handles can end up at a pitch beyond these. */
-export const HOUSE_ROOF_LIMITS: Record<HouseRoofNumberKey, { min: number; max: number }> = {
-  houseRoofPitch: { min: 1, max: 80 },
-  houseRoofLowerPitch: { min: 1, max: 85 },
-  houseRoofBreak: { min: 5, max: 90 },
-  houseRoofHip: { min: 5, max: 95 },
-  houseRoofOverhang: { min: 0, max: 200 },
-  houseRoofEdge: { min: 0, max: 100 },
-};
 
 /** The smallest house a roof is made for: an overhang made smaller never takes the whole roof away. */
 export const HOUSE_ROOF_MIN_HOUSE = 1;
