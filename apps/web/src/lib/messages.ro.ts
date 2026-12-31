@@ -8727,6 +8727,8 @@ export const MESSAGES_RO: Partial<Record<MessageKey | PluralMessageKey, string>>
   "status.bedOverhangMany.few": "{count} corpuri nu încap în volumul de printare al {printer}",
   "status.bedOverhangDismiss": "Ascunde avertismentul pentru aceste corpuri (un corp care iese mai târziu din volumul de printare avertizează din nou)",
   "status.bedOverhangMove": "Adu pe placă",
+  "status.bedOverhangOff": "Nu mai avertiza",
+  "status.bedOverhangOffDone": "Avertismentul este dezactivat pentru acest proiect și pentru cele noi. Îl poți reactiva în setări, la {page}.",
   "bed.side.left": "{mm} la stânga",
   "bed.side.right": "{mm} la dreapta",
   "bed.side.back": "{mm} în spate",

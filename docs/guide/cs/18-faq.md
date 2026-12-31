@@ -687,7 +687,7 @@ Více: [Víko pro otevřené těleso](chapter:edges-and-hollowing#viko-pro-otevr
 
 ### Proč layerling hlásí, že se díl nevejde do tiskárny?
 
-Díl přesahuje okraj podložky nebo je vyšší, než dokáže zvolená tiskárna vytisknout. Je to jen upozornění a lze ho zavřít. Vyberte v nastavení svou tiskárnu, nebo příliš velký díl rozřízněte pomocí {{ui:editor.tool.split}}.
+Díl přesahuje okraj podložky nebo je vyšší, než dokáže zvolená tiskárna vytisknout. Je to jen upozornění a lze ho zavřít. Vyberte v nastavení svou tiskárnu, nebo příliš velký díl rozřízněte pomocí {{ui:editor.tool.split}}. Pokud zprávu nechcete, klikněte v ní na {{ui:status.bedOverhangOff}}.
 
 Více: [Když se díl nevejde](chapter:printing#kdyz-se-dil-nevejde)
 

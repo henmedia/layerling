@@ -7165,6 +7165,8 @@ export const MESSAGES_SL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "status.bedOverhangMany.one": "{count} telo ne ustreza tiskalnemu prostoru tiskalnika {printer}",
   "status.bedOverhangDismiss": "Skrij opozorilo za ta telesa (telo, ki pozneje seže čez tiskalni prostor, znova opozori)",
   "status.bedOverhangMove": "Premakni na ploščo",
+  "status.bedOverhangOff": "Ne opozarjaj več",
+  "status.bedOverhangOffDone": "Opozorilo je izklopljeno za ta in nove načrte. Znova ga vklopiš v nastavitvah pod {page}.",
   "bed.side.left": "{mm} levo",
   "bed.side.right": "{mm} desno",
   "bed.side.back": "{mm} zadaj",

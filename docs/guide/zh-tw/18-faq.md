@@ -687,7 +687,7 @@ layerling 不模擬運動、關節或流動，但您可以逐一位置檢查零�
 
 ### 為什麼 layerling 說某個零件放不進印表機？
 
-該零件超出列印板邊緣，或高度超過你所選印表機能列印的高度。這只是提示，可以關閉。請在設定中選擇你的印表機，或用 {{ui:editor.tool.split}} 切開過大的零件。
+該零件超出列印板邊緣，或高度超過你所選印表機能列印的高度。這只是提示，可以關閉。請在設定中選擇你的印表機，或用 {{ui:editor.tool.split}} 切開過大的零件。如果不想看到該提示，請點擊其中的 {{ui:status.bedOverhangOff}}。
 
 更多：[零件放不下時](chapter:printing#when-something-does-not-fit)
 

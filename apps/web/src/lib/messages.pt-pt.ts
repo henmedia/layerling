@@ -8505,6 +8505,8 @@ export const MESSAGES_PT_PT: Partial<Record<MessageKey, string>> = {
   "status.bedOverhangMany": "{count} sólidos ultrapassam o volume de impressão da {printer}",
   "status.bedOverhangDismiss": "Ocultar o aviso para estes sólidos (um sólido que ultrapasse o volume de impressão mais tarde volta a gerar um aviso)",
   "status.bedOverhangMove": "Trazer para a base",
+  "status.bedOverhangOff": "Não avisar mais",
+  "status.bedOverhangOffDone": "Aviso desativado para este projeto e para os novos. Pode voltar a ativá-lo nas definições em {page}.",
   "bed.side.left": "{mm} à esquerda",
   "bed.side.right": "{mm} à direita",
   "bed.side.back": "{mm} atrás",

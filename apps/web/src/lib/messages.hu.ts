@@ -8511,6 +8511,8 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "status.bedOverhangMany": "{count} test nem fér el a nyomtatási térben ({printer})",
   "status.bedOverhangDismiss": "Figyelmeztetés elrejtése ezeknél a testeknél (egy később kilógó test újra jelez)",
   "status.bedOverhangMove": "Vissza a tárgyasztalra",
+  "status.bedOverhangOff": "Ne figyelmeztessen többé",
+  "status.bedOverhangOffDone": "A figyelmeztetés ennél és az új terveknél kikapcsolva. Újra bekapcsolhatod a beállításokban, itt: {page}.",
   "bed.side.left": "balra {mm} kilóg",
   "bed.side.right": "jobbra {mm} kilóg",
   "bed.side.back": "hátul {mm} kilóg",

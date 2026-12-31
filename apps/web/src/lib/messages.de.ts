@@ -8523,6 +8523,8 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "status.bedOverhangMany": "{count} Körper passen nicht in den Bauraum des {printer}",
   "status.bedOverhangDismiss": "Warnung für diese Körper ausblenden (ein Körper, der später hinausragt, meldet sich wieder)",
   "status.bedOverhangMove": "Auf die Platte holen",
+  "status.bedOverhangOff": "Nicht mehr warnen",
+  "status.bedOverhangOffDone": "Warnung für diesen Entwurf und neue ausgeschaltet. Wieder einschalten: in den Einstellungen unter {page}.",
   "bed.side.left": "{mm} links",
   "bed.side.right": "{mm} rechts",
   "bed.side.back": "{mm} hinten",

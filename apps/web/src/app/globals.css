@@ -16433,6 +16433,8 @@ body:has(.workspace-modal) .editor-status {
   display: flex;
   align-items: center;
   gap: 8px;
+  /* Without it the box is only as wide as the right half of the window and the text stacks up beside the buttons. */
+  width: max-content;
   max-width: min(640px, calc(100vw - 32px));
   padding: 8px 6px 8px 14px;
   color: #8a3b00;
@@ -16513,11 +16515,11 @@ body:has(.workspace-modal) .editor-status {
 
 /* Above the warning that a body leaves the build volume, and above the open group's bar with it. */
 .overhang-figures.stacked-1 {
-  bottom: calc(88px + var(--plate-bar-room, 0px));
+  bottom: calc(88px + var(--plate-bar-room, 0px) + var(--bed-warning-grow, 0px));
 }
 
 .overhang-figures.stacked-2 {
-  bottom: calc(148px + var(--plate-bar-room, 0px));
+  bottom: calc(148px + var(--plate-bar-room, 0px) + var(--bed-warning-grow, 0px));
 }
 
 /* The hatching's own red and white, so the line reads as the hatched faces' figure. */
@@ -21442,7 +21444,7 @@ html[data-theme="dark"] .export-holes-only-warning svg {
 
 .open-group-banner {
   position: fixed;
-  bottom: calc(88px + var(--plate-bar-room, 0px));
+  bottom: calc(88px + var(--plate-bar-room, 0px) + var(--bed-warning-grow, 0px));
   left: 50%;
   z-index: 41;
   display: flex;

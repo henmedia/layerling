@@ -9201,6 +9201,8 @@ export const MESSAGES_AR: Partial<Record<MessageKey | PluralMessageKey, string>>
   "status.bedOverhangMany.two": "جسمان ({count}) لا يتسع لهما حجم البناء لطابعة {printer}",
   "status.bedOverhangDismiss": "إخفاء التحذير لهذه الأجسام (الجسم الذي يخرج من حجم البناء لاحقًا يُنبَّه عنه مجددًا)",
   "status.bedOverhangMove": "انقل إلى اللوحة",
+  "status.bedOverhangOff": "لا تحذّرني مجددًا",
+  "status.bedOverhangOffDone": "أُوقف التحذير لهذا التصميم وللتصاميم الجديدة. يمكنك تشغيله مجددًا من الإعدادات ضمن {page}.",
   "bed.side.left": "{mm} يسارًا",
   "bed.side.right": "{mm} يمينًا",
   "bed.side.back": "{mm} إلى الخلف",

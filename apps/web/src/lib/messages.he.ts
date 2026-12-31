@@ -8712,6 +8712,8 @@ export const MESSAGES_HE: Partial<Record<MessageKey | PluralMessageKey, string>>
   "status.bedOverhangMany.two": "שני גופים ({count}) לא נכנסים לנפח ההדפסה של {printer}",
   "status.bedOverhangDismiss": "הסתרת האזהרה לגופים האלה (גוף שיוצא מנפח ההדפסה מאוחר יותר מזהיר שוב)",
   "status.bedOverhangMove": "העברה אל המשטח",
+  "status.bedOverhangOff": "לא להזהיר שוב",
+  "status.bedOverhangOffDone": "האזהרה כובתה לעיצוב הזה ולעיצובים חדשים. אפשר להפעיל אותה שוב בהגדרות תחת {page}.",
   "bed.side.left": "{mm} משמאל",
   "bed.side.right": "{mm} מימין",
   "bed.side.back": "{mm} מאחור",
