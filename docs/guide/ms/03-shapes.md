@@ -903,8 +903,11 @@ Untuk membina litar dalam editor, gerakkan hujung atas kepingan seterusnya hingg
 
 ## Skala panel
 
-{{ui:shape.panelScale}} di bawah {{ui:library.section.enclosure}} membina senggatan dan nombor tegak untuk tombol putar dan peluncur pada panel hadapan. Jasad hanya terdiri daripada senggatan, lengkok pilihan dan nombor tanpa plat tapak (tinggi lalai 0.6 mm): pepejal untuk cetakan timbul atau {{ui:inspector.hole}} untuk ukiran tenggelam.
+{{ui:shape.panelScale}} di bawah {{ui:library.section.enclosure}} membina tanda senggatan dan nombor tegak untuk tombol putar dan peluncur linear pada panel hadapan elektronik. Badan ini hanya mengandungi senggatan, lengkok pilihan dan nombor tanpa plat tapak (tinggi lalai 0.6 mm): kekalkan sebagai pepejal untuk cetakan timbul atau berbilang warna pada panel hadapan, atau tukar kepada {{ui:inspector.hole}} untuk membenam atau mengukirnya.
 
-- **{{ui:panelScale.type.dial}}:** senggatan pada lengkok dengan {{ui:panelScale.diameter}}, {{ui:panelScale.angle}} (30° hingga 360°) dan {{ui:panelScale.arc}} pilihan.
-- **{{ui:panelScale.type.linear}}:** senggatan sepanjang {{ui:panelScale.length}} dengan {{ui:panelScale.numbers}} di kiri, kanan atau disembunyikan.
-- **Nilai dan potongan:** tetapkan {{ui:panelScale.from}}, {{ui:panelScale.to}}, {{ui:panelScale.steps}}, {{ui:panelScale.minor}}, {{ui:panelScale.tickLength}}, {{ui:panelScale.tickWidth}} dan {{ui:panelScale.textSize}}. {{ui:panelScale.addShaftHole}} atau {{ui:panelScale.addSliderSlot}} menambah lubang biasa yang sejajar untuk digabungkan dengan panel.
+- **{{ui:panelScale.type.dial}}:** meletakkan senggatan pada lengkok bulatan di sekeliling tombol. Tetapkan {{ui:panelScale.diameter}} (lalai 24 mm) dan {{ui:panelScale.angle}} (30° hingga 360°, jurang di bawah; pada 360° senggatan hujung pendua digugurkan), serta hidupkan {{ui:panelScale.arc}} secara pilihan untuk menyambungkan hujung dalam semua senggatan.
+- **{{ui:panelScale.type.linear}}:** meletakkan senggatan melintang sepanjang laluan menegak {{ui:panelScale.length}} (lalai 60 mm), dengan {{ui:panelScale.numbers}} di kiri, kanan atau disembunyikan.
+- **Nilai dan senggatan:** tetapkan {{ui:panelScale.from}} dan {{ui:panelScale.to}} (termasuk julat seperti 0 hingga 11 atau -20 hingga 3), {{ui:panelScale.steps}}, {{ui:panelScale.minor}}, {{ui:panelScale.tickLength}}, {{ui:panelScale.tickWidth}} dan {{ui:panelScale.textSize}}. Jarak nombor dikira daripada ketinggian teks dan senggatan atau label yang terlalu rapat dikurangkan secara automatik supaya tiada yang bertindih.
+- **Potongan panel:** {{ui:panelScale.addShaftHole}} (silinder lalai 7 mm) atau {{ui:panelScale.addSliderSlot}} (kapsul mengikut panjang skala, lebar lalai 2 mm) menambah lubang biasa yang dijajarkan dengan skala untuk dikumpulkan bersama panel hadapan.
+
+Ia ialah badan CAD tepat dengan permukaan senggatan rata, lengkok bulatan sebenar dan lengkung fon tepat untuk eksport STEP dan alat tepi.

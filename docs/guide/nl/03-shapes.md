@@ -902,8 +902,11 @@ Wil je in de editor een hele baan bouwen, schuif dan het bovenste uiteinde van h
 
 ## Paneelschaal
 
-{{ui:shape.panelScale}} onder {{ui:library.section.enclosure}} maakt schaalstreepjes en rechtopstaande cijfers voor draaiknoppen en schuifregelaars op frontpanelen. Het lichaam bestaat alleen uit streepjes, optionele boog en cijfers zonder grondplaat (standaard 0,6 mm hoog): massief voor reliëf of {{ui:inspector.hole}} om in het paneel te verdiepen.
+{{ui:shape.panelScale}} onder {{ui:library.section.enclosure}} maakt schaalstrepen en rechtopstaande cijfers voor draaiknoppen en schuifregelaars op frontpanelen van elektronicabehuizingen. De vorm bestaat zonder grondplaat alleen uit strepen, optionele boog en cijfers (standaard 0,6 mm hoog): houd hem massief om verhoogd of meerkleurig op een paneel te printen, of schakel naar {{ui:inspector.hole}} om hem te verdiepen of te graveren.
 
-- **{{ui:panelScale.type.dial}}:** streepjes in een boog met {{ui:panelScale.diameter}}, {{ui:panelScale.angle}} (30° tot 360°) en optioneel {{ui:panelScale.arc}}.
-- **{{ui:panelScale.type.linear}}:** streepjes langs {{ui:panelScale.length}} met {{ui:panelScale.numbers}} links, rechts of verborgen.
-- **Waarden en uitsparingen:** stel {{ui:panelScale.from}}, {{ui:panelScale.to}}, {{ui:panelScale.steps}}, {{ui:panelScale.minor}}, {{ui:panelScale.tickLength}}, {{ui:panelScale.tickWidth}} en {{ui:panelScale.textSize}} in. {{ui:panelScale.addShaftHole}} of {{ui:panelScale.addSliderSlot}} plaatst een gewone uitsparing die je met het frontpaneel groepeert.
+- **{{ui:panelScale.type.dial}}:** plaatst strepen op een cirkelboog rond de knop. Stel {{ui:panelScale.diameter}} (standaard 24 mm) en {{ui:panelScale.angle}} (30° tot 360°, opening onderaan; bij 360° vervalt de dubbele eindstreep) in en schakel desgewenst {{ui:panelScale.arc}} in om de binneneinden van alle strepen te verbinden.
+- **{{ui:panelScale.type.linear}}:** plaatst horizontale strepen langs een verticale baan van {{ui:panelScale.length}} (standaard 60 mm), met {{ui:panelScale.numbers}} links, rechts of verborgen.
+- **Waarden en strepen:** stel {{ui:panelScale.from}} en {{ui:panelScale.to}} (ook bereiken zoals 0 tot 11 of -20 tot 3), {{ui:panelScale.steps}}, {{ui:panelScale.minor}}, {{ui:panelScale.tickLength}}, {{ui:panelScale.tickWidth}} en {{ui:panelScale.textSize}} in. De cijferafstand wordt berekend uit de teksthoogte en te dicht op elkaar staande strepen of cijfers worden automatisch uitgedund zodat niets overlapt.
+- **Paneeluitsparingen:** {{ui:panelScale.addShaftHole}} (standaard cilinder van 7 mm) of {{ui:panelScale.addSliderSlot}} (capsule in de lengte van de schaal, standaard 2 mm breed) voegt een gewoon gat toe, uitgelijnd op de schaal, om met het frontpaneel te groeperen.
+
+Het is een exact CAD-lichaam met vlakke streepvlakken, echte cirkelbogen en de exacte krommen van het lettertype voor STEP-export en randgereedschappen.

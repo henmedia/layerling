@@ -903,8 +903,11 @@ Jos haluat rakentaa koko radan editorissa, siirrä seuraavan palan yläpää ede
 
 ## Paneeliasteikko
 
-{{ui:shape.panelScale}} ryhmässä {{ui:library.section.enclosure}} luo asteikkoviivat ja pystysuorat numerot etulevyjen kiertonupeille ja liukusäätimille. Kappale koostuu pelkistä viivoista, valinnaisesta kaaresta ja numeroista ilman pohjalevyä (oletuskorkeus 0,6 mm): kiinteänä se tulostuu koholle, ja tilassa {{ui:inspector.hole}} se kaivertuu levyyn.
+{{ui:shape.panelScale}} kohdassa {{ui:library.section.enclosure}} luo asteikkoviivat ja pystysuorat numerot elektroniikkakoteloiden etupaneelien kiertonupeille ja liukusäätimille. Kappale koostuu vain viivoista, valinnaisesta kaaresta ja numeroista ilman pohjalevyä (oletuskorkeus 0,6 mm): pidä se kiinteänä kohopainatusta tai moniväritulostusta varten tai vaihda tilaksi {{ui:inspector.hole}} upotusta varten.
 
-- **{{ui:panelScale.type.dial}}:** viivat kaarella arvoilla {{ui:panelScale.diameter}}, {{ui:panelScale.angle}} (30°–360°) ja valinnaisella {{ui:panelScale.arc}}.
-- **{{ui:panelScale.type.linear}}:** viivat matkalla {{ui:panelScale.length}} asetuksella {{ui:panelScale.numbers}} vasemmalla, oikealla tai piilossa.
-- **Arvot ja aukot:** aseta {{ui:panelScale.from}}, {{ui:panelScale.to}}, {{ui:panelScale.steps}}, {{ui:panelScale.minor}}, {{ui:panelScale.tickLength}}, {{ui:panelScale.tickWidth}} ja {{ui:panelScale.textSize}}. {{ui:panelScale.addShaftHole}} tai {{ui:panelScale.addSliderSlot}} lisää tavallisen reiän ryhmitettäväksi etulevyn kanssa.
+- **{{ui:panelScale.type.dial}}:** sijoittaa viivat ympyränkaarelle nupin ympärille. Aseta {{ui:panelScale.diameter}} (oletus 24 mm) ja {{ui:panelScale.angle}} (30°–360°, aukko alhaalla; 360°:ssa päällekkäinen pääteviiva jätetään pois) ja kytke halutessasi {{ui:panelScale.arc}} yhdistämään kaikkien viivojen sisäpäät.
+- **{{ui:panelScale.type.linear}}:** asettelee vaakaviivat pystysuoralle radalle pituudella {{ui:panelScale.length}} (oletus 60 mm), ja {{ui:panelScale.numbers}} vasemmalla, oikealla tai piilotettuna.
+- **Arvot ja viivat:** aseta {{ui:panelScale.from}} ja {{ui:panelScale.to}} (myös alueet kuten 0–11 tai -20–3), {{ui:panelScale.steps}}, {{ui:panelScale.minor}}, {{ui:panelScale.tickLength}}, {{ui:panelScale.tickWidth}} ja {{ui:panelScale.textSize}}. Numeroiden väli lasketaan tekstin korkeudesta, ja liian tiheät viivat tai numerot harvennetaan automaattisesti, jotta mikään ei mene päällekkäin.
+- **Paneelin aukot:** {{ui:panelScale.addShaftHole}} (oletus 7 mm sylinteri) tai {{ui:panelScale.addSliderSlot}} (asteikon pituinen kapseli, oletusleveys 2 mm) lisää asteikon kanssa kohdistetun tavallisen reiän etupaneelin kanssa ryhmiteltäväksi.
+
+Se on tarkka CAD-kappale, jossa on tasopintaiset viivat, aidot ympyränkaaret ja fontin tarkat käyrät STEP-vientiä ja reunatyökaluja varten.

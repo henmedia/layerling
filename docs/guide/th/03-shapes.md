@@ -903,8 +903,11 @@ summary: คลังรูปทรง การกำหนดขนาดด�
 
 ## สเกลหน้าปัด
 
-{{ui:shape.panelScale}} ใต้ {{ui:library.section.enclosure}} สร้างขีดแบ่งและตัวเลขตั้งตรงสำหรับลูกบิดและแถบเลื่อนบนแผงหน้าปัดอิเล็กทรอนิกส์ ตัวชิ้นงานมีเฉพาะขีด ส่วนโค้งเสริม และตัวเลขโดยไม่มีแผ่นฐาน (สูงเริ่มต้น 0.6 มม.): ใช้แบบทึบสำหรับพิมพ์นูนหรือหลายสี หรือเปลี่ยนเป็น {{ui:inspector.hole}} สำหรับแกะสลักจม
+{{ui:shape.panelScale}} ใต้ {{ui:library.section.enclosure}} สร้างขีดสเกลและตัวเลขตั้งตรงสำหรับปุ่มหมุนและสไลเดอร์บนแผงหน้าปัดของกล่องอิเล็กทรอนิกส์ ตัวชิ้นงานประกอบด้วยขีด ส่วนโค้งเสริม และตัวเลขเท่านั้นโดยไม่มีแผ่นฐาน (ความสูงเริ่มต้น 0.6 มม.): คงเป็นเนื้อตันเพื่อพิมพ์นูนหรือหลายสีบนแผงหน้าปัด หรือเปลี่ยนเป็น {{ui:inspector.hole}} เพื่อกัดร่องหรือแกะสลักลงไป
 
-- **{{ui:panelScale.type.dial}}:** วางขีดบนส่วนโค้งด้วย {{ui:panelScale.diameter}}, {{ui:panelScale.angle}} (30°–360°) และ {{ui:panelScale.arc}}
-- **{{ui:panelScale.type.linear}}:** วางขีดตามความยาว {{ui:panelScale.length}} พร้อม {{ui:panelScale.numbers}} ด้านซ้าย ขวา หรือซ่อน
-- **ค่าและช่องเจาะ:** ตั้งค่า {{ui:panelScale.from}}, {{ui:panelScale.to}}, {{ui:panelScale.steps}}, {{ui:panelScale.minor}}, {{ui:panelScale.tickLength}}, {{ui:panelScale.tickWidth}} และ {{ui:panelScale.textSize}} ปุ่ม {{ui:panelScale.addShaftHole}} หรือ {{ui:panelScale.addSliderSlot}} จะเพิ่มรูมาตรฐานเพื่อจัดกลุ่มกับแผงหน้าปัด
+- **{{ui:panelScale.type.dial}}:** วางขีดบนส่วนโค้งวงกลมรอบปุ่มหมุน กำหนด {{ui:panelScale.diameter}} (เริ่มต้น 24 มม.) และ {{ui:panelScale.angle}} (30° ถึง 360° เว้นช่องด้านล่าง ที่ 360° จะตัดขีดปลายซ้ำออกให้เรียบร้อย) และเลือกเปิด {{ui:panelScale.arc}} เพื่อเชื่อมปลายด้านในของขีดทั้งหมดเข้าด้วยกัน
+- **{{ui:panelScale.type.linear}}:** วางขีดแนวนอนตามรางแนวตั้งความยาว {{ui:panelScale.length}} (เริ่มต้น 60 มม.) โดยวาง {{ui:panelScale.numbers}} ทางซ้าย ขวา หรือซ่อนไว้
+- **ค่าและขีดสเกล:** กำหนด {{ui:panelScale.from}} และ {{ui:panelScale.to}} (รองรับช่วงเช่น 0 ถึง 11 หรือ -20 ถึง 3), {{ui:panelScale.steps}}, {{ui:panelScale.minor}}, {{ui:panelScale.tickLength}}, {{ui:panelScale.tickWidth}} และ {{ui:panelScale.textSize}} ระยะห่างตัวเลขคำนวณจากความสูงตัวอักษร และหากขีดหรือตัวเลขถี่เกินไปจะถูกลดทอนอัตโนมัติเพื่อไม่ให้ซ้อนทับกัน
+- **ช่องเจาะบนแผง:** {{ui:panelScale.addShaftHole}} (ทรงกระบอกเริ่มต้น 7 มม.) หรือ {{ui:panelScale.addSliderSlot}} (ร่องแคปซูลยาวเท่าสเกล กว้างเริ่มต้น 2 มม.) เพิ่มช่องเจาะธรรมดาที่จัดแนวตรงกับสเกลพร้อมจัดกลุ่มเข้ากับแผงหน้าปัด
+
+ชิ้นงานนี้เป็นทรง CAD ที่แม่นยำ มีหน้าขีดแบบระนาบ ส่วนโค้งวงกลมแท้ และเส้นโค้งฟอนต์ที่เที่ยงตรงสำหรับส่งออก STEP และเครื่องมือแต่งขอบ

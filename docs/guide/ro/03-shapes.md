@@ -903,8 +903,11 @@ Ca să montezi un traseu în editor, du capătul de sus al piesei următoare lâ
 
 ## Scală de panou
 
-{{ui:shape.panelScale}} sub {{ui:library.section.enclosure}} creează gradații și cifre drepte pentru butoane rotative și glisoare pe panouri frontale. Corpul conține doar gradațiile, arcul opțional și cifrele fără placă de bază (înălțime implicită 0,6 mm): solid pentru relief sau {{ui:inspector.hole}} pentru gravare.
+{{ui:shape.panelScale}} din {{ui:library.section.enclosure}} creează gradații și numere drepte pentru butoane rotative și cursoare liniare pe panourile frontale ale carcaselor electronice. Corpul conține doar liniuțele, arcul opțional și numerele, fără placă de bază (înălțime implicită 0,6 mm): păstrează-l solid pentru imprimare în relief sau multicoloră pe panoul frontal, sau comută pe {{ui:inspector.hole}} pentru a-l adânci ori grava.
 
-- **{{ui:panelScale.type.dial}}:** gradații pe arc cu {{ui:panelScale.diameter}}, {{ui:panelScale.angle}} (30°–360°) și {{ui:panelScale.arc}} opțional.
-- **{{ui:panelScale.type.linear}}:** gradații de-a lungul {{ui:panelScale.length}} cu {{ui:panelScale.numbers}} la stânga, la dreapta sau ascunse.
-- **Valori și decupaje:** setează {{ui:panelScale.from}}, {{ui:panelScale.to}}, {{ui:panelScale.steps}}, {{ui:panelScale.minor}}, {{ui:panelScale.tickLength}}, {{ui:panelScale.tickWidth}} și {{ui:panelScale.textSize}}. {{ui:panelScale.addShaftHole}} sau {{ui:panelScale.addSliderSlot}} adaugă un decupaj obișnuit aliniat pentru grupare cu panoul.
+- **{{ui:panelScale.type.dial}}:** așază liniuțele pe un arc de cerc în jurul butonului. Setează {{ui:panelScale.diameter}} (implicit 24 mm) și {{ui:panelScale.angle}} (30° până la 360°, deschidere jos; la 360° liniuța finală duplicată este omisă) și activează opțional {{ui:panelScale.arc}} pentru a uni capetele interioare ale tuturor liniuțelor.
+- **{{ui:panelScale.type.linear}}:** așază liniuțe orizontale de-a lungul unei curse verticale de {{ui:panelScale.length}} (implicit 60 mm), cu {{ui:panelScale.numbers}} la stânga, la dreapta sau ascunse.
+- **Valori și liniuțe:** setează {{ui:panelScale.from}} și {{ui:panelScale.to}} (inclusiv intervale precum 0 până la 11 sau -20 până la 3), {{ui:panelScale.steps}}, {{ui:panelScale.minor}}, {{ui:panelScale.tickLength}}, {{ui:panelScale.tickWidth}} și {{ui:panelScale.textSize}}. Distanța dintre numere este calculată din înălțimea textului, iar liniuțele sau numerele prea dese sunt rărite automat ca să nu se suprapună.
+- **Decupaje în panou:** {{ui:panelScale.addShaftHole}} (cilindru implicit de 7 mm) sau {{ui:panelScale.addSliderSlot}} (capsulă de lungimea scalei, lățime implicită 2 mm) adaugă un gol obișnuit aliniat cu scala, pe care îl grupezi cu panoul frontal.
+
+Este un corp CAD exact cu fețe plane ale liniuțelor, arce circulare adevărate și curbele exacte ale fontului pentru export STEP și instrumentele de muchii.

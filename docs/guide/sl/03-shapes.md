@@ -903,8 +903,11 @@ Ko spremeniš nastavitev, zgornji konec ostane na mestu. Velikost spreminjaj z n
 
 ## Lestvica za ploščo
 
-{{ui:shape.panelScale}} pod {{ui:library.section.enclosure}} ustvari črtice in pokončne številke za vrtljive gumbe ter drsnike na čelnih ploščah ohišij. Telo sestavljajo samo črtice, izbirni lok in številke brez osnovne plošče (privzeta višina 0,6 mm): polno telo izstopa, kot {{ui:inspector.hole}} pa se vgravira v ploščo.
+{{ui:shape.panelScale}} pod {{ui:library.section.enclosure}} ustvari merilne črtice in pokončne številke za vrtljive gumbe ter drsnike na čelnih ploščah ohišij za elektroniko. Telo sestavljajo le črtice, izbirni lok in številke brez osnovne plošče (privzeta višina 0,6 mm): pusti ga polnega za izbočen ali večbarven tisk na plošči ali preklopi na {{ui:inspector.hole}} za poglobitev oziroma gravuro.
 
-- **{{ui:panelScale.type.dial}}:** črtice po loku z nastavitvami {{ui:panelScale.diameter}}, {{ui:panelScale.angle}} (30°–360°) in izbirno {{ui:panelScale.arc}}.
-- **{{ui:panelScale.type.linear}}:** črtice vzdolž {{ui:panelScale.length}} s {{ui:panelScale.numbers}} levo, desno ali skrito.
-- **Vrednosti in izrezi:** nastavi {{ui:panelScale.from}}, {{ui:panelScale.to}}, {{ui:panelScale.steps}}, {{ui:panelScale.minor}}, {{ui:panelScale.tickLength}}, {{ui:panelScale.tickWidth}} in {{ui:panelScale.textSize}}. {{ui:panelScale.addShaftHole}} ali {{ui:panelScale.addSliderSlot}} doda običajno luknjo za združitev s čelno ploščo.
+- **{{ui:panelScale.type.dial}}:** razporedi črtice po krožnem loku okoli gumba. Nastavi {{ui:panelScale.diameter}} (privzeto 24 mm) in {{ui:panelScale.angle}} (30° do 360°, odprtina spodaj; pri 360° se podvojena končna črtica izpusti) ter po želji vklopi {{ui:panelScale.arc}} za povezavo notranjih koncev vseh črtic.
+- **{{ui:panelScale.type.linear}}:** razporedi vodoravne črtice vzdolž navpične poti dolžine {{ui:panelScale.length}} (privzeto 60 mm), s {{ui:panelScale.numbers}} na levi, desni ali skritimi.
+- **Vrednosti in črtice:** nastavi {{ui:panelScale.from}} in {{ui:panelScale.to}} (tudi razpone, kot sta 0 do 11 ali -20 do 3), {{ui:panelScale.steps}}, {{ui:panelScale.minor}}, {{ui:panelScale.tickLength}}, {{ui:panelScale.tickWidth}} in {{ui:panelScale.textSize}}. Razmik številk se izračuna iz višine besedila, pregoste črtice ali številke pa se samodejno razredčijo, da se nič ne prekriva.
+- **Izrezi v plošči:** {{ui:panelScale.addShaftHole}} (privzeto 7 mm valj) ali {{ui:panelScale.addSliderSlot}} (kapsula v dolžini lestvice, privzeto široka 2 mm) doda običajno luknjo, poravnano z lestvico, ki jo združiš s čelno ploščo.
+
+To je natančno CAD-telo z ravnimi ploskvami črtic, pravimi krožnimi loki in natančnimi krivuljami pisave za izvoz STEP in orodja za robove.

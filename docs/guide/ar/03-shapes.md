@@ -903,8 +903,11 @@ summary: مكتبة الأشكال، الأبعاد بالأرقام وبالم�
 
 ## مقياس لوحة
 
-تنشئ {{ui:shape.panelScale}} ضمن {{ui:library.section.enclosure}} شرطات تدريج وأرقاماً قائمة للمقابض الدوّارة والمنزلقات على اللوحات الأمامية. يتكوّن الجسم من الشرطات والقوس الاختياري والأرقام فقط دون قاعدة (بارتفاع افتراضي 0.6 مم): اتركه مصمتاً للطباعة البارزة أو متعددة الألوان، أو حوّله إلى {{ui:inspector.hole}} للحفر.
+{{ui:shape.panelScale}} ضمن {{ui:library.section.enclosure}} ينشئ شرطات تدريج وأرقامًا قائمة للمقابض الدوّارة والمنزلقات على اللوحات الأمامية لعلب الإلكترونيات. يتكوّن الجسم من الشرطات والقوس الاختياري والأرقام فقط دون قاعدة (بارتفاع افتراضي 0.6 مم): اتركه مصمتًا للطباعة البارزة أو متعددة الألوان على اللوحة الأمامية، أو حوّله إلى {{ui:inspector.hole}} للحفر أو النقش الغائر.
 
-- **{{ui:panelScale.type.dial}}:** يضع الشرطات على قوس دائري حول المقبض عبر {{ui:panelScale.diameter}} و{{ui:panelScale.angle}} (من 30° إلى 360°)، مع خيار {{ui:panelScale.arc}} لربط الشرطات.
-- **{{ui:panelScale.type.linear}}:** يرتب الشرطات على طول {{ui:panelScale.length}} مع {{ui:panelScale.numbers}} يساراً أو يميناً أو دون أرقام.
-- **القيم والفتحات:** اضبط {{ui:panelScale.from}} و{{ui:panelScale.to}} و{{ui:panelScale.steps}} و{{ui:panelScale.minor}} و{{ui:panelScale.tickLength}} و{{ui:panelScale.tickWidth}} و{{ui:panelScale.textSize}}. يضيف {{ui:panelScale.addShaftHole}} أو {{ui:panelScale.addSliderSlot}} فتحة عادية محاذية لتجميعها مع اللوحة.
+- **{{ui:panelScale.type.dial}}:** يضع الشرطات على قوس دائري حول المقبض. اضبط {{ui:panelScale.diameter}} (الافتراضي 24 مم) و{{ui:panelScale.angle}} (من 30° إلى 360°، مع فجوة في الأسفل؛ وعند 360° تُحذف شرطة النهاية المكررة تلقائيًا)، وفعّل {{ui:panelScale.arc}} اختياريًا لربط النهايات الداخلية لجميع الشرطات.
+- **{{ui:panelScale.type.linear}}:** يرتب شرطات أفقية على مسار رأسي بطول {{ui:panelScale.length}} (الافتراضي 60 مم)، مع {{ui:panelScale.numbers}} يسارًا أو يمينًا أو دون أرقام.
+- **القيم والشرطات:** اضبط {{ui:panelScale.from}} و{{ui:panelScale.to}} (بما في ذلك نطاقات مثل 0 إلى 11 أو -20 إلى 3) و{{ui:panelScale.steps}} و{{ui:panelScale.minor}} و{{ui:panelScale.tickLength}} و{{ui:panelScale.tickWidth}} و{{ui:panelScale.textSize}}. يُحسب تباعد الأرقام من ارتفاع النص، وتُخفَّف الشرطات أو الأرقام الكثيفة تلقائيًا حتى لا تتداخل.
+- **فتحات اللوحة:** يضيف {{ui:panelScale.addShaftHole}} (أسطوانة افتراضية بقطر 7 مم) أو {{ui:panelScale.addSliderSlot}} (كبسولة بطول المقياس وبعرض افتراضي 2 مم) فتحة عادية محاذية للمقياس لتجميعها مع اللوحة الأمامية.
+
+هذا الجسم نموذج CAD دقيق بوجوه شرطات مستوية وأقواس دائرية حقيقية ومنحنيات خط دقيقة لتصدير STEP وأدوات الحواف.

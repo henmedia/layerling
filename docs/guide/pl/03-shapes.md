@@ -903,8 +903,11 @@ Aby zbudować kulodrom w edytorze, dosuń górny koniec następnego elementu do 
 
 ## Skala panelowa
 
-{{ui:shape.panelScale}} w sekcji {{ui:library.section.enclosure}} tworzy podziałki i pionowe liczby dla pokręteł oraz suwaków na panelach przednich. Bryła składa się wyłącznie z kresek, opcjonalnego łuku i liczb bez płytki bazowej (domyślnie 0,6 mm wysokości): pełna daje wypukły nadruk, a {{ui:inspector.hole}} wgłębienie w panelu.
+{{ui:shape.panelScale}} w dziale {{ui:library.section.enclosure}} tworzy podziałki i pionowe liczby dla pokręteł oraz suwaków na panelach przednich obudów elektronicznych. Bryła składa się bez płytki bazowej wyłącznie z kresek, opcjonalnego łuku i liczb (domyślna wysokość 0,6 mm): pozostaw ją pełną, by wydrukować wypukło lub wielokolorowo na panelu, albo przełącz na {{ui:inspector.hole}}, aby ją zagłębić lub wygrawerować.
 
-- **{{ui:panelScale.type.dial}}:** kreski na łuku z parametrami {{ui:panelScale.diameter}}, {{ui:panelScale.angle}} (30°–360°) i opcjonalnym {{ui:panelScale.arc}}.
-- **{{ui:panelScale.type.linear}}:** kreski wzdłuż {{ui:panelScale.length}} z {{ui:panelScale.numbers}} po lewej, prawej lub ukrytymi.
-- **Wartości i wycięcia:** ustaw {{ui:panelScale.from}}, {{ui:panelScale.to}}, {{ui:panelScale.steps}}, {{ui:panelScale.minor}}, {{ui:panelScale.tickLength}}, {{ui:panelScale.tickWidth}} i {{ui:panelScale.textSize}}. {{ui:panelScale.addShaftHole}} lub {{ui:panelScale.addSliderSlot}} dodaje zwykły otwór do zgrupowania z panelem.
+- **{{ui:panelScale.type.dial}}:** rozmieszcza kreski na łuku okręgu wokół pokrętła. Ustaw {{ui:panelScale.diameter}} (domyślnie 24 mm) oraz {{ui:panelScale.angle}} (30° do 360°, przerwa na dole; przy 360° powtórzona kreska końcowa jest pomijana) i opcjonalnie włącz {{ui:panelScale.arc}}, aby połączyć wewnętrzne końce wszystkich kresek.
+- **{{ui:panelScale.type.linear}}:** układa poziome kreski wzdłuż pionowego toru o długości {{ui:panelScale.length}} (domyślnie 60 mm), z {{ui:panelScale.numbers}} po lewej, po prawej lub ukrytymi.
+- **Wartości i kreski:** ustaw {{ui:panelScale.from}} i {{ui:panelScale.to}} (także zakresy jak 0 do 11 lub -20 do 3), {{ui:panelScale.steps}}, {{ui:panelScale.minor}}, {{ui:panelScale.tickLength}}, {{ui:panelScale.tickWidth}} oraz {{ui:panelScale.textSize}}. Odstęp liczb wynika z wysokości tekstu, a zbyt gęste kreski lub liczby są automatycznie przerzedzane, aby nic na siebie nie nachodziło.
+- **Wycięcia w panelu:** {{ui:panelScale.addShaftHole}} (domyślnie walec 7 mm) lub {{ui:panelScale.addSliderSlot}} (szczelina kapsułkowa o długości skali, domyślnie szeroka na 2 mm) dodaje zwykły otwór wyrównany do skali, gotowy do zgrupowania z panelem przednim.
+
+To dokładna bryła CAD z płaskimi ściankami kresek, prawdziwymi łukami kołowymi i dokładnymi krzywymi kroju pisma do eksportu STEP oraz narzędzi krawędzi.

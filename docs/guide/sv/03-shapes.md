@@ -903,8 +903,11 @@ Vill du bygga en hel bana i editorn flyttar du nästa dels övre ände intill de
 
 ## Panelskala
 
-{{ui:shape.panelScale}} under {{ui:library.section.enclosure}} skapar gradstreck och upprätta siffror för vred och skjutreglage på frontpaneler. Kroppen består enbart av streck, valfri båge och siffror utan bottenplatta (standard 0,6 mm hög): solid för upphöjt tryck eller {{ui:inspector.hole}} för försänkt gravyr.
+{{ui:shape.panelScale}} under {{ui:library.section.enclosure}} skapar skalstreck och upprätta siffror för vred och skjutreglage på frontpaneler för elektroniklådor. Kroppen består bara av streck, valfri båge och siffror utan bottenplatta (standard 0,6 mm hög): behåll den massiv för upphöjd eller flerfärgad utskrift på frontpanelen, eller växla till {{ui:inspector.hole}} för att försänka eller gravera den.
 
-- **{{ui:panelScale.type.dial}}:** streck på en båge med {{ui:panelScale.diameter}}, {{ui:panelScale.angle}} (30°–360°) och valfri {{ui:panelScale.arc}}.
-- **{{ui:panelScale.type.linear}}:** streck längs {{ui:panelScale.length}} med {{ui:panelScale.numbers}} till vänster, höger eller dolda.
-- **Värden och urtag:** ställ in {{ui:panelScale.from}}, {{ui:panelScale.to}}, {{ui:panelScale.steps}}, {{ui:panelScale.minor}}, {{ui:panelScale.tickLength}}, {{ui:panelScale.tickWidth}} och {{ui:panelScale.textSize}}. {{ui:panelScale.addShaftHole}} eller {{ui:panelScale.addSliderSlot}} lägger till ett vanligt hål för gruppering med frontpanelen.
+- **{{ui:panelScale.type.dial}}:** placerar streck längs en cirkelbåge runt vredet. Ställ in {{ui:panelScale.diameter}} (standard 24 mm) och {{ui:panelScale.angle}} (30° till 360°, glipa nedtill; vid 360° utelämnas det dubbla slutstrecket), och slå eventuellt på {{ui:panelScale.arc}} för att binda samman alla strecks inre ändar.
+- **{{ui:panelScale.type.linear}}:** lägger vågräta streck längs ett lodrätt spår med {{ui:panelScale.length}} (standard 60 mm), med {{ui:panelScale.numbers}} till vänster, till höger eller dolda.
+- **Värden och streck:** ställ in {{ui:panelScale.from}} och {{ui:panelScale.to}} (även intervall som 0 till 11 eller -20 till 3), {{ui:panelScale.steps}}, {{ui:panelScale.minor}}, {{ui:panelScale.tickLength}}, {{ui:panelScale.tickWidth}} och {{ui:panelScale.textSize}}. Sifferavståndet beräknas från texthöjden och för täta streck eller siffror tunnas ut automatiskt så att inget överlappar.
+- **Panelutskärningar:** {{ui:panelScale.addShaftHole}} (standard 7 mm cylinder) eller {{ui:panelScale.addSliderSlot}} (kapsel i skalans längd, standard 2 mm bred) lägger till ett vanligt hål inriktat mot skalan som du grupperar med frontpanelen.
+
+Det är en exakt CAD-kropp med plana streckytor, äkta cirkelbågar och typsnittets exakta kurvor för STEP-export och kantverktyg.

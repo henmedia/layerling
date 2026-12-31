@@ -903,8 +903,11 @@ Z 방향으로 층층이 쌓은 복사본(격자나 링 더미 등)은 표면 �
 
 ## 패널 눈금
 
-{{ui:library.section.enclosure}}의 {{ui:shape.panelScale}}은 전면 패널의 회전 노브와 슬라이더용 눈금 및 정방향 숫자를 생성합니다. 바닥판 없이 눈금, 선택적 연결 호, 숫자만으로 구성되며(기본 높이 0.6 mm), 솔리드는 양각/다색 출력, {{ui:inspector.hole}}은 음각용으로 쓰입니다.
+{{ui:library.section.enclosure}} 아래의 {{ui:shape.panelScale}}은 전자기기 전면 패널의 회전 노브와 슬라이더용 눈금과 정립 숫자를 만듭니다. 바닥판 없이 눈금, 선택형 연결 호, 숫자로만 구성되며(기본 높이 0.6 mm), 솔리드로 두면 양각이나 다색 출력이 되고 {{ui:inspector.hole}}로 전환하면 음각으로 파입니다.
 
-- **{{ui:panelScale.type.dial}}:** {{ui:panelScale.diameter}}, {{ui:panelScale.angle}}(30°~360°), 선택적 {{ui:panelScale.arc}}로 호를 구성합니다.
-- **{{ui:panelScale.type.linear}}:** {{ui:panelScale.length}}를 따라 배치하고 {{ui:panelScale.numbers}}를 왼쪽·오른쪽·없음 중 선택합니다.
-- **값과 구멍:** {{ui:panelScale.from}}, {{ui:panelScale.to}}, {{ui:panelScale.steps}}, {{ui:panelScale.minor}}, {{ui:panelScale.tickLength}}, {{ui:panelScale.tickWidth}}, {{ui:panelScale.textSize}}를 설정합니다. {{ui:panelScale.addShaftHole}} 또는 {{ui:panelScale.addSliderSlot}}으로 패널과 그룹화할 일반 구멍을 추가합니다.
+- **{{ui:panelScale.type.dial}}:** 노브 둘레의 원호에 눈금을 배치합니다. {{ui:panelScale.diameter}}(기본 24 mm)와 {{ui:panelScale.angle}}(30°~360°, 아래쪽이 열림, 360°에서는 중복 끝 눈금 생략)을 설정하고, 필요하면 {{ui:panelScale.arc}}로 모든 눈금의 안쪽 끝을 연결합니다.
+- **{{ui:panelScale.type.linear}}:** {{ui:panelScale.length}}(기본 60 mm)의 세로 구간을 따라 가로 눈금을 배치하며, {{ui:panelScale.numbers}}를 왼쪽, 오른쪽 또는 숨김으로 선택할 수 있습니다.
+- **값과 눈금:** {{ui:panelScale.from}}과 {{ui:panelScale.to}}(0~11이나 -20~3 같은 범위 포함), {{ui:panelScale.steps}}, {{ui:panelScale.minor}}, {{ui:panelScale.tickLength}}, {{ui:panelScale.tickWidth}}, {{ui:panelScale.textSize}}를 설정합니다. 숫자 간격은 글자 높이에서 계산되며 너무 촘촘한 눈금이나 숫자는 겹치지 않도록 자동으로 줄어듭니다.
+- **패널 컷아웃:** {{ui:panelScale.addShaftHole}}(기본 7 mm 원기둥) 또는 {{ui:panelScale.addSliderSlot}}(눈금 길이에 맞춘 캡슐 슬롯, 기본 너비 2 mm)은 눈금에 맞춰 정렬된 일반 구멍을 추가해 전면 패널과 그룹화할 수 있습니다.
+
+평면 눈금 면, 실제 원호 면, 글꼴의 정확한 곡선을 갖춘 정밀 CAD 솔리드이므로 STEP 내보내기와 모서리 도구에 그대로 사용할 수 있습니다.

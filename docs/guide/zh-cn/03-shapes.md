@@ -903,8 +903,11 @@ layerling 里的每个零件都从一个形状开始。用这些形状，你可�
 
 ## 面板刻度
 
-{{ui:library.section.enclosure}} 中的 {{ui:shape.panelScale}} 可为电子外壳前面板的旋钮和滑块生成刻度线与正向数字。主体不含底板，仅由刻度线、可选圆弧和数字组成（默认高 0.6 mm）：实体模式用于凸起或多色打印，切换为 {{ui:inspector.hole}} 则可凹刻进面板。
+{{ui:library.section.enclosure}} 下的 {{ui:shape.panelScale}} 为电子外壳前面板的旋钮和滑块生成刻度线和直立数字。形体不含底板，仅由刻度、可选连接弧和数字组成（默认高度 0.6 mm）：保持实体可在前面板上凸起或多色打印，切换为 {{ui:inspector.hole}} 则可凹陷或雕刻。
 
-- **{{ui:panelScale.type.dial}}：** 通过 {{ui:panelScale.diameter}}、{{ui:panelScale.angle}}（30°–360°）和可选 {{ui:panelScale.arc}} 沿圆弧分布刻度。
-- **{{ui:panelScale.type.linear}}：** 沿 {{ui:panelScale.length}} 直线分布刻度，{{ui:panelScale.numbers}} 可选左侧、右侧或隐藏。
-- **数值与开孔：** 设置 {{ui:panelScale.from}}、{{ui:panelScale.to}}、{{ui:panelScale.steps}}、{{ui:panelScale.minor}}、{{ui:panelScale.tickLength}}、{{ui:panelScale.tickWidth}} 和 {{ui:panelScale.textSize}}。{{ui:panelScale.addShaftHole}} 或 {{ui:panelScale.addSliderSlot}} 会添加对齐的普通孔位，与前面板编组即可。
+- **{{ui:panelScale.type.dial}}：** 沿旋钮周围的圆弧排列刻度。可设置 {{ui:panelScale.diameter}}（默认 24 mm）和 {{ui:panelScale.angle}}（30° 至 360°，底部留缺口；360° 时会自动省略重复的终点刻度），并可选开启 {{ui:panelScale.arc}} 连接所有刻度的内端。
+- **{{ui:panelScale.type.linear}}：** 沿 {{ui:panelScale.length}}（默认 60 mm）的竖直轨道排列水平刻度，{{ui:panelScale.numbers}} 可选左侧、右侧或隐藏。
+- **数值与刻度：** 设置 {{ui:panelScale.from}} 和 {{ui:panelScale.to}}（支持 0 到 11 或 -20 到 3 等范围）、{{ui:panelScale.steps}}、{{ui:panelScale.minor}}、{{ui:panelScale.tickLength}}、{{ui:panelScale.tickWidth}} 和 {{ui:panelScale.textSize}}。数字间距根据字高计算，过密的刻度或数字会自动抽稀以免重叠。
+- **面板开孔：** {{ui:panelScale.addShaftHole}}（默认 7 mm 圆柱）或 {{ui:panelScale.addSliderSlot}}（与刻度等长的胶囊槽，默认宽 2 mm）会添加与刻度对齐的普通孔洞，方便与前面板编组。
+
+它是精确的 CAD 实体，具有平面刻度面、真实圆弧面和精确字体曲线，适用于 STEP 导出与倒角等边缘工具。

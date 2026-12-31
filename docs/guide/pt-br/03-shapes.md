@@ -903,8 +903,11 @@ Para montar um circuito no editor, leve a ponta de cima da próxima peça até a
 
 ## Escala de painel
 
-{{ui:shape.panelScale}} em {{ui:library.section.enclosure}} cria marcações graduadas e números retos para botões giratórios e controles deslizantes em painéis frontais. O corpo contém apenas os traços, o arco opcional e os números sem placa de base (altura padrão de 0,6 mm): sólido para relevo ou {{ui:inspector.hole}} para gravação rebaixada.
+{{ui:shape.panelScale}} em {{ui:library.section.enclosure}} cria traços graduados e números verticais para botões giratórios e controles deslizantes em painéis frontais de eletrônica. O corpo contém apenas os traços, o arco opcional e os números, sem placa de base (0,6 mm de altura por padrão): mantenha sólido para imprimir em relevo ou multicolorido no painel frontal, ou mude para {{ui:inspector.hole}} para rebaixar ou gravar.
 
-- **{{ui:panelScale.type.dial}}:** traços em arco com {{ui:panelScale.diameter}}, {{ui:panelScale.angle}} (30° a 360°) e {{ui:panelScale.arc}} opcional.
-- **{{ui:panelScale.type.linear}}:** traços ao longo de {{ui:panelScale.length}} com {{ui:panelScale.numbers}} à esquerda, à direita ou ocultos.
-- **Valores e recortes:** defina {{ui:panelScale.from}}, {{ui:panelScale.to}}, {{ui:panelScale.steps}}, {{ui:panelScale.minor}}, {{ui:panelScale.tickLength}}, {{ui:panelScale.tickWidth}} e {{ui:panelScale.textSize}}. {{ui:panelScale.addShaftHole}} ou {{ui:panelScale.addSliderSlot}} adiciona um furo comum alinhado para agrupar com o painel.
+- **{{ui:panelScale.type.dial}}:** posiciona os traços em um arco circular ao redor do botão. Defina {{ui:panelScale.diameter}} (padrão 24 mm) e {{ui:panelScale.angle}} (30° a 360°, abertura embaixo; em 360° o traço final duplicado é omitido) e ative opcionalmente {{ui:panelScale.arc}} para unir as pontas internas de todos os traços.
+- **{{ui:panelScale.type.linear}}:** distribui traços horizontais ao longo de um percurso vertical de {{ui:panelScale.length}} (padrão 60 mm), com {{ui:panelScale.numbers}} à esquerda, à direita ou ocultos.
+- **Valores e traços:** defina {{ui:panelScale.from}} e {{ui:panelScale.to}} (incluindo faixas como 0 a 11 ou -20 a 3), {{ui:panelScale.steps}}, {{ui:panelScale.minor}}, {{ui:panelScale.tickLength}}, {{ui:panelScale.tickWidth}} e {{ui:panelScale.textSize}}. O espaçamento dos números é calculado pela altura do texto e traços ou números densos demais são reduzidos automaticamente para não se sobreporem.
+- **Recortes do painel:** {{ui:panelScale.addShaftHole}} (cilindro padrão de 7 mm) ou {{ui:panelScale.addSliderSlot}} (cápsula no comprimento da escala, largura padrão de 2 mm) adiciona um furo comum alinhado à escala para agrupar com o painel frontal.
+
+É um corpo CAD exato com faces planas nos traços, arcos circulares verdadeiros e as curvas exatas da fonte para exportação STEP e ferramentas de aresta.

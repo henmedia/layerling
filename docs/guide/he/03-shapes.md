@@ -903,8 +903,11 @@ summary: ספריית הצורות, מידות במספרים ובידיות, צ
 
 ## סקאלת פאנל
 
-{{ui:shape.panelScale}} תחת {{ui:library.section.enclosure}} יוצרת שנתות ומספרים זקופים לכפתורים סיבוביים ולמחוונים על פאנלים קדמיים. הגוף כולל רק את השנתות, הקשת האופציונלית והמספרים ללא לוח בסיס (גובה ברירת מחדל 0.6 מ"מ): מלא להדפסה בולטת או {{ui:inspector.hole}} לחריטה שקועה.
+{{ui:shape.panelScale}} תחת {{ui:library.section.enclosure}} יוצרת שנתות ומספרים זקופים לכפתורים סיבוביים ומחוונים ליניאריים בפאנלים קדמיים של מארזי אלקטרוניקה. הגוף כולל רק את השנתות, הקשת האופציונלית והמספרים ללא לוח בסיס (גובה ברירת מחדל 0.6 מ"מ): השאירו אותו מלא להדפסה בולטת או רב-צבעונית על פאנל קדמי, או עברו ל-{{ui:inspector.hole}} כדי לשקע או לחרוט אותו.
 
-- **{{ui:panelScale.type.dial}}:** שנתות על קשת עם {{ui:panelScale.diameter}}, {{ui:panelScale.angle}} (30° עד 360°) ו-{{ui:panelScale.arc}}.
-- **{{ui:panelScale.type.linear}}:** שנתות לאורך {{ui:panelScale.length}} עם {{ui:panelScale.numbers}} משמאל, מימין או ללא.
-- **ערכים ופתחים:** קבעו {{ui:panelScale.from}}, {{ui:panelScale.to}}, {{ui:panelScale.steps}}, {{ui:panelScale.minor}}, {{ui:panelScale.tickLength}}, {{ui:panelScale.tickWidth}} ו-{{ui:panelScale.textSize}}. {{ui:panelScale.addShaftHole}} או {{ui:panelScale.addSliderSlot}} מוסיף חור רגיל מיושר לקיבוץ עם הפאנל.
+- **{{ui:panelScale.type.dial}}:** מציב שנתות על קשת מעגלית סביב הכפתור. הגדירו {{ui:panelScale.diameter}} (ברירת מחדל 24 מ"מ) ו-{{ui:panelScale.angle}} (30° עד 360°, פתח למטה; ב-360° שנתת הסיום הכפולה מושמטת), והפעילו אופציונלית את {{ui:panelScale.arc}} כדי לחבר את הקצוות הפנימיים של כל השנתות.
+- **{{ui:panelScale.type.linear}}:** מציב שנתות אופקיות לאורך מסלול אנכי באורך {{ui:panelScale.length}} (ברירת מחדל 60 מ"מ), עם {{ui:panelScale.numbers}} משמאל, מימין או מוסתרים.
+- **ערכים ושנתות:** הגדירו {{ui:panelScale.from}} ו-{{ui:panelScale.to}} (כולל טווחים כמו 0 עד 11 או -20 עד 3), {{ui:panelScale.steps}}, {{ui:panelScale.minor}}, {{ui:panelScale.tickLength}}, {{ui:panelScale.tickWidth}} ו-{{ui:panelScale.textSize}}. המרווח בין המספרים מחושב מגובה הטקסט, ושנתות או מספרים צפופים מדי מדוללים אוטומטית כדי שלא יחפפו.
+- **פתחים לפאנל:** {{ui:panelScale.addShaftHole}} (גליל בקוטר 7 מ"מ כברירת מחדל) או {{ui:panelScale.addSliderSlot}} (חריץ קפסולה באורך הסקאלה, ברוחב 2 מ"מ כברירת מחדל) מוסיף חור רגיל מיושר לסקאלה לקיבוץ עם הפאנל הקדמי.
+
+זהו גוף CAD מדויק עם פאות שנתות מישוריות, קשתות מעגליות אמיתיות ועקומות גופן מדויקות לייצוא STEP ולכלי קצוות.

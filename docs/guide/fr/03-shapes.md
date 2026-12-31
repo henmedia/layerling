@@ -903,8 +903,11 @@ Pour monter un circuit dans l’éditeur, amenez l’extrémité haute de la pi�
 
 ## Échelle de façade
 
-{{ui:shape.panelScale}} sous {{ui:library.section.enclosure}} crée des graduations et des chiffres droits pour boutons rotatifs et curseurs linéaires sur les façades électroniques. Le corps ne comprend que les traits, l'arc facultatif et les chiffres sans plaque de base (0,6 mm de haut par défaut) : solide pour un relief (y compris multicolore) ou {{ui:inspector.hole}} pour un gravage en creux.
+{{ui:shape.panelScale}} sous {{ui:library.section.enclosure}} crée des graduations et des chiffres droits pour boutons rotatifs et curseurs linéaires sur les façades électroniques. Le corps ne comprend que les traits, l'arc facultatif et les chiffres sans plaque de base (0,6 mm de haut par défaut) : gardez-le solide pour imprimer en relief ou en plusieurs couleurs sur une façade, ou passez-le en {{ui:inspector.hole}} pour le graver en creux.
 
-- **{{ui:panelScale.type.dial}} :** traits sur un arc défini par {{ui:panelScale.diameter}}, {{ui:panelScale.angle}} (30° à 360°) et {{ui:panelScale.arc}} en option.
-- **{{ui:panelScale.type.linear}} :** traits horizontaux sur {{ui:panelScale.length}} avec {{ui:panelScale.numbers}} à gauche, à droite ou masqués.
-- **Valeurs et découpes :** réglez {{ui:panelScale.from}}, {{ui:panelScale.to}}, {{ui:panelScale.steps}}, {{ui:panelScale.minor}}, {{ui:panelScale.tickLength}}, {{ui:panelScale.tickWidth}} et {{ui:panelScale.textSize}}. {{ui:panelScale.addShaftHole}} ou {{ui:panelScale.addSliderSlot}} ajoute un perçage standard aligné à grouper avec la façade.
+- **{{ui:panelScale.type.dial}} :** place les traits sur un arc circulaire autour du bouton. Réglez {{ui:panelScale.diameter}} (24 mm par défaut) et {{ui:panelScale.angle}} (30° à 360°, ouverture en bas ; à 360°, le trait final en double est omis), et activez {{ui:panelScale.arc}} en option pour relier les extrémités intérieures de tous les traits.
+- **{{ui:panelScale.type.linear}} :** dispose des traits horizontaux le long d'une course verticale de {{ui:panelScale.length}} (60 mm par défaut), avec {{ui:panelScale.numbers}} à gauche, à droite ou masqués.
+- **Valeurs et traits :** réglez {{ui:panelScale.from}} et {{ui:panelScale.to}} (y compris des plages comme 0 à 11 ou -20 à 3), {{ui:panelScale.steps}}, {{ui:panelScale.minor}}, {{ui:panelScale.tickLength}}, {{ui:panelScale.tickWidth}} et {{ui:panelScale.textSize}}. L'espacement des chiffres est calculé d'après la hauteur du texte et les traits ou chiffres trop serrés sont allégés automatiquement afin que rien ne se chevauche.
+- **Découpes de façade :** {{ui:panelScale.addShaftHole}} (cylindre de 7 mm par défaut) ou {{ui:panelScale.addSliderSlot}} (capsule de la longueur de l'échelle, 2 mm de large par défaut) ajoute un perçage ordinaire aligné sur l'échelle, prêt à être groupé avec la façade.
+
+C'est un corps CAO exact avec des faces de traits planes, de vrais arcs de cercle et les courbes exactes de la police pour l'export STEP et les outils d'arêtes.
