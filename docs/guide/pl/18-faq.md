@@ -414,6 +414,12 @@ Walec ma jedną średnicę, więc każdy uchwyt zmienia oba boki naraz, niezale�
 
 Więcej: [Ustawienia kształtu](chapter:shapes#ustawienia-ksztaltu)
 
+### Rozmiar mojej części zmienia się, gdy kręcę kółkiem myszy. Jak temu zapobiec?
+
+Po kliknięciu w pole liczbowe kółko myszy zmienia jego wartość, dopóki wskaźnik jest nad polem, a z [[Ctrl]] małymi krokami. Po wpisaniu kliknij puste miejsce, a pole przestanie reagować. Aby chronić rozmiar na stałe, zaznacz część i kliknij tarczę na górze ustawień ({{ui:contextMenu.lockShape}}) lub naciśnij [[Ctrl]]+[[Shift]]+[[L]]: część nadal można przesuwać, obracać i grupować, ale zachowuje swój rozmiar. To samo kliknięcie lub ten sam skrót ją odblokowuje.
+
+Więcej: [Zaznaczanie](chapter:select-and-arrange#selecting)
+
 ### Dlaczego grupowanie się nie udaje albo dlaczego wynik ma luki?
 
 Albo któraś część nie jest zamknięta, o czym mówi komunikat, podając jej nazwę, albo dwie części prawie się spotykają, ale tak naprawdę się nie stykają. Rozgrupuj, wyrównaj części dokładnie albo trochę zmień rozmiar lub położenie i zgrupuj ponownie. Bardzo gęste siatki powyżej limitu cięcia zaimportowanych siatek w ogóle nie są łączone.

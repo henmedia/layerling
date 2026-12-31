@@ -414,6 +414,12 @@ A hengernek egyetlen átmérője van, ezért minden fogantyú egyszerre változt
 
 Bővebben: [Az alakzat beállításai](chapter:shapes#az-alakzat-beallitasai)
 
+### Az egér görgőjének forgatásakor megváltozik az elem mérete. Hogyan akadályozhatom meg?
+
+Ha belekattintottál egy számmezőbe, az egér görgője módosítja a számot, amíg a mutató a mező felett van, a [[Ctrl]] billentyűvel kis lépésekben. A beírás után kattints egy üres helyre, és a mező többé nem reagál. A méret tartós védelméhez jelöld ki az elemet, és kattints a pajzsra a beállítások tetején ({{ui:contextMenu.lockShape}}), vagy nyomd meg a [[Ctrl]]+[[Shift]]+[[L]] kombinációt: az elem továbbra is mozgatható, forgatható és csoportosítható, de a mérete megmarad. Ugyanaz a kattintás vagy billentyűkombináció oldja fel.
+
+Bővebben: [Kijelölés](chapter:select-and-arrange#selecting)
+
 ### Miért nem sikerül a csoportosítás, vagy miért vannak rések az eredményben?
 
 Vagy valamelyik rész nem zárt, ezt az üzenet meg is nevezi, vagy két rész majdnem összeér, de valójában nem érinti egymást. Bontsd fel a csoportot, igazítsd pontosan egymáshoz a részeket, vagy változtass kicsit egy méreten vagy pozíción, és csoportosíts újra. Az importált hálók vágásának határát meghaladó, nagyon sűrű hálókat egyáltalán nem egyesíti.

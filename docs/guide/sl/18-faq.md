@@ -414,6 +414,12 @@ Valj ima en sam premer, zato vsaka ročica spremeni obe strani hkrati, ne glede 
 
 Več: [Nastavitve oblike](chapter:shapes#nastavitve-oblike)
 
+### Velikost mojega dela se spremeni, ko zavrtim kolesce miške. Kako to preprečim?
+
+Ko klikneš v številsko polje, kolesce miške spreminja število, dokler je kazalec nad poljem, s [[Ctrl]] v majhnih korakih. Po vnosu klikni prazno mesto in polje se ne odziva več. Za trajno zaščito velikosti izberi del in klikni ščit na vrhu nastavitev ({{ui:contextMenu.lockShape}}) ali pritisni [[Ctrl]]+[[Shift]]+[[L]]: del lahko še vedno premikaš, vrtiš in združuješ v skupine, velikost pa ohrani. Isti klik ali ista bližnjica ga odklene.
+
+Več: [Izbiranje](chapter:select-and-arrange#selecting)
+
 ### Zakaj združevanje v skupino ne uspe ali zakaj ima rezultat vrzeli?
 
 Bodisi kateri od delov ni zaprt, kar sporočilo imenuje, bodisi se dva dela skoraj srečata, a se v resnici ne dotikata. Razdruži skupino, dele natančno poravnaj ali nekoliko spremeni velikost ali položaj in jih znova združi. Zelo goste mreže nad mejo za rezanje uvoženih mrež se sploh ne spojijo.

@@ -414,6 +414,12 @@ En cylinder har kun én diameter, så hvert håndtag ændrer begge sider på én
 
 Mere: [Formens indstillinger](chapter:shapes#formens-indstillinger)
 
+### Størrelsen på min del ændrer sig, når jeg drejer musehjulet. Hvordan undgår jeg det?
+
+Når du har klikket i et talfelt, ændrer musehjulet tallet, så længe markøren er over feltet, med [[Ctrl]] i små trin. Klik på et tomt sted efter indtastningen, så reagerer feltet ikke længere. Vil du beskytte størrelsen varigt, så vælg delen og klik på skjoldet øverst i indstillingerne ({{ui:contextMenu.lockShape}}), eller tryk [[Ctrl]]+[[Shift]]+[[L]]: Delen kan stadig flyttes, drejes og grupperes, men beholder sin størrelse. Det samme klik eller den samme genvej låser den op igen.
+
+Mere: [Valg](chapter:select-and-arrange#selecting)
+
 ### Hvorfor mislykkes gruppering, eller hvorfor har resultatet sprækker?
 
 Enten er en del ikke lukket, og så nævner beskeden den, eller også mødes to dele næsten uden rigtigt at røre hinanden. Opløs gruppen, justér delene præcist, eller ændr en størrelse eller en position en smule, og gruppér igen. Meget tætte mesh over grænsen for at skære i importerede mesh samles slet ikke.

@@ -414,6 +414,12 @@ Um cilindro tem um só diâmetro, por isso cada pega muda os dois lados ao mesmo
 
 Mais informações: [As definições da forma](chapter:shapes#the-shape-s-settings)
 
+### O tamanho da minha peça muda quando rodo a roda do rato. Como evito isso?
+
+Depois de clicar num campo numérico, a roda do rato altera o número enquanto o ponteiro estiver sobre o campo, com [[Ctrl]] em passos pequenos. Clique num espaço vazio depois de escrever e o campo deixa de reagir. Para proteger o tamanho de forma permanente, selecione a peça e clique no escudo no topo das definições ({{ui:contextMenu.lockShape}}) ou prima [[Ctrl]]+[[Shift]]+[[L]]: a peça ainda pode ser movida, rodada e agrupada, mas mantém o tamanho. O mesmo clique ou atalho desbloqueia-a.
+
+Mais informações: [Selecionar](chapter:select-and-arrange#selecting)
+
 ### Porque é que o agrupamento falha, ou porque é que o resultado tem falhas?
 
 Ou uma peça não está fechada, e a mensagem diz qual, ou duas peças quase se encontram sem se tocarem realmente. Desagrupa, alinha as peças com exatidão ou altera um pouco um tamanho ou uma posição, e volta a agrupar. As malhas muito densas acima do limite para cortar malhas importadas não são unidas de todo.

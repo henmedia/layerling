@@ -414,6 +414,12 @@ Un cilindro tiene un solo diámetro, así que cada tirador cambia los dos lados 
 
 Más información: [Los ajustes de la forma](chapter:shapes#los-ajustes-de-la-forma)
 
+### El tamaño de mi pieza cambia al girar la rueda del ratón. ¿Cómo lo evito?
+
+Después de hacer clic en un campo numérico, la rueda del ratón cambia su número mientras el puntero está sobre el campo, con [[Ctrl]] en pasos pequeños. Haz clic en un espacio vacío después de escribir y el campo dejará de reaccionar. Para proteger el tamaño de forma permanente, selecciona la pieza y haz clic en el escudo en la parte superior de sus ajustes ({{ui:contextMenu.lockShape}}) o pulsa [[Ctrl]]+[[Mayús]]+[[L]]: la pieza se puede seguir moviendo, girando y agrupando, pero conserva su tamaño. El mismo clic o atajo la desbloquea.
+
+Más información: [Seleccionar](chapter:select-and-arrange#selecting)
+
 ### ¿Por qué falla la agrupación, o por qué el resultado tiene huecos?
 
 O bien una pieza no está cerrada, y el mensaje dice cuál, o bien dos piezas casi se encuentran sin llegar a tocarse. Desagrupa, alinea las piezas con exactitud o cambia un poco un tamaño o una posición, y vuelve a agrupar. Las mallas muy densas que superan el límite para cortar mallas importadas no se unen en absoluto.

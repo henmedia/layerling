@@ -414,6 +414,12 @@ Válec má jen jeden průměr, takže každé táhlo mění obě strany zárove�
 
 Více: [Nastavení tvaru](chapter:shapes#nastaveni-tvaru)
 
+### Při otáčení kolečkem myši se mění velikost dílu. Jak tomu zabráním?
+
+Jakmile kliknete do číselného pole, kolečko myši mění jeho hodnotu, dokud je ukazatel nad polem, s [[Ctrl]] po malých krocích. Po zadání klikněte na prázdné místo a pole už nereaguje. Chcete-li velikost chránit trvale, vyberte díl a klikněte na štít nahoře v nastavení ({{ui:contextMenu.lockShape}}) nebo stiskněte [[Ctrl]]+[[Shift]]+[[L]]: díl lze dál přesouvat, otáčet a slučovat, ale velikost si zachová. Stejným kliknutím nebo zkratkou ho odemknete.
+
+Více: [Výběr](chapter:select-and-arrange#selecting)
+
 ### Proč se sloučení nezdaří, nebo proč má výsledek mezery?
 
 Buď některý díl není uzavřený, a hlášení ho jmenuje, nebo se dva díly téměř setkávají, ale ve skutečnosti se nedotýkají. Sloučení zrušte, díly přesně zarovnejte nebo trochu změňte některý rozměr či polohu a slučte znovu. Velmi husté sítě nad limitem pro řezání importovaných sítí se nespojí vůbec.

@@ -414,6 +414,12 @@ Ein Zylinder hat nur einen Durchmesser, darum ändert jeder Griff beide Seiten z
 
 Mehr dazu: [Die Einstellungen der Form](chapter:shapes#die-einstellungen-der-form)
 
+### Beim Drehen am Mausrad ändert sich die Größe meines Teils. Wie verhindere ich das?
+
+Hast du in ein Zahlenfeld geklickt, ändert das Mausrad die Zahl, solange der Mauszeiger über dem Feld steht, mit [[Strg]] in kleinen Schritten. Klicke nach dem Eintippen auf eine leere Stelle, dann reagiert das Feld nicht mehr. Soll die Größe dauerhaft geschützt sein, wähle das Teil aus und klicke auf den Schild oben in den Einstellungen ({{ui:contextMenu.lockShape}}) oder drücke [[Strg]]+[[Umschalt]]+[[L]]: Das Teil lässt sich weiter verschieben, drehen und gruppieren, behält aber seine Größe. Derselbe Klick oder dieselbe Taste entsperrt es wieder.
+
+Mehr dazu: [Auswählen](chapter:select-and-arrange#auswaehlen)
+
 ### Warum klappt das Gruppieren nicht, oder warum hat das Ergebnis Lücken?
 
 Entweder ist ein Teil nicht geschlossen, das nennt die Meldung, oder zwei Teile treffen sich fast, ohne sich wirklich zu berühren. Löse die Gruppe auf, richte die Teile genau aus oder ändere eine Größe oder Position ein wenig, und gruppiere erneut. Sehr dichte Netze über der Grenze für das Schneiden importierter Netze werden gar nicht vereint.

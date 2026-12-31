@@ -414,6 +414,12 @@ A cylinder has one diameter, so every handle changes both sides together, whethe
 
 More: [The shape's settings](chapter:shapes#the-shape-s-settings)
 
+### The size of my part changes when I turn the mouse wheel. How do I stop that?
+
+Once you have clicked into a number field, the mouse wheel changes its number while the pointer is over the field, with [[Ctrl]] in small steps. Click on empty space after typing, and the field no longer reacts. To protect the size for good, select the part and click the shield at the top of its settings ({{ui:contextMenu.lockShape}}) or press [[Ctrl]]+[[Shift]]+[[L]]: the part can still be moved, turned and grouped, but it keeps its size. The same click or key unlocks it.
+
+More: [Selecting](chapter:select-and-arrange#selecting)
+
 ### Why does grouping fail, or why does the result have gaps?
 
 Either a part is not closed, which the message names, or two parts almost meet without really touching. Ungroup, align the parts exactly or change a size or a position a little, and group again. Very dense meshes above the limit for cutting imported meshes are not joined at all.

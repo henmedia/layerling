@@ -414,6 +414,12 @@ En cylinder har bara en diameter, så varje handtag ändrar båda sidorna samtid
 
 Mer: [Formens inställningar](chapter:shapes#formens-instaellningar)
 
+### Storleken på min del ändras när jag rullar mushjulet. Hur hindrar jag det?
+
+När du har klickat i ett talfält ändrar mushjulet talet så länge pekaren är över fältet, med [[Ctrl]] i små steg. Klicka på en tom plats när du har skrivit, så reagerar fältet inte längre. Vill du skydda storleken varaktigt markerar du delen och klickar på skölden högst upp i inställningarna ({{ui:contextMenu.lockShape}}) eller trycker [[Ctrl]]+[[Skift]]+[[L]]: delen kan fortfarande flyttas, vridas och grupperas, men behåller sin storlek. Samma klick eller kortkommando låser upp den.
+
+Mer: [Markera](chapter:select-and-arrange#selecting)
+
 ### Varför misslyckas grupperingen, eller varför har resultatet glipor?
 
 Antingen är en del inte sluten, och då anger meddelandet vilken, eller så möts två delar nästan utan att röra vid varandra på riktigt. Dela upp gruppen, rikta in delarna exakt eller ändra en storlek eller en position lite, och gruppera igen. Mycket täta mesh över gränsen för att skära i importerade mesh slås inte ihop alls.

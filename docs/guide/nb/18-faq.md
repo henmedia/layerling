@@ -414,6 +414,12 @@ En sylinder har én diameter, så hvert håndtak endrer begge sider samtidig, en
 
 Mer: [Innstillingene til formen](chapter:shapes#the-shape-s-settings)
 
+### Størrelsen på delen min endres når jeg ruller musehjulet. Hvordan hindrer jeg det?
+
+Når du har klikket i et tallfelt, endrer musehjulet tallet så lenge pekeren er over feltet, med [[Ctrl]] i små trinn. Klikk på et tomt sted etter at du har skrevet, så reagerer ikke feltet lenger. Vil du beskytte størrelsen varig, velger du delen og klikker på skjoldet øverst i innstillingene ({{ui:contextMenu.lockShape}}) eller trykker [[Ctrl]]+[[Shift]]+[[L]]: Delen kan fortsatt flyttes, dreies og grupperes, men beholder størrelsen. Samme klikk eller snarvei låser den opp igjen.
+
+Mer: [Velge](chapter:select-and-arrange#selecting)
+
 ### Hvorfor mislykkes gruppering, eller hvorfor har resultatet spalter?
 
 Enten er en del ikke lukket, noe meldingen oppgir, eller så møtes to deler nesten uten å berøre hverandre ordentlig. Del opp gruppen igjen, juster delene nøyaktig eller endre en størrelse eller posisjon litt, og grupper på nytt. Svært tette nett over grensen for å skjære i importerte nett blir ikke slått sammen i det hele tatt.
