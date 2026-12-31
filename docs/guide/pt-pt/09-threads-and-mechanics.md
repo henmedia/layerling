@@ -153,6 +153,8 @@ O perfil {{ui:bentTube.profileUChannel}} é uma calha aberta para fita LED, mang
 
 ![Uma calha em U com uma curva e, à frente, a sua tampa, virada ao contrário como é impressa. O interruptor Tampa de encaixe nas definições está ligado.](shot:u-channel-lid)
 
+{{ui:prop.channelDovetail}}: Encaixa calhas pelas pontas com um clique: o início recebe um alojamento no fundo e o fim uma cauda que entra por cima no alojamento da calha seguinte. O exterior fica liso e ambas imprimem deitadas sem suportes. Um alojamento precisa de 18,5 mm de calha reta no início e uma cauda de 9 mm no fim. {{ui:prop.channelDovetailGap}}: Folga de cada lado da cauda: menos fica mais justo, mais fica mais solto. Só o alojamento muda, por isso qualquer cauda serve.
+
 Num tubo redondo com abertura redonda, {{ui:prop.bellEnd}} alarga o início, o fim ou ambos num encaixe para outro tubo do mesmo diâmetro exterior, com {{ui:prop.bellDepth}}, {{ui:prop.bellClearance}} (da folga medida da impressora) e cone de batente interior a 45°. O encaixe fica no troço reto da extremidade e, com {{ui:prop.tubeBoreHole}}, o seu furo mais largo também corta ao agrupar. Com o encaixe para baixo não precisa de suportes devido ao cone de 45° (no topo também imprime); teste primeiro um troço curto — as ligações impressas não garantem estanquidade ao ar.
 
 ## Acessórios de tubagem

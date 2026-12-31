@@ -153,6 +153,8 @@ El perfil {{ui:bentTube.profileUChannel}} es un canal abierto para una tira LED,
 
 ![Un canal en U con una curva y, delante, su tapa, boca abajo como se imprime. El interruptor Tapa a presión de los ajustes está activado.](shot:u-channel-lid)
 
+{{ui:prop.channelDovetail}}: Une canales por los extremos con un clic: el inicio recibe un alojamiento en el fondo y el final una cola que entra desde arriba en el alojamiento del canal siguiente. El exterior queda liso y ambos se imprimen tumbados sin soportes. Un alojamiento necesita 18,5 mm de canal recto al inicio y una cola 9 mm al final. {{ui:prop.channelDovetailGap}}: Holgura por lado alrededor de la cola: menos ajusta más, más queda más suelta. Solo cambia el alojamiento, así que cualquier cola encaja.
+
 En un tubo redondo con abertura redonda, {{ui:prop.bellEnd}} ensancha el inicio, el final o ambos en un casquillo para otro tubo del mismo diámetro exterior, con {{ui:prop.bellDepth}}, {{ui:prop.bellClearance}} (desde la holgura medida de tu impresora) y un cono de tope de 45° en el interior. El casquillo queda en el tramo recto final y con {{ui:prop.tubeBoreHole}} su abertura más ancha también corta al agrupar. Con el casquillo abajo sobre la placa no necesita soportes por el cono de 45° (hacia arriba también imprime); haz una prueba corta primero, ya que las uniones impresas no garantizan estanqueidad.
 
 ## Accesorios de tubería

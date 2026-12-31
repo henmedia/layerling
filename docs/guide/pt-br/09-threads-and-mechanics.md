@@ -153,6 +153,8 @@ O perfil {{ui:bentTube.profileUChannel}} é uma canaleta aberta para fita de LED
 
 ![Uma canaleta em U com uma curva e, à frente, a tampa dela, de cabeça para baixo como é impressa. O interruptor Tampa de encaixe nas configurações está ligado.](shot:u-channel-lid)
 
+{{ui:prop.channelDovetail}}: Encaixa canaletas pelas pontas com um clique: o início recebe um alojamento no fundo e o fim um rabo que entra por cima no alojamento da próxima canaleta. O lado de fora continua liso, e as duas imprimem deitadas sem suportes. Um alojamento precisa de 18,5 mm de canaleta reta no início, e um rabo de 9 mm no fim. {{ui:prop.channelDovetailGap}}: Folga de cada lado do rabo: menos fica mais justo, mais fica mais solto. Só o alojamento muda, então qualquer rabo serve.
+
 Em um tubo redondo com furo redondo, {{ui:prop.bellEnd}} alarga o início, o fim ou ambos em uma bolsa para outro tubo do mesmo diâmetro externo, com {{ui:prop.bellDepth}}, {{ui:prop.bellClearance}} (da folga medida da sua impressora) e cone de batente de 45° interno. A bolsa fica no trecho reto da ponta e, com {{ui:prop.tubeBoreHole}}, seu furo mais largo também corta ao agrupar. Com a bolsa voltada para baixo não precisa de suportes graças ao cone de 45° (no topo também imprime); teste um trecho curto primeiro — encaixes impressos não são garantidamente herméticos.
 
 ## Conexões de tubo
