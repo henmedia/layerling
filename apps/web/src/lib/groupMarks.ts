@@ -1,5 +1,7 @@
+import * as THREE from "three";
+import { quaternionForShape, rotationFromQuaternion } from "@/lib/editorBooleans";
 import { ungroupedParts } from "@/lib/ungroupAllLevels";
-import { canonicalizeShape, shapeDepth, shapeWidth } from "@/lib/workplaneShapes";
+import { canonicalizeShape, shapeDepth, shapeHasShapeDeform, shapeWidth } from "@/lib/workplaneShapes";
 import type { WorkplaneShape } from "@/types/layerling";
 
 /** A part as text, to tell whether it was changed: without what opening a group gives it, a tiny rounding apart. */
@@ -114,6 +116,55 @@ export function groupDeformOf(original: WorkplaneShape, rebuilt: WorkplaneShape)
   if (kept.taperTopDepth !== undefined) kept.taperTopDepth *= deep;
   if (kept.taperBottomDepth !== undefined) kept.taperBottomDepth *= deep;
   if (kept.slopeEnd !== undefined) kept.slopeEnd *= high;
+  if (kept.sideDrop !== undefined) kept.sideDrop *= high;
   if (kept.narrowEnd !== undefined) kept.narrowEnd *= kept.narrowSide === "left" || kept.narrowSide === "right" ? deep : wide;
   return kept;
+}
+
+/** Whether a deformed group is turned (and not mirrored), so rebuilding its parts in its unturned frame can keep its form. */
+export function isTurnedDeformedGroup(shape: WorkplaneShape): boolean {
+  return Boolean(
+    shapeHasShapeDeform(shape)
+    && (shape.rotation || shape.rotationX || shape.rotationZ)
+    && !shape.mirrorX && !shape.mirrorY && !shape.mirrorZ,
+  );
+}
+
+/** Moves world-space parts back into a turned group's unturned frame around the group's middle, ready to rebuild. */
+export function unturnPartsForDeformedGroup(original: WorkplaneShape, parts: readonly WorkplaneShape[]): WorkplaneShape[] {
+  const origin = new THREE.Vector3(original.x, (original.elevation ?? 0) + original.height / 2, original.z);
+  const invTurn = quaternionForShape(original).invert();
+  return parts.map((part) => {
+    const center = new THREE.Vector3(part.x, (part.elevation ?? 0) + part.height / 2, part.z)
+      .sub(origin)
+      .applyQuaternion(invTurn)
+      .add(origin);
+    const rot = rotationFromQuaternion(invTurn.clone().multiply(quaternionForShape(part)));
+    return canonicalizeShape({
+      ...part,
+      x: center.x,
+      z: center.z,
+      elevation: center.y - part.height / 2,
+      ...rot,
+    });
+  });
+}
+
+/** Turns a group rebuilt in its unturned frame back to `original`'s rotation around `original`'s middle. */
+export function returnDeformedGroupToPose(original: WorkplaneShape, rebuilt: WorkplaneShape): WorkplaneShape {
+  const origin = new THREE.Vector3(original.x, (original.elevation ?? 0) + original.height / 2, original.z);
+  const turn = quaternionForShape(original);
+  const center = new THREE.Vector3(rebuilt.x, (rebuilt.elevation ?? 0) + rebuilt.height / 2, rebuilt.z)
+    .sub(origin)
+    .applyQuaternion(turn)
+    .add(origin);
+  return {
+    ...rebuilt,
+    x: center.x,
+    z: center.z,
+    elevation: center.y - rebuilt.height / 2,
+    rotation: original.rotation,
+    rotationX: original.rotationX,
+    rotationZ: original.rotationZ,
+  };
 }
