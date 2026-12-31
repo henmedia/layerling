@@ -311,7 +311,7 @@ export function isStoredLightLetters(value: unknown): boolean {
   const clean = normalizeLightLettersSettings(stored);
   const same = Object.entries(clean).every(([key, fits]) => stored[key] === undefined
     || (Array.isArray(fits) ? Array.isArray(stored[key]) && (stored[key] as unknown[]).length <= MAX_LIGHT_LETTER_PLACES && (stored[key] as unknown[]).every(isSpot)
-      : typeof fits === "number" ? typeof stored[key] === "number" && Math.abs((stored[key] as number) - fits) < 1e-3 : stored[key] === fits)));
+      : typeof fits === "number" ? typeof stored[key] === "number" && Math.abs((stored[key] as number) - fits) < 1e-3 : stored[key] === fits));
   if (!same) return false;
   if (outline !== undefined && !normalizeLightOutline(outline)) return false;
   return clean.source === "text" || outline !== undefined;
