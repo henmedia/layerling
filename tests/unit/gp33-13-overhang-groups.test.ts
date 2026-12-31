@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { groupedShape } from "@/lib/editorBooleans";
+import { expandBundles, groupedShape } from "@/lib/editorBooleans";
 import { meshForShape } from "@/lib/editorMeshCore";
 import { bodyOverhang, overhangCover, overhangFigures } from "@/lib/overhangFigures";
 import type { WorkplaneShape } from "@/types/layerling";
@@ -30,6 +30,9 @@ describe("overhang figures of a plain group (gp33-13)", () => {
     const grouped = overhangFigures([group(parts)], 45);
     expect(grouped.areaMm2).toBeCloseTo(50, 6);
     expect(grouped.steepest).toEqual({ degrees: 90, id: "group", name: "Group" });
+    // The parts of a bundle are taken out of it for this; the figures still name the bundle in the design.
+    expect(overhangFigures([group(parts, { groupOperation: "bundle" })], 45).steepest?.id).toBe("group");
+    expect(overhangFigures(expandBundles([group(parts, { groupOperation: "bundle" })]), 45).steepest?.id).toBe("group");
     // Apart from each other nothing covers the face.
     expect(overhangFigures([group([box("foot"), box("head", { elevation: 10.2, x: 5 })])], 45).areaMm2).toBeCloseTo(100, 6);
   });

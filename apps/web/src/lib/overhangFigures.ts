@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { MeshBVH } from "three-mesh-bvh";
 import { BREAKAWAY_FOOT_MM, standsOnBreakawayBase } from "@/lib/breakawayBase";
 import { appendMeshData, importedMeshWorldPositions, meshForShape, meshWithPileRanges, type Vec3 } from "@/lib/editorMeshCore";
-import { expandBundles } from "@/lib/editorBooleans";
+import { expandBundles, exportBundleScopeOf } from "@/lib/editorBooleans";
 import { numberLocale, t } from "@/lib/i18n";
 import { OVERHANG_PLATE_TOLERANCE, overhangArea, overhangAreaFlat } from "@/lib/overhang";
 import { displayShapeName } from "@/lib/shapeCatalog";
@@ -512,7 +512,7 @@ export function overhangFigures(shapes: readonly WorkplaneShape[], angle: number
     const body = bodyOverhang(shape, angle, Infinity, cover, true);
     areaMm2 += body.areaMm2;
     if (body.steepestDegrees !== null && (!steepest || body.steepestDegrees > steepest.degrees)) {
-      steepest = { degrees: body.steepestDegrees, id: shape.id, name: displayShapeName(shape) };
+      steepest = { degrees: body.steepestDegrees, id: exportBundleScopeOf(shape) ?? shape.id, name: displayShapeName(shape) };
     }
   }
   return { angle, areaMm2, steepest };
