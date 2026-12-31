@@ -324,6 +324,24 @@ export function wheelLoopArea(loop: readonly WheelSegment[]): number {
   return twice / 2;
 }
 
+/** How far along a chain, from its start, the chain's nearest point to `point` lies. */
+export function wheelChainPlace(chain: readonly WheelSegment[], point: WheelPoint): number {
+  let best = Infinity;
+  let place = 0;
+  let along = 0;
+  for (const segment of chain) {
+    const length = wheelSegmentLength(segment);
+    const t = Math.min(1, Math.max(0, wheelShareOf(segment, point)));
+    const apart = distance(wheelSegmentPoint(segment, t), point);
+    if (apart < best - 1e-12) {
+      best = apart;
+      place = along + t * length;
+    }
+    along += length;
+  }
+  return place;
+}
+
 /**
  * How far a point lies from a chain: positive on its left side (the outside of an outline that runs clockwise),
  * negative on its right.

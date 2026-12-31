@@ -172,10 +172,20 @@ function glyphOutlines(glyph: TyreGlyph): Flat[][] {
   return glyph.map((loop, index) => wound(tyreGlyphPoints(loop), index > 0)).filter((points) => points.length >= 3);
 }
 
+/**
+ * The steps a tyre and its rim are turned in: the same for both, by the tyre's size, which both know. So the tyre's bore
+ * and the rim's seat have their corners at the same places, and a tyre asked for without play lies on its rim. Each
+ * turned by its own size, the two had different corners on the same circle and ran through each other between them.
+ */
+function wheelSteps(plan: TyrePlan | RimPlan) {
+  // A rim asked for larger than its tyre is turned by its own size.
+  return turnSteps(Math.max(plan.settings.wheelDiameter / 2, "features" in plan ? plan.diameter / 2 : 0));
+}
+
 function joinedTyre(runtime: ManifoldToplevel, plan: TyrePlan, glyphs: readonly TyreGlyph[]): Float32Array | null {
   const build = new Builder(runtime);
   try {
-    const steps = turnSteps(plan.diameter / 2);
+    const steps = wheelSteps(plan);
     const parts: Manifold[] = [build.body(turned(plan.body, steps))];
     for (const ring of plan.rings) {
       const whole = build.body(turned(ring.loop, steps));
@@ -204,7 +214,7 @@ function joinedTyre(runtime: ManifoldToplevel, plan: TyrePlan, glyphs: readonly 
 function joinedRim(runtime: ManifoldToplevel, plan: RimPlan): Float32Array | null {
   const build = new Builder(runtime);
   try {
-    const steps = turnSteps(plan.diameter / 2);
+    const steps = wheelSteps(plan);
     const solid: Manifold[] = plan.body.map((loop) => build.body(turned(loop, steps)));
     const cuts: Manifold[] = [];
     for (const feature of plan.features) {

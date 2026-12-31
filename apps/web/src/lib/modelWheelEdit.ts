@@ -154,14 +154,14 @@ const TYRE_NOTES: Record<TyreWarning, string> = {
   hollowOverhang: "the hollow has a ceiling that needs supports; they come out through the opening for the rim",
   tooManyBlocks: "the tread would have more than 1600 blocks and is left smooth: lower tyreTreadCount or tyreTreadRows",
   textShortened: "tyreTextSize is more than the sidewall has room for: the letters are smaller",
-  sidewallFull: "the sidewall has no room for all of its rings, ribs and writing: some are left out (ask for fewer rings or smaller letters, or the tyre is too small for them)",
+  sidewallFull: "the sidewall has no room for all of its rings, ribs and writing: some are left out (ask for fewer rings, smaller letters or a lower tyreRelief, which near the bead would reach into the rim's edge; or the tyre is too small for them)",
 };
 
 const RIM_NOTES: Record<RimWarning, string> = {
-  spokesTooWide: "the spokes leave no window between them: the face is closed",
+  spokesTooWide: "the spokes leave no window between them: the face is closed, and rimSpokeSplit has nothing to split",
   boltsOutside: "the bolt circle does not lie on the hub or on a closed part of the face, or the bolts are too small to build: they are left out",
   axleTooLarge: "the axle's seat is wider than the hub has room for and is left out: raise rimHub or lower rimAxleSize",
-  boreTooLarge: "the centre hole is as wide as the hub or wider and is left out: raise rimHub or lower rimBore",
+  boreTooLarge: "the centre hole would leave the hub no wall (0.2 mm at least) and is left out: raise rimHub or lower rimBore",
   needsSupports: "needs supports under its face; front down it prints without any only with rimDish 0, rimCone 0 and no bolt heads, cap or ring",
 };
 

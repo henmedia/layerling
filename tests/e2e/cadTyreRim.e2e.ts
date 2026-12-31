@@ -145,6 +145,24 @@ describe("a rim's exact body (Discussion #2875)", () => {
   }, 120_000);
 });
 
+describe("a rim's exact body at the limits of its settings (Discussion #2875)", () => {
+  it("is one solid where a run of random settings found two", () => {
+    // Wide, twisted, split spokes that leave no window: the windows cut into them all the same met round the hub.
+    checkExact(made("rim", {
+      wheelPreset: "tractor", wheelDesignation: "", wheelDiameter: 25, wheelWidth: 10.93, wheelRim: 10.29, wheelPlay: 0.4, wheelRimWidth: 10.29, wheelFlange: 1.33,
+      rimStyle: "spokes", rimFlange: "front", rimAxle: "square", rimBoltStyle: "holes", rimRing: false, rimWall: 0.4, rimFace: 5.95, rimDish: 8.18, rimCone: 77.81,
+      rimSpokes: 21, rimSpokeWidth: 2.89, rimSpokeTaper: 272.16, rimSpokeTwist: 40.3, rimSpokeSplit: 80, rimHoles: 36, rimHoleSize: 6.43, rimHub: 5.33, rimHubLength: 1.39,
+      rimBore: 1.1, rimAxleSize: 10.84, rimAxleDepth: 2.05, rimAxlePlay: 1, rimBolts: 6, rimBoltCircle: 8.36, rimBoltSize: 1.82, rimCap: 1.59,
+    }));
+    // Six large holes, and five long ones, that ran into each other round the disc.
+    checkExact(made("rim", { wheelPreset: "offRoad", rimHub: 2, rimHoles: 6, rimHoleSize: 50 }));
+    checkExact(made("rim", { wheelPreset: "tractor", rimHub: 2, rimHoles: 5, rimHoleSize: 50, rimHoleShape: "slot" }));
+    // A centre hole under a high cap, and a seat that comes out at the hub's front: the cap's top was left as a lid.
+    checkExact(made("rim", { wheelPreset: "truck", rimCap: 11.4, rimBore: 10 }));
+    checkExact(made("rim", { wheelPreset: "car", rimAxle: "round", rimAxleSize: 8, rimAxleDepth: 6.5, rimBore: 0 }));
+  }, 180_000);
+});
+
 describe("a tyre's exact body (Discussion #2875)", () => {
   it("is one valid solid for a road tread with writing, tractor lugs, hollow knobs and a ribbed sidewall", () => {
     for (const preset of ["car", "tractor", "buggy", "truck"] as const) {
@@ -185,6 +203,18 @@ describe("a tyre's exact body (Discussion #2875)", () => {
       }
     }
   }, 600_000);
+
+  it("stands on the floor of its box where its blocks are cut off level with it", () => {
+    // The tread taken far round a round sidewall, its blocks left square: the lowest point of the ring they are cut
+    // from lies in a groove, and the tyre stood above the floor of its box. The blocks are measured where they stand and
+    // cut off level there, on the mesh and on the exact body alike.
+    const shape = made("tyre", { wheelPreset: "offRoad", tyreTread: "chevronBlocks", tyreTreadChamfer: false, tyreTreadDepth: 5, tyreTreadWrap: 95, tyreSidewall: 100, tyreCrown: 80, tyreTreadRows: 9, tyreRings: 0, tyreText: "" });
+    const mesh = meshForShape(shape)!;
+    const [lowest, highest] = mesh.vertices.reduce(([low, high], vertex) => [Math.min(low, vertex[1]), Math.max(high, vertex[1])], [Infinity, -Infinity]);
+    expect(lowest).toBeCloseTo(0, 2);
+    expect(highest).toBeCloseTo(shape.height, 2);
+    checkExact(shape);
+  }, 300_000);
 
   it("keeps the blocks of a wide tyre's upper shoulder whole", () => {
     // The truck's tyre at 1:5 is 70 mm wide: its upper blocks lie further over the level the tyre rests on than a block is

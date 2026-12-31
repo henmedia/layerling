@@ -452,6 +452,9 @@ describe("the cross-sections", () => {
     expect(wide.warnings).not.toContain("boltsOutside");
     expect(rimPlan({ rimBore: 6 }).warnings).not.toContain("boreTooLarge");
     expect(rimPlan({ rimBore: 0 }).warnings).not.toContain("boreTooLarge");
+    // One a hair narrower than the hub would leave it a wall that falls apart: left out as well.
+    expect(rimPlan({ rimBore: 14.9 }).warnings).toContain("boreTooLarge");
+    expect(rimPlan({ rimBore: 14.5 }).warnings).not.toContain("boreTooLarge");
     expect(wheelNotes(made("rim", { rimBore: 16 })).join(" | ")).toMatch(/centre hole.*left out/);
     // A cone that is not built, because the hub fills the barrel, needs no supports.
     expect(rimPlan({ rimHub: 60, rimCone: 3, rimDish: 0, rimBolts: 0, rimCap: 0 }).warnings).not.toContain("needsSupports");
@@ -465,6 +468,84 @@ describe("the cross-sections", () => {
       expect(rimPlan({ ...flat, ...change }).warnings, JSON.stringify(change)).toContain("needsSupports");
     }
     expect(rimPlan({ ...flat, rimBolts: 5, rimBoltStyle: "holes" }).warnings).not.toContain("needsSupports");
+  });
+
+  it("splits no spoke where the spokes leave no window between them, and keeps a split within its own spoke", () => {
+    // Spokes too wide for windows are one closed face. Split all the same, the windows cut into them ran into each
+    // other round the hub and cut it loose from the barrel.
+    const wide = { ...wheelPresetFields("slick", "rim"), rimSpokes: 24, rimSpokeWidth: 6, rimSpokeTaper: 250, rimSpokeSplit: 70 };
+    expect(rimPlan(wide).warnings).toContain("spokesTooWide");
+    expect(rimPlan(wide).features.filter((feature) => feature.cut && feature.count === 24)).toHaveLength(0);
+    expect(body(wheelTriangles("rim", wide)).decompose()).toHaveLength(1);
+    // A rim that a run of random settings found in two pieces: 21 wide, twisted, split spokes on a steep cone.
+    const found: WheelFields = {
+      wheelPreset: "tractor", wheelDesignation: "", wheelDiameter: 25, wheelWidth: 10.93, wheelRim: 10.29, wheelPlay: 0.4, wheelRimWidth: 10.29, wheelFlange: 1.33,
+      rimStyle: "spokes", rimFlange: "front", rimAxle: "square", rimBoltStyle: "holes", rimRing: false, rimWall: 0.4, rimFace: 5.95, rimDish: 8.18, rimCone: 77.81,
+      rimSpokes: 21, rimSpokeWidth: 2.89, rimSpokeTaper: 272.16, rimSpokeTwist: 40.3, rimSpokeSplit: 80, rimHoles: 36, rimHoleSize: 6.43, rimHub: 5.33, rimHubLength: 1.39,
+      rimBore: 1.1, rimAxleSize: 10.84, rimAxleDepth: 2.05, rimAxlePlay: 1, rimBolts: 6, rimBoltCircle: 8.36, rimBoltSize: 1.82, rimCap: 1.59,
+    };
+    expect(body(wheelTriangles("rim", found)).decompose()).toHaveLength(1);
+    // Spokes with windows beside them are split as before: five windows between them and five within.
+    const split = { ...wheelPresetFields("slick", "rim"), rimSpokes: 5, rimSpokeWidth: 8, rimSpokeSplit: 60 };
+    expect(rimPlan(split).features.filter((feature) => feature.cut && feature.count === 5)).toHaveLength(2);
+    expect(body(wheelTriangles("rim", split)).decompose()).toHaveLength(1);
+  });
+
+  it("keeps a window between two spokes within its own step round the hub", () => {
+    // The sides of very wide, much twisted spokes meet the barrel's circle far from their own spoke: the window drawn
+    // between them reached over its neighbours, and 23 of them took the face and the hub away.
+    const fields: WheelFields = {
+      wheelPreset: "tractor", wheelDesignation: "", wheelDiameter: 400, wheelWidth: 260.99, wheelRim: 148.36, wheelRimWidth: 226.47, wheelFlange: 14.05, wheelPlay: 0,
+      rimStyle: "spokes", rimFlange: "both", rimWall: 9.79, rimFace: 82.79, rimDish: 0, rimCone: 43.56, rimSpokes: 23, rimSpokeWidth: 133.86, rimSpokeTaper: 300,
+      rimSpokeTwist: -60, rimSpokeSplit: 0, rimHub: 76.22, rimHubLength: 5.49, rimBore: 41.23, rimAxle: "none", rimBolts: 0, rimCap: 8.72, rimRing: false,
+    };
+    const plan = rimPlan(fields);
+    expect(plan.warnings).toContain("spokesTooWide");
+    const triangles = wheelTriangles("rim", fields);
+    expect(body(triangles).decompose()).toHaveLength(1);
+    expect(box(triangles).high[1]).toBeCloseTo(plan.height, 1);
+  });
+
+  it("leaves a wall between a few large holes in a disc, round or long", () => {
+    // Neighbours are apart by the straight line between them, not by the stretch of the circle: measured along the
+    // circle, six large holes ran into each other and cut the hub loose, and so did five long ones at their round ends.
+    const round = { ...wheelPresetFields("offRoad", "rim"), rimHub: 2, rimHoles: 6, rimHoleSize: 50 };
+    const [first] = rimPlan(round).features.filter((feature) => feature.cut && feature.count === 6)[0].outline;
+    expect(first.kind).toBe("arc");
+    if (first.kind === "arc") expect(2 * first.c.u * Math.sin(Math.PI / 6) - 2 * first.radius).toBeGreaterThan(0.4 - 1e-9);
+    expect(body(wheelTriangles("rim", round)).decompose()).toHaveLength(1);
+    const long = { ...wheelPresetFields("tractor", "rim"), rimHub: 2, rimHoles: 5, rimHoleSize: 50, rimHoleShape: "slot" as const };
+    expect(rimPlan(long).features.filter((feature) => feature.cut && feature.count === 5)).toHaveLength(1);
+    expect(body(wheelTriangles("rim", long)).decompose()).toHaveLength(1);
+  });
+
+  it("cuts a centre hole, and a seat that comes out at the hub's front, through the cap's top", () => {
+    // A centre hole ended a millimetre over the cap's edge round it, a seat inside the cap: under a high cap either
+    // left the cap's top as a lid that hung in the air.
+    const bored = { ...wheelPresetFields("truck", "rim"), rimCap: 11.4, rimBore: 10 };
+    const seated = { ...wheelPresetFields("car", "rim"), rimAxle: "round" as const, rimAxleSize: 8, rimAxleDepth: 6.5, rimBore: 0 };
+    for (const fields of [bored, seated]) {
+      const triangles = wheelTriangles("rim", fields);
+      expect(body(triangles).decompose(), JSON.stringify(fields)).toHaveLength(1);
+      expect(box(triangles).high[1], JSON.stringify(fields)).toBeCloseTo(rimPlan(fields).height, 1);
+    }
+    // A seat that ends inside the hub leaves the cap whole.
+    const short = { ...seated, rimAxleDepth: 4 };
+    expect(rimPlan(short).height).toBeGreaterThan(rimPlan(seated).height - 1e-9);
+    expect(body(wheelTriangles("rim", short)).decompose()).toHaveLength(1);
+  });
+
+  it("stands bolt heads on the face of a steep cone, never beyond the hub", () => {
+    // Half on the hub and half on the face, the heads were stood where the cone would be if it ran on under the hub:
+    // on a steep cone that was far below the rim, outside its box.
+    const fields = { ...wheelPresetFields("tractor", "rim"), rimCone: -60, rimHubLength: 2.4, rimBoltCircle: 23 };
+    const plan = rimPlan(fields);
+    expect(plan.warnings).not.toContain("boltsOutside");
+    const triangles = wheelTriangles("rim", fields);
+    const { low, high } = box(triangles);
+    expect(low[1]).toBeCloseTo(0, 2);
+    expect(high[1]).toBeCloseTo(plan.height, 2);
+    expect(body(triangles).decompose()).toHaveLength(1);
   });
 });
 
@@ -520,6 +601,17 @@ describe("the meshes", () => {
       expect(sloped, preset).toBeLessThan(0.05 * square);
     }
   }, 60_000);
+
+  it("are as high as their box where the tread is taken far round a round sidewall", () => {
+    // The lowest point of the ring the blocks are cut from lay in a groove between two rows of them: measured by the
+    // ring, the tyre stood above the floor of its box.
+    const fields = { ...wheelPresetFields("offRoad", "tyre"), tyreTread: "chevronBlocks" as const, tyreTreadChamfer: false, tyreTreadDepth: 5, tyreTreadWrap: 95, tyreSidewall: 100, tyreCrown: 80, tyreTreadRows: 9, tyreRings: 0, tyreText: "" };
+    const triangles = wheelTriangles("tyre", fields);
+    const { low, high } = box(triangles);
+    expect(low[1]).toBeCloseTo(0, 2);
+    expect(high[1]).toBeCloseTo(wheelNaturalSize("tyre", fields).height, 2);
+    expect(body(triangles).decompose()).toHaveLength(1);
+  });
 
   it("lay a tyre on its sidewall: the blocks under its shoulder never reach below it", () => {
     const fields = wheelPresetFields("tractor", "tyre");
@@ -627,6 +719,38 @@ describe("a tyre on its rim", () => {
     // A rim made larger than its tyre's diameter has edges as asked: nothing is known of the tyre then.
     expect(rimPlan({ ...sizes, wheelRim: 80 }).diameter).toBeCloseTo(88, 6);
   }, 60_000);
+
+  /** The room a tyre and the rim made for it share, and the rim's own. */
+  const sharedRoom = (fields: WheelFields) => {
+    const tyre = made("tyre", fields);
+    const rim = { ...wheelCompanion(tyre)!, id: "rim", name: "Rim" } as WorkplaneShape;
+    const [tyreBody, rimBody] = [body(wheelTriangles("tyre", tyre)), body(wheelTriangles("rim", rim))];
+    const lift = wheelMiddleHeight("tyre", tyre) - wheelMiddleHeight("rim", rim);
+    return { shared: tyreBody.intersect(rimBody.translate([0, lift, 0])).volume(), rim: rimBody.volume(), plan: tyrePlan(tyre) };
+  };
+
+  it("keeps what stands on its sidewall clear of the rim's edge", () => {
+    // A wide tyre on a narrow rim leans in to its bead, and what stands square on that sidewall points to the axle: a
+    // high ring low on it reached into the edge of the rim.
+    const tractor = sharedRoom({ wheelPreset: "tractor", wheelRimWidth: 12, wheelFlange: 5, tyreRelief: 2, tyreRings: 4, tyreInnerSide: true, tyreText: "" });
+    expect(tractor.shared).toBeLessThan(1e-6 * tractor.rim);
+    // The rings went to places with room for them: four on either sidewall, and the tread.
+    expect(tractor.plan.rings).toHaveLength(9);
+    expect(tractor.plan.warnings).not.toContain("sidewallFull");
+    // Where there is no such place, what is left out is said.
+    const balloon = sharedRoom({ wheelPreset: "balloon", wheelRimWidth: 6, wheelFlange: 2, tyreRelief: 2, tyreRings: 4, tyreRibs: 40, tyreInnerSide: true, tyreText: "" });
+    expect(balloon.shared).toBeLessThan(1e-6 * balloon.rim);
+    expect(balloon.plan.warnings).toContain("sidewallFull");
+  }, 60_000);
+
+  it("lies on its rim where no play is asked for: the two are turned in the same steps", () => {
+    // Each turned by its own size, the tyre's bore and the rim's seat had their corners at different places on the same
+    // circle, and ran through each other between them.
+    for (const preset of WHEEL_PRESETS) {
+      const { shared, rim } = sharedRoom({ wheelPreset: preset, wheelPlay: 0 });
+      expect(shared, preset).toBeLessThan(1e-6 * rim);
+    }
+  }, 120_000);
 
   it("is laid into a tyre that is turned, stands, is mirrored or stretched", () => {
     const tyre = made("tyre", { wheelPreset: "offRoad" }, { x: 30, z: -12, elevation: 5, rotation: 30, rotationX: 90, mirrorX: true });

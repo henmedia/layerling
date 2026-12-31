@@ -5,6 +5,7 @@ import {
   wheelChainAt,
   wheelChainDistance,
   wheelChainLength,
+  wheelChainPlace,
   wheelChainPoints,
   wheelClosedLoop,
   wheelCrossing, wheelShareOf,
@@ -611,6 +612,35 @@ function surfaceFrame(section: TyreSection, turn: number, s: number, height: num
 const dot = (a: Vec3, b: Vec3) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 
 /**
+ * Where the slope under a block begins, for printing with the axle up: at the lowest and outermost point of the outline
+ * between the two places across the tread (from the crown) that the block stands between.
+ */
+function blockFoot(section: TyreSection, low: number, high: number): number {
+  let foot = Infinity;
+  // Over the lower shoulder the lowest point lies between the block's corners: looked for along the whole block.
+  for (let step = 0; step <= 16; step += 1) {
+    const at = wheelChainAt(section.chain, section.crown + low + ((high - low) * step) / 16).point;
+    foot = Math.min(foot, at.u - at.r);
+  }
+  // The outline is drawn in straight pieces, so the lowest point is one of their corners: on a tyre a metre across
+  // it lay further under the points looked at than the cone begins under the foot.
+  let along = -section.crown;
+  for (const piece of section.chain) {
+    if (along > low && along < high) foot = Math.min(foot, piece.a.u - piece.a.r);
+    along += wheelSegmentLength(piece);
+  }
+  return foot;
+}
+
+/**
+ * The cone a sloped block is cut by begins a hair under its foot: through the foot itself it only touched the body
+ * there, and what it left between itself and the body ran out into faces of no width that the kernel could not close.
+ */
+function slopeUnder(foot: number, height: number) {
+  return foot - Math.SQRT2 * Math.min(0.03, 0.15 * height);
+}
+
+/**
  * The prisms of blocks drawn flat (x along the ring at the radius `radius`, s across it from the crown) on a ring of
  * the height `height`: each block is cut into pieces short enough to follow the tyre round and over the shoulder, and
  * each piece stands along the tyre's normal in its own middle.
@@ -621,23 +651,8 @@ function blockPrisms(section: TyreSection, blocks: Flat[][], radius: number, hei
   for (const block of blocks) {
     // For printing with the axle up: nothing of a block lies under the cone that rises at 45 degrees from the lowest and
     // outermost point of its own foot, so its underside slopes and never hangs free. The foot itself stays whole.
-    let foot = Infinity;
-    if (chamfer) {
-      // Over the lower shoulder the lowest point lies between the block's corners: looked for along the whole block.
-      const across = block.map((point) => point[1]);
-      const [low, high] = [Math.min(...across), Math.max(...across)];
-      for (let step = 0; step <= 16; step += 1) {
-        const at = wheelChainAt(section.chain, section.crown + low + ((high - low) * step) / 16).point;
-        foot = Math.min(foot, at.u - at.r);
-      }
-      // The outline is drawn in straight pieces, so the lowest point is one of their corners: on a tyre a metre across
-      // it lay further under the points looked at than the cone begins under the foot.
-      let along = -section.crown;
-      for (const piece of section.chain) {
-        if (along > low && along < high) foot = Math.min(foot, piece.a.u - piece.a.r);
-        along += wheelSegmentLength(piece);
-      }
-    }
+    const across = block.map((point) => point[1]);
+    const foot = chamfer ? blockFoot(section, Math.min(...across), Math.max(...across)) : Infinity;
     for (const strip of strips(block, 0, turnStep)) {
       const span = strip.map((point) => point[1]);
       const [low, high] = [Math.min(...span), Math.max(...span)];
@@ -664,9 +679,7 @@ function blockPrisms(section: TyreSection, blocks: Flat[][], radius: number, hei
         if (flatArea(corners) < 0) corners.reverse();
         // The cone is a plane to each piece: the one that touches it at the piece's own place round the axle.
         const [cos, sin] = [Math.cos((sign * centre[0]) / radius), Math.sin((sign * centre[0]) / radius)];
-        // The cone begins a hair under the foot: through the foot itself it only touched the body there, and what it left
-        // between itself and the body ran out into faces of no width that the kernel could not close.
-        const under = foot - Math.SQRT2 * Math.min(0.03, 0.15 * height);
+        const under = slopeUnder(foot, height);
         const keep = chamfer ? [{ point: [-under * cos, 0, -under * sin] as Vec3, normal: [-cos * Math.SQRT1_2, Math.SQRT1_2, -sin * Math.SQRT1_2] as Vec3 }] : undefined;
         out.push({ ...frame, outline: corners, from: -(height + deepest + 4 * sinkOf(section.settings) + 0.3), to: 0.3, ...(keep ? { keep } : {}) });
       }
@@ -686,6 +699,44 @@ function placeAtRadius(section: TyreSection, radius: number): number {
   return (low + high) / 2;
 }
 
+/**
+ * How far a ring of blocks reaches: points of its outer side that the blocks surely take in, `cover` being the stretches
+ * across the tread (from the crown) that the blocks stand on. Where the tread is taken far round a round sidewall, the
+ * ring's own lowest point can lie in a groove between two rows of blocks: a tyre measured by the whole ring stood a
+ * little above the floor of its box. Of a block sloped for printing only what its slope leaves counts.
+ */
+function blocksReach(section: TyreSection, ring: WheelRing, cover: readonly [number, number][], height: number, sloped: boolean): WheelPoint[] {
+  const top = wheelChainPoints(ring.top, 0.01).map((point) => ({ point, place: wheelChainPlace(section.chain, point) - section.crown }));
+  const out: WheelPoint[] = [];
+  for (const [from, to] of cover) {
+    const under = sloped ? slopeUnder(blockFoot(section, from, to), height) : -Infinity;
+    /** The point itself, or where the slope cuts the way up to it from the outline. */
+    const kept = (point: WheelPoint, place: number): WheelPoint => {
+      if (point.u - point.r >= under) return point;
+      const foot = wheelChainAt(section.chain, section.crown + place).point;
+      const [low, high] = [foot.u - foot.r, point.u - point.r];
+      const share = low > high ? clamp((low - under) / (low - high), 0, 1) : 0;
+      return wheelPoint(foot.u + (point.u - foot.u) * share, foot.r + (point.r - foot.r) * share);
+    };
+    for (const { point, place } of top) if (place >= from - 1e-6 && place <= to + 1e-6) out.push(kept(point, place));
+    // And where a block ends between two corners of the ring: there its end wall, square to the tyre, meets the ring's outer side.
+    for (const place of [from, to]) {
+      if (place < ring.span[0] - 1e-6 || place > ring.span[1] + 1e-6) continue;
+      const at = wheelChainAt(section.chain, section.crown + place);
+      const up = wheelPoint(at.point.u + at.left.u * (height + 1), at.point.r + at.left.r * (height + 1));
+      const wall = wheelLine(at.point, up);
+      let nearest: WheelPoint | null = null;
+      for (const piece of ring.top) {
+        const met = wheelCrossing(wall, piece, up);
+        if (!met || wheelShareOf(piece, met) < -1e-9 || wheelShareOf(piece, met) > 1 + 1e-9 || wheelShareOf(wall, met) < -1e-9 || wheelShareOf(wall, met) > 1 + 1e-9) continue;
+        if (!nearest || wheelShareOf(wall, met) < wheelShareOf(wall, nearest)) nearest = met;
+      }
+      if (nearest) out.push(kept(nearest, place));
+    }
+  }
+  return out;
+}
+
 /** Everything a tyre is made of. */
 export function tyrePlan(fields: WheelFields): TyrePlan {
   const section = tyreSection(fields);
@@ -693,6 +744,7 @@ export function tyrePlan(fields: WheelFields): TyrePlan {
   const rings: WheelRing[] = [];
   let blocks = 0;
   let treadBlocksRing: WheelRing | null = null;
+  let treadCover: [number, number][] = [];
   const top = s.wheelDiameter / 2;
   // The tread: its pattern drawn flat on the tread's own length round the tyre, then stood on the body.
   const count = s.tyreTreadCount;
@@ -714,6 +766,7 @@ export function tyrePlan(fields: WheelFields): TyrePlan {
         rings.push(band);
       } else {
         treadBlocksRing = { ...band, tools, repeat: count };
+        treadCover = pattern.blocks.map((block) => [Math.min(...block.map((point) => point[1])), Math.max(...block.map((point) => point[1]))]);
         rings.push(treadBlocksRing);
         blocks += tools.length * count;
       }
@@ -728,11 +781,16 @@ export function tyrePlan(fields: WheelFields): TyrePlan {
   let text: TyreTextBand | null = null;
   let [ribbed, ringsLeft] = [false, s.tyreRings];
   const taken: [number, number][] = [];
+  // What stands on the sidewall stands out of it square to it, and low on a sidewall that leans in to the bead that is
+  // towards the axle: a high ring near the bead reached into the edge of the rim the tyre sits on. Nothing of it may
+  // come nearer the axle than the top of the rim's edge, by a hair; what would is left out, and that is said.
+  const rimTop = inner - 0.25 + Math.max(0.1, sinkOf(s));
+  const clearOfRim = <T extends Pick<WheelRing, "top">>(band: T | null): T | null => (band && wheelChainPoints(band.top, 0.01).every((point) => point.r >= rimTop) ? band : null);
   if (room > 0.8) {
     const sideBand = (from: number, to: number, slope: number) => {
       const [a, b] = [placeAtRadius(section, to), placeAtRadius(section, from)];
       // The outer sidewall's, and with it the inner one's: lying on the plate, that one stays plain unless asked for.
-      return [bandLoop(section, a, b, relief, slope, slope), s.tyreInnerSide ? bandLoop(section, -b, -a, relief, slope, slope) : null];
+      return [clearOfRim(bandLoop(section, a, b, relief, slope, slope)), s.tyreInnerSide ? clearOfRim(bandLoop(section, -b, -a, relief, slope, slope)) : null];
     };
     if (s.tyreRibs > 0 && room > 1.6) {
       // The ribbed ring lies near the shoulder: short ribs side by side, each as wide as the gap beside it.
@@ -765,7 +823,7 @@ export function tyrePlan(fields: WheelFields): TyrePlan {
         const [low, high] = [placeAtRadius(section, base + size + margin), placeAtRadius(section, base - margin)];
         const us = [low, high].map((place) => wheelChainAt(section.chain, section.crown + place).point.u);
         const reach = { from: Math.min(...us) - relief - 0.5, to: Math.max(...us) + relief + 0.5 };
-        const band = bandLoop(section, low, high, relief, 0, 0);
+        const band = clearOfRim(bandLoop(section, low, high, relief, 0, 0));
         if (band) {
           rings.push({ ...band, text: true });
           // Twice round, as on a real tyre, where one line takes less than half of the circle also in its widest letters
@@ -781,10 +839,13 @@ export function tyrePlan(fields: WheelFields): TyrePlan {
         const at = inner + share * room;
         // A ring keeps clear of the writing, the ribbed ring and the rings before it.
         if (left <= 0 || at - width / 2 < inner || at + width / 2 > outer || taken.some(([from, to]) => at + width > from && at - width < to)) continue;
+        const bands = sideBand(at - width / 2, at + width / 2, 0.3 * relief);
+        // A place that has no room for the ring is passed over: the ring goes to the next one.
+        if (!bands[0]) continue;
         taken.push([at - width / 2, at + width / 2]);
         left -= 1;
         ringsLeft = left;
-        for (const band of sideBand(at - width / 2, at + width / 2, 0.3 * relief)) {
+        for (const band of bands) {
           if (!band) continue;
           rings.push(band);
         }
@@ -807,22 +868,34 @@ export function tyrePlan(fields: WheelFields): TyrePlan {
   // The body as it is drawn: a rounded sidewall in straight pieces is a hair narrower than asked.
   const drawn = wheelChainPoints(section.chain).map((point) => point.u);
   let [high, low, reachR] = [Math.max(...drawn), Math.min(...drawn), top];
-  let treadLow = Infinity;
+  // Along the axle a ring of blocks reaches as far as its blocks do, which can be less than the ring they are cut from.
+  let [ringLow, ringHigh, blocksLow, blocksHigh] = [Infinity, -Infinity, Infinity, -Infinity];
   for (const ring of rings) {
-    for (const point of wheelChainPoints(ring.loop, 0.01)) {
+    const whole = wheelChainPoints(ring.loop, 0.01);
+    for (const point of whole) reachR = Math.max(reachR, point.r);
+    if (ring === treadBlocksRing) {
+      for (const point of whole) [ringLow, ringHigh] = [Math.min(ringLow, point.u), Math.max(ringHigh, point.u)];
+      for (const point of blocksReach(section, ring, treadCover, depth, s.tyreTreadChamfer)) [blocksLow, blocksHigh] = [Math.min(blocksLow, point.u), Math.max(blocksHigh, point.u)];
+      continue;
+    }
+    for (const point of whole) {
       high = Math.max(high, point.u);
-      reachR = Math.max(reachR, point.r);
-      if (ring === treadBlocksRing) treadLow = Math.min(treadLow, point.u);
       // The writing's ring stands for the one on the other sidewall too.
-      else low = Math.min(low, ring.text && s.tyreInnerSide ? -Math.abs(point.u) : point.u);
+      low = Math.min(low, ring.text && s.tyreInnerSide ? -Math.abs(point.u) : point.u);
     }
   }
-  if (treadBlocksRing?.tools && s.tyreTreadChamfer) {
+  if (treadBlocksRing?.tools) {
+    const levels: WheelPlane[] = [];
     // Sloped for printing, the blocks are cut off level with what the tyre lies on: it rests on its sidewall, not on the
-    // tips of the blocks under its lower shoulder.
-    const level: WheelPlane = { point: [0, low, 0], normal: [0, 1, 0] };
-    if (treadLow < low - 1e-9) treadBlocksRing.tools = treadBlocksRing.tools.map((tool) => ({ ...tool, keep: [...(tool.keep ?? []), level] }));
-  } else low = Math.min(low, treadLow);
+    // tips of the blocks under its lower shoulder. Left square, it rests on those tips.
+    if (!s.tyreTreadChamfer) low = Math.min(low, blocksLow);
+    high = Math.max(high, blocksHigh);
+    // The end of a block leans a little past the place it is measured at, and the ring's own furthest point can lie in
+    // a groove: whatever of a block passed the tyre's box is cut off level with it, so the tyre is as high as its box.
+    if (ringLow < low - 1e-9) levels.push({ point: [0, low, 0], normal: [0, 1, 0] });
+    if (ringHigh > high + 1e-9) levels.push({ point: [0, high, 0], normal: [0, -1, 0] });
+    if (levels.length) treadBlocksRing.tools = treadBlocksRing.tools.map((tool) => ({ ...tool, keep: [...(tool.keep ?? []), ...levels] }));
+  }
   const skin = Math.max(2 * sinkOf(s), Math.min(0.5, 0.4 * (section.hollow?.wall ?? Infinity), 0.2 * (s.wheelDiameter / 2 - section.bore)));
   const inside = insideChain(section);
   return { settings: s, body: [...section.chain, ...inside], outline: section.chain, crown: section.crown, inside, skin, rings, text, blocks, diameter: 2 * reachR, height: high - low, middle: -low, warnings };
@@ -876,6 +949,9 @@ function roundedOutline(outline: WheelSegment[], radius: number): WheelSegment[]
   return wheelClosedLoop([rest]);
 }
 
+/** The least wall a hub keeps round its centre hole. */
+const HUB_WALL = 0.2;
+
 /** Everything a rim is made of. */
 export function rimPlan(fields: WheelFields): RimPlan {
   const s = wheelSettings(fields);
@@ -905,7 +981,8 @@ export function rimPlan(fields: WheelFields): RimPlan {
   const hasFace = inner - hub > 0.2;
   // Without a face there is nothing a cone could rise along: the hub stays in the barrel.
   const hubFront = faceFront + (hasFace ? s.rimCone : 0);
-  const faceAt = (radius: number) => (hasFace ? faceFront + (s.rimCone * (inner - radius)) / (inner - hub) : hubFront);
+  // The face's height at a distance from the axle: level with the hub's front over the hub, with the barrel's end of it beyond.
+  const faceAt = (radius: number) => (hasFace ? faceFront + (s.rimCone * (inner - clamp(radius, hub, inner))) / (inner - hub) : hubFront);
   if (hasFace) body.push(polygon([p(faceFront - thickness, inner + 0.05), p(faceFront, inner + 0.05), p(hubFront, hub - 0.05), p(hubFront - thickness, hub - 0.05)]));
   // The hub, with a domed cap on its front where one is asked for.
   const hubLength = Math.max(s.rimHubLength, thickness);
@@ -917,10 +994,25 @@ export function rimPlan(fields: WheelFields): RimPlan {
     body.push(wheelClosedLoop([[wheelLine(p(hubBack, 0), p(hubBack, hub)), wheelLine(p(hubBack, hub), p(hubFront, hub)), wheelLine(p(hubFront, hub), p(hubFront, cap)), wheelArc(p(hubFront, cap), p(hubFront + capHeight, 0), p(hubFront + capHeight - sphere, 0), false)]]));
   } else body.push(polygon([p(hubBack, 0), p(hubBack, hub), p(hubFront, hub), p(hubFront, 0)]));
   // A centre hole takes the top of the cap away: the cap is as high as its rim round the hole.
-  const bored = s.rimBore > 0.05 && s.rimBore / 2 < hub ? s.rimBore / 2 : 0;
-  // A centre hole as wide as the hub would leave nothing of it: it is left out, and that is said.
+  const bored = s.rimBore > 0.05 && s.rimBore / 2 <= hub - HUB_WALL ? s.rimBore / 2 : 0;
+  // A centre hole as wide as the hub would leave nothing of it, and one a hair narrower a wall that falls apart: it is
+  // left out, and that is said.
   if (s.rimBore > 0.05 && bored === 0) warnings.push("boreTooLarge");
-  const capTop = cap > 0.2 && bored < cap ? capHeight - (sphere - Math.sqrt(sphere * sphere - bored * bored)) : 0;
+  /** How high the cap stands over the hub's front at a distance from the axle. */
+  const capAt = (radius: number) => (cap > 0.2 && radius < cap ? capHeight - (sphere - Math.sqrt(sphere * sphere - radius * radius)) : 0);
+  // The axle's seat, cut into the hub from behind. A seat wider than the hub would cut the rim apart: it is left out.
+  const axleSize = s.rimAxleSize + s.rimAxlePlay;
+  const axleReach = s.rimAxle === "hex" ? axleSize / 2 / Math.cos(Math.PI / 6) : s.rimAxle === "square" ? axleSize / Math.SQRT2 : axleSize / 2;
+  const seated = s.rimAxle !== "none" && axleReach <= hub - 0.4;
+  // The seat's nearest side to the axle: a D's flat, half the size across on the others.
+  const axleFlat = (5 / 6) * s.rimAxleSize + s.rimAxlePlay - axleSize / 2;
+  const axleNear = s.rimAxle === "d" ? Math.min(axleSize / 2, Math.abs(axleFlat)) : axleSize / 2;
+  // A seat as deep as the hub and as the cap stands round it comes out at the front: it is cut through the cap's top
+  // too. Stopped inside the cap, it left the cap's top over the seat as a lid that hung in the air.
+  const seatThrough = seated && s.rimAxleDepth >= hubLength + capAt(axleNear) - 0.05;
+  // What is cut through the hub takes the cap's top with it: the cap is as high as its rim round the widest such cut.
+  const capTop = capAt(Math.max(bored, seatThrough ? axleNear : 0));
+  const capPeak = hubFront + (cap > 0.2 ? capHeight : 0);
   let highest = Math.max(front, hubFront + capTop);
   // A ring on the front flange with its bolts: a beadlock ring, or a truck rim's locking ring.
   if (s.rimRing) {
@@ -985,21 +1077,32 @@ export function rimPlan(fields: WheelFields): RimPlan {
         return Array.from({ length: parts }, (_, index) => wheelArc(index === 0 ? from : polar(radius, start + (sweep * index) / parts), index === parts - 1 ? to : polar(radius, start + (sweep * (index + 1)) / parts), p(0, 0), ccw));
       };
       const rounding = Math.min(0.12 * (rOut - rIn), 2.5);
-      if (outerLeft && outerRight && between(outerLeft, outerRight) > 0.02) {
+      let windows = false;
+      // A spoke and the window beside it share one step round the circle, at the barrel and at the hub: where the
+      // sides of a wide or much twisted spoke meet the circle elsewhere, the window reached over its neighbours, and all
+      // of them together cut the hub loose.
+      const ownRight = onCircle(flank(0, -1), rOut, flank(0, -1).b);
+      const shares = (spokeFrom: WheelPoint | null, spokeTo: WheelPoint | null, windowTo: WheelPoint | null) =>
+        spokeFrom !== null && spokeTo !== null && windowTo !== null && between(spokeFrom, spokeTo) > 0 && between(spokeTo, windowTo) > 0.02 && Math.abs(between(spokeFrom, spokeTo) + between(spokeTo, windowTo) - step) < 1e-6;
+      if (outerLeft && outerRight && shares(ownRight, outerLeft, outerRight)) {
         let outline: WheelSegment[] | null = null;
-        if (innerLeft && innerRight && between(innerLeft, innerRight) > 0.02) {
+        if (innerLeft && innerRight && shares(onCircle(flank(0, -1), rIn, flank(0, -1).a), innerLeft, innerRight)) {
           outline = [wheelLine(innerLeft, outerLeft), ...arcs(rOut, outerLeft, outerRight, true), wheelLine(outerRight, innerRight), ...arcs(rIn, innerRight, innerLeft, false)];
         } else {
           // Spokes that meet before the hub: the window comes to a point between them.
           const meet = wheelCrossing(left, right, polar(rIn, step / 2));
-          if (meet && Math.hypot(meet.u, meet.r) < rOut - 0.5) outline = [wheelLine(meet, outerLeft), ...arcs(rOut, outerLeft, outerRight, true), wheelLine(outerRight, meet)];
+          const from = meet ? Math.hypot(meet.u, meet.r) : 0;
+          if (meet && from > rIn - 1e-6 && from < rOut - 0.5) outline = [wheelLine(meet, outerLeft), ...arcs(rOut, outerLeft, outerRight, true), wheelLine(outerRight, meet)];
         }
         if (outline) {
           features.push({ outline: roundedOutline(outline, rounding), from: faceLow, to: faceHigh, count, turn: 0, cut: true });
           open = [rIn, rOut];
+          windows = true;
         } else warnings.push("spokesTooWide");
       } else warnings.push("spokesTooWide");
-      if (s.rimSpokeSplit > 0 && tipWidth > 1.2) {
+      // Spokes that leave no window between them are one closed face: there is no spoke to split, and the windows cut
+      // into them all the same ran into each other round the hub and cut it loose from the barrel.
+      if (windows && s.rimSpokeSplit > 0 && tipWidth > 1.2) {
         // A split spoke: a window in the spoke itself that opens towards the barrel, leaving two branches.
         const branch = Math.max(0.5, 0.28 * tipWidth);
         const [root, tip] = [polar(rIn, 0), polar(rOut, twist)];
@@ -1010,18 +1113,30 @@ export function rimPlan(fields: WheelFields): RimPlan {
         const opening = tipWidth / 2 - branch;
         const corner = (side: 1 | -1) => onCircle(wheelLine(apex, p(tip.u + sideways.u * opening * side, tip.r + sideways.r * opening * side)), rOut, tip);
         const [a, b] = [corner(-1), corner(1)];
-        if (opening > 0.3 && a && b) features.push({ outline: roundedOutline([wheelLine(apex, a), ...arcs(rOut, a, b, true), wheelLine(b, apex)], Math.min(rounding, 0.4 * opening)), from: faceLow, to: faceHigh, count, turn: 0, cut: true });
+        // The window lies inside its own spoke: its two corners on the barrel's side between the ends of the spoke's
+        // two sides, in that order, with a branch left on either hand. On a wide or much twisted spoke the corners
+        // fell outside it or changed places, and the window was the whole face.
+        const ownLeft = outerLeft;
+        const least = 0.3 / rOut;
+        const inside = a && b && ownRight && ownLeft && between(ownRight, a) > least && between(a, b) > least && between(b, ownLeft) > least && between(ownRight, ownLeft) > 0 && between(ownRight, a) + between(a, b) + between(b, ownLeft) < Math.PI;
+        const deep = (run * s.rimSpokeSplit) / 100;
+        if (opening > 0.3 && deep > 0.6 && inside && a && b) features.push({ outline: roundedOutline([wheelLine(apex, a), ...arcs(rOut, a, b, true), wheelLine(b, apex)], Math.min(rounding, 0.4 * opening)), from: faceLow, to: faceHigh, count, turn: 0, cut: true });
       }
     }
     if (s.rimStyle === "disc" && s.rimHoles > 0) {
       // Ventilation holes in the disc, nearer the barrel than the hub: round, or slots that follow the circle.
       const at = hub + 0.62 * (inner - hub);
-      const size = Math.min(s.rimHoleSize, 0.7 * (inner - hub), (2 * Math.PI * at) / s.rimHoles - 0.4);
+      // Neighbours are apart by the straight line between their middles, which on a few large holes is clearly less
+      // than the stretch of the circle between them: measured along the circle, such holes ran into each other and cut
+      // the hub loose.
+      const apart = s.rimHoles > 1 ? 2 * at * Math.sin(Math.PI / s.rimHoles) : Infinity;
+      const size = Math.min(s.rimHoleSize, 0.7 * (inner - hub), apart - 0.4);
       if (size > 0.3) {
         open = [at - size / 2, at + size / 2];
         if (s.rimHoleShape === "round") features.push({ outline: circleOutline(at, 0, size / 2), from: faceLow, to: faceHigh, count: s.rimHoles, turn: 0, cut: true });
         else {
-          const reach = Math.min(size / at, Math.PI / s.rimHoles - (size / 2 + 0.3) / at);
+          // A slot's round end is seen from the axle under the angle whose sine is its radius over the circle's.
+          const reach = Math.min(size / at, Math.PI / s.rimHoles - Math.asin(Math.min(1, (size / 2 + 0.3) / at)));
           if (reach > 0.02) {
             const polar = (radius: number, angle: number) => p(radius * Math.cos(angle), radius * Math.sin(angle));
             const [outerR, innerR] = [at + size / 2, at - size / 2];
@@ -1059,21 +1174,21 @@ export function rimPlan(fields: WheelFields): RimPlan {
     }
   }
   // The centre hole, and the axle's seat cut into the hub from behind: round, a D, a square or a hexagon, with its play.
-  if (bored > 0) features.push({ outline: circleOutline(0, 0, bored), from: through[0], to: highest + 1, count: 1, turn: 0, cut: true });
-  const axleSize = s.rimAxleSize + s.rimAxlePlay;
-  const axleReach = s.rimAxle === "hex" ? axleSize / 2 / Math.cos(Math.PI / 6) : s.rimAxle === "square" ? axleSize / Math.SQRT2 : axleSize / 2;
-  // A seat wider than the hub would cut the rim apart: it is left out, and the panel says so.
-  if (s.rimAxle !== "none" && axleReach > hub - 0.4) warnings.push("axleTooLarge");
+  // Through the cap's top as well: cut only as high as the cap's edge round the hole, a high cap kept a lid over it
+  // that hung in the air.
+  if (bored > 0) features.push({ outline: circleOutline(0, 0, bored), from: through[0], to: Math.max(highest, capPeak) + 1, count: 1, turn: 0, cut: true });
+  // A seat wider than the hub is left out, and the panel says so.
+  if (s.rimAxle !== "none" && !seated) warnings.push("axleTooLarge");
   else if (s.rimAxle !== "none") {
     const size = axleSize;
-    const deep = s.rimAxleDepth >= hubLength + (cap > 0.2 ? capHeight : 0) - 0.05 ? highest + 1 : hubBack + s.rimAxleDepth;
+    const deep = seatThrough ? Math.max(highest, capPeak) + 1 : hubBack + s.rimAxleDepth;
     let outline: WheelSegment[];
     if (s.rimAxle === "hex") outline = flatsOutline(0, 0, size, 6);
     else if (s.rimAxle === "square") outline = flatsOutline(0, 0, size, 4);
     else if (s.rimAxle === "d") {
       // A D: the round shaft with one flat, five sixths of the diameter across, as on small motors.
       const radius = size / 2;
-      const flat = (5 / 6) * s.rimAxleSize + s.rimAxlePlay - radius;
+      const flat = axleFlat;
       const halfChord = Math.sqrt(Math.max(0, radius * radius - flat * flat));
       const [a, b] = [p(flat, halfChord), p(flat, -halfChord)];
       const far = [p(0, radius), p(-radius, 0), p(0, -radius)];
