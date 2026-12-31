@@ -416,7 +416,11 @@ function colourParts(file: PdfFile, space: PdfValue | undefined): number {
   const name = list.length ? file.name(list[0]) : file.name(found);
   if (name === "DeviceRGB" || name === "RGB" || name === "CalRGB" || name === "Lab") return 3;
   if (name === "DeviceCMYK" || name === "CMYK") return 4;
-  if (name === "ICCBased") return file.number(file.stream(list[1])?.dict.get("N"), 3);
+  if (name === "ICCBased") {
+    const n = file.number(file.stream(list[1])?.dict.get("N"), 3);
+    if (n !== 1 && n !== 3 && n !== 4) throw new PdfPictureError("format");
+    return n;
+  }
   if (name === "DeviceGray" || name === "G" || name === "CalGray" || name === "") return 1;
   // Inks of their own (Separation, DeviceN) would need their recipe worked out.
   throw new PdfPictureError("format");
@@ -644,9 +648,18 @@ export function readPdfPage(bytes: Uint8Array): PdfPage {
       canvas.restore();
     };
     const contents = file.get(page.get("Contents"));
-    const parts = (Array.isArray(contents) ? contents : [page.get("Contents")]).flatMap((entry) => { const stream = file.stream(entry); return stream ? [file.data(stream).data] : []; });
+    const parts: Uint8Array[] = [];
+    let total = 0;
+    for (const entry of Array.isArray(contents) ? contents : [page.get("Contents")]) {
+      const stream = file.stream(entry);
+      if (!stream) continue;
+      const part = file.data(stream).data;
+      total += part.length + 1;
+      if (total > MAX_UNPACKED) throw new PdfPictureError("broken");
+      parts.push(part);
+    }
     // The parts are one text, cut anywhere between two words.
-    const content = new Uint8Array(parts.reduce((size, part) => size + part.length + 1, 0)).fill(10);
+    const content = new Uint8Array(total).fill(10);
     let at = 0;
     parts.forEach((part) => { content.set(part, at); at += part.length + 1; });
     const whole = times(base, [scale, 0, 0, scale, 0, 0]);
