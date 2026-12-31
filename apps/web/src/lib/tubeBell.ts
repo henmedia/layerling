@@ -94,6 +94,8 @@ type TubeLike = Pick<
   | "taperTopDepth"
   | "taperBottomWidth"
   | "taperBottomDepth"
+  | "taperAngleWidth"
+  | "taperAngleDepth"
   | "extrudeTwist"
   | "extrudeTopOffsetX"
   | "extrudeTopOffsetZ"
@@ -514,6 +516,21 @@ export function tubeBellSizedPatch(shape: WorkplaneShape, patch: Partial<Workpla
   return out;
 }
 
+/** A change that sets sides upright (angle 0) without the taper's ends that are then the box again: a bell coming back makes the box wider. */
+function uprightEndsDropped(prev: WorkplaneShape, change: Partial<WorkplaneShape>): Partial<WorkplaneShape> {
+  if (change.taperAngleWidth !== 0 && change.taperAngleDepth !== 0) return change;
+  const next = { ...prev, ...change };
+  const patch = { ...change };
+  const isBox = (end: number | undefined, box: number) => end === undefined || Math.abs(end - box) <= 1e-4;
+  if (isBox(next.taperBottomWidth, rawWidth(next)) && (change.taperAngleWidth === 0 || isBox(next.taperTopWidth, rawWidth(next)))) {
+    patch.taperTopWidth = patch.taperBottomWidth = undefined;
+  }
+  if (isBox(next.taperBottomDepth, rawDepth(next)) && (change.taperAngleDepth === 0 || isBox(next.taperTopDepth, rawDepth(next)))) {
+    patch.taperTopDepth = patch.taperBottomDepth = undefined;
+  }
+  return patch;
+}
+
 /**
  * Reconciles `width`/`depth` whenever ANY edit transitions a Tube between bell-active and bell-inactive,
  * or keeps it bell-active while changing wall (`bevel`) or `bellClearance` without an explicit new box.
@@ -522,13 +539,17 @@ export function tubeBellSizedPatch(shape: WorkplaneShape, patch: Partial<Workpla
  */
 export function reconcileTubeBellPatch(
   prev: WorkplaneShape,
-  patch: Partial<WorkplaneShape>,
+  change: Partial<WorkplaneShape>,
 ): Partial<WorkplaneShape> {
+  const patch = uprightEndsDropped(prev, change);
   if ((prev.kind !== "tube" && prev.kind !== "ring") || prev.importedMesh || prev.groupedShapes?.length) {
     return patch;
   }
   const prevPlan = tubeBellPlan(prev);
   const merged: WorkplaneShape = { ...prev, ...patch };
+  // Sides given an angle (Discussion #3292): the ends come later (withTaperAngles), but the body is tapered from here on.
+  if (patch.taperAngleWidth) merged.taperTopWidth = (merged.taperBottomWidth ?? rawWidth(merged)) + patch.taperAngleWidth;
+  if (patch.taperAngleDepth) merged.taperTopDepth = (merged.taperBottomDepth ?? rawDepth(merged)) + patch.taperAngleDepth;
   const explicitBox = patch.width !== undefined || patch.depth !== undefined;
 
   // Case 1: Bell was active on `prev`.

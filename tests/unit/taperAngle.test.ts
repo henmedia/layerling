@@ -3,6 +3,7 @@ import { withExtrudeDeformsKept } from "@/lib/editorSketchCad";
 import { UNDEFORMED_PATCH } from "@/lib/keepShapeZone";
 import { groupDeformOf } from "@/lib/groupMarks";
 import { scaledHorizontalShapePatch } from "@/lib/scaleByPercent";
+import { reconcileTubeBellPatch, tubeBellPlan } from "@/lib/tubeBell";
 import { heldTaperAngle, minTaperAngle, shownTaperAngle, taperAngleRequest, withTaperAngles } from "@/lib/taperAngle";
 import { canonicalizeShape, shapeHasTaper, shapeOverallFootprintDimensions, shapeTaperDimensions, workplaneShapesEqual } from "@/lib/workplaneShapes";
 import type { WorkplaneShape } from "@/types/layerling";
@@ -120,6 +121,33 @@ describe("sides at an angle (Discussion #3292)", () => {
     expect(heldTaperAngle(again, "width")).toBe(10);
     expect(workplaneShapesEqual(shape, { ...shape, taperAngleWidth: 11 })).toBe(false);
     expect(canonicalizeShape(JSON.parse(JSON.stringify(shape))).taperAngleWidth).toBe(10);
+  });
+
+  it("a very low body whose taper went into its mesh is not tapered again either", () => {
+    const shape = change(box({ height: 0.1 }), { taperAngleWidth: 1 });
+    expect(heldTaperAngle(shape, "width")).toBe(1);
+    const baked = { ...shape, taperTopWidth: undefined, taperBottomWidth: undefined, taperTopDepth: undefined, taperBottomDepth: undefined };
+    expect(shapeHasTaper(change(baked, { height: 50 }))).toBe(false);
+  });
+
+  it("a pipe with a bell keeps its own diameter when its sides get an angle, and has the bell back at 0", () => {
+    const tube = box({ kind: "tube", width: 24.4, depth: 24.4, size: 24.4, height: 50, bevel: 2, bellEnd: "start", bellClearance: 0.2 });
+    const pipe = tubeBellPlan(tube).pipeOuterDiameter;
+    expect(tubeBellPlan(tube).active).toBe(true);
+    const typed = (shape: WorkplaneShape, patch: Partial<WorkplaneShape>) => change(shape, reconcileTubeBellPatch(shape, patch));
+    const leaning = typed(tube, { taperAngleWidth: 10 });
+    expect(ends(leaning).bottomWidth).toBeCloseTo(pipe, 4);
+    expect(ends(leaning).topWidth).toBeCloseTo(pipe + 100 * tan(10), 4);
+    expect(ends(leaning).topDepth).toBeCloseTo(pipe, 4);
+    const back = typed(leaning, { taperAngleWidth: 0 });
+    expect(tubeBellPlan(back).active).toBe(true);
+    expect(tubeBellPlan(back).pipeOuterDiameter).toBeCloseTo(pipe, 4);
+    expect(shapeHasTaper(back)).toBe(false);
+  });
+
+  it("an AI's angle 0 sets a side upright that was tapered by its sizes", () => {
+    const shape = box({ taperTopWidth: 10, taperBottomWidth: 30 });
+    expect(ends(change(shape, taperAngleRequest(shape, { taperAngleWidth: 0 }))).topWidth).toBeCloseTo(30, 6);
   });
 
   it("an AI's settings block given back changes nothing, a new top lets the angle go, a new bottom keeps it", () => {

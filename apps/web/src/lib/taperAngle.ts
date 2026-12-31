@@ -60,6 +60,8 @@ export function heldTaperAngle(shape: WorkplaneShape, axis: Axis): number | unde
   const angle = normalizeTaperAngle(shape[FIELDS[axis].angle]);
   if (angle === undefined || !shapeSupportsTaper(shape.kind)) return undefined;
   const { top, bottom } = ends(shape, axis);
+  // Upright, though the angle would lean it by next to nothing: its taper went into a mesh, or was taken away.
+  if (top === bottom && bottom > MIN_TAPER_END + SAME_SIZE) return undefined;
   return Math.abs(top - taperTopForAngle(bottom, shape.height, angle)) <= SAME_SIZE || tooNarrowFor(top, bottom, shape.height, angle) ? angle : undefined;
 }
 
@@ -169,9 +171,11 @@ export function taperAngleRequest(shape: WorkplaneShape, params: Record<string, 
     const held = heldTaperAngle(shape, axis);
     const asked = params[fields.angle];
     const top = params[fields.top];
-    if (given(asked) && normalizeTaperAngle(asked) !== held) patch[fields.angle] = asked;
+    const now = ends(shape, axis);
+    const setUpright = given(asked) && normalizeTaperAngle(asked) === undefined && Math.abs(now.top - now.bottom) > CHANGED;
+    if (given(asked) && (setUpright || normalizeTaperAngle(asked) !== held)) patch[fields.angle] = asked;
     else if (held === undefined) continue;
-    else if (given(top) && Math.abs(top - ends(shape, axis).top) > SAME_SIZE) patch[fields.angle] = undefined;
+    else if (given(top) && Math.abs(top - now.top) > SAME_SIZE) patch[fields.angle] = undefined;
     else if (given(params[fields.bottom])) patch[fields.angle] = held;
   }
   return patch;

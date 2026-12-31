@@ -27914,7 +27914,7 @@ export function LayerlingEditor({
           }
         }
         if (target.kind === "tube" || target.kind === "ring") {
-          Object.assign(patch, reconcileTubeBellPatch(target, patch));
+          Object.assign(patch, reconcileTubeBellPatch(target, { ...patch, ...taperAngleRequest(target, params) }));
           assertMcpTubeBellResult(target, { ...target, ...patch }, params);
         }
         if (target.kind === "bentTube" && MCP_BENT_TUBE_KEYS.some((key) => params[key] !== undefined)) {
