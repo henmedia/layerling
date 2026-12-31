@@ -1,6 +1,21 @@
 [
   {
     "title": {
+      "en": "Ribbon: right-click a group to set it up",
+      "de": "Menüband: eine Gruppe per Rechtsklick einstellen",
+      "da": "Båndet: indstil en gruppe med højreklik"
+    },
+    "body": {
+      "en": "Right-click a group's name in the ribbon (on a tablet, hold it) to keep it folded or open, move it left or right or take it out. The same menu opens the ribbon settings.",
+      "de": "Ein Rechtsklick auf den Namen einer Gruppe im Menüband (auf dem Tablet: lange drücken) hält sie eingeklappt oder offen, schiebt sie nach links oder rechts oder nimmt sie heraus. Dasselbe Menü öffnet die Einstellungen des Menübands.",
+      "da": "Højreklik på en gruppes navn i båndet (på en tablet: hold fingeren på det) for at holde den foldet sammen eller åben, flytte den til venstre eller højre eller fjerne den. Samme menu åbner indstillingerne for båndet."
+    },
+    "guide": {
+      "section": "ribbonButtons"
+    }
+  },
+  {
+    "title": {
       "en": "Paint: smooth borders and a mirror",
       "de": "Bemalen: Ränder glätten und Spiegeln",
       "da": "Mal: udglat farvekanter og spejl"
