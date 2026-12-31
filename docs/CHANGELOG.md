@@ -6,6 +6,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+- **Project files nested too deeply are refused with a clear message (Issue #3256; PR #3293 by @Hainlein4711):** A `.lyl` file whose data is nested more than 500 levels deep could overflow the stack while it was opened or saved again. It is now refused before anything is read from it, and the message says why. Designs made in layerling stay far below that, also with hundreds of groups inside groups, and old files with groups inside groups still open.
+
 - **3MF and OBJ: colours stay in place beside a hole that is not grouped (PR #3283 by @marcus040473):** A group in its parts' colours, or a painted body, with a loose hole through it came out of the export with long triangles in the wrong colour beside the hole, although the view was right. Each colour now ends where it does in the view, and the walls of the hole have the colour of the part behind them. The same goes for a body of another colour standing in such a group. Parts let in flush, such as a star in a sign, are no longer missing from the file of a group without a hole. STL files are unchanged.
 
 - **3D mouse through 3DxWare: the flat view from the top or bottom turns again (Discussion #3225, shippa):** In the flat view, after a click on **Top** or **Bottom** of the view cube, turning and tilting with the cap did nothing until the view was tilted with the normal mouse. layerling told the driver about a construction plane, and the driver stops turning a flat view that looks straight onto it. layerling no longer names one in the 3D view; sketches are unchanged. Checked against the recordings in the report, not on a device.
