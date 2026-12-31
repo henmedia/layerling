@@ -379,6 +379,14 @@
   "about": "Una cornice con modanatura, spazio per vetro e fondo e asole a buco di serratura per appenderla.",
   "example": "Una cornice per una foto 10 × 15 cm."
  },
+ "lithophane": {
+  "about": "Una foto come lastra sottile che mostra l'immagine quando la luce la attraversa: piatta, curva, come lampada rotonda o come lanterna a quattro lati.",
+  "example": "Una foto di famiglia come luce notturna."
+ },
+ "lithophaneStand": {
+  "about": "Un listello con una fessura per una litofania piatta, oppure una base rotonda o quadrata per una lampada, con spazio per un lumino LED o un portalampada E27 o E14.",
+  "example": "Un supporto per una lastra con foto sul davanzale."
+ },
  "ruler": {
   "about": "Uno strumento di misura che non viene mai esportato.",
   "example": "Controllare una distanza sul piano."

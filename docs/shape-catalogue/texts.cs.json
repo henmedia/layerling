@@ -379,6 +379,14 @@
   "about": "Rámeček na obraz s profilovanou lištou, místem na sklo a zadní desku a klíčovými otvory k zavěšení.",
   "example": "Rámeček na fotku 10 × 15 cm."
  },
+ "lithophane": {
+  "about": "Fotografie jako tenká destička, která ukáže obrázek, když jí prosvítá světlo: plochá, prohnutá, jako kulatá lampa nebo jako lucerna se čtyřmi stranami.",
+  "example": "Rodinná fotografie jako noční světlo."
+ },
+ "lithophaneStand": {
+  "about": "Lišta s drážkou pro plochou litofanii nebo kulatý či hranatý podstavec lampy, s místem pro čajovou LED svíčku nebo objímku E27 či E14.",
+  "example": "Stojánek na destičku s fotografií na okenní parapet."
+ },
  "ruler": {
   "about": "Měřicí nástroj, který se nikdy neexportuje.",
   "example": "Kontrola vzdálenosti na podložce."
