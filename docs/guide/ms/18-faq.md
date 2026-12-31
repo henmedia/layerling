@@ -578,7 +578,7 @@ Lagi: [Memotong satu jasad keluar daripada jasad lain](chapter:solids-and-holes#
 
 ### Adakah senarai semua bentuk dan tetapannya?
 
-Ya. [Katalog bentuk (PDF, bahasa Inggeris)](https://layerling.com/downloads/layerling-shapes.pdf) menyenaraikan setiap bentuk dalam pustaka dengan semua tetapan: nilai permulaan, julat dan fungsinya. Ia dibuat semula pada setiap keluaran.
+Ya. [Katalog bentuk (PDF)](https://layerling.com/downloads/layerling-shapes-ms.pdf) menyenaraikan setiap bentuk dalam pustaka dengan semua tetapan: nilai permulaan, julat dan fungsinya. Ia dibuat semula pada setiap keluaran.
 
 Lagi: [Semua bentuk sepintas lalu](chapter:shapes#semua-bentuk-sepintas-lalu)
 

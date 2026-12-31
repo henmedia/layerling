@@ -1,0 +1,78 @@
+{
+  "on": "Ligado",
+  "off": "Desligado",
+  "freeText": "Texto livre",
+  "typeRange": "(ao escrever: de {low} a {high})",
+  "typeUpTo": "(ao escrever: até {high})",
+  "typeDownTo": "(ao escrever: a partir de {low})",
+  "above": "acima de {value}",
+  "andMore": "{list} e mais {count}",
+  "condition": "{label}: {value}",
+  "or": "ou",
+  "conditions": "{outer}, {inner}",
+  "toolEntry": "Uma ferramenta para o corpo selecionado; tem uma janela própria.",
+  "noteNameTag": "O nome, as camadas e a argola para porta-chaves definem-se no cartão «{t:shape.nameTag}»; as letras têm as definições de «{t:shape.text}».",
+  "noteWormGearSet": "Coloca um sem-fim e a respetiva roda; cada um tem as definições de «{t:shape.gear}», com «{t:inspector.gearType}».",
+  "noteGridfinity": "Os compartimentos, as divisórias e as respetivas etiquetas têm um cartão próprio.",
+  "noteBentTube": "Os troços (comprimentos e ângulos de curvatura) têm um cartão próprio.",
+  "noteArchPart": "O estilo e o modelo escolhem-se no cartão «{t:shape.archPart}», que também acrescenta o recorte para uma parede.",
+  "windowIconTag": "É criada a partir de um ficheiro SVG, PNG ou JPG numa janela própria e depois ajustada no cartão «{t:iconTag.title}».",
+  "windowQrCode": "É criado a partir de um texto numa janela própria.",
+  "windowToolInsert": "É criado a partir de uma foto ou desenho das ferramentas numa janela própria, sobre uma base Gridfinity ou uma base simples; «{t:toolInsert.edit}» volta a abrir a janela.",
+  "boardWithCamera": "{t:sbcBoard.board}: uma com câmara",
+  "upThroughLid": "Cabos de fita, conector de pinos ou objetiva da câmara para cima através da tampa: {on}",
+  "title": "Formas e definições",
+  "coverTitleStart": "Formas",
+  "coverTitleEnd": "e definições",
+  "coverText": "Toda a biblioteca de formas com todas as definições, o valor inicial de cada uma, até onde vai e o que faz.",
+  "version": "Versão {version}",
+  "shapeCount": "{count} formas",
+  "sectionCount": "{count} secções",
+  "howToTitle": "Como ler este catálogo",
+  "howToPage": "Como ler",
+  "howToLead": "Todas as formas da biblioteca com todas as definições do respetivo painel de propriedades, com os nomes, intervalos, opções e dicas que o próprio programa mostra. É gerado a partir do programa, por isso corresponde à versão {version}.",
+  "howTo": [
+    [
+      "Intervalo ou opções",
+      "Num número, é o que o controlo deslizante permite; os comprimentos são em mm e os ângulos em graus. Um sinal + significa que podes escrever no campo um valor maior, até {maximum}; quando a escrita vai até outro limite, esse limite é indicado. Alguns limites dependem do tamanho da forma; são indicados para uma forma nova, tal como vem da biblioteca."
+    ],
+    [
+      "Valor inicial",
+      "O valor que uma forma nova tem. As predefinições que guardares podem alterá-lo, tal como a folga medida para a tua impressora."
+    ],
+    [
+      "Apresentada com …",
+      "Estas definições só aparecem quando outra definição tem o valor indicado, por exemplo um interruptor ligado ou desligado ou um número acima de 0."
+    ],
+    [
+      "Sólido ou forma de corte",
+      "Cada forma é um sólido ou uma forma de corte. Uma forma de corte retira material aos sólidos com que está agrupada. A cor escolhe-se no botão «{t:inspector.solid}», e todas as formas podem ficar transparentes."
+    ],
+    [
+      "Posição e rotação",
+      "Todas as formas podem ser movidas e rodadas, arrastando as pegas ou escrevendo números. Isto não é repetido em cada forma."
+    ],
+    [
+      "Definições próprias",
+      "Algumas formas têm painéis próprios, por exemplo as camadas de uma placa de identificação ou as cavidades de um organizador de ferramentas. As formas simples têm também o interruptor «{t:inspector.keepShapeZone}», que as torna um auxiliar: o que cobrem noutro corpo mantém-se como está enquanto esse corpo é escalado ou esticado. O guia do utilizador em layerling.com explica-os."
+    ]
+  ],
+  "contents": "Conteúdo",
+  "shapesOne": "1 forma",
+  "shapesMany": "{count} formas",
+  "index": "Índice alfabético",
+  "indexPage": "Índice",
+  "sectionNumber": "Secção {number}",
+  "continued": "{name} (continuação)",
+  "forExample": "Por exemplo: {example}",
+  "sameAs": "Definições como em {name} (página {page}).",
+  "notHere": "Aqui não há: {list}.",
+  "differentHere": "Aqui é diferente:",
+  "hintAsFor": "Como em {name}, página {page}.",
+  "shownWith": "Apresentada com {condition}",
+  "choicesInAll": "({count} opções no total)",
+  "colSetting": "Definição",
+  "colStart": "Valor inicial",
+  "colValues": "Intervalo ou opções",
+  "colHint": "O que faz"
+}

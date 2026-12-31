@@ -77,6 +77,7 @@ import { slipReportForMcp, slipSeamFaces, slipTurnTowards } from "@/lib/slipMold
 import type { MoldOpeningPick, MoldPreview } from "./workplane/MoldPreviewOverlay";
 import { withArchPartScale } from "@/lib/archPartScaleMemory";
 import { FIT_TEST_CLEARANCES, getPrinterPlay, MAX_PRINTER_PLAY, MIN_PRINTER_PLAY, normalizePrinterPlay, PRINTER_PLAY_SETTINGS, printerPlayPrinter, printerPlaySource, printerPlayStart, setPrinterPlay, setPrinterPlayPrinter, withPrinterPlay } from "@/lib/printerPlay";
+import { FIT_PIECE_MIN_SIZE, fitPairKey, fitPairOf, fitPieceRefusalText } from "@/lib/fitPiece";
 import { FIT_TEST_PIN_DIAMETER, fitTestHoles, fitTestShape, fitTestSpot } from "@/lib/fitTest";
 import { fitTestPinBaseChosen } from "@/lib/breakawayBase";
 import { BAR_DIAMETER, BAR_MAX, barBetweenPoints, type ScenePoint } from "@/lib/barBetweenPoints";
@@ -211,8 +212,8 @@ import { storedCustomFonts } from "@/lib/customFontStore";
 import type { ScalePercentSettings } from "./workplane/ScalePercentPanel";
 import type { ClearanceSettings, ClearanceToolState } from "./workplane/ClearancePanel";
 import { clearanceMarkFor, clearanceRowIds, printCheckLinesKept, printCheckLineSwitched, printCheckShownLines } from "./workplane/checkResultPlaces";
-import { closedLidLeastGap, lidMates } from "@/lib/closedLid";
-import { CLEARANCE_THRESHOLD_LIMITS, clearanceMeshShape, clearanceSourceShapes, clearanceStartThreshold, normalizeClearanceOptions, reclassifyClearance, readClearanceSettings, writeClearanceSettings } from "@/lib/clearanceCheck";
+import { closedLidLeastGap } from "@/lib/closedLid";
+import { CLEARANCE_THRESHOLD_LIMITS, clearanceMeshShape, clearanceSourceShapes, clearanceStartThreshold, clearanceSurroundings, looseHolesFor, normalizeClearanceOptions, reclassifyClearance, readClearanceSettings, withLooseHoles, writeClearanceSettings } from "@/lib/clearanceCheck";
 import type { LayerCheckSettings, LayerCheckToolState, LayerViewState } from "./workplane/LayerCheckPanel";
 import type { LayerView } from "./workplane/LayerViewOverlay";
 import { layerCheckWorkspaceKey, readLayerCheckSettings, writeLayerCheckSettings } from "@/lib/layerCheckSettings";
@@ -533,7 +534,7 @@ import { HOLLOW_GRID_PLAIN_ONLY, HollowGridRefusal, notOnGrid } from "@/lib/holl
 import { calledOffRefusalLasts, exactBehindMesh, hollowAskOf, hollowedAsMesh, KernelRefusals, kernelGaveUpHollowing, meshHollowRoute, offersMeshHollow, type MeshHollowHow } from "@/lib/meshHollow";
 import { raisedTriangleLimit, withLooseHoleHint } from "@/lib/triangleLimitNotice";
 import { MESH_OFFSET_MAX_TRIANGLES, offersMeshFallback, offersMeshOffset } from "@/lib/meshOffset";
-import { adapterForShapesOffThread, buildBlendShapeOffThread, buildGroupedShapeOffThread, buildLoosePieceHoleShapesOffThread, exportSolidVolumeOffThread, callOffFaceRead, faceReadInWorker, createFaceReadKeeper, faceReadPositionsOffThread, punchPlanWithFilledLooseOffThread, sectionMeshesOffThread, simplifiedMeshShapeOffThread, simplifyTrianglePositionsOffThread, previewSplitConnectorsOffThread, previewStretchOffThread, articulateShapesOffThread, lidForShapesOffThread, lidPreviewOffThread, lidTopOffThread, lidRoomsOffThread, checkClearanceOffThread, checkPrintOffThread, moldForShapesOffThread, analyseMoldOffThread, forgetMoldMasterOffThread, checkLayersOffThread, subscribeGeometryBusy, verifyCutLooseCandidateOffThread, warmGeometryWorker, wholeOnThePage } from "@/lib/geometryWorker";
+import { adapterForShapesOffThread, buildBlendShapeOffThread, buildGroupedShapeOffThread, buildLoosePieceHoleShapesOffThread, exportSolidVolumeOffThread, callOffFaceRead, faceReadInWorker, createFaceReadKeeper, faceReadPositionsOffThread, punchPlanWithFilledLooseOffThread, sectionMeshesOffThread, simplifiedMeshShapeOffThread, simplifyTrianglePositionsOffThread, previewSplitConnectorsOffThread, previewStretchOffThread, articulateShapesOffThread, lidForShapesOffThread, lidPreviewOffThread, lidTopOffThread, lidRoomsOffThread, checkClearanceOffThread, fitPieceOffThread, checkPrintOffThread, moldForShapesOffThread, analyseMoldOffThread, forgetMoldMasterOffThread, checkLayersOffThread, subscribeGeometryBusy, verifyCutLooseCandidateOffThread, warmGeometryWorker, wholeOnThePage } from "@/lib/geometryWorker";
 import { buildSketchLoftFromSelection, rebuildSketchLoft, canSketchLoft, MAX_LOFT_SKETCHES, offersSmoothLoft } from "@/lib/sketchLoft";
 import { alignBounds, sizeAlignmentState, sizedShapesForSelection } from "@/lib/alignSize";
 import { BLEND_DETAILS, BLEND_RADIUS, blendStretch, drawnBlendRadius } from "@/lib/blendLimits";
@@ -6380,6 +6381,8 @@ export function LayerlingEditor({
   // The clearance check (Spiel prüfen): it only reads the design. Its overlaps show red inside their bodies, seen through.
   const [clearanceTool, setClearanceTool] = useState<ClearanceToolState | null>(null);
   const clearanceAbortRef = useRef<AbortController | null>(null);
+  const clearanceToolRef = useRef<ClearanceToolState | null>(null);
+  clearanceToolRef.current = clearanceTool;
   const clearanceShown = useMemo(
     () => (clearanceTool?.result ? reclassifyClearance(clearanceTool.result, clearanceTool.settings.threshold) : null),
     [clearanceTool?.result, clearanceTool?.settings.threshold],
@@ -6388,11 +6391,11 @@ export function LayerlingEditor({
     const checked = clearanceTool?.checked;
     if (!checked) return false;
     const scope = clearanceTool.scopeIds;
-    const chosen = scope ? shapes.filter((shape) => scope.includes(shape.id)) : shapes;
-    // A lid made or shown since for a chosen box counts as well, and so does the box of a chosen lid.
-    const current = scope ? [...chosen, ...lidMates(chosen, shapes)] : chosen;
+    const chosen = shapes.filter((shape) => scope ? scope.includes(shape.id) : checked.has(shape.id) || !clearanceTool.fitPieceIds.includes(shape.id));
+    // A lid made or shown since for a chosen box counts as well, and so do the box of a chosen lid and a loose hole.
+    const current = scope ? [...chosen, ...clearanceSurroundings(chosen, shapes).all] : chosen;
     return current.length !== checked.size || current.some((shape) => checked.get(shape.id) !== shape);
-  }, [clearanceTool?.checked, clearanceTool?.scopeIds, shapes]);
+  }, [clearanceTool?.checked, clearanceTool?.fitPieceIds, clearanceTool?.scopeIds, shapes]);
   const clearanceOverlapShapes = useMemo(
     () => [...(clearanceTool?.result?.overlaps ?? []), ...(clearanceTool?.result?.lids ?? []).flatMap((lid) => lid.overlap ?? [])].flatMap((overlap, index): WorkplaneShape[] => {
       const shape = clearanceMeshShape(`clearance-overlap-${index}`, t("clearance.kind.overlap"), "#e5484d", overlap.positions);
@@ -21225,17 +21228,20 @@ export function LayerlingEditor({
    * stops the one still running; its result belongs to the design as it was, and the panel says when that changes.
    */
   const runClearanceCheck = useCallback(async (settings: ClearanceSettings) => {
-    const scopeIds = selectedIdsRef.current.length ? [...selectedIdsRef.current] : null;
+    // A fit piece just placed is selected: checking again still means the parts it was cut from.
+    const before = clearanceToolRef.current;
+    const ownPieces = selectedIdsRef.current.length > 0 && selectedIdsRef.current.every((id) => before?.fitPieceIds.includes(id));
+    const scopeIds = ownPieces ? before?.scopeIds ?? null : selectedIdsRef.current.length ? [...selectedIdsRef.current] : null;
     const source = scopeIds ? shapesRef.current.filter((shape) => scopeIds.includes(shape.id)) : shapesRef.current;
-    const mates = lidMates(source, shapesRef.current);
+    const around = clearanceSurroundings(source, shapesRef.current);
     clearanceAbortRef.current?.abort();
     const controller = new AbortController();
     clearanceAbortRef.current = controller;
     setClearanceTool((current) => current ? { ...current, settings, scopeIds, running: true, error: null } : current);
     try {
-      const result = await checkClearanceOffThread(source, { ...settings, plateCenters: layerCheckPlateCenters(workspaceSettingsRef.current), lidMates: mates, leastLidGap: closedLidLeastGap(getPrinterPlay()) }, controller.signal);
+      const result = await checkClearanceOffThread(source, { ...settings, plateCenters: layerCheckPlateCenters(workspaceSettingsRef.current), lidMates: around.lidMates, looseHoles: around.looseHoles, leastLidGap: closedLidLeastGap(getPrinterPlay()) }, controller.signal);
       if (clearanceAbortRef.current !== controller) return;
-      setClearanceTool((current) => current ? { ...current, result, running: false, error: null, checked: new Map([...source, ...mates].map((shape) => [shape.id, shape])), activeRow: null } : current);
+      setClearanceTool((current) => current ? { ...current, result, running: false, error: null, checked: new Map([...source, ...around.all].map((shape) => [shape.id, shape])), activeRow: null } : current);
     } catch (error) {
       if (clearanceAbortRef.current !== controller) return;
       const message = localizedThrownError(error);
@@ -21264,7 +21270,8 @@ export function LayerlingEditor({
       return;
     }
     const settings = readClearanceSettings(getPrinterPlay());
-    setClearanceTool({ settings, result: null, running: true, error: null, checked: null, scopeIds: null, activeRow: null, request: 0 });
+    clearanceToolRef.current = null;
+    setClearanceTool({ settings, result: null, running: true, error: null, checked: null, scopeIds: null, fitPieceIds: [], activeRow: null, request: 0 });
     void runClearanceCheck(settings);
   }, [clearanceTool, closeClearanceCheck, otherToolPanelOpen, runClearanceCheck, selectedShapes, shapes]);
 
@@ -21299,8 +21306,6 @@ export function LayerlingEditor({
   useEffect(() => {
     if (otherToolPanelOpen) closeClearanceCheck();
   }, [closeClearanceCheck, otherToolPanelOpen]);
-  const clearanceToolOpenRef = useRef(false);
-  clearanceToolOpenRef.current = Boolean(clearanceTool);
   const canCheckClearance = useMemo(() => measuredForView(() => clearanceSourceShapes(selectedShapes.length ? selectedShapes : shapes)).length > 0, [selectedShapes, shapes]);
 
   // The print check (Druck prüfen): it only reads the design. Its thin walls are painted red on the bodies while its
@@ -21313,7 +21318,9 @@ export function LayerlingEditor({
     if (!checked) return false;
     if (printCheckTool.checkedOverhangAngle !== workspaceSettings.overhangAngle) return true;
     const scope = printCheckTool.scopeIds;
-    const current = scope ? shapes.filter((shape) => scope.includes(shape.id)) : shapes;
+    const chosen = scope ? shapes.filter((shape) => scope.includes(shape.id)) : shapes;
+    // A loose hole beside the selection cuts it as well.
+    const current = [...chosen, ...looseHolesFor(chosen, shapes)];
     return current.length !== checked.size || current.some((shape) => checked.get(shape.id) !== shape);
   }, [printCheckTool?.checked, printCheckTool?.checkedOverhangAngle, printCheckTool?.scopeIds, shapes, workspaceSettings.overhangAngle]);
   /** Switches Show overhangs for the print check's line, and says so as its own button does. */
@@ -21338,7 +21345,8 @@ export function LayerlingEditor({
    * counted at the angle "Show overhangs" uses.
    */
   const runPrintCheck = useCallback(async (settings: PrintCheckSettings, scopeIds: readonly string[] | null) => {
-    const source = scopeIds ? shapesRef.current.filter((shape) => scopeIds.includes(shape.id)) : shapesRef.current;
+    const design = shapesRef.current;
+    const source = scopeIds ? design.filter((shape) => scopeIds.includes(shape.id)) : design;
     if (!clearanceSourceShapes(source).length) {
       printCheckAbortRef.current?.abort();
       printCheckAbortRef.current = null;
@@ -21353,9 +21361,9 @@ export function LayerlingEditor({
     setPrintCheckTool((current) => current ? { ...current, settings, running: true, error: null } : current);
     try {
       const overhangAngle = workspaceSettingsRef.current.overhangAngle;
-      const result = await checkPrintOffThread(source, { nozzle: settings.nozzle, overhangAngle }, controller.signal);
+      const result = await checkPrintOffThread(withLooseHoles(source, design), { nozzle: settings.nozzle, overhangAngle }, controller.signal);
       if (printCheckAbortRef.current !== controller) return;
-      setPrintCheckTool((current) => current ? { ...current, result, running: false, error: null, checked: new Map(source.map((shape) => [shape.id, shape])), checkedOverhangAngle: overhangAngle, focus: null } : current);
+      setPrintCheckTool((current) => current ? { ...current, result, running: false, error: null, checked: new Map([...source, ...looseHolesFor(source, design)].map((shape) => [shape.id, shape])), checkedOverhangAngle: overhangAngle, focus: null } : current);
     } catch (error) {
       if (printCheckAbortRef.current !== controller) return;
       const message = localizedThrownError(error);
@@ -21494,11 +21502,14 @@ export function LayerlingEditor({
     if (!checked) return false;
     if (layerCheckTool.checkedWorkspace !== undefined && layerCheckTool.checkedWorkspace !== layerCheckWorkspace) return true;
     const scope = layerCheckTool.scopeIds;
-    const current = scope ? shapes.filter((shape) => scope.includes(shape.id)) : shapes;
+    const chosen = scope ? shapes.filter((shape) => scope.includes(shape.id)) : shapes;
+    // A loose hole beside the selection cuts it as well.
+    const current = [...chosen, ...looseHolesFor(chosen, shapes)];
     return current.length !== checked.size || current.some((shape) => checked.get(shape.id) !== shape);
   }, [layerCheckTool?.checked, layerCheckTool?.checkedWorkspace, layerCheckTool?.scopeIds, layerCheckWorkspace, shapes]);
   const runLayerCheck = useCallback(async (settings: LayerCheckSettings, scopeIds: readonly string[] | null) => {
-    const source = scopeIds ? shapesRef.current.filter((shape) => scopeIds.includes(shape.id)) : shapesRef.current;
+    const design = shapesRef.current;
+    const source = scopeIds ? design.filter((shape) => scopeIds.includes(shape.id)) : design;
     if (!clearanceSourceShapes(source).length) {
       layerCheckAbortRef.current?.abort();
       layerCheckAbortRef.current = null;
@@ -21516,12 +21527,12 @@ export function LayerlingEditor({
     setLayerCheckTool((current) => current ? { ...current, settings, running: true, progress: 0, stopped: false, error: null } : current);
     try {
       // A round plate (a delta printer) is a circle, not its width x depth square (Antigravity round 30).
-      const result = await checkLayersOffThread(source, { ...settings, buildVolume, round: Boolean(printer?.round), plateCenters: layerCheckPlateCenters(checkedWorkspaceNow) }, controller.signal, (progress) => {
+      const result = await checkLayersOffThread(withLooseHoles(source, design), { ...settings, buildVolume, round: Boolean(printer?.round), plateCenters: layerCheckPlateCenters(checkedWorkspaceNow) }, controller.signal, (progress) => {
         if (layerCheckAbortRef.current === controller) setLayerCheckTool((current) => current ? { ...current, progress } : current);
       });
       if (layerCheckAbortRef.current !== controller) return;
       setLayerCheckTool((current) => current ? {
-        ...current, result, running: false, progress: 1, error: null, checked: new Map(source.map((shape) => [shape.id, shape])), checkedWorkspace: checkedWorkspaceKey, activeId: null,
+        ...current, result, running: false, progress: 1, error: null, checked: new Map([...source, ...looseHolesFor(source, design)].map((shape) => [shape.id, shape])), checkedWorkspace: checkedWorkspaceKey, activeId: null,
         // A filter whose kind or part the new findings no longer have would leave an empty list, with the filter bar
         // gone when one finding is left: let it go.
         filterKind: current.filterKind && result.findings.some((finding) => finding.kind === current.filterKind) ? current.filterKind : "",
@@ -24913,6 +24924,36 @@ export function LayerlingEditor({
       return { error: message };
     }
   }, [droppedUnderHistory, buildPlates, commitShapes, setNotice]);
+
+  /**
+   * The two pieces of a fit (fitPiece.ts, Discussion #3128) side by side on the plate, as a test piece is placed, in one
+   * step of the history. It returns them as they stand, or why they could not be placed.
+   */
+  const placeFitPieces = useCallback((pieces: readonly [WorkplaneShape, WorkplaneShape]): { shapes: WorkplaneShape[] } | { error: string } => {
+    if (droppedUnderHistory(projectInfoRef.current.projectId)) return { error: t("status.historyViewBlocksEdits") };
+    const gap = 8;
+    const boxes = pieces.map((piece) => meshAabb(piece));
+    const widths = boxes.map((box) => box.maxX - box.minX);
+    const base = horizontalPlacementWorkplane();
+    const taken = shapesRef.current.filter((shape) => !shape.hidden && !isNonSolidShape(shape)).map((shape) => meshAabb(shape));
+    const width = widths[0] + gap + widths[1];
+    const spot = fitTestSpot({ width, depth: Math.max(...boxes.map((box) => box.maxZ - box.minZ)) }, buildPlates.newShapeOrigin(base), taken);
+    const placed = pieces.map((piece, index) => {
+      const box = boxes[index];
+      const left = spot.x - width / 2 + (index ? widths[0] + gap : 0);
+      return canonicalizeShape({ ...piece, x: piece.x + left - box.minX, z: piece.z + spot.z - (box.minZ + box.maxZ) / 2, elevation: (piece.elevation ?? 0) - box.minY });
+    });
+    const ids = placed.map((piece) => piece.id);
+    if (!commitShapes([...shapesRef.current, ...placed], ids, t("fitPiece.added", { a: displayShapeName(placed[0]), b: displayShapeName(placed[1]) }))) {
+      return { error: commitRefusalRef.current ?? t("clearance.unchecked.failed") };
+    }
+    setClearanceTool((current) => current ? { ...current, fitPieceIds: [...current.fitPieceIds, ...ids] } : current);
+    return { shapes: placed };
+  }, [droppedUnderHistory, buildPlates, commitShapes]);
+  const placeFitPiecesFromPanel = useCallback((pieces: readonly [WorkplaneShape, WorkplaneShape]) => {
+    const placed = placeFitPieces(pieces);
+    return "error" in placed ? placed.error : null;
+  }, [placeFitPieces]);
 
   /** The fit test (fitTest.ts) that measures the printer's play: the settings window's button and the MCP tool place it. */
   const placeFitTest = useCallback(
@@ -31874,7 +31915,8 @@ export function LayerlingEditor({
         const options = normalizeClearanceOptions({ threshold: (params.threshold as number | undefined) ?? clearanceStartThreshold(getPrinterPlay()), splitParts: params.splitParts as boolean | undefined, searchLength: params.searchLength as number | undefined, plateCenters: layerCheckPlateCenters(viewedWorkspace()) });
         if (!clearanceSourceShapes(source).length) throw new Error("Nothing to check: no visible solid body");
         const leastLidGap = closedLidLeastGap(getPrinterPlay());
-        const result = await checkClearanceOffThread(source, { ...options, lidMates: lidMates(source, viewedShapes()), leastLidGap });
+        const around = clearanceSurroundings(source, viewedShapes());
+        const result = await checkClearanceOffThread(source, { ...options, lidMates: around.lidMates, looseHoles: around.looseHoles, leastLidGap });
         const mm = (value: number) => Number(value.toFixed(3));
         const point = (p: readonly number[]) => ({ x: mm(p[0]), z: mm(p[2]), elevation: mm(p[1]) });
         const tightGaps = new Set(result.tight);
@@ -31891,6 +31933,7 @@ export function LayerlingEditor({
             .map((gap) => ({ a: gap.a, b: gap.b, gapMm: mm(gap.gapMm), tooTight: tightGaps.has(gap), direction: gap.direction, pointA: point(gap.pointA), pointB: point(gap.pointB) })),
           clearCount: result.clearCount,
           unchecked: result.unchecked,
+          ...(result.notClosed.length ? { notClosed: result.notClosed } : {}),
           ...(result.lids.length ? {
             leastLidGap,
             closedLids: result.lids.map((lid) => ({
@@ -31907,6 +31950,31 @@ export function LayerlingEditor({
         };
       }
 
+      if (command.action === "fit_piece") {
+        // The button under the clearance check's list: the pair is one the check finds between the two.
+        const ids = mcpObjectIds(params.ids, "ids", currentShapes());
+        if (ids.length !== 2) throw new Error("fit_piece needs ids with exactly two objects of the design");
+        if (params.size !== undefined && !(typeof params.size === "number" && Number.isFinite(params.size) && params.size >= FIT_PIECE_MIN_SIZE)) throw new Error(`size must be ${FIT_PIECE_MIN_SIZE} mm or more`);
+        const source = currentShapes().filter((shape) => ids.includes(shape.id));
+        const around = clearanceSurroundings(source, currentShapes());
+        const result = await checkClearanceOffThread(source, { plateCenters: layerCheckPlateCenters(workspaceSettingsRef.current), lidMates: around.lidMates, looseHoles: around.looseHoles, leastLidGap: closedLidLeastGap(getPrinterPlay()) });
+        const key = fitPairKey(result, ids);
+        if (!key) {
+          throw new Error(result.notClosed.length ? `No fit piece: not a closed body: ${result.notClosed.join(", ")}` : "No fit piece: the two are further than 5 mm apart. Put them together as they fit first; only a lid of make_lid may lie beside its box");
+        }
+        const pair = fitPairOf(result, key)!;
+        const made = await fitPieceOffThread([...source, ...around.all], pair, { size: params.size as number | undefined, make: true });
+        if (made.refused !== null) throw new Error(fitPieceRefusalText(made.refused));
+        const placed = placeFitPieces(made.pieces!);
+        if ("error" in placed) throw new Error(placed.error);
+        return {
+          pieces: placed.shapes.map((piece) => mcpShapeSummary(piece)),
+          size: made.size, wholeSize: made.whole, cutThrough: made.size < made.least, leastSize: made.least,
+          gapMm: pair.gapMm === null ? null : Number(pair.gapMm.toFixed(3)),
+          ...(made.loose ? { loosePieces: true } : {}),
+        };
+      }
+
       if (command.action === "check_layers") {
         // The same check as the Print analysis window: it only reads the design.
         mcpValidateCheckLayersParams(params);
@@ -31918,7 +31986,7 @@ export function LayerlingEditor({
         const workspace = viewedWorkspace();
         const printer = printerPresetById(workspace.printer);
         const given = (key: string) => (typeof params[key] === "number" ? params[key] as number : undefined);
-        const result = await checkLayersOffThread(source, {
+        const result = await checkLayersOffThread(withLooseHoles(source, viewedShapes()), {
           ...readLayerCheckSettings(readPrintCheckSettings().nozzle),
           ...Object.fromEntries(["layerHeight", "nozzle", "overhangHint", "overhangProblem", "bridgeSpan", "minWall"].flatMap((key) => (given(key) === undefined ? [] : [[key, given(key)]]))),
           buildVolume: printer ? [printer.width, printer.depth, printer.height] : null,
@@ -31985,7 +32053,7 @@ export function LayerlingEditor({
         if (params.nozzle !== undefined && !(typeof params.nozzle === "number" && params.nozzle >= minNozzle && params.nozzle <= maxNozzle)) throw new Error(`nozzle must be a number from ${minNozzle} to ${maxNozzle} (mm)`);
         if (!clearanceSourceShapes(source).length) throw new Error("Nothing to check: no visible solid body");
         const options = normalizePrintCheckOptions({ nozzle: params.nozzle as number | undefined, overhangAngle: viewedWorkspace().overhangAngle });
-        const result = await checkPrintOffThread(source, options);
+        const result = await checkPrintOffThread(withLooseHoles(source, viewedShapes()), options);
         const mm = (value: number) => Number(value.toFixed(3));
         const mm2 = (value: number) => Number(value.toFixed(2));
         const point = (p: readonly number[]) => ({ x: mm(p[0]), z: mm(p[2]), elevation: mm(p[1]) });
@@ -35592,7 +35660,7 @@ export function LayerlingEditor({
           if (document.activeElement instanceof HTMLButtonElement && document.activeElement.classList.contains("toolbar-icon")) document.activeElement.blur();
           return;
         }
-        if (clearanceToolOpenRef.current) {
+        if (clearanceToolRef.current) {
           event.preventDefault();
           closeClearanceCheck();
           return;
@@ -37702,6 +37770,8 @@ export function LayerlingEditor({
           stale={clearanceStale && !clearanceTool.running}
           error={clearanceTool.error}
           activeRow={clearanceTool.activeRow}
+          checked={clearanceTool.checked}
+          onFitPiece={placeFitPiecesFromPanel}
           onChange={changeClearanceSettings}
           onCheck={() => void runClearanceCheck(clearanceTool.settings)}
           onRow={showClearanceRow}

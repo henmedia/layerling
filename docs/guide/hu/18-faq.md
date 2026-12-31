@@ -578,7 +578,7 @@ Bővebben: [Egy test kivágása egy másikból](chapter:solids-and-holes#cutting
 
 ### Van lista az összes alakzatról és a beállításaikról?
 
-Igen. Az [alakzatkatalógus (PDF, angolul)](https://layerling.com/downloads/layerling-shapes.pdf) a könyvtár minden alakzatát felsorolja az összes beállítással: a kezdőértékkel, a tartománnyal és a hatással. Minden kiadáskor újra elkészül.
+Igen. Az [alakzatkatalógus (PDF)](https://layerling.com/downloads/layerling-shapes-hu.pdf) a könyvtár minden alakzatát felsorolja az összes beállítással: a kezdőértékkel, a tartománnyal és a hatással. Minden kiadáskor újra elkészül.
 
 Bővebben: [Minden alakzat egy pillantással](chapter:shapes#minden-alakzat-egy-pillantassal)
 

@@ -3,11 +3,13 @@
  * properties panel says: the same names, ranges, choices and hints. Loaded through vite by build.mjs, which resolves
  * the "@/" alias; nothing here runs in the app.
  */
-import { cardRows, hasCard, WINDOW_ENTRIES } from "./cards";
+import { cardRows, hasCard, windowEntry } from "./cards";
 import type { RecordedRow } from "./recorder";
 import * as inspector from "@/components/workplane/ShapeInspector";
 import { getShapeProperties, propertyUsesLengthUnit } from "@/components/workplane/ShapeInspector";
-import { t } from "@/lib/i18n";
+import { getLanguage, numberLocale, setLanguage, t } from "@/lib/i18n";
+import { LANGUAGE_INFO, type Language } from "@/lib/languages";
+import { number, pageStrings, say, useStrings, type CatalogueStrings } from "./strings";
 import type { MessageKey } from "@/lib/messages.en";
 import { typedSizeCeiling } from "@/lib/selectionSizes";
 import { LIBRARY_TOOL_IDS, shapeLibrarySections } from "@/lib/shapeLibrarySections";
@@ -28,17 +30,18 @@ export type CatalogueSetting = {
   hint: string;
   /** "" for what the panel shows at once, else the choice or switch that brings the row up. */
   when: string;
+  /** A number that may be typed past the slider, up to the general limit: printed as a "+". */
+  plus?: boolean;
 };
 
 /** Entries whose settings stand elsewhere: they get this line and no table. */
-const ELSEWHERE: Record<string, string> = {
-  nameTag: "Name, layers and key ring are set in the Name tag card; the letters have the settings of Text.",
-  wormGearSet: "Places a worm and its worm wheel; each of them has the settings of Gear with its Gear type.",
-};
+const elsewhere = (id: string) => id === "nameTag" ? say("noteNameTag") : id === "wormGearSet" ? say("noteWormGearSet") : "";
 /** Cards beside the table below: named, so nobody takes the table for all there is. */
-const MORE_CARDS = (id: string) => id === "gridfinity" ? "Compartments, dividers and their labels have a card of their own."
-  : id === "bentTube" ? "The segments (lengths and bend angles) have a card of their own."
-    : id.startsWith("archPart") ? "Style and model are picked in the Building part card, which also adds the cut-out for a wall." : "";
+const moreCards = (id: string) => id === "gridfinity" ? say("noteGridfinity")
+  : id === "bentTube" ? say("noteBentTube")
+    : id.startsWith("archPart") ? say("noteArchPart") : "";
+/** The general limit a field takes by typing: the one the "+" stands for. */
+const GENERAL_LIMIT = 100000;
 
 export type CatalogueShape = { id: string; name: string; icon: string; note: string; settings: CatalogueSetting[] };
 export type CatalogueSection = { id: string; name: string; shapes: CatalogueShape[] };
@@ -51,38 +54,36 @@ const MAX_DEPTH = 3;
 /** Choices that turn one library entry into another one, which has a page of its own in the catalogue. */
 const OTHER_ENTRY_CHOICES = new Set(["skadisPart", "brickType", "vase.purpose", "archPartModel"]);
 
-const number = (value: number) => {
-  const rounded = Math.round(value * 1000) / 1000;
-  return Math.abs(rounded) >= 10000 ? rounded.toLocaleString("en-US") : String(rounded);
-};
-
 function describe(row: Row, when: string): CatalogueSetting {
   const hint = "hint" in row && row.hint ? row.hint : "";
   const base = { id: row.id, label: row.label, hint, when };
-  if (row.type === "toggle") return { ...base, kind: "switch", start: row.value ? "On" : "Off", values: "On / Off" };
+  if (row.type === "toggle") return { ...base, kind: "switch", start: say(row.value ? "on" : "off"), values: `${say("on")} / ${say("off")}` };
   if (row.type === "select") {
     const current = row.options.find((option) => option.value === row.value);
     return { ...base, kind: "choice", start: current?.label ?? "", values: row.options.map((option) => option.label).join(" · ") };
   }
-  if (row.type === "text") return { ...base, kind: "text", start: row.value, values: "Free text" };
+  if (row.type === "text") return { ...base, kind: "text", start: row.value, values: say("freeText") };
   const unit = propertyUsesLengthUnit(row.id) ? " mm" : "";
   const typed = row.typedMax === undefined ? typedSizeCeiling(row.id, row.max) : Math.max(row.max, row.typedMax);
   const low = row.typedMin === undefined ? row.min : Math.min(row.min, row.typedMin);
-  const beyond = typed > row.max ? (low < row.min ? ` (type ${number(low)} to ${number(typed)})` : ` (type up to ${number(typed)})`) : low < row.min ? ` (type down to ${number(low)})` : "";
-  return { ...base, kind: "number", start: `${number(row.value)}${unit}`, values: `${number(row.min)} – ${number(row.max)}${unit}${beyond}` };
+  const plus = typed === GENERAL_LIMIT && typed > row.max && low >= row.min;
+  const beyond = plus ? "" : typed > row.max ? (low < row.min ? say("typeRange", { low: number(low), high: number(typed) }) : say("typeUpTo", { high: number(typed) })) : low < row.min ? say("typeDownTo", { low: number(low) }) : "";
+  return { ...base, kind: "number", start: `${number(row.value)}${unit}`, values: `${number(row.min)} – ${number(row.max)}${unit}${beyond ? ` ${beyond}` : ""}`, plus };
 }
 
 function describeCard(row: RecordedRow & { when: string }, index: number): CatalogueSetting {
   const base = { id: `card-${index}`, label: row.label, hint: row.hint, when: row.when };
-  if (row.kind === "switch") return { ...base, kind: "switch", start: row.value ? "On" : "Off", values: "On / Off" };
+  if (row.kind === "switch") return { ...base, kind: "switch", start: say(row.value ? "on" : "off"), values: `${say("on")} / ${say("off")}` };
   if (row.kind === "choice") {
     const options = row.options ?? [];
     return { ...base, kind: "choice", start: options.find((option) => option.value === row.value)?.label ?? String(row.value ?? ""), values: options.map((option) => option.label).join(" · ") };
   }
   // A card's numbers are lengths in mm, the rail angle apart.
   const unit = row.label === t("frenchCleat.angle") ? "°" : " mm";
-  const beyond = row.typedMax !== undefined && row.typedMax > (row.max ?? 0) ? ` (type up to ${number(row.typedMax)})` : "";
-  return { ...base, kind: "number", start: `${number(Number(row.value))}${unit}`, values: `${number(row.min ?? 0)} – ${number(row.max ?? 0)}${unit}${beyond}` };
+  const further = row.typedMax !== undefined && row.typedMax > (row.max ?? 0);
+  const plus = further && row.typedMax === GENERAL_LIMIT;
+  const beyond = further && !plus ? ` ${say("typeUpTo", { high: number(row.typedMax!) })}` : "";
+  return { ...base, kind: "number", start: `${number(Number(row.value))}${unit}`, values: `${number(row.min ?? 0)} – ${number(row.max ?? 0)}${unit}${beyond}`, plus };
 }
 
 function panel(shape: WorkplaneShape, record: (patch: Partial<WorkplaneShape>) => void): Panel {
@@ -149,10 +150,10 @@ export function settingsOf(start: WorkplaneShape, problems: string[], name: stri
       for (const row of rows) {
         if (skip.has(row.id)) continue;
         const tries: { value: string | boolean | number; label: string }[] =
-          row.type === "toggle" ? [{ value: !row.value, label: row.value ? "Off" : "On" }]
+          row.type === "toggle" ? [{ value: !row.value, label: say(row.value ? "off" : "on") }]
             : row.type === "select" ? row.options.filter((option) => option.value !== row.value).map((option) => ({ value: option.value, label: option.label }))
               // A number that stands at nothing can bring rows up once it is set.
-              : row.type !== "text" && (row.value === 0 || row.value === row.min) && row.max > row.value ? [{ value: Math.min(row.max, row.value + Math.max(row.step ?? 1, 1)), label: `above ${number(row.value)}` }]
+              : row.type !== "text" && (row.value === 0 || row.value === row.min) && row.max > row.value ? [{ value: Math.min(row.max, row.value + Math.max(row.step ?? 1, 1)), label: say("above", { value: number(row.value) }) }]
                 : [];
         for (const attempt of tries) {
           try {
@@ -177,18 +178,31 @@ export function settingsOf(start: WorkplaneShape, problems: string[], name: stri
     };
     const ways = [...controls].map(([id, { label, values }]) => ({
       outer: outerOf(id),
-      way: `${label}: ${values.length > 5 ? `${values.slice(0, 4).join(" / ")} and ${values.length - 4} more` : values.join(" / ")}`,
+      way: say("condition", { label, value: values.length > 5 ? say("andMore", { list: values.slice(0, 4).join(" / "), count: values.length - 4 }) : values.join(" / ") }),
     }));
     if (ways.length > 1) alternatives.add(setting);
-    const within = (outer: string, way: string) => outer ? `${outer}, ${way}` : way;
+    const within = (outer: string, way: string) => outer ? say("conditions", { outer, inner: way }) : way;
     setting.when = ways.every(({ outer }) => outer === ways[0].outer)
-      ? within(ways[0].outer, ways.map(({ way }) => way).join(" or "))
-      : ways.map(({ outer, way }) => within(outer, way)).join(" or ");
+      ? within(ways[0].outer, ways.map(({ way }) => way).join(` ${say("or")} `))
+      : ways.map(({ outer, way }) => within(outer, way)).join(` ${say("or")} `);
   }
   return settings;
 }
 
-export async function collect(): Promise<{ sections: CatalogueSection[]; problems: string[] }> {
+export type Catalogue = {
+  sections: CatalogueSection[];
+  problems: string[];
+  /** The pages' own sentences and what the language needs for laying them out. */
+  strings: ReturnType<typeof pageStrings>;
+  htmlLang: string;
+  locale: string;
+};
+
+export async function collect(language: Language, strings: CatalogueStrings, version: string): Promise<Catalogue> {
+  // setLanguage keeps the old language when the new one does not load: an English PDF must not pass as another.
+  await setLanguage(language, false);
+  if (getLanguage() !== language) throw new Error(`Shape catalogue: the language "${language}" did not load.`);
+  useStrings(strings);
   await loadTextFonts();
   const problems: string[] = [];
   const sections = shapeLibrarySections(libraryShapeAssets).map((section) => ({
@@ -197,8 +211,8 @@ export async function collect(): Promise<{ sections: CatalogueSection[]; problem
     shapes: section.shapes.map((asset): CatalogueShape => {
       const key = shapeLibraryLabelKey(asset.id);
       const name = key ? t(key) : asset.name;
-      const alone = LIBRARY_TOOL_IDS.has(asset.id) ? "A tool for the selected body; it has a window of its own." : WINDOW_ENTRIES[asset.id] ?? ELSEWHERE[asset.id] ?? "";
-      const note = alone || MORE_CARDS(asset.id);
+      const alone = LIBRARY_TOOL_IDS.has(asset.id) ? say("toolEntry") : windowEntry(asset.id) || elsewhere(asset.id);
+      const note = alone || moreCards(asset.id);
       let settings: CatalogueSetting[] = [];
       if (hasCard(asset.id)) {
         try {
@@ -216,5 +230,5 @@ export async function collect(): Promise<{ sections: CatalogueSection[]; problem
       return { id: asset.id, name, icon: shapeLibraryIcon(asset.id), note, settings };
     }),
   }));
-  return { sections, problems };
+  return { sections, problems, strings: pageStrings({ version, maximum: number(GENERAL_LIMIT) }), htmlLang: LANGUAGE_INFO[language].htmlLang, locale: numberLocale() };
 }

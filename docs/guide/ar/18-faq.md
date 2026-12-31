@@ -578,7 +578,7 @@ Chrome وEdge وFirefox وSafari، على كمبيوتر أو جهاز لوحي 
 
 ### هل توجد قائمة بجميع الأشكال وإعداداتها؟
 
-نعم. يسرد [دليل الأشكال (PDF بالإنجليزية)](https://layerling.com/downloads/layerling-shapes.pdf) كل شكل في المكتبة بجميع إعداداته: قيمته الأولية ونطاقه ووظيفته. ويُنشأ من جديد مع كل إصدار.
+نعم. يسرد [دليل الأشكال (PDF)](https://layerling.com/downloads/layerling-shapes-ar.pdf) كل شكل في المكتبة بجميع إعداداته: قيمته الأولية ونطاقه ووظيفته. ويُنشأ من جديد مع كل إصدار.
 
 للمزيد: [كل الأشكال في لمحة واحدة](chapter:shapes#all-shapes-at-a-glance)
 

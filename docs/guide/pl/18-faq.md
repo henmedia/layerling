@@ -578,7 +578,7 @@ Więcej: [Wycinanie jednej bryły z drugiej](chapter:solids-and-holes#cutting-on
 
 ### Czy jest lista wszystkich kształtów i ich ustawień?
 
-Tak. [Katalog kształtów (PDF, po angielsku)](https://layerling.com/downloads/layerling-shapes.pdf) zawiera każdy kształt z biblioteki ze wszystkimi ustawieniami: wartością początkową, zakresem i działaniem. Powstaje od nowa przy każdym wydaniu.
+Tak. [Katalog kształtów (PDF)](https://layerling.com/downloads/layerling-shapes-pl.pdf) zawiera każdy kształt z biblioteki ze wszystkimi ustawieniami: wartością początkową, zakresem i działaniem. Powstaje od nowa przy każdym wydaniu.
 
 Więcej: [Wszystkie kształty na jednym arkuszu](chapter:shapes#wszystkie-ksztalty-na-jednym-arkuszu)
 

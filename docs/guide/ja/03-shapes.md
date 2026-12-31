@@ -60,7 +60,7 @@ layerling でのパーツ作りは、どれもシェイプから始まります�
 
 ライブラリのすべてのシェイプをセクションごとに、画像と名前つきでまとめました。一覧の上にあるボタンを押すと、この一覧だけを印刷したり PDF として保存したりできます。印刷すると各シェイプの下にメモ用の線が入ります。
 
-すべての図形の全設定、その範囲と働きは[図形カタログ（PDF、英語）](https://layerling.com/downloads/layerling-shapes.pdf)にもまとめてあります。
+すべての図形の全設定、その範囲と働きは[図形カタログ（PDF）](https://layerling.com/downloads/layerling-shapes-ja.pdf)にもまとめてあります。
 
 {{shape-sheet}}
 

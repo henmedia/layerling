@@ -1,7 +1,7 @@
 import { beforeAll, describe, expect, it, vi } from "vitest";
 import manifoldModule from "manifold-3d";
-import { checkClearance, clearanceCheckShapes } from "@/lib/clearanceCheck";
-import { groupedShape } from "@/lib/editorBooleans";
+import { checkClearance, clearanceCheckShapes, looseHolesFor, withLooseHoles } from "@/lib/clearanceCheck";
+import { groupedShape, visibleExportShapes } from "@/lib/editorBooleans";
 import { checkLayers } from "@/lib/layerCheck";
 import { rememberManifoldRuntime } from "@/lib/manifoldHandle";
 import { checkPrint } from "@/lib/printCheck";
@@ -88,5 +88,38 @@ describe("the checks with a loose hole (round 16, 7b)", () => {
     expect(checked[0]).toBe(a);
     expect(checked[1]).toBe(b);
     expect(checked).toHaveLength(3);
+  });
+
+  it("takes the loose holes round a selection along, those of a bundle without its bodies (PR #3187)", async () => {
+    const cube = box("cube");
+    const bundle = { ...groupedShape([tunnel, box("far", { x: 60 })])!, id: "bundle", name: "bundle", groupOperation: "bundle" } as WorkplaneShape;
+    for (const hole of [tunnel, bundle]) {
+      const source = withLooseHoles([cube], [cube, box("other", { x: 30 }), hole]);
+      const print = await checkPrint(source, { nozzle: 0.4 });
+      expect(print.overhang.areaMm2).toBeGreaterThan(39);
+      expect(print.overhang.areaMm2).toBeLessThan(41);
+      expect(print.pieces.map((piece) => piece.ids)).toEqual([["cube"]]);
+      const layers = await checkLayers(source, { layerHeight: 0.2 });
+      expect(layers.layers.find((layer) => layer.bottom <= 5 && layer.top > 5)!.areaMm2).toBeCloseTo(60, 1);
+    }
+    expect(withLooseHoles([cube], [cube, { ...tunnel, hidden: true }, { ...bundle, hidden: true }])).toEqual([cube]);
+    // Chosen itself, a hole or a bundle is not taken twice.
+    expect(withLooseHoles([cube, tunnel, bundle], [cube, tunnel, bundle])).toEqual([cube, tunnel, bundle]);
+  });
+
+  it("knows which bundles bring a hole along as the export takes them apart", () => {
+    const bundle = (id: string, parts: WorkplaneShape[], patch: Partial<WorkplaneShape> = {}) => ({ ...groupedShape(parts)!, id, name: id, groupOperation: "bundle", ...patch }) as WorkplaneShape;
+    const solid = box("solid"), hole = box("hole", { hole: true, x: 20 }), hidden = { ...hole, hidden: true };
+    const cases = [
+      bundle("none", [solid, box("second", { x: 20 })]), bundle("one", [solid, hole]), bundle("hidden", [solid, hidden]),
+      bundle("all", [solid, box("second", { x: 20 })], { hole: true }), bundle("nested", [solid, bundle("inner", [box("deep", { x: 40 }), hole])]),
+      bundle("nestedHole", [solid, bundle("inner", [box("deep", { x: 40 })], { hole: true })]), bundle("group", [solid, { ...bundle("cut", [box("deep", { x: 40 }), hole]), groupOperation: "group" }]),
+    ];
+    for (const plain of cases) {
+      for (const shape of [plain, { ...plain, width: plain.width * 2 }]) {
+        expect([shape.id, looseHolesFor([], [shape]).length > 0]).toEqual([shape.id, visibleExportShapes([shape]).visible.some((part) => part.hole)]);
+      }
+    }
+    expect(looseHolesFor([], cases).map(({ id }) => id)).toEqual(["one", "all", "nested", "nestedHole"]);
   });
 });

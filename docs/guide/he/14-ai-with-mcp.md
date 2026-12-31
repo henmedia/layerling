@@ -167,6 +167,7 @@ Grok Build, כלי שורת הפקודה של xAI (`grok`), קורא גם הוא
 | `layerling_show_overhangs` | מדליק או מכבה את שרטוט התליות, קובע את הזווית ומדווח לכל גוף על השטח שיצריך תמיכות |
 | `layerling_estimate_print` | מעריך נפח, משקל ופילמנט לבחירה או לכל העיצוב: לגוף מלא, וכהערכה גסה עם דפנות ומילוי כמו חלון הייצוא |
 | `layerling_check_clearance` | בודק לפני ההדפסה אילו חלקים חופפים, נוגעים או קרובים זה לזה יותר ממרווח מינימלי (בדיקת מרווח), גם בין החלקים הנפרדים של גוף אחד, וגם כמה מקום יש למכסה סגור בצד |
+| `layerling_fit_piece` | חותך משני חלקים את המקום שבו הם נכנסים זה לזה, כשני חלקים קטנים להדפסה מראש (יצירת חלק ניסיון) |
 | `layerling_printer_play` | קורא, קובע או מנקה את המרווח של המדפסת ({{ui:workspace.printerPlay}} בהגדרות) ומציב את מבחן ההתאמה שמודד אותו |
 | `layerling_brick_fit_test` | {{ui:library.section.bricks}}: {{ui:workspace.fitTestMake}} |
 | `layerling_pipe_test_rings` | {{ui:shape.pipeFitting}}: {{ui:pipeFitting.testRings}} |

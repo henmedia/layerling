@@ -578,7 +578,7 @@ Mer: [Skära ut en kropp ur en annan](chapter:solids-and-holes#cutting-one-body-
 
 ### Finns det en lista över alla former och deras inställningar?
 
-Ja. [Formkatalogen (PDF, på engelska)](https://layerling.com/downloads/layerling-shapes.pdf) visar varje form i biblioteket med alla inställningar: startvärde, hur långt den går och vad den gör. Den skapas på nytt vid varje version.
+Ja. [Formkatalogen (PDF)](https://layerling.com/downloads/layerling-shapes-sv.pdf) visar varje form i biblioteket med alla inställningar: startvärde, hur långt den går och vad den gör. Den skapas på nytt vid varje version.
 
 Mer: [Alla former i en överblick](chapter:shapes#alla-former-i-en-oeverblick)
 
