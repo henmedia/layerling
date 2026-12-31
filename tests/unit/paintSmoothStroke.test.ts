@@ -273,6 +273,42 @@ describe("the stroke that smooths the borders", () => {
     expect(rebasePaintStrokes([local], doubled, { ...doubled, id: "anew" })[0]).toMatchObject({ diameter: 12, path: [[20, 20, 0]] });
   });
 
+  it("stays as smooth when the body is made longer one way alone: the smoothed border is stretched with it", () => {
+    // A disc 18 mm across drawn round with a shaky hand, on a plate that is then made twice as wide.
+    const shape = body("box", { width: 60, depth: 40, height: 6 });
+    const outline = Array.from({ length: 90 }, (_, index): [number, number] => {
+      const turn = (index / 90) * Math.PI * 2;
+      const reach = 9 + Math.sin(index * 2.3) * 0.45 + Math.cos(index * 3.1) * 0.3;
+      return [-10 + Math.cos(turn) * reach, Math.sin(turn) * reach];
+    });
+    const lasso = paintSideLasso("top", outline);
+    const disc = paintLassoStroke(shape, lasso.view, lasso.outline, tool({ mode: "lasso" }))!;
+    const smooth = smoothOf({ ...shape, paint: [disc] });
+    const wide = { ...shape, width: 120 };
+    const rough = paintedBodyMesh({ ...wide, paint: [disc] })!;
+    const small = paintedBodyMesh({ ...shape, paint: [disc, smooth] })!;
+    const large = paintedBodyMesh({ ...wide, paint: [disc, smooth] })!;
+    expect(large.skipped).toBe(0);
+    expect(meshIsClosed(large.faces)).toBe(true);
+    // The disc is an oval 36 by 18 mm now, 87.2 mm round; drawn shakily it was much longer.
+    expect(borderLength(rough)).toBeGreaterThan(105);
+    expect(borderLength(large)).toBeGreaterThan(86.5);
+    expect(borderLength(large)).toBeLessThan(89);
+    expect(areaOf(large, RED) / areaOf(small, RED)).toBeCloseTo(2, 2);
+    // Every corner of its border lies on the oval, as near as the smoothed disc's lay on its circle before.
+    const offCircle = (painted: PaintedMesh, stretch: number) => {
+      const red = new Set<number>();
+      const other = new Set<number>();
+      painted.faces.forEach((face, index) => face.forEach((corner) => (painted.colors[index] === RED ? red : other).add(corner)));
+      const border = [...red].filter((corner) => other.has(corner));
+      expect(border.length).toBeGreaterThan(20);
+      return Math.max(...border.map((corner) => Math.abs(Math.hypot(painted.vertices[corner][0] / stretch + 10, painted.vertices[corner][2]) - 9)));
+    };
+    expect(offCircle(small, 1)).toBeLessThan(0.35);
+    expect(offCircle(large, 2)).toBeLessThan(0.35);
+    expect(offCircle(rough, 2)).toBeGreaterThan(0.6);
+  });
+
   it("goes with the body however it is turned and mirrored, and into the mesh that is exported", () => {
     const shape = { ...plate(), x: 30, z: -12, elevation: 5, rotation: 37, rotationX: 20, mirrorX: true };
     const flat = plate();

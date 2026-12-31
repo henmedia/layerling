@@ -35,7 +35,7 @@ import { canPaintShape, DEFAULT_PAINT_TOOL, normalizePaintStroke, paintColors, P
 import { isNonSolidShape, mirroredAxisCount, mirrorSign, shapeDepth, shapeWidth } from "@/lib/workplaneShapes";
 import { gridfinityLabelTextGiven } from "@/lib/gridfinityGeometry";
 import { isKeepShapeZone } from "@/lib/keepShapeZone";
-import { paintSmoothLines, smoothPaintBorders, type PaintSmoothLines, type PaintSmoothOptions } from "@/lib/paintSmooth";
+import { paintSmoothLines, smoothPaintBorders, type FaceNeighbours, type PaintSmoothLines, type PaintSmoothOptions, type PaintSmoothResult } from "@/lib/paintSmooth";
 import { paintFaceRuns } from "@/lib/slicerPaint";
 import { customFontRevision, fontChangeCount, textFontsLoaded } from "@/lib/textFonts";
 import type { WorkplaneShape } from "@/types/layerling";
@@ -562,12 +562,11 @@ function smoothStretch(stretch: THREE.Vector3) {
 }
 
 /**
- * What a stroke that smooths the borders asks of paintSmooth.ts, on the body as it is now (`stretch`: its size over the
- * size it had when the stroke was made): its strength and its brush grown with the body, and where the brush went.
+ * What a stroke that smooths the borders asks of paintSmooth.ts, in the stroke's own frame (the body at the size it had
+ * when the stroke was made, smoothedInStrokeFrame): its strength and its angle, and where the brush went.
  */
-function smoothOptions(stroke: PaintStroke, stretch: THREE.Vector3): PaintSmoothOptions {
-  const grown = smoothStretch(stretch);
-  const options: PaintSmoothOptions = { strength: (stroke.strength ?? 0) * grown, angle: stroke.angle ?? 0 };
+function smoothOptions(stroke: PaintStroke): PaintSmoothOptions {
+  const options: PaintSmoothOptions = { strength: stroke.strength ?? 0, angle: stroke.angle ?? 0 };
   if (!stroke.path?.length) return options;
   // Within the brush fully, and less and less over the last fifth of its radius, so the line has no kink where the brush ended.
   const path = stroke.path.map((entry) => new THREE.Vector3(...entry));
@@ -577,8 +576,7 @@ function smoothOptions(stroke: PaintStroke, stretch: THREE.Vector3): PaintSmooth
   const closest = new THREE.Vector3();
   const segment = new THREE.Line3();
   options.weight = (x, y, z) => {
-    // Measured in the stroke's own frame, as the brush was drawn.
-    point.set(x / stretch.x, y / stretch.y, z / stretch.z);
+    point.set(x, y, z);
     if (outsideBox(all, 0, point)) return 0;
     let nearest = Number.POSITIVE_INFINITY;
     if (path.length === 1) nearest = point.distanceTo(path[0]);
@@ -592,6 +590,23 @@ function smoothOptions(stroke: PaintStroke, stretch: THREE.Vector3): PaintSmooth
     return share >= 1 ? 1 : share * share * (3 - 2 * share);
   };
   return options;
+}
+
+/**
+ * The borders of `mesh` smoothed as a stroke asks, on a body stretched by `stretch` since the stroke was made. The
+ * borders are smoothed as they were at the stroke's own size and stretched with the body afterwards: a body made twice
+ * as wide has its smoothed borders twice as wide too, not smoothed anew by another measure. A line laid into a face
+ * stays in it under any stretch, so the mesh is as sound either way.
+ */
+function smoothedInStrokeFrame(mesh: WorkMesh, neighbours: FaceNeighbours, stroke: PaintStroke, stretch: THREE.Vector3): PaintSmoothResult | null {
+  const options = smoothOptions(stroke);
+  if (Math.abs(stretch.x - 1) < 1e-9 && Math.abs(stretch.y - 1) < 1e-9 && Math.abs(stretch.z - 1) < 1e-9) return smoothPaintBorders(mesh, neighbours, options);
+  const by = [stretch.x, stretch.y, stretch.z];
+  const smoothed = smoothPaintBorders({ ...mesh, positions: mesh.positions.map((value, index) => value / by[index % 3]) }, neighbours, options);
+  if (!smoothed) return null;
+  const positions = smoothed.mesh.positions;
+  for (let index = 0; index < positions.length; index += 1) positions[index] *= by[index % 3];
+  return smoothed;
 }
 
 /**
@@ -1629,7 +1644,7 @@ export function paintMeshWithStrokes(runtime: ManifoldToplevel | null, source: M
     if (stroke.mode === "smooth") {
       // The borders are those of the colours, which a mesh cut for another one's sake does not carry.
       if (options?.cutsOnly) continue;
-      const smoothed = smoothPaintBorders(mesh, neighboursOf(), smoothOptions(stroke, stretch));
+      const smoothed = smoothedInStrokeFrame(mesh, neighboursOf(), stroke, stretch);
       if (!smoothed) {
         skipped += 1;
         continue;
