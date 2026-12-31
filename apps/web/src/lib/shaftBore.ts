@@ -97,7 +97,7 @@ const KEYWAYS: readonly { upTo: number; width: number; depth: number }[] = [
   { upTo: 360, width: 70, depth: 14.4 },
   { upTo: 400, width: 80, depth: 15.4 },
   { upTo: 440, width: 90, depth: 17.4 },
-  { upTo: Infinity, width: 100, depth: 19.4 },
+  { upTo: Infinity, width: 100, depth: 19.5 },
 ];
 const SMALLEST_KEYED_SHAFT = 6;
 /** A slot is at most this share of the diameter wide and this share deep. */

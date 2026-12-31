@@ -78,7 +78,7 @@ describe("audit gp50-01: HTD 8M chordal sizing and DIN 6885-1 > 130 mm", () => {
       [360, 70, 14.4],
       [400, 80, 15.4],
       [440, 90, 17.4],
-      [500, 100, 19.4],
+      [500, 100, 19.5],
     ];
     for (const [diameter, width, depth] of expected) {
       expect(normalizeBoreKeyWidth(undefined, diameter)).toBe(width);
