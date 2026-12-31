@@ -235,6 +235,14 @@
   "about": "Galas biasa dalam saiz galas bebola lazim: dua cincin tanpa bebola, dicetak siap terpasang, yang berputar antara satu sama lain.",
   "example": "608 bercetak untuk memutar gelendong pada batang 8 mm."
  },
+ "tyre": {
+  "about": "Tayar untuk model kereta, trak atau traktor, dengan ukuran berdasarkan saiz tayar sebenar dan skala, serta pilihan corak bunga tayar.",
+  "example": "Tayar luar jalan 335/80 R20 pada skala 1:16 untuk model trak."
+ },
+ "rim": {
+  "about": "Rim yang padan dengan tayar: jejari atau cakera, dengan hab, bolt dan lubang untuk gandar.",
+  "example": "Rim lima jejari dengan segi enam 12 mm untuk kereta RC."
+ },
  "stepperMotor": {
   "about": "Motor NEMA 17 mengikut saiz sebenar.",
   "example": "Membina dudukan motor sebuah pencetak."

@@ -321,12 +321,36 @@ export function wheelChangeWithSizes(current: WheelFields, change: WheelFields):
     if (sizes) return { ...sizes, ...change };
     if (!("wheelScale" in change)) return change;
   }
-  const own = wheelSizesFromDesignation(now.wheelDesignation, now.wheelScale);
+  // A scale sent again as it stands changes nothing: a size typed to a tenth is not brought back to the designation's.
+  if (!("wheelDesignation" in change) && scale === now.wheelScale) return change;
+  // What the sizes are worked out from: the designation, or for a wheel sized in millimetres its own preset, so that a
+  // buggy's tyre taken through other scales comes back as it was and not a hundredth off with every step.
+  const from = (at: number) => wheelSizesFromDesignation(now.wheelDesignation, at) ?? (now.wheelDesignation.trim() === "" ? presetSizesAt(now.wheelPreset, at) : null);
+  const own = from(now.wheelScale);
   const untouched = own !== null && !("wheelDesignation" in change) && WHEEL_SIZE_KEYS.every((key) => Math.abs(now[key] - own[key]) < 0.011);
   const sizes = untouched
-    ? wheelSizesFromDesignation(now.wheelDesignation, scale)!
+    ? from(scale)!
     : Object.fromEntries(WHEEL_SIZE_KEYS.map((key) => [key, normalizeWheelNumber(key, round2((now[key] * now.wheelScale) / scale))]));
   return { ...sizes, ...change };
+}
+
+/**
+ * The largest scale a wheel can be brought to. Beyond it one of its sizes would fall under the smallest that is built
+ * and be held there, and the wheel would no longer be at the scale it says: a car's tyre at 1:160 is under 4 mm across,
+ * and came out 6 mm. Never under the scale the wheel has.
+ */
+export function wheelLargestScale(fields: WheelFields): number {
+  const now = wheelSettings(fields);
+  const real = parseTyreDesignation(now.wheelDesignation);
+  const own = real ? wheelSizesFromDesignation(now.wheelDesignation, now.wheelScale) : null;
+  const untouched = own !== null && WHEEL_SIZE_KEYS.every((key) => Math.abs(now[key] - own[key]) < 0.011);
+  // A wheel that is its designation's is measured by the real tyre, any other by what it is now. Its diameter, its
+  // width and its rim count: the rim's edges may be held at their least height on a wheel that is otherwise to scale.
+  const sizes: [WheelNumberKey, number][] = untouched && real
+    ? [["wheelDiameter", real.diameter], ["wheelWidth", real.width], ["wheelRim", real.rim]]
+    : (["wheelDiameter", "wheelWidth", "wheelRim"] as const).map((key) => [key, now[key] * now.wheelScale]);
+  const largest = Math.min(WHEEL_LIMITS.wheelScale.max, ...sizes.map(([key, size]) => size / WHEEL_LIMITS[key].min));
+  return Math.max(now.wheelScale, Math.floor(largest * 100) / 100);
 }
 
 type PresetSizes = { designation: string; scale: number } | { diameter: number; width: number; rim: number; rimWidth: number; flange: number };
@@ -350,7 +374,7 @@ const PRESET_SOURCES: Record<WheelPreset, PresetSource> = {
   },
   truck: {
     sizes: { designation: "335/80 R20", scale: 35 },
-    tyre: { tyreTreadWidth: 88, tyreCrown: 15, tyreShoulder: 50, tyreSidewall: 60, tyreTread: "mud", tyreTreadCount: 18, tyreTreadDepth: 0.8, tyreGroove: 0.7, tyreTreadRows: 3, tyreTreadAngle: 0, tyreTreadWrap: 70, tyreRings: 2, tyreRibs: 48, tyreText: "335/80 R20", tyreTextSize: 1.2, tyreRelief: 0.25 },
+    tyre: { tyreTreadWidth: 88, tyreCrown: 15, tyreShoulder: 50, tyreSidewall: 60, tyreTread: "mud", tyreTreadCount: 18, tyreTreadDepth: 0.8, tyreGroove: 0.7, tyreTreadRows: 3, tyreTreadAngle: 0, tyreTreadWrap: 70, tyreRings: 0, tyreRibs: 48, tyreText: "335/80 R20", tyreTextSize: 1.2, tyreRelief: 0.25 },
     rim: { rimStyle: "disc", rimWall: 0.8, rimFace: 1.2, rimDish: 1, rimCone: 0.8, rimHoles: 0, rimHub: 11.4, rimHubLength: 3, rimBore: 2, rimAxle: "none", rimBolts: 10, rimBoltCircle: 9.57, rimBoltSize: 0.8, rimBoltStyle: "heads", rimCap: 4, rimRing: true, rimRingBolts: 0 },
   },
   balloon: {
@@ -385,14 +409,43 @@ export function wheelPresetFields(preset: WheelPreset, kind: WheelKind): WheelFi
   return { wheelPreset: preset, wheelScale: WHEEL_SHARED_DEFAULTS.wheelScale, wheelPlay: WHEEL_SHARED_DEFAULTS.wheelPlay, ...presetSizes(source.sizes), ...own };
 }
 
-/** Whether the shape still is what its preset made: only then the panel shows the preset as chosen. */
+/** A preset that is sized in millimetres, at another scale than its own; null for one sized by a designation. */
+function presetSizesAt(preset: WheelPreset, scale: number): Pick<WheelSettings, (typeof WHEEL_SIZE_KEYS)[number]> | null {
+  const own = wheelSettings(wheelPresetFields(preset, "tyre"));
+  if (own.wheelDesignation.trim() !== "") return null;
+  return Object.fromEntries(WHEEL_SIZE_KEYS.map((key) => [key, normalizeWheelNumber(key, round2((own[key] * own.wheelScale) / scale))])) as Pick<WheelSettings, (typeof WHEEL_SIZE_KEYS)[number]>;
+}
+
+/**
+ * What a tyre or rim is held against: its preset at the size its designation and scale give. A wheel sized in
+ * millimetres has no size to go back to: it is held against its preset at the size it has.
+ */
+export function wheelPresetStart(fields: WheelFields): WheelFields {
+  const settings = wheelSettings(fields);
+  const sizes = wheelSizesFromDesignation(settings.wheelDesignation, settings.wheelScale) ? {} : Object.fromEntries(WHEEL_SIZE_KEYS.map((key) => [key, settings[key]]));
+  return { wheelPreset: settings.wheelPreset, wheelDesignation: settings.wheelDesignation, wheelScale: settings.wheelScale, ...sizes };
+}
+
+/**
+ * Whether the shape still is what its preset makes at its own size and scale: only then the panel shows the preset as
+ * chosen. A car's wheel brought to 1:24 is still the car's.
+ */
 export function wheelMatchesPreset(kind: WheelKind, fields: WheelFields): boolean {
   const settings = wheelSettings(fields);
-  const preset = wheelPresetFields(settings.wheelPreset, kind);
-  return (Object.keys(preset) as WheelKey[]).every((key) => {
-    const [is, wanted] = [settings[key], preset[key]];
-    return typeof is === "number" && typeof wanted === "number" ? Math.abs(is - wanted) < 1e-6 : is === wanted;
+  const start = wheelSettings(wheelStartFields(kind, wheelPresetStart(settings)));
+  return wheelKeysOf(kind).every((key) => {
+    const [is, wanted] = [settings[key], start[key]];
+    return typeof is === "number" && typeof wanted === "number" ? Math.abs(is - wanted) < 0.011 : is === wanted;
   });
+}
+
+/**
+ * The writing of a preset's tyre is its size. Where it still is, it follows a new size: a truck's tyre made as
+ * 14.00 R20 does not say 335/80 R20 on its sidewall.
+ */
+function sizeWriting(text: string, was: string, designation: unknown): WheelFields {
+  const next = typeof designation === "string" ? normalizeWheelText("tyreText", designation.trim()) : "";
+  return text !== "" && text === was.trim() && next !== "" ? { tyreText: next } : {};
 }
 
 /**
@@ -425,7 +478,9 @@ export function wheelCompanionFields(kind: WheelKind, fields: WheelFields): Whee
   const settings = wheelSettings(fields);
   const other: WheelKind = kind === "tyre" ? "rim" : "tyre";
   const shared = Object.fromEntries(WHEEL_SHARED_KEYS.map((key) => [key, settings[key]]));
-  return { ...wheelPresetFields(settings.wheelPreset, other), ...wheelPresetDetails(other, settings.wheelPreset, shared), ...shared };
+  const preset = wheelSettings(wheelPresetFields(settings.wheelPreset, other));
+  const writing = other === "tyre" ? sizeWriting(preset.tyreText, preset.wheelDesignation, settings.wheelDesignation) : {};
+  return { ...wheelPresetFields(settings.wheelPreset, other), ...wheelPresetDetails(other, settings.wheelPreset, shared), ...writing, ...shared };
 }
 
 /**
@@ -435,9 +490,11 @@ export function wheelCompanionFields(kind: WheelKind, fields: WheelFields): Whee
  * does every detail when a size is typed in millimetres.
  */
 export function wheelChangeWithDetails(kind: WheelKind, current: WheelFields, change: WheelFields): WheelFields {
-  const sized = wheelChangeWithSizes(current, change);
-  if (sized === change) return change;
-  const [before, after] = [wheelSettings(current), wheelSettings({ ...current, ...sized })];
+  const now = wheelSettings(current);
+  const writing = kind === "tyre" && "wheelDesignation" in change && !("tyreText" in change) ? sizeWriting(now.tyreText, now.wheelDesignation, change.wheelDesignation) : {};
+  const sized = { ...writing, ...wheelChangeWithSizes(current, change) };
+  if (!("wheelDesignation" in change) && !("wheelScale" in change)) return change;
+  const [before, after] = [now, wheelSettings({ ...current, ...sized })];
   const ratio = detailMeasure(kind, after) / detailMeasure(kind, before);
   if (!Number.isFinite(ratio) || Math.abs(ratio - 1) < 1e-9) return sized;
   const [was, will] = [wheelPresetDetails(kind, before.wheelPreset, before), wheelPresetDetails(kind, before.wheelPreset, after)];
@@ -450,6 +507,8 @@ export function wheelStartFields(kind: WheelKind, given: WheelFields): WheelFiel
   const named = Object.fromEntries(WHEEL_KEYS.filter((key) => given[key] !== undefined).map((key) => [key, given[key]])) as WheelFields;
   const preset = wheelPresetFields(wheelSettings(named).wheelPreset, kind);
   const sized = { ...preset, ...wheelChangeWithSizes(preset, named) };
+  const own = wheelSettings(preset);
+  const writing = kind === "tyre" && named.wheelDesignation !== undefined ? sizeWriting(own.tyreText, own.wheelDesignation, named.wheelDesignation) : {};
   // A new part's details match its size, however that was given: by a designation, a scale or in millimetres.
-  return wheelSettingsOf(kind, { ...sized, ...wheelPresetDetails(kind, wheelSettings(preset).wheelPreset, sized), ...named });
+  return wheelSettingsOf(kind, { ...sized, ...wheelPresetDetails(kind, own.wheelPreset, sized), ...writing, ...named });
 }

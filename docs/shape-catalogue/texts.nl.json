@@ -235,6 +235,14 @@
   "about": "Een glijlager in de maten van gangbare kogellagers: twee ringen zonder kogels, in zijn geheel geprint, die in elkaar draaien.",
   "example": "Een geprinte 608 om een spoel op een stang van 8 mm te laten draaien."
  },
+ "tyre": {
+  "about": "Een band voor een modelauto, vrachtwagen of tractor, met maten op basis van een echte bandenmaat en een schaal, en met keuze uit meerdere profielen.",
+  "example": "Een terreinband 335/80 R20 op schaal 1:16 voor een modelvrachtwagen."
+ },
+ "rim": {
+  "about": "Een velg die bij de band past: spaken of een schijf, met naaf, bouten en een gat voor de as.",
+  "example": "Een vijfspaaks velg met een zeskant van 12 mm voor een RC-auto."
+ },
  "stepperMotor": {
   "about": "Een NEMA 17-motor op ware grootte.",
   "example": "De motorsteun van een printer bouwen."

@@ -235,6 +235,14 @@
   "about": "Yaygın bilyalı rulman ölçülerinde bir kaymalı yatak: bilyesiz, yerinde basılan ve birbiri içinde dönen iki halka.",
   "example": "Makarayı 8 mm bir çubukta döndürmek için basılmış bir 608."
  },
+ "tyre": {
+  "about": "Model araba, kamyon veya traktör için bir lastik; ölçüleri gerçek bir lastik ebadından ve ölçekten gelir, sırt deseni seçilebilir.",
+  "example": "Model bir kamyon için 1:16 ölçekte 335/80 R20 arazi lastiği."
+ },
+ "rim": {
+  "about": "Lastiğe uyan bir jant: kollar veya disk, ayrıca göbek, bijonlar ve aks için bir delik.",
+  "example": "RC araba için 12 mm altıgenli, beş kollu bir jant."
+ },
  "stepperMotor": {
   "about": "Gerçek ölçülerinde bir NEMA 17 motor.",
   "example": "Bir yazıcının motor bağlantısını tasarlamak."

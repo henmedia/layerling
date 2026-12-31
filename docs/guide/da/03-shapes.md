@@ -911,17 +911,6 @@ Vil du bygge en hel bane i editoren, så flyt det næste stykkes øverste ende h
 
 ![Kuglebaner: en lige med rund rende, en med flad bund, en kurve og en spiral.](shot:marble-track)
 
-## Panelskala
-
-{{ui:shape.panelScale}} under {{ui:library.section.enclosure}} opbygger skalastreger og opretstående tal til drejeknapper og skydere på frontplader til elektronikkabinetter. Kroppen består kun af streger, valgfri bue og tal uden bundplade (standard 0,6 mm høj): lad den være massiv til ophøjet eller flerfarvet print på en frontplade, eller skift til {{ui:inspector.hole}} for at forsænke eller gravere den.
-
-- **{{ui:panelScale.type.dial}}:** placerer streger på en cirkelbue omkring knappen. Indstil {{ui:panelScale.diameter}} (standard 24 mm) og {{ui:panelScale.angle}} (30° til 360°, åbning nederst; ved 360° udelades den dobbelte slutstreg), og slå eventuelt {{ui:panelScale.arc}} til for at forbinde de indre ender af alle streger.
-- **{{ui:panelScale.type.linear}}:** lægger vandrette streger langs en lodret bane med {{ui:panelScale.length}} (standard 60 mm) og {{ui:panelScale.numbers}} til venstre, til højre eller skjult.
-- **Værdier og streger:** indstil {{ui:panelScale.from}} og {{ui:panelScale.to}} (også områder som 0 til 11 eller -20 til 3), {{ui:panelScale.steps}}, {{ui:panelScale.minor}}, {{ui:panelScale.tickLength}}, {{ui:panelScale.tickWidth}} og {{ui:panelScale.textSize}}. Talafstanden beregnes ud fra teksthøjden, og for tætte streger eller tal tyndes automatisk ud, så intet overlapper.
-- **Udskæringer i frontpladen:** {{ui:panelScale.addShaftHole}} (standard 7 mm cylinder) eller {{ui:panelScale.addSliderSlot}} (langhul i skalaens længde, standard 2 mm bred) tilføjer et almindeligt hul justeret til skalaen, som du grupperer med frontpladen.
-
-Det er et eksakt CAD-legeme med plane stregflader, ægte cirkelbuer og skrifttypens eksakte kurver til STEP-eksport og kantværktøjer.
-
 ## Dæk og fælge
 
 {{ui:shape.tyre}} og {{ui:shape.rim}} under {{ui:library.section.mechanics}} er to former, der passer til hinanden, til modelbiler, lastbiler og traktorer og til dine egne små hjul. Begge ligger fladt, med akslen pegende opad og hjulets yderside øverst.
@@ -938,3 +927,14 @@ Det er et eksakt CAD-legeme med plane stregflader, ægte cirkelbuer og skrifttyp
 **Print:** print dækket liggende. {{ui:tyre.treadChamfer}} giver undersiden af hver mønsterklods en skråning på 45°, så mønsteret ikke skal have støtte, og den indre sidevæg forbliver glat, så dækket ligger fladt på byggepladen. Slå skråningen fra til en resinprinter. Et dæk med runde sidevægge hviler på en smal ring og skal have støtte under den nederste sidevæg. Fælgens kanter skråner også 45°. En fælg med flad fælgmidte kan printes med forsiden nedad uden støtte. Under indstillingerne siger panelet, når et dæk eller en fælg skal have støtte.
 
 Begge er eksakte CAD-legemer til STEP-eksport. Et dæk med mere end 600 mønsterklodser eller mere end 16 bogstaver skrift bygges i stedet som et fint mesh. STEP-filen af et eksakt dæk er stor, omkring 10 til 40 MB, fordi hver klods har sine egne flader.
+
+## Panelskala
+
+{{ui:shape.panelScale}} under {{ui:library.section.enclosure}} opbygger skalastreger og opretstående tal til drejeknapper og skydere på frontplader til elektronikkabinetter. Kroppen består kun af streger, valgfri bue og tal uden bundplade (standard 0,6 mm høj): lad den være massiv til ophøjet eller flerfarvet print på en frontplade, eller skift til {{ui:inspector.hole}} for at forsænke eller gravere den.
+
+- **{{ui:panelScale.type.dial}}:** placerer streger på en cirkelbue omkring knappen. Indstil {{ui:panelScale.diameter}} (standard 24 mm) og {{ui:panelScale.angle}} (30° til 360°, åbning nederst; ved 360° udelades den dobbelte slutstreg), og slå eventuelt {{ui:panelScale.arc}} til for at forbinde de indre ender af alle streger.
+- **{{ui:panelScale.type.linear}}:** lægger vandrette streger langs en lodret bane med {{ui:panelScale.length}} (standard 60 mm) og {{ui:panelScale.numbers}} til venstre, til højre eller skjult.
+- **Værdier og streger:** indstil {{ui:panelScale.from}} og {{ui:panelScale.to}} (også områder som 0 til 11 eller -20 til 3), {{ui:panelScale.steps}}, {{ui:panelScale.minor}}, {{ui:panelScale.tickLength}}, {{ui:panelScale.tickWidth}} og {{ui:panelScale.textSize}}. Talafstanden beregnes ud fra teksthøjden, og for tætte streger eller tal tyndes automatisk ud, så intet overlapper.
+- **Udskæringer i frontpladen:** {{ui:panelScale.addShaftHole}} (standard 7 mm cylinder) eller {{ui:panelScale.addSliderSlot}} (langhul i skalaens længde, standard 2 mm bred) tilføjer et almindeligt hul justeret til skalaen, som du grupperer med frontpladen.
+
+Det er et eksakt CAD-legeme med plane stregflader, ægte cirkelbuer og skrifttypens eksakte kurver til STEP-eksport og kantværktøjer.

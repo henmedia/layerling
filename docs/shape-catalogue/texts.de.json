@@ -235,6 +235,14 @@
   "about": "Ein Gleitlager in den Maßen gängiger Kugellager: zwei Ringe ohne Kugeln, an Ort und Stelle gedruckt, die sich ineinander drehen.",
   "example": "Ein gedrucktes 608, auf dem sich eine Spule auf einer 8-mm-Stange dreht."
  },
+ "tyre": {
+  "about": "Ein Reifen für Modellauto, Lkw oder Traktor, bemessen nach einer echten Reifengröße und einem Maßstab, mit verschiedenen Profilen.",
+  "example": "Ein Geländereifen 335/80 R20 im Maßstab 1:16 für einen Modell-Lkw."
+ },
+ "rim": {
+  "about": "Eine Felge, die zum Reifen passt: Speichen oder Scheibe, mit Nabe, Schrauben und Loch für die Achse.",
+  "example": "Eine Fünfspeichenfelge mit 12-mm-Sechskant für ein RC-Auto."
+ },
  "stepperMotor": {
   "about": "Ein NEMA-17-Motor in echter Größe.",
   "example": "Die Motorhalterung eines Druckers bauen."

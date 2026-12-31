@@ -26752,7 +26752,8 @@ export function LayerlingEditor({
           const other = wheelCompanionShape(committedShape);
           if (other) {
             commitShapes([...currentShapes(), committedShape, other], committedShape.id, t("status.shapeAddedMcp", { name: displayShapeName(committedShape) }));
-            return { object: mcpShapeSummary(committedShape), parts: [mcpShapeSummary(other)] };
+            const warning = mcpShapeWarning(committedShape, workspaceSettingsRef.current, currentShapes());
+            return { object: mcpShapeSummary(committedShape), parts: [mcpShapeSummary(other)], ...(warning ? { warning } : {}) };
           }
         }
         commitShapes([...currentShapes(), committedShape], committedShape.id, t("status.shapeAddedMcp", { name: displayShapeName(committedShape) }));
@@ -26997,7 +26998,7 @@ export function LayerlingEditor({
         }
         if (target.kind === "pipeClamp") validatePipeClampMcpParams(params);
         if (target.kind === "panelScale") validatePanelScaleMcpParams(params, target.panelScaleType);
-        if (isWheelKind(target.kind)) validateWheelMcpParams(target.kind, params);
+        if (isWheelKind(target.kind)) validateWheelMcpParams(target.kind, params, target);
         if (params.wheelCompanion !== undefined && params.wheelCompanion !== null) throw new Error("wheelCompanion belongs to layerling_create_shape: it makes the other part of the wheel with a new tyre or rim");
         if (target.kind === "egg") validateEggOpenWallMcpParams(params, target.eggParts, target.eggOpenWallCell);
         const settings = mcpShapeCustomization(target.kind, shapeParams);

@@ -235,6 +235,14 @@
   "about": "Un lagăr de alunecare în dimensiunile rulmenților cu bile obișnuiți: două inele fără bile, imprimate gata asamblate, care se rotesc unul în altul.",
   "example": "Un 608 imprimat pentru a roti o bobină pe o tijă de 8 mm."
  },
+ "tyre": {
+  "about": "O anvelopă pentru o machetă de mașină, camion sau tractor, cu mărimea calculată dintr-o dimensiune reală de anvelopă și o scară, cu mai multe modele de profil la alegere.",
+  "example": "O anvelopă de teren 335/80 R20 la scara 1:16 pentru o machetă de camion."
+ },
+ "rim": {
+  "about": "O jantă care se potrivește cu anvelopa: spițe sau disc, cu butuc, șuruburi și gaură pentru ax.",
+  "example": "O jantă cu cinci spițe și hexagon de 12 mm pentru o mașină RC."
+ },
  "stepperMotor": {
   "about": "Un motor NEMA 17 la scară reală.",
   "example": "Construirea suportului de motor al unei imprimante."

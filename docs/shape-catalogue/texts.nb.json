@@ -235,6 +235,14 @@
   "about": "Et glidelager i vanlige kulelagerstørrelser: to ringer uten kuler, skrevet ut på plass, som dreier i hverandre.",
   "example": "Et utskrevet 608 til å snurre en spole på en 8 mm stang."
  },
+ "tyre": {
+  "about": "Et dekk til en modellbil, lastebil eller traktor, med mål ut fra en virkelig dekkdimensjon og en målestokk, og med flere mønstre å velge mellom.",
+  "example": "Et terrengdekk 335/80 R20 i målestokk 1:16 til en modellastebil."
+ },
+ "rim": {
+  "about": "En felg som passer til dekket: eiker eller skive, med nav, bolter og hull til akselen.",
+  "example": "En femeikers felg med en sekskant på 12 mm til en RC-bil."
+ },
  "stepperMotor": {
   "about": "En NEMA 17-motor i riktig størrelse.",
   "example": "Konstruere motorfestet til en skriver."

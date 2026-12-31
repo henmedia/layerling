@@ -908,17 +908,6 @@ Chcete-li dráhu sestavit v editoru, přisuňte horní konec dalšího dílu k d
 
 ![Kuličkové dráhy: rovná s kulatým žlabem, rovná s plochým dnem, oblouk a spirála.](shot:marble-track)
 
-## Stupnice na panel
-
-{{ui:shape.panelScale}} v sekci {{ui:library.section.enclosure}} vytváří dílky stupnice a vzpřímená čísla pro otočné knoflíky a posuvníky na čelních panelech elektroniky. Těleso tvoří jen dílky, volitelný oblouk a čísla bez podkladové desky (výchozí výška 0,6 mm): jako plné těleso se tiskne vystouple nebo vícebarevně na panel, přepnuté na {{ui:inspector.hole}} se zapustí nebo vyryje.
-
-- **{{ui:panelScale.type.dial}}:** rozmisťuje dílky na kruhovém oblouku kolem knoflíku. Nastavte {{ui:panelScale.diameter}} (výchozí 24 mm) a {{ui:panelScale.angle}} (30° až 360°, mezera dole; při 360° se zdvojený koncový dílek vynechá) a volitelně zapněte {{ui:panelScale.arc}} pro spojení vnitřních konců všech dílků.
-- **{{ui:panelScale.type.linear}}:** klade vodorovné dílky podél svislé dráhy o délce {{ui:panelScale.length}} (výchozí 60 mm) s {{ui:panelScale.numbers}} vlevo, vpravo nebo skrytými.
-- **Hodnoty a dílky:** nastavte {{ui:panelScale.from}} a {{ui:panelScale.to}} (včetně rozsahů jako 0 až 11 nebo -20 až 3), {{ui:panelScale.steps}}, {{ui:panelScale.minor}}, {{ui:panelScale.tickLength}}, {{ui:panelScale.tickWidth}} a {{ui:panelScale.textSize}}. Rozestup čísel se počítá z výšky písma a příliš husté dílky nebo čísla se automaticky proředí, aby se nepřekrývaly.
-- **Výřezy do panelu:** {{ui:panelScale.addShaftHole}} (výchozí válec 7 mm) nebo {{ui:panelScale.addSliderSlot}} (drážka v délce stupnice, výchozí šířka 2 mm) přidá běžný otvor zarovnaný ke stupnici, který seskupíte s čelním panelem.
-
-Jde o přesné CAD těleso s rovinnými plochami dílků, skutečnými kruhovými oblouky a přesnými křivkami písma pro export STEP a nástroje hran.
-
 ## Pneumatiky a ráfky
 
 {{ui:shape.tyre}} a {{ui:shape.rim}} v sekci {{ui:library.section.mechanics}} jsou dva tvary, které k sobě pasují: pro modely aut, nákladních aut a traktorů i pro vlastní malá kolečka. Oba leží naplocho, osou nahoru a vnější stranou kola navrchu.
@@ -935,3 +924,14 @@ Jde o přesné CAD těleso s rovinnými plochami dílků, skutečnými kruhovým
 **Tisk:** pneumatiku tiskněte naležato. Volba {{ui:tyre.treadChamfer}} zkosí spodní stranu každého bloku dezénu pod 45°, takže dezén nepotřebuje podpěry, a vnitřní bočnice zůstane hladká, takže pneumatika leží na podložce naplocho. Pro resinovou tiskárnu zkosení vypněte. Pneumatika s kulatými bočnicemi spočívá na úzkém prstenci a potřebuje podpěry pod spodní bočnicí. Okraje ráfku jsou také zkosené pod 45°. Ráfek s plochým středem se vytiskne přední stranou dolů bez podpěr. Panel pod nastaveními řekne, kdy pneumatika nebo ráfek podpěry potřebuje.
 
 Obojí jsou přesná CAD tělesa pro export STEP. Pneumatika s více než 600 bloky dezénu nebo s nápisem delším než 16 písmen se místo toho postaví jako jemná síť. Soubor STEP přesné pneumatiky je velký, asi 10 až 40 MB, protože každý blok má vlastní plochy.
+
+## Stupnice na panel
+
+{{ui:shape.panelScale}} v sekci {{ui:library.section.enclosure}} vytváří dílky stupnice a vzpřímená čísla pro otočné knoflíky a posuvníky na čelních panelech elektroniky. Těleso tvoří jen dílky, volitelný oblouk a čísla bez podkladové desky (výchozí výška 0,6 mm): jako plné těleso se tiskne vystouple nebo vícebarevně na panel, přepnuté na {{ui:inspector.hole}} se zapustí nebo vyryje.
+
+- **{{ui:panelScale.type.dial}}:** rozmisťuje dílky na kruhovém oblouku kolem knoflíku. Nastavte {{ui:panelScale.diameter}} (výchozí 24 mm) a {{ui:panelScale.angle}} (30° až 360°, mezera dole; při 360° se zdvojený koncový dílek vynechá) a volitelně zapněte {{ui:panelScale.arc}} pro spojení vnitřních konců všech dílků.
+- **{{ui:panelScale.type.linear}}:** klade vodorovné dílky podél svislé dráhy o délce {{ui:panelScale.length}} (výchozí 60 mm) s {{ui:panelScale.numbers}} vlevo, vpravo nebo skrytými.
+- **Hodnoty a dílky:** nastavte {{ui:panelScale.from}} a {{ui:panelScale.to}} (včetně rozsahů jako 0 až 11 nebo -20 až 3), {{ui:panelScale.steps}}, {{ui:panelScale.minor}}, {{ui:panelScale.tickLength}}, {{ui:panelScale.tickWidth}} a {{ui:panelScale.textSize}}. Rozestup čísel se počítá z výšky písma a příliš husté dílky nebo čísla se automaticky proředí, aby se nepřekrývaly.
+- **Výřezy do panelu:** {{ui:panelScale.addShaftHole}} (výchozí válec 7 mm) nebo {{ui:panelScale.addSliderSlot}} (drážka v délce stupnice, výchozí šířka 2 mm) přidá běžný otvor zarovnaný ke stupnici, který seskupíte s čelním panelem.
+
+Jde o přesné CAD těleso s rovinnými plochami dílků, skutečnými kruhovými oblouky a přesnými křivkami písma pro export STEP a nástroje hran.

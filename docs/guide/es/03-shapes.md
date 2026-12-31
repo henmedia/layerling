@@ -909,17 +909,6 @@ Para montar un circuito en el editor, lleva el extremo superior de la pieza sigu
 
 ![Pistas de canicas: una recta con canal redondo, una con fondo plano, una curva y una espiral.](shot:marble-track)
 
-## Escala de panel
-
-{{ui:shape.panelScale}} en {{ui:library.section.enclosure}} genera marcas graduadas y números rectos para mandos giratorios y controles deslizantes en paneles frontales de electrónica. El cuerpo contiene solo las marcas, el arco opcional y los números sin placa base (0,6 mm de altura por defecto): déjalo sólido para imprimir en relieve o en varios colores sobre el panel, o cámbialo a {{ui:inspector.hole}} para rebajarlo o grabarlo.
-
-- **{{ui:panelScale.type.dial}}:** coloca las marcas en un arco circular alrededor del mando. Ajusta {{ui:panelScale.diameter}} (24 mm por defecto) y {{ui:panelScale.angle}} (30° a 360°, con hueco abajo; a 360° se omite la marca final duplicada), y activa opcionalmente {{ui:panelScale.arc}} para unir los extremos interiores de todas las marcas.
-- **{{ui:panelScale.type.linear}}:** coloca marcas horizontales a lo largo de un recorrido vertical de {{ui:panelScale.length}} (60 mm por defecto), con {{ui:panelScale.numbers}} a la izquierda, a la derecha o sin números.
-- **Valores y marcas:** ajusta {{ui:panelScale.from}} y {{ui:panelScale.to}} (incluidos rangos como 0 a 11 o -20 a 3), {{ui:panelScale.steps}}, {{ui:panelScale.minor}}, {{ui:panelScale.tickLength}}, {{ui:panelScale.tickWidth}} y {{ui:panelScale.textSize}}. La separación de los números se calcula a partir de la altura del texto, y las marcas o números demasiado juntos se reducen automáticamente para que nada se solape.
-- **Recortes del panel:** {{ui:panelScale.addShaftHole}} (cilindro de 7 mm por defecto) o {{ui:panelScale.addSliderSlot}} (cápsula del largo de la escala, 2 mm de ancho por defecto) añade un hueco normal alineado con la escala para agruparlo con el panel frontal.
-
-Es un cuerpo CAD exacto con caras planas en las marcas, arcos circulares verdaderos y las curvas exactas de la fuente para exportación STEP y herramientas de aristas.
-
 ## Neumáticos y llantas
 
 {{ui:shape.tyre}} y {{ui:shape.rim}}, en {{ui:library.section.mechanics}}, son dos formas que encajan entre sí, para maquetas de coches, camiones y tractores y para tus propias ruedas pequeñas. Las dos quedan tumbadas, con el eje hacia arriba y el lado exterior de la rueda arriba.
@@ -936,3 +925,14 @@ Es un cuerpo CAD exacto con caras planas en las marcas, arcos circulares verdade
 **Impresión:** imprime el neumático tumbado. {{ui:tyre.treadChamfer}} inclina 45° la cara inferior de cada bloque del dibujo, así el dibujo no necesita soportes, y el flanco interior se queda liso, así el neumático queda plano sobre la placa. Desactiva esa inclinación para una impresora de resina. Un neumático de flancos redondos se apoya en un anillo estrecho y necesita soportes bajo su flanco inferior. Los bordes de la llanta también están inclinados 45°. Una llanta de centro plano se imprime con la cara delantera hacia abajo y sin soportes. Debajo de los ajustes, el panel avisa cuando un neumático o una llanta necesita soportes.
 
 Los dos son cuerpos CAD exactos para la exportación STEP. Un neumático con más de 600 bloques en el dibujo o con más de 16 letras de texto se construye, en cambio, como una malla fina. El archivo STEP de un neumático exacto es grande, de unos 10 a 40 MB, porque cada bloque tiene sus propias caras.
+
+## Escala de panel
+
+{{ui:shape.panelScale}} en {{ui:library.section.enclosure}} genera marcas graduadas y números rectos para mandos giratorios y controles deslizantes en paneles frontales de electrónica. El cuerpo contiene solo las marcas, el arco opcional y los números sin placa base (0,6 mm de altura por defecto): déjalo sólido para imprimir en relieve o en varios colores sobre el panel, o cámbialo a {{ui:inspector.hole}} para rebajarlo o grabarlo.
+
+- **{{ui:panelScale.type.dial}}:** coloca las marcas en un arco circular alrededor del mando. Ajusta {{ui:panelScale.diameter}} (24 mm por defecto) y {{ui:panelScale.angle}} (30° a 360°, con hueco abajo; a 360° se omite la marca final duplicada), y activa opcionalmente {{ui:panelScale.arc}} para unir los extremos interiores de todas las marcas.
+- **{{ui:panelScale.type.linear}}:** coloca marcas horizontales a lo largo de un recorrido vertical de {{ui:panelScale.length}} (60 mm por defecto), con {{ui:panelScale.numbers}} a la izquierda, a la derecha o sin números.
+- **Valores y marcas:** ajusta {{ui:panelScale.from}} y {{ui:panelScale.to}} (incluidos rangos como 0 a 11 o -20 a 3), {{ui:panelScale.steps}}, {{ui:panelScale.minor}}, {{ui:panelScale.tickLength}}, {{ui:panelScale.tickWidth}} y {{ui:panelScale.textSize}}. La separación de los números se calcula a partir de la altura del texto, y las marcas o números demasiado juntos se reducen automáticamente para que nada se solape.
+- **Recortes del panel:** {{ui:panelScale.addShaftHole}} (cilindro de 7 mm por defecto) o {{ui:panelScale.addSliderSlot}} (cápsula del largo de la escala, 2 mm de ancho por defecto) añade un hueco normal alineado con la escala para agruparlo con el panel frontal.
+
+Es un cuerpo CAD exacto con caras planas en las marcas, arcos circulares verdaderos y las curvas exactas de la fuente para exportación STEP y herramientas de aristas.

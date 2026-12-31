@@ -235,6 +235,14 @@
   "about": "Łożysko ślizgowe w rozmiarach popularnych łożysk kulkowych: dwa pierścienie bez kulek, drukowane w jednym kawałku, obracające się w sobie.",
   "example": "Drukowane łożysko 608 do obracania szpuli na pręcie 8 mm."
  },
+ "tyre": {
+  "about": "Opona do modelu auta, ciężarówki lub traktora, o wymiarach wyliczonych z prawdziwego rozmiaru opony i skali, z różnymi bieżnikami do wyboru.",
+  "example": "Opona terenowa 335/80 R20 w skali 1:16 do modelu ciężarówki."
+ },
+ "rim": {
+  "about": "Felga pasująca do opony: ramiona albo tarcza, z piastą, śrubami i otworem na oś.",
+  "example": "Felga pięcioramienna z sześciokątem 12 mm do auta RC."
+ },
  "stepperMotor": {
   "about": "Silnik NEMA 17 w rzeczywistym rozmiarze.",
   "example": "Budowa mocowania silnika w drukarce."

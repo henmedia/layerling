@@ -323,6 +323,12 @@ function mcpSurfaceTextureSummary(shape: WorkplaneShape) {
   };
 }
 
+/** What a tyre or rim is built differently from its settings (modelWheelEdit.ts); nothing for any other shape. */
+function wheelNotesOf(shape: WorkplaneShape): { wheelNotes?: string[] } {
+  const notes = wheelNotes(shape);
+  return notes.length ? { wheelNotes: notes } : {};
+}
+
 export function mcpShapeSummary(shape: WorkplaneShape): LayerlingMcpShapeSummary {
   return shapeSummary(shape, { parts: MCP_PARTS_IN_FULL });
 }
@@ -412,7 +418,7 @@ function shapeSummary(shape: WorkplaneShape, left: { parts: number }): Layerling
     ...(shape.lidFor ? { lidFor: shape.lidFor.body } : {}),
     ...(shape.insertFor ? { insertFor: shape.insertFor.body } : {}),
     ...(shape.vaseAssembled !== undefined ? { vaseAssembled: shape.vaseAssembled } : {}),
-    ...(wheelNotes(shape).length ? { wheelNotes: wheelNotes(shape) } : {}),
+    ...wheelNotesOf(shape),
     ...(shape.layeredText ? { layeredText: true } : {}),
     ...(shape.layeredIcon ? { layeredIcon: true } : {}),
     // A QR code (#553): the text and the choices it was made with.

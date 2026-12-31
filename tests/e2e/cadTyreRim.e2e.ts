@@ -171,11 +171,12 @@ describe("a tyre's exact body (Discussion #2875)", () => {
     checkExact(made("tyre", { wheelPreset: "offRoad", tyreTreadChamfer: false, tyreTreadFlip: true, tyreInnerSide: true }));
   }, 120_000);
 
-  it("is one valid solid at the scales models are built in, down to 1:160", () => {
+  it("is one valid solid at the scales models are built in, and at the smallest size there is", () => {
     // Each of these did not close or came out invalid: the skin's end under a short piece of the outline was taken for
     // an outer face (car, 1:24 to 1:160), the slope of a block only touched the body (buggy 1:24, off-road 1:160), and
     // the kernel left out a block when it joined all of a pitch at once (balloon 1:48).
-    for (const [wheelPreset, wheelScale] of [["car", 24], ["car", 43], ["car", 87], ["car", 160], ["buggy", 24], ["offRoad", 160], ["balloon", 48]] as const) {
+    // (A car's and an off-road tyre asked for at 1:160 are held at the smallest size that is built, 6 mm across; a truck's is 6.5 mm there.)
+    for (const [wheelPreset, wheelScale] of [["car", 24], ["car", 43], ["car", 87], ["car", 160], ["truck", 160], ["buggy", 24], ["offRoad", 160], ["balloon", 48]] as const) {
       const shape = made("tyre", { wheelPreset, wheelScale });
       try {
         checkExact(shape);

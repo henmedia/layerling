@@ -235,6 +235,14 @@
   "about": "Kluzné ložisko v rozměrech běžných kuličkových ložisek: dva kroužky bez kuliček, tištěné v jednom kuse, které se v sobě otáčejí.",
   "example": "Tištěné ložisko 608 pro otáčení cívky na 8mm tyči."
  },
+ "tyre": {
+  "about": "Pneumatika pro model osobního auta, nákladního auta nebo traktoru, s velikostí podle skutečného rozměru pneumatiky a měřítka a s výběrem dezénů.",
+  "example": "Terénní pneumatika 335/80 R20 v měřítku 1:16 pro model nákladního auta."
+ },
+ "rim": {
+  "about": "Ráfek, který pasuje k pneumatice: paprsky nebo kotouč, s nábojem, šrouby a otvorem pro osu.",
+  "example": "Pětipaprskový ráfek se šestihranem 12 mm pro RC auto."
+ },
  "stepperMotor": {
   "about": "Motor NEMA 17 ve skutečné velikosti.",
   "example": "Stavba držáku motoru v tiskárně."

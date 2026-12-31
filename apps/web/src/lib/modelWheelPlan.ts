@@ -3,6 +3,7 @@ import { wheelSettings, type TyreTread, type WheelFields, type WheelSettings } f
 import {
   wheelArc,
   wheelChainAt,
+  wheelChainDistance,
   wheelChainLength,
   wheelChainPoints,
   wheelClosedLoop,
@@ -119,6 +120,14 @@ function sinkOf(s: WheelSettings): number {
 }
 /** The least height a tyre keeps between its rim and its tread. */
 const MIN_SECTION = 1.2;
+
+/**
+ * The least height of a tyre's section over its rim. A car's tyre at 1:87 is lower than the 1.2 mm a larger tyre needs,
+ * and is still that car's tyre: below nine millimetres across, the least is its share of the tyre.
+ */
+function leastSection(outer: number) {
+  return Math.min(MIN_SECTION, 0.28 * outer);
+}
 /** At most this many blocks are built, tread and sidewall together: more would stall the editor. */
 export const TYRE_MAX_BLOCKS = 1600;
 /**
@@ -215,7 +224,8 @@ export function wheelOffsetChain(chain: readonly WheelSegment[], by: number): Wh
 function wheelFit(s: WheelSettings, seat = s.wheelRim / 2) {
   const section = s.wheelDiameter / 2 - seat - s.wheelPlay;
   // A rim asked for larger than its tyre is built as asked: nothing is known of the tyre's section then.
-  const flange = Math.min(s.wheelFlange, seat, section >= MIN_SECTION ? 0.4 * section : Infinity);
+  // (The tyre built on a smaller rim than asked has exactly the least section: a hair under it counts as that.)
+  const flange = Math.min(s.wheelFlange, seat, section > leastSection(s.wheelDiameter / 2) - 1e-6 ? 0.4 * section : Infinity);
   return { flange, half: Math.max(0.3, s.wheelRimWidth / 2 - flange / 2) };
 }
 
@@ -235,7 +245,7 @@ type TyreSection = {
   bore: number;
   /** The bead's heel and how far its foot reaches in on a hollow tyre. */
   heel: number;
-  hollow: { wall: number; foot: number } | null;
+  hollow: { wall: number; foot: number; inner: WheelSegment[] } | null;
 };
 
 /**
@@ -248,8 +258,8 @@ function tyreSection(fields: WheelFields): TyreSection {
   const outer = s.wheelDiameter / 2;
   const play = s.wheelPlay;
   let seat = s.wheelRim / 2;
-  if (outer - (seat + play) < MIN_SECTION) {
-    seat = Math.max(0.5, outer - play - MIN_SECTION);
+  if (outer - (seat + play) < leastSection(outer) - 1e-9) {
+    seat = Math.max(0.5, outer - play - leastSection(outer));
     warnings.push("rimTooLarge");
   }
   const bore = seat + play;
@@ -359,13 +369,16 @@ function tyreSection(fields: WheelFields): TyreSection {
   }
   const { live, shoulderAt, widestAt, beadAt } = built;
   const chain = [...wheelReversedChain(wheelMirroredChain(live)), ...live];
-  const tread = shoulderAt + (s.tyreTreadWrap / 100) * (widestAt - shoulderAt);
+  // A round tyre's shoulder begins on its middle: the tread reaches a third of the way to the widest place all the same,
+  // or a balloon tyre asked for no reach over the shoulder had all its blocks on a strip two tenths wide.
+  const tread = Math.max(shoulderAt + (s.tyreTreadWrap / 100) * (widestAt - shoulderAt), 0.35 * widestAt);
   let hollow: TyreSection["hollow"] = null;
   if (s.tyreHollow) {
     const wall = s.tyreWall;
     const foot = Math.min(1.5 * wall, heel - 0.3);
     // A wall thicker than the tyre has room for leaves nothing to hollow.
-    if (foot >= wall * 0.9 && half - wall > heel - foot + 0.2 && top - wall > beadTop.r + 0.2) hollow = { wall, foot };
+    const inner = foot >= wall * 0.9 && half - wall > heel - foot + 0.2 && top - wall > beadTop.r + 0.2 ? hollowInside(chain, wall) : null;
+    if (inner) hollow = { wall, foot, inner };
     else warnings.push("noHollow");
   }
   return { settings: s, warnings, chain, crown: wheelChainLength(chain) / 2, tread: Math.max(0.1, tread), shoulder: shoulderAt, widest: widestAt, beadTop: beadAt, depth, width, bore, heel, hollow };
@@ -390,15 +403,32 @@ function bandLoop(section: TyreSection, from: number, to: number, height: number
 }
 
 /**
+ * The inside of a hollow tyre's wall: the outline between the beads moved in by the wall's thickness. Null where that
+ * leaves no true wall: moved in by more than the shoulder's rounding, the pieces of the outline run through each other,
+ * and what was left of them stood far nearer the outside than the wall asked for, on one side only, or broke out of
+ * the tyre (an RC buggy's tyre with a wall of 6 to 8.5 mm). Such a tyre stays solid, and says so.
+ */
+function hollowInside(chain: readonly WheelSegment[], wall: number): WheelSegment[] | null {
+  const total = wheelChainLength(chain);
+  const beadLength = wheelSegmentLength(chain[chain.length - 1]);
+  const outside = wheelSubChain(chain, beadLength, total - beadLength);
+  const inner = wheelOffsetChain(outside, -wall);
+  if (!inner.length) return null;
+  const [first, last] = [inner[0].a, inner[inner.length - 1].b];
+  // As far left as right, and nowhere nearer the outside than the wall is thick.
+  if (Math.abs(first.u + last.u) > 1e-6 || Math.abs(first.r - last.r) > 1e-6) return null;
+  const least = 0.97 * wall - 0.02;
+  return wheelChainPoints(inner, 0.02).every((point) => -wheelChainDistance(outside, point) >= least) ? inner : null;
+}
+
+/**
  * What closes the tyre's body from the right bead back to the left: the bore of a solid tyre, or on a hollow one the
  * two feet and the inside of the wall.
  */
 function insideChain(section: TyreSection): WheelSegment[] {
   const { chain, bore, heel, hollow } = section;
   if (!hollow) return [wheelLine(wheelPoint(heel, bore), wheelPoint(-heel, bore))];
-  const total = wheelChainLength(chain);
-  const beadLength = wheelSegmentLength(chain[chain.length - 1]);
-  const inner = wheelOffsetChain(wheelSubChain(chain, beadLength, total - beadLength), -hollow.wall);
+  const inner = hollow.inner;
   const foot = heel - hollow.foot;
   const end = inner[inner.length - 1].b;
   // The foot rises straight from the bore and then leans out to the wall, so that it prints without a ledge.
@@ -600,6 +630,13 @@ function blockPrisms(section: TyreSection, blocks: Flat[][], radius: number, hei
         const at = wheelChainAt(section.chain, section.crown + low + ((high - low) * step) / 16).point;
         foot = Math.min(foot, at.u - at.r);
       }
+      // The outline is drawn in straight pieces, so the lowest point is one of their corners: on a tyre a metre across
+      // it lay further under the points looked at than the cone begins under the foot.
+      let along = -section.crown;
+      for (const piece of section.chain) {
+        if (along > low && along < high) foot = Math.min(foot, piece.a.u - piece.a.r);
+        along += wheelSegmentLength(piece);
+      }
     }
     for (const strip of strips(block, 0, turnStep)) {
       const span = strip.map((point) => point[1]);
@@ -689,7 +726,7 @@ export function tyrePlan(fields: WheelFields): TyrePlan {
   const outer = wheelChainAt(section.chain, section.crown + outerPlace).point.r - 0.1;
   const room = outer - inner;
   let text: TyreTextBand | null = null;
-  let [ribbed, ringed] = [false, 0];
+  let [ribbed, ringsLeft] = [false, s.tyreRings];
   const taken: [number, number][] = [];
   if (room > 0.8) {
     const sideBand = (from: number, to: number, slope: number) => {
@@ -731,8 +768,9 @@ export function tyrePlan(fields: WheelFields): TyrePlan {
         const band = bandLoop(section, low, high, relief, 0, 0);
         if (band) {
           rings.push({ ...band, text: true });
-          // Twice round, as on a real tyre, where one line takes less than four tenths of the circle.
-          text = { text: wanted, radius: base, size, from: reach.from, to: reach.to, twice: wanted.length * size * 0.75 < 0.4 * 2 * Math.PI * base, inner: s.tyreInnerSide };
+          // Twice round, as on a real tyre, where one line takes less than half of the circle also in its widest letters
+          // (a W is 1.4 times as wide as it is high): two lines that ran into each other were cut where they met.
+          text = { text: wanted, radius: base, size, from: reach.from, to: reach.to, twice: [...wanted].length * size * 1.4 < 0.48 * 2 * Math.PI * base, inner: s.tyreInnerSide };
         }
       }
     }
@@ -745,16 +783,16 @@ export function tyrePlan(fields: WheelFields): TyrePlan {
         if (left <= 0 || at - width / 2 < inner || at + width / 2 > outer || taken.some(([from, to]) => at + width > from && at - width < to)) continue;
         taken.push([at - width / 2, at + width / 2]);
         left -= 1;
+        ringsLeft = left;
         for (const band of sideBand(at - width / 2, at + width / 2, 0.3 * relief)) {
           if (!band) continue;
           rings.push(band);
-          ringed += 1;
         }
       }
     }
   }
   // What was asked for on the sidewall and found no room there is said, not left out in silence.
-  if ((s.tyreText.trim() && !text) || (s.tyreRibs > 0 && !ribbed) || (s.tyreRings > 0 && ringed === 0)) warnings.push("sidewallFull");
+  if ((s.tyreText.trim() && !text) || (s.tyreRibs > 0 && !ribbed) || ringsLeft > 0) warnings.push("sidewallFull");
   // Lying flat, the tyre rests on the widest ring of its sidewall, and the sidewall rises from there to the shoulder and
   // to the bead. Said when more than a few layers of it lean further than 50 degrees over the bed.
   const lowest = -section.width / 2;
@@ -790,7 +828,7 @@ export function tyrePlan(fields: WheelFields): TyrePlan {
   return { settings: s, body: [...section.chain, ...inside], outline: section.chain, crown: section.crown, inside, skin, rings, text, blocks, diameter: 2 * reachR, height: high - low, middle: -low, warnings };
 }
 
-export type RimWarning = "spokesTooWide" | "boltsOutside" | "axleTooLarge" | "needsSupports";
+export type RimWarning = "spokesTooWide" | "boltsOutside" | "axleTooLarge" | "boreTooLarge" | "needsSupports";
 
 /** Something pushed along the axle from an outline in the wheel's face (u is x, r is z): cut from the rim or raised on it, `count` times round. */
 export type RimFeature = { outline: WheelSegment[]; from: number; to: number; count: number; turn: number; cut: boolean };
@@ -880,6 +918,8 @@ export function rimPlan(fields: WheelFields): RimPlan {
   } else body.push(polygon([p(hubBack, 0), p(hubBack, hub), p(hubFront, hub), p(hubFront, 0)]));
   // A centre hole takes the top of the cap away: the cap is as high as its rim round the hole.
   const bored = s.rimBore > 0.05 && s.rimBore / 2 < hub ? s.rimBore / 2 : 0;
+  // A centre hole as wide as the hub would leave nothing of it: it is left out, and that is said.
+  if (s.rimBore > 0.05 && bored === 0) warnings.push("boreTooLarge");
   const capTop = cap > 0.2 && bored < cap ? capHeight - (sphere - Math.sqrt(sphere * sphere - bored * bored)) : 0;
   let highest = Math.max(front, hubFront + capTop);
   // A ring on the front flange with its bolts: a beadlock ring, or a truck rim's locking ring.
@@ -1006,7 +1046,7 @@ export function rimPlan(fields: WheelFields): RimPlan {
     // would hang in the air and a hole would be cut into nothing.
     const reach = s.rimBoltStyle === "heads" ? 0.85 * size : size / 2;
     const inOpening = open !== null && circle + reach > open[0] && circle - reach < open[1];
-    if (circle + size > inner || circle - size / 2 < s.rimBore / 2 || inOpening || size <= 0.2) warnings.push("boltsOutside");
+    if (circle + size > inner || circle - size / 2 < bored || inOpening || size <= 0.2) warnings.push("boltsOutside");
     else {
       const onHub = circle + size <= hub;
       const stands = onHub ? hubFront : Math.min(faceAt(circle - size), faceAt(circle + size));
@@ -1019,7 +1059,7 @@ export function rimPlan(fields: WheelFields): RimPlan {
     }
   }
   // The centre hole, and the axle's seat cut into the hub from behind: round, a D, a square or a hexagon, with its play.
-  if (s.rimBore > 0.05 && s.rimBore / 2 < hub) features.push({ outline: circleOutline(0, 0, s.rimBore / 2), from: through[0], to: highest + 1, count: 1, turn: 0, cut: true });
+  if (bored > 0) features.push({ outline: circleOutline(0, 0, bored), from: through[0], to: highest + 1, count: 1, turn: 0, cut: true });
   const axleSize = s.rimAxleSize + s.rimAxlePlay;
   const axleReach = s.rimAxle === "hex" ? axleSize / 2 / Math.cos(Math.PI / 6) : s.rimAxle === "square" ? axleSize / Math.SQRT2 : axleSize / 2;
   // A seat wider than the hub would cut the rim apart: it is left out, and the panel says so.
@@ -1043,7 +1083,7 @@ export function rimPlan(fields: WheelFields): RimPlan {
   }
   // Front down, a rim prints without supports when its face lies on the bed and nothing stands out beyond the front.
   // Front down it prints without supports only with a flat face flush with the front edge and nothing standing out of it.
-  if (faceFront < front - 0.05 || highest > front + 0.01 || Math.abs(s.rimCone) > 0.05) warnings.push("needsSupports");
+  if (faceFront < front - 0.05 || highest > front + 0.01 || (hasFace && Math.abs(s.rimCone) > 0.05)) warnings.push("needsSupports");
   return { settings: s, body, features, diameter: 2 * top, height: highest - lowest, middle: -lowest, warnings };
 }
 

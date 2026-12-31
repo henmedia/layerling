@@ -909,17 +909,6 @@ Z 방향으로 층층이 쌓은 복사본(격자나 링 더미 등)은 표면 �
 
 ![구슬 트랙: 둥근 홈이 있는 직선, 바닥이 평평한 직선, 곡선, 나선.](shot:marble-track)
 
-## 패널 눈금
-
-{{ui:library.section.enclosure}} 아래의 {{ui:shape.panelScale}}은 전자기기 전면 패널의 회전 노브와 슬라이더용 눈금과 정립 숫자를 만듭니다. 바닥판 없이 눈금, 선택형 연결 호, 숫자로만 구성되며(기본 높이 0.6 mm), 솔리드로 두면 양각이나 다색 출력이 되고 {{ui:inspector.hole}}로 전환하면 음각으로 파입니다.
-
-- **{{ui:panelScale.type.dial}}:** 노브 둘레의 원호에 눈금을 배치합니다. {{ui:panelScale.diameter}}(기본 24 mm)와 {{ui:panelScale.angle}}(30°~360°, 아래쪽이 열림, 360°에서는 중복 끝 눈금 생략)을 설정하고, 필요하면 {{ui:panelScale.arc}}로 모든 눈금의 안쪽 끝을 연결합니다.
-- **{{ui:panelScale.type.linear}}:** {{ui:panelScale.length}}(기본 60 mm)의 세로 구간을 따라 가로 눈금을 배치하며, {{ui:panelScale.numbers}}를 왼쪽, 오른쪽 또는 숨김으로 선택할 수 있습니다.
-- **값과 눈금:** {{ui:panelScale.from}}과 {{ui:panelScale.to}}(0~11이나 -20~3 같은 범위 포함), {{ui:panelScale.steps}}, {{ui:panelScale.minor}}, {{ui:panelScale.tickLength}}, {{ui:panelScale.tickWidth}}, {{ui:panelScale.textSize}}를 설정합니다. 숫자 간격은 글자 높이에서 계산되며 너무 촘촘한 눈금이나 숫자는 겹치지 않도록 자동으로 줄어듭니다.
-- **패널 컷아웃:** {{ui:panelScale.addShaftHole}}(기본 7 mm 원기둥) 또는 {{ui:panelScale.addSliderSlot}}(눈금 길이에 맞춘 캡슐 슬롯, 기본 너비 2 mm)은 눈금에 맞춰 정렬된 일반 구멍을 추가해 전면 패널과 그룹화할 수 있습니다.
-
-평면 눈금 면, 실제 원호 면, 글꼴의 정확한 곡선을 갖춘 정밀 CAD 솔리드이므로 STEP 내보내기와 모서리 도구에 그대로 사용할 수 있습니다.
-
 ## 타이어와 휠
 
 {{ui:library.section.mechanics}}에 있는 {{ui:shape.tyre}}와 {{ui:shape.rim}}은 서로 맞는 두 도형으로, 모형 자동차, 트럭, 트랙터와 직접 구상한 작은 바퀴에 쓸 수 있습니다. 둘 다 눕혀진 상태로 놓이며, 차축이 위를 향하고 바퀴의 바깥쪽 면이 위에 옵니다.
@@ -936,3 +925,14 @@ Z 방향으로 층층이 쌓은 복사본(격자나 링 더미 등)은 표면 �
 **출력:** 타이어는 눕혀서 출력하세요. {{ui:tyre.treadChamfer}}는 트레드 블록마다 아랫면을 45°로 기울여 트레드에 서포트가 필요 없게 하고, 안쪽 사이드월은 무늬 없이 남아 타이어가 빌드 플레이트에 평평하게 놓입니다. 레진 프린터에서는 이 경사를 끄세요. 사이드월이 둥근 타이어는 좁은 고리 위에 얹히므로 아래쪽 사이드월 밑에 서포트가 필요합니다. 림 테두리도 45°로 기울어 있습니다. 페이스가 평평한 휠은 앞면을 아래로 해서 서포트 없이 출력됩니다. 타이어나 휠에 서포트가 필요하면 설정 아래에 안내가 표시됩니다.
 
 둘 다 STEP 내보내기를 위한 정밀 CAD 바디입니다. 다만 트레드 블록이 600개를 넘거나 글자가 16자를 넘는 타이어는 촘촘한 메시로 만들어집니다. 정밀 타이어의 STEP 파일은 약 10~40 MB로 큽니다. 블록마다 면이 따로 있기 때문입니다.
+
+## 패널 눈금
+
+{{ui:library.section.enclosure}} 아래의 {{ui:shape.panelScale}}은 전자기기 전면 패널의 회전 노브와 슬라이더용 눈금과 정립 숫자를 만듭니다. 바닥판 없이 눈금, 선택형 연결 호, 숫자로만 구성되며(기본 높이 0.6 mm), 솔리드로 두면 양각이나 다색 출력이 되고 {{ui:inspector.hole}}로 전환하면 음각으로 파입니다.
+
+- **{{ui:panelScale.type.dial}}:** 노브 둘레의 원호에 눈금을 배치합니다. {{ui:panelScale.diameter}}(기본 24 mm)와 {{ui:panelScale.angle}}(30°~360°, 아래쪽이 열림, 360°에서는 중복 끝 눈금 생략)을 설정하고, 필요하면 {{ui:panelScale.arc}}로 모든 눈금의 안쪽 끝을 연결합니다.
+- **{{ui:panelScale.type.linear}}:** {{ui:panelScale.length}}(기본 60 mm)의 세로 구간을 따라 가로 눈금을 배치하며, {{ui:panelScale.numbers}}를 왼쪽, 오른쪽 또는 숨김으로 선택할 수 있습니다.
+- **값과 눈금:** {{ui:panelScale.from}}과 {{ui:panelScale.to}}(0~11이나 -20~3 같은 범위 포함), {{ui:panelScale.steps}}, {{ui:panelScale.minor}}, {{ui:panelScale.tickLength}}, {{ui:panelScale.tickWidth}}, {{ui:panelScale.textSize}}를 설정합니다. 숫자 간격은 글자 높이에서 계산되며 너무 촘촘한 눈금이나 숫자는 겹치지 않도록 자동으로 줄어듭니다.
+- **패널 컷아웃:** {{ui:panelScale.addShaftHole}}(기본 7 mm 원기둥) 또는 {{ui:panelScale.addSliderSlot}}(눈금 길이에 맞춘 캡슐 슬롯, 기본 너비 2 mm)은 눈금에 맞춰 정렬된 일반 구멍을 추가해 전면 패널과 그룹화할 수 있습니다.
+
+평면 눈금 면, 실제 원호 면, 글꼴의 정확한 곡선을 갖춘 정밀 CAD 솔리드이므로 STEP 내보내기와 모서리 도구에 그대로 사용할 수 있습니다.

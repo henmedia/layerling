@@ -235,6 +235,14 @@
   "about": "Um casquilho deslizante nas medidas dos rolamentos de esferas comuns: dois anéis sem esferas, impressos no lugar, que rodam um no outro.",
   "example": "Um 608 impresso para fazer rodar uma bobina num varão de 8 mm."
  },
+ "tyre": {
+  "about": "Um pneu para um modelo de automóvel, camião ou trator, dimensionado a partir de uma medida real de pneu e de uma escala, com vários desenhos de piso à escolha.",
+  "example": "Um pneu todo-o-terreno 335/80 R20 à escala 1:16 para um modelo de camião."
+ },
+ "rim": {
+  "about": "Uma jante que encaixa no pneu: raios ou disco, com cubo, parafusos e furo para o eixo.",
+  "example": "Uma jante de cinco raios com sextavado de 12 mm para um carro RC."
+ },
  "stepperMotor": {
   "about": "Um motor NEMA 17 à escala real.",
   "example": "Construir o suporte do motor de uma impressora."

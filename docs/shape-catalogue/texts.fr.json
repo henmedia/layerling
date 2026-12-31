@@ -235,6 +235,14 @@
   "about": "Un palier lisse aux dimensions des roulements à billes courants : deux bagues sans billes, imprimées en place, qui tournent l'une dans l'autre.",
   "example": "Un 608 imprimé pour faire tourner une bobine sur une tige de 8 mm."
  },
+ "tyre": {
+  "about": "Un pneu pour une maquette de voiture, de camion ou de tracteur, dimensionné d'après une vraie taille de pneu et une échelle, avec plusieurs dessins de sculptures au choix.",
+  "example": "Un pneu tout-terrain 335/80 R20 au 1:16 pour une maquette de camion."
+ },
+ "rim": {
+  "about": "Une jante qui va avec le pneu : branches ou disque, avec moyeu, boulons et trou pour l'axe.",
+  "example": "Une jante à cinq branches avec un hexagone de 12 mm pour une voiture RC."
+ },
  "stepperMotor": {
   "about": "Un moteur NEMA 17 aux dimensions réelles.",
   "example": "Concevoir le support moteur d'une imprimante."

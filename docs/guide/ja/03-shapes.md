@@ -909,17 +909,6 @@ Z方向に層として積み重ねたコピー（格子やリングの積み重�
 
 ![ビー玉レール：丸い溝の直線、底が平らな直線、カーブ、らせん。](shot:marble-track)
 
-## パネル目盛り
-
-{{ui:library.section.enclosure}} の {{ui:shape.panelScale}} は、電子工作ケースのフロントパネル用に回転つまみやスライダーの目盛りと正立数字を作成します。ベース板はなく目盛り・接続円弧・数字のみで構成され（既定の高さ 0.6 mm）、ソリッドのままなら凸印刷や多色印刷に、{{ui:inspector.hole}} に切り替えれば凹刻印になります。
-
-- **{{ui:panelScale.type.dial}}:** つまみの周囲の円弧上に目盛りを配置します。{{ui:panelScale.diameter}}（既定 24 mm）と {{ui:panelScale.angle}}（30°〜360°、下に空きあり、360° では重複する終端目盛りを省略）を設定し、必要に応じて {{ui:panelScale.arc}} で全目盛りの内端をつなぎます。
-- **{{ui:panelScale.type.linear}}:** {{ui:panelScale.length}}（既定 60 mm）の縦の直線に沿って横目盛りを並べ、{{ui:panelScale.numbers}} を左・右・なしから選べます。
-- **値と目盛り:** {{ui:panelScale.from}} と {{ui:panelScale.to}}（0〜11 や -20〜3 などの範囲にも対応）、{{ui:panelScale.steps}}、{{ui:panelScale.minor}}、{{ui:panelScale.tickLength}}、{{ui:panelScale.tickWidth}}、{{ui:panelScale.textSize}} を設定します。数字の間隔は文字高さから計算され、混み合った目盛りや数字は重ならないよう自動で間引かれます。
-- **パネルの切り抜き:** {{ui:panelScale.addShaftHole}}（既定 7 mm の円柱）または {{ui:panelScale.addSliderSlot}}（目盛り長さに合わせたカプセル長穴、既定幅 2 mm）で、目盛りに位置合わせされた通常の穴を追加してフロントパネルとグループ化できます。
-
-平面の目盛り面、真の円弧面、フォントの正確な曲線を持つ厳密な CAD ソリッドのため、STEP 出力やエッジ加工にも対応します。
-
 ## タイヤとホイール
 
 {{ui:library.section.mechanics}} にある {{ui:shape.tyre}} と {{ui:shape.rim}} は、たがいにぴったり合う 2 つのシェイプです。模型の乗用車、トラック、トラクターのほか、自分で考えた小さな車輪にも使えます。どちらも寝かせた状態で置かれ、車軸が上を向き、車輪の外側が上になります。
@@ -936,3 +925,14 @@ Z方向に層として積み重ねたコピー（格子やリングの積み重�
 **印刷:** タイヤは寝かせて印刷します。{{ui:tyre.treadChamfer}} は、トレッドのすべてのブロックの下面を 45° の斜面にするので、トレッドにサポートがいりません。内側のサイドウォールには何も付かないので、タイヤはプレートに平らに置けます。光造形（レジン）プリンターでは、この斜面をオフにしてください。サイドウォールが丸いタイヤは細い輪の上にのるため、下側のサイドウォールの下にサポートが必要です。リムのふちも 45° の斜面です。フェイスが平らなホイールは、表側を下にしてサポートなしで印刷できます。タイヤやホイールにサポートが必要なときは、設定の下にその案内が表示されます。
 
 どちらも、STEP エクスポート用の正確な CAD ボディです。ただし、トレッドのブロックが 600 個より多いタイヤや、文字が 16 文字より多いタイヤは、細かいメッシュとして作られます。正確なタイヤの STEP ファイルは約 10〜40 MB と大きくなります。ブロックの 1 つ 1 つが自分の面を持つためです。
+
+## パネル目盛り
+
+{{ui:library.section.enclosure}} の {{ui:shape.panelScale}} は、電子工作ケースのフロントパネル用に回転つまみやスライダーの目盛りと正立数字を作成します。ベース板はなく目盛り・接続円弧・数字のみで構成され（既定の高さ 0.6 mm）、ソリッドのままなら凸印刷や多色印刷に、{{ui:inspector.hole}} に切り替えれば凹刻印になります。
+
+- **{{ui:panelScale.type.dial}}:** つまみの周囲の円弧上に目盛りを配置します。{{ui:panelScale.diameter}}（既定 24 mm）と {{ui:panelScale.angle}}（30°〜360°、下に空きあり、360° では重複する終端目盛りを省略）を設定し、必要に応じて {{ui:panelScale.arc}} で全目盛りの内端をつなぎます。
+- **{{ui:panelScale.type.linear}}:** {{ui:panelScale.length}}（既定 60 mm）の縦の直線に沿って横目盛りを並べ、{{ui:panelScale.numbers}} を左・右・なしから選べます。
+- **値と目盛り:** {{ui:panelScale.from}} と {{ui:panelScale.to}}（0〜11 や -20〜3 などの範囲にも対応）、{{ui:panelScale.steps}}、{{ui:panelScale.minor}}、{{ui:panelScale.tickLength}}、{{ui:panelScale.tickWidth}}、{{ui:panelScale.textSize}} を設定します。数字の間隔は文字高さから計算され、混み合った目盛りや数字は重ならないよう自動で間引かれます。
+- **パネルの切り抜き:** {{ui:panelScale.addShaftHole}}（既定 7 mm の円柱）または {{ui:panelScale.addSliderSlot}}（目盛り長さに合わせたカプセル長穴、既定幅 2 mm）で、目盛りに位置合わせされた通常の穴を追加してフロントパネルとグループ化できます。
+
+平面の目盛り面、真の円弧面、フォントの正確な曲線を持つ厳密な CAD ソリッドのため、STEP 出力やエッジ加工にも対応します。

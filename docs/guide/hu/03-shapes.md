@@ -909,17 +909,6 @@ Ha a szerkesztőben akarsz pályát építeni, told a következő elem felső v�
 
 ![Golyópályák: egy egyenes kerek vájattal, egy lapos aljú, egy kanyar és egy spirál.](shot:marble-track)
 
-## Előlap-skála
-
-A {{ui:library.section.enclosure}} alatt található {{ui:shape.panelScale}} osztásjeleket és függőleges számokat készít elektronikai előlapok forgatógombjaihoz és tolópotenciométereihez. A test alaplap nélkül csak a vonásokból, az opcionális ívből és a számokból áll (alapértelmezett magasság 0,6 mm): tömören hagyva kiemelkedve vagy többszínűen nyomtatható az előlapra, {{ui:inspector.hole}} módra váltva pedig bemélyíthető vagy gravírozható.
-
-- **{{ui:panelScale.type.dial}}:** körívre helyezi a vonásokat a gomb körül. Állítsd be a {{ui:panelScale.diameter}} (alapértelmezett 24 mm) és a {{ui:panelScale.angle}} (30°–360°, alul nyitással; 360°-nál a dupla végvonás elmarad) értékét, és igény szerint kapcsold be a {{ui:panelScale.arc}} opciót a vonások belső végeinek összekötéséhez.
-- **{{ui:panelScale.type.linear}}:** vízszintes vonásokat helyez el egy {{ui:panelScale.length}} (alapértelmezett 60 mm) függőleges pálya mentén, a {{ui:panelScale.numbers}} beállítással balra, jobbra vagy elrejtve.
-- **Értékek és vonások:** állítsd be a {{ui:panelScale.from}} és {{ui:panelScale.to}} (akár 0–11 vagy -20–3 tartományt is), a {{ui:panelScale.steps}}, {{ui:panelScale.minor}}, {{ui:panelScale.tickLength}}, {{ui:panelScale.tickWidth}} és {{ui:panelScale.textSize}} értékeket. A számok távolsága a szövegmagasságból adódik, a túl sűrű vonások vagy számok pedig automatikusan ritkulnak, hogy ne fedjék egymást.
-- **Előlapi kivágások:** a {{ui:panelScale.addShaftHole}} (alapértelmezett 7 mm-es henger) vagy a {{ui:panelScale.addSliderSlot}} (a skála hosszával megegyező kapszula, alapértelmezett 2 mm széles) a skálához igazított rendes kivágást ad hozzá, amelyet az előlappal csoportosíthatsz.
-
-Pontos CAD-test sík vonásfelületekkel, valódi körívekkel és a betűtípus pontos görbéivel STEP-exporthoz és élkezelő eszközökhöz.
-
 ## Gumiabroncsok és felnik
 
 A {{ui:shape.tyre}} és a {{ui:shape.rim}} a {{ui:library.section.mechanics}} alatt két egymáshoz illő alakzat autó-, teherautó- és traktormodellekhez, valamint saját kis kerekekhez. Mindkettő laposan fekszik, a tengely felfelé mutat, a kerék külső oldala van felül.
@@ -936,3 +925,14 @@ A {{ui:shape.tyre}} és a {{ui:shape.rim}} a {{ui:library.section.mechanics}} al
 **Nyomtatás:** az abroncsot fektetve nyomtasd. Az {{ui:tyre.treadChamfer}} kapcsoló minden mintablokk alját 45°-ban ferdére vágja, így a mintázathoz nem kell támasz, a belső oldalfal pedig sima marad, így az abroncs laposan fekszik a tárgyasztalon. Gyantanyomtatóhoz kapcsold ki a ferdítést. A kerek oldalfalú abroncs keskeny gyűrűn nyugszik, és támasz kell az alsó oldalfala alá. A felni peremei is 45°-ban lejtenek. A lapos közepű felni elejével lefelé, támasz nélkül nyomtatható. A beállítások alatt a panel kiírja, ha egy abroncshoz vagy felnihez támasz kell.
 
 Mindkettő pontos CAD-test a STEP-exporthoz. A 600-nál több mintablokkal vagy 16 betűnél hosszabb felirattal készülő abroncs ehelyett finom hálóként épül fel. Egy pontos abroncs STEP-fájlja nagy, körülbelül 10–40 MB, mert minden blokknak saját lapjai vannak.
+
+## Előlap-skála
+
+A {{ui:library.section.enclosure}} alatt található {{ui:shape.panelScale}} osztásjeleket és függőleges számokat készít elektronikai előlapok forgatógombjaihoz és tolópotenciométereihez. A test alaplap nélkül csak a vonásokból, az opcionális ívből és a számokból áll (alapértelmezett magasság 0,6 mm): tömören hagyva kiemelkedve vagy többszínűen nyomtatható az előlapra, {{ui:inspector.hole}} módra váltva pedig bemélyíthető vagy gravírozható.
+
+- **{{ui:panelScale.type.dial}}:** körívre helyezi a vonásokat a gomb körül. Állítsd be a {{ui:panelScale.diameter}} (alapértelmezett 24 mm) és a {{ui:panelScale.angle}} (30°–360°, alul nyitással; 360°-nál a dupla végvonás elmarad) értékét, és igény szerint kapcsold be a {{ui:panelScale.arc}} opciót a vonások belső végeinek összekötéséhez.
+- **{{ui:panelScale.type.linear}}:** vízszintes vonásokat helyez el egy {{ui:panelScale.length}} (alapértelmezett 60 mm) függőleges pálya mentén, a {{ui:panelScale.numbers}} beállítással balra, jobbra vagy elrejtve.
+- **Értékek és vonások:** állítsd be a {{ui:panelScale.from}} és {{ui:panelScale.to}} (akár 0–11 vagy -20–3 tartományt is), a {{ui:panelScale.steps}}, {{ui:panelScale.minor}}, {{ui:panelScale.tickLength}}, {{ui:panelScale.tickWidth}} és {{ui:panelScale.textSize}} értékeket. A számok távolsága a szövegmagasságból adódik, a túl sűrű vonások vagy számok pedig automatikusan ritkulnak, hogy ne fedjék egymást.
+- **Előlapi kivágások:** a {{ui:panelScale.addShaftHole}} (alapértelmezett 7 mm-es henger) vagy a {{ui:panelScale.addSliderSlot}} (a skála hosszával megegyező kapszula, alapértelmezett 2 mm széles) a skálához igazított rendes kivágást ad hozzá, amelyet az előlappal csoportosíthatsz.
+
+Pontos CAD-test sík vonásfelületekkel, valódi körívekkel és a betűtípus pontos görbéivel STEP-exporthoz és élkezelő eszközökhöz.

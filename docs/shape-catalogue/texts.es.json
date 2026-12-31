@@ -235,6 +235,14 @@
   "about": "Un cojinete liso con las medidas de los rodamientos de bolas habituales: dos anillos sin bolas, impresos ya montados, que giran uno dentro del otro.",
   "example": "Un 608 impreso para que una bobina gire sobre una varilla de 8 mm."
  },
+ "tyre": {
+  "about": "Un neumático para una maqueta de coche, camión o tractor, cuyo tamaño sale de una medida real de neumático y de una escala, con varios dibujos a elegir.",
+  "example": "Un neumático todoterreno 335/80 R20 a escala 1:16 para una maqueta de camión."
+ },
+ "rim": {
+  "about": "Una llanta que encaja con el neumático: radios o disco, con cubo, tornillos y agujero para el eje.",
+  "example": "Una llanta de cinco radios con un hexágono de 12 mm para un coche RC."
+ },
  "stepperMotor": {
   "about": "Un motor NEMA 17 a tamaño real.",
   "example": "Construir el soporte del motor de una impresora."

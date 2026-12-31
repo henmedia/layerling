@@ -909,17 +909,6 @@ layerling 里的每个零件都从一个形状开始。用这些形状，你可�
 
 ![弹珠轨道：一段圆槽直轨、一段平底直轨、一段弯轨和一段螺旋。](shot:marble-track)
 
-## 面板刻度
-
-{{ui:library.section.enclosure}} 下的 {{ui:shape.panelScale}} 为电子外壳前面板的旋钮和滑块生成刻度线和直立数字。形体不含底板，仅由刻度、可选连接弧和数字组成（默认高度 0.6 mm）：保持实体可在前面板上凸起或多色打印，切换为 {{ui:inspector.hole}} 则可凹陷或雕刻。
-
-- **{{ui:panelScale.type.dial}}：** 沿旋钮周围的圆弧排列刻度。可设置 {{ui:panelScale.diameter}}（默认 24 mm）和 {{ui:panelScale.angle}}（30° 至 360°，底部留缺口；360° 时会自动省略重复的终点刻度），并可选开启 {{ui:panelScale.arc}} 连接所有刻度的内端。
-- **{{ui:panelScale.type.linear}}：** 沿 {{ui:panelScale.length}}（默认 60 mm）的竖直轨道排列水平刻度，{{ui:panelScale.numbers}} 可选左侧、右侧或隐藏。
-- **数值与刻度：** 设置 {{ui:panelScale.from}} 和 {{ui:panelScale.to}}（支持 0 到 11 或 -20 到 3 等范围）、{{ui:panelScale.steps}}、{{ui:panelScale.minor}}、{{ui:panelScale.tickLength}}、{{ui:panelScale.tickWidth}} 和 {{ui:panelScale.textSize}}。数字间距根据字高计算，过密的刻度或数字会自动抽稀以免重叠。
-- **面板开孔：** {{ui:panelScale.addShaftHole}}（默认 7 mm 圆柱）或 {{ui:panelScale.addSliderSlot}}（与刻度等长的胶囊槽，默认宽 2 mm）会添加与刻度对齐的普通孔洞，方便与前面板编组。
-
-它是精确的 CAD 实体，具有平面刻度面、真实圆弧面和精确字体曲线，适用于 STEP 导出与倒角等边缘工具。
-
 ## 轮胎与轮圈
 
 {{ui:library.section.mechanics}} 中的 {{ui:shape.tyre}} 和 {{ui:shape.rim}} 是互相配套的两个形状，用于模型汽车、卡车和拖拉机，也可以用来做你自己的小轮子。两者都平放，车轴朝上，车轮的外侧在上面。
@@ -936,3 +925,14 @@ layerling 里的每个零件都从一个形状开始。用这些形状，你可�
 **打印：** 让轮胎平放着打印。{{ui:tyre.treadChamfer}} 会把每个花纹块的底面做成 45° 斜面，所以胎面不需要支撑；内侧胎侧保持光面，轮胎就能平贴在平台上。使用光固化（树脂）打印机时请关闭这个斜面。胎侧圆鼓的轮胎只靠一圈窄环着地，下侧胎侧下面需要支撑。轮圈的边缘同样是 45° 斜面。盘面平的轮圈正面朝下打印，不需要支撑。轮胎或轮圈需要支撑时，设置下方的面板会给出提示。
 
 两者都是可用于 STEP 导出的精确 CAD 实体。花纹块超过 600 个或文字超过 16 个字符的轮胎则会做成精细的网格。精确轮胎的 STEP 文件很大，约 10 到 40 MB，因为每个花纹块都有自己的面。
+
+## 面板刻度
+
+{{ui:library.section.enclosure}} 下的 {{ui:shape.panelScale}} 为电子外壳前面板的旋钮和滑块生成刻度线和直立数字。形体不含底板，仅由刻度、可选连接弧和数字组成（默认高度 0.6 mm）：保持实体可在前面板上凸起或多色打印，切换为 {{ui:inspector.hole}} 则可凹陷或雕刻。
+
+- **{{ui:panelScale.type.dial}}：** 沿旋钮周围的圆弧排列刻度。可设置 {{ui:panelScale.diameter}}（默认 24 mm）和 {{ui:panelScale.angle}}（30° 至 360°，底部留缺口；360° 时会自动省略重复的终点刻度），并可选开启 {{ui:panelScale.arc}} 连接所有刻度的内端。
+- **{{ui:panelScale.type.linear}}：** 沿 {{ui:panelScale.length}}（默认 60 mm）的竖直轨道排列水平刻度，{{ui:panelScale.numbers}} 可选左侧、右侧或隐藏。
+- **数值与刻度：** 设置 {{ui:panelScale.from}} 和 {{ui:panelScale.to}}（支持 0 到 11 或 -20 到 3 等范围）、{{ui:panelScale.steps}}、{{ui:panelScale.minor}}、{{ui:panelScale.tickLength}}、{{ui:panelScale.tickWidth}} 和 {{ui:panelScale.textSize}}。数字间距根据字高计算，过密的刻度或数字会自动抽稀以免重叠。
+- **面板开孔：** {{ui:panelScale.addShaftHole}}（默认 7 mm 圆柱）或 {{ui:panelScale.addSliderSlot}}（与刻度等长的胶囊槽，默认宽 2 mm）会添加与刻度对齐的普通孔洞，方便与前面板编组。
+
+它是精确的 CAD 实体，具有平面刻度面、真实圆弧面和精确字体曲线，适用于 STEP 导出与倒角等边缘工具。

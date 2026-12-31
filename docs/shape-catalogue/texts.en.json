@@ -235,6 +235,14 @@
   "about": "A plain bearing in the sizes of common ball bearings: two rings without balls, printed in place, that turn in each other.",
   "example": "A printed 608 to turn a spool on an 8 mm rod."
  },
+ "tyre": {
+  "about": "A tyre for a model car, truck or tractor, sized from a real tyre size and a scale, with a choice of treads.",
+  "example": "A 335/80 R20 off-road tyre at 1:16 for a model truck."
+ },
+ "rim": {
+  "about": "A rim that fits the tyre: spokes or a disc, with hub, bolts and a hole for the axle.",
+  "example": "A five-spoke rim with a 12 mm hexagon for an RC car."
+ },
  "stepperMotor": {
   "about": "A NEMA 17 motor true to size.",
   "example": "Building the motor mount of a printer."

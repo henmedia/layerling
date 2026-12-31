@@ -909,17 +909,6 @@ Pour monter un circuit dans l’éditeur, amenez l’extrémité haute de la pi�
 
 ![Pistes à billes : une droite à gorge ronde, une à fond plat, une courbe et une spirale.](shot:marble-track)
 
-## Échelle de façade
-
-{{ui:shape.panelScale}} sous {{ui:library.section.enclosure}} crée des graduations et des chiffres droits pour boutons rotatifs et curseurs linéaires sur les façades électroniques. Le corps ne comprend que les traits, l'arc facultatif et les chiffres sans plaque de base (0,6 mm de haut par défaut) : gardez-le solide pour imprimer en relief ou en plusieurs couleurs sur une façade, ou passez-le en {{ui:inspector.hole}} pour le graver en creux.
-
-- **{{ui:panelScale.type.dial}} :** place les traits sur un arc circulaire autour du bouton. Réglez {{ui:panelScale.diameter}} (24 mm par défaut) et {{ui:panelScale.angle}} (30° à 360°, ouverture en bas ; à 360°, le trait final en double est omis), et activez {{ui:panelScale.arc}} en option pour relier les extrémités intérieures de tous les traits.
-- **{{ui:panelScale.type.linear}} :** dispose des traits horizontaux le long d'une course verticale de {{ui:panelScale.length}} (60 mm par défaut), avec {{ui:panelScale.numbers}} à gauche, à droite ou masqués.
-- **Valeurs et traits :** réglez {{ui:panelScale.from}} et {{ui:panelScale.to}} (y compris des plages comme 0 à 11 ou -20 à 3), {{ui:panelScale.steps}}, {{ui:panelScale.minor}}, {{ui:panelScale.tickLength}}, {{ui:panelScale.tickWidth}} et {{ui:panelScale.textSize}}. L'espacement des chiffres est calculé d'après la hauteur du texte et les traits ou chiffres trop serrés sont allégés automatiquement afin que rien ne se chevauche.
-- **Découpes de façade :** {{ui:panelScale.addShaftHole}} (cylindre de 7 mm par défaut) ou {{ui:panelScale.addSliderSlot}} (capsule de la longueur de l'échelle, 2 mm de large par défaut) ajoute un perçage ordinaire aligné sur l'échelle, prêt à être groupé avec la façade.
-
-C'est un corps CAO exact avec des faces de traits planes, de vrais arcs de cercle et les courbes exactes de la police pour l'export STEP et les outils d'arêtes.
-
 ## Pneus et jantes
 
 {{ui:shape.tyre}} et {{ui:shape.rim}}, sous {{ui:library.section.mechanics}}, sont deux formes qui vont ensemble, pour les maquettes de voitures, de camions et de tracteurs et pour vos propres petites roues. Les deux sont posées à plat, l'axe vers le haut et le côté extérieur de la roue au-dessus.
@@ -936,3 +925,14 @@ C'est un corps CAO exact avec des faces de traits planes, de vrais arcs de cercl
 **Impression :** imprimez le pneu à plat. {{ui:tyre.treadChamfer}} incline à 45° le dessous de chaque pavé, si bien que les sculptures n'ont pas besoin de supports, et le flanc intérieur reste lisse, si bien que le pneu repose à plat sur le plateau. Désactivez cette inclinaison pour une imprimante résine. Un pneu aux flancs ronds repose sur un anneau étroit et a besoin de supports sous son flanc inférieur. Les rebords de la jante sont eux aussi inclinés à 45°. Une jante au centre plat s'imprime face avant vers le bas, sans supports. Sous les réglages, le panneau indique quand un pneu ou une jante a besoin de supports.
 
 Les deux sont des corps CAO exacts pour l'export STEP. Un pneu de plus de 600 pavés ou avec une inscription de plus de 16 lettres est construit à la place comme un maillage fin. Le fichier STEP d'un pneu exact est volumineux, environ 10 à 40 Mo, car chaque pavé a ses propres faces.
+
+## Échelle de façade
+
+{{ui:shape.panelScale}} sous {{ui:library.section.enclosure}} crée des graduations et des chiffres droits pour boutons rotatifs et curseurs linéaires sur les façades électroniques. Le corps ne comprend que les traits, l'arc facultatif et les chiffres sans plaque de base (0,6 mm de haut par défaut) : gardez-le solide pour imprimer en relief ou en plusieurs couleurs sur une façade, ou passez-le en {{ui:inspector.hole}} pour le graver en creux.
+
+- **{{ui:panelScale.type.dial}} :** place les traits sur un arc circulaire autour du bouton. Réglez {{ui:panelScale.diameter}} (24 mm par défaut) et {{ui:panelScale.angle}} (30° à 360°, ouverture en bas ; à 360°, le trait final en double est omis), et activez {{ui:panelScale.arc}} en option pour relier les extrémités intérieures de tous les traits.
+- **{{ui:panelScale.type.linear}} :** dispose des traits horizontaux le long d'une course verticale de {{ui:panelScale.length}} (60 mm par défaut), avec {{ui:panelScale.numbers}} à gauche, à droite ou masqués.
+- **Valeurs et traits :** réglez {{ui:panelScale.from}} et {{ui:panelScale.to}} (y compris des plages comme 0 à 11 ou -20 à 3), {{ui:panelScale.steps}}, {{ui:panelScale.minor}}, {{ui:panelScale.tickLength}}, {{ui:panelScale.tickWidth}} et {{ui:panelScale.textSize}}. L'espacement des chiffres est calculé d'après la hauteur du texte et les traits ou chiffres trop serrés sont allégés automatiquement afin que rien ne se chevauche.
+- **Découpes de façade :** {{ui:panelScale.addShaftHole}} (cylindre de 7 mm par défaut) ou {{ui:panelScale.addSliderSlot}} (capsule de la longueur de l'échelle, 2 mm de large par défaut) ajoute un perçage ordinaire aligné sur l'échelle, prêt à être groupé avec la façade.
+
+C'est un corps CAO exact avec des faces de traits planes, de vrais arcs de cercle et les courbes exactes de la police pour l'export STEP et les outils d'arêtes.

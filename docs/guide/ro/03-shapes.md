@@ -909,17 +909,6 @@ Ca să montezi un traseu în editor, du capătul de sus al piesei următoare lâ
 
 ![Piste pentru bile: una dreaptă cu canal rotund, una cu fund plat, o curbă și o spirală.](shot:marble-track)
 
-## Scală de panou
-
-{{ui:shape.panelScale}} din {{ui:library.section.enclosure}} creează gradații și numere drepte pentru butoane rotative și cursoare liniare pe panourile frontale ale carcaselor electronice. Corpul conține doar liniuțele, arcul opțional și numerele, fără placă de bază (înălțime implicită 0,6 mm): păstrează-l solid pentru imprimare în relief sau multicoloră pe panoul frontal, sau comută pe {{ui:inspector.hole}} pentru a-l adânci ori grava.
-
-- **{{ui:panelScale.type.dial}}:** așază liniuțele pe un arc de cerc în jurul butonului. Setează {{ui:panelScale.diameter}} (implicit 24 mm) și {{ui:panelScale.angle}} (30° până la 360°, deschidere jos; la 360° liniuța finală duplicată este omisă) și activează opțional {{ui:panelScale.arc}} pentru a uni capetele interioare ale tuturor liniuțelor.
-- **{{ui:panelScale.type.linear}}:** așază liniuțe orizontale de-a lungul unei curse verticale de {{ui:panelScale.length}} (implicit 60 mm), cu {{ui:panelScale.numbers}} la stânga, la dreapta sau ascunse.
-- **Valori și liniuțe:** setează {{ui:panelScale.from}} și {{ui:panelScale.to}} (inclusiv intervale precum 0 până la 11 sau -20 până la 3), {{ui:panelScale.steps}}, {{ui:panelScale.minor}}, {{ui:panelScale.tickLength}}, {{ui:panelScale.tickWidth}} și {{ui:panelScale.textSize}}. Distanța dintre numere este calculată din înălțimea textului, iar liniuțele sau numerele prea dese sunt rărite automat ca să nu se suprapună.
-- **Decupaje în panou:** {{ui:panelScale.addShaftHole}} (cilindru implicit de 7 mm) sau {{ui:panelScale.addSliderSlot}} (capsulă de lungimea scalei, lățime implicită 2 mm) adaugă un gol obișnuit aliniat cu scala, pe care îl grupezi cu panoul frontal.
-
-Este un corp CAD exact cu fețe plane ale liniuțelor, arce circulare adevărate și curbele exacte ale fontului pentru export STEP și instrumentele de muchii.
-
 ## Anvelope și jante
 
 {{ui:shape.tyre}} și {{ui:shape.rim}}, de la {{ui:library.section.mechanics}}, sunt două forme care se potrivesc una cu alta, pentru machete de mașini, camioane și tractoare și pentru propriile tale roți mici. Amândouă stau culcate, cu axul în sus și cu partea exterioară a roții deasupra.
@@ -936,3 +925,14 @@ Este un corp CAD exact cu fețe plane ale liniuțelor, arce circulare adevărate
 **Printare:** printează anvelopa culcată. {{ui:tyre.treadChamfer}} înclină la 45° fața de jos a fiecărui bloc de profil, așa că profilul nu are nevoie de suporturi, iar flancul interior rămâne neted, așa că anvelopa stă plat pe platformă. Dezactivează înclinarea pentru o imprimantă cu rășină. O anvelopă cu flancuri rotunde se sprijină pe un inel îngust și are nevoie de suporturi sub flancul de jos. Și marginile jantei sunt înclinate la 45°. O jantă cu centrul plat se printează cu fața în jos, fără suporturi. Sub setări, panoul spune când o anvelopă sau o jantă are nevoie de suporturi.
 
 Amândouă sunt corpuri CAD exacte pentru exportul STEP. O anvelopă cu peste 600 de blocuri de profil sau cu un text de peste 16 litere este construită în schimb ca o plasă fină. Fișierul STEP al unei anvelope exacte este mare, cam 10 până la 40 MB, pentru că fiecare bloc are fețele lui.
+
+## Scală de panou
+
+{{ui:shape.panelScale}} din {{ui:library.section.enclosure}} creează gradații și numere drepte pentru butoane rotative și cursoare liniare pe panourile frontale ale carcaselor electronice. Corpul conține doar liniuțele, arcul opțional și numerele, fără placă de bază (înălțime implicită 0,6 mm): păstrează-l solid pentru imprimare în relief sau multicoloră pe panoul frontal, sau comută pe {{ui:inspector.hole}} pentru a-l adânci ori grava.
+
+- **{{ui:panelScale.type.dial}}:** așază liniuțele pe un arc de cerc în jurul butonului. Setează {{ui:panelScale.diameter}} (implicit 24 mm) și {{ui:panelScale.angle}} (30° până la 360°, deschidere jos; la 360° liniuța finală duplicată este omisă) și activează opțional {{ui:panelScale.arc}} pentru a uni capetele interioare ale tuturor liniuțelor.
+- **{{ui:panelScale.type.linear}}:** așază liniuțe orizontale de-a lungul unei curse verticale de {{ui:panelScale.length}} (implicit 60 mm), cu {{ui:panelScale.numbers}} la stânga, la dreapta sau ascunse.
+- **Valori și liniuțe:** setează {{ui:panelScale.from}} și {{ui:panelScale.to}} (inclusiv intervale precum 0 până la 11 sau -20 până la 3), {{ui:panelScale.steps}}, {{ui:panelScale.minor}}, {{ui:panelScale.tickLength}}, {{ui:panelScale.tickWidth}} și {{ui:panelScale.textSize}}. Distanța dintre numere este calculată din înălțimea textului, iar liniuțele sau numerele prea dese sunt rărite automat ca să nu se suprapună.
+- **Decupaje în panou:** {{ui:panelScale.addShaftHole}} (cilindru implicit de 7 mm) sau {{ui:panelScale.addSliderSlot}} (capsulă de lungimea scalei, lățime implicită 2 mm) adaugă un gol obișnuit aliniat cu scala, pe care îl grupezi cu panoul frontal.
+
+Este un corp CAD exact cu fețe plane ale liniuțelor, arce circulare adevărate și curbele exacte ale fontului pentru export STEP și instrumentele de muchii.

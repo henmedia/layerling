@@ -909,17 +909,6 @@ Per costruire un percorso nell’editor, porta l’estremità superiore del pezz
 
 ![Piste per biglie: un rettilineo con scanalatura tonda, uno con fondo piatto, una curva e una spirale.](shot:marble-track)
 
-## Scala da pannello
-
-{{ui:shape.panelScale}} in {{ui:library.section.enclosure}} crea tacche graduate e numeri diritti per manopole rotanti e cursori lineari sui pannelli frontali di elettronica. Il corpo è composto solo da tacche, arco opzionale e numeri senza piastra di base (altezza predefinita 0,6 mm): lascialo solido per stamparlo in rilievo o multicolore sul pannello, oppure impostalo come {{ui:inspector.hole}} per inciderlo in incasso.
-
-- **{{ui:panelScale.type.dial}}:** dispone le tacche su un arco circolare attorno alla manopola. Imposta {{ui:panelScale.diameter}} (predefinito 24 mm) e {{ui:panelScale.angle}} (da 30° a 360°, apertura in basso; a 360° la tacca finale duplicata viene omessa), e attiva facoltativamente {{ui:panelScale.arc}} per collegare le estremità interne di tutte le tacche.
-- **{{ui:panelScale.type.linear}}:** dispone tacche orizzontali lungo una corsa verticale di {{ui:panelScale.length}} (predefinito 60 mm), con {{ui:panelScale.numbers}} a sinistra, a destra o nascosti.
-- **Valori e tacche:** imposta {{ui:panelScale.from}} e {{ui:panelScale.to}} (inclusi intervalli come 0 a 11 o -20 a 3), {{ui:panelScale.steps}}, {{ui:panelScale.minor}}, {{ui:panelScale.tickLength}}, {{ui:panelScale.tickWidth}} e {{ui:panelScale.textSize}}. La spaziatura dei numeri si calcola dall'altezza del testo e tacche o numeri troppo fitti vengono ridotti automaticamente per evitare sovrapposizioni.
-- **Aperture sul pannello:** {{ui:panelScale.addShaftHole}} (cilindro predefinito da 7 mm) o {{ui:panelScale.addSliderSlot}} (asola lunga quanto la scala, larga 2 mm per impostazione predefinita) aggiunge un foro normale allineato alla scala da raggruppare con il pannello frontale.
-
-È un corpo CAD esatto con facce piane delle tacche, veri archi circolari e curve esatte del font per l'esportazione STEP e gli strumenti per gli spigoli.
-
 ## Pneumatici e cerchioni
 
 {{ui:shape.tyre}} e {{ui:shape.rim}}, sotto {{ui:library.section.mechanics}}, sono due forme che combaciano tra loro, per modelli di auto, camion e trattori e per le tue piccole ruote. Entrambe sono posate in piano, con l'asse rivolto verso l'alto e il lato esterno della ruota in alto.
@@ -936,3 +925,14 @@ Per costruire un percorso nell’editor, porta l’estremità superiore del pezz
 **Stampa:** stampa il pneumatico in piano. {{ui:tyre.treadChamfer}} inclina a 45° il lato inferiore di ogni blocco del battistrada, così il battistrada non richiede supporti, e il fianco interno resta liscio, così il pneumatico poggia in piano sul piatto. Disattiva l'inclinazione per una stampante a resina. Un pneumatico con i fianchi tondi poggia su un anello stretto e richiede supporti sotto il fianco inferiore. Anche i bordi del cerchione sono inclinati a 45°. Un cerchione con il centro piatto si stampa con il lato anteriore in basso, senza supporti. Sotto le impostazioni, il pannello segnala quando un pneumatico o un cerchione richiede supporti.
 
 Entrambi sono corpi CAD esatti per l'esportazione STEP. Un pneumatico con più di 600 blocchi del battistrada o con una scritta di più di 16 lettere viene invece costruito come una mesh fine. Il file STEP di un pneumatico esatto è grande, da circa 10 a 40 MB, perché ogni blocco ha le proprie facce.
+
+## Scala da pannello
+
+{{ui:shape.panelScale}} in {{ui:library.section.enclosure}} crea tacche graduate e numeri diritti per manopole rotanti e cursori lineari sui pannelli frontali di elettronica. Il corpo è composto solo da tacche, arco opzionale e numeri senza piastra di base (altezza predefinita 0,6 mm): lascialo solido per stamparlo in rilievo o multicolore sul pannello, oppure impostalo come {{ui:inspector.hole}} per inciderlo in incasso.
+
+- **{{ui:panelScale.type.dial}}:** dispone le tacche su un arco circolare attorno alla manopola. Imposta {{ui:panelScale.diameter}} (predefinito 24 mm) e {{ui:panelScale.angle}} (da 30° a 360°, apertura in basso; a 360° la tacca finale duplicata viene omessa), e attiva facoltativamente {{ui:panelScale.arc}} per collegare le estremità interne di tutte le tacche.
+- **{{ui:panelScale.type.linear}}:** dispone tacche orizzontali lungo una corsa verticale di {{ui:panelScale.length}} (predefinito 60 mm), con {{ui:panelScale.numbers}} a sinistra, a destra o nascosti.
+- **Valori e tacche:** imposta {{ui:panelScale.from}} e {{ui:panelScale.to}} (inclusi intervalli come 0 a 11 o -20 a 3), {{ui:panelScale.steps}}, {{ui:panelScale.minor}}, {{ui:panelScale.tickLength}}, {{ui:panelScale.tickWidth}} e {{ui:panelScale.textSize}}. La spaziatura dei numeri si calcola dall'altezza del testo e tacche o numeri troppo fitti vengono ridotti automaticamente per evitare sovrapposizioni.
+- **Aperture sul pannello:** {{ui:panelScale.addShaftHole}} (cilindro predefinito da 7 mm) o {{ui:panelScale.addSliderSlot}} (asola lunga quanto la scala, larga 2 mm per impostazione predefinita) aggiunge un foro normale allineato alla scala da raggruppare con il pannello frontale.
+
+È un corpo CAD esatto con facce piane delle tacche, veri archi circolari e curve esatte del font per l'esportazione STEP e gli strumenti per gli spigoli.

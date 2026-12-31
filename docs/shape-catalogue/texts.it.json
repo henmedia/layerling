@@ -235,6 +235,14 @@
   "about": "Un cuscinetto liscio nelle misure dei comuni cuscinetti a sfere: due anelli senza sfere, stampati già montati, che ruotano uno nell'altro.",
   "example": "Un 608 stampato per far girare una bobina su un'asta di 8 mm."
  },
+ "tyre": {
+  "about": "Un pneumatico per un modello di auto, camion o trattore, dimensionato in base a una misura reale di pneumatico e a una scala, con diversi battistrada a scelta.",
+  "example": "Un pneumatico da fuoristrada 335/80 R20 in scala 1:16 per un modello di camion."
+ },
+ "rim": {
+  "about": "Un cerchione adatto al pneumatico: razze o disco, con mozzo, bulloni e foro per l'asse.",
+  "example": "Un cerchione a cinque razze con esagono da 12 mm per un'auto RC."
+ },
  "stepperMotor": {
   "about": "Un motore NEMA 17 in scala reale.",
   "example": "Progettare il supporto del motore di una stampante."

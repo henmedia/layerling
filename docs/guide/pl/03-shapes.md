@@ -909,17 +909,6 @@ Aby zbudować kulodrom w edytorze, dosuń górny koniec następnego elementu do 
 
 ![Tory kulkowe: prosty z zaokrągloną rynną, prosty z płaskim dnem, łuk i spirala.](shot:marble-track)
 
-## Skala panelowa
-
-{{ui:shape.panelScale}} w dziale {{ui:library.section.enclosure}} tworzy podziałki i pionowe liczby dla pokręteł oraz suwaków na panelach przednich obudów elektronicznych. Bryła składa się bez płytki bazowej wyłącznie z kresek, opcjonalnego łuku i liczb (domyślna wysokość 0,6 mm): pozostaw ją pełną, by wydrukować wypukło lub wielokolorowo na panelu, albo przełącz na {{ui:inspector.hole}}, aby ją zagłębić lub wygrawerować.
-
-- **{{ui:panelScale.type.dial}}:** rozmieszcza kreski na łuku okręgu wokół pokrętła. Ustaw {{ui:panelScale.diameter}} (domyślnie 24 mm) oraz {{ui:panelScale.angle}} (30° do 360°, przerwa na dole; przy 360° powtórzona kreska końcowa jest pomijana) i opcjonalnie włącz {{ui:panelScale.arc}}, aby połączyć wewnętrzne końce wszystkich kresek.
-- **{{ui:panelScale.type.linear}}:** układa poziome kreski wzdłuż pionowego toru o długości {{ui:panelScale.length}} (domyślnie 60 mm), z {{ui:panelScale.numbers}} po lewej, po prawej lub ukrytymi.
-- **Wartości i kreski:** ustaw {{ui:panelScale.from}} i {{ui:panelScale.to}} (także zakresy jak 0 do 11 lub -20 do 3), {{ui:panelScale.steps}}, {{ui:panelScale.minor}}, {{ui:panelScale.tickLength}}, {{ui:panelScale.tickWidth}} oraz {{ui:panelScale.textSize}}. Odstęp liczb wynika z wysokości tekstu, a zbyt gęste kreski lub liczby są automatycznie przerzedzane, aby nic na siebie nie nachodziło.
-- **Wycięcia w panelu:** {{ui:panelScale.addShaftHole}} (domyślnie walec 7 mm) lub {{ui:panelScale.addSliderSlot}} (szczelina kapsułkowa o długości skali, domyślnie szeroka na 2 mm) dodaje zwykły otwór wyrównany do skali, gotowy do zgrupowania z panelem przednim.
-
-To dokładna bryła CAD z płaskimi ściankami kresek, prawdziwymi łukami kołowymi i dokładnymi krzywymi kroju pisma do eksportu STEP oraz narzędzi krawędzi.
-
 ## Opony i felgi
 
 {{ui:shape.tyre}} i {{ui:shape.rim}} w sekcji {{ui:library.section.mechanics}} to dwa kształty, które do siebie pasują: do modeli aut, ciężarówek i traktorów oraz do własnych małych kółek. Oba leżą płasko, z osią skierowaną w górę i zewnętrzną stroną koła na górze.
@@ -936,3 +925,14 @@ To dokładna bryła CAD z płaskimi ściankami kresek, prawdziwymi łukami koło
 **Druk:** drukuj oponę na leżąco. Opcja {{ui:tyre.treadChamfer}} ścina spód każdego klocka bieżnika pod kątem 45°, więc bieżnik nie wymaga podpór, a wewnętrzny bok zostaje gładki, więc opona leży płasko na stole. Wyłącz ścięcie dla drukarki żywicznej. Opona z okrągłymi bokami opiera się na wąskim pierścieniu i wymaga podpór pod dolnym bokiem. Ranty felgi też są skośne pod kątem 45°. Felga z płaskim środkiem drukuje się przodem w dół bez podpór. Pod ustawieniami panel podaje, kiedy opona albo felga wymaga podpór.
 
 Obie są dokładnymi bryłami CAD do eksportu STEP. Opona z ponad 600 klockami bieżnika albo z napisem dłuższym niż 16 liter powstaje zamiast tego jako gęsta siatka. Plik STEP dokładnej opony jest duży, około 10 do 40 MB, bo każdy klocek ma własne ściany.
+
+## Skala panelowa
+
+{{ui:shape.panelScale}} w dziale {{ui:library.section.enclosure}} tworzy podziałki i pionowe liczby dla pokręteł oraz suwaków na panelach przednich obudów elektronicznych. Bryła składa się bez płytki bazowej wyłącznie z kresek, opcjonalnego łuku i liczb (domyślna wysokość 0,6 mm): pozostaw ją pełną, by wydrukować wypukło lub wielokolorowo na panelu, albo przełącz na {{ui:inspector.hole}}, aby ją zagłębić lub wygrawerować.
+
+- **{{ui:panelScale.type.dial}}:** rozmieszcza kreski na łuku okręgu wokół pokrętła. Ustaw {{ui:panelScale.diameter}} (domyślnie 24 mm) oraz {{ui:panelScale.angle}} (30° do 360°, przerwa na dole; przy 360° powtórzona kreska końcowa jest pomijana) i opcjonalnie włącz {{ui:panelScale.arc}}, aby połączyć wewnętrzne końce wszystkich kresek.
+- **{{ui:panelScale.type.linear}}:** układa poziome kreski wzdłuż pionowego toru o długości {{ui:panelScale.length}} (domyślnie 60 mm), z {{ui:panelScale.numbers}} po lewej, po prawej lub ukrytymi.
+- **Wartości i kreski:** ustaw {{ui:panelScale.from}} i {{ui:panelScale.to}} (także zakresy jak 0 do 11 lub -20 do 3), {{ui:panelScale.steps}}, {{ui:panelScale.minor}}, {{ui:panelScale.tickLength}}, {{ui:panelScale.tickWidth}} oraz {{ui:panelScale.textSize}}. Odstęp liczb wynika z wysokości tekstu, a zbyt gęste kreski lub liczby są automatycznie przerzedzane, aby nic na siebie nie nachodziło.
+- **Wycięcia w panelu:** {{ui:panelScale.addShaftHole}} (domyślnie walec 7 mm) lub {{ui:panelScale.addSliderSlot}} (szczelina kapsułkowa o długości skali, domyślnie szeroka na 2 mm) dodaje zwykły otwór wyrównany do skali, gotowy do zgrupowania z panelem przednim.
+
+To dokładna bryła CAD z płaskimi ściankami kresek, prawdziwymi łukami kołowymi i dokładnymi krzywymi kroju pisma do eksportu STEP oraz narzędzi krawędzi.

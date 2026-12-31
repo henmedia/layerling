@@ -909,17 +909,6 @@ Untuk membina litar dalam editor, gerakkan hujung atas kepingan seterusnya hingg
 
 ![Landasan guli: satu lurus dengan alur bulat, satu dengan lantai rata, satu lengkung dan satu pilin.](shot:marble-track)
 
-## Skala panel
-
-{{ui:shape.panelScale}} di bawah {{ui:library.section.enclosure}} membina tanda senggatan dan nombor tegak untuk tombol putar dan peluncur linear pada panel hadapan elektronik. Badan ini hanya mengandungi senggatan, lengkok pilihan dan nombor tanpa plat tapak (tinggi lalai 0.6 mm): kekalkan sebagai pepejal untuk cetakan timbul atau berbilang warna pada panel hadapan, atau tukar kepada {{ui:inspector.hole}} untuk membenam atau mengukirnya.
-
-- **{{ui:panelScale.type.dial}}:** meletakkan senggatan pada lengkok bulatan di sekeliling tombol. Tetapkan {{ui:panelScale.diameter}} (lalai 24 mm) dan {{ui:panelScale.angle}} (30° hingga 360°, jurang di bawah; pada 360° senggatan hujung pendua digugurkan), serta hidupkan {{ui:panelScale.arc}} secara pilihan untuk menyambungkan hujung dalam semua senggatan.
-- **{{ui:panelScale.type.linear}}:** meletakkan senggatan melintang sepanjang laluan menegak {{ui:panelScale.length}} (lalai 60 mm), dengan {{ui:panelScale.numbers}} di kiri, kanan atau disembunyikan.
-- **Nilai dan senggatan:** tetapkan {{ui:panelScale.from}} dan {{ui:panelScale.to}} (termasuk julat seperti 0 hingga 11 atau -20 hingga 3), {{ui:panelScale.steps}}, {{ui:panelScale.minor}}, {{ui:panelScale.tickLength}}, {{ui:panelScale.tickWidth}} dan {{ui:panelScale.textSize}}. Jarak nombor dikira daripada ketinggian teks dan senggatan atau label yang terlalu rapat dikurangkan secara automatik supaya tiada yang bertindih.
-- **Potongan panel:** {{ui:panelScale.addShaftHole}} (silinder lalai 7 mm) atau {{ui:panelScale.addSliderSlot}} (kapsul mengikut panjang skala, lebar lalai 2 mm) menambah lubang biasa yang dijajarkan dengan skala untuk dikumpulkan bersama panel hadapan.
-
-Ia ialah badan CAD tepat dengan permukaan senggatan rata, lengkok bulatan sebenar dan lengkung fon tepat untuk eksport STEP dan alat tepi.
-
 ## Tayar dan rim
 
 {{ui:shape.tyre}} dan {{ui:shape.rim}} di bawah {{ui:library.section.mechanics}} ialah dua bentuk yang sepadan antara satu sama lain, untuk model kereta, trak dan traktor serta roda kecil rekaan anda sendiri. Kedua-duanya terbaring rata, dengan gandar menghala ke atas dan sisi luar roda di atas.
@@ -936,3 +925,14 @@ Ia ialah badan CAD tepat dengan permukaan senggatan rata, lengkok bulatan sebena
 **Mencetak:** cetak tayar secara terbaring rata. {{ui:tyre.treadChamfer}} mencondongkan bahagian bawah setiap blok bunga tayar pada 45°, jadi bunga tayar tidak memerlukan sokongan, dan dinding sisi dalam kekal kosong supaya tayar terletak rata di atas plat. Matikan condong itu untuk pencetak resin. Tayar dengan dinding sisi bulat terletak pada gelang yang sempit dan memerlukan sokongan di bawah dinding sisi bawahnya. Tepi rim juga condong 45°. Rim dengan muka rata dicetak dengan bahagian depan ke bawah tanpa sokongan. Di bawah tetapan, panel memberitahu apabila tayar atau rim memerlukan sokongan.
 
 Kedua-duanya ialah badan CAD tepat untuk eksport STEP. Tayar dengan lebih daripada 600 blok bunga tayar atau lebih daripada 16 huruf tulisan dibina sebagai mesh halus. Fail STEP bagi tayar tepat adalah besar, kira-kira 10 hingga 40 MB, kerana setiap blok mempunyai mukanya sendiri.
+
+## Skala panel
+
+{{ui:shape.panelScale}} di bawah {{ui:library.section.enclosure}} membina tanda senggatan dan nombor tegak untuk tombol putar dan peluncur linear pada panel hadapan elektronik. Badan ini hanya mengandungi senggatan, lengkok pilihan dan nombor tanpa plat tapak (tinggi lalai 0.6 mm): kekalkan sebagai pepejal untuk cetakan timbul atau berbilang warna pada panel hadapan, atau tukar kepada {{ui:inspector.hole}} untuk membenam atau mengukirnya.
+
+- **{{ui:panelScale.type.dial}}:** meletakkan senggatan pada lengkok bulatan di sekeliling tombol. Tetapkan {{ui:panelScale.diameter}} (lalai 24 mm) dan {{ui:panelScale.angle}} (30° hingga 360°, jurang di bawah; pada 360° senggatan hujung pendua digugurkan), serta hidupkan {{ui:panelScale.arc}} secara pilihan untuk menyambungkan hujung dalam semua senggatan.
+- **{{ui:panelScale.type.linear}}:** meletakkan senggatan melintang sepanjang laluan menegak {{ui:panelScale.length}} (lalai 60 mm), dengan {{ui:panelScale.numbers}} di kiri, kanan atau disembunyikan.
+- **Nilai dan senggatan:** tetapkan {{ui:panelScale.from}} dan {{ui:panelScale.to}} (termasuk julat seperti 0 hingga 11 atau -20 hingga 3), {{ui:panelScale.steps}}, {{ui:panelScale.minor}}, {{ui:panelScale.tickLength}}, {{ui:panelScale.tickWidth}} dan {{ui:panelScale.textSize}}. Jarak nombor dikira daripada ketinggian teks dan senggatan atau label yang terlalu rapat dikurangkan secara automatik supaya tiada yang bertindih.
+- **Potongan panel:** {{ui:panelScale.addShaftHole}} (silinder lalai 7 mm) atau {{ui:panelScale.addSliderSlot}} (kapsul mengikut panjang skala, lebar lalai 2 mm) menambah lubang biasa yang dijajarkan dengan skala untuk dikumpulkan bersama panel hadapan.
+
+Ia ialah badan CAD tepat dengan permukaan senggatan rata, lengkok bulatan sebenar dan lengkung fon tepat untuk eksport STEP dan alat tepi.

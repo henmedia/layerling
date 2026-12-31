@@ -1,6 +1,5 @@
 import { MIN_SKADIS_JOINER, MIN_SKADIS_JOINER_PLATE, normalizeSkadisBoard, normalizeSkadisPart, skadisBoxSize, skadisFixedSize, skadisHasSnapLock, skadisSnapLockBox } from "@/lib/skadisGeometry";
 import { brailleNaturalSize } from "@/lib/braille";
-import { WHEEL_KEYS } from "@/lib/modelWheel";
 import { brickSettings } from "@/lib/brick";
 import { pipeClampPlan } from "@/lib/pipeClampPlan";
 import { houseRoofFittedPitches } from "@/lib/houseRoof";
@@ -1936,7 +1935,64 @@ export function workplaneShapesEqual(a: WorkplaneShape, b: WorkplaneShape) {
     a.panelScaleTextSize === b.panelScaleTextSize &&
     a.panelScaleNumbers === b.panelScaleNumbers &&
     a.panelScaleArc === b.panelScaleArc &&
-    WHEEL_KEYS.every((key) => a[key] === b[key]) &&
+    a.wheelPreset === b.wheelPreset &&
+    a.wheelDesignation === b.wheelDesignation &&
+    a.wheelScale === b.wheelScale &&
+    a.wheelDiameter === b.wheelDiameter &&
+    a.wheelWidth === b.wheelWidth &&
+    a.wheelRim === b.wheelRim &&
+    a.wheelRimWidth === b.wheelRimWidth &&
+    a.wheelFlange === b.wheelFlange &&
+    a.wheelPlay === b.wheelPlay &&
+    a.tyreTreadWidth === b.tyreTreadWidth &&
+    a.tyreCrown === b.tyreCrown &&
+    a.tyreShoulder === b.tyreShoulder &&
+    a.tyreSidewall === b.tyreSidewall &&
+    a.tyreHollow === b.tyreHollow &&
+    a.tyreWall === b.tyreWall &&
+    a.tyreTread === b.tyreTread &&
+    a.tyreTreadCount === b.tyreTreadCount &&
+    a.tyreTreadDepth === b.tyreTreadDepth &&
+    a.tyreGroove === b.tyreGroove &&
+    a.tyreTreadRows === b.tyreTreadRows &&
+    a.tyreTreadAngle === b.tyreTreadAngle &&
+    a.tyreTreadWrap === b.tyreTreadWrap &&
+    a.tyreTreadFlip === b.tyreTreadFlip &&
+    a.tyreTreadChamfer === b.tyreTreadChamfer &&
+    a.tyreRings === b.tyreRings &&
+    a.tyreRibs === b.tyreRibs &&
+    a.tyreText === b.tyreText &&
+    a.tyreTextSize === b.tyreTextSize &&
+    a.tyreRelief === b.tyreRelief &&
+    a.tyreInnerSide === b.tyreInnerSide &&
+    a.rimStyle === b.rimStyle &&
+    a.rimFlange === b.rimFlange &&
+    a.rimWall === b.rimWall &&
+    a.rimFace === b.rimFace &&
+    a.rimDish === b.rimDish &&
+    a.rimCone === b.rimCone &&
+    a.rimSpokes === b.rimSpokes &&
+    a.rimSpokeWidth === b.rimSpokeWidth &&
+    a.rimSpokeTaper === b.rimSpokeTaper &&
+    a.rimSpokeTwist === b.rimSpokeTwist &&
+    a.rimSpokeSplit === b.rimSpokeSplit &&
+    a.rimHoles === b.rimHoles &&
+    a.rimHoleSize === b.rimHoleSize &&
+    a.rimHoleShape === b.rimHoleShape &&
+    a.rimHub === b.rimHub &&
+    a.rimHubLength === b.rimHubLength &&
+    a.rimBore === b.rimBore &&
+    a.rimAxle === b.rimAxle &&
+    a.rimAxleSize === b.rimAxleSize &&
+    a.rimAxleDepth === b.rimAxleDepth &&
+    a.rimAxlePlay === b.rimAxlePlay &&
+    a.rimBolts === b.rimBolts &&
+    a.rimBoltCircle === b.rimBoltCircle &&
+    a.rimBoltSize === b.rimBoltSize &&
+    a.rimBoltStyle === b.rimBoltStyle &&
+    a.rimCap === b.rimCap &&
+    a.rimRing === b.rimRing &&
+    a.rimRingBolts === b.rimRingBolts &&
     a.platformLength === b.platformLength &&
     a.platformWidth === b.platformWidth &&
     a.platformThickness === b.platformThickness &&

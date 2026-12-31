@@ -908,17 +908,6 @@ Um im Editor eine Bahn zu bauen, schiebe das obere Ende des nächsten Teils an d
 
 ![Murmelbahnen: eine Gerade mit runder Rinne, eine mit flachem Boden, eine Kurve und eine Spirale.](shot:marble-track)
 
-## Skala
-
-{{ui:shape.panelScale}} unter {{ui:library.section.enclosure}} erzeugt Teilstriche und aufrechte Zahlen für Drehknöpfe und Schieberegler auf Frontplatten von Elektronikgehäusen. Der Körper besteht ohne Grundplatte nur aus Strichen, optionalem Bogen und Zahlen (Vorgabe 0,6 mm hoch): als Körper steht die Skala erhaben (auch mehrfarbig) auf der Platte, als {{ui:inspector.hole}} wird sie in die Platte vertieft.
-
-- **{{ui:panelScale.type.dial}}:** ordnet die Striche auf einem Kreisbogen um den Knopf an. Stelle {{ui:panelScale.diameter}} (Vorgabe 24 mm) und {{ui:panelScale.angle}} (30° bis 360°, Lücke unten; bei 360° entfällt der doppelte Endstrich) ein und verbinde die Striche bei Bedarf mit {{ui:panelScale.arc}}.
-- **{{ui:panelScale.type.linear}}:** ordnet waagerechte Striche entlang einer senkrechten Strecke der {{ui:panelScale.length}} (Vorgabe 60 mm) an, mit {{ui:panelScale.numbers}} links, rechts oder ohne Zahlen.
-- **Werte und Striche:** stelle {{ui:panelScale.from}} und {{ui:panelScale.to}} (auch 0 bis 11 oder negative Bereiche wie -20 bis 3), {{ui:panelScale.steps}}, {{ui:panelScale.minor}}, {{ui:panelScale.tickLength}}, {{ui:panelScale.tickWidth}} und {{ui:panelScale.textSize}} ein. Der Zahlenabstand richtet sich nach der Schrifthöhe, und zu enge Striche oder Zahlen werden sauber begrenzt, damit nichts überlappt.
-- **Aussparung für Achse oder Schlitz:** {{ui:panelScale.addShaftHole}} (Vorgabe 7 mm Zylinder) bzw. {{ui:panelScale.addSliderSlot}} (Kapsel in Skalenlänge, Vorgabe 2 mm breit) legt eine gewöhnliche, zur Skala ausgerichtete Aussparung an, die mit der Frontplatte gruppiert wird.
-
-Die Skala ist ein exakter CAD-Körper mit ebenen Strichflächen, echten Kreisbögen und den exakten Schriftkurven für STEP-Export und Kantenwerkzeuge.
-
 ## Reifen und Felgen
 
 {{ui:shape.tyre}} und {{ui:shape.rim}} unter {{ui:library.section.mechanics}} sind zwei Formen, die zueinander passen: für Modellautos, Lkw und Traktoren und für kleine eigene Räder. Beide liegen flach, die Achse zeigt nach oben und die Außenseite des Rads liegt oben.
@@ -935,3 +924,14 @@ Die Skala ist ein exakter CAD-Körper mit ebenen Strichflächen, echten Kreisbö
 **Drucken:** Drucke den Reifen liegend. {{ui:tyre.treadChamfer}} schrägt die Unterseite jedes Profilblocks um 45° ab, so braucht das Profil keine Stützen, und die innere Seitenwand bleibt glatt, damit der Reifen flach auf der Platte liegt. Schalte die Schräge für einen Harzdrucker aus. Ein Reifen mit runden Seitenwänden liegt auf einem schmalen Ring auf und braucht Stützen unter der unteren Seitenwand. Auch die Ränder der Felge sind 45° schräg. Eine Felge mit flacher Felgenmitte druckt mit der Vorderseite nach unten ohne Stützen. Unter den Einstellungen steht, wann ein Reifen oder eine Felge Stützen braucht.
 
 Beide sind exakte CAD-Körper für den STEP-Export. Ein Reifen mit mehr als 600 Profilblöcken oder mehr als 16 Buchstaben Schrift wird stattdessen als feines Netz gebaut. Die STEP-Datei eines exakten Reifens ist groß, etwa 10 bis 40 MB, weil jeder Block eigene Flächen hat.
+
+## Skala
+
+{{ui:shape.panelScale}} unter {{ui:library.section.enclosure}} erzeugt Teilstriche und aufrechte Zahlen für Drehknöpfe und Schieberegler auf Frontplatten von Elektronikgehäusen. Der Körper besteht ohne Grundplatte nur aus Strichen, optionalem Bogen und Zahlen (Vorgabe 0,6 mm hoch): als Körper steht die Skala erhaben (auch mehrfarbig) auf der Platte, als {{ui:inspector.hole}} wird sie in die Platte vertieft.
+
+- **{{ui:panelScale.type.dial}}:** ordnet die Striche auf einem Kreisbogen um den Knopf an. Stelle {{ui:panelScale.diameter}} (Vorgabe 24 mm) und {{ui:panelScale.angle}} (30° bis 360°, Lücke unten; bei 360° entfällt der doppelte Endstrich) ein und verbinde die Striche bei Bedarf mit {{ui:panelScale.arc}}.
+- **{{ui:panelScale.type.linear}}:** ordnet waagerechte Striche entlang einer senkrechten Strecke der {{ui:panelScale.length}} (Vorgabe 60 mm) an, mit {{ui:panelScale.numbers}} links, rechts oder ohne Zahlen.
+- **Werte und Striche:** stelle {{ui:panelScale.from}} und {{ui:panelScale.to}} (auch 0 bis 11 oder negative Bereiche wie -20 bis 3), {{ui:panelScale.steps}}, {{ui:panelScale.minor}}, {{ui:panelScale.tickLength}}, {{ui:panelScale.tickWidth}} und {{ui:panelScale.textSize}} ein. Der Zahlenabstand richtet sich nach der Schrifthöhe, und zu enge Striche oder Zahlen werden sauber begrenzt, damit nichts überlappt.
+- **Aussparung für Achse oder Schlitz:** {{ui:panelScale.addShaftHole}} (Vorgabe 7 mm Zylinder) bzw. {{ui:panelScale.addSliderSlot}} (Kapsel in Skalenlänge, Vorgabe 2 mm breit) legt eine gewöhnliche, zur Skala ausgerichtete Aussparung an, die mit der Frontplatte gruppiert wird.
+
+Die Skala ist ein exakter CAD-Körper mit ebenen Strichflächen, echten Kreisbögen und den exakten Schriftkurven für STEP-Export und Kantenwerkzeuge.

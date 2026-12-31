@@ -909,17 +909,6 @@ Para montar um circuito no editor, encosta a ponta de cima da peça seguinte à 
 
 ![Pistas de berlindes: uma reta com canal redondo, uma com fundo plano, uma curva e uma espiral.](shot:marble-track)
 
-## Escala de painel
-
-{{ui:shape.panelScale}} em {{ui:library.section.enclosure}} cria traços graduados e números direitos para botões rotativos e cursores lineares em painéis frontais de eletrónica. O corpo inclui apenas os traços, o arco opcional e os números, sem placa de base (0,6 mm de altura por predefinição): mantém-no sólido para imprimir em relevo ou multicolorido no painel frontal, ou muda para {{ui:inspector.hole}} para rebaixar ou gravar.
-
-- **{{ui:panelScale.type.dial}}:** coloca os traços num arco circular em volta do botão. Define {{ui:panelScale.diameter}} (predefinição 24 mm) e {{ui:panelScale.angle}} (30° a 360°, abertura em baixo; a 360° o traço final duplicado é omitido) e ativa opcionalmente {{ui:panelScale.arc}} para ligar as extremidades interiores de todos os traços.
-- **{{ui:panelScale.type.linear}}:** dispõe traços horizontais ao longo de um curso vertical de {{ui:panelScale.length}} (predefinição 60 mm), com {{ui:panelScale.numbers}} à esquerda, à direita ou ocultos.
-- **Valores e traços:** define {{ui:panelScale.from}} e {{ui:panelScale.to}} (incluindo intervalos como 0 a 11 ou -20 a 3), {{ui:panelScale.steps}}, {{ui:panelScale.minor}}, {{ui:panelScale.tickLength}}, {{ui:panelScale.tickWidth}} e {{ui:panelScale.textSize}}. O espaçamento dos números é calculado a partir da altura do texto e traços ou números demasiado juntos são reduzidos automaticamente para evitar sobreposições.
-- **Recortes do painel:** {{ui:panelScale.addShaftHole}} (cilindro de 7 mm por predefinição) ou {{ui:panelScale.addSliderSlot}} (cápsula com o comprimento da escala, 2 mm de largura por predefinição) adiciona um furo normal alinhado à escala para agrupar com o painel frontal.
-
-É um corpo CAD exato com faces planas nos traços, arcos circulares verdadeiros e as curvas exatas do tipo de letra para exportação STEP e ferramentas de arestas.
-
 ## Pneus e jantes
 
 {{ui:shape.tyre}} e {{ui:shape.rim}}, em {{ui:library.section.mechanics}}, são duas formas que encaixam uma na outra, para modelos de carros, camiões e tratores e para as tuas próprias rodas pequenas. As duas ficam deitadas, com o eixo a apontar para cima e o lado exterior da roda em cima.
@@ -936,3 +925,14 @@ Para montar um circuito no editor, encosta a ponta de cima da peça seguinte à 
 **Impressão:** imprime o pneu deitado. {{ui:tyre.treadChamfer}} inclina a 45° a face de baixo de cada bloco do piso, por isso o piso não precisa de suportes, e o flanco interior fica liso, por isso o pneu assenta plano na base. Desativa a inclinação para uma impressora de resina. Um pneu com flancos arredondados assenta num anel estreito e precisa de suportes sob o flanco de baixo. Os rebordos da jante também têm uma inclinação de 45°. Uma jante com o centro plano imprime-se com a frente para baixo, sem suportes. Por baixo das definições, o painel avisa quando um pneu ou uma jante precisa de suportes.
 
 Os dois são corpos CAD exatos para a exportação STEP. Um pneu com mais de 600 blocos no piso ou com mais de 16 letras de texto é construído, em vez disso, como uma malha fina. O ficheiro STEP de um pneu exato é grande, cerca de 10 a 40 MB, porque cada bloco tem as suas próprias faces.
+
+## Escala de painel
+
+{{ui:shape.panelScale}} em {{ui:library.section.enclosure}} cria traços graduados e números direitos para botões rotativos e cursores lineares em painéis frontais de eletrónica. O corpo inclui apenas os traços, o arco opcional e os números, sem placa de base (0,6 mm de altura por predefinição): mantém-no sólido para imprimir em relevo ou multicolorido no painel frontal, ou muda para {{ui:inspector.hole}} para rebaixar ou gravar.
+
+- **{{ui:panelScale.type.dial}}:** coloca os traços num arco circular em volta do botão. Define {{ui:panelScale.diameter}} (predefinição 24 mm) e {{ui:panelScale.angle}} (30° a 360°, abertura em baixo; a 360° o traço final duplicado é omitido) e ativa opcionalmente {{ui:panelScale.arc}} para ligar as extremidades interiores de todos os traços.
+- **{{ui:panelScale.type.linear}}:** dispõe traços horizontais ao longo de um curso vertical de {{ui:panelScale.length}} (predefinição 60 mm), com {{ui:panelScale.numbers}} à esquerda, à direita ou ocultos.
+- **Valores e traços:** define {{ui:panelScale.from}} e {{ui:panelScale.to}} (incluindo intervalos como 0 a 11 ou -20 a 3), {{ui:panelScale.steps}}, {{ui:panelScale.minor}}, {{ui:panelScale.tickLength}}, {{ui:panelScale.tickWidth}} e {{ui:panelScale.textSize}}. O espaçamento dos números é calculado a partir da altura do texto e traços ou números demasiado juntos são reduzidos automaticamente para evitar sobreposições.
+- **Recortes do painel:** {{ui:panelScale.addShaftHole}} (cilindro de 7 mm por predefinição) ou {{ui:panelScale.addSliderSlot}} (cápsula com o comprimento da escala, 2 mm de largura por predefinição) adiciona um furo normal alinhado à escala para agrupar com o painel frontal.
+
+É um corpo CAD exato com faces planas nos traços, arcos circulares verdadeiros e as curvas exatas do tipo de letra para exportação STEP e ferramentas de arestas.

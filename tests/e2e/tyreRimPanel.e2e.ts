@@ -126,6 +126,11 @@ describe("the panel of a tyre and a rim (Discussion #2875)", () => {
     expect((changed.row("wheelPreset") as { options: { value: string }[] }).options.at(-1)?.value).toBe("own");
     expect(changed.set("wheelPreset", "car")).toMatchObject({ tyreCrown: 8 });
     expect(changed.set("wheelPreset", "own")).toBeUndefined();
+    // At another scale or tyre size the wheel still is its preset's: the list said "Own settings" after the scale alone.
+    const scaled = { ...tyre, ...fresh.set("wheelScale", 24) } as WorkplaneShape;
+    expect(rows(scaled).row("wheelPreset")).toMatchObject({ value: "car" });
+    expect(rows({ ...scaled, ...rows(scaled).set("wheelDesignation", "195/65 R15") } as WorkplaneShape).row("wheelPreset")).toMatchObject({ value: "car" });
+    expect(rows({ ...scaled, tyreCrown: 40 } as WorkplaneShape).row("wheelPreset")).toMatchObject({ value: "own" });
   });
 
   it("works the sizes out from a tyre size and a scale, and says when it cannot read the size", () => {
@@ -148,6 +153,20 @@ describe("the panel of a tyre and a rim (Discussion #2875)", () => {
     expect((assumed.row("wheelDesignation") as { hint?: string }).hint).toContain("does not say how high the tyre is");
   });
 
+  it("offers only the scales a wheel can be built at", () => {
+    const scales = (shape: WorkplaneShape) => (rows(shape).row("wheelScaleChoice") as { options: { value: string }[] }).options.map((option) => option.value);
+    // A car's tyre at 1:160 would be under the smallest size that is built, and so not at that scale: it is not offered.
+    expect(scales(made("tyre"))).toContain("87");
+    expect(scales(made("tyre"))).not.toContain("160");
+    expect(scales(made("rim"))).not.toContain("160");
+    expect(scales(made("tyre", { wheelPreset: "truck" }))).toContain("160");
+    // The field for a scale of one's own ends there too, on the slider and typed.
+    const own = rows(made("tyre"));
+    expect(own.row("wheelScale")).toMatchObject({ max: 100, typedMax: 102.5 });
+    expect(own.set("wheelScale", 160)).toMatchObject({ wheelScale: 102.5, wheelWidth: 2 });
+    expect(rows(made("tyre", { wheelWidth: 10 })).row("wheelScale")).toMatchObject({ max: 50, typedMax: 50 });
+  });
+
   it("keeps typed numbers within their limits and says what it had to change", () => {
     const tyre = rows(made("tyre"));
     expect(tyre.set("tyreTreadCount", 9999)).toMatchObject({ tyreTreadCount: 240 });
@@ -164,6 +183,9 @@ describe("the panel of a tyre and a rim (Discussion #2875)", () => {
     expect(warned(made("tyre", { tyreRelief: 5 }), "tyreRelief")).toMatchObject({ showHint: true, hint: "The sidewall has too little room. Some of the rings, ribs or writing are left out." });
     expect(warned(made("tyre", { wheelScale: 87 }), "tyreRelief")).toMatchObject({ showHint: true });
     expect(warned(made("tyre"), "tyreRelief").showHint).toBeFalsy();
+    // A centre hole as wide as the hub is left out, and said at its row.
+    expect(warned(made("rim", { rimBore: 16 }), "rimBore")).toMatchObject({ showHint: true, hint: "The axle is too large for this hub. Make the hub wider." });
+    expect(warned(made("rim"), "rimBore").showHint).toBeFalsy();
     // Bolts that would stand between the spokes are left out, and said so.
     expect(warned(made("rim", { rimBoltCircle: 20 }), "rimBoltCircle")).toMatchObject({ showHint: true });
     expect(warned(made("rim", { rimSpokes: 36, rimSpokeWidth: 60 }), "rimSpokeWidth")).toMatchObject({ showHint: true });
@@ -200,6 +222,32 @@ describe("the panel of a tyre and a rim (Discussion #2875)", () => {
     expect(flat.el.querySelector('[data-testid="wheel-print-tip"]')!.textContent).toContain("prints without supports");
   });
 
+  it("opens the folded group a warning stands in, and offers no saved default", () => {
+    const groups = (panel: HTMLElement) => Object.fromEntries([...panel.querySelectorAll<HTMLElement>(".property-section")].map((group) => [group.querySelector(".property-section-header")!.textContent, !group.classList.contains("collapsed")]));
+    // Nothing wrong: every group is folded.
+    expect(groups(mount(made("tyre")).el)).toEqual({ "Fit of tyre and rim": false, "Cross-section": false, Tread: false, Sidewall: false });
+    act(() => root?.unmount());
+    container?.remove();
+    // A warning in a folded group was not seen: its group is open, the others stay folded.
+    expect(groups(mount(made("tyre", { tyreRelief: 5 })).el)).toEqual({ "Fit of tyre and rim": false, "Cross-section": false, Tread: false, Sidewall: true });
+    act(() => root?.unmount());
+    container?.remove();
+    expect(groups(mount(made("rim", { rimBoltCircle: 20 })).el)).toMatchObject({ "Bolts and ring": true, "Hub and axle": false });
+    act(() => root?.unmount());
+    container?.remove();
+    // A tyre and a rim start from their preset and have no saved default: the two buttons for one stood there dead.
+    const onShapeDefaultsChange = vi.fn();
+    expect(mount(made("tyre", { tyreTreadDepth: 1.5 }), { onShapeDefaultsChange }).el.querySelector(".property-defaults-actions")).toBeNull();
+    act(() => root?.unmount());
+    container?.remove();
+    expect(mount(made("rim"), { onShapeDefaultsChange }).el.querySelector(".property-defaults-actions")).toBeNull();
+    act(() => root?.unmount());
+    container?.remove();
+    // Another shape keeps them.
+    const box = makeShapeFromAsset(toolbarShapeAssets.find((entry) => entry.kind === "box")!, { x: 0, z: 0, elevation: 0 }) as WorkplaneShape;
+    expect(mount(box, { onShapeDefaultsChange }).el.querySelector(".property-defaults-actions")).not.toBeNull();
+  });
+
   it("has reset arrows that bring a setting back to its preset's value at the wheel's own size and scale", () => {
     const arrows = (shape: WorkplaneShape) => {
       act(() => root?.unmount());
@@ -216,9 +264,11 @@ describe("the panel of a tyre and a rim (Discussion #2875)", () => {
     // A wheel as its preset gives it has nothing to go back to, at any scale.
     for (const kind of ["tyre", "rim"] as const) for (const wheelScale of [8, 20, 87]) expect(arrows(made(kind, { wheelScale })).labels, `${kind} 1:${wheelScale}`).toEqual([]);
     // A detail set by hand goes back to the preset's value at this scale, not to that of 1:10.
+    // The preset's own row has no arrow: it is chosen from its list, and an arrow there would bring the scale back too.
     const deep = arrows(made("tyre", { wheelScale: 20, tyreTreadDepth: 1.5 }));
     expect(deep.labels).toEqual(["Tread depth"]);
     expect(deep.click(0)).toMatchObject({ tyreTreadDepth: 0.4 });
+    expect(arrows(made("tyre", { tyreTreadDepth: 1.5 })).labels).toEqual(["Tread depth"]);
     const hub = arrows(made("rim", { wheelScale: 20, rimHub: 9, rimSpokes: 7 }));
     expect(hub.labels).toEqual(["Spokes", "Hub diameter"]);
     expect(hub.click(0)).toMatchObject({ rimSpokes: 5 });

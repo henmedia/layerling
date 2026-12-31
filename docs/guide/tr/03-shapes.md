@@ -909,17 +909,6 @@ Düzenleyicide bir parkur kurmak için sonraki parçanın üst ucunu, bir öncek
 
 ![Misket yolları: yuvarlak oluklu düz bir parça, düz tabanlı bir parça, bir viraj ve bir spiral.](shot:marble-track)
 
-## Panel ölçeği
-
-{{ui:library.section.enclosure}} altındaki {{ui:shape.panelScale}}, elektronik kutuların ön panellerindeki döner düğmeler ve sürgüler için dereceli çizgiler ve dik rakamlar oluşturur. Gövde taban plakası olmadan yalnızca çizgiler, isteğe bağlı yay ve rakamlardan oluşur (varsayılan yükseklik 0,6 mm): ön panelde kabartmalı veya çok renkli baskı için dolu bırakın ya da oyuk açmak için {{ui:inspector.hole}} olarak değiştirin.
-
-- **{{ui:panelScale.type.dial}}:** çizgileri düğmenin etrafında dairesel bir yay üzerine yerleştirir. {{ui:panelScale.diameter}} (varsayılan 24 mm) ve {{ui:panelScale.angle}} (30° ile 360° arası, altta boşluk; 360° değerinde yinelenen son çizgi çıkarılır) ayarlarını yapın ve isterseniz tüm çizgilerin iç uçlarını birleştirmek için {{ui:panelScale.arc}} seçeneğini açın.
-- **{{ui:panelScale.type.linear}}:** {{ui:panelScale.length}} (varsayılan 60 mm) uzunluğunda dikey bir hat boyunca yatay çizgiler yerleştirir; {{ui:panelScale.numbers}} solda, sağda veya gizli olabilir.
-- **Değerler ve çizgiler:** {{ui:panelScale.from}} ve {{ui:panelScale.to}} (0–11 veya -20–3 gibi aralıklar dâhil), {{ui:panelScale.steps}}, {{ui:panelScale.minor}}, {{ui:panelScale.tickLength}}, {{ui:panelScale.tickWidth}} ve {{ui:panelScale.textSize}} değerlerini ayarlayın. Rakam aralığı yazı yüksekliğinden hesaplanır ve çok sık çizgiler ya da rakamlar çakışmayı önlemek için otomatik olarak seyreltilir.
-- **Panel kesimleri:** {{ui:panelScale.addShaftHole}} (varsayılan 7 mm silindir) veya {{ui:panelScale.addSliderSlot}} (ölçek uzunluğunda kapsül, varsayılan 2 mm genişlik), ön panelle gruplanmak üzere ölçeğe hizalı normal bir delik ekler.
-
-STEP dışa aktarımı ve kenar araçları için düzlemsel çizgi yüzlerine, gerçek dairesel yay yüzlerine ve yazı tipinin tam eğrilerine sahip kesin bir CAD gövdesidir.
-
 ## Lastikler ve jantlar
 
 {{ui:library.section.mechanics}} altındaki {{ui:shape.tyre}} ve {{ui:shape.rim}}, birbirine uyan iki şekildir; model arabalar, kamyonlar ve traktörler ile kendi küçük tekerlekleriniz için. İkisi de yatık durur: aks yukarı bakar, tekerleğin dış tarafı üsttedir.
@@ -936,3 +925,14 @@ STEP dışa aktarımı ve kenar araçları için düzlemsel çizgi yüzlerine, g
 **Baskı:** Lastiği yatık basın. {{ui:tyre.treadChamfer}}, her sırt bloğunun alt yüzüne 45° eğim verir; böylece sırt destek gerektirmez. İç yanak da düz kalır, lastik tablaya düz oturur. Reçine yazıcı için eğimi kapatın. Yuvarlak yanaklı bir lastik dar bir halkanın üzerinde durur ve alt yanağının altına destek ister. Jantın kenarları da 45° eğimlidir. Yüzü düz olan bir jant, ön yüzü aşağıda desteksiz basılır. Bir lastik veya jant destek gerektirdiğinde panel bunu ayarların altında belirtir.
 
 İkisi de STEP dışa aktarımı için tam CAD gövdesidir. 600'den fazla sırt bloğu veya 16'dan fazla harflik yazısı olan bir lastik ise ince bir ağ olarak oluşturulur. Tam gövde olan bir lastiğin STEP dosyası büyüktür, yaklaşık 10 ila 40 MB; çünkü her bloğun kendi yüzeyleri vardır.
+
+## Panel ölçeği
+
+{{ui:library.section.enclosure}} altındaki {{ui:shape.panelScale}}, elektronik kutuların ön panellerindeki döner düğmeler ve sürgüler için dereceli çizgiler ve dik rakamlar oluşturur. Gövde taban plakası olmadan yalnızca çizgiler, isteğe bağlı yay ve rakamlardan oluşur (varsayılan yükseklik 0,6 mm): ön panelde kabartmalı veya çok renkli baskı için dolu bırakın ya da oyuk açmak için {{ui:inspector.hole}} olarak değiştirin.
+
+- **{{ui:panelScale.type.dial}}:** çizgileri düğmenin etrafında dairesel bir yay üzerine yerleştirir. {{ui:panelScale.diameter}} (varsayılan 24 mm) ve {{ui:panelScale.angle}} (30° ile 360° arası, altta boşluk; 360° değerinde yinelenen son çizgi çıkarılır) ayarlarını yapın ve isterseniz tüm çizgilerin iç uçlarını birleştirmek için {{ui:panelScale.arc}} seçeneğini açın.
+- **{{ui:panelScale.type.linear}}:** {{ui:panelScale.length}} (varsayılan 60 mm) uzunluğunda dikey bir hat boyunca yatay çizgiler yerleştirir; {{ui:panelScale.numbers}} solda, sağda veya gizli olabilir.
+- **Değerler ve çizgiler:** {{ui:panelScale.from}} ve {{ui:panelScale.to}} (0–11 veya -20–3 gibi aralıklar dâhil), {{ui:panelScale.steps}}, {{ui:panelScale.minor}}, {{ui:panelScale.tickLength}}, {{ui:panelScale.tickWidth}} ve {{ui:panelScale.textSize}} değerlerini ayarlayın. Rakam aralığı yazı yüksekliğinden hesaplanır ve çok sık çizgiler ya da rakamlar çakışmayı önlemek için otomatik olarak seyreltilir.
+- **Panel kesimleri:** {{ui:panelScale.addShaftHole}} (varsayılan 7 mm silindir) veya {{ui:panelScale.addSliderSlot}} (ölçek uzunluğunda kapsül, varsayılan 2 mm genişlik), ön panelle gruplanmak üzere ölçeğe hizalı normal bir delik ekler.
+
+STEP dışa aktarımı ve kenar araçları için düzlemsel çizgi yüzlerine, gerçek dairesel yay yüzlerine ve yazı tipinin tam eğrilerine sahip kesin bir CAD gövdesidir.

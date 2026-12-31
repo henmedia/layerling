@@ -8,12 +8,16 @@ import {
   WHEEL_CHOICES,
   WHEEL_KEYS,
   WHEEL_LIMITS,
+  WHEEL_SIZE_KEYS,
   wheelChangeWithDetails,
+  wheelChangeWithSizes,
   wheelCompanionFields,
   wheelKeysOf,
+  wheelLargestScale,
   wheelPresetFields,
   wheelSettings,
   wheelSettingsOf,
+  wheelStartFields,
   type WheelFields,
   type WheelKey,
   type WheelKind,
@@ -110,7 +114,7 @@ export function wheelCompanion(shape: WorkplaneShape): Omit<WorkplaneShape, "id"
  * false, a text that is none, a number outside its limits and a designation that cannot be read are refused, where the
  * panel would not let them be typed either.
  */
-export function validateWheelMcpParams(kind: WheelKind, params: Record<string, unknown>): void {
+export function validateWheelMcpParams(kind: WheelKind, params: Record<string, unknown>, current?: WheelFields): void {
   const own = new Set<string>(wheelKeysOf(kind));
   for (const key of WHEEL_KEYS as readonly WheelKey[]) {
     const value = params[key];
@@ -130,6 +134,16 @@ export function validateWheelMcpParams(kind: WheelKind, params: Record<string, u
   if (typeof params.wheelDesignation === "string" && params.wheelDesignation.trim() && !parseTyreDesignation(params.wheelDesignation)) {
     throw new Error("wheelDesignation is no tyre size this reads: write it like 205/55 R16, 31x10.5 R15, 7.50-16 or 1300x530-533, or leave it empty and give the sizes in mm");
   }
+  // A scale at which the wheel would be smaller than can be built is refused: held at the smallest size it would no
+  // longer be at the scale it says. Sizes given in mm with the scale are taken as given.
+  if (typeof params.wheelScale === "number" && !WHEEL_SIZE_KEYS.some((key) => typeof params[key] === "number")) {
+    const named = Object.fromEntries(["wheelPreset", "wheelDesignation"].filter((key) => params[key] !== undefined && params[key] !== null).map((key) => [key, params[key]])) as WheelFields;
+    const before = current ? { ...current, ...wheelChangeWithSizes(current, named) } : wheelStartFields(kind, named);
+    const largest = wheelLargestScale(before);
+    if (params.wheelScale > largest + 1e-9) {
+      throw new Error(`wheelScale ${params.wheelScale} would make this ${kind} smaller than can be built (at least ${WHEEL_LIMITS.wheelDiameter.min} mm across, ${WHEEL_LIMITS.wheelWidth.min} mm wide, on a rim of ${WHEEL_LIMITS.wheelRim.min} mm): the largest scale for it is 1:${largest}. For a smaller wheel give the sizes in mm`);
+    }
+  }
 }
 
 const TYRE_NOTES: Record<TyreWarning, string> = {
@@ -140,13 +154,14 @@ const TYRE_NOTES: Record<TyreWarning, string> = {
   hollowOverhang: "the hollow has a ceiling that needs supports; they come out through the opening for the rim",
   tooManyBlocks: "the tread would have more than 1600 blocks and is left smooth: lower tyreTreadCount or tyreTreadRows",
   textShortened: "tyreTextSize is more than the sidewall has room for: the letters are smaller",
-  sidewallFull: "the sidewall has no room for all of its rings, ribs and writing: some are left out (lower tyreRelief, or the tyre is too small for them)",
+  sidewallFull: "the sidewall has no room for all of its rings, ribs and writing: some are left out (ask for fewer rings or smaller letters, or the tyre is too small for them)",
 };
 
 const RIM_NOTES: Record<RimWarning, string> = {
   spokesTooWide: "the spokes leave no window between them: the face is closed",
   boltsOutside: "the bolt circle does not lie on the hub or on a closed part of the face, or the bolts are too small to build: they are left out",
   axleTooLarge: "the axle's seat is wider than the hub has room for and is left out: raise rimHub or lower rimAxleSize",
+  boreTooLarge: "the centre hole is as wide as the hub or wider and is left out: raise rimHub or lower rimBore",
   needsSupports: "needs supports under its face; front down it prints without any only with rimDish 0, rimCone 0 and no bolt heads, cap or ring",
 };
 

@@ -908,17 +908,6 @@ To build a run in the editor, move the next piece's upper end against the lower 
 
 ![Marble tracks: a straight one with a round groove, one with a flat floor, a curve and a spiral.](shot:marble-track)
 
-## Panel scale
-
-{{ui:shape.panelScale}} under {{ui:library.section.enclosure}} builds graduated markings and upright numbers for rotary knobs and linear sliders on electronics front panels. The body consists only of the ticks, optional arc and numbers with no base plate (0.6 mm high by default): keep it solid to print raised or multi-colour on a front panel, or switch to {{ui:inspector.hole}} to recess or engrave it.
-
-- **{{ui:panelScale.type.dial}}:** places ticks on a circular arc around the knob. Set {{ui:panelScale.diameter}} (default 24 mm) and {{ui:panelScale.angle}} (30° to 360°, gap at the bottom; at 360° the duplicate end tick is omitted cleanly), and optionally switch on {{ui:panelScale.arc}} to connect the inner ends of all ticks.
-- **{{ui:panelScale.type.linear}}:** lays horizontal ticks along a vertical track of {{ui:panelScale.length}} (default 60 mm), with {{ui:panelScale.numbers}} on the left, on the right or hidden.
-- **Values and ticks:** set {{ui:panelScale.from}} and {{ui:panelScale.to}} (including ranges such as 0 to 11 or -20 to 3), {{ui:panelScale.steps}}, {{ui:panelScale.minor}}, {{ui:panelScale.tickLength}}, {{ui:panelScale.tickWidth}} and {{ui:panelScale.textSize}}. Number spacing is calculated from the text height and dense ticks or labels are thinned automatically so nothing overlaps.
-- **Panel cutouts:** {{ui:panelScale.addShaftHole}} (default 7 mm cylinder) or {{ui:panelScale.addSliderSlot}} (capsule matching the scale length, default 2 mm wide) adds an ordinary hole aligned to the scale that you group with the front panel.
-
-It is an exact CAD body with planar tick faces, true circular arc faces and the font's exact curves for STEP export and edge tools.
-
 ## Tyres and rims
 
 {{ui:shape.tyre}} and {{ui:shape.rim}} under {{ui:library.section.mechanics}} are two shapes that fit each other, for model cars, trucks and tractors and for small wheels of your own. Both lie flat, with the axle pointing up and the outer side of the wheel on top.
@@ -935,3 +924,14 @@ It is an exact CAD body with planar tick faces, true circular arc faces and the 
 **Printing:** print the tyre lying flat. {{ui:tyre.treadChamfer}} slopes the underside of every tread block at 45°, so the tread needs no supports, and the inner sidewall stays plain, so the tyre lies flat on the plate. Switch the slope off for a resin printer. A tyre with round sidewalls rests on a narrow ring and needs supports under its lower sidewall. The edges of the rim slope at 45° as well. A rim with a flat face prints front down without supports. Under the settings the panel says when a tyre or a rim needs supports.
 
 Both are exact CAD bodies for STEP export. A tyre with more than 600 tread blocks or more than 16 letters of writing is built as a fine mesh instead. The STEP file of an exact tyre is large, about 10 to 40 MB, because every block has faces of its own.
+
+## Panel scale
+
+{{ui:shape.panelScale}} under {{ui:library.section.enclosure}} builds graduated markings and upright numbers for rotary knobs and linear sliders on electronics front panels. The body consists only of the ticks, optional arc and numbers with no base plate (0.6 mm high by default): keep it solid to print raised or multi-colour on a front panel, or switch to {{ui:inspector.hole}} to recess or engrave it.
+
+- **{{ui:panelScale.type.dial}}:** places ticks on a circular arc around the knob. Set {{ui:panelScale.diameter}} (default 24 mm) and {{ui:panelScale.angle}} (30° to 360°, gap at the bottom; at 360° the duplicate end tick is omitted cleanly), and optionally switch on {{ui:panelScale.arc}} to connect the inner ends of all ticks.
+- **{{ui:panelScale.type.linear}}:** lays horizontal ticks along a vertical track of {{ui:panelScale.length}} (default 60 mm), with {{ui:panelScale.numbers}} on the left, on the right or hidden.
+- **Values and ticks:** set {{ui:panelScale.from}} and {{ui:panelScale.to}} (including ranges such as 0 to 11 or -20 to 3), {{ui:panelScale.steps}}, {{ui:panelScale.minor}}, {{ui:panelScale.tickLength}}, {{ui:panelScale.tickWidth}} and {{ui:panelScale.textSize}}. Number spacing is calculated from the text height and dense ticks or labels are thinned automatically so nothing overlaps.
+- **Panel cutouts:** {{ui:panelScale.addShaftHole}} (default 7 mm cylinder) or {{ui:panelScale.addSliderSlot}} (capsule matching the scale length, default 2 mm wide) adds an ordinary hole aligned to the scale that you group with the front panel.
+
+It is an exact CAD body with planar tick faces, true circular arc faces and the font's exact curves for STEP export and edge tools.

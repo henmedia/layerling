@@ -228,7 +228,7 @@ import { LATTICE_TOWER_CHOICES, LATTICE_TOWER_LIMITS, LATTICE_TOWER_THIN, lattic
 import { latticeTowerSettingsPatch } from "@/lib/latticeTowerEdit";
 import { DEFAULT_PANEL_SCALE_SHAFT_DIAMETER, DEFAULT_PANEL_SCALE_SLOT_WIDTH, PANEL_SCALE_LIMITS, PANEL_SCALE_SIGNED_KEYS, PANEL_SCALE_TYPES, normalizePanelScaleNumber, panelScaleDialShowsNumbers, panelScaleLinearNumberSide, type PanelScaleFields, type PanelScaleNumberKey, type PanelScaleNumbers, type PanelScaleType } from "@/lib/panelScale";
 import { panelScaleSettingsPatch } from "@/lib/panelScaleEdit";
-import { isWheelKind, normalizeWheelNumber, normalizeWheelText, parseTyreDesignation, RIM_AXLES, RIM_BOLT_STYLES, RIM_FLANGES, RIM_HOLE_SHAPES, RIM_STYLES, TYRE_TREADS, WHEEL_LIMITS, WHEEL_PRESETS, WHEEL_SCALE_CHOICES, WHEEL_SIZE_KEYS, WHEEL_TEXTS, wheelMatchesPreset, wheelPresetFields, wheelSettings, wheelSizesFromDesignation, type WheelFields, type WheelNumberKey, type WheelPreset, type WheelSwitchKey } from "@/lib/modelWheel";
+import { isWheelKind, normalizeWheelNumber, normalizeWheelText, parseTyreDesignation, RIM_AXLES, RIM_BOLT_STYLES, RIM_FLANGES, RIM_HOLE_SHAPES, RIM_STYLES, TYRE_TREADS, WHEEL_LIMITS, WHEEL_PRESETS, WHEEL_SCALE_CHOICES, WHEEL_TEXTS, wheelLargestScale, wheelMatchesPreset, wheelPresetFields, wheelPresetStart, wheelSettings, type WheelFields, type WheelNumberKey, type WheelPreset, type WheelSwitchKey } from "@/lib/modelWheel";
 import { wheelSettingsPatch } from "@/lib/modelWheelEdit";
 import { rimPlan, tyreMeshOnly, tyrePlan } from "@/lib/modelWheelPlan";
 import { panelScaleResolvedLayout } from "@/lib/panelScaleText";
@@ -1456,7 +1456,7 @@ type ColorPropertyConfig = {
  * A row that belongs to a folded group (Discussion #2509): consecutive rows with the same `section` are drawn under one
  * header that opens and closes them, so the basic settings of a body stand together and the rest is out of the way.
  */
-type ShapePropertySection = { section?: MessageKey };
+type ShapePropertySection = { section?: MessageKey; /** A warning that its folded group opens for, so it is seen. */ alert?: boolean };
 type ShapePropertyConfig = (RangePropertyConfig | TextPropertyConfig | SelectPropertyConfig | TogglePropertyConfig | ColorPropertyConfig) & ShapePropertySection;
 /**
  * `angle`: the measure typed is an angle that changes the body's form through one size (a wedge's slope, a teardrop's tip),
@@ -4386,7 +4386,7 @@ function getShapePropertiesWithAppLimits(
     const rim = kind === "rim" ? rimPlan(shape) : null;
     const warned = (name: string) => ((tyre ?? rim)?.warnings as readonly string[] | undefined)?.includes(name) ?? false;
     const set = (change: WheelFields) => onUpdate(wheelSettingsPatch(shape, change));
-    type RowOptions = { min?: number; hint?: string; warn?: boolean; section?: MessageKey };
+    type RowOptions = { min?: number; hint?: string; warn?: boolean; section?: MessageKey; typedMax?: number };
     const range = (key: WheelNumberKey, label: MessageKey, step: number, max: number, options: RowOptions = {}): ShapePropertyConfig => ({
       id: key,
       label: t(label),
@@ -4394,12 +4394,13 @@ function getShapePropertiesWithAppLimits(
       min: options.min ?? WHEEL_LIMITS[key].min,
       max,
       typedMin: WHEEL_LIMITS[key].min,
-      typedMax: WHEEL_LIMITS[key].max,
+      typedMax: options.typedMax ?? WHEEL_LIMITS[key].max,
       step,
       hint: options.hint,
       showHint: options.warn,
+      alert: options.warn,
       section: options.section,
-      onChange: (value) => set({ [key]: normalizeWheelNumber(key, value) }),
+      onChange: (value) => set({ [key]: normalizeWheelNumber(key, Math.min(value, options.typedMax ?? Infinity)) }),
     });
     const choice = (key: "tyreTread" | "rimStyle" | "rimFlange" | "rimHoleShape" | "rimAxle" | "rimBoltStyle", label: MessageKey, values: readonly string[], options: RowOptions = {}): ShapePropertyConfig => ({
       type: "select",
@@ -4409,6 +4410,7 @@ function getShapePropertiesWithAppLimits(
       options: values.map((value) => ({ value, label: t(`${label}.${value}` as MessageKey) })),
       hint: options.hint,
       showHint: options.warn,
+      alert: options.warn,
       section: options.section,
       onChange: (value) => set({ [key]: value }),
     });
@@ -4419,6 +4421,7 @@ function getShapePropertiesWithAppLimits(
       value: settings[key],
       hint: options.hint,
       showHint: options.warn,
+      alert: options.warn,
       section: options.section,
       onChange: (value) => set({ [key]: value }),
     });
@@ -4426,6 +4429,7 @@ function getShapePropertiesWithAppLimits(
     const real = parseTyreDesignation(settings.wheelDesignation);
     const unread = Boolean(settings.wheelDesignation.trim()) && !real;
     const listed = WHEEL_SCALE_CHOICES.includes(settings.wheelScale);
+    const largestScale = wheelLargestScale(settings);
     const shared: ShapePropertyConfig[] = [
       {
         type: "select",
@@ -4457,13 +4461,14 @@ function getShapePropertiesWithAppLimits(
         label: t("wheel.scale"),
         value: listed ? String(settings.wheelScale) : "own",
         options: [
-          ...WHEEL_SCALE_CHOICES.map((value) => ({ value: String(value), label: value === 1 ? t("wheel.scaleFull") : `1:${shownNumber(value)}` })),
+          // Only the scales the wheel can be built at: at a larger one it would be under the smallest size, and not at that scale.
+          ...WHEEL_SCALE_CHOICES.filter((value) => value <= largestScale).map((value) => ({ value: String(value), label: value === 1 ? t("wheel.scaleFull") : `1:${shownNumber(value)}` })),
           ...(listed ? [] : [{ value: "own", label: `1:${shownNumber(Math.round(settings.wheelScale * 100) / 100)}` }]),
         ],
         hint: t("wheel.scaleChoiceHint"),
         onChange: (value) => { if (value !== "own") set({ wheelScale: normalizeWheelNumber("wheelScale", Number(value)) }); },
       },
-      range("wheelScale", "wheel.scaleOwn", 1, 100, { hint: t("wheel.scaleHint") }),
+      range("wheelScale", "wheel.scaleOwn", 1, Math.min(100, largestScale), { hint: t("wheel.scaleHint"), typedMax: largestScale }),
     ];
     const fit: MessageKey = "wheel.sectionFit";
     if (kind === "tyre" && tyre) {
@@ -4548,7 +4553,7 @@ function getShapePropertiesWithAppLimits(
       range("rimHub", "rim.hub", 0.5, 60, { section: hub }),
       range("rimHubLength", "rim.hubLength", 0.5, 50, { section: hub, hint: t("rim.hubLengthHint") }),
       range("rimCap", "rim.cap", 0.5, 60, { section: hub, hint: t("rim.capHint") }),
-      range("rimBore", "rim.bore", 0.1, 30, { section: hub, hint: t("rim.boreHint") }),
+      range("rimBore", "rim.bore", 0.1, 30, { section: hub, hint: t(warned("boreTooLarge") ? "rim.axleTooLarge" : "rim.boreHint"), warn: warned("boreTooLarge") }),
       choice("rimAxle", "rim.axle", RIM_AXLES, { section: hub, hint: t("rim.axleHint") }),
       ...(axle
         ? [
@@ -12658,7 +12663,7 @@ export function ShapeInspector({
   const springForm = shape.kind === "spring" ? (shape.springForm === "flat" ? shape.springPattern === "spiral" ? "spiral" as const : "flat" as const : "coil" as const) : undefined;
   const pulleyGroove = shape.kind === "pulley" ? normalizePulleyGroove(shape.pulleyGroove) : undefined;
   const vasePurpose = shape.kind === "vase" && (shape.vase?.purpose === "topf" || shape.vase?.purpose === "lampe") ? shape.vase.purpose : undefined;
-  const wheelStartKey = isWheelKind(shape.kind) ? JSON.stringify(wheelResetStart(shape)) : "";
+  const wheelStartKey = isWheelKind(shape.kind) ? JSON.stringify(wheelPresetStart(shape)) : "";
   const wheelStart = useMemo((): WheelFields | undefined => (wheelStartKey ? JSON.parse(wheelStartKey) as WheelFields : undefined), [wheelStartKey]);
   const propertyDefaults = useMemo(() => shapePropertyDefaults(shape.kind, workspace, shape.kind === "gridfinity" ? normalizeGridfinityType(shape.gridfinityType) : undefined, printerPlay, tubeIsWasher, shape.vesaSpacing, eggParts, bar, skadisPart, springForm, pulleyGroove, vasePurpose, sheet, wheelStart), [shape.kind, workspace, shape.gridfinityType, printerPlay, tubeIsWasher, shape.vesaSpacing, eggParts, bar, skadisPart, springForm, pulleyGroove, vasePurpose, sheet, wheelStart]);
   const savedDefaults = workspace.shapeCustomizations[shape.kind];
@@ -13949,8 +13954,9 @@ export function ShapeInspector({
               </>
             ) : null}
             {/* The Roof (#1931) is a polygon underneath: its sizes saved as defaults would turn every new polygon into a triangle.
-                A Washer (#2556) is a tube underneath: its sizes would turn every new tube into a flat washer. */}
-            {onShapeDefaultsChange && propertyDefaults && !shape.polygonRoof && !shape.washer ? (
+                A Washer (#2556) is a tube underneath: its sizes would turn every new tube into a flat washer.
+                A tyre and a rim (Discussion #2875) start from their preset and have no saved default: their arrows go back to the preset. */}
+            {onShapeDefaultsChange && propertyDefaults && !isWheelKind(shape.kind) && !shape.polygonRoof && !shape.washer ? (
               <div className="property-defaults-actions">
                 <button type="button" disabled={frozen || sameDefaults} title={t("inspector.saveDefaultsHint")} onClick={() => onShapeDefaultsChange(shape.kind, defaultsToSave)}>
                   {t("inspector.saveDefaults")}
@@ -18952,16 +18958,6 @@ function withFitTestNotes(properties: ShapePropertyConfig[], kind: WorkplaneShap
  * different things in them. Null for a shape that is not made from the toolbar: a sketch,
  * a mesh, a group.
  */
-/**
- * What a tyre's or rim's arrows go back to: its preset at the size its designation and scale give. A wheel sized in
- * millimetres has no size to go back to: its details are held to what the preset gives at the size it has.
- */
-function wheelResetStart(shape: WorkplaneShape): WheelFields {
-  const settings = wheelSettings(shape);
-  const sizes = wheelSizesFromDesignation(settings.wheelDesignation, settings.wheelScale) ? {} : Object.fromEntries(WHEEL_SIZE_KEYS.map((key) => [key, settings[key]]));
-  return { wheelPreset: settings.wheelPreset, wheelDesignation: settings.wheelDesignation, wheelScale: settings.wheelScale, ...sizes };
-}
-
 function shapePropertyDefaults(kind: WorkplaneShape["kind"], workspace: WorkplaneWorkspaceSettings, gridfinityType?: GridfinityType, printerPlay: number | null = null, washer = false, vesaSpacing?: number, eggParts?: EggParts, bar?: WorkplaneShape, skadisPart?: SkadisPart, spring?: "coil" | "flat" | "spiral", pulleyGroove?: ReturnType<typeof normalizePulleyGroove>, vasePurpose?: "topf" | "lampe", sheet?: WorkplaneShape, wheel?: WheelFields) {
   const asset = washer && (kind === "tube" || kind === "ring") ? washerAsset : kind === "pulley" && pulleyGroove === "round" ? ropePulleyAsset : kind === "vase" && vasePurpose === "topf" ? planterAsset : kind === "vase" && vasePurpose === "lampe" ? lampshadeAsset : wheel ? toolbarShapeAssets.find((entry) => entry.kind === kind) ?? null : shapeDefaultsAsset(kind, vesaSpacing);
   if (!asset) return null;
@@ -19074,7 +19070,7 @@ function shapePropertyDefaults(kind: WorkplaneShape["kind"], workspace: Workplan
 // The motor shaft and bearing size preset fill in their own rows, which reset themselves (Discussions #2436, #2894), and so
 // does a drive's bit or key (#1052): its size stands right below it. The number of hooks (Discussion #3172) follows the width
 // unless it is typed, so a new part's number is no value to go back to; 0 is.
-const NO_RESET_PROPERTY_IDS = new Set(["color", "name", "boreShaft", "bearingPreset", "driveBit", "skadisHookCount"]);
+const NO_RESET_PROPERTY_IDS = new Set(["color", "name", "boreShaft", "bearingPreset", "wheelPreset", "driveBit", "skadisHookCount"]);
 
 /**
  * The rows of a Gridfinity bin put into groups (Discussion #2509): the basics (size, walls, floor, scoops) first, then the
@@ -19098,8 +19094,12 @@ function gridfinityBinSections(properties: ShapePropertyConfig[]): ShapeProperty
 }
 
 /** A folded group of rows under a header of its own; the rows stay in the page while it is closed, hidden by the style sheet. */
-function PropertySection({ title, children }: { title: string; children: ReactNode }) {
-  const [open, setOpen] = useState(false);
+function PropertySection({ title, alert = false, children }: { title: string; alert?: boolean; children: ReactNode }) {
+  const [open, setOpen] = useState(alert);
+  // A warning in a folded group would not be seen: the group opens when one comes up in it.
+  useEffect(() => {
+    if (alert) setOpen(true);
+  }, [alert]);
   return (
     <div className={`property-section${open ? "" : " collapsed"}`}>
       <button className="property-section-header" type="button" aria-expanded={open} onClick={() => setOpen((current) => !current)}>
@@ -19156,7 +19156,7 @@ function ShapePropertyRows({
       <>
         {groups.map(({ section, rows }, index) => {
           const inner = <ShapePropertyRows properties={rows} defaults={defaults} workspace={workspace} disabled={disabled} formulas={formulas} onFormula={onFormula} onInteractionActiveChange={onInteractionActiveChange} />;
-          return section ? <PropertySection key={section} title={t(section)}>{inner}</PropertySection> : <Fragment key={rows[0]?.id ?? index}>{inner}</Fragment>;
+          return section ? <PropertySection key={section} title={t(section)} alert={rows.some((row) => row.alert)}>{inner}</PropertySection> : <Fragment key={rows[0]?.id ?? index}>{inner}</Fragment>;
         })}
       </>
     );

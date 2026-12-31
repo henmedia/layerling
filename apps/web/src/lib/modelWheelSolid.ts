@@ -126,8 +126,9 @@ function placed(cad: OcctKernel, own: OwnShape, solid: ShapeHandle, lift: number
 function pointInside(cad: OcctKernel, own: OwnShape, piece: ShapeHandle): Corner | null {
   const middle = cad.getCenterOfMass(piece);
   if (cad.classifyPoint(piece, middle, 1e-7) === "in") return middle;
-  for (const vertex of cad.getSubShapes(piece, "vertex")) {
-    const corner = cad.vertexPosition(own(vertex));
+  // Every corner is taken into keeping first: leaving the loop early left the rest of them behind in the kernel.
+  for (const vertex of cad.getSubShapes(piece, "vertex").map(own)) {
+    const corner = cad.vertexPosition(vertex);
     for (const share of [0.3, 0.1]) {
       const point = { x: corner.x + share * (middle.x - corner.x), y: corner.y + share * (middle.y - corner.y), z: corner.z + share * (middle.z - corner.z) };
       if (cad.classifyPoint(piece, point, 1e-7) === "in") return point;
