@@ -856,7 +856,7 @@ function channelTee(settings: BentTubeSettings): { shape: TeeShape; place: (poin
   });
   const [run] = mergedStraightPieces(bentTubePathPieces(settings));
   const { frame } = run;
-  // The branch leaves on the side a first bend turns to. The lid is drawn turned over, as it is printed.
+  // The branch leaves on the side a first bend turns to when it is not rolled. The lid is drawn turned over, as it is printed.
   const place = ([s, u, z]: TeePoint): Vec3 => {
     const [a, b] = lid ? [u, size / 2 - z] : [-u, z - size / 2];
     return [0, 4, 8].map((row) => frame[row] * b + frame[row + 1] * s + frame[row + 2] * a + frame[row + 3]) as Vec3;
@@ -1675,4 +1675,22 @@ export function bentTubeParameterPatch(shape: Placement & BentTubeShapeFields, c
     z: shape.z + before[2] - after[2],
     ...elevation,
   };
+}
+
+/**
+ * The patch for a new width, height or wall from the panel. A T piece stays one: where its three ends need more room
+ * than the channel is long, the last segment grows by what is missing.
+ */
+export function bentTubeSectionPatch(
+  shape: Placement & BentTubeShapeFields,
+  changes: Pick<BentTubeShapeFields, "bentTubeSize" | "bentTubeProfileWidth" | "bentTubeWall">,
+): Partial<WorkplaneShape> {
+  if (channelBranchPlan(bentTubeSettings(shape)).end === null) return bentTubeParameterPatch(shape, changes);
+  const next = normalizedBentTubeFields({ ...normalizedBentTubeFields(shape), ...changes });
+  const { length, minLength } = channelBranchPlan(bentTubeSettings(next));
+  if (length >= minLength) return bentTubeParameterPatch(shape, changes);
+  const segments = next.bentTubeSegments;
+  const last = segments[segments.length - 1];
+  const grown = Math.ceil((last.length + minLength - length) * 100 - 1e-9) / 100;
+  return bentTubeParameterPatch(shape, { ...changes, bentTubeSegments: [...segments.slice(0, -1), { ...last, length: grown }] });
 }

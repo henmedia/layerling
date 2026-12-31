@@ -315,9 +315,10 @@ import {
   normalizedBentTubeFields,
   normalizeBentTubeProfileWidth,
   normalizeBentTubeSize,
+  bentTubeSettings,
   type BentTubeShapeFields,
 } from "@/lib/bentTubeGeometry";
-import { DEFAULT_CHANNEL_BRANCH_LENGTH } from "@/lib/uChannelDovetail";
+import { channelBranchPlan, DEFAULT_CHANNEL_BRANCH_LENGTH } from "@/lib/uChannelDovetail";
 import { DEFAULT_WASHER_SIZE, washerTubeFields } from "@/lib/washerSizes";
 import { getLanguage, t, translate, type MessageKey } from "@/lib/i18n";
 import type { Language } from "@/lib/languages";
@@ -723,7 +724,11 @@ export const channelTeeAsset: ToolbarShapeAsset = {
 function channelTeeStart(saved: ShapeCustomization): BentTubeShapeFields {
   const own = saved.bentTubeProfile === "uChannel" ? saved : {};
   const width = normalizeBentTubeProfileWidth(own.bentTubeProfileWidth, normalizeBentTubeSize(own.bentTubeSize));
-  const reach = Math.max(DEFAULT_CHANNEL_BRANCH_LENGTH, Math.ceil(width / 2 + 15));
+  // A thick wall takes wider roundings inside the corners, so more length too.
+  const { minBranchLength } = channelBranchPlan(bentTubeSettings({
+    bentTubeProfile: "uChannel", bentTubeSize: own.bentTubeSize, bentTubeProfileWidth: own.bentTubeProfileWidth, bentTubeWall: own.bentTubeWall, bentTubeQuality: saved.bentTubeQuality,
+  }));
+  const reach = Math.max(DEFAULT_CHANNEL_BRANCH_LENGTH, Math.ceil(width / 2 + 15), Math.ceil(minBranchLength));
   return {
     bentTubeProfile: "uChannel", bentTubeSize: own.bentTubeSize, bentTubeProfileWidth: own.bentTubeProfileWidth, bentTubeWall: own.bentTubeWall,
     bentTubeQuality: saved.bentTubeQuality, channelDovetailGap: own.channelDovetailGap,

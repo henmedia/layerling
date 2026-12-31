@@ -3,6 +3,7 @@ import {
   bentTubeCadSweepPieces,
   bentTubeNaturalDimensions,
   bentTubeParameterPatch,
+  bentTubeSectionPatch,
   bentTubeSelfIntersects,
   bentTubeSettings,
   buildBentTubeMesh,
@@ -10,11 +11,12 @@ import {
   uChannelFloor,
   type BentTubeShapeFields,
 } from "@/lib/bentTubeGeometry";
-import { uChannelLidFields } from "@/lib/bentTubeLid";
+import { newUChannelLid, uChannelLidFields, withUChannelLidsFollowing } from "@/lib/bentTubeLid";
 import { mcpShapeSummary } from "@/lib/editorMcpSummary";
 import { meshIsClosed } from "@/lib/meshSeams";
 import { channelTeeAsset, makeShapeFromAsset, parseDroppedShapeAsset, toolbarShapeAssets } from "@/lib/shapeCatalog";
 import { assertMcpChannelBranchResult, channelBranchPlan, channelDovetailPlan, validateChannelBranchMcpParams } from "@/lib/uChannelDovetail";
+import { specialFieldsForShape } from "@/components/workplane/WorkspaceSettingsModal";
 import type { WorkplaneShape } from "@/types/layerling";
 
 const straight = (length: number) => [{ length, bendAngle: 0, bendRadius: 15, roll: 0 }];
@@ -95,6 +97,42 @@ describe("U channel with a side branch, a T piece", () => {
     expect(uChannelLidFields(shape, 0.2)).toMatchObject({ channelBranch: "plain", channelBranchLength: 44, channelDovetail: undefined, channelDovetailGap: undefined });
   });
 
+  it("lets go of a lid whose edges were worked on when the branch changes", () => {
+    const plain = makeShapeFromAsset(channelTeeAsset);
+    const worked = (of: WorkplaneShape) => ({ ...newUChannelLid(of, 0.2), kind: "mesh", edgeTreatments: [{}] }) as unknown as WorkplaneShape;
+    const without = { ...plain, channelBranch: undefined, channelBranchLength: undefined } as WorkplaneShape;
+    const linked = (from: WorkplaneShape, to: Partial<WorkplaneShape>) => {
+      const before = [from, worked(from)];
+      return withUChannelLidsFollowing(before, [{ ...from, ...to }, before[1]])[1].bentTubeLid?.of;
+    };
+    expect(linked(plain, { channelBranch: undefined, channelBranchLength: undefined })).toBeUndefined();
+    expect(linked(plain, { channelBranchLength: 45 })).toBeUndefined();
+    expect(linked(without, { channelBranch: "tail", channelBranchLength: 30 })).toBeUndefined();
+    // Another end of the branch leaves the lid as it is.
+    expect(linked(plain, { channelBranch: "plain" })).toBe(plain.id);
+  });
+
+  it("stays a T piece when made wider, higher or thicker in the panel", () => {
+    const shape = { ...makeShapeFromAsset(channelTeeAsset), x: 0, z: 0 } as WorkplaneShape;
+    const end = (patch: Partial<WorkplaneShape>) => channelBranchPlan(bentTubeSettings({ ...shape, ...patch }));
+    expect(bentTubeSectionPatch(shape, { bentTubeProfileWidth: 40 }).bentTubeSegments![0].length).toBe(60);
+    const wide = bentTubeSectionPatch(shape, { bentTubeProfileWidth: 45 });
+    expect(wide.bentTubeSegments![0].length).toBe(65);
+    expect(end(wide).end).toBe("tail");
+    expect(end(bentTubeSectionPatch({ ...shape, ...wide } as WorkplaneShape, { bentTubeSize: 40, bentTubeWall: 9 })).end).toBe("tail");
+    // Without a branch the length is the user's own.
+    const plain = { ...shape, channelBranch: undefined, channelBranchLength: undefined } as WorkplaneShape;
+    expect(bentTubeSectionPatch(plain, { bentTubeProfileWidth: 80 }).bentTubeSegments![0].length).toBe(60);
+  });
+
+  it("starts as a T piece with a thick wall too", () => {
+    for (const [bentTubeSize, bentTubeProfileWidth, bentTubeWall] of [[20, 60, 9], [20, 60, 10], [30, 60, 12], [40, 100, 15]]) {
+      const own = makeShapeFromAsset(channelTeeAsset, undefined, { bentTubeProfile: "uChannel", bentTubeSize, bentTubeProfileWidth, bentTubeWall });
+      expect(own.bentTubeWall).toBe(bentTubeWall);
+      expect(channelBranchPlan(bentTubeSettings(own)).end).toBe("tail");
+    }
+  });
+
   it("has an entry of its own that starts joined, in the size saved for one's channels", () => {
     expect(makeShapeFromAsset(channelTeeAsset)).toMatchObject({ kind: "bentTube", name: "Channel T piece", bentTubeProfile: "uChannel", channelDovetail: "both", channelBranch: "tail", channelBranchLength: 30, width: 70, height: 10 });
     expect(parseDroppedShapeAsset(JSON.stringify(channelTeeAsset))).toMatchObject({ id: "channelTee", kind: "bentTube" });
@@ -105,6 +143,17 @@ describe("U channel with a side branch, a T piece", () => {
     expect(makeShapeFromAsset(channelTeeAsset, undefined, { bentTubeProfile: "round", bentTubeSize: 40 })).toMatchObject({ bentTubeSize: 10, channelBranch: "tail" });
     const plain = makeShapeFromAsset(toolbarShapeAssets.find((asset) => asset.kind === "bentTube")!, undefined, { bentTubeProfile: "uChannel", channelBranch: "tail" });
     expect(plain.channelBranch).toBeUndefined();
+  });
+
+  it("shows a saved branch among the shape defaults", () => {
+    const keys = (saved: BentTubeShapeFields) => specialFieldsForShape("bentTube", { width: 70, depth: 50, height: 10 }, saved).map((field) => field.key);
+    expect(keys({ bentTubeProfile: "uChannel", channelBranch: "socket" })).toEqual(expect.arrayContaining(["channelBranch", "channelBranchLength", "channelDovetailGap"]));
+    // A plain channel's dovetail and its gap too; a round tube has none of them.
+    expect(keys({ bentTubeProfile: "uChannel", channelDovetail: "both" })).toEqual(expect.arrayContaining(["channelDovetail", "channelDovetailGap"]));
+    expect(keys({ bentTubeProfile: "uChannel" })).toContain("channelDovetail");
+    expect(keys({ bentTubeProfile: "uChannel" })).not.toContain("channelDovetailGap");
+    expect(keys({})).not.toContain("channelDovetail");
+    expect(keys({ bentTubeProfile: "uChannel" })).not.toContain("channelBranch");
   });
 
   it("is told and checked over MCP as built", () => {
@@ -120,6 +169,10 @@ describe("U channel with a side branch, a T piece", () => {
     expect(check({ channelBranch: "tail", bentTubeSegments: straight(30) }, { channelBranch: "tail" })).toThrow(/40 mm long/);
     expect(check({ channelBranch: "tail", bentTubeSegments: straight(30) }, { bentTubeSegments: [] }, { channelBranch: "tail" })).toThrow(/straight channel/);
     expect(check({ channelBranch: "tail", bentTubeProfileWidth: 12 }, { channelBranch: "tail" })).toThrow(/14.4/);
+    // A joint the branch had is refused too, not turned into a plain end in silence; asked for plain it goes through.
+    expect(check({ channelBranch: "tail", bentTubeProfileWidth: 12 }, { bentTubeProfileWidth: 12 }, { channelBranch: "tail" })).toThrow(/"tail" needs a channel at least 14.4/);
+    expect(check({ channelBranch: "plain", bentTubeProfileWidth: 12 }, { bentTubeProfileWidth: 12, channelBranch: "plain" }, { channelBranch: "tail" })).not.toThrow();
+    expect(check({ channelBranch: "tail", bentTubeLid: { of: "c", play: 0.2 } }, { channelBranch: "tail" })).toThrow(/its lid has plain ends/);
     expect(check({ channelBranch: "plain", channelBranchLength: 12 }, { channelBranch: "plain", channelBranchLength: 12 })).toThrow(/at least 20 mm/);
     expect(check({}, { channelBranchLength: 30 })).toThrow(/needs a channelBranch/);
   });

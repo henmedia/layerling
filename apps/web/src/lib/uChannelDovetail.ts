@@ -442,9 +442,13 @@ export function assertMcpChannelBranchResult(prev: ChannelBranchPlan | null, set
     if (!next.eligible) throw new Error("channelBranch needs a bentTube with bentTubeProfile uChannel");
     throw new Error(`channelBranch needs a straight channel (every bendAngle 0) at least ${next.minLength} mm long at this width; change bentTubeSegments or set channelBranch to "none"`);
   }
-  if (asked && asked !== "plain" && next.end === "plain" && settings.lidPlay === null) {
+  if (asked && asked !== "plain" && settings.lidPlay !== null) {
+    throw new Error(`channelBranch "${asked}" is for the channel: its lid has plain ends`);
+  }
+  const joint = asked ?? (kept ? prev?.end : null);
+  if (joint && joint !== "plain" && next.end === "plain" && settings.lidPlay === null) {
     const { minWidth, minHeight } = channelJointRoom(settings);
-    throw new Error(`channelBranch "${asked}" needs a channel at least ${ceil2(minWidth)} mm wide (bentTubeProfileWidth) and ${ceil2(minHeight)} mm high (bentTubeSize) at this wall; make it larger or use "plain"`);
+    throw new Error(`channelBranch "${joint}" needs a channel at least ${ceil2(minWidth)} mm wide (bentTubeProfileWidth) and ${ceil2(minHeight)} mm high (bentTubeSize) at this wall; make it larger or use "plain"`);
   }
   if (params.channelBranchLength !== undefined) {
     if (!next.end) throw new Error("channelBranchLength needs a channelBranch");

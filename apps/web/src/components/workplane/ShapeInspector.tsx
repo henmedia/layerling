@@ -335,6 +335,7 @@ import {
   MIN_BENT_TUBE_SIZE,
   bentTubeNaturalDimensions,
   bentTubeParameterPatch,
+  bentTubeSectionPatch,
   bentTubeProfileRadii,
   bentTubeSelfIntersects,
   bentTubeSettings,
@@ -6616,6 +6617,7 @@ function getShapePropertiesWithAppLimits(
     const rectangle = fields.bentTubeProfile === "rectangle" || uChannel;
     const wallLimits = bentTubeWallLimits(fields.bentTubeProfile, fields.bentTubeInnerProfile, fields.bentTubeSize, fields.bentTubeQuality, rectangle ? fields.bentTubeProfileWidth : undefined);
     const update = (changes: Partial<WorkplaneShape>) => onUpdate(bentTubeParameterPatch(shape, changes));
+    const updateSection = (changes: Parameters<typeof bentTubeSectionPatch>[1]) => onUpdate(bentTubeSectionPatch(shape, changes));
     const profileOptions = BENT_TUBE_PROFILE_OPTIONS.map((option) => ({ value: option.value, label: t(option.label) }));
     const round = fields.bentTubeProfile === "round";
     const properties: ShapePropertyConfig[] = [
@@ -6658,7 +6660,7 @@ function getShapePropertiesWithAppLimits(
         // What is left inside, from the outer size and the wall, shown all the time and changing with the size, the width
         // and the wall (Discussion #2929).
         note: bentTubeInnerSizeText(shape, fields, lenText),
-        onChange: (value) => update({ bentTubeSize: value }),
+        onChange: (value) => updateSection({ bentTubeSize: value }),
       },
       ...(rectangle ? [{
         id: "bentTubeProfileWidth",
@@ -6667,7 +6669,7 @@ function getShapePropertiesWithAppLimits(
         min: MIN_BENT_TUBE_SIZE,
         max: 100,
         step: 0.5,
-        onChange: (value: number) => update({ bentTubeProfileWidth: value }),
+        onChange: (value: number) => updateSection({ bentTubeProfileWidth: value }),
       }] : []),
     ];
     // The U channel is its own opening: no inner profile to choose (it would change nothing).
@@ -6681,7 +6683,7 @@ function getShapePropertiesWithAppLimits(
         min: wallLimits.min,
         max: wallLimits.max,
         step: 0.1,
-        onChange: (value) => update({ bentTubeWall: value }),
+        onChange: (value) => updateSection({ bentTubeWall: value }),
       });
       properties.push({
         type: "toggle" as const,
@@ -19275,6 +19277,8 @@ function BentTubeSegmentsCard({
   );
   const tailBendLocked = (dovetail.mode === "end" || dovetail.mode === "both") && index === segments.length - 1;
   const endBendLocked = bellPlan.active && (bellPlan.effectiveBellEnd === "end" || bellPlan.effectiveBellEnd === "both") && index === segments.length - 1;
+  // A T piece has no bend, so a radius or a roll would change nothing.
+  const unbent = branch.end ? { disabled: true, hint: t("channelBranch.bendLockedHint") } : {};
   const lenTextSeg = (mm: number) => formatLengthWithUnit(mm, { ...workspace, accuracy: Math.max(workspace.accuracy, 2) as MeasurementAccuracy });
   const properties: ShapePropertyConfig[] = [
     {
@@ -19318,6 +19322,7 @@ function BentTubeSegmentsCard({
       min: minRadius,
       max: Math.max(100, minRadius + 50),
       step: 0.5,
+      ...unbent,
       onChange: (value) => changeSegment({ bendRadius: value }),
     },
     {
@@ -19328,6 +19333,7 @@ function BentTubeSegmentsCard({
       min: -MAX_BENT_TUBE_ROLL,
       max: MAX_BENT_TUBE_ROLL,
       step: 1,
+      ...unbent,
       onChange: (value) => changeSegment({ roll: value }),
     },
   ];
