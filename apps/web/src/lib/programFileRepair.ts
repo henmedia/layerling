@@ -24,6 +24,21 @@ export function damagedProgramFile(message: string, origin: string): string | nu
   }
 }
 
+/**
+ * The address this page or worker came from, null outside a browser. Asked of `location`, which a worker has as well: the
+ * production build takes `typeof window` for "object" in a worker too, and reading the window there threw "window is not
+ * defined" in place of asking for the file once more.
+ */
+function ownOrigin(): string | null {
+  return typeof location === "undefined" ? null : location.origin;
+}
+
+/** The path of the damaged file an error names, when it is one of this address. */
+function damagedFileHere(error: unknown): string | null {
+  const origin = ownOrigin();
+  return origin === null ? null : damagedProgramFile(String(error), origin);
+}
+
 /** Repairs under way, by path: two at once would each take the file out of the store the other one is filling. */
 const underWay = new Map<string, Promise<boolean>>();
 
@@ -32,7 +47,7 @@ const underWay = new Map<string, Promise<boolean>>();
  * file at a time over all tabs as well: another one could put the damaged copy back over the good one of the first.
  */
 export function repairProgramFile(error: unknown): Promise<boolean> {
-  const path = typeof window === "undefined" ? null : damagedProgramFile(String(error), window.location.origin);
+  const path = damagedFileHere(error);
   if (!path) return Promise.resolve(false);
   const running = underWay.get(path);
   if (running) return running;
@@ -61,7 +76,7 @@ async function replaceFileAlone(path: string): Promise<boolean> {
 async function replaceFile(path: string): Promise<boolean> {
   const taken: Array<{ store: Cache; copy: Response }> = [];
   try {
-    if ("caches" in window) {
+    if (typeof caches !== "undefined") {
       for (const name of await caches.keys()) {
         if (!name.startsWith("layerling-")) continue;
         const store = await caches.open(name);
@@ -104,7 +119,7 @@ export async function loadFileRepairing<T>(load: () => Promise<T>): Promise<T> {
     try {
       return await load();
     } catch (error) {
-      const path = typeof window === "undefined" ? null : damagedProgramFile(String(error), window.location.origin);
+      const path = damagedFileHere(error);
       if (path && !replaced.has(path)) {
         replaced.add(path);
         if (await repairProgramFile(error)) continue;
