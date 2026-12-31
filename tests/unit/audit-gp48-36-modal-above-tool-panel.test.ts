@@ -23,4 +23,8 @@ describe("Audit gp48-36: modal dialogs stack above floating tool panels", () => 
     expect(modalZ).toBeLessThan(colorPopoverZ);
     expect(ancestorZ).toBeLessThan(colorPopoverZ);
   });
+
+  it("keeps what the program reports readable in front of an open dialog", () => {
+    expect(zIndexOf("body:has(.workspace-modal) .editor-status")).toBeGreaterThan(zIndexOf(".workspace-modal"));
+  });
 });

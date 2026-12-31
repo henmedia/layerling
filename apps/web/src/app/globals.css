@@ -15853,6 +15853,11 @@ html[data-theme="dark"] .snap-menu .snap-menu-title .snap-units button[aria-pres
   z-index: 55;
 }
 
+/* What the program reports (50) stays readable in front of the dialog, as it was before. */
+body:has(.workspace-modal) .editor-status {
+  z-index: 56;
+}
+
 .workspace-modal {
   position: absolute;
   inset: 0;
