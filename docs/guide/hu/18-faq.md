@@ -594,6 +594,12 @@ Rajzolj meg minden keresztmetszetet (bordát) külön vázlatként vagy importá
 
 Bővebben: [{{ui:editor.tool.loftSketches}}](chapter:solids-and-holes#metszet)
 
+### Hogyan készítek egy képből kirakót?
+
+Tedd a képet mintaképként egy lapos lemez fölé, és kattints a kártyáján erre: {{ui:referenceImage.paint}}. Ezután jelöld ki a lemezt, és kattints erre: {{ui:editor.tool.jigsaw}}. A színek a darabokon maradnak; több színhez 3MF-be exportálj.
+
+Bővebben: [{{ui:editor.tool.jigsaw}}](chapter:solids-and-holes#kirako)
+
 ### Ki tudom nyomtatni az alakzattárat?
 
 Igen. A(z) [Minden alakzat egy pillantással](chapter:shapes#minden-alakzat-egy-pillantassal) szakasz minden alakzatot felsorol a saját szakaszában, képpel és névvel. A felette lévő gomb önállóan kinyomtatja az áttekintést vagy PDF-be menti, minden alakzat alatt egy vonallal a saját jegyzeteid számára.
@@ -644,7 +650,7 @@ Bővebben: [Kettévágás](chapter:solids-and-holes#kettevagas)
 
 ### Nem illenek egymásba az alkatrészeim. Mekkora hézag kell nekik?
 
-Általában 0,2–0,4 mm, a nyomtatótól függően. Az illesztési próba megméri: nyomtasd ki a hét lyukas kis lapot, keresd meg a legszűkebb lyukat, amelyben a csap még forog, és ezt az értéket add meg a nyomtatód hézagaként. Az új fedelek, fecskefarkak és menetek ezután ebből indulnak ki.
+Általában 0,2–0,4 mm, a nyomtatótól függően. Az illesztési próba megméri: nyomtasd ki a hét lyukas kis lapot, keresd meg a legszűkebb lyukat, amelyben a csap még forog, és ezt az értéket add meg a nyomtatód hézagaként. Az új fedelek, fecskefarkak és menetek ezután ebből indulnak ki. Ha az alkatrészek a tervedben már egymásban vannak, kattints a párra a {{ui:editor.tool.clearance}} listájában, majd erre: {{ui:fitPiece.make}}. Csak az a hely készül el két kis darabként, amelynek illeszkednie kell; ezeket nyomtasd ki először.
 
 Bővebben: [A nyomtatód hézaga: az illesztési próba](chapter:printing#a-nyomtatod-hezaga-az-illesztesi-proba)
 

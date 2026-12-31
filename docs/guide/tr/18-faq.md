@@ -594,6 +594,12 @@ Her kesiti (posta) ayrı bir eskiz olarak çizin veya her biri tek bir dış hat
 
 Daha fazla bilgi: [{{ui:editor.tool.loftSketches}}](chapter:solids-and-holes#kesisim)
 
+### Bir resmi nasıl yapboza dönüştürürüm?
+
+Resmi referans görseli olarak düz bir plakanın üzerine yerleştirin ve kartında {{ui:referenceImage.paint}} düğmesine tıklayın. Ardından plakayı seçip {{ui:editor.tool.jigsaw}} aracına tıklayın. Renkler parçaların üzerinde kalır; birden çok renk için 3MF olarak dışa aktarın.
+
+Daha fazla bilgi: [{{ui:editor.tool.jigsaw}}](chapter:solids-and-holes#yapboz)
+
 ### Şekil kütüphanesini yazdırabilir miyim?
 
 Evet. [Tüm şekillere bir bakış](chapter:shapes#tuem-sekillere-bir-bak-s) bölümü kütüphanedeki tüm şekilleri bölümlerine göre resmi ve adıyla listeler. Üstündeki düğme bu sayfayı tek başına yazdırır veya PDF olarak kaydeder; çıktıda her şeklin altında kendi notlarınız için bir çizgi yer alır.
@@ -644,7 +650,7 @@ Daha fazla bilgi: [Bölme](chapter:solids-and-holes#boelme)
 
 ### Parçalarım birbirine geçmiyor. Ne kadar boşluk payına ihtiyaçları var?
 
-Yazıcıya bağlı olarak genellikle 0,2 ila 0,4 mm. Uyum testi bunu ölçer: yedi delikli küçük plakayı yazdırın, pimin hâlâ içinde dönebildiği en sıkı deliği bulun ve bu değeri yazıcınızın boşluk payı olarak girin. Yeni kapaklar, kırlangıç kuyruğu geçmeler ve vidalı dişler bu değerden başlar.
+Yazıcıya bağlı olarak genellikle 0,2 ila 0,4 mm. Uyum testi bunu ölçer: yedi delikli küçük plakayı yazdırın, pimin hâlâ içinde dönebildiği en sıkı deliği bulun ve bu değeri yazıcınızın boşluk payı olarak girin. Yeni kapaklar, kırlangıç kuyruğu geçmeler ve vidalı dişler bu değerden başlar. Parçalar tasarımınızda zaten iç içeyse {{ui:editor.tool.clearance}} listesinde çifti seçip {{ui:fitPiece.make}} düğmesine tıklayın: yalnızca uyması gereken yer, önce yazdıracağınız iki küçük parça olarak çıkar.
 
 Daha fazla bilgi: [Yazıcınızın boşluk payı: uyum testi](chapter:printing#your-printer-s-play-the-fit-test)
 

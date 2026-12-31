@@ -594,6 +594,12 @@ Desenează fiecare secțiune transversală (coastă) ca schiță separată sau i
 
 Mai mult: [{{ui:editor.tool.loftSketches}}](chapter:solids-and-holes#intersectia)
 
+### Cum fac un puzzle dintr-o imagine?
+
+Pune imaginea ca imagine de referință peste o placă plată și fă clic pe {{ui:referenceImage.paint}} pe cardul ei. Apoi selectează placa și fă clic pe {{ui:editor.tool.jigsaw}}. Culorile rămân pe piese; pentru mai multe culori exportă ca 3MF.
+
+Mai mult: [{{ui:editor.tool.jigsaw}}](chapter:solids-and-holes#puzzle)
+
 ### Pot tipări biblioteca de forme?
 
 Da. Secțiunea [Toate formele dintr-o privire](chapter:shapes#toate-formele-dintr-o-privire) enumeră toate formele din bibliotecă, pe secțiuni, cu imaginea și numele lor. Butonul de deasupra tipărește fișa separat sau o salvează ca PDF, cu o linie sub fiecare formă pentru propriile notițe.
@@ -644,7 +650,7 @@ Mai mult: [Divizare](chapter:solids-and-holes#divizare)
 
 ### Piesele mele nu se potrivesc una în alta. Cât joc au nevoie?
 
-De obicei 0,2 până la 0,4 mm, în funcție de imprimantă. Testul de potrivire îl măsoară: printează placa mică cu șapte găuri, găsește cea mai strâmtă gaură în care știftul încă se rotește și introdu această valoare ca joc al imprimantei tale. Capacele, cozile de rândunică și filetele noi pornesc apoi de la ea.
+De obicei 0,2 până la 0,4 mm, în funcție de imprimantă. Testul de potrivire îl măsoară: printează placa mică cu șapte găuri, găsește cea mai strâmtă gaură în care știftul încă se rotește și introdu această valoare ca joc al imprimantei tale. Capacele, cozile de rândunică și filetele noi pornesc apoi de la ea. Dacă piesele stau deja una în alta în proiectul tău, alege perechea din lista {{ui:editor.tool.clearance}} și fă clic pe {{ui:fitPiece.make}}: se decupează doar locul care trebuie să se potrivească, ca două piese mici de printat mai întâi.
 
 Mai mult: [Jocul imprimantei tale: testul de potrivire](chapter:printing#your-printer-s-play-the-fit-test)
 

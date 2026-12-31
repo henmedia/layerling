@@ -594,6 +594,12 @@ Lukis setiap keratan rentas sebagai lakarannya sendiri atau import sebagai SVG, 
 
 Lagi: [{{ui:editor.tool.loftSketches}}](chapter:solids-and-holes#persilangan)
 
+### Bagaimana saya menukar gambar menjadi puzzle?
+
+Letakkan gambar sebagai gambar rujukan di atas plat rata dan klik {{ui:referenceImage.paint}} pada kadnya. Kemudian pilih plat itu dan klik {{ui:editor.tool.jigsaw}}. Warna kekal pada kepingan; untuk beberapa warna, eksport sebagai 3MF.
+
+Lagi: [{{ui:editor.tool.jigsaw}}](chapter:solids-and-holes#puzzle)
+
 ### Bolehkah saya mencetak pustaka bentuk?
 
 Ya. Bahagian [Semua bentuk sepintas lalu](chapter:shapes#semua-bentuk-sepintas-lalu) menyenaraikan setiap bentuk dalam pustaka mengikut bahagiannya dengan gambar dan nama. Butang di atasnya mencetak helaian ini secara berasingan atau menyimpannya sebagai PDF, dengan garisan di bawah setiap bentuk untuk nota anda sendiri.
@@ -644,7 +650,7 @@ Lagi: [Pembelahan](chapter:solids-and-holes#pembelahan)
 
 ### Bahagian saya tidak muat antara satu sama lain. Berapakah kelegaan yang diperlukan?
 
-Biasanya 0.2 hingga 0.4 mm, bergantung pada pencetak. Ujian padanan mengukurnya: cetak plat kecil dengan tujuh lubang, cari lubang paling ketat yang masih membolehkan pin berpusing di dalamnya, dan masukkan nilai itu sebagai kelonggaran pencetak anda. Penutup, sambungan dovetail dan ulir baharu kemudian akan bermula daripadanya.
+Biasanya 0.2 hingga 0.4 mm, bergantung pada pencetak. Ujian padanan mengukurnya: cetak plat kecil dengan tujuh lubang, cari lubang paling ketat yang masih membolehkan pin berpusing di dalamnya, dan masukkan nilai itu sebagai kelonggaran pencetak anda. Penutup, sambungan dovetail dan ulir baharu kemudian akan bermula daripadanya. Jika bahagian itu sudah masuk ke dalam satu sama lain dalam reka bentuk anda, pilih pasangan itu dalam senarai {{ui:editor.tool.clearance}} dan klik {{ui:fitPiece.make}}: hanya tempat yang perlu padan dipotong keluar sebagai dua kepingan kecil untuk dicetak dahulu.
 
 Lagi: [Kelonggaran pencetak anda: ujian padanan](chapter:printing#your-printer-s-play-the-fit-test)
 

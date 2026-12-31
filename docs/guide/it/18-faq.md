@@ -594,6 +594,12 @@ Disegna ogni sezione (ordinata) come schizzo a sé oppure importala come SVG, ci
 
 Per saperne di più: [{{ui:editor.tool.loftSketches}}](chapter:solids-and-holes#intersezione)
 
+### Come trasformo un'immagine in un puzzle?
+
+Metti l'immagine come immagine di riferimento sopra una piastra piatta e fai clic su {{ui:referenceImage.paint}} nella sua scheda. Poi seleziona la piastra e fai clic su {{ui:editor.tool.jigsaw}}. I colori restano sui pezzi; per più colori esporta in 3MF.
+
+Per saperne di più: [{{ui:editor.tool.jigsaw}}](chapter:solids-and-holes#puzzle)
+
 ### Posso stampare la libreria di forme?
 
 Sì. La sezione [Tutte le forme a colpo d’occhio](chapter:shapes#tutte-le-forme-a-colpo-d-occhio) elenca tutte le forme della libreria nelle loro sezioni con immagine e nome. Il pulsante sopra stampa la scheda da sola o la salva come PDF, con una riga sotto ogni forma per i tuoi appunti.
@@ -644,7 +650,7 @@ Per saperne di più: [Dividere](chapter:solids-and-holes#dividere)
 
 ### Le mie parti non si incastrano. Quanto gioco serve?
 
-Di solito da 0,2 a 0,4 mm, a seconda della stampante. La prova di accoppiamento lo misura: stampa la piccola piastra con sette fori, trova il foro più stretto in cui il perno gira ancora e inserisci quel valore come gioco della tua stampante. I nuovi coperchi, le code di rondine e le filettature partono poi da quel valore.
+Di solito da 0,2 a 0,4 mm, a seconda della stampante. La prova di accoppiamento lo misura: stampa la piccola piastra con sette fori, trova il foro più stretto in cui il perno gira ancora e inserisci quel valore come gioco della tua stampante. I nuovi coperchi, le code di rondine e le filettature partono poi da quel valore. Se nel progetto le parti sono già una dentro l'altra, scegli la coppia nell'elenco di {{ui:editor.tool.clearance}} e fai clic su {{ui:fitPiece.make}}: viene ritagliato solo il punto che deve combaciare, come due piccoli pezzi da stampare prima.
 
 Per saperne di più: [Il gioco della tua stampante: la prova di accoppiamento](chapter:printing#il-gioco-della-tua-stampante-la-prova-di-accoppiamento)
 

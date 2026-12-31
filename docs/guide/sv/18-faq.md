@@ -594,6 +594,12 @@ Rita varje tvärsnitt (spant) som en egen skiss eller importera det som en SVG, 
 
 Mer: [{{ui:editor.tool.loftSketches}}](chapter:solids-and-holes#snitt)
 
+### Hur gör jag ett pussel av en bild?
+
+Lägg bilden som referensbild över en platt platta och klicka på {{ui:referenceImage.paint}} på dess kort. Markera sedan plattan och klicka på {{ui:editor.tool.jigsaw}}. Färgerna blir kvar på bitarna; exportera som 3MF för flera färger.
+
+Mer: [{{ui:editor.tool.jigsaw}}](chapter:solids-and-holes#pussel)
+
 ### Kan jag skriva ut formbiblioteket?
 
 Ja. Avsnittet [Alla former i en överblick](chapter:shapes#alla-former-i-en-oeverblick) visar alla former i biblioteket i sina avsnitt med bild och namn. Knappen ovanför skriver ut bladet för sig eller sparar det som PDF, med en rad under varje form för egna anteckningar.
@@ -644,7 +650,7 @@ Mer: [Dela](chapter:solids-and-holes#dela)
 
 ### Mina delar passar inte i varandra. Hur mycket spelrum behöver de?
 
-Oftast 0,2 till 0,4 mm, beroende på skrivaren. Passningstestet mäter det: skriv ut den lilla plattan med sju hål, hitta det trängsta hålet där stiftet fortfarande går att vrida, och ange det värdet som din skrivares spel. Nya lock, laxstjärtar och gängor utgår sedan från det.
+Oftast 0,2 till 0,4 mm, beroende på skrivaren. Passningstestet mäter det: skriv ut den lilla plattan med sju hål, hitta det trängsta hålet där stiftet fortfarande går att vrida, och ange det värdet som din skrivares spel. Nya lock, laxstjärtar och gängor utgår sedan från det. Sitter delarna redan i varandra i din design klickar du på paret i listan för {{ui:editor.tool.clearance}} och sedan på {{ui:fitPiece.make}}: bara stället som måste passa kommer ut, som två små bitar att skriva ut först.
 
 Mer: [Skrivarens spel: passningstestet](chapter:printing#skrivarens-spel-passningstestet)
 

@@ -594,6 +594,12 @@ Nariši vsak prerez (rebro) kot samostojno skico ali ga uvozi kot SVG, vsakega z
 
 Več: [{{ui:editor.tool.loftSketches}}](chapter:solids-and-holes#presek)
 
+### Kako iz slike naredim sestavljanko?
+
+Položi sliko kot referenčno sliko čez ravno ploščo in na njeni kartici klikni {{ui:referenceImage.paint}}. Nato izberi ploščo in klikni {{ui:editor.tool.jigsaw}}. Barve ostanejo na koščkih; za več barv izvozi kot 3MF.
+
+Več: [{{ui:editor.tool.jigsaw}}](chapter:solids-and-holes#sestavljanka)
+
 ### Ali lahko natisnem knjižnico oblik?
 
 Da. Razdelek [Vse oblike na en pogled](chapter:shapes#vse-oblike-na-en-pogled) prikazuje vse oblike iz knjižnice v njihovih razdelkih s sliko in imenom. Gumb nad njim natisne pregled samostojno ali ga shrani kot PDF, s črto pod vsako obliko za lastne opombe.
@@ -644,7 +650,7 @@ Več: [Rezanje](chapter:solids-and-holes#rezanje)
 
 ### Moji deli se ne prilegajo drug v drugega. Koliko zračnosti potrebujejo?
 
-Običajno od 0,2 do 0,4 mm, odvisno od tiskalnika. Izmeri jo preizkus ujemanja: natisni majhno ploščo s sedmimi luknjami, poišči najtesnejšo luknjo, v kateri se zatič še vrti, in to vrednost vpiši kot zračnost svojega tiskalnika. Novi pokrovi, lastovičji repi in navoji potem izhajajo iz nje.
+Običajno od 0,2 do 0,4 mm, odvisno od tiskalnika. Izmeri jo preizkus ujemanja: natisni majhno ploščo s sedmimi luknjami, poišči najtesnejšo luknjo, v kateri se zatič še vrti, in to vrednost vpiši kot zračnost svojega tiskalnika. Novi pokrovi, lastovičji repi in navoji potem izhajajo iz nje. Če sta dela v načrtu že drug v drugem, klikni par na seznamu {{ui:editor.tool.clearance}} in nato {{ui:fitPiece.make}}: izreže se le mesto, ki se mora prilegati, kot dva majhna kosa, ki ju natisneš najprej.
 
 Več: [Zračnost tvojega tiskalnika: preizkus ujemanja](chapter:printing#zracnost-tvojega-tiskalnika-preizkus-ujemanja)
 

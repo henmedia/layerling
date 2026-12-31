@@ -594,6 +594,12 @@ Dibuja cada sección transversal (cuaderna) como un boceto propio o impórtala c
 
 Más información: [{{ui:editor.tool.loftSketches}}](chapter:solids-and-holes#interseccion)
 
+### ¿Cómo convierto una imagen en un puzle?
+
+Coloca la imagen como imagen de referencia sobre una placa plana y haz clic en {{ui:referenceImage.paint}} en su tarjeta. Después selecciona la placa y haz clic en {{ui:editor.tool.jigsaw}}. Los colores se quedan en las piezas; para varios colores, exporta como 3MF.
+
+Más información: [{{ui:editor.tool.jigsaw}}](chapter:solids-and-holes#puzle)
+
 ### ¿Puedo imprimir la biblioteca de formas?
 
 Sí. La sección [Todas las formas de un vistazo](chapter:shapes#todas-las-formas-de-un-vistazo) muestra todas las formas de la biblioteca en sus secciones con su imagen y su nombre. El botón que está encima imprime la hoja por separado o la guarda como PDF, con una línea debajo de cada forma para tus propias notas.
@@ -644,7 +650,7 @@ Más información: [Dividir](chapter:solids-and-holes#dividir)
 
 ### Mis piezas no encajan entre sí. ¿Cuánta holgura necesitan?
 
-Normalmente de 0,2 a 0,4 mm, según la impresora. La prueba de ajuste la mide: imprime la placa pequeña con siete orificios, busca el orificio más estrecho en el que la espiga todavía gira e introduce ese valor como holgura de tu impresora. A partir de entonces, las nuevas tapas, colas de milano y roscas parten de él.
+Normalmente de 0,2 a 0,4 mm, según la impresora. La prueba de ajuste la mide: imprime la placa pequeña con siete orificios, busca el orificio más estrecho en el que la espiga todavía gira e introduce ese valor como holgura de tu impresora. A partir de entonces, las nuevas tapas, colas de milano y roscas parten de él. Si las piezas ya encajan una en otra en tu diseño, elige el par en la lista de {{ui:editor.tool.clearance}} y haz clic en {{ui:fitPiece.make}}: solo sale la zona que tiene que encajar, como dos piezas pequeñas para imprimir primero.
 
 Más información: [La holgura de tu impresora: la prueba de ajuste](chapter:printing#la-holgura-de-tu-impresora-la-prueba-de-ajuste)
 

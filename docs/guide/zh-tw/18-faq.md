@@ -594,6 +594,12 @@ STL、OBJ 和 3MF 只帶來三角形，而邊緣工具只能處理最多 4,000 �
 
 更多：[{{ui:editor.tool.loftSketches}}](chapter:solids-and-holes#intersection)
 
+### 怎樣把一張圖片做成拼圖？
+
+把圖片作為參考圖片放在一塊平板上方，點擊其卡片上的 {{ui:referenceImage.paint}}。然後選取平板，點擊 {{ui:editor.tool.jigsaw}}。顏色會留在拼圖片上；需要多種顏色時，請匯出為 3MF。
+
+更多：[{{ui:editor.tool.jigsaw}}](chapter:solids-and-holes)
+
 ### 可以列印形狀圖庫嗎？
 
 可以。[全部形狀一覽](chapter:shapes#all-shapes-at-a-glance) 依分類列出了形狀圖庫中的全部形狀，附有圖片與名稱。上方的按鈕可單獨列印此頁或儲存為 PDF，每個形狀下方皆留有空白橫線方便記錄筆記。
@@ -644,7 +650,7 @@ layerling 的 3MF 不帶自己的板：Bambu Studio 和 OrcaSlicer 只會連同�
 
 ### 我的零件裝不進彼此。需要多少間隙？
 
-通常是 0.2 到 0.4 mm，視印表機而定。配合測試可以量出它：列印有七個孔的小板，找出銷釘在裡面還轉得動的最緊的孔，把這個值填為你的印表機間隙。之後新建的蓋子、鳩尾榫和螺紋都會以它為起點。
+通常是 0.2 到 0.4 mm，視印表機而定。配合測試可以量出它：列印有七個孔的小板，找出銷釘在裡面還轉得動的最緊的孔，把這個值填為你的印表機間隙。之後新建的蓋子、鳩尾榫和螺紋都會以它為起點。如果零件在設計中已經套在一起，請在 {{ui:editor.tool.clearance}} 的清單中選取這一對，再點擊 {{ui:fitPiece.make}}：只會切出需要配合的部位，成為兩個可以先列印的小零件。
 
 更多：[印表機間隙：配合測試](chapter:printing#your-printer-s-play-the-fit-test)
 

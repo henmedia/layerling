@@ -594,6 +594,12 @@ Tegn hvert tverrsnitt (spant) som sin egen skisse eller importer det som en SVG,
 
 Mer: [{{ui:editor.tool.loftSketches}}](chapter:solids-and-holes#skj-ring)
 
+### Hvordan gjør jeg et bilde om til et puslespill?
+
+Legg bildet som referansebilde over en flat plate, og klikk på {{ui:referenceImage.paint}} på kortet til bildet. Velg så platen og klikk på {{ui:editor.tool.jigsaw}}. Fargene blir værende på brikkene; eksporter som 3MF for flere farger.
+
+Mer: [{{ui:editor.tool.jigsaw}}](chapter:solids-and-holes#puslespill)
+
 ### Kan jeg skrive ut formbiblioteket?
 
 Ja. Avsnittet [Alle former på ett sted](chapter:shapes#alle-former-pa-ett-sted) viser alle formene i biblioteket i sine seksjoner med bilde og navn. Knappen over skriver ut arket for seg selv eller lagrer det som PDF, med en linje under hver form til egne notater.
@@ -644,7 +650,7 @@ Mer: [Deling](chapter:solids-and-holes#deling)
 
 ### Delene mine passer ikke inn i hverandre. Hvor mye klaring trenger de?
 
-Vanligvis 0,2 til 0,4 mm, avhengig av skriveren. Pasningstesten måler det: skriv ut den lille platen med sju hull, finn det trangeste hullet pinnen fortsatt kan dreies i, og skriv inn den verdien som skriverens spillerom. Nye lokk, svalehaler og gjenger tar da utgangspunkt i det.
+Vanligvis 0,2 til 0,4 mm, avhengig av skriveren. Pasningstesten måler det: skriv ut den lille platen med sju hull, finn det trangeste hullet pinnen fortsatt kan dreies i, og skriv inn den verdien som skriverens spillerom. Nye lokk, svalehaler og gjenger tar da utgangspunkt i det. Sitter delene allerede i hverandre i designet, klikker du på paret i listen til {{ui:editor.tool.clearance}} og så på {{ui:fitPiece.make}}: Bare stedet som må passe, kommer ut som to små stykker du skriver ut først.
 
 Mer: [Skriverens spillerom: pasningstesten](chapter:printing#your-printer-s-play-the-fit-test)
 
