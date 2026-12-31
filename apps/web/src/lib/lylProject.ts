@@ -4142,6 +4142,9 @@ async function validateDocumentAndAssets(raw: unknown, files: ArchiveFiles, list
 
   const stateById = new Map<string, LylStateV1>();
   const activeObjectIds = new Set<string>();
+  // A node of the pool is checked at its first listing, for all of them: with a large sketch in it each check takes a
+  // while, and a long history lists it hundreds of times. The others take its definition, with the paint put back.
+  const checkedPoolNodes = new Map<number, LylShapeNodeV1["definition"]>();
   for (let stateIndex = 0; stateIndex < document.states.length; stateIndex += 1) {
     const state = document.states[stateIndex];
     const stateId = stringValue(state?.id, `states[${stateIndex}].id`);
@@ -4149,7 +4152,14 @@ async function validateDocumentAndAssets(raw: unknown, files: ArchiveFiles, list
     if (!Array.isArray(state.nodes) || state.nodes.length > LYL_LIMITS.objectsPerState) throw new Error(`State '${stateId}' has too many objects`);
     const nodeById = new Map<string, LylShapeNodeV1>();
     state.nodes.forEach((node, nodeIndex) => {
-      const { nodeId } = validateSingleShapeNode(node, stateId, stateIndex, nodeIndex, document.formatVersion, assetById, files);
+      const number = node && typeof node === "object" ? poolNumbers.get(node) : undefined;
+      const checked = number === undefined ? undefined : checkedPoolNodes.get(number);
+      if (checked) node.definition = checked;
+      else {
+        validateSingleShapeNode(node, stateId, stateIndex, nodeIndex, document.formatVersion, assetById, files);
+        if (number !== undefined) checkedPoolNodes.set(number, node.definition);
+      }
+      const { nodeId } = node;
       if (nodeById.has(nodeId)) throw new Error(`State '${stateId}' contains duplicate node ID '${nodeId}'`);
       nodeById.set(nodeId, node);
     });

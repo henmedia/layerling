@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { strFromU8, unzipSync } from "fflate";
 import { editorHistoryEntry } from "@/lib/editorHistory";
-import { exportLylProject, forgetProjectPackingCaches, importLylProject, LYL_LIMITS } from "@/lib/lylProject";
+import { exportLylProject, forgetProjectPackingCaches, importLylProject, inspectLylProjectPackage, LYL_LIMITS } from "@/lib/lylProject";
 import { DEFAULT_SNAP_GRID, DEFAULT_WORKPLANE_WORKSPACE } from "@/lib/workplaneSettings";
 import type { WorkplaneShape } from "@/types/layerling";
 
@@ -46,6 +46,27 @@ describe("the limits of a package with one list of nodes", () => {
     const bytes = await exported(design(300, 200, more));
     expect(formatOf(bytes)).toBe(7);
     expect((await importLylProject(bytes)).history).toHaveLength(200);
+  });
+
+  it("checks a body that is the same in many states once", { timeout: 120_000 }, async () => {
+    forgetProjectPackingCaches();
+    const points = Array.from({ length: 20_000 }, (_, index) => ({ id: `p${index}`, x: index * 0.01, z: Math.sin(index) * 5 }));
+    const segments = points.map((point, index) => ({ id: `s${index}`, startId: point.id, endId: points[(index + 1) % points.length].id }));
+    const sketch = box(1, { kind: "sketch", sketchProfile: { points, segments } });
+    const history = Array.from({ length: 12 }, (_, step) => editorHistoryEntry([sketch, box(2, { x: step })], [], [], undefined, 1_700_000_000_000 + step));
+    const bytes = await exported({ shapes: history[11].shapes, history, historyIndex: 11 });
+    expect(formatOf(bytes)).toBe(7);
+    const isFinite = vi.spyOn(Number, "isFinite");
+    try {
+      await inspectLylProjectPackage(bytes);
+      expect(isFinite.mock.calls.length).toBeGreaterThanOrEqual(points.length * 2);
+      expect(isFinite.mock.calls.length).toBeLessThan(points.length * 4);
+    } finally {
+      isFinite.mockRestore();
+    }
+    const restored = await importLylProject(bytes);
+    expect(restored.history).toHaveLength(12);
+    for (const entry of restored.history) expect(entry.shapes[0].sketchProfile?.points).toHaveLength(points.length);
   });
 
   it("stops at a history that is too long instead of writing out all of it first", { timeout: 120_000 }, async () => {
