@@ -1091,6 +1091,21 @@ shapeScene("gridfinity", { kind: "gridfinity", color: BLUE });
 shapeScene("hinge", { kind: "hinge", color: BLUE });
 shapeScene("snap-fit", { kind: "snapFit", rotation: 90, color: ORANGE });
 
+scenes["jigsaw-puzzle"] = async (ctx) => {
+  await freshEditor(ctx);
+  const plate = await create(ctx, { kind: "roundedBox", x: -62, z: 0, width: 110, depth: 90, height: 3, color: BLUE });
+  await create(ctx, { kind: "heart", x: -62, z: 0, elevation: 2.5, width: 62, depth: 62, height: 2, rotation: 180, color: ORANGE });
+  const ids = (await ctx.mcp("get_scene")).shapes.map((shape) => shape.id);
+  await ctx.mcp("jigsaw_puzzle", { ids: ids.length ? ids : [plate], columns: 4, rows: 3, tray: true });
+  await ctx.wait(6000);
+  await select(ctx, (await ctx.mcp("get_scene")).shapes.map((shape) => shape.id));
+  await frameSelection(ctx);
+  await select(ctx, []);
+  await ctx.click(ctx.t("camera.zoomIn"));
+  await quiet(ctx);
+  await ctx.shot("jigsaw-puzzle");
+};
+
 scenes["flexi-joints"] = async (ctx) => {
   await freshEditor(ctx);
   const body = await create(ctx, { kind: "box", x: 0, z: 0, width: 110, depth: 22, height: 10, color: GREEN });

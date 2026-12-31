@@ -130,6 +130,7 @@ Die KI arbeitet mit denselben Funktionen wie du, sie läuft über denselben Weg 
 | `layerling_make_adapter` | macht einen Adapter zwischen zwei Körpern: einen neuen Körper vom Ende des einen zum Ende des anderen, voll oder mit Durchgang (Adapter) |
 | `layerling_cookie_cutter` | baut aus den Objekten eine Ausstechform: Wand mit Schneidkante und Rand um den gespiegelten Umriss (Ausstechform) |
 | `layerling_flexi_joints` | teilt einen flachen Körper in Glieder mit mitgedruckten Gelenken, die zur Seite schwenken oder nach oben und unten klappen (Flexi-Gelenke) |
+| `layerling_jigsaw_puzzle` | schneidet einen flachen Körper mit beliebigem Umriss in Puzzleteile, mit Farben und erhabenen Teilen, auf Wunsch mit Rahmen und Nummern auf der Rückseite (Puzzle) |
 | `layerling_make_lid` | macht einen Deckel für einen oben offenen Körper: eingesteckt, übergestülpt oder flach, mit wählbarer Passung und auf Wunsch mit Magneten (Deckel) |
 | `layerling_make_mold` | macht aus einem Urmodell eine Gussform oder einen Prägestempel mit Matrize: zweiteilige Form (auch in vier Teilen, stehend durch die Trennfuge gegossen, mit Dochtloch), Silikon-Gießrahmen, Silikon-Hautform mit Stützschale, Kernform für ein Gefäß, zwei Wannen für Formhälften, Schlickergussform aus Gipsteilen mit gedruckten Kästen zum Gießen, offene Form oder Stempel und Matrize; die Antwort sagt, was anzumischen ist (Gussform & Stanze) |
 | `layerling_bar_between_points` | macht einen Stab zwischen zwei Punkten, einen Zylinder mit einem Durchmesser und einer Länge, um die er über jeden Punkt hinausgeht (Stab entlang eines Maßes) |
@@ -174,6 +175,7 @@ Die KI arbeitet mit denselben Funktionen wie du, sie läuft über denselben Weg 
 | `layerling_pipe_test_rings` | {{ui:shape.pipeFitting}}: {{ui:pipeFitting.testRings}} |
 | `layerling_check_print` | prüft vor dem Druck, was schiefginge: zu dünne Wände für die Düse, schwebende Teile, wenig Halt auf der Platte, Überhänge und offene Netze (Druck prüfen) |
 | `layerling_check_layers` | zerlegt den Druck in Schichten und listet Schicht für Schicht, was schiefginge: Überhänge, Bereiche ohne Auflage, Brücken, dünne Wände, kleine Inseln, ein Teil im Druckbett (Druckanalyse) |
+| `layerling_final_check` | der letzte Schritt, bevor die KI einen Entwurf fertig nennt: führt die drei Prüfungen (Spiel, Druck, Schichten) an jedem sichtbaren Objekt aus, vergleicht die Maße, die du verlangt hast, und listet auf, was nicht stimmt, was du entscheiden musst und was nicht geprüft wurde |
 | `layerling_split_bolt` | teilt eine Schraube oder Gewindestange längs durch die Achse und legt beide Hälften für den Druck auf die Schnittfläche, auf Wunsch mit Zentrierstiften |
 | `layerling_add_reference_points` | setzt Bezugspunkte - auf Mitte, Ecken oder Kantenmitten von Objekten oder an genauen Stellen -, an denen Formen einrasten |
 | `layerling_list_reference_points` | listet die Bezugspunkte mit Kennung und Lage auf |

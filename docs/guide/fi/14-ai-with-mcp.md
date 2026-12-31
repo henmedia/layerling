@@ -130,6 +130,7 @@ Tekoäly toimii samoilla toiminnoilla kuin sinä ja kulkee samaa reittiä kuin o
 | `layerling_make_adapter` | tekee sovittimen kahden kappaleen väliin: uuden kappaleen yhden päästä toisen päähän, umpinaisen tai läpiviennillä (Sovitin) |
 | `layerling_cookie_cutter` | tekee kohteista piparkakkumuotin: seinämä leikkuureunalla ja reunus peilatun ääriviivan ympärillä (Piparkakkumuotti) |
 | `layerling_flexi_joints` | leikkaa litteän kappaleen paloiksi paikoillaan tulostettavilla nivelillä, jotka kääntyvät sivuille tai taittuvat ylös ja alas (Flexi-nivelet) |
+| `layerling_jigsaw_puzzle` | leikkaa minkä muotoisen litteän kappaleen tahansa palapelin paloiksi maalauksineen ja koholla olevine osineen, haluttaessa mukana kehys ja numerot takapuolella (Palapeli) |
 | `layerling_make_lid` | tekee kannen päältä avoimelle kappaleelle: sisään painettavan, päälle asetettavan tai litteän, valitsemallasi sovitteella ja halutessasi magneeteilla (Kansi) |
 | `layerling_make_mold` | tekee mallikappaleesta muotin tai leimasimen: kaksiosaisen valumuotin (myös neljässä osassa, sauman kautta valettavan, sydänlangan reiällä), silikonivalukehyksen, silikonisen nahkamuotin tukikuorineen, keernamuotin astialle, kaksi koteloa muotin puolikkaiden valamista varten, osista koostuvan kipsisen valumassamuotin tulostettuine valulaatikoineen, avoimen muotin tai leimasimen ja vastinkappaleen levylle; vastaus kertoo sekoitettavat määrät (Muotti ja leimasin) |
 | `layerling_bar_between_points` | tekee tangon kahden pisteen väliin: sylinterin, jolla on halkaisija ja pituus, jonka se jatkuu kummankin pisteen ohi (Tanko mittausta pitkin) |
@@ -174,6 +175,7 @@ Tekoäly toimii samoilla toiminnoilla kuin sinä ja kulkee samaa reittiä kuin o
 | `layerling_pipe_test_rings` | {{ui:shape.pipeFitting}}: {{ui:pipeFitting.testRings}} |
 | `layerling_check_print` | tarkistaa ennen tulostusta, mikä menisi pieleen: suuttimelle liian ohuet seinämät, ilmassa leijuvat osat, pieni kosketuspinta tulostusalustaan, ylitykset ja avoimet verkot (Tulostustarkistus) |
 | `layerling_check_layers` | leikkaa tulosteen kerroksiin ja luettelee kerros kerrokselta, mikä menisi pieleen: ylitykset, ilman tukea jäävät kohdat, sillat, ohuet seinämät, pienet saarekkeet ja osa tulostusalustan sisällä (Tulostusanalyysi) |
+| `layerling_final_check` | viimeinen vaihe ennen kuin tekoäly sanoo mallin olevan valmis: ajaa kolme tarkistusta (väljyys, tuloste, kerrokset) jokaiselle näkyvälle kohteelle, vertaa pyydettyjä mittoja ja kertoo, mikä on vialla, mitä jää päätettäväksi ja mitä ei tarkistettu |
 | `layerling_split_bolt` | halkaisee ruuvin tai kierretangon pituussuunnassa akselin läpi ja asettaa molemmat puoliskot leikkuupinnoilleen tulostusta varten, halutessasi keskitystapeilla |
 | `layerling_add_reference_points` | merkitsee vertailupisteitä – kohteiden keskikohtaan, kulmiin tai särmien keskikohtiin tai tarkkoihin paikkoihin – joihin muodot tarttuvat |
 | `layerling_list_reference_points` | luettelee vertailupisteet tunnisteineen ja sijainteineen |

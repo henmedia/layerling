@@ -130,6 +130,7 @@ Az MI ugyanazokkal a funkciókkal dolgozik, mint te, ugyanazon az úton, mint a 
 | `layerling_make_adapter` | adaptert készít két test közé: új testet az egyik végétől a másik végéig, tömöret vagy átjáróval (Adapter) |
 | `layerling_cookie_cutter` | sütiszaggatót készít az objektumokból: vágóéles falat és peremet a tükrözött körvonal körül (Sütiszaggató) |
 | `layerling_flexi_joints` | lapos testet helyben nyomtatott csuklókkal láncszemekre vág, amelyek oldalra lengenek vagy fel-le hajlanak (Flexi csuklók) |
+| `layerling_jigsaw_puzzle` | tetszőleges körvonalú lapos testet vág kirakódarabokra a festésével és a kiemelkedő részeivel együtt, kívánságra tálcával és számokkal a hátoldalon (Kirakó) |
 | `layerling_make_lid` | fedelet készít egy felül nyitott testhez: benyomós, ráhúzható vagy lapos, választható illesztéssel és igény szerint mágnesekkel (Fedél) |
 | `layerling_make_mold` | öntőformát vagy matricát készít egy mestermintából: kétfeles öntőforma (négy részben is, az illesztésen át öntve, kanócfurattal), szilikonöntő keret, vékony szilikon bőrforma héjjal, magos forma edényhez, két tálca a formafelek öntéséhez, több részes gipszforma öntőmasszás öntéshez nyomtatott dobozokkal az öntésükhöz, nyitott forma, vagy bélyeg és matrica lemezhez; megmondja, mit kell összekeverni (Öntőforma és matrica) |
 | `layerling_bar_between_points` | rudat készít két pont között: egy hengert, megadott átmérővel és azzal a hosszal, amennyivel az egyes pontokon túlnyúlik (Rúd egy mérés mentén) |
@@ -174,6 +175,7 @@ Az MI ugyanazokkal a funkciókkal dolgozik, mint te, ugyanazon az úton, mint a 
 | `layerling_pipe_test_rings` | {{ui:shape.pipeFitting}}: {{ui:pipeFitting.testRings}} |
 | `layerling_check_print` | nyomtatás előtt ellenőrzi, mi romlana el: a fúvókához túl vékony falak, lebegő alkatrészek, kevés érintkezés a tálcával, túlnyúlások és nyitott hálók |
 | `layerling_check_layers` | rétegekre bontja a nyomatot, és rétegenként felsorolja, mi menne rosszul: túlnyúlások, alátámasztás nélküli részek, hidak, vékony falak, kis szigetek, a tálcába lógó rész (Nyomtatáselemzés) |
+| `layerling_final_check` | az utolsó lépés, mielőtt az AI késznek mond egy tervet: lefuttatja a három ellenőrzést (hézag, nyomtatás, rétegek) minden látható objektumon, összeveti a kért méreteket, és felsorolja, mi a hiba, miről kell dönteni, és mi nem lett ellenőrizve |
 | `layerling_split_bolt` | egy csavart vagy menetes szárat hosszában a tengelyén át kettévág, és mindkét felét a vágott lapjára fekteti nyomtatáshoz, kérésre illesztőcsapokkal |
 | `layerling_add_reference_points` | referenciapontokat jelöl meg – objektumok középpontján, sarkain vagy élfelezőin, vagy pontos helyeken –, amelyekhez az alakzatok illeszkednek |
 | `layerling_list_reference_points` | felsorolja a referenciapontokat az azonosítójukkal és a helyzetükkel |

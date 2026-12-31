@@ -130,6 +130,7 @@ AI:n arbetar med samma funktioner som du, via samma väg som din användning i r
 | `layerling_make_adapter` | skapar en adapter mellan två kroppar: en ny kropp från änden av den ena till änden av den andra, solid eller med genomgång (Adapter) |
 | `layerling_cookie_cutter` | gör en pepparkaksform av objekten: en vägg med en skäregg och en kant runt den spegelvända konturen (Pepparkaksform) |
 | `layerling_flexi_joints` | skär upp en platt kropp i länkar med leder som skrivs ut på plats och svänger åt sidorna eller viker sig upp och ned (Flexileder) |
+| `layerling_jigsaw_puzzle` | skär en platt kropp med vilken kontur som helst i bitarna till ett pussel, med färg och upphöjda delar, och om så önskas bricka och nummer på baksidan (Pussel) |
 | `layerling_make_lid` | gör ett lock till en kropp som är öppen upptill: intryckt, utanpå eller platt, med den passning du väljer och magneter om du vill (Lock) |
 | `layerling_make_mold` | skapar en form eller en stans från ett original: en tvådelad form att gjuta i (även i fyra delar, gjuten genom skarven, med vekhål), en gjutlåda för silikon, en tunn silikonhudform med sitt skal, en kärnform för ett kärl, två lådor att gjuta formhalvorna i, en gipsform i delar för gjutlera med utskrivna gjutlådor att gjuta dem i, en öppen form eller en stämpel och en matris för tunt material; den svarar med vad som ska blandas (Gjutform & stans) |
 | `layerling_bar_between_points` | gör en stång mellan två punkter, en cylinder med en diameter och en längd som den fortsätter förbi varje punkt (Stång längs en mätning) |
@@ -174,6 +175,7 @@ AI:n arbetar med samma funktioner som du, via samma väg som din användning i r
 | `layerling_pipe_test_rings` | {{ui:shape.pipeFitting}}: {{ui:pipeFitting.testRings}} |
 | `layerling_check_print` | kontrollerar före utskrift vad som skulle gå fel: väggar som är för tunna för munstycket, svävande delar, för liten kontaktyta mot plattan, överhäng och öppna nät (Utskriftskontroll) |
 | `layerling_check_layers` | delar utskriften i lager och listar lager för lager vad som skulle gå fel: överhäng, ställen utan stöd, broar, tunna väggar, små öar, en del i bädden (Utskriftsanalys) |
+| `layerling_final_check` | det sista steget innan AI:n kallar en design färdig: kör de tre kontrollerna (spelrum, utskrift, lager) på alla synliga objekt, jämför måtten du bad om och visar vad som är fel, vad du måste bestämma och vad som inte kontrollerades |
 | `layerling_split_bolt` | delar en skruv eller gängstång på längden genom axeln och lägger båda halvorna på snittytan för utskrift, valfritt med styrpinnar |
 | `layerling_add_reference_points` | markerar referenspunkter – på objekts mittpunkt, hörn eller kanters mittpunkter, eller vid exakta koordinater – som former fäster mot |
 | `layerling_list_reference_points` | listar referenspunkterna med sina id:n och positioner |

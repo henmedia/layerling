@@ -240,6 +240,31 @@ Un groupe fait exception : divisé sans connecteurs, il donne deux groupes. Une 
 
 Un maillage importé a besoin d'une surface fermée pour être divisé, groupé ou découpé. S'il comporte des ouvertures, comme les yeux ouverts d'une figurine ou une fissure dans un scan, layerling les ferme d'abord par un capot plat et indique combien il en a fermé. Il ferme les petites ouvertures ainsi que les ouvertures planes de toute taille ; une grande ouverture au bord courbé vous est laissée, et le message le signale. Fermez-la dans le programme d'où vient le modèle, ou avec un outil de réparation de maillage, puis importez-le de nouveau.
 
+## Puzzle
+
+{{ui:editor.tool.jigsaw}} dans la zone {{ui:editor.section.splitShape}} découpe un corps plat en pièces de puzzle. Son contour est libre : une plaque, un cœur, un badge nominatif, un dessin que vous avez importé. Une image peinte dessus, avec {{ui:referenceImage.paint}} sur la carte d'une image de référence, et les lettres en relief ou gravées restent sur les pièces ; les trous du corps sont conservés eux aussi.
+
+![Une plaque bleue avec un cœur en relief, découpée en pièces de puzzle, et à côté son cadre avec les coupes dessinées sur le fond.](shot:jigsaw-puzzle)
+
+Sélectionnez le corps (plusieurs corps sont réunis, les trous parmi eux sont soustraits) et cliquez sur {{ui:editor.tool.jigsaw}}. Des lignes blanches sur le corps montrent où passeront les coupes et suivent chaque réglage :
+
+- {{ui:jigsaw.columns}} et {{ui:jigsaw.rows}} : le nombre de pièces. La fenêtre indique juste en dessous la taille de chacune. Sur un corps qui n'est pas un rectangle, certains endroits au bord seraient trop petits pour former une pièce ; ils sont réunis à une voisine, si bien qu'un cœur a quelques pièces de moins qu'une plaque.
+- {{ui:jigsaw.play}} : l'espace tout autour de chaque pièce, 0,2 mm au départ. Une fois le jeu de votre imprimante mesuré avec le test d'ajustement (dans le chapitre sur l'impression), il part de cette valeur.
+- {{ui:jigsaw.tabShape}} et {{ui:jigsaw.tabSize}} : {{ui:jigsaw.tabShape.round}} est la tête ronde classique, {{ui:jigsaw.tabShape.wide}} est plus bas et plus étalé, {{ui:jigsaw.tabShape.angular}} rappelle un tapis puzzle pour enfants. Chaque tête est plus large que son col, les pièces s'accrochent donc entre elles. Là où un tenon serait trop près du bord, d'un trou ou d'un autre tenon, il se décale ou se réduit de lui-même.
+- {{ui:jigsaw.irregular}} : à 0, toutes les coupes sont droites et les pièces se ressemblent ; plus la valeur est élevée, plus il est clair que chaque pièce n'a qu'une seule place.
+- {{ui:jigsaw.another}} redessine les coupes. Le nombre sous {{ui:jigsaw.seed}} fait revenir le même puzzle.
+- {{ui:jigsaw.result}} : {{ui:jigsaw.result.place}} laisse les pièces comme dans le puzzle terminé. Grâce à l'espace entre elles, vous pouvez les imprimer ainsi toutes à la fois. {{ui:jigsaw.result.apart}} pose chaque pièce à part, {{ui:jigsaw.spread}} fixe la distance.
+- {{ui:jigsaw.numbers}} grave un numéro sous chaque pièce, ce qui aide pour un puzzle sans image.
+- {{ui:jigsaw.tray}} ajoute à côté du puzzle un cadre avec un fond. Avec {{ui:jigsaw.trayLines}}, le fond montre où va chaque pièce : c'est idéal pour les petits.
+
+{{ui:jigsaw.apply}} met les pièces à la place du corps, sous forme de lot ; {{ui:editor.tool.ungroup}} permet de déplacer les pièces une à une, et il suffit d'annuler une fois pour retrouver le corps. Le cadre est un corps à part. Un corps debout ou tourné est tout de même découpé perpendiculairement à sa face plate.
+
+Si le corps est exact, chaque pièce est elle aussi un corps CAO exact : elle passe dans un fichier STEP avec ses parois planes et arrondies et accepte congés et chanfreins. Les pièces d'un maillage importé, d'un STL par exemple, restent des maillages, tout comme un cadre dont le fond porte les coupes de plus de 60 pièces. À partir d'environ 120 pièces, la découpe prend un moment ; le maximum est de 400.
+
+> **Conseil :** Imprimez d'abord un petit puzzle de 2 × 2 pièces pour voir si le jeu convient à votre imprimante. Si les pièces ne collent entre elles que par le bas, c'est que la première couche s'est étalée : activez la compensation du pied d'éléphant dans votre trancheur. Une plaque de 3 à 4 mm d'épaisseur tient bien en main.
+
+> **Enfants :** Les petites pièces ne conviennent pas aux enfants de moins de 3 ans, qui pourraient les avaler. Tout ce qui passe dans le rouleau en carton du papier toilette est trop petit pour eux.
+
 ## Séparation des pièces
 
 Si une forme est constituée de plusieurs éléments distincts, comme un texte composé de lettres simples, {{ui:inspector.separateParts}} la divise en formes indépendantes. L'entrée se trouve aussi dans le menu du clic droit sur la forme. Cela fonctionne aussi pour un trou : un trou composé de plusieurs éléments séparés, comme les creux d'un couvercle, se sépare en un trou par élément.

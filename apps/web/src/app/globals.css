@@ -3885,6 +3885,28 @@ html[data-theme="dark"] .edge-modifier-quick-actions button.active:hover:not(:di
   margin-top: 10px;
 }
 
+/* The three shapes of a puzzle's tabs, each drawn as it is cut, and a note of its own under the count of pieces. */
+.jigsaw-panel .jigsaw-tab-shapes {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.jigsaw-panel .jigsaw-tab-shapes button {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  padding: 6px 4px;
+}
+
+.jigsaw-panel .jigsaw-tab-shapes svg {
+  width: 100%;
+  max-width: 64px;
+  height: 26px;
+}
+
+.jigsaw-panel .shell-openings-summary + .shell-openings-summary {
+  margin-top: 4px;
+}
+
 .hole-pattern-panel .hole-pattern-modes .shell-opening-options {
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
