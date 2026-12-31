@@ -1,7 +1,7 @@
 "use client";
 
 import { Fragment, useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
-import { ChevronDown, ChevronRight, ChevronsDownUp, ChevronsUpDown, Eye, Search, X } from "lucide-react";
+import { ChevronDown, ChevronRight, ChevronsDownUp, ChevronsUpDown, Eye, FileText, Search, X } from "lucide-react";
 import { markEscapeHandled } from "@/lib/escapeHandled";
 import { useFavoriteTools } from "@/lib/favoriteTools";
 import { t } from "@/lib/i18n";
@@ -26,6 +26,9 @@ import {
   type ShapeLibrarySectionId,
 } from "@/lib/shapeLibrarySections";
 import { useLanguage } from "@/lib/useLanguage";
+
+/** Made by the release from the editor's own settings (scripts/shape-catalogue). */
+export const SHAPE_CATALOGUE_URL = "https://layerling.com/downloads/layerling-shapes.pdf";
 
 /**
  * The shape library in sections (#1170), in the one scrolling list it always was: a search field on top, the shapes
@@ -201,6 +204,13 @@ export function ShapeLibraryList<T extends LibraryShape, C extends { id: string 
             <span>{t("library.chooseSections")}</span>
           </button>
         </div>
+      ) : null}
+      {!searching && !choosing ? (
+        // Only layerling.com makes the catalogue, at each release: a self-hosted copy points there too.
+        <a className="shape-library-catalogue" href={SHAPE_CATALOGUE_URL} target="_blank" rel="noopener noreferrer" data-testid="shape-library-catalogue">
+          <FileText aria-hidden="true" />
+          <span>{t("library.catalogue")}</span>
+        </a>
       ) : null}
 
       {choosing && !searching ? (

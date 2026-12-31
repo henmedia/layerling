@@ -38,7 +38,7 @@ describe("Antigravity round 32, fork E", () => {
   });
 
   it("8.1: the Nordic Joiner's plate, the slot back's thickness and the T-Clip's board are lengths in the chosen unit", () => {
-    for (const id of ["skadisJoinerPlate", "skadisRailDepth", "skadisTClipBoard", "skadisBoard", "width"]) expect(propertyUsesLengthUnit(id)).toBe(true);
+    for (const id of ["skadisJoinerPlate", "skadisRailDepth", "skadisTClipBoard", "skadisBoard", "width", "boreKeyWidth"]) expect(propertyUsesLengthUnit(id)).toBe(true);
     expect(propertyUsesLengthUnit("skadisPart")).toBe(false);
   });
 

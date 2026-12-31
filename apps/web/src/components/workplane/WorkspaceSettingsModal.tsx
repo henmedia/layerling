@@ -147,6 +147,7 @@ import { normalizeHexColor } from "@/lib/coloredImport";
 import { SOLID_COLORS } from "@/lib/solidColors";
 import { capturePointer, dragHeldByAnotherPointer } from "@/lib/pointerCapture";
 import {
+  defaultRoundFlangeRise,
   DEFAULT_PULLEY_BELT_WIDTH,
   DEFAULT_PULLEY_BORE,
   DEFAULT_PULLEY_DIAMETER,
@@ -176,9 +177,9 @@ import {
   MIN_PULLEY_GROOVE_DEPTH,
   MIN_PULLEY_GROOVE_WIDTH,
   MIN_PULLEY_ROPE_DIAMETER,
-  MIN_PULLEY_TEETH,
   normalizePulleyGroove,
 } from "@/lib/pulleyGeometry";
+import { isToothedPulleyGroove, minPulleyTeeth, PULLEY_BELT_OPTIONS } from "@/lib/pulleyBelts";
 import {
   DEFAULT_BEARING_BORE,
   DEFAULT_BEARING_CLEARANCE,
@@ -711,23 +712,25 @@ export function specialFieldsForShape(
     return fields;
   }
   if (kind === "pulley") {
-    const groove = normalizePulleyGroove(defaults.pulleyGroove);
+    // The fields are those of the groove chosen here; the app's own is only what stands under the choice.
+    const groove = normalizePulleyGroove(customization.pulleyGroove ?? defaults.pulleyGroove);
     const fields: ShapeSpecialField[] = [
       {
         type: "select",
         key: "pulleyGroove",
         label: t("prop.pulleyGroove"),
-        defaultValue: groove,
+        defaultValue: normalizePulleyGroove(defaults.pulleyGroove),
         options: [
           { value: "gt2", label: t("prop.pulleyGrooveGt2") },
+          ...PULLEY_BELT_OPTIONS,
           { value: "v", label: t("prop.pulleyGrooveV") },
           { value: "round", label: t("prop.pulleyGrooveRound") },
         ],
       },
     ];
-    if (groove === "gt2") {
+    if (isToothedPulleyGroove(groove)) {
       fields.push(
-        { type: "number", key: "teeth", label: t("prop.teeth"), defaultValue: defaults.teeth ?? DEFAULT_PULLEY_TEETH, min: MIN_PULLEY_TEETH, max: MAX_PULLEY_TEETH, step: 1 },
+        { type: "number", key: "teeth", label: t("prop.teeth"), defaultValue: Math.max(defaults.teeth ?? DEFAULT_PULLEY_TEETH, minPulleyTeeth(groove)), min: minPulleyTeeth(groove), max: MAX_PULLEY_TEETH, step: 1 },
         { type: "number", key: "pulleyBeltWidth", label: t("prop.pulleyBeltWidth"), defaultValue: defaults.pulleyBeltWidth ?? DEFAULT_PULLEY_BELT_WIDTH, min: MIN_PULLEY_BELT_WIDTH, max: MAX_PULLEY_BELT_WIDTH, unit: "mm" },
       );
     } else if (groove === "v") {
@@ -748,7 +751,7 @@ export function specialFieldsForShape(
       { type: "number", key: "pulleyFlange", label: t("prop.pulleyFlange"), defaultValue: defaults.pulleyFlange ?? DEFAULT_PULLEY_FLANGE, min: 0, max: MAX_PULLEY_FLANGE, unit: "mm" },
     );
     if (groove !== "v") {
-      fields.push({ type: "number", key: "pulleyFlangeRise", label: t("prop.pulleyFlangeRise"), defaultValue: defaults.pulleyFlangeRise ?? DEFAULT_PULLEY_FLANGE_RISE, min: MIN_PULLEY_FLANGE_RISE, max: MAX_PULLEY_FLANGE_RISE, unit: "mm" });
+      fields.push({ type: "number", key: "pulleyFlangeRise", label: t("prop.pulleyFlangeRise"), defaultValue: groove === "round" ? defaultRoundFlangeRise(customization.pulleyRopeDiameter ?? DEFAULT_PULLEY_ROPE_DIAMETER) : defaults.pulleyFlangeRise ?? DEFAULT_PULLEY_FLANGE_RISE, min: MIN_PULLEY_FLANGE_RISE, max: MAX_PULLEY_FLANGE_RISE, unit: "mm" });
     }
     fields.push(
       { type: "number", key: "pulleyHubHeight", label: t("prop.pulleyHubHeight"), defaultValue: defaults.pulleyHubHeight ?? DEFAULT_PULLEY_HUB_HEIGHT, min: 0, max: MAX_PULLEY_HUB_HEIGHT, unit: "mm" },
@@ -2586,7 +2589,7 @@ export function WorkspaceSettingsModal({
                                 </label>
                               );
                             }
-                            const numericValue = selectedShapeKind === "pipeFitting"
+                            const numericValue = selectedShapeKind === "pipeFitting" || (selectedShapeKind === "pulley" && field.key === "teeth")
                               ? clamp(Number(effectiveValue), field.min, field.max)
                               : Number(effectiveValue);
                             const isLength = field.unit === "mm";
@@ -2608,7 +2611,7 @@ export function WorkspaceSettingsModal({
                                   </span>
                                 ) : (
                                   <input
-                                    key={`${selectedShapeKind}-${field.key}-${String(customizedValue ?? "app")}-${field.defaultValue}`}
+                                    key={`${selectedShapeKind}-${field.key}-${String(customizedValue ?? "app")}-${field.defaultValue}${selectedShapeKind === "pulley" ? `-${field.min}` : ""}`}
                                     type="text"
                                     inputMode="decimal"
                                     data-wheel-step={field.step}

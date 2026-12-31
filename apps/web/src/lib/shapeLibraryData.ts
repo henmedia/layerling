@@ -39,7 +39,7 @@ export const SHAPE_LIBRARY_SECTIONS: readonly { id: Exclude<ShapeLibrarySectionI
   { id: "holes", shapes: ["counterbore", "countersink", "teardrop", "port", "keyhole", "threadInsert", "magnetPocket", "drillJig"] },
   { id: "connections", shapes: ["thread", "washer", "finishingWasher", "turningKnob", "hinge", "foldingHandle", "dovetail", "pipeClamp"] },
   { id: "enclosure", shapes: ["screwBoss", "snapFit", "latch", "rib", "panelScale"] },
-  { id: "mechanics", shapes: ["spring", "gear", "wormGearSet", "hirth", "pulley", "ropePulley", "bearing"] },
+  { id: "mechanics", shapes: ["spring", "gear", "wormGearSet", "hirth", "pulley", "ropePulley", "knurl", "bearing"] },
   // Bought parts true to size, to build a printer, a CNC router or a plotter around (PR #3160).
   { id: "machineParts", shapes: ["stepperMotor", "linearRail"] },
   { id: "systems", shapes: ["gridfinity", "toolInsert", "sbcBoard", "fan", "vesaPlate75", "energyChain", "marbleTrack"] },
@@ -47,7 +47,7 @@ export const SHAPE_LIBRARY_SECTIONS: readonly { id: Exclude<ShapeLibrarySectionI
   // on a 25 mm grid, openGrid's board, snap and connector, and the T-Clip with its seat: one kind (`skadis`), one section.
   { id: "wallSystem", shapes: ["skadis", "skadisBin", "skadisCup", "skadisBoard", "skadisRail", "skadisRailPeg", "skadisOpenGrid", "skadisOpenGridSnap", "skadisOpenGridConnector", "skadisTClip", "skadisTClipSeat", "skadisJoiner", "skadisEdgeJoiner", "skadisSnapPeg", "frenchCleat", "shelfConnector"] },
   { id: "lettering", shapes: ["text", "braille", "nameTag", "iconTag", "qrCode"] },
-  { id: "decorative", shapes: ["star", "heart", "crescent", "knurl", "patties", "pictureFrame"] },
+  { id: "decorative", shapes: ["star", "heart", "crescent", "patties", "pictureFrame"] },
   { id: "helpers", shapes: ["ruler"] },
   { id: "architecture", shapes: ["archPart-cottage", "archPart-brick", "archPart-victorian", "archPart-industrial", "archPart-western", "archPart-gothic", "archPart-signs", "archPart", "archPart-roof", "houseRoof", "corrugatedSheet", "windowFrame", "cagedLadder", "entryStairs", "gratingPlatform", "latticeTower"] },
   // Building bricks (brick.ts): one kind, an entry per type in a common size; flat ones first, then bricks, slopes, round ones and the rest.

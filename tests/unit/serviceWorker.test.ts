@@ -212,6 +212,15 @@ describe("offline copy of layerling", () => {
       expect([...client.stores.keys()].filter((name) => name !== "layerling-meta" && name !== "layerling-guide").sort()).toEqual(["layerling-v2", "layerling-v3", "layerling-v4"]);
     });
 
+    it("leaves the shape catalogue to the browser: not stored, and never answered with the editor's page", async () => {
+      expect(precachePaths(["index.html", "downloads/layerling-shapes.pdf"])).toEqual(["/"]);
+      const client = browser(new Set(["/"]));
+      await client.install("v1", ["/"]);
+      client.setStatus(503);
+      expect(await client.request("/", "navigate")).toEqual({ status: 200, body: "server:/" });
+      expect(await client.request("/downloads/layerling-shapes.pdf", "navigate")).toEqual({ status: 503, body: "err:503" });
+    });
+
     it("falls back to the stored page on 5xx navigation errors, keeps 4xx, and returns 5xx when nothing is stored", async () => {
       const client = browser(new Set(["/", "/guide/shapes.html"]));
       await client.install("v1", ["/", "/guide/shapes.html"]);

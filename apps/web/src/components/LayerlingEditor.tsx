@@ -642,6 +642,9 @@ const loadDxfExport = () => loadProgramPart(() => import("@/lib/dxfExport"));
 const loadModelImport = () => loadProgramPart(() => import("@/lib/modelImport"));
 const loadProjectBackup = () => loadProgramPart(() => import("@/lib/projectBackup"));
 
+/** MCP actions that go by the edges or faces of one body. */
+const EDGE_AND_FACE_ACTIONS = new Set(["list_edges", "list_faces", "apply_edge_treatment", "change_edge_treatment", "add_moulding", "delete_faces"]);
+
 /** MCP actions that only read or change the view, so they still work while the history view is open. */
 const HISTORY_VIEW_MCP_ACTIONS = new Set([
   "get_scene",
@@ -4567,6 +4570,8 @@ export function LayerlingEditor({
     busy: boolean;
     error: string | null;
   } | null>(null);
+  const deleteFaceToolRef = useRef(deleteFaceTool);
+  deleteFaceToolRef.current = deleteFaceTool;
   const deleteFaceRunRef = useRef(0);
   const deleteFaceCancelAbortRef = useRef<AbortController | null>(null);
   // Faces of the selected body picked for its texture with clicks (the texture card holds the other settings): the
@@ -5177,6 +5182,7 @@ export function LayerlingEditor({
   const cadModifierBaseFingerprintRef = useRef("");
   const cadModifierSourcePartsRef = useRef<WorkplaneShape[]>([]);
   const cadModifierWatchdogRef = useRef<{ requestId: number; phase: CadModifierRequestPhase; cancelTimer: () => void } | null>(null);
+  const largestEdgeSearchAbortRef = useRef<AbortController | null>(null);
   // The edge worker's kernel: its time limits count only once it is loaded (lib/cadKernelGate.ts, #1612).
   const cadModifierKernelGateRef = useRef<KernelGate | null>(null);
   const cadPreviewSendRef = useRef<(payload: CadPreviewPayload) => number | null>(() => null);
@@ -5504,7 +5510,7 @@ export function LayerlingEditor({
   const invalidateCadModifierSession = useCallback(() => {
     const wasActive = cadModifierBaseShapeRef.current !== null;
     if (!wasActive) return false;
-    const hadInFlightRequest = cadModifierWatchdogRef.current !== null;
+    const hadInFlightRequest = cadModifierWatchdogRef.current !== null || edgeModifierRef.current?.searchingLargest === true || largestEdgeSearchAbortRef.current !== null;
     clearCadModifierWatchdog();
     cadPreviewQueueRef.current.reset();
     const requestId = cadModifierRequestRef.current + 1;
@@ -5519,6 +5525,9 @@ export function LayerlingEditor({
     } else {
       cadModifierWorkerRef.current?.postMessage({ type: "dispose", requestId } satisfies CadModifierWorkerRequest);
     }
+    const largestAbort = largestEdgeSearchAbortRef.current;
+    largestEdgeSearchAbortRef.current = null;
+    largestAbort?.abort();
     cadModifierBaseShapeRef.current = null;
     cadModifierBaseFingerprintRef.current = "";
     cadModifierSourcePartsRef.current = [];
@@ -6113,7 +6122,7 @@ export function LayerlingEditor({
     // Nebenwirkungen (setNotice) hier im Funktionskoerper, nicht im
     // setState-Updater - der laeuft unter React StrictMode doppelt.
     const current = edgeModifierRef.current;
-    if (!current || current.busy) return;
+    if (!current || current.busy || current.searchingLargest) return;
     let sharpAngle = current.sharpAngle;
     let allowed = new Set(current.edges.filter((edge) => selectableCadModifierEdge(edge, sharpAngle)).map((edge) => edge.id));
     let notice: string | null = null;
@@ -6137,7 +6146,7 @@ export function LayerlingEditor({
   }, []);
   const pickModifierFaceEdges = useCallback((faceId: number, shift: boolean, ctrl = false) => {
     const current = edgeModifierRef.current;
-    if (!current?.prepared || current.busy || !current.facePickMode) return;
+    if (!current?.prepared || current.busy || current.searchingLargest || !current.facePickMode) return;
     const result = pickFaceEdgesSelection(current.edges, current.selectedEdgeIds, faceId, current.sharpAngle, current.tangentChain, shift || ctrl);
     if (result.matchedCount === 0) {
       const msg = t("edge.noFaceEdgesAtThreshold");
@@ -12839,7 +12848,14 @@ export function LayerlingEditor({
     if (current?.prepared) rememberEdgeModifierSetting(current.kind, patch);
   }, []);
 
-  const startEdgeModifier = useCallback((kind: CadModifierKind, startOptions?: { allowBusy?: boolean; looseParts?: boolean }) => {
+  // Set below, where the walls are made again.
+  const wallsWaitRef = useRef<(id: string) => boolean>(() => false);
+  const settleWallsRef = useRef<(id: string) => Promise<void>>(async () => undefined);
+  /** An edge tool that waits for the walls of its resized hollow body; `settled` once they are done. */
+  const [edgeStart, setEdgeStart] = useState<{ shapeId: string; kind: CadModifierKind; options?: { allowBusy?: boolean; looseParts?: boolean }; historyJump: number; settled: boolean } | null>(null);
+  const edgeStartRef = useRef(edgeStart);
+  edgeStartRef.current = edgeStart;
+  const startEdgeModifier = useCallback((kind: CadModifierKind, startOptions?: { allowBusy?: boolean; looseParts?: boolean; wallsSettled?: boolean }) => {
     if (refuseBodyLockedSelection()) return;
     const kindLabel = t(kind === "moulding" ? "editor.tool.moulding" : kind === "fillet" ? "editor.tool.fillet" : kind === "chamfillet" ? "edge.chamfillet" : "editor.tool.chamfer");
     if (selectedShapes.length !== 1 || !selectedShape || bodyLocked(selectedShape) || isNonSolidShape(selectedShape)) {
@@ -12854,6 +12870,25 @@ export function LayerlingEditor({
       setNotice(t("status.faceToolOtherTool"));
       return;
     }
+    // The button of a tool still waiting for its walls calls it off, as with the open tool.
+    if (!startOptions?.wallsSettled && edgeStartRef.current?.kind === kind && edgeStartRef.current.shapeId === selectedShape.id) {
+      setEdgeStart(null);
+      setNotice(t("status.edgeCancelled"));
+      return;
+    }
+    // Edges laid on a hollow body just resized kept its stretched walls for good: they are made again first.
+    if (!startOptions?.wallsSettled && wallsWaitRef.current(selectedShape.id)) {
+      invalidateCadModifierSession();
+      surfaceFacePickRequestRef.current += 1;
+      setSurfaceFacePick(null);
+      closeConflictingTools("edgeModifier");
+      const start = { shapeId: selectedShape.id, kind, options: startOptions, historyJump: historyJumpRef.current, settled: false };
+      setEdgeStart(start);
+      setNotice(t("status.preparingEdges", { kind: kindLabel }), true);
+      void settleWallsRef.current(selectedShape.id).then(() => setEdgeStart((current) => current === start ? { ...start, settled: true } : current));
+      return;
+    }
+    setEdgeStart(null);
     edgeRelayRef.current = null;
     // An "Edit" called off before its edges were there left its size and edge numbers for the next body (Audit gp35-27).
     edgeModifierPresetRef.current = null;
@@ -13044,13 +13079,35 @@ export function LayerlingEditor({
     armCadModifierWatchdog(prepareRequestId, "prepare", prepareTimeoutMs);
   }, [busyBodyPanel, closeConflictingTools, refuseLockedSelection, armCadModifierWatchdog, invalidateCadModifierSession, postCadModifierRequest, selectedShape, selectedShapes.length, stopCruise, refuseBodyLockedSelection]);
 
+  // The walls are done: the edge tool that waited for them opens, unless the person went on to something else.
+  useEffect(() => {
+    if (!edgeStart) return;
+    // Undone meanwhile, the body is no longer the one the tool was asked for.
+    if (
+      selectedShape?.id !== edgeStart.shapeId || historyJumpRef.current !== edgeStart.historyJump
+      || mateTool || layFlatPickMode || alignMode || mirrorMode || alignFramePickMode || pivotPickMode || arrayTool || scalePercentTool
+      || shellTool || lidTool || moldTool || cookieCutterTool || adapterTool || cableTool || flexiTool || cutOutTool || punchTool || deleteFaceTool
+      || edgeModifier || splitSession || simplifyToolId || holePatternTool || faceTool || supportRibTool || stencilBridgeTool || paintTool || threadInsertTool
+    ) {
+      setEdgeStart(null);
+      return;
+    }
+    if (!edgeStart.settled) return;
+    // Asked once: a refusal (the body locked meanwhile) is not tried again later.
+    setEdgeStart(null);
+    // Walls that could not be made again: that is said, and not covered by the tool's own hints.
+    if (bodyIsLeft(rebuildLeftRef.current, selectedShape, shapesRef.current)) edgeToolKeepNoticeUntilRef.current = Date.now() + 20000;
+    startEdgeModifier(edgeStart.kind, { ...edgeStart.options, wallsSettled: true });
+  }, [adapterTool, alignFramePickMode, alignMode, arrayTool, cableTool, cookieCutterTool, cutOutTool, deleteFaceTool, edgeModifier, edgeStart, faceTool, flexiTool, holePatternTool, layFlatPickMode, lidTool, mateTool, mirrorMode, moldTool, paintTool, pivotPickMode, punchTool, scalePercentTool, selectedShape, shellTool, simplifyToolId, splitSession, startEdgeModifier, stencilBridgeTool, supportRibTool, threadInsertTool]);
+
   // The body is back after an "Edit" (#227): open the tool on it with the value and the edges it had.
   useEffect(() => {
     const request = edgeEditRequestRef.current;
     if (!request || !selectedShape || selectedShape.id !== request.shapeId) return;
     if ((selectedShape.edgeTreatmentHistory?.length ?? 0) !== request.historyLength) return;
     edgeEditRequestRef.current = null;
-    startEdgeModifier(request.preset.kind, { allowBusy: true, looseParts: request.preset.looseParts });
+    // At once, on the body as it is: the edges it had are numbered on that one.
+    startEdgeModifier(request.preset.kind, { allowBusy: true, looseParts: request.preset.looseParts, wallsSettled: true });
     // After the start, which forgets what an earlier "Edit" left; the worker answers later than this.
     edgeModifierPresetRef.current = request.preset;
     edgeRelayRef.current = request.relay?.length ? { shapeId: request.shapeId, historyLength: request.historyLength, entries: request.relay, poseTarget: request.relayPoseTarget } : null;
@@ -17103,6 +17160,27 @@ export function LayerlingEditor({
       setShellRebuildRound((round) => round + 1);
     });
   }, []);
+  const wallsWait = useCallback((id: string) => {
+    if (historyViewStateRef.current || editorClosedRef.current) return false;
+    const shape = shapesRef.current.find((candidate) => candidate.id === id);
+    return Boolean(shape && !bodyLocked(shape) && shellNeedingRebuild(shape) && !bodyIsLeft(rebuildLeftRef.current, shape, shapesRef.current));
+  }, []);
+  /**
+   * Waits until the walls of a resized hollow body are made again, without the pause a resize leaves for the next one:
+   * what is laid on its edges in between would keep the stretched walls. A body that cannot be hollowed at its new size
+   * is left as it is, as ever.
+   */
+  const settleWalls = useCallback(async (id: string) => {
+    const sourceProjectId = projectInfoRef.current.projectId;
+    const until = Date.now() + 180_000;
+    while (wallsWait(id) && projectInfoRef.current.projectId === sourceProjectId && Date.now() < until) {
+      const stale = shapesRef.current.find((shape) => shape.id === id);
+      if (stale && !projectInteractionActiveRef.current) rebuildResized(stale);
+      await new Promise((resolve) => window.setTimeout(resolve, 50));
+    }
+  }, [rebuildResized, wallsWait]);
+  wallsWaitRef.current = wallsWait;
+  settleWallsRef.current = settleWalls;
   useEffect(() => forgetLeft(rebuildLeftRef.current, shapesRef.current), [shapes]);
   useEffect(() => {
     if (historyViewState || projectInteractionActive || edgeModifier || shellTool || deleteFaceTool || shellRebuildBusyRef.current || textureRebuildBusyRef.current) return;
@@ -17688,6 +17766,9 @@ export function LayerlingEditor({
     const key = searchKey(session);
     const prepareId = cadModifierPrepareRef.current;
     const stopSearching = () => setEdgeModifier((current) => current?.searchingLargest ? { ...current, searchingLargest: false } : current);
+    largestEdgeSearchAbortRef.current?.abort();
+    const controller = new AbortController();
+    largestEdgeSearchAbortRef.current = controller;
     setEdgeModifier((current) => current ? { ...current, searchingLargest: true } : current);
     setNotice(t("status.edgeLargestSearching"), true);
     let found: { amount: number | null; endAmount?: number; sideAmount?: number };
@@ -17704,10 +17785,11 @@ export function LayerlingEditor({
         ...(kind === "fillet" && session.concave ? { concave: true } : {}),
         ...((kind === "fillet" || kind === "chamfer") && session.outward ? { outward: true } : {}),
         sessionId: prepareId,
-      }, [], LARGEST_EDGE_AMOUNT_TIMEOUT_MS);
+      }, [], LARGEST_EDGE_AMOUNT_TIMEOUT_MS, controller.signal);
       if (response.type !== "largest") throw new Error("The CAD worker did not return a size");
       found = response;
     } catch (error) {
+      if (controller.signal.aborted) return;
       stopSearching();
       // The tool is already opening again after a crash of the kernel and says so itself (#1970).
       if (edgeToolReopenedRef.current) return;
@@ -17718,6 +17800,8 @@ export function LayerlingEditor({
       const raw = error instanceof Error ? error.message : String(error ?? "");
       setNotice(cadModifierUserErrorMessage(raw) ?? raw);
       return;
+    } finally {
+      if (largestEdgeSearchAbortRef.current === controller) largestEdgeSearchAbortRef.current = null;
     }
     const current = edgeModifierRef.current;
     if (!current || cadModifierPrepareRef.current !== prepareId || searchKey(current) !== key) {
@@ -17765,6 +17849,21 @@ export function LayerlingEditor({
     writeMouldingSettings(moulding);
     setEdgeModifier((latest) => latest ? { ...latest, moulding, amount: Math.min(moulding.width, moulding.height), preview: null, busy: latest.selectedEdgeIds.length > 0, error: null } : latest);
   }, []);
+
+  // Esc while the edge tool still waits for its walls: as with the open tool below, the selection stays.
+  useEffect(() => {
+    if (!edgeStart) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== "Escape" || editorEditKeysHeld() || topPanel) return;
+      if (event.defaultPrevented || event.isComposing || escapeWasHandled(event)) return;
+      event.preventDefault();
+      markEscapeHandled(event);
+      setEdgeStart(null);
+      setNotice(t("status.edgeCancelled"));
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [edgeStart, topPanel]);
 
   useEffect(() => {
     if (!edgeModifier) return;
@@ -20430,9 +20529,19 @@ export function LayerlingEditor({
     const run = deleteFaceRunRef.current + 1;
     deleteFaceRunRef.current = run;
     setDeleteFaceTool({ shapeId: target.id, fingerprint: projectShapesFingerprint([target]), faces: null, selectedFaceIds: [], busy: false, error });
-    void prepareCadModifierForMcp(target, 25, { faces: true, faceMesh: true })
-      .then(({ response }) => {
-        if (deleteFaceRunRef.current !== run) return;
+    const read = async () => {
+      // The walls of a body just resized are made again first; the changed body has its faces read anew by the effect below.
+      if (wallsWait(target.id)) {
+        await settleWalls(target.id);
+        const now = shapesRef.current.find((shape) => shape.id === target.id);
+        if (deleteFaceRunRef.current !== run || !now || projectShapesFingerprint([now]) !== projectShapesFingerprint([target])) return null;
+      }
+      return prepareCadModifierForMcp(target, 25, { faces: true, faceMesh: true });
+    };
+    void read()
+      .then((prepared) => {
+        if (!prepared || deleteFaceRunRef.current !== run) return;
+        const { response } = prepared;
         const faces = response.faces?.mesh ? response.faces : null;
         setDeleteFaceTool((current) => current && current.shapeId === target.id ? { ...current, faces, error: faces ? current.error : "The faces of this body could not be read" } : current);
       })
@@ -20441,7 +20550,7 @@ export function LayerlingEditor({
         const message = error instanceof Error ? error.message : String(error);
         setDeleteFaceTool((current) => current && current.shapeId === target.id ? { ...current, error: message } : current);
       });
-  }, [prepareCadModifierForMcp]);
+  }, [prepareCadModifierForMcp, settleWalls, wallsWait]);
 
   // "Delete face" (#451): the worker reads the selected body's faces; clicks pick them, Delete closes the gap.
   const startDeleteFaceTool = useCallback(() => {
@@ -27134,9 +27243,10 @@ export function LayerlingEditor({
         }
         // The bore for a motor shaft (Discussion #2436): "round" clears the form, which the settings above leave
         // out, and a new form without a width starts from its own, as in the properties.
-        if ((target.kind === "gear" || target.kind === "hirth" || target.kind === "pulley" || target.kind === "turningKnob") && (params.boreForm === "round" || params.boreForm === "d" || params.boreForm === "doubleD" || params.boreForm === "spline")) {
+        if ((target.kind === "gear" || target.kind === "hirth" || target.kind === "pulley" || target.kind === "turningKnob") && (params.boreForm === "round" || params.boreForm === "d" || params.boreForm === "doubleD" || params.boreForm === "spline" || params.boreForm === "keyway")) {
           patch.boreForm = params.boreForm === "round" ? undefined : params.boreForm;
           if (params.boreFlat === undefined && patch.boreForm !== target.boreForm) patch.boreFlat = undefined;
+          if (params.boreKeyWidth === undefined && patch.boreForm !== target.boreForm) patch.boreKeyWidth = undefined;
           if (params.boreTeeth === undefined && patch.boreForm !== target.boreForm) patch.boreTeeth = undefined;
           if (patch.boreForm === undefined) patch.boreRotation = undefined;
         }
@@ -31228,6 +31338,13 @@ export function LayerlingEditor({
         };
       }
 
+      // The walls of a hollow body resized just before are made again first, or its edges and faces are those of the stretched one.
+      // Not under a hollow or face panel open on it, which goes by the body as it is.
+      if (EDGE_AND_FACE_ACTIONS.has(command.action) && typeof params.id === "string" && !shellToolRef.current && !deleteFaceToolRef.current && wallsWait(params.id)) {
+        invalidateCadModifierSession();
+        await settleWalls(params.id);
+      }
+
       if (command.action === "list_edges") {
         const target = findViewedShape(params.id);
         if (!target) throw new Error("Object not found");
@@ -33077,6 +33194,8 @@ export function LayerlingEditor({
     applyHistoryIndex,
     pruneOpenGroupHistory,
     openMcpProjectFile,
+    settleWalls,
+    wallsWait,
   ]);
 
   useEffect(() => {

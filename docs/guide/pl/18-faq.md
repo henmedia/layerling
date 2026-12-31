@@ -414,6 +414,12 @@ Walec ma jedną średnicę, więc każdy uchwyt zmienia oba boki naraz, niezale�
 
 Więcej: [Ustawienia kształtu](chapter:shapes#ustawienia-ksztaltu)
 
+### Rozmiar mojej części zmienia się, gdy kręcę kółkiem myszy. Jak temu zapobiec?
+
+Po kliknięciu w pole liczbowe kółko myszy zmienia jego wartość, dopóki wskaźnik jest nad polem, a z [[Ctrl]] małymi krokami. Po wpisaniu kliknij puste miejsce, a pole przestanie reagować. Aby chronić rozmiar na stałe, zaznacz część i kliknij tarczę na górze ustawień ({{ui:contextMenu.lockShape}}) lub naciśnij [[Ctrl]]+[[Shift]]+[[L]]: część nadal można przesuwać, obracać i grupować, ale zachowuje swój rozmiar. To samo kliknięcie lub ten sam skrót ją odblokowuje.
+
+Więcej: [Zaznaczanie](chapter:select-and-arrange#selecting)
+
 ### Dlaczego grupowanie się nie udaje albo dlaczego wynik ma luki?
 
 Albo któraś część nie jest zamknięta, o czym mówi komunikat, podając jej nazwę, albo dwie części prawie się spotykają, ale tak naprawdę się nie stykają. Rozgrupuj, wyrównaj części dokładnie albo trochę zmień rozmiar lub położenie i zgrupuj ponownie. Bardzo gęste siatki powyżej limitu cięcia zaimportowanych siatek w ogóle nie są łączone.
@@ -569,6 +575,12 @@ Więcej: [Kładzenie płasko na ścianie](chapter:select-and-arrange#kladzenie-p
 Ustaw tekst tak, aby sięgał w głąb części tak głęboko, jak ma być wpuszczony, a jego górna powierzchnia leżała równo z powierzchnią. Zaznacz tekst i część, kliknij {{ui:editor.tool.cutOut}}, zostaw {{ui:cutOut.clearance}} na 0 i kliknij {{ui:cutOut.apply}}: część dostaje kieszeń w kształcie liter, a tekst zostaje w niej równo z powierzchnią jako osobna bryła, której możesz nadać inny kolor albo wydrukować z innego filamentu. Logo lub dowolna inna bryła pełna działa tak samo.
 
 Więcej: [Wycinanie jednej bryły z drugiej](chapter:solids-and-holes#cutting-one-body-out-of-another)
+
+### Czy jest lista wszystkich kształtów i ich ustawień?
+
+Tak. [Katalog kształtów (PDF, po angielsku)](https://layerling.com/downloads/layerling-shapes.pdf) zawiera każdy kształt z biblioteki ze wszystkimi ustawieniami: wartością początkową, zakresem i działaniem. Powstaje od nowa przy każdym wydaniu.
+
+Więcej: [Wszystkie kształty na jednym arkuszu](chapter:shapes#wszystkie-ksztalty-na-jednym-arkuszu)
 
 ### Jak zagłębić logo w części na zadaną głębokość?
 

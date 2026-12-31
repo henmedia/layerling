@@ -6,7 +6,28 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+- **Shape library: the knurl stands under Mechanics & moving parts (Discussion #3266, nv1954-design):** It is a grip for knobs and tool handles and stood among the decorative outlines. The guide lists it there too. The start page and the README now name bearings among the mechanical shapes.
+
+- **A Discord server for the German community:** With the program in German, the footer now links it beside the forum, and a note on the start page tells about it. The server is run by a user, not by the layerling project.
+
+- **A long history of a large design takes a fraction of the room (Discussion #3224, uninteressant2026):** Every history step used to store every body again, and all of it was packed again at each save. A large design with a long history now stores each unchanged body once. With the reported design the data fell from 46 to 3 MB, the copy kept in the browser from 6.8 to 4.0 MB, and while it saves again the longest stop is under 0.1 seconds (about 0.3 before). Such a file needs this version or a newer one to open; small designs are written as before.
+
+- **Shape catalogue as a PDF (Facebook group, David Guess):** Every shape of the library with every setting, what it starts at, how far it goes and what it does, on layerling.com as one PDF made again with each release. Linked at the top of the shape library, in the user guide and in the FAQ.
+- **Saving a large design holds clicks back less (Discussion #3224, uninteressant2026):** A design with a long history keeps tens of MB of text, and the check sum of the saved file was taken over all of it in one stretch, at every save. It is now taken in pieces of 1 MB, and clicks and keys get their turn in between. Measured with the reported design, the stop at each further save fell from about 0.3 to 0.15 seconds; the first save after opening still stops for about half a second.
+
+- **Pulley: timing belts HTD 3M, HTD 5M, HTD 8M, T5 and AT5 (asked for by mail):** **Groove** now offers them beside GT2, V and round. HTD grooves follow the nominal dimensions of ISO 13050, T5 and AT5 the makers' tables. The larger pitch makes a larger pulley, and with it a wider bore fits. The smallest pulleys have 10 teeth for HTD 3M and T5, 12 for HTD 5M, 15 for AT5 and 22 for HTD 8M. GT2 pulleys stay as they were. Not test-printed with a real belt yet.
+
+- **A keyway in the bore of pulleys, gears, Hirth joints and turning knobs (asked for by mail):** **Bore shape** has a new choice **Keyway**, a slot for a shaft with a parallel key. Its width and depth follow DIN 6885-1 for the shaft diameter, and both can be set by hand. An AI sets it with `boreForm`, `boreKeyWidth` and `boreFlat`.
+
 - **Shelf connector: countersink inside the slots (Discussion #3263, medmed58):** **Countersink inside the slots** lets the screw heads sit flush where the boards rest instead of on the outer faces, to screw the connector on before the boards go in. It applies to all screws of the connector. A head too wide for the channel floor gets a shallower countersink there.
+
+- **Paint opens faster on a very large mesh:** On a body of 500,000 triangles it now opens in about 0.8 instead of 1.5 seconds, measured outside the browser. What is painted stays the same.
+
+- **Hollow bodies: an edge laid right after a resize keeps the wall thickness:** The walls of a hollow body are made again a moment after a resize. A fillet or chamfer opened in that moment, or sent by an AI, used the stretched body, and its walls stayed too thick for good. The edge tool now waits for the walls.
+
+- **"GT2 Pulley" is now called "Pulley":** It has long taken other belts too. Searching for GT2 still finds it, and existing designs show the new name. The guide has a picture of the new belts and the keyway.
+
+- **Fixes from a check of the whole program:** Merging a box with draw latches into one body no longer makes the clearance check report the break-off tabs as an overlap. Cancelling or undoing while the edge tool looks for the largest size that fits now stops the search at once. A few T and cross shelf connectors had a tiny gap in the mesh and are closed now. A hollowed body with a rounded edge and sharp inner edges keeps flat walls and an even floor when it is resized. Changing single corner radii or the layout of a text on a turned body shows at once. In the settings, a pulley's starting values follow the groove chosen there.
 
 ## 1.220.0
 

@@ -26,12 +26,12 @@ summary: Библиотека фигур, размеры числами и ма�
 - {{ui:library.section.holes}}: {{ui:shape.counterbore}} и {{ui:shape.countersink}} под головки винтов, {{ui:shape.teardrop}} для горизонтальных отверстий и {{ui:shape.port}} для гнёзд USB, HDMI, DisplayPort и RJ45. {{ui:threadInsert.title}} и {{ui:magnetPocket.title}} вырезают свои отверстия прямо в выделенном теле; их не перетаскивают в проект. {{ui:shape.keyhole}} позволяет повесить деталь на гвоздь или шуруп в стене. {{ui:drillJig.title}} ничего не вырезает: он делает рядом с телом пластину, которая ведёт сверло, чтобы получить такие же отверстия в дереве или металле.
 - {{ui:library.section.connections}}: {{ui:shape.thread}} (резьбовой стержень, винт, гайка и резьбовое отверстие), {{ui:shape.washer}} (ISO 7089), {{ui:shape.finishingWasher}} под винт с потайной головкой, {{ui:shape.turningKnob}} (звёздочка, барашек, стрелка или рифлёная под покупной болт, гайку, вставку или вал), печатающаяся в сборе {{ui:shape.hinge}}, {{ui:shape.foldingHandle}} (ручка для переноски, которая складывается плоско и печатается в сборе), {{ui:shape.dovetail}} и {{ui:shape.pipeClamp}}. Подробнее в разделе [Резьба и механика](chapter:threads-and-mechanics).
 - {{ui:library.section.enclosure}}: {{ui:shape.screwBoss}} для термовставок и саморезов, {{ui:shape.snapFit}} с упором, {{ui:shape.latch}} и {{ui:shape.rib}} или косынка. Подробнее в главе [Резьба и механика](chapter:threads-and-mechanics).
-- {{ui:library.section.mechanics}}: {{ui:shape.spring}}, {{ui:shape.gear}}, {{ui:shape.wormGearSet}}, {{ui:shape.hirth}}, {{ui:shape.pulley}}, {{ui:shape.ropePulley}} и {{ui:shape.bearing}}.
+- {{ui:library.section.mechanics}}: {{ui:shape.spring}}, {{ui:shape.gear}}, {{ui:shape.wormGearSet}}, {{ui:shape.hirth}}, {{ui:shape.pulley}}, {{ui:shape.ropePulley}}, {{ui:shape.knurl}} для захвата и {{ui:shape.bearing}}.
 - {{ui:library.section.machineParts}}: {{ui:shape.stepperMotor}} — это двигатель NEMA 17 в натуральную величину, чтобы построить вокруг него крепление или корпус. {{ui:shape.linearRail}} — это направляющая MGN9 или MGN12 в натуральную величину вместе с кареткой.
 - {{ui:library.section.systems}}: контейнеры и базовые плиты {{ui:shape.gridfinity}}, {{ui:shape.toolInsert}}, {{ui:shape.sbcBoard}} — одноплатный компьютер в натуральную величину, чтобы построить вокруг него корпус, {{ui:shape.fan}} — радиальные и осевые вентиляторы, отверстия под винты и воздушные отверстия которых могут проходить сквозь стенку, {{ui:shape.vesaPlate75}}, {{ui:shape.energyChain}} и {{ui:shape.marbleTrack}}, из которой собирают трассы.
 - {{ui:library.section.wallSystem}}: {{ui:shape.skadis}}, {{ui:shape.skadisBin}}, {{ui:shape.skadisCup}} и {{ui:shape.skadisBoard}} для перфорированных панелей с прорезями 5 × 15 мм в сетке 40 мм, а также {{ui:shape.skadisRail}}, {{ui:shape.skadisRailPeg}}, {{ui:shape.skadisOpenGrid}}, {{ui:shape.skadisOpenGridSnap}}, {{ui:shape.skadisOpenGridConnector}}, {{ui:shape.skadisTClip}}, {{ui:shape.skadisTClipSeat}}, {{ui:shape.skadisJoiner}}, {{ui:shape.skadisEdgeJoiner}} и {{ui:shape.skadisSnapPeg}}, а для любой стены — {{ui:shape.frenchCleat}} и {{ui:shape.shelfConnector}}. Подробнее в главе [Резьба и механика](chapter:threads-and-mechanics).
 - {{ui:library.section.lettering}}: {{ui:shape.text}}, в том числе по дуге окружности или по своей кривой, {{ui:shape.braille}}, {{ui:shape.nameTag}}, {{ui:shape.iconTag}} и {{ui:shape.qrCode}}. Подробнее в разделе [Текст](chapter:text).
-- {{ui:library.section.decorative}}: {{ui:shape.star}}, {{ui:shape.heart}}, {{ui:shape.crescent}}, {{ui:shape.knurl}} для захвата, {{ui:shape.patties}} — пластина с узором для трафаретов и штампов, а также {{ui:shape.pictureFrame}}.
+- {{ui:library.section.decorative}}: {{ui:shape.star}}, {{ui:shape.heart}}, {{ui:shape.crescent}}, {{ui:shape.patties}} — пластина с узором для трафаретов и штампов, а также {{ui:shape.pictureFrame}}.
 - {{ui:library.section.helpers}}: {{ui:shape.ruler}}, которая служит только для измерений и никогда не попадает в экспорт.
 - {{ui:library.section.architecture}}: {{ui:shape.archPart}} (в девяти стилях для окон, дверей, крыш и вывесок), {{ui:shape.houseRoof}}, {{ui:shape.corrugatedSheet}}, {{ui:shape.windowFrame}}, {{ui:shape.cagedLadder}}, {{ui:shape.latticeTower}}, {{ui:shape.entryStairs}} и {{ui:shape.gratingPlatform}}.
 - {{ui:library.section.bricks}}: детали конструктора с привычным шагом шипов любого размера: {{ui:brick.entry.plate}}, {{ui:brick.entry.tile}}, {{ui:brick.entry.jumper}}, {{ui:brick.entry.corner}}, {{ui:brick.entry.baseplate}}, {{ui:shape.brick}}, скосы, {{ui:brick.entry.ridge}}, {{ui:brick.entry.round}}, {{ui:brick.entry.cone}}, {{ui:brick.entry.arch}}, {{ui:brick.entry.steps}}, {{ui:brick.entry.gutter}}, {{ui:brick.type.figure}}, {{ui:brick.type.movingFigure}}, {{ui:brick.entry.pinHole}}, а также большие и мини-кирпичики.
@@ -59,6 +59,8 @@ summary: Библиотека фигур, размеры числами и ма�
 ## Все фигуры одним взглядом
 
 Все фигуры библиотеки по разделам — каждая с изображением и названием. Кнопка над списком печатает этот обзор отдельно или сохраняет его как PDF; при печати под каждой фигурой есть строка для собственных заметок.
+
+Все фигуры со всеми настройками, их диапазонами и действием есть также в [каталоге фигур (PDF, на английском)](https://layerling.com/downloads/layerling-shapes.pdf).
 
 {{shape-sheet}}
 
@@ -148,8 +150,9 @@ summary: Библиотека фигур, размеры числами и ма�
 | {{ui:shape.gear}} | Строит прямозубые, косозубые, шевронные, конические, внутренние, реечные, червячные и храповые передачи в {{ui:inspector.gearType}}. Для зацепления парным колёсам нужен одинаковый {{ui:prop.gearModule}}. |
 | {{ui:shape.wormGearSet}} | Размещает пару из червяка и вогнутого червячного колеса, уже выставленных в зацепление для компактных угловых передач с большим передаточным числом. |
 | {{ui:shape.hirth}} | Зубчатая торцовая муфта, сцепляющаяся с перевёрнутой копией самой себя под фиксированными углами. Переключите {{ui:prop.hirthProfile}} на {{ui:hirth.profileSaw}} для храповика с ходом в одну сторону. |
-| {{ui:shape.pulley}} | Шкив под зубчатый ремень GT2 или клиновой ремень с ребордами, ступицей и отверстием под вал или подшипник. Тип ручья выбирается в {{ui:prop.pulleyGroove}}, а посадка под подшипник — в {{ui:prop.pulleyBearing}}. |
+| {{ui:shape.pulley}} | Шкив под зубчатый ремень GT2/HTD/T5/AT5 или клиновой ремень с ребордами, ступицей и отверстием под вал или подшипник. Тип ручья выбирается в {{ui:prop.pulleyGroove}}, а посадка под подшипник — в {{ui:prop.pulleyBearing}}. |
 | {{ui:shape.ropePulley}} | Ролик с полукруглой канавкой и боковыми ребордами для верёвок, тросов и шнуров, с дополнительным местом {{ui:prop.pulleyBearing}}. |
+| {{ui:shape.knurl}} | Круглая цилиндрическая ручка с прямой, перекрёстной или мягкой округлой насечкой для регуляторов и рукояток, выбираемой в {{ui:prop.knurlPattern}}. |
 | {{ui:shape.bearing}} | Печатный в сборе подшипник скольжения из двух невыпадающих колец, работающий без поддержек. Выберите {{ui:prop.bearingPreset}}, например 608, и подберите {{ui:prop.bearingClearance}} под свой принтер. |
 
 **{{ui:library.section.machineParts}}**
@@ -209,7 +212,6 @@ summary: Библиотека фигур, размеры числами и ма�
 | {{ui:shape.star}} | Многолучевая звезда для украшений, штампов и вырезов. Настройки {{ui:prop.starPoints}} и {{ui:prop.starInnerSize}} меняют её от острой лучистой до массивной эмблемы. |
 | {{ui:shape.heart}} | Объёмное сердце для подарков, кулонов и инкрустаций. Параметр {{ui:prop.heartTipFillet}} скругляет острый нижний кончик, а {{ui:editor.tool.cookieCutter}} превращает его в формочку для печенья. |
 | {{ui:shape.crescent}} | Полумесяц для украшений, подвесок и вставок. Параметр {{ui:prop.crescentThickness}} делает серп тонким или широким, а {{ui:prop.crescentTipFillet}} скругляет оба острых кончика. |
-| {{ui:shape.knurl}} | Круглая цилиндрическая ручка с прямой, перекрёстной или мягкой округлой насечкой для регуляторов и рукояток, выбираемой в {{ui:prop.knurlPattern}}. |
 | {{ui:shape.patties}} | Пластина, заполненная повторяющимися отверстиями или выпуклыми фигурами (соты, сетка, полосы, сердца) для трафаретов, решёток и штампов. Настройте узор и тип в {{ui:prop.pattiesPattern}} и {{ui:prop.pattiesMode}}. |
 | {{ui:shape.pictureFrame}} | Печатная рамка с пазом сзади, задней крышкой, подставкой или настенным подвесом для фотографий и литофанов. |
 

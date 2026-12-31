@@ -26,12 +26,12 @@ layerling의 모든 파트는 도형에서 시작합니다. 도형을 조합하�
 - **{{ui:library.section.holes}}:** 나사 머리를 위한 {{ui:shape.counterbore}} 및 {{ui:shape.countersink}}, 수평 출력 시 처짐을 방지하는 {{ui:shape.teardrop}}, USB·HDMI·DisplayPort·RJ45 단자용 {{ui:shape.port}}. {{ui:threadInsert.title}} 및 {{ui:magnetPocket.title}} 도구는 디자인으로 드래그해 넣는 방식이 아니라 선택한 바디에 구멍을 직접 뚫습니다. {{ui:shape.keyhole}}를 쓰면 부품을 벽의 못이나 나사에 걸 수 있습니다. {{ui:drillJig.title}}는 아무것도 깎지 않습니다. 나무나 금속에 같은 구멍을 뚫을 수 있도록 드릴을 잡아 주는 판을 바디 옆에 만듭니다.
 - **{{ui:library.section.connections}}:** {{ui:shape.thread}}(나사봉, 나사, 너트 및 탭 구멍), 접시머리 나사 아래에 쓰는 {{ui:shape.washer}} (ISO 7089), {{ui:shape.finishingWasher}}, {{ui:shape.turningKnob}}(시판 볼트·너트·인서트·샤프트용 별형·날개형·포인터형·홈형 그립), 조립 없이 한 번에 출력되는(print-in-place) {{ui:shape.hinge}}, 한 번에 출력되어 평평하게 접히는 운반용 손잡이인 {{ui:shape.foldingHandle}}, {{ui:shape.dovetail}} 및 {{ui:shape.pipeClamp}}. 자세한 내용은 [나사산과 기구 설계](chapter:threads-and-mechanics)를 참고하세요.
 - **{{ui:library.section.enclosure}}:** 열삽입 인서트 및 셀프 태핑 나사용 {{ui:shape.screwBoss}}, 걸쇠가 포함된 {{ui:shape.snapFit}}, {{ui:shape.latch}}, 보강용 {{ui:shape.rib}}. 자세한 내용은 [나사산과 기구 설계](chapter:threads-and-mechanics)를 참고하세요.
-- **{{ui:library.section.mechanics}}:** {{ui:shape.spring}}, {{ui:shape.gear}}, {{ui:shape.wormGearSet}}, {{ui:shape.hirth}}, {{ui:shape.pulley}}, {{ui:shape.ropePulley}} 및 {{ui:shape.bearing}}.
+- **{{ui:library.section.mechanics}}:** {{ui:shape.spring}}, {{ui:shape.gear}}, {{ui:shape.wormGearSet}}, {{ui:shape.hirth}}, {{ui:shape.pulley}}, {{ui:shape.ropePulley}}, 손잡이 미끄럼 방지용 {{ui:shape.knurl}} 및 {{ui:shape.bearing}}.
 - **{{ui:library.section.machineParts}}:** {{ui:shape.stepperMotor}} 도형은 마운트나 케이스를 설계할 때 사용할 수 있는 실제 치수의 NEMA 17 모터입니다. {{ui:shape.linearRail}}은 캐리지가 함께 있는 실제 치수의 MGN9 또는 MGN12 레일입니다.
 - **{{ui:library.section.systems}}:** {{ui:shape.gridfinity}} 수납함 및 베이스플레이트, {{ui:shape.toolInsert}}, 케이스 제작을 위해 실제 크기로 구현된 싱글 보드 컴퓨터 모델인 {{ui:shape.sbcBoard}}, 나사 구멍과 통풍구가 벽을 관통하도록 구성할 수 있는 {{ui:shape.fan}}(블로워 팬 및 축류 팬), {{ui:shape.vesaPlate75}}, {{ui:shape.energyChain}}, 그리고 구슬 굴리기용 {{ui:shape.marbleTrack}}.
 - **{{ui:library.section.wallSystem}}:** 5 × 15 mm 슬롯이 40 mm 격자로 배치된 타공판용 {{ui:shape.skadis}}, {{ui:shape.skadisBin}}, {{ui:shape.skadisCup}}, {{ui:shape.skadisBoard}}, 그리고 {{ui:shape.skadisRail}}, {{ui:shape.skadisRailPeg}}, {{ui:shape.skadisOpenGrid}}, {{ui:shape.skadisOpenGridSnap}}, {{ui:shape.skadisOpenGridConnector}}, {{ui:shape.skadisTClip}}, {{ui:shape.skadisTClipSeat}}, {{ui:shape.skadisJoiner}}, {{ui:shape.skadisEdgeJoiner}} 및 {{ui:shape.skadisSnapPeg}}, 그리고 어느 벽에나 쓸 수 있는 {{ui:shape.frenchCleat}} 및 {{ui:shape.shelfConnector}}. 자세한 내용은 [나사산과 기구 설계](chapter:threads-and-mechanics)를 참고하세요.
 - **{{ui:library.section.lettering}}:** 원형 호나 직접 그린 곡선을 따라 배치할 수도 있는 {{ui:shape.text}}, {{ui:shape.braille}}, {{ui:shape.nameTag}}, {{ui:shape.iconTag}} 및 {{ui:shape.qrCode}}. 자세한 내용은 [텍스트](chapter:text)를 참고하세요.
-- **{{ui:library.section.decorative}}:** {{ui:shape.star}}, {{ui:shape.heart}}, {{ui:shape.crescent}}, 손잡이 미끄럼 방지용 {{ui:shape.knurl}}, 스텐실과 스탬프용 패턴 판인 {{ui:shape.patties}}, {{ui:shape.pictureFrame}}.
+- **{{ui:library.section.decorative}}:** {{ui:shape.star}}, {{ui:shape.heart}}, {{ui:shape.crescent}}, 스텐실과 스탬프용 패턴 판인 {{ui:shape.patties}}, {{ui:shape.pictureFrame}}.
 - **{{ui:library.section.helpers}}:** 내보내기 파일에는 포함되지 않는 순수 측정 도구인 {{ui:shape.ruler}}.
 - **{{ui:library.section.architecture}}:** {{ui:shape.archPart}}(창문, 문, 지붕, 간판용 9가지 양식), {{ui:shape.houseRoof}}, {{ui:shape.corrugatedSheet}}, {{ui:shape.windowFrame}}, {{ui:shape.cagedLadder}}, {{ui:shape.latticeTower}}, {{ui:shape.entryStairs}} 및 {{ui:shape.gratingPlatform}}.
 - **{{ui:library.section.bricks}}:** 일반적인 돌기 간격의 끼움 블록을 모든 크기로: {{ui:brick.entry.plate}}, {{ui:brick.entry.tile}}, {{ui:brick.entry.jumper}}, {{ui:brick.entry.corner}}, {{ui:brick.entry.baseplate}}, {{ui:shape.brick}}, 경사 블록, {{ui:brick.entry.ridge}}, {{ui:brick.entry.round}}, {{ui:brick.entry.cone}}, {{ui:brick.entry.arch}}, {{ui:brick.entry.steps}}, {{ui:brick.entry.gutter}}, {{ui:brick.type.figure}}, {{ui:brick.type.movingFigure}}, {{ui:brick.entry.pinHole}} 그리고 대형 블록과 미니 블록.
@@ -59,6 +59,8 @@ layerling의 모든 파트는 도형에서 시작합니다. 도형을 조합하�
 ## 모든 도형 한눈에 보기
 
 라이브러리의 모든 도형을 섹션별로 그림과 이름과 함께 모았습니다. 목록 위의 버튼을 누르면 이 개요만 따로 인쇄하거나 PDF로 저장할 수 있으며, 인쇄물에는 각 도형 아래에 메모를 적을 수 있는 줄이 들어갑니다.
+
+모든 도형의 모든 설정과 범위, 기능은 [도형 카탈로그(PDF, 영어)](https://layerling.com/downloads/layerling-shapes.pdf)에서도 볼 수 있습니다.
 
 {{shape-sheet}}
 
@@ -148,8 +150,9 @@ layerling의 모든 파트는 도형에서 시작합니다. 도형을 조합하�
 | {{ui:shape.gear}} | {{ui:inspector.gearType}} 설정으로 평기어, 헬리컬 기어, 헤링본 기어, 베벨 기어, 내접 기어, 랙, 웜, 웜휠, 래칫 기어를 만듭니다. 맞물리는 기어는 {{ui:prop.gearModule}} 값이 같아야 합니다. |
 | {{ui:shape.wormGearSet}} | 높은 감속비의 소형 직각 구동을 바로 만들 수 있도록 웜과 곡면 웜휠을 맞물린 상태로 나란히 배치합니다. |
 | {{ui:shape.hirth}} | 뒤집은 복제본과 정해진 각도마다 맞물려 잠기는 톱니형 커플링 원반입니다. {{ui:prop.hirthProfile}} 항목을 {{ui:hirth.profileSaw}} 값으로 바꾸면 한 방향 래칫이 됩니다. |
-| {{ui:shape.pulley}} | 플랜지, 허브, 모터 축 또는 베어링 구멍을 갖춘 GT2 타이밍 벨트 및 V-벨트 풀리입니다. {{ui:prop.pulleyGroove}} 항목에서 벨트 종류를 고르고 {{ui:prop.pulleyBearing}} 설정으로 베어링 자리를 추가하세요. |
+| {{ui:shape.pulley}} | 플랜지, 허브, 모터 축 또는 베어링 구멍을 갖춘 GT2/HTD/T5/AT5 타이밍 벨트 및 V-벨트 풀리입니다. {{ui:prop.pulleyGroove}} 항목에서 벨트 종류를 고르고 {{ui:prop.pulleyBearing}} 설정으로 베어링 자리를 추가하세요. |
 | {{ui:shape.ropePulley}} | 줄, 끈, 케이블용 둥근 홈과 양옆 플랜지가 있는 도르래 휠이며, 선택적으로 {{ui:prop.pulleyBearing}} 자리도 넣을 수 있습니다. |
+| {{ui:shape.knurl}} | 손잡이와 공구 그립용으로 직선, 격자 또는 부드러운 원형 홈이 새겨진 둥근 손잡이 원기둥입니다. 무늬는 {{ui:prop.knurlPattern}} 항목에서 고릅니다. |
 | {{ui:shape.bearing}} | 서포트 없이 한 번에 출력되어 돌아가는 두 개의 결합 링 구조 일체형 평베어링입니다. 608 같은 {{ui:prop.bearingPreset}} 규격을 고르고 프린터에 맞춰 {{ui:prop.bearingClearance}} 유격을 조절하세요. |
 
 **{{ui:library.section.machineParts}}**
@@ -209,7 +212,6 @@ layerling의 모든 파트는 도형에서 시작합니다. 도형을 조합하�
 | {{ui:shape.star}} | 장식, 도장, 컷아웃에 쓰는 다각 별 모양입니다. {{ui:prop.starPoints}} 및 {{ui:prop.starInnerSize}} 값을 조절해 뾰족한 별부터 묵직한 배지 형태까지 바꿀 수 있습니다. |
 | {{ui:shape.heart}} | 선물, 펜던트, 상감 장식용 입체 하트입니다. {{ui:prop.heartTipFillet}} 값으로 아래쪽 뾰족한 끝을 부드럽게 다듬고, {{ui:editor.tool.cookieCutter}} 도구를 적용해 쿠키 커터로도 바꿀 수 있습니다. |
 | {{ui:shape.crescent}} | 장신구, 펜던트, 상감 장식용 초승달입니다. {{ui:prop.crescentThickness}} 값으로 굵기를 조절하고 {{ui:prop.crescentTipFillet}} 설정으로 양 끝 뾰족한 부분을 둥글게 만듭니다. |
-| {{ui:shape.knurl}} | 손잡이와 공구 그립용으로 직선, 격자 또는 부드러운 원형 홈이 새겨진 둥근 손잡이 원기둥입니다. 무늬는 {{ui:prop.knurlPattern}} 항목에서 고릅니다. |
 | {{ui:shape.patties}} | 스텐실, 그릴, 도장용으로 벌집, 격자, 줄무늬, 하트 등의 반복 구멍이나 양각 무늬를 채운 판입니다. {{ui:prop.pattiesPattern}} 및 {{ui:prop.pattiesMode}} 항목을 선택하세요. |
 | {{ui:shape.pictureFrame}} | 사진과 리소페인용 뒷면 단차 홈, 뒷판, 받침대, 벽걸이 고리를 갖춘 출력형 액자입니다. |
 

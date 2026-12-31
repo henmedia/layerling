@@ -62,6 +62,7 @@ describe("audit gp23-10: chapters 3 and 9 bearing and Wall-System open patterns 
       "shape.bearing",
       "shape.gear",
       "shape.hirth",
+      "shape.knurl",
       "shape.pulley",
       "shape.ropePulley",
       "shape.spring",

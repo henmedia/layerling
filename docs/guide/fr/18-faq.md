@@ -414,6 +414,12 @@ Un cylindre n'a qu'un diamètre : chaque poignée change donc les deux côtés �
 
 Pour en savoir plus : [Les paramètres de la forme](chapter:shapes#les-parametres-de-la-forme)
 
+### La taille de ma pièce change quand je tourne la molette de la souris. Comment l'éviter ?
+
+Une fois que vous avez cliqué dans un champ numérique, la molette de la souris modifie sa valeur tant que le pointeur est sur le champ, par petits pas avec [[Ctrl]]. Cliquez dans un espace vide après la saisie, et le champ ne réagit plus. Pour protéger durablement la taille, sélectionnez la pièce et cliquez sur le bouclier en haut de ses réglages ({{ui:contextMenu.lockShape}}) ou appuyez sur [[Ctrl]]+[[Maj]]+[[L]] : la pièce peut toujours être déplacée, tournée et groupée, mais elle garde sa taille. Le même clic ou raccourci la déverrouille.
+
+Pour en savoir plus : [Sélection](chapter:select-and-arrange#selecting)
+
 ### Pourquoi le groupement échoue-t-il, ou pourquoi le résultat a-t-il des trous ?
 
 Soit une pièce n'est pas fermée, et le message la nomme, soit deux pièces se rejoignent presque sans vraiment se toucher. Dissociez le groupe, alignez exactement les pièces ou changez un peu une taille ou une position, puis groupez de nouveau. Les maillages très denses qui dépassent la limite de découpe des maillages importés ne sont pas réunis du tout.
@@ -569,6 +575,12 @@ Pour en savoir plus : [Poser à plat sur une face](chapter:select-and-arrange#po
 Placez le texte de façon qu'il pénètre dans la pièce aussi profondément que vous voulez l'encastrer, sa face supérieure affleurant la surface. Sélectionnez le texte et la pièce, cliquez sur {{ui:editor.tool.cutOut}}, laissez {{ui:cutOut.clearance}} à 0 et cliquez sur {{ui:cutOut.apply}} : la pièce reçoit une poche à la forme des lettres et le texte y reste à fleur, comme un corps à part que vous pouvez colorer autrement ou imprimer dans un autre filament. Un logo ou tout autre solide fonctionne de la même façon.
 
 Pour en savoir plus : [Découper un corps dans un autre](chapter:solids-and-holes#cutting-one-body-out-of-another)
+
+### Existe-t-il une liste de toutes les formes et de leurs réglages ?
+
+Oui. Le [catalogue des formes (PDF, en anglais)](https://layerling.com/downloads/layerling-shapes.pdf) présente chaque forme de la bibliothèque avec tous ses réglages : valeur de départ, limites et effet. Il est régénéré à chaque version.
+
+Pour en savoir plus : [Toutes les formes d'un coup d'œil](chapter:shapes#toutes-les-formes-d-un-coup-d-il)
 
 ### Comment encastrer un logo dans une pièce sur une profondeur donnée ?
 
