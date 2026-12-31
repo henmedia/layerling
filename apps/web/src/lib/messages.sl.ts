@@ -287,7 +287,7 @@ export const MESSAGES_SL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "welcome.includedEnclosureTitle": "Ohišja in elektronika",
   "welcome.includedEnclosureBody": "plošče Raspberry Pi in druge, odprtine za priključke USB, HDMI in omrežje, ventilatorji, koračni motorji, vijačni stebri, zaskočne kljukice, pokrovi, vzorci lukenj.",
   "welcome.includedMechanicsTitle": "Mehanika",
-  "welcome.includedMechanicsBody": "navoji, vijaki in matice, zobniki, jermenice, vzmeti, tečaji, energijske verige, nosilci in profili z utori.",
+  "welcome.includedMechanicsBody": "navoji, vijaki in matice, zobniki, jermenice, ležaji, vzmeti, tečaji, energijske verige, nosilci in profili z utori.",
   "welcome.includedPlayTitle": "Igra in ustvarjanje",
   "welcome.includedPlayBody": "gradbene kocke, ki se prilegajo tistim, ki jih že imaš, s figurami, steze za frnikole, flexi figure, modelčki za piškote in kalupi.",
   "welcome.includedModelTitle": "Makete",

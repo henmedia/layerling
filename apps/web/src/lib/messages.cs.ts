@@ -563,7 +563,7 @@ export const MESSAGES_CS: Record<MessageKey, string> & Partial<Record<PluralMess
   "welcome.includedEnclosureTitle": "Krabičky a elektronika",
   "welcome.includedEnclosureBody": "desky Raspberry Pi a další, otvory pro konektory USB, HDMI a síť, ventilátory, krokové motory, šroubové sloupky, zaklapávací háčky, víčka, vzory otvorů.",
   "welcome.includedMechanicsTitle": "Mechanika",
-  "welcome.includedMechanicsBody": "závity, šrouby a matice, ozubená kola, řemenice, pružiny, panty, energetické řetězy, nosníky a drážkové profily.",
+  "welcome.includedMechanicsBody": "závity, šrouby a matice, ozubená kola, řemenice, ložiska, pružiny, panty, energetické řetězy, nosníky a drážkové profily.",
   "welcome.includedPlayTitle": "Hraní a tvoření",
   "welcome.includedPlayBody": "stavební kostky, které pasují k těm, co už máte, s figurkami, kuličkové dráhy, flexi figurky, vykrajovátka a formy.",
   "welcome.includedModelTitle": "Modelářství",

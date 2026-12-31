@@ -285,7 +285,7 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "welcome.includedEnclosureTitle": "Kutular ve elektronik",
   "welcome.includedEnclosureBody": "Raspberry Pi ve diğer kartlar, USB, HDMI ve ağ girişleri için açıklıklar, fanlar, step motorlar, vida yuvaları, geçmeli kilitler, kapaklar, delik desenleri.",
   "welcome.includedMechanicsTitle": "Mekanik",
-  "welcome.includedMechanicsBody": "dişler, vidalar ve somunlar, dişliler, kasnaklar, yaylar, menteşeler, kablo zincirleri, kirişler ve kanallı profiller.",
+  "welcome.includedMechanicsBody": "dişler, vidalar ve somunlar, dişliler, kasnaklar, rulmanlar, yaylar, menteşeler, kablo zincirleri, kirişler ve kanallı profiller.",
   "welcome.includedPlayTitle": "Oyun ve el işi",
   "welcome.includedPlayBody": "elinizdekilere uyan yapı tuğlaları ve figürleri, misket yolları, esnek figürler, kurabiye kalıpları ve döküm kalıpları.",
   "welcome.includedModelTitle": "Maket",

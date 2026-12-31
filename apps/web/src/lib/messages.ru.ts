@@ -311,7 +311,7 @@ export const MESSAGES_RU: Partial<Record<MessageKey | PluralMessageKey, string>>
   "welcome.includedEnclosureTitle": "Корпуса и электроника",
   "welcome.includedEnclosureBody": "платы Raspberry Pi и другие, отверстия под гнёзда USB, HDMI и сети, вентиляторы, шаговые двигатели, бобышки под винты, защёлки, крышки, узоры отверстий.",
   "welcome.includedMechanicsTitle": "Механика",
-  "welcome.includedMechanicsBody": "резьба, винты и гайки, шестерни, шкивы, пружины, петли, гибкие кабель-каналы, балки и профили с пазами.",
+  "welcome.includedMechanicsBody": "резьба, винты и гайки, шестерни, шкивы, подшипники, пружины, петли, гибкие кабель-каналы, балки и профили с пазами.",
   "welcome.includedPlayTitle": "Игры и поделки",
   "welcome.includedPlayBody": "строительные кубики, подходящие к тем, что у вас уже есть, с фигурками, дорожки для шариков, флекси-фигурки, формочки для печенья и формы для литья.",
   "welcome.includedModelTitle": "Макеты",

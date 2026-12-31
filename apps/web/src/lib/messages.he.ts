@@ -306,7 +306,7 @@ export const MESSAGES_HE: Partial<Record<MessageKey | PluralMessageKey, string>>
   "welcome.includedEnclosureTitle": "מארזים ואלקטרוניקה",
   "welcome.includedEnclosureBody": "לוחות Raspberry Pi ואחרים, פתחים לשקעי USB, HDMI ורשת, מאווררים, מנועי צעד, עמודי בורג, תפסי נעילה, מכסים, תבניות חורים.",
   "welcome.includedMechanicsTitle": "מכניקה",
-  "welcome.includedMechanicsBody": "תבריגים, ברגים ואומים, גלגלי שיניים, גלגלות, קפיצים, צירים, שרשראות כבלים, קורות ופרופילים מחורצים.",
+  "welcome.includedMechanicsBody": "תבריגים, ברגים ואומים, גלגלי שיניים, גלגלות, מיסבים, קפיצים, צירים, שרשראות כבלים, קורות ופרופילים מחורצים.",
   "welcome.includedPlayTitle": "משחק ויצירה",
   "welcome.includedPlayBody": "לבני בנייה שמתאימות לאלה שכבר יש לכם, עם דמויות, מסלולי גולות, דמויות גמישות, חותכני עוגיות ותבניות יציקה.",
   "welcome.includedModelTitle": "בניית דגמים",

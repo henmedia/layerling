@@ -292,7 +292,7 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "welcome.includedEnclosureTitle": "Behuizingen en elektronica",
   "welcome.includedEnclosureBody": "Raspberry Pi- en andere borden, openingen voor USB-, HDMI- en netwerkaansluitingen, ventilatoren, stappenmotoren, schroefpalen, klikhaken, deksels, gatenpatronen.",
   "welcome.includedMechanicsTitle": "Mechanica",
-  "welcome.includedMechanicsBody": "schroefdraad, schroeven en moeren, tandwielen, poelies, veren, scharnieren, kabelrupsen, balken en sleufprofielen.",
+  "welcome.includedMechanicsBody": "schroefdraad, schroeven en moeren, tandwielen, poelies, lagers, veren, scharnieren, kabelrupsen, balken en sleufprofielen.",
   "welcome.includedPlayTitle": "Spelen en knutselen",
   "welcome.includedPlayBody": "bouwstenen die passen op de stenen die je al hebt, met figuren, knikkerbanen, flexi-figuren, uitsteekvormen en mallen.",
   "welcome.includedModelTitle": "Modelbouw",

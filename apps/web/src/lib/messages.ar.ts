@@ -314,7 +314,7 @@ export const MESSAGES_AR: Partial<Record<MessageKey | PluralMessageKey, string>>
   "welcome.includedEnclosureTitle": "العلب والإلكترونيات",
   "welcome.includedEnclosureBody": "لوحات Raspberry Pi وغيرها، وفتحات لمقابس USB وHDMI والشبكة، ومراوح، ومحركات خطوية، وأعمدة براغي، ومشابك طقّ، وأغطية، وأنماط ثقوب.",
   "welcome.includedMechanicsTitle": "الميكانيكا",
-  "welcome.includedMechanicsBody": "أسنان لولبية، وبراغي وصواميل، وتروس، وبكرات، ونوابض، ومفصلات، وسلاسل كابلات، وعوارض وبروفيلات بمجارٍ.",
+  "welcome.includedMechanicsBody": "أسنان لولبية، وبراغي وصواميل، وتروس، وبكرات، ومحامل، ونوابض، ومفصلات، وسلاسل كابلات، وعوارض وبروفيلات بمجارٍ.",
   "welcome.includedPlayTitle": "اللعب والأشغال اليدوية",
   "welcome.includedPlayBody": "مكعبات بناء تناسب ما لديك منها، مع شخصيات، ومسارات كرات زجاجية، وتماثيل مرنة، وقطّاعات كعك، وقوالب.",
   "welcome.includedModelTitle": "المجسّمات",

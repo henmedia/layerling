@@ -285,7 +285,7 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "welcome.includedEnclosureTitle": "케이스와 전자 부품",
   "welcome.includedEnclosureBody": "Raspberry Pi를 비롯한 여러 보드, USB·HDMI·네트워크 포트 구멍, 팬, 스테핑 모터, 스크류 보스, 스냅핏, 뚜껑, 구멍 패턴.",
   "welcome.includedMechanicsTitle": "기계 요소",
-  "welcome.includedMechanicsBody": "나사산, 나사와 너트, 기어, 풀리, 스프링, 경첩, 케이블 체인, 빔과 홈 프로파일.",
+  "welcome.includedMechanicsBody": "나사산, 나사와 너트, 기어, 풀리, 베어링, 스프링, 경첩, 케이블 체인, 빔과 홈 프로파일.",
   "welcome.includedPlayTitle": "놀이와 만들기",
   "welcome.includedPlayBody": "가지고 있는 블록과 맞는 조립 블록과 피규어, 구슬 트랙, 플렉시 피규어, 쿠키 커터, 몰드.",
   "welcome.includedModelTitle": "모형 제작",

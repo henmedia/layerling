@@ -285,7 +285,7 @@ export const MESSAGES_NB: Partial<Record<MessageKey, string>> = {
   "welcome.includedEnclosureTitle": "Kabinetter og elektronikk",
   "welcome.includedEnclosureBody": "Raspberry Pi og andre kort, åpninger for USB-, HDMI- og nettverkskontakter, vifter, steppermotorer, skruesokler, snapp-fester, lokk, hullmønstre.",
   "welcome.includedMechanicsTitle": "Mekanikk",
-  "welcome.includedMechanicsBody": "gjenger, skruer og muttere, tannhjul, reimskiver, fjærer, hengsler, kabelkjeder, bjelker og sporprofiler.",
+  "welcome.includedMechanicsBody": "gjenger, skruer og muttere, tannhjul, reimskiver, lagre, fjærer, hengsler, kabelkjeder, bjelker og sporprofiler.",
   "welcome.includedPlayTitle": "Lek og hobby",
   "welcome.includedPlayBody": "byggeklosser som passer til dem du har, med figurer, kulebaner, fleksible figurer, pepperkakeformer og støpeformer.",
   "welcome.includedModelTitle": "Modellbygging",

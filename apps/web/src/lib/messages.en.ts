@@ -293,7 +293,7 @@ export const MESSAGES_EN = {
   "welcome.includedEnclosureTitle": "Enclosures and electronics",
   "welcome.includedEnclosureBody": "Raspberry Pi and other boards, openings for USB, HDMI and network sockets, fans, stepper motors, screw bosses, snap-fits, lids, hole patterns.",
   "welcome.includedMechanicsTitle": "Mechanics",
-  "welcome.includedMechanicsBody": "threads, screws and nuts, gears, pulleys, springs, hinges, energy chains, beams and slotted profiles.",
+  "welcome.includedMechanicsBody": "threads, screws and nuts, gears, pulleys, bearings, springs, hinges, energy chains, beams and slotted profiles.",
   "welcome.includedPlayTitle": "Play and craft",
   "welcome.includedPlayBody": "building bricks that fit the ones you have, with figures, marble tracks, flexi figures, cookie cutters and molds.",
   "welcome.includedModelTitle": "Model making",

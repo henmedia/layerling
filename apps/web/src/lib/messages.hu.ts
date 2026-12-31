@@ -291,7 +291,7 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "welcome.includedEnclosureTitle": "Dobozok és elektronika",
   "welcome.includedEnclosureBody": "Raspberry Pi és más lapok, nyílások USB-, HDMI- és hálózati aljzatokhoz, ventilátorok, léptetőmotorok, csavarbakok, bepattanó kötések, fedelek, lyukminták.",
   "welcome.includedMechanicsTitle": "Mechanika",
-  "welcome.includedMechanicsBody": "menetek, csavarok és anyák, fogaskerekek, szíjtárcsák, rugók, zsanérok, energialáncok, gerendák és hornyos profilok.",
+  "welcome.includedMechanicsBody": "menetek, csavarok és anyák, fogaskerekek, szíjtárcsák, csapágyak, rugók, zsanérok, energialáncok, gerendák és hornyos profilok.",
   "welcome.includedPlayTitle": "Játék és barkácsolás",
   "welcome.includedPlayBody": "építőkockák, amelyek illenek a meglévőkhöz, figurákkal, golyópályák, flexi figurák, kekszkiszúrók és öntőformák.",
   "welcome.includedModelTitle": "Modellezés",

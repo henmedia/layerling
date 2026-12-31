@@ -51,7 +51,7 @@ Du kannst es auch **selbst betreiben**: als App installieren (dann startet es oh
 - **Schon alles drin** – über hundert Formen und Werkzeuge, alle in deinen Maßen:
   - **Ordnung:** Gridfinity-Boxen und -Grundplatten, Haken, Boxen und Becher für Lochwände mit Langlöchern, openGrid, French Cleat, Werkzeugeinsätze nach einem Foto.
   - **Gehäuse und Elektronik:** Raspberry-Pi- und andere Platinen, Öffnungen für USB-, HDMI- und Netzwerkbuchsen, Lüfter, Schrittmotoren, Schraubdome, Schnapphaken, Deckel, Lochmuster.
-  - **Mechanik:** Gewinde, Schrauben und Muttern, Zahnräder, Riemenscheiben, Federn, Scharniere, Energieketten, Träger und Nutprofile.
+  - **Mechanik:** Gewinde, Schrauben und Muttern, Zahnräder, Riemenscheiben, Lager, Federn, Scharniere, Energieketten, Träger und Nutprofile.
   - **Spielen und Basteln:** Bausteine, passend zu denen, die du schon hast, mit Figuren, dazu Murmelbahnen, Flexi-Figuren, Ausstechformen und Gussformen.
   - **Modellbau:** Türen, Fenster, Dächer, Treppen und Ziegelmauern.
   - **Deko und Schilder:** Vasen, Lampenschirme, Bilderrahmen, Edelsteine, Oberflächentexturen, Namensschilder, QR-Codes, Blindenschrift.

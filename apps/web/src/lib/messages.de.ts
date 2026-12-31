@@ -292,7 +292,7 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "welcome.includedEnclosureTitle": "Gehäuse und Elektronik",
   "welcome.includedEnclosureBody": "Raspberry-Pi- und andere Platinen, Öffnungen für USB-, HDMI- und Netzwerkbuchsen, Lüfter, Schrittmotoren, Schraubdome, Schnapphaken, Deckel, Lochmuster.",
   "welcome.includedMechanicsTitle": "Mechanik",
-  "welcome.includedMechanicsBody": "Gewinde, Schrauben und Muttern, Zahnräder, Riemenscheiben, Federn, Scharniere, Energieketten, Träger und Nutprofile.",
+  "welcome.includedMechanicsBody": "Gewinde, Schrauben und Muttern, Zahnräder, Riemenscheiben, Lager, Federn, Scharniere, Energieketten, Träger und Nutprofile.",
   "welcome.includedPlayTitle": "Spielen und Basteln",
   "welcome.includedPlayBody": "Bausteine, passend zu denen, die du schon hast, mit Figuren, dazu Murmelbahnen, Flexi-Figuren, Ausstechformen und Gussformen.",
   "welcome.includedModelTitle": "Modellbau",

@@ -293,7 +293,7 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "welcome.includedEnclosureTitle": "ケースと電子工作",
   "welcome.includedEnclosureBody": "Raspberry Piなどのボード、USB・HDMI・ネットワーク端子の開口、ファン、ステッピングモーター、ねじボス、スナップフィット、ふた、穴パターン。",
   "welcome.includedMechanicsTitle": "機構",
-  "welcome.includedMechanicsBody": "ねじ山、ねじとナット、歯車、プーリー、ばね、ヒンジ、ケーブルチェーン、形材と溝付きフレーム。",
+  "welcome.includedMechanicsBody": "ねじ山、ねじとナット、歯車、プーリー、ベアリング、ばね、ヒンジ、ケーブルチェーン、形材と溝付きフレーム。",
   "welcome.includedPlayTitle": "遊びと工作",
   "welcome.includedPlayBody": "手持ちのものに合うブロックと人形、ビー玉レール、フレキシ人形、クッキー型、成形用の型。",
   "welcome.includedModelTitle": "模型",

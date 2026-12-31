@@ -285,7 +285,7 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "welcome.includedEnclosureTitle": "Bekas dan elektronik",
   "welcome.includedEnclosureBody": "papan Raspberry Pi dan lain-lain, bukaan untuk soket USB, HDMI dan rangkaian, kipas, motor pelangkah, boss skru, pemasangan snap, penutup, corak lubang.",
   "welcome.includedMechanicsTitle": "Mekanik",
-  "welcome.includedMechanicsBody": "ulir, skru dan nat, gear, takal, spring, engsel, rantai kabel, rasuk dan profil beralur.",
+  "welcome.includedMechanicsBody": "ulir, skru dan nat, gear, takal, galas, spring, engsel, rantai kabel, rasuk dan profil beralur.",
   "welcome.includedPlayTitle": "Main dan kraf",
   "welcome.includedPlayBody": "bata binaan yang padan dengan yang anda ada, bersama figura, trek guli, figura flexi, pemotong biskut dan acuan.",
   "welcome.includedModelTitle": "Pembuatan model",

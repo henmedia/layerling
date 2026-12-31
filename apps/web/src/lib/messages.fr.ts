@@ -288,7 +288,7 @@ export const MESSAGES_FR: Partial<Record<MessageKey | PluralMessageKey, string>>
   "welcome.includedEnclosureTitle": "Boîtiers et électronique",
   "welcome.includedEnclosureBody": "cartes Raspberry Pi et autres, ouvertures pour prises USB, HDMI et réseau, ventilateurs, moteurs pas à pas, bossages à vis, clips à encliqueter, couvercles, motifs de trous.",
   "welcome.includedMechanicsTitle": "Mécanique",
-  "welcome.includedMechanicsBody": "filetages, vis et écrous, engrenages, poulies, ressorts, charnières, chaînes porte-câbles, poutrelles et profilés rainurés.",
+  "welcome.includedMechanicsBody": "filetages, vis et écrous, engrenages, poulies, roulements, ressorts, charnières, chaînes porte-câbles, poutrelles et profilés rainurés.",
   "welcome.includedPlayTitle": "Jeux et loisirs créatifs",
   "welcome.includedPlayBody": "briques de construction compatibles avec celles que vous avez, avec des figurines, circuits à billes, figurines flexi, emporte-pièces et moules.",
   "welcome.includedModelTitle": "Maquettes",

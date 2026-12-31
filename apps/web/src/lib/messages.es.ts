@@ -295,7 +295,7 @@ export const MESSAGES_ES: Partial<Record<MessageKey, string>> = {
   "welcome.includedEnclosureTitle": "Cajas y electrónica",
   "welcome.includedEnclosureBody": "placas Raspberry Pi y otras, aberturas para USB, HDMI y red, ventiladores, motores paso a paso, torretas para tornillos, clips de encaje, tapas, patrones de orificios.",
   "welcome.includedMechanicsTitle": "Mecánica",
-  "welcome.includedMechanicsBody": "roscas, tornillos y tuercas, engranajes, poleas, muelles, bisagras, cadenas portacables, vigas y perfiles ranurados.",
+  "welcome.includedMechanicsBody": "roscas, tornillos y tuercas, engranajes, poleas, rodamientos, muelles, bisagras, cadenas portacables, vigas y perfiles ranurados.",
   "welcome.includedPlayTitle": "Juego y manualidades",
   "welcome.includedPlayBody": "bloques de construcción que encajan con los que ya tienes, con figuras, pistas de canicas, figuras flexi, cortadores de galletas y moldes.",
   "welcome.includedModelTitle": "Maquetas",

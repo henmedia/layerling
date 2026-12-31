@@ -51,7 +51,7 @@ You can also **run it yourself**: install it as an app (it then starts without i
 - **Ready to use** – over a hundred shapes and tools, each in the size you need:
   - **Storage:** Gridfinity bins and baseplates, hooks, boxes and cups for slotted pegboards, openGrid, French cleats, tool inserts made from a photo.
   - **Enclosures and electronics:** Raspberry Pi and other boards, openings for USB, HDMI and network sockets, fans, stepper motors, screw bosses, snap-fits, lids, hole patterns.
-  - **Mechanics:** threads, screws and nuts, gears, pulleys, springs, hinges, energy chains, beams and slotted profiles.
+  - **Mechanics:** threads, screws and nuts, gears, pulleys, bearings, springs, hinges, energy chains, beams and slotted profiles.
   - **Play and craft:** building bricks that fit the ones you have, with figures, marble tracks, flexi figures, cookie cutters and molds.
   - **Model making:** doors, windows, roofs, stairs and brick walls.
   - **Decoration and signs:** vases, lampshades, picture frames, gemstones, surface textures, name tags, QR codes, Braille.

@@ -298,7 +298,7 @@ export const MESSAGES_UK: Partial<Record<MessageKey | PluralMessageKey, string>>
   "welcome.includedEnclosureTitle": "Корпуси та електроніка",
   "welcome.includedEnclosureBody": "плати Raspberry Pi та інші, отвори під гнізда USB, HDMI і мережі, вентилятори, крокові двигуни, стійки під гвинти, защіпки, кришки, візерунки отворів.",
   "welcome.includedMechanicsTitle": "Механіка",
-  "welcome.includedMechanicsBody": "різьба, гвинти й гайки, шестерні, шківи, пружини, завіси, кабельні ланцюги, балки й профілі з пазами.",
+  "welcome.includedMechanicsBody": "різьба, гвинти й гайки, шестерні, шківи, підшипники, пружини, завіси, кабельні ланцюги, балки й профілі з пазами.",
   "welcome.includedPlayTitle": "Ігри та рукоділля",
   "welcome.includedPlayBody": "будівельні цеглинки, що підходять до тих, які ви вже маєте, з фігурками, доріжки для кульок, гнучкі фігурки, формочки для печива й ливарні форми.",
   "welcome.includedModelTitle": "Макети",

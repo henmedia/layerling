@@ -293,7 +293,7 @@ export const MESSAGES_ZH_CN: Partial<Record<MessageKey, string>> = {
   "welcome.includedEnclosureTitle": "外壳与电子",
   "welcome.includedEnclosureBody": "Raspberry Pi 等各种开发板，USB、HDMI 和网络接口开孔，风扇，步进电机，螺丝柱，卡扣，盖子，孔阵列。",
   "welcome.includedMechanicsTitle": "机械",
-  "welcome.includedMechanicsBody": "螺纹、螺钉和螺母，齿轮，带轮，弹簧，铰链，拖链，工字梁和带槽型材。",
+  "welcome.includedMechanicsBody": "螺纹、螺钉和螺母，齿轮，带轮，轴承，弹簧，铰链，拖链，工字梁和带槽型材。",
   "welcome.includedPlayTitle": "玩具与手工",
   "welcome.includedPlayBody": "与你已有积木相配的积木和人偶，弹珠轨道，柔性人偶，饼干模具和浇铸模具。",
   "welcome.includedModelTitle": "模型制作",

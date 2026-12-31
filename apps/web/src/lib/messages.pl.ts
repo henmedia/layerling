@@ -308,7 +308,7 @@ export const MESSAGES_PL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "welcome.includedEnclosureTitle": "Obudowy i elektronika",
   "welcome.includedEnclosureBody": "płytki Raspberry Pi i inne, otwory na gniazda USB, HDMI i sieciowe, wentylatory, silniki krokowe, tulejki na wkręty, zatrzaski, pokrywki, wzory otworów.",
   "welcome.includedMechanicsTitle": "Mechanika",
-  "welcome.includedMechanicsBody": "gwinty, śruby i nakrętki, koła zębate, koła pasowe, sprężyny, zawiasy, prowadniki kabli, belki i profile rowkowe.",
+  "welcome.includedMechanicsBody": "gwinty, śruby i nakrętki, koła zębate, koła pasowe, łożyska, sprężyny, zawiasy, prowadniki kabli, belki i profile rowkowe.",
   "welcome.includedPlayTitle": "Zabawa i majsterkowanie",
   "welcome.includedPlayBody": "klocki pasujące do tych, które już masz, z figurkami, tory kulkowe, figurki flexi, foremki do ciastek i formy odlewnicze.",
   "welcome.includedModelTitle": "Modelarstwo",

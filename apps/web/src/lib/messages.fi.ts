@@ -285,7 +285,7 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "welcome.includedEnclosureTitle": "Kotelot ja elektroniikka",
   "welcome.includedEnclosureBody": "Raspberry Pi ja muut kortit, aukot USB-, HDMI- ja verkkoliittimille, tuulettimet, askelmoottorit, ruuvitapit, napsautusliitokset, kannet, reikäkuviot.",
   "welcome.includedMechanicsTitle": "Mekaniikka",
-  "welcome.includedMechanicsBody": "kierteet, ruuvit ja mutterit, hammaspyörät, hihnapyörät, jouset, saranat, kaapeliketjut, palkit ja uraprofiilit.",
+  "welcome.includedMechanicsBody": "kierteet, ruuvit ja mutterit, hammaspyörät, hihnapyörät, laakerit, jouset, saranat, kaapeliketjut, palkit ja uraprofiilit.",
   "welcome.includedPlayTitle": "Leikki ja askartelu",
   "welcome.includedPlayBody": "rakennuspalikat, jotka sopivat jo omistamiisi, hahmoineen, kuularadat, taipuisat hahmot, piparkakkumuotit ja valumuotit.",
   "welcome.includedModelTitle": "Pienoismallit",

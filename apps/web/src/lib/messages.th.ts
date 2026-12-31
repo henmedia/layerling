@@ -285,7 +285,7 @@ export const MESSAGES_TH: Partial<Record<MessageKey, string>> = {
   "welcome.includedEnclosureTitle": "กล่องอุปกรณ์และอิเล็กทรอนิกส์",
   "welcome.includedEnclosureBody": "บอร์ด Raspberry Pi และบอร์ดอื่น ๆ ช่องสำหรับพอร์ต USB, HDMI และเครือข่าย พัดลม สเต็ปเปอร์มอเตอร์ แป้นสกรู ตัวล็อกสแนป ฝา รูปแบบรู",
   "welcome.includedMechanicsTitle": "กลไก",
-  "welcome.includedMechanicsBody": "เกลียว สกรูและน็อต เฟือง พูลเลย์ สปริง บานพับ รางลากสายเคเบิล คานและโปรไฟล์ร่อง",
+  "welcome.includedMechanicsBody": "เกลียว สกรูและน็อต เฟือง พูลเลย์ ตลับลูกปืน สปริง บานพับ รางลากสายเคเบิล คานและโปรไฟล์ร่อง",
   "welcome.includedPlayTitle": "ของเล่นและงานประดิษฐ์",
   "welcome.includedPlayBody": "ตัวต่อที่เข้ากับของที่คุณมีอยู่ พร้อมฟิกเกอร์ รางลูกแก้ว ฟิกเกอร์ยืดหยุ่น แม่พิมพ์คุกกี้ และแม่พิมพ์หล่อ",
   "welcome.includedModelTitle": "งานโมเดล",

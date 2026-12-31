@@ -288,7 +288,7 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "welcome.includedEnclosureTitle": "Kapslingar och elektronik",
   "welcome.includedEnclosureBody": "Raspberry Pi och andra kort, öppningar för USB-, HDMI- och nätverksuttag, fläktar, stegmotorer, skruvtorn, snäpplås, lock, hålmönster.",
   "welcome.includedMechanicsTitle": "Mekanik",
-  "welcome.includedMechanicsBody": "gängor, skruvar och muttrar, kugghjul, remskivor, fjädrar, gångjärn, kabelkedjor, balkar och spårprofiler.",
+  "welcome.includedMechanicsBody": "gängor, skruvar och muttrar, kugghjul, remskivor, lager, fjädrar, gångjärn, kabelkedjor, balkar och spårprofiler.",
   "welcome.includedPlayTitle": "Lek och pyssel",
   "welcome.includedPlayBody": "byggklossar som passar dem du redan har, med figurer, kulbanor, flexifigurer, pepparkaksformar och gjutformar.",
   "welcome.includedModelTitle": "Modellbygge",

@@ -291,7 +291,7 @@ export const MESSAGES_RO: Partial<Record<MessageKey | PluralMessageKey, string>>
   "welcome.includedEnclosureTitle": "Carcase și electronică",
   "welcome.includedEnclosureBody": "plăci Raspberry Pi și altele, deschideri pentru mufe USB, HDMI și de rețea, ventilatoare, motoare pas cu pas, bosaje pentru șuruburi, prinderi cu clichet, capace, modele de găuri.",
   "welcome.includedMechanicsTitle": "Mecanică",
-  "welcome.includedMechanicsBody": "filete, șuruburi și piulițe, roți dințate, fulii, arcuri, balamale, lanțuri portcablu, grinzi și profile canelate.",
+  "welcome.includedMechanicsBody": "filete, șuruburi și piulițe, roți dințate, fulii, rulmenți, arcuri, balamale, lanțuri portcablu, grinzi și profile canelate.",
   "welcome.includedPlayTitle": "Joacă și hobby",
   "welcome.includedPlayBody": "cărămizi de construcție care se potrivesc cu cele pe care le ai, cu figurine, piste pentru bile, figuri flexi, tăietoare de biscuiți și matrițe.",
   "welcome.includedModelTitle": "Machete",

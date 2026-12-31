@@ -289,7 +289,7 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   "welcome.includedEnclosureTitle": "Scatole ed elettronica",
   "welcome.includedEnclosureBody": "schede Raspberry Pi e altre, aperture per prese USB, HDMI e di rete, ventole, motori passo-passo, torrette per viti, ganci a scatto, coperchi, schemi di fori.",
   "welcome.includedMechanicsTitle": "Meccanica",
-  "welcome.includedMechanicsBody": "filettature, viti e dadi, ingranaggi, pulegge, molle, cerniere, catene portacavi, travi e profilati scanalati.",
+  "welcome.includedMechanicsBody": "filettature, viti e dadi, ingranaggi, pulegge, cuscinetti, molle, cerniere, catene portacavi, travi e profilati scanalati.",
   "welcome.includedPlayTitle": "Gioco e fai da te",
   "welcome.includedPlayBody": "mattoncini compatibili con quelli che hai già, con personaggi, piste per biglie, figure flessibili, taglia-biscotti e stampi.",
   "welcome.includedModelTitle": "Modellismo",
