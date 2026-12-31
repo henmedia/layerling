@@ -721,24 +721,24 @@ export function EdgeModifierPanel({
       </div>
 
       <div className="edge-modifier-quick-actions" title={t("edge.quickAddHint")}>
-        <button type="button" className={activeQuickSelection.includes("all") ? "active" : ""} aria-pressed={activeQuickSelection.includes("all")} disabled={!prepared} onClick={onSelectAll}>{t("edge.allSharpEdges")}</button>
-        {onSelectTop ? <button type="button" className={activeQuickSelection.includes("top") ? "active" : ""} aria-pressed={activeQuickSelection.includes("top")} disabled={!prepared} title={t("edge.topEdgesHint")} onClick={(event) => onSelectTop(event.shiftKey || event.ctrlKey || event.metaKey)}>{t("edge.topEdges")}</button> : null}
-        {onSelectBottom ? <button type="button" className={activeQuickSelection.includes("bottom") ? "active" : ""} aria-pressed={activeQuickSelection.includes("bottom")} disabled={!prepared} title={t("edge.bottomEdgesHint")} onClick={(event) => onSelectBottom(event.shiftKey || event.ctrlKey || event.metaKey)}>{t("edge.bottomEdges")}</button> : null}
-        {onSelectVertical ? <button type="button" className={activeQuickSelection.includes("vertical") ? "active" : ""} aria-pressed={activeQuickSelection.includes("vertical")} disabled={!prepared} title={t("edge.verticalEdgesHint")} onClick={(event) => onSelectVertical(event.shiftKey || event.ctrlKey || event.metaKey)}>{t("edge.verticalEdges")}</button> : null}
-        {onSelectHorizontal ? <button type="button" className={activeQuickSelection.includes("horizontal") ? "active" : ""} aria-pressed={activeQuickSelection.includes("horizontal")} disabled={!prepared} title={t("edge.horizontalEdgesHint")} onClick={(event) => onSelectHorizontal(event.shiftKey || event.ctrlKey || event.metaKey)}>{t("edge.horizontalEdges")}</button> : null}
+        <button type="button" className={activeQuickSelection.includes("all") ? "active" : ""} aria-pressed={activeQuickSelection.includes("all")} disabled={!prepared || searchingLargest} onClick={onSelectAll}>{t("edge.allSharpEdges")}</button>
+        {onSelectTop ? <button type="button" className={activeQuickSelection.includes("top") ? "active" : ""} aria-pressed={activeQuickSelection.includes("top")} disabled={!prepared || searchingLargest} title={t("edge.topEdgesHint")} onClick={(event) => onSelectTop(event.shiftKey || event.ctrlKey || event.metaKey)}>{t("edge.topEdges")}</button> : null}
+        {onSelectBottom ? <button type="button" className={activeQuickSelection.includes("bottom") ? "active" : ""} aria-pressed={activeQuickSelection.includes("bottom")} disabled={!prepared || searchingLargest} title={t("edge.bottomEdgesHint")} onClick={(event) => onSelectBottom(event.shiftKey || event.ctrlKey || event.metaKey)}>{t("edge.bottomEdges")}</button> : null}
+        {onSelectVertical ? <button type="button" className={activeQuickSelection.includes("vertical") ? "active" : ""} aria-pressed={activeQuickSelection.includes("vertical")} disabled={!prepared || searchingLargest} title={t("edge.verticalEdgesHint")} onClick={(event) => onSelectVertical(event.shiftKey || event.ctrlKey || event.metaKey)}>{t("edge.verticalEdges")}</button> : null}
+        {onSelectHorizontal ? <button type="button" className={activeQuickSelection.includes("horizontal") ? "active" : ""} aria-pressed={activeQuickSelection.includes("horizontal")} disabled={!prepared || searchingLargest} title={t("edge.horizontalEdgesHint")} onClick={(event) => onSelectHorizontal(event.shiftKey || event.ctrlKey || event.metaKey)}>{t("edge.horizontalEdges")}</button> : null}
         {onFacePickModeChange ? (
           <button
             type="button"
             className={facePickMode ? "active" : ""}
             aria-pressed={facePickMode}
-            disabled={!prepared || !facePickAvailable}
+            disabled={!prepared || searchingLargest || !facePickAvailable}
             title={!prepared || facePickAvailable ? t("edge.pickFaceHint") : (facePickDisabledReason ?? t("edge.pickFaceDisabledMesh"))}
             onClick={() => onFacePickModeChange(!facePickMode)}
           >
             {t("edge.pickFace")}
           </button>
         ) : null}
-        <button type="button" disabled={!prepared} onClick={onClear}>{t("edge.clear")}</button>
+        <button type="button" disabled={!prepared || searchingLargest} onClick={onClear}>{t("edge.clear")}</button>
       </div>
 
       <EdgeFeatureHistory
@@ -758,7 +758,7 @@ export function EdgeModifierPanel({
               role="radio"
               aria-checked={kind === "chamfer"}
               className={kind === "chamfer" ? "active" : ""}
-              disabled={!prepared}
+              disabled={!prepared || searchingLargest}
               onClick={() => onKindChange("chamfer")}
             >
               {t("editor.tool.chamfer")}
@@ -768,7 +768,7 @@ export function EdgeModifierPanel({
               role="radio"
               aria-checked={kind === "chamfillet"}
               className={kind === "chamfillet" ? "active" : ""}
-              disabled={!prepared}
+              disabled={!prepared || searchingLargest}
               title={t("edge.chamfilletHint")}
               {...settingHintProps(t("edge.chamfillet"), t("edge.chamfilletHint"), "chamfer-vs-fillet")}
               onClick={() => onKindChange("chamfillet")}
@@ -795,7 +795,7 @@ export function EdgeModifierPanel({
                   aria-checked={checked}
                   tabIndex={checked ? 0 : -1}
                   className={checked ? "active" : ""}
-                  disabled={!prepared}
+                  disabled={!prepared || searchingLargest}
                   title={option.hint}
                   {...settingHintProps(option.label, option.hint, option.picture)}
                   onClick={() => selectFilletShape(option.id)}
@@ -812,7 +812,7 @@ export function EdgeModifierPanel({
 
       {kind === "chamfer" && outwardAvailable && onOutwardChange ? (
         <label className="edge-modifier-check" title={t("edge.outwardHint")}>
-          <input type="checkbox" checked={outwardOn} disabled={!prepared} onChange={(event) => onOutwardChange(event.currentTarget.checked)} />
+          <input type="checkbox" checked={outwardOn} disabled={!prepared || searchingLargest} onChange={(event) => onOutwardChange(event.currentTarget.checked)} />
           <span {...settingHintProps(t("edge.outward"), t("edge.outwardHint"))}>{t("edge.outward")}</span>
         </label>
       ) : null}
@@ -891,7 +891,7 @@ export function EdgeModifierPanel({
         </div>
       ) : null}
 
-      {kind === "chamfer" || kind === "chamfillet" ? <EdgeModifierSlider label={t("edge.angle")} hint={t("edge.angleHint")} value={chamferAngle} min={kind === "chamfillet" ? 15 : 5} max={kind === "chamfillet" ? 75 : 85} step={1} decimals={2} unit="°" workspace={workspace} disabled={!prepared} onChange={onChamferAngleChange} /> : null}
+      {kind === "chamfer" || kind === "chamfillet" ? <EdgeModifierSlider label={t("edge.angle")} hint={t("edge.angleHint")} value={chamferAngle} min={kind === "chamfillet" ? 15 : 5} max={kind === "chamfillet" ? 75 : 85} step={1} decimals={2} unit="°" workspace={workspace} disabled={!prepared || searchingLargest} onChange={onChamferAngleChange} /> : null}
 
       {plateOverhang && !outwardOn && !moulding ? (
         // A rounded edge on the plate begins level with it, so its first layers hang in the air: say it here, where

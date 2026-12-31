@@ -5121,6 +5121,7 @@ export function LayerlingEditor({
   const cadModifierBaseFingerprintRef = useRef("");
   const cadModifierSourcePartsRef = useRef<WorkplaneShape[]>([]);
   const cadModifierWatchdogRef = useRef<{ requestId: number; phase: CadModifierRequestPhase; cancelTimer: () => void } | null>(null);
+  const largestEdgeSearchAbortRef = useRef<AbortController | null>(null);
   // The edge worker's kernel: its time limits count only once it is loaded (lib/cadKernelGate.ts, #1612).
   const cadModifierKernelGateRef = useRef<KernelGate | null>(null);
   const cadPreviewSendRef = useRef<(payload: CadPreviewPayload) => number | null>(() => null);
@@ -5448,7 +5449,7 @@ export function LayerlingEditor({
   const invalidateCadModifierSession = useCallback(() => {
     const wasActive = cadModifierBaseShapeRef.current !== null;
     if (!wasActive) return false;
-    const hadInFlightRequest = cadModifierWatchdogRef.current !== null;
+    const hadInFlightRequest = cadModifierWatchdogRef.current !== null || edgeModifierRef.current?.searchingLargest === true || largestEdgeSearchAbortRef.current !== null;
     clearCadModifierWatchdog();
     cadPreviewQueueRef.current.reset();
     const requestId = cadModifierRequestRef.current + 1;
@@ -5463,6 +5464,9 @@ export function LayerlingEditor({
     } else {
       cadModifierWorkerRef.current?.postMessage({ type: "dispose", requestId } satisfies CadModifierWorkerRequest);
     }
+    const largestAbort = largestEdgeSearchAbortRef.current;
+    largestEdgeSearchAbortRef.current = null;
+    largestAbort?.abort();
     cadModifierBaseShapeRef.current = null;
     cadModifierBaseFingerprintRef.current = "";
     cadModifierSourcePartsRef.current = [];
@@ -6057,7 +6061,7 @@ export function LayerlingEditor({
     // Nebenwirkungen (setNotice) hier im Funktionskoerper, nicht im
     // setState-Updater - der laeuft unter React StrictMode doppelt.
     const current = edgeModifierRef.current;
-    if (!current || current.busy) return;
+    if (!current || current.busy || current.searchingLargest) return;
     let sharpAngle = current.sharpAngle;
     let allowed = new Set(current.edges.filter((edge) => selectableCadModifierEdge(edge, sharpAngle)).map((edge) => edge.id));
     let notice: string | null = null;
@@ -17630,6 +17634,9 @@ export function LayerlingEditor({
     const key = searchKey(session);
     const prepareId = cadModifierPrepareRef.current;
     const stopSearching = () => setEdgeModifier((current) => current?.searchingLargest ? { ...current, searchingLargest: false } : current);
+    largestEdgeSearchAbortRef.current?.abort();
+    const controller = new AbortController();
+    largestEdgeSearchAbortRef.current = controller;
     setEdgeModifier((current) => current ? { ...current, searchingLargest: true } : current);
     setNotice(t("status.edgeLargestSearching"), true);
     let found: { amount: number | null; endAmount?: number; sideAmount?: number };
@@ -17646,10 +17653,11 @@ export function LayerlingEditor({
         ...(kind === "fillet" && session.concave ? { concave: true } : {}),
         ...((kind === "fillet" || kind === "chamfer") && session.outward ? { outward: true } : {}),
         sessionId: prepareId,
-      }, [], LARGEST_EDGE_AMOUNT_TIMEOUT_MS);
+      }, [], LARGEST_EDGE_AMOUNT_TIMEOUT_MS, controller.signal);
       if (response.type !== "largest") throw new Error("The CAD worker did not return a size");
       found = response;
     } catch (error) {
+      if (controller.signal.aborted) return;
       stopSearching();
       // The tool is already opening again after a crash of the kernel and says so itself (#1970).
       if (edgeToolReopenedRef.current) return;
@@ -17660,6 +17668,8 @@ export function LayerlingEditor({
       const raw = error instanceof Error ? error.message : String(error ?? "");
       setNotice(cadModifierUserErrorMessage(raw) ?? raw);
       return;
+    } finally {
+      if (largestEdgeSearchAbortRef.current === controller) largestEdgeSearchAbortRef.current = null;
     }
     const current = edgeModifierRef.current;
     if (!current || cadModifierPrepareRef.current !== prepareId || searchKey(current) !== key) {
