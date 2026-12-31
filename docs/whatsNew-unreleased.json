@@ -1,6 +1,96 @@
 [
   {
     "title": {
+      "en": "New: Drilling jig",
+      "de": "Neu: Bohrschablone",
+      "da": "Nyt: Boreskabelon"
+    },
+    "body": {
+      "en": "A printed plate guides your drill, so holes in wood or metal land exactly where they are in the design. Choose the screw and the drill follows; stops hold the plate at the edge of the workpiece.\n\nIt works for new spots and for the round holes a face already has, on flat faces, discs and pipes. You find it among the holes in the shape library and in the Thread insert window.",
+      "de": "Eine gedruckte Platte führt den Bohrer, damit Löcher in Holz oder Metall genau dort sitzen wie im Entwurf. Wähle die Schraube, der passende Bohrer ergibt sich daraus; Anschläge halten die Platte an der Kante des Werkstücks.\n\nDas geht für neue Stellen und für die runden Löcher, die eine Fläche schon hat, auf ebenen Flächen, Scheiben und Rohren. Du findest sie bei den Löchern in der Formenbibliothek und im Fenster des Gewindeeinsatzes.",
+      "da": "En printet plade styrer boret, så huller i træ eller metal sidder præcis som i designet. Vælg skruen, så følger boret med; anslag holder pladen mod kanten af emnet.\n\nDet virker til nye steder og til de runde huller, en flade allerede har, på plane flader, skiver og rør. Du finder den blandt hullerne i formbiblioteket og i vinduet til gevindindsatsen."
+    },
+    "image": {
+      "file": "drilling-jig.jpg",
+      "width": 1200,
+      "height": 770
+    },
+    "guide": {
+      "section": "drillJig"
+    }
+  },
+  {
+    "title": {
+      "en": "Thread insert and magnet pocket: several holes at once",
+      "de": "Gewindeeinsatz und Magnet-Tasche: mehrere Löcher auf einmal",
+      "da": "Gevindindsats og magnetlomme: flere huller på én gang"
+    },
+    "body": {
+      "en": "Set the holes in a row, in a circle, along the edge or in the corners, and the same again on the opposite side or on other faces. On a ring, one click finds the middle. You see every hole beforehand: green fits, red does not.",
+      "de": "Setze die Löcher in einer Reihe, im Kreis, entlang der Kante oder in den Ecken, und dasselbe noch einmal auf der gegenüberliegenden Seite oder auf anderen Flächen. Auf einem Ring findet ein Klick die Mitte. Du siehst jedes Loch vorher: Grün passt, Rot nicht.",
+      "da": "Sæt hullerne i en række, i en cirkel, langs kanten eller i hjørnerne, og det samme igen på den modsatte side eller på andre flader. På en ring finder ét klik midten. Du ser hvert hul på forhånd: grøn passer, rød gør ikke."
+    },
+    "image": {
+      "file": "several-inserts.jpg",
+      "width": 1200,
+      "height": 690
+    },
+    "guide": [
+      {
+        "section": "threadInsert"
+      },
+      {
+        "section": "magnetPocket"
+      }
+    ]
+  },
+  {
+    "title": {
+      "en": "Ribbon: right-click a group to set it up",
+      "de": "Menüband: eine Gruppe per Rechtsklick einstellen",
+      "da": "Båndet: indstil en gruppe med højreklik"
+    },
+    "body": {
+      "en": "Right-click a group's name in the ribbon (on a tablet, hold it) to keep it folded or open, move it left or right or take it out. The same menu opens the ribbon settings.",
+      "de": "Ein Rechtsklick auf den Namen einer Gruppe im Menüband (auf dem Tablet: lange drücken) hält sie eingeklappt oder offen, schiebt sie nach links oder rechts oder nimmt sie heraus. Dasselbe Menü öffnet die Einstellungen des Menübands.",
+      "da": "Højreklik på en gruppes navn i båndet (på en tablet: hold fingeren på det) for at holde den foldet sammen eller åben, flytte den til venstre eller højre eller fjerne den. Samme menu åbner indstillingerne for båndet."
+    },
+    "guide": {
+      "section": "ribbonButtons"
+    }
+  },
+  {
+    "title": {
+      "en": "Paint: smooth borders and a mirror",
+      "de": "Bemalen: Ränder glätten und Spiegeln",
+      "da": "Mal: udglat farvekanter og spejl"
+    },
+    "body": {
+      "en": "Where two colours meet in steps or waves, “Smooth borders” makes a smooth line of it, under the brush or for the whole body at once. The surface stays as it is, and lines in the view show the result first.\n\n“Mirror” paints the other side along with every stroke: two eyes, two ears or four paws in one go.",
+      "de": "Wo zwei Farben in Stufen oder Wellen aneinanderstoßen, macht „Ränder glätten“ daraus eine glatte Linie, unter dem Pinsel oder am ganzen Körper auf einmal. Die Oberfläche bleibt, wie sie ist, und Linien in der Ansicht zeigen das Ergebnis vorher.\n\n„Spiegeln“ malt bei jedem Strich die andere Seite mit: zwei Augen, zwei Ohren oder vier Pfoten in einem Zug.",
+      "da": "Hvor to farver mødes i trin eller bølger, laver “Udglat farvekanter” en glat linje, under penslen eller på hele emnet på én gang. Overfladen forbliver, som den er, og linjer i visningen viser resultatet først.\n\n“Spejl” maler den anden side med ved hvert strøg: to øjne, to ører eller fire poter på én gang."
+    },
+    "guide": {
+      "section": "paint"
+    }
+  },
+  {
+    "title": {
+      "en": "Tool insert: saved settings, shapes and PDFs as tools",
+      "de": "Werkzeugeinlage: gespeicherte Einstellungen, Formen und PDFs als Werkzeuge",
+      "da": "Værktøjsindsats: gemte indstillinger, former og PDF'er som værktøj"
+    },
+    "body": {
+      "en": "A new insert starts with the settings of the last one, and you can save settings under a name for a matching insert later.\n\nThe pockets can now also come from the selected shapes of your design or from a PDF, such as a scan of traced tools: it comes in at its true size. With Gridfinity there are half cells of 21 mm.",
+      "de": "Eine neue Einlage beginnt mit den Einstellungen der letzten, und du kannst Einstellungen unter einem Namen speichern, für eine passende Einlage später.\n\nDie Taschen können jetzt auch aus den ausgewählten Formen deines Entwurfs kommen oder aus einem PDF, etwa dem Scan umrandeter Werkzeuge: Es kommt in wahrer Größe herein. Mit Gridfinity gibt es halbe Zellen von 21 mm.",
+      "da": "En ny indsats begynder med indstillingerne fra den sidste, og du kan gemme indstillinger under et navn til en matchende indsats senere.\n\nLommerne kan nu også komme fra de valgte former i dit design eller fra en PDF, for eksempel en scanning af optegnet værktøj: den kommer ind i sand størrelse. Med Gridfinity er der halve celler på 21 mm."
+    },
+    "guide": {
+      "section": "toolInsert"
+    }
+  },
+  {
+    "title": {
       "en": "Bambu H2D and X2D: see what only one nozzle reaches",
       "de": "Bambu H2D und X2D: sehen, was nur eine Düse erreicht",
       "da": "Bambu H2D og X2D: se hvad kun den ene dyse når"
@@ -147,6 +237,21 @@
   },
   {
     "title": {
+      "en": "Threads in lids and collars: grow along, and straight at a click",
+      "de": "Gewinde in Deckeln und Ringen: wachsen mit, und mit einem Klick gerade",
+      "da": "Gevind i låg og ringe: vokser med, og lige med et klik"
+    },
+    "body": {
+      "en": "A threaded hole cut straight into a thin round ring now grows and shrinks with its group, as one in a jar already did. Screw holes keep their size.\n\nIf a thread is tapered, as on NPT pipes, the properties now say so, and Make it straight switches the taper off. Handy when a lid gets tighter towards one end.",
+      "de": "Ein Gewindeloch, das direkt in einen dünnen runden Ring geschnitten ist, wächst und schrumpft jetzt mit seiner Gruppe, so wie bisher schon das in einem Glas. Schraubenlöcher behalten ihre Größe.\n\nIst ein Gewinde kegelig wie bei NPT-Rohren, steht das jetzt in den Eigenschaften, und „Gerade machen“ schaltet den Kegel aus. Praktisch, wenn ein Deckel zu einem Ende hin enger wird.",
+      "da": "Et gevindhul, der er skåret direkte i en tynd rund ring, vokser og krymper nu med sin gruppe, som det i et glas allerede gjorde. Skruehuller beholder deres størrelse.\n\nEr et gevind konisk som på NPT-rør, står det nu i egenskaberne, og Gør det lige slår konusen fra. Praktisk, når et låg bliver strammere mod den ene ende."
+    },
+    "guide": {
+      "chapter": "threads"
+    }
+  },
+  {
+    "title": {
       "en": "Cone roofs: shingles keep their width all the way up",
       "de": "Kegeldächer: Schindeln bleiben bis oben gleich breit",
       "da": "Kegletage: skifer og spån beholder bredden op til spidsen"
@@ -200,6 +305,18 @@
       "en": "In version 1.220.0 the STEP export stopped with “window is not defined” when the program was set to English. It works again. Other languages were not affected.",
       "de": "In Version 1.220.0 brach der STEP-Export mit „window is not defined“ ab, wenn das Programm auf Englisch gestellt war. Jetzt klappt er wieder. Andere Sprachen waren nicht betroffen.",
       "da": "I version 1.220.0 stoppede STEP-eksporten med “window is not defined”, når programmet var sat til engelsk. Nu virker den igen. Andre sprog var ikke berørt."
+    }
+  },
+  {
+    "title": {
+      "en": "3MF and OBJ: colours stay in place beside loose holes",
+      "de": "3MF und OBJ: Farben bleiben neben losen Löchern, wo sie sind",
+      "da": "3MF og OBJ: farverne bliver på plads ved løse huller"
+    },
+    "body": {
+      "en": "If a hole that is not grouped went through a group in its parts' colours or through a painted body, the exported file had wrong colours beside it. Now the file has the colours you see on the screen, and the walls of the hole take the colour of the part behind them.\n\nParts let in flush, such as a star in a sign, keep their colour in the file too.",
+      "de": "Ging ein nicht gruppiertes Loch durch eine Gruppe in den Farben ihrer Teile oder durch einen bemalten Körper, hatte die exportierte Datei daneben falsche Farben. Jetzt hat die Datei die Farben, die du auf dem Bildschirm siehst, und die Wände des Lochs nehmen die Farbe des Teils dahinter an.\n\nAuch bündig eingelassene Teile, zum Beispiel ein Stern in einem Schild, behalten in der Datei ihre Farbe.",
+      "da": "Gik et hul, der ikke var grupperet, gennem en gruppe i delenes farver eller gennem et malet legeme, havde den eksporterede fil forkerte farver ved siden af. Nu har filen de farver, du ser på skærmen, og hullets vægge får farven fra delen bagved.\n\nDele, der er sænket i plan, for eksempel en stjerne i et skilt, beholder også deres farve i filen."
     }
   },
   {
@@ -269,6 +386,51 @@
     },
     "guide": {
       "section": "rotating"
+    }
+  },
+  {
+    "title": {
+      "en": "3D mouse: the flat view from above turns again",
+      "de": "3D-Maus: die flache Ansicht von oben dreht sich wieder",
+      "da": "3D-mus: den flade visning oppefra drejer igen"
+    },
+    "body": {
+      "en": "Through 3DxWare, the flat view would not turn or tilt after a click on Top or Bottom of the view cube. Now it does.",
+      "de": "Über 3DxWare ließ sich die flache Ansicht nach einem Klick auf Oben oder Unten am Ansichtswürfel nicht drehen oder kippen. Jetzt geht es wieder.",
+      "da": "Gennem 3DxWare kunne den flade visning ikke drejes eller vippes efter et klik på Top eller Bund på visningsterningen. Nu kan den."
+    },
+    "guide": {
+      "chapter": "view"
+    }
+  },
+  {
+    "title": {
+      "en": "Memory bar in the footer: can be switched off",
+      "de": "Füllstandsanzeige in der Fußzeile: abschaltbar",
+      "da": "Hukommelsesbjælke i sidefoden: kan slås fra"
+    },
+    "body": {
+      "en": "The settings have a switch for the small memory bar in the footer. Switched off, it only comes back once it turns orange.",
+      "de": "In den Einstellungen gibt es einen Schalter für die kleine Füllstandsanzeige in der Fußzeile. Abgeschaltet kommt sie erst wieder, wenn sie orange wird.",
+      "da": "Indstillingerne har en kontakt til den lille hukommelsesbjælke i sidefoden. Slået fra kommer den først igen, når den bliver orange."
+    },
+    "guide": {
+      "section": "settingsView"
+    }
+  },
+  {
+    "title": {
+      "en": "Movable figure: the head goes on more easily when it is large",
+      "de": "Bewegliche Figur: Der Kopf geht bei großen Figuren leichter drauf",
+      "da": "Bevægelig figur: hovedet går lettere på store figurer"
+    },
+    "body": {
+      "en": "On movable figures larger than normal, the hole in the head is a little wider by itself. The normal and the mini size stay as they were.",
+      "de": "Bei beweglichen Figuren über Normalgröße ist das Loch im Kopf von selbst etwas weiter. Die normale und die Mini-Größe bleiben, wie sie waren.",
+      "da": "På bevægelige figurer større end normalt er hullet i hovedet lidt bredere af sig selv. Den normale størrelse og ministørrelsen er, som de var."
+    },
+    "guide": {
+      "section": "brick"
     }
   }
 ]

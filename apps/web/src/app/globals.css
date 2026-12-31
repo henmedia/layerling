@@ -4001,6 +4001,16 @@ html[data-theme="dark"] .model-scale-result {
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
+/* Smooth borders, the one tool that paints nothing, has the row under the others to itself. */
+.paint-panel .shell-opening-options > button:last-child:nth-child(3n + 1) {
+  grid-column: 1 / -1;
+}
+
+/* The mirror's three sides under the tools, a little apart from them. */
+.paint-panel .paint-mirror {
+  margin-top: 8px;
+}
+
 /* The colours to paint with, a colour of one's own under them, and the eraser beside it. */
 .paint-color-row {
   display: grid;
@@ -4133,6 +4143,11 @@ html[data-theme="dark"] .model-scale-result {
 .shell-closed-option {
   grid-template-columns: minmax(0, 1fr);
   margin-top: 6px;
+}
+
+/* One button on its own, such as a value the tool suggests. */
+.shell-opening-options.spot-single {
+  grid-template-columns: minmax(0, 1fr);
 }
 
 .shell-openings-summary {
@@ -4613,8 +4628,8 @@ html[data-theme="dark"] .lid-preview {
   padding: 0 7px;
 }
 
-/* The magnet pocket's typed measures (and the thread insert's own size): boxes like the selects beside them. */
-.magnet-pocket-panel .edge-modifier-field input[type="text"] {
+/* The magnet pocket's typed measures, and the thread insert's own size and its spot: boxes like the selects beside them. */
+.thread-insert-panel .edge-modifier-field:not(.edge-modifier-slider) input[type="text"] {
   display: block;
   box-sizing: border-box;
   width: 100%;
@@ -18378,7 +18393,7 @@ html[data-theme="dark"] .edge-modifier-quick-actions button,
 html[data-theme="dark"] .edge-modifier-footer .secondary,
 html[data-theme="dark"] .edge-modifier-field.tool-roles button,
 html[data-theme="dark"] .edge-modifier-field select,
-html[data-theme="dark"] .magnet-pocket-panel .edge-modifier-field input[type="text"],
+html[data-theme="dark"] .thread-insert-panel .edge-modifier-field:not(.edge-modifier-slider) input[type="text"],
 html[data-theme="dark"] .split-axis-control button,
 html[data-theme="dark"] .split-position-value input,
 html[data-theme="dark"] .split-position-pick:not(.active),
@@ -22976,6 +22991,53 @@ svg.outlining .tool-insert-pocket:not(.dropped) {
   overflow-y: auto;
 }
 
+/* The saved sets of settings: the list with its bin, and a name to save the settings under. */
+.tool-insert-presets {
+  display: grid;
+  gap: 6px;
+}
+
+.tool-insert-presets > span {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.tool-insert-preset-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+}
+
+.tool-insert-preset-row > select,
+.tool-insert-preset-row > input {
+  min-width: 0;
+  height: 32px;
+  padding: 0 8px;
+  color: #1d2b3a;
+  font: inherit;
+  font-size: 13px;
+  background: #fff;
+  border: 1px solid #c9d1da;
+  border-radius: 6px;
+}
+
+.top-action-body .tool-insert-preset-row > button {
+  display: grid;
+  place-items: center;
+  min-width: 32px;
+  height: 32px;
+  padding: 0 10px;
+  color: #1d2b3a;
+  font-size: 12px;
+  background: #fff;
+  border: 1px solid #c9d1da;
+  border-radius: 6px;
+}
+
+.top-action-body .tool-insert-preset-row > button:disabled {
+  opacity: 0.5;
+}
+
 .tool-insert-label-row {
   display: grid;
   grid-template-columns: 20px minmax(0, 1fr) 32px;
@@ -23189,6 +23251,9 @@ html[data-theme="dark"] .tool-insert-paper select {
   border-color: #5e4c3a;
 }
 
+html[data-theme="dark"] .tool-insert-preset-row > select,
+html[data-theme="dark"] .tool-insert-preset-row > input,
+html[data-theme="dark"] .top-action-body .tool-insert-preset-row > button,
 html[data-theme="dark"] .tool-insert-label-row > input,
 html[data-theme="dark"] .top-action-body .tool-insert-label-row > button:not([aria-pressed="true"]) {
   color: #ddccb9;

@@ -396,15 +396,21 @@ Hogy a másik fele becsússzon: lyukként a {{ui:shape.dovetail}} minden oldalon
 
 Bővebben: [Fecskefark](chapter:threads-and-mechanics#fecskefark)
 
+### Hogyan forgathatom el a fecskefarok-kötéseket darabolásnál?
+
+A fecskefarok beállításaiban, nem a síkkal: {{ui:split.connectors.dovetail}} választása esetén kapcsold ki ezt: {{ui:split.dovetailAutoTurn}}, és állítsd be ezt: {{ui:split.dovetailTurn}}. A 0 hosszában, a 90 keresztben vezeti a nyelveket, a köztes szög ennyivel fordítja el őket. {{ui:split.connectorCount}} adja meg, hány nyelv áll egymás mellett. Az egész terv elforgatása nem segít, mert az automatikus irány a vágási felületet követi.
+
+Bővebben: [Kettévágás](chapter:solids-and-holes#kettevagas)
+
 ### Miért marad ugyanakkora a menetem, amikor nagyobbá teszek egy csoportot?
 
-Egy lapban vagy kerek fal nélkül álló menet megtartja a méretét, hogy a csavar továbbra is illeszkedjen. Egy kerek test, például tégely vagy fedél falán ülő menet átmérője együtt nő a testtel, ha a csoportot a tengelyre merőleges mindkét irányban egyformán nagyítod. A menetemelkedés változatlan marad. Méretezd át mindkét felet (a tégelyt és a fedelet) egyformán, hogy továbbra is illeszkedjenek. Ha magad akarod megadni az átmérőt, nyisd meg vagy bontsd fel a csoportot, jelöld ki a menetet, és írd be az átmérőt.
+Egy lapban vagy kerek fal nélkül álló menet megtartja a méretét, hogy a csavar továbbra is illeszkedjen. Egy kerek test, például tégely vagy fedél falán ülő menet átmérője együtt nő a testtel, ha a csoportot a tengelyre merőleges mindkét irányban egyformán nagyítod. A menetemelkedés változatlan marad. Méretezd át mindkét felet (a tégelyt és a fedelet) egyformán, hogy továbbra is illeszkedjenek. Ha magad akarod megadni az átmérőt, nyisd meg vagy bontsd fel a csoportot, jelöld ki a menetet, és írd be az átmérőt. A vékony kerek gyűrűbe közvetlenül, saját furat nélkül vágott menetes furat is együtt nő a gyűrűvel.
 
 Bővebben: [Csoport átméretezése: a lyukak és kis részek megmaradnak](chapter:solids-and-holes#csoport-atmeretezese-a-lyukak-es-kis-reszek-megmaradnak)
 
 ### Miért kisebb a menetes furatom, mint a beírt méret?
 
-A nézetben a menetes furatnál látható szélességbe a nyílás letörése is beleszámít, az pedig szélesebb magánál a menetnél. Ha oda 97,5 mm-t írsz, egy 2 mm emelkedésű menet körülbelül 95,3 mm lesz, és az emelkedés is változik egy kicsit. Írd a méretet inkább a tulajdonságpanel {{ui:prop.diameter}} mezőjébe a furatnál és a hozzá való csavarnál is, és a {{ui:prop.pitch}} mezőben adj meg mindkettőnek azonos értéket. A {{ui:prop.clearance}} értéke ekkor hozzáadódik a furathoz, és szélesebbé teszi, sosem szűkebbé. A menet csúcsai között mérve minden menetes furat szűkebb az átmérőjénél.
+A nézetben a menetes furatnál látható szélességbe a nyílás letörése is beleszámít, az pedig szélesebb magánál a menetnél. Ha oda 97,5 mm-t írsz, egy 2 mm emelkedésű menet körülbelül 95,3 mm lesz, és az emelkedés is változik egy kicsit. Írd a méretet inkább a tulajdonságpanel {{ui:prop.diameter}} mezőjébe a furatnál és a hozzá való csavarnál is, és a {{ui:prop.pitch}} mezőben adj meg mindkettőnek azonos értéket. A {{ui:prop.clearance}} értéke ekkor hozzáadódik a furathoz, és szélesebbé teszi, sosem szűkebbé. A menet csúcsai között mérve minden menetes furat szűkebb az átmérőjénél. Ha a furat az egyik végén szűkebb, mint a másikon, a menet kúpos, gyakran egy olyan NPT csőméretből maradt így, amelynek a méreteit később módosították. Kattints a tulajdonságoknál a(z) {{ui:inspector.threadMakeStraight}} gombra a furatnál és a csavarnál is. A(z) {{ui:prop.clearance}} értéke csak ennél számít: {{ui:thread.bore}}. A lyukként használt {{ui:thread.rod}} nem kap holtjátékot.
 
 Bővebben: [Menetek 3D nyomtatáshoz](chapter:threads-and-mechanics#menetek-3d-nyomtatashoz)
 

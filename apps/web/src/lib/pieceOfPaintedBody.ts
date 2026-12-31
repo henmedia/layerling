@@ -23,8 +23,11 @@ type KernelMesh = InstanceType<ManifoldToplevel["Mesh"]>;
 /** A painted body, and the colour of each run of its solid in the kernel, by the run's id. */
 export type PaintedSource = { shape: WorkplaneShape; runs: Map<number, string> };
 
-/** A mesh as a solid whose faces of one colour are one run; the ids of the runs are added to `runs`. The caller frees it. */
-function solidInColorRuns(runtime: ManifoldToplevel, mesh: MeshData, colors: readonly string[], runs: Map<number, string>, tolerance: number): ManifoldSolid {
+/**
+ * A mesh as a solid whose faces of one colour are one run; the ids of the runs are added to `runs`. The caller frees it.
+ * Without `merge` the points say by their number which faces hang together.
+ */
+export function solidInColorRuns(runtime: ManifoldToplevel, mesh: MeshData, colors: readonly string[], runs: Map<number, string>, tolerance: number, merge = true): ManifoldSolid {
   const facesOf = new Map<string, number[]>();
   colors.forEach((color, face) => {
     const list = facesOf.get(color);
@@ -50,7 +53,7 @@ function solidInColorRuns(runtime: ManifoldToplevel, mesh: MeshData, colors: rea
   });
   const kernelMesh = new runtime.Mesh({ numProp: 3, vertProperties, triVerts, runIndex: Uint32Array.from(runIndex), runOriginalID: Uint32Array.from(runOriginalID), tolerance });
   try {
-    kernelMesh.merge();
+    if (merge) kernelMesh.merge();
     return runtime.Manifold.ofMesh(kernelMesh);
   } finally {
     (kernelMesh as { delete?: () => void }).delete?.();
@@ -82,6 +85,24 @@ export function paintedSourceSolid(runtime: ManifoldToplevel, shape: WorkplaneSh
   }
 }
 
+/** The colour of every face of a kernel mesh by the runs it came with, undefined for a face of any other run. */
+export function runColors(mesh: KernelMesh, runs: ReadonlyMap<number, string>): (string | undefined)[] {
+  const colors = new Array<string | undefined>(mesh.triVerts.length / 3).fill(undefined);
+  for (let run = 0; run < mesh.runOriginalID.length; run += 1) {
+    const color = runs.get(mesh.runOriginalID[run]);
+    if (color !== undefined) colors.fill(color, mesh.runIndex[run] / 3, mesh.runIndex[run + 1] / 3);
+  }
+  return colors;
+}
+
+export function meshOfKernel(mesh: KernelMesh): MeshData {
+  const vertices: Vec3[] = [];
+  for (let offset = 0; offset + 2 < mesh.vertProperties.length; offset += mesh.numProp) vertices.push([mesh.vertProperties[offset], mesh.vertProperties[offset + 1], mesh.vertProperties[offset + 2]]);
+  const faces: [number, number, number][] = [];
+  for (let offset = 0; offset + 2 < mesh.triVerts.length; offset += 3) faces.push([mesh.triVerts[offset], mesh.triVerts[offset + 1], mesh.triVerts[offset + 2]]);
+  return { name: "", vertices, faces };
+}
+
 /**
  * The colour of every face of a piece's mesh in the world. A face of a run the body did not have (a cut face, a peg, what
  * a stretch draws out) takes the colour of the body's surface it lies on, looked for where `backOnto` puts its corners,
@@ -89,14 +110,7 @@ export function paintedSourceSolid(runtime: ManifoldToplevel, shape: WorkplaneSh
  */
 export function pieceFaceColors(mesh: KernelMesh, shape: WorkplaneShape, source: PaintedSource | null, backOnto?: (corners: [Vec3, Vec3, Vec3]) => [Vec3, Vec3, Vec3]): string[] | null {
   if (!carriesPaint(shape)) return null;
-  const count = mesh.triVerts.length / 3;
-  const colors = new Array<string | undefined>(count).fill(undefined);
-  if (source) {
-    for (let run = 0; run < mesh.runOriginalID.length; run += 1) {
-      const color = source.runs.get(mesh.runOriginalID[run]);
-      if (color !== undefined) colors.fill(color, mesh.runIndex[run] / 3, mesh.runIndex[run + 1] / 3);
-    }
-  }
+  const colors = runColors(mesh, source?.runs ?? new Map());
   const unknown: number[] = [];
   const vertices: Vec3[] = [];
   colors.forEach((color, face) => {
@@ -115,13 +129,9 @@ export function pieceFaceColors(mesh: KernelMesh, shape: WorkplaneShape, source:
 
 /** The same solid with these colours as its runs, for a step that would fold faces of different colours into one. */
 export function recoloredSolid(runtime: ManifoldToplevel, mesh: KernelMesh, shape: WorkplaneShape, colors: readonly string[], created: ManifoldSolid[]): { solid: ManifoldSolid; source: PaintedSource } | null {
-  const vertices: Vec3[] = [];
-  for (let offset = 0; offset + 2 < mesh.vertProperties.length; offset += mesh.numProp) vertices.push([mesh.vertProperties[offset], mesh.vertProperties[offset + 1], mesh.vertProperties[offset + 2]]);
-  const faces: [number, number, number][] = [];
-  for (let offset = 0; offset + 2 < mesh.triVerts.length; offset += 3) faces.push([mesh.triVerts[offset], mesh.triVerts[offset + 1], mesh.triVerts[offset + 2]]);
   const runs = new Map<number, string>();
   try {
-    const solid = solidInColorRuns(runtime, { name: shape.name, vertices, faces }, colors, runs, 0);
+    const solid = solidInColorRuns(runtime, meshOfKernel(mesh), colors, runs, 0);
     created.push(solid);
     return solid.status() === "NoError" && solid.numTri() > 0 ? { solid, source: { shape, runs } } : null;
   } catch {

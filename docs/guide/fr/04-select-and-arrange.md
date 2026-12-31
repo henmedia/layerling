@@ -216,10 +216,24 @@ Un insert fileté à chaud s'enfonce dans une pièce en plastique avec un fer à
 
 1. Choisissez la {{ui:threadInsert.size}} dans la fenêtre : M2 à M8, les courts M3, M4 et M5, ou 1/4-20. Avec {{ui:threadInsert.custom}}, vous saisissez le diamètre du trou et la longueur de l'insert ; la paroi qui doit rester autour du trou se déduit du diamètre. La fenêtre indique le diamètre et la profondeur du trou ainsi que cette paroi.
 2. Cliquez sur l'endroit de la pièce. Une face plate convient, tout comme la paroi extérieure d'un cylindre ou d'un tube ; toute autre courbe est refusée avec une indication. Un anneau montre le trou : vert là où la pièce a la paroi à côté du trou et la profondeur derrière dont l'insert a besoin, rouge là où l'une des deux manque. Le rouge dit laquelle et de combien, et quelle largeur la pièce doit avoir autour du trou.
-3. Déplacez l'anneau en faisant glisser sur la pièce, ou saisissez la distance au bord gauche et au bord inférieur d'une face plate sous {{ui:threadInsert.position}}. {{ui:threadInsert.center}} le place au milieu de la face, que le repère violet indique. Chaque déplacement est de nouveau mesuré. {{ui:threadInsert.corner}} choisit le coin à partir duquel les distances sont comptées, et {{ui:threadInsert.allCorners}} en fait un dans chacun des quatre coins à ces distances. La fenêtre {{ui:magnetPocket.title}} a aussi les deux ; la pièce qui touche la face n'y reçoit alors pas de logement quand les quatre sont faits.
+3. Déplacez l'anneau en faisant glisser sur la pièce, ou saisissez la distance au bord gauche et au bord inférieur d'une face plate sous {{ui:threadInsert.position}}. {{ui:threadInsert.center}} le place au milieu de la face, que le repère violet indique. Chaque déplacement est de nouveau mesuré. {{ui:threadInsert.corner}} choisit le coin à partir duquel les distances sont comptées. Pour plus d'un trou, voyez la section suivante.
 4. {{ui:threadInsert.repick}} choisit un autre endroit, et [[Esc]] ferme l'outil. Seul {{ui:threadInsert.apply}} fait le trou, et seulement là où l'anneau est vert. Ensuite l’outil reste ouvert sur la pièce, et le clic suivant commence le trou suivant ; {{ui:threadInsert.done}} le ferme. Ouvert sans rien de sélectionné, l’outil attend que vous cliquiez sur la pièce.
 
 Le trou est une forme de trou ordinaire groupée avec le corps, comme les trous du motif de trous, et le noyau CAO le découpe comme un vrai cylindre, donc l'alésage est exact. {{ui:editor.tool.ungroup}} libère de nouveau le trou. Il est aussi profond que l'insert est long et dépasse un peu de la face pour s'ouvrir proprement. Une IA peut faire de même via le pont MCP avec `layerling_thread_insert` (voir le chapitre [AI avec MCP](chapter:ai-with-mcp)).
+
+## Plusieurs trous à la fois
+
+Les fenêtres {{ui:threadInsert.title}} et {{ui:magnetPocket.title}} font d'abord un seul trou. Sous {{ui:spots.arrangement}}, elles en répartissent plusieurs à partir de l'endroit où vous avez cliqué, sur une face plate ou sur la paroi extérieure d'un cylindre ou d'un tube :
+
+- **{{ui:spots.arrangement.row}} :** Indiquez combien. {{ui:spots.row.by.edges}} les place d'un bord à l'autre de la face, {{ui:spots.row.by.spacing}} règle l'écart entre eux. La rangée suit le côté le plus long de la face tant que vous ne choisissez pas une autre {{ui:spots.row.angle}}.
+- **{{ui:spots.arrangement.circle}} :** Autour de l'emplacement, du {{ui:spots.circle.center.face}} ou de son {{ui:spots.circle.center.round}}. Sur un anneau, un clic n'importe où suffit : le cercle prend le centre de l'anneau et passe au milieu de sa paroi. Une {{ui:spots.circle.span}} de moins de 360° donne un arc.
+- **{{ui:spots.arrangement.edge}} :** Tout autour, à la même distance du bord, par exemple pour le couvercle d'une boîte aux coins arrondis, selon un nombre ou une distance, avec un trou à chaque coin si vous voulez.
+- **{{ui:threadInsert.allCorners}} :** Aux mêmes distances des côtés que l'emplacement choisi.
+- **{{ui:spots.arrangement.round}} :** Sur un cylindre ou un tube, les trous font le tour de la paroi et pointent tous vers son axe.
+
+Un anneau marque chaque emplacement avant que quoi que ce soit ne soit fait : vert s'il convient, rouge sinon, et la fenêtre donne la raison pour les numéros affichés à côté des anneaux rouges. Un seul emplacement rouge les bloque tous ; cochez {{ui:spots.leaveOut}} pour faire les autres. {{ui:spots.side}} refait les trous ailleurs : {{ui:spots.side.opposite}} les place juste derrière les premiers, {{ui:spots.side.faces}} les place sur chaque face que vous cliquez, aux mêmes distances du coin choisi. Tous les trous forment une seule étape : il suffit donc d'annuler une fois pour les retirer tous. Avec plusieurs logements d'aimant, la pièce qui touche la face n'en reçoit pas.
+
+![Quatre inserts filetés dans la paroi d'un anneau : un clic propose le centre et le diamètre du cercle.](shot:several-holes)
 
 ## Logement d’aimant
 
@@ -233,6 +247,20 @@ Les peintres de figurines collent de petits aimants ronds dans les jointures d�
 ![La fenêtre du logement d’aimant : l’anneau marque la place de l’aimant, et le cylindre transparent posé dessus reçoit le même logement.](shot:magnet-pocket)
 
 Chaque logement est un trou ordinaire groupé avec sa pièce ; {{ui:editor.tool.ungroup}} le libère. Avant d’enfoncer les aimants, assemblez chaque paire pour qu’elle s’attire et marquez la face extérieure. L’outil de découpe propose aussi les aimants comme connecteur. Une IA fait de même avec `layerling_magnet_pocket` (voir le chapitre [IA avec MCP](chapter:ai-with-mcp)).
+
+## Gabarit de perçage
+
+Pour visser une pièce imprimée à du bois ou à du métal, il faut y percer les mêmes trous. Le {{ui:drillJig.title}} est une plaque imprimée avec des trous de guidage : vous la posez sur la pièce à percer, elle amène le foret au bon endroit et le tient bien droit. La pièce qui sert de modèle n'est pas modifiée. Si vous voulez seulement percer une planche, dessinez une boîte aux dimensions de la planche et faites le gabarit à partir d'elle.
+
+![{{ui:drillJig.title}}](shot:tool-shape-drill-jig)
+
+1. Sélectionnez un corps, ouvrez la bibliothèque de formes et cliquez sur {{ui:drillJig.title}} sous {{ui:library.section.holes}}. Cliquez ensuite sur la face où poser le gabarit. Si cette face a des trous ronds, le gabarit les reprend, qu'il s'agisse d'inserts filetés, d'un motif de trous, de trous placés à la main ou de ceux d'une pièce importée ; {{ui:drillJig.source.spots}} permet d'en répartir d'autres, avec les mêmes dispositions que ci-dessus. Dans la fenêtre de l'insert fileté, {{ui:drillJig.fromSpots}} ouvre le gabarit avec les emplacements que vous y avez répartis.
+2. {{ui:drillJig.use}} dit à quoi sert le trou, et {{ui:drillJig.size}} règle le foret qui convient, de M2 à M8, de #4-40 à 5/16-18 et pour les vis à bois courantes. {{ui:drillJig.use.own}} accepte n'importe quel foret. Avec {{ui:drillJig.bushing}}, les trous de guidage sont faits pour des canons en acier que vous enfoncez ; la fenêtre indique celui qui va avec votre foret.
+3. {{ui:drillJig.stop}} propose ce qui convient à la face : des parois qui descendent le long d'un bord ou de deux, un pion pour une ouverture ronde, ou un rebord qui fait le tour d'un disque. {{ui:drillJig.marks}} ajoute de fines lignes et des encoches, pour poser le gabarit sur une croix tracée sur la pièce à percer.
+4. {{ui:drillJig.thickness}} est la longueur sur laquelle le foret est guidé ; il faut au moins deux fois son diamètre pour qu'il reste bien droit. {{ui:drillJig.label}} inscrit la taille sur le dessus, et {{ui:drillJig.screws}} permet de fixer le gabarit là où aucun serre-joint ne passe. Le reste se trouve sous {{ui:supportRib.more}}.
+5. {{ui:drillJig.apply}} pose le gabarit à côté de la pièce, tel qu'il s'imprime sans supports. Si cette pièce doit être vissée sur la pièce à percer et que vous percez de ce côté, cochez {{ui:drillJig.mirror}} : vus de là, les trous sont inversés.
+
+Sur la paroi d'un tuyau, le gabarit a la forme d'une selle ; quand les trous font le tour du tuyau, c'est un manchon qui s'enfile sur son bout. Essayez le foret dans la première impression : s'il coince, augmentez un peu le {{ui:drillJig.play}}. Le gabarit est un groupe ordinaire de boîtes et de cylindres, exact aussi dans un fichier STEP, et {{ui:editor.tool.ungroup}} le sépare en ses parties. Une IA en fait un avec `layerling_drilling_jig` (voir le chapitre [IA avec MCP](chapter:ai-with-mcp)).
 
 ## Tirer une face vers l'extérieur ou l'intérieur
 
@@ -309,4 +337,4 @@ Pour alléger un grand design sans perdre tout son historique, supprimez des ét
 
 Dès que l'historique entier atteint environ 200 Mo, un message le signale, une fois par design, avec le même bouton {{ui:notice.projectHistoryTrimmedOpen}}. Un gros historique ralentit l'enregistrement et peut mener le navigateur à sa limite de mémoire. Le nombre d'étapes en dit peu : quelques étapes qui créent un nouveau maillage, comme une texture de surface, pèsent plus que des centaines de déplacements. Un second message, plus pressant, apparaît vers 400 Mo.
 
-Une petite barre au milieu du pied de page montre d'un coup d'œil le remplissage de l'historique ou du stockage du navigateur pour layerling : elle se remplit du vert au rouge en passant par le jaune et l'orange. En la survolant, vous voyez les chiffres ; un clic ouvre cette liste d'étapes avec leur taille. En mode concentration, elle se place au bas de la vue.
+Une petite barre au milieu du pied de page montre d'un coup d'œil le remplissage de l'historique ou du stockage du navigateur pour layerling : elle se remplit du vert au rouge en passant par le jaune et l'orange. En la survolant, vous voyez les chiffres ; un clic ouvre cette liste d'étapes avec leur taille. En mode concentration, elle se place au bas de la vue. Si vous n'en avez pas besoin, désactivez {{ui:workspace.memoryBar}} dans les réglages. Elle revient alors d'elle-même dès qu'elle devient orange.

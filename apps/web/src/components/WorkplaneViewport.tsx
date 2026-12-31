@@ -81,10 +81,11 @@ import { useSimpleMode } from "@/lib/useSimpleMode";
 import { STEP_LIMIT_EPS, useStepHold } from "@/lib/useStepHold";
 import { createLatestRunner, type LatestRunner } from "@/lib/latestRunner";
 import { onManifoldReady } from "@/lib/manifoldHandle";
-import { PAINT_DEFAULT_ANGLE, pressureDiameter, type PaintToolMode } from "@/lib/paint";
+import { PAINT_DEFAULT_ANGLE, paintMirrorAxes, pressureDiameter, type PaintToolMode } from "@/lib/paint";
 import { smoothOutline } from "@/lib/outlineSmooth";
 import { forgetPaintFillAreas, preparePaintFillAreas, type PaintBrushSample, type PaintLassoView } from "@/lib/paintMesh";
 import { syncPaintFillPreview } from "@/components/workplane/paintFillPreview";
+import { syncPaintGuides, syncPaintMirrorPointers } from "@/components/workplane/paintGuides";
 import { addMagnetAnchor, closeMagnet, dropMagnetAnchor, magnetLine, paintMagnetPicture, type PaintMagnetDraft } from "@/components/workplane/paintMagnet";
 import { onCustomFontsChanged, textFontsLoaded } from "@/lib/textFonts";
 import { EDITOR_VIEW_PREFERENCE_EVENT, MOVE_DIMENSIONS_ENABLED_STORAGE_KEY, ORIGIN_DIMENSIONS_ENABLED_STORAGE_KEY, readMoveDimensionsEnabled, readOriginDimensionsEnabled, readStartInPerspective, START_IN_PERSPECTIVE_STORAGE_KEY, writeEditorViewPreference } from "@/lib/editorViewPreferences";
@@ -553,7 +554,11 @@ type WorkplaneViewportProps = {
   /** The faces "Align faces" picked so far; they stay lit until it applies or closes (Discussion #2136). */
   mateFaceMarks?: { pick: LayFlatPick; role: FaceMark["role"] }[];
   /** Thread insert placement: a true world-space ring on the selected surface. */
-  threadInsertPreview?: { origin: {x:number;y:number;z:number}; normal: {x:number;y:number;z:number}; diameter:number; allowed:boolean; partner?: { origin: {x:number;y:number;z:number}; normal: {x:number;y:number;z:number}; allowed:boolean } } | null;
+  threadInsertPreview?: { origin: {x:number;y:number;z:number}; normal: {x:number;y:number;z:number}; diameter:number; allowed:boolean; partner?: { origin: {x:number;y:number;z:number}; normal: {x:number;y:number;z:number}; allowed:boolean };
+    /** Several spots at once, each with its ring instead of the one above; a blocked one has the number it goes by in the window. */
+    spots?: { origin: {x:number;y:number;z:number}; normal: {x:number;y:number;z:number}; allowed:boolean; number?:number }[];
+    /** The middle of a circle of spots: a cross, no ring. */
+    middle?: { origin: {x:number;y:number;z:number}; normal: {x:number;y:number;z:number} } } | null;
   threadInsertCenter?: {point:{x:number;y:number;z:number};normal:{x:number;y:number;z:number}} | null;
   onThreadInsertDragPick?: (pick: LayFlatPick | null) => void;
   /**
@@ -568,8 +573,11 @@ type WorkplaneViewportProps = {
    * when `pressure`), in `color` (null for the eraser); in magnet mode clicks lay a lasso along the body's edges. A lasso's
    * outline is smoothed by `smooth` (0 to 100) before it is laid. In fill mode the area a click would fill up to edges
    * sharper than `angle` is lit up under the pointer. With `mode` "pick" a click takes the colour a body shows there.
+   * In smooth mode a line drawn on the body says where the borders between the colours are smoothed, and the lines they
+   * would take with `smoothStrength` and `smoothAngle` are drawn over the bodies. With `mirrorX`, `mirrorY` or `mirrorZ`
+   * the mirrors through the bodies' middles are drawn, and a second pointer on the other side (paintGuides.ts).
    */
-  paintPick?: { shapeIds: readonly string[]; mode: PaintToolMode | "pick"; color?: string | null; angle?: number; diameter?: number; pressure?: boolean; smooth?: number; band?: number } | null;
+  paintPick?: { shapeIds: readonly string[]; mode: PaintToolMode | "pick"; color?: string | null; angle?: number; diameter?: number; pressure?: boolean; smooth?: number; band?: number; smoothStrength?: number; smoothAngle?: number; mirrorX?: boolean; mirrorY?: boolean; mirrorZ?: boolean } | null;
   onPaintPick?: (pick: LayFlatPick | null) => void;
   /** The colour a body shows where the paint tool's colour picker was clicked, as "#rrggbb"; null beside every body. */
   onPaintColorPick?: (color: string | null) => void;
@@ -3356,7 +3364,7 @@ export function WorkplaneViewport({
     const state = threeRef.current;
     if (!state || !threadInsertPreview || !Number.isFinite(threadInsertPreview.diameter) || threadInsertPreview.diameter <= 0) return;
     const radius = threadInsertPreview.diameter/2;
-    const marker=(origin:{x:number;y:number;z:number},normal:{x:number;y:number;z:number},allowed:boolean)=>{
+    const marker=(origin:{x:number;y:number;z:number},normal:{x:number;y:number;z:number},allowed:boolean,among=false)=>{
       const n = new THREE.Vector3(normal.x,normal.y,normal.z).normalize();
       const center = new THREE.Vector3(origin.x,origin.y,origin.z).addScaledVector(n,0.025);
       const u = new THREE.Vector3(0,1,0);
@@ -3376,6 +3384,11 @@ export function WorkplaneViewport({
         mesh.renderOrder=order;
         return mesh;
       };
+      // The hole itself, tinted: on a part of the ring's own colour, or seen from far off, the ring alone is easily missed.
+      const fill=new THREE.Mesh(new THREE.CircleGeometry(radius,64),new THREE.MeshBasicMaterial({color,side:THREE.DoubleSide,transparent:true,opacity:.5,depthTest:false,depthWrite:false}));
+      fill.position.copy(center);
+      fill.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,1),n);
+      fill.renderOrder=9997;
       const halo=annulus(0.62,0xffffff,9998);
       const ring=annulus(0.34,color,9999);
       const bars = new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints([
@@ -3383,19 +3396,87 @@ export function WorkplaneViewport({
         center.clone().addScaledVector(w,-radius*.35),center.clone().addScaledVector(w,radius*.35)
       ]),new THREE.LineBasicMaterial({color,depthTest:false,depthWrite:false}));
       bars.renderOrder=10000;
-      return [halo,ring,bars];
+      const marks:(THREE.Mesh|THREE.LineSegments)[]=[fill,halo,ring,bars];
+      // Seen from behind, through the part, a ring is only hinted at: the holes on the far side are told from the near ones.
+      marks.forEach((mark)=>{
+        const material=mark.material as THREE.Material;
+        const full=material.opacity;
+        material.transparent=true;
+        mark.onBeforeRender=(_renderer,_scene,camera)=>{
+          const facing=(camera as THREE.OrthographicCamera).isOrthographicCamera
+            ? -camera.getWorldDirection(new THREE.Vector3()).dot(n)
+            : camera.position.clone().sub(center).dot(n);
+          material.opacity=facing>=0 && !among ? full : full*.22;
+        };
+      });
+      if (!among) return marks;
+      // Among several, one behind a part of the body is no more than hinted at too: what is drawn in full goes by the depth.
+      return [...marks,...marks.map((mark)=>{
+        const shown=mark.clone() as typeof mark;
+        const material=(mark.material as THREE.MeshBasicMaterial).clone();
+        material.depthTest=true;
+        material.polygonOffset=true;
+        material.polygonOffsetFactor=-4;
+        material.polygonOffsetUnits=-8;
+        shown.material=material;
+        return shown;
+      })];
+    };
+    // The number of a spot that does not fit, beside its ring, as the window names it.
+    const numbered=(spot:{origin:{x:number;y:number;z:number};normal:{x:number;y:number;z:number}},number:number)=>{
+      const canvas=document.createElement("canvas");
+      canvas.width=canvas.height=64;
+      const context=canvas.getContext("2d");
+      if (!context) return [];
+      context.fillStyle="#d92c2c";
+      context.beginPath();context.arc(32,32,30,0,Math.PI*2);context.fill();
+      context.fillStyle="#ffffff";
+      context.font="bold 34px sans-serif";
+      context.textAlign="center";context.textBaseline="middle";
+      context.fillText(String(number),32,34);
+      const sprite=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(canvas),depthTest:false,depthWrite:false}));
+      const size=Math.max(2.4,radius*.9);
+      sprite.scale.set(size,size,1);
+      const n=new THREE.Vector3(spot.normal.x,spot.normal.y,spot.normal.z).normalize();
+      sprite.position.set(spot.origin.x,spot.origin.y,spot.origin.z).addScaledVector(n,radius+size*.7);
+      sprite.renderOrder=10001;
+      return [sprite];
+    };
+    const cross=({origin,normal}:{origin:{x:number;y:number;z:number};normal:{x:number;y:number;z:number}})=>{
+      const n=new THREE.Vector3(normal.x,normal.y,normal.z).normalize();
+      const center=new THREE.Vector3(origin.x,origin.y,origin.z).addScaledVector(n,0.05);
+      const u=new THREE.Vector3(Math.abs(n.x)>0.9?0:1,Math.abs(n.x)>0.9?1:0,0);
+      u.addScaledVector(n,-u.dot(n)).normalize();
+      const w=new THREE.Vector3().crossVectors(n,u);
+      const reach=Math.max(1.5,radius*.7);
+      const lines=new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints([
+        center.clone().addScaledVector(u,-reach),center.clone().addScaledVector(u,reach),
+        center.clone().addScaledVector(w,-reach),center.clone().addScaledVector(w,reach)
+      ]),new THREE.LineBasicMaterial({color:0x2f7fd6,depthTest:false,depthWrite:false}));
+      lines.renderOrder=10000;
+      return [lines];
     };
     const { partner } = threadInsertPreview;
-    const objects=[
-      ...marker(threadInsertPreview.origin,threadInsertPreview.normal,threadInsertPreview.allowed),
+    const { spots, middle } = threadInsertPreview;
+    const objects:(THREE.Mesh|THREE.LineSegments|THREE.Sprite)[]=[
+      ...(spots
+        ? spots.flatMap((spot)=>[...marker(spot.origin,spot.normal,spot.allowed,true),...(spot.number ? numbered(spot,spot.number) : [])])
+        : marker(threadInsertPreview.origin,threadInsertPreview.normal,threadInsertPreview.allowed)),
       ...(partner ? marker(partner.origin,partner.normal,partner.allowed) : []),
+      ...(middle ? cross(middle) : []),
     ];
+    if (!objects.length) return;
     objects.forEach((object) => setObjectRenderLayer(object, RENDER_LAYER_HELPERS));
     state.scene.add(...objects);
     state.needsRender=true;
     return () => {
       state.scene.remove(...objects);
-      objects.forEach((object)=>{object.geometry.dispose();(object.material as THREE.Material).dispose();});
+      objects.forEach((object)=>{
+        // A sprite's square is one for all sprites; its picture is its own.
+        if (object instanceof THREE.Sprite) object.material.map?.dispose();
+        else object.geometry.dispose();
+        (object.material as THREE.Material).dispose();
+      });
       state.needsRender=true;
     };
   },[threadInsertPreview]);
@@ -3775,7 +3856,18 @@ export function WorkplaneViewport({
       band.visible = false;
       state.needsRender = true;
     }
-    const pick = at && paint && (paint.mode === "brush" || paint.mode === "circle") ? pickPaintFace(state, paint.shapeIds, at.x, at.y) : null;
+    const balled = paint?.mode === "brush" || paint?.mode === "circle" || paint?.mode === "smooth";
+    const axes = paint && paint.mode !== "pick" ? paintMirrorAxes({ mirrorX: paint.mirrorX === true, mirrorY: paint.mirrorY === true, mirrorZ: paint.mirrorZ === true }) : [];
+    // With the mirror on, every tool that is clicked or drawn on the body shows where the other side is painted.
+    const pointed = at && paint && (balled || (axes.length > 0 && (paint.mode === "fill" || paint.mode === "height"))) ? pickPaintFace(state, paint.shapeIds, at.x, at.y) : null;
+    const pick = balled ? pointed : null;
+    {
+      const width = paint && balled
+        ? (paint.mode === "brush" && paint.pressure !== false && at?.pressure != null ? pressureDiameter(paint.diameter ?? 1, at.pressure) : paint.diameter ?? 1)
+        // A fill and a band have no size of their own: a small ball marks the place.
+        : Math.max(0.6, state.camera instanceof THREE.OrthographicCamera ? (state.camera.top - state.camera.bottom) / state.camera.zoom / 60 : state.camera.position.distanceTo(new THREE.Vector3(pointed?.point.x ?? 0, pointed?.point.y ?? 0, pointed?.point.z ?? 0)) / 60);
+      syncPaintMirrorPointers(state, pointed, paint && axes.length ? { shapes: shapesRef.current.filter((shape) => paint.shapeIds.includes(shape.id)), axes } : null, width / 2, paint?.mode === "smooth" ? "#ffffff" : paint?.color ?? "#ffffff");
+    }
     if (!pick || !paint) {
       if (cursor?.visible) {
         cursor.visible = false;
@@ -3798,14 +3890,41 @@ export function WorkplaneViewport({
     const diameter = paint.mode === "brush" && paint.pressure !== false && at?.pressure != null ? pressureDiameter(paint.diameter ?? 1, at.pressure) : paint.diameter ?? 1;
     ball.position.set(pick.point.x, pick.point.y, pick.point.z);
     ball.scale.setScalar(Math.max(0.05, diameter / 2));
-    ball.material.color.set(paint.color ?? "#ffffff");
+    // The brush that smooths has no colour of its own.
+    ball.material.color.set(paint.mode === "smooth" ? "#ffffff" : paint.color ?? "#ffffff");
     ball.visible = true;
     state.needsRender = true;
   }, []);
   // A new size, colour or mode shows on the ball at once; another tool or none takes it away.
   useEffect(() => {
     placePaintCursor(paintCursorAtRef.current);
-  }, [paintPick?.angle, paintPick?.band, paintPick?.color, paintPick?.diameter, paintPick?.mode, paintPick?.shapeIds, placePaintCursor]);
+  }, [paintPick?.angle, paintPick?.band, paintPick?.color, paintPick?.diameter, paintPick?.mode, paintPick?.shapeIds, paintPick?.mirrorX, paintPick?.mirrorY, paintPick?.mirrorZ, placePaintCursor]);
+  // The mirrors through the painted bodies and the lines "Smooth borders" would lay belong to the tool as it is set and
+  // to the bodies as they are: drawn again when either changes, a moment later, so a slider that is dragged stays quick.
+  const paintGuideAxes = paintPick && paintPick.mode !== "pick" ? paintMirrorAxes({ mirrorX: paintPick.mirrorX === true, mirrorY: paintPick.mirrorY === true, mirrorZ: paintPick.mirrorZ === true }).join("") : "";
+  const paintGuideSmooth = paintPick?.mode === "smooth" ? `${paintPick.smoothStrength}|${paintPick.smoothAngle}` : "";
+  useEffect(() => {
+    const paint = paintPickRef.current;
+    if (!paint || (!paintGuideAxes && !paintGuideSmooth)) {
+      syncPaintGuides(threeRef.current, null);
+      return;
+    }
+    const draw = () => {
+      const now = paintPickRef.current;
+      if (!now) return;
+      syncPaintGuides(threeRef.current, {
+        shapes: shapesRef.current.filter((shape) => now.shapeIds.includes(shape.id)),
+        axes: now.mode !== "pick" ? paintMirrorAxes({ mirrorX: now.mirrorX === true, mirrorY: now.mirrorY === true, mirrorZ: now.mirrorZ === true }) : [],
+        smooth: now.mode === "smooth" ? { smoothStrength: now.smoothStrength ?? 0, smoothAngle: now.smoothAngle ?? 0 } : null,
+      });
+    };
+    const timer = window.setTimeout(draw, paintGuideSmooth ? 60 : 0);
+    return () => window.clearTimeout(timer);
+  }, [paintGuideAxes, paintGuideSmooth, paintPick?.shapeIds, shapes]);
+  useEffect(() => () => {
+    syncPaintGuides(threeRef.current, null);
+    syncPaintMirrorPointers(threeRef.current, null, null, 0, "#ffffff");
+  }, []);
   // The fill's area belongs to the bodies as they are: painted, undone or changed otherwise, they are measured again
   // once the view has taken them over. The first time that is done as the tool opens, not under a moving pointer.
   useEffect(() => {
@@ -3871,7 +3990,7 @@ export function WorkplaneViewport({
     };
     const sized = () => {
       const paint = paintPickRef.current;
-      return Boolean(paint && (paint.mode === "brush" || paint.mode === "circle") && onPaintResizeRef.current);
+      return Boolean(paint && (paint.mode === "brush" || paint.mode === "circle" || paint.mode === "smooth") && onPaintResizeRef.current);
     };
     const onWheel = (event: WheelEvent) => {
       const state = threeRef.current;
@@ -3989,7 +4108,7 @@ export function WorkplaneViewport({
   }, []);
   // The tool closed or turned to another mode: a brush line or a magnetic lasso half drawn goes with it.
   useEffect(() => {
-    if (paintPick?.mode !== "brush" && paintPick?.mode !== "circle") dropPaintStroke("brush");
+    if (paintPick?.mode !== "brush" && paintPick?.mode !== "circle" && paintPick?.mode !== "smooth") dropPaintStroke("brush");
     if (paintPick?.mode !== "magnet" && paintMagnetRef.current) endPaintMagnet(false);
   }, [dropPaintStroke, endPaintMagnet, paintPick?.mode]);
   // Another body to paint, or this one changed under the lasso (undo, clear paint): its clicks belong to the old picture.
@@ -6135,6 +6254,8 @@ export function WorkplaneViewport({
       if (state.paintFillLayer) {
         disposeChildren(state.paintFillLayer);
       }
+      if (state.paintGuideLayer) disposeChildren(state.paintGuideLayer);
+      if (state.paintMirrorPointerLayer) disposeChildren(state.paintMirrorPointerLayer);
       if (state.bentTubeSegmentLayer) {
         disposeChildren(state.bentTubeSegmentLayer);
       }
@@ -10766,7 +10887,8 @@ export function WorkplaneViewport({
 
       if (paintPickRef.current) {
         event.preventDefault();
-        const paint = paintPickRef.current;
+        // The brush that smooths is drawn the way the brush is: its line says where the borders are smoothed.
+        const paint = paintPickRef.current.mode === "smooth" ? { ...paintPickRef.current, mode: "brush" as const } : paintPickRef.current;
         if (paint.mode === "brush" || paint.mode === "circle") {
           // Pressed on the body, the line is drawn while the button is held; beside it, the view turns as ever. A circle
           // clicked lays one round patch; dragged, it paints a line as wide as itself, as the brush does.
@@ -11512,7 +11634,7 @@ export function WorkplaneViewport({
         syncLayFlatHover(threeRef.current, selectedIdsRef.current, resolvedThemeRef.current, event.clientX, event.clientY);
         return;
       }
-      if (paintPickRef.current && (paintPickRef.current.mode === "brush" || paintPickRef.current.mode === "circle" || paintPickRef.current.mode === "height" || paintPickRef.current.mode === "fill" || paintPickRef.current.mode === "pick")) {
+      if (paintPickRef.current && (paintPickRef.current.mode === "brush" || paintPickRef.current.mode === "circle" || paintPickRef.current.mode === "smooth" || paintPickRef.current.mode === "height" || paintPickRef.current.mode === "fill" || paintPickRef.current.mode === "pick")) {
         // Once a frame at most: a large body's pick each time the mouse reports would make the pointer lag.
         // With a button held the pointer turns or moves the view, and a finger only touches to paint: no area is lit up
         // then. The colour picker draws nothing, but the fill goes on from where it was clicked.
@@ -13013,7 +13135,7 @@ export function WorkplaneViewport({
   useEffect(() => {
     const active = () => {
       const paint = paintPickRef.current;
-      return sectionSettingsRef.current.enabled && !layerViewOpenRef.current && !(paint && (paint.mode === "brush" || paint.mode === "circle"));
+      return sectionSettingsRef.current.enabled && !layerViewOpenRef.current && !(paint && (paint.mode === "brush" || paint.mode === "circle" || paint.mode === "smooth"));
     };
     const step = (direction: 1 | -1, millimetres: number) => {
       const prev = sectionSettingsRef.current;
@@ -14420,8 +14542,8 @@ export function WorkplaneViewport({
               <polygon points={paintLassoPoints} />
             </svg>
           ) : null}
-          {(paintPick?.mode === "brush" || paintPick?.mode === "circle") && paintBrushMarks?.length ? (
-            <svg className="paint-lasso-overlay paint-brush-overlay" aria-hidden="true" style={{ color: paintPick.color ?? "#ffffff" }}>
+          {(paintPick?.mode === "brush" || paintPick?.mode === "circle" || paintPick?.mode === "smooth") && paintBrushMarks?.length ? (
+            <svg className="paint-lasso-overlay paint-brush-overlay" aria-hidden="true" style={{ color: paintPick.mode === "smooth" ? "#ffffff" : paintPick.color ?? "#ffffff" }}>
               {paintBrushMarks.length === 1 ? <circle cx={paintBrushMarks[0].x} cy={paintBrushMarks[0].y} r={paintBrushMarks[0].width / 2} /> : null}
               {paintBrushMarks.slice(1).map((mark, index) => (
                 <line key={index} x1={paintBrushMarks[index].x} y1={paintBrushMarks[index].y} x2={mark.x} y2={mark.y} strokeWidth={(mark.width + paintBrushMarks[index].width) / 2} />

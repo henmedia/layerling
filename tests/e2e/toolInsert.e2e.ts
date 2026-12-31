@@ -170,6 +170,27 @@ describe("the tool insert as a group", () => {
     expect(extent(insert).height).toBeCloseTo(10, 3);
   });
 
+  it("makes a Gridfinity block of half cells, each with a foot of its own, as wide as one and a half (Discussion #3249)", async () => {
+    // 50 x 20 mm of pocket: two cells of 42 mm wide, or three of 21.
+    const outline = outlineOf(sheet(120, 70, (x, y) => x >= 30 && x <= 78 && y >= 25 && y <= 43), 1);
+    const set = settings({ base: "gridfinity", clearance: 1, pocketDepth: 8, floor: 2, rim: 3 });
+    expect(toolInsertPlan(set, outline.box)).toMatchObject({ cells: { x: 2, z: 1 }, width: 83.5, depth: 41.5 });
+    const half = { ...set, halfGrid: true };
+    expect(toolInsertPlan(half, outline.box)).toMatchObject({ cells: { x: 3, z: 2 }, width: 62.5, depth: 41.5 });
+    const insert = await toolInsertShape(outline, half, LIMIT);
+    expect(insert.groupedShapes![0]).toMatchObject({ kind: "gridfinity", gridfinityHalfGrid: true, width: 62.5, depth: 41.5 });
+    const size = extent(insert);
+    expect(size.width).toBeCloseTo(62.5, 2);
+    expect(size.depth).toBeCloseTo(41.5, 2);
+    expect(toolInsertOf(insert)?.settings.halfGrid).toBe(true);
+    // Six feet stand on the plate, not the one and a half of the whole grid.
+    const { positions } = insert.importedMesh!;
+    const lowest = Math.min(...positions.filter((_, index) => index % 3 === 1));
+    const feet = new Set<string>();
+    for (let index = 0; index < positions.length; index += 3) if (positions[index + 1] < lowest + 1e-3) feet.add(`${Math.floor((positions[index] + 31.5) / 21)},${Math.floor((positions[index + 2] + 21) / 21)}`);
+    expect(feet.size).toBe(6);
+  });
+
   it("bevels the pockets' rims: a body of its own round their tops, as wide as the bevel, taking a wedge along the rim", async () => {
     const outline = outlineOf(sheet(120, 70, bar), 1);
     const plain = settings({ clearance: 1, pocketDepth: 8, floor: 2, rim: 5, cornerRadius: 0 });

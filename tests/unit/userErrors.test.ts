@@ -9,6 +9,7 @@ describe("error messages for people", () => {
 
   it("shows known English error texts in German", () => {
     setLanguage("de");
+    expect(localizedError("This project is nested too deeply")).toBe(MESSAGES_DE["error.lylTooDeep"]);
     expect(localizedError("The stored CAD feature could not be restored as a valid solid")).toBe(MESSAGES_DE["error.storedBodyRestore"]);
     expect(localizedError("The chosen size does not leave a closed solid")).toBe(MESSAGES_DE["edge.errorNoSolidResult"]);
     expect(localizedError("SVG is too large. The maximum supported size is 5 MB")).toContain("5 MB");

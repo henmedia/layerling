@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { acceleratedRaycast, computeBoundsTree, disposeBoundsTree, type MeshBVH } from "three-mesh-bvh";
-import { ownerCoveringTriangle } from "@/lib/partColorCover";
+import { ownerCoveringTriangle, startsInside } from "@/lib/partColorCover";
 
 /**
  * Which part of a cut group each triangle of its mesh belongs to, for its colour: the slow half of the view's coloured
@@ -116,14 +116,14 @@ export function partColorFaces({ positions: meshPositions, normals: meshNormals,
         const solid = bodies[insideHits[i]];
         if (!solid.box.containsPoint(point)) continue;
         raycaster.set(point, PART_COLOR_PROBE_DIRECTION);
-        if (raycaster.intersectObject(solid.probe, false).length % 2 === 1) return solid;
+        if (startsInside(raycaster.intersectObject(solid.probe, false), solid.probe, PART_COLOR_PROBE_DIRECTION)) return solid;
       }
       return null;
     }
     return bodies.find((solid) => {
       if (!solid.box.containsPoint(point)) return false;
       raycaster.set(point, PART_COLOR_PROBE_DIRECTION);
-      return raycaster.intersectObject(solid.probe, false).length % 2 === 1;
+      return startsInside(raycaster.intersectObject(solid.probe, false), solid.probe, PART_COLOR_PROBE_DIRECTION);
     }) ?? null;
   };
   const nearestTo = (point: THREE.Vector3) => solids.reduce((best, solid) => {
@@ -203,7 +203,7 @@ export function partColorFaces({ positions: meshPositions, normals: meshNormals,
         const solid = bodies[coverHits[i]];
         if (!solid.box.containsPoint(coverInner)) continue;
         raycaster.set(coverInner, PART_COLOR_PROBE_DIRECTION);
-        if (raycaster.intersectObject(solid.probe, false).length % 2 === 1) candidates.push(solid);
+        if (startsInside(raycaster.intersectObject(solid.probe, false), solid.probe, PART_COLOR_PROBE_DIRECTION)) candidates.push(solid);
       }
       if (candidates.length < 2) return null;
       return shownBy(ownerCoveringTriangle(candidates, pa, pb, pc, faceNormal, inset, raycaster, stablePartOrder));
@@ -214,7 +214,7 @@ export function partColorFaces({ positions: meshPositions, normals: meshNormals,
     const candidates = bodies.filter((solid) => {
       if (!solid.box.containsPoint(coverInner)) return false;
       raycaster.set(coverInner, PART_COLOR_PROBE_DIRECTION);
-      return raycaster.intersectObject(solid.probe, false).length % 2 === 1;
+      return startsInside(raycaster.intersectObject(solid.probe, false), solid.probe, PART_COLOR_PROBE_DIRECTION);
     });
     if (candidates.length < 2) return null;
     return shownBy(ownerCoveringTriangle(candidates, pa, pb, pc, faceNormal, inset, raycaster, stablePartOrder));

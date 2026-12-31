@@ -54,6 +54,7 @@ const SHORTCUT_GROUPS: ShortcutGroup[] = [
       { combos: ["Alt"], label: "shortcuts.frameReverse" },
       { combos: ["RightClick"], label: "shortcuts.contextMenu" },
       { combos: ["RightClick"], label: "shortcuts.favoriteMenu" },
+      { combos: ["RightClick"], label: "shortcuts.ribbonGroupMenu" },
     ],
   },
   {

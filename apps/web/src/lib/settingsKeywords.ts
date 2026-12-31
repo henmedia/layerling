@@ -47,6 +47,7 @@ export const SETTINGS_KEYWORDS: Partial<Record<MessageKey, readonly string[]>> =
   "workspace.savedHistory": ["undo", "steps", "rückgängig", "schritte"],
   "workspace.showHoverHints": ["tooltip", "tooltips", "hover", "hint", "hints", "help", "hinweis", "hinweise", "kurzinfo", "hilfe"],
   "workspace.hoverHintsOffOnWorkplaneOnly": ["tooltip", "tooltips", "hover", "workplane", "canvas", "hinweis", "arbeitsfläche"],
+  "workspace.memoryBar": ["history", "storage", "footer", "full", "füllstand", "füllstandsanzeige", "speicher", "verlauf", "fußzeile"],
   "workspace.showToolCards": ["help card", "help cards", "tooltip", "hover", "hilfekarte", "hilfekarten", "werkzeughilfe"],
   "backups.folder": ["backup", "directory", "sicherung", "verzeichnis"],
 };

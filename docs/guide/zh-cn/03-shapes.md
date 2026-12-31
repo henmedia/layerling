@@ -23,7 +23,7 @@ layerling 里的每个零件都从一个形状开始。用这些形状，你可�
 
 - **{{ui:library.section.basic}}：** {{ui:shape.box}}、{{ui:shape.roundedBox}}、{{ui:shape.cylinder}}、{{ui:shape.shapedCylinder}}、{{ui:shape.slot}}、{{ui:shape.ellipse}}、{{ui:shape.polygon}}（三到二十四条边）、{{ui:shape.wedge}}、{{ui:shape.cove}}、{{ui:shape.profileBar}}、{{ui:shape.roof}}、{{ui:shape.sphere}}、{{ui:shape.cone}}、{{ui:shape.curvedCone}}（侧面向内弯成像伪球面那样的喇叭形，或向外鼓成圆顶；由 {{ui:prop.curvedConeTop}} 和 {{ui:prop.curvedConeBend}} 设置，并且像所有精确实体一样可以抽壳和倒圆角）、{{ui:shape.pyramid}}（三到二十四条边，因此也有三棱锥）、{{ui:shape.trapezohedron}}（3 至 24 边，拥有两倍数量的平面鸢形面；默认 5 边为十面骰子，设为 3 边且高度约为宽度的 1.0607 倍时即为角尖立起的立方体；{{ui:prop.trapezohedronTopFlat}} 和 {{ui:prop.trapezohedronBottomFlat}} 可将一端或两端切平，做出钻石或宝石形状）、{{ui:shape.gemstone}}, {{ui:shape.roundRoof}}、{{ui:shape.halfSphere}}、{{ui:shape.paraboloid}}（收窄成圆头的穹顶，高度随离轴距离的平方下降）、{{ui:shape.head}}（没有脸、面罩和眼洞的光滑头部或头盔毛坯，可用来做角色扮演头盔或人台；{{ui:prop.headCrown}}、{{ui:prop.headJaw}}、{{ui:prop.headNeck}} 和 {{ui:prop.headTop}} 能把它从蛋形经钟形调成笔直的管，长度随你定，也能像任何精确实体一样被掏空、偏移和用来切割）、{{ui:shape.egg}}（实心的蛋，或用 {{ui:prop.eggParts}} 做成可装糖果的两个空心半边，可旋紧、插接或卡合，并排放置，可直接打印；{{ui:prop.eggWidest}}、{{ui:prop.eggBase}} 和 {{ui:prop.eggHole}} 可进一步调整形状；{{ui:eggParts.crack}} 和 {{ui:eggParts.broken}} 为它加上锯齿状裂纹，可以是环绕一周的槽，也可以是两片蛋壳）、{{ui:shape.torus}}、{{ui:shape.sector}} 和 {{ui:shape.arrow}}。
 - **{{ui:library.section.vessels}}：** 从一个轮廓过渡到另一个轮廓的 {{ui:shape.loft}}，比如从方形到圆形，{{ui:shape.tube}}，由最多十二段直管及之间的弯头组成的 {{ui:shape.bentTube}}，以及 {{ui:shape.vase}}、{{ui:vase.purposePot}} 和 {{ui:prop.vaseLamp}}。
-- **{{ui:library.section.holes}}：** 用于螺钉头的 {{ui:shape.counterbore}} 和 {{ui:shape.countersink}}、用于水平孔的 {{ui:shape.teardrop}}，以及用于 USB、HDMI、DisplayPort 和 RJ45 插座的 {{ui:shape.port}}。{{ui:threadInsert.title}} 和 {{ui:magnetPocket.title}} 直接在你选中的实体上打出孔；它们不能拖入设计。用{{ui:shape.keyhole}}可以把零件挂在墙上的钉子或螺丝上。
+- **{{ui:library.section.holes}}：** 用于螺钉头的 {{ui:shape.counterbore}} 和 {{ui:shape.countersink}}、用于水平孔的 {{ui:shape.teardrop}}，以及用于 USB、HDMI、DisplayPort 和 RJ45 插座的 {{ui:shape.port}}。{{ui:threadInsert.title}} 和 {{ui:magnetPocket.title}} 直接在你选中的实体上打出孔；它们不能拖入设计。用{{ui:shape.keyhole}}可以把零件挂在墙上的钉子或螺丝上。{{ui:drillJig.title}}不切除任何东西：它在实体旁边生成一块给钻头导向的板，用来在木头或金属上钻出同样的孔。
 - **{{ui:library.section.connections}}：** {{ui:shape.thread}}（螺杆、螺钉、螺母和螺纹孔）、沉头螺钉下的 {{ui:shape.washer}} (ISO 7089), {{ui:shape.finishingWasher}}、{{ui:shape.turningKnob}}（适配市售螺栓、螺母、热熔螺母或轴的星形、蝶形、指针形与直纹握柄）、一体打印的 {{ui:shape.hinge}}、{{ui:shape.foldingHandle}}（可折平的提手，一体打印）、{{ui:shape.dovetail}} 和 {{ui:shape.pipeClamp}}。更多见[螺纹与机械件](chapter:threads-and-mechanics)。
 - **{{ui:library.section.enclosure}}：** 用于热熔螺母和自攻螺钉的 {{ui:shape.screwBoss}}、带卡座的 {{ui:shape.snapFit}}、{{ui:shape.latch}}，以及 {{ui:shape.rib}} 或角撑板。更多见[螺纹与机械件](chapter:threads-and-mechanics)。
 - **{{ui:library.section.mechanics}}：** {{ui:shape.spring}}、{{ui:shape.gear}}、{{ui:shape.wormGearSet}}、{{ui:shape.hirth}}、{{ui:shape.pulley}}、{{ui:shape.ropePulley}}、用于握持的 {{ui:shape.knurl}} 和 {{ui:shape.bearing}}。
@@ -117,6 +117,7 @@ layerling 里的每个零件都从一个形状开始。用这些形状，你可�
 | {{ui:shape.keyhole}} | 放在零件背面的钥匙孔型{{ui:inspector.hole}}，能直接挂在墙上的螺钉或钉子上并紧贴墙面。 |
 | {{ui:threadInsert.title}} | 直接在所选实体上切出匹配热熔铜螺母的盲孔。选好{{ui:threadInsert.size}}后，点击需要开孔的表面即可放置。 |
 | {{ui:magnetPocket.title}} | 直接在所选实体上切出圆磁铁沉孔，底部还带一个较小的溢胶槽。选好{{ui:magnetPocket.size}}后，点击目标表面即可放置。 |
+| {{ui:drillJig.title}} | 生成一块带导向孔的板，打印出来后可以把某个面上的孔照样钻到木头或金属上。点击该面并选好{{ui:drillJig.size}}即可；实体本身不会改变。 |
 
 **{{ui:library.section.connections}}**
 
@@ -570,6 +571,10 @@ layerling 里的每个零件都从一个形状开始。用这些形状，你可�
 
 {{ui:paint.pick}} 可以从视图中任意实体上取一种颜色：点击显示该颜色的地方，就能接着用它上色。{{ui:paint.replace}} 会把一种颜色换成另一种，凡是正在上色的实体上看得到它的地方都会换掉，实体本身的颜色也可以：先选择要去掉的颜色，再点击下方的按钮。撤销时这只算一步。
 
+{{ui:paint.mode.smooth}} 用来整理颜色之间的边界。沿着网格三角形走的颜色（例如在切片软件里上过色的 3MF），以及手抖着画出的线，边界都会呈锯齿和波浪状。这个工具把它们变成平滑的线；实体的表面完全不变。在边界上涂抹，就会把那里的边界变平滑，或者点击 {{ui:paint.smoothAll}} 一次处理所有边界；在此之前，视图中的线条会显示边界将会经过的位置。{{ui:paint.smoothStrength}} 决定多长以内的锯齿或波浪会被去掉；更长的形状会保留。{{ui:paint.smoothAngle}} 保住本该尖锐的地方：边界上转折达到或超过此角度的角仍然是角，就像正方形或星形上的角；沿着实体上同样锐利的边缘走的边界，会留在这条边缘上。小斑点或细线保持原来的大小，三种颜色相交的地方仍然相交，中间不留缝隙。每次平滑在撤销时算一步。在非常大的网格上，一次只能增加一定数量的三角形；到达上限时状态栏会说明，再平滑一次即可继续。
+
+{{ui:paint.mirror}} 让每一笔同时画到实体的另一侧：{{ui:paint.mirror.x}}、{{ui:paint.mirror.y}} 或 {{ui:paint.mirror.z}}，可以只开一个，也可以同时开几个。两只眼睛、两只耳朵或四只爪子，一次就能画好。穿过实体中间的半透明平面显示镜子的位置，第二个球体显示画笔在另一侧上色的位置。镜子属于实体，随它一起转动。在两侧不一样的实体上，填充、圆或画笔画的线会落在朝向镜像方向的最近表面上；另一侧碰得到的范围内没有这样的表面时，那里不会上色。套索会给从另一侧看去、镜像后的轮廓内看得见的部分上色，高度带则画在镜像后的高度上。一笔和它的镜像在撤销时算一步。橡皮擦和 {{ui:paint.mode.smooth}} 的画笔同样会被镜像。
+
 圆和套索的边缘会切进实体的网格：长方体面上的圆是圆的，而不是几个三角形，实体也保持封闭。颜色属于实体：它随实体移动和旋转，调整尺寸时随之拉伸；修改后找不到位置的笔画会被跳过。导出 3MF 时颜色会写成已上色的面，OrcaSlicer、Bambu Studio 和 PrusaSlicer 会用各自的耗材打印（见[文件和保存](chapter:files-and-saving)）；OBJ 也保留颜色，STL 仍是单色。反过来，在这些切片软件中涂过色的 3MF 会把涂色的面作为实体上的颜色带进来，你可以像自己涂的一样修改它。
 
 切成一个实体的分组（例如带孔的长方体）按一个实体上色：请在切出孔之后再上色，打开分组修改后颜色仍会保留。束中的部件要逐个上色。已上色的实体与其他实体分组或切出孔之后，颜色仍会保留：分组时 {{ui:inspector.multicolor}} 开关默认打开。关闭 {{ui:inspector.multicolor}} 后，分组以一种颜色显示。打开 {{ui:inspector.multicolor}} 的分组在你把边做成圆角或倒角、壁向内抽壳、删除面、简化或分割之后，仍保留各自的颜色；使用 {{ui:editor.tool.offset}}、{{ui:inspector.surfaceTexture}} 或壁向外抽壳之后颜色可能消失，这时状态栏会说明。不封闭的导入网格会按它自己的三角形上色。
@@ -793,7 +798,7 @@ layerling 里的每个零件都从一个形状开始。用这些形状，你可�
 
 {{ui:library.section.bricksAdapter}}：三种让自己的形状与积木相配的部件。{{ui:brick.type.studHoles}}和{{ui:brick.type.undersideHole}}用于切除：与形状的平整底面放在同一高度，然后一起分组。{{ui:brick.type.studHoles}}为每个凸点切一个孔，适合任何平整底面，也适合斜壁之间。{{ui:brick.type.undersideHole}}一次切出薄板的整个空腔，并保留其中的管；深度由{{ui:brick.plates}}决定。{{ui:brick.type.looseStuds}}用于平整的顶面：放上去，一起分组，积木就能扣在那里。{{ui:brick.play}}对三者都有效。
 
-{{ui:brick.type.axleHole}}：在四个凸点交汇处，轴可以垂直穿过薄板。{{ui:brick.type.gutter}}没有凸点，而是有一道纵向的槽；{{ui:brick.type.steps}}向后逐排升高。{{ui:brick.type.figure}}是一个整体的小人，站在两颗凸点上。{{ui:brick.plates}}决定它是孩子还是大人，鼻子指向前方。{{ui:brick.type.movingFigure}}是同一个小人，分成四个零件：按摆放的样子打印，再把头和手臂按入，直到卡住，头就能转动，手臂也能摆动。{{ui:brick.play}}让关节更松或更紧。
+{{ui:brick.type.axleHole}}：在四个凸点交汇处，轴可以垂直穿过薄板。{{ui:brick.type.gutter}}没有凸点，而是有一道纵向的槽；{{ui:brick.type.steps}}向后逐排升高。{{ui:brick.type.figure}}是一个整体的小人，站在两颗凸点上。{{ui:brick.plates}}决定它是孩子还是大人，鼻子指向前方。{{ui:brick.type.movingFigure}}是同一个小人，分成四个零件：按摆放的样子打印，再把头和手臂按入，直到卡住，头就能转动，手臂也能摆动。{{ui:brick.play}}让关节更松或更紧。比正常尺寸大的小人，头上的孔会自动稍宽一些，头更容易装上。
 适配你已有的积木的凸点。
 
 - {{ui:brick.type}} 改变零件的种类。薄板、砖、光面板和底板都是 {{ui:brick.type.block}}，只在高度、凸点和底面上不同。

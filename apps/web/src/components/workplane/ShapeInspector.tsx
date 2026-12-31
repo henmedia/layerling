@@ -12494,6 +12494,10 @@ export function ShapeInspector({
   // Nor is a reference image, a box by its kind alone, tapered, twisted, sloped or narrowed.
   const showTaperCards = !shapeIgnoresTaper && !shape.layeredText && !shape.imagePlate;
   const threadRoleProperty = isThread ? findSelectProperty(properties, "threadRole") : null;
+  // Tapered at a size of its own: usually left over from an NPT size whose measures were changed since (#3213).
+  const threadTaperProperty = isThread && findSelectProperty(properties, "threadSize")?.value === "custom"
+    ? properties.find((property) => property.id === "threadTaper")
+    : undefined;
   const threadHeadProperty = isThread ? findSelectProperty(properties, "threadHead") : null;
   const threadNutShapeProperty = isThread ? findSelectProperty(properties, "threadNutShape") : null;
   const threadDriveProperty = isThread ? findSelectProperty(properties, "threadDrive") : null;
@@ -13530,6 +13534,15 @@ export function ShapeInspector({
                 <button className="inspector-action-button" type="button" disabled={frozen} onClick={() => threadRoleProperty.onChange("bore")}>
                   <RefreshCw size={17} strokeWidth={2.5} />
                   <span>{t("inspector.threadMakeTappedHole")}</span>
+                </button>
+              </>
+            ) : null}
+            {threadTaperProperty?.type === "toggle" && threadTaperProperty.value ? (
+              <>
+                <p className="cylinder-wrap-hint">{t("inspector.threadTaperedHint")}</p>
+                <button className="inspector-action-button" type="button" disabled={frozen} onClick={() => threadTaperProperty.onChange(false)}>
+                  <RefreshCw size={17} strokeWidth={2.5} />
+                  <span>{t("inspector.threadMakeStraight")}</span>
                 </button>
               </>
             ) : null}

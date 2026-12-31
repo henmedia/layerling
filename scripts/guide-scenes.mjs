@@ -1237,9 +1237,14 @@ scenes["handles"] = async (ctx) => {
 
 scenes["tool-insert"] = async (ctx) => {
   await freshEditor(ctx);
+  // Two shapes selected: the window offers to take their outlines as the tools.
+  const { box, cylinder } = await sampleParts(ctx);
+  await select(ctx, [box, cylinder]);
   await ctx.clickSelector(".shape-menu-trigger");
   await ctx.wait(1000);
   await ctx.click(ctx.t("shape.toolInsert"));
+  // The window is loaded when it is first opened, which takes longer with several languages at once.
+  await until(ctx, `document.body.innerText.includes(${JSON.stringify(ctx.t("toolInsert.fromSelection"))})`, "The tool insert window");
   await ctx.wait(2000);
   await ctx.shot("tool-insert");
 };
@@ -1860,6 +1865,24 @@ scenes["magnet-pocket"] = async (ctx) => {
   await ctx.mouse(300, 700, "move");
   await ctx.wait(2500);
   await ctx.shot("magnet-pocket");
+};
+
+// A ring, clicked anywhere on top: the circle takes its middle and runs through the middle of its wall.
+scenes["several-holes"] = async (ctx) => {
+  await freshEditor(ctx);
+  const disc = await create(ctx, { kind: "cylinder", x: 0, z: 0, width: 80, depth: 80, height: 14, color: BLUE });
+  const bore = await create(ctx, { kind: "cylinder", x: 0, z: 0, elevation: -3, width: 44, depth: 44, height: 20, hole: true });
+  const ring = (await ctx.mcp("group_objects", { ids: [disc, bore] })).object.id;
+  await frameParts(ctx, [ring], [ring]);
+  await openFromLibrary(ctx, ctx.t("threadInsert.title"));
+  await until(ctx, `Boolean(document.querySelector(".thread-insert-panel"))`, "The thread insert window");
+  await pickAt(ctx, 480, 500);
+  await ctx.wait(1500);
+  await ctx.chooseOption(ctx.t("spots.arrangement.circle"));
+  await until(ctx, `Boolean(document.querySelector(".thread-insert-panel .primary:not(:disabled)"))`, "The spots of the circle");
+  await ctx.mouse(300, 720, "move");
+  await ctx.wait(2500);
+  await ctx.shot("several-holes");
 };
 
 // Chapter 6

@@ -150,6 +150,7 @@ describe("the table of help cards", () => {
       "apps/web/src/components/workplane/ShapeInspector.tsx",
       "apps/web/src/components/workplane/ThreadInsertPanel.tsx",
       "apps/web/src/components/workplane/MagnetPocketPanel.tsx",
+      "apps/web/src/components/workplane/DrillJigPanel.tsx",
       "apps/web/src/components/workplane/QrCodePanel.tsx",
       "apps/web/src/components/workplane/ToolInsertPanel.tsx",
       "apps/web/src/components/workplane/LightLettersPanel.tsx",

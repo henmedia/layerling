@@ -454,3 +454,94 @@ describe("a thread standing out of a cylinder, the group not quite square (#3213
     expect(threadSettings(ringOf(parts)).diameter).toBeCloseTo(27, 6);
   });
 });
+
+describe("a threaded hole cut straight into a thin ring, with no bore of its own (#3213)", () => {
+  const holeAfter = (group: WorkplaneShape, factor: number) => threadSettings(threadRecutParts({
+    ...group, width: group.width! * factor, depth: group.depth! * factor, height: group.height * factor, size: group.size * factor,
+  }).find((part) => part.kind === "thread")!).diameter;
+  const hole = (diameter: number, pitch: number, height: number, extra: Partial<WorkplaneShape> = {}) => threadShape("thread", diameter, pitch, height, { hole: true, ...extra });
+
+  it("grows with the reporter's collar: an ellipse, turned, a hair off the axis, the thread tapered and longer than the ring", () => {
+    const collar = makeGroup([
+      cyl("collar", 101, 24.755, { kind: "ellipse", rotation: 308 }),
+      hole(97.5, 6.23, 47.713, { x: -0.049, z: -0.039, elevation: -14.161, rotation: 308, threadTaper: true }),
+    ]);
+    // The group of the cut body is as wide as the collar; the parts alone reach further up and down.
+    expect(holeAfter(collar, 104 / 101)).toBeCloseTo(97.5 * (104 / 101), 2);
+  });
+
+  it("grows and shrinks with a cylinder, a tube, a slight cone and a blind cap", () => {
+    const thread = hole(94, 4, 20);
+    for (const body of [
+      cyl("body", 102, 20),
+      { ...cyl("body", 102, 20), kind: "tube", bevel: 6 } as WorkplaneShape,
+      { ...cyl("body", 104, 20), kind: "cone", baseRadius: 52, topRadius: 50 } as WorkplaneShape,
+    ]) {
+      const group = makeGroup([body, thread]);
+      expect(holeAfter(group, 1.1), body.kind).toBeCloseTo(103.4, 1);
+      expect(holeAfter(group, 0.9), body.kind).toBeCloseTo(84.6, 1);
+    }
+    expect(holeAfter(makeGroup([cyl("cap", 102, 24), { ...thread, elevation: 4 }]), 1.1)).toBeCloseTo(103.4, 1);
+  });
+
+  it("decides the same way at every one of several resizes", async () => {
+    let group = makeGroup([cyl("body", 102, 25), hole(94, 4, 25)]);
+    for (const width of [104, 107, 60, 112]) group = (await threadRecutGroup({ ...group, width, depth: width, size: width }, mockBuild))!;
+    expect(restoreGroupedChildren(group).find((part) => part.kind === "thread")!.threadDiameter).toBeCloseTo(94 * (112 / 102), 3);
+  });
+
+  it("leaves a screw hole in a boss or a disc, a solid thread, and a thread beside another hole at their size", () => {
+    for (const diameter of [8, 10, 14, 60]) {
+      expect(holeAfter(makeGroup([cyl("boss", diameter, 10), hole(6, 1, 10, { threadRole: "bore" })]), 1.5), `M6 in ${diameter}`).toBeCloseTo(6, 4);
+    }
+    expect(holeAfter(makeGroup([cyl("sleeve", 102, 20), threadShape("rod", 94, 4, 30)]), 1.1)).toBeCloseTo(94, 4);
+    const plate = { ...cyl("plate", 200, 20), kind: "box" } as WorkplaneShape;
+    expect(holeAfter(makeGroup([plate, cyl("recess", 102, 20, { hole: true }), hole(94, 4, 20)]), 1.1)).toBeCloseTo(94, 4);
+  });
+
+  it("keeps its size when the ring is stretched oval or lies off the axis", () => {
+    const ring = makeGroup([cyl("body", 102, 20), hole(94, 4, 20)]);
+    expect(threadSettings(threadRecutParts({ ...ring, width: 120 }).find((part) => part.kind === "thread")!).diameter).toBeCloseTo(94, 4);
+    expect(holeAfter(makeGroup([cyl("body", 102, 20), hole(94, 4, 20, { x: 2 })]), 1.1)).toBeCloseTo(94, 4);
+  });
+
+  it("reads a mirrored imported ring from the outside, and a mirrored bore not as a ring", () => {
+    const wall = (inward: boolean, extra: Partial<WorkplaneShape>): WorkplaneShape => {
+      const positions: number[] = [];
+      for (let i = 0; i < 48; i += 1) {
+        const [x0, z0, x1, z1] = [i, i + 1].flatMap((k) => [Math.cos((k * Math.PI) / 24) * 51, Math.sin((k * Math.PI) / 24) * 51]);
+        const corners = [[x0, 0, z0], [x0, 25, z0], [x1, 25, z1], [x0, 0, z0], [x1, 25, z1], [x1, 0, z1]];
+        if (inward) corners.reverse();
+        positions.push(...corners.flat());
+      }
+      return { ...cyl("wall", 102, 25), kind: "mesh", importedMesh: { positions, baseWidth: 102, baseDepth: 102, baseHeight: 25, triangleCount: 96 }, ...extra } as WorkplaneShape;
+    };
+    for (const extra of [{}, { mirrorX: true }, { mirrorY: true }, { mirrorX: true, mirrorZ: true }, { mirrorX: true, mirrorY: true, mirrorZ: true }]) {
+      expect(holeAfter(makeGroup([wall(false, extra), hole(94, 4, 25)]), 1.1), `ring ${JSON.stringify(extra)}`).toBeCloseTo(103.4, 1);
+      expect(holeAfter(makeGroup([wall(true, extra), hole(94, 4, 25)]), 1.1), `bore ${JSON.stringify(extra)}`).toBeCloseTo(94, 4);
+    }
+  });
+
+  it("takes no ring from a group that is itself a hole", () => {
+    const cutter = { ...makeGroup([cyl("c", 102, 25), threadShape("inner", 20, 2, 25, { x: 30, hole: true })]), hole: true };
+    expect(holeAfter(makeGroup([cutter, hole(94, 4, 25)]), 1.1)).toBeCloseTo(94, 4);
+  });
+
+  it("counts a pipe's bell only where the bell is", () => {
+    const pipe = (extra: Partial<WorkplaneShape>) => ({ ...cyl("pipe", 104, 80), kind: "tube", bevel: 12, bellDepth: 15, ...extra }) as WorkplaneShape;
+    const at = (body: WorkplaneShape, elevation: number) => holeAfter(makeGroup([body, hole(88, 2, 12, { elevation })]), 1.1);
+    for (const [name, body, bellAtTop] of [
+      ["end", pipe({ bellEnd: "end" }), true],
+      ["start", pipe({ bellEnd: "start" }), false],
+      ["end, mirrored", pipe({ bellEnd: "end", mirrorY: true }), false],
+    ] as const) {
+      expect(at(body, bellAtTop ? 0 : 68), `${name}, pipe side`).toBeCloseTo(88, 4);
+      expect(at(body, bellAtTop ? 68 : 0), `${name}, bell side`).toBeCloseTo(96.8, 1);
+    }
+  });
+
+  it("leaves a screw hole in a pointed cone at its size", () => {
+    const cone = { ...cyl("cone", 19, 20), kind: "cone", baseRadius: 9.5, topRadius: 0 } as WorkplaneShape;
+    expect(holeAfter(makeGroup([cone, hole(8, 1.25, 20, { threadRole: "bore" })]), 1.5)).toBeCloseTo(8, 4);
+  });
+});

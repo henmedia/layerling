@@ -216,10 +216,24 @@ Sisipan ulir tekan-haba ditekan masuk ke dalam bahagian plastik menggunakan besi
 
 1. Pilih {{ui:threadInsert.size}} dalam tetingkap: M2 hingga M8, saiz pendek M3, M4 dan M5, atau 1/4-20. Dengan {{ui:threadInsert.custom}}, anda menaip diameter lubang dan panjang sisipan; dinding yang mesti kekal di sekeliling lubang mengikut diameter tersebut. Tetingkap memaparkan diameter dan kedalaman lubang serta ketebalan dinding itu.
 2. Klik titik pada bahagian tersebut. Permukaan rata boleh digunakan, begitu juga dinding luar silinder atau tiub; sebarang lengkungan lain akan ditolak dengan satu petunjuk. Satu gegelang menunjukkan lubang tersebut: hijau apabila bahagian itu mempunyai dinding di sisi lubang dan kedalaman di belakangnya yang diperlukan oleh sisipan, merah apabila salah satunya tidak mencukupi. Warna merah menyatakan bahagian mana yang kurang dan sebanyak mana, serta berapa lebar bahagian itu perlu ada di sekeliling lubang.
-3. Alihkan gegelang dengan menyeretnya pada bahagian, atau taip jarak dari tepi kiri dan bawah permukaan rata di bawah {{ui:threadInsert.position}}. {{ui:threadInsert.center}} meletakkannya di tengah permukaan, di tempat tanda ungu memaparkannya. Setiap pergerakan akan diukur semula. {{ui:threadInsert.corner}} memilih penjuru tempat jarak dikira, dan {{ui:threadInsert.allCorners}} membuat satu di setiap empat penjuru pada jarak itu. Tetingkap {{ui:magnetPocket.title}} juga mempunyai kedua-duanya; di situ bahagian yang menyentuh permukaan tidak mendapat poket apabila keempat-empatnya dibuat.
+3. Alihkan gegelang dengan menyeretnya pada bahagian, atau taip jarak dari tepi kiri dan bawah permukaan rata di bawah {{ui:threadInsert.position}}. {{ui:threadInsert.center}} meletakkannya di tengah permukaan, di tempat tanda ungu memaparkannya. Setiap pergerakan akan diukur semula. {{ui:threadInsert.corner}} memilih penjuru tempat jarak dikira. Untuk lebih daripada satu lubang, lihat bahagian seterusnya.
 4. {{ui:threadInsert.repick}} memilih titik lain, dan [[Esc]] menutup alat. Hanya {{ui:threadInsert.apply}} yang akan membuat lubang tersebut, dan hanya di tempat gegelang berwarna hijau. Selepas itu alat kekal terbuka pada bahagian, jadi klik seterusnya memulakan lubang seterusnya; {{ui:threadInsert.done}} menutupnya. Jika dibuka tanpa apa-apa dipilih, alat menunggu anda klik bahagian itu.
 
 Lubang itu ialah bentuk lubang biasa yang dikumpulkan bersama jasad, sama seperti lubang pada corak lubang, dan kernel CAD memotongnya sebagai silinder sebenar supaya lubangnya tepat. {{ui:editor.tool.ungroup}} membebaskan lubang itu semula. Ia sedalam panjang sisipan dan terkeluar sedikit daripada permukaan supaya ia terbuka dengan kemas. AI boleh melakukan perkara yang sama melalui jambatan MCP dengan `layerling_thread_insert` (lihat bab [AI dengan MCP](chapter:ai-with-mcp)).
+
+## Beberapa lubang sekali gus
+
+Tetingkap {{ui:threadInsert.title}} dan {{ui:magnetPocket.title}} membuat satu lubang pada mulanya. Di bawah {{ui:spots.arrangement}}, beberapa lubang disusun bermula dari lokasi yang anda klik, pada permukaan rata atau pada dinding luar silinder atau tiub:
+
+- **{{ui:spots.arrangement.row}}:** tetapkan bilangannya. {{ui:spots.row.by.edges}} membahagikan lubang antara tepi permukaan, manakala {{ui:spots.row.by.spacing}} menentukan jarak antara lubang. Baris mengikut arah yang lebih panjang pada permukaan sehingga anda memilih {{ui:spots.row.angle}} lain.
+- **{{ui:spots.arrangement.circle}}:** mengelilingi lokasi itu, {{ui:spots.circle.center.face}} atau pusat {{ui:spots.circle.center.round}}. Pada gelang, satu klik di mana-mana sudah cukup: bulatan mengambil pusat gelang dan melalui bahagian tengah dindingnya. {{ui:spots.circle.span}} di bawah 360° menghasilkan lengkok.
+- **{{ui:spots.arrangement.edge}}:** mengelilingi seluruh permukaan pada jarak yang sama dari tepi, contohnya untuk penutup kotak yang berbucu bulat, mengikut bilangan atau jarak, dengan satu lubang di setiap penjuru jika anda mahu.
+- **{{ui:threadInsert.allCorners}}:** pada jarak yang sama dari tepi seperti lokasi yang anda klik.
+- **{{ui:spots.arrangement.round}}:** pada silinder atau tiub, lubang mengelilingi dinding dan semuanya menghala ke paksinya.
+
+Gegelang menandakan setiap lokasi sebelum apa-apa dibuat: hijau sesuai, merah tidak, dan tetingkap memberikan sebabnya bagi nombor di sebelah gegelang merah. Satu lokasi merah menghalang semuanya; tandakan {{ui:spots.leaveOut}} untuk membuat yang lain. {{ui:spots.side}} mengulang lubang itu: {{ui:spots.side.opposite}} meletakkannya tepat di belakang yang pertama, {{ui:spots.side.faces}} meletakkannya pada setiap permukaan yang anda klik, dengan jarak yang sama dari penjuru yang dipilih. Semua lubang itu ialah satu langkah, jadi satu langkah buat asal membatalkan semuanya. Apabila beberapa poket magnet dibuat, bahagian yang menyentuh permukaan tidak mendapat poket.
+
+![Empat sisipan ulir pada dinding gelang: satu klik mencadangkan pusat dan diameter bulatan.](shot:several-holes)
 
 ## Poket magnet
 
@@ -233,6 +247,20 @@ Pelukis figura memasang magnet bulat kecil ke dalam sambungan figura berbilang b
 ![Tetingkap poket magnet: gelang menandakan tempat magnet, dan silinder lut sinar di atasnya mendapat poket yang sama.](shot:magnet-pocket)
 
 Setiap poket ialah lubang biasa yang dikumpulkan bersama bahagiannya, sama seperti lubang sisipan ulir, dan {{ui:editor.tool.ungroup}} membebaskannya semula. Sebelum menekan magnet masuk, cantumkan setiap pasangan supaya ia saling menarik dan tandakan sisi yang menghadap ke luar, jika tidak salah satu magnet akan terpasang terbalik. Untuk memberikan magnet terus kepada dua belah bahagian yang anda belah, alat belah menyediakannya sebagai penyambung (lihat bab tentang pepejal dan lubang). AI boleh melakukan perkara yang sama melalui jambatan MCP dengan `layerling_magnet_pocket` (lihat bab [AI dengan MCP](chapter:ai-with-mcp)).
+
+## Jig gerudi
+
+Untuk menskru bahagian bercetak pada kayu atau logam, lubang yang sama perlu ada di situ. {{ui:drillJig.title}} ialah plat bercetak dengan lubang pandu: anda meletakkannya pada bahan kerja, lalu ia membawa mata gerudi ke tempat yang betul dan mengekalkannya tegak. Bahagian yang digunakan untuk membuatnya tidak berubah. Jika anda hanya mahu menggerudi papan, lukis kotak bersaiz papan itu dan buat jig daripadanya.
+
+![{{ui:drillJig.title}}](shot:tool-shape-drill-jig)
+
+1. Pilih satu jasad, buka pustaka bentuk dan klik {{ui:drillJig.title}} di bawah {{ui:library.section.holes}}. Kemudian klik permukaan tempat jig akan diletakkan. Jika permukaan itu mempunyai lubang bulat, jig akan menggunakannya, sama ada sisipan ulir, corak lubang, lubang yang anda letakkan sendiri atau lubang pada bahagian yang diimport; {{ui:drillJig.source.spots}} menyusun lubang lain, dengan susunan yang sama seperti di atas. Tetingkap sisipan ulir mempunyai {{ui:drillJig.fromSpots}}, yang membuka jig dengan lokasi yang disusun di situ.
+2. {{ui:drillJig.use}} menyatakan kegunaan lubang, dan {{ui:drillJig.size}} menetapkan mata gerudi untuknya, bagi M2 hingga M8, #4-40 hingga 5/16-18 dan skru kayu biasa. {{ui:drillJig.use.own}} menerima sebarang mata gerudi. Dengan {{ui:drillJig.bushing}}, lubang pandu dibuat untuk bushing keluli yang anda tekan masuk; tetingkap menyatakan bushing yang sesuai untuk mata gerudi anda.
+3. {{ui:drillJig.stop}} menawarkan apa yang sesuai dengan permukaan: dinding yang menjulur ke bawah di satu atau dua tepi, pin untuk bukaan bulat, atau kolar yang mengelilingi cakera. {{ui:drillJig.marks}} menambah garisan halus dan takuk, supaya jig dapat diletakkan pada tanda silang yang dilukis pada bahan kerja.
+4. {{ui:drillJig.thickness}} ialah panjang laluan yang memandu mata gerudi; sekurang-kurangnya dua kali diameternya memastikan ia kekal lurus. {{ui:drillJig.label}} menulis saiz di bahagian atas, dan {{ui:drillJig.screws}} membolehkan jig dipasang di tempat yang tidak dapat dicapai pengapit. Yang lain ada di bawah {{ui:supportRib.more}}.
+5. {{ui:drillJig.apply}} meletakkan jig di sebelah bahagian, dalam kedudukan ia dicetak tanpa sokongan. Jika bahagian ini akan diskru pada bahan kerja dan anda menggerudi dari sisi itu, tandakan {{ui:drillJig.mirror}}: dilihat dari situ lubangnya terbalik.
+
+Pada dinding paip, jig itu berbentuk pelana, dan apabila lubang mengelilingi paip, ia menjadi sarung yang dimasukkan pada hujung paip. Cuba mata gerudi pada cetakan pertama: jika terlalu ketat, tambah sedikit {{ui:drillJig.play}}. Jig ini ialah kumpulan biasa yang terdiri daripada kotak dan silinder, tepat juga dalam fail STEP, dan {{ui:editor.tool.ungroup}} menceraikannya. AI boleh membuatnya dengan `layerling_drilling_jig` (lihat bab [AI dengan MCP](chapter:ai-with-mcp)).
 
 ## Menolak muka keluar atau ke dalam
 
@@ -309,4 +337,4 @@ Untuk menjadikan reka bentuk besar lebih ringan tanpa kehilangan keseluruhan sej
 
 Sebaik sahaja keseluruhan sejarah mencapai kira-kira 200 MB, satu nota akan menyatakannya, sekali bagi setiap reka bentuk, dengan butang {{ui:notice.projectHistoryTrimmedOpen}} yang sama. Sejarah yang besar menjadikan penyimpanan perlahan dan boleh membawa pelayar ke had memorinya. Bilangan langkah tidak banyak menentukan perkara ini: beberapa langkah yang menghasilkan jaringan baharu, seperti tekstur permukaan, mengatasi ratusan pergerakan. Nota kedua yang lebih mendesak muncul pada sekitar 400 MB.
 
-Satu bar kecil di tengah pengaki menunjukkan sepintas lalu sepenuh mana sejarah atau storan pelayar untuk layerling: ia terisi daripada hijau melalui kuning dan jingga hingga merah. Tunjuk kepadanya untuk melihat angka; klik membuka senarai langkah ini bersama saiznya. Dalam mod fokus, ia berada di bahagian bawah paparan.
+Satu bar kecil di tengah pengaki menunjukkan sepintas lalu sepenuh mana sejarah atau storan pelayar untuk layerling: ia terisi daripada hijau melalui kuning dan jingga hingga merah. Tunjuk kepadanya untuk melihat angka; klik membuka senarai langkah ini bersama saiznya. Dalam mod fokus, ia berada di bahagian bawah paparan. Jika anda tidak memerlukannya, matikan {{ui:workspace.memoryBar}} dalam tetapan. Bar itu akan muncul semula sendiri apabila bertukar jingga.

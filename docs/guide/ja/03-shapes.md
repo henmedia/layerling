@@ -23,7 +23,7 @@ layerling でのパーツ作りは、どれもシェイプから始まります�
 
 - **{{ui:library.section.basic}}：** {{ui:shape.box}}、{{ui:shape.roundedBox}}、{{ui:shape.cylinder}}、{{ui:shape.shapedCylinder}}、{{ui:shape.slot}}、{{ui:shape.ellipse}}、{{ui:shape.polygon}}（3〜24 辺）、{{ui:shape.wedge}}、{{ui:shape.cove}}、{{ui:shape.profileBar}}、{{ui:shape.roof}}、{{ui:shape.sphere}}、{{ui:shape.cone}}、{{ui:shape.curvedCone}}（側面がトランペットのように内側へそったり、ドームのように外側へふくらんだりします。{{ui:prop.curvedConeTop}}と{{ui:prop.curvedConeBend}}で形を決められ、ほかの正確なボディと同じように中空にしたりフィレットを付けたりできます）、{{ui:shape.pyramid}}（3〜24 辺なので、三角錐も作れます）、{{ui:shape.trapezohedron}}（3〜24面、2倍の数の平らな凧形面を持ちます。既定の5は十面体サイコロになり、3面で高さを幅の約1.0607倍にすると頂点で立つ立方体になります。{{ui:prop.trapezohedronTopFlat}} と {{ui:prop.trapezohedronBottomFlat}} で片方または両方の先端を平らに切り落とし、ダイヤや宝石の形にできます）、{{ui:shape.gemstone}}, {{ui:shape.roundRoof}}、{{ui:shape.halfSphere}}、{{ui:shape.paraboloid}}（丸い先端に向かって細くなるドームで、高さが中心軸からのきょりの 2 乗に合わせて下がります）、{{ui:shape.head}}（顔、バイザー、目の穴のない、なめらかな頭または兜の素体で、コスプレ用のヘルメットやマネキンを作るのに使えます。{{ui:prop.headCrown}}、{{ui:prop.headJaw}}、{{ui:prop.headNeck}}、{{ui:prop.headTop}}で、卵形から釣り鐘形、まっすぐな筒までに変えられ、長さは好きなだけにでき、ほかの正確なボディと同じく、中空にしたり、オフセットしたり、切り抜きに使ったりできます）、{{ui:shape.egg}}（中身の詰まった卵、または {{ui:prop.eggParts}} でお菓子を入れられる中空の2つの半分。ねじ、差し込み、はめ込みで閉じ、すぐ印刷できるように横に並びます。{{ui:prop.eggWidest}}、{{ui:prop.eggBase}}、{{ui:prop.eggHole}} で形をさらに調整できます。{{ui:eggParts.crack}} と {{ui:eggParts.broken}} ではギザギザのひびが入り、一周する溝または2つの殻になります）、{{ui:shape.torus}}、{{ui:shape.sector}}、{{ui:shape.arrow}}。
 - **{{ui:library.section.vessels}}：** 四角から丸へなど、1 つの輪郭から別の輪郭へつなぐ{{ui:shape.loft}}、{{ui:shape.tube}}、あいだを曲げながら最大 12 本のまっすぐなパイプをつなぐ{{ui:shape.bentTube}}、{{ui:shape.vase}}、{{ui:vase.purposePot}}、{{ui:prop.vaseLamp}}。
-- **{{ui:library.section.holes}}：** ねじの頭用の{{ui:shape.counterbore}}と{{ui:shape.countersink}}、横向きの穴用の{{ui:shape.teardrop}}、USB・HDMI・DisplayPort・RJ45 コネクター用の{{ui:shape.port}}。{{ui:threadInsert.title}}と{{ui:magnetPocket.title}}は、選んだボディに直接穴を切り抜きます（デザインの中にドラッグして置くものではありません）。{{ui:shape.keyhole}} を使うと、部品を壁の釘やねじに掛けられます。
+- **{{ui:library.section.holes}}：** ねじの頭用の{{ui:shape.counterbore}}と{{ui:shape.countersink}}、横向きの穴用の{{ui:shape.teardrop}}、USB・HDMI・DisplayPort・RJ45 コネクター用の{{ui:shape.port}}。{{ui:threadInsert.title}}と{{ui:magnetPocket.title}}は、選んだボディに直接穴を切り抜きます（デザインの中にドラッグして置くものではありません）。{{ui:shape.keyhole}} を使うと、部品を壁の釘やねじに掛けられます。{{ui:drillJig.title}}は何も切り抜きません。木や金属に同じ穴をあけられるように、ドリルを導く板をボディの横に作ります。
 - **{{ui:library.section.connections}}：** {{ui:shape.thread}}（全ねじ棒、ねじ、ナット、めねじ穴）、皿ねじの下に敷く{{ui:shape.washer}} (ISO 7089), {{ui:shape.finishingWasher}}、{{ui:shape.turningKnob}}（市販のボルト・ナット・インサート・シャフト用のスター／ウイング／ポインター／フルート型）、組み立てたまま一度に印刷できる{{ui:shape.hinge}}、{{ui:shape.foldingHandle}}（平らに折りたためる持ち手で、そのまま印刷できます）、{{ui:shape.dovetail}}、{{ui:shape.pipeClamp}}。くわしくは[ねじ、歯車、その他の部品](chapter:threads-and-mechanics)を見てください。
 - **{{ui:library.section.enclosure}}：** ヒートセットインサートやタッピンねじ用の{{ui:shape.screwBoss}}、受け側とセットの{{ui:shape.snapFit}}、{{ui:shape.latch}}、{{ui:shape.rib}}や三角リブ。くわしくは[ねじ、歯車、その他の部品](chapter:threads-and-mechanics)を見てください。
 - **{{ui:library.section.mechanics}}：** {{ui:shape.spring}}、{{ui:shape.gear}}、{{ui:shape.wormGearSet}}、{{ui:shape.hirth}}、{{ui:shape.pulley}}、{{ui:shape.ropePulley}}、持ち手用の{{ui:shape.knurl}}、{{ui:shape.bearing}}。
@@ -117,6 +117,7 @@ layerling でのパーツ作りは、どれもシェイプから始まります�
 | {{ui:shape.keyhole}} | パーツの背面に配置し、壁のネジや釘に引っ掛けてぴったり壁掛けできるようにする鍵穴型の{{ui:inspector.hole}}パーツです。 |
 | {{ui:threadInsert.title}} | 選択した本体に、熱圧入式真鍮インサートナット用の下穴（止まり穴）を直接くり抜きます。{{ui:threadInsert.size}}を選び、配置したい面をクリックしてください。 |
 | {{ui:magnetPocket.title}} | 選択した本体に、丸型磁石用の凹みポケットと底面の小さな接着剤溜まりを直接くり抜きます。{{ui:magnetPocket.size}}を選び、配置したい面をクリックしてください。 |
+| {{ui:drillJig.title}} | 面の穴を木や金属にもあけるための、ガイド穴の付いた板を作ります。プリントして使います。面をクリックして{{ui:drillJig.size}}を選んでください。ボディ自体は変わりません。 |
 
 **{{ui:library.section.connections}}**
 
@@ -570,6 +571,10 @@ Z方向に層として積み重ねたコピー（格子やリングの積み重�
 
 {{ui:paint.pick}}は、ビューにあるどのボディからでも色を取れます。その色が見えているところをクリックすると、続けてその色でぬれます。{{ui:paint.replace}}は、ぬっているボディでその色が見えているところを、ボディ自身の色もふくめて、すべて別の色に変えます。なくす色を選んでから、その下のボタンをクリックします。元に戻すのも 1 回です。
 
+{{ui:paint.mode.smooth}}は、色と色の境目をきれいに整えます。スライサーでぬった 3MF のようにメッシュの三角形に沿ってぬられた色や、ふるえる手で引いた線は、境目が段差や波になっています。このツールはそれをなめらかな線にします。ボディの表面はまったく変わりません。境目の上をなぞるとそこがなめらかになり、{{ui:paint.smoothAll}}を押すとすべての境目を一度になめらかにできます。その前に、ビューの線で境目がどこを通るようになるかがわかります。{{ui:paint.smoothStrength}}は、どのくらいの長さまでの段差や波を消すかを決めます。それより長い形は残ります。{{ui:paint.smoothAngle}}は、とがっているべきところを残します。境目の角は、曲がりがこの角度以上なら、四角形や星のように角のまま残ります。ボディのエッジに沿った境目も、エッジがそれだけとがっていればエッジの上に残ります。小さな点や細い線は大きさが変わらず、3 つの色が出会うところも、すき間なく出会ったままです。なめらかにする操作は、1 回ごとに「元に戻す」の 1 回分です。とても大きなメッシュでは、1 回で増やせる三角形の数に限りがあります。そこで止まったときはステータスバーに表示され、もう一度なめらかにすると続きができます。
+
+{{ui:paint.mirror}}は、1 筆ごとにボディの反対側にもぬります。{{ui:paint.mirror.x}}、{{ui:paint.mirror.y}}、{{ui:paint.mirror.z}}のどれか 1 つでも、いくつか同時にでも使えます。2 つの目、2 つの耳、4 本の足を一度にぬれます。ボディの真ん中を通るすけた平面で鏡の位置がわかり、2 つ目のボールで、ブラシが反対側のどこをぬるかがわかります。鏡はボディのもので、ボディといっしょに回ります。両側が同じ形でないボディでは、塗りつぶし、円、ブラシの線は、鏡に映した向きを向いているいちばん近い表面にぬられます。反対側の届く範囲にそういう表面がなければ、そこには何もぬりません。なげなわは、鏡に映した輪郭の中に反対側から見えているところをぬり、高さ帯は鏡に映した高さにぬります。1 筆とその鏡写しは、まとめて「元に戻す」の 1 回分です。消しゴムと、{{ui:paint.mode.smooth}}のブラシもミラーされます。
+
 円やなげなわの境目はボディのメッシュにきちんと切りこまれるので、直方体の面にぬった円もいくつかの三角形でガタガタにならずきれいな丸になり、ボディも閉じたまま保たれます。ぬった色はそのボディに付いているので、ボディといっしょに移動・回転し、大きさを変えるといっしょに伸び縮みします（変更したあと行き場がなくなった筆あとだけは省かれます）。3MF でエクスポートするとぬった面として書き出されるので、OrcaSlicer、Bambu Studio、PrusaSlicer でそれぞれのフィラメントを使って印刷できます（[ファイルと保存](chapter:files-and-saving)を見てください）。OBJ も色を保ちますが、STL は 1 色になります。逆に、これらのスライサーで塗った 3MF は、塗った面をボディのぬり色として持ちこみ、自分でぬった色と同じように変えられます。
 
 穴をあけた直方体のように 1 つのボディにまとめられたグループは、1 つのボディとしてぬれます。穴を切り抜いたあとで色をぬっておけば、「グループを編集」で中身を直しても色は残ります。バンドルの中のパーツは 1 つずつぬります。色をぬったボディは、ほかのパーツとグループ化しても、穴を切り抜いても、色が残ります。グループは「{{ui:inspector.multicolor}}」がオンの状態で始まります。「{{ui:inspector.multicolor}}」をオフにすると、グループは 1 色で表示されます。「{{ui:inspector.multicolor}}」がオンのグループは、角を丸めたり面取りしたり、壁を内側へ付けて中空にしたり、面を削除したり、簡略化したり、分割したりしても色が残ります。「{{ui:editor.tool.offset}}」や「{{ui:inspector.surfaceTexture}}」のあと、または壁を外側へ付けて中空にしたあとは色が消えることがあり、そのときはステータスバーに表示されます。閉じていない読みこみメッシュは、そのメッシュの三角形ごとに色がぬられます。
@@ -793,7 +798,7 @@ Z方向に層として積み重ねたコピー（格子やリングの積み重�
 
 {{ui:library.section.bricksAdapter}}: 自分の形状をブロックに合わせるための3つのパーツです。{{ui:brick.type.studHoles}}と{{ui:brick.type.undersideHole}}は切り抜き用です。形状の平らな底面と同じ高さに置き、一緒にグループ化します。{{ui:brick.type.studHoles}}はポッチごとに1つの穴を開け、斜めの壁の間も含めて、平らな底面ならどこにでも使えます。{{ui:brick.type.undersideHole}}はプレートの空洞全体を一度にくり抜き、チューブを残します。深さは{{ui:brick.plates}}で決めます。{{ui:brick.type.looseStuds}}は平らな上面用です。上に置いて一緒にグループ化すると、そこにブロックをはめられます。{{ui:brick.play}}は3つすべてに効きます。
 
-{{ui:brick.type.axleHole}}: 4つのポッチが集まる所で、軸がプレートを垂直に貫きます。{{ui:brick.type.gutter}}はポッチの代わりに縦の溝があり、{{ui:brick.type.steps}}は後ろへ1列ずつ高くなります。{{ui:brick.type.figure}}は、2つのポッチの上に立つ一体型の小さな人です。{{ui:brick.plates}}で子どもにも大人にもなり、鼻のある側が前です。{{ui:brick.type.movingFigure}}は、同じ人を4つの部品に分けたものです。置かれた向きのまま印刷し、頭と腕をカチッと鳴るまで押し込むと、頭が回り、腕が動きます。{{ui:brick.play}}で関節をゆるくもきつくもできます。
+{{ui:brick.type.axleHole}}: 4つのポッチが集まる所で、軸がプレートを垂直に貫きます。{{ui:brick.type.gutter}}はポッチの代わりに縦の溝があり、{{ui:brick.type.steps}}は後ろへ1列ずつ高くなります。{{ui:brick.type.figure}}は、2つのポッチの上に立つ一体型の小さな人です。{{ui:brick.plates}}で子どもにも大人にもなり、鼻のある側が前です。{{ui:brick.type.movingFigure}}は、同じ人を4つの部品に分けたものです。置かれた向きのまま印刷し、頭と腕をカチッと鳴るまで押し込むと、頭が回り、腕が動きます。{{ui:brick.play}}で関節をゆるくもきつくもできます。通常より大きい人形では、頭の穴が自動的に少し広くなり、頭をはめやすくなります。
 お持ちのブロックのスタッドに合います。
 
 - {{ui:brick.type}} はパーツの種類を切り替えます。プレート、ブロック、タイル、基礎板はどれも {{ui:brick.type.block}} で、高さ、ポッチ、裏面だけが違います。
