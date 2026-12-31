@@ -407,6 +407,113 @@ describe("what the sign hangs on and what joins it", () => {
   });
 });
 
+describe("places chosen by hand", () => {
+  const spot = (kind: "cable" | "mount" | "standScrew" | "standCable", letter: number, x: number, y: number) => ({ kind, letter, x, y });
+
+  it("put the cable where it is wanted, and out through a wall it is dragged onto", () => {
+    const inside = planOf({ text: "HI", places: [spot("cable", 1, 0.5, 0.5)] });
+    expect(inside.picture.handles.filter(({ kind }) => kind === "cable")).toEqual([expect.objectContaining({ letter: 1 })]);
+    const { box } = { box: inside.picture.boxes[1] };
+    expect(boxMiddle(inside.picture.holes)).toBeCloseTo((box.minX + box.maxX) / 2, 1);
+    const below = planOf({ text: "HI", places: [spot("cable", 1, 0.5, 1)], through: "none" });
+    expect(below.picture.holes).toEqual([]);
+    expect(below.picture.openings).toHaveLength(1);
+    const housing = partsOf(below, "housing")[1];
+    // Through the wall above the back, not through the back.
+    const wall = section([[[box.minX + 6, box.maxZ - 1], [box.maxX - 6, box.maxZ - 1], [box.maxX - 6, box.maxZ - 0.4], [box.minX + 6, box.maxZ - 0.4]]]);
+    expect(slice(housing, 1).intersect(wall).area()).toBeCloseTo(wall.area(), 1);
+    expect(slice(housing, 4).intersect(wall).area()).toBeLessThan(wall.area() - 1);
+  });
+
+  it("put the holes to hang it on where they are wanted, and nowhere else", () => {
+    const plan = planOf({ text: "HOME", height: 140, mount: "screws", places: [spot("mount", 0, 0.12, 0.3), spot("mount", 3, 0.12, 0.8)], cable: "none" });
+    expect(plan.picture.handles.map(({ letter }) => letter)).toEqual([0, 3]);
+    expect(plan.picture.holes).toHaveLength(2);
+    // A place where no screw fits goes to the nearest one where it does.
+    const outside = planOf({ text: "I", height: 140, mount: "keyholes", places: [spot("mount", 0, 0, 0)], cable: "none" });
+    expect(outside.withoutMount).toEqual([]);
+    expect(outside.picture.holes.length).toBeGreaterThan(0);
+    // On a plate they go beside the letters too.
+    const beside = planOf({ text: "I", base: "plate", margin: 40, mount: "screws", places: [spot("mount", 0, 0.5, 0.5)], cable: "none" });
+    expect(beside.picture.handles).toHaveLength(1);
+  });
+
+  it("put the screws and the cable of a socket, the cable to the nearest side", () => {
+    const base = { text: "HI", stand: "whole", standScrews: true } as const;
+    const plan = planOf({ ...base, places: [spot("standScrew", -1, 0.5, 0.1), spot("standCable", -1, 1, 0.5)] });
+    const [stand] = plan.picture.stands;
+    expect(stand.screws).toHaveLength(1);
+    expect(stand.exits).toEqual([expect.objectContaining({ x: stand.box.maxX })]);
+    expect(planOf({ ...base }).picture.stands[0].screws).toHaveLength(2);
+    expect(planOf({ ...base, standCable: false }).picture.stands[0].exits).toEqual([]);
+    expect(planOf({ ...base, standDepth: 30 }).standsWithoutScrews).toBe(1);
+  });
+
+  it("are kept, and anything that is no place is left out or refused by name", () => {
+    const places = [spot("cable", 0, 0, 1)];
+    expect(normalizeLightLettersSettings({ places: [...places, spot("cable", 0, 2, 0), null, { kind: "door", letter: 0, x: 0, y: 0 }] }).places).toEqual(places);
+    expect(mcpLightLettersSettings({ places, stand: "linked", standScrews: true }, LIGHT_LETTERS_DEFAULTS, () => null)).toMatchObject({ places, stand: "linked", standScrews: true });
+    expect(() => mcpLightLettersSettings({ places: [spot("cable", 0, 1.1, 0)] }, LIGHT_LETTERS_DEFAULTS, () => null)).toThrow("places must be");
+    expect(() => mcpLightLettersSettings({ standCable: "no" }, LIGHT_LETTERS_DEFAULTS, () => null)).toThrow("standCable must be true or false");
+  });
+});
+
+describe("the feet of a sign", () => {
+  it("leave a wall between their slots and the sides of a socket, however close the letters stand", () => {
+    const wall = 2.4;
+    const slotReach = 2.4 + LIGHT_LETTERS_DEFAULTS.clearance;
+    for (const stand of ["each", "linked", "whole"] as const) {
+      for (const text of ["AVA", "BAR", "ill"]) {
+        for (const height of [30, 80]) {
+          const plan = planOf({ text, height, stand });
+          for (const { box, slots } of plan.picture.stands) {
+            const spans = slots.map((ring) => ring.map(([x]) => x)).map((xs) => [Math.min(...xs) - slotReach, Math.max(...xs) + slotReach]).sort((a, b) => a[0] - b[0]);
+            const label = `${stand} ${text} ${height}`;
+            expect(slots.length, label).toBeGreaterThan(0);
+            spans.forEach(([from, to], index) => {
+              expect(from - (index ? spans[index - 1][1] : box.minX), label).toBeGreaterThan(wall - 0.01);
+              expect(box.maxX - to, label).toBeGreaterThan(wall - 0.01);
+            });
+          }
+        }
+      }
+    }
+    // Where there is no room for a foot under every letter, the sign says which ones only rest on it.
+    expect(planOf({ text: "ill", height: 30, stand: "each" }).withoutFoot).toEqual(["l"]);
+    expect(planOf({ text: "ill", height: 30, stand: "each" }).picture.stands).toHaveLength(2);
+    expect(planOf({ text: "ill", height: 30, stand: "each", spacing: 60 }).withoutFoot).toEqual([]);
+  });
+
+  it("keep clear of the dovetails that join the sockets", () => {
+    for (const standDepth of [20, 70, 150]) {
+      const plan = planOf({ text: "HI", stand: "linked", standDepth });
+      const [first] = partsOf(plan, "stand");
+      const slot = Math.max(...first.layers.filter(({ turned }) => !turned).map(({ to }) => to));
+      const tail = first.layers.filter(({ op, turned }) => op === "add" && turned)[1].rings[0].map(([, z]) => z);
+      expect(Math.min(...tail) - slot).toBeGreaterThan(2);
+      expect(first.box.maxZ - Math.max(...tail)).toBeGreaterThan(2);
+    }
+  });
+
+  it("stand under the middle of a letter, or under both legs, and take the cable down", () => {
+    const feet = (text: string) => planOf({ text, stand: "whole", cable: "none" }).picture.stands[0].slots.length;
+    expect(feet("O")).toBe(1);
+    expect(feet("A")).toBe(2);
+    expect(feet("T")).toBe(1);
+    expect(planOf({ text: "OPEN", stand: "whole" }).withoutFootWay).toEqual([]);
+    expect(planOf({ text: "I", height: 40, font: "Serif", cableDiameter: 12, stand: "whole" }).withoutFootWay).toEqual(["I"]);
+    // One body of letters is held at its ends.
+    expect(planOf({ text: "OPEN", stand: "linked", base: "plate" }).picture.stands).toHaveLength(1);
+  });
+
+  it("belong to the last line, each socket for its own letter", () => {
+    const plan = planOf({ text: "AB\nCDE", stand: "each" });
+    expect(plan.picture.stands.map(({ letter }) => letter)).toEqual([2, 3, 4]);
+    const boxes = plan.picture.stands.map(({ box }) => box);
+    boxes.slice(1).forEach((box, index) => expect(box.minX - boxes[index].maxX).toBeCloseTo(1, 3));
+  });
+});
+
 describe("a sign from an outline", () => {
   it("is as high as asked, its pieces one letter each", () => {
     const plan = planOf({ source: "outline", height: 120 }, heart);
@@ -452,7 +559,7 @@ describe("light letters over MCP", () => {
       const limits = LIGHT_LETTER_LIMITS[key as LightLetterNumber];
       if (limits) expect([properties[key].minimum, properties[key].maximum], key).toEqual([limits.min, limits.max]);
     }
-    for (const choice of ["align", "cover", "stripPlace", "guide", "cable", "through", "mount", "base", "layout"] as const) {
+    for (const choice of ["align", "cover", "stripPlace", "guide", "cable", "through", "mount", "base", "stand", "layout"] as const) {
       for (const option of properties[choice].enum!) expect(normalizeLightLettersSettings({ [choice]: option })[choice], choice).toBe(option);
     }
   });

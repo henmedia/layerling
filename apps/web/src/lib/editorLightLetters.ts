@@ -95,10 +95,16 @@ export function lightLettersProblemText(plan: LightLettersPlan, settings: LightL
   return null;
 }
 
-type Pose = { x: number; z: number; /** Lying on its front: turned over about the line it stands on, as it is printed. */ over: boolean; /** The level that comes to lie on the plate. */ ground: number };
+type Pose = { x: number; z: number; /** Lying on its front: turned over about the line it stands on, as it is printed. */ over: boolean; /** The level that comes to lie on the plate. */ ground: number; /** A socket stood on its top, open side up: its height, which runs along z, then runs up from `ground`. */ stood?: true };
 
 /** A part's layers as it lies: moved, and turned over where it is printed on its front. */
 function posedLayers(part: LightPart, pose: Pose): LightLayer[] {
+  if (pose.stood) {
+    return part.layers.map(({ op, rings, from, to, turned }): LightLayer => (turned
+      ? { op, from: from - pose.ground, to: to - pose.ground, rings: rings.map((ring) => ring.map(([x, level]): [number, number] => [x + pose.x, pose.z - level]).reverse()) }
+      : { op, turned: true, from: pose.z - to, to: pose.z - from, rings: rings.map((ring) => ring.map(([x, z]): [number, number] => [x + pose.x, z - pose.ground])) }));
+  }
+  if (!pose.over && !pose.x && !pose.z && !pose.ground) return part.layers;
   return part.layers.map((layer) => ({
     op: layer.op,
     from: pose.over ? pose.ground - layer.to : layer.from - pose.ground,
@@ -110,6 +116,9 @@ function posedLayers(part: LightPart, pose: Pose): LightLayer[] {
   }));
 }
 
+/** An outline of x and level as it is pulled before it is tipped over the x axis. */
+const tippedRing = (ring: LightRing) => ring.map(([x, level]): [number, number] => [x, -level]).reverse();
+
 /** The layers as one closed mesh, and the volume it holds: what the exact body is measured against, and what stands in for it where the CAD kernel makes none. */
 function stackMesh(runtime: ManifoldToplevel, layers: readonly LightLayer[]): { volume: number; positions: Float32Array } | null {
   const made: unknown[] = [];
@@ -120,9 +129,10 @@ function stackMesh(runtime: ManifoldToplevel, layers: readonly LightLayer[]): { 
   try {
     let body: InstanceType<ManifoldToplevel["Manifold"]> | null = null;
     for (const layer of layers) {
-      const section = keep(new runtime.CrossSection(layer.rings, "EvenOdd"));
+      const section = keep(new runtime.CrossSection(layer.turned ? layer.rings.map(tippedRing) : layer.rings, "EvenOdd"));
       if (section.isEmpty()) continue;
-      const pulled = keep(keep(section.extrude(layer.to - layer.from)).translate([0, 0, layer.from]));
+      const straight = keep(section.extrude(layer.to - layer.from));
+      const pulled = layer.turned ? keep(keep(straight.rotate([-90, 0, 0])).translate([0, layer.from, 0])) : keep(straight.translate([0, 0, layer.from]));
       if (layer.op === "add") body = body ? keep(body.add(pulled)) : pulled;
       else if (body) body = keep(body.subtract(pulled));
     }
@@ -152,9 +162,9 @@ async function partShape(runtime: ManifoldToplevel, layers: LightLayer[], name: 
   if (!mesh) throw new Error(t("lightLetters.failed"));
   const prisms: SketchPrism[] = [];
   for (const layer of layers) {
-    const { profile } = outlineSketchProfile(layer.rings);
+    const { profile } = outlineSketchProfile(layer.turned ? layer.rings.map(tippedRing) : layer.rings);
     if (!profile) break;
-    prisms.push({ op: layer.op, profile, from: layer.from, to: layer.to });
+    prisms.push({ op: layer.op, profile, from: layer.from, to: layer.to, ...(layer.turned ? { turned: true as const } : {}) });
   }
   let body: WorkplaneShape | null = null;
   if (prisms.length === layers.length) {
@@ -190,16 +200,17 @@ export function lightPartName(role: LightPart["role"] | "front", part: Pick<Ligh
   return letter ? `${LIGHT_PART_NAMES[role]} ${letter}` : LIGHT_PART_NAMES[role];
 }
 
-type Item = { parts: LightPart[]; over: boolean; line: number };
+type Item = { parts: LightPart[]; over: boolean; stood?: true; line: number };
 
 /** The bodies of a sign that lie on the plate as one piece each: a housing, a cover, or a front with its wall. */
 function printedItems(plan: LightLettersPlan): Item[] {
   const line = (part: LightPart) => (part.letter < 0 ? -1 : plan.letters[part.letter].line);
   const lower = plan.parts.filter(({ role }) => role === "housing" || role === "back").map((part): Item => ({ parts: [part], over: false, line: line(part) }));
+  const stands = plan.parts.filter(({ role }) => role === "stand").map((part): Item => ({ parts: [part], over: false, stood: true, line: line(part) }));
   const covers = plan.parts.filter(({ role }) => role === "cover").map((part): Item => ({ parts: [part], over: true, line: line(part) }));
   // A front in one piece with its wall prints lying on its face, so the light colour is the first layers.
   const fronts = plan.parts.filter(({ role }) => role === "wall").map((wall): Item => ({ parts: [wall, ...plan.parts.filter(({ role, letter }) => role === "face" && letter === wall.letter)], over: true, line: line(wall) }));
-  return [...fronts, ...lower, ...covers];
+  return [...fronts, ...lower, ...covers, ...stands];
 }
 
 /**
@@ -216,7 +227,8 @@ export function lightLetterPoses(plan: LightLettersPlan, settings: LightLettersS
   const rows: Placed[][] = [];
   let before: Item | null = null;
   for (const item of printedItems(plan)) {
-    const boxes = item.parts.map(({ box }) => box);
+    // A socket lies with its depth down the page.
+    const boxes = item.parts.map(({ box, bottom, top }) => (item.stood ? { ...box, minZ: -top, maxZ: -bottom } : box));
     const [minZ, maxZ] = [Math.min(...boxes.map((box) => box.minZ)), Math.max(...boxes.map((box) => box.maxZ))];
     const box = { minX: Math.min(...boxes.map((one) => one.minX)), maxX: Math.max(...boxes.map((one) => one.maxX)), minZ: item.over ? -maxZ : minZ, maxZ: item.over ? -minZ : maxZ };
     const row = rows.at(-1);
@@ -235,8 +247,8 @@ export function lightLetterPoses(plan: LightLettersPlan, settings: LightLettersS
     const top = Math.min(...row.map(({ box }) => box.minZ));
     const bottom = Math.max(...row.map(({ box }) => box.maxZ));
     for (const { item, left, box } of row) {
-      const ground = item.over ? Math.max(...item.parts.map((part) => part.top)) : Math.min(...item.parts.map((part) => part.bottom));
-      for (const part of item.parts) poses.set(part, { x: left - width / 2 - box.minX, z: z - total / 2 - top, over: item.over, ground });
+      const ground = item.stood ? item.parts[0].box.minZ : item.over ? Math.max(...item.parts.map((part) => part.top)) : Math.min(...item.parts.map((part) => part.bottom));
+      for (const part of item.parts) poses.set(part, { x: left - width / 2 - box.minX, z: z - total / 2 - top, over: item.over, ground, ...(item.stood ? { stood: true as const } : {}) });
     }
     z += bottom - top + PRINT_GAP;
   }
@@ -299,7 +311,11 @@ export async function lightLettersShape(input: LightLettersSettings, outline: Li
   const bundle = groupedShape([...members.filter((shape) => !upper(shape)), ...members.filter(upper)]);
   if (!bundle) throw new Error(t("lightLetters.failed"));
   const kept: LightLettersRecord = { settings, ...(settings.source === "outline" && outline ? { outline: { rings: outline.rings.map((ring) => ring.map(([x, z]): [number, number] => [x, z])) } } : {}) };
-  return canonicalizeShape({ ...bundle, id: createLocalId("light-letters"), name: "Light letters", groupOperation: "bundle", x: 0, z: 0, elevation: 0, lightLetters: kept });
+  const sign = canonicalizeShape({ ...bundle, id: createLocalId("light-letters"), name: "Light letters", groupOperation: "bundle", x: 0, z: 0, elevation: 0, lightLetters: kept });
+  if (settings.stand === "none" || settings.layout !== "assembled") return sign;
+  // On its sockets the sign stands up.
+  const upright = canonicalizeShape({ ...sign, rotationX: 90 });
+  return canonicalizeShape({ ...upright, elevation: -meshAabb(upright).minY });
 }
 
 /** What a shape keeps of how its sign was made, or null for any other shape. */
@@ -323,6 +339,10 @@ export function lightLetterColors(shape: WorkplaneShape): { housing: string; cov
  */
 export async function regeneratedLightLettersShape(old: WorkplaneShape, settings: LightLettersSettings, outline: LightOutline | null, options: LightLettersOptions = {}): Promise<WorkplaneShape> {
   const built = await lightLettersShape(settings, outline, { ...options, colors: options.colors ?? lightLetterColors(old) });
+  // A sign that lay flat stands up once it has sockets, and lies down again without them; one turned by hand keeps its turn.
+  const before = lightLettersOf(old)?.settings;
+  const upright = (one: LightLettersSettings | undefined) => one !== undefined && one.stand !== "none" && one.layout === "assembled";
+  const stoodUp = upright(settings) !== upright(before) && !old.rotation && !old.rotationZ && (old.rotationX ?? 0) === (upright(before) ? 90 : 0);
   const base = {
     ...built,
     id: old.id,
@@ -331,7 +351,7 @@ export async function regeneratedLightLettersShape(old: WorkplaneShape, settings
     z: old.z,
     elevation: old.elevation ?? 0,
     rotation: old.rotation,
-    rotationX: old.rotationX,
+    rotationX: stoodUp ? built.rotationX : old.rotationX,
     rotationZ: old.rotationZ,
     mirrorX: old.mirrorX,
     mirrorY: old.mirrorY,
@@ -342,7 +362,7 @@ export async function regeneratedLightLettersShape(old: WorkplaneShape, settings
     ...(old.formulas ? { formulas: old.formulas } : {}),
   };
   let placed = canonicalizeShape(carryPreservedShapeMetadata(old, old.hole ? withHoleMode(base, true) : base));
-  if (old.rotationX || old.rotationZ) {
+  if (old.rotationX || old.rotationZ || placed.rotationX) {
     const deltaY = meshAabb(old).minY - meshAabb(placed).minY;
     if (Number.isFinite(deltaY) && Math.abs(deltaY) > 1e-9) placed = canonicalizeShape({ ...placed, elevation: (placed.elevation ?? 0) + deltaY });
   }

@@ -48,7 +48,12 @@ function stackSolid(cad: OcctKernel, prisms: readonly SketchPrism[], oneByOne: b
       const pieces = prisms.slice(from, to).flatMap((prism) => {
         const regions = cadSketchRegions(prism.profile);
         if (!regions.length) throw new Error("A layer has no closed outline");
-        return (oneByOne ? regions.map((region) => [region]) : [regions]).map((some) => own(cad.translate(own(buildExtrudedSketchSolid(cad, some, prism.to - prism.from)), 0, prism.from, 0)));
+        return (oneByOne ? regions.map((region) => [region]) : [regions]).map((some) => {
+          const pulled = own(buildExtrudedSketchSolid(cad, some, prism.to - prism.from));
+          if (!prism.turned) return own(cad.translate(pulled, 0, prism.from, 0));
+          // Tipped over the x axis what was up runs along z; the outline comes with its z turned round (see SketchPrism).
+          return own(cad.translate(own(cad.rotate(pulled, { point: { x: 0, y: 0, z: 0 }, direction: { x: 1, y: 0, z: 0 } }, Math.PI / 2)), 0, 0, prism.from));
+        });
       });
       from = to;
       if (op === "cut") {

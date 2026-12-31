@@ -27,6 +27,10 @@ export const LIGHT_LETTER_THROUGHS = ["none", "cable", "strip"] as const;
 export const LIGHT_LETTER_MOUNTS = ["none", "screws", "keyholes"] as const;
 /** What joins the letters: nothing, a bar behind them, a plate that follows them, or a rectangular plate. */
 export const LIGHT_LETTER_BASES = ["letters", "bar", "contour", "plate"] as const;
+/** What the sign stands on: nothing, a socket for every letter, sockets that join one another, or one socket for all. */
+export const LIGHT_LETTER_STANDS = ["none", "each", "linked", "whole"] as const;
+/** What can be put where one wants it: the cable's way out and the holes of a letter, the screws and the cable's way out of a socket. */
+export const LIGHT_LETTER_PLACES = ["cable", "mount", "standScrew", "standCable"] as const;
 /** Laid out to print, or put together to look at. */
 export const LIGHT_LETTER_LAYOUTS = ["print", "assembled"] as const;
 
@@ -39,6 +43,12 @@ export type LightLetterCable = (typeof LIGHT_LETTER_CABLES)[number];
 export type LightLetterThrough = (typeof LIGHT_LETTER_THROUGHS)[number];
 export type LightLetterMount = (typeof LIGHT_LETTER_MOUNTS)[number];
 export type LightLetterBase = (typeof LIGHT_LETTER_BASES)[number];
+export type LightLetterStand = (typeof LIGHT_LETTER_STANDS)[number];
+/**
+ * A place chosen by hand: `x` and `y` as shares from 0 to 1 of the letter's box seen from the front, from its left and its
+ * top, or of the socket's seen from above, from its left and its back. `letter` counts from 0; -1 is every socket.
+ */
+export type LightLetterSpot = { kind: (typeof LIGHT_LETTER_PLACES)[number]; letter: number; x: number; y: number };
 export type LightLetterLayout = (typeof LIGHT_LETTER_LAYOUTS)[number];
 
 export type LightLettersSettings = {
@@ -77,6 +87,15 @@ export type LightLettersSettings = {
   margin: number;
   /** How wide the bar behind the letters is, in mm. */
   barWidth: number;
+  stand: LightLetterStand;
+  /** A socket's height, and its depth from its back to its front, in mm. */
+  standHeight: number;
+  standDepth: number;
+  /** Holes to screw a socket down, and a way out of it for the cable. */
+  standScrews: boolean;
+  standCable: boolean;
+  /** Where the holes and the cable go when it is not left to the sign: with a place for one of a kind, only the places given for that kind count. */
+  places: LightLetterSpot[];
   layout: LightLetterLayout;
   /** Put together, the covers are drawn glowing in the view; nothing but the look of them. */
   lit: boolean;
@@ -103,10 +122,15 @@ export const LIGHT_LETTER_LIMITS: Record<LightLetterNumber, { min: number; max: 
   baseThickness: { min: 1, max: 20, step: 0.5 },
   margin: { min: 2, max: 100, step: 1 },
   barWidth: { min: 5, max: 100, step: 1 },
+  standHeight: { min: 15, max: 100, step: 1 },
+  standDepth: { min: 20, max: 200, step: 1 },
 };
 
 /** The usual widths of LED strips, in mm: narrow ones, 2835 strips, 5050 strips and strips with a sleeve or four colours. */
 export const LIGHT_LETTER_STRIP_WIDTHS = [5, 8, 10, 12] as const;
+
+/** The most places chosen by hand in one sign. */
+export const MAX_LIGHT_LETTER_PLACES = 300;
 
 /** The most letters, spaces and line breaks in one sign, and the most lines. */
 export const MAX_LIGHT_LETTERS_TEXT = 80;
@@ -143,6 +167,12 @@ export const LIGHT_LETTERS_DEFAULTS: LightLettersSettings = {
   baseThickness: 3,
   margin: 10,
   barWidth: 20,
+  stand: "none",
+  standHeight: 25,
+  standDepth: 70,
+  standScrews: false,
+  standCable: true,
+  places: [],
   layout: "print",
   lit: true,
 };
@@ -157,6 +187,12 @@ export function lightLettersText(value: unknown): string {
   const lines = value.replace(/\r\n?/g, "\n").replace(/[\t\v\f]/g, " ").split("\n").slice(0, MAX_LIGHT_LETTERS_LINES);
   return [...lines.join("\n")].slice(0, MAX_LIGHT_LETTERS_TEXT).join("");
 }
+
+const isSpot = (value: unknown): value is LightLetterSpot => {
+  const { kind, letter, x, y } = (value ?? {}) as LightLetterSpot;
+  return LIGHT_LETTER_PLACES.includes(kind) && Number.isInteger(letter) && letter >= -1 && letter < 100 && [x, y].every((share) => typeof share === "number" && share >= 0 && share <= 1);
+};
+const spotsOf = (value: unknown): LightLetterSpot[] => (Array.isArray(value) ? value.filter(isSpot).slice(0, MAX_LIGHT_LETTER_PLACES).map(({ kind, letter, x, y }) => ({ kind, letter, x: Math.round(x * 1e4) / 1e4, y: Math.round(y * 1e4) / 1e4 })) : []);
 
 /** Settings from the window, a file or the AI bridge: every field there, every number within its range, both ends included. */
 export function normalizeLightLettersSettings(input: unknown): LightLettersSettings {
@@ -179,6 +215,10 @@ export function normalizeLightLettersSettings(input: unknown): LightLettersSetti
     through: oneOf(LIGHT_LETTER_THROUGHS, given.through, base.through),
     mount: oneOf(LIGHT_LETTER_MOUNTS, given.mount, base.mount),
     base: oneOf(LIGHT_LETTER_BASES, given.base, base.base),
+    stand: oneOf(LIGHT_LETTER_STANDS, given.stand, base.stand),
+    standScrews: typeof given.standScrews === "boolean" ? given.standScrews : base.standScrews,
+    standCable: typeof given.standCable === "boolean" ? given.standCable : base.standCable,
+    places: spotsOf(given.places),
     layout: oneOf(LIGHT_LETTER_LAYOUTS, given.layout, base.layout),
     lit: typeof given.lit === "boolean" ? given.lit : base.lit,
   };
@@ -195,7 +235,7 @@ export type LightOutline = { rings: LightRing[] };
 export type LightLettersRecord = { settings: LightLettersSettings; outline?: LightOutline };
 
 /** What the parts of a sign are called, as they are stored: a `front` is a wall and its cover in one piece. */
-export const LIGHT_PART_NAMES = { housing: "Housing", cover: "Cover", wall: "Wall", face: "Cover", back: "Back", front: "Front" } as const;
+export const LIGHT_PART_NAMES = { housing: "Housing", cover: "Cover", wall: "Wall", face: "Cover", back: "Back", stand: "Stand", front: "Front" } as const;
 
 /** The most points a kept outline may have: curves are drawn more coarsely to stay below, a broken file is stopped here. */
 export const MAX_LIGHT_OUTLINE_POINTS = 20_000;
@@ -296,6 +336,7 @@ const CHOICES = {
   through: LIGHT_LETTER_THROUGHS,
   mount: LIGHT_LETTER_MOUNTS,
   base: LIGHT_LETTER_BASES,
+  stand: LIGHT_LETTER_STANDS,
   layout: LIGHT_LETTER_LAYOUTS,
 } as const;
 
@@ -318,9 +359,14 @@ export function mcpLightLettersSettings(params: Record<string, unknown>, base: L
     if (!(options as readonly unknown[]).includes(value)) throw new Error(`${key} must be ${options.slice(0, -1).join(", ")} or ${options[options.length - 1]}`);
     patch[key as keyof typeof CHOICES] = value;
   }
-  if (params.lit !== undefined) {
-    if (typeof params.lit !== "boolean") throw new Error("lit must be true or false");
-    patch.lit = params.lit;
+  for (const key of ["lit", "standScrews", "standCable"] as const) {
+    if (params[key] === undefined) continue;
+    if (typeof params[key] !== "boolean") throw new Error(`${key} must be true or false`);
+    patch[key] = params[key];
+  }
+  if (params.places !== undefined) {
+    if (!Array.isArray(params.places) || params.places.length > MAX_LIGHT_LETTER_PLACES || !params.places.every(isSpot)) throw new Error(`places must be up to ${MAX_LIGHT_LETTER_PLACES} entries { kind: ${LIGHT_LETTER_PLACES.join(", ")}, letter: whole number from -1, x and y: 0 to 1 }`);
+    patch.places = params.places;
   }
   if (params.text !== undefined) {
     if (typeof params.text !== "string" || !params.text.trim()) throw new Error("text must hold at least one letter");

@@ -3522,7 +3522,7 @@ function chainPieceLabel(shape: NamedShape, name: string, language: Language = g
 }
 
 /** The parts of a sign of light letters, with their letter or number: "Housing O", "Cover 3", or "Back" for the one plate of all. */
-const LIGHT_LETTER_PART = /^(Housing|Cover|Front|Wall|Back)(?: (\d{1,3}|\S{1,2}))?$/u;
+const LIGHT_LETTER_PART = /^(Housing|Cover|Front|Wall|Back|Stand)(?: (\d{1,3}|\S{1,2}))?$/u;
 
 function lightLetterPartLabel(name: string, language: Language): string | undefined {
   const match = LIGHT_LETTER_PART.exec(name);

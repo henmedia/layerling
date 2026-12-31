@@ -236,6 +236,79 @@ describe("the light letters window", () => {
     expect(find(inches.host, "strip-10")!.textContent).toBe("10 mm");
   });
 
+  const press = async (host: HTMLElement, id: string, key: string, shiftKey = false) => {
+    await act(async () => { find(host, id)!.dispatchEvent(new KeyboardEvent("keydown", { key, shiftKey, bubbles: true, cancelable: true })); });
+    await settle();
+  };
+  const handles = (host: HTMLElement, kind: string) => [...host.querySelectorAll<SVGCircleElement>(`[data-testid^="light-letters-handle-${kind}-"]`)];
+  const made = async (view: ReturnType<typeof mount>) => {
+    await click(view.host, "ok");
+    return view.create.mock.calls.at(-1)![0];
+  };
+
+  it("moves the cable where it is wanted, adds and takes away holes, and leaves all to the sign again", async () => {
+    const view = mount();
+    const { host } = view;
+    await settle();
+    await type(host, "HI");
+    const [cable] = handles(host, "cable");
+    const before = Number(cable.getAttribute("cx"));
+    await press(host, cable.dataset.testid!.replace("light-letters-", ""), "ArrowRight");
+    expect(Number(handles(host, "cable")[0].getAttribute("cx"))).toBeCloseTo(before + 1, 0);
+    await click(host, "add-cable");
+    expect(handles(host, "cable")).toHaveLength(2);
+    expect((await made(view)).places).toEqual([expect.objectContaining({ kind: "cable", letter: 0 }), expect.objectContaining({ kind: "cable", letter: 1 })]);
+    await click(host, "add-mount");
+    expect(find(host, "mount-screws")!.getAttribute("aria-checked")).toBe("true");
+    expect(handles(host, "mount")).toHaveLength(1);
+    await press(host, handles(host, "cable")[1].dataset.testid!.replace("light-letters-", ""), "Delete");
+    expect(handles(host, "cable")).toHaveLength(1);
+    await press(host, handles(host, "cable")[0].dataset.testid!.replace("light-letters-", ""), "Delete");
+    expect(find(host, "cable-none")!.getAttribute("aria-checked")).toBe("true");
+    await click(host, "places-reset");
+    expect((await made(view)).places).toEqual([]);
+  });
+
+  it("lets a dot be dragged onto a wall, where the cable comes out through it", async () => {
+    vi.stubGlobal("DOMPoint", class { constructor(public x: number, public y: number) {} matrixTransform() { return this; } });
+    cleanups.push(() => vi.unstubAllGlobals());
+    const { host } = mount();
+    await settle();
+    await type(host, "I");
+    expect(path(host, "opening")).toBe("");
+    const [dot] = handles(host, "cable");
+    Object.assign(dot, { setPointerCapture: () => {} });
+    Object.assign(dot.ownerSVGElement!, { getScreenCTM: () => ({ inverse: () => null }) });
+    const send = (type: string, x: number, y: number) => act(async () => { dot.dispatchEvent(new MouseEvent(type, { clientX: x, clientY: y, bubbles: true, cancelable: true })); });
+    await send("pointerdown", 0, 0);
+    await send("pointermove", Number(dot.getAttribute("cx")), 1000);
+    await send("pointerup", 0, 0);
+    await settle();
+    expect(path(host, "opening")).not.toBe("");
+  });
+
+  it("stands a sign on sockets, shown from above, with their screws and their way out", async () => {
+    const view = mount();
+    const { host } = view;
+    await settle();
+    await type(host, "HI");
+    expect(find(host, "stand-picture")).toBeNull();
+    await click(host, "stand-linked");
+    // The cable leaves through the socket now, not through the back of the first letter.
+    expect(find(host, "cable-none")!.getAttribute("aria-checked")).toBe("true");
+    expect(find(host, "stand-picture")!.querySelectorAll("rect")).toHaveLength(2);
+    expect(handles(host, "standCable")).toHaveLength(1);
+    expect(handles(host, "standScrew")).toHaveLength(0);
+    await click(host, "stand-screws");
+    expect(handles(host, "standScrew").length).toBeGreaterThan(1);
+    await press(host, handles(host, "standScrew")[0].dataset.testid!.replace("light-letters-", ""), "ArrowRight", true);
+    expect((await made(view)).places.filter(({ kind }) => kind === "standScrew")).toHaveLength(handles(host, "standScrew").length);
+    // Another kind of socket starts with places of its own.
+    await click(host, "stand-whole");
+    expect(find(host, "stand-picture")!.querySelectorAll("rect")).toHaveLength(1);
+    expect(await made(view)).toMatchObject({ stand: "whole", standScrews: true, places: [] });
+  });
+
   it("works out how close LEDs have to follow each other for an even light", () => {
     expect([ledsPerMetre(20), ledsPerMetre(16.6), ledsPerMetre(8), ledsPerMetre(0)]).toEqual([50, 65, 125, 1000]);
   });

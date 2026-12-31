@@ -4,7 +4,14 @@ import type { SketchLoftSection } from "@/lib/cadSketchLoft";
 import type { SketchInset, SketchProfile, SketchRevolveSmoothness, SketchStroke } from "@/types/layerling";
 
 /** One layer of a body built in straight layers (cadPrismStack.ts): an outline pulled up from `from` to `to`, added to the body or cut out of it. */
-export type SketchPrism = { op: "add" | "cut"; profile: SketchProfile; from: number; to: number };
+export type SketchPrism = {
+  op: "add" | "cut";
+  profile: SketchProfile;
+  from: number;
+  to: number;
+  /** Pulled along z instead of up, the outline's own z being the height. */
+  turned?: true;
+};
 
 /**
  * A stored body cut into facets again, at `deflection` (`capped` where the mesh would stray from a torus face, as the

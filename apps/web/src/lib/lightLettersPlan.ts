@@ -1,6 +1,7 @@
 import type { CrossSection, ManifoldToplevel } from "manifold-3d";
 import { freeManifold, noteManifoldFault } from "@/lib/manifoldHandle";
 import { LIGHT_LETTER_LIMITS, lightOutlineSize, normalizeLightLettersSettings, type LightLettersSettings, type LightOutline, type LightRing } from "@/lib/lightLetters";
+import { footRing, footWay, lightFeet, lightStands, spacedFeet, type LightStand } from "@/lib/lightLettersStand";
 import { letterPath, lineLength, simplifiedLine } from "@/lib/lightLettersPath";
 import { capHeightOf, straightTextShapes, textGlyphCharacters } from "@/lib/textGeometry";
 import { textFont } from "@/lib/textFonts";
@@ -16,9 +17,16 @@ import type { WorkplaneShape } from "@/types/layerling";
  */
 
 /** The outline of one or more letters pulled up from `from` to `to`, added to a body or cut out of it. */
-export type LightLayer = { op: "add" | "cut"; rings: LightRing[]; from: number; to: number };
-/** What a part is: a letter's housing, its cover, the front in one piece with the wall (`wall` and `face`), or a loose back. */
-export type LightPartRole = "housing" | "cover" | "wall" | "face" | "back";
+export type LightLayer = {
+  op: "add" | "cut";
+  rings: LightRing[];
+  from: number;
+  to: number;
+  /** An outline of x and level pulled along z instead: what a socket is made of. */
+  turned?: true;
+};
+/** What a part is: a letter's housing, its cover, the front in one piece with the wall (`wall` and `face`), a loose back, or a socket it stands in. */
+export type LightPartRole = "housing" | "cover" | "wall" | "face" | "back" | "stand";
 export type LightPart = {
   role: LightPartRole;
   /** The letter or letters it belongs to, as typed; empty for one that holds the whole sign or comes from a drawing. */
@@ -55,6 +63,13 @@ export type LightPicture = {
   base: LightRing[];
   /** The way of the strip, as open or closed lines. */
   strip: LightRing[];
+  /** The sockets and the feet in them, seen from the front, and each socket seen from above. */
+  sockets: LightRing[];
+  stands: LightStand[];
+  /** What can be put elsewhere, where it is now. */
+  handles: { kind: "cable" | "mount"; letter: number; x: number; z: number }[];
+  /** The box of every letter, which a chosen place is a share of. */
+  boxes: LightBox[];
 };
 
 export type LightLettersProblem = "empty" | "solid" | "shallow" | "large";
@@ -78,6 +93,11 @@ export type LightLettersPlan = {
   withoutCable: string[];
   /** Letters from which no opening leads to the next one. */
   withoutThrough: string[];
+  /** Letters no cable gets from into their socket, and sockets without room for a screw. */
+  withoutFootWay: string[];
+  /** Letters that stand too close to the next one for a foot of their own: they only rest on the sockets. */
+  withoutFoot: string[];
+  standsWithoutScrews: number;
 };
 
 /** How thick the lip under a cover is, in mm: three lines of a 0.4 mm nozzle. */
@@ -396,6 +416,27 @@ function openingAcross(roomA: readonly LightRing[], roomB: readonly LightRing[],
   return stripRing({ x: gap.from.x - way.x * before, z: gap.from.z - way.z * before }, { x: gap.to.x + way.x * after, z: gap.to.z + way.z * after }, width);
 }
 
+/** The straight way from the room of a letter out through its wall, where the wall is nearest to a point; null where the room does not lie behind it. */
+function exitNear(letter: Built, spot: Point, width: number, wall: number): { ring: LightRing; at: Point } | null {
+  const outer = letter.rings.filter((ring) => ringArea(ring) > 0);
+  const at = nearestOn(outer, spot);
+  const within = nearestOn(letter.roomRings, at);
+  const way = { x: at.x - within.x, z: at.z - within.z };
+  const length = Math.hypot(way.x, way.z);
+  if (!(length > 0.1) || length > 3 * wall) return null;
+  const [ux, uz] = [way.x / length, way.z / length];
+  let deepest = 0;
+  for (const share of [-0.5, -0.25, 0, 0.25, 0.5]) {
+    const from = { x: at.x - uz * share * width, z: at.z + ux * share * width };
+    let step = 0;
+    while (step < 3 * wall + 0.75 * width && !insideRings(letter.roomRings, from.x - ux * step, from.z - uz * step)) step += 0.15;
+    if (step >= 3 * wall + 0.75 * width) return null;
+    deepest = Math.max(deepest, step);
+  }
+  const out = 1 + 0.5 * width;
+  return { ring: stripRing({ x: at.x - ux * (deepest + 0.2), z: at.z - uz * (deepest + 0.2) }, { x: at.x + ux * out, z: at.z + uz * out }, width), at: { x: at.x, z: at.z } };
+}
+
 /** The opening from a letter to the next one in its line: level where that can be done, else where the two are nearest. */
 function openingToNext(tools: Tools, one: Built, other: Built, width: number, wall: number): LightRing | null {
   const [a, b] = one.box.minX <= other.box.minX ? [one, other] : [other, one];
@@ -555,6 +596,8 @@ type Built = {
   pieces: CrossSection[];
   openings: LightRing[];
   bridges: LightRing[];
+  /** Ways of the cable out of the letter: through its wall, or down its foot. */
+  ways: LightRing[];
 };
 
 /** Which strokes the strip fits in, and from which size of the letter on it goes everywhere. */
@@ -584,9 +627,9 @@ function stripFit(tools: Tools, region: CrossSection, reach: number, height: num
 }
 
 const EMPTY_BOX: LightBox = { minX: 0, minZ: 0, maxX: 0, maxZ: 0 };
-const NO_PICTURE: LightPicture = { letters: [], room: [], narrow: [], openings: [], holes: [], base: [], strip: [] };
+const NO_PICTURE: LightPicture = { letters: [], room: [], narrow: [], openings: [], holes: [], base: [], strip: [], sockets: [], stands: [], handles: [], boxes: [] };
 const noPlan = (problem: LightLettersProblem, leastDepth = 0, letters: LightLetterPlan[] = [], picture = NO_PICTURE): LightLettersPlan => ({
-  problem, leastDepth, letters, parts: [], picture, box: picture.letters.length ? boxOf(picture.letters) : EMPTY_BOX, stripLength: 0, lightRoom: 0, ledgeWall: null, withoutMount: [], withoutCable: [], withoutThrough: [],
+  problem, leastDepth, letters, parts: [], picture, box: picture.letters.length ? boxOf(picture.letters) : EMPTY_BOX, stripLength: 0, lightRoom: 0, ledgeWall: null, withoutMount: [], withoutCable: [], withoutThrough: [], withoutFootWay: [], withoutFoot: [], standsWithoutScrews: 0,
 });
 
 /** How far the lip of a cover, or of a loose back, reaches into the housing. */
@@ -709,7 +752,7 @@ function planned(tools: Tools, settings: LightLettersSettings, outline: LightOut
     const room = plate?.isEmpty() ? plate : hollow;
     const floorRoom = fused ? tools.tidy(tools.opened(tools.grown(region, -(wall + lipRoom)), THIN)) : room;
     const rings = tools.rings(region);
-    return { label: label.trim() || String(index + 1), line, region, rings, box: boxOf(rings), room, roomRings: tools.rings(room), floorRoom, plate, pieces: tools.pieces(region), openings: [], bridges: [] };
+    return { label: label.trim() || String(index + 1), line, region, rings, box: boxOf(rings), room, roomRings: tools.rings(room), floorRoom, plate, pieces: tools.pieces(region), openings: [], bridges: [], ways: [] };
   });
   const fits = built.map((letter): LightLetterPlan => ({ label: letter.label, line: letter.line, solid: letter.room.isEmpty(), ...stripFit(tools, letter.region, reach, settings.height) }));
   const allRings = built.flatMap((letter) => letter.rings);
@@ -721,7 +764,7 @@ function planned(tools: Tools, settings: LightLettersSettings, outline: LightOut
   // A bar runs behind the letters as high as it is thick: the covers go above it.
   const barTop = settings.base === "bar" ? settings.baseThickness + topSkin : 0;
   const leastDepth = Math.ceil(Math.max(barTop, floor + topSkin + Math.max(4, stripTall + (settings.cover === "in" ? 1 : LIP_LEAST + 0.5))) * 2) / 2;
-  const picture: LightPicture = { ...NO_PICTURE, letters: allRings, room: built.flatMap((letter) => letter.roomRings), narrow: [], openings: [], holes: [], base: [], strip: [] };
+  const picture: LightPicture = { ...NO_PICTURE, letters: allRings, room: built.flatMap((letter) => letter.roomRings), narrow: [], openings: [], holes: [], base: [], strip: [], handles: [], boxes: built.map((letter) => letter.box) };
   // Where the strip does not go: the strokes a corner does not explain.
   built.forEach((letter, index) => {
     if (fits[index].fit === "all" || letter.floorRoom.isEmpty()) return;
@@ -857,7 +900,30 @@ function planned(tools: Tools, settings: LightLettersSettings, outline: LightOut
   const mountRings = ({ x, z }: Point): LightRing[] => (settings.mount === "screws"
     ? [circleRing(x, z, screwHole)]
     : [circleRing(x, z, headHole), stripRing({ x, z }, { x, z: z - slot }, 2 * screwHole), circleRing(x, z - slot, screwHole)]);
-  if (settings.mount !== "none") {
+  // Where a place was chosen by hand for something, those places alone count.
+  const chosenFor = (kind: "cable" | "mount", index: number): Point[] => settings.places.filter((spot) => spot.kind === kind && spot.letter === index)
+    .map(({ x, y }) => ({ x: built[index].box.minX + x * (built[index].box.maxX - built[index].box.minX), z: built[index].box.minZ + y * (built[index].box.maxZ - built[index].box.minZ) }));
+  const byHand = built.map((_, index) => chosenFor("mount", index));
+  const cablesByHand = built.some((_, index) => chosenFor("cable", index).length);
+  const plateMounts: LightRing[][] = [];
+  if (settings.mount !== "none" && byHand.some((spots) => spots.length)) {
+    const between = plated && base ? tools.minus(tools.grown(base, -(headHole + 2)), tools.grown(tools.union(built.map((letter) => letter.region)), headHole + 1)) : null;
+    byHand.forEach((spots, letter) => spots.forEach((spot) => {
+      if (between && insideRings(tools.rings(between), spot.x, spot.z)) {
+        plateMounts.push(mountRings(spot));
+        picture.handles.push({ kind: "mount", letter, ...spot });
+        return;
+      }
+      const rings = built[letter].floorRoom.isEmpty() ? [] : hung(built[letter]);
+      if (!rings.length) {
+        withoutMount.push(built[letter].label);
+        return;
+      }
+      const found = insideRings(rings, spot.x, spot.z) ? spot : nearestOn(rings, spot);
+      mountShapes[letter].push(tools.union(mountRings(found).map((ring) => tools.from([ring]))));
+      picture.handles.push({ kind: "mount", letter, x: found.x, z: found.z });
+    }));
+  } else if (settings.mount !== "none") {
     const pick = settings.mount === "screws" ? screwSpots : hangingSpots;
     const rooms = built.map(hung);
     const chosen: { letter: number; spot: Point }[] = [];
@@ -873,15 +939,42 @@ function planned(tools: Tools, settings: LightLettersSettings, outline: LightOut
         spots.forEach((spot) => chosen.push({ letter, spot }));
       });
     }
-    for (const { letter, spot } of chosen) mountShapes[letter].push(tools.union(mountRings(spot).map((ring) => tools.from([ring]))));
+    for (const { letter, spot } of chosen) {
+      mountShapes[letter].push(tools.union(mountRings(spot).map((ring) => tools.from([ring]))));
+      picture.handles.push({ kind: "mount", letter, ...spot });
+    }
   }
   const cableRadius = settings.cableDiameter / 2;
   const withoutCable: string[] = [];
   const cableRings = built.map((letter, index): LightRing[] => {
-    const wanted = settings.cable === "every" || (settings.cable === "first" && built.findIndex(({ line, room }) => line === letter.line && !room.isEmpty()) === index);
-    if (!wanted || letter.room.isEmpty()) return [];
+    const wanted = cablesByHand ? false : settings.cable === "every" || (settings.cable === "first" && built.findIndex(({ line, room }) => line === letter.line && !room.isEmpty()) === index);
+    const own = settings.cable === "none" ? [] : chosenFor("cable", index);
+    if (!(wanted || own.length) || letter.room.isEmpty()) return [];
     let free = tools.grown(letter.floorRoom, -(cableRadius + 0.5));
     if (mountShapes[index].length) free = tools.minus(free, tools.grown(tools.union(mountShapes[index]), cableRadius + 1.5));
+    if (own.length) {
+      const rings = tools.rings(free);
+      return own.flatMap((spot): LightRing[] => {
+        if (!free.isEmpty() && insideRings(rings, spot.x, spot.z)) {
+          picture.handles.push({ kind: "cable", letter: index, ...spot });
+          return [circleRing(spot.x, spot.z, cableRadius)];
+        }
+        // On the wall or past it the cable goes out through the wall.
+        const exit = insideRings(rings, spot.x, spot.z) ? null : exitNear(letter, spot, settings.cableDiameter + 0.5, wall);
+        if (exit) {
+          letter.ways.push(exit.ring);
+          picture.handles.push({ kind: "cable", letter: index, ...exit.at });
+          return [];
+        }
+        if (free.isEmpty()) {
+          withoutCable.push(letter.label);
+          return [];
+        }
+        const { x, z } = nearestOn(rings, spot);
+        picture.handles.push({ kind: "cable", letter: index, x, z });
+        return [circleRing(x, z, cableRadius)];
+      });
+    }
     const spots = spotsIn(tools.rings(free), 400);
     if (!spots.length || free.isEmpty()) {
       withoutCable.push(letter.label);
@@ -890,11 +983,43 @@ function planned(tools: Tools, settings: LightLettersSettings, outline: LightOut
     const across = (letter.box.minX + letter.box.maxX) / 2;
     const cost = (spot: Point) => -spot.z + 0.3 * Math.abs(spot.x - across);
     const { x, z } = spots.reduce((best, spot) => (cost(spot) < cost(best) ? spot : best));
+    picture.handles.push({ kind: "cable", letter: index, x, z });
     return [circleRing(x, z, cableRadius)];
   });
+
+  // What the sign stands on: feet under the letters of its last line, and the sockets they are pushed into.
+  const front = depth + (settings.cover === "in" ? 0 : settings.coverThickness);
+  const feetTo = fused && !base ? front : depth;
+  const wayTall = Math.min(settings.cableDiameter + 0.5, openingCeiling - floor);
+  const lastLine = Math.max(...built.map(({ line }) => line));
+  const standing = settings.stand === "none" ? [] : built.map((letter, index) => ({ index, box: letter.box, rings: letter.rings, roomRings: letter.roomRings, line: letter.line })).filter(({ line }) => line === lastLine);
+  let feet = standing.flatMap((letter) => lightFeet(letter, settings));
+  // One body of letters is held at its ends, and in its middle when it is long.
+  if (base && feet.length > 2) {
+    feet.sort((a, b) => a.x - b.x);
+    const [first, last] = [feet[0], feet[feet.length - 1]];
+    const middle = feet.reduce((best, foot) => (Math.abs(foot.x - (first.x + last.x) / 2) < Math.abs(best.x - (first.x + last.x) / 2) ? foot : best));
+    feet = last.x - first.x > 250 && middle !== first && middle !== last ? [first, middle, last] : [first, last];
+  }
+  const ground = Math.max(...standing.map(({ box }) => box.maxZ), ...(base ? [base.bounds().max[1]] : []));
+  feet = spacedFeet(standing, feet, settings, Boolean(base) || settings.stand === "whole");
+  const withoutFoot = base ? [] : standing.filter(({ index }) => !feet.some(({ letter }) => letter === index)).map(({ index }) => built[index].label);
+  const footRings = built.map((_, index) => feet.filter((foot) => foot.letter === index).map((foot) => footRing(foot, ground)));
+  const withoutFootWay: string[] = [];
+  for (const foot of feet) {
+    const way = wayTall >= 1.5 ? footWay(foot, ground, settings) : null;
+    if (way) built[foot.letter].ways.push(way);
+    else if (!built[foot.letter].room.isEmpty()) withoutFootWay.push(built[foot.letter].label);
+  }
+  const stands = standing.length ? lightStands(base ? { ...settings, stand: "whole" } : settings, { letters: standing, feet, ground, to: feetTo, way: { from: floor, to: floor + wayTall }, front }) : [];
+  const standsWithoutScrews = settings.standScrews ? stands.filter(({ screws }) => !screws.length).length : 0;
+  picture.stands = stands;
+  picture.sockets = [...stands.map(({ box: { minX, maxX } }): LightRing => [[minX, ground], [maxX, ground], [maxX, ground + settings.standHeight], [minX, ground + settings.standHeight]]), ...footRings.flat()];
+
   // Between two letters both have it.
-  picture.openings = [...new Set(built.flatMap((letter) => letter.openings))];
+  picture.openings = [...new Set(built.flatMap((letter) => [...letter.openings, ...letter.ways]))];
   picture.holes = built.flatMap((_, index) => [...mountShapes[index].flatMap((shape) => tools.rings(shape)), ...cableRings[index]]);
+  picture.holes.push(...plateMounts.flat());
   picture.base = [...(base ? tools.rings(base) : []), ...built.flatMap((letter) => letter.bridges)];
 
   // The parts, put together.
@@ -910,7 +1035,7 @@ function planned(tools: Tools, settings: LightLettersSettings, outline: LightOut
   const ribLayer = (rings: LightRing[], from: number, to: number): LightLayer => ({ op: "add", rings, from, to });
   const cut = (rings: LightRing[], from: number, to: number): LightLayer => ({ op: "cut", rings, from, to });
   const backHoles = (index: number) => [...mountShapes[index].flatMap((shape) => tools.rings(shape)), ...cableRings[index]].map((ring) => cut([ring], -1, floor + 0.5));
-  const openingCuts = (letter: Built) => letter.openings.map((ring) => cut([ring], floor, floor + openingHeight));
+  const openingCuts = (letter: Built) => [...letter.openings.map((ring) => cut([ring], floor, floor + openingHeight)), ...letter.ways.map((ring) => cut([ring], floor, floor + wayTall))];
   const bridgeLayers = (letter: Built) => letter.bridges.map((ring): LightLayer => ({ op: "add", rings: [ring], from: 0, to: fused ? floor : Math.max(floor, 2) }));
   const guideLayers = (index: number): LightLayer[] => {
     const guide = guides[index];
@@ -949,8 +1074,9 @@ function planned(tools: Tools, settings: LightLettersSettings, outline: LightOut
           const found = lipOf(letter);
           if (!found) return [];
           // Without what an opening leaves of it that is thinner than a printer can make.
-          const open = letter.openings.length ? tools.tidy(tools.opened(tools.minus(found.ring, tools.grown(tools.from(letter.openings), 0.2)), LIGHT_LIP_WALL - 0.2)) : found.ring;
-          const clear = letter.openings.length ? tools.from(letter.openings) : null;
+          const gaps = [...letter.openings, ...letter.ways];
+          const clear = gaps.length ? tools.from(gaps, "NonZero") : null;
+          const open = clear ? tools.tidy(tools.opened(tools.minus(found.ring, tools.grown(clear, 0.2)), LIGHT_LIP_WALL - 0.2)) : found.ring;
           return [
             add(open, floor - 0.4 * Math.min(1, floor), floor + lip),
             ribLayer(found.ribs.filter((ring) => !clear || tools.common(clear, tools.from([ring])).isEmpty()), floor - 0.4 * Math.min(1, floor), floor + lip - RIB_LEAD),
@@ -958,17 +1084,26 @@ function planned(tools: Tools, settings: LightLettersSettings, outline: LightOut
         }),
         ...indices.flatMap(guideLayers),
         ...indices.flatMap(backHoles),
+        ...plateMounts.flat().map((ring) => cut([ring], -1, settings.baseThickness + 1)),
+        // The plate carries the feet here: whole through it, and under the loose letters in front of it.
+        ...(joined ? indices.flatMap((index) => footRings[index].flatMap((ring): LightLayer[] => {
+          const under = built[index].box.maxZ + clearance + 0.3;
+          return [{ op: "add", rings: [ring], from: 0, to: Math.min(floor, settings.baseThickness) }, { op: "add", rings: [ring.map(([x, z]): [number, number] => [x, Math.max(z, under)])], from: 0, to: feetTo }];
+        })) : []),
+        ...(joined ? some.flatMap((letter) => letter.ways.map((ring) => cut([ring], floor, floor + wayTall))) : []),
       ];
     }
     return [
       ...under,
       ...some.map((letter) => add(letter.region, 0, depth)),
+      ...indices.flatMap((index) => footRings[index].map((ring): LightLayer => ({ op: "add", rings: [ring], from: 0, to: feetTo }))),
       ...some.flatMap(bridgeLayers),
       ...some.map((letter) => cut(letter.roomRings, floor, depth + 1)),
       ...some.flatMap((letter) => (letter.plate && !letter.plate.isEmpty() ? [cut(tools.rings(tools.tidy(tools.grown(letter.region, -wall / 2))), depth - settings.coverThickness, depth + 1)] : [])),
       ...some.flatMap(openingCuts),
       ...indices.flatMap(guideLayers),
       ...indices.flatMap(backHoles),
+      ...plateMounts.flat().map((ring) => cut([ring], -1, settings.baseThickness + 1)),
     ];
   };
   const everyLetter = built.map((_, index) => index);
@@ -976,7 +1111,13 @@ function planned(tools: Tools, settings: LightLettersSettings, outline: LightOut
   else everyLetter.forEach((index) => part(fused ? "back" : "housing", index, lower([index])));
   built.forEach((letter, index) => {
     if (fused) {
-      part("wall", index, [add(letter.region, floor, depth), cut(letter.roomRings, floor - 1, depth + 1), ...letter.openings.map((ring) => cut([ring], floor - 1, floor + openingHeight))]);
+      part("wall", index, [
+        add(letter.region, floor, depth),
+        ...(joined ? [] : footRings[index].flatMap((ring): LightLayer[] => [{ op: "add", rings: [ring], from: floor, to: depth }, add(tools.minus(tools.from([ring], "NonZero"), letter.region), depth, feetTo)])),
+        cut(letter.roomRings, floor - 1, depth + 1),
+        ...letter.openings.map((ring) => cut([ring], floor - 1, floor + openingHeight)),
+        ...letter.ways.map((ring) => cut([ring], floor - 1, floor + wayTall)),
+      ]);
       part("face", index, [add(letter.region, depth, depth + settings.coverThickness)]);
       return;
     }
@@ -993,9 +1134,12 @@ function planned(tools: Tools, settings: LightLettersSettings, outline: LightOut
       ...(found ? [add(found.ring, depth - lip, inside), ribLayer(found.ribs, depth - lip + RIB_LEAD, inside)] : []),
     ]);
   });
+  for (const { letter, box: { minX, maxX, minZ, maxZ }, layers } of stands) {
+    parts.push({ role: "stand", letter, label: letter < 0 ? "" : built[letter].label, layers, bottom: minZ, top: maxZ, box: { minX, maxX: Math.max(maxX, ...layers.flatMap(({ op, turned, rings }) => (op === "add" && turned ? rings.flatMap((ring) => ring.map(([x]) => x)) : []))), minZ: ground, maxZ: ground + settings.standHeight } });
+  }
   const ledgeWall = settings.cover === "in" && wall / 2 - clearance < LEDGE_LEAST - 1e-9 ? Math.ceil(20 * (clearance + LEDGE_LEAST) - 1e-6) / 10 : null;
   const box = boxOf(parts.flatMap(({ box: { minX, minZ, maxX, maxZ } }): LightRing[] => [[[minX, minZ], [maxX, maxZ]]]));
-  return { problem: null, leastDepth, letters: fits, parts, picture, box, stripLength, lightRoom, ledgeWall, withoutMount, withoutCable, withoutThrough };
+  return { problem: null, leastDepth, letters: fits, parts, picture, box, stripLength, lightRoom, ledgeWall, withoutMount, withoutCable, withoutThrough, withoutFootWay, withoutFoot, standsWithoutScrews };
 }
 
 /** The bar or the plate behind the letters. `bridges` gives the ways that join loose pieces. */

@@ -29684,6 +29684,9 @@ export function LayerlingEditor({
           ...(plan.ledgeWall !== null ? { coverHeldByRibsOnly: true, ledgeFromWall: plan.ledgeWall } : {}),
           ...(plan.withoutMount.length ? { withoutMount: plan.withoutMount } : {}),
           ...(plan.withoutCable.length ? { withoutCableHole: plan.withoutCable } : {}),
+          ...(plan.withoutFoot.length ? { withoutFoot: plan.withoutFoot } : {}),
+          ...(plan.withoutFootWay.length ? { withoutCableIntoStand: plan.withoutFootWay } : {}),
+          ...(plan.standsWithoutScrews ? { standsWithoutScrews: plan.standsWithoutScrews } : {}),
           ...(plan.withoutThrough.length ? { withoutOpeningToNext: plan.withoutThrough } : {}),
         };
       }

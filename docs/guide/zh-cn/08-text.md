@@ -212,6 +212,8 @@ SVG 需要闭合轮廓；只有开放线条的图形无法成为图标牌。填�
 - **{{ui:lightLetters.clearance}}** 和 **{{ui:lightLetters.grip}}：** 用[配合测试](chapter:printing)测出打印机间隙后，这里的间隙就从那个数值开始。盖板上的小筋不用胶水就能把它卡住。先只打印一个字试试：盖板太紧就把间隙调大，太松就夹紧一些。
 - **{{ui:lightLetters.section.strip}}：** 选择灯带宽度，大多数是 8 或 10 mm。平贴时光线直接照向盖板，但普通灯带不能横向弯曲，所以转弯处要在剪切标记处剪断。{{ui:lightLetters.stripPlace.wall}} 时，灯带能顺着每一个弯走，更细的字里也放得下。还可以用凹槽或低矮的挡边标出灯带的位置。在心形这样较宽的形状里，灯带会排成几行。
 - **{{ui:lightLetters.section.mounting}}：** 在第一个字或每个字上开出线孔，在字与字之间开口，并在背板上开螺丝孔或钥匙孔。{{ui:lightLetters.base}} 可以用背后的连接条、沿着字形的轮廓板或一块矩形板把字连在一起；不连接时，每个字都是独立的实体，适合比打印平台还大的发光字。
+- **自己决定位置：** 图中的蓝点就是出线孔和安装孔。把点拖到需要的位置，或选中它后使用方向键移动。把出线孔拖到侧壁上，它就会穿过这面侧壁，这样线缆可以从侧面或下方引出。{{ui:lightLetters.addCable}} 和 {{ui:lightLetters.addMount}} 各添加一个孔，双击可删除一个孔，{{ui:lightLetters.placesReset}} 则让程序重新决定位置。
+- **{{ui:lightLetters.section.stand}}：** 适合立在架子或柜台上的发光字。选择 {{ui:lightLetters.stand.each}} 时，可以自由摆放各个字；选择 {{ui:lightLetters.stand.linked}} 时，底座的侧面用燕尾互相扣住；选择 {{ui:lightLetters.stand.whole}} 时，一个底座托住所有的字。字从后面沿燕尾滑入，所用间隙与盖板相同。底座是空心的：线缆穿过字的底部向下，再从下边缘的缺口引出。启用 {{ui:lightLetters.standScrews}} 后，底座上会开出孔，用来固定在木板上。小图显示底座的俯视图，在那里同样可以拖动这些点。
 - **{{ui:lightLetters.layout}}：** {{ui:lightLetters.layout.print}} 会把每个零件平放好，可以直接交给切片软件。{{ui:lightLetters.layout.assembled}} 显示完成后的发光字。
 
 {{ui:lightLetters.ok}} 会把零件生成为精确的 CAD 实体，并组成一个捆绑体。在 3MF 或 STEP 文件中，它们是各自独立的实体，外壳为深色，盖板为浅色。发光字会记住自己的设置：在它的属性中点击 {{ui:lightLetters.edit}}，窗口会再次打开，并在原处重新生成发光字。

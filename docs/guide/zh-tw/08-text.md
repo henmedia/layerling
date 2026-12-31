@@ -212,6 +212,8 @@ QR Code 與其他實體一樣：可以移動、旋轉、縮放（保持寬度與
 - **{{ui:lightLetters.clearance}}** 與 **{{ui:lightLetters.grip}}：** 用[配合測試](chapter:printing)量出印表機間隙後，這裡的間隙就從那個數值開始。蓋板上的小筋不用膠水就能把它卡住。先只列印一個字試試：蓋板太緊就把間隙調大，太鬆就夾緊一些。
 - **{{ui:lightLetters.section.strip}}：** 選擇燈條寬度，大多數是 8 或 10 mm。平貼時光線直接照向蓋板，但一般燈條不能橫向彎曲，所以轉彎處要在裁切標記處剪斷。{{ui:lightLetters.stripPlace.wall}} 時，燈條能順著每一個彎走，更細的字裡也放得下。還可以用凹槽或低矮的擋邊標出燈條的位置。在心形這類較寬的形狀裡，燈條會排成幾行。
 - **{{ui:lightLetters.section.mounting}}：** 在第一個字或每個字上開出線孔，在字與字之間開口，並在背板上開螺絲孔或鑰匙孔。{{ui:lightLetters.base}} 可以用背後的連接條、沿著字形的輪廓板或一塊矩形板把字連在一起；不連接時，每個字都是獨立的實體，適合比列印平台還大的發光字。
+- **自己決定位置：** 圖中的藍點就是出線孔和安裝孔。把點拖到需要的位置，或選取它後使用方向鍵移動。把出線孔拖到側壁上，它就會穿過這面側壁，這樣纜線可以從側面或下方引出。{{ui:lightLetters.addCable}} 與 {{ui:lightLetters.addMount}} 各新增一個孔，按兩下可刪除一個孔，{{ui:lightLetters.placesReset}} 則讓程式重新決定位置。
+- **{{ui:lightLetters.section.stand}}：** 適合立在架子或櫃檯上的發光字。選擇 {{ui:lightLetters.stand.each}} 時，可以自由擺放各個字；選擇 {{ui:lightLetters.stand.linked}} 時，底座的側面用燕尾互相扣住；選擇 {{ui:lightLetters.stand.whole}} 時，一個底座托住所有的字。字從後面沿燕尾滑入，所用間隙與蓋板相同。底座是空心的：纜線穿過字的底部向下，再從下邊緣的缺口引出。啟用 {{ui:lightLetters.standScrews}} 後，底座上會開出孔，用來固定在木板上。小圖顯示底座的俯視圖，在那裡同樣可以拖曳這些點。
 - **{{ui:lightLetters.layout}}：** {{ui:lightLetters.layout.print}} 會把每個零件平放好，可以直接交給切片軟體。{{ui:lightLetters.layout.assembled}} 顯示完成後的發光字。
 
 {{ui:lightLetters.ok}} 會把零件做成精確的 CAD 實體，並組成一個綁定。在 3MF 或 STEP 檔案中，它們是各自獨立的實體，外殼為深色，蓋板為淺色。發光字會記住自己的設定：在它的屬性中點擊 {{ui:lightLetters.edit}}，視窗會再次開啟，並在原處重新建立發光字。
