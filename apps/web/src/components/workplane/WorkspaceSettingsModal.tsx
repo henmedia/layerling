@@ -1,5 +1,6 @@
 "use client";
 
+import { forgetRequestedSettingsSection, requestedSettingsSection } from "@/lib/settingsSectionRequest";
 import { BROWSER_BACK_EVENT, BROWSER_BACK_LEAVES_STORAGE_KEY, readBrowserBackLeaves, writeBrowserBackLeaves } from "@/lib/browserBackGuard";
 import { GuideHelpLink } from "@/components/GuideHelpLink";
 import { defaultPropertyHintKey, settingHintProps } from "@/lib/settingHelpCard";
@@ -1111,7 +1112,8 @@ export function WorkspaceSettingsModal({
   const simple = useSimpleMode();
   // The play of the printer chosen here (Discussion #1406), as a new shape for it starts from.
   const { play: printerPlay } = usePrinterPlayFor(workspace.printer ?? "");
-  const [activeSection, setActiveSection] = useState<WorkspaceSettingsSection>("appearance");
+  const [activeSection, setActiveSection] = useState<WorkspaceSettingsSection>(() => requestedSettingsSection() ?? "appearance");
+  useEffect(() => forgetRequestedSettingsSection(), []);
   // A setting of this browser, not of the design: read when the window opens (#1386) and synced on settings import.
   const [startWithCornerRuler, setStartWithCornerRuler] = useState(readStartWithCornerRuler);
   const [browserBackLeaves, setBrowserBackLeaves] = useState(readBrowserBackLeaves);
@@ -1805,6 +1807,12 @@ export function WorkspaceSettingsModal({
                     description={t("workspace.viewBarOpensOnHoverHint")}
                     checked={workspace.viewBarOpensOnHover}
                     onChange={(viewBarOpensOnHover) => patchWorkspace({ viewBarOpensOnHover })}
+                  />
+                  <WorkspaceToggle
+                    label={t("workspace.memoryBar")}
+                    description={t("workspace.memoryBarHint")}
+                    checked={viewBars.memoryBar}
+                    onChange={(memoryBar) => writeViewBars({ ...viewBars, memoryBar })}
                   />
                   <WorkspaceToggle
                     label={t("workspace.showStepNotices")}

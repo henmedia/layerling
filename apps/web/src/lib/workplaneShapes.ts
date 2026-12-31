@@ -1480,6 +1480,8 @@ export function workplaneShapesEqual(a: WorkplaneShape, b: WorkplaneShape) {
     a.taperTopScale === b.taperTopScale &&
     a.taperBottomScale === b.taperBottomScale &&
     a.taperKeepProportions === b.taperKeepProportions &&
+    a.taperAngleWidth === b.taperAngleWidth &&
+    a.taperAngleDepth === b.taperAngleDepth &&
     a.extrudeTwist === b.extrudeTwist &&
     a.extrudeTopOffsetX === b.extrudeTopOffsetX &&
     a.extrudeTopOffsetZ === b.extrudeTopOffsetZ &&

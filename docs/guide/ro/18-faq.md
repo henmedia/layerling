@@ -396,15 +396,21 @@ Pentru ca cealaltă jumătate să poată aluneca înăuntru: ca gaură, o {{ui:s
 
 Mai mult: [Coadă de rândunică](chapter:threads-and-mechanics#coada-de-randunica)
 
+### Cum rotesc îmbinările coadă de rândunică la divizarea unei piese?
+
+Din setările cozii de rândunică, nu din plan: cu {{ui:split.connectors.dovetail}} ales, dezactivează {{ui:split.dovetailAutoTurn}} și setează {{ui:split.dovetailTurn}}. 0 așază limbile pe lungime, 90 pe lățime, iar un unghi între ele le rotește cu atât. {{ui:split.connectorCount}} stabilește câte limbi stau una lângă alta. Rotirea întregului proiect nu ajută, deoarece direcția automată urmează fața de tăiere.
+
+Mai multe: [Divizare](chapter:solids-and-holes#divizare)
+
 ### De ce își păstrează filetul meu aceeași mărime când măresc un grup?
 
-Un filet într-o placă sau fără un perete rotund în jurul lui își păstrează mărimea, ca șurubul să se potrivească în continuare. Un filet aflat pe peretele unui corp rotund, cum ar fi un borcan sau un capac, crește în diametru odată cu el când mărești grupul la fel în ambele direcții transversale pe axă. Pasul rămâne același. Redimensionează ambele jumătăți (borcanul și capacul) la fel, ca să se potrivească în continuare. Dacă vrei să alegi tu diametrul, deschide grupul sau degrupează-l, selectează filetul și scrie diametrul.
+Un filet într-o placă sau fără un perete rotund în jurul lui își păstrează mărimea, ca șurubul să se potrivească în continuare. Un filet aflat pe peretele unui corp rotund, cum ar fi un borcan sau un capac, crește în diametru odată cu el când mărești grupul la fel în ambele direcții transversale pe axă. Pasul rămâne același. Redimensionează ambele jumătăți (borcanul și capacul) la fel, ca să se potrivească în continuare. Dacă vrei să alegi tu diametrul, deschide grupul sau degrupează-l, selectează filetul și scrie diametrul. O gaură filetată tăiată direct într-un inel rotund și subțire, fără alezaj propriu, crește și ea odată cu inelul.
 
 Mai mult: [Redimensionarea unui grup: păstrarea găurilor și a pieselor mici](chapter:solids-and-holes#resizing-a-group-keeping-holes-and-small-parts)
 
 ### De ce gaura mea filetată este mai mică decât mărimea pe care am scris-o?
 
-Lățimea afișată în vedere la o gaură filetată include teșitura de la gură, care este mai largă decât filetul însuși. Dacă scrii acolo 97,5 mm, un filet cu pasul de 2 mm iese de aproximativ 95,3 mm, iar pasul se schimbă și el puțin. Scrie în schimb mărimea la {{ui:prop.diameter}} în panoul de proprietăți, pentru gaură și pentru șurubul potrivit, și dă-le amândurora aceeași valoare la {{ui:prop.pitch}}. Valoarea {{ui:prop.clearance}} se adaugă apoi la gaură și o face mai largă, niciodată mai îngustă. Măsurată între vârfurile filetului, orice gaură filetată este mai îngustă decât diametrul ei.
+Lățimea afișată în vedere la o gaură filetată include teșitura de la gură, care este mai largă decât filetul însuși. Dacă scrii acolo 97,5 mm, un filet cu pasul de 2 mm iese de aproximativ 95,3 mm, iar pasul se schimbă și el puțin. Scrie în schimb mărimea la {{ui:prop.diameter}} în panoul de proprietăți, pentru gaură și pentru șurubul potrivit, și dă-le amândurora aceeași valoare la {{ui:prop.pitch}}. Valoarea {{ui:prop.clearance}} se adaugă apoi la gaură și o face mai largă, niciodată mai îngustă. Măsurată între vârfurile filetului, orice gaură filetată este mai îngustă decât diametrul ei. Dacă gaura este mai îngustă la un capăt decât la celălalt, filetul este conic, adesea rămas de la o mărime de țeavă NPT ale cărei dimensiuni au fost schimbate ulterior. Apasă {{ui:inspector.threadMakeStraight}} în proprietăți, atât la gaură, cât și la șurub. {{ui:prop.clearance}} contează doar pentru {{ui:thread.bore}}: o {{ui:thread.rod}} folosită ca gaură nu are joc.
 
 Mai mult: [Filete pentru printare 3D](chapter:threads-and-mechanics#threads-for-3d-printing)
 
@@ -594,6 +600,12 @@ Desenează fiecare secțiune transversală (coastă) ca schiță separată sau i
 
 Mai mult: [{{ui:editor.tool.loftSketches}}](chapter:solids-and-holes#intersectia)
 
+### Cum fac un puzzle dintr-o imagine?
+
+Pune imaginea ca imagine de referință peste o placă plată și fă clic pe {{ui:referenceImage.paint}} pe cardul ei. Apoi selectează placa și fă clic pe {{ui:editor.tool.jigsaw}}. Culorile rămân pe piese; pentru mai multe culori exportă ca 3MF.
+
+Mai mult: [{{ui:editor.tool.jigsaw}}](chapter:solids-and-holes#puzzle)
+
 ### Pot tipări biblioteca de forme?
 
 Da. Secțiunea [Toate formele dintr-o privire](chapter:shapes#toate-formele-dintr-o-privire) enumeră toate formele din bibliotecă, pe secțiuni, cu imaginea și numele lor. Butonul de deasupra tipărește fișa separat sau o salvează ca PDF, cu o linie sub fiecare formă pentru propriile notițe.
@@ -644,7 +656,7 @@ Mai mult: [Divizare](chapter:solids-and-holes#divizare)
 
 ### Piesele mele nu se potrivesc una în alta. Cât joc au nevoie?
 
-De obicei 0,2 până la 0,4 mm, în funcție de imprimantă. Testul de potrivire îl măsoară: printează placa mică cu șapte găuri, găsește cea mai strâmtă gaură în care știftul încă se rotește și introdu această valoare ca joc al imprimantei tale. Capacele, cozile de rândunică și filetele noi pornesc apoi de la ea.
+De obicei 0,2 până la 0,4 mm, în funcție de imprimantă. Testul de potrivire îl măsoară: printează placa mică cu șapte găuri, găsește cea mai strâmtă gaură în care știftul încă se rotește și introdu această valoare ca joc al imprimantei tale. Capacele, cozile de rândunică și filetele noi pornesc apoi de la ea. Dacă piesele stau deja una în alta în proiectul tău, alege perechea din lista {{ui:editor.tool.clearance}} și fă clic pe {{ui:fitPiece.make}}: se decupează doar locul care trebuie să se potrivească, ca două piese mici de printat mai întâi.
 
 Mai mult: [Jocul imprimantei tale: testul de potrivire](chapter:printing#your-printer-s-play-the-fit-test)
 

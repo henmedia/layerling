@@ -209,6 +209,18 @@ describe("a fit piece", () => {
     expect(fitPieceRefusalText("short")).toBe("No fit piece: this length holds too little of the fit, take a longer one.");
   });
 
+  // The faces of a three-sided peg stand 120 degrees apart: none of them looks straight at another.
+  it("takes one of two three-sided pegs, not both with all that lies between them", async () => {
+    const at = [-30, 30];
+    const shapes = [
+      await group("Plate", part("solid", { width: 120, depth: 60, height: 10 }),
+        ...at.map((x) => part(`bore${x}`, { kind: "polygon", sides: 3, width: 20.8, depth: 20.8, height: 30, elevation: -5, x, hole: true }))),
+      await group("Pegs", part("cap", { width: 120, depth: 60, height: 4, elevation: 12 }),
+        ...at.map((x) => part(`peg${x}`, { kind: "polygon", sides: 3, width: 20, depth: 20, height: 14, elevation: -2, x }))),
+    ];
+    expect(done(await cut(shapes)).whole).toBeLessThan(40);
+  });
+
   it("still cuts a press fit whose faces all look one way, at the proposed length and as a whole", async () => {
     // Pressed 0.5 mm into each other: hardly anything but the two level faces lies beside the other part.
     const slabs = [part("Under", { width: 50, depth: 50, height: 10 }), part("Over", { width: 80, depth: 80, height: 10, elevation: 9.5 })];
@@ -228,6 +240,23 @@ describe("a fit piece", () => {
     const plain = done(await cut([bundle]));
     const drilled = done(await cut([...shapes, part("Drill", { kind: "cylinder", width: 6, depth: 6, height: 60, elevation: -20, hole: true })]));
     expect(await volumeOf(drilled.pieces[1])).toBeLessThan(await volumeOf(plain.pieces[1]) - 300);
+  });
+
+  it("tells parts of a bundle apart that were cut from one body taken out of a group", async () => {
+    // The halves of a split, or the pieces of a puzzle: put into a bundle, their ids have one base.
+    const [plate, peg] = await pegged("cylinder", 20, 0.2);
+    const [other, wide] = await pegged("cylinder", 30, 0.4);
+    const named = [plate, peg, { ...other, x: other.x + 90 }, { ...wide, x: wide.x + 90 }].map((shape, index) => ({ ...shape, id: `body-ungroup-a-b-c-split-${index}-d-e-f`, name: `Part ${index + 1}` }));
+    const bundle = { ...groupedShape(named)!, id: "Bundle", groupOperation: "bundle" as const };
+    const result = await checkClearance([bundle]);
+    const gaps = [...result.tight, ...result.fine];
+    expect(gaps).toHaveLength(2);
+    for (const gap of gaps) {
+      const made = done(await fitPiece([bundle], fitPairOf(result, clearancePairKey(gap.a, gap.b))!, { make: true }));
+      const names = [gap.a, gap.b].map((key) => result.parts.find((entry) => entry.key === key)!.name);
+      expect(made.pieces.map(({ name }) => name)).toEqual(names.map((name) => `${name} (fit piece)`));
+      expect(Math.abs((await gapOf(made.pieces))! - gap.gapMm)).toBeLessThan(0.02);
+    }
   });
 
   it("takes the loose holes round a selection along", async () => {

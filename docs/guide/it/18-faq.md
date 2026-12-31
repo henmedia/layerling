@@ -396,15 +396,21 @@ Perché l'altra metà possa scorrervi dentro: come foro, una {{ui:shape.dovetail
 
 Per saperne di più: [Coda di rondine](chapter:threads-and-mechanics#coda-di-rondine)
 
+### Come giro le code di rondine quando divido un pezzo?
+
+Nelle impostazioni della coda di rondine, non con il piano: con {{ui:split.connectors.dovetail}} scelto, disattiva {{ui:split.dovetailAutoTurn}} e imposta {{ui:split.dovetailTurn}}. 0 dispone le linguette per il lungo, 90 di traverso, e un angolo intermedio le ruota di altrettanto. {{ui:split.connectorCount}} indica quante linguette stanno affiancate. Ruotare l’intero progetto non serve, perché la direzione automatica segue la faccia di taglio.
+
+Approfondisci: [Dividere](chapter:solids-and-holes#dividere)
+
 ### Perché la mia filettatura resta della stessa misura quando ingrandisco un gruppo?
 
-Una filettatura in una piastra o senza una parete tonda attorno mantiene la sua misura così la vite entra ancora. Una filettatura sulla parete di un corpo tondo, come un barattolo o un coperchio, cresce di diametro insieme al corpo quando ingrandisci il gruppo allo stesso modo in entrambe le direzioni trasversali all'asse. Il passo resta uguale. Ridimensiona entrambe le metà (barattolo e coperchio) allo stesso modo perché continuino a combaciare. Se vuoi impostare il diametro da solo, apri il gruppo o separalo, seleziona la filettatura e digita il diametro.
+Una filettatura in una piastra o senza una parete tonda attorno mantiene la sua misura così la vite entra ancora. Una filettatura sulla parete di un corpo tondo, come un barattolo o un coperchio, cresce di diametro insieme al corpo quando ingrandisci il gruppo allo stesso modo in entrambe le direzioni trasversali all'asse. Il passo resta uguale. Ridimensiona entrambe le metà (barattolo e coperchio) allo stesso modo perché continuino a combaciare. Se vuoi impostare il diametro da solo, apri il gruppo o separalo, seleziona la filettatura e digita il diametro. Anche un foro filettato tagliato direttamente in un anello tondo e sottile, senza un foro proprio, cresce con l'anello.
 
 Per saperne di più: [Ridimensionare un gruppo: mantenere fori e parti piccole](chapter:solids-and-holes#ridimensionare-un-gruppo-mantenere-fori-e-parti-piccole)
 
 ### Perché il mio foro filettato misura meno di quanto ho digitato?
 
-La larghezza mostrata nella vista su un foro filettato comprende lo smusso dell'imbocco, che è più largo della filettatura stessa. Se lì digiti 97,5 mm, una filettatura con passo di 2 mm risulta di circa 95,3 mm, e anche il passo cambia un po'. Digita invece la misura in {{ui:prop.diameter}} nel pannello delle proprietà, per il foro e per la vite corrispondente, e dai a entrambi lo stesso valore in {{ui:prop.pitch}}. Il valore di {{ui:prop.clearance}} si aggiunge allora al foro e lo rende più largo, mai più stretto. Misurato tra le punte della filettatura, ogni foro filettato è più stretto del suo diametro.
+La larghezza mostrata nella vista su un foro filettato comprende lo smusso dell'imbocco, che è più largo della filettatura stessa. Se lì digiti 97,5 mm, una filettatura con passo di 2 mm risulta di circa 95,3 mm, e anche il passo cambia un po'. Digita invece la misura in {{ui:prop.diameter}} nel pannello delle proprietà, per il foro e per la vite corrispondente, e dai a entrambi lo stesso valore in {{ui:prop.pitch}}. Il valore di {{ui:prop.clearance}} si aggiunge allora al foro e lo rende più largo, mai più stretto. Misurato tra le punte della filettatura, ogni foro filettato è più stretto del suo diametro. Se il foro è più stretto a un'estremità che all'altra, la filettatura è conica, spesso perché deriva da una misura per tubi NPT modificata in seguito. Fai clic su {{ui:inspector.threadMakeStraight}} nelle proprietà, per il foro e per la vite. {{ui:prop.clearance}} vale solo per {{ui:thread.bore}}: una {{ui:thread.rod}} usata come foro non ha gioco.
 
 Per saperne di più: [Filettature per la stampa 3D](chapter:threads-and-mechanics#filettature-per-la-stampa-3d)
 
@@ -594,6 +600,12 @@ Disegna ogni sezione (ordinata) come schizzo a sé oppure importala come SVG, ci
 
 Per saperne di più: [{{ui:editor.tool.loftSketches}}](chapter:solids-and-holes#intersezione)
 
+### Come trasformo un'immagine in un puzzle?
+
+Metti l'immagine come immagine di riferimento sopra una piastra piatta e fai clic su {{ui:referenceImage.paint}} nella sua scheda. Poi seleziona la piastra e fai clic su {{ui:editor.tool.jigsaw}}. I colori restano sui pezzi; per più colori esporta in 3MF.
+
+Per saperne di più: [{{ui:editor.tool.jigsaw}}](chapter:solids-and-holes#puzzle)
+
 ### Posso stampare la libreria di forme?
 
 Sì. La sezione [Tutte le forme a colpo d’occhio](chapter:shapes#tutte-le-forme-a-colpo-d-occhio) elenca tutte le forme della libreria nelle loro sezioni con immagine e nome. Il pulsante sopra stampa la scheda da sola o la salva come PDF, con una riga sotto ogni forma per i tuoi appunti.
@@ -644,7 +656,7 @@ Per saperne di più: [Dividere](chapter:solids-and-holes#dividere)
 
 ### Le mie parti non si incastrano. Quanto gioco serve?
 
-Di solito da 0,2 a 0,4 mm, a seconda della stampante. La prova di accoppiamento lo misura: stampa la piccola piastra con sette fori, trova il foro più stretto in cui il perno gira ancora e inserisci quel valore come gioco della tua stampante. I nuovi coperchi, le code di rondine e le filettature partono poi da quel valore.
+Di solito da 0,2 a 0,4 mm, a seconda della stampante. La prova di accoppiamento lo misura: stampa la piccola piastra con sette fori, trova il foro più stretto in cui il perno gira ancora e inserisci quel valore come gioco della tua stampante. I nuovi coperchi, le code di rondine e le filettature partono poi da quel valore. Se nel progetto le parti sono già una dentro l'altra, scegli la coppia nell'elenco di {{ui:editor.tool.clearance}} e fai clic su {{ui:fitPiece.make}}: viene ritagliato solo il punto che deve combaciare, come due piccoli pezzi da stampare prima.
 
 Per saperne di più: [Il gioco della tua stampante: la prova di accoppiamento](chapter:printing#il-gioco-della-tua-stampante-la-prova-di-accoppiamento)
 

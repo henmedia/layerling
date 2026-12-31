@@ -396,15 +396,21 @@ Jotta toinen puolisko liukuu sisään: reikänä {{ui:shape.dovetail}} kasvaa jo
 
 Lisätietoja: [Lohenpyrstö](chapter:threads-and-mechanics#lohenpyrstoe)
 
+### Miten käännän lohenpyrstöliitokset, kun jaan osan?
+
+Lohenpyrstön asetuksissa, ei tasolla: kun {{ui:split.connectors.dovetail}} on valittu, kytke {{ui:split.dovetailAutoTurn}} pois ja aseta {{ui:split.dovetailTurn}}. 0 ohjaa kielekkeet pituussuuntaan, 90 poikittain, ja väliin jäävä kulma kääntää niitä sen verran. {{ui:split.connectorCount}} määrää, montako kielekettä on vierekkäin. Koko suunnitelman kääntäminen ei auta, koska automaattinen suunta seuraa leikkauspintaa.
+
+Lisää: [Jakaminen](chapter:solids-and-holes#jakaminen)
+
 ### Miksi kierteeni pysyy samankokoisena, kun suurennan ryhmää?
 
-Levyssä oleva kierre tai kierre ilman ympäröivää pyöreää seinämää säilyttää kokonsa, jotta ruuvi sopii edelleen. Pyöreän kappaleen, kuten purkin tai kannen, seinämällä oleva kierre kasvaa halkaisijaltaan mukana, kun suurennat ryhmää yhtä paljon molempiin akselin poikittaissuuntiin. Sen nousu pysyy samana. Muuta molempien puoliskojen (purkin ja kannen) kokoa samalla tavalla, jotta ne sopivat yhä yhteen. Jos haluat asettaa halkaisijan itse, avaa ryhmä tai pura se, valitse kierre ja kirjoita halkaisija.
+Levyssä oleva kierre tai kierre ilman ympäröivää pyöreää seinämää säilyttää kokonsa, jotta ruuvi sopii edelleen. Pyöreän kappaleen, kuten purkin tai kannen, seinämällä oleva kierre kasvaa halkaisijaltaan mukana, kun suurennat ryhmää yhtä paljon molempiin akselin poikittaissuuntiin. Sen nousu pysyy samana. Muuta molempien puoliskojen (purkin ja kannen) kokoa samalla tavalla, jotta ne sopivat yhä yhteen. Jos haluat asettaa halkaisijan itse, avaa ryhmä tai pura se, valitse kierre ja kirjoita halkaisija. Myös ohueen pyöreään renkaaseen suoraan leikattu kierteitetty reikä, jolla ei ole omaa porausta, kasvaa renkaan mukana.
 
 Lisätietoja: [Ryhmän koon muuttaminen: reikien ja pienten osien säilyttäminen](chapter:solids-and-holes#resizing-a-group-keeping-holes-and-small-parts)
 
 ### Miksi kierteitetty reikäni on pienempi kuin kirjoittamani mitta?
 
-Näkymässä kierteitetyn reiän kohdalla näkyvä leveys sisältää suuaukon viisteen, joka on leveämpi kuin itse kierre. Jos kirjoitat siihen 97,5 mm, kierteestä, jonka nousu on 2 mm, tulee noin 95,3 mm, ja myös nousu muuttuu hieman. Kirjoita mitta sen sijaan ominaisuuspaneelin kenttään {{ui:prop.diameter}} sekä reiälle että siihen sopivalle pultille, ja anna molemmille sama arvo kentässä {{ui:prop.pitch}}. Kentän {{ui:prop.clearance}} arvo lisätään silloin reikään ja tekee siitä leveämmän, ei koskaan kapeampaa. Kierteen kärkien välistä mitattuna jokainen kierteitetty reikä on halkaisijaansa kapeampi.
+Näkymässä kierteitetyn reiän kohdalla näkyvä leveys sisältää suuaukon viisteen, joka on leveämpi kuin itse kierre. Jos kirjoitat siihen 97,5 mm, kierteestä, jonka nousu on 2 mm, tulee noin 95,3 mm, ja myös nousu muuttuu hieman. Kirjoita mitta sen sijaan ominaisuuspaneelin kenttään {{ui:prop.diameter}} sekä reiälle että siihen sopivalle pultille, ja anna molemmille sama arvo kentässä {{ui:prop.pitch}}. Kentän {{ui:prop.clearance}} arvo lisätään silloin reikään ja tekee siitä leveämmän, ei koskaan kapeampaa. Kierteen kärkien välistä mitattuna jokainen kierteitetty reikä on halkaisijaansa kapeampi. Jos reikä on toisesta päästä kapeampi kuin toisesta, kierre on kartiomainen. Usein se on jäänyt NPT-putkikoosta, jonka mittoja on muutettu myöhemmin. Napsauta ominaisuuksissa {{ui:inspector.threadMakeStraight}} sekä reiälle että pultille. {{ui:prop.clearance}} vaikuttaa vain tyyppiin {{ui:thread.bore}}: reikänä käytetyllä tyypillä {{ui:thread.rod}} ei ole välystä.
 
 Lisätietoja: [Kierteet 3D-tulostukseen](chapter:threads-and-mechanics#threads-for-3d-printing)
 
@@ -594,6 +600,12 @@ Piirrä jokainen poikkileikkaus (kaari) omana luonnoksenaan tai tuo se SVG-tiedo
 
 Lisätietoja: [{{ui:editor.tool.loftSketches}}](chapter:solids-and-holes#leikkaus)
 
+### Miten teen kuvasta palapelin?
+
+Aseta kuva viitekuvaksi litteän levyn päälle ja napsauta sen kortissa {{ui:referenceImage.paint}}. Valitse sitten levy ja napsauta {{ui:editor.tool.jigsaw}}. Värit säilyvät paloissa; jos värejä on useita, vie 3MF-tiedostona.
+
+Lisätietoja: [{{ui:editor.tool.jigsaw}}](chapter:solids-and-holes#palapeli)
+
 ### Voinko tulostaa muotokirjaston?
 
 Kyllä. Osiossa [Kaikki muodot yhdellä silmäyksellä](chapter:shapes#kaikki-muodot-yhdellae-silmaeyksellae) on lueteltu kaikki kirjaston muodot omissa osioissaan kuvineen ja nimineen. Sen yläpuolella oleva painike tulostaa yleiskatsauksen erikseen tai tallentaa sen PDF-tiedostona, ja tulosteessa jokaisen muodon alla on viiva omia muistiinpanoja varten.
@@ -644,7 +656,7 @@ Lisätietoja: [Jakaminen](chapter:solids-and-holes#jakaminen)
 
 ### Osani eivät mahdu toisiinsa. Paljonko välystä ne tarvitsevat?
 
-Yleensä 0,2–0,4 mm tulostimesta riippuen. Sovitustesti mittaa sen: tulosta pieni seitsemän reiän levy, etsi tiukin reikä, jossa tappi vielä pyörii, ja syötä kyseinen arvo tulostimesi välykseksi. Uudet kannet, lohenpyrstöt ja kierteet alkavat sen jälkeen tästä arvosta.
+Yleensä 0,2–0,4 mm tulostimesta riippuen. Sovitustesti mittaa sen: tulosta pieni seitsemän reiän levy, etsi tiukin reikä, jossa tappi vielä pyörii, ja syötä kyseinen arvo tulostimesi välykseksi. Uudet kannet, lohenpyrstöt ja kierteet alkavat sen jälkeen tästä arvosta. Jos osat ovat suunnitelmassasi jo sisäkkäin, valitse pari toiminnon {{ui:editor.tool.clearance}} luettelosta ja napsauta {{ui:fitPiece.make}}: vain sovitettava kohta tulee kahtena pienenä palana, jotka tulostat ensin.
 
 Lisätietoja: [Tulostimesi välys: sovitustesti](chapter:printing#your-printer-s-play-the-fit-test)
 

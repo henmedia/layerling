@@ -155,6 +155,10 @@
   "about": "Orodje, ki v izbrano telo izreže žep za magnet. Ne postavlja se kot oblika.",
   "example": "Magnetni pokrov brez vijakov."
  },
+ "drillJig": {
+  "about": "Orodje, ki iz mest ali lukenj na izbranem telesu naredi ploščo z vodilnimi luknjami. Ne postavlja se kot oblika.",
+  "example": "Vrtanje lukenj za natisnjen nosilec v desko."
+ },
  "thread": {
   "about": "Navojna palica, vijak, matica ali luknja z navojem.",
   "example": "Gumb M8 in ustrezna luknja z navojem."

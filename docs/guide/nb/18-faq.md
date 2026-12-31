@@ -396,15 +396,21 @@ For at den andre halvdelen skal kunne gli inn: Som hull blir en {{ui:shape.dovet
 
 Mer: [Svalehale](chapter:threads-and-mechanics#svalehale)
 
+### Hvordan snur jeg svalehalene når jeg deler en del?
+
+I innstillingene for svalehalen, ikke med planet: med {{ui:split.connectors.dovetail}} valgt slår du av {{ui:split.dovetailAutoTurn}} og stiller inn {{ui:split.dovetailTurn}}. 0 legger tungene på langs, 90 på tvers, og en vinkel imellom dreier dem tilsvarende. {{ui:split.connectorCount}} bestemmer hvor mange tunger som står side om side. Det hjelper ikke å dreie hele designet, for den automatiske retningen følger snittflaten.
+
+Mer: [Deling](chapter:solids-and-holes#deling)
+
 ### Hvorfor beholder gjengen min samme størrelse når jeg gjør en gruppe større?
 
-En gjenge i en plate eller uten en rund vegg rundt seg beholder størrelsen sin, slik at skruen fortsatt passer. En gjenge på veggen til en rund kropp, som en boks eller et lokk, vokser i diameter med den når du gjør gruppen likt større i begge retningene på tvers av aksen. Stigningen forblir den samme. Endre størrelsen på begge halvdelene (boks og lokk) likt, slik at de fortsatt passer sammen. Vil du sette diameteren selv, åpne gruppen eller løs den opp, velg gjengen og skriv inn diameteren.
+En gjenge i en plate eller uten en rund vegg rundt seg beholder størrelsen sin, slik at skruen fortsatt passer. En gjenge på veggen til en rund kropp, som en boks eller et lokk, vokser i diameter med den når du gjør gruppen likt større i begge retningene på tvers av aksen. Stigningen forblir den samme. Endre størrelsen på begge halvdelene (boks og lokk) likt, slik at de fortsatt passer sammen. Vil du sette diameteren selv, åpne gruppen eller løs den opp, velg gjengen og skriv inn diameteren. Et gjenget hull som er skåret rett inn i en tynn, rund ring uten egen boring, vokser også med ringen.
 
 Mer: [Endre størrelse på en gruppe: beholde hull og små deler](chapter:solids-and-holes#resizing-a-group-keeping-holes-and-small-parts)
 
 ### Hvorfor måler det gjengede hullet mitt mindre enn målet jeg skrev inn?
 
-Bredden som vises på et gjenget hull i visningen, tar med fasen ved åpningen, og den er bredere enn selve gjengen. Skriver du inn 97,5 mm der, blir en gjenge med stigning på 2 mm omtrent 95,3 mm, og stigningen endrer seg også litt. Skriv heller målet i {{ui:prop.diameter}} i egenskapspanelet, både for hullet og for bolten som hører til, og gi begge samme verdi i {{ui:prop.pitch}}. {{ui:prop.clearance}} legges da til hullet og gjør det bredere, aldri smalere. Målt mellom gjengetoppene er ethvert gjenget hull smalere enn diameteren sin.
+Bredden som vises på et gjenget hull i visningen, tar med fasen ved åpningen, og den er bredere enn selve gjengen. Skriver du inn 97,5 mm der, blir en gjenge med stigning på 2 mm omtrent 95,3 mm, og stigningen endrer seg også litt. Skriv heller målet i {{ui:prop.diameter}} i egenskapspanelet, både for hullet og for bolten som hører til, og gi begge samme verdi i {{ui:prop.pitch}}. {{ui:prop.clearance}} legges da til hullet og gjør det bredere, aldri smalere. Målt mellom gjengetoppene er ethvert gjenget hull smalere enn diameteren sin. Er hullet smalere i den ene enden enn i den andre, er gjengen konisk, ofte fra en NPT-rørstørrelse der målene ble endret senere. Klikk på {{ui:inspector.threadMakeStraight}} i egenskapene, både for hullet og for bolten. {{ui:prop.clearance}} gjelder bare for {{ui:thread.bore}}: en {{ui:thread.rod}} brukt som hull har ingen klaring.
 
 Mer: [Gjenger for 3D-utskrift](chapter:threads-and-mechanics#threads-for-3d-printing)
 
@@ -594,6 +600,12 @@ Tegn hvert tverrsnitt (spant) som sin egen skisse eller importer det som en SVG,
 
 Mer: [{{ui:editor.tool.loftSketches}}](chapter:solids-and-holes#skj-ring)
 
+### Hvordan gjør jeg et bilde om til et puslespill?
+
+Legg bildet som referansebilde over en flat plate, og klikk på {{ui:referenceImage.paint}} på kortet til bildet. Velg så platen og klikk på {{ui:editor.tool.jigsaw}}. Fargene blir værende på brikkene; eksporter som 3MF for flere farger.
+
+Mer: [{{ui:editor.tool.jigsaw}}](chapter:solids-and-holes#puslespill)
+
 ### Kan jeg skrive ut formbiblioteket?
 
 Ja. Avsnittet [Alle former på ett sted](chapter:shapes#alle-former-pa-ett-sted) viser alle formene i biblioteket i sine seksjoner med bilde og navn. Knappen over skriver ut arket for seg selv eller lagrer det som PDF, med en linje under hver form til egne notater.
@@ -644,7 +656,7 @@ Mer: [Deling](chapter:solids-and-holes#deling)
 
 ### Delene mine passer ikke inn i hverandre. Hvor mye klaring trenger de?
 
-Vanligvis 0,2 til 0,4 mm, avhengig av skriveren. Pasningstesten måler det: skriv ut den lille platen med sju hull, finn det trangeste hullet pinnen fortsatt kan dreies i, og skriv inn den verdien som skriverens spillerom. Nye lokk, svalehaler og gjenger tar da utgangspunkt i det.
+Vanligvis 0,2 til 0,4 mm, avhengig av skriveren. Pasningstesten måler det: skriv ut den lille platen med sju hull, finn det trangeste hullet pinnen fortsatt kan dreies i, og skriv inn den verdien som skriverens spillerom. Nye lokk, svalehaler og gjenger tar da utgangspunkt i det. Sitter delene allerede i hverandre i designet, klikker du på paret i listen til {{ui:editor.tool.clearance}} og så på {{ui:fitPiece.make}}: Bare stedet som må passe, kommer ut som to små stykker du skriver ut først.
 
 Mer: [Skriverens spillerom: pasningstesten](chapter:printing#your-printer-s-play-the-fit-test)
 

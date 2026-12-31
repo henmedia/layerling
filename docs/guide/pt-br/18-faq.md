@@ -396,15 +396,21 @@ Para que a outra metade deslize para dentro: como buraco, um {{ui:shape.dovetail
 
 Saiba mais: [Rabo de andorinha](chapter:threads-and-mechanics#rabo-de-andorinha)
 
+### Como girar as caudas de andorinha ao dividir uma peça?
+
+Nas configurações da cauda de andorinha, não com o plano: com {{ui:split.connectors.dovetail}} escolhido, desative {{ui:split.dovetailAutoTurn}} e ajuste {{ui:split.dovetailTurn}}. 0 coloca as linguetas no comprimento, 90 na largura, e um ângulo intermediário as gira nessa medida. {{ui:split.connectorCount}} define quantas linguetas ficam lado a lado. Girar o projeto inteiro não adianta, porque a direção automática segue a face de corte.
+
+Mais: [Dividindo](chapter:solids-and-holes#dividindo)
+
 ### Por que minha rosca continua do mesmo tamanho quando aumento um grupo?
 
-Uma rosca em uma placa ou sem uma parede redonda ao redor mantém o tamanho para que o parafuso continue servindo. Uma rosca na parede de um corpo redondo, como um pote ou uma tampa, cresce em diâmetro com ele quando você aumenta o grupo igualmente nas duas direções transversais ao eixo. O passo continua o mesmo. Redimensione as duas metades (pote e tampa) da mesma forma para que continuem encaixando. Para definir o diâmetro por conta própria, abra o grupo ou desagrupe, selecione a rosca e digite o diâmetro.
+Uma rosca em uma placa ou sem uma parede redonda ao redor mantém o tamanho para que o parafuso continue servindo. Uma rosca na parede de um corpo redondo, como um pote ou uma tampa, cresce em diâmetro com ele quando você aumenta o grupo igualmente nas duas direções transversais ao eixo. O passo continua o mesmo. Redimensione as duas metades (pote e tampa) da mesma forma para que continuem encaixando. Para definir o diâmetro por conta própria, abra o grupo ou desagrupe, selecione a rosca e digite o diâmetro. Um furo roscado cortado direto em um anel redondo e fino, sem furo próprio, também cresce com o anel.
 
 Saiba mais: [Redimensionando um grupo de união: mantendo furos e peças pequenas](chapter:solids-and-holes#redimensionando-um-grupo-de-uniao-mantendo-furos-e-pecas-pequenas)
 
 ### Por que meu furo roscado mede menos do que o tamanho que digitei?
 
-A largura mostrada na vista em um furo roscado inclui o chanfro da boca, que é mais largo que a própria rosca. Se você digitar 97,5 mm ali, uma rosca com passo de 2 mm fica com cerca de 95,3 mm, e o passo também muda um pouco. Em vez disso, digite a medida em {{ui:prop.diameter}} no painel de propriedades, para o furo e para o parafuso correspondente, e dê aos dois o mesmo valor em {{ui:prop.pitch}}. O valor de {{ui:prop.clearance}} é então somado ao furo e o deixa mais largo, nunca mais estreito. Medido entre as pontas da rosca, todo furo roscado é mais estreito que o seu diâmetro.
+A largura mostrada na vista em um furo roscado inclui o chanfro da boca, que é mais largo que a própria rosca. Se você digitar 97,5 mm ali, uma rosca com passo de 2 mm fica com cerca de 95,3 mm, e o passo também muda um pouco. Em vez disso, digite a medida em {{ui:prop.diameter}} no painel de propriedades, para o furo e para o parafuso correspondente, e dê aos dois o mesmo valor em {{ui:prop.pitch}}. O valor de {{ui:prop.clearance}} é então somado ao furo e o deixa mais largo, nunca mais estreito. Medido entre as pontas da rosca, todo furo roscado é mais estreito que o seu diâmetro. Se o furo é mais estreito em uma ponta do que na outra, a rosca é cônica, muitas vezes herdada de um tamanho de tubo NPT cujas medidas foram alteradas depois. Clique em {{ui:inspector.threadMakeStraight}} nas propriedades, no furo e no parafuso. {{ui:prop.clearance}} só vale para {{ui:thread.bore}}: uma {{ui:thread.rod}} usada como furo não tem folga.
 
 Saiba mais: [Roscas para impressão 3D](chapter:threads-and-mechanics#roscas-para-impressao-3d)
 
@@ -594,6 +600,12 @@ Desenhe cada seção transversal (caverna) como um esboço próprio ou importe-a
 
 Saiba mais: [{{ui:editor.tool.loftSketches}}](chapter:solids-and-holes#intersecao)
 
+### Como transformo uma imagem em um quebra-cabeça?
+
+Coloque a imagem como imagem de referência sobre uma placa plana e clique em {{ui:referenceImage.paint}} no cartão dela. Depois selecione a placa e clique em {{ui:editor.tool.jigsaw}}. As cores continuam nas peças; para várias cores, exporte como 3MF.
+
+Saiba mais: [{{ui:editor.tool.jigsaw}}](chapter:solids-and-holes#quebra-cabeca)
+
 ### Posso imprimir a biblioteca de formas?
 
 Sim. A seção [Todas as formas em resumo](chapter:shapes#todas-as-formas-em-resumo) reúne todas as formas da biblioteca em suas seções, com imagem e nome. O botão acima dela imprime a folha sozinha ou a salva em PDF, com uma linha sob cada forma para suas próprias anotações.
@@ -644,7 +656,7 @@ Saiba mais: [Dividindo](chapter:solids-and-holes#dividindo)
 
 ### Minhas peças não encaixam uma na outra. De quanta folga elas precisam?
 
-Normalmente de 0,2 a 0,4 mm, dependendo da impressora. O teste de encaixe mede isso: imprima a plaquinha com sete furos, encontre o furo mais apertado em que o pino ainda gira e informe esse valor como a folga da sua impressora. A partir daí, novas tampas, encaixes rabo de andorinha e roscas partem dele.
+Normalmente de 0,2 a 0,4 mm, dependendo da impressora. O teste de encaixe mede isso: imprima a plaquinha com sete furos, encontre o furo mais apertado em que o pino ainda gira e informe esse valor como a folga da sua impressora. A partir daí, novas tampas, encaixes rabo de andorinha e roscas partem dele. Se as peças já estão uma dentro da outra no seu projeto, escolha o par na lista de {{ui:editor.tool.clearance}} e clique em {{ui:fitPiece.make}}: só sai o ponto que precisa encaixar, como duas peças pequenas para imprimir primeiro.
 
 Saiba mais: [A folga da sua impressora: o teste de encaixe](chapter:printing#a-folga-da-sua-impressora-o-teste-de-encaixe)
 

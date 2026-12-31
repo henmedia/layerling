@@ -396,15 +396,21 @@ STL、OBJ 和 3MF 只帶來三角形，而邊緣工具只能處理最多 4,000 �
 
 更多：[燕尾](chapter:threads-and-mechanics#dovetail)
 
+### 分割零件時如何改變鳩尾榫的方向？
+
+在鳩尾榫設定裡改，而不是轉動平面：選擇{{ui:split.connectors.dovetail}}後，關閉{{ui:split.dovetailAutoTurn}}，再設定{{ui:split.dovetailTurn}}。0 讓榫舌沿長度方向，90 沿橫向，中間的角度則轉動相應的量。{{ui:split.connectorCount}}決定並排放幾條榫舌。旋轉整個設計沒有用，因為自動方向跟隨切割面。
+
+更多：[分割](chapter:solids-and-holes#splitting)
+
 ### 為什麼把群組調大時，我的螺紋尺寸保持不變？
 
-位於平板中或周圍沒有圓壁的螺紋會保持原尺寸，讓螺絲依然合適。貼在圓形物體（例如罐子或蓋子）壁面上的螺紋，當你把群組在垂直於軸線的兩個方向等比例調大時，直徑會隨它一起變大。螺距保持不變。把兩半（罐子和蓋子）按同樣方式調整大小，它們就能繼續旋合。如果想自己設定直徑，請開啟群組或取消群組，選取螺紋後輸入直徑。
+位於平板中或周圍沒有圓壁的螺紋會保持原尺寸，讓螺絲依然合適。貼在圓形物體（例如罐子或蓋子）壁面上的螺紋，當你把群組在垂直於軸線的兩個方向等比例調大時，直徑會隨它一起變大。螺距保持不變。把兩半（罐子和蓋子）按同樣方式調整大小，它們就能繼續旋合。如果想自己設定直徑，請開啟群組或取消群組，選取螺紋後輸入直徑。直接切在薄圓環上、沒有單獨內孔的螺紋孔，也會隨圓環一起變大。
 
 更多：[調整群組大小：保留孔與小零件](chapter:solids-and-holes#resizing-a-group-keeping-holes-and-small-parts)
 
 ### 為什麼我的螺紋孔量起來比輸入的尺寸小？
 
-檢視中螺紋孔上顯示的寬度包含孔口的倒角，而倒角比螺紋本身更寬。如果在那裡輸入 97.5 mm，螺距為 2 mm 的螺紋實際約為 95.3 mm，螺距也會略有變化。請改為在屬性面板的{{ui:prop.diameter}}中輸入尺寸，孔和與之配合的螺栓都要輸入，並讓兩者的{{ui:prop.pitch}}相同。這樣{{ui:prop.clearance}}會加到孔上，使孔變寬，絕不會變窄。如果在螺紋牙尖之間測量，任何螺紋孔都比它的直徑窄。
+檢視中螺紋孔上顯示的寬度包含孔口的倒角，而倒角比螺紋本身更寬。如果在那裡輸入 97.5 mm，螺距為 2 mm 的螺紋實際約為 95.3 mm，螺距也會略有變化。請改為在屬性面板的{{ui:prop.diameter}}中輸入尺寸，孔和與之配合的螺栓都要輸入，並讓兩者的{{ui:prop.pitch}}相同。這樣{{ui:prop.clearance}}會加到孔上，使孔變寬，絕不會變窄。如果在螺紋牙尖之間測量，任何螺紋孔都比它的直徑窄。如果孔的一端比另一端窄，表示螺紋是錐形的，通常是選過 NPT 管尺寸、之後又改了尺寸而留下的。請在屬性中點擊{{ui:inspector.threadMakeStraight}}，孔和螺栓都要改。{{ui:prop.clearance}}只對{{ui:thread.bore}}有效：用作孔的{{ui:thread.rod}}沒有間隙。
 
 更多：[3D 列印用的螺紋](chapter:threads-and-mechanics#threads-for-3d-printing)
 
@@ -594,6 +600,12 @@ STL、OBJ 和 3MF 只帶來三角形，而邊緣工具只能處理最多 4,000 �
 
 更多：[{{ui:editor.tool.loftSketches}}](chapter:solids-and-holes#intersection)
 
+### 怎樣把一張圖片做成拼圖？
+
+把圖片作為參考圖片放在一塊平板上方，點擊其卡片上的 {{ui:referenceImage.paint}}。然後選取平板，點擊 {{ui:editor.tool.jigsaw}}。顏色會留在拼圖片上；需要多種顏色時，請匯出為 3MF。
+
+更多：[{{ui:editor.tool.jigsaw}}](chapter:solids-and-holes#jigsaw-puzzle)
+
 ### 可以列印形狀圖庫嗎？
 
 可以。[全部形狀一覽](chapter:shapes#all-shapes-at-a-glance) 依分類列出了形狀圖庫中的全部形狀，附有圖片與名稱。上方的按鈕可單獨列印此頁或儲存為 PDF，每個形狀下方皆留有空白橫線方便記錄筆記。
@@ -644,7 +656,7 @@ layerling 的 3MF 不帶自己的板：Bambu Studio 和 OrcaSlicer 只會連同�
 
 ### 我的零件裝不進彼此。需要多少間隙？
 
-通常是 0.2 到 0.4 mm，視印表機而定。配合測試可以量出它：列印有七個孔的小板，找出銷釘在裡面還轉得動的最緊的孔，把這個值填為你的印表機間隙。之後新建的蓋子、鳩尾榫和螺紋都會以它為起點。
+通常是 0.2 到 0.4 mm，視印表機而定。配合測試可以量出它：列印有七個孔的小板，找出銷釘在裡面還轉得動的最緊的孔，把這個值填為你的印表機間隙。之後新建的蓋子、鳩尾榫和螺紋都會以它為起點。如果零件在設計中已經套在一起，請在 {{ui:editor.tool.clearance}} 的清單中選取這一對，再點擊 {{ui:fitPiece.make}}：只會切出需要配合的部位，成為兩個可以先列印的小零件。
 
 更多：[印表機間隙：配合測試](chapter:printing#your-printer-s-play-the-fit-test)
 

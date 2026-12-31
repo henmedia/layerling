@@ -396,15 +396,21 @@ Para que la otra mitad entre deslizándose: como orificio, una {{ui:shape.doveta
 
 Más información: [Cola de milano](chapter:threads-and-mechanics#cola-de-milano)
 
+### ¿Cómo giro las colas de milano al dividir una pieza?
+
+En los ajustes de la cola de milano, no con el plano: con {{ui:split.connectors.dovetail}} elegido, desactiva {{ui:split.dovetailAutoTurn}} y ajusta {{ui:split.dovetailTurn}}. 0 coloca las lengüetas a lo largo, 90 a lo ancho, y un ángulo intermedio las gira esa cantidad. {{ui:split.connectorCount}} indica cuántas lengüetas van una al lado de otra. Girar todo el diseño no sirve, porque la dirección automática sigue la cara de corte.
+
+Más: [Dividir](chapter:solids-and-holes#dividir)
+
 ### ¿Por qué mi rosca mantiene el mismo tamaño cuando hago un grupo más grande?
 
-Una rosca en una placa o sin una pared redonda alrededor mantiene su tamaño para que el tornillo siga entrando. Una rosca en la pared de un cuerpo redondo, como un tarro o una tapa, crece de diámetro con él cuando agrandas el grupo por igual en ambas direcciones perpendiculares a su eje. Su paso sigue igual. Cambia el tamaño de ambas mitades (tarro y tapa) por igual para que sigan encajando. Si quieres elegir el diámetro tú mismo, abre el grupo o desagrúpalo, selecciona la rosca y escribe el diámetro.
+Una rosca en una placa o sin una pared redonda alrededor mantiene su tamaño para que el tornillo siga entrando. Una rosca en la pared de un cuerpo redondo, como un tarro o una tapa, crece de diámetro con él cuando agrandas el grupo por igual en ambas direcciones perpendiculares a su eje. Su paso sigue igual. Cambia el tamaño de ambas mitades (tarro y tapa) por igual para que sigan encajando. Si quieres elegir el diámetro tú mismo, abre el grupo o desagrúpalo, selecciona la rosca y escribe el diámetro. Un orificio roscado cortado directamente en un anillo redondo y fino, sin taladro propio, también crece con el anillo.
 
 Más información: [Cambiar el tamaño de un grupo: mantener orificios y piezas pequeñas](chapter:solids-and-holes#cambiar-el-tamano-de-un-grupo-mantener-orificios-y-piezas-pequenas)
 
 ### ¿Por qué mi orificio roscado mide menos de lo que escribí?
 
-El ancho que se muestra en la vista sobre un orificio roscado incluye el chaflán de la boca, que es más ancho que la propia rosca. Si escribes ahí 97,5 mm, una rosca con un paso de 2 mm queda en unos 95,3 mm, y el paso también cambia un poco. Escribe la medida en {{ui:prop.diameter}}, en el panel de propiedades, tanto para el orificio como para el tornillo que le corresponde, y pon en ambos el mismo valor en {{ui:prop.pitch}}. El valor de {{ui:prop.clearance}} se suma entonces al orificio y lo hace más ancho, nunca más estrecho. Medido entre las puntas de la rosca, todo orificio roscado es más estrecho que su diámetro.
+El ancho que se muestra en la vista sobre un orificio roscado incluye el chaflán de la boca, que es más ancho que la propia rosca. Si escribes ahí 97,5 mm, una rosca con un paso de 2 mm queda en unos 95,3 mm, y el paso también cambia un poco. Escribe la medida en {{ui:prop.diameter}}, en el panel de propiedades, tanto para el orificio como para el tornillo que le corresponde, y pon en ambos el mismo valor en {{ui:prop.pitch}}. El valor de {{ui:prop.clearance}} se suma entonces al orificio y lo hace más ancho, nunca más estrecho. Medido entre las puntas de la rosca, todo orificio roscado es más estrecho que su diámetro. Si el orificio es más estrecho en un extremo que en el otro, la rosca es cónica, a menudo porque viene de un tamaño de tubo NPT cuyas medidas se cambiaron después. Haz clic en {{ui:inspector.threadMakeStraight}} en las propiedades, tanto para el orificio como para el tornillo. {{ui:prop.clearance}} solo cuenta para {{ui:thread.bore}}: una {{ui:thread.rod}} usada como orificio no tiene holgura.
 
 Más información: [Roscas para impresión 3D](chapter:threads-and-mechanics#roscas-para-impresion-3d)
 
@@ -594,6 +600,12 @@ Dibuja cada sección transversal (cuaderna) como un boceto propio o impórtala c
 
 Más información: [{{ui:editor.tool.loftSketches}}](chapter:solids-and-holes#interseccion)
 
+### ¿Cómo convierto una imagen en un puzle?
+
+Coloca la imagen como imagen de referencia sobre una placa plana y haz clic en {{ui:referenceImage.paint}} en su tarjeta. Después selecciona la placa y haz clic en {{ui:editor.tool.jigsaw}}. Los colores se quedan en las piezas; para varios colores, exporta como 3MF.
+
+Más información: [{{ui:editor.tool.jigsaw}}](chapter:solids-and-holes#puzle)
+
 ### ¿Puedo imprimir la biblioteca de formas?
 
 Sí. La sección [Todas las formas de un vistazo](chapter:shapes#todas-las-formas-de-un-vistazo) muestra todas las formas de la biblioteca en sus secciones con su imagen y su nombre. El botón que está encima imprime la hoja por separado o la guarda como PDF, con una línea debajo de cada forma para tus propias notas.
@@ -644,7 +656,7 @@ Más información: [Dividir](chapter:solids-and-holes#dividir)
 
 ### Mis piezas no encajan entre sí. ¿Cuánta holgura necesitan?
 
-Normalmente de 0,2 a 0,4 mm, según la impresora. La prueba de ajuste la mide: imprime la placa pequeña con siete orificios, busca el orificio más estrecho en el que la espiga todavía gira e introduce ese valor como holgura de tu impresora. A partir de entonces, las nuevas tapas, colas de milano y roscas parten de él.
+Normalmente de 0,2 a 0,4 mm, según la impresora. La prueba de ajuste la mide: imprime la placa pequeña con siete orificios, busca el orificio más estrecho en el que la espiga todavía gira e introduce ese valor como holgura de tu impresora. A partir de entonces, las nuevas tapas, colas de milano y roscas parten de él. Si las piezas ya encajan una en otra en tu diseño, elige el par en la lista de {{ui:editor.tool.clearance}} y haz clic en {{ui:fitPiece.make}}: solo sale la zona que tiene que encajar, como dos piezas pequeñas para imprimir primero.
 
 Más información: [La holgura de tu impresora: la prueba de ajuste](chapter:printing#la-holgura-de-tu-impresora-la-prueba-de-ajuste)
 

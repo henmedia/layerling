@@ -396,15 +396,21 @@ Pour que l'autre moitié puisse y glisser : en tant que trou, une {{ui:shape.dov
 
 Pour en savoir plus : [Queue d'aronde](chapter:threads-and-mechanics#queue-d-aronde)
 
+### Comment tourner les queues d’aronde quand je coupe une pièce ?
+
+Dans les réglages de la queue d’aronde, pas avec le plan : avec {{ui:split.connectors.dovetail}} choisi, désactivez {{ui:split.dovetailAutoTurn}} et réglez {{ui:split.dovetailTurn}}. 0 place les languettes dans la longueur, 90 en travers, et un angle intermédiaire les tourne d’autant. {{ui:split.connectorCount}} indique combien de languettes sont côte à côte. Tourner tout le modèle ne sert à rien, car la direction automatique suit la face de coupe.
+
+En savoir plus : [Fractionnement](chapter:solids-and-holes#fractionnement)
+
 ### Pourquoi mon filetage garde-t-il la même taille quand j'agrandis un groupe ?
 
-Un filetage dans une plaque ou sans paroi ronde autour de lui garde sa taille pour que la vis continue d'aller. Un filetage sur la paroi d'un corps rond, comme un pot ou un couvercle, change de diamètre avec lui lorsque vous agrandissez le groupe pareillement dans les deux directions perpendiculaires à son axe. Son pas reste le même. Redimensionnez les deux moitiés (pot et couvercle) de la même façon pour qu'elles s'emboîtent encore. Pour fixer le diamètre vous-même, ouvrez le groupe ou dissociez-le, sélectionnez le filetage et saisissez le diamètre.
+Un filetage dans une plaque ou sans paroi ronde autour de lui garde sa taille pour que la vis continue d'aller. Un filetage sur la paroi d'un corps rond, comme un pot ou un couvercle, change de diamètre avec lui lorsque vous agrandissez le groupe pareillement dans les deux directions perpendiculaires à son axe. Son pas reste le même. Redimensionnez les deux moitiés (pot et couvercle) de la même façon pour qu'elles s'emboîtent encore. Pour fixer le diamètre vous-même, ouvrez le groupe ou dissociez-le, sélectionnez le filetage et saisissez le diamètre. Un trou taraudé découpé directement dans un anneau rond et mince, sans alésage propre, grandit lui aussi avec l'anneau.
 
 Pour en savoir plus : [Redimensionner un groupe : garder trous et petites pièces](chapter:solids-and-holes#redimensionner-un-groupe-garder-trous-et-petites-pieces)
 
 ### Pourquoi mon trou taraudé mesure-t-il moins que la taille saisie ?
 
-La largeur affichée dans la vue sur un trou taraudé comprend le chanfrein de l'entrée, qui est plus large que le filetage lui-même. Si vous y saisissez 97,5 mm, un filetage au pas de 2 mm mesure environ 95,3 mm, et le pas change un peu lui aussi. Saisissez plutôt la taille dans {{ui:prop.diameter}}, dans le panneau des propriétés, pour le trou et pour la vis correspondante, et donnez aux deux la même valeur dans {{ui:prop.pitch}}. La valeur de {{ui:prop.clearance}} s'ajoute alors au trou et l'élargit, elle ne le rétrécit jamais. Mesuré entre les pointes du filetage, tout trou taraudé est plus étroit que son diamètre.
+La largeur affichée dans la vue sur un trou taraudé comprend le chanfrein de l'entrée, qui est plus large que le filetage lui-même. Si vous y saisissez 97,5 mm, un filetage au pas de 2 mm mesure environ 95,3 mm, et le pas change un peu lui aussi. Saisissez plutôt la taille dans {{ui:prop.diameter}}, dans le panneau des propriétés, pour le trou et pour la vis correspondante, et donnez aux deux la même valeur dans {{ui:prop.pitch}}. La valeur de {{ui:prop.clearance}} s'ajoute alors au trou et l'élargit, elle ne le rétrécit jamais. Mesuré entre les pointes du filetage, tout trou taraudé est plus étroit que son diamètre. Si le trou est plus étroit à un bout qu'à l'autre, le filetage est conique, souvent parce qu'il vient d'une taille de tube NPT dont les mesures ont été modifiées ensuite. Cliquez sur {{ui:inspector.threadMakeStraight}} dans les propriétés, pour le trou et pour la vis. La valeur de {{ui:prop.clearance}} ne compte que pour {{ui:thread.bore}} : une {{ui:thread.rod}} utilisée comme trou n'a aucun jeu.
 
 Pour en savoir plus : [Filetages pour l'impression 3D](chapter:threads-and-mechanics#filetages-pour-l-impression-3d)
 
@@ -594,6 +600,12 @@ Dessinez chaque section (couple) comme une esquisse à part ou importez-la en SV
 
 Pour en savoir plus : [{{ui:editor.tool.loftSketches}}](chapter:solids-and-holes#intersection)
 
+### Comment transformer une image en puzzle ?
+
+Posez l'image comme image de référence sur une plaque plate et cliquez sur {{ui:referenceImage.paint}} sur sa carte. Sélectionnez ensuite la plaque et cliquez sur {{ui:editor.tool.jigsaw}}. Les couleurs restent sur les pièces ; pour plusieurs couleurs, exportez en 3MF.
+
+Pour en savoir plus : [{{ui:editor.tool.jigsaw}}](chapter:solids-and-holes#puzzle)
+
 ### Puis-je imprimer la bibliothèque de formes ?
 
 Oui. La section [Toutes les formes d'un coup d'œil](chapter:shapes#toutes-les-formes-d-un-coup-d-il) regroupe toutes les formes de la bibliothèque dans leurs sections avec leur image et leur nom. Le bouton au-dessus imprime la fiche seule ou l'enregistre en PDF, avec une ligne sous chaque forme pour vos propres notes.
@@ -644,7 +656,7 @@ Pour en savoir plus : [Fractionnement](chapter:solids-and-holes#fractionnement)
 
 ### Mes pièces ne s'emboîtent pas. De quel jeu ont-elles besoin ?
 
-En général de 0,2 à 0,4 mm, selon l'imprimante. Le test d'ajustement le mesure : imprimez la petite plaque à sept trous, trouvez le trou le plus serré dans lequel la tige tourne encore, et saisissez cette valeur comme jeu de votre imprimante. Les nouveaux couvercles, queues d'aronde et filetages partent ensuite de cette valeur.
+En général de 0,2 à 0,4 mm, selon l'imprimante. Le test d'ajustement le mesure : imprimez la petite plaque à sept trous, trouvez le trou le plus serré dans lequel la tige tourne encore, et saisissez cette valeur comme jeu de votre imprimante. Les nouveaux couvercles, queues d'aronde et filetages partent ensuite de cette valeur. Si les pièces sont déjà emboîtées dans votre design, choisissez la paire dans la liste de {{ui:editor.tool.clearance}} et cliquez sur {{ui:fitPiece.make}} : seul l'endroit qui doit s'ajuster est découpé, en deux petites pièces à imprimer d'abord.
 
 Pour en savoir plus : [Le jeu de votre imprimante : le test d'ajustement](chapter:printing#le-jeu-de-votre-imprimante-le-test-d-ajustement)
 

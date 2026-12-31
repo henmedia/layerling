@@ -36,7 +36,7 @@ export type ShapeLibrarySectionId =
 export const SHAPE_LIBRARY_SECTIONS: readonly { id: Exclude<ShapeLibrarySectionId, "other">; shapes: readonly string[] }[] = [
   { id: "basic", shapes: ["box", "roundedBox", "cylinder", "shapedCylinder", "slot", "ellipse", "polygon", "wedge", "cove", "profileBar", "sphere", "cone", "curvedCone", "pyramid", "trapezohedron", "gemstone", "roof", "round-roof", "half-sphere", "paraboloid", "head", "egg", "torus", "sector", "arrow"] },
   { id: "vessels", shapes: ["loft", "tube", "bentTube", "pipeFitting", "vase", "planter", "lampshade"] },
-  { id: "holes", shapes: ["counterbore", "countersink", "teardrop", "port", "keyhole", "threadInsert", "magnetPocket"] },
+  { id: "holes", shapes: ["counterbore", "countersink", "teardrop", "port", "keyhole", "threadInsert", "magnetPocket", "drillJig"] },
   { id: "connections", shapes: ["thread", "washer", "finishingWasher", "turningKnob", "hinge", "foldingHandle", "dovetail", "pipeClamp"] },
   { id: "enclosure", shapes: ["screwBoss", "snapFit", "latch", "rib", "panelScale"] },
   { id: "mechanics", shapes: ["spring", "gear", "wormGearSet", "hirth", "pulley", "ropePulley", "knurl", "bearing"] },
@@ -246,7 +246,7 @@ export const SHAPE_LABEL_KEYS: Record<string, MessageKey> = {
 
 /**
  * Library tiles whose label in the shape library differs from the object's own name:
- * thread and patties list extra search hints across lines, and threadInsert / magnetPocket
+ * thread and patties list extra search hints across lines, and threadInsert / magnetPocket / drillJig
  * are tools shown in the library under their tool titles.
  */
 export const SHAPE_MENU_LABEL_KEYS: Record<string, MessageKey> = {
@@ -254,6 +254,7 @@ export const SHAPE_MENU_LABEL_KEYS: Record<string, MessageKey> = {
   patties: "shape.pattiesMenu",
   threadInsert: "threadInsert.title",
   magnetPocket: "magnetPocket.title",
+  drillJig: "drillJig.title",
 };
 
 /** Library entries whose icon file path differs from `assets/editor/shape-icons-gray/<id>.png`. */

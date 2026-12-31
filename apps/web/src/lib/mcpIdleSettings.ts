@@ -1,3 +1,4 @@
+import { shelfConnectorPlan } from "@/lib/shelfConnector";
 import { skadisDividerPlan } from "@/lib/skadisGeometry";
 import type { WorkplaneShape } from "@/types/layerling";
 
@@ -25,10 +26,28 @@ export function idleSettingNote(action: string, params: Record<string, unknown>,
     const idle = ["insertKnob", "insertKnobSize", "insertPlay"].filter((name) => given(params[name]));
     if (idle.length) return `${idle.join(", ")} had no effect: a loose insert is made only with dividerInsert: true.`;
   }
+  if (action === "jigsaw_puzzle" && params.tray !== true && given(params.trayLines)) {
+    return "trayLines had no effect: it draws the cuts into the tray's floor, which is only made with tray: true.";
+  }
   if ((action === "create_shape" || action === "update_object") && params.skadisDividerInsert === true) {
     const shape = shapes.find((candidate) => candidate.id === object?.id);
     if (shape?.kind === "skadis" && !skadisDividerPlan(shape)) {
       return "skadisDividerInsert had no effect: the insert is made of the dividers of a Nordic Box (skadisPart bin with skadisDividersX or skadisDividersZ), and this one has none, or no room for them.";
+    }
+  }
+  if (action === "create_shape" || action === "update_object") {
+    const shape = shapes.find((candidate) => candidate.id === object?.id);
+    if (shape?.kind === "shelfConnector" && params.shelfConnectorCountersinkInside === true) {
+      const plan = shelfConnectorPlan(shape);
+      if (!((plan.type !== "corner3d" && plan.baseScrewsEnabled) || plan.sideScrewsEnabled)) {
+        return "shelfConnectorCountersinkInside had no effect: it needs screw holes (shelfConnectorBaseScrews or shelfConnectorSideScrews).";
+      }
+    }
+    if (shape && (shape.kind === "gear" || shape.kind === "hirth" || shape.kind === "pulley" || shape.kind === "turningKnob")) {
+      const form = shape.boreForm ?? "round";
+      if (given(params.boreKeyWidth) && form !== "keyway") return "boreKeyWidth had no effect: it only applies when boreForm is keyway.";
+      if (given(params.boreTeeth) && form !== "spline") return "boreTeeth had no effect: it only applies when boreForm is spline.";
+      if (given(params.boreFlat) && form === "round") return "boreFlat had no effect: it needs boreForm d, doubleD, spline or keyway.";
     }
   }
   return null;

@@ -396,15 +396,21 @@ So the other half slides in: as a hole, a {{ui:shape.dovetail}} grows by its {{u
 
 More: [Dovetail](chapter:threads-and-mechanics#dovetail)
 
+### How do I turn the dovetails when I split a part?
+
+In the dovetail settings, not with the plane: with {{ui:split.connectors.dovetail}} chosen, switch off {{ui:split.dovetailAutoTurn}} and set {{ui:split.dovetailTurn}}. 0 runs the tongues lengthwise, 90 across, and an angle between turns them that far. {{ui:split.connectorCount}} says how many tongues stand side by side. Turning the whole design does not help, because the automatic direction follows the cut face.
+
+More: [Splitting](chapter:solids-and-holes#splitting)
+
 ### Why does my thread stay the same size when I make a group larger?
 
-A thread in a plate or without a round wall around it keeps its size so the screw still fits. A thread on the wall of a round body, such as a jar or a lid, grows with it in diameter when you resize the group equally in both directions across its axis. Its pitch stays the same. Resize both halves (jar and lid) alike so they still fit together. To set the diameter yourself, open the group or ungroup it, select the thread and type the diameter.
+A thread in a plate or without a round wall around it keeps its size so the screw still fits. A thread on the wall of a round body, such as a jar or a lid, grows with it in diameter when you resize the group equally in both directions across its axis. Its pitch stays the same. Resize both halves (jar and lid) alike so they still fit together. To set the diameter yourself, open the group or ungroup it, select the thread and type the diameter. A threaded hole cut straight into a thin round ring, without a bore of its own, grows with the ring too.
 
 More: [Resizing a group: keeping holes and small parts](chapter:solids-and-holes#resizing-a-group-keeping-holes-and-small-parts)
 
 ### Why does my threaded hole measure smaller than the size I typed?
 
-The width shown on a threaded hole in the view includes the chamfer at its mouth, which is wider than the thread itself. If you type 97.5 mm there, a thread with a pitch of 2 mm comes out at about 95.3 mm, and the pitch changes a little too. Type the size into {{ui:prop.diameter}} in the properties panel instead, for the hole and for the matching bolt, and give both the same {{ui:prop.pitch}}. The {{ui:prop.clearance}} is then added to the hole and makes it wider, never smaller. Measured across the tips of the thread, every threaded hole is narrower than its diameter.
+The width shown on a threaded hole in the view includes the chamfer at its mouth, which is wider than the thread itself. If you type 97.5 mm there, a thread with a pitch of 2 mm comes out at about 95.3 mm, and the pitch changes a little too. Type the size into {{ui:prop.diameter}} in the properties panel instead, for the hole and for the matching bolt, and give both the same {{ui:prop.pitch}}. The {{ui:prop.clearance}} is then added to the hole and makes it wider, never smaller. Measured across the tips of the thread, every threaded hole is narrower than its diameter. If the hole is narrower at one end than at the other, the thread is tapered, often left over from an NPT pipe size whose measures were changed later. Click {{ui:inspector.threadMakeStraight}} in the properties, for the hole and for the bolt. The {{ui:prop.clearance}} only counts for a {{ui:thread.bore}}: a {{ui:thread.rod}} set as a hole has no play.
 
 More: [Threads for 3D printing](chapter:threads-and-mechanics#threads-for-3d-printing)
 
@@ -594,6 +600,12 @@ Draw each cross-section as a sketch of its own, or import it as an SVG, with one
 
 More: [{{ui:editor.tool.loftSketches}}](chapter:solids-and-holes#intersection)
 
+### How do I turn a picture into a jigsaw puzzle?
+
+Lay the picture over a flat plate as a reference image and click {{ui:referenceImage.paint}} on its card. Then select the plate and click {{ui:editor.tool.jigsaw}}. The colours stay on the pieces; for several colours, export as 3MF.
+
+More: [{{ui:editor.tool.jigsaw}}](chapter:solids-and-holes#jigsaw-puzzle)
+
 ### Can I print the shape library?
 
 Yes. The section [All shapes at a glance](chapter:shapes#all-shapes-at-a-glance) lists every shape of the library in its sections with its picture and name. The button above it prints the sheet on its own or saves it as a PDF, with a line under each shape for notes of your own.
@@ -644,7 +656,7 @@ More: [Splitting](chapter:solids-and-holes#splitting)
 
 ### My parts do not fit into each other. How much clearance do they need?
 
-Usually 0.2 to 0.4 mm, depending on the printer. The fit test measures it: print the small plate with seven holes, find the tightest hole the pin still turns in, and enter that value as your printer's play. New lids, dovetails and threads then start from it.
+Usually 0.2 to 0.4 mm, depending on the printer. The fit test measures it: print the small plate with seven holes, find the tightest hole the pin still turns in, and enter that value as your printer's play. New lids, dovetails and threads then start from it. If the parts already sit in each other in your design, pick the pair in the list of {{ui:editor.tool.clearance}} and click {{ui:fitPiece.make}}: only the place that has to fit comes out as two small pieces, to print first.
 
 More: [Your printer's play: the fit test](chapter:printing#your-printer-s-play-the-fit-test)
 

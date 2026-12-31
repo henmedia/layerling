@@ -52,18 +52,20 @@ Anda juga boleh **menjalankannya sendiri**: pasang sebagai aplikasi (ia kemudian
   - **Penyimpanan:** bekas dan plat tapak Gridfinity, cangkuk, kotak dan cawan untuk papan pasak berlubang slot, openGrid, French cleat, sisipan alat yang dibuat daripada foto.
   - **Sarung dan elektronik:** Raspberry Pi dan papan lain, bukaan untuk soket USB, HDMI dan rangkaian, kipas, motor pelangkah, bos skru, snap-fit, penutup, corak lubang.
   - **Mekanik:** ulir, skru dan nat, gear, takal, galas, spring, engsel, rantai tenaga, rasuk dan profil berslot.
-  - **Permainan dan kraf:** blok binaan yang serasi dengan yang anda sudah ada, lengkap dengan figura, landasan guli, figura flexi, pemotong biskut dan acuan.
+  - **Permainan dan kraf:** blok binaan yang serasi dengan yang anda sudah ada, lengkap dengan figura, landasan guli, figura flexi, puzzle, pemotong biskut dan acuan.
   - **Pembinaan model:** pintu, tingkap, bumbung, tangga dan dinding bata.
   - **Hiasan dan papan tanda:** pasu, terendak lampu, bingkai gambar, batu permata, tekstur permukaan, tag nama, kod QR, Braille.
 - **Mulakan dengan bentuk ringkas** – seret bentuk ke atas plat, jadikan lubang, kumpulkan, jajarkan, lekapkan pada bahagian lain, Alt-seret untuk salinan. Taipkan saiz dan kedudukan yang tepat apabila perlu, letakkan platform kerja pada mana-mana muka, letakkan bentuk pada muka yang condong. Kemaskan senarai objek yang panjang dengan folder.
 - **Kemaskan tepi** – buat chamfer atau fillet pada mana-mana tepi, bulatkan secara cekung atau dengan dua saiz berbeza, pasang kumai di sepanjangnya, dan ubah atau buang kemudian. Geometri kekal tepat.
 - **Lukis dan bentuk** – lakaran dengan panjang dan sudut yang tepat, diekstrusi, diputar, disapu atau di-loft menjadi badan; foto yang dijejak menjadi garisan. Ronggakkan badan kepada dinding yang sekata, pisahkan atau regangkan pada satah, ofset, penebuk, hull, adun, penyesuai, persilangan.
-- **Bahagian yang muat bersama** – ulir (metrik, UNC/UNF/UNEF/8-UN, G dan NPT), skru, nat dan lubang berulir, lubang untuk sisipan haba dan magnet, penutup yang melekap, mengunci atau kedap dengan gasket, engsel dan rantai kabel cetak-terus-siap, gear (termasuk pemacu cacing dan roda cacing berleher), takal GT2/HTD/T5/AT5, alur V dan tali (dengan cincin tujah atau tempat galas bebola jika mahu), serta pemeriksaan kelegaan sebelum anda mencetak.
+- **Bahagian yang muat bersama** – ulir (metrik, UNC/UNF/UNEF/8-UN, G dan NPT), skru, nat dan lubang berulir, lubang untuk sisipan haba dan magnet, penutup yang melekap, mengunci atau kedap dengan gasket, engsel dan rantai kabel cetak-terus-siap, gear (termasuk pemacu cacing dan roda cacing berleher), takal GT2/HTD/T5/AT5, alur V dan tali (dengan cincin tujah atau tempat galas bebola jika mahu), serta pemeriksaan kelegaan sebelum anda mencetak, dengan kepingan uji kecil untuk dicetak dahulu.
 - **Cetak dengan baik** – lebih daripada 230 plat pencetak, beberapa plat bagi setiap reka bentuk, overhang ditandakan, pemeriksaan cetakan yang mengesan dinding nipis dan bahagian terapung, rusuk sokongan, dan pewarnaan untuk cetakan pelbagai warna.
-- **Fail masuk, fail keluar** – import STL, OBJ, 3MF, STEP, SVG dan DXF, serta tukar jaringan yang dimuat turun menjadi badan yang tepat. Eksport STL, 3MF dan OBJ berserta warna, STEP, SVG, DXF, dan lukisan 1:1 sebagai PDF. Simpan satu pusingan model anda sebagai video atau GIF bergerak untuk ditunjukkan kepada orang lain.
+- **Fail masuk, fail keluar** – import STL, OBJ, 3MF, STEP, SVG dan DXF, serta tukar jaringan yang dimuat turun menjadi badan yang tepat. Eksport STL, 3MF dan OBJ berserta warna, STEP, SVG, DXF, dan lukisan 1:1 sebagai PDF. Simpan satu pusingan model anda sebagai video atau GIF bergerak untuk ditunjukkan kepada orang lain, dengan bahagiannya dipisahkan jika mahu.
 - **Cara kerja anda sendiri** – 28 bahasa, milimeter atau inci, butang tetikus seperti penghiris atau program CAD anda, tetikus 3D, tablet dan pen, carian arahan (Ctrl+K), kekunci dan reben anda sendiri, serta mod ringkas untuk kelas.
 
 **[Segala yang boleh dilakukan oleh layerling](https://layerling.com/guide/ms/features.html)** – senarai lengkap, dengan setiap pilihan, dalam panduan pengguna.
+
+**[Semua bentuk dan tetapannya (PDF)](https://layerling.com/downloads/layerling-shapes-ms.pdf)** – setiap bentuk dalam pustaka dengan setiap tetapan, julatnya dan fungsinya.
 
 > **AI boleh membina bersama anda.** layerling disertakan dengan pelayan MCP: Claude, Codex, Antigravity dan klien AI lain melihat editor
 > anda yang terbuka dan membina di dalamnya sementara anda memerhati – menambah bentuk, mengubah ukuran, membulatkan tepi, membaca semula adegan. Ia berjalan pada salinan

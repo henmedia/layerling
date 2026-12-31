@@ -567,6 +567,7 @@ const SMOOTH_VOLUME_SHARE = 1e-3;
  * the start of a round section slide along it.
  */
 function smoothSolid(cad: OcctKernel, outlines: LoftCubic[][], heights: number[], own: OwnShape): ShapeHandle {
+  if (heights.some((y, index) => index > 0 && !(y > heights[index - 1]))) throw new Error(SKETCH_LOFT_FAILED);
   const matched = matchedLoftOutlines(outlines);
   const last = heights.length - 1;
   const flatEnd = (section: number) => own(cad.makeFace(own(cad.makeWire(matched[section].map((cubic) => own(cad.makeBezierEdge(cubic.map((point) => withHeight(point, heights[section])))))))));
@@ -581,6 +582,7 @@ function smoothSolid(cad: OcctKernel, outlines: LoftCubic[][], heights: number[]
   }));
   const wallPoles = matched[0].map((_, piece) => smoothLoftWall(matched, piece, heights));
   const expected = smoothLoftVolume(smoothLoftLoops(matched, heights), heights);
+  if (!Number.isFinite(expected) || expected <= 1e-9) throw new Error(SKETCH_LOFT_FAILED);
   // One wall from the lowest sketch to the highest first. With one gap a thousand times narrower than the next the kernel
   // measures such a wall wrongly, though it is the right one: then a wall from each sketch to the next, the same surface in pieces.
   for (const walls of [
@@ -593,13 +595,17 @@ function smoothSolid(cad: OcctKernel, outlines: LoftCubic[][], heights: number[]
       withHeight(matched[index + 1][piece][point], heights[index + 1]),
     ]), [0, 1]))),
   ]) {
-    const sewn = own(cad.sew([flatEnd(0), flatEnd(last), ...walls()], 1e-4));
-    const shells = cad.isShell(sewn) ? [sewn] : cad.getSubShapes(sewn, "shell").map(own);
-    if (shells.length !== 1) continue;
-    // Sewn, the shell may face inwards; made a solid the other way, it faces out.
-    for (const shell of [shells[0], own(cad.reverseShape(shells[0]))]) {
-      const solid = singleValidSolid(cad, own(cad.makeSolid(shell)), own);
-      if (solid && Math.abs(cad.getVolume(solid) - expected) <= SMOOTH_VOLUME_SHARE * expected) return solid;
+    try {
+      const sewn = own(cad.sew([flatEnd(0), flatEnd(last), ...walls()], 1e-4));
+      const shells = cad.isShell(sewn) ? [sewn] : cad.getSubShapes(sewn, "shell").map(own);
+      if (shells.length !== 1) continue;
+      // Sewn, the shell may face inwards; made a solid the other way, it faces out.
+      for (const shell of [shells[0], own(cad.reverseShape(shells[0]))]) {
+        const solid = singleValidSolid(cad, own(cad.makeSolid(shell)), own);
+        if (solid && Math.abs(cad.getVolume(solid) - expected) <= SMOOTH_VOLUME_SHARE * expected) return solid;
+      }
+    } catch (error) {
+      if (isKernelMemoryFault(error)) throw error;
     }
   }
   throw new Error(SKETCH_LOFT_FAILED);

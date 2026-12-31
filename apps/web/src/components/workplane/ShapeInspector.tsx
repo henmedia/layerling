@@ -418,6 +418,7 @@ import { lithophaneCrop } from "@/lib/lithophane/thickness";
 import { LITHOPHANE_STAND_FORMS, LITHOPHANE_STAND_LIGHTS, LITHOPHANE_STAND_LIMITS, lithophaneStandPlan, normalizeLithophaneStandSettings, type LithophaneStandNumberKey, type LithophaneStandSettings } from "@/lib/lithophane/stand";
 import { pictureFrameSettingsPatch, pictureFrameSwapPatch } from "@/lib/pictureFrameEdit";
 import { pictureFrameNaturalSize } from "@/lib/pictureFrameShape";
+import { MAX_TAPER_ANGLE, minTaperAngle, shownTaperAngle, taperAngleOf, taperTopForAngle } from "@/lib/taperAngle";
 import { MAX_WEDGE_ANGLE, MIN_WEDGE_ANGLE, wedgeAngle, wedgeHeightForAngle } from "@/lib/wedgeAngle";
 import { MAX_PORT_CLEARANCE, maxPortCorner, normalizePortClearance, normalizePortCorner, PORT_PRESET_ORDER, PORT_PRESETS, portPresetFor, portPresetSize, type PortPreset } from "@/lib/portGeometry";
 import {
@@ -1489,7 +1490,7 @@ function formatPropertyNumber(value: number, accuracy: MeasurementAccuracy, step
 }
 
 const RELATIVE_SIZE_PROPERTY_IDS = new Set(["width", "height", "length", "diameter", "starOuterSize", "eggWidth", "eggHeight"]);
-const ROTATION_PROPERTY_IDS = new Set(["rotateX", "rotateY", "rotateZ", "sectorAngle", "arrowAngle", "torusAngle", "torusRingAngle", "cylinderAngle", "pulleyGrooveAngle", "boreRotation", "frenchCleatAngle", "pipeFittingAngle", "panelScaleAngle", "lithophane.angle", "lithophaneStand.lean", "vaseShade.around", "vasePot.drainStartAngle", "vaseFloor.drainStartAngle", "vaseFloor.rubberFootStartAngle", "panelScaleRotation"]);
+const ROTATION_PROPERTY_IDS = new Set(["rotateX", "rotateY", "rotateZ", "sectorAngle", "arrowAngle", "torusAngle", "torusRingAngle", "cylinderAngle", "pulleyGrooveAngle", "boreRotation", "frenchCleatAngle", "pipeFittingAngle", "panelScaleAngle", "panelScaleRotation", "lithophane.angle", "lithophaneStand.lean", "vaseShade.around", "vasePot.drainStartAngle", "vaseFloor.drainStartAngle", "vaseFloor.rubberFootStartAngle", "taperAngleWidth", "taperAngleDepth"]);
 /** How long after the last turn of the wheel a field is kept under the pointer. */
 const WHEEL_ANCHOR_MS = 600;
 
@@ -12805,6 +12806,10 @@ export function ShapeInspector({
   // Nor is a reference image, a box by its kind alone, tapered, twisted, sloped or narrowed.
   const showTaperCards = !shapeIgnoresTaper && !shape.layeredText && !shape.imagePlate;
   const threadRoleProperty = isThread ? findSelectProperty(properties, "threadRole") : null;
+  // Tapered at a size of its own: usually left over from an NPT size whose measures were changed since (#3213).
+  const threadTaperProperty = isThread && findSelectProperty(properties, "threadSize")?.value === "custom"
+    ? properties.find((property) => property.id === "threadTaper")
+    : undefined;
   const threadHeadProperty = isThread ? findSelectProperty(properties, "threadHead") : null;
   const threadNutShapeProperty = isThread ? findSelectProperty(properties, "threadNutShape") : null;
   const threadDriveProperty = isThread ? findSelectProperty(properties, "threadDrive") : null;
@@ -12863,6 +12868,27 @@ export function ShapeInspector({
   const taperKeepsProportions = shape.taperKeepProportions === true;
   const taperPartner = (changed: number, before: number, partner: number) =>
     taperKeepsProportions ? Math.min(taperDimensionMax, Math.max(MIN_SHAPE_SIZE, partner * (changed / Math.max(MIN_SHAPE_SIZE, before)))) : partner;
+  // The sides at an angle (Discussion #3292): the bottom stays, the top follows. With the proportions kept, the other two sides lean along.
+  const taperAngleProperty = (axis: "width" | "depth"): ShapePropertyConfig => {
+    const [top, bottom, otherTop, otherBottom] = axis === "width"
+      ? [taper.topWidth, taper.bottomWidth, taper.topDepth, taper.bottomDepth]
+      : [taper.topDepth, taper.bottomDepth, taper.topWidth, taper.bottomWidth];
+    return {
+      id: axis === "width" ? "taperAngleWidth" : "taperAngleDepth",
+      label: t(axis === "width" ? "prop.taperAngleWidth" : "prop.taperAngleDepth"),
+      value: shownTaperAngle(shape, axis),
+      min: minTaperAngle(shape, axis),
+      max: Math.max(0, Math.min(MAX_TAPER_ANGLE, Math.floor(taperAngleOf(taperDimensionMax, bottom, shape.height) * 100) / 100)),
+      step: 0.5,
+      onChange: (angle) => {
+        const other = taperKeepsProportions
+          ? taperAngleOf(taperPartner(taperTopForAngle(bottom, shape.height, angle), top, otherTop), otherBottom, shape.height)
+          : undefined;
+        const [width, depth] = axis === "width" ? [angle, other] : [other, angle];
+        onUpdate({ ...(width === undefined ? {} : { taperAngleWidth: width }), ...(depth === undefined ? {} : { taperAngleDepth: depth }) });
+      },
+    };
+  };
   const taperProperties: ShapePropertyConfig[] = shapeIgnoresTaper ? [] : [
     {
       id: "topLength",
@@ -12896,6 +12922,8 @@ export function ShapeInspector({
       max: taperDimensionMax,
       onChange: (taperBottomWidth) => onUpdate({ taperBottomWidth, taperBottomDepth: taperPartner(taperBottomWidth, taper.bottomWidth, taper.bottomDepth), taperBottomScale: undefined }),
     },
+    taperAngleProperty("width"),
+    taperAngleProperty("depth"),
     {
       type: "toggle",
       id: "taperKeepProportions",
@@ -13881,6 +13909,15 @@ export function ShapeInspector({
                 <button className="inspector-action-button" type="button" disabled={frozen} onClick={() => threadRoleProperty.onChange("bore")}>
                   <RefreshCw size={17} strokeWidth={2.5} />
                   <span>{t("inspector.threadMakeTappedHole")}</span>
+                </button>
+              </>
+            ) : null}
+            {threadTaperProperty?.type === "toggle" && threadTaperProperty.value ? (
+              <>
+                <p className="cylinder-wrap-hint">{t("inspector.threadTaperedHint")}</p>
+                <button className="inspector-action-button" type="button" disabled={frozen} onClick={() => threadTaperProperty.onChange(false)}>
+                  <RefreshCw size={17} strokeWidth={2.5} />
+                  <span>{t("inspector.threadMakeStraight")}</span>
                 </button>
               </>
             ) : null}
@@ -19244,6 +19281,8 @@ function shapePropertyDefaults(kind: WorkplaneShape["kind"], workspace: Workplan
       ["topWidth", taperSize.topWidth],
       ["bottomLength", taperSize.bottomDepth],
       ["bottomWidth", taperSize.bottomWidth],
+      ["taperAngleWidth", shownTaperAngle(fresh, "width")],
+      ["taperAngleDepth", shownTaperAngle(fresh, "depth")],
     ]);
     const twist = new Map<string, number | string | boolean>([["extrudeTwist", 0], ["extrudeTopOffsetX", 0], ["extrudeTopOffsetZ", 0]]);
     // A Gridfinity bin's compartments card (#554): the counts, the dividers' thickness and a height saved as the default (#1560), not the labels of one bin.

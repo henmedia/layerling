@@ -23,6 +23,7 @@ import { tubeInnerDiameter } from "@/lib/tubeDiameters";
 import { washerSizeFor } from "@/lib/washerSizes";
 import { customFontList } from "@/lib/textFonts";
 import { isCustomFontId } from "@/lib/customFonts";
+import { heldTaperAngle } from "@/lib/taperAngle";
 import { shapeDepth, shapeWidth } from "@/lib/workplaneShapes";
 import { offersGroupResize } from "@/lib/groupScale";
 import { drawnBlendRadius } from "@/lib/blendLimits";
@@ -124,7 +125,8 @@ const MCP_FOLLOWING_SIDE_KINDS = new Set<ShapeKind>(["cylinder", "ellipse", "con
 function mcpShapeSettings(shape: WorkplaneShape): Record<string, string | number | boolean> | undefined {
   const settings: Record<string, string | number | boolean> = {};
   MCP_SHAPE_SETTING_KEYS.forEach((key) => {
-    const value = shape[key];
+    // A typed angle counts only while the body still has it (taperAngle.ts).
+    const value = key === "taperAngleWidth" ? heldTaperAngle(shape, "width") : key === "taperAngleDepth" ? heldTaperAngle(shape, "depth") : shape[key];
     if (typeof value === "string" || typeof value === "number" || typeof value === "boolean") {
       settings[key] = value;
     } else if (key === "gridfinityOutline" && Array.isArray(value)) {
