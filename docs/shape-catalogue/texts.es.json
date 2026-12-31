@@ -155,6 +155,10 @@
   "about": "Una herramienta que abre en el cuerpo seleccionado un alojamiento para un imán. No se coloca como una forma.",
   "example": "Una cubierta magnética sin tornillos."
  },
+ "drillJig": {
+  "about": "Una herramienta que hace una placa con orificios de guía a partir de los puntos u orificios del cuerpo seleccionado. No se coloca como una forma.",
+  "example": "Taladrar en una tabla los orificios para un soporte impreso."
+ },
  "thread": {
   "about": "Una varilla roscada, un tornillo, una tuerca o un agujero roscado.",
   "example": "Un pomo M8 y el agujero roscado correspondiente."

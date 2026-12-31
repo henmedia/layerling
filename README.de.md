@@ -52,18 +52,20 @@ Du kannst es auch **selbst betreiben**: als App installieren (dann startet es oh
   - **Ordnung:** Gridfinity-Boxen und -Grundplatten, Haken, Boxen und Becher für Lochwände mit Langlöchern, openGrid, French Cleat, Werkzeugeinsätze nach einem Foto.
   - **Gehäuse und Elektronik:** Raspberry-Pi- und andere Platinen, Öffnungen für USB-, HDMI- und Netzwerkbuchsen, Lüfter, Schrittmotoren, Schraubdome, Schnapphaken, Deckel, Lochmuster.
   - **Mechanik:** Gewinde, Schrauben und Muttern, Zahnräder, Riemenscheiben, Lager, Federn, Scharniere, Energieketten, Träger und Nutprofile.
-  - **Spielen und Basteln:** Bausteine, passend zu denen, die du schon hast, mit Figuren, dazu Murmelbahnen, Flexi-Figuren, Ausstechformen und Gussformen.
+  - **Spielen und Basteln:** Bausteine, passend zu denen, die du schon hast, mit Figuren, dazu Murmelbahnen, Flexi-Figuren, Puzzles, Ausstechformen und Gussformen.
   - **Modellbau:** Türen, Fenster, Dächer, Treppen und Ziegelmauern.
   - **Deko und Schilder:** Vasen, Lampenschirme, Bilderrahmen, Edelsteine, Oberflächentexturen, Namensschilder, QR-Codes, Blindenschrift.
 - **Mit einfachen Formen anfangen** – Formen auf die Platte ziehen, zu Löchern machen, gruppieren, ausrichten, an anderen Teilen einrasten, mit Alt-Ziehen kopieren. Genaue Maße und Positionen eintippen, wenn du sie brauchst, die Arbeitsebene auf jede Fläche legen, Formen auf schräge Flächen setzen. Ordner halten eine lange Objektliste übersichtlich.
 - **Kanten fertig machen** – jede Kante fasen oder verrunden, auch nach innen gewölbt oder mit zwei verschiedenen Maßen, eine Zierleiste daran entlangführen und später ändern oder wieder entfernen. Die Geometrie bleibt exakt.
 - **Zeichnen und formen** – Skizzen mit genauen Längen und Winkeln, extrudiert, gedreht, entlang eines Pfads gezogen oder zu einem Übergang verbunden; ein Foto in Linien nachgezeichnet. Einen Körper auf gleichmäßige Wand aushöhlen, an einer Ebene teilen oder strecken, versetzen, stanzen, umhüllen, verschmelzen, mit einem Adapter verbinden, schneiden.
-- **Teile, die zusammenpassen** – Gewinde (metrisch, UNC/UNF/UNEF/8-UN, G und NPT), Schrauben, Muttern und Gewindebohrungen, Löcher für Einschmelzmuttern und Magnete, Deckel mit Schnappverschluss, Riegel oder Dichtung, druckfertige Scharniere und Energieketten, Zahnräder (einschließlich Schnecke und gekehltem Schneckenrad), GT2/HTD/T5/AT5-, Keil- und Seilrollen (mit wahlweisem Anlaufring oder Kugellagersitz), und eine Spielprüfung vor dem Druck.
+- **Teile, die zusammenpassen** – Gewinde (metrisch, UNC/UNF/UNEF/8-UN, G und NPT), Schrauben, Muttern und Gewindebohrungen, Löcher für Einschmelzmuttern und Magnete, Deckel mit Schnappverschluss, Riegel oder Dichtung, druckfertige Scharniere und Energieketten, Zahnräder (einschließlich Schnecke und gekehltem Schneckenrad), GT2/HTD/T5/AT5-, Keil- und Seilrollen (mit wahlweisem Anlaufring oder Kugellagersitz), und eine Spielprüfung vor dem Druck, dazu eine kleine Passprobe zum Vorabdrucken.
 - **Gut drucken** – über 230 Druckerplatten, mehrere Platten pro Entwurf, markierte Überhänge, eine Druckprüfung, die dünne Wände und schwebende Teile findet, Stützrippen, und Bemalen für den Mehrfarbdruck.
-- **Dateien rein, Dateien raus** – STL, OBJ, 3MF, STEP, SVG und DXF importieren und ein heruntergeladenes Netz zu einem exakten Körper machen. STL, 3MF und OBJ mit Farben, STEP, SVG, DXF und eine Zeichnung 1:1 als PDF exportieren. Eine Umdrehung deines Modells als Video oder bewegtes GIF speichern, zum Herumzeigen.
+- **Dateien rein, Dateien raus** – STL, OBJ, 3MF, STEP, SVG und DXF importieren und ein heruntergeladenes Netz zu einem exakten Körper machen. STL, 3MF und OBJ mit Farben, STEP, SVG, DXF und eine Zeichnung 1:1 als PDF exportieren. Eine Umdrehung deines Modells als Video oder bewegtes GIF speichern, zum Herumzeigen, auf Wunsch mit auseinandergezogenen Teilen.
 - **Deine Arbeitsweise** – 28 Sprachen, Millimeter oder Zoll, Maustasten wie im Slicer oder CAD-Programm, 3D-Maus, Tablet und Stift, Befehlssuche (Strg+K), eigene Tasten und ein eigenes Menüband, und ein einfacher Modus für Schulklassen.
 
 **[Alles, was layerling kann](https://layerling.com/guide/de/features.html)** – die vollständige Liste, mit jeder Möglichkeit, in der Anleitung.
+
+**[Alle Formen und ihre Einstellungen (PDF)](https://layerling.com/downloads/layerling-shapes-de.pdf)** – jede Form der Bibliothek mit jeder Einstellung, ihrem Bereich und was sie bewirkt.
 
 > **Eine KI kann mitbauen.** layerling bringt einen MCP-Server mit: Claude, Codex, Antigravity und andere KI-Programme sehen deinen
 > offenen Editor und bauen darin, während du zuschaust – Formen anlegen, Maße ändern, Kanten verrunden, die Szene zurücklesen. Das

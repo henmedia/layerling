@@ -600,6 +600,12 @@ Nakreslete každý příčný řez jako samostatný náčrt nebo ho importujte j
 
 Více: [{{ui:editor.tool.loftSketches}}](chapter:solids-and-holes#prunik)
 
+### Jak udělám z obrázku puzzle?
+
+Položte obrázek jako referenční obrázek přes plochou desku a na jeho kartě klikněte na {{ui:referenceImage.paint}}. Pak vyberte desku a klikněte na {{ui:editor.tool.jigsaw}}. Barvy na dílcích zůstanou; pro více barev exportujte jako 3MF.
+
+Více: [{{ui:editor.tool.jigsaw}}](chapter:solids-and-holes#puzzle)
+
 ### Mohu si knihovnu tvarů vytisknout?
 
 Ano. Oddíl [Všechny tvary na jeden pohled](chapter:shapes#vsechny-tvary-na-jeden-pohled) uvádí všechny tvary z knihovny v jejich oddílech s obrázkem a názvem. Tlačítko nad ním přehled vytiskne samostatně nebo uloží jako PDF, s linkou pod každým tvarem pro vlastní poznámky.
@@ -650,7 +656,7 @@ Více: [Rozdělení](chapter:solids-and-holes#rozdeleni)
 
 ### Moje díly do sebe nepasují. Jak velkou vůli potřebují?
 
-Obvykle 0,2 až 0,4 mm, podle tiskárny. Změří ji test vůle: vytiskněte malou destičku se sedmi otvory, najděte nejtěsnější otvor, ve kterém se kolík ještě otáčí, a tuto hodnotu zadejte jako vůli své tiskárny. Nová víčka, rybinové spoje a závity z ní pak vycházejí.
+Obvykle 0,2 až 0,4 mm, podle tiskárny. Změří ji test vůle: vytiskněte malou destičku se sedmi otvory, najděte nejtěsnější otvor, ve kterém se kolík ještě otáčí, a tuto hodnotu zadejte jako vůli své tiskárny. Nová víčka, rybinové spoje a závity z ní pak vycházejí. Pokud díly v návrhu už do sebe zapadají, klikněte na dvojici v seznamu {{ui:editor.tool.clearance}} a pak na {{ui:fitPiece.make}}: vznikne jen místo, které musí pasovat, jako dva malé kusy, které vytisknete nejdřív.
 
 Více: [Vůle vaší tiskárny: test vůle](chapter:printing#vule-vasi-tiskarny-test-vule)
 

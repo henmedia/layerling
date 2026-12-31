@@ -155,6 +155,10 @@
   "about": "Eszköz, amely a kijelölt testbe mágnesnek való fészket vág. Alakzatként nem helyezhető el.",
   "example": "Mágneses fedél csavarok nélkül."
  },
+ "drillJig": {
+  "about": "Eszköz, amely a kijelölt test pontjaiból vagy furataiból vezetőfuratos lemezt készít. Alakzatként nem helyezhető el.",
+  "example": "Egy nyomtatott tartó furatainak kifúrása egy deszkába."
+ },
  "thread": {
   "about": "Menetes szár, csavar, anya vagy menetes furat.",
   "example": "M8-as tekerőgomb és a hozzá illő menetes furat."

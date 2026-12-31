@@ -422,7 +422,7 @@ Mais informações: [As definições da forma](chapter:shapes#the-shape-s-settin
 
 ### O tamanho da minha peça muda quando rodo a roda do rato. Como evito isso?
 
-Depois de clicar num campo numérico, a roda do rato altera o número enquanto o ponteiro estiver sobre o campo, com [[Ctrl]] em passos pequenos. Clique num espaço vazio depois de escrever e o campo deixa de reagir. Para proteger o tamanho de forma permanente, selecione a peça e clique no escudo no topo das definições ({{ui:contextMenu.lockShape}}) ou prima [[Ctrl]]+[[Shift]]+[[L]]: a peça ainda pode ser movida, rodada e agrupada, mas mantém o tamanho. O mesmo clique ou atalho desbloqueia-a.
+Depois de clicar num campo numérico, a roda do rato altera o número enquanto o ponteiro estiver sobre o campo, com [[Ctrl]] em passos pequenos. Clica num espaço vazio depois de escrever e o campo deixa de reagir. Para proteger o tamanho de forma permanente, seleciona a peça e clica no escudo no topo das definições ({{ui:contextMenu.lockShape}}) ou prime [[Ctrl]]+[[Shift]]+[[L]]: a peça ainda pode ser movida, rodada e agrupada, mas mantém o tamanho. O mesmo clique ou atalho desbloqueia-a.
 
 Mais informações: [Selecionar](chapter:select-and-arrange#selecting)
 
@@ -600,6 +600,12 @@ Desenha cada secção transversal (caverna) como um esboço próprio ou importa-
 
 Mais informações: [{{ui:editor.tool.loftSketches}}](chapter:solids-and-holes#intersecao)
 
+### Como transformo uma imagem num puzzle?
+
+Põe a imagem como imagem de referência sobre uma placa plana e clica em {{ui:referenceImage.paint}} no cartão dela. Depois seleciona a placa e clica em {{ui:editor.tool.jigsaw}}. As cores ficam nas peças; para várias cores, exporta como 3MF.
+
+Mais informações: [{{ui:editor.tool.jigsaw}}](chapter:solids-and-holes#puzzle)
+
 ### Posso imprimir a biblioteca de formas?
 
 Sim. A secção [Todas as formas num relance](chapter:shapes#todas-as-formas-num-relance) apresenta todas as formas da biblioteca nas suas secções, com imagem e nome. O botão por cima imprime a folha sozinha ou guarda-a como PDF, com uma linha por baixo de cada forma para as suas próprias notas.
@@ -650,7 +656,7 @@ Mais informações: [Dividir](chapter:solids-and-holes#dividir)
 
 ### As minhas peças não encaixam umas nas outras. De quanta folga precisam?
 
-Normalmente 0,2 a 0,4 mm, conforme a impressora. O teste de encaixe mede-a: imprime a pequena placa com sete furos, encontra o furo mais apertado em que o pino ainda roda e introduz esse valor como folga da tua impressora. As novas tampas, os encaixes em cauda de andorinha e as roscas passam então a partir dele.
+Normalmente 0,2 a 0,4 mm, conforme a impressora. O teste de encaixe mede-a: imprime a pequena placa com sete furos, encontra o furo mais apertado em que o pino ainda roda e introduz esse valor como folga da tua impressora. As novas tampas, os encaixes em cauda de andorinha e as roscas passam então a partir dele. Se as peças já estão uma dentro da outra no teu projeto, escolhe o par na lista de {{ui:editor.tool.clearance}} e clica em {{ui:fitPiece.make}}: só sai o sítio que tem de encaixar, como duas peças pequenas para imprimires primeiro.
 
 Mais informações: [A folga da tua impressora: o teste de encaixe](chapter:printing#your-printer-s-play-the-fit-test)
 
@@ -693,7 +699,7 @@ Mais informações: [Uma tampa para um corpo aberto](chapter:edges-and-hollowing
 
 ### Porque é que o layerling diz que uma peça não cabe na impressora?
 
-A peça ultrapassa a borda da base de impressão ou é mais alta do que a impressora escolhida consegue construir. É apenas um aviso e pode ser fechado. Escolhe a tua impressora nas definições, ou corta uma peça demasiado grande com {{ui:editor.tool.split}}. Se não quiser o aviso, clique em {{ui:status.bedOverhangOff}} nele.
+A peça ultrapassa a borda da base de impressão ou é mais alta do que a impressora escolhida consegue construir. É apenas um aviso e pode ser fechado. Escolhe a tua impressora nas definições, ou corta uma peça demasiado grande com {{ui:editor.tool.split}}. Se não quiseres o aviso, clica em {{ui:status.bedOverhangOff}} nele.
 
 Mais informações: [Quando algo não cabe](chapter:printing#when-something-does-not-fit)
 

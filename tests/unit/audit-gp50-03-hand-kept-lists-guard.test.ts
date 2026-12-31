@@ -113,6 +113,8 @@ const GEOMETRY_SIGNATURE_EXCEPTIONS: Record<string, string> = {
   tClipSeatWall: "only used when tubeBoreHole cuts a wall in a group",
   towerScale: "scales the other tower* dimensions when edited, not read directly by mesh build",
   tubeBoreHole: "only cuts a bore when grouped with another body",
+  taperAngleWidth: "worked into taperTopWidth/taperBottomWidth when set (taperAngle.ts), not read during mesh build",
+  taperAngleDepth: "worked into taperTopDepth/taperBottomDepth when set (taperAngle.ts), not read during mesh build",
   // Read indirectly via dedicated helpers called inside shapeGeometrySignature:
   boxFrame: "read via shapeBoxFrame(shape)",
   boxFrameX: "read via shapeBoxFrame(shape)",
@@ -144,6 +146,8 @@ const TAPE_SIGNATURE_EXCEPTIONS: Record<string, string> = {
   tClipSeatWall: "only used when tubeBoreHole cuts a wall in a group",
   towerScale: "scales tower* dimensions when edited, not read directly",
   tubeBoreHole: "only cuts a bore when grouped with another body",
+  taperAngleWidth: "worked into taperTopWidth/taperBottomWidth when set (taperAngle.ts), not read during mesh build",
+  taperAngleDepth: "worked into taperTopDepth/taperBottomDepth when set (taperAngle.ts), not read during mesh build",
   // Read indirectly via dedicated helpers called inside tapeShapeTopologyText:
   drillPointAngle: "read via shapeDrillPointAngle(shape)",
   flareBottom: "read via shapeFlare(shape)",

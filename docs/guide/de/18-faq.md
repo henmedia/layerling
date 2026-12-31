@@ -600,6 +600,12 @@ Zeichne jeden Querschnitt (Spant) als eigene Skizze oder importiere ihn als SVG,
 
 Mehr dazu: [{{ui:editor.tool.loftSketches}}](chapter:solids-and-holes#schnittmenge)
 
+### Wie mache ich aus einem Bild ein Puzzle?
+
+Lege das Bild als Referenzbild über eine flache Platte und klicke auf seiner Karte auf {{ui:referenceImage.paint}}. Wähle dann die Platte aus und klicke auf {{ui:editor.tool.jigsaw}}. Die Farben bleiben auf den Teilen; für mehrere Farben exportierst du als 3MF.
+
+Mehr dazu: [{{ui:editor.tool.jigsaw}}](chapter:solids-and-holes#puzzle)
+
 ### Kann ich die Formenbibliothek ausdrucken?
 
 Ja. Im Abschnitt [Alle Formen auf einen Blick](chapter:shapes#alle-formen-auf-einen-blick) stehen alle Formen der Bibliothek in ihren Abschnitten mit Bild und Namen. Der Knopf darüber druckt die Übersicht für sich allein oder speichert sie als PDF, mit einer Linie unter jeder Form für eigene Notizen.
@@ -650,7 +656,7 @@ Mehr dazu: [Teilen](chapter:solids-and-holes#teilen)
 
 ### Meine Teile passen nicht ineinander. Wie viel Spiel brauchen sie?
 
-Meist 0,2 bis 0,4 mm, je nach Drucker. Die Passprobe misst es: Drucke die kleine Platte mit sieben Löchern, suche das engste Loch, in dem sich der Stift noch dreht, und trage diesen Wert als Spiel deines Druckers ein. Neue Deckel, Schwalbenschwänze und Gewinde gehen dann von ihm aus.
+Meist 0,2 bis 0,4 mm, je nach Drucker. Die Passprobe misst es: Drucke die kleine Platte mit sieben Löchern, suche das engste Loch, in dem sich der Stift noch dreht, und trage diesen Wert als Spiel deines Druckers ein. Neue Deckel, Schwalbenschwänze und Gewinde gehen dann von ihm aus. Stecken die Teile in deinem Entwurf schon ineinander, klicke das Paar in der Liste von {{ui:editor.tool.clearance}} an und dann auf {{ui:fitPiece.make}}: Nur die Stelle, die passen muss, kommt als zwei kleine Stücke heraus, die du zuerst druckst.
 
 Mehr dazu: [Spiel deines Druckers: die Passprobe](chapter:printing#spiel-deines-druckers-die-passprobe)
 

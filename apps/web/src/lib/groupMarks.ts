@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { quaternionForShape, rotationFromQuaternion } from "@/lib/editorBooleans";
+import { withTaperAnglesKept } from "@/lib/taperAngle";
 import { ungroupedParts } from "@/lib/ungroupAllLevels";
 import { canonicalizeShape, shapeDepth, shapeHasShapeDeform, shapeWidth } from "@/lib/workplaneShapes";
 import type { WorkplaneShape } from "@/types/layerling";
@@ -88,12 +89,12 @@ export function groupLinksOf(original: WorkplaneShape, partCount: number): Pick<
 }
 
 type GroupDeformKey =
-  | "taperTopScale" | "taperBottomScale" | "taperTopWidth" | "taperTopDepth" | "taperBottomWidth" | "taperBottomDepth"
+  | "taperTopScale" | "taperBottomScale" | "taperTopWidth" | "taperTopDepth" | "taperBottomWidth" | "taperBottomDepth" | "taperAngleWidth" | "taperAngleDepth"
   | "extrudeTwist" | "extrudeTopOffsetX" | "extrudeTopOffsetZ"
   | "slopeEnd" | "slopeSide" | "slopeCurve" | "slopeFrom" | "sideDrop" | "sideCurve" | "narrowEnd" | "narrowSide" | "narrowCurve" | "narrowStart" | "narrowBoth";
 
 const DEFORM_KEYS: readonly GroupDeformKey[] = [
-  "taperTopScale", "taperBottomScale", "taperTopWidth", "taperTopDepth", "taperBottomWidth", "taperBottomDepth",
+  "taperTopScale", "taperBottomScale", "taperTopWidth", "taperTopDepth", "taperBottomWidth", "taperBottomDepth", "taperAngleWidth", "taperAngleDepth",
   "extrudeTwist", "extrudeTopOffsetX", "extrudeTopOffsetZ",
   "slopeEnd", "slopeSide", "slopeCurve", "slopeFrom", "sideDrop", "sideCurve", "narrowEnd", "narrowSide", "narrowCurve", "narrowStart", "narrowBoth",
 ];
@@ -118,7 +119,7 @@ export function groupDeformOf(original: WorkplaneShape, rebuilt: WorkplaneShape)
   if (kept.slopeEnd !== undefined) kept.slopeEnd *= high;
   if (kept.sideDrop !== undefined) kept.sideDrop *= high;
   if (kept.narrowEnd !== undefined) kept.narrowEnd *= kept.narrowSide === "left" || kept.narrowSide === "right" ? deep : wide;
-  return kept;
+  return withTaperAnglesKept(kept, rebuilt, original);
 }
 
 /** Whether a deformed group is turned (and not mirrored), so rebuilding its parts in its unturned frame can keep its form. */

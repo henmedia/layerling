@@ -155,6 +155,10 @@
   "about": "Uno strumento che ricava nel corpo selezionato una sede per un magnete. Non si posiziona come una forma.",
   "example": "Una copertura magnetica senza viti."
  },
+ "drillJig": {
+  "about": "Uno strumento che crea una piastra con fori guida dai punti o dai fori del corpo selezionato. Non si posiziona come una forma.",
+  "example": "Fare in una tavola i fori per un supporto stampato."
+ },
  "thread": {
   "about": "Una barra filettata, una vite, un dado o un foro filettato.",
   "example": "Un pomello M8 e il foro filettato corrispondente."

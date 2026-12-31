@@ -155,6 +155,10 @@
   "about": "Een gereedschap dat in het geselecteerde lichaam een kamer voor een magneet snijdt. Het wordt niet als vorm geplaatst.",
   "example": "Een magnetische afdekking zonder schroeven."
  },
+ "drillJig": {
+  "about": "Een gereedschap dat van de plekken of gaten op het geselecteerde lichaam een plaat met geleidegaten maakt. Het wordt niet als vorm geplaatst.",
+  "example": "De gaten voor een geprinte beugel in een plank boren."
+ },
  "thread": {
   "about": "Een draadstang, schroef, moer of getapt gat.",
   "example": "Een M8-knop en het bijpassende getapte gat."

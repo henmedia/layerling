@@ -284,6 +284,9 @@ html[data-theme="dark"] .ribbon-buttons-tools .ribbon-buttons-star:not(.active) 
   position: fixed;
   z-index: 1000;
   display: grid;
+  /* Opened beside the window's edge, it is measured at its full width and then moved in, not squeezed. */
+  width: max-content;
+  max-width: calc(100vw - 16px);
   min-width: 200px;
   padding: 4px;
   color: #3b2410;
@@ -321,6 +324,13 @@ html[data-theme="dark"] .ribbon-buttons-tools .ribbon-buttons-star:not(.active) 
 .favorite-context-menu > button:focus-visible {
   background: #f4efe5;
   outline: none;
+}
+
+.favorite-context-menu-separator {
+  width: 100%;
+  margin: 4px 0;
+  border: 0;
+  border-top: 1px solid rgba(160, 138, 115, 0.4);
 }
 
 .favorite-context-menu > button:disabled {
@@ -401,7 +411,9 @@ html[data-simple-mode="on"] .favorites-section:not([data-collapsed]) {
   }
 }
 
-/* A long press on a button or a shape opens the favourites menu; the browser's own callout would cover it. */
+/* A long press on a button or a shape opens the favourites menu, on a group's name its own; the browser's own callout would cover it. */
+.secondary-toolbar .toolbar-section-label,
+.secondary-toolbar [data-collapse-trigger],
 .secondary-toolbar [data-favorite-id],
 .layerling-editor .shape-menu-item[data-favorite-id] {
   /* Pinned, the shape library stands in the view, outside the toolbar. */

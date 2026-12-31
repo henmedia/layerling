@@ -155,6 +155,10 @@
   "about": "Nástroj, který do vybraného tělesa vyřízne kapsu pro magnet. Neumisťuje se jako tvar.",
   "example": "Magnetický kryt bez šroubů."
  },
+ "drillJig": {
+  "about": "Nástroj, který z míst nebo otvorů na vybraném tělese udělá desku s vodicími otvory. Neumisťuje se jako tvar.",
+  "example": "Vyvrtání otvorů pro tištěný držák do prkna."
+ },
  "thread": {
   "about": "Závitová tyč, šroub, matice nebo otvor se závitem.",
   "example": "Knoflík M8 a k němu závitový otvor."

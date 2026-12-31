@@ -123,12 +123,21 @@ export function panelScaleSettings(fields: PanelScaleFields): PanelScaleSettings
 /** The most words a scale takes: as many major ticks as the steps allow. */
 const MAX_WORDS = PANEL_SCALE_LIMITS.panelScaleSteps.max;
 
+/** Direction and zero-width marks a copied Arabic/Hebrew label can carry; alone they draw no glyph. */
+const INVISIBLE_MARKS = /[\u061c\u200b-\u200f\u202a-\u202e\u2066-\u2069\ufeff]/g;
+
 /**
  * The words of a scale (drucktipps3d forum: AUX, CD, Radio on an input selector), one per major tick, or none for a
  * scale of numbers. An empty place between two commas is a tick without a word; one at the end is a comma being typed.
  */
 export function panelScaleWords(labels: string): string[] {
-  const words = labels.split(/[,;\u060C\u061B\u3001\uFF0C\uFF1B]/).slice(0, MAX_WORDS).map((word) => word.trim().replace(/\s+/g, " "));
+  const words = labels
+    .split(/[,;\u060C\u061B\u3001\uFF0C\uFF1B]/)
+    .slice(0, MAX_WORDS)
+    .map((word) => {
+      const cleaned = word.trim().replace(/\s+/g, " ");
+      return cleaned.replace(INVISIBLE_MARKS, "").trim() ? cleaned : "";
+    });
   while (words.length > 0 && !words[words.length - 1]) words.pop();
   return words;
 }
@@ -152,6 +161,9 @@ export function validatePanelScaleMcpParams(params: Record<string, unknown>, cur
     : currentType ?? PANEL_SCALE_DEFAULTS.panelScaleType;
   if (type === "linear" && params.panelScaleArc === true) {
     throw new Error("panelScaleArc is only available on dial panel scales");
+  }
+  if (type === "linear" && typeof params.panelScaleRotation === "number" && params.panelScaleRotation !== 0) {
+    throw new Error("panelScaleRotation is only available on dial panel scales");
   }
   // "left" and "right" are taken on a dial too: a straight scale reports them, and a dial draws its numbers outside then.
   for (const key of Object.keys(PANEL_SCALE_LIMITS) as PanelScaleNumberKey[]) {
@@ -464,20 +476,22 @@ export function panelScaleLayout(
         const val = s.panelScaleFrom + (s.panelScaleTo - s.panelScaleFrom) * t;
         const text = hasWords ? word : formatPanelScaleValue(val);
         const box = measureLabel(text, s.panelScaleTextSize);
-        const hw = box.width / 2;
-        const hh = box.height / 2;
-        const sinT = Math.sin(theta);
-        const cosT = Math.cos(theta);
-        // Separating-hyperplane radius guarantees every corner of the upright box clears rTickMax by >= labelGap.
-        const rCenter = rTickMax + labelGap + hw * Math.abs(sinT) + hh * Math.abs(cosT);
-        labelCandidates.push({
-          text,
-          value: val,
-          cx: rCenter * sinT,
-          cz: -rCenter * cosT,
-          width: box.width,
-          height: box.height,
-        });
+        if (box.width > 0 && box.height > 0) {
+          const hw = box.width / 2;
+          const hh = box.height / 2;
+          const sinT = Math.sin(theta);
+          const cosT = Math.cos(theta);
+          // Separating-hyperplane radius guarantees every corner of the upright box clears rTickMax by >= labelGap.
+          const rCenter = rTickMax + labelGap + hw * Math.abs(sinT) + hh * Math.abs(cosT);
+          labelCandidates.push({
+            text,
+            value: val,
+            cx: rCenter * sinT,
+            cz: -rCenter * cosT,
+            width: box.width,
+            height: box.height,
+          });
+        }
       }
 
       // Intermediate ticks for the interval [i, i + 1].
@@ -544,15 +558,17 @@ export function panelScaleLayout(
         const val = s.panelScaleFrom + (s.panelScaleTo - s.panelScaleFrom) * t;
         const text = hasWords ? word : formatPanelScaleValue(val);
         const box = measureLabel(text, s.panelScaleTextSize);
-        const cx = tickDir * (majorLen + labelGap + box.width / 2);
-        labelCandidates.push({
-          text,
-          value: val,
-          cx,
-          cz: z,
-          width: box.width,
-          height: box.height,
-        });
+        if (box.width > 0 && box.height > 0) {
+          const cx = tickDir * (majorLen + labelGap + box.width / 2);
+          labelCandidates.push({
+            text,
+            value: val,
+            cx,
+            cz: z,
+            width: box.width,
+            height: box.height,
+          });
+        }
       }
 
       if (effMinor > 0 && i < effectiveMajorCount) {

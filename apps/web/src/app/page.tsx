@@ -3946,6 +3946,7 @@ export default function Home() {
         releaseIdleProjectShapesRef.current();
         forgetIdlePackingCaches();
       });
+    return revision;
   }, [clearUnsavedProject, diagnoseSaveFailure, forgetIdlePackingCaches]);
 
   const updateProjectShapesRef = useRef(updateProjectShapes);

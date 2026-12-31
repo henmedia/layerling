@@ -10,6 +10,7 @@ import { facetedSolid } from "@/lib/facetedSolid";
 import { freeManifold, loadedManifoldRuntime, noteManifoldFault, wasManifoldFault } from "@/lib/manifoldHandle";
 import { isKernelMemoryFault, kernelFaultError } from "@/lib/kernelFault";
 import type { CadModifierProfilePart } from "@/lib/cadModifierTypes";
+import { quickVolume } from "@/lib/cadQuickVolume";
 import { preservesEdgeTreatmentSize, shapeDepth, shapeHasShapeDeform, shapeWidth } from "@/lib/workplaneShapes";
 import { cadBrepTransformForShape } from "@/lib/cadBakeMetadata";
 import { torusSolid } from "@/lib/cadTorus";
@@ -2856,10 +2857,11 @@ export async function withExactBodies<T>(shapes: readonly WorkplaneShape[], volu
     const parts = await buildScope(activeBrep, [...shapes], skipped, { until: performance.now(), importedStepCache, energyChainCache, differsCache: new WeakMap() });
     if (skipped.length || !parts.length || occtKernel() !== kernel) return null;
     const joined = parts.length > 1 ? joinTouchingParts(activeBrep, parts.map(({ fromBundle: _fromBundle, ownBody: _ownBody, ...part }) => part), parts[0].name) : parts;
-    const sum = joined.reduce((total, part) => total + (volumeAlone(part.solid) ?? NaN), 0);
-    if (!(Math.abs(sum - volume) <= 0.01 * volume + 0.05)) return null;
     const bodies = joined.map((part) => kernelBodyOf(part.solid)?.id);
-    return bodies.every((id) => id !== undefined) ? use(kernel, bodies as ShapeHandle[]) : null;
+    if (bodies.some((id) => id === undefined)) return null;
+    const sum = (bodies as ShapeHandle[]).reduce((total, id) => total + quickVolume(kernel, id), 0);
+    if (!(Math.abs(sum - volume) <= 0.01 * volume + 0.05)) return null;
+    return use(kernel, bodies as ShapeHandle[]);
   } catch (error) {
     throwIfKernelBroken(error);
     throw error;

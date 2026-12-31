@@ -252,7 +252,7 @@ Pilih badan (beberapa bahagian dicantumkan, lubang di antaranya dipotong keluar)
 - {{ui:jigsaw.play}}: ruang di sekeliling setiap kepingan, 0.2 mm pada permulaan. Setelah anda mengukur kelonggaran pencetak anda dengan ujian padanan (dalam bab mengenai pencetakan), nilainya bermula daripada ukuran itu.
 - {{ui:jigsaw.tabShape}} dan {{ui:jigsaw.tabSize}}: {{ui:jigsaw.tabShape.round}} ialah tombol klasik, {{ui:jigsaw.tabShape.wide}} lebih rendah dan lebih luas, {{ui:jigsaw.tabShape.angular}} kelihatan seperti tikar puzzle kanak-kanak. Kepala setiap tab lebih lebar daripada lehernya, jadi kepingan saling memegang. Jika tab terlalu dekat dengan tepi, lubang atau tab lain, ia beralih ke sisi atau dikecilkan secara automatik.
 - {{ui:jigsaw.irregular}}: pada 0, semua potongan lurus dan kepingan kelihatan serupa; semakin tinggi nilainya, semakin jelas setiap kepingan hanya ada satu tempat.
-- {{ui:jigsaw.another}} mengacak semula potongan. Nombor di bawah {{ui:jigsaw.seed}} mengembalikan puzzle yang sama.
+- {{ui:jigsaw.another}} merawakkan semula potongan. Nombor di bawah {{ui:jigsaw.seed}} mengembalikan puzzle yang sama.
 - {{ui:jigsaw.result}}: {{ui:jigsaw.result.place}} membiarkan kepingan terletak seperti dalam puzzle yang sudah siap. Ruang di antaranya membolehkan anda mencetak semuanya sekali gus begitu. {{ui:jigsaw.result.apart}} memisahkan kepingan satu sama lain, dan {{ui:jigsaw.spread}} menentukan sejauh mana.
 - {{ui:jigsaw.numbers}} mengukir nombor pada bahagian bawah setiap kepingan, yang membantu apabila puzzle tidak bergambar.
 - {{ui:jigsaw.tray}} menambah dulang berbibir di sebelah puzzle. Dengan {{ui:jigsaw.trayLines}}, tempat setiap kepingan dapat dilihat pada lantainya, sesuai untuk kanak-kanak kecil.

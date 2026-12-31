@@ -600,6 +600,12 @@ Narysuj każdy przekrój poprzeczny (wręgę) jako osobny szkic albo zaimportuj 
 
 Więcej: [{{ui:editor.tool.loftSketches}}](chapter:solids-and-holes#czesc-wspolna)
 
+### Jak zrobić puzzle z obrazka?
+
+Połóż obrazek jako obraz referencyjny na płaskiej płytce i kliknij {{ui:referenceImage.paint}} na jego karcie. Potem zaznacz płytkę i kliknij {{ui:editor.tool.jigsaw}}. Kolory zostają na elementach; dla kilku kolorów eksportuj jako 3MF.
+
+Więcej: [{{ui:editor.tool.jigsaw}}](chapter:solids-and-holes#puzzle)
+
 ### Czy mogę wydrukować bibliotekę kształtów?
 
 Tak. Sekcja [Wszystkie kształty na jednym arkuszu](chapter:shapes#wszystkie-ksztalty-na-jednym-arkuszu) pokazuje wszystkie kształty z biblioteki w ich działach, wraz z obrazkiem i nazwą. Przycisk nad nią drukuje samo zestawienie albo zapisuje je jako PDF, z linią pod każdym kształtem na własne notatki.
@@ -650,7 +656,7 @@ Więcej: [Dzielenie](chapter:solids-and-holes#dzielenie)
 
 ### Moje części nie pasują do siebie. Ile luzu potrzebują?
 
-Zwykle od 0,2 do 0,4 mm, zależnie od drukarki. Mierzy to test pasowania: wydrukuj małą płytkę z siedmioma otworami, znajdź najciaśniejszy otwór, w którym trzpień jeszcze się obraca, i wpisz tę wartość jako luz swojej drukarki. Nowe pokrywki, jaskółcze ogony i gwinty zaczynają wtedy od niej.
+Zwykle od 0,2 do 0,4 mm, zależnie od drukarki. Mierzy to test pasowania: wydrukuj małą płytkę z siedmioma otworami, znajdź najciaśniejszy otwór, w którym trzpień jeszcze się obraca, i wpisz tę wartość jako luz swojej drukarki. Nowe pokrywki, jaskółcze ogony i gwinty zaczynają wtedy od niej. Jeśli części w projekcie już wchodzą w siebie, kliknij parę na liście {{ui:editor.tool.clearance}}, a potem {{ui:fitPiece.make}}: powstanie tylko miejsce, które ma pasować, jako dwa małe kawałki do wydrukowania najpierw.
 
 Więcej: [Luz twojej drukarki: test pasowania](chapter:printing#luz-twojej-drukarki-test-pasowania)
 

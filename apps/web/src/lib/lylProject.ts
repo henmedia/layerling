@@ -1103,7 +1103,8 @@ function statesFromNodePool(document: Record<string, unknown>, states: readonly 
       if (fields > LYL_LIMITS.nodeFields) throw new Error("Project has too many stored objects for the project format");
       const node: LylShapeNodeV1 = {
         ...pooled,
-        definition: { ...pooled.definition },
+        // What is no object is left as it is, for the check of the node to refuse: a long text would be copied letter by letter for every listing.
+        definition: pooled.definition && typeof pooled.definition === "object" ? { ...pooled.definition } : pooled.definition,
         ...(Array.isArray(pooled.groupedShapeNodeIds) ? { groupedShapeNodeIds: [...pooled.groupedShapeNodeIds] } : {}),
         ...(Array.isArray(pooled.edgeTreatmentHistory) ? { edgeTreatmentHistory: pooled.edgeTreatmentHistory.map((entry) => (entry && typeof entry === "object" ? { ...entry } : entry)) } : {}),
       };

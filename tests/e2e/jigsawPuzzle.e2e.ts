@@ -33,6 +33,7 @@ import { normalizePaintStroke } from "@/lib/paint";
 import { paintedWorldMesh } from "@/lib/paintMesh";
 import { exportShapesToStep } from "@/lib/stepExport";
 import { importedShapesFromStepFile } from "@/lib/stepFileImport";
+import { loadTextFonts } from "@/lib/textFonts";
 import { DEFAULT_WORKPLANE_WORKSPACE } from "@/lib/workplaneSettings";
 
 beforeAll(async () => {
@@ -363,6 +364,27 @@ describe("the pieces of a jigsaw puzzle", () => {
     expect(bare.volume - lined.volume).toBeGreaterThan(20);
     const { exportedCount, skipped } = await exportShapesToStep([...result.pieces, tray]);
     expect([exportedCount, skipped]).toEqual([13, []]);
+  });
+
+  it("draws the lines into the tray of small angular pieces too", async () => {
+    // The rounds at the feet of so small a tab are narrower than half a line of the usual width.
+    const small = { columns: 5, rows: 4, tabShape: "angular", tabSize: 0.3, tray: true } as const;
+    const made = async (trayLines: boolean) => (await puzzle([plate({ width: 50, depth: 40, size: 50 })], { ...small, trayLines })).tray!;
+    const [lined, bare] = [await made(true), await made(false)];
+    expect((await measured(bare)).volume - (await measured(lined)).volume).toBeGreaterThan(20);
+    expect(await measured(lined)).toMatchObject({ closed: true, parts: 1 });
+    expect(lined.cadBrep).toBeTruthy();
+  });
+
+  it("cuts letters into exact bodies, all of them, without the kernel's own figure for the volume of each", async () => {
+    // Over flat faces with free-form edges the kernel took up to eleven seconds a piece for the volume, on the page for a
+    // text, and got it wrong for some, which stayed meshes.
+    await loadTextFonts();
+    const result = await puzzle([plate({ kind: "text", text: "AB", width: 150, depth: 70, size: 150, height: 4 } as Partial<WorkplaneShape>)], { columns: 5, rows: 3 });
+    expect(result.pieces.length).toBeGreaterThan(6);
+    expect(result.exact).toBe(result.pieces.length);
+    const { exportedCount, skipped } = await exportShapesToStep(result.pieces);
+    expect([exportedCount, skipped]).toEqual([result.pieces.length, []]);
   });
 
   it("shows before what it cuts afterwards", async () => {

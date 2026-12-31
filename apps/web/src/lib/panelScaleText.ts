@@ -105,10 +105,11 @@ function measuredText(text: string): MeasuredGlyphs {
 export function measurePanelScaleLabel(text: string, textSize: number): { width: number; height: number } {
   if (!textFontsLoaded() || !text) return estimatePanelScaleLabelBox(text, textSize);
   const m = measuredText(text);
+  if (m.shapes.length === 0) return { width: 0, height: 0 };
   const scale = textSize / m.capital;
   const width = (m.maxX - m.minX) * scale;
   const height = (m.maxY - m.minY) * scale;
-  if (!(width > 0 && height > 0)) return estimatePanelScaleLabelBox(text, textSize);
+  if (!(width > 0 && height > 0)) return { width: 0, height: 0 };
   return { width, height };
 }
 

@@ -178,6 +178,7 @@ export const TOOL_CARDS: Record<string, ToolCardSource> = {
   "shape-keyhole": { chapter: "03", section: "all-shapes-at-a-glance", key: "shape.keyhole", from: "table" },
   "shape-threadInsert": { chapter: "03", section: "all-shapes-at-a-glance", key: "threadInsert.title", from: "table" },
   "shape-magnetPocket": { chapter: "03", section: "all-shapes-at-a-glance", key: "magnetPocket.title", from: "table" },
+  "shape-drillJig": { chapter: "03", section: "all-shapes-at-a-glance", key: "drillJig.title", from: "table" },
   "shape-thread": { chapter: "03", section: "all-shapes-at-a-glance", key: "shape.thread", from: "table" },
   "shape-washer": { chapter: "03", section: "all-shapes-at-a-glance", key: "shape.washer", from: "table" },
   "shape-finishingWasher": { chapter: "03", section: "all-shapes-at-a-glance", key: "shape.finishingWasher", from: "table" },
