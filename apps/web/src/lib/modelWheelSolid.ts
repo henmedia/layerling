@@ -59,7 +59,10 @@ function prismSolid(cad: OcctKernel, own: OwnShape, { origin, across, along, nor
     const off = (origin[0] - p[0]) * n[0] + (origin[1] - p[1]) * n[1] + (origin[2] - p[2]) * n[2];
     const middle = [origin[0] - off * n[0], origin[1] - off * n[1], origin[2] - off * n[2]];
     const slab = flatFace(cad, own, [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([s, t]) => ({ x: middle[0] + size * (s * ax + t * bx), y: middle[1] + size * (s * ay + t * by), z: middle[2] + size * (s * az + t * bz) })));
-    const kept: ShapeHandle[] = solidsOf(cad, own, own(cad.common(prism, own(cad.extrude(slab, n[0] * size, n[1] * size, n[2] * size))))).filter((solid) => cad.getVolume(solid) > 1e-9);
+    // The slab reaches as far over the plane as the prism lies: the level a wide tyre rests on is further under the
+    // blocks of its upper shoulder than a block is large, and a slab only as high as the block cut those off.
+    const reachOver = Math.max(0, off) + size;
+    const kept: ShapeHandle[] = solidsOf(cad, own, own(cad.common(prism, own(cad.extrude(slab, n[0] * reachOver, n[1] * reachOver, n[2] * reachOver))))).filter((solid) => cad.getVolume(solid) > 1e-9);
     if (kept.length > 1) throw new Error("A block of the tyre's tread could not be sloped");
     // Nothing left of it: the block lay wholly under the plane.
     if (!kept.length) return null;
@@ -116,6 +119,40 @@ function placed(cad: OcctKernel, own: OwnShape, solid: ShapeHandle, lift: number
   return stretched === lifted ? lifted : own(stretched);
 }
 
+/**
+ * A point that lies in a piece: its middle, or, where a long block on a large tyre bends away from under its own
+ * middle, a point a little way in from one of its corners.
+ */
+function pointInside(cad: OcctKernel, own: OwnShape, piece: ShapeHandle): Corner | null {
+  const middle = cad.getCenterOfMass(piece);
+  if (cad.classifyPoint(piece, middle, 1e-7) === "in") return middle;
+  for (const vertex of cad.getSubShapes(piece, "vertex")) {
+    const corner = cad.vertexPosition(own(vertex));
+    for (const share of [0.3, 0.1]) {
+      const point = { x: corner.x + share * (middle.x - corner.x), y: corner.y + share * (middle.y - corner.y), z: corner.z + share * (middle.z - corner.z) };
+      if (cad.classifyPoint(piece, point, 1e-7) === "in") return point;
+    }
+  }
+  return null;
+}
+
+/**
+ * A wedge's skin and what stands on it, joined. Joining many pieces at once, the kernel can leave one out without a
+ * word where the walls of two nearly fall together (a balloon tyre at 1:48 lost a block that way, and did not close).
+ * So every block is looked for in the result, and where one is missing the pieces are joined one by one.
+ */
+function joinedPieces(cad: OcctKernel, own: OwnShape, pieces: readonly ShapeHandle[], blocks: boolean): ShapeHandle {
+  if (pieces.length === 1) return pieces[0];
+  // Letters are not looked for: they stand apart from each other, and none was ever lost.
+  const points = blocks ? pieces.slice(1).map((piece) => pointInside(cad, own, piece)).filter((point): point is Corner => point !== null) : [];
+  const whole = (joined: ShapeHandle) => solidsOf(cad, own, joined).length === 1 && points.every((point) => cad.classifyPoint(joined, point, ON) !== "out");
+  const atOnce = own(cad.fuseAll([...pieces]));
+  if (whole(atOnce)) return atOnce;
+  const oneByOne = pieces.slice(1).reduce((joined, piece) => own(cad.fuse(joined, piece)), pieces[0]);
+  if (!whole(oneByOne)) throw new Error("The blocks of the tyre's tread could not be joined to it");
+  return oneByOne;
+}
+
 /** How near a corner must lie to a cut to count as on it, in millimetres: far above the kernel's own tolerances, far below any measure of a tyre. */
 const ON = 1e-4;
 /** How far the skin under a ring of blocks or letters reaches past the ring's ends. */
@@ -168,7 +205,7 @@ export function tyreSolid(cad: OcctKernel, fields: WheelFields, glyphs: readonly
       } else if (ring.text) {
         if (plan.text) for (const loops of glyphs) pieces.push(...inside(own(cad.translate(own(profileExtrusionSolid(cad, { kind: "extrusion", loops, height: plan.text.to - plan.text.from })), 0, plan.text.from, 0))));
       }
-      const joined = pieces.length === 1 ? pieces[0] : own(cad.fuseAll(pieces));
+      const joined = joinedPieces(cad, own, pieces, Boolean(ring.tools));
       // What of the wedge lies inside the tyre is left out: the skin's underside and its two ends, which have a corner
       // below the outline as no outer face has, and the wedge's two sides. Told by where their corners lie and not by
       // their shape: under a short piece of the outline the skin's end leans, and was taken for an outer face.

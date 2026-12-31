@@ -788,5 +788,6 @@ describe("the ways into the editor", () => {
     expect(localizedError("The tyre sewed into 2 shells")).toBe(MESSAGES_EN["error.solidNotValid"]);
     expect(localizedError("The rim came out as 2 solids")).toBe(MESSAGES_EN["error.solidNotValid"]);
     expect(localizedError("A block of the tyre's tread could not be sloped")).toBe(MESSAGES_EN["error.solidNotValid"]);
+    expect(localizedError("The blocks of the tyre's tread could not be joined to it")).toBe(MESSAGES_EN["error.solidNotValid"]);
   });
 });

@@ -171,6 +171,26 @@ describe("a tyre's exact body (Discussion #2875)", () => {
     checkExact(made("tyre", { wheelPreset: "offRoad", tyreTreadChamfer: false, tyreTreadFlip: true, tyreInnerSide: true }));
   }, 120_000);
 
+  it("is one valid solid at the scales models are built in, down to 1:160", () => {
+    // Each of these did not close or came out invalid: the skin's end under a short piece of the outline was taken for
+    // an outer face (car, 1:24 to 1:160), the slope of a block only touched the body (buggy 1:24, off-road 1:160), and
+    // the kernel left out a block when it joined all of a pitch at once (balloon 1:48).
+    for (const [wheelPreset, wheelScale] of [["car", 24], ["car", 43], ["car", 87], ["car", 160], ["buggy", 24], ["offRoad", 160], ["balloon", 48]] as const) {
+      const shape = made("tyre", { wheelPreset, wheelScale });
+      try {
+        checkExact(shape);
+      } catch (error) {
+        throw new Error(`${wheelPreset} at 1:${wheelScale}: ${error instanceof Error ? error.message : String(error)}`);
+      }
+    }
+  }, 600_000);
+
+  it("keeps the blocks of a wide tyre's upper shoulder whole", () => {
+    // The truck's tyre at 1:5 is 70 mm wide: its upper blocks lie further over the level the tyre rests on than a block is
+    // large, and the exact body cut them off there (a hundredth of the tyre's volume was missing).
+    checkExact(made("tyre", { wheelPreset: "truck", wheelScale: 5 }));
+  }, 300_000);
+
   it("stands where its mesh stands when it is moved, turned, mirrored and stretched, and so does the rim in it", () => {
     const tyre = made("tyre", { wheelPreset: "slick" }, { x: 22, z: -9, elevation: 6, rotation: 35, rotationX: 90, mirrorX: true });
     checkExact(tyre);
@@ -208,6 +228,10 @@ describe("a tyre's exact body (Discussion #2875)", () => {
     } finally {
       cad.release(back);
     }
+    // A small tyre goes into the file as well: at 1:43 the export came back empty.
+    const small = await exportShapesToStep([made("tyre", { wheelScale: 43 })]);
+    expect(small.skipped).toEqual([]);
+    expect(small.exportedCount).toBe(1);
     const fine = made("tyre", { tyreTread: "knobs", tyreTreadCount: 120, tyreTreadRows: 8, tyreText: "" });
     expect(stepSourceForShape(fine)).not.toBe("enclosure");
     expect(cadModifierEnclosureForShape(fine)).toBeNull();

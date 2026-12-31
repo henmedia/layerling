@@ -627,7 +627,10 @@ function blockPrisms(section: TyreSection, blocks: Flat[][], radius: number, hei
         if (flatArea(corners) < 0) corners.reverse();
         // The cone is a plane to each piece: the one that touches it at the piece's own place round the axle.
         const [cos, sin] = [Math.cos((sign * centre[0]) / radius), Math.sin((sign * centre[0]) / radius)];
-        const keep = chamfer ? [{ point: [-foot * cos, 0, -foot * sin] as Vec3, normal: [-cos * Math.SQRT1_2, Math.SQRT1_2, -sin * Math.SQRT1_2] as Vec3 }] : undefined;
+        // The cone begins a hair under the foot: through the foot itself it only touched the body there, and what it left
+        // between itself and the body ran out into faces of no width that the kernel could not close.
+        const under = foot - Math.SQRT2 * Math.min(0.03, 0.15 * height);
+        const keep = chamfer ? [{ point: [-under * cos, 0, -under * sin] as Vec3, normal: [-cos * Math.SQRT1_2, Math.SQRT1_2, -sin * Math.SQRT1_2] as Vec3 }] : undefined;
         out.push({ ...frame, outline: corners, from: -(height + deepest + 4 * sinkOf(section.settings) + 0.3), to: 0.3, ...(keep ? { keep } : {}) });
       }
     }
