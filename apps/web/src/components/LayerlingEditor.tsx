@@ -25032,9 +25032,13 @@ export function LayerlingEditor({
 
   /** The light letters window's button: the sign on the middle of the plate, or where the body lay whose outline it was made from, selected. */
   const createLightLetters = useCallback(async (settings: LightLettersSettings, outline: LightOutline | null, bodyId: string | null, onProgress?: (done: number, total: number) => void) => {
+    const sourceHistoryJump = historyJumpRef.current;
     const built = await buildLightLetters((options) => lightLettersShape(settings, outline, { ...options, onProgress }));
     if (!built) return;
-    const body = bodyId ? shapesRef.current.find((shape) => shape.id === bodyId && !bodyLocked(shape)) : undefined;
+    // An undo meanwhile keeps its steps to redo, and a body locked meanwhile stays; the window says why there is no sign.
+    if (historyJumpRef.current !== sourceHistoryJump) throw new Error(t("threadInsert.status.changedWhile"));
+    const body = bodyId ? shapesRef.current.find((shape) => shape.id === bodyId) : undefined;
+    if (body && bodyLocked(body)) throw new Error(bodyLockRefusalMessage([body]));
     const [sign] = body ? [canonicalizeShape({ ...built, x: body.x, z: body.z, elevation: meshAabb(body).minY })] : ontoActivePlate([built]);
     if (!commitShapes([...shapesRef.current.filter((shape) => shape.id !== body?.id), sign], [sign.id], t("status.lightLettersAdded"))) return;
     setLightLettersPanelOpen(false);
@@ -29654,14 +29658,17 @@ export function LayerlingEditor({
         if (projectInfoRef.current.projectId !== sourceProjectId) throw new Error("The project changed while building the light letters");
         const named = typeof params.name === "string" && params.name.trim() ? { name: sliceStartSafe(params.name.trim(), 60) } : {};
         if (existing) {
-          if (!currentShapes().some((shape) => shape.id === existing.id)) throw new Error("The sign was removed meanwhile");
+          const target = currentShapes().find((shape) => shape.id === existing.id);
+          if (!target) throw new Error("The sign was removed meanwhile");
+          if (bodyLocked(target)) throw new Error("Unlock the object first");
           const next = canonicalizeShape({ ...built, ...named });
-          commitShapes(currentShapes().map((shape) => (shape.id === existing.id ? next : shape)), next.id, t("status.lightLettersUpdated"));
+          if (!commitShapes(currentShapes().map((shape) => (shape.id === existing.id ? next : shape)), next.id, t("status.lightLettersUpdated"))) throw new Error(commitRefusalRef.current ?? t("lightLetters.failed"));
         } else {
           // The sign stands where the body lay it was made from; the body itself stays unless it is asked away.
           const takes = body && params.replace === true ? body.id : null;
           const [placed] = body ? [canonicalizeShape({ ...built, x: body.x, z: body.z, elevation: meshAabb(body).minY })] : ontoActivePlate([built]);
-          commitShapes([...currentShapes().filter((shape) => shape.id !== takes), canonicalizeShape({ ...placed, ...named })], placed.id, t("status.lightLettersAdded"));
+          if (takes && currentShapes().some((shape) => shape.id === takes && bodyLocked(shape))) throw new Error("Unlock the body first, or leave replace out");
+          if (!commitShapes([...currentShapes().filter((shape) => shape.id !== takes), canonicalizeShape({ ...placed, ...named })], placed.id, t("status.lightLettersAdded"))) throw new Error(commitRefusalRef.current ?? t("lightLetters.failed"));
         }
         const shape = currentShapes().find((one) => one.id === (existing?.id ?? built.id)) ?? built;
         const tight = plan.letters.filter((letter) => letter.fit !== "all" && !letter.solid);
@@ -29670,7 +29677,7 @@ export function LayerlingEditor({
           object: mcpShapeSummary(shape),
           parts: (shape.groupedShapes ?? []).map((part) => ({ name: part.name, color: part.color })),
           stripLength: Math.round(plan.stripLength),
-          ledToCover: Math.round(plan.lightRoom * 10) / 10,
+          ...(settings.stripPlace === "back" ? { ledToCover: Math.round(plan.lightRoom * 10) / 10 } : {}),
           ...(tight.length ? { stripTooWideFor: tight.map((letter) => ({ letter: letter.label, fitsFromHeight: letter.fitHeight })) } : {}),
           ...(plan.letters.some((letter) => letter.solid) ? { solidLetters: plan.letters.filter((letter) => letter.solid).map((letter) => letter.label) } : {}),
           ...(lacking.length ? { drawnAsQuestionMark: lacking } : {}),

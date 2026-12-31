@@ -42,7 +42,7 @@ import {
   attachmentsFormatVersion,
 } from "@/lib/projectAttachments";
 import { normalizeQrSettings } from "@/lib/qrCode";
-import { normalizeLightLettersRecord } from "@/lib/lightLetters";
+import { isStoredLightLetters } from "@/lib/lightLetters";
 import { normalizeToolInsertRecord } from "@/lib/toolInsert";
 import { FAN_ORDER, MAX_FAN_CLEARANCE, MAX_FAN_REACH } from "@/lib/fans";
 import { LINEAR_CARRIAGE_TYPES, LINEAR_RAIL_ORDER, linearFirstHoleRange, MAX_LINEAR_CLEARANCE, MAX_LINEAR_SLOT_GAP, MIN_LINEAR_SLOT_GAP, MAX_LINEAR_RAIL_LENGTH, MAX_LINEAR_REACH, MIN_LINEAR_RAIL_LENGTH } from "@/lib/linearRails";
@@ -2754,7 +2754,7 @@ function validateShapeDefinition(definition: Record<string, unknown>, label: str
     throw new Error(`${label}.toolInsert must hold the insert's settings and its pockets`);
   }
   // A glowing sign's settings, and its outline when it is made from one. Old projects have none.
-  if (definition.lightLetters !== undefined && !normalizeLightLettersRecord(definition.lightLetters)) {
+  if (definition.lightLetters !== undefined && !isStoredLightLetters(definition.lightLetters)) {
     throw new Error(`${label}.lightLetters must hold the sign's settings, and the outline it is made from`);
   }
   // The corners of a text's line (#215): a layer of a name tag can be bevelled or sharp now, so an

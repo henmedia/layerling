@@ -200,6 +200,8 @@ export const LIGHT_PART_NAMES = { housing: "Housing", cover: "Cover", wall: "Wal
 /** The most points a kept outline may have: curves are drawn more coarsely to stay below, a broken file is stopped here. */
 export const MAX_LIGHT_OUTLINE_POINTS = 20_000;
 const MAX_OUTLINE_REACH = 100_000;
+/** A sign is as high as its settings say: an outline far wider than high would be metres long. */
+const MAX_OUTLINE_ASPECT = 100;
 
 /** An outline from a file, a body or the AI bridge, moved round its middle, or null when it encloses nothing. */
 export function normalizeLightOutline(value: unknown): LightOutline | null {
@@ -228,7 +230,7 @@ export function normalizeLightOutline(value: unknown): LightOutline | null {
     }
     rings.push(ring);
   }
-  if (!rings.length || !(maxX - minX > 1e-6) || !(maxZ - minZ > 1e-6)) return null;
+  if (!rings.length || !(maxX - minX > 1e-6) || !(maxZ - minZ > 1e-6) || maxX - minX > MAX_OUTLINE_ASPECT * (maxZ - minZ)) return null;
   const x = (minX + maxX) / 2;
   const z = (minZ + maxZ) / 2;
   // An outline kept once stays as it is: moving it again by a rounding would make a saved sign differ from the open one.
@@ -255,6 +257,23 @@ export function lightOutlineSize(outline: LightOutline): { width: number; height
 export function lightOutlineHeight(height: number) {
   const { min, max } = LIGHT_LETTER_LIMITS.height;
   return Math.min(max, Math.max(min, Math.round(height * 10) / 10));
+}
+
+/**
+ * Whether what a file holds is a sign's settings as layerling writes them. A setting that is missing is allowed, as a later
+ * version may add one; one that is there has to be of its kind and within its limits.
+ */
+export function isStoredLightLetters(value: unknown): boolean {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return false;
+  const { settings: given, outline } = value as { settings?: unknown; outline?: unknown };
+  if (!given || typeof given !== "object" || Array.isArray(given)) return false;
+  const stored = given as Record<string, unknown>;
+  const clean = normalizeLightLettersSettings(stored);
+  const same = Object.entries(clean).every(([key, fits]) => stored[key] === undefined
+    || (typeof fits === "number" ? typeof stored[key] === "number" && Math.abs((stored[key] as number) - fits) < 1e-3 : stored[key] === fits));
+  if (!same) return false;
+  if (outline !== undefined && !normalizeLightOutline(outline)) return false;
+  return clean.source === "text" || outline !== undefined;
 }
 
 /** What a sign keeps, read from a file or the clipboard; null for anything that is none. */

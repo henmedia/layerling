@@ -3,6 +3,7 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { tools } from "../../scripts/layerling-mcp-tools.mjs";
 import {
   LIGHT_LETTER_LIMITS,
+  isStoredLightLetters,
   LIGHT_LETTERS_DEFAULTS,
   lightLettersText,
   lightOutlineHeight,
@@ -475,5 +476,34 @@ describe("light letters over MCP", () => {
     expect(mcpLightLettersSettings({ depth: 30 }, before, fontOf)).toEqual({ ...before, depth: 30 });
     // New words make a sign of an outline one of text.
     expect(mcpLightLettersSettings({ text: "Pub" }, before, fontOf)).toEqual({ ...before, text: "Pub", source: "text" });
+  });
+});
+
+describe("light letters: what a review found", () => {
+  it("refuses an outline far wider than high", () => {
+    const flat = { rings: [[[0, 0], [10000, 0], [10000, 0.001], [0, 0.001]]] };
+    expect(normalizeLightOutline(flat)).toBeNull();
+  });
+
+  it("takes a file's settings only as layerling writes them", () => {
+    expect(isStoredLightLetters({ settings: {} })).toBe(true);
+    expect(isStoredLightLetters({ settings: { ...LIGHT_LETTERS_DEFAULTS } })).toBe(true);
+    expect(isStoredLightLetters({ settings: { source: "evil" } })).toBe(false);
+    expect(isStoredLightLetters({ settings: { height: -999 } })).toBe(false);
+    expect(isStoredLightLetters({ settings: { text: "A".repeat(100_000) } })).toBe(false);
+    expect(isStoredLightLetters({ settings: { source: "text" }, outline: { rings: "no" } })).toBe(false);
+  });
+
+  it("makes a letter solid whose push-in cover would be nothing", () => {
+    expect(planOf({ text: "I", height: 15, wall: 0.8, clearance: 1, cover: "in" }).problem).toBe("solid");
+    const open = planOf({ text: "OPEN", height: 15, wall: 0.8, clearance: 1, cover: "in" });
+    const covered = open.parts.filter((part) => part.role === "cover").length;
+    expect(covered).toBe(open.letters.filter((letter) => !letter.solid).length);
+  });
+
+  it("keeps the openings free where a bar is thicker than the back", () => {
+    const made = planOf({ text: "OO", cover: "fused", base: "bar", through: "cable", back: 2, baseThickness: 3 });
+    const back = made.parts.find((part) => part.role === "back")!;
+    expect(back.layers.some((layer) => layer.op === "cut" && layer.from === 2 && layer.to > 4)).toBe(true);
   });
 });

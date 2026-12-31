@@ -90,6 +90,8 @@ const RIB_RADIUS = 0.8;
 const RIB_LEAD = 1;
 /** Ribs stand about this far apart along the lip, and stay this far away from its corners, in mm. */
 const RIB_SPACING = 40;
+/** The most ribs one outline gets. */
+const MOST_RIBS = 200;
 const RIB_CORNER = 2.5;
 /** What a printer cannot print on its own: walls and gaps narrower than this are left out, in mm. */
 const THIN = 0.8;
@@ -516,7 +518,7 @@ function ribPlaces(rings: readonly LightRing[], sink: number): Point[] {
       }
       return turn;
     };
-    const wanted = Math.max(length < 40 ? 2 : 3, Math.round(length / RIB_SPACING));
+    const wanted = Math.min(MOST_RIBS, Math.max(length < 40 ? 2 : 3, Math.round(length / RIB_SPACING)));
     for (let number = 0; number < wanted; number += 1) {
       const target = ((number + 0.5) * length) / wanted;
       let best: { along: number; cost: number } | null = null;
@@ -545,6 +547,8 @@ type Built = {
   box: LightBox;
   /** The room inside the walls. */
   room: CrossSection;
+  /** The cover that goes into the letter; null where the cover lies on it. */
+  plate: CrossSection | null;
   roomRings: LightRing[];
   /** The room the strip has at the back: less the lip of a loose back. */
   floorRoom: CrossSection;
@@ -699,10 +703,13 @@ function planned(tools: Tools, settings: LightLettersSettings, outline: LightOut
   // Drawings have no names: their pieces go by their number.
   const built = letters.map(({ label, line, region: drawn }, index): Built => {
     const region = tools.moved(drawn, -middle.x, -middle.z);
-    const room = tools.tidy(tools.opened(tools.grown(region, -wall), THIN));
+    const hollow = tools.tidy(tools.opened(tools.grown(region, -wall), THIN));
+    // The cover that goes into the letter: where nothing of it is left, the letter would stay an open box, so it is solid.
+    const plate = settings.cover === "in" ? tools.tidy(tools.grown(tools.grown(region, -(wall / 2 + clearance + THIN / 2)), THIN / 2)) : null;
+    const room = plate?.isEmpty() ? plate : hollow;
     const floorRoom = fused ? tools.tidy(tools.opened(tools.grown(region, -(wall + lipRoom)), THIN)) : room;
     const rings = tools.rings(region);
-    return { label: label.trim() || String(index + 1), line, region, rings, box: boxOf(rings), room, roomRings: tools.rings(room), floorRoom, pieces: tools.pieces(region), openings: [], bridges: [] };
+    return { label: label.trim() || String(index + 1), line, region, rings, box: boxOf(rings), room, roomRings: tools.rings(room), floorRoom, plate, pieces: tools.pieces(region), openings: [], bridges: [] };
   });
   const fits = built.map((letter): LightLetterPlan => ({ label: letter.label, line: letter.line, solid: letter.room.isEmpty(), ...stripFit(tools, letter.region, reach, settings.height) }));
   const allRings = built.flatMap((letter) => letter.rings);
@@ -937,6 +944,7 @@ function planned(tools: Tools, settings: LightLettersSettings, outline: LightOut
         ...some.flatMap(bridgeLayers),
         // A bar thicker than the back would stand in the room of the strip.
         ...(joined && settings.baseThickness > floor ? some.map((letter) => cut(tools.rings(tools.grown(letter.region, clearance)), floor, settings.baseThickness + 1)) : []),
+        ...(joined && settings.baseThickness > floor ? some.flatMap(openingCuts) : []),
         ...some.flatMap((letter) => {
           const found = lipOf(letter);
           if (!found) return [];
@@ -957,7 +965,7 @@ function planned(tools: Tools, settings: LightLettersSettings, outline: LightOut
       ...some.map((letter) => add(letter.region, 0, depth)),
       ...some.flatMap(bridgeLayers),
       ...some.map((letter) => cut(letter.roomRings, floor, depth + 1)),
-      ...(settings.cover === "in" ? some.map((letter) => cut(tools.rings(tools.tidy(tools.grown(letter.region, -wall / 2))), depth - settings.coverThickness, depth + 1)) : []),
+      ...some.flatMap((letter) => (letter.plate && !letter.plate.isEmpty() ? [cut(tools.rings(tools.tidy(tools.grown(letter.region, -wall / 2))), depth - settings.coverThickness, depth + 1)] : [])),
       ...some.flatMap(openingCuts),
       ...indices.flatMap(guideLayers),
       ...indices.flatMap(backHoles),
@@ -973,7 +981,7 @@ function planned(tools: Tools, settings: LightLettersSettings, outline: LightOut
       return;
     }
     if (settings.cover === "in") {
-      const plate = tools.tidy(tools.grown(tools.grown(letter.region, -(wall / 2 + clearance + THIN / 2)), THIN / 2));
+      const plate = letter.plate!;
       const from = depth - settings.coverThickness;
       part("cover", index, [add(plate, from, depth), ribLayer(ribsOn(tools.rings(plate)), from + 0.4 * settings.coverThickness, depth)]);
       return;
