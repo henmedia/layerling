@@ -121,6 +121,8 @@ function viewWith(bodies: { id: string; boxes: Boxes; shape?: Partial<WorkplaneS
     shapeRecords.set(id, { object, shape: { id, kind: "box", ...(children ? { groupOperation: "bundle", groupedShapes: children.map((child) => ({ id: child.id, kind: "box" })) } : {}), ...shape } as WorkplaneShape });
   }
   scene.updateMatrixWorld(true);
+  // As in the editor (freezeStaticObjectMatrices): three.js does not work the matrix of a body out again by itself.
+  shapeLayer.traverse((object) => { object.matrixAutoUpdate = false; });
   const camera = new THREE.PerspectiveCamera(45, 1.5);
   camera.position.set(100, 80, 120);
   const state = {
