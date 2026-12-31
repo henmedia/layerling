@@ -558,7 +558,10 @@ function treadBlocks(pattern: TyreTread, pitch: number, half: number, groove: nu
     const point = Math.min(rowPitch / 3, halfLength * Math.tan(40 * DEG));
     const edge = Math.hypot(halfLength, point);
     const across = clamp((gap * edge - (point * gap) / 2) / halfLength, 0.1, 0.8 * rowPitch);
-    const height = rowPitch + point - across;
+    // Many rows with wide grooves leave a block less height than its two points take: drawn so, its sides crossed
+    // each other, and the kernel made crumbs and loose blocks of it. The points are no higher than the block has room for.
+    const tip = Math.min(point, 0.95 * (rowPitch - across));
+    const height = rowPitch + tip - across;
     for (let row = 0; row < rows; row += 1) {
       const middle = -half + (row + 0.5) * rowPitch;
       const [low, high] = [row === 0 ? -half : middle - height / 2, row === rows - 1 ? half : middle + height / 2];
@@ -566,10 +569,10 @@ function treadBlocks(pattern: TyreTread, pitch: number, half: number, groove: nu
       const outline: Flat[] = [];
       // The edge rows end straight at the tread's edge and so reach over the shoulder as lugs.
       if (row === 0) outline.push([x0, low], [x1, low]);
-      else outline.push([xm, low], [x1, low + point]);
+      else outline.push([xm, low], [x1, low + tip]);
       if (row === rows - 1) outline.push([x1, high], [x0, high]);
-      else outline.push([x1, high - point], [xm, high], [x0, high - point]);
-      if (row !== 0) outline.push([x0, low + point]);
+      else outline.push([x1, high - tip], [xm, high], [x0, high - tip]);
+      if (row !== 0) outline.push([x0, low + tip]);
       const lean = slant * 0.5;
       blocks.push(shifted(outline.map(([x, s]): Flat => [x + lean * (s - middle), s]), row % 2 ? pitch / 2 : 0));
     }
@@ -1161,7 +1164,10 @@ export function rimPlan(fields: WheelFields): RimPlan {
     // would hang in the air and a hole would be cut into nothing.
     const reach = s.rimBoltStyle === "heads" ? 0.85 * size : size / 2;
     const inOpening = open !== null && circle + reach > open[0] && circle - reach < open[1];
-    if (circle + size > inner || circle - size / 2 < bored || inOpening || size <= 0.2) warnings.push("boltsOutside");
+    // Nor wholly inside a seat that is cut through the hub: heads there were cut away with it, and counted into the
+    // rim's height all the same.
+    const gone = seatThrough && circle + (s.rimBoltStyle === "heads" ? size : size / 2) <= axleNear;
+    if (circle + size > inner || circle - size / 2 < bored || gone || inOpening || size <= 0.2) warnings.push("boltsOutside");
     else {
       const onHub = circle + size <= hub;
       const stands = onHub ? hubFront : Math.min(faceAt(circle - size), faceAt(circle + size));

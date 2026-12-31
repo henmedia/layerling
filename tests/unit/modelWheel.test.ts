@@ -547,6 +547,18 @@ describe("the cross-sections", () => {
     expect(high[1]).toBeCloseTo(plan.height, 2);
     expect(body(triangles).decompose()).toHaveLength(1);
   });
+
+  it("leaves out bolts that lie wholly inside a seat cut through the hub", () => {
+    // Their heads were cut away with the seat, and counted into the rim's height all the same.
+    const fields = { ...wheelPresetFields("car", "rim"), rimAxle: "round" as const, rimAxleSize: 12, rimAxleDepth: 20, rimBoltCircle: 6, rimBoltSize: 1.5, rimBore: 0, rimDish: 0 };
+    const plan = rimPlan(fields);
+    expect(plan.warnings).toContain("boltsOutside");
+    const triangles = wheelTriangles("rim", fields);
+    expect(box(triangles).high[1]).toBeCloseTo(plan.height, 2);
+    expect(body(triangles).decompose()).toHaveLength(1);
+    // Over a seat that ends inside the hub they stand as before.
+    expect(rimPlan({ ...fields, rimAxleDepth: 3 }).warnings).not.toContain("boltsOutside");
+  });
 });
 
 /** The default rim's barrel, inside. */
@@ -612,6 +624,17 @@ describe("the meshes", () => {
     expect(high[1]).toBeCloseTo(wheelNaturalSize("tyre", fields).height, 2);
     expect(body(triangles).decompose()).toHaveLength(1);
   });
+
+  it("keep the six-sided blocks of a mud tread six-sided where many rows leave them little height", () => {
+    // Ten rows with wide grooves left a block less height than its two points take: drawn so, its sides crossed each
+    // other, and the kernel made crumbs and loose blocks of it.
+    for (const tyreTreadChamfer of [true, false]) {
+      const fields = { ...wheelPresetFields("offRoad", "tyre"), tyreTread: "mud" as const, tyreTreadRows: 10, tyreGroove: 20, tyreText: "", tyreTreadChamfer };
+      const solid = body(wheelTriangles("tyre", fields));
+      expect(solid.status(), String(tyreTreadChamfer)).toBe("NoError");
+      expect(solid.decompose(), String(tyreTreadChamfer)).toHaveLength(1);
+    }
+  }, 60_000);
 
   it("lay a tyre on its sidewall: the blocks under its shoulder never reach below it", () => {
     const fields = wheelPresetFields("tractor", "tyre");
