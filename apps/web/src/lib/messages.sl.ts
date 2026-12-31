@@ -6853,6 +6853,8 @@ export const MESSAGES_SL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "workspace.dimensionAxisColorsHint": "Vsako polje z vrednostjo ob izboru dobi barvo svoje osi: X rdeče, Y zeleno, Z modro.",
   "workspace.startInPerspective": "Zaženi urejevalnik v perspektivnem pogledu",
   "workspace.startInPerspectiveHint": "Odpre načrte v perspektivnem pogledu z globino namesto ploskega ortografskega pogleda. Kadar koli lahko preklopiš v vrstici pogleda.",
+  "workspace.cornerRulerColor": "Barva kotnika",
+  "workspace.cornerRulerColorHint": "Kraki, črtice in ročaji kotnika dobijo to barvo v vsakem osnutku v tem brskalniku.",
   "workspace.startWithCornerRuler": "Nove osnutke začni s kotnikom",
   "workspace.startWithCornerRulerHint": "Velja za vsak nov osnutek v tem brskalniku. Obstoječi osnutki ostanejo, kot so.",
   "workspace.browserBackLeaves": "Gumb Nazaj v brskalniku zapusti osnutek",

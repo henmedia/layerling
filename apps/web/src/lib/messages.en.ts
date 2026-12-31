@@ -8203,6 +8203,8 @@ export const MESSAGES_EN = {
   "workspace.showToolCardsHint": "Rest the mouse on a tool for a second, and a card says what it does, for many tools with a picture. Switch off if the name is enough for you.",
   "workspace.startInPerspective": "Start editor in perspective view",
   "workspace.startInPerspectiveHint": "Opens designs in perspective view with depth instead of flat orthographic view. You can still switch at any time in the view bar.",
+  "workspace.cornerRulerColor": "Framing square color",
+  "workspace.cornerRulerColorHint": "The arms, ticks and handles of the framing square take this color, in every design in this browser.",
   "workspace.startWithCornerRuler": "Start new designs with a framing square",
   "workspace.startWithCornerRulerHint": "Applies to every new design in this browser. Designs you already have stay as they are.",
   "workspace.browserBackLeaves": "Browser Back button leaves the design",

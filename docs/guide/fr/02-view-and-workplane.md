@@ -328,6 +328,8 @@ Sous {{ui:workspace.customSnapGrids}}, au même endroit, vous ajoutez vos propre
 
 {{ui:workspace.browserBackLeaves}} : le bouton Précédent du navigateur mène d’un design à la page d’accueil. Désactivez-le si une molette inclinable ou un bouton latéral de la souris vous fait sortir d’un design par erreur ; Précédent laisse alors le design ouvert, et le bouton d’accueil permet toujours d’en sortir. Tant que vous maintenez le bouton du milieu pour déplacer la vue, Précédent est ignoré dans tous les cas.
 
+{{ui:workspace.cornerRulerColor}} : les bras, les graduations et les poignées de l’équerre prennent cette couleur, dans chaque design de ce navigateur. Sans couleur choisie, ils sont bruns dans les thèmes clairs et orange dans les thèmes sombres ; la flèche ronde du champ de couleur rétablit cela.
+
 {{ui:workspace.startWithCornerRuler}} : chaque nouveau design de ce navigateur commence alors avec une équerre à l’origine, voir [Mesures et notes](chapter:measuring-and-notes). Les designs existants restent tels quels, et une équerre que vous retirez d’un design ne revient pas. En dessous, {{ui:workspace.startCornerRulerPlace}} propose {{ui:workspace.startCornerRulerPlace.origin}} ou {{ui:workspace.startCornerRulerPlace.plateCorner}} : l'équerre couvre alors le plateau du design, son coin à l’avant gauche.
 
 ### Plan de travail : plateau et imprimante

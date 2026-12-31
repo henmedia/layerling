@@ -8393,6 +8393,8 @@ export const MESSAGES_CS: Record<MessageKey, string> & Partial<Record<PluralMess
   "workspace.showToolCardsHint": "Nechte myš vteřinu na nástroji a karta řekne, co dělá, u mnoha nástrojů i s obrázkem. Vypněte, pokud vám stačí název.",
   "workspace.startInPerspective": "Spouštět editor v perspektivním pohledu",
   "workspace.startInPerspectiveHint": "Otevírá návrhy v perspektivním pohledu s hloubkou místo rovinného pravoúhlého pohledu. Přepnout lze kdykoli v liště pohledu.",
+  "workspace.cornerRulerColor": "Barva úhelníku",
+  "workspace.cornerRulerColorHint": "Ramena, dílky a úchyty úhelníku dostanou tuto barvu, a to v každém návrhu v tomto prohlížeči.",
   "workspace.startWithCornerRuler": "Začínat nové návrhy s úhelníkem",
   "workspace.startWithCornerRulerHint": "Platí pro každý nový návrh v tomto prohlížeči. Stávající návrhy zůstanou, jak jsou.",
   "workspace.browserBackLeaves": "Tlačítko Zpět v prohlížeči opustí návrh",

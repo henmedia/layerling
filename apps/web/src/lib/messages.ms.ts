@@ -8184,6 +8184,8 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "workspace.showToolCardsHint": "Biarkan tetikus pada alat selama sesaat, dan satu kad menerangkan fungsinya, dengan gambar untuk banyak alat. Matikan jika nama sahaja sudah mencukupi.",
   "workspace.startInPerspective": "Mulakan editor dalam paparan perspektif",
   "workspace.startInPerspectiveHint": "Membuka reka bentuk dalam paparan perspektif berdimensi dan bukan ortografik rata. Anda boleh bertukar bila-bila masa di bar paparan.",
+  "workspace.cornerRulerColor": "Warna sesiku",
+  "workspace.cornerRulerColorHint": "Lengan, tanda ukuran dan pemegang sesiku mengambil warna ini, dalam setiap reka bentuk dalam pelayar ini.",
   "workspace.startWithCornerRuler": "Mulakan reka bentuk baharu dengan sesiku",
   "workspace.startWithCornerRulerHint": "Digunakan untuk setiap reka bentuk baharu dalam pelayar ini. Reka bentuk sedia ada tidak berubah.",
   "workspace.browserBackLeaves": "Butang Kembali pelayar meninggalkan reka bentuk",

@@ -8202,6 +8202,8 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "workspace.showToolCardsHint": "Ruht die Maus eine Sekunde auf einem Werkzeug, sagt eine Karte, was es tut, bei vielen Werkzeugen mit Bild. Ausschalten, wenn dir der Name genügt.",
   "workspace.startInPerspective": "Editor in perspektivischer Ansicht starten",
   "workspace.startInPerspectiveHint": "Öffnet Entwürfe in perspektivischer Ansicht mit Tiefe statt flacher Parallelansicht. In der Ansichtsleiste kannst du jederzeit umschalten.",
+  "workspace.cornerRulerColor": "Farbe des Winkellineals",
+  "workspace.cornerRulerColorHint": "Die Arme, Teilstriche und Griffe des Winkellineals bekommen diese Farbe, in jedem Entwurf in diesem Browser.",
   "workspace.startWithCornerRuler": "Neue Entwürfe mit Winkellineal beginnen",
   "workspace.startWithCornerRulerHint": "Gilt für jeden neuen Entwurf in diesem Browser. Vorhandene Entwürfe bleiben, wie sie sind.",
   "workspace.browserBackLeaves": "Zurück-Taste des Browsers verlässt den Entwurf",

@@ -8192,6 +8192,8 @@ export const MESSAGES_ZH_CN: Partial<Record<MessageKey, string>> = {
   "workspace.showToolCardsHint": "将鼠标停在工具上一秒，就会出现一张卡片说明它的作用，许多工具还配有图片。如果只看名称就够了，可以关闭。",
   "workspace.startInPerspective": "编辑器以透视视图启动",
   "workspace.startInPerspectiveHint": "以带纵深的透视视图而非平面正交视图打开设计。你仍可随时在视图栏切换。",
+  "workspace.cornerRulerColor": "直角尺颜色",
+  "workspace.cornerRulerColorHint": "直角尺的各臂、刻度和手柄会使用这种颜色，对此浏览器中的每个设计都有效。",
   "workspace.startWithCornerRuler": "新设计自带直角尺",
   "workspace.startWithCornerRulerHint": "适用于此浏览器中的每个新设计。已有的设计保持不变。",
   "workspace.browserBackLeaves": "浏览器后退按钮会离开设计",

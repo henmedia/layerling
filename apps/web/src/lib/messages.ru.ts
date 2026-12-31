@@ -8764,6 +8764,8 @@ export const MESSAGES_RU: Partial<Record<MessageKey | PluralMessageKey, string>>
   "workspace.showToolCardsHint": "Задержите мышь на секунду на инструменте, и карточка расскажет, что он делает, для многих инструментов с картинкой. Отключите, если вам достаточно названия.",
   "workspace.startInPerspective": "Открывать редактор в перспективном виде",
   "workspace.startInPerspectiveHint": "Открывает проекты в перспективном виде с глубиной вместо плоского ортографического. Переключить можно в любой момент на панели вида.",
+  "workspace.cornerRulerColor": "Цвет угольника",
+  "workspace.cornerRulerColorHint": "Плечи, деления и ручки угольника принимают этот цвет во всех проектах в этом браузере.",
   "workspace.startWithCornerRuler": "Начинать новые проекты с угольником",
   "workspace.startWithCornerRulerHint": "Действует для каждого нового проекта в этом браузере. Уже существующие проекты остаются как есть.",
   "workspace.browserBackLeaves": "Кнопка «Назад» браузера закрывает проект",

@@ -8184,6 +8184,8 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "workspace.showToolCardsHint": "Fareyi bir aracın üzerinde bir saniye bekletin; bir kart aracın ne yaptığını anlatır, birçok araçta resimle birlikte. Adı size yetiyorsa kapatın.",
   "workspace.startInPerspective": "Editörü perspektif görünümde başlat",
   "workspace.startInPerspectiveHint": "Tasarımları düz ortografik görünüm yerine derinlikli perspektif görünümde açar. Görünüm çubuğundan istediğiniz zaman değiştirebilirsiniz.",
+  "workspace.cornerRulerColor": "Gönyenin rengi",
+  "workspace.cornerRulerColorHint": "Bu tarayıcıdaki her tasarımda gönyenin kolları, ölçü çizgileri ve tutamaçları bu rengi alır.",
   "workspace.startWithCornerRuler": "Yeni tasarımlara bir gönyeyle başla",
   "workspace.startWithCornerRulerHint": "Bu tarayıcıdaki her yeni tasarım için geçerlidir. Mevcut tasarımlar olduğu gibi kalır.",
   "workspace.browserBackLeaves": "Tarayıcının Geri düğmesi tasarımdan çıkar",

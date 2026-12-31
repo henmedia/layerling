@@ -8190,6 +8190,8 @@ export const MESSAGES_PT_BR: Partial<Record<MessageKey, string>> = {
   "workspace.showToolCardsHint": "Deixe o mouse por um segundo sobre uma ferramenta, e um cartão diz o que ela faz, em muitas ferramentas com uma imagem. Desative se o nome bastar para você.",
   "workspace.startInPerspective": "Abrir o editor na vista em perspectiva",
   "workspace.startInPerspectiveHint": "Abre projetos em vista de perspectiva com profundidade em vez de vista ortográfica plana. Você pode alternar a qualquer momento na barra de visualização.",
+  "workspace.cornerRulerColor": "Cor do esquadro",
+  "workspace.cornerRulerColorHint": "Os braços, as marcas e as alças do esquadro ficam com esta cor, em todos os projetos neste navegador.",
   "workspace.startWithCornerRuler": "Começar novos projetos com um esquadro",
   "workspace.startWithCornerRulerHint": "Vale para cada projeto novo deste navegador. Os projetos que já existem ficam como estão.",
   "workspace.browserBackLeaves": "O botão Voltar do navegador sai do projeto",

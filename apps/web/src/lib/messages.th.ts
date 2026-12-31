@@ -8184,6 +8184,8 @@ export const MESSAGES_TH: Partial<Record<MessageKey, string>> = {
   "workspace.showToolCardsHint": "วางเมาส์ค้างไว้บนเครื่องมือหนึ่งวินาที แล้วการ์ดจะบอกว่าเครื่องมือนั้นทำอะไร โดยหลายเครื่องมือมีภาพประกอบ ปิดได้หากชื่ออย่างเดียวเพียงพอสำหรับคุณ",
   "workspace.startInPerspective": "เริ่มตัวแก้ไขในมุมมองเปอร์สเปกทีฟ",
   "workspace.startInPerspectiveHint": "เปิดแบบงานในมุมมองเพอร์สเปกทีฟที่มีมิติความลึกแทนมุมมองขนานแบน สามารถสลับได้ทุกเมื่อที่แถบมุมมอง",
+  "workspace.cornerRulerColor": "สีของฉาก",
+  "workspace.cornerRulerColorHint": "แขน ขีดบอกระยะ และจุดจับของฉากจะใช้สีนี้ในแบบงานทุกชิ้นในเบราว์เซอร์นี้",
   "workspace.startWithCornerRuler": "เริ่มดีไซน์ใหม่พร้อมฉากวัดมุม",
   "workspace.startWithCornerRulerHint": "ใช้กับทุกดีไซน์ใหม่ในเบราว์เซอร์นี้ ดีไซน์ที่มีอยู่แล้วจะไม่เปลี่ยน",
   "workspace.browserBackLeaves": "ปุ่มย้อนกลับของเบราว์เซอร์ออกจากแบบงาน",

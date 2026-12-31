@@ -200,5 +200,20 @@
     "guide": {
       "chapter": "printing"
     }
+  },
+  {
+    "title": {
+      "en": "Framing square: pick your own colour",
+      "de": "Winkellineal: die Farbe selbst wählen",
+      "da": "Vinkelmåler: vælg selv farven"
+    },
+    "body": {
+      "en": "Hard to see on the workplane? In the settings, under Measurement, “Framing square color” gives the square a brighter colour, such as red, blue or yellow. It holds for every design in this browser. The round arrow in the colour field brings the usual one back.",
+      "de": "Auf der Arbeitsebene schlecht zu sehen? In den Einstellungen gibt „Farbe des Winkellineals“ unter „Maße“ dem Winkellineal eine kräftigere Farbe, zum Beispiel Rot, Blau oder Gelb. Sie gilt für jeden Entwurf in diesem Browser. Der runde Pfeil im Farbfeld holt die gewohnte zurück.",
+      "da": "Svær at se på arbejdsplanet? I indstillingerne under Mål giver Vinkelmålerens farve den en kraftigere farve, for eksempel rød, blå eller gul. Den gælder for alle designs i denne browser. Den runde pil i farvefeltet bringer den sædvanlige tilbage."
+    },
+    "guide": {
+      "section": "settingsMeasurement"
+    }
   }
 ]
