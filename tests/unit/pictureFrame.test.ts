@@ -1,4 +1,4 @@
-import { beforeAll, describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it, vi } from "vitest";
 import manifoldModule, { type ManifoldToplevel } from "manifold-3d";
 import { pictureFrameEdgeFunction, pictureFrameMesh, signedVolume } from "@/lib/pictureFrame/frameGeometry";
 import {
@@ -22,6 +22,9 @@ import { SHAPE_LIBRARY_SECTIONS } from "@/lib/shapeLibrarySections";
 import { MCP_SHAPE_SETTING_KEYS } from "@/lib/mcpShapeSettings";
 import { creatableShapeKinds, shapeSettingSchema } from "../../scripts/layerling-mcp-tools.mjs";
 import type { WorkplaneShape } from "@/types/layerling";
+
+// The work itself takes a few seconds, and longer beside other tests.
+vi.setConfig({ testTimeout: 30_000, hookTimeout: 30_000 });
 
 let runtime: ManifoldToplevel;
 

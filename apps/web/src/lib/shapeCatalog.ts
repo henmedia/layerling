@@ -73,6 +73,7 @@ import {
   pipeFittingHasBranch,
   pipeFittingPlan,
   pipeFittingSizedPatch,
+  elbowCentreFields,
 } from "@/lib/pipeFittingPlan";
 import { normalizeBellEnd } from "@/lib/pipeSocketMath";
 import { tubeBellTogglePatch } from "@/lib/tubeBell";
@@ -1265,6 +1266,7 @@ export function shapeAssetSpecialDefaults(kind: ShapeKind, dimensions = shapeAss
       shelfConnectorBraceSize: DEFAULT_SHELF_CONNECTOR_BRACE_SIZE,
       shelfConnectorBaseScrews: DEFAULT_SHELF_CONNECTOR_BASE_SCREWS,
       shelfConnectorSideScrews: DEFAULT_SHELF_CONNECTOR_SIDE_SCREWS,
+      shelfConnectorCountersinkInside: false,
       shelfConnectorScrewHole: DEFAULT_SHELF_CONNECTOR_SCREW_HOLE,
       shelfConnectorScrewHead: DEFAULT_SHELF_CONNECTOR_SCREW_HEAD,
       shelfConnectorStandOnCorner: DEFAULT_SHELF_CONNECTOR_STAND_ON_CORNER,
@@ -1601,6 +1603,7 @@ export function sceneShape(shape: Partial<WorkplaneShape> & Pick<WorkplaneShape,
     eggOpenWallWeb: shape.eggOpenWallWeb,
     eggOpenWallSeed: shape.eggOpenWallSeed,
     eggOpenWallSupportFree: shape.eggOpenWallSupportFree,
+    eggV2: shape.eggV2 === true ? true : undefined,
     eggTeeth: shape.eggTeeth,
     eggToothHeight: shape.eggToothHeight,
     eggCrackAt: shape.eggCrackAt,
@@ -1860,6 +1863,8 @@ export function sceneShape(shape: Partial<WorkplaneShape> & Pick<WorkplaneShape,
     towerPin: shape.towerPin,
     towerPinLength: shape.towerPinLength,
     towerPlay: shape.towerPlay,
+    towerScale: shape.towerScale,
+    towerMinRod: shape.towerMinRod,
     panelScaleType: shape.panelScaleType,
     panelScaleDiameter: shape.panelScaleDiameter,
     panelScaleAngle: shape.panelScaleAngle,
@@ -2144,6 +2149,7 @@ export function sceneShape(shape: Partial<WorkplaneShape> & Pick<WorkplaneShape,
     boxFrameX: shape.boxFrameX,
     boxFrameY: shape.boxFrameY,
     boxFrameZ: shape.boxFrameZ,
+    boxFrameEven: shape.boxFrameEven,
     boxFrameInnerOwn: shape.boxFrameInnerOwn,
     boxFrameInnerRadius: shape.boxFrameInnerRadius,
     boxFrameInnerEach: shape.boxFrameInnerEach,
@@ -2626,15 +2632,16 @@ export function makeShapeFromAsset(
   const pipeFittingStart = asset.kind === "pipeFitting" ? (() => {
     const basePlan = pipeFittingPlan(customization);
     const boxReq: Partial<WorkplaneShape> = {};
-    const reachKey = basePlan.type === "elbow" ? "pipeFittingEndBLength" : "pipeFittingEndCLength";
-    if (basePlan.type !== "coupler" && customization[reachKey] === undefined && typeof customization.width === "number" && Number.isFinite(customization.width) && Math.abs(customization.width - basePlan.width) > 1e-4) {
+    // On an elbow, pipeFittingSizedPatch leaves alone the ends and the bend that are given.
+    const elbow = basePlan.type === "elbow";
+    if (basePlan.type !== "coupler" && (elbow || customization.pipeFittingEndCLength === undefined) && typeof customization.width === "number" && Number.isFinite(customization.width) && Math.abs(customization.width - basePlan.width) > 1e-4) {
       boxReq.width = customization.width;
     }
-    if (customization.pipeFittingEndALength === undefined && (basePlan.type === "elbow" || customization.pipeFittingEndBLength === undefined) && typeof customization.height === "number" && Number.isFinite(customization.height) && Math.abs(customization.height - basePlan.height) > 1e-4) {
+    if ((elbow || (customization.pipeFittingEndALength === undefined && customization.pipeFittingEndBLength === undefined)) && typeof customization.height === "number" && Number.isFinite(customization.height) && Math.abs(customization.height - basePlan.height) > 1e-4) {
       boxReq.height = customization.height;
     }
     if (boxReq.width !== undefined || boxReq.height !== undefined) {
-      const sized = pipeFittingSizedPatch({ kind: "pipeFitting", ...customization } as WorkplaneShape, boxReq);
+      const sized = pipeFittingSizedPatch({ kind: "pipeFitting", ...customization } as WorkplaneShape, boxReq, customization);
       return pipeFittingPlan({ ...customization, ...sized });
     }
     return basePlan;
@@ -2742,6 +2749,7 @@ export function makeShapeFromAsset(
     boxFrameX: (asset.kind === "box" || asset.kind === "roundedBox") && customization.boxFrame ? customization.boxFrameX : undefined,
     boxFrameY: (asset.kind === "box" || asset.kind === "roundedBox") && customization.boxFrame ? customization.boxFrameY : undefined,
     boxFrameZ: (asset.kind === "box" || asset.kind === "roundedBox") && customization.boxFrame ? customization.boxFrameZ : undefined,
+    boxFrameEven: (asset.kind === "box" || asset.kind === "roundedBox") && customization.boxFrame ? customization.boxFrameEven : undefined,
     boxFrameInnerOwn: (asset.kind === "box" || asset.kind === "roundedBox") && customization.boxFrame && customization.boxFrameInnerOwn ? true : undefined,
     boxFrameInnerRadius: (asset.kind === "box" || asset.kind === "roundedBox") && customization.boxFrame && customization.boxFrameInnerOwn ? customization.boxFrameInnerRadius : undefined,
     boxFrameInnerEach: (asset.kind === "box" || asset.kind === "roundedBox") && customization.boxFrame && customization.boxFrameInnerOwn && customization.boxFrameInnerEach ? true : undefined,
@@ -2830,6 +2838,7 @@ export function makeShapeFromAsset(
     shelfConnectorBraceSize: shelfConnectorStart.type !== "straight" && shelfConnectorStart.brace !== "none" ? shelfConnectorStart.braceSize : undefined,
     shelfConnectorBaseScrews: shelfConnectorStart.baseScrewsEnabled,
     shelfConnectorSideScrews: shelfConnectorStart.sideScrewsEnabled,
+    shelfConnectorCountersinkInside: shelfConnectorStart.countersinkInside,
     shelfConnectorScrewHole: shelfConnectorStart.screwHole,
     shelfConnectorScrewHead: shelfConnectorStart.screwHead,
     shelfConnectorStandOnCorner: shelfConnectorStart.type === "corner3d" ? shelfConnectorStart.standOnCorner : undefined,
@@ -2838,13 +2847,15 @@ export function makeShapeFromAsset(
     pipeFittingType: pipeFittingStart.type,
     pipeFittingCurvedBranch: pipeFittingHasBranch(pipeFittingStart.type) && pipeFittingStart.curvedBranch ? true : undefined,
     pipeFittingAngle: pipeFittingStart.type === "elbow" || pipeFittingStart.type === "wye" ? pipeFittingStart.angle : undefined,
-    pipeFittingBendRadius: (pipeFittingStart.type === "elbow" || pipeFittingStart.curvedBranch) && customization.pipeFittingBendRadius !== undefined ? pipeFittingStart.bendRadius : undefined,
+    // Unset, it follows the pipe; a U-bend made to a width has it from there.
+    pipeFittingBendRadius: (pipeFittingStart.type === "elbow" || pipeFittingStart.curvedBranch) && (customization.pipeFittingBendRadius !== undefined || pipeFittingStart.bendRadius !== pipeFittingPlan(customization).bendRadius) ? pipeFittingStart.bendRadius : undefined,
     pipeFittingMiddleLength: pipeFittingStart.type === "coupler" ? pipeFittingStart.middleLength : undefined,
     pipeFittingWall: pipeFittingStart.wall,
     pipeFittingClearance: pipeFittingStart.clearance,
     pipeFittingEndAConnection: pipeFittingStart.ends.a.connection,
     pipeFittingEndADiameter: pipeFittingStart.ends.a.diameter,
     pipeFittingEndALength: pipeFittingStart.ends.a.length,
+    ...elbowCentreFields(pipeFittingStart),
     pipeFittingEndBConnection: pipeFittingStart.ends.b.connection,
     pipeFittingEndBDiameter: pipeFittingStart.ends.b.diameter,
     pipeFittingEndBLength: pipeFittingStart.ends.b.length,
@@ -2881,6 +2892,7 @@ export function makeShapeFromAsset(
     eggOpenWallWeb: eggPatch.eggOpenWallWeb,
     eggOpenWallSeed: eggPatch.eggOpenWallSeed,
     eggOpenWallSupportFree: eggPatch.eggOpenWallSupportFree,
+    eggV2: eggPatch.eggV2,
     eggTeeth: eggPatch.eggTeeth,
     eggToothHeight: eggPatch.eggToothHeight,
     eggCrackAt: eggPatch.eggCrackAt,

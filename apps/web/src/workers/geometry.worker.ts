@@ -1,5 +1,6 @@
 /// <reference lib="webworker" />
 
+import "@/lib/allEnglishSentences";
 import type { StretchOptions } from "@/lib/stretchPattern";
 import type { WorkplaneWorkspaceSettings } from "@/types/layerling";
 import { splitBoltForShape, type BoltSplitOptions } from "@/lib/boltSplit";

@@ -1,5 +1,6 @@
 /// <reference lib="webworker" />
 
+import "@/lib/allEnglishSentences";
 import { stretchedPrism } from "@/lib/cadStretchPrism";
 import { shellFloorSolid } from "@/lib/cadShellFloor";
 import { normalizeShellFloor } from "@/lib/shellFloor";
@@ -64,7 +65,7 @@ import { unevenFilletSolid } from "@/lib/cadUnevenFillet";
 import { CAD_MODIFIER_KERNEL_RESTART_MESSAGE, CAD_MODIFIER_RUNTIME_BASE, HOLE_CUT_FAILED_MESSAGE, MESH_FACES_TIME_UP_MESSAGE, VARIABLE_FILLET_ONE_EDGE_MESSAGE, cadModifierCappedDeflection, cadModifierSizeRefusal, cadModifierTessellationDeflection, cadModifierTopologyEdgeIsSelectable, applyCadTransform, cadTransformRequiresGeneralTransform, isCadModifierKernelExhausted, isCadModifierWasmMemoryFault } from "@/lib/cadModifierRuntime";
 import { isKernelMemoryFault } from "@/lib/kernelFault";
 import { tightBendMessage, tightestOutsideBend } from "@/lib/cadTightBends";
-import { largestHoldingSteps, probeSurvivingKernelFaults } from "@/lib/cadLargestAmount";
+import { largestHoldingSteps, largestHoldingStepsUpwards, probeSurvivingKernelFaults } from "@/lib/cadLargestAmount";
 
 const CAD_EDGE_WIREFRAME_DEFLECTION = 0.035;
 const CAD_DISPLAY_EDGE_MIN_ANGLE = 0.75;
@@ -1844,7 +1845,7 @@ const LARGEST_SEARCH_BUDGET_MS = 15_000;
  * millimetre (thousandths below 0.2 mm). First halved down until a size goes through, then halved between that and the
  * one that failed. Only a size that went through is ever given back: a larger one does not always fail where a smaller
  * did, so the search finds a size that fits, the largest as far as halving can tell. Null when not even a sliver goes
- * through: then the size is not what stands in the way.
+ * through: then the size is not what stands in the way. With `upTo` the search goes upwards from a size that fits.
  */
 async function largestWorkingAmount(
   request: Extract<CadModifierWorkerRequest, { type: "largest" }>,
@@ -1855,8 +1856,10 @@ async function largestWorkingAmount(
   const unit = request.amount >= 0.2 ? 0.01 : 0.001;
   const ratio = request.kind === "fillet" && request.endAmount !== undefined && request.amount > 0 ? request.endAmount / request.amount : null;
   const sideRatio = request.kind === "fillet" && request.sideAmount !== undefined && request.amount > 0 ? request.sideAmount / request.amount : null;
+  const top = Math.max(1, Math.floor(request.amount / unit + 1e-9));
   const sized = (steps: number): EdgePreviewRequest => {
-    const amount = Math.round(steps * unit * 1000) / 1000;
+    // Upwards it starts from the very size asked about, which need not be a whole number of steps (1/64 inch).
+    const amount = request.upTo !== undefined && steps === top ? request.amount : Math.round(steps * unit * 1000) / 1000;
     return {
       type: "preview",
       requestId: request.requestId,
@@ -1872,7 +1875,6 @@ async function largestWorkingAmount(
     };
   };
   const deadline = performance.now() + LARGEST_SEARCH_BUDGET_MS;
-  const top = Math.floor(request.amount / unit + 1e-9);
   // On some bodies one size crashes the kernel and the next is refused cleanly (#1970): a crash counts as refused,
   // with a fresh kernel and the same body prepared again, so the search goes on instead of leaving the tool dead.
   const prepared = lastPrepare;
@@ -1897,7 +1899,10 @@ async function largestWorkingAmount(
       }
     },
   );
-  const low = await largestHoldingSteps(top, surviving.probe, () => !surviving.gaveUp && performance.now() < deadline);
+  const inTime = () => !surviving.gaveUp && performance.now() < deadline;
+  const low = request.upTo === undefined
+    ? await largestHoldingSteps(top, surviving.probe, inTime)
+    : await largestHoldingStepsUpwards(top, Math.floor(request.upTo / unit + 1e-9), surviving.probe, inTime);
   if (low === null) return null;
   const found = sized(low);
   return { amount: found.amount, ...(found.endAmount !== undefined ? { endAmount: found.endAmount } : {}), ...(found.sideAmount !== undefined ? { sideAmount: found.sideAmount } : {}) };

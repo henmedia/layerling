@@ -601,6 +601,10 @@ export const settingScenes = Object.fromEntries([
   settingScene("curved-branch",
     (ctx) => make(ctx, "pipeFitting", { pipeFittingType: "tee", pipeFittingEndADiameter: 32, pipeFittingEndBDiameter: 32, pipeFittingEndCDiameter: 32, pipeFittingEndALength: 16, pipeFittingEndBLength: 16, pipeFittingEndCLength: 16 }),
     (ctx, id) => ctx.mcp("update_object", { id, pipeFittingCurvedBranch: true, color: ORANGE }), { face: "front-right-top", frame: 108 }),
+  // The same socket further from the bend, by a straight pipe.
+  settingScene("centre-to-opening",
+    (ctx) => make(ctx, "pipeFitting", { pipeFittingType: "elbow", pipeFittingEndADiameter: 32, pipeFittingEndBDiameter: 32, pipeFittingEndALength: 16, pipeFittingEndBLength: 16 }),
+    (ctx, id) => ctx.mcp("update_object", { id, pipeFittingEndACentre: 120, color: ORANGE }), { face: "front-right-top", frame: 150 }),
 ]);
 
 Object.assign(toolScenes, diagramScenes);

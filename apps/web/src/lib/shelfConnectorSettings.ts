@@ -76,6 +76,7 @@ export type ShelfConnectorFields = {
   shelfConnectorScrewHole?: number;
   shelfConnectorScrewHead?: number;
   shelfConnectorStandOnCorner?: boolean;
+  shelfConnectorCountersinkInside?: boolean;
 };
 
 export const SHELF_CONNECTOR_KEYS: readonly (keyof ShelfConnectorFields)[] = [
@@ -101,6 +102,7 @@ export const SHELF_CONNECTOR_KEYS: readonly (keyof ShelfConnectorFields)[] = [
   "shelfConnectorScrewHole",
   "shelfConnectorScrewHead",
   "shelfConnectorStandOnCorner",
+  "shelfConnectorCountersinkInside",
 ] as const;
 
 export function isShelfConnectorType(value: unknown): value is ShelfConnectorType {
@@ -149,7 +151,7 @@ export function validateShelfConnectorMcpParams(params: Record<string, unknown>)
   if (params.shelfConnectorBrace !== undefined && !isShelfConnectorBrace(params.shelfConnectorBrace)) {
     throw new Error(`shelfConnectorBrace must be one of ${SHELF_CONNECTOR_BRACES.join(", ")}`);
   }
-  for (const key of ["shelfConnectorPerArm", "shelfConnectorBaseScrews", "shelfConnectorSideScrews", "shelfConnectorStandOnCorner"] as const) {
+  for (const key of ["shelfConnectorPerArm", "shelfConnectorBaseScrews", "shelfConnectorSideScrews", "shelfConnectorStandOnCorner", "shelfConnectorCountersinkInside"] as const) {
     if (params[key] !== undefined && typeof params[key] !== "boolean") {
       throw new Error(`${key} must be a boolean`);
     }

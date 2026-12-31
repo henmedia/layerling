@@ -1,6 +1,5 @@
 import { unzipBoundedEntries } from "@/lib/boundedUnzip";
-import { t, tPlural } from "@/lib/i18n";
-import { MESSAGES_EN } from "@/lib/messages.en";
+import { t, tPlural, translate } from "@/lib/i18n";
 import { isProgramLoadError } from "@/lib/programLoadError";
 import { localizedError } from "@/lib/userErrors";
 import { importExtensionSupported } from "@/lib/importExtensions";
@@ -537,7 +536,7 @@ export async function importModelFiles(
       reportIfProgramLoadError(error);
       result.failures.push({
         fileName: file.name,
-        reason: isProgramLoadError(error) ? MESSAGES_EN["error.programPartLoadFailed"] : (error instanceof Error ? error.message : t("status.importUnreadable")),
+        reason: isProgramLoadError(error) ? translate("en", "error.programPartLoadFailed") : (error instanceof Error ? error.message : t("status.importUnreadable")),
       });
     } finally {
       // An STL, OBJ or 3MF kept where its file puts it turns about the file's origin, not its own middle (Discussion

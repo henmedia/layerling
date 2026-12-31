@@ -7,7 +7,7 @@ summary: Start layerling som et vanlig program, også uten nett, og hvordan du k
 
 layerling kan installeres som et vanlig program. Da får det sitt eget ikon og et eget vindu, uten adressefelt. Etter det første besøket starter det også **uten internett**. Designene dine blir værende på datamaskinen din. Det lønner seg å installere: appen starter raskere fordi den ikke må lastes inn på nytt hver gang, den fungerer uten internett, og den sparer serveren. Du mister ingenting, for layerling sier fortsatt fra når en ny versjon er ute. Dette beskytter også designene dine: Safari på Mac, iPhone og iPad sletter lagrede data fra et nettsted som ikke er besøkt på sju dager, men ikke fra en installert app.
 
-Første gang lagrer layerling en kopi for bruk uten nett (omtrent 100 MB) i bakgrunnen. Så snart det er ferdig, viser et kort nederst til høyre meldingen {{ui:offlineReady.title}}. Vent på den før du kobler fra nettet for første gang.
+Første gang lagrer layerling en kopi for bruk uten nett (omtrent 100 MB) i bakgrunnen. Så snart det er ferdig, viser et kort nederst til høyre meldingen {{ui:offlineReady.title}}. Vent på den før du kobler fra nettet for første gang. Av språkene i grensesnittet inneholder frakoblet-kopien engelsk og dem du bruker her; velg et annet én gang mens du er tilkoblet, så virker det også uten nett.
 
 På startsiden dukker det opp et tips med knappen {{ui:installHint.install}} hvis nettleseren din støtter det. Ellers:
 

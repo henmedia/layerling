@@ -21,6 +21,7 @@ import "./drawingDimensions.css";
 import { DiagnoseStrip } from "@/components/DiagnoseStrip";
 import { HtmlSettingsRestore } from "@/components/HtmlSettingsRestore";
 import { PointerKind } from "@/components/PointerKind";
+import { LanguageNotLoadedNotice } from "@/components/LanguageNotLoadedNotice";
 import { NewVersionNotice } from "@/components/NewVersionNotice";
 import { ServiceWorkerRegistration } from "@/components/ServiceWorkerRegistration";
 import { BRAND_LOGO_FAVICON_BOOT_SCRIPT } from "@/lib/brandLogo";
@@ -149,6 +150,7 @@ export default function RootLayout({
         {children}
         <ServiceWorkerRegistration />
         <DiagnoseStrip />
+        <LanguageNotLoadedNotice />
         <NewVersionNotice />
       </body>
     </html>

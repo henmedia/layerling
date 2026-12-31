@@ -136,10 +136,10 @@ describe("WorkspaceSettingsModal applying defaults, profiles and imported settin
       expect(findSelectByLabel(harness.container, "Accuracy").value).toBe("0.000");
       expect(findSelectByLabel(harness.container, "Snap Grid").value).toBe("custom:7.5:2");
 
-      // Grid size draft on the Workplane tab uses the new gridBlockSize formatted with the new accuracy.
+      // Grid size field on the Workplane tab uses the new gridBlockSize (12.5 mm) in the design's unit (cm) and new accuracy.
       act(() => findButton(harness.container, "Workplane").click());
       const customGridInput = [...harness.container.querySelectorAll<HTMLInputElement>("input")].find(
-        (input) => input.value === "12.500",
+        (input) => input.value === "1.250",
       );
       expect(customGridInput).toBeDefined();
     } finally {

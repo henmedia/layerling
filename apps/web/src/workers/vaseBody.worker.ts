@@ -1,5 +1,6 @@
 /// <reference lib="webworker" />
 
+import "@/lib/allEnglishSentences";
 import { buildMessage } from "@/lib/buildStamp";
 import { vaseChecks } from "@/lib/vase/vase-geometry.mjs";
 import { buildVaseBody, type VaseBodyWorkerRequest, type VaseBodyWorkerResponse } from "@/lib/vaseBody";

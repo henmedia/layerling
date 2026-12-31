@@ -21,10 +21,10 @@ describe("the angle shown at a turn arrow while it is dragged", () => {
     }
   });
 
-  it("starts with the panel's angle when the arrow is pressed", async () => {
+  it("starts at zero when the arrow of a turned body is pressed (Discussion #2961)", async () => {
     await openEditor([{ rotationZ: 330 }]);
     const { pressed } = await drag("Y", [80, 40]);
-    expect(pressed).toBe(30);
+    expect(pressed).toBe(0);
   });
 
   it("turns the body the same way as ever: the arrow follows the pointer", async () => {

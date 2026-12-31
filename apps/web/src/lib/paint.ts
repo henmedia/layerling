@@ -216,6 +216,15 @@ export function normalizePaintTool(settings: Partial<PaintToolSettings>): PaintT
   };
 }
 
+/** The angles the mouse wheel goes through: by one degree where a small one tells much, in larger steps up to 90. */
+const ANGLE_STOPS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 14, 16, 18, 20, 22, 24, 26, 28, 30, 32, 34, 36, 38, 40, 45, 50, 55, 60, 65, 70, 75, 80, 85, 90];
+
+/** A fill's angle one notch of the wheel on: the next larger (`direction` 1) or smaller (-1) of those it goes through. */
+export function steppedFillAngle(angle: number, direction: 1 | -1) {
+  if (direction > 0) return ANGLE_STOPS.find((stop) => stop > angle + 1e-6) ?? PAINT_MAX_ANGLE;
+  return ANGLE_STOPS.findLast((stop) => stop < angle - 1e-6) ?? PAINT_MIN_ANGLE;
+}
+
 /** How wide a pen pressed this hard (0 to 1, as the browser reports it) paints with `diameter` set. */
 export function pressureDiameter(diameter: number, pressure: number) {
   const share = PAINT_MIN_PRESSURE_SHARE + (1 - PAINT_MIN_PRESSURE_SHARE) * clamp(finite(pressure) ? pressure : 1, 0, 1);

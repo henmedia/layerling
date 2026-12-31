@@ -1,10 +1,14 @@
-import { beforeAll, describe, expect, it } from "vitest";
+// The tests of shellDrawerFront.part1.e2e.ts to part3.e2e.ts, which share them out via partOfTests.ts.
+import { beforeAll, describe, expect } from "vitest";
+import { itOfPart } from "../unit/partOfTests";
 import { createDrawerFrontHarness, drawerBench, type DrawerFrontRow as Row } from "./helpers/drawerFrontHarness";
 
 /*
- * Where the front of a drawer on rails ends below what a lid put onto the box (counter-review of PR #2985). Of its own,
- * beside shellDrawerPrint, so that the two can run at the same time.
+ * Where the front of a drawer on rails ends below what a lid put onto the box (counter-review of PR #2985). Split into
+ * parts (partOfTests.ts) beside shellDrawerPrint so each worker finishes well under a minute.
  */
+const it = itOfPart([1, 4, 9]);
+
 describe("a drawer on rails ends its front below what the lid latches and swings over, and only there (PR #2985)", () => {
   let measured: ReturnType<typeof createDrawerFrontHarness>["measured"];
   beforeAll(async () => {

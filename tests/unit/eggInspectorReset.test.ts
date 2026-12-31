@@ -110,6 +110,21 @@ describe("the joint of an egg in the panel", () => {
     expect(onUpdate.mock.calls[0][0]).toMatchObject({ eggPointedCeiling: false });
   });
 
+  it("says under it where the ceiling may still need supports, on an egg from before and on one without the height", () => {
+    const notes = (fields: ShapeCustomization, patch: Partial<WorkplaneShape> = {}) => {
+      render(fields, patch);
+      const found = [...host!.querySelectorAll(".property-hint")].map((entry) => entry.textContent ?? "").filter((text) => /may need supports/.test(text));
+      act(() => root!.unmount());
+      host!.remove();
+      return found;
+    };
+    expect(notes({ eggParts: "screw" })).toEqual([]);
+    expect(notes({ eggParts: "screw" }, { eggV2: undefined })).toEqual(["This egg is from an earlier version: its ceiling is flatter than 45° and may need supports. A new egg's ceiling prints without."]);
+    expect(notes({ eggParts: "screw", eggWidth: 70, eggHeight: 50 })).toEqual(["There is not enough height here for a ceiling of 45°: near the tips this egg may need supports. A taller egg has room for it."]);
+    expect(notes({ eggParts: "screw", eggPointedCeiling: false }, { eggV2: undefined })).toEqual([]);
+    expect(notes({ eggParts: "whole" }, { eggV2: undefined })).toEqual([]);
+  });
+
   it("shows Open wall only on hollow halves/shells, toggles pointed ceiling off when switched on, and shows note when no cell fits", () => {
     for (const eggParts of ["whole", "crack"] as const) {
       expect(render({ eggParts }).label("Open wall")).toBeNull();

@@ -4,6 +4,7 @@ import { gemstoneScaledPatch } from "@/lib/gemstone";
 import { arrowScaledPatch } from "@/lib/arrowShape";
 import * as THREE from "three";
 import { CAGED_LADDER_KEYS, CAGED_LADDER_LIMITS, cagedLadderNaturalSize, cagedLadderSettings } from "@/lib/cagedLadder";
+import { boxFrameEvenFootprintPatch } from "@/lib/boxFrame";
 import { eggScaledPatch, eggSize, isParametricEgg } from "@/lib/eggPlan";
 import { scaledSlopePatch } from "@/lib/edgeTreatmentHistory";
 import { houseRoofScaledPatch } from "@/lib/houseRoof";
@@ -53,6 +54,8 @@ export function footprintFollowerPatch(shape: WorkplaneShape, scaleX: number, sc
   if ((shape.kind === "box" || shape.kind === "roundedBox") && shape.boxFrame) {
     if (shape.boxFrameX) patch.boxFrameX = shape.boxFrameX * scaleX;
     if (shape.boxFrameY) patch.boxFrameY = shape.boxFrameY * scaleZ;
+    // A tube with an even wall keeps it even when only one side is pulled.
+    Object.assign(patch, boxFrameEvenFootprintPatch(shape, scaleX, scaleZ));
   }
   if (shape.extrudeTopOffsetX) patch.extrudeTopOffsetX = shape.extrudeTopOffsetX * scaleX;
   if (shape.extrudeTopOffsetZ) patch.extrudeTopOffsetZ = shape.extrudeTopOffsetZ * scaleZ;

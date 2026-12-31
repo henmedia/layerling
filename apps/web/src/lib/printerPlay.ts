@@ -220,6 +220,11 @@ export function printerPlayShapeStart(kind: ShapeKind, play: number | null, fiel
     const value = shapeSettingStart(setting.id, play, fields);
     if (value !== null) start[setting.shape.key] = value;
   }
+  // Bell end shares one setting across straight tubes, rings and bent tubes.
+  if (kind === "tube" || kind === "ring" || kind === "bentTube") {
+    const value = printerPlayStart("bellEnd.clearance", play);
+    if (value !== null) start.bellClearance = value;
+  }
   return start as ShapeCustomization;
 }
 
