@@ -33,6 +33,8 @@ export type LayerlingMcpShapeSummary = {
   /** Lock shape (#1277): moves, turns and groups, but keeps its size, settings, name and body. */
   shapeLocked?: boolean;
   hidden: boolean;
+  /** A reference image: a guide, never printed or exported. */
+  referenceImage?: true;
   /** The folder of the object list the object lies in. */
   folder?: string;
   position: {

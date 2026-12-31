@@ -174,6 +174,7 @@ IA lucrează cu aceleași funcții ca tine, pe aceeași cale ca operarea ta în 
 | `layerling_pipe_test_rings` | {{ui:shape.pipeFitting}}: {{ui:pipeFitting.testRings}} |
 | `layerling_check_print` | verifică înainte de printare ce ar putea merge prost: pereți prea subțiri pentru duză, piese plutitoare, contact mic cu platforma, surplombe și plase deschise (Print check) |
 | `layerling_check_layers` | taie printarea în straturi și listează strat cu strat ce ar putea merge prost: surplombe, locuri fără suport, punți, pereți subțiri, insule mici, o piesă în platformă (Print analysis) |
+| `layerling_final_check` | ultimul pas înainte ca IA să spună că un proiect este gata: rulează cele trei verificări (spațiu, printare, straturi) pe fiecare obiect vizibil, compară dimensiunile cerute și arată ce nu este în regulă, ce rămâne de decis și ce nu a fost verificat |
 | `layerling_split_bolt` | desparte un șurub sau o tijă filetată pe lungime, prin axa ei, și pune ambele jumătăți pe fețele lor de tăiere pentru printare, opțional cu coloane de centrare |
 | `layerling_add_reference_points` | marchează puncte de referință - în centrul, colțurile sau mijloacele muchiilor obiectelor, sau în poziții exacte - pe care se fixează formele |
 | `layerling_list_reference_points` | listează punctele de referință cu id-urile și pozițiile lor |
