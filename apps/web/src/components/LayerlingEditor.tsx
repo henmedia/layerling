@@ -5020,6 +5020,10 @@ export function LayerlingEditor({
     setSketchCornerDialog(null);
   }, [sketchSelection, sketchTool, sketchActive]);
   const [edgeModifier, setEdgeModifier] = useState<EdgeModifierSession | null>(null);
+  /** An edge tool that waits for the walls of its resized hollow body; `settled` once they are done. */
+  const [edgeStart, setEdgeStart] = useState<{ shapeId: string; kind: CadModifierKind; options?: { allowBusy?: boolean; looseParts?: boolean }; historyJump: number; settled: boolean } | null>(null);
+  const edgeStartRef = useRef(edgeStart);
+  edgeStartRef.current = edgeStart;
   // `mode: "offset"` is the Offset tool (#919), which shares the hollow tool's state: `thickness` is then the distance.
   /**
    * Counts the times the Hollow or Offset panel opened, closed or turned into the other: a hollowing or offset that
@@ -5941,6 +5945,7 @@ export function LayerlingEditor({
     except: "shell" | "lid" | "mold" | "flexi" | "jigsaw" | "cookie" | "adapter" | "cable" | "edgeModifier" | "split" | "align" | "mirror" | "pivot" | "alignFrame" | "array" | "scalePercent" | "simplify",
   ) => {
     if (except !== "edgeModifier" && edgeModifierRef.current) invalidateCadModifierSession();
+    if (except !== "edgeModifier") setEdgeStart(null);
     if (except !== "split") closeSplit();
     stopCruise();
     if (except !== "shell") setShellTool((current) => (current && !current.busy ? null : current));
@@ -8222,6 +8227,7 @@ export function LayerlingEditor({
     splitAbortRef.current?.abort();
     setSplitSession(null);
     invalidateCadModifierSession();
+    setEdgeStart(null);
     setCruiseAsset(null);
     setCarryIds(null);
     pasteKeyPendingRef.current = 0;
@@ -11604,6 +11610,7 @@ export function LayerlingEditor({
     setDeleteFaceTool(null);
     closeSplit();
     if (!invalidateCadModifierSession()) setEdgeModifier(null);
+    setEdgeStart(null);
     setFontManagerOpen(false);
     iconTagReadRunRef.current += 1;
     setIconTagPanelOpen(false);
@@ -12837,10 +12844,6 @@ export function LayerlingEditor({
   // Set below, where the walls are made again.
   const wallsWaitRef = useRef<(id: string) => boolean>(() => false);
   const settleWallsRef = useRef<(id: string) => Promise<void>>(async () => undefined);
-  /** An edge tool that waits for the walls of its resized hollow body; `settled` once they are done. */
-  const [edgeStart, setEdgeStart] = useState<{ shapeId: string; kind: CadModifierKind; options?: { allowBusy?: boolean; looseParts?: boolean }; historyJump: number; settled: boolean } | null>(null);
-  const edgeStartRef = useRef(edgeStart);
-  edgeStartRef.current = edgeStart;
   const startEdgeModifier = useCallback((kind: CadModifierKind, startOptions?: { allowBusy?: boolean; looseParts?: boolean; wallsSettled?: boolean }) => {
     if (refuseBodyLockedSelection()) return;
     const kindLabel = t(kind === "moulding" ? "editor.tool.moulding" : kind === "fillet" ? "editor.tool.fillet" : kind === "chamfillet" ? "edge.chamfillet" : "editor.tool.chamfer");
@@ -13071,6 +13074,7 @@ export function LayerlingEditor({
     // Undone meanwhile, the body is no longer the one the tool was asked for.
     if (
       selectedShape?.id !== edgeStart.shapeId || historyJumpRef.current !== edgeStart.historyJump
+      || historyViewIndex !== null || sketchActive || toolbarMode !== "geometry" || viewMode.mode !== null
       || mateTool || layFlatPickMode || alignMode || mirrorMode || alignFramePickMode || pivotPickMode || arrayTool || scalePercentTool
       || shellTool || lidTool || moldTool || cookieCutterTool || adapterTool || cableTool || flexiTool || jigsawTool || cutOutTool || punchTool || deleteFaceTool
       || edgeModifier || splitSession || simplifyToolId || holePatternTool || faceTool || supportRibTool || stencilBridgeTool || paintTool || threadInsertTool
@@ -13084,7 +13088,7 @@ export function LayerlingEditor({
     // Walls that could not be made again: that is said, and not covered by the tool's own hints.
     if (bodyIsLeft(rebuildLeftRef.current, selectedShape, shapesRef.current)) edgeToolKeepNoticeUntilRef.current = Date.now() + 20000;
     startEdgeModifier(edgeStart.kind, { ...edgeStart.options, wallsSettled: true });
-  }, [adapterTool, alignFramePickMode, alignMode, arrayTool, cableTool, cookieCutterTool, cutOutTool, deleteFaceTool, edgeModifier, edgeStart, faceTool, flexiTool, jigsawTool, holePatternTool, layFlatPickMode, lidTool, mateTool, mirrorMode, moldTool, paintTool, pivotPickMode, punchTool, scalePercentTool, selectedShape, shellTool, simplifyToolId, splitSession, startEdgeModifier, stencilBridgeTool, supportRibTool, threadInsertTool]);
+  }, [adapterTool, alignFramePickMode, alignMode, arrayTool, cableTool, cookieCutterTool, cutOutTool, deleteFaceTool, edgeModifier, edgeStart, faceTool, flexiTool, historyViewIndex, jigsawTool, holePatternTool, layFlatPickMode, lidTool, mateTool, mirrorMode, moldTool, paintTool, pivotPickMode, punchTool, scalePercentTool, selectedShape, shellTool, simplifyToolId, sketchActive, splitSession, startEdgeModifier, stencilBridgeTool, supportRibTool, threadInsertTool, toolbarMode, viewMode.mode]);
 
   // The body is back after an "Edit" (#227): open the tool on it with the value and the edges it had.
   useEffect(() => {
@@ -21466,7 +21470,7 @@ export function LayerlingEditor({
   // and does not open over it.
   const otherToolPanelOpen = Boolean(
     historyViewIndex !== null || arrayTool || scalePercentTool || simplifyToolId || holePatternTool || faceTool || supportRibTool || stencilBridgeTool || mateTool || cookieCutterTool || adapterTool || flexiTool || jigsawTool
-    || lidTool || moldTool || cableTool || cutOutTool || punchTool || shellTool || deleteFaceTool || splitSession || edgeModifier,
+    || lidTool || moldTool || cableTool || cutOutTool || punchTool || shellTool || deleteFaceTool || splitSession || edgeModifier || edgeStart,
   );
   /**
    * Checks the selection, or every visible object when nothing is selected (as the export takes them). A new check
@@ -36842,6 +36846,7 @@ export function LayerlingEditor({
         setCruiseAsset(null);
         closeSplit();
         invalidateCadModifierSession();
+        setEdgeStart(null);
         setPaintTool(null);
         moldApplyAbortRef.current?.abort();
         setMoldTool(null);
@@ -37253,7 +37258,7 @@ export function LayerlingEditor({
         undoHint={!edgeModifier && undoRedoHints?.history === history && undoRedoHints.index === historyIndex && undoRedoHints.language === editorLanguage ? undoRedoHints.undo : null}
         redoHint={!edgeModifier && undoRedoHints?.history === history && undoRedoHints.index === historyIndex && undoRedoHints.language === editorLanguage ? undoRedoHints.redo : null}
         onUndoRedoHover={toolbarHandlers.onUndoRedoHover}
-        canHistoryView={historyViewIndex !== null || (!splitSession && !projectInteractionActive && !sketchActive && !edgeModifier && !deleteFaceTool && !openGroup && history.length > 1)}
+        canHistoryView={historyViewIndex !== null || (!splitSession && !projectInteractionActive && !sketchActive && !edgeModifier && !edgeStart && !deleteFaceTool && !openGroup && history.length > 1)}
         historyViewActive={historyViewIndex !== null}
         onHistoryView={toolbarHandlers.onHistoryView}
         canGroup={!selectionLocked && selectedShapes.length > 1 && selectedShapes.every((shape) => !isNonSolidShape(shape))}
@@ -37728,9 +37733,9 @@ export function LayerlingEditor({
           clearanceMark={clearanceMark}
           printCheckView={printCheckView ?? layerFocusView ?? moldUndercutView}
           layerView={layerView}
-          moldPreview={moldPreview}
-          jigsawPreview={jigsawTool ? jigsawPreview?.lines ?? null : null}
-          lidPreview={lidTool ? lidPreview?.parts ?? null : adapterTool ? adapterPreview?.parts ?? null : null}
+          moldPreview={presentationOn ? null : moldPreview}
+          jigsawPreview={!presentationOn && jigsawTool ? jigsawPreview?.lines ?? null : null}
+          lidPreview={presentationOn ? null : lidTool ? lidPreview?.parts ?? null : adapterTool ? adapterPreview?.parts ?? null : null}
           lidPreviewFocus={lidPreviewFocus}
           onMoldDirectionDrag={moldFree ? dragMoldDirection : moldSlip && moldPreview?.handle ? dragSlipSeams : undefined}
           onMoldOpeningPick={moldPreview?.openingPick ? pickMoldOpening : undefined}
