@@ -687,7 +687,7 @@ Mai mult: [Un capac pentru un corp deschis](chapter:edges-and-hollowing#un-capac
 
 ### De ce spune layerling că o piesă nu încape în imprimantă?
 
-Piesa iese peste marginea platformei sau este mai înaltă decât poate construi imprimanta aleasă. Este doar un avertisment și poate fi închis. Alege-ți imprimanta în setări sau taie o piesă prea mare cu {{ui:editor.tool.split}}.
+Piesa iese peste marginea platformei sau este mai înaltă decât poate construi imprimanta aleasă. Este doar un avertisment și poate fi închis. Alege-ți imprimanta în setări sau taie o piesă prea mare cu {{ui:editor.tool.split}}. Dacă nu vrei mesajul, apasă {{ui:status.bedOverhangOff}} în el.
 
 Mai mult: [Când ceva nu încape](chapter:printing#when-something-does-not-fit)
 

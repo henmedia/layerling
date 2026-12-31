@@ -8368,6 +8368,8 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "status.bedOverhangMany": "{count} kappaletta ei mahdu tulostimen {printer} tulostustilavuuteen",
   "status.bedOverhangDismiss": "Piilota näiden kappaleiden varoitus (myöhemmin tulostustilavuuden ulkopuolelle siirtyvä kappale varoittaa jälleen)",
   "status.bedOverhangMove": "Siirrä levylle",
+  "status.bedOverhangOff": "Älä varoita enää",
+  "status.bedOverhangOffDone": "Varoitus on pois käytöstä tässä ja uusissa suunnitelmissa. Voit ottaa sen takaisin käyttöön asetusten kohdassa {page}.",
   "bed.side.left": "{mm} vasemmalle",
   "bed.side.right": "{mm} oikealle",
   "bed.side.back": "{mm} taakse",

@@ -687,7 +687,7 @@ Per saperne di più: [Un coperchio per un corpo aperto](chapter:edges-and-hollow
 
 ### Perché layerling dice che un pezzo non entra nella stampante?
 
-Il pezzo sporge dal bordo del piatto o è più alto di quanto possa costruire la stampante che hai scelto. È solo un suggerimento e si può chiudere. Scegli la tua stampante nelle impostazioni, oppure taglia un pezzo troppo grande con {{ui:editor.tool.split}}.
+Il pezzo sporge dal bordo del piatto o è più alto di quanto possa costruire la stampante che hai scelto. È solo un suggerimento e si può chiudere. Scegli la tua stampante nelle impostazioni, oppure taglia un pezzo troppo grande con {{ui:editor.tool.split}}. Se non vuoi il messaggio, clicca su {{ui:status.bedOverhangOff}} al suo interno.
 
 Per saperne di più: [Se qualcosa non entra](chapter:printing#se-qualcosa-non-entra)
 

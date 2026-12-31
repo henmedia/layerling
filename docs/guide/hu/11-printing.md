@@ -13,7 +13,7 @@ Három dolog történik:
 
 - A munkasík felveszi a tárgyasztal méretét.
 - A munkasík sarkában megjelenik a nyomtató neve és a nyomtatási tere. Ha a felirat zavar, kapcsold ki a {{ui:workspace.workplane}} alatt a {{ui:workspace.showPlateLabels}} kapcsolóval; ez a terv bal elöl lévő nevére is vonatkozik.
-- A layerling **figyelmeztet**, ha valami nem fér el. Ha a lemez mellett akarsz alkatrészeket tárolni üzenet nélkül, kapcsold ki a(z) {{ui:workspace.warnBedOverhang}} beállítást a(z) {{ui:workspace.workplane}} alatt; az exportálás ettől még figyelmeztet.
+- A layerling **figyelmeztet**, ha valami nem fér el. Ha a lemez mellett akarsz alkatrészeket tárolni üzenet nélkül, kapcsold ki a(z) {{ui:workspace.warnBedOverhang}} beállítást a(z) {{ui:workspace.workplane}} alatt; az exportálás ettől még figyelmeztet. Ugyanezt teszi az üzenetben a(z) {{ui:status.bedOverhangOff}}.
 
 A nyomtatóprofilok többsége az OrcaSlicerből származik. Ha inkább nyomtató nélkül dolgoznál, válaszd a {{ui:workspace.printerNone}} lehetőséget. A munkasík méretét kézzel is beállíthatod.
 

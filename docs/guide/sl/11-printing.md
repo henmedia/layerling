@@ -13,7 +13,7 @@ S tem se zgodijo tri stvari:
 
 - Delovna ravnina dobi velikost tiskalne postelje.
 - V kotu delovne površine stojita ime tiskalnika in njegov delovni prostor. Komur napis moti, ga izklopi pod {{ui:workspace.workplane}} z {{ui:workspace.showPlateLabels}}; to velja tudi za ime načrta spredaj levo.
-- layerling **opozori**, če kaj ne ustreza. Če želiš dele odlagati ob plošči brez sporočila, izklopi {{ui:workspace.warnBedOverhang}} pod {{ui:workspace.workplane}}; izvoz kljub temu opozori.
+- layerling **opozori**, če kaj ne ustreza. Če želiš dele odlagati ob plošči brez sporočila, izklopi {{ui:workspace.warnBedOverhang}} pod {{ui:workspace.workplane}}; izvoz kljub temu opozori. Enako naredi {{ui:status.bedOverhangOff}} v samem sporočilu.
 
 Večina profilov tiskalnikov izvira iz OrcaSlicerja. Če želiš delati brez tiskalnika, izberi {{ui:workspace.printerNone}}. Velikost delovne ravnine lahko nastaviš tudi ročno.
 
