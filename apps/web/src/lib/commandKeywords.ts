@@ -168,6 +168,7 @@ const KEYWAY_KEYWORDS = [
 const OWN_SHAPE_KEYWORDS: Readonly<Record<string, readonly string[]>> = {
   threadInsert: ["thread insert", "threaded insert", "heat set", "heat-set", "heat set insert", "brass insert", "insert nut", "screw insert", "m3 insert", "hole for insert", "gewindeeinsatz", "gewindeeinsätze", "gewindebuchse", "einpressmutter", "einschmelzmutter", "messingeinsatz", "schraubeneinsatz", "bohrung für einsatz"],
   magnetPocket: ["magnet", "magnets", "magnet pocket", "magnet hole", "neodymium", "top hat", "glue well", "joint magnet", "magnetic joint", "magnete", "magnettasche", "magnetloch", "zylinderhut", "aimant", "imán", "magneet", "magnes", "магнит", "магніт", "磁铁", "磁鐵"],
+  drillJig: ["drilling jig", "drill jig", "drill guide", "drilling template", "drill template", "hole guide", "drill bushing", "tap drill", "clearance hole", "pilot hole", "bohrschablone", "bohrlehre", "bohrvorrichtung", "bohrhilfe", "bohrbuchse", "kernloch", "gabarit de perçage", "plantilla de taladrado", "dima di foratura", "boormal", "szablon wiertarski", "vrtací šablona", "borrmall", "кондуктор", "шаблон для сверления", "钻孔模板", "鑽孔模板"],
   box: ["cube", "block", "quader", "wuerfel", "würfel", "rechteck", "cubo"],
   roundedBox: ["rounded cube", "abgerundet", "rounded box", "rundquader", "cubo arrotondato"],
   cylinder: ["tube", "pipe", "rod", "zylinder", "rohr", "stab", "walze", "drill point", "drilled hole", "blind hole", "bohrerspitze", "bohrspitze", "bohrung", "sackloch"],

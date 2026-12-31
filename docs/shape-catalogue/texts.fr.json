@@ -155,6 +155,10 @@
   "about": "Un outil qui creuse dans le corps sélectionné un logement pour un aimant. Il ne se place pas comme une forme.",
   "example": "Un capot magnétique sans vis."
  },
+ "drillJig": {
+  "about": "Un outil qui fait une plaque avec des trous de guidage à partir des emplacements ou des trous du corps sélectionné. Il ne se place pas comme une forme.",
+  "example": "Percer dans une planche les trous d'un support imprimé."
+ },
  "thread": {
   "about": "Une tige filetée, une vis, un écrou ou un trou taraudé.",
   "example": "Un bouton M8 et le trou taraudé assorti."

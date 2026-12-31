@@ -155,6 +155,10 @@
   "about": "Alat yang memotong poket magnet ke dalam jasad yang dipilih. Ia tidak diletakkan sebagai bentuk.",
   "example": "Penutup magnet tanpa skru."
  },
+ "drillJig": {
+  "about": "Alat yang membuat plat dengan lubang pandu daripada lokasi atau lubang pada jasad yang dipilih. Ia tidak diletakkan sebagai bentuk.",
+  "example": "Menggerudi lubang untuk pendakap bercetak pada papan."
+ },
  "thread": {
   "about": "Batang berulir, skru, nat atau lubang berulir.",
   "example": "Tombol M8 dan lubang berulir yang sepadan."
