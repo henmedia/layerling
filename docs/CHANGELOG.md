@@ -23,6 +23,10 @@ code still carries it - so a lower number further down is older, not newer.
 
 - **Paint opens faster on a very large mesh:** On a body of 500,000 triangles it now opens in about 0.8 instead of 1.5 seconds, measured outside the browser. What is painted stays the same.
 
+- **Hollow bodies: an edge laid right after a resize keeps the wall thickness:** The walls of a hollow body are made again a moment after a resize. A fillet or chamfer opened in that moment, or sent by an AI, used the stretched body, and its walls stayed too thick for good. The edge tool now waits for the walls.
+
+- **"GT2 Pulley" is now called "Pulley":** It has long taken other belts too. Searching for GT2 still finds it, and existing designs show the new name. The guide has a picture of the new belts and the keyway.
+
 - **Fixes from a check of the whole program:** Merging a box with draw latches into one body no longer makes the clearance check report the break-off tabs as an overlap. Cancelling or undoing while the edge tool looks for the largest size that fits now stops the search at once. A few T and cross shelf connectors had a tiny gap in the mesh and are closed now. A hollowed body with a rounded edge and sharp inner edges keeps flat walls and an even floor when it is resized. Changing single corner radii or the layout of a text on a turned body shows at once. In the settings, a pulley's starting values follow the groove chosen there.
 
 ## 1.220.0
