@@ -178,6 +178,19 @@ describe("a PDF's file", () => {
     expect(await problemOf(long(2))).toBe("broken");
   });
 
+  it("is refused at once when its packed objects or a picture lie outside its data", async () => {
+    const packed = (first: number) => bytes(`%PDF-1.5\n9 0 obj\n${stream(`/Type /ObjStm /N 1 /First ${first}`, "1 0 << /Pages 2 0 R >>")}\nendobj\ntrailer\n<< /Root 1 0 R >>\n`);
+    const started = performance.now();
+    expect(await problemOf(packed(-1e15))).toBe("broken");
+    expect(await problemOf(packed(1e15))).toBe("broken");
+    const picture = (size: string, data = "x") => page("/Im Do", "/Resources << /XObject << /Im 5 0 R >> >>", { 5: stream(`/Subtype /Image ${size} /ColorSpace /DeviceGray /BitsPerComponent 8`, data) });
+    expect(await problemOf(picture("/Width 10000 /Height 12000"))).toBe("broken");
+    expect(await problemOf(picture("/Width 10.5 /Height 10", "x".repeat(200)))).toBe("broken");
+    expect(performance.now() - started).toBeLessThan(5000);
+    // Only its end missing, the rest of the picture is drawn.
+    expect((await drawn(picture("/Width 2 /Height 4", "xxxxxx"))).list).toHaveLength(1);
+  });
+
   it("ends when a page draws itself, or its tree goes in a circle", async () => {
     const loop = stream("/Subtype /Form /Resources << /XObject << /F 5 0 R >> >>", "0 0 9 9 re f /F Do");
     expect((await drawn(page("/F Do", "/Resources << /XObject << /F 5 0 R >> >>", { 5: loop }))).list.length).toBeLessThan(20);

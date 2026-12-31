@@ -331,6 +331,33 @@ describe("Smooth borders and the mirror in the Paint panel", () => {
     expect(notice()).toContain("The borders there are smooth already");
   });
 
+  it("smooths every border after a stroke still waiting for its turn, which is kept", async () => {
+    const editor = await openEditor([plate("a")]);
+    await editor.run("paint_object", { id: "a", strokes: [shaky] });
+    await editor.run("select_objects", { ids: ["a"] });
+    await click(button("Paint"));
+    await click(button("Circle"));
+    const { Vector3 } = await import("three");
+    await click(button("Smooth borders"));
+    const smoothAll = button("Smooth all borders")!;
+    const samples = shaky.path.slice(0, 40).map(([x, y, z]) => ({ shapeId: "a", point: new Vector3(x, y, z), normal: new Vector3(0, 1, 0) }));
+    await act(async () => {
+      view().onPaintBrush!(samples as never);
+      smoothAll.click();
+    });
+    await settle();
+    expect(editor.strokes()).toEqual([["brush", "smooth", "smooth"]]);
+    expect(editor.paint()[1].path).toBeDefined();
+    expect(editor.paint()[2].path).toBeUndefined();
+  });
+
+  it("names the objects a tool insert asks for that are not there", async () => {
+    const editor = await openEditor([plate("a")]);
+    const answer = await editor.run("create_tool_insert", { ids: ["a", "gone"] });
+    expect(answer).toMatchObject({ ok: false });
+    expect(answer.error).toContain("No object with the id gone");
+  });
+
   it("smooths under the brush alone: the line drawn in the view becomes the stroke's path", async () => {
     const editor = await painting();
     await editor.run("paint_object", { id: "a", strokes: [shaky] });

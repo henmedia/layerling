@@ -192,6 +192,7 @@ function fromAscii85(data: Uint8Array) {
   };
   for (const code of data) {
     if (code === 126) break;
+    if (out.length > MAX_UNPACKED) throw new PdfPictureError("broken");
     if (code === 122 && !group.length) out.push(0, 0, 0, 0);
     if (code < 33 || code > 117) continue;
     group.push(code - 33);
@@ -309,6 +310,8 @@ class PdfFile {
       places.push([id, offset]);
     }
     places.forEach(([id, offset]) => {
+      // A place outside the data is a damaged file's; before its start the reader would count up to it step by step.
+      if (!(first + offset >= 0 && first + offset < data.length)) return;
       reader.at = first + offset;
       const value = reader.next();
       if (value === undefined) return;
@@ -424,7 +427,7 @@ function pixelsOf(file: PdfFile, stream: PdfStream, data: Uint8Array, ink: [numb
   const { dict } = stream;
   const width = file.number(dict.get("Width"));
   const height = file.number(dict.get("Height"));
-  if (!(width > 0 && height > 0) || width * height > MAX_PICTURE_PIXELS) throw new PdfPictureError("broken");
+  if (!(Number.isInteger(width) && Number.isInteger(height) && width > 0 && height > 0) || width * height > MAX_PICTURE_PIXELS) throw new PdfPictureError("broken");
   const stencil = file.get(dict.get("ImageMask")) === true;
   const bits = stencil ? 1 : file.number(dict.get("BitsPerComponent"), 8);
   if (![1, 2, 4, 8, 16].includes(bits)) throw new PdfPictureError("format");
@@ -437,10 +440,13 @@ function pixelsOf(file: PdfFile, stream: PdfStream, data: Uint8Array, ink: [numb
   const decode = file.numbers(dict.get("Decode"));
   const turned = decode.length >= 2 && decode[0] > decode[1];
   const row = Math.ceil((width * parts * bits) / 8);
+  // The end of a picture may be missing and is left out; one that is mostly missing is a damaged file's.
+  const rows = Math.min(height, Math.ceil(data.length / row));
+  if (rows * 2 < height) throw new PdfPictureError("broken");
   const most = 2 ** Math.min(bits, 8) - 1;
   const out = new Uint8ClampedArray(width * height * 4);
   const sample = new Array<number>(parts).fill(0);
-  for (let y = 0; y < height; y += 1) {
+  for (let y = 0; y < rows; y += 1) {
     for (let x = 0; x < width; x += 1) {
       for (let part = 0; part < parts; part += 1) {
         const index = x * parts + part;

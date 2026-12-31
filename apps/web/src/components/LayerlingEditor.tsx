@@ -19865,36 +19865,11 @@ export function LayerlingEditor({
    */
   const smoothPaintBorders = useCallback(() => {
     const tool = paintTool;
-    const sources = paintSourcesOf(tool).filter((source) => source.paint?.length && !source.hidden);
-    if (!tool || !sources.length) return;
-    if (sources.some((source) => source.locked)) {
-      refuseLockedSelection();
-      return;
-    }
-    const smoothed = new Map<string, WorkplaneShape>();
-    let limited = false;
-    for (const source of sources) {
-      const stroke = paintSmoothStroke(source, tool.settings);
-      if (!stroke) continue;
-      const paint = source.paint ?? [];
-      const next = { ...source, paint: [...paint, stroke] };
-      const laid = paintedBodyMesh(next);
-      if ((laid?.skipped ?? 0) > (paintedBodyMesh(source)?.skipped ?? 0)) continue;
-      if (paint.length >= PAINT_MAX_STROKES) {
-        setNotice(t("status.paintTooMany", { count: PAINT_MAX_STROKES }), true);
-        return;
-      }
-      limited ||= (laid?.smoothLimited ?? 0) > (paintedBodyMesh(source)?.smoothLimited ?? 0);
-      smoothed.set(source.id, next);
-    }
-    if (!smoothed.size) {
-      setNotice(t("status.paintSmoothNothing"));
-      return;
-    }
-    paintStrokeResetRef.current += 1;
-    commitShapes(shapesRef.current.map((shape) => smoothed.get(shape.id) ?? shape), selectedIdsRef.current, t("status.paintSmoothed"));
-    if (limited) setNotice(t("status.paintSmoothLimited"), true);
-  }, [commitShapes, paintSourcesOf, paintTool, refuseLockedSelection]);
+    if (!tool) return;
+    // Laid in turn with the strokes drawn before it: one still waiting would be left unsmoothed, or be dropped.
+    const ids = paintSourcesOf(tool).filter((source) => !source.hidden && (source.paint?.length || !source.locked)).map((source) => source.id);
+    void addPaintStroke(ids, false, (source) => [source.paint?.length ? paintSmoothStroke(source, tool.settings) : null], true);
+  }, [addPaintStroke, paintSourcesOf, paintTool]);
 
   /** Fill gaps: a stroke of its own on every body that has such specks, so Undo takes it back; none when no patch is that small. */
   const fillPaintGaps = useCallback(() => {
