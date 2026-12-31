@@ -5456,9 +5456,7 @@ export function mergedPlainGroupMesh(shape: WorkplaneShape): MeshData | null {
 
 /** All parts of a bundle with the bundles in it opened too, so their holes and solids count as the bundle's own. */
 function bundleParts(bundle: WorkplaneShape): WorkplaneShape[] {
-  return openedParts(bundle).filter((part) => !part.hidden).flatMap((part) => (
-    part.groupOperation === "bundle" && part.groupedShapes?.length ? bundleParts(part) : expandGroupsForBoolean([part])
-  ));
+  return expandBundles([bundle]).filter((part) => !part.hidden).flatMap((part) => expandGroupsForBoolean([part]));
 }
 
 function isBundleWithHole(shape: WorkplaneShape) {
