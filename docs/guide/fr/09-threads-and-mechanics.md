@@ -153,6 +153,8 @@ Le profil {{ui:bentTube.profileUChannel}} est une goulotte ouverte pour un ruban
 
 ![Une goulotte en U qui prend un virage et, devant elle, son couvercle, retourné comme il s'imprime. L'interrupteur Couvercle à clipser des réglages est activé.](shot:u-channel-lid)
 
+{{ui:prop.channelDovetail}} : Clipse les goulottes bout à bout : le début reçoit un logement dans le fond, la fin une queue qui descend par le haut dans le logement de la goulotte suivante. L'extérieur reste lisse et les deux s'impriment à plat sans supports. Un logement demande 18,5 mm de goulotte droite au début, une queue 9 mm à la fin. {{ui:prop.channelDovetailGap}} : Jeu de chaque côté de la queue : moins, c'est plus serré ; plus, c'est plus lâche. Seul le logement change, donc toutes les queues conviennent.
+
 Pour un tube rond à ouverture ronde, {{ui:prop.bellEnd}} évase le début, la fin ou les deux en emboîtement pour un autre tuyau de même diamètre extérieur, avec {{ui:prop.bellDepth}}, {{ui:prop.bellClearance}} (issu du jeu mesuré de votre imprimante) et un cône de butée à 45° à l'intérieur. L'emboîtement reste dans la portion droite et, avec {{ui:prop.tubeBoreHole}}, son alésage élargi découpe aussi lors du groupement. Emboîtement en bas sur le plateau, aucun support n'est nécessaire grâce au cône à 45° (en haut aussi) ; imprimez d'abord un court morceau test — l'étanchéité à l'air n'est pas garantie.
 
 ## Raccords de tuyauterie

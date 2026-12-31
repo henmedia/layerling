@@ -95,6 +95,7 @@ export type PrinterPlaySettingId =
   | "shell.clearance"
   | "pipeFitting.clearance"
   | "bellEnd.clearance"
+  | "channelDovetail.gap"
   | "latticeTower.play";
 
 /** Where a shape keeps the setting (`key`) and what the inspector calls its row (`property`). */
@@ -185,6 +186,8 @@ export const PRINTER_PLAY_SETTINGS: readonly PrinterPlaySetting[] = [
   { id: "pipeFitting.clearance", takes: "perSide", shape: { kind: "pipeFitting", key: "pipeFittingClearance", property: "pipeFittingClearance" } },
   // Bell end on Tube and Bent Tube (Discussion #3229): same push-fit per-side socket clearance as pipeFitting.clearance.
   { id: "bellEnd.clearance", takes: "perSide" },
+  // The dovetail that joins two U channels: a joint that is to hold by itself, not one that is to slide with play.
+  { id: "channelDovetail.gap", takes: null },
   // Lattice tower (Discussion #3211): printed pins on one part going into printed holes under the next, room across the diameter (twice the per-side play).
   { id: "latticeTower.play", takes: "total", shape: { kind: "latticeTower", key: "towerPlay", property: "towerPlay" } },
 ];

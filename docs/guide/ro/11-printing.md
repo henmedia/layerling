@@ -12,7 +12,7 @@ Deschide setările (rotița dințată din rândul de titlu, {{ui:editor.workspac
 Se întâmplă trei lucruri:
 
 - Planul de lucru preia dimensiunea patului de printare.
-- În colțul planului de lucru apar numele imprimantei și volumul ei de printare. Dacă textul te încurcă, dezactivează-l cu {{ui:workspace.showPlateLabels}} sub {{ui:workspace.workplane}}; asta se aplică și numelui proiectului din stânga-față.
+- În colțul planului de lucru apar numele imprimantei și volumul ei de printare. Dacă textul te încurcă, dezactivează-l cu {{ui:workspace.showPlateLabels}} sub {{ui:workspace.workplane}}; asta se aplică și numelui proiectului din stânga-față. La Bambu Lab H2D, H2D Pro, H2C sau X2D, placa umbrește și benzile la care ajunge doar una dintre cele două duze.
 - layerling te **avertizează** când ceva nu încape. Pentru a lăsa piese lângă placă fără mesaj, dezactivează {{ui:workspace.warnBedOverhang}} la {{ui:workspace.workplane}}; exportul tot avertizează. {{ui:status.bedOverhangOff}} din mesaj face același lucru.
 
 Cele mai multe profiluri de imprimantă provin din OrcaSlicer. Dacă preferi să lucrezi fără o imprimantă, alege {{ui:workspace.printerNone}}. Poți seta și manual dimensiunea planului de lucru.

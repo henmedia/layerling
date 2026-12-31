@@ -10618,7 +10618,7 @@ html[data-theme="dark"] .touch-multi-select {
 
 .corner-ruler-handle {
   fill: #ffffff;
-  stroke: #b66108;
+  stroke: var(--corner-ruler-color, #b66108);
   stroke-width: 2.4;
   vector-effect: non-scaling-stroke;
   pointer-events: all;
@@ -10635,7 +10635,7 @@ html[data-theme="dark"] .touch-multi-select {
    The pointer follows the arm's direction on the screen (cornerRulerArmCursor, Discussion #1743); ew-resize is the fallback. */
 .corner-ruler-end-handle {
   fill: #ffffff;
-  stroke: #b66108;
+  stroke: var(--corner-ruler-color, #b66108);
   stroke-width: 2;
   vector-effect: non-scaling-stroke;
   pointer-events: all;
@@ -11917,8 +11917,10 @@ html:is([data-pointer="touch"], [data-pointer="pen"]) :has(> input[type="range"]
   display: inline-flex;
   align-items: center;
   gap: 2px;
-  width: 58px;
-  padding: 4px 6px;
+  /* The direction buttons stand on the side they turn to, in every language. */
+  direction: ltr;
+  width: 112px;
+  padding: 2px 3px;
   border-radius: 4px;
   border: 1px solid rgba(224, 210, 196, 0.92);
   background: rgba(255, 255, 255, 0.98);
@@ -11945,6 +11947,29 @@ html:is([data-pointer="touch"], [data-pointer="pen"]) :has(> input[type="range"]
 
 .rotation-edit span {
   color: #796550;
+}
+
+.rotation-edit .rotation-direction {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 3px;
+  background: transparent;
+  color: #796550;
+  cursor: pointer;
+}
+
+.rotation-edit .rotation-direction:hover {
+  background: rgba(196, 107, 26, 0.14);
+}
+
+.rotation-edit .rotation-direction[aria-pressed="true"] {
+  background: #b45f14;
+  color: #fff;
 }
 
 .rotation-angle-badge {

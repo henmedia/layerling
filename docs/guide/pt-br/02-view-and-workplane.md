@@ -328,6 +328,8 @@ Em {{ui:workspace.customSnapGrids}} no mesmo lugar você adiciona seus próprios
 
 {{ui:workspace.browserBackLeaves}}: o Voltar do navegador leva do projeto à página inicial. Desative se uma roda inclinável ou um botão lateral do mouse tira você de um projeto sem querer; o Voltar então mantém o projeto aberto, e o botão de início continua saindo dele. Enquanto você segura o botão do meio para mover a vista, o Voltar é ignorado de qualquer forma.
 
+{{ui:workspace.cornerRulerColor}}: os braços, as marcas e as alças do esquadro ficam com esta cor, em todos os projetos neste navegador. Sem uma cor escolhida por você, eles são marrons nos temas claros e laranja nos escuros; a seta redonda no campo de cor restaura isso.
+
 {{ui:workspace.startWithCornerRuler}}: todo projeto novo neste navegador passa a começar com um esquadro na origem; veja [Medição e anotações](chapter:measuring-and-notes). Os projetos que você já tem continuam como estão, e um esquadro que você remove de um projeto continua removido. Abaixo dele, {{ui:workspace.startCornerRulerPlace}} oferece {{ui:workspace.startCornerRulerPlace.origin}} ou {{ui:workspace.startCornerRulerPlace.plateCorner}}: o esquadro então abrange a mesa do projeto, com o canto dele na frente à esquerda.
 
 ### Plano de trabalho: mesa e impressora

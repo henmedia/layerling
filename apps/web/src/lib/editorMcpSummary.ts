@@ -8,9 +8,10 @@ import { normalizeShapedFullness, normalizeShapedRim, normalizeShapedSide, norma
 import { TURNING_KNOB_KEYS, turningKnobFieldsOf, turningKnobPlan } from "@/lib/turningKnob";
 import { SHELF_CONNECTOR_KEYS, shelfConnectorFieldsOf, shelfConnectorPlan } from "@/lib/shelfConnector";
 import { PIPE_FITTING_KEYS, pipeFittingFieldsOf, pipeFittingHasBranch, pipeFittingPlan } from "@/lib/pipeFittingPlan";
-import { PANEL_SCALE_KEYS, panelScaleDialShowsNumbers, panelScaleLinearNumberSide, panelScaleSettings } from "@/lib/panelScale";
+import { PANEL_SCALE_KEYS, panelScaleDialShowsNumbers, panelScaleLinearNumberSide, panelScaleSettings, panelScaleWords } from "@/lib/panelScale";
 import { bentTubeBellPlanFromSettings, tubeBellPlan } from "@/lib/tubeBell";
 import { bentTubeSettings } from "@/lib/bentTubeGeometry";
+import { channelDovetailPlan } from "@/lib/uChannelDovetail";
 import { CUSTOM_THREAD_INSERT } from "@/lib/threadInsert";
 import { corrugatedLayout } from "@/lib/corrugatedSheet";
 import { gemstoneLayout } from "@/lib/gemstone";
@@ -227,6 +228,17 @@ function mcpShapeSettings(shape: WorkplaneShape): Record<string, string | number
       delete settings.bellEnd;
       delete settings.bellDepth;
       delete settings.bellClearance;
+    }
+    // The dovetail ends as built: none on another profile or where the channel has no room for them.
+    const dovetail = channelDovetailPlan(bentTubeSettings(shape));
+    if (dovetail.mode !== "none") {
+      settings.channelDovetail = dovetail.mode;
+      // Only a socket carries the gap.
+      if (dovetail.mode === "end") delete settings.channelDovetailGap;
+      else settings.channelDovetailGap = dovetail.gap;
+    } else {
+      delete settings.channelDovetail;
+      delete settings.channelDovetailGap;
     }
   }
   // So do a corrugated sheet and a profile bar: the stored measures may be more than the section takes.
@@ -734,11 +746,12 @@ function mcpPanelScaleSettings(shape: WorkplaneShape): Record<string, string | n
   return {
     panelScaleType: s.panelScaleType,
     ...(isDial
-      ? { panelScaleDiameter: s.panelScaleDiameter, panelScaleAngle: s.panelScaleAngle, panelScaleArc: s.panelScaleArc }
+      ? { panelScaleDiameter: s.panelScaleDiameter, panelScaleAngle: s.panelScaleAngle, panelScaleRotation: s.panelScaleRotation, panelScaleArc: s.panelScaleArc }
       : { panelScaleLength: s.panelScaleLength }),
-    panelScaleFrom: s.panelScaleFrom,
-    panelScaleTo: s.panelScaleTo,
-    panelScaleSteps: s.panelScaleSteps,
+    // Words set the major ticks themselves; the values and steps are only read without them.
+    ...(panelScaleWords(s.panelScaleLabels).length > 0
+      ? { panelScaleLabels: s.panelScaleLabels }
+      : { panelScaleFrom: s.panelScaleFrom, panelScaleTo: s.panelScaleTo, panelScaleSteps: s.panelScaleSteps }),
     panelScaleMinor: s.panelScaleMinor,
     panelScaleTickLength: s.panelScaleTickLength,
     panelScaleTickWidth: s.panelScaleTickWidth,

@@ -328,6 +328,8 @@ Ugyanitt a {{ui:workspace.customSnapGrids}} alatt saját illesztési lépéseket
 
 {{ui:workspace.browserBackLeaves}}: a böngésző Vissza gombja a tervből a kezdőlapra visz. Kapcsold ki, ha egy billenthető görgő vagy az egér oldalsó gombja véletlenül kidob a tervből; ekkor a Vissza nyitva hagyja a tervet, a kezdőlap gombbal pedig továbbra is kiléphetsz. Amíg a középső gombot nyomva tartod a nézet mozgatásához, a Vissza mindenképpen figyelmen kívül marad.
 
+{{ui:workspace.cornerRulerColor}}: a derékszögvonalzó szárai, osztásai és fogantyúi ezt a színt kapják, a böngésző minden tervében. Saját szín nélkül a világos témákban barnák, a sötétekben narancssárgák; a színmező kerek nyila ezt állítja vissza.
+
 {{ui:workspace.startWithCornerRuler}}: ebben a böngészőben ekkor minden új terv derékszögvonalzóval indul az origóban, lásd [Mérés és jegyzetek](chapter:measuring-and-notes). A meglévő tervek változatlanok maradnak, és ha egy tervből eltávolítod a vonalzót, az nem jön vissza. Alatta a {{ui:workspace.startCornerRulerPlace}} választása {{ui:workspace.startCornerRulerPlace.origin}} vagy {{ui:workspace.startCornerRulerPlace.plateCorner}}: a vonalzó ekkor a terv tárgyasztalát fogja át, a sarka elöl balra van.
 
 ### Munkasík: tárgyasztal és nyomtató

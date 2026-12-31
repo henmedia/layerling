@@ -12,7 +12,7 @@ Odpri nastavitve (zobnik v naslovni vrstici, {{ui:editor.workspaceSettings}}) in
 S tem se zgodijo tri stvari:
 
 - Delovna ravnina dobi velikost tiskalne postelje.
-- V kotu delovne površine stojita ime tiskalnika in njegov delovni prostor. Komur napis moti, ga izklopi pod {{ui:workspace.workplane}} z {{ui:workspace.showPlateLabels}}; to velja tudi za ime načrta spredaj levo.
+- V kotu delovne površine stojita ime tiskalnika in njegov delovni prostor. Komur napis moti, ga izklopi pod {{ui:workspace.workplane}} z {{ui:workspace.showPlateLabels}}; to velja tudi za ime načrta spredaj levo. Pri Bambu Lab H2D, H2D Pro, H2C ali X2D so na plošči osenčeni tudi pasovi, ki jih doseže le ena od obeh šob.
 - layerling **opozori**, če kaj ne ustreza. Če želiš dele odlagati ob plošči brez sporočila, izklopi {{ui:workspace.warnBedOverhang}} pod {{ui:workspace.workplane}}; izvoz kljub temu opozori. Enako naredi {{ui:status.bedOverhangOff}} v samem sporočilu.
 
 Večina profilov tiskalnikov izvira iz OrcaSlicerja. Če želiš delati brez tiskalnika, izberi {{ui:workspace.printerNone}}. Velikost delovne ravnine lahko nastaviš tudi ročno.
