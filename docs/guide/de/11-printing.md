@@ -13,7 +13,7 @@ Damit passiert dreierlei:
 
 - Die Arbeitsebene bekommt die Größe des Druckbetts.
 - In der Ecke der Arbeitsebene stehen der Name des Druckers und sein Bauraum. Wen die Beschriftung stört, schaltet sie unter {{ui:workspace.workplane}} mit {{ui:workspace.showPlateLabels}} ab; das gilt auch für den Namen des Entwurfs vorne links.
-- layerling **warnt**, wenn etwas nicht passt. Willst du Teile neben der Platte ablegen, ohne dass die Meldung erscheint, schalte unter {{ui:workspace.workplane}} {{ui:workspace.warnBedOverhang}} aus; der Export warnt trotzdem.
+- layerling **warnt**, wenn etwas nicht passt. Willst du Teile neben der Platte ablegen, ohne dass die Meldung erscheint, schalte unter {{ui:workspace.workplane}} {{ui:workspace.warnBedOverhang}} aus; der Export warnt trotzdem. Dasselbe macht {{ui:status.bedOverhangOff}} in der Meldung selbst.
 
 Die meisten Druckerprofile stammen aus OrcaSlicer. Möchtest du ohne Drucker arbeiten, wählst du {{ui:workspace.printerNone}}. Die Größe der Arbeitsebene kannst du auch von Hand einstellen.
 

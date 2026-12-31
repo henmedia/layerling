@@ -8522,6 +8522,8 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "status.bedOverhangMany": "{count} badan tidak muat dalam isipadu binaan {printer}",
   "status.bedOverhangDismiss": "Sembunyikan amaran untuk badan ini (badan yang keluar daripada isipadu binaan kemudian akan memberi amaran semula)",
   "status.bedOverhangMove": "Alihkan ke atas plat",
+  "status.bedOverhangOff": "Jangan beri amaran lagi",
+  "status.bedOverhangOffDone": "Amaran dimatikan untuk reka bentuk ini dan yang baharu. Hidupkannya semula dalam tetapan di bawah {page}.",
   "bed.side.left": "{mm} ke kiri",
   "bed.side.right": "{mm} ke kanan",
   "bed.side.back": "{mm} ke belakang",

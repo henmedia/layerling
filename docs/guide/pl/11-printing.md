@@ -13,7 +13,7 @@ Dzieją się trzy rzeczy:
 
 - Płaszczyzna robocza przyjmuje rozmiar stołu drukarki.
 - W narożniku płaszczyzny roboczej pojawiają się nazwa drukarki i jej przestrzeń robocza. Jeśli napis przeszkadza, wyłącz go przez {{ui:workspace.showPlateLabels}} w sekcji {{ui:workspace.workplane}}. Dotyczy to też nazwy projektu z przodu po lewej.
-- layerling **ostrzega**, gdy coś się nie mieści. Aby odkładać części obok płyty bez komunikatu, wyłącz {{ui:workspace.warnBedOverhang}} w {{ui:workspace.workplane}}; eksport nadal ostrzega.
+- layerling **ostrzega**, gdy coś się nie mieści. Aby odkładać części obok płyty bez komunikatu, wyłącz {{ui:workspace.warnBedOverhang}} w {{ui:workspace.workplane}}; eksport nadal ostrzega. To samo robi {{ui:status.bedOverhangOff}} w samym komunikacie.
 
 Większość profili drukarek pochodzi z OrcaSlicera. Jeśli wolisz pracować bez drukarki, wybierz {{ui:workspace.printerNone}}. Rozmiar płaszczyzny roboczej możesz też ustawić ręcznie.
 

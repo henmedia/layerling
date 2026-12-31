@@ -687,7 +687,7 @@ Bővebben: [Fedél nyitott testhez](chapter:edges-and-hollowing#fedel-nyitott-te
 
 ### Miért mondja a layerling, hogy egy alkatrész nem fér el a nyomtatóban?
 
-Az alkatrész túlnyúlik a tárgyasztal szélén, vagy magasabb, mint amit a kiválasztott nyomtató nyomtatni tud. Ez csak egy figyelmeztetés, és bezárható. Válaszd ki a nyomtatódat a beállításokban, vagy vágd szét a túl nagy alkatrészt ezzel: {{ui:editor.tool.split}}.
+Az alkatrész túlnyúlik a tárgyasztal szélén, vagy magasabb, mint amit a kiválasztott nyomtató nyomtatni tud. Ez csak egy figyelmeztetés, és bezárható. Válaszd ki a nyomtatódat a beállításokban, vagy vágd szét a túl nagy alkatrészt ezzel: {{ui:editor.tool.split}}. Ha nem kéred az üzenetet, kattints benne erre: {{ui:status.bedOverhangOff}}.
 
 Bővebben: [Ha valami nem fér el](chapter:printing#ha-valami-nem-fer-el)
 

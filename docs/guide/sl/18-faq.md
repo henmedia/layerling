@@ -687,7 +687,7 @@ Več: [Pokrov za odprto telo](chapter:edges-and-hollowing#pokrov-za-odprto-telo)
 
 ### Zakaj layerling pravi, da del ne gre v tiskalnik?
 
-Del sega čez rob plošče ali je višji, kot lahko natisne izbrani tiskalnik. To je samo namig in ga lahko zapreš. V nastavitvah izberi svoj tiskalnik ali prevelik del razreži z orodjem {{ui:editor.tool.split}}.
+Del sega čez rob plošče ali je višji, kot lahko natisne izbrani tiskalnik. To je samo namig in ga lahko zapreš. V nastavitvah izberi svoj tiskalnik ali prevelik del razreži z orodjem {{ui:editor.tool.split}}. Če sporočila nočeš, v njem klikni {{ui:status.bedOverhangOff}}.
 
 Več: [Kadar kaj ne ustreza](chapter:printing#kadar-kaj-ne-ustreza)
 

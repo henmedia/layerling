@@ -687,7 +687,7 @@ Pour en savoir plus : [Un couvercle pour un corps ouvert](chapter:edges-and-holl
 
 ### Pourquoi layerling dit-il qu'une pièce ne tient pas dans l'imprimante ?
 
-La pièce dépasse du bord du plateau ou est plus haute que ce que peut construire l'imprimante choisie. Ce n'est qu'une indication, que l'on peut fermer. Choisissez votre imprimante dans les paramètres, ou découpez une pièce trop grande avec {{ui:editor.tool.split}}.
+La pièce dépasse du bord du plateau ou est plus haute que ce que peut construire l'imprimante choisie. Ce n'est qu'une indication, que l'on peut fermer. Choisissez votre imprimante dans les paramètres, ou découpez une pièce trop grande avec {{ui:editor.tool.split}}. Si vous ne voulez pas du message, cliquez sur {{ui:status.bedOverhangOff}} dans celui-ci.
 
 Pour en savoir plus : [Quand quelque chose ne va pas](chapter:printing#quand-quelque-chose-ne-va-pas)
 

@@ -8541,6 +8541,8 @@ export const MESSAGES_EN = {
   "status.bedOverhangMany": "{count} bodies do not fit the build volume of the {printer}",
   "status.bedOverhangDismiss": "Hide the warning for these bodies (a body that leaves the build volume later warns again)",
   "status.bedOverhangMove": "Move onto the plate",
+  "status.bedOverhangOff": "Don't warn again",
+  "status.bedOverhangOffDone": "Warning switched off for this design and new ones. Switch it on again in the settings under {page}.",
   "bed.side.left": "{mm} left",
   "bed.side.right": "{mm} right",
   "bed.side.back": "{mm} back",

@@ -9117,6 +9117,8 @@ export const MESSAGES_UK: Partial<Record<MessageKey | PluralMessageKey, string>>
   "status.bedOverhangMany.one": "{count} тіло не вміщується в об’єм друку {printer}",
   "status.bedOverhangDismiss": "Сховати попередження для цих тіл (тіло, яке вийде за об’єм друку пізніше, знову його викличе)",
   "status.bedOverhangMove": "Перемістити на пластину",
+  "status.bedOverhangOff": "Більше не попереджати",
+  "status.bedOverhangOffDone": "Попередження вимкнено для цього й нових проєктів. Увімкнути його знову можна в налаштуваннях, у розділі {page}.",
   "bed.side.left": "{mm} ліворуч",
   "bed.side.right": "{mm} праворуч",
   "bed.side.back": "{mm} ззаду",

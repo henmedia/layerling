@@ -9129,6 +9129,8 @@ export const MESSAGES_RU: Partial<Record<MessageKey | PluralMessageKey, string>>
   "status.bedOverhangMany.one": "В область печати {printer} не помещается {count} тело",
   "status.bedOverhangDismiss": "Скрыть предупреждение для этих тел (тело, которое позже выйдет за область печати, снова вызовет предупреждение)",
   "status.bedOverhangMove": "Вернуть на стол",
+  "status.bedOverhangOff": "Больше не предупреждать",
+  "status.bedOverhangOffDone": "Предупреждение отключено для этого и новых проектов. Включить его снова можно в настройках, в разделе {page}.",
   "bed.side.left": "Слева {mm}",
   "bed.side.right": "Справа {mm}",
   "bed.side.back": "Сзади {mm}",
