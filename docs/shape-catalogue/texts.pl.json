@@ -379,6 +379,14 @@
   "about": "Ramka na zdjęcie z profilowaną listwą, miejscem na szybę i tył oraz otworami do zawieszenia.",
   "example": "Ramka na zdjęcie 10 × 15 cm."
  },
+ "lithophane": {
+  "about": "Zdjęcie jako cienka płytka, która pokazuje obraz, gdy prześwieca przez nią światło: płaska, wygięta, jako okrągła lampa albo jako lampion o czterech bokach.",
+  "example": "Zdjęcie rodzinne jako lampka nocna."
+ },
+ "lithophaneStand": {
+  "about": "Listwa ze szczeliną na płaską litofanię albo okrągła lub kwadratowa podstawa lampy, z miejscem na świeczkę LED (tealight) albo oprawkę E27 lub E14.",
+  "example": "Podstawka na płytkę ze zdjęciem na parapet."
+ },
  "ruler": {
   "about": "Narzędzie pomiarowe, którego nigdy się nie eksportuje.",
   "example": "Sprawdzanie odległości na płycie."

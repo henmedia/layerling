@@ -156,6 +156,7 @@ import { cornerRadiusDragPatch, endRadiusDragPatch } from "@/lib/roundedBoxGeome
 import { narrowCrossWidth, narrowEndWidth, normalizeSlopeSide, SLOPE_MIN_END, slopeAlongWidth, slopeEndHeight } from "@/lib/slopeAlong";
 import { TransformOverlay, captureLostMidDrag, pointerOwnsDrag, useHeldPointers, continuousSnappedWheelRotation, rotationNeedleAngle, getElevationMeasureKey, measureKeyForHandle, ROTATION_WHEEL_SHIFT_SNAP_DEGREES, ROTATION_WHEEL_SNAP_DEGREES, snappedRotationDelta, snappedWheelRotation, type DimensionMark, type EditingCorner, type EditingDimension, type EditingRotation, type PinnedRotationWheelView, type RotationAxis, type RotationPlaneView, type RotationReadout, type TransformHandleKind, type TransformOverlayState } from "@/components/workplane/TransformOverlay";
 import { type AlignAxes, type FrameCuboid } from "@/lib/alignFrame";
+import type { LithophaneCompanionKind } from "@/lib/lithophane/edit";
 import type { AlignAxis, AlignHandleStatus, AlignSpread, AlignTarget, BlendDetail, GridSize, MeasurementAccuracy, ShapeAsset, WorkplaneNote, WorkplaneNoteAnchor, WorkplaneShape, WorkplaneWorkspaceSettings } from "@/types/layerling";
 import { guideLines, referencePoints } from "@/lib/workplaneNotes";
 import { guideLineAxisTargets, guideLineIntersections, noteToGuideLine, type GuideLineSegment } from "@/lib/guideLines";
@@ -460,6 +461,8 @@ type WorkplaneViewportProps = {
   onArchPartCutout?: () => void;
   /** Adds an ordinary cylinder shaft hole (dial) or capsule slider slot (linear) centered on a panel scale. */
   onPanelScaleHole?: (measure?: number) => void;
+  /** Adds what a lithophane stands on, or a picture frame it goes into, beside it. */
+  onLithophaneCompanion?: (kind: LithophaneCompanionKind) => void;
   /** Puts the selected D-Sub opening's screw holes beside it. */
   onPortPresetWithScrewHoles?: (patch: Partial<WorkplaneShape>) => void;
   uChannelHasLid?: boolean;
@@ -2899,6 +2902,7 @@ export function WorkplaneViewport({
   onFixKeyringTab,
   onArchPartCutout,
   onPanelScaleHole,
+  onLithophaneCompanion,
   onPortPresetWithScrewHoles,
   uChannelHasLid,
   onUChannelLid,
@@ -14878,6 +14882,7 @@ export function WorkplaneViewport({
           onFixKeyringTab={onFixKeyringTab}
           onArchPartCutout={onArchPartCutout}
           onPanelScaleHole={onPanelScaleHole}
+          onLithophaneCompanion={onLithophaneCompanion}
           onPortPresetWithScrewHoles={onPortPresetWithScrewHoles}
           uChannelHasLid={uChannelHasLid}
           onUChannelLid={onUChannelLid}

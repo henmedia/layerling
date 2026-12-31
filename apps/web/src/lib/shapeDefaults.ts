@@ -92,6 +92,8 @@ export function shapeDefaultsAsset(kind: WorkplaneShape["kind"], vesaSpacing?: n
   if (kind === "archPart") return null;
   // A picture frame's box follows its settings, which its panel sets; there is no size of the kind to keep.
   if (kind === "pictureFrame") return null;
+  // So do a lithophane and its stand (Discussion #2976).
+  if (kind === "lithophane" || kind === "lithophaneStand") return null;
   // A caged ladder's box follows its settings too (Discussion #2571).
   if (kind === "cagedLadder") return null;
   // The entry stairs follow their settings as well (Discussion #2602).

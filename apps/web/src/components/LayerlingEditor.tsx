@@ -494,6 +494,11 @@ import { LATTICE_TOWER_KEYS, withLatticeTowerScale } from "@/lib/latticeTower";
 import { latticeTowerUpdatePatch } from "@/lib/latticeTowerEdit";
 import { PANEL_SCALE_KEYS, validatePanelScaleMcpParams } from "@/lib/panelScale";
 import { panelScaleCompanionHole, panelScaleUpdatePatch } from "@/lib/panelScaleEdit";
+import { lithophanePhotoFromFile } from "@/components/workplane/LithophanePhotoCard";
+import { lithophaneCompanion, lithophaneStandSettingsPatch, lithophaneUpdatePatch, type LithophaneCompanionKind } from "@/lib/lithophane/edit";
+import { firstShadePhotosFitted, lithophaneFromRequest, lithophaneStandFromRequest, shadePhotosFromRequest } from "@/lib/lithophane/mcp";
+import { lithophaneBox, lithophaneHeightForPhoto, lithophaneStartCount, lithophaneStartSize, lithophaneWidthForPhoto, normalizeLithophaneSettings } from "@/lib/lithophane/settings";
+import { lithophaneStandBox, lithophaneStandStart, normalizeLithophaneStandSettings } from "@/lib/lithophane/stand";
 import { numberedOnFormerArchPart } from "@/lib/archPartEdgeNumbers";
 import { archPartPieceCount, archPartPieces } from "@/lib/archPartShape";
 import { archPartCutoutShape, mcpArchPartPatch, mcpNamesArchPartFields, withArchPartRegions } from "@/lib/archPartWall";
@@ -504,7 +509,8 @@ import { normalizeRuinSettings, RUIN_DEFAULTS, type RuinSettings } from "@/lib/b
 import { LOOSE_BRICKS_MAX } from "@/lib/surfaceTextureLooseBricks";
 import { canChangeSurfaceTexture, canTextureSurface, isSurfacePatternBundle, laysLooseBricks, looseBricksChanged, offersSurfaceTexture, offersSurfaceTextureMask, rememberPatternColor, reopenedLooseBricks, sceneWithSurfaceBody, shapeUnderSurfaceTexture, surfaceTextureEntry, surfaceTextureGoldShape, surfacePatternLabel, surfacePatternPartOf, surfacePatternPartWay, surfaceTextureResultShape, SurfaceTextureMaskTooDenseError, surfaceTextureInput, surfaceTextureInputAsync, surfaceTextureInputReady, surfaceTextureMaskOf, surfaceTextureMasksFor, surfaceTextureLayersToMake, surfaceTextureLayerPlaced, mergedSurfaceTextureOutcome, releaseIdleSurfaceTextureWorker, textureSurfaceOffThread } from "@/lib/surfaceTextureShape";
 import { vaseSettingsFromRequest } from "@/lib/vaseRelief";
-import { normalizeVaseSettings, parseVaseSettingsInput } from "@/lib/vaseSettings";
+import { floorLayout } from "@/lib/vase/vase-geometry.mjs";
+import { normalizeVaseSettings, parseVaseSettingsInput, vaseSettingsInFrame } from "@/lib/vaseSettings";
 import { mcpShapeWarning } from "@/lib/mcpShapeWarning";
 import { normalizePatties, pattiesEvenSize, pattiesFan, pattiesSettingsInput, pattiesShapePatch, pattiesSvg, type PattiesSettings } from "@/lib/pattiesPattern";
 import { pattiesPlanOfShape } from "@/lib/pattiesGeometry";
@@ -25499,6 +25505,16 @@ export function LayerlingEditor({
     commitShapes([...shapesRef.current, cutout], [cutout.id], t("archPart.cutoutAdded"));
   }, [commitShapes, selectedShape, selectedShapes.length]);
 
+  /** Adds what a lithophane stands on, or a picture frame it goes into, beside it, ready to print (Discussion #2976). */
+  const addLithophaneCompanion = useCallback((kind: LithophaneCompanionKind) => {
+    if (selectedShapes.length !== 1 || !selectedShape || selectedShape.kind !== "lithophane") return;
+    const made = lithophaneCompanion(selectedShape, kind, shapesRef.current);
+    if (!made) return;
+    const name = t(kind === "frame" ? "shape.pictureFrame" : "shape.lithophaneStand");
+    const body = canonicalizeShape({ ...made, id: createLocalId("shape"), name } as WorkplaneShape);
+    commitShapes([...shapesRef.current, body], [body.id], t("lithophane.added", { name }));
+  }, [commitShapes, selectedShape, selectedShapes.length]);
+
   /** Adds an ordinary cylinder shaft hole (dial) or capsule slider slot (linear) centered on the selected panel scale. */
   const addPanelScaleHole = useCallback((measure?: number) => {
     if (selectedShapes.length !== 1 || !selectedShape || selectedShape.kind !== "panelScale") return;
@@ -26942,7 +26958,10 @@ export function LayerlingEditor({
           if (shape.kind === "vase") {
             const requested = parseVaseSettingsInput(params.vase);
             if (params.vase !== undefined && !requested) throw new Error("vase must be an object of vase settings, or its JSON text");
+            const photosGiven = requested?.photoWall;
+            if (requested?.photoWall) requested.photoWall = await shadePhotosFromRequest(requested.photoWall, null, lithophanePhotoFromFile);
             const vase = normalizeVaseSettings(vaseSettingsFromRequest(requested, shape.vase));
+            if (photosGiven && vase.photoWall) vase.photoWall = firstShadePhotosFitted(floorLayout(vaseSettingsInFrame(vase, shapeWidth(shape), shapeDepth(shape), shape.height)), vase.photoWall, photosGiven);
             if (vaseNeedsPatternMaps(vase)) await ensureVasePatternMaps();
             shape = { ...shape, ...vaseShapePatch(shape, vase) };
           }
@@ -26955,6 +26974,24 @@ export function LayerlingEditor({
             const width = requestedWidth ?? natural.width;
             const depth = requestedDepth ?? natural.depth;
             shape = { ...shape, pictureFrame, width, depth, height: requestedHeight ?? natural.height, size: resizedShapeSize(width, depth) };
+          }
+          // A lithophane (Discussion #2976) starts as large as its photo asks, unless a size is asked for; its depth follows.
+          if (shape.kind === "lithophane") {
+            const requested = params.lithophane === undefined ? {} : await lithophaneFromRequest(params.lithophane, undefined, lithophanePhotoFromFile);
+            const lithophane = normalizeLithophaneSettings({ count: lithophaneStartCount(requested.form), ...requested });
+            const start = lithophaneStartSize(lithophane);
+            const sized = { width: requestedWidth ?? start.width, height: requestedHeight ?? start.height, lithophane };
+            // With one of the two sizes asked for, the other follows the photo's proportions.
+            if (requestedWidth !== undefined && requestedHeight === undefined) sized.height = lithophaneHeightForPhoto(sized);
+            if (requestedHeight !== undefined && requestedWidth === undefined) sized.width = lithophaneWidthForPhoto(lithophane, requestedHeight);
+            const box = lithophaneBox(sized);
+            shape = { ...shape, lithophane, ...box, size: resizedShapeSize(box.width, box.depth) };
+          }
+          if (shape.kind === "lithophaneStand") {
+            const lithophaneStand = normalizeLithophaneStandSettings(params.lithophaneStand === undefined ? undefined : lithophaneStandFromRequest(params.lithophaneStand));
+            const start = lithophaneStandStart(lithophaneStand);
+            const box = lithophaneStandBox({ width: requestedWidth ?? start.width, depth: requestedDepth ?? start.depth, height: requestedHeight ?? start.height, lithophaneStand });
+            shape = { ...shape, lithophaneStand, ...box, size: resizedShapeSize(box.width, box.depth) };
           }
           if (shape.kind === "patties") {
             if (params.patties !== undefined) {
@@ -27528,6 +27565,16 @@ export function LayerlingEditor({
             if (!(key in patch)) Object.assign(patch, { [key]: value });
           });
         }
+        if (target.kind === "lithophane" && !target.importedMesh && !target.cadBrep && !target.groupedShapes?.length) {
+          // Discussion #2976: laid over its own settings; of width and height the one not asked for follows, as in the panel.
+          const change = params.lithophane === undefined ? undefined : await lithophaneFromRequest(params.lithophane, target.lithophane, lithophanePhotoFromFile);
+          const fitted = lithophaneUpdatePatch(target, change, { width: patch.width, height: patch.height });
+          const { width, depth, height, size, ...rest } = fitted;
+          Object.assign(patch, { ...rest, ...patch }, width === undefined ? {} : { width, depth, height, size });
+        }
+        if (target.kind === "lithophaneStand" && params.lithophaneStand !== undefined && !target.importedMesh && !target.cadBrep && !target.groupedShapes?.length) {
+          Object.assign(patch, { ...lithophaneStandSettingsPatch(target, lithophaneStandFromRequest(params.lithophaneStand)), ...patch });
+        }
         if (target.kind === "cagedLadder" && CAGED_LADDER_KEYS.some((key) => params[key] !== undefined)) {
           // Discussion #2571: the ladder's box follows its settings, as in the panel, unless a size is asked for as well.
           Object.assign(patch, cagedLadderUpdatePatch(target, patch));
@@ -27589,9 +27636,12 @@ export function LayerlingEditor({
         if (target.kind === "vase" && params.vase !== undefined) {
           const requested = parseVaseSettingsInput(params.vase);
           if (!requested) throw new Error("vase must be an object of vase settings, or its JSON text");
-          const vase = normalizeVaseSettings(vaseSettingsFromRequest(requested, target.vase));
-          if (vaseNeedsPatternMaps(vase)) await ensureVasePatternMaps();
           const withSettings = { ...target, ...patch };
+          const hadPhotos = normalizeVaseSettings(target.vase).photoWall, photosGiven = requested.photoWall;
+          if (requested.photoWall) requested.photoWall = await shadePhotosFromRequest(requested.photoWall, hadPhotos, lithophanePhotoFromFile);
+          const vase = normalizeVaseSettings(vaseSettingsFromRequest(requested, target.vase));
+          if (photosGiven && vase.photoWall && !hadPhotos) vase.photoWall = firstShadePhotosFitted(floorLayout(vaseSettingsInFrame(vase, shapeWidth(withSettings), shapeDepth(withSettings), withSettings.height)), vase.photoWall, photosGiven);
+          if (vaseNeedsPatternMaps(vase)) await ensureVasePatternMaps();
           Object.assign(patch, vaseShapePatch({ width: shapeWidth(withSettings), depth: shapeDepth(withSettings), height: withSettings.height }, vase));
         }
         if (target.kind === "gridfinity") Object.assign(patch, mcpGridfinityPatch(params));
@@ -37915,6 +37965,7 @@ export function LayerlingEditor({
           onTextBlock={selectedShapes.length === 1 && offersTextBlock(selectedShape) && !historyViewState ? makeTextBlock : undefined}
           onFixKeyringTab={selectedShapes.length === 1 && selectedShape?.keyringTab && !historyViewState ? () => void fixKeyringTab() : undefined}
           onArchPartCutout={selectedShapes.length === 1 && selectedShape?.kind === "archPart" && !selectedShape.archPartCutout && !bodyLocked(selectedShape) && !historyViewState ? addArchPartCutout : undefined}
+          onLithophaneCompanion={selectedShapes.length === 1 && selectedShape?.kind === "lithophane" && !bodyLocked(selectedShape) && !historyViewState ? addLithophaneCompanion : undefined}
           onPanelScaleHole={selectedShapes.length === 1 && selectedShape?.kind === "panelScale" && !bodyLocked(selectedShape) && !historyViewState ? addPanelScaleHole : undefined}
           onPortPresetWithScrewHoles={selectedShapes.length === 1 && (selectedShape?.kind === "port" || portOfScrewHoleGroup(selectedShape)) && !historyViewState ? choosePortPresetWithScrewHoles : undefined}
           uChannelHasLid={selectedShapes.length !== 1 || !selectedShape ? undefined : isUChannel(selectedShape) ? Boolean(uChannelLidOf(selectedShape, shapes)) : selectedShape.bentTubeLid?.of ? shapes.some((shape) => shape.id === selectedShape.bentTubeLid?.of) : undefined}

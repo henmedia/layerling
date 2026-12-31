@@ -50,7 +50,7 @@ import { createGridfinityGeometry, gridfinityLabelTextGiven } from "@/lib/gridfi
 import { gridfinityLabelLetters } from "@/lib/gridfinityLabelText";
 import { gridfinityLabelColor, gridfinityLetterGroups, gridfinityLettersInBox } from "@/lib/gridfinityLetterColor";
 import { createKnurlGeometry } from "@/lib/knurlGeometry";
-import { createVaseGeometry, fittedVaseMesh } from "@/lib/vaseShape";
+import { createVaseGeometry, fittedVaseMesh, vaseShadeLight } from "@/lib/vaseShape";
 import { vaseDraftBuild, vaseDraftBuildChangeCount, vaseSettingsKey } from "@/lib/vaseSettings";
 import { createTeardropGeometry } from "@/lib/teardropGeometry";
 import { createKeyholeGeometry } from "@/lib/keyholeShape";
@@ -91,6 +91,11 @@ import { createPanelScaleGeometry } from "@/lib/panelScaleGeometry";
 import { createBrickGeometry } from "@/lib/brickGeometry";
 import { createBrailleGeometry } from "@/lib/brailleGeometry";
 import { pictureFrameSettingsKey } from "@/lib/pictureFrame/frameSettings";
+import { LITHOPHANE_GLOW_ATTRIBUTE, createLithophaneGeometry, createLithophaneStandGeometry, lithophaneGlows } from "@/lib/lithophane/geometry";
+import type { ShadeLight } from "@/lib/lithophane/shade";
+import { LITHOPHANE_GLOW_GLSL } from "@/lib/lithophane/thickness";
+import { lithophaneSettingsKey } from "@/lib/lithophane/settings";
+import { lithophaneStandSettingsKey } from "@/lib/lithophane/stand";
 import { buildGroupDisplayMesh, drawnPartColorMeshes, groupCutsAsParts, groupOpensAsDrawn, restoreGroupedChildren } from "@/lib/editorBooleans";
 import { boundsForShapesOfVertices, localGroupBounds } from "@/lib/editorMeshCore";
 import { groupedContentScale } from "@/lib/groupScale";
@@ -1268,6 +1273,8 @@ export function tapeShapeTopologyText(shape: WorkplaneShape): string {
     // A building part is joined into one body once the kernel is there (archPartShape.ts).
     archPartKernel: shape.kind === "archPart" ? manifoldRevision() : undefined,
     pictureFrame: shape.kind === "pictureFrame" ? pictureFrameSettingsKey(shape.pictureFrame) : undefined,
+    lithophane: shape.kind === "lithophane" ? `${lithophaneSettingsKey(shape.lithophane)}${lithophaneGlows(shape) ? "~lit" : ""}` : undefined,
+    lithophaneStand: shape.kind === "lithophaneStand" ? lithophaneStandSettingsKey(shape.lithophaneStand) : undefined,
     // A frame's keyhole hangers are cut once the kernel is there (pictureFrameShape.ts).
     pictureFrameKernel: shape.kind === "pictureFrame" ? pictureFrameKernelRevision(shape.pictureFrame) : undefined,
     loftTiltX: shape.loftTiltX,
@@ -2307,6 +2314,8 @@ export function shapeGeometrySignature(shape: WorkplaneShape): string {
     // A building part is joined into one body once the kernel is there (archPartShape.ts).
     archPartKernel: shape.kind === "archPart" ? manifoldRevision() : undefined,
     pictureFrame: shape.kind === "pictureFrame" ? pictureFrameSettingsKey(shape.pictureFrame) : undefined,
+    lithophane: shape.kind === "lithophane" ? `${lithophaneSettingsKey(shape.lithophane)}${lithophaneGlows(shape) ? "~lit" : ""}` : undefined,
+    lithophaneStand: shape.kind === "lithophaneStand" ? lithophaneStandSettingsKey(shape.lithophaneStand) : undefined,
     // A frame's keyhole hangers are cut once the kernel is there (pictureFrameShape.ts).
     pictureFrameKernel: shape.kind === "pictureFrame" ? pictureFrameKernelRevision(shape.pictureFrame) : undefined,
     loftTiltX: shape.loftTiltX,
@@ -4343,7 +4352,7 @@ export function shownRoundWithoutPaint(shape: WorkplaneShape): boolean {
   if (shape.importedMesh) return !shapeHasShapeDeform(shape) && hasRoundedNormals(shape.importedMesh);
   if (shapeFlare(shape)) return false;
   if (shape.kind === "cylinder" || shape.kind === "ellipse") return shapeCylinderSlice(shape) === undefined;
-  return shape.kind === "sphere" || shape.kind === "cone" || shape.kind === "scribble";
+  return shape.kind === "sphere" || shape.kind === "cone" || shape.kind === "scribble" || shape.kind === "lithophane";
 }
 
 /** The drawn surface of bodies without their paint, by the geometry they share: a stroke added to a large body finds its tree. */
@@ -4378,7 +4387,8 @@ function unpaintedSurface(shape: WorkplaneShape): DrawnSurface | null {
  * bands from the angles between them, with paint as without (taperGeometryForShape).
  */
 function paintedRoundGeometry(shape: WorkplaneShape, indexed: THREE.BufferGeometry): THREE.BufferGeometry {
-  if (Math.abs(shape.extrudeTwist ?? 0) > 1e-6 || shapeHasAlongDeform(shape)) return toCreasedNormals(indexed, Math.PI / 6);
+  // A photo's relief has too many small faces to look each of them up on the body without its paint.
+  if (Math.abs(shape.extrudeTwist ?? 0) > 1e-6 || shapeHasAlongDeform(shape) || shape.kind === "lithophane") return toCreasedNormals(indexed, Math.PI / 6);
   const surface = unpaintedSurface(shape);
   if (!surface) return toCreasedNormals(indexed, Math.PI / 6);
   const geometry = indexed.toNonIndexed();
@@ -4530,8 +4540,15 @@ export function sharedShapeMaterial(shape: WorkplaneShape, vertexColors = false,
   const pattern = shape.hole ? undefined : finish.pattern;
   const reflection = shape.hole ? 0 : finish.reflection;
   const depthBias = shapeSurfacePolygonOffset(Boolean(shape.hole), selected, depthRank);
+  // A lithophane with its light on shines by itself, in the light worked out for each of its points (Discussion #2976).
+  const lit = !look && !vertexColors && lithophaneGlows(shape);
+  // So does a lampshade with photos in its wall, from a picture of its light laid round it.
+  const shade = look || vertexColors || shape.kind !== "vase" || shape.hole || shape.importedMesh || shape.groupedShapes?.length ? null
+    : vaseShadeLight({ id: shape.id, width: shapeWidth(shape), depth: shapeDepth(shape), height: shape.height, vase: shape.vase });
   const key = JSON.stringify({
     color,
+    ...(lit ? { lit } : {}),
+    ...(shade ? { shade: [shadeLightId(shade.light), shade.map] } : {}),
     vertexColors,
     transparent: Boolean(shape.hole) || seeThrough,
     opacity: shape.hole ? holeOpacity(shape) : seeThrough ? TRANSPARENT_SOLID_OPACITY : 1,
@@ -4567,10 +4584,85 @@ export function sharedShapeMaterial(shape: WorkplaneShape, vertexColors = false,
     material.envMapIntensity = reflection;
   }
   if (!shape.hole) addOverhangTint(material, pattern);
+  if (lit) addLithophaneLight(material);
+  if (shade) addShadeLight(material, shade);
   material.userData.cached = true;
   material.userData.sharedShapeMaterialKey = key;
   sharedShapeMaterialCache.set(key, { material, users: 0 });
   return material;
+}
+
+/**
+ * The light of a lithophane: each point shines in its own brightness instead of being shaded, whatever the lamps of the
+ * scene. While the overhangs are shown the body is shaded as any other, so their hatching can be seen; and so are points
+ * without light of their own (a twisted group cuts its parts anew and leaves it behind).
+ */
+function addLithophaneLight(material: THREE.MeshStandardMaterial) {
+  const hatch = material.onBeforeCompile;
+  const name = material.customProgramCacheKey();
+  material.onBeforeCompile = (shader, renderer) => {
+    hatch.call(material, shader, renderer);
+    shader.vertexShader = shader.vertexShader
+      .replace("#include <common>", `#include <common>\nattribute vec3 ${LITHOPHANE_GLOW_ATTRIBUTE};\nvarying vec3 vLithophaneGlow;`)
+      .replace("#include <begin_vertex>", `#include <begin_vertex>\nvLithophaneGlow = ${LITHOPHANE_GLOW_ATTRIBUTE};`);
+    shader.fragmentShader = shader.fragmentShader
+      .replace("#include <common>", "#include <common>\nvarying vec3 vLithophaneGlow;")
+      .replace(
+        "#include <emissivemap_fragment>",
+        "#include <emissivemap_fragment>\nif ( uOverhangOn < 0.5 && vLithophaneGlow.r > 0.0 ) {\n\ttotalEmissiveRadiance = vLithophaneGlow;\n\tdiffuseColor.rgb = vec3( 0.0 );\n\troughnessFactor = 1.0;\n}",
+      );
+  };
+  material.customProgramCacheKey = () => `${name}-lithophane`;
+}
+
+const shadeLightIds = new WeakMap<ShadeLight, number>();
+let shadeLightCount = 0;
+/** A number for a shade's light, for the keys of materials. */
+function shadeLightId(light: ShadeLight) {
+  let id = shadeLightIds.get(light);
+  if (id === undefined) shadeLightIds.set(light, (id = shadeLightCount += 1));
+  return id;
+}
+
+/** The light of a lampshade with photos in its wall: each point shines as its place round the axis and its height say. */
+function addShadeLight(material: THREE.MeshStandardMaterial, { light, map, up }: NonNullable<ReturnType<typeof vaseShadeLight>>) {
+  const texture = new THREE.DataTexture(light.values, light.width, light.height, THREE.RedFormat, THREE.UnsignedByteType);
+  texture.wrapS = THREE.RepeatWrapping;
+  texture.minFilter = texture.magFilter = THREE.LinearFilter;
+  texture.unpackAlignment = 1;
+  texture.needsUpdate = true;
+  material.addEventListener("dispose", () => texture.dispose());
+  const hatch = material.onBeforeCompile;
+  const name = material.customProgramCacheKey();
+  material.onBeforeCompile = (shader, renderer) => {
+    hatch.call(material, shader, renderer);
+    // The shape's point turned back to the vase's own axes, z up (fittedVaseMesh).
+    Object.assign(shader.uniforms, {
+      uShadeLight: { value: texture },
+      uShadeScale: { value: new THREE.Vector2(1 / map.sx, -1 / map.sz) },
+      uShadeMiddle: { value: new THREE.Vector2(map.cx, map.cy) },
+      uShadeUp: { value: new THREE.Vector2(up.scale, up.from) },
+    });
+    shader.vertexShader = shader.vertexShader
+      .replace("#include <common>", "#include <common>\nvarying vec3 vShadeAt;")
+      .replace("#include <begin_vertex>", "#include <begin_vertex>\nvShadeAt = position;");
+    shader.fragmentShader = shader.fragmentShader
+      .replace("#include <common>", "#include <common>\nvarying vec3 vShadeAt;\nuniform sampler2D uShadeLight;\nuniform vec2 uShadeScale;\nuniform vec2 uShadeMiddle;\nuniform vec2 uShadeUp;")
+      .replace(
+        "#include <emissivemap_fragment>",
+        `#include <emissivemap_fragment>
+if ( uOverhangOn < 0.5 ) {
+\tvec2 shadeAt = vShadeAt.xz * uShadeScale + uShadeMiddle;
+\tfloat shadeLight = textureLod( uShadeLight, vec2( atan( shadeAt.y, shadeAt.x ) / 6.283185307, vShadeAt.y * uShadeUp.x + uShadeUp.y ), 0.0 ).r;
+\t// Seen at a slant the light goes a longer way through the wall: a round shade gets darker towards its sides.
+\tshadeLight *= mix( 0.6, 1.0, sqrt( abs( dot( normal, normalize( vViewPosition ) ) ) ) );
+\ttotalEmissiveRadiance = ${LITHOPHANE_GLOW_GLSL("shadeLight")};
+\tdiffuseColor.rgb = vec3( 0.0 );
+\troughnessFactor = 1.0;
+}`,
+      );
+  };
+  material.customProgramCacheKey = () => `${name}-shade`;
 }
 
 /**
@@ -5389,6 +5481,12 @@ export function createShapeObject(
     case "pictureFrame":
       addMesh(group, sharedShapeGeometry(geometryCacheKey, () => createPictureFrameGeometry(shape)), material, shape);
       break;
+    case "lithophane":
+      addMesh(group, sharedShapeGeometry(geometryCacheKey, () => createLithophaneGeometry(shape)), material, shape);
+      break;
+    case "lithophaneStand":
+      addMesh(group, sharedShapeGeometry(geometryCacheKey, () => createLithophaneStandGeometry(shape)), material, shape);
+      break;
     case "windowFrame":
       addMesh(group, sharedShapeGeometry(geometryCacheKey, () => createWindowFrameGeometry({ ...shape, width, depth, height })), material, shape);
       break;
@@ -6058,10 +6156,11 @@ export function addShapeEdgeDecorations(group: THREE.Group, mesh: THREE.Mesh, pr
   const complexEdges =
     shape.kind === "mesh" ||
     Boolean(shape.importedMesh) ||
-    ["cone", "pyramid", "trapezohedron", "roof", "roundRoof", "halfSphere", "paraboloid", "curvedCone", "shapedCylinder", "head", "egg", "torus", "tube", "ring", "star", "gear", "hirth", "pulley", "bearing", "wedge", "cove", "profileBar", "corrugatedSheet", "gemstone", "archPart", "pictureFrame", "windowFrame", "cagedLadder", "entryStairs", "houseRoof", "marbleTrack", "gratingPlatform", "brick", "braille", "panelScale", "pipeClamp", "polygon", "heart", "crescent", "sector", "slot", "dovetail", "vesaPlate", "skadis", "screwBoss", "snapFit", "latch", "rib", "hinge", "gridfinity", "knurl", "teardrop", "keyhole", "arrow", "port", "counterbore", "countersink", "doubleCountersink", "finishingWasher", "turningKnob", "shelfConnector", "pipeFitting", "honeycomb", "patties", "loft"].includes(shape.kind);
+    ["cone", "pyramid", "trapezohedron", "roof", "roundRoof", "halfSphere", "paraboloid", "curvedCone", "shapedCylinder", "head", "egg", "torus", "tube", "ring", "star", "gear", "hirth", "pulley", "bearing", "wedge", "cove", "profileBar", "corrugatedSheet", "gemstone", "archPart", "pictureFrame", "lithophaneStand", "windowFrame", "cagedLadder", "entryStairs", "houseRoof", "marbleTrack", "gratingPlatform", "brick", "braille", "panelScale", "pipeClamp", "polygon", "heart", "crescent", "sector", "slot", "dovetail", "vesaPlate", "skadis", "screwBoss", "snapFit", "latch", "rib", "hinge", "gridfinity", "knurl", "teardrop", "keyhole", "arrow", "port", "counterbore", "countersink", "doubleCountersink", "finishingWasher", "turningKnob", "shelfConnector", "pipeFitting", "honeycomb", "patties", "loft"].includes(shape.kind);
   const importedTriangleCount = shape.importedMesh?.triangleCount ?? 0;
   // A vase's relief has an edge at every rib: drawn like a heavy imported mesh, without the lines.
-  const frameTriangleCount = shape.kind === "pictureFrame" ? (prepared.index ? prepared.index.count : (prepared.getAttribute("position")?.count ?? 0)) / 3 : 0;
+  // A lithophane's relief is one small edge beside the other: it never gets lines.
+  const frameTriangleCount = shape.kind === "lithophane" ? Infinity : shape.kind === "pictureFrame" ? (prepared.index ? prepared.index.count : (prepared.getAttribute("position")?.count ?? 0)) / 3 : 0;
   // Painting cuts a body into many more triangles than it had, imported or not. The CAD kernel's own edges, drawn where a
   // chosen body has them, cost nothing.
   const cadEdgesShown = Boolean(group.userData.showEdges && shape.importedMesh && shape.cadDisplayEdgesVersion === 2 && shape.cadDisplayEdges?.length);
@@ -6094,7 +6193,7 @@ export function addShapeEdgeDecorations(group: THREE.Group, mesh: THREE.Mesh, pr
       // A slope along folds its curved top in short pieces the same way.
       // A part of a twisted group or bundle is cut into the group's bands (applyGroupedContentTaper) and folds the same way.
       const twisted = Math.abs(shape.extrudeTwist ?? 0) > 1e-6 || shapeHasAlongDeform(shape) || Boolean(prepared.userData.twistBanded);
-      const selectedThreshold = shape.importedMesh ? NORMAL_IMPORTED_SELECTION_EDGE_ANGLE : shape.kind === "thread" || shape.kind === "egg" || shape.kind === "shapedCylinder" || shape.kind === "turningKnob" || shape.kind === "shelfConnector" || shape.kind === "pipeFitting" || shape.kind === "marbleTrack" || shape.kind === "latticeTower" || shape.kind === "panelScale" || shape.kind === "sector" || (shape.kind === "gemstone" && shape.gemCut === "cabochon") || (shape.kind === "arrow" && shape.arrowStyle === "curved") || (shape.kind === "polygon" && (shape.cornerFillet ?? 0) > 0) || twisted || Boolean(shapeFlare(shape)) || (shape.transparent && !shape.hole) ? 25 : 1;
+      const selectedThreshold = shape.importedMesh ? NORMAL_IMPORTED_SELECTION_EDGE_ANGLE : shape.kind === "thread" || shape.kind === "egg" || shape.kind === "shapedCylinder" || shape.kind === "turningKnob" || shape.kind === "shelfConnector" || shape.kind === "pipeFitting" || shape.kind === "marbleTrack" || shape.kind === "latticeTower" || shape.kind === "panelScale" || shape.kind === "lithophaneStand" || shape.kind === "sector" || (shape.kind === "gemstone" && shape.gemCut === "cabochon") || (shape.kind === "arrow" && shape.arrowStyle === "curved") || (shape.kind === "polygon" && (shape.cornerFillet ?? 0) > 0) || twisted || Boolean(shapeFlare(shape)) || (shape.transparent && !shape.hole) ? 25 : 1;
       // A part-coloured group's surface can carry extra corners for its colour boundaries; its lines follow the plain mesh.
       const edgeSource = (prepared.userData.edgesSource as THREE.BufferGeometry | undefined) ?? prepared;
       // Every kite of a trapezohedron is planar, so a 1° threshold shows all kite-to-kite creases even at 24 sides without showing diagonal splits.

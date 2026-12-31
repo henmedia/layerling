@@ -379,6 +379,14 @@
   "about": "Ein Bilderrahmen mit Profilleiste, Platz für Glas und Rückwand und Schlüssellöchern zum Aufhängen.",
   "example": "Ein Rahmen für ein Foto im Format 10 × 15 cm."
  },
+ "lithophane": {
+  "about": "Ein Foto als dünne Platte, die das Bild zeigt, wenn Licht hindurchscheint: flach, gebogen, als runde Lampe oder als Laterne mit vier Seiten.",
+  "example": "Ein Familienfoto als Nachtlicht."
+ },
+ "lithophaneStand": {
+  "about": "Eine Leiste mit Schlitz für eine flache Lithophanie oder ein runder oder eckiger Fuß für eine Lampe, mit Platz für ein LED-Teelicht oder eine E27- oder E14-Fassung.",
+  "example": "Ein Ständer für eine Fotoplatte auf der Fensterbank."
+ },
  "ruler": {
   "about": "Ein Messwerkzeug, das nie exportiert wird.",
   "example": "Einen Abstand auf der Platte prüfen."

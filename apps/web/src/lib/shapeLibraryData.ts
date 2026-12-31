@@ -47,7 +47,7 @@ export const SHAPE_LIBRARY_SECTIONS: readonly { id: Exclude<ShapeLibrarySectionI
   // on a 25 mm grid, openGrid's board, snap and connector, and the T-Clip with its seat: one kind (`skadis`), one section.
   { id: "wallSystem", shapes: ["skadis", "skadisBin", "skadisCup", "skadisBoard", "skadisRail", "skadisRailPeg", "skadisOpenGrid", "skadisOpenGridSnap", "skadisOpenGridConnector", "skadisTClip", "skadisTClipSeat", "skadisJoiner", "skadisEdgeJoiner", "skadisSnapPeg", "frenchCleat", "shelfConnector"] },
   { id: "lettering", shapes: ["text", "braille", "nameTag", "iconTag", "qrCode"] },
-  { id: "decorative", shapes: ["star", "heart", "crescent", "patties", "pictureFrame"] },
+  { id: "decorative", shapes: ["star", "heart", "crescent", "patties", "pictureFrame", "lithophane", "lithophaneStand"] },
   { id: "helpers", shapes: ["ruler"] },
   { id: "architecture", shapes: ["archPart-cottage", "archPart-brick", "archPart-victorian", "archPart-industrial", "archPart-western", "archPart-gothic", "archPart-signs", "archPart", "archPart-roof", "houseRoof", "corrugatedSheet", "windowFrame", "cagedLadder", "entryStairs", "gratingPlatform", "latticeTower"] },
   // Building bricks (brick.ts): one kind, an entry per type in a common size; flat ones first, then bricks, slopes, round ones and the rest.
@@ -114,6 +114,8 @@ export const SHAPE_LABEL_KEYS: Record<string, MessageKey> = {
   corrugatedSheet: "shape.corrugatedSheet",
   gemstone: "shape.gemstone",
   pictureFrame: "shape.pictureFrame",
+  lithophane: "shape.lithophane",
+  lithophaneStand: "shape.lithophaneStand",
   windowFrame: "shape.windowFrame",
   vesaPlate: "shape.vesaPlate",
   vesaPlate75: "shape.vesaPlate",

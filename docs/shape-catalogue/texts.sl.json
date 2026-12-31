@@ -379,6 +379,14 @@
   "about": "Okvir za sliko s profilirano letvijo, prostorom za steklo in hrbtno ploščo ter ključavničnimi odprtinami za obešanje.",
   "example": "Okvir za fotografijo 10 × 15 cm."
  },
+ "lithophane": {
+  "about": "Fotografija kot tanka plošča, ki pokaže sliko, ko skoznjo sije svetloba: ravna, ukrivljena, kot okrogla svetilka ali kot laterna s štirimi stranicami.",
+  "example": "Družinska fotografija kot nočna lučka."
+ },
+ "lithophaneStand": {
+  "about": "Letev z režo za ravno litofanijo oziroma okrogel ali kvadraten podstavek svetilke, s prostorom za čajno LED-lučko ali grlo E27 ali E14.",
+  "example": "Stojalo za ploščo s fotografijo na okenski polici."
+ },
  "ruler": {
   "about": "Merilno orodje, ki se nikoli ne izvozi.",
   "example": "Preverjanje razdalje na plošči."

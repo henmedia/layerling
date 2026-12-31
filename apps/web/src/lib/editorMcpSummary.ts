@@ -33,10 +33,11 @@ import { DEFAULT_NARROWER_WIDTH } from "@/lib/textFillChoice";
 import { surfaceTextureEntry } from "@/lib/surfaceTextureShape";
 import { type LayerlingMcpShapeSummary } from "@/lib/layerlingMcpProtocol";
 import { vaseSettingsWithoutPictureData } from "@/lib/vaseRelief";
-import { vaseSettingsChanges } from "@/lib/vaseSettings";
+import { vaseSettingsChanges, vaseSettingsInFrame } from "@/lib/vaseSettings";
 import { normalizePatties } from "@/lib/pattiesSettings";
 import { pictureFrameHangerLayout } from "@/lib/pictureFrame/frameHangers";
 import { pictureFrameTurnLayout } from "@/lib/pictureFrame/frameHolders";
+import { mcpLithophaneReport, mcpShadePhotosReport } from "@/lib/lithophane/mcp";
 import { pictureFramePair } from "@/lib/pictureFrame/framePair";
 import { normalizePictureFrameSettings } from "@/lib/pictureFrame/frameSettings";
 import { GRIDFINITY_LABEL_FONTS, gridfinityOutlinePoints } from "@/lib/gridfinityGeometry";
@@ -140,6 +141,8 @@ function mcpShapeSettings(shape: WorkplaneShape): Record<string, string | number
       // The vase's many settings go out as text too, only those that differ from the defaults; one's own picture for a
       // relief by its size alone (given back so, the vase keeps the picture it has).
       settings[key] = JSON.stringify(vaseSettingsWithoutPictureData(vaseSettingsChanges(value)));
+      const frame = { width: shape.width ?? shape.size, depth: shape.depth ?? shape.size, height: shape.height };
+      Object.assign(settings, mcpShadePhotosReport(vaseSettingsInFrame(value, frame.width, frame.depth, frame.height), frame));
     } else if (key === "pictureFrame" && value && typeof value === "object") {
       // A picture frame's settings go out whole, as text: sent back as they are, they give the same frame.
       settings[key] = JSON.stringify(normalizePictureFrameSettings(shape.pictureFrame));
@@ -151,6 +154,9 @@ function mcpShapeSettings(shape: WorkplaneShape): Record<string, string | number
       const turn = pictureFrameTurnLayout(shape.pictureFrame);
       if (turn.noRoom) settings.pictureFrameTurnButtonsNoRoom = true;
       else if (turn.buttons.length) settings.pictureFrameTurnButtons = turn.buttons.length;
+    } else if ((key === "lithophane" || key === "lithophaneStand") && shape.kind === key && !shape.importedMesh && !shape.groupedShapes?.length) {
+      // A lithophane's settings and its stand's, whole as text; the photo by its size alone (lithophane/mcp.ts).
+      Object.assign(settings, mcpLithophaneReport(shape));
     } else if (key === "patties" && shape.patties) {
       // A pattern plate's settings go out whole, as text: sent back as they are, they give the same plate.
       settings[key] = JSON.stringify(normalizePatties(shape.patties));

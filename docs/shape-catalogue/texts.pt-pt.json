@@ -379,6 +379,14 @@
   "about": "Uma moldura com perfil, espaço para vidro e fundo, e furos tipo fechadura para a pendurar.",
   "example": "Uma moldura para uma fotografia de 10 × 15 cm."
  },
+ "lithophane": {
+  "about": "Uma fotografia como placa fina que mostra a imagem quando a luz a atravessa: plana, curva, como candeeiro redondo ou como lanterna de quatro lados.",
+  "example": "Uma fotografia de família como luz de presença."
+ },
+ "lithophaneStand": {
+  "about": "Uma barra com uma fenda para uma litofania plana, ou uma base redonda ou quadrada para um candeeiro, com espaço para uma vela de chá LED ou um casquilho E27 ou E14.",
+  "example": "Um suporte para uma placa com fotografia no parapeito da janela."
+ },
  "ruler": {
   "about": "Uma ferramenta de medição que nunca é exportada.",
   "example": "Verificar uma distância na mesa."

@@ -379,6 +379,14 @@
   "about": "O ramă foto cu profil, loc pentru geam și spate și găuri tip cheie pentru agățare.",
   "example": "O ramă pentru o fotografie de 10 × 15 cm."
  },
+ "lithophane": {
+  "about": "O fotografie sub formă de placă subțire care arată imaginea când lumina trece prin ea: plată, curbată, ca lampă rotundă sau ca felinar cu patru laturi.",
+  "example": "O fotografie de familie ca lumină de noapte."
+ },
+ "lithophaneStand": {
+  "about": "O bară cu o fantă pentru o litofanie plată sau un postament rotund ori pătrat pentru o lampă, cu loc pentru o lumânare pastilă LED sau o dulie E27 ori E14.",
+  "example": "Un suport pentru o placă cu fotografie pe pervaz."
+ },
  "ruler": {
   "about": "O unealtă de măsurare care nu se exportă niciodată.",
   "example": "Verificarea unei distanțe pe platformă."

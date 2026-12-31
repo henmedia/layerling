@@ -379,6 +379,14 @@
   "about": "Um porta-retrato com moldura, espaço para vidro e fundo, e furos tipo fechadura para pendurar.",
   "example": "Um porta-retrato para uma foto de 10 × 15 cm."
  },
+ "lithophane": {
+  "about": "Uma foto como placa fina que mostra a imagem quando a luz a atravessa: plana, curva, como luminária redonda ou como lanterna de quatro lados.",
+  "example": "Uma foto da família como luz noturna."
+ },
+ "lithophaneStand": {
+  "about": "Uma barra com uma fenda para uma litofania plana, ou uma base redonda ou quadrada para uma luminária, com espaço para uma vela réchaud de LED ou um soquete E27 ou E14.",
+  "example": "Um suporte para uma placa com foto no parapeito da janela."
+ },
  "ruler": {
   "about": "Uma ferramenta de medição que nunca é exportada.",
   "example": "Conferir uma distância na mesa."

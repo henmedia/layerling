@@ -140,7 +140,7 @@ export const LYL_LIMITS = {
 
 const SHAPE_KINDS = new Set([
   "box", "roundedBox", "cylinder", "slot", "ellipse", "sphere", "sketch", "scribble", "cone", "pyramid", "trapezohedron", "roof", "text", "roundRoof",
-  "halfSphere", "paraboloid", "curvedCone", "shapedCylinder", "head", "egg", "torus", "tube", "bentTube", "pipeFitting", "star", "heart", "crescent", "sector", "gear", "hirth", "pulley", "bearing", "patties", "honeycomb", "hinge", "knurl", "dovetail", "skadis", "screwBoss", "snapFit", "latch", "rib", "counterbore", "countersink", "doubleCountersink", "finishingWasher", "turningKnob", "shelfConnector", "teardrop", "keyhole", "arrow", "port", "loft", "vase", "thread", "spring", "gridfinity", "ring", "wedge", "cove", "profileBar", "corrugatedSheet", "gemstone", "archPart", "pictureFrame", "windowFrame", "vesaPlate", "pipeClamp", "cagedLadder", "entryStairs", "houseRoof", "marbleTrack", "gratingPlatform", "latticeTower", "panelScale", "brick", "braille", "polygon", "icosahedron", "ruler", "mesh",
+  "halfSphere", "paraboloid", "curvedCone", "shapedCylinder", "head", "egg", "torus", "tube", "bentTube", "pipeFitting", "star", "heart", "crescent", "sector", "gear", "hirth", "pulley", "bearing", "patties", "honeycomb", "hinge", "knurl", "dovetail", "skadis", "screwBoss", "snapFit", "latch", "rib", "counterbore", "countersink", "doubleCountersink", "finishingWasher", "turningKnob", "shelfConnector", "teardrop", "keyhole", "arrow", "port", "loft", "vase", "thread", "spring", "gridfinity", "ring", "wedge", "cove", "profileBar", "corrugatedSheet", "gemstone", "archPart", "pictureFrame", "lithophane", "lithophaneStand", "windowFrame", "vesaPlate", "pipeClamp", "cagedLadder", "entryStairs", "houseRoof", "marbleTrack", "gratingPlatform", "latticeTower", "panelScale", "brick", "braille", "polygon", "icosahedron", "ruler", "mesh",
 ]);
 
 /** A pulley's number settings (types/layerling.ts), checked on reading a design. */
@@ -566,8 +566,8 @@ function safeArchivePath(path: string) {
 
 /** One's own height picture of a setting, as the text the setting holds (Base64 of its grey values). */
 const SETTING_PICTURE_MEDIA_TYPE = "application/vnd.layerling.setting-picture";
-/** The settings that hold such a picture, wherever they lie in a body's definition (a texture's layers, a vase). */
-const SETTING_PICTURE_KEYS = new Set(["imageOwn", "patternImage"]);
+/** The settings that hold such a picture, wherever they lie in a body's definition (a texture's layers, a vase, a lithophane). */
+const SETTING_PICTURE_KEYS = new Set(["imageOwn", "patternImage", "photo"]);
 /** A shorter text stays where it is: a file of its own would not be worth its entry. */
 const SETTING_PICTURE_MIN_CHARS = 2048;
 
@@ -2639,6 +2639,11 @@ function validateShapeDefinition(definition: Record<string, unknown>, label: str
   // built (lib/pictureFrame/frameSettings), so only what is not an object at all is refused.
   if (definition.pictureFrame !== undefined && (definition.pictureFrame === null || typeof definition.pictureFrame !== "object" || Array.isArray(definition.pictureFrame))) {
     throw new Error(`${label}.pictureFrame must be an object of frame settings`);
+  }
+  // A lithophane's settings and its stand's (Discussion #2976), the same way: lib/lithophane/settings and stand.
+  for (const key of ["lithophane", "lithophaneStand"] as const) {
+    const settings = definition[key];
+    if (settings !== undefined && (settings === null || typeof settings !== "object" || Array.isArray(settings))) throw new Error(`${label}.${key} must be an object of settings`);
   }
   // A QR code's settings (#553): a text and known choices. Old projects have none.
   if (definition.qrCode !== undefined && !normalizeQrSettings(definition.qrCode)) {

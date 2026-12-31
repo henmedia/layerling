@@ -31,7 +31,7 @@ layerling でのパーツ作りは、どれもシェイプから始まります�
 - **{{ui:library.section.systems}}：** {{ui:shape.gridfinity}}のビンとベースプレート、{{ui:shape.toolInsert}}、ケースを作るための実寸のシングルボードコンピューター{{ui:shape.sbcBoard}}、ねじ穴や風の通り道を壁に貫通させられるシロッコファンや軸流ファンの{{ui:shape.fan}}、{{ui:shape.vesaPlate75}}、{{ui:shape.energyChain}}、ビー玉転がし用の{{ui:shape.marbleTrack}}。
 - **{{ui:library.section.wallSystem}}：** 5 × 15 mm の穴が 40 mm 間隔で並ぶ有孔ボード用の{{ui:shape.skadis}}、{{ui:shape.skadisBin}}、{{ui:shape.skadisCup}}、{{ui:shape.skadisBoard}}、さらに{{ui:shape.skadisRail}}、{{ui:shape.skadisRailPeg}}、{{ui:shape.skadisOpenGrid}}、{{ui:shape.skadisOpenGridSnap}}、{{ui:shape.skadisOpenGridConnector}}、{{ui:shape.skadisTClip}}、{{ui:shape.skadisTClipSeat}}、{{ui:shape.skadisJoiner}}、{{ui:shape.skadisEdgeJoiner}}、{{ui:shape.skadisSnapPeg}}、そしてどんな壁にも使える{{ui:shape.frenchCleat}}と{{ui:shape.shelfConnector}}。くわしくは[ねじ、歯車、その他の部品](chapter:threads-and-mechanics)を見てください。
 - **{{ui:library.section.lettering}}：** 円弧や自分の曲線にそわせることもできる{{ui:shape.text}}、{{ui:shape.braille}}、{{ui:shape.nameTag}}、{{ui:shape.iconTag}}、{{ui:shape.qrCode}}。くわしくは[テキスト](chapter:text)を見てください。
-- **{{ui:library.section.decorative}}：** {{ui:shape.star}}、{{ui:shape.heart}}、{{ui:shape.crescent}}、ステンシルやスタンプ用の模様入りプレート{{ui:shape.patties}}、{{ui:shape.pictureFrame}}。
+- **{{ui:library.section.decorative}}：** {{ui:shape.star}}、{{ui:shape.heart}}、{{ui:shape.crescent}}、ステンシルやスタンプ用の模様入りプレート{{ui:shape.patties}}、{{ui:shape.pictureFrame}}。{{ui:shape.lithophane}}は光を透かすと写真が浮かび上がる板で、{{ui:shape.lithophaneStand}}はそれを立てておく台です。
 - **{{ui:library.section.helpers}}：** {{ui:shape.ruler}}。測るためだけの道具で、エクスポートしたファイルには入りません。
 - **{{ui:library.section.architecture}}：** {{ui:shape.archPart}}（窓、ドア、屋根、看板用の 9 つのスタイル）、{{ui:shape.houseRoof}}、{{ui:shape.corrugatedSheet}}、{{ui:shape.windowFrame}}、{{ui:shape.cagedLadder}}、{{ui:shape.latticeTower}}、{{ui:shape.entryStairs}}、{{ui:shape.gratingPlatform}}。
 - **{{ui:library.section.bricks}}：** 一般的なポッチ間隔のはめ込みブロックを、あらゆるサイズで： {{ui:brick.entry.plate}}、{{ui:brick.entry.tile}}、{{ui:brick.entry.jumper}}、{{ui:brick.entry.corner}}、{{ui:brick.entry.baseplate}}、{{ui:shape.brick}}、スロープ、{{ui:brick.entry.ridge}}、{{ui:brick.entry.round}}、{{ui:brick.entry.cone}}、{{ui:brick.entry.arch}}、{{ui:brick.entry.steps}}、{{ui:brick.entry.gutter}}、{{ui:brick.type.figure}}、{{ui:brick.type.movingFigure}}、{{ui:brick.entry.pinHole}}、大型ブロックとミニブロック。
@@ -213,6 +213,8 @@ layerling でのパーツ作りは、どれもシェイプから始まります�
 | {{ui:shape.crescent}} | アクセサリー、ペンダント、象嵌向けの三日月です。{{ui:prop.crescentThickness}}で弧の太さを変え、{{ui:prop.crescentTipFillet}}で両端の尖りを丸められます。 |
 | {{ui:shape.patties}} | ステンシル、通気グリル、スタンプ用に、ハニカム・格子・ストライプ・ハートなどの穴や凸模様を並べたプレートです。{{ui:prop.pattiesPattern}}と{{ui:prop.pattiesMode}}で設定します。 |
 | {{ui:shape.pictureFrame}} | 写真やリトファン用の裏段差（落とし込み）、裏板、スタンド、壁掛けフックを備えた印刷可能なフォトフレームです。 |
+| {{ui:shape.lithophane}} | 光を透かすと写真が浮かび上がる薄い板です。平らな形、カーブした形、丸いランプ、4 面のランタンにできます。{{ui:lithophane.load}} で自分の写真を読みこむと、光を当てたときの見え方がすぐカードに表示されます。 |
+| {{ui:shape.lithophaneStand}} | 平らなリトファンを差し込む溝のあるバー、またはランプ用の丸い台座か四角い台座です。台座には LED ティーライトや、E27・E14 のソケットが入ります。 |
 
 **{{ui:library.section.helpers}}**
 
@@ -601,6 +603,8 @@ Z方向に層として積み重ねたコピー（格子やリングの積み重�
 
 {{ui:vase.purpose}}の 3 つ目の選択肢は{{ui:prop.vaseLamp}}です（これもライブラリに専用のタイルがあります）。サポートなしで印刷できるシェードの形（{{ui:vase.profileShadeCone}}、{{ui:vase.profileShadeBell}}、{{ui:vase.profileShadeDome}}、{{ui:vase.profileShadeLantern}}、{{ui:vase.profileShadeDrum}}）、うすい壁、ソケット用の支えが付きます。{{ui:prop.vaseLampSpokes}}を使うとソケットのまわりの板がスポークで支えたリングになり、光やあたたかい空気が通ります。{{ui:vase.lampOnBase}}にすると底のないシェードが、中に LED ライトやねじ式ソケットを入れる専用の台座の上に乗ります（{{ui:prop.vaseLampBaseShape}}、{{ui:prop.vaseLampBaseHeight}}、{{ui:prop.vaseLampBaseRibs}}）。ケーブルは台の後ろから出ます。{{ui:vase.lampWall}}は壁掛けライトになり、シェードの前半分に平らな背中が付き、ねじ穴のある背板が別のパーツとして作られます。{{ui:prop.vaseLampBulb}}ではよく使われる電球（または自分の寸法）をシェードの中にあてはめてみられ、プリントチェックで入るかどうかと壁までのきょりを教えてくれます。スライサーの花びんモードでは、シェードを台座や LED ライトの上にかぶせて使うため、底の層（ボトムレイヤー）なしで印刷します。
 
+{{ui:shade.card}}カードでは、シェードの壁に写真を入れられます。壁の厚さが写真に合わせて変わるので、ランプをつけると写真が浮かび上がります。円すい、ベル、ドーム、ドラムの形でも、角のあるシェードでも使えます。必要なのは {{ui:shade.start}} だけです。{{ui:shade.addPhoto}} で、違う写真を 8 枚まで入れられます。{{ui:shade.count}}が写真の枚数より多いときは、写真が順番にくり返されます。{{ui:shade.layout.frames}}では、画像はすべて同じ大きさで、まわりに無地の壁が残ります。{{ui:shade.fit}} を押すと、シェードに入るいちばん大きいサイズになります。{{ui:shade.layout.around}}では、写真がシェード全体を分け合い、間に無地の帯が入ります。画像の大きさは壁に沿って測るので、シェードがどれだけ斜めでも、顔が押しつぶされることはありません。レリーフは内側にあるので、ランプをつけるまでシェードはなめらかに見えます。{{ui:lithophane.relief}}で外側に変えることもできます。シェードの模様は、写真のところで途切れます。つり下げるシェードは上下逆に印刷するので、3D ビューでは写真が逆さまになっています。写真を入れたシェードは、壁の厚さが場所によって違うので、花びんモードでは印刷しないでください。
+
 {{ui:inspector.vaseFloor}}カードには、形以外にボディに必要なものがまとまっています。中空の花びんでは、そこへ向かう坂のある水ぬき穴、中空の足、ランタンやかご用の透かし壁（{{ui:prop.vaseCutout}}：ボロノイ、ハニカム、ひし形、丸）、つり下げ、ソケット立て、LED ライトの上、専用の台座の上、または壁掛けの{{ui:prop.vaseLamp}}が選べます。中身のつまった花びんでは、{{ui:prop.vaseReinforce}}で細い切れ目を入れると、スライサーが花びんモードのまま一度に内側のリブや二重の壁を印刷します。ゴム足をはめるくぼみはどちらにも付けられます。{{ui:prop.vaseRubberFootRing}}と{{ui:prop.vaseRubberFootStartAngle}}で位置を決めます。水ぬき穴の円と同じです。0 では各くぼみが縁の近くに置かれます。くぼみに重なる水ぬき穴は省かれ、チェックがそれを知らせます。{{ui:prop.vaseWatertight}}をオンにすると、中空の花びんの壁と底の厚さを 1.6 mm 以上に引き上げます。
 
 {{ui:inspector.vaseParts}}カードで花びんに付属品を付けます。{{ui:prop.vaseLegs}}は花びんと一体にして作ることも、底に差しこみ穴をあけて差しこみ式にすることもでき、スタンドは下から花びんを支えます。{{ui:prop.vaseSaucer}}は水を受け止めたり、足の中にかくれたりします。中空の花びんには{{ui:prop.vaseInsert}}を入れられます（植物用の内鉢、底に水をためる自動給水型、くきや試験管を立てるホルダーがあります）。{{ui:prop.vaseLid}}はふちにかぶせるもの、みぞにカチッとはめるもの、壁のねじ山に回してしめるものを選べます。{{ui:vase.lidTeapot}}にするとティーポットのように花びんの上の部分そのものがふたになります。{{ui:prop.vaseLidHeight}}（または底から測る{{ui:prop.vaseLidJoint}}）でどれくらいをふたにするかを決め、模様やねじれはつなぎ目をこえてそのまま続き、内側のふちで口にはまり、{{ui:prop.vaseLidKnob}}で上の穴に接着するつまみも付きます。{{ui:inspector.vasePartsMake}}を押すと、これらのパーツが花びんのとなりに印刷できる向き（上下逆さまのほうがきれいに印刷できるものは逆向き）で独立したオブジェクトとして並びます。花びん側には差しこみ穴やみぞ、ねじ山がすでに付いています。{{ui:prop.vaseVaseMode}}がオンのときは、どれも付きません。差しこみ式の足や、カチッとはめるふた、ねじぶた、ティーポットのふたには、中空の花びんが必要です。設定を変えたときはもういちどならべ直してください（前のパーツが新しいものに入れ替わります）。たとえば細いくびれを内鉢が通らないときなど、その花びんに合わないパーツがあるときはエディターがお知らせします。足は3本以上です。足があるときはゴム足用のくぼみはなく、底の穴は差し込み式の足の差し込み口です。{{ui:prop.vaseLegs}}で{{ui:vase.legsNone}}を選ぶとなくなります。
@@ -657,6 +661,24 @@ Z方向に層として積み重ねたコピー（格子やリングの積み重�
 造形台より大きなフレームは、フレームの設定の下にある{{ui:pictureFrame.split}}で、{{ui:editor.tool.split}}が{{ui:split.modeFit}}で開きます。造形台に収まるピースに切り、コネクターでつなぎます。ボタンの上の行に、フレームがそのまま収まるか、いくつのピースに切るかが表示されます。外縁がプレーンなフォトフレームは正確なボディです。フィレット、面取り、穴あけに対応し、STEP エクスポートにも入ります。外縁に模様のあるフレームはメッシュのまま残り、グループ化や切り抜き、STL・3MF へのエクスポートができます。
 
 上辺の中央にハンガーが1つある場合、ベッドに余裕があれば切断位置が鍵穴スロットの少し横にずれるため、両方のピースにコネクターが付き、スロットも切られずに残ります。
+
+## リトファン
+
+{{ui:shape.lithophane}}は、写真を薄い板に変えます。板の厚さは画像の濃淡に合わせて変わり、光にかざすと写真が浮かび上がります。ライブラリの{{ui:library.section.decorative}}にあります。印刷するときの向きのまま立っていて、自分の写真を選ぶまではサンプル画像が表示されます。
+
+- **{{ui:lithophane.photoCard}}：** {{ui:lithophane.load}} で JPG、PNG、WebP のファイルを開きます。画像の上にドロップすることもできます。この画像は、印刷したものに光を当てたときの見え方を厚さから計算したものなので、印刷する前に仕上がりを確かめられます。その下に{{ui:lithophane.turn}}、{{ui:lithophane.mirror}}、{{ui:lithophane.invert}}があり、続いて{{ui:lithophane.zoom}}、{{ui:lithophane.brightness}}、{{ui:lithophane.contrast}}、{{ui:lithophane.sharpness}}があります。写真の一部が切り取られているときは、画像をドラッグして見せる部分を選びます。写真はグレーにして、長いほうの辺が最大 1024 点の大きさでデザインに保存されるので、あとから何でも変えられます。
+- **{{ui:lithophane.form}}：** {{ui:lithophane.form.flat}}は、スタンド、窓辺、フォトフレームに向いています。{{ui:lithophane.form.curved}}は、支えがなくても自分で立ちます。どこまで回り込むかは{{ui:lithophane.angle}}で決めます。{{ui:lithophane.form.lamp}}はぐるりと一周し、{{ui:lithophane.form.lantern}}は角の丸い 4 つの面でできています。ランプには、{{ui:lithophane.count}}で決めた回数だけ写真が並びます。{{ui:lithophane.seam}}が写真どうしを区切り、0 にすると写真がなめらかにつながります。{{ui:lithophane.taper}}で、ランプの上を細くしたり広げたりできます。
+- **{{ui:lithophane.format}}：** 写真全体が見えているあいだは、幅と高さが連動します。一覧にはよく使う写真サイズが並んでいて、同じサイズの{{ui:shape.pictureFrame}}に入ります。縦横比が違うと、写真の一部が切り取られます。{{ui:lithophane.wholePhoto}} を押すとまた全体が見えます。写真カードの{{ui:lithophane.fit.whole}}を選ぶと、サイズはそのままで、かわりに縁が広くなります。
+- **{{ui:lithophane.thicknessSection}}：** {{ui:lithophane.thinnest}}は写真の白、{{ui:lithophane.thickest}}は写真の黒にあたります。{{ui:lithophane.tone.light}}を選ぶと、光を当てた画像が写真と同じように見えるように、layerling が厚さを決めます。{{ui:lithophane.translucency}}は、フィラメントが光をどれだけ通すかです。印刷したものの中間の濃さがプレビューより暗くなるときは、この値を少し下げてください。
+- **{{ui:lithophane.glow}}**がオンのときは、写真カードの画像と同じように、リトファンも光を当てた状態で表示されます。オフにするとレリーフが見えます。
+
+{{ui:lithophane.addStand}}、{{ui:lithophane.addBase}}、{{ui:lithophane.addFrame}}のボタンを押すと、ぴったり合うパーツが、そのまま印刷できる状態で横に置かれます。平らなリトファンには、少し後ろに傾いた溝のある{{ui:shape.lithophaneStand}}が付きます。ランプには、ランプの壁がはまる溝と、LED ティーライト用のくぼみのある台座が付きます。{{ui:lithophaneStand.light}}では、かわりに E27 か E14 のソケットを選べます。その場合、台座は中空になって後ろにケーブルの出口が付き、上下逆にして印刷します。フォトフレームは、ガラスと裏板なしで、回転留め具で板を押さえます。
+
+**印刷：** リトファンは寝かせずに、立てて印刷してください。立てて印刷したときだけ、濃淡が段にならず、きめ細かく出ます。白いフィラメント、インフィル 100 %、積層ピッチ 0.12 mm 以下で、ブリムを付けてゆっくり印刷します。ランプには LED のライトだけを使ってください。ろうそくや熱くなる電球は、プラスチックを溶かします。
+
+写真の表面は、たくさんの小さな三角形でできたメッシュです。細かさは{{ui:lithophane.detail}}で決めます。グループ化や切り抜きができ、STL や 3MF にエクスポートできます。スタンドとフォトフレームは、エッジツールや STEP に使える正確なボディです。
+
+{{ui:prop.vaseLamp}}も、どの形でも、壁そのものに写真を入れられます。やり方は{{ui:shape.vase}}の節で説明しています。
 
 ## 模型の家のための建物パーツ
 

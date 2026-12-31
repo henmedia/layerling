@@ -31,7 +31,7 @@ layerling의 모든 파트는 도형에서 시작합니다. 도형을 조합하�
 - **{{ui:library.section.systems}}:** {{ui:shape.gridfinity}} 수납함 및 베이스플레이트, {{ui:shape.toolInsert}}, 케이스 제작을 위해 실제 크기로 구현된 싱글 보드 컴퓨터 모델인 {{ui:shape.sbcBoard}}, 나사 구멍과 통풍구가 벽을 관통하도록 구성할 수 있는 {{ui:shape.fan}}(블로워 팬 및 축류 팬), {{ui:shape.vesaPlate75}}, {{ui:shape.energyChain}}, 그리고 구슬 굴리기용 {{ui:shape.marbleTrack}}.
 - **{{ui:library.section.wallSystem}}:** 5 × 15 mm 슬롯이 40 mm 격자로 배치된 타공판용 {{ui:shape.skadis}}, {{ui:shape.skadisBin}}, {{ui:shape.skadisCup}}, {{ui:shape.skadisBoard}}, 그리고 {{ui:shape.skadisRail}}, {{ui:shape.skadisRailPeg}}, {{ui:shape.skadisOpenGrid}}, {{ui:shape.skadisOpenGridSnap}}, {{ui:shape.skadisOpenGridConnector}}, {{ui:shape.skadisTClip}}, {{ui:shape.skadisTClipSeat}}, {{ui:shape.skadisJoiner}}, {{ui:shape.skadisEdgeJoiner}} 및 {{ui:shape.skadisSnapPeg}}, 그리고 어느 벽에나 쓸 수 있는 {{ui:shape.frenchCleat}} 및 {{ui:shape.shelfConnector}}. 자세한 내용은 [나사산과 기구 설계](chapter:threads-and-mechanics)를 참고하세요.
 - **{{ui:library.section.lettering}}:** 원형 호나 직접 그린 곡선을 따라 배치할 수도 있는 {{ui:shape.text}}, {{ui:shape.braille}}, {{ui:shape.nameTag}}, {{ui:shape.iconTag}} 및 {{ui:shape.qrCode}}. 자세한 내용은 [텍스트](chapter:text)를 참고하세요.
-- **{{ui:library.section.decorative}}:** {{ui:shape.star}}, {{ui:shape.heart}}, {{ui:shape.crescent}}, 스텐실과 스탬프용 패턴 판인 {{ui:shape.patties}}, {{ui:shape.pictureFrame}}.
+- **{{ui:library.section.decorative}}:** {{ui:shape.star}}, {{ui:shape.heart}}, {{ui:shape.crescent}}, 스텐실과 스탬프용 패턴 판인 {{ui:shape.patties}}, {{ui:shape.pictureFrame}}. {{ui:shape.lithophane}}은 빛을 비추면 사진이 나타나는 판이고, {{ui:shape.lithophaneStand}}는 그 판을 세워 줍니다.
 - **{{ui:library.section.helpers}}:** 내보내기 파일에는 포함되지 않는 순수 측정 도구인 {{ui:shape.ruler}}.
 - **{{ui:library.section.architecture}}:** {{ui:shape.archPart}}(창문, 문, 지붕, 간판용 9가지 양식), {{ui:shape.houseRoof}}, {{ui:shape.corrugatedSheet}}, {{ui:shape.windowFrame}}, {{ui:shape.cagedLadder}}, {{ui:shape.latticeTower}}, {{ui:shape.entryStairs}} 및 {{ui:shape.gratingPlatform}}.
 - **{{ui:library.section.bricks}}:** 일반적인 돌기 간격의 끼움 블록을 모든 크기로: {{ui:brick.entry.plate}}, {{ui:brick.entry.tile}}, {{ui:brick.entry.jumper}}, {{ui:brick.entry.corner}}, {{ui:brick.entry.baseplate}}, {{ui:shape.brick}}, 경사 블록, {{ui:brick.entry.ridge}}, {{ui:brick.entry.round}}, {{ui:brick.entry.cone}}, {{ui:brick.entry.arch}}, {{ui:brick.entry.steps}}, {{ui:brick.entry.gutter}}, {{ui:brick.type.figure}}, {{ui:brick.type.movingFigure}}, {{ui:brick.entry.pinHole}} 그리고 대형 블록과 미니 블록.
@@ -213,6 +213,8 @@ layerling의 모든 파트는 도형에서 시작합니다. 도형을 조합하�
 | {{ui:shape.crescent}} | 장신구, 펜던트, 상감 장식용 초승달입니다. {{ui:prop.crescentThickness}} 값으로 굵기를 조절하고 {{ui:prop.crescentTipFillet}} 설정으로 양 끝 뾰족한 부분을 둥글게 만듭니다. |
 | {{ui:shape.patties}} | 스텐실, 그릴, 도장용으로 벌집, 격자, 줄무늬, 하트 등의 반복 구멍이나 양각 무늬를 채운 판입니다. {{ui:prop.pattiesPattern}} 및 {{ui:prop.pattiesMode}} 항목을 선택하세요. |
 | {{ui:shape.pictureFrame}} | 사진과 리소페인용 뒷면 단차 홈, 뒷판, 받침대, 벽걸이 고리를 갖춘 출력형 액자입니다. |
+| {{ui:shape.lithophane}} | 빛을 비추면 사진이 나타나는 얇은 판입니다. 평면, 곡면, 원형 램프 또는 네 면으로 된 랜턴으로 만들 수 있습니다. {{ui:lithophane.load}} 버튼으로 내 사진을 불러오면 불을 켰을 때의 모습이 카드에 바로 표시됩니다. |
+| {{ui:shape.lithophaneStand}} | 평면 리소페인을 꽂는 슬롯이 있는 바, 또는 램프용 원형이나 사각 받침대입니다. 받침대에는 LED 티라이트나 E27, E14 소켓이 들어갈 자리가 있습니다. |
 
 **{{ui:library.section.helpers}}**
 
@@ -601,6 +603,8 @@ Z 방향으로 층층이 쌓은 복사본(격자나 링 더미 등)은 표면 �
 
 {{ui:vase.purpose}}의 세 번째 선택지는 {{ui:prop.vaseLamp}}입니다(이 역시 라이브러리에 전용 타일이 있습니다). 전등갓을 고르면 서포트 없이 출력 가능한 전등갓 형태({{ui:vase.profileShadeCone}}, {{ui:vase.profileShadeBell}}, {{ui:vase.profileShadeDome}}, {{ui:vase.profileShadeLantern}}, {{ui:vase.profileShadeDrum}}), 얇은 벽 및 전구 소켓 거치대가 제공됩니다. {{ui:prop.vaseLampSpokes}} 옵션을 켜면 소켓 주위의 원판이 살(Spoke)로 지지되는 고리 형태로 바뀌어 빛과 뜨거운 공기가 위아래로 잘 통합니다. {{ui:vase.lampOnBase}} 옵션은 바닥이 없는 전등갓을 LED 퍽이나 나사식 소켓이 들어가는 별도의 받침대 위에 올려놓습니다({{ui:prop.vaseLampBaseShape}}, {{ui:prop.vaseLampBaseHeight}}, {{ui:prop.vaseLampBaseRibs}} 설정 가능). 전원 케이블은 받침대 뒤쪽으로 빠져나갑니다. {{ui:vase.lampWall}} 옵션은 뒷면이 평평한 전등갓 앞쪽 절반과 나사 구멍이 뚫린 별도의 벽면 고정판으로 구성된 벽등을 만듭니다. {{ui:prop.vaseLampBulb}} 옵션은 일반 전구(또는 직접 입력한 전구 치수)를 전등갓 안에 가상으로 대보아 출력 점검 시 전구가 들어갈 공간이 충분한지, 벽면과 얼마나 가까운지 알려 줍니다. 슬라이서의 꽃병 모드로 출력할 때는 바닥 레이어 없이 출력해 받침대나 LED 퍽 위에 올려놓아 사용합니다.
 
+{{ui:shade.card}} 카드는 전등갓 벽에 사진을 넣습니다. 벽이 사진에 맞춰 얇아지고 두꺼워지므로 램프를 켜면 사진이 나타납니다. 원뿔형, 종형, 돔형, 드럼형은 물론 각진 전등갓에도 쓸 수 있습니다. {{ui:shade.start}} 버튼 하나면 충분합니다. {{ui:shade.addPhoto}} 버튼으로 서로 다른 사진을 여덟 장까지 넣을 수 있으며, {{ui:shade.count}}가 사진보다 많으면 사진이 번갈아 나옵니다. {{ui:shade.layout.frames}} 배치에서는 이미지가 모두 같은 크기이고 둘레에 민무늬 벽이 남으며, {{ui:shade.fit}} 버튼은 이미지를 전등갓에 들어가는 최대 크기로 만듭니다. {{ui:shade.layout.around}} 배치에서는 사진들이 전등갓 전체를 나누어 쓰고, 그 사이에 민무늬 띠가 남습니다. 이미지 크기는 벽을 따라 재므로 전등갓이 아무리 비스듬해도 얼굴이 찌그러지지 않습니다. 부조는 안쪽에 있어 램프를 켜기 전까지 전등갓이 매끈해 보이며, {{ui:lithophane.relief}} 설정에서 바깥쪽으로 바꿀 수 있습니다. 전등갓의 패턴은 사진이 있는 곳에서 끊깁니다. 매다는 전등갓은 위아래를 뒤집어 출력하므로 3D 보기에서는 사진이 거꾸로 서 있습니다. 사진을 넣은 전등갓은 벽 두께가 곳마다 다르므로 꽃병 모드로 출력하지 마세요.
+
 {{ui:inspector.vaseFloor}} 카드에는 외형 외에 꽃병 바디에 필요한 구조적 요소들이 있습니다. 속이 빈 꽃병에서는 배수구 방향으로 경사가 진 배수구멍, 속이 빈 굽(발), 랜턴이나 바구니용 뚫린 벽({{ui:prop.vaseCutout}}: 보로노이, 벌집, 다이아몬드 또는 원형 구멍), 그리고 매달거나, 소켓이나 LED 퍽 위에 세우거나, 전용 받침대 위에 올리거나, 벽에 거는 {{ui:prop.vaseLamp}} 구성을 추가할 수 있습니다. 속이 찬(Solid) 꽃병에서는 {{ui:prop.vaseReinforce}} 옵션을 통해 미세한 틈을 내어 슬라이서가 꽃병 모드에서도 한 번에 내부 보강 리브나 이중 벽을 출력하도록 만들 수 있습니다. 두 방식 모두 고무 발패드용 홈을 추가할 수 있습니다. {{ui:prop.vaseRubberFootRing}}와 {{ui:prop.vaseRubberFootStartAngle}}로 위치를 정합니다. 배수 구멍의 구멍 원과 같습니다. 0이면 각 홈이 가장자리 가까이에 놓입니다. 홈과 겹치는 배수 구멍은 빠지며, 검사가 이를 알려 줍니다. {{ui:prop.vaseWatertight}} 옵션은 속이 빈 꽃병의 벽과 바닥 두께가 물이 새지 않도록 최소 1.6 mm 이상이 되게 높여 줍니다.
 
 {{ui:inspector.vaseParts}} 카드에서는 꽃병에 어울리는 부속 파트를 추가합니다. {{ui:prop.vaseLegs}}는 꽃병과 일체형으로 성형하거나, 바닥에 소켓 홈을 파고 별도로 꽂아 조립하는 다리로 만들 수 있으며, 꽃병 아래를 받치는 받침대 형태도 가능합니다. {{ui:prop.vaseSaucer}}는 흐르는 물을 받거나 다리 아래쪽에 숨겨지게 배치합니다. 속이 빈 꽃병에는 {{ui:prop.vaseInsert}}를 넣을 수 있습니다. 화분용 내통, 저면관수(자동 급수) 물통이 있는 내통, 꽃줄기 고정대 또는 시험관 물통 홀더 등을 선택할 수 있습니다. {{ui:prop.vaseLid}}는 입구 위에 얹히거나 홈에 딸깍 끼워지거나 벽면의 나사산에 돌려 잠그는 뚜껑을 만듭니다. {{ui:vase.lidTeapot}} 방식은 주전자 뚜껑처럼 꽃병의 윗부분 자체를 잘라내 뚜껑으로 만듭니다. {{ui:prop.vaseLidHeight}}(또는 바닥 기준 {{ui:prop.vaseLidJoint}}) 값으로 분할 높이를 정하면 패턴과 비틀림이 뚜껑 경계선을 넘어 자연스럽게 이어지며, 안쪽 턱이 뚜껑을 입구에 고정하고 {{ui:prop.vaseLidKnob}} 옵션은 뚜껑 위 구멍에 접착할 손잡이를 추가합니다. {{ui:inspector.vasePartsMake}} 버튼을 누르면 부속 파트들이 출력하기 좋도록(필요시 뒤집힌 상태로) 꽃병 옆에 별도 개체로 나란히 배치됩니다. 이때 꽃병 본체에는 이미 다리 소켓, 결합 홈 또는 나사산이 생성된 상태입니다. {{ui:prop.vaseVaseMode}} 옵션이 켜져 있으면 이런 것이 생기지 않습니다. 꽂는 다리와 딸깍 끼우는 뚜껑, 나사식 뚜껑, 주전자 뚜껑에는 속이 빈 꽃병이 필요합니다. 설정을 바꾼 뒤 다시 배치 버튼을 누르면 기존 부속 파트들이 새 것으로 교체됩니다. 만약 좁은 목을 통과하지 못해 내통을 넣을 수 없는 등 꽃병과 맞지 않는 부속이 있다면 에디터가 안내해 줍니다. 다리는 최소 3개입니다. 다리가 있으면 고무발 홈이 없고, 바닥의 구멍은 끼우는 다리의 소켓입니다. {{ui:prop.vaseLegs}}에서 {{ui:vase.legsNone}}을 고르면 없어집니다.
@@ -657,6 +661,24 @@ Z 방향으로 층층이 쌓은 복사본(격자나 링 더미 등)은 표면 �
 출력 베드보다 큰 액자: 액자 설정 아래의 {{ui:pictureFrame.split}}을 누르면 {{ui:editor.tool.split}}가 {{ui:split.modeFit}}로 열려, 베드에 들어가는 조각으로 자르고 커넥터로 잇습니다. 버튼 위의 줄은 액자가 통째로 들어가는지, 몇 조각으로 잘리는지 알려 줍니다. 바깥 테두리가 민무늬인 사진 액자는 정밀한 솔리드이므로 모깎기, 모따기, 구멍을 적용할 수 있고 STEP 내보내기에도 포함됩니다. 바깥 테두리에 무늬가 있는 액자는 메시로 남으며, 계속 그룹화·자르기 및 STL·3MF 내보내기가 가능합니다.
 
 윗변 가운데에 걸이가 하나 있으면, 베드에 여유가 있는 한 절단면이 열쇠 구멍 슬롯 옆으로 조금 비켜 가므로 두 조각 모두 연결 부품을 받고 슬롯도 온전히 남습니다.
+
+## 리소페인
+
+{{ui:shape.lithophane}} 도형은 사진을 얇은 판으로 바꿉니다. 판의 두께가 사진의 명암을 따라 달라지므로, 빛에 비추면 사진이 나타납니다. 라이브러리의 {{ui:library.section.decorative}} 섹션에 있습니다. 출력되는 방향 그대로 서 있으며, 내 사진을 선택하기 전까지는 예시 이미지를 보여 줍니다.
+
+- **{{ui:lithophane.photoCard}}:** {{ui:lithophane.load}} 버튼으로 JPG, PNG 또는 WebP 파일을 엽니다. 파일을 이미지 위에 끌어다 놓아도 됩니다. 이 이미지는 출력물에 불을 켰을 때의 모습을 두께로 계산해 보여 주므로, 출력하기 전에 결과를 판단할 수 있습니다. 그 아래에 {{ui:lithophane.turn}}, {{ui:lithophane.mirror}}, {{ui:lithophane.invert}}이 있고, 이어서 {{ui:lithophane.zoom}}, {{ui:lithophane.brightness}}, {{ui:lithophane.contrast}}, {{ui:lithophane.sharpness}}가 있습니다. 사진이 잘려 있으면 이미지를 드래그하여 보일 부분을 고르세요. 사진은 회색조로, 긴 변이 최대 1024개 점인 크기로 디자인에 저장되므로 나중에 모든 것을 바꿀 수 있습니다.
+- **{{ui:lithophane.form}}:** {{ui:lithophane.form.flat}}은 받침대, 창문, 사진 액자에 알맞습니다. {{ui:lithophane.form.curved}}은 받침 없이 스스로 서며, {{ui:lithophane.angle}}로 얼마나 둥글게 휘는지 정합니다. {{ui:lithophane.form.lamp}}는 한 바퀴를 모두 두르고, {{ui:lithophane.form.lantern}}은 모서리가 둥근 네 면으로 되어 있습니다. 램프에는 사진이 {{ui:lithophane.count}}에서 정한 만큼 여러 번 나타납니다. {{ui:lithophane.seam}}가 사진들을 나누며, 0이면 서로 부드럽게 이어집니다. {{ui:lithophane.taper}} 설정은 램프 위쪽을 더 좁거나 넓게 만듭니다.
+- **{{ui:lithophane.format}}:** 사진 전체가 보이는 동안에는 너비와 높이가 서로를 따라갑니다. 목록에는 흔히 쓰는 사진 크기가 있으며, 같은 크기의 {{ui:shape.pictureFrame}}에 들어갑니다. 비율이 다르면 사진이 잘립니다. {{ui:lithophane.wholePhoto}} 버튼을 누르면 다시 전체가 보이고, 사진 카드에서 {{ui:lithophane.fit.whole}} 옵션을 선택하면 크기는 그대로 두고 대신 테두리가 넓어집니다.
+- **{{ui:lithophane.thicknessSection}}:** {{ui:lithophane.thinnest}}은 사진의 흰색, {{ui:lithophane.thickest}}은 검은색에 해당합니다. {{ui:lithophane.tone.light}} 옵션을 선택하면 불을 켠 모습이 사진과 같아 보이도록 layerling이 두께를 정합니다. {{ui:lithophane.translucency}} 값은 필라멘트가 빛을 얼마나 통과시키는지를 나타냅니다. 출력물의 중간 톤이 미리보기보다 어둡게 나오면 이 값을 조금 낮추세요.
+- **{{ui:lithophane.glow}}** 설정은 사진 카드에서처럼 3D 보기에서도 불이 켜진 리소페인을 보여 줍니다. 끄면 부조가 보입니다.
+
+{{ui:lithophane.addStand}}, {{ui:lithophane.addBase}}, {{ui:lithophane.addFrame}} 버튼은 꼭 맞는 부품을 바로 출력할 수 있는 상태로 옆에 놓습니다. 평면 리소페인에는 슬롯이 조금 뒤로 기울어진 {{ui:shape.lithophaneStand}}가 생기고, 램프에는 램프 벽이 끼워지는 홈과 LED 티라이트를 넣는 자리가 있는 받침대가 생깁니다. {{ui:lithophaneStand.light}} 항목에서 대신 E27 또는 E14 소켓을 고를 수 있습니다. 그러면 받침대 속이 비고 뒤쪽에 케이블 출구가 생기며, 뒤집어서 출력합니다. 사진 액자는 유리와 뒤판 없이 회전 걸쇠로 판을 고정합니다.
+
+**출력:** 리소페인은 눕히지 말고 세워서 출력하세요. 그래야만 명암이 계단지지 않고 곱게 나옵니다. 흰색 필라멘트, 내부 채움 100 %, 레이어 높이 0.12 mm 이하를 사용하고, 브림을 붙여 천천히 출력하세요. 램프에는 LED 조명만 사용하세요. 촛불이나 뜨거운 전구는 플라스틱을 녹입니다.
+
+사진의 표면은 작은 삼각형이 많이 모인 메시이며, {{ui:lithophane.detail}}으로 얼마나 촘촘한지 정합니다. 그룹화하고 자를 수 있으며 STL이나 3MF로 내보낼 수 있습니다. 받침대와 사진 액자는 모서리 도구와 STEP에 쓸 수 있는 정밀 바디입니다.
+
+{{ui:prop.vaseLamp}}도 어떤 형태든 벽 자체에 사진을 넣을 수 있습니다. 방법은 {{ui:shape.vase}} 섹션에 나와 있습니다.
 
 ## 모형 집을 위한 건축 부품
 
