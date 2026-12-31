@@ -307,6 +307,7 @@ export type ShapeCustomization = {
   shelfConnectorBaseScrews?: boolean;
   /** Shelf connector: screw hole through both walls/plates into the board faces. */
   shelfConnectorSideScrews?: boolean;
+  shelfConnectorCountersinkInside?: boolean;
   /** Shelf connector: screw clearance hole diameter, mm. */
   shelfConnectorScrewHole?: number;
   /** Shelf connector: screw countersink head diameter, mm (equal to hole = no countersink). */
@@ -317,7 +318,7 @@ export type ShapeCustomization = {
   pipeFittingType?: "elbow" | "coupler" | "tee" | "wye";
   /** Pipe fitting (tee & wye, Discussion #3230): curve the branch smoothly out of the run instead of joining straight. */
   pipeFittingCurvedBranch?: boolean;
-  /** Pipe fitting: bend angle (elbow 15..90 deg) or branch angle (wye 30..60 deg, curved wye 60..90 deg). */
+  /** Pipe fitting: bend angle (elbow 15..180 deg) or branch angle (wye 30..60 deg, curved wye 60..90 deg). */
   pipeFittingAngle?: number;
   /** Pipe fitting (elbow, or tee/wye with curved branch): bend radius on the centre line, mm. */
   pipeFittingBendRadius?: number;
@@ -333,12 +334,16 @@ export type ShapeCustomization = {
   pipeFittingEndADiameter?: number;
   /** Pipe fitting: end A socket depth or spigot reach, mm. */
   pipeFittingEndALength?: number;
+  /** Pipe fitting (elbow, Discussion #3212): from the centre of the bend to end A's opening, mm; unset = as short as it goes. */
+  pipeFittingEndACentre?: number;
   /** Pipe fitting: end B (elbow outlet / tee & wye top) connection type. */
   pipeFittingEndBConnection?: "socket" | "spigot";
   /** Pipe fitting: end B nominal pipe diameter, mm. */
   pipeFittingEndBDiameter?: number;
   /** Pipe fitting: end B socket depth or spigot reach, mm. */
   pipeFittingEndBLength?: number;
+  /** Pipe fitting (elbow, Discussion #3212): from the centre of the bend to end B's opening, mm; unset = as short as it goes. */
+  pipeFittingEndBCentre?: number;
   /** Pipe fitting (tee & wye): end C (branch) connection type. */
   pipeFittingEndCConnection?: "socket" | "spigot";
   /** Pipe fitting (tee & wye): end C nominal pipe diameter, mm. */
@@ -401,6 +406,8 @@ export type ShapeCustomization = {
   eggOpenWallWeb?: number;
   eggOpenWallSeed?: number;
   eggOpenWallSupportFree?: boolean;
+  /** Version gate for new eggs, whose hollow halves and shells have a ceiling of 45 degrees, no level step above the socket and steeper cell tops; missing on older saved designs so released eggs keep their body. */
+  eggV2?: true;
   /** Egg with a crack: how many teeth it has round the egg, how high they are and how high its middle lies, both as shares of the height. */
   eggTeeth?: number;
   eggToothHeight?: number;
@@ -744,6 +751,8 @@ export type ShapeCustomization = {
   towerPin?: number;
   towerPinLength?: number;
   towerPlay?: number;
+  towerScale?: number;
+  towerMinRod?: number;
   /** Panel scale (lib/panelScale.ts, Discussion #2731): dial or linear front-panel scale, inner diameter or length, angle, start/end values, major steps, minor ticks, tick length/width, number height, number side/visibility, and optional connecting arc. */
   panelScaleType?: "dial" | "linear";
   panelScaleDiameter?: number;
@@ -1248,6 +1257,8 @@ export type ShapeCustomization = {
   boxFrameX?: number;
   boxFrameY?: number;
   boxFrameZ?: number;
+  /** An even wall while the opening up is 0 (a tube): thinner than the corners' rounding if set so, the opening's corners following the outside at the wall's distance (Discussion #3240). Unset in older designs, which keep their look. */
+  boxFrameEven?: boolean;
   /** The frame's opening from above with corners of its own rounding: off (unset), they follow the outside corners. */
   boxFrameInnerOwn?: boolean;
   /** The rounding of the opening's corners in mm, while boxFrameInnerOwn is on. */
@@ -2188,6 +2199,7 @@ export type WorkplaneShape = {
   shelfConnectorBaseScrews?: boolean;
   /** Shelf connector: screw hole through both walls/plates into the board faces. */
   shelfConnectorSideScrews?: boolean;
+  shelfConnectorCountersinkInside?: boolean;
   /** Shelf connector: screw clearance hole diameter, mm. */
   shelfConnectorScrewHole?: number;
   /** Shelf connector: screw countersink head diameter, mm (equal to hole = no countersink). */
@@ -2198,7 +2210,7 @@ export type WorkplaneShape = {
   pipeFittingType?: "elbow" | "coupler" | "tee" | "wye";
   /** Pipe fitting (tee & wye, Discussion #3230): curve the branch smoothly out of the run instead of joining straight. */
   pipeFittingCurvedBranch?: boolean;
-  /** Pipe fitting: bend angle (elbow 15..90 deg) or branch angle (wye 30..60 deg, curved wye 60..90 deg). */
+  /** Pipe fitting: bend angle (elbow 15..180 deg) or branch angle (wye 30..60 deg, curved wye 60..90 deg). */
   pipeFittingAngle?: number;
   /** Pipe fitting (elbow, or tee/wye with curved branch): bend radius on the centre line, mm. */
   pipeFittingBendRadius?: number;
@@ -2214,12 +2226,16 @@ export type WorkplaneShape = {
   pipeFittingEndADiameter?: number;
   /** Pipe fitting: end A socket depth or spigot reach, mm. */
   pipeFittingEndALength?: number;
+  /** Pipe fitting (elbow, Discussion #3212): from the centre of the bend to end A's opening, mm; unset = as short as it goes. */
+  pipeFittingEndACentre?: number;
   /** Pipe fitting: end B (elbow outlet / tee & wye top) connection type. */
   pipeFittingEndBConnection?: "socket" | "spigot";
   /** Pipe fitting: end B nominal pipe diameter, mm. */
   pipeFittingEndBDiameter?: number;
   /** Pipe fitting: end B socket depth or spigot reach, mm. */
   pipeFittingEndBLength?: number;
+  /** Pipe fitting (elbow, Discussion #3212): from the centre of the bend to end B's opening, mm; unset = as short as it goes. */
+  pipeFittingEndBCentre?: number;
   /** Pipe fitting (tee & wye): end C (branch) connection type. */
   pipeFittingEndCConnection?: "socket" | "spigot";
   /** Pipe fitting (tee & wye): end C nominal pipe diameter, mm. */
@@ -2282,6 +2298,8 @@ export type WorkplaneShape = {
   eggOpenWallWeb?: number;
   eggOpenWallSeed?: number;
   eggOpenWallSupportFree?: boolean;
+  /** Version gate for new eggs, whose hollow halves and shells have a ceiling of 45 degrees, no level step above the socket and steeper cell tops; missing on older saved designs so released eggs keep their body. */
+  eggV2?: true;
   /** Egg with a crack: how many teeth it has round the egg, how high they are and how high its middle lies, both as shares of the height. */
   eggTeeth?: number;
   eggToothHeight?: number;
@@ -2684,6 +2702,8 @@ export type WorkplaneShape = {
   towerPin?: number;
   towerPinLength?: number;
   towerPlay?: number;
+  towerScale?: number;
+  towerMinRod?: number;
   /** Panel scale (lib/panelScale.ts, Discussion #2731): dial or linear front-panel scale, inner diameter or length, angle, start/end values, major steps, minor ticks, tick length/width, number height, number side/visibility, and optional connecting arc. */
   panelScaleType?: "dial" | "linear";
   panelScaleDiameter?: number;
@@ -3295,6 +3315,8 @@ export type WorkplaneShape = {
   boxFrameX?: number;
   boxFrameY?: number;
   boxFrameZ?: number;
+  /** An even wall while the opening up is 0 (a tube): thinner than the corners' rounding if set so, the opening's corners following the outside at the wall's distance (Discussion #3240). Unset in older designs, which keep their look. */
+  boxFrameEven?: boolean;
   /** The frame's opening from above with corners of its own rounding: off (unset), they follow the outside corners. */
   boxFrameInnerOwn?: boolean;
   /** The rounding of the opening's corners in mm, while boxFrameInnerOwn is on. */

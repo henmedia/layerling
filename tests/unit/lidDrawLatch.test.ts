@@ -1,7 +1,17 @@
-import { describe, expect, it } from "vitest";
+import path from "node:path";
+import { pathToFileURL } from "node:url";
+import { beforeAll, describe, expect, it } from "vitest";
 import Module, { type CrossSection } from "manifold-3d";
-import { DRAW_LATCH_PLAY, DRAW_LATCH_SUPPORT_GAP, MAX_LID_DRAW_CLAMP, MAX_LID_DRAW_WIDTH, MIN_LID_DRAW_CLAMP, MIN_LID_DRAW_WIDTH, lidDrawLatchMeasures, lidDrawLatchPull, lidDrawLatchSections } from "@/lib/lidDrawLatch";
+import { checkClearance, clearanceCheckShapes, clearanceMeshShape } from "@/lib/clearanceCheck";
+import { groupedShape } from "@/lib/editorBooleans";
+import { scaleShapesByPercent } from "@/lib/scaleByPercent";
+import { setManifoldAssetBase } from "@/lib/editorMeshCore";
+import { DRAW_LATCH_PLAY, DRAW_LATCH_SUPPORT_GAP, DRAW_LATCH_TABS_OVERLAP, DRAW_LATCH_TAB_OVERLAP, DRAW_LATCH_TAB_WIDTH, MAX_LID_DRAW_CLAMP, MAX_LID_DRAW_WIDTH, MIN_LID_DRAW_CLAMP, MIN_LID_DRAW_WIDTH, lidDrawLatchMeasures, lidDrawLatchPull, lidDrawLatchSections } from "@/lib/lidDrawLatch";
 import { LID_DEFAULTS, lidForSolid, normalizeLidOptions } from "@/lib/lidTool";
+
+beforeAll(() => {
+  setManifoldAssetBase(pathToFileURL(path.resolve("node_modules/manifold-3d") + path.sep).href);
+});
 
 const WIDTHS = [MIN_LID_DRAW_WIDTH, 12, 16, 20, MAX_LID_DRAW_WIDTH];
 const CLAMPS = [MIN_LID_DRAW_CLAMP, 0.2, 0.5, MAX_LID_DRAW_CLAMP];
@@ -315,10 +325,102 @@ describe("a draw latch on a lid (Discussion #2047)", () => {
     if ("error" in result) throw new Error(result.error.code);
     const parts = result.latch!.clips!;
     const pieces = parts.decompose();
-    // The lever, the link and the support, none of them touching another or the box.
+    // The lever, the link and the support, none of them touching another; only the lever is held, by its break-off tabs.
     expect(pieces.length).toBe(3 * result.latch!.count);
     const body = result.latch!.body;
-    for (const piece of pieces) expect(piece.intersect(body).volume()).toBeLessThan(1e-3);
+    const held = pieces.map((piece) => piece.intersect(body).volume()).filter((volume) => volume > 1e-6);
+    expect(held.length).toBe(result.latch!.count);
+    for (const volume of held) expect(volume).toBeLessThan(DRAW_LATCH_TABS_OVERLAP);
+    const places = parts.intersect(body).decompose();
+    expect(places.length).toBe(4 * result.latch!.count);
+    for (const place of places) expect(place.volume()).toBeLessThan(DRAW_LATCH_TAB_OVERLAP);
+
+    // The clearance check does not take the tabs for an overlap, but still finds the levers run into the box.
+    const shapeOf = (solid: typeof parts, id: string) => {
+      const mesh = solid.getMesh();
+      const positions = new Float32Array(mesh.triVerts.length * 3);
+      mesh.triVerts.forEach((vertex, index) => positions.set(mesh.vertProperties.subarray(vertex * mesh.numProp, vertex * mesh.numProp + 3), index * 3));
+      return clearanceMeshShape(id, id, "#d97813", positions)!;
+    };
+    const boxShape = shapeOf(box.add(body), "box-1");
+    const fine = await checkClearance([boxShape, shapeOf(parts, "box-1-latch-levers-1")]);
+    expect(fine.overlaps).toEqual([]);
+    const pushed = await checkClearance([boxShape, shapeOf(parts.translate([0, 0, -1]), "box-1-latch-levers-1")]);
+    expect(pushed.overlaps.length).toBeGreaterThan(0);
+    const nudged = await checkClearance([boxShape, shapeOf(parts.translate([0, 0, -0.1]), "box-1-latch-levers-1")]);
+    expect(nudged.overlaps.length).toBeGreaterThan(0);
+    // Scaled as a whole, the tabs grow along; levers pushed into the box are an overlap there as well.
+    for (const percent of [80, 110, 200]) {
+      const scaled = (list: ReturnType<typeof shapeOf>[]) => {
+        const { patches } = scaleShapesByPercent(list, percent, "together", () => 5000);
+        return list.map((shape) => ({ ...shape, ...patches.find((entry) => entry.id === shape.id)!.patch }));
+      };
+      const both = [boxShape, shapeOf(parts, "box-1-latch-levers-1")];
+      expect((await checkClearance(scaled(both))).overlaps, `${percent} %`).toEqual([]);
+      const inGroup = { ...both[1], id: "grouped-boolean-1", groupedShapes: [both[1]] };
+      expect((await checkClearance(scaled([both[0], inGroup]), { splitParts: false })).overlaps, `${percent} %, in a group`).toEqual([]);
+      const plain = groupedShape([both[1], shapeOf(kernel.Manifold.cube([5, 5, 5], true).translate([200, 5, 0]), "far-1")]);
+      expect((await checkClearance(scaled([both[0], plain]), { splitParts: false })).overlaps, `${percent} %, in a plain group`).toEqual([]);
+      // Cut by a loose hole that takes a corner of the levers' surroundings, they are a new mesh and still known.
+      const [bigBox, bigLevers] = scaled(both);
+      const drill = { ...bigLevers, id: "hole-1", kind: "cylinder" as const, importedMesh: undefined, hole: true, width: 1, depth: 1, size: 1, height: 1, elevation: bigLevers.elevation + bigLevers.height - 0.5 };
+      expect((await checkClearance(await clearanceCheckShapes([bigBox, bigLevers, drill]))).overlaps, `${percent} %, cut by a hole`).toEqual([]);
+      const pressed = scaled([both[0], shapeOf(parts.translate([0, 0, -1]), "box-1-latch-levers-1")]);
+      expect((await checkClearance(pressed)).overlaps.length, `${percent} %, pushed in`).toBeGreaterThan(0);
+    }
+    // Grouped with something, the levers are still known by what is in the group.
+    const levers = shapeOf(parts, "box-1-latch-levers-1");
+    const grouped = await checkClearance([boxShape, { ...levers, id: "grouped-boolean-1", groupedShapes: [levers] }], { splitParts: false });
+    expect(grouped.overlaps).toEqual([]);
+    // Also after a loose hole has cut something else off that group, and with the box known by its latch's blocks only.
+    const beside = shapeOf(kernel.Manifold.cube([10, 10, 10], true).translate([200, 5, 0]), "beside");
+    const both = { ...shapeOf(parts.add(kernel.Manifold.cube([10, 10, 10], true).translate([200, 5, 0])), "grouped-boolean-2"), groupedShapes: [levers, beside] };
+    const hole = { ...shapeOf(kernel.Manifold.cube([4, 40, 4], true).translate([200, 5, 0]), "hole-1"), hole: true };
+    const joined = { ...boxShape, id: "grouped-mesh-3", groupedShapes: [shapeOf(body, "box-1-latch-blocks-1")] };
+    expect((await checkClearance([joined, both, hole])).overlaps).toEqual([]);
+    // The same places shared with a body that is not its box count.
+    expect((await checkClearance([{ ...boxShape, id: "box-7" }, levers])).overlaps.length).toBeGreaterThan(0);
+    // Another body that grazes the levers is no box that holds them.
+    const levBox = parts.boundingBox();
+    const middle = [(levBox.min[0] + levBox.max[0]) / 2, levBox.min[1], (levBox.min[2] + levBox.max[2]) / 2];
+    const graze = kernel.Manifold.cube([100, 1, 100], true).translate([middle[0], middle[1] - 0.5 + 0.005, middle[2]]);
+    expect(graze.intersect(parts).volume()).toBeGreaterThan(0.01);
+    const grazed = await checkClearance([levers, shapeOf(graze, "box-9")]);
+    expect(grazed.overlaps.length).toBeGreaterThan(0);
+    const other = await checkClearance([boxShape, shapeOf(parts, "box-2")]);
+    expect(other.overlaps.length).toBeGreaterThan(0);
+  });
+
+  it("holds the lever with break-off tabs from its first layer until its pin holds it (#3166)", async () => {
+    const kernel = await Module();
+    kernel.setup();
+    for (let width = MIN_LID_DRAW_WIDTH; width <= MAX_LID_DRAW_WIDTH; width += 1) {
+      const created: { delete?: () => void }[] = [];
+      const keep = <T extends { delete?: () => void }>(value: T) => (created.push(value), value);
+      try {
+        const m = lidDrawLatchMeasures(width, 0.2);
+        const parts = lidDrawLatchSections(kernel, m, created);
+        for (const recede of [0, 2]) {
+          const tab = parts.wallTab(recede);
+          const bite = keep(tab.intersect(parts.leverSide)).bounds();
+          // It meets the lever over two layers at least, and is small enough to snap.
+          expect(bite.max[1] - bite.min[1], `w=${width}`).toBeGreaterThanOrEqual(0.4);
+          expect(bite.max[1] - bite.min[1], `w=${width}`).toBeLessThanOrEqual(0.7);
+          // Above the foot and below the cross pin, so the two tabs keep the lever from leaning.
+          expect(bite.min[1] - m.handleBottom).toBeGreaterThan(3);
+          expect(bite.max[1]).toBeLessThan(m.link[1]);
+          expect(tab.bounds().min[0]).toBeCloseTo(-0.4 - recede, 6);
+          // It touches nothing that turns but the lever.
+          for (const other of [parts.link, parts.hookSupport]) expect(keep(tab.intersect(other)).area()).toBe(0);
+        }
+        expect(keep(parts.footTab.intersect(parts.leverSide)).area()).toBeGreaterThan(0.04);
+        expect(keep(parts.footTab.intersect(parts.rest)).area()).toBeGreaterThan(0.04);
+        // The tab is thinner than the plate it holds, and the link's slot stays free beside it.
+        expect(DRAW_LATCH_TAB_WIDTH).toBeLessThan(m.plate);
+      } finally {
+        Array.from(new Set(created)).forEach((value) => value.delete?.());
+      }
+    }
   });
 });
 

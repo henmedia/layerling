@@ -28,10 +28,11 @@ describe("double click in the 3D view (21, 22)", () => {
 
 describe("Escape in the printer's play and the history view (26)", () => {
   it("drops the typed play without closing the settings or keeping it on blur", () => {
-    const play = source("components/workplane/PrinterPlaySetting.tsx");
+    const play = source("components/workplane/SettingsLengthInput.tsx");
+    expect(source("components/workplane/PrinterPlaySetting.tsx")).toContain("<SettingsLengthInput");
     expect(play).toContain("markEscapeHandled(event.nativeEvent);");
     expect(play).toContain("cancelledRef.current = true;");
-    expect(play).toMatch(/if \(cancelledRef\.current\) \{\s*cancelledRef\.current = false;\s*return;/);
+    expect(play).toMatch(/if \(cancelledRef\.current\) \{\s*cancelledRef\.current = false;[^}]*return;/);
   });
   it("cancels an open delete question before closing the view", () => {
     const view = source("components/workplane/HistoryViewOverlay.tsx");

@@ -97,7 +97,9 @@ import { LITHOPHANE_GLOW_GLSL } from "@/lib/lithophane/thickness";
 import { lithophaneSettingsKey } from "@/lib/lithophane/settings";
 import { lithophaneStandSettingsKey } from "@/lib/lithophane/stand";
 import { buildGroupDisplayMesh, drawnPartColorMeshes, groupCutsAsParts, groupOpensAsDrawn, restoreGroupedChildren } from "@/lib/editorBooleans";
-import { boundsForShapesOfVertices } from "@/lib/editorMeshCore";
+import { boundsForShapesOfVertices, localGroupBounds } from "@/lib/editorMeshCore";
+import { groupedContentScale } from "@/lib/groupScale";
+import { changesExtentAsHole } from "@/lib/holeRoom";
 import { customFontRevision, fontChangeCount } from "@/lib/textFonts";
 import { rulerTicks } from "@/lib/rulerDimensions";
 import { horizontalPlacementWorkplane, placementWorkplaneFingerprint, placementWorkplaneIsBase, placementWorkplaneQuaternion, type PlacementWorkplane } from "@/lib/placementWorkplane";
@@ -570,6 +572,7 @@ export function tapeShapeTopologyText(shape: WorkplaneShape): string {
     boxFrameX: shape.boxFrameX,
     boxFrameY: shape.boxFrameY,
     boxFrameZ: shape.boxFrameZ,
+    boxFrameEven: shape.boxFrameEven,
     boxFrameInnerOwn: shape.boxFrameInnerOwn,
     boxFrameInnerRadius: shape.boxFrameInnerRadius,
     boxFrameInnerEach: shape.boxFrameInnerEach,
@@ -637,6 +640,7 @@ export function tapeShapeTopologyText(shape: WorkplaneShape): string {
     shelfConnectorBraceSize: shape.shelfConnectorBraceSize,
     shelfConnectorBaseScrews: shape.shelfConnectorBaseScrews,
     shelfConnectorSideScrews: shape.shelfConnectorSideScrews,
+    shelfConnectorCountersinkInside: shape.shelfConnectorCountersinkInside,
     shelfConnectorScrewHole: shape.shelfConnectorScrewHole,
     shelfConnectorScrewHead: shape.shelfConnectorScrewHead,
     shelfConnectorStandOnCorner: shape.shelfConnectorStandOnCorner,
@@ -650,9 +654,11 @@ export function tapeShapeTopologyText(shape: WorkplaneShape): string {
     pipeFittingEndAConnection: shape.pipeFittingEndAConnection,
     pipeFittingEndADiameter: shape.pipeFittingEndADiameter,
     pipeFittingEndALength: shape.pipeFittingEndALength,
+    pipeFittingEndACentre: shape.pipeFittingEndACentre,
     pipeFittingEndBConnection: shape.pipeFittingEndBConnection,
     pipeFittingEndBDiameter: shape.pipeFittingEndBDiameter,
     pipeFittingEndBLength: shape.pipeFittingEndBLength,
+    pipeFittingEndBCentre: shape.pipeFittingEndBCentre,
     pipeFittingEndCConnection: shape.pipeFittingEndCConnection,
     pipeFittingEndCDiameter: shape.pipeFittingEndCDiameter,
     pipeFittingEndCLength: shape.pipeFittingEndCLength,
@@ -691,6 +697,7 @@ export function tapeShapeTopologyText(shape: WorkplaneShape): string {
     eggOpenWallWeb: shape.eggOpenWallWeb,
     eggOpenWallSeed: shape.eggOpenWallSeed,
     eggOpenWallSupportFree: shape.eggOpenWallSupportFree,
+    eggV2: shape.eggV2,
     // The knuckles of a hinged egg and the cells of an open-wall egg are built once the kernel is there (eggGeometry.ts).
     eggKernel: shape.kind === "egg" && (shape.eggParts === "hinge" || eggHasOpenWall(shape)) ? manifoldRevision() : undefined,
     eggTeeth: shape.eggTeeth,
@@ -995,6 +1002,7 @@ export function tapeShapeTopologyText(shape: WorkplaneShape): string {
     towerPin: shape.towerPin,
     towerPinLength: shape.towerPinLength,
     towerPlay: shape.towerPlay,
+    towerMinRod: shape.towerMinRod,
     towerKernel: shape.kind === "latticeTower" ? manifoldRevision() : undefined,
     panelScaleType: shape.panelScaleType,
     panelScaleDiameter: shape.panelScaleDiameter,
@@ -1666,6 +1674,7 @@ export function shapeGeometrySignature(shape: WorkplaneShape): string {
     shelfConnectorBraceSize: shape.shelfConnectorBraceSize,
     shelfConnectorBaseScrews: shape.shelfConnectorBaseScrews,
     shelfConnectorSideScrews: shape.shelfConnectorSideScrews,
+    shelfConnectorCountersinkInside: shape.shelfConnectorCountersinkInside,
     shelfConnectorScrewHole: shape.shelfConnectorScrewHole,
     shelfConnectorScrewHead: shape.shelfConnectorScrewHead,
     shelfConnectorStandOnCorner: shape.shelfConnectorStandOnCorner,
@@ -1679,9 +1688,11 @@ export function shapeGeometrySignature(shape: WorkplaneShape): string {
     pipeFittingEndAConnection: shape.pipeFittingEndAConnection,
     pipeFittingEndADiameter: shape.pipeFittingEndADiameter,
     pipeFittingEndALength: shape.pipeFittingEndALength,
+    pipeFittingEndACentre: shape.pipeFittingEndACentre,
     pipeFittingEndBConnection: shape.pipeFittingEndBConnection,
     pipeFittingEndBDiameter: shape.pipeFittingEndBDiameter,
     pipeFittingEndBLength: shape.pipeFittingEndBLength,
+    pipeFittingEndBCentre: shape.pipeFittingEndBCentre,
     pipeFittingEndCConnection: shape.pipeFittingEndCConnection,
     pipeFittingEndCDiameter: shape.pipeFittingEndCDiameter,
     pipeFittingEndCLength: shape.pipeFittingEndCLength,
@@ -1720,6 +1731,7 @@ export function shapeGeometrySignature(shape: WorkplaneShape): string {
     eggOpenWallWeb: shape.eggOpenWallWeb,
     eggOpenWallSeed: shape.eggOpenWallSeed,
     eggOpenWallSupportFree: shape.eggOpenWallSupportFree,
+    eggV2: shape.eggV2,
     // The knuckles of a hinged egg and the cells of an open-wall egg are built once the kernel is there (eggGeometry.ts).
     eggKernel: shape.kind === "egg" && (shape.eggParts === "hinge" || eggHasOpenWall(shape)) ? manifoldRevision() : undefined,
     eggTeeth: shape.eggTeeth,
@@ -2024,6 +2036,7 @@ export function shapeGeometrySignature(shape: WorkplaneShape): string {
     towerPin: shape.towerPin,
     towerPinLength: shape.towerPinLength,
     towerPlay: shape.towerPlay,
+    towerMinRod: shape.towerMinRod,
     towerKernel: shape.kind === "latticeTower" ? manifoldRevision() : undefined,
     panelScaleType: shape.panelScaleType,
     panelScaleDiameter: shape.panelScaleDiameter,
@@ -2854,6 +2867,7 @@ export function applySectionClipping(state: ThreeState | null, plane: THREE.Plan
   // The faces Delete face and Align faces light up are cut like the body under them.
   state.cadFaceLayer?.children.forEach((child) => setPlanes((child as THREE.Mesh).material as THREE.Material));
   state.layFlatHoverLayer?.children.forEach((child) => setPlanes((child as THREE.Mesh).material as THREE.Material));
+  state.paintFillLayer?.children.forEach((child) => setPlanes((child as THREE.Mesh).material as THREE.Material));
   state.flushHatchLayer?.traverse((child) => {
     if (child instanceof THREE.Mesh && !Array.isArray(child.material)) {
       setPlanes(child.material);
@@ -4763,6 +4777,19 @@ export function enableAcceleratedMeshPicking(mesh: THREE.Mesh, geometry: THREE.B
   }
 }
 
+/**
+ * Whether a group's parts no longer fill the frame they were grouped in, because parts that have another
+ * extent as a hole became holes or solids since (#3258). The merged mesh is fitted into the frame, so such a group is drawn from its parts.
+ */
+function outgrowsItsFrame(shape: WorkplaneShape): boolean {
+  if (!changesExtentAsHole(shape)) return false;
+  const bounds = measuredForView(() => localGroupBounds(shape.groupedShapes ?? []));
+  const apart = (base: number | undefined, min: number, max: number) => base !== undefined && Math.abs(base - (max - min)) > 2e-3;
+  return apart(shape.groupedBaseWidth, bounds.minX, bounds.maxX)
+    || apart(shape.groupedBaseHeight, bounds.minY, bounds.maxY)
+    || apart(shape.groupedBaseDepth, bounds.minZ, bounds.maxZ);
+}
+
 export function createShapeObject(
   shape: WorkplaneShape,
   showEdges = false,
@@ -4798,7 +4825,7 @@ export function createShapeObject(
     // children remain untouched; until then (or if merging is unsupported) the established separate-part view stays.
     if (shape.groupOperation !== "bundle" && shape.groupOperation !== "hull" && shape.groupOperation !== "blend" && !shape.hole) {
       const visibleParts = shape.groupedShapes.filter((part) => !part.hidden);
-      const displayMesh = visibleParts.length === shape.groupedShapes.length ? displayMeshForGroup(shape) : null;
+      const displayMesh = visibleParts.length === shape.groupedShapes.length && !outgrowsItsFrame(shape) ? displayMeshForGroup(shape) : null;
       if (displayMesh) {
         const merged = createShapeObject({
           ...mergedGroupLook(shape),
@@ -4834,7 +4861,11 @@ export function createShapeObject(
       contentBox.union(new THREE.Box3(new THREE.Vector3(hidden.minX, hidden.minY, hidden.minZ), new THREE.Vector3(hidden.maxX, hidden.maxY, hidden.maxZ)));
     }
     const contentSize = contentBox.getSize(new THREE.Vector3());
-    content.scale.set(
+    // Some parts have another extent as a hole than the frame they were grouped in (a dovetail grows by its clearance): fitted into that frame,
+    // it was drawn squeezed and its neighbours too small, while the cut took all of them at their size (#3258). Such a
+    // group is stretched as its mesh is (groupedContentMesh).
+    if (changesExtentAsHole(shape)) content.scale.set(...groupedContentScale(shape, measuredForView(() => localGroupBounds(shape.groupedShapes ?? []))));
+    else content.scale.set(
       shapeWidth(shape) / Math.max(0.001, contentSize.x),
       shape.height / Math.max(0.001, contentSize.y),
       shapeDepth(shape) / Math.max(0.001, contentSize.z),

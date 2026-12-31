@@ -589,6 +589,34 @@ export function pickPaintFace(state: ThreeState, shapeIds: string | readonly str
   return layFlatPickFromHit(state, hit);
 }
 
+/**
+ * The colour a body shows under the pointer, as "#rrggbb", or null beside every body: its own, that of its paint there or
+ * of the part of a group, a bin's letters too. For the paint tool's colour picker; any body in view will do, and holes and
+ * reference images are looked past.
+ */
+export function pickShownColor(state: ThreeState, clientX: number, clientY: number): string | null {
+  aimPickRay(state, clientX, clientY, RENDER_LAYER_SHAPES);
+  const holes = new Set<string>();
+  state.shapeRecords?.forEach((record, id) => {
+    if (record.shape.hole) holes.add(id);
+  });
+  const hit = firstShapeHit(state, { needsFace: true, throughImages: true, skip: holes });
+  if (!hit || hit.faceIndex === undefined || hit.faceIndex === null) return null;
+  const { geometry, material: drawn } = hit.object as THREE.Mesh<THREE.BufferGeometry>;
+  const corner = hit.faceIndex * 3;
+  // By the groups themselves: a ray through a bounds tree does not always tell the material.
+  const group = geometry.groups.find(({ start, count }) => corner >= start && corner < start + count);
+  const material = (Array.isArray(drawn) ? drawn[group?.materialIndex ?? 0] : drawn) as THREE.MeshStandardMaterial | undefined;
+  if (!material?.color) return null;
+  const color = new THREE.Color().copy(material.color);
+  const parts = material.vertexColors ? geometry.getAttribute("color") : undefined;
+  if (parts) {
+    const index = geometry.getIndex();
+    color.multiply(new THREE.Color().fromBufferAttribute(parts as THREE.BufferAttribute, index ? index.getX(corner) : corner));
+  }
+  return `#${color.getHexString()}`;
+}
+
 export function pickLayFlatFace(state: ThreeState, clientX: number, clientY: number): LayFlatPick | null {
   aimPickRay(state, clientX, clientY, RENDER_LAYER_SHAPES);
   return layFlatPickFromHit(state, firstShapeHit(state, { needsFace: true }));

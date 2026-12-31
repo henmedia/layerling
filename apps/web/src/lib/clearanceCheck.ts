@@ -6,7 +6,9 @@ import { lidOwnerMatch, lidStandingAtPath } from "@/lib/lidGroup";
 import { disposeManifold, exportBodiesWithLooseHoles, exportBundleScopeOf, shapeToManifoldSolid, visibleExportShapes, type ExportScopedShape } from "@/lib/editorBooleans";
 import { getManifoldRuntime, type MeshData } from "@/lib/editorMeshCore";
 import { t } from "@/lib/i18n";
+import { DRAW_LATCH_TAB_OVERLAP } from "@/lib/lidDrawLatch";
 import type { ManifoldSolid } from "@/lib/manifoldSplit";
+import { localIdBase } from "@/lib/localIds";
 import { hasThickness } from "@/lib/manifoldSkin";
 import { printerPlayStart } from "@/lib/printerPlay";
 import { displayShapeName } from "@/lib/shapeCatalog";
@@ -246,16 +248,70 @@ function cutBodyShape(shape: WorkplaneShape, mesh: MeshData): WorkplaneShape | n
   const made = clearanceMeshShape(shape.id, displayShapeName(shape), shape.color, positions);
   if (!made) return null;
   const scope = exportBundleScopeOf(shape);
+  // The cut body starts from its size now: how much its levers had grown goes along.
+  const growth = leversGrowth(shape);
   return {
     ...made,
     ...(scope ? { exportBundleScope: scope } : {}),
     ...(shape.supportRibFor ? { supportRibFor: shape.supportRibFor } : {}),
     ...(shape.breakawayBase ? { breakawayBase: shape.breakawayBase } : {}),
+    ...(shape.groupedShapes?.length ? { clearanceIds: idsWithin(shape) } : {}),
+    ...(growth !== null ? { clearanceGrowth: growth } : {}),
   } as ExportScopedShape;
 }
 
 /** `geometry` is built the first time a pair near enough needs it: parts far from every other never get their tree. */
 type Part = ClearancePart & { solid: ManifoldSolid; geometry: THREE.BufferGeometry | null; plate: number; shape: WorkplaneShape };
+
+/**
+ * Whether two bodies meet only in the break-off tabs of a draw latch: one holds a lid's levers and the other the box they
+ * were made for (known by the ids the lid tool gives them, also inside a group), and they share four places for each
+ * latch, every one as small as a tab's. A lever pushed into the box, or another body that grazes one, is an overlap.
+ */
+function heldByLatchTabs(a: WorkplaneShape, b: WorkplaneShape, common: ManifoldSolid, created: ManifoldSolid[]) {
+  const levers = leversOf(a, b) ? a : leversOf(b, a) ? b : null;
+  if (!levers) return false;
+  // The tabs grow with the box: in one scaled to 200 % each holds eight times as much.
+  const most = DRAW_LATCH_TAB_OVERLAP * Math.max(1, leversGrowth(levers) ?? 1);
+  const places = common.decompose();
+  created.push(...places);
+  return places.length > 0 && places.length % 4 === 0 && places.every((place) => place.volume() <= most);
+}
+
+/** By how much the volume of the levers in a body has grown since the lid was made; null when it holds none. */
+function leversGrowth(shape: WorkplaneShape & { clearanceGrowth?: number }): number | null {
+  if (shape.clearanceGrowth !== undefined) return shape.clearanceGrowth;
+  const mesh = shape.importedMesh;
+  // A plain group has no mesh of its own, but the size it was grouped at.
+  const before = mesh
+    ? mesh.baseWidth * mesh.baseDepth * mesh.baseHeight
+    : (shape.groupedBaseWidth ?? 0) * (shape.groupedBaseDepth ?? 0) * (shape.groupedBaseHeight ?? 0);
+  const own = before > 0 ? (shape.width * shape.depth * shape.height) / before : 1;
+  if (shape.id.includes(LATCH_LEVERS_ID)) return own;
+  for (const part of shape.groupedShapes ?? []) {
+    const inside = leversGrowth(part);
+    if (inside !== null) return own * inside;
+  }
+  return null;
+}
+
+const LATCH_LEVERS_ID = "-latch-levers-";
+
+/** Whether `levers` holds the levers of a draw latch on `box`: both carry the id the box had as the lid was made. */
+function leversOf(levers: WorkplaneShape, box: WorkplaneShape) {
+  const boxIds = idsWithin(box);
+  return idsWithin(levers).some((id) => {
+    const at = id.indexOf(LATCH_LEVERS_ID);
+    if (at < 0) return false;
+    const owner = id.slice(0, at);
+    return boxIds.some((other) => other.startsWith(`${owner}-latch-blocks-`) || (!other.includes("-latch-") && localIdBase(other) === localIdBase(owner)));
+  });
+}
+
+/** The ids of a body and of all it was grouped from; a body cut by a loose hole keeps those it had (`cutBodyShape`). */
+function idsWithin(shape: WorkplaneShape & { clearanceIds?: string[] }): string[] {
+  return shape.clearanceIds ?? [shape.id, ...(shape.groupedShapes ?? []).flatMap(idsWithin)];
+}
 
 function partGeometry(part: Part) {
   return (part.geometry ??= closestPointGeometry(part.solid));
@@ -794,6 +850,8 @@ export async function checkClearance(source: readonly WorkplaneShape[], given: P
           const common = clearanceBoxesNear(a.box, b.box, 0) ? a.solid.intersect(b.solid) : null;
           if (common) created.push(common);
           const volume = common ? Math.max(0, common.volume()) : 0;
+          // A draw latch's lever and the box it prints on (#3166): thin break-off tabs hold it on purpose.
+          if (common && volume > 0 && heldByLatchTabs(a.shape, b.shape, common, created)) continue;
           if (common && volume >= CLEARANCE_OVERLAP_MM3) {
             const box = boxOf(common);
             const mesh = common.getMesh();

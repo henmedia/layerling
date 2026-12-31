@@ -54,6 +54,19 @@ const OTHER_FORM = {
     // "tarayıcısında" is its browser, "tarayıcının" of the browser, "tarayıcında" only yours
     word("(?:tarayıcı|yazıcı|dilimleyici)n(?:[ıiae]|d[ae]n?)?"),
   ],
+  he: [
+    word("אתה|שלך|משלך|עבורך|אצלך|אותך|ממך|בך|אליך|עליך|באחריותך|במקומך|לעצמך|בעצמך|בידך|לפניך|איתך|לך"),
+    word("גרור|הזן|הקלד|השתמש|הפעל|הדפס|החזק|הגדל|הזז|בדוק|הגדר|קבע"),
+  ],
+  "pt-pt": [
+    word("você|vocês"),
+    word("a sua impressora|o seu navegador|o seu computador|o seu projeto|os seus projetos|os seus designs|o seu design"),
+    // uppercase sentence-initial você imperatives (excluding nouns like Clique, Ajuste, Passe, Toque)
+    word(
+      "Escolha|Selecione|Arraste|Digite|Escreva|Abra|Feche|Guarde|Salve|Use|Utilize|Tente|Experimente|Ative|Desative|Rode|Gire|Mova|Mude|Altere|Adicione|Acrescente|Apague|Elimine|Remova|Cancele|Verifique|Marque|Imprima|Segure|Mantenha|Coloque|Ponha|Insira|Aumente|Diminua|Reduza|Defina|Configure|Prima|Pressione|Carregue|Deixe|Veja|Crie|Faça|Puxe|Vire|Inverta|Volte|Comece|Termine",
+      "gu",
+    ),
+  ],
   uk: [
     word(
       "ти|тебе|тобі|тобою|тв(?:ій|оя|оє|ої|ого|оєї|оєму|оїй|оїм|оїх|оїми|ою|оєю)|можеш|зможеш|хочеш|знаєш|маєш|побачиш|отримаєш|знайдеш|натиснеш|вибереш|зробиш|відкриєш|використовуєш",
@@ -152,6 +165,8 @@ const KEPT: Record<Checked, RegExp[]> = {
     /Vaši projekti, vaša varnostna kopija/,
   ],
   tr: [],
+  he: [],
+  "pt-pt": [],
   uk: [],
 };
 
@@ -181,8 +196,8 @@ function textsOf(language: Checked): Array<[string, string]> {
   const support = /var TEXTS = (\{[\s\S]*?\n\});/.exec(readFileSync(join(__dirname, "..", "..", "apps", "web", "public", "support.html"), "utf8"));
   for (const [key, text] of Object.entries(JSON.parse(support![1])[language] as Record<string, string>)) texts.push([`support.html ${key}`, text]);
   const cards = cardTexts(JSON.parse(readFileSync(join(libRoot, "whatsNew.json"), "utf8")), language);
-  // Ukrainian came later, the older cards are not translated into it
-  if (language !== "uk") expect(cards.length).toBeGreaterThan(30);
+  // Ukrainian, Hebrew and European Portuguese came later, the older cards are not translated into them
+  if (language !== "uk" && language !== "he" && language !== "pt-pt") expect(cards.length).toBeGreaterThan(30);
   return [...texts, ...cards];
 }
 
@@ -210,6 +225,8 @@ describe("one form of address in a language", () => {
       ru: "Брешь и плешь, мышь, лишь; что видишь, то и есть; прочными их не назовёшь.",
       sl: "Henrik VI. in vaški trg: vas ob reki. Kilobajte in megabajte.",
       tr: "Otursun, dursun, versin, girsin, değiştirsin, döndürsün, oluştursun, birleştirsin, çıkarsın, göstersin, götürsün. Zaman, katman, tarayıcının penceresi.",
+      he: "לחצו על הכפתור ובחרו צורה משלכם. הקו סובב והפך למקביל, הכלי כבה כשבוחרים צורה, והחלק הקטן נשאר.",
+      "pt-pt": "Escolhe uma forma e clica no botão. Clique direito, Ajuste fino, Toque: todos os controlos, Passe-partout. Um contorno cruza-se consigo próprio.",
       uk: "Ці зміни лежать у файлі: миш, лише, більш твердий, тиск і ваш вибір. Інші програми видали помилку, перед вами постав вибір, поклади.",
     };
     for (const language of Object.keys(right) as Checked[]) expect(otherForm(language, right[language]), language).toEqual([]);

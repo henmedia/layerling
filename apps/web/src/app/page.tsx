@@ -63,7 +63,7 @@ import { applyAppTheme, getAppThemePreference, hasStoredAppTheme, readStoredAppT
 import type { EditorHistoryEntry } from "@/lib/editorHistory";
 import { signatureFromSerialized } from "@/lib/resourceSignature";
 import { notesForHistoryIndex } from "@/lib/workplaneNotes";
-import { detectLanguage, getRequestedLanguage, numberLocale, setLanguage, t, tPlural, translate, type Language } from "@/lib/i18n";
+import { detectLanguage, getRequestedLanguage, loadAllSentences, numberLocale, setLanguage, t, tPlural, translate, type Language } from "@/lib/i18n";
 import { isProgramLoadError } from "@/lib/programLoadError";
 import { recoveredLylProjectNotice, shouldProbeLylRecovery } from "@/lib/lylRecoveryNotice";
 import { localizedError, localizedThrownError } from "@/lib/userErrors";
@@ -472,6 +472,8 @@ function loadEditorModule() {
   // Fonts of one's own kept in this browser come along; without them the built-in ones still work.
   editorModulePromise ??= Promise.all([
     import("@/components/LayerlingEditor"),
+    // The start page has only its own sentences.
+    loadAllSentences(),
     // The editor reports its designs to the start page, which stores them by the history's rules.
     loadEditorHistory(),
     // The typefaces' loaders come with the editor too: the start page draws no text of its own.

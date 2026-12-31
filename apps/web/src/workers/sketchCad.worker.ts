@@ -1,5 +1,6 @@
 /// <reference lib="webworker" />
 
+import "@/lib/allEnglishSentences";
 import { OcctKernel, type OcctModuleFactory, type ShapeHandle } from "occt-wasm";
 import { CAD_MODIFIER_RUNTIME_BASE } from "@/lib/cadModifierRuntime";
 import { announceKernel } from "@/lib/cadKernelGate";

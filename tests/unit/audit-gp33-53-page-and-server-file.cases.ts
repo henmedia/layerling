@@ -1,4 +1,4 @@
-// The tests of audit-gp33-53-page-and-server-file.part1 to part5.test.ts, which share them out (partOfTests.ts) and set the jsdom environment.
+// The tests of audit-gp33-53-page-and-server-file.part1 to part8.test.ts, which share them out (partOfTests.ts) and set the jsdom environment.
 import { act, createElement, StrictMode } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, vi } from "vitest";
@@ -151,7 +151,7 @@ const realPause = globalThis.setTimeout;
 const saved = { fetch: globalThis.fetch, matchMedia: window.matchMedia };
 let root: Root | null = null;
 let host: HTMLElement | null = null;
-const it = itOfPart([1, 22, 33, 48, 75]);
+const it = itOfPart([1, 22, 33, 48, 75, 83, 91, 97]);
 vi.setConfig({ testTimeout: 90000, hookTimeout: 240000 });
 
 /** Lets `ms` of the page's own waiting pass, and what no clock moves (packing, loading a module) come through. */

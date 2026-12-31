@@ -556,7 +556,7 @@ export const GUIDE_LANGUAGE_TEXTS: Readonly<Record<Language, GuideStrings>> = {
     overviewLead: "כל מה ש-layerling יודע לעשות, צעד אחר צעד. התמונות צולמו מהתוכנה בזמן ריצה ומתחדשות בכל גרסה.",
     sourceNote: "המדריך גדל יחד עם התוכנה. אם משהו חסר או שגוי, ספרו לנו ב",
     forum: "דיונים",
-    notTranslated: "פרק זה עדיין לא תורגם לשפה שלך. הטקסט האנגלי מופיע להלן.",
+    notTranslated: "פרק זה עדיין לא תורגם לשפה שלכם. הטקסט האנגלי מופיע להלן.",
     languageMenu: "שפה",
     search: "חיפוש במדריך",
     searchNothing: "לא נמצא דבר.",

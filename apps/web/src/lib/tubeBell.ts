@@ -325,7 +325,6 @@ export function tubeBellOuterWidth(pipeOuterDiameter: number, wall: number, clea
 export function tubeBellCutProfiles(plan: TubeBellPlan): { outerCut: BellCutProfile; boreCut: BellCutProfile } | null {
   if (!plan.active || plan.effectiveBellEnd === "none") return null;
   const wall = plan.wall;
-  const clearance = plan.clearance;
   const depth = plan.depth;
   const rPipeOut = plan.pipeOuterDiameter / 2;
   const rPipeIn = plan.pipeInnerDiameter / 2;
@@ -949,10 +948,34 @@ export function evalAxialProfileRadius(profile: readonly SocketProfilePoint[], s
   return profile[profile.length - 1].r;
 }
 
-/** Validates bell end MCP parameters, refusing unknown enum names. */
+/** Validates bell end MCP parameters, refusing unknown enum names or out-of-range depth/clearance. */
 export function validateBellEndMcpParams(params: Record<string, unknown>): void {
   if (params.bellEnd !== undefined && !isBellEndMode(params.bellEnd)) {
     throw new Error(`bellEnd must be one of ${BELL_END_MODES.join(", ")}`);
+  }
+  if (params.bellDepth !== undefined) {
+    if (typeof params.bellDepth !== "number" || !Number.isFinite(params.bellDepth)
+      || params.bellDepth < MIN_BELL_DEPTH || params.bellDepth > MAX_BELL_DEPTH) {
+      throw new Error(`bellDepth must be between ${MIN_BELL_DEPTH} and ${MAX_BELL_DEPTH} mm`);
+    }
+  }
+  if (params.bellClearance !== undefined) {
+    if (typeof params.bellClearance !== "number" || !Number.isFinite(params.bellClearance)
+      || params.bellClearance < MIN_BELL_CLEARANCE || params.bellClearance > MAX_BELL_CLEARANCE) {
+      throw new Error(`bellClearance must be between ${MIN_BELL_CLEARANCE} and ${MAX_BELL_CLEARANCE} mm`);
+    }
+  }
+}
+
+function bellIneligibleReasonText(reason: TubeBellIneligibleReason | BentTubeBellIneligibleReason): string {
+  switch (reason) {
+    case "baked": return "a baked or grouped mesh";
+    case "washer": return "a washer";
+    case "profile": return "a non-round outer or inner profile";
+    case "deform": return "taper, slope, or twist";
+    case "oval": return "an oval tube (width and depth must match)";
+    case "lid": return "a lid";
+    case "uChannel": return "a U-channel profile";
   }
 }
 
@@ -964,7 +987,7 @@ function mcpTubeBellRefusalMessage(
 ): string {
   const eligibility = tubeBellEligibility(shape);
   if (!eligibility.eligible) {
-    return `bellEnd "${bellEnd}" requires a round, hollow, undeformed tube (not compatible with ${eligibility.reason})`;
+    return `bellEnd "${bellEnd}" requires a round, hollow, undeformed tube (not compatible with ${bellIneligibleReasonText(eligibility.reason)})`;
   }
   const wall = Math.max(MIN_TUBE_WALL, finite(shape.bevel, 4));
   const clearance = round4(clamp(finite(shape.bellClearance, DEFAULT_BELL_CLEARANCE), MIN_BELL_CLEARANCE, MAX_BELL_CLEARANCE));
@@ -1100,7 +1123,7 @@ export function assertMcpBentTubeBellResult(
   if ((bellRequested || keptActiveBell) && !nextPlan.active) {
     const requestedEnd = bellRequested ? (params.bellEnd as BellEndMode) : nextPlan.bellEnd;
     if (!nextPlan.eligibility.eligible) {
-      throw new Error(`bellEnd "${requestedEnd}" on bentTube requires round outer and round inner profile without a lid (not compatible with ${nextPlan.eligibility.reason})`);
+      throw new Error(`bellEnd "${requestedEnd}" on bentTube requires round outer and round inner profile without a lid (not compatible with ${bellIneligibleReasonText(nextPlan.eligibility.reason)})`);
     }
     const minNeeded = ceil2(
       (requestedEnd === "both" && nextPlan.limits.sharedStraight ? 2 : 1) * bellTotalLength(MIN_BELL_DEPTH, nextPlan.wall, nextPlan.clearance) + MIN_BELL_STRAIGHT_RUN,

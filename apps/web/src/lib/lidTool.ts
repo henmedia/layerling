@@ -9,7 +9,7 @@ import { isProgramLoadErrorMessage } from "@/lib/programLoadError";
 import { localizedErrorDetail } from "@/lib/userErrors";
 import { CLONED_ID_END, createLocalId, localIdBase } from "@/lib/localIds";
 import { DEFAULT_SNAP_FIT_THICKNESS } from "@/lib/snapFit";
-import { DEFAULT_LID_DRAW_CLAMP, DRAW_LATCH_EMBED, MAX_LID_DRAW_CLAMP, MIN_LID_DRAW_CLAMP, lidDrawLatchMeasures, lidDrawLatchSections } from "@/lib/lidDrawLatch";
+import { DEFAULT_LID_DRAW_CLAMP, DRAW_LATCH_EMBED, DRAW_LATCH_TABS_OVERLAP, DRAW_LATCH_TAB_HEIGHT, DRAW_LATCH_TAB_WIDTH, MAX_LID_DRAW_CLAMP, MIN_LID_DRAW_CLAMP, lidDrawLatchMeasures, lidDrawLatchSections } from "@/lib/lidDrawLatch";
 import { DEFAULT_LID_HINGE_DOT_REACH, LID_HINGE_DOT_WALL_GAP, lidHingeDotChoices, lidHingeDotHollows, lidHingeDotLow, lidHingeDotParts, lidHingeDotRadius, lidHingeDotRoom, MIN_LID_HINGE_DOT_REACH, normalizeLidHingeDotReach, type LidHingeDots } from "@/lib/lidHingeDots";
 import { DEFAULT_LID_HOOK_LENGTH, MAX_LID_HOOK_LENGTH, MIN_LID_HOOK_LENGTH, lidHookClaspMeasures, lidHookClaspSection } from "@/lib/lidHookClasp";
 import { DEFAULT_LID_TURN_LENGTH, MAX_LID_TURN_LENGTH, MIN_LID_TURN_LENGTH, lidTurnButtonLedge, lidTurnButtonMeasures } from "@/lib/lidTurnButton";
@@ -5549,7 +5549,9 @@ function lidFit(body: ManifoldSolid, result: Exclude<LidResult, { error: LidErro
     let closed = shared(lid, still);
     const { latch } = result;
     if (latch?.clips && (latch.inPlace || ["bolt", "hook", "turn", "draw"].includes(latch.style ?? ""))) {
-      closed += shared(latch.inPlace && result.closed ? keep(created, latch.clips.transform(result.closed as unknown as Parameters<ManifoldSolid["transform"]>[0])) : latch.clips, still);
+      const met = shared(latch.inPlace && result.closed ? keep(created, latch.clips.transform(result.closed as unknown as Parameters<ManifoldSolid["transform"]>[0])) : latch.clips, still);
+      // A draw latch's break-off tabs reach into its lever on purpose (#3166).
+      closed += latch.style === "draw" ? Math.max(0, met - DRAW_LATCH_TABS_OVERLAP * latch.count) : met;
     }
     let open = 0;
     const { axis } = seen;
@@ -5770,6 +5772,37 @@ function lidByWalls(runtime: ManifoldToplevel, body: ManifoldSolid, given: LidOp
       if (face > MAX_HINGE_BULGE) return { error: { code: "hingeNoBack" } };
       const missing = face + LID_HINGE_DOT_WALL_GAP - (at.axisY - at.radius - at.backY);
       if (missing > 1e-6) plan = hingePlanAt(at.axisY - at.radius - options.hingeGap - at.backY - (options.type === "cap" ? options.gap + options.wall : 0) + missing);
+    }
+    if (plan && !("error" in plan) && plan.dots && !plan.curved) {
+      // On an outward-leaning box the back wall narrows below the rim: keep the two outer parts inside the wall's
+      // span down to their base so their stops stay rooted on the wall instead of floating off the corners.
+      const spanAt = (z: number): { from: number; to: number; back: number } | null => {
+        const section = keep(created, up.slice(Math.min(rim, Math.max(box.min[2] + 0.05, z))));
+        const polys = turnedPolygons(keep(created, section.hull()).toPolygons() as Point[][], turn);
+        if (!polys.length) return null;
+        const back = Math.max(...polys.flat().map(([, y]) => y));
+        const xs = polys.flat().filter(([, y]) => y >= back - 0.1).map(([x]) => x);
+        return xs.length >= 2 ? { from: Math.min(...xs), to: Math.max(...xs), back } : null;
+      };
+      const lowZ = Math.min(plan.low, stackTop ? Math.max(box.min[2] + 0.4, Math.min(plan.low, top - 2 * (plan.axisZ - top))) : plan.low);
+      const rootSpan = spanAt(plan.axisZ - plan.dots.length);
+      const lowSpan = spanAt(lowZ);
+      const footZ = lowSpan && lowZ > box.min[2] + 1e-9 ? lowZ + (lowSpan.back - plan.backY) : box.min[2] + 0.05;
+      const footSpan = spanAt(footZ);
+      const spans = [rootSpan, lowSpan, footSpan].filter((entry): entry is NonNullable<typeof entry> => entry !== null);
+      if (spans.length) {
+        const start = Math.max(plan.start, ...spans.map((entry) => entry.from + HINGE_END_MARGIN));
+        const end = Math.min(plan.end, ...spans.map((entry) => entry.to - HINGE_END_MARGIN));
+        if (start > plan.start + 1e-6 || end < plan.end - 1e-6) {
+          const { dots } = plan;
+          const gap = options.hingeGap;
+          if (end - start - 2 * (dots.width + gap) >= Math.max(MIN_KNUCKLE_WIDTH, dots.between)) {
+            plan = { ...plan, start, end, segments: [[start, start + dots.width], [start + dots.width + gap, end - dots.width - gap], [end - dots.width, end]] };
+          } else {
+            return { error: { code: "hingeNoBack" } };
+          }
+        }
+      }
     }
     if (plan && "error" in plan) return { error: plan.error };
     // In the wall, a knuckle needs the wall to run straight along it.
@@ -6557,7 +6590,9 @@ function lidByWalls(runtime: ManifoldToplevel, body: ManifoldSolid, given: LidOp
         };
         // Under a stacking top they grow out of the wall as far below the rim as the pin hinge's knuckles do.
         const low = Math.min(plan.low, stackTop ? stripLow : plan.low);
-        bodyPieces.push(...lidHingeDotParts(runtime, plan.dots, { ...plan, low }, { bottom: box.min[2], wallTop: stripTop, clearFrom: top - options.hingeGap, top: lidTop, wallAt }, (value) => keep(created, value)));
+        const wallThickness = innerBack !== undefined ? plan.backY - innerBack : Infinity;
+        const wallReach = wallThickness < 0.5 ? Math.max(0.1, wallThickness * 0.5) : undefined;
+        bodyPieces.push(...lidHingeDotParts(runtime, plan.dots, { ...plan, low }, { bottom: box.min[2], wallTop: stripTop, clearFrom: top - options.hingeGap, top: lidTop, wallAt, wallReach }, (value) => keep(created, value)));
       }
       // A teardrop hole points up as each part is printed: the body stands upright, the lid lies turned over, so its
       // point faces the lid's inside. The pin turns in the lid's round part, with its play; in the body's it sits tight
@@ -6924,6 +6959,14 @@ function lidByWalls(runtime: ManifoldToplevel, body: ManifoldSolid, given: LidOp
             const restEmbed = DRAW_LATCH_EMBED + recedeRest;
             const restBack = keep(created, new runtime.CrossSection([[[-restEmbed, m.restTop], [0.1, m.restTop], [0.1, m.restTop - 1.1], [-restEmbed, m.restTop - 1 - restEmbed]]], "NonZero"));
             sideBody.push(along(restBack, middle - half, middle + half));
+          }
+          // The tabs that hold the lever upright while it prints and snap when it is first opened, one pair under each plate (#3166).
+          for (const sign of [-1, 1]) {
+            const x = middle + sign * (half - m.plate / 2);
+            const [x0, x1] = [x - DRAW_LATCH_TAB_WIDTH / 2, x + DRAW_LATCH_TAB_WIDTH / 2];
+            const recedeTab = latchWallRecede(turnedUp, x0, x1, zk + m.wallTabZ, zk + m.wallTabZ + DRAW_LATCH_TAB_HEIGHT, latchFront);
+            if (recedeTab > 0) anyRecede = true;
+            sideBody.push(along(sections.footTab, x0, x1), along(sections.wallTab(recedeTab), x0, x1));
           }
           // The lid: a cheek on each side of the link's hook, hanging from a nose in the plate's layer, and the pin.
           const lidInside = m.linkWidth / 2 + m.sidePlay;
