@@ -5965,6 +5965,7 @@ export const MESSAGES_PL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "lightLetters.note.standLines": "Tylko najniższy wiersz ma podstawy. Wiersze nad nim trzyma płytka za literami.",
   "lightLetters.note.noStandScrew": "Brak miejsca na wkręt obok liter. Pomoże głębsza podstawa.",
   "lightLetters.note.noFootWay": "Tutaj kabel nie zejdzie do podstawy, kreski są za cienkie: {letters}.",
+  "lightLetters.note.noFoot": "Zbyt blisko sąsiedniej litery, by dostać stopkę, te tylko leżą na podstawie: {letters}. Większy odstęp między literami to zmieni.",
   "lightLetters.standScrewsHint": "Otwory obok liter, żeby przykręcić ją od góry do deski lub stołu. Przeciągnij ich punkty tam, gdzie chcesz.",
   "lightLetters.standScrews": "Przykręć podstawę",
   "lightLetters.standCableHint": "Wycięcie w dolnej krawędzi, w które wkłada się kabel. Przeciągnij jego punkt na dowolny bok.",

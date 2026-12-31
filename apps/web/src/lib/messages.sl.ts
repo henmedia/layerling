@@ -9738,6 +9738,7 @@ export const MESSAGES_SL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "lightLetters.note.standLines": "Podstavek ima samo najnižja vrstica. Vrstice nad njo drži plošča za črkami.",
   "lightLetters.note.noStandScrew": "Ob črkah ni prostora za vijak. Pomaga globlji podstavek.",
   "lightLetters.note.noFootWay": "Tu kabel ne pride v podstavek, poteze so pretanke: {letters}.",
+  "lightLetters.note.noFoot": "Preblizu sosednji črki za svojo nogo, te samo ležijo na podstavku: {letters}. Z večjim razmikom med črkami jo dobijo.",
   "lightLetters.standScrewsHint": "Luknje ob črkah, s katerimi ga od zgoraj privijačiš na desko ali mizo. Njihove pike povleci tja, kjer jih želiš imeti.",
   "lightLetters.standScrews": "Privij podstavek",
   "lightLetters.standCableHint": "Zareza v spodnjem robu, v katero položiš kabel. Njeno piko povleci na katero koli stran.",

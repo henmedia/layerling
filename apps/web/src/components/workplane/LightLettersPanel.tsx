@@ -392,6 +392,7 @@ export function LightLettersPanel({ workspace, editing = null, selection, onTake
     ...(made.ledgeWall !== null ? [{ id: "ledge", warning: true, text: t("lightLetters.note.noLedge", { wall: length(leastLengthShown(made.ledgeWall, workspace)) }) }] : []),
     ...(made.withoutThrough.length ? [{ id: "through", warning: true, text: t("lightLetters.note.noThrough", { letters: named(made.withoutThrough) }) }] : []),
     ...(made.withoutFootWay.length ? [{ id: "foot", warning: true, text: t("lightLetters.note.noFootWay", { letters: named(made.withoutFootWay) }) }] : []),
+    ...(made.withoutFoot.length ? [{ id: "footless", warning: true, text: t("lightLetters.note.noFoot", { letters: named(made.withoutFoot) }) }] : []),
     ...(made.standsWithoutScrews ? [{ id: "standScrews", warning: true, text: t("lightLetters.note.noStandScrew") }] : []),
     ...(settings.stand !== "none" && settings.base === "letters" && new Set(made.letters.map(({ line }) => line)).size > 1 ? [{ id: "standLines", warning: true, text: t("lightLetters.note.standLines") }] : []),
     ...(tooLarge ? [{ id: "plate", warning: true, text: t("lightLetters.note.plate", { width: length(workspace.width), depth: length(workspace.depth) }) }] : []),

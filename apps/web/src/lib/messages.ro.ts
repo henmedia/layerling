@@ -5833,6 +5833,7 @@ export const MESSAGES_RO: Partial<Record<MessageKey | PluralMessageKey, string>>
   "lightLetters.note.standLines": "Doar rândul cel mai de jos are socluri. O placă în spatele literelor ține rândurile de deasupra.",
   "lightLetters.note.noStandScrew": "Nu e loc pentru un șurub lângă litere. Ajută un soclu mai adânc.",
   "lightLetters.note.noFootWay": "Aici cablul nu poate coborî în soclu, liniile literelor sunt prea subțiri: {letters}.",
+  "lightLetters.note.noFoot": "Prea aproape de litera vecină pentru un picior, acestea doar stau pe soclu: {letters}. Cu mai mult spațiu între litere primesc unul.",
   "lightLetters.standScrewsHint": "Găuri lângă litere, ca să-l înșurubezi de sus pe o scândură sau pe o masă. Trage punctele lor acolo unde le vrei.",
   "lightLetters.standScrews": "Înșurubează soclul",
   "lightLetters.standCableHint": "O crestătură în marginea de jos, în care se așază cablul. Trage punctul ei pe orice latură.",

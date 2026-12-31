@@ -6281,6 +6281,7 @@ export const MESSAGES_AR: Partial<Record<MessageKey | PluralMessageKey, string>>
   "lightLetters.note.standLines": "السطر الأسفل وحده له قاعدة. أما الأسطر التي فوقه فتحملها لوحة خلف الحروف.",
   "lightLetters.note.noStandScrew": "لا مكان لبرغي بجانب الحروف. تفيد هنا قاعدة أعمق.",
   "lightLetters.note.noFootWay": "لا يصل الكابل إلى القاعدة هنا، فالخطوط أرفع من اللازم: {letters}.",
+  "lightLetters.note.noFoot": "قريبة جدًا من الحرف المجاور فلا مكان لقدم، وهذه تستند فقط على القاعدة: {letters}. زيادة المسافة بين الحروف تعطيها قدمًا.",
   "lightLetters.standScrewsHint": "ثقوب بجانب الحروف لتثبيتها من الأعلى على لوح أو طاولة. اسحب نقاطها إلى حيث تريدها.",
   "lightLetters.standScrews": "تثبيت القاعدة ببراغٍ",
   "lightLetters.standCableHint": "حزّ في الحافة السفلية يوضع فيه الكابل. اسحب نقطته إلى أي جانب.",

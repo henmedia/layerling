@@ -5629,6 +5629,7 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "lightLetters.note.standLines": "맨 아래 줄에만 받침대가 있습니다. 그 위의 줄은 글자 뒤의 판이 잡아 줍니다.",
   "lightLetters.note.noStandScrew": "글자 옆에 나사를 넣을 자리가 없습니다. 받침대를 더 깊게 해 보세요.",
   "lightLetters.note.noFootWay": "획이 너무 가늘어 케이블이 받침대로 내려갈 수 없는 글자: {letters}.",
+  "lightLetters.note.noFoot": "옆 글자와 너무 가까워 발을 달 수 없고 받침대에 얹히기만 하는 글자: {letters}. 글자 간격을 넓히면 발이 생깁니다.",
   "lightLetters.standScrewsHint": "글자 옆에 뚫는 구멍으로, 위에서 판이나 탁자에 나사로 고정합니다. 점을 원하는 곳으로 드래그하세요.",
   "lightLetters.standScrews": "받침대를 나사로 고정",
   "lightLetters.standCableHint": "아래쪽 가장자리에 케이블을 끼워 넣는 홈입니다. 점을 원하는 쪽으로 드래그하세요.",

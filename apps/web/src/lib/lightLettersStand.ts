@@ -63,14 +63,66 @@ function crossingsUpright(rings: readonly LightRing[], x: number): number[] {
 /** How wide the way of a cable through a foot is, in mm. */
 export const footChannel = (settings: LightLettersSettings) => settings.cableDiameter + 0.5;
 
+/** How wide a gap the slots of two feet need between the feet's necks: their dovetails, and the walls of the sockets there. */
+const footGap = (settings: LightLettersSettings, walls: number) => 2 * (FLARE + settings.clearance) + walls;
+const footHalf = (settings: LightLettersSettings) => Math.min(24, Math.max(9, footChannel(settings) + 4, 0.16 * settings.height)) / 2;
+const socketGap = (settings: LightLettersSettings) => (settings.stand === "linked" ? Math.max(0.1, settings.clearance) : APART);
+
+/** A foot at `x`: up to the letter above it, and into its room where that is open across the whole width of the cable's way. */
+function footAt({ index, rings, roomRings }: StandLetter, x: number, bottom: number, settings: LightLettersSettings): LightFoot {
+  const channel = footChannel(settings) / 2;
+  const floors = [-1, -0.5, 0, 0.5, 1].map((share) => crossingsUpright(roomRings, x + share * channel).at(-1));
+  const inside = floors.some((floor) => floor === undefined) ? null : Math.min(...(floors as number[])) - 0.2;
+  return { letter: index, x, half: footHalf(settings), top: bottom - Math.min(settings.wall, 1), inside: inside !== null && bottom - inside < 0.4 * settings.height + 10 ? inside : null };
+}
+
+/**
+ * The feet of all letters with room for a wall between their slots: two that stand too close move apart as far as their
+ * letters carry them, and where that does not help one is left out, sooner from a letter that has another one.
+ */
+export function spacedFeet(letters: readonly StandLetter[], wanted: readonly LightFoot[], settings: LightLettersSettings, single: boolean): LightFoot[] {
+  const apart = (a: LightFoot, b: LightFoot) => footGap(settings, single || a.letter === b.letter ? SOCKET_WALL : 2 * SOCKET_WALL + socketGap(settings)) + a.half + b.half;
+  const moved = (foot: LightFoot, by: number): LightFoot | null => {
+    if (!by) return foot;
+    const letter = letters.find(({ index }) => index === foot.letter)!;
+    const bottoms = [-0.5, 0, 0.5].map((share) => crossingsUpright(letter.rings, foot.x + by + share * foot.half).at(-1));
+    if (bottoms.some((bottom) => bottom === undefined || letter.box.maxZ - bottom > Math.max(3, 0.12 * settings.height))) return null;
+    const there = footAt(letter, foot.x + by, Math.min(...(bottoms as number[])), settings);
+    return foot.inside !== null && there.inside === null ? null : there;
+  };
+  const kept: LightFoot[] = [];
+  for (const foot of [...wanted].sort((a, b) => a.x - b.x)) {
+    const before = kept[kept.length - 1];
+    if (!before || foot.x - before.x >= apart(before, foot)) {
+      kept.push(foot);
+      continue;
+    }
+    const missing = apart(before, foot) - (foot.x - before.x);
+    let done = false;
+    // Half of it each, else more of it by one of them.
+    for (const share of [0.5, 0.25, 0.75, 0, 1]) {
+      const left = moved(before, -share * missing);
+      const right = moved(foot, (1 - share) * missing);
+      const further = kept[kept.length - 2];
+      if (!left || !right || (further && left.x - further.x < apart(further, left) - 1e-6)) continue;
+      kept.splice(-1, 1, left, right);
+      done = true;
+      break;
+    }
+    if (done) continue;
+    const others = (one: LightFoot) => kept.some((other) => other !== one && other.letter === one.letter) || wanted.some((other) => other.letter === one.letter && other.x > foot.x);
+    if (others(before) && !others(foot)) kept.splice(-1, 1, foot);
+  }
+  return kept;
+}
+
 /**
  * The feet of a letter: one below its middle where it comes down there, else one under each of its outer legs. A foot is
  * wide enough for the cable and grows with the letter.
  */
 export function lightFeet(letter: StandLetter, settings: LightLettersSettings): LightFoot[] {
   const { box, rings, roomRings } = letter;
-  const least = Math.max(9, footChannel(settings) + 4);
-  const half = Math.min(24, Math.max(least, 0.16 * settings.height)) / 2;
+  const half = footHalf(settings);
   const width = box.maxX - box.minX;
   const middle = (box.minX + box.maxX) / 2;
   const spots: { x: number; bottom: number }[] = [];
@@ -86,14 +138,8 @@ export function lightFeet(letter: StandLetter, settings: LightLettersSettings): 
   const low = spots.filter(({ bottom }) => box.maxZ - bottom <= reach);
   const usable = low.length ? low : [spots.reduce((best, spot) => (spot.bottom > best.bottom ? spot : best))];
   const nearest = usable.reduce((best, spot) => (Math.abs(spot.x - middle) < Math.abs(best.x - middle) ? spot : best));
-  const chosen = Math.abs(nearest.x - middle) <= 0.16 * width || usable[usable.length - 1].x - usable[0].x < 2 * half + 6 ? [nearest] : [usable[0], usable[usable.length - 1]];
-  return chosen.map(({ x, bottom }) => {
-    // The cable starts where the letter's room is open across the whole width of its way.
-    const channel = footChannel(settings) / 2;
-    const floors = [-1, -0.5, 0, 0.5, 1].map((share) => crossingsUpright(roomRings, x + share * channel).at(-1));
-    const inside = floors.some((floor) => floor === undefined) ? null : Math.min(...(floors as number[])) - 0.2;
-    return { letter: letter.index, x, half, top: bottom - Math.min(settings.wall, 1), inside: inside !== null && bottom - inside < 0.4 * settings.height + 10 ? inside : null };
-  });
+  const chosen = Math.abs(nearest.x - middle) <= 0.16 * width || usable[usable.length - 1].x - usable[0].x < 2 * half + footGap(settings, SOCKET_WALL) ? [nearest] : [usable[0], usable[usable.length - 1]];
+  return chosen.map(({ x, bottom }) => footAt(letter, x, bottom, settings));
 }
 
 /** A foot seen from the front: its neck down to the socket's top at `ground`, and the dovetail below it. */
@@ -106,22 +152,28 @@ type Give = { letters: readonly StandLetter[]; feet: readonly LightFoot[]; groun
 
 /** The sockets for the letters of a line. `ground` is the level they are all pushed in at. */
 export function lightStands(settings: LightLettersSettings, { letters, feet, ground, to, way, front }: Give): LightStand[] {
-  const linked = settings.stand === "linked" && letters.length > 1;
   const single = settings.stand === "whole";
+  // A letter without a foot rests on the sockets beside it.
+  const row = letters.filter(({ index }) => single || feet.some(({ letter }) => letter === index)).sort((a, b) => a.box.minX - b.box.minX);
+  const linked = settings.stand === "linked" && row.length > 1;
   const play = settings.clearance;
-  const depth = Math.max(settings.standDepth, front + 2 * (SOCKET_WALL + 1));
+  // The dovetail in the side lies in front of the slots of the feet, with a wall on either side of it.
+  const tailHalf = SIDE_NECK / 2 + 0.6 * SIDE_TAIL + play;
+  const depth = Math.max(settings.standDepth, front + 2 * (SOCKET_WALL + 1), linked ? 2 * (to + play + 2 * (SOCKET_WALL + tailHalf)) - front : 0);
   const rear = front / 2 - depth / 2;
   const bottom = ground + settings.standHeight;
-  const row = [...letters].sort((a, b) => a.box.minX - b.box.minX);
-  const footEnds = (index: number) => feet.filter(({ letter }) => letter === index).flatMap(({ x, half }) => [x - half - FLARE - 3, x + half + FLARE + 3]);
+  const footEnds = (index: number) => feet.filter(({ letter }) => letter === index).flatMap(({ x, half }) => [x - half - FLARE - play - SOCKET_WALL, x + half + FLARE + play + SOCKET_WALL]);
+  // An end reaches past every letter, one without a foot too.
+  const [least, most] = [Math.min(...letters.map(({ box }) => box.minX)), Math.max(...letters.map(({ box }) => box.maxX))];
   const spans = single
-    ? [{ letter: -1, minX: Math.min(...row.map(({ box }) => box.minX)) - END, maxX: Math.max(...row.map(({ box }) => box.maxX)) + END }]
+    ? [{ letter: -1, minX: least - END, maxX: most + END }]
     : row.map((letter, place) => {
-      const border = (a: StandLetter, b: StandLetter) => (Math.max(a.box.maxX, ...footEnds(a.index)) + Math.min(b.box.minX, ...footEnds(b.index))) / 2;
-      const gap = (linked ? Math.max(0.1, play) : APART) / 2;
+      const gap = socketGap(settings) / 2;
+      // Between the letters, but never into the slot of a foot.
+      const border = (a: StandLetter, b: StandLetter) => Math.min(Math.min(...footEnds(b.index)) - gap, Math.max(Math.max(...footEnds(a.index)) + gap, (a.box.maxX + b.box.minX) / 2));
       const before = row[place - 1];
       const after = row[place + 1];
-      return { letter: letter.index, minX: before ? border(before, letter) + gap : Math.min(letter.box.minX, ...footEnds(letter.index)) - END, maxX: after ? border(letter, after) - gap : Math.max(letter.box.maxX, ...footEnds(letter.index)) + END };
+      return { letter: letter.index, minX: before ? border(before, letter) + gap : Math.min(least, ...footEnds(letter.index)) - END, maxX: after ? border(letter, after) - gap : Math.max(most, ...footEnds(letter.index)) + END };
     });
   const turned = (op: "add" | "cut", rings: LightRing[], top: number, end: number): LightLayer => ({ op, rings, from: top, to: end, turned: true });
   return spans.map(({ letter, minX, maxX }, place): LightStand => {
@@ -130,7 +182,7 @@ export function lightStands(settings: LightLettersSettings, { letters, feet, gro
     const slotted = linked && place > 0;
     const tailed = linked && place < spans.length - 1;
     const sideTail = (x: number, more: number, longer: number): LightRing => {
-      const z = rear + 0.72 * depth;
+      const z = Math.min(rear + depth - SOCKET_WALL - tailHalf, Math.max(rear + 0.72 * depth, to + play + SOCKET_WALL + tailHalf));
       const flare = SIDE_TAIL * 0.6;
       return [[x - 0.5, z - SIDE_NECK / 2 - more], [x, z - SIDE_NECK / 2 - more], [x + SIDE_TAIL, z - SIDE_NECK / 2 - flare - more], ...(longer ? [[x + SIDE_TAIL + longer, z - SIDE_NECK / 2 - flare - more], [x + SIDE_TAIL + longer, z + SIDE_NECK / 2 + flare + more]] as LightRing : []), [x + SIDE_TAIL, z + SIDE_NECK / 2 + flare + more], [x, z + SIDE_NECK / 2 + more], [x - 0.5, z + SIDE_NECK / 2 + more]];
     };

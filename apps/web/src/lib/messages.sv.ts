@@ -5737,6 +5737,7 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "lightLetters.note.standLines": "Bara den nedersta raden har socklar. En platta bakom bokstäverna håller raderna ovanför.",
   "lightLetters.note.noStandScrew": "Ingen plats för en skruv bredvid bokstäverna. En djupare sockel hjälper.",
   "lightLetters.note.noFootWay": "Här kommer kabeln inte ner i sockeln, strecken är för tunna: {letters}.",
+  "lightLetters.note.noFoot": "För nära nästa bokstav för en fot, dessa vilar bara på sockeln: {letters}. Med större avstånd mellan bokstäverna får de en.",
   "lightLetters.standScrewsHint": "Hål bredvid bokstäverna för att skruva fast den uppifrån på en bräda eller ett bord. Dra deras punkter dit du vill ha dem.",
   "lightLetters.standScrews": "Skruva fast sockeln",
   "lightLetters.standCableHint": "Ett hack i underkanten där kabeln läggs i. Dra dess punkt till vilken sida du vill.",

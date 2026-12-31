@@ -1,7 +1,7 @@
 import type { CrossSection, ManifoldToplevel } from "manifold-3d";
 import { freeManifold, noteManifoldFault } from "@/lib/manifoldHandle";
 import { LIGHT_LETTER_LIMITS, lightOutlineSize, normalizeLightLettersSettings, type LightLettersSettings, type LightOutline, type LightRing } from "@/lib/lightLetters";
-import { footRing, footWay, lightFeet, lightStands, type LightStand } from "@/lib/lightLettersStand";
+import { footRing, footWay, lightFeet, lightStands, spacedFeet, type LightStand } from "@/lib/lightLettersStand";
 import { letterPath, lineLength, simplifiedLine } from "@/lib/lightLettersPath";
 import { capHeightOf, straightTextShapes, textGlyphCharacters } from "@/lib/textGeometry";
 import { textFont } from "@/lib/textFonts";
@@ -95,6 +95,8 @@ export type LightLettersPlan = {
   withoutThrough: string[];
   /** Letters no cable gets from into their socket, and sockets without room for a screw. */
   withoutFootWay: string[];
+  /** Letters that stand too close to the next one for a foot of their own: they only rest on the sockets. */
+  withoutFoot: string[];
   standsWithoutScrews: number;
 };
 
@@ -623,7 +625,7 @@ function stripFit(tools: Tools, region: CrossSection, reach: number, height: num
 const EMPTY_BOX: LightBox = { minX: 0, minZ: 0, maxX: 0, maxZ: 0 };
 const NO_PICTURE: LightPicture = { letters: [], room: [], narrow: [], openings: [], holes: [], base: [], strip: [], sockets: [], stands: [], handles: [], boxes: [] };
 const noPlan = (problem: LightLettersProblem, leastDepth = 0, letters: LightLetterPlan[] = [], picture = NO_PICTURE): LightLettersPlan => ({
-  problem, leastDepth, letters, parts: [], picture, box: picture.letters.length ? boxOf(picture.letters) : EMPTY_BOX, stripLength: 0, lightRoom: 0, ledgeWall: null, withoutMount: [], withoutCable: [], withoutThrough: [], withoutFootWay: [], standsWithoutScrews: 0,
+  problem, leastDepth, letters, parts: [], picture, box: picture.letters.length ? boxOf(picture.letters) : EMPTY_BOX, stripLength: 0, lightRoom: 0, ledgeWall: null, withoutMount: [], withoutCable: [], withoutThrough: [], withoutFootWay: [], withoutFoot: [], standsWithoutScrews: 0,
 });
 
 /** How far the lip of a cover, or of a loose back, reaches into the housing. */
@@ -993,6 +995,8 @@ function planned(tools: Tools, settings: LightLettersSettings, outline: LightOut
     feet = last.x - first.x > 250 && middle !== first && middle !== last ? [first, middle, last] : [first, last];
   }
   const ground = Math.max(...standing.map(({ box }) => box.maxZ), ...(base ? [base.bounds().max[1]] : []));
+  feet = spacedFeet(standing, feet, settings, Boolean(base) || settings.stand === "whole");
+  const withoutFoot = base ? [] : standing.filter(({ index }) => !feet.some(({ letter }) => letter === index)).map(({ index }) => built[index].label);
   const footRings = built.map((_, index) => feet.filter((foot) => foot.letter === index).map((foot) => footRing(foot, ground)));
   const withoutFootWay: string[] = [];
   for (const foot of feet) {
@@ -1127,7 +1131,7 @@ function planned(tools: Tools, settings: LightLettersSettings, outline: LightOut
   }
   const ledgeWall = settings.cover === "in" && wall / 2 - clearance < LEDGE_LEAST - 1e-9 ? Math.ceil(20 * (clearance + LEDGE_LEAST) - 1e-6) / 10 : null;
   const box = boxOf(parts.flatMap(({ box: { minX, minZ, maxX, maxZ } }): LightRing[] => [[[minX, minZ], [maxX, maxZ]]]));
-  return { problem: null, leastDepth, letters: fits, parts, picture, box, stripLength, lightRoom, ledgeWall, withoutMount, withoutCable, withoutThrough, withoutFootWay, standsWithoutScrews };
+  return { problem: null, leastDepth, letters: fits, parts, picture, box, stripLength, lightRoom, ledgeWall, withoutMount, withoutCable, withoutThrough, withoutFootWay, withoutFoot, standsWithoutScrews };
 }
 
 /** The bar or the plate behind the letters. `bridges` gives the ways that join loose pieces. */

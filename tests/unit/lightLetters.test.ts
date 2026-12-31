@@ -458,6 +458,42 @@ describe("places chosen by hand", () => {
 });
 
 describe("the feet of a sign", () => {
+  it("leave a wall between their slots and the sides of a socket, however close the letters stand", () => {
+    const wall = 2.4;
+    const slotReach = 2.4 + LIGHT_LETTERS_DEFAULTS.clearance;
+    for (const stand of ["each", "linked", "whole"] as const) {
+      for (const text of ["AVA", "BAR", "ill"]) {
+        for (const height of [30, 80]) {
+          const plan = planOf({ text, height, stand });
+          for (const { box, slots } of plan.picture.stands) {
+            const spans = slots.map((ring) => ring.map(([x]) => x)).map((xs) => [Math.min(...xs) - slotReach, Math.max(...xs) + slotReach]).sort((a, b) => a[0] - b[0]);
+            const label = `${stand} ${text} ${height}`;
+            expect(slots.length, label).toBeGreaterThan(0);
+            spans.forEach(([from, to], index) => {
+              expect(from - (index ? spans[index - 1][1] : box.minX), label).toBeGreaterThan(wall - 0.01);
+              expect(box.maxX - to, label).toBeGreaterThan(wall - 0.01);
+            });
+          }
+        }
+      }
+    }
+    // Where there is no room for a foot under every letter, the sign says which ones only rest on it.
+    expect(planOf({ text: "ill", height: 30, stand: "each" }).withoutFoot).toEqual(["l"]);
+    expect(planOf({ text: "ill", height: 30, stand: "each" }).picture.stands).toHaveLength(2);
+    expect(planOf({ text: "ill", height: 30, stand: "each", spacing: 60 }).withoutFoot).toEqual([]);
+  });
+
+  it("keep clear of the dovetails that join the sockets", () => {
+    for (const standDepth of [20, 70, 150]) {
+      const plan = planOf({ text: "HI", stand: "linked", standDepth });
+      const [first] = partsOf(plan, "stand");
+      const slot = Math.max(...first.layers.filter(({ turned }) => !turned).map(({ to }) => to));
+      const tail = first.layers.filter(({ op, turned }) => op === "add" && turned)[1].rings[0].map(([, z]) => z);
+      expect(Math.min(...tail) - slot).toBeGreaterThan(2);
+      expect(first.box.maxZ - Math.max(...tail)).toBeGreaterThan(2);
+    }
+  });
+
   it("stand under the middle of a letter, or under both legs, and take the cable down", () => {
     const feet = (text: string) => planOf({ text, stand: "whole", cable: "none" }).picture.stands[0].slots.length;
     expect(feet("O")).toBe(1);

@@ -5644,6 +5644,7 @@ export const MESSAGES_FR: Partial<Record<MessageKey | PluralMessageKey, string>>
   "lightLetters.note.standLines": "Seule la ligne du bas a des socles. Une plaque derrière les lettres tient les lignes au-dessus.",
   "lightLetters.note.noStandScrew": "Pas de place pour une vis à côté des lettres. Un socle plus profond peut aider.",
   "lightLetters.note.noFootWay": "Ici, le câble ne peut pas descendre dans le socle, les traits sont trop fins : {letters}.",
+  "lightLetters.note.noFoot": "Trop proches de la lettre voisine pour avoir un pied, celles-ci sont seulement posées sur le socle : {letters}. Plus d’espacement leur en donne un.",
   "lightLetters.standScrewsHint": "Des trous à côté des lettres pour le visser par le dessus sur une planche ou une table. Faites glisser leurs points là où vous les voulez.",
   "lightLetters.standScrews": "Visser le socle",
   "lightLetters.standCableHint": "Une encoche dans le bord inférieur, où l'on pose le câble. Faites glisser son point sur le côté de votre choix.",

@@ -6158,6 +6158,7 @@ export const MESSAGES_UK: Partial<Record<MessageKey | PluralMessageKey, string>>
   "lightLetters.note.standLines": "Підставку має лише найнижчий рядок. Рядки над ним тримає пластина позаду літер.",
   "lightLetters.note.noStandScrew": "Поруч із літерами немає місця для шурупа. Допоможе глибша підставка.",
   "lightLetters.note.noFootWay": "Тут кабель не проходить униз у підставку, штрихи затонкі: {letters}.",
+  "lightLetters.note.noFoot": "Надто близько до сусідньої літери, для ніжки немає місця, ці лише стоять на підставці: {letters}. З більшою відстанню між літерами ніжка з’явиться.",
   "lightLetters.standScrewsHint": "Отвори поруч із літерами, щоб прикрутити її згори до дошки або стола. Перетягніть їхні точки туди, де вони потрібні.",
   "lightLetters.standScrews": "Прикрутити підставку",
   "lightLetters.standCableHint": "Виріз у нижньому краї, у який вкладають кабель. Перетягніть його точку на будь-який бік.",
