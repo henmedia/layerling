@@ -35,7 +35,7 @@ code still carries it - so a lower number further down is older, not newer.
 
 - **Fixes from a check of the whole program:** Merging a box with draw latches into one body no longer makes the clearance check report the break-off tabs as an overlap. Cancelling or undoing while the edge tool looks for the largest size that fits now stops the search at once. A few T and cross shelf connectors had a tiny gap in the mesh and are closed now. A hollowed body with a rounded edge and sharp inner edges keeps flat walls and an even floor when it is resized. Changing single corner radii or the layout of a text on a turned body shows at once. In the settings, a pulley's starting values follow the groove chosen there.
 
-- **OBJ export: no ".txt" at the end of the name any more on Apple devices (reported in the drucktipps3d forum by MacoA10):** The file went out marked as plain text, and Apple devices could save it as "….obj.txt", which other programs do not open. It now goes out as a 3D model, as STL and 3MF do. A new question in the FAQ says how to design something bigger than the printer's bed and spread it over build plates afterwards.
+- **OBJ export: goes out as a 3D model, so Apple devices should no longer add ".txt" to the name (reported in the drucktipps3d forum by MacoA10):** The file went out marked as plain text, and Apple devices could save it as "….obj.txt", which other programs do not open. It now goes out as a 3D model, as STL and 3MF do. A new question in the FAQ says how to design something bigger than the printer's bed and spread it over build plates afterwards.
 
 ## 1.220.0
 
