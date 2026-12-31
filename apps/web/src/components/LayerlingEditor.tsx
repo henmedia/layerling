@@ -26734,7 +26734,7 @@ export function LayerlingEditor({
         }
         if (target.kind === "pipeClamp") validatePipeClampMcpParams(params);
         if (target.kind === "panelScale") validatePanelScaleMcpParams(params, target.panelScaleType);
-        if (target.kind === "egg") validateEggOpenWallMcpParams(params, target.eggParts);
+        if (target.kind === "egg") validateEggOpenWallMcpParams(params, target.eggParts, target.eggOpenWallCell);
         const settings = mcpShapeCustomization(target.kind, shapeParams);
         (Object.keys(settings) as (keyof ShapeCustomization)[]).forEach((key) => {
           const value = settings[key];

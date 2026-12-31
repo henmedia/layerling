@@ -192,6 +192,39 @@ export function validatePipeFittingMcpParams(
     }
     if (type !== "elbow" && value > 0) throw new Error(`${key} is only available on elbow fittings`);
   }
+  if (params.pipeFittingWall !== undefined) {
+    if (typeof params.pipeFittingWall !== "number" || !Number.isFinite(params.pipeFittingWall)
+      || params.pipeFittingWall < PIPE_FITTING_MIN_WALL || params.pipeFittingWall > PIPE_FITTING_MAX_WALL) {
+      throw new Error(`pipeFittingWall must be between ${PIPE_FITTING_MIN_WALL} and ${PIPE_FITTING_MAX_WALL} mm`);
+    }
+  }
+  if (params.pipeFittingClearance !== undefined) {
+    if (typeof params.pipeFittingClearance !== "number" || !Number.isFinite(params.pipeFittingClearance)
+      || params.pipeFittingClearance < PIPE_FITTING_MIN_CLEARANCE || params.pipeFittingClearance > PIPE_FITTING_MAX_CLEARANCE) {
+      throw new Error(`pipeFittingClearance must be between ${PIPE_FITTING_MIN_CLEARANCE} and ${PIPE_FITTING_MAX_CLEARANCE} mm`);
+    }
+  }
+  for (const key of ["pipeFittingEndADiameter", "pipeFittingEndBDiameter", "pipeFittingEndCDiameter"] as const) {
+    const value = params[key];
+    if (value === undefined) continue;
+    if (typeof value !== "number" || !Number.isFinite(value)
+      || value < PIPE_FITTING_MIN_DIAMETER || value > PIPE_FITTING_MAX_DIAMETER) {
+      throw new Error(`${key} must be between ${PIPE_FITTING_MIN_DIAMETER} and ${PIPE_FITTING_MAX_DIAMETER} mm`);
+    }
+  }
+  for (const key of ["pipeFittingEndALength", "pipeFittingEndBLength", "pipeFittingEndCLength"] as const) {
+    const value = params[key];
+    if (value === undefined) continue;
+    if (typeof value !== "number" || !Number.isFinite(value)
+      || value < PIPE_FITTING_MIN_LENGTH || value > PIPE_FITTING_MAX_LENGTH) {
+      throw new Error(`${key} must be between ${PIPE_FITTING_MIN_LENGTH} and ${PIPE_FITTING_MAX_LENGTH} mm`);
+    }
+  }
+  if (params.pipeFittingBendRadius !== undefined) {
+    if (typeof params.pipeFittingBendRadius !== "number" || !Number.isFinite(params.pipeFittingBendRadius) || params.pipeFittingBendRadius <= 0) {
+      throw new Error("pipeFittingBendRadius must be a number greater than 0");
+    }
+  }
   if (params.pipeFittingAngle !== undefined) {
     if (typeof params.pipeFittingAngle !== "number" || !Number.isFinite(params.pipeFittingAngle)) {
       throw new Error("pipeFittingAngle must be a finite number");

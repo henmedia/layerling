@@ -30,7 +30,10 @@
 
 import type { CadModifierProfileLoop } from "@/lib/cadModifierTypes";
 import {
-  eggCrackPlan, eggInset, eggRoundRadius, eggRoundTop, eggShellReaches, normalizeEggCrackAt, normalizeEggCrackDepth, normalizeEggCrackWidth, normalizeEggTeeth, normalizeEggToothHeight,
+  eggCrackPlan, eggInset, eggRoundRadius, eggRoundTop, eggShellReaches,
+  MAX_EGG_CRACK_AT, MAX_EGG_CRACK_DEPTH, MAX_EGG_CRACK_WIDTH, MAX_EGG_TEETH, MAX_EGG_TOOTH_HEIGHT,
+  MIN_EGG_CRACK_AT, MIN_EGG_CRACK_DEPTH, MIN_EGG_CRACK_WIDTH, MIN_EGG_TEETH, MIN_EGG_TOOTH_HEIGHT,
+  normalizeEggCrackAt, normalizeEggCrackDepth, normalizeEggCrackWidth, normalizeEggTeeth, normalizeEggToothHeight,
   type EggCrack, type EggCrackFields, type EggRound,
 } from "@/lib/eggCrack";
 import { eggHingeLeastGap, EGG_HINGE_NECK, EGG_HINGE_REACH, EGG_TAB_REACH, eggHinge, type EggHinge } from "@/lib/eggHinge";
@@ -261,8 +264,8 @@ export const eggHasHalves = (fields: Pick<EggFields, "eggParts">) => !eggIsTurne
 /** Whether the egg has an active open Voronoi wall (only on hollow halves and broken shells). */
 export const eggHasOpenWall = (fields: Pick<EggFields, "eggParts" | "eggOpenWall">) => eggHasHalves(fields) && normalizeEggOpenWall(fields.eggOpenWall);
 
-/** Validates eggParts and eggOpenWall* parameters passed through the AI bridge (MCP), refusing unsupported modes or out-of-range values. */
-export function validateEggOpenWallMcpParams(params: Record<string, unknown>, currentParts?: EggParts): void {
+/** Validates egg parameters passed through the AI bridge (MCP), refusing unsupported modes or out-of-range values. */
+export function validateEggOpenWallMcpParams(params: Record<string, unknown>, currentParts?: EggParts, currentCell?: number): void {
   if (params.eggParts !== undefined && !isEggParts(params.eggParts)) {
     throw new Error(`eggParts must be one of ${EGG_PARTS.join(", ")}`);
   }
@@ -273,9 +276,42 @@ export function validateEggOpenWallMcpParams(params: Record<string, unknown>, cu
     throw new Error("eggOpenWallSupportFree must be true or false");
   }
   const parts: EggParts = isEggParts(params.eggParts) ? params.eggParts : normalizeEggParts(currentParts);
-  if (params.eggOpenWall === true && !eggHasHalves({ eggParts: parts })) {
+  const halves = eggHasHalves({ eggParts: parts });
+  if (params.eggOpenWall === true && !halves) {
     throw new Error(`eggOpenWall is not available on "${parts}" eggs: use hollow halves or shells (screw, slip, click, hinge, broken)`);
   }
+  const checkRange = (key: string, min: number, max: number, unit = "") => {
+    const value = params[key];
+    if (value === undefined) return;
+    if (typeof value !== "number" || !Number.isFinite(value) || value < min || value > max) {
+      throw new Error(`${key} must be between ${min} and ${max}${unit}`);
+    }
+  };
+  checkRange("eggWidth", halves ? MIN_EGG_HALVES_WIDTH : MIN_EGG_SIZE, MAX_EGG_SIZE, " mm");
+  checkRange("eggHeight", halves ? MIN_EGG_HALVES_HEIGHT : MIN_EGG_SIZE, MAX_EGG_SIZE, " mm");
+  checkRange("eggWidest", MIN_EGG_WIDEST, MAX_EGG_WIDEST);
+  checkRange("eggBase", 0, MAX_EGG_BASE);
+  if (params.eggHole !== undefined) {
+    const value = params.eggHole;
+    if (typeof value !== "number" || !Number.isFinite(value) || (value !== 0 && (value < MIN_EGG_HOLE || value > MAX_EGG_HOLE))) {
+      throw new Error(`eggHole must be 0 or between ${MIN_EGG_HOLE} and ${MAX_EGG_HOLE} mm`);
+    }
+  }
+  checkRange("eggWall", MIN_EGG_WALL, MAX_EGG_WALL, " mm");
+  checkRange("eggGap", MIN_EGG_GAP, MAX_EGG_GAP, " mm");
+  checkRange("eggNeck", MIN_EGG_NECK, MAX_EGG_NECK, " mm");
+  checkRange("eggPitch", MIN_EGG_PITCH, MAX_EGG_PITCH, " mm");
+  checkRange("eggBead", MIN_EGG_BEAD, MAX_EGG_BEAD, " mm");
+  if (params.eggTeeth !== undefined) {
+    if (typeof params.eggTeeth !== "number" || !Number.isInteger(params.eggTeeth)
+      || params.eggTeeth < MIN_EGG_TEETH || params.eggTeeth > MAX_EGG_TEETH) {
+      throw new Error(`eggTeeth must be an integer between ${MIN_EGG_TEETH} and ${MAX_EGG_TEETH}`);
+    }
+  }
+  checkRange("eggToothHeight", MIN_EGG_TOOTH_HEIGHT, MAX_EGG_TOOTH_HEIGHT);
+  checkRange("eggCrackAt", MIN_EGG_CRACK_AT, MAX_EGG_CRACK_AT);
+  checkRange("eggCrackWidth", MIN_EGG_CRACK_WIDTH, MAX_EGG_CRACK_WIDTH, " mm");
+  checkRange("eggCrackDepth", MIN_EGG_CRACK_DEPTH, MAX_EGG_CRACK_DEPTH, " mm");
   if (params.eggOpenWallCell !== undefined) {
     if (typeof params.eggOpenWallCell !== "number" || !Number.isFinite(params.eggOpenWallCell)
       || params.eggOpenWallCell < EGG_OPEN_WALL_MIN_CELL || params.eggOpenWallCell > EGG_OPEN_WALL_MAX_CELL) {
@@ -283,9 +319,15 @@ export function validateEggOpenWallMcpParams(params: Record<string, unknown>, cu
     }
   }
   if (params.eggOpenWallWeb !== undefined) {
+    const cellForWeb = typeof params.eggOpenWallCell === "number" && Number.isFinite(params.eggOpenWallCell)
+      ? params.eggOpenWallCell
+      : currentCell;
+    const maxWeb = cellForWeb !== undefined
+      ? Math.round(Math.min(EGG_OPEN_WALL_MAX_WEB, cellForWeb * 0.6) * 1000) / 1000
+      : EGG_OPEN_WALL_MAX_WEB;
     if (typeof params.eggOpenWallWeb !== "number" || !Number.isFinite(params.eggOpenWallWeb)
-      || params.eggOpenWallWeb < EGG_OPEN_WALL_MIN_WEB || params.eggOpenWallWeb > EGG_OPEN_WALL_MAX_WEB) {
-      throw new Error(`eggOpenWallWeb must be between ${EGG_OPEN_WALL_MIN_WEB} and ${EGG_OPEN_WALL_MAX_WEB} mm`);
+      || params.eggOpenWallWeb < EGG_OPEN_WALL_MIN_WEB || params.eggOpenWallWeb > maxWeb) {
+      throw new Error(`eggOpenWallWeb must be between ${EGG_OPEN_WALL_MIN_WEB} and ${maxWeb} mm`);
     }
   }
   if (params.eggOpenWallSeed !== undefined) {
