@@ -18664,7 +18664,12 @@ export function LayerlingEditor({
   }, []);
 
   const toggleThreadInsert = useCallback((kind: SpotToolKind = "insert") => {
-    const say = (what: "pick" | "pickPart" | "selectOne") => setNotice(t(kind === "magnet" ? `magnetPocket.status.${what}` : kind === "jig" ? `drillJig.status.${what}` : `threadInsert.status.${what}`));
+    const texts = {
+      insert: { pick: "threadInsert.status.pick", pickPart: "threadInsert.status.pickPart", selectOne: "threadInsert.status.selectOne" },
+      magnet: { pick: "magnetPocket.status.pick", pickPart: "magnetPocket.status.pickPart", selectOne: "magnetPocket.status.selectOne" },
+      jig: { pick: "drillJig.status.pick", pickPart: "drillJig.status.pickPart", selectOne: "drillJig.status.selectOne" },
+    } as const;
+    const say = (what: "pick" | "pickPart" | "selectOne") => setNotice(t(texts[kind][what]));
     if (threadInsertTool) {
       if (threadInsertTool.kind !== kind) {
         if (threadInsertTool.busy) {
