@@ -188,8 +188,8 @@ import type { MagnetPartnerState } from "./workplane/MagnetPocketPanel";
 import { MAGNET_POCKET_DEFAULTS, MAGNET_POCKET_SHAPES, MAGNET_POCKET_START_GAPS, MAX_MAGNET_POCKET_CHAMFER, MAX_MAGNET_POCKET_DIAMETER, MAX_MAGNET_POCKET_GAP, MAX_MAGNET_POCKET_HEIGHT, MIN_MAGNET_POCKET_DIAMETER, MIN_MAGNET_POCKET_GAP, MIN_MAGNET_POCKET_HEIGHT, changeMagnetPocketSpec, magnetPocketMeasures, magnetSizeLabel, magnetSizeName, normalizeMagnetPocketSpec, type MagnetPocketSpec } from "@/lib/magnetPocket";
 import { readMagnetPocketTicks, rememberMagnetPocketTicks } from "@/lib/magnetPocketMemory";
 import { checkMagnetPartner, findMagnetPartner, groupMagnetPartner, magnetInsertSpec, makeMagnetPocketHoles, readMagnetFace } from "@/lib/magnetPocketGeometry";
-import { PAINT_VIEW_SIDES, clearPaintedMeshCache, paintBrushStroke, paintColoursWholeFaces, paintedBodyMesh, paintLassoStroke, paintLassoStrokeInSight, paintOccluders, paintSideLasso, paintStrokeAt, paintSurfaceNormalAt, rebasePaintStrokes, withPaintFinished, withRebasedPaint, type PaintBrushSample, type PaintLassoView, type PaintOccluder } from "@/lib/paintMesh";
-import { canPaintShape, paintableBodies, DEFAULT_PAINT_TOOL, designPaintColors, normalizePaintStroke, normalizePaintTool, paintColors, paintStartColor, paintStrokeCuts, PAINT_MAX_ANGLE, PAINT_MAX_BAND, PAINT_MAX_DIAMETER, PAINT_MAX_GAP_AREA, PAINT_MAX_STROKES, PAINT_MIN_ANGLE, PAINT_MIN_BAND, PAINT_MIN_DIAMETER, PAINT_MIN_GAP_AREA, type PaintStroke, type PaintToolSettings } from "@/lib/paint";
+import { PAINT_VIEW_SIDES, clearPaintedMeshCache, paintBrushStroke, paintColoursWholeFaces, paintedBodyMesh, paintLassoStroke, paintLassoStrokeInSight, paintOccluders, paintSideLasso, paintStrokeAt, paintSurfaceNormalAt, rebasePaintStrokes, shownPaintColors, withPaintFinished, withRebasedPaint, type PaintBrushSample, type PaintLassoView, type PaintOccluder } from "@/lib/paintMesh";
+import { canPaintShape, paintableBodies, DEFAULT_PAINT_TOOL, designPaintColors, normalizePaintStroke, normalizePaintTool, paintColors, paintStartColor, paintStrokeCuts, steppedFillAngle, PAINT_MAX_ANGLE, PAINT_MAX_BAND, PAINT_MAX_DIAMETER, PAINT_MAX_GAP_AREA, PAINT_MAX_STROKES, PAINT_MIN_ANGLE, PAINT_MIN_BAND, PAINT_MIN_DIAMETER, PAINT_MIN_GAP_AREA, type PaintStroke, type PaintToolSettings } from "@/lib/paint";
 import { normalizePicturePaint, picturePaintSteps, picturePaintTargets, picturePassesThrough, pictureAreas, preparePicturePaint, PICTURE_PAINT_MAX_COLORS, PICTURE_PAINT_MIN_COLORS, PICTURE_PAINT_RASTER_SIDE, type PicturePaintSettings } from "@/lib/picturePaint";
 import { normalizeHexColor } from "@/lib/coloredImport";
 import { DEFAULT_FACE_TOOL, facesThickness, faceToolSettingsOn, normalizeFaceTool, sameFace, toggledFacePick, type FaceToolPick, type FaceToolSettings } from "@/lib/faceTool";
@@ -228,6 +228,7 @@ import { chainOfDraggedCopies, chainOfDuplicates, type DuplicateChain, nextDupli
 import { resizedCopy } from "@/lib/duplicateResize";
 import { canToggleGroupColors, colorForParts, groupShowsPartColors, multicolorByHand, multicolorChoiceOf } from "@/lib/groupColors";
 import { rememberGroupMulticolor, withRememberedMulticolor } from "@/lib/groupColorsMemory";
+import { withPaintColorReplaced } from "@/lib/paintColorReplace";
 import { levelsWithNewPaint, multicolorOfRebuiltGroup, rebuiltMulticolorIsFromPaint, withPaintOfClosedGroup, type NewPartPaint } from "@/lib/groupPaint";
 import { clampShellStackHeight, normalizeShellStackFoot, shellStackFloor, type ShellStackFoot } from "@/lib/shellStackLimits";
 import { normalizeShellFloor, shellFloorApplies, shellMaxFloor } from "@/lib/shellFloor";
@@ -4414,7 +4415,7 @@ export function LayerlingEditor({
   const [faceToolPreview, setFaceToolPreview] = useState<{ parts: WorkplaneShape[]; empty: number } | null>(null);
   // "Paint" (paint.ts): strokes of colour on the selected body, made in the view while the panel is open. The settings
   // stay as they were last used, for the next body in this session.
-  const [paintTool, setPaintTool] = useState<{ sourceIds: readonly string[]; settings: PaintToolSettings } | null>(null);
+  const [paintTool, setPaintTool] = useState<{ sourceIds: readonly string[]; settings: PaintToolSettings; picking?: boolean } | null>(null);
   const paintSettingsRef = useRef<PaintToolSettings>(DEFAULT_PAINT_TOOL);
   // Whether a colour was chosen in the panel this session: then a new body starts with it.
   const paintColorChosenRef = useRef(false);
@@ -19272,6 +19273,30 @@ export function LayerlingEditor({
       const settings = normalizePaintTool({ ...current.settings, ...patch });
       paintSettingsRef.current = settings;
       if (patch.color) paintColorChosenRef.current = true;
+      // Another tool, a colour of the palette or the eraser chosen instead: the colour picker waits no longer.
+      const picking = current.picking && !patch.mode && !patch.color && patch.erase === undefined;
+      return { ...current, settings, picking };
+    });
+  }, []);
+
+  /** The colour picker: the next click takes the colour a body shows there; pressed again it is put away. */
+  const togglePaintPicker = useCallback(() => setPaintTool((current) => current && { ...current, picking: !current.picking }), []);
+
+  const pickPaintColor = useCallback((color: string | null) => {
+    if (!color) {
+      setNotice(t("status.paintPickMissed"));
+      return;
+    }
+    changePaintSettings({ color, erase: false });
+    setNotice(t("status.paintPicked", { color: color.toUpperCase() }));
+  }, [changePaintSettings]);
+
+  /** Ctrl and the wheel over the view with the fill: its angle a notch larger or smaller. */
+  const stepPaintAngle = useCallback((direction: 1 | -1) => {
+    setPaintTool((current) => {
+      if (!current) return current;
+      const settings = normalizePaintTool({ ...current.settings, angle: steppedFillAngle(current.settings.angle, direction) });
+      paintSettingsRef.current = settings;
       return { ...current, settings };
     });
   }, []);
@@ -19462,6 +19487,23 @@ export function LayerlingEditor({
       paintTool!.sourceIds.length > 1 ? t("status.paintClearedMany") : t("status.paintCleared"));
   }, [commitShapes, paintSourcesOf, paintTool, refuseLockedSelection]);
 
+  /** One colour the painted bodies show turned into another everywhere on them, as one step of the history (Discussion #3232). */
+  const replacePaintColor = useCallback((from: string, to: string) => {
+    const sources = paintSourcesOf(paintTool).filter((source) => !source.hidden);
+    if (!sources.length) return;
+    if (sources.some((source) => source.locked)) {
+      refuseLockedSelection();
+      return;
+    }
+    const next = withPaintColorReplaced(shapesRef.current, sources.map((source) => source.id), from, to);
+    if (next.every((shape, index) => shape === shapesRef.current[index])) {
+      setNotice(t("status.paintNothing"));
+      return;
+    }
+    paintStrokeResetRef.current += 1;
+    commitShapes(next, selectedIdsRef.current, t("status.paintReplaced", { from: from.toUpperCase(), to: to.toUpperCase() }));
+  }, [commitShapes, paintSourcesOf, paintTool, refuseLockedSelection]);
+
   // The tool belongs to the bodies it was started for, and gives way to the tools that pick faces or open panels of their own.
   useEffect(() => {
     if (!paintTool) return;
@@ -19483,6 +19525,9 @@ export function LayerlingEditor({
     const ids = new Set(paintTool.sourceIds);
     return shapes.filter((shape) => ids.has(shape.id));
   }, [paintTool, shapes]);
+
+  /** The colours the painted bodies show, each once, for the panel to replace. */
+  const paintedColors = useMemo(() => [...new Set(paintedBodies.filter((shape) => !shape.hidden).flatMap(shownPaintColors))], [paintedBodies]);
 
   /** The colours the panel offers: those of the design's bodies and of their paint, the one chosen now included. */
   const paintPalette = useMemo(() => {
@@ -28260,6 +28305,15 @@ export function LayerlingEditor({
         if (params.clear !== undefined && typeof params.clear !== "boolean") throw new Error("clear must be true or false");
         const requested = params.strokes === undefined ? [] : Array.isArray(params.strokes) ? params.strokes : null;
         if (!requested) throw new Error("paint_object strokes must be a list");
+        const replaceColors = params.replaceColors === undefined || params.replaceColors === null ? [] : params.replaceColors;
+        if (!Array.isArray(replaceColors)) throw new Error("paint_object replaceColors must be a list");
+        if (replaceColors.length && params.clear === true) throw new Error("clear and replaceColors do not go together; use one call for each");
+        const replacements = replaceColors.map((entry: unknown, index) => {
+          const pair = entry && typeof entry === "object" ? (entry as Record<string, unknown>) : {};
+          const [from, to] = [pair.from, pair.to].map((color) => normalizeHexColor(typeof color === "string" ? color : undefined));
+          if (!from || !to || from === to) throw new Error(`replaceColors[${index}] needs from and to, two different colours as #rrggbb`);
+          return { from, to };
+        });
         const vec3 = (value: unknown) => (Array.isArray(value) && value.length === 3 && value.every((entry) => typeof entry === "number" && Number.isFinite(entry))
           ? new THREE.Vector3(value[0] as number, value[1] as number, value[2] as number)
           : null);
@@ -28277,7 +28331,13 @@ export function LayerlingEditor({
         if (projectInfoRef.current.projectId !== sourceProjectId || currentShapes().find((shape) => shape.id === target.id) !== target) {
           throw new Error("The object changed meanwhile; run the command again");
         }
-        let strokes: PaintStroke[] = params.clear === true ? [] : [...(target.paint ?? [])];
+        let recolored = target;
+        replacements.forEach(({ from, to }, index) => {
+          const shown = shownPaintColors(recolored);
+          if (!shown.includes(from)) throw new Error(`replaceColors[${index}].from: the body shows no ${from}; it shows ${shown.join(", ")}`);
+          [recolored] = withPaintColorReplaced([recolored], [target.id], from, to);
+        });
+        let strokes: PaintStroke[] = params.clear === true ? [] : [...(recolored.paint ?? [])];
         let skipped = 0;
         for (const [index, entry] of requested.entries()) {
           if (!entry || typeof entry !== "object" || Array.isArray(entry)) throw new Error(`strokes[${index}] must be an object`);
@@ -28342,13 +28402,15 @@ export function LayerlingEditor({
           strokes = next;
         }
         if (strokes.length > PAINT_MAX_STROKES) throw new Error(`A body carries ${PAINT_MAX_STROKES} strokes at most; pass clear: true to start again`);
-        const painted = { ...target, paint: strokes.length ? strokes : undefined };
-        commitShapes(currentShapes().map((shape) => (shape.id === target.id ? painted : shape)), target.id, t(strokes.length ? "status.paintAdded" : "status.paintCleared"));
+        const painted = { ...recolored, paint: strokes.length ? strokes : undefined };
+        commitShapes(currentShapes().map((shape) => (shape.id === target.id ? painted : shape)), target.id,
+          replacements.length && !requested.length ? t("status.paintReplaced", { from: replacements[0].from.toUpperCase(), to: replacements[0].to.toUpperCase() }) : t(strokes.length ? "status.paintAdded" : "status.paintCleared"));
         const laid = strokes.length ? paintedBodyMesh(painted) : null;
         return {
           object: mcpShapeSummary(painted),
           strokes: strokes.length,
           colors: paintColors(painted),
+          ...(replacements.length ? { replaced: replacements.length } : {}),
           skipped,
           ...(laid ? { cut: laid.cut || !strokes.some(paintStrokeCuts), paintedFaces: laid.colors.filter(Boolean).length } : {}),
         };
@@ -35425,6 +35487,11 @@ export function LayerlingEditor({
           return;
         }
         if (paintTool) {
+          // Esc puts the colour picker away first, then closes the tool.
+          if (paintTool.picking) {
+            togglePaintPicker();
+            return;
+          }
           setPaintTool(null);
           setNotice(t("status.paintClosed"));
           return;
@@ -37286,8 +37353,9 @@ export function LayerlingEditor({
             : (pick) => void pickHolePatternFace(pick)}
           paintPick={paintTool && !historyViewState ? {
             shapeIds: paintTool.sourceIds,
-            mode: paintTool.settings.mode,
+            mode: paintTool.picking ? "pick" : paintTool.settings.mode,
             color: paintTool.settings.erase ? null : paintTool.settings.color,
+            angle: paintTool.settings.angle,
             diameter: paintTool.settings.diameter,
             pressure: paintTool.settings.pressure,
             smooth: paintTool.settings.smooth,
@@ -37296,6 +37364,8 @@ export function LayerlingEditor({
           onPaintPick={paintAtPick}
           onPaintBrush={paintBrush}
           onPaintResize={resizePaint}
+          onPaintColorPick={pickPaintColor}
+          onPaintAngleStep={stepPaintAngle}
           onPaintLasso={paintLasso}
           cadFacePick={historyViewState ? null : cadFacePick}
           onCadFacePick={deleteFaceTool ? toggleDeleteFace : edgeModifier?.facePickMode ? pickModifierFaceEdges : toggleSurfaceFace}
@@ -37685,11 +37755,15 @@ export function LayerlingEditor({
           targetName={paintedBodies.length > 1 ? tPlural(paintedBodies.length, "historyView.objectsOne", "historyView.objectsMany") : displayShapeName(paintedBodies[0])}
           bodies={paintedBodies.length}
           settings={paintTool.settings}
+          picking={paintTool.picking}
           colors={paintPalette}
+          shownColors={paintedColors}
           strokes={paintedBodies.reduce((sum, shape) => sum + (shape.paint?.length ?? 0), 0)}
           wholeFaces={paintedBodies.some(paintColoursWholeFaces)}
           workspace={workspaceSettings}
           onChange={changePaintSettings}
+          onPickColor={togglePaintPicker}
+          onReplaceColor={replacePaintColor}
           onClear={clearPaint}
           onFillGaps={fillPaintGaps}
           onClose={() => {

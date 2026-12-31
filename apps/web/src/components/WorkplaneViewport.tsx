@@ -81,9 +81,10 @@ import { useSimpleMode } from "@/lib/useSimpleMode";
 import { STEP_LIMIT_EPS, useStepHold } from "@/lib/useStepHold";
 import { createLatestRunner, type LatestRunner } from "@/lib/latestRunner";
 import { onManifoldReady } from "@/lib/manifoldHandle";
-import { pressureDiameter, type PaintToolMode } from "@/lib/paint";
+import { PAINT_DEFAULT_ANGLE, pressureDiameter, type PaintToolMode } from "@/lib/paint";
 import { smoothOutline } from "@/lib/outlineSmooth";
-import type { PaintBrushSample, PaintLassoView } from "@/lib/paintMesh";
+import { forgetPaintFillAreas, preparePaintFillAreas, type PaintBrushSample, type PaintLassoView } from "@/lib/paintMesh";
+import { syncPaintFillPreview } from "@/components/workplane/paintFillPreview";
 import { addMagnetAnchor, closeMagnet, dropMagnetAnchor, magnetLine, paintMagnetPicture, type PaintMagnetDraft } from "@/components/workplane/paintMagnet";
 import { onCustomFontsChanged, textFontsLoaded } from "@/lib/textFonts";
 import { EDITOR_VIEW_PREFERENCE_EVENT, MOVE_DIMENSIONS_ENABLED_STORAGE_KEY, ORIGIN_DIMENSIONS_ENABLED_STORAGE_KEY, readMoveDimensionsEnabled, readOriginDimensionsEnabled, readStartInPerspective, START_IN_PERSPECTIVE_STORAGE_KEY, writeEditorViewPreference } from "@/lib/editorViewPreferences";
@@ -184,7 +185,7 @@ import { syncHistoryPickHighlight, syncPickHighlight } from "@/components/workpl
 import { orbitViewBy, panViewBy } from "@/lib/viewArrowKeys";
 import { useViewportKeyboardHooks } from "@/components/workplane/viewportKeyboard";
 import { pasteWorkplaneAt, useViewportDoubleClick, viewCentreAt } from "@/components/workplane/useViewportDoubleClick";
-import { aimPickRay, firstShapeHit, intersectShapeLayer, liftedDragWorkplane, moveSnapWalls, paintLassoInView, pickImagePoint, pickLayFlatFace, pickMateFace, pickPaintFace, pickFaceCentre, pickRotationPivot, pickShapeAt, pointerRayFor, pressedSpotOf, shapesUnderPointer, rayPointOnRotationPlane, RENDER_LAYER_SHAPES, splitAxisParameter, splitPlanePointUnder, usePickOnlyPointer, WALL_RAYS_ACROSS, WALL_RAYS_UP, wallRaySkip, wallSnapForSelection, worldTrianglePositions, type LayFlatPick, type PickOnlySelection } from "@/components/workplane/viewportPicking";
+import { aimPickRay, firstShapeHit, intersectShapeLayer, liftedDragWorkplane, moveSnapWalls, paintLassoInView, pickImagePoint, pickLayFlatFace, pickMateFace, pickPaintFace, pickFaceCentre, pickRotationPivot, pickShapeAt, pickShownColor, pointerRayFor, pressedSpotOf, shapesUnderPointer, rayPointOnRotationPlane, RENDER_LAYER_SHAPES, splitAxisParameter, splitPlanePointUnder, usePickOnlyPointer, WALL_RAYS_ACROSS, WALL_RAYS_UP, wallRaySkip, wallSnapForSelection, worldTrianglePositions, type LayFlatPick, type PickOnlySelection } from "@/components/workplane/viewportPicking";
 import { RENDER_LAYER_HELPERS, setObjectRenderLayer, activeClippingPlanes, hasActiveClipping, pointCutAway, type PointCardOffset, type ThreeState, type MoveDimensionSession, type NoteOverlayState, type TapePoint, type TapeAttachment, type TapeEdgeAttachment, type TapeModel, type TapeOverlayState, type TapeCandidate, type DragItem, quaternionForShape, projectPolylineToScreenRuns, projectSegmentToScreen, projectToScreen, projectToScreenInFront, viewScreenSize, syncMoveDimensionWorldLines, tapeShapeDimensions, tapePointWorld, tapeEdgeWorldPoints, tapeSegmentWorldPoints, tapeLengthMoverOf, tapeLengthRefusalText, syncTapeOverlay, tapeSegmentLengths, syncNoteOverlay, NoteOverlay, syncUnselectedPivotsOverlay, UnselectedPivotsOverlay, type UnselectedPivotsOverlayState, TapeOverlay, type RulerDimensionOverlayItem, type RulerDimensionOverlayState, syncRulerDimensionOverlay, RulerDimensionOverlay, type CornerRulerInstance, type CornerRulerOverlayState, syncCornerRulerToolOverlay, CornerRulerToolOverlay, syncOriginDimensionWorldLines, shapeCenter, shapeLocalExtents, projectShapeExtent, measuredRulerMatch, measuredShapesExtent, type OriginDimensionFrame, formatMeasure, findShapeObject, releaseSharedShapeMaterials, trimSharedShapeMaterialCache, disposeChildren, disposeObject } from "@/components/workplane/ViewportOverlays";
 import { MIN_SHAPE_SIZE, partColorsDrawn, RENDER_LAYER_PREVIEWS, overhangUniforms, setEdgeLineStyle, setStrongHoles, setHoleColor, setFlushFaces, syncFlushHatchOverlay, setTextureLookShape, setRulerInchScale, MODIFIER_EDGE_DEPTH_PULL, clamp, selectionFrameForShapes, turnCentreForFrame, refreshFrozenObjectMatrix, updateShapeObjectTransform, applySectionClipping, rebuildShapes, setShapeColorPreview, syncSectionCapColorPreview, withColorPreviewSuspended, rebuildModifierEdges, setModifierEdgeHover, rebuildSelectionHelpers, cadFacePickLayerMesh, syncCadFaceLayer, syncBentTubeSegment, TRANSPARENT_SOLID_OPACITY, createShapeObject, onGroupDisplayReady, tagsShownTurnedNow, suspendTagTurn, turnTagsShown, shownShapes, rulerMarkSizePatch, firstShapeById, tapeShapeTopologyKey } from "./workplane/viewportShapeObjects";
 import { getPresentationBackground, subscribeToPresentationBackground } from "@/lib/presentationBackground";
@@ -556,10 +557,15 @@ type WorkplaneViewportProps = {
    * The paint tool (paint.ts) on this body: a click paints where it lands; in lasso mode a shape drawn with the button held
    * does; in brush mode a line drawn on the body with the button held, `diameter` wide (with a pen as hard as it is pressed,
    * when `pressure`), in `color` (null for the eraser); in magnet mode clicks lay a lasso along the body's edges. A lasso's
-   * outline is smoothed by `smooth` (0 to 100) before it is laid.
+   * outline is smoothed by `smooth` (0 to 100) before it is laid. In fill mode the area a click would fill up to edges
+   * sharper than `angle` is lit up under the pointer. With `mode` "pick" a click takes the colour a body shows there.
    */
-  paintPick?: { shapeIds: readonly string[]; mode: PaintToolMode; color?: string | null; diameter?: number; pressure?: boolean; smooth?: number; band?: number } | null;
+  paintPick?: { shapeIds: readonly string[]; mode: PaintToolMode | "pick"; color?: string | null; angle?: number; diameter?: number; pressure?: boolean; smooth?: number; band?: number } | null;
   onPaintPick?: (pick: LayFlatPick | null) => void;
+  /** The colour a body shows where the paint tool's colour picker was clicked, as "#rrggbb"; null beside every body. */
+  onPaintColorPick?: (color: string | null) => void;
+  /** Ctrl and the mouse wheel over the view with the fill: its angle a notch larger (1) or smaller (-1). */
+  onPaintAngleStep?: (direction: 1 | -1) => void;
   /** A brush line drawn for the paint tool: the points it took over the body, in the world. */
   onPaintBrush?: (samples: PaintBrushSample[]) => void;
   /** Ctrl and the mouse wheel, or [ and ], over the view with the brush or the circle: its diameter times `factor`. */
@@ -2934,6 +2940,8 @@ export function WorkplaneViewport({
   onPaintLasso,
   onPaintBrush,
   onPaintResize,
+  onPaintColorPick,
+  onPaintAngleStep,
   surfaceRegionDrawing = false,
   onSurfaceRegionLasso,
   cadFacePick = null,
@@ -3682,6 +3690,10 @@ export function WorkplaneViewport({
   paintPickRef.current = paintPick;
   const onPaintPickRef = useRef(onPaintPick);
   onPaintPickRef.current = onPaintPick;
+  const onPaintColorPickRef = useRef(onPaintColorPick);
+  onPaintColorPickRef.current = onPaintColorPick;
+  const onPaintAngleStepRef = useRef(onPaintAngleStep);
+  onPaintAngleStepRef.current = onPaintAngleStep;
   const onPaintLassoRef = useRef(onPaintLasso);
   onPaintLassoRef.current = onPaintLasso;
   const onPaintBrushRef = useRef(onPaintBrush);
@@ -3708,6 +3720,9 @@ export function WorkplaneViewport({
     const state = threeRef.current;
     const paint = paintPickRef.current;
     if (!state) return;
+    syncPaintFillPreview(state, at, paint?.mode === "fill"
+      ? { shapeIds: paint.shapeIds, color: paint.color ?? null, angle: paint.angle ?? PAINT_DEFAULT_ANGLE, shapes: shapesRef.current }
+      : null);
     const cursor = paintCursorRef.current;
     const band = paintBandRef.current;
     const bandPick = at && paint?.mode === "height" ? pickPaintFace(state, paint.shapeIds, at.x, at.y) : null;
@@ -3776,7 +3791,37 @@ export function WorkplaneViewport({
   // A new size, colour or mode shows on the ball at once; another tool or none takes it away.
   useEffect(() => {
     placePaintCursor(paintCursorAtRef.current);
-  }, [paintPick?.band, paintPick?.color, paintPick?.diameter, paintPick?.mode, paintPick?.shapeIds, placePaintCursor]);
+  }, [paintPick?.angle, paintPick?.band, paintPick?.color, paintPick?.diameter, paintPick?.mode, paintPick?.shapeIds, placePaintCursor]);
+  // The fill's area belongs to the bodies as they are: painted, undone or changed otherwise, they are measured again
+  // once the view has taken them over. The first time that is done as the tool opens, not under a moving pointer.
+  useEffect(() => {
+    if (paintPick?.mode !== "fill") return;
+    const ids = paintPick.shapeIds;
+    const timer = window.setTimeout(() => {
+      preparePaintFillAreas(shapesRef.current.filter((shape) => ids.includes(shape.id)));
+      if (paintCursorFrameRef.current === null) placePaintCursor(paintCursorAtRef.current);
+    }, 0);
+    return () => window.clearTimeout(timer);
+  }, [paintPick?.mode, paintPick?.shapeIds, placePaintCursor, shapes]);
+  const paintToolOut = Boolean(paintPick);
+  useEffect(() => {
+    if (paintToolOut) return;
+    forgetPaintFillAreas();
+    // Opened again by a key, the tool waits for the pointer to move: it is not told where it went meanwhile.
+    paintCursorAtRef.current = null;
+  }, [paintToolOut]);
+  useEffect(() => () => forgetPaintFillAreas(), []);
+  // Under a pointer at rest the view can move too (the wheel, the view cube, keys): the fill's area is that of the place
+  // a click would land on now.
+  const paintFillViewRef = useRef({ world: new THREE.Matrix4(), projection: new THREE.Matrix4() });
+  const followPaintFill = useCallback((state: ThreeState) => {
+    if (paintPickRef.current?.mode !== "fill" || !paintCursorAtRef.current || paintCursorFrameRef.current !== null) return;
+    const { world, projection } = paintFillViewRef.current;
+    if (world.equals(state.camera.matrixWorld) && projection.equals(state.camera.projectionMatrix)) return;
+    world.copy(state.camera.matrixWorld);
+    projection.copy(state.camera.projectionMatrix);
+    placePaintCursor(paintCursorAtRef.current);
+  }, [placePaintCursor]);
   useEffect(() => () => {
     for (const ref of [paintCursorRef, paintBandRef] as const) {
       const mesh = ref.current;
@@ -3788,17 +3833,43 @@ export function WorkplaneViewport({
     }
   }, []);
   // Ctrl (or Cmd) and the wheel make the brush or the circle larger or smaller instead of zooming; [ and ] do it a step at a time.
+  // With the fill they change its angle (Discussion #3232). A pinch on a trackpad comes as a wheel with Ctrl too, without
+  // the key: it goes on zooming there, as the fill is what the tool opens with.
   useEffect(() => {
+    let ctrlDown = false;
+    const noteCtrl = (event: KeyboardEvent) => {
+      if (event.key === "Control") ctrlDown = event.type === "keydown";
+    };
+    const forgetCtrl = () => {
+      ctrlDown = false;
+    };
+    // A notch of a mouse is one step; the small steps of a trackpad or a smooth wheel are added up to one.
+    let turned = 0;
+    const stepAngle = (event: WheelEvent) => {
+      const delta = (event.deltaY || event.deltaX) * (event.deltaMode === 1 ? 40 : event.deltaMode === 2 ? 400 : 1);
+      if (Math.abs(delta) >= 40) turned = 0;
+      else {
+        turned += delta;
+        if (Math.abs(turned) < 40) return;
+        turned = 0;
+      }
+      onPaintAngleStepRef.current?.(delta < 0 ? 1 : -1);
+    };
     const sized = () => {
       const paint = paintPickRef.current;
       return Boolean(paint && (paint.mode === "brush" || paint.mode === "circle") && onPaintResizeRef.current);
     };
     const onWheel = (event: WheelEvent) => {
       const state = threeRef.current;
-      if (!state || !(event.ctrlKey || event.metaKey) || !sized()) return;
+      const fill = paintPickRef.current?.mode === "fill" && Boolean(onPaintAngleStepRef.current);
+      if (!state || !(event.ctrlKey || event.metaKey) || !(sized() || (fill && (ctrlDown || event.metaKey)))) return;
       if (!(event.target instanceof Node) || !state.renderer.domElement.parentElement?.contains(event.target)) return;
       event.preventDefault();
       event.stopImmediatePropagation();
+      if (fill) {
+        stepAngle(event);
+        return;
+      }
       const factor = Math.min(1.25, Math.max(0.8, Math.exp(-event.deltaY * 0.0015)));
       onPaintResizeRef.current?.(factor);
     };
@@ -3812,9 +3883,15 @@ export function WorkplaneViewport({
     };
     window.addEventListener("wheel", onWheel, { capture: true, passive: false });
     window.addEventListener("keydown", onKey);
+    window.addEventListener("keydown", noteCtrl, true);
+    window.addEventListener("keyup", noteCtrl, true);
+    window.addEventListener("blur", forgetCtrl);
     return () => {
       window.removeEventListener("wheel", onWheel, { capture: true });
       window.removeEventListener("keydown", onKey);
+      window.removeEventListener("keydown", noteCtrl, true);
+      window.removeEventListener("keyup", noteCtrl, true);
+      window.removeEventListener("blur", forgetCtrl);
     };
   }, []);
   // A brush line being drawn (Discussion #1778): the points it took over the body, and where they show in the view, each
@@ -5911,6 +5988,7 @@ export function WorkplaneViewport({
       // can read the previous matrix unless we force the matrix world current here.
       // Removing this brings back the one-frame-late handle/line lag during camera motion.
       state.camera.updateMatrixWorld();
+      followPaintFill(state);
       if (turning || now - state.lastViewCubeSync > 48 || cameraSettled || state.needsRender) {
         syncViewCube(state, viewCubeRef.current);
         state.lastViewCubeSync = now;
@@ -6014,6 +6092,9 @@ export function WorkplaneViewport({
       }
       if (state.layFlatHoverLayer) {
         disposeChildren(state.layFlatHoverLayer);
+      }
+      if (state.paintFillLayer) {
+        disposeChildren(state.paintFillLayer);
       }
       if (state.bentTubeSegmentLayer) {
         disposeChildren(state.bentTubeSegmentLayer);
@@ -10702,6 +10783,12 @@ export function WorkplaneViewport({
           onInteractionActiveChange?.(true);
           return;
         }
+        if (paint.mode === "pick") {
+          const color = pickShownColor(state, event.clientX, event.clientY);
+          if (!color && turnInTool(() => onPaintColorPickRef.current?.(null))) return;
+          onPaintColorPickRef.current?.(color);
+          return;
+        }
         const pick = pickPaintFace(state, paint.shapeIds, event.clientX, event.clientY);
         if (!pick && turnInTool(() => onPaintPickRef.current?.(null))) return;
         onPaintPickRef.current?.(pick);
@@ -11366,10 +11453,13 @@ export function WorkplaneViewport({
         syncLayFlatHover(threeRef.current, selectedIdsRef.current, resolvedThemeRef.current, event.clientX, event.clientY);
         return;
       }
-      if (paintPickRef.current && (paintPickRef.current.mode === "brush" || paintPickRef.current.mode === "circle" || paintPickRef.current.mode === "height")) {
+      if (paintPickRef.current && (paintPickRef.current.mode === "brush" || paintPickRef.current.mode === "circle" || paintPickRef.current.mode === "height" || paintPickRef.current.mode === "fill" || paintPickRef.current.mode === "pick")) {
         // Once a frame at most: a large body's pick each time the mouse reports would make the pointer lag.
+        // With a button held the pointer turns or moves the view, and a finger only touches to paint: no area is lit up
+        // then. The colour picker draws nothing, but the fill goes on from where it was clicked.
+        const nothingLit = (paintPickRef.current.mode === "fill" || paintPickRef.current.mode === "pick") && (event.buttons !== 0 || event.pointerType === "touch");
         // While a pen hovers (buttons === 0), pressure is 0: show the configured diameter instead of the 20% floor.
-        paintCursorAtRef.current = { x: event.clientX, y: event.clientY, pressure: event.pointerType === "pen" && event.buttons !== 0 ? event.pressure : null };
+        paintCursorAtRef.current = nothingLit ? null : { x: event.clientX, y: event.clientY, pressure: event.pointerType === "pen" && event.buttons !== 0 ? event.pressure : null };
         if (paintCursorFrameRef.current === null) {
           paintCursorFrameRef.current = requestAnimationFrame(() => {
             paintCursorFrameRef.current = null;
