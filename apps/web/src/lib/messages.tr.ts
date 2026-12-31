@@ -10697,7 +10697,7 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "panelScale.angle": "Açı",
   "panelScale.rotation": "Yayı döndür",
   "panelScale.length": "Uzunluk",
-  "panelScale.labels": "Kendi etiketlerin",
+  "panelScale.labels": "Kendi etiketleriniz",
   "panelScale.from": "İlk değer",
   "panelScale.to": "Son değer",
   "panelScale.steps": "Ana adımlar",
