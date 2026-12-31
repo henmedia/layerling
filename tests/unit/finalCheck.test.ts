@@ -89,6 +89,38 @@ describe("the final check over MCP (Discussion #3126)", () => {
     expect(answer.toAsk.map(({ ids }) => ids)).toEqual([["b"]]);
   });
 
+  it("names every object with an overhang, also beside the steepest one of the print check", async () => {
+    const found = (id: string, name = `Name ${id}`) => ({ kind: "overhang", level: "problem", value: 65, areaMm2: 5, ids: [id], name });
+    const overhangs = { angle: 45, areaMm2: 90, steepestDegrees: 70, steepestOn: "Name a" };
+    const { answer } = await check([object("a"), object("b")], { ...clean(["a", "b"]), check_print: print({ overhangs }), check_layers: layers([found("a"), found("b")]) });
+    expect(answer.toAsk.map(({ kind, ids }) => [kind, ids])).toEqual([["overhang", []], ["overhang", ["b"]]]);
+    const twins = await check([object("a"), object("b", { name: "Name a" })], { ...clean(["a", "b"]), check_print: print({ overhangs }), check_layers: layers([found("a"), found("b", "Name a")]) });
+    expect(twins.answer.toAsk.map(({ ids }) => ids)).toEqual([[], ["a"], ["b"]]);
+  });
+
+  it("says a clearance was checked only where parts were compared, and never that a pair it could not measure lies apart", async () => {
+    const objects = [object("a"), object("b")];
+    const apart = await check(objects, clean(["a", "b"]));
+    expect(apart.answer.checked.join()).not.toContain("Clearance of");
+    expect(apart.answer.notChecked.join()).toContain("as they lie apart: Name a, Name b");
+    const far = await check(objects, { ...clean([]), check_clearance: clearance(["a", "b"], { clearCount: 1 }) });
+    expect(far.answer.checked.join()).toContain("Clearance of 2 parts");
+    const failed = await check(objects, { ...clean([]), check_clearance: clearance(["a", "b"], { unchecked: [{ a: "a", b: "b" }] }) });
+    expect(failed.answer.notChecked.join()).toContain("The gap of one pair of parts, too large or failed: Name a and Name b");
+    expect(failed.answer.notChecked.join()).not.toContain("lie apart");
+  });
+
+  it("names a part of an object once, and the open bodies without layers also when the print check failed", async () => {
+    const parts = [1, 2].map((number) => ({ ...part("a"), key: `a#${number}`, name: `Name a · Part ${number}`, part: number }));
+    const { answer } = await check([object("a"), object("b")], {
+      check_print: new Error("timeout"),
+      check_clearance: { ...clearance([]), parts, touching: [{ a: "a#1", b: "a#2" }] },
+      check_layers: { ...layers(), unchecked: [{ id: "b", name: "Name b" }] },
+    });
+    expect(answer.toAsk[0]).toMatchObject({ text: "Name a · Part 1 and Name a · Part 2 touch: printed like this they join", ids: ["a"] });
+    expect(answer.notChecked).toContain("Layers of Name b: not a closed body");
+  });
+
   it("gives each lid its place: it goes on, it is tight, it does not go on, or it was not measured", async () => {
     const lid = (id: string, more: Params) => ({ lid: id, body: "box", ...more });
     const { answer } = await check(["box", "l1", "l2", "l3", "l4"].map((id) => object(id)), {

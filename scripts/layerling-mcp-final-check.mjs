@@ -60,14 +60,16 @@ const LAYER_LINES = {
 const heightOf = (finding) => (finding.heightsMm ? ` at a height of ${mm(finding.heightsMm[0])} mm` : "");
 
 /** Whether the print check already said what this finding of the layer check says, about the same object. */
-function alreadySaid(finding, print) {
+function alreadySaid(finding, print, objects) {
   const same = (list) => list.some((entry) => !finding.ids?.length || (entry.ids ?? [entry.id]).some((id) => finding.ids.includes(id)));
   switch (finding.kind) {
     case "openMesh": return same(print.openMeshes);
     case "floatsAbove": return same(print.floating);
     case "adhesion": return same(print.smallContact);
     case "thinWall": return same(print.thinWalls.places ?? []);
-    case "overhang": return print.overhangs.areaMm2 > 0;
+    // The print check names only the object with the steepest one: any other's, or one of two with that name, is told apart.
+    case "overhang": return print.overhangs.areaMm2 > 0 && finding.name === print.overhangs.steepestOn
+      && objects.filter(({ name }) => name === finding.name).length < 2;
     default: return false;
   }
 }
@@ -127,18 +129,21 @@ export function finalCheckAnswer({ objects, chosen, expected, answers: { print, 
 
   if (layers) {
     for (const finding of layers.findings) {
-      if (print && alreadySaid(finding, print)) continue;
+      if (print && alreadySaid(finding, print, bodies)) continue;
       const line = LAYER_LINES[finding.kind];
       const text = `${finding.name || "The design"} ${line ? line(finding) : `${finding.kind}: ${finding.text}`}`;
       // Whether an overhang gets supports is the user's choice, how steep it may be.
       (finding.level === "problem" && finding.kind !== "overhang" ? problem : ask)("layers", finding.kind, text, finding.ids ?? []);
     }
     checked.push(`Layer check: ${layers.layers} layers of ${mm(layers.layerHeight)} mm${layers.coarsened ? ", thicker than asked as the design is very tall" : ""}`);
+    // With a print check its own line names them.
+    if (!print && layers.unchecked?.length) notChecked.push(`Layers of ${names(unique(layers.unchecked.map(({ name }) => name)))}: not a closed body`);
   }
 
   if (clearance) {
     const part = new Map(clearance.parts.map((entry) => [entry.key, entry]));
-    const partName = (key) => (part.get(key)?.part ? `${part.get(key).name} (part ${part.get(key).part})` : part.get(key)?.name ?? key);
+    // The name of one part of several has its number in it.
+    const partName = (key) => part.get(key)?.name ?? key;
     const idsOf = (...keys) => unique(keys.map((key) => part.get(key)?.id ?? key));
     const tight = clearance.near.filter((gap) => gap.tooTight);
     for (const { a, b, volumeMm3 } of clearance.overlaps) ask("clearance", "overlap", `${partName(a)} and ${partName(b)} run through each other (${mm(volumeMm3)} mm³): right only if they are to be one piece`, idsOf(a, b));
@@ -153,11 +158,13 @@ export function finalCheckAnswer({ objects, chosen, expected, answers: { print, 
       else if (lid.tooTight) ask("clearance", "lidTight", `${pair}: ${mm(lid.gapMm)} mm of room beside it, under ${mm(clearance.leastLidGap)} mm: it may not go on`, unique([lid.lid, lid.body]));
       else checked.push(`${pair}: it goes on${lid.gapMm === null ? "" : ` with ${mm(lid.gapMm)} mm of room beside it`}`);
     }
-    if (clearance.parts.length > 1) checked.push(`Clearance of ${clearance.parts.length} parts: overlaps, contact and gaps under ${mm(clearance.threshold)} mm`);
+    // Parts on build plates of their own are never compared.
+    const compared = clearance.clearCount > 0 || [clearance.overlaps, clearance.touching, clearance.near].some((list) => list.length);
+    if (compared) checked.push(`Clearance of ${clearance.parts.length} parts: overlaps, contact and gaps under ${mm(clearance.threshold)} mm`);
     if (clearance.unchecked.length) notChecked.push(`The gap of ${clearance.unchecked.length === 1 ? "one pair" : `${clearance.unchecked.length} pairs`} of parts, too large or failed: ${names(clearance.unchecked.map(({ a, b }) => `${partName(a)} and ${partName(b)}`))}`);
     if (clearance.notClosed?.length) notChecked.push(`Clearance of ${names(clearance.notClosed)}: not a closed body`);
     const measured = new Set(clearance.parts.map(({ id }) => id));
-    const near = new Set([...clearance.overlaps, ...clearance.touching, ...clearance.near].flatMap(({ a, b }) => idsOf(a, b)).concat(lids.flatMap(({ lid, body }) => [lid, body])));
+    const near = new Set([...clearance.overlaps, ...clearance.touching, ...clearance.near, ...clearance.unchecked].flatMap(({ a, b }) => idsOf(a, b)).concat(lids.flatMap(({ lid, body }) => [lid, body])));
     const apart = bodies.filter(({ id }) => measured.has(id) && !near.has(id));
     if (bodies.length > 1 && apart.length) notChecked.push(`Whether these fit another part, as they lie apart: ${names(apart.map(({ name }) => name))}`);
   }
