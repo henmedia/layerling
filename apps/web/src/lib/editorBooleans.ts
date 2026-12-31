@@ -4969,7 +4969,7 @@ async function manifoldBooleanMeshShape(selection: WorkplaneShape[], triangleLim
         created.push(cut);
         if (cut.status() !== "NoError") return null;
         if (cut.numTri() < 1) {
-          if (options.outcome) options.outcome.consumed = true;
+          if (options.outcome && Math.abs(solid.volume()) > 1e-6) options.outcome.consumed = true;
           return null;
         }
         // Exact CSG: when subtracting a valid cutter leaves the same triangle count and volume,
@@ -5493,6 +5493,7 @@ async function manifoldBundleCutShape(selected: WorkplaneShape[], triangleLimit:
     const cutBody = () => {
       let result = shapesToManifoldUnion(runtime, solids, created, true);
       if (!result) return null;
+      const initialVolume = Math.abs(result.volume());
       if (activeOuterHoles.length) {
         const cutter = shapesToManifoldUnion(runtime, activeOuterHoles.map(padded), created, true);
         if (!cutter) return null;
@@ -5525,7 +5526,7 @@ async function manifoldBundleCutShape(selected: WorkplaneShape[], triangleLimit:
       }
       if (result.status() !== "NoError") return null;
       if (result.numTri() < 1) {
-        if (outcome) outcome.consumed = true;
+        if (outcome && initialVolume > 1e-6) outcome.consumed = true;
         return null;
       }
       return foldCutterPaddingSteps(result, created);
