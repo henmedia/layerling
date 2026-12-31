@@ -82,6 +82,8 @@ const SHORTER = 0.01;
 const SNAP = 1e-3;
 /** A line of the mesh is taken with at most this many points. */
 const MAX_SAMPLES = 200_000;
+/** The faces round a corner are gone through up to this many; a corner with more is left as it is. */
+const MAX_FAN = 4096;
 
 type Vec = [number, number, number];
 
@@ -1167,7 +1169,7 @@ class LaidMesh {
         }
         break;
       }
-      if (found.length > 4096) break;
+      if (found.length > MAX_FAN) break;
       found.push(next);
       face = next;
     }
@@ -1452,8 +1454,9 @@ class LaidMesh {
       waiting[v] = 0;
       if (this.faceAt[v] < 0) continue;
       const fan = this.around(v);
-      // A corner with all its faces round it, in order; one on the rim of an open mesh stays.
-      if (fan.length < 3) continue;
+      // A corner with all its faces round it, in order; one on the rim of an open mesh stays, and so does one with more
+      // faces than are gone round (around): taken with part of them only, the mesh would tear.
+      if (fan.length < 3 || fan.length > MAX_FAN) continue;
       let whole = true;
       const ring: number[] = [];
       /** For each neighbour in the ring, whether the edge to it is a border of colours or a bend of the surface. */
@@ -1518,7 +1521,9 @@ class LaidMesh {
         if (score <= bestScore || !Number.isFinite(score)) continue;
         // Drawn together, the two corners may share no neighbour but the two across their edge, or the mesh folds onto itself.
         const others = new Set<number>();
-        for (const face of this.around(u)) for (let place = 0; place < 3; place += 1) others.add(this.faces[face * 3 + place]);
+        const beside = this.around(u);
+        if (beside.length > MAX_FAN) continue;
+        for (const face of beside) for (let place = 0; place < 3; place += 1) others.add(this.faces[face * 3 + place]);
         let shared = 0;
         for (const corner of ring) if (corner !== u && others.has(corner)) shared += 1;
         if (shared !== 2) continue;

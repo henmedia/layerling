@@ -144,25 +144,31 @@ describe("mode smooth of layerling_paint", () => {
 
   it("takes strength, angle and a path with its width, each up to the ends of its range", async () => {
     const editor = await openEditor([plate("a")]);
-    await editor.run("paint_object", { id: "a", strokes: [shaky] });
-    for (const [given, kept] of [
-      [{ strength: 0.1, angle: 5 }, { strength: 0.1, angle: 5 }],
-      [{ strength: 50, angle: 180 }, { strength: 50, angle: 180 }],
-      [{ strength: 3, path: [[-25, 10, 0], [0, 10, 3]], diameter: 100 }, { strength: 3, angle: 45, path: [[-25, 10, 0], [0, 10, 3]], diameter: 100 }],
-      [{ path: [[0, 10, 3]], diameter: 0.2 }, { strength: 2, path: [[0, 10, 3]], diameter: 0.2 }],
-    ] as const) {
+    const smoothed = async (given: object) => {
       const answer = await editor.run("paint_object", { id: "a", clear: true, strokes: [shaky, { mode: "smooth", ...given }] });
       expect(answer.ok, JSON.stringify([given, answer.error])).toBe(true);
-      // A stroke that finds nothing to smooth is left out and counted; one that is laid is kept as it was asked for.
-      const laid = editor.paint()[1];
-      if (laid) expect(laid, JSON.stringify(given)).toMatchObject({ mode: "smooth", ...kept });
-      else expect(answer.data, JSON.stringify(given)).toMatchObject({ strokes: 1, skipped: 1 });
-    }
-    // The first three smooth the shaky line; the last one's brush, 0.2 mm wide in the line's middle, reaches no border.
-    const here = await editor.run("paint_object", { id: "a", clear: true, strokes: [shaky, { mode: "smooth", strength: 3, path: [[-25, 10, 0], [0, 10, 3]], diameter: 100 }] });
-    expect(here).toMatchObject({ ok: true, data: { strokes: 2, skipped: 0 } });
-    const nowhere = await editor.run("paint_object", { id: "a", clear: true, strokes: [shaky, { mode: "smooth", path: [[20, 10, -15]], diameter: 0.2 }] });
-    expect(nowhere).toMatchObject({ ok: true, data: { strokes: 1, skipped: 1 } });
+      return { data: answer.data!, laid: editor.paint()[1] };
+    };
+    // The greatest strength and the widest angle: the line is smoothed, and the stroke is kept as it was asked for.
+    const most = await smoothed({ strength: 50, angle: 180 });
+    expect(most.data).toMatchObject({ strokes: 2, skipped: 0 });
+    expect(most.laid).toEqual({ mode: "smooth", size: [60, 10, 40], strength: 50, angle: 180 });
+    // The least of both are taken as well, and kept: 0.1 mm evens out the finest of the line's steps alone.
+    const least = await smoothed({ strength: 0.1, angle: 5 });
+    expect(least.data).toMatchObject({ strokes: 2, skipped: 0 });
+    expect(least.laid).toEqual({ mode: "smooth", size: [60, 10, 40], strength: 0.1, angle: 5 });
+    expect(least.data.paintedFaces as number).toBeGreaterThan(most.data.paintedFaces as number);
+    // Along a path, with the widest brush there is and with the narrowest.
+    const wide = await smoothed({ strength: 3, path: [[-25, 10, 0], [0, 10, 3]], diameter: 1000 });
+    expect(wide.data).toMatchObject({ strokes: 2, skipped: 0 });
+    expect(wide.laid).toEqual({ mode: "smooth", size: [60, 10, 40], strength: 3, angle: 45, path: [[-25, 10, 0], [0, 10, 3]], diameter: 1000 });
+    // 0.2 mm wide in the plate's corner, the brush reaches no border.
+    const narrow = await smoothed({ path: [[20, 10, -15]], diameter: 0.2 });
+    expect(narrow.data).toMatchObject({ strokes: 1, skipped: 1 });
+    // On the line's own border it does: the stroke is laid, however little of the border lies under it.
+    const [x, , z] = shaky.path[40];
+    const on = await smoothed({ strength: 3, path: [[x, 10, z + 1], [x + 0.4, 10, z + 1.05]], diameter: 1.2 });
+    expect(on.laid).toMatchObject({ mode: "smooth", strength: 3, diameter: 1.2 });
   });
 
   it("leaves out a stroke that finds every border smooth already", async () => {
@@ -192,6 +198,8 @@ describe("mode smooth of layerling_paint", () => {
       [{ ...circle([0, 10, 0]), mirror: "x" }, /strokes\[0\]\.mirror must be a list of "x", "y" and "z"/],
       [{ ...circle([0, 10, 0]), mirror: [1] }, /strokes\[0\]\.mirror must be a list of "x", "y" and "z"/],
       [{ mode: "smoother" }, /strokes\[0\]\.mode must be fill, circle, brush, height, lasso, gaps or smooth/],
+      [{ mode: "gaps", mirror: ["x"] }, /strokes\[0\]\.mirror: gaps are filled on the whole body/],
+      [{ mode: "gaps", mirror: "x" }, /strokes\[0\]\.mirror must be a list of "x", "y" and "z"/],
     ];
     for (const [stroke, message] of bad) {
       const answer = await editor.run("paint_object", { id: "a", strokes: [stroke] });
@@ -199,6 +207,8 @@ describe("mode smooth of layerling_paint", () => {
       expect(answer.error, JSON.stringify(stroke)).toMatch(message);
     }
     expect(editor.strokes()).toEqual([["brush"]]);
+    // An empty list is no mirror, for gaps as for any stroke.
+    expect(await editor.run("paint_object", { id: "a", strokes: [{ mode: "gaps", mirror: [] }] })).toMatchObject({ ok: true });
   });
 });
 

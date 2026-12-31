@@ -28446,17 +28446,18 @@ export function LayerlingEditor({
           const raw = entry as Record<string, unknown>;
           const mode = raw.mode === "circle" || raw.mode === "lasso" || raw.mode === "fill" || raw.mode === "brush" || raw.mode === "height" || raw.mode === "gaps" || raw.mode === "smooth" ? raw.mode : null;
           if (!mode) throw new Error(`strokes[${index}].mode must be fill, circle, brush, height, lasso, gaps or smooth`);
-          if (mode === "gaps") {
-            const area = paintRange(raw.area, PAINT_MIN_GAP_AREA, PAINT_MAX_GAP_AREA, `strokes[${index}].area`);
-            const gaps = normalizePaintStroke({ mode: "gaps", size: [shapeWidth(target), target.height, shapeDepth(target)], area });
-            if (gaps) strokes = [...strokes, gaps];
-            continue;
-          }
           // The mirror: the body's own axes the stroke is laid across too (paintMirror.ts).
           if (raw.mirror !== undefined && raw.mirror !== null && (!Array.isArray(raw.mirror) || raw.mirror.some((axis) => !PAINT_MIRROR_AXES.some((known) => known === axis)))) {
             throw new Error(`strokes[${index}].mirror must be a list of "x", "y" and "z"`);
           }
           const mirror = normalizePaintMirror(raw.mirror);
+          if (mode === "gaps") {
+            if (mirror.length) throw new Error(`strokes[${index}].mirror: gaps are filled on the whole body, there is no other side to lay them on`);
+            const area = paintRange(raw.area, PAINT_MIN_GAP_AREA, PAINT_MAX_GAP_AREA, `strokes[${index}].area`);
+            const gaps = normalizePaintStroke({ mode: "gaps", size: [shapeWidth(target), target.height, shapeDepth(target)], area });
+            if (gaps) strokes = [...strokes, gaps];
+            continue;
+          }
           const layMirrored = (stroke: PaintStroke) => {
             for (const other of mirroredPaintStrokes(target, stroke, mirror)) if (lay(other, true)) mirrored += 1;
           };
