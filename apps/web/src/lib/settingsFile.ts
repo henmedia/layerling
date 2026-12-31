@@ -81,7 +81,7 @@ export type BrowserSettings = {
   /** The favourites and their bar (Discussion #2327); read only from a file that has them. */
   favoriteTools?: FavoriteTools;
   /** Whether the view bar is shown and whether the measuring tools have a bar of their own (#2073). */
-  viewBars?: { viewBar: boolean; measureBar: boolean };
+  viewBars?: { viewBar: boolean; measureBar: boolean; memoryBar: boolean };
   /** "Ask before closing the tab" of this browser (Discussion #2450); only when it chose, read only from a file that has it. */
   confirmTabClose?: boolean;
   /** The presentation's own background (Discussion #3092), "" for the editor's; always written, read only from a file that has it. */

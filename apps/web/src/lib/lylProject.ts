@@ -124,6 +124,7 @@ export const LYL_OLDEST_READABLE_FORMAT_VERSION = 1;
 export const LYL_LIMITS = {
   archiveBytes: 512 * 1024 * 1024,
   expandedBytes: 1024 * 1024 * 1024,
+  projectJsonDepth: 500,
   projectJsonBytes: 64 * 1024 * 1024,
   assetBytes: 256 * 1024 * 1024,
   entries: 4096,
@@ -1846,10 +1847,40 @@ function parseJsonBytes(bytes: Uint8Array): unknown {
   return JSON.parse(strFromU8(bytes).replace(/^\uFEFF/, ""));
 }
 
+// Count containers, including the root. Check the entire document before selecting a
+// state or rebuilding history (#3256). Keep only the active path, even for long arrays.
+function parseProjectJson(bytes: Uint8Array, label = "project.json"): unknown {
+  let root: unknown;
+  try {
+    root = parseJsonBytes(bytes);
+  } catch {
+    throw new Error(`${label} is malformed`);
+  }
+
+  const path: { items: unknown[]; index: number }[] = [];
+  const enter = (value: unknown) => {
+    if (value === null || typeof value !== "object") return;
+    if (path.length >= LYL_LIMITS.projectJsonDepth) throw new Error("This project is nested too deeply");
+    path.push({ items: Array.isArray(value) ? value : Object.values(value), index: 0 });
+  };
+  enter(root);
+  while (path.length) {
+    const frame = path[path.length - 1];
+    const { items } = frame;
+    // Long lists of numbers are most of a big project: pass over them here, not one call each.
+    let index = frame.index;
+    while (index < items.length && (items[index] === null || typeof items[index] !== "object")) index += 1;
+    frame.index = index + 1;
+    if (index < items.length) enter(items[index]);
+    else path.pop();
+  }
+  return root;
+}
+
 function packagedLylMetadata(projectJson: Uint8Array | null): { projectName?: unknown; description?: unknown } | null {
   if (!projectJson) return null;
   try {
-    const metadata = (parseJsonBytes(projectJson) as { metadata?: unknown } | null)?.metadata;
+    const metadata = (parseProjectJson(projectJson) as { metadata?: unknown } | null)?.metadata;
     return metadata && typeof metadata === "object" ? metadata as { projectName?: unknown; description?: unknown } : null;
   } catch {
     return null;
@@ -1874,7 +1905,7 @@ export async function packagedDesignParts(input: ArrayBuffer | Uint8Array): Prom
   const projectJson = await unzipProjectJson(projectInputBytes(input));
   if (!projectJson) return null;
   try {
-    const document = parseJsonBytes(projectJson) as LylProjectDocumentV1;
+    const document = parseProjectJson(projectJson) as LylProjectDocumentV1;
     const assets = new Map(document.assets.map((asset) => [asset.id, asset]));
     return {
       attachments: (document.attachments ?? []).map(({ id, fileName, assetId }) => {
@@ -4922,7 +4953,6 @@ async function readPackagedLyl(bytes: Uint8Array, currentStateOnly = false, boun
   // With the current state only, the earlier states are not unpacked, so the 1 GB limit counts what is (#2626).
   const inspected = inspectZipBeforeExpansion(bytes, { totalByCaller: currentStateOnly && !bounded });
   let files: ArchiveFiles;
-  let raw: unknown;
   try {
     if (bounded) {
       files = unzipBounded(bytes);
@@ -4935,11 +4965,7 @@ async function readPackagedLyl(bytes: Uint8Array, currentStateOnly = false, boun
   } catch (error) {
     throw new Error(`Could not expand .lyl package: ${error instanceof Error ? error.message : "corrupt ZIP data"}`);
   }
-  try {
-    raw = parseJsonBytes(files["project.json"]);
-  } catch {
-    throw new Error("project.json is malformed");
-  }
+  let raw = parseProjectJson(files["project.json"]);
   if (currentStateOnly) {
     const cut = sceneOnlyLylDocument(raw);
     // The files that are unpacked: project.json and what the current state uses, or all of them when it cannot be cut.
@@ -5014,7 +5040,7 @@ export async function lylPackageFitsItsDirectory(bytes: Uint8Array): Promise<boo
       else if (expanded > packed * MAX_DEFLATE_RATIO) return false;
     }
     if (!project) return false;
-    await validateDocumentAndAssets(parseJsonBytes(project), kept, sizes);
+    await validateDocumentAndAssets(parseProjectJson(project), kept, sizes);
     return true;
   } catch {
     return false;
@@ -5040,7 +5066,7 @@ export async function withLylProjectName(input: ArrayBuffer | Uint8Array, projec
   if (matches(packagedLylMetadata(await unzipProjectJson(bytes)))) return bytes;
   const { files, validated } = await readPackagedLyl(bytes);
   if (matches(validated.document.metadata)) return bytes;
-  const raw = parseJsonBytes(files["project.json"]) as { metadata: { projectName: string; description?: string } };
+  const raw = parseProjectJson(files["project.json"]) as { metadata: { projectName: string; description?: string } };
   raw.metadata.projectName = name;
   if (text !== undefined) {
     if (text) raw.metadata.description = text;
@@ -5111,12 +5137,7 @@ export async function importLylProject(input: ArrayBuffer | Uint8Array, options:
   const prefix = strFromU8(bytes.subarray(0, Math.min(bytes.length, 64))).trimStart();
   if (prefix.startsWith("{")) {
     if (bytes.byteLength > LYL_LIMITS.projectJsonBytes) throw new Error("Legacy JSON project exceeds the supported size limit");
-    let raw: unknown;
-    try {
-      raw = parseJsonBytes(bytes);
-    } catch {
-      throw new Error("Legacy JSON project is malformed");
-    }
+    const raw = parseProjectJson(bytes, "Legacy JSON project");
     const document = objectRecord(raw, "Legacy .lyl project");
     if (!knownSchema(document.schema)) throw new Error("This file is not a layerling project");
     if (document.formatVersion === 0) {
@@ -5262,7 +5283,7 @@ export async function recoverReadableLylProject(
     if (bytes.byteLength > LYL_LIMITS.projectJsonBytes) return null;
     let raw: unknown;
     try {
-      raw = parseJsonBytes(bytes);
+      raw = parseProjectJson(bytes);
     } catch {
       return null;
     }
@@ -5343,15 +5364,18 @@ export async function recoverReadableLylProject(
   let raw: unknown;
   try {
     inspectZipBeforeExpansion(bytes);
+    let partial = false;
     try {
       files = await unzipAsync(bytes);
-      raw = parseJsonBytes(files["project.json"]);
     } catch {
       // A single corrupt compressed asset entry must not block recovering the rest of the archive:
       // unpack project.json alone first, then recover each listed asset entry individually.
       const metaFiles = await unzipOnly(bytes, new Set(["project.json"]));
-      raw = parseJsonBytes(metaFiles["project.json"]);
+      partial = true;
       files = Object.assign(Object.create(null), { "project.json": metaFiles["project.json"] }) as ArchiveFiles;
+    }
+    raw = parseProjectJson(files["project.json"]);
+    if (partial) {
       const rawAssets = raw && typeof raw === "object" && Array.isArray((raw as { assets?: unknown }).assets)
         ? (raw as { assets: unknown[] }).assets
         : [];

@@ -73,6 +73,8 @@ export type ToolInsertSettings = {
   gripDiameter: number;
   gripShape: ToolInsertGripShape;
   grips: ToolInsertGrip[];
+  /** A Gridfinity bin counted in half cells of 21 mm, each with a foot of its own, so it can be 1.5 cells wide (Discussion #3249). */
+  halfGrid: boolean;
   /** A Gridfinity bin with the usual holes for 6 x 2 mm magnets under its feet (Discussion #2427); a box has none. */
   magnets: boolean;
   /** The pockets' labels, how tall their capitals stand and how deep they are engraved, in mm (Discussion #3084). */
@@ -123,6 +125,7 @@ export const TOOL_INSERT_DEFAULTS: ToolInsertSettings = {
   gripDiameter: 22,
   gripShape: "straight",
   grips: [],
+  halfGrid: false,
   magnets: false,
   labels: [],
   labelSize: 5,
@@ -177,6 +180,7 @@ export function normalizeToolInsertSettings(input: Partial<ToolInsertSettings> |
       .filter((grip) => grip && Number.isFinite(grip.x) && Number.isFinite(grip.y))
       .slice(0, MAX_TOOL_INSERT_GRIPS)
       .map((grip, index) => ({ id: typeof grip.id === "string" && grip.id ? grip.id : `grip-${index + 1}`, x: hundredth(grip.x), y: hundredth(grip.y) })),
+    halfGrid: input?.halfGrid === true,
     magnets: input?.magnets === true,
     labels: normalizeLabels(input?.labels),
     labelSize: hundredth(within(input?.labelSize, MIN_TOOL_INSERT_LABEL_SIZE, MAX_TOOL_INSERT_LABEL_SIZE, base.labelSize)),
@@ -671,7 +675,7 @@ export type ToolInsertPlan = {
   width: number;
   depth: number;
   height: number;
-  /** A Gridfinity bin's cells across and front to back, and its height in units; null for a box. */
+  /** A Gridfinity bin's cells across and front to back - of 42 mm, or of 21 mm on the half-size grid - and its height in units; null for a box. */
   cells: { x: number; z: number; y: number } | null;
   /** Where the insert's middle lies in the picture, in mm from its left and top edge: the middle of the pockets. */
   centre: TracePoint;
@@ -683,7 +687,8 @@ export type ToolInsertPlan = {
 /**
  * The insert for some pockets - `box` is the box round them, and round their labels where there are any
  * (toolInsertLayout): a box as large as they and the rim need, or of the size typed in; or a bin of
- * as many cells as they need with the rim, with a thinner rim when that saves a row of cells. As high as the
+ * as many cells as they need with the rim, with a thinner rim when that saves a row of cells, cells of half the size on
+ * the half-size grid. As high as the
  * pockets are deep and the floor under them, a bin in whole height units above its feet.
  */
 export function toolInsertPlan(input: ToolInsertSettings, box: PocketBox | null): ToolInsertPlan {
@@ -693,14 +698,17 @@ export function toolInsertPlan(input: ToolInsertSettings, box: PocketBox | null)
   const centre = box ? { x: (box.minX + box.maxX) / 2, y: (box.minY + box.maxY) / 2 } : { x: 0, y: 0 };
   const least = { width: hundredth(spanX + 2 * MIN_TOOL_INSERT_WALL), depth: hundredth(spanY + 2 * MIN_TOOL_INSERT_WALL) };
   if (settings.base === "gridfinity") {
-    const outer = (cells: number) => cells * GRIDFINITY_GRID - 2 * GRIDFINITY_CLEARANCE;
-    const cellsFor = (span: number, rim: number) => Math.max(1, Math.ceil((span + 2 * rim + 2 * GRIDFINITY_CLEARANCE - 1e-6) / GRIDFINITY_GRID));
+    // The largest bin is as large on either grid: 6 cells of 42 mm are 12 of 21.
+    const pitch = settings.halfGrid ? GRIDFINITY_GRID / 2 : GRIDFINITY_GRID;
+    const most = settings.halfGrid ? 2 * MAX_GRIDFINITY_UNITS : MAX_GRIDFINITY_UNITS;
+    const outer = (cells: number) => cells * pitch - 2 * GRIDFINITY_CLEARANCE;
+    const cellsFor = (span: number, rim: number) => Math.max(1, Math.ceil((span + 2 * rim + 2 * GRIDFINITY_CLEARANCE - 1e-6) / pitch));
     const x = cellsFor(spanX, settings.rim);
     const z = cellsFor(spanY, settings.rim);
     const y = Math.min(MAX_GRIDFINITY_HEIGHT_UNITS, Math.max(2, Math.ceil((settings.pocketDepth + settings.floor + GRIDFINITY_FOOT_HEIGHT - 1e-6) / GRIDFINITY_HEIGHT_UNIT)));
-    const tooLarge = cellsFor(spanX, MIN_TOOL_INSERT_WALL) > MAX_GRIDFINITY_UNITS || cellsFor(spanY, MIN_TOOL_INSERT_WALL) > MAX_GRIDFINITY_UNITS
+    const tooLarge = cellsFor(spanX, MIN_TOOL_INSERT_WALL) > most || cellsFor(spanY, MIN_TOOL_INSERT_WALL) > most
       || settings.pocketDepth + settings.floor + GRIDFINITY_FOOT_HEIGHT > y * GRIDFINITY_HEIGHT_UNIT + 1e-6;
-    const cells = { x: Math.min(MAX_GRIDFINITY_UNITS, x), z: Math.min(MAX_GRIDFINITY_UNITS, z), y };
+    const cells = { x: Math.min(most, x), z: Math.min(most, z), y };
     return { width: outer(cells.x), depth: outer(cells.z), height: y * GRIDFINITY_HEIGHT_UNIT, cells, centre, least, problem: !box ? "empty" : tooLarge ? "tooLarge" : null };
   }
   const height = hundredth(settings.pocketDepth + settings.floor);
@@ -812,14 +820,37 @@ export function drawingPicture(profile: SketchProfile, width: number): ToolPictu
   const extent = drawingExtent(profile);
   if (!extent || extent.width <= 0 || extent.height <= 0) return null;
   const wide = Math.min(MAX_DRAWING_WIDTH, Math.max(MIN_DRAWING_WIDTH, width));
-  const scale = wide / extent.width;
+  return filledPicture(closedLoops(profile), extent, wide / extent.width);
+}
+
+/**
+ * Outlines in mm as a picture of tools, in their own size (Discussion #3249): shapes of the design seen from above, each
+ * filled like a drawing's outline. Null without one that goes round an area.
+ */
+export function outlinesPicture(outlines: ReadonlyArray<ReadonlyArray<readonly [number, number]>>): ToolPicture | null {
+  const loops = outlines.filter((outline) => outline.length >= 3).map((outline) => outline.map(([x, z]) => ({ x, z })));
+  const box = { minX: Infinity, minZ: Infinity, maxX: -Infinity, maxZ: -Infinity };
+  loops.forEach((loop) => loop.forEach(({ x, z }) => {
+    box.minX = Math.min(box.minX, x);
+    box.minZ = Math.min(box.minZ, z);
+    box.maxX = Math.max(box.maxX, x);
+    box.maxZ = Math.max(box.maxZ, z);
+  }));
+  const extent = { ...box, width: box.maxX - box.minX, height: box.maxZ - box.minZ };
+  if (!(extent.width > 0 && extent.height > 0) || !Number.isFinite(extent.width + extent.height)) return null;
+  return filledPicture(loops, extent, 1);
+}
+
+/** Closed outlines filled dark on white, `scale` mm to one of their units. */
+function filledPicture(loops: ReadonlyArray<ReadonlyArray<{ x: number; z: number }>>, extent: { minX: number; minZ: number; width: number; height: number }, scale: number): ToolPicture {
+  const wide = extent.width * scale;
   const high = extent.height * scale;
   const pixelsPerMm = Math.min(MAX_DRAWING_PIXELS_PER_MM, MAX_DRAWING_SIDE / Math.max(wide, high));
   const pixelWidth = Math.max(1, Math.ceil(wide * pixelsPerMm)) + 2 * DRAWING_BORDER;
   const pixelHeight = Math.max(1, Math.ceil(high * pixelsPerMm)) + 2 * DRAWING_BORDER;
   const filled = new Uint8Array(pixelWidth * pixelHeight);
   const crossings: number[] = [];
-  closedLoops(profile).forEach((loop) => {
+  loops.forEach((loop) => {
     const points = loop.map(({ x, z }) => ({ x: (x - extent.minX) * scale * pixelsPerMm + DRAWING_BORDER, y: (z - extent.minZ) * scale * pixelsPerMm + DRAWING_BORDER }));
     for (let row = 0; row < pixelHeight; row += 1) {
       const y = row + 0.5;

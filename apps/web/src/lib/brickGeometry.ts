@@ -216,7 +216,7 @@ function movingFigureParts(rt: Runtime, keep: Keep, settings: BrickSettings, m: 
   const whole = keep(keep(rt.Manifold.union([foot, keep(standing.subtract(keep(rt.Manifold.union(flanks)))), keep(peg.translate([0, 0, body.collar]))])).subtract(keep(rt.Manifold.union([...armHoles, ...studHoles]))));
 
   const nose = keep(keep(rt.Manifold.sphere(head.nose.radius, STUD_SEGMENTS)).translate([0, -head.nose.y, head.nose.z]));
-  const ball = keep(keep(rt.Manifold.union([figureTurn(rt, keep, head.turn), nose])).subtract(hole));
+  const ball = keep(keep(rt.Manifold.union([figureTurn(rt, keep, head.turn), nose])).subtract(figureTurn(rt, keep, plan.headHole)));
 
   // The arm is drawn round its two ends, each bevelled where it lies on the plate.
   const end = (radius: number, y: number) => keep(keep(rt.Manifold.union([

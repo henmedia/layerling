@@ -396,15 +396,21 @@ För att den andra halvan ska kunna glida in: som hål blir en {{ui:shape.doveta
 
 Mer: [Laxstjärt](chapter:threads-and-mechanics#laxstjaert)
 
+### Hur vrider jag laxstjärtarna när jag delar en del?
+
+I inställningarna för laxstjärten, inte med planet: med {{ui:split.connectors.dovetail}} valt stänger du av {{ui:split.dovetailAutoTurn}} och ställer in {{ui:split.dovetailTurn}}. 0 lägger tungorna på längden, 90 på tvären, och en vinkel däremellan vrider dem lika mycket. {{ui:split.connectorCount}} bestämmer hur många tungor som står bredvid varandra. Att vrida hela designen hjälper inte, eftersom den automatiska riktningen följer snittytan.
+
+Mer: [Dela](chapter:solids-and-holes#dela)
+
 ### Varför behåller min gänga samma storlek när jag gör en grupp större?
 
-En gänga i en platta eller utan en rund vägg omkring sig behåller sin storlek så att skruven fortfarande passar. En gänga på väggen av en rund kropp, som en burk eller ett lock, växer i diameter med den när du gör gruppen lika mycket större i båda riktningarna tvärs axeln. Stigningen förblir densamma. Ändra storleken på båda halvorna (burk och lock) lika mycket så att de fortfarande passar ihop. Vill du sätta diametern själv, öppna gruppen eller dela upp den, välj gängan och skriv in diametern.
+En gänga i en platta eller utan en rund vägg omkring sig behåller sin storlek så att skruven fortfarande passar. En gänga på väggen av en rund kropp, som en burk eller ett lock, växer i diameter med den när du gör gruppen lika mycket större i båda riktningarna tvärs axeln. Stigningen förblir densamma. Ändra storleken på båda halvorna (burk och lock) lika mycket så att de fortfarande passar ihop. Vill du sätta diametern själv, öppna gruppen eller dela upp den, välj gängan och skriv in diametern. Ett gängat hål som är skuret direkt i en tunn rund ring, utan egen borrning, växer också med ringen.
 
 Mer: [Ändra storlek på en grupp: behålla hål och små delar](chapter:solids-and-holes#aendra-storlek-pa-en-grupp-behalla-hal-och-sma-delar)
 
 ### Varför mäter mitt gängade hål mindre än måttet jag skrev in?
 
-Bredden som visas på ett gängat hål i vyn räknar med fasningen vid öppningen, och den är bredare än själva gängan. Skriver du in 97,5 mm där blir en gänga med stigningen 2 mm ungefär 95,3 mm, och stigningen ändras också lite. Skriv i stället in måttet i {{ui:prop.diameter}} i egenskapspanelen, både för hålet och för bulten som hör till, och ge båda samma värde i {{ui:prop.pitch}}. {{ui:prop.clearance}} läggs då till på hålet och gör det vidare, aldrig trängre. Mätt mellan gängans toppar är varje gängat hål trängre än sin diameter.
+Bredden som visas på ett gängat hål i vyn räknar med fasningen vid öppningen, och den är bredare än själva gängan. Skriver du in 97,5 mm där blir en gänga med stigningen 2 mm ungefär 95,3 mm, och stigningen ändras också lite. Skriv i stället in måttet i {{ui:prop.diameter}} i egenskapspanelen, både för hålet och för bulten som hör till, och ge båda samma värde i {{ui:prop.pitch}}. {{ui:prop.clearance}} läggs då till på hålet och gör det vidare, aldrig trängre. Mätt mellan gängans toppar är varje gängat hål trängre än sin diameter. Är hålet smalare i ena änden än i den andra är gängan konisk, ofta kvar från en NPT-rörstorlek vars mått ändrades senare. Klicka på {{ui:inspector.threadMakeStraight}} i egenskaperna, både för hålet och för bulten. {{ui:prop.clearance}} räknas bara för {{ui:thread.bore}}: en {{ui:thread.rod}} som används som hål har inget spelrum.
 
 Mer: [Gängor för 3D-utskrift](chapter:threads-and-mechanics#gaengor-foer-3d-utskrift)
 

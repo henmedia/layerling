@@ -27,6 +27,7 @@ export const ERROR_RULES: ErrorRule[] = [
   // A design from a newer layerling with something this one does not know yet (lylProject.ts).
   { pattern: /^This design was saved with layerling ([\d.]+), newer than this layerling ([\d.]+)/, key: "error.newerDesign", values: (m) => ({ saved: m[1], current: m[2] }) },
   // A .lyl file that cannot be opened (lylProject.ts): saved by a newer layerling, something else altogether, or cut short.
+  { pattern: /^This project is nested too deeply$/, key: "error.lylTooDeep" },
   { pattern: /requires a newer layerling/, key: "error.lylNewer" },
   { pattern: /^This file is not a layerling project$|^\.lyl file is not a valid package$|^\.lyl package is missing project\.json$/, key: "error.lylForeign" },
   { pattern: /^\.lyl file is empty$|^\.lyl package (is missing its ZIP directory$|directory (is|entry is) (truncated|malformed)$)|^(project\.json|Legacy JSON project) is malformed$|^project\.json has an invalid |^Could not expand \.lyl package:|^'[^']+' (is damaged|holds more than its directory says)$|failed its integrity check$|^Imported mesh contains an invalid |^A (?:derived mesh|display edge) (?:asset )?(?:has an invalid|exceeds the supported|is truncated or malformed|contains an invalid|is missing)/, key: "error.lylDamaged" },
