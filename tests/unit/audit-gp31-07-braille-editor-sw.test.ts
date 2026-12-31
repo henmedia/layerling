@@ -44,7 +44,7 @@ describe("Audit gp31-07: LayerlingEditor Braille backfill, exports, races, SW & 
   it("backfills grouped Grade 2 Braille shapes in all four export paths and guards MCP create/update", () => {
     const src = readFileSync(editorPath, "utf8");
 
-    const exportDesignBlock = sliceBetween(src, "const { visible: rawSourceShapes, hiddenNote } = visibleExportShapes(source.shapes);", "const exportable = sourceShapes.filter");
+    const exportDesignBlock = sliceBetween(src, "let rawExportInput = source.shapes;", "const exportable = sourceShapes.filter");
     expect(exportDesignBlock).toContain("hasMissingGrade2BrailleCells");
     expect(exportDesignBlock).toContain("fillMissingGrade2BrailleCells");
 
@@ -56,7 +56,7 @@ describe("Audit gp31-07: LayerlingEditor Braille backfill, exports, races, SW & 
     expect(drawingBlock).toContain("hasMissingGrade2BrailleCells");
     expect(drawingBlock).toContain("fillMissingGrade2BrailleCells");
 
-    const mcpExportBlock = sliceBetween(src, "const scoped = ids.length ? selectionExportShapes", "if (format === \"step\")");
+    const mcpExportBlock = sliceBetween(src, "let scoped = ids.length ? selectionExportShapes", "if (format === \"step\")");
     expect(mcpExportBlock).toContain("hasMissingGrade2BrailleCells");
     expect(mcpExportBlock).toContain("fillMissingGrade2BrailleCells");
 

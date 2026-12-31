@@ -32401,17 +32401,16 @@ export function LayerlingEditor({
         if (ids.length && chosen.length === 0) throw new Error("None of the ids is an object in this design");
         // ids are a selection, written as the export window writes one: only the loose holes that reach it, and the lot
         // moved onto the first plate when it all stands on a later one (Antigravity round 35).
-        const scoped = ids.length ? selectionExportShapes(plateSettings, chosen, all) : chosen;
-        const { visible: rawVisible, hiddenNote } = visibleExportShapes(scoped, format === "step" ? { keepExact: true } : undefined);
-        let visible = rawVisible;
-        if (hasMissingGrade2BrailleCells(visible)) {
+        let scoped = ids.length ? selectionExportShapes(plateSettings, chosen, all) : chosen;
+        if (hasMissingGrade2BrailleCells(scoped.filter((shape) => !shape.hidden && !isNonSolidShape(shape)))) {
           try {
             await loadLiblouis();
-            visible = fillMissingGrade2BrailleCells(visible);
+            scoped = fillMissingGrade2BrailleCells(scoped);
           } catch {
             throw new Error(t("braille.grade2LoadError"));
           }
         }
+        const { visible, hiddenNote } = visibleExportShapes(scoped, format === "step" ? { keepExact: true } : undefined);
         if (!visible.some((shape) => !shape.hole && !isNonSolidShape(shape))) throw new Error(t(hiddenNote ? "status.exportOnlyHidden" : "status.addSolidBeforeExport"));
         const liveProjectName = projectInfoRef.current.projectName;
         // A single plate goes under the name the export window gives its file, so two plates do not share one.
@@ -33235,20 +33234,20 @@ export function LayerlingEditor({
     }
     const source = plateRun ? { shapes: plateRun.shapes, selection: false } : exportSource();
     const selectionScoped = source.selection;
-    // Ausgeblendetes bleibt draussen, wie bei vergleichbaren Programmen: ein beiseitegelegtes
-    // Teil soll nicht unbemerkt mitgedruckt werden (Discussion #80).
-    const { visible: rawSourceShapes, hiddenNote } = visibleExportShapes(source.shapes);
-    let sourceShapes = rawSourceShapes;
-    if (hasMissingGrade2BrailleCells(sourceShapes)) {
+    let rawExportInput = source.shapes;
+    if (hasMissingGrade2BrailleCells(rawExportInput.filter((shape) => !shape.hidden && !isNonSolidShape(shape)))) {
       try {
         await loadLiblouis();
-        sourceShapes = fillMissingGrade2BrailleCells(sourceShapes);
+        rawExportInput = fillMissingGrade2BrailleCells(rawExportInput);
       } catch {
         if (plateRun) plateRun.failed = true;
         setNotice(t("braille.grade2LoadError"), true);
         return;
       }
     }
+    // Ausgeblendetes bleibt draussen, wie bei vergleichbaren Programmen: ein beiseitegelegtes
+    // Teil soll nicht unbemerkt mitgedruckt werden (Discussion #80).
+    const { visible: sourceShapes, hiddenNote } = visibleExportShapes(rawExportInput);
     const exportable = sourceShapes.filter((shape) => !shape.hole && !isNonSolidShape(shape));
     if (exportable.length === 0) {
       setNotice(hiddenNote ? t("status.exportOnlyHidden") : selectionScoped ? t("status.selectSolidBeforeExport") : t("status.addSolidBeforeExport"));
@@ -33486,19 +33485,18 @@ export function LayerlingEditor({
    * they cut is chosen.
    */
   const buildDrawing = useCallback(async (source: { shapes: WorkplaneShape[]; selection: boolean }, allShapes: WorkplaneShape[], title: string, info: Partial<DrawingInfo> = {}, printPaper: DrawingPrintPaper = "A4", outlineForPdf = true) => {
-    const scopedShapes = source.selection
+    let scopedShapes = source.selection
       ? [...source.shapes, ...allShapes.filter((shape) => shape.hole && !source.shapes.some((selected) => selected.id === shape.id))]
       : source.shapes;
-    const { visible: rawVisible, hiddenNote } = visibleExportShapes(scopedShapes);
-    let visible = rawVisible;
-    if (hasMissingGrade2BrailleCells(visible)) {
+    if (hasMissingGrade2BrailleCells(scopedShapes.filter((shape) => !shape.hidden && !isNonSolidShape(shape)))) {
       try {
         await loadLiblouis();
-        visible = fillMissingGrade2BrailleCells(visible);
+        scopedShapes = fillMissingGrade2BrailleCells(scopedShapes);
       } catch {
         throw new Error(t("braille.grade2LoadError"));
       }
     }
+    const { visible, hiddenNote } = visibleExportShapes(scopedShapes);
     if (!visible.some((shape) => !shape.hole && !isNonSolidShape(shape))) return { drawing: null, hiddenNote };
     const { generateDrawing } = await loadProgramPart(() => import("@/lib/drawingExport"));
     const outliner = outlineForPdf ? (await loadProgramPart(() => import("@/lib/drawingTextOutlines"))).drawingTextOutliner(getLanguage()) : null;
@@ -33566,17 +33564,17 @@ export function LayerlingEditor({
     stepExportRunningRef.current = true;
     let stepShapes: WorkplaneShape[] = [];
     try {
-      const { visible: rawSourceShapes, hiddenNote } = visibleExportShapes(exportSource().shapes, { keepExact: true });
-      let sourceShapes = rawSourceShapes;
-      if (hasMissingGrade2BrailleCells(sourceShapes)) {
+      let rawStepInput = exportSource().shapes;
+      if (hasMissingGrade2BrailleCells(rawStepInput.filter((shape) => !shape.hidden && !isNonSolidShape(shape)))) {
         try {
           await loadLiblouis();
-          sourceShapes = fillMissingGrade2BrailleCells(sourceShapes);
+          rawStepInput = fillMissingGrade2BrailleCells(rawStepInput);
         } catch {
           setNotice(t("braille.grade2LoadError"), true);
           return;
         }
       }
+      const { visible: sourceShapes, hiddenNote } = visibleExportShapes(rawStepInput, { keepExact: true });
       if (sourceShapes.length === 0 && hiddenNote) {
         setNotice(t("status.exportOnlyHidden"));
         return;

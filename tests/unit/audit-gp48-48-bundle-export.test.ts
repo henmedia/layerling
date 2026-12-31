@@ -1,4 +1,7 @@
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
+import { hasMissingGrade2BrailleCells } from "@/lib/brailleEdit";
 import {
   exportBundleOriginOf,
   exportPatternPairOf,
@@ -114,5 +117,32 @@ describe("audit gp48-48: exportBundleOrigin scoping and resized bundle fast path
     const shownVol = signedVolume(meshForShape(bundle));
     const expVol = visible.reduce((sum, s) => sum + signedVolume(meshForShape(s)), 0);
     expect(Math.abs(expVol - shownVol) / shownVol).toBeLessThan(1e-6);
+  });
+
+  it("backfills Grade 2 Braille before visibleExportShapes in all four export paths", () => {
+    const g2 = makeAsset("braille", 0, 0, { brailleText: "and", brailleGrade: "grade2", brailleCells: undefined });
+    const resized = stretchShape(makeBundle([g2, makeAsset("box", 60, 0)], "brailleBundle"), 1.5, 1.5, 1.5);
+    expect(hasMissingGrade2BrailleCells([resized])).toBe(true);
+    // visibleExportShapes bakes deviating resized braille into a mesh, so backfill must run before it.
+    expect(hasMissingGrade2BrailleCells(visibleExportShapes([resized]).visible)).toBe(false);
+
+    const src = readFileSync(resolve(process.cwd(), "apps/web/src/components/LayerlingEditor.tsx"), "utf8");
+    const blocks: Array<[string, string]> = [
+      ["let scoped = ids.length ? selectionExportShapes", 'if (format === "step")'],
+      ["let rawExportInput = source.shapes;", "const exportable = sourceShapes.filter"],
+      ["const buildDrawing = useCallback", "const { generateDrawing } ="],
+      ["const exportStepDesign = useCallback", "if (sourceShapes.length === 0 && hiddenNote)"],
+    ];
+    for (const [start, end] of blocks) {
+      const s = src.indexOf(start);
+      expect(s).toBeGreaterThan(-1);
+      const e = src.indexOf(end, s + start.length);
+      expect(e).toBeGreaterThan(s);
+      const block = src.slice(s, e);
+      const fillAt = block.indexOf("fillMissingGrade2BrailleCells");
+      const expandAt = block.indexOf("visibleExportShapes");
+      expect(fillAt).toBeGreaterThan(-1);
+      expect(expandAt).toBeGreaterThan(fillAt);
+    }
   });
 });
