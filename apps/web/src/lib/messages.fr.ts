@@ -5818,7 +5818,7 @@ export const MESSAGES_FR: Partial<Record<MessageKey | PluralMessageKey, string>>
   "thread.axialClearanceHint": "Jeu supplémentaire le long du filetage, en mm, en plus du dégagement : chaque dent de l'écrou devient d'autant plus fine tandis que le diamètre reste. Pour un filetage lâche qui ne vibre pas latéralement : gardez le dégagement entre 0,2 et 0,3 et réglez ici 0,2. À 0, le jeu vient uniquement du dégagement, qui ouvre les flancs seulement environ la moitié.",
   "thread.clearanceHint": "L'espace supplémentaire sur tout le diamètre. Un filetage imprimé a besoin de plus que vous ne le pensez : l'espace entre les flancs n'en représente qu'environ la moitié. Environ 0,3 est serré, 0,4 habituel, 0,5 lâche. Imprimez d'abord une paire de test.",
   "thread.boltClearanceHint": "Seulement pour un boulon qui va dans un écrou ou un filetage que vous n'avez pas fait ici, par exemple un écrou métallique : le boulon devient plus fin d'autant (0,3 à 0,4 mm) pour laisser du jeu. Si vous imprimez ici le boulon et son écrou, laissez 0 et donnez le dégagement à l'écrou, dans son propre champ Dégagement (XY).",
-  "thread.playUsesUpThread": "Ce jeu consomme la profondeur du filetage (chevauchement effectif : {overlap}). Les filetages tiendront à peine — réduis le jeu ou choisis un filetage plus profond.",
+  "thread.playUsesUpThread": "Ce jeu consomme la profondeur du filetage (chevauchement effectif : {overlap}). Les filetages tiendront à peine — réduisez le jeu ou choisissez un filetage plus profond.",
   "prop.boltClearance": "Dégagement pour tiges et vis",
   "prop.axialClearance": "Jeu le long de l'axe (Z)",
   "prop.headHeight": "Hauteur de la tête",

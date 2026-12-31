@@ -863,7 +863,7 @@ export const MESSAGES_ES: Partial<Record<MessageKey, string>> = {
   "adapter.pick": "Hacer clic en los lados",
   "adapter.pickNow": "Ahora haz clic en un lado de uno de los dos cuerpos …",
   "adapter.side": "Lado de {name}",
-  "adapter.sideHint": "Qué lado de este cuerpo conecta el adaptador. Automático elige el lado que mira hacia el otro cuerpo.",
+  "adapter.sideHint": "A qué lado de este cuerpo se conecta el adaptador. Automático elige el lado que mira hacia el otro cuerpo.",
   "adapter.side.auto": "Automático",
   "adapter.side.autoFound": "Automático ({side})",
   "adapter.side.top": "Arriba",

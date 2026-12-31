@@ -8888,7 +8888,7 @@ export const MESSAGES_SL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "holePattern.countPieces.many.two": "Na ploskev gresta {count} kosa.",
   "holePattern.countPieces.many.few": "Na ploskev gredo {count} kosi.",
   "holePattern.none": "Tu se ne prilega nobena luknja: ploskev je premajhna za to velikost in rob.",
-  "holePattern.perimeterSkipped": "Luknje, ki gredo gor: {placed}. Izpuščene: {count}, preblizu notranjega roba ali druge luknje.",
+  "holePattern.perimeterSkipped": "Luknje, ki se prilegajo: {placed}. Izpuščene: {count}, preblizu notranjega roba ali druge luknje.",
   "holePattern.roundWallClosed": "Okrogla stena, Ø {diameter}: v vsaki vrsti luknje naokrog ({columns}), {spacing} narazen.",
   "holePattern.roundWallRandom": "Okrogla stena, Ø {diameter}: luknje kažejo proti njeni osi.",
   "holePattern.roundWallPart": "Del okrogle stene, Ø {diameter}: luknje kažejo proti njeni osi.",
