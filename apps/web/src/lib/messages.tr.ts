@@ -9259,6 +9259,7 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "notice.openedServerProject": "{name} sunucu tasarımı açıldı - değişiklikler oraya otomatik kaydedilir.",
   "notice.openedStudentCopy": "{student} kullanıcısının {name} tasarımının kopyası açıldı - öğrencinin tasarımı olduğu gibi kalır.",
   "error.newerDesign": "Bu tasarım layerling {saved} ile kaydedildi, sizde {current} var. Bu sürümün henüz bilmediği bir şey içeriyor. En yeni sürümü almak için sayfayı yeniden yükleyin; yüklü uygulamanın veya kendi sunucunuzun güncellenmesi gerekebilir.",
+  "error.lylTooDeep": "Veriler çok fazla iç içe geçtiği için bu proje açılamıyor.",
   "error.lylNewer": "Dosya layerling'in daha yeni bir sürümüyle oluşturulmuş ve burada açılamıyor.",
   "error.lylForeign": "Bu bir layerling dosyası değil.",
   "error.lylDamaged": "Dosya hasarlı veya eksik.",

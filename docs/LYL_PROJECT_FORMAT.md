@@ -109,6 +109,8 @@ Native primitives are regenerated from definitions and do not receive mesh asset
 
 ## Opening safely
 
+The reader accepts up to 500 nested objects and arrays in `project.json` or a legacy JSON project. The root counts as level one. The check covers the entire document even when opening only the current state. Groups in the current format refer to other nodes by ID, so nesting groups does not add JSON levels.
+
 layerling inspects ZIP metadata before expansion and validates the entire project before changing local state. It rejects unsafe paths, encrypted or unsupported compression, excessive expansion, malformed shapes/sketches, duplicate IDs, missing assets, hash mismatches, invalid transforms, unknown shape or operation types, cyclic groups/features, and unsupported versions.
 
 Opening a valid project file creates a new local project. It does not overwrite the project that is currently open. The imported project is then saved through the existing dashboard, thumbnail, IndexedDB, history, and editor lifecycle.

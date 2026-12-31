@@ -9286,6 +9286,7 @@ export const MESSAGES_EN = {
   "notice.openedServerProject": "Opened server design {name} - changes are saved there automatically.",
   "notice.openedStudentCopy": "Opened a copy of {name} by {student} - the student's design stays as it is.",
   "error.newerDesign": "This design was saved with layerling {saved}, and you have {current}. It holds something this version does not know yet. Reload the page to get the newest version; the installed app or your own server may need an update.",
+  "error.lylTooDeep": "This project cannot be opened because its data is nested too deeply.",
   "error.lylNewer": "The file was made with a newer version of layerling and cannot be opened here.",
   "error.lylForeign": "This is not a layerling file.",
   "error.lylDamaged": "The file is damaged or incomplete.",

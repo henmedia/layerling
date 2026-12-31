@@ -10110,6 +10110,7 @@ export const MESSAGES_AR: Partial<Record<MessageKey | PluralMessageKey, string>>
   "notice.openedServerProject": "تم فتح تصميم الخادم {name} - التغييرات تُحفظ هناك تلقائيًا.",
   "notice.openedStudentCopy": "تم فتح نسخة من {name} للطالب {student} - يبقى تصميم الطالب كما هو.",
   "error.newerDesign": "حُفظ هذا التصميم بإصدار layerling {saved}، ولديك {current}. وفيه شيء لا يعرفه هذا الإصدار بعد. أعد تحميل الصفحة للحصول على أحدث إصدار؛ وقد يحتاج التطبيق المثبت أو خادمك الخاص إلى تحديث.",
+  "error.lylTooDeep": "لا يمكن فتح هذا المشروع لأن بياناته متداخلة على مستويات كثيرة جدًا.",
   "error.lylNewer": "أُنشئ الملف بإصدار أحدث من layerling ولا يمكن فتحه هنا.",
   "error.lylForeign": "هذا ليس ملف layerling.",
   "error.lylDamaged": "الملف تالف أو غير مكتمل.",

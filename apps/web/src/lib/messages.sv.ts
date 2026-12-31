@@ -9377,6 +9377,7 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "notice.openedServerProject": "Öppnade serverdesignen {name} – ändringar sparas där automatiskt.",
   "notice.openedStudentCopy": "Öppnade en kopia av {name} från {student} - elevens design förblir som den är.",
   "error.newerDesign": "Den här designen sparades med layerling {saved}, och du har {current}. Den innehåller något som den här versionen inte känner till ännu. Ladda om sidan för att få den nyaste versionen; den installerade appen eller din egen server kan behöva en uppdatering.",
+  "error.lylTooDeep": "Projektet kan inte öppnas eftersom dess data är nästlade i för många nivåer.",
   "error.lylNewer": "Filen har skapats med en nyare version av layerling och kan inte öppnas här.",
   "error.lylForeign": "Det här är ingen layerling-fil.",
   "error.lylDamaged": "Filen är skadad eller ofullständig.",

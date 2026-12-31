@@ -9259,6 +9259,7 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "notice.openedServerProject": "Reka bentuk pelayan {name} dibuka - perubahan disimpan secara automatik di situ.",
   "notice.openedStudentCopy": "Salinan {name} oleh {student} dibuka - reka bentuk pelajar kekal seperti asal.",
   "error.newerDesign": "Reka bentuk ini disimpan menggunakan layerling {saved}, manakala anda menggunakan {current}. Reka bentuk ini mengandungi sesuatu yang belum diketahui oleh versi ini. Muat semula halaman untuk mendapatkan versi terkini; aplikasi yang dipasang atau pelayan anda sendiri mungkin perlu dikemas kini.",
+  "error.lylTooDeep": "Projek ini tidak dapat dibuka kerana datanya mempunyai terlalu banyak aras bersarang.",
   "error.lylNewer": "Fail ini dibuat dengan versi layerling yang lebih baharu dan tidak boleh dibuka di sini.",
   "error.lylForeign": "Ini bukan fail layerling.",
   "error.lylDamaged": "Fail ini rosak atau tidak lengkap.",

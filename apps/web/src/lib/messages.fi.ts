@@ -9259,6 +9259,7 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "notice.openedServerProject": "Palvelinsuunnitelma {name} avattu – muutokset tallentuvat sinne automaattisesti.",
   "notice.openedStudentCopy": "Avattiin kopio mallista {name} ({student}) - oppilaan malli pysyy ennallaan.",
   "error.newerDesign": "Tämä suunnitelma on tallennettu layerling-versiolla {saved}, ja sinulla on {current}. Se sisältää jotain, mitä tämä versio ei vielä tunne. Lataa sivu uudelleen saadaksesi uusimman version; asennettu sovellus tai oma palvelimesi saattaa tarvita päivityksen.",
+  "error.lylTooDeep": "Projektia ei voi avata, koska sen tiedoissa on liikaa sisäkkäisiä tasoja.",
   "error.lylNewer": "Tiedosto on tehty uudemmalla layerling-versiolla, eikä sitä voi avata täällä.",
   "error.lylForeign": "Tämä ei ole layerling-tiedosto.",
   "error.lylDamaged": "Tiedosto on vioittunut tai puutteellinen.",
