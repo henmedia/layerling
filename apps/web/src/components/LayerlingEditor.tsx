@@ -22169,6 +22169,8 @@ export function LayerlingEditor({
   const rebuildGroupFromParts = useCallback(async (original: WorkplaneShape, parts: WorkplaneShape[], paintedInside?: readonly NewPartPaint[]): Promise<{ group: WorkplaneShape; mergeWarning: string } | { group: null; failure: string }> => {
     // Opened and closed with nothing changed, a rail or its carriage stays what it is, turned or a hole as it was.
     if ((original.linearRail || original.linearCarriage) && partsUntouched(original, parts)) return { group: original, mergeWarning: "" };
+    // Nor does a tapered, twisted or leaning one lose its form, which a turned group built again cannot take over.
+    if ((!original.groupOperation || original.groupOperation === "bundle") && !paintedInside?.length && shapeHasShapeDeform(original) && partsUntouched(original, parts)) return { group: original, mergeWarning: "" };
     const operation = original.groupOperation === "intersection" || original.groupOperation === "hull" || original.groupOperation === "blend" || original.groupOperation === "bundle" || original.groupOperation === "loft" ? original.groupOperation : "group";
     let result: { group: WorkplaneShape | null; failureNotice?: string; mergeWarning?: string };
     try {
@@ -22218,7 +22220,7 @@ export function LayerlingEditor({
       ...groupMarksOf(original),
       // A lid with its labels, an insert, a mold part, a rib keep their link, the finish its look (Antigravity round 29).
       ...groupLinksOf(original, parts.length),
-      ...groupDeformOf(original),
+      ...groupDeformOf(original, rebuilt),
       ...reopenedLooseBricks(original),
       finish: rebuiltGroupFinish(original, rebuilt, operation),
     }, Boolean(original.hole))));

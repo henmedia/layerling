@@ -1,5 +1,5 @@
 import { ungroupedParts } from "@/lib/ungroupAllLevels";
-import { canonicalizeShape } from "@/lib/workplaneShapes";
+import { canonicalizeShape, shapeDepth, shapeWidth } from "@/lib/workplaneShapes";
 import type { WorkplaneShape } from "@/types/layerling";
 
 /** A part as text, to tell whether it was changed: without what opening a group gives it, a tiny rounding apart. */
@@ -90,28 +90,30 @@ type GroupDeformKey =
   | "extrudeTwist" | "extrudeTopOffsetX" | "extrudeTopOffsetZ"
   | "slopeEnd" | "slopeSide" | "slopeCurve" | "slopeFrom" | "sideDrop" | "sideCurve" | "narrowEnd" | "narrowSide" | "narrowCurve" | "narrowStart" | "narrowBoth";
 
-/** Shape deformation settings carried over when an opened group or bundle is rebuilt on Done. */
-export function groupDeformOf(original: WorkplaneShape): Pick<WorkplaneShape, GroupDeformKey> {
-  return {
-    ...(original.taperTopScale !== undefined ? { taperTopScale: original.taperTopScale } : {}),
-    ...(original.taperBottomScale !== undefined ? { taperBottomScale: original.taperBottomScale } : {}),
-    ...(original.taperTopWidth !== undefined ? { taperTopWidth: original.taperTopWidth } : {}),
-    ...(original.taperTopDepth !== undefined ? { taperTopDepth: original.taperTopDepth } : {}),
-    ...(original.taperBottomWidth !== undefined ? { taperBottomWidth: original.taperBottomWidth } : {}),
-    ...(original.taperBottomDepth !== undefined ? { taperBottomDepth: original.taperBottomDepth } : {}),
-    ...(original.extrudeTwist !== undefined ? { extrudeTwist: original.extrudeTwist } : {}),
-    ...(original.extrudeTopOffsetX !== undefined ? { extrudeTopOffsetX: original.extrudeTopOffsetX } : {}),
-    ...(original.extrudeTopOffsetZ !== undefined ? { extrudeTopOffsetZ: original.extrudeTopOffsetZ } : {}),
-    ...(original.slopeEnd !== undefined ? { slopeEnd: original.slopeEnd } : {}),
-    ...(original.slopeSide !== undefined ? { slopeSide: original.slopeSide } : {}),
-    ...(original.slopeCurve !== undefined ? { slopeCurve: original.slopeCurve } : {}),
-    ...(original.slopeFrom !== undefined ? { slopeFrom: original.slopeFrom } : {}),
-    ...(original.sideDrop !== undefined ? { sideDrop: original.sideDrop } : {}),
-    ...(original.sideCurve !== undefined ? { sideCurve: original.sideCurve } : {}),
-    ...(original.narrowEnd !== undefined ? { narrowEnd: original.narrowEnd } : {}),
-    ...(original.narrowSide !== undefined ? { narrowSide: original.narrowSide } : {}),
-    ...(original.narrowCurve !== undefined ? { narrowCurve: original.narrowCurve } : {}),
-    ...(original.narrowStart !== undefined ? { narrowStart: original.narrowStart } : {}),
-    ...(original.narrowBoth !== undefined ? { narrowBoth: original.narrowBoth } : {}),
-  };
+const DEFORM_KEYS: readonly GroupDeformKey[] = [
+  "taperTopScale", "taperBottomScale", "taperTopWidth", "taperTopDepth", "taperBottomWidth", "taperBottomDepth",
+  "extrudeTwist", "extrudeTopOffsetX", "extrudeTopOffsetZ",
+  "slopeEnd", "slopeSide", "slopeCurve", "slopeFrom", "sideDrop", "sideCurve", "narrowEnd", "narrowSide", "narrowCurve", "narrowStart", "narrowBoth",
+];
+
+/**
+ * The taper, twist, lean, slope and narrowing of a group, for the group built again from its parts. The rebuilt group
+ * stands along the plate's axes, whatever turn the parts had together: a turned or mirrored group's would point the
+ * wrong way there, so only an upright one takes them over. Sizes in mm grow with a group its parts made larger; left as
+ * they were, an end set to the old full width would narrow a group that was straight.
+ */
+export function groupDeformOf(original: WorkplaneShape, rebuilt: WorkplaneShape): Pick<WorkplaneShape, GroupDeformKey> {
+  if (original.rotation || original.rotationX || original.rotationZ || original.mirrorX || original.mirrorY || original.mirrorZ) return {};
+  const kept = Object.fromEntries(DEFORM_KEYS.filter((key) => original[key] !== undefined).map((key) => [key, original[key]])) as Pick<WorkplaneShape, GroupDeformKey>;
+  const ratio = (now: number, was: number) => (was > 1e-6 && Math.abs(now / was - 1) > 1e-6 ? now / was : 1);
+  const wide = ratio(shapeWidth(rebuilt), shapeWidth(original));
+  const deep = ratio(shapeDepth(rebuilt), shapeDepth(original));
+  const high = ratio(rebuilt.height, original.height);
+  if (kept.taperTopWidth !== undefined) kept.taperTopWidth *= wide;
+  if (kept.taperBottomWidth !== undefined) kept.taperBottomWidth *= wide;
+  if (kept.taperTopDepth !== undefined) kept.taperTopDepth *= deep;
+  if (kept.taperBottomDepth !== undefined) kept.taperBottomDepth *= deep;
+  if (kept.slopeEnd !== undefined) kept.slopeEnd *= high;
+  if (kept.narrowEnd !== undefined) kept.narrowEnd *= kept.narrowSide === "left" || kept.narrowSide === "right" ? deep : wide;
+  return kept;
 }

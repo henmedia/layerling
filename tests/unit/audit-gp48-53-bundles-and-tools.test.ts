@@ -155,8 +155,6 @@ describe("audit gp48-53: hole bundle ungroup, nested split/stretch, and group de
   });
 
   it("carries shape deformation fields when rebuilding an opened group or bundle", () => {
-    const groupDeformOf = (groupMarks as unknown as { groupDeformOf?: (shape: WorkplaneShape) => Partial<WorkplaneShape> }).groupDeformOf;
-    expect(typeof groupDeformOf).toBe("function");
     const deformed = makeBundle([
       makeAsset("box", 0, 0, { width: 20, depth: 20, height: 20 }),
       makeAsset("cylinder", 15, 0, { width: 10, depth: 10, height: 20 }),
@@ -166,7 +164,7 @@ describe("audit gp48-53: hole bundle ungroup, nested split/stretch, and group de
       extrudeTopOffsetX: 6,
       slopeEnd: 0.5,
     });
-    const carried = groupDeformOf!(deformed);
+    const carried = groupMarks.groupDeformOf(deformed, deformed);
     expect(carried.taperTopScale).toBe(0.65);
     expect(carried.extrudeTwist).toBe(30);
     expect(carried.extrudeTopOffsetX).toBe(6);
@@ -176,6 +174,22 @@ describe("audit gp48-53: hole bundle ungroup, nested split/stretch, and group de
     const start = editorSource.indexOf("const rebuildGroupFromParts = useCallback");
     const end = editorSource.indexOf("\n  }, []);", start);
     const body = editorSource.slice(start, end);
-    expect(body).toContain("...groupDeformOf(original)");
+    expect(body).toContain("...groupDeformOf(original, rebuilt)");
+  });
+
+  it("leaves the form of a turned or mirrored group alone, and grows its sizes with the group", () => {
+    const bundle = (extra: Partial<WorkplaneShape>) => makeBundle([
+      makeAsset("box", 0, 0, { width: 20, depth: 20, height: 30 }),
+      makeAsset("box", 20, 0, { width: 20, depth: 20, height: 30 }),
+    ], "deformed", extra);
+    for (const pose of [{ rotationX: 90 }, { rotation: 90 }, { rotationZ: 30 }, { mirrorX: true }]) {
+      const turned = bundle({ taperTopScale: 0.4, ...pose });
+      expect(groupMarks.groupDeformOf(turned, turned)).toEqual({});
+      // Opened and closed with nothing changed, the group itself comes back.
+      expect(groupMarks.partsUntouched(turned, restoreGroupedChildren(turned))).toBe(true);
+    }
+    const upright = bundle({ taperTopWidth: 40, taperBottomWidth: 20, slopeEnd: 15, narrowEnd: 10 });
+    const wider = canonicalizeShape({ ...upright, width: 60, height: 60 });
+    expect(groupMarks.groupDeformOf(upright, wider)).toMatchObject({ taperTopWidth: 60, taperBottomWidth: 30, slopeEnd: 30, narrowEnd: 15 });
   });
 });
