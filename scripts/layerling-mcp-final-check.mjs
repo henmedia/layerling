@@ -60,16 +60,15 @@ const LAYER_LINES = {
 const heightOf = (finding) => (finding.heightsMm ? ` at a height of ${mm(finding.heightsMm[0])} mm` : "");
 
 /** Whether the print check already said what this finding of the layer check says, about the same object. */
-function alreadySaid(finding, print, objects) {
+function alreadySaid(finding, print) {
   const same = (list) => list.some((entry) => !finding.ids?.length || (entry.ids ?? [entry.id]).some((id) => finding.ids.includes(id)));
   switch (finding.kind) {
     case "openMesh": return same(print.openMeshes);
     case "floatsAbove": return same(print.floating);
     case "adhesion": return same(print.smallContact);
     case "thinWall": return same(print.thinWalls.places ?? []);
-    // The print check names only the object with the steepest one: any other's, or one of two with that name, is told apart.
-    case "overhang": return print.overhangs.areaMm2 > 0 && finding.name === print.overhangs.steepestOn
-      && objects.filter(({ name }) => name === finding.name).length < 2;
+    // The print check names only the object with the steepest one: any other's is told apart.
+    case "overhang": return print.overhangs.areaMm2 > 0 && finding.ids?.length === 1 && finding.ids[0] === print.overhangs.steepestId;
     default: return false;
   }
 }
@@ -129,7 +128,7 @@ export function finalCheckAnswer({ objects, chosen, expected, answers: { print, 
 
   if (layers) {
     for (const finding of layers.findings) {
-      if (print && alreadySaid(finding, print, bodies)) continue;
+      if (print && alreadySaid(finding, print)) continue;
       const line = LAYER_LINES[finding.kind];
       const text = `${finding.name || "The design"} ${line ? line(finding) : `${finding.kind}: ${finding.text}`}`;
       // Whether an overhang gets supports is the user's choice, how steep it may be.

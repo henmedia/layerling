@@ -10,7 +10,7 @@ const object = (id: string, more: Params = {}) => ({ id, name: `Name ${id}`, kin
 const part = (id: string) => ({ key: id, id, name: `Name ${id}`, part: null, triangles: 12 });
 const print = (more: Params = {}) => ({
   nozzleMm: 0.4, minimumWallMm: 0.8, thinWalls: { measured: true, places: [] }, floating: [], smallContact: [],
-  overhangs: { angle: 45, areaMm2: 0, steepestDegrees: null, steepestOn: null }, openMeshes: [], unchecked: [], joined: true, ...more,
+  overhangs: { angle: 45, areaMm2: 0, steepestDegrees: null, steepestOn: null, steepestId: null }, openMeshes: [], unchecked: [], joined: true, ...more,
 });
 const clearance = (ids: string[], more: Params = {}) => ({ threshold: 0.3, parts: ids.map(part), overlaps: [], touching: [], near: [], clearCount: 0, unchecked: [], ...more });
 const layers = (findings: Params[] = []) => ({ layerHeight: 0.2, coarsened: false, layers: 200, findings, unchecked: [] });
@@ -68,7 +68,7 @@ describe("the final check over MCP (Discussion #3126)", () => {
 
   it("puts what goes wrong under problems and what the user decides under toAsk", async () => {
     const { answer } = await check([object("a"), object("b")], {
-      check_print: print({ floating: [{ ids: ["b"], name: "Name b", aboveMm: 0.5 }], overhangs: { angle: 45, areaMm2: 360, steepestDegrees: 90, steepestOn: "Name b" } }),
+      check_print: print({ floating: [{ ids: ["b"], name: "Name b", aboveMm: 0.5 }], overhangs: { angle: 45, areaMm2: 360, steepestDegrees: 90, steepestOn: "Name b", steepestId: "b" } }),
       check_clearance: clearance(["a", "b"], { overlaps: [{ a: "a", b: "b", volumeMm3: 12.5 }], near: [{ a: "a", b: "b", gapMm: 0.1, tooTight: true }, { a: "a", b: "b", gapMm: 2, tooTight: false }] }),
       check_layers: layers([
         { kind: "inBed", level: "problem", value: 2, areaMm2: 5, ids: ["a"], name: "Name a" },
@@ -90,12 +90,11 @@ describe("the final check over MCP (Discussion #3126)", () => {
   });
 
   it("names every object with an overhang, also beside the steepest one of the print check", async () => {
-    const found = (id: string, name = `Name ${id}`) => ({ kind: "overhang", level: "problem", value: 65, areaMm2: 5, ids: [id], name });
-    const overhangs = { angle: 45, areaMm2: 90, steepestDegrees: 70, steepestOn: "Name a" };
+    // Both checks name an object as the interface shows it, so two can have one name.
+    const found = (id: string) => ({ kind: "overhang", level: "problem", value: 65, areaMm2: 5, ids: [id], name: "Shown name" });
+    const overhangs = { angle: 45, areaMm2: 90, steepestDegrees: 70, steepestOn: "Shown name", steepestId: "a" };
     const { answer } = await check([object("a"), object("b")], { ...clean(["a", "b"]), check_print: print({ overhangs }), check_layers: layers([found("a"), found("b")]) });
     expect(answer.toAsk.map(({ kind, ids }) => [kind, ids])).toEqual([["overhang", []], ["overhang", ["b"]]]);
-    const twins = await check([object("a"), object("b", { name: "Name a" })], { ...clean(["a", "b"]), check_print: print({ overhangs }), check_layers: layers([found("a"), found("b", "Name a")]) });
-    expect(twins.answer.toAsk.map(({ ids }) => ids)).toEqual([[], ["a"], ["b"]]);
   });
 
   it("says a clearance was checked only where parts were compared, and never that a pair it could not measure lies apart", async () => {

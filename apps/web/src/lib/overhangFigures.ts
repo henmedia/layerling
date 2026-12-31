@@ -500,7 +500,7 @@ export function plateEdgeOverhang(before: WorkplaneShape, after: WorkplaneShape,
 export type OverhangFigures = {
   angle: number;
   areaMm2: number;
-  steepest: { degrees: number; name: string } | null;
+  steepest: { degrees: number; id: string; name: string } | null;
 };
 
 /** Faces that lie in another visible body or rest on one are left out: they never print as a surface (#2139). */
@@ -512,7 +512,7 @@ export function overhangFigures(shapes: readonly WorkplaneShape[], angle: number
     const body = bodyOverhang(shape, angle, Infinity, cover, true);
     areaMm2 += body.areaMm2;
     if (body.steepestDegrees !== null && (!steepest || body.steepestDegrees > steepest.degrees)) {
-      steepest = { degrees: body.steepestDegrees, name: displayShapeName(shape) };
+      steepest = { degrees: body.steepestDegrees, id: shape.id, name: displayShapeName(shape) };
     }
   }
   return { angle, areaMm2, steepest };
