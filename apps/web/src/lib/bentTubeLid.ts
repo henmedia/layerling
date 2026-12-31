@@ -79,6 +79,8 @@ export function uChannelLidFields(channel: WorkplaneShape, play: number): BentTu
     // The dovetail ends sit in the channel's floor: the lid passes over the joint as over the rest.
     channelDovetail: undefined,
     channelDovetailGap: undefined,
+    // Round the branch the lid goes along, with plain ends as its others.
+    channelBranch: fields.channelBranch ? "plain" : undefined,
     bentTubeSegments: [{ ...first, roll: roll > 180 ? roll - 360 : roll }, ...rest],
     bentTubeLid: { of: channel.id, play },
   };

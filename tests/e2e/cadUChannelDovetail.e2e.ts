@@ -93,3 +93,62 @@ describe("the U channel's dovetail ends as an exact CAD body (Discussion #3236)"
     expect(cad.getVolume(back)).toBeCloseTo(cad.getVolume(tail), 3);
   }, 120_000);
 });
+
+describe("a U channel with a side branch, a T piece, as an exact CAD body", () => {
+  const solidOf = (fields: BentTubeShapeFields) => {
+    const shape = channel({ bentTubeSegments: straight(60), bentTubeQuality: 96, ...fields });
+    const part = cadModifierProfileForShape(shape);
+    expect(part).not.toBeNull();
+    return { shape, solid: profileExtrusionSolid(cad, part!) };
+  };
+
+  it("is one valid solid with true round corners, as large as the display draws it, for every opening and as a lid", () => {
+    const cases: Array<[string, BentTubeShapeFields]> = [
+      ["plain", { channelBranch: "plain" }],
+      ["a tail on the branch, both ends joined", { channelBranch: "tail", channelDovetail: "both" }],
+      ["a socket on the branch alone", { channelBranch: "socket", channelDovetailGap: 0.3 }],
+      ["the least length", { channelBranch: "tail", channelDovetail: "both", channelBranchLength: 0, bentTubeSegments: straight(40) }],
+      ["long arms in two pieces", { channelBranch: "socket", channelDovetail: "end", channelBranchLength: 120, bentTubeSegments: [...straight(80), ...straight(70)] }],
+      ["the narrowest and lowest", { channelBranch: "tail", channelDovetail: "both", bentTubeSize: 4, bentTubeProfileWidth: 14.4 }],
+      ["a thick one", { channelBranch: "socket", channelDovetail: "both", bentTubeWall: 6, bentTubeSize: 30, bentTubeProfileWidth: 60, bentTubeSegments: straight(120), channelBranchLength: 70 }],
+      ["its lid", { channelBranch: "plain", bentTubeLid: { of: "channel", play: 0.2 } }],
+      ["the lid of a thick one", { channelBranch: "plain", bentTubeWall: 6, bentTubeSize: 30, bentTubeProfileWidth: 60, bentTubeSegments: straight(120), channelBranchLength: 70, bentTubeLid: { of: "channel", play: 0.5 } }],
+    ];
+    for (const [label, fields] of cases) {
+      const lid = fields.bentTubeLid;
+      const own = { ...normalizedBentTubeFields({ bentTubeProfile: "uChannel", bentTubeSegments: straight(60), bentTubeQuality: 96, ...fields }), ...(lid ? { bentTubeLid: lid } : {}) };
+      const shape = { ...makeShapeFromAsset(BENT_TUBE_ASSET), ...own, ...bentTubeNaturalDimensions(own), x: 0, z: 0, elevation: 0 } as WorkplaneShape;
+      const solid = profileExtrusionSolid(cad, cadModifierProfileForShape(shape)!);
+      expect(cad.isValid(solid), label).toBe(true);
+      expect(cad.getSubShapes(solid, "solid").length, label).toBe(1);
+      const drawn = meshVolume(createBentTubeGeometry(shape));
+      const exact = cad.getVolume(solid);
+      expect(Math.abs(exact / drawn - 1), `${label}: ${exact} against ${drawn}`).toBeLessThan(5e-4);
+      const kinds = new Set(cad.getSubShapes(solid, "face").map((face) => cad.surfaceType(face)));
+      expect([...kinds].sort(), label).toEqual(["cone", "cylinder", "plane"]);
+      const box = cad.getBoundingBox(solid);
+      const sizes = [box.xmax - box.xmin, box.ymax - box.ymin, box.zmax - box.zmin].sort((a, b) => a - b);
+      [shape.width, shape.depth, shape.height].sort((a, b) => a - b).forEach((size, axis) => expect(sizes[axis], label).toBeCloseTo(size, 2));
+      const back = cad.importStep(cad.exportStep(solid));
+      expect(cad.isValid(back), label).toBe(true);
+      expect(cad.getVolume(back), label).toBeCloseTo(exact, 2);
+    }
+  }, 240_000);
+
+  it("clicks onto a straight channel at both ends", () => {
+    const tee = solidOf({ channelBranch: "tail", channelDovetail: "both" }).solid;
+    const at = cad.getBoundingBox(tee);
+    for (const [channelDovetail, end] of [["end", "start"], ["start", "end"]] as const) {
+      const piece = solidOf({ channelDovetail }).solid;
+      const box = cad.getBoundingBox(piece);
+      const x = end === "start" ? at.xmin + 10 - box.xmax : at.xmax - 10 - box.xmin;
+      // The closed side of the T, the one away from the branch, runs on from the channel's: one of the two sides lines up.
+      const options = [at.zmax - box.zmax, at.zmin - box.zmin].map((z) => cad.translate(piece, x, 0, z));
+      const shared = options.map((moved) => cad.getVolume(cad.intersect(tee, moved)));
+      const fitting = shared.findIndex((volume) => Math.abs(volume) < 1e-3);
+      expect(fitting, `${end}: ${shared}`).toBeGreaterThanOrEqual(0);
+      const pulled = cad.translate(options[fitting], end === "start" ? -0.8 : 0.8, 0, 0);
+      expect(cad.getVolume(cad.intersect(tee, pulled)), end).toBeGreaterThan(0.05);
+    }
+  }, 120_000);
+});

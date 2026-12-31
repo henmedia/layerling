@@ -111,6 +111,10 @@
   "about": "Un tubo formado por tramos rectos con codos entre ellos.",
   "example": "Un gancho o una guía de cables."
  },
+ "channelTee": {
+  "about": "Una derivación en T para un canal de cables o LED, hecha con el canal en U del tubo curvado.",
+  "example": "Un cruce donde una tira LED se desvía a lo largo de un estante."
+ },
  "pipeFitting": {
   "about": "Codo, manguito, T o Y, con extremos hembra o macho.",
   "example": "Unir dos mangueras de aspiración de polvo."

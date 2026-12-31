@@ -111,6 +111,10 @@
   "about": "Putki, joka koostuu suorista pätkistä ja niiden välisistä taivutuksista.",
   "example": "Koukku tai kaapeliohjain."
  },
+ "channelTee": {
+  "about": "T-muotoinen haara kaapeli- tai LED-kourulle, tehty taivutetun putken U-kourusta.",
+  "example": "Haarautuma, jossa LED-nauha kääntyy hyllyn suuntaan."
+ },
  "pipeFitting": {
   "about": "Kulmaliitin, jatkomuhvi, T-haara tai viistohaara, päissä muhvit tai istukat.",
   "example": "Kahden purunpoistoletkun liittäminen."

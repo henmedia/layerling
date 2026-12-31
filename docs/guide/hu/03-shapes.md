@@ -101,6 +101,7 @@ Minden alakzat minden beállítása, tartománya és hatása megtalálható az [
 | {{ui:shape.loft}} | Sima átmenet két különböző körvonal között, például négyzetből körbe csőátalakítókhoz. Állítsd be {{ui:prop.loftWall}} értékét üreges csatornához és {{ui:prop.loftSmooth}} opciót S-görbéhez. |
 | {{ui:shape.tube}} | Egyenes üreges cső vagy hüvely kör, négyzet, hatszög vagy nyolcszög profillal. Add meg {{ui:prop.outerDiameter}}, {{ui:prop.innerDiameter}} és {{ui:prop.bentTubeWall}} közül bármelyik kettőt, és a harmadik adódik belőlük. |
 | {{ui:shape.bentTube}} | Legfeljebb tizenkét egyenes szakaszból és ívből álló cső vagy U-csatorna légcsatornákhoz és kábelvezetéshez. Az U-csatorna kaphat {{ui:prop.uChannelLid}} fedést is. |
+| {{ui:shape.channelTee}} | U-csatorna oldalsó elágazással és fecskefarkas végekkel, amelyek más csatornákhoz pattannak. Egyenes U-csatornán a {{ui:prop.channelBranch}} ugyanezt adja. |
 | {{ui:shape.pipeFitting}} | Könyök (15°–180°), összekötő, T-idom vagy Y-idom (30°–60°) elszíváshoz és tömlőadapterekhez, tetszőleges méretű tokos ({{ui:pipeFitting.connection.socket}}) és csonkos ({{ui:pipeFitting.connection.spigot}}) végekkel. |
 | {{ui:shape.vase}} | Egyedi körvonalú, bordázott, csavart és felületi mintás edény vázákhoz és kosarakhoz. Kapcsold be {{ui:prop.vaseVaseMode}} opciót egyfalas spirálnyomtatáshoz. |
 | {{ui:vase.purposePot}} | Virágcserép {{ui:prop.vaseDrainHoles}} vízelvezető lyukakkal az alján, és választhatóan hozzá illő {{ui:prop.vaseSaucer}} alátéttel, belső cseréppel vagy fali tartóval. |

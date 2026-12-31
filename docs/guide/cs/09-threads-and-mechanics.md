@@ -156,6 +156,8 @@ Profil {{ui:bentTube.profileUChannel}} je otevřený kanál pro LED pásek, LED 
 
 {{ui:prop.channelDovetail}}: Zacvakne kanály konci do sebe: začátek dostane lůžko ve dně, konec rybinu, která shora zapadne do lůžka dalšího kanálu. Vnějšek zůstane hladký a obojí se tiskne naležato bez podpěr. Lůžko potřebuje na začátku 18,5 mm rovného kanálu, rybina na konci 9 mm. {{ui:prop.channelDovetailGap}}: Vůle na každé straně rybiny: menší drží těsněji, větší volněji. Mění se jen lůžko, takže pasuje každá rybina.
 
+{{ui:prop.channelBranch}}: Ze středu kanálu vychází v pravém úhlu druhý, jako T kus. Odbočka končí hladce, lůžkem nebo rybinou a víko ji sleduje. Na druhou stranu ji dostanete zrcadlením. {{ui:prop.channelBranchLength}}: Od středu kanálu k otvoru odbočky.
+
 U kulaté trubky s kulatým otvorem rozšíří {{ui:prop.bellEnd}} začátek, konec nebo oba konce na zásuvné hrdlo pro další trubku stejného vnějšího průměru, s {{ui:prop.bellDepth}}, {{ui:prop.bellClearance}} (podle změřené vůle tiskárny) a vnitřním 45° dorazovým kuželem. Hrdlo leží v rovném koncovém úseku a při zapnutém {{ui:prop.tubeBoreHole}} vyřezává i svůj širší otvor. Tisk hrdlem dolů nepotřebuje podpěry díky 45° kuželu (tiskne se i hrdlem nahoru); nejprve vytiskněte krátký zkušební kus — tištěné zásuvné spoje nejsou zaručeně vzduchotěsné.
 
 ## Potrubní tvarovky

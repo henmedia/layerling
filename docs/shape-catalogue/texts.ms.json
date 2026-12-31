@@ -111,6 +111,10 @@
   "about": "Paip yang terdiri daripada bahagian lurus dengan bengkokan di antaranya.",
   "example": "Cangkuk atau pemandu kabel."
  },
+ "channelTee": {
+  "about": "Cabang berbentuk T untuk saluran kabel atau LED, dibuat dengan saluran U tiub bengkok.",
+  "example": "Simpang tempat jalur LED membelok di sepanjang rak."
+ },
  "pipeFitting": {
   "about": "Siku, gandingan, tee atau wye, dengan soket atau muncung pada hujungnya.",
   "example": "Menyambung dua hos pengumpul habuk."

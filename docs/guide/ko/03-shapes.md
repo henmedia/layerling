@@ -101,6 +101,7 @@ layerling의 모든 파트는 도형에서 시작합니다. 도형을 조합하�
 | {{ui:shape.loft}} | 호스 어댑터처럼 사각형에서 원형 등 서로 다른 두 단면을 부드럽게 이어 주는 형태입니다. {{ui:prop.loftWall}} 값으로 속이 빈 덕트를 만들고 {{ui:prop.loftSmooth}} 옵션으로 S자 곡선을 줍니다. |
 | {{ui:shape.tube}} | 원형, 사각, 육각, 팔각 단면을 가진 곧은 속 빈 파이프나 슬리브입니다. {{ui:prop.outerDiameter}}, {{ui:prop.innerDiameter}}, {{ui:prop.bentTubeWall}} 중 두 가지를 입력하면 나머지 하나가 자동으로 정해집니다. |
 | {{ui:shape.bentTube}} | 배관이나 케이블 통로용으로 직선 구간과 굽힘 구간을 최대 12개까지 이어 만든 파이프 또는 U자 채널입니다. U자 채널에는 {{ui:prop.uChannelLid}} 덮개도 추가할 수 있습니다. |
+| {{ui:shape.channelTee}} | 옆 가지와 다른 채널에 끼워지는 도브테일 끝이 있는 U 채널입니다. 곧은 U 채널에서 {{ui:prop.channelBranch}}을(를) 켜도 같은 조각이 됩니다. |
 | {{ui:shape.pipeFitting}} | 배기·집진·호스 어댑터용 엘보(15°~180°), 커플러, 티, 와이(30°~60°). 각 끝을 소켓({{ui:pipeFitting.connection.socket}})이나 스피곳({{ui:pipeFitting.connection.spigot}})으로 원하는 크기로 조합할 수 있습니다. |
 | {{ui:shape.vase}} | 꽃병이나 바구니용으로 윤곽, 리브, 비틀림, 표면 무늬를 자유롭게 넣을 수 있는 용기입니다. {{ui:prop.vaseVaseMode}} 옵션을 켜면 한 겹 나선형(꽃병 모드)으로 출력됩니다. |
 | {{ui:vase.purposePot}} | 바닥에 {{ui:prop.vaseDrainHoles}} 물구멍이 있는 화분으로, 필요하면 딱 맞는 {{ui:prop.vaseSaucer}}, 속화분, 벽걸이 거치대도 함께 만듭니다. |

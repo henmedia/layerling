@@ -156,6 +156,8 @@ Profil {{ui:bentTube.profileUChannel}} je odprt kanal za LED trak, LED cev ali k
 
 {{ui:prop.channelDovetail}}: Zaskoči kanale na koncih skupaj: začetek dobi ležišče v dnu, konec pa rep, ki od zgoraj sede v ležišče naslednjega kanala. Zunanjost ostane gladka, oba pa se tiskata ležeče brez podpor. Ležišče potrebuje 18,5 mm ravnega kanala na začetku, rep pa 9 mm na koncu. {{ui:prop.channelDovetailGap}}: Zračnost na vsaki strani repa: manj drži tesneje, več ohlapneje. Spremeni se le ležišče, zato ustreza vsak rep.
 
+{{ui:prop.channelBranch}}: Iz sredine kanala pod pravim kotom izhaja drugi, kot T-kos. Odcep se konča gladko, z ležiščem ali z repom, pokrov pa mu sledi. Za drugo stran obliko prezrcali. {{ui:prop.channelBranchLength}}: Od sredine kanala do odprtine odcepa.
+
 Pri okrogli cevi z okroglo odprtino {{ui:prop.bellEnd}} razširi začetek, konec ali oba v natično objemko za drugo cev enakega zunanjega premera, z {{ui:prop.bellDepth}}, {{ui:prop.bellClearance}} (iz izmerjene zračnosti tiskalnika) in notranjim 45° stožcem. Objemka leži v ravnem končnem delu, pri vključenem {{ui:prop.tubeBoreHole}} pa izreže tudi svojo širšo odprtino. Z objemko navzdol podpore niso potrebne zaradi 45° stožca (tudi zgoraj se tiska); najprej natisni kratek vzorec — zrakotesnost ni zagotovljena.
 
 ## Cevni fitingi

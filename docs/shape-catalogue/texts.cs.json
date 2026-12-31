@@ -111,6 +111,10 @@
   "about": "Trubka z rovných úseků s oblouky mezi nimi.",
   "example": "Háček nebo vedení kabelu."
  },
+ "channelTee": {
+  "about": "Odbočka ve tvaru T pro kabelový nebo LED kanál, z U profilu ohnuté trubky.",
+  "example": "Rozbočení, kde LED pásek odbočuje podél police."
+ },
  "pipeFitting": {
   "about": "Koleno, spojka, T-kus nebo Y-odbočka s hrdly nebo nátrubky na koncích.",
   "example": "Spojení dvou hadic odsávání prachu."

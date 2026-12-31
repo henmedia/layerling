@@ -101,6 +101,7 @@ Alle former med hver indstilling, dens område og virkning findes også i [formk
 | {{ui:shape.loft}} | En jævn overgang mellem to forskellige omrids, som firkantet til rund til slangeadaptere. Indstil {{ui:prop.loftWall}} for en hul kanal og {{ui:prop.loftSmooth}} for en S-kurve. |
 | {{ui:shape.tube}} | Et lige hult rør eller en bøsning med rund, firkantet, sekskantet eller ottekantet profil. Indtast to af {{ui:prop.outerDiameter}}, {{ui:prop.innerDiameter}} og {{ui:prop.bentTubeWall}}, så følger den tredje. |
 | {{ui:shape.bentTube}} | Et rør eller en U-kanal bygget af op til tolv lige stykker og bøjninger til føringer og kabler. En U-kanal kan også få et {{ui:prop.uChannelLid}}. |
+| {{ui:shape.channelTee}} | En U-kanal med afgrening og svalehaleender, der klikker på andre kanaler. {{ui:prop.channelBranch}} på en lige U-kanal giver det samme stykke. |
 | {{ui:shape.pipeFitting}} | Bøjning (15° til 180°), samlemuffe, T-stykke eller Y-stykke (30° til 60°) til udsugning og slangeadaptere med valgfri muffe ({{ui:pipeFitting.connection.socket}}) eller studs ({{ui:pipeFitting.connection.spigot}}) i hver ende. |
 | {{ui:shape.vase}} | En beholder med eget omrids, ribber, vrid og overflademønstre til vaser og kurve. Slå {{ui:prop.vaseVaseMode}} til for print i én ubrudt spiralvæg. |
 | {{ui:vase.purposePot}} | En urtepotte med {{ui:prop.vaseDrainHoles}} i bunden og valgfri matchende {{ui:prop.vaseSaucer}}, inderpotte eller vægbeslag. |

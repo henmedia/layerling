@@ -156,6 +156,8 @@ Profil {{ui:bentTube.profileUChannel}} to otwarte korytko na taśmę LED, wąż 
 
 {{ui:prop.channelDovetail}}: Zatrzaskuje korytka końcami: początek dostaje gniazdo w dnie, a koniec ogon, który wchodzi z góry w gniazdo następnego korytka. Z zewnątrz zostaje gładko, a obie części drukują się na leżąco bez podpór. Gniazdo potrzebuje 18,5 mm prostego korytka na początku, a ogon 9 mm na końcu. {{ui:prop.channelDovetailGap}}: Luz z każdej strony ogona: mniejszy trzyma ciaśniej, większy luźniej. Zmienia się tylko gniazdo, więc pasuje każdy ogon.
 
+{{ui:prop.channelBranch}}: Ze środka korytka wychodzi pod kątem prostym drugie, jako trójnik. Odgałęzienie kończy się gładko, gniazdem albo ogonem, a pokrywka podąża za nim. Na drugą stronę przenosi je odbicie lustrzane. {{ui:prop.channelBranchLength}}: Od środka korytka do otworu odgałęzienia.
+
 Dla okrągłej rury z okrągłym otworem {{ui:prop.bellEnd}} poszerza początek, koniec lub oba końce w kielich wsuwany dla innej rury o tej samej średnicy zewnętrznej, z {{ui:prop.bellDepth}}, {{ui:prop.bellClearance}} (ze zmierzonego luzu drukarki) i wewnętrznym stożkiem oporowym 45°. Kielich mieści się w prostym odcinku końcowym, a przy {{ui:prop.tubeBoreHole}} jego szerszy otwór także wycina kształt podczas grupowania. Kielich skierowany w dół nie wymaga podpór dzięki kątowi 45° (u góry też się drukuje); wydrukuj najpierw krótki element próbny — drukowane połączenia nie gwarantują szczelności.
 
 ## Złączki rurowe

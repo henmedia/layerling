@@ -736,6 +736,8 @@ export function tapeShapeTopologyText(shape: WorkplaneShape): string {
     bellClearance: shape.bellClearance,
     channelDovetail: shape.channelDovetail,
     channelDovetailGap: shape.channelDovetailGap,
+    channelBranch: shape.channelBranch,
+    channelBranchLength: shape.channelBranchLength,
     bellCut: shape.bellCut,
     keyholeShank: shape.keyholeShank,
     keyholeLip: shape.keyholeLip,
@@ -1789,6 +1791,8 @@ export function shapeGeometrySignature(shape: WorkplaneShape): string {
     bellClearance: shape.bellClearance,
     channelDovetail: shape.channelDovetail,
     channelDovetailGap: shape.channelDovetailGap,
+    channelBranch: shape.channelBranch,
+    channelBranchLength: shape.channelBranchLength,
     bellCut: shape.bellCut,
     keyholeShank: shape.keyholeShank,
     keyholeLip: shape.keyholeLip,
@@ -4196,6 +4200,8 @@ export function syncBentTubeSegment(state: ThreeState | null, shape: WorkplaneSh
     bellClearance: shape.bellClearance,
     channelDovetail: shape.channelDovetail,
     channelDovetailGap: shape.channelDovetailGap,
+    channelBranch: shape.channelBranch,
+    channelBranchLength: shape.channelBranchLength,
     bellCut: shape.bellCut,
   }, segment.index);
   if (!geometry) return;
@@ -5533,6 +5539,8 @@ export function createShapeObject(
         bellClearance: shape.bellClearance,
         channelDovetail: shape.channelDovetail,
         channelDovetailGap: shape.channelDovetailGap,
+        channelBranch: shape.channelBranch,
+        channelBranchLength: shape.channelBranchLength,
         bellCut: shape.bellCut,
       })), material, shape);
       break;

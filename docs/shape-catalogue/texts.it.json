@@ -111,6 +111,10 @@
   "about": "Un tubo fatto di tratti dritti con curve in mezzo.",
   "example": "Un gancio o un guidacavo."
  },
+ "channelTee": {
+  "about": "Una derivazione a T per una canalina di cavi o LED, fatta con la canalina a U del tubo curvo.",
+  "example": "Un incrocio dove una striscia LED svolta lungo una mensola."
+ },
  "pipeFitting": {
   "about": "Gomito, manicotto, raccordo a T o a Y, con estremità femmina o maschio.",
   "example": "Unire due tubi per l'aspirazione della polvere."

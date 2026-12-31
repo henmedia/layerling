@@ -101,6 +101,7 @@ Alle former med hver innstilling, område og virkning finnes også i [formkatalo
 | {{ui:shape.loft}} | En jevn overgang mellom to ulike omriss, som firkantet til rund for slangeadaptere. Angi {{ui:prop.loftWall}} for en hul kanal og {{ui:prop.loftSmooth}} for en S-kurve. |
 | {{ui:shape.tube}} | Et rett hult rør eller hylse med rund, firkantet, sekskantet eller åttekantet profil. Skriv inn to av {{ui:prop.outerDiameter}}, {{ui:prop.innerDiameter}} og {{ui:prop.bentTubeWall}}, så følger den tredje. |
 | {{ui:shape.bentTube}} | Et rør eller en U-kanal bygget av opptil tolv rette stykker og bend for føringer og kabler. En U-kanal kan også få et {{ui:prop.uChannelLid}}. |
+| {{ui:shape.channelTee}} | En U-kanal med avgrening og svalehaleender som klikker på andre kanaler. {{ui:prop.channelBranch}} på en rett U-kanal gir det samme stykket. |
 | {{ui:shape.pipeFitting}} | Bend (15° til 180°), skjøtemuffe, T-rør eller Y-rør (30° til 60°) for avsug og slangeadaptere, med muffe ({{ui:pipeFitting.connection.socket}}) eller stuss ({{ui:pipeFitting.connection.spigot}}) i valgfri størrelse i hver ende. |
 | {{ui:shape.vase}} | En beholder med eget omriss, ribber, vridning og overflatemønster for vaser og kurver. Slå på {{ui:prop.vaseVaseMode}} for å printe i én sammenhengende spiralvegg. |
 | {{ui:vase.purposePot}} | En blomsterpotte med {{ui:prop.vaseDrainHoles}} i bunnen og valgfritt matchende {{ui:prop.vaseSaucer}}, innerpotte eller veggfeste. |

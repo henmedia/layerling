@@ -111,6 +111,10 @@
   "about": "Um tubo feito de troços direitos com curvas entre eles.",
   "example": "Um gancho ou uma guia de cabos."
  },
+ "channelTee": {
+  "about": "Uma derivação em T para uma calha de cabos ou LED, feita com a calha em U do tubo curvado.",
+  "example": "Uma junção onde uma fita LED vira ao longo de uma prateleira."
+ },
  "pipeFitting": {
   "about": "Joelho, união, T ou Y, com bocais fêmea ou macho nas extremidades.",
   "example": "Ligar duas mangueiras de extração de poeiras."

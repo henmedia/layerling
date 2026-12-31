@@ -111,6 +111,10 @@
   "about": "Un tuyau fait de tronçons droits reliés par des coudes.",
   "example": "Un crochet ou un guide-câble."
  },
+ "channelTee": {
+  "about": "Une dérivation en T pour une goulotte de câbles ou de LED, faite avec la goulotte en U du tube courbé.",
+  "example": "Un embranchement où une bande de LED part le long d'une étagère."
+ },
  "pipeFitting": {
   "about": "Coude, manchon, té ou culotte, avec des emboîtures femelles ou mâles aux extrémités.",
   "example": "Raccorder deux tuyaux d'aspiration de poussière."

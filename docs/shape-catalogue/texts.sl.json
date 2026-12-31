@@ -111,6 +111,10 @@
   "about": "Cev iz ravnih delov z ovinki med njimi.",
   "example": "Kavelj ali vodilo za kabel."
  },
+ "channelTee": {
+  "about": "Odcep v obliki črke T za kabelski ali LED kanal, narejen iz U-kanala ukrivljene cevi.",
+  "example": "Razcep, kjer LED trak zavije ob polici."
+ },
  "pipeFitting": {
   "about": "Koleno, spojka, T-kos ali Y-odcep z objemkami ali nastavki na koncih.",
   "example": "Spajanje dveh cevi za odsesavanje prahu."

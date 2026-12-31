@@ -1,4 +1,4 @@
-import { isChannelDovetailMode, MAX_CHANNEL_DOVETAIL_GAP, MIN_CHANNEL_DOVETAIL_GAP } from "@/lib/uChannelDovetail";
+import { isChannelDovetailMode, MAX_CHANNEL_BRANCH_LENGTH, MAX_CHANNEL_DOVETAIL_GAP, MIN_CHANNEL_DOVETAIL_GAP, normalizeChannelBranch } from "@/lib/uChannelDovetail";
 import { sliceStartSafe } from "@/lib/exportNames";
 import {
   isBellEndMode,
@@ -1407,6 +1407,8 @@ export function normalizeShapeCustomizations(value: unknown, fallback: ShapeCust
       const dovetail = isChannelDovetailMode(source.channelDovetail) ? source.channelDovetail : fallbackEntry?.channelDovetail;
       entry.channelDovetail = dovetail === "none" ? undefined : dovetail;
       entry.channelDovetailGap = optionalShapeNumber(source.channelDovetailGap, fallbackEntry?.channelDovetailGap, MIN_CHANNEL_DOVETAIL_GAP, MAX_CHANNEL_DOVETAIL_GAP);
+      entry.channelBranch = normalizeChannelBranch(source.channelBranch) ?? (source.channelBranch === undefined ? fallbackEntry?.channelBranch : undefined);
+      entry.channelBranchLength = optionalShapeNumber(source.channelBranchLength, fallbackEntry?.channelBranchLength, 0, MAX_CHANNEL_BRANCH_LENGTH);
     }
     if (kind === "text") {
       entry.text = optionalShapeText(source.text, fallbackEntry?.text, MAX_TEXT_LENGTH);
