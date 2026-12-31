@@ -6,6 +6,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+- **Chamfer and fillet: the search for the largest size is always there (Discussion #3261, ddemtlapps):** **Find the largest size that fits** showed only after a size had been refused, so people typed in one far too large to get to it. It now stands right under the size. From a size that fits it searches upwards, below one that is too large downwards as before. If nothing larger fits, the size stays and the status line says so.
+
 - **FAQ: a threaded hole that measures smaller than typed (Discussion #3213, lshantz-sketch):** A new question explains that the width shown in the view includes the chamfer at the hole's mouth, and that the thread's size goes into **Diameter** in the properties panel, in every language of the guide.
 
 - **Paint: see what a fill covers before the click, pick up a colour, replace one everywhere (Discussion #3232, Romeo26222; PR #3257 by @marcus040473):** With **Fill** chosen, the area under the pointer lights up in the chosen colour before you click, with a line round its border. Ctrl and the mouse wheel change the angle while you look; the wheel alone zooms as before. **Pick up a colour** takes a colour off any body in the view. **Replace a colour everywhere** turns one colour into another wherever it shows on the bodies being painted, their own colour too, in one step for Undo. A fill on a large mesh is about three times as fast. The AI bridge knows `replaceColors` in `layerling_paint`.

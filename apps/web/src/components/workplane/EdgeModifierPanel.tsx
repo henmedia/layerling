@@ -849,11 +849,11 @@ export function EdgeModifierPanel({
             coarse={{ step: lengthDisplayUnit(workspace).label === "in" ? 25.4 / 64 : EDGE_MODIFIER_SLIDER_STEP, max: EDGE_MODIFIER_SLIDER_MAX }}
             workspace={workspace}
             length
-            disabled={!prepared}
+            disabled={!prepared || searchingLargest}
             onChange={onEndAmountChange}
           />
           <div className="edge-modifier-quick-actions">
-            <button type="button" disabled={!prepared || !onSwapEnds} title={t("edge.swapEndsHint")} onClick={onSwapEnds}>{t("edge.swapEnds")}</button>
+            <button type="button" disabled={!prepared || !onSwapEnds || searchingLargest} title={t("edge.swapEndsHint")} onClick={onSwapEnds}>{t("edge.swapEnds")}</button>
           </div>
           {selectedCount > 1 ? <p className="edge-modifier-note" role="note">{t("edge.variableOneEdge")}</p> : null}
         </>

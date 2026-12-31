@@ -17727,7 +17727,7 @@ export function LayerlingEditor({
           return;
         }
         cancelEdgeModifier();
-      } else if (event.key === "Enter" && !event.repeat && !topPanel && edgeModifier.preview && edgeModifier.selectedEdgeIds.length > 0 && !edgeModifier.busy && !edgeModifier.error) {
+      } else if (event.key === "Enter" && !event.repeat && !topPanel && edgeModifier.preview && edgeModifier.selectedEdgeIds.length > 0 && !edgeModifier.busy && !edgeModifier.searchingLargest && !edgeModifier.error) {
         if (blocksToolEnter(event.target)) return;
         event.preventDefault();
         applyEdgeModifier();

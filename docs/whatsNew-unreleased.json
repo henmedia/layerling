@@ -237,6 +237,26 @@
       "da": "Hjælp og betjening"
     },
     "title": {
+      "en": "Chamfer and fillet: straight to the largest size",
+      "de": "Fase und Verrundung: direkt zur größten Größe",
+      "da": "Affasning og afrunding: direkte til den største størrelse"
+    },
+    "body": {
+      "en": "Find the largest size that fits now always stands under the size in the edge tool. Pick your edges, click it, and the largest chamfer or fillet they take goes into the field. Until now the button showed only after you had set a size that was too large.",
+      "de": "Größte passende Größe suchen steht im Kantenwerkzeug jetzt immer unter der Größe. Wähle deine Kanten und klicke darauf, dann steht die größte Fase oder Verrundung im Feld, die dort passt. Bisher erschien der Knopf erst, wenn du eine zu große Größe eingestellt hattest.",
+      "da": "Find den største størrelse, der passer, står nu altid under størrelsen i kantværktøjet. Vælg dine kanter og klik på den, så står den største affasning eller afrunding, der passer, i feltet. Før kom knappen først frem, når du havde indstillet en størrelse, der var for stor."
+    },
+    "guide": {
+      "section": "edgeTreatment"
+    }
+  },
+  {
+    "topic": {
+      "en": "Help and operation",
+      "de": "Hilfe und Bedienung",
+      "da": "Hjælp og betjening"
+    },
+    "title": {
       "en": "Hover help: now for every option in the tool windows and settings",
       "de": "Hilfe beim Drüberfahren: jetzt für jede Option in Werkzeugfenstern und Einstellungen",
       "da": "Hjælp ved museover: nu for alle valg i værktøjsvinduer og indstillinger"
