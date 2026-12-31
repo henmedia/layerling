@@ -1865,7 +1865,12 @@ function parseProjectJson(bytes: Uint8Array, label = "project.json"): unknown {
   enter(root);
   while (path.length) {
     const frame = path[path.length - 1];
-    if (frame.index < frame.items.length) enter(frame.items[frame.index++]);
+    const { items } = frame;
+    // Long lists of numbers are most of a big project: pass over them here, not one call each.
+    let index = frame.index;
+    while (index < items.length && (items[index] === null || typeof items[index] !== "object")) index += 1;
+    frame.index = index + 1;
+    if (index < items.length) enter(items[index]);
     else path.pop();
   }
   return root;
