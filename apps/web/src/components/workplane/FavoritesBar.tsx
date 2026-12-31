@@ -544,6 +544,11 @@ export function FavoriteContextMenu({ menu, favorites, onClose }: { menu: Favori
       <span>{label}</span>
     </button>
   );
+  const rtl = typeof document !== "undefined" && document.documentElement.dir === "rtl";
+  const leftStep: -1 | 1 = !upright && rtl ? 1 : -1;
+  const rightStep: -1 | 1 = !upright && rtl ? -1 : 1;
+  const leftDisabled = leftStep < 0 ? index <= 0 : index >= favorites.ids.length - 1;
+  const rightDisabled = rightStep > 0 ? index >= favorites.ids.length - 1 : index <= 0;
   return (
     <RibbonContextMenu x={menu.x} y={menu.y} label={menu.label} onClose={onClose}>
       {isFavorite
@@ -551,8 +556,8 @@ export function FavoriteContextMenu({ menu, favorites, onClose }: { menu: Favori
         : entry(t("favorites.add"), <Star size={16} aria-hidden="true" />, () => setFavoriteTool(menu.id, true), favorites.ids.length >= MAX_FAVORITES)}
       {isFavorite && menu.inBar ? (
         <>
-          {entry(upright ? t("favorites.moveUp") : t("favorites.moveLeft"), upright ? <ArrowUp size={16} aria-hidden="true" /> : <ArrowLeft size={16} aria-hidden="true" />, () => moveFavoriteTool(menu.id, -1), index <= 0)}
-          {entry(upright ? t("favorites.moveDown") : t("favorites.moveRight"), upright ? <ArrowDown size={16} aria-hidden="true" /> : <ArrowRight size={16} aria-hidden="true" />, () => moveFavoriteTool(menu.id, 1), index >= favorites.ids.length - 1)}
+          {entry(upright ? t("favorites.moveUp") : t("favorites.moveLeft"), upright ? <ArrowUp size={16} aria-hidden="true" /> : <ArrowLeft size={16} aria-hidden="true" />, () => moveFavoriteTool(menu.id, leftStep), leftDisabled)}
+          {entry(upright ? t("favorites.moveDown") : t("favorites.moveRight"), upright ? <ArrowDown size={16} aria-hidden="true" /> : <ArrowRight size={16} aria-hidden="true" />, () => moveFavoriteTool(menu.id, rightStep), rightDisabled)}
           {favorites.floating
             ? entry(t("favorites.dock"), <PanelTop size={16} aria-hidden="true" />, () => setFavoritesFloating(false))
             : entry(t("favorites.float"), <PictureInPicture2 size={16} aria-hidden="true" />, () => setFavoritesFloating(true))}

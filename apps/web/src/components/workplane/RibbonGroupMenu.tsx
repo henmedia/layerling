@@ -42,6 +42,11 @@ export function RibbonGroupMenu({ menu, onClose }: { menu: RibbonGroupMenuState;
   const move = (other: string | null, step: -1 | 1) => () => {
     if (other) writeRibbonOrder(moveRibbonGroupPast(readRibbonOrder(), menu.group as RibbonGroupName, other as RibbonGroupName, step));
   };
+  const rtl = typeof document !== "undefined" && document.documentElement.dir === "rtl";
+  const leftTarget = rtl ? menu.right : menu.left;
+  const rightTarget = rtl ? menu.left : menu.right;
+  const leftStep: -1 | 1 = rtl ? 1 : -1;
+  const rightStep: -1 | 1 = rtl ? -1 : 1;
   return (
     <RibbonContextMenu x={menu.x} y={menu.y} label={menu.label} onClose={onClose}>
       {inOrder && ribbonGroupFolds(menu.group) ? (
@@ -60,8 +65,8 @@ export function RibbonGroupMenu({ menu, onClose }: { menu: RibbonGroupMenuState;
       ) : null}
       {inOrder ? (
         <>
-          {entry(t("favorites.moveLeft"), <ArrowLeft size={16} aria-hidden="true" />, move(menu.left, -1), !menu.left)}
-          {entry(t("favorites.moveRight"), <ArrowRight size={16} aria-hidden="true" />, move(menu.right, 1), !menu.right)}
+          {entry(t("favorites.moveLeft"), <ArrowLeft size={16} aria-hidden="true" />, move(leftTarget, leftStep), !leftTarget)}
+          {entry(t("favorites.moveRight"), <ArrowRight size={16} aria-hidden="true" />, move(rightTarget, rightStep), !rightTarget)}
         </>
       ) : null}
       {entry(t("ribbonMenu.remove"), <EyeOff size={16} aria-hidden="true" />, () => setRibbonEntryShown(ribbonGroupKey(menu.group), false))}
