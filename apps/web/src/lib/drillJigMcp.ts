@@ -41,7 +41,7 @@ export function readMcpDrillJig(params: Given): { settings: DrillJigSettings; ho
   const use: DrillUse = choice("drillFor", DRILL_USES) ?? (drill !== undefined ? "own" : has("size") || !has("drillFor") ? "clear" : "own");
   const sizes = drillSizes(use);
   // The short inserts of the thread insert's list take the same hole.
-  const wanted = has("size") ? (use === "insert" ? String(params.size).replace(/ short$/, "") : params.size) : undefined;
+  const wanted = has("size") ? (typeof params.size === "string" ? (use === "insert" ? params.size.replace(/ short$/, "") : params.size) : undefined) : undefined;
   if (has("size") && !sizes.some((size) => size.name === wanted)) {
     fail("size", sizes.length ? `one of ${sizes.map((size) => size.name).join(", ")} for drillFor ${use}` : "left out with a drill of your own");
   }
@@ -56,7 +56,7 @@ export function readMcpDrillJig(params: Given): { settings: DrillJigSettings; ho
   const stop = choice("stop", JIG_STOPS) ?? (corner ? "two" : side ? "one" : undefined);
   if (corner && stop !== "two") fail("corner", "left out unless stop is two");
   if (side && stop !== "one") fail("side", "left out unless stop is one");
-  const holes = !has("holes") || params.holes === false ? null : params.holes === true ? true : typeof params.holes === "number" && params.holes > 0 ? params.holes : fail("holes", "true, or the diameter of the holes in mm");
+  const holes = !has("holes") || params.holes === false ? null : params.holes === true ? true : typeof params.holes === "number" && Number.isFinite(params.holes) && params.holes > 0 ? params.holes : fail("holes", "true, or the diameter of the holes in mm");
   return {
     settings: normalizeDrillJig({
       ...settings,

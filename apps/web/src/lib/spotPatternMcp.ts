@@ -63,6 +63,23 @@ export function readMcpSpots(value: unknown, action: string): McpSpots | null {
   if (has("faces") && !Array.isArray(given.faces)) throw new Error(`${action} spots.faces must be a list of sides ("left") or of { point, normal }`);
   const faces = has("faces") ? given.faces as unknown[] : [];
   if (faces.length > MAX_OTHER_FACES) throw new Error(`${action} spots.faces takes at most ${MAX_OTHER_FACES} other faces`);
+  const isVec3 = (entry: unknown): entry is [number, number, number] => Array.isArray(entry) && entry.length === 3 && entry.every((n) => typeof n === "number" && Number.isFinite(n));
+  const FACE_SIDES = ["bottom", "top", "left", "right", "front", "back"] as const;
+  for (const entry of faces) {
+    if (typeof entry === "string") {
+      if (!FACE_SIDES.includes(entry as (typeof FACE_SIDES)[number])) {
+        throw new Error(`${action} spots.faces side must be one of ${FACE_SIDES.join(", ")}`);
+      }
+      continue;
+    }
+    if (!entry || typeof entry !== "object" || Array.isArray(entry)) {
+      throw new Error(`${action} spots.faces entries must be a side ("left") or { point, normal }`);
+    }
+    const { point, normal } = entry as Record<string, unknown>;
+    if (!isVec3(point) || !isVec3(normal) || Math.hypot(normal[0], normal[1], normal[2]) < 1e-6) {
+      throw new Error(`${action} spots.faces object entries must have point [x, y, z] and non-zero normal [x, y, z]`);
+    }
+  }
   const side = choice("side", SIDES, faces.length ? "faces" : "none");
   if (side === "faces" && !faces.length) throw new Error(`${action} spots.side faces needs faces: the other faces, as sides ("left") or as { point, normal }`);
   if (side !== "faces" && faces.length) throw new Error(`${action} spots.faces goes with side faces only`);
