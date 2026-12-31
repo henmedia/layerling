@@ -8,6 +8,7 @@ import { rememberManifoldRuntime } from "@/lib/manifoldHandle";
 import { mcpFootprintSizePatch } from "@/lib/mcpShapeSettings";
 import { footprintFollowerPatch, scaleShapesByPercent } from "@/lib/scaleByPercent";
 import { DEFAULT_WORKPLANE_WORKSPACE } from "@/lib/workplaneSettings";
+import { selectionSizeFields } from "@/lib/selectionSizes";
 import type { WorkplaneShape } from "@/types/layerling";
 
 /*
@@ -224,7 +225,24 @@ describe("even wall in the properties", () => {
     }
   });
 
-  it("does not let a size typed or slid too small lose the wall (review)", () => {
+  it("takes a typed size as it is, below the slider's start too, alone and for several bodies (review)", () => {
+    const thick = tube({ boxFrameX: 24, boxFrameY: 24 });
+    expect(rows(thick).find((entry) => entry.id === "width")).toMatchObject({ typedMin: 0.01 });
+    const keeping = getShapeProperties(thick, () => undefined, DEFAULT_WORKPLANE_WORKSPACE, { keepProportions: true });
+    expect(keeping.find((entry) => entry.id === "width")).toMatchObject({ min: 0.01 });
+    // Walls that leave the slider no room do not stop it.
+    expect(rows(tube({ width: 250, boxFrameX: 10 })).find((entry) => entry.id === "width")).toMatchObject({ min: 0.01 });
+    const changes: Array<Partial<WorkplaneShape>> = [];
+    const field = selectionSizeFields([rows(thick, changes), rows(tube({ boxFrame: undefined, width: 40, depth: 40 }), changes)]).find((entry) => entry.id === "width") as { min: number; apply: (value: number) => void; applyPercent: (percent: number) => void };
+    expect(field.min).toBe(0.01);
+    field.apply(20);
+    expect(changes.map((change) => change.width)).toEqual([20, 20]);
+    changes.length = 0;
+    field.applyPercent(50);
+    expect(changes.map((change) => change.width)).toEqual([30, 20]);
+  });
+
+  it("does not let the slider lose the wall (review)", () => {
     for (const [id, field] of [["width", "width"], ["length", "depth"]] as const) {
       const row = rows(tube()).find((entry) => entry.id === id) as { min: number };
       expect(row.min).toBeCloseTo(6.1);

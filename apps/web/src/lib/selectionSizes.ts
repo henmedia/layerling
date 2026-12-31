@@ -39,7 +39,7 @@ export const SELECTION_SIZE_IDS: ReadonlySet<string> = new Set([
 ]);
 
 type SizeProperty =
-  | { type?: "range"; id: string; label: string; value: number; min: number; max: number; /** The most a typed value may be, past the slider's end. */ typedMax?: number; step?: number; stepFixed?: boolean; gap?: { from: number; to: number; typedUp?: boolean }; disabled?: boolean; onChange: (value: number) => void }
+  | { type?: "range"; id: string; label: string; value: number; min: number; /** The least a typed value may be, below the slider's start. */ typedMin?: number; max: number; /** The most a typed value may be, past the slider's end. */ typedMax?: number; step?: number; stepFixed?: boolean; gap?: { from: number; to: number; typedUp?: boolean }; disabled?: boolean; onChange: (value: number) => void }
   | { type: "select"; id: string; label: string; value: string; options: Array<{ value: string; label: string; group?: string }>; disabled?: boolean; onChange: (value: string) => void };
 
 export type SelectionSizeField =
@@ -112,8 +112,10 @@ export function selectionSizeFields(lists: ReadonlyArray<ReadonlyArray<{ id: str
       continue;
     }
     const ranges = all as Array<Extract<SizeProperty, { type?: "range" }>>;
-    // A value every part takes; where their limits do not overlap, the first part's.
-    const min = Math.max(...ranges.map((entry) => entry.min));
+    // A value every part takes; where their limits do not overlap, the first part's. One part's slider that stops early
+    // (the walls of a tube) does not hold back a size typed for all of them.
+    const least = (entry: { min: number; typedMin?: number }) => Math.min(entry.min, entry.typedMin ?? entry.min);
+    const min = Math.max(...ranges.map(least));
     const max = Math.min(...ranges.map((entry) => entry.max));
     const typedMax = ranges.every((entry) => entry.typedMax !== undefined) ? Math.min(...ranges.map((entry) => entry.typedMax!)) : undefined;
     const stepFixed = ranges.every((entry) => entry.stepFixed && entry.step === own.step) ? true : undefined;
@@ -124,7 +126,7 @@ export function selectionSizeFields(lists: ReadonlyArray<ReadonlyArray<{ id: str
       label: own.label,
       value: own.value,
       mixed: ranges.some((entry) => Math.abs(entry.value - own.value) > 1e-6),
-      min: min <= max ? min : own.min,
+      min: min <= max ? min : least(own),
       max: min <= max ? max : own.max,
       typedMax,
       step: own.step,
@@ -132,7 +134,7 @@ export function selectionSizeFields(lists: ReadonlyArray<ReadonlyArray<{ id: str
       gap,
       apply: (value) => ranges.forEach((entry) => entry.onChange(value)),
       // Each part's share stops where a value typed into its own field would (Antigravity, round 31: 100000% had no ceiling).
-      applyPercent: (percent) => ranges.forEach((entry) => entry.onChange(Math.min(entry.typedMax ?? typedSizeCeiling(own.id, entry.max), Math.max(entry.min, entry.value * (percent / 100))))),
+      applyPercent: (percent) => ranges.forEach((entry) => entry.onChange(Math.min(entry.typedMax ?? typedSizeCeiling(own.id, entry.max), Math.max(least(entry), entry.value * (percent / 100))))),
     });
   }
   return fields;

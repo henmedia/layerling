@@ -41,7 +41,7 @@ export function boxFrameHeightFollowerPatch(shape: WorkplaneShape, height: numbe
  * `scaleZ`, or null for any other frame, whose openings stretch with the sides. Both walls grow by one factor, or one
  * side pulled longer would leave them uneven: by the whole of a stretch that keeps the proportions, by none of a pull
  * on one side alone, and in between by what the two have in common. A side too narrow for its two walls keeps the
- * smallest opening and walls as thick as that leaves; the panel's sizes stop before (boxFrameEvenLeastSize).
+ * smallest opening and walls as thick as that leaves; the panel's sliders stop before (boxFrameEvenLeastSize).
  */
 export function boxFrameEvenFootprintPatch(shape: WorkplaneShape, scaleX: number, scaleZ: number): Partial<WorkplaneShape> | null {
   if (!shape.boxFrameEven) return null;
@@ -56,8 +56,8 @@ export function boxFrameEvenFootprintPatch(shape: WorkplaneShape, scaleX: number
 }
 
 /**
- * The narrowest a side of a tube with an even wall gets in the panel: its two walls and the smallest opening between
- * them, so a slider run down and up again, or a size typed too small, does not lose the wall. 0 for any other frame,
+ * The narrowest a side of a tube with an even wall gets with the panel's slider: its two walls and the smallest opening
+ * between them, so a slider run down and up again does not lose the wall. 0 for any other frame,
  * and for an opening never set, whose bars are kept anyway.
  */
 export function boxFrameEvenLeastSize(shape: WorkplaneShape, side: "width" | "depth") {

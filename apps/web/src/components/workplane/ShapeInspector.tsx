@@ -6242,6 +6242,14 @@ function getShapePropertiesWithAppLimits(
           onChange: (value: number) => onUpdate({ cornerFillet: normalizeCornerFillet(value, Math.min(width, depth) / 2) }),
         }];
 
+    // The slider of a tube with an even wall stops at its two walls, or a run down and up again would lose them; a size
+    // typed is taken as it is. With the proportions kept the wall shrinks along, and walls that leave the slider hardly
+    // any room do not stop it.
+    const sideMin = (side: "width" | "depth") => {
+      const least = view.keepProportions ? 0 : boxFrameEvenLeastSize(shape, side);
+      return least > MIN_SHAPE_SIZE && least <= 100 ? { min: least, typedMin: MIN_SHAPE_SIZE } : { min: MIN_SHAPE_SIZE };
+    };
+
     return [
       ...cornerRows,
       {
@@ -6274,8 +6282,8 @@ function getShapePropertiesWithAppLimits(
         step: 1,
         onChange: (value) => onUpdate({ roundedBoxQuality: normalizeRoundedBoxQuality(value) }),
       },
-      { id: "length", label: t("prop.length"), value: depth, min: Math.max(MIN_SHAPE_SIZE, boxFrameEvenLeastSize(shape, "depth")), max: 200, onChange: setDepth },
-      { id: "width", label: t("prop.width"), value: width, min: Math.max(MIN_SHAPE_SIZE, boxFrameEvenLeastSize(shape, "width")), max: 200, onChange: setWidth },
+      { id: "length", label: t("prop.length"), value: depth, ...sideMin("depth"), max: 200, onChange: setDepth },
+      { id: "width", label: t("prop.width"), value: width, ...sideMin("width"), max: 200, onChange: setWidth },
       { id: "height", label: t("prop.height"), value: shape.height, min: MIN_SHAPE_SIZE, max: 160, onChange: setHeight },
       // An open frame, as on the Box: with a flat top and bottom; the corners round its upright outer edges.
       ...boxFrameProperties(shape, width, depth, onUpdate),
