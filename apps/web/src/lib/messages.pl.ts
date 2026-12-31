@@ -8547,6 +8547,8 @@ export const MESSAGES_PL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "workspace.startWithScrollbarsHint": "Uruchamia widok 3D z poziomym i pionowym paskiem przewijania do przesuwania stołu.",
   "workspace.viewBarOpensOnHover": "Otwieraj pasek widoku po najechaniu myszą",
   "workspace.viewBarOpensOnHoverHint": "Zwinięty pasek widoku otwiera się, gdy mysz jest nad jego strzałką, i zwija się ponownie, gdy mysz go opuści. Kliknięcie strzałki pozostawia go otwartym.",
+  "workspace.memoryBar": "Pasek pamięci w stopce",
+  "workspace.memoryBarHint": "Mały pasek, który pokazuje, jak pełna jest historia. Po wyłączeniu wraca sam, gdy tylko zrobi się pomarańczowy.",
   "workspace.showViewBar": "Pokaż pasek widoku",
   "workspace.showViewBarHint": "Wyłączone: pasek widoku nie pojawia się w edytorze 3D; klawisze, mysz i kostka widoku działają dalej. Narzędzia pomiarowe znikają razem z nim, chyba że mają własny pasek.",
   "workspace.measureBar": "Narzędzia pomiarowe we własnym pasku",

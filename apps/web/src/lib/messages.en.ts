@@ -8154,6 +8154,8 @@ export const MESSAGES_EN = {
   "workspace.startWithScrollbarsHint": "Starts the 3D view with horizontal and vertical scrollbars for panning the plate.",
   "workspace.viewBarOpensOnHover": "Open the view bar on hover",
   "workspace.viewBarOpensOnHoverHint": "A folded view bar opens while the mouse is over its arrow and folds again when the mouse leaves it. A click on the arrow keeps it open.",
+  "workspace.memoryBar": "Memory bar in the footer",
+  "workspace.memoryBarHint": "The small bar that shows how full the history is. Switched off, it comes back by itself once it turns orange.",
   "workspace.showViewBar": "Show the view bar",
   "workspace.showViewBarHint": "Off leaves the view bar out of the 3D editor; keys, mouse and view cube still work. The measuring tools go with it unless they have a bar of their own.",
   "workspace.measureBar": "Measuring tools in a bar of their own",

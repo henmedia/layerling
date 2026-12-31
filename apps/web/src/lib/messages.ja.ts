@@ -8143,6 +8143,8 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "workspace.startWithScrollbarsHint": "プレートを移動するための水平・垂直スクロールバーを表示した状態で3Dビューを開きます。",
   "workspace.viewBarOpensOnHover": "マウスをのせてビューバーを開く",
   "workspace.viewBarOpensOnHoverHint": "たたんだビューバーは、矢印にマウスをのせている間だけ開き、マウスがはなれるとまたたたまれます。矢印をクリックすると、開いたままになります。",
+  "workspace.memoryBar": "フッターのメモリーバー",
+  "workspace.memoryBarHint": "履歴がどれくらいたまっているかを示す小さなバーです。オフにしても、オレンジ色になると自動でまた表示されます。",
   "workspace.showViewBar": "ビューバーを表示",
   "workspace.showViewBarHint": "オフにすると3Dエディターにビューバーを表示しません。キー、マウス、ビューキューブはそのまま使えます。計測ツールも、専用のバーがなければ一緒に隠れます。",
   "workspace.measureBar": "計測ツールを専用のバーに",

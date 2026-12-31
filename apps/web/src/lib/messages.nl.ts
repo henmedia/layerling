@@ -8154,6 +8154,8 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "workspace.startWithScrollbarsHint": "Start het 3D-beeld met horizontale en verticale schuifbalken om de plaat te verschuiven.",
   "workspace.viewBarOpensOnHover": "Weergavebalk openen bij aanwijzen",
   "workspace.viewBarOpensOnHoverHint": "Een ingeklapte weergavebalk klapt open zolang de muis boven zijn pijl is en klapt weer in als de muis hem verlaat. Een klik op de pijl houdt hem open.",
+  "workspace.memoryBar": "Geheugenbalk in de voettekst",
+  "workspace.memoryBarHint": "Het balkje dat laat zien hoe vol de geschiedenis is. Uitgezet komt het vanzelf terug zodra het oranje wordt.",
   "workspace.showViewBar": "Weergavebalk tonen",
   "workspace.showViewBarHint": "Uit laat de weergavebalk weg in de 3D-editor; toetsen, muis en weergavekubus blijven werken. De meetgereedschappen verdwijnen mee, tenzij ze een eigen balk hebben.",
   "workspace.measureBar": "Meetgereedschappen in een eigen balk",

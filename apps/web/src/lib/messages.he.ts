@@ -8341,6 +8341,8 @@ export const MESSAGES_HE: Partial<Record<MessageKey | PluralMessageKey, string>>
   "workspace.startWithScrollbarsHint": "פותח את תצוגת התלת-ממד עם פסי גלילה אופקיים ואנכיים להזזת הלוח.",
   "workspace.viewBarOpensOnHover": "פתיחת סרגל התצוגה במעבר עכבר",
   "workspace.viewBarOpensOnHoverHint": "סרגל תצוגה מקופל נפתח כשהעכבר מעל החץ שלו ומתקפל שוב כשהעכבר יוצא. לחיצה על החץ משאירה אותו פתוח.",
+  "workspace.memoryBar": "פס הזיכרון בכותרת התחתונה",
+  "workspace.memoryBarHint": "הפס הקטן שמראה עד כמה ההיסטוריה מלאה. כשהוא כבוי, הוא חוזר מעצמו ברגע שהוא נעשה כתום.",
   "workspace.showViewBar": "הצגת סרגל התצוגה",
   "workspace.showViewBarHint": "בכיבוי סרגל התצוגה לא מופיע בעורך התלת־ממד; המקשים, העכבר וקוביית התצוגה ממשיכים לעבוד. כלי המדידה נעלמים איתו, אלא אם יש להם סרגל משלהם.",
   "workspace.measureBar": "כלי מדידה בסרגל משלהם",

@@ -8344,6 +8344,8 @@ export const MESSAGES_CS: Record<MessageKey, string> & Partial<Record<PluralMess
   "workspace.startWithScrollbarsHint": "Spustí 3D pohled s vodorovným a svislým posuvníkem pro posun podložky.",
   "workspace.viewBarOpensOnHover": "Otevřít lištu pohledu při najetí myší",
   "workspace.viewBarOpensOnHoverHint": "Sbalená lišta pohledu se otevře, když je myš nad její šipkou, a znovu se sbalí, když ji myš opustí. Klik na šipku ji nechá otevřenou.",
+  "workspace.memoryBar": "Ukazatel paměti v zápatí",
+  "workspace.memoryBarHint": "Malý ukazatel, který ukazuje, jak plná je historie. Když ho vypnete, sám se vrátí, jakmile zoranžoví.",
   "workspace.showViewBar": "Zobrazit lištu pohledu",
   "workspace.showViewBarHint": "Vypnuto: lišta pohledu se v 3D editoru nezobrazí; klávesy, myš a orientační krychle fungují dál. Měřicí nástroje zmizí s ní, pokud nemají vlastní lištu.",
   "workspace.measureBar": "Měřicí nástroje ve vlastní liště",

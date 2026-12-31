@@ -6805,6 +6805,8 @@ export const MESSAGES_SL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "workspace.startWithScrollbarsHint": "Zažene 3D-pogled z vodoravnim in navpičnim drsnikom za premikanje plošče.",
   "workspace.viewBarOpensOnHover": "Odpri vrstico pogleda ob premiku miške nanjo",
   "workspace.viewBarOpensOnHoverHint": "Zložena vrstica pogleda se odpre, ko je miška nad njeno puščico, in se spet zloži, ko jo miška zapusti. Klik na puščico jo pusti odprto.",
+  "workspace.memoryBar": "Vrstica pomnilnika v nogi",
+  "workspace.memoryBarHint": "Majhna vrstica, ki kaže, kako polna je zgodovina. Če jo izklopiš, se sama vrne, ko postane oranžna.",
   "workspace.showViewBar": "Pokaži vrstico pogleda",
   "workspace.showViewBarHint": "Izklopljeno: vrstice pogleda v urejevalniku 3D ni; tipke, miška in kocka pogleda še delujejo. Merilna orodja izginejo z njo, razen če imajo svojo vrstico.",
   "workspace.measureBar": "Merilna orodja v svoji vrstici",

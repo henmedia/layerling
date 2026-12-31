@@ -8141,6 +8141,8 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "workspace.startWithScrollbarsHint": "Vízszintes és függőleges görgetősávokkal indítja a 3D nézetet a lap eltolásához.",
   "workspace.viewBarOpensOnHover": "A nézetsáv rámutatásra nyíljon meg",
   "workspace.viewBarOpensOnHoverHint": "Az összecsukott nézetsáv kinyílik, amíg az egér a nyila fölött van, és újra összecsukódik, ha az egér elhagyja. A nyílra kattintva nyitva marad.",
+  "workspace.memoryBar": "Memóriasáv a láblécben",
+  "workspace.memoryBarHint": "A kis sáv, amely megmutatja, mennyire telt meg az előzmények tárhelye. Kikapcsolva magától visszatér, amint narancssárgára vált.",
   "workspace.showViewBar": "A nézetsáv megjelenítése",
   "workspace.showViewBarHint": "Kikapcsolva a nézetsáv nem látszik a 3D szerkesztőben; a billentyűk, az egér és a nézetkocka továbbra is működik. A mérőeszközök vele együtt eltűnnek, hacsak nincs saját sávjuk.",
   "workspace.measureBar": "Mérőeszközök saját sávban",

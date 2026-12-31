@@ -8245,6 +8245,8 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "workspace.startWithScrollbarsHint": "Startar 3D-vyn med vågräta och lodräta rullningslister för att panorera plattan.",
   "workspace.viewBarOpensOnHover": "Öppna vyfältet när pekaren förs över",
   "workspace.viewBarOpensOnHoverHint": "Ett ihopfällt vyfält öppnas medan muspekaren är över dess pil och fälls ihop igen när pekaren lämnar det. Ett klick på pilen håller det öppet.",
+  "workspace.memoryBar": "Minnesmätare i sidfoten",
+  "workspace.memoryBarHint": "Den lilla mätaren som visar hur full historiken är. Avstängd kommer den tillbaka av sig själv när den blir orange.",
   "workspace.showViewBar": "Visa vyfältet",
   "workspace.showViewBarHint": "Av utelämnar vyfältet i 3D-redigeraren; tangenter, mus och vykub fungerar ändå. Mätverktygen försvinner med det, om de inte har ett eget fält.",
   "workspace.measureBar": "Mätverktyg i ett eget fält",

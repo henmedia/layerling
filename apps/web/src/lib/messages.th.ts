@@ -8135,6 +8135,8 @@ export const MESSAGES_TH: Partial<Record<MessageKey, string>> = {
   "workspace.startWithScrollbarsHint": "เปิดมุมมอง 3 มิติพร้อมแถบเลื่อนแนวนอนและแนวตั้งสำหรับเลื่อนแผ่นฐาน",
   "workspace.viewBarOpensOnHover": "เปิดแถบมุมมองเมื่อชี้เมาส์",
   "workspace.viewBarOpensOnHoverHint": "แถบมุมมองที่พับอยู่จะเปิดขณะเมาส์อยู่บนลูกศร และพับอีกครั้งเมื่อเมาส์ออกไป คลิกที่ลูกศรเพื่อให้เปิดค้างไว้",
+  "workspace.memoryBar": "แถบหน่วยความจำที่ส่วนท้าย",
+  "workspace.memoryBarHint": "แถบเล็กที่แสดงว่าประวัติเต็มแค่ไหนแล้ว เมื่อปิดไว้ แถบจะกลับมาเองเมื่อเปลี่ยนเป็นสีส้ม",
   "workspace.showViewBar": "แสดงแถบมุมมอง",
   "workspace.showViewBarHint": "ปิดเพื่อไม่แสดงแถบมุมมองในตัวแก้ไข 3 มิติ ปุ่มลัด เมาส์ และคิวบ์มุมมองยังใช้ได้ เครื่องมือวัดจะหายไปด้วย เว้นแต่มีแถบของตัวเอง",
   "workspace.measureBar": "เครื่องมือวัดในแถบของตัวเอง",

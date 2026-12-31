@@ -8356,6 +8356,8 @@ export const MESSAGES_RO: Partial<Record<MessageKey | PluralMessageKey, string>>
   "workspace.startWithScrollbarsHint": "Pornește vederea 3D cu bare de derulare orizontale și verticale pentru deplasarea plăcii.",
   "workspace.viewBarOpensOnHover": "Deschide bara de vizualizare la trecerea mouse-ului",
   "workspace.viewBarOpensOnHoverHint": "O bară de vizualizare strânsă se deschide cât timp mouse-ul e peste săgeata ei și se strânge din nou când mouse-ul pleacă. Un clic pe săgeată o ține deschisă.",
+  "workspace.memoryBar": "Bara de memorie din subsol",
+  "workspace.memoryBarHint": "Bara mică ce arată cât de plin este istoricul. Dezactivată, revine singură de îndată ce devine portocalie.",
   "workspace.showViewBar": "Arată bara de vizualizare",
   "workspace.showViewBarHint": "Oprit, bara de vizualizare nu apare în editorul 3D; tastele, mouse-ul și cubul de vizualizare funcționează în continuare. Uneltele de măsurare dispar odată cu ea, dacă nu au o bară proprie.",
   "workspace.measureBar": "Unelte de măsurare într-o bară proprie",

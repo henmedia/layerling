@@ -8143,6 +8143,8 @@ export const MESSAGES_ZH_CN: Partial<Record<MessageKey, string>> = {
   "workspace.startWithScrollbarsHint": "启动 3D 视图时显示水平和垂直滚动条，用于平移底板。",
   "workspace.viewBarOpensOnHover": "鼠标悬停时打开视图栏",
   "workspace.viewBarOpensOnHoverHint": "折叠的视图栏在鼠标停在其箭头上时展开，鼠标离开后再次折叠。点击箭头可使其保持展开。",
+  "workspace.memoryBar": "页脚中的内存条",
+  "workspace.memoryBarHint": "显示历史记录占用程度的小条。关闭后，一旦变成橙色，它会自动重新出现。",
   "workspace.showViewBar": "显示视图栏",
   "workspace.showViewBarHint": "关闭后，3D 编辑器中不显示视图栏；按键、鼠标和视图立方体仍可使用。测量工具会随之隐藏，除非它们有自己的栏。",
   "workspace.measureBar": "测量工具使用单独的栏",

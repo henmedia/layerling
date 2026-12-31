@@ -8253,6 +8253,8 @@ export const MESSAGES_ES: Partial<Record<MessageKey, string>> = {
   "workspace.startWithScrollbarsHint": "Inicia la vista 3D con barras de desplazamiento horizontales y verticales para mover la placa.",
   "workspace.viewBarOpensOnHover": "Abrir la barra de vista al pasar el ratón",
   "workspace.viewBarOpensOnHoverHint": "Una barra de vista plegada se abre mientras el ratón está sobre su flecha y se vuelve a plegar cuando el ratón sale de ella. Un clic en la flecha la deja abierta.",
+  "workspace.memoryBar": "Barra de memoria en el pie",
+  "workspace.memoryBarHint": "La pequeña barra que muestra lo lleno que está el historial. Si la desactivas, vuelve sola en cuanto se pone naranja.",
   "workspace.showViewBar": "Mostrar la barra de vista",
   "workspace.showViewBarHint": "Desactivado, la barra de vista no aparece en el editor 3D; las teclas, el ratón y el cubo de vista siguen funcionando. Las herramientas de medición se van con ella, salvo que tengan su propia barra.",
   "workspace.measureBar": "Herramientas de medición en su propia barra",

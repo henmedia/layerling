@@ -8135,6 +8135,8 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "workspace.startWithScrollbarsHint": "Tablayı kaydırmak için 3B görünümü yatay ve dikey kaydırma çubuklarıyla başlatır.",
   "workspace.viewBarOpensOnHover": "Üzerine gelince görünüm çubuğunu aç",
   "workspace.viewBarOpensOnHoverHint": "Katlı bir görünüm çubuğu, fare okunun üzerindeyken açılır ve fare ayrıldığında yeniden katlanır. Oka tıklamak onu açık tutar.",
+  "workspace.memoryBar": "Alt bilgideki bellek çubuğu",
+  "workspace.memoryBarHint": "Geçmişin ne kadar dolduğunu gösteren küçük çubuk. Kapatıldığında, turuncuya döner dönmez kendiliğinden geri gelir.",
   "workspace.showViewBar": "Görünüm çubuğunu göster",
   "workspace.showViewBarHint": "Kapalı olduğunda görünüm çubuğu 3D düzenleyicide yer almaz; tuşlar, fare ve görünüm küpü çalışmaya devam eder. Kendi çubukları yoksa ölçüm araçları da onunla birlikte gizlenir.",
   "workspace.measureBar": "Ölçüm araçları ayrı bir çubukta",
