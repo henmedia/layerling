@@ -76,6 +76,26 @@
   },
   {
     "title": {
+      "en": "Panel scale: words instead of numbers",
+      "de": "Skala: Wörter statt Zahlen",
+      "da": "Panelskala: ord i stedet for tal"
+    },
+    "body": {
+      "en": "The scale for front panels now takes your own labels. Under Own labels, type the words separated by commas, such as AUX, CD, Radio, WWW for an input selector. Each word gets its own tick.\n\nRotate arc turns the arc round the knob while the labels stay upright. With an angle of 270° and a turn of 45°, the scale starts at 9 o'clock and ends at 6 o'clock.",
+      "de": "Die Skala für Frontplatten nimmt jetzt eine eigene Beschriftung. Tippe unter „Eigene Beschriftung“ die Wörter mit Kommas getrennt ein, zum Beispiel AUX, CD, Radio, WWW für einen Eingangswähler. Jedes Wort bekommt seinen eigenen Strich.\n\n„Bogen drehen“ dreht den Bogen um den Knopf, die Beschriftung bleibt dabei aufrecht. Mit 270° Winkel und 45° Drehung beginnt die Skala bei 9 Uhr und endet bei 6 Uhr.",
+      "da": "Skalaen til frontpaneler kan nu få din egen tekst. Skriv ordene adskilt af kommaer under „Egne tekster“, for eksempel AUX, CD, Radio, WWW til en indgangsvælger. Hvert ord får sin egen streg.\n\n„Drej bue“ drejer buen rundt om knappen, mens teksten bliver stående opret. Med en vinkel på 270° og en drejning på 45° begynder skalaen klokken 9 og slutter klokken 6."
+    },
+    "image": {
+      "file": "panel-scale-words.jpg",
+      "width": 1200,
+      "height": 525
+    },
+    "guide": {
+      "section": "panelScale"
+    }
+  },
+  {
+    "title": {
       "en": "Shelf connector: screw heads inside the slots",
       "de": "Regalverbinder: Schraubenköpfe innen in den Nuten",
       "da": "Hyldesamler: skruehoveder inde i noterne"

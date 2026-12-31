@@ -6,6 +6,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+- **Panel scale: words instead of numbers, and an arc that turns (asked by Jui in the drucktipps3d forum):** **Own labels** takes words separated by commas, such as AUX, CD, Radio, WWW for an input selector, for the dial and the linear scale. Each word gets a major tick, so the values and steps are not needed, and an empty place between two commas is a tick without a word. **Rotate arc** turns the dial's arc while the labels stay upright: 270° turned by 45° runs from 9 to 6 o'clock. Existing scales stay as they are, and the body is still an exact one. The AI bridge takes `panelScaleLabels` and `panelScaleRotation`.
+
 - **Framing square: choose its colour (asked for by mail):** The settings have a new field **Framing square color** under **Measurement**. The arms, ticks and handles take the colour, in every design in this browser, and the settings file carries it along. Without a colour of its own the square stays brown in the light themes and orange in the dark ones. The numbers keep their plates and the measures of the selection stay green.
 
 - **Build volume warning: "Don't warn again" (Discussion #3273, asked by @Pejoguy):** The orange message that a body does not fit the printer's build volume has a button that switches it off, in the open design and in new ones; the status line says where to switch it on again, and the export still warns. The message is also as wide as its text now, and the open group's bar and the overhang figures move up when it takes more lines.
