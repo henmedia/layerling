@@ -130,6 +130,43 @@ export function normalizeJigsawOptions(value?: Partial<Record<keyof JigsawOption
   };
 }
 
+/** Validates jigsaw_puzzle parameters passed through the AI bridge (MCP), refusing wrong types or out-of-range values. */
+export function validateJigsawMcpParams(params: Record<string, unknown>): void {
+  const intRange = (key: string, min: number, max: number) => {
+    const value = params[key];
+    if (value === undefined) return undefined;
+    if (typeof value !== "number" || !Number.isInteger(value) || value < min || value > max) {
+      throw new Error(`${key} must be a whole number from ${min} to ${max}`);
+    }
+    return value;
+  };
+  const numRange = (key: string, min: number, max: number) => {
+    const value = params[key];
+    if (value === undefined) return;
+    if (typeof value !== "number" || !Number.isFinite(value) || value < min || value > max) {
+      throw new Error(`${key} must be a number from ${min} to ${max}`);
+    }
+  };
+  const columns = intRange("columns", MIN_JIGSAW_COUNT, MAX_JIGSAW_COUNT);
+  const rows = intRange("rows", MIN_JIGSAW_COUNT, MAX_JIGSAW_COUNT);
+  if (columns !== undefined && rows !== undefined && columns * rows > MAX_JIGSAW_PIECES) {
+    throw new Error(`columns x rows must be at most ${MAX_JIGSAW_PIECES}`);
+  }
+  numRange("play", MIN_JIGSAW_PLAY, MAX_JIGSAW_PLAY);
+  numRange("tabSize", MIN_JIGSAW_TAB_SIZE, MAX_JIGSAW_TAB_SIZE);
+  numRange("irregular", 0, 1);
+  intRange("seed", 1, MAX_JIGSAW_SEED);
+  numRange("spread", 0, MAX_JIGSAW_SPREAD);
+  if (params.tabShape !== undefined && params.tabShape !== "round" && params.tabShape !== "wide" && params.tabShape !== "angular") {
+    throw new Error("tabShape must be round, wide or angular");
+  }
+  for (const key of ["numbers", "tray", "trayLines"] as const) {
+    if (params[key] !== undefined && typeof params[key] !== "boolean") {
+      throw new Error(`${key} must be true or false`);
+    }
+  }
+}
+
 /** How many pieces a body `width` across and `height` up gets when none are asked for: about 28 mm each, at least two along its long side. */
 export function automaticJigsawCounts(width: number, height: number) {
   const [long, short] = [Math.max(width, height), Math.min(width, height)];

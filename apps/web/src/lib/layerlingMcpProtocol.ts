@@ -408,7 +408,7 @@ export function mcpResolveObjectIds<T extends { id: string }>(value: unknown, po
 const MCP_NULL_FIELDS = new Set(["rotationPivot", "stroke", "letterEdge", "textPath", "brickPlayUnder", "brickPlayPins", "brickWall"]);
 
 /** The actions that take a null as a field left out. Not every one does: layer_text takes the cable channel off by null. */
-const MCP_NULL_LEFT_OUT = new Set(["create_shape", "update_object", "array_objects", "wrap_around_cylinder", "add_moulding", "break_bricks", "view_mode", "reference_image", "paint_object", "create_tool_insert", "make_mold", "make_adapter", "create_stepper_motor", "loft_sketches", "magnet_pocket", "texture_surface"]);
+const MCP_NULL_LEFT_OUT = new Set(["create_shape", "update_object", "array_objects", "wrap_around_cylinder", "add_moulding", "break_bricks", "view_mode", "reference_image", "paint_object", "create_tool_insert", "make_mold", "make_adapter", "create_stepper_motor", "loft_sketches", "magnet_pocket", "texture_surface", "jigsaw_puzzle", "fit_piece"]);
 
 /** The fields of texture_surface for which null is an answer of its own: it takes the drawn region or the upright text off. */
 const MCP_NULL_TEXTURE_FIELDS = new Set(["region", "textVertical"]);

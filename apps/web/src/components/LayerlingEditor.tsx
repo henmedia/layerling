@@ -65,7 +65,7 @@ import { limitedText } from "@/lib/textLength";
 import { selectionTakesBaseline, textHasBaseline, textsOnOneBaseline, type BaselineAlignResult } from "@/lib/textBaselineAlign";
 import { NAME_TAG_LAYERS, NAME_TAG_LETTER_SIZE, textKerningPatch, textLetterSize, textLetterSizePatch, textShrinkPatch, textSpacingPatch } from "@/lib/nameTag";
 import { DEFAULT_ICON_TAG_WIDTH, ICON_TAG_LAYERS, iconLayersReach, iconTagFinishedWidth, iconWidthInFinished, MAX_ICON_TAG_WIDTH, MIN_ICON_TAG_WIDTH, isIconLayerBody, layersOnlyRecolored, normalizeIconTagCount } from "@/lib/iconTag";
-import { automaticJigsawCounts, JIGSAW_DEFAULTS, jigsawLayoutMessage, jigsawOpensGroup, normalizeJigsawOptions, previewJigsaw, type JigsawOptions, type JigsawOutline } from "@/lib/jigsawPuzzle";
+import { automaticJigsawCounts, JIGSAW_DEFAULTS, jigsawLayoutMessage, jigsawOpensGroup, normalizeJigsawOptions, previewJigsaw, validateJigsawMcpParams, type JigsawOptions, type JigsawOutline } from "@/lib/jigsawPuzzle";
 import { automaticFlexiJoints, automaticFoldJoints, DEFAULT_FLEXI_FOLD, FLEXI_DEFAULTS, normalizeFlexiOptions, type FlexiOptions } from "@/lib/flexiJoints";
 import { bodyIsLeft, changedMeanwhile, drawerRefusal, forgetLeft, leaveBody, partsLaidOver, partsRemadeNote, rebuildResizedBox, resizedBox, settleRefusedDrawer, withResizedDrawersRebuilt, workerStopped, type DrawerRebuildEditor } from "@/lib/drawerRebuild";
 import { drawerLidFacts, isLidBox, lidBodyUp, lidChangePlan, lidClosedOnBox, lidGroupBoxChanged, lidGroupColours, lidGroupFlattened, lidGroupForHollow, lidGroupOwnParts, lidGroupWithBoxMetadata, lidLatchOnBox, lidOnOtherEndOnly, lidOnTop, lidOwner, lidPartsOnBox, lidPartsTurned, lidPlaceAgain, lidSetMoved, lidSetOnBox, lidSetToPlateMiddle, lidsAllOnTop, lidsOf, lidBodyUnderTexture, lidToChange, lidTurnedWithHinge, lidTurnsWithHinge } from "@/lib/lidGroup";
@@ -26597,7 +26597,9 @@ export function LayerlingEditor({
         const remaining = withoutShapesAndTheirLids(currentShapes(), ids);
         const kept = new Set(remaining.map((shape) => shape.id));
         const gone = currentShapes().filter((shape) => !kept.has(shape.id));
-        commitShapes(remaining, [], tPlural(gone.length, "status.mcpDeletedOne", "status.mcpDeletedMany"));
+        if (!commitShapes(remaining, [], tPlural(gone.length, "status.mcpDeletedOne", "status.mcpDeletedMany"))) {
+          throw new Error(commitRefusalRef.current ?? "Could not delete objects");
+        }
         selectedIdsRef.current = [];
         return { deletedIds: gone.map((shape) => shape.id), deletedCount: gone.length };
       }
@@ -30184,6 +30186,7 @@ export function LayerlingEditor({
       }
 
       if (command.action === "jigsaw_puzzle") {
+        validateJigsawMcpParams(params);
         const ids = new Set(mcpObjectIds(params.ids));
         const targets = currentShapes().filter((shape) => ids.has(shape.id));
         if (!targets.length) throw new Error("Pass the ids of the flat body to make a jigsaw puzzle from");
@@ -32246,9 +32249,10 @@ export function LayerlingEditor({
       if (command.action === "fit_piece") {
         // The button under the clearance check's list: the pair is one the check finds between the two.
         const ids = mcpObjectIds(params.ids, "ids", currentShapes());
-        if (ids.length !== 2) throw new Error("fit_piece needs ids with exactly two objects of the design");
+        if (ids.length !== 2 || ids[0] === ids[1]) throw new Error("fit_piece needs ids with two different objects of the design");
         if (params.size !== undefined && !(typeof params.size === "number" && Number.isFinite(params.size) && params.size >= FIT_PIECE_MIN_SIZE)) throw new Error(`size must be ${FIT_PIECE_MIN_SIZE} mm or more`);
         const source = currentShapes().filter((shape) => ids.includes(shape.id));
+        if (clearanceSourceShapes(source).length !== 2) throw new Error("fit_piece needs two visible solid bodies");
         const around = clearanceSurroundings(source, currentShapes());
         const result = await checkClearanceOffThread(source, { plateCenters: layerCheckPlateCenters(workspaceSettingsRef.current), lidMates: around.lidMates, looseHoles: around.looseHoles, leastLidGap: closedLidLeastGap(getPrinterPlay()) });
         const key = fitPairKey(result, ids);
