@@ -1,0 +1,78 @@
+{
+  "on": "Til",
+  "off": "Fra",
+  "freeText": "Fri tekst",
+  "typeRange": "(tast {low} til {high})",
+  "typeUpTo": "(tast op til {high})",
+  "typeDownTo": "(tast ned til {low})",
+  "above": "over {value}",
+  "andMore": "{list} og {count} til",
+  "condition": "{label}: {value}",
+  "or": "eller",
+  "conditions": "{outer}, {inner}",
+  "toolEntry": "Et værktøj til den valgte form; det har sit eget vindue.",
+  "noteNameTag": "Navn, lag og nøglering indstilles i kortet „{t:shape.nameTag}“; bogstaverne har indstillingerne fra „{t:shape.text}“.",
+  "noteWormGearSet": "Placerer en snekke og dens snekkehjul; hver af dem har indstillingerne fra „{t:shape.gear}“ med sin egen „{t:inspector.gearType}“.",
+  "noteGridfinity": "Rum, skillevægge og deres mærkater har deres eget kort.",
+  "noteBentTube": "Segmenterne (længder og bøjningsvinkler) har deres eget kort.",
+  "noteArchPart": "Stil og model vælges i kortet „{t:shape.archPart}“, som også tilføjer udskæringen til en væg.",
+  "windowIconTag": "Laves i sit eget vindue ud fra en SVG-, PNG- eller JPG-fil og justeres derefter i kortet „{t:iconTag.title}“.",
+  "windowQrCode": "Laves i sit eget vindue ud fra en tekst.",
+  "windowToolInsert": "Laves i sit eget vindue ud fra et foto eller en tegning af værktøjet, på en Gridfinity- eller almindelig kassebund; „{t:toolInsert.edit}“ åbner vinduet igen.",
+  "boardWithCamera": "{t:sbcBoard.board}: et med kamera",
+  "upThroughLid": "Fladkabler, stikrække eller kameralinse op gennem låget: {on}",
+  "title": "Former og indstillinger",
+  "coverTitleStart": "Former",
+  "coverTitleEnd": "og indstillinger",
+  "coverText": "Hele formbiblioteket med hver indstilling: hvad den starter på, hvor langt den går, og hvad den gør.",
+  "version": "Version {version}",
+  "shapeCount": "{count} former",
+  "sectionCount": "{count} afsnit",
+  "howToTitle": "Sådan læser du kataloget",
+  "howToPage": "Læsevejledning",
+  "howToLead": "Hver form i biblioteket med hver indstilling i dens egenskabspanel, med de navne, områder, valg og tip, som programmet selv viser. Kataloget genereres ud fra programmet og svarer derfor til version {version}.",
+  "howTo": [
+    [
+      "Område eller valg",
+      "For et tal er det, hvad skyderen tilbyder; længder er i mm, vinkler i grader. Et plustegn (+) betyder, at du må taste en større værdi ind i feltet, op til {maximum}; hvor indtastning går til en anden grænse, er den angivet. Nogle grænser afhænger af formens størrelse; de er angivet for en ny form, som den kommer fra biblioteket."
+    ],
+    [
+      "Startværdi",
+      "Den værdi, en ny form har. Dine egne gemte standarder kan ændre den, og det kan det spillerum, der er målt til din printer, også."
+    ],
+    [
+      "Vises ved …",
+      "Disse indstillinger vises kun, når en anden indstilling har den nævnte værdi, for eksempel en kontakt, der er slået til eller fra, eller et tal over 0."
+    ],
+    [
+      "Solid eller hul",
+      "Hver form er solid eller et hul. Et hul fjerner materiale fra de solide former, det er grupperet med. Farven vælges på knappen „{t:inspector.solid}“, og hver form kan gøres gennemsigtig."
+    ],
+    [
+      "Placering og rotation",
+      "Hver form kan flyttes og drejes, ved at trække i dens håndtag eller ved at taste tal. Det gentages ikke for hver form."
+    ],
+    [
+      "Egne indstillinger",
+      "Nogle former har deres egne paneler, for eksempel lagene i et navneskilt eller lommerne i en værktøjsindsats. Enkle former har også kontakten „{t:inspector.keepShapeZone}“, som gør dem til en hjælpeform: det, de dækker i en anden form, forbliver, som det er, mens den form skaleres eller strækkes. Vejledningen på layerling.com forklarer dem."
+    ]
+  ],
+  "contents": "Indhold",
+  "shapesOne": "1 form",
+  "shapesMany": "{count} former",
+  "index": "Alfabetisk register",
+  "indexPage": "Register",
+  "sectionNumber": "Afsnit {number}",
+  "continued": "{name} (fortsat)",
+  "forExample": "For eksempel: {example}",
+  "sameAs": "Indstillinger som for {name} (side {page}).",
+  "notHere": "Ikke her: {list}.",
+  "differentHere": "Anderledes her:",
+  "hintAsFor": "Som for {name}, side {page}.",
+  "shownWith": "Vises ved {condition}",
+  "choicesInAll": "({count} valg i alt)",
+  "colSetting": "Indstilling",
+  "colStart": "Startværdi",
+  "colValues": "Område eller valg",
+  "colHint": "Hvad den gør"
+}

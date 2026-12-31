@@ -4,13 +4,15 @@
  */
 const escape = (text) => String(text).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
+/** Only these lists of sizes are cut short; boards, fans, sockets and patterns are printed in full. */
+const SIZE_LISTS = new Set(["threadSize", "screwBossSize", "brickCommonSize", "brickType"]);
 const MAX_CHOICE_CHARS = 280;
 /** A shape whose rows are mostly those of an earlier one of its section lists only what differs. */
 const SHARED_MIN_ROWS = 8;
 const SHARED_SHARE = 0.7;
 
 function shortValues(setting, strings) {
-  if (setting.kind !== "choice" || setting.values.length <= MAX_CHOICE_CHARS) return setting.values;
+  if (setting.kind !== "choice" || !SIZE_LISTS.has(setting.id) || setting.values.length <= MAX_CHOICE_CHARS) return setting.values;
   const all = setting.values.split(" · ");
   const kept = [];
   for (const value of all) {

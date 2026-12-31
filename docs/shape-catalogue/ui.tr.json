@@ -1,0 +1,78 @@
+{
+ "on": "Açık",
+ "off": "Kapalı",
+ "freeText": "Serbest metin",
+ "typeRange": "(yazarak {low} – {high})",
+ "typeUpTo": "(yazarak en çok {high})",
+ "typeDownTo": "(yazarak en az {low})",
+ "above": "{value} üzerinde",
+ "andMore": "{list} ve {count} tane daha",
+ "condition": "{label}: {value}",
+ "or": "veya",
+ "conditions": "{outer}, {inner}",
+ "toolEntry": "Seçili gövde için bir araç; kendine ait bir penceresi vardır.",
+ "noteNameTag": "Ad, katmanlar ve anahtar halkası {t:shape.nameTag} kartında ayarlanır; harfler {t:shape.text} ayarlarına sahiptir.",
+ "noteWormGearSet": "Bir sonsuz vida ve çarkını yerleştirir; her biri {t:shape.gear} ayarlarına ve {t:inspector.gearType} ayarına sahiptir.",
+ "noteGridfinity": "Bölmeler, ayırıcılar ve etiketlerinin kendi kartı vardır.",
+ "noteBentTube": "Parçaların (uzunluklar ve büküm açıları) kendi kartı vardır.",
+ "noteArchPart": "Stil ve model {t:shape.archPart} kartında seçilir; bu kart duvar için kesimi de ekler.",
+ "windowIconTag": "Kendi penceresinde bir SVG, PNG ya da JPG dosyasından yapılır, sonra {t:iconTag.title} kartında ayarlanır.",
+ "windowQrCode": "Kendi penceresinde bir metinden yapılır.",
+ "windowToolInsert": "Kendi penceresinde aletlerin fotoğrafından ya da çiziminden, Gridfinity ya da düz kutu tabanı üzerinde yapılır; “{t:toolInsert.edit}” pencereyi yeniden açar.",
+ "boardWithCamera": "{t:sbcBoard.board}: kameralı olan",
+ "upThroughLid": "Şerit kablolar, pin başlığı ya da kamera merceği kapaktan yukarı: {on}",
+ "title": "Şekiller ve ayarlar",
+ "coverTitleStart": "Şekiller",
+ "coverTitleEnd": "ve ayarlar",
+ "coverText": "Tüm şekil kütüphanesi ve her ayar: nereden başladığı, nereye kadar gittiği ve ne işe yaradığı.",
+ "version": "Sürüm {version}",
+ "shapeCount": "Şekil sayısı: {count}",
+ "sectionCount": "Bölüm sayısı: {count}",
+ "howToTitle": "Bu katalog nasıl okunur",
+ "howToPage": "Nasıl okunur",
+ "howToLead": "Kütüphanedeki her şekil, özellikler panelindeki her ayarla birlikte; adlar, aralıklar, seçenekler ve ipuçları programın kendisinde gösterildiği gibidir. Programdan üretildiği için {version} sürümüyle uyumludur.",
+ "howTo": [
+  [
+   "Aralık veya seçenekler",
+   "Bir sayı için kaydırıcının sunduğu değerlerdir; uzunluklar mm, açılar derece cinsindendir. + işareti, alana {maximum} değerine kadar daha büyük bir değer yazabileceğiniz anlamına gelir; yazarken sınır farklıysa o sınır belirtilir. Bazı sınırlar şeklin boyutuna bağlıdır; bunlar kütüphaneden yeni gelen bir şekil için verilmiştir."
+  ],
+  [
+   "Başlangıç",
+   "Yeni bir şeklin sahip olduğu değer. Kendi kaydettiğiniz varsayılanlar bunu değiştirebilir; yazıcınız için ölçülen boşluk da değiştirebilir."
+  ],
+  [
+   "Şu durumda görünür …",
+   "Bu ayarlar yalnızca başka bir ayar belirtilen değerdeyken görünür; örneğin açık ya da kapalı bir anahtar veya 0'dan büyük bir sayı."
+  ],
+  [
+   "Katı veya delik",
+   "Her şekil ya katı ya da deliktir. Delik, birlikte gruplandığı katılardan malzeme çıkarır. Renk {t:inspector.solid} düğmesinden seçilir ve her şekil saydam yapılabilir."
+  ],
+  [
+   "Konum ve döndürme",
+   "Her şekil, tutamaçları sürükleyerek ya da sayı yazarak taşınıp döndürülebilir. Bunlar her şekil için ayrıca tekrarlanmaz."
+  ],
+  [
+   "Kendine özgü ayarlar",
+   "Bazı şekillerin kendi panelleri vardır; örneğin isimliğin katmanları ya da alet tepsisinin yuvaları. Basit şekillerde ayrıca “{t:inspector.keepShapeZone}” anahtarı bulunur; bu onları yardımcıya dönüştürür: başka bir gövdede kapladıkları bölüm, o gövde ölçeklendirilir ya da uzatılırken olduğu gibi kalır. layerling.com'daki kullanıcı kılavuzu bunları açıklar."
+  ]
+ ],
+ "contents": "İçindekiler",
+ "shapesOne": "1 şekil",
+ "shapesMany": "Şekil sayısı: {count}",
+ "index": "Alfabetik dizin",
+ "indexPage": "Dizin",
+ "sectionNumber": "Bölüm {number}",
+ "continued": "{name} (devam)",
+ "forExample": "Örneğin: {example}",
+ "sameAs": "Ayarlar {name} ile aynı (sayfa {page}).",
+ "notHere": "Burada yok: {list}.",
+ "differentHere": "Burada farklı:",
+ "hintAsFor": "{name} ile aynı, sayfa {page}.",
+ "shownWith": "Şu durumda görünür: {condition}",
+ "choicesInAll": "(toplam seçenek: {count})",
+ "colSetting": "Ayar",
+ "colStart": "Başlangıç",
+ "colValues": "Aralık veya seçenekler",
+ "colHint": "Ne işe yarar"
+}
