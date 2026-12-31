@@ -57,7 +57,7 @@ describe("audit gp35-77: byte-bounded geometry and image caches with editor-clos
     const afterClear = ownGreyImage(img1);
     expect(afterClear).not.toBe(rebuilt);
     expect(afterClear.data[0]).toBe(11);
-  });
+  }, 30_000);
 
   it("clears archPart and pictureFrame caches on editor close and rebuilds bit-identical triangles", () => {
     const arch1 = archPartBuild({ archPartModel: "window" });

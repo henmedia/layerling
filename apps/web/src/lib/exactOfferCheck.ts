@@ -21,7 +21,7 @@ const TRIANGLES_PER_SLIGHT_CONE = 1_000;
  */
 export function exactOfferFits(positions: ArrayLike<number>) {
   const startedAt = Date.now();
-  const welded = weldMesh(positions);
+  const welded = weldMesh(positions, undefined, true);
   const clean = (seg: MeshSegmentation | null) => Boolean(seg && freeformShare(seg) <= 0.01 && seg.regions.length * 20 <= welded.triangles.length);
   const seg = segmentMesh(welded, { budgetMs: EXACT_OFFER_CHECK_MS, noteSlightCones: true });
   if (clean(seg)) return true;

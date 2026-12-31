@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 120" width="400" height="120" role="img" aria-label="Made in layerling.com">
+  <title>Made in layerling.com</title>
+  <g transform="translate(200 60) scale(1.14) translate(-199 -61)">
+    <g transform="translate(28 22) scale(1.1875)">
+      <rect x="18" y="10" width="28" height="13" rx="6.5" fill="#ffc93c"/>
+      <rect x="13" y="25.5" width="38" height="13" rx="6.5" fill="#ff9e2c"/>
+      <rect x="8" y="41" width="48" height="13" rx="6.5" fill="#ff5a47"/>
+      <rect x="6" y="56.5" width="52" height="5" rx="2.5" fill="#4a2c07"/>
+    </g>
+    <text x="126" y="47" font-family="'Avenir Next', Avenir, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="20" font-weight="700" letter-spacing="1.6" textLength="97.5" lengthAdjust="spacingAndGlyphs" fill="#9a4f0a">MADE IN</text>
+    <text x="126" y="88" font-family="'Avenir Next', Avenir, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="40" font-weight="800" letter-spacing="-0.8" textLength="165.8" lengthAdjust="spacingAndGlyphs" fill="#231a11">layerling</text>
+    <text x="291.8" y="88" font-family="'Avenir Next', Avenir, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="31" font-weight="800" letter-spacing="-0.62" textLength="71.9" lengthAdjust="spacingAndGlyphs" fill="#e57a1f">.com</text>
+  </g>
+</svg>

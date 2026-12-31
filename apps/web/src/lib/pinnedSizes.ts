@@ -1,5 +1,6 @@
 import type { WorkplaneShape } from "@/types/layerling";
 import { tubeInnerDiameter } from "@/lib/tubeDiameters";
+import { tubeBellPlan } from "@/lib/tubeBell";
 import { localIdBase } from "@/lib/localIds";
 import { shapeHasShapeDeform } from "@/lib/workplaneShapes";
 import { roundSideCount } from "@/lib/roundSideCount";
@@ -27,7 +28,8 @@ export function pinnableBoreDiameter(shape: WorkplaneShape): number | null {
   const wall = shape.bevel ?? 4;
   if (profile === "round") {
     if (Math.abs(width - depth) >= 0.01) return null;
-    return tubeInnerDiameter(width, wall);
+    const bell = tubeBellPlan(shape);
+    return bell.active ? bell.pipeInnerDiameter : tubeInnerDiameter(width, wall);
   }
   if (!tubeProfileIsRegular(profile, width, depth)) return null;
   return tubeProfileInnerSize(profile, innerProfile, tubeProfileSize(profile, width, depth), wall, roundSideCount(shape.sides, width, depth));

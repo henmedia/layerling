@@ -131,6 +131,8 @@ Notlar tasarıma kaydedilir, hiçbir dışa aktarımda görünmez ve {{ui:visibi
 
 Referans noktası, atölyedeki bir kurşun kalem işareti veya yerleşim noktası gibi uzayda duran yalın bir işarettir: hiçbir gövdeye ait değildir, hiçbir zaman yazdırılmaz ve diğer nesneler ona kenetlenir. Bir gövdeye sağ tıklayıp {{ui:contextMenu.markCenter}}, {{ui:contextMenu.markCorners}} veya {{ui:contextMenu.markMidpoints}} seçeneğini belirleyin: noktalar gövdenin (birden fazla seçtiyseniz tüm seçimin) üst yüzeyinde görünür. {{ui:contextMenu.markFaceCenter}} ise bunun yerine sağ tıkladığınız düz yüzeyin, örneğin bir yan veya uç yüzeyin ortasına bir nokta koyar. Bir pivot ayarlandığında, {{ui:contextMenu.markPivot}} tam olarak bunun üzerine bir nokta yerleştirir; böylece başka bir parçanın merkezi, seçimin etrafında döndüğü noktaya kenetlenebilir.
 
+![{{ui:detail.referencePoints}}](shot:tool-reference-points)
+
 - Bir noktayı taşımak için sürükleyin: köşelere, gövdelerin kenar ve yüzeylerinin ortalarına, gerçek köşelerine ve diğer noktalara kenetlenir; serbest bırakmak için [[Alt]] tuşunu basılı tutun. Dilerseniz koordinatlarını görmek ve yenilerini yazmak için üzerine tıklayın; koordinatlar ayarladığınız birimi kullanır. Bir kart bir şeyin üzerini kapatıyorsa başlığından tutarak tek başına kenara sürükleyebilirsiniz: diğerleri oldukları yerde kalır ve başlığa çift tıklamak kartı eski yerine getirir. En son dokunduğunuz kart diğerlerinin önünde durur. Bir karttaki **Tümünü sil** veya sağ tıklama menüsündeki (bir gövde üzerinde ya da 3D görünümün boş bir yerinde) **Tüm referans noktalarını sil** seçeneği tüm noktaları tek seferde siler. {{ui:common.delete}} onu kaldırır.
 - Şerit metre de bir nokta işaretleyebilir: ölçümün ortasındaki yarı dolu işaret olan {{ui:camera.tapeMarkMiddle}}, ölçümün tam ortasına, örneğin yuvarlak bir deliğin merkezine bir nokta koyar. Ayrıca bir noktadan itibaren de ölçüm yapar: şerit metre, köşelere olduğu gibi referans noktalarına da kenetlenir.
 - Bir şekli sürüklediğinizde, kenarları ve merkezi tıpkı diğer şekillere olduğu gibi bir noktaya kenetlenir ({{ui:workspace.objectSnap}}). Gönye de noktalara kenetlenir.
@@ -138,6 +140,8 @@ Referans noktası, atölyedeki bir kurşun kalem işareti veya yerleşim noktas�
 - Bir yapay zekâ `layerling_add_reference_points`, `layerling_list_reference_points` ve `layerling_remove_reference_points` ile bunları işaretleyebilir, listeleyebilir ve kaldırabilir.
 
 **Kılavuz çizgiler:** Bir gövdeye sağ tıklayıp {{ui:contextMenu.guideLine}} seçeneğini seçerek üst yüzün bir veya daha fazla kenarına paralel kesikli çizgiler yerleştirin; mm cinsinden uzaklık girin (pozitif = içe doğru, negatif = dışa doğru, 0 = kenar üzerinde). Her çizgi etkin tablanın kenarlarına kadar uzanır, asla yazdırılmaz ve referans noktalarıyla birlikte gösterilir veya gizlenir ({{ui:visibility.notes}}). Sürüklenen ve boyutlandırılan şekiller kenarları ve ortalarıyla kılavuz çizgilere yapışır; iki kılavuz çizginin kesişimi de yapışma noktası olur. Çizgiyi incelemek veya silmek için turuncu tutamacına tıklayın ya da {{ui:contextMenu.removeAllGuideLines}} komutunu kullanın. Yapay zeka bunları `layerling_add_guide_lines`, `layerling_list_guide_lines` ve `layerling_remove_guide_lines` ile ekleyebilir, listeleyebilir ve silebilir.
+
+![{{ui:guideLine.cardTitle}}](shot:tool-guide-lines)
 
 ## Referans görselleri
 

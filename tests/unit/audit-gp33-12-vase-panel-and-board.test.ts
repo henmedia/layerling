@@ -149,6 +149,12 @@ async function openEditor(settings: Partial<Vase> = {}) {
   document.body.appendChild(container);
   root = createRoot(container);
   act(() => root!.render(createElement(Editor)));
+  // The drawing window's code comes with its first opening; from then on it opens at once.
+  await import("@/components/workplane/VaseDrawingWindow");
+  act(() => drawButton().click());
+  for (let round = 0; round < 50 && !board(); round += 1) await act(async () => { await Promise.resolve(); });
+  act(() => drawButton().click());
+  await settle(100);
   return {
     editor,
     vase: () => editor.shape.vase!,

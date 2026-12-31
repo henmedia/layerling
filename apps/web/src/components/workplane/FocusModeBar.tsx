@@ -1,13 +1,13 @@
 "use client";
 
 import { GripVertical, Minimize2, Search } from "lucide-react";
-import { useLayoutEffect, type ReactNode } from "react";
+import { useLayoutEffect, type MouseEvent as ReactMouseEvent, type ReactNode } from "react";
 import { GuideHelpLink } from "@/components/GuideHelpLink";
 import { comboLabel } from "@/lib/keyNames";
 import { t } from "@/lib/i18n";
 import { FOCUS_MODE_SHORTCUT, focusBarReachesPanels } from "@/lib/focusMode";
 import { useMovablePanel, type MovablePanelOptions } from "@/lib/useMovablePanel";
-import { ToolbarHomeIcon, ToolbarSettingsIcon } from "../icons";
+import { ToolbarHomeIcon, ToolbarNewDesignIcon, ToolbarSettingsIcon } from "../icons";
 
 /**
  * In focus mode (Discussion #1554) the title row and the footer give their room to the work, and what of them is
@@ -30,6 +30,9 @@ export function FocusModeBar({
   onSelectMode,
   onHome,
   homeDisabled,
+  onNewDesign,
+  newDesignDisabled,
+  newDesignTitle,
   onSearch,
   onSettings,
   onLeave,
@@ -41,6 +44,9 @@ export function FocusModeBar({
   onSelectMode: (mode: "geometry" | "sketch") => void;
   onHome?: () => void;
   homeDisabled: boolean;
+  onNewDesign?: (event: ReactMouseEvent<HTMLButtonElement>) => void;
+  newDesignDisabled?: boolean;
+  newDesignTitle?: string;
   onSearch: () => void;
   onSettings: () => void;
   onLeave: () => void;
@@ -95,6 +101,19 @@ export function FocusModeBar({
           <ToolbarHomeIcon />
         </button>
       ) : null}
+      {onNewDesign ? (
+        <button
+          className="action-icon-button editor-new-design-control"
+          type="button"
+          data-tool-card="top-new-design"
+          aria-label={t("dashboard.createDesign")}
+          title={newDesignTitle ?? t("dashboard.createDesign")}
+          disabled={newDesignDisabled}
+          onClick={onNewDesign}
+        >
+          <ToolbarNewDesignIcon />
+        </button>
+      ) : null}
       <div className="toolbar-workspace-tabs focus-mode-bar-tabs" role="tablist" aria-label={t("editor.modeLabel")}>
         <button
           className={toolbarMode === "geometry" ? "active" : ""}
@@ -118,11 +137,11 @@ export function FocusModeBar({
       </div>
       {nameField}
       {showSearch ? (
-        <button className="action-icon-button" type="button" aria-label={t("palette.open")} title={t("palette.open")} aria-haspopup="dialog" onClick={onSearch}>
+        <button className="action-icon-button" type="button" data-tool-card="top-command-search" aria-label={t("palette.open")} title={t("palette.open")} aria-haspopup="dialog" onClick={onSearch}>
           <Search className="toolbar-search-icon" aria-hidden="true" />
         </button>
       ) : null}
-      <button className="action-icon-button" type="button" aria-label={t("editor.workspaceSettings")} title={t("editor.workspaceSettings")} onClick={onSettings}>
+      <button className="action-icon-button" type="button" data-tool-card="top-settings" aria-label={t("editor.workspaceSettings")} title={t("editor.workspaceSettings")} onClick={onSettings}>
         <ToolbarSettingsIcon />
       </button>
       <GuideHelpLink section="focusMode" iconSize={17} />

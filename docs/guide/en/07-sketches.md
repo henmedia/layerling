@@ -24,6 +24,7 @@ The ribbon in sketch mode is divided into areas. Below, each tool has a card of 
 ### Drawing tools
 
 ::: icon=line {{ui:sketch.line}} | [[1]]
+= Draws straight lines from point to point.
 Click points one after another.
 Hold [[Shift]] to snap the new line in 15° steps, horizontal and vertical included.
 A tap on [[X]] or [[Y]] instead keeps the line exactly level or upright until you click; a dashed line and a note at the top show it, and the same key again lets go.
@@ -34,6 +35,7 @@ To type how long it should be, see [Lines by numbers](#lines-by-numbers).
 :::
 
 ::: icon=arc {{ui:sketch.arc}} | [[2]]
+= Draws a circular arc through three points.
 Click the two ends of the arc.
 Click a third point the arc runs through.
 => Until that third click a preview follows the pointer; after it the message names the radius.
@@ -43,6 +45,7 @@ Click a third point the arc runs through.
 :::
 
 ::: icon=bezier {{ui:sketch.bezier}} | [[3]]
+= Draws Bézier curves with handles you drag at each point.
 Click a point and drag in the direction the line should carry on, as with the pen tool in Illustrator or Inkscape.
 => The further you drag, the more it bends.
 => The stretch to the new point bends along while you drag, so you see what you get.
@@ -54,6 +57,7 @@ Click a point and drag in the direction the line should carry on, as with the pe
 :::
 
 ::: icon=smooth {{ui:sketch.smooth}} | [[4]]
+= Draws a smooth flowing curve through the points you click.
 Click points one after another.
 => It lays a flowing path through the points you click.
 > At the two ends of an open line the curve heads straight for the next point, so the first and the last stretch bend less than the others. To bend one more, select its end point with {{ui:sketch.select}} and drag its handle. In a closed outline every point bends alike.
@@ -62,11 +66,13 @@ Click points one after another.
 ::: Closing or ending a line
 To close the outline, click the first point again at the end.
 To end the chain of lines without closing the outline, right-click without moving the pointer, or double-click the last point.
+[[Esc]] ends the chain too, and the tool stays in hand for the next line; a second [[Esc]] goes back to {{ui:sketch.select}}.
 If you switch to {{ui:sketch.line}}, {{ui:sketch.bezier}} or {{ui:sketch.smooth}} in the middle of a chain, the line goes on from its last point.
 => A body comes only from a **closed** outline.
 :::
 
 ::: icon=freehand {{ui:sketch.freehand}} | [[5]]
+= Draws freehand strokes that turn into editable points and curves.
 Draw with the pen, a finger or the mouse, as on paper.
 => When you lift it, the line becomes ordinary points: a corner where it turned sharply, smooth points in between, only as many as the shape needs, so each can be dragged afterwards.
 Zoom in for fine detail: the closer you look, the more closely the line follows your hand.
@@ -83,6 +89,7 @@ Begin or end a stroke at an open end to carry that line on, so a shape can be dr
 ### Shapes
 
 ::: {{ui:sketch.addShape}}
+= Places a ready-made outline such as a rectangle, circle, polygon or star.
 Pick a ready-made outline: {{ui:sketch.rectangle}}, {{ui:sketch.circle}}, {{ui:sketch.ellipse}}, {{ui:sketch.halfCircle}}, {{ui:sketch.pieSlice}}, {{ui:sketch.boltCircle}} (a disc with holes), {{ui:sketch.triangle}}, {{ui:sketch.hexagon}}, a {{ui:sketch.polygon}} or a {{ui:sketch.star}}.
 Click it to carry it on the pointer and click where it should go (with {{ui:workspace.cruise}} off, it lands at the origin of the sketch; [[Esc]] cancels), or drag it from the menu to where you want it. The new shape stays selected straight away.
 At the bottom of the menu, {{ui:sketch.polygonSides}} sets the number of sides of the polygon and of points of the star, and {{ui:sketch.starInner}} how deep the star's valleys reach in towards the middle (10 to 90 percent of the outer radius).
@@ -92,6 +99,7 @@ At the bottom of the menu, {{ui:sketch.polygonSides}} sets the number of sides o
 :::
 
 ::: {{ui:sketch.importSvg}}
+= Imports an SVG file as sketch lines and curves at its real size.
 Bring an SVG file straight into the sketch as lines and Bézier curves from the {{ui:sketch.group.draw}} group — both closed outlines and open strokes work, at the size given in the file. If the file states its page size in millimetres, centimetres, inches or points (`width="14.9906mm"`), as exports from CorelDRAW, Illustrator or Inkscape do, that is the size you get, however fine the file's own coordinate grid is; a file without such a size is read with one unit as one millimetre.
 Choose {{ui:sketch.importSvgConstruction}} to bring every imported line in as a construction line in one step, ready to use as a sweep path.
 => The imported lines stay selected so you can move, scale or place them straight away, and [[Ctrl]]+[[Z]] takes the whole import back in one step.
@@ -108,6 +116,7 @@ Draw a line across others instead, and layerling puts a point at every crossing.
 ### Select and change
 
 ::: icon=select {{ui:sketch.select}}
+= Selects, moves, resizes and rotates points, lines and outlines.
 Click a point or a line and drag it to move it.
 Click inside a closed outline to select the whole outline; inside a hole it picks the hole.
 => You can drag or resize it straight away.
@@ -148,6 +157,7 @@ To free it, click the padlock in its corner while it is selected, or click {{ui:
 :::
 
 ::: icon=refine {{ui:sketch.refine}}
+= Adds points to a line or removes points while keeping the outline closed.
 Click a section to add a point.
 => The tool stays in your hand, so you can add several points one after another.
 With {{ui:sketch.select}}, a double click on a line adds a point there as well.
@@ -157,6 +167,7 @@ Click a point to remove it.
 :::
 
 ::: icon=erase {{ui:sketch.erase}}
+= Removes points, lines or single arc pieces you click or drag across.
 Click a point or a line to take it away.
 Drag a window over several to take away everything inside it.
 With something selected, the button erases the selection.
@@ -170,6 +181,7 @@ Drag one open end onto the other, for example after erasing one side of a hexago
 :::
 
 ::: icon=image {{ui:sketch.addImage}}
+= Places a template picture under the sketch to trace over.
 Put a template picture under the sketch to trace it, see [A picture as template](#a-picture-as-template).
 :::
 
@@ -205,6 +217,8 @@ With nothing selected, [[Ctrl]] and the arrow keys slide it too: a tenth of the 
 With nothing selected, double-click an empty spot to slide it to the middle of the view.
 > {{ui:workspace.doubleClickCentersView}} in the settings switches the double-click off.
 :::
+
+= {{ui:sketch.showMeasurements}} hides and shows line lengths, angles and point coordinates in the sketch.
 
 ::: Dimensions
 Click a line or a point.
@@ -257,6 +271,9 @@ A corner shows no angle where a curve meets it, or where more than two lines mee
 
 ## Rounding or chamfering corners
 
+= {{ui:sketch.chamferCorner}}: cuts a corner of the outline off at an angle.
+= {{ui:sketch.filletCorner}}: rounds a corner of the outline with the radius you set.
+
 Click a corner point and choose {{ui:sketch.filletCorner}} or {{ui:sketch.chamferCorner}}. A small field appears for the {{ui:sketch.filletRadius}} or the {{ui:sketch.chamferDistance}}. Enter the size and confirm with the check mark. This works for corners between two straight lines. The field starts with the size you used last, kept apart for rounding and chamfering, so the next corner gets the same with a click and [[Enter]].
 
 Several corners at once work too: select them with [[Shift]] and a click each, or pull a frame round them, and choose {{ui:sketch.filletCorner}} or {{ui:sketch.chamferCorner}} from the bar that appears. All of them get the same radius or distance. Where two selected corners share a side, each takes at most 45 % of it, so a rectangle rounded all round comes out alike at every corner. Points that are not a corner between two straight lines are left out, and the message says how many. A frame round a whole shape, or a click inside it, selects its corners and its lines together, and the bar then offers {{ui:sketch.curveLine}} and {{ui:sketch.straightenLine}} for all the selected lines next to the corner tools.
@@ -265,6 +282,8 @@ Several corners at once work too: select them with [[Shift]] and a click each, o
 
 ## Mirroring
 
+= Mirrors a copy of the selected points and lines across a vertical or horizontal axis, or across a straight line.
+
 Select points and lines (click, [[Shift]] and click, or pull a frame round them) and click {{ui:sketch.mirror}} in the bar. Then choose the axis: {{ui:sketch.mirrorLeftRight}} mirrors across the vertical axis through the middle of the plate, {{ui:sketch.mirrorTopBottom}} across the horizontal one, and {{ui:sketch.mirrorAcrossLine}} across a straight line of the sketch that you click next. The copy is added on the other side and the original stays; nothing is linked, so you can change either on its own. Points that lie on the axis are shared, so a half outline whose ends sit on the axis becomes one closed outline: draw half of a bracket, select it, mirror it and make the body. A construction line makes a good axis. [[Esc]] cancels.
 
 ## Construction lines
@@ -272,7 +291,7 @@ Select points and lines (click, [[Shift]] and click, or pull a frame round them)
 A construction line helps you place points without becoming part of the body. It is drawn dashed and never counts as outline: you can pull it as far beyond the shape as you like and the body does not grow.
 
 - Switch on {{ui:sketch.construction}} ([[6]]) in the {{ui:sketch.group.draw}} group. New lines, those typed by measure too, are then construction lines. The button switches back to normal lines.
-- A line you have drawn already becomes a construction line when you click it and choose {{ui:sketch.makeConstruction}}. {{ui:sketch.makeSolid}} makes it a normal line again. This works for several selected lines or a whole selected shape too (drag a frame or press [[Ctrl]]+[[A]]): one click converts all selected lines in a single undo step.
+- A line you have drawn already becomes a construction line when you click it and choose {{ui:sketch.makeConstruction}}. {{ui:sketch.makeSolid}} makes it a normal line again. This works for several selected lines or a whole selected shape too (drag a frame or press [[Ctrl]]+[[A]]): one click converts all selected lines in a single undo step. Drawing a normal line from one end of a construction line to the other turns it into a normal line.
 - New points snap to where a construction line crosses another line, a blue ring shows it, and to the ends of the construction line. That is how you put a corner on a middle, at a fixed distance from an edge or on a crossing, without calculating.
 - New points also snap to the middle of every straight line of the sketch, to the centre of every circle and rounded corner, and to the middles of the sides of a box shown underneath. A point that is being dragged ignores the middle of its own lines.
 - A selection you drag snaps with its middle and its own points: they land on the ends, corners and middles of the other lines, on the centres of circles and other closed outlines, where construction lines cross and on the corners of a body underneath; a blue ring shows where. A shape carried or dragged in from {{ui:sketch.addShape}} lands with its middle on these points too. Hold [[Alt]] to keep to the grid only.
@@ -281,10 +300,14 @@ A construction line helps you place points without becoming part of the body. It
 
 ## Making a body from it
 
-Click {{ui:sketch.finishSketch}}. The outline stands as a body on the workplane. In its settings you change the height, the colour and everything else as with any other shape. When you resize it, layerling builds it again from the sketch a moment later, and the sketch grows with it. So it stays an exact body that takes chamfers and fillets, and the next time you edit it the sketch has the size the body has.
+For an extrusion, you can set {{ui:sketch.extrudeHeight}} in the bar at the top beforehand (10 mm by default; when editing an existing body, it starts at its current height). Click {{ui:sketch.finishSketch}}. The outline stands as a body on the workplane. In its settings you change the height, the colour and everything else as with any other shape. When you resize it, layerling builds it again from the sketch a moment later, and the sketch grows with it. So it stays an exact body that takes chamfers and fillets, and the next time you edit it the sketch has the size the body has.
 A sketch with nothing in it is simply closed by {{ui:sketch.finishSketch}}, as by {{ui:sketch.cancel}}. If you opened a body's sketch and deleted everything in it, {{ui:sketch.finishSketch}} removes the body; Undo brings it back. If the outline is not closed, the message says so and the open ends are ringed in red until you change the sketch.
 
+Several outlines in one sketch become one body; {{ui:editor.tool.ungroup}} or {{ui:inspector.separateParts}} makes a body of its own from each outline. It is best to do this before filleting edges, so every part keeps its own sketch.
+
 Each closed outline must be plain to see. Where three or more lines meet so that this is open, say two corners of a rectangle joined by a second way round, {{ui:sketch.finishSketch}} builds nothing: those points are ringed in red until you delete the lines you don't need there. Two outlines that share just one point are fine. Lines on no closed outline, such as an end that sticks out, are not part of the body, and the message says how many there were. A side with no length, left by dragging a point onto its neighbour, is folded away.
+
+= {{ui:sketch.showPartEdges}} switches between showing all edges of other bodies on the sketch plane, pale outlines only, or hiding them.
 
 If the workplane lies on the side of a body, you draw the way you look at that side: up in the sketch is up on the finished body too. The faint outline of the body in the sketch view shows where it stands. If the workplane cuts through a body, the sketch view shows the outline of that cut instead, so a hollow body appears as a ring and you can line the sketch up with its walls. A point you set or drag close to a corner of these outlines snaps exactly onto it; a small blue ring shows it. That way you take edges of other bodies into the sketch, even when the workplane does not lie exactly on them. To trace round existing work, switch on {{ui:sketch.showPartEdges}} (the layers button in the view buttons on the left): all the edges of the bodies are then drawn on the sketch plane, thin and faint, as if you looked through them, whatever height they lie at. A plane that stands upright, set on a front face for example, shows the front view this way. The choice is kept in the browser.
 The button with the layers in the view bar has three states: the parts with all their edges, their pale outlines only, or left out altogether, when they only get in the way; parts that are left out are not snapped to. A point you draw or drag close to the height or the side of another point of the sketch lines up with it, and a dashed blue line shows it; [[Alt]] keeps the point on the grid alone. A click inside the frame of a selection, on none of its lines, lets the selection go, so you need not zoom out to find an empty place.
@@ -342,13 +365,15 @@ In a revolve the stroke is a thin wall: draw the wall of a vase or a cup as **on
 
 You can set the stroke without opening the sketch too: in the properties of a sketch body, choose {{ui:prop.sketchFill.area}}, {{ui:prop.sketchFill.outside}}, {{ui:prop.sketchFill.inside}} or {{ui:prop.sketchFill.center}} under {{ui:prop.sketchFill}}, with {{ui:prop.sketchLineWidth}} and {{ui:sketch.strokeJoin}}. The body is built again straight away, where it stands. These match the fill modes of Tinkercad's SVG import: default, outer line and inner line. {{ui:prop.sketchFill.grow}} keeps the area filled and grows it by the line width all round, with sharp, round or bevelled corners: a base layer under a logo for a multicolour print, which the stroke outside alone would only give as a ring. {{ui:prop.sketchFill.shrink}} does the opposite: the area stays filled and its edge moves in by the line width all round, holes included (they grow). Use both on copies of one sketch for a fit: the hole at its drawn size, the part that goes through it {{ui:prop.sketchFill.shrink}} by 0.5 mm, or a wall inside a shape cut from the same outline. A width larger than the outline allows leaves nothing. In the sketch's stroke window the same two choices stand under {{ui:sketch.strokeAlign}}. With a line outside, inside or centred, {{ui:prop.sketchCuttingEdge}} makes the wall sharp on top: its top runs in to that width with a 45° chamfer on both sides, as on a cookie cutter. 0 leaves the top flat; the edge stays when you change the line width.
 
+![{{ui:prop.sketchFill}}](shot:tool-sketch-fill)
+
 {{ui:prop.sketchSilhouette}} leaves out every outline lying inside another: holes and whatever lies in them. Only the outer outline stays. Together with {{ui:prop.sketchFill.outside}} it makes a cookie cutter: import an SVG twice, once with the silhouette as an area for the base and once with the silhouette and 1 to 2 mm of stroke outside as the wall. The switch is in the {{ui:sketch.stroke}} window in sketch mode as well.
 
 Fillets and chamfers on the edges go when the body is built again. {{ui:inspector.taper}} and {{ui:inspector.twist}} stay; a taper grows or shrinks with the outline.
 
 ## Slanted walls, for stamps
 
-An extruded sketch has vertical walls. A stamp, an embossing die or a punch wants slanted ones, outside and inside, with the same wall thickness all the way. Layerling has no draft angle for an extrusion, but for plain outlines the {{ui:inspector.taper}} gets you there. One way that works:
+An extruded sketch has vertical walls. A stamp, an embossing die or a punch wants slanted ones, outside and inside, with the same wall thickness all the way. layerling has no draft angle for an extrusion, but for plain outlines the {{ui:inspector.taper}} gets you there. One way that works:
 
 1. Draw the outline with the hole it needs and make a body of it. Duplicate the body ([[Ctrl]]+[[D]]).
 2. On the first body, switch on {{ui:prop.sketchSilhouette}}, so the hole is filled, and give it a wider bottom than top with {{ui:inspector.taper}}.
@@ -386,13 +411,14 @@ The tree beside a house, a figure before a busy background – where no colour t
 
 | Key | Effect |
 | --- | --- |
-| [[Esc]] | put the note tool down; otherwise put the tool down (back to {{ui:sketch.select}}), then clear the selection |
-| [[Delete]] | delete the selected element |
+| [[Esc]] | put the note tool down; otherwise end the line being drawn, then put the tool down (back to {{ui:sketch.select}}), then clear the selection |
+| [[Delete]], [[Backspace]] | delete the selected element |
 | [[Ctrl]]+[[C]] | copy the selection |
 | [[Ctrl]]+[[X]] | cut the selection |
 | [[Ctrl]]+[[V]] | paste |
 | [[Ctrl]]+[[D]] | duplicate the selection |
 | [[Ctrl]]+[[Z]] | undo |
+| [[Ctrl]]+[[Shift]]+[[Z]], [[Ctrl]]+[[Y]] | redo |
 | [[Ctrl]]+[[A]] | select every point and line |
 | [[Ctrl]]+[[I]] | {{ui:sketch.addImage}} |
 | [[Shift]] | while drawing: snap the line in 15° steps; while dragging: keep movement on one axis |

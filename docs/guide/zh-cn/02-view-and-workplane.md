@@ -25,7 +25,7 @@ summary: 在场景中移动、正对着观察，以及把新形状放到任意�
 
 **像你的 CAD 软件一样的鼠标按键。** layerling 自己的方案与 Tinkercad 和 Onshape 相同：右键旋转视图，中键平移。选择{{ui:workspace.mouseSchemeFusion}}时，中键平移视图，按住 Shift 时旋转，按住 Ctrl 和 Shift 时缩放。选择{{ui:workspace.mouseSchemeSolidWorks}}时，中键旋转视图，按住 Ctrl 时平移，按住 Shift 时缩放。向上拖动靠近，向下拖动远离。两种方案中右键都旋转视图，滚轮照常缩放，左键用于选择和移动。草图是平面的，所以在草图中中键始终平移视图。
 
-**3D 鼠标。** SpaceMouse 或其他 3D 鼠标可以旋转、平移和缩放 3D 视图：把帽往前推即可放大，滑动它平移视图，倾斜它倾斜视图，扭转它旋转视图。在设置的 {{ui:workspace.controls}} 下点击 {{ui:workspace.spaceMouseConnect}}，并在浏览器打开的窗口中选择设备；浏览器会记住这个选择，所以只需做一次。这在能访问此类设备的 Chrome 和 Edge 中可用；Firefox 和 Safari 不行。如果某个方向的操作反了，请在按钮下方勾选它：左右平移、上下平移、缩放、倾斜或扭转。有些 3D 鼠标浏览器也会当作游戏手柄找到；这时只要你一动球帽，layerling 就会自动使用它，重启后无需再点击{{ui:workspace.spaceMouseConnect}}。当作游戏手柄使用的鼠标，其勾选的方向与点击{{ui:workspace.spaceMouseConnect}}后使用的方向分开保存，因为有些设备在这种方式下方向相反；复选框下方会有一行文字说明鼠标正以这种方式读取。它移动视图的速度用复选框下方的滑块 {{ui:workspace.spaceMouseSpeed}} 设置；{{ui:workspace.zoomSpeed}} 和 {{ui:workspace.panSpeed}} 只用于普通鼠标。
+**3D 鼠标。** SpaceMouse 或其他 3D 鼠标可以旋转、平移和缩放 3D 视图：把帽往前推即可放大，滑动它平移视图，前后倾斜它来倾斜视图，扭转它旋转视图。视图始终保持水平，因此左右倾斜帽不会移动视图。在设置的 {{ui:workspace.controls}} 下点击 {{ui:workspace.spaceMouseConnect}}，并在浏览器打开的窗口中选择设备；浏览器会记住这个选择，所以只需做一次。这在能访问此类设备的 Chrome 和 Edge 中可用；Firefox 和 Safari 不行。如果某个方向的操作反了，请在按钮下方勾选它：左右平移、上下平移、缩放、倾斜或扭转。有些 3D 鼠标浏览器也会当作游戏手柄找到；这时只要你一动球帽，layerling 就会自动使用它，重启后无需再点击{{ui:workspace.spaceMouseConnect}}。当作游戏手柄使用的鼠标，其勾选的方向与点击{{ui:workspace.spaceMouseConnect}}后使用的方向分开保存，因为有些设备在这种方式下方向相反；复选框下方会有一行文字说明鼠标正以这种方式读取。它移动视图的速度用复选框下方的滑块 {{ui:workspace.spaceMouseSpeed}} 设置；{{ui:workspace.zoomSpeed}} 和 {{ui:workspace.panSpeed}} 只用于普通鼠标。
 
 **通过 3DxWare 使用 3D 鼠标。** 有了 3Dconnexion 的驱动程序 3DxWare，3D 鼠标可在所有浏览器中使用，包括 Firefox 和 Safari。在 {{ui:workspace.controls}} 下勾选 {{ui:workspace.spaceMouse3dx}}；在 Firefox 和 Safari 中它一开始就已勾选。下面一行会显示是否找到了 3DxWare；如果它正在运行却找不到，请打开该行给出的页面一次并接受其证书。3DxWare 连接期间由它移动视图，不会再通过其他方式重复读取鼠标。反转的方向和 {{ui:workspace.spaceMouseSpeed}} 叠加在 3DxWare 自己的设置之上；其中反转的方向会为这种方式单独保存。鼠标按键可以运行 layerling 的命令：在 3DxWare 设置中的 Layerling 下设置，那里提供工具栏的命令和视图，例如顶视图。3DxWare 自带的视图按键会像视图立方体一样转动视图。如果移动有问题，同一位置的{{ui:workspace.spaceMouseReport}}会有帮助：按{{ui:workspace.spaceMouseReportRecord}}，移动鼠标10秒，然后按{{ui:workspace.spaceMouseReportSave}}，把文件附到问题报告中；勾选{{ui:workspace.spaceMouse3dx}}时录制一次，不勾选时再录制一次。
 
@@ -88,7 +88,7 @@ summary: 在场景中移动、正对着观察，以及把新形状放到任意�
 - {{ui:camera.zoomIn}} 和 {{ui:camera.zoomOut}} 按步缩放，[[+]] 和 [[−]] 键也是如此。
 - {{ui:camera.orthographic}} 切换到平面视图，平行边保持平行。对于测量和对齐边，这通常比透视视图更舒服。[[O]] 来回切换，再点一次也会返回。
 - {{ui:camera.secondView}} 在单独的窗口中打开设计的第二视图，详见下文。再点一次将其关闭。
-- {{ui:camera.showScrollbars}} 会在视图底部和右边缘各显示一条滚动条。拖动滚动条可平滑地移动视图，点击两端的箭头可小幅移动（按住会持续移动），点击滑块旁边则移动几乎整个视图。视图不会旋转，而且与方向键不同，选中零件时滚动条照样可用——在近处处理小细节时很方便。再次点击可隐藏它们；设置中的 {{ui:workspace.startWithScrollbars}} 决定设计打开时是否显示它们。此浏览器也会记住这一选择。
+- {{ui:camera.showScrollbars}} 会在视图底部和右边缘各显示一条滚动条。每条滚动条仅在平台或零件沿其方向超出视图时才会出现。拖动滚动条可平滑地移动视图，点击两端的箭头可小幅移动（按住会持续移动），点击滑块旁边则移动几乎整个视图。视图不会旋转，而且与方向键不同，选中零件时滚动条照样可用——在近处处理小细节时很方便。再次点击可隐藏它们；设置中的 {{ui:workspace.startWithScrollbars}} 决定设计打开时是否显示它们。此浏览器也会记住这一选择。
 - {{ui:camera.hideWorkplane}}（网格上方的眼睛）连同网格一起隐藏平台，让你可以从下方查看设计的底面。改变的只是视图：新形状仍然落在工作平面上。再点一次会重新显示。当工作平面放在某个面上时，它叫做{{ui:camera.hideBuildPlate}}，只隐藏打印平台：面上的工作平面保留，它有自己的眼睛{{ui:camera.hideFaceWorkplane}}。它也是命令搜索中的一个命令，所以可以用你自己设定的按键来切换。
 - {{ui:camera.placeWorkplane}}、卷尺和直角尺是各自的工具，下文以及[测量与备注](chapter:measuring-and-notes)中会介绍。
 
@@ -306,7 +306,7 @@ X 和 [[Esc]] 会关闭窗口；如果正在测量，[[Esc]] 会先结束测量�
 
 {{ui:workspace.showHoverHints}}：鼠标停在按钮、手柄或箭头上时出现的小标签。关闭后它们在任何地方都不再出现；问号和命令搜索（[[Ctrl]]+[[K]]）仍会说明各个工具。 关闭后，下方的{{ui:workspace.hoverHintsOffOnWorkplaneOnly}}会保留功能区、视图栏和窗口中的提示，只在 3D 视图和草图上方去掉它们。
 
-{{ui:workspace.showToolCards}}：将鼠标停在功能区的工具上一秒，就会出现一张卡片说明它的作用，许多工具还配有图片。{{ui:interactiveHelp.title}}（[[Shift]]+[[F1]]）在点击后显示同样的文字和图片，平板电脑上也可以。
+{{ui:workspace.showToolCards}}：将鼠标停在工具上一秒，就会出现一张卡片说明它的作用，许多工具还配有图片。形状库中的形状和许多设置也有卡片。{{ui:interactiveHelp.title}}（[[Shift]]+[[F1]]）在点击后显示同样的文字和图片，平板电脑上也可以。
 
 {{ui:workspace.viewCubeKeepsTurn}}：点击视图立方体的顶面或底面，或按 5 和 6 键，会正对下方或上方，并保留视图当前的旋转，取整到最近的 90°。如果你之前从右侧看打印平台，右侧会留在下方。关闭时（默认如此），前面总在下方。
 

@@ -58,6 +58,9 @@ function follow(model: TapeModel, before: WorkplaneShape[], after: WorkplaneShap
   };
 }
 
+/** Three places, without the minus of a nought that is a rounding below zero. */
+const inThousandths = (value: number) => (Math.round(value * 1000) / 1000 + 0).toFixed(3);
+
 /** The corners of a body on its front, as they are drawn. */
 const frontCorners = (shape: WorkplaneShape) => tapeEdgesOfShape(shape)
   .flatMap((path) => [path[0], path[path.length - 1]])
@@ -120,8 +123,8 @@ describe("a measurement goes with the corner it was put on when the body changes
     for (const after of [scaled(before, 1.1, 1.1), { ...before, width: 33 }, { ...before, height: 34 }, { ...before, depth: 90 }]) {
       const match = matchTapeEdges(tapeEdgesOfShape(before), tapeEdgesOfShape(after));
       expect(match).not.toBeNull();
-      const wanted = new Set(frontCorners(after).map((point) => `${point.x.toFixed(3)},${point.y.toFixed(3)}`));
-      const found = new Set(frontCorners(before).map((point) => match!.point(point, true)!).map((point) => `${point.x.toFixed(3)},${point.y.toFixed(3)}`));
+      const wanted = new Set(frontCorners(after).map((point) => `${inThousandths(point.x)},${inThousandths(point.y)}`));
+      const found = new Set(frontCorners(before).map((point) => match!.point(point, true)!).map((point) => `${inThousandths(point.x)},${inThousandths(point.y)}`));
       expect(found).toEqual(wanted);
     }
   });
@@ -264,5 +267,131 @@ describe("what the review by Antigravity turned up", () => {
     expect(model.points[0].attachment!.topologyKey).toBe(key);
     expect(withTapeTopologyKeys(model, () => bar("i", 33, 33))).toBe(model);
     expect(normalizeSavedTape(JSON.parse(JSON.stringify(model)))!.points[0].attachment!.topologyKey).toBe(key);
+  });
+});
+
+/*
+ * Discussion #3234: a box made with Hollow is a mesh, hollowed again at every new size with the wall it had. A measurement
+ * inside it was gone afterwards, or, after a small change, stayed with a wrong number.
+ */
+describe("a measurement inside a hollowed body goes along (Discussion #3234)", () => {
+  type Box = [number, number, number];
+  const faces = [[0, 2, 3, 1], [4, 5, 7, 6], [0, 1, 5, 4], [2, 6, 7, 3], [0, 4, 6, 2], [1, 3, 7, 5]];
+  /** The triangles of a box between two corners, without the sides named by their place in `faces`. */
+  const boxOf = (from: Box, to: Box, without: number[] = []) => faces.flatMap((face, side) => {
+    if (without.includes(side)) return [];
+    const [a, b, c, d] = face.map((corner) => [corner & 1 ? to[0] : from[0], corner & 2 ? to[1] : from[1], corner & 4 ? to[2] : from[2]]);
+    return [...a, ...b, ...c, ...a, ...c, ...d];
+  });
+  const TOP = 3;
+
+  /** A hollowed box standing on y = 0, open at the top or closed all round. */
+  function hollowed(width: number, height: number, depth: number, wall: number, closed = false, more: Partial<WorkplaneShape> = {}, ground = wall): WorkplaneShape {
+    const [x, z] = [width / 2, depth / 2];
+    const ceiling = closed ? height - wall : height;
+    const rim = closed ? [] : [
+      [-x, -z, x, -z + wall], [-x, z - wall, x, z], [-x, -z + wall, -x + wall, z - wall], [x - wall, -z + wall, x, z - wall],
+    ].flatMap(([x0, z0, x1, z1]) => [x0, height, z0, x1, height, z1, x1, height, z0, x0, height, z0, x0, height, z1, x1, height, z1]);
+    const positions = [
+      ...boxOf([-x, 0, -z], [x, height, z], closed ? [] : [TOP]),
+      ...boxOf([-x + wall, ground, -z + wall], [x - wall, ceiling, z - wall], closed ? [] : [TOP]),
+      ...rim,
+    ];
+    const feature = { kind: "shell" as const, amount: wall, edgeCount: 0, openings: closed ? "none" as const : "top" as const };
+    return {
+      id: "a", name: "Box", kind: "mesh", x: 0, z: 0, elevation: 0, rotation: 0, color: "#4a90e2", size: Math.max(width, depth), width, height, depth,
+      importedMesh: { positions, normals: [], baseWidth: width, baseHeight: height, baseDepth: depth, triangleCount: positions.length / 9 },
+      edgeTreatments: [feature], edgeTreatmentHistory: [{ id: "h", createdAt: 1, feature, before: start("box", { width, height, depth }) }],
+      ...more,
+    } as unknown as WorkplaneShape;
+  }
+
+  /** Across the floor inside, from corner to corner at the front. */
+  const floor = (body: WorkplaneShape, wall: number) => [-1, 1].map((side) => new THREE.Vector3(
+    side * (body.width! / 2 - wall), wall - body.height / 2, body.depth! / 2 - wall,
+  )) as [THREE.Vector3, THREE.Vector3];
+
+  it.each([
+    ["wider", hollowed(80, 30, 40, 2), 76],
+    ["a little wider", hollowed(61, 30, 40, 2), 57],
+    ["with a thicker wall", hollowed(60, 30, 40, 3), 54],
+    ["another size and wall", hollowed(90, 50, 70, 2.5), 85],
+  ])("reads the floor of an open box %s", (_, after, wanted) => {
+    const before = hollowed(60, 30, 40, 2);
+    const model = measured(before, ...floor(before, 2));
+    expect(lengths(model, [before])[0]).toBeCloseTo(56, 3);
+    const there = follow(model, [before], [after]);
+    expect(there.moved).toBe(2);
+    expect(lengths(there.model, [after])[0]).toBeCloseTo(wanted, 3);
+    expect(lengths(follow(there.model, [after], [before]).model, [before])[0]).toBeCloseTo(56, 3);
+  });
+
+  it("tells the hollow of a closed box from the box, though both have one middle", () => {
+    const [before, after] = [hollowed(60, 30, 40, 2, true), hollowed(80, 30, 40, 2, true)];
+    const there = follow(measured(before, ...floor(before, 2)), [before], [after]);
+    expect(lengths(there.model, [after])[0]).toBeCloseTo(76, 3);
+  });
+
+  it.each([[4, 1], [1, 4], [2, 5]])("keeps to the hollow of a closed box whose own floor goes from %s to %s mm (Antigravity, round 1)", (from, to) => {
+    const [before, after] = [hollowed(60, 30, 40, 2, true, {}, from), hollowed(60, 30, 40, 2, true, {}, to)];
+    const inside = floor(before, 2).map((place) => place.setY(from - 15)) as [THREE.Vector3, THREE.Vector3];
+    const there = follow(measured(before, ...inside), [before], [after]);
+    expect(there.moved).toBe(2);
+    expect(there.model.points[0].attachment!.normalized[1] * 30).toBeCloseTo(to - 15, 3);
+    expect(lengths(there.model, [after])[0]).toBeCloseTo(56, 3);
+  });
+
+  it("takes a point on the flat of a D along with the flat, not round the circle (Antigravity, round 1)", () => {
+    const d = (flat: number) => {
+      const turn = 2 * Math.PI - flat;
+      const rim = Array.from({ length: 41 }, (_, index) => new THREE.Vector3(20 * Math.cos(flat / 2 + turn * index / 40), 0, 20 * Math.sin(flat / 2 + turn * index / 40)));
+      return [[...rim, rim[0].clone()]];
+    };
+    const [wide, narrow] = [Math.PI / 5, Math.PI / 10];
+    const moved = matchTapeEdges(d(wide), d(narrow))!.point(new THREE.Vector3(20 * Math.cos(wide / 2), 0, 0), false)!;
+    expect(moved.x).toBeCloseTo(20 * Math.cos(narrow / 2), 3);
+  });
+
+  it("knows a body with kept bands at another size as another form, however fine its mesh (Antigravity, round 1)", () => {
+    const chamfer = { kind: "chamfer" as const, amount: 4, edgeCount: 1 };
+    const banded = hollowed(60, 30, 40, 2, false, { edgeResizeMode: "preserve", edgeTreatments: [chamfer], edgeTreatmentHistory: undefined } as unknown as Partial<WorkplaneShape>);
+    expect(tapeShapeTopologyKey({ ...banded, width: 80 })).not.toBe(tapeShapeTopologyKey(banded));
+    const plain = hollowed(60, 30, 40, 2);
+    expect(tapeShapeTopologyKey({ ...plain, width: 80 })).toBe(tapeShapeTopologyKey(plain));
+  });
+
+  it("leaves a body alone that is only stretched until it is hollowed again, and goes along then", () => {
+    const before = hollowed(60, 30, 40, 2);
+    const stretched = { ...before, width: 80, size: 80 };
+    const model = measured(before, ...floor(before, 2));
+    expect(follow(model, [before], [stretched]).moved).toBe(0);
+    const there = follow(model, [stretched], [hollowed(80, 30, 40, 2)]);
+    expect(lengths(there.model, [hollowed(80, 30, 40, 2)])[0]).toBeCloseTo(76, 3);
+  });
+
+  it("goes with the bands kept along treated edges", () => {
+    // The mesh stays the same here; what lies within the zone of the chamfer keeps its measure when the body is resized.
+    const chamfer = { kind: "chamfer" as const, amount: 4, edgeCount: 1 };
+    const before = hollowed(60, 30, 40, 2, false, {
+      edgeResizeMode: "preserve", edgeTreatments: [chamfer], edgeTreatmentHistory: [{ id: "c", createdAt: 1, feature: chamfer, before: start("box") }],
+    } as unknown as Partial<WorkplaneShape>);
+    const after = { ...before, width: 80, size: 80 };
+    const there = follow(measured(before, ...floor(before, 2)), [before], [after]);
+    expect(there.moved).toBe(2);
+    expect(lengths(there.model, [after])[0]).toBeCloseTo(76, 3);
+  });
+
+  it("gives no answer for a wall of hundreds of pockets of one form, instead of running out of memory", () => {
+    const cube = (x: number, size: number) => {
+      const corners = [0, 1, 2, 3, 4, 5, 6, 7].map((n) => new THREE.Vector3(x + (n & 1) * size, (n >> 1 & 1) * size, (n >> 2) * size));
+      return [[0, 1], [2, 3], [4, 5], [6, 7], [0, 2], [1, 3], [4, 6], [5, 7], [0, 4], [1, 5], [2, 6], [3, 7]].map(([a, b]) => [corners[a], corners[b]]);
+    };
+    const row = (count: number, size: number) => Array.from({ length: count }, (_, index) => cube(index * 5, size)).flat();
+    expect(matchTapeEdges(row(20, 2), row(20, 3))).not.toBeNull();
+    expect(matchTapeEdges(row(2000, 2), row(2000, 3))).toBeNull();
+  });
+
+  it("knows no edges of an imported mesh, which is only stretched", () => {
+    expect(tapeEdgesOfShape({ ...hollowed(60, 30, 40, 2), edgeTreatments: undefined, edgeTreatmentHistory: undefined })).toEqual([]);
   });
 });

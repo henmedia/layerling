@@ -69,6 +69,7 @@ export function ThemeSwitch() {
         ref={buttonRef}
         type="button"
         className={`theme-switch-button${isOpen ? " active" : ""}`}
+        data-tool-card="top-theme"
         onClick={() => setIsOpen((prev) => !prev)}
         aria-label={t("common.theme")}
         aria-expanded={isOpen}

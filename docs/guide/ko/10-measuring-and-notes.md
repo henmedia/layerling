@@ -131,6 +131,8 @@ summary: 줄자, 눈금자 및 직각자, 원점까지의 거리, 파트에 부�
 
 기준점은 작업실의 연필 표시나 제도용 기준점처럼 공간상에 찍는 단순한 표시입니다. 어떤 바디에도 속하지 않고 출력되지도 않으며, 다른 개체들이 여기에 스냅됩니다. 바디를 오른쪽 버튼으로 클릭하고 {{ui:contextMenu.markCenter}}, {{ui:contextMenu.markCorners}} 또는 {{ui:contextMenu.markMidpoints}} 메뉴를 선택하면 바디의 윗면(여러 개를 선택한 경우 전체 선택 영역의 윗면)에 기준점이 생성됩니다. {{ui:contextMenu.markFaceCenter}} 메뉴를 선택하면 옆면이나 끝면 등 오른쪽 버튼으로 클릭한 평면의 한가운데에 기준점이 찍힙니다. 회전 중심점이 설정되어 있을 때는 {{ui:contextMenu.markPivot}} 메뉴로 정확히 그 중심점 위치에 기준점을 찍어 다른 파트의 중심이 회전 기준점에 스냅되도록 할 수 있습니다.
 
+![{{ui:detail.referencePoints}}](shot:tool-reference-points)
+
 - 기준점을 드래그하여 이동하면 바디의 꼭짓점, 모서리와 면의 중앙, 실제 모서리 및 다른 기준점에 스냅되며, [[Alt]] 키를 누른 상태에서는 스냅 없이 자유롭게 움직일 수 있습니다. 또는 기준점을 클릭해 현재 좌표를 확인하고 설정된 단위로 새 좌표를 직접 입력할 수도 있습니다. 좌표 카드가 작업 영역을 가릴 경우 각 카드의 제목 표시줄을 드래그해 개별적으로 치울 수 있으며, 다른 카드는 제자리에 남고 제목을 더블클릭하면 원래 위치로 돌아옵니다. 가장 마지막에 조작한 카드가 다른 카드보다 앞쪽에 표시됩니다. 카드 안의 **모두 삭제** 버튼이나 바디 또는 3D 보기 빈 공간의 오른쪽 클릭 메뉴에 있는 **모든 기준점 삭제**를 선택하면 모든 기준점을 한 번에 삭제합니다. 개별 기준점을 지울 때는 {{ui:common.delete}} 버튼을 누르면 해당 기준점이 삭제됩니다.
 - 줄자로도 기준점을 표시할 수 있습니다. 측정선 가운데에 있는 절반이 채워진 표시({{ui:camera.tapeMarkMiddle}})를 클릭하면 구멍의 중심 등 측정 구간의 한가운데에 기준점이 생성됩니다. 또한 줄자가 꼭짓점처럼 기준점에도 스냅되므로 기준점에서부터 거리를 잴 수 있습니다.
 - 도형을 드래그할 때 다른 도형에 스냅되는 것과 마찬가지로({{ui:workspace.objectSnap}}) 도형의 모서리와 중심이 기준점에 스냅됩니다. 직각자 역시 기준점에 스냅됩니다.
@@ -138,6 +140,8 @@ summary: 줄자, 눈금자 및 직각자, 원점까지의 거리, 파트에 부�
 - AI 에이전트는 `layerling_add_reference_points`, `layerling_list_reference_points`, `layerling_remove_reference_points` 도구로 기준점을 추가, 조회 및 삭제할 수 있습니다.
 
 **안내선:** 바디를 마우스 오른쪽 버튼으로 클릭하고 {{ui:contextMenu.guideLine}}을 선택하면 윗면의 하나 이상의 모서리에 평행한 점선 안내선을 mm 단위 오프셋(양수 = 안쪽, 음수 = 바깥쪽, 0 = 모서리 위)으로 배치할 수 있습니다. 안내선은 활성 플레이트 가장자리까지 뻗어 나가며 출력되지 않고 기준점과 함께 표시되거나 숨겨집니다({{ui:visibility.notes}}). 도형을 드래그하거나 크기를 조절할 때 가장자리와 중심이 안내선에 스냅되며, 두 안내선이 교차하는 지점도 스냅 지점으로 작동합니다. 주황색 핸들을 클릭해 확인하거나 삭제하거나 {{ui:contextMenu.removeAllGuideLines}}을 사용하세요. AI는 `layerling_add_guide_lines`, `layerling_list_guide_lines`, `layerling_remove_guide_lines`로 추가·조회·삭제할 수 있습니다.
+
+![{{ui:guideLine.cardTitle}}](shot:tool-guide-lines)
 
 ## 참조 이미지
 

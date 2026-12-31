@@ -24,6 +24,7 @@ Düzenleyici bunun ardından ızgaralı bir sayfa gösterir. Burası sizin çizi
 ### Çizim araçları
 
 ::: icon=line {{ui:sketch.line}} | [[1]]
+= Noktadan noktaya düz çizgiler çizer.
 Noktalara birbiri ardına tıklayın.
 Yeni çizgiyi yatay ve dikey dahil 15° adımlarla hizalamak için [[Shift]] tuşunu basılı tutun.
 [[X]] veya [[Y]] tuşuna dokunmak bunun yerine çizgiyi siz tıklayana kadar tam yatay veya dikey tutar; kesik bir çizgi ve üstte bir not bunu gösterir, aynı tuş yeniden bırakır.
@@ -34,6 +35,7 @@ Uzunluğun kaç olacağını yazmak için bkz. [Sayılarla çizgiler](#lines-by-
 :::
 
 ::: icon=arc {{ui:sketch.arc}} | [[2]]
+= Üç noktadan geçen bir çember yayı çizer.
 Yayın iki ucuna tıklayın.
 Yayın içinden geçeceği üçüncü bir noktaya tıklayın.
 => Bu üçüncü tıklamaya kadar işaretçiyi bir önizleme takip eder; tıklamadan sonra mesajda yarıçap belirtilir.
@@ -43,6 +45,7 @@ Yayın içinden geçeceği üçüncü bir noktaya tıklayın.
 :::
 
 ::: icon=bezier {{ui:sketch.bezier}} | [[3]]
+= Her noktada sürüklenen tutamaçlarla Bézier eğrileri çizer.
 Bir noktaya tıklayın ve Illustrator veya Inkscape'teki kalem aracında olduğu gibi çizginin devam etmesi gereken yöne doğru sürükleyin.
 => Ne kadar uzağa sürükerseniz o kadar çok bükülür.
 => Siz sürüklerken yeni noktaya giden bölüm de bükülür; böylece ne elde edeceğinizi görürsünüz.
@@ -54,6 +57,7 @@ Bir noktaya tıklayın ve Illustrator veya Inkscape'teki kalem aracında olduğu
 :::
 
 ::: icon=smooth {{ui:sketch.smooth}} | [[4]]
+= Tıkladığınız noktalardan geçen akıcı bir eğri çizer.
 Noktalara birbiri ardına tıklayın.
 => Tıkladığınız noktalardan akıcı bir yol geçirir.
 > Açık bir çizginin iki ucunda eğri doğrudan bir sonraki noktaya yönelir, bu nedenle ilk ve son bölüm diğerlerinden daha az bükülür. Birini daha fazla bükmek için uç noktasını {{ui:sketch.select}} ile seçip tutamacını sürükleyin. Kapalı bir dış hatta her nokta aynı şekilde bükülür.
@@ -62,11 +66,13 @@ Noktalara birbiri ardına tıklayın.
 ::: Çizgiyi kapatma veya sonlandırma
 Dış hattı kapatmak için sonunda ilk noktaya tekrar tıklayın.
 Dış hattı kapatmadan çizgi zincirini sonlandırmak için işaretçiyi hareket ettirmeden sağ tıklayın veya son noktaya çift tıklayın.
+[[Esc]] de zinciri sonlandırır ve araç bir sonraki çizgi için etkin kalır; ikinci bir [[Esc]] {{ui:sketch.select}} aracına geri döner.
 Bir zincirin ortasında {{ui:sketch.line}}, {{ui:sketch.bezier}} veya {{ui:sketch.smooth}} aracına geçerseniz çizgi son noktasından devam eder.
 => Gövde yalnızca **kapalı** bir dış hattan oluşur.
 :::
 
 ::: icon=freehand {{ui:sketch.freehand}} | [[5]]
+= Düzenlenebilir nokta ve eğrilere dönüşen serbest el çizimleri yapar.
 Kalem, parmak veya fare ile kâğıt üzerinde olduğu gibi çizin.
 => Kaldırdığınızda çizgi sıradan noktalara dönüşür: keskin döndüğü yerlerde köşe, aralarında yumuşak noktalar oluşur ve yalnızca şeklin gerektirdiği kadar nokta konur; böylece her biri sonradan sürüklenebilir.
 İnce ayrıntılar için yakınlaştırın: ne kadar yakından bakarsanız çizgi elinizi o kadar yakından takip eder.
@@ -83,6 +89,7 @@ O çizgiyi sürdürmek için açık bir uçtan başlayın veya açık bir uçta 
 ### Şekiller
 
 ::: {{ui:sketch.addShape}}
+= Dikdörtgen, daire, çokgen veya yıldız gibi hazır bir şekil yerleştirir.
 Hazır bir dış hat seçin: {{ui:sketch.rectangle}}, {{ui:sketch.circle}}, {{ui:sketch.ellipse}}, {{ui:sketch.halfCircle}}, {{ui:sketch.pieSlice}}, {{ui:sketch.boltCircle}} (delikli bir disk), {{ui:sketch.triangle}}, {{ui:sketch.hexagon}}, {{ui:sketch.polygon}} veya {{ui:sketch.star}}.
 İşaretçiyle taşımak için tıklayın ve yerleştirmek istediğiniz yere tıklayın ({{ui:workspace.cruise}} kapalıysa çizimin başlangıç noktasına yerleşir; [[Esc]] iptal eder) ya da menüden istediğiniz yere sürükleyin. Yeni şekil hemen seçili kalır.
 Menünün alt kısmındaki {{ui:sketch.polygonSides}} çokgenin kenar sayısını ve yıldızın köşe sayısını, {{ui:sketch.starInner}} ise yıldızın girintilerinin merkeze doğru ne kadar derinleşeceğini (dış yarıçapın yüzde 10 ila 90'ı) belirler.
@@ -92,6 +99,7 @@ Menünün alt kısmındaki {{ui:sketch.polygonSides}} çokgenin kenar sayısın�
 :::
 
 ::: {{ui:sketch.importSvg}}
+= Bir SVG dosyasını gerçek boyutunda çizgi ve eğriler olarak taslağa aktarır.
 {{ui:sketch.group.draw}} grubundan bir SVG dosyasını doğrudan çizgiler ve Bézier eğrileri olarak çizime aktarın; hem kapalı konturlar hem de açık çizgiler dosyadaki boyutuyla gelir. Dosya sayfa boyutunu milimetre, santimetre, inç veya punto olarak belirtiyorsa (`width="14.9906mm"`), CorelDRAW, Illustrator veya Inkscape dışa aktarımlarının yaptığı gibi, dosyanın kendi koordinat ızgarası ne kadar ince olursa olsun tam bu boyutu alırsınız; böyle bir boyutu olmayan dosya bir birim bir milimetre olarak okunur.
 Tüm aktarılan çizgileri tek adımda yardımcı çizgi olarak almak ve süpürme yolu olarak kullanmak için {{ui:sketch.importSvgConstruction}} seçeneğini kullanın.
 => Aktarılan çizgiler seçili kalır, böylece hemen taşıyabilir, ölçekleyebilir veya yerleştirebilirsiniz; [[Ctrl]]+[[Z]] tüm aktarımı tek adımda geri alır.
@@ -108,6 +116,7 @@ Bunun yerine diğer çizgilerin üzerinden bir çizgi çizerseniz layerling her 
 ### Seçme ve değiştirme
 
 ::: icon=select {{ui:sketch.select}}
+= Noktaları, çizgileri ve şekilleri seçer, taşır, boyutlandırır ve döndürür.
 Bir noktaya veya çizgiye tıklayıp sürükleyerek taşıyın.
 Dış hattın tamamını seçmek için kapalı bir dış hattın içine tıklayın; bir deliğin içine tıklamak deliği seçer.
 => Doğrudan sürükleyebilir veya yeniden boyutlandırabilirsiniz.
@@ -123,7 +132,7 @@ Sürüklerken fare tekerleğini çevirerek sürüklediğinizi sürükleme yönü
 ::: Seçimin etrafındaki çerçeve
 Genişliği ve yüksekliği birlikte değiştirmek için bir köşe tutamacını sürükleyin; oranları korumak için [[Shift]], merkeze göre ölçeklemek için [[Alt]] tuşunu basılı tutun ([[Shift]] ile birlikte kullanılabilir).
 Yalnızca tek bir yönü değiştirmek için bir kenar tutamacını sürükleyin ([[Alt]] ile merkeze göre simetrik).
-Yeni bir boyut yazmak için genişlik veya yükseklik kutucuğuna tıklayın; toplam ("60+12.5") veya yüzde ("150%") olarak da yazabilirsiniz.
+Yeni bir boyut yazmak için genişlik veya yükseklik kutucuğuna tıklayın; toplam ("60+12,5") veya yüzde ("150%") olarak da yazabilirsiniz.
 Seçimin tamamını kendi merkezi etrafında döndürmek için köşelerin ötesindeki kıvrımlı okları sürükleyin.
 => İşaretçinin üzerindeki sayı açıyı gösterir; [[Shift]] basılı tutulduğunda 15° adımlarla döner.
 => Döndürürken bir halka görünür: işaretçi halkanın içindeyken dönüş 22,5° adımlara oturur, dışındayken ızgaradan bağımsız olarak tam derecelerle ilerler.
@@ -148,6 +157,7 @@ Kilidini açmak için seçiliyken köşesindeki asma kilide tıklayın veya {{ui
 :::
 
 ::: icon=refine {{ui:sketch.refine}}
+= Çizgiye nokta ekler veya şekli açık bırakmadan noktaları kaldırır.
 Bir nokta eklemek için bir bölüme tıklayın.
 => Araç seçili kalır; böylece art arda birkaç nokta ekleyebilirsiniz.
 {{ui:sketch.select}} ile bir çizgiye çift tıklamak da oraya bir nokta ekler.
@@ -157,6 +167,7 @@ Kaldırmak için bir noktaya tıklayın.
 :::
 
 ::: icon=erase {{ui:sketch.erase}}
+= Tıkladığınız veya üzerinden geçtiğiniz nokta, çizgi veya yay parçalarını siler.
 Kaldırmak için bir noktaya veya çizgiye tıklayın.
 İçindeki her şeyi silmek için birkaçının üzerine bir pencere sürükleyin.
 Bir şey seçiliyken bu düğme seçimi siler.
@@ -170,6 +181,7 @@ Bir şey seçiliyken bu düğme seçimi siler.
 :::
 
 ::: icon=image {{ui:sketch.addImage}}
+= Üzerinden çizmek için taslağın altına bir şablon görsel yerleştirir.
 Üzerinden çizim yapmak için çizimin altına bir şablon resmi yerleştirin, bkz. [Şablon olarak bir resim](#a-picture-as-template).
 :::
 
@@ -206,6 +218,8 @@ Hiçbir şey seçili değilken boş bir noktaya çift tıklayarak orayı görün
 > Ayarlardaki {{ui:workspace.doubleClickCentersView}} seçeneği çift tıklamayı kapatır.
 :::
 
+= {{ui:sketch.showMeasurements}} çizimdeki çizgi uzunluklarını, açıları ve nokta koordinatlarını gizler ve gösterir.
+
 ::: Ölçüler
 Bir çizgiye veya noktaya tıklayın.
 => Çizim, çizginin uzunluğunu ya da bir nokta için orada buluşan çizgilerin uzunluklarını gösterir.
@@ -227,7 +241,7 @@ Düz bir çizginin ölçü kutucuğuna tıklayın ve uzunluğu yazın.
 
 {{ui:sketch.line}} veya {{ui:sketch.smooth}} ile ilk noktayı belirledikten sonra sadece bir sayı yazın: çizginin yanında çalışma alanının birimi cinsinden {{ui:sketch.typedLength}} ve derece cinsinden {{ui:sketch.typedAngle}} olmak üzere iki alan açılır. [[<]] veya [[Tab]] açı alanına geçer; böylece AutoCAD'de olduğu gibi "50<30" yazmak 30° açıyla 50 mm uzunluğunda bir çizgi verir. [[Enter]] noktayı yerleştirir ve hemen bir sonraki çizgiyi yazabilirsiniz; [[Esc]] çizgi zincirini sonlandırmadan alanları kapatır.
 
-Açı sağdan başlayarak saat yönünün tersine sayılır: sağa 0°, yukarı 90°, sola 180°, aşağı 270°. Bu alanı boş bırakırsanız çizgi işaretçiyi takip eder; böylece yalnızca uzunluğu verir ve yönü fareyle gösterirsiniz. "40+12.5" gibi toplamlar her iki alanda da çalışır. Nokta tablanın çok dışına düşecek olursa alan bunu bildirir ve başka bir değer bekler.
+Açı sağdan başlayarak saat yönünün tersine sayılır: sağa 0°, yukarı 90°, sola 180°, aşağı 270°. Bu alanı boş bırakırsanız çizgi işaretçiyi takip eder; böylece yalnızca uzunluğu verir ve yönü fareyle gösterirsiniz. "40+12,5" gibi toplamlar her iki alanda da çalışır. Nokta tablanın çok dışına düşecek olursa alan bunu bildirir ve başka bir değer bekler.
 
 ## Düz bir kenarı eğriltme
 
@@ -251,11 +265,14 @@ Değerler de yazılabilir. Seçili bir nokta çubukta {{ui:sketch.selectionX}} v
 
 Kilitli bir nokta yerinde kalır ve yazılan bir değer bunun etrafında çalışır: bir uzunluk çizginin serbest ucunu hareket ettirir, bir açı ise uzak ucu serbest olan çizgiyi döndürür. Tek bir nokta da kilitlenebilir: seçin ve [[Ctrl]]+[[L]] tuşlarına basın. Bu şekilde bir dış hattı bir köşeden diğerine hassas biçimde oluşturabilirsiniz: bir köşeyi kilitleyin, sonraki çizginin uzunluğunu ve açısını yazın, ucunu kilitleyin ve devam edin.
 
-Bir noktayı taşımak üç açıyı değiştirir: noktanın kendisindeki ve çizgilerinin uzak uçlarındaki iki komşu köşedeki açıları. Bu yüzden layerling o ikisini de gösterir ve her birine tıklanıp değer yazılabilir. Böylece örneğin sol üst nokta seçiliyken (bunun için hareket eden nokta odur) sol alt köşeyi 75,5° olarak ayarlayabilirsiniz. Burada da hesaplama yapabilirsiniz, örn. "90-14.5".
+Bir noktayı taşımak üç açıyı değiştirir: noktanın kendisindeki ve çizgilerinin uzak uçlarındaki iki komşu köşedeki açıları. Bu yüzden layerling o ikisini de gösterir ve her birine tıklanıp değer yazılabilir. Böylece örneğin sol üst nokta seçiliyken (bunun için hareket eden nokta odur) sol alt köşeyi 75,5° olarak ayarlayabilirsiniz. Burada da hesaplama yapabilirsiniz, örn. "90-14,5".
 
 Bir eğrinin birleştiği veya ikiden fazla çizginin buluştuğu bir köşede açı gösterilmez. Soldaki görünüm çubuğundaki {{ui:sketch.showMeasurements}} düğmesi açıyı uzunluklarla birlikte gizler.
 
 ## Köşeleri yuvarlama veya pah kırma
+
+= {{ui:sketch.chamferCorner}}: dış hattın bir köşesini eğik olarak keser.
+= {{ui:sketch.filletCorner}}: dış hattın bir köşesini belirlediğiniz yarıçapla yuvarlar.
 
 Bir köşe noktasına tıklayın ve {{ui:sketch.filletCorner}} veya {{ui:sketch.chamferCorner}} seçeneğini seçin. {{ui:sketch.filletRadius}} veya {{ui:sketch.chamferDistance}} için küçük bir alan belirir. Boyutu girin ve onay işaretiyle onaylayın. Bu, iki düz çizgi arasındaki köşeler için çalışır. Alan, yuvarlatma ve pah için ayrı ayrı, en son kullandığınız ölçüyle başlar; böylece sonraki köşe bir tık ve [[Enter]] ile aynısını alır.
 
@@ -265,6 +282,8 @@ Aynı anda birden fazla köşe de yapılabilir: bunları [[Shift]] ile tek tek t
 
 ## Aynalama
 
+= Seçili nokta ve çizgilerin bir kopyasını dikey veya yatay bir eksene ya da düz bir çizgiye göre aynalar.
+
 Noktaları ve çizgileri seçin (tıklayın, [[Shift]] ile tıklayın veya etraflarına bir çerçeve çekin) ve çubuktaki {{ui:sketch.mirror}} düğmesine tıklayın. Ardından ekseni seçin: {{ui:sketch.mirrorLeftRight}} tablanın ortasından geçen dikey eksen boyunca, {{ui:sketch.mirrorTopBottom}} yatay eksen boyunca ve {{ui:sketch.mirrorAcrossLine}} ise ardından tıkladığınız çizimdeki düz bir çizgi boyunca aynalar. Kopya diğer tarafa eklenir ve orijinal kalır; hiçbir şey birbirine bağlı değildir, bu nedenle her birini tek başına değiştirebilirsiniz. Eksen üzerinde yer alan noktalar paylaşılır; böylece uçları eksen üzerinde duran yarım bir dış hat tek bir kapalı dış hat haline gelir: bir braketin yarısını çizin, seçin, aynalayın ve gövdeyi oluşturun. Bir yardımcı çizgi iyi bir eksen oluşturur. [[Esc]] iptal eder.
 
 ## Yardımcı çizgiler
@@ -272,7 +291,7 @@ Noktaları ve çizgileri seçin (tıklayın, [[Shift]] ile tıklayın veya etraf
 Yardımcı çizgi, gövdenin bir parçası olmadan noktaları yerleştirmenize yardımcı olur. Kesikli olarak çizilir ve hiçbir zaman dış hat olarak sayılmaz: Şeklin ötesine istediğiniz kadar uzatabilirsiniz, gövde büyümez.
 
 - {{ui:sketch.group.draw}} grubunda {{ui:sketch.construction}} ([[6]]) düğmesini açın. Ölçü girerek oluşturduklarınız da dahil olmak üzere yeni çizgiler artık yardımcı çizgi olur. Düğmeye tekrar basıldığında normal çizgilere dönülür.
-- Önceden çizdiğiniz bir çizgiye tıklayıp {{ui:sketch.makeConstruction}} seçeneğini seçtiğinizde o çizgi yardımcı çizgiye dönüşür. {{ui:sketch.makeSolid}} ise onu yeniden normal çizgi yapar. Bu özellik birden fazla seçili çizgi veya tüm bir seçili şekil için de çalışır (çerçeve çekin veya [[Ctrl]]+[[A]] tuşlarına basın): tek tıklama tüm seçili çizgileri tek bir geri alma adımında dönüştürür.
+- Önceden çizdiğiniz bir çizgiye tıklayıp {{ui:sketch.makeConstruction}} seçeneğini seçtiğinizde o çizgi yardımcı çizgiye dönüşür. {{ui:sketch.makeSolid}} ise onu yeniden normal çizgi yapar. Bu özellik birden fazla seçili çizgi veya tüm bir seçili şekil için de çalışır (çerçeve çekin veya [[Ctrl]]+[[A]] tuşlarına basın): tek tıklama tüm seçili çizgileri tek bir geri alma adımında dönüştürür. Bir yardımcı çizginin bir ucundan diğer ucuna normal çizgi çizdiğinizde onun yerini alır.
 - Yeni noktalar, bir yardımcı çizginin başka bir çizgiyle kesiştiği yere (bunu mavi bir halka gösterir) ve yardımcı çizginin uçlarına yakalanır. Böylece bir köşeyi hesaplama yapmadan bir orta noktaya, bir kenardan sabit bir uzaklığa veya bir kesişime yerleştirebilirsiniz.
 - Yeni noktalar ayrıca eskizdeki her düz çizginin orta noktasına, her dairenin ve yuvarlatılmış köşenin merkezine ve altta gösterilen bir kutunun kenarlarının orta noktalarına da yakalanır. Sürüklenen bir nokta, kendi çizgilerinin orta noktasını yok sayar.
 - Sürüklediğiniz bir seçim, hem orta noktasından hem de kendi noktalarından yakalanır: diğer çizgilerin uçlarına, köşelerine ve orta noktalarına, dairelerin ve diğer kapalı dış hatların merkezlerine, yardımcı çizgilerin kesiştiği yerlere ve alttaki gövdenin köşelerine oturur; mavi bir halka tam konumu gösterir. {{ui:sketch.addShape}} içinden yerleştirilen veya sürüklenen bir şekil de bu noktalara orta noktasından oturur. Yalnızca ızgaraya bağlı kalmak için [[Alt]] tuşunu basılı tutun.
@@ -281,10 +300,14 @@ Yardımcı çizgi, gövdenin bir parçası olmadan noktaları yerleştirmenize y
 
 ## Eskizden gövde oluşturma
 
-{{ui:sketch.finishSketch}} düğmesine tıklayın. Dış hat, çalışma düzlemi üzerinde bir gövde olarak yükselir. Ayarlarından yüksekliğini, rengini ve diğer tüm özelliklerini başka herhangi bir şekilde olduğu gibi değiştirebilirsiniz. Gövdeyi yeniden boyutlandırdığınızda layerling bir an sonra onu eskizden yeniden oluşturur ve eskiz de onunla birlikte büyür. Böylece pah ve yuvarlatma kabul eden kesin bir gövde olarak kalır ve bir sonraki düzenlemenizde eskiz, gövdenin güncel boyutuna sahip olur.
+Ekstrüzyonda üst çubuktan {{ui:sketch.extrudeHeight}} değerini önceden ayarlayabilirsiniz (varsayılan 10 mm; mevcut bir gövdeyi düzenlerken geçerli yüksekliği gösterilir). {{ui:sketch.finishSketch}} düğmesine tıklayın. Dış hat, çalışma düzlemi üzerinde bir gövde olarak yükselir. Ayarlarından yüksekliğini, rengini ve diğer tüm özelliklerini başka herhangi bir şekilde olduğu gibi değiştirebilirsiniz. Gövdeyi yeniden boyutlandırdığınızda layerling bir an sonra onu eskizden yeniden oluşturur ve eskiz de onunla birlikte büyür. Böylece pah ve yuvarlatma kabul eden kesin bir gövde olarak kalır ve bir sonraki düzenlemenizde eskiz, gövdenin güncel boyutuna sahip olur.
 İçinde hiçbir şey olmayan bir eskiz, tıpkı {{ui:sketch.cancel}} ile olduğu gibi {{ui:sketch.finishSketch}} ile doğrudan kapatılır. Bir gövdenin eskizini açıp içindeki her şeyi sildiyseniz, {{ui:sketch.finishSketch}} gövdeyi kaldırır; Geri Al işlemi gövdeyi geri getirir. Dış hat kapalı değilse, mesaj bunu bildirir ve siz eskizi değiştirene kadar açık uçlar kırmızı halkayla işaretlenir.
 
+Tek bir eskizdeki birden fazla dış hat tek bir gövde oluşturur; {{ui:editor.tool.ungroup}} veya {{ui:inspector.separateParts}} her dış hattan ayrı bir gövde yapar. Her parçanın kendi eskizini koruması için bunu kenarları yuvarlamadan önce yapmak en iyisidir.
+
 Her kapalı dış hat açıkça ayırt edilebilir olmalıdır. Örneğin bir dikdörtgenin iki köşesinin ikinci bir yolla birbirine bağlanması gibi üç veya daha fazla çizginin kesişip belirsizlik oluşturduğu yerlerde {{ui:sketch.finishSketch}} hiçbir şey oluşturmaz: Oradaki gereksiz çizgileri silene kadar söz konusu noktalar kırmızı halkayla gösterilir. Yalnızca tek bir noktayı paylaşan iki dış hat sorun oluşturmaz. Dışarı taşan bir uç gibi hiçbir kapalı dış hatta ait olmayan çizgiler gövdeye dahil edilmez ve mesajda bunlardan kaç tane olduğu belirtilir. Bir noktanın komşusunun üzerine sürüklenmesiyle uzunluğu sıfıra düşen kenarlar otomatik olarak kapatılıp kaldırılır.
+
+= {{ui:sketch.showPartEdges}} çizim düzleminde diğer gövdelerin tüm kenarlarını gösterme, yalnızca soluk dış hatlar veya gizleme arasında geçiş yapar.
 
 Çalışma düzlemi bir gövdenin yan yüzeyi üzerindeyse, o yüzeye baktığınız yönden çizim yaparsınız: Eskizdeki yukarı yön, tamamlanan gövdede de yukarı yöndür. Eskiz görünümündeki gövdenin soluk dış hattı, gövdenin nerede durduğunu gösterir. Çalışma düzlemi bir gövdeyi kesip geçiyorsa, eskiz görünümü bunun yerine o kesitin dış hattını gösterir; böylece içi boş bir gövde halka şeklinde görünür ve eskizi duvarlarıyla hizalayabilirsiniz. Bu dış hatların bir köşesine yakın bir yere koyduğunuz veya sürüklediğiniz bir nokta tam olarak köşeye yakalanır; bunu küçük mavi bir halka gösterir. Bu sayede çalışma düzlemi tam olarak üzerlerinde olmasa bile diğer gövdelerin kenarlarını eskize alabilirsiniz. Mevcut bir parçanın üzerinden çizim yapmak için {{ui:sketch.showPartEdges}} seçeneğini (soldaki görünüm düğmelerindeki katmanlar düğmesi) açın: Hangi yükseklikte olurlarsa olsunlar, gövdelerin tüm kenarları sanki içlerinden bakıyormuşsunuz gibi eskiz düzlemine ince ve soluk biçimde çizilir. Örneğin bir ön yüzeye yerleştirilmiş dik bir düzlem, bu şekilde ön görünümü gösterir. Bu tercih tarayıcıda saklanır.
 Görünüm çubuğundaki katmanlar simgeli düğmenin üç durumu vardır: tüm kenarlarıyla parçalar, yalnızca soluk dış hatları ya da sadece engel oluyorlarsa tamamen gizlenmiş hali; gizlenen parçalara yakalama yapılmaz. Eskizdeki başka bir noktanın hizasına veya yanına yakın çizdiğiniz ya da sürüklediğiniz bir nokta onunla hizalanır ve kesikli mavi bir çizgi bunu gösterir; [[Alt]] noktayı yalnızca ızgara üzerinde tutar. Bir seçimin çerçevesi içinde, çizgilerinden hiçbirine değmeden tıklamak seçimi bırakır; böylece boş bir yer bulmak için uzaklaşmanız gerekmez.
@@ -342,6 +365,8 @@ Döndürmede kontur ince bir duvar oluşturur: Bir vazonun veya kupanın duvarı
 
 Konturu eskizi açmadan da ayarlayabilirsiniz: Bir eskiz gövdesinin özelliklerinde {{ui:prop.sketchFill}} altından {{ui:prop.sketchFill.area}}, {{ui:prop.sketchFill.outside}}, {{ui:prop.sketchFill.inside}} veya {{ui:prop.sketchFill.center}} seçeneğini {{ui:prop.sketchLineWidth}} ve {{ui:sketch.strokeJoin}} ile birlikte seçin. Gövde bulunduğu yerde hemen yeniden oluşturulur. Bunlar Tinkercad'in SVG içe aktarma dolgu modlarıyla eşleşir: varsayılan, dış çizgi ve iç çizgi. {{ui:prop.sketchFill.grow}} alanı dolu tutar ve sivri, yuvarlak veya pahlı köşelerle her yandan çizgi genişliği kadar büyütür: Çok renkli bir baskıda bir logonun altına taban katmanı yapmak için idealdir; tek başına dış kontur yalnızca bir halka verirdi. {{ui:prop.sketchFill.shrink}} bunun tam tersini yapar: Alan dolu kalır ve kenarı delikler dahil (delikler büyür) her yandan çizgi genişliği kadar içeri çekilir. Geçmeli bir uyum için aynı eskizin kopyalarında ikisini birden kullanın: Delik çizildiği boyutta kalsın, içinden geçecek parça {{ui:prop.sketchFill.shrink}} ile 0,5 mm küçültülsün ya da aynı dış hattan kesilen bir şeklin içinde bir duvar oluşturulsun. Dış hattın izin verdiğinden büyük bir genişlik geriye hiçbir şey bırakmaz. Eskizin kontur penceresinde aynı iki seçenek {{ui:sketch.strokeAlign}} altında bulunur. Dışta, içte veya ortalanmış bir çizgiyle {{ui:prop.sketchCuttingEdge}} duvarın üstünü keskinleştirir: Üst kısmı, bir kurabiye kalıbında olduğu gibi her iki yandan 45° pah ile bu genişliğe doğru incelir. 0 değeri üstü düz bırakır; çizgi genişliğini değiştirdiğinizde keskin kenar korunur.
 
+![{{ui:prop.sketchFill}}](shot:tool-sketch-fill)
+
 {{ui:prop.sketchSilhouette}}, başka bir dış hattın içinde kalan her dış hattı (delikleri ve içlerindeki her şeyi) dışarıda bırakır. Yalnızca en dıştaki dış hat kalır. {{ui:prop.sketchFill.outside}} ile birlikte bir kurabiye kalıbı oluşturur: Bir SVG'yi iki kez içe aktarın; bir kez taban için alan olarak siluetle, bir kez de duvar için siluet ve dışa doğru 1 ila 2 mm kontur ile. Bu anahtar eskiz modundaki {{ui:sketch.stroke}} penceresinde de bulunur.
 
 Gövde yeniden oluşturulduğunda kenarlardaki yuvarlatmalar ve pahlar kaybolur. {{ui:inspector.taper}} ve {{ui:inspector.twist}} kalır; koniklik, dış hatla birlikte büyür veya küçülür.
@@ -386,13 +411,14 @@ Bir evin yanındaki ağaç, karmaşık bir arka plan önündeki bir figür gibi 
 
 | Tuş | İşlev |
 | --- | --- |
-| [[Esc]] | not aracını bırak; aksi halde etkin aracı bırak ({{ui:sketch.select}} aracına dön), ardından seçimi temizle |
-| [[Delete]] | seçili öğeyi sil |
+| [[Esc]] | not aracını bırak; aksi halde çizilen çizgiyi bitir, etkin aracı bırak ({{ui:sketch.select}} aracına dön), ardından seçimi temizle |
+| [[Delete]], [[Backspace]] | seçili öğeyi sil |
 | [[Ctrl]]+[[C]] | seçimi kopyala |
 | [[Ctrl]]+[[X]] | seçimi kes |
 | [[Ctrl]]+[[V]] | yapıştır |
 | [[Ctrl]]+[[D]] | seçimi çoğalt |
 | [[Ctrl]]+[[Z]] | geri al |
+| [[Ctrl]]+[[Shift]]+[[Z]], [[Ctrl]]+[[Y]] | yinele |
 | [[Ctrl]]+[[A]] | tüm noktaları ve çizgileri seç |
 | [[Ctrl]]+[[I]] | {{ui:sketch.addImage}} |
 | [[Shift]] | çizim sırasında: çizgiyi 15° adımlarla kilitle; sürükleme sırasında: hareketi tek eksende tut |

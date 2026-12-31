@@ -11,7 +11,7 @@ summary: ספריית הצורות, מידות במספרים ובידיות, צ
 
 ![ספריית הצורות. כל תמונה קטנה מרונדרת מהגיאומטריה האמיתית של הצורה.](shot:shape-menu)
 
-הספרייה היא רשימה אחת בקטעים, מ-{{ui:library.section.basic}} עד {{ui:library.section.bricksAdapter}}, וליד כל קטע מספר הצורות שבו. לחיצה על שם של קטע מקפלת אותו, והדפדפן זוכר מה קיפלתם; בפעם הראשונה כולם פתוחים. למעלה, {{ui:library.recent}} מכיל את ארבע הצורות האחרונות שהוספתם. שדה החיפוש מוצא צורה לפי שמה ולפי מילים אחרות עבורה, גם באנגלית וגם בגרמנית: «USB» מוצא את {{ui:shape.port}}. בזמן ההקלדה מוצגים רק הקטעים שיש בהם התאמה; שדה ריק מחזיר את הקטעים המקופלים כפי שהיו. {{ui:myShapes.title}} למעלה הוא שורה אחת עד שתשמרו שם צורה. {{ui:library.foldAll}}, מתחת לשדה החיפוש, מקפל את כל הקטעים בבת אחת והופך ל{{ui:library.openAll}}; {{ui:library.chooseSections}} מאפשר לסמן אילו קטעים הספרייה מציגה בכלל, בשביל אלה שלעולם אינכם משתמשים בהם. קטע מוסתר נשאר בחיפוש, כך שקל עדיין למצוא את הצורות שלו, והשורה בתחתית אומרת כמה קטעים מוסתרים ומחזירה את הבחירה. צורות שסומנו כמועדפות מופיעות גם תחת {{ui:library.favorites}} מיד אחרי {{ui:library.recent}}; ניתן גם לקפל ולהסתיר את {{ui:myShapes.title}}, {{ui:library.recent}} ו-{{ui:library.favorites}} דרך {{ui:library.chooseSections}}, וקיפול ידני של {{ui:myShapes.title}} מסתיר גם את הכפתורים שלו.
+הספרייה היא רשימה אחת בקטעים, מ-{{ui:library.section.basic}} עד {{ui:library.section.bricksAdapter}}, וליד כל קטע מספר הצורות שבו. לחיצה על שם של קטע מקפלת אותו, והדפדפן זוכר מה קיפלתם; בפעם הראשונה כולם פתוחים. למעלה, {{ui:library.recent}} מכיל את ארבע הצורות האחרונות שהוספתם. שדה החיפוש מוצא צורה לפי שמה ולפי מילים אחרות עבורה, גם באנגלית וגם בגרמנית: «USB» מוצא את {{ui:shape.port}}. בזמן ההקלדה מוצגים רק הקטעים שיש בהם התאמה; שדה ריק מחזיר את הקטעים המקופלים כפי שהיו. {{ui:myShapes.title}} למעלה הוא שורה אחת עד שתשמרו שם צורה. {{ui:library.foldAll}}, מתחת לשדה החיפוש, מקפל את כל הקטעים בבת אחת והופך ל{{ui:library.openAll}}; {{ui:library.chooseSections}} מאפשר לסמן אילו קטעים הספרייה מציגה בכלל, בשביל אלה שלעולם אינכם משתמשים בהם. קטע מוסתר נשאר בחיפוש, כך שקל עדיין למצוא את הצורות שלו, והשורה בתחתית אומרת כמה קטעים מוסתרים ומחזירה את הבחירה. צורות שסומנו כמועדפות מופיעות גם תחת {{ui:library.favorites}} מיד אחרי {{ui:library.recent}}; ניתן גם לקפל ולהסתיר את {{ui:myShapes.title}}, {{ui:library.recent}} ו-{{ui:library.favorites}} דרך {{ui:library.chooseSections}}, וקיפול ידני של {{ui:myShapes.title}} מסתיר גם את הכפתורים שלו. לסקירה להדפסה של כל הצורות עם מקום להערות, ראו [כל הצורות במבט אחד](#all-shapes-at-a-glance).
 
 הספרייה נסגרת אחרי כל צורה שבוחרים. סרגל הכותרת שלה מזיז אותה, כך שאפשר להציב אותה במקום שלא מסתיר את הנקודה שאליה מכוונים, למשל מעל לוח המאפיינים; לחיצה כפולה על סרגל הכותרת מחזירה אותה מתחת ללחצן שלה, והמקום שבו השארתם אותה נשמר בדפדפן. הסיכה בסרגל הכותרת משאירה את הספרייה פתוחה בזמן שמוסיפים כמה צורות ברצף. הקצה השמאלי, הימני והתחתון ושתי הפינות התחתונות שלה מושכים את הגודל, רחב וגבוה ככל שהמסך מרשה; גם הגודל נשמר בדפדפן, ולחיצה כפולה על קצה מחזירה אותו. כשהיא מכווצת לרוחב, הספרייה משמיטה את השמות ומציגה רק את התמונות; השם מופיע כשמצביעים על צורה.
 
@@ -21,18 +21,19 @@ summary: ספריית הצורות, מידות במספרים ובידיות, צ
 
 מה שהספרייה מציעה:
 
-- **{{ui:library.section.basic}}:** {{ui:shape.box}}, {{ui:shape.roundedBox}}, {{ui:shape.cylinder}}, {{ui:shape.shapedCylinder}}, {{ui:shape.slot}}, {{ui:shape.ellipse}}, {{ui:shape.polygon}} (משלוש עד עשרים וארבע צלעות), {{ui:shape.wedge}}, {{ui:shape.cove}}, {{ui:shape.profileBar}}, {{ui:shape.roof}}, {{ui:shape.sphere}}, {{ui:shape.cone}}, {{ui:shape.curvedCone}} (צידו מתעקל פנימה לחצוצרה כמו פסאודוספירה או החוצה לכיפה; {{ui:prop.curvedConeTop}} ו-{{ui:prop.curvedConeBend}} קובעים אותו, ואפשר לחלל אותו ולעגל את פינותיו כמו כל גוף מדויק), {{ui:shape.pyramid}} (משלוש עד עשרים וארבע צלעות, כלומר גם בעלת שלוש צלעות), {{ui:shape.trapezohedron}} (3 עד 24 צלעות עם כפול פאות דלתון שטוחות; ברירת המחדל 5 נותנת קובייה בת עשר פאות, ועם 3 צלעות כשגובה הצורה הוא כ-1.0607 מהרוחב מתקבלת קובייה העומדת על פינתה), {{ui:shape.gemstone}}, {{ui:shape.roundRoof}}, {{ui:shape.halfSphere}}, {{ui:shape.paraboloid}} (כיפה שמצטמצמת לקצה מעוגל, וגובהה יורד עם ריבוע המרחק מהציר), {{ui:shape.head}} (ראש או קסדה חלקים וגולמיים, בלי פנים, מגן או חורי עיניים, לבניית קסדת קוספליי או בובת ראווה; {{ui:prop.headCrown}}, {{ui:prop.headJaw}}, {{ui:prop.headNeck}} ו-{{ui:prop.headTop}} הופכים אותו מביצה דרך פעמון לצינור ישר, הוא ארוך כפי שתעשה אותו, וניתן לחלל אותו, להזיז את שפתו ולחתוך בו כמו בכל גוף מדויק), {{ui:shape.egg}} (ביצה מלאה, או עם {{ui:prop.eggParts}} שני חצאים חלולים למילוי בממתקים, שמתברגים, מושחלים או ננעלים בנקישה ועומדים זה לצד זה, מוכנים להדפסה; {{ui:prop.eggWidest}}, {{ui:prop.eggBase}} ו{{ui:prop.eggHole}} מעצבים אותה עוד; {{ui:eggParts.crack}} ו{{ui:eggParts.broken}} נותנים לה סדק משונן, כחריץ מסביב או כשתי קליפות), {{ui:shape.torus}}, {{ui:shape.sector}} ו-{{ui:shape.arrow}}.
+- **{{ui:library.section.basic}}:** {{ui:shape.box}}, {{ui:shape.roundedBox}}, {{ui:shape.cylinder}}, {{ui:shape.shapedCylinder}}, {{ui:shape.slot}}, {{ui:shape.ellipse}}, {{ui:shape.polygon}} (משלוש עד עשרים וארבע צלעות), {{ui:shape.wedge}}, {{ui:shape.cove}}, {{ui:shape.profileBar}}, {{ui:shape.roof}}, {{ui:shape.sphere}}, {{ui:shape.cone}}, {{ui:shape.curvedCone}} (צידו מתעקל פנימה לחצוצרה כמו פסאודוספירה או החוצה לכיפה; {{ui:prop.curvedConeTop}} ו-{{ui:prop.curvedConeBend}} קובעים אותו, ואפשר לחלל אותו ולעגל את פינותיו כמו כל גוף מדויק), {{ui:shape.pyramid}} (משלוש עד עשרים וארבע צלעות, כלומר גם בעלת שלוש צלעות), {{ui:shape.trapezohedron}} (3 עד 24 צלעות עם כפול פאות דלתון שטוחות; ברירת המחדל 5 נותנת קובייה בת עשר פאות, ועם 3 צלעות כשגובה הצורה הוא כ-1.0607 מהרוחב מתקבלת קובייה העומדת על פינתה; {{ui:prop.trapezohedronTopFlat}} ו-{{ui:prop.trapezohedronBottomFlat}} חותכים קצה אחד או את שניהם בצורה שטוחה לצורות יהלום או אבן חן), {{ui:shape.gemstone}}, {{ui:shape.roundRoof}}, {{ui:shape.halfSphere}}, {{ui:shape.paraboloid}} (כיפה שמצטמצמת לקצה מעוגל, וגובהה יורד עם ריבוע המרחק מהציר), {{ui:shape.head}} (ראש או קסדה חלקים וגולמיים, בלי פנים, מגן או חורי עיניים, לבניית קסדת קוספליי או בובת ראווה; {{ui:prop.headCrown}}, {{ui:prop.headJaw}}, {{ui:prop.headNeck}} ו-{{ui:prop.headTop}} הופכים אותו מביצה דרך פעמון לצינור ישר, הוא ארוך כפי שתעשה אותו, וניתן לחלל אותו, להזיז את שפתו ולחתוך בו כמו בכל גוף מדויק), {{ui:shape.egg}} (ביצה מלאה, או עם {{ui:prop.eggParts}} שני חצאים חלולים למילוי בממתקים, שמתברגים, מושחלים או ננעלים בנקישה ועומדים זה לצד זה, מוכנים להדפסה; {{ui:prop.eggWidest}}, {{ui:prop.eggBase}} ו{{ui:prop.eggHole}} מעצבים אותה עוד; {{ui:eggParts.crack}} ו{{ui:eggParts.broken}} נותנים לה סדק משונן, כחריץ מסביב או כשתי קליפות), {{ui:shape.torus}}, {{ui:shape.sector}} ו-{{ui:shape.arrow}}.
 - **{{ui:library.section.vessels}}:** ה-{{ui:shape.loft}} מקווי מתאר אחד לאחר, למשל מריבוע לעיגול, ה-{{ui:shape.tube}}, ה-{{ui:shape.bentTube}}, שבנוי עד שנים עשר חלקים ישרים עם כיפופים ביניהם, ה-{{ui:shape.vase}}, ה-{{ui:vase.purposePot}} וה-{{ui:prop.vaseLamp}}.
 - **{{ui:library.section.holes}}:** ה-{{ui:shape.counterbore}} וה-{{ui:shape.countersink}} לראשי ברגים, ה-{{ui:shape.teardrop}} לחורים אופקיים וה-{{ui:shape.port}} לשקעי USB,‏ HDMI,‏ DisplayPort ו-RJ45. ה-{{ui:threadInsert.title}} וה-{{ui:magnetPocket.title}} חותכים את החורים שלהם ישירות בגוף שבחרתם; אין גוררים אותם לתוך העיצוב. עם {{ui:shape.keyhole}} חלק נתלה על מסמר או בורג בקיר.
 - **{{ui:library.section.connections}}:** {{ui:shape.thread}} (מוט מוברג, בורג, אום וחור מוברג), ה-{{ui:shape.washer}} (ISO 7089), {{ui:shape.finishingWasher}} מתחת לבורג שקוע, {{ui:shape.turningKnob}} (כוכב, כנף, מצביע או מחורץ לבורג, אום, תותב או ציר קנוי), ה-{{ui:shape.hinge}} שמודפס במקומו, ה-{{ui:shape.foldingHandle}} (ידית נשיאה שמתקפלת שטוחה, מודפסת במקומה), ה-{{ui:shape.dovetail}} וה-{{ui:shape.pipeClamp}}. עוד ב-[הברגות ומכניקה](chapter:threads-and-mechanics).
 - **{{ui:library.section.enclosure}}:** ה-{{ui:shape.screwBoss}} לתוספות חמות ולברגים עצמיים, ה-{{ui:shape.snapFit}} עם התפס שלו, ה-{{ui:shape.latch}} וה-{{ui:shape.rib}} או המחזק. עוד ב-[הברגות ומכניקה](chapter:threads-and-mechanics).
-- **{{ui:library.section.mechanics}}:** {{ui:shape.spring}}, {{ui:shape.gear}}, {{ui:shape.wormGearSet}}, ה-{{ui:shape.hirth}}, ה-{{ui:shape.pulley}}, {{ui:shape.ropePulley}} וה-{{ui:shape.bearing}}. {{ui:shape.stepperMotor}} הוא מנוע NEMA 17 בגודל אמיתי, לבניית תושבת או מארז סביבו.
+- **{{ui:library.section.mechanics}}:** {{ui:shape.spring}}, {{ui:shape.gear}}, {{ui:shape.wormGearSet}}, ה-{{ui:shape.hirth}}, ה-{{ui:shape.pulley}}, {{ui:shape.ropePulley}}, ה-{{ui:shape.knurl}} לאחיזה וה-{{ui:shape.bearing}}.
+- **{{ui:library.section.machineParts}}:** {{ui:shape.stepperMotor}} הוא מנוע NEMA 17 בגודל אמיתי, לבניית תושבת או מארז סביבו. {{ui:shape.linearRail}} היא מסילת MGN9 או MGN12 בגודל אמיתי עם העגלה שלה.
 - **{{ui:library.section.systems}}:** מגירות ולוחות בסיס של {{ui:shape.gridfinity}}, ה-{{ui:shape.toolInsert}}, ה-{{ui:shape.sbcBoard}}, מחשב לוח יחיד בגודל אמיתי לבניית מעטפת סביבו, ה-{{ui:shape.fan}}, מפוחים רדיאליים ומאווררים צירים שחורי הברגים ופתחי האוויר שלהם יכולים לעבור דרך דופן, ה-{{ui:shape.vesaPlate75}}, ה-{{ui:shape.energyChain}} ו{{ui:shape.marbleTrack}} להרכבה מחלקים.
-- **{{ui:library.section.wallSystem}}:** ה-{{ui:shape.skadis}}, ה-{{ui:shape.skadisBin}}, ה-{{ui:shape.skadisCup}} וה-{{ui:shape.skadisBoard}}, ללוחות חורים עם חריצים של 5 × 15 מ"מ ברשת של 40 מ"מ, וכן {{ui:shape.skadisRail}}, {{ui:shape.skadisRailPeg}}, {{ui:shape.skadisOpenGrid}}, {{ui:shape.skadisOpenGridSnap}}, {{ui:shape.skadisOpenGridConnector}}, {{ui:shape.skadisTClip}}, {{ui:shape.skadisTClipSeat}}, {{ui:shape.skadisJoiner}}, {{ui:shape.skadisEdgeJoiner}} ו-{{ui:shape.skadisSnapPeg}}, וגם {{ui:shape.frenchCleat}} לכל קיר. עוד ב-[הברגות ומכניקה](chapter:threads-and-mechanics).
+- **{{ui:library.section.wallSystem}}:** ה-{{ui:shape.skadis}}, ה-{{ui:shape.skadisBin}}, ה-{{ui:shape.skadisCup}} וה-{{ui:shape.skadisBoard}}, ללוחות חורים עם חריצים של 5 × 15 מ"מ ברשת של 40 מ"מ, וכן {{ui:shape.skadisRail}}, {{ui:shape.skadisRailPeg}}, {{ui:shape.skadisOpenGrid}}, {{ui:shape.skadisOpenGridSnap}}, {{ui:shape.skadisOpenGridConnector}}, {{ui:shape.skadisTClip}}, {{ui:shape.skadisTClipSeat}}, {{ui:shape.skadisJoiner}}, {{ui:shape.skadisEdgeJoiner}} ו-{{ui:shape.skadisSnapPeg}}, וגם {{ui:shape.frenchCleat}} ו-{{ui:shape.shelfConnector}} לכל קיר. עוד ב-[הברגות ומכניקה](chapter:threads-and-mechanics).
 - **{{ui:library.section.lettering}}:** {{ui:shape.text}}, גם לאורך קשת מעגלית או עקומה משלכם, {{ui:shape.braille}}, ה-{{ui:shape.nameTag}}, ה-{{ui:shape.iconTag}} וה-{{ui:shape.qrCode}}. עוד ב-[טקסט](chapter:text).
-- **{{ui:library.section.decorative}}:** {{ui:shape.star}}, {{ui:shape.heart}}, {{ui:shape.crescent}}, ה-{{ui:shape.knurl}} לאחיזה, {{ui:shape.patties}}, לוח עם דגם לסטנסילים ולחותמות, ו-{{ui:shape.pictureFrame}}.
+- **{{ui:library.section.decorative}}:** {{ui:shape.star}}, {{ui:shape.heart}}, {{ui:shape.crescent}}, {{ui:shape.patties}}, לוח עם דגם לסטנסילים ולחותמות, ו-{{ui:shape.pictureFrame}}.
 - **{{ui:library.section.helpers}}:** ה-{{ui:shape.ruler}}, שהוא כלי מדידה בלבד ואינו מופיע לעולם בייצוא.
-- **{{ui:library.section.architecture}}:** {{ui:shape.archPart}} (בתשעה סגנונות לחלונות, דלתות, גגות ושלטים), {{ui:shape.houseRoof}}, {{ui:shape.corrugatedSheet}}, {{ui:shape.windowFrame}}, {{ui:shape.cagedLadder}}, {{ui:shape.entryStairs}} ו-{{ui:shape.gratingPlatform}}.
+- **{{ui:library.section.architecture}}:** {{ui:shape.archPart}} (בתשעה סגנונות לחלונות, דלתות, גגות ושלטים), {{ui:shape.houseRoof}}, {{ui:shape.corrugatedSheet}}, {{ui:shape.windowFrame}}, {{ui:shape.cagedLadder}}, {{ui:shape.latticeTower}}, {{ui:shape.entryStairs}} ו-{{ui:shape.gratingPlatform}}.
 - **{{ui:library.section.bricks}}:** לבני הרכבה בפסיעת הבליטות המקובלת בכל גודל: {{ui:brick.entry.plate}}, {{ui:brick.entry.tile}}, {{ui:brick.entry.jumper}}, {{ui:brick.entry.corner}}, {{ui:brick.entry.baseplate}}, {{ui:shape.brick}}, שיפועים, {{ui:brick.entry.ridge}}, {{ui:brick.entry.round}}, {{ui:brick.entry.cone}}, {{ui:brick.entry.arch}}, {{ui:brick.entry.steps}}, {{ui:brick.entry.gutter}}, {{ui:brick.type.figure}}, {{ui:brick.type.movingFigure}}, {{ui:brick.entry.pinHole}} וכן לבנים גדולות ומיני.
 
 אפשר לקבל משולש בשתי דרכים: ה-{{ui:shape.polygon}} עם שלוש צלעות הוא משולש שווה שוקיים, ה-«Roof» של Tinkercad, וה-{{ui:shape.wedge}} הוא משולש ישר זווית. שניהם מנסרות משולשות אמיתיות. לחור משולש, שכפלו את הצורה, הקטינו את העותק, סמנו אותו כחור ויישרו אותו עם {{ui:editor.tool.centerOnWorkplane}} או {{ui:editor.tool.align}}. {{ui:editor.tool.align}} ממרכז {{ui:shape.polygon}} תלת-צלעי על המרכז הגאומטרי שלו ולא על תיבת התוחמת, בעוד {{ui:editor.tool.centerOnWorkplane}} ו-{{ui:shape.wedge}} משתמשים בתיבת התוחמת, התיבה הקטנה ביותר שמקיפה את הצורה, ולכן ריבוע שחצוי עדיין נחשב לריבוע שלם. חיפוש הפקודות ([[Ctrl]]+[[K]]) מוצא את שתי הצורות גם תחת «triangle», ואת המצולע תחת «roof». מאפייני הטריז מציגים גם את {{ui:prop.wedgeAngle}}, זווית השיפוע שלו ביחס למשטח. הקלידו זווית והגובה משתנה בהתאם באותו רוחב, וזה שימושי להגדרת מישור עבודה של פאה בזווית.
@@ -49,11 +50,257 @@ summary: ספריית הצורות, מידות במספרים ובידיות, צ
 
 אפשר לקצץ גם את {{ui:shape.cylinder}} באותה דרך: מתחת ל-360° {{ui:prop.cylinderAngle}} משאיר פרוסה כמו של עוגה, משעה שתים-עשרה בכיוון השעון. ההגדרות שאין להן השפעה על פרוסה, כמו הצלעות, מוסתרות אז. הפרוסה נשארת גוף מדויק.
 
-{{ui:prop.boxFrame}} הופך את ה-{{ui:shape.box}} למסגרת פתוחה בצעד אחד: נשארים רק המוטות לאורך שתים-עשרה הקצוות שלה. {{ui:prop.boxFrameX}}, {{ui:prop.boxFrameY}} ו-{{ui:prop.boxFrameZ}} קובעים את הפתח, שעובר בכל שלושת הכיוונים; מה שנשאר מהרוחב, מהאורך ומהגובה יוצר את המוטות, בעובי 2 מ"מ בהתחלה. קופסה משופעת, מצטמצמת או מתחדדת לא יכולה להיות מסגרת, ולכן המתג אפור שם. המסגרת נשארת גוף מדויק לעיגול פינות ול-STEP. פתח של 0 משמיט את החיתוכים שזקוקים לו: כש-{{ui:prop.boxFrameZ}} הוא 0 הקופסה הופכת לצינור מרובע. גם {{ui:shape.roundedBox}} יכולה להיות מסגרת: עיגול הפינות מעגל את הקצוות החיצוניים הזקופים של המסגרת, עיגול החלק העליון והתחתון את הקצוות החיצוניים סביבם, וכל פתח נשאר לפחות במרחק הזה מהצדדים, מהחלק העליון ומהתחתון. מלבד נקודת הפינה, נקודה בחזית קובעת את עיגול הקצוות העליונים; ב-{{ui:shape.box}} רגילה המשיכה הראשונה הופכת אותה ל-{{ui:shape.roundedBox}}. במאפיינים של צורת {{ui:shape.box}} רגילה, {{ui:prop.cornerFillet}} ו-{{ui:prop.topBottomFillet}} עושים אותו דבר כמו שתי הנקודות, באמצעות מספר. הפינות של שלושת הפתחים, בכל שש הפאות, מתעגלות יחד: כמו הפינות החיצוניות כל עוד {{ui:prop.boxFrameInnerLinked}} מופעל; כשהוא כבוי, {{ui:prop.boxFrameInnerRadius}} מעגל אותן בנפרד, כל פתח עד מחצית הצלע הצרה שלו. עם {{ui:prop.boxFrameInnerEach}} כל פתח מקבל מחוון משלו: למעלה ולמטה, מלפנים ומאחור, שמאל וימין.
+{{ui:prop.boxFrame}} הופך את ה-{{ui:shape.box}} למסגרת פתוחה בצעד אחד: נשארים רק המוטות לאורך שתים-עשרה הקצוות שלה. {{ui:prop.boxFrameX}}, {{ui:prop.boxFrameY}} ו-{{ui:prop.boxFrameZ}} קובעים את הפתח, שעובר בכל שלושת הכיוונים; מה שנשאר מהרוחב, מהאורך ומהגובה יוצר את המוטות, בעובי 2 מ"מ בהתחלה. קופסה משופעת, מצטמצמת או מתחדדת לא יכולה להיות מסגרת, ולכן המתג אפור שם. המסגרת נשארת גוף מדויק לעיגול פינות ול-STEP. פתח של 0 משמיט את החיתוכים שזקוקים לו: כש-{{ui:prop.boxFrameZ}} הוא 0 הקופסה הופכת לצינור מרובע. גם {{ui:shape.roundedBox}} יכולה להיות מסגרת: עיגול הפינות מעגל את הקצוות החיצוניים הזקופים של המסגרת, עיגול החלק העליון והתחתון את הקצוות החיצוניים סביבם, וכל פתח נשאר לפחות במרחק הזה מהצדדים, מהחלק העליון ומהתחתון. מלבד נקודת הפינה, נקודה בחזית קובעת את עיגול הקצוות העליונים; ב-{{ui:shape.box}} רגילה המשיכה הראשונה הופכת אותה ל-{{ui:shape.roundedBox}}. במאפיינים של צורת {{ui:shape.box}} רגילה, {{ui:prop.cornerFillet}} ו-{{ui:prop.topBottomFillet}} עושים אותו דבר כמו שתי הנקודות, באמצעות מספר. הפינות של שלושת הפתחים, בכל שש הפאות, מתעגלות יחד: כמו הפינות החיצוניות כל עוד {{ui:prop.boxFrameInnerLinked}} מופעל; כשהוא כבוי, {{ui:prop.boxFrameInnerRadius}} מעגל אותן בנפרד, כל פתח עד מחצית הצלע הצרה שלו. עם {{ui:prop.boxFrameInnerEach}} כל פתח מקבל מחוון משלו: למעלה ולמטה, מלפנים ומאחור, שמאל וימין. בצינור מרובע, כלומר כאשר {{ui:prop.boxFrameZ}} הוא 0 והפינות מעוגלות, {{ui:prop.boxFrameEven}} שומר על הדופן עבה בפינות כמו לאורך הצלעות, והדופן יכולה אז להיות דקה מ-{{ui:prop.cornerFillet}}; כשהוא כבוי היא לעולם אינה דקה מכך.
 
 ל-{{ui:shape.polygon}} יש מחוון {{ui:prop.cornerFillet}} תחת {{ui:prop.sides}} ונקודת גרירה על המודל, כמו ל-{{ui:shape.roundedBox}}. רדיוס אחד חל על כל הפינות, לכל מספר צלעות. הוא נקבע במילימטרים, ולכן מצולע מתוח שומר על פינות עגולות; הערך הגבוה ביותר הוא המקום שבו העיגולים השכנים נפגשים, ו-0 הוא המצולע הרגיל.
 
 {{ui:prop.polygonFlat}} מסובב את המצולע בחצי צלע, כך שצלע שטוחה פונה קדימה במקום פינה. האורך והרוחב נמדדים על המסגרת סביב המצולע: מתומן נוגע בה בדרך כלל בארבע פינות, ולכן שניהם נקראים מפינה לפינה; כשהמתג דלוק הוא נוגע בה בארבע צלעות שטוחות ושניהם נקראים משטוח לשטוח, המידה שיש למפתח ברגים. למשושה אז יש צלעות שטוחות מלפנים ומאחור במקום משמאל ומימין. סיבוב המתג משאיר את הגוף כפי שהוא ומשנה איתו את שני המספרים.
+
+## כל הצורות במבט אחד
+
+כל הצורות בספרייה לפי הסעיפים שלהן, כל אחת עם תמונה ושם. הכפתור שמעל הרשימה מדפיס את הסקירה הזו לבדה או שומר אותה כ-PDF; בהדפסה מופיע קו מתחת לכל צורה להערות משלכם.
+
+כל צורה עם כל ההגדרות, הטווחים והפעולה שלהן מופיעה גם ב[קטלוג הצורות (PDF באנגלית)](https://layerling.com/downloads/layerling-shapes.pdf).
+
+{{shape-sheet}}
+
+**{{ui:library.section.basic}}**
+
+| צורה | למה היא משמשת |
+| --- | --- |
+| {{ui:shape.box}} | בלוק מלבני לקירות, לוחות ומארזים. הפעילו את האפשרות {{ui:prop.boxFrame}} כדי לקבל מסגרת פתוחה של 12 מוטות, או עגלו את הקצוות בעזרת {{ui:prop.cornerFillet}}. |
+| {{ui:shape.roundedBox}} | תיבה שכל הקצוות שלה — בצדדים, למעלה ולמטה — כבר מעוגלים. השתמשו באפשרויות {{ui:prop.cornerFillet}} ו-{{ui:prop.topBottomFillet}} לעידון הקצוות, או הפעילו את {{ui:prop.boxFrame}} למסגרת מעוגלת. |
+| {{ui:shape.cylinder}} | עמוד עגול, דיסקית או פין. הנמיכו את הערך {{ui:prop.cylinderAngle}} מתחת ל-360° כדי לחתוך ממנו פלח כמו פרוסת עוגה. |
+| {{ui:shape.shapedCylinder}} | גליל שהחלק העליון והתחתון שלו בולטים החוצה ככיפה או מתעקלים פנימה כקערה או עדשה. האפשרות {{ui:prop.shapedOpening}} הופכת אותו לטבעת. |
+| {{ui:shape.slot}} | מוט מעוגל או חור מוארך עם קצוות חצי-עגולים, שימושי גם למגני רצועות. ההגדרה {{ui:prop.slotSmallEnd}} מצרה קצה אחד תוך שמירה על המרחק {{ui:prop.slotCentreDistance}}. |
+| {{ui:shape.ellipse}} | עמוד או דיסקית סגלגלים שאת אורכם ורוחבם אפשר להגדיר בנפרד. |
+| {{ui:shape.polygon}} | מנסרה שוות-צלעות של 3 עד 24 צלעות למשולשים, שקעים לאומים משושים ועמודים מרובי פאות. האפשרות {{ui:prop.polygonFlat}} מסובבת פאה שטוחה לחזית. |
+| {{ui:shape.wedge}} | בלוק משולש ישר-זווית לרמפות, תומכות ותושבות משופעות. הזינו ערך עבור {{ui:prop.wedgeAngle}} והגובה יתכוונן אוטומטית באותו רוחב. |
+| {{ui:shape.cove}} | רצועה קעורה שמעגלת פינה פנימית במקום שבו שני קירות נפגשים. ההגדרה {{ui:prop.coveLand}} קוטמת מעט את הקצוות הדקים כדי שידפיסו נקי. |
+| {{ui:shape.profileBar}} | קורת פרופיל בחתך I, T, U, C, Z, L, מסילת DIN, פרופיל מחורץ או מחבר למסילה, לבחירה תחת {{ui:prop.profileBarType}}. |
+| {{ui:shape.sphere}} | כדור מלא לידיות, מפרקים כדוריים ופקקים עגולים. |
+| {{ui:shape.cone}} | חרוט מחודד או קטום למשפכים, רגליות ופיות. השאירו את {{ui:prop.topRadius}} על 0 לקצה חד, או העלו אותו לחלק עליון שטוח. |
+| {{ui:shape.curvedCone}} | חרוט שדופנותיו מתעקלות פנימה כמו חצוצרה או החוצה כמו כיפה, בעזרת ההגדרה {{ui:prop.curvedConeBend}}. |
+| {{ui:shape.pyramid}} | פירמידה של 3 עד 24 פאות שבסיסה נשאר שווה-צלעות כשמשנים את {{ui:prop.sides}}. העלו את {{ui:prop.topWidth}} מעל 0 לראש שטוח. |
+| {{ui:shape.trapezohedron}} | אבן חן או קוביית משחק בת 6 עד 48 פאות מעוינות, המתחילה כקובייה בת עשר פאות. האפשרויות {{ui:prop.trapezohedronTopFlat}} ו-{{ui:prop.trapezohedronBottomFlat}} קוטמות כל אחד מהקצוות. |
+| {{ui:shape.gemstone}} | אבן נוי בחיתוך עגול, אמרלד, פרינסס, טיפה, מרקיז או קבושון. הפעילו את {{ui:prop.gemFlatBack}} כדי לשטח את התחתית להדבקה ולהדפסה ללא תמיכות. |
+| {{ui:shape.roof}} | בלוק גג משופע המונח שטוח על בסיסו. גררו את הידית העליונה כדי לשנות את גובה הרכס בזמן שהבסיס נשאר על משטח ההדפסה. |
+| {{ui:shape.roundRoof}} | חצי גליל השוכב על צידו השטוח עבור קשתות, מנהרות ומכסים מעוגלים. |
+| {{ui:shape.halfSphere}} | כיפה המונחת על בסיסה השטוח לרגליות, כפתורים וכיסויים מעוגלים. |
+| {{ui:shape.paraboloid}} | כיפה חלקה המצרה לקצה מעוגל, שימושית לרפלקטורים, חרטומים ורגליות. |
+| {{ui:shape.head}} | דגם חלק של ראש וקסדה ללא תווי פנים לקסדות קוספליי או מעמדים. ההגדרות {{ui:prop.headCrown}}, {{ui:prop.headJaw}}, {{ui:prop.headNeck}} ו-{{ui:prop.headTop}} מעצבות אותו מביצה ועד גליל. |
+| {{ui:shape.egg}} | ביצה מלאה או שני חצאים חלולים להדפסה שנפרדים בהברגה, החלקה, קליק, ציר או סדק תחת {{ui:prop.eggParts}}. האפשרות {{ui:prop.eggBase}} מאפשרת לה לעמוד זקופה. |
+| {{ui:shape.torus}} | טבעת עגולה או בייגלה לידיות, אטמים ולולאות. הערך {{ui:prop.torusTube}} קובע את עובי הטבעת, והאפשרות {{ui:prop.torusHollow}} הופכת אותה לצינור טבעתי חלול. |
+| {{ui:shape.sector}} | פלח עוגה שטוח, קשת טבעת או חריץ מעוקל שנחתך בעזרת {{ui:prop.sectorAngle}}. הוסיפו {{ui:prop.innerDiameter}} למקטע טבעת ו-{{ui:prop.sectorEndRadius}} לעיגול הקצוות. |
+| {{ui:shape.arrow}} | חץ שטוח לסימון כיוון על כפתורים, מכסים ומארזים. החליפו את {{ui:prop.arrowStyle}} בין {{ui:arrow.straight}} לבין {{ui:arrow.curved}}, או הוסיפו {{ui:prop.arrowDouble}}. |
+
+**{{ui:library.section.vessels}}**
+
+| צורה | למה היא משמשת |
+| --- | --- |
+| {{ui:shape.loft}} | מעבר חלק בין שני קווי מתאר שונים, כמו מריבוע לעיגול עבור מתאמי צינורות. הגדירו {{ui:prop.loftWall}} לתעלה חלולה ו-{{ui:prop.loftSmooth}} לעקומת S. |
+| {{ui:shape.tube}} | צינור ישר חלול או שרוול בחתך עגול, מרובע, משושה או מתומן. הזינו שניים מתוך {{ui:prop.outerDiameter}}, {{ui:prop.innerDiameter}} ו-{{ui:prop.bentTubeWall}}, והשלישי יחושב אוטומטית. |
+| {{ui:shape.bentTube}} | צינור או תעלת U הבנויים מעד שנים-עשר קטעים ישרים וכיפופים עבור תעלות אוויר והעברת כבלים. לתעלת U אפשר להוסיף גם {{ui:prop.uChannelLid}}. |
+| {{ui:shape.pipeFitting}} | ברך (15° עד 180°), מצמד ישר, מחבר T או מחבר Y (30° עד 60°) לשאיבה, אוורור ומתאמי צינורות, עם כל שילוב של גדלים וקצוות ({{ui:pipeFitting.connection.socket}} או {{ui:pipeFitting.connection.spigot}}). |
+| {{ui:shape.vase}} | כלי עם קו מתאר מותאם, צלעות, פיתול ודוגמאות פני שטח לאגרטלים וסלסלות. הפעילו את {{ui:prop.vaseVaseMode}} להדפסה ספירלית בדופן אחת. |
+| {{ui:vase.purposePot}} | עציץ עם פתחי {{ui:prop.vaseDrainHoles}} בתחתית ובנוסף {{ui:prop.vaseSaucer}} תואם, עציץ פנימי או תושבת קיר לבחירה. |
+| {{ui:prop.vaseLamp}} | אהיל להדפסה ללא תמיכות בצורת חרוט, פעמון, כיפה, פנס או תוף עם מחזיק בית מנורה או בסיס מנורה. האפשרות {{ui:prop.vaseLampBulb}} בודקת אם הנורה נכנסת פנימה. |
+
+**{{ui:library.section.holes}}**
+
+| צורה | למה היא משמשת |
+| --- | --- |
+| {{ui:shape.counterbore}} | שקע מדורג במצב {{ui:inspector.hole}} המטביע בורג בעל ראש גלילי (DIN 912) מתחת לפני השטח. בחרו {{ui:prop.screwHoleSize}} או הפעילו את {{ui:prop.screwHoleSlot}} למרווח כוונון. |
+| {{ui:shape.countersink}} | שקע חרוטי במצב {{ui:inspector.hole}} המושיב בורג שטוח-ראש (DIN 7991) בקו אפס עם המשטח. הפעילו את {{ui:prop.screwHoleBothSides}} לשיקוע הלוח משני הצדדים. |
+| {{ui:shape.teardrop}} | קדח בורג אופקי במצב {{ui:inspector.hole}} עם קצה עליון מחודד בזווית 45°, כדי שחורים אופקיים יודפסו נקי ללא צניחה וללא תמיכות. |
+| {{ui:shape.port}} | פתח פאנל במצב {{ui:inspector.hole}} לחיבורי USB, HDMI, DisplayPort, RJ45, שמע, כפתורי פאנל, XT60 או D-Sub. בחרו {{ui:prop.portPreset}} והוסיפו {{ui:prop.portClearance}} כדי שהתקעים יתאימו לקירות מודפסים. |
+| {{ui:shape.keyhole}} | פתח חור מנעול במצב {{ui:inspector.hole}} עבור גב החלק, כך שיתלבש על בורג או מסמר בקיר וייתלה צמוד לקיר. |
+| {{ui:threadInsert.title}} | חותך חור עיוור מתאים לאום פליז בהחדרה בחום ישירות לתוך הגוף הנבחר. בחרו {{ui:threadInsert.size}} ולחצו על פאה כדי למקם אותו. |
+| {{ui:magnetPocket.title}} | חותך כיס שקוע עם גומחת דבק קטנה יותר מתחתיו עבור מגנט עגול ישירות לתוך הגוף הנבחר. בחרו {{ui:magnetPocket.size}} ולחצו על פאה למיקום. |
+
+**{{ui:library.section.connections}}**
+
+| צורה | למה היא משמשת |
+| --- | --- |
+| {{ui:shape.thread}} | בונה מוט הברגה, בורג, אום או הברגה פנימית במצב {{ui:inspector.hole}} במידות מטריות, אינטש, צינור או בקבוק תחת {{ui:inspector.threadRole}}. הוסיפו {{ui:prop.clearance}} כדי שהברגות מודפסות יסתובבו חלק. |
+| {{ui:shape.washer}} | דיסקית שטוחה עגולה לפי תקן ISO 7089 לפיזור עומס הבורג או לשמירת מרווח בין חלקים, במידות דרך {{ui:prop.washerSize}}. |
+| {{ui:shape.finishingWasher}} | דיסקית כיפתית המעניקה לבורג שטוח-ראש ישיבה נקייה על עץ או פאנלים, במידות לפי {{ui:prop.screwHoleSize}}. |
+| {{ui:shape.turningKnob}} | כפתור הידוק ידני לבורג, אום, תותב או ציר קנוי. בחרו את צורת האחיזה החיצונית תחת {{ui:prop.turningKnobGrip}} ואת שקע החיבור תחת {{ui:prop.turningKnobCenter}}. |
+| {{ui:shape.hinge}} | ציר המודפס בחלק אחד בסגנון עם פין, ללא פין, חרוטי, נשלף או נצמד בקליק, עם חורי ברגים לבחירה. המרווח {{ui:prop.hingeClearance}} שומר על תנועה חופשית, ו-{{ui:prop.hingeAngle}} מציג את הקיפול. |
+| {{ui:shape.foldingHandle}} | ידית נשיאה המודפסת בחלק אחד ומתקפלת שטוחה אל הקיר או לתוך מגש שקוע תחת {{ui:foldingHandle.mount}}. ההגדרה {{ui:foldingHandle.play}} קובעת עד כמה קל לשחרר את הציר. |
+| {{ui:shape.dovetail}} | מחבר זנב-יונה מחליק הנועל שני חלקים יחד לאורך כיוון אחד. שכפלו אותו בתור {{ui:inspector.hole}} עם המרווח {{ui:prop.dovetailClearance}} כדי לחתוך את החריץ התואם. |
+| {{ui:shape.pipeClamp}} | חבק המחזיק צינור או כבל אחד או שניים. החליפו את {{ui:pipeClamp.parts}} בין {{ui:pipeClamp.onePiece}}, {{ui:pipeClamp.twoHalves}}, {{ui:pipeClamp.strap}} ו-{{ui:pipeClamp.pClip}}. |
+
+**{{ui:library.section.enclosure}}**
+
+| צורה | למה היא משמשת |
+| --- | --- |
+| {{ui:shape.screwBoss}} | עמוד עגול עם חור בורג בעל פאזה עבור תותבי חום או ברגים קודחים בתוך מארזים. בחרו {{ui:prop.screwBossFastener}} והוסיפו {{ui:prop.screwBossGussets}} לתמיכה בעמודים גבוהים. |
+| {{ui:shape.snapFit}} | תפס קפיצי עם תושבת תואמת כדי שמכסים ייסגרו בקליק ללא ברגים. בחרו {{ui:prop.snapFitPart}} כדי למקם את שני החצאים או אחד מהם, והשתמשו באפשרות {{ui:prop.snapFitRetainAngle}} לאחיזה קבועה או ניתנת לפתיחה. |
+| {{ui:shape.latch}} | סוגר חיצוני לקופסה המורכב משני פינים על הקיר ותפס קליק. בחרו {{ui:prop.snapFitPart}} לשניהם יחד או לפינים ולתפס בנפרד, והתאימו את תפר המכסה בעזרת {{ui:prop.latchSpacing}}. |
+| {{ui:shape.rib}} | צלע חיזוק ישרה או משולש פינתי המחזקים דפנות ותחתיות דקות. הפעילו את {{ui:prop.ribFoot}} לבסיס רחב יותר נגד עיוות בהדפסה. |
+| {{ui:shape.panelScale}} | שנתות ומספרים זקופים לפאנלים קדמיים בסגנון {{ui:panelScale.type.dial}} או {{ui:panelScale.type.linear}} תחת {{ui:panelScale.type}}. עברו ל-{{ui:inspector.hole}} כדי לשקע אותה והשתמשו ב-{{ui:panelScale.addShaftHole}} או {{ui:panelScale.addSliderSlot}} לפתח מתאים. |
+
+**{{ui:library.section.mechanics}}**
+
+| צורה | למה היא משמשת |
+| --- | --- |
+| {{ui:shape.spring}} | קפיץ סלילי, גלי שטוח או ספירלי בסגנון שעון לחלקים מודפסים גמישים, לבחירה תחת {{ui:prop.springForm}}. |
+| {{ui:shape.gear}} | יוצר גלגלי שיניים ישרים, לולייניים, אדרת, קוניים, פנימיים, פס שיניים, חילזון, גלגל חילזון ומחגר תחת {{ui:inspector.gearType}}. גלגלים משתלבים חייבים להשתמש באותו {{ui:prop.gearModule}}. |
+| {{ui:shape.wormGearSet}} | ממקם בורג חילזון וגלגל חילזון קעור תואם שכבר מיושרים ומשתלבים להנעות קומפקטיות בזווית ישרה עם יחס הפחתה גבוה. |
+| {{ui:shape.hirth}} | דיסקית צימוד משוננת הננעלת עם עותק הפוך של עצמה בזוויות קבועות. העבירו את {{ui:prop.hirthProfile}} למצב {{ui:hirth.profileSaw}} עבור מחגר חד-כיווני. |
+| {{ui:shape.pulley}} | גלגלת לרצועת תזמון GT2/HTD/T5/AT5 או רצועת V עם שוליים, טבור וקדח לציר מנוע או מסב. בחרו את סוג הרצועה תחת {{ui:prop.pulleyGroove}} והוסיפו תושבת מסב תחת {{ui:prop.pulleyBearing}}. |
+| {{ui:shape.ropePulley}} | גלגלת מחורצת עם תעלה עגולה ושוליים צדדיים עבור חבלים, מיתרים וכבלים, עם אפשרות לתוספת {{ui:prop.pulleyBearing}}. |
+| {{ui:shape.knurl}} | גליל אחיזה עגול עם חריצים ישרים, מוצלבים או עגולים רכים לכפתורים וידיות כלים, לבחירה תחת {{ui:prop.knurlPattern}}. |
+| {{ui:shape.bearing}} | מסב החלקה המודפס בחלק אחד משתי טבעות כלואות ומסתובב ללא תמיכות. בחרו {{ui:prop.bearingPreset}} כמו 608 וכווננו את {{ui:prop.bearingClearance}} למדפסת שלכם. |
+
+**{{ui:library.section.machineParts}}**
+
+| צורה | למה היא משמשת |
+| --- | --- |
+| {{ui:shape.stepperMotor}} | תבנית במידות אמיתיות של מנוע צעד NEMA 17 לתכנון תושבות ומארזים. הפכו אותה למצב {{ui:inspector.hole}} עם {{ui:stepperMotor.clearance}} ו-{{ui:stepperMotor.pilotReach}} לחיתוך אוטומטי של פתחי המנוע. |
+| {{ui:shape.linearRail}} | מסילת MGN9 או MGN12 בגודל אמיתי עם העגלה שלה, לתכנון מדפסות ומכונות אחרות. גררו את העגלה לאורך המסילה, והפכו כל אחת מהן ל{{ui:inspector.hole}} כדי לחתוך את המקום ואת חורי הברגים שלה. |
+
+**{{ui:library.section.systems}}**
+
+| צורה | למה היא משמשת |
+| --- | --- |
+| {{ui:shape.gridfinity}} | קופסאות, מגשים ולוחות בסיס מודולריים של Gridfinity על רשת 42 מ"מ, עם מחיצות, תוויות, מגרעת לאצבע ושפת הערמה, לבחירה תחת {{ui:prop.gridfinityType}}. |
+| {{ui:shape.toolInsert}} | מגש ארגונית מותאם אישית עם שקעים המסומנים סביב כלים מתוך תמונה או קובץ SVG, מוכן למגירה או לבסיס {{ui:toolInsert.base.gridfinity}}. |
+| {{ui:shape.sbcBoard}} | תבניות במידות אמיתיות ללוחות Raspberry Pi, ESP32, Arduino ולוחות דומים לבניית מארזים סביבם. במצב {{ui:inspector.hole}} עם {{ui:sbcBoard.reach}}, החיבורים חותכים ישירות דרך דופן המארז. |
+| {{ui:shape.fan}} | תבניות במידות אמיתיות למפוחים רדיאליים ומאווררים ציריים (כגון 5015 או 4010) לתעלות אוויר ותושבות. הגדירו במצב {{ui:inspector.hole}} עם {{ui:fan.inletReach}} ו-{{ui:fan.outletReach}} לחיתוך פתחי אוויר וברגים. |
+| {{ui:shape.vesaPlate}} | לוח הרכבה שטוח עם פריסת ארבעת החורים של VESA בגודל 75 × 75 מ"מ או 100 × 100 מ"מ למסכים ומיני-מחשבים, לבחירה תחת {{ui:vesaPlate.pattern}}. |
+| {{ui:shape.energyChain}} | שרשרת גרירה המודפסת בחלק אחד ומגולגלת בספירלה להולכת כבלים נעים, עם קצוות הרכבה לבחירה. בחרו {{ui:energyChain.size}} וכווננו את {{ui:energyChain.pinPlay}} לתנועה חופשית של החוליות. |
+| {{ui:shape.marbleTrack}} | קטעי מסלול ישרים, מעוקלים או ספירליים למסלולי גולות ומכוניות צעצוע קטנות, עם חורי פין ליישור המותאמים לחוט פילמנט. |
+
+**{{ui:library.section.wallSystem}}**
+
+| צורה | למה היא משמשת |
+| --- | --- |
+| {{ui:shape.skadis}} | לוחית תלייה ללוח מחורר עם חריצי 5 × 15 מ"מ ברשת 40 מ"מ, חלקה או עם וו J, זרוע כפולה, מזלג, מדף או פינים תחת {{ui:prop.skadisHookStyle}}. הנעילה {{ui:prop.skadisSnapLock}} מונעת ממנה להישלף כלפי מעלה. |
+| {{ui:shape.skadisBin}} | קופסה פתוחה מלמעלה ללוח מחורר עם ווים אחוריים, מחזיק תווית אופציונלי, חריצי אחיזה ומחיצות. הפעילו את {{ui:prop.skadisSnapLock}} כדי שתישאר יציבה כששולחים יד פנימה. |
+| {{ui:shape.skadisCup}} | כוס עגולה או אובלית ללוח מחורר עם ווים אחוריים לעטים, כלים או תרסיסים. הגדירו 0 עבור {{ui:prop.skadisFloor}} כדי להפוך אותה למחזיק טבעת פתוח. |
+| {{ui:shape.skadisBoard}} | לוח מחורר להדפסה עם חריצי 5 × 15 מ"מ ברשת 40 מ"מ, מרווחי קיר ודוגמאות הקלת משקל. השתמשו באפשרות {{ui:prop.skadisSplit}} כשהלוח גדול ממשטח ההדפסה. |
+| {{ui:shape.skadisRail}} | לוחית אחורית עם חריצי מפתח אנכיים ברשת 25 מ"מ המחליקה על פיני קיר עגולים או מתומנים, לבחירה תחת {{ui:prop.skadisRailSlot}}. |
+| {{ui:shape.skadisRailPeg}} | פין קיר עגול בודד בקוטר 20 מ"מ עם חור בורג שקוע המתאים אל {{ui:shape.skadisRail}}. הבריגו אותו לקיר או ללוח לתליית אביזרים. |
+| {{ui:shape.skadisOpenGrid}} | אריח קיר מודולרי openGrid ברשת תאים של 28 מ"מ עם כיסי חיבור בקצוות. בחרו {{ui:skadis.openGridFull}} או {{ui:skadis.openGridLite}} תחת {{ui:prop.skadisOpenGridType}}. |
+| {{ui:shape.skadisOpenGridSnap}} | תפס קדמי שטוח הנכנס בקליק לתא openGrid בגודל 28 מ"מ כדי שתוכלו לקבץ אליו את המחזיק שלכם. התאימו ללוח תחת {{ui:prop.skadisOpenGridType}} עם {{ui:skadis.openGridSnapFull}} או {{ui:skadis.openGridSnapLite}}. |
+| {{ui:shape.skadisOpenGridConnector}} | תפס דו-צדדי הנכנס בקליק לכיסי הקצה של שני לוחות openGrid שכנים ונועל אותם קצה לקצה. |
+| {{ui:shape.skadisTClip}} | מחבר לוח מחורר בסיבוב רבע מעגל הננעל דרך {{ui:shape.skadisTClipSeat}} לתוך חריץ 5 × 15 מ"מ ללא תמיכות. בחרו {{ui:skadis.tClipStandard}} או {{ui:skadis.tClipFlush}}. |
+| {{ui:shape.skadisTClipSeat}} | השקע התואם שמחזיק את {{ui:shape.skadisTClip}} בחלק שלכם. הפעילו את {{ui:prop.tClipSeatHole}} והגדירו {{ui:prop.tClipSeatWall}} כדי שבקיבוץ יחתך אוטומטית חור ההרכבה העגול. |
+| {{ui:shape.skadisJoiner}} | לוחית אחורית שטוחה עם פינים המגשרת על החיבור מאחורי שני לוחות מחוררים ושומרת על רשת החריצים של 40 מ"מ מיושרת. |
+| {{ui:shape.skadisEdgeJoiner}} | תפס C דק המחליק על השפה החיצונית במקום שבו נפגשים שני לוחות מחוררים מבלי לחסום אף חריץ. |
+| {{ui:shape.skadisSnapPeg}} | פין בודד ללוח מחורר עם קפיץ עליון מובנה הננעל בקליק בחריץ 5 × 15 מ"מ ונשאר במקומו כשמרימים ממנו חפצים. |
+| {{ui:shape.frenchCleat}} | זוג פסי קיר משופעים המשתלבים זה בזה כדי שפריטים כבדים יתלו בביטחה ויישלפו ישר כלפי מעלה. בחרו את שני הפסים או חצי אחד תחת {{ui:frenchCleat.part}}. |
+| {{ui:shape.shelfConnector}} | מחבר פרופיל U המחבר לוחות עץ או לוחות מודפסים ליחידת מדפים בצורת פינה, T, צלב, ישר או פינה תלת-ממדית תחת {{ui:prop.shelfConnectorType}}. |
+
+**{{ui:library.section.lettering}}**
+
+| צורה | למה היא משמשת |
+| --- | --- |
+| {{ui:shape.text}} | כיתוב תלת-ממדי בגופנים מובנים או בגופנים שלכם. הפעילו את {{ui:prop.textCurved}} לקשת מעגלית או את {{ui:prop.textPath}} להצמדת הטקסט לאורך עקומה חופשית. |
+| {{ui:shape.braille}} | נקודות ברייל מישושיות מובלטות במידות תקן ISO 17049 עבור תוויות ושלטים. הקלידו את הטקסט ובחרו את התרגום תחת {{ui:braille.grade}}. |
+| {{ui:shape.nameTag}} | מחזיק מפתחות או תג מזוודה מוכן עם טקסט מובלט, מסגרת ולולאה בשכבות צבע להדפסה. הפעילו את {{ui:nameTag.flush}} כדי להדפיס את כל הצבעים שטוחים עם הפנים כלפי מטה. |
+| {{ui:shape.iconTag}} | תג או מדבקה להדפסה מתוך סמל ה-SVG, ה-PNG או ה-JPG שלכם בשכבות צבעוניות, עם אפשרות להגדיר כמות למילוי משטח ההדפסה. |
+| {{ui:shape.qrCode}} | קוד QR תלת-ממדי לקישורים, התחברות ל-Wi-Fi או כרטיסי ביקור, מוכן להדפסה בשני צבעים. בחרו קוד בלבד, מובלט או חרוט תחת {{ui:qrCode.style}}. |
+
+**{{ui:library.section.decorative}}**
+
+| צורה | למה היא משמשת |
+| --- | --- |
+| {{ui:shape.star}} | כוכב מרובה קודקודים לקישוטים, חותמות וחיתוכים. שנו את {{ui:prop.starPoints}} ו-{{ui:prop.starInnerSize}} כדי לעבור מקרניים חדות לתג מלא. |
+| {{ui:shape.heart}} | לב תלת-ממדי למתנות, תליונים ושיבוצים. ההגדרה {{ui:prop.heartTipFillet}} מרככת את השפיץ התחתון החד, והכלי {{ui:editor.tool.cookieCutter}} הופך אותו לחותכן עוגיות. |
+| {{ui:shape.crescent}} | סהר לתכשיטים, תליונים ושיבוצים. הערך {{ui:prop.crescentThickness}} הופך את הקשת לדקה או מלאה, ו-{{ui:prop.crescentTipFillet}} מעגל את שני הקצוות המחודדים. |
+| {{ui:shape.patties}} | לוחית מלאה בחורים חוזרים או צורות מובלטות (חלת דבש, רשת, פסים, לבבות) לשבלונות, סורגים וחותמות. בחרו {{ui:prop.pattiesPattern}} ו-{{ui:prop.pattiesMode}}. |
+| {{ui:shape.pictureFrame}} | מסגרת להדפסה עם מגרעת אחורית, לוח אחורי, מעמד או מתלה קיר עבור תמונות וליתופאנים. |
+
+**{{ui:library.section.helpers}}**
+
+| צורה | למה היא משמשת |
+| --- | --- |
+| {{ui:shape.ruler}} | סרגל מדידה חי המציג ומשנה את מידות הצורות הנוגעות בו ישירות בתצוגה ואינו מיוצא לעולם. העמידו אותו זקוף למדידת גבהים. |
+
+**{{ui:library.section.architecture}}**
+
+| צורה | למה היא משמשת |
+| --- | --- |
+| {{ui:archPart.cat.cottage}} | דלתות קוטג' אנגליות, חלונות ויטראז' מעוינים, דלתות אורווה חצויות, קוקיות גג מקושתות וארובות אבן לבתי דגם בקנה מידה של רכבות דגם. |
+| {{ui:archPart.cat.klinker_stadthaus}} | חלונות בתי לבנים עירוניים, שערי כרכרות, חזיתות חנויות, קשתות לבנים וכיסויי קיר לדגמים. האפשרות {{ui:archPart.addCutout}} מוסיפה את פתח הקיר התואם. |
+| {{ui:archPart.cat.viktorianisch}} | חלונות קשת כפולה ויקטוריאניים, חלונות הזזה אנכית, חזיתות חנויות אנגליות, ארקדות וחלונות מפרץ בולטים למבני דגם היסטוריים. |
+| {{ui:archPart.cat.industrie}} | חלונות מפעל מברזל יצוק, שערי מפעלים, דלתות הזזה, צוהרי גג מסור וארובות חלולות לדגמי תעשייה. האפשרות {{ui:archPart.addCutout}} מוסיפה את פתח הקיר התואם. |
+| {{ui:archPart.cat.western}} | דלתות מתנדנדות של סאלון, חזיתות מערב פרוע מדומות, דלתות מרפסת עם גגון וחלונות עם גמלון לדיורמות מערבון. |
+| {{ui:archPart.cat.gotik}} | חלונות מחודדים גותיים עם תחרת אבן, זוגות חלונות צרים, חלונות רוזטה, שערים עם גמלון, חרכי ירי וגרגוילים לטירות וכנסיות. |
+| {{ui:archPart.cat.schilder}} | זרועות תלייה היסטוריות של פונדקים, שלטי אבירים, שלטי גרדום מהמערב הפרוע ושלטי חנויות עם טקסט משלכם. הפעילו את {{ui:archPart.textBothSides}} לשלטים תלויים. |
+| {{ui:archPart.cat.klassisch}} | חלונות קשת אירופיים קלאסיים, חלונות עם תריסים ואדניות, חלונות עגולים, דלתות משובצות, דלתות אסם וחלונות מפרץ. האפשרות {{ui:archPart.addCutout}} מוסיפה את פתח הקיר התואם. |
+| {{ui:archPart.cat.dach}} | קוקיות גג דו-שיפועיות, משולשות, חביתיות וחד-שיפועיות יחד עם ארובה חלולה המונחות ישירות על גגות משופעים. התאימו את שיפוע הגג בעזרת {{ui:archPart.roofAngle}}. |
+| {{ui:shape.houseRoof}} | גג שלם לבית דגם בסגנון דו-שיפועי, ארבע-שיפועי, חצי-שיפועי, גמברל, מנסארד או חד-שיפועי תחת {{ui:houseRoof.type}}, המתוכנן להדפסה שטוחה ללא תמיכות. |
+| {{ui:shape.corrugatedSheet}} | לוחות גג וחיפוי מתכת גליים בצורת גל, טרפז, צלע, R-panel, Ag-panel או תפר עומד תחת {{ui:prop.corrugatedType}}. |
+| {{ui:shape.windowFrame}} | מסגרת חלון רשת שטוחה עם שמשות במרווחים שווים הנמדדות במילימטרים לבנייני דגם. |
+| {{ui:shape.cagedLadder}} | סולם קבוע אנכי לממגורות דגם, מכלים וקירות תעשייה, עם תוספת כלוב הגנה {{ui:cagedLadder.cage}} לבחירה. |
+| {{ui:shape.entryStairs}} | גרם מדרגות כניסה קצר לבנייני דגם עם משטח עליון ומעקות לבחירה, בסגנון בטון יצוק או עץ פתוח תחת {{ui:entryStairs.style}}. |
+| {{ui:shape.gratingPlatform}} | רציף מעבר תעשייתי עם מעקות נשלטים לכל קצה ופתחי סולם לבחירה, בסגנון תבליט או סורג מוטות פתוח תחת {{ui:gratingPlatform.grating}}. |
+| {{ui:shape.latticeTower}} | חלקי תורן אנטנה שמתאימים זה על זה: מקטע סבכה, ראש עם שרוול לצינור, לוח בסיס ולוח עליון. |
+
+**{{ui:library.section.bricks}}**
+
+| צורה | למה היא משמשת |
+| --- | --- |
+| {{ui:brick.entry.plate}} | לוחית הרכבה שטוחה בגובה לוחית אחת (3.2 מ"מ) עם בליטות למעלה וצינורות אחיזה למטה לרצפות ושכבות דקות. |
+| {{ui:brick.entry.tile}} | אריח הרכבה חלק בגובה לוחית אחת ללא בליטות עליונות לרצפות גימור, משטחים עליונים וקצוות נקיים. |
+| {{ui:brick.entry.jumper}} | לוחית הסטה שטוחה שהבליטות העליונות שלה ממוקמות בדיוק בין נקודות הרשת כדי שקוביות עליונות יזוזו בחצי בליטה. |
+| {{ui:brick.entry.corner}} | לוחית פינה בצורת L המובילה קירות וגימורים בצורה נקייה סביב פינות של 90°. |
+| {{ui:brick.entry.baseplate}} | לוח בסיס שטוח גדול של 16 × 16 בליטות עם תחתית מלאה המונחת ישירות על שולחן. |
+| {{ui:shape.brick}} | לבנת הרכבה תקנית בגובה 3 לוחיות (9.6 מ"מ) על רשת בליטות של 8 מ"מ. כווננו את {{ui:brick.play}} כדי שלבנים מודפסות יתפסו בדיוק במידה הנכונה במדפסת שלכם. |
+| {{ui:brick.entry.slope}} | לבנת שיפוע גג קלאסית בזווית 45° עם שורת בליטות עליונה אחת לגגות משופעים וגימורים אלכסוניים. |
+| {{ui:brick.entry.slopeFlat}} | לבנת שיפוע מתונה בזווית נמוכה לגגות שטוחים, רמפות ומכסי מנוע של כלי רכב. |
+| {{ui:brick.entry.slopeSteep}} | לבנת שיפוע תלולה וגבוהה בגובה 6 לוחיות לגמלונים חדים, מגדלים וקירות תלולים. |
+| {{ui:brick.entry.slopeInverted}} | לבנת שיפוע הפוכה שדופנה האלכסונית משתפלת פנימה מלמטה עבור בליטות תלויות, קשתות וגופי ספינות. |
+| {{ui:brick.entry.ridge}} | לבנת רכס דו-צדדית משופעת המכסה את השיא שבו נפגשים שני שיפועי גג. |
+| {{ui:brick.entry.round}} | לבנה עגולה גלילית בגובה 3 לוחיות לעמודים, מגדלים ומכלים. |
+| {{ui:brick.entry.roundPlate}} | לוחית עגולה דקה בגובה לוחית אחת לפנסים, כפתורים ושכבות עגולות. |
+| {{ui:brick.entry.cone}} | לבנת חרוט עגולה מחודדת עם בליטה עליונה לצריחים, טילים, ארובות וחרטומים. |
+| {{ui:brick.entry.arch}} | לבנת קשת עם פתח מעוגל מתחתיה לגשרים, שערים וארקדות. |
+| {{ui:brick.entry.steps}} | לבנת מדרגות העולה בשורת בליטות אחת בכל צעד לאחור עבור גרמי מדרגות מיניאטוריים. |
+| {{ui:brick.entry.gutter}} | לבנת תעלה ללא בליטות עם חריץ אורכי בחלקה העליון למרזבי גג, מסילות או הובלת כבלים. |
+| {{ui:brick.type.figure}} | דמות לבנים מיניאטורית בחלק אחד העומדת על שתי בליטות עם אף המסמן את החזית. שנו את {{ui:brick.plates}} ליצירת ילד או מבוגר. |
+| {{ui:brick.type.movingFigure}} | דמות לבנים בארבעה חלקים הפרושה שטוח להדפסה כך שראשה מסתובב וזרועותיה נעות לאחר ההרכבה. כווננו את {{ui:brick.play}} כדי שמפרקי הקליק יהיו הדוקים או משוחררים יותר. |
+| {{ui:brick.entry.pinHole}} | לבנת קורה עם חורי פין עגולים אופקיים לאורך צידה עבור צירים ופיני חיבור. |
+| {{ui:brick.entry.large}} | לבנת הרכבה בקנה מידה כפול (מרווח בליטות 16 מ"מ) לבלוקים גדולים שקל לאחוז ובנייה חסונה. |
+| {{ui:brick.entry.mini}} | מיני-לבנת הרכבה בחצי קנה מידה (מרווח בליטות 4 מ"מ) למיקרו-דגמים קומפקטיים ופרטים עדינים. |
+
+**{{ui:library.section.bricksBuild}}**
+
+| צורה | למה היא משמשת |
+| --- | --- |
+| {{ui:brick.entry.window}} | מסגרת חלון גבוהה ברוחב 4 בליטות (בגובה 9 לוחיות) הננעלת ישירות לתוך קירות לבנים. |
+| {{ui:brick.entry.windowWide}} | מסגרת חלון רחבה של 6 בליטות (בגובה 6 לוחיות) לחזיתות בתים רחבות וחלונות ראווה. |
+| {{ui:brick.entry.door}} | מסגרת דלת בגובה מלא וברוחב 4 בליטות (בגובה 18 לוחיות) המותאמת למעבר של דמויות לבנים. |
+| {{ui:brick.entry.fence}} | גדר שלבים ברוחב 4 בליטות (בגובה 3 לוחיות) למעקות, חצרות ומרפסות. |
+
+**{{ui:library.section.bricksMotion}}**
+
+| צורה | למה היא משמשת |
+| --- | --- |
+| {{ui:brick.entry.gear}} | גלגל שיניים קטן בגודל 2 בליטות (16 שיניים) עם חור ציר צלב המשתלב על רשת הבליטות. השתמשו באפשרות {{ui:prop.boreRotation}} ליישור השיניים על הציר. |
+| {{ui:brick.entry.gearMedium}} | גלגל שיניים בינוני בגודל 3 בליטות (24 שיניים) עם חור ציר צלב; שניים כאלה משתלבים נקי במרחק 3 בליטות. |
+| {{ui:brick.entry.gearLarge}} | גלגל שיניים גדול בגודל 5 בליטות (40 שיניים) עם חור ציר צלב להנעות לבנים איטיות ועתירות מומנט. |
+| {{ui:brick.entry.wheel}} | גלגל לבנים בגודל 3 בליטות עם חור ציר צלב לכלי רכב וגלגלות, המעוצב להדפסה שטוחה. |
+| {{ui:brick.entry.axleHole}} | לוחית הרכבה 2 × 2 עם חור ציר אנכי במרכז בין ארבע בליטות כך שצירים עוברים ישר כלפי מטה. |
+
+**{{ui:library.section.bricksHinge}}**
+
+| צורה | למה היא משמשת |
+| --- | --- |
+| {{ui:brick.entry.hinge}} | לוחית ציר קומפקטית 1 × 2; הדפיסו שתיים, סובבו אחת והשחילו חתיכת פילמנט 1.75 מ"מ כפין. |
+| {{ui:brick.entry.hingeWide}} | לוחית ציר רחבה יותר 2 × 4 למכסים כבדים יותר, רמפות וקירות מתקפלים, המחוברת בפין פילמנט 1.75 מ"מ. |
+
+**{{ui:library.section.bricksAdapter}}**
+
+| צורה | למה היא משמשת |
+| --- | --- |
+| {{ui:brick.type.studHoles}} | רשת של שקעי חורי בליטה לקיבוץ עם כל תחתית שטוחה, כדי שהצורה שלכם תיתפס בקליק על לבנים. |
+| {{ui:brick.type.undersideHole}} | חותכת בצעד אחד את כל החלק התחתון החלול עם צינורות האחיזה של לוחית הרכבה לתוך הצורה שלכם. |
+| {{ui:brick.type.looseStuds}} | רשת של בליטות חופשיות ללא לוח בסיס להצבה וקיבוץ על כל חלק עליון שטוח, כדי שלבנים יתפסו מעל. |
 
 ## ההגדרות של הצורה
 
@@ -67,7 +314,7 @@ summary: ספריית הצורות, מידות במספרים ובידיות, צ
 - **{{ui:inspector.transparent}}:** מאפשר לראות דרך הגוף, למשל כדי לזהות צורה שמאחוריו.
 - **{{ui:inspector.finish}}:** בתחתית הצבעים, לדגמי הדגמה: {{ui:finish.matte}}, {{ui:finish.glossy}}, {{ui:finish.metal}}, {{ui:finish.brushed}}, {{ui:finish.wood}} או {{ui:finish.stone}}. הצבע נשאר שלכם, כך שמתכת אפורה נראית כמו פלדה ומתכת זהובה כמו פליז; עץ מצייר טבעות שנתיות לאורך, אבן גרגר מנומר עם עורקים. מתחתיהם, {{ui:inspector.finishPresets}} כמו {{ui:finishPreset.steel}}, {{ui:finishPreset.brass}} או {{ui:finishPreset.oak}} קובעים את המראה ואת הצבע המתאים בלחיצה אחת. {{ui:finish.standard}} מסיר את המראה. זה רק לתצוגה, כמו {{ui:inspector.transparent}}: ההדפסה, הצבע בקובץ וכל הייצואים נשארים כפי שהם.
 - **{{ui:inspector.multicolor}}:** לקבוצה או לחבילה; [[Shift]]+[[M]] מחליף אותו. כשהוא דלוק, כל חלק בקבוצה מוצג בצבע משלו, גם בקבוצה שנחתכה עם חורים לגוף אחד (הדפנות שהחור משאיר לוקחות את צבע הגוף שנחתך בו). במקום ששני חלקים של קבוצה שוכבים זה על זה בצמידות, החלק הגבוה יותר ברשימת העצמים נותן לחפיפה את צבעו; בחבילה נראה שם החלק הקטן יותר. בחירת צבע לקבוצה מכבה אותו וצובעת את כל הקבוצה; החלקים שומרים את צבעיהם מתחת, ולכן הדלקה מחדש מחזירה אותם. בחבילה הוא דלוק מלכתחילה, וכשהוא כבוי החבילה מוצגת ומיוצאת בצבע אחד. קבוצה של גופים בלבד שיוצרים מתחילה כשהוא כבוי ומוצגת כגוף אחד; קבוצות שנוצרו קודם ממשיכות להציג את צבעי החלקים שלהן. אחרי שהדלקתם אותו לקבוצה אחת, הקבוצות שתיצרו אחר כך מתחילות כשהוא דלוק, עד שתכבו אותו שוב לקבוצה; הדפדפן זוכר זאת. בייצוא 3MF כל חלק שומר את צבעו, כך שהסלייסר יכול למפות את החלקים לפילמנטים; OBJ נושא את הצבעים על הנקודות שלו, ולכן הגבול בין שני צבעים מחוספס מעט יותר שם. מתחת למתג, {{ui:inspector.partColors}} מונה את החלקים המוצקים של הקבוצה או החבילה (עם יותר מ-12 אין רשימה; חורים לא נכללים, ולקבוצה שנחתכה לרשת אחת אין כאלה), כל אחד עם דוגמית צבע: בחירה אחת צובעת מחדש את החלק הזה בלבד, בלי לפתוח את הקבוצה, והיא צעד ביטול אחד. {{ui:editor.tool.bundle}} בכמה צבעים שמקבצים עם גופים מיובאים או עם חורים שומר על הצבעים: הקבוצה מתחילה כשהמתג דולק. כך גם קבוצה שיש בה גוף צבוע.
-- **{{ui:inspector.properties}}:** המידות וכל מה ששייך לצורה הזאת. בגליל הקוטר, הגובה ומספר הצלעות. בצינור עגול או בטבעת {{ui:prop.outerDiameter}}, {{ui:prop.innerDiameter}} (לתותב על ציר בגודל ידוע) ועובי הדופן: כל שניים נותנים את השלישי, בכל סדר שתקלידו. זה שהקלדתם אחרון נשאר והשלישי מתעדכן: דופן של 1 מ"מ, ואז קוטר חיצוני של 30 מ"מ, נותנים קוטר פנימי של 28 מ"מ. כל עוד לא הקלדתם אף אחד מהם, הקוטר החיצוני שומר על החלל הפנימי ומשנה את הדופן, הקוטר הפנימי שומר על החיצוני ומשנה את הדופן, וחלל רחב מהצינור גורם לקוטר החיצוני לגדול בעובי הדופן. אורך הצינור הוא הגובה שלו. לצינור שאינו עגול, אחרי שמשכתם אחת מצלעותיו, יש הצלעות אורך ורוחב במקום קוטר חיצוני אחד; שם הדופן נשארת כשמשנים את הרוחב. תחת {{ui:prop.bentTubeProfile}} ו-{{ui:prop.bentTubeInnerProfile}} צינור ישר מקבל גם {{ui:bentTube.profileSquare}}, {{ui:bentTube.profileHexagon}} או {{ui:bentTube.profileOctagon}} מבחוץ או מבפנים (נמדד בין פאות מקבילות), או {{ui:bentTube.innerNone}} למוט מלא, בדיוק כמו {{ui:shape.bentTube}}. גם שם, מידה פנימית רחבה מהצינור מגדילה אותו לפי עובי הדופן. בגלגל שיניים השיניים, בקפיץ הכריכות. לערך שהזזתם מברירת המחדל שלו יש חץ קטן ליד שמו: לחיצה מחזירה רק את הערך הזה, יהיה אשר יהיה מה שעשיתם מאז, בניגוד לביטול פעולה. לחיצה כפולה על מחוון עושה אותו דבר, כאן ובמחוונים של הגדרות סביבת העבודה. כשגוררים בעכבר, מחוון של אורך נצמד לצעד ההצמדה, כך שגובה יוצא במילימטרים שלמים (לא כשהרשת כבויה ולא במחוונים קצרים); ערך שהוקלד וחיצי המקלדת על המחוון נשארים מדויקים. {{ui:inspector.saveDefaults}} בתחתית הופך את הערכים הנוכחיים לערכי ההתחלה של סוג הצורה הזה (כמו {{ui:workspace.shapeDefaults}} בהגדרות), ו-{{ui:inspector.resetDefaults}} חוזר לערכים של האפליקציה. עם {{ui:prop.tubeBoreHole}} החלל הפנימי נחשב לחור ברגע שהצינור מקובץ: אז הוא חותך גם את הדופן של מה שהצינור מקובץ איתו, כך ששני צינורות בחיבור T נפתחים זה לתוך זה. לצינור מכופף עם פתח יש אותו מתג.
+- **{{ui:inspector.properties}}:** המידות וכל מה ששייך לצורה הזאת. בגליל הקוטר, הגובה ומספר הצלעות. בצינור עגול או בטבעת {{ui:prop.outerDiameter}}, {{ui:prop.innerDiameter}} (לתותב על ציר בגודל ידוע) ועובי הדופן: כל שניים נותנים את השלישי, בכל סדר שתקלידו. זה שהקלדתם אחרון נשאר והשלישי מתעדכן: דופן של 1 מ"מ, ואז קוטר חיצוני של 30 מ"מ, נותנים קוטר פנימי של 28 מ"מ. כל עוד לא הקלדתם אף אחד מהם, הקוטר החיצוני שומר על החלל הפנימי ומשנה את הדופן, הקוטר הפנימי שומר על החיצוני ומשנה את הדופן, וחלל רחב מהצינור גורם לקוטר החיצוני לגדול בעובי הדופן. אורך הצינור הוא הגובה שלו. לצינור שאינו עגול, אחרי שמשכתם אחת מצלעותיו, יש הצלעות אורך ורוחב במקום קוטר חיצוני אחד; שם הדופן נשארת כשמשנים את הרוחב. תחת {{ui:prop.bentTubeProfile}} ו-{{ui:prop.bentTubeInnerProfile}} צינור ישר מקבל גם {{ui:bentTube.profileSquare}}, {{ui:bentTube.profileHexagon}} או {{ui:bentTube.profileOctagon}} מבחוץ או מבפנים (נמדד בין פאות מקבילות), או {{ui:bentTube.innerNone}} למוט מלא, בדיוק כמו {{ui:shape.bentTube}}. גם שם, מידה פנימית רחבה מהצינור מגדילה אותו לפי עובי הדופן. בגלגל שיניים השיניים, בקפיץ הכריכות. לערך שהזזתם מברירת המחדל שלו יש חץ קטן ליד שמו: לחיצה מחזירה רק את הערך הזה, יהיה אשר יהיה מה שעשיתם מאז, בניגוד לביטול פעולה. לחיצה כפולה על מחוון עושה אותו דבר, כאן ובמחוונים של הגדרות סביבת העבודה. כשגוררים בעכבר, מחוון של אורך נצמד לצעד ההצמדה, כך שגובה יוצא במילימטרים שלמים (לא כשהרשת כבויה ולא במחוונים קצרים); ערך שהוקלד וחיצי המקלדת על המחוון נשארים מדויקים. {{ui:inspector.saveDefaults}} בתחתית הופך את הערכים הנוכחיים לערכי ההתחלה של סוג הצורה הזה (כמו {{ui:workspace.shapeDefaults}} בהגדרות), ו-{{ui:inspector.resetDefaults}} חוזר לערכים של האפליקציה. עם {{ui:prop.tubeBoreHole}} החלל הפנימי נחשב לחור ברגע שהצינור מקובץ: אז הוא חותך גם את הדופן של מה שהצינור מקובץ איתו, כך ששני צינורות בחיבור T נפתחים זה לתוך זה. לצינור מכופף עם פתח יש אותו מתג. בצינור עגול עם פתח עגול, {{ui:prop.bellEnd}} מרחיב קצה אחד או את שניהם לשקע חיבור לצינור נוסף באותו קוטר חיצוני, עם {{ui:prop.bellDepth}}, {{ui:prop.bellClearance}} (מתחיל מהמרווח המדוד של המדפסת) וחרוט עצירה של 45° בפנים. הדפסה כשהשקע כלפי מטה על משטח הבנייה אינה דורשת תמיכות בזכות חרוט ה-45° הפנימי, וגם שקע למעלה מודפס היטב; הדפיסו תחילה קטע קצר לבדיקת ההתאמה, וזכרו שחיבורים מודפסים אינם מובטחים כאטומים לאוויר.
 - **{{ui:inspector.makeEllipse}}:** רק בגליל. גליל תמיד עגול: יש לו קוטר אחד, וכל ידית משנה את שני הצדדים יחד. לצורה סגלגלה, לחצו כאן והוא הופך ל-{{ui:shape.ellipse}} - אותו גוף, שאת אורכו ורוחבו קובעים אז בנפרד. גליל עם שיפוע, עיגול פינה או דופן, כזה שנעטף, נחתך לפרוסה או קובץ, או כזה שכבר הפך לרשת, אי אפשר לשנות כך; לאלה קחו את ה-{{ui:shape.ellipse}} מההתחלה.
 - **{{ui:inspector.taper}}:** גדלים שונים למעלה ולמטה, למשל לשיפוע או למשפך. כש-{{ui:inspector.keepProportions}} דלוק, האורך והרוחב של אותו קצה משתנים יחד ביחס שיש להם, כך שחלק עליון מרובע נשאר מרובע; העליון והתחתון נשארים נפרדים. בקבוצה הערכים חלים על כל החלקים יחד; {{ui:group.edit}} מציג את הערכים של חלק בודד.
 - **{{ui:inspector.twist}}:** מפתל את החלק העליון ביחס לתחתון או מזיז אותו הצידה. כך מקבלים עמודים מפותלים ומגדלים נטויים. {{ui:prop.twistRoundHint}}
@@ -82,7 +329,7 @@ summary: ספריית הצורות, מידות במספרים ובידיות, צ
 
 ![חרוט ששינו את רדיוס החלק העליון והגובה שלו: חץ קטן ליד כל אחד מחזיר את הערך, ושני הלחצנים בתחתית שומרים או מאפסים את ערכי ברירת המחדל של הצורה.](shot:property-reset)
 
-לצד שם של הגדרה, **i** קטן ({{ui:inspector.showExplanation}}) פותח את ההסבר שלה וסוגר אותו שוב, כך שההסברים לא מפריעים עד שתבקש אותם. כשהמדריך הזה מדבר על השורה או על ההערה שמתחת להגדרה, הכוונה להסבר הזה. קופסת Gridfinity משאירה למעלה את הגודל, הקירות, הרצפה וגומות האצבע, ומקפלת את השאר בקבוצות שנפתחות בלחיצה על הכותרת שלהן: {{ui:gridfinity.sectionLip}}, {{ui:gridfinity.sectionLabels}}, {{ui:gridfinity.sectionOpenSides}} ו{{ui:gridfinity.sectionOverhang}}.
+לצד שם של הגדרה, **i** קטן ({{ui:inspector.showExplanation}}) פותח את ההסבר שלה וסוגר אותו שוב, כך שההסברים לא מפריעים עד שתבקשו אותם. כשהמדריך הזה מדבר על השורה או על ההערה שמתחת להגדרה, הכוונה להסבר הזה. קופסת Gridfinity משאירה למעלה את הגודל, הקירות, הרצפה וגומות האצבע, ומקפלת את השאר בקבוצות שנפתחות בלחיצה על הכותרת שלהן: {{ui:gridfinity.sectionLip}}, {{ui:gridfinity.sectionLabels}}, {{ui:gridfinity.sectionOpenSides}} ו{{ui:gridfinity.sectionOverhang}}.
 
 {{ui:inspector.saveDefaults}} שומר את מה ששיניתם בצורה הזאת כהתחלה של כל צורה חדשה מסוגה: הגדלים, ההגדרות של הצורה והצבע שלה. צבעו גליל בירוק, לחצו על הלחצן, וכל גליל שתוסיפו מאז יהיה ירוק; שאר הסוגים שומרים על צבעיהם. {{ui:inspector.resetDefaults}} מחזיר את הסוג למה שהאפליקציה מתחילה בו. הסוגים שיש להם ערכי ברירת מחדל משלהם מסומנים בהגדרות תחת {{ui:workspace.shapeDefaults}}. גם עיצוב חדש שמתחילים מדף הפתיחה מתחיל איתם; הערכים נשמרים בדפדפן הזה.
 
@@ -92,7 +339,7 @@ summary: ספריית הצורות, מידות במספרים ובידיות, צ
 
 {{ui:inspector.narrow}} מוצע באותן צורות חוץ מהצינור והטבעת, שהדופן שלהם הייתה נעשית דקה יותר לרוחב מאשר לאורך. קופסה מצומצמת, וטריז או גג עגול שמצטמצמים, משתפעים או שניהם, שומרים על צורתם המדויקת באותו אופן. לעת עתה רק רשת התצוגה מכסה את השאר: גליל, אליפסה, מצולע או קופסה מעוגלת מצומצמים, וקופסה שמשתפעת ומצטמצמת בבת אחת. שיפועים, עיגולי פינה וייצוא STEP עובדים אז על הרשת הזאת ולא על גוף מדויק.
 
-הקלדה מדויקת יותר מגרירה. כל שדות המספרים מקבלים מספר פשוט, ובאורכים הוא במילימטרים. רוחב, אורך, גובה וקוטר מקבלים גם אחוזים: הקלידו «50 %» ברוחב של 40 מ"מ ותקבלו 20 מ"מ. אחוז עומד לבדו או אחרי סוגריים («(40+10) %»); «10+10 %» לא נקרא, כי אפשר להבין אותו כ-10.1 או כ-11. כדי להגדיל משהו בעשירית, הקלידו «110 %» או «10*1.1». כל השדות גם מחשבים: «15*3», «120-2*4» או «(40+2)/2» נותנים 45, 112 ו-21; x עובד במקום *. אפשר גם להקליד או להדביק אורך עם היחידה שלו: «25 mm», «2.5 cm», «5/8 in» או «1 ft 2 in» מומר ליחידה של השדה, גם בתוך חישוב («1 in + 3 mm»); מספר בלי יחידה הוא ביחידה של השדה. השדה זוכר את החישוב, בלוח המאפיינים וגם בתיבות המידות סביב הגוף הנבחר: לחצו שוב לתוכו מאוחר יותר והנוסחה עומדת שם במקום המספר, כל עוד הערך עדיין תואם אותה, ואתם משנים אותה במקום, «(140+2)/2» הופך ל-«(40+6)/2». גררו את הגוף בידית או שנו את גודלו והנוסחה כבר לא מתאימה, ולכן השדה מציג שוב רק את המספר. בשדה מספר שלחצתם בו, גלגלת העכבר והמקשים [[↑]] ו-[[↓]] משנים את הערך בצעד אחד, עם [[Shift]] בצעד גדול יותר ועם [[Alt]] בצעד עדין יותר. בשדה גודל או מיקום [[Shift]] צועד לפי רשת ההצמדה, ובעשרה צעדים כשהרשת כבויה. זה עובד גם בלי ללחוץ בשדה: החזיקו את לחצן העכבר על שם של ערך, למשל «רוחב», וגררו שמאלה או ימינה; הערך משתנה בזמן הגרירה, עם אותם מקשים כמו בגלגלת.
+הקלדה מדויקת יותר מגרירה. כל שדות המספרים מקבלים מספר פשוט, ובאורכים הוא במילימטרים. רוחב, אורך, גובה וקוטר מקבלים גם אחוזים: הקלידו «50 %» ברוחב של 40 מ"מ ותקבלו 20 מ"מ. אחוז עומד לבדו או אחרי סוגריים («(40+10) %»); «10+10 %» לא נקרא, כי אפשר להבין אותו כ-10.1 או כ-11. כדי להגדיל משהו בעשירית, הקלידו «110 %» או «10*1.1». כל השדות גם מחשבים: «15*3», «120-2*4» או «(40+2)/2» נותנים 45, 112 ו-21; x עובד במקום *. אפשר גם להקליד או להדביק אורך עם היחידה שלו: «25 mm», «2.5 cm», «5/8 in» או «1 ft 2 in» מומר ליחידה של השדה, גם בתוך חישוב («1 in + 3 mm»); מספר בלי יחידה הוא ביחידה של השדה. השדה זוכר את החישוב, בלוח המאפיינים וגם בתיבות המידות סביב הגוף הנבחר: לחצו שוב לתוכו מאוחר יותר והנוסחה עומדת שם במקום המספר, כל עוד הערך עדיין תואם אותה, ואתם משנים אותה במקום, «(140+2)/2» הופך ל-«(40+6)/2». גררו את הגוף בידית או שנו את גודלו והנוסחה כבר לא מתאימה, ולכן השדה מציג שוב רק את המספר. בשדה מספר שלחצתם בו, גלגלת העכבר והמקשים [[↑]] ו-[[↓]] משנים את הערך בצעד אחד, עם [[Shift]] בצעד גדול יותר ועם [[Alt]] בצעד עדין יותר. בשדה גודל או מיקום [[Shift]] צועד לפי רשת ההצמדה, ובעשרה צעדים כשהרשת כבויה. זה עובד גם בלי ללחוץ בשדה: החזיקו את לחצן העכבר על שם של ערך, למשל «רוחב», וגררו שמאלה או ימינה; הערך משתנה בזמן הגרירה, עם אותם מקשים כמו בגלגלת. תחת {{ui:workspace.measurement}} בהגדרות ניתן גם להפעיל את {{ui:workspace.showFieldStepButtons}} להצגת כפתורי − ו-+ ליד שדות המספרים במאפיינים וליד המחוונים בחלונות הכלים (מוצגים תמיד במצב {{ui:workspace.simpleMode}}). לחיצה משנה אורך ב-0.1 מ"מ, ושדות אחרים כמו זוויות או כמויות בצעד אחד משלהם. החזיקו את הכפתור לחוץ כדי להמשיך; ביטול אחד מחזיר את כל הלחיצה לאחור. המקשים [[Shift]], [[Ctrl]] ו-[[Alt]] משנים את הצעד כמו מקשי החצים.
 
 ### בחירת צבעים
 
@@ -156,9 +403,15 @@ summary: ספריית הצורות, מידות במספרים ובידיות, צ
 
 כשצורה מסובבת בזוויות ישרות, למשל כשהונחה על הצד עם {{ui:editor.tool.layFlat}}, השדות בתכונות נקראים עכשיו לפי הכיוון שבו כל מידה רצה: {{ui:prop.height}} הוא מה שעולה למעלה, {{ui:prop.width}} רץ לאורך X ו-{{ui:prop.length}} לאורך Y. שדה עם שם משלו, כמו קוטר הראש של שקע חרוט, שומר עליו. הקלדת הגובה של צורה שוכבת משנה אפוא את המידה האנכית, והצד התחתון שלה נשאר על המשטח. גם הידיות של צורה השוכבת על הצד על המשטח או על מישור עבודה אופקי אחר עומדות זקוף: זו שלמעלה מושכת אותה למעלה, ואלה שלמטה משנות את המידות שרצות לאורך מישור העבודה, יהיו אלה אלו מהמידות של הצורה עצמה. צורה מוטה בכל זווית אחרת מראה בשדות את המידות שלה עצמה, והערה מתחת אומרת זאת. מתחת להערה היא מראה גם את הגודל הכולל במרחב, כך שאפשר לקרוא עד כמה גבוהה באמת עומדת צורה מוטה; הוא לקריאה בלבד.
 
-בלי העכבר משתמשים במקלדת: מקשי החיצים מזיזים את הבחירה בצעד הצמדה אחד (0.01 מ״מ כשהרשת כבויה), עם [[Shift]] בחמישה, או בעשרה אם קבעתם את {{ui:workspace.gridMajorEvery}} ל-{{ui:workspace.gridMajorSteps|10}} בהגדרות תחת {{ui:workspace.workplane}}: עד הקו הכהה הבא, כמו ב-Tinkercad. עם [[Alt]] הם מזיזים אותה בחמישית צעד. הם עוקבים אחרי התצוגה: [[→]] מזיז אל הצד הימני של המסך, [[↑]] הרחק מכם, גם אחרי סיבוב המשטח. דחפו צורה אל מחוץ לתמונה והתצוגה זזה איתה. [[Ctrl]]+[[↑]] ו-[[Ctrl]]+[[↓]] מרימים ומורידים אותה. צורה מסובבת או מוטה זזה כך לאורך הרשת. החזיקו [[J]] כדי להזיז אותה לאורך הצירים שלה עצמה: מקשי החיצים עוקבים אז אחרי צדדיה, צורה מוטה עולה או יורדת במדרון שלה, ו-[[J]]+[[Ctrl]]+[[↑]] מזיז אותה לאורך הכיוון למעלה שלה. לחצו [[J]] לפני [[Ctrl]], כי [[Ctrl]]+[[J]] פותח את ההורדות של הדפדפן. [[J]] פועל גם בזמן גרירה בעכבר, ובידיות האדומה, הירוקה ושל מעלה ומטה, שמסתובבות ברגע שלוחצים עליו. קווי ההכוונה הוורודים מיישרים אז את הצורה רק עם צורות שמסובבות באותו אופן ועם נקודות ייחוס. חלק שהסיבוב שלו נאפה לתוך הרשת שלו נחשב כלא מסובב. עם {{ui:workspace.moveAlongShapeAxes}} בהגדרות תחת {{ui:workspace.controls}}, הזזה לאורך הצירים של הצורה עצמה היא הדרך הרגילה, ו-[[J]] מזיז לאורך הרשת. {{ui:workspace.showShapeWorkplaneWhileMoving}} מציג מישור עבודה מיושר עם הצורה במהלך הזזה כזו, רק כהכוונה. רצף לחיצות על החצים הוא צעד אחד בהיסטוריה: כל עוד הלחיצה הבאה באה בתוך שנייה וחצי, ביטול פעולה מבטל את כל הרצף, לא לחיצה אחת בכל פעם. [[R]] מסובב ב-45°, [[Shift]]+[[R]] ב-22.5°. [[D]] מוריד את הבחירה אל מישור העבודה.
-
 הידיות מושכות צורה גדולה כמו המשטח שלכם, לפחות 220 מ״מ רוחב ועומק. הקלדת מספר בתכונות עוברת את זה, וצורה שנעשתה גדולה כל כך לא מצטמצמת בחזרה כשתופסים אותה שוב. תקרה משלכם לכל צורה נקבעת בהגדרות תחת {{ui:workspace.shapeDefaults}} עם {{ui:workspace.customLimit}}.
+
+## הזזה באמצעות המקלדת
+
+בלי העכבר משתמשים במקלדת: מקשי החיצים מזיזים את הבחירה בצעד הצמדה אחד (0.01 מ״מ כשהרשת כבויה), עם [[Shift]] בחמישה, או בעשרה אם קבעתם את {{ui:workspace.gridMajorEvery}} ל-{{ui:workspace.gridMajorSteps|10}} בהגדרות תחת {{ui:workspace.workplane}}: עד הקו הכהה הבא, כמו ב-Tinkercad. עם [[Alt]] הם מזיזים אותה בחמישית צעד. הם עוקבים אחרי התצוגה: [[→]] מזיז אל הצד הימני של המסך, [[↑]] הרחק מכם, גם אחרי סיבוב המשטח. דחפו צורה אל מחוץ לתמונה והתצוגה זזה איתה. **[[Ctrl]]+[[↑]] ו-[[Ctrl]]+[[↓]] מרימים ומורידים את הבחירה** בניצב למישור העבודה (על משטח ההדפסה זה בקו ישר למעלה ולמטה), בלי קשר לזווית התצוגה.
+
+צורה מסובבת או מוטה זזה כך לאורך הרשת. החזיקו [[J]] כדי להזיז אותה לאורך הצירים שלה עצמה: מקשי החיצים עוקבים אז אחרי צדדיה, צורה מוטה עולה או יורדת במדרון שלה, ו-[[J]]+[[Ctrl]]+[[↑]] מזיז אותה לאורך הכיוון למעלה שלה. לחצו [[J]] לפני [[Ctrl]], כי [[Ctrl]]+[[J]] פותח את ההורדות של הדפדפן. [[J]] פועל גם בזמן גרירה בעכבר, ובידיות האדומה, הירוקה ושל מעלה ומטה, שמסתובבות ברגע שלוחצים עליו. קווי ההכוונה הוורודים מיישרים אז את הצורה רק עם צורות שמסובבות באותו אופן ועם נקודות ייחוס. חלק שהסיבוב שלו נאפה לתוך הרשת שלו נחשב כלא מסובב. עם {{ui:workspace.moveAlongShapeAxes}} בהגדרות תחת {{ui:workspace.controls}}, הזזה לאורך הצירים של הצורה עצמה היא הדרך הרגילה, ו-[[J]] מזיז לאורך הרשת. {{ui:workspace.showShapeWorkplaneWhileMoving}} מציג מישור עבודה מיושר עם הצורה במהלך הזזה כזו, רק כהכוונה.
+
+רצף לחיצות על החצים הוא צעד אחד בהיסטוריה: כל עוד הלחיצה הבאה באה בתוך שנייה וחצי, ביטול פעולה מבטל את כל הרצף, לא לחיצה אחת בכל פעם. [[R]] מסובב ב-45°, [[Shift]]+[[R]] ב-22.5°. [[D]] מוריד את הבחירה אל מישור העבודה.
 
 צעד ההצמדה נמצא בפינה הימנית התחתונה של העורך וניתן לשנות אותו בכל עת.
 
@@ -196,7 +449,9 @@ summary: ספריית הצורות, מידות במספרים ובידיות, צ
 
 ### עיצוב חדש מהבחירה
 
-אם תרצו שהחלקים הנבחרים יהפכו לעיצוב עצמאי ולא לצורה משלכם, בחרו {{ui:newFromSelection.command}} בתפריט הלחיצה הימנית, בשורת הכותרת של רשימת האובייקטים או בחיפוש הפקודות ([[Ctrl+K]]). הזינו שם ואשרו: העיצוב החדש כולל רק את הגופים האלה כפי שהם, עם הקבוצות, התיקיות, הגדרות סביבת העבודה והרשת, ומתחיל בהיסטוריה חדשה ללא קבצים מצורפים, הערות או נקודות ייחוס. העיצוב הפתוח נשאר ללא שינוי והחדש נשמר במקום שבו נשמרים עיצובים חדשים.
+= {{ui:dashboard.createDesign}} משאיר את העיצוב הנוכחי שמור ופותח עיצוב ריק חדש; לחיצה עם [[Shift]] או [[Ctrl]] כשיש בחירה מעבירה את החלקים שנבחרו לעיצוב החדש.
+
+אם תרצו שהחלקים הנבחרים יהפכו לעיצוב עצמאי ולא לצורה משלכם, בחרו {{ui:newFromSelection.command}} בתפריט הלחיצה הימנית, בשורת הכותרת של רשימת האובייקטים או בחיפוש הפקודות ([[Ctrl+K]]), או החזיקו [[Shift]] או [[Ctrl]] ולחצו על כפתור הפלוס בשורת הכותרת או במצב מיקוד. הזינו שם ואשרו: העיצוב החדש כולל רק את הגופים האלה כפי שהם, עם הקבוצות, התיקיות, הגדרות סביבת העבודה, הרשת והמבט הנוכחי, ומתחיל בהיסטוריה חדשה ללא קבצים מצורפים, הערות או נקודות ייחוס. שתי אפשרויות בחלון קובעות מה קורה הלאה: {{ui:newFromSelection.openRightAway}} שומרת את העיצוב הנוכחי ופותחת את החדש באותה לשונית (מסומנת מראש מכפתור הפלוס), ו-{{ui:newFromSelection.removeFromCurrent}} מסירה את הגופים שהועתקו מהעיצוב הנוכחי בצעד ביטול אחד לאחר שהעיצוב החדש נשמר. כששתיהן כבויות, העיצוב הפתוח נשאר ללא שינוי והחדש נשמר במקום שבו נשמרים עיצובים חדשים.
 
 ## גלישה סביב גליל
 
@@ -210,9 +465,9 @@ summary: ספריית הצורות, מידות במספרים ובידיות, צ
 
 לחריטה הפעילו את {{ui:inspector.wrapInward}}: העובי נכנס אז אל הדופן. הפכו את הצורה לחור, מרכזו אותה וקבצו אותה עם הגליל.
 
-האם הצורה היא גוף גבוה וזקוף ולא לוח שטוח? הפעל {{ui:inspector.wrapStanding}}: הגובה נשאר הגובה על הדופן, משמאל לימין עדיין מקיף את הגליל, והעומק הופך לעובי, כך שהחזית בולטת מהדופן. בלעדיו layerling רואה את הגוף כלוח שטוח, והגובה שלו הופך לעובי.
+האם הצורה היא גוף גבוה וזקוף ולא לוח שטוח? הפעילו {{ui:inspector.wrapStanding}}: הגובה נשאר הגובה על הדופן, משמאל לימין עדיין מקיף את הגליל, והעומק הופך לעובי, כך שהחזית בולטת מהדופן. בלעדיו layerling רואה את הגוף כלוח שטוח, והגובה שלו הופך לעובי.
 
-הצורה צריכה להקיף בדיוק פעם אחת, כטבעת או כרצועה? הפעל את {{ui:inspector.wrapFullCircle}}: אז layerling לוקח את הקוטר מאורך הצורה, ושני הקצוות מתחברים לטבעת סגורה אחת. קוטר שמוקלד ביד היה משאיר שם סדק דק כשערה.
+הצורה צריכה להקיף בדיוק פעם אחת, כטבעת או כרצועה? הפעילו את {{ui:inspector.wrapFullCircle}}: אז layerling לוקח את הקוטר מאורך הצורה, ושני הקצוות מתחברים לטבעת סגורה אחת. קוטר שמוקלד ביד היה משאיר שם סדק דק כשערה.
 
 אפשר לעטוף כמה צורות יחד, למשל שכבות הצבע של ליתופן או האותיות של שלט: יש לבחור את כולן ולפתוח את {{ui:inspector.wrapCylinder}}. הן נכרכות סביב ציר משותף, וכל אחת שומרת על הצבע, על המקום ועל המרחק שלה מהדופן. ביטול הפעולה משכיב את כולן שוב. איגוד יש לפרק קודם.
 
@@ -299,7 +554,7 @@ summary: ספריית הצורות, מידות במספרים ובידיות, צ
 
 ![{{ui:paint.title}}](shot:tool-paint)
 
-- {{ui:paint.mode.fill}}: לחיצה ממלאת את הפאה עד הקצוות החדים שלה, כמו דלי הצבע של תוכנת ציור: החלק העליון של קופסה, דופן של גליל, רצפה של כיס או פנים של חור, כל אחד בלחיצה אחת. {{ui:paint.angle}} קובע עד כמה חד צריך להיות קצה כדי לעצור את המילוי; ב-90° הוא עובר מעל הקצוות של קופסה.
+- {{ui:paint.mode.fill}}: לחיצה ממלאת את הפאה עד הקצוות החדים שלה, כמו דלי הצבע של תוכנת ציור: החלק העליון של קופסה, דופן של גליל, רצפה של כיס או פנים של חור, כל אחד בלחיצה אחת. {{ui:paint.angle}} קובע עד כמה חד צריך להיות קצה כדי לעצור את המילוי; ב-90° הוא עובר מעל הקצוות של קופסה. לפני הלחיצה מואר מתחת לסמן האזור שהיא תמלא; [[Ctrl]] וגלגלת העכבר מגדילים או מקטינים בינתיים את הזווית.
 - {{ui:paint.mode.circle}}: לחיצה מניחה כתם עגול בקוטר {{ui:paint.diameter}} שהוגדר על המשטח, ממורכז היכן שלחצתם, גם על משטח מעוקל. הוא נעצר בקצוות החדים של הגוף ולעולם אינו עובר לגב של דופן.
 - {{ui:paint.mode.brush}}: החזיקו את כפתור העכבר או העט לחוץ על הגוף וציירו קו ברוחב {{ui:paint.diameter}}. הוא עוקב אחרי המשטח מעל עיקולים וקצוות ולעולם אינו עובר לגב של דופן. בעט או בלוח ציור, {{ui:paint.pressure}} גורם למגע קל לצבוע דק יותר, עד חמישית מהקוטר: טוב לעיניים, שיניים וקווים עדינים. [[Ctrl]] וגלגלת העכבר, או המקשים [ ו-], מגדילים או מקטינים את המברשת או את העיגול; כדור שקוף על הגוף מראה היכן הוא צובע. עם {{ui:paint.ball}} העיגול והמברשת צובעים את כל מה שבתוך הכדור, גם סביב קצוות ובתוך חללים, כמו הכדור של הסלייסרים.
 - {{ui:paint.mode.height}}: לחיצה צובעת פס בגובה {{ui:paint.band}} ישר סביב כל הגוף בגובה הזה, כמו סרט ראש; טבעת שקופה מראה היכן הוא עובר.
@@ -312,7 +567,9 @@ summary: ספריית הצורות, מידות במספרים ובידיות, צ
 
 {{ui:paint.eraser}} מסיר שוב את הצבע באותם כלים, {{ui:paint.clear}} מסיר את כולו בבת אחת. כל משיכה היא שלב נפרד, כך ש-[[Ctrl]]+[[Z]] מחזיר את האחרונה. בין משיכות כפתור העכבר הימני מסובב את התצוגה כרגיל; {{ui:paint.done}} או [[Esc]] סוגרים את הלוח. {{ui:paint.gaps}} מסדר: כתמים של צבע אחד הקטנים מ-{{ui:paint.gapArea}} מקבלים את הצבע שסביבם, כך שכתמים תועים נעלמים והמדפסת מחליפה צבע פחות פעמים.
 
-הקצוות של עיגול או לאסו נחתכים לתוך רשת המשולשים של הגוף, כך שעיגול על פאה של קופסה הוא עגול, לא כמה משולשים, והגוף נשאר סגור. הצבע שייך לגוף: הוא זז ומסתובב איתו, נמתח איתו כשמשנים את גודלו, ומשיכה שאינה מוצאת דבר אחרי שינוי מושמטת. ייצוא 3MF כותב את הצבע כפאות צבועות, ש-OrcaSlicer, Bambu Studio ו-PrusaSlicer מדפיסים עם הפילמנטים שלהם (ראו [קבצים ושמירה](chapter:files-and-saving)); גם OBJ שומר על הצבעים, STL נשאר בצבע אחד. ולהפך, 3MF שנצבע באחד מהסלייסרים האלה מביא את הפאות הצבועות שלו כצביעה על הגוף, ואפשר לשנות אותה כמו צביעה שלך.
+{{ui:paint.pick}} לוקח צבע מכל גוף בתצוגה: לחיצה על המקום שמראה אותו, וממשיכים לצבוע בצבע הזה. {{ui:paint.replace}} הופך צבע אחד לאחר בכל מקום שבו הוא נראה על הגופים שנצבעים, גם את הצבע שלהם עצמם: בוחרים את הצבע שיוסר ולוחצים על הכפתור שמתחתיו. עבור ביטול זה צעד אחד.
+
+הקצוות של עיגול או לאסו נחתכים לתוך רשת המשולשים של הגוף, כך שעיגול על פאה של קופסה הוא עגול, לא כמה משולשים, והגוף נשאר סגור. הצבע שייך לגוף: הוא זז ומסתובב איתו, נמתח איתו כשמשנים את גודלו, ומשיכה שאינה מוצאת דבר אחרי שינוי מושמטת. ייצוא 3MF כותב את הצבע כפאות צבועות, ש-OrcaSlicer, Bambu Studio ו-PrusaSlicer מדפיסים עם הפילמנטים שלהם (ראו [קבצים ושמירה](chapter:files-and-saving)); גם OBJ שומר על הצבעים, STL נשאר בצבע אחד. ולהפך, 3MF שנצבע באחד מהסלייסרים האלה מביא את הפאות הצבועות שלו כצביעה על הגוף, ואפשר לשנות אותה כמו צביעה שלכם.
 
 קבוצה שנחתכה לגוף אחד, למשל קופסה עם החורים שלה, נצבעת כגוף אחד: צבעו אותה לאחר חיתוך החורים, והצבע שלה נשאר כשמשנים את הקבוצה בקבוצה פתוחה. החלקים של חבילה נצבעים אחד אחד. גוף צבוע שמקבצים עם אחרים או שחותכים בו חור שומר על הצבע שלו: הקבוצה מתחילה כאשר {{ui:inspector.multicolor}} דולק. כאשר {{ui:inspector.multicolor}} כבוי, הקבוצה מוצגת בצבע אחד. קבוצה שבה {{ui:inspector.multicolor}} דולק שומרת על צבעיה כשמעגלים או משפעים את הקצוות שלה, מרוקנים אותה עם הדפנות פנימה, מוחקים פאות, מפשטים אותה או מפצלים אותה; אחרי {{ui:editor.tool.offset}}, {{ui:inspector.surfaceTexture}} או חילול עם הדפנות החוצה הצבעים עלולים להיעלם, ואז שורת המצב אומרת זאת. רשת מיובאת שאינה סגורה נצבעת על המשולשים שלה.
 
@@ -334,7 +591,7 @@ summary: ספריית הצורות, מידות במספרים ובידיות, צ
 
 ![החלון לציור האגרטל: קו המתאר עם הנקודות שלו על נייר מילימטרי, ולידו השדות של הנקודה הנבחרת.](shot:vase-drawing)
 
-עורכים את הקו כמו בסקיצה. מחזיקים [[Alt]] ([[Option]] ב-Mac) וגוררים את הקו בכל מקום כדי לכופף אותו; הנקודות נשארות במקומן. [[Alt]] ולחיצה על נקודה מחליפים בין {{ui:vaseDraw.corner}} ל-{{ui:vaseDraw.round}}, ו-[[Alt]] בזמן אחיזה בידית מפצל אותה, כך שרק הצד הזה זז. לחיצה כפולה על הקו מוסיפה נקודה. כאשר {{ui:sketch.refine}} פעיל, לחיצה אחת על הקו מוסיפה נקודה ולחיצה על נקודה מסירה אותה, בזו אחר זו, עד שלוחצים [[Esc]].
+עורכים את הקו כמו בסקיצה. מחזיקים [[Alt]] ([[Option]] ב-Mac) וגוררים את הקו בכל מקום כדי לכופף אותו; הנקודות נשארות במקומן. [[Alt]] ולחיצה על נקודה מחליפים בין {{ui:vaseDraw.corner}} ל-{{ui:vaseDraw.round}}, ו-[[Alt]] בזמן אחיזה בידית מפצל אותה, כך שרק הצד הזה זז. לחיצה כפולה על הקו מוסיפה נקודה. כאשר {{ui:sketch.refine}} פעיל, לחיצה אחת על הקו מוסיפה נקודה ולחיצה על נקודה מסירה אותה, בזו אחר זו, עד שלוחצים [[Esc]]. כפתורי התצוגה נמצאים למעלה משמאל, כמו בסקיצה, ו-{{ui:inspector.snapGrid}} למטה מימין קובע את הצעד שאליו הנקודות נצמדות. תחת {{ui:vaseDraw.groupPhoto}} קובעים בעזרת מחוונים מה הגובה והרוחב האמיתיים של העצם שבתמונה.
 
 בראש הכרטיס {{ui:inspector.vaseForm}}, {{ui:vase.purpose}} קובע למה הגוף מיועד: {{ui:shape.vase}} או {{ui:vase.purposePot}} (גם לעציץ יש בספרייה אריח משלו). עציץ מקבל צורות גוף משלו ({{ui:vase.profilePotClassic}}, {{ui:vase.profilePotTub}}, {{ui:vase.profilePotBowl}}), דופן אמיתית, חורי ניקוז וצלחת תחתית, וכרטיס {{ui:vase.purposePot}} עם כל מה ששייך לכך. המתג {{ui:prop.vaseDrainHoles}} מפעיל ומכבה את חורי הניקוז; השורות שמתחתיו קובעות כמה יש ומה רוחבם. {{ui:prop.vaseDrainCenter}} מוסיף באמצע חור בקוטר משלו; ה{{ui:prop.vaseDrainAround}} עומדים על {{ui:prop.vaseDrainRing}} שניתן לכוונן (ב־0 לפי התחתית), החל מ{{ui:prop.vaseDrainStartAngle}}. חורים שלא נכנסים מושמטים, והבדיקה אומרת למה. הסיבה מופיעה גם ישירות מתחת לשדות החורים. {{ui:prop.vaseSaucer}} מציע צלוחית שהעציץ עומד בה, כ-{{ui:vase.saucerFormPlate}} או כ-{{ui:vase.saucerFormHug}}, ישרה או עם {{ui:prop.vaseSaucerRise}} שעוטף חצי מסביב לעציץ; {{ui:vase.saucerDocked}} היא קערה שיושבת צמודה מתחת לעציץ וממשיכה את קו המתאר שלו כלפי מטה, מוחזקת בסיכות או במגנטים. {{ui:prop.vaseInnerPot}} מוסיף עציץ עם חורים בתחתיתו להרמה לצורך השקיה; הוא שומר על מרחקו מהדופן הפנימית גם במקום שבו לעציץ יש סנפירים או קשתות. {{ui:prop.vaseWallMount}} נותן לעציץ גב שטוח עם מסילה ומפרס מחזיק שמבריגים לקיר; העציץ מחליק פנימה מלמעלה ומסתיר את הברגים. {{ui:vase.partsAssemble}} מרכיב את צלחת התחתית, העציץ הפנימי, מכסה או המחזיק סביב העציץ, כדי לראות איך הם מתאימים, ובודק אותם זה מול זה: הכרטיס מציין כל זוג שמתנגש זה בזה, או אומר {{ui:vase.assemblyFits}} {{ui:inspector.vasePartsMake}} פורס אותם מחדש להדפסה.
 
@@ -354,6 +611,8 @@ summary: ספריית הצורות, מידות במספרים ובידיות, צ
 
 {{ui:shape.patties}} הוא לוח שטוח שנושא דגם: סטנסיל לזיגוג או לצבע, חותמת, מחצלת לגלגול מרקם בחימר, תחתית לסיר, פתח אוורור. אפשר למצוא אותו בספרייה תחת {{ui:library.section.decorative}}. הלוח נבנה מההגדרות שלו בכל פעם, ולכן אפשר לשנות הכול בכל עת, גם אחרי השמירה:
 
+![{{ui:shape.patties}}](shot:tool-shape-patties)
+
 - {{ui:prop.pattiesPattern}}: {{ui:patties.pattern.warp}}, {{ui:patties.pattern.dots}}, {{ui:patties.pattern.petals}}, {{ui:patties.pattern.scales}}, {{ui:patties.pattern.waves}}, {{ui:patties.pattern.cells}}, {{ui:patties.pattern.bricks}}, {{ui:patties.pattern.triangles}}, {{ui:patties.pattern.diamonds}}, {{ui:patties.pattern.weave}}, {{ui:patties.pattern.herringbone}}, {{ui:patties.pattern.rays}}, {{ui:patties.pattern.pegboard}} תחת {{ui:patties.group.patterns}}, שצורותיהם משתלבות זו בזו; תחת {{ui:patties.group.figures}} לב, טיפה, ירח, צלב, עלה, כף רגל של חיה, משושה או כוכב, וכל אחד מהם הוא דמות בפני עצמה. בחירת דגם מכוונת אותו לנקודת פתיחה טובה; השורות שמתחת מציגות אז רק את מה שהדגם משתמש בו. השורה שמתחת לשדה אומרת כמה דמויות יש ללוח וכמה מהלוח הן תופסות.
 - {{ui:prop.pattiesMode}}: הדמויות נחתכות דרך הלוח, עומדות עליו, לחוצות לתוכו, או באות לבדן בלי לוח. דמויות לבדן, שהפכו לחור וקובצו עם גוף, חותכות את הדגם שלהן בגוף הזה.
 - {{ui:prop.pattiesGap}}: הרוחב המינימלי של הלוח בין שתי דמויות, במילימטרים. אף מוט בין שתי דמויות אינו דק יותר, כך שסטנסיל נשאר בחתיכה אחת והמוטות שלו ניתנים להדפסה. בין עלי הכותרת של פרח המוטות הם בחצי מהרוחב הזה, אבל לפחות 0.4 מ"מ, שהוא קו אחד של דיזה רגילה. עם {{ui:patties.mode.raised}} הגשרים הם רק חריצים בין הצורות ואינם מודפסים, ולכן הם יורדים עד 0.2 מ"מ בצעדים של 0.05 מ"מ: חריצי טיח דקים בין לבנים לרכבת מודל. {{ui:prop.pattiesFrame}} הוא הקצה המלא סביב הדגם.
@@ -364,7 +623,7 @@ summary: ספריית הצורות, מידות במספרים ובידיות, צ
 - {{ui:prop.pattiesShakeMove}}, {{ui:prop.pattiesShakeTurn}}, {{ui:prop.pattiesShakeSize}}: {{ui:patties.shakeHint}} {{ui:prop.pattiesSeed}} אחר מנער אותם מחדש; לוח החורים שומר על המידות שלו, כך שהווים מתאימים.
 - {{ui:prop.pattiesChamfer}}: {{ui:patties.chamferHint}}
 
-עם {{ui:patties.group.figures}} דמות אחת חוזרת: לב, טיפה, ירח, צלב, עלה, כף רגל של חיה, משושה או כוכב - או אחת משלכם. {{ui:inspector.pattiesMotifLoad}} לוקח אותה מציור (SVG) או מתמונה (PNG, JPG), שקו המתאר שלה נעקב. חורים בתוך הדמות ממולאים, כך שדבר אינו נופל מסטנסיל. הדמות שלך קובעת כמה צפופות השורות. אם הצדדים שלה מחודדים, כמו משושה השוכב על צלעו השטוחה, היא יוצאת מעט קטנה יותר כדי שהשורות ישתלבו זו בזו כמו בחלת דבש; עם פחות דמויות לרוחב היא גדלה שוב. {{ui:prop.pattiesAlternate}}: {{ui:patties.alternateHint}}
+עם {{ui:patties.group.figures}} דמות אחת חוזרת: לב, טיפה, ירח, צלב, עלה, כף רגל של חיה, משושה או כוכב - או אחת משלכם. {{ui:inspector.pattiesMotifLoad}} לוקח אותה מציור (SVG) או מתמונה (PNG, JPG), שקו המתאר שלה נעקב. חורים בתוך הדמות ממולאים, כך שדבר אינו נופל מסטנסיל. הדמות שלכם קובעת כמה צפופות השורות. אם הצדדים שלה מחודדים, כמו משושה השוכב על צלעו השטוחה, היא יוצאת מעט קטנה יותר כדי שהשורות ישתלבו זו בזו כמו בחלת דבש; עם פחות דמויות לרוחב היא גדלה שוב. {{ui:prop.pattiesAlternate}}: {{ui:patties.alternateHint}}
 
 {{ui:patties.outline.polygon}} ו-{{ui:patties.outline.star}} תחת {{ui:prop.pattiesOutline}} נותנים ללוח פינות: משושה, משולש, כוכב. {{ui:prop.pattiesCorners}} או {{ui:prop.pattiesPoints}} קובע כמה יש, מ-3 עד 12. הלוח מתחיל עם כל צלעותיו שוות; אם מותחים אותו לגודל אחר, הוא נמתח.
 
@@ -405,7 +664,7 @@ summary: ספריית הצורות, מידות במספרים ובידיות, צ
 - {{ui:archPart.scale}} קובע את קנה המידה של רכבות הדגם שבו החלק נבנה: O,‏ H0,‏ TT,‏ N, או {{ui:archPart.scaleOwn}} לכל קנה מידה אחר, למשל 1:100. הקטלוג משורטט בקנה מידה O ‏(1:45); בקנה מידה אחר {{ui:archPart.width}}, {{ui:archPart.height}} ו{{ui:archPart.relief}} קטנים או גדלים יחד, והחלק הבא שתיקחו מהספרייה יתחיל באותו קנה מידה. כאשר {{ui:inspector.keepProportions}} מופעל, ערך חדש ב{{ui:archPart.width}} לוקח איתו את {{ui:archPart.height}} ואת {{ui:archPart.relief}}, וגם להפך; [[Shift]]+[[Enter]] בשדה עושה את אותו הדבר לשינוי אחד.
 - השורות שמתחת מראות מה יש לרכיב הזה: {{ui:archPart.relief}}, החלוקה שלו (שפרוסים, לוחות, קרשים), {{ui:archPart.arch}}, {{ui:archPart.roofAngle}} לחלון גג, {{ui:archPart.text}} לשלט, {{ui:archPart.hollow}} עם {{ui:archPart.smokeDia}} למחולל עשן, ו-{{ui:archPart.openPanes}} כדי להכניס מאחור יריעה שקופה.
 - {{ui:archPart.bevel}}: אדני החלונות והכרכובים משופעים מלמטה, כך שהרכיב מודפס בלי תמיכות.
-- {{ui:archPart.barWidth}} (חלונות ודלתות עם שפרוסים): כמה רחבים השפרוסים. בלי ערך משלהם הם הולכים לפי הגודל ונעשים דקים בחלון קטן. לפיה של 0.4 מ"מ הגדר 0.8 עד 1 מ"מ, והם יודפסו גם בחלון של 12 × 8 מ"מ. הקטן את החלון דרך {{ui:archPart.width}} ו-{{ui:archPart.height}}: משיכה במסגרת מותחת גם את השפרוסים.
+- {{ui:archPart.barWidth}} (חלונות ודלתות עם שפרוסים): כמה רחבים השפרוסים. בלי ערך משלהם הם הולכים לפי הגודל ונעשים דקים בחלון קטן. לפיה של 0.4 מ"מ הגדירו 0.8 עד 1 מ"מ, והם יודפסו גם בחלון של 12 × 8 מ"מ. הקטינו את החלון דרך {{ui:archPart.width}} ו-{{ui:archPart.height}}: משיכה במסגרת מותחת גם את השפרוסים.
 - {{ui:archPart.textBothSides}} (שלטים תלויים): הטקסט מופיע משני צדי הלוח וקריא משני כיווני הרחוב. השלט עדיין מודפס שטוח על צדו בלי תמיכות.
 
 המספר בפינת האריח אומר כמה חלקים יש בסגנון שלו; השאירו את הסמן מעל האריח כדי לראות אותו לצד כל 62 החלקים.
@@ -481,6 +740,20 @@ summary: ספריית הצורות, מידות במספרים ובידיות, צ
 
 דוגמה (קנה מידה N): ‏12 × 8 מ"מ עם מסגרת של 0.8 מ"מ, מעקות בכל ארבע הצלעות ופתח של 4 מ"מ במרחק 2 מ"מ מהפינה של הצלע השמאלית, באמצע הצלע הקצרה. מוטות ראשיים של 0.3 מ"מ עם רווחים של 0.5 מ"מ לפחות נותנים 7 מוטות עם רווחים של 0.54 מ"מ, ומוטות רוחב במרחק של 1.5 מ"מ לכל היותר נותנים 6 מוטות, 1.49 מ"מ זה מזה.
 
+### תורן סבכה
+
+{{ui:shape.latticeTower}} נותן לכם את החלקים של תורן אנטנה לנוף מוקטן. הוא נמצא תחת {{ui:library.section.architecture}}. תחת {{ui:latticeTower.part}} בוחרים {{ui:latticeTower.section}}, {{ui:latticeTower.top}} עם שרוול לצינור האנטנה, {{ui:latticeTower.basePlate}} או {{ui:latticeTower.topPlate}}. בתרנים אמיתיים הרגליים עומדות לעיתים קרובות במרחק 30 ס"מ: בקנה מידה 1:10 אלה 30 מ"מ תחת {{ui:latticeTower.face}}.
+
+![תורן אנטנה מורכב מלוח בסיס, מקטע וראש לצד חלקים בודדים על משטח הבנייה, ומימין ההגדרות של תורן הסבכה.](shot:lattice-tower)
+
+חלקים עם אותם ערכים של {{ui:latticeTower.plan}}, {{ui:latticeTower.face}}, {{ui:latticeTower.leg}} ואותם פינים מתאימים זה על זה. הפינים שעל רגלי חלק אחד נכנסים לחורים שמתחת לחלק הבא. הדפיסו לוח בסיס, כמה מקטעים שתרצו וראש, והרכיבו אותם. הערך 0 תחת {{ui:latticeTower.pin}} משמיט את הפינים והחורים.
+
+לרכבת דגם בחרו תחילה את {{ui:archPart.scale}}: כל מידות המגדל משתנות איתו, ורק {{ui:latticeTower.play}} ו-{{ui:latticeTower.bolt}} נשארים. אחר כך הקלידו את המידה הרצויה כמידה האמיתית חלקי קנה המידה, למשל `50ft/160` ב-N. בקני מידה קטנים המוטות היו דקים מדי להדפסה, ולכן {{ui:latticeTower.minRod}} עובר אז ל-0.8 מ"מ. התורן יוצא מעט עבה מהמקור, וברגליים אין מקום לפינים.
+
+{{ui:latticeTower.bracing}} קובע איך הרגליים מחוברות. השדות מחולקים באופן שווה, ואף אחד אינו גבוה מ-{{ui:latticeTower.bay}}. ערך גדול תחת {{ui:latticeTower.end}} משאיר את הרגליים חשופות בשני הקצוות, למשל עבור יסוד.
+
+כדי להרכיב את החלקים בעיצוב, יישרו אותם לפי האמצע והרימו כל חלק עד שתחתיתו עומדת על ראש הרגליים שמתחתיו. הפינים נמצאים אז בחורים.
+
 ## מהדק צינור
 
 {{ui:shape.pipeClamp}} עוטף צינור או מוט ומתהדק באמצעות בורג ואום. תמצאו אותו תחת {{ui:library.section.connections}}. הוא שוכב שטוח כפי שהוא מודפס, עם ציר הצינור אנכי והבורג אופקי.
@@ -520,7 +793,7 @@ summary: ספריית הצורות, מידות במספרים ובידיות, צ
 {{ui:library.section.bricksAdapter}}: שלושה חלקים שמתאימים צורה משלכם ללבנים. {{ui:brick.type.studHoles}} ו{{ui:brick.type.undersideHole}} הם חלקים חותכים: יש להציב אותם בגובה התחתית השטוחה של הצורה ולקבץ יחד. {{ui:brick.type.studHoles}}: חור אחד לכל בליטה, מתאים לכל תחתית שטוחה, גם בין דפנות משופעות. {{ui:brick.type.undersideHole}}: חותך בבת אחת את כל החלל של לוח ומשאיר את הצינורות; {{ui:brick.plates}} קובע את העומק. {{ui:brick.type.looseStuds}}: לחלק עליון שטוח, יש להציב עליו ולקבץ יחד, ואז אפשר לחבר שם לבנים. {{ui:brick.play}} פועל בשלושתם.
 
 {{ui:brick.type.axleHole}}: ציר עובר אנכית דרך הלוח במקום שבו נפגשות ארבע בליטות. ל{{ui:brick.type.gutter}} יש תעלה לאורכו במקום בליטות, ו{{ui:brick.type.steps}} עולות לאחור שורה אחר שורה. {{ui:brick.type.figure}}: אדם קטן מחלק אחד שעומד על שתי בליטות. {{ui:brick.plates}} הופך אותו לילד או למבוגר, והאף מראה איפה החזית. {{ui:brick.type.movingFigure}}: אותו אדם בארבעה חלקים. מדפיסים אותם כפי שהם מונחים ולוחצים את הראש ואת הזרועות עד לנקישה, ואז הראש מסתובב והזרועות זזות. {{ui:brick.play}} הופך את המפרקים לרופפים או להדוקים יותר.
-מתאים לפינים של קוביות בנייה שכבר יש לך.
+מתאים לפינים של קוביות בנייה שכבר יש לכם.
 
 - {{ui:brick.type}} משנה את סוג החלק. לוח, לבנה, אריח ולוח בסיס הם כולם {{ui:brick.type.block}}: הם נבדלים רק בגובה, בבליטות ובצד התחתון.
 - {{ui:brick.commonSize}} בוחר מיד גודל מקובל. {{ui:brick.length}} ו-{{ui:brick.width}} סופרים בליטות, {{ui:brick.plates}} סופר לוחות: 1 הוא לוח, 3 לבנה. השורה שמתחתיו נותנת את הגודל במ"מ, ובשיפוע גם את הזווית שלו.
@@ -528,7 +801,7 @@ summary: ספריית הצורות, מידות במספרים ובידיות, צ
 - {{ui:brick.scale}}: {{ui:brick.scale.large}} מכפיל הכול, {{ui:brick.scale.mini}} מחצה אותו. {{ui:brick.scale.free}}: {{ui:brick.pitchHint}}
 - {{ui:brick.play}} מתאים את ההתאמה למדפסת שלכם: הדפיסו קודם לבנה של 2 × 2 ונסו אותה על לבנים שיש לכם. הדוק מדי: העלו ב-0.05; רופף מדי: הורידו. {{ui:brick.playForAll}}: {{ui:brick.playForAllHint}}
 - {{ui:brick.playUnderOwn}}: {{ui:brick.playUnderHint}} את הערך קובעים תחת {{ui:brick.playTubes}} / {{ui:brick.playPins}}.
-- {{ui:brick.wall}}: {{ui:brick.wallHint}}
+- {{ui:brick.wall}}: {{ui:brick.wallHint}} בגודל הרגיל 1.2 מ״מ הוא הערך המקובל, ומ-1.5 מ״מ ומעלה הדפנות נוגעות בבליטות שמתחת. נסו זאת תחילה על לבנה אחת: דפנות עבות יותר מקשות על הפרדת הלבנים. {{ui:brick.playForAll}} מעביר הלאה גם את עובי הדופן.
 - {{ui:workspace.fitTestMake}}: {{ui:brick.fitTestHint}}
 
 המסגרת עוקבת אחר ההגדרות. למעט בגודל חופשי, גרירת המסגרת או הקלדת מידה בוחרות את מספר הבליטות והלוחות השלם הקרוב ביותר, כך שהחלק לעולם אינו נמתח וממשיך להתאים ללבנים אחרות. הדפיסו את הלבנים כשהבליטות למעלה, בלי תמיכות.
@@ -553,9 +826,13 @@ summary: ספריית הצורות, מידות במספרים ובידיות, צ
 - {{ui:eggParts.crack}}: חריץ מקיף את הביצה בזיגזג; {{ui:prop.eggCrackWidth}} ו-{{ui:prop.eggCrackDepth}} קובעים אותו. {{ui:eggParts.broken}}: שתי קליפות חלולות ששוליהן המשוננים משתלבים אלה באלה, בלי חיבור שמחזיק אותן. {{ui:prop.eggTeeth}}, {{ui:prop.eggToothHeight}} ו-{{ui:prop.eggCrackAt}} מעצבים את הסדק בשני המקרים.
 - הביצה מצוירת במספר הצלעות שהגודל שלה דורש. כבו את {{ui:prop.sidesFollowSize}} כדי לקבוע בעצמכם את {{ui:prop.sides}}, מ-32 עד 512 בקפיצות של ארבע; הערך חל מסביב ומלמטה למעלה. חצאים שנכנסים זה בזה לעולם אינם גסים יותר ממה שהגודל שלהם דורש, כדי שהמרווח ביניהם יישמר. הגוף המדויק תמיד עגול.
 
-החצאים והקליפות עומדים זה לצד זה, מוכנים להדפסה; {{ui:inspector.separateParts}} הופכת אותם לשני אובייקטים. הם כבר חלולים, ו-{{ui:prop.bentTubeWall}} קובע כמה הם עבים. בכל צורותיה הביצה היא גוף מדויק, וייצוא STEP כותב אותה כך. ביצה מחלק אחד מרוקנים בעזרת {{ui:editor.tool.hollow}}; אם יש בה סדק והדפנות גדלות {{ui:shell.direction.inward}}, היא הופכת אז לרשת משולשים.
+החצאים והקליפות עומדים זה לצד זה, מוכנים להדפסה; {{ui:inspector.separateParts}} הופכת אותם לשני אובייקטים. הם כבר חלולים, ו-{{ui:prop.bentTubeWall}} קובע כמה הם עבים. בכל צורותיה הביצה היא גוף מדויק, וייצוא STEP כותב אותה כך. ביצה מחלק אחד מרוקנים בעזרת {{ui:editor.tool.hollow}}; אם יש בה סדק והדפנות גדלות {{ui:shell.direction.inward}}, היא הופכת אז לרשת משולשים. {{ui:prop.eggPointedCeiling}} מופעל כברירת מחדל כדי שהחלל יתחדד כלפי מעלה והקצוות העגולים יודפסו ללא תמיכות; כבו אותו לחלל עגול כמו בחוץ. בביצה נמוכה ורחבה אין מקום לתקרה כה תלולה וייתכן שבכל זאת תזדקקו לתמיכות, וכך גם ביצה מגרסה קודמת.
 
 ![מלפנים ביצה משני חצאים שמתברגים זה לזה, מאחוריה ביצה מחלק אחד עם סדק משונן, ולצידן ההגדרות עם הרוחב, הגובה, החלקים והנקודה הרחבה ביותר.](shot:egg)
+
+בחצאים חלולים ובקליפות שבורות, {{ui:shell.openWall}} חותך תאי וורונוי שקופים דרך שני החלקים ומשאיר אטומים את טבעת החיבור, המחבר, פרקי הציר, לשונית הפתיחה, הבסיס השטוח וחור החוט. {{ui:shell.openWallCell}}, {{ui:shell.openWallWeb}} ו-{{ui:shell.openWallShuffle}} מעצבים את הדוגמה; {{ui:shell.openWallSupportFree}} פועל כברירת מחדל ומכוון את ראש כל תא כלפי מעלה בכיוון ההדפסה להדפסה ללא תמיכות. הפעלת {{ui:shell.openWall}} מכבה את {{ui:prop.eggPointedCeiling}} לקבלת עובי דופן אחיד עד הקצוות (ותמיד אפשר להפעיל שוב; ואז גם הפנים ליד הקצוות מודפס ללא תמיכות).
+
+![ביצה עם ציר ודופן וורונוי פתוחה, שני החצאים זה לצד זה מוכנים להדפסה, לצד ההגדרות.](shot:egg-open-wall)
 
 ## מוט פרופיל
 
@@ -629,3 +906,14 @@ summary: ספריית הצורות, מידות במספרים ובידיות, צ
 כדי לבנות מסלול שלם בעורך, הצמידו את הקצה העליון של החלק הבא לקצה התחתון של החלק הקודם, באותו גובה. זהו גוף מדויק: אפשר לעגל את הקצוות שלו, וייצוא STEP כותב אותו ככזה.
 
 ![מסלולי גולות: ישר עם תעלה עגולה, אחד עם תחתית שטוחה, עיקול וספירלה.](shot:marble-track)
+
+## סקאלת פאנל
+
+{{ui:shape.panelScale}} תחת {{ui:library.section.enclosure}} יוצרת שנתות ומספרים זקופים לכפתורים סיבוביים ומחוונים ליניאריים בפאנלים קדמיים של מארזי אלקטרוניקה. הגוף כולל רק את השנתות, הקשת האופציונלית והמספרים ללא לוח בסיס (גובה ברירת מחדל 0.6 מ"מ): השאירו אותו מלא להדפסה בולטת או רב-צבעונית על פאנל קדמי, או עברו ל-{{ui:inspector.hole}} כדי לשקע או לחרוט אותו.
+
+- **{{ui:panelScale.type.dial}}:** מציב שנתות על קשת מעגלית סביב הכפתור. הגדירו {{ui:panelScale.diameter}} (ברירת מחדל 24 מ"מ) ו-{{ui:panelScale.angle}} (30° עד 360°, פתח למטה; ב-360° שנתת הסיום הכפולה מושמטת), והפעילו אופציונלית את {{ui:panelScale.arc}} כדי לחבר את הקצוות הפנימיים של כל השנתות.
+- **{{ui:panelScale.type.linear}}:** מציב שנתות אופקיות לאורך מסלול אנכי באורך {{ui:panelScale.length}} (ברירת מחדל 60 מ"מ), עם {{ui:panelScale.numbers}} משמאל, מימין או מוסתרים.
+- **ערכים ושנתות:** הגדירו {{ui:panelScale.from}} ו-{{ui:panelScale.to}} (כולל טווחים כמו 0 עד 11 או -20 עד 3), {{ui:panelScale.steps}}, {{ui:panelScale.minor}}, {{ui:panelScale.tickLength}}, {{ui:panelScale.tickWidth}} ו-{{ui:panelScale.textSize}}. המרווח בין המספרים מחושב מגובה הטקסט, ושנתות או מספרים צפופים מדי מדוללים אוטומטית כדי שלא יחפפו.
+- **פתחים לפאנל:** {{ui:panelScale.addShaftHole}} (גליל בקוטר 7 מ"מ כברירת מחדל) או {{ui:panelScale.addSliderSlot}} (חריץ קפסולה באורך הסקאלה, ברוחב 2 מ"מ כברירת מחדל) מוסיף חור רגיל מיושר לסקאלה לקיבוץ עם הפאנל הקדמי.
+
+זהו גוף CAD מדויק עם פאות שנתות מישוריות, קשתות מעגליות אמיתיות ועקומות גופן מדויקות לייצוא STEP ולכלי קצוות.

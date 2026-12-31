@@ -55,6 +55,9 @@ async function load() {
   return import("@/lib/vaseShape");
 }
 
+// A vase or a texture built on the page takes over five seconds on a busy computer.
+vi.setConfig({ testTimeout: 30_000 });
+
 describe("the vase's build queue does not get stuck (Discussion #2346)", () => {
   it("goes on with the next change when the editor fails to take a body in", async () => {
     const { vaseShapePatchOffThread } = await load();

@@ -10,6 +10,7 @@ import { shapeBedFootprint } from "@/lib/printBed";
 import { freeKeyringAt, freeKeyringCenter, freeKeyringExtent, KEYRING_HOLE_EDGE_DISTANCE, keyringEarRadius, MAX_KEYRING_DIAMETER, MIN_KEYRING_DIAMETER } from "@/lib/textGeometry";
 import { canonicalizeShape, cloneWorkplaneShapeTreeWithFreshIds, shapeDepth, shapeWidth } from "@/lib/workplaneShapes";
 import { carryPreservedShapeMetadata } from "@/lib/shapeMetadataCarry";
+import { carryShapePivot } from "@/lib/rotationPivot";
 import { holdsShapeLock } from "@/lib/shapeLock";
 import { createLocalId, localIdBase } from "@/lib/localIds";
 import { importedShapeFromSvg } from "@/lib/svgImport";
@@ -111,7 +112,7 @@ export function layeredTextShape(source: WorkplaneShape, layers: readonly TextLa
   const theirs = (keep as WorkplaneShape).nameTyped === true;
   const name = !theirs && (!keep.name || keep.name === "Bundle" || keep.name === "Text" || keep.name === previousText) ? words : keep.name;
   const parts = textLayerShapes({ ...source, hidden: false, locked: false }, layers, ids, keyring, flush, back, keyring2);
-  const preserve = (rebuilt: WorkplaneShape) => canonicalizeShape(carryPreservedShapeMetadata(keep as WorkplaneShape, rebuilt));
+  const preserve = (rebuilt: WorkplaneShape) => canonicalizeShape(carryShapePivot(keep as WorkplaneShape, carryPreservedShapeMetadata(keep as WorkplaneShape, rebuilt)));
   if (parts.length === 1) return preserve({ ...withNewName(parts[0], name), id: keepId, locked: keep.locked, hidden: keep.hidden, pinnedSizes: keep.pinnedSizes, pinnedSelections: keep.pinnedSelections, ...keptLooks(keep) });
   const group = groupedShape(parts);
   if (!group) throw new Error("Could not build the text layers");
@@ -222,7 +223,14 @@ export async function layeredIconShape(area: SketchProfile, layers: readonly Tex
   const name = keep.name || "Icon tag";
   // The place is the middle of the underside; the layers stack along the tag's own up, out of a side face too (#696).
   const turn = quaternionForShape(place);
-  const up = new THREE.Vector3(0, 1, 0).applyQuaternion(turn);
+  const mirrorXSign = place.mirrorX ? -1 : 1;
+  const mirrorZSign = place.mirrorZ ? -1 : 1;
+  const mirrorFlags = {
+    ...(place.mirrorX ? { mirrorX: true } : {}),
+    ...(place.mirrorY ? { mirrorY: true } : {}),
+    ...(place.mirrorZ ? { mirrorZ: true } : {}),
+  };
+  const up = new THREE.Vector3(0, place.mirrorY ? -1 : 1, 0).applyQuaternion(turn);
   // Laid in flush (#215), every layer above the bottom one is as high as the depth and ends on the bottom layer's top.
   const flushes = flushLayersFor(layers, flush);
   const depth = flushes[0]?.depth;
@@ -254,14 +262,15 @@ export async function layeredIconShape(area: SketchProfile, layers: readonly Tex
     // A body stands by the middle of its extent: the layer with the ear is moved back so that the icon stays where it was.
     const hole = holes[index];
     const earOffset = iconLayerMiddleOffset(runtime, area, layer, hole);
-    const middle = new THREE.Vector3(earOffset.x, 0, earOffset.z).applyQuaternion(turn)
+    const middle = new THREE.Vector3(earOffset.x * mirrorXSign, 0, earOffset.z * mirrorZSign).applyQuaternion(turn)
       .add(new THREE.Vector3(place.x, place.elevation, place.z))
       .addScaledVector(up, below[index] + height / 2);
     const elevation = Math.round((middle.y - height / 2) * 1000) / 1000;
     const old = ids[index] ? before.get(localIdBase(ids[index]!)) : undefined;
     const same = (a: number, b: number | undefined) => Math.abs(a - (b ?? 0)) < 1e-6;
     if (old?.sketchProfile && !old.edgeTreatments?.length && !old.edgeTreatmentHistory?.length && !isSurfacePatternBundle(old)
-      && !old.mirrorX && !old.mirrorY && !old.mirrorZ && !old.surfaceTexture && !old.paint?.length && !profile.back
+      && Boolean(old.mirrorX) === Boolean(place.mirrorX) && Boolean(old.mirrorY) === Boolean(place.mirrorY) && Boolean(old.mirrorZ) === Boolean(place.mirrorZ)
+      && !old.surfaceTexture && !old.paint?.length && !profile.back
       && old.height === height && same(middle.x, old.x) && same(middle.z, old.z) && same(elevation, old.elevation)
       && same(place.rotation, old.rotation) && same(place.rotationX, old.rotationX) && same(place.rotationZ, old.rotationZ)
       && JSON.stringify(cloneSketchProfile(profile)) === JSON.stringify(old.sketchProfile)) {
@@ -280,6 +289,7 @@ export async function layeredIconShape(area: SketchProfile, layers: readonly Tex
       rotation: place.rotation,
       rotationX: place.rotationX,
       rotationZ: place.rotationZ,
+      ...mirrorFlags,
     });
   }));
   if (backText?.fill && backText.depth > 0 && backInfo && !backInfo.empty) {
@@ -289,7 +299,7 @@ export async function layeredIconShape(area: SketchProfile, layers: readonly Tex
     // The fill has the bottom layer's outline, key ring hole and all, so its letters are cut off where the layer's are.
     const built = await cadShapeFromSketchProfile(iconLayerProfile(area, layers[bottomIndex], holes[bottomIndex], undefined, backText, true), height);
     const offset = backInfo?.offset ?? { x: 0, z: 0 };
-    const middle = new THREE.Vector3(offset.x, 0, offset.z).applyQuaternion(turn)
+    const middle = new THREE.Vector3(offset.x * mirrorXSign, 0, offset.z * mirrorZSign).applyQuaternion(turn)
       .add(new THREE.Vector3(place.x, place.elevation, place.z))
       .addScaledVector(up, height / 2);
     parts.push(canonicalizeShape({
@@ -304,9 +314,10 @@ export async function layeredIconShape(area: SketchProfile, layers: readonly Tex
       rotation: place.rotation,
       rotationX: place.rotationX,
       rotationZ: place.rotationZ,
+      ...mirrorFlags,
     }));
   }
-  const preserve = (rebuilt: WorkplaneShape) => canonicalizeShape(carryPreservedShapeMetadata(keep as WorkplaneShape, rebuilt));
+  const preserve = (rebuilt: WorkplaneShape) => canonicalizeShape(carryShapePivot(keep as WorkplaneShape, carryPreservedShapeMetadata(keep as WorkplaneShape, rebuilt)));
   if (parts.length === 1) return preserve({ ...withNewName(parts[0], name), id: keepId, locked: keep.locked, hidden: keep.hidden, pinnedSizes: keep.pinnedSizes, pinnedSelections: keep.pinnedSelections, ...keptLooks(keep) });
   const group = groupedShape(parts);
   if (!group) throw new Error("Could not build the icon layers");
@@ -364,13 +375,20 @@ export function iconTagCopies(tag: WorkplaneShape, count: number, plate: { width
  */
 export async function svgIconArea(fileName: string, text: string, width: number, traced = false) {
   const unreadable = () => new Error(t(traced ? "iconTag.pictureUnreadable" : "iconTag.unreadable"));
-  const profile = sketchProfileFromSvg(text);
-  if (!profile) throw unreadable();
-  const probe = await cadShapeFromSketchProfile(profile, 1).catch(() => null);
-  if (!probe) throw unreadable();
+  const smoothed = sketchProfileFromSvg(text);
+  if (!smoothed) throw unreadable();
   const mesh = { ...importedShapeFromSvg(fileName, text), mirrorZ: true };
-  if (!svgSketchMatchesMesh(probe, mesh) && !svgSketchTrimmedInMesh(await getManifoldRuntime(), profile, probe, mesh)) throw unreadable();
-  const area = await iconTagArea(iconSourceProfile(profile), probe.width, width);
+  const read = async (profile: SketchProfile) => {
+    const probe = await cadShapeFromSketchProfile(profile, 1).catch(() => null);
+    if (!probe) return null;
+    return svgSketchMatchesMesh(probe, mesh) || svgSketchTrimmedInMesh(await getManifoldRuntime(), profile, probe, mesh) ? { profile, width: probe.width } : null;
+  };
+  // Where smoothing its joins moves the outline too far, as drawn, like the import.
+  let icon = await read(smoothed);
+  const drawn = icon ? null : sketchProfileFromSvg(text, true);
+  if (drawn && JSON.stringify(drawn) !== JSON.stringify(smoothed)) icon = await read(drawn);
+  if (!icon) throw unreadable();
+  const area = await iconTagArea(iconSourceProfile(icon.profile), icon.width, width);
   return { area, name: iconFileName(fileName) || "Icon tag" };
 }
 
@@ -486,20 +504,24 @@ export function keyringTabPlace(tab: WorkplaneShape): KeyringTabPlace | null {
   return { hole: { x: cut.x, z: cut.z }, direction, length, diameter };
 }
 
-/** A world point and direction in a tag's own frame about `origin` (#598): its turn taken off, seen from above. */
-function intoFrame(origin: Pick<WorkplaneShape, "x" | "z" | "rotation" | "rotationX" | "rotationZ">, place: KeyringTabPlace) {
+/** A world point and direction in a tag's own frame about `origin` (#598): its turn and mirror taken off, seen from above. */
+function intoFrame(origin: Pick<WorkplaneShape, "x" | "z" | "rotation" | "rotationX" | "rotationZ" | "mirrorX" | "mirrorZ">, place: KeyringTabPlace) {
   const back = quaternionForShape(origin).invert();
+  const sx = origin.mirrorX ? -1 : 1;
+  const sz = origin.mirrorZ ? -1 : 1;
   const point = new THREE.Vector3(place.hole.x - origin.x, 0, place.hole.z - origin.z).applyQuaternion(back);
   const way = new THREE.Vector3(place.direction.x, 0, place.direction.z).applyQuaternion(back);
-  return { center: { x: point.x, z: point.z }, angle: THREE.MathUtils.radToDeg(Math.atan2(way.z, way.x)) };
+  return { center: { x: point.x * sx, z: point.z * sz }, angle: THREE.MathUtils.radToDeg(Math.atan2(way.z * sz, way.x * sx)) };
 }
 
 /** A free hole (#598) in a tag's own frame about `origin` back in the world, as a tab would hold it. */
-function outOfFrame(origin: Pick<WorkplaneShape, "x" | "z" | "rotation" | "rotationX" | "rotationZ">, center: { x: number; z: number }, free: FreeKeyring, diameter: number): KeyringTabPlace {
+function outOfFrame(origin: Pick<WorkplaneShape, "x" | "z" | "rotation" | "rotationX" | "rotationZ" | "mirrorX" | "mirrorZ">, center: { x: number; z: number }, free: FreeKeyring, diameter: number): KeyringTabPlace {
   const turn = quaternionForShape(origin);
-  const point = new THREE.Vector3(center.x, 0, center.z).applyQuaternion(turn);
+  const sx = origin.mirrorX ? -1 : 1;
+  const sz = origin.mirrorZ ? -1 : 1;
+  const point = new THREE.Vector3(center.x * sx, 0, center.z * sz).applyQuaternion(turn);
   const radians = THREE.MathUtils.degToRad(free.angle);
-  const way = new THREE.Vector3(Math.cos(radians), 0, Math.sin(radians)).applyQuaternion(turn);
+  const way = new THREE.Vector3(Math.cos(radians) * sx, 0, Math.sin(radians) * sz).applyQuaternion(turn);
   return { hole: { x: origin.x + point.x, z: origin.z + point.z }, direction: { x: way.x, z: way.z }, length: free.length, diameter };
 }
 

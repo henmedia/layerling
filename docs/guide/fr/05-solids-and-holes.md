@@ -60,6 +60,8 @@ Quand un groupe est allongé, élargi ou rehaussé, ses pièces s'étirent avec 
 
 Une plaque avec un trou à 5 mm de chaque coin et une fente au milieu, allongée de 40 mm, garde donc ses trous ronds et à 5 mm des coins, et la fente au milieu. Il n'y a pas de solveur de contraintes derrière, rien à régler pièce par pièce : la même règle vaut pour toutes les pièces, on sait d'avance ce qui va se passer. Une pièce tournée compte avec la boîte qu'elle occupe dans le groupe et reste tournée ; un groupe dans le groupe compte comme une seule pièce. Quand un tel groupe intérieur s'étire parce qu'il traverse l'ensemble, la même règle vaut à l'intérieur, si bien que des trous groupés ensemble restent ronds eux aussi. Pendant que vous tirez une poignée, le groupe s'étire en entier ; quand vous relâchez, il est reconstruit, dans la même étape d'annulation. Si le groupe devient plus petit qu'une pièce avec sa distance, cette pièce rétrécit avec lui comme avant, et un message le signale. Un groupe mis en miroir, effilé ou tordu, ou qui porte ses propres congés, chanfreins ou une texture, étire toujours tout. Choisi pour un groupe déjà étiré, le réglage replace aussitôt ses pièces.
 
+Les filetages dans un groupe redimensionné suivent leur propre règle, que le groupe s'étire ou conserve ses pièces. Un filetage sur la paroi d'un corps rond, comme un pot ou un couvercle, change de diamètre avec lui lorsque les deux directions perpendiculaires à l'axe changent pareillement. Son pas reste le même. Redimensionnez les deux moitiés (pot et couvercle) de la même façon pour qu'elles s'emboîtent encore. Un filetage dans une plaque ou sans paroi ronde garde sa taille pour que la vis continue d'aller.
+
 ![Une plaque avec un trou à 5 mm de chaque coin et une fente au milieu, allongée de 40 mm avec « Garder trous et petites pièces » : les trous sont toujours ronds et à 5 mm des coins, la fente toujours au milieu.](shot:group-keep-parts)
 
 ## Regroupement
@@ -114,11 +116,15 @@ Avec {{ui:cutOut.keepBoth}}, la pièce n'est qu'une forme de coupe : le corps re
 
 Avec trois solides ou plus sélectionnés, layerling choisit le corps qui en chevauche le plus d'autres pour recevoir toutes leurs cavités en une étape ; vous pouvez en choisir un autre sous {{ui:cutOut.host}}. Les pièces restent telles quelles, {{ui:cutOut.clearance}} s'applique à toutes et {{ui:editor.tool.ungroup}} sépare chaque cavité ; {{ui:cutOut.keepBoth}} n'est disponible que pour deux corps.
 
+Lorsqu’une forme de découpe creuse, comme un tube ou un corps évidé, laisse un noyau détaché à l’intérieur, activez {{ui:cutOut.removeLoose}} pour le supprimer également ; le corps reste un seul groupe et conserve sa forme exacte partout où c’est possible.
+
 ## Poinçonner un contour à travers un corps
 
 Pour découper le contour d'un corps de part en part dans un autre ou sur une profondeur, sélectionnez d'abord le poinçon puis le corps à poinçonner, et cliquez sur {{ui:editor.tool.punch}} dans la zone {{ui:editor.group.combine}}, ou choisissez-le après un clic droit. Les deux n'ont pas besoin de se toucher : le poinçon peut se trouver n'importe où devant le corps, seul compte son contour vu selon la {{ui:punch.axis}}. Une théière tenue au-dessus d'une plaque y laisse ainsi une ouverture ou une poche en forme de théière. layerling commence par l'axe le long duquel le poinçon est le plus éloigné du corps ; X va de gauche à droite, Y de l'avant vers l'arrière, Z vers le haut. Choisissez {{ui:punch.depthThrough}} pour traverser tout le corps, ou {{ui:punch.depthLimit}} et réglez {{ui:punch.depth}} pour une poche à fond plat mesurée depuis le côté où se trouve le poinçon, à partir du point le plus extérieur du corps sous le contour. {{ui:punch.swap}} inverse les rôles, et le {{ui:punch.clearance}} agrandit l'ouverture latéralement tout autour, 0,2 mm pour une pièce imprimée qui doit s'ajuster. {{ui:punch.apply}} groupe l'ouverture avec le corps sous forme d'esquisse exacte en mode trou, si bien que {{ui:editor.tool.ungroup}} la retire à nouveau ; le poinçon reste où il est. Déplacez-le ou tournez-le et poinçonnez à nouveau pour une autre ouverture.
 
 ![{{ui:editor.tool.punch}}](shot:tool-punch)
+
+Pour {{ui:punch.depthThrough}}, {{ui:cutOut.removeLoose}} comble aussi les anneaux intérieurs d’un contour creux afin qu’aucun noyau détaché ne reste dans la découpe.
 
 ## Faire une ruine d'un mur de briques
 

@@ -46,6 +46,8 @@ Une touche que l’éditeur utilise déjà, une que le navigateur garde pour lui
 
 ## Aide interactive
 
+= Cliquez sur n'importe quel bouton, champ ou poignée pour voir une brève explication et ouvrir sa section dans le guide ([[Maj]]+[[F1]]).
+
 Vous ne trouvez pas où lire quelque chose sur un bouton ou un champ ? Laissez le programme vous y conduire. Cliquez sur le point d'interrogation dans la zone {{ui:editor.group.help}} ou appuyez sur [[Maj]]+[[F1]]. Le pointeur devient un point d'interrogation, et ce qui se trouve dessous est entouré.
 
 - Cliquez sur un bouton, un champ, un interrupteur, une poignée, un groupe du ruban ou la barre de titre d'une fenêtre. Il ne fait **pas** ce qu'il fait d'habitude. À la place, une petite fenêtre s'ouvre avec le nom de l'élément, un court résumé de la partie de ce guide qui en parle, jusqu'à deux autres endroits qui le mentionnent, et {{ui:interactiveHelp.open}}.

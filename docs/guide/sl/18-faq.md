@@ -64,7 +64,7 @@ Več: [Okno nastavitev](chapter:view-and-workplane#okno-nastavitev)
 
 ### Kako dele znova uporabim v drugih načrtih?
 
-Del, ki ga želiš v veliko načrtov, shrani med {{ui:myShapes.title}}: izberi ga, odpri knjižnico oblik in klikni {{ui:myShapes.saveSelection}}. Nato ga v kateri koli načrt vstaviš s klikom ali z vlečenjem. Če naj izbrani deli raje postanejo samostojen načrt, iz katerega začneš nekaj novega, uporabi {{ui:newFromSelection.command}}; odprti načrt ostane, kakršen je.
+Del, ki ga želiš v veliko načrtov, shrani med {{ui:myShapes.title}}: izberi ga, odpri knjižnico oblik in klikni {{ui:myShapes.saveSelection}}. Nato ga v kateri koli načrt vstaviš s klikom ali z vlečenjem. Če naj izbrani deli raje postanejo samostojen načrt, iz katerega začneš nekaj novega, uporabi {{ui:newFromSelection.command}} (ali [[Shift]]/[[Ctrl]]+klik na gumb plus); odprti načrt lahko ostane nespremenjen, kopirane dele lahko odstraniš iz njega ali nov načrt takoj odpreš.
 
 Več: [Oblike po meri](chapter:shapes#oblike-po-meri), [Nov načrt iz izbora](chapter:shapes#nov-nacrt-iz-izbora)
 
@@ -96,7 +96,7 @@ Več: [Namestitev kot aplikacije](chapter:offline-and-install#namestitev-kot-apl
 
 ### Ali layerling deluje brez interneta?
 
-Da, po prvem obisku se zažene brez omrežja, najbolje nameščen kot aplikacija — ko je kopija brez povezave shranjena v ozadju, je na računalniku tudi jedro CAD. Šele ob potrebi se prenesejo le japonski in kitajski nabori znakov ter slike priročnika.
+Da, po prvem obisku se zažene brez omrežja, najbolje nameščen kot aplikacija — ko je kopija brez povezave shranjena v ozadju, je na računalniku tudi jedro CAD. Šele ob potrebi se prenesejo le japonski in kitajski nabori znakov ter slike priročnika. Od jezikov vmesnika kopija brez povezave vsebuje angleščino in tiste, ki jih tu uporabljaš; drugega izberi enkrat, ko je povezava na voljo, pa bo deloval tudi brez nje.
 
 Več: [Namestitev kot aplikacije](chapter:offline-and-install#namestitev-kot-aplikacije)
 
@@ -106,9 +106,15 @@ Sama pride. Odprta stran opazi novo različico in pokaže kartico z novostmi; {{
 
 Več: [Posodobitve](chapter:offline-and-install#posodobitve)
 
+### Kako zaženem layerling na svojem računalniku ali strežniku?
+
+Na voljo so enovrstični hitri zagon za Windows in Mac, pripravljena slika Docker (`henmedia/layerling` na Docker Hubu in `ghcr.io/henmedia/layerling` za amd64 in arm64) ter statični izvoz za kateri koli spletni strežnik. Statični izvoz sodi v koren naslova (ne v podmapo in ne odprt neposredno z diska); z zapisljivo mapo `store` in PHP ponuja tudi skupno shrambo projektov. V Dockerju ali Node spremenljivka `LAYERLING_SHARED_PROJECTS_DIR` vklopi skupno strežniško shrambo, lokalna kopija pa ponuja tudi most MCP za orodja AI.
+
+Več: [Lastno upravljanje](chapter:offline-and-install#lastno-upravljanje)
+
 ### Kateri brskalniki in tablice delujejo?
 
-Chrome, Edge, Firefox in Safari, na računalniku, tablici ali telefonu; 3D-pogled potrebuje WebGL. Nekaj stvari zmoreta samo Chrome in Edge: pisanje v tvoje datoteke in mape, mapo za varnostne kopije in odpiranje datotek .lyl z dvoklikom. Na tablici prst naredi to, kar sicer leva miškina tipka. Tudi Brave lahko piše v tvoje datoteke in mapo varnostnih kopij, če odpreš `brave://flags`, nastaviš **File System Access API** na Enabled in znova zaženeš Brave; tam je sprva izklopljeno.
+Chrome, Edge, Firefox in Safari, na računalniku, tablici ali telefonu; 3D-pogled potrebuje WebGL. Nekaj stvari zmoreta samo Chrome in Edge: pisanje v tvoje datoteke in mape, mapo za varnostne kopije in odpiranje datotek .lyl z dvoklikom. Na tablici prst naredi to, kar sicer leva miškina tipka. Tudi Brave lahko piše v tvoje datoteke in mapo varnostnih kopij, če odpreš `brave://flags`, nastaviš **File System Access API** na Enabled in znova zaženeš Brave; tam je sprva izklopljeno. Na tablici dolg pritisk odpre meni desnega klika in {{ui:contextMenu.selectMultiple}}, dva prsta povečujeta in premikata pogled, {{ui:camera.touchRotate}} ter gumb za ročice na dotik v vrstici pogleda pa preprečujeta nenamerne premike; Apple Pencil ali S Pen delujeta natančneje kot prst. Na iPadu ali iPhonu namesti layerling prek Deli → »Dodaj na domači zaslon«, da Safarijevo sedemdnevno pravilo ne izbriše tvojih načrtov.
 
 Več: [Prsti in pisalo](chapter:tablet-and-touch#prsti-in-pisalo)
 
@@ -120,7 +126,7 @@ Več: [Vrstica pogleda](chapter:view-and-workplane#vrstica-pogleda)
 
 ### Moja 3D-miška ni zaznana ali vrti v napačno smer. Kaj lahko naredim?
 
-V Chromu ali Edgeu odpri nastavitve, pod {{ui:workspace.controls}} klikni {{ui:workspace.spaceMouseConnect}} in izberi napravo; to je treba narediti le enkrat. Nekatere 3D-miške brskalnik najde tudi kot igralni krmilnik: layerling jo potem prevzame, takoj ko premakneš pokrovček, brez tega klika. Narobe obrnjeno smer obkljukaj pod gumbom; oba načina si kljukice zapomnita ločeno. Dodatnih gumbov miške program ne uporablja. V Firefoxu in Safariju ali s 3DxWare, gonilnikom podjetja 3Dconnexion, namesto tega obkljukaj {{ui:workspace.spaceMouse3dx}}: 3DxWare tedaj premika pogled v vsakem brskalniku, gumbi miške pa lahko izvajajo ukaze layerlinga, nastavljene v nastavitvah 3DxWare.
+V Chromu ali Edgeu odpri nastavitve, pod {{ui:workspace.controls}} klikni {{ui:workspace.spaceMouseConnect}} in izberi napravo; to je treba narediti le enkrat. Nekatere 3D-miške brskalnik najde tudi kot igralni krmilnik: layerling jo potem prevzame, takoj ko premakneš pokrovček, brez tega klika. Narobe obrnjeno smer obkljukaj pod gumbom; oba načina si kljukice zapomnita ločeno. Dodatnih gumbov miške program ne uporablja. V Firefoxu in Safariju ali s 3DxWare, gonilnikom podjetja 3Dconnexion, namesto tega obkljukaj {{ui:workspace.spaceMouse3dx}}: 3DxWare tedaj premika pogled v vsakem brskalniku, gumbi miške pa lahko izvajajo ukaze layerlinga, nastavljene v nastavitvah 3DxWare. Pogled ostane vedno vodoraven, zato ga nagibanje pokrovčka v levo ali desno ne premakne.
 
 Več: [Premikanje](chapter:view-and-workplane#premikanje)
 
@@ -153,6 +159,12 @@ Več: [Videz: puščice osi in robne črte](chapter:view-and-workplane#videz-pus
 [[Q]] skrije mere, [[Shift+Q]] pa ročaje okoli izbora; ista tipka jih vrne. Puščične tipke in vlečenje še naprej delujejo, z držanjem [[V]] pa se za trenutek pokaže vse. Če naj izgine še kaj, na primer mreža ali vodila, uporabi {{ui:detail.title}} v vrstici pogleda.
 
 Več: [Raven podrobnosti](chapter:view-and-workplane#raven-podrobnosti)
+
+### Kako premaknem obliko s smernimi tipkami navpično gor ali dol?
+
+Izberi obliko in pritisni [[Ctrl]]+[[↑]] ali [[Ctrl]]+[[↓]] (na Macu [[Cmd]]), da jo ne glede na pogled dvigneš ali spustiš. Na osnovni plošči gre to naravnost gor in dol; na delovni ravnini, ki si jo položil, pa pravokotno na to delovno ravnino. Smerne tipke brez [[Ctrl]] premikajo obliko po delovni ravnini in sledijo pogledu: [[↑]] vedno premika stran od tebe. Gledano od zgoraj (kocka pogleda zgoraj levo, »Zgoraj«) se natančno ujemajo s smermi na zaslonu.
+
+Več: [Premikanje s tipkovnico](chapter:shapes#premikanje-s-tipkovnico)
 
 ### Ali lahko plošče z orodji ali menije premaknem na drugi zaslon?
 
@@ -212,6 +224,12 @@ STL je mreža iz trikotnikov in zelo velika mreža upočasni urejevalnik, zasede
 
 Več: [Velike mreže](chapter:files-and-saving#velike-mreze)
 
+### Zakaj površinske teksture trajajo dolgo ali upočasnijo moj načrt?
+
+{{ui:inspector.surfaceTexture}} razdeli telo v gosto mrežo trikotnikov (do 600.000 trikotnikov), vsak korak zgodovine pa shrani kopijo te mreže v pomnilnik. Teksturo nanesi samo na vidne ploskve z {{ui:inspector.surfaceFacesPick}} (druge ohranijo malo trikotnikov), uporabi večji {{ui:inspector.surfaceSpacing}} ali nižjo {{ui:inspector.surfaceDetail}} in jo dodaj na koncu po rezih in zaokrožitvah. Za tekoč 3D-pogled v nastavitvah vklopi {{ui:workspace.fastMode}}.
+
+Več: [Površinska tekstura](chapter:shapes#povrsinska-tekstura)
+
 ### Zakaj v moji zgodovini manjkajo koraki?
 
 Skrajšata jo dve stvari. Nastavitev {{ui:workspace.savedHistory}} ohrani 100 korakov na načrt, dokler je ne spremeniš, starejši pa se zavržejo. Če je načrt prevelik, da bi se shranil s celotno zgodovino, ga layerling shrani s polovico korakov, nato spet s polovico, in ti to pove. Sam načrt se vedno shrani v celoti.
@@ -226,7 +244,7 @@ Več: [Vaši projekti, vaša varnostna kopija](chapter:files-and-saving#vasi-pro
 
 ### Načrt se ne shrani, čeprav je shramba skoraj prazna. Kaj zdaj?
 
-Potem je shramba brskalnika za layerling.com verjetno poškodovana: zavrne vsako pisanje, čeprav je prostor, in ne pomaga ne brisanje načrtov ne posodobitev. Najprej si shrani načrte: tega z izvozom v .lyl, ostale z {{ui:dashboard.backupAll}} na začetni strani. Nato v nastavitvah brskalnika izbriši podatke spletnega mesta layerling.com (v Chromu pod `chrome://settings/content/all`; to velja tudi za nameščeno aplikacijo), znova odpri layerling in vse vrni z {{ui:dashboard.restoreBackup}}. Če se sporočilo vrne, preveri, koliko prostora je še prostega na disku. Rdeče obvestilo lahko s puščico zgoraj desno skrčiš v majhen trak in ga premakneš za naslovno vrstico.
+Brskalnik je pogosto nastavljen, da ob zaprtju izbriše podatke spletnih mest: takrat da layerling.com le okoli 300 MB, čeprav poroča o veliko več prostega prostora, zavrne shranjevanje, ko je ta meja polna, in lahko ob zaprtju vseh oken izbriše tudi tvoje načrte. Najprej si shrani načrte: tega z izvozom v .lyl, ostale z {{ui:dashboard.backupAll}} na začetni strani. Nato spletnim mestom dovoli shranjevanje podatkov v napravo (v Chromu pod `chrome://settings/content/siteData`; to velja tudi za nameščeno aplikacijo). Šele če to ni bil vzrok, v nastavitvah brskalnika izbriši podatke spletnega mesta layerling.com (v Chromu pod `chrome://settings/content/all`), znova odpri layerling in vse vrni z {{ui:dashboard.restoreBackup}}. Če se sporočilo vrne, preveri, koliko prostora je še prostega na disku. Rdeče obvestilo lahko s puščico zgoraj desno skrčiš v majhen trak in ga premakneš za naslovno vrstico.
 
 Več: [Vaši projekti, vaša varnostna kopija](chapter:files-and-saving#vasi-projekti-vasa-varnostna-kopija)
 
@@ -279,6 +297,12 @@ Brskalnik ni mogel zagnati WebGL, ki riše 3D-pogled. Vzrok je v brskalniku ali 
 Več: [Kadar se layerling zdi počasen](chapter:view-and-workplane#kadar-se-layerling-zdi-pocasen)
 
 ## Uvoženi modeli
+
+### Prehajam iz drugega CAD-programa: katere datoteke lahko uvozim in kaj se prenese?
+
+Uvozi STEP, kadar koli ga tvoj CAD-program izvaža: STEP prinese natančno CAD-geometrijo (zaokrožitve, posnetja in ukrivljene ploskve delujejo neposredno), imena delov, barve in sklope kot ugnezdene svežnje. STL, OBJ in 3MF pridejo kot mreže trikotnikov (3MF in OBJ z `.mtl` ali ZIP ohranijo barve, pobarvane ploskve iz rezalnika pa ostanejo pobarvane); na tehničnih mrežah z {{ui:editor.tool.makeExact}} obnoviš natančne ploskve. Za 2D-obrise DXF uvozi zaprte oblike višine 4 mm z ločenimi luknjami in pravimi loki, SVG postane urejevalno 4 mm skicirno telo, slike PNG/JPG pa se prerišejo v skico.
+
+Več: [Uvoz](chapter:files-and-saving#uvoz)
 
 ### »Poenostavi mrežo« ali »Naredi natančno«: kaj izbrati?
 
@@ -366,11 +390,35 @@ Skupina, ki ji spremeniš velikost, raztegne vse v sebi, kot bi bilo narisano na
 
 Več: [Spreminjanje velikosti skupine: luknje in majhni deli ostanejo](chapter:solids-and-holes#spreminjanje-velikosti-skupine-luknje-in-majhni-deli-ostanejo)
 
+### Zakaj se moj lastovičji rep poveča, ko ga spremenim v luknjo?
+
+Da vanj zdrsne druga polovica: kot luknja se {{ui:shape.dovetail}} na vsaki strani poveča za vrednost {{ui:prop.dovetailClearance}}, na začetku 0,2 mm. Prikazani širina in dolžina ostaneta takšni kot pri polnem telesu. Enako velja za obliko {{ui:shape.profileBar}}. Če potrebuješ samo trapez, nastavi {{ui:prop.dovetailClearance}} na 0 in luknja bo natanko tako velika kot polno telo. Če je del v skupini, jo odpri z {{ui:group.edit}} in izberi del.
+
+Več: [Lastovičji rep](chapter:threads-and-mechanics#lastovicji-rep)
+
+### Zakaj moj navoj ostane enako velik, ko povečam skupino?
+
+Navoj v plošči ali brez okrogle stene okoli sebe ohrani svojo velikost, da se vijak še vedno prilega. Navoj na steni okroglega telesa, na primer posode ali pokrova, se po premeru poveča skupaj z njim, ko skupino enako povečaš v obeh smereh prečno na os. Njegov korak ostane enak. Obe polovici (posodo in pokrov) povečaj ali zmanjšaj enako, da se bosta še naprej prilegali. Če želiš premer nastaviti sam, odpri skupino ali jo razdruži, izberi navoj in vpiši premer.
+
+Več: [Spreminjanje velikosti skupine: luknje in majhni deli ostanejo](chapter:solids-and-holes#spreminjanje-velikosti-skupine-luknje-in-majhni-deli-ostanejo)
+
+### Zakaj je moja navojna luknja manjša od vpisane mere?
+
+Širina, ki je v pogledu prikazana pri navojni luknji, vključuje posnetje pri ustju, to pa je širše od samega navoja. Če tam vpišeš 97,5 mm, je navoj s korakom 2 mm širok približno 95,3 mm, malo pa se spremeni tudi korak. Mero raje vpiši v polje {{ui:prop.diameter}} v plošči z lastnostmi, za luknjo in za ustrezni vijak, v polju {{ui:prop.pitch}} pa obema nastavi enako vrednost. Vrednost {{ui:prop.clearance}} se nato prišteje luknji in jo razširi, nikoli je ne zoži. Merjena med vrhovi navoja je vsaka navojna luknja ožja od svojega premera.
+
+Več: [Navoji za 3D-tisk](chapter:threads-and-mechanics#navoji-za-3d-tisk)
+
 ### Zakaj moj valj ostane okrogel, ko vlečem eno stran?
 
 Valj ima en sam premer, zato vsaka ročica spremeni obe strani hkrati, ne glede na to, ali je {{ui:inspector.keepProportions}} vklopljeno. Za oval izberi valj in v njegovih lastnostih klikni {{ui:inspector.makeEllipse}}: postane {{ui:shape.ellipse}}, isto telo, ki mu nato dolžino in širino nastaviš posebej. Valja s posnetjem, zaokrožitvijo ali steno, ovitega, prirezanega ali združenega v skupino ter takega, ki je že spremenjen v mrežo, ni mogoče tako spremeniti; zanje že na začetku vzemi {{ui:shape.ellipse}}.
 
 Več: [Nastavitve oblike](chapter:shapes#nastavitve-oblike)
+
+### Velikost mojega dela se spremeni, ko zavrtim kolesce miške. Kako to preprečim?
+
+Ko klikneš v številsko polje, kolesce miške spreminja število, dokler je kazalec nad poljem, s [[Ctrl]] v majhnih korakih. Po vnosu klikni prazno mesto in polje se ne odziva več. Za trajno zaščito velikosti izberi del in klikni ščit na vrhu nastavitev ({{ui:contextMenu.lockShape}}) ali pritisni [[Ctrl]]+[[Shift]]+[[L]]: del lahko še vedno premikaš, vrtiš in združuješ v skupine, velikost pa ohrani. Isti klik ali ista bližnjica ga odklene.
+
+Več: [Izbiranje](chapter:select-and-arrange#selecting)
 
 ### Zakaj združevanje v skupino ne uspe ali zakaj ima rezultat vrzeli?
 
@@ -416,6 +464,12 @@ Odpri pogled zgodovine, premakni drsnik na stanje, v katerem je del še bil, kli
 
 Več: [Pogled nazaj: pogled zgodovine](chapter:select-and-arrange#pogled-nazaj-pogled-zgodovine)
 
+### Kako zapolnim luknjo, ki je ne potrebujem več?
+
+Če je luknja še del skupine, jo razdruži z {{ui:editor.tool.ungroup}}, izbriši telo, ki dela luknjo, in preostanek spet združi. Če pripada samemu telesu, izberi telo, klikni {{ui:editor.tool.deleteFace}}, drži [[Shift]] in klikni v luknjo, da se izbere vsa njena stena, nato pritisni [[Del]]: okoliške ploskve zaprejo vrzel. Pri oglati luknji klikni vsako steno, pri luknji z dnom pa tudi dno. Uvožena datoteka STL, OBJ ali 3MF najprej potrebuje {{ui:editor.tool.makeExact}}. Če layerling pove, da se vrzel ne da zapreti, vstavi v luknjo lastno telo in obe združi.
+
+Več: [Brisanje ploskev](chapter:edges-and-hollowing#brisanje-ploskev)
+
 ### Kako postavim luknjo na sredino trikotnika?
 
 {{ui:editor.tool.align}} že centrira tristrani {{ui:shape.polygon}} na njegovo naravno geometrijsko središče — točko, ki je enako oddaljena od vseh treh oglišč in kamor sodi gred ali vijak. Luknjo centriraj z {{ui:editor.tool.align}} od leve proti desni in od spredaj nazaj, pa bo sedela natanko na sredini brez dodatnega premika. Vse tri stranice oblike {{ui:shape.polygon}} so enake, ko je {{ui:prop.length}} enaka {{ui:prop.width}}, pomnoženi z 0,866: pri širini 30 mm je dolžina 25,98 mm.
@@ -430,7 +484,7 @@ Več: [Pomožne črte](chapter:sketches#pomozne-crte)
 
 ### Kako visoko je telo iz skice in kako to spremenim?
 
-Posebnega koraka za vlečenje obrisa navzgor ni. {{ui:sketch.extrude}} določi le, kaj bo nastalo iz obrisa, {{ui:sketch.finishSketch}} pa nato naredi 10 mm visoko telo. Izberi ga in v lastnostih spremeni {{ui:prop.height}}, kot pri vsaki drugi obliki.
+Nastavi {{ui:sketch.extrudeHeight}} neposredno v zgornji vrstici skice (privzeto 10 mm), preden klikneš {{ui:sketch.finishSketch}}. Kasneje lahko telo tudi izbereš in v njegovih lastnostih spremeniš {{ui:prop.height}}, kot pri vsaki drugi obliki.
 
 Več: [Iz tega narediti telo](chapter:sketches#iz-tega-narediti-telo)
 
@@ -458,6 +512,22 @@ Krožno polje vrti kopije okoli središča, razdalja dela do tega središča pa 
 
 Več: [Polja: vrsta in krog](chapter:select-and-arrange#polja-vrsta-in-krog)
 
+### Kako razdelim del na več kot dva kosa?
+
+Izberi del, odpri {{ui:split.title}}, ostani na {{ui:split.modeSplit}} in nastavi {{ui:split.pieces}} na število od 2 do 10. Vsi rezi nastanejo naenkrat v enakih razmikih in vsak dobi nastavljene spojke. Če je del prevelik za tvoj tiskalnik, namesto tega izberi {{ui:split.modeFit}}: ta reže v X, Y in Z hkrati, v čim manj kosov, ki gredo na ploščo.
+
+Pri več kot dveh kosih vsakega reza ne moreš postaviti ročno. Za reze na lastnih mestih pusti {{ui:split.pieces}} na 2 in razdeli, nato izberi kos, ki ga želiš še naprej rezati, in ga razdeli na naslednjem mestu.
+
+Več: [Rezanje](chapter:solids-and-holes#rezanje)
+
+### Kako razdelim samo del modela, na primer stene hiše brez strehe?
+
+{{ui:split.title}} reže samo tisto, kar je izbrano, ravnina pa gre vedno skozi celoto. Če je streha samostojen predmet, izberi samo stene in jih razdeli; streha ostane cela. Če sta oba v skupini, najprej klikni {{ui:editor.tool.ungroup}}.
+
+Če je hiša eno samo telo, najprej odreži streho: nastavi {{ui:split.orientation}} na **Z**, premakni ravnino tik pod streho in razdeli. Nato izberi samo spodnji del in ga razdeli, kjer želiš. Za drugi rez prečno na prvega izberi obe polovici.
+
+Več: [Rezanje](chapter:solids-and-holes#rezanje)
+
 ### Kako izberem, katera polovica pri rezanju dobi čepe?
 
 Pri {{ui:split.connectors.plugs}}, {{ui:split.connectors.lip}}, {{ui:split.connectors.dovetail}} in {{ui:split.connectors.snaps}} stojijo čepi, rob, pero ali rebra vedno na polovici za puščico rezalne ravnine (minus polovici), luknje, poglobitev, utor ali reža pa so v polovici, kamor kaže puščica (plus polovici). Klikni {{ui:split.swapSides}} v oknu {{ui:split.title}}, da ravnino na mestu obrneš za 180° — polovici zamenjata vlogi brez premika reza. Lastovičji rep ju pri rezu zamenja sam, kadar ima polovica z minusom prostor za več njegovih utorov kot polovica s plusom, na primer pri delu, odebeljenem le na eni strani reza; tako vsak rez obdrži svoje jezike.
@@ -469,6 +539,12 @@ Več: [Rezanje](chapter:solids-and-holes#rezanje)
 Vzemi {{ui:shape.loft}} iz knjižnice oblik (v {{ui:library.section.vessels}}). Oba obrisa nastavi na {{ui:loft.round}}, dnu in vrhu daj vsakemu svojo širino in dolžino (tvoja dva premera), nastavi višino in {{ui:prop.loftWall}}, na primer 3 mm: telo postane cev, odprta na obeh koncih. {{ui:prop.loftTopWall}} da vrhu svojo steno, zamik in nagib vrha ga nagneta vstran, kot pri izlivu, {{ui:prop.loftSegments}} pa določa, kako okrogel bo.
 
 Več: [Prehod](chapter:threads-and-mechanics#prehod)
+
+### Kako dobim Voronojev vzorec na jajce, ki se odpira?
+
+Postavi {{ui:shape.egg}}, pod {{ui:prop.eggParts}} izberi polovici s tečajem, navojem, natikanjem, zaskokom ali razbiti lupini in v nastavitvah jajca neposredno vklopi {{ui:shell.openWall}} — orodje {{ui:editor.tool.hollow}} ni potrebno, saj sta polovici že votli. Obroč stika, spoj, členki tečaja, jeziček, ravno dno in luknja za vrvico ostanejo polni, {{ui:shell.openWallSupportFree}} pa poskrbi za tisk brez podpor.
+
+Več: [Jajce](chapter:shapes#jajce)
 
 ### Kako spremenim besedilo, potem ko sem ga ovil okoli valja?
 
@@ -500,6 +576,30 @@ Besedilo postavi tako, da sega v del tako globoko, kot naj bo vstavljeno, njegov
 
 Več: [Izrezovanje enega telesa iz drugega](chapter:solids-and-holes#izrezovanje-enega-telesa-iz-drugega)
 
+### Ali obstaja seznam vseh oblik in njihovih nastavitev?
+
+Da. [Katalog oblik (PDF, v angleščini)](https://layerling.com/downloads/layerling-shapes.pdf) navaja vsako obliko iz knjižnice z vsemi nastavitvami: začetno vrednost, razpon in učinek. Ob vsaki izdaji nastane na novo.
+
+Več: [Vse oblike na en pogled](chapter:shapes#vse-oblike-na-en-pogled)
+
+### Kako vdelam logotip v del do določene globine?
+
+Postavi logotip, na primer skico ali uvožen SVG, pred ploskev, v katero naj gre, na primer nad pokrov; telesi se ne rabita dotikati. Najprej izberi logotip, nato del in klikni {{ui:editor.tool.punch}}. Izberi {{ui:punch.depthLimit}}, nastavi {{ui:punch.depth}}, na primer 1 mm, in klikni {{ui:punch.apply}}: del dobi žep z ravnim dnom v obliki logotipa. Logotip ostane, kjer je; izbriši ga ali skrij, če ga ne potrebuješ več. Če naj v žepu leži kos druge barve, nastavi {{ui:punch.clearance}}, da se prilega.
+
+Več: [Izsekovanje obrisa skozi telo](chapter:solids-and-holes#izsekovanje-obrisa-skozi-telo)
+
+### Kako zgradim trup ladje ali letala iz njegovih prerezov?
+
+Nariši vsak prerez (rebro) kot samostojno skico ali ga uvozi kot SVG, vsakega z enim obrisom. Zloži jih plosko drugega nad drugega, vsakega na višino, na kateri stoji vzdolž trupa, izberi vse, do dvanajst, in klikni {{ui:editor.tool.loftSketches}}. Možnost {{ui:inspector.loftSmooth}} v nastavitvah vodi stene v eni krivulji skozi vse prereze. Nato obrni končano telo, da položiš trup. Če boš pozneje želel spremeniti prerez, odpri telo z {{ui:group.edit}}.
+
+Več: [{{ui:editor.tool.loftSketches}}](chapter:solids-and-holes#presek)
+
+### Ali lahko natisnem knjižnico oblik?
+
+Da. Razdelek [Vse oblike na en pogled](chapter:shapes#vse-oblike-na-en-pogled) prikazuje vse oblike iz knjižnice v njihovih razdelkih s sliko in imenom. Gumb nad njim natisne pregled samostojno ali ga shrani kot PDF, s črto pod vsako obliko za lastne opombe.
+
+Več: [Vse oblike na en pogled](chapter:shapes#vse-oblike-na-en-pogled)
+
 ## Tiskanje in izvoz
 
 ### STL, 3MF, OBJ ali STEP: kaj izbrati?
@@ -526,7 +626,7 @@ Izvozi 3MF. Vsako telo ohrani svojo barvo, telo, pobarvano z več barvami, pa im
 Kateri koli drugi dve barvi združiš pod {{ui:export.colors.combine}}: izberi barvo, ki izgine, in tisto, v katero se spremeni. Tako izgine tudi barva, ki si jo skoraj povsod prebarval, a so njeni zadnji ostanki še vedno postali svoj filament.
 Uvažaš 3MF v projekt Bambu Studia, ki je že odprt? Potem Bambu Studio obdrži filamente projekta in pobarvane ploskve barva s številkami iz datoteke: roza, ki je v datoteki filament 2, pride na filament 2 projekta. Zato v oknu za izvoz za vsako barvo izberi številko filamenta, na katerem je v tvojem tiskalniku. Model si te številke zapomni; številka, ki je nima nobena barva, postane v datoteki neuporabljen filament, {{ui:export.colors.renumber}} pa barve vrne v njihov vrstni red.
 
-Če tvoj rezalnik, na primer Creality Print, ne prevzame barv ločenih teles, izberi vse dele, klikni {{ui:editor.tool.group}}, vklopi {{ui:inspector.multicolor}} ([[Shift+M]]) in znova izvozi v 3MF. Če so ploske barvne plasti ena na drugi, jih raje pusti kot ločena telesa ali sveženj: pri skupini lahko barva v rezalniku prodre v plasti pod njimi.
+Če tvoj rezalnik, na primer Creality Print, ne prevzame barv ločenih teles, izberi vse dele, klikni {{ui:editor.tool.group}}, vklopi {{ui:inspector.multicolor}} ([[Shift+M]]) in znova izvozi v 3MF. Če so ploske barvne plasti ena na drugi, jih raje pusti kot ločena telesa ali sveženj: pri skupini lahko barva v rezalniku prodre v plasti pod njimi. STL nikoli ne vsebuje barv; PrusaSlicer 2.9 bere pobarvane barve 3MF (do 15), medtem ko Cura barve 3MF prezre in potrebuje menjavo barve po višini sloja ali ločene datoteke za vsako barvo.
 
 Več: [Barvanje v več barvah](chapter:shapes#barvanje-v-vec-barvah)
 
@@ -544,7 +644,7 @@ Več: [Zračnost tvojega tiskalnika: preizkus ujemanja](chapter:printing#zracnos
 
 ### Moji gradniki držijo pretesno ali preohlapno. Kako najdem pravi ujem?
 
-Izberi gradnik in v njegovih nastavitvah klikni {{ui:workspace.fitTestMake}}. Na ploščo se postavi dvanajst majhnih gradnikov, vsak z drugim ujemom in njegovo številko spredaj. Natisni jih in preizkusi na gradnikih, ki jih imaš. Številko tistega, ki drži najbolje, vnesi pri enem od gradnikov pod {{ui:brick.play}} in klikni {{ui:brick.playForAll}}: vsi gradniki v načrtu dobijo ta ujem, novi pa začnejo z njim. Zaklenjeni gradniki in gradniki v skupinah obdržijo svojega. Če spodaj bolje drži druga številka, vklopi {{ui:brick.playUnderOwn}} in jo vnesi pod {{ui:brick.playTubes}} / {{ui:brick.playPins}}.
+Izberi gradnik in v njegovih nastavitvah klikni {{ui:workspace.fitTestMake}}. Na ploščo se postavi dvanajst majhnih gradnikov, vsak z drugim ujemom in njegovo številko spredaj. Natisni jih in preizkusi na gradnikih, ki jih imaš. Številko tistega, ki drži najbolje, vnesi pri enem od gradnikov pod {{ui:brick.play}} in klikni {{ui:brick.playForAll}}: vsi gradniki v načrtu dobijo ta ujem, novi pa začnejo z njim. Zaklenjeni gradniki in gradniki v skupinah obdržijo svojega. Če spodaj bolje drži druga številka, vklopi {{ui:brick.playUnderOwn}} in jo vnesi pod {{ui:brick.playTubes}} / {{ui:brick.playPins}}. Če se gradniki snemajo tam, kjer na čepkih sedi samo njihov rob, povečaj {{ui:brick.wall}}.
 
 Več: [Gradniki](chapter:shapes#gradniki)
 
@@ -560,17 +660,48 @@ layerling ne simulira gibanja, zgibov ali pretoka, lahko pa dele preverjaš polo
 
 Več: [Preverjanje zračnosti](chapter:measuring-and-notes#preverjanje-zracnosti), [Vrtenje in postavitev vrtišča](chapter:select-and-arrange#vrtenje-in-postavitev-vrtisca)
 
+### Kako pred tiskom preverim, ali pokrov ustreza svoji škatli?
+
+Izberi pokrov ali njegovo škatlo in klikni {{ui:editor.tool.clearance}}. Pokrov, narejen z orodjem {{ui:editor.tool.lid}}, dobi svojo vrstico, tudi če leži poleg škatle: preverjanje ga v mislih postavi zaprtega na škatlo in pokaže najožjo režo ob strani. Če pokrov ne gre na škatlo, se rdeče prikaže, kar je v napoto. Če je reža pretesna, naredi pokrov znova z večjo vrednostjo pri {{ui:lid.gap}}. Priviti, bajonetni, drsni in razdeljeni pokrovi ter pokrovi s tečajem, zaponkami ali trakom so na seznamu navedeni kot {{ui:clearance.kind.unchecked}}; zanje natisni majhen poskusni par.
+
+Več: [Preverjanje zračnosti](chapter:measuring-and-notes#preverjanje-zracnosti)
+
+
+### Kako spremenim pokrov, ko sem škatlo že spremenil?
+
+Izberi škatlo ali skupino, v kateri je, in znova odpri {{ui:editor.tool.lid}}: plošča se začne z nastavitvami tega pokrova. Spremeni, kar želiš, na primer {{ui:lid.slideSide}}, in pritisni {{ui:lid.apply}}: pokrov se spremeni na svojem mestu, luknje in drugi deli ostanejo, drugi pokrov pa ne nastane. Samo če razdružiš lastno skupino same škatle, se pokrov naredi kot nov.
+
+Več: [Pokrov za odprto telo](chapter:edges-and-hollowing#pokrov-za-odprto-telo)
+
+### Tečaji in zapahi pokrova: katerega naj izberem?
+
+Pri tečajih pod {{ui:lid.hingeStyle}} se {{ui:lid.hingeStyle.outside}} odpre najbolj široko ter podpira sponke brez zatiča {{ui:lid.hingeSnap}} in deljene pokrove, {{ui:lid.hingeStyle.flush}} skrije člene v steno (odpre se okoli 140°), {{ui:lid.hingeStyle.pivot}} pa vrti vstavljen pokrov na stranskih zatičih (okoli 95°). Pri majhni škatli {{ui:lid.hingeDots}} ne potrebuje zatiča, ki bi se lahko zlomil: dva izbočka zaskočita v pokrov. Pri zapahih pod {{ui:lid.latchStyle}} najmočneje stisne {{ui:lid.latchStyle.draw}} (najboljši za {{ui:lid.gasket}}), {{ui:lid.latchStyle.snap}} se tiska neposredno na pokrov brez prostih delov, sponke pa se lahko tiskajo tudi na mestu z {{ui:lid.latchInPlace}}. Če tiskaš v PLA in škatlo pogosto odpiraš, izberi {{ui:lid.latchStyle.turn}}, {{ui:lid.latchStyle.bolt}}, {{ui:lid.latchStyle.slider}} ali {{ui:lid.latchStyle.hook}}, kjer se plastika ne upogiba.
+
+Več: [Pokrov za odprto telo](chapter:edges-and-hollowing#pokrov-za-odprto-telo)
+
 ### Zakaj layerling pravi, da del ne gre v tiskalnik?
 
 Del sega čez rob plošče ali je višji, kot lahko natisne izbrani tiskalnik. To je samo namig in ga lahko zapreš. V nastavitvah izberi svoj tiskalnik ali prevelik del razreži z orodjem {{ui:editor.tool.split}}.
 
 Več: [Kadar kaj ne ustreza](chapter:printing#kadar-kaj-ne-ustreza)
 
+### Kako prilagodim in razdelim osnovno ploščo Gridfinity za svoj predal in tiskalnik?
+
+Izberi svoj tiskalnik v {{ui:workspace.title}}, vklopi {{ui:prop.gridfinityLargePlate}} (do 16 × 16 enot) in vnesi notranje mere predala v {{ui:prop.gridfinityDrawerWidth}} ter {{ui:prop.gridfinityDrawerDepth}}: layerling zapolni predal s celimi 42 mm enotami in polnim robom minus 0,5 mm zračnosti. Nato klikni {{ui:inspector.gridfinitySplit}}, da ploščo po črtah celic razrežeš na najmanj kosov za svojo mizo, povezanih s klini {{ui:prop.gridfinitySwallowtail}}, sponkami {{ui:prop.gridfinityClipNotches}} ali zatiči {{ui:prop.gridfinityPuzzle}} brez prostih delov. Označi {{ui:inspector.gridfinitySplitOwnPlates}}, da gre vsak kos na svojo tiskalno ploščo, ter {{ui:inspector.gridfinitySplitStaggered}} ali {{ui:inspector.gridfinitySplitStrips}}, kjer sta na voljo.
+
+Več: [Gridfinity](chapter:threads-and-mechanics#gridfinity)
+
 ### Zakaj se luknje na boku natisa zgoraj povesijo?
 
 Vodoravno luknjo je treba zgoraj premostiti in tam se filament povesi. Luknja s konico zgoraj se temu izogne, ker vsaka plast leži na tisti pod njo. Za eno luknjo dodaj obliko {{ui:shape.teardrop}}, jo spremeni v luknjo in združi z delom. Za veliko lukenj odpri {{ui:holePattern.title}} in pri {{ui:holePattern.form}} izberi {{ui:holePattern.form.teardrop}}.
 
 Več: [Kapljična izvrtina](chapter:threads-and-mechanics#kapljicna-izvrtina)
+
+### Zakaj orodje za kalupe opozarja na podreze in kaj lahko storim?
+
+Podrez je mesto, kjer je model nad delilno črto širši kot pod njo, zato se tog odlitek ne more ločiti od togega kalupa. {{ui:editor.tool.mold}} pobarva podreze rdeče in {{ui:mold.direction.auto}} izbere smer odpiranja z najmanj podrezi (lahko jo tudi prosto nagneš z {{ui:mold.direction.free}}). Če {{ui:mold.kind.twoPart}} še vedno drži, premakni {{ui:mold.parting}} na najširšo črto, obrni model, preklopi na {{ui:mold.pieces.four}} pri vdolbinah z vseh strani ali izberi prožen silikonski kalup ({{ui:mold.kind.box}} ali {{ui:mold.kind.skin}}).
+
+Več: [Kalupi in matrice](chapter:edges-and-hollowing#kalupi-in-matrice)
 
 ## O programu layerling
 
@@ -605,6 +736,6 @@ Več: [Poročilo o napaki](chapter:files-and-saving#porocilo-o-napaki) in [Pomo�
 
 ### Kje lahko prenesem logotip layerling?
 
-Slikovni znak, napis za svetla in temna ozadja ter ikona aplikacije so na [strani z logotipi](/logos.html?lang=sl) na voljo kot SVG, prosojni PNG in v enem arhivu ZIP. Z veseljem jih uporabi v videih, vodičih, člankih ali objavah na forumih o layerling.
+Slikovni znak, napis za svetla in temna ozadja ter ikona aplikacije so na [strani z logotipi](/logos.html?lang=sl) na voljo kot SVG, prosojni PNG in v enem arhivu ZIP. Z veseljem jih uporabi v videih, vodičih, člankih ali objavah na forumih o layerling. Na isti strani so tudi profilne pasice, na primer za MakerWorld, in značke »Made in layerling.com« za kot fotografij modelov.
 
 Več: [Pomoč in povratne informacije](chapter:offline-and-install#pomoc-in-povratne-informacije)

@@ -2,14 +2,18 @@
 
 import { ArrowLeftRight, Check, LoaderCircle, MousePointerClick, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { StepButton } from "@/components/workplane/StepButton";
+import { useSimpleMode } from "@/lib/useSimpleMode";
+import { STEP_LIMIT_EPS, useStepHold } from "@/lib/useStepHold";
 import { useWheelField } from "@/lib/useWheelField";
-import { lengthFieldWheelStep, wheelBaseStep, wheelNextValue } from "@/lib/wheelValueStep";
+import { lengthFieldWheelStep, stepButtonBaseStep, wheelBaseStep, wheelNextValue } from "@/lib/wheelValueStep";
 import { displayStepFromMillimeters, displayToMillimeters, formatLengthWithUnit, formatMeasurementNumber, lengthDisplayUnit, millimetersToDisplay, parseLengthInput, parseMeasurementInput, showsInchFractions } from "@/lib/measurementUnits";
 import { MAX_SPLIT_PIECES, SPLIT_AXIS_DISPLAY_ORDER, clampSplitPieces, splitAxisLabel, splitPositionFromShown, splitRotationAxes, splitShownPosition, type SplitRotation } from "@/lib/modelSplit";
 import { GuideHelpLink } from "@/components/GuideHelpLink";
 import { EdgeModifierSlider } from "@/components/workplane/EdgeModifierPanel";
 import { MovableToolPanel } from "@/components/workplane/MovableToolPanel";
 import { numberLocale, shownNumber, t, tPlural } from "@/lib/i18n";
+import { settingHintProps } from "@/lib/settingHelpCard";
 import { fromPrinterPlay } from "@/lib/printerPlay";
 import { SNAP_FIT_STRAIN_PLA, SNAP_FIT_STRAIN_TOUGH } from "@/lib/snapFit";
 import { CUSTOM_MAGNET_SIZE, MAGNET_POCKET_SIZES, magnetPocketSummary, magnetSizeFromId, magnetSizeId, magnetSizeName, MAX_MAGNET_POCKET_DIAMETER, MAX_MAGNET_POCKET_HEIGHT, MIN_MAGNET_POCKET_DIAMETER, MIN_MAGNET_POCKET_HEIGHT } from "@/lib/magnetPocket";
@@ -214,14 +218,32 @@ function SplitFaceOffsetField({ value, unit, workspace, step, disabled, onCommit
 }) {
   const formatted = formatMeasurementNumber(value, workspace.accuracy, step);
   const [editing, setEditing] = useState(false);
-  const [draft, setDraft] = useState(formatted);
-  useEffect(() => {
-    if (!editing) setDraft(formatted);
-  }, [formatted, editing]);
-  // Escape drops what was typed: the blur it ends with must not take the draft after all (Antigravity round 32).
+  const [draft, setDraftState] = useState(formatted);
+  const draftRef = useRef(draft);
+  const setDraft = (next: string) => {
+    draftRef.current = next;
+    setDraftState(next);
+  };
   const cancelledRef = useRef(false);
   const editedRef = useRef(false);
+  const unitKey = `${workspace.units}|${workspace.scale}|${workspace.inchFormat ?? ""}`;
+  const prevUnitRef = useRef({ key: unitKey, workspace });
+  useEffect(() => {
+    const prevUnit = prevUnitRef.current;
+    const unitChanged = prevUnit.key !== unitKey;
+    prevUnitRef.current = { key: unitKey, workspace };
+    if (!editing || !editedRef.current) {
+      setDraft(formatted);
+    } else if (unitChanged) {
+      const parsed = parseLengthInput(draftRef.current, prevUnit.workspace);
+      if (Number.isFinite(parsed)) {
+        const mm = displayToMillimeters(parsed, prevUnit.workspace);
+        setDraft(formatMeasurementNumber(millimetersToDisplay(mm, workspace), workspace.accuracy, step));
+      }
+    }
+  }, [formatted, editing, step, unitKey, workspace]);
   const commit = () => {
+    const currentDraft = draftRef.current;
     if (cancelledRef.current) {
       cancelledRef.current = false;
       editedRef.current = false;
@@ -233,17 +255,17 @@ function SplitFaceOffsetField({ value, unit, workspace, step, disabled, onCommit
       return;
     }
     editedRef.current = false;
-    const parsed = parseLengthInput(draft, workspace);
+    const parsed = parseLengthInput(currentDraft, workspace);
     if (Number.isFinite(parsed)) onCommit(parsed);
     setEditing(false);
   };
   return (
     <span className="split-position-face">
-      <strong title={t("split.fromFaceHint")}>{t("split.fromFace")}</strong>
+      <strong title={t("split.fromFaceHint")} {...settingHintProps(t("split.fromFace"), t("split.fromFaceHint"))}>{t("split.fromFace")}</strong>
       <span className="split-position-value">
         <input
           type="text"
-          inputMode="decimal"
+          inputMode="text"
           value={editing ? draft : formatted}
           aria-label={t("split.fromFaceAria")}
           title={t("split.fromFaceHint")}
@@ -421,6 +443,8 @@ export function SplitPanel({
   onCancel: () => void;
 }) {
   useLanguage();
+  const simple = useSimpleMode();
+  const showStepButtons = simple || workspace.showFieldStepButtons;
   // The clearance says when it is still what the printer's play gave it (printerPlay.ts).
   const printerPlay = usePrinterPlay();
   // A cut across Y counts towards the back like the position fields (#182); inside it runs along z.
@@ -442,19 +466,36 @@ export function SplitPanel({
   // A dovetail and a lip run across the whole cut face: to fit the printer only on a part cut in one direction.
   const fitCrossed = fit && splitFitDirections(fitPlan) > 1;
   const [positionEditing, setPositionEditing] = useState(false);
-  const [positionDraft, setPositionDraft] = useState(formattedPosition);
+  const [positionDraft, setPositionDraftState] = useState(formattedPosition);
+  const positionDraftRef = useRef(positionDraft);
+  const setPositionDraft = (next: string) => {
+    positionDraftRef.current = next;
+    setPositionDraftState(next);
+  };
   const applyDisplayPosition = (value: number) => {
     if (Number.isFinite(value)) onPositionChange(splitPositionFromShown(axis, displayToMillimeters(value, workspace)));
   };
-  useEffect(() => {
-    if (!positionEditing) setPositionDraft(formattedPosition);
-  }, [formattedPosition, positionEditing]);
-  // The mouse wheel in the clicked field (#536); what it wrote stays as it is when the field is left.
   const positionInputRef = useRef<HTMLInputElement>(null);
   const positionWheelShownRef = useRef<string | null>(null);
   const positionEditedRef = useRef(false);
+  const positionUnitKey = `${workspace.units}|${workspace.scale}|${workspace.inchFormat ?? ""}`;
+  const prevPositionUnitRef = useRef({ key: positionUnitKey, workspace });
+  useEffect(() => {
+    const prevUnit = prevPositionUnitRef.current;
+    const unitChanged = prevUnit.key !== positionUnitKey;
+    prevPositionUnitRef.current = { key: positionUnitKey, workspace };
+    if (!positionEditing || !positionEditedRef.current) {
+      setPositionDraft(formattedPosition);
+    } else if (unitChanged) {
+      const parsed = parseLengthInput(positionDraftRef.current, prevUnit.workspace);
+      if (Number.isFinite(parsed)) {
+        const mm = displayToMillimeters(parsed, prevUnit.workspace);
+        setPositionDraft(formatMeasurementNumber(millimetersToDisplay(mm, workspace), workspace.accuracy, displayStep));
+      }
+    }
+  }, [displayStep, formattedPosition, positionEditing, positionUnitKey, workspace]);
   useWheelField(positionInputRef, positionEditing && !busy, ({ direction, keys }) => {
-    const parsed = parseLengthInput(positionDraft, workspace);
+    const parsed = parseLengthInput(positionDraftRef.current, workspace);
     const current = Number.isFinite(parsed) ? parsed : displayPosition;
     const next = Math.min(displayMax, Math.max(displayMin, wheelNextValue(current, direction, lengthFieldWheelStep(wheelBaseStep(displayMin, displayMax, displayStep, unit === "in")), keys)));
     const shown = formatMeasurementNumber(next, workspace.accuracy, displayStep);
@@ -463,8 +504,55 @@ export function SplitPanel({
     setPositionDraft(shown);
     applyDisplayPosition(next);
   });
+  const readPositionStepStart = () => {
+    if (positionLocked) return { ok: false as const, value: Number.NaN, canDecrease: false, canIncrease: false };
+    let current = displayPosition;
+    if (positionEditing && positionEditedRef.current) {
+      const parsed = parseLengthInput(positionDraftRef.current, workspace);
+      if (Number.isFinite(parsed)) current = parsed;
+    }
+    if (!Number.isFinite(current)) return { ok: false as const, value: Number.NaN, canDecrease: false, canIncrease: false };
+    return {
+      ok: true as const,
+      value: current,
+      canDecrease: current > displayMin + STEP_LIMIT_EPS,
+      canIncrease: current < displayMax - STEP_LIMIT_EPS,
+    };
+  };
+  const positionStepState = showStepButtons ? readPositionStepStart() : null;
+  const positionStepHold = useStepHold({
+    enabled: showStepButtons,
+    disabled: positionLocked,
+    value: displayPosition,
+    containerSelector: ".split-position-control",
+    inputRef: positionInputRef,
+    readStart: readPositionStepStart,
+    perform: (direction, modifiers, from) => {
+      if (positionLocked || !Number.isFinite(from)) return null;
+      const base = stepButtonBaseStep({
+        isLength: true,
+        min: displayMin,
+        max: displayMax,
+        controlStep: displayStep,
+        explicitStep: 0.1,
+        unit,
+        inchFractions: false,
+        accuracy: workspace.accuracy,
+      });
+      const rawDisplay = Math.min(displayMax, Math.max(displayMin, wheelNextValue(from, direction, base, modifiers)));
+      const nextDisplay = direction < 0 && rawDisplay <= displayMin + STEP_LIMIT_EPS ? displayMin : direction > 0 && rawDisplay >= displayMax - STEP_LIMIT_EPS ? displayMax : rawDisplay;
+      const shown = formatMeasurementNumber(nextDisplay, workspace.accuracy, displayStep);
+      positionWheelShownRef.current = shown;
+      positionEditedRef.current = false;
+      setPositionDraft(shown);
+      applyDisplayPosition(nextDisplay);
+      const atLimit = direction < 0 ? nextDisplay <= displayMin + STEP_LIMIT_EPS : nextDisplay >= displayMax - STEP_LIMIT_EPS;
+      return { nextDisplay, nextModel: nextDisplay, atLimit };
+    },
+  });
   const positionCancelledRef = useRef(false);
   const commitPositionDraft = () => {
+    const currentDraft = positionDraftRef.current;
     if (positionCancelledRef.current) {
       positionCancelledRef.current = false;
       positionWheelShownRef.current = null;
@@ -472,7 +560,7 @@ export function SplitPanel({
       setPositionEditing(false);
       return;
     }
-    if (!positionEditedRef.current || (positionWheelShownRef.current !== null && positionDraft === positionWheelShownRef.current)) {
+    if (!positionEditedRef.current || (positionWheelShownRef.current !== null && currentDraft === positionWheelShownRef.current)) {
       positionWheelShownRef.current = null;
       positionEditedRef.current = false;
       setPositionEditing(false);
@@ -480,7 +568,7 @@ export function SplitPanel({
     }
     positionWheelShownRef.current = null;
     positionEditedRef.current = false;
-    const value = parseLengthInput(positionDraft, workspace);
+    const value = parseLengthInput(currentDraft, workspace);
     if (Number.isFinite(value)) applyDisplayPosition(value);
     setPositionEditing(false);
   };
@@ -495,7 +583,7 @@ export function SplitPanel({
         </div>
         <div className="panel-header-actions">
           <GuideHelpLink section="splitting" />
-          <button type="button" aria-label={t("split.cancelAria")} disabled={busy} onClick={onCancel}><X size={20} /></button>
+          <button type="button" aria-label={t("split.cancelAria")} onClick={onCancel}><X size={20} /></button>
         </div>
       </div>
 
@@ -505,7 +593,7 @@ export function SplitPanel({
       </div>
 
       <fieldset className="split-axis-control split-mode-control" disabled={busy}>
-        <legend>{t("split.mode")}</legend>
+        <legend {...settingHintProps(t("split.mode"), t((SPLIT_MODES.find((entry) => entry.mode === mode) ?? SPLIT_MODES[0]).hint))}>{t("split.mode")}</legend>
         <div>
           {SPLIT_MODES.map((entry) => (
             <button
@@ -514,6 +602,7 @@ export function SplitPanel({
               aria-pressed={mode === entry.mode}
               key={entry.mode}
               title={t(entry.hint)}
+              {...settingHintProps(t(entry.label), t(entry.hint))}
               onClick={() => onModeChange(entry.mode)}
             >
               {t(entry.label)}
@@ -546,7 +635,7 @@ export function SplitPanel({
         />
       ) : (<>
       <fieldset className="split-axis-control" disabled={busy}>
-        <legend>{t("split.orientation")}</legend>
+        <legend {...settingHintProps(t("split.orientation"), t("split.orientationHint"))}>{t("split.orientation")}</legend>
         <div>
           {SPLIT_AXIS_DISPLAY_ORDER.map((candidate) => (
             <button
@@ -565,10 +654,10 @@ export function SplitPanel({
       {/* On the plate's own workplane the row did what X, Y and Z do (Discussion #2428): shown only for a workplane of one's own. */}
       {workplaneAlignable ? (
         <fieldset className="split-axis-control split-workplane-control" disabled={busy}>
-          <legend>{t("split.workplane")}</legend>
+          <legend {...settingHintProps(t("split.workplane"), t("split.workplaneHint"))}>{t("split.workplane")}</legend>
           <div>
             {SPLIT_WORKPLANE_DIRECTIONS.map(({ direction, label, hint }) => (
-              <button type="button" key={direction} title={t(hint)} onClick={() => onAlignToWorkplane(direction)}>
+              <button type="button" key={direction} title={t(hint)} {...settingHintProps(t(label), t(hint))} onClick={() => onAlignToWorkplane(direction)}>
                 {t(label)}
               </button>
             ))}
@@ -577,57 +666,69 @@ export function SplitPanel({
       ) : null}
 
       <div className="split-position-control">
-        <span>
-          <strong>{t("split.position")}</strong>
-          <span className="split-position-value">
-            <input
-              ref={positionInputRef}
-              type="text"
-              inputMode="decimal"
-              value={positionEditing ? positionDraft : formattedPosition}
-              aria-label={t("split.positionAria")}
-              aria-describedby="split-position-unit"
-              disabled={positionLocked}
-              onFocus={(event) => {
-                positionCancelledRef.current = false;
-                positionWheelShownRef.current = null;
-                positionEditedRef.current = false;
-                setPositionDraft(formattedPosition);
-                setPositionEditing(true);
-                selectWholeValue(event.currentTarget);
-              }}
-              onInput={() => {
-                positionWheelShownRef.current = null;
-                positionEditedRef.current = true;
-              }}
-              onChange={(event) => {
-                positionWheelShownRef.current = null;
-                positionEditedRef.current = true;
-                setPositionDraft(event.currentTarget.value);
-              }}
-              onBlur={commitPositionDraft}
-              onKeyDown={(event) => {
-                if (event.nativeEvent.isComposing || event.keyCode === 229) return;
-                if (event.key === "Enter") {
-                  event.preventDefault();
-                  event.stopPropagation();
-                  event.currentTarget.blur();
-                } else if (event.key === "Escape") {
-                  event.preventDefault();
-                  event.stopPropagation();
-                  markEscapeHandled(event.nativeEvent);
-                  positionWheelShownRef.current = null;
-                  positionEditedRef.current = false;
-                  setPositionDraft(formattedPosition);
-                  setPositionEditing(false);
-                  positionCancelledRef.current = true;
-                  event.currentTarget.blur();
-                  positionCancelledRef.current = false;
-                }
-              }}
-            />
-            <small id="split-position-unit">{unit}</small>
-          </span>
+        <span className={showStepButtons ? "has-step-buttons" : undefined}>
+          <strong {...settingHintProps(t("split.position"), t("split.positionHint"))}>{t("split.position")}</strong>
+          {(() => {
+            const valueBox = (
+              <span className="split-position-value">
+                <input
+                  ref={positionInputRef}
+                  type="text"
+                  inputMode={unit === "in" || displayMin < 0 ? "text" : "decimal"}
+                  value={positionEditing ? positionDraft : formattedPosition}
+                  aria-label={t("split.positionAria")}
+                  aria-describedby="split-position-unit"
+                  aria-description={t("split.positionHint")}
+                  disabled={positionLocked}
+                  onFocus={(event) => {
+                    positionCancelledRef.current = false;
+                    positionWheelShownRef.current = null;
+                    positionEditedRef.current = false;
+                    setPositionDraft(formattedPosition);
+                    setPositionEditing(true);
+                    selectWholeValue(event.currentTarget);
+                  }}
+                  onInput={() => {
+                    positionWheelShownRef.current = null;
+                    positionEditedRef.current = true;
+                  }}
+                  onChange={(event) => {
+                    positionWheelShownRef.current = null;
+                    positionEditedRef.current = true;
+                    setPositionDraft(event.currentTarget.value);
+                  }}
+                  onBlur={commitPositionDraft}
+                  onKeyDown={(event) => {
+                    if (event.nativeEvent.isComposing || event.keyCode === 229) return;
+                    if (event.key === "Enter") {
+                      event.preventDefault();
+                      event.stopPropagation();
+                      event.currentTarget.blur();
+                    } else if (event.key === "Escape") {
+                      event.preventDefault();
+                      event.stopPropagation();
+                      markEscapeHandled(event.nativeEvent);
+                      positionWheelShownRef.current = null;
+                      positionEditedRef.current = false;
+                      setPositionDraft(formattedPosition);
+                      setPositionEditing(false);
+                      positionCancelledRef.current = true;
+                      event.currentTarget.blur();
+                      positionCancelledRef.current = false;
+                    }
+                  }}
+                />
+                <small id="split-position-unit">{unit}</small>
+              </span>
+            );
+            return showStepButtons ? (
+              <span className="range-value-stepper">
+                <StepButton direction={-1} label={t("split.position")} disabled={!positionStepState?.canDecrease} handlers={positionStepHold.buttonHandlers(-1)} />
+                {valueBox}
+                <StepButton direction={1} label={t("split.position")} disabled={!positionStepState?.canIncrease} handlers={positionStepHold.buttonHandlers(1)} />
+              </span>
+            ) : valueBox;
+          })()}
         </span>
         {/* With its name beside the symbol (Discussion #2082): the symbol alone did not say what it does. */}
         <button
@@ -671,6 +772,7 @@ export function SplitPanel({
           // A tilt about Y turns the right-handed way (#182): minus the inside turn about z.
           rotation={rotationAxis === "z" ? -rotation[index] || 0 : rotation[index]}
           busy={busy}
+          showStepButtons={showStepButtons}
           onChange={(value) => onRotationChange(index as 0 | 1, rotationAxis === "z" ? -value || 0 : value)}
         />
       ))}
@@ -680,7 +782,7 @@ export function SplitPanel({
       {byColor ? (<>
         <label className="edge-modifier-check" title={t("split.colorFitHint")}>
           <input type="checkbox" checked={colorFit} disabled={busy} onChange={(event) => onColorFitChange(event.currentTarget.checked)} />
-          <span>{t("split.colorFit")}</span>
+          <span {...settingHintProps(t("split.colorFit"), t("split.colorFitHint"))}>{t("split.colorFit")}</span>
         </label>
         {colorFit && fitBed ? (
           <SplitFitSection
@@ -701,6 +803,7 @@ export function SplitPanel({
       {mode === "split" ? (<>
         <EdgeModifierSlider
           label={t("split.pieces")}
+          hint={t("split.piecesHint")}
           value={pieces}
           min={2}
           max={MAX_SPLIT_PIECES}
@@ -739,7 +842,7 @@ export function SplitPanel({
         </button>
         {/* What fills the length (Discussions #2493, #2494): the cut drawn out, the pattern repeated, or a stretch replaced. */}
         <fieldset className="split-axis-control split-stretch-fill" disabled={busy}>
-          <legend>{t("split.fill")}</legend>
+          <legend {...settingHintProps(t("split.fill"), t((STRETCH_FILLS.find((entry) => entry.fill === stretchFill) ?? STRETCH_FILLS[0]).hint))}>{t("split.fill")}</legend>
           <div>
             {STRETCH_FILLS.map((entry) => (
               <button
@@ -748,6 +851,7 @@ export function SplitPanel({
                 aria-pressed={stretchFill === entry.fill}
                 key={entry.fill}
                 title={t(entry.hint)}
+                {...settingHintProps(t(entry.label), t(entry.hint))}
                 onClick={() => onStretchFillChange(entry.fill)}
               >
                 {t(entry.label)}
@@ -757,6 +861,7 @@ export function SplitPanel({
         </fieldset>
         <EdgeModifierSlider
           label={t(stretchFill === "replace" ? "split.replaceLength" : "split.stretchLength")}
+          hint={t(stretchFill === "pattern" ? "split.fillPatternHelp" : stretchFill === "replace" ? "split.fillReplaceHelp" : "split.stretchHelp")}
           value={stretch}
           min={stretchFill === "cut" ? -STRETCH_SLIDER_LIMIT : 0}
           max={STRETCH_SLIDER_LIMIT}
@@ -770,11 +875,13 @@ export function SplitPanel({
         {stretchFill === "pattern" ? (
           <EdgeModifierSlider
             label={t("split.patternPeriod")}
+            hint={t("split.fillPatternHelp")}
             value={stretchPeriod}
             min={0}
             max={PATTERN_PERIOD_MAX}
             step={0.01}
             coarse={{ step: 0.1, max: 50 }}
+            gap={{ from: 0, to: PATTERN_PERIOD_MIN }}
             decimals={2}
             workspace={workspace}
             length
@@ -785,21 +892,25 @@ export function SplitPanel({
         <p className="split-panel-help">{t(stretchFill === "pattern" ? "split.fillPatternHelp" : stretchFill === "replace" ? "split.fillReplaceHelp" : "split.stretchHelp")}</p>
       </>) : byColor && !colorFit ? null : (<>
       <fieldset className="split-axis-control split-connector-control" disabled={busy}>
-        <legend>{t("split.connectors")}</legend>
+        <legend {...settingHintProps(t("split.connectors"), t(`split.connectors.${connectors.kind}Hint`))}>{t("split.connectors")}</legend>
         <div>
-          {SPLIT_CONNECTOR_KINDS.map((kind) => (
-            <button
-              type="button"
-              className={connectors.kind === kind ? "active" : ""}
-              aria-pressed={connectors.kind === kind}
-              key={kind}
-              title={t(fitCrossed && splitFitConnectorNeedsOneDirection(kind) ? (kind === "teeth" ? "split.fitOneDirectionTeeth" : "split.fitOneDirection") : `split.connectors.${kind}Hint`)}
-              disabled={fitCrossed && splitFitConnectorNeedsOneDirection(kind)}
-              onClick={() => onConnectorsChange({ kind })}
-            >
-              {t(`split.connectors.${kind}`)}
-            </button>
-          ))}
+          {SPLIT_CONNECTOR_KINDS.map((kind) => {
+            const connectorHint = t(fitCrossed && splitFitConnectorNeedsOneDirection(kind) ? (kind === "teeth" ? "split.fitOneDirectionTeeth" : "split.fitOneDirection") : `split.connectors.${kind}Hint`);
+            return (
+              <button
+                type="button"
+                className={connectors.kind === kind ? "active" : ""}
+                aria-pressed={connectors.kind === kind}
+                key={kind}
+                title={connectorHint}
+                {...settingHintProps(t(`split.connectors.${kind}`), connectorHint)}
+                disabled={fitCrossed && splitFitConnectorNeedsOneDirection(kind)}
+                onClick={() => onConnectorsChange({ kind })}
+              >
+                {t(`split.connectors.${kind}`)}
+              </button>
+            );
+          })}
         </div>
       </fieldset>
       {connectors.kind === "none" ? null : (<>
@@ -808,6 +919,7 @@ export function SplitPanel({
         {connectors.kind === "lip" ? null : (
           <EdgeModifierSlider
             label={t("split.connectorCount")}
+            hint={t("split.connectorCountHint")}
             value={connectors.count}
             min={0}
             max={MAX_CONNECTOR_COUNT}
@@ -844,6 +956,7 @@ export function SplitPanel({
         {connectors.kind === "lip" ? (<>
           <EdgeModifierSlider
             label={t("split.lipDepth")}
+            hint={t("split.lipDepthHint")}
             value={connectors.depth}
             min={MIN_CONNECTOR_DEPTH}
             max={MAX_CONNECTOR_DEPTH}
@@ -855,10 +968,12 @@ export function SplitPanel({
           />
           <EdgeModifierSlider
             label={t("split.lipWidth")}
+            hint={t("split.lipWidthAuto")}
             value={connectors.lipWidth}
             min={0}
             max={MAX_LIP_WIDTH}
             step={0.2}
+            gap={{ from: 0, to: MIN_LIP_WIDTH }}
             workspace={workspace}
             length
             disabled={busy}
@@ -869,6 +984,7 @@ export function SplitPanel({
         </>) : connectors.kind === "dovetail" ? (<>
           <EdgeModifierSlider
             label={t("split.dovetailWidth")}
+            hint={t("split.dovetailWidthHint")}
             value={connectors.dovetailWidth}
             min={MIN_DOVETAIL_WIDTH}
             max={MAX_DOVETAIL_WIDTH}
@@ -880,6 +996,7 @@ export function SplitPanel({
           />
           <EdgeModifierSlider
             label={t("split.dovetailDepth")}
+            hint={t("split.dovetailDepthHint")}
             value={connectors.dovetailDepth}
             min={MIN_DOVETAIL_DEPTH}
             max={MAX_DOVETAIL_DEPTH}
@@ -891,6 +1008,7 @@ export function SplitPanel({
           />
           <EdgeModifierSlider
             label={t("split.dovetailAngle")}
+            hint={t("split.dovetailAngleHint")}
             value={connectors.dovetailAngle}
             min={MIN_DOVETAIL_ANGLE}
             max={MAX_DOVETAIL_ANGLE}
@@ -903,15 +1021,17 @@ export function SplitPanel({
           {/* The chamfers help the halves find each other; off, the joint ends flush, as one in wood (Discussion #2258). */}
           <label className="edge-modifier-check" title={t("split.dovetailChamfersHint")}>
             <input type="checkbox" checked={connectors.dovetailChamfers} disabled={busy} onChange={(event) => onConnectorsChange({ dovetailChamfers: event.currentTarget.checked })} />
-            <span>{t("split.dovetailChamfers")}</span>
+            <span {...settingHintProps(t("split.dovetailChamfers"), t("split.dovetailChamfersHint"))}>{t("split.dovetailChamfers")}</span>
           </label>
           {/* One end closed, so the joint cannot be seen from that side: a stopped dovetail (Discussion #2695). 0 leaves both ends open. */}
           <EdgeModifierSlider
             label={t("split.dovetailStop")}
+            hint={t(connectors.dovetailStop > 0 ? "split.dovetailStopHint" : "split.dovetailStopOpen")}
             value={connectors.dovetailStop}
             min={0}
             max={MAX_DOVETAIL_STOP}
             step={0.5}
+            gap={{ from: 0, to: MIN_DOVETAIL_STOP }}
             workspace={workspace}
             length
             disabled={busy}
@@ -920,7 +1040,7 @@ export function SplitPanel({
           />
           {connectors.dovetailStop > 0 ? (
             <label className="edge-modifier-field">
-              <span>{t("split.dovetailStopEnd")}</span>
+              <span {...settingHintProps(t("split.dovetailStopEnd"), t("split.dovetailStopEndHint"))}>{t("split.dovetailStopEnd")}</span>
               <select
                 aria-label={t("split.dovetailStopEnd")}
                 value={connectors.dovetailStopEnd}
@@ -936,11 +1056,12 @@ export function SplitPanel({
           {/* A switch of its own, so that 0 can be asked for: lengthwise, whatever the face has room for (Discussion #2201). */}
           <label className="edge-modifier-check" title={t("split.dovetailAutoTurnHint")}>
             <input type="checkbox" checked={connectors.dovetailAutoTurn} disabled={busy} onChange={(event) => onConnectorsChange({ dovetailAutoTurn: event.currentTarget.checked })} />
-            <span>{t("split.dovetailAutoTurn")}</span>
+            <span {...settingHintProps(t("split.dovetailAutoTurn"), t("split.dovetailAutoTurnHint"))}>{t("split.dovetailAutoTurn")}</span>
           </label>
           {connectors.dovetailAutoTurn ? null : (
             <EdgeModifierSlider
               label={t("split.dovetailTurn")}
+              hint={t("split.dovetailTurnHint")}
               value={connectors.dovetailTurn}
               min={-MAX_DOVETAIL_TURN}
               max={MAX_DOVETAIL_TURN}
@@ -953,7 +1074,7 @@ export function SplitPanel({
           )}
         </>) : connectors.kind === "teeth" ? (<>
           <label className="edge-modifier-field">
-            <span>{t("split.teethShape")}</span>
+            <span {...settingHintProps(t("split.teethShape"), t("split.teethShapeHint"))}>{t("split.teethShape")}</span>
             <select
               aria-label={t("split.teethShape")}
               value={connectors.teethShape}
@@ -966,6 +1087,7 @@ export function SplitPanel({
           </label>
           <EdgeModifierSlider
             label={t("split.teethDepth")}
+            hint={t("split.teethDepthHint")}
             value={connectors.teethDepth}
             min={MIN_TEETH_DEPTH}
             max={MAX_TEETH_DEPTH}
@@ -977,6 +1099,7 @@ export function SplitPanel({
           />
           <EdgeModifierSlider
             label={t("split.teethTurn")}
+            hint={t("split.teethTurnHint")}
             value={connectors.teethTurn}
             min={-MAX_DOVETAIL_TURN}
             max={MAX_DOVETAIL_TURN}
@@ -988,10 +1111,12 @@ export function SplitPanel({
           />
           <EdgeModifierSlider
             label={t("split.teethEdge")}
+            hint={t("split.teethEdgeHint")}
             value={connectors.teethEdge}
             min={0}
             max={MAX_TEETH_EDGE}
             step={0.5}
+            gap={{ from: 0, to: 0.5 }}
             workspace={workspace}
             length
             disabled={busy}
@@ -999,7 +1124,7 @@ export function SplitPanel({
           />
         </>) : connectors.kind === "magnets" ? (<>
           <label className="edge-modifier-field">
-            <span>{t("magnetPocket.size")}</span>
+            <span {...settingHintProps(t("magnetPocket.size"), t("magnetPocket.sizeHint"))}>{t("magnetPocket.size")}</span>
             <select
               aria-label={t("magnetPocket.size")}
               value={magnetSizeId({ diameter: connectors.magnetDiameter, height: connectors.magnetHeight })}
@@ -1037,12 +1162,13 @@ export function SplitPanel({
           />
           <label className="edge-modifier-check" title={t("magnetPocket.wellHint")}>
             <input type="checkbox" checked={connectors.magnetWell} disabled={busy} onChange={(event) => onConnectorsChange({ magnetWell: event.currentTarget.checked })} />
-            <span>{t("magnetPocket.well")}</span>
+            <span {...settingHintProps(t("magnetPocket.well"), t("magnetPocket.wellHint"))}>{t("magnetPocket.well")}</span>
           </label>
           <span className="shell-openings-summary">{magnetPocketSummary(splitMagnetPocket(connectors), workspace)}</span>
         </>) : connectors.kind === "snaps" ? (<>
           <EdgeModifierSlider
             label={t("split.snapDepth")}
+            hint={t("split.snapDepthHint")}
             value={connectors.snapDepth}
             min={MIN_SNAP_DEPTH}
             max={MAX_SNAP_DEPTH}
@@ -1054,6 +1180,7 @@ export function SplitPanel({
           />
           <EdgeModifierSlider
             label={t("split.snapThickness")}
+            hint={t("split.snapThicknessHint")}
             value={connectors.snapThickness}
             min={MIN_SNAP_THICKNESS}
             max={MAX_SNAP_THICKNESS}
@@ -1065,6 +1192,7 @@ export function SplitPanel({
           />
           <EdgeModifierSlider
             label={t("split.snapHold")}
+            hint={t("split.snapHoldHint")}
             value={connectors.snapHold}
             min={MIN_SNAP_HOLD}
             max={MAX_SNAP_HOLD}
@@ -1086,7 +1214,7 @@ export function SplitPanel({
             // Pieces of filament as the dowels, for a plate too thin for a printed one (Discussion #1986).
             <label className="edge-modifier-check" title={t("split.dowelFilamentHint")}>
               <input type="checkbox" checked={connectors.dowelFilament} disabled={busy} onChange={(event) => onConnectorsChange({ dowelFilament: event.currentTarget.checked })} />
-              <span>{t("split.dowelFilament")}</span>
+              <span {...settingHintProps(t("split.dowelFilament"), t("split.dowelFilamentHint"))}>{t("split.dowelFilament")}</span>
             </label>
           ) : null}
           {filamentDowels(connectors) ? null : (
@@ -1104,6 +1232,7 @@ export function SplitPanel({
           )}
           <EdgeModifierSlider
             label={t("split.connectorDepth")}
+            hint={t("split.connectorDepthHint")}
             value={connectors.depth}
             min={MIN_CONNECTOR_DEPTH}
             max={MAX_CONNECTOR_DEPTH}
@@ -1119,12 +1248,14 @@ export function SplitPanel({
             // For a printer whose bed moves, where the standing dowels wobble loose (breakawayBase.ts).
             <label className="edge-modifier-check" title={t("split.dowelBaseHint")}>
               <input type="checkbox" checked={connectors.dowelBase} disabled={busy} onChange={(event) => onConnectorsChange({ dowelBase: event.currentTarget.checked })} />
-              <span>{t("split.dowelBase")}</span>
+              <span {...settingHintProps(t("split.dowelBase"), t("split.dowelBaseHint"))}>{t("split.dowelBase")}</span>
             </label>
           ) : null}
         </>)}
         <EdgeModifierSlider
           label={t("split.connectorClearance")}
+          hint={t("split.connectorClearanceHint")}
+          picture="clearance"
           value={connectors.clearance}
           min={0}
           max={MAX_CONNECTOR_CLEARANCE}
@@ -1152,13 +1283,13 @@ export function SplitPanel({
       <div className="edge-modifier-check" title={t("split.seeThroughHint")}>
         <label className="split-see-through">
           <input type="checkbox" checked={seeThrough} onChange={(event) => onSeeThroughChange(event.currentTarget.checked)} />
-          <span>{t("split.seeThrough")}</span>
+          <span {...settingHintProps(t("split.seeThrough"), t("split.seeThroughHint"))}>{t("split.seeThrough")}</span>
         </label>
       </div>
       {error ? <div className="split-panel-error" role="alert">{error}</div> : null}
 
       <div className="split-panel-footer">
-        <button type="button" className="secondary" disabled={busy} onClick={onCancel}>{t("common.cancel")}</button>
+        <button type="button" className="secondary" onClick={onCancel}>{t("common.cancel")}</button>
         <button type="button" className="primary" disabled={busy || max - min <= 0.0001 || (fit && fitRefusal !== null) || (byColor && (colorRefusal !== null || !colors?.length)) || (mode === "stretch" && (Math.abs(stretch) < 0.001 || (stretchFill !== "cut" && stretch < 0)))} onClick={onApply}>
           {busy ? <LoaderCircle className="split-panel-spinner" size={17} /> : <Check size={17} />}
           {mode === "stretch" ? (stretchFill === "replace" ? busy ? t("split.replaceApplying") : t("split.replaceApply") : busy ? t("split.stretchApplying") : t("split.stretchApply")) : byColor ? busy ? t("split.colorsApplying") : t("split.colorsApply") : busy ? t("split.applying") : t("split.apply")}
@@ -1197,7 +1328,7 @@ function SplitColorSection({ colors, refusal, depth, workspace, busy, onDepthCha
           {colors.length > MAX_COLOR_SPLIT_COLORS ? <span>{t("split.colorsTooMany", { max: MAX_COLOR_SPLIT_COLORS })}</span> : null}
         </>) : null}
       </div>
-      <EdgeModifierSlider label={t("split.colorDepth")} value={depth} min={0} max={COLOR_SPLIT_DEPTH_MAX} step={0.5} coarse={{ step: 1, max: 50 }} workspace={workspace} length disabled={busy} onChange={(value) => onDepthChange(Math.max(0, Math.min(COLOR_SPLIT_DEPTH_MAX, value)))} />
+      <EdgeModifierSlider label={t("split.colorDepth")} hint={t(depth > 0 ? "split.colorDepthHelp" : "split.colorDepthAutoHelp")} value={depth} min={0} max={COLOR_SPLIT_DEPTH_MAX} step={0.5} coarse={{ step: 1, max: 50 }} workspace={workspace} length disabled={busy} onChange={(value) => onDepthChange(Math.max(0, Math.min(COLOR_SPLIT_DEPTH_MAX, value)))} />
       <p className="split-panel-help">{t(depth > 0 ? "split.colorDepthHelp" : "split.colorDepthAutoHelp")}</p>
     </div>
   );
@@ -1231,8 +1362,8 @@ function SplitFitSection({ bed, source, margin, plan, overhang, refusal, workspa
       {bed.round ? null : (
         <EdgeModifierSlider label={t("split.fitDepth")} value={bed.depth} min={SPLIT_FIT_BED_MIN} max={SPLIT_FIT_BED_MAX} step={1} workspace={workspace} length disabled={busy} onChange={(value) => onBedChange({ depth: value })} />
       )}
-      <EdgeModifierSlider label={t("split.fitHeight")} value={bed.height} min={0} max={SPLIT_FIT_BED_MAX} step={1} workspace={workspace} length disabled={busy} onChange={(value) => onBedChange({ height: value })} />
-      <EdgeModifierSlider label={t("split.fitMargin")} value={margin} min={0} max={SPLIT_FIT_MARGIN_MAX} step={0.5} workspace={workspace} length disabled={busy} onChange={onMarginChange} />
+      <EdgeModifierSlider label={t("split.fitHeight")} hint={t("split.fitHeightHint")} value={bed.height} min={0} max={SPLIT_FIT_BED_MAX} step={1} gap={{ from: 0, to: SPLIT_FIT_BED_MIN }} workspace={workspace} length disabled={busy} onChange={(value) => onBedChange({ height: value })} />
+      <EdgeModifierSlider label={t("split.fitMargin")} hint={t("split.fitHelp")} value={margin} min={0} max={SPLIT_FIT_MARGIN_MAX} step={0.5} workspace={workspace} length disabled={busy} onChange={onMarginChange} />
       <div className="split-connector-summary split-fit-summary" role="status">
         {ready ? (
           <span>{t("split.fitPlan", {
@@ -1259,17 +1390,24 @@ function SplitRotationControl({
   axisLabel,
   rotation,
   busy,
+  showStepButtons,
   onChange,
 }: {
   axisLabel: "X" | "Y" | "Z";
   rotation: number;
   busy: boolean;
+  showStepButtons: boolean;
   onChange: (rotation: number) => void;
 }) {
   const formatted = String(Number(rotation.toFixed(2)));
   const unitId = `split-rotation-${axisLabel.toLowerCase()}-unit`;
   const [editing, setEditing] = useState(false);
-  const [draft, setDraft] = useState(formatted);
+  const [draft, setDraftState] = useState(formatted);
+  const draftRef = useRef(draft);
+  const setDraft = (next: string) => {
+    draftRef.current = next;
+    setDraftState(next);
+  };
   useEffect(() => {
     if (!editing) setDraft(formatted);
   }, [formatted, editing]);
@@ -1277,75 +1415,130 @@ function SplitRotationControl({
   const inputRef = useRef<HTMLInputElement>(null);
   const wheelShownRef = useRef<string | null>(null);
   useWheelField(inputRef, editing && !busy, ({ direction, keys }) => {
-    const parsed = parseMeasurementInput(draft);
+    const parsed = parseMeasurementInput(draftRef.current);
     const next = Math.min(180, Math.max(-180, wheelNextValue(Number.isFinite(parsed) ? parsed : rotation, direction, 1, keys)));
     const shown = String(Number(next.toFixed(2)));
     wheelShownRef.current = shown;
     setDraft(shown);
     onChange(next);
   });
+  const readStepStart = () => {
+    if (busy) return { ok: false as const, value: Number.NaN, canDecrease: false, canIncrease: false };
+    let current = rotation;
+    if (editing && (wheelShownRef.current === null || draftRef.current !== wheelShownRef.current)) {
+      const parsed = parseMeasurementInput(draftRef.current);
+      if (Number.isFinite(parsed)) current = parsed;
+    }
+    if (!Number.isFinite(current)) return { ok: false as const, value: Number.NaN, canDecrease: false, canIncrease: false };
+    return {
+      ok: true as const,
+      value: current,
+      canDecrease: current > -180 + STEP_LIMIT_EPS,
+      canIncrease: current < 180 - STEP_LIMIT_EPS,
+    };
+  };
+  const stepState = showStepButtons ? readStepStart() : null;
+  const stepHold = useStepHold({
+    enabled: showStepButtons,
+    disabled: busy,
+    value: rotation,
+    containerSelector: ".split-rotation-control",
+    inputRef,
+    readStart: readStepStart,
+    perform: (direction, modifiers, from) => {
+      if (busy || !Number.isFinite(from)) return null;
+      const base = stepButtonBaseStep({
+        isLength: false,
+        min: -180,
+        max: 180,
+        controlStep: 1,
+        explicitStep: 1,
+        unit: "°",
+      });
+      const next = Math.min(180, Math.max(-180, wheelNextValue(from, direction, base, modifiers)));
+      const shown = String(Number(next.toFixed(2)));
+      wheelShownRef.current = shown;
+      setDraft(shown);
+      onChange(next);
+      const atLimit = direction < 0 ? next <= -180 + STEP_LIMIT_EPS : next >= 180 - STEP_LIMIT_EPS;
+      return { nextDisplay: next, nextModel: next, atLimit };
+    },
+  });
   const cancelledRef = useRef(false);
   const commitDraft = () => {
+    const currentDraft = draftRef.current;
     if (cancelledRef.current) {
       cancelledRef.current = false;
       wheelShownRef.current = null;
       setEditing(false);
       return;
     }
-    if (wheelShownRef.current !== null && draft === wheelShownRef.current) {
+    if (wheelShownRef.current !== null && currentDraft === wheelShownRef.current) {
       wheelShownRef.current = null;
       setEditing(false);
       return;
     }
     wheelShownRef.current = null;
-    const value = parseMeasurementInput(draft);
+    const value = parseMeasurementInput(currentDraft);
     if (Number.isFinite(value)) onChange(value);
     setEditing(false);
   };
 
+  const label = t("split.rotation", { axis: axisLabel });
+  const valueBox = (
+    <span className="split-position-value">
+      <input
+        ref={inputRef}
+        type="text"
+        inputMode="text"
+        value={editing ? draft : formatted}
+        aria-label={t("split.rotationAria", { axis: axisLabel })}
+        aria-describedby={unitId}
+        aria-description={t("split.rotationHint")}
+        disabled={busy}
+        onFocus={(event) => {
+          wheelShownRef.current = formatted;
+          setDraft(formatted);
+          setEditing(true);
+          selectWholeValue(event.currentTarget);
+        }}
+        onChange={(event) => {
+          wheelShownRef.current = null;
+          setDraft(event.currentTarget.value);
+        }}
+        onBlur={commitDraft}
+        onKeyDown={(event) => {
+          if (event.key === "Enter") {
+            event.preventDefault();
+            event.stopPropagation();
+            event.currentTarget.blur();
+          } else if (event.key === "Escape") {
+            event.preventDefault();
+            event.stopPropagation();
+            markEscapeHandled(event.nativeEvent);
+            setDraft(formatted);
+            setEditing(false);
+            cancelledRef.current = true;
+            event.currentTarget.blur();
+            cancelledRef.current = false;
+          }
+        }}
+      />
+      <small id={unitId}>{t("split.degrees")}</small>
+    </span>
+  );
+
   return (
     <div className="split-position-control split-rotation-control">
-      <span>
-        <strong>{t("split.rotation", { axis: axisLabel })}</strong>
-        <span className="split-position-value">
-          <input
-            ref={inputRef}
-            type="text"
-            inputMode="decimal"
-            value={editing ? draft : formatted}
-            aria-label={t("split.rotationAria", { axis: axisLabel })}
-            aria-describedby={unitId}
-            disabled={busy}
-            onFocus={(event) => {
-              wheelShownRef.current = formatted;
-              setDraft(formatted);
-              setEditing(true);
-              selectWholeValue(event.currentTarget);
-            }}
-            onChange={(event) => {
-              wheelShownRef.current = null;
-              setDraft(event.currentTarget.value);
-            }}
-            onBlur={commitDraft}
-            onKeyDown={(event) => {
-              if (event.key === "Enter") {
-                event.preventDefault();
-                event.stopPropagation();
-                event.currentTarget.blur();
-              } else if (event.key === "Escape") {
-                event.preventDefault();
-                event.stopPropagation();
-                markEscapeHandled(event.nativeEvent);
-                setDraft(formatted);
-                setEditing(false);
-                cancelledRef.current = true;
-                event.currentTarget.blur();
-                cancelledRef.current = false;
-              }
-            }}
-          />
-          <small id={unitId}>{t("split.degrees")}</small>
-        </span>
+      <span className={showStepButtons ? "has-step-buttons" : undefined}>
+        <strong {...settingHintProps(label, t("split.rotationHint"))}>{label}</strong>
+        {showStepButtons ? (
+          <span className="range-value-stepper">
+            <StepButton direction={-1} label={label} disabled={!stepState?.canDecrease} handlers={stepHold.buttonHandlers(-1)} />
+            {valueBox}
+            <StepButton direction={1} label={label} disabled={!stepState?.canIncrease} handlers={stepHold.buttonHandlers(1)} />
+          </span>
+        ) : valueBox}
       </span>
       <input
         type="range"

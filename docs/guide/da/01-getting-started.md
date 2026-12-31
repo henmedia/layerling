@@ -20,7 +20,7 @@ Men sikkerhedskopiér dine designs ind imellem: en browser kan fejle, og en brow
 
 ![Editoren med navngivne områder: båndet øverst, visningskuben til venstre med visningsbjælken under, ved siden af statusbeskeden og objektlisten, egenskaberne for den valgte form til højre.](shot:editor-areas)
 
-- **Øverst** er båndet. Det er sorteret efter opgave: {{ui:editor.group.clipboard}}, {{ui:editor.group.history}}, {{ui:editor.group.shapes}}, {{ui:editor.group.visibility}}, {{ui:editor.group.combine}}, {{ui:editor.section.mirrorPattern}}, {{ui:editor.section.splitShape}}, {{ui:editor.section.edgesWalls}}, {{ui:editor.section.surface}}, {{ui:editor.group.arrange}}, {{ui:editor.group.print}} og {{ui:editor.group.file}}; {{ui:editor.group.help}} sidder over båndet i titelrækken, og huset ved siden af fanerne fører tilbage til startsiden. Når vinduet er for smalt til alle grupper, folder de mindst brugte sammen i én knap under deres navn, med en lille pil i gruppens farve hængende under den: pega på den eller trykke på den, så åbnes gruppens værktøjer under knappen. Foldet {{ui:editor.group.history}} er undtagelsen: dens knap er {{ui:editor.tool.undo}} selv, og kun pilen under den åbner {{ui:editor.tool.redo}} og resten. Knappen for {{ui:editor.group.shapes}} har den samme pil: hvil musen på den, så åbner formbiblioteket, og det lukker igen kort efter, at musen har forladt det, medmindre du klikker på knappen, arbejder i biblioteket eller fastgør det. Nålen øverst til højre, til venstre for forstørrelsesglasset, holder i stedet alle grupper åbne. Hold musen over et ikon for at se dets navn, også når ikonet er nedtonet; {{ui:interactiveHelp.title}} (spørgsmålstegnet under {{ui:editor.group.help}}, eller [[Shift]]+[[F1]]) forklarer dem alle med ét klik og fører videre til deres afsnit i denne vejledning. Hvor du ser et lille spørgsmålstegn, for eksempel i en forms indstillinger, i formbiblioteket eller i værktøjsvinduerne, fører det direkte til det tilsvarende kapitel i denne vejledning. Et gråt ikon siger også, hvad det venter på, for eksempel {{ui:editor.needs.oneBody}} eller {{ui:editor.needs.locked}}. Kan du ikke finde et værktøj? Tryk [[Ctrl]]+[[K]] og skriv dets navn; et tomt design minder dig om det nederst i visningen.
+- **Øverst** er båndet. Det er sorteret efter opgave: {{ui:editor.group.clipboard}}, {{ui:editor.group.history}}, {{ui:editor.group.shapes}}, {{ui:editor.group.visibility}}, {{ui:editor.group.combine}}, {{ui:editor.section.mirrorPattern}}, {{ui:editor.section.splitShape}}, {{ui:editor.section.edgesWalls}}, {{ui:editor.section.surface}}, {{ui:editor.group.arrange}}, {{ui:editor.group.print}} og {{ui:editor.group.file}}; {{ui:editor.group.help}} sidder over båndet i titelrækken, og huset ved siden af fanerne fører tilbage til startsiden, med plusknappen ({{ui:dashboard.createDesign}}) ved siden af til straks at starte et nyt design. Når vinduet er for smalt til alle grupper, folder de mindst brugte sammen i én knap under deres navn, med en lille pil i gruppens farve hængende under den: pega på den eller trykke på den, så åbnes gruppens værktøjer under knappen. Foldet {{ui:editor.group.history}} er undtagelsen: dens knap er {{ui:editor.tool.undo}} selv, og kun pilen under den åbner {{ui:editor.tool.redo}} og resten. Knappen for {{ui:editor.group.shapes}} har den samme pil: hvil musen på den, så åbner formbiblioteket, og det lukker igen kort efter, at musen har forladt det, medmindre du klikker på knappen, arbejder i biblioteket eller fastgør det. Nålen øverst til højre, til venstre for forstørrelsesglasset, holder i stedet alle grupper åbne. Hold musen over et ikon for at se dets navn, også når ikonet er nedtonet; {{ui:interactiveHelp.title}} (spørgsmålstegnet under {{ui:editor.group.help}}, eller [[Shift]]+[[F1]]) forklarer dem alle med ét klik og fører videre til deres afsnit i denne vejledning. Hvor du ser et lille spørgsmålstegn, for eksempel i en forms indstillinger, i formbiblioteket eller i værktøjsvinduerne, fører det direkte til det tilsvarende kapitel i denne vejledning. Et gråt ikon siger også, hvad det venter på, for eksempel {{ui:editor.needs.oneBody}} eller {{ui:editor.needs.locked}}. Kan du ikke finde et værktøj? Tryk [[Ctrl]]+[[K]] og skriv dets navn; et tomt design minder dig om det nederst i visningen.
 - **I midten** ligger arbejdsplanet. Det er her du placerer former, trækker dem i form og ser resultatet.
 - **Til højre** vises **egenskaberne** for den valgte form: farve, dimensioner, position og hvad ellers der udgør formen. At taste tal er mere nøjagtigt end at trække.
 - **Til venstre** er visningsbjælken med visningskuben over den. De flytter dig rundt i scenen, mere i [Visning og arbejdsplan](chapter:view-and-workplane).
@@ -43,7 +43,7 @@ Hold musen over en knap for at se dens navn. Er du i tvivl om, hvad en knap gør
 
 ### Opdel gruppe
 
-{{ui:editor.tool.ungroup}} ([[Ctrl]]+[[Shift]]+[[G]]) skiller den valgte gruppe igen ad i de former, den blev lavet af.
+{{ui:editor.tool.ungroup}} ([[Ctrl]]+[[Shift]]+[[G]]) skiller den valgte gruppe igen ad i de former, den blev lavet af. Det skiller også et legeme fra en skitse med flere adskilte omrids ad i ét legeme pr. omrids, hver med sin egen skitse.
 
 ### Arbejdsområdeindstillinger
 
@@ -54,6 +54,8 @@ Hold musen over en knap for at se dens navn. Er du i tvivl om, hvad en knap gør
 {{ui:common.theme}} helt øverst bestemmer, hvordan layerling ser ud: som dit system, lyst, sølv, mørkt eller grafit.
 
 ### Omdøb design
+
+= {{ui:dashboard.nameAndDescription}} åbner ét vindue til både navn og beskrivelse af designet.
 
 {{ui:editor.renameProject}}: blyanten ved siden af navnet helt øverst. Skriv det nye navn og tryk [[Enter]]. Knappen ved siden af, {{ui:dashboard.nameAndDescription}}, åbner ét vindue til begge dele, navnet og beskrivelsen.
 
@@ -87,12 +89,15 @@ Kontakten **mm | in** ved siden af {{ui:inspector.snapGrid}} ændrer enheden, pl
 
 ### Sidefoden
 
-Nederst i vinduet: {{ui:dashboard.sponsor}} fører til siden, hvor du kan støtte projektet; {{ui:dashboard.userGuide}} åbner denne vejledning; {{ui:dashboard.faq}} åbner dens side med hyppige spørgsmål; {{ui:dashboard.forum}} fører til stedet for spørgsmål, idéer og fejlrapporter (diskussionerne på GitHub, på tysk forummet hos drucktipps3d); **Facebook** fører til brugergruppen dér; {{ui:editor.bugReport}} laver en ZIP til en fejlrapport; **GitHub** fører til projektet på GitHub, og versionsnummeret åbner udgivelsesnoterne. Linkene til impressum og privatlivspolitik hører til den, der driver den kopi af layerling, du bruger. På startsiden åbner {{ui:dashboard.shortcutsLink}} listen over tastaturgenveje, og kolofon og privatlivspolitik står i den lille linje nedenunder ved siden af varemærkebemærkningen.
+Nederst i vinduet: {{ui:dashboard.sponsor}} fører til siden, hvor du kan støtte projektet; {{ui:dashboard.userGuide}} åbner denne vejledning; {{ui:dashboard.faq}} åbner dens side med hyppige spørgsmål; {{ui:dashboard.forum}} fører til stedet for spørgsmål, idéer og fejlrapporter (diskussionerne på GitHub, på tysk forummet hos drucktipps3d); **Facebook** fører til brugergruppen dér; {{ui:editor.bugReport}} laver en ZIP til en fejlrapport; **GitHub** fører til projektet på GitHub, og versionsnummeret åbner udgivelsesnoterne. Linkene til impressum og privatlivspolitik hører til den, der driver den kopi af layerling, du bruger. På startsiden åbner {{ui:dashboard.shortcutsLink}} listen over tastaturgenveje, og kolofon og privatlivspolitik står i den lille linje nedenunder ved siden af varemærkebemærkningen. **Logos** står på startsiden ved siden af **Facebook** og fører til logoer, profilbannere og badges, der kan hentes.
 
 ### Fokustilstand
 
-På en lille skærm giver {{ui:focusMode.enter}} titellinjen og sidefoden til arbejdet: knappen med de to pile, der peger udad, øverst til højre, [[Ctrl]]+[[Shift]]+[[F]] eller kommandosøgningen slår den til. Båndet rykker op, og visningen når ned til vinduets kant. En lille bjælke under båndet beholder huset til startsiden, fanerne {{ui:editor.modeGeometry}} og {{ui:editor.modeSketch}}, forstørrelsesglasset, indstillingerne og knappen med de to pile, der peger indad, som afslutter fokustilstanden; træk bjælken i dens greb et andet sted hen, et dobbeltklik på grebet sætter den tilbage. layerling husker valget i denne browser, og mens browseren fylder hele skærmen (F11), skifter den selv til fokustilstand.
+= Giver mere plads til arbejdet ved at skjule titellinjen og sidefoden; klik på tilbageknappen i den kompakte fokuslinje eller tryk [[Ctrl]]+[[Shift]]+[[F]] for at vende tilbage.
+
+På en lille skærm giver {{ui:focusMode.enter}} titellinjen og sidefoden til arbejdet: knappen med de to pile, der peger udad, øverst til højre, [[Ctrl]]+[[Shift]]+[[F]] eller kommandosøgningen slår den til. Båndet rykker op, og visningen når ned til vinduets kant. En lille bjælke under båndet beholder huset til startsiden, plusknappen til {{ui:dashboard.createDesign}}, fanerne {{ui:editor.modeGeometry}} og {{ui:editor.modeSketch}}, forstørrelsesglasset, indstillingerne og knappen med de to pile, der peger indad, som afslutter fokustilstanden; træk bjælken i dens greb et andet sted hen, et dobbeltklik på grebet sætter den tilbage. layerling husker valget i denne browser, og mens browseren fylder hele skærmen (F11), skifter den selv til fokustilstand.
 Bjælken viser også designets navn; klik på det for at omdøbe designet uden at forlade fokustilstand.
+Lad musemarkøren hvile ved vinduets nederste kant for at skyde sidefoden ind over visningen; den forsvinder igen kort efter, du flytter den væk.
 
 ### Eksempel og præsentation
 
@@ -117,6 +122,8 @@ Som eksempel bygger vi en kasse med et hul.
 Sådan laves borehuller, slidser og lommer. Kapitlet [Solider og huller](chapter:solids-and-holes) forklarer det i detaljer.
 
 ## Nyt siden dit seneste besøg
+
+= Åbner listen over nyheder i hver version med den nyeste øverst.
 
 Når du åbner layerling igen efter en opdatering, viser et kort på startsiden hvad der er tilføjet siden du var her sidst: hver version siden da, den nyeste først. Efter et langt fravær scroller du ned i kortet. Nedenunder tilføjer {{ui:whatsNew.earlier}} også versionerne fra før dit seneste besøg. Luk det med {{ui:whatsNew.dismiss}} og det forbliver væk indtil næste opdatering. {{ui:whatsNew.footerLink}} i sidefoden på startsiden viser de seneste tilføjelser igen til enhver tid. I editoren åbner knappen {{ui:whatsNew.footerLink}} ved siden af {{ui:editor.guide}} øverst til højre den samme liste, og det gør kommandosøgningen også; den bliver åben ved siden af dit design, mens du prøver det nye. Browseren husker den seneste version du så, og intet om dig forlader den.
 

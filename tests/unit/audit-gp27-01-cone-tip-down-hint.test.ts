@@ -98,9 +98,9 @@ describe("Audit gp27-01: tip-down cone Top Radius hint", () => {
     expect(hint!.textContent).toBe(t("prop.coneTopRadiusHint"));
   });
 
-  it("shows no Top Radius hint for upright cones where topRadius <= baseRadius", () => {
+  it("shows only the general Top Radius explanation for upright cones where topRadius <= baseRadius", () => {
     const container1 = mountConeInspector({ baseRadius: 10, topRadius: 0, width: 20, depth: 20, size: 20 });
-    expect(topRadiusHintElement(container1)).toBeNull();
+    expect(topRadiusHintElement(container1)?.textContent).toBe(t("prop.topRadiusHint"));
 
     act(() => root?.unmount());
     host?.remove();
@@ -108,7 +108,7 @@ describe("Audit gp27-01: tip-down cone Top Radius hint", () => {
     host = null;
 
     const container2 = mountConeInspector({ baseRadius: 10, topRadius: 5, width: 20, depth: 20, size: 20 });
-    expect(topRadiusHintElement(container2)).toBeNull();
+    expect(topRadiusHintElement(container2)?.textContent).toBe(t("prop.topRadiusHint"));
   });
 
   it("provides a translated prop.coneTopRadiusTipDownHint in all 27 languages", () => {

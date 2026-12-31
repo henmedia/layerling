@@ -3,7 +3,6 @@
 import { useCallback, useId, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import { ArrowDownLeft, ArrowDownRight, ArrowUpLeft, ArrowUpRight, Check, Type } from "lucide-react";
 import { HexColorInput, HexColorPicker } from "react-colorful";
-import { GuideHelpLink } from "@/components/GuideHelpLink";
 import { PresentationWindow } from "@/components/workplane/PresentationWindow";
 import { t } from "@/lib/i18n";
 import {
@@ -64,6 +63,21 @@ export function PresentationTextTool({ projectId, open, onOpenChange }: { projec
       hint={t("viewMode.textHint")}
       icon={<Type size={16} strokeWidth={2.2} aria-hidden="true" />}
       className="view-mode-text-menu"
+      footer={(
+        <label>
+          <span>HEX</span>
+          <HexColorInput
+            key={part}
+            color={presentationTextColor(typed) === color ? typed : color}
+            onChange={(next) => {
+              setTyped(next);
+              setColor(next);
+            }}
+            prefixed
+            aria-label={t("aria.colorHex", { name: partLabel })}
+          />
+        </label>
+      )}
     >
       <label className="view-mode-text-show" htmlFor={showId}>
         <input id={showId} type="checkbox" role="switch" checked={shown.on} onChange={(event) => change({ on: event.currentTarget.checked })} />
@@ -110,22 +124,6 @@ export function PresentationTextTool({ projectId, open, onOpenChange }: { projec
         ))}
       </div>
       <HexColorPicker key={part} className="workspace-hex-color-picker" color={color || DEFAULT_PRESENTATION_TEXT[part]} onChange={setColor} />
-      <div className="workspace-color-popover-footer view-mode-background-footer">
-        <label>
-          <span>HEX</span>
-          <HexColorInput
-            key={part}
-            color={presentationTextColor(typed) === color ? typed : color}
-            onChange={(next) => {
-              setTyped(next);
-              setColor(next);
-            }}
-            prefixed
-            aria-label={t("aria.colorHex", { name: partLabel })}
-          />
-        </label>
-        <GuideHelpLink section="viewMode" iconSize={16} />
-      </div>
     </PresentationWindow>
   );
 }

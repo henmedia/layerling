@@ -296,11 +296,11 @@ describe("the SBC board as a group", () => {
         size: 40, width: 2, depth: 40, height: 1, rotation: 0,
       } as unknown as WorkplaneShape;
       const result = await buildGroupedShapeFromSelection([wall, { ...board, hole: true }], LIMIT);
-      // Nothing to cut: the grouping is refused, as for any hole that misses its body.
+      // Nothing to cut: the group forms with the body untouched, as for any hole that misses its body.
       return result.group ? meshVolume(result.group.importedMesh!.positions) : null;
     };
     // Without the reach the slot ends at the board's edge and misses the wall.
-    expect(await cut(0)).toBeNull();
+    expect(await cut(0)).toBeCloseTo(2 * 40 * 1, 6);
     // The slot is 11.95 mm wide (22.11 to 34.06 in the model) and stands under the board from the bottom.
     expect(await cut(3)).toBeCloseTo(2 * 40 * 1 - 2 * 11.95 * 1, 1);
   });
@@ -316,8 +316,8 @@ describe("the SBC board as a group", () => {
       const result = await buildGroupedShapeFromSelection([lid, { ...board, hole: true }], LIMIT);
       return result.group ? meshVolume(result.group.importedMesh!.positions) : null;
     };
-    // Without it nothing reaches the lid.
-    expect(await cut(false)).toBeNull();
+    // Without it nothing reaches the lid, which stays whole.
+    expect(await cut(false)).toBeCloseTo(100 * 70 * 2, 6);
     // The header is 50.8 x 5 mm and now reaches 20 mm over its top (9.88 + 1.42 + 20 = 31.3 from the bottom).
     expect(await cut(true)).toBeCloseTo(100 * 70 * 2 - 50.8 * 5 * 2, 0);
   });

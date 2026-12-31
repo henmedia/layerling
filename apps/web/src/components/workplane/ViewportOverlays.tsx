@@ -1,6 +1,6 @@
 
 import { Axis3d, Crosshair, Eye, EyeOff, Maximize2, MousePointer2, Plus, Rows3, X } from "lucide-react";
-import { useLayoutEffect, useRef, useState, type CSSProperties, type Dispatch, type MutableRefObject, type PointerEvent as ReactPointerEvent, type ReactNode, type RefObject, type SetStateAction } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type Dispatch, type MutableRefObject, type PointerEvent as ReactPointerEvent, type ReactNode, type RefObject, type SetStateAction } from "react";
 import type { CameraTurn } from "@/lib/viewCubeTransition";
 import * as THREE from "three";
 import { distanceBetweenElements, type TapeElement } from "@/lib/tapeElements";
@@ -10,13 +10,14 @@ import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { LineMaterial } from "three/examples/jsm/lines/LineMaterial.js";
 import { LineSegments2 } from "three/examples/jsm/lines/LineSegments2.js";
 import { LineSegmentsGeometry } from "three/examples/jsm/lines/LineSegmentsGeometry.js";
+import { type PlateWorkspace } from "@/lib/buildPlates";
 import { type AppThemePalette, type ResolvedAppTheme } from "@/lib/appTheme";
 import { shownNumber, t, type MessageKey } from "@/lib/i18n";
 import { currentLengthUnitLabel, currentZeroThresholdMm, displayToMillimeters, formatLengthMm, formatMeasurementNumber, lengthDisplayUnit, millimetersToDisplay, parseLengthInput } from "@/lib/measurementUnits";
 import { cornerRulerArmCursor, CORNER_RULER_DEFAULT_ARM_ELEVATION, computeCornerRulerRelativeCoordinates, cornerRulerArmsShown, cornerRulerAxisModes, cornerRulerElevationFieldBesideBody, cornerRulerDimensionMatchesFromCorner, cornerRulerFlatRotation, cornerRulerTicks, pointAlongRuler, rulerDimensionMatch, rulerLiesFlat, spreadCornerRulerFields, thinCornerRulerLabels, worldAxisNameOfDirection, type CornerRulerAxis, type CornerRulerAxisModes, type CornerRulerFrame, type CornerRulerMode, type RulerDimensionField, type RulerDimensionMatch, type RulerPose } from "@/lib/rulerDimensions";
 import { type PlacementPoint, type PlacementWorkplane } from "@/lib/placementWorkplane";
 import { capturePointer, dragHeldByAnotherPointer } from "@/lib/pointerCapture";
-import { keepTypingOnPress } from "@/lib/blurActiveTextField";
+import { FLUSH_INPUT_DRAFTS_EVENT, keepTypingOnPress } from "@/lib/blurActiveTextField";
 import { markEscapeHandled } from "@/lib/escapeHandled";
 import { GuideHelpLink } from "@/components/GuideHelpLink";
 import { displayY, insideZ } from "@/lib/displayAxes";
@@ -89,6 +90,10 @@ export type ShapeRenderRecord = {
 export type ThreeState = {
   /** How far the orbit pivot may travel (the plate), as the camera clamp last saw it; the wheel zoom stays within it. */
   pivotLimits?: { halfWidth: number; halfDepth: number; minY: number; maxY: number };
+  /** Build-plate layout last synced to the viewport, read by ViewScrollbars to pack plate corners on demand. */
+  plateWorkspace?: PlateWorkspace;
+  /** Bumped by rebuildShapes whenever shown bodies change, so ViewScrollbars rebuilds its cached corners only then. */
+  scrollContentRevision?: number;
   /** Real 3D diagonal of all build plates, shown bodies and focus reach, in mm; drives camera reach and depth range. */
   sceneSpan?: number;
   /** Where "Center view" last went: a part beyond the plate edge may be centred, so the pivot may reach as far as that part. */
@@ -107,6 +112,8 @@ export type ThreeState = {
   workplanePreviewLayer: THREE.Group;
   /** The face "Lay flat" would turn down, drawn while the pointer is over it. */
   layFlatHoverLayer?: THREE.Group;
+  /** The area a click with the paint tool's fill would paint, drawn while the pointer is over it (paintFillPreview.ts). */
+  paintFillLayer?: THREE.Group;
   /** The bent-tube segment the settings are about, drawn over the tube. */
   bentTubeSegmentLayer?: THREE.Group;
   /** Delete face: the faces picked and the one under the pointer. */
@@ -358,6 +365,8 @@ export type DragItem = {
   helper: THREE.Box3Helper | null;
   helperBox: THREE.Box3 | null;
   hadPreviewSimplified: boolean;
+  /** Only shown going along with a body that is dragged (a carriage on its rail); the drop itself does not move it. */
+  follows?: true;
 };
 
 export function quaternionForShape(shape: WorkplaneShape) {
@@ -1408,11 +1417,33 @@ export function PointCoordinateField({ label, value, workspace, onCommit }: {
   onCommit: (millimeters: number) => void;
 }) {
   const shown = formatMeasurementNumber(millimetersToDisplay(value, workspace), workspace.accuracy);
-  const [draft, setDraft] = useState<string | null>(null);
+  const [draft, setDraftState] = useState<string | null>(null);
+  const draftRef = useRef<string | null>(null);
+  const setDraft = (next: string | null) => {
+    draftRef.current = next;
+    setDraftState(next);
+  };
   // Escape leaves the field: its blur runs at once, with the text typed still in this render's draft, and must not hand
   // it on (it set the value Escape was meant to cancel; Antigravity, round 21).
   const cancelledRef = useRef(false);
   const editedRef = useRef(false);
+  const unitKey = `${workspace.units}|${workspace.scale}`;
+  const prevUnitRef = useRef({ key: unitKey, workspace });
+  useEffect(() => {
+    const prevUnit = prevUnitRef.current;
+    const unitChanged = prevUnit.key !== unitKey;
+    prevUnitRef.current = { key: unitKey, workspace };
+    if (!unitChanged || draftRef.current === null) return;
+    if (!editedRef.current) {
+      setDraft(shown);
+    } else {
+      const parsed = parseLengthInput(draftRef.current, prevUnit.workspace);
+      if (Number.isFinite(parsed)) {
+        const mm = displayToMillimeters(parsed, prevUnit.workspace);
+        setDraft(formatMeasurementNumber(millimetersToDisplay(mm, workspace), workspace.accuracy));
+      }
+    }
+  }, [shown, unitKey, workspace]);
   const fieldRef = useRef<HTMLInputElement | null>(null);
   useScrollBackWhenGone(fieldRef);
   const commit = () => {
@@ -1427,10 +1458,23 @@ export function PointCoordinateField({ label, value, workspace, onCommit }: {
       return;
     }
     editedRef.current = false;
-    const parsed = parseLengthInput(draft ?? shown, workspace);
+    const parsed = parseLengthInput(draftRef.current ?? shown, workspace);
     if (Number.isFinite(parsed)) onCommit(displayToMillimeters(parsed, workspace));
     setDraft(null);
   };
+  const flushCoordRef = useRef(() => {});
+  flushCoordRef.current = () => {
+    if (cancelledRef.current || !editedRef.current || draftRef.current === null) return;
+    const parsed = parseLengthInput(draftRef.current, workspace);
+    if (!Number.isFinite(parsed)) return;
+    editedRef.current = false;
+    onCommit(displayToMillimeters(parsed, workspace));
+  };
+  useEffect(() => {
+    const onFlush = () => flushCoordRef.current();
+    window.addEventListener(FLUSH_INPUT_DRAFTS_EVENT, onFlush);
+    return () => window.removeEventListener(FLUSH_INPUT_DRAFTS_EVENT, onFlush);
+  }, []);
   return (
     <label className="point-field">
       <span>{label}</span>

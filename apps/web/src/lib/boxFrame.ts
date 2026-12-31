@@ -15,6 +15,9 @@ import type { WorkplaneShape } from "@/types/layerling";
  * back right, front right, front left, as roundedBoxGeometry's CORNER_SIGNS) and its rounded top and bottom the outer
  * edges round the top and the bottom (`ends`, [top, bottom]); every opening stays at least that far from the sides,
  * the top and the bottom, so a rounding never reaches into an opening.
+ * With an even wall (boxFrameEven, Discussion #3240) and the opening up at 0, only the cut from above is left, a tube:
+ * its wall may be thinner than the corners' rounding, and the opening's corners follow the outside at the wall's
+ * distance (the outside rounding less the wall), so the wall is as thick at the corners as along the sides.
  */
 export type BoxFrame = {
   x: number;
@@ -33,11 +36,44 @@ export function boxFrameHeightFollowerPatch(shape: WorkplaneShape, height: numbe
   return { boxFrameZ: (shape.boxFrameZ * height) / shape.height };
 }
 
+/**
+ * The openings of a tube with an even wall (Discussion #3240) after its footprint is stretched by `scaleX` and
+ * `scaleZ`, or null for any other frame, whose openings stretch with the sides. Both walls grow by one factor, or one
+ * side pulled longer would leave them uneven: by the whole of a stretch that keeps the proportions, by none of a pull
+ * on one side alone, and in between by what the two have in common. A side too narrow for its two walls keeps the
+ * smallest opening and walls as thick as that leaves; the panel's sliders stop before (boxFrameEvenLeastSize).
+ */
+export function boxFrameEvenFootprintPatch(shape: WorkplaneShape, scaleX: number, scaleZ: number): Partial<WorkplaneShape> | null {
+  if (!shape.boxFrameEven) return null;
+  const frame = shapeBoxFrame(shape);
+  if (!frame?.radii || !boxFrameHasEvenWall(shape)) return null;
+  const common = Math.min(Math.max(1, Math.min(scaleX, scaleZ)), Math.max(scaleX, scaleZ));
+  const opening = (size: number, open: number, scale: number) => Math.max(MIN_EVEN_OPENING, size * scale - (size - open) * common);
+  return {
+    ...(shape.boxFrameX ? { boxFrameX: opening(shapeWidth(shape), frame.x, scaleX) } : {}),
+    ...(shape.boxFrameY ? { boxFrameY: opening(shapeDepth(shape), frame.y, scaleZ) } : {}),
+  };
+}
+
+/**
+ * The narrowest a side of a tube with an even wall gets with the panel's slider: its two walls and the smallest opening
+ * between them, so a slider run down and up again does not lose the wall. 0 for any other frame,
+ * and for an opening never set, whose bars are kept anyway.
+ */
+export function boxFrameEvenLeastSize(shape: WorkplaneShape, side: "width" | "depth") {
+  if (!shape.boxFrameEven || !(side === "width" ? shape.boxFrameX : shape.boxFrameY)) return 0;
+  const frame = shapeBoxFrame(shape);
+  if (!frame?.radii || !boxFrameHasEvenWall(shape)) return 0;
+  return (side === "width" ? shapeWidth(shape) - frame.x : shapeDepth(shape) - frame.y) + MIN_EVEN_OPENING;
+}
+
 /** The bars a box gets when it is first made a frame. */
 export const DEFAULT_BOX_FRAME_BAR = 2;
 /** The thinnest bar the frame leaves; an opening starts at 0 (no cut that way). */
 const MIN_BOX_FRAME_BAR = 0.1;
 const MIN_BOX_FRAME_OPENING = 0;
+/** The smallest opening resizing a tube with an even wall leaves: 0 would make it solid. */
+const MIN_EVEN_OPENING = 0.1;
 
 /** The rounding of a Rounded box's four upright corners, or undefined where there is none. */
 export function shapeBoxFrameRadii(shape: WorkplaneShape): [number, number, number, number] | undefined {
@@ -99,15 +135,51 @@ export function normalizeBoxFrameOpening(value: number | undefined, size: number
   return Math.min(maxBoxFrameOpening(size, radius), Math.max(MIN_BOX_FRAME_OPENING, opening));
 }
 
-/** The rounding an opening keeps clear of: across (x and y) the corners, top and bottom; up (z) the top and bottom. */
+/**
+ * Whether the frame is a tube with an even wall (Discussion #3240): boxFrameEven is on and the opening up is 0, so
+ * only the cut from above is left. A cut from the front or the side would leave next to nothing of a corner bar
+ * thinner than its rounding, so with one the openings keep clear of the corners as before. So they do while there is
+ * no opening from above at all (x or y at 0).
+ */
+export function boxFrameHasEvenWall(shape: WorkplaneShape) {
+  if (!shape.boxFrameEven) return false;
+  const ends = boxFrameEndRadius(shape);
+  return normalizeBoxFrameOpening(shape.boxFrameZ, shape.height, ends) === 0
+    && normalizeBoxFrameOpening(shape.boxFrameX, shapeWidth(shape), ends) > 0
+    && normalizeBoxFrameOpening(shape.boxFrameY, shapeDepth(shape), ends) > 0;
+}
+
+/**
+ * The rounding an opening set in the panel keeps clear of: across (x and y) the corners, top and bottom, with an even
+ * wall only the top and bottom; up (z) the top and bottom. An opening still at 0 has the limit it gets once it is
+ * there, or it could not be brought back.
+ */
 export function boxFrameOpeningRadius(shape: WorkplaneShape, id: "boxFrameX" | "boxFrameY" | "boxFrameZ") {
-  return id === "boxFrameZ" ? boxFrameEndRadius(shape) : boxFrameRadius(shape);
+  const even = Boolean(shape.boxFrameEven) && normalizeBoxFrameOpening(shape.boxFrameZ, shape.height, boxFrameEndRadius(shape)) === 0;
+  return id === "boxFrameZ" || even ? boxFrameEndRadius(shape) : boxFrameRadius(shape);
+}
+
+/** Whether the even wall does something on this frame, switched on or not: rounded corners and no opening up. */
+export function boxFrameTakesEvenWall(shape: WorkplaneShape) {
+  return Boolean(shape.boxFrame) && shapeTakesBoxFrame(shape) && Boolean(shapeBoxFrameRadii(shape))
+    && normalizeBoxFrameOpening(shape.boxFrameZ, shape.height, boxFrameEndRadius(shape)) === 0;
+}
+
+/**
+ * The roundings the opening's corners take with an even wall, in the order of `radii`: each outside rounding less the
+ * wall, 0 where the wall is thicker; with two walls of different thickness less the thinner one, so no corner gets
+ * thinner than that. Undefined without an even wall, a rounded corner or an opening from above.
+ */
+export function boxFrameEvenInnerRadii(shape: WorkplaneShape, frame: Pick<BoxFrame, "x" | "y" | "radii">): [number, number, number, number] | undefined {
+  if (!frame.radii || !(frame.x > 0 && frame.y > 0) || !boxFrameHasEvenWall(shape)) return undefined;
+  const wall = Math.min(shapeWidth(shape) - frame.x, shapeDepth(shape) - frame.y) / 2;
+  return frame.radii.map((outside) => Math.max(0, outside - wall)) as [number, number, number, number];
 }
 
 /** The opening the box is built with, or null while it is a solid box. */
 export function shapeBoxFrame(shape: WorkplaneShape): BoxFrame | null {
   if (!shape.boxFrame || !shapeTakesBoxFrame(shape)) return null;
-  const radius = boxFrameRadius(shape);
+  const radius = boxFrameHasEvenWall(shape) ? boxFrameEndRadius(shape) : boxFrameRadius(shape);
   const radii = shapeBoxFrameRadii(shape);
   const frame: BoxFrame = {
     x: normalizeBoxFrameOpening(shape.boxFrameX, shapeWidth(shape), radius),
@@ -123,14 +195,16 @@ export function shapeBoxFrame(shape: WorkplaneShape): BoxFrame | null {
 
 /**
  * The rounding of the four upright corners of the opening from above, in the order of `radii`: like the outside
- * corners unless boxFrameInnerOwn gives them one of their own, each at most half the opening's narrower side.
+ * corners unless boxFrameInnerOwn gives them one of their own, each at most half the opening's narrower side. With an
+ * even wall they follow the outside at the wall's distance, and one of their own is never less than that.
  * Undefined where none is rounded, or there is no opening from above (x or y at 0).
  */
 export function boxFrameInnerRadii(shape: WorkplaneShape, frame: Pick<BoxFrame, "x" | "y" | "radii">): [number, number, number, number] | undefined {
   if (!(frame.x > 0 && frame.y > 0)) return undefined;
   const largest = maxBoxFrameInnerRadius(frame);
   const own = shape.boxFrameInnerOwn ? boxFrameOwnOpeningRadius(shape, "top") : undefined;
-  const radii = (frame.radii ?? [0, 0, 0, 0]).map((outside) => Math.min(largest, own ?? outside)) as [number, number, number, number];
+  const even = boxFrameEvenInnerRadii(shape, frame);
+  const radii = (frame.radii ?? [0, 0, 0, 0]).map((outside, index) => Math.min(largest, even ? Math.max(even[index], own ?? 0) : own ?? outside)) as [number, number, number, number];
   return radii.some((radius) => radius > 1e-4) ? radii : undefined;
 }
 
@@ -187,8 +261,75 @@ export function boxFrameArcSteps(radius: number, frame: Pick<BoxFrame, "ends">, 
   return frame.ends ? (quality === 1 ? 1 : quality * 2) : quality;
 }
 
+/** The corners of an outline seen from above, back left, back right, front right, front left, with the angle each arc starts at. */
+const OUTLINE_CORNERS = [{ sx: -1, sz: -1, start: Math.PI }, { sx: 1, sz: -1, start: 1.5 * Math.PI }, { sx: 1, sz: 1, start: 0 }, { sx: -1, sz: 1, start: 0.5 * Math.PI }];
+
+/** Whether a corner of the frame is rounded further than its wall is thick, which the blocks cannot draw (an even wall). */
+function boxFrameIsThinTube(width: number, depth: number, frame: BoxFrame) {
+  if (frame.z > 0 || !(frame.x > 0 && frame.y > 0)) return false;
+  return Math.max(0, ...(frame.radii ?? [])) > Math.min(width - frame.x, depth - frame.y) / 2 + 1e-9;
+}
+
+/** The tube of a frame with only the cut from above, `boxFrameIsThinTube`: the outside and the opening's outline, a wall on each and a ring at the top and the bottom. */
+function createThinTubeGeometry(width: number, height: number, depth: number, frame: BoxFrame, arcSteps: (radius: number) => number) {
+  const outlineOf = (sizeX: number, sizeZ: number, radii: readonly number[]) => {
+    const points: Array<{ at: THREE.Vector2; normals: [THREE.Vector2, THREE.Vector2] }> = [];
+    OUTLINE_CORNERS.forEach(({ sx, sz, start }, index) => {
+      const radius = Math.max(0, Math.min(radii[index] ?? 0, Math.min(sizeX, sizeZ) / 2));
+      const px = (sx * sizeX) / 2;
+      const pz = (sz * sizeZ) / 2;
+      const direction = (angle: number) => new THREE.Vector2(Math.cos(angle), Math.sin(angle));
+      if (radius <= 1e-6) {
+        points.push({ at: new THREE.Vector2(px, pz), normals: [direction(start), direction(start + Math.PI / 2)] });
+        return;
+      }
+      const steps = arcSteps(radius);
+      for (let step = 0; step <= steps; step += 1) {
+        const normal = direction(start + (step / steps) * (Math.PI / 2));
+        points.push({ at: new THREE.Vector2(px - sx * radius + radius * normal.x, pz - sz * radius + radius * normal.y), normals: [normal, normal] });
+      }
+    });
+    // Two roundings that meet share a point: once is enough.
+    return points.filter((point, index) => point.at.distanceTo(points[(index + points.length - 1) % points.length].at) > 1e-7);
+  };
+  const outside = outlineOf(width, depth, frame.radii ?? [0, 0, 0, 0]);
+  const opening = outlineOf(frame.x, frame.y, frame.innerRadii ?? [0, 0, 0, 0]);
+  const positions: number[] = [];
+  const normals: number[] = [];
+  const add = (x: number, y: number, z: number, nx: number, ny: number, nz: number) => {
+    positions.push(x, y, z);
+    normals.push(nx, ny, nz);
+  };
+  const [low, high] = [-height / 2, height / 2];
+  // Both outlines run clockwise seen from above (x to z); the outside wall faces out, the opening's into it.
+  for (const [outline, out] of [[outside, true], [opening, false]] as const) {
+    outline.forEach((from, index) => {
+      const to = outline[(index + 1) % outline.length];
+      const sign = out ? 1 : -1;
+      const quad: Array<[THREE.Vector2, number, THREE.Vector2]> = out
+        ? [[from.at, low, from.normals[1]], [from.at, high, from.normals[1]], [to.at, high, to.normals[0]], [from.at, low, from.normals[1]], [to.at, high, to.normals[0]], [to.at, low, to.normals[0]]]
+        : [[from.at, low, from.normals[1]], [to.at, high, to.normals[0]], [from.at, high, from.normals[1]], [from.at, low, from.normals[1]], [to.at, low, to.normals[0]], [to.at, high, to.normals[0]]];
+      for (const [at, y, normal] of quad) add(at.x, y, at.y, sign * normal.x, 0, sign * normal.y);
+    });
+  }
+  const ring = [...outside, ...opening].map((point) => point.at);
+  for (const [a, b, c] of THREE.ShapeUtils.triangulateShape(outside.map((point) => point.at), [opening.map((point) => point.at)])) {
+    const [p, q, r] = [ring[a], ring[b], ring[c]];
+    // Turned so that the top faces up and the bottom down, whichever way the triangulation wound it.
+    const facesDown = (q.x - p.x) * (r.y - p.y) - (q.y - p.y) * (r.x - p.x) > 0;
+    const [second, third] = facesDown ? [r, q] : [q, r];
+    for (const point of [p, second, third]) add(point.x, high, point.y, 0, 1, 0);
+    for (const point of [p, third, second]) add(point.x, low, point.y, 0, -1, 0);
+  }
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
+  geometry.setAttribute("normal", new THREE.Float32BufferAttribute(normals, 3));
+  return geometry;
+}
+
 export function createBoxFrameGeometry(width: number, height: number, depth: number, frame: BoxFrame, roundedBoxQuality?: number): THREE.BufferGeometry {
   const arcSteps = (radius: number) => boxFrameArcSteps(radius, frame, roundedBoxQuality);
+  if (boxFrameIsThinTube(width, depth, frame)) return createThinTubeGeometry(width, height, depth, frame, arcSteps);
   // The slabs along one direction: three with the opening's in the middle, or one whole slab where the opening is 0,
   // so no face is drawn inside the body where a cut of no width would be.
   type Slab = { from: number; to: number; middle: boolean };

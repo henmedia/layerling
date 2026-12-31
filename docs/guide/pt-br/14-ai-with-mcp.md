@@ -112,7 +112,7 @@ A IA trabalha com as mesmas funções que você, pelo mesmo caminho da sua opera
 | `layerling_magnet_pocket` | abre um alojamento para um ímã redondo (2 × 1 a 12 × 3 mm ou no seu próprio tamanho) com um poço de cola mais estreito abaixo dele em uma face plana ou na parede externa de um cilindro ou tubo, depois da mesma verificação, e o mesmo alojamento voltado para ele na peça que encontra a face ali; cada um fica como um buraco agrupado com a sua peça |
 | `layerling_sweep_sketch` | puxa uma seção transversal retangular ou redonda ao longo de um caminho de pontos como um único corpo exato; um caminho fechado forma um anel |
 | `layerling_push_face` | empurra uma face plana para fora ou abre um rebaixo nela, ou várias faces de um corpo de uma vez (`targetFaces`), com um recuo a partir da borda e um raio dos cantos; a nova parte é um sólido de esboço agrupado com o corpo, ou um corpo próprio solto com `separate` |
-| `layerling_paint` | pinta partes de um corpo em cores próprias para imprimir em várias cores (Pintar): preenche uma face até as arestas vivas, uma mancha redonda, um traço de pincel ao longo de um caminho, uma faixa horizontal em uma altura, um laço desenhado numa vista plana, ou preenche pequenos espaços soltos; apaga, limpa; fica salvo com o corpo e gravado em um 3MF como faces pintadas |
+| `layerling_paint` | pinta partes de um corpo em cores próprias para imprimir em várias cores (Pintar): preenche uma face até as arestas vivas, uma mancha redonda, um traço de pincel ao longo de um caminho, uma faixa horizontal em uma altura, um laço desenhado numa vista plana, ou preenche pequenos espaços soltos; apaga, limpa; fica salvo com o corpo e gravado em um 3MF como faces pintadas; substitui uma cor por outra em todo lugar |
 | `layerling_support_rib` | coloca uma nervura de suporte fina sob a face inferior de uma peça impressa inclinada sobre uma aresta, com pontes de uma camada de altura (Nervura de suporte) |
 | `layerling_stencil_bridges` | segura as partes de uma placa com texto vazado que cairiam, com pontes agrupadas com a placa, na largura e altura definidas (Pontes de estêncil) |
 | `layerling_mate_faces` | leva uma face de um objeto contra uma face de outro, face com face ou rente, coloca duas faces redondas no mesmo eixo, ou move um ponto (ou até três pares de pontos) até pontos de destino |
@@ -141,8 +141,8 @@ A IA trabalha com as mesmas funções que você, pelo mesmo caminho da sua opera
 | `layerling_change_edge_treatment` | dá outro tamanho a um chanfro ou arredondamento que o corpo já tem; os mais recentes são refeitos |
 | `layerling_add_moulding` | coloca uma cornija, um rodapé ou um quadro ao longo das arestas escolhidas, como um corpo próprio |
 | `layerling_hollow_object` | vaza um corpo com parede uniforme |
-| `layerling_cut_out` | recorta um ou mais sólidos de outro para que se encaixem: as peças ficam (`partId` ou `partIds`), e cópias aumentadas pela folga são subtraídas do outro corpo; com `keepBoth` (para uma peça) a peça funciona como forma de corte e o corpo é cortado em duas partes no lugar |
-| `layerling_punch` | punciona o contorno de um sólido, visto ao longo de x, y ou z, de lado a lado em outro ou até `depth` mm; o punção fica e não precisa tocar nele |
+| `layerling_cut_out` | recorta um ou mais sólidos de outro para que se encaixem: as peças ficam (`partId` ou `partIds`), e cópias aumentadas pela folga são subtraídas do outro corpo; com `keepBoth` (para uma peça) a peça funciona como forma de corte e o corpo é cortado em duas partes no lugar; `removeLoose` também remove peças soltas deixadas dentro de um cortador oco |
+| `layerling_punch` | punciona o contorno de um sólido, visto ao longo de x, y ou z, de lado a lado em outro ou até `depth` mm; o punção fica e não precisa tocar nele; em cortes passantes, `removeLoose` remove núcleos soltos deixados dentro de um contorno oco |
 | `layerling_break_bricks` | quebra uma parede de tijolos soltos onde outro sólido a cobre, até virar ruína |
 | `layerling_offset_object` | cria a folga de um encaixe: aumenta ou encolhe um sólido, ou adiciona a cópia aumentada como um buraco, ou move apenas os lados |
 | `layerling_list_faces` | lista as faces de um corpo exato |
@@ -157,6 +157,8 @@ A IA trabalha com as mesmas funções que você, pelo mesmo caminho da sua opera
 | `layerling_create_sbc_board` | coloca uma placa SBC em tamanho real, como {{ui:shape.sbcBoard}} na biblioteca de formas – 27 placas incluindo Raspberry Pi, Pico, Arduino, ESP32 e BIGTREETECH Pi, com os furos e conectores, a folga ao redor dos conectores da borda, a posição e como buraco para recortar uma carcaça |
 | `layerling_create_fan` | coloca um ventilador em tamanho real, como {{ui:shape.fan}} na biblioteca de formas – 16 sopradores radiais e ventiladores axiais (como o soprador 5015 ou o ventilador axial 30 × 10); a entrada, a saída e os furos de parafuso podem se estender para atravessar uma parede |
 | `layerling_create_stepper_motor` | coloca um motor de passo em tamanho real, como {{ui:shape.stepperMotor}} na biblioteca de formas – NEMA 17 com corpo de 20, 34, 40, 48 ou 60 mm; o ressalto de centragem, os furos de parafuso e o conector podem se estender para atravessar uma parede |
+| `layerling_create_linear_rail` | coloca um trilho linear em tamanho real, como {{ui:shape.linearRail}} na biblioteca de formas - MGN9 ou MGN12, com 50 a 1500 mm de comprimento; como buraco, recorta o alojamento e os furos dos parafusos |
+| `layerling_create_linear_carriage` | coloca o carro de um trilho desses - MGN9C, MGN9H, MGN12C ou MGN12H; com `rail`, ele fica nesse trilho e desliza por ele |
 | `layerling_create_folding_handle` | coloca uma alça de transporte dobrável, como {{ui:shape.foldingHandle}} na biblioteca de formas: impressa no lugar com suas orelhas e pinos, sobre uma face ou embutida em uma bandeja própria |
 | `layerling_create_french_cleat` | coloca um French cleat, como {{ui:shape.frenchCleat}} na biblioteca de formas: uma ripa para a parede, uma para o objeto ou as duas, com bisel e furos de parafuso escareados |
 | `layerling_create_energy_chain` | coloca uma esteira porta-cabos, como {{ui:shape.energyChain}} na biblioteca de formas: os elos em espiral impressos numa peça só, 10 × 15 ou 15 × 20, com terminais e portas se quiser |
@@ -168,6 +170,7 @@ A IA trabalha com as mesmas funções que você, pelo mesmo caminho da sua opera
 | `layerling_fit_piece` | recorta de duas peças o lugar onde uma entra na outra, como duas peças pequenas para imprimir antes (Criar peça de teste) |
 | `layerling_printer_play` | lê, define ou limpa a folga da impressora ({{ui:workspace.printerPlay}} nas configurações) e coloca o teste de encaixe que a mede |
 | `layerling_brick_fit_test` | {{ui:library.section.bricks}}: {{ui:workspace.fitTestMake}} |
+| `layerling_pipe_test_rings` | {{ui:shape.pipeFitting}}: {{ui:pipeFitting.testRings}} |
 | `layerling_check_print` | verifica antes de imprimir o que daria errado: paredes finas demais para o bico, peças flutuando, pouco contato com a mesa, saliências e malhas abertas (Verificar impressão) |
 | `layerling_check_layers` | corta a impressão em camadas e lista camada por camada o que daria errado: saliências, pontos sem apoio, pontes, paredes finas, pequenas ilhas, uma peça dentro da mesa (Análise de impressão) |
 | `layerling_split_bolt` | divide um parafuso ou barra roscada ao comprido pelo eixo e deita as duas metades sobre as faces cortadas para impressão, opcionalmente com pinos de centralização |
@@ -189,7 +192,7 @@ A IA trabalha com as mesmas funções que você, pelo mesmo caminho da sua opera
 | `layerling_simplify_mesh` | reduz a contagem de triângulos de uma malha importada, para uma porcentagem ou para um número de triângulos |
 | `layerling_make_exact` | transforma uma malha importada em um corpo CAD exato: planos, cilindros, cones, esferas e toros viram faces reais, para que as arestas se arredondem de forma limpa e o STEP as leve |
 | `layerling_save_custom_shape` | guarda corpos como uma forma personalizada, no servidor ou no navegador, para inseri-los em outros projetos |
-| `layerling_new_design_from_selection` | cria um novo projeto apenas com os corpos selecionados (ou `ids`), deixando o projeto aberto inalterado |
+| `layerling_new_design_from_selection` | cria um novo projeto apenas com os corpos selecionados (ou `ids`), mantendo a visualização atual; o parâmetro opcional `remove: true` remove os corpos copiados do projeto aberto em uma etapa de desfazer após salvar |
 | `layerling_list_custom_shapes` | lista as formas personalizadas no servidor e no navegador |
 | `layerling_insert_custom_shape` | insere uma forma personalizada no projeto aberto, em uma posição x/z se quiser |
 | `layerling_delete_custom_shape` | remove uma forma personalizada; os corpos já inseridos permanecem |

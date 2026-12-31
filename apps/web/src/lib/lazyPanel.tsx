@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type ComponentType } from "react";
+import { memo, useEffect, useState, type ComponentType } from "react";
 import { RefreshCw, X } from "lucide-react";
 import { t } from "@/lib/i18n";
 import { PROGRAM_FILE_MISSING_EVENT } from "@/lib/newVersionWatch";
@@ -46,7 +46,8 @@ export function reloadableComponent<P extends object>(
  * on as it is: a failed chunk thrown inside a render would take the whole editor down. The page is told as well, so
  * it can look whether layerling was updated meanwhile and offer to reload. Opened again later, the panel asks anew.
  *
- * Offline the chunks come from the service worker's store, which keeps all of `/_next/static/`.
+ * Offline the chunks come from the service worker's store, which keeps `/_next/static/`
+ * (of the languages only those in use).
  */
 export function lazyPanel<P extends object>(
   load: () => Promise<ComponentType<P>>,
@@ -126,5 +127,6 @@ export function lazyPanel<P extends object>(
       </div>
     );
   }
-  return Object.assign(LazyPanel, { preload: () => fetchOnce().catch(() => undefined) });
+  const MemoLazyPanel = memo(LazyPanel) as unknown as ComponentType<P>;
+  return Object.assign(MemoLazyPanel, { preload: () => fetchOnce().catch(() => undefined) });
 }

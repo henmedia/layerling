@@ -29,9 +29,9 @@ describe("mode switch tool cleanup (Audit gp12-05)", () => {
 
   it("closes active 3D tool sessions when switching the ribbon tab from 3D to Sketch", () => {
     const src = readEditor();
-    const start = src.indexOf("onToolbarModeChange={(mode) => {");
+    const start = src.indexOf("onToolbarModeChange: (mode: ToolbarMode) => {");
     expect(start).toBeGreaterThan(-1);
-    const block = src.slice(start, src.indexOf("outlinerOpen={", start));
+    const block = src.slice(start, src.indexOf("onToggleOutliner:", start));
     for (const call of [
       "closeSplit()",
       "setPaintTool(null)",

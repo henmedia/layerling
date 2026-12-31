@@ -1,6 +1,6 @@
 import { historyStateAt, projectShapesFingerprint, type EditorHistoryEntry } from "@/lib/editorHistory";
 import { t, tPlural } from "@/lib/i18n";
-import { lidGroupBody, lidGroupBodyResized, lidGroupBox, lidGroupStretched, lidsAllOnTop } from "@/lib/lidGroup";
+import { lidGroupBody, lidGroupBodyResized, lidGroupBox, lidGroupStretched, lidsAllOnTop, lidsOf } from "@/lib/lidGroup";
 import { shellDrawerMustFit } from "@/lib/shellGridLimits";
 import { shapeUnderSurfaceTexture } from "@/lib/surfaceTextureShape";
 import { localizedError } from "@/lib/userErrors";
@@ -116,7 +116,8 @@ export type DrawerRebuildEditor = {
 
 /** A body left as it is, by its own state and that of what was made for it: its lids and its insert, there or gone, locked or not. */
 function leftKey(shape: WorkplaneShape, shapes: readonly WorkplaneShape[]) {
-  const made = shapes.filter((one) => one.id !== shape.id && (one.lidFor?.body === shape.id || one.insertFor?.body === shape.id))
+  const lidIds = new Set(lidsOf(shapes, shape).map((lid) => lid.id));
+  const made = shapes.filter((one) => one.id !== shape.id && (lidIds.has(one.id) || one.insertFor?.body === shape.id))
     .map((one) => `${one.id} ${one.locked === true} ${one.shapeLocked === true} ${one.lidFor ? JSON.stringify(one.lidFor.options) : ""}`).sort();
   return [projectShapesFingerprint([shape]), ...made].join("\n");
 }
@@ -207,8 +208,9 @@ export async function rebuildResizedBox(editor: DrawerRebuildEditor, stale: Work
   }
   if (editor.closed()) return "waits";
   // A lid made for this body follows its new size, in the same step as the resize.
-  const before = editor.shapes().map((shape) => (shape.id === stale.id ? body : shape));
-  const follows = group || before.some((shape) => shape.lidFor?.body === body.id || shape.insertFor?.body === body.id) || shellRebuildEntry(body)?.feature.shellDividers?.insert === true;
+  const live = editor.shapes();
+  const before = live.map((shape) => (shape.id === stale.id ? body : shape));
+  const follows = group || lidsOf(live, stale).length > 0 || before.some((shape) => shape.insertFor?.body === body.id) || shellRebuildEntry(body)?.feature.shellDividers?.insert === true;
   let parts: PartsRemade | null;
   try {
     parts = follows ? await editor.remakeParts(before, body, group ? stale : undefined) : null;

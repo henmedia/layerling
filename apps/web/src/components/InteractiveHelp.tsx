@@ -7,8 +7,9 @@ import { guideHref } from "@/lib/guideLinks";
 import { comboFromKeyPress, commandForCombo, readCustomShortcuts, takenKeys, type KeyOwner } from "@/lib/customShortcuts";
 import { isNonTextControl, isTypingTarget, modalHoldsKeys } from "@/lib/editorKeyTargets";
 import { escapeWasHandled, markEscapeHandled } from "@/lib/escapeHandled";
-import { loadGuideIndex, lookupHelp, resolveHelpTarget, type HelpResult } from "@/lib/guideHelp";
+import { loadGuideIndex, lookupHelp, panelGuideHref, resolveHelpTarget, type HelpResult } from "@/lib/guideHelp";
 import { getLanguage, t } from "@/lib/i18n";
+import { inlineHelpCardFor } from "@/lib/settingHelpCard";
 import { useLanguage } from "@/lib/useLanguage";
 import { ToolCardPicture } from "@/components/ToolCardPicture";
 import { helpWithToolCard, loadToolCards, toolWithCard, type ToolCard } from "@/lib/toolCardIndex";
@@ -59,6 +60,7 @@ type Asked =
   | { state: "nothing" }
   | { state: "loading"; name: string }
   | { state: "done"; name: string; result: HelpResult; href: string | null; card?: ToolCard }
+  | { state: "inline"; name: string; card: ToolCard; href: string | null }
   | { state: "panel"; name: string; href: string }
   | { state: "noIndex"; name: string };
 
@@ -132,9 +134,14 @@ export function InteractiveHelp({ onExit }: { onExit: () => void }) {
       event.stopPropagation();
       event.stopImmediatePropagation();
       const hit = event.target instanceof Element ? elementAt(event.clientX, event.clientY, event.target) : null;
-      const target = hit ? resolveHelpTarget(hit) : null;
+      const inline = inlineHelpCardFor(hit);
       const request = requestRef.current + 1;
       requestRef.current = request;
+      if (inline) {
+        setAsked({ state: "inline", name: inline.title, card: inline.card, href: hit ? panelGuideHref(hit) : null });
+        return;
+      }
+      const target = hit ? resolveHelpTarget(hit) : null;
       if (!target) {
         setAsked({ state: "nothing" });
         return;
@@ -226,7 +233,7 @@ export function InteractiveHelp({ onExit }: { onExit: () => void }) {
   const quoted = (name: string) => (name ? t("interactiveHelp.named", { name }) : "");
   const result = asked.state === "done" ? asked.result : null;
   const best = result?.best ?? null;
-  const openHref = best?.entry.u ?? (asked.state === "done" || asked.state === "panel" ? asked.href : null);
+  const openHref = best?.entry.u ?? (asked.state === "done" || asked.state === "panel" || asked.state === "inline" ? asked.href : null);
   const searchHref = guideHref(language);
 
   return (
@@ -257,6 +264,13 @@ export function InteractiveHelp({ onExit }: { onExit: () => void }) {
       {asked.state === "noIndex" ? <p className="interactive-help-note">{t("interactiveHelp.noIndex")}</p> : null}
       {asked.state === "panel" ? <p className="interactive-help-note">{t(asked.name ? "interactiveHelp.sectionOnly" : "interactiveHelp.panelOnly")}</p> : null}
       {asked.state === "done" && !best ? <p className="interactive-help-note">{t("interactiveHelp.noMatch", { name: asked.name })}</p> : null}
+
+      {asked.state === "inline" ? (
+        <section className="interactive-help-answer">
+          <ToolCardPicture card={asked.card} key={asked.card.p} />
+          <p>{asked.card.t}</p>
+        </section>
+      ) : null}
 
       {best ? (
         <section className="interactive-help-answer">

@@ -268,6 +268,7 @@ function matchedWires(
   lowerMatrix: readonly number[],
   upper: OrderedCadSketchPath | undefined,
   upperMatrix: readonly number[],
+  own: OwnShape,
 ): [ShapeHandle, ShapeHandle] | null {
   const lowerDrawn = straightCorners(lower);
   const upperDrawn = straightCorners(upper);
@@ -305,18 +306,11 @@ function matchedWires(
   const lowerPoints = pointsOf(lowerCorners, lowerShares, lowerShares, 0);
   const upperPoints = pointsOf(upperCorners, upperShares, upperOwnShares, shift);
   const first = keptStart(lowerPoints, upperPoints);
-  const wireOf = (points: Corner[], y: number) => {
-    const edges = points.map((_, index) => {
-      const point = points[(first + index) % points.length];
-      const next = points[(first + index + 1) % points.length];
-      return cad.makeLineEdge({ x: point.x, y, z: point.z }, { x: next.x, y, z: next.z });
-    });
-    try {
-      return cad.makeWire(edges);
-    } finally {
-      edges.forEach((edge) => cad.release(edge));
-    }
-  };
+  const wireOf = (points: Corner[], y: number) => own(cad.makeWire(points.map((_, index) => {
+    const point = points[(first + index) % points.length];
+    const next = points[(first + index + 1) % points.length];
+    return own(cad.makeLineEdge({ x: point.x, y, z: point.z }, { x: next.x, y, z: next.z }));
+  })));
   return [wireOf(lowerPoints, lowerMatrix[7]), wireOf(upperPoints, upperMatrix[7])];
 }
 
@@ -632,8 +626,8 @@ export function buildSketchLoftSolid(cad: OcctKernel, sections: readonly SketchL
       const lower = track[index];
       // Outlines with a different number of corners get partners for each other's corners first; built where the
       // bodies stand, those need no placing.
-      const matched = matchedWires(cad, lower.path, matrices[index], upper.path, matrices[index + 1]);
-      return loftedSolid(cad, matched ? matched.map(own) : matchedByDirection(cad, lower.wire, upper.wire, own), true, own);
+      const matched = matchedWires(cad, lower.path, matrices[index], upper.path, matrices[index + 1], own);
+      return loftedSolid(cad, matched ?? matchedByDirection(cad, lower.wire, upper.wire, own), true, own);
     }), own);
     const solidOf = (track: Loop[]) => (smooth && track.length > 2 ? smoothSolid(cad, track.map((loop, index) => loopCubics(cad, loop, matrices[index], own)), sections.map(({ place }) => place.y), own) : straight(track));
     const [outer, ...holes] = tracks;

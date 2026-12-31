@@ -70,6 +70,21 @@ export const CUSTOM_MAGNET_SIZE = "custom";
 /** 6 × 2 mm as the lid's magnets start (lidTool.ts), 0.1 mm round it, a glue well and a square edge. */
 export const MAGNET_POCKET_DEFAULTS: MagnetPocketSpec = { shape: "round", diameter: 6, height: 2, gap: 0.1, well: true, chamfer: 0 };
 
+/**
+ * The room each shape starts with, per side in mm: a round pocket has a little, so the magnet goes in and is glued; a
+ * six-sided one is a press fit at the value that held best in the test prints (Discussion #2963).
+ */
+export const MAGNET_POCKET_START_GAPS: Readonly<Record<MagnetPocketShape, number>> = { round: MAGNET_POCKET_DEFAULTS.gap, hex: -0.05 };
+
+/**
+ * The spec after a change in the window, and the room each shape was last given there: another shape takes its own room
+ * along, as a press fit that suits the hexagon does not suit the round pocket.
+ */
+export function changeMagnetPocketSpec(current: MagnetPocketSpec, next: MagnetPocketSpec, gaps: Readonly<Record<MagnetPocketShape, number>>) {
+  if (next.shape !== current.shape) return { spec: { ...next, gap: gaps[next.shape] }, gaps };
+  return { spec: next, gaps: { ...gaps, [next.shape]: next.gap } };
+}
+
 export const MIN_MAGNET_POCKET_DIAMETER = 1;
 export const MAX_MAGNET_POCKET_DIAMETER = 30;
 export const MIN_MAGNET_POCKET_HEIGHT = 0.5;
@@ -124,18 +139,19 @@ function clamp(value: number, min: number, max: number) {
 
 const tenth = (value: number) => Math.round(value * 10) / 10;
 
-/** The spec with every value held within its limits; a value that is no number takes the default's. */
+/** The spec with every value held within its limits; a value that is no number takes the default's, the room its shape's. */
 export function normalizeMagnetPocketSpec(value?: Partial<Record<keyof MagnetPocketSpec, unknown>> | null): MagnetPocketSpec {
   const number = (raw: unknown, fallback: number) => {
     const parsed = typeof raw === "string" ? Number(raw.replace(",", ".")) : typeof raw === "number" ? raw : NaN;
     return Number.isFinite(parsed) ? parsed : fallback;
   };
+  const shape = normalizeMagnetPocketShape(value?.shape);
   return {
-    shape: normalizeMagnetPocketShape(value?.shape),
+    shape,
     diameter: clamp(number(value?.diameter, MAGNET_POCKET_DEFAULTS.diameter), MIN_MAGNET_POCKET_DIAMETER, MAX_MAGNET_POCKET_DIAMETER),
     height: clamp(number(value?.height, MAGNET_POCKET_DEFAULTS.height), MIN_MAGNET_POCKET_HEIGHT, MAX_MAGNET_POCKET_HEIGHT),
     // The added 0 makes a typed "-0", on its way to "-0.05", a plain 0.
-    gap: clamp(number(value?.gap, MAGNET_POCKET_DEFAULTS.gap), MIN_MAGNET_POCKET_GAP, MAX_MAGNET_POCKET_GAP) + 0,
+    gap: clamp(number(value?.gap, MAGNET_POCKET_START_GAPS[shape]), MIN_MAGNET_POCKET_GAP, MAX_MAGNET_POCKET_GAP) + 0,
     well: typeof value?.well === "boolean" ? value.well : MAGNET_POCKET_DEFAULTS.well,
     chamfer: clamp(number(value?.chamfer, 0), 0, MAX_MAGNET_POCKET_CHAMFER) + 0,
   };

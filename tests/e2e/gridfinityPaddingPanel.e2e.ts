@@ -59,6 +59,12 @@ function mount(fields: Partial<WorkplaneShape>, onUpdate: (patch: Partial<Workpl
 const rowNamed = (panel: HTMLElement, name: string) => [...panel.querySelectorAll<HTMLLabelElement>("label.range-property")].find((row) => row.querySelector(".range-property-name")?.textContent === name);
 const toggleNamed = (panel: HTMLElement, name: string) => [...panel.querySelectorAll<HTMLLabelElement>("label.check-property")].find((row) => row.textContent === name);
 const buttonNamed = (panel: HTMLElement, name: string) => [...panel.querySelectorAll<HTMLButtonElement>("button.property-subheading-action")].find((button) => button.textContent === name);
+/** The next setting under this one; its own folded explanation in between is not counted (Discussion #3140). */
+const nextSetting = (row: HTMLElement) => {
+  let next = row.nextElementSibling;
+  while (next?.matches("p.property-hint[hidden]")) next = next.nextElementSibling;
+  return next;
+};
 const hintOf = (panel: HTMLElement, name: string) => rowNamed(panel, name)!.nextElementSibling!.textContent;
 
 function type(input: HTMLInputElement, value: string) {
@@ -448,7 +454,7 @@ describe("a Gridfinity baseplate's Swallowtail switch (#1061)", () => {
     act(() => root?.unmount());
     const on = mount({ ...plate, height: 7.4, gridfinitySwallowtail: true }, (patch) => updates.push(patch));
     const row = toggleNamed(on, corners)!;
-    expect(toggleNamed(on, swallowtail)!.nextElementSibling).toBe(row);
+    expect(nextSetting(toggleNamed(on, swallowtail)!)).toBe(row);
     expect(row.querySelector("input")!.checked).toBe(false);
     act(() => row.querySelector("input")!.click());
     act(() => root?.unmount());
@@ -484,7 +490,7 @@ describe("a Gridfinity baseplate's Magnet holes switch (Discussion #2236)", () =
     const panel = mount(plate);
     const toggle = toggleNamed(panel, magnets)!;
     expect(toggle.querySelector("input")!.checked).toBe(false);
-    expect(toggle.nextElementSibling).toBe(toggleNamed(panel, "Swallowtail"));
+    expect(nextSetting(toggle)).toBe(toggleNamed(panel, "Swallowtail"));
     act(() => root?.unmount());
     const l = [{ x: -84, z: -84 }, { x: 84, z: -84 }, { x: 84, z: 0 }, { x: 0, z: 0 }, { x: 0, z: 84 }, { x: -84, z: 84 }];
     expect(toggleNamed(mount({ ...plate, width: 168, depth: 168, gridfinityOutline: l }), magnets)).toBeUndefined();

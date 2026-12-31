@@ -55,7 +55,7 @@ Nejdřív zkuste nejjednodušší cestu na začátku této kapitoly: dejte své 
 
 ### Claude Code
 
-Projekt obsahuje registraci serveru v `.mcp.json` i dovednost v `.claude/skills/layerling-mcp-skill`. Stačí otevřít jeho složku v Claude Code a požádat například: „Pomocí nástrojů Layerling MCP vypiš otevřené editory a prohlédni scénu.“
+Projekt obsahuje registraci serveru v `.mcp.json` i dovednost v `.claude/skills/layerling-mcp-skill`. Stačí otevřít jeho složku v Claude Code a požádat například: „Pomocí nástrojů layerling MCP vypiš otevřené editory a prohlédni scénu.“
 
 ### Claude Desktop
 
@@ -73,7 +73,7 @@ Google Antigravity (aplikace a v příkazovém řádku `agy`) najde skill ve slo
 
 Grok Build, nástroj příkazové řádky od xAI (`grok`), čte také soubor `.mcp.json` projektu: spusťte ho ve složce layerling a server je k dispozici. Jinde ho přidáte příkazem `grok mcp add layerling -- node /path/to/layerling/scripts/layerling-mcp-server.mjs` s úplnou cestou na vašem počítači. Chat Grok na webu, v jeho aplikaci nebo na X to neumí, protože na vašem počítači nemůže nic spustit. Sami jsme Grok Build zatím nevyzkoušeli.
 
-Podrobné návody pro všechny tři klienty jsou v [README na GitHubu](https://github.com/henmedia/layerling/blob/main/README.md#layerling-mcp-skill).
+Podrobné návody pro každého klienta jsou v [README na GitHubu](https://github.com/henmedia/layerling/blob/main/README.md#layerling-mcp-skill).
 
 ## Instalace na NASu nebo serveru
 
@@ -83,7 +83,7 @@ Editory může vypisovat a ovládat jen klient se správným tokenem. Samotné s
 
 ## Co AI dokáže
 
-AI používá stejné funkce a stejné zpracování příkazů jako ruční ovládání editoru. Nové funkce Layerlingu dostávají odpovídající akce MCP. Dostupné nástroje:
+AI používá stejné funkce a stejné zpracování příkazů jako ruční ovládání editoru. Nové funkce layerlingu dostávají odpovídající akce MCP. Dostupné nástroje:
 
 | Nástroj | Funkce |
 | --- | --- |
@@ -112,7 +112,7 @@ AI používá stejné funkce a stejné zpracování příkazů jako ruční ovl�
 | `layerling_magnet_pocket` | vyřízne kapsu na kulatý magnet (2 × 1 až 12 × 3 mm nebo vlastní velikost) s užší jamkou na lepidlo pod ní do rovné plochy nebo vnější stěny válce či trubky, po stejné kontrole, a stejnou kapsu naproti v přiléhajícím dílu; každá zůstane otvorem sloučeným se svým dílem |
 | `layerling_sweep_sketch` | protáhne obdélníkový nebo kruhový průřez podél dráhy z bodů jako jedno přesné těleso; uzavřená dráha dá prstenec |
 | `layerling_push_face` | vysune rovinnou plochu ven nebo do ní vyřízne kapsu, nebo několik ploch jednoho tělesa najednou (`targetFaces`), s odsazením od okraje a poloměrem rohů; nový díl je těleso z náčrtu sloučené s tělesem |
-| `layerling_paint` | obarví části tělesa vlastními barvami pro tisk více barvami (Malování): vyplnit plochu k ostrým hranám, kulatá skvrna, tah štětcem po dráze, vodorovný pás v dané výšce, laso v rovinném pohledu nebo vyplnění drobných zbloudilých mezer; gumovat, smazat vše; uloží se s tělesem a do 3MF se zapíše jako obarvené plochy |
+| `layerling_paint` | obarví části tělesa vlastními barvami pro tisk více barvami (Malování): vyplnit plochu k ostrým hranám, kulatá skvrna, tah štětcem po dráze, vodorovný pás v dané výšce, laso v rovinném pohledu nebo vyplnění drobných zbloudilých mezer; gumovat, smazat vše; uloží se s tělesem a do 3MF se zapíše jako obarvené plochy; nahradit jednu barvu všude jinou |
 | `layerling_support_rib` | postaví tenké podpěrné žebro pod spodní plochu dílu tištěného šikmo na hraně, s můstky vysokými jednu vrstvu (Podpěrné žebro) |
 | `layerling_stencil_bridges` | drží části desky s textem prořezaným skrz, které by vypadly, můstky sloučenými s deskou, o zadané šířce a výšce (Můstky šablony) |
 | `layerling_mate_faces` | přiloží plochy dvou objektů proti sobě nebo do společné roviny, srovná dvě kulaté plochy na jednu osu nebo přesune bod (či až tři dvojice bodů) na cílové body |
@@ -141,8 +141,8 @@ AI používá stejné funkce a stejné zpracování příkazů jako ruční ovl�
 | `layerling_change_edge_treatment` | dá existujícímu zkosení nebo zaoblení jiný rozměr; novější se vytvoří znovu |
 | `layerling_add_moulding` | položí římsu, soklovou lištu nebo rám podél vybraných hran jako samostatné těleso |
 | `layerling_hollow_object` | vytvoří dutinu s rovnoměrnou stěnou |
-| `layerling_cut_out` | vyřízne jedno nebo více těles z jiného, aby k sobě pasovala: díly zůstanou (`partId` nebo `partIds`), kopie zvětšené o vůli se odečtou od druhého tělesa; s `keepBoth` (pro jeden díl) je díl řezným tvarem a těleso se na místě rozřízne na dvě části |
-| `layerling_punch` | prorazí obrys jednoho tělesa, při pohledu podél x, y nebo z, skrz druhé nebo do hloubky `depth` mm; razník zůstane a nemusí se ho dotýkat |
+| `layerling_cut_out` | vyřízne jedno nebo více těles z jiného, aby k sobě pasovala: díly zůstanou (`partId` nebo `partIds`), kopie zvětšené o vůli se odečtou od druhého tělesa; s `keepBoth` (pro jeden díl) je díl řezným tvarem a těleso se na místě rozřízne na dvě části; `removeLoose` navíc odstraní uvolněné díly zanechané uvnitř dutého řezacího tvaru |
+| `layerling_punch` | prorazí obrys jednoho tělesa, při pohledu podél x, y nebo z, skrz druhé nebo do hloubky `depth` mm; razník zůstane a nemusí se ho dotýkat; při průrazu skrz odstraní `removeLoose` uvolněná jádra uvnitř dutého obrysu |
 | `layerling_break_bricks` | zboří zeď s volnými cihlami tam, kde ji zakrývá jiné těleso, až na ruinu |
 | `layerling_offset_object` | odsadí všechny plochy tělesa pro vůli lícovaného spoje: zvětší nebo zmenší těleso, nebo přidá zvětšenou kopii jako díru, nebo posune jen boky |
 | `layerling_list_faces` | vypíše plochy přesného tělesa |
@@ -157,6 +157,8 @@ AI používá stejné funkce a stejné zpracování příkazů jako ruční ovl�
 | `layerling_create_sbc_board` | vloží desku SBC ve skutečné velikosti jako {{ui:shape.sbcBoard}} v knihovně tvarů – 27 desek včetně Raspberry Pi, Pico, Arduino, ESP32 a BIGTREETECH Pi, s otvory a konektory, vůlí kolem okrajových konektorů, polohou a jako výřez pro krabičku |
 | `layerling_create_fan` | vloží ventilátor ve skutečné velikosti jako {{ui:shape.fan}} v knihovně tvarů – 16 radiálních dmychadel a axiálních ventilátorů (například radiální 5015 nebo axiální 30 x 10); sání, výfuk a otvory pro šrouby mohou vyčnívat a prořezat stěnu |
 | `layerling_create_stepper_motor` | vloží krokový motor ve skutečné velikosti jako {{ui:shape.stepperMotor}} v knihovně tvarů – NEMA 17 s tělem dlouhým 20, 34, 40, 48 nebo 60 mm; středicí osazení, otvory pro šrouby a konektor mohou vyčnívat a prořezat stěnu |
+| `layerling_create_linear_rail` | umístí lineární kolejnici ve skutečné velikosti, jako {{ui:shape.linearRail}} v knihovně tvarů - MGN9 nebo MGN12, dlouhou 50 až 1500 mm; jako otvor vyřízne své lůžko a otvory pro šrouby |
+| `layerling_create_linear_carriage` | umístí vozík takové kolejnice - MGN9C, MGN9H, MGN12C nebo MGN12H; s `rail` sedí na této kolejnici a klouže po ní |
 | `layerling_create_folding_handle` | vloží sklopné držadlo, jako {{ui:shape.foldingHandle}} v knihovně tvarů: vytištěné rovnou smontované s držáky a čepy, na ploše nebo zapuštěné ve vlastní misce |
 | `layerling_create_french_cleat` | vloží French cleat, jako {{ui:shape.frenchCleat}} v knihovně tvarů: lištu na zeď, lištu na předmět nebo obě, se šikminou a zahloubenými otvory pro šrouby |
 | `layerling_create_energy_chain` | vloží energetický řetěz, jako {{ui:shape.energyChain}} v knihovně tvarů: články ve spirále tištěné v jednom kuse, 10 × 15 nebo 15 × 20, na přání s koncovými díly a dvířky |
@@ -168,6 +170,7 @@ AI používá stejné funkce a stejné zpracování příkazů jako ruční ovl�
 | `layerling_fit_piece` | vyřízne ze dvou dílů místo, kde do sebe zapadají, jako dva malé kusy k vytištění předem (Vytvořit zkušební kus) |
 | `layerling_printer_play` | načte, nastaví nebo smaže vůli tiskárny ({{ui:workspace.printerPlay}} v nastavení) a položí test vůle, který ji změří |
 | `layerling_brick_fit_test` | {{ui:library.section.bricks}}: {{ui:workspace.fitTestMake}} |
+| `layerling_pipe_test_rings` | {{ui:shape.pipeFitting}}: {{ui:pipeFitting.testRings}} |
 | `layerling_check_print` | před tiskem zkontroluje, co by se pokazilo: příliš tenké stěny pro trysku, díly ve vzduchu, malou opěru na podložce, převisy a otevřené sítě (Zkontrolovat tisk) |
 | `layerling_check_layers` | rozřeže tisk na vrstvy a po vrstvách vypíše, co by se pokazilo: převisy, místa bez opory, mosty, tenké stěny, malé ostrůvky, díl v podložce (Analýza tisku) |
 | `layerling_split_bolt` | rozdělí šroub nebo závitovou tyč podélně osou a položí obě poloviny na řezné plochy k tisku, volitelně se středicími kolíky |
@@ -189,7 +192,7 @@ AI používá stejné funkce a stejné zpracování příkazů jako ruční ovl�
 | `layerling_simplify_mesh` | sníží počet trojúhelníků sítě na zadané procento nebo počet |
 | `layerling_make_exact` | převede importovanou síť na přesné CAD těleso: roviny, válce, kužele, koule a toroidy se stanou skutečnými plochami, hrany se čistě zaoblí a STEP je ponese |
 | `layerling_save_custom_shape` | uloží tělesa jako vlastní tvar na serveru nebo v prohlížeči pro další projekty |
-| `layerling_new_design_from_selection` | vytvoří nový návrh jen z vybraných těles (nebo `ids`), otevřený návrh zůstane beze změny |
+| `layerling_new_design_from_selection` | vytvoří nový návrh jen z vybraných těles (nebo `ids`) s aktuálním pohledem; volitelné `remove: true` po uložení odstraní zkopírovaná tělesa z otevřeného návrhu v jednom kroku zpět |
 | `layerling_list_custom_shapes` | vypíše vlastní tvary na serveru i v prohlížeči |
 | `layerling_insert_custom_shape` | vloží vlastní tvar do otevřeného projektu, případně na zadanou polohu x/z |
 | `layerling_delete_custom_shape` | odstraní uložený vlastní tvar; vložená tělesa zůstanou |

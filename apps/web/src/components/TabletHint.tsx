@@ -67,10 +67,12 @@ export function TabletHint({ variant = "dashboard" }: { variant?: "dashboard" | 
         <strong>{t("tabletHint.title")}</strong>
         <span>{t("tabletHint.body")}</span>
       </div>
-      <a className="install-app-hint-button" href={guideHref(language, "tablet")} target="_blank" rel="noreferrer" onClick={dismiss}>
-        <BookOpen size={16} strokeWidth={2.6} />
-        <span>{t("tabletHint.open")}</span>
-      </a>
+      <div className="install-app-hint-actions">
+        <a className="install-app-hint-button" href={guideHref(language, "tablet")} target="_blank" rel="noreferrer" onClick={dismiss}>
+          <BookOpen size={16} strokeWidth={2.6} />
+          <span>{t("tabletHint.open")}</span>
+        </a>
+      </div>
       <button className="install-app-hint-close" type="button" aria-label={t("tabletHint.dismiss")} title={t("tabletHint.dismiss")} onClick={dismiss}>
         <X size={16} />
       </button>

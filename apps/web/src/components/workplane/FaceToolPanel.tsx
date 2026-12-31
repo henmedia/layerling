@@ -5,6 +5,7 @@ import { MovableToolPanel } from "@/components/workplane/MovableToolPanel";
 import { Check, X } from "lucide-react";
 import { EdgeModifierSlider } from "@/components/workplane/EdgeModifierPanel";
 import { t, tPlural } from "@/lib/i18n";
+import { settingHintProps } from "@/lib/settingHelpCard";
 import { useLanguage } from "@/lib/useLanguage";
 import { FACE_TOOL_MAX_DEPTH, FACE_TOOL_MAX_INSET, FACE_TOOL_MAX_RADIUS, FACE_TOOL_MIN_DEPTH, type FaceToolDirection, type FaceToolSettings } from "@/lib/faceTool";
 import type { WorkplaneWorkspaceSettings } from "@/types/layerling";
@@ -77,7 +78,7 @@ export function FaceToolPanel({
       ) : null}
 
       <div className="edge-modifier-field shell-openings" role="radiogroup" aria-label={t("faceTool.direction")}>
-        <span>{t("faceTool.direction")}</span>
+        <span {...settingHintProps(t("faceTool.direction"), t("faceTool.directionHint"))}>{t("faceTool.direction")}</span>
         <div className="shell-opening-options">
           {DIRECTIONS.map((option) => (
             <button
@@ -96,6 +97,7 @@ export function FaceToolPanel({
 
       <EdgeModifierSlider
         label={t("faceTool.inset")}
+        hint={t("faceTool.insetHint")}
         value={settings.inset}
         min={0}
         max={FACE_TOOL_MAX_INSET / 2}
@@ -106,6 +108,7 @@ export function FaceToolPanel({
       />
       <EdgeModifierSlider
         label={t("faceTool.radius")}
+        hint={t("faceTool.radiusHint")}
         value={settings.radius}
         min={0}
         max={FACE_TOOL_MAX_RADIUS / 2}
@@ -116,6 +119,7 @@ export function FaceToolPanel({
       />
       <EdgeModifierSlider
         label={t("faceTool.depth")}
+        hint={t("faceTool.depthHint")}
         value={settings.depth}
         min={FACE_TOOL_MIN_DEPTH}
         max={maxDepth}
@@ -127,7 +131,7 @@ export function FaceToolPanel({
 
       <label className="edge-modifier-check" title={t("faceTool.separateHint")}>
         <input type="checkbox" checked={settings.separate} onChange={(event) => onChange({ separate: event.currentTarget.checked })} />
-        <span>{t("faceTool.separate")}</span>
+        <span {...settingHintProps(t("faceTool.separate"), t("faceTool.separateHint"))}>{t("faceTool.separate")}</span>
       </label>
 
       <div className="edge-modifier-footer">

@@ -64,7 +64,7 @@ Mehr dazu: [Das Einstellungsfenster](chapter:view-and-workplane#das-einstellungs
 
 ### Wie verwende ich Teile in anderen Entwürfen wieder?
 
-Ein Teil, das in viele Entwürfe soll, gehört in die {{ui:myShapes.title}}: markieren, die Formenliste öffnen und auf {{ui:myShapes.saveSelection}} klicken. In jedem Entwurf setzt du es dann mit einem Klick oder durch Ziehen ein. Sollen die ausgewählten Teile lieber ein eigener Entwurf werden, um darauf Neues aufzubauen, nimm {{ui:newFromSelection.command}}; der offene Entwurf bleibt, wie er ist.
+Ein Teil, das in viele Entwürfe soll, gehört in die {{ui:myShapes.title}}: markieren, die Formenliste öffnen und auf {{ui:myShapes.saveSelection}} klicken. In jedem Entwurf setzt du es dann mit einem Klick oder durch Ziehen ein. Sollen die ausgewählten Teile lieber ein eigener Entwurf werden, um darauf Neues aufzubauen, nimm {{ui:newFromSelection.command}} (oder [[Umschalt]]/[[Strg]]+Klick auf den Plus-Knopf); der offene Entwurf kann unverändert bleiben, die kopierten Teile lassen sich entfernen und der neue Entwurf sofort öffnen.
 
 Mehr dazu: [Eigene Formen](chapter:shapes#eigene-formen), [Neuer Entwurf aus der Auswahl](chapter:shapes#neuer-entwurf-aus-der-auswahl)
 
@@ -96,7 +96,7 @@ Mehr dazu: [Als App installieren](chapter:offline-and-install#als-app-installier
 
 ### Läuft layerling ohne Internet?
 
-Ja, nach dem ersten Besuch startet es ohne Netz, am besten als App installiert – sobald die Offline-Kopie im Hintergrund gespeichert ist, liegt auch der CAD-Kern auf dem Rechner. Erst bei Bedarf geholt werden nur die japanischen und chinesischen Zeichensätze und die Bilder der Anleitung.
+Ja, nach dem ersten Besuch startet es ohne Netz, am besten als App installiert – sobald die Offline-Kopie im Hintergrund gespeichert ist, liegt auch der CAD-Kern auf dem Rechner. Erst bei Bedarf geholt werden nur die japanischen und chinesischen Zeichensätze und die Bilder der Anleitung. Von den Sprachen der Oberfläche enthält die Offline-Kopie Englisch und die, die du hier benutzt; wähle eine andere einmal, solange du verbunden bist, dann geht auch sie ohne Netz.
 
 Mehr dazu: [Als App installieren](chapter:offline-and-install#als-app-installieren)
 
@@ -106,9 +106,15 @@ Von selbst. Eine offene Seite bemerkt eine neue Version und zeigt eine Karte mit
 
 Mehr dazu: [Aktualisierungen](chapter:offline-and-install#aktualisierungen)
 
+### Wie betreibe ich layerling auf meinem eigenen Rechner oder Server?
+
+Es gibt einen einzeiligen Schnellstart für Windows und Mac, ein fertiges Docker-Image (`henmedia/layerling` auf Docker Hub und `ghcr.io/henmedia/layerling` für amd64 und arm64) sowie einen statischen Export für jeden Webserver. Ein statischer Export gehört in den Wurzelordner einer Adresse (nicht in einen Unterordner und nicht direkt von der Festplatte geöffnet); mit einem beschreibbaren Ordner `store` und PHP bietet er auch gemeinsamen Projektspeicher. Unter Docker oder Node schaltet `LAYERLING_SHARED_PROJECTS_DIR` den gemeinsamen Serverspeicher ein, und eine lokale Kopie bringt außerdem die MCP-Brücke für KI-Werkzeuge mit.
+
+Mehr dazu: [Selbst betreiben](chapter:offline-and-install#selbst-betreiben)
+
 ### Welche Browser und Tablets gehen?
 
-Chrome, Edge, Firefox und Safari, am Rechner, auf dem Tablet oder dem Telefon; die 3D-Ansicht braucht WebGL. Ein paar Dinge können nur Chrome und Edge: in eigene Dateien und Ordner schreiben, der Sicherungsordner und das Öffnen von .lyl-Dateien per Doppelklick. Auf dem Tablet tut ein Finger, was sonst die linke Maustaste tut. Brave kann auch in deine Dateien und den Sicherungsordner schreiben, wenn du `brave://flags` öffnest, **File System Access API** auf Enabled stellst und Brave neu startest; dort ist es anfangs ausgeschaltet.
+Chrome, Edge, Firefox und Safari, am Rechner, auf dem Tablet oder dem Telefon; die 3D-Ansicht braucht WebGL. Ein paar Dinge können nur Chrome und Edge: in eigene Dateien und Ordner schreiben, der Sicherungsordner und das Öffnen von .lyl-Dateien per Doppelklick. Auf dem Tablet tut ein Finger, was sonst die linke Maustaste tut. Brave kann auch in deine Dateien und den Sicherungsordner schreiben, wenn du `brave://flags` öffnest, **File System Access API** auf Enabled stellst und Brave neu startest; dort ist es anfangs ausgeschaltet. Auf dem Tablet öffnet ein langes Drücken das Rechtsklick-Menü samt {{ui:contextMenu.selectMultiple}}, zwei Finger zoomen und verschieben, und {{ui:camera.touchRotate}} sowie der Griff-Knopf in der Ansichtsleiste verhindern versehentliches Verschieben; ein Apple Pencil oder S Pen arbeitet feiner als ein Finger. Installiere layerling auf iPad oder iPhone über Teilen → „Zum Home-Bildschirm“, damit Safaris Sieben-Tage-Regel deine Entwürfe nicht löscht.
 
 Mehr dazu: [Finger und Stift](chapter:tablet-and-touch#finger-und-stift)
 
@@ -120,7 +126,7 @@ Mehr dazu: [Die Ansichtsleiste](chapter:view-and-workplane#die-ansichtsleiste)
 
 ### Meine 3D-Maus wird nicht erkannt oder dreht falsch herum. Was kann ich tun?
 
-Klicke in Chrome oder Edge in den Einstellungen unter {{ui:workspace.controls}} auf {{ui:workspace.spaceMouseConnect}} und wähle das Gerät; das ist nur einmal nötig. Manche 3D-Mäuse findet der Browser auch als Spielcontroller: Dann nimmt layerling die Maus auf, sobald du die Kappe bewegst, ohne diesen Klick. Eine verkehrte Richtung hakst du unter dem Knopf an; beide Wege merken sich ihre Haken getrennt. Die Zusatztasten der Maus werden nicht ausgewertet. In Firefox und Safari oder mit 3DxWare, dem Treiber von 3Dconnexion, hakst du stattdessen {{ui:workspace.spaceMouse3dx}} an: Dann bewegt 3DxWare die Ansicht in jedem Browser, und die Tasten der Maus können Befehle von layerling ausführen, festgelegt in den Einstellungen von 3DxWare.
+Klicke in Chrome oder Edge in den Einstellungen unter {{ui:workspace.controls}} auf {{ui:workspace.spaceMouseConnect}} und wähle das Gerät; das ist nur einmal nötig. Manche 3D-Mäuse findet der Browser auch als Spielcontroller: Dann nimmt layerling die Maus auf, sobald du die Kappe bewegst, ohne diesen Klick. Eine verkehrte Richtung hakst du unter dem Knopf an; beide Wege merken sich ihre Haken getrennt. Die Zusatztasten der Maus werden nicht ausgewertet. In Firefox und Safari oder mit 3DxWare, dem Treiber von 3Dconnexion, hakst du stattdessen {{ui:workspace.spaceMouse3dx}} an: Dann bewegt 3DxWare die Ansicht in jedem Browser, und die Tasten der Maus können Befehle von layerling ausführen, festgelegt in den Einstellungen von 3DxWare. Die Ansicht bleibt dabei immer waagerecht; die Kappe nach links oder rechts zu kippen bewegt sie deshalb nicht.
 
 Mehr dazu: [Sich bewegen](chapter:view-and-workplane#sich-bewegen)
 
@@ -153,6 +159,12 @@ Mehr dazu: [Darstellung: Achsenpfeile und Kantenlinien](chapter:view-and-workpla
 [[Q]] blendet die Maße aus und [[Umschalt+Q]] die Griffe um die Auswahl; dieselbe Taste holt sie zurück. Pfeiltasten und Ziehen gehen weiter, und wer [[V]] gedrückt hält, sieht kurz wieder alles. Soll mehr verschwinden, etwa das Raster oder die Hilfslinien, nimm {{ui:detail.title}} in der Ansichtsleiste.
 
 Mehr dazu: [Detailgrad](chapter:view-and-workplane#detailgrad)
+
+### Wie verschiebe ich eine Form mit den Pfeiltasten senkrecht nach oben oder unten?
+
+Wähle die Form aus und drücke [[Strg]]+[[↑]] oder [[Strg]]+[[↓]] (auf dem Mac [[Cmd]]), um sie unabhängig von der Ansicht anzuheben oder abzusenken. Auf der Grundplatte ist das gerade hoch und runter; auf einer Arbeitsebene, die du gelegt hast, geht es senkrecht zu dieser Arbeitsebene. Ohne [[Strg]] verschieben die Pfeiltasten die Form auf der Arbeitsebene und folgen der Ansicht: [[↑]] schiebt immer von dir weg. Von oben gesehen (Ansichtswürfel oben links, „Oben“) passen sie genau zu den Richtungen auf dem Bildschirm.
+
+Mehr dazu: [Mit der Tastatur verschieben](chapter:shapes#mit-der-tastatur-verschieben)
 
 ### Kann ich Werkzeugfenster oder Menüs auf einen zweiten Monitor verschieben?
 
@@ -212,6 +224,12 @@ Eine STL ist ein Netz aus Dreiecken, und ein sehr großes macht den Editor langs
 
 Mehr dazu: [Große Netze](chapter:files-and-saving#grosse-netze)
 
+### Warum dauern Oberflächen lange oder machen meinen Entwurf langsam?
+
+{{ui:inspector.surfaceTexture}} zerlegt den Körper in ein feines Dreiecksnetz (bis zu 600.000 Dreiecke), und jeder Schritt im Verlauf behält eine Kopie dieses Netzes im Speicher. Lege die Oberfläche mit {{ui:inspector.surfaceFacesPick}} nur auf die sichtbaren Flächen (alle anderen behalten wenige Dreiecke), wähle einen gröberen {{ui:inspector.surfaceSpacing}} oder geringere {{ui:inspector.surfaceDetail}} und bringe die Oberfläche erst ganz zum Schluss nach Schnitten und Verrundungen auf. Für eine flüssige 3D-Ansicht hilft zusätzlich der {{ui:workspace.fastMode}} in den Einstellungen.
+
+Mehr dazu: [Eine Oberfläche aufbringen](chapter:shapes#eine-oberflaeche-aufbringen)
+
 ### Warum fehlen Schritte in meinem Verlauf?
 
 Zwei Dinge kürzen ihn. Die Einstellung {{ui:workspace.savedHistory}} behält 100 Schritte je Entwurf, solange du sie nicht änderst, ältere fallen weg. Und wenn ein Entwurf zu groß ist, um mit dem ganzen Verlauf gespeichert zu werden, speichert layerling ihn mit der Hälfte der Schritte, dann wieder der Hälfte, und sagt es dir. Der Entwurf selbst wird immer vollständig gespeichert.
@@ -226,7 +244,7 @@ Mehr dazu: [Deine Daten, deine Sicherung](chapter:files-and-saving#deine-daten-d
 
 ### Der Entwurf wird nicht gespeichert, obwohl der Speicher fast leer ist. Was nun?
 
-Dann ist der Speicher des Browsers für layerling.com vermutlich beschädigt: Er lehnt jedes Schreiben ab, obwohl Platz frei ist, und weder das Löschen von Entwürfen noch ein Update hilft. Sichere zuerst deine Entwürfe: diesen über den Export als .lyl, die anderen mit {{ui:dashboard.backupAll}} auf der Startseite. Lösche dann in den Einstellungen des Browsers die Websitedaten von layerling.com (in Chrome unter `chrome://settings/content/all`; das gilt auch für die installierte App), öffne layerling wieder und hole alles mit {{ui:dashboard.restoreBackup}} zurück. Kommt die Meldung wieder, sieh nach, wie viel Platz auf der Festplatte noch frei ist. Die rote Meldung lässt sich mit dem Pfeil oben rechts zu einem schmalen Streifen zuklappen und an ihrer Titelleiste verschieben.
+Oft ist der Browser so eingestellt, dass er Websitedaten beim Schließen löscht: Er gibt layerling.com dann nur rund 300 MB, obwohl er viel mehr freien Platz meldet, verweigert ab da das Speichern und löscht beim Schließen aller Fenster womöglich auch deine Entwürfe. Sichere zuerst deine Entwürfe: diesen über den Export als .lyl, die anderen mit {{ui:dashboard.backupAll}} auf der Startseite. Erlaube Websites danach das Speichern von Daten auf deinem Gerät (in Chrome unter `chrome://settings/content/siteData`; das gilt auch für die installierte App). Nur wenn das nicht die Ursache war, lösche in den Einstellungen des Browsers die Websitedaten von layerling.com (in Chrome unter `chrome://settings/content/all`), öffne layerling wieder und hole alles mit {{ui:dashboard.restoreBackup}} zurück. Kommt die Meldung wieder, sieh nach, wie viel Platz auf der Festplatte noch frei ist. Die rote Meldung lässt sich mit dem Pfeil oben rechts zu einem schmalen Streifen zuklappen und an ihrer Titelleiste verschieben.
 
 Mehr dazu: [Deine Daten, deine Sicherung](chapter:files-and-saving#deine-daten-deine-sicherung)
 
@@ -279,6 +297,12 @@ Der Browser konnte WebGL nicht starten, das die 3D-Ansicht zeichnet. Die Ursache
 Mehr dazu: [Wenn sich layerling langsam anfühlt](chapter:view-and-workplane#wenn-sich-layerling-langsam-anfuehlt)
 
 ## Importierte Modelle
+
+### Umstieg von einem anderen CAD-Programm: Welche Dateiformate kann ich importieren, und was kommt mit?
+
+Importiere möglichst STEP, wenn dein CAD-Programm es exportiert: STEP bringt exakte CAD-Geometrie (Verrundungen, Fasen und runde Flächen arbeiten direkt sauber), Teilenamen, Farben und Baugruppen als verschachtelte Bündel mit. STL, OBJ und 3MF kommen als Dreiecksnetze herein (3MF sowie OBJ mit `.mtl` oder ZIP behalten Farben, und im Slicer bemalte 3MF-Flächen bleiben bemalt); auf technischen Netzen baut {{ui:editor.tool.makeExact}} wieder exakte Flächen auf. Für 2D-Umrisse importiert DXF geschlossene Formen 4 mm hoch mit eigenen Löchern und echten Bögen, SVG wird ein bearbeitbarer 4-mm-Skizzenkörper, und PNG/JPG-Bilder werden als Skizze nachgezeichnet.
+
+Mehr dazu: [Importieren](chapter:files-and-saving#importieren)
 
 ### „Netz vereinfachen“ oder „Exakt machen“: Was nehme ich?
 
@@ -366,11 +390,35 @@ Eine Gruppe, deren Größe geändert wird, streckt alles in ihr, als wäre es au
 
 Mehr dazu: [Größe ändern: Aussparungen und kleine Teile behalten](chapter:solids-and-holes#groesse-aendern-aussparungen-und-kleine-teile-behalten)
 
+### Warum wird mein Schwalbenschwanz größer, wenn ich ihn zur Aussparung mache?
+
+Damit das Gegenstück hineinpasst: Als Aussparung wird ein {{ui:shape.dovetail}} auf jeder Seite um {{ui:prop.dovetailClearance}} größer, anfangs 0,2 mm. Die angezeigte Breite und Länge bleiben die des Körpers. Beim {{ui:shape.profileBar}} ist es genauso. Brauchst du nur ein Trapez, stelle {{ui:prop.dovetailClearance}} auf 0, dann ist die Aussparung genau so groß wie der Körper. Steckt das Teil in einer Gruppe, öffne sie mit {{ui:group.edit}} und wähle es dort aus.
+
+Mehr dazu: [Schwalbenschwanz](chapter:threads-and-mechanics#schwalbenschwanz)
+
+### Warum bleibt mein Gewinde gleich groß, wenn ich eine Gruppe größer mache?
+
+Ein Gewinde in einer Platte oder ohne runde Wand darum herum behält seine Größe, damit die Schraube weiter passt. Ein Gewinde an der Wand eines runden Körpers, etwa einer Dose oder eines Deckels, wächst im Durchmesser mit, wenn du die Gruppe quer zur Achse gleichmäßig vergrößerst. Die Steigung bleibt gleich. Ändere beide Hälften (Dose und Deckel) gleichermaßen, damit sie weiter zusammenpassen. Wenn du den Durchmesser selbst festlegen willst, öffne die Gruppe oder hebe die Gruppierung auf, wähle das Gewinde und tippe den Durchmesser ein.
+
+Mehr dazu: [Größe ändern: Aussparungen und kleine Teile behalten](chapter:solids-and-holes#groesse-aendern-aussparungen-und-kleine-teile-behalten)
+
+### Warum misst mein Gewindeloch weniger, als ich eingetippt habe?
+
+Die Breite, die im Bild an einem Gewindeloch steht, zählt die Fase an der Mündung mit, und die ist weiter als das Gewinde selbst. Tippst du dort 97,5 mm ein, wird ein Gewinde mit 2 mm Steigung etwa 95,3 mm weit, und auch die Steigung ändert sich ein wenig. Tippe das Maß stattdessen in den Eigenschaften bei {{ui:prop.diameter}} ein, beim Loch und beim passenden Bolzen, und gib beiden denselben Wert bei {{ui:prop.pitch}}. {{ui:prop.clearance}} kommt beim Loch dann noch dazu und macht es weiter, nie enger. Über die Gewindespitzen gemessen ist jedes Gewindeloch enger als sein Durchmesser.
+
+Mehr dazu: [Gewinde für den 3D-Druck](chapter:threads-and-mechanics#gewinde-fuer-den-3d-druck)
+
 ### Warum bleibt mein Zylinder rund, wenn ich an einer Seite ziehe?
 
 Ein Zylinder hat nur einen Durchmesser, darum ändert jeder Griff beide Seiten zugleich, ob {{ui:inspector.keepProportions}} an ist oder nicht. Für ein Oval wähle den Zylinder und klicke in seinen Eigenschaften auf {{ui:inspector.makeEllipse}}: Er wird zur {{ui:shape.ellipse}}, derselbe Körper, deren Länge und Breite du dann einzeln einstellst. Ein Zylinder mit Fase, Verrundung oder Wand, ein gewickelter, angeschnittener oder gruppierter oder einer, der schon zu einem Netz geworden ist, lässt sich so nicht umwandeln; nimm dafür gleich die {{ui:shape.ellipse}}.
 
 Mehr dazu: [Die Einstellungen der Form](chapter:shapes#die-einstellungen-der-form)
+
+### Beim Drehen am Mausrad ändert sich die Größe meines Teils. Wie verhindere ich das?
+
+Hast du in ein Zahlenfeld geklickt, ändert das Mausrad die Zahl, solange der Mauszeiger über dem Feld steht, mit [[Strg]] in kleinen Schritten. Klicke nach dem Eintippen auf eine leere Stelle, dann reagiert das Feld nicht mehr. Soll die Größe dauerhaft geschützt sein, wähle das Teil aus und klicke auf den Schild oben in den Einstellungen ({{ui:contextMenu.lockShape}}) oder drücke [[Strg]]+[[Umschalt]]+[[L]]: Das Teil lässt sich weiter verschieben, drehen und gruppieren, behält aber seine Größe. Derselbe Klick oder dieselbe Taste entsperrt es wieder.
+
+Mehr dazu: [Auswählen](chapter:select-and-arrange#auswaehlen)
 
 ### Warum klappt das Gruppieren nicht, oder warum hat das Ergebnis Lücken?
 
@@ -416,6 +464,12 @@ Mehr dazu: [Um Prozent skalieren](chapter:select-and-arrange#um-prozent-skaliere
 
 Mehr dazu: [Zurückschauen: die Verlaufsansicht](chapter:select-and-arrange#zurueckschauen-die-verlaufsansicht)
 
+### Wie fülle ich ein Loch, das ich nicht mehr brauche?
+
+Ist das Loch noch ein Teil einer Gruppe, löse sie mit {{ui:editor.tool.ungroup}} auf, lösche den Körper, der das Loch macht, und gruppiere den Rest wieder. Gehört es zum Körper selbst, wähle den Körper aus, klicke auf {{ui:editor.tool.deleteFace}}, halte [[Umschalt]] und klicke in das Loch, damit seine ganze Wand gewählt ist, und drücke [[Entf]]: Die Flächen ringsum schließen die Lücke. Klicke bei einem eckigen Loch jede Wand an und bei einem Loch mit Boden auch den Boden. Eine importierte STL-, OBJ- oder 3MF-Datei braucht vorher {{ui:editor.tool.makeExact}}. Sagt layerling, dass sich die Lücke nicht schließen lässt, setze einen eigenen Körper in das Loch und gruppiere beide.
+
+Mehr dazu: [Flächen löschen](chapter:edges-and-hollowing#flaechen-loeschen)
+
 ### Wie setze ich ein Loch in die Mitte eines Dreiecks?
 
 {{ui:editor.tool.align}} zentriert ein dreiseitiges {{ui:shape.polygon}} bereits auf seinen natürlichen geometrischen Mittelpunkt - also den Punkt, der von allen drei Ecken gleich weit entfernt ist und an den eine Welle oder Schraube gehört. Zentriere das Loch einfach mit {{ui:editor.tool.align}} von links nach rechts und von vorn nach hinten, dann sitzt es ohne weitere Verschiebung genau in der Mitte. Alle drei Seiten eines {{ui:shape.polygon}} sind gleich lang, wenn die {{ui:prop.length}} das 0,866-Fache der {{ui:prop.width}} ist: Bei 30 mm Breite ergibt das eine Länge von 25,98 mm.
@@ -430,7 +484,7 @@ Mehr dazu: [Hilfslinien](chapter:sketches#hilfslinien)
 
 ### Wie hoch wird ein Körper aus einer Skizze, und wie ändere ich das?
 
-Einen eigenen Schritt zum Hochziehen gibt es nicht. {{ui:sketch.extrude}} legt nur fest, was aus dem Umriss wird, und {{ui:sketch.finishSketch}} baut den Körper dann 10 mm hoch. Wähle ihn aus und ändere in seinen Eigenschaften {{ui:prop.height}}, wie bei jeder anderen Form.
+Stelle {{ui:sketch.extrudeHeight}} direkt oben in der Leiste der Skizze ein (standardmäßig 10 mm), bevor du auf {{ui:sketch.finishSketch}} klickst. Danach kannst du den Körper auch jederzeit auswählen und in seinen Eigenschaften {{ui:prop.height}} ändern, wie bei jeder anderen Form.
 
 Mehr dazu: [Ein Körper daraus machen](chapter:sketches#ein-koerper-daraus-machen)
 
@@ -458,6 +512,22 @@ Ein Kreismuster dreht die Kopien um einen Mittelpunkt, und der Abstand des Teils
 
 Mehr dazu: [Muster: Reihe und Kreis](chapter:select-and-arrange#muster-reihe-und-kreis)
 
+### Wie teile ich ein Teil in mehr als zwei Stücke?
+
+Wähle das Teil aus, öffne {{ui:split.title}}, bleib bei {{ui:split.modeSplit}} und stelle {{ui:split.pieces}} auf eine Zahl von 2 bis 10. Alle Schnitte entstehen auf einmal in gleichen Abständen, und jeder bekommt die eingestellten Verbinder. Ist das Teil zu groß für deinen Drucker, nimm stattdessen {{ui:split.modeFit}}: Das schneidet in X, Y und Z zugleich, in so wenige Stücke, wie auf die Druckplatte passen.
+
+Bei mehr als zwei Stücken lassen sich die Schnitte nicht einzeln platzieren. Für Schnitte an eigenen Stellen lass {{ui:split.pieces}} auf 2 und teile, wähle dann das Stück aus, das du weiter teilen willst, und teile es an der nächsten Stelle.
+
+Mehr dazu: [Teilen](chapter:solids-and-holes#teilen)
+
+### Wie teile ich nur einen Teil eines Modells, etwa die Wände eines Hauses ohne das Dach?
+
+{{ui:split.title}} schneidet nur, was ausgewählt ist, und die Ebene geht immer ganz hindurch. Ist das Dach ein eigenes Objekt, wähle nur die Wände aus und teile sie; das Dach bleibt ganz. Stecken beide in einer Gruppe, klicke zuerst auf {{ui:editor.tool.ungroup}}.
+
+Ist das Haus ein einziger Körper, trenne zuerst das Dach ab: Stelle {{ui:split.orientation}} auf **Z**, schiebe die Ebene knapp unter das Dach und teile. Wähle dann nur den unteren Teil aus und teile ihn, wo du willst. Für einen zweiten Schnitt quer zum ersten wähle beide Hälften aus.
+
+Mehr dazu: [Teilen](chapter:solids-and-holes#teilen)
+
 ### Wie wähle ich, welche Hälfte beim Teilen die Zapfen bekommt?
 
 Bei {{ui:split.connectors.plugs}}, {{ui:split.connectors.lip}}, {{ui:split.connectors.dovetail}} und {{ui:split.connectors.snaps}} sitzen Zapfen, Kragen, Feder oder Finnen immer auf der Hälfte hinter dem Pfeil der Schnittebene (der Minus-Hälfte), und Löcher, Aussparung, Nut oder Schlitz in der Hälfte, auf die der Pfeil zeigt (der Plus-Hälfte). Klicke im Fenster {{ui:split.title}} auf {{ui:split.swapSides}}, um die Ebene an Ort und Stelle um 180° zu drehen – die Hälften tauschen die Rollen, ohne dass der Schnitt sich verschiebt. Ein Schwalbenschwanz tauscht sie bei einem Schnitt von selbst, wenn die Minus-Hälfte für mehr seiner Nuten Platz hat als die Plus-Hälfte, etwa bei einem Teil, das nur auf einer Seite des Schnitts verdickt ist; so behält jeder Schnitt seine Leisten.
@@ -469,6 +539,12 @@ Mehr dazu: [Teilen](chapter:solids-and-holes#teilen)
 Nimm den {{ui:shape.loft}} aus der Formenbibliothek (unter {{ui:library.section.vessels}}). Stelle beide Umrisse auf {{ui:loft.round}}, gib Unter- und Oberseite je eine eigene Breite und Länge (deine beiden Durchmesser), stelle die Höhe und eine {{ui:prop.loftWall}} ein, etwa 3 mm: Der Körper wird zu einem Rohr, das an beiden Enden offen ist. {{ui:prop.loftTopWall}} gibt der Oberseite eine eigene Wand, Versatz und Neigung der Oberseite lehnen sie zur Seite, etwa für einen Gießschnabel, und {{ui:prop.loftSegments}} bestimmt, wie rund er wird.
 
 Mehr dazu: [Übergang](chapter:threads-and-mechanics#uebergang)
+
+### Wie bekomme ich ein Voronoi-Muster auf ein Ei, das sich öffnen lässt?
+
+Lege ein {{ui:shape.egg}} auf die Platte, wähle unter {{ui:prop.eggParts}} aufklappbare, schraubbare, steckbare, klickbare oder aufgebrochene Hälften und schalte {{ui:shell.openWall}} direkt in den Einstellungen des Eis ein – {{ui:editor.tool.hollow}} brauchst du dafür nicht, weil die Hälften schon hohl sind. Nahtring, Verbindung, Scharniergelenke, Griffzunge, flacher Boden und Fadenloch bleiben geschlossen, damit das Ei sauber schließt. {{ui:shell.openWallSupportFree}} ist von Anfang an aktiv, sodass die Zellen ohne Stützen drucken.
+
+Mehr dazu: [Ei](chapter:shapes#ei)
 
 ### Wie ändere ich einen Text, nachdem ich ihn um einen Zylinder gewickelt habe?
 
@@ -500,6 +576,30 @@ Setze den Text so, dass er so tief in das Teil reicht, wie er eingelassen sein s
 
 Mehr dazu: [Körper ausschneiden](chapter:solids-and-holes#koerper-ausschneiden)
 
+### Gibt es eine Liste aller Formen mit ihren Einstellungen?
+
+Ja. Der [Formenkatalog (PDF, Englisch)](https://layerling.com/downloads/layerling-shapes.pdf) führt jede Form der Bibliothek mit allen Einstellungen auf: womit sie beginnt, wie weit sie reicht und was sie bewirkt. Er wird bei jedem Release neu erzeugt.
+
+Mehr dazu: [Alle Formen auf einen Blick](chapter:shapes#alle-formen-auf-einen-blick)
+
+### Wie lasse ich ein Logo bis zu einer bestimmten Tiefe in ein Teil ein?
+
+Setze das Logo, etwa eine Skizze oder eine importierte SVG, vor die Fläche, in die es soll, zum Beispiel über einen Deckel; berühren müssen sich die beiden nicht. Wähle zuerst das Logo, dann das Teil und klicke auf {{ui:editor.tool.punch}}. Wähle {{ui:punch.depthLimit}}, stelle {{ui:punch.depth}} ein, zum Beispiel 1 mm, und klicke auf {{ui:punch.apply}}: Das Teil bekommt eine Tasche mit ebenem Boden in Form des Logos. Das Logo bleibt, wo es ist; lösche es oder blende es aus, wenn du es nicht mehr brauchst. Soll ein Stück in einer zweiten Farbe in der Tasche liegen, stelle ein {{ui:punch.clearance}} ein, damit es hineinpasst.
+
+Mehr dazu: [Einen Umriss durch einen Körper stanzen](chapter:solids-and-holes#einen-umriss-durch-einen-koerper-stanzen)
+
+### Wie baue ich einen Schiffs- oder Flugzeugrumpf aus seinen Querschnitten?
+
+Zeichne jeden Querschnitt (Spant) als eigene Skizze oder importiere ihn als SVG, jeweils mit einem Umriss. Staple sie flach liegend, jeden auf der Höhe, auf der er im Rumpf sitzt, wähle alle aus, bis zu zwölf, und klicke auf {{ui:editor.tool.loftSketches}}. {{ui:inspector.loftSmooth}} in den Einstellungen führt die Wände in einer Kurve durch alle hindurch. Drehe danach den fertigen Körper, um den Rumpf hinzulegen. Willst du später einen Querschnitt ändern, öffne den Körper mit {{ui:group.edit}}.
+
+Mehr dazu: [{{ui:editor.tool.loftSketches}}](chapter:solids-and-holes#schnittmenge)
+
+### Kann ich die Formenbibliothek ausdrucken?
+
+Ja. Im Abschnitt [Alle Formen auf einen Blick](chapter:shapes#alle-formen-auf-einen-blick) stehen alle Formen der Bibliothek in ihren Abschnitten mit Bild und Namen. Der Knopf darüber druckt die Übersicht für sich allein oder speichert sie als PDF, mit einer Linie unter jeder Form für eigene Notizen.
+
+Mehr dazu: [Alle Formen auf einen Blick](chapter:shapes#alle-formen-auf-einen-blick)
+
 ## Drucken und Export
 
 ### STL, 3MF, OBJ oder STEP: Was nehme ich?
@@ -526,7 +626,7 @@ Exportiere 3MF. Jeder Körper behält seine Farbe, und ein Körper, der in mehre
 Zwei beliebige andere legst du unter {{ui:export.colors.combine}} zusammen: Wähle die Farbe, die wegfällt, und die, zu der sie wird. So verschwindet auch eine Farbe, die du fast überall übermalt hast und deren letzte Krümel trotzdem ein eigenes Filament wurden.
 Importierst du die 3MF in ein Bambu-Studio-Projekt, das schon offen ist? Dann behält Bambu Studio die Filamente des Projekts und bemalt die bemalten Flächen mit den Nummern der Datei: Ein Pink, das in der Datei Filament 2 ist, kommt auf Filament 2 des Projekts an. Wähle deshalb im Exportfenster für jede Farbe die Nummer des Filaments, auf dem sie in deinem Drucker liegt. Der Entwurf behält diese Nummern; eine Nummer, die keine Farbe hat, wird in der Datei ein ungenutztes Filament, und {{ui:export.colors.renumber}} bringt die Farben wieder in ihre Reihenfolge.
 
-Übernimmt dein Slicer, zum Beispiel Creality Print, die Farben einzelner Körper nicht, wähle alle Teile aus, klicke {{ui:editor.tool.group}}, schalte {{ui:inspector.multicolor}} ein ([[Umschalt+M]]) und exportiere noch einmal als 3MF. Liegen flache Farbschichten übereinander, lass sie besser getrennt oder als Bündel: Bei einer Gruppe kann die Farbe im Slicer in die Schichten darunter durchschlagen.
+Übernimmt dein Slicer, zum Beispiel Creality Print, die Farben einzelner Körper nicht, wähle alle Teile aus, klicke {{ui:editor.tool.group}}, schalte {{ui:inspector.multicolor}} ein ([[Umschalt+M]]) und exportiere noch einmal als 3MF. Liegen flache Farbschichten übereinander, lass sie besser getrennt oder als Bündel: Bei einer Gruppe kann die Farbe im Slicer in die Schichten darunter durchschlagen. STL trägt nie Farben; PrusaSlicer 2.9 liest bemalte 3MF-Farben (bis zu 15), während Cura 3MF-Farben ignoriert und einen Farbwechsel nach Schichthöhe oder getrennte Dateien je Farbe braucht.
 
 Mehr dazu: [In mehreren Farben bemalen](chapter:shapes#in-mehreren-farben-bemalen)
 
@@ -560,17 +660,48 @@ layerling simuliert keine Bewegungen, Gelenke oder Strömungen, aber du kannst d
 
 Mehr dazu: [Spiel prüfen](chapter:measuring-and-notes#spiel-pruefen), [Drehen und den Drehpunkt setzen](chapter:select-and-arrange#drehen-und-den-drehpunkt-setzen)
 
+### Wie prüfe ich vor dem Drucken, ob ein Deckel auf seine Box passt?
+
+Wähle den Deckel oder seine Box und klicke auf {{ui:editor.tool.clearance}}. Ein Deckel aus {{ui:editor.tool.lid}} bekommt eine eigene Zeile, auch wenn er neben der Box liegt: Die Prüfung setzt ihn in Gedanken geschlossen auf die Box und zeigt den engsten Spalt an der Seite. Geht der Deckel nicht drauf, erscheint rot, was im Weg ist. Ist der Spalt zu eng, mach den Deckel neu mit einem größeren Wert bei {{ui:lid.gap}}. Deckel, die gedreht oder eingeschoben werden, und solche mit Scharnier, Verschlüssen oder Band sowie geteilte stehen als {{ui:clearance.kind.unchecked}} in der Liste; drucke dafür ein kleines Probepaar.
+
+Mehr dazu: [Spiel prüfen](chapter:measuring-and-notes#spiel-pruefen)
+
+
+### Wie ändere ich einen Deckel, wenn ich die Box schon verändert habe?
+
+Wähle die Box oder die Gruppe aus, in der sie steckt, und öffne {{ui:editor.tool.lid}} noch einmal: Das Fenster beginnt mit den Einstellungen des Deckels. Ändere, was du möchtest, zum Beispiel {{ui:lid.slideSide}}, und drücke {{ui:lid.apply}}: Der Deckel wird an seinem Platz geändert, Löcher und andere Teile bleiben erhalten, und es entsteht kein zweiter Deckel. Nur wenn du die eigene Gruppe der Box selbst auflöst, wird der Deckel als neuer gemacht.
+
+Mehr dazu: [Ein Deckel für einen offenen Körper](chapter:edges-and-hollowing#ein-deckel-fuer-einen-offenen-koerper)
+
+### Deckelscharniere und -verschlüsse: Welchen nehme ich?
+
+Bei den Scharnieren unter {{ui:lid.hingeStyle}} öffnet {{ui:lid.hingeStyle.outside}} am weitesten und unterstützt das stiftlose {{ui:lid.hingeSnap}} sowie geteilte Deckel, {{ui:lid.hingeStyle.flush}} versenkt die Gelenke bündig in der Wand (öffnet bis etwa 140°) und {{ui:lid.hingeStyle.pivot}} lässt einen eingelegten Deckel auf seitlichen Stiften drehen (etwa 95°). Bei einer kleinen Box kommt {{ui:lid.hingeDots}} ohne einen Stift aus, der brechen könnte: Zwei Noppen rasten in den Deckel ein. Bei den Verschlüssen unter {{ui:lid.latchStyle}} ziehen {{ui:lid.latchStyle.draw}} am kräftigsten zu (am besten mit {{ui:lid.gasket}}), {{ui:lid.latchStyle.snap}} drucken ohne lose Teile direkt am Deckel, und Clip-Verschlüsse lassen sich mit {{ui:lid.latchInPlace}} ebenfalls am Stück drucken. Druckst du in PLA und öffnest die Box oft, wähle {{ui:lid.latchStyle.turn}}, {{ui:lid.latchStyle.bolt}}, {{ui:lid.latchStyle.slider}} oder {{ui:lid.latchStyle.hook}} – dort biegt sich kein Kunststoff.
+
+Mehr dazu: [Ein Deckel für einen offenen Körper](chapter:edges-and-hollowing#ein-deckel-fuer-einen-offenen-koerper)
+
 ### Warum sagt layerling, ein Teil passe nicht in den Drucker?
 
 Das Teil ragt über den Rand der Platte oder ist höher, als der gewählte Drucker bauen kann. Es ist nur ein Hinweis und lässt sich schließen. Wähle deinen Drucker in den Einstellungen, oder zerlege ein zu großes Teil mit {{ui:editor.tool.split}}.
 
 Mehr dazu: [Wenn etwas nicht passt](chapter:printing#wenn-etwas-nicht-passt)
 
+### Wie passe ich eine Gridfinity-Grundplatte an Schublade und Drucker an und teile sie?
+
+Wähle deinen Drucker unter {{ui:workspace.title}}, schalte {{ui:prop.gridfinityLargePlate}} ein (bis 16 × 16 Einheiten) und trage die Innenmaße der Schublade unter {{ui:prop.gridfinityDrawerWidth}} und {{ui:prop.gridfinityDrawerDepth}} ein: layerling füllt die Schublade mit ganzen 42-mm-Einheiten und festem Rand abzüglich 0,5 mm Spiel. Klicke dann auf {{ui:inspector.gridfinitySplit}}, um die Platte entlang der Zelllinien in möglichst wenige druckbare Stücke zu zerlegen – verbunden mit {{ui:prop.gridfinitySwallowtail}}-Keilen, {{ui:prop.gridfinityClipNotches}} oder {{ui:prop.gridfinityPuzzle}} ohne lose Teile. Mit {{ui:inspector.gridfinitySplitOwnPlates}} landet jedes Stück auf einer eigenen Druckplatte; wo verfügbar, lassen sich auch {{ui:inspector.gridfinitySplitStaggered}} und {{ui:inspector.gridfinitySplitStrips}} zuschalten.
+
+Mehr dazu: [Gridfinity](chapter:threads-and-mechanics#gridfinity)
+
 ### Warum hängen seitliche Löcher beim Drucken oben durch?
 
 Ein waagerecht liegendes Loch muss oben überbrückt werden, und dort hängt das Filament durch. Ein Loch mit einer Spitze oben vermeidet das, weil jede Schicht auf der darunter liegt. Für ein einzelnes Loch fügst du die Form {{ui:shape.teardrop}} hinzu, machst sie zur Aussparung und gruppierst sie mit dem Teil. Für viele Löcher öffnest du {{ui:holePattern.title}} und wählst bei {{ui:holePattern.form}} den Eintrag {{ui:holePattern.form.teardrop}}.
 
 Mehr dazu: [Tropfenbohrung](chapter:threads-and-mechanics#tropfenbohrung)
+
+### Warum warnt das Gussform-Werkzeug vor Hinterschnitten, und was kann ich tun?
+
+Ein Hinterschnitt ist eine Stelle, an der das Modell oberhalb der Trennlinie breiter ist als darunter, sodass sich ein starrer Abguss nicht aus einer starren Form lösen lässt. {{ui:editor.tool.mold}} färbt Hinterschnitte am Modell rot und {{ui:mold.direction.auto}} wählt die Öffnungsrichtung mit dem geringsten Hinterschnitt (mit {{ui:mold.direction.free}} lässt sich auch schräg öffnen). Klemmt eine {{ui:mold.kind.twoPart}} trotzdem, verschiebe {{ui:mold.parting}} an die breiteste Stelle, drehe das Modell, wechsle bei Vertiefungen rundum auf {{ui:mold.pieces.four}} oder wähle eine biegsame Silikonform ({{ui:mold.kind.box}} oder {{ui:mold.kind.skin}}).
+
+Mehr dazu: [Gussformen und Stanzwerkzeuge](chapter:edges-and-hollowing#gussformen-und-stanzwerkzeuge)
 
 ## Rund um layerling
 
@@ -605,6 +736,6 @@ Mehr dazu: [Einen Fehler melden](chapter:files-and-saving#einen-fehler-melden) u
 
 ### Wo kann ich das layerling-Logo herunterladen?
 
-Die Bildmarke, die Wortmarke für helle und dunkle Hintergründe sowie das App-Symbol gibt es als SVG, transparentes PNG und als Komplettpaket (ZIP) auf der [Logo-Seite](/logos.html?lang=de). Du kannst sie gerne in Videos, Anleitungen, Artikeln oder Forenbeiträgen zu layerling verwenden.
+Die Bildmarke, die Wortmarke für helle und dunkle Hintergründe sowie das App-Symbol gibt es als SVG, transparentes PNG und als Komplettpaket (ZIP) auf der [Logo-Seite](/logos.html?lang=de). Du kannst sie gerne in Videos, Anleitungen, Artikeln oder Forenbeiträgen zu layerling verwenden. Dort liegen auch Profilbanner, zum Beispiel für MakerWorld, und „Made in layerling.com“-Badges für die Ecke deiner Modellfotos.
 
 Mehr dazu: [Hilfe und Rückmeldung](chapter:offline-and-install#hilfe-und-rueckmeldung)

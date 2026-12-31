@@ -60,6 +60,8 @@ When a group is made longer, wider or taller, its parts stretch with it as if th
 
 So a plate with a hole 5 mm in from each corner and a slot in the middle, made 40 mm longer, keeps its holes round and 5 mm from the corners, and the slot in the middle. There is no solver behind it and nothing to set up part by part: the same rule holds for every part, so you can tell beforehand what will happen. A turned part counts with the box it takes up in the group and stays turned; a group inside the group counts as one part. When such a group inside stretches, because it reaches across, the same rule holds within it, so holes grouped together stay round too. While you drag a handle, the group stretches as a whole; when you let go, it is built again, in the same undo step. Made smaller than a part needs with its distance, that part shrinks with the group as before, and a message says so. A mirrored, tapered or twisted group, and one with fillets, chamfers or a texture of its own, always stretches everything. Chosen for a group that is stretched already, the setting lays its parts out again at once.
 
+Threads in a resized group follow their own rule, whether the group stretches or keeps its parts. A thread on the wall of a round body, such as a jar or lid, grows or shrinks in diameter with that body when both directions across the axis change equally. Its pitch stays the same. Resize both halves (jar and lid) alike so they still fit together. A thread in a plate or without such a round wall keeps its size so the screw still fits.
+
 ![A plate with a hole 5 mm in from each corner and a slot in the middle, made 40 mm longer with Keep holes and small parts: the holes are still round and 5 mm from the corners, the slot is still in the middle.](shot:group-keep-parts)
 
 ## Bundling
@@ -114,11 +116,15 @@ With {{ui:cutOut.keepBoth}} the part is only a cutting shape: the body comes out
 
 With three or more solids selected, layerling picks the body that overlaps the most of the others (such as a log lying across two others) to get all their cavities in one step; you can pick another under {{ui:cutOut.host}}. The parts stay as they are, {{ui:cutOut.clearance}} applies to all of them, and {{ui:editor.tool.ungroup}} gives each cavity on its own; {{ui:cutOut.keepBoth}} is only available for two bodies.
 
+When a hollow cutting shape such as a tube or a hollowed body leaves a loose core inside it, turn on {{ui:cutOut.removeLoose}} to remove that piece as well; the body stays one group and keeps its exact shape wherever possible.
+
 ## Punching an outline through a body
 
 To cut the outline of one body straight through another or to a depth, select the punch first and then the body to punch, and click {{ui:editor.tool.punch}} in the {{ui:editor.group.combine}} area, or right-click and choose it there. The two need not touch: the punch can stand anywhere in front of the body, and only its outline seen along the {{ui:punch.axis}} counts, so a teapot held over a plate leaves a teapot-shaped opening or pocket. layerling starts with the axis along which the punch stands furthest from the body; X runs left to right, Y front to back, Z up. Choose {{ui:punch.depthThrough}} to cut all the way through, or {{ui:punch.depthLimit}} and set {{ui:punch.depth}} for a flat-bottomed pocket measured from the side the punch stands on, from the outermost point of the body under the outline. {{ui:punch.swap}} turns the roles around, and the {{ui:punch.clearance}} makes the opening larger sideways on every side, 0.2 mm for a printed part that has to fit. {{ui:punch.apply}} groups the opening with the body as an exact sketch body set to hole, so {{ui:editor.tool.ungroup}} takes it out again; the punch stays where it is. Move or turn it and punch again for another opening.
 
 ![{{ui:editor.tool.punch}}](shot:tool-punch)
+
+For {{ui:punch.depthThrough}}, {{ui:cutOut.removeLoose}} also fills the inner rings of a hollow outline so no loose core stays behind inside the cut.
 
 ## Breaking a brick wall into a ruin
 

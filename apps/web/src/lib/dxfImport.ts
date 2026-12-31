@@ -338,8 +338,27 @@ function splinePieces(entity: Entity, closed = false): Piece[] {
   const rawYs = all(entity, 20);
   const weightsGiven = all(entity, 41).map((value) => num(value, 1));
   const count = Math.min(rawXs.length, rawYs.length);
+  // Per DXF spec, group code 41 (weight) is optional per control point and defaults to 1 when omitted.
+  // Pair each 41 with the preceding code 10 unless all count weights are already supplied as a full list.
+  const pairedWeights: number[] = [];
+  let ctrlIndex = -1;
+  let weighted = false;
+  let unpaired = false;
+  for (const [code, value] of entity.pairs) {
+    if (code === 10) {
+      ctrlIndex += 1;
+      pairedWeights.push(1);
+      weighted = false;
+    } else if (code === 41 && ctrlIndex >= 0) {
+      // Several for one point: a list behind the points that is too short, and nobody can say whose they are.
+      if (weighted) unpaired = true;
+      weighted = true;
+      pairedWeights[ctrlIndex] = num(value, 1);
+    }
+  }
+  const weightsResolved = weightsGiven.length === count ? weightsGiven : unpaired ? [] : pairedWeights.slice(0, count);
   if (count >= degree + 1 && rawKnots.length === count + degree + 1 && degree >= 1) {
-    const rational = weightsGiven.length === count && weightsGiven.some((weight) => Math.abs(weight - 1) > 1e-12);
+    const rational = weightsResolved.length === count && weightsResolved.some((weight) => Math.abs(weight - 1) > 1e-12);
     const split = rational || degree > 3 ? 4 : 1;
     // Each piece costs two de Boor pyramids of (degree + 1)^2 steps: a few kilobytes with a very high degree kept the
     // page busy for minutes before the piece limit was ever counted (Antigravity round 32). Refused up front instead,
@@ -349,7 +368,7 @@ function splinePieces(entity: Entity, closed = false): Piece[] {
     const knots = rawKnots.map((value) => coord(value));
     const xs = rawXs.slice(0, count).map((value) => coord(value));
     const ys = rawYs.slice(0, count).map((value) => coord(value));
-    const weights = rational ? weightsGiven : new Array(count).fill(1);
+    const weights = rational ? weightsResolved : new Array(count).fill(1);
     const homogeneous = Array.from({ length: count }, (_, index) => [xs[index] * weights[index], ys[index] * weights[index], weights[index]]);
     const pieces: Piece[] = [];
     for (let k = degree; k < count; k += 1) {

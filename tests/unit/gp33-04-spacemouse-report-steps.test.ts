@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import * as THREE from "three";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { createNavlibCameraModel, type NavlibCameraHost } from "@/lib/navlibCamera";
+import { createNavlibCameraModel, NAVLIB_PAN_ZOOM_SCALE, type NavlibCameraHost } from "@/lib/navlibCamera";
 import { spaceMouseReportState, startSpaceMouseReport, stopSpaceMouseReport } from "@/lib/spaceMouseReport";
 
 /** A camera that looks at the middle from the front right and above, square to no side, and its model for 3DxWare. */
@@ -52,9 +52,9 @@ describe("the 3D mouse report's steps when the view did not take one of them (gp
     stopSpaceMouseReport();
     const { frames } = spaceMouseReportState().result!.data;
     expect(frames).toHaveLength(2);
-    // From 9 mm to 10 mm, not from the first step's 1 mm.
+    // From 9 mm to 10 mm, not from the first step's 1 mm (page took 1 * NAVLIB_PAN_ZOOM_SCALE mm on the first step).
     expect(frames[1].fromItsLast!.mm).toBeCloseTo(1, 3);
-    expect(frames[1].fromPage.mm).toBeCloseTo(9, 3);
+    expect(frames[1].fromPage.mm).toBeCloseTo(10 - NAVLIB_PAN_ZOOM_SCALE, 3);
     // It read the page's camera before the step at 9 mm, not again before this one.
     expect(frames[1].readFirst).toBe(false);
   });

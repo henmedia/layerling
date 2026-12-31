@@ -1,5 +1,7 @@
+import { scaledSlopePatch } from "@/lib/edgeTreatmentHistory";
+import { eggScaledPatch, isParametricEgg } from "@/lib/eggPlan";
 import { pulleySizedPatch } from "@/lib/pulleyGeometry";
-import { scaledHorizontalShapePatch } from "@/lib/scaleByPercent";
+import { cagedLadderScaledPatch, innerMeasuresScaledPatch, pipeClampScaledPatch, scaledHorizontalShapePatch } from "@/lib/scaleByPercent";
 import { shapeDepth, shapeWidth } from "@/lib/workplaneShapes";
 import type { WorkplaneShape } from "@/types/layerling";
 
@@ -31,6 +33,42 @@ export function isSameSize(factors: SizeFactors) {
  */
 export function resizedCopy(shape: WorkplaneShape, factors: SizeFactors): WorkplaneShape {
   if (isSameSize(factors)) return shape;
-  // A GT2 pulley (Discussion #1319) grows by its teeth and belt width, or its box went back to what they make.
-  return { ...shape, ...pulleySizedPatch(shape, { ...scaledHorizontalShapePatch(shape, factors.width, factors.depth), height: shape.height * factors.height }) };
+  const plain = !shape.importedMesh && !shape.cadBrep && !shape.groupedShapes?.length;
+  const height = shape.height * factors.height;
+  const uniformXZ = Math.abs(factors.width - factors.depth) <= 1e-6 * Math.max(1, factors.width, factors.depth);
+  const uniform = uniformXZ && Math.abs(factors.width - factors.height) <= 1e-6 * Math.max(1, factors.width, factors.height);
+  if (plain && uniform && isParametricEgg(shape)) {
+    return {
+      ...shape,
+      ...eggScaledPatch(shape, factors.width),
+      ...(scaledSlopePatch(shape, { x: factors.width, z: factors.depth, height: factors.height }) ?? {}),
+    };
+  }
+  // Its inner measures follow only what grew with its proportions kept: a copy pulled at one side, the height or a free
+  // corner kept them, and so does the next. The grid rounds each side by itself, so the factors need not be the same.
+  const smallest = Math.min(factors.width, factors.depth, factors.height);
+  const largest = Math.max(factors.width, factors.depth, factors.height);
+  const proportional = largest / smallest < 1.05 && [factors.width, factors.depth, factors.height].every((factor) => Math.abs(factor - 1) > 1e-6);
+  const innerPatch = plain && proportional ? innerMeasuresScaledPatch(shape, factors.width, factors.depth, factors.height) : {};
+  const hasInner = Object.keys(innerPatch).length > 0;
+  const basePatch: Partial<WorkplaneShape> = {
+    ...scaledHorizontalShapePatch(shape, factors.width, factors.depth),
+    ...((shape.kind === "box" || shape.kind === "roundedBox") && shape.boxFrame && shape.boxFrameZ ? { boxFrameZ: shape.boxFrameZ * factors.height } : {}),
+    ...((proportional ? scaledSlopePatch(shape, { x: factors.width, z: factors.depth, height: factors.height }) : null) ?? {}),
+    height,
+    ...innerPatch,
+  };
+  // A GT2 pulley (Discussion #1319) grows by its teeth and belt width, or its box went back to what they make;
+  // shapes already resolved by innerMeasuresScaledPatch skip a second pass through pulleySizedPatch.
+  const preScaled = hasInner && (shape.kind === "turningKnob" || shape.kind === "shelfConnector" || shape.kind === "pipeFitting" || shape.kind === "shapedCylinder");
+  const sized = preScaled ? basePatch : pulleySizedPatch(shape, basePatch);
+  const pipeClampFactor = uniformXZ
+    ? factors.width
+    : Math.abs(Math.log(factors.width)) >= Math.abs(Math.log(factors.depth)) ? factors.width : factors.depth;
+  const rebuilt = plain && proportional && shape.kind === "cagedLadder"
+    ? { ...cagedLadderScaledPatch(shape, factors.height), ...(uniform ? {} : { width: shapeWidth(shape) * factors.width, depth: shapeDepth(shape) * factors.depth, size: basePatch.size }) }
+    : plain && proportional && shape.kind === "pipeClamp"
+      ? pipeClampScaledPatch(shape, pipeClampFactor, height)
+      : null;
+  return { ...shape, ...sized, ...(rebuilt ?? {}) };
 }

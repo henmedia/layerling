@@ -10,6 +10,7 @@ import type { ProjectAsset, WorkplaneNote, WorkplaneShape } from "@/types/layerl
 import { withListFolder } from "@/lib/listFolders";
 import { madeToKeep, measuredForView } from "@/lib/manifoldHandle";
 import { withoutLinksOutside } from "@/lib/newDesignFromSelection";
+import { ensureVasePatternMapsForShapes } from "@/lib/vasePatternMaps";
 
 /*
  * A custom shape on its way into the library and back out (#109): the bodies
@@ -27,6 +28,7 @@ export function customShapeFingerprint(shapes: WorkplaneShape[]) {
 
 /** Bodies packed as a custom shape: centred on the origin, standing on the plate, with a preview and the notes pinned to them. */
 export async function packCustomShape(parts: WorkplaneShape[], name: string, assets: ProjectAsset[], notes: WorkplaneNote[], settings: PackSettings) {
+  await ensureVasePatternMapsForShapes(parts);
   const box = madeToKeep(() => boundsForShapes(parts));
   // A shape on the server may be opened like a design: links to bodies not saved with it are dropped (Antigravity round 34).
   const kept = shapesForLibrary(withoutLinksOutside(parts), box);

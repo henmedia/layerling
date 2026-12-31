@@ -11,7 +11,7 @@ summary: مكتبة الأشكال، الأبعاد بالأرقام وبالم�
 
 ![مكتبة الأشكال. كل صورة صغيرة مرسومة من الهندسة الفعلية للشكل.](shot:shape-menu)
 
-المكتبة قائمة واحدة مقسّمة إلى أقسام، من {{ui:library.section.basic}} إلى {{ui:library.section.bricksAdapter}}، وبجانب كل قسم عدد الأشكال فيه. النقر على اسم قسم يطويه، ويتذكر المتصفح ما طويته؛ في المرة الأولى تكون كلها مفتوحة. وفي الأعلى يحفظ {{ui:library.recent}} آخر أربعة أشكال أضفتها. وحقل البحث يجد الشكل باسمه وبكلمات أخرى تدل عليه، بالإنجليزية والألمانية أيضًا: "USB" يجد {{ui:shape.port}}. أثناء الكتابة لا تظهر إلا الأقسام التي فيها نتيجة؛ والحقل الفارغ يعيد أقسامك المطوية كما كانت. و{{ui:myShapes.title}} في الأعلى سطر واحد إلى أن تحفظ فيه شكلًا. يطوي {{ui:library.foldAll}}، تحت حقل البحث، كل الأقسام دفعة واحدة ويصبح {{ui:library.openAll}}؛ و{{ui:library.chooseSections}} يتيح لك أن تحدد الأقسام التي تعرضها المكتبة أصلًا، لتلك التي لا تستخدمها أبدًا. والقسم المخفي يبقى في البحث، فتبقى أشكاله سهلة الإيجاد، والسطر في الأسفل يذكر كم قسمًا مخفيًا ويعيد الاختيار. وتظهر الأشكال المعلّمة كمفضّلة أيضًا تحت {{ui:library.favorites}} بعد {{ui:library.recent}} مباشرةً؛ ويمكن طيّ {{ui:myShapes.title}} و{{ui:library.recent}} و{{ui:library.favorites}} وإخفاؤها عبر {{ui:library.chooseSections}} أيضًا، وعند طيّ {{ui:myShapes.title}} يدويًا تختفي أزراره كذلك.
+المكتبة قائمة واحدة مقسّمة إلى أقسام، من {{ui:library.section.basic}} إلى {{ui:library.section.bricksAdapter}}، وبجانب كل قسم عدد الأشكال فيه. النقر على اسم قسم يطويه، ويتذكر المتصفح ما طويته؛ في المرة الأولى تكون كلها مفتوحة. وفي الأعلى يحفظ {{ui:library.recent}} آخر أربعة أشكال أضفتها. وحقل البحث يجد الشكل باسمه وبكلمات أخرى تدل عليه، بالإنجليزية والألمانية أيضًا: "USB" يجد {{ui:shape.port}}. أثناء الكتابة لا تظهر إلا الأقسام التي فيها نتيجة؛ والحقل الفارغ يعيد أقسامك المطوية كما كانت. و{{ui:myShapes.title}} في الأعلى سطر واحد إلى أن تحفظ فيه شكلًا. يطوي {{ui:library.foldAll}}، تحت حقل البحث، كل الأقسام دفعة واحدة ويصبح {{ui:library.openAll}}؛ و{{ui:library.chooseSections}} يتيح لك أن تحدد الأقسام التي تعرضها المكتبة أصلًا، لتلك التي لا تستخدمها أبدًا. والقسم المخفي يبقى في البحث، فتبقى أشكاله سهلة الإيجاد، والسطر في الأسفل يذكر كم قسمًا مخفيًا ويعيد الاختيار. وتظهر الأشكال المعلّمة كمفضّلة أيضًا تحت {{ui:library.favorites}} بعد {{ui:library.recent}} مباشرةً؛ ويمكن طيّ {{ui:myShapes.title}} و{{ui:library.recent}} و{{ui:library.favorites}} وإخفاؤها عبر {{ui:library.chooseSections}} أيضًا، وعند طيّ {{ui:myShapes.title}} يدويًا تختفي أزراره كذلك. للحصول على نظرة عامة قابلة للطباعة لجميع الأشكال مع مساحة للملاحظات، راجع [كل الأشكال في لمحة واحدة](#all-shapes-at-a-glance).
 
 تُغلق المكتبة بعد كل شكل تختاره. بشريط العنوان تنقلها إلى حيث لا تحجب الموضع الذي تستهدفه، فوق لوحة الخصائص مثلًا؛ والنقر المزدوج على شريط العنوان يعيدها تحت زرها، ويتذكر المتصفح المكان الذي تركتها فيه. والدبوس في شريط العنوان يُبقي المكتبة مفتوحة بينما تضع عدة أشكال تباعًا. بحوافّها اليسرى واليمنى والسفلية وزاويتيها السفليتين تغيّر حجمها، بالعرض والارتفاع اللذين تسمح بهما شاشتك؛ ويتذكّر المتصفح هذا الحجم أيضًا، والنقر المزدوج على حافة يعيده كما كان. وعندما تضيّقها تتخلى المكتبة عن الأسماء وتعرض الصور فقط، ويظهر الاسم عندما تشير إلى شكل.
 
@@ -21,18 +21,19 @@ summary: مكتبة الأشكال، الأبعاد بالأرقام وبالم�
 
 ما تقدمه المكتبة:
 
-- **{{ui:library.section.basic}}:** {{ui:shape.box}}، {{ui:shape.roundedBox}}، {{ui:shape.cylinder}}، {{ui:shape.shapedCylinder}}، {{ui:shape.slot}}، {{ui:shape.ellipse}}، {{ui:shape.polygon}} (من ثلاثة إلى أربعة وعشرين ضلعًا)، {{ui:shape.wedge}}، {{ui:shape.cove}}، {{ui:shape.profileBar}}، {{ui:shape.roof}}، {{ui:shape.sphere}}، {{ui:shape.cone}}، {{ui:shape.curvedCone}} (ينحني جانبه إلى الداخل على شكل بوق مثل السطح الكاذب الكروي أو إلى الخارج على شكل قبة؛ يضبط ذلك {{ui:prop.curvedConeTop}} و{{ui:prop.curvedConeBend}}، ويمكن تفريغه وتنعيم حوافه مثل أي جسم دقيق)، {{ui:shape.pyramid}} (من ثلاثة إلى أربعة وعشرين ضلعًا، لذا ثلاثية الأضلاع أيضًا)، {{ui:shape.trapezohedron}} (من 3 إلى 24 ضلعًا، مع ضعف هذا العدد من أوجه الطائرة الورقية المسطحة؛ الافتراضي 5 أي نرد بعشرة أوجه، وبثلاثة أضلاع عندما يكون الارتفاع نحو 1.0607 ضعف العرض ينتج مكعب يقف على زاويته)، {{ui:shape.gemstone}}, {{ui:shape.roundRoof}}، {{ui:shape.halfSphere}}، {{ui:shape.paraboloid}} (قبة تضيق إلى رأس مستدير، وينخفض ارتفاعها بمربع المسافة عن المحور)، {{ui:shape.head}} (رأس أو خوذة خام أملس بلا وجه ولا حاجب ولا فتحات عيون، لبناء خوذة تنكرية أو مانيكان؛ وتحوّله {{ui:prop.headCrown}} و{{ui:prop.headJaw}} و{{ui:prop.headNeck}} و{{ui:prop.headTop}} من شكل البيضة مرورًا بشكل الجرس إلى أنبوب مستقيم، وطوله بحسب ما تجعله، ويمكن تفريغه وإزاحته واستخدامه في القطع كأي جسم دقيق)، {{ui:shape.egg}} (بيضة مصمتة، أو مع {{ui:prop.eggParts}} نصفان مجوّفان لملئهما بالحلوى يُثبَّتان بسن لولبي أو بالإدخال أو بنقرة تثبيت ويقفان جنبًا إلى جنب جاهزين للطباعة؛ وتضبط {{ui:prop.eggWidest}} و{{ui:prop.eggBase}} و{{ui:prop.eggHole}} شكلها أكثر؛ ويمنحها {{ui:eggParts.crack}} و{{ui:eggParts.broken}} شقًا متعرجًا، أخدودًا حولها أو قشرتين منفصلتين)، {{ui:shape.torus}}، {{ui:shape.sector}} و{{ui:shape.arrow}}.
+- **{{ui:library.section.basic}}:** {{ui:shape.box}}، {{ui:shape.roundedBox}}، {{ui:shape.cylinder}}، {{ui:shape.shapedCylinder}}، {{ui:shape.slot}}، {{ui:shape.ellipse}}، {{ui:shape.polygon}} (من ثلاثة إلى أربعة وعشرين ضلعًا)، {{ui:shape.wedge}}، {{ui:shape.cove}}، {{ui:shape.profileBar}}، {{ui:shape.roof}}، {{ui:shape.sphere}}، {{ui:shape.cone}}، {{ui:shape.curvedCone}} (ينحني جانبه إلى الداخل على شكل بوق مثل السطح الكاذب الكروي أو إلى الخارج على شكل قبة؛ يضبط ذلك {{ui:prop.curvedConeTop}} و{{ui:prop.curvedConeBend}}، ويمكن تفريغه وتنعيم حوافه مثل أي جسم دقيق)، {{ui:shape.pyramid}} (من ثلاثة إلى أربعة وعشرين ضلعًا، لذا ثلاثية الأضلاع أيضًا)، {{ui:shape.trapezohedron}} (من 3 إلى 24 ضلعًا، مع ضعف هذا العدد من أوجه الطائرة الورقية المسطحة؛ الافتراضي 5 أي نرد بعشرة أوجه، وبثلاثة أضلاع عندما يكون الارتفاع نحو 1.0607 ضعف العرض ينتج مكعب يقف على زاويته؛ ويقطع {{ui:prop.trapezohedronTopFlat}} و{{ui:prop.trapezohedronBottomFlat}} إحدى القمتين أو كلتيهما بشكل مسطح لأشكال الماس أو الأحجار الكريمة)، {{ui:shape.gemstone}}, {{ui:shape.roundRoof}}، {{ui:shape.halfSphere}}، {{ui:shape.paraboloid}} (قبة تضيق إلى رأس مستدير، وينخفض ارتفاعها بمربع المسافة عن المحور)، {{ui:shape.head}} (رأس أو خوذة خام أملس بلا وجه ولا حاجب ولا فتحات عيون، لبناء خوذة تنكرية أو مانيكان؛ وتحوّله {{ui:prop.headCrown}} و{{ui:prop.headJaw}} و{{ui:prop.headNeck}} و{{ui:prop.headTop}} من شكل البيضة مرورًا بشكل الجرس إلى أنبوب مستقيم، وطوله بحسب ما تجعله، ويمكن تفريغه وإزاحته واستخدامه في القطع كأي جسم دقيق)، {{ui:shape.egg}} (بيضة مصمتة، أو مع {{ui:prop.eggParts}} نصفان مجوّفان لملئهما بالحلوى يُثبَّتان بسن لولبي أو بالإدخال أو بنقرة تثبيت ويقفان جنبًا إلى جنب جاهزين للطباعة؛ وتضبط {{ui:prop.eggWidest}} و{{ui:prop.eggBase}} و{{ui:prop.eggHole}} شكلها أكثر؛ ويمنحها {{ui:eggParts.crack}} و{{ui:eggParts.broken}} شقًا متعرجًا، أخدودًا حولها أو قشرتين منفصلتين)، {{ui:shape.torus}}، {{ui:shape.sector}} و{{ui:shape.arrow}}.
 - **{{ui:library.section.vessels}}:** {{ui:shape.loft}} من حد خارجي إلى آخر، من مربع إلى دائرة مثلًا، و{{ui:shape.tube}}، و{{ui:shape.bentTube}} المكوّن من اثنتي عشرة قطعة مستقيمة كحد أقصى بينها انحناءات، و{{ui:shape.vase}} و{{ui:vase.purposePot}} و{{ui:prop.vaseLamp}}.
 - **{{ui:library.section.holes}}:** {{ui:shape.counterbore}} و{{ui:shape.countersink}} لرؤوس البراغي، و{{ui:shape.teardrop}} للثقوب الأفقية، و{{ui:shape.port}} لمقابس USB وHDMI وDisplayPort وRJ45. تقطع {{ui:threadInsert.title}} و{{ui:magnetPocket.title}} ثقوبهما مباشرة في الجسم الذي حددته؛ ولا تُسحبان إلى التصميم. مع {{ui:shape.keyhole}} تُعلَّق القطعة على مسمار أو برغي في الجدار.
 - **{{ui:library.section.connections}}:** {{ui:shape.thread}} (قضيب ملولب، برغي، صامولة وثقب ملولب)، و{{ui:shape.washer}} (ISO 7089), {{ui:shape.finishingWasher}} تحت برغي غاطس الرأس، و{{ui:shape.turningKnob}} (نجمي أو مجنج أو مؤشر أو مخدد لبرغي أو صامولة أو حشوة أو عمود جاهز)، و{{ui:shape.hinge}} التي تُطبع جاهزة للحركة، و{{ui:shape.foldingHandle}} (مقبض حمل ينطوي مسطحًا ويُطبع جاهزًا)، و{{ui:shape.dovetail}} و{{ui:shape.pipeClamp}}. المزيد في [الأسنان اللولبية والميكانيكا](chapter:threads-and-mechanics).
 - **{{ui:library.section.enclosure}}:** {{ui:shape.screwBoss}} للحشوات الملولبة التي تُثبَّت بالحرارة وللبراغي ذاتية التسنين، و{{ui:shape.snapFit}} مع نتوء الإمساك المقابل له، و{{ui:shape.latch}} و{{ui:shape.rib}} أو الدعامة الزاوية. المزيد في [الأسنان اللولبية والميكانيكا](chapter:threads-and-mechanics).
-- **{{ui:library.section.mechanics}}:** {{ui:shape.spring}} و{{ui:shape.gear}} و{{ui:shape.wormGearSet}} و{{ui:shape.hirth}} و{{ui:shape.pulley}} و{{ui:shape.ropePulley}} و{{ui:shape.bearing}}. {{ui:shape.stepperMotor}} محرك NEMA 17 بمقاسه الحقيقي لتبني حوله حاملًا أو علبة.
+- **{{ui:library.section.mechanics}}:** {{ui:shape.spring}} و{{ui:shape.gear}} و{{ui:shape.wormGearSet}} و{{ui:shape.hirth}} و{{ui:shape.pulley}} و{{ui:shape.ropePulley}} و{{ui:shape.knurl}} للمقابض و{{ui:shape.bearing}}.
+- **{{ui:library.section.machineParts}}:** {{ui:shape.stepperMotor}} محرك NEMA 17 بمقاسه الحقيقي لتبني حوله حاملًا أو علبة. {{ui:shape.linearRail}} سكة MGN9 أو MGN12 بمقاسها الحقيقي مع عربتها.
 - **{{ui:library.section.systems}}:** علب وألواح {{ui:shape.gridfinity}}، و{{ui:shape.toolInsert}}، و{{ui:shape.sbcBoard}}، حاسوب أحادي اللوحة بمقاسه الحقيقي لتبني حوله علبة، و{{ui:shape.fan}}، مراوح شعاعية ومحورية يمكن لثقوب براغيها وفتحات هوائها أن تمتد عبر الجدار، و{{ui:shape.vesaPlate75}}، و{{ui:shape.energyChain}}، و{{ui:shape.marbleTrack}} لألعاب الكرات المتدحرجة.
-- **{{ui:library.section.wallSystem}}:** {{ui:shape.skadis}} و{{ui:shape.skadisBin}} و{{ui:shape.skadisCup}} و{{ui:shape.skadisBoard}}، للألواح المثقّبة ذات الشقوق 5 × 15 مم على شبكة 40 مم، إضافة إلى {{ui:shape.skadisRail}} و{{ui:shape.skadisRailPeg}} و{{ui:shape.skadisOpenGrid}} و{{ui:shape.skadisOpenGridSnap}} و{{ui:shape.skadisOpenGridConnector}} و{{ui:shape.skadisTClip}} و{{ui:shape.skadisTClipSeat}} و{{ui:shape.skadisJoiner}} و{{ui:shape.skadisEdgeJoiner}} و{{ui:shape.skadisSnapPeg}}، و{{ui:shape.frenchCleat}} لأي جدار. المزيد في [الأسنان اللولبية والميكانيكا](chapter:threads-and-mechanics).
+- **{{ui:library.section.wallSystem}}:** {{ui:shape.skadis}} و{{ui:shape.skadisBin}} و{{ui:shape.skadisCup}} و{{ui:shape.skadisBoard}}، للألواح المثقّبة ذات الشقوق 5 × 15 مم على شبكة 40 مم، إضافة إلى {{ui:shape.skadisRail}} و{{ui:shape.skadisRailPeg}} و{{ui:shape.skadisOpenGrid}} و{{ui:shape.skadisOpenGridSnap}} و{{ui:shape.skadisOpenGridConnector}} و{{ui:shape.skadisTClip}} و{{ui:shape.skadisTClipSeat}} و{{ui:shape.skadisJoiner}} و{{ui:shape.skadisEdgeJoiner}} و{{ui:shape.skadisSnapPeg}}، و{{ui:shape.frenchCleat}} و{{ui:shape.shelfConnector}} لأي جدار. المزيد في [الأسنان اللولبية والميكانيكا](chapter:threads-and-mechanics).
 - **{{ui:library.section.lettering}}:** {{ui:shape.text}}، وأيضًا على طول قوس دائري أو منحنى خاص بك، و{{ui:shape.braille}} و{{ui:shape.nameTag}} و{{ui:shape.iconTag}} و{{ui:shape.qrCode}}. المزيد في [النص](chapter:text).
-- **{{ui:library.section.decorative}}:** {{ui:shape.star}} و{{ui:shape.heart}} و{{ui:shape.crescent}} و{{ui:shape.knurl}} للمقابض و{{ui:shape.patties}}، وهو لوح بنقش للاستنسل والأختام، و{{ui:shape.pictureFrame}}.
+- **{{ui:library.section.decorative}}:** {{ui:shape.star}} و{{ui:shape.heart}} و{{ui:shape.crescent}} و{{ui:shape.patties}}، وهو لوح بنقش للاستنسل والأختام، و{{ui:shape.pictureFrame}}.
 - **{{ui:library.section.helpers}}:** {{ui:shape.ruler}}، وهي أداة قياس فقط ولا تظهر أبدًا في التصدير.
-- **{{ui:library.section.architecture}}:** {{ui:shape.archPart}} (بتسعة طُرُز للنوافذ والأبواب والأسقف واللافتات)، و{{ui:shape.houseRoof}} و{{ui:shape.corrugatedSheet}} و{{ui:shape.windowFrame}} و{{ui:shape.cagedLadder}} و{{ui:shape.entryStairs}} و{{ui:shape.gratingPlatform}}.
+- **{{ui:library.section.architecture}}:** {{ui:shape.archPart}} (بتسعة طُرُز للنوافذ والأبواب والأسقف واللافتات)، و{{ui:shape.houseRoof}} و{{ui:shape.corrugatedSheet}} و{{ui:shape.windowFrame}} و{{ui:shape.cagedLadder}} و{{ui:shape.latticeTower}} و{{ui:shape.entryStairs}} و{{ui:shape.gratingPlatform}}.
 - **{{ui:library.section.bricks}}:** قطع بناء تثبت على نتوءات النظام المعتاد بكل المقاسات: {{ui:brick.entry.plate}}، {{ui:brick.entry.tile}}، {{ui:brick.entry.jumper}}، {{ui:brick.entry.corner}}، {{ui:brick.entry.baseplate}}، {{ui:shape.brick}}، قطع مائلة، {{ui:brick.entry.ridge}}، {{ui:brick.entry.round}}، {{ui:brick.entry.cone}}، {{ui:brick.entry.arch}}، {{ui:brick.entry.steps}}، {{ui:brick.entry.gutter}}، {{ui:brick.type.figure}}، {{ui:brick.type.movingFigure}}، {{ui:brick.entry.pinHole}}، وقطع كبيرة وصغيرة (ميني).
 
 تحصل على مثلث بطريقتين: {{ui:shape.polygon}} بثلاثة أضلاع هو مثلث متساوي الساقين، وهو "Roof" في Tinkercad، و{{ui:shape.wedge}} هو مثلث قائم الزاوية. كلاهما منشورات ثلاثية حقيقية. لثقب مثلث، انسخ الشكل، واجعل النسخة أصغر، وعلمها كثقب وقم بمحاذاتها مع {{ui:editor.tool.centerOnWorkplane}} أو {{ui:editor.tool.align}}. يوسّط {{ui:editor.tool.align}} شكل {{ui:shape.polygon}} ثلاثي الأضلاع حول مركزه الهندسي بدلًا من مربع الإحاطة، بينما يعمل {{ui:editor.tool.centerOnWorkplane}} و{{ui:shape.wedge}} مع مربع الإحاطة، وهو أصغر صندوق يحيط بالشكل، لذا فإن المربع المنصف يظل محسوبًا كمربع كامل. البحث عن الأوامر ([[Ctrl]]+[[K]]) يجد كلا الشكلين أيضًا تحت "مثلث"، والمضلع تحت "سقف". تعرض خصائص الإسفين أيضًا {{ui:prop.wedgeAngle}}، أي زاوية ميله بالنسبة إلى اللوحة. اكتب زاوية فيتغير الارتفاع ليناسبها بالعرض نفسه، وهذا مفيد لإمالة سطح عمل على وجه.
@@ -49,11 +50,257 @@ summary: مكتبة الأشكال، الأبعاد بالأرقام وبالم�
 
 يمكن قصّ {{ui:shape.cylinder}} بالطريقة نفسها: تحت 360° تترك {{ui:prop.cylinderAngle}} شريحة مثل قطعة من الكعكة، من الساعة الثانية عشرة باتجاه عقارب الساعة. تُخفى عندها الإعدادات التي لا تؤثر في الشريحة، مثل الأضلاع. تبقى الشريحة جسمًا دقيقًا.
 
-يحوّل {{ui:prop.boxFrame}} شكل {{ui:shape.box}} إلى إطار مفتوح بخطوة واحدة: لا تبقى إلا القضبان على طول حوافه الاثنتي عشرة. تحدد {{ui:prop.boxFrameX}} و{{ui:prop.boxFrameY}} و{{ui:prop.boxFrameZ}} الفتحة التي تنفذ في الاتجاهات الثلاثة؛ وما يبقى من العرض والطول والارتفاع يشكّل القضبان، بسماكة 2 مم في البداية. الصندوق المائل أو المتضيّق أو المستدق لا يمكن أن يكون إطارًا، لذلك يكون المفتاح رماديًا هناك. يبقى الإطار جسمًا دقيقًا للتقويس وتصدير STEP. الفتحة 0 تُسقط القطوع التي تحتاجها: عندما تكون {{ui:prop.boxFrameZ}} صفرًا يصبح الصندوق أنبوبًا مربعًا. يمكن أن يكون {{ui:shape.roundedBox}} إطارًا أيضًا: يقوّس تقويس زواياه الحواف الخارجية القائمة للإطار، وتقويس أعلاه وأسفله الحواف الخارجية حول الأعلى والأسفل، وتبقى كل فتحة بعيدة بهذا القدر على الأقل عن الجوانب والأعلى والأسفل. إلى جانب نقطة الزاوية، تضبط نقطة في الأمام تقويس الحواف العلوية؛ وفي {{ui:shape.box}} العادي تحوّله أول سحبة إلى {{ui:shape.roundedBox}}. في خصائص الشكل {{ui:shape.box}} العادي يؤدي {{ui:prop.cornerFillet}} و{{ui:prop.topBottomFillet}} ما تؤديه النقطتان نفسه، لكن بإدخال رقم. تتقوّس زوايا الفتحات الثلاث كلها، على الأوجه الستة، معًا: مثل الزوايا الخارجية ما دام {{ui:prop.boxFrameInnerLinked}} مفعّلًا؛ وعند إيقافه يقوّسها {{ui:prop.boxFrameInnerRadius}} وحدها، كل فتحة حتى نصف ضلعها الأضيق. مع {{ui:prop.boxFrameInnerEach}} تحصل كل فتحة على منزلق خاص بها: الأعلى والأسفل، والأمام والخلف، واليسار واليمين.
+يحوّل {{ui:prop.boxFrame}} شكل {{ui:shape.box}} إلى إطار مفتوح بخطوة واحدة: لا تبقى إلا القضبان على طول حوافه الاثنتي عشرة. تحدد {{ui:prop.boxFrameX}} و{{ui:prop.boxFrameY}} و{{ui:prop.boxFrameZ}} الفتحة التي تنفذ في الاتجاهات الثلاثة؛ وما يبقى من العرض والطول والارتفاع يشكّل القضبان، بسماكة 2 مم في البداية. الصندوق المائل أو المتضيّق أو المستدق لا يمكن أن يكون إطارًا، لذلك يكون المفتاح رماديًا هناك. يبقى الإطار جسمًا دقيقًا للتقويس وتصدير STEP. الفتحة 0 تُسقط القطوع التي تحتاجها: عندما تكون {{ui:prop.boxFrameZ}} صفرًا يصبح الصندوق أنبوبًا مربعًا. يمكن أن يكون {{ui:shape.roundedBox}} إطارًا أيضًا: يقوّس تقويس زواياه الحواف الخارجية القائمة للإطار، وتقويس أعلاه وأسفله الحواف الخارجية حول الأعلى والأسفل، وتبقى كل فتحة بعيدة بهذا القدر على الأقل عن الجوانب والأعلى والأسفل. إلى جانب نقطة الزاوية، تضبط نقطة في الأمام تقويس الحواف العلوية؛ وفي {{ui:shape.box}} العادي تحوّله أول سحبة إلى {{ui:shape.roundedBox}}. في خصائص الشكل {{ui:shape.box}} العادي يؤدي {{ui:prop.cornerFillet}} و{{ui:prop.topBottomFillet}} ما تؤديه النقطتان نفسه، لكن بإدخال رقم. تتقوّس زوايا الفتحات الثلاث كلها، على الأوجه الستة، معًا: مثل الزوايا الخارجية ما دام {{ui:prop.boxFrameInnerLinked}} مفعّلًا؛ وعند إيقافه يقوّسها {{ui:prop.boxFrameInnerRadius}} وحدها، كل فتحة حتى نصف ضلعها الأضيق. مع {{ui:prop.boxFrameInnerEach}} تحصل كل فتحة على منزلق خاص بها: الأعلى والأسفل، والأمام والخلف، واليسار واليمين. في الأنبوب المربع، أي عندما تكون {{ui:prop.boxFrameZ}} عند 0 والزوايا مدورة، يُبقي {{ui:prop.boxFrameEven}} الجدار عند الزوايا بالسمك نفسه كما على الجوانب، ويمكن عندها أن يكون الجدار أرق من {{ui:prop.cornerFillet}}؛ وعند إيقافه لا يكون أرق من ذلك أبدًا.
 
 في {{ui:shape.polygon}} يوجد شريط التمرير {{ui:prop.cornerFillet}} تحت {{ui:prop.sides}} ونقطة سحب على النموذج، كما في {{ui:shape.roundedBox}}. يُطبَّق نصف قطر واحد على كل الزوايا، مهما كان عدد الأضلاع. وهو بالمليمتر، لذلك يحافظ المضلع الممدود على زواياه المستديرة؛ وأكبر قيمة هي النقطة التي يلتقي عندها تنعيم الزوايا المتجاورة، والقيمة 0 تعني المضلع العادي.
 
 يدير {{ui:prop.polygonFlat}} المضلع بمقدار نصف ضلع، فيصبح في الأمام ضلع مستوٍ بدلًا من زاوية. يُقاس الطول والعرض على الإطار المحيط بالمضلع: المثمّن يلامسه عادةً بأربع زوايا، فيكون القياسان من زاوية إلى زاوية؛ ومع تشغيل المفتاح يلامسه بأربعة أضلاع مستوية ويكون القياسان من ضلع إلى ضلع، وهو مقاس مفتاح الربط. أما السداسي فتصبح أضلاعه المستوية في الأمام والخلف بدلًا من اليمين واليسار. عند تبديل المفتاح يبقى الجسم كما هو ويتغير الرقمان معه.
+
+## كل الأشكال في لمحة واحدة
+
+كل أشكال المكتبة في أقسامها، مع صورة كل شكل واسمه. الزر فوق القائمة يطبع هذه النظرة العامة وحدها أو يحفظها بصيغة PDF؛ وفي النسخة المطبوعة يوجد سطر تحت كل شكل لكتابة ملاحظاتك.
+
+تجد أيضًا كل شكل بجميع إعداداته ونطاقاتها ووظائفها في [دليل الأشكال (PDF بالإنجليزية)](https://layerling.com/downloads/layerling-shapes.pdf).
+
+{{shape-sheet}}
+
+**{{ui:library.section.basic}}**
+
+| الشكل | لماذا يُستخدم |
+| --- | --- |
+| {{ui:shape.box}} | كتلة مستطيلة للجدران والصفائح والعلب. فعّل خيار {{ui:prop.boxFrame}} للحصول على إطار مفتوح من 12 ضلعاً، أو دوّر الحواف عبر {{ui:prop.cornerFillet}}. |
+| {{ui:shape.roundedBox}} | صندوق حوافه الجانبية والعلوية والسفلية مستديرة مسبقاً. استخدم {{ui:prop.cornerFillet}} و{{ui:prop.topBottomFillet}} لتنعيم الحواف، أو فعّل {{ui:prop.boxFrame}} لإطار مستدير الحواف. |
+| {{ui:shape.cylinder}} | عمود دائري أو قرص أو وتد. اخفض قيمة {{ui:prop.cylinderAngle}} عن 360° لاقتطاع جزء منه مثل قطعة فطيرة. |
+| {{ui:shape.shapedCylinder}} | أسطوانة ينتفخ أعلاها وأسفلها للخارج كقبة أو يتقوسان للداخل كوعاء أو عدسة. يحوّلها خيار {{ui:prop.shapedOpening}} إلى حلقة. |
+| {{ui:shape.slot}} | قضيب مستدير أو فتحة طولية بنهايتين نصف دائريتين، مفيد أيضاً لواقيات السيور. يضيّق إعداد {{ui:prop.slotSmallEnd}} أحد الطرفين مع الحفاظ على {{ui:prop.slotCentreDistance}}. |
+| {{ui:shape.ellipse}} | عمود أو قرص بيضاوي يمكن ضبط طوله وعرضه بشكل منفصل. |
+| {{ui:shape.polygon}} | منشور منتظم من 3 إلى 24 ضلعاً للمثلثات وتجاويف الصواميل السداسية والأعمدة متعددة الأضلاع. يدير خيار {{ui:prop.polygonFlat}} أحد الأوجه المسطحة للأمام. |
+| {{ui:shape.wedge}} | كتلة مثلثة قائمة الزاوية للمنحدرات والدعامات والحوامل المائلة. أدخل قيمة {{ui:prop.wedgeAngle}} فيتعدل الارتفاع تلقائياً مع ثبات العرض. |
+| {{ui:shape.cove}} | شريط مقعّر يدوّر الزاوية الداخلية حيث يلتقي جداران. يشذب إعداد {{ui:prop.coveLand}} الحواف الرفيعة لتُطبع بنظافة. |
+| {{ui:shape.profileBar}} | عارضة بمقطع I أو T أو U أو C أو Z أو L أو سكة DIN أو بروفيل مجرى أو قطعة إدخال في المجرى، تُختار من {{ui:prop.profileBarType}}. |
+| {{ui:shape.sphere}} | كرة كاملة للمقابض والمفاصل الكروية والأغطية المستديرة. |
+| {{ui:shape.cone}} | مخروط مدبب أو مسطح القمة للأقماع والأرجل والفوهات. اترك {{ui:prop.topRadius}} عند 0 لرأس حاد، أو ارفعه لقمة مسطحة. |
+| {{ui:shape.curvedCone}} | مخروط ينحني جانبه للداخل مثل البوق أو للخارج مثل القبة، ويُضبط انحناؤه عبر {{ui:prop.curvedConeBend}}. |
+| {{ui:shape.pyramid}} | هرم من 3 إلى 24 وجهاً تبقى قاعدته منتظمة عند تغيير {{ui:prop.sides}}. ارفع {{ui:prop.topWidth}} فوق 0 لقمة مسطحة. |
+| {{ui:shape.trapezohedron}} | جوهرة أو نرد لعب من 6 إلى 48 وجهاً معينياً، يبدأ كنرد عشري الأوجه. يقطع {{ui:prop.trapezohedronTopFlat}} و{{ui:prop.trapezohedronBottomFlat}} أياً من الطرفين بشكل مسطح. |
+| {{ui:shape.gemstone}} | حجر زينة بقطع دائري أو زمردي أو أميرة أو كمثري أو ماركيز أو كابوشون. فعّل {{ui:prop.gemFlatBack}} لجعل الأسفل مسطحاً للطباعة دون دعامات وللتثبيت باللصق. |
+| {{ui:shape.roof}} | كتلة سقف مائل يستقر مسطحاً على قاعدته. اسحب المقبض العلوي لتغيير ارتفاع القمة مع بقاء القاعدة على منصة الطباعة. |
+| {{ui:shape.roundRoof}} | نصف أسطوانة مستلقية على جانبها المسطح للأقواس والأنفاق والأغطية المستديرة. |
+| {{ui:shape.halfSphere}} | قبة ترتكز على قاعدتها المسطحة للأرجل والأزرار والأغطية المستديرة. |
+| {{ui:shape.paraboloid}} | قبة ناعمة تضيق نحو قمة مستديرة، مفيدة للعاكسات ومخاريط الأنف والأرجل. |
+| {{ui:shape.head}} | نموذج أملس للرأس والخوذة دون ملامح وجه لخوذات الكوسبلاي أو الحوامل. تشكّله إعدادات {{ui:prop.headCrown}} و{{ui:prop.headJaw}} و{{ui:prop.headNeck}} و{{ui:prop.headTop}} من بيضة إلى أنبوب. |
+| {{ui:shape.egg}} | بيضة مصمتة أو نصفان مجوفان للطباعة ينفصلان باللولب أو الانزلاق أو النقر أو المفصلة أو التسنين عبر {{ui:prop.eggParts}}. يتيح خيار {{ui:prop.eggBase}} وقوفها عمودياً. |
+| {{ui:shape.torus}} | حلقة دائرية أو طوق للمقابض والحلقات العازلة والعراوي. يحدد {{ui:prop.torusTube}} سماكة الحلقة، ويجعلها {{ui:prop.torusHollow}} أنبوباً دائرياً مجوفاً. |
+| {{ui:shape.sector}} | شريحة دائرية مسطحة أو قوس حلقي أو مجرى مقوس مقطوع عبر {{ui:prop.sectorAngle}}. أضف {{ui:prop.innerDiameter}} لقطعة حلقة و{{ui:prop.sectorEndRadius}} لتدوير الأطراف. |
+| {{ui:shape.arrow}} | سهم مسطح لتحديد الاتجاه على المقابض والأغطية والعلب. بدّل {{ui:prop.arrowStyle}} بين {{ui:arrow.straight}} و{{ui:arrow.curved}}، أو أضف {{ui:prop.arrowDouble}}. |
+
+**{{ui:library.section.vessels}}**
+
+| الشكل | لماذا يُستخدم |
+| --- | --- |
+| {{ui:shape.loft}} | انتقال سلس بين مقطعين مختلفين، مثل مربع إلى دائرة لمحولات الخراطيم. اضبط {{ui:prop.loftWall}} لمجرى مجوف و{{ui:prop.loftSmooth}} لانحناء على شكل S. |
+| {{ui:shape.tube}} | أنبوب أو جلبة مجوفة مستقيمة بمقطع دائري أو مربع أو سداسي أو ثماني. أدخل أي قيمتين من {{ui:prop.outerDiameter}} و{{ui:prop.innerDiameter}} و{{ui:prop.bentTubeWall}} وستُحسب الثالثة تلقائياً. |
+| {{ui:shape.bentTube}} | أنبوب أو مجرى على شكل U مبني من حتى اثني عشر جزءاً مستقيماً وانحناءً للأنابيب ومسارات الكابلات. ويمكن لمجرى U الحصول على {{ui:prop.uChannelLid}}. |
+| {{ui:shape.pipeFitting}} | كوع (15° إلى 180°)، وصلة مستقيمة، وصلة T أو وصلة Y (30° إلى 60°) للشفط والتهوية ومحوّلات الخراطيم، مع أي مزيج من المقاسات والأطراف ({{ui:pipeFitting.connection.socket}} أو {{ui:pipeFitting.connection.spigot}}). |
+| {{ui:shape.vase}} | وعاء بمحيط مخصص وأضلاع والتواء ونقوش سطحية للمزهريات والسلال. فعّل {{ui:prop.vaseVaseMode}} للطباعة الحلزونية بجدار واحد. |
+| {{ui:vase.purposePot}} | أصيص نباتات يحتوي على {{ui:prop.vaseDrainHoles}} في القاع، مع {{ui:prop.vaseSaucer}} اختياري متطابق أو أصيص داخلي أو حامل جداري. |
+| {{ui:prop.vaseLamp}} | عاكس مصباح يطبع دون دعامات بشكل مخروطي أو جرس أو قبة أو فانوس أو أسطوانة مع حامل دواة أو قاعدة مصباح. يتحقق خيار {{ui:prop.vaseLampBulb}} من ملاءمة المصباح بالداخل. |
+
+**{{ui:library.section.holes}}**
+
+| الشكل | لماذا يُستخدم |
+| --- | --- |
+| {{ui:shape.counterbore}} | تجويف متدرج بوضع {{ui:inspector.hole}} يغرق برغي برأس أسطواني (DIN 912) تحت السطح. اختر {{ui:prop.screwHoleSize}} أو فعّل {{ui:prop.screwHoleSlot}} لمجال ضبط إضافي. |
+| {{ui:shape.countersink}} | تجويف مخروطي بوضع {{ui:inspector.hole}} يُجلس برغياً برأس غاطس (DIN 7991) بمستوى السطح تماماً. فعّل {{ui:prop.screwHoleBothSides}} لتخويش الصفيحة من الجهتين. |
+| {{ui:shape.teardrop}} | فتحة برغي جانبية بوضع {{ui:inspector.hole}} ذات قمة مدببة بزاوية 45° حتى تُطبع الثقوب الأفقية بنظافة دون ترهل أو دعامات. |
+| {{ui:shape.port}} | فتحة لوحة بوضع {{ui:inspector.hole}} لمنافذ USB وHDMI وDisplayPort وRJ45 والصوت وأزرار اللوحات وXT60 وD-Sub. اختر {{ui:prop.portPreset}} وأضف {{ui:prop.portClearance}} لتلائم القوابس الجدران المطبوعة. |
+| {{ui:shape.keyhole}} | فتحة ثقب مفتاح بوضع {{ui:inspector.hole}} لظهر القطعة بحيث تنزلق فوق برغي أو مسمار جداري وتُعلق ملاصقة للحائط. |
+| {{ui:threadInsert.title}} | يحفر ثقباً مسدوداً مناسباً لصامولة نحاسية تُركب بالحرارة مباشرة في الجسم المحدد. اختر {{ui:threadInsert.size}} وانقر على الوجه المطلوب لوضعه. |
+| {{ui:magnetPocket.title}} | يحفر جيباً غاطساً مع تجويف أصغر للغراء تحته لمغناطيس دائري مباشرة في الجسم المحدد. اختر {{ui:magnetPocket.size}} وانقر على الوجه لوضعه. |
+
+**{{ui:library.section.connections}}**
+
+| الشكل | لماذا يُستخدم |
+| --- | --- |
+| {{ui:shape.thread}} | ينشئ قضيباً مسنناً أو برغياً أو صامولة أو سناً داخلياً كوضع {{ui:inspector.hole}} بمقاسات مترية أو بالبوصة أو للأنابيب أو الزجاجات ضمن {{ui:inspector.threadRole}}. أضف {{ui:prop.clearance}} لتدور الأسنان المطبوعة بسلاسة. |
+| {{ui:shape.washer}} | وردة دائرية مسطحة وفق معيار ISO 7089 لتوزيع حمل البرغي أو للفصل بين الأجزاء، يُحدد مقاسها عبر {{ui:prop.washerSize}}. |
+| {{ui:shape.finishingWasher}} | وردة مقببة الشكل تمنح البرغي الغاطس مقعداً أنيقاً على الخشب أو الألواح، ويُضبط مقاسها عبر {{ui:prop.screwHoleSize}}. |
+| {{ui:shape.turningKnob}} | مقبض شد يدوي لبرغي أو صامولة أو جلبة أو عمود جاهز. اختر الشكل الخارجي من {{ui:prop.turningKnobGrip}} وموضع التثبيت من {{ui:prop.turningKnobCenter}}. |
+| {{ui:shape.hinge}} | مفصلة تُطبع قطعة واحدة جاهزة للحركة بنمط بمسمار أو دون مسمار أو مخروطية أو قابلة للرفع أو بالكبس، مع ثقوب براغي اختيارية. يضمن {{ui:prop.hingeClearance}} حركتها بحرية ويعاين {{ui:prop.hingeAngle}} طيّها. |
+| {{ui:shape.foldingHandle}} | مقبض حمل يُطبع قطعة واحدة ويُطوى مسطحاً على الجدار أو داخل تجويف غاطس عبر {{ui:foldingHandle.mount}}. يحدد {{ui:foldingHandle.play}} مدى سهولة تحرر المفصلة. |
+| {{ui:shape.dovetail}} | وصلة تعشيق ذيل الحمامة المنزلقة التي تقفل جزأين معاً في اتجاه واحد. كررها كوضع {{ui:inspector.hole}} مع {{ui:prop.dovetailClearance}} لقص المجرى المقابل. |
+| {{ui:shape.pipeClamp}} | مشبك يثبت أنبوباً أو كابلاً واحداً أو اثنين. بدّل خيار {{ui:pipeClamp.parts}} بين {{ui:pipeClamp.onePiece}} و{{ui:pipeClamp.twoHalves}} و{{ui:pipeClamp.strap}} و{{ui:pipeClamp.pClip}}. |
+
+**{{ui:library.section.enclosure}}**
+
+| الشكل | لماذا يُستخدم |
+| --- | --- |
+| {{ui:shape.screwBoss}} | عمود دائري بثقب مشطوف الحافة لصواميل الحرارة أو البراغي ذاتية اللولبة داخل العلب. اختر المثبت من {{ui:prop.screwBossFastener}} وأضف {{ui:prop.screwBossGussets}} لتدعيم الأعمدة الطويلة. |
+| {{ui:shape.snapFit}} | مشبك كبس مرن مع مقابله لتغلق الأغطية بنقرة دون براغي. اختر {{ui:prop.snapFitPart}} لوضع الجزأين أو أحدهما، واستخدم {{ui:prop.snapFitRetainAngle}} للإغلاق الدائم أو القابل للفتح. |
+| {{ui:shape.latch}} | مزلاج صندوق خارجي مكوّن من مسمارين على الجدار ومشبك كبس. اختر {{ui:prop.snapFitPart}} لكليهما معاً أو للمسامير والمشبك منفصلين، وطابق خط التقاء الغطاء عبر {{ui:prop.latchSpacing}}. |
+| {{ui:shape.rib}} | ضلع تقوية مستقيم أو دعامة زاوية مثلثة لتقوية الجدران والأرضيات الرقيقة. فعّل {{ui:prop.ribFoot}} لقاعدة أعرض تمنع التقوس أثناء الطباعة. |
+| {{ui:shape.panelScale}} | شرطات وأرقام قائمة للوحات الأمامية بنمط {{ui:panelScale.type.dial}} أو {{ui:panelScale.type.linear}} ضمن {{ui:panelScale.type}}. حوّله إلى {{ui:inspector.hole}} للحفر، واستخدم {{ui:panelScale.addShaftHole}} أو {{ui:panelScale.addSliderSlot}} لفتحة مطابقة. |
+
+**{{ui:library.section.mechanics}}**
+
+| الشكل | لماذا يُستخدم |
+| --- | --- |
+| {{ui:shape.spring}} | نابض لولبي أو متموج مسطح أو حلزوني مثل الساعات للأجزاء المطبوعة المرنة، يُختار من {{ui:prop.springForm}}. |
+| {{ui:shape.gear}} | ينشئ تروساً مستقيمة ومائلة ومتعرجة ومخروطية وداخلية وجريدية ودودية وعجلات سقاطة عبر {{ui:inspector.gearType}}. تحتاج التروس المتعشقة إلى نفس قيمة {{ui:prop.gearModule}} لتتطابق. |
+| {{ui:shape.wormGearSet}} | يضع ترساً دودياً وعجلته المقوسة المطابقة متعشقين ومحاذيين مسبقاً لأنظمة نقل حركة مدمجة بزاوية قائمة ونسبة تخفيض عالية. |
+| {{ui:shape.hirth}} | قرص اقتران مسنن يتعشق مع نسخة مقلوبة من نفسه بزوايا ثابتة. حوّل {{ui:prop.hirthProfile}} إلى {{ui:hirth.profileSaw}} للحصول على سقاطة باتجاه واحد. |
+| {{ui:shape.pulley}} | بكرة لسير توقيت GT2/HTD/T5/AT5 أو سير V بحواف جانبية وصرّة وثقب لمحور المحرك أو المحمل. اختر نوع السير من {{ui:prop.pulleyGroove}} وأضف مقعد محمل من {{ui:prop.pulleyBearing}}. |
+| {{ui:shape.ropePulley}} | عجلة بكرة بمجرى دائري وحواف جانبية للحبال والخيوط والكابلات، مع خيار {{ui:prop.pulleyBearing}}. |
+| {{ui:shape.knurl}} | أسطوانة مسك دائرية بأخاديد مستقيمة أو متقاطعة أو مستديرة ناعمة للمقابض ومقابض الأدوات، تُختار من {{ui:prop.knurlPattern}}. |
+| {{ui:shape.bearing}} | محمل انزلاقي يُطبع قطعة واحدة من حلقتين متشابكتين ويدور دون دعامات. اختر {{ui:prop.bearingPreset}} مثل 608 واضبط {{ui:prop.bearingClearance}} ليناسب طابعتك. |
+
+**{{ui:library.section.machineParts}}**
+
+| الشكل | لماذا يُستخدم |
+| --- | --- |
+| {{ui:shape.stepperMotor}} | قالب مطابق للأبعاد الحقيقية لمحرك خطوي NEMA 17 لتصميم الحوامل والعلب. حوّله إلى {{ui:inspector.hole}} مع {{ui:stepperMotor.clearance}} و{{ui:stepperMotor.pilotReach}} لقص فتحات المحرك تلقائياً. |
+| {{ui:shape.linearRail}} | سكة MGN9 أو MGN12 بمقاسها الحقيقي مع عربتها، لتصميم الطابعات وآلات أخرى. اسحب العربة على طول السكة، وحوّل أيًّا منهما إلى {{ui:inspector.hole}} لتقطع مكانها وثقوب براغيها. |
+
+**{{ui:library.section.systems}}**
+
+| الشكل | لماذا يُستخدم |
+| --- | --- |
+| {{ui:shape.gridfinity}} | صناديق وصوانٍ وألواح قاعدة Gridfinity المعيارية على شبكة 42 مم، مع فواصل وبطاقات وحافة سحب وشفة تكديس، تُختار من {{ui:prop.gridfinityType}}. |
+| {{ui:shape.toolInsert}} | صينية تنظيم مخصصة بجيوب مرسومة حول الأدوات من صورة أو ملف SVG، جاهزة للدرج أو لقاعدة {{ui:toolInsert.base.gridfinity}}. |
+| {{ui:shape.sbcBoard}} | قوالب مطابقة للأبعاد الحقيقية للوحات Raspberry Pi وESP32 وArduino وما شابهها لبناء علب حولها. عند جعلها {{ui:inspector.hole}} مع {{ui:sbcBoard.reach}} تفتح منافذها مباشرة عبر جدار العلبة. |
+| {{ui:shape.fan}} | قوالب مطابقة للأبعاد الحقيقية للمراوح الطردية والمحورية (مثل 5015 أو 4010) لمجاري الهواء والحوامل. اضبطها كوضع {{ui:inspector.hole}} مع {{ui:fan.inletReach}} و{{ui:fan.outletReach}} لقص فتحات الهواء والبراغي. |
+| {{ui:shape.vesaPlate}} | صفيحة تثبيت مسطحة بنمط ثقوب VESA الرباعي 75 × 75 مم أو 100 × 100 مم للشاشات وأجهزة الكمبيوتر المصغرة، يُختار من {{ui:vesaPlate.pattern}}. |
+| {{ui:shape.energyChain}} | سلسلة سحب كابلات تُطبع قطعة واحدة ملفوفة بشكل حلزوني لتوجيه الكابلات المتحركة، مع نهايات تثبيت اختيارية. اختر {{ui:energyChain.size}} واضبط {{ui:energyChain.pinPlay}} لتتحرك الحلقات بحرية. |
+| {{ui:shape.marbleTrack}} | مقاطع مسار مستقيمة أو منحنية أو حلزونية لمسارات الكرات الزجاجية والسيارات الصغيرة، مع ثقوب محاذاة بمقاس خيط الطباعة. |
+
+**{{ui:library.section.wallSystem}}**
+
+| الشكل | لماذا يُستخدم |
+| --- | --- |
+| {{ui:shape.skadis}} | لوحة خطاف للوح المثقب بفتحات 5 × 15 مم على شبكة 40 مم، سادة أو بخطاف J أو ذراع مزدوج أو شوكة أو رف أو مسامير عبر {{ui:prop.skadisHookStyle}}. ويمنع قفل {{ui:prop.skadisSnapLock}} انزلاقها للأعلى. |
+| {{ui:shape.skadisBin}} | صندوق مفتوح من الأعلى للوح المثقب بخطافات خلفية وحامل بطاقة اختياري وحزوز مسك وفواصل. فعّل {{ui:prop.skadisSnapLock}} ليثبت في مكانه عند سحب الأدوات منه. |
+| {{ui:shape.skadisCup}} | كوب دائري أو بيضاوي للوح المثقب بخطافات خلفية للأقلام أو الأدوات أو العبوات. اضبط {{ui:prop.skadisFloor}} على 0 لتحويله إلى حامل حلقي مفتوح من الأسفل. |
+| {{ui:shape.skadisBoard}} | لوح مثقب للطباعة بفتحات 5 × 15 مم على شبكة 40 مم مع مباعدات جدارية ونقوش خفيفة الوزن. استخدم {{ui:prop.skadisSplit}} عندما يكون اللوح أكبر من سرير طابعتك. |
+| {{ui:shape.skadisRail}} | لوحة خلفية بفتحات ثقب مفتاح عمودية على شبكة 25 مم تنزلق فوق أوتاد جدارية دائرية أو مثمنة، تُختار من {{ui:prop.skadisRailSlot}}. |
+| {{ui:shape.skadisRailPeg}} | وتد جداري دائري مفرد بقطر 20 مم مع ثقب برغي غاطس يطابق {{ui:shape.skadisRail}}. ثبّته بالبرغي على حائط أو لوح لتعليق الملحقات. |
+| {{ui:shape.skadisOpenGrid}} | بلاطة جدارية معيارية openGrid بشبكة خلايا 28 مم وجيوب توصيل عند الحواف. اختر {{ui:skadis.openGridFull}} أو {{ui:skadis.openGridLite}} من {{ui:prop.skadisOpenGridType}}. |
+| {{ui:shape.skadisOpenGridSnap}} | مشبك مسطح الوجه ينقر داخل خلية openGrid مقاس 28 مم لتجمع حاملك الخاص عليه. طابق اللوح من {{ui:prop.skadisOpenGridType}} عبر {{ui:skadis.openGridSnapFull}} أو {{ui:skadis.openGridSnapLite}}. |
+| {{ui:shape.skadisOpenGridConnector}} | مشبك مزدوج الطرفين ينقر في جيوب الحواف للوحي openGrid متجاورين لقفلهم حافة إلى حافة. |
+| {{ui:shape.skadisTClip}} | مثبت للوح المثقب بربع لفة يقفل عبر {{ui:shape.skadisTClipSeat}} داخل فتحة 5 × 15 مم دون دعامات. اختر {{ui:skadis.tClipStandard}} أو {{ui:skadis.tClipFlush}}. |
+| {{ui:shape.skadisTClipSeat}} | المقبس الغاطس الذي يثبت {{ui:shape.skadisTClip}} على قطعتك الخاصة. فعّل {{ui:prop.tClipSeatHole}} واضبط {{ui:prop.tClipSeatWall}} ليُقص ثقب التثبيت الدائري تلقائياً عند التجميع. |
+| {{ui:shape.skadisJoiner}} | صفيحة خلفية مسطحة بأوتاد تصل بين لوحين مثقبين من الخلف للحفاظ على محاذاة شبكة الفتحات 40 مم. |
+| {{ui:shape.skadisEdgeJoiner}} | مشبك على شكل C رفيع ينزلق فوق الحافة الخارجية حيث يلتقي لوحان مثقبان دون إغلاق أي فتحة. |
+| {{ui:shape.skadisSnapPeg}} | وتد مفرد للوح المثقب بنابض علوي مدمج ينقر في فتحة 5 × 15 مم ويبقى ثابتاً عند رفع الأدوات عنه. |
+| {{ui:shape.frenchCleat}} | زوج من قضبان الحائط المائلة المتداخلة لتعليق الأغراض الثقيلة بأمان ورفعها بسهولة. اختر كلا القضيبين أو نصفاً واحداً من {{ui:frenchCleat.part}}. |
+| {{ui:shape.shelfConnector}} | قطعة توصيل بمقطع U تجمع الألواح الخشبية أو المطبوعة في وحدة رفوف على شكل زاوية أو T أو تقاطع أو مستقيم أو زاوية ثلاثية الأبعاد عبر {{ui:prop.shelfConnectorType}}. |
+
+**{{ui:library.section.lettering}}**
+
+| الشكل | لماذا يُستخدم |
+| --- | --- |
+| {{ui:shape.text}} | كتابة ثلاثية الأبعاد بخطوط مدمجة أو خطوطك الخاصة. فعّل {{ui:prop.textCurved}} لقوس دائري أو {{ui:prop.textPath}} للف النص على طول منحنى حر. |
+| {{ui:shape.braille}} | نقاط برايل اللمسية البارزة بمقاسات معيار ISO 17049 للملصقات واللافتات. اكتب نصك واختر التحويل من {{ui:braille.grade}}. |
+| {{ui:shape.nameTag}} | ميدالية مفاتيح أو بطاقة أمتعة جاهزة بنص بارز وإطار وعروة في طبقات ألوان قابلة للطباعة. فعّل {{ui:nameTag.flush}} لطباعة جميع الألوان مسطحة والوجه للأسفل. |
+| {{ui:shape.iconTag}} | شارة أو بطاقة مطبوعة من أيقونة SVG أو PNG أو JPG خاصة بك في طبقات ملونة، مع عدد اختياري لملء صفيحة الطباعة. |
+| {{ui:shape.qrCode}} | رمز QR ثلاثي الأبعاد للروابط أو تسجيل دخول Wi-Fi أو بطاقات التواصل، جاهز للطباعة بلونين. اختر الرمز فقط أو البارز أو المحفور من {{ui:qrCode.style}}. |
+
+**{{ui:library.section.decorative}}**
+
+| الشكل | لماذا يُستخدم |
+| --- | --- |
+| {{ui:shape.star}} | نجمة متعددة الرؤوس للزينة والأختام والفتحات. غيّر {{ui:prop.starPoints}} و{{ui:prop.starInnerSize}} للانتقال من أشعة حادة إلى شارة ممتلئة. |
+| {{ui:shape.heart}} | قلب ثلاثي الأبعاد للهدايا والقلائد والتطعيمات. ينعّم {{ui:prop.heartTipFillet}} الطرف السفلي الحاد، ويحوله {{ui:editor.tool.cookieCutter}} إلى قاطع بسكويت. |
+| {{ui:shape.crescent}} | هلال للمجوهرات والقلائد والتطعيمات. يجعل {{ui:prop.crescentThickness}} القوس رفيعاً أو ممتلئاً، ويدوّر {{ui:prop.crescentTipFillet}} الطرفين المدببين. |
+| {{ui:shape.patties}} | صفيحة مليئة بثقوب متكررة أو أشكال بارزة (قرص عسل أو شبكة أو خطوط أو قلوب) للإستنسل والشبكات والأختام. اختر {{ui:prop.pattiesPattern}} و{{ui:prop.pattiesMode}}. |
+| {{ui:shape.pictureFrame}} | إطار قابل للطباعة بتجويف خلفي ولوح خلفي وحامل أو علاقة حائط للصور والليثوفان. |
+
+**{{ui:library.section.helpers}}**
+
+| الشكل | لماذا يُستخدم |
+| --- | --- |
+| {{ui:shape.ruler}} | مسطرة قياس حية تعرض وتعدل أبعاد الأشكال الملامسة لها مباشرة في المنظور ولا تُصدَّر أبداً. أوقفها عمودياً لقياس الارتفاعات. |
+
+**{{ui:library.section.architecture}}**
+
+| الشكل | لماذا يُستخدم |
+| --- | --- |
+| {{ui:archPart.cat.cottage}} | أبواب أكواخ إنجليزية ونوافذ بزجاج معيني وأبواب إسطبل مقسومة ونوافذ سقف مقوسة ومداخن حجرية لمنازل النماذج بمقاييس قطارات النماذج. |
+| {{ui:archPart.cat.klinker_stadthaus}} | نوافذ منازل طوبية وبوابات عربات وواجهات متاجر وأقواس طوبية وأغطية جدران لمجسمات النماذج. يضيف خيار {{ui:archPart.addCutout}} فتحة الجدار المطابقة تلقائياً. |
+| {{ui:archPart.cat.viktorianisch}} | نوافذ فيكتورية مزدوجة القوس ونوافذ منزلقة وواجهات متاجر إنجليزية وأروقة ونوافذ بارزة للمباني التاريخية المصغرة. |
+| {{ui:archPart.cat.industrie}} | نوافذ مصانع من الحديد الزهر وبوابات معامل وأبواب منزلقة ومناور سقف مسننة ومداخن مجوفة للنماذج الصناعية. يضيف خيار {{ui:archPart.addCutout}} فتحة الجدار المطابقة. |
+| {{ui:archPart.cat.western}} | أبواب صالون متأرجحة وواجهات غربية زائفة وأبواب شرفات بمظلة ونوافذ مثلثة لديوراما الغرب الأمريكي. |
+| {{ui:archPart.cat.gotik}} | نوافذ قوطية مدببة مزخرفة ونوافذ مزدوجة ضيقة ونوافذ وردية وبوابات مجملونة ومزاغل سهام وغرغولات للقلاع والكنائس. |
+| {{ui:archPart.cat.schilder}} | حوامل لافتات حانات تاريخية معلقة ودروع شعارات ولافتات مشنقة غربية ولوحات متاجر بنصك الخاص. فعّل {{ui:archPart.textBothSides}} للافتات المعلقة. |
+| {{ui:archPart.cat.klassisch}} | نوافذ أوروبية مقوسة كلاسيكية ونوافذ بمصاريع وأحواض زهور وفتحات دائرية وأبواب بألواح وأبواب حظائر ونوافذ بارزة. يضيف {{ui:archPart.addCutout}} فتحة الجدار المطابقة. |
+| {{ui:archPart.cat.dach}} | نوافذ سقف جملونية ومثلثة وبرميلية ومائلة مع مدخنة مجوفة تجلس مباشرة على الأسقف المائلة. طابق ميل السقف عبر {{ui:archPart.roofAngle}}. |
+| {{ui:shape.houseRoof}} | سقف منزل نموذجي كامل بنمط جملوني أو هرمي أو نصف هرمي أو منحدر مزدوج أو مانسارد أو مائل واحد من {{ui:houseRoof.type}}، مصمم للطباعة مسطحاً دون دعامات. |
+| {{ui:shape.corrugatedSheet}} | ألواح سقف وتكسية معدنية مموجة بشكل موجة أو شبه منحرف أو ضلع أو R-panel أو Ag-panel أو طيّ قائم من {{ui:prop.corrugatedType}}. |
+| {{ui:shape.windowFrame}} | إطار نافذة شبكي مسطح بألواح زجاجية متساوية التباعد مقاسة بالمليمترات لمباني النماذج. |
+| {{ui:shape.cagedLadder}} | سلم عمودي ثابت لصوامع النماذج والخزانات والجدران الصناعية، مع قفص حماية اختياري {{ui:cagedLadder.cage}}. |
+| {{ui:shape.entryStairs}} | درج مدخل قصير لمباني النماذج مع بسطة علوية ودرابزين اختياري، بنمط خرساني مصمت أو خشبي مفتوح من {{ui:entryStairs.style}}. |
+| {{ui:shape.gratingPlatform}} | منصة ممر صناعية بدرابزين قابل للتفعيل لكل حافة وفتحات سلم اختيارية، بنمط بارز أو قضبان مفتوحة من {{ui:gratingPlatform.grating}}. |
+| {{ui:shape.latticeTower}} | أجزاء سارية هوائي تتراكب بعضها فوق بعض: مقطع شبكي وقمة بجلبة للأنبوب ولوح قاعدة ولوح علوي. |
+
+**{{ui:library.section.bricks}}**
+
+| الشكل | لماذا يُستخدم |
+| --- | --- |
+| {{ui:brick.entry.plate}} | صفيحة تركيب مسطحة بارتفاع وحدة واحدة (3.2 مم) مع نتوءات في الأعلى وأنابيب تثبيت في الأسفل للأرضيات والطبقات الرقيقة. |
+| {{ui:brick.entry.tile}} | بلاطة تركيب ملساء بارتفاع وحدة واحدة دون نتوءات علوية للأرضيات النهائية والأسطح والحواف النظيفة. |
+| {{ui:brick.entry.jumper}} | صفيحة إزاحة مسطحة تتوسط نتوءاتها العلوية بين نقاط الشبكة بحيث تنزاح القطع العلوية بمقدار نصف نتوء. |
+| {{ui:brick.entry.corner}} | صفيحة زاوية تركيب على شكل L تقود الجدران والحواف بنظافة حول زوايا 90°. |
+| {{ui:brick.entry.baseplate}} | لوح قاعدة كبير مسطح بمقاس 16 × 16 نتوءاً بقاعدة سفلية مصمتة يستقر مباشرة على الطاولة. |
+| {{ui:shape.brick}} | مكعب تركيب قياسي بارتفاع 3 صفائح (9.6 مم) على شبكة نتوءات 8 مم. اضبط {{ui:brick.play}} لتتماسك المكعبات المطبوعة بالشدة المناسبة على طابعتك. |
+| {{ui:brick.entry.slope}} | مكعب ميل سقف كلاسيكي بزاوية 45° مع صف نتوءات علوي واحد للأسقف المائلة والحواف المشطوفة. |
+| {{ui:brick.entry.slopeFlat}} | مكعب ميل خفيف بزاوية منخفضة للأسقف المسطحة والمنحدرات وأغطية محركات المركبات. |
+| {{ui:brick.entry.slopeSteep}} | مكعب ميل حاد مرتفع بقدر 6 صفائح للجملونات الحادة والأبراج والجدران شديدة الانحدار. |
+| {{ui:brick.entry.slopeInverted}} | مكعب ميل مقلوب يميل سطحه المائل للداخل من الأسفل للبروزات والأقواس وهياكل السفن. |
+| {{ui:brick.entry.ridge}} | مكعب ذروة مائل من الجهتين يغطي القمة حيث يلتقي سطحا سقف مائلان. |
+| {{ui:brick.entry.round}} | مكعب دائري أسطواني بارتفاع 3 صفائح للأعمدة والأبراج والخزانات. |
+| {{ui:brick.entry.roundPlate}} | صفيحة دائرية رفيعة بارتفاع وحدة واحدة للمصابيح والأزرار والطبقات المستديرة. |
+| {{ui:brick.entry.cone}} | مكعب مخروطي مستدير بنتوء في الأعلى لأبراج القمم والصواريخ والمداخن والمقدمات. |
+| {{ui:brick.entry.arch}} | مكعب قوسي بفتحة مقوسة من الأسفل للجسور والبوابات والأروقة. |
+| {{ui:brick.entry.steps}} | مكعب مدرج يرتفع بمقدار صف نتوءات واحد في كل خطوة نحو الخلف للسلالم المصغرة. |
+| {{ui:brick.entry.gutter}} | مكعب مجرى دون نتوءات يحتوي على قناة بطول أعلاه لمزاريب الأسقف أو المسارات أو توجيه الكابلات. |
+| {{ui:brick.type.figure}} | مجسم مكعبات مصغر من قطعة واحدة يقف على نتوءين مع أنف يحدد واجهته الأمامية. غيّر {{ui:brick.plates}} لصنع طفل أو بالغ. |
+| {{ui:brick.type.movingFigure}} | مجسم مكعبات من أربع قطع موضوعة مسطحة للطباعة بحيث يدور رأسه وتتحرك ذراعاه بعد التركيب. اضبط {{ui:brick.play}} لجعل مفاصل الكبس أشد أو أرخى. |
+| {{ui:brick.entry.pinHole}} | مكعب عارضة بثقوب مسامير دائرية أفقية على جانبه للمحاور ومسامير التوصيل. |
+| {{ui:brick.entry.large}} | مكعب تركيب بمقياس مضاعف (تباعد نتوءات 16 مم) لكتل كبيرة سهلة الإمساك وبناء متين. |
+| {{ui:brick.entry.mini}} | مكعب تركيب مصغر بنصف المقياس (تباعد نتوءات 4 مم) للنماذج الدقيقة والتفاصيل الصغيرة. |
+
+**{{ui:library.section.bricksBuild}}**
+
+| الشكل | لماذا يُستخدم |
+| --- | --- |
+| {{ui:brick.entry.window}} | إطار نافذة تركيب مرتفع بعرض 4 نتوءات (بارتفاع 9 صفائح) يُركب مباشرة في جدران المكعبات. |
+| {{ui:brick.entry.windowWide}} | إطار نافذة تركيب عريض بمقاس 6 نتوءات (بارتفاع 6 صفائح) لواجهات المنازل العريضة ونوافذ المتاجر. |
+| {{ui:brick.entry.door}} | إطار باب كامل الارتفاع بعرض 4 نتوءات (بارتفاع 18 صفيحة) بمقاس يسمح بمرور مجسمات المكعبات. |
+| {{ui:brick.entry.fence}} | سياج تركيب بشرائح بعرض 4 نتوءات (بارتفاع 3 صفائح) للدرابزين والساحات والشرفات. |
+
+**{{ui:library.section.bricksMotion}}**
+
+| الشكل | لماذا يُستخدم |
+| --- | --- |
+| {{ui:brick.entry.gear}} | ترس تركيب صغير بمقاس نتوءين (16 سناً) بثقب محور متقاطع يتعشق على شبكة النتوءات. استخدم {{ui:prop.boreRotation}} لمحاذاة الأسنان على المحور. |
+| {{ui:brick.entry.gearMedium}} | ترس تركيب متوسط بمقاس 3 نتوءات (24 سناً) بثقب محور متقاطع؛ يتعشق اثنان منهما بدقة على مسافة 3 نتوءات. |
+| {{ui:brick.entry.gearLarge}} | ترس تركيب كبير بمقاس 5 نتوءات (40 سناً) بثقب محور متقاطع لأنظمة النقل البطيئة عالية العزم. |
+| {{ui:brick.entry.wheel}} | عجلة مكعبات بمقاس 3 نتوءات مع ثقب محور متقاطع للمركبات والبكرات، مصممة للطباعة مسطحة. |
+| {{ui:brick.entry.axleHole}} | صفيحة تركيب 2 × 2 بثقب محور عمودي في المنتصف بين أربعة نتوءات لتمر الأعمدة مباشرة للأسفل. |
+
+**{{ui:library.section.bricksHinge}}**
+
+| الشكل | لماذا يُستخدم |
+| --- | --- |
+| {{ui:brick.entry.hinge}} | صفيحة مفصلة مدمجة 1 × 2؛ اطبع اثنتين وأدر إحداهما ومرر قطعة خيط طباعة 1.75 مم كمحور. |
+| {{ui:brick.entry.hingeWide}} | صفيحة مفصلة أعرض 2 × 4 للأغطية الثقيلة والمنحدرات والجدران القابلة للطي، تُجمع بمسمار من خيط طباعة 1.75 مم. |
+
+**{{ui:library.section.bricksAdapter}}**
+
+| الشكل | لماذا يُستخدم |
+| --- | --- |
+| {{ui:brick.type.studHoles}} | شبكة فتحات ثقوب نتوءات لتجميعها مع أي سطح سفلي مسطح بحيث يثبت شكلك الخاص فوق المكعبات. |
+| {{ui:brick.type.undersideHole}} | يقطع التجويف السفلي الكامل مع أنابيب التثبيت لصفيحة تركيب داخل شكلك الخاص في خطوة واحدة. |
+| {{ui:brick.type.looseStuds}} | شبكة نتوءات مفردة دون لوح قاعدة لوضعها وتجميعها على أي سطح علوي مسطح بحيث تثبت المكعبات فوقها. |
 
 ## إعدادات الشكل
 
@@ -67,7 +314,7 @@ summary: مكتبة الأشكال، الأبعاد بالأرقام وبالم�
 - **{{ui:inspector.transparent}}:** يتيح لك الرؤية من خلال الجسم، على سبيل المثال لرؤية شكل خلفه.
 - **{{ui:inspector.finish}}:** أسفل الألوان، للنماذج المعروضة: {{ui:finish.matte}} أو {{ui:finish.glossy}} أو {{ui:finish.metal}} أو {{ui:finish.brushed}} أو {{ui:finish.wood}} أو {{ui:finish.stone}}. يبقى اللون لونك: المعدن الرمادي يبدو كالفولاذ والذهبي كالنحاس الأصفر؛ ويظهر الخشب حلقات على طوله والحجر حبيبات منقطة بعروق. تحتها تضبط {{ui:inspector.finishPresets}} مثل {{ui:finishPreset.steel}} و{{ui:finishPreset.brass}} و{{ui:finishPreset.oak}} المظهر ولونًا مناسبًا بنقرة واحدة. {{ui:finish.standard}} يزيل المظهر. هذا للعرض فقط مثل {{ui:inspector.transparent}}: تبقى الطباعة ولون الملف وكل تصدير كما هي.
 - **{{ui:inspector.multicolor}}:** للمجموعة أو الحزمة؛ [[Shift]]+[[M]] يبدّله. عند تشغيله، يظهر كل جزء من المجموعة بلونه الخاص، وأيضًا في مجموعة قُطعت بثقوب إلى جسم واحد (الجدران التي يتركها الثقب تأخذ لون الجسم الذي قُطعت فيه). وحيث يتطابق جزآن من مجموعة على المستوى نفسه، يعطي الجزء الأعلى في قائمة الأجسام منطقةَ التداخل لونه؛ أما في الحزمة فيظهر هناك الجزء الأصغر. اختيار لون للمجموعة يوقفه ويلوّن المجموعة كلها؛ وتحتفظ الأجزاء بألوانها تحته، فتشغيله مرة أخرى يعيدها. والحزمة يكون فيها مشغّلًا من البداية، وعند إيقافه تظهر الحزمة وتُصدَّر بلون واحد. المجموعة المكوّنة من أجسام صلبة فقط التي تنشئها تبدأ وهو موقف وتظهر كجسم واحد؛ أما المجموعات المنشأة سابقًا فتبقى تُظهر ألوان أجزائها. إذا شغّلته لمجموعة، فإن المجموعات التي تنشئها بعد ذلك تبدأ وهو مشغّل، حتى توقفه لإحدى المجموعات؛ ويتذكر المتصفح ذلك. في تصدير 3MF يحتفظ كل جزء بلونه، حتى يتمكن برنامج التقطيع من تعيين الأجزاء على خيوط الطباعة؛ ويحمل OBJ الألوان على نقاطه، لذا يكون الحد الفاصل بين لونين أخشن قليلًا هناك. وتحت المفتاح، يعرض {{ui:inspector.partColors}} الأجزاء الصلبة في المجموعة أو الحزمة (مع أكثر من 12 جزءًا لا تظهر القائمة؛ وتُستثنى الثقوب، والمجموعة المقطوعة إلى شبكة واحدة ليس فيها شيء منها)، ولكل منها عيّنة لون: اختيار واحد يعيد تلوين ذلك الجزء وحده، دون فتح المجموعة، وهو خطوة تراجع واحدة. تحتفظ {{ui:editor.tool.bundle}} متعددة الألوان بألوانها عند تجميعها مع أجسام مستوردة أو مع ثقوب: تبدأ المجموعة والمفتاح مشغّل. وكذلك المجموعة التي فيها جسم ملوَّن.
-- **{{ui:inspector.properties}}:** الأبعاد وكل ما ينتمي إلى هذا الشكل. بالنسبة للأسطوانة: القطر، الارتفاع وعدد الأضلاع. بالنسبة للأنبوب الدائري أو الحلقة: {{ui:prop.outerDiameter}} و{{ui:prop.innerDiameter}} (لجلبة على عمود معلوم القياس) وسمك الجدار: أي اثنين منها يعطيان الثالث، بأي ترتيب كتبتهما. القيمة التي كتبتها آخر مرة تبقى والثالثة تتبعها: جدار 1 مم ثم قطر خارجي 30 مم يعطي قطرًا داخليًا 28 مم. وما دمت لم تكتب أيًّا منها بعد: القطر الخارجي يحتفظ بالثقب ويغيّر الجدار، والقطر الداخلي يحتفظ بالقطر الخارجي ويغيّر الجدار، والثقب الأعرض من الأنبوب يجعل القطر الخارجي يكبر بمقدار الجدار. طول الأنبوب هو ارتفاعه. أما الأنبوب غير الدائري، بعد أن سحبت أحد جوانبه، فله الجانبان الطول والعرض بدلًا من القطر الخارجي الواحد؛ وهناك يبقى الجدار عندما تغيّر العرض. تحت {{ui:prop.bentTubeProfile}} و{{ui:prop.bentTubeInnerProfile}} يقبل الأنبوب المستقيم أيضًا {{ui:bentTube.profileSquare}} أو {{ui:bentTube.profileHexagon}} أو {{ui:bentTube.profileOctagon}} من الخارج أو من الداخل (مقاسًا بين الأوجه المتقابلة)، أو {{ui:bentTube.innerNone}} لقضيب مصمت، تمامًا مثل {{ui:shape.bentTube}}. وهنا أيضًا يؤدي مقاس داخلي أعرض من الأنبوب إلى تكبيره بمقدار الجدار. بالنسبة للترس: الأسنان، وللنابض: اللفات. القيمة التي ابتعدت بها عن قيمتها الافتراضية تحصل على سهم صغير بجانب اسمها: نقرة تعيد تلك القيمة فقط، مهما كان ما فعلته منذ ذلك الحين، بخلاف التراجع. النقر المزدوج على شريط التمرير يفعل الشيء نفسه، هنا ولأشرطة التمرير في إعدادات منطقة العمل. عند السحب بالفأرة، يلتقط شريط تمرير الطول مع خطوة الالتقاط، لذا يأتي الارتفاع بالمليمترات الكاملة (ليس مع إيقاف تشغيل الشبكة، وليس على أشرطة التمرير القصيرة)؛ القيمة المكتوبة ومفاتيح الأسهم على شريط التمرير تظل دقيقة. {{ui:inspector.saveDefaults}} في الأسفل يجعل القيم الحالية قيم البدء لهذا النوع من الأشكال (نفس {{ui:workspace.shapeDefaults}} في الإعدادات)، و{{ui:inspector.resetDefaults}} يعود إلى قيم التطبيق الخاصة. مع {{ui:prop.tubeBoreHole}} يُعدّ الثقب النافذ ثقبًا عند تجميع الأنبوب: فيقطع عندئذٍ أيضًا جدار ما جُمع معه الأنبوب، فيتصل أنبوبان في وصلة T ببعضهما. وللأنبوب المنحني ذي الفتحة المفتاح نفسه.
+- **{{ui:inspector.properties}}:** الأبعاد وكل ما ينتمي إلى هذا الشكل. بالنسبة للأسطوانة: القطر، الارتفاع وعدد الأضلاع. بالنسبة للأنبوب الدائري أو الحلقة: {{ui:prop.outerDiameter}} و{{ui:prop.innerDiameter}} (لجلبة على عمود معلوم القياس) وسمك الجدار: أي اثنين منها يعطيان الثالث، بأي ترتيب كتبتهما. القيمة التي كتبتها آخر مرة تبقى والثالثة تتبعها: جدار 1 مم ثم قطر خارجي 30 مم يعطي قطرًا داخليًا 28 مم. وما دمت لم تكتب أيًّا منها بعد: القطر الخارجي يحتفظ بالثقب ويغيّر الجدار، والقطر الداخلي يحتفظ بالقطر الخارجي ويغيّر الجدار، والثقب الأعرض من الأنبوب يجعل القطر الخارجي يكبر بمقدار الجدار. طول الأنبوب هو ارتفاعه. أما الأنبوب غير الدائري، بعد أن سحبت أحد جوانبه، فله الجانبان الطول والعرض بدلًا من القطر الخارجي الواحد؛ وهناك يبقى الجدار عندما تغيّر العرض. تحت {{ui:prop.bentTubeProfile}} و{{ui:prop.bentTubeInnerProfile}} يقبل الأنبوب المستقيم أيضًا {{ui:bentTube.profileSquare}} أو {{ui:bentTube.profileHexagon}} أو {{ui:bentTube.profileOctagon}} من الخارج أو من الداخل (مقاسًا بين الأوجه المتقابلة)، أو {{ui:bentTube.innerNone}} لقضيب مصمت، تمامًا مثل {{ui:shape.bentTube}}. وهنا أيضًا يؤدي مقاس داخلي أعرض من الأنبوب إلى تكبيره بمقدار الجدار. بالنسبة للترس: الأسنان، وللنابض: اللفات. القيمة التي ابتعدت بها عن قيمتها الافتراضية تحصل على سهم صغير بجانب اسمها: نقرة تعيد تلك القيمة فقط، مهما كان ما فعلته منذ ذلك الحين، بخلاف التراجع. النقر المزدوج على شريط التمرير يفعل الشيء نفسه، هنا ولأشرطة التمرير في إعدادات منطقة العمل. عند السحب بالفأرة، يلتقط شريط تمرير الطول مع خطوة الالتقاط، لذا يأتي الارتفاع بالمليمترات الكاملة (ليس مع إيقاف تشغيل الشبكة، وليس على أشرطة التمرير القصيرة)؛ القيمة المكتوبة ومفاتيح الأسهم على شريط التمرير تظل دقيقة. {{ui:inspector.saveDefaults}} في الأسفل يجعل القيم الحالية قيم البدء لهذا النوع من الأشكال (نفس {{ui:workspace.shapeDefaults}} في الإعدادات)، و{{ui:inspector.resetDefaults}} يعود إلى قيم التطبيق الخاصة. مع {{ui:prop.tubeBoreHole}} يُعدّ الثقب النافذ ثقبًا عند تجميع الأنبوب: فيقطع عندئذٍ أيضًا جدار ما جُمع معه الأنبوب، فيتصل أنبوبان في وصلة T ببعضهما. وللأنبوب المنحني ذي الفتحة المفتاح نفسه. للأنبوب الدائري ذي الفتحة الدائرية يوسّع {{ui:prop.bellEnd}} أحد الطرفين أو كليهما إلى مقبس توصيل لأنبوب آخر بنفس القطر الخارجي مع {{ui:prop.bellDepth}} و{{ui:prop.bellClearance}} (انطلاقاً من خلوص الطابعة المقاس) ومخروط إيقاف بزاوية 45° في الداخل. اطبع المقبس لأسفل على لوح البناء دون دعامات لأن المخروط الداخلي بزاوية 45°، كما يُطبع المقبس للأعلى أيضاً؛ اطبع قطعة قصيرة للتجربة أولاً وتذكر أن الوصلات المطبوعة ليست مضمونة الإحكام ضد الهواء.
 - **{{ui:inspector.makeEllipse}}:** فقط على الأسطوانة. الأسطوانة دائرية دائمًا: تحتوي على قطر واحد، وكل مقبض يغير كلا الجانبين معًا. للشكل البيضاوي، انقر على هذا ويصبح {{ui:shape.ellipse}} - الجسم نفسه، الذي تضبط طوله وعرضه كلًّا على حدة بعد ذلك. لا يمكن تغيير الأسطوانة المزودة بشطف أو تنعيم أو جدار، أو الملفوفة أو المقصوصة إلى شريحة أو المجمعة، أو التي تحوّلت بالفعل إلى شبكة، بهذه الطريقة؛ خذ {{ui:shape.ellipse}} من البدء لتلك الأشكال.
 - **{{ui:inspector.taper}} (استدقاق):** أحجام مختلفة في الأعلى والأسفل، على سبيل المثال لميل أو قمع. عند تشغيل {{ui:inspector.keepProportions}} يتغير الطول والعرض للطرف نفسه معًا بالنسبة التي بينهما، فيبقى الأعلى المربع مربعًا؛ ويبقى الأعلى والأسفل منفصلين. في المجموعة تنطبق القيم على جميع أجزائها معًا؛ ويعرض {{ui:group.edit}} القيم الخاصة بكل جزء.
 - **{{ui:inspector.twist}} (التواء):** يلوي الجزء العلوي مقابل الجزء السفلي أو يزيحه جانبًا. يمنح ذلك أعمدة ملتوية وأبراجًا مائلة. {{ui:prop.twistRoundHint}}
@@ -92,7 +339,7 @@ summary: مكتبة الأشكال، الأبعاد بالأرقام وبالم�
 
 ويتوفر {{ui:inspector.narrow}} في الأشكال نفسها ما عدا الأنبوب والحلقة، لأن جدارهما سيصبح أرق بالعرض منه على الطول. والصندوق المضيَّق، والإسفين أو السقف المستدير المضيَّق أو المنحدر أو كلاهما، تحتفظ بشكلها الدقيق بالطريقة نفسها. أما البقية فلا تغطيها الآن إلا شبكة العرض: الأسطوانة أو الشكل البيضاوي أو المضلع أو الصندوق المستدير المضيَّق، والصندوق الذي ينحدر ويضيق معًا. عندها يعمل الشطف والتنعيم وتصدير STEP على تلك الشبكة بدلًا من جسم دقيق.
 
-الكتابة أكثر دقة من السحب. جميع حقول الأرقام تأخذ رقمًا مجردًا، وهو للأطوال بالمليمترات. ويأخذ العرض والطول والارتفاع والقطر النسب المئوية أيضًا: اكتب "50 %" في عرض 40 مم وتحصل على 20 مم. تقف النسبة وحدها أو خلف قوس ("(40+10) %")؛ أما "10+10 %" فلا تُقرأ لأنها قد تعني 10.1 أو 11. ولجعل شيء أكبر بعُشر اكتب "110 %" أو "10*1.1". والحقول تحسب أيضًا: "15*3"، "120-2*4" أو "(40+2)/2" تعطي 45، 112 و21؛ تعمل x بدلًا من *. يمكن أيضًا كتابة الطول أو لصقه مع وحدته: "25 mm" أو "2.5 cm" أو "5/8 in" أو "1 ft 2 in" يُحوَّل إلى وحدة الحقل، وكذلك داخل عملية حسابية ("1 in + 3 mm")؛ والرقم بلا وحدة يكون بوحدة الحقل. يتذكر الحقل الحساب، في لوحة الخصائص وكذلك في صناديق الأبعاد حول الجسم المحدد: انقر فيه مجددًا لاحقًا وتقف المعادلة هناك بدلًا من الرقم، طالما كانت القيمة لا تزال تطابقها، وتغيّرها في مكانها، فيصبح "(140+2)/2" مثلًا "(40+6)/2". أما إذا سحبت الجسم بمقبض أو كبّرته/صغّرته فلن تعود المعادلة مطابقة، لذا يعرض الحقل الرقم فقط مجددًا. في حقل رقمي نقرت عليه، تغيّر عجلة الفأرة والمفتاحان [[↑]] و[[↓]] القيمة بخطوة واحدة، ومع [[Shift]] بخطوة أكبر ومع [[Alt]] بخطوة أدق. في حقل حجم أو موضع تتحرك [[Shift]] بدلًا من ذلك بخطوة الشبكة، وبعشر خطوات عندما تكون الشبكة متوقفة. ويمكن ذلك دون النقر داخل الحقل: اضغط مطولًا بالفأرة على اسم القيمة، مثل «العرض»، واسحب يمينًا أو يسارًا؛ تتغير القيمة أثناء السحب، مع المفاتيح نفسها التي تعمل مع عجلة الفأرة.
+الكتابة أكثر دقة من السحب. جميع حقول الأرقام تأخذ رقمًا مجردًا، وهو للأطوال بالمليمترات. ويأخذ العرض والطول والارتفاع والقطر النسب المئوية أيضًا: اكتب "50 %" في عرض 40 مم وتحصل على 20 مم. تقف النسبة وحدها أو خلف قوس ("(40+10) %")؛ أما "10+10 %" فلا تُقرأ لأنها قد تعني 10.1 أو 11. ولجعل شيء أكبر بعُشر اكتب "110 %" أو "10*1.1". والحقول تحسب أيضًا: "15*3"، "120-2*4" أو "(40+2)/2" تعطي 45، 112 و21؛ تعمل x بدلًا من *. يمكن أيضًا كتابة الطول أو لصقه مع وحدته: "25 mm" أو "2.5 cm" أو "5/8 in" أو "1 ft 2 in" يُحوَّل إلى وحدة الحقل، وكذلك داخل عملية حسابية ("1 in + 3 mm")؛ والرقم بلا وحدة يكون بوحدة الحقل. يتذكر الحقل الحساب، في لوحة الخصائص وكذلك في صناديق الأبعاد حول الجسم المحدد: انقر فيه مجددًا لاحقًا وتقف المعادلة هناك بدلًا من الرقم، طالما كانت القيمة لا تزال تطابقها، وتغيّرها في مكانها، فيصبح "(140+2)/2" مثلًا "(40+6)/2". أما إذا سحبت الجسم بمقبض أو كبّرته/صغّرته فلن تعود المعادلة مطابقة، لذا يعرض الحقل الرقم فقط مجددًا. في حقل رقمي نقرت عليه، تغيّر عجلة الفأرة والمفتاحان [[↑]] و[[↓]] القيمة بخطوة واحدة، ومع [[Shift]] بخطوة أكبر ومع [[Alt]] بخطوة أدق. في حقل حجم أو موضع تتحرك [[Shift]] بدلًا من ذلك بخطوة الشبكة، وبعشر خطوات عندما تكون الشبكة متوقفة. ويمكن ذلك دون النقر داخل الحقل: اضغط مطولًا بالفأرة على اسم القيمة، مثل «العرض»، واسحب يمينًا أو يسارًا؛ تتغير القيمة أثناء السحب، مع المفاتيح نفسها التي تعمل مع عجلة الفأرة. ضمن {{ui:workspace.measurement}} في الإعدادات يمكنك أيضًا تشغيل {{ui:workspace.showFieldStepButtons}} لإظهار زري − و+ بجانب حقول الأرقام في الخصائص وعند أشرطة التمرير في نوافذ الأدوات (ظاهران دائمًا في {{ui:workspace.simpleMode}}). تغيّر النقرة الطول بمقدار 0.1 مم، والحقول الأخرى مثل الزوايا والأعداد بمقدار خطوة واحدة من خطواتها. اضغط مطوّلًا على الزر للاستمرار؛ وتراجع واحد يلغي الضغط كله. تعمل [[Shift]] و[[Ctrl]] و[[Alt]] مثل مفاتيح الأسهم.
 
 ### اختيار الألوان
 
@@ -156,9 +403,15 @@ summary: مكتبة الأشكال، الأبعاد بالأرقام وبالم�
 
 بمجرد تدوير شكل بزوايا قائمة، على سبيل المثال وضعه على جانبه بـ{{ui:editor.tool.layFlat}}، تسمّى الحقول في الخصائص بعد الاتجاه الذي يجري فيه كل قياس الآن: {{ui:prop.height}} هو ما يصعد لأعلى، {{ui:prop.width}} يجري على طول X و{{ui:prop.length}} على طول Y. أما الحقل الذي له اسم خاص به، مثل قطر رأس الثقب الغاطس، فيحتفظ باسمه. كتابة ارتفاع شكل مستلقٍ تغير بالتالي القياس الرأسي، ويظل جانبه السفلي على اللوحة. وكذلك تقف مقابض الشكل المستلقي على جانبه فوق اللوحة أو فوق سطح عمل أفقي آخر قائمةً: المقبض العلوي يرفعه لأعلى، والمقابض السفلية تغيّر القياسات التي تمتد على طول سطح العمل، أيًّا كان قياس الشكل الخاص بها. الشكل المائل بأي زاوية أخرى يعرض قياساته الخاصة في الحقول، وملاحظة في الأسفل تقول ذلك. وتحت الملاحظة يظهر أيضًا الحجم الكلي في الفراغ، فتقرأ منه الارتفاع الفعلي للشكل المائل؛ وهو للقراءة فقط.
 
-بدون الماوس، استخدم لوحة المفاتيح: مفاتيح الأسهم تحرك التحديد بخطوة التقاط واحدة (0.01 مم عند إيقاف تشغيل الشبكة)، مع [[Shift]] بخمس، أو بعشر إذا ضبطت {{ui:workspace.gridMajorEvery}} إلى {{ui:workspace.gridMajorSteps|10}} في الإعدادات تحت {{ui:workspace.workplane}}: بعيدًا حتى الخط الأغمق التالي، كما في Tinkercad. ومع [[Alt]] تحرّكه بخُمس خطوة. إنها تتبع العرض: [[→]] يتحرك إلى حيث يكون يمين الشاشة، [[↑]] بعيدًا عنك، حتى بعد تدوير اللوحة. ادفع شكلًا خارج الصورة وسينتقل العرض معه. [[Ctrl]]+[[↑]] و[[Ctrl]]+[[↓]] يرفعانه ويخفضانه. بهذه الطريقة يتحرك الشكل المُدار أو المائل على الشبكة. اضغط مطولًا على [[J]] لتحريكه على محاوره الخاصة بدلًا من ذلك: عندها تتبع مفاتيح الأسهم جوانبه، ويصعد الشكل المائل منحدره أو ينزله، و[[J]]+[[Ctrl]]+[[↑]] يحرّكه في اتجاه الأعلى الخاص به. اضغط [[J]] قبل [[Ctrl]]، لأن [[Ctrl]]+[[J]] يفتح تنزيلات المتصفح. يعمل [[J]] أيضًا أثناء السحب بالماوس، ومع المقابض الحمراء والخضراء ومقابض الأعلى/الأسفل، التي تدور بمجرد الضغط عليه. عندها تحاذي خطوط الإرشاد الوردية الشكل فقط مع الأشكال المُدارة بالطريقة نفسها ومع النقاط المرجعية. الجزء الذي دُمج دورانه في شبكة مثلثاته يُعدّ غير مُدار. مع {{ui:workspace.moveAlongShapeAxes}} في الإعدادات تحت {{ui:workspace.controls}}، يصبح التحريك على محاور الشكل نفسه هو الطريقة العادية، و[[J]] يحرّك على الشبكة. يعرض {{ui:workspace.showShapeWorkplaneWhileMoving}} سطح عمل محاذيًا للشكل أثناء هذا التحريك، للإرشاد فقط. سلسلة ضغطات الأسهم خطوة واحدة في السجل: طالما تلت الضغطة التالية خلال ثانية ونصف، يأخذ التراجع السلسلة بأكملها، وليس ضغطة في كل مرة. [[R]] يدور بـ45°، [[Shift]]+[[R]] بـ22.5°. [[D]] يسقط التحديد على سطح العمل.
-
 تسحب المقابض شكلًا بحجم لوحتك، على الأقل 220 مم عرضًا وعمقًا. كتابة رقم في الخصائص تتجاوز ذلك، والشكل المصنوع بهذا الحجم الكبير لا ينكمش مجددًا عندما تمسك به مرة أخرى. حد أقصى خاص بك لكل شكل يضبط في الإعدادات تحت {{ui:workspace.shapeDefaults}} بـ{{ui:workspace.customLimit}}.
+
+## التحريك بلوحة المفاتيح
+
+بدون الماوس، استخدم لوحة المفاتيح: مفاتيح الأسهم تحرك التحديد بخطوة التقاط واحدة (0.01 مم عند إيقاف تشغيل الشبكة)، مع [[Shift]] بخمس، أو بعشر إذا ضبطت {{ui:workspace.gridMajorEvery}} إلى {{ui:workspace.gridMajorSteps|10}} في الإعدادات تحت {{ui:workspace.workplane}}: بعيدًا حتى الخط الأغمق التالي، كما في Tinkercad. ومع [[Alt]] تحرّكه بخُمس خطوة. إنها تتبع العرض: [[→]] يتحرك إلى حيث يكون يمين الشاشة، [[↑]] بعيدًا عنك، حتى بعد تدوير اللوحة. ادفع شكلًا خارج الصورة وسينتقل العرض معه. **[[Ctrl]]+[[↑]] و[[Ctrl]]+[[↓]] يرفعان التحديد ويخفضانه** عموديًا على سطح العمل (على اللوحة الأساسية يعني ذلك مستقيمًا إلى الأعلى والأسفل)، بغض النظر عن زاوية العرض.
+
+بهذه الطريقة يتحرك الشكل المُدار أو المائل على الشبكة. اضغط مطولًا على [[J]] لتحريكه على محاوره الخاصة بدلًا من ذلك: عندها تتبع مفاتيح الأسهم جوانبه، ويصعد الشكل المائل منحدره أو ينزله، و[[J]]+[[Ctrl]]+[[↑]] يحرّكه في اتجاه الأعلى الخاص به. اضغط [[J]] قبل [[Ctrl]]، لأن [[Ctrl]]+[[J]] يفتح تنزيلات المتصفح. يعمل [[J]] أيضًا أثناء السحب بالماوس، ومع المقابض الحمراء والخضراء ومقابض الأعلى/الأسفل، التي تدور بمجرد الضغط عليه. عندها تحاذي خطوط الإرشاد الوردية الشكل فقط مع الأشكال المُدارة بالطريقة نفسها ومع النقاط المرجعية. الجزء الذي دُمج دورانه في شبكة مثلثاته يُعدّ غير مُدار. مع {{ui:workspace.moveAlongShapeAxes}} في الإعدادات تحت {{ui:workspace.controls}}، يصبح التحريك على محاور الشكل نفسه هو الطريقة العادية، و[[J]] يحرّك على الشبكة. يعرض {{ui:workspace.showShapeWorkplaneWhileMoving}} سطح عمل محاذيًا للشكل أثناء هذا التحريك، للإرشاد فقط.
+
+سلسلة ضغطات الأسهم خطوة واحدة في السجل: طالما تلت الضغطة التالية خلال ثانية ونصف، يأخذ التراجع السلسلة بأكملها، وليس ضغطة في كل مرة. [[R]] يدور بـ45°، [[Shift]]+[[R]] بـ22.5°. [[D]] يسقط التحديد على سطح العمل.
 
 خطوة الالتقاط موجودة في أسفل يمين المحرر ويمكن تغييرها في أي وقت.
 
@@ -196,7 +449,9 @@ summary: مكتبة الأشكال، الأبعاد بالأرقام وبالم�
 
 ### تصميم جديد من التحديد
 
-إذا أردت أن تصبح الأجزاء المحددة تصميمًا مستقلًا بدلًا من شكل مخصص، فاختر {{ui:newFromSelection.command}} من قائمة النقر الأيمن أو شريط عنوان قائمة الأجسام أو البحث عن الأوامر ([[Ctrl+K]]). أدخل اسمًا وأكّد: يحتوي التصميم الجديد على تلك الأجسام وحدها كما هي، مع مجموعاتها ومجلداتها وإعدادات مساحة العمل والشبكة، ويبدأ بسجل جديد دون مرفقات أو ملاحظات أو نقاط مرجعية. يبقى التصميم المفتوح دون تغيير، ويُحفظ الجديد حيث تُحفظ التصاميم الجديدة.
+= {{ui:dashboard.createDesign}} يبقي التصميم الحالي محفوظاً ويفتح تصميماً جديداً فارغاً؛ النقر مع [[Shift]] أو [[Ctrl]] عند وجود تحديد ينقل الأجزاء المحددة إلى التصميم الجديد.
+
+إذا أردت أن تصبح الأجزاء المحددة تصميمًا مستقلًا بدلًا من شكل مخصص، فاختر {{ui:newFromSelection.command}} من قائمة النقر الأيمن أو شريط عنوان قائمة الأجسام أو البحث عن الأوامر ([[Ctrl+K]])، أو اضغط باستمرار على [[Shift]] أو [[Ctrl]] وانقر زر الزائد في صف العنوان أو في وضع التركيز. أدخل اسمًا وأكّد: يحتوي التصميم الجديد على تلك الأجسام وحدها كما هي، مع مجموعاتها ومجلداتها وإعدادات مساحة العمل والشبكة والمنظور الحالي، ويبدأ بسجل جديد دون مرفقات أو ملاحظات أو نقاط مرجعية. يحدد خياران في النافذة ما يحدث بعد ذلك: {{ui:newFromSelection.openRightAway}} يحفظ التصميم الحالي ويفتح الجديد في علامة التبويب نفسها (محدد مسبقًا عند الفتح من زر الزائد)، و{{ui:newFromSelection.removeFromCurrent}} يزيل الأجسام المنسوخة من التصميم الحالي في خطوة تراجع واحدة بعد حفظ التصميم الجديد. وعند إلغاء كليهما يبقى التصميم المفتوح دون تغيير، ويُحفظ الجديد حيث تُحفظ التصاميم الجديدة.
 
 ## اللف حول أسطوانة
 
@@ -235,7 +490,7 @@ summary: مكتبة الأشكال، الأبعاد بالأرقام وبالم�
 النسخ المكدسة في طبقات على المحور Z، مثل شبكة أو كومة حلقات، ليست نسيج سطح: {{ui:editor.tool.array}} يصنعها بـ {{ui:array.layers}}.
 
 1. اختر {{ui:inspector.surfacePattern}} و{{ui:inspector.surfaceSpacing}} و{{ui:inspector.surfaceDepth}}. يحدد {{ui:inspector.surfaceDirection}} هل يدخل النقش في الجسم أم يبرز منه. لـ{{ui:surfaceTexture.bumps}} يختار {{ui:inspector.surfaceBumpShape}} بين {{ui:surfaceTexture.bumpDome}} و{{ui:surfaceTexture.bumpCone}} و{{ui:surfaceTexture.bumpSoft}} و{{ui:surfaceTexture.bumpFlat}}. وتحت {{ui:inspector.surfaceBumpGrid}} تكون {{ui:surfaceTexture.bumpGridStaggered}}، كل صف ثانٍ مزاح بنصف مسافة، أو في {{ui:surfaceTexture.bumpGridStraight}}. تعرض القائمة النقوش في مجموعات: {{ui:inspector.surfacePatternGroupGrip}}، {{ui:inspector.surfacePatternGroupGeometric}}، {{ui:inspector.surfacePatternGroupFabric}}، {{ui:inspector.surfacePatternGroupMaterial}}، {{ui:inspector.surfacePatternGroupBuilding}} و{{ui:inspector.surfacePatternGroupOwn}}.
-2. تحت {{ui:inspector.surfaceProjection}} خذ {{ui:surfaceTexture.cylinder}} للأجسام المستديرة مثل كوب أو مقبض دوّار أو يد. يدور النقش حول {{ui:inspector.surfaceAxis}}، وتُقرّب المسافة قليلًا كي يدور عدد صحيح من الأخاديد أو الخلايا: فينغلق النقش دون درز. يناسب {{ui:surfaceTexture.allRound}} الأجسام غير المستديرة، و{{ui:surfaceTexture.flatProjection}} غطاءً أو لوحًا يُرى من الأعلى. اتركه على {{ui:surfaceTexture.auto}} فيختار Layerling عنك: {{ui:surfaceTexture.cylinder}} على الأجسام المستديرة وعلى الأجسام ذات الزوايا القائمة مثل صندوق (يتبع النقش عندئذ المحيط ويلتف حول الحواف دون درز، والنقش البارز ينثني حولها)، و{{ui:surfaceTexture.allRound}} على الأجسام ذات الزوايا الأخرى. وعلى الصندوق توضع أنماط الطوب والهيكل الخشبي الظاهر والأحجار والمربعات والمثلثات واللحاء وعروق الخشب والتشققات {{ui:surfaceTexture.allRound}} أيضًا. على الكرة أو أي جسم آخر مستدير من كل الجهات ينضغط النقش الملتف حول المحور كلما اتجه إلى الأعلى ويلتقي هناك على شكل نجمة. لهذا يوجد {{ui:surfaceTexture.even}} للأنماط {{ui:surfaceTexture.honeycomb}} و {{ui:surfaceTexture.bumps}} و {{ui:surfaceTexture.cells}} و {{ui:surfaceTexture.hammered}} و {{ui:surfaceTexture.topographic}}، ويختاره {{ui:surfaceTexture.auto}} تلقائيًا على الكرة والأجسام المقبّبة المماثلة: يُوزَّع النقش بالتساوي على السطح نفسه، بالحجم نفسه في الأعلى كما في الوسط. عند ضبط {{ui:inspector.surfaceTopFree}} على 0 يصل إلى أعلى القمة.
+2. تحت {{ui:inspector.surfaceProjection}} اختر {{ui:surfaceTexture.cylinder}} للأجسام المستديرة مثل كوب أو مقبض دوّار أو يد. يدور النقش حول {{ui:inspector.surfaceAxis}}، وتُقرّب المسافة قليلًا كي يدور عدد صحيح من الأخاديد أو الخلايا: فينغلق النقش دون درز. يناسب {{ui:surfaceTexture.allRound}} الأجسام غير المستديرة، و{{ui:surfaceTexture.flatProjection}} غطاءً أو لوحًا يُرى من الأعلى. اتركه على {{ui:surfaceTexture.auto}} فيختار layerling عنك: {{ui:surfaceTexture.cylinder}} على الأجسام المستديرة وعلى الأجسام ذات الزوايا القائمة مثل صندوق (يتبع النقش عندئذ المحيط ويلتف حول الحواف دون درز، والنقش البارز ينثني حولها)، و{{ui:surfaceTexture.allRound}} على الأجسام ذات الزوايا الأخرى. وعلى الصندوق توضع أنماط الطوب والهيكل الخشبي الظاهر والأحجار والمربعات والمثلثات واللحاء وعروق الخشب والتشققات {{ui:surfaceTexture.allRound}} أيضًا. على الكرة أو أي جسم آخر مستدير من كل الجهات ينضغط النقش الملتف حول المحور كلما اتجه إلى الأعلى ويلتقي هناك على شكل نجمة. لهذا يوجد {{ui:surfaceTexture.even}} للأنماط {{ui:surfaceTexture.honeycomb}} و {{ui:surfaceTexture.bumps}} و {{ui:surfaceTexture.cells}} و {{ui:surfaceTexture.hammered}} و {{ui:surfaceTexture.topographic}}، ويختاره {{ui:surfaceTexture.auto}} تلقائيًا على الكرة والأجسام المقبّبة المماثلة: يُوزَّع النقش بالتساوي على السطح نفسه، بالحجم نفسه في الأعلى كما في الوسط. عند ضبط {{ui:inspector.surfaceTopFree}} على 0 يصل إلى أعلى القمة.
 3. انقر على {{ui:inspector.surfaceApply}}. يستغرق الجسم الكبير بضع ثوانٍ، ويمكنك متابعة العمل في أثناء ذلك.
 
 تتذكر البطاقة آخر نسيج صنعته: يبدأ الجسم التالي بالنمط نفسه وبكل إعداداته، فتمنحه نقرة واحدة على {{ui:inspector.surfaceApply}} النسيج نفسه. أما الأوجه المختارة والمنطقة المرسومة والأجسام المساعدة فتخص الجسم الذي صُنعت عليه ولا تُنقل. يبقى ذلك حتى يُغلق المحرر أو يُعاد تحميله؛ وبعدها تبدأ البطاقة من الإعدادات المعتادة من جديد.
@@ -299,7 +554,7 @@ summary: مكتبة الأشكال، الأبعاد بالأرقام وبالم�
 
 ![{{ui:paint.title}}](shot:tool-paint)
 
-- {{ui:paint.mode.fill}}: نقرة تملأ الوجه حتى حوافه الحادة، مثل دلو الطلاء في برامج الرسم: أعلى متوازي مستطيلات، أو جدار أسطوانة، أو قاع جيب، أو باطن ثقب، كلٌّ بنقرة واحدة. يحدد {{ui:paint.angle}} مدى حدة الحافة اللازمة لإيقاف التعبئة؛ وعند 90° تعبر حواف متوازي المستطيلات.
+- {{ui:paint.mode.fill}}: نقرة تملأ الوجه حتى حوافه الحادة، مثل دلو الطلاء في برامج الرسم: أعلى متوازي مستطيلات، أو جدار أسطوانة، أو قاع جيب، أو باطن ثقب، كلٌّ بنقرة واحدة. يحدد {{ui:paint.angle}} مدى حدة الحافة اللازمة لإيقاف التعبئة؛ وعند 90° تعبر حواف متوازي المستطيلات. قبل النقر تضيء تحت المؤشر المساحة التي ستملؤها النقرة؛ ويكبّر [[Ctrl]] مع عجلة الفأرة الزاوية أو يصغّرها أثناء ذلك.
 - {{ui:paint.mode.circle}}: نقرة تضع على السطح بقعة دائرية بالـ{{ui:paint.diameter}} المحدد، مركزها حيث تنقر، حتى على سطح منحنٍ. تتوقف عند حواف الجسم الحادة ولا تنفذ أبدًا إلى ظهر الجدار.
 - {{ui:paint.mode.brush}}: أبقِ زر الفأرة أو القلم مضغوطًا على الجسم وارسم خطًا بعرض {{ui:paint.diameter}}. يتبع الخط السطح عبر الانحناءات والحواف ولا يظهر أبدًا على ظهر الجدار. مع قلم أو لوح رسم، يجعل {{ui:paint.pressure}} اللمسة الخفيفة ترسم أرفع، حتى خُمس القطر: مناسب للعيون والأسنان والخطوط الدقيقة. و[[Ctrl]] مع عجلة الفأرة، أو المفتاحان [ و ]، يكبّران الفرشاة أو الدائرة ويصغّرانها؛ وتُظهر كرة شفافة على الجسم موضع الطلاء. مع {{ui:paint.ball}} يطلي الدائرة والفرشاة كل ما داخل الكرة، حول الحواف وفي التجاويف أيضًا، ككرة برامج التقطيع.
 - {{ui:paint.mode.height}}: نقرة تطلي شريطًا بارتفاع {{ui:paint.band}} أفقيًا حول الجسم كله على ذلك الارتفاع، كعصابة الرأس؛ وتُظهر حلقة شفافة أين يمر.
@@ -311,6 +566,8 @@ summary: مكتبة الأشكال، الأبعاد بالأرقام وبالم�
 يمكن تلوين عدة أجسام معًا، كجدار من القوالب مثلًا: حدّدها كلها وافتح {{ui:paint.title}}. عندها تلوّن {{ui:paint.mode.lasso}} و{{ui:paint.mode.magnet}} و{{ui:paint.mode.brush}} و{{ui:paint.mode.height}} كل جسم محدد تصل إليه، وتلوّن {{ui:paint.mode.fill}} و{{ui:paint.mode.circle}} الجسم الذي تنقره. يبقى كل جسم مستقلًا، والضربة الواحدة فوقها كلها خطوة واحدة عند التراجع. وعند الرسم فوق عدة أجسام يترك اللاسو ما يخفيه جسم آخر: الأجسام الواقفة في الخلف، والأوجه التي يتلامس بها قالبان.
 
 تزيل {{ui:paint.eraser}} اللون بالأدوات نفسها، و{{ui:paint.clear}} تزيله كله دفعة واحدة. كل ضربة خطوة مستقلة، لذا يتراجع [[Ctrl]]+[[Z]] عن آخرها. بين الضربات يدير زر الفأرة الأيمن العرض كالمعتاد؛ و{{ui:paint.done}} أو [[Esc]] يغلق اللوحة. يرتّب {{ui:paint.gaps}} الطلاء: المساحات ذات اللون الواحد الأصغر من {{ui:paint.gapArea}} تأخذ اللون المحيط بها، فتختفي البقع الشاردة وتقل تغييرات لون الطابعة.
+
+يأخذ {{ui:paint.pick}} لونًا من أي جسم في العرض: انقر على الموضع الذي يظهر فيه، وتواصل التلوين به. ويحوّل {{ui:paint.replace}} لونًا إلى آخر أينما ظهر على الأجسام التي تلوّنها، حتى لونها الخاص: اختر اللون الذي سيزول، ثم انقر على الزر تحته. وهذا خطوة واحدة عند التراجع.
 
 تُقطع حواف الدائرة أو اللاسو في شبكة الجسم: فالدائرة على وجه متوازي المستطيلات مستديرة وليست بضعة مثلثات، ويبقى الجسم مغلقًا. اللون جزء من الجسم: يتحرك ويدور معه، ويتمدد معه عند تغيير حجمه، وتُترك الضربة التي لا تجد شيئًا بعد تغيير ما. يكتب تصدير 3MF اللون أوجهًا ملوّنة، تطبعها OrcaSlicer وBambu Studio وPrusaSlicer بخيوطها (انظر [الملفات والحفظ](chapter:files-and-saving))؛ ويحتفظ ملف OBJ بالألوان أيضًا، ويبقى ملف STL بلون واحد. وبالعكس، يجلب ملف 3MF طُلي في أحد برامج التقطيع هذه أوجهه المطلية طلاءً على الجسم، ويمكنك تغييره كطلائك.
 
@@ -334,7 +591,7 @@ summary: مكتبة الأشكال، الأبعاد بالأرقام وبالم�
 
 ![نافذة رسم المزهرية: المحيط بنقاطه على ورق مليمتري، وبجانبه حقول النقطة المختارة.](shot:vase-drawing)
 
-يُحرَّر الخط كما في الرسم التخطيطي. اضغط مطولًا على [[Alt]] ([[Option]] على ماك) واسحب الخط من أي موضع لثنيه؛ وتبقى النقاط في مكانها. [[Alt]] مع نقرة على نقطة يبدّل بين {{ui:vaseDraw.corner}} و{{ui:vaseDraw.round}}، و[[Alt]] عند الإمساك بمقبض يفصله فيتحرك ذلك الجانب وحده. النقر المزدوج على الخط يضيف نقطة. وعند تشغيل {{ui:sketch.refine}} تضيف نقرة واحدة على الخط نقطة، وتزيل نقرة على نقطة تلك النقطة، واحدة تلو الأخرى، حتى تضغط [[Esc]].
+يُحرَّر الخط كما في الرسم التخطيطي. اضغط مطولًا على [[Alt]] ([[Option]] على ماك) واسحب الخط من أي موضع لثنيه؛ وتبقى النقاط في مكانها. [[Alt]] مع نقرة على نقطة يبدّل بين {{ui:vaseDraw.corner}} و{{ui:vaseDraw.round}}، و[[Alt]] عند الإمساك بمقبض يفصله فيتحرك ذلك الجانب وحده. النقر المزدوج على الخط يضيف نقطة. وعند تشغيل {{ui:sketch.refine}} تضيف نقرة واحدة على الخط نقطة، وتزيل نقرة على نقطة تلك النقطة، واحدة تلو الأخرى، حتى تضغط [[Esc]]. توجد أزرار العرض في أعلى اليسار كما في الرسم التخطيطي، ويحدد {{ui:inspector.snapGrid}} في أسفل اليمين الخطوة التي تلتقط إليها النقاط. وتحت {{ui:vaseDraw.groupPhoto}} تضبط أشرطة التمرير الارتفاع والعرض الحقيقيين للجسم في الصورة.
 
 في أعلى بطاقة {{ui:inspector.vaseForm}} يحدد {{ui:vase.purpose}} الغرض من الجسم: {{ui:shape.vase}} أو {{ui:vase.purposePot}} (وللأصيص بلاطة خاصة في المكتبة أيضًا). يحصل الأصيص على أشكال خاصة به ({{ui:vase.profilePotClassic}} و{{ui:vase.profilePotTub}} و{{ui:vase.profilePotBowl}})، وجدار حقيقي، وفتحات تصريف، وصحن، وبطاقة {{ui:vase.purposePot}} فيها كل ما يخصه. يشغّل المفتاح {{ui:prop.vaseDrainHoles}} فتحات التصريف أو يوقفها؛ وتحدد الصفوف التي تحته عددها وعرضها. يضع {{ui:prop.vaseDrainCenter}} فتحة بقطر خاص بها في المنتصف؛ وتقع {{ui:prop.vaseDrainAround}} على {{ui:prop.vaseDrainRing}} قابلة للضبط (عند 0 تُختار حسب القاع)، بدءًا من {{ui:prop.vaseDrainStartAngle}}. تُحذف الفتحات التي لا تتسع، ويقول الفحص السبب. ويظهر السبب أيضًا مباشرة تحت حقول الفتحات. ويقدّم {{ui:prop.vaseSaucer}} صحنًا يقف فيه الأصيص، على هيئة {{ui:vase.saucerFormPlate}} أو {{ui:vase.saucerFormHug}}، مستويًا أو مع {{ui:prop.vaseSaucerRise}} يلتف حول نصف الأصيص؛ أما {{ui:vase.saucerDocked}} فوعاء يلتصق تحت الأصيص بمحاذاته ويكمل محيطه إلى الأسفل، ويُثبَّت بأوتاد أو مغانط. ويضيف {{ui:prop.vaseInnerPot}} أصيصًا بثقوب في قاعه يُخرج للري؛ ويحافظ على بُعده عن الجدار الداخلي حتى حيث للأصيص زعانف أو أقواس. ويعطي {{ui:prop.vaseWallMount}} الأصيص ظهرًا مسطحًا مع سكة ويجهّز حاملًا يُثبت بالبراغي على الحائط؛ ينزلق الأصيص فيه من الأعلى ويخفي البراغي. ويجمع {{ui:vase.partsAssemble}} الصحن والأصيص الداخلي وغطاءً أو الحامل حول الأصيص لترى كيف تتلاءم، ويفحصها بعضها مع بعض: تذكر البطاقة كل زوج يتداخل، أو تقول {{ui:vase.assemblyFits}} ويعيد {{ui:inspector.vasePartsMake}} ترتيبها للطباعة.
 
@@ -353,6 +610,8 @@ summary: مكتبة الأشكال، الأبعاد بالأرقام وبالم�
 ## Patties: لوح النقش
 
 {{ui:shape.patties}} لوح مسطّح يحمل نقشًا: استنسل للتزجيج أو الطلاء، أو ختم، أو بساط لدحرجة نقش في الطين، أو قاعدة للأواني، أو شبكة تهوية. تجده في المكتبة تحت {{ui:library.section.decorative}}. يُبنى اللوح من إعداداته في كل مرة، ولذلك يمكن تغيير كل شيء في أي وقت، حتى بعد الحفظ:
+
+![{{ui:shape.patties}}](shot:tool-shape-patties)
 
 - {{ui:prop.pattiesPattern}}: {{ui:patties.pattern.warp}} و{{ui:patties.pattern.dots}} و{{ui:patties.pattern.petals}} و{{ui:patties.pattern.scales}} و{{ui:patties.pattern.waves}} و{{ui:patties.pattern.cells}} و{{ui:patties.pattern.bricks}} و{{ui:patties.pattern.triangles}} و{{ui:patties.pattern.diamonds}} و{{ui:patties.pattern.weave}} و{{ui:patties.pattern.herringbone}} و{{ui:patties.pattern.rays}}، {{ui:patties.pattern.pegboard}} ضمن {{ui:patties.group.patterns}}، وأشكالها تتداخل معًا؛ وضمن {{ui:patties.group.figures}} قلب أو قطرة أو قمر أو صليب أو ورقة أو كفّ حيوان أو سداسي أو نجمة، وكل منها شكل قائم بذاته. اختيار نقش يضعه على بداية جيدة؛ والصفوف التي تحته تعرض بعد ذلك ما يستخدمه هذا النقش فقط. السطر تحت الحقل يذكر عدد الأشكال في اللوح والجزء الذي تأخذه منه.
 - {{ui:prop.pattiesMode}}: الأشكال مقصوصة عبر اللوح، أو واقفة عليه، أو مضغوطة فيه، أو وحدها بلا لوح. الأشكال وحدها، إذا حُوّلت إلى فتحة وجُمعت مع جسم، قصّت نقشها في ذلك الجسم.
@@ -481,6 +740,20 @@ summary: مكتبة الأشكال، الأبعاد بالأرقام وبالم�
 
 مثال (مقياس N): ‏12 × 8 مم بإطار 0.8 مم، ودرابزين على الحواف الأربع، وفتحة 4 مم على بعد 2 مم من زاوية الحافة اليسرى، أي في منتصف الحافة القصيرة. قضبان رئيسية من 0.3 مم بفجوات لا تقل عن 0.5 مم تعطي 7 قضبان بفجوات 0.54 مم، وقضبان عرضية لا تتباعد أكثر من 1.5 مم تعطي 6 منها، بين كل اثنين 1.49 مم.
 
+### برج شبكي
+
+يعطيك {{ui:shape.latticeTower}} أجزاء سارية هوائي لمجسم مصغّر. تجده ضمن {{ui:library.section.architecture}}. في {{ui:latticeTower.part}} تختار {{ui:latticeTower.section}} أو {{ui:latticeTower.top}} بجلبة لأنبوب الهوائي أو {{ui:latticeTower.basePlate}} أو {{ui:latticeTower.topPlate}}. في السواري الحقيقية تتباعد الأرجل غالبًا 30 سم: بمقياس 1:10 يساوي ذلك 30 مم في {{ui:latticeTower.face}}.
+
+![سارية هوائي مجمّعة من لوح قاعدة وقسم وقمة بجانب أجزاء منفردة على لوح البناء، مع إعدادات البرج الشبكي على اليمين.](shot:lattice-tower)
+
+الأجزاء ذات القيم نفسها في {{ui:latticeTower.plan}} و{{ui:latticeTower.face}} و{{ui:latticeTower.leg}} والأوتاد تتراكب بعضها فوق بعض. تدخل الأوتاد على أرجل جزء في الثقوب أسفل الجزء التالي. اطبع لوح قاعدة وما تشاء من المقاطع وقمة ثم ركّبها. القيمة 0 في {{ui:latticeTower.pin}} تلغي الأوتاد والثقوب.
+
+لقطار نموذجي اختر أولًا {{ui:archPart.scale}}: تتبعه كل قياسات البرج، ولا يبقى ثابتًا إلا {{ui:latticeTower.play}} و{{ui:latticeTower.bolt}}. ثم اكتب القياس المطلوب على شكل القياس الحقيقي مقسومًا على المقياس، مثل `50ft/160` عند N. في المقاييس الصغيرة تصبح القضبان أنحف من أن تُطبع، لذلك تنتقل {{ui:latticeTower.minRod}} عندها إلى 0.8 مم. فتصبح السارية أمتن قليلًا من الأصل، ولا يبقى في الأرجل مكان للأوتاد.
+
+يحدد {{ui:latticeTower.bracing}} كيف تتصل الأرجل. تتوزع الحقول بالتساوي ولا يزيد ارتفاع أي منها على {{ui:latticeTower.bay}}. القيمة الكبيرة في {{ui:latticeTower.end}} تترك الأرجل حرة عند الطرفين، مثلًا من أجل أساس.
+
+لتركيب الأجزاء في التصميم حاذِها عند منتصفها وارفع كل جزء حتى تقف قاعدته على أعلى الأرجل التي تحته. عندها تكون الأوتاد في الثقوب.
+
 ## مشبك أنبوب
 
 يلتف {{ui:shape.pipeClamp}} حول أنبوب أو قضيب ويُشدّ ببرغي وصامولة. تجده ضمن {{ui:library.section.connections}}. يوضع مسطحًا كما يُطبع، بحيث يكون محور الأنبوب عموديًا والبرغي أفقيًا.
@@ -528,7 +801,7 @@ summary: مكتبة الأشكال، الأبعاد بالأرقام وبالم�
 - {{ui:brick.scale}}: {{ui:brick.scale.large}} يضاعف كل شيء، و{{ui:brick.scale.mini}} يقسمه على اثنين. {{ui:brick.scale.free}}: {{ui:brick.pitchHint}}
 - {{ui:brick.play}} يضبط الملاءمة على طابعتك: اطبع أولًا قطعة 2 × 2 وجرّبها على قطع لديك. إن كانت ضيقة جدًا فارفعه بمقدار 0.05، وإن كانت واسعة جدًا فاخفضه. {{ui:brick.playForAll}} يضع القيمة التي وجدتها في كل قطع البناء في التصميم ويبدأ القطع الجديدة بها، في التصاميم الجديدة أيضًا. وتحتفظ القطع المقفلة والقطع داخل المجموعات بقيمتها.
 - {{ui:brick.playUnderOwn}}: {{ui:brick.playUnderHint}} اضبط القيمة تحت {{ui:brick.playTubes}} / {{ui:brick.playPins}}.
-- {{ui:brick.wall}}: {{ui:brick.wallHint}}
+- {{ui:brick.wall}}: {{ui:brick.wallHint}} في الحجم العادي يُعد 1.2 مم معتادًا، وبدءًا من 1.5 مم تلامس الجدران النتوءات أسفلها. جرّب ذلك على قطعة واحدة أولًا: فالجدران الأسمك تجعل فصل القطع أصعب. كما ينقل {{ui:brick.playForAll}} سُمك الجدار أيضًا.
 - {{ui:workspace.fitTestMake}}: {{ui:brick.fitTestHint}}
 
 مربع الإحاطة يتبع الإعدادات. باستثناء المقاس الحر، السحب على مربع الإحاطة أو كتابة مقاس يأخذ أقرب عدد صحيح من النتوءات والألواح، فلا تتمدّد القطعة أبدًا وتظلّ تناسب القطع الأخرى. اطبع القطع ونتوءاتها إلى الأعلى، بلا دعامات.
@@ -553,9 +826,13 @@ summary: مكتبة الأشكال، الأبعاد بالأرقام وبالم�
 - {{ui:eggParts.crack}}: أخدود يدور حول البيضة في خط متعرج؛ ويضبطه {{ui:prop.eggCrackWidth}} و{{ui:prop.eggCrackDepth}}. {{ui:eggParts.broken}}: قشرتان مجوّفتان تتداخل حوافهما المتعرجة معًا، من دون وصلة تمسكهما. وتحدد {{ui:prop.eggTeeth}} و{{ui:prop.eggToothHeight}} و{{ui:prop.eggCrackAt}} شكل الشق في الحالتين.
 - تُرسم البيضة بعدد الأضلاع الذي يتطلبه حجمها. أوقف {{ui:prop.sidesFollowSize}} لتضبط {{ui:prop.sides}} بنفسك من 32 إلى 512 بخطوات من أربعة؛ وتسري القيمة حول البيضة ومن الأسفل إلى الأعلى. النصفان المتداخلان لا يصبحان أبدًا أخشن مما يتطلبه حجمهما، حتى تبقى المسافة بينهما. أما الجسم الدقيق فهو مستدير دائمًا.
 
-يقف النصفان أو القشرتان جنبًا إلى جنب جاهزين للطباعة؛ ويحوّلهما {{ui:inspector.separateParts}} إلى جسمين. وهما مجوّفان أصلًا، ويحدد {{ui:prop.bentTubeWall}} مدى سماكتهما. والبيضة بكل أشكالها جسم دقيق، ويكتبها تصدير STEP كذلك. أما البيضة ذات القطعة الواحدة فتفرّغها بأداة {{ui:editor.tool.hollow}}؛ وإن كان فيها شق وكانت الجدران تنمو {{ui:shell.direction.inward}} تصبح عندئذ شبكة من المثلثات.
+يقف النصفان أو القشرتان جنبًا إلى جنب جاهزين للطباعة؛ ويحوّلهما {{ui:inspector.separateParts}} إلى جسمين. وهما مجوّفان أصلًا، ويحدد {{ui:prop.bentTubeWall}} مدى سماكتهما. والبيضة بكل أشكالها جسم دقيق، ويكتبها تصدير STEP كذلك. أما البيضة ذات القطعة الواحدة فتفرّغها بأداة {{ui:editor.tool.hollow}}؛ وإن كان فيها شق وكانت الجدران تنمو {{ui:shell.direction.inward}} تصبح عندئذ شبكة من المثلثات. {{ui:prop.eggPointedCeiling}} مفعّل افتراضياً حتى يضيق التجويف من الأعلى وتُطبع الأطراف المستديرة دون دعامات؛ وعند إيقافه يبقى التجويف مستديراً مثل الخارج. لا يوجد في البيضة المنخفضة العريضة متسع لسقف بهذا الانحدار وقد تحتاج إلى دعامات رغم ذلك، وكذلك البيضة من إصدار سابق.
 
 ![في الأمام بيضة من نصفين يُثبَّتان معًا بسن لولبي، وخلفها بيضة من قطعة واحدة بشق متعرّج، وبجانبهما الإعدادات وفيها العرض والارتفاع والأجزاء وأعرض موضع.](shot:egg)
+
+في النصفين المجوّفين والقشرتين المكسورتين يقص {{ui:shell.openWall}} خلايا فورونوي نافذة عبر الجزأين، بينما تبقى حلقة الالتقاء والوصلة ومفاصل المفصلة ولسان الفتح والقاعدة المسطحة وثقب الخيط مصمتة. يضبط {{ui:shell.openWallCell}} و{{ui:shell.openWallWeb}} و{{ui:shell.openWallShuffle}} النمط، ويبدأ {{ui:shell.openWallSupportFree}} مفعّلًا ليوجّه قمة كل خلية لأعلى في وضع الطباعة دون دعامات. تشغيل {{ui:shell.openWall}} يوقف {{ui:prop.eggPointedCeiling}} لجدار منتظم حتى القمتين (ويمكنك إعادة تشغيله متى شئت؛ وعندها يُطبع الداخل قرب القمتين دون دعامات أيضًا).
+
+![بيضة بمفصلة وجدار فورونوي مفتوح، ونصفاها المفتوحان جنبًا إلى جنب جاهزين للطباعة مع الإعدادات.](shot:egg-open-wall)
 
 ## قضيب بروفيل
 
@@ -629,3 +906,14 @@ summary: مكتبة الأشكال، الأبعاد بالأرقام وبالم�
 لبناء مسار كامل في المحرر، حرّك الطرف الأعلى للقطعة التالية حتى يلامس الطرف الأدنى للقطعة السابقة، على الارتفاع نفسه. إنه جسم دقيق: يمكنك تنعيم حوافه، ويكتبه تصدير STEP كذلك.
 
 ![مسارات كرات زجاجية: مستقيم بمجرى مستدير، وآخر بقاع مسطح، ومنعطف، ومسار حلزوني.](shot:marble-track)
+
+## مقياس لوحة
+
+{{ui:shape.panelScale}} ضمن {{ui:library.section.enclosure}} ينشئ شرطات تدريج وأرقامًا قائمة للمقابض الدوّارة والمنزلقات على اللوحات الأمامية لعلب الإلكترونيات. يتكوّن الجسم من الشرطات والقوس الاختياري والأرقام فقط دون قاعدة (بارتفاع افتراضي 0.6 مم): اتركه مصمتًا للطباعة البارزة أو متعددة الألوان على اللوحة الأمامية، أو حوّله إلى {{ui:inspector.hole}} للحفر أو النقش الغائر.
+
+- **{{ui:panelScale.type.dial}}:** يضع الشرطات على قوس دائري حول المقبض. اضبط {{ui:panelScale.diameter}} (الافتراضي 24 مم) و{{ui:panelScale.angle}} (من 30° إلى 360°، مع فجوة في الأسفل؛ وعند 360° تُحذف شرطة النهاية المكررة تلقائيًا)، وفعّل {{ui:panelScale.arc}} اختياريًا لربط النهايات الداخلية لجميع الشرطات.
+- **{{ui:panelScale.type.linear}}:** يرتب شرطات أفقية على مسار رأسي بطول {{ui:panelScale.length}} (الافتراضي 60 مم)، مع {{ui:panelScale.numbers}} يسارًا أو يمينًا أو دون أرقام.
+- **القيم والشرطات:** اضبط {{ui:panelScale.from}} و{{ui:panelScale.to}} (بما في ذلك نطاقات مثل 0 إلى 11 أو -20 إلى 3) و{{ui:panelScale.steps}} و{{ui:panelScale.minor}} و{{ui:panelScale.tickLength}} و{{ui:panelScale.tickWidth}} و{{ui:panelScale.textSize}}. يُحسب تباعد الأرقام من ارتفاع النص، وتُخفَّف الشرطات أو الأرقام الكثيفة تلقائيًا حتى لا تتداخل.
+- **فتحات اللوحة:** يضيف {{ui:panelScale.addShaftHole}} (أسطوانة افتراضية بقطر 7 مم) أو {{ui:panelScale.addSliderSlot}} (كبسولة بطول المقياس وبعرض افتراضي 2 مم) فتحة عادية محاذية للمقياس لتجميعها مع اللوحة الأمامية.
+
+هذا الجسم نموذج CAD دقيق بوجوه شرطات مستوية وأقواس دائرية حقيقية ومنحنيات خط دقيقة لتصدير STEP وأدوات الحواف.

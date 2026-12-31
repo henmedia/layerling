@@ -84,7 +84,11 @@ export function spaceMouseDriverMotion(): NavlibMotion {
 }
 
 function sendFocus() {
-  if (session?.ready) session.update({ focus: document.hasFocus() && !document.hidden }).catch(() => undefined);
+  if (!session?.ready) return;
+  const focus = document.hasFocus() && !document.hidden;
+  // Without the focus 3DxWare may stop in the middle of a motion and never report its end.
+  if (!focus) releaseView(models[models.length - 1] ?? null);
+  session.update({ focus }).catch(() => undefined);
 }
 
 /** Sends the button panel's commands when they changed since the last time this connection sent them. */

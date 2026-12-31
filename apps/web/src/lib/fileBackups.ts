@@ -74,6 +74,8 @@ export function writeFileBackupSettings(settings: FileBackupSettings) {
 // ---------------------------------------------------------------------------------------------------------------
 // The database.
 
+const DB_OPEN_TIMEOUT_MS = 15_000;
+
 function openDatabase(): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
     if (typeof indexedDB === "undefined") {
@@ -82,6 +84,17 @@ function openDatabase(): Promise<IDBDatabase> {
     }
     const request = indexedDB.open(DB_NAME, DB_VERSION);
     let settled = false;
+    const timer = setTimeout(() => {
+      if (settled) return;
+      settled = true;
+      reject(new Error("The backups are busy in another tab"));
+    }, DB_OPEN_TIMEOUT_MS);
+    const finish = (done: () => void) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      done();
+    };
     request.onupgradeneeded = () => {
       const db = request.result;
       if (!db.objectStoreNames.contains(META)) db.createObjectStore(META, { keyPath: "id" });
@@ -93,19 +106,12 @@ function openDatabase(): Promise<IDBDatabase> {
         request.result.close();
         return;
       }
-      settled = true;
-      resolve(request.result);
+      const db = request.result;
+      db.onversionchange = () => db.close();
+      finish(() => resolve(db));
     };
-    request.onerror = () => {
-      if (settled) return;
-      settled = true;
-      reject(request.error ?? new Error("Could not open the backups"));
-    };
-    request.onblocked = () => {
-      if (settled) return;
-      settled = true;
-      reject(new Error("The backups are busy in another tab"));
-    };
+    request.onerror = () => finish(() => reject(request.error ?? new Error("Could not open the backups")));
+    request.onblocked = () => finish(() => reject(new Error("The backups are busy in another tab")));
   });
 }
 
@@ -705,6 +711,11 @@ export async function folderNames(folder: DirectoryHandle, ours: (fileName: stri
   return { names, empty, modifiedAt };
 }
 
+function isPermissionError(error: unknown): boolean {
+  const name = (error as { name?: unknown } | null)?.name;
+  return name === "NotAllowedError" || name === "SecurityError";
+}
+
 async function writeIntoBackupFolder(name: string, kind: FileBackupKind, bytes: Uint8Array, at: Date, keep: number, guard: GiveUp = { gaveUp: false }): Promise<FolderOutcome> {
   const folder = await storedFolder();
   if (!folder) return "none";
@@ -728,8 +739,8 @@ async function writeIntoBackupFolder(name: string, kind: FileBackupKind, bytes: 
       }
     }
     return "written";
-  } catch {
-    return "failed";
+  } catch (error) {
+    return !guard.gaveUp && isPermissionError(error) ? "noPermission" : "failed";
   }
 }
 
@@ -769,8 +780,8 @@ export async function writeFullBackupIntoFolder(zip: Blob, at: Date = new Date()
         }
       }
       return "written";
-    } catch {
-      return "failed";
+    } catch (error) {
+      return !guard.gaveUp && isPermissionError(error) ? "noPermission" : "failed";
     }
   };
   // Many designs make a large file: the time it may take grows with it, as for a copy of one design.

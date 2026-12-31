@@ -8,6 +8,7 @@ summary: Vystouplé a zahloubené nápisy ve vestavěném či vlastním písmu, 
 V knihovně vyberte {{ui:shape.text}} a položte jej na plochu. Do pole {{ui:prop.text}} vpravo zadejte nápis. Níže jsou nastavení:
 
 - **{{ui:prop.font}}:** osm vestavěných písem: Multilanguage, Sans, Serif, Script, Monospace, Rounded, Stencil (písmena z přímých tahů) a Japanese (Zen Maru Gothic). Nový text začíná písmem Sans. Všechna obsahují akcentované znaky jako ä, ö, ü, é a znak €, a také kanu, běžné kandži i mnohé vzácné ve jménech jako 澤, 槇 a 檜: japonské jméno funguje v každém písmu i na jmenovce. Japonské znaky se stáhnou při prvním textu, který je potřebuje (vzácné kandži ve druhém souboru, jen když je text obsahuje), takže takový text na chvíli ukáže otazníky; potom zůstanou v počítači a japonština funguje i offline. Funguje i čínština: zjednodušené i tradiční znaky jako 说明书 a 說明書 pocházejí z písma Resource Han Rounded, z dalších souborů, které se načítají stejně, jen ty, které text potřebuje. Další můžete přidat, viz [Vlastní písma](#vlastni-pisma). Má-li každý nový text začínat jiným písmem, i vlastním, vyberte ho u některého textu a klikněte na {{ui:inspector.saveDefaults}}.
+Pokud vybranému písmu některý znak chybí a vykreslí se místo něj otazník, upozornění pod {{ui:prop.font}} chybějící znaky vypíše.
 - **{{ui:nameTag.letterSize}}:** velikost písmen na podložce, v osách X a Y, při pohledu shora; měří se od spodního po horní okraj velkého písmene. Je uvedena i u vybraného textu: kliknutím na ni tam zadáte jinou. Posuvník sahá do 60 mm; větší písmena až do 400 mm lze zadat přímo.
 - **{{ui:prop.height}}:** tloušťka písmen, v ose Z: o tolik vystupují z povrchu.
 - **{{ui:prop.bevel}}:** změkčí hrany písmen. Počet kroků určuje {{ui:prop.segments}}.
@@ -50,7 +51,7 @@ Arabština, perština, urdština a hebrejština se píší zprava doleva. První
 
 | Prohlížeč | Soubor písma | Nainstalované písmo |
 | --- | --- | --- |
-| Chrome a Edge na počítači včetně nainstalovaného Layerlingu | ano | ano, po udělení přístupu |
+| Chrome a Edge na počítači včetně nainstalovaného layerlingu | ano | ano, po udělení přístupu |
 | Firefox | ano | ne |
 | Safari na Macu | ano | ne |
 | Tablet a telefon | ano, ze souborů zařízení | ne |
@@ -74,7 +75,7 @@ Takže:
 - **Projekt se všude zobrazí správně**, i bez nainstalovaného písma. Texty lze přesouvat, otáčet, měnit velikost i zaoblovat.
 - **Nové znaky potřebují písmo.** Pokud někdo zadá znak, jehož obrys projekt neobsahuje, použije se Sans. V {{ui:prop.font}} je písmo označené {{ui:font.fromDesign}}. Přidání původního souboru obnoví všechny znaky.
 - **Exporty přenášejí geometrii.** STL, 3MF, OBJ, STEP a SVG obsahují tělesa či obrysy, nikoli písmo.
-- **Starší verze Layerlingu** vlastní písma neznají a takový text zobrazují v Multilanguage.
+- **Starší verze layerlingu** vlastní písma neznají a takový text zobrazují v Multilanguage.
 
 **Licence:** Písmo je autorské dílo a jeho licence určuje povolené použití. Vložené obrysy jednotlivých znaků se přenášejí podobně jako v PDF a většina licencí to umožňuje. Návrh vždy nese A až Z a a až z, kdežto PDF obvykle jen použité znaky. Některá komerční písma ale zakazují i sdílení jednotlivých znaků. Před zveřejněním projektu licenci ověřte. Volná písma, například z Google Fonts převážně pod SIL Open Font License, takové předávání běžně umožňují. Samotný výtisk či STL už obsahuje pouze geometrii, nikoli soubor písma.
 

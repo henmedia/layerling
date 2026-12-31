@@ -6,6 +6,7 @@ import { Check, LoaderCircle, MousePointerClick, X } from "lucide-react";
 import { EdgeModifierSlider } from "@/components/workplane/EdgeModifierPanel";
 import { ADAPTER_INSIDES, ADAPTER_LIMITS, ADAPTER_SIDES, type AdapterOptions, type AdapterSide, type AdapterSideChoice } from "@/lib/adapterOptions";
 import { t } from "@/lib/i18n";
+import { settingHintProps } from "@/lib/settingHelpCard";
 import { useLanguage } from "@/lib/useLanguage";
 import type { WorkplaneWorkspaceSettings } from "@/types/layerling";
 
@@ -63,7 +64,7 @@ export function AdapterPanel({
       </div>
 
       <div className="edge-modifier-field shell-openings" role="radiogroup" aria-label={t("adapter.inside")}>
-        <span>{t("adapter.inside")}</span>
+        <span {...settingHintProps(t("adapter.inside"), t(`adapter.insideHint.${settings.inside}`))}>{t("adapter.inside")}</span>
         <div className="shell-opening-options">
           {ADAPTER_INSIDES.map((option) => (
             <button
@@ -85,6 +86,8 @@ export function AdapterPanel({
       {settings.inside !== "solid" ? (
         <EdgeModifierSlider
           label={t("adapter.wall")}
+          hint={t("adapter.wallHint")}
+          picture="wall-thickness"
           value={settings.wall}
           min={ADAPTER_LIMITS.wall.min}
           max={ADAPTER_LIMITS.wall.max}
@@ -99,6 +102,7 @@ export function AdapterPanel({
 
       <EdgeModifierSlider
         label={t("adapter.smooth")}
+        hint={t("adapter.smoothHint")}
         value={settings.smooth}
         min={ADAPTER_LIMITS.smooth.min}
         max={ADAPTER_LIMITS.smooth.max}
@@ -110,12 +114,13 @@ export function AdapterPanel({
 
       <label className="edge-modifier-field offset-copy">
         <input type="checkbox" checked={settings.keepSize} disabled={busy} onChange={(event) => onChange({ keepSize: event.currentTarget.checked })} />
-        <span>{t("adapter.keepSize")}</span>
+        <span {...settingHintProps(t("adapter.keepSize"), t("adapter.keepSizeHint"))}>{t("adapter.keepSize")}</span>
       </label>
       <span className="shell-openings-summary">{t("adapter.keepSizeHint")}</span>
 
       <EdgeModifierSlider
         label={t("adapter.reach")}
+        hint={t("adapter.reachHint")}
         value={settings.reach}
         min={ADAPTER_LIMITS.reach.min}
         max={ADAPTER_LIMITS.reach.max}
@@ -139,7 +144,7 @@ export function AdapterPanel({
 
       {(["sideA", "sideB"] as const).map((key, index) => (
         <label key={key} className="edge-modifier-field">
-          <span>{t("adapter.side", { name: labels[index] })}</span>
+          <span {...settingHintProps(t("adapter.side", { name: labels[index] }), t("adapter.sideHint"))}>{t("adapter.side", { name: labels[index] })}</span>
           <select value={settings[key]} disabled={busy} onChange={(event) => onChange({ [key]: event.currentTarget.value as AdapterSideChoice })}>
             <option value="auto">
               {found && settings[key] === "auto" ? t("adapter.side.autoFound", { side: t(`adapter.side.${found[index]}`) }) : t("adapter.side.auto")}

@@ -64,7 +64,7 @@ Meer: [Het instellingenvenster](chapter:view-and-workplane#het-instellingenvenst
 
 ### Hoe gebruik ik onderdelen opnieuw in andere ontwerpen?
 
-Een onderdeel dat in veel ontwerpen moet komen, bewaar je bij {{ui:myShapes.title}}: selecteer het, open de vormenbibliotheek en klik op {{ui:myShapes.saveSelection}}. Daarna zet je het in elk ontwerp met een klik of door te slepen. Moeten de geselecteerde onderdelen liever een eigen ontwerp worden om iets nieuws mee te beginnen, gebruik dan {{ui:newFromSelection.command}}; het open ontwerp blijft zoals het is.
+Een onderdeel dat in veel ontwerpen moet komen, bewaar je bij {{ui:myShapes.title}}: selecteer het, open de vormenbibliotheek en klik op {{ui:myShapes.saveSelection}}. Daarna zet je het in elk ontwerp met een klik of door te slepen. Moeten de geselecteerde onderdelen liever een eigen ontwerp worden om iets nieuws mee te beginnen, gebruik dan {{ui:newFromSelection.command}} (of [[Shift]]/[[Ctrl]]+klik op de plusknop); je kunt het open ontwerp ongewijzigd laten, de gekopieerde onderdelen eruit verwijderen of het nieuwe ontwerp meteen openen.
 
 Meer: [Eigen vormen](chapter:shapes#eigen-vormen), [Nieuw ontwerp uit selectie](chapter:shapes#nieuw-ontwerp-uit-selectie)
 
@@ -96,7 +96,7 @@ Meer: [Installeren als app](chapter:offline-and-install#installeren-als-app) en 
 
 ### Werkt layerling zonder internet?
 
-Ja, na het eerste bezoek start het zonder netwerk, het best als geïnstalleerde app – zodra de offline kopie op de achtergrond is opgeslagen, staat ook de CAD-kernel op je computer. Alleen de Japanse en Chinese tekensets en de afbeeldingen van de handleiding worden pas bij gebruik opgehaald.
+Ja, na het eerste bezoek start het zonder netwerk, het best als geïnstalleerde app – zodra de offline kopie op de achtergrond is opgeslagen, staat ook de CAD-kernel op je computer. Alleen de Japanse en Chinese tekensets en de afbeeldingen van de handleiding worden pas bij gebruik opgehaald. Van de talen van de interface bevat de offline kopie Engels en de talen die je hier gebruikt; kies een andere één keer terwijl je verbonden bent, dan werkt die ook offline.
 
 Meer: [Installeren als app](chapter:offline-and-install#installeren-als-app)
 
@@ -106,9 +106,15 @@ Vanzelf. Een open pagina merkt een nieuwe versie op en toont een kaart met wat e
 
 Meer: [Updates](chapter:offline-and-install#updates)
 
+### Hoe draai ik layerling op mijn eigen computer of server?
+
+Er is een snelstart van één regel voor Windows en Mac, een kant-en-klaar Docker-image (`henmedia/layerling` op Docker Hub en `ghcr.io/henmedia/layerling` voor amd64 en arm64) en een statische export voor elke webserver. Plaats een statische export in de hoofdmap van een adres (niet in een submap en niet rechtstreeks vanaf schijf geopend); met een schrijfbare map `store` en PHP biedt die ook gedeelde projectopslag. Met Docker of Node schakelt `LAYERLING_SHARED_PROJECTS_DIR` gedeelde serveropslag in, en een lokale kopie biedt ook de MCP-brug voor AI-hulpmiddelen.
+
+Meer: [Zelf draaien](chapter:offline-and-install#zelf-draaien)
+
 ### Welke browsers en tablets werken?
 
-Chrome, Edge, Firefox en Safari, op een computer, tablet of telefoon; de 3D-weergave heeft WebGL nodig. Een paar dingen kunnen alleen Chrome en Edge: in je eigen bestanden en mappen schrijven, de back-upmap en .lyl-bestanden openen met een dubbelklik. Op een tablet doet een vinger wat de linkermuisknop doet. Brave kan ook in je eigen bestanden en de back-upmap schrijven als je `brave://flags` opent, **File System Access API** op Enabled zet en Brave opnieuw start; daar staat het in het begin uit.
+Chrome, Edge, Firefox en Safari, op een computer, tablet of telefoon; de 3D-weergave heeft WebGL nodig. Een paar dingen kunnen alleen Chrome en Edge: in je eigen bestanden en mappen schrijven, de back-upmap en .lyl-bestanden openen met een dubbelklik. Op een tablet doet een vinger wat de linkermuisknop doet. Brave kan ook in je eigen bestanden en de back-upmap schrijven als je `brave://flags` opent, **File System Access API** op Enabled zet en Brave opnieuw start; daar staat het in het begin uit. Op een tablet opent lang indrukken het rechtermuisknopmenu met {{ui:contextMenu.selectMultiple}}, zoomen en verschuiven twee vingers het beeld, en voorkomen {{ui:camera.touchRotate}} en de knop voor aanraakhandgrepen in de weergavebalk onbedoeld verplaatsen; een Apple Pencil of S Pen werkt nauwkeuriger dan een vinger. Installeer layerling op een iPad of iPhone via Delen → ‘Zet op beginscherm’, zodat Safari’s zevendagenregel je ontwerpen niet wist.
 
 Meer: [Vingers en een stylus](chapter:tablet-and-touch#vingers-en-een-stylus)
 
@@ -120,7 +126,7 @@ Meer: [De weergavebalk](chapter:view-and-workplane#de-weergavebalk)
 
 ### Mijn 3D-muis wordt niet herkend of draait verkeerd om. Wat kan ik doen?
 
-Open in Chrome of Edge de instellingen, klik onder {{ui:workspace.controls}} op {{ui:workspace.spaceMouseConnect}} en kies het apparaat; dit hoeft maar één keer. Sommige 3D-muizen vindt de browser ook als gamecontroller: layerling neemt de muis dan in gebruik zodra je de dop beweegt, zonder die klik. Een richting die verkeerd om voelt, vink je onder de knop aan; beide manieren onthouden hun vinkjes apart. De extra knoppen van de muis worden niet gebruikt. In Firefox en Safari, of met 3DxWare, het stuurprogramma van 3Dconnexion, vink je in plaats daarvan {{ui:workspace.spaceMouse3dx}} aan: 3DxWare beweegt dan de weergave in elke browser, en de knoppen van de muis kunnen opdrachten van layerling uitvoeren, ingesteld in de instellingen van 3DxWare.
+Open in Chrome of Edge de instellingen, klik onder {{ui:workspace.controls}} op {{ui:workspace.spaceMouseConnect}} en kies het apparaat; dit hoeft maar één keer. Sommige 3D-muizen vindt de browser ook als gamecontroller: layerling neemt de muis dan in gebruik zodra je de dop beweegt, zonder die klik. Een richting die verkeerd om voelt, vink je onder de knop aan; beide manieren onthouden hun vinkjes apart. De extra knoppen van de muis worden niet gebruikt. In Firefox en Safari, of met 3DxWare, het stuurprogramma van 3Dconnexion, vink je in plaats daarvan {{ui:workspace.spaceMouse3dx}} aan: 3DxWare beweegt dan de weergave in elke browser, en de knoppen van de muis kunnen opdrachten van layerling uitvoeren, ingesteld in de instellingen van 3DxWare. De weergave blijft altijd horizontaal; de dop naar links of rechts kantelen beweegt haar daarom niet.
 
 Meer: [Rondkijken](chapter:view-and-workplane#rondkijken)
 
@@ -153,6 +159,12 @@ Meer: [Weergave: aspijlen en randlijnen](chapter:view-and-workplane#weergave-asp
 [[Q]] verbergt de maten en [[Shift+Q]] de grepen rond de selectie; dezelfde toets haalt ze terug. De pijltjestoetsen en slepen blijven werken, en zolang je [[V]] ingedrukt houdt, zie je alles even. Moet er meer weg, zoals het raster of de hulplijnen, gebruik dan {{ui:detail.title}} in de weergavebalk.
 
 Meer: [Detailniveau](chapter:view-and-workplane#detailniveau)
+
+### Hoe verplaats ik een vorm met de pijltjestoetsen recht omhoog of omlaag?
+
+Selecteer de vorm en druk op [[Ctrl]]+[[↑]] of [[Ctrl]]+[[↓]] ([[Cmd]] op een Mac) om hem ongeacht de weergave omhoog te tillen of te laten zakken. Op de grondplaat gaat dat recht omhoog en omlaag; op een werkvlak dat je hebt neergelegd, beweegt hij loodrecht op dat werkvlak. Zonder [[Ctrl]] verplaatsen de pijltjestoetsen de vorm over het werkvlak en volgen ze de weergave: [[↑]] beweegt altijd van je af. Van bovenaf gezien (weergavekubus linksboven, ‘Boven’) komen ze precies overeen met de richtingen op het scherm.
+
+Meer: [Verplaatsen met het toetsenbord](chapter:shapes#verplaatsen-met-het-toetsenbord)
 
 ### Kan ik gereedschapspanelen of menu's naar een tweede monitor verplaatsen?
 
@@ -212,6 +224,12 @@ Een STL is een mesh van driehoeken, en een heel grote maakt de editor trager, ko
 
 Meer: [Grote meshes](chapter:files-and-saving#grote-meshes)
 
+### Waarom duren oppervlaktestructuren lang of maken ze mijn ontwerp traag?
+
+{{ui:inspector.surfaceTexture}} verdeelt het lichaam in een fijn driehoeksnet (tot 600.000 driehoeken), en elke stap in de geschiedenis bewaart een kopie van dat net in het geheugen. Zet de structuur alleen op zichtbare vlakken met {{ui:inspector.surfaceFacesPick}} (overige vlakken houden weinig driehoeken), kies een grovere {{ui:inspector.surfaceSpacing}} of lagere {{ui:inspector.surfaceDetail}}, en breng de structuur als laatste aan na snijden en afronden. Voor een vloeiende 3D-weergave zet je {{ui:workspace.fastMode}} aan in de instellingen.
+
+Meer: [Een oppervlaktestructuur aanbrengen](chapter:shapes#een-oppervlaktestructuur-aanbrengen)
+
 ### Waarom ontbreken er stappen in mijn geschiedenis?
 
 Twee dingen maken haar korter. De instelling {{ui:workspace.savedHistory}} bewaart 100 stappen per ontwerp tenzij je dat verandert, en oudere vallen weg. En als een ontwerp te groot is om met de hele geschiedenis te worden opgeslagen, slaat layerling het op met de helft van de stappen, daarna weer met de helft, en meldt dat. Het ontwerp zelf wordt altijd compleet opgeslagen.
@@ -226,7 +244,7 @@ Meer: [Jouw ontwerpen, jouw back-up](chapter:files-and-saving#jouw-ontwerpen-jou
 
 ### Het ontwerp wordt niet opgeslagen, hoewel de opslag bijna leeg is. Wat nu?
 
-Dan is de opslag van de browser voor layerling.com waarschijnlijk beschadigd: hij weigert elke schrijfactie terwijl er ruimte is, en ontwerpen verwijderen of een update helpt niet. Bewaar eerst je ontwerpen: dit ontwerp door het als .lyl te exporteren, de andere met {{ui:dashboard.backupAll}} op de startpagina. Verwijder daarna in de instellingen van de browser de sitegegevens van layerling.com (in Chrome onder `chrome://settings/content/all`; dat geldt ook voor de geïnstalleerde app), open layerling opnieuw en haal alles terug met {{ui:dashboard.restoreBackup}}. Komt de melding terug, kijk dan hoeveel vrije ruimte er nog op de schijf is. De rode melding kan met de pijl rechtsboven tot een smalle strook worden ingeklapt en via de titelbalk worden verplaatst.
+Vaak staat de browser ingesteld om sitegegevens bij het sluiten te wissen: hij geeft layerling.com dan maar ongeveer 300 MB terwijl hij veel meer vrije ruimte meldt, weigert op te slaan zodra dat vol is en kan bij het sluiten van alle vensters ook je ontwerpen wissen. Bewaar eerst je ontwerpen: dit ontwerp door het als .lyl te exporteren, de andere met {{ui:dashboard.backupAll}} op de startpagina. Sta daarna toe dat sites gegevens op je apparaat opslaan (in Chrome onder `chrome://settings/content/siteData`; dat geldt ook voor de geïnstalleerde app). Verwijder alleen als dat niet de oorzaak was de sitegegevens van layerling.com in de instellingen van de browser (in Chrome onder `chrome://settings/content/all`), open layerling opnieuw en haal alles terug met {{ui:dashboard.restoreBackup}}. Komt de melding terug, kijk dan hoeveel vrije ruimte er nog op de schijf is. De rode melding kan met de pijl rechtsboven tot een smalle strook worden ingeklapt en via de titelbalk worden verplaatst.
 
 Meer: [Jouw ontwerpen, jouw back-up](chapter:files-and-saving#jouw-ontwerpen-jouw-back-up)
 
@@ -279,6 +297,12 @@ De browser kon WebGL niet starten, dat de 3D-weergave tekent. De oorzaak ligt bi
 Meer: [Als layerling traag aanvoelt](chapter:view-and-workplane#als-layerling-traag-aanvoelt)
 
 ## Geïmporteerde modellen
+
+### Overstappen uit een ander CAD-programma: welke bestandstypen kan ik importeren en wat komt mee?
+
+Importeer STEP zodra je CAD-programma het kan exporteren: STEP brengt exacte CAD-geometrie (afrondingen, afschuiningen en ronde vlakken werken direct), onderdeelnamen, kleuren en samenstellingen als geneste bundels mee. STL, OBJ en 3MF komen binnen als driehoeksnetten (3MF en OBJ met `.mtl` of ZIP behouden kleuren, en in de slicer beschilderde 3MF-vlakken blijven beschilderd); gebruik {{ui:editor.tool.makeExact}} op technische netten om exacte vlakken terug te krijgen. Voor 2D-omtrekken importeert DXF gesloten vormen 4 mm hoog met aparte gaten en echte bogen, wordt SVG een bewerkbaar schetslichaam van 4 mm en worden PNG/JPG-afbeeldingen nagetekend als schets.
+
+Meer: [Importeren](chapter:files-and-saving#importeren)
 
 ### "Mesh vereenvoudigen" of "Exact maken": welke van de twee?
 
@@ -366,11 +390,35 @@ Een groep die van formaat verandert, rekt alles erin uit, alsof het op rubber ge
 
 Meer: [Een groep van formaat veranderen: gaten en kleine onderdelen behouden](chapter:solids-and-holes#een-groep-van-formaat-veranderen-gaten-en-kleine-onderdelen-behouden)
 
+### Waarom wordt mijn zwaluwstaart groter als ik er een gat van maak?
+
+Zodat de andere helft erin schuift: als gat wordt een {{ui:shape.dovetail}} aan elke kant groter met de waarde van {{ui:prop.dovetailClearance}}, in het begin 0,2 mm. De getoonde breedte en lengte blijven die van de massieve vorm. Bij de {{ui:shape.profileBar}} is het net zo. Heb je alleen een trapezium nodig, zet {{ui:prop.dovetailClearance}} dan op 0: het gat is dan precies even groot als de massieve vorm. Zit het onderdeel in een groep, open die dan met {{ui:group.edit}} en selecteer het onderdeel.
+
+Meer: [Zwaluwstaart](chapter:threads-and-mechanics#zwaluwstaart)
+
+### Waarom blijft mijn schroefdraad even groot als ik een groep groter maak?
+
+Een schroefdraad in een plaat of zonder ronde wand eromheen behoudt zijn maat, zodat de schroef blijft passen. Een schroefdraad op de wand van een rond lichaam, zoals een pot of een deksel, groeit in diameter mee wanneer je de groep in beide richtingen haaks op de as gelijk groter maakt. De spoed blijft gelijk. Pas beide helften (pot en deksel) op dezelfde manier aan, zodat ze op elkaar blijven passen. Wil je de diameter zelf instellen, open dan de groep of hef de groepering op, kies de schroefdraad en typ de diameter in.
+
+Meer: [Een groep van formaat veranderen: gaten en kleine onderdelen behouden](chapter:solids-and-holes#een-groep-van-formaat-veranderen-gaten-en-kleine-onderdelen-behouden)
+
+### Waarom is mijn getapte gat kleiner dan de maat die ik heb ingetypt?
+
+De breedte die in de weergave bij een getapt gat staat, telt de afschuining bij de opening mee, en die is breder dan de schroefdraad zelf. Typ je daar 97,5 mm in, dan wordt een schroefdraad met een spoed van 2 mm ongeveer 95,3 mm, en ook de spoed verandert een beetje. Typ de maat liever in bij {{ui:prop.diameter}} in het eigenschappenpaneel, voor het gat en voor de bijbehorende bout, en geef beide dezelfde waarde bij {{ui:prop.pitch}}. De waarde van {{ui:prop.clearance}} komt er bij het gat dan nog bij en maakt het wijder, nooit nauwer. Gemeten tussen de toppen van de schroefdraad is elk getapt gat nauwer dan zijn diameter.
+
+Meer: [Schroefdraad voor 3D-printen](chapter:threads-and-mechanics#schroefdraad-voor-3d-printen)
+
 ### Waarom blijft mijn cilinder rond als ik aan één kant trek?
 
 Een cilinder heeft één diameter, dus elke greep verandert beide zijden tegelijk, of {{ui:inspector.keepProportions}} nu aan staat of niet. Voor een ovaal selecteer je de cilinder en klik je in de eigenschappen op {{ui:inspector.makeEllipse}}: hij wordt een {{ui:shape.ellipse}}, hetzelfde lichaam, waarvan je lengte en breedte daarna los instelt. Een cilinder met een afschuining, afronding of wand, een omwikkelde, teruggesneden of gegroepeerde, of een die al een mesh is geworden, kan zo niet worden omgezet; neem daarvoor meteen de {{ui:shape.ellipse}}.
 
 Meer: [De instellingen van de vorm](chapter:shapes#de-instellingen-van-de-vorm)
+
+### De grootte van mijn onderdeel verandert als ik aan het muiswiel draai. Hoe voorkom ik dat?
+
+Als je in een getalveld hebt geklikt, verandert het muiswiel het getal zolang de aanwijzer boven het veld staat, met [[Ctrl]] in kleine stappen. Klik na het typen op een lege plek, dan reageert het veld niet meer. Wil je de grootte blijvend beschermen, selecteer dan het onderdeel en klik op het schild bovenaan de instellingen ({{ui:contextMenu.lockShape}}) of druk op [[Ctrl]]+[[Shift]]+[[L]]: het onderdeel kan nog steeds worden verplaatst, gedraaid en gegroepeerd, maar houdt zijn grootte. Dezelfde klik of sneltoets ontgrendelt het weer.
+
+Meer: [Selecteren](chapter:select-and-arrange#selecting)
 
 ### Waarom mislukt het groeperen, of waarom heeft het resultaat openingen?
 
@@ -416,6 +464,12 @@ Open de geschiedenisweergave, schuif de regelaar naar de stand die het onderdeel
 
 Meer: [Terugkijken: de geschiedenisweergave](chapter:select-and-arrange#terugkijken-de-geschiedenisweergave)
 
+### Hoe vul ik een gat dat ik niet meer nodig heb?
+
+Is het gat nog onderdeel van een groep, haal de groep uit elkaar met {{ui:editor.tool.ungroup}}, verwijder het lichaam dat het gat maakt en groepeer de rest opnieuw. Hoort het bij het lichaam zelf, selecteer dan het lichaam, klik op {{ui:editor.tool.deleteFace}}, houd [[Shift]] ingedrukt en klik in het gat zodat de hele wand is gekozen, en druk op [[Delete]]: de vlakken eromheen sluiten de opening. Klik bij een hoekig gat op elke wand en bij een gat met een bodem ook op de bodem. Een geïmporteerde STL, OBJ of 3MF heeft eerst {{ui:editor.tool.makeExact}} nodig. Zegt layerling dat de opening niet kan worden gesloten, zet dan een eigen lichaam in het gat en groepeer beide.
+
+Meer: [Vlakken verwijderen](chapter:edges-and-hollowing#vlakken-verwijderen)
+
 ### Hoe zet ik een gat in het midden van een driehoek?
 
 {{ui:editor.tool.align}} centreert een driezijdige {{ui:shape.polygon}} al op zijn natuurlijke geometrische middelpunt — het punt dat even ver van alle drie de hoeken ligt, waar een as of schroef hoort. Centreer het gat met {{ui:editor.tool.align}} van links naar rechts en van voor naar achter, dan zit het zonder extra verschuiving precies in het midden. De drie zijden van een {{ui:shape.polygon}} zijn even lang als {{ui:prop.length}} gelijk is aan {{ui:prop.width}} maal 0,866: bij een breedte van 30 mm is dat een lengte van 25,98 mm.
@@ -430,7 +484,7 @@ Meer: [Hulplijnen](chapter:sketches#hulplijnen)
 
 ### Hoe hoog wordt een lichaam uit een schets, en hoe verander ik dat?
 
-Er is geen aparte stap om de omtrek omhoog te trekken. {{ui:sketch.extrude}} bepaalt alleen wat er van de omtrek wordt, en {{ui:sketch.finishSketch}} bouwt het lichaam daarna 10 mm hoog. Selecteer het en pas bij de eigenschappen {{ui:prop.height}} aan, zoals bij elke andere vorm.
+Stel {{ui:sketch.extrudeHeight}} direct in de balk bovenin de schets in (standaard 10 mm) voordat je op {{ui:sketch.finishSketch}} klikt. Daarna kun je het lichaam ook altijd selecteren en bij zijn eigenschappen {{ui:prop.height}} wijzigen, net als bij elke andere vorm.
 
 Meer: [Er een lichaam van maken](chapter:sketches#er-een-lichaam-van-maken)
 
@@ -458,6 +512,22 @@ Een cirkelpatroon draait de kopieën rond een middelpunt, en de afstand van het 
 
 Meer: [Patronen: rij en cirkel](chapter:select-and-arrange#patronen-rij-en-cirkel)
 
+### Hoe splits ik een onderdeel in meer dan twee stukken?
+
+Selecteer het onderdeel, open {{ui:split.title}}, blijf op {{ui:split.modeSplit}} en zet {{ui:split.pieces}} op een getal van 2 tot 10. Alle sneden worden in één keer op gelijke afstand gemaakt, en elke snede krijgt de verbindingen die je hebt ingesteld. Is het onderdeel te groot voor je printer, kies dan in plaats daarvan {{ui:split.modeFit}}: dat snijdt tegelijk in X, Y en Z, in zo min mogelijk stukken die op de plaat passen.
+
+Bij meer dan twee stukken kun je niet elke snede met de hand plaatsen. Voor sneden op je eigen plekken laat je {{ui:split.pieces}} op 2 staan en splits je, selecteer je daarna het stuk dat je verder wilt snijden en splits je dat op de volgende plek.
+
+Meer: [Splitsen](chapter:solids-and-holes#splitsen)
+
+### Hoe splits ik maar een deel van een model, bijvoorbeeld de muren van een huis zonder het dak?
+
+{{ui:split.title}} snijdt alleen wat geselecteerd is, en het vlak gaat er altijd helemaal doorheen. Is het dak een eigen object, selecteer dan alleen de muren en splits die; het dak blijft heel. Zitten beide in een groep, klik dan eerst op {{ui:editor.tool.ungroup}}.
+
+Is het huis één lichaam, haal dan eerst het dak eraf: zet {{ui:split.orientation}} op **Z**, schuif het vlak tot net onder het dak en splits. Selecteer daarna alleen het onderste deel en splits dat waar je wilt. Voor een tweede snede dwars op de eerste selecteer je beide helften.
+
+Meer: [Splitsen](chapter:solids-and-holes#splitsen)
+
 ### Hoe kies ik welke helft bij het splitsen de pennen krijgt?
 
 Bij {{ui:split.connectors.plugs}}, {{ui:split.connectors.lip}}, {{ui:split.connectors.dovetail}} en {{ui:split.connectors.snaps}} staan de pennen, de rand, de tong of de vinnen altijd op de helft achter de pijl van het snijvlak (de min-helft), en de gaten, uitsparing, groef of sleuf in de helft waar de pijl naartoe wijst (de plus-helft). Klik in het venster {{ui:split.title}} op {{ui:split.swapSides}} om het vlak ter plekke 180° om te draaien — de twee helften wisselen van rol zonder dat de snede verschuift. Een zwaluwstaart wisselt ze vanzelf bij een snede waar de min-helft ruimte heeft voor meer groeven dan de plus-helft, zoals bij een onderdeel dat aan één kant van de snede dikker is gemaakt; zo houdt elke snede zijn tongen.
@@ -469,6 +539,12 @@ Meer: [Splitsen](chapter:solids-and-holes#splitsen)
 Neem de {{ui:shape.loft}} uit de vormenbibliotheek (onder {{ui:library.section.vessels}}). Zet beide contouren op {{ui:loft.round}}, geef de onderkant en de bovenkant een eigen breedte en lengte (je twee diameters), stel de hoogte en een {{ui:prop.loftWall}} in, bijvoorbeeld 3 mm: het lichaam wordt een buis die aan beide kanten open is. {{ui:prop.loftTopWall}} geeft de bovenkant een eigen wand, de verschuiving en de kanteling van de bovenkant laten hem opzij hellen, zoals bij een schenktuit, en {{ui:prop.loftSegments}} bepaalt hoe rond hij wordt.
 
 Meer: [Loft](chapter:threads-and-mechanics#loft)
+
+### Hoe krijg ik een Voronoi-patroon op een ei dat open kan?
+
+Plaats een {{ui:shape.egg}}, kies onder {{ui:prop.eggParts}} scharnierende, schroefbare, schuivende, klikkende of gebroken helften en zet {{ui:shell.openWall}} direct aan in de instellingen van het ei — {{ui:editor.tool.hollow}} is niet nodig omdat de helften al hol zijn. Naadring, verbinding, scharnierogen, lipje, platte onderkant en het gat voor het touwtje blijven dicht, en {{ui:shell.openWallSupportFree}} staat standaard aan voor printen zonder steunen.
+
+Meer: [Ei](chapter:shapes#ei)
 
 ### Hoe verander ik een tekst nadat ik hem om een cilinder heb gewikkeld?
 
@@ -500,6 +576,30 @@ Plaats de tekst zo dat hij zo diep in het onderdeel reikt als je hem wilt inlegg
 
 Meer: [Het ene lichaam uit het andere snijden](chapter:solids-and-holes#het-ene-lichaam-uit-het-andere-snijden)
 
+### Is er een lijst van alle vormen en hun instellingen?
+
+Ja. De [vormencatalogus (PDF, Engels)](https://layerling.com/downloads/layerling-shapes.pdf) toont elke vorm uit de bibliotheek met alle instellingen: de beginwaarde, het bereik en wat de instelling doet. Hij wordt bij elke release opnieuw gemaakt.
+
+Meer: [Alle vormen in één oogopslag](chapter:shapes#alle-vormen-in-een-oogopslag)
+
+### Hoe laat ik een logo tot een bepaalde diepte in een onderdeel verzinken?
+
+Plaats het logo, bijvoorbeeld een schets of een geïmporteerde SVG, voor het vlak waarin het moet komen, bijvoorbeeld boven een deksel; de twee hoeven elkaar niet te raken. Selecteer eerst het logo, dan het onderdeel, en klik op {{ui:editor.tool.punch}}. Kies {{ui:punch.depthLimit}}, stel {{ui:punch.depth}} in, bijvoorbeeld 1 mm, en klik op {{ui:punch.apply}}: het onderdeel krijgt een uitsparing met vlakke bodem in de vorm van het logo. Het logo blijft staan waar het staat; verwijder of verberg het als je het niet meer nodig hebt. Als er een stuk in een tweede kleur in de uitsparing moet liggen, stel dan een {{ui:punch.clearance}} in zodat het past.
+
+Meer: [Een omtrek door een lichaam ponsen](chapter:solids-and-holes#een-omtrek-door-een-lichaam-ponsen)
+
+### Hoe bouw ik een scheepsromp of vliegtuigromp uit zijn dwarsdoorsneden?
+
+Teken elke dwarsdoorsnede (spant) als eigen schets of importeer haar als SVG, elk met één omtrek. Stapel ze plat liggend, elk op de hoogte waar het in de romp zit, selecteer ze allemaal, tot twaalf stuks, en klik op {{ui:editor.tool.loftSketches}}. {{ui:inspector.loftSmooth}} in de instellingen leidt de wanden in één vloeiende lijn door alle doorsneden heen. Draai daarna het voltooide lichaam om de romp neer te leggen. Wil je later een dwarsdoorsnede aanpassen, open het lichaam dan met {{ui:group.edit}}.
+
+Meer: [{{ui:editor.tool.loftSketches}}](chapter:solids-and-holes#doorsnijding)
+
+### Kan ik de vormenbibliotheek afdrukken?
+
+Ja. Het onderdeel [Alle vormen in één oogopslag](chapter:shapes#alle-vormen-in-een-oogopslag) toont alle vormen uit de bibliotheek in hun secties met afbeelding en naam. De knop erboven drukt het overzicht apart af of slaat het op als pdf, met onder elke vorm een lijn voor je eigen aantekeningen.
+
+Meer: [Alle vormen in één oogopslag](chapter:shapes#alle-vormen-in-een-oogopslag)
+
 ## Printen en exporteren
 
 ### STL, 3MF, OBJ of STEP: welke kies ik?
@@ -526,7 +626,7 @@ Exporteer 3MF. Elk lichaam houdt zijn kleur, en een lichaam dat in meerdere kleu
 Twee willekeurige andere voeg je samen onder {{ui:export.colors.combine}}: kies de kleur die verdwijnt en de kleur die het wordt. Zo verdwijnt ook een kleur die je bijna overal hebt overgeschilderd, maar waarvan de laatste spikkels toch een eigen filament werden.
 Importeer je de 3MF in een Bambu Studio-project dat al open is? Dan houdt Bambu Studio de filamenten van het project en schildert het de beschilderde vlakken met de nummers uit het bestand: een roze dat in het bestand filament 2 is, komt op filament 2 van het project. Kies daarom in het exportvenster voor elke kleur het nummer van het filament waarop die in je printer zit. Het ontwerp onthoudt deze nummers; een nummer dat geen kleur heeft, wordt in het bestand een ongebruikt filament, en {{ui:export.colors.renumber}} zet de kleuren terug in hun volgorde.
 
-Neemt je slicer, bijvoorbeeld Creality Print, de kleuren van losse lichamen niet over, selecteer dan alle onderdelen, klik op {{ui:editor.tool.group}}, zet {{ui:inspector.multicolor}} aan ([[Shift+M]]) en exporteer opnieuw als 3MF. Liggen er vlakke kleurlagen op elkaar, houd ze dan liever als losse lichamen of als bundel: bij een groep kan de kleur in de slicer doorlopen in de lagen eronder.
+Neemt je slicer, bijvoorbeeld Creality Print, de kleuren van losse lichamen niet over, selecteer dan alle onderdelen, klik op {{ui:editor.tool.group}}, zet {{ui:inspector.multicolor}} aan ([[Shift+M]]) en exporteer opnieuw als 3MF. Liggen er vlakke kleurlagen op elkaar, houd ze dan liever als losse lichamen of als bundel: bij een groep kan de kleur in de slicer doorlopen in de lagen eronder. STL bevat nooit kleuren; PrusaSlicer 2.9 leest beschilderde 3MF-kleuren (tot 15), terwijl Cura 3MF-kleuren negeert en een kleurwissel op laaghoogte of aparte bestanden per kleur nodig heeft.
 
 Meer: [In meerdere kleuren beschilderen](chapter:shapes#in-meerdere-kleuren-beschilderen)
 
@@ -544,7 +644,7 @@ Meer: [De speling van je printer: de pastest](chapter:printing#de-speling-van-je
 
 ### Mijn bouwstenen zitten te vast of te los. Hoe vind ik de juiste passing?
 
-Selecteer een steen en klik in de instellingen ervan op {{ui:workspace.fitTestMake}}. Er komen twaalf kleine stenen op de plaat, elk met een andere passing en het getal ervan op de voorkant. Print ze en probeer ze op stenen die je hebt. Vul het getal van de steen die het best houdt in bij {{ui:brick.play}} van een steen en klik op {{ui:brick.playForAll}}: alle stenen in het ontwerp krijgen deze passing, en nieuwe stenen beginnen ermee. Vergrendelde stenen en stenen in groepen houden hun eigen passing. Houdt aan de onderkant een ander getal beter, zet dan {{ui:brick.playUnderOwn}} aan en vul het in onder {{ui:brick.playTubes}} / {{ui:brick.playPins}}.
+Selecteer een steen en klik in de instellingen ervan op {{ui:workspace.fitTestMake}}. Er komen twaalf kleine stenen op de plaat, elk met een andere passing en het getal ervan op de voorkant. Print ze en probeer ze op stenen die je hebt. Vul het getal van de steen die het best houdt in bij {{ui:brick.play}} van een steen en klik op {{ui:brick.playForAll}}: alle stenen in het ontwerp krijgen deze passing, en nieuwe stenen beginnen ermee. Vergrendelde stenen en stenen in groepen houden hun eigen passing. Houdt aan de onderkant een ander getal beter, zet dan {{ui:brick.playUnderOwn}} aan en vul het in onder {{ui:brick.playTubes}} / {{ui:brick.playPins}}. Als stenen loskomen waar alleen hun rand op noppen rust, verhoog dan {{ui:brick.wall}}.
 
 Meer: [Bouwstenen](chapter:shapes#bouwstenen)
 
@@ -560,17 +660,48 @@ layerling simuleert geen beweging, scharnieren of stroming, maar je kunt de onde
 
 Meer: [Speling controleren](chapter:measuring-and-notes#speling-controleren), [Draaien en het draaipunt instellen](chapter:select-and-arrange#draaien-en-het-draaipunt-instellen)
 
+### Hoe controleer ik vóór het printen of een deksel op zijn doos past?
+
+Selecteer het deksel of zijn doos en klik op {{ui:editor.tool.clearance}}. Een deksel dat je met {{ui:editor.tool.lid}} maakt, krijgt een eigen regel, ook als het naast de doos ligt: de controle zet het in gedachten gesloten op de doos en toont de smalste speling aan de zijkant. Gaat het deksel er niet op, dan verschijnt rood wat in de weg zit. Is de speling te krap, maak het deksel dan opnieuw met een grotere waarde bij {{ui:lid.gap}}. Schroefdeksels, schuifdeksels, gedeelde deksels en deksels met bajonet, scharnier, sluitingen of bandje staan als {{ui:clearance.kind.unchecked}} in de lijst; print daarvoor een klein proefpaar.
+
+Meer: [Speling controleren](chapter:measuring-and-notes#speling-controleren)
+
+
+### Hoe wijzig ik een deksel nadat ik de doos al heb aangepast?
+
+Selecteer de doos of de groep waarin hij zit en open {{ui:editor.tool.lid}} opnieuw: het venster begint met de instellingen van het deksel. Wijzig wat je wilt, bijvoorbeeld {{ui:lid.slideSide}}, en druk op {{ui:lid.apply}}: het deksel wordt op zijn plaats aangepast, gaten en andere onderdelen blijven behouden en er wordt geen tweede deksel gemaakt. Alleen als je de eigen groep van de doos zelf opheft, wordt het deksel als een nieuw deksel gemaakt.
+
+Meer: [Een deksel voor een open vorm](chapter:edges-and-hollowing#een-deksel-voor-een-open-vorm)
+
+### Dekselscharnieren en sluitingen: welke moet ik kiezen?
+
+Bij scharnieren onder {{ui:lid.hingeStyle}} opent {{ui:lid.hingeStyle.outside}} het verst en ondersteunt het penloze {{ui:lid.hingeSnap}}-clips en gedeelde deksels, verbergt {{ui:lid.hingeStyle.flush}} de scharnierdelen in de wand (opent tot ca. 140°) en draait {{ui:lid.hingeStyle.pivot}} een verzonken deksel op zijpennen (ca. 95°). Bij een kleine doos kan {{ui:lid.hingeDots}} zonder een pen die zou kunnen breken: twee nopjes klikken in het deksel. Bij sluitingen onder {{ui:lid.latchStyle}} trekt {{ui:lid.latchStyle.draw}} het stevigst aan (ideaal bij {{ui:lid.gasket}}), print {{ui:lid.latchStyle.snap}} zonder losse delen direct op het deksel en printen clipsluitingen met {{ui:lid.latchInPlace}} ook op hun plek. Print je in PLA en open je de doos vaak, kies dan {{ui:lid.latchStyle.turn}}, {{ui:lid.latchStyle.bolt}}, {{ui:lid.latchStyle.slider}} of {{ui:lid.latchStyle.hook}}, waar geen plastic buigt.
+
+Meer: [Een deksel voor een open vorm](chapter:edges-and-hollowing#een-deksel-voor-een-open-vorm)
+
 ### Waarom zegt layerling dat een onderdeel niet in de printer past?
 
 Het onderdeel steekt over de rand van de plaat uit of is hoger dan de gekozen printer kan bouwen. Het is alleen een hint en je kunt hem sluiten. Kies je printer in de instellingen, of verdeel een te groot onderdeel met {{ui:editor.tool.split}}.
 
 Meer: [Als iets niet past](chapter:printing#als-iets-niet-past)
 
+### Hoe pas en splits ik een Gridfinity-grondplaat voor mijn lade en printer?
+
+Kies je printer in {{ui:workspace.title}}, schakel {{ui:prop.gridfinityLargePlate}} in (tot 16 × 16 eenheden) en vul de binnenmaten van de lade in bij {{ui:prop.gridfinityDrawerWidth}} en {{ui:prop.gridfinityDrawerDepth}}: layerling vult de lade met hele 42 mm-eenheden en een dichte rand min 0,5 mm speling. Klik daarna op {{ui:inspector.gridfinitySplit}} om de plaat langs de cellijnen in zo weinig mogelijk printbare stukken te snijden, gekoppeld met {{ui:prop.gridfinitySwallowtail}}-spieën, {{ui:prop.gridfinityClipNotches}}-clips of {{ui:prop.gridfinityPuzzle}}-lipjes zonder losse delen. Vink {{ui:inspector.gridfinitySplitOwnPlates}} aan om elk stuk op een eigen bouwplaat te leggen, en {{ui:inspector.gridfinitySplitStaggered}} of {{ui:inspector.gridfinitySplitStrips}} waar aangeboden.
+
+Meer: [Gridfinity](chapter:threads-and-mechanics#gridfinity)
+
 ### Waarom zakken gaten in de zijkant van een print bovenaan door?
 
 Een liggend gat moet bovenaan overbrugd worden, en daar zakt het filament door. Een gat met een punt bovenaan voorkomt dat, omdat elke laag op de laag eronder rust. Voeg voor één gat de vorm {{ui:shape.teardrop}} toe, maak er een uitsparing van en groepeer die met het onderdeel. Open voor veel gaten {{ui:holePattern.title}} en kies bij {{ui:holePattern.form}} voor {{ui:holePattern.form.teardrop}}.
 
 Meer hierover: [Druppelgat](chapter:threads-and-mechanics#druppelgat)
+
+### Waarom waarschuwt het gietmal-gereedschap voor ondersnijdingen, en wat kan ik doen?
+
+Een ondersnijding is een plek waar het model boven de deelnaad breder is dan eronder, zodat een hard gietstuk niet uit een harde mal loskomt. {{ui:editor.tool.mold}} kleurt ondersnijdingen rood op het model en {{ui:mold.direction.auto}} kiest de openingsrichting met de minste ondersnijding (je kunt ook vrij kantelen met {{ui:mold.direction.free}}). Klemt een {{ui:mold.kind.twoPart}} toch, verplaats dan {{ui:mold.parting}} naar het breedste punt, draai het model, schakel over op {{ui:mold.pieces.four}} bij uitsparingen rondom of kies een buigzame siliconenmal ({{ui:mold.kind.box}} of {{ui:mold.kind.skin}}).
+
+Meer: [Gietmallen en stansen](chapter:edges-and-hollowing#gietmallen-en-stansen)
 
 ## Over layerling
 
@@ -605,6 +736,6 @@ Meer: [Een fout melden](chapter:files-and-saving#een-fout-melden) en [Hulp en fe
 
 ### Waar kan ik het logo van layerling downloaden?
 
-Het beeldmerk, het woordmerk voor lichte en donkere achtergronden en het app-pictogram staan als SVG, transparante PNG en als één ZIP-archief op de [logopagina](/logos.html?lang=nl). Gebruik ze gerust in video's, uitleg, artikelen of forumberichten over layerling.
+Het beeldmerk, het woordmerk voor lichte en donkere achtergronden en het app-pictogram staan als SVG, transparante PNG en als één ZIP-archief op de [logopagina](/logos.html?lang=nl). Gebruik ze gerust in video's, uitleg, artikelen of forumberichten over layerling. Op dezelfde pagina staan ook profielbanners, bijvoorbeeld voor MakerWorld, en badges met “Made in layerling.com” voor de hoek van je modelfoto's.
 
 Meer: [Hulp en feedback](chapter:offline-and-install#hulp-en-feedback)

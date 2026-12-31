@@ -12,7 +12,9 @@ import {
   normalizeBoreTeeth,
   normalizeShaftBoreForm,
   shaftBore,
+  shaftBoreReach,
   shaftBoreRing,
+  normalizeBoreKeyWidth,
   type ShaftBore,
   type ShaftBoreFields,
 } from "@/lib/shaftBore";
@@ -161,6 +163,7 @@ export const TURNING_KNOB_KEYS: ReadonlyArray<keyof TurningKnobFields> = [
   "boreForm",
   "boreFlat",
   "boreTeeth",
+  "boreKeyWidth",
   "boreClearance",
   "boreRotation",
 ];
@@ -266,6 +269,7 @@ export type TurningKnobPlan = {
   boreForm: ShaftBoreFields["boreForm"];
   boreFlat: number;
   boreTeeth: number;
+  boreKeyWidth: number;
   boreClearance: number;
   boreRotation: number;
   /** Widest diameter of the centre cavity (hex across corners, insert d3, shaft bore 2*r, round d, or 0). */
@@ -773,7 +777,8 @@ export function turningKnobPlan(fields: TurningKnobFields = {}): TurningKnobPlan
   const boreClearance = normalizeBoreClearance(fields.boreClearance);
   const boreRotation = normalizeBoreRotation(fields.boreRotation);
   const boreFlat = boreForm === "round" ? 0 : normalizeBoreFlat(fields.boreFlat, centerHoleSize, boreForm, boreTeeth);
-  const resolvedShaftBore = center === "shaft" ? shaftBore(centerHoleSize, { boreForm, boreFlat, boreTeeth, boreClearance, boreRotation }) : null;
+  const boreKeyWidth = boreForm === "keyway" ? normalizeBoreKeyWidth(fields.boreKeyWidth, centerHoleSize) : 0;
+  const resolvedShaftBore = center === "shaft" ? shaftBore(centerHoleSize, { boreForm, boreFlat, boreTeeth, boreKeyWidth, boreClearance, boreRotation }) : null;
 
   const rawHoleDepth = clamp(finite(fields.turningKnobHoleDepth, DEFAULT_TURNING_KNOB_HOLE_DEPTH), 0, TURNING_KNOB_MAX_HEIGHT - TURNING_KNOB_MIN_FLOOR);
 
@@ -786,7 +791,7 @@ export function turningKnobPlan(fields: TurningKnobFields = {}): TurningKnobPlan
     centerMaxDiameter = insertDiameter;
     requiredDepth = insertHoleDepth;
   } else if (center === "shaft") {
-    centerMaxDiameter = resolvedShaftBore ? 2 * resolvedShaftBore.radius : centerHoleSize;
+    centerMaxDiameter = resolvedShaftBore ? 2 * shaftBoreReach(resolvedShaftBore) : centerHoleSize;
     requiredDepth = rawHoleDepth;
   } else if (center === "round") {
     centerMaxDiameter = centerHoleSize;
@@ -1207,6 +1212,7 @@ export function turningKnobPlan(fields: TurningKnobFields = {}): TurningKnobPlan
     boreForm,
     boreFlat,
     boreTeeth,
+    boreKeyWidth,
     boreClearance,
     boreRotation,
     centerMaxDiameter,
@@ -1220,6 +1226,10 @@ export function turningKnobPlan(fields: TurningKnobFields = {}): TurningKnobPlan
     limits,
   };
 }
+
+/** A split, rounded, hollowed or cut knob: a body of its own that stretches with its box, no longer built from the settings. */
+export const isBakedTurningKnob = (shape: Partial<WorkplaneShape>) =>
+  Boolean(shape.importedMesh || shape.cadBrep || shape.groupedShapes?.length);
 
 /** Extracts the turning knob fields from a WorkplaneShape. */
 export function turningKnobFieldsOf(shape: Partial<WorkplaneShape>): TurningKnobFields {
@@ -1383,6 +1393,7 @@ export function turningKnobMcpUpdatePatch(
   patch: Partial<WorkplaneShape>,
   params: Record<string, unknown>,
 ): Partial<WorkplaneShape> {
+  if (isBakedTurningKnob(target)) return patch;
   validateTurningKnobMcpParams(params);
   const gripChanged = typeof patch.turningKnobGrip === "string" && patch.turningKnobGrip !== target.turningKnobGrip;
   const base: Partial<WorkplaneShape> = gripChanged
@@ -1422,7 +1433,7 @@ export function turningKnobMcpUpdatePatch(
  * - Centre hardware never shrinks; stops at the conflict limit.
  */
 export function turningKnobSizedPatch(shape: WorkplaneShape, patch: Partial<WorkplaneShape>): Partial<WorkplaneShape> {
-  if (shape.kind !== "turningKnob") return patch;
+  if (shape.kind !== "turningKnob" || isBakedTurningKnob(shape)) return patch;
   const current = turningKnobPlan(turningKnobFieldsOf(shape));
   const edits: Partial<WorkplaneShape> = {};
 
@@ -1487,6 +1498,7 @@ export function turningKnobSizedPatch(shape: WorkplaneShape, patch: Partial<Work
  * keeping bought-part centre measures fixed and enforcing the conflict chain.
  */
 export function turningKnobScaledPatch(shape: WorkplaneShape, scaleX: number, scaleZ = scaleX, scaleHeight = scaleX): Partial<WorkplaneShape> {
+  if (isBakedTurningKnob(shape)) return {};
   const current = turningKnobPlan(turningKnobFieldsOf(shape));
   const radialScale = Math.sqrt(Math.max(1e-4, scaleX * scaleZ));
   const edits: Partial<WorkplaneShape> = {

@@ -112,7 +112,7 @@ KI-en arbeider med de samme funksjonene som deg, gjennom den samme veien som nå
 | `layerling_magnet_pocket` | skjærer en lomme for en rund magnet (2 × 1 til 12 × 3 mm eller egen størrelse) med en smalere limbrønn under i en plan flate eller ytterveggen på en sylinder eller et rør, etter den samme kontrollen, og den samme lommen mot den i delen som møter flaten der; hver lomme blir værende som et hull gruppert med delen sin |
 | `layerling_sweep_sketch` | drar et rektangulært eller rundt tverrsnitt langs en bane av punkter som ett eksakt legeme; en lukket bane gir en ring |
 | `layerling_push_face` | trekker en plan flate ut eller skjærer en lomme inn i den, eller flere flater på ett legeme samtidig (`targetFaces`), med innrykk fra kanten og hjørneradius; den nye delen er et skisselegeme gruppert med legemet, eller et eget fritt legeme med `separate` |
-| `layerling_paint` | maler deler av et legeme i egne farger for flerfarget utskrift (Maling): fyll en flate helt ut til de skarpe kantene, en rund flekk, et penselstrøk langs en bane, et vannrett bånd i en bestemt høyde, en lasso tegnet i en flat visning, eller fyll små løse flekker; visk ut, tøm; lagres med legemet og skrives til en 3MF-fil som malte flater |
+| `layerling_paint` | maler deler av et legeme i egne farger for flerfarget utskrift (Maling): fyll en flate helt ut til de skarpe kantene, en rund flekk, et penselstrøk langs en bane, et vannrett bånd i en bestemt høyde, en lasso tegnet i en flat visning, eller fyll små løse flekker; visk ut, tøm; lagres med legemet og skrives til en 3MF-fil som malte flater; erstatt én farge med en annen overalt |
 | `layerling_support_rib` | setter en tynn støtteribbe under den nedre flaten til en del som skrives ut på skrå på én kant, med broer som er ett lag høye (Støtteribbe) |
 | `layerling_stencil_bridges` | holder på plass delene av en plate med gjennomskåret tekst som ellers ville falt ut, med broer gruppert med platen, i den bredden og høyden som er angitt (Sjablongbroer) |
 | `layerling_mate_faces` | legger en flate på ett objekt inntil en flate på et annet, flate mot flate eller kant i kant, legger to runde flater på samme akse, eller flytter et punkt (eller opptil tre punktpar) til målpunkter |
@@ -141,8 +141,8 @@ KI-en arbeider med de samme funksjonene som deg, gjennom den samme veien som nå
 | `layerling_change_edge_treatment` | gir en fas eller avrunding som legemet allerede har, en annen størrelse; de nyere legges på nytt |
 | `layerling_add_moulding` | legger en gesims, fotlist eller ramme langs valgte kanter, som et eget legeme |
 | `layerling_hollow_object` | huler ut et legeme med jevn veggtykkelse |
-| `layerling_cut_out` | skjærer én eller flere massive former ut av en annen slik at de passer sammen: delene blir værende (`partId` eller `partIds`), og kopier utvidet med klaringen trekkes fra det andre legemet; med `keepBoth` (for én del) er delen en skjæreform, og legemet skjæres i to stykker på stedet |
-| `layerling_punch` | stanser omrisset av én massiv form, sett langs x, y eller z, rett gjennom en annen eller `depth` mm dypt; stanseformen blir værende og trenger ikke berøre den |
+| `layerling_cut_out` | skjærer én eller flere massive former ut av en annen slik at de passer sammen: delene blir værende (`partId` eller `partIds`), og kopier utvidet med klaringen trekkes fra det andre legemet; med `keepBoth` (for én del) er delen en skjæreform, og legemet skjæres i to stykker på stedet; `removeLoose` fjerner også løse biter som blir igjen inne i en hul skjæreform |
+| `layerling_punch` | stanser omrisset av én massiv form, sett langs x, y eller z, rett gjennom en annen eller `depth` mm dypt; stanseformen blir værende og trenger ikke berøre den; ved gjennomgående stansing fjerner `removeLoose` løse kjerner inne i et hult omriss |
 | `layerling_break_bricks` | bryter ned en vegg av løse murstein der et annet legeme dekker den, til en ruin |
 | `layerling_offset_object` | bygger klaringen for en presspasning: utvider eller krymper en massiv form, legger den utvidede kopien til som et hull, eller flytter bare sidene |
 | `layerling_list_faces` | lister opp flatene til et eksakt legeme |
@@ -157,6 +157,8 @@ KI-en arbeider med de samme funksjonene som deg, gjennom den samme veien som nå
 | `layerling_create_sbc_board` | plasserer et SBC-kort i virkelig størrelse, som {{ui:shape.sbcBoard}} i formbiblioteket – 27 kort inkludert Raspberry Pi, Pico, Arduino, ESP32 og BIGTREETECH Pi, med hullene og kontaktene sine, klaringen rundt kantkontaktene, plasseringen og som et hull for å skjære ut et kabinett |
 | `layerling_create_fan` | plasserer en vifte i virkelig størrelse, som {{ui:shape.fan}} i formbiblioteket – 16 radialvifter og aksialvifter (for eksempel 5015-radialviften eller 30 x 10-aksialviften); innløpet, utløpet og skruehullene kan rekke utover for å skjære gjennom en vegg |
 | `layerling_create_stepper_motor` | plasserer en steppermotor i virkelig størrelse, som {{ui:shape.stepperMotor}} i formbiblioteket – NEMA 17 med en kropp på 20, 34, 40, 48 eller 60 mm; sentreringskragen, skruehullene og kontakten kan rekke utover for å skjære gjennom en vegg |
+| `layerling_create_linear_rail` | plasserer en lineærskinne i virkelig størrelse, som {{ui:shape.linearRail}} i formbiblioteket - MGN9 eller MGN12, 50 til 1500 mm lang; som hull skjærer den ut plassen og skruehullene sine |
+| `layerling_create_linear_carriage` | plasserer vognen til en slik skinne - MGN9C, MGN9H, MGN12C eller MGN12H; med `rail` sitter den på skinnen og glir langs den |
 | `layerling_create_folding_handle` | plasserer et sammenleggbart bærehåndtak, som {{ui:shape.foldingHandle}} i formbiblioteket: skrives ut ferdig på plass med fester og pinner, på en flate eller nedsenket i en egen fordypning |
 | `layerling_create_french_cleat` | plasserer en French cleat, som {{ui:shape.frenchCleat}} i formbiblioteket: en list til veggen, en til gjenstanden eller begge, med skrå kant og konisk senkede skruehull |
 | `layerling_create_energy_chain` | plasserer en kabelkjede, som {{ui:shape.energyChain}} i formbiblioteket: leddene i en spiral skrevet ut i ett stykke, 10 × 15 eller 15 × 20, med endestykker og luker om ønsket |
@@ -168,6 +170,7 @@ KI-en arbeider med de samme funksjonene som deg, gjennom den samme veien som nå
 | `layerling_fit_piece` | skjærer stedet der to deler går inn i hverandre, ut av begge, som to små stykker å skrive ut først (Lag prøvestykke) |
 | `layerling_printer_play` | leser av, setter eller nullstiller skriverens spillerom (innstillingen {{ui:workspace.printerPlay}}) og plasserer passprøven som måler det |
 | `layerling_brick_fit_test` | {{ui:library.section.bricks}}: {{ui:workspace.fitTestMake}} |
+| `layerling_pipe_test_rings` | {{ui:shape.pipeFitting}}: {{ui:pipeFitting.testRings}} |
 | `layerling_check_print` | kontrollerer før utskrift hva som ville gått galt: vegger som er for tynne for dysen, svevende deler, liten kontakt mot utskriftsplaten, overheng og åpne nett (Utskriftskontroll) |
 | `layerling_check_layers` | deler utskriften inn i lag og lister opp hva som ville gått galt lag for lag: overheng, steder uten støtte, broer, tynne vegger, små øyer, eller en del nede i utskriftsplaten (Utskriftsanalyse) |
 | `layerling_split_bolt` | deler en skrue eller gjengestang på langs gjennom aksen og legger begge halvdelene på snittflaten for utskrift, eventuelt med sentreringspinner |
@@ -189,7 +192,7 @@ KI-en arbeider med de samme funksjonene som deg, gjennom den samme veien som nå
 | `layerling_simplify_mesh` | reduserer antall trekanter i et importert nett, til en andel i prosent eller til et bestemt antall trekanter |
 | `layerling_make_exact` | gjør om et importert nett til et eksakt CAD-legeme: plan, sylindere, kjegler, kuler og toruser blir ekte flater, slik at kanter avrundes rent og STEP tar dem med |
 | `layerling_save_custom_shape` | lagrer legemer som en egen form, på serveren eller i nettleseren, for å sette dem inn i andre design |
-| `layerling_new_design_from_selection` | oppretter et nytt design med bare de valgte legemene (eller `ids`), og lar det åpne designet være uendret |
+| `layerling_new_design_from_selection` | oppretter et nytt design med bare de valgte legemene (eller `ids`), med gjeldende visning; valgfritt `remove: true` fjerner de kopierte legemene fra det åpne designet i ett angretrinn etter lagring |
 | `layerling_list_custom_shapes` | lister opp egne former på serveren og i nettleseren |
 | `layerling_insert_custom_shape` | setter inn en egen form i det åpne designet, eventuelt på et punkt x/z |
 | `layerling_delete_custom_shape` | fjerner en egen form; legemer som allerede er satt inn, blir værende |

@@ -119,9 +119,13 @@ describe("an SVG that states its size in physical units (#2694)", () => {
     expect(physicalSvgFactor(page('width="800" height="600" viewBox="0 0 800 600"'))).toBeNull();
     expect(physicalSvgFactor(page('width="800px" viewBox="0 0 400 300"'))).toBeNull();
     expect(physicalSvgFactor(page('width="100%" viewBox="0 0 400 300"'))).toBeNull();
-    expect(physicalSvgFactor(page('width="50mm"'))).toBeNull();
     expect(physicalSvgFactor(page('viewBox="0 0 400 300"'))).toBeNull();
     expect(physicalSvgFactor(page('width="210mm" height="297mm" viewBox="0 0 210 297"'))).toBeNull();
+  });
+
+  it("uses 96 DPI (25.4 / 96) when physical units are used without a viewBox", () => {
+    expect(physicalSvgFactor(page('width="50mm"'))).toBeCloseTo(25.4 / 96, 9);
+    expect(physicalSvgFactor('<svg xmlns="http://www.w3.org/2000/svg"><rect width="50mm" height="30mm"/></svg>')).toBeCloseTo(25.4 / 96, 9);
   });
 
   it("scales to that size and keeps the page size, so a second import changes nothing", () => {

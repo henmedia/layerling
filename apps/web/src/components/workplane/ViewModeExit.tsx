@@ -120,7 +120,7 @@ export function ViewModeExit({ mode, onLeave, turntable, onTurntable, saving, ba
       {canSave ? (
         <div className="view-mode-save" ref={menuRef}>
           {running ? (
-            <button type="button" title={t("viewMode.saveCancelHint")} onClick={saving.cancel}>
+            <button type="button" aria-label={t("viewMode.saveCancelHint")} title={t("viewMode.saveCancelHint")} onClick={saving.cancel}>
               <X size={16} strokeWidth={2.2} aria-hidden="true" />
               <TurnPercent />
             </button>

@@ -859,6 +859,9 @@ async function putInPlace(temporaryPath: string, filePath: string, currentRevisi
   for (let attempt = 1; ; attempt += 1) {
     const nowStat = await regularFileStat(filePath);
     const nowRevision = nowStat ? revisionForStat(nowStat) : null;
+    if (nowRevision === null && currentRevision !== null) {
+      throw new RequestFailure("The shared project no longer exists. Save it under a different name.", 409);
+    }
     if (nowRevision !== null && nowRevision !== currentRevision) {
       throw new RequestFailure("The shared project changed after you opened it. Reload it or save under a different name.", 409, { currentRevision: nowRevision });
     }

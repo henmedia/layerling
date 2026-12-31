@@ -37,6 +37,8 @@ export const FREEHAND_CLOSE_PX = 16;
 const RUN_SOFTENING = 16;
 /** The curves may stray this much further from the softened run than the shake that was softened away. */
 const FIT_FACTOR = 1.6;
+/** Maximum resampled points per stroke: keeps zoomed-in or huge strokes fast without exhausting memory. */
+const MAX_RESAMPLED_STEPS = 8192;
 
 /** A piece of the result: straight when it has no handles. */
 type Piece = { from: TracePoint; to: TracePoint; c1?: TracePoint; c2?: TracePoint };
@@ -193,8 +195,9 @@ function closingIndex(line: readonly TracePoint[], reach: number): number {
  * The points are in the sketch's own coordinates (x, z), rounded to a thousandth of a millimetre.
  */
 export function freehandStroke(samples: readonly FreehandSample[], options: FreehandOptions, createId: (prefix: string) => string): FreehandStroke | null {
-  const tolerance = Math.max(1e-4, options.tolerance);
-  const angle = options.cornerAngle ?? FREEHAND_CORNER_ANGLE;
+  const tolerance = Math.max(1e-4, Number.isFinite(options.tolerance) ? options.tolerance : 1e-4);
+  const closeReach = Number.isFinite(options.closeReach) ? Math.max(0, options.closeReach) : 0;
+  const angle = Number.isFinite(options.cornerAngle) ? options.cornerAngle! : FREEHAND_CORNER_ANGLE;
   // The samples as the fitter's points, without repeats.
   const line: TracePoint[] = [];
   samples.forEach((sample) => {
@@ -202,12 +205,13 @@ export function freehandStroke(samples: readonly FreehandSample[], options: Free
     const point = { x: sample.x, y: sample.z };
     if (!line.length || distance(point, line[line.length - 1]) >= tolerance * 0.25) line.push(point);
   });
-  if (line.length < 2 || lengthOf(line) < tolerance * 4) return null;
+  const totalLength = lengthOf(line);
+  if (line.length < 2 || !Number.isFinite(totalLength) || totalLength < tolerance * 4) return null;
 
-  const step = tolerance;
+  const step = Math.max(tolerance, totalLength / MAX_RESAMPLED_STEPS);
   const reach = Math.max(2, Math.round((4 * tolerance) / step));
-  const fit = tolerance * FIT_FACTOR;
-  const closeAt = closingIndex(line, Math.max(options.closeReach, tolerance * 2));
+  const fit = step * FIT_FACTOR;
+  const closeAt = closingIndex(line, Math.max(closeReach, tolerance * 2));
   const closed = closeAt > 0;
   let pieces: Piece[] = [];
   const corners: TracePoint[] = [];

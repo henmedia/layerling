@@ -24,6 +24,7 @@ Das Menüband des Skizzenmodus ist in Bereiche geteilt. Unten hat jedes Werkzeug
 ### Zeichenwerkzeuge
 
 ::: icon=line {{ui:sketch.line}} | [[1]]
+= Zeichnet gerade Linien von Punkt zu Punkt.
 Punkte nacheinander anklicken.
 Mit gehaltener [[Umschalt]]-Taste rastet die neue Linie in 15°-Schritten ein, waagerecht und senkrecht eingeschlossen.
 Ein Tipp auf [[X]] oder [[Y]] hält die Linie stattdessen genau waagerecht oder senkrecht, bis du klickst; eine gestrichelte Linie und ein Hinweis oben zeigen das an, und dieselbe Taste noch einmal gibt sie frei.
@@ -34,6 +35,7 @@ Wie lang sie werden soll und in welchem Winkel, kannst du auch eintippen, siehe 
 :::
 
 ::: icon=arc {{ui:sketch.arc}} | [[2]]
+= Zeichnet einen Kreisbogen durch drei Punkte.
 Die beiden Enden des Bogens anklicken.
 Einen dritten Punkt anklicken, durch den der Bogen laufen soll.
 => Bis zu diesem dritten Klick folgt eine Vorschau dem Zeiger; danach nennt die Meldung den Radius.
@@ -43,6 +45,7 @@ Einen dritten Punkt anklicken, durch den der Bogen laufen soll.
 :::
 
 ::: icon=bezier {{ui:sketch.bezier}} | [[3]]
+= Zeichnet Bézierkurven mit Griffen, die du an jedem Punkt ziehst.
 Punkt anklicken und ziehen, und zwar in die Richtung, in der die Linie weiterlaufen soll, wie mit dem Zeichenstift in Illustrator oder Inkscape.
 => Je weiter du ziehst, desto stärker biegt sie sich.
 => Der Abschnitt zum neuen Punkt biegt sich schon während des Ziehens mit, so dass du siehst, was entsteht.
@@ -54,6 +57,7 @@ Punkt anklicken und ziehen, und zwar in die Richtung, in der die Linie weiterlau
 :::
 
 ::: icon=smooth {{ui:sketch.smooth}} | [[4]]
+= Legt eine weiche, fließende Kurve durch die geklickten Punkte.
 Punkte nacheinander anklicken.
 => Sie legt einen fließenden Verlauf durch die Punkte, die du anklickst.
 > An den beiden Enden einer offenen Linie läuft die Kurve geradewegs auf den nächsten Punkt zu, deshalb biegen sich der erste und der letzte Abschnitt weniger als die übrigen. Soll sich einer stärker biegen, wählst du seinen Endpunkt mit {{ui:sketch.select}} aus und ziehst an seinem Griff. In einem geschlossenen Umriss biegen sich alle Punkte gleich.
@@ -62,11 +66,13 @@ Punkte nacheinander anklicken.
 ::: Eine Linie schließen oder beenden
 Um den Umriss zu schließen, klickst du am Ende wieder auf den ersten Punkt.
 Die Linienkette beendest du, ohne den Umriss zu schließen, mit einem Rechtsklick ohne Bewegung oder einem Doppelklick auf den letzten Punkt.
+Auch [[Esc]] beendet die Kette, und das Werkzeug bleibt für die nächste Linie aktiv; ein zweites [[Esc]] kehrt zu {{ui:sketch.select}} zurück.
 Wechselst du mitten in der Kette zu {{ui:sketch.line}}, {{ui:sketch.bezier}} oder {{ui:sketch.smooth}}, geht die Linie am letzten Punkt weiter.
 => Ein Körper entsteht nur aus einem **geschlossenen** Umriss.
 :::
 
 ::: icon=freehand {{ui:sketch.freehand}} | [[5]]
+= Zeichnet Freihandlinien, die zu bearbeitbaren Punkten und Kurven werden.
 Mit Stift, Finger oder Maus zeichnen wie auf Papier.
 => Beim Absetzen wird die Linie zu gewöhnlichen Punkten: eine Ecke, wo sie scharf abbog, weiche Punkte dazwischen, nur so viele, wie die Form braucht, sodass sich jeder danach ziehen lässt.
 Für feine Einzelheiten hineinzoomen: Je näher du hinsiehst, desto genauer folgt die Linie deiner Hand.
@@ -83,6 +89,7 @@ Einen Strich an einem offenen Ende beginnen oder enden lassen, um diese Linie fo
 ### Formen
 
 ::: {{ui:sketch.addShape}}
+= Setzt eine fertige Form wie Rechteck, Kreis, Vieleck oder Stern.
 Einen fertigen Umriss wählen: {{ui:sketch.rectangle}}, {{ui:sketch.circle}}, {{ui:sketch.ellipse}}, {{ui:sketch.halfCircle}}, {{ui:sketch.pieSlice}}, {{ui:sketch.boltCircle}} (eine Scheibe mit Bohrungen), {{ui:sketch.triangle}}, {{ui:sketch.hexagon}}, ein {{ui:sketch.polygon}} oder einen {{ui:sketch.star}}.
 Ein Klick hängt die Form an den Zeiger und ein weiterer Klick setzt sie ab (ist {{ui:workspace.cruise}} aus, landet sie im Ursprung der Skizze; [[Esc]] bricht ab), oder ziehe sie aus dem Menü dorthin, wo sie hin soll. Die neue Form bleibt direkt ausgewählt.
 Unten im Menü legt {{ui:sketch.polygonSides}} die Zahl der Seiten des Vielecks und der Zacken des Sterns fest, {{ui:sketch.starInner}}, wie tief die Täler des Sterns zur Mitte hin reichen (10 bis 90 Prozent des Außenradius).
@@ -92,6 +99,7 @@ Unten im Menü legt {{ui:sketch.polygonSides}} die Zahl der Seiten des Vielecks 
 :::
 
 ::: {{ui:sketch.importSvg}}
+= Holt eine SVG-Datei als Linien und Kurven in Originalgröße in die Skizze.
 Hole eine SVG-Datei über die Gruppe {{ui:sketch.group.draw}} direkt als Linien und Bézierkurven in die Skizze – geschlossene Umrisse ebenso wie offene Linien, in der Größe aus der Datei. Nennt die Datei ihre Seitengröße in Millimetern, Zentimetern, Zoll oder Punkten (`width="14.9906mm"`), wie es Exporte aus CorelDRAW, Illustrator oder Inkscape tun, bekommst du genau diese Größe, egal wie fein das Koordinatenraster der Datei ist; eine Datei ohne solche Angabe wird mit einer Einheit als ein Millimeter gelesen.
 Wähle {{ui:sketch.importSvgConstruction}}, um alle importierten Linien in einem Schritt als Hilfslinien einzufügen, etwa direkt als Pfad zum Entlangziehen.
 => Die importierten Linien bleiben ausgewählt, sodass du sie gleich verschieben, skalieren oder platzieren kannst, und [[Strg]]+[[Z]] nimmt den gesamten Import in einem Schritt zurück.
@@ -108,6 +116,7 @@ Zeichnest du dagegen eine Linie quer über andere, setzt layerling an jeder Kreu
 ### Auswählen und ändern
 
 ::: icon=select {{ui:sketch.select}}
+= Wählt Punkte, Linien und Umrisse aus, verschiebt, skaliert und dreht sie.
 Punkte und Linien anklicken und ziehen, um sie zu verschieben.
 In einen geschlossenen Umriss klicken, um den ganzen Umriss zu wählen; in einem Loch wird das Loch gewählt.
 => Du kannst ihn gleich verschieben oder skalieren.
@@ -148,6 +157,7 @@ Freigeben: Solange er ausgewählt ist, auf das Schloss in seiner Ecke klicken, o
 :::
 
 ::: icon=refine {{ui:sketch.refine}}
+= Fügt Punkte auf einer Linie hinzu oder entfernt sie, ohne den Umriss zu öffnen.
 Einen Abschnitt anklicken, um einen Punkt zu setzen.
 => Das Werkzeug bleibt ausgewählt, so lassen sich mehrere Punkte nacheinander setzen.
 Mit {{ui:sketch.select}} setzt auch ein Doppelklick auf eine Linie dort einen Punkt.
@@ -157,6 +167,7 @@ Einen Punkt anklicken, um ihn zu entfernen.
 :::
 
 ::: icon=erase {{ui:sketch.erase}}
+= Entfernt angeklickte oder aufgezogene Punkte, Linien und Bogenstücke.
 Ein Klick auf einen Punkt oder eine Linie entfernt ihn.
 Ein Fenster über mehrere ziehen, um alles darin zu entfernen.
 Ist etwas ausgewählt, löscht der Knopf die Auswahl.
@@ -170,6 +181,7 @@ Ein offenes Ende auf das andere ziehen, etwa nachdem du eine Seite eines Sechsec
 :::
 
 ::: icon=image {{ui:sketch.addImage}}
+= Legt ein Vorlagenbild zum Nachzeichnen unter die Skizze.
 Ein Vorlagenbild unter die Skizze legen, um es nachzuzeichnen, siehe [Ein Bild als Vorlage](#ein-bild-als-vorlage).
 :::
 
@@ -205,6 +217,8 @@ Ist nichts ausgewählt, verschieben [[Strg]] und die Pfeiltasten sie auch: ein Z
 Ist nichts ausgewählt, schiebt ein Doppelklick auf eine freie Stelle sie in die Mitte der Ansicht.
 > {{ui:workspace.doubleClickCentersView}} in den Einstellungen schaltet den Doppelklick ab.
 :::
+
+= {{ui:sketch.showMeasurements}} blendet Linienlängen, Winkel und Punktkoordinaten in der Skizze aus und wieder ein.
 
 ::: Maße
 Eine Linie oder einen Punkt anklicken.
@@ -257,6 +271,9 @@ Wo eine Kurve an die Ecke stößt oder mehr als zwei Linien zusammenlaufen, gibt
 
 ## Ecken runden oder fasen
 
+= {{ui:sketch.chamferCorner}}: schneidet eine Ecke des Umrisses schräg ab.
+= {{ui:sketch.filletCorner}}: rundet eine Ecke des Umrisses mit dem eingestellten Radius ab.
+
 Klicke auf einen Eckpunkt und wähle {{ui:sketch.filletCorner}} oder {{ui:sketch.chamferCorner}}. Es erscheint ein kleines Feld für den {{ui:sketch.filletRadius}} beziehungsweise den {{ui:sketch.chamferDistance}}. Trage das Maß ein und bestätige mit dem Haken. Das geht für Ecken zwischen zwei geraden Linien. Das Feld beginnt mit dem zuletzt benutzten Maß, für Rundung und Fase getrennt: Die nächste Ecke bekommt dasselbe mit einem Klick und [[Enter]].
 
 Auch mehrere Ecken auf einmal gehen: Wähle sie mit [[Umschalt]] und je einem Klick oder ziehe einen Rahmen darum, und nimm {{ui:sketch.filletCorner}} oder {{ui:sketch.chamferCorner}} aus der Leiste, die erscheint. Alle bekommen denselben Radius oder Abstand. Teilen sich zwei gewählte Ecken eine Seite, nimmt jede höchstens 45 % davon, ein Rechteck rundherum verrundet wird also an jeder Ecke gleich. Punkte, die keine Ecke zwischen zwei geraden Linien sind, bleiben außen vor, und die Meldung sagt, wie viele. Ein Rahmen um eine ganze Form oder ein Klick hinein wählt ihre Ecken und ihre Linien zusammen aus, und die Leiste bietet dann neben den Eckenwerkzeugen {{ui:sketch.curveLine}} und {{ui:sketch.straightenLine}} für alle gewählten Linien an.
@@ -265,6 +282,8 @@ Auch mehrere Ecken auf einmal gehen: Wähle sie mit [[Umschalt]] und je einem Kl
 
 ## Spiegeln
 
+= Spiegelt eine Kopie der ausgewählten Punkte und Linien an einer senkrechten oder waagerechten Achse oder an einer geraden Linie.
+
 Wähle Punkte und Linien aus (anklicken, [[Umschalt]] und Klick, oder einen Rahmen darum ziehen) und klicke in der Leiste auf {{ui:sketch.mirror}}. Dann wählst du die Achse: {{ui:sketch.mirrorLeftRight}} spiegelt an der senkrechten Achse durch die Mitte der Platte, {{ui:sketch.mirrorTopBottom}} an der waagerechten, und {{ui:sketch.mirrorAcrossLine}} an einer geraden Linie der Skizze, die du danach anklickst. Die Kopie kommt auf die andere Seite, das Original bleibt; nichts ist verknüpft, du kannst beide einzeln ändern. Punkte, die auf der Achse liegen, werden geteilt, so wird aus einem halben Umriss, dessen Enden auf der Achse sitzen, ein geschlossener Umriss: Zeichne die Hälfte eines Winkels, wähle sie aus, spiegle sie und mache den Körper daraus. Eine Hilfslinie eignet sich gut als Achse. [[Esc]] bricht ab.
 
 ## Hilfslinien
@@ -272,7 +291,7 @@ Wähle Punkte und Linien aus (anklicken, [[Umschalt]] und Klick, oder einen Rahm
 Eine Hilfslinie hilft dir beim Setzen von Punkten, ohne zum Körper zu gehören. Sie wird gestrichelt gezeichnet und zählt nie zum Umriss: Du kannst sie beliebig weit über die Form hinausziehen, ohne dass der Körper größer wird.
 
 - Schalte {{ui:sketch.construction}} ([[6]]) in der Gruppe {{ui:sketch.group.draw}} ein. Neue Linien, auch die nach Maß, sind dann Hilfslinien. Mit dem Knopf schaltest du wieder auf normale Linien zurück.
-- Eine schon gezeichnete Linie machst du zur Hilfslinie, indem du sie anklickst und {{ui:sketch.makeConstruction}} wählst. {{ui:sketch.makeSolid}} macht sie wieder zu einer normalen Linie. Das funktioniert auch für mehrere ausgewählte Linien oder eine ganze markierte Form (Rahmen ziehen oder [[Strg]]+[[A]]): Ein Klick wandelt alle ausgewählten Linien in einem einzigen Schritt um.
+- Eine schon gezeichnete Linie machst du zur Hilfslinie, indem du sie anklickst und {{ui:sketch.makeConstruction}} wählst. {{ui:sketch.makeSolid}} macht sie wieder zu einer normalen Linie. Das funktioniert auch für mehrere ausgewählte Linien oder eine ganze markierte Form (Rahmen ziehen oder [[Strg]]+[[A]]): Ein Klick wandelt alle ausgewählten Linien in einem einzigen Schritt um. Zeichnest du eine normale Linie von einem Ende einer Hilfslinie zum anderen, tritt sie an ihre Stelle.
 - Neue Punkte rasten dort ein, wo eine Hilfslinie eine andere Linie kreuzt, ein blauer Ring zeigt es, und an den Enden der Hilfslinie. So legst du eine Ecke auf eine Mitte, in einen festen Abstand von der Kante oder auf einen Schnittpunkt, ohne zu rechnen.
 - Neue Punkte rasten auch in der Mitte jeder geraden Linie der Skizze ein, im Mittelpunkt jedes Kreises und jeder abgerundeten Ecke und in den Mitten der Seiten eines Quaders, der darunter gezeigt wird. Ein Punkt, den du gerade ziehst, ignoriert die Mitte seiner eigenen Linien.
 - Eine Auswahl, die du ziehst, rastet mit ihrer Mitte und ihren eigenen Punkten ein: Sie landen auf den Enden, Ecken und Mitten der übrigen Linien, auf Mittelpunkten von Kreisen und anderen geschlossenen Umrissen, auf Kreuzungen von Hilfslinien und auf den Ecken eines Körpers darunter; ein blauer Ring zeigt die Stelle. Eine Form, die du aus {{ui:sketch.addShape}} absetzt oder hereinziehst, landet mit ihrer Mitte ebenfalls auf diesen Punkten. Mit gedrückter [[Alt]]-Taste bleibt es beim Raster.
@@ -281,10 +300,14 @@ Eine Hilfslinie hilft dir beim Setzen von Punkten, ohne zum Körper zu gehören.
 
 ## Ein Körper daraus machen
 
-Klicke auf {{ui:sketch.finishSketch}}. Der Umriss steht als Körper auf der Arbeitsebene. In seinen Einstellungen änderst du die Höhe, die Farbe und alles Weitere wie bei jeder anderen Form. Änderst du seine Größe, baut layerling ihn kurz danach aus der Skizze neu auf, und die Skizze wächst mit. So bleibt er ein exakter Körper, an dem Fase und Rundung gehen, und beim nächsten Bearbeiten hat die Skizze die Größe, die der Körper hat.
+Bei einer Extrusion kannst du oben in der Leiste schon vorher {{ui:sketch.extrudeHeight}} einstellen (standardmäßig 10 mm; beim Bearbeiten eines vorhandenen Körpers steht dort seine aktuelle Höhe). Klicke auf {{ui:sketch.finishSketch}}. Der Umriss steht als Körper auf der Arbeitsebene. In seinen Einstellungen änderst du die Höhe, die Farbe und alles Weitere wie bei jeder anderen Form. Änderst du seine Größe, baut layerling ihn kurz danach aus der Skizze neu auf, und die Skizze wächst mit. So bleibt er ein exakter Körper, an dem Fase und Rundung gehen, und beim nächsten Bearbeiten hat die Skizze die Größe, die der Körper hat.
 Eine Skizze, in der nichts ist, wird von {{ui:sketch.finishSketch}} einfach geschlossen, wie von {{ui:sketch.cancel}}. Hast du die Skizze eines Körpers geöffnet und alles darin gelöscht, entfernt {{ui:sketch.finishSketch}} den Körper; Rückgängig holt ihn zurück. Ist der Umriss nicht geschlossen, sagt es die Meldung, und die offenen Enden sind rot umringt, bis du die Skizze änderst.
 
+Mehrere Umrisse in einer Skizze werden zu einem Körper; {{ui:editor.tool.ungroup}} oder {{ui:inspector.separateParts}} macht aus jedem Umriss einen eigenen Körper. Mache das am besten vor dem Verrunden, damit jedes Teil seine eigene Skizze behält.
+
 Jeder geschlossene Umriss muss eindeutig sein. Treffen sich drei oder mehr Linien so, dass das offen bleibt, etwa zwei Ecken eines Rechtecks, die ein zweiter Weg verbindet, baut {{ui:sketch.finishSketch}} nichts: Diese Punkte sind rot eingekreist, bis du dort die überflüssigen Linien löschst. Zwei Umrisse, die sich nur einen Punkt teilen, sind in Ordnung. Linien ohne geschlossenen Umriss, etwa ein überstehendes Ende, gehören nicht zum Körper, und die Meldung sagt, wie viele es waren. Eine Seite ohne Länge, entstanden durch das Ziehen eines Punkts auf seinen Nachbarn, fällt einfach weg.
+
+= {{ui:sketch.showPartEdges}} schaltet um zwischen allen Kanten anderer Körper auf der Skizzenebene, nur blassen Umrissen oder ganz ausgeblendet.
 
 Liegt die Arbeitsebene auf einer Seite eines Körpers, zeichnest du so, wie du auf diese Seite schaust: Oben in der Skizze ist auch am fertigen Körper oben. Der blasse Umriss des Körpers in der Skizzenansicht zeigt, wo er steht. Schneidet die Arbeitsebene durch einen Körper, zeigt die Skizzenansicht stattdessen den Umriss dieses Schnitts: Ein ausgehöhlter Körper erscheint als Ring, und du kannst die Skizze an seinen Wänden ausrichten. Ein Punkt, den du nahe an eine Ecke dieser Umrisse setzt oder ziehst, rastet genau dort ein; ein kleiner blauer Ring zeigt das an. So übernimmst du Kanten anderer Körper in die Skizze, auch wenn die Arbeitsebene nicht genau auf ihnen liegt. Um an vorhandener Arbeit entlangzuzeichnen, schaltest du {{ui:sketch.showPartEdges}} ein (der Knopf mit den Schichten bei den Ansichtsknöpfen links): Dann werden alle Kanten der Körper dünn und blass auf die Skizzenebene gezeichnet, als sähest du durch sie hindurch, in welcher Höhe sie auch liegen. Eine senkrecht stehende Ebene, etwa auf eine Vorderfläche gelegt, zeigt so die Vorderansicht. Die Wahl wird im Browser gemerkt.
 Der Knopf mit den Ebenen in der Ansichtsleiste hat drei Zustände: die Teile mit allen Kanten, nur ihre blassen Umrisse, oder ganz ausgeblendet, wenn sie nur stören; an ausgeblendeten Teilen rastet nichts ein. Ein Punkt, den du nahe der Höhe oder der Seite eines anderen Punkts der Skizze setzt oder ziehst, richtet sich daran aus, und eine gestrichelte blaue Linie zeigt es; [[Alt]] hält den Punkt allein am Raster. Ein Klick in den Rahmen einer Auswahl, auf keine ihrer Linien, hebt die Auswahl auf, du musst also nicht herauszoomen, um eine freie Stelle zu finden.
@@ -342,6 +365,8 @@ Beim Rotieren ist die Kontur eine dünne Wand: Zeichne die Wand einer Vase oder 
 
 Die Kontur stellst du auch ein, ohne die Skizze zu öffnen: In den Eigenschaften eines Skizzenkörpers wählst du unter {{ui:prop.sketchFill}} {{ui:prop.sketchFill.area}}, {{ui:prop.sketchFill.outside}}, {{ui:prop.sketchFill.inside}} oder {{ui:prop.sketchFill.center}}, dazu {{ui:prop.sketchLineWidth}} und {{ui:sketch.strokeJoin}}. Der Körper wird gleich neu gebaut, an seinem Platz. Das entspricht den Füllarten beim SVG-Import in Tinkercad: Standard, Außenlinie und Innenlinie. {{ui:prop.sketchFill.grow}} lässt die Fläche gefüllt und vergrößert sie rundum um die Linienbreite, mit spitzen, runden oder abgeschrägten Ecken: eine Grundschicht unter einem Logo für den Mehrfarbdruck, die Kontur außen allein nur als Ring ergäbe. {{ui:prop.sketchFill.shrink}} macht das Gegenteil: Die Fläche bleibt gefüllt und ihr Rand rückt rundum um die Linienbreite nach innen, Löcher eingeschlossen (sie werden größer). Mit beiden an Kopien einer Skizze passt du etwas ein: das Loch in der gezeichneten Größe, das Teil, das hindurchgeht, {{ui:prop.sketchFill.shrink}} um 0,5 mm, oder eine Wand innen in einer Form aus demselben Umriss. Eine Breite, die der Umriss nicht hergibt, lässt nichts übrig. Im Linienfenster der Skizze stehen dieselben beiden Auswahlen unter {{ui:sketch.strokeAlign}}. Bei einer Linie außen, innen oder mittig macht {{ui:prop.sketchCuttingEdge}} die Wand oben scharf: Sie läuft mit einer 45°-Fase auf beiden Seiten auf diese Breite zu, wie bei einer Ausstechform. 0 lässt sie oben flach; die Kante bleibt, wenn du die Linienbreite änderst.
 
+![{{ui:prop.sketchFill}}](shot:tool-sketch-fill)
+
 {{ui:prop.sketchSilhouette}} lässt alle Umrisse weg, die in einem anderen liegen: Löcher und was in ihnen liegt. Übrig bleibt nur der äußere Umriss. Zusammen mit {{ui:prop.sketchFill.outside}} wird daraus ein Ausstecher: Importiere ein SVG zweimal, einmal mit Silhouette als Fläche für den Boden und einmal mit Silhouette und 1 bis 2 mm Kontur außen als Wand. Den Schalter gibt es auch im Fenster {{ui:sketch.stroke}} im Skizzenmodus.
 
 Verrundungen und Fasen an den Kanten gehen beim Neubau verloren. {{ui:inspector.taper}} und {{ui:inspector.twist}} bleiben; eine Verjüngung wächst oder schrumpft mit dem Umriss.
@@ -386,13 +411,14 @@ Den Baum neben einem Haus, eine Figur vor unruhigem Hintergrund – wo keine Far
 
 | Taste | Wirkung |
 | --- | --- |
-| [[Esc]] | das Notizwerkzeug ablegen; sonst Werkzeug ablegen (zurück zu {{ui:sketch.select}}), dann Auswahl aufheben |
-| [[Entf]] | gewähltes Element löschen |
+| [[Esc]] | das Notizwerkzeug ablegen; sonst die angefangene Linie beenden, dann Werkzeug ablegen (zurück zu {{ui:sketch.select}}), dann Auswahl aufheben |
+| [[Entf]], [[Rücktaste]] | gewähltes Element löschen |
 | [[Strg]]+[[C]] | Auswahl kopieren |
 | [[Strg]]+[[X]] | Auswahl ausschneiden |
 | [[Strg]]+[[V]] | einfügen |
 | [[Strg]]+[[D]] | Auswahl duplizieren |
 | [[Strg]]+[[Z]] | rückgängig |
+| [[Strg]]+[[Umschalt]]+[[Z]], [[Strg]]+[[Y]] | wiederherstellen |
 | [[Strg]]+[[A]] | alle Punkte und Linien auswählen |
 | [[Strg]]+[[I]] | {{ui:sketch.addImage}} |
 | [[Umschalt]] | beim Zeichnen: Linie in 15°-Schritten einrasten; beim Ziehen: Bewegung auf eine Achse beschränken |

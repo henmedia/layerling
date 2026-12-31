@@ -90,7 +90,11 @@ export function FileBackupsDialog({ scope, onOpen, onClose }: {
     cardRef.current?.focus();
   }, [cardRef]);
 
-  const when = (at: number) => new Date(at).toLocaleString(numberLocale(language), { dateStyle: "medium", timeStyle: "short" });
+  const when = (at: number) => {
+    if (!Number.isFinite(at)) return "";
+    const date = new Date(at);
+    return Number.isNaN(date.getTime()) ? "" : date.toLocaleString(numberLocale(language), { dateStyle: "medium", timeStyle: "short" });
+  };
 
   const withBytes = async (backup: FileBackupMeta, work: (bytes: Uint8Array) => Promise<unknown> | unknown) => {
     setBusy(backup.id);

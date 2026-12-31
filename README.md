@@ -50,20 +50,22 @@ You can also **run it yourself**: install it as an app (it then starts without i
 
 - **Ready to use** – over a hundred shapes and tools, each in the size you need:
   - **Storage:** Gridfinity bins and baseplates, hooks, boxes and cups for slotted pegboards, openGrid, French cleats, tool inserts made from a photo.
-  - **Enclosures and electronics:** Raspberry Pi and other boards, openings for USB, HDMI and network sockets, fans, screw bosses, snap-fits, lids, hole patterns.
-  - **Mechanics:** threads, screws and nuts, gears, pulleys, springs, hinges, energy chains, beams and slotted profiles.
+  - **Enclosures and electronics:** Raspberry Pi and other boards, openings for USB, HDMI and network sockets, fans, stepper motors, screw bosses, snap-fits, lids, hole patterns.
+  - **Mechanics:** threads, screws and nuts, gears, pulleys, bearings, springs, hinges, energy chains, beams and slotted profiles.
   - **Play and craft:** building bricks that fit the ones you have, with figures, marble tracks, flexi figures, cookie cutters and molds.
   - **Model making:** doors, windows, roofs, stairs and brick walls.
-  - **Decoration and signs:** vases, lampshades, picture frames, surface textures, name tags, QR codes, Braille.
+  - **Decoration and signs:** vases, lampshades, picture frames, gemstones, surface textures, name tags, QR codes, Braille.
 - **Start with simple shapes** – drag shapes onto the plate, turn them into holes, group, align, snap to other parts, Alt-drag for a copy. Type exact sizes and positions when you need them, put the workplane on any face, set shapes down on sloped faces. Keep a long object list tidy with folders.
 - **Finish the edges** – chamfer or fillet any edge, round it out concave or with two different sizes, run a moulding along it, and change or remove it later. The geometry stays exact.
 - **Draw and shape** – sketches with exact lengths and angles, extruded, revolved, swept or lofted into bodies; a photo traced into lines. Hollow a body to an even wall, split or stretch it at a plane, offset, punch, hull, blend, adapter, intersect.
-- **Parts that fit together** – threads (metric, UNC/UNF, G and NPT), screws, nuts and tapped holes, holes for heat-set inserts and magnets, lids that snap, latch or seal with a gasket, print-in-place hinges and cable chains, gears (including worm and throated worm wheel drives), GT2, V-groove and rope pulleys (with optional thrust rings or ball bearing seats), and a clearance check before you print.
+- **Parts that fit together** – threads (metric, UNC/UNF/UNEF/8-UN, G and NPT), screws, nuts and tapped holes, holes for heat-set inserts and magnets, lids that snap, latch or seal with a gasket, print-in-place hinges and cable chains, gears (including worm and throated worm wheel drives), GT2/HTD/T5/AT5, V-groove and rope pulleys (with optional thrust rings or ball bearing seats), and a clearance check before you print.
 - **Print it well** – more than 230 printer plates, several plates per design, overhangs marked, a print check that finds thin walls and floating parts, support ribs, and colour painting for multicolour prints.
 - **Files in, files out** – import STL, OBJ, 3MF, STEP, SVG and DXF, and turn a downloaded mesh into an exact body. Export STL, 3MF and OBJ with colours, STEP, SVG, DXF, and a 1:1 drawing as PDF. Save one turn of your model as a video or an animated GIF to show it around.
 - **Your way of working** – 28 languages, millimetres or inches, mouse buttons like your slicer or CAD program, 3D mouse, tablet and pen, command search (Ctrl+K), keys and ribbon of your own, and a simple mode for classes.
 
 **[Everything layerling can do](https://layerling.com/guide/features.html)** – the complete list, with every option, in the user guide.
+
+**[All shapes and their settings (PDF)](https://layerling.com/downloads/layerling-shapes.pdf)** – every shape of the library with every setting, its range and what it does.
 
 > **An AI can build along with you.** layerling ships an MCP server: Claude, Codex, Antigravity and other AI clients see your open
 > editor and build in it while you watch – add shapes, change measurements, round edges, read the scene back. It runs on a copy
@@ -248,7 +250,7 @@ Open the editor, add a box, and select it. The simple ribbon uses the usual icon
 - Under `tools.fillet.options`, `amount.default` is a radius in millimetres. A valid remembered radius takes precedence, and the tool's own starting value is used when neither fits the body. `onlyVisibleEdges` accepts `visible`, a boolean `default`, and `locked`. A lock requires a default and takes precedence over the remembered value.
 - Profiles affect the ribbon and the connected dialog options. Context menus, keyboard shortcuts, shapes and the camera retain their normal behavior. Use the host's authorization for access to projects.
 
-`LAYERLING_EDITOR_PROFILE` is read by the layout when the HTML is generated. Set it before starting the development server or building production HTML, including a static export. Hosts that generate HTML themselves may instead provide one `<script type="application/json" id="layerling-editor-profile">…</script>` in the document head before Layerling's scripts. Escape literal `<` in the serialized JSON as `\u003c`. Profiles are independent of project files and browser settings and are read once per page load. For per-account profiles, serve the personalized HTML from a private, uncached page outside the static service worker’s offline cache, such as a PHP entry point.
+`LAYERLING_EDITOR_PROFILE` is read by the layout when the HTML is generated. Set it before starting the development server or building production HTML, including a static export. Hosts that generate HTML themselves may instead provide one `<script type="application/json" id="layerling-editor-profile">…</script>` in the document head before layerling's scripts. Escape literal `<` in the serialized JSON as `\u003c`. Profiles are independent of project files and browser settings and are read once per page load. For per-account profiles, serve the personalized HTML from a private, uncached page outside the static service worker’s offline cache, such as a PHP entry point.
 
 ### Shared Designs on a Network
 

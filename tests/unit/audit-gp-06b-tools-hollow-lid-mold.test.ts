@@ -45,7 +45,7 @@ describe("Group B editor tools: CutOut/Punch cancel, lids/mold lock, keepHollowi
   it("makeStackLid commits once on success, zero on error, and clones nested IDs", () => {
     const block = sliceBetween("const makeStackLid = useCallback", "const replaceRebuiltShape = useCallback");
     expect(block).toContain('cloneWorkplaneShapeTreeWithFreshIds(source, "stack-lid")');
-    expect(block).toContain('shellShape(lid, wall, "top", shellTool.edges, null, undefined, { stack })');
+    expect(block).toContain('shellShape(lid, wall, "top", shellTool.edges, null, undefined, { stack, wanted: cancelAbort.signal, hardCancel: cancelAbort.signal })');
     const commitMatches = block.match(/commitShapes\(/g) ?? [];
     expect(commitMatches).toHaveLength(1);
   });

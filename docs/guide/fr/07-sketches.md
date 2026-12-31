@@ -24,6 +24,7 @@ Le ruban en mode esquisse est divisé en zones. Ci-dessous, chaque outil dispose
 ### Outils de dessin
 
 ::: icon=line {{ui:sketch.line}} | [[1]]
+= Trace des lignes droites d'un point à l'autre.
 Cliquez des points l'un après l'autre.
 Maintenez [[Maj]] pour accrocher la nouvelle ligne par pas de 15°, horizontale et verticale comprises.
 Un appui sur [[X]] ou [[Y]] garde plutôt la ligne exactement horizontale ou verticale jusqu’au clic ; une ligne pointillée et un message en haut le signalent, et la même touche à nouveau la libère.
@@ -34,6 +35,7 @@ Pour taper sa longueur, voir [Lignes par numéros](#lignes-par-numeros).
 :::
 
 ::: icon=arc {{ui:sketch.arc}} | [[2]]
+= Trace un arc de cercle passant par trois points.
 Cliquez les deux extrémités de l'arc.
 Cliquez un troisième point par lequel passe l'arc.
 => Jusqu'à ce troisième clic, un aperçu suit le pointeur ; ensuite, le message indique le rayon.
@@ -43,6 +45,7 @@ Cliquez un troisième point par lequel passe l'arc.
 :::
 
 ::: icon=bezier {{ui:sketch.bezier}} | [[3]]
+= Trace des courbes de Bézier avec des poignées que l'on étire à chaque point.
 Cliquez un point et faites glisser dans la direction où la ligne doit continuer, comme avec l'outil plume d'Illustrator ou d'Inkscape.
 => Plus vous tirez loin, plus elle se courbe.
 => Le tronçon vers le nouveau point se courbe pendant que vous tirez, vous voyez donc ce que vous obtenez.
@@ -54,6 +57,7 @@ Cliquez un point et faites glisser dans la direction où la ligne doit continuer
 :::
 
 ::: icon=smooth {{ui:sketch.smooth}} | [[4]]
+= Trace une courbe fluide passant par les points cliqués.
 Cliquez des points l'un après l'autre.
 => Il trace un chemin fluide à travers les points sur lesquels vous cliquez.
 > Aux deux extrémités d'une ligne ouverte, la courbe file droit vers le point suivant, si bien que le premier et le dernier tronçon se courbent moins que les autres. Pour en courber un davantage, sélectionnez son point d'extrémité avec {{ui:sketch.select}} et tirez sur sa poignée. Dans un contour fermé, tous les points se courbent de la même façon.
@@ -62,11 +66,13 @@ Cliquez des points l'un après l'autre.
 ::: Fermer ou terminer une ligne
 Pour fermer le contour, cliquez à nouveau sur le premier point à la fin.
 Pour terminer la suite de lignes sans fermer le contour, faites un clic droit sans bouger le pointeur, ou double-cliquez sur le dernier point.
+[[Esc]] termine aussi la suite, et l'outil reste actif pour la ligne suivante ; un deuxième [[Esc]] revient à {{ui:sketch.select}}.
 Si vous passez à {{ui:sketch.line}}, {{ui:sketch.bezier}} ou {{ui:sketch.smooth}} au milieu d'une suite, la ligne continue depuis son dernier point.
 => Un corps vient uniquement d'un contour **fermé**.
 :::
 
 ::: icon=freehand {{ui:sketch.freehand}} | [[5]]
+= Dessine à main levée des traits convertis en points et courbes modifiables.
 Dessinez au stylet, au doigt ou à la souris, comme sur du papier.
 => Quand vous le levez, la ligne devient des points ordinaires : un coin là où elle a tourné net, des points lisses entre les deux, juste autant que la forme en demande, si bien que chacun se déplace ensuite.
 Zoomez pour les détails fins : plus vous regardez de près, plus la ligne suit fidèlement votre main.
@@ -83,6 +89,7 @@ Commencez ou finissez un trait sur une extrémité ouverte pour prolonger cette 
 ### Formes
 
 ::: {{ui:sketch.addShape}}
+= Place un contour prêt à l'emploi : rectangle, cercle, polygone ou étoile.
 Choisissez un contour prêt à l'emploi : {{ui:sketch.rectangle}}, {{ui:sketch.circle}}, {{ui:sketch.ellipse}}, {{ui:sketch.halfCircle}}, {{ui:sketch.pieSlice}}, {{ui:sketch.boltCircle}} (un disque avec des trous), {{ui:sketch.triangle}}, {{ui:sketch.hexagon}}, un {{ui:sketch.polygon}} ou une {{ui:sketch.star}}.
 Cliquez dessus pour la porter avec le pointeur puis cliquez où la poser (si {{ui:workspace.cruise}} est désactivé, elle se place à l'origine de l'esquisse ; [[Esc]] annule), ou faites-la glisser du menu jusqu'à l'endroit souhaité. La nouvelle forme reste aussitôt sélectionnée.
 Au bas du menu, {{ui:sketch.polygonSides}} définit le nombre de côtés du polygone et de pointes de l'étoile, et {{ui:sketch.starInner}} la profondeur des vallées de l'étoile vers le milieu (10 à 90 pour cent du rayon extérieur).
@@ -92,6 +99,7 @@ Au bas du menu, {{ui:sketch.polygonSides}} définit le nombre de côtés du poly
 :::
 
 ::: {{ui:sketch.importSvg}}
+= Importe un fichier SVG en lignes et courbes d'esquisse à sa taille réelle.
 Importez un fichier SVG directement dans l'esquisse sous forme de lignes et de courbes de Bézier depuis le groupe {{ui:sketch.group.draw}} — les contours fermés comme les tracés ouverts fonctionnent, à la taille indiquée dans le fichier. Si le fichier indique la taille de sa page en millimètres, centimètres, pouces ou points (`width="14.9906mm"`), comme le font les exports de CorelDRAW, Illustrator ou Inkscape, c'est cette taille que vous obtenez, quelle que soit la finesse de la grille de coordonnées du fichier ; un fichier sans une telle taille est lu avec une unité pour un millimètre.
 Choisissez {{ui:sketch.importSvgConstruction}} pour importer toutes les lignes en lignes de construction en une seule étape, prêtes à servir de chemin de balayage.
 => Les lignes importées restent sélectionnées afin que vous puissiez les déplacer, les redimensionner ou les placer aussitôt, et [[Ctrl]]+[[Z]] annule toute l'importation en une étape.
@@ -108,6 +116,7 @@ Tracez plutôt une ligne en travers d'autres, et layerling place un point à cha
 ### Sélectionner et modifier
 
 ::: icon=select {{ui:sketch.select}}
+= Sélectionne, déplace, redimensionne et fait pivoter points, lignes et contours.
 Cliquez sur un point ou une ligne et faites glisser pour le déplacer.
 Cliquez à l'intérieur d'un contour fermé pour sélectionner tout le contour ; à l'intérieur d'un trou, il choisit le trou.
 => Vous pouvez le faire glisser ou le redimensionner immédiatement.
@@ -148,6 +157,7 @@ Pour le libérer, cliquez sur le cadenas dans son coin tant qu'il est sélection
 :::
 
 ::: icon=refine {{ui:sketch.refine}}
+= Ajoute des points sur une ligne ou en retire tout en gardant le contour fermé.
 Cliquez sur une section pour ajouter un point.
 => L’outil reste sélectionné, vous pouvez donc ajouter plusieurs points à la suite.
 Avec {{ui:sketch.select}}, un double-clic sur une ligne y ajoute aussi un point.
@@ -157,6 +167,7 @@ Cliquez sur un point pour le supprimer.
 :::
 
 ::: icon=erase {{ui:sketch.erase}}
+= Supprime les points, lignes ou portions d'arc cliqués ou balayés.
 Cliquez sur un point ou une ligne pour l'enlever.
 Tirez une fenêtre sur plusieurs pour enlever tout ce qu'elle contient.
 Avec une sélection, le bouton efface la sélection.
@@ -170,6 +181,7 @@ Tirez une extrémité ouverte sur l'autre, par exemple après avoir effacé un c
 :::
 
 ::: icon=image {{ui:sketch.addImage}}
+= Place une image modèle sous l'esquisse pour la décalquer.
 Placez une image modèle sous l'esquisse pour la décalquer, voir [Une image comme modèle](#une-image-comme-modele).
 :::
 
@@ -205,6 +217,8 @@ Quand rien n'est sélectionné, [[Ctrl]] et les flèches la font aussi glisser 
 Sans sélection, double-cliquez sur un endroit vide pour le faire glisser au milieu de la vue.
 > {{ui:workspace.doubleClickCentersView}} dans les réglages désactive le double-clic.
 :::
+
+= {{ui:sketch.showMeasurements}} masque et affiche les longueurs de lignes, les angles et les coordonnées des points dans l'esquisse.
 
 ::: Dimensions
 Cliquez sur une ligne ou un point.
@@ -257,6 +271,9 @@ Un coin ne montre aucun angle à l'endroit où une courbe le rencontre, ni à l'
 
 ## Arrondir ou chanfreiner les coins
 
+= {{ui:sketch.chamferCorner}} : coupe en biseau un coin du contour.
+= {{ui:sketch.filletCorner}} : arrondit un coin du contour selon le rayon choisi.
+
 Cliquez sur un point d'angle et choisissez {{ui:sketch.filletCorner}} ou {{ui:sketch.chamferCorner}}. Un petit champ apparaît pour le {{ui:sketch.filletRadius}} ou le {{ui:sketch.chamferDistance}}. Saisissez la taille et confirmez avec la coche. Cela fonctionne pour les coins entre deux lignes droites. Le champ reprend la dernière valeur utilisée, séparément pour l'arrondi et le chanfrein : le coin suivant reçoit la même chose d'un clic puis [[Enter]].
 
 Plusieurs coins fonctionnent également : sélectionnez-les avec [[Maj]] et cliquez sur chacun, ou tracez un cadre autour d'eux et choisissez {{ui:sketch.filletCorner}} ou {{ui:sketch.chamferCorner}} dans la barre qui apparaît. Tous ont le même rayon ou distance. Lorsque deux coins sélectionnés partagent un côté, chacun en occupe au maximum 45 %, de sorte qu'un rectangle arrondi sur tout son pourtour ressort pareil à chaque coin. Les points qui ne constituent pas un coin entre deux lignes droites sont laissés de côté et le message indique leur nombre. Un cadre autour d'une forme entière, ou un clic à l'intérieur de celle-ci, sélectionne ses coins et ses lignes ensemble, et la barre propose alors {{ui:sketch.curveLine}} et {{ui:sketch.straightenLine}} pour toutes les lignes sélectionnées à côté des outils de coin.
@@ -265,6 +282,8 @@ Plusieurs coins fonctionnent également : sélectionnez-les avec [[Maj]] et cli
 
 ## Symétrie
 
+= Crée une copie en miroir des points et lignes sélectionnés par rapport à un axe vertical ou horizontal, ou par rapport à une ligne droite.
+
 Sélectionnez des points et des lignes (clic, [[Maj]] et clic, ou un cadre tiré autour) et cliquez sur {{ui:sketch.mirror}} dans la barre. Choisissez ensuite l'axe : {{ui:sketch.mirrorLeftRight}} fait la symétrie par rapport à l'axe vertical passant par le milieu de la plaque, {{ui:sketch.mirrorTopBottom}} par rapport à l'horizontal, et {{ui:sketch.mirrorAcrossLine}} par rapport à une ligne droite de l'esquisse sur laquelle vous cliquez ensuite. La copie se place de l'autre côté et l'original reste ; rien n'est lié, vous pouvez modifier chacun séparément. Les points sur l'axe sont partagés : un demi-contour dont les extrémités sont sur l'axe devient un contour fermé. Dessinez la moitié d'une équerre, sélectionnez-la, faites la symétrie et créez le corps. Une ligne de construction fait un bon axe. [[Échap]] annule.
 
 ## Lignes de construction
@@ -272,7 +291,7 @@ Sélectionnez des points et des lignes (clic, [[Maj]] et clic, ou un cadre tiré
 Une ligne de construction vous aide à placer des points sans faire partie du corps. Il est dessiné en pointillés et ne compte jamais comme contour : vous pouvez le tirer aussi loin que vous le souhaitez au-delà de la forme et le corps ne grandit pas.
 
 - Allumez {{ui:sketch.construction}} ([[6]]) dans le groupe {{ui:sketch.group.draw}}. Les nouvelles lignes, celles tapées par mesure également, sont alors des lignes de construction. Le bouton revient aux lignes normales.
-- Une ligne que vous avez tracée devient déjà une ligne de construction lorsque vous cliquez dessus et choisissez {{ui:sketch.makeConstruction}}. {{ui:sketch.makeSolid}} en fait à nouveau une ligne normale. Cela fonctionne aussi pour plusieurs lignes sélectionnées ou toute une forme sélectionnée (tracez un cadre ou appuyez sur [[Ctrl]]+[[A]]) : un clic convertit toutes les lignes sélectionnées en une seule étape.
+- Une ligne que vous avez tracée devient déjà une ligne de construction lorsque vous cliquez dessus et choisissez {{ui:sketch.makeConstruction}}. {{ui:sketch.makeSolid}} en fait à nouveau une ligne normale. Cela fonctionne aussi pour plusieurs lignes sélectionnées ou toute une forme sélectionnée (tracez un cadre ou appuyez sur [[Ctrl]]+[[A]]) : un clic convertit toutes les lignes sélectionnées en une seule étape. Tracer une ligne normale d'une extrémité à l'autre d'une ligne de construction la remplace par une ligne normale.
 - Les nouveaux points s'accrochent à l'endroit où une ligne de construction croise une autre ligne, un anneau bleu l'indique, ainsi qu'aux extrémités de la ligne de construction. C'est ainsi qu'on pose un coin sur un milieu, à distance fixe d'un bord ou sur un croisement, sans calculer.
 - Les nouveaux points s'accrochent aussi au milieu de chaque ligne droite de l'esquisse, au centre de chaque cercle et coin arrondi, ainsi qu'aux milieux des côtés d'une boîte affichée en dessous. Un point en cours de déplacement ignore le milieu de ses propres lignes.
 - Une sélection que vous faites glisser s'accroche par son milieu et par ses propres points : ils se posent sur les extrémités, coins et milieux des autres lignes, sur les centres de cercles et d'autres contours fermés, aux croisements de lignes de construction et sur les coins d'un corps en dessous ; un anneau bleu indique l'endroit. Une forme portée ou glissée depuis {{ui:sketch.addShape}} se pose aussi par son milieu sur ces points. Maintenez [[Alt]] pour vous en tenir uniquement à la grille.
@@ -281,10 +300,14 @@ Une ligne de construction vous aide à placer des points sans faire partie du co
 
 ## En faire un corps
 
-Cliquez sur {{ui:sketch.finishSketch}}. Le contour constitue un corps sur le plan de travail. Dans ses paramètres, vous modifiez la hauteur, la couleur et tout le reste comme pour toute autre forme. Lorsque vous le redimensionnez, layerling le reconstruit à partir de l'esquisse un instant plus tard, et l'esquisse grandit avec elle. Il reste donc un corps exact qui prend des chanfreins et des congés, et la prochaine fois que vous le modifierez, l'esquisse aura la taille du corps.
+Pour une extrusion, vous pouvez déjà régler {{ui:sketch.extrudeHeight}} dans la barre du haut (10 mm par défaut ; lors de la modification d'un corps existant, sa hauteur actuelle s'affiche). Cliquez sur {{ui:sketch.finishSketch}}. Le contour constitue un corps sur le plan de travail. Dans ses paramètres, vous modifiez la hauteur, la couleur et tout le reste comme pour toute autre forme. Lorsque vous le redimensionnez, layerling le reconstruit à partir de l'esquisse un instant plus tard, et l'esquisse grandit avec elle. Il reste donc un corps exact qui prend des chanfreins et des congés, et la prochaine fois que vous le modifierez, l'esquisse aura la taille du corps.
 Une esquisse qui ne contient rien est simplement fermée par {{ui:sketch.finishSketch}}, comme par {{ui:sketch.cancel}}. Si vous avez ouvert l’esquisse d’un corps et tout supprimé, {{ui:sketch.finishSketch}} retire le corps ; Annuler le ramène. Si le contour n’est pas fermé, le message le dit et les extrémités ouvertes sont entourées en rouge jusqu’à ce que vous modifiiez l’esquisse.
 
+Plusieurs contours dans une même esquisse forment un seul corps ; {{ui:editor.tool.ungroup}} ou {{ui:inspector.separateParts}} fait de chaque contour un corps à part. Faites-le de préférence avant d'arrondir les arêtes, afin que chaque pièce garde sa propre esquisse.
+
 Chaque contour fermé doit être sans ambiguïté. Quand trois lignes ou plus se rejoignent de sorte que ce n'est pas clair, par exemple deux coins d'un rectangle reliés par un second chemin, {{ui:sketch.finishSketch}} ne construit rien : ces points sont entourés de rouge tant que vous n'y supprimez pas les lignes en trop. Deux contours qui ne partagent qu'un point ne posent pas de problème. Les lignes hors d'un contour fermé, comme un bout qui dépasse, ne font pas partie du corps, et le message dit combien il y en avait. Un côté sans longueur, laissé en tirant un point sur son voisin, est simplement supprimé.
+
+= {{ui:sketch.showPartEdges}} bascule entre l'affichage de toutes les arêtes des autres corps sur le plan d'esquisse, des contours pâles uniquement ou leur masquage.
 
 Si le plan de travail se trouve sur le côté d'un corps, vous dessinez la façon dont vous regardez ce côté : le haut dans l'esquisse se trouve également sur le corps fini. Le léger contour du corps dans la vue d’esquisse montre où il se trouve. Si le plan de travail traverse un corps, la vue d'esquisse affiche à la place le contour de cette coupe, de sorte qu'un corps creux apparaît comme un anneau et que vous pouvez aligner l'esquisse avec ses parois. Un point que vous définissez ou faites glisser près d'un coin de ces contours s'aligne exactement dessus ; un petit anneau bleu le montre. De cette façon, vous incorporez les bords d'autres corps dans l'esquisse, même lorsque le plan de travail ne repose pas exactement sur eux. Pour tracer autour d'un travail existant, activez {{ui:sketch.showPartEdges}} (le bouton des calques dans les boutons de vue à gauche) : toutes les arêtes des corps sont alors dessinées sur le plan de l'esquisse, fines et pâles, comme si vous regardiez à travers, à quelque hauteur qu'elles se trouvent. Un plan debout, posé sur une face avant par exemple, montre ainsi la vue de face. Le choix est gardé dans le navigateur.
 Le bouton des calques dans la barre de vue a trois états : les pièces avec toutes leurs arêtes, seulement leurs contours pâles, ou masquées entièrement quand elles gênent ; rien ne s’accroche aux pièces masquées. Un point dessiné ou déplacé près de la hauteur ou du côté d’un autre point de l’esquisse s’aligne sur lui, et une ligne bleue en pointillés le montre ; [[Alt]] garde le point sur la grille seule. Un clic dans le cadre d’une sélection, sur aucune de ses lignes, lâche la sélection : inutile de dézoomer pour trouver un endroit vide.
@@ -342,13 +365,15 @@ Dans une révolution, le trait est une paroi mince : dessinez la paroi d'un vase
 
 Vous pouvez également définir le trait sans ouvrir l'esquisse : dans les propriétés d'un corps d'esquisse, choisissez {{ui:prop.sketchFill.area}}, {{ui:prop.sketchFill.outside}}, {{ui:prop.sketchFill.inside}} ou {{ui:prop.sketchFill.center}} sous {{ui:prop.sketchFill}}, avec {{ui:prop.sketchLineWidth}} et {{ui:sketch.strokeJoin}}. Le corps est immédiatement reconstruit, là où il se trouve. Ceux-ci correspondent aux modes de remplissage de l'importation SVG de Tinkercad : par défaut, ligne extérieure et ligne intérieure. {{ui:prop.sketchFill.grow}} maintient la zone remplie et l'agrandit de la largeur du trait tout autour, avec des coins pointus, ronds ou biseautés : une couche de base sous un logo pour une impression multicolore, que le trait extérieur seul ne donnerait que comme un anneau. {{ui:prop.sketchFill.shrink}} fait l'inverse : la zone reste remplie et son bord rentre de la largeur du trait tout autour, trous compris (ils grandissent). Utilisez les deux sur des copies d'une même esquisse pour un ajustement : le trou à sa taille dessinée, la pièce qui le traverse {{ui:prop.sketchFill.shrink}} de 0,5 mm, ou une paroi à l'intérieur d'une forme découpée du même contour. Une largeur plus grande que ce que permet le contour ne laisse rien. Dans la fenêtre du trait de l'esquisse, les deux mêmes choix se trouvent sous {{ui:sketch.strokeAlign}}. Avec une ligne extérieure, intérieure ou centrée, {{ui:prop.sketchCuttingEdge}} rend la paroi tranchante en haut : son sommet se rétrécit à cette largeur avec un chanfrein de 45° des deux côtés, comme sur un emporte-pièce. 0 laisse le dessus plat ; le tranchant reste quand vous changez la largeur du trait.
 
+![{{ui:prop.sketchFill}}](shot:tool-sketch-fill)
+
 {{ui:prop.sketchSilhouette}} laisse de côté tous les contours qui se trouvent à l'intérieur d'un autre : les trous et tout ce qui s'y trouve. Seul le contour extérieur reste. Avec {{ui:prop.sketchFill.outside}}, cela crée un emporte-pièce : importez un SVG deux fois, une fois avec la silhouette comme zone pour la base et une fois avec la silhouette et 1 à 2 mm de trait à l'extérieur comme mur. Le commutateur se trouve également dans la fenêtre {{ui:sketch.stroke}} en mode esquisse.
 
 Les congés et les chanfreins sur les arêtes disparaissent lorsque le corps est reconstruit. {{ui:inspector.taper}} et {{ui:inspector.twist}} restent ; un galbage grandit ou diminue avec le contour.
 
 ## Murs inclinés, pour les tampons
 
-Une esquisse extrudée comporte des parois verticales. Un tampon, une matrice de gaufrage ou un poinçon doivent être inclinés, à l'extérieur comme à l'intérieur, avec la même épaisseur de paroi sur toute la longueur. Layerling n'a pas d'angle de dépouille pour une extrusion, mais pour des contours simples, {{ui:inspector.taper}} vous y amène. Une méthode qui fonctionne :
+Une esquisse extrudée comporte des parois verticales. Un tampon, une matrice de gaufrage ou un poinçon doivent être inclinés, à l'extérieur comme à l'intérieur, avec la même épaisseur de paroi sur toute la longueur. layerling n'a pas d'angle de dépouille pour une extrusion, mais pour des contours simples, {{ui:inspector.taper}} vous y amène. Une méthode qui fonctionne :
 
 1. Dessinez le contour avec le trou dont il a besoin et faites-en un corps. Dupliquez le corps ([[Ctrl]]+[[D]]).
 2. Sur le premier corps, activez {{ui:prop.sketchSilhouette}} pour que le trou soit rempli et donnez-lui un fond plus large que le haut avec {{ui:inspector.taper}}.
@@ -386,13 +411,14 @@ L'arbre à côté d'une maison, une figure devant un fond chargé – là où au
 
 | Clé | Effet |
 | --- | --- |
-| [[Esc]] | reposer l'outil de note ; sinon reposer l'outil (retour à {{ui:sketch.select}}), puis effacer la sélection |
-| [[Suppr]] | supprimer l'élément sélectionné |
+| [[Esc]] | reposer l'outil de note ; sinon terminer la ligne en cours, puis reposer l'outil (retour à {{ui:sketch.select}}), puis effacer la sélection |
+| [[Suppr]], [[Retour arrière]] | supprimer l'élément sélectionné |
 | [[Ctrl]]+[[C]] | copier la sélection |
 | [[Ctrl]]+[[X]] | couper la sélection |
 | [[Ctrl]]+[[V]] | coller |
 | [[Ctrl]]+[[D]] | dupliquer la sélection |
 | [[Ctrl]]+[[Z]] | annuler |
+| [[Ctrl]]+[[Maj]]+[[Z]], [[Ctrl]]+[[Y]] | rétablir |
 | [[Ctrl]]+[[A]] | sélectionner tous les points et toutes les lignes |
 | [[Ctrl]]+[[I]] | {{ui:sketch.addImage}} |
 | [[Maj]] | pendant le dessin : tracez la ligne par pas de 15° ; tout en faisant glisser : conserver le mouvement sur un axe |

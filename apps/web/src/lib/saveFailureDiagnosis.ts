@@ -1,4 +1,5 @@
 import { isOutOfMemoryError, isProjectPartTooLargeError, isProjectTooLargeError, isStorageFullError } from "@/lib/historyTrim";
+import { describeOfflineCopyRelease, releaseOfflineCopy } from "@/lib/offlineCopyRelease";
 
 /**
  * Why a design could not be stored in the browser, told so that a screenshot of the editor answers it (#1639). One
@@ -103,7 +104,13 @@ function waitForRetry() {
   });
 }
 
-/** One extra transaction per save, reusing the packed bytes before sacrificing any undo steps (#2565). */
+/**
+ * Recovers from a refused IndexedDB write before sacrificing any undo steps (#2565): first frees the offline guide copy
+ * (stage 1) and retries, then older offline program versions (stage 2) and retries, and only then runs the existing
+ * 350 ms wait-and-retry. A hidden tab may still run stages 1 and 2 because deleting non-authoritative cache entries
+ * needs no timer and is safe even if the tab unloads mid-way, rescuing flush-on-hide saves; only the 350 ms wait is
+ * skipped when hidden.
+ */
 export function retryQuotaWrite(
   write: (bytes: Uint8Array) => Promise<void>,
   superseded: () => boolean,
@@ -120,11 +127,44 @@ export function retryQuotaWrite(
       await write(bytes);
     } catch (error) {
       requireCurrent();
-      if (tried || !isStorageFullError(error) || typeof document === "undefined" || document.visibilityState === "hidden") throw error;
+      if (tried || !isStorageFullError(error)) throw error;
+
+      let lastError: unknown = error;
+      let releasedAny = false;
+      for (const stage of [1, 2] as const) {
+        const released = await releaseOfflineCopy(stage);
+        requireCurrent();
+        if (!released.released && !released.releasedElsewhere) continue;
+        releasedAny = true;
+        const detail = `IndexedDB retry (${bytes.byteLength} bytes) after ${describeSaveError(lastError)} (${describeOfflineCopyRelease(released, formatBytes)})`;
+        try {
+          await write(bytes);
+        } catch (retryError) {
+          report(`${detail} failed: ${describeSaveError(retryError)}`);
+          requireCurrent();
+          lastError = retryError;
+          if (!isStorageFullError(retryError)) {
+            tried = true;
+            throw retryError;
+          }
+          continue;
+        }
+        report(`${detail} succeeded`);
+        return;
+      }
+
+      if (typeof document === "undefined" || document.visibilityState === "hidden") {
+        if (releasedAny) {
+          tried = true;
+          options?.onRetryFailed?.();
+        }
+        throw lastError;
+      }
+
       tried = true;
       await waitForRetry();
       requireCurrent();
-      const detail = `IndexedDB retry (${bytes.byteLength} bytes) after ${describeSaveError(error)}`;
+      const detail = `IndexedDB retry (${bytes.byteLength} bytes) after ${describeSaveError(lastError)}`;
       try {
         await write(bytes);
       } catch (retryError) {

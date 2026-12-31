@@ -39,7 +39,7 @@ describe("Group D MCP commands and snapshot/autosave async guards", () => {
 
   it("MCP make_cable_channel, take_rotation_as_zero, and hollow_object guard target/project after async reads", () => {
     const cableBlock = sliceBetween('if (command.action === "make_cable_channel") {', 'if (command.action === "loft_sketches") {');
-    expect(cableBlock).toContain("projectInfoRef.current.projectId !== sourceProjectId || !liveTarget || bodyLocked(liveTarget) || projectShapesFingerprint([liveTarget]) !== sourceFingerprint");
+    expect(cableBlock).toContain("projectInfoRef.current.projectId !== sourceProjectId || historyJumpRef.current !== sourceHistoryJump || !liveTarget || bodyLocked(liveTarget) || projectShapesFingerprint([liveTarget]) !== sourceFingerprint");
 
     const rotBlock = sliceBetween('if (command.action === "take_rotation_as_zero") {', 'if (command.action === "texture_surface") {');
     expect(rotBlock).toContain("projectInfoRef.current.projectId !== sourceProjectId || !liveTarget || bodyLocked(liveTarget) || projectShapesFingerprint([liveTarget]) !== sourceFingerprint");

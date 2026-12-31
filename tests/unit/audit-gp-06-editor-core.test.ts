@@ -42,7 +42,7 @@ describe("audit gp-06: editor core history and guards", () => {
   it("reads live refs in updateShape/updateShapesTogether and commits updateShapeBatch in one step", () => {
     const single = section("const updateShape = useCallback(", 3600);
     expect(single).toContain("applyPatch(shapesRef.current)");
-    expect(single).toContain("commitShapes(next, selectedIdsRef.current)");
+    expect(single).toContain("commitShapes(next, selectedIdsRef.current");
 
     const batch = section("const updateShapeBatch = useCallback(", 2400);
     expect(batch).toContain("if (!projectInteractionActiveRef.current) {");
@@ -55,7 +55,7 @@ describe("audit gp-06: editor core history and guards", () => {
   });
 
   it("flushes autosave unconditionally on pagehide (not gated on visibilityState)", () => {
-    const body = section("const saveOnHidden = () => {", 700);
+    const body = section("const saveOnHidden = () => {", 900);
     expect(body).toContain('document.addEventListener("visibilitychange", saveOnHidden);');
     expect(body).toContain('window.addEventListener("pagehide", saveNow);');
     expect(body).toContain('window.removeEventListener("pagehide", saveNow);');

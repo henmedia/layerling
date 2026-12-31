@@ -38,7 +38,8 @@ describe("audit gp9-07: dropped edge-treatment notices on sketch rebuilds and MC
   it("MCP ungroup_objects reports status.ungroupedEdgesTakenBack when ungrouping a treated group", () => {
     const start = EDITOR_SOURCE.indexOf('if (command.action === "ungroup_objects")');
     expect(start).toBeGreaterThan(-1);
-    const body = EDITOR_SOURCE.slice(start, start + 1500);
+    const end = EDITOR_SOURCE.indexOf('if (command.action ===', start + 10);
+    const body = EDITOR_SOURCE.slice(start, end > -1 ? end : start + 2000);
     expect(body).toContain("tookEdgesBack");
     expect(body).toContain('t("status.ungroupedEdgesTakenBack")');
   });

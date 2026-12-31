@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { installSafariBufferUploads } from "@/lib/safariBufferUploads";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
@@ -8,19 +8,25 @@ import { disposeOrbitControls } from "@/components/workplane/viewportScene";
 import { cameraButtonsFor, guardOrbitCameraDrags, installDragZoom, leftButtonCameraAction, slicerLeftTurn } from "@/lib/cameraMouseButtons";
 import { AlertTriangle, Check, LoaderCircle, X } from "lucide-react";
 import { GuideHelpLink } from "@/components/GuideHelpLink";
+import { StepButton } from "@/components/workplane/StepButton";
+import { useSimpleMode } from "@/lib/useSimpleMode";
+import { STEP_LIMIT_EPS, useStepHold } from "@/lib/useStepHold";
+import { stepButtonBaseStep, wheelNextValue } from "@/lib/wheelValueStep";
 import { numberLocale, t } from "@/lib/i18n";
+import { settingHintProps } from "@/lib/settingHelpCard";
 import { parseMeasurementInput } from "@/lib/measurementUnits";
 import { escapeWasHandled, markEscapeHandled } from "@/lib/escapeHandled";
 import { editorKeysHeld, isNonTextControl, isTypingTarget, spaceMouseHeld } from "@/lib/editorKeyTargets";
 import { createNavlibCameraModel } from "@/lib/navlibCamera";
 import { registerSpaceMouseDriverView, spaceMouseDriverMotion } from "@/lib/spaceMouseConnection";
 import { forgetSimplifySourceOffThread, simplifyKeptSourceOffThread } from "@/lib/geometryWorker";
+import { isProgramLoadError } from "@/lib/programLoadError";
 import { simplifyStoppedShort, type SimplifiedMesh } from "@/lib/meshSimplify";
 import { displayShapeName } from "@/lib/shapeCatalog";
 import { bodyLocked } from "@/lib/shapeLock";
 import { useLanguage } from "@/lib/useLanguage";
 import { useMovablePanel, type MovablePanelOptions } from "@/lib/useMovablePanel";
-import { meshSimplifySourcePositions } from "@/lib/simplifiedMeshShape";
+import { meshSimplifySourcePositions, simplifyPreviewPose } from "@/lib/simplifiedMeshShape";
 import { preservesEdgeTreatmentSize, shapeDepth, shapeWidth } from "@/lib/workplaneShapes";
 import type { MouseScheme, WorkplaneShape } from "@/types/layerling";
 
@@ -89,6 +95,7 @@ export function MeshSimplifyPanel({
   shape,
   fitTriangles,
   mouseScheme,
+  showFieldStepButtons = false,
   onApply,
   onCancel,
 }: {
@@ -96,11 +103,16 @@ export function MeshSimplifyPanel({
   /** The count another tool takes at most: the panel starts there instead of at half, when half is still too many. */
   fitTriangles?: number;
   mouseScheme?: MouseScheme;
+  showFieldStepButtons?: boolean;
   /** Takes the simplified triangle soup, in the frame of meshSimplifySourcePositions, and whether its edges were kept. Called off (`signal`), it changes nothing. */
   onApply: (positions: number[], keepEdges: boolean, signal: AbortSignal) => Promise<void> | void;
   onCancel: () => void;
 }) {
   useLanguage();
+  const simple = useSimpleMode();
+  const showStepButtons = simple || showFieldStepButtons;
+  const percentInputId = useId();
+  const percentInputRef = useRef<HTMLInputElement>(null);
   const mesh = shape.importedMesh;
   // A body whose fillets kept their size while it was resized is simplified as it stands (Antigravity round 28): its
   // stored mesh, stretched evenly, would come out with oval fillets and bores. Kept while the body stays that size.
@@ -134,6 +146,7 @@ export function MeshSimplifyPanel({
   const [busy, setBusy] = useState(true);
   // The last count asked for could not be worked out: the panel says so instead of working on forever (#2163).
   const [failed, setFailed] = useState(false);
+  const [loadFailed, setLoadFailed] = useState(false);
   // The lines of a large mesh take a list of six numbers per triangle from the view (48 MB and as much graphics memory
   // for two million triangles) and blur into grey anyway: they start switched off there.
   // Apply at work: carrying the paint over can take seconds. Cancel, a body changed meanwhile and leaving call it off.
@@ -187,6 +200,7 @@ export function MeshSimplifyPanel({
     const controller = new AbortController();
     setBusy(true);
     setFailed(false);
+    setLoadFailed(false);
     // The slider reports every step of a drag; only where it rests is worked out.
     const timer = window.setTimeout(() => {
       simplifyKeptSourceOffThread(positions, target, controller.signal, { keepEdges })
@@ -195,11 +209,12 @@ export function MeshSimplifyPanel({
           setResult(next);
           setBusy(false);
         })
-        .catch(() => {
+        .catch((error: unknown) => {
           if (stale) return;
           setResult(null);
           setBusy(false);
           setFailed(true);
+          setLoadFailed(isProgramLoadError(error));
         });
     }, 180);
     return () => {
@@ -399,6 +414,8 @@ export function MeshSimplifyPanel({
     shapeDepth(shape) / Math.max(0.001, mesh.baseDepth),
   ] : [1, 1, 1], [asStanding, mesh, shape.width, shape.depth, shape.height, shape.size]);
 
+  const { rotation, rotationX, rotationZ, mirrorX, mirrorY, mirrorZ } = shape;
+
   // The mesh as it is: also what the camera is set up for, once per mesh.
   useEffect(() => {
     const state = stateRef.current;
@@ -407,12 +424,7 @@ export function MeshSimplifyPanel({
     geometry.computeBoundingBox();
     const box = geometry.boundingBox ?? new THREE.Box3();
     const stretch = new THREE.Vector3(...scale);
-    const center = box.getCenter(new THREE.Vector3()).multiply(stretch);
     const radius = Math.max(0.5, box.getSize(new THREE.Vector3()).multiply(stretch).length() / 2);
-    state.sides.forEach((group) => {
-      group.scale.copy(stretch);
-      group.position.copy(center).negate();
-    });
     const verticalFov = THREE.MathUtils.degToRad(state.camera.fov);
     const horizontalFov = 2 * Math.atan(Math.tan(verticalFov / 2) * state.camera.aspect);
     const distance = radius / Math.sin(Math.min(verticalFov, horizontalFov) / 2) * 1.05;
@@ -424,6 +436,22 @@ export function MeshSimplifyPanel({
     state.controls.update();
     state.needsRender = true;
   }, [positions, scale]);
+
+  // Both halves lie as the body does on the workplane. Apart from the camera: turning or mirroring the body while the
+  // panel is open leaves the view as it was set.
+  useEffect(() => {
+    const state = stateRef.current;
+    if (!state || !positions) return;
+    const source = state.sides[0].children[0];
+    const box = (source instanceof THREE.Mesh ? source.geometry.boundingBox : null) ?? new THREE.Box3();
+    const pose = simplifyPreviewPose({ rotation, rotationX, rotationZ, mirrorX, mirrorY, mirrorZ }, scale, box.getCenter(new THREE.Vector3()));
+    state.sides.forEach((group) => {
+      group.scale.copy(pose.scale);
+      group.quaternion.copy(pose.quaternion);
+      group.position.copy(pose.position);
+    });
+    state.needsRender = true;
+  }, [positions, scale, rotation, rotationX, rotationZ, mirrorX, mirrorY, mirrorZ]);
 
   useEffect(() => {
     const state = stateRef.current;
@@ -471,6 +499,56 @@ export function MeshSimplifyPanel({
     if (percentDraft?.trim() && Number.isFinite(parsed)) setTarget(clampTarget(sourceTriangles * parsed / 100));
     setPercentDraft(null);
   };
+  const percentStep = subPercent ? 0.1 : 1;
+  const readPercentStepStart = () => {
+    if (applying || sourceTriangles <= 0) return { ok: false as const, value: Number.NaN, canDecrease: false, canIncrease: false };
+    let current = percent;
+    if (percentDraft !== null) {
+      const parsed = parseMeasurementInput(percentDraft);
+      if (Number.isFinite(parsed)) current = parsed;
+    }
+    if (!Number.isFinite(current)) return { ok: false as const, value: Number.NaN, canDecrease: false, canIncrease: false };
+    return {
+      ok: true as const,
+      value: current,
+      canDecrease: target > minTarget && current > minPercent + STEP_LIMIT_EPS,
+      canIncrease: target < maxTarget && current < MAX_KEEP_PERCENT - STEP_LIMIT_EPS,
+    };
+  };
+  const percentStepState = showStepButtons ? readPercentStepStart() : null;
+  const percentStepHold = useStepHold({
+    enabled: showStepButtons,
+    disabled: applying,
+    value: percent,
+    containerSelector: ".mesh-compare-field",
+    inputRef: percentInputRef,
+    readStart: readPercentStepStart,
+    perform: (direction, modifiers, from) => {
+      if (applying || sourceTriangles <= 0 || !Number.isFinite(from)) return null;
+      const base = stepButtonBaseStep({
+        isLength: false,
+        min: sliderMin,
+        max: MAX_KEEP_PERCENT,
+        controlStep: percentStep,
+        explicitStep: percentStep,
+        unit: "%",
+      });
+      const currentTarget = clampTarget(sourceTriangles * from / 100);
+      let nextPercent = Math.min(MAX_KEEP_PERCENT, Math.max(minPercent, wheelNextValue(from, direction, base, modifiers)));
+      let nextTarget = clampTarget(sourceTriangles * nextPercent / 100);
+      if (nextTarget === currentTarget) {
+        const nudged = clampTarget(currentTarget + direction);
+        if (nudged !== currentTarget) {
+          nextTarget = nudged;
+          nextPercent = Math.min(MAX_KEEP_PERCENT, Math.max(minPercent, (nextTarget / sourceTriangles) * 100));
+        }
+      }
+      setTarget(nextTarget);
+      if (percentDraft !== null) setPercentDraft(String(Math.round(nextPercent * 10) / 10));
+      const atLimit = direction < 0 ? nextTarget <= minTarget || nextPercent <= minPercent + STEP_LIMIT_EPS : nextTarget >= maxTarget || nextPercent >= MAX_KEEP_PERCENT - STEP_LIMIT_EPS;
+      return { nextDisplay: nextPercent, nextModel: nextPercent, atLimit };
+    },
+  });
   const blurOnEnter = (event: React.KeyboardEvent<HTMLInputElement>) => {
     if (event.nativeEvent.isComposing || event.keyCode === 229) return;
     if (event.key === "Enter") event.currentTarget.blur();
@@ -504,7 +582,7 @@ export function MeshSimplifyPanel({
         </div>
         <label className="mesh-compare-check" onPointerDown={(event) => event.stopPropagation()}>
           <input type="checkbox" checked={showTriangles} onChange={(event) => setShowTriangles(event.currentTarget.checked)} />
-          <span>{t("simplify.showTriangles")}</span>
+          <span {...settingHintProps(t("simplify.showTriangles"), t("simplify.showTrianglesHint"))}>{t("simplify.showTriangles")}</span>
         </label>
         <GuideHelpLink section="simplifyMesh" />
         <button type="button" className="mesh-compare-close" aria-label={t("common.cancel")} title={t("common.cancel")} onClick={onCancel}>
@@ -529,7 +607,7 @@ export function MeshSimplifyPanel({
         {failed ? (
           <p className="mesh-compare-warning" role="alert">
             <AlertTriangle size={17} strokeWidth={2.4} aria-hidden="true" />
-            <span>{t("simplify.failedHint")}</span>
+            <span>{t(loadFailed ? "error.programPartLoadFailed" : "simplify.failedHint")}</span>
           </p>
         ) : null}
         {stoppedShort && result ? (
@@ -553,10 +631,10 @@ export function MeshSimplifyPanel({
               }
             }}
           />
-          <span>{t("simplify.keepEdges")}</span>
+          <span {...settingHintProps(t("simplify.keepEdges"), t("simplify.keepEdgesHint"))}>{t("simplify.keepEdges")}</span>
         </label>
         <label className="mesh-compare-slider">
-          <span>{t("simplify.keep")}</span>
+          <span {...settingHintProps(t("simplify.keep"), t("simplify.keepHint"))}>{t("simplify.keep")}</span>
           <input
             type="range"
             min={sliderMin}
@@ -565,21 +643,38 @@ export function MeshSimplifyPanel({
             value={sliderValue}
             disabled={applying}
             aria-valuetext={percentLabel}
+            aria-description={t("simplify.keepHint")}
             onChange={(event) => setTarget(clampTarget(sourceTriangles * Number(event.currentTarget.value) / 100))}
           />
         </label>
-        <label className="mesh-compare-field percent">
-          <input
-            type="text"
-            inputMode="decimal"
-            aria-label={t("simplify.keepPercent")}
-            disabled={applying}
-            value={percentDraft ?? String(Math.round(percent * 10) / 10)}
-            onChange={(event) => setPercentDraft(event.currentTarget.value)}
-            onBlur={commitPercentDraft}
-            onKeyDown={blurOnEnter}
-          />
-          <span>%</span>
+        <label className="mesh-compare-field percent" htmlFor={percentInputId}>
+          {(() => {
+            const percentField = (
+              <span className="mesh-compare-field-box">
+                <input
+                  id={percentInputId}
+                  ref={percentInputRef}
+                  type="text"
+                  inputMode="decimal"
+                  aria-label={t("simplify.keepPercent")}
+                  aria-description={t("simplify.keepHint")}
+                  disabled={applying}
+                  value={percentDraft ?? String(Math.round(percent * 10) / 10)}
+                  onChange={(event) => setPercentDraft(event.currentTarget.value)}
+                  onBlur={commitPercentDraft}
+                  onKeyDown={blurOnEnter}
+                />
+                <span>%</span>
+              </span>
+            );
+            return showStepButtons ? (
+              <span className="range-value-stepper">
+                <StepButton direction={-1} label={t("simplify.keep")} disabled={!percentStepState?.canDecrease} handlers={percentStepHold.buttonHandlers(-1)} />
+                {percentField}
+                <StepButton direction={1} label={t("simplify.keep")} disabled={!percentStepState?.canIncrease} handlers={percentStepHold.buttonHandlers(1)} />
+              </span>
+            ) : percentField;
+          })()}
         </label>
         <label className="mesh-compare-field triangles">
           <input

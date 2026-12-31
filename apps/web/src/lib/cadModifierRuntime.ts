@@ -12,7 +12,8 @@ import { RAILS_FAILED_MESSAGE, RAILS_NEED_SIDE_MESSAGE, RAILS_NO_ROOM_MESSAGE } 
 import { SHELF_FAILED_MESSAGE, SHELF_HEIGHT_MESSAGE, SHELF_NEEDS_TOP_MESSAGE, SHELF_NOT_STRAIGHT_MESSAGE } from "@/lib/shellShelfMessages";
 import { STACK_FAILED_MESSAGE, STACK_NEEDS_TOP_MESSAGE, STACK_NOT_STRAIGHT_MESSAGE, STACK_TOO_LOW_MESSAGE, STACK_WALL_THIN_MESSAGE } from "@/lib/shellStackMessages";
 import { TREATMENT_LOST_FACES_MESSAGE } from "@/lib/cadLostFaces";
-import { shownNumber, t } from "@/lib/i18n";
+import { t } from "@/lib/i18n";
+import { formatCurrentLengthWithUnit } from "@/lib/measurementUnits";
 import { isKernelMemoryFault, isWasmMemoryFaultMessage } from "@/lib/kernelFault";
 import { isProgramLoadError } from "@/lib/programLoadError";
 import { localizedError } from "@/lib/userErrors";
@@ -265,6 +266,53 @@ export function cadPreviewStillWanted(sent: ReturnType<typeof cadPreviewSettings
   const wanted = cadPreviewSettings(session);
   return JSON.stringify([kind, edgeIds, amount, quality, chamferAngle, endAmount ?? null, sideAmount ?? null, concave === true, outward === true, moulding ?? null])
     === JSON.stringify([wanted.kind, wanted.edgeIds, wanted.amount, wanted.quality, wanted.chamferAngle, wanted.endAmount ?? null, wanted.sideAmount ?? null, wanted.concave === true, wanted.outward === true, wanted.moulding ?? null]);
+}
+
+export type FilletShape = "round" | "concave" | "outward" | "variable" | "uneven";
+
+/** Which of the five mutually-exclusive fillet shapes is active for the current session state. */
+export function activeFilletShape(state: {
+  concave?: boolean;
+  outward?: boolean;
+  endAmount?: number | null;
+  sideAmount?: number | null;
+}): FilletShape {
+  if (state.concave) return "concave";
+  if (state.endAmount != null) return "variable";
+  if (state.sideAmount != null) return "uneven";
+  if (state.outward) return "outward";
+  return "round";
+}
+
+/**
+ * Computes the single state patch to switch a fillet to `shape`, keeping the first size and setting
+ * starting values for the second size where needed. Returns null when `shape` is already active.
+ */
+export function nextFilletShapePatch(
+  current: {
+    amount: number;
+    concave?: boolean;
+    outward?: boolean;
+    endAmount?: number | null;
+    sideAmount?: number | null;
+  },
+  shape: FilletShape,
+  minAmount: number,
+  maxAmount: number,
+): {
+  concave: boolean;
+  outward: boolean;
+  endAmount: number | null;
+  sideAmount: number | null;
+} | null {
+  if (activeFilletShape(current) === shape) return null;
+  const startingSecond = Math.max(minAmount, Math.min(maxAmount, current.amount * 2));
+  return {
+    concave: shape === "concave",
+    outward: shape === "outward",
+    endAmount: shape === "variable" ? startingSecond : null,
+    sideAmount: shape === "uneven" ? startingSecond : null,
+  };
 }
 
 export function defaultCadModifierTangentChain(appliedFeatureCount: number) {
@@ -585,7 +633,7 @@ export function cadModifierUserErrorMessage(rawError: string | null | undefined)
   if (rawError.includes("This body cannot be hollowed with any wall thickness")) {
     return t("shell.errorCannotHollow");
   }
-  if (rawError.includes(HALVES_HOLLOW_MESSAGE)) return t("shell.errorHalvesHollow", { field: t("prop.bentTubeWall") });
+  if (rawError.includes(HALVES_HOLLOW_MESSAGE)) return t("shell.errorHalvesHollow", { field: t("prop.bentTubeWall"), openWall: t("shell.openWall") });
   if (rawError.includes("This revolved body is a helix and only a mesh")) {
     return t("edge.errorHelixMesh");
   }
@@ -638,7 +686,7 @@ export function cadModifierUserErrorMessage(rawError: string | null | undefined)
   }
   const tightBend = tightBendFromMessage(rawError);
   if (tightBend !== null) {
-    return t("edge.errorTightBend", { bend: `${shownNumber(tightBend)} mm` });
+    return t("edge.errorTightBend", { bend: formatCurrentLengthWithUnit(tightBend, 2) });
   }
   if (rawError.includes("cannot be filleted together")) {
     return t("edge.errorFilletTogether");

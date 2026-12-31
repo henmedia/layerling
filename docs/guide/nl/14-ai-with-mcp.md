@@ -73,7 +73,7 @@ Google Antigravity (de app, en `agy` op de opdrachtregel) vindt de skill in de p
 
 Grok Build, het opdrachtregelprogramma van xAI (`grok`), leest ook de `.mcp.json` van het project: start het in de layerling-map en de server is er. Ergens anders voeg je hem toe met `grok mcp add layerling -- node /path/to/layerling/scripts/layerling-mcp-server.mjs`, met het volledige pad op je computer. De Grok-chat op de website, in de app of op X kan dat niet, omdat die niets op je computer kan starten. Zelf hebben we Grok Build nog niet geprobeerd.
 
-De uitgebreide instructies voor alle drie staan in de [README op GitHub](https://github.com/henmedia/layerling/blob/main/README.nl.md#layerling-mcp-skill).
+De uitgebreide instructies voor elke client staan in de [README op GitHub](https://github.com/henmedia/layerling/blob/main/README.nl.md#layerling-mcp-skill).
 
 ## Een kopie op een NAS of server
 
@@ -112,7 +112,7 @@ De AI werkt met dezelfde functies als jij, via dezelfde weg als jouw bediening i
 | `layerling_magnet_pocket` | maakt een kamer voor een ronde magneet (2 × 1 tot 12 × 3 mm of eigen maat) met een smaller lijmputje eronder in een plat vlak of de buitenwand van een cilinder of buis, na dezelfde controle, en dezelfde kamer ertegenover in het deel dat daar aanligt; elk blijft een gat, gegroepeerd met zijn deel |
 | `layerling_sweep_sketch` | trekt een rechthoekige of ronde dwarsdoorsnede langs een pad van punten als één exact lichaam; een gesloten pad geeft een ring |
 | `layerling_push_face` | trekt een plat vlak naar buiten of snijdt er een kamer in, of meerdere vlakken van één lichaam tegelijk (`targetFaces`), met inspringing vanaf de rand en hoekradius; het nieuwe deel is een schetslichaam, gegroepeerd met het lichaam, of een eigen los lichaam met `separate` |
-| `layerling_paint` | beschildert delen van een lichaam in eigen kleuren om in meerdere kleuren te printen (Beschilderen): een vlak vullen tot aan de scherpe randen, een ronde vlek, een penseelstreek langs een pad, een horizontale band op een hoogte, een lasso in een vlakke weergave of kleine losse vlekjes opvullen; gummen, alles verwijderen; met het lichaam opgeslagen en in een 3MF als beschilderde vlakken geschreven |
+| `layerling_paint` | beschildert delen van een lichaam in eigen kleuren om in meerdere kleuren te printen (Beschilderen): een vlak vullen tot aan de scherpe randen, een ronde vlek, een penseelstreek langs een pad, een horizontale band op een hoogte, een lasso in een vlakke weergave of kleine losse vlekjes opvullen; gummen, alles verwijderen; met het lichaam opgeslagen en in een 3MF als beschilderde vlakken geschreven; één kleur overal door een andere vervangen |
 | `layerling_support_rib` | zet een dunne steunrib onder het onderste vlak van een onderdeel dat schuin op een rand wordt geprint, met bruggen van één laag hoog (Steunrib) |
 | `layerling_stencil_bridges` | houdt de delen van een plaat met tekst erdoor die eruit zouden vallen vast met bruggen, gegroepeerd met de plaat, zo breed en hoog als opgegeven (Stencilbruggen) |
 | `layerling_mate_faces` | brengt een vlak van het ene object tegen een vlak van een ander, vlak tegen vlak of gelijk, zet twee ronde vlakken op één as, of verplaatst een punt (of tot drie puntenparen) op doelpunten |
@@ -141,8 +141,8 @@ De AI werkt met dezelfde functies als jij, via dezelfde weg als jouw bediening i
 | `layerling_change_edge_treatment` | geeft een bestaande afschuining of afronding een andere maat; de nieuwere worden opnieuw aangebracht |
 | `layerling_add_moulding` | legt een kroonlijst, plint of raamlijst langs gekozen randen, als eigen lichaam |
 | `layerling_hollow_object` | holt een lichaam uit met een gelijkmatige wand |
-| `layerling_cut_out` | snijdt een of meer lichamen uit een ander zodat ze passen: de onderdelen blijven (`partId` of `partIds`), met de speling vergrote kopieën worden van het andere lichaam afgetrokken; met `keepBoth` (voor één onderdeel) is het onderdeel een snijvorm en wordt het lichaam op zijn plek in twee stukken gesneden |
-| `layerling_punch` | ponst de omtrek van een lichaam, gezien langs x, y of z, helemaal door een ander of `depth` mm diep; de stempel blijft en hoeft het niet te raken |
+| `layerling_cut_out` | snijdt een of meer lichamen uit een ander zodat ze passen: de onderdelen blijven (`partId` of `partIds`), met de speling vergrote kopieën worden van het andere lichaam afgetrokken; met `keepBoth` (voor één onderdeel) is het onderdeel een snijvorm en wordt het lichaam op zijn plek in twee stukken gesneden; `removeLoose` verwijdert ook losse stukken die in een holle snijvorm achterblijven |
+| `layerling_punch` | ponst de omtrek van een lichaam, gezien langs x, y of z, helemaal door een ander of `depth` mm diep; de stempel blijft en hoeft het niet te raken; bij doorlopend stansen verwijdert `removeLoose` losse kernen binnen een holle omtrek |
 | `layerling_break_bricks` | breekt een muur van losse stenen open waar een ander lichaam eroverheen staat, tot een ruïne |
 | `layerling_offset_object` | verschuift alle vlakken van een lichaam voor de speling van een pasvorm: vergroot of verkleint het, of voegt de vergrote kopie als gat toe, of verschuift alleen de zijkanten |
 | `layerling_list_faces` | somt de vlakken van een exact lichaam op |
@@ -157,6 +157,8 @@ De AI werkt met dezelfde functies als jij, via dezelfde weg als jouw bediening i
 | `layerling_create_sbc_board` | plaatst een SBC-bord op ware grootte, zoals {{ui:shape.sbcBoard}} in de vormenbibliotheek - 27 borden waaronder Raspberry Pi, Pico, Arduino, ESP32 en BIGTREETECH Pi, met gaten en aansluitingen, de speling rond de randaansluitingen, de positie en als gat voor een behuizing |
 | `layerling_create_fan` | plaatst een ventilator op ware grootte, zoals {{ui:shape.fan}} in de vormenbibliotheek - 16 radiaal- en axiaalventilatoren (zoals de 5015-radiaalventilator of de 30 x 10 axiaalventilator); inlaat, uitlaat en schroefgaten kunnen naar buiten reiken om door een wand te snijden |
 | `layerling_create_stepper_motor` | plaatst een stappenmotor op ware grootte, zoals {{ui:shape.stepperMotor}} in de vormenbibliotheek - NEMA 17 met een motorhuis van 20, 34, 40, 48 of 60 mm lang; de centreerkraag, schroefgaten en connector kunnen naar buiten reiken om door een wand te snijden |
+| `layerling_create_linear_rail` | plaatst een lineaire rail op ware grootte, zoals {{ui:shape.linearRail}} in de vormenbibliotheek - MGN9 of MGN12, 50 tot 1500 mm lang; als gat snijdt hij zijn plek en zijn schroefgaten uit |
+| `layerling_create_linear_carriage` | plaatst de wagen van zo'n rail - MGN9C, MGN9H, MGN12C of MGN12H; met `rail` zit hij op die rail en schuift hij erlangs |
 | `layerling_create_folding_handle` | plaatst een klapgreep, zoals {{ui:shape.foldingHandle}} in de vormenbibliotheek: kant-en-klaar geprint met lagers en pennen, op een vlak of verzonken in een eigen bak |
 | `layerling_create_french_cleat` | plaatst een French cleat, zoals {{ui:shape.frenchCleat}} in de vormenbibliotheek: een lat voor de muur, een voor het voorwerp of allebei, met een schuine kant en verzonken schroefgaten |
 | `layerling_create_energy_chain` | plaatst een kabelrups, zoals {{ui:shape.energyChain}} in de vormenbibliotheek: de schakels in een spiraal uit één stuk geprint, 10 × 15 of 15 × 20, desgewenst met eindstukken en deurtjes |
@@ -168,6 +170,7 @@ De AI werkt met dezelfde functies als jij, via dezelfde weg als jouw bediening i
 | `layerling_fit_piece` | snijdt de plek waar twee onderdelen in elkaar gaan uit allebei, als twee kleine stukken om eerst te printen (Proefstuk maken) |
 | `layerling_printer_play` | leest, zet of wist de speling van de printer ({{ui:workspace.printerPlay}} in de instellingen) en legt de pastest neer die hem meet |
 | `layerling_brick_fit_test` | {{ui:library.section.bricks}}: {{ui:workspace.fitTestMake}} |
+| `layerling_pipe_test_rings` | {{ui:shape.pipeFitting}}: {{ui:pipeFitting.testRings}} |
 | `layerling_check_print` | controleert vóór het printen wat er mis zou gaan: te dunne wanden voor de nozzle, zwevende delen, weinig houvast op de plaat, overhangen en open meshes (Print controleren) |
 | `layerling_check_layers` | snijdt de print in lagen en geeft per laag wat er mis zou gaan: overhangen, plekken zonder steun, bruggen, dunne wanden, kleine eilanden, een deel in het bed (Printanalyse) |
 | `layerling_split_bolt` | deelt een schroef of draadeind in de lengte door de as en legt beide helften op hun snijvlak om te printen, desgewenst met centreerpennen |
@@ -189,7 +192,7 @@ De AI werkt met dezelfde functies als jij, via dezelfde weg als jouw bediening i
 | `layerling_simplify_mesh` | verlaagt het aantal driehoeken van een geïmporteerde mesh, tot een deel in procenten of tot een aantal driehoeken |
 | `layerling_make_exact` | maakt van een geïmporteerde mesh een exact CAD-lichaam: vlakken, cilinders, kegels, bollen en tori worden echte vlakken, zodat randen netjes afronden en STEP ze draagt |
 | `layerling_save_custom_shape` | bewaart lichamen als eigen vorm, op de server of in de browser, om ze in andere ontwerpen in te voegen |
-| `layerling_new_design_from_selection` | maakt een nieuw ontwerp met alleen de geselecteerde lichamen (of `ids`), zonder het geopende ontwerp te wijzigen |
+| `layerling_new_design_from_selection` | maakt een nieuw ontwerp met alleen de geselecteerde lichamen (of `ids`), met behoud van de huidige weergave; optioneel `remove: true` verwijdert de gekopieerde lichamen na het opslaan in één stap voor ongedaan maken uit het geopende ontwerp |
 | `layerling_list_custom_shapes` | somt de eigen vormen op de server en in de browser op |
 | `layerling_insert_custom_shape` | voegt een eigen vorm in het geopende ontwerp in, desgewenst op een plek x/z |
 | `layerling_delete_custom_shape` | verwijdert een eigen vorm; ingevoegde lichamen blijven staan |

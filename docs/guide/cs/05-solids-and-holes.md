@@ -3,7 +3,7 @@ title: Tělesa a výřezy
 summary: Jak z jednoduchých tvarů vznikají otvory, drážky a kapsy a jak později upravit sloučený celek.
 ---
 
-Nejdůležitější princip Layerlingu je jednoduchý: **Každý tvar je buď plné těleso, nebo výřez.** Plné těleso zůstává. Výřez slouží jako nástroj pro odebrání materiálu.
+Nejdůležitější princip layerlingu je jednoduchý: **Každý tvar je buď plné těleso, nebo výřez.** Plné těleso zůstává. Výřez slouží jako nástroj pro odebrání materiálu.
 
 ## Plné těleso nebo výřez
 
@@ -60,6 +60,8 @@ Když sloučení prodloužíte, rozšíříte nebo zvýšíte, jeho díly se roz
 
 Deska s otvorem 5 mm od každého rohu a drážkou uprostřed, prodloužená o 40 mm, si tedy zachová kulaté otvory 5 mm od rohů a drážku uprostřed. Nestojí za tím žádný řešič vazeb a nic nenastavujete díl po dílu: pro všechny díly platí stejné pravidlo, takže předem víte, co se stane. Otočený díl se počítá podle kvádru, který ve sloučení zabírá, a zůstane otočený; sloučení uvnitř sloučení se počítá jako jeden díl. Když se taková vnitřní skupina natáhne, protože sahá napříč, platí uvnitř ní stejné pravidlo, takže i sloučené otvory zůstanou kulaté. Zatímco táhnete úchytem, sloučení se roztahuje jako celek; jakmile pustíte, sestaví se znovu, v tomtéž kroku zpět. Zmenšíte-li sloučení pod to, co díl se svou vzdáleností potřebuje, zmenší se tento díl s ním jako dřív a zpráva vás na to upozorní. Zrcadlené, zúžené nebo zkroucené sloučení a sloučení s vlastním zaoblením, zkosením nebo texturou roztáhne vždy vše. Zvolíte-li toto nastavení u sloučení, které už je roztažené, jeho díly se hned rozmístí znovu.
 
+Závity ve skupině se při změně velikosti řídí vlastním pravidlem, ať se skupina roztahuje, nebo zachovává své díly. Závit na stěně kulatého tělesa, například dózy nebo víčka, roste či se zmenšuje v průměru spolu s ním, když se oba směry napříč osou mění stejně. Jeho stoupání zůstává stejné. Změňte velikost obou polovin (dózy i víčka) stejně, aby k sobě dál pasovaly. Závit v desce nebo bez takové kulaté stěny si zachová velikost, aby šroub dál seděl.
+
 ![Deska s otvorem 5 mm od každého rohu a drážkou uprostřed, prodloužená o 40 mm s volbou „Zachovat výřezy a malé díly“: otvory jsou stále kulaté a 5 mm od rohů, drážka je stále uprostřed.](shot:group-keep-parts)
 
 ## Seskupení
@@ -114,11 +116,15 @@ S volbou {{ui:cutOut.keepBoth}} je díl jen řezným tvarem: těleso vyjde na sv
 
 Když vyberete tři nebo více plných těles, layerling zvolí těleso, které se překrývá s nejvíce ostatními, a vyřízne všechny jejich dutiny v jednom kroku; jiné můžete vybrat u {{ui:cutOut.host}}. Díly zůstanou, jak jsou, {{ui:cutOut.clearance}} platí pro všechny a {{ui:editor.tool.ungroup}} oddělí každou dutinu zvlášť; {{ui:cutOut.keepBoth}} je k dispozici jen pro dvě tělesa.
 
+Pokud dutý řezací tvar, například trubka nebo vydlabané těleso, zanechá uvnitř uvolněné jádro, zapněte {{ui:cutOut.removeLoose}} a odstraňte i tento kus; těleso zůstane jednou skupinou a zachová si přesný tvar všude, kde je to možné.
+
 ## Proražení obrysu tělesem
 
 Chcete-li vyříznout obrys jednoho tělesa skrz druhé nebo do zvolené hloubky, vyberte nejprve razník a potom těleso k proražení a klikněte na {{ui:editor.tool.punch}} v oblasti {{ui:editor.group.combine}}, nebo to zvolte po kliknutí pravým tlačítkem. Tělesa se nemusí dotýkat: razník může stát kdekoli před tělesem a počítá se jen jeho obrys při pohledu ve směru ({{ui:punch.axis}}). Konvice držená nad deskou v ní tak zanechá otvor nebo kapsu ve tvaru konvice. layerling začne osou, podél které stojí razník od tělesa nejdál; X vede zleva doprava, Y zepředu dozadu, Z nahoru. Zvolte {{ui:punch.depthThrough}} pro průchozí řez, nebo {{ui:punch.depthLimit}} a nastavte {{ui:punch.depth}} pro kapsu s rovným dnem měřenou ze strany, na které razník stojí, od nejvnějšího bodu tělesa pod obrysem. {{ui:punch.swap}} prohodí role a {{ui:punch.clearance}} zvětší otvor do stran po celém obvodu, 0,2 mm pro tištěný díl, který má zapadnout. {{ui:punch.apply}} sloučí otvor s tělesem jako přesné těleso náčrtu nastavené jako díra, takže {{ui:editor.tool.ungroup}} ho zase odebere; razník zůstane, kde je. Posuňte ho nebo otočte a prorazte znovu pro jiný otvor.
 
 ![{{ui:editor.tool.punch}}](shot:tool-punch)
+
+U volby {{ui:punch.depthThrough}} zapnutí {{ui:cutOut.removeLoose}} vyplní také vnitřní prstence dutého obrysu, takže uvnitř řezu nezůstane žádné uvolněné jádro.
 
 ## Zboření cihlové zdi na ruinu
 

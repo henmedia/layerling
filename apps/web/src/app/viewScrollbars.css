@@ -7,12 +7,18 @@
   --view-scrollbar-right: 0px;
   --view-scrollbar-x-right: 0px;
   --view-scrollbar-top: 4px;
+  --view-scrollbar-bottom: 4px;
   --view-scrollbar-size: 14px;
   position: absolute;
   inset: 0;
   /* Over the canvas and the hints on it, under the view bar (11); the properties panel (8) is kept clear of. */
   z-index: 9;
   pointer-events: none;
+}
+
+/* In focus mode the bottom bar stands above the 12 px strip that reveals the footer (+10 px, leaving the strip free). */
+html[data-focus-mode="on"] .view-scrollbars {
+  --view-scrollbar-bottom: 14px;
 }
 
 .view-scrollbar {
@@ -31,6 +37,10 @@
   user-select: none;
 }
 
+.view-scrollbar[hidden] {
+  display: none;
+}
+
 /* Two rules: Firefox before 121 drops a whole list that holds :has() (#1761). */
 .view-scrollbar:hover {
   opacity: 1;
@@ -44,7 +54,7 @@
 .view-scrollbar-x {
   left: 4px;
   right: calc(var(--view-scrollbar-x-right) + var(--view-scrollbar-size) + 12px);
-  bottom: 4px;
+  bottom: var(--view-scrollbar-bottom);
   height: var(--view-scrollbar-size);
   flex-direction: row;
 }
@@ -52,7 +62,7 @@
 /* Down the right edge, from the top or below a minimised panel's header. */
 .view-scrollbar-y {
   top: var(--view-scrollbar-top);
-  bottom: calc(var(--view-scrollbar-size) + 12px);
+  bottom: calc(var(--view-scrollbar-bottom) + var(--view-scrollbar-size) + 8px);
   right: calc(var(--view-scrollbar-right) + 4px);
   width: var(--view-scrollbar-size);
   flex-direction: column;
@@ -66,10 +76,18 @@
   bottom: 26px;
 }
 
+html[data-focus-mode="on"] .workplane-stage:has(> .view-scrollbars) .grid-settings {
+  bottom: 36px;
+}
+
 /* The sketch has the same bars (components/SketchScrollbars.tsx, Discussion #2135) and the same control in its corner. */
 .sketch-workspace-stage:has(> .view-scrollbars) .grid-settings {
   right: 26px;
   bottom: 26px;
+}
+
+html[data-focus-mode="on"] .sketch-workspace-stage:has(> .view-scrollbars) .grid-settings {
+  bottom: 36px;
 }
 
 @media (min-width: 641px) {
@@ -84,8 +102,16 @@
     bottom: 26px;
   }
 
+  html[data-focus-mode="on"][data-view-cube-position^="bottom-"] .workplane-stage:has(> .view-scrollbars) .view-cube {
+    bottom: 36px;
+  }
+
   html[data-view-cube-position="bottom-right"] .workplane-stage:has(> .view-scrollbars):has(> .grid-settings) .view-cube {
     bottom: 51px;
+  }
+
+  html[data-focus-mode="on"][data-view-cube-position="bottom-right"] .workplane-stage:has(> .view-scrollbars):has(> .grid-settings) .view-cube {
+    bottom: 61px;
   }
 }
 

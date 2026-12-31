@@ -131,6 +131,8 @@ Anteckningar sparas i designen, kommer inte med i någon export och visas eller 
 
 En referenspunkt är en fri markering i rummet, som ett blyertsmärke eller en rits i verkstaden: den tillhör ingen kropp, skrivs aldrig ut och andra saker fäster mot den. Högerklicka på en kropp och välj {{ui:contextMenu.markCenter}}, {{ui:contextMenu.markCorners}} eller {{ui:contextMenu.markMidpoints}}: punkterna dyker upp på kroppens översida (eller hela markeringens om du markerat flera). {{ui:contextMenu.markFaceCenter}} sätter i stället en punkt mitt på den plana yta du högerklickade på, exempelvis på en sida eller en gavel. Har du ställt in en rotationspunkt lägger {{ui:contextMenu.markPivot}} en punkt precis på den så att centrum på en annan del kan fästa vid vridcentrumet.
 
+![{{ui:detail.referencePoints}}](shot:tool-reference-points)
+
 - Dra en punkt för att flytta den: den fäster mot kroppars hörn, kanters och ytors mittpunkter, mot deras verkliga hörn och mot andra punkter; håll ned [[Alt]] för att släppa den fritt. Eller klicka på den för att se koordinaterna och skriva in nya i din valda enhet. Varje kort går att dra åt sidan i rubriken om det skymmer något, var för sig: de andra ligger kvar där de är, och ett dubbelklick på rubriken sätter tillbaka kortet. Kortet du rörde sist ligger överst. **Ta bort alla** i ett kort, eller **Ta bort alla referenspunkter** i högerklicksmenyn (på en kropp eller på tom arbetsyta), raderar alla punkter samtidigt. {{ui:common.delete}} tar bort den valda punkten.
 - Måttbandet kan också sätta en punkt: {{ui:camera.tapeMarkMiddle}}, det halvfyllda märket mitt på en mätning, lägger en punkt i mitten, till exempel i centrum av ett runt hål. Och det mäter från en punkt: måttbandet fäster mot referenspunkter precis som mot hörn.
 - När du drar en form fäster dess kanter och centrum mot en punkt på samma sätt som mot andra former ({{ui:workspace.objectSnap}}). Vinkelhaken fäster mot punkter den med.
@@ -138,6 +140,8 @@ En referenspunkt är en fri markering i rummet, som ett blyertsmärke eller en r
 - En AI kan markera, lista och ta bort dem med `layerling_add_reference_points`, `layerling_list_reference_points` och `layerling_remove_reference_points`.
 
 **Hjälplinjer:** Högerklicka på en kropp och välj {{ui:contextMenu.guideLine}} för att placera streckade konstruktionslinjer parallellt med en eller flera kanter på ovansidan, med ett avstånd i mm (positivt = inåt, negativt = utåt, 0 = på kanten). Varje linje sträcker sig till den aktiva plattans kanter, skrivs aldrig ut och visas eller döljs tillsammans med referenspunkterna ({{ui:visibility.notes}}). Former som dras eller ändrar storlek snäpper med kanter och mitt mot hjälplinjer, och korsningen mellan två hjälplinjer fungerar också som snäppunkt. Klicka på en hjälplinjes orange handtag för att se eller ta bort den, eller använd {{ui:contextMenu.removeAllGuideLines}}. En AI kan lägga till, lista och ta bort dem med `layerling_add_guide_lines`, `layerling_list_guide_lines` och `layerling_remove_guide_lines`.
+
+![{{ui:guideLine.cardTitle}}](shot:tool-guide-lines)
 
 ## Referensbilder
 

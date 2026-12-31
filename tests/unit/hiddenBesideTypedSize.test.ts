@@ -80,6 +80,7 @@ function sizeBoxes(shapes: WorkplaneShape[], selectedIds = shapes.map((shape) =>
     part("  const rememberResizeAnchor = useCallback(", "\n  }, []);"), "\n  }, []);",
     part("function patchWithKeptProportions(", "\n}\n"), "\n}\n",
     part("function resizeSelectionToSizes(", "\n}\n"), "\n}\n",
+    part("function restHeightsOf(", "\n}\n"), "\n}\n",
     part("  const ownAxisForMark = useCallback(", "  const beginLiftEdit = useCallback("),
     part("  const dimensionSizePatchFor = useCallback(", "  /**\n   * Tab in a dimension box"),
     part("  const beginCornerEdit = useCallback(", "  // The 3D view keeps focus on pointer down"),

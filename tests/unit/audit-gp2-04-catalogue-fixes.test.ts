@@ -15,7 +15,7 @@ function catalogueOf(language: string) {
 
 describe("audit gp2-04: Hungarian copy-paste slip and remaining plural-only (s)/slash forms", () => {
   it("translates edge.concave in Hungarian to match Homorú sibling keys and chapter 06", () => {
-    expect(MESSAGES_HU["edge.concave"]).toBe("Homorú (kivájás)");
+    expect(MESSAGES_HU["edge.concave"]).toBe("Homorú");
   });
 
   it("formats Brazilian Portuguese editor.attachmentsCount consistently with all other catalogues", () => {

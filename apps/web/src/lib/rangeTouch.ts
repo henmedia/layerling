@@ -129,14 +129,44 @@ export function installRangeTouch() {
   /** The sliders whose knob is held now: by which pointer, and what ends that drag when its own end never comes. */
   const holds = new Map<HTMLInputElement, { pointerId: number; pointerType: string; letGo: () => void }>();
   const letGoAll = (which: (pointerType: string) => boolean) => [...holds.values()].filter((hold) => which(hold.pointerType)).forEach((hold) => hold.letGo());
-  // Once the window has lost the focus a release may never come.
-  window.addEventListener("blur", () => letGoAll(() => true));
+  // Once the window has lost focus or rotated/resized, the held knob geometry is stale and a release may never come.
+  const letGoAllPointers = () => letGoAll(() => true);
+  window.addEventListener("blur", letGoAllPointers);
+  // Only another width is a turned device: the on-screen keyboard closing changes the height alone, often just as a slider is taken.
+  let widthBefore = window.innerWidth;
+  window.addEventListener("resize", () => {
+    if (window.innerWidth === widthBefore) return;
+    widthBefore = window.innerWidth;
+    letGoAllPointers();
+  });
+  window.addEventListener("orientationchange", letGoAllPointers);
+
+  /** Native range input hit-tested while data-pointer was "mouse": also block its paired touchstart jump. */
+  let suppressTouchStartFor: HTMLInputElement | null = null;
+  window.addEventListener(
+    "touchstart",
+    (event) => {
+      if (!event.isTrusted) return;
+      const target = event.target;
+      if (!(target instanceof HTMLInputElement) || target.type !== "range" || target.disabled) return;
+      const touch = event.changedTouches[0] ?? event.touches[0];
+      if (!touch) return;
+      if (suppressTouchStartFor === target || !pressTakesThumb(geometryOf(target), touch.clientX)) {
+        suppressTouchStartFor = null;
+        if (event.cancelable) event.preventDefault();
+        event.stopPropagation();
+      }
+    },
+    { capture: true, passive: false },
+  );
 
   window.addEventListener(
     "pointerdown",
     (event) => {
       // The events this module hands the slider itself go through untouched.
       if (!event.isTrusted) return;
+      // A pen brings no touchstart: what its tap noted must not hold back the next finger.
+      suppressTouchStartFor = null;
       // A finger is the first one only when no other is down, and there is one pen: any still noted here has gone without
       // a word. A finger beside a pen, or a pen beside a finger, ends nothing.
       if (event.isPrimary) letGoAll((pointerType) => pointerType === event.pointerType);
@@ -146,6 +176,14 @@ export function installRangeTouch() {
       const mouse = event.pointerType === "mouse";
       if (!mouse && !pressTakesThumb(geometry, event.clientX)) {
         swallowClickUntil = Date.now() + 1500;
+        // When the previous pointer was a mouse, the browser hit-tested the native <input type="range">
+        // directly before data-pointer switched to touch/pen; preventing default stops the native range
+        // control from jumping its value on that transition tap (pointerdown + paired touchstart).
+        if (event.target === input) {
+          suppressTouchStartFor = input;
+          event.preventDefault();
+          event.stopPropagation();
+        }
         return;
       }
       swallowClickUntil = Date.now() + 1500;

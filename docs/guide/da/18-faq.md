@@ -64,7 +64,7 @@ Mere: [Indstillingsvinduet](chapter:view-and-workplane#indstillingsvinduet)
 
 ### Hvordan genbruger jeg dele i andre designs?
 
-En del, du vil sætte ind i mange designs, gemmer du under {{ui:myShapes.title}}: markér den, åbn formbiblioteket og klik på {{ui:myShapes.saveSelection}}. I ethvert design sætter du den ind med et klik eller ved at trække. Skal de markerede dele hellere blive deres eget design, som du bygger videre på, så brug {{ui:newFromSelection.command}}; det åbne design forbliver, som det er.
+En del, du vil sætte ind i mange designs, gemmer du under {{ui:myShapes.title}}: markér den, åbn formbiblioteket og klik på {{ui:myShapes.saveSelection}}. I ethvert design sætter du den ind med et klik eller ved at trække. Skal de markerede dele hellere blive deres eget design, som du bygger videre på, så brug {{ui:newFromSelection.command}} (eller [[Shift]]/[[Ctrl]]+klik på plusknappen); du kan lade det åbne design være uændret, fjerne de kopierede dele fra det eller åbne det nye design med det samme.
 
 Mere: [Egne former](chapter:shapes#egne-former), [Nyt design fra markering](chapter:shapes#nyt-design-fra-markering)
 
@@ -96,7 +96,7 @@ Mere: [Installér som app](chapter:offline-and-install#installer-som-app) og [K�
 
 ### Virker layerling uden internet?
 
-Ja, efter det første besøg starter det uden netværk, bedst installeret som app – når offline-kopien er gemt i baggrunden, er CAD-kernen også gemt på din computer. Kun de japanske og kinesiske tegnsæt og vejledningens billeder hentes efter behov.
+Ja, efter det første besøg starter det uden netværk, bedst installeret som app – når offline-kopien er gemt i baggrunden, er CAD-kernen også gemt på din computer. Kun de japanske og kinesiske tegnsæt og vejledningens billeder hentes efter behov. Af grænsefladens sprog indeholder offlinekopien engelsk og dem, du bruger her; vælg et andet én gang, mens du er på nettet, så virker det også offline.
 
 Mere: [Installér som app](chapter:offline-and-install#installer-som-app)
 
@@ -106,9 +106,15 @@ Af sig selv. En åben side opdager en ny version og viser et kort med, hvad der 
 
 Mere: [Opdateringer](chapter:offline-and-install#opdateringer)
 
+### Hvordan kører jeg layerling på min egen computer eller server?
+
+Der findes en hurtig start på én linje til Windows og Mac, et færdigt Docker-image (`henmedia/layerling` på Docker Hub og `ghcr.io/henmedia/layerling` til amd64 og arm64) samt en statisk eksport til enhver webserver. En statisk eksport skal ligge i roden af en adresse (ikke i en undermappe og ikke åbnet direkte fra disken); med en skrivbar `store`-mappe og PHP giver den også fælles projektlager. Med Docker eller Node slår `LAYERLING_SHARED_PROJECTS_DIR` delt serverlager til, og en lokal kopi indeholder også MCP-broen til AI-værktøjer.
+
+Mere: [Kør det selv](chapter:offline-and-install#k-r-det-selv)
+
 ### Hvilke browsere og tablets virker?
 
-Chrome, Edge, Firefox og Safari, på en computer, en tablet eller en telefon; 3D-visningen kræver WebGL. Et par ting kan kun Chrome og Edge: skrive i dine egne filer og mapper, mappen til sikkerhedskopier og åbne .lyl-filer med et dobbeltklik. På en tablet gør en finger det, som venstre museknap gør. Brave kan også skrive i dine egne filer og backupmappen, når du åbner `brave://flags`, sætter **File System Access API** til Enabled og genstarter Brave; der er det slået fra fra starten.
+Chrome, Edge, Firefox og Safari, på en computer, en tablet eller en telefon; 3D-visningen kræver WebGL. Et par ting kan kun Chrome og Edge: skrive i dine egne filer og mapper, mappen til sikkerhedskopier og åbne .lyl-filer med et dobbeltklik. På en tablet gør en finger det, som venstre museknap gør. Brave kan også skrive i dine egne filer og backupmappen, når du åbner `brave://flags`, sætter **File System Access API** til Enabled og genstarter Brave; der er det slået fra fra starten. På en tablet åbner et langt tryk højrekliksmenuen med {{ui:contextMenu.selectMultiple}}, to fingre zoomer og panorerer, og {{ui:camera.touchRotate}} samt knappen til berøringsgreb i visningslinjen forhindrer utilsigtede flytninger; en Apple Pencil eller S Pen arbejder mere præcist end en finger. På iPad eller iPhone bør du installere layerling via Del → ”Føj til hjemmeskærm”, så Safaris syvdagesregel ikke sletter dine designs.
 
 Mere: [Fingre og pen](chapter:tablet-and-touch#fingre-og-pen)
 
@@ -120,7 +126,7 @@ Mere: [Visningsbjælken](chapter:view-and-workplane#the-view-bar)
 
 ### Min 3D-mus bliver ikke fundet eller drejer den forkerte vej. Hvad kan jeg gøre?
 
-I Chrome eller Edge åbner du indstillingerne, klikker under {{ui:workspace.controls}} på {{ui:workspace.spaceMouseConnect}} og vælger enheden; det skal kun gøres én gang. Nogle 3D-mus finder browseren også som en spilcontroller: så tager layerling musen i brug, så snart du flytter hætten, uden det klik. Føles en retning forkert, sætter du kryds ved den under knappen; de to måder husker deres krydser hver for sig. Musens ekstra knapper bruges ikke. I Firefox og Safari, eller med 3DxWare, driveren fra 3Dconnexion, sætter du i stedet hak i {{ui:workspace.spaceMouse3dx}}: så flytter 3DxWare visningen i alle browsere, og musens knapper kan køre layerlings kommandoer, indstillet i 3DxWares indstillinger.
+I Chrome eller Edge åbner du indstillingerne, klikker under {{ui:workspace.controls}} på {{ui:workspace.spaceMouseConnect}} og vælger enheden; det skal kun gøres én gang. Nogle 3D-mus finder browseren også som en spilcontroller: så tager layerling musen i brug, så snart du flytter hætten, uden det klik. Føles en retning forkert, sætter du kryds ved den under knappen; de to måder husker deres krydser hver for sig. Musens ekstra knapper bruges ikke. I Firefox og Safari, eller med 3DxWare, driveren fra 3Dconnexion, sætter du i stedet hak i {{ui:workspace.spaceMouse3dx}}: så flytter 3DxWare visningen i alle browsere, og musens knapper kan køre layerlings kommandoer, indstillet i 3DxWares indstillinger. Visningen forbliver altid vandret, så det flytter den ikke at vippe hætten til venstre eller højre.
 
 Mere: [Bevæge dig rundt](chapter:view-and-workplane#moving-around)
 
@@ -153,6 +159,12 @@ Mere: [Udseende: aksepile og kantlinjer](chapter:view-and-workplane#appearance-a
 [[Q]] skjuler målene og [[Shift+Q]] håndtagene omkring markeringen; samme tast henter dem tilbage. Piletasterne og træk virker stadig, og holder du [[V]] nede, ses alt et øjeblik. Skal mere væk, for eksempel gitteret eller hjælpelinjerne, så brug {{ui:detail.title}} i visningsbjælken.
 
 Mere: [Detaljeniveau](chapter:view-and-workplane#detaljeniveau)
+
+### Hvordan flytter jeg en form lodret op eller ned med piletasterne?
+
+Markér formen og tryk på [[Ctrl]]+[[↑]] eller [[Ctrl]]+[[↓]] ([[Cmd]] på Mac) for at hæve eller sænke den, uanset visningen. På grundpladen er det lodret op og ned; på et arbejdsplan, du har lagt, går bevægelsen vinkelret på det arbejdsplan. Piletasterne uden [[Ctrl]] flytter formen på arbejdsplanet og følger visningen: [[↑]] flytter altid væk fra dig. Set oppefra (visningskuben øverst til venstre, «Top») passer de præcis til retningerne på skærmen.
+
+Mere: [Flytning med tastaturet](chapter:shapes#flytning-med-tastaturet)
 
 ### Kan jeg flytte værktøjspaneler eller menuer over på en anden skærm?
 
@@ -212,6 +224,12 @@ En STL er et mesh af trekanter, og et meget stort mesh gør editoren langsommere
 
 Mere: [Store mesh](chapter:files-and-saving#store-mesh)
 
+### Hvorfor tager overfladestrukturer lang tid eller gør mit design langsomt?
+
+{{ui:inspector.surfaceTexture}} opdeler emnet i et tæt trekantnet (op til 600.000 trekanter), og hvert fortrydelsestrin gemmer en kopi af nettet i hukommelsen. Læg kun strukturen på synlige flader med {{ui:inspector.surfaceFacesPick}} (øvrige flader beholder få trekanter), vælg en grovere {{ui:inspector.surfaceSpacing}} eller lavere {{ui:inspector.surfaceDetail}}, og læg strukturen på til sidst efter snit og afrundinger. Slå {{ui:workspace.fastMode}} til i indstillingerne for en mere flydende 3D-visning.
+
+Mere: [Overfladestruktur](chapter:shapes#overfladestruktur)
+
 ### Hvorfor mangler der trin i min historik?
 
 To ting gør den kortere. Indstillingen {{ui:workspace.savedHistory}} beholder 100 trin pr. design, medmindre du ændrer den, og ældre fjernes. Og når et design er for stort til at blive gemt med hele sin historik, gemmer layerling det med halvdelen af trinene, så halvdelen igen, og siger det til dig. Selve designet gemmes altid helt.
@@ -226,7 +244,7 @@ Mere: [Dine designs, din sikkerhedskopi](chapter:files-and-saving#dine-designs-d
 
 ### Designet bliver ikke gemt, selv om lageret næsten er tomt. Hvad nu?
 
-Så er browserens lager for layerling.com sandsynligvis beskadiget: det afviser enhver skrivning, selv om der er plads, og hverken at slette designs eller en opdatering hjælper. Gem først dine designs: dette ved at eksportere som .lyl, de andre med {{ui:dashboard.backupAll}} på startsiden. Slet så webstedsdata for layerling.com i browserens indstillinger (i Chrome under `chrome://settings/content/all`; det gælder også den installerede app), åbn layerling igen, og hent det hele tilbage med {{ui:dashboard.restoreBackup}}. Kommer beskeden igen, så tjek, hvor meget ledig plads der er tilbage på disken. Den røde besked kan foldes sammen til en lille stribe med pilen øverst til højre og flyttes i sin titellinje.
+Ofte er browseren sat til at slette websitedata ved lukning: så giver den kun layerling.com omkring 300 MB, selv om den melder meget mere ledig plads, nægter at gemme når den plads er brugt, og kan også slette dine designs, når alle vinduer lukkes. Gem først dine designs: dette ved at eksportere som .lyl, de andre med {{ui:dashboard.backupAll}} på startsiden. Tillad derefter websteder at gemme data på din enhed (i Chrome under `chrome://settings/content/siteData`; det gælder også den installerede app). Kun hvis det ikke var årsagen, skal du slette webstedsdata for layerling.com i browserens indstillinger (i Chrome under `chrome://settings/content/all`), åbne layerling igen og hente det hele tilbage med {{ui:dashboard.restoreBackup}}. Kommer beskeden igen, så tjek, hvor meget ledig plads der er tilbage på disken. Den røde besked kan foldes sammen til en lille stribe med pilen øverst til højre og flyttes i sin titellinje.
 
 Mere: [Dine designs, din sikkerhedskopi](chapter:files-and-saving#dine-designs-din-sikkerhedskopi)
 
@@ -279,6 +297,12 @@ Browseren kunne ikke starte WebGL, som tegner 3D-visningen. Årsagen ligger i br
 Mere: [Når layerling føles langsom](chapter:view-and-workplane#nar-layerling-f-les-langsom)
 
 ## Importerede modeller
+
+### Skifter fra et andet CAD-program: hvilke filtyper kan jeg importere, og hvad følger med?
+
+Importer STEP, når dit CAD-program kan eksportere det: STEP bevarer nøjagtig CAD-geometri (afrundinger, faser og krumme flader virker direkte), delnavne, farver og samlinger som indlejrede bundter. STL, OBJ og 3MF indlæses som trekantnet (3MF og OBJ med `.mtl` eller ZIP bevarer farver, og flader malet i sliceren forbliver malede); kør {{ui:editor.tool.makeExact}} på tekniske net for at genskabe nøjagtige flader. Til 2D-omrids importerer DXF lukkede former i 4 mm højde med separate huller og ægte buer, SVG bliver et redigerbart 4 mm skitselegeme, og PNG/JPG-billeder spores til skitser.
+
+Mere: [Import](chapter:files-and-saving#import)
 
 ### "Forenkl mesh" eller "Gør eksakt": hvilken skal jeg vælge?
 
@@ -366,11 +390,35 @@ En gruppe, der ændres i størrelse, strækker alt i den, som om det var tegnet 
 
 Mere: [Ændre størrelse på en gruppe: huller og små dele bevares](chapter:solids-and-holes#ndre-st-rrelse-pa-en-gruppe-huller-og-sma-dele-bevares)
 
+### Hvorfor bliver min svalehale større, når jeg gør den til et hul?
+
+For at den anden halvdel kan glide ind: Som hul bliver en {{ui:shape.dovetail}} større på hver side med værdien i {{ui:prop.dovetailClearance}}, 0,2 mm fra starten. Den viste bredde og længde er stadig dem fra den massive form. Det samme gælder {{ui:shape.profileBar}}. Har du kun brug for et trapez, så sæt {{ui:prop.dovetailClearance}} til 0, så er hullet præcis lige så stort som den massive form. Sidder delen i en gruppe, så åbn den med {{ui:group.edit}} og vælg delen.
+
+Mere: [Svalehale](chapter:threads-and-mechanics#svalehale)
+
+### Hvorfor beholder mit gevind den samme størrelse, når jeg gør en gruppe større?
+
+Et gevind i en plade eller uden en rund væg omkring sig beholder sin størrelse, så skruen stadig passer. Et gevind på væggen af en rund krop, som en dåse eller et låg, vokser i diameter med den, når du gør gruppen ens større i begge retninger på tværs af aksen. Stigningen forbliver den samme. Ændr størrelsen på begge halvdele (dåse og låg) ens, så de stadig passer sammen. Vil du selv sætte diameteren, så åbn gruppen eller ophæv grupperingen, vælg gevindet og indtast diameteren.
+
+Mere: [Ændre størrelse på en gruppe: huller og små dele bevares](chapter:solids-and-holes#ndre-st-rrelse-pa-en-gruppe-huller-og-sma-dele-bevares)
+
+### Hvorfor måler mit gevindhul mindre end det mål, jeg skrev?
+
+Bredden, der vises på et gevindhul i visningen, omfatter fasen ved mundingen, og den er bredere end selve gevindet. Skriver du 97,5 mm der, bliver et gevind med en stigning på 2 mm cirka 95,3 mm, og stigningen ændrer sig også en smule. Skriv i stedet målet i {{ui:prop.diameter}} i egenskabspanelet, både for hullet og for den bolt, der passer til, og giv begge samme værdi i {{ui:prop.pitch}}. {{ui:prop.clearance}} lægges så til hullet og gør det bredere, aldrig smallere. Målt hen over gevindets spidser er ethvert gevindhul smallere end sin diameter.
+
+Mere: [Gevind til 3D-print](chapter:threads-and-mechanics#gevind-til-3d-print)
+
 ### Hvorfor forbliver min cylinder rund, når jeg trækker i én side?
 
 En cylinder har kun én diameter, så hvert håndtag ændrer begge sider på én gang, uanset om {{ui:inspector.keepProportions}} er slået til. Vil du have en oval, så vælg cylinderen og klik på {{ui:inspector.makeEllipse}} i dens egenskaber: den bliver til en {{ui:shape.ellipse}}, det samme legeme, hvis længde og bredde du derefter indstiller hver for sig. En cylinder med affasning, runding eller væg, en viklet, opskåret eller grupperet cylinder, eller en der allerede er gjort til et mesh, kan ikke ændres sådan; brug {{ui:shape.ellipse}} fra starten i de tilfælde.
 
 Mere: [Formens indstillinger](chapter:shapes#formens-indstillinger)
+
+### Størrelsen på min del ændrer sig, når jeg drejer musehjulet. Hvordan undgår jeg det?
+
+Når du har klikket i et talfelt, ændrer musehjulet tallet, så længe markøren er over feltet, med [[Ctrl]] i små trin. Klik på et tomt sted efter indtastningen, så reagerer feltet ikke længere. Vil du beskytte størrelsen varigt, så vælg delen og klik på skjoldet øverst i indstillingerne ({{ui:contextMenu.lockShape}}), eller tryk [[Ctrl]]+[[Shift]]+[[L]]: Delen kan stadig flyttes, drejes og grupperes, men beholder sin størrelse. Det samme klik eller den samme genvej låser den op igen.
+
+Mere: [Valg](chapter:select-and-arrange#selecting)
 
 ### Hvorfor mislykkes gruppering, eller hvorfor har resultatet sprækker?
 
@@ -416,6 +464,12 @@ Mere: [Skalér med procent](chapter:select-and-arrange#skaler-med-procent)
 
 Mere: [Se tilbage: historikvisningen](chapter:select-and-arrange#se-tilbage-historikvisningen)
 
+### Hvordan fylder jeg et hul, jeg ikke længere har brug for?
+
+Er hullet stadig en del af en gruppe, så skil gruppen ad med {{ui:editor.tool.ungroup}}, slet den form, der laver hullet, og gruppér resten igen. Hører det til selve formen, så vælg formen, klik på {{ui:editor.tool.deleteFace}}, hold [[Shift]] nede og klik inde i hullet, så hele dets væg er valgt, og tryk derefter [[Delete]]: fladerne omkring det lukker åbningen. Klik på hver væg i et kantet hul, og i et hul med bund også på bunden. En importeret STL-, OBJ- eller 3MF-fil skal først bruge {{ui:editor.tool.makeExact}}. Siger layerling, at åbningen ikke kan lukkes, så sæt din egen solid ind i hullet og gruppér de to.
+
+Mere: [Slet flader](chapter:edges-and-hollowing#slet-flader)
+
 ### Hvordan sætter jeg et hul midt i en trekant?
 
 {{ui:editor.tool.align}} centrerer allerede en tresidet {{ui:shape.polygon}} på dens naturlige geometriske centrum — det punkt, der ligger lige langt fra alle tre hjørner, hvor en aksel eller skrue skal sidde. Centrér hullet med {{ui:editor.tool.align}} fra venstre mod højre og forfra og bagud, så sidder det lige i midten uden ekstra forskydning. De tre sider på en {{ui:shape.polygon}} er lige lange, når {{ui:prop.length}} er {{ui:prop.width}} gange 0,866: med en bredde på 30 mm giver det en længde på 25,98 mm.
@@ -430,7 +484,7 @@ Mere: [Konstruktionslinjer](chapter:sketches#konstruktionslinjer)
 
 ### Hvor højt bliver et legeme fra en skitse, og hvordan ændrer jeg det?
 
-Der er ikke et særskilt trin, hvor man trækker omridset op. {{ui:sketch.extrude}} bestemmer kun, hvad omridset bliver til, og {{ui:sketch.finishSketch}} bygger så legemet 10 mm højt. Markér det, og ret {{ui:prop.height}} under dets egenskaber, som ved enhver anden form.
+Indstil {{ui:sketch.extrudeHeight}} direkte i bjælken øverst i skitsen (som standard 10 mm), før du klikker på {{ui:sketch.finishSketch}}. Bagefter kan du også vælge formen og ændre {{ui:prop.height}} i dens egenskaber, som ved enhver anden form.
 
 Mere: [Lav en form af det](chapter:sketches#lav-en-form-af-det)
 
@@ -458,6 +512,22 @@ Et cirkelmønster drejer kopierne rundt om et centrum, og delens afstand til cen
 
 Mere: [Mønstre: række og cirkel](chapter:select-and-arrange#m-nstre-r-kke-og-cirkel)
 
+### Hvordan deler jeg en del i mere end to stykker?
+
+Vælg delen, åbn {{ui:split.title}}, bliv på {{ui:split.modeSplit}}, og sæt {{ui:split.pieces}} til et tal fra 2 til 10. Alle snit laves på én gang med lige stor afstand, og hvert snit får de samlinger, du har valgt. Er delen for stor til din printer, vælg {{ui:split.modeFit}} i stedet: den skærer i X, Y og Z på én gang i så få stykker, som der kan være på pladen.
+
+Ved mere end to stykker kan du ikke placere hvert snit i hånden. Vil du have snit på dine egne steder, lader du {{ui:split.pieces}} stå på 2 og deler, vælger derefter det stykke, du vil dele igen, og deler det på det næste sted.
+
+Mere: [Deling](chapter:solids-and-holes#deling)
+
+### Hvordan deler jeg kun en del af en model, for eksempel væggene i et hus uden taget?
+
+{{ui:split.title}} skærer kun i det, der er valgt, og planet går altid helt igennem. Er taget et objekt for sig, så vælg kun væggene og del dem; taget forbliver helt. Er begge i en gruppe, så klik først på {{ui:editor.tool.ungroup}}.
+
+Er huset ét samlet legeme, så skær taget af først: sæt {{ui:split.orientation}} til **Z**, flyt planet til lige under taget, og del. Vælg derefter kun den nederste del, og del den, hvor du vil. Til et andet snit på tværs af det første vælger du begge halvdele.
+
+Mere: [Deling](chapter:solids-and-holes#deling)
+
 ### Hvordan vælger jeg, hvilken halvdel af en deling der får tapperne?
 
 Ved {{ui:split.connectors.plugs}}, {{ui:split.connectors.lip}}, {{ui:split.connectors.dovetail}} og {{ui:split.connectors.snaps}} sidder tapperne, kanten, fjer eller finner altid på halvdelen bag snitplanets pil (minushalvdelen), og hullerne, fordybningen, noten eller slidsen i den halvdel, pilen peger mod (plushalvdelen). Klik på {{ui:split.swapSides}} i vinduet {{ui:split.title}} for at vende planet 180° på stedet — så bytter halvdelene roller uden at flytte snittet. En svalehale bytter dem selv ved et snit, hvor minus-halvdelen har plads til flere af dens noter end plus-halvdelen, som ved en del, der er gjort tykkere på den ene side af snittet; så beholder hvert snit sine tunger.
@@ -469,6 +539,12 @@ Mere: [Deling](chapter:solids-and-holes#deling)
 Tag {{ui:shape.loft}} fra formbiblioteket (under {{ui:library.section.vessels}}). Sæt begge konturer til {{ui:loft.round}}, giv bunden og toppen hver sin bredde og længde (dine to diametre), indstil højden og en {{ui:prop.loftWall}}, for eksempel 3 mm: kroppen bliver et rør, der er åbent i begge ender. {{ui:prop.loftTopWall}} giver toppen en egen væg, forskydningen og hældningen af toppen vipper den til siden, som til en hældetud, og {{ui:prop.loftSegments}} bestemmer, hvor rund den bliver.
 
 Mere: [Loft](chapter:threads-and-mechanics#loft)
+
+### Hvordan får jeg et Voronoi-mønster på et æg, der kan åbnes?
+
+Læg et {{ui:shape.egg}} på pladen, vælg hængslede, skruede, skubbede, klikkede eller knækkede halvdele under {{ui:prop.eggParts}}, og slå {{ui:shell.openWall}} til direkte i æggets indstillinger — {{ui:editor.tool.hollow}} behøves ikke, da halvdelene allerede er hule. Samlingsring, kobling, hængselled, åbningstap, flad bund og snorehul forbliver lukkede, og {{ui:shell.openWallSupportFree}} sikrer print uden støtte.
+
+Mere: [Æg](chapter:shapes#g)
 
 ### Hvordan ændrer jeg en tekst, efter at jeg har viklet den rundt om en cylinder?
 
@@ -500,6 +576,30 @@ Placér teksten, så den rækker lige så dybt ind i delen, som den skal være i
 
 Mere: [Skær et legeme ud af et andet](chapter:solids-and-holes#cutting-one-body-out-of-another)
 
+### Findes der en liste over alle former og deres indstillinger?
+
+Ja. [Formkataloget (PDF, på engelsk)](https://layerling.com/downloads/layerling-shapes.pdf) viser hver form i biblioteket med alle indstillinger: startværdi, hvor langt den rækker, og hvad den gør. Det laves på ny ved hver udgivelse.
+
+Mere: [Alle former på én gang](chapter:shapes#alle-former-pa-en-gang)
+
+### Hvordan forsænker jeg et logo til en bestemt dybde i en del?
+
+Placér logoet, for eksempel en skitse eller en importeret SVG, foran den flade, det skal ind i, for eksempel over et låg; de to behøver ikke at røre hinanden. Vælg først logoet, derefter delen, og klik på {{ui:editor.tool.punch}}. Vælg {{ui:punch.depthLimit}}, indstil {{ui:punch.depth}}, for eksempel 1 mm, og klik på {{ui:punch.apply}}: Delen får en lomme med flad bund i logoets form. Logoet bliver, hvor det er; slet eller skjul det, hvis du ikke længere skal bruge det. Skal et stykke i en anden farve ligge i lommen, så indstil et {{ui:punch.clearance}}, så det passer i.
+
+Mere: [Udstansning af et omrids gennem et legeme](chapter:solids-and-holes#udstansning-af-et-omrids-gennem-et-legeme)
+
+### Hvordan bygger jeg et skibsskrog eller en flykrop ud fra sine tværsnit?
+
+Tegn hvert tværsnit (spant) som sin egen skitse eller importér det som SVG, hver med ét omrids. Stabl dem liggende fladt, hvert i den højde, det sidder i langs skroget, vælg dem alle, op til tolv, og klik på {{ui:editor.tool.loftSketches}}. {{ui:inspector.loftSmooth}} i indstillingerne fører væggene i én kurve gennem dem alle. Drej bagefter det færdige legeme for at lægge skroget ned. Vil du senere ændre et tværsnit, så åbn legemet med {{ui:group.edit}}.
+
+Mere: [{{ui:editor.tool.loftSketches}}](chapter:solids-and-holes#f-lles)
+
+### Kan jeg udskrive formbiblioteket?
+
+Ja. Afsnittet [Alle former på én gang](chapter:shapes#alle-former-pa-en-gang) viser alle bibliotekets former i deres sektioner med billede og navn. Knappen ovenover udskriver oversigten for sig selv eller gemmer den som PDF, med en linje under hver form til egne noter.
+
+Mere: [Alle former på én gang](chapter:shapes#alle-former-pa-en-gang)
+
 ## Print og eksport
 
 ### STL, 3MF, OBJ eller STEP: hvilken skal jeg vælge?
@@ -526,7 +626,7 @@ Eksportér 3MF. Hvert legeme beholder sin farve, og et legeme, der er malet i fl
 To vilkårlige andre lægger du sammen under {{ui:export.colors.combine}}: vælg den farve, der forsvinder, og den, den bliver til. Så forsvinder også en farve, du har malet over næsten overalt, men hvis sidste små pletter stadig blev et filament for sig.
 Importerer du 3MF'en i et Bambu Studio-projekt, der allerede er åbent? Så beholder Bambu Studio projektets filamenter og maler de malede flader med filens numre: en pink, der er filament 2 i filen, kommer ind på projektets filament 2. Vælg derfor i eksportvinduet for hver farve nummeret på det filament, den ligger på i din printer. Designet husker numrene; et nummer, ingen farve har, bliver et ubrugt filament i filen, og {{ui:export.colors.renumber}} sætter farverne tilbage i deres rækkefølge.
 
-Hvis din slicer, f.eks. Creality Print, ikke overtager farverne fra separate emner, så vælg alle dele, klik på {{ui:editor.tool.group}}, slå {{ui:inspector.multicolor}} til ([[Shift+M]]), og eksportér 3MF igen. Ligger der flade farvelag oven på hinanden, så hold dem hellere som separate emner eller et bundt: i en gruppe kan farven i sliceren trænge ned i lagene nedenunder.
+Hvis din slicer, f.eks. Creality Print, ikke overtager farverne fra separate emner, så vælg alle dele, klik på {{ui:editor.tool.group}}, slå {{ui:inspector.multicolor}} til ([[Shift+M]]), og eksportér 3MF igen. Ligger der flade farvelag oven på hinanden, så hold dem hellere som separate emner eller et bundt: i en gruppe kan farven i sliceren trænge ned i lagene nedenunder. STL indeholder aldrig farver; PrusaSlicer 2.9 læser malede 3MF-farver (op til 15), mens Cura ignorerer 3MF-farver og kræver farveskift ved laghøjde eller separate filer pr. farve.
 
 Mere: [Mal i flere farver](chapter:shapes#mal-i-flere-farver)
 
@@ -544,7 +644,7 @@ Mere: [Din printers spillerum: pasprøven](chapter:printing#din-printers-spiller
 
 ### Mine byggeklodser sidder for stramt eller for løst. Hvordan finder jeg den rigtige pasning?
 
-Vælg en klods, og klik på {{ui:workspace.fitTestMake}} i dens indstillinger. Det lægger tolv små klodser på pladen, hver med sin pasning og tallet på forsiden. Print dem, og prøv dem på klodser, du har. Skriv tallet fra den, der holder bedst, under {{ui:brick.play}} på en klods, og klik på {{ui:brick.playForAll}}: alle klodser i designet får denne pasning, og nye klodser starter med den. Låste klodser og klodser i grupper beholder deres. Holder et andet tal bedre på undersiden, så slå {{ui:brick.playUnderOwn}} til, og skriv det under {{ui:brick.playTubes}} / {{ui:brick.playPins}}.
+Vælg en klods, og klik på {{ui:workspace.fitTestMake}} i dens indstillinger. Det lægger tolv små klodser på pladen, hver med sin pasning og tallet på forsiden. Print dem, og prøv dem på klodser, du har. Skriv tallet fra den, der holder bedst, under {{ui:brick.play}} på en klods, og klik på {{ui:brick.playForAll}}: alle klodser i designet får denne pasning, og nye klodser starter med den. Låste klodser og klodser i grupper beholder deres. Holder et andet tal bedre på undersiden, så slå {{ui:brick.playUnderOwn}} til, og skriv det under {{ui:brick.playTubes}} / {{ui:brick.playPins}}. Hvis klodser går løs, hvor kun deres kant sidder på knopper, så hæv {{ui:brick.wall}}.
 
 Mere: [Byggeklodser](chapter:shapes#byggeklodser)
 
@@ -560,17 +660,48 @@ layerling simulerer ikke bevægelse, led eller strømning, men du kan kontroller
 
 Mere: [Tjek spillerum](chapter:measuring-and-notes#tjek-spillerum), [Rotation og indstilling af rotationspunkt](chapter:select-and-arrange#rotation-og-indstilling-af-rotationspunkt)
 
+### Hvordan kontrollerer jeg før print, om et låg passer på sin kasse?
+
+Vælg låget eller dets kasse og klik på {{ui:editor.tool.clearance}}. Et låg lavet med {{ui:editor.tool.lid}} får sin egen række, også selv om det ligger ved siden af kassen: Kontrollen sætter det i tankerne lukket på kassen og viser det smalleste mellemrum ved siden. Går låget ikke på, vises det, der er i vejen, med rødt. Er mellemrummet for snævert, så lav låget igen med en større værdi ved {{ui:lid.gap}}. Låg, der drejes eller skydes ind, samt låg med hængsel, låse eller strop og delte låg står som {{ui:clearance.kind.unchecked}} i listen; print et lille prøvepar til dem.
+
+Mere: [Tjek spillerum](chapter:measuring-and-notes#tjek-spillerum)
+
+
+### Hvordan ændrer jeg et låg, efter at jeg allerede har ændret kassen?
+
+Vælg kassen eller den gruppe, den ligger i, og åbn {{ui:editor.tool.lid}} igen: Panelet starter med lågets indstillinger. Ændr det, du vil, for eksempel {{ui:lid.slideSide}}, og tryk på {{ui:lid.apply}}: Låget ændres på sin plads, huller og andre dele bliver bevaret, og der laves ikke et ekstra låg. Kun hvis du opløser kassens egen gruppe, laves låget som et nyt.
+
+Mere: [Et låg til et åbent legeme](chapter:edges-and-hollowing#et-lag-til-et-abent-legeme)
+
+### Låghængsler og låse: hvilken skal jeg vælge?
+
+Blandt hængsler under {{ui:lid.hingeStyle}} åbner {{ui:lid.hingeStyle.outside}} bredest og understøtter stiftløse {{ui:lid.hingeSnap}}-klips og delte låg, {{ui:lid.hingeStyle.flush}} skjuler leddene i væggen (åbner ca. 140°), og {{ui:lid.hingeStyle.pivot}} lader et forsænket låg dreje på sidestifter (ca. 95°). På en lille æske klarer {{ui:lid.hingeDots}} sig uden en stift, der kunne knække: to knopper klikker ind i låget. Blandt låse under {{ui:lid.latchStyle}} trækker {{ui:lid.latchStyle.draw}} hårdest til (bedst med {{ui:lid.gasket}}), {{ui:lid.latchStyle.snap}} printes direkte på låget uden løse dele, og klipslåse kan også printes på plads med {{ui:lid.latchInPlace}}. Printer du i PLA og åbner kassen ofte, så vælg {{ui:lid.latchStyle.turn}}, {{ui:lid.latchStyle.bolt}}, {{ui:lid.latchStyle.slider}} eller {{ui:lid.latchStyle.hook}}, hvor ingen plast bøjer.
+
+Mere: [Et låg til et åbent legeme](chapter:edges-and-hollowing#et-lag-til-et-abent-legeme)
+
 ### Hvorfor siger layerling, at en del ikke passer i printeren?
 
 Delen stikker ud over kanten af pladen eller er højere, end den valgte printer kan bygge. Det er kun et tip, og det kan lukkes. Vælg din printer i indstillingerne, eller del en for stor del med {{ui:editor.tool.split}}.
 
 Mere: [Når noget ikke passer](chapter:printing#nar-noget-ikke-passer)
 
+### Hvordan tilpasser og opdeler jeg en Gridfinity-bundplade til min skuffe og printer?
+
+Vælg din printer under {{ui:workspace.title}}, slå {{ui:prop.gridfinityLargePlate}} til (op til 16 × 16 enheder), og indtast skuffens indvendige mål i {{ui:prop.gridfinityDrawerWidth}} og {{ui:prop.gridfinityDrawerDepth}}: layerling fylder skuffen med hele 42 mm-enheder og fast kant minus 0,5 mm spillerum. Klik derefter på {{ui:inspector.gridfinitySplit}} for at skære pladen langs cellelinjerne i færrest mulige stykker til dit printbed, samlet med {{ui:prop.gridfinitySwallowtail}}-kiler, {{ui:prop.gridfinityClipNotches}}-klips eller {{ui:prop.gridfinityPuzzle}}-samlinger uden løse dele. Markér {{ui:inspector.gridfinitySplitOwnPlates}} for at lægge hvert stykke på sin egen byggeplade, samt {{ui:inspector.gridfinitySplitStaggered}} eller {{ui:inspector.gridfinitySplitStrips}} hvor det tilbydes.
+
+Mere: [Gridfinity](chapter:threads-and-mechanics#gridfinity)
+
 ### Hvorfor hænger huller i siden af et print foroven?
 
 Et vandret hul skal bygge bro foroven, og dér hænger filamentet ned. Et hul med en spids øverst undgår det, fordi hvert lag hviler på laget nedenunder. Til et enkelt hul tilføjer du formen {{ui:shape.teardrop}}, gør den til et hul og grupperer den med delen. Til mange huller åbner du {{ui:holePattern.title}} og vælger {{ui:holePattern.form.teardrop}} under {{ui:holePattern.form}}.
 
 Læs mere: [Dråbehul](chapter:threads-and-mechanics#drabehul)
+
+### Hvorfor advarer støbeformsværktøjet om underskæringer, og hvad kan jeg gøre?
+
+En underskæring er et sted, hvor modellen er bredere over skillelinjen end under den, så en stiv støbning ikke kan komme ud af en stiv form. {{ui:editor.tool.mold}} farver underskæringer røde på modellen, og {{ui:mold.direction.auto}} vælger den åbningsretning med mindst underskæring (du kan også vippe frit med {{ui:mold.direction.free}}). Hvis en {{ui:mold.kind.twoPart}} stadig låser, så flyt {{ui:mold.parting}} til det bredeste sted, drej modellen, skift til {{ui:mold.pieces.four}} ved fordybninger hele vejen rundt, eller vælg en fleksibel silikoneform ({{ui:mold.kind.box}} eller {{ui:mold.kind.skin}}).
+
+Mere: [Støbeforme og stanseværktøj](chapter:edges-and-hollowing#st-beforme-og-stansev-rkt-j)
 
 ## Om layerling
 
@@ -605,6 +736,6 @@ Mere: [Fejlrapportering](chapter:files-and-saving#fejlrapportering) og [Hjælp o
 
 ### Hvor kan jeg hente layerling-logoet?
 
-Billedmærket, ordmærket til lyse og mørke baggrunde og app-ikonet findes som SVG, gennemsigtig PNG og samlet i et ZIP-arkiv på [logosiden](/logos.html?lang=da). Du må gerne bruge dem i videoer, vejledninger, artikler eller forumindlæg om layerling.
+Billedmærket, ordmærket til lyse og mørke baggrunde og app-ikonet findes som SVG, gennemsigtig PNG og samlet i et ZIP-arkiv på [logosiden](/logos.html?lang=da). Du må gerne bruge dem i videoer, vejledninger, artikler eller forumindlæg om layerling. På samme side ligger også profilbannere, for eksempel til MakerWorld, og badges med »Made in layerling.com« til hjørnet af dine modelfotos.
 
 Mere: [Hjælp og feedback](chapter:offline-and-install#hj-lp-og-feedback)

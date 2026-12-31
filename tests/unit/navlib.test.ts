@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { describe, expect, it, vi } from "vitest";
 import { navlibCommandTree, NavlibSession, navlibSocketUrl, parseNavlibInfo, type NavlibModel } from "@/lib/navlib";
-import { createNavlibCameraModel, depthInside, navlibMotionFactors, type NavlibCameraHost, type NavlibMotion } from "@/lib/navlibCamera";
+import { createNavlibCameraModel, depthInside, NAVLIB_PAN_ZOOM_SCALE, navlibMotionFactors, type NavlibCameraHost, type NavlibMotion } from "@/lib/navlibCamera";
 import { createNavlibSketchModel } from "@/lib/navlibSketch";
 import { isNavlibViewCommand, navlibCommandFace, navlibViewCommands } from "@/lib/navlibCommands";
 import { parseSpaceMouseDriverSettings } from "@/lib/spaceMouseConnection";
@@ -371,7 +371,7 @@ describe("the 3D view's model", () => {
     // A last frame right after the motion is still part of it.
     model.write("view.affine", [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 6, 0, 300, 1]);
     expect(faces).toEqual(["top"]);
-    expect(camera.position.x).toBeCloseTo(6);
+    expect(camera.position.x).toBeCloseTo(6 * NAVLIB_PAN_ZOOM_SCALE);
     // Away from a motion, the button of the side it is square to already is that button pressed again.
     const now = performance.now();
     vi.spyOn(performance, "now").mockReturnValue(now + 1000);

@@ -4,12 +4,13 @@ import {
   parseSvgForImport,
   SVG_TOUCH_CLOSING,
   SVG_TOUCH_CLOSING_LARGER,
+  svgHasVisibleText,
   svgProfilePaths,
   svgSketchPaths,
 } from "@/lib/svgImport";
 import { physicalSvgFactor, scaleSvgText } from "@/lib/svgScale";
 import { cadSketchRegions, finelySampledPath } from "@/lib/sketchCadProfile";
-import { freeManifold } from "@/lib/manifoldHandle";
+import { freeManifold, noteManifoldFault } from "@/lib/manifoldHandle";
 import type { ManifoldToplevel } from "manifold-3d";
 import type { SketchPoint, SketchProfile, SketchSegment, WorkplaneShape } from "@/types/layerling";
 
@@ -34,12 +35,13 @@ export function ellipsePieces(curve: THREE.EllipseCurve): SvgPiece[] {
   // Angles that are no number, or so large that taking a turn off changes nothing, never left the loops below (Antigravity
   // round 32). Beyond a few turns the remainder is taken at once, exactly; up to there the loops run as EllipseCurve's.
   if (!Number.isFinite(delta)) return [];
-  if (Math.abs(delta) > 4 * twoPi) delta %= twoPi;
+  const fullTurn = Math.abs(delta) >= twoPi - 1e-12;
   const samePoints = Math.abs(delta) < Number.EPSILON;
+  if (Math.abs(delta) > 4 * twoPi) delta %= twoPi;
   while (delta < 0) delta += twoPi;
   while (delta > twoPi) delta -= twoPi;
-  if (delta < Number.EPSILON) delta = samePoints ? 0 : twoPi;
-  if (curve.aClockwise && !samePoints) delta = delta === twoPi ? -twoPi : delta - twoPi;
+  if (delta < (fullTurn ? 1e-12 : Number.EPSILON)) delta = samePoints ? 0 : twoPi;
+  if (curve.aClockwise && !samePoints) delta = (delta === twoPi || (fullTurn && twoPi - delta < 1e-12)) ? -twoPi : delta - twoPi;
   if (Math.abs(delta) < 1e-12) return [];
   const cos = Math.cos(curve.aRotation);
   const sin = Math.sin(curve.aRotation);
@@ -93,12 +95,17 @@ const distance = (a: SvgPoint, b: SvgPoint) => Math.hypot(a.x - b.x, a.y - b.y);
 
 /** A piece cut in two at its middle. */
 export function splitPiece(piece: SvgPiece): [SvgPiece, SvgPiece] {
-  const mid = (a: SvgPoint, b: SvgPoint) => ({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 });
+  return splitPieceAt(piece, 0.5);
+}
+
+/** A piece cut in two at `share` of its parameter; both together are the piece itself. */
+function splitPieceAt(piece: SvgPiece, share: number): [SvgPiece, SvgPiece] {
+  const mid = (a: SvgPoint, b: SvgPoint) => ({ x: a.x + (b.x - a.x) * share, y: a.y + (b.y - a.y) * share });
   if (!piece.c1 || !piece.c2) {
     const centre = mid(piece.start, piece.end);
     return [{ start: piece.start, end: centre }, { start: centre, end: piece.end }];
   }
-  // de Casteljau at one half.
+  // de Casteljau.
   const a = mid(piece.start, piece.c1);
   const b = mid(piece.c1, piece.c2);
   const c = mid(piece.c2, piece.end);
@@ -183,14 +190,18 @@ function smoothedRing(ring: SvgPiece[]): SvgPiece[] {
  * The SVG's visible outlines as a sketch, read as the top view shows the plate: x across, the
  * drawing's y down the page running to the front (+z), centred on the middle of its outline - so a
  * letter reads right from above. Null when the drawing cannot become a sketch, so the import keeps
- * the mesh.
+ * the mesh. `asDrawn`: its near-smooth joins stay kinks (see sketchProfileFromSvgPaths).
  */
-export function sketchProfileFromSvg(source: string): SketchProfile | null {
-  return sketchProfileFromSvgPaths(svgProfilePaths(parseSvgForImport(source).paths));
+export function sketchProfileFromSvg(source: string, asDrawn = false): SketchProfile | null {
+  return sketchProfileFromSvgPaths(svgProfilePaths(parseSvgForImport(source).paths), asDrawn);
 }
 
-/** The sketch of some of a drawing's profile paths, as {@link sketchProfileFromSvg} reads them: one colour of it, say (#818). */
-export function sketchProfileFromSvgPaths(profilePaths: readonly THREE.ShapePath[]): SketchProfile | null {
+/**
+ * The sketch of some of a drawing's profile paths, as {@link sketchProfileFromSvg} reads them: one colour of it, say (#818).
+ * `asDrawn` leaves the near-smooth joins alone. Turning the long handle of a wide curve, a hull running from its straight
+ * side into the bow, moves the outline by millimetres; the body is then refused, and as drawn it is right (Discussion #3164).
+ */
+export function sketchProfileFromSvgPaths(profilePaths: readonly THREE.ShapePath[], asDrawn = false): SketchProfile | null {
   let extent = 1;
   profilePaths.forEach((path) => path.subPaths.forEach((subPath) => subPath.curves.forEach((curve) => {
     const point = (curve as THREE.Curve<THREE.Vector2>).getPoint(0);
@@ -206,7 +217,7 @@ export function sketchProfileFromSvgPaths(profilePaths: readonly THREE.ShapePath
       if (ring.length < 3) continue;
       total += ring.length;
       if (total > MAX_SVG_SKETCH_SEGMENTS) return null;
-      rings.push(smoothedRing(ring));
+      rings.push(asDrawn ? ring : smoothedRing(ring));
     }
   }
   if (!rings.length) return null;
@@ -269,7 +280,7 @@ export function sketchFromPieceRings(
 /** Pieces shorter than this (in mm) are dropped when importing an SVG into the sketch editor (Discussion #2650). */
 const MIN_SKETCH_SVG_PIECE_MM = 0.01;
 
-export type SvgSketchImportErrorCode = "invalid" | "empty" | "too-complex";
+export type SvgSketchImportErrorCode = "invalid" | "empty" | "text-only" | "too-complex";
 
 export class SvgSketchImportError extends Error {
   readonly code: SvgSketchImportErrorCode;
@@ -290,18 +301,34 @@ function pieceSpan(piece: SvgPiece): number {
   return Math.max(chord, poly);
 }
 
-/** Smooths near-smooth joins along a closed ring or an open chain (never wrapping an open chain's ends). */
-function smoothedChain(chain: SvgPiece[], closed: boolean): SvgPiece[] {
-  if (closed) return smoothedRing(chain);
+/** How far turning one handle at a near-smooth join may move the outline in the sketch editor, in mm. */
+const SMOOTH_JOIN_SHIFT_MM = 0.05;
+
+/**
+ * Smooths near-smooth joins along a closed ring or an open chain (never wrapping an open chain's ends), and stays with
+ * the drawing: turning a whole long handle moves the outline by millimetres, so such a curve is cut a little way from
+ * the join, exactly on itself, and only the short handle there turns. With no segments left for the cut (`extraBudget`)
+ * the handle stays as drawn.
+ */
+function smoothedChain(chain: SvgPiece[], closed: boolean, extraBudget = Number.POSITIVE_INFINITY): SvgPiece[] {
   if (chain.length < 2) return chain;
   const limit = Math.cos((SMOOTH_JOIN_DEGREES * Math.PI) / 180);
   const unit = (from: SvgPoint, to: SvgPoint) => {
     const length = distance(from, to);
     return length > 0 ? { x: (to.x - from.x) / length, y: (to.y - from.y) / length, length } : null;
   };
-  for (let index = 0; index < chain.length - 1; index += 1) {
+  // Where each piece's handles turn to at its ends, all read from the drawing before anything is cut.
+  const turns = chain.map((): { start?: { x: number; y: number; length: number }; end?: { x: number; y: number; length: number } } => ({}));
+  // A handle of length l turned by the chord c between both directions moves its end by l * c, and the curve by 4/9 of that at most.
+  // One only a little too long turns whole: cutting it would leave a sliver of a piece.
+  const kept = (length: number, from: SvgPoint, to: SvgPoint) => {
+    const allowed = (SMOOTH_JOIN_SHIFT_MM * 9) / 4 / Math.max(1e-12, distance(from, to));
+    return allowed > length * 0.9 ? length : allowed;
+  };
+  for (let index = 0; index < (closed ? chain.length : chain.length - 1); index += 1) {
+    const following = (index + 1) % chain.length;
     const piece = chain[index];
-    const next = chain[index + 1];
+    const next = chain[following];
     const join = piece.end;
     const arriving = piece.c2 ? unit(piece.c2, join) : unit(piece.start, join);
     const leaving = next.c1 ? unit(join, next.c1) : unit(join, next.end);
@@ -310,10 +337,51 @@ function smoothedChain(chain: SvgPiece[], closed: boolean): SvgPiece[] {
     if (cos < limit || cos > 1 - 1e-15) continue;
     const along = !piece.c2 ? arriving : !next.c1 ? leaving : unit({ x: 0, y: 0 }, { x: arriving.x + leaving.x, y: arriving.y + leaving.y });
     if (!along) continue;
-    if (piece.c2) piece.c2 = { x: join.x - along.x * arriving.length, y: join.y - along.y * arriving.length };
-    if (next.c1) next.c1 = { x: join.x + along.x * leaving.length, y: join.y + along.y * leaving.length };
+    if (piece.c2) turns[index].end = { x: along.x, y: along.y, length: kept(arriving.length, arriving, along) };
+    if (next.c1) turns[following].start = { x: along.x, y: along.y, length: kept(leaving.length, leaving, along) };
   }
-  return chain;
+  let remainingBudget = extraBudget;
+  return chain.flatMap((piece, index) => {
+    const { start, end } = turns[index];
+    const pieces = [piece];
+    if (start) {
+      const startHandle = distance(piece.start, pieces[0].c1!);
+      const share = startHandle > 0 ? start.length / startHandle : 1;
+      let canTurn = share > 0.9;
+      if (!canTurn && remainingBudget > 0) {
+        const split = splitPieceAt(pieces[0], share);
+        if (pieceSpan(split[0]) >= MIN_SKETCH_SVG_PIECE_MM && pieceSpan(split[1]) >= MIN_SKETCH_SVG_PIECE_MM) {
+          pieces.splice(0, 1, ...split);
+          remainingBudget -= 1;
+          canTurn = true;
+        }
+      }
+      if (canTurn) {
+        const length = distance(piece.start, pieces[0].c1!);
+        pieces[0].c1 = { x: piece.start.x + start.x * length, y: piece.start.y + start.y * length };
+      }
+    }
+    if (end) {
+      const last = pieces.length - 1;
+      const tailHandle = distance(pieces[last].c2!, piece.end);
+      const share = tailHandle > 0 ? end.length / tailHandle : 1;
+      let canTurn = share > 0.9;
+      if (!canTurn && remainingBudget > 0) {
+        const split = splitPieceAt(pieces[last], 1 - share);
+        if (pieceSpan(split[0]) >= MIN_SKETCH_SVG_PIECE_MM && pieceSpan(split[1]) >= MIN_SKETCH_SVG_PIECE_MM) {
+          pieces.splice(last, 1, ...split);
+          remainingBudget -= 1;
+          canTurn = true;
+        }
+      }
+      if (canTurn) {
+        const cut = pieces[pieces.length - 1];
+        const length = distance(cut.c2!, piece.end);
+        cut.c2 = { x: piece.end.x - end.x * length, y: piece.end.y - end.y * length };
+      }
+    }
+    return pieces;
+  });
 }
 
 /** One closed ring or open chain from a sub-path, dropping sub-0.01 mm pieces and merging near-coincident ends. */
@@ -367,7 +435,7 @@ function subPathChain(path: THREE.Path, closed: boolean, tolerance: number): Svg
       pieces.splice(longest, 1, ...splitPiece(pieces[longest]));
     }
   }
-  return smoothedChain(pieces, closed);
+  return pieces;
 }
 
 /**
@@ -401,6 +469,9 @@ export function sketchImportFromSvg(
 
   const subPaths = svgSketchPaths(parsed.paths, { closeFilled: !options.construction });
   if (!subPaths.length) {
+    if (svgHasVisibleText(parsed.xml)) {
+      throw new SvgSketchImportError("text-only", "SVG contains only text. Convert the text to paths before importing");
+    }
     throw new SvgSketchImportError("empty", "SVG has no drawable paths");
   }
 
@@ -411,7 +482,7 @@ export function sketchImportFromSvg(
   }));
   const tolerance = extent * 1e-9;
 
-  const chains: Array<{ pieces: SvgPiece[]; closed: boolean }> = [];
+  const rawChains: Array<{ chain: SvgPiece[]; closed: boolean }> = [];
   let totalSegments = 0;
   for (const { subPath, closed } of subPaths) {
     const chain = subPathChain(subPath, closed, tolerance);
@@ -424,8 +495,14 @@ export function sketchImportFromSvg(
         MAX_SVG_SKETCH_SEGMENTS,
       );
     }
-    chains.push({ pieces: chain, closed });
+    rawChains.push({ chain, closed });
   }
+  let extraBudget = MAX_SVG_SKETCH_SEGMENTS - totalSegments;
+  const chains = rawChains.map(({ chain, closed }) => {
+    const pieces = smoothedChain(chain, closed, extraBudget);
+    extraBudget -= pieces.length - chain.length;
+    return { pieces, closed };
+  });
   if (!chains.length) {
     throw new SvgSketchImportError("empty", "SVG has no drawable paths");
   }
@@ -567,7 +644,8 @@ export function svgSketchTrimmedInMesh(runtime: ManifoldToplevel, profile: Sketc
       return { x: middle(wholeBox, 0) - middle(box, 0), z: middle(wholeBox, 1) - middle(box, 1) };
     }
     return null;
-  } catch {
+  } catch (error) {
+    noteManifoldFault(error);
     return null;
   } finally {
     made.forEach(freeManifold);

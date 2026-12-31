@@ -64,7 +64,7 @@ More: [The settings window](chapter:view-and-workplane#the-settings-window)
 
 ### How do I reuse parts in other designs?
 
-For a part you want to put into many designs, keep it in the {{ui:myShapes.title}}: select it, open the shape library and click {{ui:myShapes.saveSelection}}. In any design one click or a drag puts it in. If the selected parts should rather become a design of their own, to start something new from them, use {{ui:newFromSelection.command}}; the design you are in stays as it is.
+For a part you want to put into many designs, keep it in the {{ui:myShapes.title}}: select it, open the shape library and click {{ui:myShapes.saveSelection}}. In any design one click or a drag puts it in. If the selected parts should rather become a design of their own, to start something new from them, use {{ui:newFromSelection.command}} (or [[Shift]]/[[Ctrl]]+click on the plus button); you can leave the current design unchanged, remove the copied parts from it, or open the new design right away.
 
 More: [Custom shapes](chapter:shapes#custom-shapes), [New design from selection](chapter:shapes#new-design-from-selection)
 
@@ -96,7 +96,7 @@ More: [Installing as an app](chapter:offline-and-install#installing-as-an-app) a
 
 ### Does layerling work without internet?
 
-Yes, after the first visit it starts without a network, best installed as an app — once the offline copy is stored in the background, the CAD kernel is kept on your computer too. Only the Japanese and Chinese character sets and the guide's pictures are fetched on demand.
+Yes, after the first visit it starts without a network, best installed as an app — once the offline copy is stored in the background, the CAD kernel is kept on your computer too. Only the Japanese and Chinese character sets and the guide's pictures are fetched on demand. Of the interface languages, the offline copy holds English and those you use here; choose another one once while you are connected, and it works offline too.
 
 More: [Installing as an app](chapter:offline-and-install#installing-as-an-app)
 
@@ -106,9 +106,15 @@ By itself. An open page notices a new version and shows a card with what is new;
 
 More: [Updates](chapter:offline-and-install#updates)
 
+### How do I run layerling on my own computer or server?
+
+There is a one-line quick start for Windows and Mac, a ready-made Docker image (`henmedia/layerling` on Docker Hub and `ghcr.io/henmedia/layerling` for amd64 and arm64), and a static export for any web server. Serve a static export at the root of an address (not in a subfolder and not opened directly from disk); with a writable `store` folder and PHP it also offers shared project storage. On Docker or Node, `LAYERLING_SHARED_PROJECTS_DIR` enables shared server storage, and a local copy also provides the MCP bridge for AI tools.
+
+More: [Running it yourself](chapter:offline-and-install#running-it-yourself)
+
 ### Which browsers and tablets work?
 
-Chrome, Edge, Firefox and Safari, on a computer, a tablet or a phone; the 3D view needs WebGL. A few things only Chrome and Edge can do: writing into your own files and folders, the backup folder and opening .lyl files with a double-click. On a tablet a finger does what the left mouse button does. Brave can write into your own files and the backup folder too once you open `brave://flags`, set **File System Access API** to Enabled and relaunch Brave; it is switched off there to begin with.
+Chrome, Edge, Firefox and Safari, on a computer, a tablet or a phone; the 3D view needs WebGL. A few things only Chrome and Edge can do: writing into your own files and folders, the backup folder and opening .lyl files with a double-click. On a tablet a finger does what the left mouse button does. Brave can write into your own files and the backup folder too once you open `brave://flags`, set **File System Access API** to Enabled and relaunch Brave; it is switched off there to begin with. On a tablet, a long press opens the right-click menu and {{ui:contextMenu.selectMultiple}}, two fingers zoom and pan, and {{ui:camera.touchRotate}} and the touch-handles button in the view bar keep accidental moves away; an Apple Pencil or S Pen works with finer precision than a finger. On an iPad or iPhone, install layerling via Share → “Add to Home Screen” so Safari's seven-day site-data rule does not delete your designs.
 
 More: [Fingers and a stylus](chapter:tablet-and-touch#fingers-and-a-stylus)
 
@@ -120,7 +126,7 @@ More: [The view bar](chapter:view-and-workplane#the-view-bar)
 
 ### My 3D mouse is not picked up or turns the wrong way. What can I do?
 
-In Chrome or Edge, open the settings and under {{ui:workspace.controls}} click {{ui:workspace.spaceMouseConnect}}, then choose the device; this is needed only once. The browser also finds some 3D mice as a game controller: layerling then takes such a mouse up as soon as you move the cap, without that click. A direction that feels the wrong way round you tick under the button; both ways keep their ticked directions apart. The extra buttons of the mouse are not used. In Firefox and Safari, or with 3Dconnexion's driver 3DxWare, tick {{ui:workspace.spaceMouse3dx}} instead: 3DxWare then moves the view in every browser, and the mouse's buttons can run layerling's commands, set in 3DxWare's own settings.
+In Chrome or Edge, open the settings and under {{ui:workspace.controls}} click {{ui:workspace.spaceMouseConnect}}, then choose the device; this is needed only once. The browser also finds some 3D mice as a game controller: layerling then takes such a mouse up as soon as you move the cap, without that click. A direction that feels the wrong way round you tick under the button; both ways keep their ticked directions apart. The extra buttons of the mouse are not used. In Firefox and Safari, or with 3Dconnexion's driver 3DxWare, tick {{ui:workspace.spaceMouse3dx}} instead: 3DxWare then moves the view in every browser, and the mouse's buttons can run layerling's commands, set in 3DxWare's own settings. The view always stays level, so tilting the cap to the left or right does not move it.
 
 More: [Moving around](chapter:view-and-workplane#moving-around)
 
@@ -153,6 +159,12 @@ More: [Appearance: axis arrows and edge lines](chapter:view-and-workplane#appear
 [[Q]] hides the measurements and [[Shift+Q]] the handles around the selection; the same key brings them back. The arrow keys and dragging still work meanwhile, and holding [[V]] shows everything for a moment. To put away more, such as the grid or the guide lines, use {{ui:detail.title}} in the view bar.
 
 More: [Detail level](chapter:view-and-workplane#detail-level)
+
+### How do I move a shape straight up or down with the arrow keys?
+
+Select the shape and press [[Ctrl]]+[[↑]] or [[Ctrl]]+[[↓]] ([[Cmd]] on a Mac) to raise or lower it, regardless of the view. On the build plate that is straight up and down; on a workplane you have placed, it goes at right angles to that workplane. The arrow keys without [[Ctrl]] move the shape on the workplane and follow the view: [[↑]] always moves away from you. Seen from above (view cube at the top left, “Top”), they match the screen directions exactly.
+
+More: [Moving with the keyboard](chapter:shapes#moving-with-the-keyboard)
 
 ### Can I move tool panels or menus onto a second monitor?
 
@@ -212,6 +224,12 @@ An STL is a mesh of triangles, and a very large one makes the editor slower, tak
 
 More: [Large meshes](chapter:files-and-saving#large-meshes)
 
+### Why do surface textures take long or slow down my design?
+
+{{ui:inspector.surfaceTexture}} subdivides the body into a fine triangle mesh (up to 600,000 triangles), and every undo step keeps a copy of that mesh in memory. Put the texture only on the faces that show with {{ui:inspector.surfaceFacesPick}} (untouched faces keep few triangles), use a coarser {{ui:inspector.surfaceSpacing}} or {{ui:inspector.surfaceDetail}}, and apply the texture last after cutting and rounding. To keep the 3D view responsive, switch on {{ui:workspace.fastMode}} in the settings.
+
+More: [A surface texture](chapter:shapes#a-surface-texture)
+
 ### Why are steps missing from my history?
 
 Two things shorten it. The setting {{ui:workspace.savedHistory}} keeps 100 steps per design unless you change it, and older ones are dropped. And when a design is too big to be saved with its whole history, layerling saves it with half the steps, then half again, and tells you. The design itself is always saved whole.
@@ -226,7 +244,7 @@ More: [Your designs, your backup](chapter:files-and-saving#your-designs-your-bac
 
 ### The design is not saved, although the storage is nearly empty. What now?
 
-Then the browser's storage for layerling.com is probably damaged: it refuses every write although there is room, and neither deleting designs nor an update helps. Keep your designs first: this one with the export as .lyl, the others with {{ui:dashboard.backupAll}} on the start page. Then delete the site data of layerling.com in the browser's settings (in Chrome under `chrome://settings/content/all`; that also covers the installed app), open layerling again and bring everything back with {{ui:dashboard.restoreBackup}}. If the message comes back, check how much free space is left on the disk. The red note can be folded to a small strip with the arrow at its top right, and moved by its title bar.
+Often the browser is set to delete site data when it closes: it then gives layerling.com only about 300 MB even though it reports much more free room, refuses to store once that is full, and may also delete your designs when all windows close. Keep your designs first: this one with the export as .lyl, the others with {{ui:dashboard.backupAll}} on the start page. Then allow sites to save data on your device (in Chrome under `chrome://settings/content/siteData`; that also covers the installed app). Only if that was not the cause, delete the site data of layerling.com in the browser's settings (in Chrome under `chrome://settings/content/all`), open layerling again and bring everything back with {{ui:dashboard.restoreBackup}}. If the message comes back, check how much free space is left on the disk. The red note can be folded to a small strip with the arrow at its top right, and moved by its title bar.
 
 More: [Your designs, your backup](chapter:files-and-saving#your-designs-your-backup)
 
@@ -279,6 +297,12 @@ The browser could not start WebGL, which draws the 3D view. The cause lies in th
 More: [When layerling feels slow](chapter:view-and-workplane#when-layerling-feels-slow)
 
 ## Imported models
+
+### Coming from another CAD program: which file types can I import, and what comes along?
+
+Import STEP whenever your CAD program exports it: STEP brings exact CAD geometry (so fillets, chamfers and curved faces work cleanly), part names, colours and assemblies as nested bundles. STL, OBJ and 3MF come in as triangle meshes (3MF and OBJ with its `.mtl` or ZIP keep colours, and slicer-painted 3MF faces keep their paint); run {{ui:editor.tool.makeExact}} on technical meshes to rebuild exact faces. For 2D outlines, DXF imports closed shapes 4 mm high with separate holes and true arcs, SVG comes in as an editable 4 mm sketch body, and PNG/JPG pictures are traced into sketches.
+
+More: [Importing](chapter:files-and-saving#importing)
 
 ### "Simplify mesh" or "Make exact": which one?
 
@@ -366,11 +390,35 @@ A group that is resized stretches everything in it, as if it were drawn on rubbe
 
 More: [Resizing a group: keeping holes and small parts](chapter:solids-and-holes#resizing-a-group-keeping-holes-and-small-parts)
 
+### Why does my dovetail get larger when I make it a hole?
+
+So the other half slides in: as a hole, a {{ui:shape.dovetail}} grows by its {{ui:prop.dovetailClearance}} on each side, 0.2 mm at first. The width and length shown stay those of the solid. The {{ui:shape.profileBar}} does the same. If you only want a trapezoid, set {{ui:prop.dovetailClearance}} to 0, and the hole is exactly as large as the solid. In a group, open it with {{ui:group.edit}} and select the part to change it.
+
+More: [Dovetail](chapter:threads-and-mechanics#dovetail)
+
+### Why does my thread stay the same size when I make a group larger?
+
+A thread in a plate or without a round wall around it keeps its size so the screw still fits. A thread on the wall of a round body, such as a jar or a lid, grows with it in diameter when you resize the group equally in both directions across its axis. Its pitch stays the same. Resize both halves (jar and lid) alike so they still fit together. To set the diameter yourself, open the group or ungroup it, select the thread and type the diameter.
+
+More: [Resizing a group: keeping holes and small parts](chapter:solids-and-holes#resizing-a-group-keeping-holes-and-small-parts)
+
+### Why does my threaded hole measure smaller than the size I typed?
+
+The width shown on a threaded hole in the view includes the chamfer at its mouth, which is wider than the thread itself. If you type 97.5 mm there, a thread with a pitch of 2 mm comes out at about 95.3 mm, and the pitch changes a little too. Type the size into {{ui:prop.diameter}} in the properties panel instead, for the hole and for the matching bolt, and give both the same {{ui:prop.pitch}}. The {{ui:prop.clearance}} is then added to the hole and makes it wider, never smaller. Measured across the tips of the thread, every threaded hole is narrower than its diameter.
+
+More: [Threads for 3D printing](chapter:threads-and-mechanics#threads-for-3d-printing)
+
 ### Why does my cylinder stay round when I pull one side?
 
 A cylinder has one diameter, so every handle changes both sides together, whether {{ui:inspector.keepProportions}} is on or off. For an oval, select the cylinder and click {{ui:inspector.makeEllipse}} in its properties: it becomes an {{ui:shape.ellipse}}, the same body, whose length and width you then set one by one. A cylinder with a chamfer, a fillet or a wall, a wrapped, sliced or grouped one, or one already turned into a mesh cannot be changed this way; take the {{ui:shape.ellipse}} from the start for those.
 
 More: [The shape's settings](chapter:shapes#the-shape-s-settings)
+
+### The size of my part changes when I turn the mouse wheel. How do I stop that?
+
+Once you have clicked into a number field, the mouse wheel changes its number while the pointer is over the field, with [[Ctrl]] in small steps. Click on empty space after typing, and the field no longer reacts. To protect the size for good, select the part and click the shield at the top of its settings ({{ui:contextMenu.lockShape}}) or press [[Ctrl]]+[[Shift]]+[[L]]: the part can still be moved, turned and grouped, but it keeps its size. The same click or key unlocks it.
+
+More: [Selecting](chapter:select-and-arrange#selecting)
 
 ### Why does grouping fail, or why does the result have gaps?
 
@@ -416,6 +464,12 @@ Open the history view, move the slider to the state that still had the part, cli
 
 More: [Looking back: the history view](chapter:select-and-arrange#looking-back-the-history-view)
 
+### How do I fill a hole I no longer need?
+
+If the hole is still a part of a group, take the group apart with {{ui:editor.tool.ungroup}}, delete the body that makes the hole and group the rest again. If it belongs to the body itself, select the body, click {{ui:editor.tool.deleteFace}}, hold [[Shift]] and click inside the hole so that its whole wall is picked, then press [[Delete]]: the faces around it close the gap. In an angular hole, click each wall, and in a hole with a floor, the floor too. An imported STL, OBJ or 3MF needs {{ui:editor.tool.makeExact}} first. If layerling says that the gap does not close, put a solid of your own into the hole and group the two.
+
+More: [Deleting faces](chapter:edges-and-hollowing#deleting-faces)
+
 ### How do I put a hole in the middle of a triangle?
 
 {{ui:editor.tool.align}} already centres a three-sided {{ui:shape.polygon}} on its natural geometric centre - the point at equal distance from all three corners, where a shaft or a screw belongs. Centre the hole with {{ui:editor.tool.align}} left to right and front to back, and it sits right in the middle with no extra shift needed. All three sides of a {{ui:shape.polygon}} are equal when {{ui:prop.length}} is {{ui:prop.width}} times 0.866: with a width of 30 mm that is a length of 25.98 mm.
@@ -430,7 +484,7 @@ More: [Construction lines](chapter:sketches#construction-lines)
 
 ### How tall is a body from a sketch, and how do I change that?
 
-There is no separate step for pulling the outline up. {{ui:sketch.extrude}} only says what the outline becomes, and {{ui:sketch.finishSketch}} then builds the body 10 mm tall. Select it and change {{ui:prop.height}} in its properties, as with any other shape.
+Set {{ui:sketch.extrudeHeight}} directly in the bar at the top of the sketch (10 mm by default) before clicking {{ui:sketch.finishSketch}}. Afterwards you can also select the body and change {{ui:prop.height}} in its properties, as with any other shape.
 
 More: [Making a body from it](chapter:sketches#making-a-body-from-it)
 
@@ -458,6 +512,22 @@ A circle pattern turns the copies around a centre, and the distance from the par
 
 More: [Patterns: row and circle](chapter:select-and-arrange#patterns-row-and-circle)
 
+### How do I split a part into more than two pieces?
+
+Select the part, open {{ui:split.title}}, stay on {{ui:split.modeSplit}} and set {{ui:split.pieces}} to a number from 2 to 10. All cuts are made at once and evenly spaced, and each one gets the connectors you set. If the part is too big for your printer, choose {{ui:split.modeFit}} instead: it cuts in X, Y and Z at once, into as few pieces as fit the plate.
+
+With more than two pieces you cannot place each cut by hand. For cuts at your own positions, leave {{ui:split.pieces}} at 2 and split, then select the piece you want to cut again and split it at the next place.
+
+More: [Splitting](chapter:solids-and-holes#splitting)
+
+### How do I split only part of a model, such as the walls of a house without the roof?
+
+{{ui:split.title}} only cuts what is selected, and its plane always goes right through it. If the roof is an object of its own, select just the walls and split them; the roof stays whole. If both are in a group, click {{ui:editor.tool.ungroup}} first.
+
+If the house is a single body, take the roof off first: set {{ui:split.orientation}} to **Z**, move the plane to just below the roof and split. Then select only the lower part and split it where you like. For a second cut across the first, select both halves.
+
+More: [Splitting](chapter:solids-and-holes#splitting)
+
 ### How do I choose which half of a split gets the pegs?
 
 With {{ui:split.connectors.plugs}}, {{ui:split.connectors.lip}}, {{ui:split.connectors.dovetail}} and {{ui:split.connectors.snaps}}, the pegs, lip, tongue or fins always stand on the half behind the cut plane's arrow (the minus half) and the holes, recess, groove or slot go into the half the arrow points to (the plus half). Click {{ui:split.swapSides}} in the {{ui:split.title}} window to turn the plane round by 180° in place — the two halves swap roles without moving the cut. A dovetail swaps them by itself for a cut where the minus half has room for more of its grooves than the plus half, as on a part made thicker on one side of the cut, so every cut keeps its tongues.
@@ -469,6 +539,12 @@ More: [Splitting](chapter:solids-and-holes#splitting)
 Take the {{ui:shape.loft}} from the shape library (in {{ui:library.section.vessels}}). Set both outlines to {{ui:loft.round}}, give the bottom and the top their own width and length (your two diameters), set the height and a {{ui:prop.loftWall}}, 3 mm say: the body becomes a tube open at both ends. {{ui:prop.loftTopWall}} gives the top a wall of its own, the offset and the tilt of the top lean it sideways, as for a pour snout, and {{ui:prop.loftSegments}} sets how round it is.
 
 More: [Loft](chapter:threads-and-mechanics#loft)
+
+### How do I get a Voronoi pattern onto an egg that opens?
+
+Place an {{ui:shape.egg}}, choose hinged, screwed, slipped, clicked or broken halves under {{ui:prop.eggParts}}, and switch on {{ui:shell.openWall}} directly in the egg's settings — {{ui:editor.tool.hollow}} is not needed because the halves are already hollow. The seam ring, joint, hinge knuckles, pull tab, flat base and string hole stay solid so the egg still closes cleanly. {{ui:shell.openWallSupportFree}} is on by default so the cells print without supports.
+
+More: [Egg](chapter:shapes#egg)
 
 ### How do I change a text after I wrapped it around a cylinder?
 
@@ -500,6 +576,30 @@ Put the text so that it reaches into the part as deep as you want it inlaid, its
 
 More: [Cutting one body out of another](chapter:solids-and-holes#cutting-one-body-out-of-another)
 
+### Is there a list of all shapes and their settings?
+
+Yes. The [shape catalogue (PDF)](https://layerling.com/downloads/layerling-shapes.pdf) lists every shape of the library with every setting, what it starts at, how far it goes and what it does. It is made again with each release.
+
+More: [All shapes at a glance](chapter:shapes#all-shapes-at-a-glance)
+
+### How do I recess a logo into a part to a set depth?
+
+Place the logo, a sketch or an imported SVG for example, in front of the face it should go into, above a lid say; the two need not touch. Select the logo first, then the part, and click {{ui:editor.tool.punch}}. Choose {{ui:punch.depthLimit}}, set {{ui:punch.depth}}, for example 1 mm, and click {{ui:punch.apply}}: the part gets a pocket with a flat floor in the shape of the logo. The logo stays where it is; delete or hide it if you no longer need it. If a piece in a second colour should lie in the pocket, set a {{ui:punch.clearance}} so that it fits.
+
+More: [Punching an outline through a body](chapter:solids-and-holes#punching-an-outline-through-a-body)
+
+### How do I build a ship's hull or a fuselage from its cross-sections?
+
+Draw each cross-section as a sketch of its own, or import it as an SVG, with one outline each. Stack them lying flat, each at the height where it belongs along the hull, select all of them, up to twelve, and click {{ui:editor.tool.loftSketches}}. {{ui:inspector.loftSmooth}} in the settings leads the walls in one curve through all of them. Then turn the finished body to lay the hull down. To change a cross-section later, open the body with {{ui:group.edit}}.
+
+More: [{{ui:editor.tool.loftSketches}}](chapter:solids-and-holes#intersection)
+
+### Can I print the shape library?
+
+Yes. The section [All shapes at a glance](chapter:shapes#all-shapes-at-a-glance) lists every shape of the library in its sections with its picture and name. The button above it prints the sheet on its own or saves it as a PDF, with a line under each shape for notes of your own.
+
+More: [All shapes at a glance](chapter:shapes#all-shapes-at-a-glance)
+
 ## Printing and export
 
 ### STL, 3MF, OBJ or STEP: which one?
@@ -526,7 +626,7 @@ Export 3MF. Every body keeps its colour, and a body painted in several colours c
 Any other two go together under {{ui:export.colors.combine}}: pick the colour that goes and the one it becomes. That also clears a colour you painted over almost everywhere, whose last few specks still made a filament of their own.
 Importing the 3MF into a Bambu Studio project that is already open? Then Bambu Studio keeps the project's filaments and paints the painted faces with the file's numbers: a pink that is filament 2 in the file comes in on the project's filament 2. So in the export window, pick for each colour the number of the filament it is on in your printer. The design keeps these numbers; a number no colour takes becomes an unused filament in the file, and {{ui:export.colors.renumber}} puts the colours back in their order.
 
-If your slicer, such as Creality Print, does not take over the colours of separate bodies, select all parts, click {{ui:editor.tool.group}}, switch {{ui:inspector.multicolor}} on ([[Shift+M]]) and export 3MF again. For flat colour layers on top of each other, keep them as separate bodies or a bundle instead: on a group, the paint can bleed into the layers below in the slicer.
+If your slicer, such as Creality Print, does not take over the colours of separate bodies, select all parts, click {{ui:editor.tool.group}}, switch {{ui:inspector.multicolor}} on ([[Shift+M]]) and export 3MF again. For flat colour layers on top of each other, keep them as separate bodies or a bundle instead: on a group, the paint can bleed into the layers below in the slicer. STL never carries colours; PrusaSlicer 2.9 reads 3MF painted colours (up to 15), while Cura ignores 3MF colours and needs a colour change by layer height or separate files per colour.
 
 More: [Painting in several colours](chapter:shapes#painting-in-several-colours)
 
@@ -560,17 +660,48 @@ layerling does not simulate motion, joints or flow, but you can check the parts 
 
 More: [Checking clearance](chapter:measuring-and-notes#checking-clearance), [Rotating and setting the pivot](chapter:select-and-arrange#rotating-and-setting-the-pivot)
 
+### How do I check that a lid fits its box before I print them?
+
+Select the lid or its box and click {{ui:editor.tool.clearance}}. A lid made with {{ui:editor.tool.lid}} gets a row of its own, even if it lies beside the box: the check sets it closed on the box in thought and shows the narrowest gap at the side. If the lid does not go on, what is in the way shows red. If the gap is too tight, make the lid again with a larger {{ui:lid.gap}}. Lids that turn, slide in or are hinged, latched, tethered or split are listed as {{ui:clearance.kind.unchecked}}; for those, print a small test pair.
+
+More: [Checking clearance](chapter:measuring-and-notes#checking-clearance)
+
+
+### How do I change a lid after I have changed the box?
+
+Select the box or the group it is in and open {{ui:editor.tool.lid}} again: the panel starts from the lid's settings. Change what you want, for example {{ui:lid.slideSide}}, and press {{ui:lid.apply}}: the lid is changed in its place, holes and other parts stay, and no second lid is made. Only if you ungroup the box's own group itself is the lid made as a new one.
+
+More: [A lid for an open body](chapter:edges-and-hollowing#a-lid-for-an-open-body)
+
+### Lid hinges and latches: which one should I choose?
+
+For hinges under {{ui:lid.hingeStyle}}, {{ui:lid.hingeStyle.outside}} opens widest and supports the pinless {{ui:lid.hingeSnap}} and split lids, {{ui:lid.hingeStyle.flush}} hides the knuckles inside the wall (opening to about 140°), and {{ui:lid.hingeStyle.pivot}} lets an inset lid turn on side pins (about 95°). On a small box, {{ui:lid.hingeDots}} does without a pin that could break: two dots click into the lid. For latches under {{ui:lid.latchStyle}}, {{ui:lid.latchStyle.draw}} pull hardest (best with {{ui:lid.gasket}}), {{ui:lid.latchStyle.snap}} print directly on the lid with no loose parts, and clip latches also print in place with {{ui:lid.latchInPlace}}. If you print in PLA and open the box often, choose {{ui:lid.latchStyle.turn}}, {{ui:lid.latchStyle.bolt}}, {{ui:lid.latchStyle.slider}} or {{ui:lid.latchStyle.hook}}, which hold without bending plastic.
+
+More: [A lid for an open body](chapter:edges-and-hollowing#a-lid-for-an-open-body)
+
 ### Why does layerling say a part does not fit the printer?
 
 The part sticks out over the edge of the plate or is taller than the printer you chose can build. It is a hint only and can be closed. Pick your printer in the settings, or cut a part that is too large with {{ui:editor.tool.split}}.
 
 More: [When something does not fit](chapter:printing#when-something-does-not-fit)
 
+### How do I fit and split a Gridfinity baseplate for my drawer and printer?
+
+Choose your printer in {{ui:workspace.title}}, switch on {{ui:prop.gridfinityLargePlate}} (up to 16 × 16 units) and enter the drawer's inside size under {{ui:prop.gridfinityDrawerWidth}} and {{ui:prop.gridfinityDrawerDepth}}: layerling fills the drawer with whole 42 mm units and solid padding, less 0.5 mm clearance. Then click {{ui:inspector.gridfinitySplit}} to cut the plate along cell lines into the fewest pieces that fit your print bed, joined by {{ui:prop.gridfinitySwallowtail}} keys, {{ui:prop.gridfinityClipNotches}} or {{ui:prop.gridfinityPuzzle}} tabs without loose parts. Tick {{ui:inspector.gridfinitySplitOwnPlates}} to place each piece on its own build plate, and {{ui:inspector.gridfinitySplitStaggered}} or {{ui:inspector.gridfinitySplitStrips}} where offered.
+
+More: [Gridfinity](chapter:threads-and-mechanics#gridfinity)
+
 ### Why do holes in the side of a print sag at the top?
 
 A hole lying level has to be bridged over its top, and the filament droops there. A hole with a point on top avoids that, because every layer rests on the one below. For a single hole, add the {{ui:shape.teardrop}} shape, make it a hole and group it with the part. For many holes, open {{ui:holePattern.title}} and choose {{ui:holePattern.form.teardrop}} as {{ui:holePattern.form}}.
 
 More: [Teardrop hole](chapter:threads-and-mechanics#teardrop-hole)
+
+### Why does the mold tool warn about undercuts, and what can I do?
+
+An undercut is a spot where the master is wider above than below the parting line, so a rigid cast cannot come out of a rigid mold. {{ui:editor.tool.mold}} paints undercuts red on the master and {{ui:mold.direction.auto}} picks the opening direction with the least undercut (you can also tilt freely with {{ui:mold.direction.free}}). If a {{ui:mold.kind.twoPart}} still locks, move {{ui:mold.parting}} to the widest line, turn the master, switch to {{ui:mold.pieces.four}} for recesses on all sides, or choose a flexible silicone mold ({{ui:mold.kind.box}} or {{ui:mold.kind.skin}}).
+
+More: [Molds and dies](chapter:edges-and-hollowing#molds-and-dies)
 
 ## About layerling
 
@@ -605,6 +736,6 @@ More: [Reporting a bug](chapter:files-and-saving#reporting-a-bug) and [Help and 
 
 ### Where can I download the layerling logo?
 
-The icon mark, the wordmark for light and dark backgrounds and the app icon are available as SVG, transparent PNG and a single ZIP archive on the [Logos page](/logos.html?lang=en). You are welcome to use them in videos, tutorials, articles or forum posts referring to layerling.
+The icon mark, the wordmark for light and dark backgrounds and the app icon are available as SVG, transparent PNG and a single ZIP archive on the [Logos page](/logos.html?lang=en). You are welcome to use them in videos, tutorials, articles or forum posts referring to layerling. The same page has profile banners, for example for MakerWorld, and “Made in layerling.com” badges for the corner of your model photos.
 
 More: [Help and feedback](chapter:offline-and-install#help-and-feedback)

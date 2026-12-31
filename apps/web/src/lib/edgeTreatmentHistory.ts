@@ -1,3 +1,4 @@
+import * as THREE from "three";
 import { offsetCarriedSince, poseCarriedSince } from "@/lib/shellRebuildPose";
 import { bentTubeSettings, normalizeBentTubeInnerProfile } from "@/lib/bentTubeGeometry";
 import { bearingSizedPatch } from "@/lib/bearingGeometry";
@@ -10,8 +11,12 @@ import { corrugatedScaledPatch } from "@/lib/corrugatedSheet";
 import { gemstoneScaledPatch } from "@/lib/gemstone";
 import { shapedScaledPatch } from "@/lib/shapedCylinder";
 import { turningKnobScaledPatch } from "@/lib/turningKnob";
+import { shelfConnectorScaledPatch } from "@/lib/shelfConnector";
+import { pipeFittingScaledPatch } from "@/lib/pipeFittingPlan";
+import { tubeBellSizedPatch, tubeHasActiveBell } from "@/lib/tubeBell";
 import { starSettingsForSize } from "@/lib/starGeometry";
 import { shapePivotFromWorld, shapePivotWorld } from "@/lib/rotationPivot";
+import { quaternionForShape } from "@/lib/geometryRotation";
 import { PRESERVED_SHAPE_METADATA_KEYS } from "@/lib/shapeMetadataCarry";
 import { normalizeSlopeSide, shapeSupportsNarrow, shapeSupportsSlope, slopeAlongWidth } from "@/lib/slopeAlong";
 import { canonicalizeShape, hollowStretchSincePicture, keepsRoundFootprint, shapeDepth, shapeHasTaper, shapeTaperDimensions, shapeWidth, withHoleMode } from "@/lib/workplaneShapes";
@@ -32,6 +37,30 @@ export function edgeTreatmentAppliedFrame(shape: WorkplaneShape): NonNullable<Ed
     mirrorY: Boolean(shape.mirrorY),
     mirrorZ: Boolean(shape.mirrorZ),
   };
+}
+
+/**
+ * A body built from its own settings can come out higher or lower than the box it was given (a least size, whole units).
+ * What it stands on stays where that box had its lowest point: one that stands on the plate neither sinks in nor floats,
+ * and one that lies on its side keeps to the plate too. `drawn` is the box given and the height of its middle.
+ */
+export function elevationOnLowestPoint(built: WorkplaneShape, drawn: { width: number; depth: number; height: number; centerY: number }): number {
+  const turn = new THREE.Matrix4().makeRotationFromQuaternion(quaternionForShape(built)).elements;
+  const reach = (width: number, height: number, depth: number) => (Math.abs(turn[1]) * width + Math.abs(turn[5]) * height + Math.abs(turn[9]) * depth) / 2;
+  return drawn.centerY - reach(drawn.width, drawn.height, drawn.depth) + reach(shapeWidth(built), built.height, shapeDepth(built)) - built.height / 2;
+}
+
+/**
+ * Whether `built` needs its elevation re-anchored on the lowest point of `drawn`: always when its height differs,
+ * and also when its width or depth differs while tilted or lying (for upright bodies, width/depth cannot move the bottom).
+ */
+export function needsLowestPointElevation(
+  built: WorkplaneShape,
+  drawn: { width: number; depth: number; height: number },
+): boolean {
+  if (Math.abs(built.height - drawn.height) > 1e-9) return true;
+  if (Math.abs(shapeWidth(built) - drawn.width) <= 1e-9 && Math.abs(shapeDepth(built) - drawn.depth) <= 1e-9) return false;
+  return Math.abs(built.rotationX ?? 0) > 1e-9 || Math.abs(built.rotationZ ?? 0) > 1e-9;
 }
 
 type HeavyParts = {
@@ -278,6 +307,16 @@ function scaledRestoredParamsPatch(before: WorkplaneShape, stretch: { x: number;
   if (before.kind === "houseRoof") Object.assign(patch, houseRoofScaledPatch(before, scaleX, scaleZ, scaleY));
   if (before.kind === "shapedCylinder") Object.assign(patch, shapedScaledPatch(before, scaleX, scaleZ, scaleY));
   if (before.kind === "turningKnob") Object.assign(patch, turningKnobScaledPatch(before, scaleX, scaleZ, scaleY));
+  if (before.kind === "shelfConnector") Object.assign(patch, shelfConnectorScaledPatch(before, scaleX, scaleZ, scaleY));
+  if (before.kind === "pipeFitting") Object.assign(patch, pipeFittingScaledPatch(before, scaleX, scaleZ, scaleY));
+  if ((before.kind === "tube" || before.kind === "ring") && tubeHasActiveBell(before)) {
+    const sized = tubeBellSizedPatch(before, {
+      width: shapeWidth(before) * scaleX,
+      depth: shapeDepth(before) * scaleZ,
+      height: before.height * scaleY,
+    });
+    Object.assign(patch, sized);
+  }
   if (before.kind === "star") {
     const [width, depth] = [shapeWidth(before), shapeDepth(before)];
     // It becomes round at its larger side, also where only its depth was pulled.
@@ -343,9 +382,9 @@ export function restoreShapeBeforeEdgeTreatment(shape: WorkplaneShape, entry: Ed
   const paramsSized = resized
     ? scaledRestoredParamsPatch(before, stretch)
     : null;
-  const nextWidth = sized?.width ?? width;
-  const nextDepth = sized?.depth ?? depth;
-  const nextHeight = sized?.height ?? height;
+  const nextWidth = paramsSized?.width ?? sized?.width ?? width;
+  const nextDepth = paramsSized?.depth ?? sized?.depth ?? depth;
+  const nextHeight = paramsSized?.height ?? sized?.height ?? height;
   const toggleMirror = (beforeValue: boolean | undefined, currentValue: boolean | undefined, appliedValue: boolean | undefined) => (
     Boolean(beforeValue) !== (Boolean(currentValue) !== Boolean(appliedValue))
   ) || undefined;
@@ -399,19 +438,32 @@ export function restoreShapeBeforeEdgeTreatment(shape: WorkplaneShape, entry: Ed
     restored.z += rise.z;
     restored.elevation = (restored.elevation ?? 0) + rise.y;
   }
+  const canonical = canonicalizeShape(Boolean(before.hole) !== Boolean(shape.hole) ? withHoleMode(restored, Boolean(shape.hole)) : restored);
+  const egg = isParametricEgg(before);
+  // The box the body was given, before its settings took their least sizes and whole units (except eggs, whose halves shift along their own seam).
+  const drawn = {
+    width: egg ? (sized?.width ?? width) : width,
+    depth: egg ? (sized?.depth ?? depth) : depth,
+    height: egg ? (sized?.height ?? height) : height,
+    centerY: (restored.elevation ?? 0) + nextHeight / 2,
+  };
+  const centered = offset && resized && needsLowestPointElevation(canonical, drawn)
+    ? canonicalizeShape({ ...canonical, elevation: elevationOnLowestPoint(canonical, drawn) })
+    : canonical;
   // Keep the body's current rotation pivot in world space, or clear it if it was removed after the step.
   const pivot = shapePivotWorld(shape);
   if (pivot) {
-    const nextPivot = shapePivotFromWorld(restored, pivot);
-    if (nextPivot.every(Number.isFinite)) restored.rotationPivot = nextPivot;
-    else delete restored.rotationPivot;
-  } else if (restored.rotationPivot !== undefined) {
-    delete restored.rotationPivot;
+    const nextPivot = shapePivotFromWorld(centered, pivot);
+    if (nextPivot.every(Number.isFinite)) return canonicalizeShape({ ...centered, rotationPivot: nextPivot });
+    if (centered.rotationPivot !== undefined) {
+      const { rotationPivot: _removed, ...withoutPivot } = centered;
+      return canonicalizeShape(withoutPivot);
+    }
+  } else if (centered.rotationPivot !== undefined) {
+    const { rotationPivot: _removed, ...withoutPivot } = centered;
+    return canonicalizeShape(withoutPivot);
   }
-  // The body was switched between solid and hole after the step was laid (Offset's solid copy of a hole group, or the
-  // Solid/Hole switch on a treated group): the parts kept in the picture still had the old mode, so a solid group
-  // came apart into holes when it was ungrouped (Antigravity round 35).
-  return canonicalizeShape(Boolean(before.hole) !== Boolean(shape.hole) ? withHoleMode(restored, Boolean(shape.hole)) : restored);
+  return centered;
 }
 
 /**

@@ -30,7 +30,7 @@ import { THREE_MF_MEDIA_TYPE } from "@/lib/threemfMediaType";
 import { useAppTheme } from "@/lib/useAppTheme";
 import { setAppTheme } from "@/lib/appTheme";
 import { useBrandLogoSrc } from "@/lib/useBrandLogoSrc";
-import { BRAND_LOGO_DEFAULT, BRAND_LOGO_XMAS } from "@/lib/brandLogo";
+import { BRAND_LOGO_DEFAULT, BRAND_LOGO_NEWYEAR, BRAND_LOGO_XMAS } from "@/lib/brandLogo";
 import { useConfirmTabClose } from "@/lib/useConfirmTabClose";
 import { setConfirmTabClose } from "@/lib/confirmTabClose";
 import { useLanguage } from "@/lib/useLanguage";
@@ -298,26 +298,36 @@ describe("audit gp23-06: React store hooks and view slide hook", () => {
     });
   });
 
-  it("useBrandLogoSrc starts with default logo on SSR and switches to Christmas logo in December", async () => {
+  it("useBrandLogoSrc starts with default logo on SSR and switches seasonally on Dec 1-30 and Dec 31-Jan 1", async () => {
     vi.useFakeTimers();
-    vi.setSystemTime(new Date(2026, 11, 20, 12, 0, 0)); // December
-    let latest = "";
-    function Probe() {
-      latest = useBrandLogoSrc();
-      return createElement("img", { src: latest });
-    }
-    expect(renderToString(createElement(Probe))).toContain(BRAND_LOGO_DEFAULT);
+    const cases: Array<[Date, string]> = [
+      [new Date(2026, 11, 20, 12, 0, 0), BRAND_LOGO_XMAS],
+      [new Date(2026, 11, 30, 23, 59, 59), BRAND_LOGO_XMAS],
+      [new Date(2026, 11, 31, 0, 0, 0), BRAND_LOGO_NEWYEAR],
+      [new Date(2027, 0, 1, 12, 0, 0), BRAND_LOGO_NEWYEAR],
+      [new Date(2027, 0, 2, 0, 0, 0), BRAND_LOGO_DEFAULT],
+    ];
+    for (const [date, expected] of cases) {
+      vi.setSystemTime(date);
+      let latest = "";
+      function Probe() {
+        latest = useBrandLogoSrc();
+        return createElement("img", { src: latest });
+      }
+      expect(renderToString(createElement(Probe))).toContain(BRAND_LOGO_DEFAULT);
 
-    const host = document.createElement("div");
-    document.body.append(host);
-    const root = createRoot(host);
-    await act(async () => {
-      root.render(createElement(Probe));
-    });
-    expect(latest).toBe(BRAND_LOGO_XMAS);
-    await act(async () => {
-      root.unmount();
-    });
+      const host = document.createElement("div");
+      document.body.append(host);
+      const root = createRoot(host);
+      await act(async () => {
+        root.render(createElement(Probe));
+      });
+      expect(latest).toBe(expected);
+      await act(async () => {
+        root.unmount();
+      });
+      host.remove();
+    }
   });
 
   it("useSketchViewSlide eases pan to target, preserves zoom, handles negative rAF delta, and cancels on stop/unmount", async () => {

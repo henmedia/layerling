@@ -77,7 +77,7 @@ describe("Audit gp3-08c: SplitPanel unchanged blur commits and header cancel bus
     expect(onRotationChange).not.toHaveBeenCalled();
   });
 
-  it("disables the header close X button while busy", () => {
+  it("keeps the header close X button usable while busy, to call the split off", () => {
     const host = mount(createElement(SplitPanel, baseProps({
       workspace: DEFAULT_WORKPLANE_WORKSPACE,
       busy: true,
@@ -85,6 +85,6 @@ describe("Audit gp3-08c: SplitPanel unchanged blur commits and header cancel bus
 
     const headerCancel = host.querySelector<HTMLButtonElement>(".split-panel-header .panel-header-actions button")!;
     expect(headerCancel).not.toBeNull();
-    expect(headerCancel.disabled).toBe(true);
+    expect(headerCancel.disabled).toBe(false);
   });
 });

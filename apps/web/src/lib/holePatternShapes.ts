@@ -25,6 +25,7 @@ import {
   roundWallCenters,
   withoutHoleTilt,
   type FaceOutline,
+  type HolePatternRing,
   type HolePatternSettings,
   type Point2,
   type RackFit,
@@ -38,7 +39,7 @@ import { rayTriangleDistance } from "@/lib/rayTriangle";
 import { nearestFaceTriangle, planarFaceTriangles } from "@/lib/rotationPivot";
 import { roundFaceTriangles, type RoundFaceAxis } from "@/lib/roundFaceAxis";
 import { scaleShapesByPercent } from "@/lib/scaleByPercent";
-import { isCountersinkOf, screwHoleFields, screwHoleSizesFor, type ScrewHoleSize } from "@/lib/screwHoleSizes";
+import { isCounterboreOf, isCountersinkOf, screwHoleFields, screwHoleSizesFor, type ScrewHoleSize } from "@/lib/screwHoleSizes";
 import { makeShapeFromAsset, toolbarShapeAssets } from "@/lib/shapeCatalog";
 import { createLocalId } from "@/lib/localIds";
 import { tubeProfilesOf } from "@/lib/tubeProfile";
@@ -441,7 +442,7 @@ export function holePatternScrewSize(settings: Pick<HolePatternSettings, "form" 
   const near = (a: number | undefined, b: number | undefined) => a !== undefined && b !== undefined && Math.abs(a - b) < 0.005;
   return holePatternScrewSizes(type).find((size) => {
     const patch = holePatternScrewPatch(type, size);
-    return near(settings.size, patch.size) && (type === "countersink" ? isCountersinkOf(size, holeHeadSize(settings), patch.headSize) : near(holeHeadSize(settings), patch.headSize))
+    return near(settings.size, patch.size) && (type === "countersink" ? isCountersinkOf(size, holeHeadSize(settings), patch.headSize) : isCounterboreOf(size, holeHeadSize(settings), patch.headSize))
       && (type === "countersink" ? near(holeHeadAngle(settings), patch.headAngle) : near(holeHeadDepth(settings), patch.headDepth));
   }) ?? null;
 }
@@ -582,7 +583,7 @@ export type HolePatternPlan = {
   holes: WorkplaneShape[];
   tooMany: boolean;
   /** Holes round the edge: the length of the line they go round on, and whether they sit on its corners. */
-  ring?: { length: number; onCorners: boolean };
+  ring?: HolePatternRing;
   /** Mounting holes on a round face: they go round a circle. */
   roundFace?: boolean;
   /** Mounting holes on a round face: the diameter of the circle through their middles (the bolt circle). */

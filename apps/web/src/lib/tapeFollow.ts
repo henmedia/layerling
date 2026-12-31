@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { circleOfEdgePoints, pointOnCircle } from "@/lib/tapeCircle";
 
 /**
  * Where the corners and edges of a body went when its size or one of its settings changed (Discussion #3165). A
@@ -14,6 +15,9 @@ import * as THREE from "three";
 export type TapeEdgePaths = ReadonlyArray<readonly THREE.Vector3[]>;
 
 const AXES = ["x", "y", "z"] as const;
+
+/** How many corners may be walked in all to find the parts of a body again: a moment's work, and some megabytes. */
+const MOST_CORNERS_WALKED = 100_000;
 
 /** Below this part of its length an edge does not run along an axis at all. */
 const LEVEL = 1e-3;
@@ -111,6 +115,11 @@ function partsOf(corners: Corners) {
   return { partOf, parts };
 }
 
+/** Whether a box holds another one whole and is larger than it. */
+function holds(outer: THREE.Box3, inner: THREE.Box3, reach: number) {
+  return outer.clone().expandByScalar(reach).containsBox(inner) && !inner.clone().expandByScalar(reach).containsBox(outer);
+}
+
 /** For each of some places a text saying the how manieth it is along each axis; places level with each other share one. */
 function ranksOf(places: number[][], reach: number) {
   const levels = (places[0] ?? []).map((_, axis) => places.map((place) => place[axis]).sort((a, b) => a - b)
@@ -181,11 +190,14 @@ function walkOpenEdges(before: TapeEdgePaths, after: TapeEdgePaths, closedBefore
     return went.size === part.length && found.size === edges.size && reached.size === edges.size ? found : null;
   };
 
+  const alike = (corner: number) => byLook.get(old[corner].look)?.length ?? 0;
+  const startOf = (corners: number[]) => corners.reduce((best, corner) => (alike(corner) < alike(best) ? corner : best));
+  // Every part is laid on every other of its form: with thousands of one form, as in a perforated wall, that is too much.
+  if (oldParts.reduce((sum, corners) => sum + corners.length * alike(startOf(corners)), 0) > MOST_CORNERS_WALKED) return false;
   const groups = new Map<string, Array<{ part: number; onto: Map<number, Map<number, Partner>> }>>();
   for (let part = 0; part < oldParts.length; part += 1) {
     const corners = oldParts[part];
-    const alike = (corner: number) => byLook.get(old[corner].look)?.length ?? 0;
-    const from = corners.reduce((best, corner) => (alike(corner) < alike(best) ? corner : best));
+    const from = startOf(corners);
     const onto = new Map<number, Map<number, Partner>>();
     for (const corner of byLook.get(old[from].look) ?? []) {
       if (newParts[partOf[corner]].length !== corners.length) continue;
@@ -199,13 +211,32 @@ function walkOpenEdges(before: TapeEdgePaths, after: TapeEdgePaths, closedBefore
     groups.set(key, [...(groups.get(key) ?? []), { part, onto }]);
   }
 
-  const middleOf = (corners: Corners, part: number[]) => new THREE.Box3().setFromPoints(part.map((corner) => corners[corner].point)).getCenter(new THREE.Vector3()).toArray();
+  const boxOf = (corners: Corners, part: number[]) => new THREE.Box3().setFromPoints(part.map((corner) => corners[corner].point));
+  const middleOf = (box: THREE.Box3) => box.getCenter(new THREE.Vector3()).toArray();
+  const middleAndSizeOf = (box: THREE.Box3) => [...middleOf(box), ...box.getSize(new THREE.Vector3()).toArray()];
   for (const members of groups.values()) {
     const options = [...members[0].onto.keys()];
     if (options.length !== members.length) return false;
-    const oldRanks = ranksOf(members.map(({ part }) => middleOf(old, oldParts[part])), reachOf(before, 1e-4, 1e-5));
-    const newRanks = ranksOf(options.map((part) => middleOf(now, newParts[part])), reachOf(after, 1e-4, 1e-5));
-    if (new Set(oldRanks).size !== members.length || new Set(newRanks).size !== options.length) return false;
+    const oldBoxes = members.map(({ part }) => boxOf(old, oldParts[part]));
+    const newBoxes = options.map((part) => boxOf(now, newParts[part]));
+    // How deep a part lies in the others goes first, and only parts as deep are told by their order: with a floor of its own, the middle of a hollow can be above or below
+    // that of its box, and a change from one to the other must not swap the two.
+    const ranked = (read: (box: THREE.Box3) => number[]) => ([[oldBoxes, before], [newBoxes, after]] as const).map(([boxes, paths]) => {
+      const reach = reachOf(paths, 1e-4, 1e-5);
+      const depths = boxes.map((box) => boxes.filter((other) => other !== box && holds(other, box, reach)).length);
+      const names: string[] = [];
+      new Set(depths).forEach((depth) => {
+        const level = boxes.flatMap((_, index) => (depths[index] === depth ? [index] : []));
+        ranksOf(level.map((index) => read(boxes[index])), reach).forEach((rank, at) => { names[level[at]] = `${depth} ${rank}`; });
+      });
+      return names;
+    });
+    const told = (ranks: string[][]) => ranks.every((list) => new Set(list).size === members.length);
+    let ranks = ranked(middleOf);
+    // The hollow of a closed box has the same middle as the box: the two are told by their size.
+    if (!told(ranks)) ranks = ranked(middleAndSizeOf);
+    if (!told(ranks)) return false;
+    const [oldRanks, newRanks] = ranks;
     for (let index = 0; index < members.length; index += 1) {
       const option = newRanks.indexOf(oldRanks[index]);
       if (option < 0) return false;
@@ -310,9 +341,22 @@ export function matchTapeEdges(before: TapeEdgePaths, after: TapeEdgePaths): Tap
     });
     return best as { index: number; hit: ReturnType<typeof nearestOnPath> } | null;
   };
+  const circles = new Map<readonly THREE.Vector3[], ReturnType<typeof circleOfEdgePoints>>();
+  const circleOf = (path: readonly THREE.Vector3[]) => {
+    if (!circles.has(path)) circles.set(path, circleOfEdgePoints(path));
+    return circles.get(path)!;
+  };
+  const onTrueCircle = (index: number, place: THREE.Vector3) => {
+    const circle = closed[index] ? circleOf(before[index]) : null;
+    return Boolean(circle && pointOnCircle(circle, place).distanceTo(place) <= reach);
+  };
   const moveOn = (index: number, place: THREE.Vector3, along: number, total: number) => {
     const to = became[index];
     if (!closed[index]) return pointAlong(to, total > 0 ? (along / total) * nearestOnPath(to, to[0]).total : 0);
+    // On a circle the tape measure puts its points on the true one, a little outside the drawn sides, and there they stay.
+    // A point on a side, such as the flat of a D, goes with that side below.
+    const [round, rounded] = [circleOf(before[index]), circleOf(to)];
+    if (round && rounded && onTrueCircle(index, place)) return rounded.center.clone().addScaledVector(place.clone().sub(round.center), rounded.radius / round.radius);
     // A closed edge begins anywhere: the place goes where the box round the edge takes it, and onto the edge from there.
     const from = new THREE.Box3().setFromPoints(before[index] as THREE.Vector3[]);
     const into = new THREE.Box3().setFromPoints(to as THREE.Vector3[]);
@@ -334,9 +378,10 @@ export function matchTapeEdges(before: TapeEdgePaths, after: TapeEdgePaths): Tap
         }
       }
       const found = nearestEdge(place);
-      return found && found.hit.off <= reach ? moveOn(found.index, place, found.hit.along, found.hit.total) : null;
+      return found && (found.hit.off <= reach || onTrueCircle(found.index, place)) ? moveOn(found.index, place, found.hit.along, found.hit.total) : null;
     },
     edge(points) {
+      if (points.length < 2) return null;
       const index = before.findIndex((path) => points.every((point) => nearestOnPath(path, point).off <= reach)
         && path.every((point) => nearestOnPath(points, point).off <= reach));
       if (index < 0) return null;

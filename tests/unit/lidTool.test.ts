@@ -6,7 +6,7 @@ import { threadSize } from "@/lib/vase/vase-geometry.mjs";
 describe("lid options (#1009)", () => {
   it("starts from a push-in lid with a normal fit", () => {
     expect(normalizeLidOptions()).toEqual(LID_DEFAULTS);
-    expect(LID_DEFAULTS).toEqual({ type: "plug", thickness: 2, gap: 0.2, depth: 4, wall: 1.6, magnets: false, magnetDiameter: 6, magnetHeight: 2, magnetGap: 0.1, magnetShape: "round", cornerScrews: false, cornerScrewSize: "M3", cornerScrewFastener: "insert", cornerScrewHead: "countersunk", twoCorners: false, hinge: false, hingePin: 1.75, hingeGap: 0.3, hingePinPlay: 0.2, hingeKnuckles: 0, hingePrintPin: false, hingeSide: "back", hingeTeardrop: true, hingeStyle: "outside", hingeEndPlugs: false, hingeWallFill: false, hingeSnap: false, clickBumps: false, clickBumpHeight: 0.4, clickBumpsOn: "all", slideStops: false, slideStopBumps: "two", slideStopHeight: null, handle: "none", notches: 1, threadPitch: 3, threadTurns: 2, threadOffset: 0, threadStandard: "own", flushBase: false, openThrough: false, bayonetLugs: 3, bayonetDepth: 8, bayonetAxialGap: 0.3, bayonetDetent: 0.3, bayonetTurn: 0, tether: false, flipTop: false, flipTopOpening: 8, topEdge: "square", topEdgeSize: 1, gripNotches: 0, gripWidth: 8, gripDepth: 1.5, slideSide: "front", slideFrame: 0, latches: 0, latchBack: false, latchSides: 0, latchWidth: 12, latchGrip: 0.3, latchInPlace: false, latchStyle: "clip", turnLength: 24, hookLength: 16, drawClamp: 0.2, snapUndercut: 1, boltDiameter: 6, boltPlay: 0.3, boltTravel: 4, sliderWidth: 22, sliderPlay: 0.3, latchLabel: "OPEN", stackTop: false, gasket: false, gasketWidth: 2, gasketDepth: 1.6, gasketRise: 0.4, leaveOpenings: true, labelSide: "none", labelTurn: 0, labelSize: 0, labelSpacing: 0, labels: [], centreOnPlate: true, placeOnBox: false, split: "none", splitCounts: [] });
+    expect(LID_DEFAULTS).toEqual({ type: "plug", thickness: 2, gap: 0.2, depth: 4, wall: 1.6, magnets: false, magnetDiameter: 6, magnetHeight: 2, magnetGap: 0.1, magnetShape: "round", cornerScrews: false, cornerScrewSize: "M3", cornerScrewFastener: "insert", cornerScrewHead: "countersunk", twoCorners: false, hinge: false, hingePin: 1.75, hingeGap: 0.3, hingePinPlay: 0.2, hingeKnuckles: 0, hingePrintPin: false, hingeSide: "back", hingeTeardrop: true, hingeStyle: "outside", hingeEndPlugs: false, hingeWallFill: false, hingeSnap: false, hingeDots: false, hingeDotReach: 0, clickBumps: false, clickBumpHeight: 0.4, clickBumpsOn: "all", slideStops: false, slideStopBumps: "two", slideStopHeight: null, handle: "none", notches: 1, threadPitch: 3, threadTurns: 2, threadOffset: 0, threadStandard: "own", flushBase: false, openThrough: false, bayonetLugs: 3, bayonetDepth: 8, bayonetAxialGap: 0.3, bayonetDetent: 0.3, bayonetTurn: 0, tether: false, flipTop: false, flipTopOpening: 8, topEdge: "square", topEdgeSize: 1, gripNotches: 0, gripWidth: 8, gripDepth: 1.5, slideSide: "front", slideFrame: 0, latches: 0, latchBack: false, latchSides: 0, latchWidth: 12, latchGrip: 0.3, latchInPlace: false, latchStyle: "clip", turnLength: 24, hookLength: 16, drawClamp: 0.2, snapUndercut: 1, boltDiameter: 6, boltPlay: 0.3, boltTravel: 4, sliderWidth: 22, sliderPlay: 0.3, latchLabel: "OPEN", stackTop: false, gasket: false, gasketWidth: 2, gasketDepth: 1.6, gasketRise: 0.4, leaveOpenings: true, labelSide: "none", labelTurn: 0, labelSize: 0, labelSpacing: 0, labels: [], centreOnPlate: true, placeOnBox: false, split: "none", splitCounts: [] });
     // Slide latches (Discussion #1587): their kind, width and play kept to what is offered, the label to 12 characters.
     const slid = normalizeLidOptions({ latchStyle: "slider", sliderWidth: 99, sliderPlay: 0, latchLabel: "  OFFEN   JETZT BITTE  " });
     expect(slid.latchStyle).toBe("slider");
@@ -1431,8 +1431,8 @@ describe("a flip-top on a screw or bayonet cap", () => {
     // The strip's 0.4 and the V's 1.4 (half of 3 less the gap): 1.8 mm; with no gap the V is deeper.
     expect(flipTopThickness({ gap: 0.2 })).toBe(1.8);
     expect(flipTopThickness({ gap: 0 })).toBe(1.9);
-    // 0.6 of seat, the gap at 45 degrees and once more, and 0.2 of catch: 2.25, up to 2.3.
-    expect(flipTopThickness({ gap: 0.6 })).toBe(2.3);
+    // At gap 0.6 the seat deepens to gap*sqrt(2) + 0.2 (~1.05) so the flap still rests on it above the catch cut: 1.05 + 0.85 + 0.6 + 0.2 = 2.70.
+    expect(flipTopThickness({ gap: 0.6 })).toBe(2.7);
   });
 
   describe("where the flap and its hinge go", () => {
@@ -1482,7 +1482,7 @@ describe("a flip-top on a screw or bayonet cap", () => {
     it("refuses a plate thinner than the flap and its hinge need, saying how thick", () => {
       expect(flipTopPlan(options({ thickness: 1.7 }), [0, 0], opening())).toEqual({ error: { code: "flipTopThin", thickness: 1.8 } });
       expect("error" in flipTopPlan(options({ thickness: 1.8 }), [0, 0], opening())).toBe(false);
-      expect(flipTopPlan(options({ gap: 0.6 }), [0, 0], opening())).toEqual({ error: { code: "flipTopThin", thickness: 2.3 } });
+      expect(flipTopPlan(options({ gap: 0.6 }), [0, 0], opening())).toEqual({ error: { code: "flipTopThin", thickness: 2.7 } });
     });
   });
 });

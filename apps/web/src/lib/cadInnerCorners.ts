@@ -1,5 +1,7 @@
 import type { OcctKernel, ShapeHandle, Vec3 } from "occt-wasm";
 import { cadHasSolidBody } from "@/lib/cadSolidBody";
+import { EdgeTable } from "@/lib/edgeTable";
+import { weldFlatScaled } from "@/lib/gridWeld";
 import { isKernelMemoryFault } from "@/lib/kernelFault";
 
 /*
@@ -186,34 +188,33 @@ export function meshIsClosed(cad: OcctKernel, body: ShapeHandle) {
 export function openMeshEdges(cad: OcctKernel, body: ShapeHandle, options = { linearDeflection: 0.1, angularDeflection: 0.5 }) {
   const mesh = cad.tessellate(body, options);
   const { positions, indices } = mesh;
-  // Corners at the same place (to 1/10000 mm) are one: each mesh corner is named once and numbered, and an edge is its
-  // two numbers, not a text built three times per triangle and twice per edge (Antigravity, 04.12.2026; same counts).
-  const placeIds = new Map<string, number>();
-  const vertexCount = Math.floor(positions.length / 3);
-  const corner = new Int32Array(vertexCount);
-  const q = (value: number) => Math.round(value * 1e4) || 0;
-  for (let index = 0; index < vertexCount; index += 1) {
-    const place = `${q(positions[index * 3])},${q(positions[index * 3 + 1])},${q(positions[index * 3 + 2])}`;
-    let id = placeIds.get(place);
-    if (id === undefined) {
-      id = placeIds.size;
-      placeIds.set(place, id);
-    }
-    corner[index] = id;
-  }
-  const places = Math.max(1, placeIds.size);
-  const uses = new Map<number, number>();
+  // Corners at the same place (to 1/10000 mm) are one: numbered on the grid (weldFlatScaled) and counted in a flat
+  // EdgeTable, without per-vertex string keys or per-triangle edge arrays.
+  const { ids: corner } = weldFlatScaled(positions, 1e4);
+  const edges = new EdgeTable(indices.length);
+  const uses = new Uint32Array(edges.capacity);
+  let uniqueEdges = 0;
+  let open = 0;
   for (let triangle = 0; triangle < indices.length; triangle += 3) {
     const a = corner[indices[triangle]], b = corner[indices[triangle + 1]], c = corner[indices[triangle + 2]];
     if (a === b || b === c || a === c) continue;
-    for (const [from, to] of [[a, b], [b, c], [c, a]]) {
-      const edge = from < to ? from * places + to : to * places + from;
-      uses.set(edge, (uses.get(edge) ?? 0) + 1);
+    for (let side = 0; side < 3; side += 1) {
+      const from = side === 0 ? a : side === 1 ? b : c;
+      const to = side === 0 ? b : side === 1 ? c : a;
+      const slot = edges.slot(from, to);
+      const next = uses[slot] + 1;
+      uses[slot] = next;
+      if (next === 1) {
+        uniqueEdges += 1;
+        open += 1;
+      } else if (next === 2) {
+        open -= 1;
+      } else if (next === 3) {
+        open += 1;
+      }
     }
   }
-  let open = 0;
-  for (const count of uses.values()) if (count !== 2) open += 1;
-  return uses.size > 0 ? open : Infinity;
+  return uniqueEdges > 0 ? open : Infinity;
 }
 
 function release(cad: OcctKernel, handles: ShapeHandle[]) {

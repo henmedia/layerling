@@ -62,10 +62,10 @@ describe("audit gp23-10: chapters 3 and 9 bearing and Wall-System open patterns 
       "shape.bearing",
       "shape.gear",
       "shape.hirth",
+      "shape.knurl",
       "shape.pulley",
       "shape.ropePulley",
       "shape.spring",
-      "shape.stepperMotor",
       "shape.wormGearSet",
     ];
 
@@ -83,6 +83,14 @@ describe("audit gp23-10: chapters 3 and 9 bearing and Wall-System open patterns 
       const mechanicsLine = text.split("\n").find((line) => line.includes("{{ui:library.section.mechanics}}"));
       expect(mechanicsLine, `${language}/${file}: mechanics bullet`).toBeDefined();
       expect([...uiKeys(mechanicsLine!)].sort(), `${language}/${file}: mechanics shapes incl. bearing`).toEqual(expectedMechanicsKeys);
+
+      const machinePartsLine = text.split("\n").find((line) => line.includes("{{ui:library.section.machineParts}}"));
+      expect(machinePartsLine, `${language}/${file}: machine parts bullet`).toBeDefined();
+      expect([...uiKeys(machinePartsLine!)].sort(), `${language}/${file}: machine parts`).toEqual([
+        "library.section.machineParts",
+        "shape.linearRail",
+        "shape.stepperMotor",
+      ]);
     }
   });
 

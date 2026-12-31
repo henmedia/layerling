@@ -259,6 +259,12 @@ describe("the room at the foot of the view while the bar stands there", () => {
     expect(room("body:has(.history-memory-meter.over-view):has(.view-scrollbars)", "--memory-bar-room")).toBe(30 + step);
     expect(room("body:has(.history-memory-meter.over-view):has(.view-scrollbars)", "--plate-bar-room")).toBe(30 + step);
     expect(room("body:has(.history-memory-meter.over-view):has(.plate-bar):has(.view-scrollbars)", "--plate-bar-room")).toBe(84 + step);
+    // In focus mode the bottom scrollbar sits 10 px higher (14 px from bottom) and the memory bar and reserves move up by 10 px too.
+    const focusStep = px(wide, /html\[data-focus-mode="on"\] \.sketch-workspace-stage:has\(> \.view-scrollbars\) > \.history-memory-meter\.over-view \{\s*bottom: (\d+)px/) - 6;
+    expect(focusStep).toBe(step + 10);
+    expect(room('html[data-focus-mode="on"] body:has(.history-memory-meter.over-view):has(.view-scrollbars)', "--memory-bar-room")).toBe(30 + focusStep);
+    expect(room('html[data-focus-mode="on"] body:has(.history-memory-meter.over-view):has(.view-scrollbars)', "--plate-bar-room")).toBe(30 + focusStep);
+    expect(room('html[data-focus-mode="on"] body:has(.history-memory-meter.over-view):has(.plate-bar):has(.view-scrollbars)', "--plate-bar-room")).toBe(84 + focusStep);
   });
 
   it("stands above the bar of build plates in a narrow window, where that one fills the foot", () => {

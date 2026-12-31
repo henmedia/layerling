@@ -1,314 +1,50 @@
 [
   {
     "title": {
-      "en": "New shape: gemstones in six cuts",
-      "de": "Neue Form: Edelsteine in sechs Schliffen",
-      "da": "Ny form: ædelsten i seks slibninger"
+      "en": "Pulleys for HTD, T5 and AT5 belts, and bores with a keyway",
+      "de": "Riemenscheiben für HTD, T5 und AT5, dazu Bohrungen mit Passfedernut",
+      "da": "Remskiver til HTD, T5 og AT5 samt huller med notgang"
     },
     "body": {
-      "en": "Decorate boxes, jewellery or an egg: round brilliant, emerald, princess, pear, marquise and a smooth cabochon.\n\nThe stone has a flat back for gluing and prints without supports. Switch Flat back off for the whole stone with its point.",
-      "de": "Zum Verzieren von Dosen, Schmuck oder einem Ei: Brillant-, Smaragd-, Prinzess- und Tropfenschliff, Marquise und ein glatter Cabochon.\n\nDer Stein ist unten flach zum Aufkleben und druckt ohne Stützen. Schalte „Flache Unterseite“ aus, und du bekommst den ganzen Stein mit Spitze.",
-      "da": "Til at pynte æsker, smykker eller et æg: brillant, smaragd, prinsesse, dråbe, marquise og en glat cabochon.\n\nStenen er flad på undersiden, så den kan limes på, og den printes uden støtte. Slå den flade underside fra, og du får hele stenen med spids."
-    },
-    "guide": {
-      "section": "gemstone"
+      "en": "The pulley now also comes for the timing belts HTD 3M, HTD 5M, HTD 8M, T5 and AT5. Pick the belt under Groove; the number of teeth sets the size.\n\nFor a shaft with a parallel key, set Bore shape to Keyway. The slot follows DIN 6885-1 for the shaft diameter, or takes your own width and depth. It also works on gears, Hirth joints and turning knobs.\n\nPrint a thin test piece with your belt first.",
+      "de": "Die Riemenscheibe gibt es jetzt auch für die Zahnriemen HTD 3M, HTD 5M, HTD 8M, T5 und AT5. Den Riemen wählst du unter Rillenart, die Zahl der Zähne bestimmt die Größe.\n\nFür eine Welle mit Passfeder stellst du Bohrungsform auf Passfedernut. Die Nut folgt der DIN 6885-1 für den Wellendurchmesser oder nimmt deine eigene Breite und Tiefe. Das geht auch bei Zahnrädern, Hirth-Verzahnungen und Drehknöpfen.\n\nDrucke zuerst ein dünnes Probestück und probiere es mit deinem Riemen.",
+      "da": "Remskiven findes nu også til tandremmene HTD 3M, HTD 5M, HTD 8M, T5 og AT5. Vælg remmen under Rilletype; antallet af tænder bestemmer størrelsen.\n\nTil en aksel med feder sætter du Boringens form til Notgang. Den følger DIN 6885-1 for akseldiameteren eller tager din egen bredde og dybde. Det virker også på tandhjul, Hirth-led og drejeknapper.\n\nPrint først et tyndt prøvestykke, og prøv det med din rem."
     },
     "image": {
-      "file": "egg-hinge-gemstones.jpg",
+      "file": "timing-belt-pulleys.jpg",
       "width": 1200,
-      "height": 708
-    }
-  },
-  {
-    "title": {
-      "en": "A ship's hull from its ribs",
-      "de": "Ein Schiffsrumpf aus seinen Spanten",
-      "da": "Et skibsskrog af sine spanter"
-    },
-    "body": {
-      "en": "“Loft sketches” now runs through up to twelve sketches or SVGs. Stack them lying flat, each at a height of its own, select them all and click the tool.\n\nSwitch on “Smooth through the sketches” for one curve through all of them. Then turn the body to lay the hull down.",
-      "de": "„Übergang aus Skizzen“ geht jetzt durch bis zu zwölf Skizzen oder SVGs. Staple sie flach liegend, jede auf ihrer eigenen Höhe, wähle alle aus und klicke auf das Werkzeug.\n\nMit „Glatt durch die Skizzen“ läuft eine Kurve durch alle hindurch. Danach drehst du den Körper, und der Rumpf liegt.",
-      "da": "“Overgang mellem skitser” går nu gennem op til tolv skitser eller SVG'er. Stabl dem liggende fladt, hver i sin egen højde, vælg dem alle, og klik på værktøjet.\n\nMed “Jævn gennem skitserne” løber én kurve gennem dem alle. Drej derefter legemet for at lægge skroget ned."
+      "height": 464
     },
     "guide": {
-      "section": "intersection"
-    },
-    "image": {
-      "file": "loft-ribs-hull.jpg",
-      "width": 1200,
-      "height": 707
+      "section": "gears"
     }
   },
   {
     "title": {
-      "en": "An egg that opens on a hinge",
-      "de": "Ein Ei zum Aufklappen",
-      "da": "Et æg, der kan klappes op"
+      "en": "Shelf connector: screw heads inside the slots",
+      "de": "Regalverbinder: Schraubenköpfe innen in den Nuten",
+      "da": "Hyldesamler: skruehoveder inde i noterne"
     },
     "body": {
-      "en": "Under Parts, choose “Halves, hinged”: the egg opens like a box, snaps shut at the front and has a small tab to open it by.\n\nPrint both halves as they stand, put them together and push a piece of 1.75 mm filament through the hinge. The settings say how long it has to be.",
-      "de": "Wähle beim Ei unter „Teile“ „Mit Scharnier“: Es geht auf wie eine Dose, rastet vorn ein und hat eine kleine Lasche zum Öffnen.\n\nDrucke beide Hälften, wie sie stehen, setze sie zusammen und schiebe ein Stück 1,75-mm-Filament durch das Scharnier. Wie lang es sein muss, steht in den Einstellungen.",
-      "da": "Vælg “Halvdele, med hængsel” ved ægget under “Dele”: Det åbnes som en æske, klikker i foran og har en lille flig at åbne med.\n\nPrint begge halvdele, som de står, sæt dem sammen, og skub et stykke 1,75 mm filament gennem hængslet. Indstillingerne siger, hvor langt det skal være."
+      "en": "Countersink inside the slots lets the screw heads sit flush where the boards rest instead of on the outer faces, so you can screw the connector on before the boards go in.",
+      "de": "Mit „Senkung innen in den Nuten“ sitzen die Schraubenköpfe bündig dort, wo die Bretter anliegen, statt außen. So lässt sich der Verbinder festschrauben, bevor die Bretter eingesteckt werden.",
+      "da": "Med Undersænkning inde i noterne flugter skruehovederne dér, hvor pladerne ligger an, i stedet for på ydersiderne. Så kan samleren skrues fast, før pladerne sættes i."
     },
     "guide": {
-      "section": "egg"
+      "chapter": "threads",
+      "section": "shelfConnector"
     }
   },
   {
     "title": {
-      "en": "New shape: a stepper motor to build around",
-      "de": "Neue Form: ein Schrittmotor zum Drumherumbauen",
-      "da": "Ny form: en stepmotor at bygge omkring"
+      "en": "All shapes and settings as a PDF",
+      "de": "Alle Formen und Einstellungen als PDF",
+      "da": "Alle former og indstillinger som PDF"
     },
     "body": {
-      "en": "The shape library has a NEMA 17 motor true to size, in five lengths from 20 to 60 mm.\n\nMake it a hole and group it with your mount or case, and it cuts its own place. The screw holes, the round pilot and the connector can reach on through the wall.",
-      "de": "In der Formenbibliothek gibt es einen NEMA-17-Motor in echter Größe, in fünf Längen von 20 bis 60 mm.\n\nMach ihn zum Loch und gruppiere ihn mit deiner Halterung oder deinem Gehäuse, dann schneidet er seinen Platz aus. Schraubenlöcher, Zentrierbund und Stecker können durch die Wand hindurchreichen.",
-      "da": "Formbiblioteket har en NEMA 17-motor i naturlig størrelse, i fem længder fra 20 til 60 mm.\n\nGør den til et hul, og gruppér den med din holder eller dit kabinet, så skærer den sin egen plads. Skruehullerne, den runde krave og stikket kan nå videre gennem væggen."
-    },
-    "guide": {
-      "section": "stepperMotor"
-    }
-  },
-  {
-    "title": {
-      "en": "Presentation with your own text",
-      "de": "Präsentation mit eigenem Text",
-      "da": "Præsentation med din egen tekst"
-    },
-    "body": {
-      "en": "“Text” beside “Background” puts a few lines into a corner of the presentation: the name of the model, the customer, a job number or the date.\n\nYou choose the corner and the colours, with or without a box. The text is in the saved video and GIF too, and is kept with the design.",
-      "de": "„Text“ neben „Hintergrund“ setzt ein paar Zeilen in eine Ecke der Präsentation: den Namen des Modells, den Kunden, eine Auftragsnummer oder das Datum.\n\nEcke und Farben wählst du selbst, mit oder ohne Kasten. Der Text steht auch im gespeicherten Video und GIF und bleibt beim Entwurf.",
-      "da": "»Tekst« ved siden af »Baggrund« sætter et par linjer i et hjørne af præsentationen: modellens navn, kunden, et ordrenummer eller datoen.\n\nDu vælger selv hjørnet og farverne, med eller uden boks. Teksten er også med i den gemte video og GIF og bliver hos designet."
-    },
-    "guide": {
-      "section": "viewMode"
-    },
-    "image": {
-      "file": "presentation-text.jpg",
-      "width": 1200,
-      "height": 708
-    }
-  },
-  {
-    "title": {
-      "en": "A bar along a measurement",
-      "de": "Ein Stab entlang eines Maßes",
-      "da": "En stang langs en måling"
-    },
-    "body": {
-      "en": "Measure between two points, click “Bar along a measurement” at the tape measure and then the measurement: a cylinder runs from one point to the other.\n\nUse it as a strut or a tie rod. You set how thick it is and how far it runs past each point.",
-      "de": "Miss zwischen zwei Punkten, klicke beim Maßband auf „Stab entlang eines Maßes“ und dann auf das Maß: Ein Zylinder läuft von einem Punkt zum anderen.\n\nNimm ihn als Strebe oder Zugstange. Du stellst ein, wie dick er ist und wie weit er über die Punkte hinausgeht.",
-      "da": "Mål mellem to punkter, klik på »Stang langs en måling« ved målebåndet og derefter på målingen: en cylinder løber fra det ene punkt til det andet.\n\nBrug den som skråstiver eller trækstang. Du vælger tykkelsen og hvor langt den går forbi punkterne."
-    },
-    "guide": {
-      "section": "tapeMeasure"
-    }
-  },
-  {
-    "title": {
-      "en": "Bricks and roofs in H0, TT or N",
-      "de": "Ziegel und Dächer in H0, TT oder N",
-      "da": "Mursten og tage i H0, TT eller N"
-    },
-    "body": {
-      "en": "The surface texture has a new Scale field for bricks, siding, half-timbering, stones and roofs.\n\nPick the scale of your model, and the sizes fit windows and doors of the same scale.",
-      "de": "Die Oberflächenstruktur hat ein neues Feld für den Maßstab, bei Ziegeln, Verschalung, Fachwerk, Steinen und Dach.\n\nWähle den Maßstab deines Modells, und die Maße passen zu Fenstern und Türen im selben Maßstab.",
-      "da": "Overfladestrukturen har et nyt felt til målestok for mursten, beklædning, bindingsværk, sten og tag.\n\nVælg din models målestok, så passer målene til vinduer og døre i samme målestok."
-    },
-    "guide": {
-      "section": "surfaceTexture"
-    }
-  },
-  {
-    "title": {
-      "en": "A fillet with two sizes",
-      "de": "Verrundung mit zwei Maßen",
-      "da": "En afrunding med to mål"
-    },
-    "body": {
-      "en": "\"Fillet\" has a new switch, \"Uneven (two sizes)\": the rounding then reaches further along one face than along the other, an oval instead of a quarter circle. A lid can get a soft top edge that runs far down the side, for example, and the top stays almost as large as it was.\n\nSet one size for the flat face and one for the faces beside it; \"Swap sizes\" turns them round. The body stays exact, and \"Edit\" brings both sizes back.",
-      "de": "Das Werkzeug „Verrundung“ hat einen neuen Schalter „Ungleich (zwei Maße)“: Die Rundung reicht dann auf einer Fläche weiter als auf der anderen, ein Oval statt eines Viertelkreises. So bekommt zum Beispiel ein Deckel eine weiche Oberkante, die weit an der Seite herunterläuft, und die Oberseite bleibt fast so groß wie vorher.\n\nEin Maß gilt auf der flachen Fläche, eines auf den Flächen daneben; „Maße tauschen“ dreht beide um. Der Körper bleibt exakt, und „Ändern“ bringt beide Maße zurück.",
-      "da": "Værktøjet \"Rund\" har en ny kontakt, \"Uens (to mål)\": afrundingen når så længere ud på den ene flade end på den anden, en oval i stedet for en kvart cirkel. Et låg kan for eksempel få en blød overkant, der løber langt ned ad siden, mens oversiden bliver næsten lige så stor som før.\n\nEt mål gælder på den flade flade og et på fladerne ved siden af; \"Byt om på mål\" bytter dem. Legemet forbliver eksakt, og \"Redigér\" henter begge mål tilbage."
-    },
-    "guide": {
-      "section": "edgeTreatment"
-    }
-  },
-  {
-    "title": {
-      "en": "Magnets that hold without glue",
-      "de": "Magnete, die ohne Kleber halten",
-      "da": "Magneter der holder uden lim"
-    },
-    "body": {
-      "en": "In the magnet pocket the room round the magnet may now be below 0. The pocket is then a little smaller than the magnet and holds it by itself. Measure the magnet first.\n\nA chamfer at the opening lets it go in more easily.",
-      "de": "Bei der Magnettasche darf das Spiel rund um den Magneten jetzt unter 0 liegen. Die Tasche ist dann etwas kleiner als der Magnet und hält ihn von selbst. Miss den Magneten vorher.\n\nMit einer Fase an der Öffnung geht er leichter hinein.",
-      "da": "I magnetlommen må pladsen rundt om magneten nu være under 0. Lommen er så lidt mindre end magneten og holder den selv. Mål magneten først.\n\nEn affasning ved åbningen gør det lettere at få den i."
-    },
-    "guide": {
-      "section": "magnetPocket"
-    }
-  },
-  {
-    "title": {
-      "en": "Punch to a depth",
-      "de": "Stanzen bis zu einer Tiefe",
-      "da": "Udstans til en dybde"
-    },
-    "body": {
-      "en": "Punch can now stop at a depth instead of cutting straight through: the outline of one body becomes a pocket with a flat floor in another, for a logo in a lid or a place for a part to sit in.\n\nSelect the punch and then the body, click Punch, choose To a depth and set how deep. The punch stays, to be moved and used again.",
-      "de": "Stanzen kann jetzt in einer Tiefe aufhören, statt ganz durchzugehen: Der Umriss eines Körpers wird zur Tasche mit ebenem Boden in einem anderen, für ein Logo im Deckel oder einen Platz, in dem ein Teil sitzt.\n\nWähle den Stempel und dann den Körper, klicke auf Stanzen, wähle Bis zu einer Tiefe und stell ein, wie tief. Der Stempel bleibt, zum Verschieben und Wiederverwenden.",
-      "da": "Udstans kan nu stoppe i en dybde i stedet for at gå lige igennem: Omridset af et legeme bliver til en lomme med flad bund i et andet, til et logo i et låg eller en plads, hvor en del kan sidde.\n\nVælg stemplet og derefter legemet, klik på Udstans, vælg Til en dybde og angiv hvor dyb. Stemplet bliver, så du kan flytte det og bruge det igen."
-    },
-    "guide": {
-      "section": "punch"
-    }
-  },
-  {
-    "title": {
-      "en": "Draw the vase like a sketch",
-      "de": "Die Vase zeichnen wie eine Skizze",
-      "da": "Tegn vasen som en skitse"
-    },
-    "body": {
-      "en": "In “Draw the vase”, hold Alt and drag a line to bend it, or Alt and click a point to switch between corner and round.\n\n“Add or Remove Points” stays on until you press Esc.",
-      "de": "Halte bei „Vase zeichnen“ Alt gedrückt und ziehe an einer Linie, um sie zu biegen, oder klicke mit Alt auf einen Punkt, um zwischen Ecke und Rund zu wechseln.\n\nDas Hinzufügen und Entfernen von Punkten bleibt an, bis du Esc drückst.",
-      "da": "Hold Alt nede i »Tegn vasen« og træk i en linje for at bøje den, eller Alt-klik på et punkt for at skifte mellem hjørne og rund.\n\nAt tilføje og fjerne punkter bliver ved, til du trykker Esc."
-    },
-    "guide": {
-      "section": "vase"
-    }
-  },
-  {
-    "title": {
-      "en": "A holder that fits: hollow outward with clearance",
-      "de": "Ein Halter, der passt: nach außen aushöhlen mit Spiel",
-      "da": "En holder der passer: udhul udad med spillerum"
-    },
-    "body": {
-      "en": "When you hollow a body with “Outward”, you can now set a clearance, so the part slides into its holder and out again. The bottom stays without it, since the part stands there.\n\nTick “Keep the original and add the hollow body as a new body”, and the part stays where it is.",
-      "de": "Beim Aushöhlen mit „Nach außen“ kannst du jetzt ein Spiel einstellen, damit das Teil in seinen Halter und wieder heraus gleitet. Der Boden bleibt ohne, denn darauf steht das Teil.\n\nMit dem Haken bei „Original behalten und den ausgehöhlten Körper als neuen Körper hinzufügen“ bleibt das Teil, wo es ist.",
-      "da": "Når du udhuler et legeme med “Udad”, kan du nu angive et spillerum, så emnet glider ned i holderen og op igen. Bunden får intet, for emnet står på den.\n\nSæt flueben ved “Behold originalen og tilføj det udhulede legeme”, så bliver emnet, hvor det er."
-    },
-    "guide": {
-      "section": "hollowing"
-    }
-  },
-  {
-    "title": {
-      "en": "Fill or cover the slots of a profile bar",
-      "de": "Nuten am Profilstab füllen oder abdecken",
-      "da": "Fyld eller dæk rillerne i en profilstang"
-    },
-    "body": {
-      "en": "The Slotted extrusion has two new switches. “Slot filler” lays a solid bar beside it that fills a slot down to its floor. “Snap-in strip” lays a cover that you press into a slot from outside and lift out again.\n\nBoth follow the bar's size and length and print without supports.",
-      "de": "Das Nutprofil hat zwei neue Schalter. „Nutfüller“ legt eine volle Leiste daneben, die eine Nut bis zum Grund füllt, „Einrastleiste“ einen Abdeckstreifen, den du von außen in die Nut drückst und wieder heraushebst.\n\nBeide folgen Größe und Länge des Profils und drucken ohne Stützen.",
-      "da": "Noteprofilet har to nye kontakter. “Massiv notfyldning” lægger en massiv liste ved siden af, der fylder en rille helt til bunden, “Klikliste” en dækliste, du trykker ned i rillen udefra og vipper op igen.\n\nBegge følger stangens størrelse og længde og printes uden støtte."
-    },
-    "guide": {
-      "section": "profileBar"
-    }
-  },
-  {
-    "title": {
-      "en": "Adapter: a bend as thick as its ends",
-      "de": "Adapter: im Bogen so dick wie an den Enden",
-      "da": "Adapter: bøjningen er lige så tyk som enderne"
-    },
-    "body": {
-      "en": "The Adapter window has a new switch, “Keep diameter”. A bend between two pipes no longer gets thinner in the middle, and the wall stays as thick too.\n\nIf the bend is too tight for the thickness, the window tells you.",
-      "de": "Im Fenster „Adapter“ gibt es den neuen Schalter „Durchmesser halten“. Ein Bogen zwischen zwei Rohren wird in der Mitte nicht mehr dünner, und auch die Wand bleibt gleich dick.\n\nIst der Bogen für die Dicke zu eng, sagt es dir das Fenster.",
-      "da": "Adapter-vinduet har en ny kontakt, “Behold diameteren”. En bøjning mellem to rør bliver ikke længere tyndere på midten, og væggen holder også sin tykkelse.\n\nEr bøjningen for snæver til tykkelsen, siger vinduet det."
-    },
-    "guide": {
-      "section": "intersection"
-    }
-  },
-  {
-    "title": {
-      "en": "Corrugated sheet: R panel and Ag panel",
-      "de": "Wellblech: R-Panel und Ag-Panel",
-      "da": "Bølgeplade: R-panel og Ag-panel"
-    },
-    "body": {
-      "en": "The two sheets most metal buildings in North America are clad with are now profiles of the corrugated sheet, in the proportions of the real ones. Make the sheet a whole number of pitches wide and they come out exactly.",
-      "de": "Die beiden Bleche, mit denen in Nordamerika die meisten Metallhallen verkleidet sind, gibt es jetzt als Profile des Wellblechs, im Verhältnis der echten. Ist das Blech eine ganze Zahl von Abständen breit, stimmen sie genau.",
-      "da": "De to plader, som de fleste metalbygninger i Nordamerika er beklædt med, er nu profiler af bølgepladen, i samme forhold som de ægte. Gør pladen et helt antal afstande bred, så passer de præcist."
-    },
-    "guide": {
-      "section": "corrugatedSheet"
-    }
-  },
-  {
-    "title": {
-      "en": "Does the lid fit its box?",
-      "de": "Passt der Deckel auf die Kiste?",
-      "da": "Passer låget på æsken?"
-    },
-    "body": {
-      "en": "“Check clearance” now measures every lid from “Make lid” as if it were closed, wherever it lies in your design. You see the narrowest gap at the side before you print.\n\nIf the lid does not go on, the part in the way shows red. Lids that screw, slide or swing shut are listed as not checked.",
-      "de": "„Spiel prüfen“ misst jetzt jeden Deckel aus dem Deckel-Werkzeug so, als wäre er geschlossen, egal wo er im Entwurf liegt. Du siehst den engsten Spalt an der Seite, bevor du druckst.\n\nGeht der Deckel nicht drauf, erscheint rot, was im Weg ist. Deckel zum Schrauben, Schieben oder Klappen stehen als nicht geprüft in der Liste.",
-      "da": "“Tjek spillerum” måler nu hvert låg fra lågværktøjet, som om det var lukket, uanset hvor det ligger i dit design. Du ser den smalleste spalte i siden, før du printer.\n\nHvis låget ikke går på, vises det, der er i vejen, med rødt. Låg, der skrues, skubbes eller klappes i, står som ikke tjekket."
-    },
-    "guide": {
-      "section": "clearanceCheck"
-    }
-  },
-  {
-    "title": {
-      "en": "Wall System: choose the number of hooks",
-      "de": "Wall System: Anzahl der Haken wählen",
-      "da": "Wall System: vælg antallet af kroge"
-    },
-    "body": {
-      "en": "The Nordic Hook, Box and Cup have a new field, “Number of hooks”. Type 2, and two hooks spread evenly over the back, always so that they fit the board.\n\nIf there is no room for them, the part gets wider. 0 puts a hook at every slot again.",
-      "de": "Nordic Hook, Box und Cup haben das neue Feld „Anzahl der Haken“. Tippe 2 ein, und zwei Haken verteilen sich gleichmäßig auf der Rückseite, immer passend zur Lochwand.\n\nFehlt der Platz dafür, wird das Teil breiter. 0 setzt wieder an jeden Schlitz einen Haken.",
-      "da": "Nordic Hook, Box og Cup har fået feltet “Antal kroge”. Skriv 2, og to kroge fordeles jævnt på bagsiden, altid så de passer til hulpladen.\n\nEr der ikke plads til dem, bliver delen bredere. 0 sætter igen en krog ved hver slids."
-    },
-    "guide": {
-      "section": "skadis"
-    }
-  },
-  {
-    "title": {
-      "en": "Upright edges of a group stay in one piece",
-      "de": "Senkrechte Kanten einer Gruppe bleiben ganz",
-      "da": "Lodrette kanter i en gruppe forbliver hele"
-    },
-    "body": {
-      "en": "Group two bodies that stand flush on each other, such as a plate and a frame of the same size, and their shared edges are now one edge each for Fillet and Chamfer. Before, such an edge could come in two pieces, one per body, when the bodies were a tiny rounding apart.\n\nThis also works in your existing designs. Fillets and chamfers you already have stay as they are. If a group has one on such an edge, remove it and lay it again to get the whole edge.\n\nThe STEP file has them whole as well: walls and edges that run on from one part of a group to the next are now one, so they are easier to work with in another CAD program.",
-      "de": "Gruppierst du zwei Körper, die bündig aufeinander stehen, etwa eine Platte und einen gleich großen Rahmen, sind ihre gemeinsamen Kanten für Verrundung und Fase jetzt je eine Kante. Bisher konnte so eine Kante in zwei Stücken kommen, eines je Körper, wenn die Körper um eine winzige Rundung versetzt lagen.\n\nDas gilt auch in deinen vorhandenen Entwürfen. Verrundungen und Fasen, die du schon hast, bleiben, wie sie sind. Hat eine Gruppe schon eine an so einer Kante, entferne sie und lege sie neu an, dann bekommst du die ganze Kante.\n\nAuch in der STEP-Datei sind sie jetzt ganz: Wände und Kanten, die von einem Teil einer Gruppe zum nächsten durchgehen, sind eine Fläche und eine Kante. So lassen sie sich in einem anderen CAD-Programm leichter weiterbearbeiten.",
-      "da": "Når du grupperer to legemer, der står plant med hinanden, for eksempel en plade og en ramme i samme størrelse, er deres fælles kanter nu én kant hver for Rund og Fas. Før kunne en sådan kant komme i to stykker, ét pr. legeme, når legemerne lå en lillebitte afrunding fra hinanden.\n\nDet virker også i dine eksisterende designs. Afrundinger og faser, du allerede har, bliver, som de er. Har en gruppe allerede en på sådan en kant, så fjern den og læg den på igen, så får du hele kanten.\n\nI STEP-filen er de også hele: Vægge og kanter, der fortsætter fra én del af en gruppe til den næste, er nu én, så de er lettere at arbejde med i et andet CAD-program."
-    },
-    "guide": {
-      "section": "edgeTreatment"
-    }
-  },
-  {
-    "title": {
-      "en": "A moulding stays on the wall you pick",
-      "de": "Die Zierleiste bleibt an der gewählten Wand",
-      "da": "Listen bliver på den væg, du vælger"
-    },
-    "body": {
-      "en": "If you picked the smaller wall of a box with “Pick a face”, the moulding on its upright edges lay on the walls beside it, and the corners stayed open.\n\nNow the whole frame stays on the wall you picked.",
-      "de": "Hast du mit „Fläche wählen“ die kleinere Wand eines Quaders gewählt, lag die Leiste an den senkrechten Kanten auf den Wänden daneben, und die Ecken blieben offen.\n\nJetzt bleibt der ganze Rahmen an der Wand, die du gewählt hast.",
-      "da": "Valgte du den mindste væg på en kasse med „Vælg en flade“, lå listen ved de lodrette kanter på væggene ved siden af, og hjørnerne stod åbne.\n\nNu bliver hele rammen på den væg, du har valgt."
-    },
-    "guide": {
-      "section": "moulding"
-    }
-  },
-  {
-    "title": {
-      "en": "A tube grows with its inner diameter",
-      "de": "Ein Rohr wächst mit seinem Innendurchmesser",
-      "da": "Et rør vokser med sin indvendige diameter"
-    },
-    "body": {
-      "en": "Type an inner diameter that is wider than the tube, and the tube grows: the wall stays and the outer diameter follows. On a tube with a 4 mm wall, 30 inside gives 38 outside.\n\nThis works for round tubes and rings, and now for square, hexagonal and octagonal tubes too.",
-      "de": "Tippe einen Innendurchmesser ein, der größer ist als das Rohr, und das Rohr wächst: Die Wand bleibt, der Außendurchmesser folgt. Bei 4 mm Wand ergibt innen 30 dann außen 38.\n\nDas geht bei runden Rohren und Ringen und jetzt auch bei quadratischen, sechseckigen und achteckigen Rohren.",
-      "da": "Skriv en indvendig diameter, der er større end røret, og røret vokser: Væggen bliver, og den udvendige diameter følger med. Med en væg på 4 mm giver 30 indvendigt så 38 udvendigt.\n\nDet virker for runde rør og ringe og nu også for firkantede, sekskantede og ottekantede rør."
+      "en": "A catalogue of every shape with every setting, its range and what it does (English). The link is at the top of the shape library.",
+      "de": "Ein Katalog aller Formen mit jeder Einstellung, ihrem Bereich und ihrer Wirkung (auf Englisch). Der Link steht oben in der Formenbibliothek.",
+      "da": "Et katalog over alle former med hver indstilling, dens område og virkning (på engelsk). Linket står øverst i formbiblioteket."
     },
     "guide": {
       "chapter": "shapes"
@@ -316,122 +52,26 @@
   },
   {
     "title": {
-      "en": "Knurled knobs with a clean edge",
-      "de": "Rändel mit sauberem Rand",
-      "da": "Rifling med en ren kant"
+      "en": "Large designs: much smaller history, faster saving",
+      "de": "Große Entwürfe: viel kleinerer Verlauf, schnelleres Speichern",
+      "da": "Store designs: meget mindre historik, hurtigere gemning"
     },
     "body": {
-      "en": "Knurling, grooves and honeycomb cut into a round body now end in one straight line. Knurling looks the same at the top and at the bottom.\n\nIt takes fewer triangles too: a knob we measured has 3,368 instead of 6,168. In a saved design, change the texture once to get the new edge.",
-      "de": "Rändel, Rillen und Waben, die in einen runden Körper eingeschnitten sind, enden jetzt in einer geraden Linie. Rändel sehen oben und unten gleich aus.\n\nDas braucht auch weniger Dreiecke: Ein gemessener Drehknopf hat 3.368 statt 6.168. In einem gespeicherten Entwurf bekommst du den neuen Rand, sobald du die Oberfläche einmal änderst.",
-      "da": "Rifling, riller og bikager, der er skåret ind i et rundt legeme, ender nu i én lige linje. Rifling ser ens ud foroven og forneden.\n\nDet kræver også færre trekanter: En knap, vi målte, har 3.368 i stedet for 6.168. I et gemt design får du den nye kant, når du ændrer overfladestrukturen én gang."
-    },
-    "guide": {
-      "section": "surfaceTexture"
+      "en": "A long history used to store every body again at each step. Now each unchanged body is stored once: with a reported design the data fell from 46 to 3 MB, and a further save now stops clicks for under 0.1 instead of about 0.3 seconds. Such a .lyl file needs this version or newer to open.",
+      "de": "Ein langer Verlauf speicherte bisher bei jedem Schritt jeden Körper neu. Jetzt wird jeder unveränderte Körper nur einmal gespeichert: Bei einem gemeldeten Entwurf schrumpften die Daten von 46 auf 3 MB, und ein weiteres Speichern hält Klicks noch unter 0,1 statt etwa 0,3 Sekunden auf. Eine solche .lyl-Datei braucht zum Öffnen diese Version oder eine neuere.",
+      "da": "En lang historik gemte før hvert legeme igen ved hvert trin. Nu gemmes hvert uændret legeme kun én gang: Med et indrapporteret design faldt dataene fra 46 til 3 MB, og en ny gemning forsinker nu klik under 0,1 i stedet for cirka 0,3 sekunder. Sådan en .lyl-fil kræver denne version eller nyere for at kunne åbnes."
     }
   },
   {
     "title": {
-      "en": "Backup reminders count every backup",
-      "de": "Die Erinnerung zählt jede Sicherung",
-      "da": "Påmindelsen tæller hver sikkerhedskopi"
+      "en": "Paint opens faster on very large meshes, and small fixes",
+      "de": "Bemalen öffnet bei sehr großen Netzen schneller, dazu kleine Korrekturen",
+      "da": "Mal åbner hurtigere på meget store net, og små rettelser"
     },
     "body": {
-      "en": "Until now only a complete \"Back up all\" counted, so layerling could remind you although you had just backed up.\n\nNow \"Back up\" for chosen designs or a folder counts too, and so does a design saved as a .lyl file. Opening a design without changing it no longer makes its backup look old. The reminder names the designs that are in no backup yet.",
-      "de": "Bisher zählte nur ein vollständiges „Alle sichern“. Darum konnte layerling dich erinnern, obwohl du gerade erst gesichert hattest.\n\nJetzt zählt auch „Sichern“ für ausgewählte Entwürfe oder einen Ordner, ebenso ein Entwurf, den du als .lyl-Datei speicherst. Einen Entwurf nur zu öffnen lässt seine Sicherung nicht mehr alt aussehen. Die Erinnerung nennt die Entwürfe, die noch in keiner Sicherung sind.",
-      "da": "Hidtil talte kun en komplet „Sikkerhedskopiér alle“, så layerling kunne minde dig om det, selv om du lige havde sikkerhedskopieret.\n\nNu tæller „Sikkerhedskopiér“ for valgte designs eller en mappe også, og det gør et design gemt som en .lyl-fil også. At åbne et design uden at ændre det får ikke længere dets sikkerhedskopi til at se gammel ud. Påmindelsen nævner de designs, der endnu ikke er i en sikkerhedskopi."
-    },
-    "guide": {
-      "section": "yourBackup"
-    }
-  },
-  {
-    "title": {
-      "en": "STEP: a ruined wall goes out whole",
-      "de": "STEP: Die zerbrochene Mauer kommt ganz an",
-      "da": "STEP: Den ødelagte mur kommer helt med"
-    },
-    "body": {
-      "en": "If you broke a brick wall with \"Ruin\" more than once, the STEP file could hold only a crumb of it, and nothing told you. Now the wall goes out as you see it, and much sooner.\n\nlayerling also compares every other group with holes with the body in the editor. If one cannot be written correctly, it is left out and the message names it. If you have exported a wall that was broken twice, export it again.",
-      "de": "Hast du eine Ziegelmauer mehrmals mit „Ruine“ aufgebrochen, konnte in der STEP-Datei nur ein Krümel davon stehen, ohne dass du es erfahren hast. Jetzt kommt die Mauer so in die Datei, wie du sie siehst, und das viel schneller.\n\nAuch jede andere Gruppe mit Löchern vergleicht layerling jetzt mit dem Körper im Editor. Lässt sich eine nicht richtig schreiben, bleibt sie weg und die Meldung nennt sie. Hast du eine zweimal aufgebrochene Mauer schon exportiert, exportiere sie noch einmal.",
-      "da": "Hvis du havde brudt en murstensmur med \"Ruin\" mere end én gang, kunne STEP-filen nøjes med en krumme af den, uden at du fik det at vide. Nu kommer muren med, som du ser den, og det går meget hurtigere.\n\nlayerling sammenligner også alle andre grupper med huller med legemet i editoren. Kan en af dem ikke skrives rigtigt, bliver den udeladt, og meddelelsen nævner den. Har du allerede eksporteret en mur, der er brudt to gange, så eksportér den igen."
-    },
-    "guide": {
-      "section": "exporting"
-    }
-  },
-  {
-    "title": {
-      "en": "Random holes that differ from each other",
-      "de": "Zufällige Löcher, die nicht alle gleich sind",
-      "da": "Tilfældige huller, der ikke er ens"
-    },
-    "body": {
-      "en": "The hole pattern tool can now make the holes of the \"Random\" arrangement different from each other. \"Size spread\" makes each one a little smaller or larger, \"Turn spread\" turns each one its own way.\n\nThis suits vents that should look less regular, and your own shapes as well, such as stones, studs or trees on a base. The distance to the edge and between the holes is kept for the largest one. At 0 everything is as before.",
-      "de": "Das Lochmuster kann die Löcher der Anordnung „Zufällig“ jetzt verschieden machen. „Streuung der Größe“ macht jedes etwas kleiner oder größer, „Streuung der Drehung“ dreht jedes anders.\n\nDas passt zu Lüftungslöchern, die weniger gleichmäßig aussehen sollen, und auch zu eigenen Formen, etwa Steinen, Noppen oder Bäumen auf einer Platte. Die Abstände zum Rand und zueinander gelten für das größte Loch. Bei 0 bleibt alles wie bisher.",
-      "da": "Hulmønster kan nu gøre hullerne i opstillingen \"Tilfældig\" forskellige fra hinanden. \"Spredning i størrelse\" gør hvert hul lidt mindre eller større, og \"Spredning i drejning\" drejer hvert af dem på sin egen måde.\n\nDet passer til ventilationshuller, der skal se mindre ensartede ud, og også til dine egne former, for eksempel sten, knopper eller træer på en plade. Afstanden til kanten og mellem hullerne gælder for det største hul. Ved 0 er alt som før."
-    },
-    "guide": {
-      "section": "holePattern"
-    }
-  },
-  {
-    "title": {
-      "en": "Offset a picture frame in seconds",
-      "de": "Bilderrahmen in Sekunden versetzen",
-      "da": "Forskyd en billedramme på få sekunder"
-    },
-    "body": {
-      "en": "\"Offset\" on a square picture frame could take up to two minutes, also on the one a new frame starts as. It now takes seconds.\n\nThis goes for the profiles \"Ogee (S curve)\", \"Channel\" and \"Flat band with bead\". As before, the result is a body of triangles. With a straight profile, or rounded or oval, the frame stays an exact body.",
-      "de": "Der „Versatz“ konnte bei einem eckigen Bilderrahmen bis zu zwei Minuten dauern, auch bei dem, mit dem ein neuer Rahmen beginnt. Jetzt sind es Sekunden.\n\nDas gilt für die Profile „Karnies (S-Linie)“, „Rinne“ und „Plattleiste mit Perlstab“. Das Ergebnis ist wie bisher ein Körper aus Dreiecken. Mit geradem Profil, abgerundet oder oval bleibt der Rahmen ein exakter Körper.",
-      "da": "\"Forskydning\" på en firkantet billedramme kunne tage op til to minutter, også på den, en ny ramme begynder med. Nu tager det sekunder.\n\nDet gælder profilerne \"Karnis (S-kurve)\", \"Rille\" og \"Fladliste med perlestav\". Resultatet er som før et legeme af trekanter. Med en lige profil, afrundet eller oval forbliver rammen et eksakt legeme."
-    },
-    "guide": {
-      "section": "pictureFrame"
-    }
-  },
-  {
-    "title": {
-      "en": "Dimensions go along when a body changes size",
-      "de": "Maße gehen mit, wenn sich ein Körper ändert",
-      "da": "Mål følger med, når et legeme ændres"
-    },
-    "body": {
-      "en": "Measure the slot of a profile bar with the tape measure and then make the bar larger: the dimension stays on its corners and shows the new value. Before, it disappeared or showed a wrong number.\n\nThis works for corners and edges of most shapes.",
-      "de": "Miss mit dem Maßband die Nut eines Profilstabs und mach den Stab dann größer: Das Maß bleibt an seinen Ecken und zeigt den neuen Wert. Bisher verschwand es oder zeigte eine falsche Zahl.\n\nDas klappt an Ecken und Kanten der meisten Formen.",
-      "da": "Mål noten i en profilstang med målebåndet, og gør så stangen større: Målet bliver på sine hjørner og viser den nye værdi. Før forsvandt det eller viste et forkert tal.\n\nDet virker på hjørner og kanter af de fleste former."
-    },
-    "guide": {
-      "section": "tapeMeasure"
-    }
-  },
-  {
-    "title": {
-      "en": "Pipe clamp: room for washers",
-      "de": "Rohrschelle: Platz für Unterlegscheiben",
-      "da": "Rørbøjle: plads til spændeskiver"
-    },
-    "body": {
-      "en": "The new \"Ear length\" makes the ears of a pipe clamp longer, up to 100 mm. The screw hole sits in the middle.\n\nFor a washer on each side, also switch off \"Sink the screw head\" and \"Nut pocket\".",
-      "de": "Mit „Ohrlänge“ werden die Ohren einer Rohrschelle länger, bis 100 mm. Das Schraubenloch sitzt in der Mitte.\n\nFür eine Unterlegscheibe auf jeder Seite schalte auch „Schraubenkopf versenken“ und „Mutterntasche“ aus.",
-      "da": "Med \"Ørelængde\" bliver ørerne på en rørbøjle længere, op til 100 mm. Skruehullet sidder i midten.\n\nTil en spændeskive på hver side skal du også slå \"Forsænk skruehoved\" og \"Møtriklomme\" fra."
-    },
-    "guide": {
-      "section": "pipeClamp"
-    }
-  },
-  {
-    "title": {
-      "en": "Building bricks: thicker walls, own fit for the pins",
-      "de": "Bausteine: dickere Wände, eigene Passung für die Stifte",
-      "da": "Byggeklodser: tykkere vægge, egen pasning til stifterne"
-    },
-    "body": {
-      "en": "Your bricks do not hold when only the edge sits on studs? Set \"Wall thickness\" to 1.5 mm, and the walls touch the studs. Print a small test brick first.\n\n\"Own fit underneath\" now has one slider for the tubes and one for the thin pins under narrow bricks.",
-      "de": "Deine Steine halten nicht, wenn nur der Rand auf Noppen sitzt? Stelle „Wandstärke“ auf 1,5 mm, dann berühren die Wände die Noppen. Drucke zuerst einen kleinen Probestein.\n\n„Eigene Passung für die Unterseite“ hat jetzt je einen Regler für die Röhren und für die dünnen Stifte unter schmalen Steinen.",
-      "da": "Holder dine klodser ikke, når kun kanten sidder på knopper? Sæt \"Vægtykkelse\" til 1,5 mm, så rører væggene knopperne. Print først en lille prøveklods.\n\n\"Egen pasning til undersiden\" har nu en skyder til rørene og en til de tynde stifter under smalle klodser."
-    },
-    "guide": {
-      "section": "brick"
+      "en": "On a very large mesh, such as a scan, Paint now opens about twice as fast.\n\n– Check clearance: no false alarm any more after merging a box with draw latches into one body.\n– Edge tool: cancelling stops the search for the largest size at once.\n– Hollow: walls and floor stay flat when a body with a rounded edge and sharp inner edges is resized.\n– Shelf connector: a tiny gap in a few T and cross pieces is closed.\n– Turned bodies: changed corner radii and text layouts show at once.\n– Settings: a pulley's starting values follow the groove you choose.",
+      "de": "Bei einem sehr großen Netz, etwa einem Scan, öffnet sich das Bemalen jetzt etwa doppelt so schnell.\n\n– Spiel prüfen: kein Fehlalarm mehr, nachdem eine Box mit Spannverschlüssen zu einem Körper vereint wurde.\n– Kantenwerkzeug: Abbrechen beendet die Suche nach der größten Größe sofort.\n– Aushöhlen: Wände und Boden bleiben glatt, wenn du einen Körper mit runder Außenkante und scharfen Innenkanten in der Größe änderst.\n– Regalverbinder: Eine winzige Lücke in einigen T- und Kreuzstücken ist geschlossen.\n– Gedrehte Körper: Geänderte Eckradien und Textanordnungen erscheinen sofort.\n– Einstellungen: Die Startwerte der Riemenscheibe richten sich nach der gewählten Rille.",
+      "da": "På et meget stort net, for eksempel en scanning, åbner Mal nu cirka dobbelt så hurtigt.\n\n– Tjek spillerum: ingen falsk alarm længere, når en kasse med spændelåse er samlet til ét legeme.\n– Kantværktøj: Annuller stopper straks søgningen efter den største størrelse.\n– Udhul: vægge og bund forbliver plane, når et legeme med en afrundet kant og skarpe indvendige kanter ændrer størrelse.\n– Hyldesamler: et lillebitte hul i nogle få T- og krydsstykker er lukket.\n– Drejede legemer: ændrede hjørneradier og tekstlayout vises med det samme.\n– Indstillinger: remskivens startværdier følger den rille, du vælger."
     }
   }
 ]

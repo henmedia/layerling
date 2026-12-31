@@ -2,6 +2,7 @@ import type { ManifoldToplevel } from "manifold-3d";
 import { disposeManifold, manifoldFromMeshData, manifoldMeshToPositions } from "@/lib/editorBooleans";
 import { getManifoldRuntime, meshForShape, type ManifoldSolid } from "@/lib/editorMeshCore";
 import { noteManifoldFault } from "@/lib/manifoldHandle";
+import { composePreservingCavities } from "@/lib/manifoldSkin";
 import type { WorkplaneShape } from "@/types/layerling";
 
 /**
@@ -88,8 +89,12 @@ function growClearance(kernel: ManifoldToplevel, body: ManifoldSolid, grown: Man
     [max[0] - min[0] + pad * 2, max[1] - min[1] + pad * 2, max[2] - min[2] + pad * 2],
     false,
   );
-  const box = rawBox.translate([min[0] - pad, min[1] - pad, min[2] - pad]);
-  disposeManifold(rawBox);
+  let box: ManifoldSolid;
+  try {
+    box = rawBox.translate([min[0] - pad, min[1] - pad, min[2] - pad]);
+  } finally {
+    disposeManifold(rawBox);
+  }
   try {
     const outside = box.subtract(grown);
     try {
@@ -110,7 +115,7 @@ function withoutTinyCrumbs(kernel: ManifoldToplevel, solid: ManifoldSolid, befor
     const crumb = Math.min(beforeVolume * 1e-3, distance ** 3);
     const kept = pieces.filter((piece) => Math.abs(piece.volume()) > crumb);
     if (kept.length === pieces.length || kept.length === 0) return null;
-    const cleaned = kernel.Manifold.compose(kept);
+    const cleaned = composePreservingCavities(kernel, kept);
     if (cleaned.status() === "NoError" && !cleaned.isEmpty()) return cleaned;
     disposeManifold(cleaned);
     return null;
@@ -128,10 +133,13 @@ function exactTriangleHullGrow(kernel: ManifoldToplevel, body: ManifoldSolid, ba
       const i0 = bm.triVerts[i] * 3;
       const i1 = bm.triVerts[i + 1] * 3;
       const i2 = bm.triVerts[i + 2] * 3;
-      const p0 = ball.translate([bm.vertProperties[i0], bm.vertProperties[i0 + 1], bm.vertProperties[i0 + 2]]);
-      const p1 = ball.translate([bm.vertProperties[i1], bm.vertProperties[i1 + 1], bm.vertProperties[i1 + 2]]);
-      const p2 = ball.translate([bm.vertProperties[i2], bm.vertProperties[i2 + 1], bm.vertProperties[i2 + 2]]);
+      let p0: ManifoldSolid | null = null;
+      let p1: ManifoldSolid | null = null;
+      let p2: ManifoldSolid | null = null;
       try {
+        p0 = ball.translate([bm.vertProperties[i0], bm.vertProperties[i0 + 1], bm.vertProperties[i0 + 2]]);
+        p1 = ball.translate([bm.vertProperties[i1], bm.vertProperties[i1 + 1], bm.vertProperties[i1 + 2]]);
+        p2 = ball.translate([bm.vertProperties[i2], bm.vertProperties[i2 + 1], bm.vertProperties[i2 + 2]]);
         parts.push(kernel.Manifold.hull([p0, p1, p2]));
       } finally {
         disposeManifold(p0);

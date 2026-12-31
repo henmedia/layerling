@@ -50,15 +50,15 @@ Możesz go też **uruchomić sam**: zainstalować jako aplikację (startuje wted
 
 - **Gotowe do użycia** – ponad sto kształtów i narzędzi, każdy w Twoich wymiarach:
   - **Porządek:** pojemniki i podstawki Gridfinity, haki, pudełka i kubki na tablice z podłużnymi otworami, openGrid, French cleat, wkładki na narzędzia na podstawie zdjęcia.
-  - **Obudowy i elektronika:** płytki Raspberry Pi i inne, otwory na gniazda USB, HDMI i sieciowe, wentylatory, tulejki na wkręty, zatrzaski, pokrywki, wzory otworów.
-  - **Mechanika:** gwinty, śruby i nakrętki, koła zębate, koła pasowe, sprężyny, zawiasy, prowadniki kabli, belki i profile rowkowe.
+  - **Obudowy i elektronika:** płytki Raspberry Pi i inne, otwory na gniazda USB, HDMI i sieciowe, wentylatory, silniki krokowe, tulejki na wkręty, zatrzaski, pokrywki, wzory otworów.
+  - **Mechanika:** gwinty, śruby i nakrętki, koła zębate, koła pasowe, łożyska, sprężyny, zawiasy, prowadniki kabli, belki i profile rowkowe.
   - **Zabawa i majsterkowanie:** klocki pasujące do tych, które już masz, z figurkami, tory kulkowe, figurki flexi, foremki do ciastek i formy odlewnicze.
   - **Modelarstwo:** drzwi, okna, dachy, schody i ceglane mury.
-  - **Dekoracje i tabliczki:** wazony, abażury, ramki na zdjęcia, tekstury powierzchni, plakietki z imieniem, kody QR, alfabet Braille'a.
+  - **Dekoracje i tabliczki:** wazony, abażury, ramki na zdjęcia, kamienie szlachetne, tekstury powierzchni, plakietki z imieniem, kody QR, alfabet Braille'a.
 - **Zacznij od prostych kształtów** – przeciągaj kształty na płytę, zamieniaj je w otwory, grupuj, wyrównuj, przyciągaj do innych części, przeciągnięcie z Alt robi kopię. Wpisuj dokładne wymiary i położenia, gdy ich potrzebujesz, ustawiaj płaszczyznę roboczą na dowolnej ścianie, stawiaj kształty na skośnych ścianach. Foldery utrzymują porządek na długiej liście obiektów.
-- **Wykończ krawędzie** – sfazuj albo zaokrąglij każdą krawędź, także wklęsło, poprowadź wzdłuż niej listwę ozdobną, a później zmień ją lub usuń. Geometria pozostaje dokładna.
+- **Wykończ krawędzie** – sfazuj albo zaokrąglij każdą krawędź, także wklęsło lub dwoma różnymi wymiarami, poprowadź wzdłuż niej listwę ozdobną, a później zmień ją lub usuń. Geometria pozostaje dokładna.
 - **Rysuj i formuj** – szkice z dokładnymi długościami i kątami, wyciągane, obracane, prowadzone wzdłuż ścieżki albo łączone przejściem w bryły; zdjęcie odrysowane w linie. Wydrąż bryłę do równej ścianki, podziel ją płaszczyzną albo rozciągnij w tym miejscu, odsuń, wykrój, otocz, stapiaj, połącz dwie bryły adapterem, wyznacz część wspólną.
-- **Części, które do siebie pasują** – gwinty (metryczne, UNC/UNF, G i NPT), śruby, nakrętki i otwory gwintowane, otwory na wkładki wtapiane i magnesy, pokrywki zatrzaskowe, z zaczepem lub z uszczelką, zawiasy i prowadniki kabli drukowane w całości, koła zębate (w tym przekładnie ślimakowe z wklęsłą ślimacznicą), koła pasowe GT2, z rowkiem klinowym i linowe (z opcjonalnymi pierścieniami oporowymi lub gniazdami na łożyska kulkowe) oraz sprawdzenie luzów przed drukiem.
+- **Części, które do siebie pasują** – gwinty (metryczne, UNC/UNF/UNEF/8-UN, G i NPT), śruby, nakrętki i otwory gwintowane, otwory na wkładki wtapiane i magnesy, pokrywki zatrzaskowe, z zaczepem lub z uszczelką, zawiasy i prowadniki kabli drukowane w całości, koła zębate (w tym przekładnie ślimakowe z wklęsłą ślimacznicą), koła pasowe GT2/HTD/T5/AT5, z rowkiem klinowym i linowe (z opcjonalnymi pierścieniami oporowymi lub gniazdami na łożyska kulkowe) oraz sprawdzenie luzów przed drukiem.
 - **Drukuj dobrze** – ponad 230 płyt drukarek, kilka płyt na jeden projekt, zaznaczone nawisy, sprawdzanie wydruku, które znajduje cienkie ścianki i wiszące części, żebra podporowe oraz malowanie kolorami do druku wielokolorowego.
 - **Pliki do środka, pliki na zewnątrz** – importuj STL, OBJ, 3MF, STEP, SVG i DXF, a pobraną siatkę zamień w dokładną bryłę. Eksportuj STL, 3MF i OBJ z kolorami, STEP, SVG, DXF oraz rysunek 1:1 jako PDF. Zapisz jeden obrót modelu jako film lub animowany GIF, żeby go pokazać innym.
 - **Twój sposób pracy** – 28 języków, milimetry lub cale, przyciski myszy jak w Twoim slicerze, mysz 3D, tablet i rysik, wyszukiwanie poleceń (Ctrl+K), własne klawisze i własna wstążka oraz prosty tryb dla klas szkolnych.
@@ -248,7 +248,7 @@ Otwórz edytor, dodaj prostopadłościan i go zaznacz. Prosta wstążka używa z
 - W `tools.fillet.options` wartość `amount.default` to promień w milimetrach. Pierwszeństwo ma prawidłowy zapamiętany promień, a gdy żaden nie pasuje do bryły, używana jest wartość początkowa samego narzędzia. `onlyVisibleEdges` przyjmuje `visible`, logiczne `default` i `locked`. Blokada wymaga wartości domyślnej i ma pierwszeństwo przed zapamiętaną wartością.
 - Profile wpływają na wstążkę i powiązane opcje okien. Menu kontekstowe, skróty klawiszowe, kształty i kamera działają normalnie. Do kontroli dostępu do projektów używaj autoryzacji hosta.
 
-`LAYERLING_EDITOR_PROFILE` jest odczytywany przez układ podczas generowania HTML. Ustaw go przed uruchomieniem serwera deweloperskiego albo zbudowaniem produkcyjnego HTML, także eksportu statycznego. Hosty, które same generują HTML, mogą zamiast tego dostarczyć jeden element `<script type="application/json" id="layerling-editor-profile">…</script>` w nagłówku dokumentu przed skryptami Layerling. W serializowanym JSON zamieniaj dosłowne `<` na `\u003c`. Profile są niezależne od plików projektów i ustawień przeglądarki i są odczytywane raz przy wczytaniu strony. Dla profili per konto serwuj spersonalizowany HTML z prywatnej, niebuforowanej strony poza pamięcią offline statycznego service workera, na przykład z punktu wejścia w PHP.
+`LAYERLING_EDITOR_PROFILE` jest odczytywany przez układ podczas generowania HTML. Ustaw go przed uruchomieniem serwera deweloperskiego albo zbudowaniem produkcyjnego HTML, także eksportu statycznego. Hosty, które same generują HTML, mogą zamiast tego dostarczyć jeden element `<script type="application/json" id="layerling-editor-profile">…</script>` w nagłówku dokumentu przed skryptami layerling. W serializowanym JSON zamieniaj dosłowne `<` na `\u003c`. Profile są niezależne od plików projektów i ustawień przeglądarki i są odczytywane raz przy wczytaniu strony. Dla profili per konto serwuj spersonalizowany HTML z prywatnej, niebuforowanej strony poza pamięcią offline statycznego service workera, na przykład z punktu wejścia w PHP.
 
 ### Wspólne projekty w sieci
 
@@ -299,7 +299,9 @@ całego magazynu, a wygrywa ostatnie zapisane w dowolnej przeglądarce. Usuń pl
 
 Otwarcie projektu z serwera daje Ci prywatną lokalną kopię roboczą. Zapis z powrotem najpierw sprawdza wersję na serwerze.
 Jeśli w międzyczasie ktoś inny zmienił plik, layerling odmawia nadpisania go i prosi o przeładowanie albo zapis
-pod inną nazwą. To wspólny magazyn plików, a nie jednoczesna edycja.
+pod inną nazwą. Po ponownym otwarciu ze strony startowej projekt ma pliki, notatki i pomiary z obu stron.
+Jeśli po obu stronach zmieniły się także bryły, otwiera się wersja z serwera, a Twoja zostaje w przeglądarce jako osobny
+projekt, z komunikatem, który podaje jego nazwę. To wspólny magazyn plików, a nie jednoczesna edycja.
 
 Za odwrotnym proxy z uwierzytelnianiem (takim jak Authelia, oauth2-proxy, Cloudflare Access albo HTTP Basic Auth) ustaw `LAYERLING_USER_HEADER` na nagłówek, który ustawia Twoje proxy (np. `LAYERLING_USER_HEADER=X-Forwarded-Email` albo w Apache `SetEnv LAYERLING_USER_HEADER Remote-User`), aby oddzielić projekty każdego użytkownika w `.users/<user>/`. Jest to bezpieczne tylko wtedy, gdy layerling jest osiągalny wyłącznie przez proxy, tak żeby nikt nie mógł wysyłać dowolnych nagłówków bezpośrednio do serwera.
 
@@ -429,9 +431,12 @@ Najważniejsze narzędzia to `layerling_list_editors`, `layerling_read_scene`, `
 
 ### Claude Code
 
-Nic do instalowania: repozytorium zawiera już `.mcp.json`, który rejestruje serwer MCP dla tego projektu, oraz kopię
-skilla w `.claude/skills/layerling-mcp-skill`, gdzie Claude Code go szuka. Otwórz folder layerling w
-Claude Code i poproś:
+Nic do instalowania: repozytorium zawiera już `.mcp.json`, który rejestruje serwer MCP (stdio) dla tego projektu, więc
+Claude Code uruchamia go automatycznie, oraz kopię skilla w `.claude/skills/layerling-mcp-skill/SKILL.md` (Claude Code
+szuka skilli w `.claude/skills/<name>/SKILL.md`). Zarówno `.claude/skills/layerling-mcp-skill/SKILL.md`, jak i
+`.agents/skills/layerling-mcp-skill/SKILL.md` to prawdziwe kopie `docs/skills/layerling-mcp-skill/SKILL.md`, których
+zgodności pilnuje test jednostkowy, a nie dowiązania symboliczne: w systemie Windows bez trybu dewelopera dowiązanie
+zapisuje się jako plik tekstowy ze ścieżką. Otwórz folder layerling w Claude Code i poproś:
 
 ```text
 Use the layerling MCP tools to list my open layerling editors and inspect the current scene.
@@ -449,7 +454,7 @@ Use the layerling MCP tools to list open editors, inspect the scene, and modify 
 
 ### Codex
 
-Skopiuj skill z `docs/skills/layerling-mcp-skill` do folderu skilli Codex.
+Skopiuj skill z `docs/skills/layerling-mcp-skill` do folderu skilli Codex (`~/.codex/skills/layerling-mcp-skill`).
 
 Windows PowerShell:
 

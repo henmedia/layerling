@@ -1,6 +1,5 @@
 import { unzipBoundedEntries } from "@/lib/boundedUnzip";
-import { t, tPlural } from "@/lib/i18n";
-import { MESSAGES_EN } from "@/lib/messages.en";
+import { t, tPlural, translate } from "@/lib/i18n";
 import { isProgramLoadError } from "@/lib/programLoadError";
 import { localizedError } from "@/lib/userErrors";
 import { importExtensionSupported } from "@/lib/importExtensions";
@@ -13,7 +12,7 @@ import { sketchProfileFromSvg, sketchProfileFromSvgPaths, svgSketchHasCrossingOu
 import { DXF_SKETCH_HEIGHT, DxfImportError, sketchProfileFromDxf } from "@/lib/dxfImport";
 import { importedPictureSvg, isPictureFile, svgEmbeddedPicture } from "@/lib/pictureIcon";
 import { createLocalId } from "@/lib/localIds";
-import { loadRepairing } from "@/lib/programFileRepair";
+import { loadRepairing, reportIfProgramLoadError } from "@/lib/programFileRepair";
 import { canonicalizeShape } from "@/lib/workplaneShapes";
 import { shapePivotFromWorld } from "@/lib/rotationPivot";
 import type { ProjectAsset, SketchProfile, WorkplaneShape } from "@/types/layerling";
@@ -217,16 +216,28 @@ export async function importModelFiles(
       options.onProgress?.(index, files.length, file, false);
       try {
         if (!options.sketchFromProfile) throw new Error(t("status.importUnsupported"));
-        const dxf = sketchProfileFromDxf(new TextDecoder().decode(new Uint8Array(await file.arrayBuffer())));
+        let dxfBytes: ArrayBuffer;
+        try {
+          dxfBytes = await file.arrayBuffer();
+        } catch {
+          result.failures.push({ fileName: file.name, reason: t("status.importUnreadable") });
+          continue;
+        }
+        const dxf = sketchProfileFromDxf(new TextDecoder().decode(new Uint8Array(dxfBytes)));
         // Every solid outline a body, its holes loose holes beside it: each moved and sized in the editor itself.
         const name = file.name.replace(/\.dxf$/i, "");
         const shapes: WorkplaneShape[] = [];
         for (const profile of dxf.parts.solids) {
+          if (options.cancelled?.()) return null;
           const built = await options.sketchFromProfile(profile, DXF_SKETCH_HEIGHT);
+          if (options.cancelled?.()) return null;
           shapes.push({ ...built, name: name || built.name, color: importColor });
         }
         for (const profile of dxf.parts.holes) {
-          shapes.push({ ...(await options.sketchFromProfile(profile, DXF_SKETCH_HEIGHT)), hole: true, color: importColor });
+          if (options.cancelled?.()) return null;
+          const built = await options.sketchFromProfile(profile, DXF_SKETCH_HEIGHT);
+          if (options.cancelled?.()) return null;
+          shapes.push({ ...built, hole: true, color: importColor });
         }
         dxf.parts.roundHoles.forEach(({ x, z, diameter }) => {
           shapes.push(canonicalizeShape({
@@ -279,7 +290,13 @@ export async function importModelFiles(
     // The bodies this file brings, from here on in the list: kept where the file puts them, they turn about its origin.
     const firstOfFile = result.shapes.length;
     try {
-      let bytes = new Uint8Array(await file.arrayBuffer());
+      let bytes: Uint8Array;
+      try {
+        bytes = new Uint8Array(await file.arrayBuffer());
+      } catch {
+        result.failures.push({ fileName: file.name, reason: t("status.importUnreadable") });
+        continue;
+      }
       // The project keeps a traced picture as the SVG of its outline.
       let assetName = file.name;
       let assetType = file.type;
@@ -295,6 +312,7 @@ export async function importModelFiles(
         const colored = isObj
           ? await (await loadRepairing(() => import("@/lib/geometryWorker"))).importedShapesFromObjOffThread(file.name, objSource, mtlSourcesFor(objSource, file.name, prepared.places.get(file), prepared.mtlSources), placement)
           : importedShapesFrom3mf(file.name, buffer, placement);
+        if (options.cancelled?.()) return null;
         if ("missingMaterialColors" in colored && colored.missingMaterialColors) result.notes.push(t("status.importObjNoMtl", { name: file.name }));
         if ("droppedVertexColors" in colored && colored.droppedVertexColors) result.notes.push(t("status.importObjVertexColors", { name: file.name }));
         // The same words fit a 3MF whose object has a colour at almost every point (#1867).
@@ -308,8 +326,10 @@ export async function importModelFiles(
           const shapes: WorkplaneShape[] = [];
           let uncut = 0;
           for (const [shapeIndex, part] of colored.shapes.entries()) {
+            if (options.cancelled?.()) return null;
             const plan = colored.heightChanges.get(shapeIndex);
             const cut = plan ? await splitShapeIntoHeightBandsOffThread(part, plan) : null;
+            if (options.cancelled?.()) return null;
             if (plan && !cut) uncut += 1;
             // Faces painted in the slicer go with the bands, each band taking the paint on its own faces.
             const withRebasedPaint = cut && part.paint?.length ? (await loadRepairing(() => import("@/lib/paintMesh"))).withRebasedPaint : null;
@@ -321,7 +341,7 @@ export async function importModelFiles(
               : cut;
             shapes.push(...(bands ?? [part]));
           }
-          if (uncut) result.notes.push(t("status.importHeightBandsUncut", { name: file.name, count: uncut }));
+          if (uncut) result.notes.push(tPlural(uncut, "status.importHeightBandsUncutOne", "status.importHeightBandsUncut", { name: file.name }));
           if (shapes.length > colored.shapes.length) {
             // The bands carry their own meshes: the file is not kept to build them again.
             result.shapes.push(...shapes);
@@ -344,6 +364,7 @@ export async function importModelFiles(
       } else if (isStep) {
         // Read off the page: several solids come in as one body each (#830), anything else as one body.
         const step = await (await loadRepairing(() => import("@/lib/geometryWorker"))).importedShapesFromStepOffThread(file.name, buffer);
+        if (options.cancelled?.()) return null;
         if (step.assembly) {
           // The file's assemblies become bundles, one inside the other, so a whole one hides or moves at once (#830).
           const placed = step.tree ? await (await loadRepairing(() => import("@/lib/stepAssemblyBundles"))).bundledStepAssembly(step.shapes, step.tree) : step.shapes;
@@ -412,6 +433,16 @@ export async function importModelFiles(
         const countCrossing = (mesh: WorkplaneShape, crossing: CrossingOutlines, sketched: WorkplaneShape | null) => {
           if (crossing.count > 0 && !(sketched && svgSketchHasCrossingOutlines(sketched, mesh, crossing.area))) leftOut += crossing.count;
         };
+        // Its near-smooth joins made smooth first, so its edges can be filleted (#996); where that moves the outline too far, as drawn.
+        const asSketch = async (mesh: WorkplaneShape, profileOf: (asDrawn?: boolean) => SketchProfile | null, keepsPlace: boolean) => {
+          if (!options.svgAsSketch) return null;
+          const profile = profileOf();
+          if (!profile) return null;
+          const sketched = await options.svgAsSketch(mesh, profile, keepsPlace).catch(() => null);
+          if (sketched || options.cancelled?.()) return sketched;
+          const drawn = profileOf(true);
+          return drawn && JSON.stringify(drawn) !== JSON.stringify(profile) ? options.svgAsSketch(mesh, drawn, keepsPlace).catch(() => null) : null;
+        };
         const sayLeftOut = () => {
           if (leftOut > 0) result.notes.push(tPlural(leftOut, "status.importSvgSkippedOne", "status.importSvgSkipped", { name: file.name }));
         };
@@ -420,9 +451,10 @@ export async function importModelFiles(
           const bodiesOf = async (parts: typeof colours.parts) => {
             const bodies: WorkplaneShape[] = [];
             for (const part of parts) {
+              if (options.cancelled?.()) return null;
               const mesh = { ...part.shape, mirrorZ: true };
-              const profile = options.svgAsSketch ? sketchProfileFromSvgPaths(part.paths) : null;
-              const sketched = profile ? await options.svgAsSketch!(mesh, profile, true).catch(() => null) : null;
+              const sketched = await asSketch(mesh, (asDrawn) => sketchProfileFromSvgPaths(part.paths, asDrawn), true);
+              if (options.cancelled?.()) return null;
               countCrossing(mesh, part.crossingOutlines, sketched);
               if (sketched) sketchedParts += 1;
               bodies.push(sketched ?? { ...mesh, importedMesh: { ...mesh.importedMesh!, sourceFormat: "json" } });
@@ -430,6 +462,7 @@ export async function importModelFiles(
             return bodies;
           };
           let bodies = await bodiesOf(colours.parts);
+          if (!bodies || options.cancelled?.()) return null;
           // The typed size holds for the drawing as a whole; here too a tip the mesh loses can reach past it.
           if (typedSize && sketchedParts > 0) {
             const across = Boolean(wishedWidth && wishedWidth > 0);
@@ -441,7 +474,9 @@ export async function importModelFiles(
             const fittedColours = fittedSvg ? importedColourShapesFromSvg(file.name, fitted, fittedSvg) : null;
             if (fittedSvg && fittedColours) {
               leftOut = fittedSvg.skippedShapes;
-              bodies = await bodiesOf(fittedColours.parts);
+              const refitted = await bodiesOf(fittedColours.parts);
+              if (!refitted || options.cancelled?.()) return null;
+              bodies = refitted;
             }
           }
           result.shapes.push(...bodies);
@@ -450,17 +485,17 @@ export async function importModelFiles(
           continue;
         }
         // A sketch body carries its outline itself and needs neither the file nor its mesh.
-        const profile = options.svgAsSketch ? sketchProfileFromSvg(text) : null;
-        let sketched = profile ? await options.svgAsSketch!(shape, profile, svg.pageKept === true).catch(() => null) : null;
+        let sketched = await asSketch(shape, (asDrawn) => sketchProfileFromSvg(text, asDrawn), svg.pageKept === true);
+        if (options.cancelled?.()) return null;
         // The typed size was met by the mesh, which loses a hair-thin tip (Discussion #3164): the body is to have it, tip and all.
         const typed = sketched && typedSize ? (wishedWidth && wishedWidth > 0 ? [wishedWidth, sketched.width] : [wishedHeight!, sketched.depth]) : null;
         if (typed && Math.abs(typed[0] - typed[1]) > 0.02) {
           const fitted = scaleSvgText(text, typed[0] / typed[1]);
-          const fittedProfile = fitted === text ? null : sketchProfileFromSvg(fitted);
-          if (fittedProfile) {
+          if (fitted !== text) {
             const fittedSvg = importedShapeFromSvgWithReport(file.name, fitted, { keepPagePosition });
             const fittedShape = { ...fittedSvg.shape, mirrorZ: true, color: importColor };
-            const again = await options.svgAsSketch!(fittedShape, fittedProfile, fittedSvg.pageKept === true).catch(() => null);
+            const again = await asSketch(fittedShape, (asDrawn) => sketchProfileFromSvg(fitted, asDrawn), fittedSvg.pageKept === true);
+            if (options.cancelled?.()) return null;
             if (again) {
               sketched = again;
               shape = fittedShape;
@@ -486,6 +521,7 @@ export async function importModelFiles(
       } else {
         // Read off the page (lib/geometryWorker.ts), loaded only when a file needs it.
         shape = await (await loadRepairing(() => import("@/lib/geometryWorker"))).importedShapeFromStlOffThread(file.name, buffer, placement);
+        if (options.cancelled?.()) return null;
       }
       // Eine eigene OBJ traegt ihr Netz selbst ("json") und braucht die Datei nicht.
       if (shape.importedMesh?.sourceFormat === "json") {
@@ -497,9 +533,10 @@ export async function importModelFiles(
       }
       result.importedFileNames.push(file.name);
     } catch (error) {
+      reportIfProgramLoadError(error);
       result.failures.push({
         fileName: file.name,
-        reason: isProgramLoadError(error) ? MESSAGES_EN["error.programPartLoadFailed"] : (error instanceof Error ? error.message : t("status.importUnreadable")),
+        reason: isProgramLoadError(error) ? translate("en", "error.programPartLoadFailed") : (error instanceof Error ? error.message : t("status.importUnreadable")),
       });
     } finally {
       // An STL, OBJ or 3MF kept where its file puts it turns about the file's origin, not its own middle (Discussion

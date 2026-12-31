@@ -132,7 +132,7 @@ export function useEditorNotes({
         collapsed: true,
       }));
       setNotesVisible(true);
-      commitNotes([...notesRef.current, ...created], tPlural(created.length, "status.pointsAdded", "status.pointsAdded"));
+      commitNotes([...notesRef.current, ...created], tPlural(created.length, "status.pointsAddedOne", "status.pointsAdded"));
       return created.map((point) => point.id);
     },
     [commitNotes, flushPendingNoteCommit, notesRef, setNotesVisible, setNotice],
@@ -143,7 +143,7 @@ export function useEditorNotes({
     if (points.length === 0) return;
     flushPendingNoteCommit();
     freshEmptyNoteRef.current = null;
-    commitNotes(notesRef.current.filter((note) => note.kind !== "point"), tPlural(points.length, "status.pointsRemoved", "status.pointsRemoved"));
+    commitNotes(notesRef.current.filter((note) => note.kind !== "point"), tPlural(points.length, "status.pointsRemovedOne", "status.pointsRemoved"));
   }, [commitNotes, flushPendingNoteCommit, notesRef]);
 
   /**
@@ -228,6 +228,22 @@ export function useEditorNotes({
     [canReplaceFreshNote, commitNotes, getLatestHistoryEntry, notesRef, setNotes],
   );
 
+  /** Notes still being typed go on over a state taken from another tab: stored as one step when the hand rests. */
+  const resumePendingNotes = useCallback(
+    (next: WorkplaneNote[]) => {
+      cancelPendingNoteCommit();
+      pendingNotesRef.current = next;
+      notesRef.current = next;
+      setNotes(next);
+      noteCommitTimerRef.current = window.setTimeout(() => {
+        noteCommitTimerRef.current = null;
+        pendingNotesRef.current = null;
+        commitNotes(notesRef.current);
+      }, NOTE_COMMIT_IDLE_MS);
+    },
+    [cancelPendingNoteCommit, commitNotes, notesRef, setNotes],
+  );
+
   const removeNote = useCallback(
     (id: string) => {
       flushPendingNoteCommit();
@@ -243,5 +259,5 @@ export function useEditorNotes({
     [commitNotes, flushPendingNoteCommit, notesRef],
   );
 
-  return { addNote, addReferencePoints, removeAllReferencePoints, addGuideLines, removeAllGuideLines, updateNote, removeNote, flushPendingNoteCommit, cancelPendingNoteCommit, pendingNotesRef };
+  return { addNote, addReferencePoints, removeAllReferencePoints, addGuideLines, removeAllGuideLines, updateNote, removeNote, flushPendingNoteCommit, cancelPendingNoteCommit, resumePendingNotes, pendingNotesRef };
 }

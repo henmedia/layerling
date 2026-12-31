@@ -7,6 +7,7 @@ import { ArrowLeftRight, Check, LoaderCircle, X } from "lucide-react";
 import { EdgeModifierSlider } from "@/components/workplane/EdgeModifierPanel";
 import { cadModifierUserErrorMessage } from "@/lib/cadModifierRuntime";
 import { t } from "@/lib/i18n";
+import { settingHintProps } from "@/lib/settingHelpCard";
 import { MAX_PUNCH_CLEARANCE, MIN_PUNCH_DEPTH, PUNCH_AXES } from "@/lib/punchTool";
 import { sectionAxisLetter, type SectionPlaneAxis } from "@/lib/sectionView";
 import { useLanguage } from "@/lib/useLanguage";
@@ -28,6 +29,7 @@ export function PunchPanel({
   depth,
   maxDepth,
   clearance,
+  removeLoose = false,
   workspace,
   busy,
   error,
@@ -35,6 +37,7 @@ export function PunchPanel({
   onDepthModeChange,
   onDepthChange,
   onClearanceChange,
+  onRemoveLooseChange,
   onSwap,
   onApply,
   onCancel,
@@ -48,6 +51,7 @@ export function PunchPanel({
   depth: number;
   maxDepth: number;
   clearance: number;
+  removeLoose?: boolean;
   workspace: WorkplaneWorkspaceSettings;
   busy: boolean;
   error: string | null;
@@ -55,6 +59,7 @@ export function PunchPanel({
   onDepthModeChange: (mode: "through" | "depth") => void;
   onDepthChange: (value: number) => void;
   onClearanceChange: (value: number) => void;
+  onRemoveLooseChange?: (removeLoose: boolean) => void;
   onSwap: () => void;
   onApply: () => void;
   onCancel: () => void;
@@ -97,7 +102,7 @@ export function PunchPanel({
       </div>
 
       <div className="edge-modifier-field shell-openings" role="radiogroup" aria-label={t("punch.axis")}>
-        <span>{t("punch.axis")}</span>
+        <span {...settingHintProps(t("punch.axis"), t("punch.axisHint"))}>{t("punch.axis")}</span>
         <div className="shell-opening-options punch-axis-options">
           {PUNCH_AXES.map((option) => (
             <button
@@ -117,7 +122,7 @@ export function PunchPanel({
       <span className="shell-openings-summary">{t("punch.axisHint")}</span>
 
       <div className="edge-modifier-field shell-openings" role="radiogroup" aria-label={t("punch.depth")}>
-        <span>{t("punch.depth")}</span>
+        <span {...settingHintProps(t("punch.depth"), t("punch.depthModeHint"))}>{t("punch.depth")}</span>
         <div className="shell-opening-options">
           <button
             type="button"
@@ -146,6 +151,7 @@ export function PunchPanel({
         <>
           <EdgeModifierSlider
             label={t("punch.depth")}
+            hint={t("punch.depthHint")}
             value={clampedDepth}
             min={MIN_PUNCH_DEPTH}
             max={safeMaxDepth}
@@ -161,6 +167,8 @@ export function PunchPanel({
 
       <EdgeModifierSlider
         label={t("punch.clearance")}
+        hint={t("punch.clearanceHint")}
+        picture="clearance"
         value={clearance}
         min={0}
         max={MAX_PUNCH_CLEARANCE}
@@ -171,6 +179,16 @@ export function PunchPanel({
         onChange={onClearanceChange}
       />
       <span className="shell-openings-summary">{t("punch.clearanceHint")}</span>
+
+      {depthMode === "through" ? (
+        <>
+          <label className="edge-modifier-field offset-copy">
+            <input type="checkbox" checked={removeLoose} disabled={busy} onChange={(event) => onRemoveLooseChange?.(event.currentTarget.checked)} />
+            <span {...settingHintProps(t("cutOut.removeLoose"), t("cutOut.removeLooseHint"))}>{t("cutOut.removeLoose")}</span>
+          </label>
+          <span className="shell-openings-summary">{t("cutOut.removeLooseHint")}</span>
+        </>
+      ) : null}
 
       {error ? <div className="edge-modifier-error" role="alert">{cadModifierUserErrorMessage(error)} <NoticeHelpLink message={cadModifierUserErrorMessage(error)} /></div> : null}
       <div className="edge-modifier-footer">

@@ -11,7 +11,7 @@ layerling의 모든 파트는 도형에서 시작합니다. 도형을 조합하�
 
 ![도형 라이브러리. 모든 미리보기 그림은 도형의 실제 형상을 기반으로 렌더링됩니다.](shot:shape-menu)
 
-라이브러리는 {{ui:library.section.basic}} 섹션부터 {{ui:library.section.bricksAdapter}} 섹션까지 나뉘어 있으며, 각 섹션에 포함된 도형 수가 표시됩니다. 섹션 이름을 클릭하면 해당 섹션이 접히며 브라우저는 접은 상태를 기억합니다. 처음 열 때는 모든 섹션이 펼쳐져 있습니다. 맨 위 {{ui:library.recent}} 섹션에는 최근에 추가한 도형 4개가 표시됩니다. 검색창에서는 도형 이름뿐만 아니라 관련 단어로도 검색할 수 있으며 영어와 독일어도 지원합니다(예: "USB"를 입력하면 {{ui:shape.port}} 도형이 검색됩니다). 검색어를 입력하는 동안에는 일치하는 항목이 있는 섹션만 표시되며, 검색창을 비우면 이전에 접어 둔 섹션 상태가 그대로 복원됩니다. 맨 위의 {{ui:myShapes.title}} 섹션은 저장한 도형이 생기기 전까지는 한 줄로만 표시됩니다. 검색창 아래의 {{ui:library.foldAll}}은 모든 섹션을 한 번에 접으며 {{ui:library.openAll}}로 바뀝니다. {{ui:library.chooseSections}}에서는 라이브러리에 표시할 섹션을 체크해 고를 수 있어, 쓰지 않는 섹션은 숨겨 둘 수 있습니다. 숨긴 섹션도 검색에는 그대로 포함되므로 그 안의 도형을 여전히 쉽게 찾을 수 있으며, 맨 아래 줄에는 숨긴 섹션이 몇 개인지 표시되고 이 줄에서 선택 화면을 다시 불러올 수 있습니다. 즐겨찾기로 표시한 도형은 {{ui:library.recent}} 바로 뒤의 {{ui:library.favorites}}에도 나타납니다. {{ui:myShapes.title}}, {{ui:library.recent}}, {{ui:library.favorites}}도 접거나 {{ui:library.chooseSections}}에서 숨길 수 있으며, {{ui:myShapes.title}}을 직접 접으면 버튼 줄도 함께 숨겨집니다.
+라이브러리는 {{ui:library.section.basic}} 섹션부터 {{ui:library.section.bricksAdapter}} 섹션까지 나뉘어 있으며, 각 섹션에 포함된 도형 수가 표시됩니다. 섹션 이름을 클릭하면 해당 섹션이 접히며 브라우저는 접은 상태를 기억합니다. 처음 열 때는 모든 섹션이 펼쳐져 있습니다. 맨 위 {{ui:library.recent}} 섹션에는 최근에 추가한 도형 4개가 표시됩니다. 검색창에서는 도형 이름뿐만 아니라 관련 단어로도 검색할 수 있으며 영어와 독일어도 지원합니다(예: "USB"를 입력하면 {{ui:shape.port}} 도형이 검색됩니다). 검색어를 입력하는 동안에는 일치하는 항목이 있는 섹션만 표시되며, 검색창을 비우면 이전에 접어 둔 섹션 상태가 그대로 복원됩니다. 맨 위의 {{ui:myShapes.title}} 섹션은 저장한 도형이 생기기 전까지는 한 줄로만 표시됩니다. 검색창 아래의 {{ui:library.foldAll}}은 모든 섹션을 한 번에 접으며 {{ui:library.openAll}}로 바뀝니다. {{ui:library.chooseSections}}에서는 라이브러리에 표시할 섹션을 체크해 고를 수 있어, 쓰지 않는 섹션은 숨겨 둘 수 있습니다. 숨긴 섹션도 검색에는 그대로 포함되므로 그 안의 도형을 여전히 쉽게 찾을 수 있으며, 맨 아래 줄에는 숨긴 섹션이 몇 개인지 표시되고 이 줄에서 선택 화면을 다시 불러올 수 있습니다. 즐겨찾기로 표시한 도형은 {{ui:library.recent}} 바로 뒤의 {{ui:library.favorites}}에도 나타납니다. {{ui:myShapes.title}}, {{ui:library.recent}}, {{ui:library.favorites}}도 접거나 {{ui:library.chooseSections}}에서 숨길 수 있으며, {{ui:myShapes.title}}을 직접 접으면 버튼 줄도 함께 숨겨집니다. 메모 공간이 있는 전체 도형 인쇄용 목록은 [모든 도형 한눈에 보기](#all-shapes-at-a-glance)에서 볼 수 있습니다.
 
 도형을 하나 선택하면 라이브러리는 자동으로 닫힙니다. 제목 표시줄을 드래그하여 속성 패널 위 등 작업하려는 위치를 가리지 않는 곳으로 이동할 수 있으며, 제목 표시줄을 두 번 클릭하면 원래 버튼 아래 위치로 돌아갑니다. 이동한 위치는 브라우저에 저장됩니다. 제목 표시줄의 핀 아이콘을 누르면 여러 도형을 연속으로 배치하는 동안 라이브러리가 닫히지 않고 유지됩니다. 라이브러리의 왼쪽·오른쪽·아래쪽 가장자리와 아래쪽 두 꼭짓점을 끌어 화면이 허용하는 범위 내에서 가로세로 크기를 조절할 수 있으며, 이 크기 역시 브라우저에 저장됩니다. 가장자리를 두 번 클릭하면 기본 크기로 돌아갑니다. 너비를 좁게 줄이면 도형 이름이 숨겨지고 아이콘 그림만 표시되며, 마우스 포인터를 올리면 이름이 나타납니다.
 
@@ -21,18 +21,19 @@ layerling의 모든 파트는 도형에서 시작합니다. 도형을 조합하�
 
 라이브러리에서 제공하는 도형은 다음과 같습니다.
 
-- **{{ui:library.section.basic}}:** {{ui:shape.box}}, {{ui:shape.roundedBox}}, {{ui:shape.cylinder}}, {{ui:shape.shapedCylinder}}, {{ui:shape.slot}}, {{ui:shape.ellipse}}, {{ui:shape.polygon}}(3~24각형), {{ui:shape.wedge}}, {{ui:shape.cove}}, {{ui:shape.profileBar}}, {{ui:shape.roof}}, {{ui:shape.sphere}}, {{ui:shape.cone}}, {{ui:shape.curvedCone}}(측면이 의구(pseudosphere)처럼 나팔 모양으로 안으로 휘거나 돔처럼 바깥으로 휘며, {{ui:prop.curvedConeTop}} 및 {{ui:prop.curvedConeBend}} 속성으로 형태를 조절하고 정밀 바디처럼 속 비우기와 모깎기가 가능합니다), {{ui:shape.pyramid}}(3~24각형 지원, 삼각뿔 포함), {{ui:shape.trapezohedron}}(3~24면이며 두 배 수의 평평한 연꼴 면으로 이루어집니다. 기본값 5는 십면체 주사위 모양이고, 3면에서 높이를 너비의 약 1.0607배로 하면 꼭짓점으로 선 정육면체가 됩니다), {{ui:shape.gemstone}}, {{ui:shape.roundRoof}}, {{ui:shape.halfSphere}}, {{ui:shape.paraboloid}}(축에서의 거리의 제곱에 비례하여 높이가 낮아지며 둥근 끝으로 좁아지는 포물면 돔), {{ui:shape.head}}(얼굴, 바이저, 눈구멍이 없는 매끈한 머리 또는 헬멧 소재로, 코스프레 헬멧이나 마네킹을 만들 수 있습니다. {{ui:prop.headCrown}}, {{ui:prop.headJaw}}, {{ui:prop.headNeck}}, {{ui:prop.headTop}}로 달걀형에서 종 모양을 거쳐 곧은 관까지 바꿀 수 있고, 길이는 원하는 대로 정할 수 있으며, 다른 정밀 바디처럼 속을 비우거나 오프셋하거나 자르는 데 쓸 수 있습니다), {{ui:shape.egg}}(속이 찬 달걀, 또는 {{ui:prop.eggParts}}로 사탕을 채울 수 있는 속 빈 두 반쪽. 돌려 잠그거나 끼우거나 딸깍 맞추며 바로 출력할 수 있게 나란히 놓이고, {{ui:prop.eggWidest}}, {{ui:prop.eggBase}}, {{ui:prop.eggHole}}로 모양을 더 다듬습니다. {{ui:eggParts.crack}}, {{ui:eggParts.broken}}은 들쭉날쭉한 금을 넣어 둘레의 홈이나 두 개의 껍데기로 만듭니다), {{ui:shape.torus}}, {{ui:shape.sector}}, {{ui:shape.arrow}}.
+- **{{ui:library.section.basic}}:** {{ui:shape.box}}, {{ui:shape.roundedBox}}, {{ui:shape.cylinder}}, {{ui:shape.shapedCylinder}}, {{ui:shape.slot}}, {{ui:shape.ellipse}}, {{ui:shape.polygon}}(3~24각형), {{ui:shape.wedge}}, {{ui:shape.cove}}, {{ui:shape.profileBar}}, {{ui:shape.roof}}, {{ui:shape.sphere}}, {{ui:shape.cone}}, {{ui:shape.curvedCone}}(측면이 의구(pseudosphere)처럼 나팔 모양으로 안으로 휘거나 돔처럼 바깥으로 휘며, {{ui:prop.curvedConeTop}} 및 {{ui:prop.curvedConeBend}} 속성으로 형태를 조절하고 정밀 바디처럼 속 비우기와 모깎기가 가능합니다), {{ui:shape.pyramid}}(3~24각형 지원, 삼각뿔 포함), {{ui:shape.trapezohedron}}(3~24면이며 두 배 수의 평평한 연꼴 면으로 이루어집니다. 기본값 5는 십면체 주사위 모양이고, 3면에서 높이를 너비의 약 1.0607배로 하면 꼭짓점으로 선 정육면체가 됩니다; {{ui:prop.trapezohedronTopFlat}} 및 {{ui:prop.trapezohedronBottomFlat}}로 한쪽 또는 양쪽 끝을 평평하게 잘라 다이아몬드나 보석 모양을 만들 수 있습니다), {{ui:shape.gemstone}}, {{ui:shape.roundRoof}}, {{ui:shape.halfSphere}}, {{ui:shape.paraboloid}}(축에서의 거리의 제곱에 비례하여 높이가 낮아지며 둥근 끝으로 좁아지는 포물면 돔), {{ui:shape.head}}(얼굴, 바이저, 눈구멍이 없는 매끈한 머리 또는 헬멧 소재로, 코스프레 헬멧이나 마네킹을 만들 수 있습니다. {{ui:prop.headCrown}}, {{ui:prop.headJaw}}, {{ui:prop.headNeck}}, {{ui:prop.headTop}}로 달걀형에서 종 모양을 거쳐 곧은 관까지 바꿀 수 있고, 길이는 원하는 대로 정할 수 있으며, 다른 정밀 바디처럼 속을 비우거나 오프셋하거나 자르는 데 쓸 수 있습니다), {{ui:shape.egg}}(속이 찬 달걀, 또는 {{ui:prop.eggParts}}로 사탕을 채울 수 있는 속 빈 두 반쪽. 돌려 잠그거나 끼우거나 딸깍 맞추며 바로 출력할 수 있게 나란히 놓이고, {{ui:prop.eggWidest}}, {{ui:prop.eggBase}}, {{ui:prop.eggHole}}로 모양을 더 다듬습니다. {{ui:eggParts.crack}}, {{ui:eggParts.broken}}은 들쭉날쭉한 금을 넣어 둘레의 홈이나 두 개의 껍데기로 만듭니다), {{ui:shape.torus}}, {{ui:shape.sector}}, {{ui:shape.arrow}}.
 - **{{ui:library.section.vessels}}:** 사각형에서 원형 등으로 윤곽선을 잇는 {{ui:shape.loft}}, {{ui:shape.tube}}, 최대 12개의 직선 구간과 굽은 연결부로 이루어진 {{ui:shape.bentTube}}, {{ui:shape.vase}}, {{ui:vase.purposePot}} 및 {{ui:prop.vaseLamp}}.
 - **{{ui:library.section.holes}}:** 나사 머리를 위한 {{ui:shape.counterbore}} 및 {{ui:shape.countersink}}, 수평 출력 시 처짐을 방지하는 {{ui:shape.teardrop}}, USB·HDMI·DisplayPort·RJ45 단자용 {{ui:shape.port}}. {{ui:threadInsert.title}} 및 {{ui:magnetPocket.title}} 도구는 디자인으로 드래그해 넣는 방식이 아니라 선택한 바디에 구멍을 직접 뚫습니다. {{ui:shape.keyhole}}를 쓰면 부품을 벽의 못이나 나사에 걸 수 있습니다.
 - **{{ui:library.section.connections}}:** {{ui:shape.thread}}(나사봉, 나사, 너트 및 탭 구멍), 접시머리 나사 아래에 쓰는 {{ui:shape.washer}} (ISO 7089), {{ui:shape.finishingWasher}}, {{ui:shape.turningKnob}}(시판 볼트·너트·인서트·샤프트용 별형·날개형·포인터형·홈형 그립), 조립 없이 한 번에 출력되는(print-in-place) {{ui:shape.hinge}}, 한 번에 출력되어 평평하게 접히는 운반용 손잡이인 {{ui:shape.foldingHandle}}, {{ui:shape.dovetail}} 및 {{ui:shape.pipeClamp}}. 자세한 내용은 [나사산과 기구 설계](chapter:threads-and-mechanics)를 참고하세요.
 - **{{ui:library.section.enclosure}}:** 열삽입 인서트 및 셀프 태핑 나사용 {{ui:shape.screwBoss}}, 걸쇠가 포함된 {{ui:shape.snapFit}}, {{ui:shape.latch}}, 보강용 {{ui:shape.rib}}. 자세한 내용은 [나사산과 기구 설계](chapter:threads-and-mechanics)를 참고하세요.
-- **{{ui:library.section.mechanics}}:** {{ui:shape.spring}}, {{ui:shape.gear}}, {{ui:shape.wormGearSet}}, {{ui:shape.hirth}}, {{ui:shape.pulley}}, {{ui:shape.ropePulley}} 및 {{ui:shape.bearing}}. {{ui:shape.stepperMotor}} 도형은 마운트나 케이스를 설계할 때 사용할 수 있는 실제 치수의 NEMA 17 모터입니다.
+- **{{ui:library.section.mechanics}}:** {{ui:shape.spring}}, {{ui:shape.gear}}, {{ui:shape.wormGearSet}}, {{ui:shape.hirth}}, {{ui:shape.pulley}}, {{ui:shape.ropePulley}}, 손잡이 미끄럼 방지용 {{ui:shape.knurl}} 및 {{ui:shape.bearing}}.
+- **{{ui:library.section.machineParts}}:** {{ui:shape.stepperMotor}} 도형은 마운트나 케이스를 설계할 때 사용할 수 있는 실제 치수의 NEMA 17 모터입니다. {{ui:shape.linearRail}}은 캐리지가 함께 있는 실제 치수의 MGN9 또는 MGN12 레일입니다.
 - **{{ui:library.section.systems}}:** {{ui:shape.gridfinity}} 수납함 및 베이스플레이트, {{ui:shape.toolInsert}}, 케이스 제작을 위해 실제 크기로 구현된 싱글 보드 컴퓨터 모델인 {{ui:shape.sbcBoard}}, 나사 구멍과 통풍구가 벽을 관통하도록 구성할 수 있는 {{ui:shape.fan}}(블로워 팬 및 축류 팬), {{ui:shape.vesaPlate75}}, {{ui:shape.energyChain}}, 그리고 구슬 굴리기용 {{ui:shape.marbleTrack}}.
-- **{{ui:library.section.wallSystem}}:** 5 × 15 mm 슬롯이 40 mm 격자로 배치된 타공판용 {{ui:shape.skadis}}, {{ui:shape.skadisBin}}, {{ui:shape.skadisCup}}, {{ui:shape.skadisBoard}}, 그리고 {{ui:shape.skadisRail}}, {{ui:shape.skadisRailPeg}}, {{ui:shape.skadisOpenGrid}}, {{ui:shape.skadisOpenGridSnap}}, {{ui:shape.skadisOpenGridConnector}}, {{ui:shape.skadisTClip}}, {{ui:shape.skadisTClipSeat}}, {{ui:shape.skadisJoiner}}, {{ui:shape.skadisEdgeJoiner}} 및 {{ui:shape.skadisSnapPeg}}, 그리고 어느 벽에나 쓸 수 있는 {{ui:shape.frenchCleat}}. 자세한 내용은 [나사산과 기구 설계](chapter:threads-and-mechanics)를 참고하세요.
+- **{{ui:library.section.wallSystem}}:** 5 × 15 mm 슬롯이 40 mm 격자로 배치된 타공판용 {{ui:shape.skadis}}, {{ui:shape.skadisBin}}, {{ui:shape.skadisCup}}, {{ui:shape.skadisBoard}}, 그리고 {{ui:shape.skadisRail}}, {{ui:shape.skadisRailPeg}}, {{ui:shape.skadisOpenGrid}}, {{ui:shape.skadisOpenGridSnap}}, {{ui:shape.skadisOpenGridConnector}}, {{ui:shape.skadisTClip}}, {{ui:shape.skadisTClipSeat}}, {{ui:shape.skadisJoiner}}, {{ui:shape.skadisEdgeJoiner}} 및 {{ui:shape.skadisSnapPeg}}, 그리고 어느 벽에나 쓸 수 있는 {{ui:shape.frenchCleat}} 및 {{ui:shape.shelfConnector}}. 자세한 내용은 [나사산과 기구 설계](chapter:threads-and-mechanics)를 참고하세요.
 - **{{ui:library.section.lettering}}:** 원형 호나 직접 그린 곡선을 따라 배치할 수도 있는 {{ui:shape.text}}, {{ui:shape.braille}}, {{ui:shape.nameTag}}, {{ui:shape.iconTag}} 및 {{ui:shape.qrCode}}. 자세한 내용은 [텍스트](chapter:text)를 참고하세요.
-- **{{ui:library.section.decorative}}:** {{ui:shape.star}}, {{ui:shape.heart}}, {{ui:shape.crescent}}, 손잡이 미끄럼 방지용 {{ui:shape.knurl}}, 스텐실과 스탬프용 패턴 판인 {{ui:shape.patties}}, {{ui:shape.pictureFrame}}.
+- **{{ui:library.section.decorative}}:** {{ui:shape.star}}, {{ui:shape.heart}}, {{ui:shape.crescent}}, 스텐실과 스탬프용 패턴 판인 {{ui:shape.patties}}, {{ui:shape.pictureFrame}}.
 - **{{ui:library.section.helpers}}:** 내보내기 파일에는 포함되지 않는 순수 측정 도구인 {{ui:shape.ruler}}.
-- **{{ui:library.section.architecture}}:** {{ui:shape.archPart}}(창문, 문, 지붕, 간판용 9가지 양식), {{ui:shape.houseRoof}}, {{ui:shape.corrugatedSheet}}, {{ui:shape.windowFrame}}, {{ui:shape.cagedLadder}}, {{ui:shape.entryStairs}} 및 {{ui:shape.gratingPlatform}}.
+- **{{ui:library.section.architecture}}:** {{ui:shape.archPart}}(창문, 문, 지붕, 간판용 9가지 양식), {{ui:shape.houseRoof}}, {{ui:shape.corrugatedSheet}}, {{ui:shape.windowFrame}}, {{ui:shape.cagedLadder}}, {{ui:shape.latticeTower}}, {{ui:shape.entryStairs}} 및 {{ui:shape.gratingPlatform}}.
 - **{{ui:library.section.bricks}}:** 일반적인 돌기 간격의 끼움 블록을 모든 크기로: {{ui:brick.entry.plate}}, {{ui:brick.entry.tile}}, {{ui:brick.entry.jumper}}, {{ui:brick.entry.corner}}, {{ui:brick.entry.baseplate}}, {{ui:shape.brick}}, 경사 블록, {{ui:brick.entry.ridge}}, {{ui:brick.entry.round}}, {{ui:brick.entry.cone}}, {{ui:brick.entry.arch}}, {{ui:brick.entry.steps}}, {{ui:brick.entry.gutter}}, {{ui:brick.type.figure}}, {{ui:brick.type.movingFigure}}, {{ui:brick.entry.pinHole}} 그리고 대형 블록과 미니 블록.
 
 삼각형 기둥을 만드는 방법은 두 가지입니다. 3각형으로 설정한 {{ui:shape.polygon}} 도형은 이등변삼각형(Tinkercad의 "Roof"에 해당)이고, {{ui:shape.wedge}} 도형은 직각삼각형입니다. 두 도형 모두 정밀한 삼각기둥 바디입니다. 삼각형 구멍을 만들려면 도형을 복사해 크기를 줄인 뒤 구멍으로 전환하고 {{ui:editor.tool.centerOnWorkplane}} 또는 {{ui:editor.tool.align}} 도구로 정렬하세요. {{ui:editor.tool.align}} 도구는 3각형 {{ui:shape.polygon}}을 바운딩 박스가 아니라 자체 기하학적 중심에 맞추며, {{ui:editor.tool.centerOnWorkplane}} 도구와 {{ui:shape.wedge}}는 도형을 감싸는 가장 작은 상자인 바운딩 박스를 기준으로 작동하므로 반으로 잘린 정사각형도 기준상 전체 정사각형 크기로 계산됩니다. 명령 검색([[Ctrl]]+[[K]])에서 "triangle"을 검색하면 두 도형을 모두 찾을 수 있고, "roof"를 검색하면 다각형을 찾을 수 있습니다. 쐐기 도형의 속성에는 빌드 플레이트에 대한 경사각인 {{ui:prop.wedgeAngle}} 항목도 표시됩니다. 각도를 입력하면 동일한 너비를 유지한 채 높이가 자동으로 바뀌므로, 특정 각도의 면 작업 평면을 세울 때 유용합니다.
@@ -49,11 +50,257 @@ layerling의 모든 파트는 도형에서 시작합니다. 도형을 조합하�
 
 {{ui:shape.cylinder}}도 같은 방식으로 잘라낼 수 있습니다. {{ui:prop.cylinderAngle}}를 360°보다 작게 하면 12시 방향에서 시계 방향으로 케이크 조각 같은 부분이 남습니다. 이때 면 수처럼 조각에는 효과가 없는 설정은 숨겨집니다. 조각도 정확한 솔리드로 남습니다.
 
-{{ui:prop.boxFrame}}를 켜면 {{ui:shape.box}}가 한 번에 열린 프레임이 되어 12개 모서리를 따라 있는 막대만 남습니다. {{ui:prop.boxFrameX}}, {{ui:prop.boxFrameY}}, {{ui:prop.boxFrameZ}}로 개구부 크기를 정하며, 개구부는 세 방향 모두로 관통합니다. 너비, 길이, 높이에서 남는 부분이 막대가 되고 처음에는 2 mm 두께입니다. 경사, 좁아짐, 테이퍼가 있는 상자는 프레임이 될 수 없으므로 그때는 스위치가 회색입니다. 프레임도 정확한 솔리드로 남아 모깎기와 STEP에 쓸 수 있습니다. 개구부를 0으로 하면 그 개구부가 필요한 절단이 빠집니다. {{ui:prop.boxFrameZ}}를 0으로 하면 상자가 사각 파이프가 됩니다. {{ui:shape.roundedBox}}도 프레임이 될 수 있습니다. 모서리 둥글기는 프레임의 세로 바깥 모서리를, 위아래 둥글기는 윗면과 아랫면 둘레의 바깥 모서리를 둥글게 하고, 모든 개구부는 적어도 그만큼 측면, 윗면, 아랫면에서 떨어집니다. 모서리 점 외에 앞면의 점이 윗모서리 둥글기를 정합니다. 일반 {{ui:shape.box}}는 처음 끌면 {{ui:shape.roundedBox}}가 됩니다. 일반 {{ui:shape.box}}의 속성에서는 {{ui:prop.cornerFillet}} 및 {{ui:prop.topBottomFillet}} 값으로 두 점과 같은 작업을 숫자로 할 수 있습니다. 세 개구부의 모서리가 여섯 면 모두에서 한꺼번에 둥글어집니다. {{ui:prop.boxFrameInnerLinked}}가 켜져 있으면 바깥 모서리처럼, 끄면 {{ui:prop.boxFrameInnerRadius}}로 따로 둥글게 하며, 각 개구부의 좁은 변의 절반까지입니다. {{ui:prop.boxFrameInnerEach}}를 켜면 개구부마다 위/아래, 앞/뒤, 왼쪽/오른쪽 슬라이더가 따로 생깁니다.
+{{ui:prop.boxFrame}}를 켜면 {{ui:shape.box}}가 한 번에 열린 프레임이 되어 12개 모서리를 따라 있는 막대만 남습니다. {{ui:prop.boxFrameX}}, {{ui:prop.boxFrameY}}, {{ui:prop.boxFrameZ}}로 개구부 크기를 정하며, 개구부는 세 방향 모두로 관통합니다. 너비, 길이, 높이에서 남는 부분이 막대가 되고 처음에는 2 mm 두께입니다. 경사, 좁아짐, 테이퍼가 있는 상자는 프레임이 될 수 없으므로 그때는 스위치가 회색입니다. 프레임도 정확한 솔리드로 남아 모깎기와 STEP에 쓸 수 있습니다. 개구부를 0으로 하면 그 개구부가 필요한 절단이 빠집니다. {{ui:prop.boxFrameZ}}를 0으로 하면 상자가 사각 파이프가 됩니다. {{ui:shape.roundedBox}}도 프레임이 될 수 있습니다. 모서리 둥글기는 프레임의 세로 바깥 모서리를, 위아래 둥글기는 윗면과 아랫면 둘레의 바깥 모서리를 둥글게 하고, 모든 개구부는 적어도 그만큼 측면, 윗면, 아랫면에서 떨어집니다. 모서리 점 외에 앞면의 점이 윗모서리 둥글기를 정합니다. 일반 {{ui:shape.box}}는 처음 끌면 {{ui:shape.roundedBox}}가 됩니다. 일반 {{ui:shape.box}}의 속성에서는 {{ui:prop.cornerFillet}} 및 {{ui:prop.topBottomFillet}} 값으로 두 점과 같은 작업을 숫자로 할 수 있습니다. 세 개구부의 모서리가 여섯 면 모두에서 한꺼번에 둥글어집니다. {{ui:prop.boxFrameInnerLinked}}가 켜져 있으면 바깥 모서리처럼, 끄면 {{ui:prop.boxFrameInnerRadius}}로 따로 둥글게 하며, 각 개구부의 좁은 변의 절반까지입니다. {{ui:prop.boxFrameInnerEach}}를 켜면 개구부마다 위/아래, 앞/뒤, 왼쪽/오른쪽 슬라이더가 따로 생깁니다. 사각 튜브, 즉 {{ui:prop.boxFrameZ}}가 0이고 모서리가 둥글 때 {{ui:prop.boxFrameEven}}을 켜면 벽이 모서리에서도 옆면과 같은 두께로 유지되며, 벽을 {{ui:prop.cornerFillet}}보다 얇게 할 수 있습니다. 끄면 그보다 얇아지지 않습니다.
 
 {{ui:shape.polygon}} 도형에는 {{ui:prop.sides}} 아래에 {{ui:prop.cornerFillet}} 슬라이더와 모델 위의 드래그 점이 있어 {{ui:shape.roundedBox}}처럼 사용할 수 있습니다. 변의 수에 상관없이 모든 모서리에 동일한 반지름이 적용됩니다. 단위가 밀리미터이므로 다각형을 한쪽으로 늘려도 모서리의 둥근 정도가 균일하게 유지됩니다. 최대값은 인접한 두 모깎기가 만나는 지점이며, 0으로 설정하면 일반 다각형이 됩니다.
 
 {{ui:prop.polygonFlat}} 스위치를 켜면 다각형이 변 하나 길이의 절반만큼 회전하여 꼭짓점 대신 평평한 변이 정면을 향하게 됩니다. 길이와 너비는 다각형을 감싸는 외곽 프레임을 기준으로 측정됩니다. 예를 들어 팔각형은 보통 네 꼭짓점이 프레임에 닿아 꼭짓점 간 거리를 측정하지만, 이 스위치를 켜면 네 평평한 면이 프레임에 닿아 스패너 치수처럼 평면 간 거리를 측정하게 됩니다. 육각형의 경우 평평한 면이 좌우 대신 앞뒤에 놓입니다. 스위치를 전환해도 바디의 실제 모양은 그대로 유지되며 치수 수치만 기준에 맞춰 바뀝니다.
+
+## 모든 도형 한눈에 보기
+
+라이브러리의 모든 도형을 섹션별로 그림과 이름과 함께 모았습니다. 목록 위의 버튼을 누르면 이 개요만 따로 인쇄하거나 PDF로 저장할 수 있으며, 인쇄물에는 각 도형 아래에 메모를 적을 수 있는 줄이 들어갑니다.
+
+모든 도형의 모든 설정과 범위, 기능은 [도형 카탈로그(PDF, 영어)](https://layerling.com/downloads/layerling-shapes.pdf)에서도 볼 수 있습니다.
+
+{{shape-sheet}}
+
+**{{ui:library.section.basic}}**
+
+| 모양 | 용도 |
+| --- | --- |
+| {{ui:shape.box}} | 벽면, 판, 케이스 등에 쓰는 직육면체 블록입니다. {{ui:prop.boxFrame}} 설정을 켜면 12개 막대로 된 열린 프레임이 되고, {{ui:prop.cornerFillet}} 값으로 모서리를 둥글게 다듬습니다. |
+| {{ui:shape.roundedBox}} | 옆면과 위아래 모서리가 이미 둥글게 처리된 상자입니다. {{ui:prop.cornerFillet}} 및 {{ui:prop.topBottomFillet}} 설정으로 둥근 정도를 조절하거나, {{ui:prop.boxFrame}} 옵션으로 둥근 프레임을 만들 수 있습니다. |
+| {{ui:shape.cylinder}} | 둥근 기둥, 원반, 핀을 만들 수 있습니다. {{ui:prop.cylinderAngle}} 값을 360°보다 낮추면 파이 조각처럼 잘라낼 수 있습니다. |
+| {{ui:shape.shapedCylinder}} | 윗면과 아랫면이 바깥으로 볼록하거나 안으로 오목해져 돔, 그릇, 렌즈 모양이 되는 원기둥입니다. {{ui:prop.shapedOpening}} 설정을 조절하면 고리 모양이 됩니다. |
+| {{ui:shape.slot}} | 양 끝이 반원인 둥근 막대나 긴 구멍으로, 벨트 가드 등에도 유용합니다. {{ui:prop.slotSmallEnd}} 값으로 {{ui:prop.slotCentreDistance}} 간격은 유지한 채 한쪽 끝만 좁힐 수 있습니다. |
+| {{ui:shape.ellipse}} | 길이와 너비를 따로 정할 수 있는 타원형 기둥 또는 원반입니다. |
+| {{ui:shape.polygon}} | 삼각형, 육각 너트 홈, 다각 기둥 등에 쓰는 3~24면 정다각 기둥입니다. {{ui:prop.polygonFlat}} 옵션을 켜면 평평한 면이 정면을 향합니다. |
+| {{ui:shape.wedge}} | 경사로, 보강재, 경사 마운트에 쓰는 직각삼각형 블록입니다. {{ui:prop.wedgeAngle}} 값을 입력하면 같은 너비에 맞춰 높이가 자동으로 조정됩니다. |
+| {{ui:shape.cove}} | 두 벽이 만나는 안쪽 모서리를 둥글게 메워 주는 오목한 곡선 몰딩입니다. {{ui:prop.coveLand}} 설정으로 얇은 가장자리를 직각으로 다듬어 깔끔하게 출력할 수 있습니다. |
+| {{ui:shape.profileBar}} | I, T, U, C, Z, L형, DIN 레일, 프로파일 압출재, 슬롯 인서트 단면을 가진 막대입니다. 단면 형태는 {{ui:prop.profileBarType}} 항목에서 고릅니다. |
+| {{ui:shape.sphere}} | 손잡이, 볼 조인트, 둥근 마개 등에 쓰는 완전한 구 형태입니다. |
+| {{ui:shape.cone}} | 깔때기, 다리, 노즐에 쓰는 끝이 뾰족하거나 윗면이 평평한 원뿔입니다. {{ui:prop.topRadius}} 값을 0으로 두면 뾰족해지고, 높이면 윗면이 평평해집니다. |
+| {{ui:shape.curvedCone}} | 옆면이 나팔처럼 안으로 휘거나 돔처럼 밖으로 볼록하게 휘어진 원뿔입니다. 휨 정도는 {{ui:prop.curvedConeBend}} 값으로 조절합니다. |
+| {{ui:shape.pyramid}} | {{ui:prop.sides}} 값을 바꿔도 밑면이 정다각형으로 유지되는 3~24면 피라미드입니다. {{ui:prop.topWidth}} 값을 0보다 크게 하면 꼭대기가 평평해집니다. |
+| {{ui:shape.trapezohedron}} | 마름모꼴 면으로 이루어진 6~48면 보석이나 주사위 모양으로, 기본값은 10면 주사위입니다. {{ui:prop.trapezohedronTopFlat}} 및 {{ui:prop.trapezohedronBottomFlat}} 설정으로 위아래 끝을 평평하게 깎습니다. |
+| {{ui:shape.gemstone}} | 라운드, 에메랄드, 프린세스, 페어, 마키즈, 카보숑 컷의 장식용 보석입니다. {{ui:prop.gemFlatBack}} 옵션을 켜면 바닥이 평평해져 접착용으로 서포트 없이 출력하기 좋습니다. |
+| {{ui:shape.roof}} | 바닥에 평평하게 놓인 박공지붕 블록입니다. 위쪽 핸들을 드래그하면 바닥이 출력판에 붙은 채로 지붕 꼭대기 높이를 바꿀 수 있습니다. |
+| {{ui:shape.roundRoof}} | 평평한 면을 아래로 두고 눕힌 반원기둥으로, 아치, 터널, 둥근 뚜껑 등에 씁니다. |
+| {{ui:shape.halfSphere}} | 평평한 바닥 위에 놓인 반구 돔으로, 받침대, 버튼, 둥근 덮개에 알맞습니다. |
+| {{ui:shape.paraboloid}} | 끝으로 갈수록 둥글고 매끄럽게 좁아지는 포물면 돔으로, 반사경, 노즈콘, 받침 발에 유용합니다. |
+| {{ui:shape.head}} | 코스프레 헬멧이나 거치대 제작을 위한 이목구비 없는 매끈한 머리·헬멧 기본형입니다. {{ui:prop.headCrown}}, {{ui:prop.headJaw}}, {{ui:prop.headNeck}}, {{ui:prop.headTop}} 값으로 달걀형부터 원통형까지 다듬을 수 있습니다. |
+| {{ui:shape.egg}} | 속이 찬 달걀 또는 {{ui:prop.eggParts}} 옵션에 따라 나사식, 끼움식, 클릭식, 경첩식, 톱니식으로 갈라져 출력되는 속 빈 두 조각 달걀입니다. {{ui:prop.eggBase}} 설정을 켜면 세워 둘 수 있습니다. |
+| {{ui:shape.torus}} | 손잡이, 패킹, 고리에 쓰는 둥근 링(도넛) 모양입니다. {{ui:prop.torusTube}} 값으로 링 두께를 정하고, {{ui:prop.torusHollow}} 옵션을 켜면 속이 빈 파이프 링이 됩니다. |
+| {{ui:shape.sector}} | {{ui:prop.sectorAngle}} 값만큼 잘라낸 납작한 부채꼴, 고리 호, 또는 휘어진 장공입니다. {{ui:prop.innerDiameter}} 값을 넣으면 고리 조각이 되고 {{ui:prop.sectorEndRadius}} 설정으로 끝을 둥글립니다. |
+| {{ui:shape.arrow}} | 노브, 뚜껑, 케이스에 방향을 표시할 때 쓰는 납작한 화살표입니다. {{ui:prop.arrowStyle}} 항목에서 {{ui:arrow.straight}} 또는 {{ui:arrow.curved}} 모양을 고르거나 {{ui:prop.arrowDouble}} 옵션을 추가합니다. |
+
+**{{ui:library.section.vessels}}**
+
+| 모양 | 용도 |
+| --- | --- |
+| {{ui:shape.loft}} | 호스 어댑터처럼 사각형에서 원형 등 서로 다른 두 단면을 부드럽게 이어 주는 형태입니다. {{ui:prop.loftWall}} 값으로 속이 빈 덕트를 만들고 {{ui:prop.loftSmooth}} 옵션으로 S자 곡선을 줍니다. |
+| {{ui:shape.tube}} | 원형, 사각, 육각, 팔각 단면을 가진 곧은 속 빈 파이프나 슬리브입니다. {{ui:prop.outerDiameter}}, {{ui:prop.innerDiameter}}, {{ui:prop.bentTubeWall}} 중 두 가지를 입력하면 나머지 하나가 자동으로 정해집니다. |
+| {{ui:shape.bentTube}} | 배관이나 케이블 통로용으로 직선 구간과 굽힘 구간을 최대 12개까지 이어 만든 파이프 또는 U자 채널입니다. U자 채널에는 {{ui:prop.uChannelLid}} 덮개도 추가할 수 있습니다. |
+| {{ui:shape.pipeFitting}} | 배기·집진·호스 어댑터용 엘보(15°~180°), 커플러, 티, 와이(30°~60°). 각 끝을 소켓({{ui:pipeFitting.connection.socket}})이나 스피곳({{ui:pipeFitting.connection.spigot}})으로 원하는 크기로 조합할 수 있습니다. |
+| {{ui:shape.vase}} | 꽃병이나 바구니용으로 윤곽, 리브, 비틀림, 표면 무늬를 자유롭게 넣을 수 있는 용기입니다. {{ui:prop.vaseVaseMode}} 옵션을 켜면 한 겹 나선형(꽃병 모드)으로 출력됩니다. |
+| {{ui:vase.purposePot}} | 바닥에 {{ui:prop.vaseDrainHoles}} 물구멍이 있는 화분으로, 필요하면 딱 맞는 {{ui:prop.vaseSaucer}}, 속화분, 벽걸이 거치대도 함께 만듭니다. |
+| {{ui:prop.vaseLamp}} | 원뿔, 종, 돔, 랜턴, 드럼 형태 중 선택하고 소켓 홀더나 스탠드를 갖춘 서포트 없는 전등갓입니다. {{ui:prop.vaseLampBulb}} 설정으로 전구가 안에 들어가는지 확인할 수 있습니다. |
+
+**{{ui:library.section.holes}}**
+
+| 모양 | 용도 |
+| --- | --- |
+| {{ui:shape.counterbore}} | 육각 렌치 볼트(DIN 912) 머리를 표면 아래로 묻히게 하는 계단형 {{ui:inspector.hole}} 도형입니다. {{ui:prop.screwHoleSize}} 항목에서 규격을 고르거나 위치 조절 여유를 위해 {{ui:prop.screwHoleSlot}} 옵션을 켜세요. |
+| {{ui:shape.countersink}} | 접시머리 나사(DIN 7991)를 표면과 평평하게 맞추는 원뿔형 {{ui:inspector.hole}} 도형입니다. {{ui:prop.screwHoleBothSides}} 설정을 켜면 판의 양쪽 모두 접시 파기를 적용합니다. |
+| {{ui:shape.teardrop}} | 수평 방향 나사 구멍이 처지거나 서포트 없이 깔끔하게 출력되도록 위쪽을 45°로 뾰족하게 만든 측면 {{ui:inspector.hole}} 도형입니다. |
+| {{ui:shape.port}} | USB, HDMI, DisplayPort, RJ45, 오디오, 패널 버튼, XT60, D-Sub 단자용 패널 컷아웃 {{ui:inspector.hole}} 도형입니다. {{ui:prop.portPreset}} 목록에서 규격을 고르고 출력 벽면에 맞게 {{ui:prop.portClearance}} 여유를 더하세요. |
+| {{ui:shape.keyhole}} | 부품 뒷면에 배치해 벽의 나사나 못에 걸어 벽면에 밀착해 매달 수 있게 하는 열쇠구멍 모양 {{ui:inspector.hole}} 도형입니다. |
+| {{ui:threadInsert.title}} | 선택한 본체에 열압입 황동 인서트용 막힌 구멍을 바로 파냅니다. {{ui:threadInsert.size}} 항목을 고른 뒤 배치할 면을 클릭하세요. |
+| {{ui:magnetPocket.title}} | 선택한 본체에 원형 자석이 들어갈 홈과 바닥의 작은 본드 홈을 바로 파냅니다. {{ui:magnetPocket.size}} 항목을 고른 뒤 배치할 면을 클릭하세요. |
+
+**{{ui:library.section.connections}}**
+
+| 모양 | 용도 |
+| --- | --- |
+| {{ui:shape.thread}} | {{ui:inspector.threadRole}} 설정에 따라 미터법, 인치, 파이프, 병뚜껑 규격의 나사봉, 볼트, 너트 또는 암나사 {{ui:inspector.hole}} 도형을 만듭니다. 출력된 나사가 부드럽게 돌도록 {{ui:prop.clearance}} 여유를 추가하세요. |
+| {{ui:shape.washer}} | 볼트 하중을 분산하거나 부품 간 간격을 띄우는 ISO 7089 규격의 납작한 원형 와셔로, {{ui:prop.washerSize}} 항목에서 크기를 정합니다. |
+| {{ui:shape.finishingWasher}} | 목재나 패널 위에서 접시머리 나사가 깔끔하게 자리 잡도록 돕는 돔형 마감 와셔입니다. {{ui:prop.screwHoleSize}} 항목으로 크기를 맞춥니다. |
+| {{ui:shape.turningKnob}} | 기성 볼트, 너트, 인서트 또는 축에 끼워 손으로 돌리는 손잡이입니다. {{ui:prop.turningKnobGrip}} 항목에서 바깥 손잡이 모양을, {{ui:prop.turningKnobCenter}} 항목에서 체결 홈을 고릅니다. |
+| {{ui:shape.hinge}} | 핀형, 무핀형, 원뿔형, 분리형, 스냅형 다섯 가지 방식과 선택형 나사 구멍을 갖춘 일체형 출력 경첩입니다. {{ui:prop.hingeClearance}} 값으로 부드러운 움직임을 확보하고 {{ui:prop.hingeAngle}} 설정으로 접히는 모습을 미리 봅니다. |
+| {{ui:shape.foldingHandle}} | {{ui:foldingHandle.mount}} 설정에 따라 벽면에 납작하게 접히거나 오목한 홈 안으로 들어가는 일체형 출력 운반 손잡이입니다. {{ui:foldingHandle.play}} 값으로 경첩이 쉽게 풀리도록 유격을 맞춥니다. |
+| {{ui:shape.dovetail}} | 두 부품을 한 방향으로 밀어 끼워 단단히 고정하는 도브테일 쐐기 이음입니다. {{ui:prop.dovetailClearance}} 값을 주어 {{ui:inspector.hole}} 형태로 복제하면 맞물리는 홈을 파낼 수 있습니다. |
+| {{ui:shape.pipeClamp}} | 파이프나 케이블 1~2개를 고정하는 클램프입니다. {{ui:pipeClamp.parts}} 항목에서 {{ui:pipeClamp.onePiece}}, {{ui:pipeClamp.twoHalves}}, {{ui:pipeClamp.strap}}, {{ui:pipeClamp.pClip}} 형태를 전환합니다. |
+
+**{{ui:library.section.enclosure}}**
+
+| 모양 | 용도 |
+| --- | --- |
+| {{ui:shape.screwBoss}} | 케이스 내부에서 열압입 인서트나 셀프태핑 나사를 고정하는 모따기 나사 구멍이 있는 둥근 보스 기둥입니다. {{ui:prop.screwBossFastener}} 항목에서 체결 방식을 고르고, 높은 기둥에는 {{ui:prop.screwBossGussets}} 보강대를 추가하세요. |
+| {{ui:shape.snapFit}} | 나사 없이 뚜껑이 딸깍 닫히도록 만드는 탄성 스냅 후크와 걸쇠 세트입니다. {{ui:prop.snapFitPart}} 항목에서 양쪽 모두 또는 한쪽만 배치하고, {{ui:prop.snapFitRetainAngle}} 값으로 영구 고정과 분리 가능 여부를 정합니다. |
+| {{ui:shape.latch}} | 벽면 핀 두 개와 딸깍 끼우는 클립으로 구성된 외장형 상자 걸쇠입니다. {{ui:prop.snapFitPart}} 항목에서 일체 또는 개별 배치를 고르고 {{ui:prop.latchSpacing}} 값으로 뚜껑 틈새에 맞춥니다. |
+| {{ui:shape.rib}} | 얇은 벽면과 바닥을 보강하는 직선 보강 리브 또는 삼각형 모서리 브래킷입니다. {{ui:prop.ribFoot}} 옵션을 켜면 뒤틀림을 막는 넓은 바닥판이 붙습니다. |
+| {{ui:shape.panelScale}} | 전면 패널용 눈금과 정방향 숫자를 {{ui:panelScale.type}}에서 {{ui:panelScale.type.dial}} 또는 {{ui:panelScale.type.linear}}로 만듭니다. {{ui:inspector.hole}}로 음각을 만들고 {{ui:panelScale.addShaftHole}} 또는 {{ui:panelScale.addSliderSlot}}로 맞춤 구멍을 추가합니다. |
+
+**{{ui:library.section.mechanics}}**
+
+| 모양 | 용도 |
+| --- | --- |
+| {{ui:shape.spring}} | 휘어지는 출력 부품용 코일 스프링, 판형 웨이브 스프링, 태엽식 나선 스프링입니다. 형태는 {{ui:prop.springForm}} 항목에서 고릅니다. |
+| {{ui:shape.gear}} | {{ui:inspector.gearType}} 설정으로 평기어, 헬리컬 기어, 헤링본 기어, 베벨 기어, 내접 기어, 랙, 웜, 웜휠, 래칫 기어를 만듭니다. 맞물리는 기어는 {{ui:prop.gearModule}} 값이 같아야 합니다. |
+| {{ui:shape.wormGearSet}} | 높은 감속비의 소형 직각 구동을 바로 만들 수 있도록 웜과 곡면 웜휠을 맞물린 상태로 나란히 배치합니다. |
+| {{ui:shape.hirth}} | 뒤집은 복제본과 정해진 각도마다 맞물려 잠기는 톱니형 커플링 원반입니다. {{ui:prop.hirthProfile}} 항목을 {{ui:hirth.profileSaw}} 값으로 바꾸면 한 방향 래칫이 됩니다. |
+| {{ui:shape.pulley}} | 플랜지, 허브, 모터 축 또는 베어링 구멍을 갖춘 GT2/HTD/T5/AT5 타이밍 벨트 및 V-벨트 풀리입니다. {{ui:prop.pulleyGroove}} 항목에서 벨트 종류를 고르고 {{ui:prop.pulleyBearing}} 설정으로 베어링 자리를 추가하세요. |
+| {{ui:shape.ropePulley}} | 줄, 끈, 케이블용 둥근 홈과 양옆 플랜지가 있는 도르래 휠이며, 선택적으로 {{ui:prop.pulleyBearing}} 자리도 넣을 수 있습니다. |
+| {{ui:shape.knurl}} | 손잡이와 공구 그립용으로 직선, 격자 또는 부드러운 원형 홈이 새겨진 둥근 손잡이 원기둥입니다. 무늬는 {{ui:prop.knurlPattern}} 항목에서 고릅니다. |
+| {{ui:shape.bearing}} | 서포트 없이 한 번에 출력되어 돌아가는 두 개의 결합 링 구조 일체형 평베어링입니다. 608 같은 {{ui:prop.bearingPreset}} 규격을 고르고 프린터에 맞춰 {{ui:prop.bearingClearance}} 유격을 조절하세요. |
+
+**{{ui:library.section.machineParts}}**
+
+| 모양 | 용도 |
+| --- | --- |
+| {{ui:shape.stepperMotor}} | 마운트와 케이스 설계를 위한 실물 크기 NEMA 17 스테퍼 모터 템플릿입니다. {{ui:stepperMotor.clearance}} 및 {{ui:stepperMotor.pilotReach}} 값을 지정해 {{ui:inspector.hole}} 상태로 바꾸면 모터 구멍을 자동으로 뚫어 줍니다. |
+| {{ui:shape.linearRail}} | 프린터와 그 밖의 기계를 설계하기 위한 실제 치수의 MGN9 또는 MGN12 레일과 캐리지입니다. 캐리지를 레일을 따라 드래그하고, 둘 중 하나를 {{ui:inspector.hole}}(으)로 전환하면 들어갈 자리와 나사 구멍을 잘라냅니다. |
+
+**{{ui:library.section.systems}}**
+
+| 모양 | 용도 |
+| --- | --- |
+| {{ui:shape.gridfinity}} | 42 mm 그리드 규격의 모듈형 Gridfinity 수납함, 트레이, 베이스플레이트를 {{ui:prop.gridfinityType}} 항목에서 골라 만듭니다. 칸막이, 라벨, 꺼내기 홈, 적층 테두리도 넣을 수 있습니다. |
+| {{ui:shape.toolInsert}} | 사진이나 SVG에서 공구 윤곽을 따와 홈을 판 맞춤형 정리 트레이로, 서랍용이나 {{ui:toolInsert.base.gridfinity}} 바닥 규격에 바로 맞습니다. |
+| {{ui:shape.sbcBoard}} | Raspberry Pi, ESP32, Arduino 등의 보드 케이스를 제작할 때 쓰는 실물 크기 템플릿입니다. {{ui:sbcBoard.reach}} 값을 설정해 {{ui:inspector.hole}} 상태로 바꾸면 커넥터들이 케이스 벽을 바로 뚫어 줍니다. |
+| {{ui:shape.fan}} | 덕트와 거치대용 5015 블로워나 4010 축류 팬 등의 실물 크기 템플릿입니다. {{ui:fan.inletReach}} 및 {{ui:fan.outletReach}} 값을 주어 {{ui:inspector.hole}} 상태로 설정하면 공기 구멍과 나사 구멍을 파냅니다. |
+| {{ui:shape.vesaPlate}} | 모니터와 미니 PC용 75 × 75 mm 또는 100 × 100 mm VESA 4홀 규격을 갖춘 평판 마운트입니다. 배열은 {{ui:vesaPlate.pattern}} 항목에서 고릅니다. |
+| {{ui:shape.energyChain}} | 움직이는 케이블을 안내하는 나선형 말림 구조의 일체형 출력 케이블 체인이며, 양 끝 마운트도 붙일 수 있습니다. {{ui:energyChain.size}} 항목을 고르고 마디가 잘 움직이도록 {{ui:energyChain.pinPlay}} 유격을 조절하세요. |
+| {{ui:shape.marbleTrack}} | 구슬 굴리기나 작은 장난감 자동차용 직선, 곡선, 나선형 트랙 조각으로, 필라멘트 규격의 정렬 핀 구멍이 있습니다. |
+
+**{{ui:library.section.wallSystem}}**
+
+| 모양 | 용도 |
+| --- | --- |
+| {{ui:shape.skadis}} | 40 mm 간격 5 × 15 mm 슬롯용 타공판 후크 플레이트입니다. 기본 판 외에 {{ui:prop.skadisHookStyle}} 항목에서 J후크, 이중 암, 포크, 선반, 핀을 고를 수 있고 {{ui:prop.skadisSnapLock}} 옵션으로 들려 빠지는 것을 막습니다. |
+| {{ui:shape.skadisBin}} | 뒤쪽 고리와 선택형 라벨 홀더, 손잡이 홈, 칸막이를 갖춘 상단 개방형 타공판 수납함입니다. {{ui:prop.skadisSnapLock}} 옵션을 켜면 손을 넣어도 움직이지 않고 고정됩니다. |
+| {{ui:shape.skadisCup}} | 펜, 공구, 스프레이 캔용 뒤쪽 고리가 달린 원형 또는 타원형 타공판 컵입니다. {{ui:prop.skadisFloor}} 값을 0으로 두면 바닥이 뚫린 고리 홀더가 됩니다. |
+| {{ui:shape.skadisBoard}} | 40 mm 간격 5 × 15 mm 슬롯과 벽면 스페이서, 경량화 패턴을 갖춘 출력용 타공판입니다. 프린터 베드보다 클 때는 {{ui:prop.skadisSplit}} 설정으로 분할하세요. |
+| {{ui:shape.skadisRail}} | 둥근형 또는 팔각형 벽 페그에 끼우도록 25 mm 간격의 세로 열쇠구멍 슬롯이 있는 뒷판입니다. 형태는 {{ui:prop.skadisRailSlot}} 항목에서 고릅니다. |
+| {{ui:shape.skadisRailPeg}} | {{ui:shape.skadisRail}} 판과 맞물리는 접시 나사 구멍이 뚫린 20 mm 원형 벽 페그 낱개입니다. 벽이나 보드에 나사로 고정해 액세서리를 겁니다. |
+| {{ui:shape.skadisOpenGrid}} | 28 mm 셀 격자와 가장자리 연결 홈을 갖춘 모듈형 openGrid 벽면 타일입니다. {{ui:prop.skadisOpenGridType}} 항목에서 {{ui:skadis.openGridFull}} 또는 {{ui:skadis.openGridLite}} 규격을 고르세요. |
+| {{ui:shape.skadisOpenGridSnap}} | 자신만의 홀더를 그룹으로 묶어 붙일 수 있도록 28 mm openGrid 칸에 앞면이 평평하게 딱 끼는 클립입니다. {{ui:prop.skadisOpenGridType}} 항목에서 보드에 맞춰 {{ui:skadis.openGridSnapFull}} 또는 {{ui:skadis.openGridSnapLite}} 규격을 선택하세요. |
+| {{ui:shape.skadisOpenGridConnector}} | 이웃한 두 openGrid 보드의 가장자리 홈에 딸깍 끼워 판과 판을 나란히 연결하는 양방향 클립입니다. |
+| {{ui:shape.skadisTClip}} | 서포트 없이 {{ui:shape.skadisTClipSeat}} 홈을 통과해 5 × 15 mm 슬롯에 90° 돌려 잠그는 타공판 고정 클립입니다. {{ui:skadis.tClipStandard}} 또는 {{ui:skadis.tClipFlush}} 중 선택하세요. |
+| {{ui:shape.skadisTClipSeat}} | 자작 부품에 {{ui:shape.skadisTClip}} 클립을 끼우기 위한 오목한 자리입니다. {{ui:prop.tClipSeatHole}} 옵션을 켜고 {{ui:prop.tClipSeatWall}} 두께를 정하면 그룹화 시 원형 장착 구멍을 자동으로 파냅니다. |
+| {{ui:shape.skadisJoiner}} | 두 타공판의 이음새 뒤쪽에 대어 40 mm 슬롯 격자 줄을 맞춰 주는 핀 달린 납작한 연결판입니다. |
+| {{ui:shape.skadisEdgeJoiner}} | 두 타공판이 만나는 바깥 테두리에 끼워 슬롯을 가리지 않고 고정해 주는 슬림한 C형 클립입니다. |
+| {{ui:shape.skadisSnapPeg}} | 상단에 스프링 구조가 일체화되어 5 × 15 mm 슬롯 하나에 딸깍 고정되며 물건을 들어 올려도 빠지지 않는 낱개 타공판 페그입니다. |
+| {{ui:shape.frenchCleat}} | 무거운 물건도 안전하게 걸고 위로 들어 올려 바로 뺄 수 있는 경사 맞물림 벽면 레일 한 쌍입니다. {{ui:frenchCleat.part}} 항목에서 양쪽 모두 또는 한쪽만 고르세요. |
+| {{ui:shape.shelfConnector}} | 나무 판재나 출력한 판재를 끼워 선반을 조립하는 U자 채널 브래킷입니다. {{ui:prop.shelfConnectorType}} 항목에서 코너, T자, 십자, 직선, 3D 코너 모양을 고릅니다. |
+
+**{{ui:library.section.lettering}}**
+
+| 모양 | 용도 |
+| --- | --- |
+| {{ui:shape.text}} | 내장 글꼴이나 사용자 글꼴로 입체 글자를 만듭니다. {{ui:prop.textCurved}} 옵션을 켜면 원호 모양으로, {{ui:prop.textPath}} 기능을 쓰면 자유 곡선을 따라 글자를 감쌉니다. |
+| {{ui:shape.braille}} | 라벨과 안내판용 ISO 17049 규격의 볼록 점자입니다. 문구를 입력하고 {{ui:braille.grade}} 항목에서 변환 등급을 선택하세요. |
+| {{ui:shape.nameTag}} | 입체 글자, 테두리, 고리 구멍을 색상별 레이어로 출력할 수 있는 완성형 열쇠고리·수하물 이름표입니다. {{ui:nameTag.flush}} 옵션을 켜면 모든 색상이 바닥면으로 평평하게 출력됩니다. |
+| {{ui:shape.iconTag}} | 가지고 있는 SVG, PNG, JPG 아이콘을 색상 레이어로 변환해 만드는 출력용 배지·태그이며, 출력판을 채울 수량도 지정할 수 있습니다. |
+| {{ui:shape.qrCode}} | 링크, Wi-Fi 접속, 명함 정보용 2색 출력 지원 입체 QR 코드입니다. {{ui:qrCode.style}} 항목에서 코드만, 양각, 음각 형태를 고르세요. |
+
+**{{ui:library.section.decorative}}**
+
+| 모양 | 용도 |
+| --- | --- |
+| {{ui:shape.star}} | 장식, 도장, 컷아웃에 쓰는 다각 별 모양입니다. {{ui:prop.starPoints}} 및 {{ui:prop.starInnerSize}} 값을 조절해 뾰족한 별부터 묵직한 배지 형태까지 바꿀 수 있습니다. |
+| {{ui:shape.heart}} | 선물, 펜던트, 상감 장식용 입체 하트입니다. {{ui:prop.heartTipFillet}} 값으로 아래쪽 뾰족한 끝을 부드럽게 다듬고, {{ui:editor.tool.cookieCutter}} 도구를 적용해 쿠키 커터로도 바꿀 수 있습니다. |
+| {{ui:shape.crescent}} | 장신구, 펜던트, 상감 장식용 초승달입니다. {{ui:prop.crescentThickness}} 값으로 굵기를 조절하고 {{ui:prop.crescentTipFillet}} 설정으로 양 끝 뾰족한 부분을 둥글게 만듭니다. |
+| {{ui:shape.patties}} | 스텐실, 그릴, 도장용으로 벌집, 격자, 줄무늬, 하트 등의 반복 구멍이나 양각 무늬를 채운 판입니다. {{ui:prop.pattiesPattern}} 및 {{ui:prop.pattiesMode}} 항목을 선택하세요. |
+| {{ui:shape.pictureFrame}} | 사진과 리소페인용 뒷면 단차 홈, 뒷판, 받침대, 벽걸이 고리를 갖춘 출력형 액자입니다. |
+
+**{{ui:library.section.helpers}}**
+
+| 모양 | 용도 |
+| --- | --- |
+| {{ui:shape.ruler}} | 맞닿은 도형의 크기를 화면에서 바로 보여 주고 편집할 수 있는 실시간 자이며, 내보내기에는 포함되지 않습니다. 세워 두면 높이를 잽니다. |
+
+**{{ui:library.section.architecture}}**
+
+| 모양 | 용도 |
+| --- | --- |
+| {{ui:archPart.cat.cottage}} | 모형 철도 스케일에 맞춘 영국식 코티지 문, 마름모 격자 창문, 상하 분리형 마구간 문, 눈썹형 다락창, 돌 굴뚝 모형 부품입니다. |
+| {{ui:archPart.cat.klinker_stadthaus}} | 모형 디오라마용 벽돌 타운하우스 창문, 마차 대문, 상가 정면, 벽돌 아치, 담장 두겁석입니다. {{ui:archPart.addCutout}} 옵션을 쓰면 벽체 절개 구멍도 함께 만듭니다. |
+| {{ui:archPart.cat.viktorianisch}} | 역사 건축 모형용 빅토리아 양식 쌍아치 창, 오르내리 창, 영국식 상점 외관, 아케이드, 돌출형 창틀 부품입니다. |
+| {{ui:archPart.cat.industrie}} | 산업 모형용 주철 공장 창문, 공장 대문, 미닫이문, 톱니형 지붕 천창, 속이 빈 굴뚝입니다. {{ui:archPart.addCutout}} 옵션으로 벽면 개구부를 함께 추가할 수 있습니다. |
+| {{ui:archPart.cat.western}} | 서부극 디오라마용 살룬 스윙 도어, 가짜 정면 파사드, 차양이 달린 베란다 문, 박공 창문 부품입니다. |
+| {{ui:archPart.cat.gotik}} | 성곽과 성당 모형용 고딕 첨두 트레이서리 창, 쌍랜싯 창, 장미창, 박공 출입구, 화살구멍, 가고일 조각입니다. |
+| {{ui:archPart.cat.schilder}} | 원하는 글자를 넣을 수 있는 고전적인 매달림 선술집 간판 브래킷, 문장 방패, 서부극 교수대형 간판, 상점 간판입니다. 매달림 간판에는 {{ui:archPart.textBothSides}} 옵션을 켜서 양면 글자를 표시하세요. |
+| {{ui:archPart.cat.klassisch}} | 고전 유럽식 아치 창, 덧문과 화분대 창, 둥근 황소눈 창, 패널 문, 헛간 문, 돌출 창 부품입니다. {{ui:archPart.addCutout}} 옵션으로 벽체 구멍도 함께 추가합니다. |
+| {{ui:archPart.cat.dach}} | 경사 지붕 위에 바로 올리는 박공·삼각·아치·외쪽 지붕 다락창과 속이 빈 굴뚝입니다. {{ui:archPart.roofAngle}} 값으로 지붕 경사에 맞추세요. |
+| {{ui:shape.houseRoof}} | 박공, 모임지붕, 반모임지붕, 꺾인지붕, 만사르, 외쪽지붕 중 {{ui:houseRoof.type}} 항목에서 고르는 모형 집 지붕 세트로, 서포트 없이 바닥에 평평하게 출력되도록 설계되었습니다. |
+| {{ui:shape.corrugatedSheet}} | 물결, 사다리꼴, 리브, R패널, Ag패널, 징크 입체접기 형태의 골함석 지붕재 및 외장재입니다. 형태는 {{ui:prop.corrugatedType}} 항목에서 고릅니다. |
+| {{ui:shape.windowFrame}} | 건축 모형용으로 밀리미터 단위에 맞춰 칸이 고르게 나뉜 납작한 격자 창틀입니다. |
+| {{ui:shape.cagedLadder}} | 모형 사일로, 탱크, 공장 벽면용 직립 고정 사다리로, 선택적으로 {{ui:cagedLadder.cage}} 안전망을 추가할 수 있습니다. |
+| {{ui:shape.entryStairs}} | 위쪽 계단참과 선택형 난간이 있는 짧은 모형 건물 입구 계단으로, {{ui:entryStairs.style}} 항목에서 튼튼한 콘크리트형 또는 개방형 목재형을 고릅니다. |
+| {{ui:shape.gratingPlatform}} | 각 변마다 난간을 켜고 끄며 사다리 구멍도 넣을 수 있는 산업용 통로 발판입니다. {{ui:gratingPlatform.grating}} 항목에서 양각 무늬형 또는 관통 격자형을 선택하세요. |
+| {{ui:shape.latticeTower}} | 서로 쌓을 수 있는 안테나 탑 부품: 격자 중간 구간, 파이프용 슬리브가 있는 상단 구간, 바닥판, 상판. |
+
+**{{ui:library.section.bricks}}**
+
+| 모양 | 용도 |
+| --- | --- |
+| {{ui:brick.entry.plate}} | 바닥과 얇은 층을 쌓을 때 쓰는, 위에 스터드가 있고 아래에 결합 튜브가 있는 납작한 1플레이트 높이(3.2 mm) 블록 판입니다. |
+| {{ui:brick.entry.tile}} | 깔끔한 바닥, 상판 마감, 테두리에 쓰는 윗면 스터드가 없는 매끈한 1플레이트 높이 블록 타일입니다. |
+| {{ui:brick.entry.jumper}} | 윗면 스터드가 격자 칸 한가운데에 자리해 위쪽 브릭을 반 칸 어긋나게 쌓을 수 있는 납작한 오프셋 플레이트입니다. |
+| {{ui:brick.entry.corner}} | 벽과 마감 테두리를 90° 모서리에 맞춰 깔끔하게 이어 주는 L자형 코너 플레이트입니다. |
+| {{ui:brick.entry.baseplate}} | 바닥면이 막혀 있어 책상 위에 바로 올려놓고 기초를 잡는 커다란 16 × 16 스터드 밑판입니다. |
+| {{ui:shape.brick}} | 8 mm 스터드 간격을 따르는 기본 3플레이트 높이(9.6 mm) 조립 브릭입니다. 프린터에 딱 맞는 결합력을 얻으려면 {{ui:brick.play}} 값을 조절하세요. |
+| {{ui:brick.entry.slope}} | 경사 지붕과 빗면 마감용으로 위쪽에 스터드 한 줄이 있는 기본 45° 경사 브릭입니다. |
+| {{ui:brick.entry.slopeFlat}} | 완만한 지붕, 경사로, 자동차 보닛에 어울리는 완경사 브릭입니다. |
+| {{ui:brick.entry.slopeSteep}} | 뾰족한 박공, 탑, 가파른 벽면에 쓰는 6플레이트 높이의 급경사 브릭입니다. |
+| {{ui:brick.entry.slopeInverted}} | 처마 돌출부, 아치, 선체 아래쪽에 쓰도록 아래쪽 경사면이 안으로 파고드는 역경사 브릭입니다. |
+| {{ui:brick.entry.ridge}} | 두 경사 지붕이 만나는 꼭대기를 덮는 양쪽 경사 마룻대 브릭입니다. |
+| {{ui:brick.entry.round}} | 기둥, 탑, 탱크 제작에 쓰는 3플레이트 높이의 원통형 브릭입니다. |
+| {{ui:brick.entry.roundPlate}} | 조명, 버튼, 둥근 층 표현에 쓰는 1플레이트 두께의 얇은 원형 플레이트입니다. |
+| {{ui:brick.entry.cone}} | 첨탑, 로켓, 굴뚝, 기수용으로 꼭대기에 스터드가 하나 달린 원뿔형 브릭입니다. |
+| {{ui:brick.entry.arch}} | 다리, 성문, 아케이드에 쓰도록 아래쪽이 아치형으로 뚫린 연결 브릭입니다. |
+| {{ui:brick.entry.steps}} | 미니어처 계단을 만들 때 쓰도록 뒤쪽으로 갈수록 한 스터드 줄씩 높아지는 계단형 브릭입니다. |
+| {{ui:brick.entry.gutter}} | 지붕 물받이, 트랙, 케이블 가이드용으로 윗면을 따라 홈이 패어 있고 스터드가 없는 수로형 브릭입니다. |
+| {{ui:brick.type.figure}} | 두 개의 스터드 위에 서 있으며 앞면을 알려 주는 코가 달린 일체형 미니 브릭 피규어입니다. {{ui:brick.plates}} 값을 조절해 어린이나 어른 키로 바꿀 수 있습니다. |
+| {{ui:brick.type.movingFigure}} | 바닥에 펼쳐서 출력한 뒤 끼워 맞추면 머리가 돌아가고 팔이 흔들리는 4부품 가동 브릭 피규어입니다. {{ui:brick.play}} 값으로 관절의 빡빡하거나 헐거운 정도를 맞춥니다. |
+| {{ui:brick.entry.pinHole}} | 축과 연결 핀을 꽂을 수 있도록 측면에 둥근 가로 구멍이 뚫린 빔 브릭입니다. |
+| {{ui:brick.entry.large}} | 크고 쥐기 쉬운 블록과 튼튼한 조립물을 위한 2배 크기(16 mm 스터드 간격) 대형 브릭입니다. |
+| {{ui:brick.entry.mini}} | 아담한 마이크로 모델과 섬세한 디테일 표현을 위한 절반 크기(4 mm 스터드 간격) 미니 브릭입니다. |
+
+**{{ui:library.section.bricksBuild}}**
+
+| 모양 | 용도 |
+| --- | --- |
+| {{ui:brick.entry.window}} | 브릭 벽면에 바로 끼워 넣는 4스터드 폭, 9플레이트 높이의 세로로 긴 창틀입니다. |
+| {{ui:brick.entry.windowWide}} | 넓은 집 정면과 상점 진열창용 6스터드 폭, 6플레이트 높이의 가로로 넓은 창틀입니다. |
+| {{ui:brick.entry.door}} | 브릭 피규어가 드나들 수 있는 크기의 4스터드 폭, 18플레이트 높이 문틀입니다. |
+| {{ui:brick.entry.fence}} | 난간, 마당, 발코니에 쓰는 4스터드 폭, 3플레이트 높이의 살대 울타리입니다. |
+
+**{{ui:library.section.bricksMotion}}**
+
+| 모양 | 용도 |
+| --- | --- |
+| {{ui:brick.entry.gear}} | 스터드 격자 위에서 맞물리며 십자 축 구멍이 있는 작은 2스터드 크기 브릭 기어(톱니 16개)입니다. {{ui:prop.boreRotation}} 값으로 축에 맞춰 톱니 각도를 정렬하세요. |
+| {{ui:brick.entry.gearMedium}} | 십자 축 구멍이 있는 중간 3스터드 크기 브릭 기어(톱니 24개)로, 두 개를 3스터드 간격으로 두면 깔끔하게 맞물립니다. |
+| {{ui:brick.entry.gearLarge}} | 저속·고토크 브릭 구동 장치용 십자 축 구멍이 있는 큰 5스터드 크기 브릭 기어(톱니 40개)입니다. |
+| {{ui:brick.entry.wheel}} | 바닥에 평평하게 출력되도록 다듬은, 차량과 도르래용 십자 축 구멍이 있는 3스터드 크기 브릭 바퀴입니다. |
+| {{ui:brick.entry.axleHole}} | 축이 아래로 곧바로 통과하도록 네 스터드 정중앙에 수직 축 구멍이 있는 2 × 2 조립 판입니다. |
+
+**{{ui:library.section.bricksHinge}}**
+
+| 모양 | 용도 |
+| --- | --- |
+| {{ui:brick.entry.hinge}} | 작은 1 × 2 경첩 플레이트입니다. 두 개를 출력해 하나를 돌린 뒤 1.75 mm 필라멘트를 핀으로 끼워 연결하세요. |
+| {{ui:brick.entry.hingeWide}} | 무거운 뚜껑, 경사로, 접이식 벽면용으로 1.75 mm 필라멘트 핀으로 연결하는 넓은 2 × 4 경첩 플레이트입니다. |
+
+**{{ui:library.section.bricksAdapter}}**
+
+| 모양 | 용도 |
+| --- | --- |
+| {{ui:brick.type.studHoles}} | 평평한 바닥면과 그룹화해 직접 만든 도형이 브릭 위에 끼워지도록 만드는 스터드 구멍 배열입니다. |
+| {{ui:brick.type.undersideHole}} | 브릭 판의 결합 튜브가 포함된 속 빈 바닥 구조를 직접 만든 도형에 한 번에 파냅니다. |
+| {{ui:brick.type.looseStuds}} | 밑판 없이 스터드만 격자로 배치한 도형으로, 평평한 윗면에 배치하고 그룹화하면 다른 브릭을 위에 꽂을 수 있습니다. |
 
 ## 도형 설정
 
@@ -67,7 +314,7 @@ layerling의 모든 파트는 도형에서 시작합니다. 도형을 조합하�
 - **{{ui:inspector.transparent}}:** 바디를 반투명하게 만들어 뒤에 가려진 도형을 확인할 때 유용합니다.
 - **{{ui:inspector.finish}}:** 색상 창 하단에 있으며 목업 확인을 위한 재질 표현을 제공합니다. {{ui:finish.matte}}, {{ui:finish.glossy}}, {{ui:finish.metal}}, {{ui:finish.brushed}}, {{ui:finish.wood}} 또는 {{ui:finish.stone}} 중에서 선택할 수 있습니다. 지정한 색상은 유지되므로 회색 금속은 강철처럼, 금색 금속은 황동처럼 보이며, 나무는 길이 방향의 나이테를, 돌은 결이 있는 반점 무늬를 표현합니다. 그 아래의 {{ui:inspector.finishPresets}}({{ui:finishPreset.steel}}, {{ui:finishPreset.brass}}, {{ui:finishPreset.oak}} 등)을 누르면 재질과 어울리는 색상을 클릭 한 번으로 적용합니다. {{ui:finish.standard}} 항목은 재질 효과를 제거합니다. 이 기능은 {{ui:inspector.transparent}} 옵션과 마찬가지로 화면 보기용일 뿐이며, 실제 3D 출력물이나 파일 내 색상, 내보내기 결과에는 영향을 주지 않습니다.
 - **{{ui:inspector.multicolor}}:** 그룹 또는 묶음에 사용하며 [[Shift]]+[[M]] 단축키로 전환합니다. 켜면 그룹의 각 파트가 고유한 색상으로 표시되며, 구멍으로 잘려 하나의 바디가 된 그룹에서도 적용됩니다(구멍이 깎고 남긴 내벽은 구멍이 뚫린 바디의 색상을 따릅니다). 그룹의 두 파트가 같은 높이로 맞닿아 겹치는 부분에서는 개체 목록의 더 위쪽에 있는 파트의 색상이 표시되고, 묶음에서는 그 자리에 더 작은 파트가 보입니다. 그룹에 단일 색상을 지정하면 이 스위치가 꺼지고 그룹 전체가 한 색으로 칠해지지만, 각 파트의 원래 색상은 내부적으로 유지되므로 다시 스위치를 켜면 원래 색상으로 돌아옵니다. 묶음(Bundle)은 처음부터 이 옵션이 켜져 있으며, 끄면 한 가지 색상으로 표시되고 내보내집니다. 솔리드만으로 새로 만든 그룹은 처음에 꺼진 상태로 시작해 하나의 바디처럼 보이며, 기존에 만든 그룹은 파트 색상을 계속 유지합니다. 그룹에서 이 옵션을 한 번 켜면 그 이후로 만드는 그룹도 계속 켜진 상태로 시작하며, 다시 끌 때까지 브라우저가 이 선택을 기억합니다. 3MF로 내보낼 때는 각 파트의 색상이 그대로 유지되어 슬라이서에서 필라멘트별로 매핑할 수 있으며, OBJ는 꼭짓점에 색상을 저장하므로 색상 경계가 다소 거칠게 표현될 수 있습니다. 스위치 아래의 {{ui:inspector.partColors}} 목록에는 그룹이나 묶음의 솔리드 파트가 색상 견본과 함께 표시됩니다(파트가 12개를 넘으면 목록이 나타나지 않습니다. 구멍은 제외되며 하나의 메시로 합쳐진 그룹에는 표시되지 않습니다). 견본을 클릭하면 그룹을 풀지 않고도 해당 파트만 색상을 바꿀 수 있으며, 실행 취소 시 하나의 단계로 처리됩니다. 여러 색의 {{ui:editor.tool.bundle}}을 가져온 바디나 구멍과 함께 그룹으로 묶어도 색이 유지됩니다. 그룹은 스위치가 켜진 상태로 시작합니다. 색칠된 바디가 들어 있는 그룹도 마찬가지입니다.
-- **{{ui:inspector.properties}}:** 도형의 치수와 고유 속성을 설정합니다. 원기둥의 경우 지름, 높이, 면의 수 등이 여기에 있습니다. 원형 파이프나 링에서는 {{ui:prop.outerDiameter}}, {{ui:prop.innerDiameter}}(정해진 크기의 축에 끼우는 부싱 제작 등에 유용) 및 벽 두께 중 두 가지를 입력하면 나머지 하나가 자동 계산됩니다. 마지막으로 입력한 값이 고정되고 세 번째 값이 따라 변합니다. 예를 들어 벽 두께를 1 mm로 입력한 뒤 바깥지름을 30 mm로 입력하면 안쪽지름이 28 mm가 됩니다. 아직 값을 직접 입력하지 않은 상태에서는 바깥지름을 바꾸면 구멍 크기를 유지한 채 벽 두께가 변하고, 안쪽지름을 바꾸면 바깥지름을 유지한 채 벽 두께가 변하며, 구멍이 파이프보다 넓어지면 벽 두께만큼 바깥지름이 함께 커집니다. 파이프의 길이는 높이 값으로 조절합니다. 측면 핸들을 끌어 정원이 아니게 된 파이프는 단일 바깥지름 대신 길이와 너비 항목이 나타나며, 이때는 너비를 바꿔도 벽 두께가 유지됩니다. {{ui:prop.bentTubeProfile}} 및 {{ui:prop.bentTubeInnerProfile}}에서는 {{ui:shape.bentTube}}와 마찬가지로 직선 파이프에도 바깥쪽이나 안쪽에 {{ui:bentTube.profileSquare}}, {{ui:bentTube.profileHexagon}} 또는 {{ui:bentTube.profileOctagon}}(마주 보는 면 사이의 거리 기준)을 적용하거나 {{ui:bentTube.innerNone}}을 선택해 속이 찬 막대로 만들 수 있습니다. 이때도 튜브보다 큰 안쪽 치수를 입력하면 벽 두께는 그대로 두고 튜브가 커집니다. 기어는 톱니 수, 스프링은 감긴 횟수 등을 조절할 수 있습니다. 기본값에서 변경된 속성은 이름 옆에 작은 화살표가 생기며, 이를 클릭하면 실행 취소와 무관하게 그동안의 다른 작업은 건드리지 않고 해당 값만 기본값으로 되돌립니다. 슬라이더를 두 번 클릭해도 동일하게 초기화되며, 이는 작업 공간 설정의 슬라이더에서도 작동합니다. 마우스로 길이 슬라이더를 드래그하면 스냅 간격에 맞춰 움직이므로 높이가 정수 밀리미터 단위로 맞춰집니다(그리드가 꺼져 있거나 짧은 슬라이더에서는 예외). 키보드로 값을 직접 입력하거나 슬라이더에서 방향키를 사용할 때는 정밀한 수치 입력이 가능합니다. 하단의 {{ui:inspector.saveDefaults}} 버튼을 누르면 현재 값들이 이 도형 종류의 초기 기본값으로 저장되며(설정의 {{ui:workspace.shapeDefaults}}와 동일), {{ui:inspector.resetDefaults}} 버튼은 앱의 원래 기본값으로 되돌립니다. {{ui:prop.tubeBoreHole}} 옵션을 켜면 파이프를 그룹화할 때 파이프의 구멍이 실제 구멍(Hole) 역할을 하여, 함께 그룹화된 다른 바디의 벽도 관통해 잘라냅니다. 이를 이용해 두 파이프를 T자 모양으로 연결할 때 내부 통로가 서로 뚫리게 만들 수 있습니다. 구멍이 뚫린 굽은 파이프에도 동일한 스위치가 있습니다.
+- **{{ui:inspector.properties}}:** 도형의 치수와 고유 속성을 설정합니다. 원기둥의 경우 지름, 높이, 면의 수 등이 여기에 있습니다. 원형 파이프나 링에서는 {{ui:prop.outerDiameter}}, {{ui:prop.innerDiameter}}(정해진 크기의 축에 끼우는 부싱 제작 등에 유용) 및 벽 두께 중 두 가지를 입력하면 나머지 하나가 자동 계산됩니다. 마지막으로 입력한 값이 고정되고 세 번째 값이 따라 변합니다. 예를 들어 벽 두께를 1 mm로 입력한 뒤 바깥지름을 30 mm로 입력하면 안쪽지름이 28 mm가 됩니다. 아직 값을 직접 입력하지 않은 상태에서는 바깥지름을 바꾸면 구멍 크기를 유지한 채 벽 두께가 변하고, 안쪽지름을 바꾸면 바깥지름을 유지한 채 벽 두께가 변하며, 구멍이 파이프보다 넓어지면 벽 두께만큼 바깥지름이 함께 커집니다. 파이프의 길이는 높이 값으로 조절합니다. 측면 핸들을 끌어 정원이 아니게 된 파이프는 단일 바깥지름 대신 길이와 너비 항목이 나타나며, 이때는 너비를 바꿔도 벽 두께가 유지됩니다. {{ui:prop.bentTubeProfile}} 및 {{ui:prop.bentTubeInnerProfile}}에서는 {{ui:shape.bentTube}}와 마찬가지로 직선 파이프에도 바깥쪽이나 안쪽에 {{ui:bentTube.profileSquare}}, {{ui:bentTube.profileHexagon}} 또는 {{ui:bentTube.profileOctagon}}(마주 보는 면 사이의 거리 기준)을 적용하거나 {{ui:bentTube.innerNone}}을 선택해 속이 찬 막대로 만들 수 있습니다. 이때도 튜브보다 큰 안쪽 치수를 입력하면 벽 두께는 그대로 두고 튜브가 커집니다. 기어는 톱니 수, 스프링은 감긴 횟수 등을 조절할 수 있습니다. 기본값에서 변경된 속성은 이름 옆에 작은 화살표가 생기며, 이를 클릭하면 실행 취소와 무관하게 그동안의 다른 작업은 건드리지 않고 해당 값만 기본값으로 되돌립니다. 슬라이더를 두 번 클릭해도 동일하게 초기화되며, 이는 작업 공간 설정의 슬라이더에서도 작동합니다. 마우스로 길이 슬라이더를 드래그하면 스냅 간격에 맞춰 움직이므로 높이가 정수 밀리미터 단위로 맞춰집니다(그리드가 꺼져 있거나 짧은 슬라이더에서는 예외). 키보드로 값을 직접 입력하거나 슬라이더에서 방향키를 사용할 때는 정밀한 수치 입력이 가능합니다. 하단의 {{ui:inspector.saveDefaults}} 버튼을 누르면 현재 값들이 이 도형 종류의 초기 기본값으로 저장되며(설정의 {{ui:workspace.shapeDefaults}}와 동일), {{ui:inspector.resetDefaults}} 버튼은 앱의 원래 기본값으로 되돌립니다. {{ui:prop.tubeBoreHole}} 옵션을 켜면 파이프를 그룹화할 때 파이프의 구멍이 실제 구멍(Hole) 역할을 하여, 함께 그룹화된 다른 바디의 벽도 관통해 잘라냅니다. 이를 이용해 두 파이프를 T자 모양으로 연결할 때 내부 통로가 서로 뚫리게 만들 수 있습니다. 구멍이 뚫린 굽은 파이프에도 동일한 스위치가 있습니다. 바깥과 안쪽이 모두 원형인 파이프에서는 {{ui:prop.bellEnd}}으로 한쪽 또는 양쪽 끝을 같은 바깥지름 파이프가 들어가는 소켓으로 넓힐 수 있어요. {{ui:prop.bellDepth}}, {{ui:prop.bellClearance}}(프린터 측정 유격에서 시작)와 안쪽 45° 스토퍼 원뿔이 함께 적용돼요. 소켓을 빌드 플레이트 아래쪽으로 두고 출력하면 45° 원뿔 덕분에 서포트 없이 출력할 수 있고 위쪽 소켓도 출력돼요. 먼저 짧은 시편으로 끼워맞춤을 확인하세요. 출력된 끼워맞춤 연결은 기밀을 보장하지 않아요.
 - **{{ui:inspector.makeEllipse}}:** 원기둥에만 나타나는 버튼입니다. 원기둥은 항상 정원 형태를 유지하므로 지름이 하나뿐이고 어느 핸들을 끌어도 가로세로가 함께 변합니다. 타원형으로 만들려면 이 버튼을 클릭해 {{ui:shape.ellipse}} 도형으로 변환하세요. 같은 바디를 유지하면서 길이와 너비를 각각 따로 조절할 수 있게 됩니다. 모따기나 모깎기 또는 벽이 적용된 원기둥, 감싸거나 조각으로 잘라냈거나 그룹화된 원기둥, 또는 이미 메시로 바뀐 원기둥은 이 방식으로 변환할 수 없으므로, 이런 경우에는 처음부터 {{ui:shape.ellipse}} 도형을 사용하세요.
 - **{{ui:inspector.taper}}:** 윗면과 아랫면의 크기를 다르게 하여 경사면이나 깔때기 형태를 만듭니다. {{ui:inspector.keepProportions}} 옵션을 켜면 같은 끝단의 길이와 너비가 현재 비율을 유지하며 함께 변하므로 정사각형 윗면이 계속 정사각형으로 유지됩니다. 윗면과 아랫면은 별도로 조절됩니다. 그룹에서는 값이 모든 부품 전체에 적용됩니다. 개별 부품의 값은 {{ui:group.edit}}에서 볼 수 있습니다.
 - **{{ui:inspector.twist}}:** 아랫면을 기준으로 윗면을 비틀거나 옆으로 기울여 비틀린 기둥이나 기울어진 탑 형태를 만듭니다. {{ui:prop.twistRoundHint}}
@@ -92,7 +339,7 @@ layerling의 모든 파트는 도형에서 시작합니다. 도형을 조합하�
 
 {{ui:inspector.narrow}} 기능은 좁힐 때 길이 방향과 가로 방향 벽 두께가 달라지는 파이프와 링을 제외한 동일한 도형들에서 지원됩니다. 좁히기를 적용한 상자와 좁히기나 경사(또는 둘 다)를 적용한 쐐기 및 둥근 지붕도 정밀 형상을 유지합니다. 현재 좁히기를 적용한 원기둥, 타원, 다각형, 둥근 상자와 경사 및 좁히기를 동시에 적용한 상자는 표시용 메시로 생성되므로, 이 경우에는 정밀 바디가 아닌 해당 메시를 기준으로 모따기, 모깎기 및 STEP 내보내기가 수행됩니다.
 
-마우스로 드래그하는 것보다 숫자를 직접 입력하는 편이 더 정확합니다. 모든 숫자 입력란에는 일반 숫자를 입력할 수 있으며, 길이는 밀리미터로 읽습니다. 너비, 길이, 높이, 지름에는 백분율도 입력할 수 있어, 40 mm 너비 입력란에 "50 %"를 입력하면 20 mm가 됩니다. 사칙연산 계산도 가능합니다. "15*3", "120-2*4", "(40+2)/2"를 입력하면 각각 45, 112, 21로 계산되며 `*` 대신 `x`를 써도 됩니다. 길이는 단위와 함께 입력하거나 붙여 넣을 수도 있습니다. "25 mm", "2.5 cm", "5/8 in", "1 ft 2 in"는 입력란의 단위로 환산되며 "1 in + 3 mm"처럼 계산식 안에서도 쓸 수 있습니다. 단위가 없는 숫자는 입력란의 단위로 읽습니다. 입력란은 속성 패널과 선택된 바디 주위의 치수 상자 모두에서 수식을 기억합니다. 실제 값이 수식 결과와 여전히 일치한다면 나중에 다시 클릭했을 때 숫자 대신 수식이 나타나므로 "(140+2)/2"를 "(40+6)/2"처럼 제자리에서 바로 수정할 수 있습니다. 핸들로 도형을 드래그하거나 크기를 조절해 수식과 맞지 않게 되면 입력란에는 다시 숫자만 표시됩니다. 숫자 입력란을 클릭한 상태에서 마우스 휠이나 [[↑]], [[↓]] 키를 누르면 한 단계씩 값이 바뀌며, [[Shift]]를 누르면 큰 단위로, [[Alt]]를 누르면 미세 단위로 바뀝니다. 크기나 위치 입력란에서는 [[Shift]] 키가 스냅 그리드 간격만큼(그리드가 꺼진 경우 10단계) 값을 움직입니다. 입력란을 클릭하지 않고도 조절할 수 있습니다. "너비" 같은 속성 이름 위에서 마우스 버튼을 누른 채 좌우로 드래그하면 값이 변하며, 휠을 사용할 때와 동일한 보조 키가 작동합니다.
+마우스로 드래그하는 것보다 숫자를 직접 입력하는 편이 더 정확합니다. 모든 숫자 입력란에는 일반 숫자를 입력할 수 있으며, 길이는 밀리미터로 읽습니다. 너비, 길이, 높이, 지름에는 백분율도 입력할 수 있어, 40 mm 너비 입력란에 "50 %"를 입력하면 20 mm가 됩니다. 백분율은 단독으로 쓰거나 괄호 뒤("(40+10) %")에 붙입니다. "10+10 %"는 10.1을 뜻하는지 11을 뜻하는지 모호하므로 인식하지 않습니다. 크기를 10분의 1만큼 키우려면 "110 %" 또는 "10*1.1"을 입력합니다. 사칙연산 계산도 가능합니다. "15*3", "120-2*4", "(40+2)/2"를 입력하면 각각 45, 112, 21로 계산되며 `*` 대신 `x`를 써도 됩니다. 길이는 단위와 함께 입력하거나 붙여 넣을 수도 있습니다. "25 mm", "2.5 cm", "5/8 in", "1 ft 2 in"는 입력란의 단위로 환산되며 "1 in + 3 mm"처럼 계산식 안에서도 쓸 수 있습니다. 단위가 없는 숫자는 입력란의 단위로 읽습니다. 입력란은 속성 패널과 선택된 바디 주위의 치수 상자 모두에서 수식을 기억합니다. 실제 값이 수식 결과와 여전히 일치한다면 나중에 다시 클릭했을 때 숫자 대신 수식이 나타나므로 "(140+2)/2"를 "(40+6)/2"처럼 제자리에서 바로 수정할 수 있습니다. 핸들로 도형을 드래그하거나 크기를 조절해 수식과 맞지 않게 되면 입력란에는 다시 숫자만 표시됩니다. 숫자 입력란을 클릭한 상태에서 마우스 휠이나 [[↑]], [[↓]] 키를 누르면 한 단계씩 값이 바뀌며, [[Shift]]를 누르면 큰 단위로, [[Alt]]를 누르면 미세 단위로 바뀝니다. 크기나 위치 입력란에서는 [[Shift]] 키가 스냅 그리드 간격만큼(그리드가 꺼진 경우 10단계) 값을 움직입니다. 입력란을 클릭하지 않고도 조절할 수 있습니다. "너비" 같은 속성 이름 위에서 마우스 버튼을 누른 채 좌우로 드래그하면 값이 변하며, 휠을 사용할 때와 동일한 보조 키가 작동합니다. 설정의 {{ui:workspace.measurement}}에서 {{ui:workspace.showFieldStepButtons}}를 켜면 속성의 숫자 입력란과 도구 창의 슬라이더 옆에 − 및 + 버튼이 표시됩니다({{ui:workspace.simpleMode}}에서는 항상 표시). 클릭 한 번으로 길이는 0.1 mm씩, 각도나 개수 같은 다른 항목은 각자의 한 단계씩 바뀝니다. 버튼을 길게 누르면 계속 바뀌며, 실행 취소 한 번으로 누르고 있던 변화가 모두 되돌아갑니다. [[Shift]], [[Ctrl]], [[Alt]]는 화살표 키와 같이 단계를 조절합니다.
 
 ### 색상 선택
 
@@ -156,9 +403,15 @@ layerling의 모든 파트는 도형에서 시작합니다. 도형을 조합하�
 
 {{ui:editor.tool.layFlat}} 등으로 도형을 직각(90°) 단위로 회전시켜 옆으로 눕히면, 속성 패널의 입력란 이름도 현재 실제로 뻗어 있는 방향에 맞춰 바뀝니다. 즉 위로 솟은 방향이 {{ui:prop.height}}, X축 방향이 {{ui:prop.width}}, Y축 방향이 {{ui:prop.length}}가 됩니다. 다만 카운터싱크의 머리 지름처럼 고유의 명칭을 가진 항목은 원래 이름을 유지합니다. 따라서 누운 도형의 높이를 입력하면 수직 방향 치수가 바뀌며 바닥면은 빌드 플레이트 위에 그대로 붙어 있습니다. 플레이트나 수평 작업 평면 위에 눕혀진 도형의 핸들 역시 바르게 서서 작동하므로, 위쪽 핸들은 위로 끌어올리고 아래쪽 핸들은 작업 평면을 따라 놓인 치수를 도형 원래 축과 무관하게 조절합니다. 직각이 아닌 다른 각도로 기울어진 도형은 입력란에 도형 자체의 치수를 표시하며 그 아래에 안내 문구가 뜹니다. 그 밑에는 기울어진 도형이 공간에서 실제로 차지하는 전체 높이 등을 읽을 수 있도록 전체 크기(읽기 전용)도 함께 표시됩니다.
 
-마우스 없이 키보드로도 조작할 수 있습니다. 방향키를 누르면 선택 항목이 한 스냅 간격(그리드가 꺼져 있을 때는 0.01 mm)씩 이동하며, [[Shift]]를 누르면 5배로 이동합니다. 설정의 {{ui:workspace.workplane}} 아래에서 {{ui:workspace.gridMajorEvery}} 옵션을 {{ui:workspace.gridMajorSteps|10}}으로 설정하면 Tinkercad처럼 다음 굵은 눈금선까지의 거리인 10단계씩 이동합니다. [[Alt]]를 누르면 한 단계의 5분의 1씩 이동합니다. 이동 방향은 현재 시점을 따르므로 빌드 플레이트를 돌려 보아도 [[→]] 키는 화면 오른쪽으로, [[↑]] 키는 화면 안쪽(멀어지는 방향)으로 움직입니다. 도형을 화면 밖으로 밀어내면 시점도 함께 따라갑니다. [[Ctrl]]+[[↑]] 및 [[Ctrl]]+[[↓]] 키는 도형을 위아래로 올리고 내립니다. 회전하거나 기울어진 도형도 기본적으로 이처럼 그리드 축을 따라 움직입니다. 대신 [[J]] 키를 누른 채 방향키를 누르면 도형 자체의 축을 따라 움직이므로 기울어진 도형이 경사 방향을 따라 위아래로 미끄러지듯 움직이며, [[J]]+[[Ctrl]]+[[↑]] 키를 누르면 도형 자체의 위쪽 방향으로 올라갑니다([[Ctrl]]+[[J]]는 브라우저의 다운로드 창을 열기 때문에 반드시 [[J]]를 먼저 누르세요). [[J]] 키는 마우스로 드래그하는 도중이나 빨강·초록·상하 이동 핸들을 사용할 때도 작동하며, 누르는 즉시 핸들 방향이 도형 축으로 회전합니다. 이때 분홍색 정렬 보조선은 같은 방향으로 회전된 도형 및 기준점하고만 정렬을 맞춥니다. 회전 상태가 메시에 구워져(baked) 적용된 파트는 회전되지 않은 도형으로 간주됩니다. 설정의 {{ui:workspace.controls}} 아래에서 {{ui:workspace.moveAlongShapeAxes}} 옵션을 켜면 도형 축 기준 이동이 기본값이 되고 [[J]] 키가 그리드 기준 이동으로 바뀝니다. {{ui:workspace.showShapeWorkplaneWhileMoving}} 옵션을 켜면 이렇게 이동하는 동안 도형에 맞춰진 임시 작업 평면이 안내선으로 표시됩니다. 방향키를 연속으로 누르는 동작은 작업 내역에서 하나의 단계로 묶이므로, 1.5초 이내에 다음 키를 이어서 누른 경우 실행 취소를 누르면 한 칸씩이 아니라 연속 이동 전체가 한 번에 되돌려집니다. [[R]] 키는 45° 회전, [[Shift]]+[[R]] 키는 22.5° 회전시키며, [[D]] 키는 선택한 도형을 작업 평면으로 내립니다.
-
 핸들로는 빌드 플레이트 크기(최소 가로세로 220 mm)까지 도형을 늘릴 수 있습니다. 속성 패널에 숫자를 직접 입력하면 그보다 더 크게 만들 수 있으며, 이렇게 커진 도형을 핸들로 다시 잡아도 원래 제한 크기로 줄어들지 않습니다. 도형별 최대 크기 제한은 설정의 {{ui:workspace.shapeDefaults}} 아래 {{ui:workspace.customLimit}}에서 직접 정할 수 있습니다.
+
+## 키보드로 이동하기
+
+마우스 없이 키보드로도 조작할 수 있습니다. 방향키를 누르면 선택 항목이 한 스냅 간격(그리드가 꺼져 있을 때는 0.01 mm)씩 이동하며, [[Shift]]를 누르면 5배로 이동합니다. 설정의 {{ui:workspace.workplane}} 아래에서 {{ui:workspace.gridMajorEvery}} 옵션을 {{ui:workspace.gridMajorSteps|10}}으로 설정하면 Tinkercad처럼 다음 굵은 눈금선까지의 거리인 10단계씩 이동합니다. [[Alt]]를 누르면 한 단계의 5분의 1씩 이동합니다. 이동 방향은 현재 시점을 따르므로 빌드 플레이트를 돌려 보아도 [[→]] 키는 화면 오른쪽으로, [[↑]] 키는 화면 안쪽(멀어지는 방향)으로 움직입니다. 도형을 화면 밖으로 밀어내면 시점도 함께 따라갑니다. **[[Ctrl]]+[[↑]] 및 [[Ctrl]]+[[↓]] 키는 선택한 도형을 올리고 내립니다.** 작업 평면에 수직인 방향(빌드 플레이트에서는 곧장 위아래)으로 움직이며 현재 시점의 영향을 받지 않습니다.
+
+회전하거나 기울어진 도형도 기본적으로 이처럼 그리드 축을 따라 움직입니다. 대신 [[J]] 키를 누른 채 방향키를 누르면 도형 자체의 축을 따라 움직이므로 기울어진 도형이 경사 방향을 따라 위아래로 미끄러지듯 움직이며, [[J]]+[[Ctrl]]+[[↑]] 키를 누르면 도형 자체의 위쪽 방향으로 올라갑니다([[Ctrl]]+[[J]]는 브라우저의 다운로드 창을 열기 때문에 반드시 [[J]]를 먼저 누르세요). [[J]] 키는 마우스로 드래그하는 도중이나 빨강·초록·상하 이동 핸들을 사용할 때도 작동하며, 누르는 즉시 핸들 방향이 도형 축으로 회전합니다. 이때 분홍색 정렬 보조선은 같은 방향으로 회전된 도형 및 기준점하고만 정렬을 맞춥니다. 회전 상태가 메시에 구워져(baked) 적용된 파트는 회전되지 않은 도형으로 간주됩니다. 설정의 {{ui:workspace.controls}} 아래에서 {{ui:workspace.moveAlongShapeAxes}} 옵션을 켜면 도형 축 기준 이동이 기본값이 되고 [[J]] 키가 그리드 기준 이동으로 바뀝니다. {{ui:workspace.showShapeWorkplaneWhileMoving}} 옵션을 켜면 이렇게 이동하는 동안 도형에 맞춰진 임시 작업 평면이 안내선으로 표시됩니다.
+
+방향키를 연속으로 누르는 동작은 작업 내역에서 하나의 단계로 묶이므로, 1.5초 이내에 다음 키를 이어서 누른 경우 실행 취소를 누르면 한 칸씩이 아니라 연속 이동 전체가 한 번에 되돌려집니다. [[R]] 키는 45° 회전, [[Shift]]+[[R]] 키는 22.5° 회전시키며, [[D]] 키는 선택한 도형을 작업 평면으로 내립니다.
 
 스냅 간격은 에디터 오른쪽 하단에 있으며 언제든지 변경할 수 있습니다.
 
@@ -196,7 +449,9 @@ layerling의 모든 파트는 도형에서 시작합니다. 도형을 조합하�
 
 ### 선택 항목으로 새 디자인
 
-선택한 부품을 사용자 정의 도형이 아니라 별도의 디자인으로 만들고 싶다면 오른쪽 클릭 메뉴, 개체 목록 제목 표시줄 또는 명령 검색([[Ctrl+K]])에서 {{ui:newFromSelection.command}}을(를) 선택하세요. 이름을 입력하고 확인하면 그룹, 폴더, 작업 공간 설정 및 그리드를 포함해 선택한 바디만 그대로 담긴 새 디자인이 첨부 파일·메모·기준점 없이 새 기록으로 만들어집니다. 열려 있는 디자인은 그대로 유지되며 새 디자인은 새 디자인 저장 위치에 생성됩니다.
+= {{ui:dashboard.createDesign}} 현재 디자인을 저장된 상태로 두고 새 빈 디자인을 엽니다. 선택 항목이 있을 때 [[Shift]] 또는 [[Ctrl]]을 누르고 클릭하면 선택한 부품이 새 디자인으로 옮겨집니다.
+
+선택한 부품을 사용자 정의 도형이 아니라 별도의 디자인으로 만들고 싶다면 오른쪽 클릭 메뉴, 개체 목록 제목 표시줄 또는 명령 검색([[Ctrl+K]])에서 {{ui:newFromSelection.command}}을(를) 선택하거나, [[Shift]] 또는 [[Ctrl]] 키를 누른 채 제목 줄이나 집중 모드의 플러스 버튼을 클릭하세요. 이름을 입력하고 확인하면 그룹, 폴더, 작업 공간 설정, 그리드 및 현재 시점을 포함해 선택한 바디만 그대로 담긴 새 디자인이 첨부 파일·메모·기준점 없이 새 기록으로 만들어집니다. 창의 두 옵션으로 다음 동작을 정할 수 있습니다. {{ui:newFromSelection.openRightAway}}는 현재 디자인을 저장하고 같은 탭에서 새 디자인을 열며(플러스 버튼에서 열면 미리 선택됨), {{ui:newFromSelection.removeFromCurrent}}는 새 디자인이 저장된 뒤 복사된 바디를 한 번의 실행 취소 단계로 현재 디자인에서 제거합니다. 둘 다 선택하지 않으면 열려 있는 디자인은 그대로 유지되며 새 디자인은 새 디자인 저장 위치에 생성됩니다.
 
 ## 원기둥에 감싸기
 
@@ -299,7 +554,7 @@ Z 방향으로 층층이 쌓은 복사본(격자나 링 더미 등)은 표면 �
 
 ![{{ui:paint.title}}](shot:tool-paint)
 
-- {{ui:paint.mode.fill}}: 페인트 프로그램의 채우기 도구처럼 클릭 한 번으로 날카로운 모서리까지 한 면 전체를 채웁니다. 상자의 윗면, 원기둥의 옆면, 포켓의 바닥면, 구멍 안쪽 등을 한 번에 칠할 수 있습니다. {{ui:paint.angle}} 값은 어느 정도 각도의 모서리에서 채우기를 멈출지 결정하며, 90°로 설정하면 상자의 모서리를 넘어 옆면까지 채워집니다.
+- {{ui:paint.mode.fill}}: 페인트 프로그램의 채우기 도구처럼 클릭 한 번으로 날카로운 모서리까지 한 면 전체를 채웁니다. 상자의 윗면, 원기둥의 옆면, 포켓의 바닥면, 구멍 안쪽 등을 한 번에 칠할 수 있습니다. {{ui:paint.angle}} 값은 어느 정도 각도의 모서리에서 채우기를 멈출지 결정하며, 90°로 설정하면 상자의 모서리를 넘어 옆면까지 채워집니다. 클릭하기 전에 채워질 영역이 포인터 아래에서 밝게 표시되며, 보면서 [[Ctrl]] 키와 마우스 휠로 각도를 키우거나 줄일 수 있습니다.
 - {{ui:paint.mode.circle}}: 클릭한 지점을 중심으로 {{ui:paint.diameter}} 크기만큼의 둥근 원 모양을 표면에 칠합니다. 곡면 위에서도 작동하며 날카로운 모서리에서 멈추고 얇은 벽 반대편으로 비쳐 나오지 않습니다.
 - {{ui:paint.mode.brush}}: 마우스 버튼이나 펜을 누른 채 움직여 {{ui:paint.diameter}} 굵기의 선을 그립니다. 곡면과 모서리를 따라 표면에 밀착해 그려지며 벽 반대편을 뚫고 나가지 않습니다. 펜이나 드로잉 태블릿을 사용할 때 {{ui:paint.pressure}} 옵션을 켜면 약하게 누를수록 지정 지름의 1/5까지 선이 가늘어져 눈, 이빨, 세밀한 선을 그리기 좋습니다. [[Ctrl]]+마우스 휠 또는 `[` 및 `]` 키로 브러시나 원의 크기를 조절할 수 있으며, 바디 위의 반투명 구가 칠해질 범위를 미리 보여 줍니다. {{ui:paint.ball}} 옵션을 켜면 슬라이서의 구형 브러시처럼 모서리 너머와 오목한 홈 안쪽까지 구 안에 들어오는 모든 표면을 한꺼번에 칠합니다.
 - {{ui:paint.mode.height}}: 클릭한 높이에서 머리띠를 두른 것처럼 바디 전체를 수평으로 한 바퀴 감싸는 {{ui:paint.band}} 높이의 띠를 칠합니다. 반투명 고리가 띠의 위치를 미리 보여 줍니다.
@@ -311,6 +566,8 @@ Z 방향으로 층층이 쌓은 복사본(격자나 링 더미 등)은 표면 �
 브릭 벽처럼 여러 바디를 한 번에 칠할 수 있습니다. 모두 선택하고 {{ui:paint.title}} 도구를 여세요. 그러면 {{ui:paint.mode.lasso}}, {{ui:paint.mode.magnet}}, {{ui:paint.mode.brush}}, {{ui:paint.mode.height}} 도구는 닿는 모든 선택 바디를 칠하고, {{ui:paint.mode.fill}} 및 {{ui:paint.mode.circle}} 도구는 클릭한 바디를 칠합니다. 각 바디는 따로 유지되며, 모두에 걸친 한 획은 실행 취소에서도 한 단계입니다. 여러 바디 위에 그린 올가미는 다른 바디에 가려진 부분, 즉 뒤에 있는 바디와 두 브릭이 맞닿는 면을 제외합니다.
 
 {{ui:paint.eraser}} 도구는 동일한 6가지 방식으로 칠한 색을 지우며, {{ui:paint.clear}} 버튼은 바디의 모든 칠을 한 번에 지웁니다. 매 획마다 개별 작업으로 기록되므로 [[Ctrl]]+[[Z]]로 직전 획을 되돌릴 수 있습니다. 칠하는 사이사이 언제든 마우스 오른쪽 버튼으로 화면 시점을 돌릴 수 있으며, {{ui:paint.done}} 버튼이나 [[Esc]] 키로 패널을 닫습니다. {{ui:paint.gaps}} 기능은 색칠 후 정리 도구입니다. {{ui:paint.gapArea}}보다 작은 자투리 색 조각을 주변 색상으로 흡수시켜 지저분한 점들을 없애고 출력 시 필라멘트 교체 횟수를 줄여 줍니다.
+
+{{ui:paint.pick}} 버튼은 화면에 있는 어떤 바디에서든 색상을 가져옵니다. 그 색상이 보이는 곳을 클릭하면 이어서 그 색상으로 칠할 수 있습니다. {{ui:paint.replace}} 기능은 칠하고 있는 바디에서 한 색상이 보이는 모든 곳을 바디 본래의 색상까지 포함해 다른 색상으로 바꿉니다. 없앨 색상을 고른 다음 아래 버튼을 클릭하세요. 실행 취소할 때는 한 단계입니다.
 
 원형 도구나 올가미의 경계선은 바디의 메시에 직접 분할되어 새겨지므로, 상자 면 위의 원도 몇 개의 투박한 삼각형이 아니라 매끄러운 원으로 유지되며 바디 역시 닫힌 상태(watertight)를 유지합니다. 칠해진 색상은 바디에 귀속되므로 바디를 이동하거나 회전하고 크기를 조절할 때도 함께 움직이고 늘어나며, 형태 변경으로 인해 더 이상 닿지 않는 획은 자동으로 제외됩니다. 3MF로 내보내면 칠해진 면 데이터가 그대로 저장되어 OrcaSlicer, Bambu Studio, PrusaSlicer에서 바로 다색 필라멘트로 출력할 수 있습니다(자세한 내용은 [파일 및 저장](chapter:files-and-saving) 참고). OBJ 형식도 색상을 유지하며, STL 형식은 단일 색상으로 저장됩니다. 반대로 이 슬라이서들에서 칠한 3MF는 칠한 면을 바디의 칠로 가져오며, 직접 칠한 것처럼 바꿀 수 있습니다.
 
@@ -334,7 +591,7 @@ Z 방향으로 층층이 쌓은 복사본(격자나 링 더미 등)은 표면 �
 
 ![꽃병을 그리는 창입니다. 모눈 위에 점이 있는 윤곽이 있고, 옆에 선택한 점의 입력란이 있습니다.](shot:vase-drawing)
 
-선은 스케치에서처럼 편집합니다. [[Alt]](Mac에서는 [[Option]])를 누른 채 선의 아무 곳이나 드래그하면 선이 구부러지고 점은 제자리에 있습니다. [[Alt]]를 누른 채 점을 클릭하면 {{ui:vaseDraw.corner}}과 {{ui:vaseDraw.round}}이 서로 바뀌고, [[Alt]]를 누른 채 핸들을 잡으면 핸들이 나뉘어 그쪽만 움직입니다. 선을 더블클릭하면 점이 추가됩니다. {{ui:sketch.refine}}를 켜면 [[Esc]]를 누를 때까지 선을 한 번 클릭할 때마다 점이 추가되고, 점을 클릭할 때마다 그 점이 삭제됩니다.
+선은 스케치에서처럼 편집합니다. [[Alt]](Mac에서는 [[Option]])를 누른 채 선의 아무 곳이나 드래그하면 선이 구부러지고 점은 제자리에 있습니다. [[Alt]]를 누른 채 점을 클릭하면 {{ui:vaseDraw.corner}}과 {{ui:vaseDraw.round}}이 서로 바뀌고, [[Alt]]를 누른 채 핸들을 잡으면 핸들이 나뉘어 그쪽만 움직입니다. 선을 더블클릭하면 점이 추가됩니다. {{ui:sketch.refine}}를 켜면 [[Esc]]를 누를 때까지 선을 한 번 클릭할 때마다 점이 추가되고, 점을 클릭할 때마다 그 점이 삭제됩니다. 보기 버튼은 스케치에서처럼 왼쪽 위에 있고, 오른쪽 아래의 {{ui:inspector.snapGrid}}에서 점이 맞춰지는 간격을 정합니다. {{ui:vaseDraw.groupPhoto}}에서는 사진 속 물체의 실제 높이와 너비를 슬라이더로 정합니다.
 
 {{ui:inspector.vaseForm}} 카드 맨 위의 {{ui:vase.purpose}} 메뉴에서는 이 바디의 용도를 고릅니다. 일반 {{ui:shape.vase}} 외에 {{ui:vase.purposePot}}을 선택할 수 있으며, 도형 라이브러리에도 화분 전용 타일이 따로 있습니다. 화분을 선택하면 화분 전용 몸체 모양({{ui:vase.profilePotClassic}}, {{ui:vase.profilePotTub}}, {{ui:vase.profilePotBowl}})과 함께 실제 벽 두께, 배수구, 물받이 접시가 제공되며 관련 설정이 담긴 {{ui:vase.purposePot}} 카드가 나타납니다. {{ui:prop.vaseDrainHoles}} 옵션으로 바닥 배수구를 켜고 끄며, 그 아래 행에서 구멍 수와 크기를 정합니다. {{ui:prop.vaseDrainCenter}}은 가운데에 따로 크기를 정하는 구멍을 냅니다. {{ui:prop.vaseDrainAround}}은 조절 가능한 {{ui:prop.vaseDrainRing}}(0이면 바닥 크기에 맞춤) 위에 {{ui:prop.vaseDrainStartAngle}}부터 놓입니다. 들어가지 않는 구멍은 빠지고, 점검이 그 이유를 알려 줍니다. 이유는 구멍 항목 바로 아래에도 표시됩니다. {{ui:prop.vaseSaucer}}는 화분이 놓이는 접시를 추가합니다. {{ui:vase.saucerFormPlate}} 형태나 {{ui:vase.saucerFormHug}} 형태 중 선택할 수 있으며, 평평하게 하거나 화분 아랫부분을 절반쯤 감싸 올라오는 {{ui:prop.vaseSaucerRise}} 높이를 줄 수 있습니다. {{ui:vase.saucerDocked}} 옵션은 화분 아래에 틈 없이 밀착되어 외곽선이 아래로 매끄럽게 이어지는 접시를 만들며, 핀이나 자석으로 고정됩니다. {{ui:prop.vaseInnerPot}} 옵션은 물을 줄 때 꺼낼 수 있도록 바닥에 구멍이 뚫린 내통 화분을 추가하며, 화분에 날개나 아치형 단면이 있는 곳에서도 내벽과의 간격을 일정하게 유지합니다. {{ui:prop.vaseWallMount}} 옵션은 화분 뒷면을 평평하게 만들고 레일을 달아 주며, 벽에 나사로 고정한 뒤 화분을 위에서 끼워 넣어 나사를 가릴 수 있는 벽걸이 브래킷을 함께 생성합니다. {{ui:vase.partsAssemble}} 버튼은 물받이 접시, 내통 화분, 뚜껑 또는 벽걸이 홀더를 화분 주변의 실제 결합 위치로 모아 잘 맞는지 보여 주고 부품 간 간섭 여부를 검사합니다. 카드에 서로 겹치거나 부딪히는 부품 쌍이 나열되거나, 문제가 없으면 {{ui:vase.assemblyFits}} 메시지가 뜹니다. {{ui:inspector.vasePartsMake}} 버튼을 누르면 다시 출력하기 좋게 바닥에 펼쳐 놓습니다.
 
@@ -353,6 +610,8 @@ Z 방향으로 층층이 쌓은 복사본(격자나 링 더미 등)은 표면 �
 ## Patties: 패턴 판
 
 {{ui:shape.patties}} 도형은 유약이나 페인트용 스텐실, 도장(스탬프), 점토에 무늬를 밀어 넣는 텍스처 매트, 냄비 받침, 통풍구 그릴 등 패턴이 담긴 평평한 판을 만드는 도형입니다. 라이브러리의 {{ui:library.section.decorative}} 섹션에 있습니다. 이 판은 설정값에 따라 매번 새로 생성되므로 저장한 뒤에도 언제든지 모든 옵션을 변경할 수 있습니다.
+
+![{{ui:shape.patties}}](shot:tool-shape-patties)
 
 - {{ui:prop.pattiesPattern}}: {{ui:patties.pattern.warp}}, {{ui:patties.pattern.dots}}, {{ui:patties.pattern.petals}}, {{ui:patties.pattern.scales}}, {{ui:patties.pattern.waves}}, {{ui:patties.pattern.cells}}, {{ui:patties.pattern.bricks}}, {{ui:patties.pattern.triangles}}, {{ui:patties.pattern.diamonds}}, {{ui:patties.pattern.weave}}, {{ui:patties.pattern.herringbone}}, {{ui:patties.pattern.rays}}, {{ui:patties.pattern.pegboard}}. {{ui:patties.group.patterns}} 아래의 패턴은 모양이 서로 맞물리고, {{ui:patties.group.figures}} 아래에는 하트, 물방울, 달, 십자, 잎, 발바닥, 육각형, 별이 있으며 각각 독립된 도형입니다. 패턴을 선택하면 알맞은 기본값으로 세팅되며, 아래쪽에는 그 패턴이 사용하는 옵션 줄만 표시됩니다. 항목 아래의 한 줄 안내는 판에 몇 개의 무늬가 들어갔는지와 전체 면적 중 차지하는 비율을 알려 줍니다.
 - {{ui:prop.pattiesMode}}: 무늬를 판에 관통하여 뚫거나, 판 위에 양각으로 올리거나, 판에 음각으로 파내거나, 판 없이 무늬 도형만 단독으로 생성합니다. 판 없이 생성한 무늬를 구멍(Hole)으로 바꿔 다른 바디와 그룹화하면 그 바디에 해당 패턴을 깎아낼 수 있습니다.
@@ -481,6 +740,20 @@ Z 방향으로 층층이 쌓은 복사본(격자나 링 더미 등)은 표면 �
 
 예 (N 스케일): 12 × 8 mm, 테두리 0.8 mm, 네 가장자리 모두 난간, 왼쪽 가장자리 모서리에서 2 mm 떨어진 4 mm 개구부(짧은 변의 가운데). 메인 바 0.3 mm에 틈을 0.5 mm 이상으로 하면 바 7개와 0.54 mm 틈이 되고, 크로스 바 간격을 1.5 mm 이하로 하면 6개가 1.49 mm 간격으로 놓입니다.
 
+### 격자 철탑
+
+{{ui:shape.latticeTower}}은 모형 풍경에 쓰는 안테나 탑의 부품입니다. {{ui:library.section.architecture}}에 있습니다. {{ui:latticeTower.part}}에서 {{ui:latticeTower.section}}, 안테나 파이프용 슬리브가 있는 {{ui:latticeTower.top}}, {{ui:latticeTower.basePlate}}, {{ui:latticeTower.topPlate}} 중 하나를 고릅니다. 실제 탑은 다리가 보통 30 cm 간격으로 서 있습니다. 1:10 축척이라면 {{ui:latticeTower.face}} 값은 30 mm입니다.
+
+![빌드 플레이트 위에 받침판, 구간, 상단을 조립한 안테나 마스트와 개별 부품이 나란히 놓여 있고, 오른쪽에 격자 철탑 설정이 표시되어 있습니다.](shot:lattice-tower)
+
+{{ui:latticeTower.plan}}, {{ui:latticeTower.face}}, {{ui:latticeTower.leg}}, 핀이 같은 부품은 서로 쌓을 수 있습니다. 한 부품의 다리 위에 있는 핀이 다음 부품 아래의 구멍에 들어갑니다. 바닥판 하나, 원하는 만큼의 중간 구간, 상단 구간 하나를 출력해 조립하세요. {{ui:latticeTower.pin}} 값을 0으로 하면 핀과 구멍이 없어집니다.
+
+철도 모형이라면 먼저 {{ui:archPart.scale}} 항목을 고릅니다. 탑의 모든 치수가 함께 바뀌고 {{ui:latticeTower.play}} 및 {{ui:latticeTower.bolt}} 값만 그대로입니다. 그런 다음 원하는 치수를 실제 치수 나누기 축척으로 입력합니다. N이라면 예를 들어 `50ft/160`입니다. 작은 축척에서는 막대가 너무 얇아 출력할 수 없으므로 {{ui:latticeTower.minRod}} 값이 0.8 mm로 바뀝니다. 탑은 실물보다 조금 굵어지고 다리에 핀이 들어갈 자리는 없습니다.
+
+{{ui:latticeTower.bracing}}은 다리를 잇는 방식을 정합니다. 칸은 고르게 나뉘며 어느 칸도 {{ui:latticeTower.bay}}보다 높지 않습니다. {{ui:latticeTower.end}} 값을 크게 하면 다리 양 끝이 비어 있어, 예를 들어 기초에 심을 수 있습니다.
+
+디자인에서 부품을 조립하려면 가운데를 맞춰 정렬한 다음, 각 부품의 바닥이 아래 다리의 윗면에 닿을 때까지 들어 올리세요. 그러면 핀이 구멍 안에 들어갑니다.
+
 ## 파이프 클램프
 
 {{ui:shape.pipeClamp}}는 파이프나 봉을 감싸고 나사와 너트로 조이는 클램프입니다. {{ui:library.section.connections}}에 있습니다. 출력 방향 그대로 평평하게 놓이며 파이프 축은 수직, 나사 축은 수평입니다.
@@ -528,7 +801,7 @@ Z 방향으로 층층이 쌓은 복사본(격자나 링 더미 등)은 표면 �
 - {{ui:brick.scale}}: {{ui:brick.scale.large}}는 모든 것을 2배로, {{ui:brick.scale.mini}}는 절반으로 만듭니다. {{ui:brick.scale.free}}: {{ui:brick.pitchHint}}
 - {{ui:brick.play}}는 프린터에 맞게 맞춤을 조정합니다. 먼저 2 × 2 블록을 출력해 가지고 있는 블록에 끼워 보세요. 너무 꽉 끼면 0.05 올리고, 너무 헐거우면 내립니다. {{ui:brick.playForAll}}: {{ui:brick.playForAllHint}}
 - {{ui:brick.playUnderOwn}}: {{ui:brick.playUnderHint}} 값은 {{ui:brick.playTubes}} / {{ui:brick.playPins}}에서 설정합니다.
-- {{ui:brick.wall}}: {{ui:brick.wallHint}}
+- {{ui:brick.wall}}: {{ui:brick.wallHint}} 일반 크기에서는 1.2 mm가 보통이며, 1.5 mm부터는 벽이 아래 돌기에 닿습니다. 먼저 블록 하나로 시험해 보세요. 벽이 두꺼울수록 블록을 떼어 내기 어려워집니다. {{ui:brick.playForAll}} 기능은 벽 두께도 함께 전달합니다.
 - {{ui:workspace.fitTestMake}}: {{ui:brick.fitTestHint}}
 
 상자는 설정을 따릅니다. 자유 크기가 아닐 때는 상자를 끌거나 크기를 입력하면 가장 가까운 정수 개의 돌기와 플레이트로 맞춰지므로 부품이 늘어나지 않고 다른 블록에도 계속 맞습니다. 블록은 돌기가 위로 오게, 서포트 없이 출력하세요.
@@ -553,9 +826,13 @@ Z 방향으로 층층이 쌓은 복사본(격자나 링 더미 등)은 표면 �
 - {{ui:eggParts.crack}}: 홈이 달걀 둘레를 지그재그로 돕니다. {{ui:prop.eggCrackWidth}}와 {{ui:prop.eggCrackDepth}}로 정합니다. {{ui:eggParts.broken}}: 들쭉날쭉한 가장자리가 서로 맞물리는 속 빈 껍데기 두 개이며, 둘을 잡아 주는 이음은 없습니다. 두 경우 모두 {{ui:prop.eggTeeth}}, {{ui:prop.eggToothHeight}}, {{ui:prop.eggCrackAt}}로 금의 모양을 정합니다.
 - 달걀은 크기에 맞는 변의 수로 그려집니다. {{ui:prop.sidesFollowSize}} 설정을 끄면 {{ui:prop.sides}} 값을 32에서 512까지 4 단위로 직접 정할 수 있으며, 이 값은 둘레와 아래에서 위로 가는 방향에 모두 적용됩니다. 서로 끼워지는 반쪽은 사이의 틈이 유지되도록 크기에 필요한 것보다 거칠어지지 않습니다. 정밀 바디는 항상 둥급니다.
 
-반쪽과 껍데기는 바로 출력할 수 있게 나란히 놓이며, {{ui:inspector.separateParts}}로 두 개의 개체가 됩니다. 이미 속이 비어 있고, 두께는 {{ui:prop.bentTubeWall}}로 정합니다. 어떤 형태든 달걀은 정밀 바디이며, STEP 내보내기에서도 그대로 저장됩니다. 한 조각 달걀은 {{ui:editor.tool.hollow}}로 속을 비웁니다. 금이 있는 달걀은 벽이 {{ui:shell.direction.inward}} 두꺼워지면 삼각형 메시가 됩니다.
+반쪽과 껍데기는 바로 출력할 수 있게 나란히 놓이며, {{ui:inspector.separateParts}}로 두 개의 개체가 됩니다. 이미 속이 비어 있고, 두께는 {{ui:prop.bentTubeWall}}로 정합니다. 어떤 형태든 달걀은 정밀 바디이며, STEP 내보내기에서도 그대로 저장됩니다. 한 조각 달걀은 {{ui:editor.tool.hollow}}로 속을 비웁니다. 금이 있는 달걀은 벽이 {{ui:shell.direction.inward}} 두꺼워지면 삼각형 메시가 됩니다. {{ui:prop.eggPointedCeiling}}은(는) 기본으로 켜져 있어 안쪽이 끝으로 뾰족하게 좁아지며 둥근 끝부분이 서포트 없이 출력됩니다. 끄면 바깥쪽과 같은 둥근 속이 됩니다. 낮고 넓은 달걀에는 이렇게 가파른 천장이 들어갈 자리가 없어 서포트가 필요할 수 있으며, 이전 버전의 달걀도 마찬가지입니다.
 
 ![앞에는 나사로 결합되는 두 반쪽 달걀, 그 뒤에는 들쭉날쭉한 금이 간 한 조각 달걀이 있고, 옆의 설정에는 너비, 높이, 부분, 가장 넓은 곳이 있습니다.](shot:egg)
+
+속이 빈 반쪽과 깨진 껍질에서는 {{ui:shell.openWall}}을 켜면 접합부 링, 결합부, 경첩 마디, 손잡이 탭, 평평한 바닥, 끈 구멍은 막힌 채로 두고 양쪽 반쪽에 관통 보로노이 셀을 뚫습니다. {{ui:shell.openWallCell}}, {{ui:shell.openWallWeb}}, {{ui:shell.openWallShuffle}}로 패턴을 조절하며, {{ui:shell.openWallSupportFree}}는 기본으로 켜져 있어 출력 방향에서 셀 꼭대기를 뾰족하게 만들어 서포트 없이 출력할 수 있습니다. {{ui:shell.openWall}}을 켜면 끝부분까지 벽 두께가 균일하도록 {{ui:prop.eggPointedCeiling}}이 꺼집니다(원하면 다시 켤 수 있습니다; 그러면 끝부분 근처의 안쪽도 서포트 없이 출력됩니다).
+
+![열린 보로노이 벽이 있는 경첩 달걀의 두 반쪽이 나란히 놓여 있고 옆에 설정이 표시된 모습.](shot:egg-open-wall)
 
 ## 형강 바
 
@@ -629,3 +906,14 @@ Z 방향으로 층층이 쌓은 복사본(격자나 링 더미 등)은 표면 �
 편집기에서 코스를 만들려면 다음 조각의 위쪽 끝을 앞 조각의 아래쪽 끝에 같은 높이로 맞대세요. 정확한 바디입니다. 모서리를 둥글게 할 수 있으며, STEP 내보내기도 그대로 기록합니다.
 
 ![구슬 트랙: 둥근 홈이 있는 직선, 바닥이 평평한 직선, 곡선, 나선.](shot:marble-track)
+
+## 패널 눈금
+
+{{ui:library.section.enclosure}} 아래의 {{ui:shape.panelScale}}은 전자기기 전면 패널의 회전 노브와 슬라이더용 눈금과 정립 숫자를 만듭니다. 바닥판 없이 눈금, 선택형 연결 호, 숫자로만 구성되며(기본 높이 0.6 mm), 솔리드로 두면 양각이나 다색 출력이 되고 {{ui:inspector.hole}}로 전환하면 음각으로 파입니다.
+
+- **{{ui:panelScale.type.dial}}:** 노브 둘레의 원호에 눈금을 배치합니다. {{ui:panelScale.diameter}}(기본 24 mm)와 {{ui:panelScale.angle}}(30°~360°, 아래쪽이 열림, 360°에서는 중복 끝 눈금 생략)을 설정하고, 필요하면 {{ui:panelScale.arc}}로 모든 눈금의 안쪽 끝을 연결합니다.
+- **{{ui:panelScale.type.linear}}:** {{ui:panelScale.length}}(기본 60 mm)의 세로 구간을 따라 가로 눈금을 배치하며, {{ui:panelScale.numbers}}를 왼쪽, 오른쪽 또는 숨김으로 선택할 수 있습니다.
+- **값과 눈금:** {{ui:panelScale.from}}과 {{ui:panelScale.to}}(0~11이나 -20~3 같은 범위 포함), {{ui:panelScale.steps}}, {{ui:panelScale.minor}}, {{ui:panelScale.tickLength}}, {{ui:panelScale.tickWidth}}, {{ui:panelScale.textSize}}를 설정합니다. 숫자 간격은 글자 높이에서 계산되며 너무 촘촘한 눈금이나 숫자는 겹치지 않도록 자동으로 줄어듭니다.
+- **패널 컷아웃:** {{ui:panelScale.addShaftHole}}(기본 7 mm 원기둥) 또는 {{ui:panelScale.addSliderSlot}}(눈금 길이에 맞춘 캡슐 슬롯, 기본 너비 2 mm)은 눈금에 맞춰 정렬된 일반 구멍을 추가해 전면 패널과 그룹화할 수 있습니다.
+
+평면 눈금 면, 실제 원호 면, 글꼴의 정확한 곡선을 갖춘 정밀 CAD 솔리드이므로 STEP 내보내기와 모서리 도구에 그대로 사용할 수 있습니다.

@@ -8,6 +8,9 @@ import { latchPlan } from "@/lib/latchShape";
 import { GRATING_PLATFORM_KEYS } from "@/lib/gratingPlatform";
 import { CAGED_LADDER_EXACT_MAX_PIECES, GRATING_EXACT_MAX_CELLS, cagedLadderPieceCount, gratingPlatformCellCount, type CagedLadderSolidFields, type GratingPlatformSolidFields } from "@/lib/modelPartSolid";
 import { ENTRY_STAIRS_KEYS } from "@/lib/entryStairs";
+import { LATTICE_TOWER_EXACT_MAX_RODS, latticeTowerNaturalSize, latticeTowerRodCount, latticeTowerSettings } from "@/lib/latticeTower";
+import { PANEL_SCALE_EXACT_MAX_SOLIDS } from "@/lib/panelScale";
+import { panelScaleGlyphLoops, panelScaleResolvedLayout } from "@/lib/panelScaleText";
 import { marbleTrackNaturalSize, marbleTrackSettings } from "@/lib/marbleTrack";
 import { houseRoofFaces } from "@/lib/houseRoof";
 import { CAGED_LADDER_KEYS } from "@/lib/cagedLadder";
@@ -29,7 +32,8 @@ import { alongLevels, LYING_ALONG_KINDS, narrowCurveForShape, narrowHalfWidthAtD
 import { polygonFlatAngle, regularPolygonFootprintScale } from "@/lib/regularPolygonFootprint";
 import { roundSideCount } from "@/lib/roundSideCount";
 import { drawnRound, ROUND_FROM_BENT_TUBE_QUALITY, ROUND_FROM_HALF_SPHERE_STEPS, ROUND_FROM_ROOF_SIDES, ROUND_FROM_SIDES, ROUND_FROM_SPHERE_STEPS } from "@/lib/roundness";
-import { bentTubeLocalPlacement, bentTubeOuterProfilePoints, bentTubePathPieces, bentTubeProfileRadii, bentTubeSelfIntersects, bentTubeSettings, profilePoints as bentTubeProfilePoints } from "@/lib/bentTubeGeometry";
+import { bentTubeCadSweepPieces, bentTubeLocalPlacement, bentTubeOuterProfilePoints, bentTubeProfileRadii, bentTubeSelfIntersects, bentTubeSettings, profilePoints as bentTubeProfilePoints } from "@/lib/bentTubeGeometry";
+import { tubeBellAxialProfiles, tubeBellPlan } from "@/lib/tubeBell";
 import { tubeProfileRadii, tubeProfileScale, tubeProfilesOf, tubeUsesProfiledGeometry } from "@/lib/tubeProfile";
 import { sphereTessellation } from "@/lib/sphereTessellation";
 import { normalizeStarInnerFillet, normalizeStarInnerSize, normalizeStarOuterFillet, normalizeStarPoints } from "@/lib/starGeometry";
@@ -54,7 +58,10 @@ import { cornerReliefArcs, shapeCornerReliefDiameter } from "@/lib/cornerRelief"
 import { curvedConeSection } from "@/lib/curvedCone";
 import { SHAPED_CYLINDER_KEYS, type ShapedCylinderFields } from "@/lib/shapedCylinderSettings";
 import { turningKnobFieldsOf } from "@/lib/turningKnob";
-import { eggFields, eggIsTurned, eggLoop, eggPlan, eggWholeOutline } from "@/lib/eggPlan";
+import { shelfConnectorFieldsOf } from "@/lib/shelfConnector";
+import { pipeFittingFieldsOf } from "@/lib/pipeFittingPlan";
+import { eggOpenWallPlan } from "@/lib/eggOpenWall";
+import { EGG_OPEN_WALL_EXACT_MAX_CELLS, eggFields, eggHasOpenWall, eggIsTurned, eggLoop, eggPlan, eggWholeOutline } from "@/lib/eggPlan";
 import { headLoftStations, headSection } from "@/lib/headShape";
 import { trapezohedronFaces } from "@/lib/trapezohedronShape";
 import { gemstoneFaces, gemstoneLayout } from "@/lib/gemstone";
@@ -79,8 +86,9 @@ import { keyholeMeasures } from "@/lib/keyholeShape";
 import { arrowOutline } from "@/lib/arrowShape";
 import { knurlCorners, knurlSettings, roundKnurlWave } from "@/lib/knurlGeometry";
 import { bearingMeasures, bearingRingProfiles } from "@/lib/bearingGeometry";
-import { pulleyArcPoint, pulleyMeasures, pulleyRevolutionProfile, pulleyToothArcs } from "@/lib/pulleyGeometry";
-import { shaftBoreLoop, type ShaftBore } from "@/lib/shaftBore";
+import { isToothedPulleyGroove } from "@/lib/pulleyBelts";
+import { pulleyArcPoint, pulleyMeasures, pulleyRevolutionProfile, pulleyToothOutline } from "@/lib/pulleyGeometry";
+import { shaftBoreLoop, shaftBoreReach, type ShaftBore } from "@/lib/shaftBore";
 import { BEVEL_GEAR_TOP_SCALE, bevelGearIsSpiral, extendedRackMeasures, gearHelixTwist, gearOutlineCorners, gearTypeHasHelix, internalGearMeasures, internalGearOutline, involuteFlankPoint, involuteGearMeasures, involuteOutlineStretch, involuteToothCentre, gearShaftBore, normalizeGearProfile, normalizeGearTeeth, normalizeGearType, rackExtraTeeth, rackHelixTravel, rackMeasures, rackOutlinePoints, rackToothArcs, ratchetOutlineCorners, ringGearHelixTwist, ringRackIsHelical, roundGearMeasures, roundInternalMeasures, roundToothArcs, wormMeasures, wormWheelHelixTwist, wormWheelMeasures, wormWheelOutlineCorners, type GearOutlineOptions, type InternalGearOptions, type InvoluteGearMeasures, type RackOptions, type RoundWave } from "@/lib/gearGeometry";
 
 /*
@@ -654,7 +662,7 @@ export function gearProfileLoops(
   return loops;
 }
 
-type GearProfileOptions = GearOutlineOptions & Pick<WorkplaneShape, "centerHoleSize" | "gearType" | "boreForm" | "boreFlat" | "boreTeeth" | "boreClearance" | "boreRotation" | "ratchetToothDepth" | "ratchetDirection">;
+type GearProfileOptions = GearOutlineOptions & Pick<WorkplaneShape, "centerHoleSize" | "gearType" | "boreForm" | "boreFlat" | "boreTeeth" | "boreKeyWidth" | "boreClearance" | "boreRotation" | "ratchetToothDepth" | "ratchetDirection">;
 
 /** Cubic pieces along each involute flank; two keep the curve within a thousandth of a module. */
 const INVOLUTE_FLANK_PIECES = 2;
@@ -785,7 +793,7 @@ function circleLoop(radiusX: number, radiusZ = radiusX) {
 function boreLoop(outline: Point[], bore: ShaftBore) {
   // A bore reaching the teeth cuts the outline; the display mesh then folds
   // over itself and the shape stays on its old path.
-  if (!(bore.radius < outlineClearance(outline) * 0.999)) throw new Error("The gear's centre hole reaches its teeth");
+  if (!(shaftBoreReach(bore) < outlineClearance(outline) * 0.999)) throw new Error("The gear's centre hole reaches its teeth");
   return bore.flat ? shaftBoreLoop(bore) : circleLoop(bore.radius);
 }
 
@@ -885,13 +893,21 @@ function pyramidProfile(shape: WorkplaneShape, width: number, depth: number): Ca
 }
 
 /**
- * A trapezohedron (trapezohedronShape.ts): 2n flat kite faces sewn into an exact solid of plane faces.
+ * A trapezohedron (trapezohedronShape.ts): planar kite, pentagon or triangle side faces plus optional
+ * flat top/bottom caps sewn into an exact solid of plane faces.
  */
 function trapezohedronProfile(shape: WorkplaneShape, width: number, depth: number): CadModifierProfilePart {
   const part: CadModifierProfilePart = {
     kind: "polyhedron",
     loops: [],
-    faces: trapezohedronFaces(Math.max(0.01, width), Math.max(0.01, shape.height), Math.max(0.01, depth), shape.sides),
+    faces: trapezohedronFaces(
+      Math.max(0.01, width),
+      Math.max(0.01, shape.height),
+      Math.max(0.01, depth),
+      shape.sides,
+      shape.trapezohedronTopFlat,
+      shape.trapezohedronBottomFlat,
+    ),
     height: shape.height,
     transform: profileTransformForShape(shape),
   };
@@ -1205,9 +1221,11 @@ function bentTubeSweep(shape: WorkplaneShape, width: number, depth: number, desi
     ? polygonLoop(bentTubeOuterProfilePoints(settings).map(([a, b]) => ({ x: b, z: a })))
     : section(settings.profile, radii.outer)];
   if (settings.innerProfile !== "none" && radii.inner !== null) loops.push(section(settings.innerProfile, radii.inner));
-  const path: CadModifierSweepPiece[] = bentTubePathPieces(settings).map((piece) => (piece.kind === "straight"
+  const path: CadModifierSweepPiece[] = bentTubeCadSweepPieces(settings).map((piece) => (piece.kind === "straight"
     ? { kind: "straight", frame: piece.frame, length: piece.length }
-    : { kind: "bend", frame: piece.frame, center: [...piece.center], axis: [...piece.axis], angle: piece.angle }));
+    : piece.kind === "revolved"
+      ? { kind: "revolved", frame: piece.frame, length: piece.length, outer: piece.outer, ...(piece.inner ? { inner: piece.inner } : {}) }
+      : { kind: "bend", frame: piece.frame, center: [...piece.center], axis: [...piece.axis], angle: piece.angle }));
   if (!path.length) return null;
   const length = settings.segments.reduce((total, segment) => total + segment.length + (Math.abs(segment.bendAngle) * Math.PI / 180) * segment.bendRadius, 0);
   const { centre, factor } = bentTubeLocalPlacement({ ...shape, width, depth, height: shape.height });
@@ -1487,6 +1505,26 @@ export function cadProfileForShapeKind(shape: WorkplaneShape, designedRound = fa
     case "ring": {
       // createBooleanHollowCylinderGeometry: never fewer than 12 corners.
       const count = Math.max(12, Math.round(roundSideCount(shape.sides, width, depth)));
+      if (shape.bellCut) {
+        if (!designedRound && !drawnRound(shape.sides, ROUND_FROM_SIDES, count, width, depth)) return null;
+        const { outer } = tubeBellAxialProfiles(shape.height, { kind: "cut", cut: shape.bellCut });
+        const section = [
+          { x: 0, z: 0 },
+          ...outer.map(({ s, r }) => ({ x: r, z: s })),
+          { x: 0, z: shape.height },
+        ];
+        return { loops: [polygonLoop(section)], frame: { kind: "revolution", height: shape.height, local: upright() } };
+      }
+      const bellPlan = tubeBellPlan(shape);
+      if (bellPlan.active) {
+        if (!designedRound && !drawnRound(shape.sides, ROUND_FROM_SIDES, count, width, depth)) return null;
+        const { outer, inner } = tubeBellAxialProfiles(shape.height, { kind: "bell", plan: bellPlan });
+        const section = [
+          ...outer.map(({ s, r }) => ({ x: r, z: s })),
+          ...[...(inner ?? [])].reverse().map(({ s, r }) => ({ x: r, z: s })),
+        ];
+        return { loops: [polygonLoop(section)], frame: { kind: "revolution", height: shape.height, local: upright() } };
+      }
       if (tubeUsesProfiledGeometry(shape)) {
         const { profile, innerProfile } = tubeProfilesOf(shape);
         const { size, scaleX, scaleZ } = tubeProfileScale(profile, width, depth);
@@ -2263,7 +2301,7 @@ export function cadModifierThreadForShape(shape: WorkplaneShape): CadModifierThr
     if (!(measures.majorRadius > measures.minorRadius && measures.minorRadius > 0 && measures.pitch > 0)) return null;
     const bore = gearShaftBore(shape, width, depth, shape);
     const boreRadius = bore?.radius ?? 0;
-    if (boreRadius > 0 && !(boreRadius < measures.minorRadius * 0.999)) return null;
+    if (boreRadius > 0 && !(shaftBoreReach(bore) < measures.minorRadius * 0.999)) return null;
     return {
       role: "rod",
       profile: measures.profile,
@@ -2417,7 +2455,7 @@ export function cadModifierGridfinityForShape(shape: WorkplaneShape): CadModifie
   const width = shapeWidth(shape);
   const depth = shapeDepth(shape);
   if (![width, depth, shape.height].every((value) => Number.isFinite(value) && value > 0)) return null;
-  const plan = gridfinityPlan({ width, depth, height: shape.height, gridfinityType: shape.gridfinityType, gridfinityLip: shape.gridfinityLip, gridfinityMagnets: shape.gridfinityMagnets, gridfinityHalfGrid: shape.gridfinityHalfGrid, gridfinityLargePlate: shape.gridfinityLargePlate, gridfinitySwallowtail: shape.gridfinitySwallowtail, gridfinityClipNotches: shape.gridfinityClipNotches, gridfinityHalfCells: shape.gridfinityHalfCells, gridfinityPuzzle: shape.gridfinityPuzzle, gridfinityPuzzleSides: shape.gridfinityPuzzleSides, gridfinityPuzzleFit: shape.gridfinityPuzzleFit, gridfinityStrip: shape.gridfinityStrip, gridfinityPaddingBack: shape.gridfinityPaddingBack, gridfinityPaddingFront: shape.gridfinityPaddingFront, gridfinityPaddingLeft: shape.gridfinityPaddingLeft, gridfinityPaddingRight: shape.gridfinityPaddingRight, gridfinityOverhangBack: shape.gridfinityOverhangBack, gridfinityOverhangFront: shape.gridfinityOverhangFront, gridfinityOverhangLeft: shape.gridfinityOverhangLeft, gridfinityOverhangRight: shape.gridfinityOverhangRight, gridfinityOverhangChamfer: shape.gridfinityOverhangChamfer, gridfinityOverhangSolid: shape.gridfinityOverhangSolid, gridfinityOverhangLipOnGrid: shape.gridfinityOverhangLipOnGrid, gridfinityLabelOutsideBack: shape.gridfinityLabelOutsideBack, gridfinityLabelOutsideFront: shape.gridfinityLabelOutsideFront, gridfinityLabelOutsideLeft: shape.gridfinityLabelOutsideLeft, gridfinityLabelOutsideRight: shape.gridfinityLabelOutsideRight, gridfinityLabelWedgeAngle: shape.gridfinityLabelWedgeAngle, gridfinityOpenBack: shape.gridfinityOpenBack, gridfinityOpenFront: shape.gridfinityOpenFront, gridfinityOpenLeft: shape.gridfinityOpenLeft, gridfinityOpenRight: shape.gridfinityOpenRight, gridfinityOutline: shape.gridfinityOutline });
+  const plan = gridfinityPlan({ width, depth, height: shape.height, gridfinityType: shape.gridfinityType, gridfinityLip: shape.gridfinityLip, gridfinityMagnets: shape.gridfinityMagnets, gridfinityHalfGrid: shape.gridfinityHalfGrid, gridfinityLargePlate: shape.gridfinityLargePlate, gridfinitySwallowtail: shape.gridfinitySwallowtail, gridfinityClipNotches: shape.gridfinityClipNotches, gridfinityHalfCells: shape.gridfinityHalfCells, gridfinityPuzzle: shape.gridfinityPuzzle, gridfinityPuzzleSides: shape.gridfinityPuzzleSides, gridfinityPuzzleFit: shape.gridfinityPuzzleFit, gridfinityStrip: shape.gridfinityStrip, gridfinityPaddingBack: shape.gridfinityPaddingBack, gridfinityPaddingFront: shape.gridfinityPaddingFront, gridfinityPaddingLeft: shape.gridfinityPaddingLeft, gridfinityPaddingRight: shape.gridfinityPaddingRight, gridfinityOverhangBack: shape.gridfinityOverhangBack, gridfinityOverhangFront: shape.gridfinityOverhangFront, gridfinityOverhangLeft: shape.gridfinityOverhangLeft, gridfinityOverhangRight: shape.gridfinityOverhangRight, gridfinityOverhangChamfer: shape.gridfinityOverhangChamfer, gridfinityOverhangSolid: shape.gridfinityOverhangSolid, gridfinityOverhangLipOnGrid: shape.gridfinityOverhangLipOnGrid, gridfinityLabelOutsideBack: shape.gridfinityLabelOutsideBack, gridfinityLabelOutsideFront: shape.gridfinityLabelOutsideFront, gridfinityLabelOutsideLeft: shape.gridfinityLabelOutsideLeft, gridfinityLabelOutsideRight: shape.gridfinityLabelOutsideRight, gridfinityLabelOutsideWidthBack: shape.gridfinityLabelOutsideWidthBack, gridfinityLabelOutsideWidthFront: shape.gridfinityLabelOutsideWidthFront, gridfinityLabelOutsideWidthLeft: shape.gridfinityLabelOutsideWidthLeft, gridfinityLabelOutsideWidthRight: shape.gridfinityLabelOutsideWidthRight, gridfinityLabelWedgeAngle: shape.gridfinityLabelWedgeAngle, gridfinityOpenBack: shape.gridfinityOpenBack, gridfinityOpenFront: shape.gridfinityOpenFront, gridfinityOpenLeft: shape.gridfinityOpenLeft, gridfinityOpenRight: shape.gridfinityOpenRight, gridfinityOutline: shape.gridfinityOutline });
   // Label shelves, finger scoops and dividers, an outline plate's sockets, a Swallowtail plate's pockets and half cells in a plate's padding, are in the display mesh only once Manifold has loaded; until then the body would not match it (#455, #554, #1061, Discussion #2078).
   if (!loadedManifoldRuntime() && gridfinityHasPieces({ ...shape, width, depth })) return null;
   // The letters on the shelves (#1308) with the font's own curves, laid out where the display mesh has them.
@@ -2481,6 +2519,14 @@ export function cadModifierGridfinityForShape(shape: WorkplaneShape): CadModifie
     gridfinityLabelWedgePullFront: shape.gridfinityLabelWedgePullFront,
     gridfinityLabelWedgePullLeft: shape.gridfinityLabelWedgePullLeft,
     gridfinityLabelWedgePullRight: shape.gridfinityLabelWedgePullRight,
+    gridfinityLabelOutsideLengthBack: shape.gridfinityLabelOutsideLengthBack,
+    gridfinityLabelOutsideLengthFront: shape.gridfinityLabelOutsideLengthFront,
+    gridfinityLabelOutsideLengthLeft: shape.gridfinityLabelOutsideLengthLeft,
+    gridfinityLabelOutsideLengthRight: shape.gridfinityLabelOutsideLengthRight,
+    gridfinityLabelOutsideWidthBack: shape.gridfinityLabelOutsideWidthBack,
+    gridfinityLabelOutsideWidthFront: shape.gridfinityLabelOutsideWidthFront,
+    gridfinityLabelOutsideWidthLeft: shape.gridfinityLabelOutsideWidthLeft,
+    gridfinityLabelOutsideWidthRight: shape.gridfinityLabelOutsideWidthRight,
     // The texts lower a tray's shelves under them (#1501); normalised, so a blank one gives the same part as none. The letters come as outlines below.
     gridfinityLabelBackText: gridfinityLabelText(shape.gridfinityLabelBackText),
     gridfinityLabelFrontText: gridfinityLabelText(shape.gridfinityLabelFrontText),
@@ -2583,7 +2629,7 @@ export function cadModifierHelicalGearForShape(shape: WorkplaneShape, options: {
     const boreRadius = bore?.radius ?? 0;
     if (boreRadius > 0) {
       const ring = corners.map(({ angle, radius }) => ({ x: Math.cos(angle) * radius, z: Math.sin(angle) * radius }));
-      if (!(boreRadius < outlineClearance(ring) * Math.min(stretch.x, stretch.z) * 0.999)) return null;
+      if (!(shaftBoreReach(bore) < outlineClearance(ring) * Math.min(stretch.x, stretch.z) * 0.999)) return null;
     }
     return {
       corners,
@@ -2627,7 +2673,7 @@ export function cadModifierHelicalGearForShape(shape: WorkplaneShape, options: {
     // The bore has to clear the ring wherever it has turned to; stretched, the
     // ring comes no nearer than its narrower stretch allows.
     const ring = corners.map(({ angle, radius }) => ({ x: Math.cos(angle) * radius, z: Math.sin(angle) * radius }));
-    if (!(boreRadius < outlineClearance(ring) * Math.min(stretch.x, stretch.z) * 0.999)) return null;
+    if (!(shaftBoreReach(bore) < outlineClearance(ring) * Math.min(stretch.x, stretch.z) * 0.999)) return null;
   }
   return { corners, twist, ...(herringbone ? { herringbone } : {}), height: shape.height, stretch, boreRadius, ...(bore?.flat ? { boreFlat: bore.flat } : {}), transform: profileTransformForShape(shape) };
 }
@@ -2693,7 +2739,7 @@ function bearingProfile(shape: WorkplaneShape): CadModifierProfilePart {
 
 /**
  * A pulley (Discussions #1319 and #2603) as the kernel builds it:
- * - GT2: the toothed band's true arcs pushed up between the flanges, the thrust rings, flanges and
+ * - Timing belts: the toothed band's true arcs and straight flanks pushed up between the flanges, the thrust rings, flanges and
  *   hub as discs, the bore or bearing seat cut through all of it.
  * - V-groove and round rope groove: the exact half-section (lines and true semicircular arc) turned
  *   around the axis as a revolution; a flat-sided motor shaft bore is cut afterwards.
@@ -2701,7 +2747,7 @@ function bearingProfile(shape: WorkplaneShape): CadModifierProfilePart {
 function pulleyProfile(shape: WorkplaneShape): CadModifierProfilePart {
   const measures = pulleyMeasures(shape);
   const { groove, flange, beltWidth, hubHeight, flangeRadius, hubRadius, thrustRingHeight, thrustRingRadius, bearing, boreRadius, bore, height } = measures;
-  if (groove !== "gt2") {
+  if (!isToothedPulleyGroove(groove)) {
     const hasFlatBore = Boolean(bore?.flat);
     const section = pulleyRevolutionProfile(measures, !hasFlatBore);
     const segments: CadModifierProfileSegment[] = section.segments.map((seg) => (
@@ -2721,9 +2767,14 @@ function pulleyProfile(shape: WorkplaneShape): CadModifierProfilePart {
     validateCadProfile(part);
     return part;
   }
-  const arcs = pulleyToothArcs(measures);
-  const segments = arcs.map((arc) => arcSegment({ cx: arc.cx, cz: arc.cz, rx: arc.radius, rz: arc.radius, start: arc.start, end: arc.end }));
-  const loop: CadModifierProfileLoop = { ...pulleyArcPoint(arcs[0], arcs[0].start), segments };
+  const outline = pulleyToothOutline(measures);
+  const segments = outline.map((piece): CadModifierProfileSegment => (
+    piece.kind === "line"
+      ? { kind: "line", ...piece.to }
+      : arcSegment({ cx: piece.cx, cz: piece.cz, rx: piece.radius, rz: piece.radius, start: piece.start, end: piece.end })
+  ));
+  const first = outline[0];
+  const loop: CadModifierProfileLoop = { ...(first.kind === "line" ? first.from : pulleyArcPoint(first, first.start)), segments };
   const discs: Array<{ bottom: number; top: number; radius: number }> = [];
   const teethBottom = thrustRingHeight + flange;
   const teethTop = teethBottom + beltWidth;
@@ -2846,7 +2897,10 @@ export function cadModifierEnergyChainForShape(shape: WorkplaneShape): CadModifi
   if (uniformScale !== null) local.premultiply(new THREE.Matrix4().makeScale(uniformScale, uniformScale, uniformScale));
   const transform = profileTransformForShape(shape, local);
   if (transform && !transform.every(Number.isFinite)) return null;
-  return { key: JSON.stringify([spec, settings.windows, ref.piece]), ...exact, transform };
+  const cacheKey = ref.piece === "door"
+    ? JSON.stringify([spec.W, spec.end, "door"])
+    : JSON.stringify([spec, ref.piece === "link" ? settings.windows : false, ref.piece]);
+  return { key: cacheKey, ...exact, transform };
 }
 
 /**
@@ -2862,7 +2916,7 @@ export function cadModifierEnclosureForShape(shape: WorkplaneShape, { forStep = 
   if (
     shape.kind !== "screwBoss" && shape.kind !== "snapFit" && shape.kind !== "latch" && shape.kind !== "rib" &&
     shape.kind !== "pipeClamp" && shape.kind !== "gratingPlatform" && shape.kind !== "entryStairs" && shape.kind !== "cagedLadder" &&
-    shape.kind !== "pictureFrame" && shape.kind !== "patties" && shape.kind !== "skadis" && shape.kind !== "archPart" && shape.kind !== "brick" && shape.kind !== "braille" && shape.kind !== "egg" && shape.kind !== "shapedCylinder" && shape.kind !== "turningKnob" && shape.kind !== "marbleTrack"
+    shape.kind !== "pictureFrame" && shape.kind !== "patties" && shape.kind !== "skadis" && shape.kind !== "archPart" && shape.kind !== "brick" && shape.kind !== "braille" && shape.kind !== "egg" && shape.kind !== "shapedCylinder" && shape.kind !== "turningKnob" && shape.kind !== "shelfConnector" && shape.kind !== "pipeFitting" && shape.kind !== "marbleTrack" && shape.kind !== "latticeTower" && shape.kind !== "panelScale"
   ) return null;
   if (shape.importedMesh || shape.groupedShapes?.length || shape.cadBrep || shape.imagePlate || shapeHasShapeDeform(shape)) return null;
   const width = shapeWidth(shape);
@@ -2883,6 +2937,12 @@ export function cadModifierEnclosureForShape(shape: WorkplaneShape, { forStep = 
   if (shape.kind === "turningKnob") {
     return { kind: "turningKnob", fields: turningKnobFieldsOf(shape), transform };
   }
+  if (shape.kind === "shelfConnector") {
+    return { kind: "shelfConnector", fields: shelfConnectorFieldsOf(shape), transform };
+  }
+  if (shape.kind === "pipeFitting") {
+    return { kind: "pipeFitting", fields: pipeFittingFieldsOf(shape), transform };
+  }
   if (shape.kind === "marbleTrack") {
     // Built at the size its settings give, as its mesh; a box drawn larger or smaller stretches it.
     const fields = marbleTrackSettings(shape);
@@ -2892,9 +2952,43 @@ export function cadModifierEnclosureForShape(shape: WorkplaneShape, { forStep = 
     const stretched = [sx, sy, sz].some((factor) => Math.abs(factor - 1) > 1e-6);
     return { kind: "marbleTrack", fields, ...(stretched ? { stretch: [sx, sy, sz] as [number, number, number] } : {}), transform };
   }
+  if (shape.kind === "latticeTower") {
+    // The same for a lattice tower part; one of very many rods keeps its mesh (LATTICE_TOWER_EXACT_MAX_RODS).
+    const fields = latticeTowerSettings(shape);
+    if (latticeTowerRodCount(fields) > LATTICE_TOWER_EXACT_MAX_RODS) return null;
+    const natural = latticeTowerNaturalSize(fields);
+    const stretch: [number, number, number] = [width / natural.width, height / natural.height, depth / natural.depth];
+    return { kind: "latticeTower", fields, ...(stretch.some((factor) => Math.abs(factor - 1) > 1e-6) ? { stretch } : {}), transform };
+  }
+  if (shape.kind === "panelScale") {
+    // Panel scale (Discussion #2731): ticks, optional circular arc and font Bezier glyph loops extruded to height.
+    const layout = panelScaleResolvedLayout(shape, height);
+    const glyphs = panelScaleGlyphLoops(layout);
+    // Without loaded fonts, glyph loops are empty: refuse exact build rather than silently dropping all numbers.
+    if (layout.labels.length > 0 && glyphs.length === 0) return null;
+    const totalSolids = (layout.arc ? 1 : layout.ticks.length) + glyphs.length;
+    if (totalSolids === 0 || totalSolids > PANEL_SCALE_EXACT_MAX_SOLIDS) return null;
+    const stretch: [number, number, number] = [width / layout.width, 1, depth / layout.depth];
+    return {
+      kind: "panelScale",
+      fields: {
+        height: layout.height,
+        ticks: layout.ticks.map((tick) => ({ corners: tick.corners })),
+        ...(layout.arc ? { arc: layout.arc } : {}),
+        glyphs,
+        ...(stretch.some((factor) => Math.abs(factor - 1) > 1e-6) ? { stretch } : {}),
+      },
+      transform,
+    };
+  }
   if (shape.kind === "egg") {
     // A whole egg is a turned profile (cadProfileForShapeKind); a cracked one and the halves are built at their own box, as their mesh is.
-    return eggIsTurned(shape) ? null : { kind: "egg", fields: eggFields(shape), transform };
+    if (eggIsTurned(shape)) return null;
+    if (eggHasOpenWall(shape)) {
+      const openWall = eggOpenWallPlan(eggPlan(shape));
+      if (openWall.status === "ok" && openWall.lower.length + openWall.upper.length > EGG_OPEN_WALL_EXACT_MAX_CELLS) return null;
+    }
+    return { kind: "egg", fields: eggFields(shape), transform };
   }
   if (shape.kind === "patties") {
     const fields = { patties: shape.patties, width: Math.max(1,width), depth: Math.max(1,depth), height: Math.max(PATTIES_MIN_HEIGHT,height) };

@@ -1700,6 +1700,9 @@ function put_in_place(string $temporaryPath, string $filePath, ?string $currentR
     for ($attempt = 1; ; $attempt++) {
         clearstatcache(true, $filePath);
         $nowStat = regular_file_stat($filePath);
+        if ($nowStat === null && $currentRevision !== null) {
+            fail('The shared project no longer exists. Save it under a different name.', 409);
+        }
         if ($nowStat !== null && revision_for($nowStat) !== $currentRevision) {
             fail('The shared project changed after you opened it. Reload it or save under a different name.', 409, ['currentRevision' => revision_for($nowStat)]);
         }
@@ -2201,6 +2204,10 @@ function open_regular_file(string $path): ?array
  */
 function stream_file($handle): void
 {
+    if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'HEAD') {
+        fclose($handle);
+        return;
+    }
     while (ob_get_level()) {
         ob_end_clean();
     }

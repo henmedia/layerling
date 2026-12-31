@@ -19,4 +19,4 @@ summary: Видео о layerling, сделанные другими людьми
 - [Proyectos en Layerling](https://www.youtube.com/playlist?list=PLTEdmvVC2bxs) — Fulcro 1900 (исп.). Плейлист с проектами в layerling, пока с представлением layerling как бесплатного инструмента, более полного, чем Tinkercad, настольными аксессуарами (три модели), чехлом для телефона, а также резьбовой шпилькой, гайкой и винтом.
 - [Layerling](https://www.youtube.com/playlist?list=PLQuXPoMXTnRQ) — Werkplaats Marc (нидерл.). Плейлист о layerling, пока с первым знакомством для пользователей Tinkercad («Layerling - De Gratis Tussenstap van Tinkercad naar Fusion 360») и уроком по эскизам: обводка фото, вращение и протягивание по пути («Schetsen Uitgelegd»).
 
-Знаете ещё одно видео или сделали своё? Расскажите в обсуждениях, и оно появится здесь.
+Знаете ещё одно видео или сделали своё? Расскажите в [обсуждениях](https://github.com/henmedia/layerling/discussions), и оно появится здесь.

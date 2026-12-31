@@ -112,7 +112,7 @@ AI 使用与你相同的功能，走的是与你在编辑器中的操作相同�
 | `layerling_magnet_pocket` | 在平面或圆柱、圆管外壁上为圆形磁铁（2 × 1 到 12 × 3 毫米或自定义尺寸）挖槽，下方带较窄的胶槽，检查方式相同，并在此处贴合的零件上正对着挖同样的槽；每个槽都是与零件分组的孔 |
 | `layerling_sweep_sketch` | 沿一条由点构成的路径拉出矩形或圆形截面，成为一个精确实体；闭合路径会形成圆环 |
 | `layerling_push_face` | 把平面推出，或在其中挖出凹槽，也可同时处理同一实体的多个面（`targetFaces`），可设置距边缘的内缩和圆角半径；新部分是一个与实体分组的草图实体，使用 `separate` 时则为独立的自由实体 |
-| `layerling_paint` | 为多色打印给实体的部分表面上自己的颜色（上色）：把面填充到锐利边缘、圆斑、沿路径的画笔笔触、某一高度的水平带、在平面视图中画的套索，或填补零散小缝隙；橡皮擦、全部清除；随实体保存，并在 3MF 中写成已上色的面 |
+| `layerling_paint` | 为多色打印给实体的部分表面上自己的颜色（上色）：把面填充到锐利边缘、圆斑、沿路径的画笔笔触、某一高度的水平带、在平面视图中画的套索，或填补零散小缝隙；橡皮擦、全部清除；随实体保存，并在 3MF 中写成已上色的面；把一种颜色全部换成另一种 |
 | `layerling_support_rib` | 在以一条棱边倾斜打印的零件下表面下方立一条薄支撑肋，带一层高的连接桥（支撑肋） |
 | `layerling_stencil_bridges` | 用与板分组在一起、宽度和高度可设的连接桥固定文字穿透的板中会掉出的部分（模板连接桥） |
 | `layerling_mate_faces` | 把一个对象的面贴到另一个对象的面，可面对面或齐平，把两个圆形面放到同一轴线上，或将一个点（或最多三对点）移动到目标点上 |
@@ -141,8 +141,8 @@ AI 使用与你相同的功能，走的是与你在编辑器中的操作相同�
 | `layerling_change_edge_treatment` | 给已有的倒角或圆角换一个尺寸；较新的会重新应用 |
 | `layerling_add_moulding` | 沿所选的边铺设檐口、踢脚线或边框，作为独立的实体 |
 | `layerling_hollow_object` | 用均匀的壁抽壳实体 |
-| `layerling_cut_out` | 从一个实体中挖出一个或多个实体使它们配合：零件保留（`partId` 或 `partIds`），按间隙放大的副本从另一个实体中减去；使用 `keepBoth`（仅限单个零件）时零件作为切割形状，实体在原位切成两部分 |
-| `layerling_punch` | 沿 x、y 或 z 把一个实体的轮廓完全冲穿另一个实体或切至 `depth` 毫米深；冲头保留，且不必接触它 |
+| `layerling_cut_out` | 从一个实体中挖出一个或多个实体使它们配合：零件保留（`partId` 或 `partIds`），按间隙放大的副本从另一个实体中减去；使用 `keepBoth`（仅限单个零件）时零件作为切割形状，实体在原位切成两部分；`removeLoose` 还会移除中空切割形状内部留下的游离块 |
+| `layerling_punch` | 沿 x、y 或 z 把一个实体的轮廓完全冲穿另一个实体或切至 `depth` 毫米深；冲头保留，且不必接触它；贯穿冲切时 `removeLoose` 可移除中空轮廓内的游离芯块 |
 | `layerling_break_bricks` | 在另一个实体覆盖处拆掉带独立砖块的墙，拆成废墟 |
 | `layerling_offset_object` | 移动实体的所有面以得到配合间隙：放大或缩小实体，或把放大的副本作为孔添加，或只移动侧面 |
 | `layerling_list_faces` | 列出精确实体的面 |
@@ -157,6 +157,8 @@ AI 使用与你相同的功能，走的是与你在编辑器中的操作相同�
 | `layerling_create_sbc_board` | 放置按实际尺寸的 SBC 主板，如同形状库中的 {{ui:shape.sbcBoard}}——27 款主板，包括 Raspberry Pi、Pico、Arduino、ESP32 和 BIGTREETECH Pi，带孔和接口，可设置边缘接口的间隙和位置，也可作为孔来切割外壳 |
 | `layerling_create_fan` | 放置按实际尺寸的风扇，如同形状库中的 {{ui:shape.fan}}——16 款离心鼓风机和轴流风扇（如 5015 鼓风机或 30 x 10 轴流风扇）；进风口、出风口和螺丝孔可以向外延伸以切穿墙壁 |
 | `layerling_create_stepper_motor` | 放置按实际尺寸的步进电机，如同形状库中的 {{ui:shape.stepperMotor}}——NEMA 17，机身长 20、34、40、48 或 60 mm；止口、螺丝孔和接口可以向外延伸以切穿墙壁 |
+| `layerling_create_linear_rail` | 放置按实际尺寸制作的直线导轨，与形状库中的 {{ui:shape.linearRail}} 相同 - MGN9 或 MGN12，长 50 到 1500 mm；设为孔时会切出自己的位置和螺丝孔 |
+| `layerling_create_linear_carriage` | 放置这种导轨的滑块 - MGN9C、MGN9H、MGN12C 或 MGN12H；用 `rail` 指定后，它会装在该导轨上并沿其滑动 |
 | `layerling_create_folding_handle` | 放置一个折叠提手，如同形状库中的 {{ui:shape.foldingHandle}}：连同支座和销轴一次打印装配完成，可放在面上或嵌入自带的托槽 |
 | `layerling_create_french_cleat` | 放置法式挂条，如同形状库中的 {{ui:shape.frenchCleat}}：墙面用一根、物品用一根，或两根都要，带斜面和沉头螺丝孔 |
 | `layerling_create_energy_chain` | 放置拖链,如形状库中的 {{ui:shape.energyChain}}:链环呈螺旋一体打印,10 × 15 或 15 × 20,可选带端件和门 |
@@ -168,6 +170,7 @@ AI 使用与你相同的功能，走的是与你在编辑器中的操作相同�
 | `layerling_fit_piece` | 把两个零件相互插入的部位从双方切出来，作为两个先行打印的小件（制作配合试件） |
 | `layerling_printer_play` | 读取、设置或清除打印机间隙（设置中的{{ui:workspace.printerPlay}}），并放置用来测量它的配合测试件 |
 | `layerling_brick_fit_test` | {{ui:library.section.bricks}}: {{ui:workspace.fitTestMake}} |
+| `layerling_pipe_test_rings` | {{ui:shape.pipeFitting}}: {{ui:pipeFitting.testRings}} |
 | `layerling_check_print` | 打印前检查会出什么问题：对喷嘴来说过薄的壁、悬空的零件、与平台接触过少、悬垂和开放网格 |
 | `layerling_check_layers` | 把打印件切成层，逐层列出会出问题的地方：悬垂、无支撑区域、桥接、薄壁、小岛、陷入打印平台的零件（打印分析） |
 | `layerling_split_bolt` | 沿轴线把螺钉或螺杆纵向剖成两半，并以剖切面朝下平放以便打印，可选加定位销 |
@@ -189,7 +192,7 @@ AI 使用与你相同的功能，走的是与你在编辑器中的操作相同�
 | `layerling_simplify_mesh` | 减少导入网格的三角面数，可缩减到百分比比例或指定三角面数量 |
 | `layerling_make_exact` | 将导入网格转为精确的 CAD 实体：平面、圆柱面、圆锥面、球面和圆环面成为真正的面，边能干净地倒圆角，STEP 也会带上它们 |
 | `layerling_save_custom_shape` | 把实体保存为自定义形状，可存到服务器或浏览器，以便插入其他设计 |
-| `layerling_new_design_from_selection` | 仅用所选实体（或 `ids`）新建设计，保持当前打开的设计不变 |
+| `layerling_new_design_from_selection` | 仅用所选实体（或 `ids`）新建设计并保留当前视角；可选的 `remove: true` 会在保存后以单步撤销从当前打开的设计中移除已复制的实体 |
 | `layerling_list_custom_shapes` | 列出服务器和浏览器中的自定义形状 |
 | `layerling_insert_custom_shape` | 把自定义形状插入当前设计，可指定 x/z 位置 |
 | `layerling_delete_custom_shape` | 移除自定义形状；已插入的实体保留 |

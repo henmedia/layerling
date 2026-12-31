@@ -308,7 +308,7 @@ export function parseMcpSketchProfile(
   }
 
   if (!options.allowOpen) {
-    const problems = sketchFinishProblems(profile);
+    const problems = sketchFinishProblems(profile, { checkCrossings: false });
     if (problems.ambiguous.length > 0) {
       throw new Error("sketchProfile has ambiguous junctions where three or more segments meet; outlines must form clean closed loops");
     }

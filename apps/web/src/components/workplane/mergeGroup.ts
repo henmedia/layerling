@@ -30,6 +30,8 @@ const NO_GROUP = {
   frenchCleat: undefined,
   sbcBoard: undefined,
   stepperMotor: undefined,
+  linearRail: undefined,
+  linearCarriage: undefined,
   toolInsert: undefined,
   energyChain: undefined,
   energyChainPart: undefined,

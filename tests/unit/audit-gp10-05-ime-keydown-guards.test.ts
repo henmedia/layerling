@@ -74,8 +74,10 @@ describe("IME composition keydown guards (audit gp10-05)", () => {
 
     const settings = read("apps/web/src/components/workplane/SketchSettings.tsx");
     const settingsIdx = settings.indexOf("const holdKeys = (event: KeyboardEvent) => {");
+    const settingsEnd = settings.indexOf("document.addEventListener", settingsIdx);
     expect(settingsIdx).toBeGreaterThan(-1);
-    const held = settings.slice(settingsIdx, settingsIdx + 200);
+    expect(settingsEnd).toBeGreaterThan(settingsIdx);
+    const held = settings.slice(settingsIdx, settingsEnd);
     expect(held).toContain("event.isComposing || event.keyCode === 229");
     // The key is kept from the sketch and the editor first, composed or not.
     expect(held.indexOf("stopPropagation")).toBeLessThan(held.indexOf("isComposing"));

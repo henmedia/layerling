@@ -153,7 +153,7 @@ function rebuild(cad: OcctKernel, positions: ArrayLike<number>, indices: ArrayLi
   const overdue = () => options.budgetMs !== undefined && Date.now() - startedAt > options.budgetMs;
   const maxTriangles = options.maxTriangles ?? 200_000;
   if (weldedTriangleCountAbove(positions, indices, maxTriangles)) return null;
-  const welded = weldMesh(positions, indices);
+  const welded = weldMesh(positions, indices, options.freeNumbers === true);
   if (welded.triangles.length > maxTriangles) return null;
   let slightCone = false;
   const found = bestSegmentation(welded, options, startedAt, () => { slightCone = true; });

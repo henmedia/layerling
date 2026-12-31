@@ -30,7 +30,7 @@ function cavityArea(cad: OcctKernel, solid: ShapeHandle, level: number) {
  * The ledge whose top lies at `top` and which reaches down to `low`, as one ring for each cavity `body` has at that
  * height, not yet joined to anything. `body` must be closed all round there, so the cavity has an outline.
  */
-function ledgeRings(cad: OcctKernel, made: ShapeHandle[], body: ShapeHandle, ledge: number, top: number, low: number, wall: number, slope: boolean) {
+function ledgeRings(cad: OcctKernel, body: ShapeHandle, ledge: number, top: number, low: number, wall: number, slope: boolean) {
   const drop = top - low;
   const level = (top + low) / 2;
   const faces = rimFaces(cad, body, level);
@@ -55,7 +55,6 @@ function ledgeRings(cad: OcctKernel, made: ShapeHandle[], body: ShapeHandle, led
       // the wall's face, into the wall as far as the ledge reaches, so no hair-thin ring is left where they meet.
       const front = top - (drop - ledge);
       const widening = cad.draftPrism(cad.translate(free, 0, front - level, 0), 0, -(ledge + reach + 0.5), 0, -45);
-      made.push(widening);
       const room = cad.fuseAll([block(cad, free, level, front - 0.01, top + 1), widening]);
       rings.push(cad.cut(block(cad, into, level, low - reach, top), room));
     }
@@ -101,7 +100,7 @@ export function shellShelfSolid(kernel: OcctKernel, solid: ShapeHandle, width: n
     if (top > box.ymax - SHELL_SHELF_RIM_GAP || low < box.ymin + floor) throw new Error(SHELF_HEIGHT_MESSAGE);
     const rim = rimFaces(cad, solid, box.ymax - 0.3);
     if (!rim || rim.length === 0 || rim.every(({ openings }) => openings.length === 0)) throw new Error(SHELF_NEEDS_TOP_MESSAGE);
-    result = withLedges(cad, solid, ledgeRings(cad, made, solid, ledge, top, low, wall, slope));
+    result = withLedges(cad, solid, ledgeRings(cad, solid, ledge, top, low, wall, slope));
     return result;
   } finally {
     releaseMade(kernel, made, result);
@@ -141,6 +140,7 @@ const SIDE_FLAT = 1e-4;
  * there in full, so nothing of it is left across the opening.
  */
 export function shellSideShelvesSolid(kernel: OcctKernel, solid: ShapeHandle, levels: { width: number; height: number }[], wall: number, slope: boolean, sides: readonly ShellSide[], floorThickness = wall): ShapeHandle {
+  if (levels.length === 0) return solid;
   const made: ShapeHandle[] = [];
   const cad = tracking(kernel, made);
   let result: ShapeHandle | null = null;
@@ -177,7 +177,7 @@ export function shellSideShelvesSolid(kernel: OcctKernel, solid: ShapeHandle, le
       const top = clampShellShelfHeight(level.height) + floor;
       const low = top - shellShelfDrop(ledge, slope);
       if (top > ceiling - SHELL_SHELF_RIM_GAP || low < floor) throw new Error(SHELF_HEIGHT_MESSAGE);
-      ledgeRings(cad, made, closed, ledge, top, low, wall, slope).forEach((ring) => rings.push(cad.common(ring, room)));
+      ledgeRings(cad, closed, ledge, top, low, wall, slope).forEach((ring) => rings.push(cad.common(ring, room)));
     }
     result = withLedges(cad, solid, rings);
     return result;

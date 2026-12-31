@@ -5,6 +5,7 @@ import { MovableToolPanel } from "@/components/workplane/MovableToolPanel";
 import { Check, X } from "lucide-react";
 import { EdgeModifierSlider } from "@/components/workplane/EdgeModifierPanel";
 import { getLanguage, t } from "@/lib/i18n";
+import { settingHintProps } from "@/lib/settingHelpCard";
 import { formatLengthWithUnit } from "@/lib/measurementUnits";
 import { useLanguage } from "@/lib/useLanguage";
 import { ARRAY_MAX_COUNT, ARRAY_MIN_COUNT, arrayGridSize, arrayGroupsCopies, arrayLayerCount, arrayPieceCount, arrayRings, clampArrayCount, type ArrayMode, type ArraySettings } from "@/lib/shapeArray";
@@ -18,9 +19,9 @@ const MAX_SPIRAL_STEP = 100;
 const MAX_RINGS = 20;
 /** The row steps along all three axes at once; each has its own spacing. */
 const ROW_AXES = [
-  { key: "spacingX", label: "array.spacingX" },
-  { key: "spacingY", label: "array.spacingY" },
-  { key: "spacingZ", label: "array.spacingZ" },
+  { key: "spacingX", label: "array.spacingX", hint: "array.spacingXHint" },
+  { key: "spacingY", label: "array.spacingY", hint: "array.spacingYHint" },
+  { key: "spacingZ", label: "array.spacingZ", hint: "array.spacingZHint" },
 ] as const;
 
 /**
@@ -93,6 +94,7 @@ export function ArrayPanel({
     <>
       <EdgeModifierSlider
         label={t("array.layers")}
+        hint={t("array.helpLayers")}
         value={layers}
         min={1}
         max={maxLayers}
@@ -104,6 +106,7 @@ export function ArrayPanel({
       {layers > 1 ? (
         <EdgeModifierSlider
           label={t("array.layerSpacing")}
+          hint={t("array.layerSpacingHint")}
           value={settings.layerSpacing ?? 0}
           min={-MAX_SPACING}
           max={MAX_SPACING}
@@ -142,7 +145,7 @@ export function ArrayPanel({
       </div>
 
       <div className="edge-modifier-field shell-openings" role="radiogroup" aria-label={t("array.mode")}>
-        <span>{t("array.mode")}</span>
+        <span {...settingHintProps(t("array.mode"), settings.mode === "row" ? t(help) : `${t(help)} ${t("array.helpLayers")}`, "array-circle")}>{t("array.mode")}</span>
         <div className="shell-opening-options">
           {ARRAY_MODES.map((option) => (
             <button
@@ -161,19 +164,20 @@ export function ArrayPanel({
 
       <label className="edge-modifier-check">
         <input type="checkbox" checked={arrayGroupsCopies(settings)} onChange={(event) => onChange({ groupCopies: event.currentTarget.checked })} />
-        <span>{t("array.groupCopies")}</span>
+        <span {...settingHintProps(t("array.groupCopies"), t("array.groupCopiesHint"))}>{t("array.groupCopies")}</span>
       </label>
 
       {(settings.mode === "circle" && layers <= 1) || (settings.mode === "row" && settings.fit && fitBody) ? null : (
         <label className="edge-modifier-check">
           <input type="checkbox" checked={Boolean(settings.gap)} onChange={(event) => onChange({ gap: event.currentTarget.checked })} />
-          <span>{t("array.gap")}</span>
+          <span {...settingHintProps(t("array.gap"), t("array.gapHint"))}>{t("array.gap")}</span>
         </label>
       )}
 
       {grid ? null : (
         <EdgeModifierSlider
           label={t("array.count")}
+          hint={t("array.countHint")}
           value={clampArrayCount(settings.count)}
           min={ARRAY_MIN_COUNT}
           max={ARRAY_MAX_COUNT}
@@ -187,6 +191,7 @@ export function ArrayPanel({
         <>
           <EdgeModifierSlider
             label={t("array.columns")}
+            hint={t("array.columnsHint")}
             value={grid.columns}
             min={1}
             max={ARRAY_MAX_COUNT}
@@ -196,6 +201,7 @@ export function ArrayPanel({
           />
           <EdgeModifierSlider
             label={t("array.spacingX")}
+            hint={t("array.spacingXHint")}
             value={settings.spacingX}
             min={-MAX_SPACING}
             max={MAX_SPACING}
@@ -206,6 +212,7 @@ export function ArrayPanel({
           />
           <EdgeModifierSlider
             label={t("array.rows")}
+            hint={t("array.rowsHint")}
             value={settings.rows ?? 1}
             min={1}
             max={ARRAY_MAX_COUNT}
@@ -215,6 +222,7 @@ export function ArrayPanel({
           />
           <EdgeModifierSlider
             label={t("array.spacingY")}
+            hint={t("array.spacingYHint")}
             value={settings.rowSpacing ?? 0}
             min={-MAX_SPACING}
             max={MAX_SPACING}
@@ -232,10 +240,11 @@ export function ArrayPanel({
         </>
       ) : settings.mode === "row" ? (
         <>
-          {ROW_AXES.map(({ key, label }) => (
+          {ROW_AXES.map(({ key, label, hint }) => (
             <EdgeModifierSlider
               key={key}
               label={t(label)}
+              hint={t(hint)}
               value={settings[key]}
               min={-MAX_SPACING}
               max={MAX_SPACING}
@@ -248,7 +257,7 @@ export function ArrayPanel({
             />
           ))}
           <div className="edge-modifier-field shell-openings" role="radiogroup" aria-label={t("array.fit")}>
-            <span>{t("array.fit")}</span>
+            <span {...settingHintProps(t("array.fit"), fitBody ? t("array.fitHint", { name: fitBody.name }) : t("array.fitNone"))}>{t("array.fit")}</span>
             <div className="shell-opening-options">
               {FIT_OPTIONS.map((option) => {
                 const active = (fitBody ? (settings.fit?.axis ?? null) : null) === option;
@@ -276,6 +285,7 @@ export function ArrayPanel({
               <span className="shell-openings-summary">{t("array.fitHint", { name: fitBody.name })}</span>
               <EdgeModifierSlider
                 label={t("array.fitGap")}
+                hint={t("array.fitGapHint")}
                 value={Math.round(fitGap * 100) / 100}
                 min={0}
                 max={Math.max(1, Math.floor(fitGapMax))}
@@ -293,6 +303,7 @@ export function ArrayPanel({
         <>
           <EdgeModifierSlider
             label={t("array.rings")}
+            hint={t("array.ringsHint")}
             value={ringsAsked}
             min={1}
             max={MAX_RINGS}
@@ -304,6 +315,7 @@ export function ArrayPanel({
             <>
               <EdgeModifierSlider
                 label={t("array.ringSpacing")}
+                hint={t("array.ringSpacingHint")}
                 value={settings.ringSpacing ?? 0}
                 min={-MAX_SPACING}
                 max={MAX_SPACING}
@@ -314,7 +326,7 @@ export function ArrayPanel({
               />
               <label className="edge-modifier-check">
                 <input type="checkbox" checked={Boolean(settings.ringsSameCount)} onChange={(event) => onChange({ ringsSameCount: event.currentTarget.checked })} />
-                <span>{t("array.ringsSameCount")}</span>
+                <span {...settingHintProps(t("array.ringsSameCount"), t("array.ringsSameCountHint"))}>{t("array.ringsSameCount")}</span>
               </label>
               <span className="shell-openings-summary">
                 {t("array.ringTotal", { rings: rings.rings.length, count: arrayPieceCount(settings) })}
@@ -328,6 +340,7 @@ export function ArrayPanel({
           ) : null}
           <EdgeModifierSlider
             label={t("array.angle")}
+            hint={t("array.angleHint")}
             value={settings.angle}
             min={-360}
             max={360}
@@ -338,6 +351,7 @@ export function ArrayPanel({
           />
           <EdgeModifierSlider
             label={t("array.rise")}
+            hint={t("array.riseHint")}
             value={settings.rise}
             min={-MAX_SPIRAL_STEP}
             max={MAX_SPIRAL_STEP}
@@ -348,6 +362,7 @@ export function ArrayPanel({
           />
           <EdgeModifierSlider
             label={t("array.radiusChange")}
+            hint={t("array.radiusChangeHint")}
             value={settings.radiusChange}
             min={-MAX_SPIRAL_STEP}
             max={MAX_SPIRAL_STEP}
@@ -359,6 +374,7 @@ export function ArrayPanel({
           {layerSliders}
           <EdgeModifierSlider
             label={t("array.centerX")}
+            hint={t("array.centerXHint")}
             value={centerX}
             min={centerXRange.min}
             max={centerXRange.max}
@@ -369,6 +385,7 @@ export function ArrayPanel({
           />
           <EdgeModifierSlider
             label={t("array.centerY")}
+            hint={t("array.centerYHint")}
             value={centerY}
             min={centerYRange.min}
             max={centerYRange.max}
@@ -378,7 +395,7 @@ export function ArrayPanel({
             onChange={(value) => onChange({ centerY: value + plateCenter.y })}
           />
           <div className="edge-modifier-field shell-openings" role="radiogroup" aria-label={t("array.rotateCopies")}>
-            <span>{t("array.rotateCopies")}</span>
+            <span {...settingHintProps(t("array.rotateCopies"), t("array.rotateCopiesHint"))}>{t("array.rotateCopies")}</span>
             <div className="shell-opening-options">
               {[true, false].map((option) => (
                 <button

@@ -21,14 +21,18 @@ export function itOfPart(starts: readonly number[]): typeof every {
     count += 1;
     return count >= starts[part - 1] && count < (starts[part] ?? Infinity);
   };
-  const one = (name: string, run: () => void | Promise<void>, timeout?: number) => {
-    (mine() ? every : every.skip)(name, run, timeout);
+  const one = (name: string, optionsOrRun: unknown, runOrTimeout?: unknown) => {
+    const target = mine() ? every : every.skip;
+    if (typeof optionsOrRun === "function") target(name, optionsOrRun as () => void | Promise<void>, runOrTimeout as number | undefined);
+    else target(name, optionsOrRun as object, runOrTimeout as () => void | Promise<void>);
   };
-  const each = (rows: readonly unknown[]) => (name: string, run: (...row: unknown[]) => void | Promise<void>, timeout?: number) => {
+  const each = (rows: readonly unknown[]) => (name: string, optionsOrRun: unknown, runOrTimeout?: unknown) => {
     // Row by row, so the number of the row ("%#" from 0, "%$" from 1) is put in here; "%%" stays the sign itself.
     rows.forEach((row, index) => {
       const title = typeof name === "string" ? name.replace(/%%|%#|%\$/g, (sign) => (sign === "%%" ? sign : String(sign === "%#" ? index : index + 1))) : name;
-      (mine() ? every : every.skip).each([row])(title, run, timeout);
+      const target = (mine() ? every : every.skip).each([row]);
+      if (typeof optionsOrRun === "function") target(title, optionsOrRun as (...row: unknown[]) => void | Promise<void>, runOrTimeout as number | undefined);
+      else target(title, optionsOrRun as object, runOrTimeout as (...row: unknown[]) => void | Promise<void>);
     });
   };
   return Object.assign(one, { each }) as unknown as typeof every;

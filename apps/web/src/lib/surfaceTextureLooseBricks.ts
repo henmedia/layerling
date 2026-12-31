@@ -1,4 +1,5 @@
 import type { CrossSection, Manifold, ManifoldToplevel, Mat4 } from "manifold-3d";
+import { freeManifold } from "@/lib/manifoldHandle";
 import { weldFlatOnGrid } from "@/lib/gridWeld";
 import {
   BRICK_COURSES,
@@ -271,13 +272,13 @@ export function looseBricks(runtime: ManifoldToplevel, positions: ArrayLike<numb
             });
             if (bricks.length > LOOSE_BRICKS_MAX) return { bricks: [], curved, tooMany: true, plaster: null };
           }
-          made.splice(before).forEach((section) => section.delete());
+          made.splice(before).forEach(freeManifold);
         }
       }
     }
     return { bricks, curved, tooMany: false, plaster: patches ? soundPlaster((lap, apart) => plasterOver(runtime, flats, laid, patches, bricks, s, lap, apart)) : null };
   } finally {
-    [...made, ...kept].forEach((section) => section.delete());
+    [...made, ...kept].forEach(freeManifold);
   }
 }
 
@@ -480,7 +481,7 @@ function unmasked(runtime: ManifoldToplevel, keep: (section: CrossSection) => Cr
       const flat = hold(solid.transform([u[0], v[0], n[0], 0, u[1], v[1], n[1], 0, u[2], v[2], n[2], 0, 0, 0, -d, 1]));
       return [keep(flat.slice(0))];
     } finally {
-      solids.forEach((solid) => solid.delete());
+      solids.forEach(freeManifold);
     }
   });
   const only = through("only"), off = through("exclude");
@@ -857,6 +858,6 @@ function plasterOver(runtime: ManifoldToplevel, flats: readonly Flat[], laid: Re
     }
     return first;
   } finally {
-    made.forEach((item) => item.delete());
+    made.forEach(freeManifold);
   }
 }

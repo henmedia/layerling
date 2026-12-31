@@ -72,4 +72,13 @@ describe("Audit gp14-14: withoutLinksOutside preserves internal links inside edg
     const [, cleanedRib] = withoutLinksOutside([bore, rib]);
     expect(cleanedRib.supportRibFor).toBeUndefined();
   });
+
+  it("keeps a lid's link to a box that was grouped and ungrouped since, and to no other lid or bore", () => {
+    const lid = box("lid-1", { lidFor: { body: "box-1", options: { clearance: 0.2 } } });
+    expect(withoutLinksOutside([box("box-1-ungroup-aaa"), lid])[1].lidFor?.body).toBe("box-1");
+    for (const other of ["box-1-bore-aaa", "box-1-ungroup-aaa-lid-bbb", "box-2-ungroup-aaa"]) {
+      expect(withoutLinksOutside([box(other), lid])[1].lidFor).toBeUndefined();
+    }
+    expect(withoutLinksOutside([box("box-1-ungroup-aaa", { lidFor: { body: "box-9", options: { clearance: 0.2 } } }), lid])[1].lidFor).toBeUndefined();
+  });
 });

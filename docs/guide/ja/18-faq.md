@@ -64,7 +64,7 @@ layerling には、ファイル App に表示されるものだけが見えま�
 
 ### 部品を別のデザインで再利用するには？
 
-いろいろなデザインで使う部品は{{ui:myShapes.title}}に保存します。部品を選択して形状ライブラリを開き、{{ui:myShapes.saveSelection}}をクリックします。以後はどのデザインでも、クリックかドラッグで配置できます。選択した部品を独立したデザインにして、そこから新しいものを作りたい場合は{{ui:newFromSelection.command}}を使います。開いているデザインは変わりません。
+いろいろなデザインで使う部品は{{ui:myShapes.title}}に保存します。部品を選択して形状ライブラリを開き、{{ui:myShapes.saveSelection}}をクリックします。以後はどのデザインでも、クリックかドラッグで配置できます。選択した部品を独立したデザインにして、そこから新しいものを作りたい場合は{{ui:newFromSelection.command}}（またはプラスボタンの [[Shift]]/[[Ctrl]]+クリック）を使います。開いているデザインをそのまま残すか、コピーした部品を削除するか、新しいデザインをすぐに開くかを選べます。
 
 くわしくは：[カスタムシェイプ](chapter:shapes#custom-shapes), [選択から新しいデザイン](chapter:shapes#new-design-from-selection)
 
@@ -96,7 +96,7 @@ layerling はブラウザーからインストールできます。インスト�
 
 ### layerling はインターネットなしでも使えますか？
 
-はい。最初に一度開いたあとは、インターネットにつながっていなくても起動できます。アプリとしてインストールしておくのが一番おすすめです。オフライン用のコピーがバックグラウンドで保存されれば、CAD カーネルもコンピューター上に保存されます。必要になったときだけ読みこまれるのは、日本語と中国語の文字セットとガイドの画像だけです。
+はい。最初に一度開いたあとは、インターネットにつながっていなくても起動できます。アプリとしてインストールしておくのが一番おすすめです。オフライン用のコピーがバックグラウンドで保存されれば、CAD カーネルもコンピューター上に保存されます。必要になったときだけ読みこまれるのは、日本語と中国語の文字セットとガイドの画像だけです。画面の言語のうち、オフライン用のコピーに入るのは英語と、ここで使っている言語です。ほかの言語は、ネットワークにつながっているときに一度選べば、オフラインでも使えます。
 
 くわしくは：[アプリとしてインストールする](chapter:offline-and-install#installing-as-an-app)
 
@@ -106,9 +106,15 @@ layerling はブラウザーからインストールできます。インスト�
 
 くわしくは：[アップデート](chapter:offline-and-install#updates)
 
+### 自分のパソコンやサーバーで layerling を動かすには？
+
+Windows と Mac 向けの1行クイックスタート、既製の Docker イメージ（Docker Hub の `henmedia/layerling` と `ghcr.io/henmedia/layerling`、amd64 / arm64 対応）、任意の Web サーバー向けの静的エクスポートがあります。静的エクスポートはアドレスのルート直下に配置してください（サブフォルダ不可、ディスクからの直接開き不可）。書き込み可能な `store` フォルダと PHP があれば共有プロジェクト保存も使えます。Docker や Node では `LAYERLING_SHARED_PROJECTS_DIR` で共有保存が有効になり、ローカル版では AI ツール用の MCP ブリッジも使えます。
+
+くわしくは：[自分で動かす](chapter:offline-and-install#running-it-yourself)
+
 ### どのブラウザーやタブレットで使えますか？
 
-コンピューター、タブレット、スマートフォンの Chrome、Edge、Firefox、Safari で動きます。3D ビューには WebGL が必要です。自分のファイルやフォルダーへの書きこみ、バックアップフォルダー、ダブルクリックで .lyl ファイルを開く機能など、いくつかは Chrome と Edge だけで使えます。タブレットでは、指がマウスの左ボタンと同じ働きをします。Brave でも、`brave://flags` を開いて **File System Access API** を Enabled にしてから Brave を再起動すると、自分のファイルやバックアップフォルダーに書きこめるようになります（最初はオフになっています）。
+コンピューター、タブレット、スマートフォンの Chrome、Edge、Firefox、Safari で動きます。3D ビューには WebGL が必要です。自分のファイルやフォルダーへの書きこみ、バックアップフォルダー、ダブルクリックで .lyl ファイルを開く機能など、いくつかは Chrome と Edge だけで使えます。タブレットでは、指がマウスの左ボタンと同じ働きをします。Brave でも、`brave://flags` を開いて **File System Access API** を Enabled にしてから Brave を再起動すると、自分のファイルやバックアップフォルダーに書きこめるようになります（最初はオフになっています）。タブレットでは長押しで右クリックメニューと {{ui:contextMenu.selectMultiple}} が開き、2本指で拡大縮小と移動ができ、ビューバーの {{ui:camera.touchRotate}} とタッチハンドルボタンで誤操作を防げます。Apple Pencil や S Pen は指より精密に操作できます。iPad や iPhone では共有 →「ホーム画面に追加」からインストールすると、Safari の7日間データ削除ルールの対象外になります。
 
 くわしくは：[指とスタイラス](chapter:tablet-and-touch#fingers-and-a-stylus)
 
@@ -120,7 +126,7 @@ layerling はブラウザーからインストールできます。インスト�
 
 ### 3D マウスが反応しない、または反対向きに回ります。どうすればよいですか？
 
-Chrome または Edge で設定を開き、{{ui:workspace.controls}}の下にある{{ui:workspace.spaceMouseConnect}}をクリックして機器を選びます。この操作は 1 回だけですみます。ブラウザーが 3D マウスをゲームコントローラーとして見つけることもあり、その場合はクリックしなくても、キャップを動かした瞬間に layerling が使い始めます。動きが反対向きに感じるときは、ボタンの下にある向きにチェックを入れます。どちらのつなぎ方でも、チェックした向きは別々に覚えられます。マウスの追加ボタンは使われません。Firefox と Safari、または 3Dconnexion のドライバー 3DxWare を使うときは、代わりに{{ui:workspace.spaceMouse3dx}}にチェックを入れます。3DxWare がどのブラウザーでもビューを動かし、マウスのボタンで、3DxWare の設定で割り当てた layerling のコマンドを実行できます。
+Chrome または Edge で設定を開き、{{ui:workspace.controls}}の下にある{{ui:workspace.spaceMouseConnect}}をクリックして機器を選びます。この操作は 1 回だけですみます。ブラウザーが 3D マウスをゲームコントローラーとして見つけることもあり、その場合はクリックしなくても、キャップを動かした瞬間に layerling が使い始めます。動きが反対向きに感じるときは、ボタンの下にある向きにチェックを入れます。どちらのつなぎ方でも、チェックした向きは別々に覚えられます。マウスの追加ボタンは使われません。Firefox と Safari、または 3Dconnexion のドライバー 3DxWare を使うときは、代わりに{{ui:workspace.spaceMouse3dx}}にチェックを入れます。3DxWare がどのブラウザーでもビューを動かし、マウスのボタンで、3DxWare の設定で割り当てた layerling のコマンドを実行できます。ビューは常に水平に保たれるため、キャップを左右に傾けても動きません。
 
 くわしくは：[ビューを動かす](chapter:view-and-workplane#moving-around)
 
@@ -153,6 +159,12 @@ Chrome または Edge で設定を開き、{{ui:workspace.controls}}の下にあ
 [[Q]] で寸法、[[Shift+Q]] で選択のまわりのハンドルを非表示にできます。同じキーで元に戻ります。そのあいだも矢印キーやドラッグは使え、[[V]] を押しているあいだはすべて表示されます。グリッドやガイド線なども消したいときは、表示バーの {{ui:detail.title}} を使います。
 
 くわしくは：[表示の詳細レベル](chapter:view-and-workplane#detail-level)
+
+### 矢印キーでシェイプを真上や真下に動かすにはどうすればいいですか？
+
+シェイプを選んで [[Ctrl]]+[[↑]] または [[Ctrl]]+[[↓]]（Mac では [[Cmd]]）を押すと、カメラの向きに関係なく上げ下げできます。ベースプレート上では真上・真下に動き、自分で置いた作業平面の上ではその作業平面に対して垂直に動きます。[[Ctrl]] を押さない矢印キーは作業平面上で動かし、画面の見え方に従うため、[[↑]] は常に奥へ動きます。真上から見た状態（左上のビューキューブで「上」）にすると、画面の上下左右とぴったり一致します。
+
+くわしくは：[キーボードで動かす](chapter:shapes#moving-with-the-keyboard)
 
 ### ツールパネルやメニューを2台目のモニターに移動できますか？
 
@@ -212,6 +224,12 @@ STL は三角形が集まったメッシュなので、とても大きなもの�
 
 くわしくは：[大きなメッシュ](chapter:files-and-saving#large-meshes)
 
+### 表面テクスチャの処理が重い、または動作が遅くなるのはなぜ？
+
+{{ui:inspector.surfaceTexture}} は本体を細かい三角形メッシュ（最大 600,000 三角形）に分割し、やり直し履歴の各ステップがそのコピーをメモリに保持します。{{ui:inspector.surfaceFacesPick}} で見える面だけに適用し（他の面は三角形数が少ないまま）、{{ui:inspector.surfaceSpacing}} を広げるか {{ui:inspector.surfaceDetail}} を下げ、カットや丸めの後で最後に適用してください。3D 表示を軽く保つには設定で {{ui:workspace.fastMode}} をオンにします。
+
+くわしくは：[表面テクスチャ](chapter:shapes#a-surface-texture)
+
 ### 履歴からステップが抜けているのはなぜですか？
 
 履歴が短くなる理由は 2 つあります。1 つ目は設定の{{ui:workspace.savedHistory}}で、変えないかぎり 1 つのデザインにつき 100 ステップまで残り、それより古いものは消えます。2 つ目は、すべての履歴を付けると大きすぎて保存できないときで、layerling はステップ数を半分に、それでもだめならさらに半分に減らして保存し、そのことをお知らせします。デザインそのものはいつでもすべて保存されます。
@@ -226,7 +244,7 @@ STL は三角形が集まったメッシュなので、とても大きなもの�
 
 ### 空き容量がまだ十分あるのに、デザインが保存されません。どうすればよいですか？
 
-ブラウザーの中にある layerling.com 用の保存場所がこわれている可能性が高いです。空き容量があっても書きこみをすべてことわるようになり、デザインを消してもアップデートしてもなおりません。まずデザインを守りましょう。開いているものは .lyl としてエクスポートし、ほかのものはスタートページの{{ui:dashboard.backupAll}}で保存します。そのあとで、ブラウザーの設定から layerling.com のサイトデータを消します（Chrome では `chrome://settings/content/all` にあり、インストールしたアプリもここにふくまれます）。それから layerling を開き直し、{{ui:dashboard.restoreBackup}}ですべてもどしてください。もう一度同じメッセージが出るときは、ディスクにどれくらい空き容量が残っているかを確かめてください。 赤いメッセージは、右上の矢印で小さな帯にたたむことができ、タイトルバーをドラッグして動かせます。
+ブラウザーが閉じるときにサイトデータを削除する設定になっていることが多くあります。その場合、十分な空き容量があると表示されていても layerling.com に使えるのは約 300 MB までになり、いっぱいになると保存をことわるほか、すべてのウィンドウを閉じたときにデザインも消えるおそれがあります。まずデザインを守りましょう。開いているものは .lyl としてエクスポートし、ほかのものはスタートページの{{ui:dashboard.backupAll}}で保存します。次に、サイトがデバイスにデータを保存できるようにします（Chrome では `chrome://settings/content/siteData` にあり、インストールしたアプリもここにふくまれます）。原因がそれではなかったときだけ、ブラウザーの設定から layerling.com のサイトデータを消し（Chrome では `chrome://settings/content/all`）、layerling を開き直して{{ui:dashboard.restoreBackup}}ですべてもどしてください。もう一度同じメッセージが出るときは、ディスクにどれくらい空き容量が残っているかを確かめてください。 赤いメッセージは、右上の矢印で小さな帯にたたむことができ、タイトルバーをドラッグして動かせます。
 
 くわしくは：[自分のデザインは自分でバックアップ](chapter:files-and-saving#your-designs-your-backup)
 
@@ -279,6 +297,12 @@ STL は三角形が集まったメッシュなので、とても大きなもの�
 くわしくは：[layerling が重く感じるとき](chapter:view-and-workplane#when-layerling-feels-slow)
 
 ## インポートしたモデル
+
+### 他の CAD ソフトから移行する場合、どの形式を読み込めて何が引き継がれますか？
+
+出力できるなら STEP を使ってください。STEP は正確な CAD ジオメトリ（フィレット、面取り、曲面がそのまま機能）に加え、部品名・色・アセンブリの入れ子バンドルを保持します。STL・OBJ・3MF は三角形メッシュとして読み込まれます（3MF と `.mtl` または ZIP 付き OBJ は色を保持し、スライサーで塗った 3MF 面も維持されます）。技術部品のメッシュには {{ui:editor.tool.makeExact}} で正確な面を再構築できます。2D 輪郭は DXF が高さ 4 mm・穴別体・真の円弧で取り込まれ、SVG は編集可能な 4 mm スケッチ立体になり、PNG/JPG 画像はスケッチにトレースされます。
+
+くわしくは：[インポート](chapter:files-and-saving#importing)
 
 ### 「メッシュを簡略化」と「正確にする」：どちらを使えばよいですか？
 
@@ -366,11 +390,35 @@ STL、OBJ、3MF には三角形のデータしか入っておらず、エッジ�
 
 くわしくは：[グループのサイズを変える：穴と小さなパーツをそのまま保つ](chapter:solids-and-holes#resizing-a-group-keeping-holes-and-small-parts)
 
+### アリ溝を穴にすると大きくなるのはなぜですか？
+
+もう片方がすべり込めるようにするためです。{{ui:shape.dovetail}}を穴にすると、{{ui:prop.dovetailClearance}}の分だけ各辺が大きくなります（最初は 0.2 mm）。表示される幅と長さは、ソリッドのときのままです。{{ui:shape.profileBar}}も同じです。台形がほしいだけなら、{{ui:prop.dovetailClearance}}を 0 にすると、穴はソリッドとまったく同じ大きさになります。グループの中にあるときは、{{ui:group.edit}}で開いてからそのパーツを選んで変更します。
+
+くわしくは：[アリ溝](chapter:threads-and-mechanics#dovetail)
+
+### グループを大きくしてもねじのサイズが変わらないのはなぜですか？
+
+板の中にあるねじや、周りに丸い壁のないねじは、ボルトがそのまま合うよう元のサイズを保ちます。容器やふたのような丸い本体の壁にあるねじは、軸に直角な二方向を同じ割合で大きくすると、本体と一緒に直径が大きくなります。ピッチはそのまま変わりません。ふたつのパーツ（容器とふた）を同じようにサイズ変更すれば、引き続き噛み合います。直径を自分で決めたいときは、グループを開くかグループ解除してねじを選び、直径を入力してください。
+
+くわしくは：[グループのサイズを変える：穴と小さなパーツをそのまま保つ](chapter:solids-and-holes#resizing-a-group-keeping-holes-and-small-parts)
+
+### ねじ穴が入力したサイズより小さくなるのはなぜですか？
+
+ビューでねじ穴に表示される幅には、入口の面取りが含まれています。面取りはねじそのものより広がっています。そこに 97.5 mm と入力すると、ピッチ 2 mm のねじは約 95.3 mm になり、ピッチも少し変わります。代わりに、プロパティパネルの{{ui:prop.diameter}}に寸法を入力してください。穴と、それに合うボルトの両方に入力し、{{ui:prop.pitch}}も同じ値にします。すると{{ui:prop.clearance}}の値が穴に加わり、穴は広くなります。狭くなることはありません。ねじ山の先端どうしの間で測ると、どのねじ穴も直径より狭くなります。
+
+くわしくは：[3D プリント用のねじ](chapter:threads-and-mechanics#threads-for-3d-printing)
+
 ### 片側だけ引っ張っても円柱が丸いままなのはなぜですか？
 
 円柱は直径が 1 つだけなので、{{ui:inspector.keepProportions}}がオンでもオフでも、どのハンドルを動かしても両方の向きがいっしょに変わります。だ円にしたいときは、円柱を選んでプロパティの{{ui:inspector.makeEllipse}}をクリックします。すると同じ形のまま{{ui:shape.ellipse}}になり、長さと幅を別々に決められます。面取り、フィレット、壁が付いた円柱、巻き付けたもの・切り取ったもの・グループ化したもの、あるいはすでにメッシュになっている円柱はこの方法では変えられないため、そういうときは最初から{{ui:shape.ellipse}}を使ってください。
 
 くわしくは：[シェイプの設定](chapter:shapes#the-shape-s-settings)
+
+### マウスホイールを回すとパーツのサイズが変わります。どうすれば防げますか？
+
+数値欄をクリックしたあとは、ポインターがその欄の上にある間、マウスホイールで数値が変わります（[[Ctrl]] を押すと細かい刻みになります）。入力後に何もない場所をクリックすると、その欄は反応しなくなります。サイズをずっと保護するには、パーツを選択して設定の上部にある盾（{{ui:contextMenu.lockShape}}）をクリックするか、[[Ctrl]]+[[Shift]]+[[L]] を押します。移動・回転・グループ化は引き続きできますが、サイズは変わりません。もう一度同じ操作をすると解除されます。
+
+くわしくは：[選択する](chapter:select-and-arrange#selecting)
 
 ### グループ化が失敗したり、結果にすき間ができたりするのはなぜですか？
 
@@ -416,6 +464,12 @@ STL、OBJ、3MF には三角形のデータしか入っておらず、エッジ�
 
 くわしくは：[過去を振り返る：履歴表示](chapter:select-and-arrange#looking-back-the-history-view)
 
+### もう要らない穴を埋めるにはどうしますか？
+
+穴がまだグループの一部なら、{{ui:editor.tool.ungroup}}でグループを解き、穴を作っているボディを削除して、残りをもう一度グループ化します。ボディそのものに開いている穴なら、ボディを選んで{{ui:editor.tool.deleteFace}}をクリックし、[[Shift]] を押しながら穴の中をクリックして壁全体を選び、[[Delete]] を押します。まわりの面がすき間をふさぎます。角のある穴では壁を 1 つずつ、底のある穴では底もクリックします。インポートした STL、OBJ、3MF は先に{{ui:editor.tool.makeExact}}が必要です。すき間をふさげないと layerling が知らせたときは、別のソリッドを穴に入れて 2 つをグループ化します。
+
+くわしくは：[面を削除する](chapter:edges-and-hollowing#deleting-faces)
+
 ### 三角形のまん中に穴を開けるにはどうしますか？
 
 {{ui:editor.tool.align}}は辺が 3 つの{{ui:shape.polygon}}を、すでに自然な幾何学的中心（3 つの角から同じ距離にある、軸やねじがくる点）にそろえます。穴を{{ui:editor.tool.align}}で左右と前後のまん中にそろえるだけで、追加でずらさなくてもちょうど中心に収まります。{{ui:shape.polygon}}は{{ui:prop.length}}が{{ui:prop.width}}に 0.866 をかけた値になると 3 つの辺が同じ長さになります。幅が 30 mm のときは長さが 25.98 mm になります。
@@ -430,7 +484,7 @@ STL、OBJ、3MF には三角形のデータしか入っておらず、エッジ�
 
 ### スケッチから作ったボディの高さはいくつですか？また、どうやって変えますか？
 
-輪郭を上に引きのばす別のステップはありません。{{ui:sketch.extrude}}は輪郭から何を作るかを決めるだけで、{{ui:sketch.finishSketch}}を押すと高さ 10 mm のボディができます。そのボディを選び、ほかのシェイプと同じようにプロパティで{{ui:prop.height}}を変えてください。
+{{ui:sketch.finishSketch}}をクリックする前に、スケッチ上部のバーで直接{{ui:sketch.extrudeHeight}}を設定できます（既定は 10 mm）。作成後も、ほかのシェイプと同じようにボディを選んでプロパティの{{ui:prop.height}}を変更できます。
 
 くわしくは：[輪郭からボディを作る](chapter:sketches#making-a-body-from-it)
 
@@ -458,6 +512,22 @@ STL、OBJ、3MF には三角形のデータしか入っておらず、エッジ�
 
 詳しくは： [パターン：一列と円形](chapter:select-and-arrange#patterns-row-and-circle)
 
+### 部品を3つ以上のピースに分割するには？
+
+部品を選んで {{ui:split.title}} を開き、{{ui:split.modeSplit}} のまま {{ui:split.pieces}} を 2 から 10 の数に設定してください。すべての切断が均等な間隔で一度に行われ、それぞれに設定したジョイントが付きます。部品がプリンターに対して大きすぎる場合は、代わりに {{ui:split.modeFit}} を選びます。X・Y・Z をまとめて切断し、プレートに収まる最小限のピース数に分けます。
+
+3つ以上のピースに分けるときは、切断位置を1か所ずつ手動で決めることはできません。好きな位置で切りたい場合は、{{ui:split.pieces}} を 2 のまま分割し、さらに切りたいピースを選んで次の位置で分割してください。
+
+くわしくは：[分割](chapter:solids-and-holes#splitting)
+
+### モデルの一部だけ、たとえば屋根を残して家の壁だけを分割するには？
+
+{{ui:split.title}} で切れるのは選択しているものだけで、平面は常に選択全体を通り抜けます。屋根が別のオブジェクトなら、壁だけを選んで分割してください。屋根はそのまま残ります。両方がグループに入っている場合は、先に {{ui:editor.tool.ungroup}} をクリックします。
+
+家が1つのボディなら、先に屋根を切り離します。{{ui:split.orientation}} を **Z** にし、平面を屋根のすぐ下へ動かして分割してください。次に下の部分だけを選び、好きな位置で分割します。最初の切断と交差する2回目の切断では、両方の半分を選択してください。
+
+くわしくは：[分割](chapter:solids-and-holes#splitting)
+
 ### 分割したどちらの半分にピンを付けるか選ぶには？
 
 {{ui:split.connectors.plugs}}、{{ui:split.connectors.lip}}、{{ui:split.connectors.dovetail}}、{{ui:split.connectors.snaps}} では、ピン・リップ・ほぞ・フィンは常に切断面の矢印の後ろ側（マイナス側）に立ち、穴・段差・溝・スリットは矢印が指す側（プラス側）に彫られます。{{ui:split.title}} ウィンドウで {{ui:split.swapSides}} をクリックすると平面がその場で 180° 反転し、切断位置を動かさずに両半分の役割を入れ替えられます。アリ継ぎは、マイナス側の半分のほうがプラス側より多くの溝を入れられる切断では、自動で役割を入れ替えます。切断の片側だけを厚くした部品などがそうで、これでどの切断もほぞを失いません。
@@ -469,6 +539,12 @@ STL、OBJ、3MF には三角形のデータしか入っておらず、エッジ�
 シェイプライブラリ（{{ui:library.section.vessels}}）から{{ui:shape.loft}}を選びます。両方の輪郭を{{ui:loft.round}}にし、下と上にそれぞれ幅と長さ（2つの直径）を設定し、高さと{{ui:prop.loftWall}}（たとえば3 mm）を設定すると、両端が開いた筒になります。{{ui:prop.loftTopWall}}で上側に別の壁厚を付けられ、上側のずらしと傾きで注ぎ口のように横へ傾けられ、{{ui:prop.loftSegments}}で丸さが決まります。
 
 くわしくは：[ロフト](chapter:threads-and-mechanics#loft)
+
+### 開閉できる卵にボロノイ模様を入れるにはどうすればいいですか？
+
+{{ui:shape.egg}} を配置し、{{ui:prop.eggParts}} でヒンジ・ねじ・差し込み・はめ込み・割れた殻のいずれかを選んでから、卵の設定でそのまま {{ui:shell.openWall}} をオンにしてください。半分はすでに中空なので {{ui:editor.tool.hollow}} は不要です。合わせ目のリングや接合部、ヒンジ、つまみ、平らな底、ひも穴は閉じたまま残り、{{ui:shell.openWallSupportFree}} によりサポートなしで印刷できます。
+
+くわしくは：[卵](chapter:shapes#egg)
 
 ### 円柱に巻き付けたあと、テキストを変更するには？
 
@@ -500,6 +576,30 @@ STL、OBJ、3MF には三角形のデータしか入っておらず、エッジ�
 
 くわしくは：[ボディでほかのボディを型抜きする](chapter:solids-and-holes#cutting-one-body-out-of-another)
 
+### すべての図形とその設定の一覧はありますか？
+
+はい。[図形カタログ（PDF、英語）](https://layerling.com/downloads/layerling-shapes.pdf)には、ライブラリのすべての図形について、各設定の初期値、範囲、働きが載っています。リリースのたびに作り直されます。
+
+くわしくは：[すべてのシェイプ一覧](chapter:shapes#all-shapes-at-a-glance)
+
+### パーツにロゴを指定した深さまで埋め込むにはどうすればいいですか？
+
+スケッチや読みこんだ SVG などのロゴを、掘り下げたい面の前（たとえばふたの上）に置きます。2 つがふれている必要はありません。先にロゴ、次にパーツの順に選び、{{ui:editor.tool.punch}}をクリックします。{{ui:punch.depthLimit}}を選び、{{ui:punch.depth}}をたとえば 1 mm に設定して{{ui:punch.apply}}をクリックすると、パーツにロゴの形の平らな底のポケットができます。ロゴはそのまま残るので、もう不要なら削除するか非表示にしてください。2 色目のパーツをポケットに収める場合は、はまるように{{ui:punch.clearance}}を設定します。
+
+くわしくは：[輪郭をボディに打ち抜く](chapter:solids-and-holes#punching-an-outline-through-a-body)
+
+### 断面から船体や航空機の胴体を作るにはどうすればいいですか？
+
+それぞれの断面（肋骨）を個別のスケッチとして描くか、1 つずつ輪郭を持つ SVG として読みこみます。船体に沿ったそれぞれの高さに平らに積み重ね、最大 12 個まですべて選んで{{ui:editor.tool.loftSketches}}をクリックします。設定の{{ui:inspector.loftSmooth}}を使うと、壁がすべての断面を 1 本の曲線でなめらかに通ります。できあがったボディを回転させて船体を横に寝かせます。あとから断面を変更したいときは、{{ui:group.edit}}でボディを開きます。
+
+くわしくは：[{{ui:editor.tool.loftSketches}}](chapter:solids-and-holes#intersection)
+
+### 形状ライブラリを印刷できますか？
+
+はい。[すべてのシェイプ一覧](chapter:shapes#all-shapes-at-a-glance) に、ライブラリのすべてのシェイプがセクションごとに画像と名前つきで並んでいます。上にあるボタンから一覧だけを印刷したり PDF として保存したりでき、各シェイプの下にはメモを書き込める線が入ります。
+
+くわしくは：[すべてのシェイプ一覧](chapter:shapes#all-shapes-at-a-glance)
+
 ## プリントとエクスポート
 
 ### STL、3MF、OBJ、STEP：どれを選べばよいですか？
@@ -526,7 +626,7 @@ layerlingの3MFには専用のプレートは入っていません。Bambu Studi
 それ以外の 2 つの色も{{ui:export.colors.combine}}でまとめられます。なくしたい色と、そのかわりにする色を選んでください。ほとんど全部を上塗りしたあとに少しだけ点々と残って、それだけで 1 つのフィラメントになってしまった色も、これで消せます。
 すでに開いている Bambu Studio のプロジェクトに 3MF をインポートしますか？その場合、Bambu Studio はプロジェクトのフィラメントをそのまま使い、塗られた面をファイルの番号で塗ります。ファイルでフィラメント 2 のピンクは、プロジェクトのフィラメント 2 になります。そこでエクスポート画面で、各色にプリンターでその色が入っているフィラメントの番号を選びます。番号はデザインに保存されます。どの色も使わない番号はファイル内で未使用のフィラメントになり、{{ui:export.colors.renumber}} で色を元の順番に戻せます。
 
-もしお使いのスライサー（Creality Print など）が別々のボディの色を読みこまないときは、すべてのパーツを選んで{{ui:editor.tool.group}}をクリックし、{{ui:inspector.multicolor}}をオン（[[Shift+M]]）にしてから、もう一度 3MF でエクスポートしてください。平らな色の層を重ねる場合は、別々のボディかバンドルのままにするのがおすすめです。グループにすると、スライサーで色が下の層ににじむことがあります。
+もしお使いのスライサー（Creality Print など）が別々のボディの色を読みこまないときは、すべてのパーツを選んで{{ui:editor.tool.group}}をクリックし、{{ui:inspector.multicolor}}をオン（[[Shift+M]]）にしてから、もう一度 3MF でエクスポートしてください。平らな色の層を重ねる場合は、別々のボディかバンドルのままにするのがおすすめです。グループにすると、スライサーで色が下の層ににじむことがあります。STL には色情報が含まれません。PrusaSlicer 2.9 は 3MF のペイント色（最大 15 色）を読み込みますが、Cura は 3MF の色を無視するため、レイヤー高さでの色替えか色ごとの別ファイルが必要です。
 
 くわしくは：[いろいろな色でペイントする](chapter:shapes#painting-in-several-colours)
 
@@ -544,7 +644,7 @@ layerlingの3MFには専用のプレートは入っていません。Bambu Studi
 
 ### ブロックがきつすぎる、またはゆるすぎます。合うはめ合いはどうやって見つけますか？
 
-ブロックを選び、設定にある {{ui:workspace.fitTestMake}} をクリックします。はめ合いの異なる小さなブロックが 12 個、プレートに置かれます。それぞれの前面に数値が付いています。印刷して、お持ちのブロックに試してください。いちばんよく保持したブロックの数値を、どれかのブロックの {{ui:brick.play}} に入力し、{{ui:brick.playForAll}} をクリックします。デザインのすべてのブロックがこのはめ合いになり、新しいブロックもこの値で始まります。ロックされたブロックとグループ内のブロックは元の値のままです。下側では別の数値のほうがしっかりはまる場合は、{{ui:brick.playUnderOwn}} をオンにして、その数値を {{ui:brick.playTubes}} / {{ui:brick.playPins}} に入力します。
+ブロックを選び、設定にある {{ui:workspace.fitTestMake}} をクリックします。はめ合いの異なる小さなブロックが 12 個、プレートに置かれます。それぞれの前面に数値が付いています。印刷して、お持ちのブロックに試してください。いちばんよく保持したブロックの数値を、どれかのブロックの {{ui:brick.play}} に入力し、{{ui:brick.playForAll}} をクリックします。デザインのすべてのブロックがこのはめ合いになり、新しいブロックもこの値で始まります。ロックされたブロックとグループ内のブロックは元の値のままです。下側では別の数値のほうがしっかりはまる場合は、{{ui:brick.playUnderOwn}} をオンにして、その数値を {{ui:brick.playTubes}} / {{ui:brick.playPins}} に入力します。縁だけがポッチに乗っている箇所でブロックが外れる場合は、{{ui:brick.wall}} を大きくします。
 
 くわしくは：[ブロック](chapter:shapes#building-bricks)
 
@@ -560,17 +660,48 @@ layerling には動きや関節、流れのシミュレーションはありま�
 
 くわしくは：[すき間をチェックする](chapter:measuring-and-notes#checking-clearance), [回転と回転の中心の設定](chapter:select-and-arrange#rotating-and-setting-the-pivot)
 
+### プリントする前に、ふたが箱に合うかどうか確認するにはどうすればいいですか？
+
+ふた、または箱を選んで{{ui:editor.tool.clearance}}をクリックします。{{ui:editor.tool.lid}}で作ったふたは、箱の横に置いてあっても専用の行に表示されます。チェックでは、ふたを箱に閉じた状態に置いたものとして、横のいちばん狭いすき間を示します。ふたがはまらないときは、じゃまになっている部分が赤く表示されます。すき間が狭すぎるときは、{{ui:lid.gap}}の値を大きくしてふたを作り直してください。ねじ、バヨネット、スライド式、ヒンジ付き、留め具付き、ひも付き、分割したふたはリストに{{ui:clearance.kind.unchecked}}と表示されます。これらは小さなテスト用の組をプリントして確かめてください。
+
+くわしくは：[すき間をチェックする](chapter:measuring-and-notes#checking-clearance)
+
+
+### 箱を変更したあとでふたを変えるにはどうすればいいですか？
+
+箱または箱が入ったグループを選び、もう一度 {{ui:editor.tool.lid}} を開くと、いまのふたの設定から始まります。{{ui:lid.slideSide}} など変えたい項目を調整して {{ui:lid.apply}} を押すと、ふたがその場で更新され、穴や他のパーツもそのまま残り、2 つ目のふたは作られません。箱自身のグループまで解除した場合だけは、新しいふたとして作られます。
+
+くわしくは：[上が開いたボディのふた](chapter:edges-and-hollowing#a-lid-for-an-open-body)
+
+### ふたのヒンジとラッチはどれを選べばよいですか？
+
+{{ui:lid.hingeStyle}} のヒンジでは、{{ui:lid.hingeStyle.outside}} が最も広く開きピン不要の {{ui:lid.hingeSnap}} や分割ふたにも対応、{{ui:lid.hingeStyle.flush}} は壁内に収まり（約 140° 開く）、{{ui:lid.hingeStyle.pivot}} は埋め込みふたを側面ピンで回します（約 95°）。小さな箱なら、{{ui:lid.hingeDots}}で折れやすいピンをなくせます。2つの突起がふたにカチッとはまります。{{ui:lid.latchStyle}} のラッチでは、{{ui:lid.latchStyle.draw}} が最も強く締まり（{{ui:lid.gasket}} と好相性）、{{ui:lid.latchStyle.snap}} は別パーツなしでふたに直接印刷でき、クリップも {{ui:lid.latchInPlace}} で一体印刷できます。PLA で頻繁に開閉する場合は、樹脂が曲がらない {{ui:lid.latchStyle.turn}}・{{ui:lid.latchStyle.bolt}}・{{ui:lid.latchStyle.slider}}・{{ui:lid.latchStyle.hook}} を選んでください。
+
+くわしくは：[上が開いたボディのふた](chapter:edges-and-hollowing#a-lid-for-an-open-body)
+
 ### パーツがプリンターにおさまらないと layerling が知らせるのはなぜですか？
 
 パーツがプレートのはしからはみ出しているか、選んだプリンターでプリントできる高さより高くなっています。これはただのヒントなので閉じられます。設定で使っているプリンターを選ぶか、大きすぎるパーツを{{ui:editor.tool.split}}で切り分けてください。
 
 くわしくは：[パーツがおさまらないとき](chapter:printing#when-something-does-not-fit)
 
+### 引き出しとプリンターに合わせて Gridfinity ベースプレートを調整・分割するには？
+
+{{ui:workspace.title}} でプリンターを選び、{{ui:prop.gridfinityLargePlate}} をオンにして（最大 16 × 16 単位）、{{ui:prop.gridfinityDrawerWidth}} と {{ui:prop.gridfinityDrawerDepth}} に引き出し内寸を入力すると、42 mm 単位と余白枠（0.5 mm のクリアランス込み）で敷き詰めます。次に {{ui:inspector.gridfinitySplit}} を押すと、ベッドに収まる最少ピース数へセル線で分割し、{{ui:prop.gridfinitySwallowtail}} キー、{{ui:prop.gridfinityClipNotches}} クリップ、または別パーツ不要の {{ui:prop.gridfinityPuzzle}} タブでつなぎます。{{ui:inspector.gridfinitySplitOwnPlates}} で各ピースを専用プレートに配置でき、対応する場合は {{ui:inspector.gridfinitySplitStaggered}} や {{ui:inspector.gridfinitySplitStrips}} も選べます。
+
+くわしくは：[Gridfinity](chapter:threads-and-mechanics#gridfinity)
+
 ### プリントしたパーツの横面にある穴の上がたれてくるのはなぜですか？
 
 横向きに開いた穴は、いちばん上の部分をブリッジでわたす必要があり、そこでフィラメントが下にたれてきます。上がとがった穴にすると、どの層も下の層の上に乗るため、それを防げます。1 つだけの穴なら{{ui:shape.teardrop}}のシェイプを追加して穴にし、パーツとグループ化します。いくつもの穴を開けるときは{{ui:holePattern.title}}を開き、{{ui:holePattern.form}}として{{ui:holePattern.form.teardrop}}を選びます。
 
 くわしくは：[しずく型の穴](chapter:threads-and-mechanics#teardrop-hole)
+
+### 型ツールでアンダーカットの警告が出るのはなぜ？どう対処しますか？
+
+アンダーカットとは分割線より上側が下側より広くなっている箇所で、硬い成形品が硬い型から抜けなくなります。{{ui:editor.tool.mold}} はアンダーカットを赤く表示し、{{ui:mold.direction.auto}} が最も少ない開き方向を選びます（{{ui:mold.direction.free}} で自由に傾けることも可能）。{{ui:mold.kind.twoPart}} でも引っかかる場合は、{{ui:mold.parting}} を最も広い位置へ移すかモデルを回転し、全周に凹みがある場合は {{ui:mold.pieces.four}} に切り替えるか、柔らかいシリコン型（{{ui:mold.kind.box}} または {{ui:mold.kind.skin}}）を選んでください。
+
+くわしくは：[型とプレス型](chapter:edges-and-hollowing#molds-and-dies)
 
 ## layerling について
 
@@ -605,6 +736,6 @@ layerling は AGPL-3.0 ライセンスの自由なソフトで、無料でアカ
 
 ### layerlingのロゴはどこでダウンロードできますか？
 
-シンボルマーク、明るい背景用と暗い背景用のロゴタイプ、アプリアイコンは、[ロゴのページ](/logos.html?lang=ja)からSVG、背景が透明なPNG、まとめたZIPファイルとして入手できます。layerlingを紹介する動画、チュートリアル、記事、フォーラムの投稿で自由にお使いください。
+シンボルマーク、明るい背景用と暗い背景用のロゴタイプ、アプリアイコンは、[ロゴのページ](/logos.html?lang=ja)からSVG、背景が透明なPNG、まとめたZIPファイルとして入手できます。layerlingを紹介する動画、チュートリアル、記事、フォーラムの投稿で自由にお使いください。同じページには、MakerWorldなどで使えるプロフィール用バナーと、モデル写真の隅に入れる「Made in layerling.com」バッジもあります。
 
 くわしくは：[ヘルプとフィードバック](chapter:offline-and-install#help-and-feedback)

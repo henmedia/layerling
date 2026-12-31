@@ -96,7 +96,16 @@ export function unevenFilletSolid(
     const factor = amount / sideAmount;
     const origin = picked[0].middle;
     const back = stretchAlong(axis, origin, 1 / factor);
-    const stretched = own(cad.generalTransform(solid, stretchAlong(axis, origin, factor)));
+    // The kernel cannot stretch every body, one of a mesh's facets for example: refused like a size that does not fit.
+    const stretch = (shape: ShapeHandle, matrix: number[]) => {
+      try {
+        return own(cad.generalTransform(shape, matrix));
+      } catch (error) {
+        if (isKernelMemoryFault(error)) throw error;
+        throw new Error(UNEVEN_FILLET_FAILED_MESSAGE);
+      }
+    };
+    const stretched = stretch(solid, stretchAlong(axis, origin, factor));
     const stretchedEdges = cad.getSubShapes(stretched, "edge").map(own);
     // The stretch keeps the order of the edges.
     if (stretchedEdges.length !== cad.subShapeCount(solid, "edge")) throw new Error(UNEVEN_FILLET_FAILED_MESSAGE);
@@ -132,7 +141,7 @@ export function unevenFilletSolid(
     } catch (error) {
       if (isKernelMemoryFault(error)) throw error;
     }
-    const whole = single(own(cad.generalTransform(filleted, back)));
+    const whole = single(stretch(filleted, back));
     if (!sound(whole)) throw new Error(UNEVEN_FILLET_FAILED_MESSAGE);
     return whole;
   });

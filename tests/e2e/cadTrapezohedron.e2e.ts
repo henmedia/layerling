@@ -139,4 +139,38 @@ describe("trapezohedron as an exact CAD body", () => {
     expect(cad.getVolume(pieces[0])).toBeLessThan(originalVolume);
     expect(cad.getVolume(pieces[0])).toBeGreaterThan(originalVolume * 0.5);
   });
+
+  it("builds exact planar CAD solids for flattened top, bottom, both ends, antiprism, 3/24 sides, and extreme heights", () => {
+    const cases: Array<Partial<WorkplaneShape> & { expectedFaces: number; label: string }> = [
+      { sides: 5, trapezohedronTopFlat: 50, expectedFaces: 11, label: "5-sided diamond" },
+      { sides: 5, trapezohedronBottomFlat: 40, expectedFaces: 11, label: "5-sided flat bottom" },
+      { sides: 5, trapezohedronTopFlat: 55, trapezohedronBottomFlat: 35, expectedFaces: 12, label: "5-sided gem" },
+      { sides: 3, trapezohedronTopFlat: 50, trapezohedronBottomFlat: 50, expectedFaces: 8, label: "3-sided gem" },
+      { sides: 3, trapezohedronTopFlat: 100, trapezohedronBottomFlat: 100, expectedFaces: 8, label: "3-sided antiprism" },
+      { sides: 24, trapezohedronTopFlat: 60, trapezohedronBottomFlat: 40, expectedFaces: 50, label: "24-sided gem" },
+      { sides: 24, trapezohedronTopFlat: 100, trapezohedronBottomFlat: 100, expectedFaces: 50, label: "24-sided antiprism" },
+      { sides: 5, width: 30, depth: 24, height: 1.5, trapezohedronTopFlat: 50, trapezohedronBottomFlat: 50, expectedFaces: 12, label: "very flat" },
+      { sides: 5, width: 12, depth: 12, height: 100, trapezohedronTopFlat: 50, trapezohedronBottomFlat: 50, expectedFaces: 12, label: "very tall" },
+    ];
+    for (const c of cases) {
+      const { expectedFaces, label, ...extra } = c;
+      const { solid, expected } = body(trapezohedron(extra));
+      const faces = cad.getSubShapes(solid, "face");
+      expect(faces, label).toHaveLength(expectedFaces);
+      for (const face of faces) {
+        expect(cad.surfaceType(face), label).toBe("plane");
+      }
+      expect(cadProfileSolidMismatch(cad, solid, expected), label).toBeNull();
+      expect(cad.getVolume(solid) / expected.volume, label).toBeCloseTo(1, 4);
+    }
+
+    // Hollow and boolean cut on a flattened gem body.
+    const { solid: gem } = body(trapezohedron({ sides: 6, trapezohedronTopFlat: 50, trapezohedronBottomFlat: 30 }));
+    const gemVol = cad.getVolume(gem);
+    const shelled = shellSolid(cad, gem, 1.2, "none") as ShapeHandle;
+    expect(shelled).not.toBeNull();
+    expect(cad.isValid(shelled)).toBe(true);
+    expect(cad.getVolume(shelled)).toBeGreaterThan(0);
+    expect(cad.getVolume(shelled)).toBeLessThan(gemVol * 0.8);
+  });
 });

@@ -124,15 +124,78 @@ export function dragButtonReleased(
   return ((event.buttons ?? 0) & expectedBit) === 0;
 }
 
+type OrbitPointerInternals = {
+  _pointers?: number[];
+  _pointerPositions?: Record<number, THREE.Vector2>;
+  _onPointerDown?: (event: PointerEvent) => void;
+  _onPointerUp?: (event: PointerEvent) => void;
+  _onPointerMove?: (event: PointerEvent) => void;
+  state?: number;
+  dispatchEvent?: (event: { type: "end" }) => void;
+};
+
 /**
  * Ends stuck OrbitControls drags when a pointerup never arrives (button released outside the window,
- * window blur, pagehide, or lostpointercapture with the button no longer held).
+ * window blur, pagehide, or lostpointercapture with the button no longer held), and keeps touch and
+ * mouse/pen pointers from mixing inside OrbitControls._pointers (which otherwise crashes in
+ * OrbitControls.onPointerUp when a remaining mouse/pen pointer has no _pointerPositions entry).
  */
 export function guardOrbitCameraDrags(
   controls: Pick<OrbitControls, "mouseButtons">,
   domElement: HTMLElement,
   options?: { onReset?: (event?: PointerEvent) => void },
 ) {
+  const orbit = controls as unknown as OrbitPointerInternals;
+  /** Lets go of fingers whose end never came. By hand: the control's own way asks for the capture of a pointer that is gone, and throws. */
+  const dropTouches = () => {
+    const pointers = orbit._pointers;
+    const positions = orbit._pointerPositions;
+    if (!Array.isArray(pointers) || !positions) return;
+    const touches = pointers.filter((id) => positions[id] !== undefined);
+    if (!touches.length) return;
+    touches.forEach((id) => {
+      pointers.splice(pointers.indexOf(id), 1);
+      delete positions[id];
+    });
+    if (pointers.length) return;
+    if (orbit._onPointerMove) domElement.ownerDocument.removeEventListener("pointermove", orbit._onPointerMove);
+    if (orbit._onPointerUp) domElement.ownerDocument.removeEventListener("pointerup", orbit._onPointerUp);
+    orbit.state = -1;
+    orbit.dispatchEvent?.({ type: "end" });
+  };
+  const rawPointerDown = typeof orbit._onPointerDown === "function" ? orbit._onPointerDown : null;
+  const rawPointerUp = typeof orbit._onPointerUp === "function" ? orbit._onPointerUp : null;
+  if (rawPointerDown && rawPointerUp && Array.isArray(orbit._pointers) && orbit._pointerPositions) {
+    domElement.removeEventListener("pointerdown", rawPointerDown);
+    domElement.removeEventListener("pointercancel", rawPointerUp);
+    const guardedDown = (event: PointerEvent) => {
+      const pointers = orbit._pointers!;
+      const positions = orbit._pointerPositions!;
+      // The first finger of a touch: any other still noted has gone without a word.
+      if (event.pointerType === "touch" && event.isPrimary) dropTouches();
+      if (pointers.length > 0) {
+        const activeIsTouch = positions[pointers[0]] !== undefined;
+        if (activeIsTouch !== (event.pointerType === "touch")) return;
+      }
+      rawPointerDown(event);
+    };
+    const guardedUp = (event: PointerEvent) => {
+      const pointers = orbit._pointers!;
+      const positions = orbit._pointerPositions!;
+      if (!pointers.includes(event.pointerId)) return;
+      if (pointers.length === 2) {
+        const remaining = pointers.find((id) => id !== event.pointerId);
+        if (remaining !== undefined && !positions[remaining]) {
+          pointers.splice(pointers.indexOf(remaining), 1);
+        }
+      }
+      rawPointerUp(event);
+    };
+    orbit._onPointerDown = guardedDown;
+    orbit._onPointerUp = guardedUp;
+    domElement.addEventListener("pointerdown", guardedDown);
+    domElement.addEventListener("pointercancel", guardedUp);
+  }
   const cameraPointers = new Map<number, PointerEvent>();
   const endCameraDrag = (pointerId: number) => {
     const started = cameraPointers.get(pointerId);
@@ -169,6 +232,7 @@ export function guardOrbitCameraDrags(
   };
   const releaseAll = () => {
     [...cameraPointers.keys()].forEach(endCameraDrag);
+    dropTouches();
   };
   const ownWindow = domElement.ownerDocument.defaultView;
   domElement.addEventListener("pointerdown", onPointerDown);
@@ -182,6 +246,15 @@ export function guardOrbitCameraDrags(
     track,
     dispose() {
       cameraPointers.clear();
+      if (rawPointerDown && rawPointerUp && orbit._onPointerDown && orbit._onPointerUp) {
+        domElement.removeEventListener("pointerdown", orbit._onPointerDown);
+        domElement.removeEventListener("pointercancel", orbit._onPointerUp);
+        domElement.ownerDocument.removeEventListener("pointerup", orbit._onPointerUp);
+        orbit._onPointerDown = rawPointerDown;
+        orbit._onPointerUp = rawPointerUp;
+        domElement.addEventListener("pointerdown", rawPointerDown);
+        domElement.addEventListener("pointercancel", rawPointerUp);
+      }
       domElement.removeEventListener("pointerdown", onPointerDown);
       domElement.removeEventListener("pointerup", onPointerEnd);
       domElement.removeEventListener("pointercancel", onPointerEnd);

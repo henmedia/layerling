@@ -44,7 +44,8 @@ describe("an uneven fillet in the edge panel", () => {
     });
     return container;
   };
-  const checks = (root: HTMLElement) => [...root.querySelectorAll<HTMLLabelElement>("label.edge-modifier-check")].map((label) => label.textContent);
+  const shapeRadios = (root: HTMLElement) => [...root.querySelectorAll<HTMLButtonElement>('[role="radiogroup"][aria-label="Shape"] [role="radio"]')];
+  const checkedShape = (root: HTMLElement) => shapeRadios(root).filter((button) => button.getAttribute("aria-checked") === "true").map((button) => button.textContent);
   const names = (root: HTMLElement) => [...root.querySelectorAll(".range-property-name")].map((name) => name.textContent);
 
   it("offers a second size with its own name, and swaps the two", () => {
@@ -55,18 +56,22 @@ describe("an uneven fillet in the edge panel", () => {
     expect(fields.slice(0, 2)).toEqual(["2.00", "6.00"]);
     act(() => [...root.querySelectorAll("button")].find((button) => button.textContent === "Swap sizes")!.click());
     expect(onSwapSizes).toHaveBeenCalledOnce();
-    // It has no scoop, foot or changing radius beside it.
-    expect(checks(root)).not.toContain("Variable radius");
-    expect(checks(root)).not.toContain("Outward (negative size)");
+    // Only Uneven is active in the shape radio group.
+    expect(checkedShape(root)).toEqual(["Uneven"]);
   });
 
-  it("is switched on by its box, and not offered where the fillet is another kind", () => {
+  it("is chosen from the shape radio group, and not offered for chamfer", () => {
     const onSideAmountChange = vi.fn();
     const root = mount({ onSideAmountChange });
     expect(names(root)).toContain("Radius");
-    act(() => [...root.querySelectorAll<HTMLLabelElement>("label.edge-modifier-check")].find((label) => label.textContent === "Uneven (two sizes)")!.querySelector("input")!.click());
+    act(() => shapeRadios(root).find((button) => button.textContent === "Uneven")!.click());
     expect(onSideAmountChange).toHaveBeenLastCalledWith(Number.NaN);
-    for (const extra of [{ concave: true }, { outward: true }, { endAmount: 4 }, { kind: "chamfer" }]) expect(checks(mount(extra))).not.toContain("Uneven (two sizes)");
+    // In other fillet shapes, Uneven stays visible as an unchecked choice; Chamfer has no shape radio group.
+    for (const extra of [{ concave: true }, { outward: true }, { endAmount: 4 }]) {
+      const other = mount(extra);
+      expect(shapeRadios(other).find((button) => button.textContent === "Uneven")?.getAttribute("aria-checked")).toBe("false");
+    }
+    expect(shapeRadios(mount({ kind: "chamfer" }))).toEqual([]);
   });
 });
 

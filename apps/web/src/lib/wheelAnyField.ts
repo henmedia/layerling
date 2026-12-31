@@ -73,14 +73,17 @@ function listenForNumberFields(win: Window): () => void {
     if (!input || turn === 0) return;
     const step = anyFieldWheelStep(input.dataset.wheelStep, input.step || undefined, currentWheelSettings().millimetersPerUnit);
     if (step === null) return;
+    // A text field names its limits in data-wheel-min and data-wheel-max, a number field has its own.
     const numeric = input.type === "number";
+    const lowest = numeric ? input.min : input.dataset.wheelMin ?? "";
+    const highest = numeric ? input.max : input.dataset.wheelMax ?? "";
     const next = steppedFieldText(
       input.value,
       turn < 0 ? 1 : -1,
       step,
       { shift: event.shiftKey, ctrl: event.ctrlKey || event.metaKey, alt: event.altKey },
-      numeric && input.min !== "" ? Number(input.min) : undefined,
-      numeric && input.max !== "" ? Number(input.max) : undefined,
+      lowest !== "" ? Number(lowest) : undefined,
+      highest !== "" ? Number(highest) : undefined,
     );
     if (next === null) return;
     event.preventDefault();

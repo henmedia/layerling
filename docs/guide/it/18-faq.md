@@ -64,7 +64,7 @@ Per saperne di più: [La finestra delle impostazioni](chapter:view-and-workplane
 
 ### Come riuso dei pezzi in altri progetti?
 
-Un pezzo da inserire in molti progetti va tra le {{ui:myShapes.title}}: selezionalo, apri la libreria delle forme e fai clic su {{ui:myShapes.saveSelection}}. Poi lo inserisci in qualsiasi progetto con un clic o trascinandolo. Se invece i pezzi selezionati devono diventare un progetto a sé, da cui partire per qualcosa di nuovo, usa {{ui:newFromSelection.command}}; il progetto aperto resta com'è.
+Un pezzo da inserire in molti progetti va tra le {{ui:myShapes.title}}: selezionalo, apri la libreria delle forme e fai clic su {{ui:myShapes.saveSelection}}. Poi lo inserisci in qualsiasi progetto con un clic o trascinandolo. Se invece i pezzi selezionati devono diventare un progetto a sé, da cui partire per qualcosa di nuovo, usa {{ui:newFromSelection.command}} (o [[Maiusc]]/[[Ctrl]]+clic sul pulsante più); puoi lasciare invariato il progetto aperto, rimuovere i pezzi copiati da esso o aprire subito il nuovo progetto.
 
 Per saperne di più: [Forme personalizzate](chapter:shapes#forme-personalizzate), [Nuovo progetto dalla selezione](chapter:shapes#nuovo-progetto-dalla-selezione)
 
@@ -96,7 +96,7 @@ Per saperne di più: [Installare come app](chapter:offline-and-install#installar
 
 ### layerling funziona senza internet?
 
-Sì, dopo la prima visita si avvia senza rete, meglio se installato come app: una volta salvata in background la copia offline, anche il kernel CAD resta sul tuo computer. Solo i set di caratteri giapponesi e cinesi e le immagini della guida vengono scaricati su richiesta.
+Sì, dopo la prima visita si avvia senza rete, meglio se installato come app: una volta salvata in background la copia offline, anche il kernel CAD resta sul tuo computer. Solo i set di caratteri giapponesi e cinesi e le immagini della guida vengono scaricati su richiesta. Tra le lingue dell'interfaccia, la copia offline contiene l'inglese e quelle che usi qui; scegline un'altra una volta mentre sei connesso e funzionerà anche offline.
 
 Per saperne di più: [Installare come app](chapter:offline-and-install#installare-come-app)
 
@@ -106,9 +106,15 @@ Arriva da solo. Una pagina aperta si accorge di una nuova versione e mostra una 
 
 Per saperne di più: [Aggiornamenti](chapter:offline-and-install#aggiornamenti)
 
+### Come eseguo layerling sul mio computer o server?
+
+Sono disponibili un avvio rapido in una sola riga per Windows e Mac, un'immagine Docker pronta (`henmedia/layerling` su Docker Hub e `ghcr.io/henmedia/layerling` per amd64 e arm64) e un'esportazione statica per qualsiasi server web. L'esportazione statica va servita alla radice di un indirizzo (non in una sottocartella né aperta direttamente dal disco); con una cartella `store` scrivibile e PHP offre anche l'archiviazione condivisa dei progetti. Con Docker o Node, `LAYERLING_SHARED_PROJECTS_DIR` abilita la cartella condivisa sul server, e una copia locale include anche il ponte MCP per gli strumenti IA.
+
+Per saperne di più: [Usare layerling sul proprio computer o server](chapter:offline-and-install#usare-layerling-sul-proprio-computer-o-server)
+
 ### Quali browser e tablet funzionano?
 
-Chrome, Edge, Firefox e Safari, su computer, tablet o telefono; la vista 3D richiede WebGL. Alcune cose le sanno fare solo Chrome ed Edge: scrivere nei tuoi file e nelle tue cartelle, usare la cartella di backup e aprire i file .lyl con un doppio clic. Su un tablet un dito fa quello che fa il tasto sinistro del mouse. Anche Brave può scrivere nei tuoi file e nella cartella dei backup se apri `brave://flags`, imposti **File System Access API** su Enabled e riavvii Brave; lì all'inizio è disattivato.
+Chrome, Edge, Firefox e Safari, su computer, tablet o telefono; la vista 3D richiede WebGL. Alcune cose le sanno fare solo Chrome ed Edge: scrivere nei tuoi file e nelle tue cartelle, usare la cartella di backup e aprire i file .lyl con un doppio clic. Su un tablet un dito fa quello che fa il tasto sinistro del mouse. Anche Brave può scrivere nei tuoi file e nella cartella dei backup se apri `brave://flags`, imposti **File System Access API** su Enabled e riavvii Brave; lì all'inizio è disattivato. Su tablet una pressione prolungata apre il menu contestuale con {{ui:contextMenu.selectMultiple}}, due dita eseguono zoom e spostamento, e {{ui:camera.touchRotate}} insieme al pulsante delle maniglie touch nella barra di vista evita spostamenti accidentali; una Apple Pencil o S Pen è più precisa del dito. Su iPad o iPhone, installa layerling tramite Condividi → «Aggiungi alla schermata Home» affinché la regola dei sette giorni di Safari non elimini i tuoi progetti.
 
 Per saperne di più: [Dita e stilo](chapter:tablet-and-touch#dita-e-stilo)
 
@@ -120,7 +126,7 @@ Per saperne di più: [La barra della vista](chapter:view-and-workplane#the-view-
 
 ### Il mio mouse 3D non viene riconosciuto o gira al contrario. Che cosa posso fare?
 
-In Chrome o Edge apri le impostazioni, fai clic sotto {{ui:workspace.controls}} su {{ui:workspace.spaceMouseConnect}} e scegli il dispositivo; basta farlo una volta. Alcuni mouse 3D il browser li trova anche come controller di gioco: layerling usa allora il mouse non appena muovi il cappuccio, senza quel clic. Una direzione al contrario si spunta sotto il pulsante; i due modi conservano le spunte separatamente. I pulsanti aggiuntivi del mouse non vengono usati. In Firefox e Safari, o con 3DxWare, il driver di 3Dconnexion, spunta invece {{ui:workspace.spaceMouse3dx}}: allora 3DxWare muove la vista in ogni browser, e i tasti del mouse possono eseguire i comandi di layerling, assegnati nelle impostazioni di 3DxWare.
+In Chrome o Edge apri le impostazioni, fai clic sotto {{ui:workspace.controls}} su {{ui:workspace.spaceMouseConnect}} e scegli il dispositivo; basta farlo una volta. Alcuni mouse 3D il browser li trova anche come controller di gioco: layerling usa allora il mouse non appena muovi il cappuccio, senza quel clic. Una direzione al contrario si spunta sotto il pulsante; i due modi conservano le spunte separatamente. I pulsanti aggiuntivi del mouse non vengono usati. In Firefox e Safari, o con 3DxWare, il driver di 3Dconnexion, spunta invece {{ui:workspace.spaceMouse3dx}}: allora 3DxWare muove la vista in ogni browser, e i tasti del mouse possono eseguire i comandi di layerling, assegnati nelle impostazioni di 3DxWare. La vista rimane sempre orizzontale, quindi inclinare il cappuccio a sinistra o a destra non la muove.
 
 Per saperne di più: [Muoversi nella scena](chapter:view-and-workplane#moving-around)
 
@@ -153,6 +159,12 @@ Per saperne di più: [Aspetto: frecce degli assi e linee di bordo](chapter:view-
 [[Q]] nasconde le misure e [[Maiusc+Q]] le maniglie intorno alla selezione; lo stesso tasto le riporta. Le frecce e il trascinamento continuano a funzionare, e tenendo premuto [[V]] si vede tutto per un momento. Per togliere altro, come la griglia o le linee guida, usa {{ui:detail.title}} nella barra di visualizzazione.
 
 Per saperne di più: [Livello di dettaglio](chapter:view-and-workplane#livello-di-dettaglio)
+
+### Come sposto una forma in verticale verso l'alto o verso il basso con i tasti freccia?
+
+Seleziona la forma e premi [[Ctrl]]+[[↑]] o [[Ctrl]]+[[↓]] ([[Cmd]] su Mac) per alzarla o abbassarla, indipendentemente dalla vista. Sulla piastra di base il movimento è dritto in su e in giù; su un piano di lavoro che hai posizionato, avviene perpendicolarmente a quel piano di lavoro. Senza [[Ctrl]], i tasti freccia spostano la forma sul piano di lavoro e seguono la vista: [[↑]] la allontana sempre da te. Guardando dall'alto (cubo di vista in alto a sinistra, «Alto»), corrispondono esattamente alle direzioni sullo schermo.
+
+Per saperne di più: [Spostare con la tastiera](chapter:shapes#spostare-con-la-tastiera)
 
 ### Posso spostare i pannelli degli strumenti o i menu su un secondo monitor?
 
@@ -212,6 +224,12 @@ Un STL è una mesh di triangoli, e una mesh molto grande rallenta l’editor, oc
 
 Per saperne di più: [Mesh grandi](chapter:files-and-saving#mesh-grandi)
 
+### Perché le texture di superficie richiedono tempo o rallentano il progetto?
+
+{{ui:inspector.surfaceTexture}} suddivide il corpo in una fitta mesh di triangoli (fino a 600.000 triangoli) e ogni passaggio della cronologia mantiene in memoria una copia di quella mesh. Applica la texture solo alle facce visibili con {{ui:inspector.surfaceFacesPick}} (le altre mantengono pochi triangoli), scegli {{ui:inspector.surfaceSpacing}} più ampio o {{ui:inspector.surfaceDetail}} minore, e applicala per ultima dopo tagli e raccordi. Per mantenere fluida la vista 3D, attiva {{ui:workspace.fastMode}} nelle impostazioni.
+
+Per saperne di più: [Una texture di superficie](chapter:shapes#una-texture-di-superficie)
+
 ### Perché mancano dei passaggi nella mia cronologia?
 
 Due cose la accorciano. L’impostazione {{ui:workspace.savedHistory}} conserva 100 passaggi per progetto se non la cambi, e quelli più vecchi vengono scartati. E quando un progetto è troppo grande per essere salvato con tutta la sua cronologia, layerling lo salva con la metà dei passaggi, poi di nuovo con la metà, e te lo dice. Il progetto in sé viene sempre salvato per intero.
@@ -226,7 +244,7 @@ Per saperne di più: [I tuoi progetti, il tuo backup](chapter:files-and-saving#i
 
 ### Il progetto non viene salvato, anche se lo spazio di archiviazione è quasi vuoto. E adesso?
 
-Allora lo spazio di archiviazione del browser per layerling.com è probabilmente danneggiato: rifiuta ogni scrittura anche se c’è posto, e non aiutano né l’eliminazione di progetti né un aggiornamento. Metti prima al sicuro i tuoi progetti: questo con l’esportazione in .lyl, gli altri con {{ui:dashboard.backupAll}} nella pagina iniziale. Poi elimina i dati del sito layerling.com nelle impostazioni del browser (in Chrome in `chrome://settings/content/all`; vale anche per l’app installata), riapri layerling e recupera tutto con {{ui:dashboard.restoreBackup}}. Se il messaggio torna, controlla quanto spazio libero resta sul disco. L'avviso rosso si può comprimere in una piccola striscia con la freccia in alto a destra e spostare dalla barra del titolo.
+Spesso il browser è impostato per eliminare i dati dei siti alla chiusura: allora concede a layerling.com solo circa 300 MB anche se segnala molto più spazio libero, rifiuta di salvare appena questo limite è pieno e rischia anche di eliminare i tuoi progetti alla chiusura di tutte le finestre. Metti prima al sicuro i tuoi progetti: questo con l’esportazione in .lyl, gli altri con {{ui:dashboard.backupAll}} nella pagina iniziale. Poi consenti ai siti di salvare dati sul tuo dispositivo (in Chrome in `chrome://settings/content/siteData`; vale anche per l’app installata). Solo se non era questa la causa, elimina i dati del sito layerling.com nelle impostazioni del browser (in Chrome in `chrome://settings/content/all`), riapri layerling e recupera tutto con {{ui:dashboard.restoreBackup}}. Se il messaggio torna, controlla quanto spazio libero resta sul disco. L'avviso rosso si può comprimere in una piccola striscia con la freccia in alto a destra e spostare dalla barra del titolo.
 
 Per saperne di più: [I tuoi progetti, il tuo backup](chapter:files-and-saving#i-tuoi-progetti-il-tuo-backup)
 
@@ -279,6 +297,12 @@ Il browser non è riuscito ad avviare WebGL, che disegna la vista 3D. La causa s
 Per saperne di più: [Quando layerling è lento](chapter:view-and-workplane#quando-layerling-e-lento)
 
 ## Modelli importati
+
+### Arrivo da un altro programma CAD: quali formati posso importare e cosa viene mantenuto?
+
+Importa STEP ogni volta che il tuo programma CAD lo esporta: STEP porta geometria CAD esatta (raccordi, smussi e facce curve funzionano subito), nomi delle parti, colori e assiemi come gruppi annidati. STL, OBJ e 3MF entrano come mesh di triangoli (3MF e OBJ con `.mtl` o ZIP mantengono i colori e le facce dipinte nello slicer restano dipinte); usa {{ui:editor.tool.makeExact}} sulle mesh tecniche per ricostruire facce esatte. Per contorni 2D, DXF importa forme chiuse alte 4 mm con fori separati e archi reali, SVG diventa un corpo di schizzo modificabile di 4 mm e le immagini PNG/JPG vengono ricalcate in schizzi.
+
+Per saperne di più: [Importare](chapter:files-and-saving#importare)
 
 ### «Semplifica mesh» o «Rendi esatto»: quale scelgo?
 
@@ -366,11 +390,35 @@ Un gruppo che viene ridimensionato allunga tutto quello che contiene, come se fo
 
 Per saperne di più: [Ridimensionare un gruppo: mantenere fori e parti piccole](chapter:solids-and-holes#ridimensionare-un-gruppo-mantenere-fori-e-parti-piccole)
 
+### Perché la mia coda di rondine diventa più grande quando la trasformo in foro?
+
+Perché l'altra metà possa scorrervi dentro: come foro, una {{ui:shape.dovetail}} cresce su ogni lato del valore {{ui:prop.dovetailClearance}}, 0,2 mm all'inizio. La larghezza e la lunghezza mostrate restano quelle del solido. Lo stesso vale per la forma {{ui:shape.profileBar}}. Se ti serve solo un trapezio, imposta {{ui:prop.dovetailClearance}} su 0: il foro sarà grande esattamente come il solido. Se la parte è in un gruppo, aprilo con {{ui:group.edit}} e selezionala per modificarla.
+
+Per saperne di più: [Coda di rondine](chapter:threads-and-mechanics#coda-di-rondine)
+
+### Perché la mia filettatura resta della stessa misura quando ingrandisco un gruppo?
+
+Una filettatura in una piastra o senza una parete tonda attorno mantiene la sua misura così la vite entra ancora. Una filettatura sulla parete di un corpo tondo, come un barattolo o un coperchio, cresce di diametro insieme al corpo quando ingrandisci il gruppo allo stesso modo in entrambe le direzioni trasversali all'asse. Il passo resta uguale. Ridimensiona entrambe le metà (barattolo e coperchio) allo stesso modo perché continuino a combaciare. Se vuoi impostare il diametro da solo, apri il gruppo o separalo, seleziona la filettatura e digita il diametro.
+
+Per saperne di più: [Ridimensionare un gruppo: mantenere fori e parti piccole](chapter:solids-and-holes#ridimensionare-un-gruppo-mantenere-fori-e-parti-piccole)
+
+### Perché il mio foro filettato misura meno di quanto ho digitato?
+
+La larghezza mostrata nella vista su un foro filettato comprende lo smusso dell'imbocco, che è più largo della filettatura stessa. Se lì digiti 97,5 mm, una filettatura con passo di 2 mm risulta di circa 95,3 mm, e anche il passo cambia un po'. Digita invece la misura in {{ui:prop.diameter}} nel pannello delle proprietà, per il foro e per la vite corrispondente, e dai a entrambi lo stesso valore in {{ui:prop.pitch}}. Il valore di {{ui:prop.clearance}} si aggiunge allora al foro e lo rende più largo, mai più stretto. Misurato tra le punte della filettatura, ogni foro filettato è più stretto del suo diametro.
+
+Per saperne di più: [Filettature per la stampa 3D](chapter:threads-and-mechanics#filettature-per-la-stampa-3d)
+
 ### Perché il mio cilindro resta rotondo quando tiro un lato?
 
 Un cilindro ha un solo diametro, quindi ogni maniglia cambia entrambi i lati insieme, che {{ui:inspector.keepProportions}} sia attivo o no. Per un ovale seleziona il cilindro e fai clic su {{ui:inspector.makeEllipse}} nelle sue proprietà: diventa un'{{ui:shape.ellipse}}, lo stesso corpo, di cui poi imposti lunghezza e larghezza separatamente. Un cilindro con smusso, raccordo o parete, uno avvolto, tagliato a fetta o raggruppato, oppure uno già trasformato in mesh, non si può cambiare così; in quel caso prendi subito l'{{ui:shape.ellipse}}.
 
 Per saperne di più: [Le impostazioni della forma](chapter:shapes#le-impostazioni-della-forma)
+
+### La dimensione della mia parte cambia quando giro la rotella del mouse. Come lo evito?
+
+Dopo aver fatto clic in un campo numerico, la rotella del mouse ne cambia il numero finché il puntatore è sopra il campo, con [[Ctrl]] a piccoli passi. Fai clic su uno spazio vuoto dopo aver digitato e il campo non reagisce più. Per proteggere la dimensione in modo permanente, seleziona la parte e fai clic sullo scudo in alto nelle impostazioni ({{ui:contextMenu.lockShape}}) o premi [[Ctrl]]+[[Maiusc]]+[[L]]: la parte si può ancora spostare, ruotare e raggruppare, ma mantiene la sua dimensione. Lo stesso clic o la stessa scorciatoia la sblocca.
+
+Per saperne di più: [Selezionare](chapter:select-and-arrange#selecting)
 
 ### Perché il raggruppamento non riesce, o perché il risultato ha delle aperture?
 
@@ -416,6 +464,12 @@ Apri la vista cronologia, sposta il cursore sullo stato che aveva ancora la part
 
 Per saperne di più: [Rivedere la cronologia](chapter:select-and-arrange#rivedere-la-cronologia)
 
+### Come riempio un foro che non mi serve più?
+
+Se il foro fa ancora parte di un gruppo, separalo con {{ui:editor.tool.ungroup}}, elimina il corpo che crea il foro e raggruppa di nuovo il resto. Se appartiene al corpo stesso, seleziona il corpo, fai clic su {{ui:editor.tool.deleteFace}}, tieni premuto [[Maiusc]] e fai clic dentro il foro così da selezionare tutta la sua parete, poi premi [[Canc]]: le facce attorno chiudono il vuoto. In un foro con spigoli fai clic su ogni parete e, in un foro con il fondo, anche sul fondo. Un file STL, OBJ o 3MF importato richiede prima {{ui:editor.tool.makeExact}}. Se layerling segnala che il vuoto non si chiude, inserisci un tuo solido nel foro e raggruppa i due corpi.
+
+Per saperne di più: [Eliminare facce](chapter:edges-and-hollowing#eliminare-facce)
+
 ### Come metto un foro al centro di un triangolo?
 
 {{ui:editor.tool.align}} centra già un {{ui:shape.polygon}} a tre lati sul suo centro geometrico naturale, cioè il punto alla stessa distanza dai tre vertici dove va un albero o una vite. Centra il foro con {{ui:editor.tool.align}} da sinistra a destra e da davanti a dietro, e si troverà esattamente al centro senza bisogno di alcuno spostamento aggiuntivo. I tre lati di un {{ui:shape.polygon}} sono uguali quando {{ui:prop.length}} è {{ui:prop.width}} per 0,866: con una larghezza di 30 mm la lunghezza è 25,98 mm.
@@ -430,7 +484,7 @@ Per saperne di più: [Linee di costruzione](chapter:sketches#linee-di-costruzion
 
 ### Quanto è alto un corpo ricavato da uno schizzo, e come lo cambio?
 
-Non c'è un passaggio a parte per tirare su il contorno. {{ui:sketch.extrude}} stabilisce solo che cosa diventa il contorno, poi {{ui:sketch.finishSketch}} crea il corpo alto 10 mm. Selezionalo e cambia {{ui:prop.height}} nelle sue proprietà, come per qualsiasi altra forma.
+Imposta {{ui:sketch.extrudeHeight}} direttamente nella barra in alto dello schizzo (10 mm per impostazione predefinita) prima di fare clic su {{ui:sketch.finishSketch}}. In seguito puoi anche selezionare il corpo e cambiare {{ui:prop.height}} nelle sue proprietà, come per qualsiasi altra forma.
 
 Per saperne di più: [Trasformare lo schizzo in un corpo](chapter:sketches#trasformare-lo-schizzo-in-un-corpo)
 
@@ -458,6 +512,22 @@ Uno schema circolare ruota le copie attorno a un centro, e la distanza del pezzo
 
 Altro: [Schemi: righe e cerchi](chapter:select-and-arrange#schemi-righe-e-cerchi)
 
+### Come divido un pezzo in più di due parti?
+
+Seleziona il pezzo, apri {{ui:split.title}}, resta su {{ui:split.modeSplit}} e imposta {{ui:split.pieces}} su un numero da 2 a 10. Tutti i tagli vengono eseguiti insieme a distanza uguale, e ciascuno riceve i connettori che hai impostato. Se il pezzo è troppo grande per la tua stampante, scegli invece {{ui:split.modeFit}}: taglia in X, Y e Z allo stesso tempo, nel minor numero di parti che entrano sul piano.
+
+Con più di due parti non puoi posizionare ogni taglio a mano. Per tagli nelle posizioni che preferisci, lascia {{ui:split.pieces}} su 2 e dividi, poi seleziona la parte che vuoi tagliare di nuovo e dividila nel punto successivo.
+
+Per saperne di più: [Dividere](chapter:solids-and-holes#dividere)
+
+### Come divido solo una parte di un modello, per esempio i muri di una casa senza il tetto?
+
+{{ui:split.title}} taglia solo ciò che è selezionato, e il piano lo attraversa sempre per intero. Se il tetto è un oggetto a sé, seleziona solo i muri e dividili; il tetto resta intero. Se entrambi sono in un gruppo, fai prima clic su {{ui:editor.tool.ungroup}}.
+
+Se la casa è un unico corpo, stacca prima il tetto: imposta {{ui:split.orientation}} su **Z**, sposta il piano appena sotto il tetto e dividi. Poi seleziona solo la parte inferiore e dividila dove vuoi. Per un secondo taglio che incrocia il primo, seleziona entrambe le metà.
+
+Per saperne di più: [Dividere](chapter:solids-and-holes#dividere)
+
 ### Come scelgo quale metà di una divisione riceve i perni?
 
 Con {{ui:split.connectors.plugs}}, {{ui:split.connectors.lip}}, {{ui:split.connectors.dovetail}} e {{ui:split.connectors.snaps}}, perni, battuta, linguetta o alette stanno sempre sulla metà dietro la freccia del piano di taglio (la metà meno), mentre fori, incasso, scanalatura o fessura vanno nella metà verso cui punta la freccia (la metà più). Fai clic su {{ui:split.swapSides}} nella finestra {{ui:split.title}} per ruotare il piano di 180° sul posto: le due metà si scambiano i ruoli senza spostare il taglio. Una coda di rondine li scambia da sola per un taglio in cui la metà con il meno ha posto per più scanalature della metà con il più, come in un pezzo ispessito su un solo lato del taglio; così ogni taglio conserva le sue linguette.
@@ -469,6 +539,12 @@ Per saperne di più: [Dividere](chapter:solids-and-holes#dividere)
 Prendi {{ui:shape.loft}} dalla libreria delle forme (in {{ui:library.section.vessels}}). Imposta entrambi i contorni su {{ui:loft.round}}, dai alla base e alla parte superiore una larghezza e una lunghezza proprie (i tuoi due diametri), imposta l'altezza e uno {{ui:prop.loftWall}}, per esempio 3 mm: il corpo diventa un tubo aperto alle due estremità. {{ui:prop.loftTopWall}} dà alla parte superiore una parete propria, lo spostamento e l'inclinazione della parte superiore la piegano di lato, come per un beccuccio, e {{ui:prop.loftSegments}} regola quanto è tondo.
 
 Per saperne di più: [Raccordo tra profili](chapter:threads-and-mechanics#raccordo-tra-profili)
+
+### Come ottengo un motivo Voronoi su un uovo apribile?
+
+Inserisci un {{ui:shape.egg}}, scegli metà con cerniera, a vite, a incastro, a scatto o spezzate in {{ui:prop.eggParts}} e attiva {{ui:shell.openWall}} direttamente nelle impostazioni dell'uovo: {{ui:editor.tool.hollow}} non serve perché le metà sono già cave. L'anello di giunzione, la chiusura, i nodi della cerniera, la linguetta, la base piatta e il foro per il filo restano pieni, e {{ui:shell.openWallSupportFree}} è attivo per stampare senza supporti.
+
+Per saperne di più: [Uovo](chapter:shapes#uovo)
 
 ### Come cambio un testo dopo averlo avvolto attorno a un cilindro?
 
@@ -500,6 +576,30 @@ Posiziona il testo in modo che entri nel pezzo fin dove vuoi incassarlo, con la 
 
 Per saperne di più: [Ritagliare un corpo da un altro](chapter:solids-and-holes#cutting-one-body-out-of-another)
 
+### C’è un elenco di tutte le forme e delle loro impostazioni?
+
+Sì. Il [catalogo delle forme (PDF, in inglese)](https://layerling.com/downloads/layerling-shapes.pdf) elenca ogni forma della libreria con tutte le impostazioni: valore iniziale, limiti ed effetto. Viene rigenerato a ogni versione.
+
+Per saperne di più: [Tutte le forme a colpo d’occhio](chapter:shapes#tutte-le-forme-a-colpo-d-occhio)
+
+### Come incasso un logo in un pezzo fino a una profondità precisa?
+
+Posiziona il logo, per esempio uno schizzo o un SVG importato, davanti alla faccia in cui deve entrare, per esempio sopra un coperchio; i due non devono toccarsi. Seleziona prima il logo, poi il pezzo e fai clic su {{ui:editor.tool.punch}}. Scegli {{ui:punch.depthLimit}}, imposta {{ui:punch.depth}}, per esempio 1 mm, e fai clic su {{ui:punch.apply}}: il pezzo riceve una tasca a fondo piano a forma di logo. Il logo resta dov'è; eliminalo o nascondilo se non ti serve più. Se nella tasca deve entrare un pezzo di un secondo colore, imposta un {{ui:punch.clearance}} in modo che entri.
+
+Per saperne di più: [Punzonare un contorno attraverso un corpo](chapter:solids-and-holes#punzonare-un-contorno-attraverso-un-corpo)
+
+### Come costruisco lo scafo di una nave o la fusoliera di un aereo dalle sue sezioni?
+
+Disegna ogni sezione (ordinata) come schizzo a sé oppure importala come SVG, ciascuna con un solo contorno. Impilale in piano, ognuna all'altezza a cui si trova lungo lo scafo, selezionale tutte, fino a dodici, e fai clic su {{ui:editor.tool.loftSketches}}. {{ui:inspector.loftSmooth}} nelle impostazioni guida le pareti in un'unica curva attraverso tutte le sezioni. Poi ruota il corpo finito per stendere lo scafo. Se in seguito vuoi modificare una sezione, apri il corpo con {{ui:group.edit}}.
+
+Per saperne di più: [{{ui:editor.tool.loftSketches}}](chapter:solids-and-holes#intersezione)
+
+### Posso stampare la libreria di forme?
+
+Sì. La sezione [Tutte le forme a colpo d’occhio](chapter:shapes#tutte-le-forme-a-colpo-d-occhio) elenca tutte le forme della libreria nelle loro sezioni con immagine e nome. Il pulsante sopra stampa la scheda da sola o la salva come PDF, con una riga sotto ogni forma per i tuoi appunti.
+
+Per saperne di più: [Tutte le forme a colpo d’occhio](chapter:shapes#tutte-le-forme-a-colpo-d-occhio)
+
 ## Stampa ed esportazione
 
 ### STL, 3MF, OBJ o STEP: quale scelgo?
@@ -526,7 +626,7 @@ Esporta in 3MF. Ogni corpo mantiene il suo colore, e un corpo dipinto in più co
 Altri due colori qualsiasi si uniscono sotto {{ui:export.colors.combine}}: scegli il colore che sparisce e quello che diventa. Così sparisce anche un colore ridipinto quasi ovunque i cui ultimi residui diventavano ancora un filamento a sé.
 Importi il 3MF in un progetto di Bambu Studio già aperto? Allora Bambu Studio tiene i filamenti del progetto e dipinge le facce dipinte con i numeri del file: un rosa che nel file è il filamento 2 arriva sul filamento 2 del progetto. Nella finestra di esportazione scegli quindi per ogni colore il numero del filamento su cui si trova nella tua stampante. Il progetto conserva questi numeri; un numero che nessun colore prende diventa un filamento non usato nel file, e {{ui:export.colors.renumber}} rimette i colori nel loro ordine.
 
-Se il tuo slicer, per esempio Creality Print, non riprende i colori di corpi separati, seleziona tutte le parti, fai clic su {{ui:editor.tool.group}}, attiva {{ui:inspector.multicolor}} ([[Maiusc+M]]) ed esporta di nuovo in 3MF. Se ci sono strati piatti di colore uno sopra l'altro, meglio lasciarli come corpi separati o come insieme: in un gruppo il colore può penetrare, nello slicer, negli strati sottostanti.
+Se il tuo slicer, per esempio Creality Print, non riprende i colori di corpi separati, seleziona tutte le parti, fai clic su {{ui:editor.tool.group}}, attiva {{ui:inspector.multicolor}} ([[Maiusc+M]]) ed esporta di nuovo in 3MF. Se ci sono strati piatti di colore uno sopra l'altro, meglio lasciarli come corpi separati o come insieme: in un gruppo il colore può penetrare, nello slicer, negli strati sottostanti. STL non trasporta mai colori; PrusaSlicer 2.9 legge i colori dipinti 3MF (fino a 15), mentre Cura ignora i colori 3MF e richiede un cambio filamento per altezza di strato o file separati per colore.
 
 Per saperne di più: [Dipingere in più colori](chapter:shapes#dipingere-in-piu-colori)
 
@@ -544,7 +644,7 @@ Per saperne di più: [Il gioco della tua stampante: la prova di accoppiamento](c
 
 ### I miei mattoncini sono troppo stretti o troppo larghi. Come trovo il gioco giusto?
 
-Seleziona un mattoncino e fai clic su {{ui:workspace.fitTestMake}} nelle sue impostazioni. Sul piano compaiono dodici piccoli mattoncini, ognuno con un gioco diverso e il suo numero sul davanti. Stampali e provali su mattoncini che hai già. Inserisci il numero di quello che tiene meglio in {{ui:brick.play}} di un mattoncino e fai clic su {{ui:brick.playForAll}}: tutti i mattoncini del progetto prendono questo gioco e quelli nuovi partono con esso. I mattoncini bloccati e quelli nei gruppi mantengono il loro. Se sotto tiene meglio un altro numero, attiva {{ui:brick.playUnderOwn}} e inseriscilo in {{ui:brick.playTubes}} / {{ui:brick.playPins}}.
+Seleziona un mattoncino e fai clic su {{ui:workspace.fitTestMake}} nelle sue impostazioni. Sul piano compaiono dodici piccoli mattoncini, ognuno con un gioco diverso e il suo numero sul davanti. Stampali e provali su mattoncini che hai già. Inserisci il numero di quello che tiene meglio in {{ui:brick.play}} di un mattoncino e fai clic su {{ui:brick.playForAll}}: tutti i mattoncini del progetto prendono questo gioco e quelli nuovi partono con esso. I mattoncini bloccati e quelli nei gruppi mantengono il loro. Se sotto tiene meglio un altro numero, attiva {{ui:brick.playUnderOwn}} e inseriscilo in {{ui:brick.playTubes}} / {{ui:brick.playPins}}. Se i mattoncini si staccano dove solo il bordo poggia sui bottoncini, aumenta {{ui:brick.wall}}.
 
 Per saperne di più: [Mattoncini](chapter:shapes#mattoncini)
 
@@ -560,17 +660,48 @@ layerling non simula movimenti, snodi o flussi, ma puoi controllare le parti una
 
 Per saperne di più: [Controllare il gioco](chapter:measuring-and-notes#controllare-il-gioco), [Ruotare e impostare il punto di rotazione](chapter:select-and-arrange#ruotare-e-impostare-il-punto-di-rotazione)
 
+### Come controllo prima della stampa se un coperchio entra sulla sua scatola?
+
+Seleziona il coperchio o la sua scatola e fai clic su {{ui:editor.tool.clearance}}. Un coperchio creato con {{ui:editor.tool.lid}} riceve una riga propria, anche se si trova accanto alla scatola: il controllo lo mette idealmente chiuso sulla scatola e mostra lo spazio più stretto di lato. Se il coperchio non entra, ciò che intralcia appare in rosso. Se lo spazio è troppo stretto, ricrea il coperchio con un valore maggiore in {{ui:lid.gap}}. I coperchi a vite, a baionetta, scorrevoli, con cerniera, con chiusure, con laccio o divisi compaiono come {{ui:clearance.kind.unchecked}} nell'elenco; per quelli stampa una piccola coppia di prova.
+
+Per saperne di più: [Controllare il gioco](chapter:measuring-and-notes#controllare-il-gioco)
+
+
+### Come modifico un coperchio dopo aver già cambiato la scatola?
+
+Seleziona la scatola o il gruppo in cui si trova e riapri {{ui:editor.tool.lid}}: il pannello parte dalle impostazioni del coperchio. Cambia ciò che desideri, per esempio {{ui:lid.slideSide}}, e premi {{ui:lid.apply}}: il coperchio viene modificato al suo posto, fori e altre parti restano e non viene creato un secondo coperchio. Solo se separi il gruppo proprio della scatola viene creato un coperchio nuovo.
+
+Per saperne di più: [Un coperchio per un corpo aperto](chapter:edges-and-hollowing#un-coperchio-per-un-corpo-aperto)
+
+### Cerniere e chiusure per coperchi: quale scegliere?
+
+Tra le cerniere in {{ui:lid.hingeStyle}}, {{ui:lid.hingeStyle.outside}} apre di più e supporta clip senza perno {{ui:lid.hingeSnap}} e coperchi divisi, {{ui:lid.hingeStyle.flush}} nasconde le nocche nella parete (apertura circa 140°) e {{ui:lid.hingeStyle.pivot}} fa ruotare un coperchio incassato su perni laterali (circa 95°). Su una scatola piccola {{ui:lid.hingeDots}} fa a meno di un perno che potrebbe rompersi: due bottoncini scattano nel coperchio. Tra le chiusure in {{ui:lid.latchStyle}}, {{ui:lid.latchStyle.draw}} serra con più forza (ideale con {{ui:lid.gasket}}), {{ui:lid.latchStyle.snap}} si stampa sul coperchio senza parti sciolte e le clip si stampano anche in posizione con {{ui:lid.latchInPlace}}. Se stampi in PLA e apri spesso la scatola, scegli {{ui:lid.latchStyle.turn}}, {{ui:lid.latchStyle.bolt}}, {{ui:lid.latchStyle.slider}} o {{ui:lid.latchStyle.hook}}, che chiudono senza flettere la plastica.
+
+Per saperne di più: [Un coperchio per un corpo aperto](chapter:edges-and-hollowing#un-coperchio-per-un-corpo-aperto)
+
 ### Perché layerling dice che un pezzo non entra nella stampante?
 
 Il pezzo sporge dal bordo del piatto o è più alto di quanto possa costruire la stampante che hai scelto. È solo un suggerimento e si può chiudere. Scegli la tua stampante nelle impostazioni, oppure taglia un pezzo troppo grande con {{ui:editor.tool.split}}.
 
 Per saperne di più: [Se qualcosa non entra](chapter:printing#se-qualcosa-non-entra)
 
+### Come adatto e divido una base Gridfinity per il mio cassetto e la mia stampante?
+
+Scegli la stampante in {{ui:workspace.title}}, attiva {{ui:prop.gridfinityLargePlate}} (fino a 16 × 16 unità) e inserisci le misure interne del cassetto in {{ui:prop.gridfinityDrawerWidth}} e {{ui:prop.gridfinityDrawerDepth}}: layerling riempie il cassetto con unità intere da 42 mm e bordo pieno meno 0,5 mm di gioco. Poi clicca su {{ui:inspector.gridfinitySplit}} per tagliare la piastra lungo le linee delle celle nel minor numero di pezzi adatti al piano, uniti con chiavi {{ui:prop.gridfinitySwallowtail}}, clip {{ui:prop.gridfinityClipNotches}} o incastri {{ui:prop.gridfinityPuzzle}} senza parti sciolte. Spunta {{ui:inspector.gridfinitySplitOwnPlates}} per mettere ogni pezzo su un proprio piatto, e {{ui:inspector.gridfinitySplitStaggered}} o {{ui:inspector.gridfinitySplitStrips}} dove disponibili.
+
+Per saperne di più: [Gridfinity](chapter:threads-and-mechanics#gridfinity)
+
 ### Perché i fori sul fianco di un pezzo cedono in alto durante la stampa?
 
 Un foro orizzontale va coperto a ponte in alto, e lì il filamento cede. Un foro con la punta in alto lo evita, perché ogni strato poggia su quello sotto. Per un solo foro aggiungi la forma {{ui:shape.teardrop}}, trasformala in foro e raggruppala con il pezzo. Per molti fori apri {{ui:holePattern.title}} e scegli {{ui:holePattern.form.teardrop}} in {{ui:holePattern.form}}.
 
 Per saperne di più: [Foro teardrop](chapter:threads-and-mechanics#foro-teardrop)
+
+### Perché lo strumento stampi segnala sottosquadri e cosa posso fare?
+
+Un sottosquadro è un punto in cui il modello è più largo sopra la linea di divisione che sotto, impedendo a un getto rigido di uscire da uno stampo rigido. {{ui:editor.tool.mold}} colora di rosso i sottosquadri e {{ui:mold.direction.auto}} sceglie la direzione di apertura con meno sottosquadri (puoi anche inclinarla liberamente con {{ui:mold.direction.free}}). Se un {{ui:mold.kind.twoPart}} resta comunque bloccato, sposta {{ui:mold.parting}} sul punto più largo, ruota il modello, passa a {{ui:mold.pieces.four}} per rientranze su tutti i lati oppure scegli uno stampo flessibile in silicone ({{ui:mold.kind.box}} o {{ui:mold.kind.skin}}).
+
+Per saperne di più: [Stampi e matrici](chapter:edges-and-hollowing#stampi-e-matrici)
 
 ## Informazioni su layerling
 
@@ -605,6 +736,6 @@ Per saperne di più: [Segnalare un problema](chapter:files-and-saving#segnalare-
 
 ### Dove posso scaricare il logo di layerling?
 
-Il simbolo, il logo con il nome per sfondi chiari e scuri e l’icona dell’app sono disponibili come SVG, PNG trasparente e in un unico archivio ZIP nella [pagina dei loghi](/logos.html?lang=it). Puoi usarli in video, tutorial, articoli o messaggi nei forum che parlano di layerling.
+Il simbolo, il logo con il nome per sfondi chiari e scuri e l’icona dell’app sono disponibili come SVG, PNG trasparente e in un unico archivio ZIP nella [pagina dei loghi](/logos.html?lang=it). Puoi usarli in video, tutorial, articoli o messaggi nei forum che parlano di layerling. Nella stessa pagina ci sono anche banner per il profilo, per esempio per MakerWorld, e badge “Made in layerling.com” per l’angolo delle foto dei modelli.
 
 Per saperne di più: [Aiuto e commenti](chapter:offline-and-install#aiuto-e-commenti)

@@ -4,7 +4,8 @@ import { GuideHelpLink } from "@/components/GuideHelpLink";
 import { MovableToolPanel } from "@/components/workplane/MovableToolPanel";
 import { Check, X } from "lucide-react";
 import { EdgeModifierSlider } from "@/components/workplane/EdgeModifierPanel";
-import { t } from "@/lib/i18n";
+import { t, tPlural } from "@/lib/i18n";
+import { settingHintProps } from "@/lib/settingHelpCard";
 import { formatLengthWithUnit } from "@/lib/measurementUnits";
 import type { MessageKey } from "@/lib/messages.en";
 import { useLanguage } from "@/lib/useLanguage";
@@ -55,13 +56,11 @@ export function SupportRibPanel({
     : problem
       ? t(problem as MessageKey)
       : plan
-        ? t("supportRib.ready", { height: length(plan.height), count: plan.bridges.length, spacing: length(Math.max(1, Math.round(settings.bridgeSpacing / settings.layerHeight)) * settings.layerHeight) })
+        ? tPlural(plan.bridges.length, "supportRib.readyOne", "supportRib.ready", { height: length(plan.height), spacing: length(Math.max(1, Math.round(settings.bridgeSpacing / settings.layerHeight)) * settings.layerHeight) })
         : t("supportRib.building");
   const maxHeight = face ? Math.max(1, Math.floor(face.high * 2) / 2) : 100;
   const slider = (key: keyof SupportRibSettings, label: string, value: number, min: number, max: number, step: number, hint?: string) => (
-    <div title={hint}>
-      <EdgeModifierSlider label={label} value={value} min={min} max={max} step={step} workspace={workspace} length onChange={(next) => onChange({ [key]: next } as Partial<SupportRibSettings>)} />
-    </div>
+    <EdgeModifierSlider label={label} hint={hint} value={value} min={min} max={max} step={step} workspace={workspace} length onChange={(next) => onChange({ [key]: next } as Partial<SupportRibSettings>)} />
   );
 
   return (
@@ -83,11 +82,11 @@ export function SupportRibPanel({
         <span role="status">{status}</span>
       </div>
 
-      {slider("nozzle", t("supportRib.nozzle"), settings.nozzle, 0.1, 1.2, 0.05)}
-      {slider("layerHeight", t("supportRib.layerHeight"), settings.layerHeight, 0.04, 0.6, 0.02)}
-      {slider("firstLayer", t("supportRib.firstLayer"), settings.firstLayer, 0.04, 1, 0.02)}
-      {slider("height", t("supportRib.height"), face ? supportRibHeight(face, settings) : settings.height ?? 10, 1, maxHeight, 0.5)}
-      {slider("bridgeSpacing", t("supportRib.bridgeSpacing"), settings.bridgeSpacing, settings.layerHeight, 20, settings.layerHeight)}
+      {slider("nozzle", t("supportRib.nozzle"), settings.nozzle, 0.1, 1.2, 0.05, t("supportRib.nozzleHint"))}
+      {slider("layerHeight", t("supportRib.layerHeight"), settings.layerHeight, 0.04, 0.6, 0.02, t("supportRib.layerHeightHint"))}
+      {slider("firstLayer", t("supportRib.firstLayer"), settings.firstLayer, 0.04, 1, 0.02, t("supportRib.firstLayerHint"))}
+      {slider("height", t("supportRib.height"), face ? supportRibHeight(face, settings) : settings.height ?? 10, 1, maxHeight, 0.5, t("supportRib.heightHint"))}
+      {slider("bridgeSpacing", t("supportRib.bridgeSpacing"), settings.bridgeSpacing, settings.layerHeight, 20, settings.layerHeight, t("supportRib.bridgeSpacingHint"))}
 
       <details className="edge-modifier-field">
         <summary>{t("supportRib.more")}</summary>
@@ -96,14 +95,14 @@ export function SupportRibPanel({
         {slider("bridgeWidth", t("supportRib.bridgeWidth"), measures.bridgeWidth, 0.1, 2, 0.05, t("supportRib.derivedHint"))}
         {slider("bridgeGap", t("supportRib.bridgeGap"), settings.bridgeGap, 0, 1, 0.05, t("supportRib.bridgeGapHint"))}
         {slider("footThickness", t("supportRib.footThickness"), measures.footThickness, 0.1, 3, 0.05, t("supportRib.derivedHint"))}
-        {slider("footWidth", t("supportRib.footWidth"), settings.footWidth, 1, 40, 0.5)}
-        {slider("filletRadius", t("supportRib.filletRadius"), settings.filletRadius, 0, 5, 0.1)}
-        {slider("topRadius", t("supportRib.topRadius"), settings.topRadius, 0, 5, 0.1)}
+        {slider("footWidth", t("supportRib.footWidth"), settings.footWidth, 1, 40, 0.5, t("supportRib.footWidthHint"))}
+        {slider("filletRadius", t("supportRib.filletRadius"), settings.filletRadius, 0, 5, 0.1, t("supportRib.filletRadiusHint"))}
+        {slider("topRadius", t("supportRib.topRadius"), settings.topRadius, 0, 5, 0.1, t("supportRib.topRadiusHint"))}
       </details>
 
       <label className="edge-modifier-check" title={t("supportRib.bundleHint")}>
         <input type="checkbox" checked={settings.bundle} onChange={(event) => onChange({ bundle: event.currentTarget.checked })} />
-        <span>{t("supportRib.bundle")}</span>
+        <span {...settingHintProps(t("supportRib.bundle"), t("supportRib.bundleHint"))}>{t("supportRib.bundle")}</span>
       </label>
 
       <div className="edge-modifier-footer">

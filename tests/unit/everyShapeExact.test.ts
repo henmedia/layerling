@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { makeShapeFromAsset, toolbarShapeAssets } from "@/lib/shapeCatalog";
 import { stepSourceForShape } from "@/lib/stepExport";
+import { loadTextFonts } from "@/lib/textFonts";
 import type { ShapeKind } from "@/types/layerling";
 
 /*
@@ -17,12 +18,14 @@ const NO_EXACT_BODY_BY_NATURE: ReadonlySet<ShapeKind> = new Set<ShapeKind>(["rul
 
 /**
  * Shapes the STEP export builds by a way of their own, before it asks for their source: a hinge as its two parts
- * (stepExport.ts, hingeWorldParts), a text from its letters' outlines once its font has loaded (no font here).
+ * (stepExport.ts, hingeWorldParts), a text from its letters' outlines.
  */
 const EXACT_BY_A_WAY_OF_THEIR_OWN: ReadonlySet<ShapeKind> = new Set<ShapeKind>(["hinge", "text"]);
 
 describe("every shape in the library is an exact CAD body", () => {
-  it("has a way into the STEP export, unless it is listed as waiting", () => {
+  it("has a way into the STEP export, unless it is listed as waiting", async () => {
+    // A panel scale's numbers are letters: like in the editor the fonts are there, without them it is not written exactly.
+    await loadTextFonts();
     const missing: string[] = [];
     const nowExact: string[] = [];
     for (const asset of toolbarShapeAssets) {

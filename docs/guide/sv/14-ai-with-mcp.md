@@ -112,7 +112,7 @@ AI:n arbetar med samma funktioner som du, via samma väg som din användning i r
 | `layerling_magnet_pocket` | skär en ficka för en rund magnet (2 × 1 till 12 × 3 mm eller egen storlek) med en smalare limgrop under i en plan yta eller ytterväggen på en cylinder eller ett rör, efter samma kontroll, och samma ficka mittemot i delen som ligger an; var och en förblir ett hål grupperat med sin del |
 | `layerling_sweep_sketch` | drar ett rektangulärt eller runt tvärsnitt längs en bana av punkter som en enda exakt kropp; en sluten bana ger en ring |
 | `layerling_push_face` | skjuter ut en plan yta eller skär in en ficka i den, eller flera ytor på samma kropp samtidigt (`targetFaces`), med indrag från kanten och hörnradie; den nya delen blir en skisskropp grupperad med kroppen, eller en egen fri kropp med `separate` |
-| `layerling_paint` | målar delar av en kropp i egna färger för flerfärgsutskrift (Måla): fyll en yta ända ut till dess skarpa kanter, en rund fläck, ett penseldrag längs en bana, ett vågrätt band på en höjd, en lasso ritad i en platt vy eller fyll små vilsna luckor; sudda, rensa allt; sparas med kroppen och skrivs till en 3MF som målade ytor |
+| `layerling_paint` | målar delar av en kropp i egna färger för flerfärgsutskrift (Måla): fyll en yta ända ut till dess skarpa kanter, en rund fläck, ett penseldrag längs en bana, ett vågrätt band på en höjd, en lasso ritad i en platt vy eller fyll små vilsna luckor; sudda, rensa allt; sparas med kroppen och skrivs till en 3MF som målade ytor; ersätt en färg med en annan överallt |
 | `layerling_support_rib` | ställer en tunn stödribba under den undre ytan på en del som skrivs ut lutad på en kant, med bryggor som är ett lager höga (Stödribba) |
 | `layerling_stencil_bridges` | håller fast delarna i en platta med genomskuren text som annars skulle falla ut, med bryggor grupperade med plattan, så breda och höga som ställts in (Schablonbryggor) |
 | `layerling_mate_faces` | för en yta på ett objekt mot en yta på ett annat, yta mot yta eller i jämnhöjd, lägger två runda ytor på samma axel eller flyttar en punkt (eller upp till tre punktpar) till målpunkter |
@@ -141,8 +141,8 @@ AI:n arbetar med samma funktioner som du, via samma väg som din användning i r
 | `layerling_change_edge_treatment` | ger en befintlig fasning eller avrundning ett annat mått; de nyare läggs på igen |
 | `layerling_add_moulding` | lägger en taklist, golvsockel eller ram längs valda kanter, som en egen kropp |
 | `layerling_hollow_object` | gröper ur en kropp med jämntjock vägg |
-| `layerling_cut_out` | skär ut en eller flera solider ur en annan så att de passar: delarna blir kvar (`partId` eller `partIds`), kopior utökade med spelrummet dras ifrån den andra kroppen; med `keepBoth` (för en del) är delen en skärform och kroppen skärs i två delar på plats |
-| `layerling_punch` | stansar konturen av en solid, sedd längs x, y eller z, rakt igenom en annan eller till djupet `depth` mm; stansen ligger kvar och behöver inte röra vid den |
+| `layerling_cut_out` | skär ut en eller flera solider ur en annan så att de passar: delarna blir kvar (`partId` eller `partIds`), kopior utökade med spelrummet dras ifrån den andra kroppen; med `keepBoth` (för en del) är delen en skärform och kroppen skärs i två delar på plats; `removeLoose` tar även bort lösa delar som lämnas kvar inuti en ihålig skärform |
+| `layerling_punch` | stansar konturen av en solid, sedd längs x, y eller z, rakt igenom en annan eller till djupet `depth` mm; stansen ligger kvar och behöver inte röra vid den; vid genomgående stansning tar `removeLoose` bort lösa kärnor inuti en ihålig kontur |
 | `layerling_break_bricks` | bryter ner en mur av lösa stenar där en annan kropp täcker den, till en ruin |
 | `layerling_offset_object` | bygger spelrummet för en presspassning: förstorar eller krymper en solid, lägger till den förstorade kopian som ett hål, eller flyttar bara sidorna |
 | `layerling_list_faces` | listar ytorna på en exakt kropp |
@@ -157,6 +157,8 @@ AI:n arbetar med samma funktioner som du, via samma väg som din användning i r
 | `layerling_create_sbc_board` | placerar ett SBC-kort i verklig storlek, som {{ui:shape.sbcBoard}} i formbiblioteket – 27 kort inklusive Raspberry Pi, Pico, Arduino, ESP32 och BIGTREETECH Pi, med sina hål och kontakter, spelrummet runt kantkontakterna, positionen och som hål för att skära ut ett chassi |
 | `layerling_create_fan` | placerar en fläkt i verklig storlek, som {{ui:shape.fan}} i formbiblioteket – 16 radialfläktar och axialfläktar (som 5015 radialfläkten eller 30 x 10 axialfläkten); inlopp, utlopp och skruvhål kan nå ut för att skära genom en vägg |
 | `layerling_create_stepper_motor` | placerar en stegmotor i verklig storlek, som {{ui:shape.stepperMotor}} i formbiblioteket – NEMA 17 med en kropp på 20, 34, 40, 48 eller 60 mm; styrkragen, skruvhålen och kontakten kan nå ut för att skära genom en vägg |
+| `layerling_create_linear_rail` | placerar en linjärskena i verklig storlek, som {{ui:shape.linearRail}} i formbiblioteket - MGN9 eller MGN12, 50 till 1500 mm lång; som hål skär den ut sin plats och sina skruvhål |
+| `layerling_create_linear_carriage` | placerar vagnen till en sådan skena - MGN9C, MGN9H, MGN12C eller MGN12H; med `rail` sitter den på skenan och glider längs den |
 | `layerling_create_folding_handle` | placerar ett fällbart bärhandtag, som {{ui:shape.foldingHandle}} i formbiblioteket: färdigmonterat utskrivet med fästen och tappar, på en yta eller försänkt i ett eget tråg |
 | `layerling_create_french_cleat` | placerar en French cleat, som {{ui:shape.frenchCleat}} i formbiblioteket: en list för väggen, en för föremålet eller båda, med sned kant och försänkta skruvhål |
 | `layerling_create_energy_chain` | placerar en kabelkedja, som {{ui:shape.energyChain}} i formbiblioteket: länkarna i en spiral utskrivna i ett stycke, 10 × 15 eller 15 × 20, med ändstycken och luckor om man vill |
@@ -168,6 +170,7 @@ AI:n arbetar med samma funktioner som du, via samma väg som din användning i r
 | `layerling_fit_piece` | skär ut stället där två delar går in i varandra ur båda, som två små bitar att skriva ut först (Skapa provbit) |
 | `layerling_printer_play` | läser av, ställer in eller rensar skrivarens spel ({{ui:workspace.printerPlay}} i inställningarna) och placerar passningstestet som mäter upp det |
 | `layerling_brick_fit_test` | {{ui:library.section.bricks}}: {{ui:workspace.fitTestMake}} |
+| `layerling_pipe_test_rings` | {{ui:shape.pipeFitting}}: {{ui:pipeFitting.testRings}} |
 | `layerling_check_print` | kontrollerar före utskrift vad som skulle gå fel: väggar som är för tunna för munstycket, svävande delar, för liten kontaktyta mot plattan, överhäng och öppna nät (Utskriftskontroll) |
 | `layerling_check_layers` | delar utskriften i lager och listar lager för lager vad som skulle gå fel: överhäng, ställen utan stöd, broar, tunna väggar, små öar, en del i bädden (Utskriftsanalys) |
 | `layerling_split_bolt` | delar en skruv eller gängstång på längden genom axeln och lägger båda halvorna på snittytan för utskrift, valfritt med styrpinnar |
@@ -189,7 +192,7 @@ AI:n arbetar med samma funktioner som du, via samma väg som din användning i r
 | `layerling_simplify_mesh` | minskar antalet trianglar i ett importerat nät, till en andel i procent eller till ett antal trianglar |
 | `layerling_make_exact` | gör om ett importerat nät till en exakt CAD-kropp: plan, cylindrar, koner, sfärer och torusar blir riktiga ytor, så att kanter rundas av rent och STEP bär dem vidare |
 | `layerling_save_custom_shape` | sparar kroppar som en egen form, på servern eller i webbläsaren, för att kunna infoga dem i andra designer |
-| `layerling_new_design_from_selection` | skapar en ny design med bara de markerade kropparna (eller `ids`) och lämnar den öppna designen oförändrad |
+| `layerling_new_design_from_selection` | skapar en ny design med bara de markerade kropparna (eller `ids`) med samma vy; valfritt `remove: true` tar bort de kopierade kropparna från den öppna designen i ett ångrasteg efter lagring |
 | `layerling_list_custom_shapes` | listar de egna formerna på servern och i webbläsaren |
 | `layerling_insert_custom_shape` | infogar en egen form i den öppna designen, på en plats x/z om du vill |
 | `layerling_delete_custom_shape` | tar bort en egen form; redan infogade kroppar stannar kvar |

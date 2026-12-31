@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type RefObject } from "react";
 import { isLetterPressed } from "@/lib/keyPressed";
 
 /**
@@ -150,4 +150,282 @@ export function useFocusMode() {
   }, []);
 
   return { active, fullScreen, set };
+}
+
+/** Bottom-edge trigger band (px) and dwell/hide delays (ms) for revealing the footer in focus mode. */
+export const FOCUS_FOOTER_EDGE_PX = 12;
+/** Lower edge band (px) that reveals the footer everywhere, even over controls. */
+export const FOCUS_FOOTER_ALWAYS_EDGE_PX = 5;
+export const FOCUS_FOOTER_SHOW_MS = 300;
+export const FOCUS_FOOTER_HIDE_MS = 300;
+
+/** Interactive controls that keep their own pointer area between FOCUS_FOOTER_ALWAYS_EDGE_PX and FOCUS_FOOTER_EDGE_PX. */
+const FOCUS_FOOTER_CONTROL_SELECTOR = [
+  "button",
+  "a[href]",
+  "input",
+  "select",
+  "textarea",
+  "label",
+  "summary",
+  '[contenteditable="true"]',
+  '[contenteditable=""]',
+  '[role="button"]',
+  '[role="link"]',
+  '[role="scrollbar"]',
+  '[role="slider"]',
+  '[role="combobox"]',
+  '[role="listbox"]',
+  '[role="menuitem"]',
+  '[role="option"]',
+  '[role="checkbox"]',
+  '[role="radio"]',
+  '[role="switch"]',
+  '[role="tab"]',
+  '[role="textbox"]',
+  '[role="spinbutton"]',
+  '[tabindex]:not([tabindex="-1"])',
+  ".view-scrollbar",
+  ".grid-settings",
+  ".plate-bar",
+  ".view-cube",
+  ".camera-controls",
+  ".shape-inspector",
+].join(", ");
+
+/** Only a mouse or hovering pen reveals the footer at the bottom edge; touch does not. */
+export function isFocusFooterPointer(pointerType: string) {
+  return pointerType === "mouse" || pointerType === "pen";
+}
+
+/** Whether the pointer sits in the bottom few pixels of the window. */
+export function isAtBottomEdge(clientY: number, viewportHeight: number, edgePx = FOCUS_FOOTER_EDGE_PX) {
+  return viewportHeight > 0 && Number.isFinite(clientY) && clientY >= viewportHeight - edgePx && clientY <= viewportHeight;
+}
+
+/** Whether `target` lies inside an interactive control that should not be interrupted by the outer edge band. */
+export function isFocusFooterControlTarget(target: EventTarget | null): boolean {
+  if (typeof Element === "undefined" || !target) return false;
+  const element = target instanceof Element ? target : target instanceof Node ? target.parentElement : null;
+  return element ? element.closest(FOCUS_FOOTER_CONTROL_SELECTOR) !== null : false;
+}
+
+/**
+ * Whether a pointer at `clientY` over `target` should trigger the focus-mode footer reveal: always in the lower
+ * 5 px, and between 5 and 12 px only when not over a control.
+ */
+export function shouldTriggerFocusFooter(clientY: number, viewportHeight: number, target: EventTarget | null): boolean {
+  if (!isAtBottomEdge(clientY, viewportHeight, FOCUS_FOOTER_EDGE_PX)) return false;
+  if (isAtBottomEdge(clientY, viewportHeight, FOCUS_FOOTER_ALWAYS_EDGE_PX)) return true;
+  return !isFocusFooterControlTarget(target);
+}
+
+/**
+ * Open windows and menus, which the footer never covers. Panels at the side are not among them: the lowest
+ * FOCUS_FOOTER_ALWAYS_EDGE_PX reveal it over those too.
+ */
+const FOCUS_FOOTER_BLOCKED_SELECTOR = '[role="dialog"], [role="menu"], [role="listbox"], .workspace-modal, .guide-modal';
+
+/** Whether the pointer is over an open window or menu. */
+export function isFocusFooterBlockedTarget(target: EventTarget | null) {
+  return target instanceof Element && Boolean(target.closest(FOCUS_FOOTER_BLOCKED_SELECTOR));
+}
+
+/** Whether a sketch drawing stroke is actively in progress (click-move-click with no button held). */
+function isSketchDrawingActive() {
+  return typeof document !== "undefined" && Boolean(document.querySelector(".sketch-preview-line, .sketch-preview-curve, .sketch-plate .draft"));
+}
+
+/**
+ * In focus mode (outside preview/presentation), reveals the editor footer as an overlay when a mouse or hovering pen
+ * rests at the bottom edge of the window, keeps it while pointed at or holding keyboard focus, and hides it shortly
+ * after leaving. Dragging with a pressed button, drawing in a sketch, or hovering an open window/menu never triggers it.
+ */
+export function useFocusFooterPeek(active: boolean, footerRef: RefObject<HTMLElement | null>) {
+  const [shown, setShown] = useState(false);
+
+  useEffect(() => {
+    if (!active) {
+      setShown(false);
+      return;
+    }
+
+    let visible = false;
+    let pointerInsideFooter = false;
+    let focusInsideFooter = false;
+    let showTimer: number | null = null;
+    let hideTimer: number | null = null;
+
+    const clearShow = () => {
+      if (showTimer !== null) {
+        window.clearTimeout(showTimer);
+        showTimer = null;
+      }
+    };
+
+    const clearHide = () => {
+      if (hideTimer !== null) {
+        window.clearTimeout(hideTimer);
+        hideTimer = null;
+      }
+    };
+
+    const reveal = () => {
+      clearShow();
+      clearHide();
+      if (!visible) {
+        visible = true;
+        setShown(true);
+      }
+    };
+
+    const hideNow = () => {
+      clearShow();
+      clearHide();
+      if (visible) {
+        visible = false;
+        setShown(false);
+      }
+    };
+
+    const scheduleShow = () => {
+      if (visible || showTimer !== null) return;
+      showTimer = window.setTimeout(() => {
+        showTimer = null;
+        if (!document.documentElement.hasAttribute("data-view-mode") && footerRef.current && !isSketchDrawingActive()) {
+          reveal();
+        }
+      }, FOCUS_FOOTER_SHOW_MS);
+    };
+
+    const scheduleHide = () => {
+      if (!visible || pointerInsideFooter || focusInsideFooter || hideTimer !== null) return;
+      hideTimer = window.setTimeout(() => {
+        hideTimer = null;
+        if (!pointerInsideFooter && !focusInsideFooter) hideNow();
+      }, FOCUS_FOOTER_HIDE_MS);
+    };
+
+    const onPointerMove = (event: PointerEvent) => {
+      if (!isFocusFooterPointer(event.pointerType)) return;
+      if (document.documentElement.hasAttribute("data-view-mode")) {
+        hideNow();
+        return;
+      }
+      const footer = footerRef.current;
+      if (!footer) {
+        hideNow();
+        return;
+      }
+
+      if (!visible) {
+        pointerInsideFooter = false;
+        if (event.buttons !== 0 || isFocusFooterBlockedTarget(event.target) || isSketchDrawingActive()) {
+          clearShow();
+          return;
+        }
+        if (shouldTriggerFocusFooter(event.clientY, window.innerHeight, event.target)) {
+          scheduleShow();
+        } else {
+          clearShow();
+        }
+        return;
+      }
+
+      const insideFooter = event.target instanceof Node && footer.contains(event.target);
+      if (event.buttons !== 0 && !insideFooter) {
+        pointerInsideFooter = false;
+        hideNow();
+        return;
+      }
+
+      const footerHeight = footer.offsetHeight || 30;
+      const overFooter =
+        insideFooter ||
+        isAtBottomEdge(event.clientY, window.innerHeight, Math.max(FOCUS_FOOTER_EDGE_PX, footerHeight));
+
+      if (overFooter) {
+        pointerInsideFooter = true;
+        clearHide();
+      } else {
+        pointerInsideFooter = false;
+        scheduleHide();
+      }
+    };
+
+    const onPointerDown = (event: PointerEvent) => {
+      clearShow();
+      if (!visible) return;
+      const footer = footerRef.current;
+      if (!(event.target instanceof Node && footer?.contains(event.target))) {
+        pointerInsideFooter = false;
+        focusInsideFooter = false;
+        if (document.activeElement instanceof HTMLElement && footer?.contains(document.activeElement)) {
+          document.activeElement.blur();
+        }
+        hideNow();
+      }
+    };
+
+    const onWindowLeave = () => {
+      clearShow();
+      pointerInsideFooter = false;
+      if (visible) scheduleHide();
+    };
+
+    const onMouseOut = (event: MouseEvent) => {
+      if (event.relatedTarget === null) onWindowLeave();
+    };
+
+    const onWindowBlur = () => {
+      clearShow();
+      pointerInsideFooter = false;
+      if (!footerRef.current?.contains(document.activeElement)) {
+        focusInsideFooter = false;
+        if (visible) scheduleHide();
+      }
+    };
+
+    const onFocusIn = (event: FocusEvent) => {
+      const footer = footerRef.current;
+      if (footer && event.target instanceof Node && footer.contains(event.target)) {
+        focusInsideFooter = true;
+        clearHide();
+        if (!document.documentElement.hasAttribute("data-view-mode")) reveal();
+      }
+    };
+
+    const onFocusOut = (event: FocusEvent) => {
+      const footer = footerRef.current;
+      if (footer && event.relatedTarget instanceof Node && footer.contains(event.relatedTarget)) {
+        focusInsideFooter = true;
+        return;
+      }
+      focusInsideFooter = false;
+      scheduleHide();
+    };
+
+    window.addEventListener("pointermove", onPointerMove, { passive: true });
+    window.addEventListener("pointerdown", onPointerDown, { passive: true });
+    document.documentElement.addEventListener("pointerleave", onWindowLeave);
+    window.addEventListener("mouseout", onMouseOut);
+    window.addEventListener("blur", onWindowBlur);
+    document.addEventListener("focusin", onFocusIn);
+    document.addEventListener("focusout", onFocusOut);
+
+    return () => {
+      clearShow();
+      clearHide();
+      window.removeEventListener("pointermove", onPointerMove);
+      window.removeEventListener("pointerdown", onPointerDown);
+      document.documentElement.removeEventListener("pointerleave", onWindowLeave);
+      window.removeEventListener("mouseout", onMouseOut);
+      window.removeEventListener("blur", onWindowBlur);
+      document.removeEventListener("focusin", onFocusIn);
+      document.removeEventListener("focusout", onFocusOut);
+      setShown(false);
+    };
+  }, [active, footerRef]);
+
+  return shown;
 }

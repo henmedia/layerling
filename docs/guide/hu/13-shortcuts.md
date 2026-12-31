@@ -46,6 +46,8 @@ Az a billentyű, amelyet a szerkesztő már használ, amelyet a böngésző mag�
 
 ## Interaktív súgó
 
+= Kattints bármelyik gombra, mezőre vagy fogantyúra a rövid magyarázatért és a kézikönyv megfelelő szakaszának megnyitásához ([[Shift]]+[[F1]]).
+
 Nem találod, hol olvashatsz egy gombról vagy mezőről? Hadd vigyen oda a program. Kattints a kérdőjelre a {{ui:editor.group.help}} területen, vagy nyomd meg a [[Shift]]+[[F1]] billentyűket. A mutató kérdőjellé változik, és ami alatta van, körvonalat kap.
 
 - Kattints egy gombra, mezőre, kapcsolóra, fogantyúra, a szalag egy csoportjára vagy egy ablak címsorára. Ilyenkor **nem** azt teszi, amit egyébként. Helyette egy kis ablak nyílik meg az elem nevével, az útmutató róla szóló részének rövid összefoglalójával, legfeljebb két további hellyel, ahol szó esik róla, és a {{ui:interactiveHelp.open}} gombbal.

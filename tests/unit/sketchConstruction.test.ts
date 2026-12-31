@@ -1,5 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { constructionCrossings, constructionSegmentCount, crossingOfPieces, solidSketchProfile, withSegmentsConstruction } from "@/lib/sketchConstruction";
+import {
+  connectSketchSegment,
+  constructionCrossings,
+  constructionSegmentCount,
+  crossingOfPieces,
+  solidSketchProfile,
+  withSegmentsConstruction,
+} from "@/lib/sketchConstruction";
+import { changesLockedOutline } from "@/lib/sketchLock";
+import { orderedSketchPaths } from "@/lib/sketchSmoothHandles";
 import { orderedPaths } from "@/lib/sketchPaths";
 import { cadSketchRegions, orderedCadSketchPaths } from "@/lib/sketchCadProfile";
 import type { SketchProfile } from "@/types/layerling";
@@ -80,5 +89,168 @@ describe("construction lines (#229)", () => {
 
   it("finds nothing without a construction line", () => {
     expect(constructionCrossings({ points: square.points.slice(0, 4), segments: square.segments.slice(0, 4) })).toEqual([]);
+  });
+});
+
+describe("connectSketchSegment (Discussion #3196)", () => {
+  const makeId = () => {
+    let n = 0;
+    return (prefix: string) => `${prefix}-${++n}`;
+  };
+
+  const openQuadWithConstructionTop: SketchProfile = {
+    points: [
+      { id: "a", x: 0, z: 0, mode: "corner" },
+      { id: "b", x: 40, z: 0, mode: "corner" },
+      { id: "c", x: 40, z: 30, mode: "corner" },
+      { id: "d", x: 0, z: 30, mode: "corner" },
+    ],
+    segments: [
+      { id: "top", startId: "a", endId: "b", kind: "line", construction: true },
+      { id: "right", startId: "b", endId: "c", kind: "line" },
+      { id: "bottom", startId: "c", endId: "d", kind: "line" },
+      { id: "left", startId: "d", endId: "a", kind: "line" },
+    ],
+  };
+
+  it("converts a construction line on the same course into a normal line, keeping its id and closing the outline", () => {
+    const result = connectSketchSegment(openQuadWithConstructionTop, "a", "b", {
+      kind: "line",
+      construction: false,
+      createId: makeId(),
+    });
+    expect(result.changed).toBe(true);
+    expect(result.profile.segments).toHaveLength(4);
+    const top = result.profile.segments.find((s) => s.id === "top");
+    expect(top).toEqual({ id: "top", startId: "a", endId: "b", kind: "line" });
+    expect("construction" in (top ?? {})).toBe(false);
+    expect(orderedSketchPaths(result.profile).some((p) => p.closed)).toBe(true);
+    expect(cadSketchRegions(result.profile)).toHaveLength(1);
+  });
+
+  it("converts the construction line in the opposite direction too, keeping its id", () => {
+    const result = connectSketchSegment(openQuadWithConstructionTop, "b", "a", {
+      kind: "line",
+      construction: false,
+      createId: makeId(),
+    });
+    expect(result.changed).toBe(true);
+    expect(result.profile.segments).toHaveLength(4);
+    const top = result.profile.segments.find((s) => s.id === "top");
+    expect(top?.id).toBe("top");
+    expect(top?.construction).toBeUndefined();
+    expect(orderedSketchPaths(result.profile).some((p) => p.closed)).toBe(true);
+  });
+
+  it("treats a Bezier construction line without facing handles as straight and converts it", () => {
+    const bezierStraight: SketchProfile = {
+      points: [
+        { id: "a", x: 0, z: 0, mode: "corner" },
+        { id: "b", x: 40, z: 0, mode: "corner" },
+      ],
+      segments: [{ id: "ab", startId: "a", endId: "b", kind: "bezier", construction: true }],
+    };
+    const result = connectSketchSegment(bezierStraight, "a", "b", {
+      kind: "line",
+      construction: false,
+      createId: makeId(),
+    });
+    expect(result.changed).toBe(true);
+    expect(result.profile.segments).toEqual([{ id: "ab", startId: "a", endId: "b", kind: "line" }]);
+  });
+
+  it("keeps both when a straight line is drawn across a curved construction line", () => {
+    const curvedConstruction: SketchProfile = {
+      points: [
+        { id: "a", x: 0, z: 0, mode: "smooth", handleOut: { x: 10, z: -15 } },
+        { id: "b", x: 40, z: 0, mode: "smooth", handleIn: { x: 30, z: -15 } },
+      ],
+      segments: [{ id: "ab-c", startId: "a", endId: "b", kind: "bezier", construction: true }],
+    };
+    const result = connectSketchSegment(curvedConstruction, "a", "b", {
+      kind: "line",
+      construction: false,
+      createId: makeId(),
+    });
+    expect(result.changed).toBe(true);
+    expect(result.profile.segments).toHaveLength(2);
+    expect(result.profile.segments[0]).toMatchObject({ id: "ab-c", kind: "bezier", construction: true });
+    expect(result.profile.segments[1]).toMatchObject({ startId: "a", endId: "b", kind: "line" });
+    expect(result.profile.segments[1].construction).toBeUndefined();
+  });
+
+  it("keeps both when a curved Bezier line is drawn across a straight construction line", () => {
+    const straightConstructionWithPulledHandles: SketchProfile = {
+      points: [
+        { id: "a", x: 0, z: 0, mode: "smooth", handleOut: { x: 10, z: 15 } },
+        { id: "b", x: 40, z: 0, mode: "smooth", handleIn: { x: 30, z: 15 } },
+      ],
+      segments: [{ id: "ab-c", startId: "a", endId: "b", kind: "line", construction: true }],
+    };
+    const result = connectSketchSegment(straightConstructionWithPulledHandles, "a", "b", {
+      kind: "bezier",
+      construction: false,
+      createId: makeId(),
+    });
+    expect(result.changed).toBe(true);
+    expect(result.profile.segments).toHaveLength(2);
+    expect(result.profile.segments[0]).toMatchObject({ id: "ab-c", kind: "line", construction: true });
+    expect(result.profile.segments[1]).toMatchObject({ startId: "a", endId: "b", kind: "bezier" });
+  });
+
+  it("does not convert a straight construction line when Smooth would bend it off course", () => {
+    const result = connectSketchSegment(openQuadWithConstructionTop, "a", "b", {
+      kind: "smooth",
+      construction: false,
+      createId: makeId(),
+    });
+    expect(result.changed).toBe(true);
+    expect(result.profile.segments).toHaveLength(5);
+    expect(result.profile.segments.find((s) => s.id === "top")?.construction).toBe(true);
+    expect(result.profile.segments.some((s) => s.kind === "smooth" && !s.construction)).toBe(true);
+  });
+
+  it("does nothing when drawing a construction line on a normal line", () => {
+    const result = connectSketchSegment(openQuadWithConstructionTop, "b", "c", {
+      kind: "line",
+      construction: true,
+      createId: makeId(),
+    });
+    expect(result.changed).toBe(false);
+    expect(result.profile).toBe(openQuadWithConstructionTop);
+  });
+
+  it("does nothing when drawing a normal line on an existing normal line", () => {
+    const result = connectSketchSegment(openQuadWithConstructionTop, "b", "c", {
+      kind: "line",
+      construction: false,
+      createId: makeId(),
+    });
+    expect(result.changed).toBe(false);
+    expect(result.profile).toBe(openQuadWithConstructionTop);
+  });
+
+  it("does nothing when drawing a construction line on a construction line", () => {
+    const result = connectSketchSegment(openQuadWithConstructionTop, "a", "b", {
+      kind: "line",
+      construction: true,
+      createId: makeId(),
+    });
+    expect(result.changed).toBe(false);
+    expect(result.profile).toBe(openQuadWithConstructionTop);
+  });
+
+  it("still trips changesLockedOutline when the construction line belongs to a locked outline", () => {
+    const locked: SketchProfile = {
+      ...openQuadWithConstructionTop,
+      points: openQuadWithConstructionTop.points.map((p) => ({ ...p, locked: true })),
+    };
+    const result = connectSketchSegment(locked, "a", "b", {
+      kind: "line",
+      construction: false,
+      createId: makeId(),
+    });
+    expect(result.changed).toBe(true);
+    expect(changesLockedOutline(locked, result.profile)).toBe(true);
   });
 });

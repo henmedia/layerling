@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type ButtonHTMLAttributes, type ReactNode } from "react";
 import { Archive, ShieldAlert, ShieldCheck } from "lucide-react";
 import { GuideHelpLink } from "@/components/GuideHelpLink";
-import { t } from "@/lib/i18n";
+import { t, tPlural } from "@/lib/i18n";
 import { escapeWasHandled, markEscapeHandled } from "@/lib/escapeHandled";
 import { modalHoldsKeys } from "@/lib/editorKeyTargets";
 import type { BackupNoteState } from "@/lib/backupState";
@@ -161,7 +161,7 @@ export function BrowserBackupNote({ state, when, urgency = "changed", days = 0, 
     ? t("storageNotice.chooseFolder")
     : loud
     ? state.kind === "never"
-      ? t("storageNotice.urgentNever", { count })
+      ? tPlural(count, "storageNotice.urgentNeverOne", "storageNotice.urgentNever")
       : t(urgency === "urgent" ? "storageNotice.urgentDays" : "storageNotice.overdue", { days, names })
     : state.kind === "never"
       ? t("storageNotice.line", { button })
@@ -199,16 +199,20 @@ export function BrowserBackupNote({ state, when, urgency = "changed", days = 0, 
  */
 export type BackupStatus = "active" | "problem" | null;
 
-export function backupStatus({ folder, automaticWhen, folderStale, held = "", urgency }: {
+export function backupStatus({ folder, automaticWhen, folderStale, held = "", urgency, restoring = false }: {
   folder: NonNullable<BackupFolderState> | "none" | "unsupported";
   automaticWhen: string;
   folderStale: boolean;
   held?: string;
   urgency: BackupUrgency;
+  /** While a restore runs, a "problem" state stays hidden; an "active" backup folder shield may stay (Discussion #3188). */
+  restoring?: boolean;
 }): BackupStatus {
   const folderReady = typeof folder === "object" && folder.permission === "granted";
+  if (folderReady && automaticWhen !== "" && !folderStale && !held) return "active";
+  if (restoring) return null;
   if (folderReady && held) return "problem";
-  if (folderReady && automaticWhen !== "") return folderStale ? "problem" : "active";
+  if (folderReady && automaticWhen !== "") return "problem";
   // A folder just chosen, its first backup not written yet, is no problem of its own.
   if (typeof folder === "object" && !folderReady) return "problem";
   return urgency === "overdue" || urgency === "urgent" ? "problem" : null;

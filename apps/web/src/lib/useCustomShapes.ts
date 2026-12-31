@@ -270,7 +270,7 @@ export function useCustomShapes(options: CustomShapesOptions) {
     try {
       const restored = await importLylProject(await file.arrayBuffer());
       if (projectInfoRef.current.projectId !== sourceProjectId) {
-        setNotice(t("status.importCancelled", { count: 1 }));
+        setNotice(tPlural(1, "status.importCancelledOne", "status.importCancelled"));
         return false;
       }
       if (restored.shapes.length === 0) {
@@ -279,7 +279,7 @@ export function useCustomShapes(options: CustomShapesOptions) {
       }
       warnOfNewerDesign(file.name, restored.savedWithNewerVersion);
       const placed = placeInsertedDesign(restored, notesRef.current);
-      addInsertedBodies(restored.assets, placed, tPlural(placed.shapes.length, "status.insertedDesign", "status.insertedDesign", { name: file.name }));
+      addInsertedBodies(restored.assets, placed, tPlural(placed.shapes.length, "status.insertedDesignOne", "status.insertedDesign", { name: file.name }));
       return true;
     } catch (error) {
       setNotice(error instanceof Error ? localizedError(error.message) : t("status.insertDesignFailed", { name: file.name }));
@@ -499,10 +499,10 @@ export function useCustomShapes(options: CustomShapesOptions) {
     }
     await refreshMyShapes();
     setNotice(failures.length
-      ? tPlural(added, "status.myShapesLoadFailed", "status.myShapesLoadFailed", { names: unreadableShapeFilesText(failures) })
+      ? tPlural(added, "status.myShapesLoadFailedOne", "status.myShapesLoadFailed", { names: unreadableShapeFilesText(failures) })
       : skipped
-        ? tPlural(added, "status.myShapesLoadedSkipped", "status.myShapesLoadedSkipped", { skipped })
-        : tPlural(added, "status.myShapesLoaded", "status.myShapesLoaded"));
+        ? tPlural(added, "status.myShapesLoadedSkippedOne", "status.myShapesLoadedSkipped", { skipped })
+        : tPlural(added, "status.myShapesLoadedOne", "status.myShapesLoaded"));
   }, [keepInBrowser, refreshMyShapes]); // eslint-disable-line react-hooks/exhaustive-deps
 
   /** Every custom shape as the MCP tools report it, after asking both sides again. */

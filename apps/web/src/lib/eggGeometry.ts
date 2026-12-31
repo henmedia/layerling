@@ -3,11 +3,13 @@ import type { ManifoldToplevel } from "manifold-3d";
 import { toCreasedNormals } from "@/lib/creasedNormals";
 import { eggCrackCorners, eggCrackOn, eggCrackSlope, eggInset, eggRoundRadius, eggRoundTop, type EggRound } from "@/lib/eggCrack";
 import { EGG_HINGE_INSET, eggCatchShare, eggHingeInner, eggLowerKnuckle, eggTab, eggUpperKnuckle, type EggHingeSection } from "@/lib/eggHinge";
+import { eggHalfTransform, eggOpenWallCutterMesh, eggOpenWallPlan, type EggOpenWallCell } from "@/lib/eggOpenWall";
 import {
-  EGG_CONE_SLOPE, EGG_RUNOUT, EGG_TIP_INSET, eggArcPoint, eggHasHalves, eggLowerOutline, eggPlan, eggRound, eggScrewSections, eggSides, eggThreadProfile, eggUpperOutline, eggWholeOutline,
+  EGG_CONE_SLOPE, EGG_RUNOUT, EGG_TIP_INSET, eggArcPoint, eggBrokenCeilings, eggHasHalves, eggLowerOutline, eggPlan, eggRound, eggScrewSections, eggSides, eggThreadProfile, eggUpperOutline, eggWholeOutline,
   type EggFields, type EggOutline, type EggPlan,
 } from "@/lib/eggPlan";
 import { freeManifold, loadedManifoldRuntime, noteManifoldFault, requestManifoldRuntime } from "@/lib/manifoldHandle";
+import { registerSessionCacheCleanup, trimByteLru } from "@/lib/sessionCacheRelease";
 import { capRing, ring, threadWall, wall, type Builder } from "@/lib/threadGeometry";
 
 /*
@@ -154,12 +156,41 @@ function hingePieces(builder: Builder, plan: EggPlan, half: "lower" | "upper", e
 }
 
 /**
- * The halves of a hinged egg with their knuckles and tab joined on, nine numbers per triangle: two bodies, as "Separate
- * parts", the export and the walls' check count them. Null until the kernel has loaded, or when it refuses them: then
- * the pieces stay as they are drawn, reaching a little way into the shell.
+ * Builds the Manifold cutter solid for one half's Voronoi cells: packs the pairwise-disjoint convex blocks into one
+ * mesh for a single fast `ofMesh` call, falling back to `union(hull(...))` if any cell is numerically degenerate.
  */
-function joinedHalves(builder: Builder, halves: readonly (readonly number[])[]): Float32Array | null {
-  let runtime: ManifoldToplevel | null = loadedManifoldRuntime();
+function cellCutterSolid(
+  runtime: ManifoldToplevel,
+  cells: readonly EggOpenWallCell[],
+  transform: (p: [number, number, number]) => [number, number, number],
+  made: unknown[],
+) {
+  const { positions, indices } = eggOpenWallCutterMesh(cells, transform);
+  if (indices.length > 0) {
+    const mesh = new runtime.Mesh({ numProp: 3, vertProperties: positions, triVerts: indices });
+    mesh.merge();
+    const fast = runtime.Manifold.ofMesh(mesh);
+    made.push(fast);
+    if (fast.status() === "NoError" && !fast.isEmpty()) return fast;
+  }
+  const blocks = cells.map((cell) => {
+    const block = runtime.Manifold.hull(cell.faces.flat().map(transform));
+    made.push(block);
+    return block;
+  }).filter((block) => block.status() === "NoError" && !block.isEmpty());
+  if (blocks.length === 0) return null;
+  const united = runtime.Manifold.union(blocks);
+  made.push(united);
+  return united.status() === "NoError" && !united.isEmpty() ? united : null;
+}
+
+/**
+ * The halves of a hinged or open-wall egg built through Manifold, nine numbers per triangle: knuckles and tab joined
+ * onto their halves and Voronoi cells cut right through the walls. Null until the kernel has loaded, or when it refuses
+ * them: then the pieces stay closed/unjoined until the runtime arrives and triggers a redraw.
+ */
+function manifoldHalves(builder: Builder, plan: EggPlan, halves: readonly (readonly number[])[]): Float32Array | null {
+  const runtime: ManifoldToplevel | null = loadedManifoldRuntime();
   if (!runtime) {
     try {
       requestManifoldRuntime();
@@ -168,24 +199,46 @@ function joinedHalves(builder: Builder, halves: readonly (readonly number[])[]):
     }
     return null;
   }
+  const openWall = plan.openWall ? eggOpenWallPlan(plan) : null;
+  const cellSets: readonly (readonly EggOpenWallCell[])[] = openWall?.status === "ok" ? [openWall.lower, openWall.upper] : [[], []];
+  const halfNames = ["lower", "upper"] as const;
+  if (!plan.hinge && cellSets[0].length === 0 && cellSets[1].length === 0) return null;
   const made: unknown[] = [];
   try {
     const vertProperties = Float32Array.from(builder.positions);
     const out: number[] = [];
     let from = 0;
-    for (const ends of halves) {
+    for (let halfIndex = 0; halfIndex < halves.length; halfIndex += 1) {
+      const ends = halves[halfIndex];
       const pieces = ends.map((end) => {
-        const mesh = new runtime!.Mesh({ numProp: 3, vertProperties, triVerts: Uint32Array.from(builder.indices.slice(from, end)) });
+        const mesh = new runtime.Mesh({ numProp: 3, vertProperties, triVerts: Uint32Array.from(builder.indices.slice(from, end)) });
         // The first column and the last lie on each other with corners of their own.
         mesh.merge();
         from = end;
-        const solid = runtime!.Manifold.ofMesh(mesh);
+        const solid = runtime.Manifold.ofMesh(mesh);
         made.push(solid);
         return solid;
       });
       if (pieces.some((piece) => piece.status() !== "NoError" || piece.isEmpty())) return null;
-      const body = runtime.Manifold.union(pieces);
-      made.push(body);
+      let body = pieces.length === 1 ? pieces[0] : runtime.Manifold.union(pieces);
+      if (pieces.length > 1) made.push(body);
+      const cells = cellSets[halfIndex];
+      if (cells && cells.length > 0) {
+        const cutter = cellCutterSolid(runtime, cells, eggHalfTransform(plan, halfNames[halfIndex]), made);
+        if (cutter) {
+          const cut = body.subtract(cutter);
+          made.push(cut);
+          if (cut.status() !== "NoError" || cut.isEmpty()) return null;
+          // Keep only the single main body if an extreme setting ever splits off a microscopic numerical sliver.
+          const parts = cut.decompose();
+          parts.forEach((part) => made.push(part));
+          if (parts.length === 1) {
+            body = cut;
+          } else if (parts.length > 1) {
+            body = parts.reduce((largest, candidate) => (candidate.volume() > largest.volume() ? candidate : largest), parts[0]);
+          }
+        }
+      }
       const mesh = body.getMesh();
       for (const corner of mesh.triVerts) for (let axis = 0; axis < 3; axis += 1) out.push(mesh.vertProperties[corner * mesh.numProp + axis]);
     }
@@ -311,7 +364,7 @@ function crackedEgg(builder: Builder, plan: EggPlan, segments: number) {
     over(run, inside, line(inside, -lift), line(inside, lift));
     over(run, outside, line(outside, lift), flat(eggHeight));
     if (holeRadius > 1e-9) run.close();
-    return builder.positions.length;
+    return { lowerEnd: builder.positions.length, lowerIndicesEnd: builder.indices.length };
   }
   const { wall: shell } = plan;
   const [outer, inner] = [line(outside, 0), line(inside, 0)];
@@ -324,30 +377,70 @@ function crackedEgg(builder: Builder, plan: EggPlan, segments: number) {
     const [near, far] = [eggRoundRadius(inside, inner[index]), eggRoundRadius(outside, z)];
     return { x: Math.min(far, Math.max(near, (z - crack.middle) / eggCrackSlope(crack, angles[index]))), z };
   };
+  const ceilings = eggBrokenCeilings(plan);
   run.to(() => ({ x: 0, z: 0 }));
   over(run, outside, flat(0), outer);
   run.to(flatEnd);
-  over(run, inside, inner, flat(shell));
-  if (eggRoundRadius(inside, shell) > 1e-6) run.to(() => ({ x: 0, z: shell }));
+  if (ceilings.lower) {
+    over(run, inside, inner, flat(ceilings.lower.z));
+    run.to(() => ({ x: 0, z: shell }));
+  } else {
+    over(run, inside, inner, flat(shell));
+    if (eggRoundRadius(inside, shell) > 1e-6) run.to(() => ({ x: 0, z: shell }));
+  }
   const lowerEnd = builder.positions.length;
+  const lowerIndicesEnd = builder.indices.length;
   const above = new CrackRun(builder, angles);
   over(above, outside, outer, flat(eggHeight));
-  over(above, inside, flat(holeRadius > 1e-9 ? eggRoundTop(inside, holeRadius) : inside.seam + inside.upperAxis), inner);
+  const innerTop = holeRadius > 1e-9 ? eggRoundTop(inside, holeRadius) : inside.seam + inside.upperAxis;
+  if (ceilings.upper) {
+    above.to(() => ({ x: holeRadius > 1e-9 ? holeRadius : 0, z: innerTop }));
+    over(above, inside, flat(ceilings.upper.z), inner);
+  } else {
+    over(above, inside, flat(innerTop), inner);
+  }
   above.to(flatEnd);
   above.close();
-  return lowerEnd;
+  return { lowerEnd, lowerIndicesEnd };
 }
 
-/** The egg in its frame: y up, the bottom at y = 0, the middle of the frame on the axis. */
-export function createEggGeometry(fields: EggFields): THREE.BufferGeometry {
+const EGG_MANIFOLD_CACHE_SIZE = 64;
+const EGG_MANIFOLD_CACHE_BYTES = 64 * 1024 * 1024;
+const eggManifoldCache = new Map<string, Float32Array>();
+
+export function clearEggManifoldCache() {
+  eggManifoldCache.clear();
+}
+registerSessionCacheCleanup(clearEggManifoldCache);
+
+/**
+ * Raw unshaded mesh of the egg in its local frame (y up, bottom at y = 0).
+ * Shared by `createEggGeometry` (viewport, with creased normals) and `editorMeshCore` (export/bounds, without normals).
+ */
+export function eggRawMesh(fields: EggFields): { positions: Float32Array | number[]; indices: number[] | null } {
   const plan = eggPlan(fields);
   const segments = eggSides(fields);
+  const needsManifold = Boolean(plan.hinge || plan.openWall);
+  const cacheKey = needsManifold && loadedManifoldRuntime() ? JSON.stringify([plan, segments]) : null;
+  if (cacheKey) {
+    const hit = eggManifoldCache.get(cacheKey);
+    if (hit) {
+      eggManifoldCache.delete(cacheKey);
+      eggManifoldCache.set(cacheKey, hit);
+      return { positions: hit, indices: null };
+    }
+  }
   const angles = Array.from({ length: segments + 1 }, (_, index) => (index === segments ? 0 : (index / segments) * Math.PI * 2));
   const builder: Builder = { positions: [], indices: [] };
   let lowerEnd = 0;
   const lowerPieces: number[] = [], upperPieces: number[] = [];
   if (plan.crack) {
-    lowerEnd = crackedEgg(builder, plan, segments);
+    const split = crackedEgg(builder, plan, segments);
+    lowerEnd = split.lowerEnd;
+    if (eggHasHalves(fields)) {
+      lowerPieces.push(split.lowerIndicesEnd);
+      upperPieces.push(builder.indices.length);
+    }
   } else if (!plan.joint) {
     turnClosed(builder, angles, outlinePoints(eggWholeOutline(plan), segments));
   } else {
@@ -363,10 +456,12 @@ export function createEggGeometry(fields: EggFields): THREE.BufferGeometry {
       ));
       hingePieces(builder, plan, "lower", lowerPieces);
     } else turnClosed(builder, angles, outlinePoints(eggLowerOutline(plan), segments));
+    if (!plan.hinge) lowerPieces.push(builder.indices.length);
     lowerEnd = builder.positions.length;
     if (screwed) screwedUpper(builder, angles, plan, segments);
     else turnClosed(builder, angles, outlinePoints(eggUpperOutline(plan), segments), true);
     if (plan.hinge) hingePieces(builder, plan, "upper", upperPieces);
+    else upperPieces.push(builder.indices.length);
   }
   if (eggHasHalves(fields)) {
     // The lower half is turned over, half a turn about x, and both stand side by side.
@@ -381,12 +476,22 @@ export function createEggGeometry(fields: EggFields): THREE.BufferGeometry {
       }
     }
   }
+  const joined = needsManifold ? manifoldHalves(builder, plan, [lowerPieces, upperPieces]) : null;
+  if (joined && cacheKey) {
+    eggManifoldCache.set(cacheKey, joined);
+    trimByteLru(eggManifoldCache, EGG_MANIFOLD_CACHE_SIZE, EGG_MANIFOLD_CACHE_BYTES, (entry) => entry.byteLength);
+  }
+  return joined ? { positions: joined, indices: null } : { positions: builder.positions, indices: builder.indices };
+}
+
+/** The egg in its frame: y up, the bottom at y = 0, the middle of the frame on the axis. */
+export function createEggGeometry(fields: EggFields): THREE.BufferGeometry {
+  const raw = eggRawMesh(fields);
   const indexed = new THREE.BufferGeometry();
-  const joined = plan.hinge ? joinedHalves(builder, [lowerPieces, upperPieces]) : null;
-  indexed.setAttribute("position", new THREE.Float32BufferAttribute(joined ?? builder.positions, 3));
-  if (!joined) indexed.setIndex(builder.indices);
+  indexed.setAttribute("position", new THREE.Float32BufferAttribute(raw.positions, 3));
+  if (raw.indices) indexed.setIndex(raw.indices);
   const geometry = toCreasedNormals(indexed, THREE.MathUtils.degToRad(20));
-  indexed.dispose();
+  if (geometry !== indexed) indexed.dispose();
   geometry.computeBoundingBox();
   return geometry;
 }

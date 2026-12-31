@@ -15,15 +15,17 @@ const NOTICE_HELP: ReadonlyArray<{ section: GuideSection; keys: readonly Message
   { section: "faqOpensSlowly", keys: ["notice.projectShapesLoadFailed", "notice.openWithoutHistoryFailed"] },
   { section: "faqStandsStill", keys: ["edge.errorKernelRestart", "status.edgeKernelReopened", "shell.errorTooSlow", "cutOut.errorTooSlow", "deleteFace.errorTooSlow", "edge.errorPrepareTimeout", "edge.errorPreviewTimeout"] },
   { section: "faqCutLimit", keys: ["status.cutTooComplex", "status.holeMayStayLoose"] },
-  { section: "faqGroupingFails", keys: ["status.groupCutOpen", "status.groupNotMerged"] },
+  { section: "faqHoleRoom", keys: ["status.selectionToHoleWithRoom"] },
+  { section: "faqGroupingFails", keys: ["status.groupCutOpen", "status.groupCutOpenOne", "status.groupNotMerged"] },
   {
     section: "faqCutFails",
-    keys: ["status.cutOpenPart", "status.cutNotClean", "status.cutNotWatertightTooComplex", "status.cutLeftOpen", "status.holesTooLarge", "error.meshNotWatertight"],
+    keys: ["status.cutOpenPart", "status.cutOpenPartOne", "status.cutNotClean", "status.cutNotWatertightTooComplex", "status.cutLeftOpen", "status.cutLeftOpenOne", "status.holesTooLarge", "error.meshNotWatertight"],
   },
   {
     section: "faqFilletFails",
     keys: [
       "status.edgeWouldOpen",
+      "status.edgeWouldOpenOne",
       "status.edgeLargestNone",
       "edge.errorOverlappingGeometry",
       "edge.errorMeshTimeUp",

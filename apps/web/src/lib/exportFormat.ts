@@ -2,8 +2,11 @@
  * The format last chosen in the export window (Discussion #2686). Kept in browser storage so the
  * next export starts on the same format; browser storage may be blocked or hold an unknown value,
  * in which case the window falls back to STL without overwriting what was stored.
+ *
+ * The list is in the order the window offers them, layerling's own design format first; the marker
+ * positions of .export-format-slider in globals.css follow it.
  */
-export const EXPORT_FORMATS = ["stl", "3mf", "obj", "step", "svg", "dxf", "png", "lyl", "drawing"] as const;
+export const EXPORT_FORMATS = ["lyl", "stl", "3mf", "obj", "step", "svg", "dxf", "png", "drawing"] as const;
 export type ExportFormat = (typeof EXPORT_FORMATS)[number];
 
 export const DEFAULT_EXPORT_FORMAT: ExportFormat = "stl";

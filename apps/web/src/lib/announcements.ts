@@ -5,7 +5,8 @@ import { loadRepairing } from "@/lib/programFileRepair";
 /**
  * Announcements on the start page: a notice from the author with a start and an
  * end, such as a break with slower answers. Each one carries its whole text in
- * the languages it was written in; a language it lacks reads English.
+ * the languages it was written in; a language it lacks reads English. One that names
+ * `languages` shows only in those, as a card of its own beside the others.
  *
  * The list lives in announcements.json. A released copy has that file built in,
  * and also reads it live from the main branch on GitHub, so a new announcement or
@@ -43,6 +44,11 @@ export type Announcement = {
    * Copies older than this field keep it visible for its whole window.
    */
   dismissibleFrom?: string;
+  /**
+   * Shown only while the program speaks one of these, beside the others rather than instead of them. Its texts
+   * are written without English: copies older than this field then leave the entry out altogether.
+   */
+  languages?: Language[];
 };
 
 /**
@@ -75,7 +81,7 @@ function isAllowedAnnouncementLink(href: string): boolean {
   return !href.includes("..") && (/^https:\/\/[^\s]+$/i.test(href) || ANNOUNCEMENT_ASSET_PATH.test(href));
 }
 
-function imageOf(value: unknown): AnnouncementImage | undefined {
+function imageOf(value: unknown, required: Language = "en"): AnnouncementImage | undefined {
   if (!value || typeof value !== "object") return undefined;
   const record = value as Record<string, unknown>;
   const src = typeof record.src === "string" ? record.src.trim() : "";
@@ -84,9 +90,9 @@ function imageOf(value: unknown): AnnouncementImage | undefined {
   const height = typeof record.height === "number" && record.height > 0 ? record.height : 9;
   const image: AnnouncementImage = { src, width, height };
   if (typeof record.href === "string" && isAllowedAnnouncementLink(record.href.trim())) image.href = record.href.trim();
-  const alt = localizedTextOf(record.alt);
+  const alt = localizedTextOf(record.alt, required);
   if (alt) image.alt = alt;
-  const caption = localizedTextOf(record.caption);
+  const caption = localizedTextOf(record.caption, required);
   if (caption) image.caption = caption;
   if (record.layout === "side") image.layout = "side";
   if (record.frameless === true) image.frameless = true;
@@ -97,11 +103,13 @@ export type AnnouncementInline =
   | { kind: "text"; text: string }
   | { kind: "link"; label: string; href: string };
 
-function localizedTextOf(value: unknown): LocalizedAnnouncementText | null {
+/** `required` is English, or the first language of an entry bound to some; it then also stands in as the fallback. */
+function localizedTextOf(value: unknown, required: Language = "en"): LocalizedAnnouncementText | null {
   if (!value || typeof value !== "object") return null;
   const record = value as Record<string, unknown>;
-  if (typeof record.en !== "string" || !record.en.trim()) return null;
-  const text: LocalizedAnnouncementText = { en: record.en };
+  const fallback = record[required];
+  if (typeof fallback !== "string" || !fallback.trim()) return null;
+  const text: LocalizedAnnouncementText = { en: fallback };
   for (const language of LANGUAGES) {
     const translated = record[language];
     if (typeof translated === "string" && translated.trim()) text[language] = translated;
@@ -109,7 +117,7 @@ function localizedTextOf(value: unknown): LocalizedAnnouncementText | null {
   return text;
 }
 
-/** The announcements in a file, leaving out any that are not complete: an id, a valid window, a title and a text in English. */
+/** The announcements in a file, leaving out any that are not complete: an id, a valid window, a title and a text in English (or in the language it is bound to). */
 export function parseAnnouncements(data: unknown): Announcement[] {
   const list = data && typeof data === "object" && Array.isArray((data as { announcements?: unknown }).announcements)
     ? (data as { announcements: unknown[] }).announcements
@@ -121,13 +129,17 @@ export function parseAnnouncements(data: unknown): Announcement[] {
     const id = typeof record.id === "string" ? record.id.trim() : "";
     const from = typeof record.from === "string" ? record.from : "";
     const until = typeof record.until === "string" ? record.until : "";
-    const title = localizedTextOf(record.title);
-    const text = localizedTextOf(record.text);
+    const languages = Array.isArray(record.languages) ? LANGUAGES.filter((language) => (record.languages as unknown[]).includes(language)) : [];
+    // Bound to languages this copy does not have: not for anyone here.
+    if (record.languages !== undefined && languages.length === 0) continue;
+    const required = languages[0] ?? "en";
+    const title = localizedTextOf(record.title, required);
+    const text = localizedTextOf(record.text, required);
     if (!id || !title || !text) continue;
     const start = Date.parse(from);
     const end = Date.parse(until);
     if (!Number.isFinite(start) || !Number.isFinite(end) || end <= start) continue;
-    const image = imageOf(record.image);
+    const image = imageOf(record.image, required);
     const announcement: Announcement = image ? { id, from, until, title, text, image } : { id, from, until, title, text };
     if (record.dismissible === false) {
       announcement.dismissible = false;
@@ -135,6 +147,7 @@ export function parseAnnouncements(data: unknown): Announcement[] {
         announcement.dismissibleFrom = record.dismissibleFrom;
       }
     }
+    if (languages.length > 0) announcement.languages = languages;
     announcements.push(announcement);
   }
   return announcements;
@@ -158,7 +171,7 @@ export function isDismissibleAt(announcement: Announcement, now: number): boolea
  * a good part of what the start page loads first (gp33-23). It is there offline too, like every part of the program.
  */
 export async function bundledAnnouncementList(): Promise<Announcement[]> {
-  return parseAnnouncements((await loadRepairing(() => import("@/lib/announcements.json"))).default);
+  return parseAnnouncements((await loadRepairing(() => import("@/lib/announcements.json"), { dataOnly: true })).default);
 }
 
 /**

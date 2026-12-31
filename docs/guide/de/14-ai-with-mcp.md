@@ -112,7 +112,7 @@ Die KI arbeitet mit denselben Funktionen wie du, sie läuft über denselben Weg 
 | `layerling_magnet_pocket` | schneidet eine Tasche für einen runden Magneten (2 × 1 bis 12 × 3 mm oder eigene Größe) mit einer schmaleren Klebermulde darunter in eine ebene Fläche oder die Außenwand eines Zylinders oder Rohrs, nach derselben Prüfung, und dieselbe Tasche gegenüber im Teil, das dort anliegt; jede bleibt eine mit ihrem Teil gruppierte Aussparung |
 | `layerling_sweep_sketch` | zieht einen rechteckigen oder runden Querschnitt entlang eines Pfades aus Punkten als einen exakten Körper; ein geschlossener Pfad ergibt einen Ring |
 | `layerling_push_face` | zieht eine ebene Fläche heraus oder schneidet eine Tasche hinein, oder mehrere Flächen eines Körpers zugleich (`targetFaces`), mit Rand zur Kante und Eckenradius; das neue Teil ist ein Skizzenkörper, mit dem Körper gruppiert, oder mit `separate` ein freier eigener Körper |
-| `layerling_paint` | bemalt Teile eines Körpers in eigenen Farben für den Mehrfarbdruck (Bemalen): eine Fläche bis an ihre scharfen Kanten füllen, ein runder Fleck, ein Pinselstrich entlang eines Pfads, ein waagerechtes Band auf einer Höhe, ein Lasso in einer flachen Ansicht oder kleine verstreute Lücken füllen; radieren, alles abnehmen; mit dem Körper gespeichert und im 3MF als bemalte Flächen |
+| `layerling_paint` | bemalt Teile eines Körpers in eigenen Farben für den Mehrfarbdruck (Bemalen): eine Fläche bis an ihre scharfen Kanten füllen, ein runder Fleck, ein Pinselstrich entlang eines Pfads, ein waagerechtes Band auf einer Höhe, ein Lasso in einer flachen Ansicht oder kleine verstreute Lücken füllen; radieren, alles abnehmen; mit dem Körper gespeichert und im 3MF als bemalte Flächen; eine Farbe überall durch eine andere ersetzen |
 | `layerling_support_rib` | stellt eine dünne Stützrippe unter die untere Fläche eines schräg auf einer Kante gedruckten Teils, mit Brücken von einer Schicht Höhe (Stützrippe) |
 | `layerling_stencil_bridges` | hält die Teile einer Platte mit durchgehendem Text, die herausfallen würden, mit Stegen, die mit der Platte gruppiert werden, so breit und hoch wie angegeben (Schablonenstege) |
 | `layerling_mate_faces` | legt eine Fläche eines Objekts an die Fläche eines anderen, gegeneinander oder bündig, bringt zwei runde Flächen auf eine Achse oder setzt einen Punkt (oder bis zu drei Punktpaare) auf Zielpunkte |
@@ -141,8 +141,8 @@ Die KI arbeitet mit denselben Funktionen wie du, sie läuft über denselben Weg 
 | `layerling_change_edge_treatment` | gibt einer vorhandenen Fase oder Verrundung ein anderes Maß; die neueren werden neu angelegt |
 | `layerling_add_moulding` | legt ein Gesims, eine Sockelleiste oder einen Rahmen an gewählte Kanten, als eigenen Körper |
 | `layerling_hollow_object` | höhlt einen Körper mit gleichmäßiger Wand aus |
-| `layerling_cut_out` | schneidet einen oder mehrere Körper aus einem anderen aus, damit sie passen: die Teile bleiben (`partId` oder `partIds`), um das Spiel vergrößerte Kopien werden vom anderen Körper abgezogen; mit `keepBoth` (bei einem Teil) ist das Teil eine Schneidform, und der Körper wird an seinem Platz in zwei Teile geschnitten |
-| `layerling_punch` | stanzt den Umriss eines Körpers entlang x, y oder z ganz durch einen anderen oder `depth` mm tief hinein; der Stempel bleibt und muss ihn nicht berühren |
+| `layerling_cut_out` | schneidet einen oder mehrere Körper aus einem anderen aus, damit sie passen: die Teile bleiben (`partId` oder `partIds`), um das Spiel vergrößerte Kopien werden vom anderen Körper abgezogen; mit `keepBoth` (bei einem Teil) ist das Teil eine Schneidform, und der Körper wird an seinem Platz in zwei Teile geschnitten; `removeLoose` entfernt zudem lose Teile, die in einer hohlen Schnittform zurückbleiben |
+| `layerling_punch` | stanzt den Umriss eines Körpers entlang x, y oder z ganz durch einen anderen oder `depth` mm tief hinein; der Stempel bleibt und muss ihn nicht berühren; beim Durchstanzen entfernt `removeLoose` lose Kerne aus hohlen Umrissen |
 | `layerling_break_bricks` | bricht eine Mauer aus losen Ziegeln dort auf, wo ein anderer Körper sie überdeckt, bis zur Ruine |
 | `layerling_offset_object` | versetzt alle Flächen eines Körpers, für das Spiel einer Passung: vergrößert oder verkleinert ihn, oder legt die vergrößerte Kopie als Loch an, oder verschiebt nur die Seiten |
 | `layerling_list_faces` | listet die Flächen eines exakten Körpers |
@@ -157,6 +157,8 @@ Die KI arbeitet mit denselben Funktionen wie du, sie läuft über denselben Weg 
 | `layerling_create_sbc_board` | setzt eine SBC-Platine in echter Größe, wie {{ui:shape.sbcBoard}} in der Formenbibliothek - 27 Platinen wie Raspberry Pi, Pico, Arduino, ESP32 und BIGTREETECH Pi, mit Löchern und Anschlüssen, dem Spiel um die Randanschlüsse, der Position und als Aussparung für ein Gehäuse |
 | `layerling_create_fan` | setzt einen Lüfter in echter Größe, wie {{ui:shape.fan}} in der Formenbibliothek - 16 Radial- und Axiallüfter (etwa 5015-Radiallüfter oder 30 x 10 Axiallüfter); Einlass, Auslass und Schraubenlöcher können hinausreichen, um eine Wand zu durchschneiden |
 | `layerling_create_stepper_motor` | setzt einen Schrittmotor in echter Größe, wie {{ui:shape.stepperMotor}} in der Formenbibliothek - NEMA 17 mit 20, 34, 40, 48 oder 60 mm langem Körper; Zentrierbund, Schraubenlöcher und Stecker können hinausreichen, um eine Wand zu durchschneiden |
+| `layerling_create_linear_rail` | setzt eine Linearschiene in echter Größe, wie {{ui:shape.linearRail}} in der Formenbibliothek - MGN9 oder MGN12, 50 bis 1500 mm lang; als Loch schneidet sie ihren Sitz und ihre Schraubenlöcher aus |
+| `layerling_create_linear_carriage` | setzt den Wagen einer solchen Schiene - MGN9C, MGN9H, MGN12C oder MGN12H; mit `rail` sitzt er auf dieser Schiene und gleitet an ihr entlang |
 | `layerling_create_folding_handle` | setzt einen Klappgriff, wie {{ui:shape.foldingHandle}} in der Formenbibliothek: mit Lagern und Stiften fertig gedruckt, auf einer Fläche oder versenkt in einer eigenen Mulde |
 | `layerling_create_french_cleat` | setzt einen French Cleat, wie {{ui:shape.frenchCleat}} in der Formenbibliothek: eine Leiste für die Wand, eine für den Gegenstand oder beide, mit Schräge und gesenkten Schraubenlöchern |
 | `layerling_create_energy_chain` | setzt eine Energiekette, wie {{ui:shape.energyChain}} in der Formenbibliothek: ihre Glieder in einer Spirale in einem Stück gedruckt, 10 × 15 oder 15 × 20, auf Wunsch mit Endstücken und Türen |
@@ -168,6 +170,7 @@ Die KI arbeitet mit denselben Funktionen wie du, sie läuft über denselben Weg 
 | `layerling_fit_piece` | schneidet die Stelle, an der zwei Teile ineinandergehen, aus beiden heraus, als zwei kleine Stücke zum Vorabdruck (Passprobe erstellen) |
 | `layerling_printer_play` | liest, setzt oder löscht das Spiel deines Druckers ({{ui:workspace.printerPlay}} in den Einstellungen) und legt die Passprobe an, die es misst |
 | `layerling_brick_fit_test` | {{ui:library.section.bricks}}: {{ui:workspace.fitTestMake}} |
+| `layerling_pipe_test_rings` | {{ui:shape.pipeFitting}}: {{ui:pipeFitting.testRings}} |
 | `layerling_check_print` | prüft vor dem Druck, was schiefginge: zu dünne Wände für die Düse, schwebende Teile, wenig Halt auf der Platte, Überhänge und offene Netze (Druck prüfen) |
 | `layerling_check_layers` | zerlegt den Druck in Schichten und listet Schicht für Schicht, was schiefginge: Überhänge, Bereiche ohne Auflage, Brücken, dünne Wände, kleine Inseln, ein Teil im Druckbett (Druckanalyse) |
 | `layerling_split_bolt` | teilt eine Schraube oder Gewindestange längs durch die Achse und legt beide Hälften für den Druck auf die Schnittfläche, auf Wunsch mit Zentrierstiften |
@@ -189,7 +192,7 @@ Die KI arbeitet mit denselben Funktionen wie du, sie läuft über denselben Weg 
 | `layerling_simplify_mesh` | verringert die Dreieckszahl eines importierten Netzes, auf einen Anteil in Prozent oder auf eine Anzahl Dreiecke |
 | `layerling_make_exact` | macht aus einem importierten Netz einen exakten CAD-Körper: Ebenen, Zylinder, Kegel, Kugeln und Tori werden echte Flächen, damit Kanten sauber abrunden und STEP sie trägt |
 | `layerling_save_custom_shape` | legt Körper als eigene Form ab, auf dem Server oder im Browser, um sie in andere Entwürfe einzusetzen |
-| `layerling_new_design_from_selection` | legt einen neuen Entwurf nur aus den ausgewählten Körpern (oder `ids`) an; der offene Entwurf bleibt unverändert |
+| `layerling_new_design_from_selection` | legt einen neuen Entwurf nur aus den ausgewählten Körpern (oder `ids`) samt aktueller Ansicht an; optionales `remove: true` entfernt die kopierten Körper nach dem Speichern in einem Rückgängig-Schritt aus dem offenen Entwurf |
 | `layerling_list_custom_shapes` | listet die eigenen Formen auf dem Server und im Browser |
 | `layerling_insert_custom_shape` | setzt eine eigene Form in den offenen Entwurf, wahlweise an eine Stelle x/z |
 | `layerling_delete_custom_shape` | entfernt eine eigene Form; eingesetzte Körper bleiben |

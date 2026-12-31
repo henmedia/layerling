@@ -65,6 +65,19 @@ export function forgetDeflatedProjectEntries() {
 /** How long small files are deflated on the page's thread before it is handed back for a click or a frame. */
 export const PROJECT_ZIP_SLICE_MS = 8;
 
+/**
+ * How long a compression worker may go without answering before it counts as lost (plus 1 s per MB).
+ * fflate's browser worker wrapper attaches no `onerror` handler, so a worker killed by OOM or blocked
+ * by policy otherwise leaves `boundedProjectZip` unsettled forever and wedges the autosave queue.
+ */
+export const PROJECT_ZIP_WORKER_TIMEOUT_MS = 60_000;
+/**
+ * How long a worker has after that: a computer that slept through the limit runs this timer first thing on waking,
+ * before the worker, which slept as well, got to answer.
+ */
+export const PROJECT_ZIP_WORKER_GRACE_MS = 15_000;
+const zipWorkerTimeoutMs = (bytes: number) => PROJECT_ZIP_WORKER_TIMEOUT_MS + Math.ceil(bytes / (1024 * 1024)) * 1000;
+
 const now = () => (typeof performance !== "undefined" ? performance.now() : Date.now());
 
 // A hidden window may be frozen or closed at any moment, and its timers run late: there the archive is finished in one go.
@@ -80,6 +93,23 @@ function joinedBytes(parts: Uint8Array[]) {
   }
   return joined;
 }
+
+/**
+ * A large file goes to its worker in pieces of this size (Discussion #3224). The worker deflates off the page, but
+ * fflate takes the CRC-32 of each piece on it, at every save for the files that change: tens of MB of project.json
+ * with a long history, in one stretch, held a click back for seconds. Between two pieces the page gets its turn.
+ */
+export const PROJECT_ZIP_PIECE_BYTES = 1024 * 1024;
+
+/** One turn of the page's event loop. A MessageChannel, because timers are held back in a window out of view. */
+const nextTurn = () => new Promise<void>((resolve) => {
+  const channel = new MessageChannel();
+  channel.port1.onmessage = () => {
+    channel.port1.close();
+    resolve();
+  };
+  channel.port2.postMessage(null);
+});
 
 // fflate.zip starts one worker per large entry. Bound jobs during project saves,
 // including the automatic save performed before an imported project opens.
@@ -114,8 +144,18 @@ export function boundedProjectZip(
     let resting = false;
     let breather: MessageChannel | undefined;
     const workers = new Set<AsyncZipDeflate>();
+    const workerTimers = new Map<AsyncZipDeflate, ReturnType<typeof setTimeout>>();
+    const clearWorkerTimer = (stream: AsyncZipDeflate) => {
+      const timer = workerTimers.get(stream);
+      if (timer !== undefined) {
+        clearTimeout(timer);
+        workerTimers.delete(stream);
+      }
+    };
     const settle = () => {
       settled = true;
+      for (const timer of workerTimers.values()) clearTimeout(timer);
+      workerTimers.clear();
       breather?.port1.close();
       breather?.port2.close();
       breather = undefined;
@@ -173,6 +213,21 @@ export function boundedProjectZip(
       breather.port1.onmessage = resume;
       breather.port2.postMessage(null);
     }
+    // Hands a large file to its worker piece by piece; each piece is a copy, which the worker takes over.
+    async function pushInPieces(stream: AsyncZipDeflate, bytes: Uint8Array, armWorkerTimer: () => void) {
+      try {
+        for (let offset = 0; offset < bytes.byteLength; offset += PROJECT_ZIP_PIECE_BYTES) {
+          if (offset > 0 && !windowIsHidden()) await nextTurn();
+          if (settled) return;
+          // The time the page stood still between two pieces is not the worker's: it gets its full time from here.
+          armWorkerTimer();
+          const end = Math.min(bytes.byteLength, offset + PROJECT_ZIP_PIECE_BYTES);
+          stream.push(bytes.slice(offset, end), end === bytes.byteLength);
+        }
+      } catch (error) {
+        fail(error);
+      }
+    }
     function pump() {
       if (settled || ending || resting) return;
       try {
@@ -204,7 +259,17 @@ export function boundedProjectZip(
               : onThread ? new ZipDeflate(name, { level })
                 : new AsyncZipDeflate(name, { level });
           }
-          if (stream instanceof AsyncZipDeflate) workers.add(stream);
+          const asyncStream = stream instanceof AsyncZipDeflate ? stream : null;
+          const armWorkerTimer = () => {
+            if (!asyncStream) return;
+            clearWorkerTimer(asyncStream);
+            workerTimers.set(asyncStream, setTimeout(() => {
+              workerTimers.set(asyncStream, setTimeout(() => {
+                fail(new Error("Compressing the design timed out"));
+              }, PROJECT_ZIP_WORKER_GRACE_MS));
+            }, zipWorkerTimeoutMs(size)));
+          };
+          if (asyncStream) workers.add(asyncStream);
           // DOS dates use local getters; UTC midnight can become 1979 west of UTC.
           stream.mtime = new Date(1980, 0, 1);
           archive.add(stream);
@@ -214,6 +279,10 @@ export function boundedProjectZip(
           active++;
           stream.ondata = (error, data, final) => {
             if (settled) return;
+            if (asyncStream) {
+              if (error || final) clearWorkerTimer(asyncStream);
+              else armWorkerTimer();
+            }
             try {
               forward(error, data, final);
             } catch (failure) {
@@ -226,7 +295,7 @@ export function boundedProjectZip(
             }
             if (deflated && data.length > 0) deflated.push(data);
             if (final) {
-              if (stream instanceof AsyncZipDeflate) workers.delete(stream);
+              if (asyncStream) workers.delete(asyncStream);
               if (deflated && key !== undefined) {
                 keepDeflatedEntry(key, { data: joinedBytes(deflated), size: stream.size, crc: stream.crc, flag: (stream as { flag?: number }).flag });
               }
@@ -243,14 +312,18 @@ export function boundedProjectZip(
             const started = now();
             stream.push(isLazyZipFile(file) ? sizedLazyBytes(name, file) : file, true);
             held += now() - started;
+          } else if (asyncStream && size > PROJECT_ZIP_PIECE_BYTES) {
+            void pushInPieces(asyncStream, isLazyZipFile(file) ? sizedLazyBytes(name, file) : file, armWorkerTimer);
           } else if (isLazyZipFile(file)) {
             const bytes = sizedLazyBytes(name, file);
             // Made for this archive, so the worker may take the buffer: no copy as below.
+            armWorkerTimer();
             stream.push(bytes, true);
           } else {
             // AsyncZipDeflate transfers its input buffer to the worker. Keep the
             // caller's assets intact, as the previous zip() API did by default.
-            stream.push(stream instanceof AsyncZipDeflate ? file.slice() : file, true);
+            armWorkerTimer();
+            stream.push(asyncStream ? file.slice() : file, true);
           }
         }
       } catch (error) {

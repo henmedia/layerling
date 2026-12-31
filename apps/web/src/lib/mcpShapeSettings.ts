@@ -8,17 +8,19 @@ import { boxFrameHeightFollowerPatch } from "@/lib/boxFrame";
 import { isThreadProfile } from "@/lib/threadProfiles";
 import { normalizeHexColor } from "@/lib/coloredImport";
 import { holdsShapeLock } from "@/lib/shapeLock";
-import { GRIDFINITY_LABEL_OUTSIDE_KEYS, GRIDFINITY_OPEN_WALL_KEYS, GRIDFINITY_OVERHANG_KEYS, GRIDFINITY_PADDING_KEYS, normalizeGridfinityLabelOutside, gridfinityLabelTextPatch, gridfinityLabelWedgePatch, normalizeGridfinityLabelWedgeAngle, gridfinityListPatch, normalizeGridfinityStrip, normalizeGridfinityPuzzleSides, gridfinityOverhangPatch, gridfinityOutlineFit, gridfinityOutlineLimit, gridfinityOutlineNeedsLargePlate, gridfinityOutlineRemovalPatch, gridfinityPaddingPatch, gridfinityPlateSplit, gridfinityPlateToWorld, gridfinityShapePatch, normalizeGridfinityOutline, normalizeGridfinityType, type GridfinityWall } from "@/lib/gridfinityGeometry";
+import { GRIDFINITY_LABEL_OUTSIDE_KEYS, GRIDFINITY_LABEL_OUTSIDE_WIDTH_KEYS, GRIDFINITY_OPEN_WALL_KEYS, GRIDFINITY_OVERHANG_KEYS, GRIDFINITY_PADDING_KEYS, normalizeGridfinityLabelOutside, normalizeGridfinityLabelOutsideWidth, gridfinityLabelTextPatch, gridfinityLabelWedgePatch, normalizeGridfinityLabelWedgeAngle, gridfinityListPatch, normalizeGridfinityStrip, normalizeGridfinityPuzzleSides, gridfinityOverhangPatch, gridfinityOutlineFit, gridfinityOutlineLimit, gridfinityOutlineNeedsLargePlate, gridfinityOutlineRemovalPatch, gridfinityPaddingPatch, gridfinityPlateSplit, gridfinityPlateToWorld, gridfinityShapePatch, normalizeGridfinityOutline, normalizeGridfinityType, type GridfinityWall } from "@/lib/gridfinityGeometry";
 import { loftFrameSize, loftMeasuresPatch, loftShapePatch, loftStoredMeasures, type LoftMeasures } from "@/lib/loftGeometry";
-import { eggFootprint, eggFromSize, eggPartsPatch, isParametricEgg, normalizeEggParts } from "@/lib/eggPlan";
+import { eggFootprint, eggFromSize, eggOpenWallPatch, eggPartsPatch, isParametricEgg, normalizeEggParts } from "@/lib/eggPlan";
 import { getPrinterPlay } from "@/lib/printerPlay";
+import { isParametricLatch, latchFromSize, normalizeLatchPart } from "@/lib/latchShape";
+import { isToothedPulleyGroove } from "@/lib/pulleyBelts";
 import { normalizePulleyGroove, pulleySizedPatch } from "@/lib/pulleyGeometry";
 import { footprintFollowerPatch, worldBoxOfShapes } from "@/lib/scaleByPercent";
 import { heightPatchKeepingBase, shapeIsTurned } from "@/lib/rotationPivot";
 import { cleanNearZero, isNonSolidShape, keepsRoundFootprint, resizedShapeSize, shapeDepth, shapeHasTaper, shapeLocalOffset, shapeTaperDimensions, shapeWidth, staysRoundWhenSized } from "@/lib/workplaneShapes";
 import { polygonFlatAngle, regularPolygonAspect } from "@/lib/regularPolygonFootprint";
 import { normalizePolygonCornerRadius } from "@/lib/roundedPolygonGeometry";
-import { normalizeTrapezohedronSides, trapezohedronSizeForSides } from "@/lib/trapezohedronShape";
+import { normalizeTrapezohedronFlat, normalizeTrapezohedronSides, trapezohedronSizeForSides } from "@/lib/trapezohedronShape";
 import { snapFitCatchBox, snapFitPlan } from "@/lib/snapFit";
 import { normalizeRibStyle, ribBoxWidth } from "@/lib/rib";
 import { normalizePortClearance, normalizePortCorner } from "@/lib/portGeometry";
@@ -57,13 +59,15 @@ import { DEFAULT_SKADIS_PATTERN_RIB, normalizeSkadisPatternRib } from "@/lib/ska
  */
 export const MCP_SHAPE_SETTING_KEYS = [
   "steps", "sides", "bevel", "segments",
-  "topRadius", "baseRadius", "curvedConeTop", "curvedConeBend", "shapedTop", "shapedBottom", "shapedBottomMode", "shapedTopRim", "shapedBottomRim", "shapedWall", "shapedSide", "shapedWidest", "shapedFullness",
+  "topRadius", "baseRadius", "curvedConeTop", "curvedConeBend", "trapezohedronTopFlat", "trapezohedronBottomFlat", "shapedTop", "shapedBottom", "shapedBottomMode", "shapedTopRim", "shapedBottomRim", "shapedWall", "shapedSide", "shapedWidest", "shapedFullness",
   "turningKnobGrip", "turningKnobDiameter", "turningKnobLobes", "turningKnobNotchDepth", "turningKnobTipRadius", "turningKnobLength", "turningKnobHubDiameter", "turningKnobArmWidth", "turningKnobArmTipWidth", "turningKnobFlutes", "turningKnobFluteDepth", "turningKnobCollarHeight", "turningKnobCollarDiameter", "turningKnobChamfer", "turningKnobCenter", "turningKnobHexSize", "turningKnobHexAcrossFlats", "turningKnobHexHoleDiameter", "turningKnobPocketDepth", "turningKnobPocketSide", "turningKnobPocketRoom", "turningKnobInsertSize", "turningKnobInsertDiameter", "turningKnobInsertLength", "turningKnobHoleDepth",
-  "keyholeShank", "keyholeLip", "arrowStyle", "arrowShaft", "arrowHead", "arrowHeadWidth", "arrowAngle", "arrowDouble", "arrowReverse", "headCrown", "headJaw", "headNeck", "headTop", "headNeckStraight", "eggParts", "eggWidth", "eggHeight", "eggWidest", "eggBase", "eggHole", "eggWall", "eggGap", "eggNeck", "eggPitch", "eggBead", "eggTeeth", "eggToothHeight", "eggCrackAt", "eggCrackWidth", "eggCrackDepth", "topWidth", "topDepth",
+  "shelfConnectorType", "shelfConnectorBoardThickness", "shelfConnectorPerArm", "shelfConnectorBoardRight", "shelfConnectorBoardLeft", "shelfConnectorBoardFront", "shelfConnectorBoardBack", "shelfConnectorBoardBottom", "shelfConnectorBoardSide", "shelfConnectorAlign", "shelfConnectorClearance", "shelfConnectorArmLength", "shelfConnectorGripDepth", "shelfConnectorWall", "shelfConnectorBase", "shelfConnectorBrace", "shelfConnectorBraceSize", "shelfConnectorBaseScrews", "shelfConnectorSideScrews", "shelfConnectorScrewHole", "shelfConnectorScrewHead", "shelfConnectorStandOnCorner", "shelfConnectorCountersinkInside",
+  "pipeFittingType", "pipeFittingCurvedBranch", "pipeFittingAngle", "pipeFittingBendRadius", "pipeFittingMiddleLength", "pipeFittingWall", "pipeFittingClearance", "pipeFittingEndAConnection", "pipeFittingEndADiameter", "pipeFittingEndALength", "pipeFittingEndACentre", "pipeFittingEndBConnection", "pipeFittingEndBDiameter", "pipeFittingEndBLength", "pipeFittingEndBCentre", "pipeFittingEndCConnection", "pipeFittingEndCDiameter", "pipeFittingEndCLength",
+  "keyholeShank", "keyholeLip", "arrowStyle", "arrowShaft", "arrowHead", "arrowHeadWidth", "arrowAngle", "arrowDouble", "arrowReverse", "headCrown", "headJaw", "headNeck", "headTop", "headNeckStraight", "eggParts", "eggWidth", "eggHeight", "eggWidest", "eggBase", "eggHole", "eggWall", "eggPointedCeiling", "eggGap", "eggNeck", "eggPitch", "eggBead", "eggOpenWall", "eggOpenWallCell", "eggOpenWallWeb", "eggOpenWallSeed", "eggOpenWallSupportFree", "eggTeeth", "eggToothHeight", "eggCrackAt", "eggCrackWidth", "eggCrackDepth", "topWidth", "topDepth",
   "screwBossFastener", "screwBossSize", "screwBossHole", "screwBossHoleDepth", "screwBossDiameter", "screwBossGussets", "screwBossGussetHeight", "screwBossGussetThickness", "snapFitPart", "latchPart", "latchWidth", "latchGrip", "latchSpacing", "snapFitThickness", "snapFitUndercut", "snapFitClearance", "snapFitLeadAngle", "snapFitRetainAngle", "snapFitFoot", "ribStyle", "ribTop", "ribFoot", "ribThickness", "ribFootThickness", "ribFootShape",
   "taperTopWidth", "taperTopDepth", "taperBottomWidth", "taperBottomDepth",
   "extrudeTwist", "extrudeTopOffsetX", "extrudeTopOffsetZ", "slopeEnd", "slopeSide", "slopeCurve", "slopeFrom", "sideDrop", "sideCurve", "narrowEnd", "narrowSide", "narrowCurve", "narrowStart", "narrowBoth",
-  "teeth", "toothSize", "toothWidth", "centerHoleSize", "boreForm", "boreFlat", "boreTeeth", "boreClearance", "boreRotation", "hirthSteepFlank", "hirthReverse", "patties", "pulleyGroove", "pulleyDiameter", "pulleyGrooveAngle", "pulleyGrooveDepth", "pulleyGrooveWidth", "pulleyRopeDiameter", "pulleyThrustRing", "pulleyThrustRingHeight", "pulleyThrustRingDiameter", "pulleyBearing", "pulleyBearingCount", "pulleyBeltWidth", "pulleyFlange", "pulleyFlangeRise", "pulleyHubHeight", "pulleyHubDiameter", "bearingBore", "bearingOuterDiameter", "bearingWidth", "bearingClearance", "bearingRidgeDepth", "gearType", "helixAngle", "bevelHelixAngle", "ringRackHelixAngle", "ringRackHerringbone", "helixQuality", "gearProfile", "gearPressureAngle", "gearBacklash", "gearRim", "wormStarts", "wormDiameterFactor", "wormHand", "wormThroated", "ratchetToothDepth", "ratchetDirection",
+  "teeth", "toothSize", "toothWidth", "centerHoleSize", "boreForm", "boreFlat", "boreTeeth", "boreKeyWidth", "boreClearance", "boreRotation", "hirthSteepFlank", "hirthReverse", "patties", "pulleyGroove", "pulleyDiameter", "pulleyGrooveAngle", "pulleyGrooveDepth", "pulleyGrooveWidth", "pulleyRopeDiameter", "pulleyThrustRing", "pulleyThrustRingHeight", "pulleyThrustRingDiameter", "pulleyBearing", "pulleyBearingCount", "pulleyBeltWidth", "pulleyFlange", "pulleyFlangeRise", "pulleyHubHeight", "pulleyHubDiameter", "bearingBore", "bearingOuterDiameter", "bearingWidth", "bearingClearance", "bearingRidgeDepth", "gearType", "helixAngle", "bevelHelixAngle", "ringRackHelixAngle", "ringRackHerringbone", "helixQuality", "gearProfile", "gearPressureAngle", "gearBacklash", "gearRim", "wormStarts", "wormDiameterFactor", "wormHand", "wormThroated", "ratchetToothDepth", "ratchetDirection",
   "threadRole", "threadHead", "threadHand", "threadProfile", "threadTaper", "threadDiameter", "threadPitch",
   "threadClearance", "threadBoltClearance", "threadAxialClearance", "threadStarts", "threadDepth", "threadFlankAngle", "threadQuality", "threadHeadHeight", "threadChamfer", "threadChamferBottom",
   "threadHeadChamfer", "threadHeadDiameter", "threadNutSize", "threadWingWidth", "threadKnobLobes", "threadKnobNotch", "threadDrive", "threadDriveSize", "threadDriveDepth", "threadCollarHeight", "threadCollarDiameter",
@@ -71,16 +75,16 @@ export const MCP_SHAPE_SETTING_KEYS = [
   "starPoints", "starInnerSize", "starOuterFillet", "starInnerFillet", "starQuality",
   "heartTipFillet", "heartQuality",
   "crescentThickness", "crescentTipFillet", "crescentQuality", "sectorAngle", "sectorInnerDiameter", "sectorEndRadius",
-  "tubeBoreHole", "tClipSeatWall", "hingeKnuckles", "hingeKnuckleWidth", "hingeStyle", "hingeConeSize", "hingeSnapGrip", "hingeTeardrop", "hingePinTight", "hingePinDiameter", "hingeLeafThickness", "hingeClearance", "hingePinless", "hingeAngle", "hingeScrewHoles", "hingeScrewDiameter", "hingeScrewSpacing", "hingeScrewAcross", "hingeScrewCountersink", "hingeCornerRadius", "hingeLeafStyle", "hingeScrewHead", "hingeNutWidth",
+  "tubeBoreHole", "bellEnd", "bellDepth", "bellClearance", "tClipSeatWall", "hingeKnuckles", "hingeKnuckleWidth", "hingeStyle", "hingeConeSize", "hingeSnapGrip", "hingeTeardrop", "hingePinTight", "hingePinDiameter", "hingeLeafThickness", "hingeClearance", "hingePinless", "hingeAngle", "hingeScrewHoles", "hingeScrewDiameter", "hingeScrewSpacing", "hingeScrewAcross", "hingeScrewCountersink", "hingeCornerRadius", "hingeLeafStyle", "hingeScrewHead", "hingeNutWidth",
   "gridfinityType", "gridfinityLip", "gridfinityMagnets", "gridfinityHalfGrid", "gridfinityLargePlate", "gridfinitySwallowtail", "gridfinitySwallowtailClearance", "gridfinitySwallowtailCorners", "gridfinityTrayRim", "gridfinityClipNotches", "gridfinityClipCount", "gridfinityHalfCells", "gridfinityPuzzle", "gridfinityPuzzleSides", "gridfinityPuzzleFit", "gridfinityStrip",
-  "gridfinityLabelBack", "gridfinityLabelFront", "gridfinityLabelLeft", "gridfinityLabelRight", "gridfinityLabelBackWidth", "gridfinityLabelBackLength", "gridfinityLabelBackOffset", "gridfinityLabelFrontWidth", "gridfinityLabelFrontLength", "gridfinityLabelFrontOffset", "gridfinityLabelLeftWidth", "gridfinityLabelLeftLength", "gridfinityLabelLeftOffset", "gridfinityLabelRightWidth", "gridfinityLabelRightLength", "gridfinityLabelRightOffset", "gridfinityLabelCorner", "gridfinityLabelCornerSize", "gridfinityLabelSwap", "gridfinityLabelOutsideBack", "gridfinityLabelOutsideFront", "gridfinityLabelOutsideLeft", "gridfinityLabelOutsideRight", "gridfinityLabelWedgeAngle", "gridfinityLabelWedgePullBack", "gridfinityLabelWedgePullFront", "gridfinityLabelWedgePullLeft", "gridfinityLabelWedgePullRight",
+  "gridfinityLabelBack", "gridfinityLabelFront", "gridfinityLabelLeft", "gridfinityLabelRight", "gridfinityLabelBackWidth", "gridfinityLabelBackLength", "gridfinityLabelBackOffset", "gridfinityLabelFrontWidth", "gridfinityLabelFrontLength", "gridfinityLabelFrontOffset", "gridfinityLabelLeftWidth", "gridfinityLabelLeftLength", "gridfinityLabelLeftOffset", "gridfinityLabelRightWidth", "gridfinityLabelRightLength", "gridfinityLabelRightOffset", "gridfinityLabelCorner", "gridfinityLabelCornerSize", "gridfinityLabelSwap", "gridfinityLabelOutsideBack", "gridfinityLabelOutsideFront", "gridfinityLabelOutsideLeft", "gridfinityLabelOutsideRight", "gridfinityLabelWedgeAngle", "gridfinityLabelWedgePullBack", "gridfinityLabelWedgePullFront", "gridfinityLabelWedgePullLeft", "gridfinityLabelWedgePullRight", "gridfinityLabelOutsideLengthBack", "gridfinityLabelOutsideLengthFront", "gridfinityLabelOutsideLengthLeft", "gridfinityLabelOutsideLengthRight", "gridfinityLabelOutsideWidthBack", "gridfinityLabelOutsideWidthFront", "gridfinityLabelOutsideWidthLeft", "gridfinityLabelOutsideWidthRight",
   "gridfinityLabelBackText", "gridfinityLabelFrontText", "gridfinityLabelLeftText", "gridfinityLabelRightText", "gridfinityLabelFont", "gridfinityLabelColor", "gridfinityLabelTextSize",
   "gridfinityScoopBack", "gridfinityScoopFront", "gridfinityScoopLeft", "gridfinityScoopRight", "gridfinityScoopRadius", "gridfinityFloorHeight", "gridfinityOpenBack", "gridfinityOpenFront", "gridfinityOpenLeft", "gridfinityOpenRight", "gridfinityLipChamfer", "gridfinityLipStoppers", "gridfinityWallThickness", "gridfinityPaddingBack", "gridfinityPaddingFront", "gridfinityPaddingLeft", "gridfinityPaddingRight", "gridfinityOverhangBack", "gridfinityOverhangFront", "gridfinityOverhangLeft", "gridfinityOverhangRight", "gridfinityOverhangChamfer", "gridfinityOverhangSolid", "gridfinityOverhangLipOnGrid", "gridfinityCornerRadius", "gridfinityBinCornerRadius",
   "gridfinityCompartmentsX", "gridfinityCompartmentsZ", "gridfinityDividerThickness", "gridfinityDividerHeight", "gridfinityDividerPositionsX", "gridfinityDividerPositionsZ", "gridfinityCompartmentLabels", "gridfinityCompartmentSplits", "gridfinityOpenings", "gridfinityOpeningCorner", "gridfinityOpeningCornerSize", "gridfinityOutline",
   "knurlPattern", "knurlCount", "knurlDepth", "knurlAngle", "knurlChamfer",
   "dovetailNeckWidth", "dovetailClearance",
   "skadisClearance", "skadisFillet", "skadisRound", "skadisPart", "skadisWall", "skadisFloor", "skadisCornerRadius", "skadisBoard", "skadisScrewHoles", "skadisScrewSpacing", "skadisScrewSize", "skadisBoardPattern", "skadisPatternRib", "skadisDividersX", "skadisDividersZ", "skadisDividerThickness", "skadisDividerHeight", "skadisDividerInsert", "skadisLabel", "skadisLabelWidth", "skadisLabelHeight", "skadisLabelThickness", "skadisNotchLeft", "skadisNotchFront", "skadisNotchRight", "skadisHookEveryRow", "skadisHookMarks", "skadisHookCount", "skadisNotchWidth", "skadisNotchDepth", "skadisSlotChamfer", "skadisSplitBed", "skadisOpenEdges", "skadisRailSlot", "skadisHookStyle", "skadisArm", "skadisArmThickness", "skadisTip", "skadisOpening", "skadisForkGap", "skadisSnapLock",
-  "loftBottomOutline", "loftTopOutline", "loftBottomWidth", "loftBottomDepth", "loftTopWidth", "loftTopDepth", "loftBottomCorner", "loftTopCorner", "loftBottomSides", "loftTopSides", "loftOffsetX", "loftOffsetZ", "loftWall", "loftTopWall", "loftBottomLip", "loftTopLip", "loftTwist", "loftTiltX", "loftTiltZ", "loftSmooth", "loftSegments", "loftSections", "loftThrough", "slotEndRatio", "coveRadius", "coveLand", "torusTubeRatio", "torusAngle", "torusRingAngle", "cylinderAngle", "boxFrame", "boxFrameX", "boxFrameY", "boxFrameZ", "boxFrameInnerOwn", "boxFrameInnerRadius", "boxFrameInnerEach", "boxFrameInnerTop", "boxFrameInnerFront", "boxFrameInnerSide", "torusHollow", "torusWall",
+  "loftBottomOutline", "loftTopOutline", "loftBottomWidth", "loftBottomDepth", "loftTopWidth", "loftTopDepth", "loftBottomCorner", "loftTopCorner", "loftBottomSides", "loftTopSides", "loftOffsetX", "loftOffsetZ", "loftWall", "loftTopWall", "loftBottomLip", "loftTopLip", "loftTwist", "loftTiltX", "loftTiltZ", "loftSmooth", "loftSegments", "loftSections", "loftThrough", "slotEndRatio", "coveRadius", "coveLand", "torusTubeRatio", "torusAngle", "torusRingAngle", "cylinderAngle", "boxFrame", "boxFrameX", "boxFrameY", "boxFrameZ", "boxFrameEven", "boxFrameInnerOwn", "boxFrameInnerRadius", "boxFrameInnerEach", "boxFrameInnerTop", "boxFrameInnerFront", "boxFrameInnerSide", "torusHollow", "torusWall",
   "screwHoleShaft", "screwHoleHeadDepth", "screwHoleAngle", "drillPointAngle", "cornerRelief", "flareBottom", "flareTop", "flareChamfer", "screwHoleSlot", "screwHoleRecess", "screwHoleChamfer", "portProfile", "portClearance",
   "cornerFillet", "polygonFlat", "polygonRoof", "topBottomFillet", "bottomFillet", "roundedBoxQuality",
   "bentTubeProfile", "bentTubeInnerProfile", "bentTubeSize", "bentTubeProfileWidth", "bentTubeWall", "bentTubeQuality", "bentTubeSegments",
@@ -90,6 +94,8 @@ export const MCP_SHAPE_SETTING_KEYS = [
   "houseRoofType", "houseRoofPitch", "houseRoofLowerPitch", "houseRoofBreak", "houseRoofHip", "houseRoofOverhang", "houseRoofEdge",
   "stairsRise", "stairsRisers", "stairsWidth", "stairsTread", "stairsLanding", "stairsStyle", "stairsPlank", "stairsStringer", "stairsRailing", "stairsRailHeight", "stairsRailThickness",
   "marbleTrackType", "marbleTrackFloor", "marbleTrackMarble", "marbleTrackPlay", "marbleTrackWall", "marbleTrackLength", "marbleTrackRadius", "marbleTrackAngle", "marbleTrackTurn", "marbleTrackSlope", "marbleTrackSolid", "marbleTrackPinHole",
+  "towerPart", "towerPlan", "towerBracing", "towerFace", "towerLeg", "towerBrace", "towerHeight", "towerBay", "towerEnd", "towerTaper", "towerPlate", "towerMargin", "towerBolt", "towerPipe", "towerPipeWall", "towerPipeLength", "towerPin", "towerPinLength", "towerPlay", "towerScale", "towerMinRod",
+  "panelScaleType", "panelScaleDiameter", "panelScaleAngle", "panelScaleLength", "panelScaleFrom", "panelScaleTo", "panelScaleSteps", "panelScaleMinor", "panelScaleTickLength", "panelScaleTickWidth", "panelScaleTextSize", "panelScaleNumbers", "panelScaleArc",
   "platformLength", "platformWidth", "platformThickness", "platformFrame", "platformGrating", "platformBarsAlong", "platformBar", "platformGap", "platformCrossBar", "platformCrossSpacing", "platformReliefDepth", "platformMinimum", "platformRailFront", "platformRailBack", "platformRailLeft", "platformRailRight", "platformRailHeight", "platformRailThickness", "platformPostSpacing", "platformMidrail", "platformToePlate", "platformToeHeight", "platformOpening", "platformOpeningWidth", "platformOpeningOffset",
   "brickType", "brickLength", "brickWidth", "brickPlates", "brickStuds", "brickHollow", "brickScale", "brickPitch", "brickPlay", "brickPlayUnder", "brickPlayPins", "brickWall", "brickArm",
   "brailleText", "brailleGrade", "brailleDotDiameter", "brailleDotHeight", "brailleDotSpacing", "brailleCellSpacing", "brailleLineSpacing", "braillePlate", "braillePlateThickness", "brailleMargin", "braillePlateWidth", "braillePlateDepth",
@@ -172,7 +178,8 @@ export function mcpGridfinityPaddingPatch(target: WorkplaneShape, patch: Partial
   if (type === "baseplate" && normalizeGridfinityOutline(target.gridfinityOutline)) return {};
   // An overhang or a wedge (Discussion #2509) makes a bin's box larger than its units, so a change from or to such a
   // bin counts the units as the panel does; read as they stand, the box came out a unit off.
-  const reachKeys = [...Object.values(GRIDFINITY_OVERHANG_KEYS), ...Object.values(GRIDFINITY_LABEL_OUTSIDE_KEYS), ...Object.values(GRIDFINITY_OPEN_WALL_KEYS), "gridfinityLabelWedgeAngle"] as const;
+  // A wedge's label width changes its reach too.
+  const reachKeys = [...Object.values(GRIDFINITY_OVERHANG_KEYS), ...Object.values(GRIDFINITY_LABEL_OUTSIDE_KEYS), ...Object.values(GRIDFINITY_LABEL_OUTSIDE_WIDTH_KEYS), ...Object.values(GRIDFINITY_OPEN_WALL_KEYS), "gridfinityLabelWedgeAngle"] as const;
   // A key in the patch counts also when it is undefined: that is how "none" takes a wedge away.
   const after = { ...target, ...Object.fromEntries(reachKeys.flatMap((key) => (key in patch ? [[key, patch[key]]] : []))) };
   const reaches = [target, after].some((shape) => Object.values(GRIDFINITY_OVERHANG_KEYS).some((key) => (shape[key] ?? 0) > 0) || Object.values(GRIDFINITY_LABEL_OUTSIDE_KEYS).some((key) => shape[key] === "wedge"));
@@ -203,26 +210,29 @@ export function mcpGridfinityOverhangPatch(target: WorkplaneShape, patch: Partia
 }
 
 /**
- * What an update writes for a bin given a wall label, the wedges' angle or a side's open switch (Discussion #2509), as
- * the settings panel writes it: the box with the wedges' reach, after any overhang given with it, and the bin moved by
- * half the change, so its feet stay where they are. A pocket or a wedge given turns its side's open switch off, unless
- * the same update switches it on. Nothing for anything but a bin, nor for a wall label other than "none", "wall" or
- * "wedge" or an angle that is no number; a size or place given is the whole bin's.
+ * What an update writes for a bin or a tray given a wall label, a label's width, the wedges' angle or a side's open
+ * switch (Discussion #2509), as the settings panel writes it: the box with the wedges' reach, after any overhang given
+ * with it, and the part moved by half the change, so a bin's feet and a tray's body stay where they are. A pocket or a
+ * wedge given turns its side's open switch off, unless the same update switches it on. Nothing for a baseplate or a
+ * change of type, nor for a wall label other than "none", "wall" or "wedge" or an angle or width that is no number; a
+ * size or place given is the whole box's.
  */
 export function mcpGridfinityLabelWedgePatch(target: WorkplaneShape, patch: Partial<WorkplaneShape>, params: Record<string, unknown>): Partial<WorkplaneShape> {
   if (target.kind !== "gridfinity") return {};
-  if (normalizeGridfinityType(patch.gridfinityType ?? target.gridfinityType) !== "bin" || normalizeGridfinityType(target.gridfinityType) !== "bin") return {};
+  const type = normalizeGridfinityType(target.gridfinityType);
+  if (type === "baseplate" || normalizeGridfinityType(patch.gridfinityType ?? target.gridfinityType) !== type) return {};
   const number = (value: unknown) => typeof value === "number" && Number.isFinite(value);
+  const widths = Object.values(GRIDFINITY_LABEL_OUTSIDE_WIDTH_KEYS).filter((key) => number(params[key]));
   const walls = Object.keys(GRIDFINITY_LABEL_OUTSIDE_KEYS) as GridfinityWall[];
   const keys = Object.values(GRIDFINITY_LABEL_OUTSIDE_KEYS).filter((key) => params[key] === "none" || normalizeGridfinityLabelOutside(params[key]) !== undefined);
   // A side switched open whose wall is given a pocket or a wedge, and no switch, is switched off.
   const closed = walls.filter((wall) => normalizeGridfinityLabelOutside(params[GRIDFINITY_LABEL_OUTSIDE_KEYS[wall]]) !== undefined && target[GRIDFINITY_OPEN_WALL_KEYS[wall]] === true && typeof params[GRIDFINITY_OPEN_WALL_KEYS[wall]] !== "boolean");
   const opens = Object.values(GRIDFINITY_OPEN_WALL_KEYS).filter((key) => typeof params[key] === "boolean");
   const angle = number(params.gridfinityLabelWedgeAngle);
-  if (!keys.length && !opens.length && !angle) return {};
-  const change = { ...Object.fromEntries(keys.map((key) => [key, normalizeGridfinityLabelOutside(params[key])])), ...Object.fromEntries(opens.map((key) => [key, params[key] === true])), ...Object.fromEntries(closed.map((wall) => [GRIDFINITY_OPEN_WALL_KEYS[wall], false])), ...(angle ? { gridfinityLabelWedgeAngle: normalizeGridfinityLabelWedgeAngle(params.gridfinityLabelWedgeAngle) } : {}) };
-  // The bin as it was, after anything else this update sizes it by.
-  const before = { ...target, ...patch, ...Object.fromEntries([...keys, ...opens].map((key) => [key, target[key]])), gridfinityLabelWedgeAngle: target.gridfinityLabelWedgeAngle };
+  if (!keys.length && !opens.length && !angle && !widths.length) return {};
+  const change = { ...Object.fromEntries(keys.map((key) => [key, normalizeGridfinityLabelOutside(params[key])])), ...Object.fromEntries(opens.map((key) => [key, params[key] === true])), ...Object.fromEntries(closed.map((wall) => [GRIDFINITY_OPEN_WALL_KEYS[wall], false])), ...(angle ? { gridfinityLabelWedgeAngle: normalizeGridfinityLabelWedgeAngle(params.gridfinityLabelWedgeAngle) } : {}), ...Object.fromEntries(widths.map((key) => [key, normalizeGridfinityLabelOutsideWidth(params[key])])) };
+  // The bin or tray as it was, after anything else this update sizes it by.
+  const before = { ...target, ...patch, ...Object.fromEntries([...keys, ...opens, ...widths].map((key) => [key, target[key]])), gridfinityLabelWedgeAngle: target.gridfinityLabelWedgeAngle };
   return { ...change, ...mcpGrownBin(before, gridfinityLabelWedgePatch(before, change), params) };
 }
 
@@ -413,6 +423,33 @@ export function mcpGridfinityListParams(params: Record<string, unknown>) {
 }
 
 /**
+ * Maps explicit MCP box dimensions (`width`, `depth`, `height`, `size`) on a parametric latch onto
+ * `latchWidth` / `latchSpacing` and the matching `latchBox`, matching typed fields, ruler and handles
+ * (`latchSizedPatch`), while letting explicit `latchWidth` / `latchSpacing` parameters win.
+ */
+export function mcpLatchSizePatch(
+  target: WorkplaneShape,
+  patch: Partial<WorkplaneShape>,
+  params: Record<string, unknown>,
+): Partial<WorkplaneShape> {
+  if (!isParametricLatch(target)) return {};
+  const { width, depth, height, size: _size, ...rest } = patch;
+  if (width === undefined && depth === undefined && height === undefined) return {};
+  const partChanged = rest.latchPart !== undefined && normalizeLatchPart(rest.latchPart) !== normalizeLatchPart(target.latchPart);
+  const asked = partChanged
+    ? { ...target, ...rest, width: undefined, depth: undefined, height: undefined }
+    : { ...target, ...rest };
+  const isClip = normalizeLatchPart(asked.latchPart) === "clip";
+  const widthAsked = params.latchWidth !== undefined;
+  const spacingAsked = params.latchSpacing !== undefined;
+  return latchFromSize(asked, {
+    width: (isClip ? spacingAsked : widthAsked) ? undefined : width,
+    depth,
+    height: (isClip ? widthAsked : spacingAsked) ? undefined : height,
+  });
+}
+
+/**
  * update_object's width, depth, size or height on a GT2 pulley: as a dragged handle does, they become the teeth that
  * come nearest that diameter and the belt width that gives that height (pulleySizedPatch). Before, they were dropped
  * without a word, because the pulley's box follows from its measures. Teeth or a belt width asked for in the same call
@@ -426,7 +463,8 @@ export function mcpPulleySizePatch(target: WorkplaneShape, patch: Partial<Workpl
     if (width === undefined && depth === undefined && height === undefined && !Object.keys(rest).some((key) => key.startsWith("egg"))) return {};
     // Other parts take their own starting gap along, as in the inspector; a gap or a bead asked for in the same call wins.
     const { eggParts: _parts, ...started } = rest.eggParts === undefined ? {} as ReturnType<typeof eggPartsPatch> : eggPartsPatch(target, normalizeEggParts(rest.eggParts), getPrinterPlay());
-    const settings = { ...started, ...Object.fromEntries(Object.entries(rest).filter(([key]) => key.startsWith("egg"))) };
+    const openWallStart: Partial<ReturnType<typeof eggOpenWallPatch>> = rest.eggOpenWall === true && !target.eggOpenWall ? eggOpenWallPatch(true) : {};
+    const settings = { ...started, ...openWallStart, ...Object.fromEntries(Object.entries(rest).filter(([key]) => key.startsWith("egg"))) };
     const asked = { ...target, ...settings } as WorkplaneShape;
     const sized = eggFromSize(asked, {
       width: rest.eggWidth === undefined ? width : undefined,
@@ -434,8 +472,8 @@ export function mcpPulleySizePatch(target: WorkplaneShape, patch: Partial<Workpl
       height: rest.eggHeight === undefined ? height : undefined,
     });
     const box = eggFootprint({ ...asked, ...sized });
-    const { eggGap = started.eggGap, eggBead = started.eggBead } = rest;
-    return { ...(eggGap === undefined ? {} : { eggGap }), ...(eggBead === undefined ? {} : { eggBead }), ...sized, ...box, size: Math.max(box.width, box.depth) };
+    const { eggGap = started.eggGap, eggBead = started.eggBead, eggPointedCeiling = openWallStart.eggPointedCeiling } = rest;
+    return { ...(eggGap === undefined ? {} : { eggGap }), ...(eggBead === undefined ? {} : { eggBead }), ...(eggPointedCeiling === undefined ? {} : { eggPointedCeiling }), ...(started.eggV2 || openWallStart.eggV2 ? { eggV2: true as const } : {}), ...sized, ...box, size: Math.max(box.width, box.depth) };
   }
   if (target.kind === "bearing") {
     const { width, depth, height, size: _size, ...rest } = patch;
@@ -468,11 +506,11 @@ export function mcpPulleySizePatch(target: WorkplaneShape, patch: Partial<Workpl
     || "pulleyThrustRingDiameter" in rest || "pulleyBearing" in rest || "pulleyBearingCount" in rest
     || "pulleyBeltWidth" in rest || "pulleyFlange" in rest || "pulleyFlangeRise" in rest
     || "pulleyHubHeight" in rest || "pulleyHubDiameter" in rest || "centerHoleSize" in rest
-    || "boreClearance" in rest;
+    || "boreClearance" in rest || "boreForm" in rest || "boreFlat" in rest || "boreKeyWidth" in rest;
   if (width === undefined && depth === undefined && height === undefined && !hasPulleyField) return {};
   const nextGroove = normalizePulleyGroove("pulleyGroove" in rest ? rest.pulleyGroove : target.pulleyGroove);
-  const diameterAsked = nextGroove === "gt2" ? rest.teeth !== undefined : rest.pulleyDiameter !== undefined;
-  const bandAsked = nextGroove === "gt2"
+  const diameterAsked = isToothedPulleyGroove(nextGroove) ? rest.teeth !== undefined : rest.pulleyDiameter !== undefined;
+  const bandAsked = isToothedPulleyGroove(nextGroove)
     ? rest.pulleyBeltWidth !== undefined
     : nextGroove === "v"
       ? rest.pulleyGrooveWidth !== undefined
@@ -533,6 +571,18 @@ export function mcpFootprintSizePatch(target: WorkplaneShape, patch: Partial<Wor
     const diameter = base > 0 ? base * 2 : top * 2;
     return diameter > 0 ? { width: diameter, depth: diameter, size: diameter } : {};
   }
+  // When baseRadius > 0 is explicitly changed alongside width/depth/size, keep baseRadius === width / 2 (as the
+  // settings panel does), keeping depth equal unless a distinct depth was requested for an oval base.
+  if (target.kind === "cone" && sizeGiven && typeof patch.baseRadius === "number" && patch.baseRadius > 0 && patch.baseRadius !== target.baseRadius) {
+    const diameter = patch.baseRadius * 2;
+    const roundRequest = patch.depth === undefined || (patch.width !== undefined && Math.abs(patch.width - patch.depth) < 1e-6);
+    const nextDepth = roundRequest || patch.depth === undefined ? diameter : patch.depth;
+    return {
+      width: diameter,
+      ...(roundRequest ? { depth: diameter } : {}),
+      size: Math.max(diameter, nextDepth),
+    };
+  }
   // An open box frame's opening up follows the height asked for; what the call gives itself wins.
   const heightFollow = typeof patch.height === "number" ? boxFrameHeightFollowerPatch(target, patch.height) : {};
   const own = (follow: Partial<WorkplaneShape>) => Object.fromEntries(Object.entries(follow).filter(([key, value]) => !given(key) && value !== (target as Record<string, unknown>)[key])) as Partial<WorkplaneShape>;
@@ -545,7 +595,11 @@ export function mcpFootprintSizePatch(target: WorkplaneShape, patch: Partial<Wor
   const scaleX = oldWidth > 1e-9 ? nextWidth / oldWidth : 1;
   const scaleZ = oldDepth > 1e-9 ? nextDepth / oldDepth : 1;
   if (Math.abs(scaleX - 1) < 1e-9 && Math.abs(scaleZ - 1) < 1e-9) return own(heightFollow);
-  const out: Partial<WorkplaneShape> = { ...footprintFollowerPatch(target, scaleX, scaleZ), ...heightFollow };
+  // The even wall of a square tube is kept by the frame this call makes, not by the one before it.
+  const framed = target.boxFrameEven || patch.boxFrameEven
+    ? { ...target, ...Object.fromEntries(Object.entries(patch).filter(([key]) => key.startsWith("boxFrame") || key.startsWith("cornerFillet") || key === "topBottomFillet" || key === "bottomFillet" || key === "roundedBoxQuality")) }
+    : target;
+  const out: Partial<WorkplaneShape> = { ...footprintFollowerPatch(framed, scaleX, scaleZ), ...heightFollow };
   // A round body's width is its diameter and canonicalizeShape sets its depth from it: a depth given alone would be
   // undone there while its taper and lean had already grown, so the width comes along.
   if (round && patch.width === undefined) {
@@ -561,8 +615,10 @@ export function mcpFootprintSizePatch(target: WorkplaneShape, patch: Partial<Wor
     out.taperBottomDepth = taper.bottomDepth * scaleZ;
   }
   // What the call gives itself wins, and what does not change is left out.
+  // An unchanged baseRadius echoed back alongside a new cone width follows the new width so baseRadius stays width / 2.
   for (const [key, value] of Object.entries(out)) {
-    if (given(key) || value === (target as Record<string, unknown>)[key]) delete (out as Record<string, unknown>)[key];
+    const echoedConeBase = target.kind === "cone" && key === "baseRadius" && params.baseRadius === target.baseRadius;
+    if ((given(key) && !echoedConeBase) || value === (target as Record<string, unknown>)[key]) delete (out as Record<string, unknown>)[key];
   }
   return out;
 }
@@ -595,12 +651,21 @@ export function mcpPolygonTrapezohedronPatch(target: WorkplaneShape, patch: Part
     }
     return out;
   }
-  if (target.kind === "trapezohedron" && !sizeGiven && typeof patch.sides === "number") {
-    const oldSides = normalizeTrapezohedronSides(target.sides);
-    const nextSides = normalizeTrapezohedronSides(patch.sides);
-    if (nextSides === oldSides) return {};
-    const nextSize = trapezohedronSizeForSides(oldSides, nextSides, shapeWidth(target), shapeDepth(target), 0.01);
-    return { width: nextSize.width, depth: nextSize.depth, size: resizedShapeSize(nextSize.width, nextSize.depth) };
+  if (target.kind === "trapezohedron") {
+    const out: Partial<WorkplaneShape> = {};
+    if (typeof patch.trapezohedronTopFlat === "number") out.trapezohedronTopFlat = normalizeTrapezohedronFlat(patch.trapezohedronTopFlat);
+    if (typeof patch.trapezohedronBottomFlat === "number") out.trapezohedronBottomFlat = normalizeTrapezohedronFlat(patch.trapezohedronBottomFlat);
+    if (!sizeGiven && typeof patch.sides === "number") {
+      const oldSides = normalizeTrapezohedronSides(target.sides);
+      const nextSides = normalizeTrapezohedronSides(patch.sides);
+      if (nextSides !== oldSides) {
+        const nextSize = trapezohedronSizeForSides(oldSides, nextSides, shapeWidth(target), shapeDepth(target), 0.01);
+        out.width = nextSize.width;
+        out.depth = nextSize.depth;
+        out.size = resizedShapeSize(nextSize.width, nextSize.depth);
+      }
+    }
+    return out;
   }
   return {};
 }
@@ -773,9 +838,12 @@ export function mcpSpringFormPatch(target: WorkplaneShape, patch: Partial<Workpl
   if (target.kind !== "spring") return {};
   if (params.springForm === undefined && params.springPattern === undefined) return {};
   const oldForm = target.springForm === "flat" && target.springPattern === "spiral" ? "spiral" : normalizeSpringForm(target.springForm);
+  const nextPattern = params.springPattern !== undefined
+    ? patch.springPattern
+    : params.springForm === undefined ? target.springPattern : undefined;
   const rawNextForm = params.springForm === "spiral"
     ? "spiral"
-    : ((patch.springForm ?? target.springForm) === "flat" && (patch.springPattern ?? target.springPattern) === "spiral")
+    : ((patch.springForm ?? target.springForm) === "flat" && nextPattern === "spiral")
       ? "spiral"
       : normalizeSpringForm(patch.springForm ?? target.springForm);
   if (rawNextForm === oldForm) return {};
@@ -801,7 +869,7 @@ export function mcpSpringFormPatch(target: WorkplaneShape, patch: Partial<Workpl
     const { width, depth, height } = FLAT_SPRING_DIMENSIONS;
     return {
       springForm: "flat",
-      springPattern: undefined,
+      ...(params.springPattern === undefined || params.springPattern === "round" ? { springPattern: undefined } : {}),
       ...(params.springWire === undefined ? { springWire: DEFAULT_FLAT_SPRING_WIRE } : {}),
       ...(params.springTurns === undefined ? { springTurns: DEFAULT_FLAT_SPRING_TURNS } : {}),
       ...(!sizeGiven ? { width, depth, size: resizedShapeSize(width, depth) } : {}),

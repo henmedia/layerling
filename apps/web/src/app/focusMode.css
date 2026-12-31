@@ -6,9 +6,39 @@ html[data-focus-mode="on"] {
   --editor-footer-height: 0px;
 }
 
-html[data-focus-mode="on"] .layerling-editor .toolbar-title-row,
-html[data-focus-mode="on"] .layerling-editor .dashboard-legal.editor-legal {
+html[data-focus-mode="on"] .layerling-editor .toolbar-title-row {
   display: none;
+}
+
+/* In focus mode the footer gives its height to the work (--editor-footer-height stays 0), and slides up as an
+   overlay when the pointer rests at the bottom edge of the window. Hidden by visibility + pointer-events so it stays
+   out of the Tab order and layout while still sliding smoothly in and out. */
+html[data-focus-mode="on"] .layerling-editor > .dashboard-legal.editor-legal {
+  height: 30px;
+  z-index: 48;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateY(100%);
+  transition: transform 0.18s ease-out, visibility 0s linear 0.18s;
+}
+
+html[data-focus-mode="on"]:not([data-view-mode]) .layerling-editor > .dashboard-legal.editor-legal.focus-footer-shown {
+  visibility: visible;
+  pointer-events: auto;
+  transform: translateY(0);
+  box-shadow: 0 -4px 14px rgba(72, 53, 32, 0.14);
+  transition: transform 0.18s ease-out, visibility 0s linear 0s;
+}
+
+html[data-theme="dark"][data-focus-mode="on"]:not([data-view-mode]) .layerling-editor > .dashboard-legal.editor-legal.focus-footer-shown {
+  box-shadow: 0 -4px 14px rgba(0, 0, 0, 0.4);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-focus-mode="on"] .layerling-editor > .dashboard-legal.editor-legal,
+  html[data-focus-mode="on"]:not([data-view-mode]) .layerling-editor > .dashboard-legal.editor-legal.focus-footer-shown {
+    transition: none;
+  }
 }
 
 /* The button that switches it on, beside the ribbon pin. */
@@ -149,7 +179,8 @@ html[data-focus-bar="over-panels"] .workplane-stage > .workspace-modal {
   height: 20px;
 }
 
-.focus-mode-bar .editor-home-control svg {
+.focus-mode-bar .editor-home-control svg,
+.focus-mode-bar .editor-new-design-control svg {
   width: 22px;
   height: 22px;
 }
@@ -372,11 +403,6 @@ html[data-view-mode="presentation"] .sketch-segments path {
   pointer-events: none;
 }
 
-/* Without the sheet behind them the brown lines would hardly show on the dark ground. */
-html[data-theme="dark"][data-view-mode="presentation"] .sketch-segments path {
-  stroke: #d9a066;
-}
-
 html[data-view-mode="presentation"] .sketch-plate,
 html[data-view-mode="presentation"] .sketch-plate * {
   cursor: grab !important;
@@ -586,8 +612,9 @@ html[data-view-mode="presentation"] .sketch-plate.panning * {
   display: none;
 }
 
-/* On a phone the menu and the note hang from the whole row, so their left side stays on the screen. */
-@media (max-width: 600px) {
+/* On a phone and a small tablet the menu and the note hang from the whole row, so their left side stays on the screen:
+   the row is about 600 px wide in French, and the menu of its second button began left of the window up to 660 px. */
+@media (max-width: 720px) {
   .view-mode-background,
   .view-mode-save {
     position: static;

@@ -64,7 +64,7 @@ Ayrıntılar: [Ayarlar penceresi](chapter:view-and-workplane#ayarlar-penceresi)
 
 ### Parçaları başka tasarımlarda yeniden nasıl kullanırım?
 
-Birçok tasarıma koymak istediğiniz parçayı {{ui:myShapes.title}} bölümünde saklayın: parçayı seçin, şekil kitaplığını açın ve {{ui:myShapes.saveSelection}} düğmesine tıklayın. Sonra onu herhangi bir tasarıma tek tıklamayla veya sürükleyerek eklersiniz. Seçilen parçalar yeni bir işe başlamak için ayrı bir tasarım olacaksa {{ui:newFromSelection.command}} komutunu kullanın; açık tasarım olduğu gibi kalır.
+Birçok tasarıma koymak istediğiniz parçayı {{ui:myShapes.title}} bölümünde saklayın: parçayı seçin, şekil kitaplığını açın ve {{ui:myShapes.saveSelection}} düğmesine tıklayın. Sonra onu herhangi bir tasarıma tek tıklamayla veya sürükleyerek eklersiniz. Seçilen parçalar yeni bir işe başlamak için ayrı bir tasarım olacaksa {{ui:newFromSelection.command}} komutunu (veya artı düğmesinde [[Shift]]/[[Ctrl]]+tık) kullanın; açık tasarımı değiştirmeden bırakabilir, kopyalanan parçaları kaldırabilir veya yeni tasarımı hemen açabilirsiniz.
 
 Ayrıntılar: [Özel şekiller](chapter:shapes#oezel-sekiller), [Seçimden yeni tasarım](chapter:shapes#secimden-yeni-tasar-m)
 
@@ -96,7 +96,7 @@ Ayrıntılar: [Uygulama olarak yükleme](chapter:offline-and-install#installing-
 
 ### layerling internet olmadan çalışır mı?
 
-Evet, ilk ziyaretten sonra ağ olmadan başlar; en iyisi uygulama olarak yüklemektir — çevrimdışı kopya arka planda saklandıktan sonra CAD çekirdeği de bilgisayarınızda tutulur. Yalnızca Japonca ve Çince karakter kümeleri ile kılavuzun görselleri gerektiğinde indirilir.
+Evet, ilk ziyaretten sonra ağ olmadan başlar; en iyisi uygulama olarak yüklemektir — çevrimdışı kopya arka planda saklandıktan sonra CAD çekirdeği de bilgisayarınızda tutulur. Yalnızca Japonca ve Çince karakter kümeleri ile kılavuzun görselleri gerektiğinde indirilir. Arayüz dillerinden çevrimdışı kopyada İngilizce ve burada kullandıklarınız bulunur; başka bir dili bağlıyken bir kez seçin, o da çevrimdışı çalışır.
 
 Ayrıntılar: [Uygulama olarak yükleme](chapter:offline-and-install#installing-as-an-app)
 
@@ -106,9 +106,15 @@ Kendiliğinden. Açık bir sayfa yeni bir sürümü fark eder ve yenilikleri iç
 
 Ayrıntılar: [Güncellemeler](chapter:offline-and-install#updates)
 
+### layerling'i kendi bilgisayarımda veya sunucumda nasıl çalıştırırım?
+
+Windows ve Mac için tek satırlık hızlı kurulum, hazır Docker imajı (Docker Hub'da `henmedia/layerling` ve `ghcr.io/henmedia/layerling`, amd64 ve arm64 destekli) ve her web sunucusu için statik dışa aktarım vardır. Statik dışa aktarım bir adresin kök dizininde sunulmalıdır (alt klasörde değil ve doğrudan diskten açılmamalı); yazılabilir bir `store` klasörü ve PHP ile paylaşılan proje depolaması da sağlar. Docker veya Node üzerinde `LAYERLING_SHARED_PROJECTS_DIR` paylaşılan sunucu depolamasını açar ve yerel kopya yapay zeka araçları için MCP köprüsünü de içerir.
+
+Ayrıntılar: [Kendi bilgisayarınızda veya sunucunuzda çalıştırma](chapter:offline-and-install#kendi-bilgisayar-n-zda-veya-sunucunuzda-cal-st-rma)
+
 ### Hangi tarayıcılar ve tabletler çalışır?
 
-Bir bilgisayarda, tablette veya telefonda Chrome, Edge, Firefox ve Safari; 3B görünüm WebGL gerektirir. Yalnızca Chrome ve Edge'in yapabildiği birkaç şey vardır: kendi dosya ve klasörlerinize yazma, yedekleme klasörü ve .lyl dosyalarını çift tıklayarak açma. Tablette parmak, sol fare düğmesinin işlevini görür. Brave, `brave://flags` sayfasını açıp **File System Access API** ayarını Enabled olarak belirledikten ve Brave'i yeniden başlattıktan sonra kendi dosya ve klasörlerinize ve yedekleme klasörüne yazabilir; başlangıçta orada kapalıdır.
+Bir bilgisayarda, tablette veya telefonda Chrome, Edge, Firefox ve Safari; 3B görünüm WebGL gerektirir. Yalnızca Chrome ve Edge'in yapabildiği birkaç şey vardır: kendi dosya ve klasörlerinize yazma, yedekleme klasörü ve .lyl dosyalarını çift tıklayarak açma. Tablette parmak, sol fare düğmesinin işlevini görür. Brave, `brave://flags` sayfasını açıp **File System Access API** ayarını Enabled olarak belirledikten ve Brave'i yeniden başlattıktan sonra kendi dosya ve klasörlerinize ve yedekleme klasörüne yazabilir; başlangıçta orada kapalıdır. Tablette uzun basmak sağ tık menüsünü ve {{ui:contextMenu.selectMultiple}} modunu açar, iki parmak yakınlaştırıp kaydırır ve görünüm çubuğundaki {{ui:camera.touchRotate}} ile dokunmatik tutamaç düğmesi yanlışlıkla taşımayı önler; Apple Pencil veya S Pen parmaktan daha hassas çalışır. iPad veya iPhone'da Safari'nin yedi günlük veri silme kuralının tasarımlarınızı silmemesi için layerling'i Paylaş → “Ana Ekrana Ekle” ile kurun.
 
 Ayrıntılar: [Parmaklar ve kalem](chapter:tablet-and-touch#fingers-and-a-stylus)
 
@@ -120,7 +126,7 @@ Ayrıntılar: [Görünüm çubuğu](chapter:view-and-workplane#the-view-bar)
 
 ### 3D farem algılanmıyor veya ters yöne dönüyor. Ne yapabilirim?
 
-Chrome veya Edge'de ayarları açın ve {{ui:workspace.controls}} altında {{ui:workspace.spaceMouseConnect}} öğesine tıklayıp aygıtı seçin; bu yalnızca bir kez gereklidir. Tarayıcı bazı 3D fareleri oyun kumandası olarak da algılar: bu durumda layerling, bu tıklama olmadan başlığı hareket ettirdiğiniz anda böyle bir fareyi kullanmaya başlar. Ters yönde hissedilen bir yönü düğmenin altından işaretlersiniz; iki yöntem işaretlenen yönleri birbirinden ayrı tutar. Farenin ek düğmeleri kullanılmaz. Firefox ve Safari'de ya da 3Dconnexion'ın sürücüsü 3DxWare ile bunun yerine {{ui:workspace.spaceMouse3dx}} seçeneğini işaretleyin: 3DxWare o zaman görünümü her tarayıcıda hareket ettirir ve farenin tuşları, 3DxWare'in ayarlarında belirlenen layerling komutlarını çalıştırabilir.
+Chrome veya Edge'de ayarları açın ve {{ui:workspace.controls}} altında {{ui:workspace.spaceMouseConnect}} öğesine tıklayıp aygıtı seçin; bu yalnızca bir kez gereklidir. Tarayıcı bazı 3D fareleri oyun kumandası olarak da algılar: bu durumda layerling, bu tıklama olmadan başlığı hareket ettirdiğiniz anda böyle bir fareyi kullanmaya başlar. Ters yönde hissedilen bir yönü düğmenin altından işaretlersiniz; iki yöntem işaretlenen yönleri birbirinden ayrı tutar. Farenin ek düğmeleri kullanılmaz. Firefox ve Safari'de ya da 3Dconnexion'ın sürücüsü 3DxWare ile bunun yerine {{ui:workspace.spaceMouse3dx}} seçeneğini işaretleyin: 3DxWare o zaman görünümü her tarayıcıda hareket ettirir ve farenin tuşları, 3DxWare'in ayarlarında belirlenen layerling komutlarını çalıştırabilir. Görünüm her zaman yatay kalır; bu yüzden başlığı sola veya sağa eğmek görünümü hareket ettirmez.
 
 Ayrıntılar: [Etrafta gezinme](chapter:view-and-workplane#moving-around)
 
@@ -153,6 +159,12 @@ Ayrıntılar: [Görünüm: eksen okları ve kenar çizgileri](chapter:view-and-w
 [[Q]] ölçüleri, [[Shift+Q]] seçimin çevresindeki tutamaçları gizler; aynı tuş geri getirir. Bu sırada ok tuşları ve sürükleme çalışmaya devam eder, [[V]] tuşunu basılı tutunca her şey bir anlığına görünür. Izgara veya kılavuz çizgileri gibi daha fazlasını kaldırmak için görünüm çubuğundaki {{ui:detail.title}} menüsünü kullanın.
 
 Ayrıntılar: [Ayrıntı düzeyi](chapter:view-and-workplane#ayr-nt-duezeyi)
+
+### Ok tuşlarıyla bir şekli doğrudan dikey olarak yukarı veya aşağı nasıl taşırım?
+
+Şekli seçin ve görünümden bağımsız olarak yükseltmek veya alçaltmak için [[Ctrl]]+[[↑]] ya da [[Ctrl]]+[[↓]] (Mac'te [[Cmd]]) tuşlarına basın. Taban tablasında bu doğrudan yukarı ve aşağı gider; yerleştirdiğiniz bir çalışma düzleminde ise o çalışma düzlemine dik yönde hareket eder. [[Ctrl]] olmadan ok tuşları şekli çalışma düzleminde taşır ve bakış yönünü izler: [[↑]] her zaman sizden uzağa taşır. Yukarıdan bakıldığında (sol üstteki görünüm küpünde “Üst”) ekran yönleriyle birebir örtüşür.
+
+Ayrıntılar: [Klavye ile taşıma](chapter:shapes#klavye-ile-tas-ma)
 
 ### Araç panellerini veya menüleri ikinci bir monitöre taşıyabilir miyim?
 
@@ -212,6 +224,12 @@ Bir STL, üçgenlerden oluşan bir ağdır ve çok büyük bir ağ düzenleyiciy
 
 Ayrıntılar: [Büyük ağlar](chapter:files-and-saving#large-meshes)
 
+### Yüzey dokuları neden uzun sürüyor veya tasarımımı yavaşlatıyor?
+
+{{ui:inspector.surfaceTexture}} gövdeyi yoğun bir üçgen ağına böler (en fazla 600.000 üçgen) ve her geri alma adımı bu ağın bir kopyasını bellekte tutar. Dokuyu yalnızca görünen yüzlere {{ui:inspector.surfaceFacesPick}} ile uygulayın (diğer yüzler az üçgenle kalır), daha geniş {{ui:inspector.surfaceSpacing}} veya daha düşük {{ui:inspector.surfaceDetail}} seçin ve dokuyu kesme ve yuvarlatmalardan sonra en son ekleyin. 3B görünümü akıcı tutmak için ayarlarda {{ui:workspace.fastMode}} seçeneğini açın.
+
+Ayrıntılar: [Yüzey dokusu](chapter:shapes#yuezey-dokusu)
+
 ### Geçmişimden neden adımlar eksik?
 
 Bunu iki şey kısaltır. {{ui:workspace.savedHistory}} ayarı, siz değiştirmediğiniz sürece tasarım başına 100 adım tutar ve daha eskileri atılır. Ayrıca bir tasarım tüm geçmişiyle kaydedilemeyecek kadar büyük olduğunda, layerling onu adımların yarısıyla, sonra tekrar yarısıyla kaydeder ve size bildirir. Tasarımın kendisi her zaman tam olarak kaydedilir.
@@ -226,7 +244,7 @@ Ayrıntılar: [Tasarımlarınız, yedeğiniz](chapter:files-and-saving#your-desi
 
 ### Depolama alanı neredeyse boş olmasına rağmen tasarım kaydedilmiyor. Ne yapmalıyım?
 
-O halde tarayıcının layerling.com için depolama alanı büyük olasılıkla bozulmuştur: yer olmasına rağmen her yazmayı reddeder ve ne tasarımları silmek ne de güncelleme yapmak işe yarar. Önce tasarımlarınızı koruyun: bunu .lyl olarak dışa aktarmayla, diğerlerini başlangıç sayfasındaki {{ui:dashboard.backupAll}} ile. Ardından tarayıcı ayarlarından layerling.com site verilerini silin (Chrome'da `chrome://settings/content/all` altında; bu, yüklü uygulamayı da kapsar), layerling'i tekrar açın ve {{ui:dashboard.restoreBackup}} ile her şeyi geri getirin. İleti geri gelirse diskte ne kadar boş alan kaldığını kontrol edin. Kırmızı uyarı, sağ üstteki okla küçük bir şeride katlanabilir ve başlık çubuğundan taşınabilir.
+Tarayıcı çoğu zaman kapandığında site verilerini silecek şekilde ayarlıdır: bu durumda çok daha fazla boş alan bildirse de layerling.com'a yalnızca yaklaşık 300 MB verir, bu sınır dolduğunda kaydetmeyi reddeder ve tüm pencereler kapandığında tasarımlarınızı da silebilir. Önce tasarımlarınızı koruyun: bunu .lyl olarak dışa aktarmayla, diğerlerini başlangıç sayfasındaki {{ui:dashboard.backupAll}} ile. Ardından sitelerin cihazınıza veri kaydetmesine izin verin (Chrome'da `chrome://settings/content/siteData` altında; bu, yüklü uygulamayı da kapsar). Yalnızca sorun bundan kaynaklanmıyorsa tarayıcı ayarlarından layerling.com site verilerini silin (Chrome'da `chrome://settings/content/all` altında), layerling'i tekrar açın ve {{ui:dashboard.restoreBackup}} ile her şeyi geri getirin. İleti geri gelirse diskte ne kadar boş alan kaldığını kontrol edin. Kırmızı uyarı, sağ üstteki okla küçük bir şeride katlanabilir ve başlık çubuğundan taşınabilir.
 
 Ayrıntılar: [Tasarımlarınız, yedeğiniz](chapter:files-and-saving#your-designs-your-backup)
 
@@ -279,6 +297,12 @@ Tarayıcı, 3B görünümü çizen WebGL'i başlatamadı. Sorun tasarımınızda
 Ayrıntılar: [layerling yavaş hissettirdiğinde](chapter:view-and-workplane#when-layerling-feels-slow)
 
 ## İçe aktarılan modeller
+
+### Başka bir CAD programından geliyorum: hangi dosya türlerini içe aktarabilirim ve neler korunur?
+
+CAD programınız dışa aktarabiliyorsa her zaman STEP içe aktarın: STEP tam CAD geometrisini (yuvarlatmalar, pahlar ve eğri yüzler doğrudan çalışır), parça adlarını, renkleri ve iç içe paketler hâlinde montajları getirir. STL, OBJ ve 3MF üçgen ağı olarak gelir (3MF ve `.mtl` ya da ZIP ile OBJ renkleri korur, dilimleyicide boyanan 3MF yüzleri boyalı kalır); teknik ağlarda tam yüzleri yeniden kurmak için {{ui:editor.tool.makeExact}} kullanın. 2B konturlar için DXF kapalı şekilleri 4 mm yükseklikte ayrı delikler ve gerçek yaylarla aktarır, SVG düzenlenebilir 4 mm eskiz gövdesi olur ve PNG/JPG resimleri eskize dönüştürülür.
+
+Ayrıntılar: [İçe aktarma](chapter:files-and-saving#ice-aktarma)
 
 ### "Ağı sadeleştir" mi "Tam modele dönüştür" mü: hangisi?
 
@@ -366,11 +390,35 @@ Yeniden boyutlandırılan bir grup, sanki lastik üzerine çizilmiş gibi içind
 
 Daha fazla bilgi: [Grubu yeniden boyutlandırma: delikleri ve küçük parçaları koruma](chapter:solids-and-holes#resizing-a-group-keeping-holes-and-small-parts)
 
+### Kırlangıç kuyruğunu deliğe çevirdiğimde neden büyüyor?
+
+Diğer yarısı içine kayabilsin diye: {{ui:shape.dovetail}} delik olduğunda her kenarda {{ui:prop.dovetailClearance}} değeri kadar büyür; bu değer başlangıçta 0,2 mm'dir. Gösterilen genişlik ve uzunluk katı gövdeninki olarak kalır. {{ui:shape.profileBar}} için de aynısı geçerlidir. Yalnızca bir yamuk istiyorsanız {{ui:prop.dovetailClearance}} değerini 0 yapın; delik katı gövdeyle tam aynı boyutta olur. Parça bir gruptaysa grubu {{ui:group.edit}} ile açın ve değiştirmek için parçayı seçin.
+
+Daha fazla bilgi: [Kırlangıç kuyruğu](chapter:threads-and-mechanics#k-rlang-c-kuyrugu)
+
+### Bir grubu büyüttüğümde dişim neden aynı boyutta kalıyor?
+
+Bir plakadaki ya da etrafında yuvarlak bir duvar olmayan diş, vidanın uymaya devam etmesi için boyutunu korur. Kavanoz ya da kapak gibi yuvarlak bir gövdenin duvarındaki diş ise, grubu eksene dik iki yönde eşit büyüttüğünüzde gövdeyle birlikte çap olarak büyür. Adımı aynı kalır. İki yarıyı (kavanoz ve kapak) aynı şekilde boyutlandırın, böylece birbirine uymaya devam eder. Çapı kendiniz belirlemek isterseniz grubu açın veya grubu çözün, dişi seçin ve çapı yazın.
+
+Daha fazla bilgi: [Grubu yeniden boyutlandırma: delikleri ve küçük parçaları koruma](chapter:solids-and-holes#resizing-a-group-keeping-holes-and-small-parts)
+
+### Diş açılmış deliğim neden yazdığım ölçüden küçük çıkıyor?
+
+Görünümde diş açılmış deliğin üzerinde gösterilen genişlik, ağızdaki pahı da içerir ve pah dişin kendisinden daha geniştir. Oraya 97,5 mm yazarsanız adımı 2 mm olan bir diş yaklaşık 95,3 mm çıkar, adım da biraz değişir. Bunun yerine ölçüyü özellikler panelindeki {{ui:prop.diameter}} alanına, hem delik hem de ona uyan cıvata için yazın ve ikisine de {{ui:prop.pitch}} alanında aynı değeri verin. {{ui:prop.clearance}} değeri o zaman deliğe eklenir ve onu genişletir, asla daraltmaz. Diş uçları arasından ölçüldüğünde her diş açılmış delik kendi çapından dardır.
+
+Daha fazla bilgi: [3B baskı için vida dişleri](chapter:threads-and-mechanics#threads-for-3d-printing)
+
 ### Bir kenarını çektiğimde silindirim neden yuvarlak kalıyor?
 
 Bir silindirin tek bir çapı vardır; bu nedenle {{ui:inspector.keepProportions}} açık veya kapalı olsun, her tutamaç iki tarafı birlikte değiştirir. Oval bir şekil için silindiri seçin ve özelliklerinde {{ui:inspector.makeEllipse}} düğmesine tıklayın: aynı gövde olan bir {{ui:shape.ellipse}} şekline dönüşür ve uzunluğu ile genişliğini tek tek ayarlayabilirsiniz. Pahlı, yuvarlatmalı veya duvarlı, sarılmış, dilimlenmiş ya da gruplanmış bir silindir veya zaten bir ağa dönüştürülmüş bir silindir bu şekilde değiştirilemez; bunlar için baştan {{ui:shape.ellipse}} kullanın.
 
 Daha fazla bilgi: [Şeklin ayarları](chapter:shapes#the-shape-s-settings)
+
+### Fare tekerleğini çevirdiğimde parçamın boyutu değişiyor. Bunu nasıl önlerim?
+
+Bir sayı alanına tıkladıktan sonra, imleç alanın üzerinde olduğu sürece fare tekerleği sayıyı değiştirir; [[Ctrl]] ile küçük adımlarla. Yazdıktan sonra boş bir yere tıklayın, alan artık tepki vermez. Boyutu kalıcı olarak korumak için parçayı seçin ve ayarların üstündeki kalkana ({{ui:contextMenu.lockShape}}) tıklayın ya da [[Ctrl]]+[[Shift]]+[[L]] tuşlarına basın: parça yine taşınabilir, döndürülebilir ve gruplanabilir, ama boyutunu korur. Aynı tıklama veya kısayol kilidi açar.
+
+Daha fazla bilgi: [Seçme](chapter:select-and-arrange#selecting)
 
 ### Gruplama neden başarısız oluyor veya sonuçta neden boşluklar var?
 
@@ -416,6 +464,12 @@ Geçmiş görünümünü açın, kaydırıcıyı parçanın hâlâ bulunduğu du
 
 Daha fazla bilgi: [Geriye bakış: geçmiş görünümü](chapter:select-and-arrange#looking-back-the-history-view)
 
+### Artık ihtiyacım olmayan bir deliği nasıl doldururum?
+
+Delik hâlâ bir grubun parçasıysa grubu {{ui:editor.tool.ungroup}} ile ayırın, deliği oluşturan gövdeyi silin ve geri kalanını yeniden gruplayın. Doğrudan gövdenin kendisine aitse gövdeyi seçin, {{ui:editor.tool.deleteFace}} öğesine tıklayın, [[Shift]] tuşunu basılı tutup deliğin içine tıklayarak tüm duvarını seçin, ardından [[Delete]] tuşuna basın: çevredeki yüzeyler boşluğu kapatır. Köşeli bir delikte her duvara, tabanı olan bir delikte tabana da tıklayın. İçe aktarılan bir STL, OBJ veya 3MF dosyası için önce {{ui:editor.tool.makeExact}} gerekir. layerling boşluğun kapanmadığını söylerse deliğin içine kendi katı gövdenizi yerleştirin ve ikisini gruplayın.
+
+Daha fazla bilgi: [Yüzeyleri silme](chapter:edges-and-hollowing#yuezeyleri-silme)
+
 ### Bir üçgenin tam ortasına nasıl delik açarım?
 
 {{ui:editor.tool.align}}, üç kenarlı bir {{ui:shape.polygon}} şeklini zaten doğal geometrik merkezine — bir milin veya vidanın ait olduğu, her üç köşeye de eşit uzaklıktaki noktaya — ortalar. Deliği {{ui:editor.tool.align}} ile sağdan sola ve önden arkaya ortaladığınızda ekstra bir kaydırma gerekmeden tam ortaya yerleşir. Bir {{ui:shape.polygon}} şeklinin üç kenarı da {{ui:prop.length}} değeri {{ui:prop.width}} çarpı 0,866 olduğunda eşit olur: 30 mm genişlikte uzunluk 25,98 mm'dir.
@@ -430,7 +484,7 @@ Daha fazla bilgi: [Yardımcı çizgiler](chapter:sketches#construction-lines)
 
 ### Bir eskizden oluşturulan gövde ne kadar yüksek olur ve bunu nasıl değiştiririm?
 
-Dış hattı yukarı çekmek için ayrı bir adım yoktur. {{ui:sketch.extrude}} yalnızca dış hattın neye dönüşeceğini belirler ve {{ui:sketch.finishSketch}} ardından gövdeyi 10 mm yüksekliğinde oluşturur. Diğer tüm şekillerde olduğu gibi gövdeyi seçin ve özelliklerinden {{ui:prop.height}} değerini değiştirin.
+{{ui:sketch.finishSketch}} düğmesine tıklamadan önce eskizin üst çubuğunda doğrudan {{ui:sketch.extrudeHeight}} değerini ayarlayın (varsayılan 10 mm). Ardından gövdeyi seçip özelliklerinden {{ui:prop.height}} değerini de diğer şekillerde olduğu gibi değiştirebilirsiniz.
 
 Daha fazla bilgi: [Ondan gövde oluşturma](chapter:sketches#making-a-body-from-it)
 
@@ -458,6 +512,22 @@ Dairesel çoğaltma, kopyaları bir merkez etrafında döndürür ve parçadan o
 
 Daha fazla bilgi: [Çoğaltmalar: sıra ve daire](chapter:select-and-arrange#patterns-row-and-circle)
 
+### Bir parçayı ikiden fazla parçaya nasıl bölerim?
+
+Parçayı seçin, {{ui:split.title}} penceresini açın, {{ui:split.modeSplit}} seçeneğinde kalın ve {{ui:split.pieces}} değerini 2 ile 10 arasında bir sayıya ayarlayın. Tüm kesimler eşit aralıklarla tek seferde yapılır ve her biri ayarladığınız birleştiricileri alır. Parça yazıcınız için çok büyükse bunun yerine {{ui:split.modeFit}} seçeneğini seçin: X, Y ve Z yönlerinde aynı anda keserek tablaya sığacak en az sayıda parçaya böler.
+
+İkiden fazla parçada her kesimi elle yerleştiremezsiniz. Kendi belirlediğiniz yerlerden kesmek için {{ui:split.pieces}} değerini 2'de bırakıp bölün, ardından tekrar kesmek istediğiniz parçayı seçip bir sonraki yerden bölün.
+
+Ayrıntılar: [Bölme](chapter:solids-and-holes#boelme)
+
+### Bir modelin yalnızca bir kısmını, örneğin çatıyı kesmeden evin duvarlarını nasıl bölerim?
+
+{{ui:split.title}} yalnızca seçili olanı keser ve düzlem her zaman seçimin tamamından geçer. Çatı ayrı bir nesneyse yalnızca duvarları seçip bölün; çatı bütün kalır. İkisi bir gruptaysa önce {{ui:editor.tool.ungroup}} düğmesine tıklayın.
+
+Ev tek bir gövdeyse önce çatıyı ayırın: {{ui:split.orientation}} ayarını **Z** yapın, düzlemi çatının hemen altına taşıyın ve bölün. Ardından yalnızca alt parçayı seçip istediğiniz yerden bölün. İlk kesimi çaprazlayan ikinci bir kesim için iki yarıyı da seçin.
+
+Ayrıntılar: [Bölme](chapter:solids-and-holes#boelme)
+
 ### Bölmede hangi yarının pimleri alacağını nasıl seçerim?
 
 {{ui:split.connectors.plugs}}, {{ui:split.connectors.lip}}, {{ui:split.connectors.dovetail}} ve {{ui:split.connectors.snaps}} ile pimler, dudak, dil veya kanatçıklar her zaman kesim düzleminin okunun arkasındaki yarıda (eksi yarıda), delikler, oyuk, oluk veya yarık ise okun gösterdiği yarıda (artı yarıda) yer alır. {{ui:split.title}} penceresinde {{ui:split.swapSides}} düğmesine tıklayarak düzlemi yerinde 180° çevirin — kesim kaymadan iki yarı rollerini değiştirir. Kırlangıç kuyruğu, eksi yarının artı yarıdan daha çok oluğa yer verdiği bir kesimde, örneğin kesimin yalnızca bir yanında kalınlaştırılmış bir parçada, rolleri kendiliğinden değiştirir; böylece her kesim dillerini korur.
@@ -469,6 +539,12 @@ Ayrıntılar: [Bölme](chapter:solids-and-holes#boelme)
 Şekil kitaplığından {{ui:shape.loft}} şeklini alın ({{ui:library.section.vessels}} bölümünde). İki dış hattı da {{ui:loft.round}} yapın, alta ve üste kendi genişliklerini ve uzunluklarını verin (iki çapınız), yüksekliği ve bir {{ui:prop.loftWall}} ayarlayın, örneğin 3 mm: gövde iki ucu açık bir boruya dönüşür. {{ui:prop.loftTopWall}} üst kısma kendi duvarını verir, üstün kaydırması ve eğimi onu yana yatırır, örneğin bir dökme ağzı için, {{ui:prop.loftSegments}} ise ne kadar yuvarlak olacağını belirler.
 
 Ayrıntılar: [Geçiş (loft)](chapter:threads-and-mechanics#gecis-loft)
+
+### Açılabilen bir yumurtaya Voronoi desenini nasıl eklerim?
+
+Bir {{ui:shape.egg}} yerleştirin, {{ui:prop.eggParts}} altından menteşeli, vidalı, geçmeli, tıklamalı veya kırık yarımları seçin ve {{ui:editor.tool.hollow}} aracını kullanmadan doğrudan yumurtanın ayarlarından {{ui:shell.openWall}} seçeneğini açın; yarımların içi zaten boştur. Birleşim halkası, bağlantı, menteşe boğumları, dil, düz taban ve ip deliği dolu kalır; {{ui:shell.openWallSupportFree}} varsayılan olarak açıktır.
+
+Ayrıntılar: [Yumurta](chapter:shapes#yumurta)
 
 ### Bir metni silindire sardıktan sonra nasıl değiştiririm?
 
@@ -500,6 +576,30 @@ Yazıyı, gömülmesini istediğiniz derinlik kadar parçanın içine girecek ve
 
 Ayrıntılar: [Bir gövdeyi diğerinden kesip çıkarma](chapter:solids-and-holes#cutting-one-body-out-of-another)
 
+### Tüm şekillerin ve ayarlarının bir listesi var mı?
+
+Evet. [Şekil kataloğu (PDF, İngilizce)](https://layerling.com/downloads/layerling-shapes.pdf) kitaplıktaki her şekli tüm ayarlarıyla listeler: başlangıç değeri, aralığı ve ne yaptığı. Her sürümde yeniden oluşturulur.
+
+Daha fazla bilgi: [Tüm şekillere bir bakış](chapter:shapes#tuem-sekillere-bir-bak-s)
+
+### Bir logoyu bir parçanın içine belirli bir derinliğe kadar nasıl gömerim?
+
+Logoyu — örneğin bir eskizi veya içe aktarılmış bir SVG'yi — içine gireceği yüzeyin önüne, örneğin bir kapağın üstüne yerleştirin; ikisinin birbirine dokunması gerekmez. Önce logoyu, sonra parçayı seçin ve {{ui:editor.tool.punch}} aracına tıklayın. {{ui:punch.depthLimit}} seçeneğini seçin, {{ui:punch.depth}} değerini örneğin 1 mm olarak ayarlayın ve {{ui:punch.apply}} düğmesine tıklayın: parçada logo biçiminde düz tabanlı bir cep oluşur. Logo yerinde kalır; artık ihtiyacınız yoksa silin veya gizleyin. Cebin içine ikinci bir renkte parça oturacaksa, yerine sığması için bir {{ui:punch.clearance}} ayarlayın.
+
+Daha fazla bilgi: [Bir dış hattı gövdeden zımbalama](chapter:solids-and-holes#bir-d-s-hatt-goevdeden-z-mbalama)
+
+### Kesitlerinden bir gemi gövdesi veya uçak gövdesi nasıl oluştururum?
+
+Her kesiti (posta) ayrı bir eskiz olarak çizin veya her biri tek bir dış hatta sahip SVG olarak içe aktarın. Hepsini düz yatay biçimde, gövde boyunca ait oldukları yükseklikte üst üste dizin; en fazla on iki tanesini birden seçin ve {{ui:editor.tool.loftSketches}} aracına tıklayın. Ayarlardaki {{ui:inspector.loftSmooth}} duvarları tek bir eğri halinde hepsinin içinden geçirir. Ardından gövdeyi yatırmak için bitmiş gövdeyi döndürün. Daha sonra bir kesiti değiştirmek isterseniz gövdeyi {{ui:group.edit}} ile açın.
+
+Daha fazla bilgi: [{{ui:editor.tool.loftSketches}}](chapter:solids-and-holes#kesisim)
+
+### Şekil kütüphanesini yazdırabilir miyim?
+
+Evet. [Tüm şekillere bir bakış](chapter:shapes#tuem-sekillere-bir-bak-s) bölümü kütüphanedeki tüm şekilleri bölümlerine göre resmi ve adıyla listeler. Üstündeki düğme bu sayfayı tek başına yazdırır veya PDF olarak kaydeder; çıktıda her şeklin altında kendi notlarınız için bir çizgi yer alır.
+
+Daha fazla bilgi: [Tüm şekillere bir bakış](chapter:shapes#tuem-sekillere-bir-bak-s)
+
 ## Yazdırma ve dışa aktarma
 
 ### STL, 3MF, OBJ veya STEP: hangisi?
@@ -526,7 +626,7 @@ Daha fazla bilgi: [Dışa aktarma](chapter:files-and-saving#exporting)
 Diğer herhangi iki renk ise {{ui:export.colors.combine}} altında birleştirilir: kaldırılacak rengi ve dönüşeceği rengi seçin. Bu işlem, hemen her yerinin üzerini boyadığınız ancak son birkaç küçük lekesi hâlâ kendi başına bir filament oluşturan bir rengi de temizler.
 3MF'yi zaten açık olan bir Bambu Studio projesine mi içe aktarıyorsunuz? O zaman Bambu Studio projenin filamentlerini korur ve boyalı yüzleri dosyadaki numaralarla boyar: dosyada filament 2 olan pembe, projenin filament 2'sine gelir. Bu yüzden dışa aktarma penceresinde her renk için yazıcınızda bulunduğu filamentin numarasını seçin. Tasarım bu numaraları saklar; hiçbir rengin almadığı bir numara dosyada kullanılmayan bir filament olur ve {{ui:export.colors.renumber}} renkleri yeniden sırasına koyar.
 
-Creality Print gibi dilimleyiciniz ayrı gövdelerin renklerini devralmıyorsa tüm parçaları seçin, {{ui:editor.tool.group}} düğmesine tıklayın, {{ui:inspector.multicolor}} seçeneğini açın ([[Shift+M]]) ve 3MF'yi yeniden dışa aktarın. Düz renk katmanları üst üste duruyorsa, onları ayrı gövdeler veya paket olarak bırakın: bir grupta renk, dilimleyicide alttaki katmanlara sızabilir.
+Creality Print gibi dilimleyiciniz ayrı gövdelerin renklerini devralmıyorsa tüm parçaları seçin, {{ui:editor.tool.group}} düğmesine tıklayın, {{ui:inspector.multicolor}} seçeneğini açın ([[Shift+M]]) ve 3MF'yi yeniden dışa aktarın. Düz renk katmanları üst üste duruyorsa, onları ayrı gövdeler veya paket olarak bırakın: bir grupta renk, dilimleyicide alttaki katmanlara sızabilir. STL hiçbir zaman renk taşımaz; PrusaSlicer 2.9 boyalı 3MF renklerini okur (en fazla 15 renk), Cura ise 3MF renklerini yok sayar ve katman yüksekliğine göre renk değişimi ya da renk başına ayrı dosyalar gerektirir.
 
 Daha fazla bilgi: [Birden fazla renkte boyama](chapter:shapes#painting-in-several-colours)
 
@@ -544,7 +644,7 @@ Daha fazla bilgi: [Yazıcınızın boşluk payı: uyum testi](chapter:printing#y
 
 ### Yapı bloklarım çok sıkı ya da çok gevşek oturuyor. Doğru geçmeyi nasıl bulurum?
 
-Bir blok seçin ve ayarlarında {{ui:workspace.fitTestMake}} düğmesine tıklayın. Tablaya on iki küçük blok konur; her birinin geçmesi farklıdır ve değeri ön yüzünde yazar. Bunları yazdırın ve elinizdeki bloklarda deneyin. En iyi tutan bloğun sayısını bir bloğun {{ui:brick.play}} alanına girin ve {{ui:brick.playForAll}} düğmesine tıklayın: tasarımdaki tüm bloklar bu geçmeyi alır, yeni bloklar da bununla başlar. Kilitli bloklar ve gruplardaki bloklar kendi değerini korur. Alt tarafta başka bir değer daha iyi tutuyorsa {{ui:brick.playUnderOwn}} seçeneğini açın ve değeri {{ui:brick.playTubes}} / {{ui:brick.playPins}} altına girin.
+Bir blok seçin ve ayarlarında {{ui:workspace.fitTestMake}} düğmesine tıklayın. Tablaya on iki küçük blok konur; her birinin geçmesi farklıdır ve değeri ön yüzünde yazar. Bunları yazdırın ve elinizdeki bloklarda deneyin. En iyi tutan bloğun sayısını bir bloğun {{ui:brick.play}} alanına girin ve {{ui:brick.playForAll}} düğmesine tıklayın: tasarımdaki tüm bloklar bu geçmeyi alır, yeni bloklar da bununla başlar. Kilitli bloklar ve gruplardaki bloklar kendi değerini korur. Alt tarafta başka bir değer daha iyi tutuyorsa {{ui:brick.playUnderOwn}} seçeneğini açın ve değeri {{ui:brick.playTubes}} / {{ui:brick.playPins}} altına girin. Yalnızca kenarının çıkıntılara oturduğu yerlerde bloklar çıkıyorsa {{ui:brick.wall}} değerini artırın.
 
 Daha fazla bilgi: [Yapı blokları](chapter:shapes#yap-bloklar)
 
@@ -560,17 +660,48 @@ layerling hareket, mafsal veya akış simülasyonu yapmaz, ama parçaları konum
 
 Daha fazla bilgi: [Boşluk kontrolü](chapter:measuring-and-notes#bosluk-kontrolue), [Döndürme ve pivotu ayarlama](chapter:select-and-arrange#doenduerme-ve-pivotu-ayarlama)
 
+### Yazdırmadan önce bir kapağın kutusuna uyup uymadığını nasıl kontrol ederim?
+
+Kapağı veya kutusunu seçin ve {{ui:editor.tool.clearance}} aracına tıklayın. {{ui:editor.tool.lid}} ile yapılan bir kapak, kutunun yanında dursa bile kendi satırını alır: kontrol onu kutunun üzerinde kapalı varsayar ve yanındaki en dar boşluğu gösterir. Kapak yerine oturmuyorsa engel olan kısım kırmızı görünür. Boşluk fazla darsa, kapağı {{ui:lid.gap}} için daha büyük bir değerle yeniden yapın. Vidalı, bayonet, sürgülü, menteşeli, mandallı, bağlı veya bölünmüş kapaklar listede {{ui:clearance.kind.unchecked}} olarak görünür; bunlar için küçük bir deneme çifti yazdırın.
+
+Daha fazla bilgi: [Boşluk kontrolü](chapter:measuring-and-notes#bosluk-kontrolue)
+
+
+### Kutuyu değiştirdikten sonra kapağı nasıl değiştiririm?
+
+Kutuyu veya içinde bulunduğu grubu seçip {{ui:editor.tool.lid}} aracını yeniden açın: panel mevcut kapağın ayarlarıyla başlar. İstediğiniz ayarı, örneğin {{ui:lid.slideSide}} seçeneğini değiştirin ve {{ui:lid.apply}} düğmesine basın: kapak yerinde güncellenir, delikler ve diğer parçalar korunur ve ikinci bir kapak oluşturulmaz. Yalnızca kutunun kendi grubunu çözerseniz yeni bir kapak yapılır.
+
+Daha fazla bilgi: [Açık bir gövde için kapak](chapter:edges-and-hollowing#ac-k-bir-goevde-icin-kapak)
+
+### Kapak menteşeleri ve mandalları: hangisini seçmeliyim?
+
+{{ui:lid.hingeStyle}} altındaki menteşelerde {{ui:lid.hingeStyle.outside}} en geniş açılır ve pimsiz {{ui:lid.hingeSnap}} klipsleri ile bölünmüş kapakları destekler, {{ui:lid.hingeStyle.flush}} mafsalları duvara gömer (yaklaşık 140° açılır) ve {{ui:lid.hingeStyle.pivot}} gömme kapağı yan pimler üzerinde döndürür (yaklaşık 95°). Küçük bir kutuda {{ui:lid.hingeDots}}, kırılabilecek bir pim gerektirmez: iki çıkıntı kapağa tık diye oturur. {{ui:lid.latchStyle}} altındaki mandallarda {{ui:lid.latchStyle.draw}} en sıkı çeker ({{ui:lid.gasket}} ile en iyisidir), {{ui:lid.latchStyle.snap}} ayrı parça olmadan doğrudan kapakta basılır ve klips mandallar da {{ui:lid.latchInPlace}} ile yerinde basılabilir. PLA ile basıyor ve kutuyu sık açıyorsanız plastiği esnetmeyen {{ui:lid.latchStyle.turn}}, {{ui:lid.latchStyle.bolt}}, {{ui:lid.latchStyle.slider}} veya {{ui:lid.latchStyle.hook}} seçin.
+
+Ayrıntılar: [Açık bir gövde için kapak](chapter:edges-and-hollowing#ac-k-bir-goevde-icin-kapak)
+
 ### layerling neden bir parçanın yazıcıya sığmadığını söylüyor?
 
 Parça, baskı tablasının kenarından dışarı taşıyor veya seçtiğiniz yazıcının basabileceğinden daha yüksektir. Bu yalnızca bir uyarıdır ve kapatılabilir. Ayarlardan yazıcınızı seçin veya çok büyük bir parçayı {{ui:editor.tool.split}} ile bölün.
 
 Daha fazla bilgi: [Bir şey sığmadığında](chapter:printing#when-something-does-not-fit)
 
+### Bir Gridfinity taban plakasını çekmeceme ve yazıcıma göre nasıl uyarlayıp bölerim?
+
+{{ui:workspace.title}} içinde yazıcınızı seçin, {{ui:prop.gridfinityLargePlate}} seçeneğini açın (16 × 16 birime kadar) ve çekmecenin iç ölçülerini {{ui:prop.gridfinityDrawerWidth}} ile {{ui:prop.gridfinityDrawerDepth}} alanlarına girin: layerling çekmeceyi 42 mm tam birimler ve 0,5 mm boşluk düşülmüş dolu kenarla doldurur. Ardından {{ui:inspector.gridfinitySplit}} düğmesine tıklayarak plakayı hücre çizgilerinden baskı tablasına sığan en az parçaya bölün; parçalar {{ui:prop.gridfinitySwallowtail}} kamaları, {{ui:prop.gridfinityClipNotches}} klipsleri veya ayrı parça gerektirmeyen {{ui:prop.gridfinityPuzzle}} tırnaklarıyla birleşir. Her parçayı kendi tablasına yerleştirmek için {{ui:inspector.gridfinitySplitOwnPlates}}, sunulduğunda {{ui:inspector.gridfinitySplitStaggered}} veya {{ui:inspector.gridfinitySplitStrips}} seçeneklerini de işaretleyin.
+
+Ayrıntılar: [Gridfinity](chapter:threads-and-mechanics#gridfinity)
+
 ### Baskının yan tarafındaki delikler neden üstten sarkar?
 
 Yatay duran bir deliğin üst kısmının köprülenmesi gerekir ve filament orada sarkar. Üstü sivri olan bir delik bunu önler, çünkü her katman bir altındakinin üzerine oturur. Tek bir delik için {{ui:shape.teardrop}} şeklini ekleyin, onu delik yapın ve parçayla gruplayın. Çok sayıda delik için {{ui:holePattern.title}} aracını açın ve {{ui:holePattern.form}} olarak {{ui:holePattern.form.teardrop}} seçeneğini seçin.
 
 Daha fazla bilgi: [Gözyaşı damlası delik](chapter:threads-and-mechanics#teardrop-hole)
+
+### Kalıp aracı neden ters açı (undercut) uyarısı veriyor ve ne yapabilirim?
+
+Ters açı, modelin ayırma çizgisinin üstünde altından daha geniş olduğu yerdir; bu yüzden sert döküm sert kalıptan çıkmaz. {{ui:editor.tool.mold}} ters açıları kırmızıya boyar ve {{ui:mold.direction.auto}} en az ters açılı açılma yönünü seçer ({{ui:mold.direction.free}} ile serbestçe de eğebilirsiniz). {{ui:mold.kind.twoPart}} yine kilitleniyorsa {{ui:mold.parting}} çizgisini en geniş yere kaydırın, modeli çevirin, her yanda oyuk varsa {{ui:mold.pieces.four}} seçeneğine geçin veya esnek bir silikon kalıp ({{ui:mold.kind.box}} ya da {{ui:mold.kind.skin}}) seçin.
+
+Ayrıntılar: [Kalıplar ve pres kalıpları](chapter:edges-and-hollowing#kal-plar-ve-pres-kal-plar)
 
 ## layerling hakkında
 
@@ -605,6 +736,6 @@ Daha fazla bilgi: [Hata bildirme](chapter:files-and-saving#reporting-a-bug) ve [
 
 ### layerling logosunu nereden indirebilirim?
 
-Simge, açık ve koyu zeminler için yazı logosu ve uygulama simgesi [logo sayfasında](/logos.html?lang=tr) SVG, saydam PNG ve tek bir ZIP arşivi olarak bulunur. Bunları layerling hakkındaki videolarda, öğreticilerde, yazılarda veya forum iletilerinde rahatça kullanabilirsiniz.
+Simge, açık ve koyu zeminler için yazı logosu ve uygulama simgesi [logo sayfasında](/logos.html?lang=tr) SVG, saydam PNG ve tek bir ZIP arşivi olarak bulunur. Bunları layerling hakkındaki videolarda, öğreticilerde, yazılarda veya forum iletilerinde rahatça kullanabilirsiniz. Aynı sayfada, örneğin MakerWorld için profil afişleri ve model fotoğraflarının köşesi için “Made in layerling.com” rozetleri de var.
 
 Daha fazla bilgi: [Yardım ve geri bildirim](chapter:offline-and-install#help-and-feedback)

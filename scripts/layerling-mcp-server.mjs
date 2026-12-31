@@ -321,6 +321,10 @@ async function callTool(name, args) {
       return bridgeCommand("create_fan", args, 60000);
     case "layerling_create_stepper_motor":
       return bridgeCommand("create_stepper_motor", args, 60000);
+    case "layerling_create_linear_rail":
+      return bridgeCommand("create_linear_rail", args, 60000);
+    case "layerling_create_linear_carriage":
+      return bridgeCommand("create_linear_carriage", args, 60000);
     case "layerling_create_folding_handle":
       return bridgeCommand("create_folding_handle", args, 60000);
     case "layerling_create_french_cleat":
@@ -341,6 +345,8 @@ async function callTool(name, args) {
       return bridgeCommand("printer_play", args, 60000);
     case "layerling_brick_fit_test":
       return bridgeCommand("brick_fit_test", args, 60000);
+    case "layerling_pipe_test_rings":
+      return bridgeCommand("pipe_test_rings", args, 60000);
     case "layerling_check_print":
       return bridgeCommand("check_print", args, 180000);
     case "layerling_check_layers":

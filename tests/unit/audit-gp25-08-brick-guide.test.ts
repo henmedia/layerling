@@ -14,8 +14,8 @@ function chapter3Path(lang: string): string {
 
 function buildingBricksSection(markdown: string): string {
   const sections = markdown.split(/^## /m).slice(1);
-  // Heading 16 in chapter 3 is Building bricks in all 28 languages.
-  return sections[15] ?? "";
+  // The section with the building-bricks picture: headings come and go before it, the picture stays.
+  return sections.find((section) => section.includes("(shot:building-bricks)")) ?? "";
 }
 
 // Per-language phrases that confirm the last paragraph of the Building bricks section documents whole-stud/plate resize
@@ -52,7 +52,7 @@ const EXPECTED_BY_LANG: Record<string, { has: string; notHas: string }> = {
 };
 
 describe("Audit gp25-08: chapter 3 Building bricks resize note across all 28 guide languages", () => {
-  it("documents whole-stud/plate resize in heading 16 of chapter 3 in every language", () => {
+  it("documents whole-stud/plate resize in the Building bricks section of chapter 3 in every language", () => {
     const langs = readdirSync(GUIDE_ROOT, { withFileTypes: true })
       .filter((entry) => entry.isDirectory() && entry.name !== "images")
       .map((entry) => entry.name)

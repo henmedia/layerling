@@ -71,6 +71,26 @@ describe("the largest chamfer or fillet that fits", () => {
       expect((await ask({ type: "preview", kind, edgeIds, amount: found.amount!, quality: "draft", chamferAngle: 45 })).type).toBe("preview");
     }
 
+    // From a size that fits it searches upwards (Discussion #3261), 1/64 inch too, up to 2 mm and no further.
+    for (const kind of ["fillet", "chamfer"] as const) {
+      const edgeIds = await topRim(2);
+      for (const amount of [0.1, 25.4 / 64, 1]) {
+        const found = await ask({ type: "largest", kind, edgeIds, amount, upTo: 19.8, chamferAngle: 45 });
+        if (found.type !== "largest") throw new Error(`no size: ${JSON.stringify(found).slice(0, 200)}`);
+        expect(found.amount!).toBeGreaterThanOrEqual(1.99);
+        expect(found.amount!).toBeLessThanOrEqual(2);
+        expect((await ask({ type: "preview", kind, edgeIds, amount: found.amount!, quality: "standard", chamferAngle: 45 })).type).toBe("preview");
+      }
+      // Up to the limit given and no further; the very size set where the limit leaves nothing above it.
+      const limited = await ask({ type: "largest", kind, edgeIds, amount: 1, upTo: 1.5, chamferAngle: 45 });
+      expect((limited as { amount: number }).amount).toBeCloseTo(1.5, 6);
+      const stays = await ask({ type: "largest", kind, edgeIds, amount: 25.4 / 64, upTo: 25.4 / 64, chamferAngle: 45 });
+      expect((stays as { amount: number }).amount).toBe(25.4 / 64);
+      // A size that does not fit is not searched from.
+      const refused = await ask({ type: "largest", kind, edgeIds, amount: 5, upTo: 19.8, chamferAngle: 45 });
+      expect((refused as { amount: number | null }).amount).toBeNull();
+    }
+
     // A variable fillet keeps the ratio of its ends.
     const rim = await topRim(2);
     const variable = await ask({ type: "largest", kind: "fillet", edgeIds: [rim[0]], amount: 4, endAmount: 6, chamferAngle: 45 });

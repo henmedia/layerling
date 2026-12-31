@@ -114,7 +114,18 @@ describe("energy chain sizes", () => {
 
 describe("energy chain joints", () => {
   // A joint of two pieces, the second turned `angle` degrees about the first one's front pin, its hole moved (dx, dy) about the pin.
-  const overlap = (a: Manifold, b: Manifold, P: number, angle: number, dx = 0, dy = 0) => a.intersect(b.rotate([0, 0, angle]).translate([P + dx, dy, 0])).volume();
+  const placeSecond = (b: Manifold, P: number, angle: number, dx = 0, dy = 0) => {
+    const rotated = b.rotate([0, 0, angle]);
+    const placed = rotated.translate([P + dx, dy, 0]);
+    rotated.delete();
+    return placed;
+  };
+  const intersectionVolume = (a: Manifold, placed: Manifold) => {
+    const common = a.intersect(placed);
+    const vol = common.volume();
+    common.delete();
+    return vol;
+  };
 
   for (const size of ["10x15", "15x20"] as const) {
     for (const pinPlay of [0.2, 0.3, 0.4]) {
@@ -122,21 +133,41 @@ describe("energy chain joints", () => {
         const spec = energyChainSpec({ size, pinPlay });
         const pieces = await energyChainPieces(runtime, spec, false);
         const link = solid(pieces.meshes.link);
-        const start = solid(pieces.meshes.start).translate([spec.P, 0, 0]);
+        const rawStart = solid(pieces.meshes.start);
+        const start = rawStart.translate([spec.P, 0, 0]);
+        rawStart.delete();
         const end = solid(pieces.meshes.end);
-        expect(link.decompose()).toHaveLength(1);
-        for (const [a, b] of [[link, link], [start, link], [link, end]] as const) {
+        try {
+          expect(link.decompose()).toHaveLength(1);
+          const checkAngle = (angle: number, predicate: (vol: number) => void, dx = 0, dy = 0) => {
+            const placedLink = placeSecond(link, spec.P, angle, dx, dy);
+            const placedEnd = placeSecond(end, spec.P, angle, dx, dy);
+            try {
+              predicate(intersectionVolume(link, placedLink));
+              predicate(intersectionVolume(start, placedLink));
+              predicate(intersectionVolume(link, placedEnd));
+            } finally {
+              placedLink.delete();
+              placedEnd.delete();
+            }
+          };
           // Free from the preload to the largest bend.
-          for (let angle = spec.preload + 0.2; angle <= spec.thetaMax - 0.2; angle += 2) expect(overlap(a, b, spec.P, angle)).toBeLessThan(0.02);
+          for (let angle = spec.preload + 0.2; angle <= spec.thetaMax - 0.2; angle += 2) {
+            checkAngle(angle, (v) => expect(v).toBeLessThan(0.02));
+          }
           // Held by the beak past the preload, and at the largest bend.
-          expect(overlap(a, b, spec.P, spec.preload - 0.5)).toBeGreaterThan(0.02);
-          expect(overlap(a, b, spec.P, spec.thetaMax + 0.5)).toBeGreaterThan(0.02);
+          checkAngle(spec.preload - 0.5, (v) => expect(v).toBeGreaterThan(0.02));
+          checkAngle(spec.thetaMax + 0.5, (v) => expect(v).toBeGreaterThan(0.02));
           // Straight (0 degrees) cannot be reached even with the pin lying anywhere up in its hole.
           const r = spec.pinPlay - 0.001;
           for (const direction of [60, 90, 120]) {
             const radians = (direction * Math.PI) / 180;
-            expect(overlap(a, b, spec.P, 0, r * Math.cos(radians), r * Math.sin(radians))).toBeGreaterThan(0.02);
+            checkAngle(0, (v) => expect(v).toBeGreaterThan(0.02), r * Math.cos(radians), r * Math.sin(radians));
           }
+        } finally {
+          link.delete();
+          start.delete();
+          end.delete();
         }
       }, 180000);
     }
@@ -179,8 +210,47 @@ describe("energy chain end pieces and doors", () => {
 });
 
 describe("energy chain on the plate", () => {
-  const placedSolids = (spec: ReturnType<typeof energyChainSpec>, pieces: ChainPieces, placements: ChainPlacement[]) =>
-    placements.map((place) => solid(placedChainPiece(spec, pieces.meshes[place.piece], place)));
+  // Reuse one merged Manifold per piece kind and place it rigidly, instead of rebuilding 75 identical meshes per plate.
+  function withPlacedSolids<T>(spec: ReturnType<typeof energyChainSpec>, pieces: ChainPieces, placements: ChainPlacement[], run: (solids: Manifold[]) => T): T {
+    const bases = new Map<ChainPlacement["piece"], Manifold>();
+    const verified = new Set<ChainPlacement["piece"]>();
+    const placed: Manifold[] = [];
+    try {
+      for (const place of placements) {
+        if (place.upright) {
+          placed.push(solid(placedChainPiece(spec, pieces.meshes[place.piece], place)));
+          continue;
+        }
+        let base = bases.get(place.piece);
+        if (!base) {
+          base = solid(pieces.meshes[place.piece]);
+          bases.set(place.piece, base);
+        }
+        const rotated = base.rotate([0, 0, place.angle]);
+        const transformed = rotated.translate([place.x, place.y, 0]);
+        rotated.delete();
+        if (!verified.has(place.piece)) {
+          verified.add(place.piece);
+          const direct = solid(placedChainPiece(spec, pieces.meshes[place.piece], place));
+          try {
+            const a = direct.boundingBox(), b = transformed.boundingBox();
+            for (let axis = 0; axis < 3; axis++) {
+              expect(Math.abs(a.min[axis] - b.min[axis])).toBeLessThan(1e-3);
+              expect(Math.abs(a.max[axis] - b.max[axis])).toBeLessThan(1e-3);
+            }
+            expect(Math.abs(direct.volume() - transformed.volume())).toBeLessThan(1e-2);
+          } finally {
+            direct.delete();
+          }
+        }
+        placed.push(transformed);
+      }
+      return run(placed);
+    } finally {
+      for (const piece of placed) piece.delete();
+      for (const base of bases.values()) base.delete();
+    }
+  }
 
   function overlapping(solids: Manifold[]) {
     const boxes = solids.map((piece) => piece.boundingBox());
@@ -189,7 +259,10 @@ describe("energy chain on the plate", () => {
       for (let j = i + 1; j < solids.length; j++) {
         const a = boxes[i], b = boxes[j];
         if (a.max[0] < b.min[0] || b.max[0] < a.min[0] || a.max[1] < b.min[1] || b.max[1] < a.min[1]) continue;
-        if (solids[i].intersect(solids[j]).volume() > 1e-3) found.push([i, j]);
+        const common = solids[i].intersect(solids[j]);
+        const vol = common.volume();
+        common.delete();
+        if (vol > 1e-3) found.push([i, j]);
       }
     }
     return found;
@@ -202,9 +275,10 @@ describe("energy chain on the plate", () => {
       const layout = energyChainLayout(spec, links, ends, pieces.hulls, { width: 256, depth: 256 });
       expect(layout.placements.filter((place) => place.piece === "link")).toHaveLength(links);
       expect(layout.placements.filter((place) => place.piece === "door")).toHaveLength(ends ? 2 : 0);
-      const solids = placedSolids(spec, pieces, layout.placements);
-      expect(overlapping(solids)).toEqual([]);
-      for (const piece of solids) expect(Math.abs(piece.boundingBox().min[2])).toBeLessThan(1e-4);
+      withPlacedSolids(spec, pieces, layout.placements, (solids) => {
+        expect(overlapping(solids)).toEqual([]);
+        for (const piece of solids) expect(Math.abs(piece.boundingBox().min[2])).toBeLessThan(1e-4);
+      });
     }, 240000);
   }
 

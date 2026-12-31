@@ -1,6 +1,6 @@
 "use client";
 
-import { AlertTriangle, CircleCheck, CircleSlash, Download, Eye, LoaderCircle, RefreshCw, X } from "lucide-react";
+import { AlertTriangle, CircleCheck, CircleSlash, Download, Eye, EyeOff, LoaderCircle, RefreshCw, Wrench, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { GuideHelpLink } from "@/components/GuideHelpLink";
 import { MovableToolPanel } from "@/components/workplane/MovableToolPanel";
@@ -27,6 +27,7 @@ import {
   type PrintCheckResult,
 } from "@/lib/printCheck";
 import { useLanguage } from "@/lib/useLanguage";
+import { settingHintProps } from "@/lib/settingHelpCard";
 import type { WorkplaneWorkspaceSettings } from "@/types/layerling";
 
 export type PrintCheckSettings = { nozzle: number };
@@ -35,7 +36,7 @@ export type PrintCheckSettings = { nozzle: number };
 export const PRINT_CHECK_LINES = ["thin", "floating", "contact", "overhang", "openMesh"] as const;
 export type PrintCheckLine = (typeof PRINT_CHECK_LINES)[number];
 
-/** The open panel: its nozzle, the last result, what it was found for (to see when the design changed) and the line shown. */
+/** The open panel: its nozzle, the last result, what it was found for (to see when the design changed) and the lines shown. */
 export type PrintCheckToolState = {
   settings: PrintCheckSettings;
   result: PrintCheckResult | null;
@@ -43,10 +44,13 @@ export type PrintCheckToolState = {
   error: string | null;
   /** The objects as they were checked, by id; null before the first result. */
   checked: ReadonlyMap<string, unknown> | null;
+  /** The overhang limit of the settings the result was counted at; another limit since then makes it stale. */
+  checkedOverhangAngle?: number;
   /** The selection the panel was opened for, or null for every visible object; Check again checks the same. */
   scopeIds: readonly string[] | null;
-  active: PrintCheckLine | null;
-  /** What the camera frames for the line shown. */
+  /** The lines put in the view (see printCheckShownLines): the thin walls from the start, any other by its Show. */
+  put: readonly PrintCheckLine[];
+  /** What the camera frames for the line shown last. */
   focus: ClearanceBox | null;
   /** Counts the clicks on Show: each one brings the camera to the place. */
   request: number;
@@ -175,7 +179,7 @@ function NozzleChoice({ nozzle, disabled, workspace, onChange }: { nozzle: numbe
   };
   return (
     <div className="edge-modifier-field shell-openings print-check-nozzle" role="group" aria-label={t("printCheck.nozzle")}>
-      <span>{t("printCheck.nozzle")}</span>
+      <span {...settingHintProps(t("printCheck.nozzle"), t("printCheck.nozzleHint", { wall: formatClearanceLength(printCheckMinimumWall(nozzle), workspace) }))}>{t("printCheck.nozzle")}</span>
       <div className="shell-opening-options print-check-nozzles">
         {PRINT_CHECK_NOZZLES.map((size) => (
           <button key={size} type="button" aria-pressed={Math.abs(nozzle - size) < 1e-9} className={Math.abs(nozzle - size) < 1e-9 ? "active" : ""} disabled={disabled} onClick={() => onChange(size)}>
@@ -222,9 +226,10 @@ function NozzleChoice({ nozzle, disabled, workspace, onChange }: { nozzle: numbe
 
 /**
  * The print check (Druck prüfen): what would go wrong when the bodies are printed as they stand. It only reads;
- * closing it leaves the design as it was. Each line that found something has a Show button: the thin walls are painted
- * red on the bodies all the while, Show brings the camera there; the parts in the air, on too little of the plate or
- * with an open mesh are selected; the overhangs switch "Show overhangs" on.
+ * closing it leaves the design as it was. Each line that found something has a button that shows its finding and hides
+ * it again, whatever the other lines show, so one of them can be looked at alone (Discussion #3226): the thin walls are
+ * painted red on the bodies, from the start; the parts in the air, on too little of the plate or with an open mesh are
+ * selected; the overhangs switch "Show overhangs". Show also brings the camera there.
  */
 /** A shortcut as the reader's keyboard names it: Strg+E in German, ⌘E on a Mac. */
 function localShortcut(shortcut: string) {
@@ -242,11 +247,13 @@ export function PrintCheckPanel({
   running,
   stale,
   error,
-  active,
-  overhangsShown,
+  shown,
   onChange,
   onCheck,
   onShow,
+  canCloseOpenMeshes = false,
+  openMeshRepairNote = null,
+  onCloseSmallHoles,
   onExport,
   onClose,
 }: {
@@ -259,12 +266,18 @@ export function PrintCheckPanel({
   /** The design changed since the result was found. */
   stale: boolean;
   error: string | null;
-  active: PrintCheckLine | null;
-  /** "Show overhangs" is on: the overhang line's Show has nothing more to switch on. */
-  overhangsShown: boolean;
+  /** The lines whose finding is in the view now: their button hides it. */
+  shown: readonly PrintCheckLine[];
   onChange: (patch: Partial<PrintCheckSettings>) => void;
   onCheck: () => void;
-  onShow: (line: PrintCheckLine) => void;
+  /** Puts a line's finding in the view, or takes it out again. */
+  onShow: (line: PrintCheckLine, show: boolean) => void;
+  /** Whether at least one reported open mesh can have its small/flat holes closed automatically. */
+  canCloseOpenMeshes?: boolean;
+  /** Optional note shown under the open-mesh finding (beforehand loss warning or why holes cannot be closed). */
+  openMeshRepairNote?: string | null;
+  /** Closes small/flat holes on closeable open meshes as one undo step and re-checks. */
+  onCloseSmallHoles?: () => void;
   /** Closes the check and opens the export window. */
   onExport: () => void;
   onClose: () => void;
@@ -320,26 +333,46 @@ export function PrintCheckPanel({
         <ul className={`clearance-list print-check-list${stale ? " stale" : ""}`} aria-label={t("printCheck.listLabel")}>
           {rows.map((row) => {
             const Icon = ROW_ICON[row.state];
-            const shown = row.line === "overhang" ? overhangsShown : active === row.line;
+            const inView = row.state === "warning" && shown.includes(row.line);
+            const label = inView ? t("printCheck.hide") : t("printCheck.show");
+            const ShowIcon = inView ? EyeOff : Eye;
             return (
-              <li key={row.line} className={`print-check-row ${row.state}${active === row.line ? " active" : ""}`} data-line={row.line}>
+              <li key={row.line} className={`print-check-row ${row.state}${inView ? " active" : ""}`} data-line={row.line}>
                 <Icon size={16} aria-hidden="true" />
                 <span className="clearance-row-text">
                   <strong>{row.title}</strong>
                   <span>{row.detail}</span>
                   {row.meaning ? <span className="print-check-meaning">{row.meaning}</span> : null}
+                  {row.line === "openMesh" && row.state === "warning" && openMeshRepairNote ? (
+                    <span className="print-check-repair-note">{openMeshRepairNote}</span>
+                  ) : null}
+                  {row.line === "openMesh" && row.state === "warning" && canCloseOpenMeshes && onCloseSmallHoles ? (
+                    <span className="print-check-row-inline-actions">
+                      <button
+                        type="button"
+                        className="print-check-show"
+                        aria-label={`${t("printCheck.openMesh.closeHoles")}: ${row.title}`}
+                        disabled={stale || running}
+                        onClick={onCloseSmallHoles}
+                      >
+                        <Wrench size={14} aria-hidden="true" />
+                        {t("printCheck.openMesh.closeHoles")}
+                      </button>
+                    </span>
+                  ) : null}
                 </span>
+                {/* The label says what a click does, so it needs no pressed state beside it. Once the design changed, Show
+                    would point at what is gone, but what is still in the view can always be put away. */}
                 {row.state === "warning" ? (
                   <button
                     type="button"
-                    className="print-check-show"
-                    aria-pressed={shown}
-                    aria-label={`${t("printCheck.show")}: ${row.title}`}
-                    disabled={stale || running}
-                    onClick={() => onShow(row.line)}
+                    className={`print-check-show${inView ? " shown" : ""}`}
+                    aria-label={`${label}: ${row.title}`}
+                    disabled={(stale || running) && !inView}
+                    onClick={() => onShow(row.line, !inView)}
                   >
-                    <Eye size={14} aria-hidden="true" />
-                    {t("printCheck.show")}
+                    <ShowIcon size={14} aria-hidden="true" />
+                    {label}
                   </button>
                 ) : null}
               </li>

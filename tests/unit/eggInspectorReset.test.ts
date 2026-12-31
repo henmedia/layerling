@@ -92,4 +92,70 @@ describe("the joint of an egg in the panel", () => {
     });
     expect(onUpdate.mock.calls[0][0]).toMatchObject({ eggParts: "slip", eggGap: 0.1 });
   });
+
+  it("shows Pointed ceiling inside only on hollow eggs, on by default with its hint", () => {
+    for (const eggParts of ["whole", "crack"] as const) {
+      expect(render({ eggParts }).label("Pointed ceiling inside")).toBeNull();
+      act(() => root!.unmount());
+      host!.remove();
+    }
+    const { label, onUpdate } = render({ eggParts: "screw" }, { eggPointedCeiling: undefined });
+    expect(label("Pointed ceiling inside")).not.toBeNull();
+    const toggle = host!.querySelector<HTMLInputElement>('input[type="checkbox"][aria-label="Pointed ceiling inside"]')
+      ?? [...host!.querySelectorAll<HTMLInputElement>('input[type="checkbox"]')].find((el) => el.closest(".property-row, label")?.textContent?.includes("Pointed ceiling inside"));
+    expect(toggle?.checked).toBe(true);
+    const hints = [...host!.querySelectorAll(".property-hint")].map((entry) => entry.textContent);
+    expect(hints).toContain("Added for 3D printing so the tip prints without supports. Off: round hollow like the outside.");
+    act(() => toggle!.click());
+    expect(onUpdate.mock.calls[0][0]).toMatchObject({ eggPointedCeiling: false });
+  });
+
+  it("says under it where the ceiling may still need supports, on an egg from before and on one without the height", () => {
+    const notes = (fields: ShapeCustomization, patch: Partial<WorkplaneShape> = {}) => {
+      render(fields, patch);
+      const found = [...host!.querySelectorAll(".property-hint")].map((entry) => entry.textContent ?? "").filter((text) => /may need supports/.test(text));
+      act(() => root!.unmount());
+      host!.remove();
+      return found;
+    };
+    expect(notes({ eggParts: "screw" })).toEqual([]);
+    expect(notes({ eggParts: "screw" }, { eggV2: undefined })).toEqual(["This egg is from an earlier version: its ceiling is flatter than 45° and may need supports. A new egg's ceiling prints without."]);
+    expect(notes({ eggParts: "screw", eggWidth: 70, eggHeight: 50 })).toEqual(["There is not enough height here for a ceiling of 45°: near the tips this egg may need supports. A taller egg has room for it."]);
+    expect(notes({ eggParts: "screw", eggPointedCeiling: false }, { eggV2: undefined })).toEqual([]);
+    expect(notes({ eggParts: "whole" }, { eggV2: undefined })).toEqual([]);
+  });
+
+  it("shows Open wall only on hollow halves/shells, toggles pointed ceiling off when switched on, and shows note when no cell fits", () => {
+    for (const eggParts of ["whole", "crack"] as const) {
+      expect(render({ eggParts }).label("Open wall")).toBeNull();
+      act(() => root!.unmount());
+      host!.remove();
+    }
+    const { label, onUpdate } = render({ eggParts: "hinge" });
+    expect(label("Open wall")).not.toBeNull();
+    expect(label("Cell size")).toBeNull();
+    const toggle = [...host!.querySelectorAll<HTMLInputElement>('input[type="checkbox"]')].find((el) => el.closest(".property-row, label")?.textContent?.includes("Open wall"));
+    expect(toggle?.checked).toBe(false);
+    act(() => toggle!.click());
+    expect(onUpdate.mock.calls[0][0]).toMatchObject({ eggOpenWall: true, eggPointedCeiling: false });
+    act(() => root!.unmount());
+    host!.remove();
+
+    // When switched on, shows Cell size, Web between the cells, Pattern layout + Another layout button, and Printable without supports.
+    const open = render({ eggParts: "hinge", eggOpenWall: true, eggPointedCeiling: false });
+    expect(open.label("Cell size")).not.toBeNull();
+    expect(open.label("Web between the cells")).not.toBeNull();
+    expect(open.label("Pattern layout")).not.toBeNull();
+    expect(open.label("Printable without supports")).not.toBeNull();
+    const shuffle = host!.querySelector<HTMLButtonElement>('[data-testid="egg-open-wall-shuffle"]');
+    expect(shuffle).not.toBeNull();
+    act(() => shuffle!.click());
+    expect(open.onUpdate.mock.calls[0][0]).toMatchObject({ eggOpenWallSeed: 2 });
+    act(() => root!.unmount());
+    host!.remove();
+
+    // When no cell fits, shows a note right under the switch.
+    render({ eggParts: "hinge", eggWidth: 20, eggHeight: 30, eggOpenWall: true, eggOpenWallCell: 60, eggOpenWallWeb: 15 });
+    expect(host!.textContent).toContain("No Voronoi cell fits");
+  });
 });

@@ -11,12 +11,10 @@ describe("Audit gp5-32: panel interaction guards", () => {
     expect(createBody).toContain("pocketOutline(");
   });
 
-  it("H1: HolePatternPanel disables Repick button while busy", () => {
+  it("H1: HolePatternPanel's Repick button is Cancel while busy", () => {
     const source = readFileSync(join(process.cwd(), "apps/web/src/components/workplane/HolePatternPanel.tsx"), "utf8");
-    const btnIdx = source.indexOf("onClick={ready ? onRepick : onCancel}");
-    expect(btnIdx).toBeGreaterThan(-1);
-    const line = source.slice(Math.max(0, btnIdx - 80), btnIdx + 80);
-    expect(line).toContain("disabled={ready && busy}");
+    expect(source).toContain("if (!ready || busy) onCancel();");
+    expect(source).toContain('{ready && !busy ? t("holePattern.repick") : t("common.cancel")}');
   });
 
   it("C3: SplitPanel snaps lipWidth and stretchPeriod down to 0 (Auto) when stepping below their non-zero minimums", () => {

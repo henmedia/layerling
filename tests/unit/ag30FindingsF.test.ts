@@ -80,9 +80,10 @@ describe("#17 <use> expansion", () => {
     expect(out).not.toContain("scale(");
   });
 
-  it("reads units on the use's x and y as SVGLoader reads lengths", () => {
-    const out = expandSvgUseElements(`<svg ${SVG_NS}><defs><rect id="r" width="1" height="1"/></defs><use href="#r" x="25.4mm" y="1in"/></svg>`);
-    expect(out).toContain("translate(90 90)");
+  it("reads units on the use's x and y at 96 DPI (and legacy 90 DPI for saved designs)", () => {
+    const svg = `<svg ${SVG_NS}><defs><rect id="r" width="1" height="1"/></defs><use href="#r" x="25.4mm" y="1in"/></svg>`;
+    expect(expandSvgUseElements(svg)).toContain("translate(96 96)");
+    expect(expandSvgUseElements(svg, { legacyMarkup: true })).toContain("translate(90 90)");
   });
 });
 

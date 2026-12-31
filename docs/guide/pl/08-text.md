@@ -8,6 +8,7 @@ summary: Wypukłe albo grawerowane napisy w ośmiu krojach pisma lub we własnej
 Wybierz {{ui:shape.text}} w bibliotece kształtów i umieść go. W polu {{ui:prop.text}} po prawej wpisz, co ma tam być napisane. Ustawienia poniżej:
 
 - **{{ui:prop.font}}:** dostępnych jest osiem krojów: Multilanguage, Sans, Serif, Script, Monospace, Rounded, Stencil (litery z prostych linii) i Japanese (Zen Maru Gothic). Nowy tekst zaczyna w kroju Sans. Polskie litery, takie jak ą, ę, ł, ż, a także litery z akcentami i znak € są w każdym kroju, podobnie jak kana, popularne kanji i wiele rzadkich z nazwisk, takich jak 澤, 槇 i 檜: japońskie imię działa w każdym kroju i na plakietce z imieniem. Japońskie litery są pobierane, gdy tekst potrzebuje ich po raz pierwszy (rzadkie kanji w drugim pliku, tylko gdy tekst któreś zawiera), więc taki tekst przez chwilę pokazuje znaki zapytania. Potem zostają na komputerze, więc od tej chwili japoński działa także offline. Działa też chiński: znaki uproszczone i tradycyjne, takie jak 说明书 i 說明書, pochodzą z Resource Han Rounded, z kolejnych plików pobieranych w ten sam sposób, tylko tych, których tekst potrzebuje. Do tego dochodzą Twoje własne czcionki, zobacz niżej [Twoje czcionki](#twoje-czcionki). Aby każdy nowy tekst zaczynał się inną czcionką, także własną, wybierz ją w jakimś tekście i kliknij {{ui:inspector.saveDefaults}}.
+Jeśli wybranej czcionce brakuje znaku i rysuje zamiast niego znak zapytania, komunikat pod {{ui:prop.font}} wskazuje brakujące znaki.
 - **{{ui:nameTag.letterSize}}:** jak duże są litery na płycie, w X i Y, patrząc z góry; mierzy się od dołu do góry wielkiej litery. Wielkość widać też przy zaznaczonym tekście: kliknij ją tam, aby wpisać inną. Suwak sięga do 60 mm; większe litery, aż do 400 mm, można wpisać ręcznie.
 - **{{ui:prop.height}}:** jak grube są litery, w Z: tak daleko wystają z powierzchni.
 - **{{ui:prop.bevel}}:** zaokrągla krawędzie liter, żeby wyglądały łagodniej. {{ui:prop.segments}} decydują, w ilu krokach.
@@ -32,7 +33,7 @@ Krawędzie tekstu też można fazować albo zaokrąglać, prostego i na łuku, z
 
 ## Twoje czcionki
 
-Lista {{ui:prop.font}} rysuje każdą czcionkę jej własnymi literami, słowami twojego tekstu, więc widzisz, jak będzie wyglądać, zanim ją wybierzesz. W oknie opisanym niżej wszystkie czcionki pokazują swoje nazwy własnymi literami. Na liście działają strzałki i [[Enter]], a litera przeskakuje do następnej czcionki, która się od niej zaczyna.
+Lista {{ui:prop.font}} rysuje każdą czcionkę jej własnymi literami, słowami twojego tekstu, więc widzisz, jak będzie wyglądać, zanim ją wybierzesz. Najedź wskaźnikiem na pozycję albo przejdź do niej strzałkami, a tekst w widoku 3D na ten czas przybierze tę czcionkę; nic się nie zmienia, dopóki jej nie wybierzesz, a zamknięcie listy przywraca poprzednią czcionkę. W oknie opisanym niżej wszystkie czcionki pokazują swoje nazwy własnymi literami. Na liście działają strzałki i [[Enter]], a litera przeskakuje do następnej czcionki, która się od niej zaczyna.
 
 Oprócz ośmiu wbudowanych krojów możesz użyć dowolnej własnej czcionki: pliku czcionki z komputera albo, w Chrome i Edge, czcionki zainstalowanej na komputerze. Wybierz {{ui:font.manage}} na dole listy {{ui:prop.font}}. Otworzy się okno {{ui:font.title}}.
 

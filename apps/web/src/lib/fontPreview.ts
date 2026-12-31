@@ -1,5 +1,5 @@
 import { shapeText } from "@/lib/arabicShaping";
-import { JAPANESE_FONT, customFontRevision, japaneseTypefaceLoaded, textFont, textFontsLoaded } from "@/lib/textFonts";
+import { JAPANESE_FONT, customFontRevision, japaneseTypefaceLoaded, textAsDrawn, textFont, textFontsLoaded } from "@/lib/textFonts";
 
 /**
  * A line of text in one of the editor's typefaces, as an SVG path, for the font picker and the font
@@ -34,7 +34,7 @@ export function fontPreview(fontId: string, text: string, size = 24): FontPrevie
   if (!textFontsLoaded()) return null;
   // Drawing it would fetch the 2.6 MB Japanese face; a list of fonts must not do that. It shows once something else has.
   if (fontId === JAPANESE_FONT && !japaneseTypefaceLoaded()) return null;
-  const sample = Array.from(text.replace(/\s+/g, " ").trim()).slice(0, FONT_PREVIEW_MAX_CHARACTERS).join("");
+  const sample = Array.from(textAsDrawn(text, fontId).replace(/\s+/g, " ").trim()).slice(0, FONT_PREVIEW_MAX_CHARACTERS).join("");
   if (!sample) return null;
   const key = `${fontId}\u0000${customFontRevision(fontId)}\u0000${size}\u0000${sample}`;
   if (cache.has(key)) return cache.get(key) ?? null;

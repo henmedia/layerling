@@ -924,7 +924,9 @@ export function createHingeGeometry(shape: HingeShapeFields): THREE.BufferGeomet
   return geometry;
 }
 
-export type HingeLocalPart = Pick<WorkplaneShape, "kind" | "x" | "z" | "elevation" | "width" | "depth" | "height" | "rotationX" | "rotationZ" | "bevel" | "hole" | "screwHoleShaft" | "screwHoleAngle" | "sides"> & {
+export type HingeLocalPart = Pick<WorkplaneShape, "kind" | "x" | "z" | "elevation" | "width" | "depth" | "height" | "rotationX" | "rotationZ" | "bevel" | "hole" | "screwHoleShaft" | "screwHoleAngle" | "sides" | "cylinderAngle"> & {
+  /** Local yaw in degrees for an oriented part (quarter-cylinder leaf corner). */
+  rotation?: number;
   /** Its knuckle's index in `plan.segments`, for a knuckle of B whose parts are joined and cut on their own (the cone and snap hinges). */
   knuckle?: number;
 };
@@ -952,12 +954,24 @@ export function hingeLocalParts(shape: HingeShapeFields, options?: { raisedBoreI
   const leafParts = ({ side, x0, x1 }: ReturnType<typeof hingeLeaves>[number]): HingeLocalPart[] => {
     const x = (x0 + x1) / 2, long = x1 - x0;
     const start = side < 0 ? e : eB, bottom = side < 0 ? 0 : lift;
+    // A full cylinder reaches `2 * r` inward from the outer edge; when that crosses `start` it would bridge into the knuckle
+    // gap and weld the two leaves together, so use a 90-degree quarter-cylinder strictly in the outer corner quadrant.
+    const quarter = 2 * r > half - start;
     return r <= 0
       ? [{ kind: "box", x, z: (side * (half + start)) / 2, elevation: bottom, width: long, depth: half - start, height: leaf }]
       : [
         { kind: "box", x, z: (side * (half - r + start)) / 2, elevation: bottom, width: long, depth: half - r - start, height: leaf },
         { kind: "box", x, z: side * (half - r / 2), elevation: bottom, width: long - 2 * r, depth: r, height: leaf },
-        ...[-1, 1].map((end): HingeLocalPart => ({ kind: "cylinder", x: x + end * (long / 2 - r), z: side * (half - r), elevation: bottom, width: 2 * r, depth: 2 * r, height: leaf })),
+        ...[-1, 1].map((end): HingeLocalPart => ({
+          kind: "cylinder",
+          x: x + end * (long / 2 - r),
+          z: side * (half - r),
+          elevation: bottom,
+          width: 2 * r,
+          depth: 2 * r,
+          height: leaf,
+          ...(quarter ? { cylinderAngle: 90, rotation: side < 0 ? (end > 0 ? 0 : 90) : (end > 0 ? -90 : 180) } : {}),
+        })),
       ];
   };
   // The screw holes as cutters reaching a little past both faces: countersunk with the head on top, or straight.
@@ -1100,4 +1114,146 @@ export function hingeScaledPatch(shape: WorkplaneShape, patch: Partial<Workplane
   if (scaledKnuckle !== undefined) next.hingeKnuckleWidth = scaledKnuckle;
   for (const key of Object.keys(next) as Array<keyof typeof next>) if (key in patch) delete next[key];
   return { ...patch, ...next };
+}
+
+const COLLISION_EPS = 1e-4;
+
+function pointToSegmentDistanceSq(p: P, a: P, b: P): number {
+  const du = b.u - a.u;
+  const dv = b.v - a.v;
+  const len2 = du * du + dv * dv;
+  if (len2 <= 1e-18) return (p.u - a.u) ** 2 + (p.v - a.v) ** 2;
+  const t = clamp(((p.u - a.u) * du + (p.v - a.v) * dv) / len2, 0, 1);
+  const cu = a.u + t * du;
+  const cv = a.v + t * dv;
+  return (p.u - cu) ** 2 + (p.v - cv) ** 2;
+}
+
+function pointStrictlyInsidePolygon(p: P, poly: readonly P[], eps: number): boolean {
+  let inside = false;
+  const eps2 = eps * eps;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    const a = poly[i];
+    const b = poly[j];
+    if (pointToSegmentDistanceSq(p, a, b) <= eps2) return false;
+    if ((a.v > p.v) !== (b.v > p.v) && p.u < ((b.u - a.u) * (p.v - a.v)) / (b.v - a.v) + a.u) inside = !inside;
+  }
+  return inside;
+}
+
+function polygonsStrictlyOverlap(a: readonly P[], b: readonly P[], eps = COLLISION_EPS): boolean {
+  let aMinU = Infinity, aMaxU = -Infinity, aMinV = Infinity, aMaxV = -Infinity;
+  for (const p of a) {
+    if (p.u < aMinU) aMinU = p.u;
+    if (p.u > aMaxU) aMaxU = p.u;
+    if (p.v < aMinV) aMinV = p.v;
+    if (p.v > aMaxV) aMaxV = p.v;
+  }
+  let bMinU = Infinity, bMaxU = -Infinity, bMinV = Infinity, bMaxV = -Infinity;
+  for (const p of b) {
+    if (p.u < bMinU) bMinU = p.u;
+    if (p.u > bMaxU) bMaxU = p.u;
+    if (p.v < bMinV) bMinV = p.v;
+    if (p.v > bMaxV) bMaxV = p.v;
+  }
+  if (aMaxU <= bMinU + eps || bMaxU <= aMinU + eps || aMaxV <= bMinV + eps || bMaxV <= aMinV + eps) return false;
+
+  for (let i = 0; i < a.length; i += 1) {
+    const p = a[i];
+    const q = a[(i + 1) % a.length];
+    if (pointStrictlyInsidePolygon(p, b, eps)) return true;
+    if (pointStrictlyInsidePolygon({ u: (p.u + q.u) / 2, v: (p.v + q.v) / 2 }, b, eps)) return true;
+  }
+  for (let i = 0; i < b.length; i += 1) {
+    const p = b[i];
+    const q = b[(i + 1) % b.length];
+    if (pointStrictlyInsidePolygon(p, a, eps)) return true;
+    if (pointStrictlyInsidePolygon({ u: (p.u + q.u) / 2, v: (p.v + q.v) / 2 }, a, eps)) return true;
+  }
+  for (let i = 0; i < a.length; i += 1) {
+    const p = a[i];
+    const q = a[(i + 1) % a.length];
+    const lenPQ = Math.hypot(q.u - p.u, q.v - p.v);
+    if (lenPQ <= eps) continue;
+    for (let j = 0; j < b.length; j += 1) {
+      const r = b[j];
+      const s = b[(j + 1) % b.length];
+      const lenRS = Math.hypot(s.u - r.u, s.v - r.v);
+      if (lenRS <= eps) continue;
+      const hit = crossing(p, q, r, s);
+      if (hit && hit.t * lenPQ > eps && (1 - hit.t) * lenPQ > eps && hit.k * lenRS > eps && (1 - hit.k) * lenRS > eps) return true;
+    }
+  }
+  return false;
+}
+
+function rotateSection(points: readonly P[], radius: number, angleDeg: number): P[] {
+  const turn = (angleDeg * Math.PI) / 180;
+  const sin = Math.sin(turn);
+  const cos = Math.cos(turn);
+  return points.map((p) => {
+    const dv = p.v - radius;
+    return { u: -dv * sin + p.u * cos, v: radius + dv * cos + p.u * sin };
+  });
+}
+
+/** Maximum distance from the axis a leaf reaches at coordinate `xAbs` (>= 0), taking rounded outer corners into account. */
+function leafMaxReachAt(plan: HingePlan, xAbs: number): number {
+  const half = plan.depth / 2;
+  const r = plan.cornerRadius;
+  const straight = plan.width / 2 - r;
+  if (r <= 0 || xAbs <= straight) return half;
+  const dx = Math.min(r, xAbs - straight);
+  return half - r + Math.sqrt(Math.max(0, r * r - dx * dx));
+}
+
+/** Smallest |x| covered by segments of `owner`. */
+function nearestAxisX(plan: HingePlan, owner: "a" | "b"): number {
+  let best = Infinity;
+  for (const segment of plan.segments) {
+    if (segment.owner !== owner) continue;
+    const near = segment.x0 <= 0 && segment.x1 >= 0 ? 0 : Math.min(Math.abs(segment.x0), Math.abs(segment.x1));
+    if (near < best) best = near;
+  }
+  return best;
+}
+
+/**
+ * Whether part A and part B of a hinge run into each other at `plan.angle` (derived from the exact
+ * cross-sections in `hingeSections`, without changing the body). Fingers sit in alternating x-bands
+ * separated by `clearance` and never collide.
+ */
+export function hingeLeavesCollide(plan: HingePlan, angleDeg = plan.angle): boolean {
+  if (plan.fingers || angleDeg === 0) return false;
+  const sections = hingeSections(plan);
+  // 1. Leaf A vs Leaf B: both span the full width, so at x = 0 both reach full depth/2.
+  const bLeafRot = rotateSection(sections.bLeaf, plan.radius, angleDeg);
+  if (polygonsStrictlyOverlap(sections.aLeaf, bLeafRot)) return true;
+
+  // 2. A's knuckles (including their leaf-root bridge) vs Leaf B over A's knuckles' x-range.
+  const reachBAtA = leafMaxReachAt(plan, nearestAxisX(plan, "a"));
+  if (reachBAtA > plan.leafStartB + COLLISION_EPS) {
+    const bLeafAtA: P[] = [
+      { u: plan.leafStartB, v: plan.lift },
+      { u: reachBAtA, v: plan.lift },
+      { u: reachBAtA, v: plan.lift + plan.leaf },
+      { u: plan.leafStartB, v: plan.lift + plan.leaf },
+    ];
+    if (polygonsStrictlyOverlap(sections.aCap, rotateSection(bLeafAtA, plan.radius, angleDeg))) return true;
+  }
+
+  // 3. Leaf A over B's knuckles' x-range vs B's knuckles (or open snap clip).
+  const reachAAtB = leafMaxReachAt(plan, nearestAxisX(plan, "b"));
+  if (reachAAtB > plan.leafStart + COLLISION_EPS) {
+    const aLeafAtB: P[] = [
+      { u: -reachAAtB, v: 0 },
+      { u: -plan.leafStart, v: 0 },
+      { u: -plan.leafStart, v: plan.leaf },
+      { u: -reachAAtB, v: plan.leaf },
+    ];
+    const bKnuckle = plan.style === "snap" ? sections.clip : sections.bCap;
+    if (polygonsStrictlyOverlap(aLeafAtB, rotateSection(bKnuckle, plan.radius, angleDeg))) return true;
+  }
+
+  return false;
 }

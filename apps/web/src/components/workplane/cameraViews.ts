@@ -45,7 +45,7 @@ function cameraViewOf(state: CameraRig): DesignView {
  * The view a design is left in. The layer view brings the camera to its findings and puts it back when it closes: a
  * design left while it is open keeps the view from before it, as it opens without the layer view.
  */
-function viewToKeep(state: ThreeState): DesignView {
+export function viewToKeep(state: ThreeState): DesignView {
   const before = cameraBeforeLayerView(state);
   if (!before) return cameraViewOf(state);
   return {

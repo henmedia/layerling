@@ -13,6 +13,8 @@ export type PlateSpan = { minX: number; maxX: number; minZ: number; maxZ: number
 export const GUIDE_LINE_FALLBACK_HALF_LENGTH = 150;
 /** Minimum overhang beyond the body's box when the body reaches or crosses a plate edge, in mm. */
 export const GUIDE_LINE_OVERHANG = 20;
+/** Largest offset a guide line may sit from an edge, in mm (100 m, matching typed positions). */
+export const MAX_GUIDE_LINE_OFFSET = 100_000;
 
 const AXIS_TOLERANCE = 1e-6;
 
@@ -78,6 +80,7 @@ export function guideLinesForBox(
   offset = 0,
   plate: PlateSpan | null = null,
 ): GuideLineSegment[] {
+  if (!Number.isFinite(offset) || Math.abs(offset) > MAX_GUIDE_LINE_OFFSET) return [];
   const unique = [...new Set(edges)];
   return unique.map((edge) => guideLineForEdge(box, edge, offset, plate));
 }
@@ -112,6 +115,7 @@ export function newGuideLines(
   });
   const fresh: GuideLineSegment[] = [];
   wanted.map(cleanGuideLine).forEach((segment) => {
+    if (![segment.x, segment.y, segment.z, segment.x2, segment.y2, segment.z2].every(Number.isFinite)) return;
     if (Math.hypot(segment.x2 - segment.x, segment.y2 - segment.y, segment.z2 - segment.z) < AXIS_TOLERANCE) return;
     if (!marked.some((other) => sameGuideLine(other, segment)) && !fresh.some((other) => sameGuideLine(other, segment))) {
       fresh.push(segment);

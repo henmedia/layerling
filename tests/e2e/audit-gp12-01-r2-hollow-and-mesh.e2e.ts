@@ -185,7 +185,8 @@ describe("Audit gp12-01 round 2: no hang or trap when hollowing or rounding", ()
     expect(prepGf.reply.type).toBe("ready");
     const hollowGf = await ask({ type: "preview", kind: "shell", edgeIds: [], amount: 1.5, quality: "draft", chamferAngle: 45, shellOpenings: "top" });
     expect(hollowGf.reply.type).toBe("error");
-    expect(hollowGf.ms).toBeLessThan(4000);
+    // Refusing takes 2.7 to 3.6 s on a CI runner and has crossed 4 s; the bound is there to catch a hang.
+    expect(hollowGf.ms).toBeLessThan(8000);
     console.log(`[after] gridfinity hollow: ${hollowGf.reply.type} (${hollowGf.ms}ms)`);
   }, 120_000);
 

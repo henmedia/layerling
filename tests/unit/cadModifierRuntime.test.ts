@@ -113,6 +113,8 @@ describe("CAD modifier runtime state", () => {
     expect(isCadModifierWasmMemoryFault("shell: unreachable executed", "OcctError")).toBe(true);
     expect(isCadModifierWasmMemoryFault("fillet: index out of bounds", "OcctError")).toBe(true);
     expect(isCadModifierWasmMemoryFault("fuse: null function or function signature mismatch", "OcctError")).toBe(true);
+    // Newer browsers leave the second half off.
+    expect(isCadModifierWasmMemoryFault("offset: null function", "OcctError")).toBe(true);
     expect(isCadModifierWasmMemoryFault("fuse: table index is out of bounds", "OcctError")).toBe(true);
     expect(isCadModifierWasmMemoryFault("sewAndSolidify: std::bad_alloc", "OcctError")).toBe(true);
     expect(isCadModifierWasmMemoryFault("tessellate: Maximum call stack size exceeded", "OcctError")).toBe(true);

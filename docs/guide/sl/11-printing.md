@@ -76,6 +76,8 @@ Rebro je mrežno telo: če ga želiš spremeniti, ga izbriši in ustvari znova. 
 
 Vsak tiskalnik natisne luknje malo manjše in zatiče malo debelejše, kot so narisani, vsak za svojo mero. Zračnost, ki jo potrebujeta dva natisnjena dela, je zato sprva ugibanje. Raje jo enkrat izmeri: v nastavitvah pod {{ui:workspace.workplane}} gumb {{ui:workspace.fitTestMake}} položi preizkus ujemanja na ploščo. To je ploščica 60 × 20 × 4 mm s sedmimi luknjami za en zatič 5 mm, vsaka narisana kot 5 mm in dvakrat 0,05, 0,10, 0,15, 0,20, 0,25, 0,30 ali 0,40 mm, ob njej pa je izbočena vrednost, in še sam zatič 5 mm, ki stoji ob ploščici in ima zgoraj majhno posnetje. Sestavljen je iz navadnih oblik, zato se natisne skupaj z ostalim na plošči, brez podpor.
 
+![{{ui:fitTest.name}}](shot:tool-fit-test)
+
 Na tiskalniku, katerega podlaga se premika naprej in nazaj, se visok tanek zatič lahko zamaje, odlepi ali na dnu natisne valovito, z robom ali brez. Pred izdelavo preizkusa ujemanja označi {{ui:workspace.fitTestBase}}: zatič potem stoji na majhni 10-milimetrski plošči, ki se drži podlage. Stene ležišča se ne dotika, stoji na majhnem izboklini na njegovem dnu; po tisku ga zazibaj naprej in nazaj in se odlomi.
 
 Natisni ga, kot leži, nato potiskaj zatič s posnetim koncem naprej v luknje, od najožje naprej. **Najožja luknja, v kateri se zatič še vrti,** pove zračnost tvojega tiskalnika. Vpiši njeno številko pod {{ui:workspace.printerPlay}} ali jo klikni med vrednostmi pod poljem. Zračnost velja na stran, v milimetrih, in brskalnik jo hrani za vse projekte; prazno polje pomeni, da ni izmerjena.
@@ -103,10 +105,11 @@ Papir ne pokaže odstopanj tvojega 3D-tiskalnika: plastika se malo skrči, luknj
 - **{{ui:printCheck.contact.title}}**: del na plošči, katerega prva plast je za njegovo višino zelo majhna, na primer krogla ali stožec na konici. Med tiskanjem se lahko odlepi. Opozorilo se pokaže pod 0,5 mm² naležne površine, izmerjene 0,1 mm nad ploščo, na vsak milimeter višine: krogla je vedno pod tem, kocka z 10 mm ima 10.
 - **{{ui:printCheck.overhang.title}}**: iste številke kot pri **Pokaži previse**, s kotom, ki je nastavljen tam.
 - **{{ui:printCheck.openMesh.title}}**: uvožena mreža z odprtimi robovi ali z robovi, ki si jih delijo tri ali več ploskev. Rezalnik mora pri taki mreži ugibati, kje je notranjost.
+  Kadar so odprtine majhne ali majhne ravne reže, jih {{ui:printCheck.openMesh.closeHoles}} zapre v enem koraku razveljavitve in preveri, ali je mreža zaprta; velike odprtine ostanejo odprte.
 
 ![Pladenj, katerega desna stena je debela le 0,6 mm: Preveri tisk jo pobarva rdeče in jo navede v oknu.](shot:print-check)
 
-{{ui:printCheck.show}} v vrstici pripelje kamero tja; izbere lebdeče dele, dele z majhnim stikom in odprte mreže, pri previsih pa vklopi **Pokaži previse** in ga ob zaprtju okna spet izklopi (ročno vklopljen ostane vklopljen). Telesa, ki se prekrivajo, se preverijo združena, kot jih združi rezalnik. Če model spremeniš, medtem ko je okno odprto, se pokaže {{ui:printCheck.stale}}; klikni to ali {{ui:printCheck.checkAgain}}. [[Esc]] zapre okno. Na modelu se nič ne spremeni. UI naredi isto preverjanje z `layerling_check_print`. Okno samo preverja, nič ne natisne ali shrani: za tisk model izvozi za rezalnik z {{ui:editor.export}} v skupini {{ui:editor.group.file}}. {{ui:printCheck.openExport}} v oknu zapre preverjanje in odpre izvoz.
+{{ui:printCheck.show}} v vrstici pripelje kamero tja; izbere lebdeče dele, dele z majhnim stikom in odprte mreže, pri previsih pa vklopi **Pokaži previse**. Dokler je ugotovitev vidna, na njenem gumbu piše {{ui:printCheck.hide}} in klik jo spet skrije, zato si lahko ogledaš eno samo ugotovitev. Tanke stene so vidne od začetka. Ob zaprtju okna je **Pokaži previse** vklopljen ali izklopljen kot prej (če ga vmes preklopiš ročno, tako ostane). Telesa, ki se prekrivajo, se preverijo združena, kot jih združi rezalnik. Če model spremeniš, medtem ko je okno odprto, se pokaže {{ui:printCheck.stale}}; klikni to ali {{ui:printCheck.checkAgain}}. [[Esc]] zapre okno. Na modelu se nič ne spremeni. UI naredi isto preverjanje z `layerling_check_print`. Okno samo preverja, nič ne natisne ali shrani: za tisk model izvozi za rezalnik z {{ui:editor.export}} v skupini {{ui:editor.group.file}}. {{ui:printCheck.openExport}} v oknu zapre preverjanje in odpre izvoz.
 
 ### Analiza tiska in pogled plasti
 

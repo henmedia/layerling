@@ -2,7 +2,8 @@ import type { OcctKernel, ShapeHandle } from "occt-wasm";
 import { withSolidHandles, type OwnShape } from "@/lib/cadSolidHandles";
 import { eggCrackCorners, eggCrackHeight, eggCrackSlope, eggInset, eggRoundRadius, eggRoundTop, type EggCrack } from "@/lib/eggCrack";
 import { profileExtrusionSolid, type ProfileSolidOptions } from "@/lib/cadProfileSolid";
-import { EGG_RUNOUT, eggBeadOutline, eggHasHalves, eggLoop, eggLowerOutline, eggPlan, eggRound, eggScrewSections, eggThreadProfile, eggUpperOutline, eggWholeOutline, type EggArc, type EggFields, type EggOutline, type EggPiece, type EggPlan } from "@/lib/eggPlan";
+import { cellFacesToTriangles, eggHalfTransform, eggOpenWallPlan, type EggOpenWallCell } from "@/lib/eggOpenWall";
+import { EGG_OPEN_WALL_EXACT_MAX_CELLS, EGG_RUNOUT, eggBeadOutline, eggBrokenCeilings, eggHasHalves, eggLoop, eggLowerOutline, eggPlan, eggRound, eggScrewSections, eggThreadProfile, eggUpperOutline, eggWholeOutline, type EggArc, type EggFields, type EggOutline, type EggPiece, type EggPlan } from "@/lib/eggPlan";
 import { EGG_CATCH, EGG_HINGE_INSET, eggLowerKnuckle, eggTab, eggUpperKnuckle, type EggHinge, type EggHingeSection } from "@/lib/eggHinge";
 import { facetedSolid } from "@/lib/facetedSolid";
 import { threadPartSolid } from "@/lib/threadSolid";
@@ -190,18 +191,25 @@ function brokenShells(cad: OcctKernel, own: OwnShape, plan: EggPlan, options?: P
   const high = (crack.top + innerTop) / 2;
   const low = (crack.bottom + wall) / 2;
   const floor = eggRoundRadius(inside, wall);
+  const ceilings = eggBrokenCeilings(plan);
   const lower = turnedAside(cad, own, {
     start: { x: 0, z: 0 },
     pieces: [
       ...(baseRadius > 1e-9 ? [lineTo(baseRadius, 0)] : []), ...arcsBetween(plan, 0, 0, high), lineTo(eggRoundRadius(inside, high), high),
-      ...arcsBetween(plan, wall, high, wall), ...(floor > 1e-6 ? [lineTo(0, wall)] : []), lineTo(0, 0),
+      ...(ceilings.lower
+        ? [...arcsBetween(plan, wall, high, ceilings.lower.z), lineTo(0, wall)]
+        : [...arcsBetween(plan, wall, high, wall), ...(floor > 1e-6 ? [lineTo(0, wall)] : [])]),
+      lineTo(0, 0),
     ],
   }, crack, options);
   const upper = turnedAside(cad, own, {
     start: { x: eggRoundRadius(inside, low), z: low },
     pieces: [
       lineTo(eggRoundRadius(outside, low), low), ...arcsBetween(plan, 0, low, eggHeight),
-      ...(holeRadius > 1e-9 ? [lineTo(holeRadius, innerTop)] : [lineTo(0, innerTop)]), ...arcsBetween(plan, wall, innerTop, low),
+      ...(holeRadius > 1e-9 ? [lineTo(holeRadius, innerTop)] : [lineTo(0, innerTop)]),
+      ...(ceilings.upper
+        ? [lineTo(ceilings.upper.x, ceilings.upper.z), ...arcsBetween(plan, wall, ceilings.upper.z, low)]
+        : arcsBetween(plan, wall, innerTop, low)),
     ],
   }, crack, options);
   const below = belowCrack(cad, own, plan, crack);
@@ -270,17 +278,78 @@ export function eggBodySolid(cad: OcctKernel, fields: EggFields, options?: Profi
   return withSolidHandles(cad, (own) => own(cad.transform(groovedEgg(cad, own, plan, options), Z_TO_Y_UP)));
 }
 
+/**
+ * Picks the single main solid after cutting an open wall: a single solid returns unchanged; if an extreme setting
+ * splits off microscopic numerical slivers (matching `eggGeometry.ts`'s `decompose()` drop), keeps the main solid
+ * while still rejecting a real split into multiple substantial pieces.
+ */
+export function openWallMainBody(
+  cad: Pick<OcctKernel, "isSolid" | "getSubShapes" | "getVolume">,
+  own: OwnShape,
+  shape: ShapeHandle,
+  what: string,
+): ShapeHandle {
+  const solids = cad.isSolid(shape) ? [shape] : cad.getSubShapes(shape, "solid").map(own);
+  if (solids.length === 1) return solids[0];
+  if (solids.length === 0) throw new Error(`The egg's ${what} came out as 0 solids`);
+  const measured = solids.map((solid) => {
+    const raw = cad.getVolume(solid);
+    return { solid, volume: Number.isFinite(raw) ? Math.abs(raw) : 0 };
+  });
+  let largest = measured[0];
+  for (let i = 1; i < measured.length; i += 1) {
+    if (measured[i].volume > largest.volume) largest = measured[i];
+  }
+  const otherVolume = measured.reduce((sum, entry) => (entry === largest ? sum : sum + entry.volume), 0);
+  if (!(largest.volume > 0) || otherVolume > Math.max(0.05, largest.volume * 1e-3)) {
+    throw new Error(`The egg's ${what} came out as ${solids.length} solids`);
+  }
+  return largest.solid;
+}
+
+/** Cuts one half's Voronoi cells out of its exact solid in a single compound boolean. */
+function cutOpenWallHalf(
+  cad: OcctKernel,
+  own: OwnShape,
+  halfSolid: ShapeHandle,
+  cells: readonly EggOpenWallCell[],
+  transform: (p: [number, number, number]) => [number, number, number],
+  what: string,
+): ShapeHandle {
+  if (cells.length === 0) return halfSolid;
+  const closedVol = cad.getVolume(halfSolid);
+  const blocks = cells.map((cell) => {
+    const tri = cellFacesToTriangles(cell.faces, transform);
+    return own(facetedSolid(cad, tri.positions, tri.indices));
+  });
+  const cutter = own(cad.makeCompound(blocks));
+  const cut = own(cad.cut(halfSolid, cutter));
+  const body = openWallMainBody(cad, own, cut, what);
+  const vol = cad.getVolume(body);
+  if (!cad.isValid(body) || !(vol > 0) || !(vol < closedVol - 1e-3)) {
+    throw new Error(`The egg's ${what} with open wall is not a valid solid`);
+  }
+  return body;
+}
+
 /** The halves of an egg, each standing on its seam side, in the shape's own frame (y up, the bottom at y = 0). */
 export function eggHalvesSolid(cad: OcctKernel, fields: EggFields, options?: ProfileSolidOptions): ShapeHandle {
   const plan = eggPlan(fields);
   if (!eggHasHalves(fields)) throw new Error("An egg in one piece has no halves");
+  const openWall = plan.openWall ? eggOpenWallPlan(plan) : null;
+  if (openWall?.status === "ok" && openWall.lower.length + openWall.upper.length > EGG_OPEN_WALL_EXACT_MAX_CELLS) {
+    throw new Error("The egg's open wall has too many cells for an exact CAD body");
+  }
   return withSolidHandles(cad, (own) => {
     const { lower, upper } = closedHalves(cad, own, plan, options);
     for (const half of [lower, upper]) if (!cad.isValid(half) || !(cad.getVolume(half) > 0)) throw new Error("A half of the egg is not a valid solid");
     // The lower half is turned over (half a turn about x), so it stands on its neck.
-    return own(cad.makeCompound([
-      own(cad.transform(lower, [1, 0, 0, plan.lowerX, 0, 0, -1, plan.lowerFoot, 0, 1, 0, 0])),
-      own(cad.transform(own(cad.transform(upper, Z_TO_Y_UP)), [1, 0, 0, plan.upperX, 0, 1, 0, -plan.upperFoot, 0, 0, 1, 0])),
-    ]));
+    let lowerPlaced = own(cad.transform(lower, [1, 0, 0, plan.lowerX, 0, 0, -1, plan.lowerFoot, 0, 1, 0, 0]));
+    let upperPlaced = own(cad.transform(own(cad.transform(upper, Z_TO_Y_UP)), [1, 0, 0, plan.upperX, 0, 1, 0, -plan.upperFoot, 0, 0, 1, 0]));
+    if (openWall?.status === "ok") {
+      lowerPlaced = cutOpenWallHalf(cad, own, lowerPlaced, openWall.lower, eggHalfTransform(plan, "lower"), "lower half");
+      upperPlaced = cutOpenWallHalf(cad, own, upperPlaced, openWall.upper, eggHalfTransform(plan, "upper"), "upper half");
+    }
+    return own(cad.makeCompound([lowerPlaced, upperPlaced]));
   });
 }

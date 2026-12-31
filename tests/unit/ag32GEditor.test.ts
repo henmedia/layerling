@@ -92,7 +92,7 @@ describe("Gridfinity labels (11)", () => {
     // Discussion #2509: typed words are one step, and a text typed and taken back gives the label as the typing found it.
     expect(editor).toContain("if (!label || !bin || bodyLocked(label) || historyViewStateRef.current) return null;");
     expect(editor).toContain("const start = (typing && interactionStartShapesRef.current?.find((shape) => shape.id === label.id)) || label;");
-    expect(editor).toContain("    if (typing) {\n      setShapes((current) => {\n        const scene = withNext(current);\n        interactionHistoryChangedRef.current = true;");
+    expect(editor).toContain("    if (typing) {\n      const scene = withNext(shapesRef.current);\n      interactionHistoryChangedRef.current = true;");
     expect(editor).toContain("gridfinityLabelText={historyViewState ? null : gridfinityLabelTextControls}");
     expect(editor).toContain('if (others.length) throw new Error(`Pass labelText on its own: not with ${others.join(", ")}`);');
   });
@@ -101,8 +101,8 @@ describe("Gridfinity labels (11)", () => {
     // Discussion #2509: a wall's pocket needs no Swappable labels, and "none" stands for not set, as the pulley's bearing does.
     expect(editor).toContain('selectedShape?.kind === "gridfinity" && (selectedShape.gridfinityLabelSwap === true || gridfinityLabelOutsideSet(selectedShape)) && !historyViewState');
     expect(editor).toContain('if (params[key] === "none") patch[key] = undefined;');
-    // Its message says where the labels go: into shelves, into walls, or both.
-    expect(editor).toContain('t(walls === 0 ? "status.gridfinityLabelsMade" : walls === slots.length ? "status.gridfinityLabelsMadeWalls" : "status.gridfinityLabelsMadeMixed", { count: labels.length })');
+    // Its message says where the labels go: into shelves, into walls, or both, and in front of a bin or a tray.
+    expect(editor).toContain('t(`${walls === 0 ? "status.gridfinityLabelsMade" : walls === slots.length ? "status.gridfinityLabelsMadeWalls" : "status.gridfinityLabelsMadeMixed"}${bin.gridfinityType === "tray" ? "Tray" : ""}`, { count: labels.length })');
   });
 
   it("the part a group comes down to keeps the group's links", () => {
@@ -124,8 +124,9 @@ describe("picking, keys and plates (20, 21)", () => {
   });
 
   it("the plate bar and plate moves wait for split, edge tool and open groups", () => {
-    expect(editor).toContain("disabled={Boolean(historyViewState || splitSession || edgeModifier)}");
-    expect(editor).toContain("onRemove={(index) => { if (!refusePlateChangeInOpenGroup()) buildPlates.remove(index); }}");
+    expect(editor).toContain("const plateBarDisabled = Boolean(historyViewState || splitSession || edgeModifier);");
+    expect(editor).toContain("disabled={plateBarDisabled}");
+    expect(editor).toContain("onRemove: (index: number) => { if (!refusePlateChangeInOpenGroup()) buildPlates.remove(index); },");
     expect(editor).toContain('(op === "remove" || op === "move" || op === "move_objects" || op === "arrange" || op === "layout") && openGroupsRef.current.length');
   });
 

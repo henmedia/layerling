@@ -6,14 +6,15 @@ import { markEscapeHandled } from "@/lib/escapeHandled";
 import { capturePointer, dragHeldByAnotherPointer } from "@/lib/pointerCapture";
 import { SelectionSetsSection } from "@/components/workplane/SelectionSetsSection";
 import type { SelectionSet } from "@/lib/selectionSets";
-import { useMemo, useState, useRef, useEffect, useLayoutEffect, type KeyboardEvent, type MouseEvent, type PointerEvent, type ReactElement } from "react";
+import { memo, useMemo, useState, useRef, useEffect, useLayoutEffect, type KeyboardEvent, type MouseEvent, type PointerEvent, type ReactElement } from "react";
 import { ArrowDownAZ, ChevronDown, ChevronRight, ChevronUp, Eye, EyeOff, FilePlus2, Folder, FolderOpen, FolderPlus, FolderX, GripVertical, LayoutGrid, ListTree, Lock, Pencil, Search, Shield, ShieldCheck, Unlock, X } from "lucide-react";
 import { ToolbarBundleIcon, ToolbarGroupIcon } from "@/components/toolbarIcons";
 import { useLanguage } from "@/lib/useLanguage";
 import { useMovablePanel, type MovablePanelOptions } from "@/lib/useMovablePanel";
 import { getLanguage, t, tPlural, type MessageKey } from "@/lib/i18n";
 import { displayShapeName, hasOwnShapeName } from "@/lib/shapeCatalog";
-import { stepSourceForShape } from "@/lib/stepExport";
+import { stepSourceForShape } from "@/lib/stepSource";
+import { withoutWaitingPart } from "@/lib/ungroupAllLevels";
 import {
   hasMatchingPart as partMatchesSearch,
   isObjectListOrder,
@@ -177,7 +178,7 @@ const OBJECT_LIST_PANEL: MovablePanelOptions = {
   dockedAt: () => ({ left: 104, top: 64 }),
 };
 
-export function ObjectListPanel({
+export const ObjectListPanel = memo(function ObjectListPanel({
   inert = false,
   shapes,
   selectedIds,
@@ -449,7 +450,7 @@ export function ObjectListPanel({
     if (shape.groupedShapes?.length) {
       // Says which it is even after a rename: a group (merged) or a bundle (parts stay what they are).
       const kindName = t(shape.groupOperation === "bundle" ? "shape.bundle" : "shape.group");
-      return `${kindName} · ${tPlural(shape.groupedShapes.length, "outliner.children", "outliner.children")}`;
+      return `${kindName} · ${tPlural(withoutWaitingPart(shape).groupedShapes!.length, "outliner.childrenOne", "outliner.children")}`;
     }
     // A rounded, hollowed or imported body says whether the STEP export can write it exactly (#1237).
     if (shape.kind === "mesh") return t(meshWritesExactly(shape) ? "shape.exactBody" : "shape.mesh");
@@ -1349,7 +1350,7 @@ export function ObjectListPanel({
 
         {isGroup && isExpanded && shape.groupedShapes ? (
           <ul className="outliner-children-list">
-            {renderGroupParts(shape.groupedShapes, 0, !query || shapeMatches(shape), (!openParts.size || openParts.has(shape.id)) && !groupHeld(shape) ? shape : undefined)}
+            {renderGroupParts(withoutWaitingPart(shape).groupedShapes!, 0, !query || shapeMatches(shape), (!openParts.size || openParts.has(shape.id)) && !groupHeld(shape) ? shape : undefined)}
           </ul>
         ) : null}
       </li>
@@ -1506,4 +1507,4 @@ export function ObjectListPanel({
       )}
     </div>
   );
-}
+});

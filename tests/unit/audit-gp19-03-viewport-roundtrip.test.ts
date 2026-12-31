@@ -280,7 +280,7 @@ describe("Audit gp19-03: viewport overlays and SplitPanel edit-flag commit rule"
     expect(rulerCoordInput).toContain("rulerCoordinateEditedRef.current = true; setRulerCoordinateEditing");
 
     const sectionDecl = slice("const sectionWheelShownRef =", 1300);
-    const sectionInput = slice("sectionOffsetEditedRef.current = false;\n                            sectionOffsetCancelRef.current = false;", 1700);
+    const sectionInput = slice("sectionOffsetEditedRef.current = false;\n                        sectionOffsetCancelRef.current = false;", 1700);
     expect(sectionDecl).toContain("const sectionOffsetEditedRef = useRef(false);");
     expect(sectionDecl).toContain("sectionOffsetEditedRef.current = false;");
     expect(source).not.toContain("sectionOpenedWithRef");

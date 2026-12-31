@@ -80,6 +80,9 @@ export type PrinterPlaySettingId =
   | "sbcBoard.clearance"
   | "stepperMotor.clearance"
   | "stepperMotor.connectorClearance"
+  | "linearRail.clearance"
+  | "linearCarriage.clearance"
+  | "linearCarriage.slotGap"
   | "cutOut.clearance"
   | "punch.clearance"
   | "vase.fitClearance"
@@ -88,7 +91,10 @@ export type PrinterPlaySettingId =
   | "shaftBore.clearance"
   | "bearing.clearance"
   | "egg.gap"
-  | "shell.clearance";
+  | "shell.clearance"
+  | "pipeFitting.clearance"
+  | "bellEnd.clearance"
+  | "latticeTower.play";
 
 /** Where a shape keeps the setting (`key`) and what the inspector calls its row (`property`). */
 type PrinterPlayShapeField = { kind: ShapeKind; key: keyof ShapeCustomization; property: string };
@@ -147,6 +153,11 @@ export const PRINTER_PLAY_SETTINGS: readonly PrinterPlaySetting[] = [
   // Room round a bought motor, and round its connector for the plug; both start at 0.
   { id: "stepperMotor.clearance", takes: null },
   { id: "stepperMotor.connectorClearance", takes: null },
+  // Room round a bought rail or carriage once it is a hole; both start at 0.
+  { id: "linearRail.clearance", takes: null },
+  { id: "linearCarriage.clearance", takes: null },
+  // A printed carriage sliding on a printed rail is such a fit.
+  { id: "linearCarriage.slotGap", takes: "perSide" },
   // Cut out and Punch start at 0, an exact cut, for a press fit and for a loose one alike: the room is the person's.
   { id: "cutOut.clearance", takes: null },
   { id: "punch.clearance", takes: null },
@@ -167,6 +178,12 @@ export const PRINTER_PLAY_SETTINGS: readonly PrinterPlaySetting[] = [
   { id: "egg.gap", takes: "perSide", shape: { kind: "egg", key: "eggGap", property: "eggGap" } },
   // Hollow outward (Discussion #3125): a holder printed round a body that goes in and out of it, room per side.
   { id: "shell.clearance", takes: "perSide" },
+  // Pipe fitting (Discussion #3212): push fit per side for sockets (pipe + 2x clearance) and spigots (pipe - 2x clearance).
+  { id: "pipeFitting.clearance", takes: "perSide", shape: { kind: "pipeFitting", key: "pipeFittingClearance", property: "pipeFittingClearance" } },
+  // Bell end on Tube and Bent Tube (Discussion #3229): same push-fit per-side socket clearance as pipeFitting.clearance.
+  { id: "bellEnd.clearance", takes: "perSide" },
+  // Lattice tower (Discussion #3211): printed pins on one part going into printed holes under the next, room across the diameter (twice the per-side play).
+  { id: "latticeTower.play", takes: "total", shape: { kind: "latticeTower", key: "towerPlay", property: "towerPlay" } },
 ];
 
 function settingOf(id: PrinterPlaySettingId) {
@@ -199,6 +216,11 @@ export function printerPlayShapeStart(kind: ShapeKind, play: number | null, fiel
     if (setting.shape?.kind !== kind) continue;
     const value = shapeSettingStart(setting.id, play, fields);
     if (value !== null) start[setting.shape.key] = value;
+  }
+  // Bell end shares one setting across straight tubes, rings and bent tubes.
+  if (kind === "tube" || kind === "ring" || kind === "bentTube") {
+    const value = printerPlayStart("bellEnd.clearance", play);
+    if (value !== null) start.bellClearance = value;
   }
   return start as ShapeCustomization;
 }

@@ -746,6 +746,8 @@ function loopSegments(loops: readonly Point2[][]): Segment[] {
   return segments;
 }
 
+export type HolePatternRing = { length: number; onCorners: boolean; skipped: number };
+
 export type HolePatternResult = {
   /** Hole centres in the face's frame. */
   centers: Point2[];
@@ -753,8 +755,11 @@ export type HolePatternResult = {
   tooMany: boolean;
   /** Rows and columns of the lattice that was used (rows that carry at least one hole). */
   rows: number;
-  /** Perimeter only: how long the line is the holes go round on, and whether they sit on its corners. */
-  ring?: { length: number; onCorners: boolean };
+  /**
+   * Perimeter only: how long the line is the holes go round on, whether they sit on its corners, and how many of them
+   * were left out because they would come too close to the face's inner edge (Discussion #3235).
+   */
+  ring?: HolePatternRing;
   /** Mounting holes only: the face is round, so the holes go evenly round a circle instead of into corners. */
   roundFace?: boolean;
   /** Mounting holes on a round face: the diameter of the circle through the holes' middles (the bolt circle). */
@@ -1496,8 +1501,20 @@ export function holePatternCenters(
     }
     const ring = perimeterRing(runtime, loops, settings, wall);
     if (ring.tooMany) return { ...empty, tooMany: true };
-    const centers = ring.centers.filter(fits);
-    return { ...withCenterHole(centers), tooMany: false, rows: centers.length ? 1 : 0, ring: { length: ring.length, onCorners: ring.onCorners } };
+    // The margin counts from the outer edge alone, so the ring moves in with it. The inner edges - openings, or where a
+    // duct rises from its flange - only have to stay whole (Discussion #3235).
+    const outer = outerLoop(loops);
+    // At a margin of 0 the holes touch the outer edge; a micron smaller, a point on that edge counts as inside, also
+    // with the kernel's rounding of the line they go round on.
+    const slim = (length: number) => Math.sign(length) * Math.max(0, Math.abs(length) - 1e-3);
+    const touching = footprint.map((corner) => ({ u: slim(corner.u), v: slim(corner.v) }));
+    const keepsMargin = holeFitter((point) => insideRegion([outer], point), loopSegments([outer]), touching, margin);
+    const inner = loops.filter((loop) => loop !== outer);
+    const clearsInner = holeFitter((point) => !inner.some((loop) => insideRegion([loop], point)), loopSegments(inner), footprint, HOLE_PATTERN_MIN_WALL);
+    // Counted apart: what the inner edge or another ring hole on a narrow neck leaves out is counted in `skipped`.
+    const atMargin = ring.centers.filter(keepsMargin);
+    const centers = separateRingHoles(atMargin.filter(clearsInner), settings);
+    return { ...withCenterHole(centers), tooMany: false, rows: centers.length ? 1 : 0, ring: { length: ring.length, onCorners: ring.onCorners, skipped: atMargin.length - centers.length } };
   }
 
   const perRow = normalizeHoleCount(settings.perRow);
@@ -1746,6 +1763,11 @@ function loopArea(loop: readonly Point2[]) {
 /** A closed line measured along its length: its corners, and how far each one lies along it from the first. */
 type MeasuredPath = { points: Point2[]; along: number[]; length: number };
 
+/** The outline round the whole face: the loop with the largest area. The others are its openings. */
+function outerLoop(loops: readonly Point2[][]) {
+  return loops.reduce((best, loop) => (Math.abs(loopArea(loop)) > Math.abs(loopArea(best)) ? loop : best));
+}
+
 function measuredPath(points: Point2[]): MeasuredPath {
   const along = [0];
   for (let i = 1; i <= points.length; i += 1) {
@@ -1808,15 +1830,16 @@ function perimeterRing(
   wall: number,
 ): { centers: Point2[]; tooMany: boolean; length: number; onCorners: boolean } {
   const none = { centers: [], tooMany: false, length: 0, onCorners: false };
-  const outer = loops.reduce((best, loop) => (Math.abs(loopArea(loop)) > Math.abs(loopArea(best)) ? loop : best));
+  const outer = outerLoop(loops);
   const size = holeFootprintSize(settings);
   // A hole sloping through the wall is longer on the face and comes out shifted; the ring keeps clear of both ends.
   const squash = tiltSquash(settings);
   const shift = Math.abs(holeExitShift(settings, wall).v);
-  // A turned square or rectangle reaches further out at its corners than half its unturned side; keeping the ring clear
-  // of the turned footprint prevents every diamond hole from being rejected against the face's margin.
+  // A turned square or rectangle reaches further out at its corners than half its unturned side, and a sloped hole uses
+  // a circumscribed footprint polygon: keeping the ring clear of the full footprint prevents holes from being rejected
+  // against the face's outer margin.
   let reach = Math.max(size.width, size.height / squash) / 2;
-  if (holeTurn(settings) !== 0) {
+  if (holeTurn(settings) !== 0 || squash < 1) {
     for (const point of holeFootprintPolygon(settings)) {
       reach = Math.max(reach, Math.abs(point.u), Math.abs(point.v));
     }
@@ -1828,7 +1851,9 @@ function perimeterRing(
     const region = new runtime.CrossSection([outer.map((point): [number, number] => [point.u, point.v])], "EvenOdd");
     made.push(region);
     // Round keeps a notch in the edge a smooth bend for the ring; the face's own corners stay corners.
-    const shrunk = inset > 0 ? region.offset(-inset, "Round", 2, 48) : region;
+    // Finer arcs on larger insets keep chord sag below `touching`'s 1e-3 mm slack so holes on inward corners stay.
+    const arcSegments = inset > 5e-4 ? Math.max(48, Math.ceil(Math.PI / (2 * Math.asin(Math.sqrt(5e-4 / (2 * inset)))))) : 48;
+    const shrunk = inset > 0 ? region.offset(-inset, "Round", 2, arcSegments) : region;
     if (shrunk !== region) made.push(shrunk);
     const simple = shrunk.simplify(1e-6);
     made.push(simple);
@@ -1887,6 +1912,70 @@ function perimeterRing(
     for (let k = 0; k < total; k += 1) centers.push(pointAlong(path, start + (path.length * k) / total));
   }
   return { centers, tooMany: false, length: path.length, onCorners };
+}
+
+/**
+ * Drops ring holes that would overlap or leave less than `HOLE_PATTERN_MIN_WALL` between them (e.g. across a narrow
+ * neck). Holes without a conflict always stay so the ring stays even where the face is wide; among conflicting holes
+ * the one with the fewest remaining conflicts is kept first (earliest along the ring on a tie) so as many as possible
+ * stay deterministically.
+ */
+function separateRingHoles(centers: Point2[], settings: HolePatternSettings): Point2[] {
+  const count = centers.length;
+  if (count <= 1) return centers;
+  const polygon = holeCrossSection(settings);
+  const squash = tiltSquash(settings);
+  const gap = HOLE_PATTERN_MIN_WALL - EPSILON;
+  const reach = footprintReach(polygon, HOLE_PATTERN_MIN_WALL);
+  const conflicts: number[][] = Array.from({ length: count }, () => []);
+  let hasConflict = false;
+  for (let i = 0; i < count; i += 1) {
+    const a = centers[i];
+    for (let j = i + 1; j < count; j += 1) {
+      const b = centers[j];
+      const dU = b.u - a.u;
+      if (Math.abs(dU) >= reach.u) continue;
+      const dV = (b.v - a.v) * squash;
+      if (Math.abs(dV) >= reach.v) continue;
+      if (footprintsCloserThan(polygon, dU, dV, gap)) {
+        conflicts[i].push(j);
+        conflicts[j].push(i);
+        hasConflict = true;
+      }
+    }
+  }
+  if (!hasConflict) return centers;
+  // 0 = undecided, 1 = kept, -1 = dropped.
+  const state = new Int8Array(count);
+  const degree = conflicts.map((list) => list.length);
+  let remaining = 0;
+  for (let i = 0; i < count; i += 1) {
+    if (degree[i] === 0) state[i] = 1;
+    else remaining += 1;
+  }
+  while (remaining > 0) {
+    let pick = -1;
+    let lowest = Infinity;
+    for (let i = 0; i < count; i += 1) {
+      if (state[i] === 0 && degree[i] < lowest) {
+        lowest = degree[i];
+        pick = i;
+        if (lowest === 0) break;
+      }
+    }
+    if (pick < 0) break;
+    state[pick] = 1;
+    remaining -= 1;
+    for (const neighbor of conflicts[pick]) {
+      if (state[neighbor] !== 0) continue;
+      state[neighbor] = -1;
+      remaining -= 1;
+      for (const other of conflicts[neighbor]) {
+        if (state[other] === 0) degree[other] -= 1;
+      }
+    }
+  }
+  return centers.filter((_, index) => state[index] === 1);
 }
 
 /** A rectangle as an outline, for tests and for faces known to be plain rectangles. */

@@ -301,4 +301,59 @@ describe("audit gp40-04: real OCCT + Manifold interplay session", () => {
     const stlVol = meshVolume(meshForShape(importedShapeFromStl("out.stl", base64ToUint8Array(stl.data!.base64 as string).buffer as ArrayBuffer)));
     expect(Math.abs(shownVol - stlVol)).toBeLessThanOrEqual(Math.max(3, shownVol * 0.03));
   });
+
+  it("enforces deep-equal undo/redo on post-GP40 OCCT commands: uneven fillet, hollow outward keeping original, and stepper motor", async () => {
+    const editor = await openEditor([]);
+    const assertUndoRedoExact = async (label: string, fn: () => Promise<Answer>) => {
+      const before = await editor.getScene();
+      const beforeShapes = JSON.stringify(before.rawShapes);
+      const beforeSel = JSON.stringify(before.selectedIds);
+      const res = await fn();
+      expect(res.ok, `${label}: ${res.error}`).toBe(true);
+      const after = await editor.getScene();
+      const afterShapes = JSON.stringify(after.rawShapes);
+      const afterSel = JSON.stringify(after.selectedIds);
+      await editor.key("z", { ctrlKey: true });
+      const undone = await editor.getScene();
+      expect(JSON.stringify(undone.rawShapes), `${label}: undo shapes`).toBe(beforeShapes);
+      expect(JSON.stringify(undone.selectedIds), `${label}: undo selection`).toBe(beforeSel);
+      await editor.key("y", { ctrlKey: true });
+      const redone = await editor.getScene();
+      expect(JSON.stringify(redone.rawShapes), `${label}: redo shapes`).toBe(afterShapes);
+      expect(JSON.stringify(redone.selectedIds), `${label}: redo selection`).toBe(afterSel);
+      return res;
+    };
+
+    // 1. Uneven fillet (sideAmount != amount)
+    const boxId = ((await editor.run("create_shape", { kind: "box", x: -35, z: 0, width: 24, depth: 24, height: 18 })).data!.object as { id: string }).id;
+    await assertUndoRedoExact("uneven_fillet", () => editor.run("apply_edge_treatment", { id: boxId, kind: "fillet", edgeIds: "top", amount: 2, sideAmount: 4 }));
+
+    // 2. Hollow outward with original kept
+    const box2Id = ((await editor.run("create_shape", { kind: "box", x: 15, z: 0, width: 20, depth: 20, height: 16 })).data!.object as { id: string }).id;
+    const hollowRes = await assertUndoRedoExact("hollow_outward_keep_original", () => editor.run("hollow_object", { id: box2Id, thickness: 2, openings: "top", outward: true, keepOriginal: true }));
+    expect(hollowRes.data?.original).toBe(box2Id);
+
+    // 3. Stepper motor
+    await assertUndoRedoExact("stepper_motor", () => editor.run("create_stepper_motor", { x: 65, z: 0 }));
+
+    // 4. Lofting through three sketches
+    const skRect = (w: number, d: number) => ({
+      points: [{ id: "p1", x: -w / 2, z: -d / 2 }, { id: "p2", x: w / 2, z: -d / 2 }, { id: "p3", x: w / 2, z: d / 2 }, { id: "p4", x: -w / 2, z: d / 2 }],
+      segments: [
+        { id: "s1", startId: "p1", endId: "p2", kind: "line" },
+        { id: "s2", startId: "p2", endId: "p3", kind: "line" },
+        { id: "s3", startId: "p3", endId: "p4", kind: "line" },
+        { id: "s4", startId: "p4", endId: "p1", kind: "line" },
+      ],
+    });
+    const sk1 = ((await editor.run("create_shape", { kind: "sketch", x: 0, z: 45, elevation: 0, height: 2, sketchProfile: skRect(20, 20) })).data!.object as { id: string }).id;
+    const sk2 = ((await editor.run("create_shape", { kind: "sketch", x: 0, z: 45, elevation: 12, height: 2, sketchProfile: skRect(14, 14) })).data!.object as { id: string }).id;
+    const sk3 = ((await editor.run("create_shape", { kind: "sketch", x: 0, z: 45, elevation: 24, height: 2, sketchProfile: skRect(18, 12) })).data!.object as { id: string }).id;
+    await assertUndoRedoExact("loft_sketches_3", () => editor.run("loft_sketches", { ids: [sk1, sk2, sk3], smooth: true }));
+
+    // 5. Punch to a depth
+    const targetId = ((await editor.run("create_shape", { kind: "box", x: -45, z: 45, elevation: 0, width: 24, depth: 24, height: 18 })).data!.object as { id: string }).id;
+    const punchId = ((await editor.run("create_shape", { kind: "cylinder", x: -45, z: 45, elevation: 24, width: 8, depth: 8, height: 10 })).data!.object as { id: string }).id;
+    await assertUndoRedoExact("punch_depth", () => editor.run("punch", { punchId, targetId, direction: "z", depth: 6, clearance: 0.2 }));
+  });
 });

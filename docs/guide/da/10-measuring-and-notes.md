@@ -131,6 +131,8 @@ Noter gemmes i designet, optræder i ingen eksport og kan vises eller skjules me
 
 Et referencepunkt er et bart mærke i rummet, som en blyantsmarkering eller et layout-punkt i et værksted: det hører til ingen form, printes aldrig, og andre ting snapper til det. Højreklik en form og vælg {{ui:contextMenu.markCenter}}, {{ui:contextMenu.markCorners}} eller {{ui:contextMenu.markMidpoints}}: punkterne dukker op på formens øverste flade (af hele markeringen, hvis du valgte flere). {{ui:contextMenu.markFaceCenter}} sætter i stedet ét i midten af den flade du højreklikkede på, for eksempel på en side eller en ende. Er der sat et drejepunkt, sætter {{ui:contextMenu.markPivot}} et punkt præcis på det, så midten af en anden del fanges i det punkt, markeringen drejer om.
 
+![{{ui:detail.referencePoints}}](shot:tool-reference-points)
+
 - Træk et punkt for at flytte det: det snapper til hjørnerne, til midterne af legemernes kanter og flader, til deres rigtige hjørner og til andre punkter; hold [[Alt]] nede, så bliver det frit. Eller klik det for at se dets koordinater og taste nye; de bruger den enhed du har sat. Hvert kort kan trækkes væk i dets titellinje hvis det dækker noget, alene så de andre kort bliver hvor de er, og et dobbeltklik på titellinjen sætter det tilbage. Det kort du rørte sidst ligger foran de andre. **Slet alle** i et kort, eller **Slet alle referencepunkter** i højreklikmenuen (på en form eller på et tomt sted i 3D-visningen), sletter alle punkter på én gang. {{ui:common.delete}} fjerner det.
 - Målebåndet kan også markere et punkt: {{ui:camera.tapeMarkMiddle}}, det halvt udfyldte mærke midt på et mål, sætter et i dets midte, for eksempel i midten af et rundt hul. Og det måler fra et punkt: båndet snapper til referencepunkter som til hjørner.
 - Når du trækker en form, snapper dens kanter og dens centrum til et punkt, ligesom de snapper til andre former ({{ui:workspace.objectSnap}}). Vinkelmåleren snapper også til punkter.
@@ -138,6 +140,8 @@ Et referencepunkt er et bart mærke i rummet, som en blyantsmarkering eller et l
 - En AI kan markere, liste og fjerne dem med `layerling_add_reference_points`, `layerling_list_reference_points` og `layerling_remove_reference_points`.
 
 **Hjælpelinjer:** Højreklik på et legeme og vælg {{ui:contextMenu.guideLine}} for at placere stiplede hjælpelinjer parallelt med en eller flere kanter af oversiden med en afstand i mm (positiv = indad, negativ = udad, 0 = på kanten). Hver linje rækker ud til kanten af den aktive byggeplade, printes aldrig og vises eller skjules sammen med referencepunkterne ({{ui:visibility.notes}}). Former, der trækkes eller skaleres, fanger med kanter og midte på hjælpelinjerne, og krydsningspunkter mellem to hjælpelinjer virker også som fangpunkter. Klik på en hjælpelinjes orange håndtag for at se eller slette den, eller brug {{ui:contextMenu.removeAllGuideLines}}. En AI kan tilføje, liste og slette dem med `layerling_add_guide_lines`, `layerling_list_guide_lines` og `layerling_remove_guide_lines`.
+
+![{{ui:guideLine.cardTitle}}](shot:tool-guide-lines)
 
 ## Referencebilleder
 

@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { quaternionForShape } from "@/lib/geometryRotation";
-import { mirrorSign, normalizeDegrees, shapeDepth, shapeHasExtrudeDeform, shapeWidth } from "@/lib/workplaneShapes";
+import { canonicalizeShape, mirrorSign, normalizeDegrees, shapeDepth, shapeHasExtrudeDeform, shapeWidth } from "@/lib/workplaneShapes";
 import type { WorkplaneShape } from "@/types/layerling";
 import { triangleGraph } from "@/lib/roundFaceAxis";
 
@@ -270,39 +270,50 @@ export function fittedPlane(positions: ArrayLike<number>, vertexOf: (triangle: n
   const nx = normals[hit * 3];
   const ny = normals[hit * 3 + 1];
   const nz = normals[hit * 3 + 2];
-  const first = vertexOf(hit, 0) * 3;
-  const level = nx * positions[first] + ny * positions[first + 1] + nz * positions[first + 2];
-  let sx = 0;
-  let sy = 0;
-  let sz = 0;
-  let cx = 0;
-  let cy = 0;
-  let cz = 0;
-  let weight = 0;
-  for (let triangle = 0; triangle < areas.length; triangle += 1) {
-    const area = areas[triangle];
-    if (!(area > 0) || normals[triangle * 3] * nx + normals[triangle * 3 + 1] * ny + normals[triangle * 3 + 2] * nz < 0.9999) continue;
-    const a = vertexOf(triangle, 0) * 3;
-    const b = vertexOf(triangle, 1) * 3;
-    const c = vertexOf(triangle, 2) * 3;
-    const mx = (positions[a] + positions[b] + positions[c]) / 3;
-    const my = (positions[a + 1] + positions[b + 1] + positions[c + 1]) / 3;
-    const mz = (positions[a + 2] + positions[b + 2] + positions[c + 2]) / 3;
-    if (Math.abs(nx * mx + ny * my + nz * mz - level) > reach) continue;
-    sx += normals[triangle * 3] * area;
-    sy += normals[triangle * 3 + 1] * area;
-    sz += normals[triangle * 3 + 2] * area;
-    cx += mx * area;
-    cy += my * area;
-    cz += mz * area;
-    weight += area;
-  }
-  const length = Math.hypot(sx, sy, sz);
-  if (!(weight > 0) || !(length > 0)) return [nx, ny, nz, level];
-  const fx = sx / length;
-  const fy = sy / length;
-  const fz = sz / length;
-  return [fx, fy, fz, (fx * cx + fy * cy + fz * cz) / weight];
+  const ha = vertexOf(hit, 0) * 3;
+  const hb = vertexOf(hit, 1) * 3;
+  const hc = vertexOf(hit, 2) * 3;
+  const level = nx * positions[ha] + ny * positions[ha + 1] + nz * positions[ha + 2];
+  const fit = (rx: number, ry: number, rz: number, at: number, band: number): [number, number, number, number] | null => {
+    let sx = 0;
+    let sy = 0;
+    let sz = 0;
+    let cx = 0;
+    let cy = 0;
+    let cz = 0;
+    let weight = 0;
+    for (let triangle = 0; triangle < areas.length; triangle += 1) {
+      const area = areas[triangle];
+      if (!(area > 0) || normals[triangle * 3] * rx + normals[triangle * 3 + 1] * ry + normals[triangle * 3 + 2] * rz < 0.9999) continue;
+      const a = vertexOf(triangle, 0) * 3;
+      const b = vertexOf(triangle, 1) * 3;
+      const c = vertexOf(triangle, 2) * 3;
+      const mx = (positions[a] + positions[b] + positions[c]) / 3;
+      const my = (positions[a + 1] + positions[b + 1] + positions[c + 1]) / 3;
+      const mz = (positions[a + 2] + positions[b + 2] + positions[c + 2]) / 3;
+      if (Math.abs(rx * mx + ry * my + rz * mz - at) > band) continue;
+      sx += normals[triangle * 3] * area;
+      sy += normals[triangle * 3 + 1] * area;
+      sz += normals[triangle * 3 + 2] * area;
+      cx += mx * area;
+      cy += my * area;
+      cz += mz * area;
+      weight += area;
+    }
+    const length = Math.hypot(sx, sy, sz);
+    if (!(weight > 0) || !(length > 0)) return null;
+    const fx = sx / length;
+    const fy = sy / length;
+    const fz = sz / length;
+    return [fx, fy, fz, (fx * cx + fy * cy + fz * cz) / weight];
+  };
+  const broad = fit(nx, ny, nz, level, reach);
+  if (!broad) return [nx, ny, nz, level];
+  const [fx, fy, fz, offset] = broad;
+  const hitLevel = (fx * (positions[ha] + positions[hb] + positions[hc]) + fy * (positions[ha + 1] + positions[hb + 1] + positions[hc + 1]) + fz * (positions[ha + 2] + positions[hb + 2] + positions[hc + 2])) / 3;
+  // A parallel step within `reach` can pull the broad offset off `hit`'s plane; refit tightly on `hit`'s own level only then.
+  if (Math.abs(offset - hitLevel) <= reach / 40) return broad;
+  return fit(fx, fy, fz, hitLevel, reach / 20) ?? [fx, fy, fz, hitLevel];
 }
 
 /** Where a corner's three rounded numbers start looking in the hash table; numbers past 32 bits wrap, which only costs steps. */
@@ -761,10 +772,14 @@ function lyingClampPatchKeepingBottom(shape: WorkplaneShape, patch: Partial<Work
 }
 
 function heightPatchKeepingItsFace(shape: WorkplaneShape, patch: Partial<WorkplaneShape>, keep: "base" | "top"): Partial<WorkplaneShape> {
-  const height = patch.height;
-  if (typeof height !== "number" || !Number.isFinite(height) || height === shape.height) return patch;
+  const rawHeight = patch.height;
+  if (typeof rawHeight !== "number" || !Number.isFinite(rawHeight)) return patch;
   if ("x" in patch || "z" in patch || "elevation" in patch) return patch;
   if (!shapeIsTurned(shape)) return patch;
+  // A body whose height is clamped or fixed by canonicalizeShape (Gridfinity baseplate/bin, Skadis joiner/bin, ...)
+  // builds at its canonical height: placing the face for the raw height left a lying body floating or sunk under the plate.
+  const height = canonicalizeShape({ ...shape, ...patch }).height;
+  if (Math.abs(height - shape.height) < 1e-9) return patch;
   // A mirrored body is mirrored about its own middle, so it fills the same room and its base is still the face below
   // along the turned up axis; the mirror must not turn that axis round.
   const up = new THREE.Vector3(0, 1, 0).applyQuaternion(quaternionForShape(shape));
