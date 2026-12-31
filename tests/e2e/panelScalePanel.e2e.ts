@@ -64,7 +64,7 @@ describe("Panel scale inspector panel (Discussion #2731)", () => {
     expect(el.textContent).toContain("Inner diameter");
     expect(el.textContent).toContain("Angle");
     expect(el.textContent).toContain("Connecting arc");
-    expect(el.textContent).toContain("Show numbers");
+    expect(el.textContent).toContain("Show labels");
 
     const holeButton = el.querySelector<HTMLButtonElement>(".panel-scale-add-hole")!;
     expect(holeButton).not.toBeNull();
@@ -82,7 +82,7 @@ describe("Panel scale inspector panel (Discussion #2731)", () => {
   it("shows linear settings and Add slider slot button with 2 mm default", () => {
     const { container: el, onPanelScaleHole } = mountInspector(makeScale({ panelScaleType: "linear", panelScaleNumbers: "left" }));
     expect(el.textContent).toContain("Length");
-    expect(el.textContent).toContain("Numbers");
+    expect(el.textContent).toContain("Labels");
     expect(el.textContent).not.toContain("Inner diameter");
     expect(el.textContent).not.toContain("Connecting arc");
 
@@ -122,5 +122,27 @@ describe("Panel scale inspector panel (Discussion #2731)", () => {
     });
     expect(onUpdate).toHaveBeenCalled();
     expect(onUpdate.mock.calls.at(-1)?.[0]).toMatchObject({ panelScaleFrom: -500 });
+  });
+
+  it("takes words for the labels and hides the values and steps then (drucktipps3d forum 51257)", () => {
+    const { container: el, onUpdate } = mountInspector(makeScale({}));
+    expect(el.textContent).toContain("First value");
+    expect(el.textContent).toContain("Rotate arc");
+    const field = Array.from(el.querySelectorAll<HTMLLabelElement>("label")).find((label) => label.textContent?.includes("Own labels"))!.querySelector("input")
+      ?? el.querySelector<HTMLInputElement>('input[type="text"][maxlength="250"]')!;
+    const nativeSetter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!;
+    act(() => {
+      field.focus();
+      nativeSetter.call(field, "AUX, CD,");
+      field.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+    // As typed, so the comma stays in the field while the next word is on its way.
+    expect(onUpdate.mock.calls.at(-1)?.[0]).toMatchObject({ panelScaleLabels: "AUX, CD," });
+    act(() => root?.unmount());
+    container?.remove();
+    const words = mountInspector(makeScale({ panelScaleLabels: "AUX, CD" })).container;
+    expect(words.textContent).not.toContain("First value");
+    expect(words.textContent).not.toContain("Major steps");
+    expect(words.textContent).toContain("Minor ticks per step");
   });
 });

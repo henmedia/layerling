@@ -328,6 +328,8 @@ En {{ui:workspace.customSnapGrids}}, en ese mismo sitio, añades pasos de ajuste
 
 {{ui:workspace.browserBackLeaves}}: Atrás en el navegador lleva del diseño a la página de inicio. Desactívalo si una rueda basculante o un botón lateral del ratón te saca de un diseño sin querer; entonces Atrás deja el diseño abierto y el botón de inicio sigue saliendo. Mientras mantienes pulsado el botón central para mover la vista, Atrás no se tiene en cuenta en ningún caso.
 
+{{ui:workspace.cornerRulerColor}}: los brazos, las marcas y los tiradores de la escuadra toman este color, en todos los diseños de este navegador. Sin un color propio son marrones en los temas claros y naranjas en los oscuros; la flecha redonda del campo de color lo restablece.
+
 {{ui:workspace.startWithCornerRuler}}: cada diseño nuevo de este navegador empieza entonces con una escuadra en el origen, consulta [Medidas y notas](chapter:measuring-and-notes). Los diseños que ya tienes se quedan como están, y una escuadra que quitas de un diseño no vuelve. Debajo, {{ui:workspace.startCornerRulerPlace}} ofrece {{ui:workspace.startCornerRulerPlace.origin}} o {{ui:workspace.startCornerRulerPlace.plateCorner}}: la escuadra abarca entonces la placa del diseño, con la esquina delante a la izquierda.
 
 ### Plano de trabajo: placa e impresora

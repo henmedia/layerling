@@ -328,6 +328,8 @@ X 버튼과 [[Esc]] 키는 도구 창을 닫습니다. 측정이 진행 중일 �
 
 {{ui:workspace.browserBackLeaves}}: 브라우저의 뒤로 버튼은 디자인에서 시작 페이지로 이동합니다. 틸트 휠이나 마우스 측면 버튼 때문에 실수로 디자인에서 나가게 되면 끄세요. 끄면 뒤로를 눌러도 디자인이 열린 채로 있고, 홈 버튼으로는 계속 나갈 수 있습니다. 보기를 이동하려고 가운데 버튼을 누르고 있는 동안에는 설정과 관계없이 뒤로가 무시됩니다.
 
+{{ui:workspace.cornerRulerColor}}: 직각자의 팔, 눈금, 손잡이가 이 색으로 표시되며, 이 브라우저의 모든 디자인에 적용됩니다. 색을 따로 고르지 않으면 밝은 테마에서는 갈색, 어두운 테마에서는 주황색입니다. 색상 창의 둥근 화살표를 누르면 이 상태로 돌아갑니다.
+
 {{ui:workspace.startWithCornerRuler}} 옵션을 켜면 이 브라우저에서 새로 만드는 모든 디자인이 원점에 직각자가 놓인 상태로 시작합니다(자세한 내용은 [측정과 메모](chapter:measuring-and-notes) 장 참고). 기존 디자인은 영향을 받지 않으며, 디자인에서 직각자를 한 번 삭제하면 삭제된 채로 유지됩니다. 그 아래의 {{ui:workspace.startCornerRulerPlace}} 옵션에서는 {{ui:workspace.startCornerRulerPlace.origin}} 또는 {{ui:workspace.startCornerRulerPlace.plateCorner}} 중 위치를 고를 수 있습니다. 후자를 고르면 디자인의 빌드 플레이트 전체 크기에 맞춰 왼쪽 앞 모서리를 기준으로 직각자가 놓입니다.
 
 ### 작업 평면: 플레이트 및 프린터

@@ -153,6 +153,8 @@ Profil {{ui:bentTube.profileUChannel}} ialah saluran terbuka untuk jalur LED, ho
 
 ![Saluran U dengan satu selekoh dan di hadapannya penutupnya, terbalik seperti dicetak. Suis Penutup klip dalam tetapan dihidupkan.](shot:u-channel-lid)
 
+{{ui:prop.channelDovetail}}: Mengetip saluran hujung ke hujung: bahagian mula mendapat soket di lantai, bahagian hujung mendapat ekor yang masuk dari atas ke dalam soket saluran seterusnya. Bahagian luar kekal licin, dan kedua-duanya dicetak berbaring tanpa sokongan. Soket memerlukan 18.5 mm saluran lurus di bahagian mula, ekor 9 mm di bahagian hujung. {{ui:prop.channelDovetailGap}}: Ruang pada setiap sisi ekor: kurang lebih ketat, lebih menjadi longgar. Hanya soket yang berubah, jadi mana-mana ekor sesuai.
+
 Untuk paip bulat dengan lubang bulat, {{ui:prop.bellEnd}} melebarkan mula, hujung atau kedua-duanya menjadi soket tekan untuk paip lain berdiameter luar sama, dengan {{ui:prop.bellDepth}}, {{ui:prop.bellClearance}} (daripada kelegaan terukur pencetak) dan kon hentian 45° di dalam. Soket terletak dalam bahagian lurus hujung, dan dengan {{ui:prop.tubeBoreHole}} lubangnya yang lebih luas turut memotong apabila dikumpulkan. Soket menghadap ke bawah tidak memerlukan sokongan kerana kon 45° (soket di atas juga boleh dicetak); uji cetak bahagian pendek dahulu — sambungan cetakan tidak dijamin kedap udara.
 
 ## Penyambung paip

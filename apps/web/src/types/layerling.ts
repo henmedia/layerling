@@ -769,6 +769,8 @@ export type ShapeCustomization = {
   panelScaleTextSize?: number;
   panelScaleNumbers?: "outside" | "left" | "right" | "none";
   panelScaleArc?: boolean;
+  panelScaleRotation?: number;
+  panelScaleLabels?: string;
   /** Grating platform (lib/gratingPlatform.ts, Discussion #2637): the deck, its frame and its bar grating (open or as a relief), the railings on each edge and an opening for a ladder or stairs, in mm. */
   platformLength?: number;
   platformWidth?: number;
@@ -842,6 +844,10 @@ export type ShapeCustomization = {
   bellDepth?: number;
   /** Tube and Bent Tube (Discussion #3229): radial push-fit clearance per side in mm (0 to 2). */
   bellClearance?: number;
+  /** U channel (a bent tube's profile) only: a dovetail socket in the floor at the start, a tail at the end, or both, to click channels together (Discussion #3236). */
+  channelDovetail?: "none" | "start" | "end" | "both";
+  /** With channelDovetail only: the socket's room per side round the tail in mm (0 to 0.3). */
+  channelDovetailGap?: number;
   /** T-Clip seat that cuts its own hole: how thick the part's wall is from the seat's back to its front, in mm (default 10). */
   tClipSeatWall?: number;
   /** Hinge: the knuckles are at most this wide in mm and their number follows; left out, the count of `hingeKnuckles` stands (#907). */
@@ -2722,6 +2728,8 @@ export type WorkplaneShape = {
   panelScaleTextSize?: number;
   panelScaleNumbers?: "outside" | "left" | "right" | "none";
   panelScaleArc?: boolean;
+  panelScaleRotation?: number;
+  panelScaleLabels?: string;
   /** Grating platform (lib/gratingPlatform.ts, Discussion #2637): the deck, its frame and its bar grating (open or as a relief), the railings on each edge and an opening for a ladder or stairs, in mm. */
   platformLength?: number;
   platformWidth?: number;
@@ -2800,6 +2808,10 @@ export type WorkplaneShape = {
   bellDepth?: number;
   /** Tube and Bent Tube (Discussion #3229): radial push-fit clearance per side in mm (0 to 2). */
   bellClearance?: number;
+  /** U channel (a bent tube's profile) only: a dovetail socket in the floor at the start, a tail at the end, or both, to click channels together (Discussion #3236). */
+  channelDovetail?: "none" | "start" | "end" | "both";
+  /** With channelDovetail only: the socket's room per side round the tail in mm (0 to 0.3). */
+  channelDovetailGap?: number;
   /** T-Clip seat that cuts its own hole: how thick the part's wall is from the seat's back to its front, in mm (default 10). */
   tClipSeatWall?: number;
   /**

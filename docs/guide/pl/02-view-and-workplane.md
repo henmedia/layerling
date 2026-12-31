@@ -328,6 +328,8 @@ W {{ui:workspace.customSnapGrids}} w tym samym miejscu dodajesz własne kroki pr
 
 {{ui:workspace.browserBackLeaves}}: Wstecz w przeglądarce prowadzi z projektu na stronę startową. Wyłącz, jeśli przechylane kółko myszy lub boczny przycisk myszy przypadkiem wyrzuca Cię z projektu; Wstecz zostawia wtedy projekt otwarty, a przycisk strony startowej nadal pozwala wyjść. Dopóki trzymasz środkowy przycisk, aby przesuwać widok, Wstecz i tak jest ignorowane.
 
+{{ui:workspace.cornerRulerColor}}: ramiona, podziałka i uchwyty kątownika przyjmują ten kolor w każdym projekcie w tej przeglądarce. Bez własnego koloru są brązowe w jasnych motywach i pomarańczowe w ciemnych; okrągła strzałka w polu koloru przywraca ten stan.
+
 {{ui:workspace.startWithCornerRuler}}: każdy nowy projekt w tej przeglądarce zaczyna się wtedy z kątownikiem w początku układu, zobacz [Pomiary i notatki](chapter:measuring-and-notes). Istniejące projekty pozostają bez zmian, a kątownik, który usuniesz z projektu, już nie wraca. Pod spodem {{ui:workspace.startCornerRulerPlace}} daje wybór {{ui:workspace.startCornerRulerPlace.origin}} lub {{ui:workspace.startCornerRulerPlace.plateCorner}}: kątownik obejmuje wtedy stół roboczy projektu, z narożnikiem z przodu po lewej.
 
 ### Płaszczyzna robocza: płyta i drukarka

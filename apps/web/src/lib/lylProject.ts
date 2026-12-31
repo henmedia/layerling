@@ -5,7 +5,7 @@ import { isMarbleTrackChoice, MARBLE_TRACK_CHOICES, MARBLE_TRACK_KEYS } from "@/
 import { HOUSE_ROOF_KEYS, HOUSE_ROOF_TYPES } from "@/lib/houseRoof";
 import { ENTRY_STAIRS_KEYS, ENTRY_STAIRS_RAILINGS, ENTRY_STAIRS_STYLES } from "@/lib/entryStairs";
 import { isLatticeTowerChoice, LATTICE_TOWER_CHOICES, LATTICE_TOWER_KEYS } from "@/lib/latticeTower";
-import { isPanelScaleChoice, isPanelScaleSwitch, PANEL_SCALE_CHOICES, PANEL_SCALE_KEYS, PANEL_SCALE_SIGNED_KEYS } from "@/lib/panelScale";
+import { isPanelScaleChoice, isPanelScaleSwitch, isPanelScaleText, PANEL_SCALE_CHOICES, PANEL_SCALE_KEYS, PANEL_SCALE_SIGNED_KEYS } from "@/lib/panelScale";
 import { GRATING_PLATFORM_BARS_ALONG, GRATING_PLATFORM_GRATINGS, GRATING_PLATFORM_KEYS, GRATING_PLATFORM_OPENINGS, GRATING_PLATFORM_SWITCHES } from "@/lib/gratingPlatform";
 import { BRICK_ALL_TYPES, BRICK_KEYS, BRICK_LIMITS, BRICK_SCALE_CHOICES, BRICK_STUDS, BRICK_WALL_LIMITS, type BrickNumberKey } from "@/lib/brick";
 import { BRAILLE_KEYS, BRAILLE_LIMITS, BRAILLE_PLATE_MAX_SIZE, isValidBrailleCells, type BrailleNumberKey } from "@/lib/braille";
@@ -2428,6 +2428,14 @@ function validateBellEndDefinition(definition: Record<string, unknown>, label: s
     const clearance = finiteNumber(definition.bellClearance, `${label}.bellClearance`);
     if (clearance < 0 || clearance > 100) throw new Error(`${label}.bellClearance is outside the supported range`);
   }
+  // The U channel's dovetail ends likewise: a name this version does not know is no dovetail (normalizeChannelDovetail).
+  if (definition.channelDovetail !== undefined && definition.channelDovetail !== null && typeof definition.channelDovetail !== "string") {
+    throw new Error(`${label}.channelDovetail must be a name`);
+  }
+  if (definition.channelDovetailGap !== undefined && definition.channelDovetailGap !== null) {
+    const gap = finiteNumber(definition.channelDovetailGap, `${label}.channelDovetailGap`);
+    if (gap < 0 || gap > 100) throw new Error(`${label}.channelDovetailGap is outside the supported range`);
+  }
 }
 
 function validateShapeDefinition(definition: Record<string, unknown>, label: string) {
@@ -3605,6 +3613,8 @@ function validateShapeDefinition(definition: Record<string, unknown>, label: str
         if (!(PANEL_SCALE_CHOICES[key] as readonly unknown[]).includes(value)) throw new Error(`${label}.${key} must be one of ${PANEL_SCALE_CHOICES[key].join(", ")}`);
       } else if (isPanelScaleSwitch(key)) {
         if (typeof value !== "boolean") throw new Error(`${label}.${key} must be a boolean`);
+      } else if (isPanelScaleText(key)) {
+        if (typeof value !== "string") throw new Error(`${label}.${key} must be a text`);
       } else {
         const parsed = finiteNumber(value, `${label}.${key}`);
         if (!PANEL_SCALE_SIGNED_KEYS.has(key) && parsed < 0) throw new Error(`${label}.${key} must not be below 0`);
