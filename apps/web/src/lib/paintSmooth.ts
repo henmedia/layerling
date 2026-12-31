@@ -56,11 +56,12 @@ export const PAINT_SMOOTH_MAX_ANGLE = 180;
 export const PAINT_SMOOTH_DEFAULT_ANGLE = 45;
 
 /**
- * The spline's half-way length is this many times the strength: a line that runs in steps as long as the strength, a
- * zigzag twice that from one tip to the next, is brought down to about a tenth, so the steps one can measure on the
- * body are the length to set. Paint that follows triangles 1.75 mm long is smooth after one pass at 2 mm.
+ * A wave as long as the strength, from one crest to the next, is brought down to about a tenth: the spline's half-way
+ * length is this many times the strength. Not more: a corner is told from a wave over that length either side of it
+ * (CORNER_SPAN), and with twice as much a star whose sides are four times the strength lost its inner corners. Paint in
+ * steps along triangles is a zigzag two triangles long, so the length to set for it is about twice the triangles'.
  */
-const CUT_SHARE = 2.9;
+const CUT_SHARE = 1.45;
 /** A line is taken at this many points per half-way length. */
 const SAMPLES_PER_CUT = 8;
 /** A corner's turn is measured between the points half this many and this many either side: half and the whole half-way length off. */

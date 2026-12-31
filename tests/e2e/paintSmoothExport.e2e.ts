@@ -135,7 +135,8 @@ describe("a 3MF painted on its triangles in a slicer, with its borders smoothed"
     expect(shape.paint).toHaveLength(1);
     const rough = await exportedFor3mf(shape);
     const before = measured(rough.mesh, rough.colors, RED);
-    const smooth = paintSmoothStroke(shape, tool())!;
+    // The triangles are 1.75 mm long, the zigzag along them 3.5 mm from tip to tip: smoothed with 4 mm.
+    const smooth = paintSmoothStroke(shape, tool({ smoothStrength: 4 }))!;
     const smoothed = { ...shape, paint: [...shape.paint!, smooth] };
     expect(paintedBodyMesh(smoothed)).toMatchObject({ skipped: 0 });
     expect(paintedBodyMesh(smoothed)!.smoothLimited).toBeFalsy();
@@ -144,8 +145,8 @@ describe("a 3MF painted on its triangles in a slicer, with its borders smoothed"
     const out = await exportedFor3mf(smoothed);
     const after = measured(out.mesh, out.colors, RED);
     expect(meshIsClosed(out.mesh.faces, out.mesh.vertices.length)).toBe(true);
-    // The steps along the triangles, 1.75 mm long, are gone at 2 mm: the border is the ring round the cap, some 123 mm,
-    // where it was 180 mm along the triangles. The red cap kept its size.
+    // The steps along the triangles are gone: the border is the ring round the cap, some 123 mm, where it was 180 mm
+    // along the triangles. The red cap kept its size.
     expect(before.border).toBeGreaterThan(175);
     expect(after.border).toBeLessThan(126);
     expect(after.border).toBeGreaterThan(121);

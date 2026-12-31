@@ -153,11 +153,11 @@ describe("mode smooth of layerling_paint", () => {
     const most = await smoothed({ strength: 50, angle: 180 });
     expect(most.data).toMatchObject({ strokes: 2, skipped: 0 });
     expect(most.laid).toEqual({ mode: "smooth", size: [60, 10, 40], strength: 50, angle: 180 });
-    // The least of both are taken as well, and kept: 0.1 mm evens out the finest of the line's steps alone.
+    // The least of both are taken as well: 0.1 mm evens out nothing of a line that shakes by a millimetre, so the
+    // stroke is left out and counted, not refused.
     const least = await smoothed({ strength: 0.1, angle: 5 });
-    expect(least.data).toMatchObject({ strokes: 2, skipped: 0 });
-    expect(least.laid).toEqual({ mode: "smooth", size: [60, 10, 40], strength: 0.1, angle: 5 });
-    expect(least.data.paintedFaces as number).toBeGreaterThan(most.data.paintedFaces as number);
+    expect(least.data).toMatchObject({ strokes: 1, skipped: 1 });
+    expect(least.laid).toBeUndefined();
     // Along a path, with the widest brush there is and with the narrowest.
     const wide = await smoothed({ strength: 3, path: [[-25, 10, 0], [0, 10, 3]], diameter: 1000 });
     expect(wide.data).toMatchObject({ strokes: 2, skipped: 0 });
