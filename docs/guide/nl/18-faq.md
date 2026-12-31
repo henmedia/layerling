@@ -96,7 +96,7 @@ Meer: [Installeren als app](chapter:offline-and-install#installeren-als-app) en 
 
 ### Werkt layerling zonder internet?
 
-Ja, na het eerste bezoek start het zonder netwerk, het best als geïnstalleerde app – zodra de offline kopie op de achtergrond is opgeslagen, staat ook de CAD-kernel op je computer. Alleen de Japanse en Chinese tekensets en de afbeeldingen van de handleiding worden pas bij gebruik opgehaald.
+Ja, na het eerste bezoek start het zonder netwerk, het best als geïnstalleerde app – zodra de offline kopie op de achtergrond is opgeslagen, staat ook de CAD-kernel op je computer. Alleen de Japanse en Chinese tekensets en de afbeeldingen van de handleiding worden pas bij gebruik opgehaald. Van de talen van de interface bevat de offline kopie Engels en de talen die je hier gebruikt; kies een andere één keer terwijl je verbonden bent, dan werkt die ook offline.
 
 Meer: [Installeren als app](chapter:offline-and-install#installeren-als-app)
 
@@ -390,11 +390,23 @@ Een groep die van formaat verandert, rekt alles erin uit, alsof het op rubber ge
 
 Meer: [Een groep van formaat veranderen: gaten en kleine onderdelen behouden](chapter:solids-and-holes#een-groep-van-formaat-veranderen-gaten-en-kleine-onderdelen-behouden)
 
+### Waarom wordt mijn zwaluwstaart groter als ik er een gat van maak?
+
+Zodat de andere helft erin schuift: als gat wordt een {{ui:shape.dovetail}} aan elke kant groter met de waarde van {{ui:prop.dovetailClearance}}, in het begin 0,2 mm. De getoonde breedte en lengte blijven die van de massieve vorm. Bij de {{ui:shape.profileBar}} is het net zo. Heb je alleen een trapezium nodig, zet {{ui:prop.dovetailClearance}} dan op 0: het gat is dan precies even groot als de massieve vorm. Zit het onderdeel in een groep, open die dan met {{ui:group.edit}} en selecteer het onderdeel.
+
+Meer: [Zwaluwstaart](chapter:threads-and-mechanics#zwaluwstaart)
+
 ### Waarom blijft mijn schroefdraad even groot als ik een groep groter maak?
 
 Een schroefdraad in een plaat of zonder ronde wand eromheen behoudt zijn maat, zodat de schroef blijft passen. Een schroefdraad op de wand van een rond lichaam, zoals een pot of een deksel, groeit in diameter mee wanneer je de groep in beide richtingen haaks op de as gelijk groter maakt. De spoed blijft gelijk. Pas beide helften (pot en deksel) op dezelfde manier aan, zodat ze op elkaar blijven passen. Wil je de diameter zelf instellen, open dan de groep of hef de groepering op, kies de schroefdraad en typ de diameter in.
 
 Meer: [Een groep van formaat veranderen: gaten en kleine onderdelen behouden](chapter:solids-and-holes#een-groep-van-formaat-veranderen-gaten-en-kleine-onderdelen-behouden)
+
+### Waarom is mijn getapte gat kleiner dan de maat die ik heb ingetypt?
+
+De breedte die in de weergave bij een getapt gat staat, telt de afschuining bij de opening mee, en die is breder dan de schroefdraad zelf. Typ je daar 97,5 mm in, dan wordt een schroefdraad met een spoed van 2 mm ongeveer 95,3 mm, en ook de spoed verandert een beetje. Typ de maat liever in bij {{ui:prop.diameter}} in het eigenschappenpaneel, voor het gat en voor de bijbehorende bout, en geef beide dezelfde waarde bij {{ui:prop.pitch}}. De waarde van {{ui:prop.clearance}} komt er bij het gat dan nog bij en maakt het wijder, nooit nauwer. Gemeten tussen de toppen van de schroefdraad is elk getapt gat nauwer dan zijn diameter.
+
+Meer: [Schroefdraad voor 3D-printen](chapter:threads-and-mechanics#schroefdraad-voor-3d-printen)
 
 ### Waarom blijft mijn cilinder rond als ik aan één kant trek?
 
@@ -651,7 +663,7 @@ Meer: [Een deksel voor een open vorm](chapter:edges-and-hollowing#een-deksel-voo
 
 ### Dekselscharnieren en sluitingen: welke moet ik kiezen?
 
-Bij scharnieren onder {{ui:lid.hingeStyle}} opent {{ui:lid.hingeStyle.outside}} het verst en ondersteunt het penloze {{ui:lid.hingeSnap}}-clips en gedeelde deksels, verbergt {{ui:lid.hingeStyle.flush}} de scharnierdelen in de wand (opent tot ca. 140°) en draait {{ui:lid.hingeStyle.pivot}} een verzonken deksel op zijpennen (ca. 95°). Bij sluitingen onder {{ui:lid.latchStyle}} trekt {{ui:lid.latchStyle.draw}} het stevigst aan (ideaal bij {{ui:lid.gasket}}), print {{ui:lid.latchStyle.snap}} zonder losse delen direct op het deksel en printen clipsluitingen met {{ui:lid.latchInPlace}} ook op hun plek. Print je in PLA en open je de doos vaak, kies dan {{ui:lid.latchStyle.turn}}, {{ui:lid.latchStyle.bolt}}, {{ui:lid.latchStyle.slider}} of {{ui:lid.latchStyle.hook}}, waar geen plastic buigt.
+Bij scharnieren onder {{ui:lid.hingeStyle}} opent {{ui:lid.hingeStyle.outside}} het verst en ondersteunt het penloze {{ui:lid.hingeSnap}}-clips en gedeelde deksels, verbergt {{ui:lid.hingeStyle.flush}} de scharnierdelen in de wand (opent tot ca. 140°) en draait {{ui:lid.hingeStyle.pivot}} een verzonken deksel op zijpennen (ca. 95°). Bij een kleine doos kan {{ui:lid.hingeDots}} zonder een pen die zou kunnen breken: twee nopjes klikken in het deksel. Bij sluitingen onder {{ui:lid.latchStyle}} trekt {{ui:lid.latchStyle.draw}} het stevigst aan (ideaal bij {{ui:lid.gasket}}), print {{ui:lid.latchStyle.snap}} zonder losse delen direct op het deksel en printen clipsluitingen met {{ui:lid.latchInPlace}} ook op hun plek. Print je in PLA en open je de doos vaak, kies dan {{ui:lid.latchStyle.turn}}, {{ui:lid.latchStyle.bolt}}, {{ui:lid.latchStyle.slider}} of {{ui:lid.latchStyle.hook}}, waar geen plastic buigt.
 
 Meer: [Een deksel voor een open vorm](chapter:edges-and-hollowing#een-deksel-voor-een-open-vorm)
 

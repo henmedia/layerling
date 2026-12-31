@@ -96,7 +96,7 @@ Więcej: [Instalacja jako aplikacja](chapter:offline-and-install#instalacja-jako
 
 ### Czy layerling działa bez internetu?
 
-Tak, po pierwszej wizycie uruchamia się bez sieci, najlepiej zainstalowany jako aplikacja — gdy kopia offline zapisze się w tle, na komputerze jest też jądro CAD. Dopiero w razie potrzeby pobierane są wyłącznie zestawy znaków japońskich i chińskich oraz ilustracje podręcznika.
+Tak, po pierwszej wizycie uruchamia się bez sieci, najlepiej zainstalowany jako aplikacja — gdy kopia offline zapisze się w tle, na komputerze jest też jądro CAD. Dopiero w razie potrzeby pobierane są wyłącznie zestawy znaków japońskich i chińskich oraz ilustracje podręcznika. Spośród języków interfejsu kopia offline zawiera angielski i te, których tu używasz; wybierz inny język raz, gdy masz połączenie, a będzie działał także offline.
 
 Więcej: [Instalacja jako aplikacja](chapter:offline-and-install#instalacja-jako-aplikacja)
 
@@ -390,11 +390,23 @@ Grupa, której zmieniasz rozmiar, rozciąga wszystko, co w niej jest, jakby był
 
 Więcej: [Zmiana rozmiaru grupy: otwory i małe części zostają](chapter:solids-and-holes#zmiana-rozmiaru-grupy-otwory-i-male-czesci-zostaja)
 
+### Dlaczego mój jaskółczy ogon robi się większy, gdy zmieniam go w otwór?
+
+Żeby druga połowa mogła się wsunąć: jako otwór {{ui:shape.dovetail}} powiększa się z każdej strony o wartość {{ui:prop.dovetailClearance}}, na początku 0,2 mm. Pokazywana szerokość i długość pozostają takie jak dla bryły. Tak samo działa {{ui:shape.profileBar}}. Jeśli potrzebujesz tylko trapezu, ustaw {{ui:prop.dovetailClearance}} na 0, a otwór będzie dokładnie tak duży jak bryła. Jeśli część jest w grupie, otwórz ją przyciskiem {{ui:group.edit}} i zaznacz tę część.
+
+Więcej: [Jaskółczy ogon](chapter:threads-and-mechanics#jaskolczy-ogon)
+
 ### Dlaczego mój gwint zachowuje ten sam rozmiar, gdy powiększam grupę?
 
 Gwint w płycie lub bez okrągłej ścianki wokół niego zachowuje swój rozmiar, aby śruba nadal pasowała. Gwint na ściance okrągłego ciała, na przykład słoika lub pokrywki, rośnie na średnicy razem z nim, gdy powiększasz grupę równo w obu kierunkach w poprzek osi. Jego skok pozostaje bez zmian. Zmień rozmiar obu połówek (słoika i pokrywki) tak samo, aby nadal do siebie pasowały. Jeśli chcesz ustawić średnicę ręcznie, otwórz grupę lub ją rozgrupuj, wybierz gwint i wpisz średnicę.
 
 Więcej: [Zmiana rozmiaru grupy: otwory i małe części zostają](chapter:solids-and-holes#zmiana-rozmiaru-grupy-otwory-i-male-czesci-zostaja)
+
+### Dlaczego mój otwór gwintowany jest mniejszy niż wpisany rozmiar?
+
+Szerokość pokazywana w widoku przy otworze gwintowanym obejmuje fazkę u wlotu, a ta jest szersza niż sam gwint. Jeśli wpiszesz tam 97,5 mm, gwint o skoku 2 mm będzie miał około 95,3 mm, a skok też się trochę zmieni. Wpisz rozmiar raczej w polu {{ui:prop.diameter}} w panelu właściwości, dla otworu i dla pasującej do niego śruby, a w polu {{ui:prop.pitch}} ustaw dla obu tę samą wartość. Wartość {{ui:prop.clearance}} zostanie wtedy dodana do otworu i go poszerzy, nigdy nie zwęzi. Mierzony między wierzchołkami gwintu każdy otwór gwintowany jest węższy niż jego średnica.
+
+Więcej: [Gwinty do druku 3D](chapter:threads-and-mechanics#gwinty-do-druku-3d)
 
 ### Dlaczego mój walec zostaje okrągły, gdy ciągnę za jeden bok?
 
@@ -651,7 +663,7 @@ Więcej: [Pokrywka do otwartej bryły](chapter:edges-and-hollowing#pokrywka-do-o
 
 ### Zawiasy i zatrzaski pokrywy: który wybrać?
 
-Wśród zawiasów pod {{ui:lid.hingeStyle}} najszerzej otwiera się {{ui:lid.hingeStyle.outside}} i obsługuje bezsworzniowe klipsy {{ui:lid.hingeSnap}} oraz dzielone pokrywy, {{ui:lid.hingeStyle.flush}} chowa przeguby w ściance (otwarcie ok. 140°), a {{ui:lid.hingeStyle.pivot}} obraca wpuszczaną pokrywę na bocznych sworzniach (ok. 95°). Wśród zamknięć pod {{ui:lid.latchStyle}} najmocniej dociska {{ui:lid.latchStyle.draw}} (najlepsze do {{ui:lid.gasket}}), {{ui:lid.latchStyle.snap}} drukuje się na pokrywie bez luźnych elementów, a klipsy także drukują się w miejscu z {{ui:lid.latchInPlace}}. Jeśli drukujesz z PLA i często otwierasz pudełko, wybierz {{ui:lid.latchStyle.turn}}, {{ui:lid.latchStyle.bolt}}, {{ui:lid.latchStyle.slider}} lub {{ui:lid.latchStyle.hook}}, które trzymają bez zginania plastiku.
+Wśród zawiasów pod {{ui:lid.hingeStyle}} najszerzej otwiera się {{ui:lid.hingeStyle.outside}} i obsługuje bezsworzniowe klipsy {{ui:lid.hingeSnap}} oraz dzielone pokrywy, {{ui:lid.hingeStyle.flush}} chowa przeguby w ściance (otwarcie ok. 140°), a {{ui:lid.hingeStyle.pivot}} obraca wpuszczaną pokrywę na bocznych sworzniach (ok. 95°). W małym pudełku {{ui:lid.hingeDots}} obywa się bez sworznia, który mógłby się złamać: dwie wypustki zatrzaskują się w pokrywce. Wśród zamknięć pod {{ui:lid.latchStyle}} najmocniej dociska {{ui:lid.latchStyle.draw}} (najlepsze do {{ui:lid.gasket}}), {{ui:lid.latchStyle.snap}} drukuje się na pokrywie bez luźnych elementów, a klipsy także drukują się w miejscu z {{ui:lid.latchInPlace}}. Jeśli drukujesz z PLA i często otwierasz pudełko, wybierz {{ui:lid.latchStyle.turn}}, {{ui:lid.latchStyle.bolt}}, {{ui:lid.latchStyle.slider}} lub {{ui:lid.latchStyle.hook}}, które trzymają bez zginania plastiku.
 
 Więcej: [Pokrywka do otwartej bryły](chapter:edges-and-hollowing#pokrywka-do-otwartej-bryly)
 

@@ -129,7 +129,7 @@ import { planarFaceCentre } from "@/lib/faceCentre";
 import { eggFromSize, eggScaledPatch, eggSize, isParametricEgg } from "@/lib/eggPlan";
 import { footprintFollowerPatch, keptProportionsPatch, pipeClampScaledPatch, scaledHorizontalShapePatch } from "@/lib/scaleByPercent";
 import { normalizeSkadisPart, skadisDepthForHolder, skadisHolderDepth } from "@/lib/skadisGeometry";
-import { boxFrameHeightFollowerPatch } from "@/lib/boxFrame";
+import { boxFrameEvenFootprintPatch, boxFrameHeightFollowerPatch } from "@/lib/boxFrame";
 import { displayYTurn, insideZ, insideZTurn } from "@/lib/displayAxes";
 import { groupDraggedByFrame, rayLeavesFrame } from "@/lib/frameGrab";
 import { boundsInsideRect, marqueeMode } from "@/lib/marqueeSelection";
@@ -169,7 +169,7 @@ import { boxSnapSpots, measurementMiddle, nearestReferenceOnScreen, pivotReferen
 import { type PivotPoint } from "@/lib/rotationPivot";
 import { pivotSnapCentre } from "@/lib/pivotSnap";
 import { overhangDownwardLimit } from "@/lib/overhangLimits";
-import { rotatedGeometryShapePatch, rotationPatchFromQuaternion as sharedRotationPatchFromQuaternion, shownTurn, signedDegrees, turnArrowVector, turnReadout, typedTurnBase, typedTurnChange } from "@/lib/geometryRotation";
+import { rotatedGeometryShapePatch, rotationPatchFromQuaternion as sharedRotationPatchFromQuaternion, signedDegrees, turnArrowVector, turnReadout, typedTurnBase, typedTurnChange } from "@/lib/geometryRotation";
 import type { CadModifierEdge } from "@/lib/cadModifierTypes";
 import { type CadFacePick } from "@/lib/cadFacePick";
 import { disposeCadFacePickMesh } from "@/lib/cadFacePickMesh";
@@ -315,6 +315,8 @@ type WorkplaneViewportProps = {
   onMakeFitTest?: () => void;
   /** Places the fit test for building bricks of this scale (brickFitTest.ts), from the button in a brick's settings. */
   onMakeBrickFitTest?: (scale: BrickFixedScale) => void;
+  /** Places the test rings of this pipe fitting (pipeTestRings.ts), from the button in its settings. */
+  onMakePipeTestRings?: (fitting: WorkplaneShape) => void;
   /** Shape following the cursor until a click drops it. Null places immediately. */
   cruiseAsset?: ShapeAsset | null;
   /** Puts down the shape on the pointer when a tool here takes over the click. */
@@ -820,11 +822,13 @@ function scaledWithKeptProportions(
   const heightStep = factor * shape.height / Math.max(MIN_SHAPE_SIZE, draft.height);
   // A cone's top radius, a pyramid's top face, a slope/narrowing, the walls and waves inside a body (keptProportionsPatch), and a lean the typed measure left as they were follow by the same factor.
   const inner = keptProportionsPatch(shape, factor);
+  // A tube with an even wall: the typed side alone kept the wall as it was; with the proportions the wall grows too.
+  const evenOpenings = boxFrameEvenFootprintPatch(shape, factor, factor) ?? {};
   const followers = Object.fromEntries(Object.entries({
     ...footprintFollowerPatch(shape, factor, factor),
     ...boxFrameHeightFollowerPatch(shape, draft.height),
     ...inner,
-  }).filter(([key]) => !(key in patch)));
+  }).filter(([key]) => !(key in patch) || key in evenOpenings));
   // A pipeFitting, turningKnob or shelfConnector's keptProportionsPatch already clamps its full box (width, depth, height):
   // keeping the raw unclamped typed axis over it left a lying body's vertical extent wrong before canonicalizeShape ran.
   const clampedBox = (shape.kind === "pipeFitting" || shape.kind === "turningKnob" || shape.kind === "shelfConnector")
@@ -1079,10 +1083,6 @@ function rotationAxisForHandle(handleKey: string): RotationAxis {
     return "z";
   }
   return "y";
-}
-
-function rotationValueForAxis(shape: WorkplaneShape, axis: RotationAxis) {
-  return shownTurn(shape, axis);
 }
 
 function rotationPatchForAxis(axis: RotationAxis, value: number): Partial<WorkplaneShape> {
@@ -2804,6 +2804,7 @@ export function WorkplaneViewport({
   onDropFiles,
   onMakeFitTest,
   onMakeBrickFitTest,
+  onMakePipeTestRings,
   cruiseAsset = null,
   carryIds = null,
   onCarryDrop,
@@ -7594,9 +7595,9 @@ export function WorkplaneViewport({
         setRotationReadout({
           x: event.clientX - renderRect.left + 18,
           y: event.clientY - renderRect.top - 18,
-          text: turnReadout(workspaceRef.current.rotationArrowsOnPlate ? 0 : rotationValueForAxis(shape, rotationAxis)),
+          text: turnReadout(0),
           angle: 0,
-          // The needle starts on the zero, wherever the arrow was grabbed (#1672).
+          // The number and the needle count the turn from here, not the angle the body already has (Discussion #2961); the needle starts on the zero wherever the arrow was grabbed (#1672).
           pointerAngle: rotationNeedleAngle(0),
         });
       } else if (kind === "lift" && state) {
@@ -11054,9 +11055,9 @@ export function WorkplaneViewport({
           setRotationReadout({
             x: event.clientX - rect.left + 18,
             y: event.clientY - rect.top - 18,
-            text: turnReadout(workspaceRef.current.rotationArrowsOnPlate ? 0 : rotationValueForAxis(shape, rotationAxis)),
+            text: turnReadout(0),
             angle: 0,
-            // The needle starts on the zero, wherever the arrow was grabbed (#1672).
+            // The number and the needle count the turn from here, not the angle the body already has (Discussion #2961); the needle starts on the zero wherever the arrow was grabbed (#1672).
           pointerAngle: rotationNeedleAngle(0),
           });
         } else if (handle.kind === "lift") {
@@ -13432,7 +13433,7 @@ export function WorkplaneViewport({
         // Alt+digit and comma/period pick the snap step without the menu (#748).
         event.preventDefault();
         chooseSnapGrid(nextSnap);
-        onNotice?.(`${t("workspace.snapGrid")}: ${customSnapGridLabel(nextSnap, workspaceRef.current.customSnapGrids) ?? measurementOptionLabel(nextSnap)}`);
+        onNotice?.(`${t("workspace.snapGrid")}: ${customSnapGridLabel(nextSnap, workspaceRef.current.customSnapGrids, workspaceRef.current) ?? measurementOptionLabel(nextSnap)}`);
       } else if (!editsHeld && !dragging && event.altKey && !event.ctrlKey && !event.metaKey && isLetterPressed(event, "w")) {
         // Ctrl+W would close the tab. Option+W types a sign on the Mac, so the key's position counts too.
         event.preventDefault();
@@ -14767,6 +14768,7 @@ export function WorkplaneViewport({
             onNotice?.(message);
           } : undefined}
           onMakeBrickFitTest={onMakeBrickFitTest}
+          onMakePipeTestRings={onMakePipeTestRings}
           onSnapChange={chooseSnapGrid}
           onSnapOpenChange={setSnapOpen}
           onObjectSnapChange={changeObjectSnap}

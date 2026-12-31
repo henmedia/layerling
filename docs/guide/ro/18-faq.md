@@ -96,7 +96,7 @@ Mai mult: [Instalarea ca aplicație](chapter:offline-and-install#installing-as-a
 
 ### Funcționează layerling fără internet?
 
-Da, după prima vizită pornește fără rețea, cel mai bine instalat ca aplicație — odată ce copia offline a fost salvată în fundal, și nucleul CAD rămâne pe computerul tău. Doar seturile de caractere japoneze și chinezești și imaginile ghidului se descarcă la nevoie.
+Da, după prima vizită pornește fără rețea, cel mai bine instalat ca aplicație — odată ce copia offline a fost salvată în fundal, și nucleul CAD rămâne pe computerul tău. Doar seturile de caractere japoneze și chinezești și imaginile ghidului se descarcă la nevoie. Dintre limbile interfeței, copia offline conține engleza și pe cele pe care le folosești aici; alege alta o dată cât timp ești conectat și funcționează și ea offline.
 
 Mai mult: [Instalarea ca aplicație](chapter:offline-and-install#installing-as-an-app)
 
@@ -390,11 +390,23 @@ Un grup redimensionat întinde tot ce conține, ca și cum ar fi desenat pe cauc
 
 Mai mult: [Redimensionarea unui grup: păstrarea găurilor și a pieselor mici](chapter:solids-and-holes#resizing-a-group-keeping-holes-and-small-parts)
 
+### De ce se mărește coada de rândunică atunci când o transform în gaură?
+
+Pentru ca cealaltă jumătate să poată aluneca înăuntru: ca gaură, o {{ui:shape.dovetail}} crește pe fiecare latură cu valoarea {{ui:prop.dovetailClearance}}, la început 0,2 mm. Lățimea și lungimea afișate rămân cele ale solidului. La fel se comportă și {{ui:shape.profileBar}}. Dacă vrei doar un trapez, setează {{ui:prop.dovetailClearance}} la 0, iar gaura va fi exact cât solidul. Dacă piesa se află într-un grup, deschide-l cu {{ui:group.edit}} și selectează piesa pentru a o modifica.
+
+Mai mult: [Coadă de rândunică](chapter:threads-and-mechanics#coada-de-randunica)
+
 ### De ce își păstrează filetul meu aceeași mărime când măresc un grup?
 
 Un filet într-o placă sau fără un perete rotund în jurul lui își păstrează mărimea, ca șurubul să se potrivească în continuare. Un filet aflat pe peretele unui corp rotund, cum ar fi un borcan sau un capac, crește în diametru odată cu el când mărești grupul la fel în ambele direcții transversale pe axă. Pasul rămâne același. Redimensionează ambele jumătăți (borcanul și capacul) la fel, ca să se potrivească în continuare. Dacă vrei să alegi tu diametrul, deschide grupul sau degrupează-l, selectează filetul și scrie diametrul.
 
 Mai mult: [Redimensionarea unui grup: păstrarea găurilor și a pieselor mici](chapter:solids-and-holes#resizing-a-group-keeping-holes-and-small-parts)
+
+### De ce gaura mea filetată este mai mică decât mărimea pe care am scris-o?
+
+Lățimea afișată în vedere la o gaură filetată include teșitura de la gură, care este mai largă decât filetul însuși. Dacă scrii acolo 97,5 mm, un filet cu pasul de 2 mm iese de aproximativ 95,3 mm, iar pasul se schimbă și el puțin. Scrie în schimb mărimea la {{ui:prop.diameter}} în panoul de proprietăți, pentru gaură și pentru șurubul potrivit, și dă-le amândurora aceeași valoare la {{ui:prop.pitch}}. Valoarea {{ui:prop.clearance}} se adaugă apoi la gaură și o face mai largă, niciodată mai îngustă. Măsurată între vârfurile filetului, orice gaură filetată este mai îngustă decât diametrul ei.
+
+Mai mult: [Filete pentru printare 3D](chapter:threads-and-mechanics#threads-for-3d-printing)
 
 ### De ce cilindrul meu rămâne rotund când trag de o latură?
 
@@ -651,7 +663,7 @@ Mai mult: [Un capac pentru un corp deschis](chapter:edges-and-hollowing#un-capac
 
 ### Balamale și încuietori pentru capace: pe care să o aleg?
 
-La balamalele din {{ui:lid.hingeStyle}}, {{ui:lid.hingeStyle.outside}} se deschide cel mai mult și suportă cleme fără ax {{ui:lid.hingeSnap}} și capace împărțite, {{ui:lid.hingeStyle.flush}} ascunde balamaua în perete (deschidere de cca. 140°), iar {{ui:lid.hingeStyle.pivot}} rotește un capac încastrat pe pini laterali (cca. 95°). La încuietorile din {{ui:lid.latchStyle}}, {{ui:lid.latchStyle.draw}} strânge cel mai ferm (ideal cu {{ui:lid.gasket}}), {{ui:lid.latchStyle.snap}} se imprimă direct pe capac fără piese separate, iar clemele se imprimă și pe poziție cu {{ui:lid.latchInPlace}}. Dacă imprimi în PLA și deschizi des cutia, alege {{ui:lid.latchStyle.turn}}, {{ui:lid.latchStyle.bolt}}, {{ui:lid.latchStyle.slider}} sau {{ui:lid.latchStyle.hook}}, unde plasticul nu se îndoaie.
+La balamalele din {{ui:lid.hingeStyle}}, {{ui:lid.hingeStyle.outside}} se deschide cel mai mult și suportă cleme fără ax {{ui:lid.hingeSnap}} și capace împărțite, {{ui:lid.hingeStyle.flush}} ascunde balamaua în perete (deschidere de cca. 140°), iar {{ui:lid.hingeStyle.pivot}} rotește un capac încastrat pe pini laterali (cca. 95°). La o cutie mică, {{ui:lid.hingeDots}} nu are nevoie de un ax care s-ar putea rupe: două proeminențe se prind cu un clic în capac. La încuietorile din {{ui:lid.latchStyle}}, {{ui:lid.latchStyle.draw}} strânge cel mai ferm (ideal cu {{ui:lid.gasket}}), {{ui:lid.latchStyle.snap}} se imprimă direct pe capac fără piese separate, iar clemele se imprimă și pe poziție cu {{ui:lid.latchInPlace}}. Dacă imprimi în PLA și deschizi des cutia, alege {{ui:lid.latchStyle.turn}}, {{ui:lid.latchStyle.bolt}}, {{ui:lid.latchStyle.slider}} sau {{ui:lid.latchStyle.hook}}, unde plasticul nu se îndoaie.
 
 Mai mult: [Un capac pentru un corp deschis](chapter:edges-and-hollowing#un-capac-pentru-un-corp-deschis)
 

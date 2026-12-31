@@ -159,7 +159,7 @@ function addRimCap(mb: MeshBuilder, outerRim: number[], innerRim: number[]) {
 }
 
 function buildElbowMesh(mb: MeshBuilder, plan: PipeFittingPlan, n: number) {
-  const { xOffset, bendRadius, angleRad, bodyOuterRadius, bodyInnerRadius } = plan;
+  const { xOffset, yOffset, bendRadius, angleRad, bodyOuterRadius, bodyInnerRadius } = plan;
   const endA = plan.ends.a;
   const endB = plan.ends.b;
   const sinA = Math.sin(angleRad);
@@ -177,14 +177,14 @@ function buildElbowMesh(mb: MeshBuilder, plan: PipeFittingPlan, n: number) {
   const axisA: Vec3 = [0, 1, 0];
   const radUA: Vec3 = [1, 0, 0];
 
-  // 1. End A (s = 0 at y = 0, axis = +Y)
-  const rimACenter: Vec3 = [xOffset, 0, 0];
+  // 1. End A (s = 0 at y = yOffset, axis = +Y)
+  const rimACenter: Vec3 = [xOffset, yOffset, 0];
   const aOuter = addEndProfile(mb, endA.outerProfile, rimACenter, axisA, radUA, radV, n, true);
   const aInner = addEndProfile(mb, endA.innerProfile, rimACenter, axisA, radUA, radV, n, false);
   addRimCap(mb, aOuter.rimRing, aInner.rimRing);
 
   // 2. Torus bend from t = 0 to t = angleRad
-  const yBend = endA.totalEndLength;
+  const yBend = yOffset + endA.totalEndLength;
   let prevOuter = aOuter.bodyRing;
   let prevInner = aInner.bodyRing;
   for (let step = 1; step <= bendSteps; step += 1) {

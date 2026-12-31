@@ -96,7 +96,7 @@ Mer: [Installera som app](chapter:offline-and-install#installera-som-app) och [K
 
 ### Fungerar layerling utan internet?
 
-Ja, efter det första besöket startar det utan nätverk, helst installerat som app – när offlinekopian väl har sparats i bakgrunden finns även CAD-kärnan lagrad på datorn. Bara de japanska och kinesiska teckenuppsättningarna och bilderna i handboken hämtas vid behov.
+Ja, efter det första besöket startar det utan nätverk, helst installerat som app – när offlinekopian väl har sparats i bakgrunden finns även CAD-kärnan lagrad på datorn. Bara de japanska och kinesiska teckenuppsättningarna och bilderna i handboken hämtas vid behov. Av gränssnittets språk innehåller offlinekopian engelska och dem du använder här; välj ett annat en gång medan du är ansluten, så fungerar även det offline.
 
 Mer: [Installera som app](chapter:offline-and-install#installera-som-app)
 
@@ -390,11 +390,23 @@ En grupp som får ny storlek sträcker ut allt i den, som om det vore ritat på 
 
 Mer: [Ändra storlek på en grupp: behålla hål och små delar](chapter:solids-and-holes#aendra-storlek-pa-en-grupp-behalla-hal-och-sma-delar)
 
+### Varför blir min laxstjärt större när jag gör den till ett hål?
+
+För att den andra halvan ska kunna glida in: som hål blir en {{ui:shape.dovetail}} större på varje sida med värdet i {{ui:prop.dovetailClearance}}, 0,2 mm från början. Bredden och längden som visas är fortfarande den solida formens. Samma sak gäller {{ui:shape.profileBar}}. Behöver du bara en trapets ställer du {{ui:prop.dovetailClearance}} på 0, så blir hålet exakt lika stort som den solida formen. Sitter delen i en grupp öppnar du den med {{ui:group.edit}} och markerar delen.
+
+Mer: [Laxstjärt](chapter:threads-and-mechanics#laxstjaert)
+
 ### Varför behåller min gänga samma storlek när jag gör en grupp större?
 
 En gänga i en platta eller utan en rund vägg omkring sig behåller sin storlek så att skruven fortfarande passar. En gänga på väggen av en rund kropp, som en burk eller ett lock, växer i diameter med den när du gör gruppen lika mycket större i båda riktningarna tvärs axeln. Stigningen förblir densamma. Ändra storleken på båda halvorna (burk och lock) lika mycket så att de fortfarande passar ihop. Vill du sätta diametern själv, öppna gruppen eller dela upp den, välj gängan och skriv in diametern.
 
 Mer: [Ändra storlek på en grupp: behålla hål och små delar](chapter:solids-and-holes#aendra-storlek-pa-en-grupp-behalla-hal-och-sma-delar)
+
+### Varför mäter mitt gängade hål mindre än måttet jag skrev in?
+
+Bredden som visas på ett gängat hål i vyn räknar med fasningen vid öppningen, och den är bredare än själva gängan. Skriver du in 97,5 mm där blir en gänga med stigningen 2 mm ungefär 95,3 mm, och stigningen ändras också lite. Skriv i stället in måttet i {{ui:prop.diameter}} i egenskapspanelen, både för hålet och för bulten som hör till, och ge båda samma värde i {{ui:prop.pitch}}. {{ui:prop.clearance}} läggs då till på hålet och gör det vidare, aldrig trängre. Mätt mellan gängans toppar är varje gängat hål trängre än sin diameter.
+
+Mer: [Gängor för 3D-utskrift](chapter:threads-and-mechanics#gaengor-foer-3d-utskrift)
 
 ### Varför förblir min cylinder rund när jag drar i en sida?
 
@@ -651,7 +663,7 @@ Mer: [Ett lock till en öppen kropp](chapter:edges-and-hollowing#ett-lock-till-e
 
 ### Lockgångjärn och lås: vilket ska jag välja?
 
-Bland gångjärn under {{ui:lid.hingeStyle}} öppnar {{ui:lid.hingeStyle.outside}} bredast och stöder stiftlösa {{ui:lid.hingeSnap}}-klämmor och delade lock, {{ui:lid.hingeStyle.flush}} döljer lederna i väggen (öppnar ca 140°), och {{ui:lid.hingeStyle.pivot}} låter ett infällt lock vridas på sidopinnar (ca 95°). Bland lås under {{ui:lid.latchStyle}} drar {{ui:lid.latchStyle.draw}} hårdast (bäst med {{ui:lid.gasket}}), {{ui:lid.latchStyle.snap}} skrivs ut direkt på locket utan lösa delar och klämlås kan även skrivas ut på plats med {{ui:lid.latchInPlace}}. Om du skriver ut i PLA och öppnar lådan ofta, välj {{ui:lid.latchStyle.turn}}, {{ui:lid.latchStyle.bolt}}, {{ui:lid.latchStyle.slider}} eller {{ui:lid.latchStyle.hook}}, som låser utan att böja plast.
+Bland gångjärn under {{ui:lid.hingeStyle}} öppnar {{ui:lid.hingeStyle.outside}} bredast och stöder stiftlösa {{ui:lid.hingeSnap}}-klämmor och delade lock, {{ui:lid.hingeStyle.flush}} döljer lederna i väggen (öppnar ca 140°), och {{ui:lid.hingeStyle.pivot}} låter ett infällt lock vridas på sidopinnar (ca 95°). På en liten låda klarar sig {{ui:lid.hingeDots}} utan en sprint som kan gå av: två knoppar klickar in i locket. Bland lås under {{ui:lid.latchStyle}} drar {{ui:lid.latchStyle.draw}} hårdast (bäst med {{ui:lid.gasket}}), {{ui:lid.latchStyle.snap}} skrivs ut direkt på locket utan lösa delar och klämlås kan även skrivas ut på plats med {{ui:lid.latchInPlace}}. Om du skriver ut i PLA och öppnar lådan ofta, välj {{ui:lid.latchStyle.turn}}, {{ui:lid.latchStyle.bolt}}, {{ui:lid.latchStyle.slider}} eller {{ui:lid.latchStyle.hook}}, som låser utan att böja plast.
 
 Mer: [Ett lock till en öppen kropp](chapter:edges-and-hollowing#ett-lock-till-en-oeppen-kropp)
 

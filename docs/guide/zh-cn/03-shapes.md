@@ -50,7 +50,7 @@ layerling 里的每个零件都从一个形状开始。用这些形状，你可�
 
 {{ui:shape.cylinder}}也可以用同样的方式切掉一部分：{{ui:prop.cylinderAngle}}小于 360° 时，会从十二点钟方向顺时针留下一块，像一块蛋糕。此时对这一块不起作用的设置（例如边数）会隐藏。切出的这一块仍是精确实体。
 
-{{ui:prop.boxFrame}}一步就把{{ui:shape.box}}变成镂空框架：只留下沿十二条棱的杆。{{ui:prop.boxFrameX}}、{{ui:prop.boxFrameY}}和{{ui:prop.boxFrameZ}}设定开口，开口在三个方向上都贯通；宽度、长度和高度减去开口后剩下的部分就是杆，初始为 2 mm 粗。带倾斜、收窄或锥度的长方体不能做成框架，因此那时开关为灰色。框架仍是精确实体，可用于圆角和 STEP。 开口为 0 时，需要它的切口会被省去：{{ui:prop.boxFrameZ}}为 0 时，长方体变成方管。 {{ui:shape.roundedBox}}也可以做成框架：它的圆角把框架竖直的外棱倒圆，顶部和底部的圆角把顶面和底面四周的外棱倒圆，每个开口至少与侧面、顶面和底面保持这段距离。除了角上的点，前面还有一个点用来设定顶边圆角；普通{{ui:shape.box}}第一次拖动就会变成{{ui:shape.roundedBox}}。在普通{{ui:shape.box}}的属性中，{{ui:prop.cornerFillet}}和{{ui:prop.topBottomFillet}}与这两个点的作用相同，只是直接输入数值。 三个开口的角在全部六个面上同时倒圆：{{ui:prop.boxFrameInnerLinked}}开启时与外侧角相同；关闭后由{{ui:prop.boxFrameInnerRadius}}单独设定，每个开口最大为其较窄一边的一半。 开启{{ui:prop.boxFrameInnerEach}}后，每个开口都有自己的滑块：上/下、前/后、左/右。
+{{ui:prop.boxFrame}}一步就把{{ui:shape.box}}变成镂空框架：只留下沿十二条棱的杆。{{ui:prop.boxFrameX}}、{{ui:prop.boxFrameY}}和{{ui:prop.boxFrameZ}}设定开口，开口在三个方向上都贯通；宽度、长度和高度减去开口后剩下的部分就是杆，初始为 2 mm 粗。带倾斜、收窄或锥度的长方体不能做成框架，因此那时开关为灰色。框架仍是精确实体，可用于圆角和 STEP。 开口为 0 时，需要它的切口会被省去：{{ui:prop.boxFrameZ}}为 0 时，长方体变成方管。 {{ui:shape.roundedBox}}也可以做成框架：它的圆角把框架竖直的外棱倒圆，顶部和底部的圆角把顶面和底面四周的外棱倒圆，每个开口至少与侧面、顶面和底面保持这段距离。除了角上的点，前面还有一个点用来设定顶边圆角；普通{{ui:shape.box}}第一次拖动就会变成{{ui:shape.roundedBox}}。在普通{{ui:shape.box}}的属性中，{{ui:prop.cornerFillet}}和{{ui:prop.topBottomFillet}}与这两个点的作用相同，只是直接输入数值。 三个开口的角在全部六个面上同时倒圆：{{ui:prop.boxFrameInnerLinked}}开启时与外侧角相同；关闭后由{{ui:prop.boxFrameInnerRadius}}单独设定，每个开口最大为其较窄一边的一半。 开启{{ui:prop.boxFrameInnerEach}}后，每个开口都有自己的滑块：上/下、前/后、左/右。做成方管时，即{{ui:prop.boxFrameZ}}为 0 且拐角为圆角，{{ui:prop.boxFrameEven}}使拐角处的壁与各边一样厚，此时壁厚可以小于{{ui:prop.cornerFillet}}；关闭后壁厚不会小于它。
 
 {{ui:shape.polygon}} 在 {{ui:prop.sides}} 下方有 {{ui:prop.cornerFillet}} 滑块，模型上还有一个拖动点，与 {{ui:shape.roundedBox}} 一样。无论有多少条边，一个半径适用于所有角。它以毫米为单位，所以拉伸后的多边形仍保持圆角；最大值是相邻圆角恰好相接的位置，0 则是普通多边形。
 
@@ -99,7 +99,7 @@ layerling 里的每个零件都从一个形状开始。用这些形状，你可�
 | {{ui:shape.loft}} | 在两个不同轮廓之间平滑过渡的造型，比如方转圆气管接头。设置{{ui:prop.loftWall}}可变成空心风道，开启{{ui:prop.loftSmooth}}可得到柔和的S形曲线。 |
 | {{ui:shape.tube}} | 圆形、方形、六边形或八边形截面的直空心管或轴套。在{{ui:prop.outerDiameter}}、{{ui:prop.innerDiameter}}和{{ui:prop.bentTubeWall}}中任意输入两项，第三项会自动算出。 |
 | {{ui:shape.bentTube}} | 最多由12段直管和弯头拼接而成的管道或U型槽，适合风道与走线。U型槽还可以配上{{ui:prop.uChannelLid}}。 |
-| {{ui:shape.pipeFitting}} | 用于排烟、集尘和软管转接的弯头（15° 至 90°）、直通接头、三通或 Y 形三通（30° 至 60°），各端可自由选择承口（{{ui:pipeFitting.connection.socket}}）或插口（{{ui:pipeFitting.connection.spigot}}）及尺寸。 |
+| {{ui:shape.pipeFitting}} | 用于排烟、集尘和软管转接的弯头（15° 至 180°）、直通接头、三通或 Y 形三通（30° 至 60°），各端可自由选择承口（{{ui:pipeFitting.connection.socket}}）或插口（{{ui:pipeFitting.connection.spigot}}）及尺寸。 |
 | {{ui:shape.vase}} | 可自定义轮廓、棱肋、扭转和表面纹理的花瓶或收纳篮器型。开启{{ui:prop.vaseVaseMode}}即可用单壁螺旋花瓶模式打印。 |
 | {{ui:vase.purposePot}} | 底部带有{{ui:prop.vaseDrainHoles}}的花盆，还可根据需要配上尺寸匹配的{{ui:prop.vaseSaucer}}、内胆盆或壁挂支架。 |
 | {{ui:prop.vaseLamp}} | 免支撑打印的灯罩，提供圆锥、钟形、穹顶、灯笼和圆鼓造型，并带灯座支架或底座。{{ui:prop.vaseLampBulb}}可检查灯泡能否装入内部。 |
@@ -337,7 +337,7 @@ layerling 里的每个零件都从一个形状开始。用这些形状，你可�
 
 {{ui:inspector.narrow}} 提供于除管和圆环以外的相同形状（管和圆环的壁在横向会比纵向变薄）。收窄的长方体，以及收窄、倾斜或两者兼有的楔形和圆屋顶，同样保持精确形状。其余形状目前仅以显示网格呈现：收窄的圆柱体、椭圆、多边形或圆角长方体，以及同时倾斜又收窄的长方体。此时倒角、圆角和 STEP 导出作用于该网格，而非精确实体。
 
-输入比拖动更精确。所有数字字段都接受普通数字，长度以毫米计。宽度、长度、高度和直径还接受百分比：在 40 mm 的宽度中输入“50 %”，得到 20 mm。它们也会计算：“15*3”“120-2*4”或“(40+2)/2”分别得到 45、112 和 21；可以用 x 代替 *。长度也可以连同单位一起输入或粘贴：“25 mm”“2.5 cm”“5/8 in”或“1 ft 2 in”会换算成该字段的单位，在算式中也可以（“1 in + 3 mm”）；不带单位的数字按该字段的单位计算。字段会记住算式，属性面板和选中实体周围尺寸框中的字段都是如此：之后再次单击它，只要数值仍然吻合，那里显示的就是算式而不是数字，你可以就地修改，把“(140+2)/2”改成“(40+6)/2”。用手柄拖动实体或缩放它之后，算式不再吻合，字段就只显示数字。 在点击过的数字框中，鼠标滚轮和 [[↑]]、[[↓]] 键会按一步改变数值，按住 [[Shift]] 步长更大，按住 [[Alt]] 步长更细。在尺寸或位置字段中，[[Shift]] 改为按网格步长变化；网格关闭时按十个步长。 不点进输入框也可以：在数值的名称（例如“宽度”）上按住鼠标，向左或向右拖动，数值随拖动而变化，按键与滚轮相同。 在设置的{{ui:workspace.measurement}}中还可以开启{{ui:workspace.showFieldStepButtons}}，在属性的数值栏旁以及工具窗口的滑块旁显示 − 和 + 按钮（{{ui:workspace.simpleMode}}下始终显示）。点击一次可将长度调整 0.1 mm，角度或数量等其他栏目则按各自的一步变化。按住按钮会连续增减，只需撤销一次即可退回整次按住的变化。[[Shift]]、[[Ctrl]] 和 [[Alt]] 与方向键一样调整步长。
+输入比拖动更精确。所有数字字段都接受普通数字，长度以毫米计。宽度、长度、高度和直径还接受百分比：在 40 mm 的宽度中输入“50 %”，得到 20 mm。百分比只能单独使用或跟在括号后面（“(40+10) %”）；“10+10 %”不会被读取，因为它既可能表示 10.1，也可能表示 11。要把尺寸增大十分之一，请输入“110 %”或“10*1.1”。它们也会计算：“15*3”“120-2*4”或“(40+2)/2”分别得到 45、112 和 21；可以用 x 代替 *。长度也可以连同单位一起输入或粘贴：“25 mm”“2.5 cm”“5/8 in”或“1 ft 2 in”会换算成该字段的单位，在算式中也可以（“1 in + 3 mm”）；不带单位的数字按该字段的单位计算。字段会记住算式，属性面板和选中实体周围尺寸框中的字段都是如此：之后再次单击它，只要数值仍然吻合，那里显示的就是算式而不是数字，你可以就地修改，把“(140+2)/2”改成“(40+6)/2”。用手柄拖动实体或缩放它之后，算式不再吻合，字段就只显示数字。 在点击过的数字框中，鼠标滚轮和 [[↑]]、[[↓]] 键会按一步改变数值，按住 [[Shift]] 步长更大，按住 [[Alt]] 步长更细。在尺寸或位置字段中，[[Shift]] 改为按网格步长变化；网格关闭时按十个步长。 不点进输入框也可以：在数值的名称（例如“宽度”）上按住鼠标，向左或向右拖动，数值随拖动而变化，按键与滚轮相同。 在设置的{{ui:workspace.measurement}}中还可以开启{{ui:workspace.showFieldStepButtons}}，在属性的数值栏旁以及工具窗口的滑块旁显示 − 和 + 按钮（{{ui:workspace.simpleMode}}下始终显示）。点击一次可将长度调整 0.1 mm，角度或数量等其他栏目则按各自的一步变化。按住按钮会连续增减，只需撤销一次即可退回整次按住的变化。[[Shift]]、[[Ctrl]] 和 [[Alt]] 与方向键一样调整步长。
 
 ### 选择颜色
 
@@ -750,6 +750,8 @@ layerling 里的每个零件都从一个形状开始。用这些形状，你可�
 
 {{ui:latticeTower.plan}}、{{ui:latticeTower.face}}、{{ui:latticeTower.leg}} 和插销都相同的部件可以互相叠装。一个部件塔腿上的插销插进下一个部件底部的孔里。打印一块底板、任意数量的标准节和一个顶节，然后组装起来。把 {{ui:latticeTower.pin}} 设为 0 则没有插销和孔。
 
+用于铁路模型时，先选择 {{ui:archPart.scale}}：塔架的所有尺寸都随之变化，只有 {{ui:latticeTower.play}} 和 {{ui:latticeTower.bolt}} 保持不变。然后把想要的尺寸写成实际尺寸除以比例，例如 N 比例输入 `50ft/160`。小比例下杆件会细得无法打印，因此 {{ui:latticeTower.minRod}} 会变为 0.8 毫米。塔架会比实物略粗，塔腿里也没有放插销的空间。
+
 {{ui:latticeTower.bracing}} 决定塔腿如何连接。节间均匀分布，每个都不高于 {{ui:latticeTower.bay}}。{{ui:latticeTower.end}} 设得大，塔腿两端就露出来，例如用来埋进基础。
 
 要在设计中把部件组合起来，请按中心对齐，再把每个部件抬高，直到它的底部立在下面塔腿的顶端。这时插销正好在孔里。
@@ -826,11 +828,11 @@ layerling 里的每个零件都从一个形状开始。用这些形状，你可�
 - {{ui:eggParts.crack}}：一条槽沿锯齿线绕蛋一周，由{{ui:prop.eggCrackWidth}}和{{ui:prop.eggCrackDepth}}设定。{{ui:eggParts.broken}}：两片空心的蛋壳，锯齿状边缘彼此吻合，但没有固定它们的连接。在这两种情况下，{{ui:prop.eggTeeth}}、{{ui:prop.eggToothHeight}}和{{ui:prop.eggCrackAt}}都决定裂纹的形状。
 - 蛋会按其尺寸所需的边数绘制。关闭 {{ui:prop.sidesFollowSize}} 后，你可以自行设置 {{ui:prop.sides}}，范围为 32 到 512，每次增减 4；该值同时用于环绕方向和从下到上的方向。相互插接的两半不会比其尺寸所需的更粗糙，以保留它们之间的间隙。精确实体始终是圆的。
 
-两半或两片蛋壳并排放置，可直接打印；{{ui:inspector.separateParts}}会把它们变成两个对象。它们本来就是空心的，厚度由{{ui:prop.bentTubeWall}}设定。无论哪种形式，蛋都是精确实体，STEP 导出也会照此写出。整体的蛋可用{{ui:editor.tool.hollow}}做成空心；如果带有裂纹且壁{{ui:shell.direction.inward}}生长，它会随之变成三角网格。 {{ui:prop.eggPointedCeiling}} 默认开启，使内部收尖，圆形两端无需支撑即可打印；关闭后则为与外部相同的圆形空腔。
+两半或两片蛋壳并排放置，可直接打印；{{ui:inspector.separateParts}}会把它们变成两个对象。它们本来就是空心的，厚度由{{ui:prop.bentTubeWall}}设定。无论哪种形式，蛋都是精确实体，STEP 导出也会照此写出。整体的蛋可用{{ui:editor.tool.hollow}}做成空心；如果带有裂纹且壁{{ui:shell.direction.inward}}生长，它会随之变成三角网格。 {{ui:prop.eggPointedCeiling}} 默认开启，使内部收尖，圆形两端无需支撑即可打印；关闭后则为与外部相同的圆形空腔。又矮又宽的蛋容不下这么陡的顶，仍可能需要支撑，较早版本的蛋也一样。
 
 ![前面是由两半旋合而成的蛋，后面是带锯齿状裂纹的整体蛋，旁边的设置中有宽度、高度、部分和最宽处。](shot:egg)
 
-在空心两半和破壳蛋形上，开启 {{ui:shell.openWall}} 会在两部分上切出贯通的沃罗诺伊镂空单元，同时保留接缝环、接口、铰链节、开启拨片、平底和穿绳孔为实体。{{ui:shell.openWallCell}}、{{ui:shell.openWallWeb}} 和 {{ui:shell.openWallShuffle}} 用于调整图案；{{ui:shell.openWallSupportFree}} 默认开启，会在打印方向上将每个单元顶部收尖以实现免支撑打印。开启 {{ui:shell.openWall}} 时会自动关闭 {{ui:prop.eggPointedCeiling}}，让壁厚一直到两端都保持均匀（随时可手动重新开启）。
+在空心两半和破壳蛋形上，开启 {{ui:shell.openWall}} 会在两部分上切出贯通的沃罗诺伊镂空单元，同时保留接缝环、接口、铰链节、开启拨片、平底和穿绳孔为实体。{{ui:shell.openWallCell}}、{{ui:shell.openWallWeb}} 和 {{ui:shell.openWallShuffle}} 用于调整图案；{{ui:shell.openWallSupportFree}} 默认开启，会在打印方向上将每个单元顶部收尖以实现免支撑打印。开启 {{ui:shell.openWall}} 时会自动关闭 {{ui:prop.eggPointedCeiling}}，让壁厚一直到两端都保持均匀（随时可手动重新开启；开启后靠近两端的内壁也无需支撑即可打印）。
 
 ![带铰链和沃罗诺伊镂空壁的蛋形，两半并排摆放随时可打印，右侧显示镂空壁设置。](shot:egg-open-wall)
 
@@ -909,8 +911,11 @@ layerling 里的每个零件都从一个形状开始。用这些形状，你可�
 
 ## 面板刻度
 
-{{ui:library.section.enclosure}} 中的 {{ui:shape.panelScale}} 可为电子外壳前面板的旋钮和滑块生成刻度线与正向数字。主体不含底板，仅由刻度线、可选圆弧和数字组成（默认高 0.6 mm）：实体模式用于凸起或多色打印，切换为 {{ui:inspector.hole}} 则可凹刻进面板。
+{{ui:library.section.enclosure}} 下的 {{ui:shape.panelScale}} 为电子外壳前面板的旋钮和滑块生成刻度线和直立数字。形体不含底板，仅由刻度、可选连接弧和数字组成（默认高度 0.6 mm）：保持实体可在前面板上凸起或多色打印，切换为 {{ui:inspector.hole}} 则可凹陷或雕刻。
 
-- **{{ui:panelScale.type.dial}}：** 通过 {{ui:panelScale.diameter}}、{{ui:panelScale.angle}}（30°–360°）和可选 {{ui:panelScale.arc}} 沿圆弧分布刻度。
-- **{{ui:panelScale.type.linear}}：** 沿 {{ui:panelScale.length}} 直线分布刻度，{{ui:panelScale.numbers}} 可选左侧、右侧或隐藏。
-- **数值与开孔：** 设置 {{ui:panelScale.from}}、{{ui:panelScale.to}}、{{ui:panelScale.steps}}、{{ui:panelScale.minor}}、{{ui:panelScale.tickLength}}、{{ui:panelScale.tickWidth}} 和 {{ui:panelScale.textSize}}。{{ui:panelScale.addShaftHole}} 或 {{ui:panelScale.addSliderSlot}} 会添加对齐的普通孔位，与前面板编组即可。
+- **{{ui:panelScale.type.dial}}：** 沿旋钮周围的圆弧排列刻度。可设置 {{ui:panelScale.diameter}}（默认 24 mm）和 {{ui:panelScale.angle}}（30° 至 360°，底部留缺口；360° 时会自动省略重复的终点刻度），并可选开启 {{ui:panelScale.arc}} 连接所有刻度的内端。
+- **{{ui:panelScale.type.linear}}：** 沿 {{ui:panelScale.length}}（默认 60 mm）的竖直轨道排列水平刻度，{{ui:panelScale.numbers}} 可选左侧、右侧或隐藏。
+- **数值与刻度：** 设置 {{ui:panelScale.from}} 和 {{ui:panelScale.to}}（支持 0 到 11 或 -20 到 3 等范围）、{{ui:panelScale.steps}}、{{ui:panelScale.minor}}、{{ui:panelScale.tickLength}}、{{ui:panelScale.tickWidth}} 和 {{ui:panelScale.textSize}}。数字间距根据字高计算，过密的刻度或数字会自动抽稀以免重叠。
+- **面板开孔：** {{ui:panelScale.addShaftHole}}（默认 7 mm 圆柱）或 {{ui:panelScale.addSliderSlot}}（与刻度等长的胶囊槽，默认宽 2 mm）会添加与刻度对齐的普通孔洞，方便与前面板编组。
+
+它是精确的 CAD 实体，具有平面刻度面、真实圆弧面和精确字体曲线，适用于 STEP 导出与倒角等边缘工具。

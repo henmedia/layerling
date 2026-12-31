@@ -7,7 +7,7 @@ summary: Commencez à superposer comme un programme normal, même sans réseau, 
 
 layerling peut être installé comme un programme normal. Il obtient alors une icône et une fenêtre qui lui est propre, sans barre d'adresse. Après la première visite, cela commence même **sans Internet**. Vos designs restent sur votre ordinateur. L'installation vaut la peine : l'application démarre plus vite, car elle n'a pas à être rechargée à chaque fois, elle fonctionne sans internet et décharge le serveur. Vous ne perdez rien, car layerling vous indique toujours quand une nouvelle version est disponible. Cela protège aussi vos designs : Safari sur Mac, iPhone et iPad efface les données enregistrées d'un site qui n'a pas été visité depuis sept jours, mais pas celles d'une application installée.
 
-La première fois, layerling enregistre sa copie hors ligne (environ 100 Mo) en arrière-plan. Dès qu'elle est complète, une carte en bas à droite indique {{ui:offlineReady.title}}. Attendez-la avant de vous déconnecter pour la première fois.
+La première fois, layerling enregistre sa copie hors ligne (environ 100 Mo) en arrière-plan. Dès qu'elle est complète, une carte en bas à droite indique {{ui:offlineReady.title}}. Attendez-la avant de vous déconnecter pour la première fois. Parmi les langues de l'interface, la copie hors ligne contient l'anglais et celles que vous utilisez ici ; choisissez-en une autre une fois pendant que vous êtes connecté, et elle fonctionne aussi hors ligne.
 
 Sur la page d'accueil, un indice {{ui:installHint.install}} apparaît si votre navigateur peut le faire. Sinon:
 

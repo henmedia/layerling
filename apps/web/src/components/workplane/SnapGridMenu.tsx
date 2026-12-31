@@ -9,7 +9,7 @@ import { editorKeysHeld } from "@/lib/editorKeyTargets";
 import { escapeWasHandled, markEscapeHandled } from "@/lib/escapeHandled";
 import { t } from "@/lib/i18n";
 import { UnitsSwitch } from "@/components/workplane/UnitsSwitch";
-import { measurementOptionLabel } from "@/lib/measurementUnits";
+import { currentInchFormat, measurementOptionLabel, normalizeScaleForUnits } from "@/lib/measurementUnits";
 import { BRICK_SNAP_STEP, customSnapGridLabel, snapGridOptions, snapGridOptionsForUnits } from "@/lib/workplaneSettings";
 import type { CustomSnapGrid, GridSize } from "@/types/layerling";
 
@@ -32,8 +32,9 @@ type SnapGridMenuProps = {
  * field and in the one a middle click opens at the pointer. A line parts the user's own steps from the fixed ones
  * (Discussion #2122). Only the steps scroll in a long menu; the switch below them stays in sight.
  */
-export function SnapGridMenuItems({ units, customGrids, snap, objectSnap, onObjectSnapChange, snapHighlight, onSnapHighlightChange, onPick }: SnapGridMenuProps & { onPick: (size: GridSize) => void }) {
-  const label = (size: GridSize) => customSnapGridLabel(size, customGrids) ?? measurementOptionLabel(size);
+export function SnapGridMenuItems({ units, scale, customGrids, snap, objectSnap, onObjectSnapChange, snapHighlight, onSnapHighlightChange, onPick }: SnapGridMenuProps & { onPick: (size: GridSize) => void }) {
+  const displayWorkspace = { units, scale: normalizeScaleForUnits(units, scale ?? ""), accuracy: 2 as const, inchFormat: currentInchFormat() };
+  const label = (size: GridSize) => customSnapGridLabel(size, customGrids, displayWorkspace) ?? measurementOptionLabel(size);
   const fixedCount = snapGridOptionsForUnits(units).length;
   return (
     <>
@@ -102,7 +103,8 @@ export function SnapGridControl({
   snapHighlight?: boolean;
   onSnapHighlightChange?: (enabled: boolean) => void;
 }) {
-  const label = (size: GridSize) => customSnapGridLabel(size, customGrids) ?? measurementOptionLabel(size);
+  const displayWorkspace = { units, scale: normalizeScaleForUnits(units, scale ?? ""), accuracy: 2 as const, inchFormat: currentInchFormat() };
+  const label = (size: GridSize) => customSnapGridLabel(size, customGrids, displayWorkspace) ?? measurementOptionLabel(size);
   // The menu goes onto the page itself: the corner of the 3D view lies under the toolbar and its pinned Shapes
   // panel, so no z-index within it could bring the menu over them (#616, still behind it after 1.93.0).
   const selectRef = useRef<HTMLButtonElement>(null);
@@ -163,6 +165,7 @@ export function SnapGridControl({
         <div className="snap-menu" role="dialog" aria-label={t("inspector.snapGrid")} style={menuPlace}>
           <SnapGridMenuItems
             units={units}
+            scale={scale}
             customGrids={customGrids}
             snap={snap}
             objectSnap={objectSnap}

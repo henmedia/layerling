@@ -368,9 +368,9 @@ export function PaintPanel({
               if (replaceFrom) onReplaceColor(replaceFrom, settings.color);
             }}
           >
-            {replaceFrom ? <i className="paint-replace-swatch" style={{ background: replaceFrom }} aria-hidden="true" /> : null}
+            {replaceFrom ? <i className="paint-replace-swatch" style={{ backgroundColor: replaceFrom }} aria-hidden="true" /> : null}
             {t("paint.replaceButton", { color: settings.color.toUpperCase() })}
-            <i className="paint-replace-swatch" style={{ background: settings.color }} aria-hidden="true" />
+            <i className="paint-replace-swatch" style={{ backgroundColor: settings.color }} aria-hidden="true" />
           </button>
           <p className="cylinder-wrap-hint">{t("paint.replaceHint")}</p>
         </div>

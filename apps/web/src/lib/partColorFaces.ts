@@ -11,7 +11,16 @@ import { ownerCoveringTriangle } from "@/lib/partColorCover";
  * The surface of a part, or of one colour of it, in the frame of the group's mesh: three corners a triangle. `groups` are
  * its geometry's: the search tree is built by them, and the order it finds faces in decides how a shared face is divided.
  */
-export type PartColorSource = { positions: Float32Array; groups: { start: number; count: number; materialIndex?: number }[]; color: [number, number, number]; partKey: string; order: number; mirrored: boolean };
+export type PartColorSource = {
+  positions: Float32Array;
+  groups: { start: number; count: number; materialIndex?: number }[];
+  color: [number, number, number];
+  partKey: string;
+  order: number;
+  mirrored: boolean;
+  /** For the faces a painted body has in one colour: which body, and its own colour, the one it has inside. */
+  paintOn?: { body: string; color: [number, number, number] };
+};
 
 /** The group's mesh as the view has it, `offsetY` below where the parts were placed against it. */
 export type PartColorInput = { positions: Float32Array; normals: Float32Array | null; offsetY: number; sources: PartColorSource[] };
@@ -35,11 +44,49 @@ function partColorSolid({ positions, groups, color, partKey, order, mirrored }: 
   return { probe, box: geometry.boundingBox ?? new THREE.Box3(), color: rgb, partKey, edgeGroupKey, order, mirrored };
 }
 
+/**
+ * What a point can lie in: the parts, each closed. The faces a painted body has in one colour are open where the next
+ * colour begins, and a ray out of the body through that gap says it was outside: the wall a hole cut into it had the
+ * colour of whatever paint the ray left through. All its faces together are one body in its own colour.
+ */
+function closedBodies(sources: readonly PartColorSource[], solids: PartColorSolid[]): { bodies: PartColorSolid[]; paintedFaces: Map<PartColorSolid, PartColorSolid[]> } {
+  const paintedFaces = new Map<PartColorSolid, PartColorSolid[]>();
+  if (!sources.some(({ paintOn }) => paintOn)) return { bodies: solids, paintedFaces };
+  const facesOf = new Map<string, number[]>();
+  sources.forEach(({ paintOn }, index) => {
+    if (!paintOn) return;
+    const list = facesOf.get(paintOn.body);
+    if (list) list.push(index);
+    else facesOf.set(paintOn.body, [index]);
+  });
+  const bodies = sources.flatMap((source, index) => {
+    if (!source.paintOn) return [solids[index]];
+    const faces = facesOf.get(source.paintOn.body)!;
+    if (faces[0] !== index) return [];
+    const positions = new Float32Array(faces.reduce((sum, at) => sum + sources[at].positions.length, 0));
+    let to = 0;
+    for (const at of faces) {
+      positions.set(sources[at].positions, to);
+      to += sources[at].positions.length;
+    }
+    const body = partColorSolid({ ...source, positions, groups: [], color: source.paintOn.color, partKey: source.paintOn.body });
+    paintedFaces.set(body, faces.map((at) => solids[at]));
+    return [body];
+  });
+  return { bodies, paintedFaces };
+}
+
+/** An index of the solids' boxes where there are many. A box with a corner that is no number has no place in it. */
+function boxIndexOf(solids: PartColorSolid[]): SolidBoxIndex | null {
+  return solids.length > 8 && solids.every(({ box }) => !Number.isNaN(box.min.x + box.min.y + box.min.z + box.max.x + box.max.y + box.max.z)) ? new SolidBoxIndex(solids) : null;
+}
+
 export function partColorFaces({ positions: meshPositions, normals: meshNormals, offsetY, sources }: PartColorInput): PartColorFaces {
   if (sources.length === 0) return { colors: new Float32Array(meshPositions.length), cut: null };
   const solids = sources.map(partColorSolid);
-  // A box with a corner that is no number has no place in the index; the plain way through the list still tries it.
-  const boxIndex = solids.length > 8 && solids.every(({ box }) => !Number.isNaN(box.min.x + box.min.y + box.min.z + box.max.x + box.max.y + box.max.z)) ? new SolidBoxIndex(solids) : null;
+  const boxIndex = boxIndexOf(solids);
+  const { bodies, paintedFaces } = closedBodies(sources, solids);
+  const bodyIndex = bodies === solids ? boxIndex : boxIndexOf(bodies);
   const surfaceHits: number[] = [];
   const insideHits: number[] = [];
   const coverHits: number[] = [];
@@ -63,17 +110,17 @@ export function partColorFaces({ positions: meshPositions, normals: meshNormals,
   // The solids are listed in part order already (a part's own pieces after one another), and a stable sort kept that
   // order: the first one that holds the point is the one sorting picked, without casting rays through the rest.
   const insideOf = (point: THREE.Vector3) => {
-    if (boxIndex) {
-      boxIndex.queryPoint(point.x, point.y, point.z, 0, insideHits);
+    if (bodyIndex) {
+      bodyIndex.queryPoint(point.x, point.y, point.z, 0, insideHits);
       for (let i = 0; i < insideHits.length; i += 1) {
-        const solid = solids[insideHits[i]];
+        const solid = bodies[insideHits[i]];
         if (!solid.box.containsPoint(point)) continue;
         raycaster.set(point, PART_COLOR_PROBE_DIRECTION);
         if (raycaster.intersectObject(solid.probe, false).length % 2 === 1) return solid;
       }
       return null;
     }
-    return solids.find((solid) => {
+    return bodies.find((solid) => {
       if (!solid.box.containsPoint(point)) return false;
       raycaster.set(point, PART_COLOR_PROBE_DIRECTION);
       return raycaster.intersectObject(solid.probe, false).length % 2 === 1;
@@ -97,7 +144,8 @@ export function partColorFaces({ positions: meshPositions, normals: meshNormals,
   const surfaceDirection = new THREE.Vector3();
   const surfaceInside = new THREE.Vector3();
   const surfaceRayHits: THREE.Intersection[] = [];
-  const surfaceOwnerOf = (point: THREE.Vector3, faceNormal: THREE.Vector3) => {
+  /** `of`: only among these faces, those of one painted body, which else has its own colour there. */
+  const surfaceOwnerOf = (point: THREE.Vector3, faceNormal: THREE.Vector3, of?: { body: PartColorSolid; faces: PartColorSolid[] }) => {
     surfaceOrigin.copy(point).addScaledVector(faceNormal, probeOffset);
     surfaceRay.set(surfaceOrigin, surfaceDirection.copy(faceNormal).negate());
     let best: (typeof solids)[number] | null = null;
@@ -123,7 +171,9 @@ export function partColorFaces({ positions: meshPositions, normals: meshNormals,
         bestError = error;
       }
     };
-    if (boxIndex) {
+    if (of) {
+      for (const solid of of.faces) consider(solid);
+    } else if (boxIndex) {
       boxIndex.queryPoint(point.x, point.y, point.z, surfaceBoxMargin, surfaceHits);
       for (let i = 0; i < surfaceHits.length; i += 1) consider(solids[surfaceHits[i]]);
     } else {
@@ -132,39 +182,48 @@ export function partColorFaces({ positions: meshPositions, normals: meshNormals,
     surfaceRayHits.length = 0;
     // A genuine contributor should have a source surface at the output triangle. If mesh tolerances
     // prevent that match, fall back to a stable geometric probe rather than source triangle IDs.
-    return best && bestError <= surfaceMatch ? best : insideOf(surfaceInside.copy(point).addScaledVector(faceNormal, -inset)) ?? nearestTo(point);
+    if (best && bestError <= surfaceMatch) return best;
+    return of ? of.body : insideOf(surfaceInside.copy(point).addScaledVector(faceNormal, -inset)) ?? nearestTo(point);
   };
   // A triangle whose middle lies in several parts can still reach ground that only one of them covers: the kernel
   // joins flush faces and lays long triangles across the overlap and one part's own ground (Issue #2212). The part
   // that covers the whole triangle owns it; points spread over the triangle tell which one does.
   const coveringOwnerOf = (pa: THREE.Vector3, pb: THREE.Vector3, pc: THREE.Vector3, faceNormal: THREE.Vector3, centre: THREE.Vector3) => {
     coverInner.copy(centre).addScaledVector(faceNormal, -inset);
+    const shownBy = (body: PartColorSolid) => {
+      const faces = paintedFaces.get(body);
+      return faces ? surfaceOwnerOf(centre, faceNormal, { body, faces }) : body;
+    };
     // Fewer than two boxes hold the point (most faces of a group): no rays are cast, the answer is no.
-    if (boxIndex) {
-      boxIndex.queryPoint(coverInner.x, coverInner.y, coverInner.z, 0, coverHits);
+    if (bodyIndex) {
+      bodyIndex.queryPoint(coverInner.x, coverInner.y, coverInner.z, 0, coverHits);
       if (coverHits.length < 2) return null;
       const candidates: PartColorSolid[] = [];
       for (let i = 0; i < coverHits.length; i += 1) {
-        const solid = solids[coverHits[i]];
+        const solid = bodies[coverHits[i]];
         if (!solid.box.containsPoint(coverInner)) continue;
         raycaster.set(coverInner, PART_COLOR_PROBE_DIRECTION);
         if (raycaster.intersectObject(solid.probe, false).length % 2 === 1) candidates.push(solid);
       }
       if (candidates.length < 2) return null;
-      return ownerCoveringTriangle(candidates, pa, pb, pc, faceNormal, inset, raycaster, stablePartOrder);
+      return shownBy(ownerCoveringTriangle(candidates, pa, pb, pc, faceNormal, inset, raycaster, stablePartOrder));
     }
     let boxes = 0;
-    for (const solid of solids) if (solid.box.containsPoint(coverInner)) boxes += 1;
+    for (const solid of bodies) if (solid.box.containsPoint(coverInner)) boxes += 1;
     if (boxes < 2) return null;
-    const candidates = solids.filter((solid) => {
+    const candidates = bodies.filter((solid) => {
       if (!solid.box.containsPoint(coverInner)) return false;
       raycaster.set(coverInner, PART_COLOR_PROBE_DIRECTION);
       return raycaster.intersectObject(solid.probe, false).length % 2 === 1;
     });
     if (candidates.length < 2) return null;
-    return ownerCoveringTriangle(candidates, pa, pb, pc, faceNormal, inset, raycaster, stablePartOrder);
+    return shownBy(ownerCoveringTriangle(candidates, pa, pb, pc, faceNormal, inset, raycaster, stablePartOrder));
   };
   const planeTolerance = Math.max(1e-3, size * 2e-5);
+  // The part a piece of a cut wall lies in: just below the wall, further than faces that count as lying in it.
+  const wallInside = new THREE.Vector3();
+  const wallDepth = Math.max(inset, 2 * planeTolerance);
+  const wallOwnerOf = (point: THREE.Vector3, faceNormal: THREE.Vector3) => insideOf(wallInside.copy(point).addScaledVector(faceNormal, -wallDepth));
   const normals = meshNormals && new THREE.BufferAttribute(meshNormals, 3);
   const aP = new THREE.Vector3();
   const bP = new THREE.Vector3();
@@ -186,13 +245,14 @@ export function partColorFaces({ positions: meshPositions, normals: meshNormals,
     probePoint.y += offsetY;
     // Where two parts have faces in the same plane, the kernel merges them and re-triangulates the joint face, so one
     // triangle can cover ground that belongs to one part and ground that belongs to another. A single colour per
-    // triangle cannot be right there: cut it along the edges of those faces first.
+    // triangle cannot be right there: cut it along the edges of those faces first. A wall a hole cut runs on through
+    // every part the hole goes through, and there it is cut where one part ends and the next begins.
     aP.copy(a); aP.y += offsetY;
     bP.copy(b); bP.y += offsetY;
     cP.copy(c); cP.y += offsetY;
     let solid: PartColorSolid | null = null;
     if (solids.length > 1) {
-      const pieces = splitTriangleByPartFaces(solids, boxIndex, reachHits, aP, bP, cP, normal, planeTolerance, triangleBox, e1, e2, rel, stablePartOrder, (point) => surfaceOwnerOf(point, normal));
+      const pieces = splitTriangleByPartFaces(solids, boxIndex, reachHits, aP, bP, cP, normal, planeTolerance, triangleBox, e1, e2, rel, stablePartOrder, (point) => surfaceOwnerOf(point, normal), (point) => wallOwnerOf(point, normal));
       if (pieces?.uniform) solid = pieces.uniform;
       else if (pieces) {
         const pieceNormals = (point: THREE.Vector3) => {
@@ -219,7 +279,7 @@ export function partColorFaces({ positions: meshPositions, normals: meshNormals,
       colors[(offset + corner) * 3 + 2] = solid.color.b;
     }
   }
-  solids.forEach(({ probe }) => {
+  new Set([...solids, ...bodies]).forEach(({ probe }) => {
     disposeBoundsTree.call(probe.geometry);
     probe.geometry.dispose();
     (probe.material as THREE.Material).dispose();
@@ -468,9 +528,103 @@ function segmentReachesTriangle(p: Point2, q: Point2, t: [Point2, Point2, Point2
   return false;
 }
 
+/** The most borders of parts one triangle is cut along; with more it keeps one colour. */
+const PART_BORDER_LIMIT = 2048;
+
+/** Whether the segment p-q runs through a convex polygon turned to the left, further than `margin` inside its sides. */
+function segmentRunsThrough(p: Point2, q: Point2, polygon: Point2[], margin: number) {
+  let start = 0;
+  let end = 1;
+  for (let index = 0; index < polygon.length; index += 1) {
+    const [ax, ay] = polygon[index];
+    const [bx, by] = polygon[(index + 1) % polygon.length];
+    const length = Math.hypot(bx - ax, by - ay);
+    if (length < 1e-9) continue;
+    const from = ((bx - ax) * (p[1] - ay) - (by - ay) * (p[0] - ax)) / length - margin;
+    const to = ((bx - ax) * (q[1] - ay) - (by - ay) * (q[0] - ax)) / length - margin;
+    if (from <= 0 && to <= 0) return false;
+    if (from < 0) start = Math.max(start, from / (from - to));
+    else if (to < 0) end = Math.min(end, from / (from - to));
+  }
+  return start < end;
+}
+
+/**
+ * Where a part's face runs through the plane of a triangle, the border of that part in the plane; `heights` are those of
+ * the face's corners above it. A corner in the plane counts as above, for every face it belongs to, so a border along an
+ * edge that lies in the plane comes from the face below it. Null for a face beside the plane or only touching it.
+ */
+function borderInPlane(corners: [Point2, Point2, Point2], heights: [number, number, number], tolerance: number): [Point2, Point2] | null {
+  const ends: Point2[] = [];
+  for (let side = 0; side < 3; side += 1) {
+    const next = (side + 1) % 3;
+    if (heights[side] < -tolerance === heights[next] < -tolerance) continue;
+    const [below, above] = heights[side] < -tolerance ? [side, next] : [next, side];
+    const share = heights[above] <= tolerance ? 1 : heights[below] / (heights[below] - heights[above]);
+    ends.push([corners[below][0] + (corners[above][0] - corners[below][0]) * share, corners[below][1] + (corners[above][1] - corners[below][1]) * share]);
+  }
+  return ends.length === 2 && Math.hypot(ends[1][0] - ends[0][0], ends[1][1] - ends[0][1]) > 1e-9 ? [ends[0], ends[1]] : null;
+}
+
+/**
+ * A piece of a triangle cut along the borders of the parts running through it: each border cuts only the pieces it runs
+ * through itself, so a round part's many short borders do not cut each other's ground. Null where that gives too many.
+ */
+function cutAlongBorders(cell: Point2[], borders: Array<[Point2, Point2]>, margin: number, tolerance: number): Point2[][] | null {
+  let pieces = [cell];
+  for (const [p, q] of borders) {
+    const next: Point2[][] = [];
+    for (const piece of pieces) {
+      if (!segmentRunsThrough(p, q, piece, margin)) {
+        next.push(piece);
+        continue;
+      }
+      const halves = splitConvexPolygon(piece, p[0], p[1], q[0], q[1], tolerance).filter((half) => half.length >= 3 && polygonArea(half) > 1e-10);
+      if (halves.length === 2) next.push(...halves);
+      else next.push(piece);
+    }
+    pieces = next;
+    if (pieces.length > PART_COLOR_CELL_LIMIT) return null;
+  }
+  return pieces;
+}
+
+/** A strip narrower than this (mm) in another colour is nothing to see or print. */
+const PART_COLOR_STRIP = 0.02;
+
+/**
+ * Whether the pieces of a triangle show more than one colour. The mesh of a round part and the group's do not lie on
+ * each other to a hair, and where two parts meet that leaves strips of some thousandths of a millimetre in the other's
+ * colour: a triangle with nothing else on it is not cut.
+ */
+function severalColorsShow(pieces: Array<{ piece: Point2[]; solid: PartColorSolid }>, triangle: Point2[]): boolean {
+  if (pieces.length < 2 || pieces.every(({ solid }) => solid.color.equals(pieces[0].solid.color))) return false;
+  const sidesOf = (polygon: Point2[]) => polygon.map(([x, y], index) => Math.hypot(polygon[(index + 1) % polygon.length][0] - x, polygon[(index + 1) % polygon.length][1] - y));
+  // About how wide a long piece is: its area by half the way round it.
+  const widthOf = (polygon: Point2[]) => (2 * polygonArea(polygon)) / Math.max(1e-9, sidesOf(polygon).reduce((sum, side) => sum + side, 0));
+  // A triangle can be narrow itself, one of a small hole's many sides.
+  const strip = Math.min(PART_COLOR_STRIP, widthOf(triangle) / 4);
+  const longest = Math.max(...sidesOf(triangle));
+  const colors: Array<{ color: THREE.Color; area: number; shows: boolean }> = [];
+  for (const { piece, solid } of pieces) {
+    let entry = colors.find(({ color }) => color.equals(solid.color));
+    if (!entry) colors.push(entry = { color: solid.color, area: 0, shows: false });
+    entry.area += polygonArea(piece);
+    entry.shows ||= widthOf(piece) >= strip;
+  }
+  // Many narrow pieces beside each other, along a round part's border, are seen together.
+  return colors.filter(({ area, shows }) => shows || area >= strip * longest).length > 1;
+}
+
 /**
  * Cuts one triangle of the merged mesh along the edges of every part face lying in the same plane, facing the same
  * way. Each piece then sits wholly inside or outside each of those faces, so one colour is true for all of it.
+ *
+ * Ground with no such face under it is the wall of a cut: a hole made it, in every part it goes through. That ground is
+ * cut where the parts' own surfaces run through its plane, and each piece has the colour of the part it lies in
+ * (`wallOwner`). Without it the wall of a window through boards of two colours was in two long triangles, each in the
+ * colour found at its middle (Tournesol01 on PR #2758).
+ *
  * Returns null when no part other than the triangle's own colour shares its plane (nothing to cut), a `uniform`
  * part when every piece comes out as the same part, and otherwise the pieces with their colours.
  */
@@ -489,6 +643,7 @@ function splitTriangleByPartFaces(
   rel: THREE.Vector3,
   stableOrder: (left: PartColorSolid, right: PartColorSolid) => number,
   fallbackOwner: (point: THREE.Vector3) => PartColorSolid,
+  wallOwner: (point: THREE.Vector3) => PartColorSolid | null,
 ): { uniform?: PartColorSolid; cells: Array<{ corners: THREE.Vector3[]; solid: PartColorSolid }> } | null {
   const minX = Math.min(a.x, b.x, c.x) - planeTolerance;
   const minY = Math.min(a.y, b.y, c.y) - planeTolerance;
@@ -508,6 +663,44 @@ function splitTriangleByPartFaces(
     }
     if (reachHits.length < 2) return null;
   }
+  // Drop solids whose AABB stays outside or merely touches one of the triangle's edges: they can neither cover
+  // an interior point nor cut the triangle, avoiding BVH shapecasts on adjacent grid parts.
+  const lineTolerance = planeTolerance * 0.01;
+  const e0x = b.x - a.x, e0y = b.y - a.y, e0z = b.z - a.z;
+  const e1x = c.x - b.x, e1y = c.y - b.y, e1z = c.z - b.z;
+  const e2x = a.x - c.x, e2y = a.y - c.y, e2z = a.z - c.z;
+  let m0x = normal.y * e0z - normal.z * e0y;
+  let m0y = normal.z * e0x - normal.x * e0z;
+  let m0z = normal.x * e0y - normal.y * e0x;
+  let m1x = normal.y * e1z - normal.z * e1y;
+  let m1y = normal.z * e1x - normal.x * e1z;
+  let m1z = normal.x * e1y - normal.y * e1x;
+  let m2x = normal.y * e2z - normal.z * e2y;
+  let m2y = normal.z * e2x - normal.x * e2z;
+  let m2z = normal.x * e2y - normal.y * e2x;
+  const l0 = Math.hypot(m0x, m0y, m0z);
+  const l1 = Math.hypot(m1x, m1y, m1z);
+  const l2 = Math.hypot(m2x, m2y, m2z);
+  if (l0 > 1e-9 && l1 > 1e-9 && l2 > 1e-9) {
+    m0x /= l0; m0y /= l0; m0z /= l0;
+    m1x /= l1; m1y /= l1; m1z /= l1;
+    m2x /= l2; m2y /= l2; m2z /= l2;
+    const d0 = m0x * a.x + m0y * a.y + m0z * a.z + lineTolerance;
+    const d1 = m1x * b.x + m1y * b.y + m1z * b.z + lineTolerance;
+    const d2 = m2x * c.x + m2y * c.y + m2z * c.z + lineTolerance;
+    let kept = 0;
+    for (let i = 0; i < reachHits.length; i += 1) {
+      const idx = reachHits[i];
+      const { min, max } = solids[idx].box;
+      if ((m0x >= 0 ? max.x : min.x) * m0x + (m0y >= 0 ? max.y : min.y) * m0y + (m0z >= 0 ? max.z : min.z) * m0z <= d0) continue;
+      if ((m1x >= 0 ? max.x : min.x) * m1x + (m1y >= 0 ? max.y : min.y) * m1y + (m1z >= 0 ? max.z : min.z) * m1z <= d1) continue;
+      if ((m2x >= 0 ? max.x : min.x) * m2x + (m2y >= 0 ? max.y : min.y) * m2y + (m2z >= 0 ? max.z : min.z) * m2z <= d2) continue;
+      reachHits[kept++] = idx;
+    }
+    reachHits.length = kept;
+    if (kept < 2) return null;
+  }
+
   triangleBox.min.set(minX, minY, minZ);
   triangleBox.max.set(maxX, maxY, maxZ);
 
@@ -520,6 +713,12 @@ function splitTriangleByPartFaces(
   const lift = (point: Point2) => a.clone().addScaledVector(e1, point[0]).addScaledVector(e2, point[1]);
 
   const faces: Array<{ solid: PartColorSolid; corners: [Point2, Point2, Point2] }> = [];
+  // The parts' borders in the plane, where they run through the triangle and not only along its sides.
+  const borders: Array<[Point2, Point2]> = [];
+  let borderOverflow = false;
+  const cornerA = project(a);
+  const cornerB = project(b);
+  const cornerC = project(c);
   const corner = new THREE.Vector3();
   const faceNormal = new THREE.Vector3();
   for (let i = 0; i < reachHits.length; i += 1) {
@@ -529,25 +728,36 @@ function splitTriangleByPartFaces(
     tree.shapecast({
       intersectsBounds: (box) => box.intersectsBox(triangleBox),
       intersectsTriangle: (triangle) => {
+        const heightA = corner.copy(triangle.a).sub(a).dot(normal);
+        const heightB = corner.copy(triangle.b).sub(a).dot(normal);
+        const heightC = corner.copy(triangle.c).sub(a).dot(normal);
+        const highest = Math.max(heightA, heightB, heightC);
+        const lowest = Math.min(heightA, heightB, heightC);
+        if (highest < -planeTolerance || lowest > planeTolerance) return false;
+        if (lowest < -planeTolerance) {
+          if (!borderOverflow) {
+            const border = borderInPlane([project(triangle.a), project(triangle.b), project(triangle.c)], [heightA, heightB, heightC], planeTolerance);
+            if (border && segmentRunsThrough(border[0], border[1], [cornerA, cornerB, cornerC], planeTolerance)) {
+              borders.push(border);
+              if (borders.length > PART_BORDER_LIMIT) borderOverflow = true;
+            }
+          }
+          return false;
+        }
+        if (highest > planeTolerance) return false;
         triangle.getNormal(faceNormal);
         if (solid.mirrored) faceNormal.negate();
         if (faceNormal.dot(normal) < 0.999) return false;
-        if (Math.abs(corner.copy(triangle.a).sub(a).dot(normal)) > planeTolerance) return false;
-        if (Math.abs(corner.copy(triangle.b).sub(a).dot(normal)) > planeTolerance) return false;
-        if (Math.abs(corner.copy(triangle.c).sub(a).dot(normal)) > planeTolerance) return false;
         faces.push({ solid, corners: [project(triangle.a), project(triangle.b), project(triangle.c)] });
         return false;
       },
     });
   }
-  if (new Set(faces.map((face) => face.solid)).size < 2) return null;
+  const shared = new Set(faces.map((face) => face.solid)).size > 1;
+  if (!shared && (borders.length === 0 || borderOverflow)) return null;
 
-  const cornerA = project(a);
-  const cornerB = project(b);
-  const cornerC = project(c);
   let cells: Point2[][] = [[cornerA, cornerB, cornerC]];
   const cuts = new Set<string>();
-  const lineTolerance = planeTolerance * 0.01;
   // An edge two faces of the same part share lies inside that part's ground and changes no colour: only the outline
   // of each part's faces cuts, and only where it reaches the triangle.
   const edgeKey = (solid: PartColorSolid, p: Point2, q: Point2) => {
@@ -603,13 +813,29 @@ function splitTriangleByPartFaces(
     }
     return true;
   };
-  const owned = cells.map((cell) => {
+  const centreOf = (cell: Point2[]) => {
     const centre: Point2 = [0, 0];
     for (const point of cell) { centre[0] += point[0] / cell.length; centre[1] += point[1] / cell.length; }
-    const owners = faces.filter((face) => inside(centre, face.corners)).map((face) => face.solid);
-    const solid = owners.length > 0 ? owners.reduce((best, candidate) => (stableOrder(candidate, best) < 0 ? candidate : best)) : fallbackOwner(lift(centre));
-    return { corners: cell.map(lift), solid };
-  });
+    return centre;
+  };
+  const firstOf = (owners: PartColorSolid[]) => owners.reduce((best, candidate) => (stableOrder(candidate, best) < 0 ? candidate : best));
+  const facesAt = (centre: Point2) => faces.filter((face) => inside(centre, face.corners)).map((face) => face.solid);
+  const owners = cells.map((cell) => facesAt(centreOf(cell)));
+  // Ground without a face of a part under it is a cut's wall. A part's own ground through and through has none.
+  const wall = borders.length > 0 && !borderOverflow && owners.some((list) => list.length === 0);
+  const walled = wall ? cells.flatMap((cell) => (cutAlongBorders(cell, borders, planeTolerance, lineTolerance) ?? [cell]).map((piece) => {
+    const centre = centreOf(piece);
+    const middle = lift(centre);
+    // Beside a wall a part's own face can lie flush with it, over a part the cut went through: the first of them has it.
+    const inWall = wallOwner(middle);
+    const there = inWall ? [...facesAt(centre), inWall] : facesAt(centre);
+    return { piece, solid: there.length > 0 ? firstOf(there) : fallbackOwner(middle) };
+  })) : [];
+  const divided = severalColorsShow(walled, [cornerA, cornerB, cornerC]);
+  if (!shared && !divided) return null;
+  const owned = divided
+    ? walled.map(({ piece, solid }) => ({ corners: piece.map(lift), solid }))
+    : cells.map((cell, index) => ({ corners: cell.map(lift), solid: owners[index].length > 0 ? firstOf(owners[index]) : fallbackOwner(lift(centreOf(cell))) }));
   const first = owned[0].solid;
   if (owned.every((cell) => cell.solid === first || cell.solid.color.equals(first.color))) return { uniform: first, cells: owned };
   return { cells: owned };

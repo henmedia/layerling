@@ -169,6 +169,7 @@ Yapay zekâ, düzenleyicideki kendi kullanımınızla aynı yol üzerinden sizin
 | `layerling_check_clearance` | baskıdan önce hangi parçaların üst üste bindiğini, birbirine değdiğini veya minimum bir aralıktan daha fazla yaklaştığını kontrol eder (Boşluk kontrolü), tek bir nesnenin ayrı parçalarını da dahil eder, ayrıca kapalı bir kapağın yanında ne kadar yer olduğunu da ölçer |
 | `layerling_printer_play` | yazıcının boşluk payını (ayarlarda {{ui:workspace.printerPlay}}) okur, ayarlar veya temizler ve bunu ölçen geçme testini yerleştirir |
 | `layerling_brick_fit_test` | {{ui:library.section.bricks}}: {{ui:workspace.fitTestMake}} |
+| `layerling_pipe_test_rings` | {{ui:shape.pipeFitting}}: {{ui:pipeFitting.testRings}} |
 | `layerling_check_print` | baskıdan önce nelerin ters gideceğini kontrol eder: nozul için çok ince duvarlar, havada asılı parçalar, tablayla küçük temas alanı, çıkıntılar ve açık ağlar (Baskı kontrolü) |
 | `layerling_check_layers` | baskıyı katmanlara böler ve katman katman nelerin ters gideceğini listeler: çıkıntılar, desteksiz yerler, köprüler, ince duvarlar, küçük adacıklar, tablanın içine giren parça (Baskı analizi) |
 | `layerling_split_bolt` | bir vidayı veya dişli çubuğu ekseni boyunca uzunlamasına ikiye böler ve baskı için her iki yarıyı kesim yüzeyleri üzerine yatırır, isteğe bağlı olarak merkezleme pimleriyle birlikte |

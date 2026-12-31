@@ -96,7 +96,7 @@ layerling はブラウザーからインストールできます。インスト�
 
 ### layerling はインターネットなしでも使えますか？
 
-はい。最初に一度開いたあとは、インターネットにつながっていなくても起動できます。アプリとしてインストールしておくのが一番おすすめです。オフライン用のコピーがバックグラウンドで保存されれば、CAD カーネルもコンピューター上に保存されます。必要になったときだけ読みこまれるのは、日本語と中国語の文字セットとガイドの画像だけです。
+はい。最初に一度開いたあとは、インターネットにつながっていなくても起動できます。アプリとしてインストールしておくのが一番おすすめです。オフライン用のコピーがバックグラウンドで保存されれば、CAD カーネルもコンピューター上に保存されます。必要になったときだけ読みこまれるのは、日本語と中国語の文字セットとガイドの画像だけです。画面の言語のうち、オフライン用のコピーに入るのは英語と、ここで使っている言語です。ほかの言語は、ネットワークにつながっているときに一度選べば、オフラインでも使えます。
 
 くわしくは：[アプリとしてインストールする](chapter:offline-and-install#installing-as-an-app)
 
@@ -390,11 +390,23 @@ STL、OBJ、3MF には三角形のデータしか入っておらず、エッジ�
 
 くわしくは：[グループのサイズを変える：穴と小さなパーツをそのまま保つ](chapter:solids-and-holes#resizing-a-group-keeping-holes-and-small-parts)
 
+### アリ溝を穴にすると大きくなるのはなぜですか？
+
+もう片方がすべり込めるようにするためです。{{ui:shape.dovetail}}を穴にすると、{{ui:prop.dovetailClearance}}の分だけ各辺が大きくなります（最初は 0.2 mm）。表示される幅と長さは、ソリッドのときのままです。{{ui:shape.profileBar}}も同じです。台形がほしいだけなら、{{ui:prop.dovetailClearance}}を 0 にすると、穴はソリッドとまったく同じ大きさになります。グループの中にあるときは、{{ui:group.edit}}で開いてからそのパーツを選んで変更します。
+
+くわしくは：[アリ溝](chapter:threads-and-mechanics#dovetail)
+
 ### グループを大きくしてもねじのサイズが変わらないのはなぜですか？
 
 板の中にあるねじや、周りに丸い壁のないねじは、ボルトがそのまま合うよう元のサイズを保ちます。容器やふたのような丸い本体の壁にあるねじは、軸に直角な二方向を同じ割合で大きくすると、本体と一緒に直径が大きくなります。ピッチはそのまま変わりません。ふたつのパーツ（容器とふた）を同じようにサイズ変更すれば、引き続き噛み合います。直径を自分で決めたいときは、グループを開くかグループ解除してねじを選び、直径を入力してください。
 
 くわしくは：[グループのサイズを変える：穴と小さなパーツをそのまま保つ](chapter:solids-and-holes#resizing-a-group-keeping-holes-and-small-parts)
+
+### ねじ穴が入力したサイズより小さくなるのはなぜですか？
+
+ビューでねじ穴に表示される幅には、入口の面取りが含まれています。面取りはねじそのものより広がっています。そこに 97.5 mm と入力すると、ピッチ 2 mm のねじは約 95.3 mm になり、ピッチも少し変わります。代わりに、プロパティパネルの{{ui:prop.diameter}}に寸法を入力してください。穴と、それに合うボルトの両方に入力し、{{ui:prop.pitch}}も同じ値にします。すると{{ui:prop.clearance}}の値が穴に加わり、穴は広くなります。狭くなることはありません。ねじ山の先端どうしの間で測ると、どのねじ穴も直径より狭くなります。
+
+くわしくは：[3D プリント用のねじ](chapter:threads-and-mechanics#threads-for-3d-printing)
 
 ### 片側だけ引っ張っても円柱が丸いままなのはなぜですか？
 
@@ -651,7 +663,7 @@ layerling には動きや関節、流れのシミュレーションはありま�
 
 ### ふたのヒンジとラッチはどれを選べばよいですか？
 
-{{ui:lid.hingeStyle}} のヒンジでは、{{ui:lid.hingeStyle.outside}} が最も広く開きピン不要の {{ui:lid.hingeSnap}} や分割ふたにも対応、{{ui:lid.hingeStyle.flush}} は壁内に収まり（約 140° 開く）、{{ui:lid.hingeStyle.pivot}} は埋め込みふたを側面ピンで回します（約 95°）。{{ui:lid.latchStyle}} のラッチでは、{{ui:lid.latchStyle.draw}} が最も強く締まり（{{ui:lid.gasket}} と好相性）、{{ui:lid.latchStyle.snap}} は別パーツなしでふたに直接印刷でき、クリップも {{ui:lid.latchInPlace}} で一体印刷できます。PLA で頻繁に開閉する場合は、樹脂が曲がらない {{ui:lid.latchStyle.turn}}・{{ui:lid.latchStyle.bolt}}・{{ui:lid.latchStyle.slider}}・{{ui:lid.latchStyle.hook}} を選んでください。
+{{ui:lid.hingeStyle}} のヒンジでは、{{ui:lid.hingeStyle.outside}} が最も広く開きピン不要の {{ui:lid.hingeSnap}} や分割ふたにも対応、{{ui:lid.hingeStyle.flush}} は壁内に収まり（約 140° 開く）、{{ui:lid.hingeStyle.pivot}} は埋め込みふたを側面ピンで回します（約 95°）。小さな箱なら、{{ui:lid.hingeDots}}で折れやすいピンをなくせます。2つの突起がふたにカチッとはまります。{{ui:lid.latchStyle}} のラッチでは、{{ui:lid.latchStyle.draw}} が最も強く締まり（{{ui:lid.gasket}} と好相性）、{{ui:lid.latchStyle.snap}} は別パーツなしでふたに直接印刷でき、クリップも {{ui:lid.latchInPlace}} で一体印刷できます。PLA で頻繁に開閉する場合は、樹脂が曲がらない {{ui:lid.latchStyle.turn}}・{{ui:lid.latchStyle.bolt}}・{{ui:lid.latchStyle.slider}}・{{ui:lid.latchStyle.hook}} を選んでください。
 
 くわしくは：[上が開いたボディのふた](chapter:edges-and-hollowing#a-lid-for-an-open-body)
 

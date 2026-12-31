@@ -96,7 +96,7 @@ Več: [Namestitev kot aplikacije](chapter:offline-and-install#namestitev-kot-apl
 
 ### Ali layerling deluje brez interneta?
 
-Da, po prvem obisku se zažene brez omrežja, najbolje nameščen kot aplikacija — ko je kopija brez povezave shranjena v ozadju, je na računalniku tudi jedro CAD. Šele ob potrebi se prenesejo le japonski in kitajski nabori znakov ter slike priročnika.
+Da, po prvem obisku se zažene brez omrežja, najbolje nameščen kot aplikacija — ko je kopija brez povezave shranjena v ozadju, je na računalniku tudi jedro CAD. Šele ob potrebi se prenesejo le japonski in kitajski nabori znakov ter slike priročnika. Od jezikov vmesnika kopija brez povezave vsebuje angleščino in tiste, ki jih tu uporabljaš; drugega izberi enkrat, ko je povezava na voljo, pa bo deloval tudi brez nje.
 
 Več: [Namestitev kot aplikacije](chapter:offline-and-install#namestitev-kot-aplikacije)
 
@@ -390,11 +390,23 @@ Skupina, ki ji spremeniš velikost, raztegne vse v sebi, kot bi bilo narisano na
 
 Več: [Spreminjanje velikosti skupine: luknje in majhni deli ostanejo](chapter:solids-and-holes#spreminjanje-velikosti-skupine-luknje-in-majhni-deli-ostanejo)
 
+### Zakaj se moj lastovičji rep poveča, ko ga spremenim v luknjo?
+
+Da vanj zdrsne druga polovica: kot luknja se {{ui:shape.dovetail}} na vsaki strani poveča za vrednost {{ui:prop.dovetailClearance}}, na začetku 0,2 mm. Prikazani širina in dolžina ostaneta takšni kot pri polnem telesu. Enako velja za obliko {{ui:shape.profileBar}}. Če potrebuješ samo trapez, nastavi {{ui:prop.dovetailClearance}} na 0 in luknja bo natanko tako velika kot polno telo. Če je del v skupini, jo odpri z {{ui:group.edit}} in izberi del.
+
+Več: [Lastovičji rep](chapter:threads-and-mechanics#lastovicji-rep)
+
 ### Zakaj moj navoj ostane enako velik, ko povečam skupino?
 
 Navoj v plošči ali brez okrogle stene okoli sebe ohrani svojo velikost, da se vijak še vedno prilega. Navoj na steni okroglega telesa, na primer posode ali pokrova, se po premeru poveča skupaj z njim, ko skupino enako povečaš v obeh smereh prečno na os. Njegov korak ostane enak. Obe polovici (posodo in pokrov) povečaj ali zmanjšaj enako, da se bosta še naprej prilegali. Če želiš premer nastaviti sam, odpri skupino ali jo razdruži, izberi navoj in vpiši premer.
 
 Več: [Spreminjanje velikosti skupine: luknje in majhni deli ostanejo](chapter:solids-and-holes#spreminjanje-velikosti-skupine-luknje-in-majhni-deli-ostanejo)
+
+### Zakaj je moja navojna luknja manjša od vpisane mere?
+
+Širina, ki je v pogledu prikazana pri navojni luknji, vključuje posnetje pri ustju, to pa je širše od samega navoja. Če tam vpišeš 97,5 mm, je navoj s korakom 2 mm širok približno 95,3 mm, malo pa se spremeni tudi korak. Mero raje vpiši v polje {{ui:prop.diameter}} v plošči z lastnostmi, za luknjo in za ustrezni vijak, v polju {{ui:prop.pitch}} pa obema nastavi enako vrednost. Vrednost {{ui:prop.clearance}} se nato prišteje luknji in jo razširi, nikoli je ne zoži. Merjena med vrhovi navoja je vsaka navojna luknja ožja od svojega premera.
+
+Več: [Navoji za 3D-tisk](chapter:threads-and-mechanics#navoji-za-3d-tisk)
 
 ### Zakaj moj valj ostane okrogel, ko vlečem eno stran?
 
@@ -651,7 +663,7 @@ Več: [Pokrov za odprto telo](chapter:edges-and-hollowing#pokrov-za-odprto-telo)
 
 ### Tečaji in zapahi pokrova: katerega naj izberem?
 
-Pri tečajih pod {{ui:lid.hingeStyle}} se {{ui:lid.hingeStyle.outside}} odpre najbolj široko ter podpira sponke brez zatiča {{ui:lid.hingeSnap}} in deljene pokrove, {{ui:lid.hingeStyle.flush}} skrije člene v steno (odpre se okoli 140°), {{ui:lid.hingeStyle.pivot}} pa vrti vstavljen pokrov na stranskih zatičih (okoli 95°). Pri zapahih pod {{ui:lid.latchStyle}} najmočneje stisne {{ui:lid.latchStyle.draw}} (najboljši za {{ui:lid.gasket}}), {{ui:lid.latchStyle.snap}} se tiska neposredno na pokrov brez prostih delov, sponke pa se lahko tiskajo tudi na mestu z {{ui:lid.latchInPlace}}. Če tiskaš v PLA in škatlo pogosto odpiraš, izberi {{ui:lid.latchStyle.turn}}, {{ui:lid.latchStyle.bolt}}, {{ui:lid.latchStyle.slider}} ali {{ui:lid.latchStyle.hook}}, kjer se plastika ne upogiba.
+Pri tečajih pod {{ui:lid.hingeStyle}} se {{ui:lid.hingeStyle.outside}} odpre najbolj široko ter podpira sponke brez zatiča {{ui:lid.hingeSnap}} in deljene pokrove, {{ui:lid.hingeStyle.flush}} skrije člene v steno (odpre se okoli 140°), {{ui:lid.hingeStyle.pivot}} pa vrti vstavljen pokrov na stranskih zatičih (okoli 95°). Pri majhni škatli {{ui:lid.hingeDots}} ne potrebuje zatiča, ki bi se lahko zlomil: dva izbočka zaskočita v pokrov. Pri zapahih pod {{ui:lid.latchStyle}} najmočneje stisne {{ui:lid.latchStyle.draw}} (najboljši za {{ui:lid.gasket}}), {{ui:lid.latchStyle.snap}} se tiska neposredno na pokrov brez prostih delov, sponke pa se lahko tiskajo tudi na mestu z {{ui:lid.latchInPlace}}. Če tiskaš v PLA in škatlo pogosto odpiraš, izberi {{ui:lid.latchStyle.turn}}, {{ui:lid.latchStyle.bolt}}, {{ui:lid.latchStyle.slider}} ali {{ui:lid.latchStyle.hook}}, kjer se plastika ne upogiba.
 
 Več: [Pokrov za odprto telo](chapter:edges-and-hollowing#pokrov-za-odprto-telo)
 

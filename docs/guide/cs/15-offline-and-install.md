@@ -7,7 +7,7 @@ summary: Spouštění layerlingu jako běžné aplikace, práce bez připojení 
 
 layerling lze nainstalovat jako běžný program. Získá vlastní ikonu a okno bez adresního řádku. Po první návštěvě se spustí i **bez internetu**. Projekty zůstávají na vašem počítači. Instalace se vyplatí: aplikace se spouští rychleji, protože se nemusí pokaždé znovu stahovat, funguje bez internetu a odlehčuje serveru. Nic neztratíte, protože layerling vám dál oznámí, když vyjde nová verze. To chrání i vaše návrhy: Safari na Macu, iPhonu a iPadu maže uložená data webu, který se sedm dní nenavštívil, ale ne data nainstalované aplikace.
 
-Poprvé si layerling na pozadí uloží svou kopii pro práci offline (asi 100 MB). Jakmile je hotová, ohlásí to vpravo dole karta {{ui:offlineReady.title}}. Než poprvé odpojíte připojení, počkejte na ni.
+Poprvé si layerling na pozadí uloží svou kopii pro práci offline (asi 100 MB). Jakmile je hotová, ohlásí to vpravo dole karta {{ui:offlineReady.title}}. Než poprvé odpojíte připojení, počkejte na ni. Z jazyků rozhraní obsahuje offline kopie angličtinu a ty, které zde používáte; jiný jazyk vyberte jednou, dokud jste připojeni, a bude fungovat i offline.
 
 Podporuje-li to prohlížeč, zobrazí se na úvodní stránce nabídka {{ui:installHint.install}}. Jinak postupujte takto:
 

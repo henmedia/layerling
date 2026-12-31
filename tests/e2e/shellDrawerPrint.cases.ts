@@ -1,4 +1,5 @@
-import { beforeAll, describe, expect, it, vi } from "vitest";
+import { beforeAll, describe, expect, vi } from "vitest";
+import { itOfPart } from "../unit/partOfTests";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 import { JSDOM } from "jsdom";
@@ -39,6 +40,7 @@ vi.mock("@/lib/brepKernel", async () => {
 if (typeof globalThis.DOMParser === "undefined") (globalThis as unknown as { DOMParser: unknown }).DOMParser = new JSDOM("").window.DOMParser;
 
 const BOX = { id: "box", name: "Box", kind: "box", color: "#0098c7", x: 0, z: 0, size: 100, width: 100, depth: 70, height: 40, rotation: 0 } as WorkplaneShape;
+const it = itOfPart([1, 4, 7]);
 
 describe("a drawer on rails as a printed part (PR #2985)", () => {
   let bench: DrawerBench;
@@ -52,13 +54,30 @@ describe("a drawer on rails as a printed part (PR #2985)", () => {
     const positions = Array.from(mesh.triVerts).flatMap((corner) => Array.from(mesh.vertProperties.slice(corner * mesh.numProp, corner * mesh.numProp + 3)));
     return splitShapeFromWorldPositions(BOX, positions, "drawer", "Drawer")!;
   }
-  const turnedBox = (degrees: number, kind: (typeof SHELL_RAIL_KINDS)[number]): DrawerCase => ({
-    original: bench.turned(bench.block(100, 40, 70), degrees),
-    openings: ["top", "front"] as ShellSide[],
-    edges: "sharp",
-    rails: { kind, size: 4, angle: degrees },
-    way: [Math.sin((degrees * Math.PI) / 180), Math.cos((degrees * Math.PI) / 180)],
-  });
+  const blockByHeight = new Map<number, ReturnType<DrawerBench["block"]>>();
+  const blockOf = (height: number) => {
+    let shape = blockByHeight.get(height);
+    if (!shape) {
+      shape = bench.block(100, height, 70);
+      blockByHeight.set(height, shape);
+    }
+    return shape;
+  };
+  const turnedByDegrees = new Map<number, ReturnType<DrawerBench["turned"]>>();
+  const turnedBox = (degrees: number, kind: (typeof SHELL_RAIL_KINDS)[number]): DrawerCase => {
+    let original = turnedByDegrees.get(degrees);
+    if (!original) {
+      original = bench.turned(blockOf(40), degrees);
+      turnedByDegrees.set(degrees, original);
+    }
+    return {
+      original,
+      openings: ["top", "front"] as ShellSide[],
+      edges: "sharp",
+      rails: { kind, size: 4, angle: degrees },
+      way: [Math.sin((degrees * Math.PI) / 180), Math.cos((degrees * Math.PI) / 180)],
+    };
+  };
 
   it("is one closed mesh in a box turned by any angle", () => {
     for (const kind of SHELL_RAIL_KINDS) for (const degrees of [0, 15, 30, 35, 45, -20]) {
@@ -70,14 +89,17 @@ describe("a drawer on rails as a printed part (PR #2985)", () => {
 
   it.each([["today's rule", SHELL_INSERT_RULE], ["no rule, as in a design saved up to 1.212.0", undefined]])("has its whole plate, 0.8 mm thick, on every floor it stands on: by %s", (_by, rule) => {
     const up = [1, 0, 0, 0, 0, 0, 1, 0, 0, -1, 0, 0, 0, 0, 0, 1] as const;
-    for (const wall of [1.2, 1.6, 2, 2.35, 3]) for (const height of [40, 33.3, 27.1]) for (const more of [{ rails: { kind: "under", size: 4 } }, { rails: { kind: "sides", size: 4 } }, { drawer: { front: "flat" } }, { drawer: { knob: "bow" } }] as const) {
-      const made = bench.fitted({ original: bench.block(100, height, 70), openings: ["top", "front"], wall, edges: "sharp", ...more, drawer: { ...("drawer" in more ? more.drawer : {}), rule } } as DrawerCase);
-      const standing = made.drawer.transform(up);
-      const foot = standing.boundingBox().min[2];
-      const area = (z: number) => standing.slice(foot + z).area();
-      expect(area(0.76), `${wall} ${height} ${JSON.stringify(more)}`).toBeGreaterThan(area(0.1) * 0.99);
-      expect(area(0.76)).toBeGreaterThan(4000);
-      expect(area(1)).toBeLessThan(1500);
+    for (const wall of [1.2, 1.6, 2, 2.35, 3]) for (const height of [40, 33.3, 27.1]) {
+      const original = blockOf(height);
+      for (const more of [{ rails: { kind: "under", size: 4 } }, { rails: { kind: "sides", size: 4 } }, { drawer: { front: "flat" } }, { drawer: { knob: "bow" } }] as const) {
+        const made = bench.fitted({ original, openings: ["top", "front"], wall, edges: "sharp", ...more, drawer: { ...("drawer" in more ? more.drawer : {}), rule } } as DrawerCase);
+        const standing = made.drawer.transform(up);
+        const foot = standing.boundingBox().min[2];
+        const area = (z: number) => standing.slice(foot + z).area();
+        expect(area(0.76), `${wall} ${height} ${JSON.stringify(more)}`).toBeGreaterThan(area(0.1) * 0.99);
+        expect(area(0.76)).toBeGreaterThan(4000);
+        expect(area(1)).toBeLessThan(1500);
+      }
     }
   });
 
@@ -135,23 +157,31 @@ describe("a drawer on rails as a printed part (PR #2985)", () => {
     ] as const;
     const latches = [...LID_LATCH_STYLES.map((latchStyle) => ({ latchStyle, latches: latchStyle === "slider" ? 1 : 2 })), { hingeSide: "front" as const }];
     let fitted = 0;
-    for (const { original, openings, type } of boxes) for (const more of latches) for (const front of [undefined, "flat"] as const) {
-      const given: DrawerCase = { original, openings: [...openings], rails: { kind: "under", size: 4 }, drawer: front ? { front } : {} };
-      const { body } = bench.boxFor(given);
-      const lid = lidForSolid(bench.kernel, body, { ...LID_DEFAULTS, type, hinge: true, ...more });
-      if ("error" in lid) throw new Error(`${JSON.stringify(more)}: ${lid.error.code}`);
-      // The parts that are printed on the box as well.
-      const loose = "latchStyle" in more && lidLatchOnBox(more.latchStyle) ? [lid.latch!.clips!] : [];
-      const hardware = bench.kernel.Manifold.union([lid.hinge!.knuckles, ...(lid.latch ? [lid.latch.body] : []), ...loose]);
-      const what = `${type}, ${JSON.stringify(more)}, front ${front}`;
-      const made = bench.fitted({ ...given, drawer: { ...given.drawer, also: body, hardware } });
-      const bare = bench.fitted(given);
-      fitted += 1;
-      expect(made.overlap, `${what}: the box in the way`).toBeLessThan(0.05);
-      expect(bench.inTheWay(made.drawer, hardware, [0, 1]), `${what}: hardware in the way`).toBeLessThan(0.05);
-      const floorOf = (drawer: typeof made.drawer) => { const up = drawer.transform([1, 0, 0, 0, 0, 0, 1, 0, 0, -1, 0, 0, 0, 0, 0, 1]); return up.slice(up.boundingBox().min[2] + 0.4).area(); };
-      expect(floorOf(made.drawer) / floorOf(bare.drawer), `${what}: a cleft`).toBeGreaterThan(0.97);
-      expect(made.sound, what).toBe(true);
+    const floorOf = (drawer: BenchBody) => { const up = drawer.transform([1, 0, 0, 0, 0, 0, 1, 0, 0, -1, 0, 0, 0, 0, 0, 1]); return up.slice(up.boundingBox().min[2] + 0.4).area(); };
+    for (const { original, openings, type } of boxes) {
+      const base: DrawerCase = { original, openings: [...openings], rails: { kind: "under", size: 4 } };
+      const { body } = bench.boxFor(base);
+      const bareFloors = new Map<string, number>();
+      for (const front of [undefined, "flat"] as const) {
+        bareFloors.set(front ?? "", floorOf(bench.fitted({ ...base, drawer: front ? { front } : {} }).drawer));
+      }
+      for (const more of latches) {
+        const lid = lidForSolid(bench.kernel, body, { ...LID_DEFAULTS, type, hinge: true, ...more });
+        if ("error" in lid) throw new Error(`${JSON.stringify(more)}: ${lid.error.code}`);
+        // The parts that are printed on the box as well.
+        const loose = "latchStyle" in more && lidLatchOnBox(more.latchStyle) ? [lid.latch!.clips!] : [];
+        const hardware = bench.kernel.Manifold.union([lid.hinge!.knuckles, ...(lid.latch ? [lid.latch.body] : []), ...loose]);
+        for (const front of [undefined, "flat"] as const) {
+          const given: DrawerCase = { ...base, drawer: front ? { front } : {} };
+          const what = `${type}, ${JSON.stringify(more)}, front ${front}`;
+          const made = bench.fitted({ ...given, drawer: { ...given.drawer, also: body, hardware } });
+          fitted += 1;
+          expect(made.overlap, `${what}: the box in the way`).toBeLessThan(0.05);
+          expect(bench.inTheWay(made.drawer, hardware, [0, 1]), `${what}: hardware in the way`).toBeLessThan(0.05);
+          expect(floorOf(made.drawer) / bareFloors.get(front ?? "")!, `${what}: a cleft`).toBeGreaterThan(0.97);
+          expect(made.sound, what).toBe(true);
+        }
+      }
     }
     expect(fitted).toBe(48);
     // Nothing useful is left below it: refused with a reason.
@@ -163,22 +193,28 @@ describe("a drawer on rails as a printed part (PR #2985)", () => {
 
   it("stays whole and goes in below the latches a lid put onto the box, its front as well", () => {
     const original = bench.rounded(bench.block(100, 40, 70), 6, (edge) => Math.abs(edge.ymin - 40) < 0.01);
-    for (const latches of [1, 2]) for (const kind of SHELL_RAIL_KINDS) for (const front of [undefined, "flat", "bevel"] as const) {
-      const given: DrawerCase = { original, openings: ["top", "front"], rails: { kind, size: 4 }, drawer: { ...(front ? { front } : {}) } };
-      const { body } = bench.boxFor(given);
-      const lid = lidForSolid(bench.kernel, body, { ...LID_DEFAULTS, type: "plug", hinge: true, latches });
-      if ("error" in lid) throw new Error(lid.error.code);
-      const hardware = bench.kernel.Manifold.union([lid.hinge!.knuckles, lid.latch!.body]);
-      const what = `${latches} latches, ${kind}, front ${front}`;
-      const made = bench.fitted({ ...given, drawer: { ...given.drawer, also: body.add(hardware) } });
-      expect(made.overlap, `${what}: the box in the way`).toBeLessThan(0.05);
-      expect(bench.inTheWay(made.drawer, hardware, [0, 1]), `${what}: a latch in the way`).toBeLessThan(0.05);
-      // The whole drawer, held on both sides, not what is left of it beside the latch.
-      const bounds = made.drawer.boundingBox();
-      expect(bounds.max[0] - bounds.min[0], what).toBeGreaterThan(85);
-      expect(made.kept, `${what}: held between its rails`).toBeGreaterThan(1);
-      expect(made.sound, what).toBe(true);
-      expect(bounds.max[1], what).toBeLessThan(lid.latch!.body.boundingBox().min[1] + 6);
+    for (const kind of SHELL_RAIL_KINDS) {
+      const base: DrawerCase = { original, openings: ["top", "front"], rails: { kind, size: 4 } };
+      const { body } = bench.boxFor(base);
+      for (const latches of [1, 2]) {
+        const lid = lidForSolid(bench.kernel, body, { ...LID_DEFAULTS, type: "plug", hinge: true, latches });
+        if ("error" in lid) throw new Error(lid.error.code);
+        const hardware = bench.kernel.Manifold.union([lid.hinge!.knuckles, lid.latch!.body]);
+        const withHardware = body.add(hardware);
+        const latchMinY = lid.latch!.body.boundingBox().min[1];
+        for (const front of [undefined, "flat", "bevel"] as const) {
+          const what = `${latches} latches, ${kind}, front ${front}`;
+          const made = bench.fitted({ ...base, drawer: { ...(front ? { front } : {}), also: withHardware } });
+          expect(made.overlap, `${what}: the box in the way`).toBeLessThan(0.05);
+          expect(bench.inTheWay(made.drawer, hardware, [0, 1]), `${what}: a latch in the way`).toBeLessThan(0.05);
+          // The whole drawer, held on both sides, not what is left of it beside the latch.
+          const bounds = made.drawer.boundingBox();
+          expect(bounds.max[0] - bounds.min[0], what).toBeGreaterThan(85);
+          expect(made.kept, `${what}: held between its rails`).toBeGreaterThan(1);
+          expect(made.sound, what).toBe(true);
+          expect(bounds.max[1], what).toBeLessThan(latchMinY + 6);
+        }
+      }
     }
   });
 

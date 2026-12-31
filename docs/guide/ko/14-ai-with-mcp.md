@@ -169,6 +169,7 @@ AI는 사용자가 에디터에서 조작하는 것과 동일한 경로와 기�
 | `layerling_check_clearance` | 출력 전에 부품들이 서로 겹치거나 닿는지, 또는 최소 간격보다 가까운지 확인합니다(유격 확인). 한 개체 내부의 분리된 부품도 함께 검사합니다. 닫힌 뚜껑의 옆 간격도 확인합니다 |
 | `layerling_printer_play` | 설정의 프린터 유격 값({{ui:workspace.printerPlay}})을 읽거나 설정·초기화하고, 유격을 측정할 수 있는 맞춤 테스트 모델을 배치합니다 |
 | `layerling_brick_fit_test` | {{ui:library.section.bricks}}: {{ui:workspace.fitTestMake}} |
+| `layerling_pipe_test_rings` | {{ui:shape.pipeFitting}}: {{ui:pipeFitting.testRings}} |
 | `layerling_check_print` | 출력 전에 문제가 될 요소(노즐 대비 너무 얇은 벽, 공중에 뜬 부품, 플레이트와의 좁은 접촉면, 오버행, 열린 메시)를 점검합니다(출력 점검) |
 | `layerling_check_layers` | 출력물을 레이어 단위로 잘라 오버행, 지지 없는 구간, 브리지, 얇은 벽, 작은 고립 영역, 플레이트를 파고든 부분 등 문제가 될 항목을 레이어별로 나열합니다(출력 분석) |
 | `layerling_split_bolt` | 나사나 전산 볼트를 축을 따라 세로로 반으로 자르고 출력하기 쉽도록 절단면을 바닥에 놓습니다. 선택 사항으로 정렬용 센터링 핀을 추가할 수 있습니다 |

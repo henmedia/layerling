@@ -96,7 +96,7 @@ Ayrıntılar: [Uygulama olarak yükleme](chapter:offline-and-install#installing-
 
 ### layerling internet olmadan çalışır mı?
 
-Evet, ilk ziyaretten sonra ağ olmadan başlar; en iyisi uygulama olarak yüklemektir — çevrimdışı kopya arka planda saklandıktan sonra CAD çekirdeği de bilgisayarınızda tutulur. Yalnızca Japonca ve Çince karakter kümeleri ile kılavuzun görselleri gerektiğinde indirilir.
+Evet, ilk ziyaretten sonra ağ olmadan başlar; en iyisi uygulama olarak yüklemektir — çevrimdışı kopya arka planda saklandıktan sonra CAD çekirdeği de bilgisayarınızda tutulur. Yalnızca Japonca ve Çince karakter kümeleri ile kılavuzun görselleri gerektiğinde indirilir. Arayüz dillerinden çevrimdışı kopyada İngilizce ve burada kullandıklarınız bulunur; başka bir dili bağlıyken bir kez seçin, o da çevrimdışı çalışır.
 
 Ayrıntılar: [Uygulama olarak yükleme](chapter:offline-and-install#installing-as-an-app)
 
@@ -390,11 +390,23 @@ Yeniden boyutlandırılan bir grup, sanki lastik üzerine çizilmiş gibi içind
 
 Daha fazla bilgi: [Grubu yeniden boyutlandırma: delikleri ve küçük parçaları koruma](chapter:solids-and-holes#resizing-a-group-keeping-holes-and-small-parts)
 
+### Kırlangıç kuyruğunu deliğe çevirdiğimde neden büyüyor?
+
+Diğer yarısı içine kayabilsin diye: {{ui:shape.dovetail}} delik olduğunda her kenarda {{ui:prop.dovetailClearance}} değeri kadar büyür; bu değer başlangıçta 0,2 mm'dir. Gösterilen genişlik ve uzunluk katı gövdeninki olarak kalır. {{ui:shape.profileBar}} için de aynısı geçerlidir. Yalnızca bir yamuk istiyorsanız {{ui:prop.dovetailClearance}} değerini 0 yapın; delik katı gövdeyle tam aynı boyutta olur. Parça bir gruptaysa grubu {{ui:group.edit}} ile açın ve değiştirmek için parçayı seçin.
+
+Daha fazla bilgi: [Kırlangıç kuyruğu](chapter:threads-and-mechanics#k-rlang-c-kuyrugu)
+
 ### Bir grubu büyüttüğümde dişim neden aynı boyutta kalıyor?
 
 Bir plakadaki ya da etrafında yuvarlak bir duvar olmayan diş, vidanın uymaya devam etmesi için boyutunu korur. Kavanoz ya da kapak gibi yuvarlak bir gövdenin duvarındaki diş ise, grubu eksene dik iki yönde eşit büyüttüğünüzde gövdeyle birlikte çap olarak büyür. Adımı aynı kalır. İki yarıyı (kavanoz ve kapak) aynı şekilde boyutlandırın, böylece birbirine uymaya devam eder. Çapı kendiniz belirlemek isterseniz grubu açın veya grubu çözün, dişi seçin ve çapı yazın.
 
 Daha fazla bilgi: [Grubu yeniden boyutlandırma: delikleri ve küçük parçaları koruma](chapter:solids-and-holes#resizing-a-group-keeping-holes-and-small-parts)
+
+### Diş açılmış deliğim neden yazdığım ölçüden küçük çıkıyor?
+
+Görünümde diş açılmış deliğin üzerinde gösterilen genişlik, ağızdaki pahı da içerir ve pah dişin kendisinden daha geniştir. Oraya 97,5 mm yazarsanız adımı 2 mm olan bir diş yaklaşık 95,3 mm çıkar, adım da biraz değişir. Bunun yerine ölçüyü özellikler panelindeki {{ui:prop.diameter}} alanına, hem delik hem de ona uyan cıvata için yazın ve ikisine de {{ui:prop.pitch}} alanında aynı değeri verin. {{ui:prop.clearance}} değeri o zaman deliğe eklenir ve onu genişletir, asla daraltmaz. Diş uçları arasından ölçüldüğünde her diş açılmış delik kendi çapından dardır.
+
+Daha fazla bilgi: [3B baskı için vida dişleri](chapter:threads-and-mechanics#threads-for-3d-printing)
 
 ### Bir kenarını çektiğimde silindirim neden yuvarlak kalıyor?
 
@@ -651,7 +663,7 @@ Daha fazla bilgi: [Açık bir gövde için kapak](chapter:edges-and-hollowing#ac
 
 ### Kapak menteşeleri ve mandalları: hangisini seçmeliyim?
 
-{{ui:lid.hingeStyle}} altındaki menteşelerde {{ui:lid.hingeStyle.outside}} en geniş açılır ve pimsiz {{ui:lid.hingeSnap}} klipsleri ile bölünmüş kapakları destekler, {{ui:lid.hingeStyle.flush}} mafsalları duvara gömer (yaklaşık 140° açılır) ve {{ui:lid.hingeStyle.pivot}} gömme kapağı yan pimler üzerinde döndürür (yaklaşık 95°). {{ui:lid.latchStyle}} altındaki mandallarda {{ui:lid.latchStyle.draw}} en sıkı çeker ({{ui:lid.gasket}} ile en iyisidir), {{ui:lid.latchStyle.snap}} ayrı parça olmadan doğrudan kapakta basılır ve klips mandallar da {{ui:lid.latchInPlace}} ile yerinde basılabilir. PLA ile basıyor ve kutuyu sık açıyorsanız plastiği esnetmeyen {{ui:lid.latchStyle.turn}}, {{ui:lid.latchStyle.bolt}}, {{ui:lid.latchStyle.slider}} veya {{ui:lid.latchStyle.hook}} seçin.
+{{ui:lid.hingeStyle}} altındaki menteşelerde {{ui:lid.hingeStyle.outside}} en geniş açılır ve pimsiz {{ui:lid.hingeSnap}} klipsleri ile bölünmüş kapakları destekler, {{ui:lid.hingeStyle.flush}} mafsalları duvara gömer (yaklaşık 140° açılır) ve {{ui:lid.hingeStyle.pivot}} gömme kapağı yan pimler üzerinde döndürür (yaklaşık 95°). Küçük bir kutuda {{ui:lid.hingeDots}}, kırılabilecek bir pim gerektirmez: iki çıkıntı kapağa tık diye oturur. {{ui:lid.latchStyle}} altındaki mandallarda {{ui:lid.latchStyle.draw}} en sıkı çeker ({{ui:lid.gasket}} ile en iyisidir), {{ui:lid.latchStyle.snap}} ayrı parça olmadan doğrudan kapakta basılır ve klips mandallar da {{ui:lid.latchInPlace}} ile yerinde basılabilir. PLA ile basıyor ve kutuyu sık açıyorsanız plastiği esnetmeyen {{ui:lid.latchStyle.turn}}, {{ui:lid.latchStyle.bolt}}, {{ui:lid.latchStyle.slider}} veya {{ui:lid.latchStyle.hook}} seçin.
 
 Ayrıntılar: [Açık bir gövde için kapak](chapter:edges-and-hollowing#ac-k-bir-goevde-icin-kapak)
 

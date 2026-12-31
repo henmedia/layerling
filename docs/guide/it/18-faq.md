@@ -96,7 +96,7 @@ Per saperne di più: [Installare come app](chapter:offline-and-install#installar
 
 ### layerling funziona senza internet?
 
-Sì, dopo la prima visita si avvia senza rete, meglio se installato come app: una volta salvata in background la copia offline, anche il kernel CAD resta sul tuo computer. Solo i set di caratteri giapponesi e cinesi e le immagini della guida vengono scaricati su richiesta.
+Sì, dopo la prima visita si avvia senza rete, meglio se installato come app: una volta salvata in background la copia offline, anche il kernel CAD resta sul tuo computer. Solo i set di caratteri giapponesi e cinesi e le immagini della guida vengono scaricati su richiesta. Tra le lingue dell'interfaccia, la copia offline contiene l'inglese e quelle che usi qui; scegline un'altra una volta mentre sei connesso e funzionerà anche offline.
 
 Per saperne di più: [Installare come app](chapter:offline-and-install#installare-come-app)
 
@@ -390,11 +390,23 @@ Un gruppo che viene ridimensionato allunga tutto quello che contiene, come se fo
 
 Per saperne di più: [Ridimensionare un gruppo: mantenere fori e parti piccole](chapter:solids-and-holes#ridimensionare-un-gruppo-mantenere-fori-e-parti-piccole)
 
+### Perché la mia coda di rondine diventa più grande quando la trasformo in foro?
+
+Perché l'altra metà possa scorrervi dentro: come foro, una {{ui:shape.dovetail}} cresce su ogni lato del valore {{ui:prop.dovetailClearance}}, 0,2 mm all'inizio. La larghezza e la lunghezza mostrate restano quelle del solido. Lo stesso vale per la forma {{ui:shape.profileBar}}. Se ti serve solo un trapezio, imposta {{ui:prop.dovetailClearance}} su 0: il foro sarà grande esattamente come il solido. Se la parte è in un gruppo, aprilo con {{ui:group.edit}} e selezionala per modificarla.
+
+Per saperne di più: [Coda di rondine](chapter:threads-and-mechanics#coda-di-rondine)
+
 ### Perché la mia filettatura resta della stessa misura quando ingrandisco un gruppo?
 
 Una filettatura in una piastra o senza una parete tonda attorno mantiene la sua misura così la vite entra ancora. Una filettatura sulla parete di un corpo tondo, come un barattolo o un coperchio, cresce di diametro insieme al corpo quando ingrandisci il gruppo allo stesso modo in entrambe le direzioni trasversali all'asse. Il passo resta uguale. Ridimensiona entrambe le metà (barattolo e coperchio) allo stesso modo perché continuino a combaciare. Se vuoi impostare il diametro da solo, apri il gruppo o separalo, seleziona la filettatura e digita il diametro.
 
 Per saperne di più: [Ridimensionare un gruppo: mantenere fori e parti piccole](chapter:solids-and-holes#ridimensionare-un-gruppo-mantenere-fori-e-parti-piccole)
+
+### Perché il mio foro filettato misura meno di quanto ho digitato?
+
+La larghezza mostrata nella vista su un foro filettato comprende lo smusso dell'imbocco, che è più largo della filettatura stessa. Se lì digiti 97,5 mm, una filettatura con passo di 2 mm risulta di circa 95,3 mm, e anche il passo cambia un po'. Digita invece la misura in {{ui:prop.diameter}} nel pannello delle proprietà, per il foro e per la vite corrispondente, e dai a entrambi lo stesso valore in {{ui:prop.pitch}}. Il valore di {{ui:prop.clearance}} si aggiunge allora al foro e lo rende più largo, mai più stretto. Misurato tra le punte della filettatura, ogni foro filettato è più stretto del suo diametro.
+
+Per saperne di più: [Filettature per la stampa 3D](chapter:threads-and-mechanics#filettature-per-la-stampa-3d)
 
 ### Perché il mio cilindro resta rotondo quando tiro un lato?
 
@@ -651,7 +663,7 @@ Per saperne di più: [Un coperchio per un corpo aperto](chapter:edges-and-hollow
 
 ### Cerniere e chiusure per coperchi: quale scegliere?
 
-Tra le cerniere in {{ui:lid.hingeStyle}}, {{ui:lid.hingeStyle.outside}} apre di più e supporta clip senza perno {{ui:lid.hingeSnap}} e coperchi divisi, {{ui:lid.hingeStyle.flush}} nasconde le nocche nella parete (apertura circa 140°) e {{ui:lid.hingeStyle.pivot}} fa ruotare un coperchio incassato su perni laterali (circa 95°). Tra le chiusure in {{ui:lid.latchStyle}}, {{ui:lid.latchStyle.draw}} serra con più forza (ideale con {{ui:lid.gasket}}), {{ui:lid.latchStyle.snap}} si stampa sul coperchio senza parti sciolte e le clip si stampano anche in posizione con {{ui:lid.latchInPlace}}. Se stampi in PLA e apri spesso la scatola, scegli {{ui:lid.latchStyle.turn}}, {{ui:lid.latchStyle.bolt}}, {{ui:lid.latchStyle.slider}} o {{ui:lid.latchStyle.hook}}, che chiudono senza flettere la plastica.
+Tra le cerniere in {{ui:lid.hingeStyle}}, {{ui:lid.hingeStyle.outside}} apre di più e supporta clip senza perno {{ui:lid.hingeSnap}} e coperchi divisi, {{ui:lid.hingeStyle.flush}} nasconde le nocche nella parete (apertura circa 140°) e {{ui:lid.hingeStyle.pivot}} fa ruotare un coperchio incassato su perni laterali (circa 95°). Su una scatola piccola {{ui:lid.hingeDots}} fa a meno di un perno che potrebbe rompersi: due bottoncini scattano nel coperchio. Tra le chiusure in {{ui:lid.latchStyle}}, {{ui:lid.latchStyle.draw}} serra con più forza (ideale con {{ui:lid.gasket}}), {{ui:lid.latchStyle.snap}} si stampa sul coperchio senza parti sciolte e le clip si stampano anche in posizione con {{ui:lid.latchInPlace}}. Se stampi in PLA e apri spesso la scatola, scegli {{ui:lid.latchStyle.turn}}, {{ui:lid.latchStyle.bolt}}, {{ui:lid.latchStyle.slider}} o {{ui:lid.latchStyle.hook}}, che chiudono senza flettere la plastica.
 
 Per saperne di più: [Un coperchio per un corpo aperto](chapter:edges-and-hollowing#un-coperchio-per-un-corpo-aperto)
 

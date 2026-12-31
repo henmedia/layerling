@@ -96,7 +96,7 @@ layerling 从浏览器中安装：安装后它有自己的图标和窗口，没�
 
 ### layerling 没有网络能用吗？
 
-能。首次访问之后，没有网络也能启动，最好安装为应用——离线副本在后台保存完毕后，CAD 内核也会保留在你的电脑上。只有日文和中文字符集以及指南中的图片会按需获取。
+能。首次访问之后，没有网络也能启动，最好安装为应用——离线副本在后台保存完毕后，CAD 内核也会保留在你的电脑上。只有日文和中文字符集以及指南中的图片会按需获取。界面语言中，离线副本包含英语和你在这里使用的语言；其他语言只要在联网时选择一次，之后离线也能使用。
 
 更多：[安装为应用](chapter:offline-and-install#installing-as-an-app)
 
@@ -390,11 +390,23 @@ STL、OBJ 和 3MF 只带来三角形，而边缘工具只能处理最多 4,000 �
 
 更多：[调整分组大小：保持孔和小零件](chapter:solids-and-holes#resizing-a-group-keeping-holes-and-small-parts)
 
+### 为什么把燕尾改为孔后会变大？
+
+这样另一半才能滑进去：{{ui:shape.dovetail}}作为孔时，每边会按{{ui:prop.dovetailClearance}}增大，初始为 0.2 mm。显示的宽度和长度仍是实体的尺寸。{{ui:shape.profileBar}}也是如此。如果只需要一个梯形，请把{{ui:prop.dovetailClearance}}设为 0，孔就与实体完全一样大。如果零件在分组中，请用{{ui:group.edit}}打开分组，再选中该零件进行修改。
+
+更多：[燕尾](chapter:threads-and-mechanics#dovetail)
+
 ### 为什么把群组调大时，我的螺纹尺寸保持不变？
 
 位于平板中或周围没有圆壁的螺纹会保持原尺寸，让螺丝依然合适。贴在圆形物体（例如罐子或盖子）壁面上的螺纹，当你把群组在垂直于轴线的两个方向等比例调大时，直径会随它一起变大。螺距保持不变。把两半（罐子和盖子）按同样方式调整大小，它们就能继续旋合。如果想自己设定直径，请打开群组或取消编组，选中螺纹后输入直径。
 
 更多：[调整分组大小：保持孔和小零件](chapter:solids-and-holes#resizing-a-group-keeping-holes-and-small-parts)
+
+### 为什么我的螺纹孔量出来比输入的尺寸小？
+
+视图中螺纹孔上显示的宽度包含孔口的倒角，而倒角比螺纹本身更宽。如果在那里输入 97.5 mm，螺距为 2 mm 的螺纹实际约为 95.3 mm，螺距也会略有变化。请改为在属性面板的{{ui:prop.diameter}}中输入尺寸，孔和与之配合的螺栓都要输入，并让两者的{{ui:prop.pitch}}相同。这样{{ui:prop.clearance}}会加到孔上，使孔变宽，绝不会变窄。如果在螺纹牙尖之间测量，任何螺纹孔都比它的直径窄。
+
+更多：[3D 打印用的螺纹](chapter:threads-and-mechanics#threads-for-3d-printing)
 
 ### 为什么拉一侧时圆柱仍然是圆的？
 
@@ -651,7 +663,7 @@ layerling 不模拟运动、关节或流动，但您可以逐个位置检查零�
 
 ### 盖子的铰链和卡扣应该选哪一种？
 
-{{ui:lid.hingeStyle}} 下的铰链中，{{ui:lid.hingeStyle.outside}} 开启角度最大并支持免销钉 {{ui:lid.hingeSnap}} 卡扣和分体盖，{{ui:lid.hingeStyle.flush}} 将铰链隐藏在壁内（开启约 140°），{{ui:lid.hingeStyle.pivot}} 让内嵌盖绕两侧销轴翻转（约 95°）。{{ui:lid.latchStyle}} 下的锁扣中，{{ui:lid.latchStyle.draw}} 拉紧力最强（最适合配合 {{ui:lid.gasket}}），{{ui:lid.latchStyle.snap}} 直接印在盖子上无散件，卡扣也可用 {{ui:lid.latchInPlace}} 原位一体打印。若用 PLA 打印且频繁开合，请选择不弯折塑料的 {{ui:lid.latchStyle.turn}}、{{ui:lid.latchStyle.bolt}}、{{ui:lid.latchStyle.slider}} 或 {{ui:lid.latchStyle.hook}}。
+{{ui:lid.hingeStyle}} 下的铰链中，{{ui:lid.hingeStyle.outside}} 开启角度最大并支持免销钉 {{ui:lid.hingeSnap}} 卡扣和分体盖，{{ui:lid.hingeStyle.flush}} 将铰链隐藏在壁内（开启约 140°），{{ui:lid.hingeStyle.pivot}} 让内嵌盖绕两侧销轴翻转（约 95°）。小盒子可以用{{ui:lid.hingeDots}}，不需要会断的销钉：两个凸点咔嗒卡进盖子。{{ui:lid.latchStyle}} 下的锁扣中，{{ui:lid.latchStyle.draw}} 拉紧力最强（最适合配合 {{ui:lid.gasket}}），{{ui:lid.latchStyle.snap}} 直接印在盖子上无散件，卡扣也可用 {{ui:lid.latchInPlace}} 原位一体打印。若用 PLA 打印且频繁开合，请选择不弯折塑料的 {{ui:lid.latchStyle.turn}}、{{ui:lid.latchStyle.bolt}}、{{ui:lid.latchStyle.slider}} 或 {{ui:lid.latchStyle.hook}}。
 
 更多：[为开口的物体做盖子](chapter:edges-and-hollowing#a-lid-for-an-open-body)
 

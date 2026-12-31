@@ -96,7 +96,7 @@ Více: [Instalace jako aplikace](chapter:offline-and-install#instalace-jako-apli
 
 ### Funguje layerling bez internetu?
 
-Ano, po první návštěvě se spustí i bez sítě, nejlépe nainstalovaný jako aplikace – jakmile se na pozadí uloží offline kopie, zůstane v počítači i jádro CAD. Až při potřebě se stahují jen japonské a čínské znaky a obrázky příručky.
+Ano, po první návštěvě se spustí i bez sítě, nejlépe nainstalovaný jako aplikace – jakmile se na pozadí uloží offline kopie, zůstane v počítači i jádro CAD. Až při potřebě se stahují jen japonské a čínské znaky a obrázky příručky. Z jazyků rozhraní obsahuje offline kopie angličtinu a ty, které zde používáte; jiný jazyk vyberte jednou, dokud jste připojeni, a bude fungovat i offline.
 
 Více: [Instalace jako aplikace](chapter:offline-and-install#instalace-jako-aplikace)
 
@@ -390,11 +390,23 @@ Sloučení, jehož velikost měníte, natáhne všechno uvnitř, jako by bylo na
 
 Více: [Změna velikosti sloučení: výřezy a malé díly zůstanou](chapter:solids-and-holes#zmena-velikosti-slouceni-vyrezy-a-male-dily-zustanou)
 
+### Proč se rybinový spoj zvětší, když z něj udělám výřez?
+
+Aby do něj zapadla druhá polovina: jako výřez je {{ui:shape.dovetail}} na každé straně větší o hodnotu {{ui:prop.dovetailClearance}}, zpočátku 0,2 mm. Zobrazená šířka a délka zůstávají stejné jako u tělesa. Stejně se chová {{ui:shape.profileBar}}. Pokud potřebujete jen lichoběžník, nastavte {{ui:prop.dovetailClearance}} na 0 a výřez bude přesně stejně velký jako těleso. Je-li díl ve sloučení, otevřete ho pomocí {{ui:group.edit}} a díl vyberte.
+
+Více: [Rybinový spoj](chapter:threads-and-mechanics#rybinovy-spoj)
+
 ### Proč můj závit zůstává stejně velký, když zvětším skupinu?
 
 Závit v desce nebo bez kulaté stěny kolem sebe si zachová velikost, aby šroub dál seděl. Závit na stěně kulatého tělesa, například dózy nebo víčka, roste v průměru spolu s ním, když skupinu zvětšíte stejně v obou směrech napříč osou. Jeho stoupání zůstává stejné. Změňte velikost obou polovin (dózy i víčka) stejně, aby k sobě dál pasovaly. Chcete-li průměr nastavit ručně, otevřete skupinu nebo ji zrušte, vyberte závit a zadejte průměr.
 
 Více: [Změna velikosti sloučení: výřezy a malé díly zůstanou](chapter:solids-and-holes#zmena-velikosti-slouceni-vyrezy-a-male-dily-zustanou)
+
+### Proč má můj závitový otvor menší rozměr, než jaký jsem zadal?
+
+Šířka zobrazená u závitového otvoru v pohledu zahrnuje zkosení u ústí, které je širší než samotný závit. Když tam zadáte 97,5 mm, vyjde závit se stoupáním 2 mm asi na 95,3 mm a trochu se změní i stoupání. Zadejte rozměr raději do pole {{ui:prop.diameter}} v panelu vlastností, u otvoru i u příslušného šroubu, a v poli {{ui:prop.pitch}} nastavte u obou stejnou hodnotu. Hodnota {{ui:prop.clearance}} se pak k otvoru přičte a rozšíří ho, nikdy ho nezmenší. Při měření přes hroty závitu je každý závitový otvor užší než jeho průměr.
+
+Více: [Závity pro 3D tisk](chapter:threads-and-mechanics#zavity-pro-3d-tisk)
 
 ### Proč zůstává můj válec kulatý, když táhnu za jednu stranu?
 
@@ -651,7 +663,7 @@ Více: [Víko pro otevřené těleso](chapter:edges-and-hollowing#viko-pro-otevr
 
 ### Panty a západky víka: které vybrat?
 
-U pantů pod {{ui:lid.hingeStyle}} se {{ui:lid.hingeStyle.outside}} otevírá nejvíce a podporuje zaklapávací {{ui:lid.hingeSnap}} bez čepu i dělená víka, {{ui:lid.hingeStyle.flush}} schová pant do stěny (otevření asi 140°) a {{ui:lid.hingeStyle.pivot}} otáčí zapuštěné víko na bočních čepech (asi 95°). U západek pod {{ui:lid.latchStyle}} přitahuje nejsilněji {{ui:lid.latchStyle.draw}} (ideální k {{ui:lid.gasket}}), {{ui:lid.latchStyle.snap}} se tiskne přímo na víku bez volných dílů a klipové západky lze tisknout vcelku s {{ui:lid.latchInPlace}}. Pokud tisknete z PLA a krabičku často otevíráte, zvolte {{ui:lid.latchStyle.turn}}, {{ui:lid.latchStyle.bolt}}, {{ui:lid.latchStyle.slider}} nebo {{ui:lid.latchStyle.hook}}, kde se plast neohýbá.
+U pantů pod {{ui:lid.hingeStyle}} se {{ui:lid.hingeStyle.outside}} otevírá nejvíce a podporuje zaklapávací {{ui:lid.hingeSnap}} bez čepu i dělená víka, {{ui:lid.hingeStyle.flush}} schová pant do stěny (otevření asi 140°) a {{ui:lid.hingeStyle.pivot}} otáčí zapuštěné víko na bočních čepech (asi 95°). U malé krabičky se {{ui:lid.hingeDots}} obejde bez čepu, který by se mohl zlomit: dva výstupky zacvaknou do víka. U západek pod {{ui:lid.latchStyle}} přitahuje nejsilněji {{ui:lid.latchStyle.draw}} (ideální k {{ui:lid.gasket}}), {{ui:lid.latchStyle.snap}} se tiskne přímo na víku bez volných dílů a klipové západky lze tisknout vcelku s {{ui:lid.latchInPlace}}. Pokud tisknete z PLA a krabičku často otevíráte, zvolte {{ui:lid.latchStyle.turn}}, {{ui:lid.latchStyle.bolt}}, {{ui:lid.latchStyle.slider}} nebo {{ui:lid.latchStyle.hook}}, kde se plast neohýbá.
 
 Více: [Víko pro otevřené těleso](chapter:edges-and-hollowing#viko-pro-otevrene-teleso)
 

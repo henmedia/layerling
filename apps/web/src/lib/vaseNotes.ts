@@ -1,5 +1,5 @@
-import { t, type MessageKey } from "@/lib/i18n";
-import { formatLengthWithUnit, lengthDisplayUnit } from "@/lib/measurementUnits";
+import { numberLocale, t, translate, type Language, type MessageKey } from "@/lib/i18n";
+import { formatFractionalInches, formatLengthWithUnit, lengthDisplayUnit, showsInchFractions } from "@/lib/measurementUnits";
 import { DEFAULT_WORKPLANE_WORKSPACE } from "@/lib/workplaneSettings";
 import type { MeasurementAccuracy, WorkplaneWorkspaceSettings } from "@/types/layerling";
 
@@ -14,13 +14,26 @@ type LengthFmt = {
   lenNum: (text: string) => string;
 };
 
-function makeLengthFmt(workspace: WorkplaneWorkspaceSettings): LengthFmt {
+function makeLengthFmt(workspace: WorkplaneWorkspaceSettings, language?: Language): LengthFmt {
   const ws = { ...workspace, accuracy: Math.max(workspace.accuracy, 2) as MeasurementAccuracy };
-  const suffix = ` ${lengthDisplayUnit(workspace).label}`;
+  const unit = lengthDisplayUnit(workspace);
+  const suffix = ` ${unit.label}`;
   const parse = (text: string) => Number(text.replace(/\./g, "").replace(",", "."));
   const len = (text: string) => {
     const value = parse(text);
-    return Number.isFinite(value) ? formatLengthWithUnit(value, ws) : text;
+    if (!Number.isFinite(value)) return text;
+    if (!language) return formatLengthWithUnit(value, ws);
+    const shown = value / unit.millimetersPerUnit;
+    if (unit.label === "in" && showsInchFractions(ws)) {
+      const fraction = formatFractionalInches(shown);
+      if (fraction !== "0" || Math.abs(shown) < 0.5e-6) return `${fraction} ${unit.label}`;
+    }
+    let decimals = Math.max(unit.label === "mm" ? 1 : 2, ws.accuracy);
+    if (Math.abs(shown) >= 0.5e-6) {
+      while (decimals < 6 && Math.abs(shown) < 0.5 * 10 ** -decimals) decimals += 1;
+    }
+    const rounded = Number(shown.toFixed(decimals));
+    return `${(Object.is(rounded, -0) ? 0 : rounded).toLocaleString(numberLocale(language), { maximumFractionDigits: 6 })} ${unit.label}`;
   };
   const lenNum = (text: string) => {
     const formatted = len(text);
@@ -203,12 +216,14 @@ const CHECKS: Note[] = [
 ];
 
 /** A note of the vase tool's import modules in the current language. */
-export function vaseNote(text: string, workspace: WorkplaneWorkspaceSettings = DEFAULT_WORKPLANE_WORKSPACE): string {
+export function vaseNote(text: string, workspace: WorkplaneWorkspaceSettings = DEFAULT_WORKPLANE_WORKSPACE, language?: Language): string {
   const resolvedWorkspace = workspace && typeof workspace === "object" ? workspace : DEFAULT_WORKPLANE_WORKSPACE;
-  const fmt = makeLengthFmt(resolvedWorkspace);
+  // Handed to map() as it is, the function gets the index and the list as its further arguments.
+  const wanted = typeof language === "string" ? language : undefined;
+  const fmt = makeLengthFmt(resolvedWorkspace, wanted);
   for (const { pattern, key, params } of [...NOTES, ...CHECKS]) {
     const match = text.match(pattern);
-    if (match) return t(key, params?.(match, fmt));
+    if (match) return wanted ? translate(wanted, key, params?.(match, fmt)) : t(key, params?.(match, fmt));
   }
   return text;
 }

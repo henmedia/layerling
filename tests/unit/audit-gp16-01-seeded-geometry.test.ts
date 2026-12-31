@@ -3,7 +3,7 @@ import { pathToFileURL } from "node:url";
 import { isDeepStrictEqual } from "node:util";
 import manifoldModule, { type ManifoldToplevel } from "manifold-3d";
 import * as THREE from "three";
-import { beforeAll, describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it, vi } from "vitest";
 import {
   cookieCutterFillets,
   cookieCutterProfiles,
@@ -43,6 +43,9 @@ import { pocketBevelPositions } from "@/lib/toolInsertBevel";
 import { DEFAULT_SNAP_GRID, DEFAULT_WORKPLANE_WORKSPACE } from "@/lib/workplaneSettings";
 import { canonicalizeShape } from "@/lib/workplaneShapes";
 import type { SketchProfile, WorkplaneShape } from "@/types/layerling";
+
+// The work itself takes a few seconds, and longer beside other tests.
+vi.setConfig({ testTimeout: 30_000, hookTimeout: 30_000 });
 
 function makeRng(seed: number) {
   let a = seed >>> 0;

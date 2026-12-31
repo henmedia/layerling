@@ -864,3 +864,12 @@ html[data-theme="dark"] .backup-status-popover > strong {
     min-height: 0;
   }
 }
+
+@media (pointer: coarse) {
+  .dashboard-topbar .backup-status-button {
+    min-width: 40px;
+    min-height: 40px;
+    height: 40px;
+    justify-content: center;
+  }
+}

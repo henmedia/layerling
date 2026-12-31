@@ -7,7 +7,7 @@ summary: Pornește layerling ca un program obișnuit, chiar și fără rețea, �
 
 layerling poate fi instalat ca un program obișnuit. Primește atunci o pictogramă și o fereastră proprie, fără bară de adrese. După prima vizită pornește chiar și **fără internet**. Proiectele tale rămân pe calculatorul tău. Merită să-l instalezi: aplicația pornește mai repede, pentru că nu trebuie încărcată din nou de fiecare dată, funcționează fără internet și ușurează sarcina serverului. Nu pierzi nimic, pentru că layerling îți spune în continuare când apare o versiune nouă. Asta îți protejează și proiectele: Safari pe Mac, iPhone și iPad șterge datele stocate ale unui site web care nu a fost vizitat de șapte zile, dar nu și pe cele ale unei aplicații instalate.
 
-Prima dată, layerling stochează în fundal copia sa offline (aproximativ 100 MB). De îndată ce este completă, un card din dreapta jos spune {{ui:offlineReady.title}}. Așteaptă-l înainte să te deconectezi pentru prima oară.
+Prima dată, layerling stochează în fundal copia sa offline (aproximativ 100 MB). De îndată ce este completă, un card din dreapta jos spune {{ui:offlineReady.title}}. Așteaptă-l înainte să te deconectezi pentru prima oară. Dintre limbile interfeței, copia offline conține engleza și pe cele pe care le folosești aici; alege alta o dată cât timp ești conectat și funcționează și ea offline.
 
 Pe pagina de start apare un indiciu cu {{ui:installHint.install}} dacă browserul tău poate face acest lucru. Altfel:
 
