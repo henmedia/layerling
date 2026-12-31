@@ -90,6 +90,7 @@ export function latticeTowerRibSide(rib: LatticeTowerLayout["ribs"][number]) {
 function towerPieces(layout: LatticeTowerLayout) {
   const solid: Piece[] = layout.rods.map(rodPiece);
   if (layout.plate) solid.push(platePiece(layout.plate));
+  for (const corners of layout.strips) solid.push(platePiece({ corners, radius: 0, height: layout.height }));
   for (const rib of layout.ribs) {
     const side = latticeTowerRibSide(rib);
     const outline = latticeTowerRibOutline(rib, layout.plate!.height);

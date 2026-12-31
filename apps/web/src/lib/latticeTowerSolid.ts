@@ -62,6 +62,7 @@ function plateSolid(cad: OcctKernel, own: OwnShape, { corners, radius, height }:
 function buildLatticeTowerSolid(cad: OcctKernel, own: OwnShape, layout: LatticeTowerLayout): ShapeHandle {
   const pieces = layout.rods.map((rod) => rodSolid(cad, own, rod));
   if (layout.plate) pieces.push(plateSolid(cad, own, layout.plate));
+  for (const corners of layout.strips) pieces.push(plateSolid(cad, own, { corners, radius: 0, height: layout.height }));
   for (const rib of layout.ribs) {
     const side = latticeTowerRibSide(rib);
     const outline = latticeTowerRibOutline(rib, layout.plate!.height).map(({ x, y, z }) => ({ x: x - side.x, y, z: z - side.z }));

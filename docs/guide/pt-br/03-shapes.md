@@ -750,6 +750,8 @@ Peças com os mesmos valores de {{ui:latticeTower.plan}}, {{ui:latticeTower.face
 
 Para montar as peças no projeto, alinhe-as pelo centro e levante cada uma até que sua base fique sobre o topo das pernas de baixo. Os pinos ficam então nos furos.
 
+{{ui:latticeTower.wallBracket}} em {{ui:latticeTower.part}} prende a torre a uma parede. Os dois anéis ficam em volta de duas pernas, e dois parafusos prendem a barra à parede. {{ui:latticeTower.reach}} é medida até o centro das pernas. Ele é impresso deitado. O lugar dele é onde dois módulos se encontram: encaixe os anéis nas pernas por cima e depois coloque o módulo seguinte. {{ui:latticeTower.end}} dos dois módulos juntos precisa ser maior que {{ui:latticeTower.bracketHeight}}.
+
 ## Abraçadeira de tubo
 
 {{ui:shape.pipeClamp}} envolve um tubo ou barra e aperta com parafuso e porca. Fica em {{ui:library.section.connections}}. Ela fica deitada como será impressa, com o eixo do tubo vertical e o parafuso horizontal.

@@ -23,4 +23,9 @@ export const LATTICE_TOWER_CASES: [string, LatticeTowerFields][] = [
   ["the top plate", { towerPart: "topPlate" }],
   ["a thick square top plate", { towerPart: "topPlate", towerPlan: "square", towerPlate: 10, towerPipe: 12 }],
   ["a top plate with no edge beyond its legs", { towerPart: "topPlate", towerMargin: 0 }],
+  ["the wall bracket", { towerPart: "wallBracket" }],
+  ["a wall bracket close to the wall, without bolts", { towerPart: "wallBracket", towerReach: 1, towerBolt: 0 }],
+  ["a wall bracket whose bar almost meets the wall's strip", { towerPart: "wallBracket", towerReach: 8.3 }],
+  ["a wall bracket whose rings would only touch", { towerPart: "wallBracket", towerFace: 14.3, towerPlate: 5 }],
+  ["a small model's wall bracket", { towerPart: "wallBracket", towerFace: 5, towerLeg: 0.8, towerPlate: 0.8, towerReach: 8, towerMargin: 3, towerBolt: 0.6, towerBracketHeight: 2, towerPlay: 0.2 }],
 ];

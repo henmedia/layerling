@@ -729,7 +729,7 @@ export type ShapeCustomization = {
   marbleTrackSolid?: boolean;
   marbleTrackPinHole?: number;
   /** Lattice tower (lib/latticeTower.ts, Discussion #3211): which part of the mast it is, three legs or four, the bracing, the distance between the legs' middles, the legs, braces, height, bays and bare ends in mm, the top section's lean, the plates with their margin and bolt holes (0: none), the pipe's sleeve, and the pins that join the parts (0: none). */
-  towerPart?: "section" | "top" | "basePlate" | "topPlate";
+  towerPart?: "section" | "top" | "basePlate" | "topPlate" | "wallBracket";
   towerPlan?: "triangle" | "square";
   towerBracing?: "rungs" | "cross" | "zigzag";
   towerFace?: number;
@@ -748,6 +748,8 @@ export type ShapeCustomization = {
   towerPin?: number;
   towerPinLength?: number;
   towerPlay?: number;
+  towerReach?: number;
+  towerBracketHeight?: number;
   /** Panel scale (lib/panelScale.ts, Discussion #2731): dial or linear front-panel scale, inner diameter or length, angle, start/end values, major steps, minor ticks, tick length/width, number height, number side/visibility, and optional connecting arc. */
   panelScaleType?: "dial" | "linear";
   panelScaleDiameter?: number;
@@ -2677,7 +2679,7 @@ export type WorkplaneShape = {
   marbleTrackSolid?: boolean;
   marbleTrackPinHole?: number;
   /** Lattice tower (lib/latticeTower.ts, Discussion #3211): which part of the mast it is, three legs or four, the bracing, the distance between the legs' middles, the legs, braces, height, bays and bare ends in mm, the top section's lean, the plates with their margin and bolt holes (0: none), the pipe's sleeve, and the pins that join the parts (0: none). */
-  towerPart?: "section" | "top" | "basePlate" | "topPlate";
+  towerPart?: "section" | "top" | "basePlate" | "topPlate" | "wallBracket";
   towerPlan?: "triangle" | "square";
   towerBracing?: "rungs" | "cross" | "zigzag";
   towerFace?: number;
@@ -2696,6 +2698,8 @@ export type WorkplaneShape = {
   towerPin?: number;
   towerPinLength?: number;
   towerPlay?: number;
+  towerReach?: number;
+  towerBracketHeight?: number;
   /** Panel scale (lib/panelScale.ts, Discussion #2731): dial or linear front-panel scale, inner diameter or length, angle, start/end values, major steps, minor ticks, tick length/width, number height, number side/visibility, and optional connecting arc. */
   panelScaleType?: "dial" | "linear";
   panelScaleDiameter?: number;

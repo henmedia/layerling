@@ -3,13 +3,15 @@ export { LATTICE_TOWER_PARTS, LATTICE_TOWER_PLANS, LATTICE_TOWER_BRACINGS, LATTI
 
 /**
  * The lattice tower (Discussion #3211): the parts of an antenna mast built from sections - a straight lattice section,
- * a top section whose legs lean in to a sleeve for the antenna's pipe, a base plate and a top plate with a collar - from
- * their measures in millimetres. It goes with the caged ladder (#2571) and the grating platform (#2637).
+ * a top section whose legs lean in to a sleeve for the antenna's pipe, a base plate, a top plate with a collar and a
+ * bracket that holds the mast to a wall - from their measures in millimetres. It goes with the caged ladder (#2571) and the grating platform (#2637).
  *
  * A part stands as it is used, its height up (y). The tower has three legs on a triangle or four on a square, one face
  * of it to the front (+z). Parts with the same face width, legs and pins fit on each other: a section has pins on its
  * legs and holes under them, the base plate has the pins, the top section and the top plate have the holes. The box of
  * every part has the same middle over its legs, so parts aligned by their middles stand exactly on each other.
+ * Only the wall bracket stands beside the tower: its rings go round the two front legs (their middles are its `legs`),
+ * where the bare ends of two sections meet, and its strip lies at the front, against the wall.
  *
  * The box follows the settings (latticeTowerNaturalSize); a box drawn larger only stretches the part.
  *
@@ -28,6 +30,8 @@ const BOLT_SKIN = 0.6;
 const PIN_ROOM = 0.5;
 /** The least floor left under a hole that does not go through the top plate. */
 const PLATE_FLOOR = 0.6;
+/** The narrowest gap left open between the wall bracket's strips and rings; a narrower one is filled. */
+const BRACKET_GAP = 0.4;
 /** How thick the leaning stretch of a top section's legs is, as a part of the legs' own thickness. */
 const LEANING = 0.9;
 /** The most a leaning leg's lower end reaches below the bend, as a multiple of its radius: tan(a / 2) * (1 + 2 * cos(a)) is 1.18 at the most. */
@@ -58,7 +62,7 @@ export function latticeTowerSettings(fields: LatticeTowerFields): LatticeTowerSe
 
 /**
  * What the panel warns about: rods too thin to print, legs, braces or a pipe made narrower to fit between the legs, pins
- * left out because the legs have no room for them, and bolt holes left out because the plate's edge has none.
+ * left out because the legs have no room for them, and bolt holes left out because the plate's edge or the bracket has none.
  */
 export type LatticeTowerWarning = "thin" | "narrowed" | "noPins" | "noBolts";
 
@@ -87,6 +91,8 @@ export type LatticeTowerLayout = {
   holes: LatticeTowerRod[];
   /** The plate: its corners' middles and the radius round them (0: a sharp corner), from y = 0 up. */
   plate: { corners: Plan[]; radius: number; height: number } | null;
+  /** The wall bracket's straight strips from above, each a convex outline running round like the plate's, as high as the part. */
+  strips: Plan[][];
   /** The top plate's ribs, each a triangle standing on the plate from the collar towards a leg. */
   ribs: { from: Plan; to: Plan; thickness: number; bottom: number; top: number }[];
   width: number;
@@ -95,12 +101,76 @@ export type LatticeTowerLayout = {
   warnings: LatticeTowerWarning[];
 };
 
+/**
+ * The bracket that holds the mast to a wall, lying as it prints: a ring round each of two legs, a bar from ring to ring,
+ * an arm from each ring to the strip on the wall, a strut from each arm to the strip, and a bolt hole beyond each arm.
+ */
+function wallBracketLayout(s: LatticeTowerSettings): LatticeTowerLayout {
+  const warnings: LatticeTowerWarning[] = [];
+  const half = s.towerFace / 2;
+  const legRadius = Math.min(s.towerLeg, half) / 2;
+  const height = s.towerBracketHeight;
+  // Strips no wider than half a face keep the two arms apart, and the rings' holes never run into each other.
+  const thick = Math.min(s.towerPlate, half);
+  const hole = Math.min(legRadius + s.towerPlay / 2, half - PIN_SKIN);
+  if (legRadius < s.towerLeg / 2 - EPS || thick < s.towerPlate - EPS || hole < legRadius + s.towerPlay / 2 - EPS) warnings.push("narrowed");
+  const ring = hole + thick;
+  // The wall is never nearer than the rings reach. All depths are counted from the legs' middles until the box is known.
+  const reach = Math.max(s.towerReach, ring);
+  const inside = reach - thick;
+  const middle = (reach - ring) / 2;
+  const at = (x: number, z: number): Plan => ({ x, z: z - middle });
+  const strip = (x0: number, x1: number, z0: number, z1: number) => [at(x0, z1), at(x1, z1), at(x1, z0), at(x0, z0)];
+  const end = half + Math.max(legRadius + s.towerMargin, ring);
+
+  const strips = [strip(-end, end, inside, reach)];
+  // Rings that meet or almost meet are filled up between the legs, so that they never only touch along a line; a bar that almost meets the wall's strip runs into it.
+  const near = 2 * ring > s.towerFace - BRACKET_GAP;
+  const close = inside - ring < BRACKET_GAP;
+  strips.push(strip(-half, half, near ? -hole / 2 : hole, close ? reach - thick / 2 : ring));
+  const free = inside - ring;
+  const strut = Math.min(0.6 * free, 0.7 * half);
+  for (const side of [-1, 1]) {
+    const x = side * half;
+    strips.push(strip(x - thick / 2, x + thick / 2, 0, reach - thick / 2));
+    // A strut shorter than this only fills the corner. Its square ends lie inside the arm and the strip.
+    if (strut < 2.5 * thick) continue;
+    const across = (thick / 2) * Math.SQRT1_2;
+    const wall = reach - thick / 2;
+    const outline = [at(x + side * across, wall - strut + across), at(x - side * across, wall - strut - across), at(x - side * (strut + across), wall - across), at(x - side * (strut - across), wall + across)];
+    strips.push(side > 0 ? outline : outline.reverse());
+  }
+
+  const bolts: LatticeTowerRod[] = [];
+  if (s.towerBolt > 0) {
+    const radius = s.towerBolt / 2;
+    const inner = half + thick / 2;
+    const need = radius + BOLT_SKIN;
+    if ((end - inner) / 2 < need - EPS || height / 2 < need - EPS) warnings.push("noBolts");
+    // As far out as the hole's own width allows, so that a screwdriver passes the rings.
+    else for (const side of [-1, 1]) {
+      const x = side * Math.max((inner + end) / 2, end - Math.max(s.towerBolt, need));
+      const [from, to] = [at(x, inside - 1), at(x, reach + 1)];
+      bolts.push({ from: { ...from, y: height / 2 }, to: { ...to, y: height / 2 }, radius });
+    }
+  }
+  const legs = [at(-half, 0), at(half, 0)];
+  const upright = (leg: Plan, y0: number, y1: number, radius: number): LatticeTowerRod => ({ from: { ...leg, y: y0 }, to: { ...leg, y: y1 }, radius });
+  return {
+    settings: s, legs, axis: { x: 0, z: 0 }, legRadius, braceRadius: 0, bays: 0, bayHeight: 0, pins: null, pipe: null,
+    rods: legs.map((leg) => upright(leg, 0, height, ring)),
+    holes: [...legs.map((leg) => upright(leg, -1, height + 1, hole)), ...bolts],
+    plate: null, strips, ribs: [], width: 2 * end, depth: reach + ring, height, warnings,
+  };
+}
+
 /** Everything the part is made of, standing on y = 0. */
 export function latticeTowerLayout(fields: LatticeTowerFields): LatticeTowerLayout {
   const s = latticeTowerSettings(fields);
   const warnings: LatticeTowerWarning[] = [];
   const part = s.towerPart;
   const lattice = part === "section" || part === "top";
+  if (part === "wallBracket") return wallBracketLayout(s);
   const face = s.towerFace;
   const triangle = s.towerPlan === "triangle";
   // Legs no thicker than half a face keep a gap between them. Braces a little thinner than the legs end inside them, and
@@ -256,7 +326,7 @@ export function latticeTowerLayout(fields: LatticeTowerFields): LatticeTowerLayo
   const thinnest = [s.towerLeg, ...(lattice ? [s.towerBrace] : []), ...(pins && part !== "top" && part !== "topPlate" ? [s.towerPin] : [])];
   if (narrowed) warnings.push("narrowed");
   if (thinnest.some((value) => value < LATTICE_TOWER_THIN - EPS)) warnings.push("thin");
-  return { settings: s, legs, axis, legRadius, braceRadius, bays, bayHeight, pins, pipe, rods, holes, plate, ribs, width: face + 2 * rim, depth: -2 * back + 2 * rim, height, warnings };
+  return { settings: s, legs, axis, legRadius, braceRadius, bays, bayHeight, pins, pipe, rods, holes, plate, strips: [], ribs, width: face + 2 * rim, depth: -2 * back + 2 * rim, height, warnings };
 }
 
 /** The box's width, depth and height for these settings. */

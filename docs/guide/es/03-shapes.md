@@ -750,6 +750,8 @@ Las piezas con los mismos valores de {{ui:latticeTower.plan}}, {{ui:latticeTower
 
 Para montar las piezas en el diseño, alinéalas por sus centros y sube cada una hasta que su base se apoye en la parte alta de las patas de abajo. Las espigas quedan entonces en los agujeros.
 
+{{ui:latticeTower.wallBracket}} en {{ui:latticeTower.part}} sujeta el mástil a una pared. Sus dos anillos rodean dos patas y dos tornillos fijan la pletina a la pared. {{ui:latticeTower.reach}} se mide hasta el centro de las patas. Se imprime tumbado. Va donde se unen dos tramos: mete los anillos por arriba en las patas y coloca después el tramo siguiente. {{ui:latticeTower.end}} de ambos tramos debe sumar más que {{ui:latticeTower.bracketHeight}}.
+
 ## Abrazadera de tubo
 
 {{ui:shape.pipeClamp}} rodea un tubo o barra y se aprieta con tornillo y tuerca. La encuentras en {{ui:library.section.connections}}. Reposa plana tal como se imprime, con el eje del tubo vertical y el tornillo horizontal.

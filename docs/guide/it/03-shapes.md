@@ -750,6 +750,8 @@ Le parti con gli stessi valori di {{ui:latticeTower.plan}}, {{ui:latticeTower.fa
 
 Per montare le parti nel progetto, allineale al centro e solleva ognuna finché il suo piede poggia sulla cima delle gambe sottostanti. I perni stanno allora nei fori.
 
+{{ui:latticeTower.wallBracket}} in {{ui:latticeTower.part}} fissa il traliccio a un muro. I suoi due anelli stanno attorno a due gambe e due viti tengono la barra al muro. {{ui:latticeTower.reach}} si misura fino al centro delle gambe. Si stampa sdraiata. Va dove si incontrano due moduli: infila gli anelli sulle gambe dall'alto, poi monta il modulo successivo. {{ui:latticeTower.end}} dei due moduli insieme deve superare {{ui:latticeTower.bracketHeight}}.
+
 ## Fascetta per tubo
 
 {{ui:shape.pipeClamp}} avvolge un tubo o una barra e si stringe con vite e dado. Si trova in {{ui:library.section.connections}}. Poggia in piano come si stampa, con l'asse del tubo verticale e la vite orizzontale.

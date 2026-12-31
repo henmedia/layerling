@@ -78,7 +78,7 @@ describe("the lattice tower's mesh", () => {
     expect(volume({ width: width * 2, depth, height: height * 1.5 }) / volume({})).toBeCloseTo(3, 3);
   });
 
-  const everyPart = (["section", "top", "basePlate", "topPlate"] as const).flatMap((towerPart) => (["triangle", "square"] as const).map((towerPlan) => ({ towerPart, towerPlan })));
+  const everyPart = (["section", "top", "basePlate", "topPlate", "wallBracket"] as const).flatMap((towerPart) => (["triangle", "square"] as const).map((towerPlan) => ({ towerPart, towerPlan })));
   it.each(everyPart)("stays one closed body with every number at either end of its limits: $towerPart, $towerPlan", (part) => {
     for (const key of Object.keys(LATTICE_TOWER_LIMITS) as LatticeTowerNumberKey[]) for (const end of ["min", "max"] as const) {
       const fields = { ...part, towerHeight: 60, [key]: LATTICE_TOWER_LIMITS[key][end] };
@@ -176,6 +176,46 @@ describe("parts that fit on each other", () => {
   });
 });
 
+describe("the wall bracket", () => {
+  /** Where the bracket stands at a tower whose middle is at x = z = 0, as the towerPart description of the MCP tool says it. */
+  const besideTower = (fields: LatticeTowerFields) => {
+    const { towerLeg, towerPlay, towerPlate } = latticeTowerSettings(fields);
+    return (latticeTowerNaturalSize({ ...fields, towerPart: "section" }).depth + latticeTowerNaturalSize({ ...fields, towerPart: "wallBracket" }).depth) / 2 - towerLeg - towerPlay / 2 - towerPlate;
+  };
+
+  it.each(["triangle", "square"] as const)("goes round the two front legs where two sections meet: %s", (towerPlan) => {
+    const section = solidOf(latticeTowerTriangles({ towerPlan }));
+    const mast = section.add(section.translate([0, 120, 0]));
+    const fields: LatticeTowerFields = { towerPlan, towerPart: "wallBracket" };
+    const at = (x: number, y: number, z: number) => solidOf(latticeTowerTriangles(fields)).translate([x, 120 - 3 + y, besideTower(fields) + z]);
+    expect(mast.intersect(at(0, 0, 0)).volume()).toBeLessThan(1e-3);
+    // The legs hold it on every side, and the rungs from above and below.
+    for (const [x, y, z] of [[0.4, 0, 0], [-0.4, 0, 0], [0, 0, 0.4], [0, 0, -0.4], [0, 4, 0], [0, -4, 0]]) expect(mast.intersect(at(x, y, z)).volume(), `${x} ${y} ${z}`).toBeGreaterThan(0.05);
+  });
+
+  it("has its rings where its legs are and the wall as far off as asked", () => {
+    const { legs, depth, width, strips, warnings } = latticeTowerLayout({ towerPart: "wallBracket" });
+    expect(legs[1].x - legs[0].x).toBeCloseTo(30);
+    expect(depth / 2 - legs[0].z).toBeCloseTo(40);
+    expect(width).toBeCloseTo(50);
+    // The wall's strip, the bar, two arms and two struts.
+    expect(strips).toHaveLength(6);
+    expect(warnings).toEqual([]);
+  });
+
+  it("warns about bolt holes without room and strips made narrower, exactly at the boundary", () => {
+    const warnings = (fields: LatticeTowerFields) => latticeTowerLayout({ towerPart: "wallBracket", ...fields }).warnings;
+    // A 3.2 mm hole keeps 0.6 mm all round: 4.4 mm of height.
+    expect(warnings({ towerBracketHeight: 4.4 })).toEqual([]);
+    expect(warnings({ towerBracketHeight: 4.3 })).toEqual(["noBolts"]);
+    expect(warnings({ towerMargin: 1 })).toEqual(["noBolts"]);
+    expect(warnings({ towerMargin: 1, towerBolt: 0 })).toEqual([]);
+    // Thick rings widen the strip, so the holes have their room there again.
+    expect(warnings({ towerPlate: 15 })).toEqual([]);
+    expect(warnings({ towerPlate: 15.1, towerBolt: 0 })).toEqual(["narrowed"]);
+  });
+});
+
 describe("the lattice tower's measures", () => {
   it("spread the bays evenly, none higher than asked, and never build too many", () => {
     expect(latticeTowerLayout({})).toMatchObject({ bays: 4, bayHeight: 27, height: 126, width: 34, warnings: [] });
@@ -228,7 +268,7 @@ describe("the lattice tower as a shape", () => {
     canonicalizeShape({ ...makeShapeFromAsset(asset, { x: 0, z: 0, elevation: 0 }, fields as never), id: "tower", ...place } as WorkplaneShape);
   const other: Required<LatticeTowerFields> = {
     towerPart: "topPlate", towerPlan: "square", towerBracing: "cross", towerFace: 40, towerLeg: 5, towerBrace: 2, towerHeight: 90, towerBay: 20, towerEnd: 9, towerTaper: 30,
-    towerPlate: 4, towerMargin: 9, towerBolt: 4, towerPipe: 8, towerPipeWall: 2, towerPipeLength: 20, towerPin: 2.5, towerPinLength: 7, towerPlay: 0.4,
+    towerPlate: 4, towerMargin: 9, towerBolt: 4, towerPipe: 8, towerPipeWall: 2, towerPipeLength: 20, towerPin: 2.5, towerPinLength: 7, towerPlay: 0.4, towerReach: 55, towerBracketHeight: 7,
   };
 
   it("lies among the building parts at the size its settings give and has its place in the guide", () => {

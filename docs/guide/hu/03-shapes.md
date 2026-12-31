@@ -750,6 +750,8 @@ A(z) {{ui:latticeTower.bracing}} adja meg, hogyan kapcsolódnak a lábak. A mez�
 
 Ha a tervben szeretnéd összerakni az elemeket, igazítsd őket a közepükhöz, és emeld meg mindegyiket, amíg az alja az alatta lévő lábak tetején áll. A csapok ekkor a lyukakban vannak.
 
+A(z) {{ui:latticeTower.wallBracket}} a(z) {{ui:latticeTower.part}} alatt a falhoz rögzíti a tornyot. Két gyűrűje két lábat fog körbe, a lécet két csavar tartja a falon. A(z) {{ui:latticeTower.reach}} a lábak közepéig értendő. Fektetve nyomtatható. Ott a helye, ahol két toronytag találkozik: húzd rá a gyűrűket felülről a lábakra, majd tedd fel a következő tagot. A két tag {{ui:latticeTower.end}} értékének együtt nagyobbnak kell lennie, mint a(z) {{ui:latticeTower.bracketHeight}}.
+
 ## Csőbilincs
 
 A {{ui:shape.pipeClamp}} csövet vagy rudat fog közre csavarral és anyával. A {{ui:library.section.connections}} csoportban találod. Fekve áll, ahogy nyomtatódik: a cső függőleges, a csavar vízszintes.

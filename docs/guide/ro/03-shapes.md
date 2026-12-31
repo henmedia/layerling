@@ -750,6 +750,8 @@ Piesele cu aceleași valori la {{ui:latticeTower.plan}}, {{ui:latticeTower.face}
 
 Ca să asamblezi piesele în proiect, aliniază-le după mijloc și ridică fiecare piesă până când baza ei stă pe capătul de sus al picioarelor de dedesubt. Cepurile stau atunci în găuri.
 
+{{ui:latticeTower.wallBracket}} la {{ui:latticeTower.part}} prinde turnul de un perete. Cele două inele cuprind două picioare, iar două șuruburi țin bara pe perete. {{ui:latticeTower.reach}} se măsoară până la mijlocul picioarelor. Se printează culcat. Locul lui este acolo unde se întâlnesc două tronsoane: trage inelele peste picioare de sus, apoi pune tronsonul următor. {{ui:latticeTower.end}} de la ambele tronsoane trebuie să fie împreună mai mare decât {{ui:latticeTower.bracketHeight}}.
+
 ## Colier de țeavă
 
 {{ui:shape.pipeClamp}} cuprinde o țeavă sau o tijă și se strânge cu șurub și piuliță. Îl găsești la {{ui:library.section.connections}}. Stă culcat așa cum se imprimă, cu axa țevii verticală și șurubul orizontal.
