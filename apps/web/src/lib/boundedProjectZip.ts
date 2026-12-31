@@ -214,11 +214,13 @@ export function boundedProjectZip(
       breather.port2.postMessage(null);
     }
     // Hands a large file to its worker piece by piece; each piece is a copy, which the worker takes over.
-    async function pushInPieces(stream: AsyncZipDeflate, bytes: Uint8Array) {
+    async function pushInPieces(stream: AsyncZipDeflate, bytes: Uint8Array, armWorkerTimer: () => void) {
       try {
         for (let offset = 0; offset < bytes.byteLength; offset += PROJECT_ZIP_PIECE_BYTES) {
           if (offset > 0 && !windowIsHidden()) await nextTurn();
           if (settled) return;
+          // The time the page stood still between two pieces is not the worker's: it gets its full time from here.
+          armWorkerTimer();
           const end = Math.min(bytes.byteLength, offset + PROJECT_ZIP_PIECE_BYTES);
           stream.push(bytes.slice(offset, end), end === bytes.byteLength);
         }
@@ -311,8 +313,7 @@ export function boundedProjectZip(
             stream.push(isLazyZipFile(file) ? sizedLazyBytes(name, file) : file, true);
             held += now() - started;
           } else if (asyncStream && size > PROJECT_ZIP_PIECE_BYTES) {
-            armWorkerTimer();
-            void pushInPieces(asyncStream, isLazyZipFile(file) ? sizedLazyBytes(name, file) : file);
+            void pushInPieces(asyncStream, isLazyZipFile(file) ? sizedLazyBytes(name, file) : file, armWorkerTimer);
           } else if (isLazyZipFile(file)) {
             const bytes = sizedLazyBytes(name, file);
             // Made for this archive, so the worker may take the buffer: no copy as below.
