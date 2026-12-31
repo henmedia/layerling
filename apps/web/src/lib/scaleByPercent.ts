@@ -15,6 +15,7 @@ import { pipeFittingScaledPatch } from "@/lib/pipeFittingPlan";
 import { quaternionForShape } from "@/lib/geometryRotation";
 import { normalizePipeClampDiameter, normalizePipeClampDiameter2, normalizePipeClampParts, normalizePipeClampSlotDepth, normalizePipeClampSlotPitch, normalizePipeClampSlots, normalizePipeClampSlotWidth, normalizePipeClampSpacer, normalizePipeClampSpacerThickness, normalizePipeClampWall, pipeClampPlan } from "@/lib/pipeClampPlan";
 import { pulleySizedPatch } from "@/lib/pulleyGeometry";
+import { withTaperAngles } from "@/lib/taperAngle";
 import { displayShapeName } from "@/lib/shapeCatalog";
 import { normalizeSkadisPart, skadisDepthForHolder, skadisHolderDepth } from "@/lib/skadisGeometry";
 import { starSettingsForSize } from "@/lib/starGeometry";
@@ -321,7 +322,7 @@ export function scaleShapesByPercent(
           z: cleanNearZero(next.z, 0.0005),
           elevation: cleanNearZero(next.y - (eggScaled.height ?? height) / 2, 0.0005),
         }
-      : pulleySizedPatch(shape, {
+      : withTaperAngles(shape, pulleySizedPatch(shape, {
           ...scaledHorizontalShapePatch(shape, factor, depthFactor),
           ...((shape.kind === "box" || shape.kind === "roundedBox") && shape.boxFrame && shape.boxFrameZ ? { boxFrameZ: shape.boxFrameZ * factor } : {}),
           ...(scaledSlopePatch(shape, { x: factor, z: factor, height: factor }) ?? {}),
@@ -330,7 +331,7 @@ export function scaleShapesByPercent(
           x: cleanNearZero(next.x, 0.0005),
           z: cleanNearZero(next.z, 0.0005),
           elevation: cleanNearZero(next.y - height / 2, 0.0005),
-        });
+        }));
     const rebuilt = plain && shape.kind === "cagedLadder" ? cagedLadderScaledPatch(shape, factor)
       : plain && shape.kind === "pipeClamp" ? pipeClampScaledPatch(shape, factor, height)
         : plain && (shape.kind === "skadis" || shape.kind === "gridfinity" || shape.kind === "thread") ? canonicalScaledPatch(shape, patch)
