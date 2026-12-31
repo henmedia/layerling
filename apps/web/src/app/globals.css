@@ -25207,3 +25207,73 @@ html[lang="he"] {
 :where(html[lang="ar"], html[lang="he"]) :where(p, h1, h2, h3, h4, li, dt, dd, strong, small, label, button, a, span, summary, .edge-modifier-selection-help) {
   unicode-bidi: plaintext;
 }
+
+/* Touch screens: give Print Check and Settings controls a comfortable 40 px hit target. */
+@media (pointer: coarse) {
+  .print-check-panel .edge-modifier-header button,
+  .print-check-panel .edge-modifier-header .guide-help-link {
+    width: 40px;
+    height: 40px;
+    min-width: 40px;
+    min-height: 40px;
+  }
+
+  .print-check-nozzles {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .print-check-nozzles button {
+    min-height: 40px;
+  }
+
+  .print-check-nozzle-field {
+    grid-column: 1 / -1;
+    min-height: 42px;
+  }
+
+  .print-check-nozzle-field input {
+    min-height: 40px;
+  }
+
+  .print-check-show {
+    min-height: 40px;
+    padding: 6px 12px;
+  }
+
+  .print-check-panel .edge-modifier-footer button,
+  .print-check-panel .edge-modifier-footer a {
+    min-height: 40px;
+  }
+
+  .workspace-settings-search input,
+  .workspace-select select,
+  .workspace-printer-play-field input,
+  .workspace-wheel-step-field input,
+  .workspace-dimensions input,
+  .workspace-shape-picker-control select,
+  .workspace-shape-dimensions input,
+  .workspace-shape-special-fields input,
+  .workspace-shape-special-fields select,
+  .workspace-shape-limit input,
+  .workspace-custom-snap-row input {
+    min-height: 40px;
+    height: 40px;
+  }
+
+  .workspace-modal-header .guide-help-link {
+    width: 40px;
+    height: 40px;
+    min-width: 40px;
+    min-height: 40px;
+  }
+
+  .workspace-custom-snap-row button,
+  .workspace-custom-snap-add,
+  .workspace-shape-card-heading button,
+  .workspace-reset-row button,
+  .workspace-modal .make-default-button {
+    min-height: 40px;
+    height: 40px;
+    min-width: 40px;
+  }
+}
