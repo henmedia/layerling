@@ -162,6 +162,9 @@ export function validatePanelScaleMcpParams(params: Record<string, unknown>, cur
   if (type === "linear" && params.panelScaleArc === true) {
     throw new Error("panelScaleArc is only available on dial panel scales");
   }
+  if (type === "linear" && typeof params.panelScaleRotation === "number" && params.panelScaleRotation !== 0) {
+    throw new Error("panelScaleRotation is only available on dial panel scales");
+  }
   // "left" and "right" are taken on a dial too: a straight scale reports them, and a dial draws its numbers outside then.
   for (const key of Object.keys(PANEL_SCALE_LIMITS) as PanelScaleNumberKey[]) {
     const value = params[key];
