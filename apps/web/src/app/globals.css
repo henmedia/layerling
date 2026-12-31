@@ -23103,7 +23103,7 @@ svg.outlining .tool-insert-pocket:not(.dropped) {
   opacity: 0.5;
 }
 
-.light-letters-panel .light-letters-stand-preview {
+.light-letters-panel .light-letters-preview.light-letters-stand-preview {
   position: static;
   height: 130px;
 }
