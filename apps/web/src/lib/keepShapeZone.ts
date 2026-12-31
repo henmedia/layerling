@@ -583,6 +583,8 @@ export const UNDEFORMED_PATCH: Partial<WorkplaneShape> = {
   taperBottomDepth: undefined,
   taperTopScale: undefined,
   taperBottomScale: undefined,
+  taperAngleWidth: undefined,
+  taperAngleDepth: undefined,
   extrudeTwist: undefined,
   extrudeTopOffsetX: undefined,
   extrudeTopOffsetZ: undefined,

@@ -1,6 +1,21 @@
 [
   {
     "title": {
+      "en": "Sides at an angle",
+      "de": "Seiten im gewünschten Winkel",
+      "da": "Sider i en vinkel"
+    },
+    "body": {
+      "en": "The “Taper” card now takes angles: one for the left and right side, one for the front and back. 0° is upright, plus gets wider towards the top, minus narrower.\n\nThe bottom stays as it is and the top follows. If you change the height later, the angle stays.",
+      "de": "Die Karte „Verjüngung“ nimmt jetzt auch Winkel: einen für die Seiten links und rechts, einen für vorn und hinten. 0° ist senkrecht, plus wird nach oben breiter, minus schmaler.\n\nUnten bleibt alles, wie es ist, oben passt es sich an. Ändert man später die Höhe, bleibt der Winkel.",
+      "da": "Kortet “Tilspidsning” tager nu også vinkler: én for venstre og højre side, én for for- og bagside. 0° er lodret, plus bliver bredere opad, minus smallere.\n\nBunden bliver, som den er, og toppen følger med. Ændrer du højden senere, bliver vinklen."
+    },
+    "guide": {
+      "section": "shapeSettings"
+    }
+  },
+  {
+    "title": {
       "en": "New: Drilling jig",
       "de": "Neu: Bohrschablone",
       "da": "Nyt: Boreskabelon"

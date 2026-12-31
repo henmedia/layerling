@@ -6,6 +6,7 @@ import { PROGRAM_FILE_MISSING_EVENT } from "@/lib/newVersionWatch";
 import { isProgramLoadErrorMessage } from "@/lib/programLoadError";
 import { createKernelGate, isKernelStatusMessage, type KernelGate } from "@/lib/cadKernelGate";
 import { cloneSketchProfile } from "@/lib/sketchSmoothHandles";
+import { withTaperAnglesKept } from "@/lib/taperAngle";
 import { canonicalizeShape, cleanNearZero, shapeDepth, shapeWidth } from "@/lib/workplaneShapes";
 import { carryPreservedShapeMetadata } from "@/lib/shapeMetadataCarry";
 import { carryShapePivot } from "@/lib/rotationPivot";
@@ -355,12 +356,14 @@ export function withExtrudeDeformsKept(rebuilt: WorkplaneShape, existing?: Workp
     taperBottomDepth: scaled(existing.taperBottomDepth, depthScale),
     taperTopScale: existing.taperTopScale,
     taperBottomScale: existing.taperBottomScale,
+    taperAngleWidth: existing.taperAngleWidth,
+    taperAngleDepth: existing.taperAngleDepth,
     extrudeTwist: existing.extrudeTwist,
     extrudeTopOffsetX: existing.extrudeTopOffsetX,
     extrudeTopOffsetZ: existing.extrudeTopOffsetZ,
   };
   const present = Object.fromEntries(Object.entries(kept).filter(([, value]) => value !== undefined));
-  return Object.keys(present).length ? canonicalizeShape({ ...rebuilt, ...present }) : rebuilt;
+  return Object.keys(present).length ? canonicalizeShape({ ...rebuilt, ...withTaperAnglesKept(present, rebuilt, existing) }) : rebuilt;
 }
 
 const SWEEP_PROBLEM_MESSAGES: Record<SweepProblem, MessageKey> = {
