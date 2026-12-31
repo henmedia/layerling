@@ -20,6 +20,7 @@ import {
   LIGHT_LETTER_LIMITS,
   LIGHT_LETTER_MOUNTS,
   LIGHT_LETTER_SOURCES,
+  LIGHT_LETTER_STANDS,
   LIGHT_LETTER_STRIP_PLACES,
   LIGHT_LETTER_STRIP_WIDTHS,
   LIGHT_LETTER_THROUGHS,
@@ -29,6 +30,7 @@ import {
   MAX_LIGHT_LETTERS_LINES,
   MAX_LIGHT_LETTERS_TEXT,
   type LightLetterNumber,
+  type LightLetterSpot,
   type LightLettersRecord,
   type LightLettersSettings,
   type LightOutline,
@@ -58,8 +60,67 @@ const pathData = (rings: readonly LightRing[], closed = true) => rings.map((ring
 export type LightLettersSelection = { id: string; name: string };
 type Taken = { outline: LightOutline; name: string; bodyId: string | null };
 
+type Handle = { kind: LightLetterSpot["kind"]; letter: number; x: number; z: number };
+
+/** What the handles do: put to another place, or taken away. */
+type Handling = { onMove?: (index: number, x: number, z: number) => void; onRemove?: (index: number) => void };
+
+/** Dots on a picture that are taken with the mouse, a finger or the arrow keys and put elsewhere. */
+function PictureHandles({ handles, radius, onMove, onRemove }: { handles: readonly Handle[]; radius: number } & Handling) {
+  const [held, setHeld] = useState<{ index: number; x: number; z: number } | null>(null);
+  const place = (event: React.PointerEvent<SVGCircleElement>) => {
+    const matrix = event.currentTarget.ownerSVGElement?.getScreenCTM();
+    if (!matrix) return null;
+    const { x, y } = new DOMPoint(event.clientX, event.clientY).matrixTransform(matrix.inverse());
+    return { x, z: y };
+  };
+  return handles.map((handle, index) => {
+    const at = held?.index === index ? held : handle;
+    return (
+      <circle
+        key={index}
+        className={`light-letters-handle${held?.index === index ? " held" : ""}`}
+        cx={at.x}
+        cy={at.z}
+        r={radius}
+        role="button"
+        tabIndex={0}
+        aria-label={t(`lightLetters.place.${handle.kind}`)}
+        data-testid={`light-letters-handle-${handle.kind}-${index}`}
+        onPointerDown={(event) => {
+          event.preventDefault();
+          event.stopPropagation();
+          event.currentTarget.focus();
+          event.currentTarget.setPointerCapture(event.pointerId);
+          setHeld({ index, x: handle.x, z: handle.z });
+        }}
+        onPointerMove={(event) => {
+          const to = held?.index === index ? place(event) : null;
+          if (to) setHeld({ index, ...to });
+        }}
+        onPointerUp={() => {
+          if (held?.index === index && Math.hypot(held.x - handle.x, held.z - handle.z) > 0.3) onMove?.(index, held.x, held.z);
+          setHeld(null);
+        }}
+        onPointerCancel={() => setHeld(null)}
+        onDoubleClick={() => onRemove?.(index)}
+        onKeyDown={(event) => {
+          const way = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[event.key];
+          if (!way && event.key !== "Delete" && event.key !== "Backspace") return;
+          event.preventDefault();
+          event.stopPropagation();
+          if (way) onMove?.(index, handle.x + way[0] * (event.shiftKey ? 5 : 1), handle.z + way[1] * (event.shiftKey ? 5 : 1));
+          else onRemove?.(index);
+        }}
+      >
+        <title>{t(`lightLetters.place.${handle.kind}`)}</title>
+      </circle>
+    );
+  });
+}
+
 /** The sign seen from the front, lit: its walls, the light in its room, the LEDs of the strip, and red where the strip has no room. */
-function LightLettersPicture({ plan }: { plan: LightLettersPlan }) {
+function LightLettersPicture({ plan, ...handling }: { plan: LightLettersPlan } & Handling) {
   const { picture, box } = plan;
   const frame = useMemo(() => {
     const width = box.maxX - box.minX;
@@ -68,6 +129,7 @@ function LightLettersPicture({ plan }: { plan: LightLettersPlan }) {
     return { x: box.minX - edge, z: box.minZ - edge, width: width + 2 * edge, height: height + 2 * edge };
   }, [box]);
   const paths = useMemo(() => ({
+    sockets: pathData(picture.sockets),
     base: pathData(picture.base),
     letters: pathData(picture.letters),
     room: pathData(picture.room),
@@ -79,7 +141,8 @@ function LightLettersPicture({ plan }: { plan: LightLettersPlan }) {
   // The dots stand for the LEDs of a usual strip, 60 to the metre, but never so many that they run into one another.
   const dot = Math.max(frame.width / 170, 1.2);
   return (
-    <svg viewBox={`${frame.x} ${frame.z} ${frame.width} ${frame.height}`} role="img" aria-label={t("lightLetters.preview")} data-testid="light-letters-picture">
+    <svg viewBox={`${frame.x} ${frame.z} ${frame.width} ${frame.height}`} role="group" aria-label={t("lightLetters.preview")} data-testid="light-letters-picture">
+      <path className="light-letters-socket" d={paths.sockets} strokeWidth={dot / 4} />
       <path className="light-letters-base" d={paths.base} />
       <path className="light-letters-wall" d={paths.letters} fillRule="evenodd" />
       <path className="light-letters-opening" d={paths.openings} />
@@ -87,6 +150,34 @@ function LightLettersPicture({ plan }: { plan: LightLettersPlan }) {
       <path className="light-letters-narrow" d={paths.narrow} fillRule="evenodd" />
       <path className="light-letters-strip" d={paths.strip} strokeWidth={dot} strokeDasharray={`0 ${Math.max(1000 / 60, 2.2 * dot).toFixed(2)}`} />
       <path className="light-letters-hole" d={paths.holes} strokeWidth={dot / 3} />
+      <PictureHandles handles={picture.handles} radius={Math.max(frame.width / 60, frame.height / 32)} {...handling} />
+    </svg>
+  );
+}
+
+const standHandles = (plan: LightLettersPlan): Handle[] => plan.picture.stands.flatMap(({ letter, screws, exits }) => [
+  ...screws.map(({ x, z }): Handle => ({ kind: "standScrew", letter, x, z })),
+  ...exits.map(({ x, z }): Handle => ({ kind: "standCable", letter, x, z })),
+]);
+
+/** The sockets seen from above, their front below: where the letters go in, the screws, and where the cable comes out. */
+function LightStandsPicture({ plan, screw, ...handling }: { plan: LightLettersPlan; screw: number } & Handling) {
+  const { stands } = plan.picture;
+  const minX = Math.min(...stands.map(({ box }) => box.minX));
+  const maxX = Math.max(...stands.map(({ box }) => box.maxX));
+  const { minZ, maxZ } = stands[0].box;
+  const edge = 0.04 * (maxX - minX) + 4;
+  const [width, height] = [maxX - minX + 2 * edge, maxZ - minZ + 2 * edge];
+  return (
+    <svg viewBox={`${minX - edge} ${minZ - edge} ${width} ${height}`} role="group" aria-label={t("lightLetters.standPreview")} data-testid="light-letters-stand-picture">
+      {stands.map(({ box, slots, screws }, index) => (
+        <g key={index}>
+          <rect className="light-letters-socket" x={box.minX} y={box.minZ} width={box.maxX - box.minX} height={box.maxZ - box.minZ} strokeWidth={width / 500} />
+          <path className="light-letters-opening" d={pathData(slots)} />
+          {screws.map(({ x, z }, hole) => <circle key={hole} className="light-letters-hole" cx={x} cy={z} r={screw / 2 + 0.5} strokeWidth={width / 500} />)}
+        </g>
+      ))}
+      <PictureHandles handles={standHandles(plan)} radius={Math.max(width / 60, height / 26)} {...handling} />
     </svg>
   );
 }
@@ -236,6 +327,44 @@ export function LightLettersPanel({ workspace, editing = null, selection, onTake
       </div>
     </div>
   );
+  /** Every place of a kind as it is now, chosen by hand from here on, one of them moved, taken away or added. */
+  const placed = (kinds: readonly LightLetterSpot["kind"][], handles: readonly Handle[]) => {
+    const share = (value: number, from: number, to: number) => Math.min(1, Math.max(0, (value - from) / Math.max(1e-6, to - from)));
+    const spots = handles.filter(({ kind }) => kinds.includes(kind)).flatMap(({ kind, letter, x, z }): LightLetterSpot[] => {
+      const box = kind === "cable" || kind === "mount" ? plan?.picture.boxes[letter] : plan?.picture.stands.find((stand) => stand.letter === letter)?.box;
+      return box ? [{ kind, letter, x: share(x, box.minX, box.maxX), y: share(z, box.minZ, box.maxZ) }] : [];
+    });
+    change({ places: [...settings.places.filter(({ kind }) => !kinds.includes(kind)), ...spots] });
+  };
+  /** The letter, or the socket, a place lies on or is nearest to. */
+  const nearest = <Box extends { minX: number; maxX: number; minZ: number; maxZ: number }>(boxes: readonly Box[], x: number, z: number) => boxes.reduce((best, box, index) => {
+    const off = (one: Box) => Math.hypot(Math.max(one.minX - x, 0, x - one.maxX), Math.max(one.minZ - z, 0, z - one.maxZ));
+    return off(box) < off(boxes[best]) ? index : best;
+  }, 0);
+  const handlingOf = (handles: readonly Handle[], stand: boolean): Handling => ({
+    onMove: (index, x, z) => {
+      if (busy || !plan) return;
+      const letter = stand ? plan.picture.stands[nearest(plan.picture.stands.map(({ box }) => box), x, z)].letter : nearest(plan.picture.boxes, x, z);
+      placed([handles[index].kind], handles.map((handle, at) => (at === index ? { ...handle, letter, x, z } : handle)));
+    },
+    onRemove: (index) => {
+      if (busy) return;
+      const { kind } = handles[index];
+      if (handles.filter((handle) => handle.kind === kind).length > 1) placed([kind], handles.filter((_, at) => at !== index));
+      else change({ places: settings.places.filter((spot) => spot.kind !== kind), ...(kind === "cable" ? { cable: "none" } : kind === "mount" ? { mount: "none" } : kind === "standScrew" ? { standScrews: false } : { standCable: false }) });
+    },
+  });
+  /** One more hole, in the middle of the first letter that has none of its kind. */
+  const addPlace = (kind: "cable" | "mount") => {
+    if (!plan) return;
+    const { handles, boxes } = plan.picture;
+    const letter = Math.max(0, boxes.findIndex((_, index) => !handles.some((handle) => handle.kind === kind && handle.letter === index)));
+    const { minX, maxX, minZ, maxZ } = boxes[letter];
+    const same = handles.filter((handle) => handle.kind === kind);
+    const spots = [...same, { kind, letter, x: (minX + maxX) / 2, z: minZ + (kind === "cable" ? 0.7 : 0.2) * (maxZ - minZ) }];
+    const share = ({ letter: of, x, z }: Handle): LightLetterSpot => ({ kind, letter: of, x: Math.min(1, Math.max(0, (x - boxes[of].minX) / (boxes[of].maxX - boxes[of].minX))), y: Math.min(1, Math.max(0, (z - boxes[of].minZ) / (boxes[of].maxZ - boxes[of].minZ))) });
+    change({ places: [...settings.places.filter((spot) => spot.kind !== kind), ...spots.map(share)], ...(kind === "cable" ? { cable: settings.cable === "none" ? "first" : settings.cable } : { mount: settings.mount === "none" ? "screws" : settings.mount }) });
+  };
   const heading = (text: string) => <strong className="light-letters-section">{text}</strong>;
 
   const problem = plan ? lightLettersProblemText(plan, settings) : null;
@@ -247,8 +376,8 @@ export function LightLettersPanel({ workspace, editing = null, selection, onTake
   /** The largest part as it is laid out, against the plate. */
   const tooLarge = useMemo(() => {
     if (!made || !(workspace.width > 0) || !(workspace.depth > 0)) return false;
-    return made.parts.some(({ box }) => {
-      const [width, depth] = [box.maxX - box.minX, box.maxZ - box.minZ];
+    return made.parts.some(({ box, role, bottom, top }) => {
+      const [width, depth] = [box.maxX - box.minX, role === "stand" ? top - bottom : box.maxZ - box.minZ];
       return !(width <= workspace.width && depth <= workspace.depth) && !(depth <= workspace.width && width <= workspace.depth);
     });
   }, [made, workspace.width, workspace.depth]);
@@ -262,6 +391,9 @@ export function LightLettersPanel({ workspace, editing = null, selection, onTake
     ...(made.withoutCable.length ? [{ id: "cable", warning: true, text: t("lightLetters.note.noCable", { letters: named(made.withoutCable) }) }] : []),
     ...(made.ledgeWall !== null ? [{ id: "ledge", warning: true, text: t("lightLetters.note.noLedge", { wall: length(leastLengthShown(made.ledgeWall, workspace)) }) }] : []),
     ...(made.withoutThrough.length ? [{ id: "through", warning: true, text: t("lightLetters.note.noThrough", { letters: named(made.withoutThrough) }) }] : []),
+    ...(made.withoutFootWay.length ? [{ id: "foot", warning: true, text: t("lightLetters.note.noFootWay", { letters: named(made.withoutFootWay) }) }] : []),
+    ...(made.standsWithoutScrews ? [{ id: "standScrews", warning: true, text: t("lightLetters.note.noStandScrew") }] : []),
+    ...(settings.stand !== "none" && settings.base === "letters" && new Set(made.letters.map(({ line }) => line)).size > 1 ? [{ id: "standLines", warning: true, text: t("lightLetters.note.standLines") }] : []),
     ...(tooLarge ? [{ id: "plate", warning: true, text: t("lightLetters.note.plate", { width: length(workspace.width), depth: length(workspace.depth) }) }] : []),
   ];
   const plated = settings.base === "contour" || settings.base === "plate";
@@ -329,8 +461,14 @@ export function LightLettersPanel({ workspace, editing = null, selection, onTake
           </button>
         </>)}
         <div className="light-letters-preview">
-          {plan && plan.picture.letters.length ? <LightLettersPicture plan={plan} /> : null}
+          {plan && plan.picture.letters.length ? <LightLettersPicture plan={plan} {...handlingOf(plan.picture.handles, false)} /> : null}
         </div>
+        <div className="light-letters-places">
+          <button type="button" disabled={busy || !made} data-testid="light-letters-add-cable" onClick={() => addPlace("cable")}>{t("lightLetters.addCable")}</button>
+          <button type="button" disabled={busy || !made} data-testid="light-letters-add-mount" onClick={() => addPlace("mount")}>{t("lightLetters.addMount")}</button>
+          <button type="button" disabled={busy || !settings.places.length} data-testid="light-letters-places-reset" onClick={() => change({ places: [] })}>{t("lightLetters.placesReset")}</button>
+        </div>
+        <small className="qr-code-note">{t("lightLetters.placesHint")}</small>
         <div className="light-letters-notes" role="status" data-testid="light-letters-notes">
           {notes.map((note) => <small key={note.id} className={`qr-code-note${note.warning ? " light-letters-warning" : ""}`} data-testid={`light-letters-note-${note.id}`}>{note.text}</small>)}
         </div>
@@ -381,6 +519,24 @@ export function LightLettersPanel({ workspace, editing = null, selection, onTake
         {settings.base === "letters" ? null : slider("baseThickness", { hint: "" })}
         {settings.base === "bar" ? slider("barWidth", { hint: "" }) : null}
         {plated ? slider("margin", { hint: "", coarse: { step: 1, max: 40 } }) : null}
+
+        {heading(t("lightLetters.section.stand"))}
+        {choice(t("lightLetters.stand"), t("lightLetters.standHint"), "stand", LIGHT_LETTER_STANDS, settings.stand, (option) => t(`lightLetters.stand.${option}`), (stand) => change({ stand, places: settings.places.filter(({ kind }) => kind === "cable" || kind === "mount"), ...(stand !== "none" && settings.stand === "none" && settings.cable === "first" && !settings.places.some(({ kind }) => kind === "cable") ? { cable: "none" } : {}) }))}
+        {settings.stand === "none" ? null : (<>
+          <small className="qr-code-note">{t("lightLetters.standHint")}</small>
+          {plan && plan.picture.stands.length ? <div className="light-letters-preview light-letters-stand-preview"><LightStandsPicture plan={plan} screw={settings.screw} {...handlingOf(standHandles(plan), true)} /></div> : null}
+          {slider("standHeight")}
+          {slider("standDepth")}
+          <label className="qr-code-check">
+            <input type="checkbox" checked={settings.standCable} disabled={busy} data-testid="light-letters-stand-cable" onChange={(event) => change({ standCable: event.currentTarget.checked })} />
+            <span {...settingHintProps(t("lightLetters.standCable"), t("lightLetters.standCableHint"))}>{t("lightLetters.standCable")}</span>
+          </label>
+          <label className="qr-code-check">
+            <input type="checkbox" checked={settings.standScrews} disabled={busy} data-testid="light-letters-stand-screws" onChange={(event) => change({ standScrews: event.currentTarget.checked })} />
+            <span {...settingHintProps(t("lightLetters.standScrews"), t("lightLetters.standScrewsHint"))}>{t("lightLetters.standScrews")}</span>
+          </label>
+          {settings.standScrews && settings.mount === "none" ? slider("screw") : null}
+        </>)}
 
         {heading(t("lightLetters.section.layout"))}
         {choice(t("lightLetters.layout"), t("lightLetters.layoutHint"), "layout", LIGHT_LETTER_LAYOUTS, settings.layout, (option) => t(`lightLetters.layout.${option}`), (layout) => change({ layout }))}

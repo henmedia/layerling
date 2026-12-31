@@ -23036,6 +23036,56 @@ svg.outlining .tool-insert-pocket:not(.dropped) {
   stroke: #ffffff;
 }
 
+.light-letters-socket {
+  fill: #2c3542;
+  stroke: #7d8a9b;
+}
+
+/* The dots that are put elsewhere by hand, ringed so that they are seen on the light and on the dark. */
+.light-letters-handle {
+  fill: rgba(47, 140, 255, 0.35);
+  stroke: #2f8cff;
+  stroke-width: 2px;
+  vector-effect: non-scaling-stroke;
+  cursor: grab;
+  touch-action: none;
+}
+
+.light-letters-handle:hover,
+.light-letters-handle:focus-visible,
+.light-letters-handle.held {
+  fill: rgba(47, 140, 255, 0.7);
+  outline: none;
+}
+
+.light-letters-handle.held {
+  cursor: grabbing;
+}
+
+.light-letters-places {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.light-letters-places button {
+  flex: 1 1 auto;
+  padding: 7px 10px;
+  color: inherit;
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+
+.light-letters-places button:disabled {
+  opacity: 0.5;
+}
+
+.light-letters-panel .light-letters-stand-preview {
+  position: static;
+  height: 130px;
+}
+
 .light-letters-section {
   margin-top: 6px;
   padding-top: 10px;
