@@ -75,6 +75,7 @@ export type PrinterPlaySettingId =
   | "hinge.clearance"
   | "flexi.clearance"
   | "jigsaw.play"
+  | "adapter.joinGap"
   | "gear.backlash"
   | "gridfinity.swallowtailClearance"
   | "port.clearance"
@@ -146,6 +147,8 @@ export const PRINTER_PLAY_SETTINGS: readonly PrinterPlaySetting[] = [
   { id: "flexi.clearance", takes: null },
   // The pieces of a jigsaw puzzle: a tab in a socket, side by side on the plate, the gap between two walls that stand.
   { id: "jigsaw.play", takes: "perSide" },
+  // An adapter's plug in the opening of a body, or its sleeve over the outside: a printed part pushed on and pulled off again.
+  { id: "adapter.joinGap", takes: "perSide" },
   // The play of two meshing gears, along the pitch circle and half taken off each: not a pin in a hole.
   { id: "gear.backlash", takes: null },
   // The Gridfinity keys click in under a lip and hold the plates together: a press fit.

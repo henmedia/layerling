@@ -1,6 +1,6 @@
 import type { ManifoldToplevel } from "manifold-3d";
 import * as THREE from "three";
-import { ADAPTER_SIDE_AXES, ADAPTER_SIDES, adapterTargets, normalizeAdapterOptions, type AdapterOptions, type AdapterSide } from "@/lib/adapterOptions";
+import { ADAPTER_SIDE_AXES, ADAPTER_SIDES, adapterTargets, normalizeAdapterOptions, type AdapterJoin, type AdapterOptions, type AdapterSide } from "@/lib/adapterOptions";
 import { manifoldMeshToPositions, targetsToManifoldSolid } from "@/lib/editorBooleans";
 import { getManifoldRuntime, type ManifoldSolid } from "@/lib/editorMeshCore";
 import { quaternionForShape } from "@/lib/geometryRotation";
@@ -27,9 +27,13 @@ import type { WorkplaneShape } from "@/types/layerling";
  * Walls from point to point come closer together wherever the way runs at a slant to the ends, so a bent tube gets thinner
  * on its way. With "Keep diameter" (Discussion #3057) the outline is carried along one curve from middle to middle instead
  * and always stands square to it: a tube between two tubes of one size has that size all the way.
+ *
+ * An end can push on to its body instead of only lying against it (asked in the drucktipps3d.de forum): with a plug into its
+ * opening, or a sleeve over its outside. Both are read from the body itself all the way they reach, so they fit an end of
+ * any outline, and the body stays as it is.
  */
 
-export type AdapterErrorCode = "needsTwo" | "notClosed" | "noRoom" | "notFlat" | "reachTooDeep" | "wallTooThick" | "folds" | "tooTight" | "passage" | "kernel";
+export type AdapterErrorCode = "needsTwo" | "notClosed" | "noRoom" | "notFlat" | "reachTooDeep" | "wallTooThick" | "folds" | "tooTight" | "passage" | "joinNoOpening" | "joinTooDeep" | "joinNotStraight" | "kernel";
 export type AdapterResult =
   | {
     adapter: WorkplaneShape;
@@ -53,11 +57,23 @@ type End = {
   /** The reach goes through the whole body: the end is read at its surface, so it is still found and named. */
   tooDeep: boolean;
 };
+/** What pushes an end on to its body: a plug or a sleeve as a body of its own, and the outlines the adapter begins with there. */
+type Join = {
+  solid: ManifoldSolid;
+  /** The adapter's outline at this end: as wide as the body, or as the sleeve round it. */
+  outline: THREE.Vector3[];
+  /** The passage's outline through a plug; null where the passage begins as without one. */
+  bore: THREE.Vector3[] | null;
+};
 
 /** The outline is read this far below the end, where a mesh's rounding no longer matters. */
 const READ_DEPTH = 0.02;
 /** Two ends nearer than this leave no room for a body between them. */
 const MIN_ROOM = 0.1;
+/** How far a plug or sleeve reaches into the adapter, so that the two are one body. */
+const JOIN_OVERLAP = 0.02;
+/** How much a body may change its outline along a plug or sleeve, per side: a printed taper, a mesh's rounding. */
+const JOIN_STRAIGHT = 0.25;
 /** An outline narrower than this is a sliver, not an end. */
 const MIN_ACROSS = 0.3;
 const MAX_OUTLINE_POINTS = 3000;
@@ -169,6 +185,71 @@ function readEnd(runtime: ManifoldToplevel, solid: ManifoldSolid, shape: Workpla
       opening: opening && Math.abs(signedArea(opening)) > 0.1 ? opening.map(place) : null,
       middle: place(centroid(outline)),
     };
+  } finally {
+    free.forEach(freeManifold);
+  }
+}
+
+/**
+ * The plug or sleeve of an end. The body is looked at from its end all the way the part reaches: where any of it stands is
+ * kept free, so the part goes on however the rim is rounded. A body that gets wider or narrower on the way would only
+ * touch at one place; it is refused.
+ */
+function joinFor(runtime: ManifoldToplevel, solid: ManifoldSolid, end: End, join: Exclude<AdapterJoin, "none">, options: AdapterOptions, name: string): Join {
+  const { u, v } = planeAxes(end.normal);
+  const { x: ox, y: oy, z: oz } = end.middle;
+  const free: Array<{ delete?: () => void }> = [];
+  const keep = <T extends { delete?: () => void }>(value: T) => {
+    free.push(value);
+    return value;
+  };
+  const place = ([x, y]: Vec2) => end.middle.clone().addScaledVector(u, x).addScaledVector(v, y);
+  const largest = (loops: Vec2[][], sign: 1 | -1) => loops.reduce<Vec2[] | null>((best, loop) => (loop.length > 2 && signedArea(loop) * sign > (best ? signedArea(best) * sign : 0.1) ? loop : best), null);
+  try {
+    const depth = options.joinDepth;
+    // The end at height 0, the body below it.
+    const n = end.normal;
+    const turned = keep(solid.transform([u.x, v.x, n.x, 0, u.y, v.y, n.y, 0, u.z, v.z, n.z, 0, -(ox * u.x + oy * u.y + oz * u.z), -(ox * v.x + oy * v.y + oz * v.z), -(ox * n.x + oy * n.y + oz * n.z), 1]));
+    // As deep as the body at most: a plug may end level with its far side, not come out there, and a sleeve covers it whole.
+    if (-turned.boundingBox().min[2] < depth - READ_DEPTH / 2) throw new AdapterError("joinTooDeep", name);
+    const upper = keep(turned.trimByPlane([0, 0, 1], -(depth + options.joinGap)));
+    const seen = keep(keep(upper.project()).simplify(0.002));
+    const loopsSeen = seen.toPolygons() as Vec2[][];
+    const pieces = loopsSeen.filter((loop) => loop.length > 2 && signedArea(loop) > 0.1);
+    if (!pieces.length) throw new AdapterError("kernel");
+    const round = keep(runtime.CrossSection.compose(pieces.map((loop) => keep(new runtime.CrossSection([loop], "Positive")))));
+    const outside = pieces.length === 1 ? round : keep(round.hull());
+    const outer = largest(outside.toPolygons() as Vec2[][], 1)!;
+    // Halfway down and at the bottom, clear of a rounded rim.
+    const sections = [depth / 2, depth - READ_DEPTH].map((down) => keep(turned.slice(-down)));
+    const apart = (wide: typeof outside, narrow: typeof outside) => keep(wide.subtract(keep(narrow.offset(JOIN_STRAIGHT, "Round", 2, 64)))).area() > 0.05;
+    const prism = (section: typeof outside) => keep(keep(section.extrude(depth + JOIN_OVERLAP)).translate([0, 0, -depth]));
+    const back = (part: ManifoldSolid) => part.transform([u.x, u.y, u.z, 0, v.x, v.y, v.z, 0, n.x, n.y, n.z, 0, ox, oy, oz, 1]);
+
+    if (join === "sleeve") {
+      for (const section of sections) {
+        const filled = keep(section.hull());
+        if (apart(keep(outside.hull()), filled)) throw new AdapterError("joinNotStraight", name);
+      }
+      const inner = keep(outside.offset(options.joinGap, "Round", 2, 64));
+      const wide = keep(inner.offset(options.joinWall, "Round", 2, 64));
+      return { solid: back(prism(keep(wide.subtract(inner)))), outline: largest(wide.toPolygons() as Vec2[][], 1)!.map(place), bore: null };
+    }
+
+    const hole = pieces.length === 1 ? largest(loopsSeen, -1) : null;
+    if (!hole) throw new AdapterError(end.opening ? "joinTooDeep" : "joinNoOpening", name);
+    const opening = keep(new runtime.CrossSection([[...hole].reverse()], "Positive"));
+    for (const section of sections) {
+      const there = largest(section.toPolygons() as Vec2[][], -1);
+      if (!there || apart(keep(new runtime.CrossSection([[...there].reverse()], "Positive")), opening)) throw new AdapterError("joinNotStraight", name);
+    }
+    const plug = keep(opening.offset(-options.joinGap, "Round", 2, 64));
+    if (!(plug.area() > 0.5)) throw new AdapterError("joinNoOpening", name);
+    if (options.inside === "solid") return { solid: back(prism(plug)), outline: outer.map(place), bore: null };
+    const bore = largest(keep(plug.offset(-options.joinWall, "Round", 2, 64)).toPolygons() as Vec2[][], 1);
+    if (!bore) throw new AdapterError("wallTooThick", name);
+    const ring = keep(plug.subtract(keep(new runtime.CrossSection([bore], "Positive"))));
+    return { solid: back(prism(ring)), outline: outer.map(place), bore: bore.map(place) };
   } finally {
     free.forEach(freeManifold);
   }
@@ -703,6 +784,9 @@ export function adapterErrorMessage(code: AdapterErrorCode, body = "", detail = 
     case "folds": return t("adapter.error.folds");
     case "tooTight": return t("adapter.error.tooTight", { option: t("adapter.keepSize") });
     case "passage": return t("adapter.error.passage");
+    case "joinNoOpening": return t("adapter.error.joinNoOpening", { name: body });
+    case "joinTooDeep": return t("adapter.error.joinTooDeep", { name: body });
+    case "joinNotStraight": return t("adapter.error.joinNotStraight", { name: body });
     case "kernel": return detail && isProgramLoadErrorMessage(detail) ? localizedErrorDetail(detail) : detail ? t("adapter.error.kernelDetail", { message: localizedErrorDetail(detail) }) : t("adapter.error.kernel");
   }
 }
@@ -723,7 +807,7 @@ export async function adapterForShapes(targets: readonly WorkplaneShape[], given
     const endsOf = (index: 0 | 1) => {
       const choice = index ? options.sideB : options.sideA;
       const sides = choice === "auto" ? ADAPTER_SIDES : [choice];
-      return sides.map((side) => readEnd(runtime, solids[index], bodies[index], side, options.reach)).filter((end): end is End => end !== null);
+      return sides.map((side) => readEnd(runtime, solids[index], bodies[index], side, (index ? options.joinB : options.joinA) === "none" ? options.reach : 0)).filter((end): end is End => end !== null);
     };
     const [first, second] = [endsOf(0), endsOf(1)];
     if (!first.length) throw new AdapterError("notFlat", displayShapeName(bodies[0]));
@@ -741,11 +825,19 @@ export async function adapterForShapes(targets: readonly WorkplaneShape[], given
     if (way.length() < MIN_ROOM || (facing > 0.9 && way.dot(a.normal) < MIN_ROOM)) throw new AdapterError("noRoom");
     // Straight walls cannot turn further than a right angle: such an adapter is always bent.
     const smooth = facing < -0.01 ? 1 : options.smooth / 100;
-    const kept = options.keepSize ? keptSizeBetween(runtime, a, b, options.smooth / 100) : null;
-    let body = kept?.body ?? loftBetween(runtime, a.outline, b.outline, a.normal, b.normal, smooth, 0);
+    const joins = ends.map((end, index) => {
+      const join = index ? options.joinB : options.joinA;
+      if (join === "none") return null;
+      const made = joinFor(runtime, solids[index], end, join, options, displayShapeName(bodies[index]));
+      created.push(made.solid);
+      return made;
+    });
+    const [outA, outB] = [joins[0]?.outline ?? a.outline, joins[1]?.outline ?? b.outline];
+    const kept = options.keepSize ? keptSizeBetween(runtime, { ...a, outline: outA }, { ...b, outline: outB }, options.smooth / 100) : null;
+    let body = kept?.body ?? loftBetween(runtime, outA, outB, a.normal, b.normal, smooth, 0);
     created.push(body);
     if (options.inside !== "solid") {
-      const [inA, inB] = [passageOutline(runtime, a, options, displayShapeName(bodies[0])), passageOutline(runtime, b, options, displayShapeName(bodies[1]))];
+      const [inA, inB] = [a, b].map((end, index) => joins[index]?.bore ?? passageOutline(runtime, end, options, displayShapeName(bodies[index])));
       // One way for the walls and the passage, so the wall is as thick in the bend as at the ends.
       const through = (past: number) => kept
         ? carryAlong(runtime, inA, inB, kept.stations, options.smooth / 100, past, false)
@@ -761,6 +853,16 @@ export async function adapterForShapes(targets: readonly WorkplaneShape[], given
       const pieces = body.decompose();
       created.push(...pieces);
       if (pieces.length !== 1 || outerVolume - body.volume() < passage.volume() * 0.999 - 0.01) throw new AdapterError("passage");
+    }
+    for (const join of joins) {
+      if (!join) continue;
+      body = body.add(join.solid);
+      created.push(body);
+    }
+    if (joins.some(Boolean)) {
+      const pieces = body.decompose();
+      created.push(...pieces);
+      if (pieces.length !== 1) throw new AdapterError("kernel");
     }
     if (body.status() !== "NoError" || body.numTri() < 1) throw new AdapterError("kernel");
     const source = bodies.find((shape) => !shape.hole) ?? bodies[0];
