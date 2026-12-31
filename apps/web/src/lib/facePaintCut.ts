@@ -1043,7 +1043,7 @@ function dividedMesh(mesh: MeshData, found: readonly (string | null)[], cut: Map
  * The faces with an edge that has no partner, or more than one; with `crowded`, of a mesh that has edges of more than two
  * faces as it came (two bodies touching along one), only those with an edge used more often one way than the other.
  */
-function openFaces(faces: readonly number[], crowded: boolean): number[] {
+export function openFaces(faces: readonly number[], crowded: boolean): number[] {
   const table = new DirectedEdgeTable(faces.length);
   const count = new Int32Array(table.capacity);
   const next = (side: number) => (side % 3 === 2 ? side - 2 : side + 1);

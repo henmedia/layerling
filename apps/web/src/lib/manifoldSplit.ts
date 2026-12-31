@@ -287,6 +287,16 @@ export function unionSplitManifoldComponents(runtime: ManifoldToplevel, source: 
   }
 }
 
+/** A solid with its bodies that lie in each other joined to one, or as it is where the join would not hold less (normalizedMeshManifold in editorBooleans.ts). What is made goes into `created`. */
+export function withShellsJoined(runtime: ManifoldToplevel, solid: ManifoldSolid, created: ManifoldSolid[]): ManifoldSolid {
+  const normalized = unionSplitManifoldComponents(runtime, solid);
+  created.push(...normalized.created);
+  const joined = normalized.solid;
+  if (!joined || joined === solid) return solid;
+  const volume = solid.volume();
+  return volume - joined.volume() > Math.abs(volume) * 1e-9 ? joined : solid;
+}
+
 /** A corner this close to the plane (mm) lies on it. */
 const ON_PLANE = 1e-4;
 /** How far each half is cut clear of a face lying on the plane (mm), then moved back. */
