@@ -186,6 +186,30 @@ describe("a bayonet lid inside a round body's opening (real Manifold kernel, Dis
     }
   });
 
+  it("makes the plug solid where the opening leaves no room for a hole inside its wall, and it locks as well", async () => {
+    const kernel = await runtime();
+    const created: Solid[] = [];
+    try {
+      for (const [wall, hollow] of [[1.6, true], [5, false]] as const) {
+        const body = openPot(kernel, created, 17, 40, 1);
+        const { lid, bayonet, withLugs, closed } = made(kernel, body, { bayonetLugs: 2, bayonetTurn: 90, wall }, created);
+        expect(bayonet.hollow).toBe(hollow);
+        expect(lid.genus()).toBe(0);
+        expect(lid.decompose().length).toBe(1);
+        // The middle of the plug, 4 mm under the rim: air in a ring, all plastic in a solid one.
+        const probe = kernel.Manifold.cube([1, 1, 1], true).translate([0, 36, 0]);
+        created.push(probe);
+        expect(shared(closed, probe, created)).toBeCloseTo(hollow ? 0 : 1, 6);
+        const at = clash(closed, withLugs, created);
+        for (const lift of [6, 2, 0]) expect(at(bayonet.turn, lift)).toBeLessThan(1e-6);
+        expect(at(0, 0)).toBeLessThan(1e-6);
+        expect(at(0, 0.8)).toBeGreaterThan(0.1);
+      }
+    } finally {
+      dispose(created);
+    }
+  });
+
   it("prints without support: the pot upright with its lugs, the lid turned over on its plate", async () => {
     const kernel = await runtime();
     const created: Solid[] = [];
