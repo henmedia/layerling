@@ -26349,7 +26349,7 @@ export function LayerlingEditor({
                     ...shapeParams,
                   }
                   : shapeParams,
-              ), workspaceSettingsRef.current.shapeCustomizations, { under: shapeParams.brickPlayUnder === null, pins: shapeParams.brickPlayPins === null, wall: shapeParams.brickWall === null }), getPrinterPlay()),
+              ), workspaceSettingsRef.current.shapeCustomizations, { under: shapeParams.brickPlayUnder === null, pins: shapeParams.brickPlayPins === null, bore: shapeParams.brickPlayBore === null, wall: shapeParams.brickWall === null }), getPrinterPlay()),
               ...(kind === "skadis" ? mcpSkadisMarks(params) : {}),
               // The roof's mark is no shape default either (see update_object), so it is handed in here.
               ...(roof || (kind === "polygon" && params.polygonRoof === true) ? { sides: 3, polygonFlat: false, polygonRoof: true } : {}),
@@ -27093,8 +27093,9 @@ export function LayerlingEditor({
           if (typeof params.boreRotation === "number" && Number.isFinite(params.boreRotation)) patch.boreRotation = normalizeBoreRotation(params.boreRotation) || undefined;
           // The underside's own fit is taken away with null, so that it follows brickPlay again (Discussion #1865).
           if (params.brickPlayUnder === null) patch.brickPlayUnder = undefined;
-          // So are the pins' own fit, to follow the underside, and the wall thickness, to be the usual one.
+          // So are the pins' own fit, to follow the underside, that of the holes in the tubes and the wall thickness, to be the usual one.
           if (params.brickPlayPins === null) patch.brickPlayPins = undefined;
+          if (params.brickPlayBore === null) patch.brickPlayBore = undefined;
           if (params.brickWall === null) patch.brickWall = undefined;
           Object.assign(patch, brickUpdatePatch(target, patch));
         }

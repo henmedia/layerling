@@ -4491,6 +4491,8 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "brick.playTubes": "Tüplerin geçmesi (mm)",
   "brick.playPins": "Pimlerin geçmesi (mm)",
   "brick.playPinsHint": "İnce pimler bir çıkıntı genişliğindeki blokları, tüpler daha geniş olanları tutar.",
+  "brick.playBore": "Tüplerin içindeki geçme (mm)",
+  "brick.playBoreHint": "Bir tüpün içine oturan çıkıntı için: blok yarım çıkıntı kaydırılarak konduğunda ya da bir çıkıntı genişliğindeki yuvarlak bloğun altında. Çok sıkıysa değeri artırın, çok gevşekse azaltın.",
   "brick.wall": "Duvar kalınlığı (mm)",
   "brick.wallHint": "Daha kalın duvarlarla bir blok, yalnızca kenarının çıkıntılara oturduğu yerde de tutar.",
   "brick.wallTouch": "Genelde {usual}; {touch} değerinden itibaren duvarlar çıkıntılara değer.",

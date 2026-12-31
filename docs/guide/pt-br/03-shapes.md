@@ -797,6 +797,7 @@ Encaixa nos pinos das peças de montar que você já tem.
 - {{ui:brick.scale}}: {{ui:brick.scale.large}} dobra tudo, {{ui:brick.scale.mini}} reduz à metade. {{ui:brick.scale.free}}: {{ui:brick.pitchHint}}
 - {{ui:brick.play}} ajusta o encaixe à sua impressora: imprima primeiro um bloco 2 × 2 e teste-o em blocos que você tem. Apertado demais: aumente em 0,05; frouxo demais: diminua. {{ui:brick.playForAll}}: {{ui:brick.playForAllHint}}
 - {{ui:brick.playUnderOwn}}: {{ui:brick.playUnderHint}} O valor é ajustado em {{ui:brick.playTubes}} / {{ui:brick.playPins}}.
+- {{ui:brick.playBore}}: {{ui:brick.playBoreHint}} Com 0, o furo tem 4,8 mm de largura no tamanho normal; ele não segue {{ui:brick.play}}. Ative {{ui:brick.playUnderOwn}} para vê-lo.
 - {{ui:brick.wall}}: {{ui:brick.wallHint}} No tamanho normal, 1,2 mm é o usual, e a partir de 1,5 mm as paredes tocam nos pinos abaixo. Teste primeiro em um bloco: paredes mais grossas deixam os blocos mais difíceis de separar. {{ui:brick.playForAll}} também repassa a espessura da parede.
 - {{ui:workspace.fitTestMake}}: {{ui:brick.fitTestHint}}
 

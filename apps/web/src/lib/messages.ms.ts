@@ -4491,6 +4491,8 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "brick.playTubes": "Kesesuaian tiub (mm)",
   "brick.playPins": "Kesesuaian pin (mm)",
   "brick.playPinsHint": "Pin nipis memegang blok selebar satu tonjolan; tiub memegang yang lebih lebar.",
+  "brick.playBore": "Kesesuaian di dalam tiub (mm)",
+  "brick.playBoreHint": "Untuk tonjolan yang masuk ke dalam tiub: apabila blok diletakkan teranjak setengah tonjolan, atau di bawah blok bulat selebar satu tonjolan. Naikkan nilai jika terlalu ketat, turunkan jika terlalu longgar.",
   "brick.wall": "Ketebalan dinding (mm)",
   "brick.wallHint": "Dengan dinding lebih tebal, blok juga melekat di tempat hanya tepinya berada di atas tonjolan.",
   "brick.wallTouch": "Biasanya {usual}; mulai {touch} dinding menyentuh tonjolan.",

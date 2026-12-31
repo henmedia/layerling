@@ -797,6 +797,7 @@ Passar på knopparna på de byggklossar du redan har.
 - {{ui:brick.scale}}: {{ui:brick.scale.large}} fördubblar allt, {{ui:brick.scale.mini}} halverar det. {{ui:brick.scale.free}}: {{ui:brick.pitchHint}}
 - {{ui:brick.play}} anpassar passningen till din skrivare: skriv först ut en 2 × 2-kloss och prova den på klossar du har. För trång: höj med 0,05; för lös: sänk. {{ui:brick.playForAll}}: {{ui:brick.playForAllHint}}
 - {{ui:brick.playUnderOwn}}: {{ui:brick.playUnderHint}} Värdet ställer du in under {{ui:brick.playTubes}} / {{ui:brick.playPins}}.
+- {{ui:brick.playBore}}: {{ui:brick.playBoreHint}} Vid 0 är hålet 4,8 mm brett i normal storlek; det följer inte {{ui:brick.play}}. Slå på {{ui:brick.playUnderOwn}} för att se fältet.
 - {{ui:brick.wall}}: {{ui:brick.wallHint}} Vid normal storlek är 1,2 mm vanligt, och från 1,5 mm rör väggarna vid knopparna under. Prova på en kloss först: tjockare väggar gör klossar svårare att dra isär. {{ui:brick.playForAll}} för även väggtjockleken vidare.
 - {{ui:workspace.fitTestMake}}: {{ui:brick.fitTestHint}}
 

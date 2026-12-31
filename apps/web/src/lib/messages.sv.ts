@@ -4599,6 +4599,8 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "brick.playTubes": "Rörens passning (mm)",
   "brick.playPins": "Stiftens passning (mm)",
   "brick.playPinsHint": "De tunna stiften håller klossar som är en knopp breda; rören håller bredare.",
+  "brick.playBore": "Passning inuti rören (mm)",
+  "brick.playBoreHint": "För en knopp som sitter inuti ett rör: när en kloss är förskjuten en halv knopp, eller under en rund kloss som är en knopp bred. Höj värdet om den sitter för hårt, sänk det om den är för lös.",
   "brick.wall": "Väggtjocklek (mm)",
   "brick.wallHint": "Med tjockare väggar håller en kloss även där bara kanten sitter på knoppar.",
   "brick.wallTouch": "{usual} är det vanliga; från {touch} rör väggarna vid knopparna.",

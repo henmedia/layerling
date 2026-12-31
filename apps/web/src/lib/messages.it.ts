@@ -4592,6 +4592,8 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   "brick.playTubes": "Gioco dei tubi (mm)",
   "brick.playPins": "Gioco dei perni (mm)",
   "brick.playPinsHint": "I perni sottili tengono i mattoncini larghi un bottoncino; i tubi tengono quelli più larghi.",
+  "brick.playBore": "Gioco dentro i tubi (mm)",
+  "brick.playBoreHint": "Per un bottoncino che entra in un tubo: quando un mattoncino è spostato di mezzo bottoncino, o sotto un mattoncino rotondo largo un bottoncino. Aumenta il valore se è troppo stretto, riducilo se è troppo lento.",
   "brick.wall": "Spessore delle pareti (mm)",
   "brick.wallHint": "Con pareti più spesse un mattoncino tiene anche dove solo il suo bordo poggia sui bottoncini.",
   "brick.wallTouch": "Di solito è {usual}; da {touch} in poi le pareti toccano i bottoncini.",

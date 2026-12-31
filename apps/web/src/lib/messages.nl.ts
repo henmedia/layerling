@@ -4508,6 +4508,8 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "brick.playTubes": "Passing van de buisjes (mm)",
   "brick.playPins": "Passing van de pennen (mm)",
   "brick.playPinsHint": "De dunne pennen houden stenen van één nop breed vast; de buisjes houden bredere vast.",
+  "brick.playBore": "Passing in de buisjes (mm)",
+  "brick.playBoreHint": "Voor een nop die in een buisje zit: als een steen een halve nop verschoven staat, of onder een ronde steen van één nop breed. Verhoog de waarde als het te strak zit, verlaag hem als het te los zit.",
   "brick.wall": "Wanddikte (mm)",
   "brick.wallHint": "Met dikkere wanden houdt een steen ook waar alleen de rand op noppen zit.",
   "brick.wallTouch": "{usual} is gebruikelijk; vanaf {touch} raken de wanden de noppen.",

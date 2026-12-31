@@ -806,6 +806,8 @@ export type ShapeCustomization = {
   brickPlayUnder?: number;
   /** The fit of the thin pins under a row one stud wide, in mm; left out, they follow the underside (Discussion #1865). */
   brickPlayPins?: number;
+  /** The fit of the round holes inside the tubes, in mm, added to them; left out, they are as wide as a stud (Discussion #1865). */
+  brickPlayBore?: number;
   /** How thick the walls round the hollow are, in mm at the normal scale; left out, 1.2 (Discussion #1865). */
   brickWall?: number;
   brickArm?: number;
@@ -2756,6 +2758,8 @@ export type WorkplaneShape = {
   brickPlayUnder?: number;
   /** The fit of the thin pins under a row one stud wide, in mm; left out, they follow the underside (Discussion #1865). */
   brickPlayPins?: number;
+  /** The fit of the round holes inside the tubes, in mm, added to them; left out, they are as wide as a stud (Discussion #1865). */
+  brickPlayBore?: number;
   /** How thick the walls round the hollow are, in mm at the normal scale; left out, 1.2 (Discussion #1865). */
   brickWall?: number;
   brickArm?: number;

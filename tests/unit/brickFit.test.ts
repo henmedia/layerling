@@ -100,14 +100,14 @@ describe("a fit of its own for the underside (Discussion #1865)", () => {
   const fitOf = (fields: Parameters<typeof brickSettings>[0]) => brickFitOf(brickSettings(fields));
 
   it("hands on what the brick has: both fits, only the one on top, or only the one underneath, with the pins and walls it has", () => {
-    expect(fitOf({ brickPlay: 0.1 })).toEqual({ play: 0.1, under: null, pins: null, wall: null });
-    expect(fitOf({ brickPlay: 0, brickPlayUnder: 0.1 })).toEqual({ play: 0, under: 0.1, pins: null, wall: null });
+    expect(fitOf({ brickPlay: 0.1 })).toEqual({ play: 0.1, under: null, pins: null, bore: null, wall: null });
+    expect(fitOf({ brickPlay: 0, brickPlayUnder: 0.1 })).toEqual({ play: 0, under: 0.1, pins: null, bore: null, wall: null });
     // No tubes or pins: a gear, loose studs, a solid baseplate.
     for (const fields of [{ brickType: "gear" }, { brickType: "looseStuds" }, { brickHollow: false }] as const) expect(fitOf({ ...fields, brickPlay: 0.1, brickPlayUnder: 0.2 })).toEqual({ play: 0.1 });
     // A brick of one stud has walls, too.
     expect(fitOf({ brickLength: 1, brickWidth: 1, brickPlay: 0.1, brickPlayUnder: 0.2 })).toEqual({ play: 0.1, wall: null });
     expect(fitOf({ brickType: "studHoles", brickPlay: 0.1 })).toEqual({ under: 0.1 });
-    expect(fitOf({ brickType: "undersideHole", brickPlay: 0.1, brickPlayUnder: 0 })).toEqual({ under: 0, pins: null, wall: null });
+    expect(fitOf({ brickType: "undersideHole", brickPlay: 0.1, brickPlayUnder: 0 })).toEqual({ under: 0, pins: null, bore: null, wall: null });
   });
 
   it("gives every brick both, and lets the underside follow again", () => {

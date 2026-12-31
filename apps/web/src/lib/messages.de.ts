@@ -4507,6 +4507,8 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "brick.playTubes": "Passung der Röhren (mm)",
   "brick.playPins": "Passung der Stifte (mm)",
   "brick.playPinsHint": "Die dünnen Stifte halten Steine, die eine Noppe breit sind; breitere halten mit den Röhren.",
+  "brick.playBore": "Passung in den Röhren (mm)",
+  "brick.playBoreHint": "Für eine Noppe, die in einer Röhre steckt: wenn ein Stein um eine halbe Noppe versetzt sitzt, oder unter einem runden Stein, der eine Noppe breit ist. Hält es zu fest, den Wert erhöhen; ist es zu locker, senken.",
   "brick.wall": "Wandstärke (mm)",
   "brick.wallHint": "Mit dickeren Wänden hält ein Stein auch dort, wo er nur mit dem Rand auf Noppen sitzt.",
   "brick.wallTouch": "Üblich sind {usual}; ab {touch} berühren die Wände die Noppen.",

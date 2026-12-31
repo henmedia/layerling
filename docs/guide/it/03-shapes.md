@@ -797,6 +797,7 @@ Si incastra sui bottoncini dei mattoncini da costruzione che hai già.
 - {{ui:brick.scale}}: {{ui:brick.scale.large}} raddoppia tutto, {{ui:brick.scale.mini}} lo dimezza. {{ui:brick.scale.free}}: {{ui:brick.pitchHint}}
 - {{ui:brick.play}} regola l'incastro sulla tua stampante: stampa prima un mattoncino 2 × 2 e provalo su mattoncini che hai già. Troppo stretto: aumentalo di 0,05; troppo largo: diminuiscilo. {{ui:brick.playForAll}}: {{ui:brick.playForAllHint}}
 - {{ui:brick.playUnderOwn}}: {{ui:brick.playUnderHint}} Il valore si imposta in {{ui:brick.playTubes}} / {{ui:brick.playPins}}.
+- {{ui:brick.playBore}}: {{ui:brick.playBoreHint}} Con 0 il foro è largo 4,8 mm nella misura normale; non segue {{ui:brick.play}}. Attiva {{ui:brick.playUnderOwn}} per vederlo.
 - {{ui:brick.wall}}: {{ui:brick.wallHint}} Alla dimensione normale 1,2 mm è il valore consueto, e da 1,5 mm in su le pareti toccano i bottoncini sottostanti. Provalo prima su un solo mattoncino: con pareti più spesse i mattoncini si separano con più fatica. {{ui:brick.playForAll}} applica anche lo spessore parete.
 - {{ui:workspace.fitTestMake}}: {{ui:brick.fitTestHint}}
 

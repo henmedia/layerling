@@ -797,6 +797,7 @@ Z 방향으로 층층이 쌓은 복사본(격자나 링 더미 등)은 표면 �
 - {{ui:brick.scale}}: {{ui:brick.scale.large}}는 모든 것을 2배로, {{ui:brick.scale.mini}}는 절반으로 만듭니다. {{ui:brick.scale.free}}: {{ui:brick.pitchHint}}
 - {{ui:brick.play}}는 프린터에 맞게 맞춤을 조정합니다. 먼저 2 × 2 블록을 출력해 가지고 있는 블록에 끼워 보세요. 너무 꽉 끼면 0.05 올리고, 너무 헐거우면 내립니다. {{ui:brick.playForAll}}: {{ui:brick.playForAllHint}}
 - {{ui:brick.playUnderOwn}}: {{ui:brick.playUnderHint}} 값은 {{ui:brick.playTubes}} / {{ui:brick.playPins}}에서 설정합니다.
+- {{ui:brick.playBore}}: {{ui:brick.playBoreHint}} 0이면 구멍의 너비는 기본 크기에서 4.8 mm이며, {{ui:brick.play}} 값을 따르지 않습니다. 이 항목을 보려면 {{ui:brick.playUnderOwn}} 항목을 켜세요.
 - {{ui:brick.wall}}: {{ui:brick.wallHint}} 일반 크기에서는 1.2 mm가 보통이며, 1.5 mm부터는 벽이 아래 돌기에 닿습니다. 먼저 블록 하나로 시험해 보세요. 벽이 두꺼울수록 블록을 떼어 내기 어려워집니다. {{ui:brick.playForAll}} 기능은 벽 두께도 함께 전달합니다.
 - {{ui:workspace.fitTestMake}}: {{ui:brick.fitTestHint}}
 

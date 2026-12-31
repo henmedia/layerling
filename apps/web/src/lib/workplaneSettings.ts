@@ -1008,8 +1008,9 @@ export function normalizeShapeCustomizations(value: unknown, fallback: ShapeCust
       entry.boreRotation = turned || undefined;
       // The underside's own fit (Discussion #1865); null takes it away, so the underside follows the fit again.
       entry.brickPlayUnder = source.brickPlayUnder === null ? undefined : optionalShapeNumber(source.brickPlayUnder, fallbackEntry?.brickPlayUnder, BRICK_LIMITS.brickPlay.min, BRICK_LIMITS.brickPlay.max);
-      // The pins' own fit and the wall thickness are taken away by null in the same way.
+      // The pins' own fit, that of the holes in the tubes and the wall thickness are taken away by null in the same way.
       entry.brickPlayPins = source.brickPlayPins === null ? undefined : optionalShapeNumber(source.brickPlayPins, fallbackEntry?.brickPlayPins, BRICK_LIMITS.brickPlay.min, BRICK_LIMITS.brickPlay.max);
+      entry.brickPlayBore = source.brickPlayBore === null ? undefined : optionalShapeNumber(source.brickPlayBore, fallbackEntry?.brickPlayBore, BRICK_LIMITS.brickPlay.min, BRICK_LIMITS.brickPlay.max);
       entry.brickWall = source.brickWall === null ? undefined : optionalShapeNumber(source.brickWall, fallbackEntry?.brickWall, BRICK_WALL_LIMITS.min, BRICK_WALL_LIMITS.max);
     }
     if (kind === "braille") {

@@ -796,6 +796,7 @@ Fits the studs of toy bricks you already have.
 - {{ui:brick.scale}}: {{ui:brick.scale.large}} doubles everything, {{ui:brick.scale.mini}} halves it. {{ui:brick.scale.free}}: {{ui:brick.pitchHint}}
 - {{ui:brick.play}} adjusts the fit to your printer: print a 2 × 2 brick first and try it on bricks you have. Too tight, raise it by 0.05; too loose, lower it. {{ui:brick.playForAll}} puts the value you found on every brick in the design and starts new bricks with it, in new designs too. Locked bricks and bricks in groups keep theirs.
 - {{ui:brick.playUnderOwn}} is for a printer that needs another value underneath than on the studs: {{ui:brick.playTubes}} then sets the tubes under wider bricks, {{ui:brick.playPins}} the thin pins under bricks one stud wide, and {{ui:brick.play}} only the studs. Until you turn it on, the underside follows {{ui:brick.play}}. The holes for studs and the underside to cut out have no fit for studs, only the one for the underside.
+- {{ui:brick.playBore}}: {{ui:brick.playBoreHint}} At 0 the hole is 4.8 mm wide at the normal size; it does not follow {{ui:brick.play}}. Turn on {{ui:brick.playUnderOwn}} to see it.
 - {{ui:brick.wall}}: {{ui:brick.wallHint}} 1.2 mm is usual at the normal size, and from 1.5 mm on the walls touch the studs below. Try it on one brick first: thicker walls make bricks harder to pull apart. {{ui:brick.playForAll}} hands the wall thickness on as well.
 - {{ui:workspace.fitTestMake}}: {{ui:brick.fitTestHint}}
 

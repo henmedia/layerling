@@ -4508,6 +4508,8 @@ export const MESSAGES_EN = {
   "brick.playTubes": "Fit of the tubes (mm)",
   "brick.playPins": "Fit of the pins (mm)",
   "brick.playPinsHint": "The thin pins hold bricks one stud wide; the tubes hold wider ones.",
+  "brick.playBore": "Fit inside the tubes (mm)",
+  "brick.playBoreHint": "For a stud that sits inside a tube: when a brick is set half a stud over, or under a round brick one stud wide. Raise the value if it holds too tight, lower it if it is too loose.",
   "brick.wall": "Wall thickness (mm)",
   "brick.wallHint": "With thicker walls a brick also holds where only its edge sits on studs.",
   "brick.wallTouch": "{usual} is usual; from {touch} on the walls touch the studs.",

@@ -4803,6 +4803,8 @@ export const MESSAGES_CS: Record<MessageKey, string> & Partial<Record<PluralMess
   "brick.playTubes": "Vůle trubiček (mm)",
   "brick.playPins": "Vůle kolíků (mm)",
   "brick.playPinsHint": "Tenké kolíky drží kostky široké jeden výstupek; širší drží trubičky.",
+  "brick.playBore": "Vůle uvnitř trubiček (mm)",
+  "brick.playBoreHint": "Pro výstupek, který sedí uvnitř trubičky: když je kostka posunutá o půl výstupku, nebo pod kulatou kostkou širokou jeden výstupek. Drží-li příliš pevně, hodnotu zvyšte; je-li příliš volná, snižte ji.",
   "brick.wall": "Tloušťka stěn (mm)",
   "brick.wallHint": "Se silnějšími stěnami drží kostka i tam, kde na výstupcích sedí jen okrajem.",
   "brick.wallTouch": "Obvyklé je {usual}; od {touch} se stěny dotýkají výstupků.",

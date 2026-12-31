@@ -797,6 +797,7 @@ Se potrivește pe butonii pieselor de construcție pe care le ai deja.
 - {{ui:brick.scale}}: {{ui:brick.scale.large}} dublează totul, {{ui:brick.scale.mini}} îl înjumătățește. {{ui:brick.scale.free}}: {{ui:brick.pitchHint}}
 - {{ui:brick.play}} potrivește ajustajul la imprimanta ta: printează mai întâi o cărămidă 2 × 2 și încearc-o pe cărămizi pe care le ai. Prea strâns: mărește cu 0,05; prea larg: micșorează. {{ui:brick.playForAll}}: {{ui:brick.playForAllHint}}
 - {{ui:brick.playUnderOwn}}: {{ui:brick.playUnderHint}} Valoarea se setează la {{ui:brick.playTubes}} / {{ui:brick.playPins}}.
+- {{ui:brick.playBore}}: {{ui:brick.playBoreHint}} La 0, gaura are 4,8 mm lățime la dimensiunea normală; nu urmează {{ui:brick.play}}. Activează {{ui:brick.playUnderOwn}} ca să o vezi.
 - {{ui:brick.wall}}: {{ui:brick.wallHint}} La dimensiunea normală, 1,2 mm este valoarea obișnuită, iar de la 1,5 mm pereții ating nopii de dedesubt. Încearcă mai întâi pe o singură cărămidă: cu pereți mai groși, cărămizile se desprind mai greu. {{ui:brick.playForAll}} transmite mai departe și grosimea peretelui.
 - {{ui:workspace.fitTestMake}}: {{ui:brick.fitTestHint}}
 

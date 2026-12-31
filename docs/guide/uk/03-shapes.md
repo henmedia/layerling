@@ -796,6 +796,7 @@ summary: Бібліотека фігур, розміри числом і мар�
 - {{ui:brick.scale}}: {{ui:brick.scale.large}} подвоює все, {{ui:brick.scale.mini}} зменшує вдвічі. {{ui:brick.scale.free}}: {{ui:brick.pitchHint}}
 - {{ui:brick.play}} підганяє посадку під ваш принтер: спершу надрукуйте цеглинку 2 × 2 і приміряйте її до своїх цеглинок. Якщо надто туго, збільште значення на 0,05; якщо надто вільно, зменште його. {{ui:brick.playForAll}}: {{ui:brick.playForAllHint}}
 - {{ui:brick.playUnderOwn}}: {{ui:brick.playUnderHint}} Значення задається в полі {{ui:brick.playTubes}} / {{ui:brick.playPins}}.
+- {{ui:brick.playBore}}: {{ui:brick.playBoreHint}} За 0 ширина отвору у звичайному розмірі 4,8 мм; від параметра {{ui:brick.play}} вона не залежить. Щоб побачити це поле, увімкніть {{ui:brick.playUnderOwn}}.
 - {{ui:brick.wall}}: {{ui:brick.wallHint}} За звичайного розміру типово 1,2 мм, а від 1,5 мм стінки торкаються шипів знизу. Спочатку перевірте на одній цеглинці: із товщими стінками цеглинки важче роз'єднувати. {{ui:brick.playForAll}} передає далі також товщину стінки.
 - {{ui:workspace.fitTestMake}}: {{ui:brick.fitTestHint}}
 

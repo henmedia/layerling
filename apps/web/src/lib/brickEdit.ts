@@ -43,8 +43,9 @@ function brickPatch(shape: WorkplaneShape, asked: BrickFields, unstretch: boolea
     boreRotation: settings.boreRotation,
     // The underside's own fit likewise: without one it follows the fit again.
     brickPlayUnder: settings.brickPlayUnder,
-    // And the pins' own fit and the wall thickness, which follow the underside and the usual one.
+    // And the pins' own fit, that of the holes in the tubes and the wall thickness, which follow the underside and the usual ones.
     brickPlayPins: settings.brickPlayPins,
+    brickPlayBore: settings.brickPlayBore,
     brickWall: settings.brickWall,
     // The same for the distance between studs, which only the free scale has.
     brickPitch: settings.brickPitch,

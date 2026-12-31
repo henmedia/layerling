@@ -796,6 +796,7 @@ summary: Библиотека фигур, размеры числами и ма�
 - {{ui:brick.scale}}: {{ui:brick.scale.large}} увеличивает всё вдвое, {{ui:brick.scale.mini}} уменьшает вдвое. {{ui:brick.scale.free}}: {{ui:brick.pitchHint}}
 - {{ui:brick.play}} подгоняет посадку под ваш принтер: сначала напечатайте кирпичик 2 × 2 и примерьте его к своим деталям. Слишком туго — увеличьте на 0,05; слишком свободно — уменьшите. {{ui:brick.playForAll}}: {{ui:brick.playForAllHint}}
 - {{ui:brick.playUnderOwn}}: {{ui:brick.playUnderHint}} Значение задаётся в поле {{ui:brick.playTubes}} / {{ui:brick.playPins}}.
+- {{ui:brick.playBore}}: {{ui:brick.playBoreHint}} При 0 ширина отверстия в обычном размере 4,8 мм; от параметра {{ui:brick.play}} она не зависит. Чтобы увидеть это поле, включите {{ui:brick.playUnderOwn}}.
 - {{ui:brick.wall}}: {{ui:brick.wallHint}} При обычном размере стандарт — 1,2 мм, а от 1,5 мм стенки касаются шипов снизу. Сначала проверьте на одном кирпичике: с более толстыми стенками кирпичики труднее разъединять. {{ui:brick.playForAll}} передаёт дальше и толщину стенки.
 - {{ui:workspace.fitTestMake}}: {{ui:brick.fitTestHint}}
 

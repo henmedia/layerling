@@ -4497,6 +4497,8 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "brick.playTubes": "A csövek illesztése (mm)",
   "brick.playPins": "A csapok illesztése (mm)",
   "brick.playPinsHint": "A vékony csapok az egy bütyök széles kockákat tartják; a szélesebbeket a csövek.",
+  "brick.playBore": "Illesztés a csövekben (mm)",
+  "brick.playBoreHint": "A cső belsejében ülő bütyökhöz: ha egy kocka fél bütyökkel eltolva áll, vagy egy bütyök széles kerek kocka alatt. Ha túl szoros, növeld az értéket; ha túl laza, csökkentsd.",
   "brick.wall": "Falvastagság (mm)",
   "brick.wallHint": "Vastagabb falakkal a kocka ott is tart, ahol csak a széle ül bütykökön.",
   "brick.wallTouch": "A szokásos érték {usual}; {touch} értéktől a falak hozzáérnek a bütykökhöz.",

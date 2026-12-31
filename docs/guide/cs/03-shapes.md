@@ -796,6 +796,7 @@ Pasuje na čepy stavebnicových kostek, které už máte.
 - {{ui:brick.scale}}: {{ui:brick.scale.large}} všechno zdvojnásobí, {{ui:brick.scale.mini}} zmenší na polovinu. {{ui:brick.scale.free}}: {{ui:brick.pitchHint}}
 - {{ui:brick.play}} přizpůsobí vůli vaší tiskárně: nejdřív vytiskněte kostku 2 × 2 a vyzkoušejte ji na kostkách, které máte. Příliš pevně: zvyšte o 0,05; příliš volně: snižte. {{ui:brick.playForAll}}: {{ui:brick.playForAllHint}}
 - {{ui:brick.playUnderOwn}}: {{ui:brick.playUnderHint}} Hodnotu nastavíte v poli {{ui:brick.playTubes}} / {{ui:brick.playPins}}.
+- {{ui:brick.playBore}}: {{ui:brick.playBoreHint}} Při hodnotě 0 je otvor v normální velikosti široký 4,8 mm; neřídí se podle {{ui:brick.play}}. Zobrazí se po zapnutí {{ui:brick.playUnderOwn}}.
 - {{ui:brick.wall}}: {{ui:brick.wallHint}} Při normální velikosti je obvyklých 1,2 mm a od 1,5 mm se stěny dotýkají výstupků dole. Vyzkoušejte to nejprve na jedné kostce: se silnějšími stěnami se kostky hůře rozpojují. {{ui:brick.playForAll}} předává dál také tloušťku stěny.
 - {{ui:workspace.fitTestMake}}: {{ui:brick.fitTestHint}}
 

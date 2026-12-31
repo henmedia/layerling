@@ -5053,6 +5053,8 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "brick.playTubes": "Rørenes pasning (mm)",
   "brick.playPins": "Stifternes pasning (mm)",
   "brick.playPinsHint": "De tynde stifter holder klodser, der er én knop brede; rørene holder bredere.",
+  "brick.playBore": "Pasning inde i rørene (mm)",
+  "brick.playBoreHint": "For en knop, der sidder inde i et rør: når en klods er forskudt en halv knop, eller under en rund klods, der er én knop bred. Hæv værdien, hvis den sidder for stramt, og sænk den, hvis den er for løs.",
   "brick.wall": "Vægtykkelse (mm)",
   "brick.wallHint": "Med tykkere vægge holder en klods også dér, hvor kun kanten sidder på knopper.",
   "brick.wallTouch": "{usual} er det normale; fra {touch} rører væggene knopperne.",

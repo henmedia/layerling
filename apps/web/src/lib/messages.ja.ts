@@ -4499,6 +4499,8 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "brick.playTubes": "チューブのはめ合い（mm）",
   "brick.playPins": "ピンのはめ合い（mm）",
   "brick.playPinsHint": "細いピンはポッチ 1 個幅のブロックを、チューブはそれより幅の広いブロックを保持します。",
+  "brick.playBore": "チューブ内側のはめ合い（mm）",
+  "brick.playBoreHint": "チューブの内側に入るポッチ用です。ブロックを半ポッチずらして置くときや、幅 1 ポッチの丸いブロックの下で使われます。きつすぎるときは値を上げ、ゆるすぎるときは下げます。",
   "brick.wall": "壁の厚さ（mm）",
   "brick.wallHint": "壁を厚くすると、端だけがポッチにのっている場所でもブロックが保持されます。",
   "brick.wallTouch": "通常は {usual} です。{touch} から壁がポッチに触れます。",

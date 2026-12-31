@@ -797,6 +797,7 @@ Illeszkedik a már meglévő építőkockáid bütykeire.
 - {{ui:brick.scale}}: {{ui:brick.scale.large}} mindent megkétszerez, {{ui:brick.scale.mini}} megfelez. {{ui:brick.scale.free}}: {{ui:brick.pitchHint}}
 - {{ui:brick.play}} a nyomtatódhoz igazítja az illesztést: előbb nyomtass egy 2 × 2-es kockát, és próbáld ki a meglévő kockáidon. Túl szoros: emeld 0,05-tel; túl laza: csökkentsd. {{ui:brick.playForAll}}: {{ui:brick.playForAllHint}}
 - {{ui:brick.playUnderOwn}}: {{ui:brick.playUnderHint}} Az értéket itt állítod be: {{ui:brick.playTubes}} / {{ui:brick.playPins}}.
+- {{ui:brick.playBore}}: {{ui:brick.playBoreHint}} 0 értéknél a furat normál méretben 4,8 mm széles; nem követi ezt: {{ui:brick.play}}. A megjelenítéséhez kapcsold be ezt: {{ui:brick.playUnderOwn}}.
 - {{ui:brick.wall}}: {{ui:brick.wallHint}} Normál méretnél 1,2 mm a szokásos, és 1,5 mm-től a falak már hozzáérnek az alatta lévő bütykökhöz. Először egyetlen kockán próbáld ki: vastagabb falakkal nehezebb szétszedni a kockákat. A {{ui:brick.playForAll}} a falvastagságot is továbbadja.
 - {{ui:workspace.fitTestMake}}: {{ui:brick.fitTestHint}}
 

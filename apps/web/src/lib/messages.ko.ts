@@ -4491,6 +4491,8 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "brick.playTubes": "튜브 맞춤(mm)",
   "brick.playPins": "핀 맞춤(mm)",
   "brick.playPinsHint": "가는 핀은 돌기 하나 너비의 블록을 잡고, 튜브는 더 넓은 블록을 잡습니다.",
+  "brick.playBore": "튜브 안쪽 맞춤(mm)",
+  "brick.playBoreHint": "튜브 안에 들어가는 돌기에 적용됩니다. 블록을 돌기 반 칸만큼 어긋나게 놓을 때나 돌기 하나 너비의 둥근 블록 아래가 그렇습니다. 너무 빡빡하면 값을 올리고, 너무 헐거우면 낮추세요.",
   "brick.wall": "벽 두께(mm)",
   "brick.wallHint": "벽이 두꺼우면 가장자리만 돌기 위에 놓인 곳에서도 블록이 고정됩니다.",
   "brick.wallTouch": "보통 {usual}이며, {touch}부터 벽이 돌기에 닿습니다.",
