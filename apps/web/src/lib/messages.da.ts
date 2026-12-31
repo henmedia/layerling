@@ -10734,7 +10734,7 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "panelScale.sliderSlotAdded": "Skydespalte tilføjet",
   "prop.panelScaleTypeHint": "Drejeknap placerer streger på en cirkelbue; skyder lægger dem langs en lige linje.",
   "prop.panelScaleAngleHint": "Samlet vinkel med åbning nederst. Ved 360° udelades den dobbelte slutstreg.",
-  "prop.panelScaleRotationHint": "Drejer buen med uret; teksterne bliver stående lodret. Ved en vinkel på 270° går den med 45° fra kl. 9 til kl. 6.",
+  "prop.panelScaleRotationHint": "Drejer buen med uret; teksterne bliver stående opret. Ved en vinkel på 270° går den med 45° fra kl. 9 til kl. 6.",
   "prop.panelScaleLabelsHint": "Ord adskilt af kommaer, f.eks. AUX, CD, Radio: hvert ord får en hovedstreg. Lad feltet være tomt for tal.",
   "prop.panelScaleStepsHint": "Antal intervaller mellem første og sidste værdi.",
   "prop.panelScaleMinorHint": "Kortere mellemstreger mellem hvert par hovedstreger.",
