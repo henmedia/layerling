@@ -468,6 +468,7 @@ export const settingKinds = {
   boxFrameX: ["box", "cube", "roundedBox"],
   boxFrameY: ["box", "cube", "roundedBox"],
   boxFrameZ: ["box", "cube", "roundedBox"],
+  boxFrameEven: ["box", "cube", "roundedBox"],
   boxFrameInnerOwn: ["box", "cube", "roundedBox"],
   boxFrameInnerRadius: ["box", "cube", "roundedBox"],
   boxFrameInnerEach: ["box", "cube", "roundedBox"],

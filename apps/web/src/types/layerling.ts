@@ -1252,6 +1252,8 @@ export type ShapeCustomization = {
   boxFrameX?: number;
   boxFrameY?: number;
   boxFrameZ?: number;
+  /** An even wall while the opening up is 0 (a tube): thinner than the corners' rounding if set so, the opening's corners following the outside at the wall's distance (Discussion #3240). Unset in older designs, which keep their look. */
+  boxFrameEven?: boolean;
   /** The frame's opening from above with corners of its own rounding: off (unset), they follow the outside corners. */
   boxFrameInnerOwn?: boolean;
   /** The rounding of the opening's corners in mm, while boxFrameInnerOwn is on. */
@@ -3298,6 +3300,8 @@ export type WorkplaneShape = {
   boxFrameX?: number;
   boxFrameY?: number;
   boxFrameZ?: number;
+  /** An even wall while the opening up is 0 (a tube): thinner than the corners' rounding if set so, the opening's corners following the outside at the wall's distance (Discussion #3240). Unset in older designs, which keep their look. */
+  boxFrameEven?: boolean;
   /** The frame's opening from above with corners of its own rounding: off (unset), they follow the outside corners. */
   boxFrameInnerOwn?: boolean;
   /** The rounding of the opening's corners in mm, while boxFrameInnerOwn is on. */

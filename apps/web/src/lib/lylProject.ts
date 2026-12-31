@@ -3279,7 +3279,7 @@ function validateShapeDefinition(definition: Record<string, unknown>, label: str
   if ((kind === "box" || kind === "roundedBox") && definition.boxFrame !== undefined && typeof definition.boxFrame !== "boolean") {
     throw new Error(`${label}.boxFrame must be true or false`);
   }
-  for (const field of ["boxFrameInnerOwn", "boxFrameInnerEach"] as const) {
+  for (const field of ["boxFrameEven", "boxFrameInnerOwn", "boxFrameInnerEach"] as const) {
     if ((kind === "box" || kind === "roundedBox") && definition[field] !== undefined && typeof definition[field] !== "boolean") {
       throw new Error(`${label}.${field} must be true or false`);
     }

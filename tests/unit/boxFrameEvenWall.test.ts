@@ -1,0 +1,194 @@
+import manifoldModule from "manifold-3d";
+import * as THREE from "three";
+import { beforeAll, describe, expect, it } from "vitest";
+import { getShapeProperties } from "@/components/workplane/ShapeInspector";
+import { boxFrameOpeningRadius, createBoxFrameGeometry, maxBoxFrameOpening, shapeBoxFrame } from "@/lib/boxFrame";
+import { createBoxFrameWithEndsGeometry } from "@/lib/boxFrameEnds";
+import { rememberManifoldRuntime } from "@/lib/manifoldHandle";
+import { scaleShapesByPercent } from "@/lib/scaleByPercent";
+import { DEFAULT_WORKPLANE_WORKSPACE } from "@/lib/workplaneSettings";
+import type { WorkplaneShape } from "@/types/layerling";
+
+/*
+ * The even wall of a square tube (Discussion #3240): a Rounded box as a frame with the opening up at 0 may have a wall
+ * thinner than its corners' rounding, and the opening's corners follow the outside at the wall's distance.
+ */
+
+beforeAll(async () => {
+  const runtime = await manifoldModule();
+  runtime.setup();
+  rememberManifoldRuntime(runtime);
+});
+
+function tube(extra: Partial<WorkplaneShape> = {}): WorkplaneShape {
+  return {
+    id: "tube", name: "Rounded box", kind: "roundedBox", x: 0, z: 0, elevation: 0, size: 60, width: 60, depth: 60, height: 20, rotation: 0, color: "#e74c3c",
+    boxFrame: true, boxFrameEven: true, cornerFillet: 10, topBottomFillet: 0, boxFrameX: 54, boxFrameY: 54, boxFrameZ: 0, roundedBoxQuality: 16, ...extra,
+  } as WorkplaneShape;
+}
+
+function draw(shape: WorkplaneShape) {
+  return createBoxFrameWithEndsGeometry(shape.width!, shape.height, shape.depth!, shapeBoxFrame(shape)!, shape.roundedBoxQuality);
+}
+
+function triangles(geometry: THREE.BufferGeometry) {
+  const position = (geometry.index ? geometry.toNonIndexed() : geometry).getAttribute("position");
+  return Array.from({ length: position.count / 3 }, (_, n) => [0, 1, 2].map((corner) => new THREE.Vector3().fromBufferAttribute(position, n * 3 + corner)));
+}
+
+const volume = (geometry: THREE.BufferGeometry) => triangles(geometry).reduce((sum, [a, b, c]) => sum + a.dot(b.clone().cross(c)) / 6, 0);
+
+function openEdges(geometry: THREE.BufferGeometry) {
+  const key = (point: THREE.Vector3) => point.toArray().map((value) => Math.round(value * 1000)).join(",");
+  const edges = new Map<string, number>();
+  for (const corners of triangles(geometry)) {
+    corners.forEach((corner, index) => {
+      const [from, to] = [key(corner), key(corners[(index + 1) % 3])];
+      edges.set(`${from}|${to}`, (edges.get(`${from}|${to}`) ?? 0) + 1);
+      edges.set(`${to}|${from}`, (edges.get(`${to}|${from}`) ?? 0) - 1);
+    });
+  }
+  return [...edges.values()].filter((count) => count !== 0).length;
+}
+
+/** The thinnest and the thickest wall, measured from points on the opening's true outline to the outside's. */
+function walls(shape: WorkplaneShape) {
+  const frame = shapeBoxFrame(shape)!;
+  const distance = (x: number, z: number) => {
+    // How far a point inside is from the outside of the rounded outline.
+    const corner = (z < 0 ? (x < 0 ? 0 : 1) : x > 0 ? 2 : 3);
+    const radius = frame.radii?.[corner] ?? 0;
+    const dx = Math.abs(x) - (shape.width! / 2 - radius);
+    const dz = Math.abs(z) - (shape.depth! / 2 - radius);
+    return dx > 0 && dz > 0 ? radius - Math.hypot(dx, dz) : radius - Math.max(dx, dz);
+  };
+  const found: number[] = [];
+  [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(([sx, sz], index) => {
+    const radius = frame.innerRadii?.[index] ?? 0;
+    for (let step = 0; step <= 40; step += 1) {
+      const angle = (step / 40) * (Math.PI / 2);
+      found.push(distance(sx * (frame.x / 2 - radius + radius * Math.cos(angle)), sz * (frame.y / 2 - radius + radius * Math.sin(angle))));
+    }
+  });
+  return { thinnest: Math.min(...found), thickest: Math.max(...found) };
+}
+
+const area = (width: number, depth: number, radius: number) => width * depth - (4 - Math.PI) * radius * radius;
+
+describe("even wall of a square tube", () => {
+  it("lets the wall be thinner than the corners and rounds the opening by the outside less the wall", () => {
+    expect(shapeBoxFrame(tube())).toMatchObject({ x: 54, y: 54, z: 0, radii: [10, 10, 10, 10], innerRadii: [7, 7, 7, 7] });
+    const { thinnest, thickest } = walls(tube());
+    expect(thinnest).toBeCloseTo(3);
+    expect(thickest).toBeCloseTo(3);
+  });
+
+  it("leaves a design without it as it was: the wall at least the corner, the opening rounded like the outside", () => {
+    for (const older of [undefined, false]) {
+      expect(shapeBoxFrame(tube({ boxFrameEven: older }))).toMatchObject({ x: 40, y: 40, innerRadii: [10, 10, 10, 10] });
+      expect(shapeBoxFrame(tube({ boxFrameEven: older, boxFrameX: undefined, boxFrameY: undefined }))).toMatchObject({ x: 40, y: 40 });
+    }
+  });
+
+  it("does nothing while an opening goes through from the front or the side", () => {
+    for (const boxFrameZ of [undefined, 0.5, 12]) {
+      expect(shapeBoxFrame(tube({ boxFrameZ }))).toEqual(shapeBoxFrame(tube({ boxFrameZ, boxFrameEven: undefined })));
+    }
+  });
+
+  it("does nothing without an opening from above: the solid body keeps its rounded corners", () => {
+    for (const none of [{ boxFrameX: 0 }, { boxFrameY: 0 }, { boxFrameX: 0, boxFrameY: 0 }]) {
+      const shape = tube(none);
+      expect(shapeBoxFrame(shape)).toEqual(shapeBoxFrame({ ...shape, boxFrameEven: undefined }));
+      expect(Math.abs(volume(draw(shape)) / (area(60, 60, 10) * 20) - 1)).toBeLessThan(0.002);
+    }
+  });
+
+  it("still keeps the wall clear of a rounded top and bottom", () => {
+    const shape = tube({ topBottomFillet: 4, boxFrameX: 60, boxFrameY: 60 });
+    expect(boxFrameOpeningRadius(shape, "boxFrameX")).toBe(4);
+    expect(shapeBoxFrame(shape)).toMatchObject({ x: 52, y: 52, innerRadii: [6, 6, 6, 6], ends: [4, 4] });
+  });
+
+  it("never gets thinner at a corner than along the sides", () => {
+    const cases: Array<Partial<WorkplaneShape>> = [
+      { boxFrameX: 56, boxFrameY: 44 },
+      { boxFrameX: 30, boxFrameY: 56, cornerFillet: 30 },
+      { boxFrameX: 59.8, boxFrameY: 59.8, cornerFillet: 30 },
+      { cornerFillets: [0, 4, 12, 30] },
+      { boxFrameInnerOwn: true, boxFrameInnerRadius: 0 },
+      { boxFrameInnerOwn: true, boxFrameInnerRadius: 20 },
+      { boxFrameInnerOwn: true, boxFrameInnerRadius: 0, boxFrameInnerEach: true, boxFrameInnerTop: 3 },
+      { width: 100, depth: 24, cornerFillet: 12, boxFrameX: 98, boxFrameY: 10 },
+    ];
+    for (const extra of cases) {
+      const shape = tube(extra);
+      const frame = shapeBoxFrame(shape)!;
+      expect(walls(shape).thinnest, JSON.stringify(extra)).toBeGreaterThanOrEqual(Math.min(shape.width! - frame.x, shape.depth! - frame.y) / 2 - 1e-6);
+      const geometry = draw(shape);
+      expect(openEdges(geometry), JSON.stringify(extra)).toBe(0);
+      expect(volume(geometry), JSON.stringify(extra)).toBeGreaterThan(0);
+    }
+  });
+
+  it("draws a closed tube of the right volume, each face turned outwards", () => {
+    const shape = tube({ roundedBoxQuality: 16 });
+    const geometry = createBoxFrameGeometry(60, 20, 60, shapeBoxFrame(shape)!, 16);
+    const exact = (area(60, 60, 10) - area(54, 54, 7)) * 20;
+    expect(openEdges(geometry)).toBe(0);
+    expect(Math.abs(volume(geometry) - exact) / exact).toBeLessThan(0.002);
+    const normal = geometry.getAttribute("normal");
+    triangles(geometry).forEach(([a, b, c], n) => {
+      const face = b.clone().sub(a).cross(c.clone().sub(a)).normalize();
+      expect(face.dot(new THREE.Vector3().fromBufferAttribute(normal, n * 3))).toBeGreaterThan(0.9);
+    });
+  });
+
+  it("draws the tube with a rounded top and bottom too, closed", () => {
+    const shape = tube({ topBottomFillet: 2, bottomFillet: 1 });
+    const geometry = draw(shape);
+    expect(openEdges(geometry)).toBe(0);
+    const flat = (area(60, 60, 10) - area(54, 54, 7)) * 20;
+    expect(volume(geometry)).toBeLessThan(flat);
+    expect(volume(geometry)).toBeGreaterThan(flat * 0.9);
+  });
+
+  it("keeps the wall when the tube is scaled", () => {
+    const result = scaleShapesByPercent([tube()], 200, "together", () => 1000);
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    const scaled = { ...tube(), ...result.patches[0].patch };
+    const frame = shapeBoxFrame(scaled)!;
+    expect(frame.x).toBeCloseTo(108);
+    expect(frame.innerRadii![0]).toBeCloseTo((frame.radii![0]) - 6);
+  });
+});
+
+describe("even wall in the properties", () => {
+  const rows = (shape: WorkplaneShape, changes: Array<Partial<WorkplaneShape>> = []) => getShapeProperties(shape, (patch) => { changes.push(patch as Partial<WorkplaneShape>); }, DEFAULT_WORKPLANE_WORKSPACE);
+  const ids = (shape: WorkplaneShape) => rows(shape).map((row) => row.id);
+
+  it("shows the switch only where it does something", () => {
+    expect(ids(tube())).toContain("boxFrameEven");
+    expect(ids(tube({ boxFrameEven: undefined }))).toContain("boxFrameEven");
+    for (const extra of [{ boxFrameZ: 12 }, { cornerFillet: 0 }, { boxFrameX: 0 }, { boxFrame: undefined }] as Array<Partial<WorkplaneShape>>) {
+      expect(ids(tube(extra)), JSON.stringify(extra)).not.toContain("boxFrameEven");
+    }
+    expect(ids(tube({ kind: "box" }))).not.toContain("boxFrameEven");
+  });
+
+  it("switches it on for a frame made now and remembers one switched off", () => {
+    for (const [before, after] of [[undefined, true], [false, false], [true, true]] as const) {
+      const changes: Array<Partial<WorkplaneShape>> = [];
+      const row = rows(tube({ boxFrame: undefined, boxFrameEven: before }), changes).find((entry) => entry.id === "boxFrame") as { onChange: (value: boolean) => void };
+      row.onChange(true);
+      expect(changes).toEqual([{ boxFrame: true, boxFrameEven: after }]);
+    }
+  });
+
+  it("lets the opening's slider go up to a thin wall and its own rounding no lower than the even one", () => {
+    const own = rows(tube({ boxFrameInnerOwn: true, boxFrameInnerRadius: 1 }));
+    expect(own.find((row) => row.id === "boxFrameX")).toMatchObject({ value: 54, max: maxBoxFrameOpening(60, 0) });
+    expect(own.find((row) => row.id === "boxFrameInnerRadius")).toMatchObject({ value: 7, min: 7, max: 27 });
+  });
+});
