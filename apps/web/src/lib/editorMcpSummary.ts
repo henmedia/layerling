@@ -410,6 +410,8 @@ function shapeSummary(shape: WorkplaneShape, left: { parts: number }): Layerling
     ...(shape.textBack ? { textBack: shape.textBack } : {}),
     ...(shape.textBackFill ? { textBackFill: true } : {}),
     ...(shape.cylinderWrap ? { cylinderWrap: shape.cylinderWrap } : {}),
+    // A picture laid out as a guide (#680): in the list it reads as a box, and it is never printed.
+    ...(shape.imagePlate ? { referenceImage: true } : {}),
     ...(shape.transparent ? { transparent: true } : {}),
     ...(shape.keepShapeZone ? { keepShapeZone: true } : {}),
     // A rounded box's own radius at each corner (back left, back right, front right, front left); cornerFillet set

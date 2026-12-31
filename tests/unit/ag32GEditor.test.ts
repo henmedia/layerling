@@ -61,7 +61,7 @@ describe("selection export (5.1)", () => {
   it("hidden loose holes and non-solids stay out of what is written and decided", () => {
     const body = bodyOf("function selectionExportShapes(", 1500);
     expect(body).toContain("!shape.hole && !isNonSolidShape(shape)");
-    expect(body).toContain("if (!shape.hole || shape.hidden || chosen.has(shape.id)) return false;");
+    expect(body).toContain("const reaching = looseHolesAlone(selected, all).filter((shape) => {");
   });
 });
 

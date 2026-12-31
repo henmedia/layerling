@@ -174,6 +174,7 @@ A IA trabalha com as mesmas funções que tu, pelo mesmo caminho que a tua opera
 | `layerling_pipe_test_rings` | {{ui:shape.pipeFitting}}: {{ui:pipeFitting.testRings}} |
 | `layerling_check_print` | verifica antes de imprimir o que correria mal: paredes demasiado finas para o bico, partes flutuantes, pouco contacto com a base, saliências e malhas abertas (Print check) |
 | `layerling_check_layers` | corta a impressão em camadas e lista o que correria mal camada a camada: saliências, zonas sem suporte, pontes, paredes finas, pequenas ilhas, uma parte dentro da base (Print analysis) |
+| `layerling_final_check` | o último passo antes de a IA dizer que um projeto está pronto: executa as três verificações (folga, impressão, camadas) em cada objeto visível, compara as medidas pedidas e indica o que está errado, o que falta decidir e o que não foi verificado |
 | `layerling_split_bolt` | divide um parafuso ou haste roscada longitudinalmente pelo seu eixo e pousa ambas as metades nas respetivas faces de corte para impressão, opcionalmente com pinos de centragem |
 | `layerling_add_reference_points` | marca pontos de referência — no centro, cantos ou meios das arestas dos objetos, ou em posições exatas — aos quais as formas se encaixam |
 | `layerling_list_reference_points` | lista os pontos de referência com os respetivos ids e posições |

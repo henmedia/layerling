@@ -216,7 +216,7 @@ import type { ScalePercentSettings } from "./workplane/ScalePercentPanel";
 import type { ClearanceSettings, ClearanceToolState } from "./workplane/ClearancePanel";
 import { clearanceMarkFor, clearanceRowIds, printCheckLinesKept, printCheckLineSwitched, printCheckShownLines } from "./workplane/checkResultPlaces";
 import { closedLidLeastGap } from "@/lib/closedLid";
-import { CLEARANCE_THRESHOLD_LIMITS, clearanceMeshShape, clearanceSourceShapes, clearanceStartThreshold, clearanceSurroundings, looseHolesFor, normalizeClearanceOptions, reclassifyClearance, readClearanceSettings, withLooseHoles, writeClearanceSettings } from "@/lib/clearanceCheck";
+import { CLEARANCE_THRESHOLD_LIMITS, clearanceMeshShape, clearanceSourceShapes, clearanceStartThreshold, clearanceSurroundings, holesMayLeaveBox, looseHolesAlone, looseHolesFor, normalizeClearanceOptions, reclassifyClearance, readClearanceSettings, withLooseHoles, writeClearanceSettings } from "@/lib/clearanceCheck";
 import type { LayerCheckSettings, LayerCheckToolState, LayerViewState } from "./workplane/LayerCheckPanel";
 import type { LayerView } from "./workplane/LayerViewOverlay";
 import { layerCheckWorkspaceKey, readLayerCheckSettings, writeLayerCheckSettings } from "@/lib/layerCheckSettings";
@@ -2248,15 +2248,14 @@ function supportRibPartId(source: WorkplaneShape): string {
 }
 
 function selectionExportShapes(workspace: WorkplaneWorkspaceSettings, selected: readonly WorkplaneShape[], all: readonly WorkplaneShape[]): WorkplaneShape[] {
-  const chosen = new Set(selected.map((shape) => shape.id));
   // A reference image or a 3D ruler is never written, so it neither reaches holes nor decides the plate (round 32).
   const solids = selected.filter((shape) => !shape.hole && !isNonSolidShape(shape));
   const reach = solids.map(shapeBedFootprint);
   const margin = 1e-3;
-  const reaching = all.filter((shape) => {
-    // A hidden loose hole is not written either (visibleExportShapes): taken along it only showed a false
-    // "1 hidden object left out" (Antigravity round 32).
-    if (!shape.hole || shape.hidden || chosen.has(shape.id)) return false;
+  // Hidden loose holes are not written either (visibleExportShapes): taken along they only showed a false "1 hidden
+  // object left out" (Antigravity round 32). A bundle beside the selection brings its holes, as in the whole design.
+  const reaching = looseHolesAlone(selected, all).filter((shape) => {
+    if (holesMayLeaveBox(shape)) return true;
     const hole = shapeBedFootprint(shape);
     return reach.some((box) => hole.minX <= box.maxX + margin && hole.maxX >= box.minX - margin && hole.minZ <= box.maxZ + margin && hole.maxZ >= box.minZ - margin);
   });
@@ -32346,6 +32345,7 @@ export function LayerlingEditor({
             areaMm2: mm2(result.overhang.areaMm2),
             steepestDegrees: result.overhang.steepest ? Number(result.overhang.steepest.degrees.toFixed(1)) : null,
             steepestOn: result.overhang.steepest?.name ?? null,
+            steepestId: result.overhang.steepest?.id ?? null,
           },
           openMeshes: result.openMeshes.map(({ id, name, openEdges, nonManifoldEdges }) => ({ id, name, openEdges, nonManifoldEdges })),
           pieces: result.pieces.map((piece) => ({ key: piece.key, ids: piece.ids, name: piece.name, onPlate: piece.onPlate, floating: piece.floating, heightMm: mm(piece.heightMm), footprintMm2: piece.footprintMm2 === null ? null : mm2(piece.footprintMm2) })),
@@ -34057,7 +34057,7 @@ export function LayerlingEditor({
    */
   const buildDrawing = useCallback(async (source: { shapes: WorkplaneShape[]; selection: boolean }, allShapes: WorkplaneShape[], title: string, info: Partial<DrawingInfo> = {}, printPaper: DrawingPrintPaper = "A4", outlineForPdf = true) => {
     let scopedShapes = source.selection
-      ? [...source.shapes, ...allShapes.filter((shape) => shape.hole && !source.shapes.some((selected) => selected.id === shape.id))]
+      ? [...source.shapes, ...looseHolesAlone(source.shapes, allShapes)]
       : source.shapes;
     if (hasMissingGrade2BrailleCells(scopedShapes.filter((shape) => !shape.hidden && !isNonSolidShape(shape)))) {
       try {

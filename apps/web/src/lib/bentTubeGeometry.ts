@@ -810,6 +810,9 @@ type ChannelDovetailPath = {
   triangles: Array<Array<[number, number, number]>>;
   /** The path between the two end pieces; empty when they meet. */
   between: BentTubePathPiece[];
+  /** Where on the path the part between them starts, and how far before its end it stops. */
+  from: number;
+  before: number;
 };
 
 /** The U channel's path with its dovetail ends taken out of the first and last straight run; null without a dovetail. */
@@ -836,12 +839,17 @@ function channelDovetailPath(settings: BentTubeSettings): ChannelDovetailPath | 
   });
   let start: FacesPiece | null = null;
   let end: FacesPiece | null = null;
+  let from = plan.startLength;
+  let before = plan.endLength;
   if (plan.startLength > 0) {
     const run = between[0] as Extract<BentTubePathPiece, { kind: "straight" }>;
     const rest = run.length - plan.startLength;
     // A straight channel no longer than its socket end has no plain part left: the end piece closes the other end too.
     const whole = between.length === 1 && rest <= 1e-4 && plan.endLength === 0;
-    start = { kind: "faces", frame: run.frame, length: plan.startLength, faces: faces("socket", run.frame, plan.startLength, plan.startRamp, whole) };
+    // A remainder too short for a piece of its own would be a slit: the end piece moves up to what follows it.
+    const frame = rest > 1e-4 ? run.frame : along(run.frame, rest);
+    if (rest <= 1e-4) from += rest;
+    start = { kind: "faces", frame, length: plan.startLength, faces: faces("socket", frame, plan.startLength, plan.startRamp, whole) };
     if (rest > 1e-4) between[0] = { kind: "straight", frame: along(run.frame, plan.startLength), length: rest };
     else between.shift();
   }
@@ -849,13 +857,14 @@ function channelDovetailPath(settings: BentTubeSettings): ChannelDovetailPath | 
     // With both ends on one straight run the two may leave nothing between them.
     const run = between[between.length - 1] as Extract<BentTubePathPiece, { kind: "straight" }>;
     const rest = run.length - plan.endLength;
-    const frame = along(run.frame, Math.max(0, rest));
+    const frame = rest > 1e-4 ? along(run.frame, rest) : run.frame;
+    if (rest <= 1e-4) before += rest;
     const whole = !start && between.length === 1 && rest <= 1e-4;
     end = { kind: "faces", frame, length: plan.endLength, faces: faces("tail", frame, plan.endLength, plan.endRamp, whole) };
     if (rest > 1e-4) between[between.length - 1] = { kind: "straight", frame: run.frame, length: rest };
     else between.pop();
   }
-  return { plan, start, end, triangles, between };
+  return { plan, start, end, triangles, between, from, before };
 }
 
 /**
@@ -1054,7 +1063,7 @@ function faceTriangles(face: readonly Vec3[]): Array<[number, number, number]> {
 function buildDovetailedChannelMesh(settings: BentTubeSettings): BentTubeMesh | null {
   const path = channelDovetailPath(settings);
   if (!path) return null;
-  const { plan, start, end, triangles } = path;
+  const { start, end, triangles, from } = path;
   const positions: number[] = [];
   const indices: number[] = [];
   // The end pieces and the swept part share the corners of the sections they meet in.
@@ -1072,8 +1081,7 @@ function buildDovetailedChannelMesh(settings: BentTubeSettings): BentTubeMesh | 
   const outline = bentTubeOuterProfilePoints(settings);
   if (path.between.length) {
     const walked = bentTubeStations(settings);
-    const from = plan.startLength;
-    const to = walked[walked.length - 1].distance - plan.endLength;
+    const to = walked[walked.length - 1].distance - path.before;
     const stations = insertBellStations(walked, [from, to].filter((distance) => distance > STATION_EPSILON))
       .filter((station) => station.distance >= from - STATION_EPSILON && station.distance <= to + STATION_EPSILON);
     const rings = stations.map((station) => outline.map(([a, b]) => vertex([

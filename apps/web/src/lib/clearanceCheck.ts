@@ -3,7 +3,7 @@ import * as THREE from "three";
 import { MeshBVH } from "three-mesh-bvh";
 import { closedLidFit, closedLidLeastGap, lidMates, type ClosedLid } from "@/lib/closedLid";
 import { lidOwnerMatch, lidStandingAtPath } from "@/lib/lidGroup";
-import { disposeManifold, exportBodiesWithLooseHoles, exportBundleScopeOf, keptWholeForItsDeform, shapeToManifoldSolid, visibleExportShapes, type ExportScopedShape } from "@/lib/editorBooleans";
+import { bundleHolesAlone, disposeManifold, exportBodiesWithLooseHoles, exportBundleScopeOf, keptWholeForItsDeform, shapeToManifoldSolid, visibleExportShapes, type ExportScopedShape } from "@/lib/editorBooleans";
 import { getManifoldRuntime, type MeshData } from "@/lib/editorMeshCore";
 import { t } from "@/lib/i18n";
 import { DRAW_LATCH_TAB_OVERLAP } from "@/lib/lidDrawLatch";
@@ -13,7 +13,7 @@ import { hasThickness } from "@/lib/manifoldSkin";
 import { printerPlayStart } from "@/lib/printerPlay";
 import { displayShapeName } from "@/lib/shapeCatalog";
 import { supportRibHolds } from "@/lib/supportRibMark";
-import { isNonSolidShape } from "@/lib/workplaneShapes";
+import { isNonSolidShape, shapeHasShapeDeform } from "@/lib/workplaneShapes";
 import { noteManifoldFault } from "@/lib/manifoldHandle";
 import { ensureVasePatternMapsForShapes } from "@/lib/vasePatternMaps";
 import type { WorkplaneShape } from "@/types/layerling";
@@ -234,6 +234,17 @@ function hasVisibleHole(shape: WorkplaneShape, inHole = false): boolean {
   const hole = inHole || Boolean(shape.hole);
   if (shape.groupOperation !== "bundle" || !shape.groupedShapes?.length || keptWholeForItsDeform(shape)) return hole;
   return shape.groupedShapes.some((part) => hasVisibleHole(part, hole));
+}
+
+/** The loose holes an export of `shapes` takes along from the design; a bundle with its holes alone (bundleHolesAlone). */
+export function looseHolesAlone(shapes: readonly WorkplaneShape[], design: readonly WorkplaneShape[]): WorkplaneShape[] {
+  return looseHolesFor(shapes, design).map((shape) => (shape.hole ? shape : bundleHolesAlone(shape)));
+}
+
+/** Whether a bundle's box may miss its holes: its taper, lean or twist is measured on its visible parts, its box on all of them. */
+export function holesMayLeaveBox(shape: WorkplaneShape): boolean {
+  const hides = (part: WorkplaneShape): boolean => Boolean(part.groupedShapes?.some((child) => child.hidden || hides(child)));
+  return shapeHasShapeDeform(shape) ? hides(shape) : Boolean(shape.groupedShapes?.some(holesMayLeaveBox));
 }
 
 /** `shapes` with the loose holes of the rest of the design, which cut them in the export too; of a bundle its holes alone, not its bodies. */

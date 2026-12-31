@@ -65,6 +65,19 @@ describe("U channel dovetail ends", () => {
     expect(bentTubeCadSweepPieces(bentTubeSettings(channel({}))).some((piece) => piece.kind === "faces")).toBe(false);
   });
 
+  it("leaves no slit where the ends meet or a bend follows, a few hundred thousandths of a millimetre too long", () => {
+    for (const over of [0.000005, 0.00005, 0.00008, 0.0001, 0.0002]) {
+      for (const [channelDovetail, bentTubeSegments, bentTubeWall] of [
+        ["both", straight(21.5 + over), 3], ["both", straight(41.5 + over), 1.5], ["start", straight(25.5 + over), 1.5],
+        ["both", bent(15.5 + over, 6 + over), 3], ["start", bent(15.5 + over, 20), 3], ["end", bent(20, 6 + over), 3],
+      ] as const) {
+        const fields = channel({ channelDovetail, bentTubeSegments: [...bentTubeSegments], bentTubeWall });
+        expect(planOf(fields).mode, JSON.stringify(fields)).toBe(channelDovetail);
+        expect(meshIsClosed(buildBentTubeMesh(bentTubeSettings(fields)).indices), JSON.stringify(fields)).toBe(true);
+      }
+    }
+  });
+
   it("closes the mesh at every end, length and size", () => {
     for (const channelDovetail of ["start", "end", "both"] as const) {
       for (const bentTubeSegments of [straight(27.5), straight(80), bent(20, 12)]) {
