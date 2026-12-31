@@ -600,6 +600,12 @@ STL、OBJ 和 3MF 只带来三角形，而边缘工具只能处理最多 4,000 �
 
 更多：[{{ui:editor.tool.loftSketches}}](chapter:solids-and-holes#intersection)
 
+### 怎样把一张图片做成拼图？
+
+把图片作为参考图片放在一块平板上方，点击其卡片上的 {{ui:referenceImage.paint}}。然后选中平板，点击 {{ui:editor.tool.jigsaw}}。颜色会留在拼图块上；需要多种颜色时，请导出为 3MF。
+
+更多：[{{ui:editor.tool.jigsaw}}](chapter:solids-and-holes#jigsaw-puzzle)
+
 ### 可以打印形状库吗？
 
 可以。[全部形状一览](chapter:shapes#all-shapes-at-a-glance) 按分类列出了形状库中的全部形状，附有图片和名称。上方的按钮可单独打印此页或保存为 PDF，每个形状下方都留有空白横线供您记录笔记。
@@ -650,7 +656,7 @@ layerling 的 3MF 不带自己的盘：Bambu Studio 和 OrcaSlicer 只会连同�
 
 ### 我的零件装不到一起。需要多大间隙？
 
-通常是 0.2 到 0.4 mm，取决于打印机。配合测试可以测出它：打印带七个孔的小板，找出销子还能在其中转动的最紧的孔，把这个值填为你的打印机间隙。之后新建的盖子、燕尾榫和螺纹都会以它为起点。
+通常是 0.2 到 0.4 mm，取决于打印机。配合测试可以测出它：打印带七个孔的小板，找出销子还能在其中转动的最紧的孔，把这个值填为你的打印机间隙。之后新建的盖子、燕尾榫和螺纹都会以它为起点。如果零件在设计中已经套在一起，请在 {{ui:editor.tool.clearance}} 的列表中选中这一对，再点击 {{ui:fitPiece.make}}：只会切出需要配合的部位，成为两个可以先打印的小零件。
 
 更多：[打印机间隙：配合测试](chapter:printing#your-printer-s-play-the-fit-test)
 

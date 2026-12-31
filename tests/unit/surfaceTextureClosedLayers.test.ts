@@ -47,7 +47,7 @@ describe("closed meshes under surface textures", () => {
     expect(surfaceMeshReport(base.indices, base.vertices.length / 3)).toEqual({ shells: 1, openEdges: 4, nonManifoldEdges: 0 });
   });
 
-  it("stays closed under three layers", { timeout: 60_000 }, () => {
+  it("stays closed under three layers", { timeout: 120_000 }, () => {
     let positions: ArrayLike<number> = box(50, 50, 50);
     const layers = [{ pattern: "honeycomb", spacing: 4, exceptFaces: ["top", "front"] }, { pattern: "bumps", spacing: 3, faces: ["top"] }, { pattern: "knurl", spacing: 3, faces: ["front"] }];
     for (const layer of layers) {

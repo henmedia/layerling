@@ -600,6 +600,12 @@ Piirrä jokainen poikkileikkaus (kaari) omana luonnoksenaan tai tuo se SVG-tiedo
 
 Lisätietoja: [{{ui:editor.tool.loftSketches}}](chapter:solids-and-holes#leikkaus)
 
+### Miten teen kuvasta palapelin?
+
+Aseta kuva viitekuvaksi litteän levyn päälle ja napsauta sen kortissa {{ui:referenceImage.paint}}. Valitse sitten levy ja napsauta {{ui:editor.tool.jigsaw}}. Värit säilyvät paloissa; jos värejä on useita, vie 3MF-tiedostona.
+
+Lisätietoja: [{{ui:editor.tool.jigsaw}}](chapter:solids-and-holes#palapeli)
+
 ### Voinko tulostaa muotokirjaston?
 
 Kyllä. Osiossa [Kaikki muodot yhdellä silmäyksellä](chapter:shapes#kaikki-muodot-yhdellae-silmaeyksellae) on lueteltu kaikki kirjaston muodot omissa osioissaan kuvineen ja nimineen. Sen yläpuolella oleva painike tulostaa yleiskatsauksen erikseen tai tallentaa sen PDF-tiedostona, ja tulosteessa jokaisen muodon alla on viiva omia muistiinpanoja varten.
@@ -650,7 +656,7 @@ Lisätietoja: [Jakaminen](chapter:solids-and-holes#jakaminen)
 
 ### Osani eivät mahdu toisiinsa. Paljonko välystä ne tarvitsevat?
 
-Yleensä 0,2–0,4 mm tulostimesta riippuen. Sovitustesti mittaa sen: tulosta pieni seitsemän reiän levy, etsi tiukin reikä, jossa tappi vielä pyörii, ja syötä kyseinen arvo tulostimesi välykseksi. Uudet kannet, lohenpyrstöt ja kierteet alkavat sen jälkeen tästä arvosta.
+Yleensä 0,2–0,4 mm tulostimesta riippuen. Sovitustesti mittaa sen: tulosta pieni seitsemän reiän levy, etsi tiukin reikä, jossa tappi vielä pyörii, ja syötä kyseinen arvo tulostimesi välykseksi. Uudet kannet, lohenpyrstöt ja kierteet alkavat sen jälkeen tästä arvosta. Jos osat ovat suunnitelmassasi jo sisäkkäin, valitse pari toiminnon {{ui:editor.tool.clearance}} luettelosta ja napsauta {{ui:fitPiece.make}}: vain sovitettava kohta tulee kahtena pienenä palana, jotka tulostat ensin.
 
 Lisätietoja: [Tulostimesi välys: sovitustesti](chapter:printing#your-printer-s-play-the-fit-test)
 

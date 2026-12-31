@@ -81,6 +81,8 @@ const MAX_ROUNDS = 16;
 /** How much body stays round a tab: at least so many mm, and at least this share of a piece's shorter side. */
 const MIN_WALL = 1;
 const WALL_SHARE = 0.07;
+/** And what is left of that once a wide play is off, in mm: the cuts are laid by their middle. */
+const LEAST_LEFT = 0.8;
 /** How far the grid's corners move at most, as a share of a cell, and how far a tab leaves the middle of its edge. */
 const CORNER_MOVE = 0.1;
 const TAB_MOVE = 0.13;
@@ -291,7 +293,7 @@ function layoutOf(runtime: ManifoldToplevel, outline: CrossSection, options: Jig
   const body = keep(outline.simplify(0.01));
   const bodyPolygons = body.toPolygons() as JigsawPoint[][];
   const index = new OutlineIndex(bodyPolygons, [x0, y0], short / 2);
-  const wall = Math.max(MIN_WALL, WALL_SHARE * short);
+  const wall = Math.max(MIN_WALL, LEAST_LEFT + play, WALL_SHARE * short);
   // The outer frame lies clear of the body, and its corners' offsets with it.
   const margin = Math.max(3, 4 * play);
 
