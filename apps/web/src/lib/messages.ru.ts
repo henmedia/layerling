@@ -1057,7 +1057,7 @@ export const MESSAGES_RU: Partial<Record<MessageKey | PluralMessageKey, string>>
   "jigsaw.error.onePiece": "Получается всего одна деталь. Возьмите больше деталей или увеличьте тело.",
   "jigsaw.error.failed": "С такими настройками сделать детали не удалось. Попробуйте другую схему разрезов или меньше деталей.",
   "jigsaw.error.kernel": "Не удалось сделать детали: {message}",
-  "jigsaw.error.changed": "Модель изменилась, пока делались детали. Попробуйте ещё раз.",
+  "jigsaw.error.changed": "Проект изменился, пока делались детали. Попробуйте ещё раз.",
   "status.jigsawMade": "Пазл готов (деталей: {count}, зазор: {play}). Детали лежат вместе как связка; разгруппируйте её, чтобы двигать их по одной.",
   "status.jigsawUnnumbered": "Деталей, слишком маленьких для своего номера: {count}.",
   "editor.tool.lid": "Крышка",
