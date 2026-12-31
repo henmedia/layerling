@@ -1,7 +1,7 @@
 import type { ManifoldToplevel, Mat4 } from "manifold-3d";
 import * as THREE from "three";
 import type { MeshBVH } from "three-mesh-bvh";
-import { clearancePairKey, closestPointGeometry, isLatchOnBox, rightWayRound, type ClearanceBox, type ClearanceResult, type ClearanceVec3 } from "@/lib/clearanceCheck";
+import { clearancePairKey, closestPointGeometry, isLatchOnBox, rightWayRound, type ClearanceResult, type ClearanceVec3 } from "@/lib/clearanceCheck";
 import type { ClosedLidUnchecked } from "@/lib/closedLid";
 import { buildGroupedShapeFromSelection, buildIntersectionShapeFromSelection, disposeManifold, exportBundleScopeOf, shapeToManifoldSolid, visibleExportShapes, type ExportScopedShape } from "@/lib/editorBooleans";
 import { getManifoldRuntime } from "@/lib/editorMeshCore";

@@ -365,6 +365,16 @@ describe("the pieces of a jigsaw puzzle", () => {
     expect([exportedCount, skipped]).toEqual([13, []]);
   });
 
+  it("draws the lines into the tray of small angular pieces too", async () => {
+    // The rounds at the feet of so small a tab are narrower than half a line of the usual width.
+    const small = { columns: 5, rows: 4, tabShape: "angular", tabSize: 0.3, tray: true } as const;
+    const made = async (trayLines: boolean) => (await puzzle([plate({ width: 50, depth: 40, size: 50 })], { ...small, trayLines })).tray!;
+    const [lined, bare] = [await made(true), await made(false)];
+    expect((await measured(bare)).volume - (await measured(lined)).volume).toBeGreaterThan(20);
+    expect(await measured(lined)).toMatchObject({ closed: true, parts: 1 });
+    expect(lined.cadBrep).toBeTruthy();
+  });
+
   it("shows before what it cuts afterwards", async () => {
     const heart = plate({ kind: "heart", width: 120, depth: 120 });
     const seen = await jigsawOutline([heart]);

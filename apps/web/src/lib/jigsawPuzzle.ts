@@ -81,6 +81,8 @@ const TRAY_FLOOR = 1.6;
 const TRAY_WALL = 5;
 /** The lines in the tray's floor. */
 const TRAY_LINE_WIDTH = 0.8;
+/** The same where a small tab's rounds are too narrow for that. */
+const TRAY_LINE_NARROW = 0.6;
 const TRAY_LINE_DEPTH = 0.4;
 /** A tray with the cuts of more pieces than this in its floor has thousands of faces: it stays a mesh, as the kernel would need half a minute for it. */
 const TRAY_EXACT_PIECES = 60;
@@ -263,7 +265,7 @@ function shownTargets(targets: readonly WorkplaneShape[]) {
 type Made = { delete?: () => void };
 
 /** The body laid into the plane of the plate, and its outline there. */
-function layInPlate(runtime: ManifoldToplevel, body: ManifoldSolid, solids: readonly WorkplaneShape[], created: Made[], given?: JigsawFrame) {
+function layInPlate(body: ManifoldSolid, solids: readonly WorkplaneShape[], created: Made[], given?: JigsawFrame) {
   const mesh = body.getMesh();
   let frame = given;
   try {
@@ -293,7 +295,7 @@ export async function jigsawOutline(targets: readonly WorkplaneShape[]): Promise
     const runtime = await getManifoldRuntime();
     const body = targetsToManifoldSolid(runtime, shown, created as ManifoldSolid[]);
     if (!body) return { outline: null, error: t("jigsaw.error.notClosed") };
-    const { frame, outline, box } = layInPlate(runtime, body, solids, created);
+    const { frame, outline, box } = layInPlate(body, solids, created);
     const simple = outline.simplify(0.002);
     created.push(simple);
     const polygons = simple.toPolygons() as JigsawPoint[][];
@@ -633,7 +635,7 @@ export async function jigsawShapes(targets: readonly WorkplaneShape[], options: 
     const runtime = await getManifoldRuntime();
     const body = targetsToManifoldSolid(runtime, shown, created as ManifoldSolid[]);
     if (!body) return { pieces: null, error: t("jigsaw.error.notClosed") };
-    const { frame, local, outline: seen, box } = layInPlate(runtime, body, solids, created, outline?.frame);
+    const { frame, local, outline: seen, box } = layInPlate(body, solids, created, outline?.frame);
     const section = outline ? keep(runtime.CrossSection.ofPolygons(outline.polygons)) : keep(runtime.CrossSection.ofPolygons(keep(seen.simplify(0.002)).toPolygons() as JigsawPoint[][]));
     const layout = layoutJigsaw(runtime, section, options);
     if ("error" in layout) return { pieces: null, error: jigsawLayoutMessage(layout.error, options, workspace) };
@@ -802,9 +804,16 @@ async function trayShape(
   const plain = keep(solid.subtract(keep(keep(recess.extrude(wall + 1)).translate([0, 0, TRAY_FLOOR]))));
   if (plain.status() !== "NoError" || plain.numTri() < 1) return null;
   // The lines run where the cuts do, wide enough to print, and stop short of the rim.
-  const between = lines ? layout.regions.map((region) => region.middle.map((loop) => offsetLoop(loop, TRAY_LINE_WIDTH / 2))) : [];
-  const drawn = between.every((loops) => loops.every((loop) => loop !== null)) ? (between as JigsawSegment[][][]) : [];
-  const field = drawn.length ? keep(keep(section.offset(-TRAY_LINE_WIDTH / 2, "Miter")).simplify(0.01)) : null;
+  let drawn: JigsawSegment[][][] = [];
+  let half = 0;
+  for (const width of lines ? [TRAY_LINE_WIDTH, TRAY_LINE_NARROW] : []) {
+    half = width / 2;
+    const between = layout.regions.map((region) => region.middle.map((loop) => offsetLoop(loop, half)));
+    if (!between.every((loops) => loops.every((loop) => loop !== null))) continue;
+    drawn = between as JigsawSegment[][][];
+    break;
+  }
+  const field = drawn.length ? keep(keep(section.offset(-half, "Miter")).simplify(0.01)) : null;
   let tray = plain;
   let grooved = false;
   if (field && !field.isEmpty()) {
