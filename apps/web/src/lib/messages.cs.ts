@@ -9593,6 +9593,7 @@ export const MESSAGES_CS: Record<MessageKey, string> & Partial<Record<PluralMess
   "notice.openedServerProject": "Otevřen serverový projekt {name}; změny se tam automaticky ukládají.",
   "notice.openedStudentCopy": "Otevřena kopie návrhu {name} ({student}) - návrh studenta zůstane, jak je.",
   "error.newerDesign": "Projekt byl uložen layerlingem {saved}, ale používáte {current}. Obsahuje funkce, které tato verze ještě nezná. Načtěte stránku znovu pro nejnovější verzi; nainstalovaná aplikace nebo vlastní server mohou vyžadovat aktualizaci.",
+  "error.lylTooDeep": "Projekt nelze otevřít, protože jeho data jsou příliš hluboko vnořená.",
   "error.lylNewer": "Soubor byl vytvořen v novější verzi layerlingu a tady ho nelze otevřít.",
   "error.lylForeign": "Toto není soubor layerlingu.",
   "error.lylDamaged": "Soubor je poškozený nebo neúplný.",

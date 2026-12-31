@@ -9359,6 +9359,7 @@ export const MESSAGES_PT_BR: Partial<Record<MessageKey, string>> = {
   "notice.openedServerProject": "Projeto do servidor {name} aberto - as alterações são salvas lá automaticamente.",
   "notice.openedStudentCopy": "Cópia de {name} de {student} aberta - o projeto do aluno fica como está.",
   "error.newerDesign": "Este projeto foi salvo com o layerling {saved}, e você tem o {current}. Ele contém algo que esta versão ainda não conhece. Recarregue a página para pegar a versão mais nova; o app instalado ou o seu próprio servidor podem precisar de atualização.",
+  "error.lylTooDeep": "Não é possível abrir este projeto porque os dados têm muitos níveis de aninhamento.",
   "error.lylNewer": "O arquivo foi criado com uma versão mais nova do layerling e não pode ser aberto aqui.",
   "error.lylForeign": "Este não é um arquivo do layerling.",
   "error.lylDamaged": "O arquivo está danificado ou incompleto.",
