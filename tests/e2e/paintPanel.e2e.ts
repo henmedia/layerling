@@ -29,7 +29,7 @@ afterEach(() => {
   root = null;
 });
 
-function mount(props: { settings?: Partial<PaintToolSettings>; strokes?: number; wholeFaces?: boolean; picking?: boolean; shownColors?: string[] } = {}) {
+function mount(props: { settings?: Partial<PaintToolSettings>; strokes?: number; wholeFaces?: boolean; picking?: boolean; shownColors?: string[]; units?: string } = {}) {
   const calls: string[] = [];
   container = document.createElement("div");
   document.body.appendChild(container);
@@ -41,7 +41,7 @@ function mount(props: { settings?: Partial<PaintToolSettings>; strokes?: number;
       colors: ["#1c7ed6", "#2f9e44", "#ffffff"],
       strokes: props.strokes ?? 0,
       wholeFaces: props.wholeFaces ?? false,
-      workspace: DEFAULT_WORKPLANE_WORKSPACE,
+      workspace: props.units ? { ...DEFAULT_WORKPLANE_WORKSPACE, units: props.units } : DEFAULT_WORKPLANE_WORKSPACE,
       onChange: (patch) => calls.push(JSON.stringify(patch)),
       picking: props.picking,
       shownColors: props.shownColors,
@@ -99,6 +99,18 @@ describe("the paint tool's window", () => {
     act(() => root?.unmount());
     container?.remove();
     expect(button(mount({ settings: { mode: "brush" }, strokes: 2 }).panel, "Smooth all borders")).toBeUndefined();
+  });
+
+  it("shows the lengths of the tool that smooths in inches when the design is in inches", () => {
+    const { panel } = mount({ settings: { mode: "smooth", smoothStrength: 2.54, diameter: 12.7 }, strokes: 1, units: "Imperial" });
+    const shown = (label: string) => {
+      const field = panel.querySelector<HTMLInputElement>(`input[type=range][aria-label='${label}']`)!.closest("label")!;
+      return [field.querySelector<HTMLInputElement>("input:not([type=range])")!.value, field.querySelector(".range-value-unit")!.textContent];
+    };
+    expect(shown("Even out steps up to")).toEqual(["0.10", "in"]);
+    expect(shown("Brush size")).toEqual(["0.50", "in"]);
+    // The angle is an angle in any design.
+    expect(shown("Keep corners and edges from")).toEqual(["45", "°"]);
   });
 
   it("offers nothing to smooth all at once while the bodies carry no paint", () => {
