@@ -5809,7 +5809,7 @@ export const MESSAGES_HE: Partial<Record<MessageKey | PluralMessageKey, string>>
   "lightLetters.note.noCable": "אין מקום לחור לכבל: {letters}.",
   "lightLetters.note.noLedge": "הדופן דקה מדי למדף, ולכן רק הצלעות מחזיקות את הכיסוי. מעובי דופן של {wall} ומעלה הוא מונח על מדף.",
   "lightLetters.note.noThrough": "אין פתח לאות הבאה: {letters}.",
-  "lightLetters.note.plate": "אחד החלקים גדול ממשטח ההדפסה שלך ({width} × {depth}). אותיות נפרדות או גובה קטן יותר יעזרו.",
+  "lightLetters.note.plate": "אחד החלקים גדול ממשטח ההדפסה ({width} × {depth}). אותיות נפרדות או גובה קטן יותר יעזרו.",
   "lightLetters.safety": "יש להשתמש רק בפסי LED במתח נמוך (5, 12 או 24 וולט). PLA מתרכך בסביבות 55 מעלות צלזיוס; פלסטיק PETG או ASA עומד טוב יותר בפסים חזקים.",
   "lightLetters.problem.empty": "יש להקליד לפחות אות אחת",
   "lightLetters.problem.noOutline": "יש לבחור גוף או ציור בשביל קו המתאר",
