@@ -2611,7 +2611,7 @@ export function WorkspaceSettingsModal({
                                   </span>
                                 ) : (
                                   <input
-                                    key={`${selectedShapeKind}-${field.key}-${String(customizedValue ?? "app")}-${field.defaultValue}-${field.min}`}
+                                    key={`${selectedShapeKind}-${field.key}-${String(customizedValue ?? "app")}-${field.defaultValue}${selectedShapeKind === "pulley" ? `-${field.min}` : ""}`}
                                     type="text"
                                     inputMode="decimal"
                                     data-wheel-step={field.step}
