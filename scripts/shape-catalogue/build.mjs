@@ -85,14 +85,20 @@ async function printAll(languages) {
     let errors = "";
     child.stdout.on("data", (data) => (said += data));
     child.stderr.on("data", (data) => (errors += data));
-    child.on("close", (code) => {
+    // A process that cannot be started reports "error" and may or may not report "close" afterwards.
+    let settled = false;
+    const finish = (problem) => {
+      if (settled) return;
+      settled = true;
       process.stdout.write(said);
-      if (code !== 0) {
+      if (problem) {
         failed.push(language);
-        console.error(`Shape catalogue (${language}) failed:\n${errors.slice(-2000)}`);
+        console.error(`Shape catalogue (${language}) failed: ${problem}`);
       }
       done();
-    });
+    };
+    child.on("error", (error) => finish(error.message));
+    child.on("close", (code, signal) => finish(code === 0 ? "" : errors.slice(-2000) || `ended by ${signal ?? code}`));
   });
   console.log(`${languages.length} languages, ${atOnce} at once`);
   await Promise.all(Array.from({ length: atOnce }, async () => {
