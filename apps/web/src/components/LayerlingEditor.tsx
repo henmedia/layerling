@@ -1894,9 +1894,10 @@ function rebuiltParametricShape(shape: WorkplaneShape, patch: Partial<WorkplaneS
 function holeRoomNotice(shapes: readonly WorkplaneShape[], workspace: WorkplaneWorkspaceSettings): string | null {
   const grown = holeRoomSummary(shapes);
   if (!grown) return null;
-  // Whatever accuracy is shown, a clearance is told to the hundredth of a millimetre: 0.15 mm would read 0.2, or 0 in inches.
+  // Whatever accuracy is shown, a clearance is told to the hundredth of a millimetre: 0.15 mm would read 0.2, or 0
+  // in inches. Decimal inches, since 0.2 and 0.5 mm are both nearest to 1/64 in.
   const digits = lengthDisplayUnit(workspace).label === "mm" ? 2 : 4;
-  const length = (value: number) => formatLengthWithUnit(value, { ...workspace, accuracy: digits as MeasurementAccuracy });
+  const length = (value: number) => formatLengthWithUnit(value, { ...workspace, inchFormat: "decimal", accuracy: digits as MeasurementAccuracy });
   return t("status.selectionToHoleWithRoom", {
     shape: grown.kinds.map((kind) => t(`shape.${kind}`)).join(", "),
     room: length(grown.min) === length(grown.max) ? length(grown.max) : `${length(grown.min)} – ${length(grown.max)}`,

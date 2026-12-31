@@ -94,7 +94,7 @@ import { pictureFrameSettingsKey } from "@/lib/pictureFrame/frameSettings";
 import { buildGroupDisplayMesh, drawnPartColorMeshes, groupCutsAsParts, groupOpensAsDrawn, restoreGroupedChildren } from "@/lib/editorBooleans";
 import { boundsForShapesOfVertices, localGroupBounds } from "@/lib/editorMeshCore";
 import { groupedContentScale } from "@/lib/groupScale";
-import { hasHoleRoom } from "@/lib/holeRoom";
+import { changesExtentAsHole } from "@/lib/holeRoom";
 import { customFontRevision, fontChangeCount } from "@/lib/textFonts";
 import { rulerTicks } from "@/lib/rulerDimensions";
 import { horizontalPlacementWorkplane, placementWorkplaneFingerprint, placementWorkplaneIsBase, placementWorkplaneQuaternion, type PlacementWorkplane } from "@/lib/placementWorkplane";
@@ -4682,11 +4682,11 @@ export function enableAcceleratedMeshPicking(mesh: THREE.Mesh, geometry: THREE.B
 }
 
 /**
- * Whether a group's parts no longer fill the frame they were grouped in, because parts with a clearance of their own
- * became holes or solids since (#3258). The merged mesh is fitted into the frame, so such a group is drawn from its parts.
+ * Whether a group's parts no longer fill the frame they were grouped in, because parts that have another
+ * extent as a hole became holes or solids since (#3258). The merged mesh is fitted into the frame, so such a group is drawn from its parts.
  */
 function outgrowsItsFrame(shape: WorkplaneShape): boolean {
-  if (!hasHoleRoom(shape)) return false;
+  if (!changesExtentAsHole(shape)) return false;
   const bounds = measuredForView(() => localGroupBounds(shape.groupedShapes ?? []));
   const apart = (base: number | undefined, min: number, max: number) => base !== undefined && Math.abs(base - (max - min)) > 2e-3;
   return apart(shape.groupedBaseWidth, bounds.minX, bounds.maxX)
@@ -4765,10 +4765,10 @@ export function createShapeObject(
       contentBox.union(new THREE.Box3(new THREE.Vector3(hidden.minX, hidden.minY, hidden.minZ), new THREE.Vector3(hidden.maxX, hidden.maxY, hidden.maxZ)));
     }
     const contentSize = contentBox.getSize(new THREE.Vector3());
-    // A part with a clearance of its own is larger as a hole than the frame it was grouped in: fitted into that frame,
+    // Some parts have another extent as a hole than the frame they were grouped in (a dovetail grows by its clearance): fitted into that frame,
     // it was drawn squeezed and its neighbours too small, while the cut took all of them at their size (#3258). Such a
     // group is stretched as its mesh is (groupedContentMesh).
-    if (hasHoleRoom(shape)) content.scale.set(...groupedContentScale(shape, measuredForView(() => localGroupBounds(shape.groupedShapes ?? []))));
+    if (changesExtentAsHole(shape)) content.scale.set(...groupedContentScale(shape, measuredForView(() => localGroupBounds(shape.groupedShapes ?? []))));
     else content.scale.set(
       shapeWidth(shape) / Math.max(0.001, contentSize.x),
       shape.height / Math.max(0.001, contentSize.y),

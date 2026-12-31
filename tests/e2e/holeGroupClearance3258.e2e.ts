@@ -4,9 +4,9 @@ import * as THREE from "three";
 import { describe, expect, it } from "vitest";
 // The exact kernel (Manifold) loads its files relative to the page; in node they are the public folder.
 (globalThis as unknown as { window: unknown }).window = { location: { href: pathToFileURL(resolve("apps/web/public") + "/").href } };
-import { buildGroupedShapeFromSelection } from "@/lib/editorBooleans";
+import { buildGroupedShapeFromSelection, expandBundles } from "@/lib/editorBooleans";
 import { meshForShape } from "@/lib/editorMeshCore";
-import { hasHoleRoom, holeRoomSummary } from "@/lib/holeRoom";
+import { changesExtentAsHole, holeRoomSummary } from "@/lib/holeRoom";
 import { canonicalizeShape, withHoleMode } from "@/lib/workplaneShapes";
 import { createShapeObject } from "@/components/workplane/viewportShapeObjects";
 import type { WorkplaneShape } from "@/types/layerling";
@@ -75,6 +75,36 @@ describe("a group with a clearance in it as a hole (#3258)", () => {
     expectSameBox(new THREE.Box3().setFromObject(await merged(solid), true), meshBox(solid));
   });
 
+  it("does so for a screw boss, a corner relief and a drill point, switched either way", async () => {
+    const parts: Record<string, WorkplaneShape> = {
+      boss: body("boss", "screwBoss", 0, [12, 12, 10]),
+      relief: body("relief", "box", 0, [10, 10, 5], { cornerRelief: 2 }),
+      drill: body("drill", "cylinder", 0, [10, 10, 10], { drillPointAngle: 118 }),
+    };
+    for (const [name, part] of Object.entries(parts)) {
+      for (const before of [false, true]) {
+        const mates = [part, body("block", "box", 14, [20, 12, part.height])].map((shape) => as(shape, before));
+        const switched = as(await group(mates), !before);
+        const actual = new THREE.Box3().setFromObject(drawn(switched), true);
+        const wanted = meshBox(switched);
+        for (const end of ["min", "max"] as const) for (const axis of ["x", "y", "z"] as const) expect(actual[end][axis], `${name} ${before} ${end}.${axis}`).toBeCloseTo(wanted[end][axis], 2);
+      }
+    }
+  });
+
+  it("draws a bundle of solids and holes, made a hole, as large as the export cuts it", async () => {
+    const mixed = canonicalizeShape({ ...await group([body("box", "box", 0, [40, 10, 3]), tail("right", 20)]), groupOperation: "bundle" } as WorkplaneShape);
+    const parts = mixed.groupedShapes!.map((part) => part.kind === "box" ? { ...part, hole: true } : part);
+    const hole = as({ ...mixed, groupedShapes: parts }, true);
+    const written = new THREE.Box3();
+    for (const part of expandBundles([hole])) {
+      expect(part.hole).toBe(true);
+      written.union(meshBox(part));
+    }
+    expect(written.max.x).toBeGreaterThan(25.3);
+    expectSameBox(new THREE.Box3().setFromObject(drawn(hole), true), written);
+  });
+
   it("cuts the pocket it is drawn as", async () => {
     const hole = as(await group(trapezoid()), true);
     const cut = await group([body("plate", "box", 0, [100, 60, 3]), hole]);
@@ -92,6 +122,9 @@ describe("a group with a clearance in it as a hole (#3258)", () => {
     expect(holeRoomSummary([await group(trapezoid())])).toEqual({ kinds: ["dovetail"], min: 0.5, max: 0.5 });
     const bar = body("bar", "profileBar", 0, [20, 40, 20], { profileBarClearance: 0.3 });
     expect(holeRoomSummary([tail("a", 0), bar])).toEqual({ kinds: ["dovetail", "profileBar"], min: 0.3, max: 0.5 });
-    expect(hasHoleRoom({ ...tail("mesh", 0), importedMesh: { positions: [] } } as unknown as WorkplaneShape)).toBe(false);
+    // What is a hole already does not grow again.
+    expect(holeRoomSummary([as(tail("hole", 0), true), body("box", "box", 0, [10, 10, 10])])).toBeNull();
+    expect(holeRoomSummary([{ ...await group(trapezoid()), groupOperation: "bundle", groupedShapes: [body("box", "box", 0, [40, 10, 3]), as(tail("in", 20), true)] } as WorkplaneShape])).toBeNull();
+    expect(changesExtentAsHole({ ...tail("mesh", 0), importedMesh: { positions: [] } } as unknown as WorkplaneShape)).toBe(false);
   });
 });
