@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useId, useRef, useState, type CSSProperties } from "react";
 import { Lock, RotateCcw, RotateCw } from "lucide-react";
 import { shownNumber, t } from "@/lib/i18n";
 import * as THREE from "three";
@@ -402,6 +402,7 @@ export function TransformOverlay({
   const [fineTicks, setFineTicks] = useState(false);
   const [hoveredTick, setHoveredTick] = useState<number | null>(null);
   const rotationInputRef = useRef<HTMLInputElement>(null);
+  const rotationInputId = useId();
   // A tick pressed and not clicked yet: until then Shift changes no ticks under the pointer, and the field, which a finger
   // may take the cursor from before the click, applies nothing.
   const tickPressRef = useRef<{ target: Element; pointerId: number; timer?: number } | null>(null);
@@ -751,6 +752,8 @@ export function TransformOverlay({
       {editingRotation ? (
         <label
           className="rotation-edit"
+          // Its field by name: the first control in it is a direction button, which a click on the degree sign would press.
+          htmlFor={rotationInputId}
           style={{ "--overlay-x": `${editingRotation.x}px`, "--overlay-y": `${editingRotation.y}px` } as CSSProperties}
           onPointerDown={(event) => event.stopPropagation()}
           onMouseDown={keepTypingOnPress}
@@ -758,6 +761,7 @@ export function TransformOverlay({
           {turnDirectionButton(false)}
           <input
             ref={rotationInputRef}
+            id={rotationInputId}
             aria-label={t("inspector.rotation")}
             value={editingRotation.value}
             placeholder={editingRotation.turnSign ? "0" : undefined}

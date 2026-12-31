@@ -106,6 +106,14 @@ describe("the direction buttons beside the angle field (forum 633980)", () => {
     await h.undo();
   });
 
+  it("leaves the area round the field to the number", async () => {
+    await h.openBox("Z");
+    expect(h.container().querySelector<HTMLLabelElement>("label.rotation-edit")!.control).toBe(h.input());
+    await act(async () => { h.container().querySelector<HTMLElement>(".rotation-edit > span")!.click(); });
+    expect(h.container().querySelectorAll('.rotation-direction[aria-pressed="true"]')).toHaveLength(0);
+    await act(async () => { h.input()!.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true })); });
+  });
+
   it("starts without a direction each time the field opens", async () => {
     await h.openBox("Z");
     await pick("counterclockwise");
