@@ -10823,6 +10823,7 @@ export const MESSAGES_FR: Partial<Record<MessageKey | PluralMessageKey, string>>
   "channelDovetail.tooSmall": "Les extrémités à queue d'aronde demandent une goulotte d'au moins {width} de large et {height} de haut.",
   "channelDovetail.minLengthHint": "Au moins {min} tant que la queue d'aronde est activée.",
   "channelDovetail.endBendLockedHint": "Désactivez la queue d'aronde de fin avant de courber le dernier segment.",
+  "channelDovetail.stretched": "Étirée par sa taille : les extrémités ne vont qu'à une goulotte étirée de la même façon. Réglez plutôt la longueur sous {segments}.",
   "prop.pipeFittingCurvedBranch": "Branche courbée",
   "prop.pipeFittingCurvedBranchHint": "Courbe la branche en douceur depuis le conduit principal (té sanitaire ou culotte Y à grand rayon) au lieu d'un raccord droit.",
   "prop.pipeFittingCurvedWyeAngleHint": "Angle de sortie de la culotte Y courbée (60° à 90°, par défaut 90°).",

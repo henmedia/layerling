@@ -11613,6 +11613,7 @@ export const MESSAGES_RU: Partial<Record<MessageKey | PluralMessageKey, string>>
   "channelDovetail.tooSmall": "Для ласточкина хвоста нужен канал шириной не менее {width} и высотой {height}.",
   "channelDovetail.minLengthHint": "Не менее {min}, пока включён ласточкин хвост.",
   "channelDovetail.endBendLockedHint": "Выключите ласточкин хвост в конце, прежде чем сгибать последний сегмент.",
+  "channelDovetail.stretched": "Растянут через размеры: концы подходят только к так же растянутому каналу. Длину лучше задать в разделе «{segments}».",
   "prop.pipeFittingCurvedBranch": "Плавный отвод",
   "prop.pipeFittingCurvedBranchHint": "Плавно выводит ответвление из магистрали по дуге (санитарный тройник или длинный плавный Y-тройник) вместо прямого стыка.",
   "prop.pipeFittingCurvedWyeAngleHint": "Угол выхода плавного Y-ответвления (60°–90°, по умолчанию 90°).",

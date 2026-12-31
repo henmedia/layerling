@@ -10795,6 +10795,7 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "channelDovetail.tooSmall": "Lohenpyrstöpäät tarvitsevat kourun, joka on vähintään {width} leveä ja {height} korkea.",
   "channelDovetail.minLengthHint": "Vähintään {min}, kun lohenpyrstö on käytössä.",
   "channelDovetail.endBendLockedHint": "Poista loppupään lohenpyrstö käytöstä ennen viimeisen osan taivuttamista.",
+  "channelDovetail.stretched": "Venytetty kokoa muuttamalla: päät sopivat vain samalla tavalla venytettyyn kouruun. Aseta pituus mieluummin täällä: {segments}.",
   "prop.pipeFittingCurvedBranch": "Kaareva haara",
   "prop.pipeFittingCurvedBranchHint": "Taivuttaa haaran pehmeästi ulos päärungosta (kaareva T-haara tai pitkäkaareinen Y-haara) suoran liitoksen sijaan.",
   "prop.pipeFittingCurvedWyeAngleHint": "Kaarevan Y-haaran lähtökulma (60°–90°, oletus 90°).",

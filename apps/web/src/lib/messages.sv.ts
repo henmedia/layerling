@@ -10824,6 +10824,7 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "channelDovetail.tooSmall": "Laxstjärtsändar behöver en kanal som är minst {width} bred och {height} hög.",
   "channelDovetail.minLengthHint": "Minst {min} medan laxstjärten är på.",
   "channelDovetail.endBendLockedHint": "Stäng av laxstjärten i slutet innan du böjer sista segmentet.",
+  "channelDovetail.stretched": "Sträckt via måtten: ändarna passar bara en kanal som är sträckt på samma sätt. Ställ hellre in längden under {segments}.",
   "prop.pipeFittingCurvedBranch": "Böjd gren",
   "prop.pipeFittingCurvedBranchHint": "Böjer ut grenen mjukt från huvudröret (sanitets-T eller lång böjd Y-gren) i stället för rak anslutning.",
   "prop.pipeFittingCurvedWyeAngleHint": "Utloppsvinkel för den böjda Y-grenen (60° till 90°, standard 90°).",

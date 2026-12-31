@@ -333,6 +333,7 @@ import {
   bentTubeProfileRadii,
   bentTubeSelfIntersects,
   bentTubeSettings,
+  bentTubeStretched,
   bentTubeWallLimits,
   minBentTubeBendRadius,
   normalizedBentTubeFields,
@@ -6128,6 +6129,7 @@ function getShapePropertiesWithAppLimits(
         disabled: !canStart && !canEnd,
         hint: dovetailReason ?? t("prop.channelDovetailHint"),
         ...(dovetailReason ? { showHint: true } : {}),
+        ...(dovetail.mode !== "none" && bentTubeStretched(shape) ? { note: t("channelDovetail.stretched", { segments: t("inspector.bentTubeSegments") }) } : {}),
         onChange: (value) => update(value === "none"
           ? { channelDovetail: undefined, channelDovetailGap: undefined }
           : { channelDovetail: value as ChannelDovetailMode, channelDovetailGap: dovetail.gap }),

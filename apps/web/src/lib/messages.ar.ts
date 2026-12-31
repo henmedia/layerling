@@ -11634,6 +11634,7 @@ export const MESSAGES_AR: Partial<Record<MessageKey | PluralMessageKey, string>>
   "channelDovetail.tooSmall": "تحتاج أطراف ذيل الحمامة إلى قناة بعرض {width} وارتفاع {height} على الأقل.",
   "channelDovetail.minLengthHint": "{min} على الأقل طالما ذيل الحمامة مفعّل.",
   "channelDovetail.endBendLockedHint": "أوقف ذيل الحمامة في النهاية قبل ثني المقطع الأخير.",
+  "channelDovetail.stretched": "ممدودة عبر المقاس: لا يناسب الطرفان إلا قناة ممدودة بالطريقة نفسها. من الأفضل ضبط الطول ضمن {segments}.",
   "prop.pipeFittingCurvedBranch": "فرع منحنٍ",
   "prop.pipeFittingCurvedBranchHint": "يحني الفرع بسلاسة خارج الأنبوب الرئيسي (وصلة T صحية أو وصلة Y منحنية طويلة) بدلاً من الالتقاء المستقيم.",
   "prop.pipeFittingCurvedWyeAngleHint": "زاوية مخرج فرع وصلة Y المنحنية (60° إلى 90°، الافتراضي 90°).",

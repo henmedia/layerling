@@ -10811,6 +10811,7 @@ export const MESSAGES_ZH_TW: Partial<Record<MessageKey, string>> = {
   "channelDovetail.tooSmall": "燕尾端需要寬至少 {width}、高至少 {height} 的槽。",
   "channelDovetail.minLengthHint": "燕尾開啟時至少需要 {min}。",
   "channelDovetail.endBendLockedHint": "彎曲最後一段前請先關閉終點的燕尾。",
+  "channelDovetail.stretched": "已透過尺寸拉伸：兩端只能與同樣拉伸的槽配合。請改在「{segments}」中設定長度。",
   "prop.pipeFittingCurvedBranch": "弧形支管",
   "prop.pipeFittingCurvedBranchHint": "讓支管以平滑弧線從主管引出（順水三通或大弧度 Y 形三通），而非直線相交。",
   "prop.pipeFittingCurvedWyeAngleHint": "弧形 Y 形支管的出口角度（60° 至 90°，預設 90°）。",

@@ -1,7 +1,10 @@
 import { describe, expect, it } from "vitest";
 import {
   bentTubeCadSweepPieces,
+  bentTubeNaturalDimensions,
+  bentTubeParameterPatch,
   bentTubeSettings,
+  bentTubeStretched,
   createBentTubeGeometry,
   normalizedBentTubeFields,
   type BentTubeShapeFields,
@@ -123,5 +126,24 @@ describe("U channel dovetail ends", () => {
     // Shortening a channel that has them is refused too, not silently without them.
     expect(check({ channelDovetail: "both", bentTubeSegments: straight(20) }, { bentTubeSegments: [] }, { channelDovetail: "both" })).toThrow(/18.5/);
     expect(check({ channelDovetail: "end", channelDovetailGap: 0.2 }, { channelDovetail: "end", channelDovetailGap: 0.2 })).toThrow(/socket/);
+  });
+
+  it("keeps the start where it is when a tail comes on, also on a channel standing on its end", () => {
+    const placed = (over: object) => {
+      const fields = channel({});
+      return { ...fields, ...bentTubeNaturalDimensions(fields), x: 5, z: 7, elevation: 40, ...over };
+    };
+    expect(bentTubeParameterPatch(placed({}), { channelDovetail: "end" })).toMatchObject({ x: 10, z: 7, elevation: 40, width: 60 });
+    const upright = bentTubeParameterPatch(placed({ rotationZ: 90 }), { channelDovetail: "end" });
+    expect(upright.x).toBeCloseTo(5, 6);
+    // The box is 11 high before it is turned; its middle goes up by half the tail, and its start stays.
+    expect(upright.elevation).toBeCloseTo(45, 6);
+  });
+
+  it("knows when it was pulled from its own size", () => {
+    const fields = channel({ channelDovetail: "both" });
+    const natural = { ...fields, ...bentTubeNaturalDimensions(fields) };
+    expect(bentTubeStretched(natural)).toBe(false);
+    expect(bentTubeStretched({ ...natural, width: natural.width + 1 })).toBe(true);
   });
 });

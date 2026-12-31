@@ -11620,6 +11620,7 @@ export const MESSAGES_SL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "channelDovetail.tooSmall": "Konca z lastovičjim repom potrebujeta kanal, širok vsaj {width} in visok {height}.",
   "channelDovetail.minLengthHint": "Vsaj {min}, dokler je lastovičji rep vklopljen.",
   "channelDovetail.endBendLockedHint": "Izklopi lastovičji rep na koncu, preden upogneš zadnji odsek.",
+  "channelDovetail.stretched": "Raztegnjeno prek velikosti: konca se prilegata le enako raztegnjenemu kanalu. Dolžino raje nastavi tukaj: {segments}.",
   "prop.pipeFittingCurvedBranch": "Ukrivljen odcep",
   "prop.pipeFittingCurvedBranchHint": "Mehko ukrivi odcep iz glavne cevi (sanitarni T-kos ali dolg ukrivljen Y-odcep) namesto ravnega spoja.",
   "prop.pipeFittingCurvedWyeAngleHint": "Izhodni kot ukrivljenega Y-odcepa (60° do 90°, privzeto 90°).",

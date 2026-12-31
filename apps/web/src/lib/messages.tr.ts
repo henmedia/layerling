@@ -10795,6 +10795,7 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "channelDovetail.tooSmall": "Kırlangıç kuyruğu uçlar için en az {width} genişliğinde ve {height} yüksekliğinde bir kanal gerekir.",
   "channelDovetail.minLengthHint": "Kırlangıç kuyruğu açıkken en az {min}.",
   "channelDovetail.endBendLockedHint": "Son bölümü bükmeden önce bitişteki kırlangıç kuyruğunu kapatın.",
+  "channelDovetail.stretched": "Boyutuyla esnetilmiş: uçlar yalnızca aynı şekilde esnetilmiş bir kanala uyar. Uzunluğu bunun yerine {segments} altında ayarlayın.",
   "prop.pipeFittingCurvedBranch": "Kavisli kol",
   "prop.pipeFittingCurvedBranchHint": "Kolu ana borudan düz birleşmek yerine yumuşak bir kavisle çıkarır (sıhhi T veya uzun kavisli Y).",
   "prop.pipeFittingCurvedWyeAngleHint": "Kavisli Y kolunun çıkış açısı (60°–90°, varsayılan 90°).",

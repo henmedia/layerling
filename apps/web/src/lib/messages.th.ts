@@ -10795,6 +10795,7 @@ export const MESSAGES_TH: Partial<Record<MessageKey, string>> = {
   "channelDovetail.tooSmall": "ปลายหางเหยี่ยวต้องใช้รางที่กว้างอย่างน้อย {width} และสูงอย่างน้อย {height}",
   "channelDovetail.minLengthHint": "อย่างน้อย {min} ขณะเปิดหางเหยี่ยว",
   "channelDovetail.endBendLockedHint": "ปิดหางเหยี่ยวด้านปลายก่อนงอช่วงสุดท้าย",
+  "channelDovetail.stretched": "ถูกยืดด้วยการปรับขนาด: ปลายจะใส่ได้เฉพาะกับรางที่ยืดแบบเดียวกัน ควรตั้งความยาวที่ {segments} แทน",
   "prop.pipeFittingCurvedBranch": "กิ่งแยกโค้ง",
   "prop.pipeFittingCurvedBranchHint": "โค้งกิ่งแยกออกจากท่อหลักอย่างนุ่มนวล (สามทาง T โค้ง หรือสามทาง Y โค้งยาว) แทนการต่อตรง",
   "prop.pipeFittingCurvedWyeAngleHint": "มุมออกของกิ่งแยก Y โค้ง (60° ถึง 90°, ค่าเริ่มต้น 90°)",

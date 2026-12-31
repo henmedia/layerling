@@ -10803,6 +10803,7 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "channelDovetail.tooSmall": "アリ溝の端には、幅 {width} 以上、高さ {height} 以上のチャンネルが必要です。",
   "channelDovetail.minLengthHint": "アリ溝がオンの間は {min} 以上が必要です。",
   "channelDovetail.endBendLockedHint": "最後のセグメントを曲げる前に、終端のアリ溝をオフにしてください。",
+  "channelDovetail.stretched": "サイズの変更で引き伸ばされています。端は同じように引き伸ばしたチャンネルにしか合いません。長さは「{segments}」で設定してください。",
   "prop.pipeFittingCurvedBranch": "カーブ分岐",
   "prop.pipeFittingCurvedBranchHint": "分岐管を直線ではなく滑らかな曲線で本管から引き出します（サニタリーTやロングスイープY）。",
   "prop.pipeFittingCurvedWyeAngleHint": "カーブY分岐の出口角度（60°〜90°、既定 90°）。",

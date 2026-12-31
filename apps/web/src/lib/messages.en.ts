@@ -10830,6 +10830,7 @@ export const MESSAGES_EN = {
   "channelDovetail.tooSmall": "Dovetail ends need a channel at least {width} wide and {height} high.",
   "channelDovetail.minLengthHint": "At least {min} while the dovetail is on.",
   "channelDovetail.endBendLockedHint": "Turn off the dovetail at the end before bending the last segment.",
+  "channelDovetail.stretched": "Stretched by its size: the ends only fit a channel stretched the same way. Set the length under {segments} instead.",
   "prop.pipeFittingCurvedBranch": "Curved branch",
   "prop.pipeFittingCurvedBranchHint": "Curves the branch smoothly out of the run (sanitary tee or long-sweep wye) instead of meeting straight.",
   "prop.pipeFittingCurvedWyeAngleHint": "Outlet angle of the curved wye branch (60° to 90°, default 90°).",

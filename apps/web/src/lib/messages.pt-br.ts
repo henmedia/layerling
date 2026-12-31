@@ -10801,6 +10801,7 @@ export const MESSAGES_PT_BR: Partial<Record<MessageKey, string>> = {
   "channelDovetail.tooSmall": "As pontas em rabo de andorinha precisam de uma canaleta com pelo menos {width} de largura e {height} de altura.",
   "channelDovetail.minLengthHint": "Pelo menos {min} enquanto o rabo de andorinha estiver ativado.",
   "channelDovetail.endBendLockedHint": "Desative o rabo de andorinha do fim antes de curvar o último segmento.",
+  "channelDovetail.stretched": "Esticada pelo tamanho: as pontas só encaixam em uma canaleta esticada do mesmo jeito. Prefira ajustar o comprimento em {segments}.",
   "prop.pipeFittingCurvedBranch": "Ramal curvo",
   "prop.pipeFittingCurvedBranchHint": "Curva o ramal suavemente a partir do tubo principal (T sanitário ou Y de curva longa) em vez de unir em linha reta.",
   "prop.pipeFittingCurvedWyeAngleHint": "Ângulo de saída do ramal Y curvo (60° a 90°, padrão 90°).",

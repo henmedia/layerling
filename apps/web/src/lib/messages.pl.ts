@@ -11375,6 +11375,7 @@ export const MESSAGES_PL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "channelDovetail.tooSmall": "Końce na jaskółczy ogon wymagają korytka o szerokości co najmniej {width} i wysokości {height}.",
   "channelDovetail.minLengthHint": "Co najmniej {min}, gdy jaskółczy ogon jest włączony.",
   "channelDovetail.endBendLockedHint": "Wyłącz jaskółczy ogon na końcu przed wygięciem ostatniego segmentu.",
+  "channelDovetail.stretched": "Rozciągnięte przez zmianę rozmiaru: końce pasują tylko do korytka rozciągniętego tak samo. Długość lepiej ustawić w: {segments}.",
   "prop.pipeFittingCurvedBranch": "Łukowe odgałęzienie",
   "prop.pipeFittingCurvedBranchHint": "Płynnie wygina odgałęzienie z głównej rury (trójnik sanitarny lub długi łukowy trójnik Y) zamiast prostego połączenia.",
   "prop.pipeFittingCurvedWyeAngleHint": "Kąt wyjścia łukowego odgałęzienia Y (60° do 90°, domyślnie 90°).",

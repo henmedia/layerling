@@ -10795,6 +10795,7 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "channelDovetail.tooSmall": "Hujung dovetail memerlukan saluran sekurang-kurangnya {width} lebar dan {height} tinggi.",
   "channelDovetail.minLengthHint": "Sekurang-kurangnya {min} semasa dovetail dihidupkan.",
   "channelDovetail.endBendLockedHint": "Matikan dovetail di hujung sebelum membengkokkan segmen terakhir.",
+  "channelDovetail.stretched": "Diregangkan melalui saiz: hujungnya hanya sepadan dengan saluran yang diregangkan dengan cara yang sama. Lebih baik tetapkan panjang di bawah {segments}.",
   "prop.pipeFittingCurvedBranch": "Cabang melengkung",
   "prop.pipeFittingCurvedBranchHint": "Melengkungkan cabang dengan lancar dari paip utama (T sanitari atau Y lengkung panjang) dan bukannya bertemu lurus.",
   "prop.pipeFittingCurvedWyeAngleHint": "Sudut keluar cabang Y melengkung (60° hingga 90°, lalai 90°).",

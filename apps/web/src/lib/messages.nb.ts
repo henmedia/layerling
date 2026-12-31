@@ -10795,6 +10795,7 @@ export const MESSAGES_NB: Partial<Record<MessageKey, string>> = {
   "channelDovetail.tooSmall": "Svalehaleender trenger en kanal som er minst {width} bred og {height} høy.",
   "channelDovetail.minLengthHint": "Minst {min} mens svalehalen er på.",
   "channelDovetail.endBendLockedHint": "Slå av svalehalen i slutten før du bøyer det siste segmentet.",
+  "channelDovetail.stretched": "Strukket via målene: endene passer bare til en kanal som er strukket på samme måte. Still heller inn lengden under {segments}.",
   "prop.pipeFittingCurvedBranch": "Buet gren",
   "prop.pipeFittingCurvedBranchHint": "Buer grenen mykt ut fra hovedrøret (sanitær-T eller lang buet Y-gren) i stedet for rett tilkobling.",
   "prop.pipeFittingCurvedWyeAngleHint": "Utløpsvinkel for den buede Y-grenen (60° til 90°, standard 90°).",

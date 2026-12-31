@@ -10832,6 +10832,7 @@ export const MESSAGES_ES: Partial<Record<MessageKey, string>> = {
   "channelDovetail.tooSmall": "Los extremos en cola de milano necesitan un canal de al menos {width} de ancho y {height} de alto.",
   "channelDovetail.minLengthHint": "Al menos {min} mientras la cola de milano esté activada.",
   "channelDovetail.endBendLockedHint": "Desactiva la cola de milano del final antes de curvar el último segmento.",
+  "channelDovetail.stretched": "Estirado por su tamaño: los extremos solo encajan con un canal estirado igual. Ajusta mejor la longitud en {segments}.",
   "prop.pipeFittingCurvedBranch": "Derivación curva",
   "prop.pipeFittingCurvedBranchHint": "Curva la derivación suavemente desde el tubo principal (T sanitaria o Y de curva larga) en lugar de unirse en línea recta.",
   "prop.pipeFittingCurvedWyeAngleHint": "Ángulo de salida de la derivación Y curva (60° a 90°, predeterminado 90°).",

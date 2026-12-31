@@ -11096,6 +11096,7 @@ export const MESSAGES_RO: Partial<Record<MessageKey | PluralMessageKey, string>>
   "channelDovetail.tooSmall": "Capetele în coadă de rândunică au nevoie de un canal lat de cel puțin {width} și înalt de {height}.",
   "channelDovetail.minLengthHint": "Cel puțin {min} cât timp coada de rândunică este activă.",
   "channelDovetail.endBendLockedHint": "Dezactivează coada de rândunică de la capăt înainte de a îndoi ultimul segment.",
+  "channelDovetail.stretched": "Întins prin dimensiuni: capetele se potrivesc doar cu un canal întins la fel. Lungimea se reglează mai bine la {segments}.",
   "prop.pipeFittingCurvedBranch": "Ramificație curbată",
   "prop.pipeFittingCurvedBranchHint": "Curbează ramificația lin din conducta principală (teu sanitar sau ramificație Y cu rază lungă) în loc de racord drept.",
   "prop.pipeFittingCurvedWyeAngleHint": "Unghiul de ieșire al ramificației Y curbate (60° la 90°, implicit 90°).",

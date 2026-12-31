@@ -11109,6 +11109,7 @@ export const MESSAGES_CS: Record<MessageKey, string> & Partial<Record<PluralMess
   "channelDovetail.tooSmall": "Rybinové konce potřebují kanál široký alespoň {width} a vysoký {height}.",
   "channelDovetail.minLengthHint": "Minimálně {min}, dokud je rybina zapnutá.",
   "channelDovetail.endBendLockedHint": "Před ohnutím posledního úseku vypněte rybinu na konci.",
+  "channelDovetail.stretched": "Roztaženo změnou velikosti: konce pasují jen ke stejně roztaženému kanálu. Délku raději nastavte zde: {segments}.",
   "prop.pipeFittingCurvedBranch": "Oblouková odbočka",
   "prop.pipeFittingCurvedBranchHint": "Vede odbočku plynulým obloukem z hlavního potrubí (sanitární T-kus nebo dlouhá oblouková Y-odbočka) místo rovného napojení.",
   "prop.pipeFittingCurvedWyeAngleHint": "Výstupní úhel obloukové Y-odbočky (60° až 90°, výchozí 90°).",

@@ -11077,6 +11077,7 @@ export const MESSAGES_HE: Partial<Record<MessageKey | PluralMessageKey, string>>
   "channelDovetail.tooSmall": "קצוות זנב יונה צריכים תעלה ברוחב {width} ובגובה {height} לפחות.",
   "channelDovetail.minLengthHint": "לפחות {min} כל עוד זנב היונה פעיל.",
   "channelDovetail.endBendLockedHint": "כבו את זנב היונה בסוף לפני כיפוף הקטע האחרון.",
+  "channelDovetail.stretched": "נמתחה דרך המידות: הקצוות מתאימים רק לתעלה שנמתחה באותה צורה. עדיף לקבוע את האורך תחת {segments}.",
   "prop.pipeFittingCurvedBranch": "ענף מעוקל",
   "prop.pipeFittingCurvedBranchHint": "מעקל את הענף בצורה חלקה מהצינור הראשי (מחבר T סניטרי או Y בעיקול ארוך) במקום חיבור ישר.",
   "prop.pipeFittingCurvedWyeAngleHint": "זווית היציאה של ענף Y המעוקל (60° עד 90°, ברירת מחדל 90°).",

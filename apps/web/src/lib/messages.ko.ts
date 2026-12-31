@@ -10795,6 +10795,7 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "channelDovetail.tooSmall": "도브테일 끝에는 너비 {width}, 높이 {height} 이상의 채널이 필요합니다.",
   "channelDovetail.minLengthHint": "도브테일이 켜져 있는 동안 최소 {min} 이상이어야 합니다.",
   "channelDovetail.endBendLockedHint": "마지막 구간을 굽히기 전에 끝쪽 도브테일을 끄세요.",
+  "channelDovetail.stretched": "크기를 바꿔 늘어난 상태입니다. 끝은 똑같이 늘린 채널에만 맞습니다. 길이는 {segments}에서 설정하세요.",
   "prop.pipeFittingCurvedBranch": "곡선 분기",
   "prop.pipeFittingCurvedBranchHint": "직선 접합 대신 본관에서 부드러운 곡선으로 분기합니다(위생 T 또는 롱 스윕 Y).",
   "prop.pipeFittingCurvedWyeAngleHint": "곡선 Y 분기의 출구 각도(60°~90°, 기본값 90°).",

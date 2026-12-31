@@ -10830,6 +10830,7 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "channelDovetail.tooSmall": "Zwaluwstaarten hebben een goot nodig van minstens {width} breed en {height} hoog.",
   "channelDovetail.minLengthHint": "Minstens {min} zolang de zwaluwstaart aan staat.",
   "channelDovetail.endBendLockedHint": "Schakel de zwaluwstaart aan het einde uit voordat je het laatste segment buigt.",
+  "channelDovetail.stretched": "Uitgerekt via de maat: de uiteinden passen alleen op een goot die net zo is uitgerekt. Stel de lengte liever in onder {segments}.",
   "prop.pipeFittingCurvedBranch": "Gebogen aftakking",
   "prop.pipeFittingCurvedBranchHint": "Buigt de aftakking vloeiend uit de hoofdbuis (sanitair T-stuk of lang gebogen Y-stuk) in plaats van recht aan te sluiten.",
   "prop.pipeFittingCurvedWyeAngleHint": "Uitlaathoek van de gebogen Y-aftakking (60° tot 90°, standaard 90°).",

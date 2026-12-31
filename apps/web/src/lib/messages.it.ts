@@ -10807,6 +10807,7 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   "channelDovetail.tooSmall": "Le estremità a coda di rondine richiedono una canalina larga almeno {width} e alta almeno {height}.",
   "channelDovetail.minLengthHint": "Almeno {min} mentre la coda di rondine è attiva.",
   "channelDovetail.endBendLockedHint": "Disattiva la coda di rondine alla fine prima di piegare l'ultimo segmento.",
+  "channelDovetail.stretched": "Allungata tramite le misure: le estremità vanno solo con una canalina allungata allo stesso modo. Imposta piuttosto la lunghezza in {segments}.",
   "prop.pipeFittingCurvedBranch": "Diramazione curva",
   "prop.pipeFittingCurvedBranchHint": "Curva dolcemente la diramazione dal tubo principale (T sanitario o Y a curva ampia) anziché innestarsi dritta.",
   "prop.pipeFittingCurvedWyeAngleHint": "Angolo di uscita della diramazione a Y curva (60° a 90°, predefinito 90°).",

@@ -11591,6 +11591,7 @@ export const MESSAGES_UK: Partial<Record<MessageKey | PluralMessageKey, string>>
   "channelDovetail.tooSmall": "Для ластівчиного хвоста потрібен канал завширшки щонайменше {width} і заввишки {height}.",
   "channelDovetail.minLengthHint": "Щонайменше {min}, доки увімкнено ластівчин хвіст.",
   "channelDovetail.endBendLockedHint": "Вимкніть ластівчин хвіст наприкінці, перш ніж згинати останній сегмент.",
+  "channelDovetail.stretched": "Розтягнуто через розміри: кінці підходять лише до так само розтягнутого каналу. Довжину краще задати в розділі «{segments}».",
   "prop.pipeFittingCurvedBranch": "Плавне відгалуження",
   "prop.pipeFittingCurvedBranchHint": "Плавно виводить відгалуження з магістралі по дузі (санітарний трійник або довгий плавний Y-трійник) замість прямого стику.",
   "prop.pipeFittingCurvedWyeAngleHint": "Кут виходу плавного Y-відгалуження (60°–90°, типово 90°).",

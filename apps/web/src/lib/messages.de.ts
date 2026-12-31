@@ -10829,6 +10829,7 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "channelDovetail.tooSmall": "Schwalbenschwanz-Enden brauchen einen Kanal, der mindestens {width} breit und {height} hoch ist.",
   "channelDovetail.minLengthHint": "Mindestens {min}, solange der Schwalbenschwanz an ist.",
   "channelDovetail.endBendLockedHint": "Schalte den Schwalbenschwanz am Ende aus, bevor du das letzte Segment biegst.",
+  "channelDovetail.stretched": "In der Größe gestreckt: Die Enden passen nur zu einem ebenso gestreckten Kanal. Stelle die Länge lieber unter {segments} ein.",
   "prop.pipeFittingCurvedBranch": "Geschwungener Abzweig",
   "prop.pipeFittingCurvedBranchHint": "Führt den Abzweig im Bogen aus dem Stammrohr (Sanitär-T-Stück oder langer Y-Bogen) statt gerade anzusetzen.",
   "prop.pipeFittingCurvedWyeAngleHint": "Auslasswinkel des geschwungenen Y-Abzweigs (60° bis 90°, Standard 90°).",

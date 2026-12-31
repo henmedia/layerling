@@ -10795,6 +10795,7 @@ export const MESSAGES_PT_PT: Partial<Record<MessageKey, string>> = {
   "channelDovetail.tooSmall": "As pontas em cauda de andorinha precisam de uma calha com pelo menos {width} de largura e {height} de altura.",
   "channelDovetail.minLengthHint": "Pelo menos {min} enquanto a cauda de andorinha estiver ativa.",
   "channelDovetail.endBendLockedHint": "Desativa a cauda de andorinha do fim antes de curvar o último segmento.",
+  "channelDovetail.stretched": "Esticada pelo tamanho: as pontas só encaixam numa calha esticada da mesma forma. É melhor definir o comprimento em {segments}.",
   "prop.pipeFittingCurvedBranch": "Ramal curvo",
   "prop.pipeFittingCurvedBranchHint": "Curva o ramal suavemente a partir do tubo principal (T sanitário ou Y de curva longa) em vez de ligar a direito.",
   "prop.pipeFittingCurvedWyeAngleHint": "Ângulo de saída do ramal Y curvo (60° a 90°, predefinição 90°).",

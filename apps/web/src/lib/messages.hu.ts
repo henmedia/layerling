@@ -10801,6 +10801,7 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "channelDovetail.tooSmall": "A fecskefarokhoz legalább {width} széles és {height} magas csatorna kell.",
   "channelDovetail.minLengthHint": "Legalább {min}, amíg a fecskefarok be van kapcsolva.",
   "channelDovetail.endBendLockedHint": "Kapcsold ki a végén a fecskefarkat, mielőtt meghajlítod az utolsó szakaszt.",
+  "channelDovetail.stretched": "A méretezéssel megnyújtva: a végek csak ugyanígy nyújtott csatornához illenek. A hosszt inkább itt állítsd: {segments}.",
   "prop.pipeFittingCurvedBranch": "Ívelt leágazás",
   "prop.pipeFittingCurvedBranchHint": "Sima ívvel vezeti ki a leágazást a főcsőből (íves T-idom vagy hosszú ívű Y-idom) egyenes csatlakozás helyett.",
   "prop.pipeFittingCurvedWyeAngleHint": "Az ívelt Y-leágazás kilépési szöge (60°–90°, alapértelmezett 90°).",

@@ -1474,6 +1474,13 @@ function startOffset(shape: Placement & BentTubeShapeFields, fitted: { width: nu
   return { offset: sub(start, [(min[0] + max[0]) / 2, (min[1] + max[1]) / 2, (min[2] + max[2]) / 2]), height: max[1] - min[1] };
 }
 
+/** Whether a bent tube was pulled from its own size, by its handles or by typing a size: its ends are stretched with it. */
+export function bentTubeStretched(shape: { width: number; depth: number; height: number } & BentTubeShapeFields) {
+  const natural = bentTubeNaturalDimensions(shape);
+  const off = (now: number, own: number) => Math.abs(now - own) > Math.max(0.02, own * 1e-4);
+  return off(shape.width, natural.width) || off(shape.depth, natural.depth) || off(shape.height, natural.height);
+}
+
 /**
  * The patch for a changed bent-tube parameter: the normalised fields, the new
  * natural size, and a position that keeps the start of the tube where it was,
@@ -1484,6 +1491,8 @@ function startOffset(shape: Placement & BentTubeShapeFields, fitted: { width: nu
  * moves (#1422). Without that, a tube tilted off the plate had its start
  * carried up or down, because the body was kept standing on the same floor.
  * It may then reach below the plate; lifting it would move the start again.
+ * A dovetail tail put on or taken off changes the far end likewise, so it keeps
+ * the start in the same way.
  * Any other change (size, wall, profile, quality) leaves the height to the
  * caller, which keeps the body standing on the same floor as before.
  */
@@ -1525,7 +1534,7 @@ export function bentTubeParameterPatch(shape: Placement & BentTubeShapeFields, c
   const before = beforeStart.offset;
   const after = afterStart.offset;
   // The start's height: the body's floor, half its height up to its centre, and the start's offset from that centre.
-  const elevation = changes.bentTubeSegments !== undefined
+  const elevation = changes.bentTubeSegments !== undefined || "channelDovetail" in changes
     ? { elevation: (shape.elevation ?? 0) + beforeStart.height / 2 + before[1] - after[1] - afterStart.height / 2 }
     : {};
   return {
