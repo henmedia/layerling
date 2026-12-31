@@ -328,6 +328,8 @@ Di bawah {{ui:workspace.customSnapGrids}} di tempat yang sama, anda boleh menamb
 
 {{ui:workspace.browserBackLeaves}}: Kembali dalam pelayar membawa dari reka bentuk ke halaman permulaan. Matikan jika roda yang boleh senget atau butang sisi tetikus mengeluarkan anda daripada reka bentuk secara tidak sengaja; Kembali kemudian mengekalkan reka bentuk terbuka, dan butang utama masih boleh keluar. Semasa anda menekan butang tengah untuk menggerakkan paparan, Kembali diabaikan walau apa pun.
 
+{{ui:workspace.cornerRulerColor}}: lengan, tanda ukuran dan pemegang sesiku mengambil warna ini, dalam setiap reka bentuk dalam pelayar ini. Tanpa warna pilihan anda, semuanya berwarna perang dalam tema cerah dan jingga dalam tema gelap; anak panah bulat dalam medan warna mengembalikannya.
+
 {{ui:workspace.startWithCornerRuler}}: setiap reka bentuk baharu dalam pelayar ini akan bermula dengan sesiku pemidang di asalan, lihat [Mengukur dan nota](chapter:measuring-and-notes). Reka bentuk yang sudah ada kekal seperti sedia ada, dan sesiku yang anda buang daripada sesuatu reka bentuk kekal dibuang. Di bawahnya, {{ui:workspace.startCornerRulerPlace}} menawarkan {{ui:workspace.startCornerRulerPlace.origin}} atau {{ui:workspace.startCornerRulerPlace.plateCorner}}: sesiku itu kemudian merentangi plat binaan reka bentuk, dengan penjurunya di hadapan kiri.
 
 ### Satah kerja: plat dan pencetak

@@ -13,6 +13,15 @@ import {
   type BellEndMode,
   type SocketProfilePoint,
 } from "@/lib/tubeBell";
+import {
+  CHANNEL_DOVETAIL_LENGTH,
+  channelDovetailPlan,
+  channelEndFaces,
+  normalizeChannelDovetail,
+  normalizeChannelDovetailGap,
+  type ChannelDovetailMode,
+  type ChannelDovetailPlan,
+} from "@/lib/uChannelDovetail";
 import type { BentTubeInnerProfile, BentTubeLid, BentTubeProfile, BentTubeSegment, WorkplaneShape } from "@/types/layerling";
 
 /*
@@ -43,6 +52,8 @@ import type { BentTubeInnerProfile, BentTubeLid, BentTubeProfile, BentTubeSegmen
  * skirt down the outside of each side, whose 45-degree hook catches under the ridge. The lid is laid upside down for
  * printing, which is the same as rolling the whole path by 180 degrees about its start and turning the section round,
  * so it is built that way from the channel's own segments: both parts follow the same centre line, through any bend.
+ * With dovetail ends (channelDovetail) the channel's first or last straight run ends in a piece of its own, given as
+ * flat faces (uChannelDovetail.ts), and the section is swept between them.
  */
 
 export const BENT_TUBE_PROFILES: readonly BentTubeProfile[] = ["round", "square", "hexagon", "octagon", "rectangle", "uChannel"];
@@ -102,6 +113,9 @@ export type BentTubeShapeFields = {
   bellEnd?: BellEndMode;
   bellDepth?: number;
   bellClearance?: number;
+  /** U channel only: a dovetail socket at the start, a tail at the end, or both (Discussion #3236). */
+  channelDovetail?: ChannelDovetailMode;
+  channelDovetailGap?: number;
   /** Internal explicit bell profile for splitBentTubeBore / cutLoosePieces (never saved). */
   bellCut?: BellCutProfile;
 };
@@ -120,6 +134,8 @@ export type BentTubeSettings = {
   bellEnd?: BellEndMode;
   bellDepth?: number;
   bellClearance?: number;
+  channelDovetail?: ChannelDovetailMode;
+  channelDovetailGap?: number;
   bellCut?: BellCutProfile;
 };
 
@@ -301,6 +317,7 @@ export function bentTubeSettings(shape: BentTubeShapeFields): BentTubeSettings {
   const width = profile === "rectangle" || uChannel ? normalizeBentTubeProfileWidth(shape.bentTubeProfileWidth, size) : size;
   const wall = normalizeBentTubeWall(shape.bentTubeWall, profile, innerProfile, size, quality, width);
   const bellEnd = normalizeBellEnd(shape.bellEnd);
+  const channelDovetail = normalizeChannelDovetail(shape.channelDovetail);
   return {
     profile,
     innerProfile,
@@ -313,6 +330,7 @@ export function bentTubeSettings(shape: BentTubeShapeFields): BentTubeSettings {
     ...(bellEnd !== "none" ? { bellEnd } : {}),
     ...(typeof shape.bellDepth === "number" && Number.isFinite(shape.bellDepth) ? { bellDepth: clamp(shape.bellDepth, MIN_BELL_DEPTH, MAX_BELL_DEPTH) } : {}),
     ...(typeof shape.bellClearance === "number" && Number.isFinite(shape.bellClearance) ? { bellClearance: clamp(shape.bellClearance, MIN_BELL_CLEARANCE, MAX_BELL_CLEARANCE) } : {}),
+    ...(channelDovetail !== "none" ? { channelDovetail, channelDovetailGap: normalizeChannelDovetailGap(shape.channelDovetailGap) } : {}),
     ...(shape.bellCut ? { bellCut: shape.bellCut } : {}),
   };
 }
@@ -321,7 +339,7 @@ export function bentTubeSettings(shape: BentTubeShapeFields): BentTubeSettings {
  * The stored fields exactly as the geometry will read them. The rectangle's width only for a rectangle, so the other
  * tubes are stored as before; a width kept from a rectangle stays, should the profile become a rectangle again.
  */
-export function normalizedBentTubeFields(shape: BentTubeShapeFields): Required<Omit<BentTubeShapeFields, "bentTubeProfileWidth" | "bentTubeLid" | "bellEnd" | "bellDepth" | "bellClearance" | "bellCut">> & Pick<BentTubeShapeFields, "bentTubeProfileWidth" | "bellEnd" | "bellDepth" | "bellClearance" | "bellCut"> {
+export function normalizedBentTubeFields(shape: BentTubeShapeFields): Required<Omit<BentTubeShapeFields, "bentTubeProfileWidth" | "bentTubeLid" | "bellEnd" | "bellDepth" | "bellClearance" | "channelDovetail" | "channelDovetailGap" | "bellCut">> & Pick<BentTubeShapeFields, "bentTubeProfileWidth" | "bellEnd" | "bellDepth" | "bellClearance" | "channelDovetail" | "channelDovetailGap" | "bellCut"> {
   const settings = bentTubeSettings(shape);
   const bellFields: Pick<BentTubeShapeFields, "bellEnd" | "bellDepth" | "bellClearance" | "bellCut"> = {};
   if (settings.bellEnd && settings.bellEnd !== "none") {
@@ -341,6 +359,7 @@ export function normalizedBentTubeFields(shape: BentTubeShapeFields): Required<O
     bentTubeQuality: settings.quality,
     bentTubeSegments: settings.segments,
     ...bellFields,
+    ...(settings.channelDovetail ? { channelDovetail: settings.channelDovetail, channelDovetailGap: settings.channelDovetailGap } : {}),
   };
 }
 
@@ -556,7 +575,9 @@ export type BentTubePathPiece =
 
 export type BentTubeCadSweepPiece =
   | BentTubePathPiece
-  | { kind: "revolved"; frame: number[]; length: number; outer: SocketProfilePoint[]; inner?: SocketProfilePoint[] };
+  | { kind: "revolved"; frame: number[]; length: number; outer: SocketProfilePoint[]; inner?: SocketProfilePoint[] }
+  /** An end of the U channel with a dovetail: its flat faces in the tube's frame, without the section it goes on from. */
+  | { kind: "faces"; frame: number[]; length: number; faces: Vec3[][] };
 
 type BentTubeBellEvaluator = {
   hasStart: boolean;
@@ -763,17 +784,8 @@ export function bentTubePathPieces(settings: BentTubeSettings): BentTubePathPiec
   return pieces;
 }
 
-/**
- * Path pieces for the exact CAD solid: identical to `bentTubePathPieces` when there is no bell,
- * and replaces straight end runs carrying a bell with analytic `"revolved"` pieces (cylinders + 45-deg cones)
- * that `sweptSolid` sews seamlessly to the bends.
- */
-export function bentTubeCadSweepPieces(settings: BentTubeSettings): BentTubeCadSweepPiece[] {
-  const raw = bentTubePathPieces(settings);
-  const bell = bentTubeBellEvaluator(settings);
-  if (!bell) return raw;
-
-  // Merge consecutive collinear straight pieces so a bell on a split straight run becomes one revolved piece.
+/** Straight runs that go on from each other as one. */
+function mergedStraightPieces(raw: readonly BentTubePathPiece[]): BentTubePathPiece[] {
   const merged: BentTubePathPiece[] = [];
   for (const piece of raw) {
     const prev = merged[merged.length - 1];
@@ -786,6 +798,89 @@ export function bentTubeCadSweepPieces(settings: BentTubeSettings): BentTubeCadS
     }
     merged.push(piece);
   }
+  return merged;
+}
+
+type FacesPiece = Extract<BentTubeCadSweepPiece, { kind: "faces" }>;
+type ChannelDovetailPath = {
+  plan: ChannelDovetailPlan;
+  start: FacesPiece | null;
+  end: FacesPiece | null;
+  /** The triangles of each face of the two end pieces, as indices into its corners. */
+  triangles: Array<Array<[number, number, number]>>;
+  /** The path between the two end pieces; empty when they meet. */
+  between: BentTubePathPiece[];
+  /** Where on the path the part between them starts, and how far before its end it stops. */
+  from: number;
+  before: number;
+};
+
+/** The U channel's path with its dovetail ends taken out of the first and last straight run; null without a dovetail. */
+function channelDovetailPath(settings: BentTubeSettings): ChannelDovetailPath | null {
+  if (!settings.channelDovetail) return null;
+  const plan = channelDovetailPlan(settings);
+  if (plan.mode === "none") return null;
+  const between = mergedStraightPieces(bentTubePathPieces(settings));
+  const section = { size: settings.size, width: settings.width, wall: settings.wall, ridge: uChannelRidge(settings.size, settings.wall) };
+  // A frame's columns: the profile's v axis, the running direction, the profile's u axis and the start.
+  const along = (frame: number[], distance: number) => frame.map((value, index) => (index % 4 === 3 ? value + frame[index - 2] * distance : value));
+  const triangles: ChannelDovetailPath["triangles"] = [];
+  const faces = (kind: "socket" | "tail", frame: number[], length: number, ramp: number, closed: boolean): Vec3[][] => channelEndFaces(kind, section, plan, ramp, closed).map((drawn) => {
+    // The tail end is drawn from the far end backwards, which turns every face round.
+    const face = kind === "socket" ? drawn : [...drawn].reverse();
+    // Cut into triangles as drawn, before it is turned into place: the rounding of a turn would decide how corners in
+    // one line are cut.
+    triangles.push(faceTriangles(face));
+    return face.map(([s, u, z]): Vec3 => {
+      const run = kind === "socket" ? s : length - s;
+      const v = z - settings.size / 2;
+      return [0, 4, 8].map((row) => frame[row] * v + frame[row + 1] * run + frame[row + 2] * u + frame[row + 3]) as Vec3;
+    });
+  });
+  let start: FacesPiece | null = null;
+  let end: FacesPiece | null = null;
+  let from = plan.startLength;
+  let before = plan.endLength;
+  if (plan.startLength > 0) {
+    const run = between[0] as Extract<BentTubePathPiece, { kind: "straight" }>;
+    const rest = run.length - plan.startLength;
+    // A straight channel no longer than its socket end has no plain part left: the end piece closes the other end too.
+    const whole = between.length === 1 && rest <= 1e-4 && plan.endLength === 0;
+    // A remainder too short for a piece of its own would be a slit: the end piece moves up to what follows it.
+    const frame = rest > 1e-4 ? run.frame : along(run.frame, rest);
+    if (rest <= 1e-4) from += rest;
+    start = { kind: "faces", frame, length: plan.startLength, faces: faces("socket", frame, plan.startLength, plan.startRamp, whole) };
+    if (rest > 1e-4) between[0] = { kind: "straight", frame: along(run.frame, plan.startLength), length: rest };
+    else between.shift();
+  }
+  if (plan.endLength > 0) {
+    // With both ends on one straight run the two may leave nothing between them.
+    const run = between[between.length - 1] as Extract<BentTubePathPiece, { kind: "straight" }>;
+    const rest = run.length - plan.endLength;
+    const frame = rest > 1e-4 ? along(run.frame, rest) : run.frame;
+    if (rest <= 1e-4) before += rest;
+    const whole = !start && between.length === 1 && rest <= 1e-4;
+    end = { kind: "faces", frame, length: plan.endLength, faces: faces("tail", frame, plan.endLength, plan.endRamp, whole) };
+    if (rest > 1e-4) between[between.length - 1] = { kind: "straight", frame: run.frame, length: rest };
+    else between.pop();
+  }
+  return { plan, start, end, triangles, between, from, before };
+}
+
+/**
+ * Path pieces for the exact CAD solid: identical to `bentTubePathPieces` when there is no bell,
+ * and replaces straight end runs carrying a bell with analytic `"revolved"` pieces (cylinders + 45-deg cones)
+ * that `sweptSolid` sews seamlessly to the bends. A U channel's dovetail ends are pieces given as flat faces.
+ */
+export function bentTubeCadSweepPieces(settings: BentTubeSettings): BentTubeCadSweepPiece[] {
+  const dovetail = channelDovetailPath(settings);
+  if (dovetail) return [...(dovetail.start ? [dovetail.start] : []), ...dovetail.between, ...(dovetail.end ? [dovetail.end] : [])];
+  const raw = bentTubePathPieces(settings);
+  const bell = bentTubeBellEvaluator(settings);
+  if (!bell) return raw;
+
+  // Merge consecutive collinear straight pieces so a bell on a split straight run becomes one revolved piece.
+  const merged = mergedStraightPieces(raw);
 
   const out: BentTubeCadSweepPiece[] = [];
   for (let i = 0; i < merged.length; i += 1) {
@@ -857,6 +952,8 @@ export function bentTubeOuterBounds(settings: BentTubeSettings): BentTubeBounds 
     }
     return { min, max };
   }
+  const dovetailed = buildDovetailedChannelMesh(settings);
+  if (dovetailed) return boundsOf(dovetailed.positions, dovetailed.outerVertexCount);
   const stations = bentTubeStations(settings);
   const outer = bentTubeOuterProfilePoints(settings);
   const min: Vec3 = [Infinity, Infinity, Infinity];
@@ -939,6 +1036,79 @@ export type BentTubeMesh = {
   outerVertexCount: number;
 };
 
+/**
+ * A flat face's triangles, as indices into its corners, turned the way the face is. ShapeUtils draws in the plane, so
+ * the face is laid into the one of the three it lies most square to.
+ */
+function faceTriangles(face: readonly Vec3[]): Array<[number, number, number]> {
+  const normal: Vec3 = [0, 0, 0];
+  face.forEach((a, index) => {
+    const b = face[(index + 1) % face.length];
+    normal[0] += (a[1] - b[1]) * (a[2] + b[2]);
+    normal[1] += (a[2] - b[2]) * (a[0] + b[0]);
+    normal[2] += (a[0] - b[0]) * (a[1] + b[1]);
+  });
+  const size = normal.map(Math.abs);
+  const drop = size[0] >= size[1] && size[0] >= size[2] ? 0 : size[1] >= size[2] ? 1 : 2;
+  // The two axes left, in the order that keeps a face counter-clockwise in the plane when its normal points up it.
+  const [a, b] = normal[drop] > 0 ? [(drop + 1) % 3, (drop + 2) % 3] : [(drop + 2) % 3, (drop + 1) % 3];
+  const flat: Profile2D = face.map((point) => [point[a], point[b]]);
+  const cut = THREE.ShapeUtils.triangulateShape(flat.map(([x, y]) => new THREE.Vector2(x, y)), []);
+  // All of them turn one way, told by their whole area: that of a triangle on corners in one line is only rounding.
+  const turned = cut.reduce((sum, [i, j, k]) => sum + signedArea([flat[i], flat[j], flat[k]]), 0) < 0;
+  return cut.map(([i, j, k]) => (turned ? [i, k, j] : [i, j, k]));
+}
+
+/** The U channel with dovetail ends: the same flat faces as the exact body's, the section swept between them. Null without a dovetail. */
+function buildDovetailedChannelMesh(settings: BentTubeSettings): BentTubeMesh | null {
+  const path = channelDovetailPath(settings);
+  if (!path) return null;
+  const { start, end, triangles, from } = path;
+  const positions: number[] = [];
+  const indices: number[] = [];
+  // The end pieces and the swept part share the corners of the sections they meet in.
+  const placed = new Map<string, number>();
+  const vertex = (point: Vec3) => {
+    const key = point.map((value) => Math.round(value * 1e5) + 0).join(",");
+    let index = placed.get(key);
+    if (index === undefined) {
+      index = positions.length / 3;
+      positions.push(point[0], point[1], point[2]);
+      placed.set(key, index);
+    }
+    return index;
+  };
+  const outline = bentTubeOuterProfilePoints(settings);
+  if (path.between.length) {
+    const walked = bentTubeStations(settings);
+    const to = walked[walked.length - 1].distance - path.before;
+    const stations = insertBellStations(walked, [from, to].filter((distance) => distance > STATION_EPSILON))
+      .filter((station) => station.distance >= from - STATION_EPSILON && station.distance <= to + STATION_EPSILON);
+    const rings = stations.map((station) => outline.map(([a, b]) => vertex([
+      station.point[0] + station.u[0] * a + station.v[0] * b,
+      station.point[1] + station.u[1] * a + station.v[1] * b,
+      station.point[2] + station.u[2] * a + station.v[2] * b,
+    ])));
+    for (let ring = 0; ring + 1 < rings.length; ring += 1) {
+      for (let corner = 0; corner < outline.length; corner += 1) {
+        const next = (corner + 1) % outline.length;
+        const [a, b, c, d] = [rings[ring][corner], rings[ring][next], rings[ring + 1][next], rings[ring + 1][corner]];
+        indices.push(a, b, c, a, c, d);
+      }
+    }
+    const [first, last] = [rings[0], rings[rings.length - 1]];
+    capTriangles({ outer: outline, inner: null }).forEach(([a, b, c]) => {
+      if (!start) indices.push(first[a], first[c], first[b]);
+      if (!end) indices.push(last[a], last[b], last[c]);
+    });
+  }
+  [...(start?.faces ?? []), ...(end?.faces ?? [])].forEach((face, index) => {
+    const corners = face.map(vertex);
+    triangles[index].forEach((triangle) => indices.push(...triangle.map((corner) => corners[corner])));
+  });
+  return { positions, indices, outerVertexCount: positions.length / 3 };
+}
+
 /** The body in its own frame, before it is centred and fitted to a size. */
 export function buildBentTubeMesh(settings: BentTubeSettings): BentTubeMesh {
   const bell = bentTubeBellEvaluator(settings);
@@ -1011,6 +1181,8 @@ export function buildBentTubeMesh(settings: BentTubeSettings): BentTubeMesh {
     }
     return { positions, indices, outerVertexCount };
   }
+  const dovetailed = buildDovetailedChannelMesh(settings);
+  if (dovetailed) return dovetailed;
   const stations = bentTubeStations(settings);
   const profiles = bentTubeProfiles(settings);
   const outerCount = profiles.outer.length;
@@ -1205,7 +1377,10 @@ export function createBentTubeSegmentGeometry(options: BentTubeGeometryOptions, 
  * side of reporting.
  */
 export function bentTubeSelfIntersects(shape: BentTubeShapeFields) {
-  const settings = bentTubeSettings(shape);
+  const asked = bentTubeSettings(shape);
+  // A dovetail tail stands out past the end: the path is as long as the body.
+  const tail = asked.channelDovetail && channelDovetailPlan(asked).endLength > 0;
+  const settings = tail ? { ...asked, segments: [...asked.segments, { length: CHANNEL_DOVETAIL_LENGTH, bendAngle: 0, bendRadius: 0, roll: 0 }] } : asked;
   const bell = bentTubeBellEvaluator(settings);
   const baseRadius = bentTubeOuterCircumradius(settings.profile, settings.size, settings.quality, settings.width, settings.wall);
   const maxRadius = bell ? Math.max(baseRadius, bell.maxOuterRadius) : baseRadius;
@@ -1316,6 +1491,13 @@ function startOffset(shape: Placement & BentTubeShapeFields, fitted: { width: nu
   return { offset: sub(start, [(min[0] + max[0]) / 2, (min[1] + max[1]) / 2, (min[2] + max[2]) / 2]), height: max[1] - min[1] };
 }
 
+/** Whether a bent tube was pulled from its own size, by its handles or by typing a size: its ends are stretched with it. */
+export function bentTubeStretched(shape: { width: number; depth: number; height: number } & BentTubeShapeFields) {
+  const natural = bentTubeNaturalDimensions(shape);
+  const off = (now: number, own: number) => Math.abs(now - own) > Math.max(0.02, own * 1e-4);
+  return off(shape.width, natural.width) || off(shape.depth, natural.depth) || off(shape.height, natural.height);
+}
+
 /**
  * The patch for a changed bent-tube parameter: the normalised fields, the new
  * natural size, and a position that keeps the start of the tube where it was,
@@ -1326,6 +1508,8 @@ function startOffset(shape: Placement & BentTubeShapeFields, fitted: { width: nu
  * moves (#1422). Without that, a tube tilted off the plate had its start
  * carried up or down, because the body was kept standing on the same floor.
  * It may then reach below the plate; lifting it would move the start again.
+ * A dovetail tail put on or taken off changes the far end likewise, so it keeps
+ * the start in the same way.
  * Any other change (size, wall, profile, quality) leaves the height to the
  * caller, which keeps the body standing on the same floor as before.
  */
@@ -1337,6 +1521,9 @@ export function bentTubeParameterPatch(shape: Placement & BentTubeShapeFields, c
   const clearedBell: Partial<BentTubeShapeFields> = current.bellEnd !== undefined && nextFields.bellEnd === undefined
     ? { bellEnd: undefined, bellDepth: undefined, bellClearance: undefined }
     : {};
+  if (current.channelDovetail !== undefined && nextFields.channelDovetail === undefined) {
+    Object.assign(clearedBell, { channelDovetail: undefined, channelDovetailGap: undefined });
+  }
   // Each tube built once: its size and where it starts were worked out from two builds of the same settings each.
   const built = new Map<string, BentTubeMesh>();
   const meshFor = (fields: BentTubeShapeFields) => {
@@ -1364,7 +1551,7 @@ export function bentTubeParameterPatch(shape: Placement & BentTubeShapeFields, c
   const before = beforeStart.offset;
   const after = afterStart.offset;
   // The start's height: the body's floor, half its height up to its centre, and the start's offset from that centre.
-  const elevation = changes.bentTubeSegments !== undefined
+  const elevation = changes.bentTubeSegments !== undefined || "channelDovetail" in changes
     ? { elevation: (shape.elevation ?? 0) + beforeStart.height / 2 + before[1] - after[1] - afterStart.height / 2 }
     : {};
   return {

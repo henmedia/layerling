@@ -421,6 +421,18 @@ export function rotationTickTurn(tickDegrees: number, directionSign = 1) {
   return turn > 180 ? turn - 360 : turn;
 }
 
+/**
+ * The sign of a turn that runs clockwise as one sees the wheel on the screen. Seen from its back the wheel is drawn mirrored,
+ * so its own direction does not say it alone. Seen exactly from its side neither way is clockwise: then it counts as seen
+ * from the axis' tip, from above for the turn about up.
+ */
+export function clockwiseTurnSign(plane: RotationPlaneBasis & { directionSign?: number }): 1 | -1 {
+  const longest = Math.max(plane.a ** 2 + plane.b ** 2, plane.c ** 2 + plane.d ** 2);
+  const facing = longest > 0 ? (plane.a * plane.d - plane.b * plane.c) / longest : 0;
+  if (Math.abs(facing) < 0.01) return -1;
+  return (facing < 0) === ((plane.directionSign ?? 1) < 0) ? 1 : -1;
+}
+
 /** Whether the wheel is seen open enough to click its ticks: nearly from the side they lie on each other across the body. */
 export function rotationTicksReachable(plane: RotationPlaneBasis) {
   const longest = Math.max(plane.a ** 2 + plane.b ** 2, plane.c ** 2 + plane.d ** 2);
@@ -588,6 +600,8 @@ export type EditingRotation = {
   value: string;
   /** The text the field opened with: left as it is, nothing turns. */
   original?: string;
+  /** A direction picked beside the field (forum 633980): the number turns the body on by so much, times this sign. */
+  turnSign?: 1 | -1;
 } | null;
 
 export type TransformOverlayProps = {
@@ -645,6 +659,8 @@ export type TransformOverlayProps = {
   onCancelRotationEdit: () => void;
   /** A tick of the wheel was clicked while the angle field is open: turn by so many degrees from where the body stands (Discussion #3070). */
   onTurnToTick?: (degrees: number) => void;
+  /** Picks the direction the typed number turns in; the picked one again gives it up. */
+  onPickTurnDirection?: (turnSign: 1 | -1) => void;
 };
 
 export function getElevationMeasureKey(overlay: TransformOverlayState | null) {

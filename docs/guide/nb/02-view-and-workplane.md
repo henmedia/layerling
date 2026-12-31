@@ -328,6 +328,8 @@ Under {{ui:workspace.customSnapGrids}} på samme sted legger du til dine egne fe
 
 {{ui:workspace.browserBackLeaves}}: Tilbake i nettleseren fører fra et design til startsiden. Slå det av hvis et vippehjul eller en sideknapp på musen kaster deg ut av et design ved et uhell; Tilbake holder da designet åpent, og hjemknappen går fortsatt ut. Så lenge du holder midtknappen for å flytte visningen, ignoreres Tilbake uansett.
 
+{{ui:workspace.cornerRulerColor}}: armene, delestrekene og håndtakene på vinkelhaken får denne fargen i alle design i denne nettleseren. Uten en egen farge er de brune i de lyse fargetemaene og oransje i de mørke; den runde pilen i fargefeltet setter det tilbake.
+
 {{ui:workspace.startWithCornerRuler}}: hvert nytt design i denne nettleseren starter da med en vinkelhake ved origo, se [Måling og notater](chapter:measuring-and-notes). Design du allerede har, forblir som de er, og en vinkelhake du fjerner fra et design, forblir fjernet. Nedenfor tilbyr {{ui:workspace.startCornerRulerPlace}} valgene {{ui:workspace.startCornerRulerPlace.origin}} eller {{ui:workspace.startCornerRulerPlace.plateCorner}}: vinkelhaken dekker da utskriftsplaten til designet, med hjørnet fremst til venstre.
 
 ### Arbeidsplan: plate og skriver

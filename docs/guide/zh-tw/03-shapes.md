@@ -531,7 +531,7 @@ layerling 的每個零件都從一個形狀開始。其餘一切都是由形狀�
 
 {{ui:surfaceTexture.siding}}用木板包覆牆面，同樣是為模型建築準備的。在{{ui:inspector.surfaceSidingBoards}}下，木板可以一塊壓一塊地橫放（{{ui:surfaceTexture.sidingLevel}}），也可以並排直放（{{ui:surfaceTexture.sidingUpright}}）；{{ui:inspector.surfaceSpacingSiding}}決定一塊木板有多寬。{{ui:inspector.surfaceSidingLap}}讓木板斜著互相搭接：100 % 時每塊木板從牆面一直伸到完整深度，像魚鱗板那樣；0 % 時木板平放，中間只有縫，縫寬由{{ui:inspector.surfaceSidingGap}}決定。水平木板從底邊開始，因此底邊上是一整塊木板。
 
-{{ui:surfaceTexture.roof}}為模型建築鋪設屋面。在{{ui:inspector.surfaceRoofType}}中可選{{ui:surfaceTexture.roofShingles}}, {{ui:surfaceTexture.roofShakes}}, {{ui:surfaceTexture.roofSlate}}, {{ui:surfaceTexture.roofTiles}}, {{ui:surfaceTexture.roofSTile}}, {{ui:surfaceTexture.roofBeaver}} 或{{ui:surfaceTexture.roofMetal}}。瓦片從最低的邊緣（簷口）開始，沿每個面的坡度逐排向上鋪設，因此雙坡屋頂兩側較厚的下邊緣都在下方。{{ui:inspector.surfaceSpacingRoof}}是每片外露的部分；{{ui:inspector.surfaceRoofWidth}}為 0 時使用該屋面自身的寬度，{{ui:inspector.surfaceRoofGap}}是兩片之間的縫。深度表示一片在下端凸出多少。金屬屋頂則是凸起的咬合縫，間距為 {{ui:inspector.surfaceSpacingRoof}}；如果設定了 {{ui:inspector.surfaceRoofWidth}}，則以它為間距。接近水平的面保持光滑；圍繞圓錐形塔頂會排布整數片。
+{{ui:surfaceTexture.roof}}為模型建築鋪設屋面。在{{ui:inspector.surfaceRoofType}}中可選{{ui:surfaceTexture.roofShingles}}, {{ui:surfaceTexture.roofShakes}}, {{ui:surfaceTexture.roofSlate}}, {{ui:surfaceTexture.roofTiles}}, {{ui:surfaceTexture.roofSTile}}, {{ui:surfaceTexture.roofBeaver}} 或{{ui:surfaceTexture.roofMetal}}。瓦片從最低的邊緣（簷口）開始，沿每個面的坡度逐排向上鋪設，因此雙坡屋頂兩側較厚的下邊緣都在下方。{{ui:inspector.surfaceSpacingRoof}}是每片外露的部分；{{ui:inspector.surfaceRoofWidth}}為 0 時使用該屋面自身的寬度，{{ui:inspector.surfaceRoofGap}}是兩片之間的縫。深度表示一片在下端凸出多少。金屬屋頂則是凸起的咬合縫，間距為 {{ui:inspector.surfaceSpacingRoof}}；如果設定了 {{ui:inspector.surfaceRoofWidth}}，則以它為間距。接近水平的面保持光滑；圍繞圓錐形塔頂會排布整數片。開啟{{ui:inspector.surfaceRoofPerCourse}}後，{{ui:surfaceTexture.roofShingles}}、{{ui:surfaceTexture.roofShakes}}、{{ui:surfaceTexture.roofSlate}}和{{ui:surfaceTexture.roofBeaver}}沿這樣的圓錐向上仍保持寬度：每一排有該處能容納的片數，尖端保持光滑。橢圓錐也是如此；圓頂和向下彎曲展開的屋頂每一排的片數仍然相同。
 
 {{ui:archPart.scale}}把{{ui:surfaceTexture.bricks}}、{{ui:surfaceTexture.siding}}、{{ui:surfaceTexture.timber}}、{{ui:surfaceTexture.stones}}和{{ui:surfaceTexture.roof}}設為 H0 (1:87) 之類的模型比例，與同一比例的門窗相配：每個尺寸都取自實物，H0 中一塊磚長 2.6 公釐。一塊磚連縫以 225 × 75 公釐計算。之後仍可在下方修改每個尺寸；您的修改會一直保留，直到選擇另一種比例、圖案或屋面。縫寬和深度不會小於 0.2 公釐，否則列印後看不見。{{ui:archPart.scaleOwn}}可取 1:10 到 1:500 之間的任意比例。
 
@@ -912,8 +912,10 @@ layerling 的每個零件都從一個形狀開始。其餘一切都是由形狀�
 {{ui:library.section.enclosure}} 下的 {{ui:shape.panelScale}} 為電子外殼前面板的旋鈕與滑桿產生刻度線與直立數字。形體不含底板，僅由刻度、可選連接弧與數字組成（預設高度 0.6 公釐）：保持實體可在前面板上凸起或多色列印，切換為 {{ui:inspector.hole}} 則可凹陷或雕刻。
 
 - **{{ui:panelScale.type.dial}}：** 沿旋鈕周圍的圓弧排列刻度。可設定 {{ui:panelScale.diameter}}（預設 24 公釐）與 {{ui:panelScale.angle}}（30° 至 360°，底部留缺口；360° 時會自動省略重複的終點刻度），並可選開啟 {{ui:panelScale.arc}} 連接所有刻度的內端。
+- **{{ui:panelScale.rotation}}：** （僅限{{ui:panelScale.type.dial}}）順時針旋轉圓弧，標籤保持直立。{{ui:panelScale.angle}}為 270° 時，設為 45° 便從 9 點鐘方向開始，到 6 點鐘方向結束。
 - **{{ui:panelScale.type.linear}}：** 沿 {{ui:panelScale.length}}（預設 60 公釐）的垂直軌道排列水平刻度，{{ui:panelScale.numbers}} 可選左側、右側或隱藏。
 - **數值與刻度：** 設定 {{ui:panelScale.from}} 與 {{ui:panelScale.to}}（支援 0 到 11 或 -20 到 3 等範圍）、{{ui:panelScale.steps}}、{{ui:panelScale.minor}}、{{ui:panelScale.tickLength}}、{{ui:panelScale.tickWidth}} 與 {{ui:panelScale.textSize}}。數字間距會依字高計算，過密的刻度或數字會自動精簡以免重疊。
+- **{{ui:panelScale.labels}}：** 輸入以逗號分隔的文字來代替數字，例如輸入選擇開關可用 AUX, CD, Radio, WWW。每個文字對應一條主刻度，因此不再需要數值和步數；兩個逗號之間留空則是一條沒有文字的刻度。清空此欄即可恢復數字。兩種樣式都可使用。
 - **面板開孔：** {{ui:panelScale.addShaftHole}}（預設 7 公釐圓柱）或 {{ui:panelScale.addSliderSlot}}（與刻度等長的膠囊槽，預設寬 2 公釐）會新增與刻度對齊的一般孔洞，方便與前面板群組。
 
 這是精確的 CAD 實體，具備平面刻度面、真實圓弧面與精確字型曲線，適用於 STEP 匯出與邊緣工具。

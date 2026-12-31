@@ -328,6 +328,8 @@ Unter {{ui:workspace.customSnapGrids}} an derselben Stelle legst du eigene Raste
 
 {{ui:workspace.browserBackLeaves}}: Zurück im Browser führt vom Entwurf zur Startseite. Schalte das aus, wenn dich ein Kipp-Mausrad oder eine Seitentaste der Maus versehentlich aus dem Entwurf wirft; Zurück lässt den Entwurf dann offen, und die Startseiten-Taste führt weiterhin hinaus. Solange du zum Verschieben der Ansicht die mittlere Taste hältst, wird Zurück ohnehin nicht beachtet.
 
+{{ui:workspace.cornerRulerColor}}: Die Arme, Teilstriche und Griffe des Winkellineals bekommen diese Farbe, in jedem Entwurf in diesem Browser. Ohne eigene Farbe sind sie in den hellen Farbschemas braun und in den dunklen orange; der runde Pfeil im Farbfeld stellt das wieder her.
+
 {{ui:workspace.startWithCornerRuler}}: Jeder neue Entwurf in diesem Browser beginnt dann mit einem Winkellineal im Nullpunkt, siehe [Messen und Notizen](chapter:measuring-and-notes). Vorhandene Entwürfe bleiben, wie sie sind, und ein Winkellineal, das du aus einem Entwurf entfernst, bleibt weg. Darunter wählst du bei {{ui:workspace.startCornerRulerPlace}} {{ui:workspace.startCornerRulerPlace.origin}} oder {{ui:workspace.startCornerRulerPlace.plateCorner}}: Das Winkellineal spannt dann die Bauplatte des Entwurfs auf, mit der Ecke vorne links.
 
 ### Arbeitsebene: Platte und Drucker
