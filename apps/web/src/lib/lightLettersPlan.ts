@@ -71,6 +71,8 @@ export type LightLettersPlan = {
   stripLength: number;
   /** From the top of the strip to the cover, in mm. */
   lightRoom: number;
+  /** Where the wall is too thin for a cover in it to lie on a ledge: the thinnest wall that has one, in mm. */
+  ledgeWall: number | null;
   /** Letters without room for the hole they hang on, or for the hole of the cable. */
   withoutMount: string[];
   withoutCable: string[];
@@ -108,11 +110,11 @@ const WALL_CLEAR = 0.5;
 const ROW_REACH = 1.5;
 /** A place takes rows round it, and not one through its middle, once it is this much wider than one row lights (half of it). */
 const ROW_WIDE = 0.7;
-/** The way of a row is looked at every this many mm where it leaves a broad place. */
-const ROW_STEP = 1;
 /** More rows inside one another than this are drawn by no sign one can print. */
 const MOST_ROWS = 60;
 const MARK_DEPTH = 0.4;
+/** A cover in the wall lies on a ledge at least this wide, about one line of a 0.4 mm nozzle, in mm. */
+const LEDGE_LEAST = 0.4;
 /** A line of letters stands at least this many capital heights below the one above it. */
 const LINE_LEADING = 1.5;
 /** The most letters, or pieces of a drawing, a sign is built with. */
@@ -122,7 +124,7 @@ type Point = { x: number; z: number };
 type Keep = <T extends { delete(): void }>(made: T) => T;
 type Letter = { label: string; line: number; region: CrossSection };
 
-const ringArea = (ring: LightRing) => ring.reduce((sum, [x, z], index) => {
+export const ringArea = (ring: LightRing) => ring.reduce((sum, [x, z], index) => {
   const [nextX, nextZ] = ring[(index + 1) % ring.length];
   return sum + x * nextZ - nextX * z;
 }, 0) / 2;
@@ -206,7 +208,7 @@ function stripRing(a: Point, b: Point, width: number): LightRing {
 function sectionTools(runtime: ManifoldToplevel, keep: Keep) {
   // The kernel takes no empty list: nothing is an outline without an extent.
   const empty = () => keep(new runtime.CrossSection([[[0, 0], [0, 0], [0, 0]]], "Positive"));
-  const from = (rings: readonly LightRing[], rule: "EvenOdd" | "Positive" = "Positive") => (rings.length ? keep(new runtime.CrossSection(rings.map((ring) => [...ring]) as [number, number][][], rule)) : empty());
+  const from = (rings: readonly LightRing[], rule: "EvenOdd" | "NonZero" | "Positive" = "Positive") => (rings.length ? keep(new runtime.CrossSection(rings.map((ring) => [...ring]) as [number, number][][], rule)) : empty());
   const union = (sections: readonly CrossSection[]) => (sections.length === 0 ? empty() : sections.length === 1 ? sections[0] : keep(runtime.CrossSection.union([...sections])));
   /** Moved out (or in, below 0) by a distance; corners round, so a wall is as thick there as everywhere else. */
   const grown = (section: CrossSection, by: number) => (Math.abs(by) < 1e-9 ? section : keep(section.offset(by, "Round", 2, ROUND_SIDES)));
@@ -231,9 +233,10 @@ function curvePieces(height: number) {
 
 /**
  * Letters that touch as one, as in a script face or in Arabic. Where the font does not tell which outline belongs to which
- * letter (`loose`), a small piece - a dot over an Arabic letter - goes to the letter nearest to it.
+ * letter (`loose`), a small piece - a dot over an Arabic letter - goes to the letter nearest to it. In reading order: from
+ * the right in a line that starts with Hebrew or Arabic.
  */
-function grownTogether(tools: Tools, letters: Letter[], loose: boolean): Letter[] {
+function grownTogether(tools: Tools, letters: Letter[], loose: boolean, capital = Infinity, fromRight = false): Letter[] {
   const boxes = letters.map(({ region }) => region.bounds());
   const wide = letters.map(({ region }) => tools.grown(region, JOINED_GAP / 2));
   const group = letters.map((_, index) => index);
@@ -252,10 +255,12 @@ function grownTogether(tools: Tools, letters: Letter[], loose: boolean): Letter[
   let merged = merge();
   if (loose && merged.length > 1) {
     const largest = Math.max(...merged.map(({ region }) => region.area()));
-    const bases = merged.filter(({ region }) => region.area() >= 0.2 * largest);
+    // A thin upright letter - an l, an alef - has little area too, but no dot is half as high as a capital.
+    const isBase = ({ region }: Letter) => region.area() >= 0.2 * largest || region.bounds().max[1] - region.bounds().min[1] >= 0.5 * capital;
+    const bases = merged.filter(isBase);
     const outlines = bases.map(({ region }) => tools.rings(tools.tidy(region, 0.05)));
     const parts = bases.map(({ region }) => [region]);
-    for (const small of merged.filter(({ region }) => region.area() < 0.2 * largest)) {
+    for (const small of merged.filter((letter) => !isBase(letter))) {
       const { min, max } = small.region.bounds();
       const middle = { x: (min[0] + max[0]) / 2, z: (min[1] + max[1]) / 2 };
       const distances = outlines.map((rings) => nearestOn(rings, middle).distance);
@@ -263,9 +268,12 @@ function grownTogether(tools: Tools, letters: Letter[], loose: boolean): Letter[
     }
     merged = bases.map((base, index) => ({ ...base, region: parts[index].length === 1 ? base.region : tools.union(parts[index]) }));
   }
-  const left = new Map(merged.map((letter) => [letter, letter.region.bounds().min[0]]));
-  return merged.sort((a, b) => left.get(a)! - left.get(b)!);
+  const place = new Map(merged.map((letter) => [letter, fromRight ? -letter.region.bounds().max[0] : letter.region.bounds().min[0]]));
+  return merged.sort((a, b) => place.get(a)! - place.get(b)!);
 }
+
+/** Whether a line is read from the right: its first letter with a direction is a Hebrew or an Arabic one. */
+const readsFromRight = (line: string) => /[\u0590-\u08FF\uFB1D-\uFDFF\uFE70-\uFEFC]/.test(/\p{L}/u.exec(line)?.[0] ?? "");
 
 /** The letters of a text as outlines, each with its accents and dots, those that touch as one; in reading order, line by line. */
 function textLetters(tools: Tools, settings: LightLettersSettings): Letter[] {
@@ -290,7 +298,7 @@ function textLetters(tools: Tools, settings: LightLettersSettings): Letter[] {
       if (entry) entry.regions.push(region);
       else byCharacter.set(key, { label: known ? known[index].char : "", regions: [region] });
     });
-    const letters = grownTogether(tools, [...byCharacter.values()].map(({ label, regions }) => ({ label, line: lineIndex, region: tools.union(regions) })), !known);
+    const letters = grownTogether(tools, [...byCharacter.values()].map(({ label, regions }) => ({ label, line: lineIndex, region: tools.union(regions) })), !known, settings.height, readsFromRight(line));
     if (!letters.length) return;
     lines.push({ letters: letters.map((letter) => ({ ...letter, line: lines.length })), box: boxOf(letters.flatMap((letter) => tools.rings(letter.region))) });
   });
@@ -309,7 +317,8 @@ function textLetters(tools: Tools, settings: LightLettersSettings): Letter[] {
 /** The pieces of a drawing, as letters without a name: a heart is one, a logo of three loose pieces is three. */
 function outlineLetters(tools: Tools, settings: LightLettersSettings, outline: LightOutline): Letter[] {
   const scale = settings.height / lightOutlineSize(outline).height;
-  const region = tools.tidy(tools.from(outline.rings.map((ring) => ring.map(([x, z]): [number, number] => [x * scale, z * scale])), "EvenOdd"));
+  // Its lines run one way round and its holes the other: what is drawn over something else is solid, and drawn twice too.
+  const region = tools.tidy(tools.from(outline.rings.map((ring) => ring.map(([x, z]): [number, number] => [x * scale, z * scale])), "NonZero"));
   const speck = THIN * THIN;
   const pieces = tools.pieces(region).filter((piece) => piece.area() > speck);
   return grownTogether(tools, pieces.map((piece) => ({ label: "", line: 0, region: piece })), false);
@@ -386,7 +395,8 @@ function openingAcross(roomA: readonly LightRing[], roomB: readonly LightRing[],
 }
 
 /** The opening from a letter to the next one in its line: level where that can be done, else where the two are nearest. */
-function openingToNext(tools: Tools, a: Built, b: Built, width: number, wall: number): LightRing | null {
+function openingToNext(tools: Tools, one: Built, other: Built, width: number, wall: number): LightRing | null {
+  const [a, b] = one.box.minX <= other.box.minX ? [one, other] : [other, one];
   const top = Math.max(a.box.minZ, b.box.minZ);
   const bottom = Math.min(a.box.maxZ, b.box.maxZ);
   const wanted = top + 0.6 * (bottom - top);
@@ -545,16 +555,15 @@ type Built = {
 
 /** Which strokes the strip fits in, and from which size of the letter on it goes everywhere. */
 function stripFit(tools: Tools, region: CrossSection, reach: number, height: number): Pick<LightLetterPlan, "fit" | "fitHeight"> {
-  const rough = tools.tidy(region, Math.min(0.1, 0.002 * height));
   // The letter `scale` times as high has the same walls and strip: as good as the letter as it is with both that much smaller.
-  const everywhere = (scale: number) => {
+  const everywhere = (scale: number, rest = 1e-4) => {
+    const rough = tools.tidy(region, Math.min(0.1, 0.002 * height * scale) / scale);
     const middle = tools.grown(rough, -reach / scale);
     if (middle.isEmpty()) return false;
-    const rest = tools.minus(rough, tools.grown(middle, (CORNER_REACH * reach) / scale));
-    return rest.area() < 1e-4 * rough.area();
+    return tools.minus(rough, tools.grown(middle, (CORNER_REACH * reach) / scale)).area() < rest * rough.area();
   };
   if (everywhere(1)) return { fit: "all", fitHeight: height };
-  const fit = tools.grown(rough, -reach).isEmpty() ? "none" : "some";
+  const fit = tools.grown(region, -reach).isEmpty() ? "none" : "some";
   const largest = LIGHT_LETTER_LIMITS.height.max / height;
   if (largest <= 1 || !everywhere(largest)) return { fit, fitHeight: null };
   let low = 1;
@@ -564,13 +573,16 @@ function stripFit(tools: Tools, region: CrossSection, reach: number, height: num
     if (everywhere(middle)) high = middle;
     else low = middle;
   }
-  return { fit, fitHeight: Math.ceil(high * height) };
+  // At the height that is named it has to fit for certain, whatever the letter's curves are drawn with there.
+  let named = Math.ceil(high * height);
+  while (named < LIGHT_LETTER_LIMITS.height.max && !everywhere(named / height, 0.5e-4)) named += 1;
+  return { fit, fitHeight: named };
 }
 
 const EMPTY_BOX: LightBox = { minX: 0, minZ: 0, maxX: 0, maxZ: 0 };
 const NO_PICTURE: LightPicture = { letters: [], room: [], narrow: [], openings: [], holes: [], base: [], strip: [] };
 const noPlan = (problem: LightLettersProblem, leastDepth = 0, letters: LightLetterPlan[] = [], picture = NO_PICTURE): LightLettersPlan => ({
-  problem, leastDepth, letters, parts: [], picture, box: picture.letters.length ? boxOf(picture.letters) : EMPTY_BOX, stripLength: 0, lightRoom: 0, withoutMount: [], withoutCable: [], withoutThrough: [],
+  problem, leastDepth, letters, parts: [], picture, box: picture.letters.length ? boxOf(picture.letters) : EMPTY_BOX, stripLength: 0, lightRoom: 0, ledgeWall: null, withoutMount: [], withoutCable: [], withoutThrough: [],
 });
 
 /** How far the lip of a cover, or of a loose back, reaches into the housing. */
@@ -605,14 +617,14 @@ export function lightLettersPlan(runtime: ManifoldToplevel, input: LightLettersS
   }
 }
 
-/** The stretches of a line whose points are wanted; a closed line that is wanted all the way stays closed. */
-function stretches(line: LightRing, wanted: (point: readonly [number, number]) => boolean): LightRing[] {
+/** The stretches of a line whose points, one every `step` mm, are wanted; a closed line that is wanted all the way stays closed. */
+function stretches(line: LightRing, wanted: (point: readonly [number, number]) => boolean, step: number): LightRing[] {
   const found: LightRing[] = [];
   let run: LightRing = [];
   const points = line.flatMap((to, index): LightRing => {
     if (!index) return [to];
     const from = line[index - 1];
-    const steps = Math.max(1, Math.ceil(Math.hypot(to[0] - from[0], to[1] - from[1]) / ROW_STEP));
+    const steps = Math.max(1, Math.ceil(Math.hypot(to[0] - from[0], to[1] - from[1]) / step));
     return Array.from({ length: steps }, (_, step): [number, number] => [from[0] + ((to[0] - from[0]) * (step + 1)) / steps, from[1] + ((to[1] - from[1]) * (step + 1)) / steps]);
   });
   for (const point of points) {
@@ -640,18 +652,26 @@ function stripRows(tools: Tools, room: CrossSection, reach: CrossSection, strip:
   const wide = Math.max(ROW_WIDE * apart, (apart + strip) / 2 + 0.5);
   // The rows beside it light what is shorter.
   const shortest = Math.max(2 * strip, apart);
+  const step = Math.max(1, apart / 10);
   let left = room;
   let allowed = reach;
   for (let round = 0; round < MOST_ROWS && !left.isEmpty(); round += 1) {
     const broad = tools.opened(left, 2 * wide);
-    const outlines = broad.isEmpty() ? [] : tools.rings(tools.tidy(tools.grown(left, -apart / 2), 0.02));
-    const area = tools.rings(tools.grown(broad, 0.05));
-    const loops = outlines.flatMap((ring) => stretches([...ring, ring[0]], ([x, z]) => insideRings(area, x, z)).filter((line) => lineLength(line) >= 2 * strip));
+    const ringed = broad.isEmpty() ? broad : tools.tidy(tools.grown(left, -apart / 2), 0.02);
+    const outlines = tools.rings(ringed).filter((ring) => ring.length > 2);
+    const near = tools.grown(broad, 0.05);
+    const area = tools.rings(near);
+    // Mostly they stay in the broad parts all the way, and then nothing has to be looked at point by point.
+    const within = tools.minus(ringed, near).area() < 1e-3;
+    const loops = outlines.flatMap((ring): LightRing[] => {
+      const line: LightRing = [...ring, ring[0]];
+      return within ? [line] : stretches(line, ([x, z]) => insideRings(area, x, z), step);
+    }).filter((line) => lineLength(line) >= 2 * strip);
     // What is as narrow as one row takes, beside the broad parts more than their corners: a row through its middle.
     if (!loops.length) rows.push(...letterPath(tools.rings(left), tools.rings(allowed), strip).filter((line) => !round || lineLength(line) >= shortest));
     else if (!tools.opened(tools.minus(left, broad), strip).isEmpty()) {
       const free = ([x, z]: readonly [number, number]) => !insideRings(area, x, z) && nearestOn(loops, { x, z }).distance > 0.6 * apart;
-      rows.push(...letterPath(tools.rings(left), tools.rings(allowed), strip).flatMap((line) => stretches(line, free)).filter((line) => lineLength(line) >= shortest));
+      rows.push(...letterPath(tools.rings(left), tools.rings(allowed), strip).flatMap((line) => stretches(line, free, step)).filter((line) => lineLength(line) >= shortest));
     }
     rows.push(...loops);
     if (!loops.length) break;
@@ -691,7 +711,9 @@ function planned(tools: Tools, settings: LightLettersSettings, outline: LightOut
   const topSkin = settings.cover === "in" ? settings.coverThickness : 0;
   const lightRoom = depth - topSkin - floor - settings.stripHeight;
   const stripTall = settings.stripPlace === "wall" ? settings.strip : settings.stripHeight;
-  const leastDepth = Math.ceil((floor + topSkin + Math.max(4, stripTall + (settings.cover === "in" ? 1 : LIP_LEAST + 0.5))) * 2) / 2;
+  // A bar runs behind the letters as high as it is thick: the covers go above it.
+  const barTop = settings.base === "bar" ? settings.baseThickness + topSkin : 0;
+  const leastDepth = Math.ceil(Math.max(barTop, floor + topSkin + Math.max(4, stripTall + (settings.cover === "in" ? 1 : LIP_LEAST + 0.5))) * 2) / 2;
   const picture: LightPicture = { ...NO_PICTURE, letters: allRings, room: built.flatMap((letter) => letter.roomRings), narrow: [], openings: [], holes: [], base: [], strip: [] };
   // Where the strip does not go: the strokes a corner does not explain.
   built.forEach((letter, index) => {
@@ -786,25 +808,30 @@ function planned(tools: Tools, settings: LightLettersSettings, outline: LightOut
     lines.forEach((line) => { stripLength += lineLength(line); });
     picture.strip.push(...lines);
     if (settings.guide === "none" || !lines.length) return null;
-    const along = (longer: number) => tools.union(lines.flatMap((line) => {
+    /** The strip where it lies, its open ends `longer`, all of it `more` wider on either side. */
+    const along = (longer: number, more = 0) => tools.union(lines.flatMap((line) => {
       const closed = Math.hypot(line[0][0] - line[line.length - 1][0], line[0][1] - line[line.length - 1][1]) < 1e-6;
-      return line.slice(1).flatMap((to, index) => {
+      if (closed) {
+        const round = tools.from([line.slice(0, -1)], "NonZero");
+        return [tools.minus(tools.grown(round, settings.strip / 2 + more), tools.grown(round, -settings.strip / 2 - more))];
+      }
+      const open = tools.union(line.slice(1).flatMap((to, index) => {
         const from = line[index];
         const length = Math.hypot(to[0] - from[0], to[1] - from[1]) || 1;
         const [ux, uz] = [(to[0] - from[0]) / length, (to[1] - from[1]) / length];
-        const before = !closed && index === 0 ? longer : 0;
-        const after = !closed && index === line.length - 2 ? longer : 0;
+        const before = index === 0 ? longer : 0;
+        const after = index === line.length - 2 ? longer : 0;
         const [a, b] = [{ x: from[0] - ux * before, z: from[1] - uz * before }, { x: to[0] + ux * after, z: to[1] + uz * after }];
-        const joint = index > 0 || closed ? [tools.from([circleRing(from[0], from[1], settings.strip / 2)])] : [];
+        const joint = index > 0 ? [tools.from([circleRing(from[0], from[1], settings.strip / 2)])] : [];
         return [tools.from([stripRing(a, b, settings.strip)]), ...joint];
-      });
+      }));
+      return [tools.grown(open, more)];
     }));
     // Clear of the walls: where one is as near as a rail it holds the strip itself, and two faces a hair apart are none a
     // kernel or a printer can make.
     const free = tools.grown(letter.floorRoom, -WALL_CLEAR);
     if (settings.guide === "mark") return tools.tidy(tools.opened(tools.common(along(0), free), THIN), 0.02);
-    const channel = tools.grown(along(settings.strip), RAIL_GAP);
-    return tools.tidy(tools.opened(tools.common(tools.minus(tools.grown(along(0), RAIL_GAP + RAIL_WALL), channel), free), THIN), 0.02);
+    return tools.tidy(tools.opened(tools.common(tools.minus(along(0, RAIL_GAP + RAIL_WALL), along(settings.strip, RAIL_GAP)), free), THIN), 0.02);
   });
 
   // The holes in the back: what the sign hangs on first, near its top, then the cable's near its foot, clear of them.
@@ -958,8 +985,9 @@ function planned(tools: Tools, settings: LightLettersSettings, outline: LightOut
       ...(found ? [add(found.ring, depth - lip, inside), ribLayer(found.ribs, depth - lip + RIB_LEAD, inside)] : []),
     ]);
   });
+  const ledgeWall = settings.cover === "in" && wall / 2 - clearance < LEDGE_LEAST - 1e-9 ? Math.ceil(20 * (clearance + LEDGE_LEAST) - 1e-6) / 10 : null;
   const box = boxOf(parts.flatMap(({ box: { minX, minZ, maxX, maxZ } }): LightRing[] => [[[minX, minZ], [maxX, maxZ]]]));
-  return { problem: null, leastDepth, letters: fits, parts, picture, box, stripLength, lightRoom, withoutMount, withoutCable, withoutThrough };
+  return { problem: null, leastDepth, letters: fits, parts, picture, box, stripLength, lightRoom, ledgeWall, withoutMount, withoutCable, withoutThrough };
 }
 
 /** The bar or the plate behind the letters. `bridges` gives the ways that join loose pieces. */
@@ -975,9 +1003,14 @@ function baseUnder(tools: Tools, settings: LightLettersSettings, built: readonly
   if (settings.base === "contour") {
     // Grown further than wanted and back again, the plate closes over the gaps between the letters, and between words.
     const filled = (section: CrossSection) => tools.from(tools.rings(section).filter((ring) => ringArea(ring) > 0));
+    const closed = (section: CrossSection, extra: number) => (extra ? tools.grown(tools.grown(section, extra), -extra) : section);
+    const wide = tools.tidy(filled(tools.grown(tools.tidy(letters, 0.01), margin)), 0.01);
+    // How far is found on a rough outline, which is many times quicker; the plate itself is made of the true one.
+    const rough = tools.tidy(wide, 0.1);
     for (let extra = 0; extra <= 4 * settings.height; extra = extra ? extra * 1.6 : 2) {
-      const plate = filled(tools.grown(tools.grown(letters, margin + extra), -extra));
-      if (tools.pieces(plate).length === 1) return tools.tidy(plate, 0.005);
+      if (tools.pieces(closed(rough, extra)).length > 1) continue;
+      const plate = tools.tidy(filled(closed(wide, extra)), 0.005);
+      if (tools.pieces(plate).length === 1) return plate;
     }
     return tools.tidy(filled(tools.grown(tools.hull(letters), margin)), 0.005);
   }
@@ -986,7 +1019,7 @@ function baseUnder(tools: Tools, settings: LightLettersSettings, built: readonly
   const bars: CrossSection[] = [];
   const spans: { from: number; to: number; z: number }[] = [];
   for (const line of new Set(built.map((letter) => letter.line))) {
-    const row = built.filter((letter) => letter.line === line);
+    const row = built.filter((letter) => letter.line === line).sort((one, other) => one.box.minX - other.box.minX);
     const top = Math.min(...row.map(({ box }) => box.minZ));
     const bottom = Math.max(...row.map(({ box }) => box.maxZ));
     /** Where a bar at this level enters and leaves a letter; null where it does not run behind it across its whole width. */

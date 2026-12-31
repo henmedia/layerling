@@ -33,4 +33,3 @@ export function missingFontHint(
   const chars = `${characters.join(", ")}${more ? ", …" : ""}`;
   return tPlural(more ? characters.length + 1 : characters.length, "prop.textMissingChar", "prop.textMissingChars", { chars });
 }
-

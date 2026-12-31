@@ -91,8 +91,9 @@ import type { GridfinityLabelTextControls, IconLayerPatch, IconTagControls, Refe
 import { calibratedReferenceImage, dataUrlByteLength, isReferenceImage, LARGE_REFERENCE_IMAGE_BYTES, newImageSides, referenceImageOpacity, referenceImagePixelDistance, referenceImageShape } from "@/lib/referenceImage";
 import { alignCoordinate, alignReferenceBounds, alignedShapesForSelection, middleOnSideAlignmentState } from "@/lib/alignMiddleOnSide";
 import { effectiveMirrorAnchorId, mirroredShapesForSelection } from "@/lib/mirrorPivot";
-import { LIGHT_LETTER_LIMITS, LIGHT_LETTERS_DEFAULTS, lightOutlineSize, mcpLightLettersSettings, type LightLettersSettings, type LightOutline } from "@/lib/lightLetters";
-import { lightLettersPlan } from "@/lib/lightLettersPlan";
+import { LIGHT_LETTERS_DEFAULTS, lightOutlineHeight, lightOutlineSize, mcpLightLettersSettings, type LightLettersSettings, type LightOutline } from "@/lib/lightLetters";
+import type { LightLettersPlan } from "@/lib/lightLettersPlan";
+import { meshTopSilhouette } from "@/lib/meshSilhouette";
 import { BUILT_IN_TEXT_FONTS } from "@/lib/textFontNames";
 import { clashingPockets, correctedOutline, mcpToolInsertOutlines } from "@/lib/toolInsertOutline";
 import { lightLettersOf, lightLettersShape, lightOutlineFromLoops, lightOutlineFromSvg, regeneratedLightLettersShape } from "@/lib/editorLightLetters";
@@ -570,7 +571,7 @@ import { PresentationTextBox } from "@/components/workplane/PresentationTextTool
 import { PRESENTATION_TEXT_CORNERS, PRESENTATION_TEXT_MAX_LENGTH, PRESENTATION_TEXT_MAX_LINES, presentationTextColor, presentationTextOf, readPresentationText, writePresentationText, type PresentationText } from "@/lib/presentationText";
 import { getPresentationBackground, normalizePresentationBackground, setPresentationBackground } from "@/lib/presentationBackground";
 import { customShortcutRecording } from "@/lib/customShortcuts";
-import { DEFAULT_KEYRING_DIAMETER } from "@/lib/textGeometry";
+import { DEFAULT_KEYRING_DIAMETER, missingFontCharacters } from "@/lib/textGeometry";
 import type { TopPanel, DirectExportFormat, SvgExportView, DxfExportView, ViewImageOptions, LylHistoryLimit, LylExportTarget, ExportDestination } from "./workplane/TopActionPanel";
 import type { EmbedHost } from "@/lib/embedHost";
 import { isFramed } from "@/lib/startPageHistory";
@@ -2163,6 +2164,19 @@ async function footprintLoops(shapes: readonly WorkplaneShape[]) {
   if (offset === null) return null;
   // Shapes that overlap give one outline round all of them, as if they were grouped.
   return { loops: unitedFootprint(await getManifoldRuntime(), meshes.map((mesh) => sliceMeshContours(mesh, "y", offset))), floor: offset - FOOTPRINT_CUT_HEIGHT };
+}
+
+/**
+ * The outlines of the shapes seen from above, what overhangs included, in the plate's x and z: a table is its top, a
+ * chamfered heart its widest line. What they stand on where the kernel cannot tell; null when nothing is there.
+ */
+async function topViewLoops(shapes: readonly WorkplaneShape[]) {
+  const { solids, meshes: cut, cut: wasCut } = await wholeOnThePage(() => exportBodiesWithLooseHoles(shapes));
+  const { meshes } = await colorSeparatedExportMeshes(solids, cut, wasCut);
+  const runtime = await getManifoldRuntime();
+  const views = meshes.map((mesh) => meshTopSilhouette(runtime, mesh.faces.flatMap((face) => face.flatMap((corner) => mesh.vertices[corner])), mesh));
+  if (!views.length || views.some((view) => !view)) return (await footprintLoops(shapes))?.loops ?? null;
+  return unitedFootprint(runtime, views.map((view) => view!.map((loop) => ({ points: loop.map(({ x, z }) => ({ u: x, v: z })), closed: true }))));
 }
 
 /**
@@ -5792,12 +5806,17 @@ export function LayerlingEditor({
     splitAbortRef.current?.abort();
     setSplitSession(null);
   }, []);
+  const lightLettersCreateRunRef = useRef(0);
+  const lightLettersAbortRef = useRef<AbortController | null>(null);
   /** Opens the light letters window: for a new sign, or for the one with this id, to make it anew with other settings. */
   const openLightLetters = useCallback((id: string | null) => {
     setIconTagPanelOpen(false);
     setQrCodePanelOpen(false);
     setToolInsertPanelOpen(false);
     iconTagReadRunRef.current += 1;
+    // A sign still being built for the window as it was would close it again, with what is set in it by then.
+    lightLettersCreateRunRef.current += 1;
+    lightLettersAbortRef.current?.abort();
     setLightLettersEditId(id);
     setLightLettersPanelOpen(true);
   }, []);
@@ -11541,8 +11560,8 @@ export function LayerlingEditor({
     flexiApplyRunRef.current += 1;
     setFlexiTool(null);
     shellRunRef.current += 1;
-    setToolInsertPanelOpen(false);
     setLightLettersPanelOpen(false);
+    setToolInsertPanelOpen(false);
     // The other body tools, their previews and the windows that change the design went on standing over the state
     // shown too (Antigravity round 35).
     setShellTool(null);
@@ -24529,8 +24548,6 @@ export function LayerlingEditor({
     };
   }, [selectedShape, selectedShapes.length]);
 
-  const lightLettersCreateRunRef = useRef(0);
-  const lightLettersAbortRef = useRef<AbortController | null>(null);
   useEffect(() => {
     if (lightLettersPanelOpen) return;
     lightLettersCreateRunRef.current += 1;
@@ -24546,8 +24563,8 @@ export function LayerlingEditor({
   /** The outline of a body seen from above, for a sign made from it; throws with a sentence when it has none. */
   const lightLettersOutline = useCallback(async (id: string): Promise<LightOutline> => {
     const shape = shapesRef.current.find((one) => one.id === id);
-    const found = shape && !isNonSolidShape(shape) ? await footprintLoops([withHoleMode(shape, false)]) : null;
-    const outline = found ? lightOutlineFromLoops(found.loops.map((loop) => loop.points.map((point): [number, number] => [point.u, point.v]))) : null;
+    const loops = shape && !isNonSolidShape(shape) ? await topViewLoops([withHoleMode(shape, false)]) : null;
+    const outline = loops ? lightOutlineFromLoops(loops.map((loop) => loop.points.map((point): [number, number] => [point.u, point.v]))) : null;
     if (!outline) throw new Error(t("lightLetters.outlineUnreadable"));
     return outline;
   }, []);
@@ -29109,7 +29126,7 @@ export function LayerlingEditor({
         return { object: mcpShapeSummary(image) };
       }
 
-      // A tool insert as the window makes it, from a photo of the tools on a sheet of paper or from an SVG drawing.
+      // A sign as the light letters window makes it, or one that is there made anew.
       if (command.action === "create_light_letters") {
         const sourceProjectId = projectInfoRef.current.projectId;
         const existing = params.id === undefined ? null : findShape(params.id);
@@ -29123,6 +29140,9 @@ export function LayerlingEditor({
         let settings = mcpLightLettersSettings(params, record?.settings ?? { ...LIGHT_LETTERS_DEFAULTS, clearance: printerPlayStart("lightLetters.clearance", getPrinterPlay()) ?? LIGHT_LETTERS_DEFAULTS.clearance }, fontOf);
         let outline = record?.outline ?? null;
         const body = params.outlineOf === undefined ? null : findShape(params.outlineOf);
+        if (params.replace !== undefined && typeof params.replace !== "boolean") throw new Error("replace must be true or false");
+        if (params.replace === true && (!body || existing)) throw new Error("replace goes with outlineOf on a new sign, whose place it takes");
+        if (params.replace === true && body && bodyLocked(body)) throw new Error("Unlock the body first, or leave replace out");
         if (params.outlineOf !== undefined || params.svg !== undefined) {
           let height: number;
           if (params.outlineOf !== undefined) {
@@ -29133,10 +29153,10 @@ export function LayerlingEditor({
             if (typeof params.svg !== "string") throw new Error("svg must be the text of an SVG drawing");
             ({ outline, height } = lightOutlineFromSvg(params.svg));
           }
-          const { min, max } = LIGHT_LETTER_LIMITS.height;
-          settings = { ...settings, source: "outline", ...(params.height === undefined && height >= min && height <= max ? { height } : {}) };
+          settings = { ...settings, source: "outline", ...(params.height === undefined ? { height: lightOutlineHeight(height) } : {}) };
         }
-        const options = { plateWidth: workspaceSettingsRef.current.width };
+        let plan!: LightLettersPlan;
+        const options = { plateWidth: workspaceSettingsRef.current.width, onPlan: (made: LightLettersPlan) => { plan = made; } };
         const built = existing ? await regeneratedLightLettersShape(existing, settings, outline, options) : await lightLettersShape(settings, outline, options);
         if (projectInfoRef.current.projectId !== sourceProjectId) throw new Error("The project changed while building the light letters");
         const named = typeof params.name === "string" && params.name.trim() ? { name: sliceStartSafe(params.name.trim(), 60) } : {};
@@ -29146,13 +29166,13 @@ export function LayerlingEditor({
           commitShapes(currentShapes().map((shape) => (shape.id === existing.id ? next : shape)), next.id, t("status.lightLettersUpdated"));
         } else {
           // The sign stands where the body lay it was made from; the body itself stays unless it is asked away.
-          const takes = body && params.replace === true && !bodyLocked(body) ? body.id : null;
-          const [placed] = body ? [canonicalizeShape({ ...built, x: body.x, z: body.z })] : ontoActivePlate([built]);
+          const takes = body && params.replace === true ? body.id : null;
+          const [placed] = body ? [canonicalizeShape({ ...built, x: body.x, z: body.z, elevation: meshAabb(body).minY })] : ontoActivePlate([built]);
           commitShapes([...currentShapes().filter((shape) => shape.id !== takes), canonicalizeShape({ ...placed, ...named })], placed.id, t("status.lightLettersAdded"));
         }
         const shape = currentShapes().find((one) => one.id === (existing?.id ?? built.id)) ?? built;
-        const plan = lightLettersPlan(await getManifoldRuntime(), settings, outline);
         const tight = plan.letters.filter((letter) => letter.fit !== "all" && !letter.solid);
+        const lacking = settings.source === "text" ? missingFontCharacters(settings.text, settings.font, { multiline: true }).characters : [];
         return {
           object: mcpShapeSummary(shape),
           parts: (shape.groupedShapes ?? []).map((part) => ({ name: part.name, color: part.color })),
@@ -29160,12 +29180,15 @@ export function LayerlingEditor({
           ledToCover: Math.round(plan.lightRoom * 10) / 10,
           ...(tight.length ? { stripTooWideFor: tight.map((letter) => ({ letter: letter.label, fitsFromHeight: letter.fitHeight })) } : {}),
           ...(plan.letters.some((letter) => letter.solid) ? { solidLetters: plan.letters.filter((letter) => letter.solid).map((letter) => letter.label) } : {}),
+          ...(lacking.length ? { drawnAsQuestionMark: lacking } : {}),
+          ...(plan.ledgeWall !== null ? { coverHeldByRibsOnly: true, ledgeFromWall: plan.ledgeWall } : {}),
           ...(plan.withoutMount.length ? { withoutMount: plan.withoutMount } : {}),
           ...(plan.withoutCable.length ? { withoutCableHole: plan.withoutCable } : {}),
           ...(plan.withoutThrough.length ? { withoutOpeningToNext: plan.withoutThrough } : {}),
         };
       }
 
+      // A tool insert as the window makes it, from a photo of the tools on a sheet of paper or from an SVG drawing.
       if (command.action === "create_tool_insert") {
         const sourceProjectId = projectInfoRef.current.projectId;
         const inRange = (value: unknown, min: number, max: number) => typeof value === "number" && Number.isFinite(value) && value >= min && value <= max;
@@ -35651,7 +35674,8 @@ export function LayerlingEditor({
           : iconTagPanelOpen ? () => setIconTagPanelOpen(false)
           : qrCodePanelOpen ? () => setQrCodePanelOpen(false)
           : toolInsertPanelOpen ? () => setToolInsertPanelOpen(false)
-          : lightLettersPanelOpen ? () => setLightLettersPanelOpen(false)
+          // The window for one's own fonts, opened from its font list, lies over it and closes first.
+          : lightLettersPanelOpen && !fontManagerOpen ? () => setLightLettersPanelOpen(false)
           : threadInsertTool ? closeThreadInsert
           : layerCheckTool ? closeLayerCheck
           : fontManagerOpen ? () => setFontManagerOpen(false)

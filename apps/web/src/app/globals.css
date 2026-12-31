@@ -5953,7 +5953,7 @@ html[data-theme="dark"] .toolbar-title-help .action-icon-button.active svg path 
    tool's top edge. It hangs from Undo's bottom edge like the other tabs from their buttons (#1506). */
 .toolbar-section[data-collapsed] .toolbar-collapse-tab {
   position: absolute;
-  bottom: -13px;
+  bottom: -14px;
   left: 50%;
   z-index: 71;
   width: 30px;
@@ -22030,9 +22030,9 @@ html[data-theme="dark"] .vase-drawing-window .range-control input[type="range"]:
 
 .edge-modifier-panel > .edge-modifier-footer {
   position: sticky;
-  bottom: -13px;
+  bottom: -14px;
   z-index: 1;
-  margin-bottom: -13px;
+  margin-bottom: -14px;
   padding-bottom: 14px;
   background: inherit;
 }
@@ -22070,9 +22070,9 @@ html[data-theme="dark"] :is(.edge-modifier-header, .edge-modifier-footer, .split
 /* The Split panel's buttons stay at its foot in the same way: a panel dragged low keeps them in view (Discussion #2158). */
 .split-panel > .split-panel-footer {
   position: sticky;
-  bottom: -13px;
+  bottom: -14px;
   z-index: 1;
-  margin-bottom: -13px;
+  margin-bottom: -14px;
   padding-bottom: 14px;
   background: inherit;
 }
@@ -22958,17 +22958,21 @@ svg.outlining .tool-insert-pocket:not(.dropped) {
 }
 
 /* The window is long: the button stays in reach, and on a high screen the picture in sight while a setting below it changes. */
-.light-letters-panel .icon-tag-ok {
+.light-letters-footer {
   position: sticky;
   /* Down to the window's edge, over the room round what scrolls. */
-  bottom: -13px;
+  bottom: -14px;
   z-index: 2;
+  display: grid;
+  margin: -6px 0 -14px;
+  padding: 8px 0 14px;
+  background: inherit;
 }
 
 @media (min-height: 760px) {
   .light-letters-panel .light-letters-preview {
     position: sticky;
-    top: -13px;
+    top: -14px;
     z-index: 2;
   }
 }

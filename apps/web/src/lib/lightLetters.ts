@@ -186,12 +186,18 @@ export function normalizeLightLettersSettings(input: unknown): LightLettersSetti
 
 /** A closed line as x and z in mm, seen from above: the tops of the letters are towards -z. */
 export type LightRing = [number, number][];
-/** The outline a sign is made from when it is no text: outer lines and holes alike, in mm, round their own middle. */
+/**
+ * The outline a sign is made from when it is no text, in mm, round its own middle: outer lines and holes alike, the holes
+ * running round the other way, so parts drawn over one another are solid.
+ */
 export type LightOutline = { rings: LightRing[] };
 /** What a sign keeps of how it was made, so its settings can be changed afterwards. */
 export type LightLettersRecord = { settings: LightLettersSettings; outline?: LightOutline };
 
-/** The most points a kept outline may have: a traced logo is far below, a broken file is stopped here. */
+/** What the parts of a sign are called, as they are stored: a `front` is a wall and its cover in one piece. */
+export const LIGHT_PART_NAMES = { housing: "Housing", cover: "Cover", wall: "Wall", face: "Cover", back: "Back", front: "Front" } as const;
+
+/** The most points a kept outline may have: curves are drawn more coarsely to stay below, a broken file is stopped here. */
 export const MAX_LIGHT_OUTLINE_POINTS = 20_000;
 const MAX_OUTLINE_REACH = 100_000;
 
@@ -243,6 +249,12 @@ export function lightOutlineSize(outline: LightOutline): { width: number; height
     }
   }
   return { width: maxX - minX, height: maxZ - minZ };
+}
+
+/** The height a sign starts with from an outline that is `height` mm high: its own, or the nearest one a sign can have. */
+export function lightOutlineHeight(height: number) {
+  const { min, max } = LIGHT_LETTER_LIMITS.height;
+  return Math.min(max, Math.max(min, Math.round(height * 10) / 10));
 }
 
 /** What a sign keeps, read from a file or the clipboard; null for anything that is none. */

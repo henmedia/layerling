@@ -25,6 +25,8 @@ import {
   LIGHT_LETTER_THROUGHS,
   LIGHT_LETTERS_DEFAULTS,
   lightLettersText,
+  lightOutlineHeight,
+  MAX_LIGHT_LETTERS_LINES,
   MAX_LIGHT_LETTERS_TEXT,
   type LightLetterNumber,
   type LightLettersRecord,
@@ -33,7 +35,7 @@ import {
   type LightRing,
 } from "@/lib/lightLetters";
 import { lightLettersPlan, type LightLettersPlan } from "@/lib/lightLettersPlan";
-import { formatLengthWithUnit } from "@/lib/measurementUnits";
+import { formatLengthWithUnit, leastLengthShown } from "@/lib/measurementUnits";
 import { fromPrinterPlay, getPrinterPlay, printerPlayStart } from "@/lib/printerPlay";
 import { settingHintProps } from "@/lib/settingHelpCard";
 import { missingFontHint, textFontOptions } from "@/lib/textFontOptions";
@@ -169,8 +171,7 @@ export function LightLettersPanel({ workspace, editing = null, selection, onTake
       const { height, ...found } = await work();
       if (!aliveRef.current || readRunRef.current !== run) return;
       setTaken(found);
-      const { min, max } = LIGHT_LETTER_LIMITS.height;
-      change({ source: "outline", ...(height >= min && height <= max ? { height: Math.round(height * 10) / 10 } : {}) });
+      change({ source: "outline", height: lightOutlineHeight(height) });
     } catch (reason) {
       if (aliveRef.current && readRunRef.current === run) setError(localizedThrownError(reason, t("lightLetters.outlineUnreadable")));
     } finally {
@@ -255,10 +256,11 @@ export function LightLettersPanel({ workspace, editing = null, selection, onTake
   const notes: { id: string; text: string; warning?: boolean }[] = !made ? [] : [
     { id: "size", text: [t("lightLetters.note.size", { width: length(made.box.maxX - made.box.minX), height: length(made.box.maxZ - made.box.minZ), parts }), made.stripLength > 0 ? t("lightLetters.note.strip", { length: length(Math.ceil(made.stripLength / 10) * 10) }) : ""].filter(Boolean).join(" · ") },
     ...(settings.stripPlace === "back" ? [{ id: "light", text: t("lightLetters.note.light", { room: length(made.lightRoom), count: ledsPerMetre(made.lightRoom).toLocaleString(numberLocale()) }) }] : []),
-    ...(narrow.length ? [{ id: "narrow", warning: true, text: neverFits ? t("lightLetters.note.narrowNever", { letters: named(narrow.map(({ label }) => label)) }) : t("lightLetters.note.narrow", { letters: named(narrow.map(({ label }) => label)), height: length(Math.max(...narrow.map(({ fitHeight }) => fitHeight ?? 0))) }) }] : []),
+    ...(narrow.length ? [{ id: "narrow", warning: true, text: neverFits ? t("lightLetters.note.narrowNever", { letters: named(narrow.map(({ label }) => label)) }) : t("lightLetters.note.narrow", { letters: named(narrow.map(({ label }) => label)), height: length(leastLengthShown(Math.max(...narrow.map(({ fitHeight }) => fitHeight ?? 0)), workspace)) }) }] : []),
     ...(solid.length ? [{ id: "solid", warning: true, text: t("lightLetters.note.solid", { letters: named(solid.map(({ label }) => label)) }) }] : []),
     ...(made.withoutMount.length ? [{ id: "mount", warning: true, text: t("lightLetters.note.noMount", { letters: named(made.withoutMount) }) }] : []),
     ...(made.withoutCable.length ? [{ id: "cable", warning: true, text: t("lightLetters.note.noCable", { letters: named(made.withoutCable) }) }] : []),
+    ...(made.ledgeWall !== null ? [{ id: "ledge", warning: true, text: t("lightLetters.note.noLedge", { wall: length(leastLengthShown(made.ledgeWall, workspace)) }) }] : []),
     ...(made.withoutThrough.length ? [{ id: "through", warning: true, text: t("lightLetters.note.noThrough", { letters: named(made.withoutThrough) }) }] : []),
     ...(tooLarge ? [{ id: "plate", warning: true, text: t("lightLetters.note.plate", { width: length(workspace.width), depth: length(workspace.depth) }) }] : []),
   ];
@@ -283,7 +285,7 @@ export function LightLettersPanel({ workspace, editing = null, selection, onTake
         {choice(t("lightLetters.source"), t("lightLetters.sourceHint"), "source", LIGHT_LETTER_SOURCES, settings.source, (option) => t(`lightLetters.source.${option}`), (source) => change({ source }))}
         {settings.source === "text" ? (<>
           <label className="qr-code-text">
-            <span {...settingHintProps(t("lightLetters.text"), t("lightLetters.textHint", { count: MAX_LIGHT_LETTERS_TEXT }))}>{t("lightLetters.text")}</span>
+            <span {...settingHintProps(t("lightLetters.text"), t("lightLetters.textHint", { count: MAX_LIGHT_LETTERS_TEXT, lines: MAX_LIGHT_LETTERS_LINES }))}>{t("lightLetters.text")}</span>
             <textarea value={settings.text} rows={2} maxLength={MAX_LIGHT_LETTERS_TEXT} disabled={busy} data-testid="light-letters-text" onChange={(event) => change({ text: lightLettersText(event.currentTarget.value) })} />
             {missing ? <small className="qr-code-warning" role="status">{missing}</small> : null}
           </label>
@@ -315,7 +317,7 @@ export function LightLettersPanel({ workspace, editing = null, selection, onTake
             <span className="open-lyl-project-icon"><Heart size={18} /></span>
             <span>
               <strong>{t("lightLetters.useSelection")}</strong>
-              <small>{selection ? t("lightLetters.selectionHint", { name: selection.name }) : t("lightLetters.noSelection")}</small>
+              <small>{selection ? t(editing ? "lightLetters.outlineFrom" : "lightLetters.selectionHint", { name: selection.name }) : t("lightLetters.noSelection")}</small>
             </span>
           </button>
           <button className="open-lyl-project-button" type="button" disabled={busy || reading} onClick={() => inputRef.current?.click()}>
@@ -353,7 +355,8 @@ export function LightLettersPanel({ workspace, editing = null, selection, onTake
           <div className="shell-opening-options light-letters-widths">
             {LIGHT_LETTER_STRIP_WIDTHS.map((width) => (
               <button key={width} type="button" role="radio" aria-checked={!ownWidth && settings.strip === width} className={!ownWidth && settings.strip === width ? "active" : ""} disabled={busy} data-testid={`light-letters-strip-${width}`} onClick={() => { setOwnWidth(false); change({ strip: width }); }}>
-                {length(width)}
+                {/* Strips are sold in mm everywhere: 13/64 in is on no reel. */}
+                {`${width} mm`}
               </button>
             ))}
             <button type="button" role="radio" aria-checked={ownWidth} className={ownWidth ? "active" : ""} disabled={busy} data-testid="light-letters-strip-own" onClick={() => setOwnWidth(true)}>
@@ -370,7 +373,8 @@ export function LightLettersPanel({ workspace, editing = null, selection, onTake
         {heading(t("lightLetters.section.mounting"))}
         {choice(t("lightLetters.cable"), t("lightLetters.cableHint"), "cable", LIGHT_LETTER_CABLES, settings.cable, (option) => t(`lightLetters.cable.${option}`), (cable) => change({ cable }))}
         {choice(t("lightLetters.through"), t("lightLetters.throughHint"), "through", LIGHT_LETTER_THROUGHS, settings.through, (option) => t(`lightLetters.through.${option}`), (through) => change({ through }))}
-        {slider("cableDiameter")}
+        {/* Openings for the strip are as wide as the strip, whatever the cable. */}
+        {slider("cableDiameter", settings.through === "strip" ? { hint: "" } : {})}
         {choice(t("lightLetters.mount"), t("lightLetters.mountHint"), "mount", LIGHT_LETTER_MOUNTS, settings.mount, (option) => t(`lightLetters.mount.${option}`), (mount) => change({ mount }))}
         {settings.mount === "none" ? null : slider("screw")}
         {choice(t("lightLetters.base"), t("lightLetters.baseHint"), "base", LIGHT_LETTER_BASES, settings.base, (option) => t(`lightLetters.base.${option}`), (base) => change({ base }))}
@@ -388,9 +392,11 @@ export function LightLettersPanel({ workspace, editing = null, selection, onTake
         ) : null}
         <small className="qr-code-note">{t("lightLetters.safety")}</small>
         {error || problem ? <p className="icon-tag-error" role="alert">{error || problem}</p> : null}
-        <button className="icon-tag-ok" type="button" disabled={busy || reading || !made} data-testid="light-letters-ok" onClick={() => void create()}>
-          {progress ? t("lightLetters.building", { done: Math.min(progress.total, progress.done + 1), total: progress.total }) : start ? t("lightLetters.update") : t("lightLetters.ok")}
-        </button>
+        <div className="light-letters-footer">
+          <button className="icon-tag-ok" type="button" disabled={busy || reading || !made} data-testid="light-letters-ok" onClick={() => void create()}>
+            {progress ? t("lightLetters.building", { done: Math.min(progress.total, progress.done + 1), total: progress.total }) : start ? t("lightLetters.update") : t("lightLetters.ok")}
+          </button>
+        </div>
       </div>
       </>)}
     </MovableToolPanel>

@@ -874,6 +874,9 @@ scenes["light-letters"] = async (ctx) => {
   await ctx.wait(1000);
   await ctx.click(ctx.t("shape.lightLetters"));
   await ctx.wait(3000);
+  // Down to the notes under the picture.
+  await ctx.evaluate(`document.querySelector(".light-letters-panel .top-action-body").scrollTop = 130; true`);
+  await ctx.wait(500);
   await ctx.shot("light-letters");
 };
 // Chapter 10: the framing square placed beside a body, and the protractor measuring an angle on the plate.

@@ -5,7 +5,7 @@ import { JSDOM } from "jsdom";
 import "./helpers/realSketchWorkerHarness";
 import type { ManifoldToplevel } from "manifold-3d";
 import { mcpShapeSummary } from "@/lib/editorMcpSummary";
-import { getManifoldRuntime } from "@/lib/editorMeshCore";
+import { getManifoldRuntime, meshAabb } from "@/lib/editorMeshCore";
 import { restoreGroupedChildren } from "@/lib/editorBooleans";
 import { editorHistoryEntry } from "@/lib/editorHistory";
 import {
@@ -20,7 +20,8 @@ import {
   regeneratedLightLettersShape,
 } from "@/lib/editorLightLetters";
 import { groupMarksOf } from "@/lib/groupMarks";
-import { LIGHT_LETTERS_DEFAULTS, lightOutlineSize, type LightLettersSettings } from "@/lib/lightLetters";
+import { t } from "@/lib/i18n";
+import { LIGHT_LETTERS_DEFAULTS, lightOutlineSize, MAX_LIGHT_OUTLINE_POINTS, type LightLettersSettings } from "@/lib/lightLetters";
 import { lightLettersPlan } from "@/lib/lightLettersPlan";
 import { exportLylProject, importLylProject } from "@/lib/lylProject";
 import { checkPrint } from "@/lib/printCheck";
@@ -223,8 +224,11 @@ describe("a sign of light letters in the design", () => {
     expect(bodies(next).map(({ name, color }) => [name, color])).toEqual([["Housing A", "#112233"], ["Housing B", "#112233"], ["Cover A", "#ff00aa"], ["Cover B", "#ff00aa"]]);
     expect(lightLettersOf(next)!.settings).toMatchObject({ text: "AB", depth: 30 });
     // Lying on its side it still stands on the level it stood on.
-    const tilted = await regeneratedLightLettersShape({ ...old, mirrorX: undefined, rotation: 0, rotationX: 90 }, set({ text: "A", height: 60 }), null);
+    const lying = { ...old, mirrorX: undefined, rotation: 0, rotationX: 90 };
+    const tilted = await regeneratedLightLettersShape(lying, set({ text: "A", height: 60 }), null);
     expect(tilted.rotationX).toBe(90);
+    expect(meshAabb(tilted).minY).toBeCloseTo(meshAabb(lying).minY, 3);
+    expect(meshAabb(tilted).maxY).toBeLessThan(meshAabb(lying).maxY - 20);
     // A front in one piece hands both of its colours on too.
     const fused = await regeneratedLightLettersShape(old, set({ text: "A", cover: "fused" }), null);
     expect(lightLetterColors(fused)).toEqual({ housing: "#112233", cover: "#ff00aa" });
@@ -263,6 +267,29 @@ describe("the outline of a sign", () => {
     expect(outline.rings).toHaveLength(2);
     expect(() => lightOutlineFromSvg("<svg></svg>")).toThrow();
     expect(() => lightOutlineFromSvg("no drawing")).toThrow();
+  });
+
+  it("is solid where shapes of a drawing lie over one another, a hole staying a hole", async () => {
+    const svg = (inside: string) => `<svg xmlns="http://www.w3.org/2000/svg" width="100mm" height="100mm" viewBox="0 0 100 100">${inside}</svg>`;
+    const area = async (source: string, height: number) => {
+      const { outline } = lightOutlineFromSvg(source);
+      const plan = lightLettersPlan(runtime, set({ source: "outline", height }), outline);
+      return new runtime.CrossSection(plan.picture.letters as [number, number][][], "EvenOdd").area();
+    };
+    expect(await area(svg('<rect x="40" y="5" width="20" height="90"/><rect x="5" y="40" width="90" height="20"/>'), 90)).toBeCloseTo(3200, 0);
+    expect(await area(svg('<rect x="20" y="20" width="60" height="60"/><rect x="20" y="20" width="60" height="60"/>'), 60)).toBeCloseTo(3600, 0);
+    expect(await area(svg('<path fill-rule="evenodd" d="M10 10H90V90H10Z M30 30H70V70H30Z"/>'), 80)).toBeCloseTo(6400 - 1600, 0);
+  });
+
+  it("takes a drawing with thousands of curves, and says when one is too detailed", () => {
+    const wavy = (count: number) => {
+      const at = (index: number, radius: number) => `${(50 + radius * Math.cos((index / count) * 2 * Math.PI)).toFixed(4)} ${(50 + radius * Math.sin((index / count) * 2 * Math.PI)).toFixed(4)}`;
+      return `<svg xmlns="http://www.w3.org/2000/svg" width="100mm" height="100mm" viewBox="0 0 100 100"><path d="M${at(0, 40)}${Array.from({ length: count }, (_, index) => `Q${at(index + 0.5, index % 2 ? 41 : 39)} ${at(index + 1, 40)}`).join("")}Z"/></svg>`;
+    };
+    const { outline } = lightOutlineFromSvg(wavy(2400));
+    expect(outline.rings).toHaveLength(1);
+    expect(outline.rings[0].length).toBeLessThanOrEqual(MAX_LIGHT_OUTLINE_POINTS);
+    expect(() => lightOutlineFromSvg(wavy(10_400))).toThrow(t("error.svgTooComplex"));
   });
 
   it("finds the circle again in a round body's facets, so it stays round when it is made large", () => {

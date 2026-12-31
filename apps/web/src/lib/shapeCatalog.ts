@@ -3507,11 +3507,23 @@ function chainPieceLabel(shape: NamedShape, name: string, language: Language = g
   return match[1] === "Link" ? translate(language, "energyChain.link", { number: match[2] }) : `${translate(language, "energyChain.door")} ${match[2]}`;
 }
 
+/** The parts of a sign of light letters, with their letter or number: "Housing O", "Cover 3", or "Back" for the one plate of all. */
+const LIGHT_LETTER_PART = /^(Housing|Cover|Front|Wall|Back)(?: (\d{1,3}|\S{1,2}))?$/u;
+
+function lightLetterPartLabel(name: string, language: Language): string | undefined {
+  const match = LIGHT_LETTER_PART.exec(name);
+  if (!match) return undefined;
+  const part = translate(language, `lightLetters.part.${match[1].toLowerCase()}` as MessageKey);
+  return match[2] ? translate(language, "lightLetters.part.named", { part, letter: match[2] }) : part;
+}
+
 /** The interface wording of a name the editor handed out itself, or undefined for any other name. */
 function generatedNameLabel(name: string, partsToo = true, language: Language = getLanguage()): string | undefined {
   const key = Object.prototype.hasOwnProperty.call(GENERATED_NAME_KEYS, name) ? GENERATED_NAME_KEYS[name] : undefined;
   if (key) return translate(language, key);
   if (partsToo && Object.prototype.hasOwnProperty.call(PART_NAME_KEYS, name)) return translate(language, PART_NAME_KEYS[name]);
+  const lightPart = partsToo ? lightLetterPartLabel(name, language) : undefined;
+  if (lightPart) return lightPart;
   for (const [pattern, numbered] of NUMBERED_NAME_KEYS) {
     const match = pattern.exec(name);
     // "Pin 1" is an everyday name: like the parts above it is only shown in the language.

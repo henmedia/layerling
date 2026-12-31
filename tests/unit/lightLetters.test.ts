@@ -5,6 +5,7 @@ import {
   LIGHT_LETTER_LIMITS,
   LIGHT_LETTERS_DEFAULTS,
   lightLettersText,
+  lightOutlineHeight,
   lightOutlineSize,
   MAX_LIGHT_LETTERS_LINES,
   MAX_LIGHT_LETTERS_TEXT,
@@ -19,7 +20,7 @@ import {
 } from "@/lib/lightLetters";
 import { insideRings, LIGHT_LIP_WALL, lightLettersPlan, lightLipHeight, MAX_LIGHT_LETTER_PIECES, type LightLettersPlan, type LightPart } from "@/lib/lightLettersPlan";
 import { letterPath, lineLength } from "@/lib/lightLettersPath";
-import { loadTextFonts } from "@/lib/textFonts";
+import { loadTextFonts, registerCustomFont, resetCustomFontsForTests } from "@/lib/textFonts";
 
 /*
  * Light letters worked out seen from above, by the real 2D kernel: the walls as thick as asked, the covers with their
@@ -51,6 +52,7 @@ function slice(part: LightPart, level: number): CrossSection {
   return area;
 }
 const square = (x: number, z: number, side: number): LightRing => [[x, z], [x + side, z], [x + side, z + side], [x, z + side]];
+const boxMiddle = (rings: LightRing[]) => rings.flat().reduce((sum, [x]) => sum + x, 0) / rings.flat().length;
 const heart: LightOutline = { rings: [Array.from({ length: 200 }, (_, index): [number, number] => {
   const t = (index / 200) * 2 * Math.PI;
   return [16 * Math.sin(t) ** 3, -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t))];
@@ -140,6 +142,14 @@ describe("the plan of a sign", () => {
     expect(inner.layers.length).toBeLessThanOrEqual(2 + Number(cover === "fused"));
   });
 
+  it("says from which wall on a cover in the wall has a ledge to lie on", () => {
+    expect(planOf({ text: "I", cover: "in" }).ledgeWall).toBeNull();
+    expect(planOf({ text: "I", cover: "on", wall: 0.8 }).ledgeWall).toBeNull();
+    expect(planOf({ text: "I", cover: "in", wall: 0.8, clearance: 0.2 }).ledgeWall).toBeCloseTo(1.2, 6);
+    expect(planOf({ text: "I", cover: "in", wall: 1.2, clearance: 0.2 }).ledgeWall).toBeNull();
+    expect(planOf({ text: "I", cover: "in", wall: 1.6, clearance: 0.8 }).ledgeWall).toBeCloseTo(2.4, 6);
+  });
+
   it("lets the light through the middle of the lip", () => {
     const [cover] = partsOf(planOf({ text: "I" }), "cover");
     const ring = slice(cover, 24);
@@ -186,10 +196,15 @@ describe("the plan of a sign", () => {
     }
   });
 
-  it("says so where no opening fits into a flat housing", () => {
+  it("keeps an opening in a flat housing below the cover, and names the letters where none fits", () => {
     const flat = planOf({ text: "AB", depth: 8, stripHeight: 1, cable: "none", through: "cable", cover: "on" });
     expect(flat.problem).toBeNull();
     for (const part of partsOf(flat, "housing")) for (const layer of part.layers) if (layer.op === "cut" && layer.from === 2) expect(layer.to === 9 || layer.to <= 8 - 1.5 - 0.8 + 1e-9).toBe(true);
+    expect(flat.picture.openings).toHaveLength(1);
+    expect(flat.withoutThrough).toEqual([]);
+    const dots = planOf({ text: "..", height: 60, through: "strip", strip: 20, wall: 0.8, cable: "none" });
+    expect(dots.picture.openings).toEqual([]);
+    expect(dots.withoutThrough).toEqual(["."]);
   });
 
   it("puts lines under each other with room between their tails and accents", () => {
@@ -220,8 +235,17 @@ describe("the LED strip", () => {
     for (const text of ["E", "S", "%", "W", "g"]) {
       const { fitHeight } = planOf({ text, strip: 14, height: 60 }).letters[0];
       expect(fitHeight, text).toBeGreaterThan(60);
-      expect(planOf({ text, strip: 14, height: fitHeight! + 1 }).letters[0].fit, text).toBe("all");
+      expect(planOf({ text, strip: 14, height: fitHeight! }).letters[0].fit, text).toBe("all");
       expect(planOf({ text, strip: 14, height: fitHeight! * 0.95 }).letters[0].fit, text).not.toBe("all");
+    }
+  });
+
+  it.each([["Script", "A&k"], ["Rounded", "SWg"], ["Monospace", "&"]])("fits at the very height that is named, in the %s font too", (font, text) => {
+    for (const letter of text) {
+      for (const strip of [8, 10, 12]) {
+        const { fit, fitHeight } = planOf({ text: letter, font, strip }).letters[0];
+        if (fit !== "all" && fitHeight !== null) expect(planOf({ text: letter, font, strip, height: fitHeight }).letters[0].fit, `${letter} ${strip} ${fitHeight}`).toBe("all");
+      }
     }
   });
 
@@ -340,6 +364,38 @@ describe("what the sign hangs on and what joins it", () => {
     expect(slice(partsOf(fused, "back")[0], 0.8).decompose()).toHaveLength(1);
   });
 
+  it("needs a housing at least as deep as the bar behind it is thick", () => {
+    expect(planOf({ text: "Hij", base: "bar", baseThickness: 12, depth: 12 }).problem).toBeNull();
+    expect(planOf({ text: "Hij", base: "bar", baseThickness: 20, depth: 12 })).toMatchObject({ problem: "shallow", leastDepth: 20 });
+    expect(planOf({ text: "Hij", base: "bar", baseThickness: 20, depth: 20, cover: "in", coverThickness: 2 })).toMatchObject({ problem: "shallow", leastDepth: 22 });
+  });
+
+  it("starts a line of Hebrew or Arabic at its right", () => {
+    const hole = (text: string) => boxMiddle(planOf({ text, cable: "first", mount: "none" }).picture.holes);
+    expect(hole("abcd")).toBeLessThan(-50);
+    // The built-in font draws these as question marks, in the places the letters have.
+    expect(hole("\u05E9\u05DC\u05D5\u05DD")).toBeGreaterThan(50);
+    expect(partsOf(planOf({ text: "\u05E9\u05DC\u05D5\u05DD", base: "bar" }), "housing")).toHaveLength(1);
+    expect(planOf({ text: "\u05E9\u05DC\u05D5\u05DD" }).withoutThrough).toEqual([]);
+  });
+
+  it("takes a thin upright letter for a letter beside Arabic, and a dot for a dot", () => {
+    // Letters of a font of one's own, drawn as plain blocks: a stem, a wide one, an Arabic one with a dot over it.
+    const block = (x: number, z: number, width: number, height: number) => `m ${x} ${z} l ${x + width} ${z} l ${x + width} ${z + height} l ${x} ${z + height} l ${x} ${z}`;
+    const glyph = (width: number, ...blocks: string[]) => ({ ha: width + 200, x_min: 0, x_max: width, o: blocks.join(" ") });
+    const beh = glyph(600, block(0, 0, 600, 400), block(250, 500, 100, 100));
+    registerCustomFont({ id: "custom:00000000000000b7", name: "Blocks", data: { familyName: "Blocks", resolution: 1000, ascender: 1000, descender: -200, boundingBox: { yMin: -200, yMax: 1000, xMin: 0, xMax: 1500 }, underlinePosition: 0, underlineThickness: 0, glyphs: { " ": { ha: 300, o: "" }, "?": glyph(300, block(0, 0, 300, 700)), H: glyph(500, block(0, 0, 500, 700)), I: glyph(150, block(0, 0, 150, 700)), W: glyph(1400, block(0, 0, 1400, 700)), "\u0628": beh, "\uFE8F": beh } } } as unknown as Parameters<typeof registerCustomFont>[0], true);
+    try {
+      const plan = planOf({ text: "IW \u0628", font: "custom:00000000000000b7" });
+      expect(plan.letters).toHaveLength(3);
+      const widths = plan.letters.map((_, index) => plan.parts.find((part) => part.letter === index)!.box).map((box) => Math.round((box.maxX - box.minX) / 10));
+      expect(widths[0]).toBeLessThan(widths[2]);
+      expect(widths[2]).toBeLessThan(widths[1]);
+    } finally {
+      resetCustomFontsForTests();
+    }
+  });
+
   it("lets a plate reach past the letters by its margin, and a bar not at all", () => {
     const letters = planOf({ text: "OPEN" }).box;
     const plate = planOf({ text: "OPEN", base: "plate", margin: 12 }).box;
@@ -356,10 +412,24 @@ describe("a sign from an outline", () => {
     expect(plan.box.maxZ - plan.box.minZ).toBeCloseTo(120, 1);
     expect(plan.letters).toHaveLength(1);
     expect(plan.letters[0].label).toBe("1");
-    const two = normalizeLightOutline({ rings: [square(0, 0, 30), square(50, 0, 30), square(8, 8, 10)] })!;
+    const two = normalizeLightOutline({ rings: [square(0, 0, 30), square(50, 0, 30), square(8, 8, 10).reverse()] })!;
     const pieces = planOf({ source: "outline", height: 90 }, two);
     expect(pieces.letters).toHaveLength(2);
     expect(section(pieces.picture.letters).area()).toBeCloseTo((2 * 900 - 100) * 9, 0);
+  });
+
+  it("is solid where its parts lie over one another, and where it is drawn twice", () => {
+    const cross = normalizeLightOutline({ rings: [[[40, 5], [60, 5], [60, 95], [40, 95]], [[5, 40], [95, 40], [95, 60], [5, 60]]] })!;
+    const plan = planOf({ source: "outline", height: 90 }, cross);
+    expect(plan.letters).toHaveLength(1);
+    expect(section(plan.picture.letters).area()).toBeCloseTo(2 * 90 * 20 - 400, 0);
+    const twice = planOf({ source: "outline", height: 60 }, normalizeLightOutline({ rings: [square(0, 0, 30), square(0, 0, 30)] })!);
+    expect(twice.problem).toBeNull();
+    expect(section(twice.picture.letters).area()).toBeCloseTo(3600, 0);
+  });
+
+  it("starts at its own height, or at the nearest one a sign can have", () => {
+    expect([14, 15, 120.04, 1000, 2500].map(lightOutlineHeight)).toEqual([15, 15, 120, 1000, 1000]);
   });
 
   it("refuses more pieces than a sign can have, and an outline too thin for a room", () => {

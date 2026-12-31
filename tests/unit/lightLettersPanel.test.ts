@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { readFileSync } from "node:fs";
 import manifoldModule from "manifold-3d";
 import { act, createElement } from "react";
 import { createRoot } from "react-dom/client";
@@ -6,10 +7,11 @@ import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { ledsPerMetre, LightLettersPanel, type LightLettersSelection } from "@/components/workplane/LightLettersPanel";
 import { LIGHT_LETTERS_DEFAULTS, normalizeLightLettersSettings, type LightLettersRecord, type LightLettersSettings, type LightOutline } from "@/lib/lightLetters";
 import { rememberManifoldRuntime } from "@/lib/manifoldHandle";
+import { formatLengthWithUnit, leastLengthShown } from "@/lib/measurementUnits";
 import { setPrinterPlay } from "@/lib/printerPlay";
 import { SHAPE_KEYWORDS } from "@/lib/commandKeywords";
 import { SHAPE_LIBRARY_SECTIONS } from "@/lib/shapeLibraryData";
-import { displayShapeName, libraryShapeAssets, lightLettersAsset } from "@/lib/shapeCatalog";
+import { displayShapeName, displayShapeNameIn, libraryShapeAssets, lightLettersAsset } from "@/lib/shapeCatalog";
 import { loadTextFonts } from "@/lib/textFonts";
 import { DEFAULT_WORKPLANE_WORKSPACE } from "@/lib/workplaneSettings";
 import type { WorkplaneShape, WorkplaneWorkspaceSettings } from "@/types/layerling";
@@ -144,6 +146,36 @@ describe("the light letters window", () => {
     expect(create).toHaveBeenCalledWith(expect.objectContaining({ source: "outline", height: 60 }), TRIANGLE, "heart-1", expect.any(Function));
   });
 
+  it("stays where it is when a sign that is there takes another outline, and says no other", async () => {
+    const { host } = mount({ record: { settings: normalizeLightLettersSettings({ source: "outline", height: 60 }), outline: TRIANGLE }, selection: { id: "heart", name: "Heart" } });
+    await settle();
+    expect(find(host, "selection")!.textContent).toContain("Outline: Heart");
+    expect(find(host, "selection")!.textContent).not.toContain("place");
+  });
+
+  it("says that a cover in a thin wall has no ledge, in inches with a wall that is enough", async () => {
+    const thin = normalizeLightLettersSettings({ text: "I", cover: "in", wall: 0.8, clearance: 0.2 });
+    const { host } = mount({ record: { settings: thin } });
+    await settle();
+    expect(note(host, "ledge")).toContain("1.2 mm");
+    const inches = mount({ record: { settings: thin }, workspace: { units: "Imperial", scale: "1:1 (inches)" } });
+    await settle();
+    expect(note(inches.host, "ledge")).toContain("1/16 in");
+    // What is written down is enough when it is typed in: 12 mm are a hair more than 15/32 in.
+    for (const inchFormat of ["fraction", "decimal"] as const) {
+      const workspace = { units: "Imperial", scale: "1:1 (inches)", inchFormat };
+      for (const least of [1.2, 12, 13.5, 137]) {
+        const text = formatLengthWithUnit(leastLengthShown(least, workspace), { ...workspace, accuracy: 2 }).replace(" in", "");
+        const typed = text.split(" ").reduce((sum, one) => sum + (one.includes("/") ? Number(one.split("/")[0]) / Number(one.split("/")[1]) : Number(one)), 0) * 25.4;
+        expect(typed, `${least} ${text}`).toBeGreaterThanOrEqual(least - 1e-6);
+        expect(typed, `${least} ${text}`).toBeLessThan(least + 0.5);
+      }
+    }
+    expect(leastLengthShown(12, DEFAULT_WORKPLANE_WORKSPACE)).toBe(12);
+    await click(host, "cover-on");
+    expect(note(host, "ledge")).toBeNull();
+  });
+
   it("says so when a body has no outline, and keeps the sign as it was", async () => {
     const { host } = mount({ selection: { id: "x", name: "X" }, take: async () => { throw new Error("No closed outline was found in it"); } });
     await click(host, "source-outline");
@@ -198,6 +230,8 @@ describe("the light letters window", () => {
     const inches = mount({ workspace: { units: "Imperial", scale: "1:1 (inches)" } });
     await settle();
     expect(note(inches.host, "size")).toMatch(/\bin\b/);
+    // The strip's own width stays what is printed on its reel.
+    expect(find(inches.host, "strip-10")!.textContent).toBe("10 mm");
   });
 
   it("works out how close LEDs have to follow each other for an even light", () => {
@@ -206,6 +240,21 @@ describe("the light letters window", () => {
 });
 
 describe("light letters in the library", () => {
+  it("have parts whose names are stored in English and read in every language", () => {
+    const part = (name: string, nameTyped?: boolean) => ({ name, kind: "mesh", nameTyped }) as WorkplaneShape;
+    expect(["Housing O", "Cover ä", "Front 12", "Wall U", "Back"].map((name) => displayShapeNameIn("de", part(name)))).toEqual(["Gehäuse O", "Abdeckung ä", "Vorderteil 12", "Wand U", "Rückwand"]);
+    expect(displayShapeNameIn("en", part("Housing O"))).toBe("Housing O");
+    // What somebody called a body themselves, or a part of a cupboard, stays.
+    expect(displayShapeNameIn("de", part("Cover A", true))).toBe("Cover A");
+    expect(displayShapeNameIn("de", part("Front door"))).toBe("Front door");
+  });
+
+  it("let Escape close the window for one's own fonts first, and a window opened anew stop what was being built", () => {
+    const editor = readFileSync("apps/web/src/components/LayerlingEditor.tsx", "utf8");
+    expect(editor).toContain(": lightLettersPanelOpen && !fontManagerOpen ? () => setLightLettersPanelOpen(false)");
+    expect(editor).toMatch(/const openLightLetters = useCallback\([\s\S]{0,500}?lightLettersAbortRef\.current\?\.abort\(\);/);
+  });
+
   it("stand with the texts and tags, and their parts go by their names", () => {
     expect(libraryShapeAssets).toContain(lightLettersAsset);
     expect(SHAPE_LIBRARY_SECTIONS.filter((section) => section.shapes.includes("lightLetters")).map(({ id }) => id)).toEqual(["lettering"]);
