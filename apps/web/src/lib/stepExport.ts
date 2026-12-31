@@ -28,7 +28,7 @@ import { enclosurePartSolid } from "@/lib/enclosureSolid";
 import { profileExtrusionSolid } from "@/lib/cadProfileSolid";
 import { applyCadTransform } from "@/lib/cadModifierRuntime";
 import { hingeWorldParts } from "@/lib/hingeParts";
-import { expandBundles, exportBundleOriginOf, exportBundleScopeOf, groupOpensAsDrawn, meshMeasures, openedPartDeviation, restoreGroupedChildren, splitBoreTube, stretchIsEven, type ExportBundleTransform } from "@/lib/editorBooleans";
+import { expandBundles, exportBundleDeformSourceOf, exportBundleOriginOf, exportBundleScopeOf, groupOpensAsDrawn, keptWholeForItsDeform, meshMeasures, openedPartDeviation, restoreGroupedChildren, splitBoreTube, stretchIsEven, type ExportBundleTransform } from "@/lib/editorBooleans";
 import { exportColorKey } from "@/lib/exportColors";
 import { groupShowsPartColors, multicolorIsFromPaint } from "@/lib/groupColors";
 import { groupIsResized, localGroupBounds, meshForShape } from "@/lib/editorMeshCore";
@@ -1121,6 +1121,13 @@ export function skipCodeFor(shape: WorkplaneShape, reason: string): SkipCode {
 }
 
 function describe(shape: WorkplaneShape, reason: string): SkippedShape {
+  const deformSource = !shape.hole && (reason.startsWith(FREEFORM_REASON) || reason.startsWith(MESH_NOT_EXACT_REASON))
+    ? exportBundleDeformSourceOf(shape)
+    : undefined;
+  if (deformSource) {
+    const code: SkipCode = Math.abs(deformSource.extrudeTwist ?? 0) > 1e-9 ? "twist" : "deform";
+    return { name: deformSource.name, kind: deformSource.kind, reason, code };
+  }
   return { name: shape.name, kind: shape.kind, reason, code: skipCodeFor(shape, reason) };
 }
 
@@ -1283,7 +1290,7 @@ function withBundlesOpened(shapes: WorkplaneShape[]): { shape: WorkplaneShape; b
       && !shape.cadBrep
       && !shape.importedMesh?.brepStep
       && !shape.edgeTreatments?.length
-      && !shapeHasShapeDeform(shape);
+      && !keptWholeForItsDeform(shape);
     if (!opens) return [{ shape }];
     const parts = expandBundles([shape], undefined, { keepExact: true });
     parts.forEach((part) => {
@@ -1981,7 +1988,10 @@ async function buildScope(brep: Brep, shapes: WorkplaneShape[], skipped: Skipped
       continue;
     }
     if ("skip" in built) {
-      skipped.push(describe(shape, built.skip));
+      const entry = describe(shape, built.skip);
+      if (!exportBundleDeformSourceOf(shape) || !skipped.some((existing) => existing.name === entry.name && existing.kind === entry.kind && existing.code === entry.code)) {
+        skipped.push(entry);
+      }
       continue;
     }
     skipped.push(...describeMissing(shape, built));

@@ -3909,7 +3909,7 @@ export const SECTION_SEEN_FROM_KEYS = {
  */
 export type ExportBundleTransform = { group: WorkplaneShape; stretch: readonly [number, number, number]; deformFrame?: DeformFrame };
 export type ExportBundleOrigin = { part: WorkplaneShape; group: WorkplaneShape; stretch: readonly [number, number, number]; outer?: readonly ExportBundleTransform[] };
-export type ExportScopedShape = WorkplaneShape & { exportBundleScope?: string; exportPatternPair?: string; exportBundleOrigin?: ExportBundleOrigin };
+export type ExportScopedShape = WorkplaneShape & { exportBundleScope?: string; exportPatternPair?: string; exportBundleOrigin?: ExportBundleOrigin; exportBundleDeformSource?: WorkplaneShape };
 export type ExpandBundlesOptions = {
   /** Keep parametric parts with `exportBundleOrigin` (exact STEP export) instead of baking deviating resized-bundle parts into stretched meshes. */
   keepExact?: boolean;
@@ -3934,6 +3934,11 @@ export function exportBundleScopeOf(shape: WorkplaneShape): string | undefined {
 /** The unstretched child, bundle and stretch an export part came from when its bundle was resized (expandBundles). */
 export function exportBundleOriginOf(shape: WorkplaneShape): ExportBundleOrigin | undefined {
   return (shape as ExportScopedShape).exportBundleOrigin;
+}
+
+/** The deformed enclosing bundle a baked export mesh came from (expandBundles with keepExact), for STEP skip reporting. */
+export function exportBundleDeformSourceOf(shape: WorkplaneShape): WorkplaneShape | undefined {
+  return (shape as ExportScopedShape).exportBundleDeformSource;
 }
 
 /**
@@ -4000,7 +4005,7 @@ function expandBundleEntry(
  * taken apart its texture came out straight while the view showed it twisted. meshForShape turns it as the view does.
  * One with a hole in it is still taken apart, or the hole would come out solid.
  */
-function keptWholeForItsDeform(bundle: WorkplaneShape): boolean {
+export function keptWholeForItsDeform(bundle: WorkplaneShape): boolean {
   if (!shapeHasShapeDeform(bundle)) return false;
   const hasHole = (shape: WorkplaneShape): boolean => (shape.groupedShapes ?? []).some((part) => !part.hidden && (part.hole || hasHole(part)));
   return !hasHole(bundle);
@@ -4061,9 +4066,16 @@ function resizedBundleLeafPart(
   const inner = chain[0]!;
   const outer = chain.length > 1 ? chain.slice(1) : undefined;
   const patternPair = exportPatternPairOf(part);
+  const deformSource = hasDeform && options?.keepExact
+    ? (chain.find((step) => Math.abs(step.group.extrudeTwist ?? 0) > 1e-9)?.group ?? chain.find((step) => shapeHasShapeDeform(step.group))?.group)
+    : undefined;
   const withPatternPair = (shape: WorkplaneShape): WorkplaneShape => {
-    if (!patternPair || exportPatternPairOf(shape) === patternPair) return shape;
-    const out: ExportScopedShape = { ...shape, exportPatternPair: patternPair };
+    if ((!patternPair || exportPatternPairOf(shape) === patternPair) && !deformSource) return shape;
+    const out: ExportScopedShape = {
+      ...shape,
+      ...(patternPair ? { exportPatternPair: patternPair } : {}),
+      ...(deformSource ? { exportBundleDeformSource: deformSource } : {}),
+    };
     if (stretchedTextBodies.has(shape)) stretchedTextBodies.add(out);
     return out;
   };
@@ -4140,8 +4152,8 @@ function bundleExportParts(bundle: WorkplaneShape): WorkplaneShape[] {
     if (child.groupOperation === "bundle" && child.groupedShapes?.length && !keptWholeForItsDeform(child)) {
       const innerParts = expandBundleEntry(part, child, undefined, undefined, chain, allowPaint).map((entry) => {
         const scoped = entry as ExportScopedShape;
-        if (scoped.exportBundleOrigin === undefined && scoped.exportBundleScope === undefined && scoped.exportPatternPair === undefined) return entry;
-        const { exportBundleOrigin: _o, exportBundleScope: _s, exportPatternPair: _p, ...clean } = scoped;
+        if (scoped.exportBundleOrigin === undefined && scoped.exportBundleScope === undefined && scoped.exportPatternPair === undefined && scoped.exportBundleDeformSource === undefined) return entry;
+        const { exportBundleOrigin: _o, exportBundleScope: _s, exportPatternPair: _p, exportBundleDeformSource: _d, ...clean } = scoped;
         return clean;
       });
       if (innerParts.length === 1) return innerParts[0]!;
@@ -4172,8 +4184,8 @@ function bundleExportParts(bundle: WorkplaneShape): WorkplaneShape[] {
 export function separateBundleParts(bundle: WorkplaneShape): WorkplaneShape[] {
   return bundleExportParts(bundle).map((part) => {
     const scoped = part as ExportScopedShape;
-    if (scoped.exportBundleOrigin === undefined && scoped.exportBundleScope === undefined && scoped.exportPatternPair === undefined) return part;
-    const { exportBundleOrigin: _o, exportBundleScope: _s, exportPatternPair: _p, ...clean } = scoped;
+    if (scoped.exportBundleOrigin === undefined && scoped.exportBundleScope === undefined && scoped.exportPatternPair === undefined && scoped.exportBundleDeformSource === undefined) return part;
+    const { exportBundleOrigin: _o, exportBundleScope: _s, exportPatternPair: _p, exportBundleDeformSource: _d, ...clean } = scoped;
     return clean;
   });
 }
