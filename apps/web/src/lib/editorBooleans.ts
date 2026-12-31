@@ -7396,6 +7396,7 @@ function withMulticolorGroupsOpened(selection: WorkplaneShape[]): WorkplaneShape
       || shape.frenchCleat
       || shape.energyChain
       || shape.toolInsert
+      || shape.lightLetters
       || shape.lidFor
       || shape.insertFor
       || shape.moldOf

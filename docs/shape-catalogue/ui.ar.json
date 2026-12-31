@@ -18,6 +18,7 @@
   "noteArchPart": "يُختار الطراز والنموذج في بطاقة «{t:shape.archPart}»، وهي تضيف أيضًا فتحة الجدار.",
   "windowIconTag": "تُصنع من ملف SVG أو PNG أو JPG في نافذة خاصة بها، ثم تُضبط في بطاقة «{t:iconTag.title}».",
   "windowQrCode": "يُصنع من نص في نافذة خاصة به.",
+  "windowLightLetters": "تُصنع من نص أو جسم مسطح أو ملف SVG في نافذة خاصة بها؛ ويفتح «تغيير النص والإعدادات» النافذة من جديد.",
   "windowToolInsert": "تُصنع من صورة أو رسم للأدوات في نافذة خاصة بها، على قاعدة Gridfinity أو صندوق بسيط؛ ويفتح «{t:toolInsert.edit}» النافذة من جديد.",
   "boardWithCamera": "{t:sbcBoard.board}: لوحة بها كاميرا",
   "upThroughLid": "الكابلات الشريطية أو موصل GPIO أو عدسة الكاميرا لأعلى عبر الغطاء: {on}",

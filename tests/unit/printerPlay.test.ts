@@ -220,6 +220,7 @@ describe("which settings follow the play, and how", () => {
       ["pipeFitting.clearance", "perSide"],
       ["bellEnd.clearance", "perSide"],
       ["latticeTower.play", "total"],
+      ["lightLetters.clearance", "perSide"],
     ]);
   });
 

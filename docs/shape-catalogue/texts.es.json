@@ -355,6 +355,10 @@
   "about": "Un código QR como cuerpo imprimible.",
   "example": "El acceso Wi-Fi para los invitados."
  },
+ "lightLetters": {
+  "about": "Las piezas de un letrero luminoso: para cada letra, una carcasa con sitio para una tira LED y una tapa clara para el frente.",
+  "example": "Un letrero OPEN para el escaparate de una cafetería."
+ },
  "star": {
   "about": "Una estrella de 3 a 32 puntas.",
   "example": "La estrella para la punta del árbol de Navidad."

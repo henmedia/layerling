@@ -197,6 +197,27 @@ Cardul {{ui:qrCode.title}} din partea de sus a setărilor lui conține textul. S
 
 Scanează codul cu telefonul înainte să printezi și încă o dată după printare. Închis pe fond deschis se citește cel mai bine; un cod deschis pe o placă închisă nu este citit de orice telefon.
 
+## Litere luminoase
+
+{{ui:shape.lightLetters}} face piesele unei inscripții luminoase: numele unui magazin, OPEN pentru cafenea, numele unui copil deasupra patului. Din fiecare literă iese o carcasă, goală pe dinăuntru, cu loc pentru o bandă LED, și un capac deschis la culoare care o închide în față.
+
+Alege {{ui:shape.lightLetters}} în biblioteca de forme, scrie cuvintele în {{ui:lightLetters.text}} și alege un font. Merg și fonturile tale, iar cu Enter începi un rând nou. Imaginea arată inscripția aprinsă: punctele sunt LED-urile, prin trecerile dintre litere merge cablul, iar tușele prea înguste pentru banda ta se fac roșii. Nota de sub imagine numește aceste litere și spune de la ce înălțime a literelor încape banda peste tot.
+
+![Fereastra pentru litere luminoase: cuvântul scris și, în imagine, inscripția aprinsă cu drumul benzii LED.](shot:light-letters)
+
+În loc de text poți lua un {{ui:lightLetters.source.outline}}: selectează mai întâi un corp plat, de exemplu o inimă, o schiță sau un logo importat, și fă clic pe {{ui:lightLetters.useSelection}} sau alege un fișier SVG.
+
+- **{{ui:lightLetters.depth}}:** când LED-urile sunt prea aproape de capac, se văd ca puncte separate. Ca regulă practică, capacul ar trebui să fie cel puțin la fel de departe de LED-uri cât sunt ele unele de altele: circa 17 mm la 60 de LED-uri pe metru, 8 mm la 120. Benzile COB nu au puncte vizibile și pot sta mai aproape. Nota de sub imagine face calculul pentru inscripția ta.
+- **{{ui:lightLetters.section.cover}}:** {{ui:lightLetters.cover.on}}, și atunci luminează și marginea lui, sau {{ui:lightLetters.cover.in}}, la același nivel cu peretele, cu o margine închisă la culoare. Printează-l din filament alb sau translucid, gros de 1 până la 2 mm. {{ui:lightLetters.cover.fused}} este pentru imprimante cu mai multe culori: capacul și peretele ies ca o singură piesă, iar spatele cu banda se apasă la loc din spate.
+- **{{ui:lightLetters.clearance}}** și **{{ui:lightLetters.grip}}:** valoarea de pornire este jocul imprimantei tale, după ce l-ai măsurat cu [testul de potrivire](chapter:printing). Nervurile mici de pe capac îl țin fără adeziv. Printează mai întâi o singură literă: când capacul intră prea greu, dă-i mai mult joc, iar când stă prea larg, mărește strângerea.
+- **{{ui:lightLetters.section.strip}}:** alege lățimea ei; cele mai multe au 8 sau 10 mm. Așezată plat, luminează drept spre capac, dar o bandă obișnuită nu se îndoaie în lateral, așa că la curbe taie-o la marcaje. {{ui:lightLetters.stripPlace.wall}} urmează orice curbă și încape și în litere mai subțiri. Un canal sau niște șine joase pot arăta pe unde merge. Într-o formă lată, cum ar fi o inimă, trece pe mai multe rânduri.
+- **{{ui:lightLetters.section.mounting}}:** o gaură pentru cablu în prima literă sau în fiecare, treceri de la o literă la alta și găuri de șurub sau găuri de cheie în spate. {{ui:lightLetters.base}} leagă literele cu o bară în spatele lor, cu o placă ce le urmează conturul sau cu un dreptunghi; fără legătură, fiecare literă este un corp separat, ceea ce se potrivește inscripțiilor mai mari decât patul de printare.
+- **{{ui:lightLetters.layout}}:** {{ui:lightLetters.layout.print}} așază fiecare piesă plat, gata pentru slicer. {{ui:lightLetters.layout.assembled}} arată inscripția terminată.
+
+{{ui:lightLetters.ok}} construiește piesele sub formă de corpuri CAD exacte, într-un singur pachet. Într-un fișier 3MF sau STEP sunt corpuri separate, carcasele de culoare închisă și capacele de culoare deschisă. Inscripția își păstrează setările: {{ui:lightLetters.edit}}, în proprietățile ei, deschide din nou fereastra și o reface acolo unde stă.
+
+Câteva sfaturi pentru montaj: o carcasă închisă la culoare sau neagră ține lumina înăuntru, iar cel mai tare luminează o bandă albă sub un capac alb. Pune banda înainte să apeși capacele la loc și încearc-o mai întâi. Folosește doar benzi de joasă tensiune (5, 12 sau 24 V), cu o sursă de alimentare potrivită, și nu aduce niciodată tensiunea de la rețea într-o carcasă printată. PLA se înmoaie la aproximativ 55 °C; pentru benzi puternice, o vitrină încălzită de soare sau pentru exterior, PETG sau ASA este alegerea mai bună.
+
 ## Text pe un arc de cerc
 
 Vrei ca scrisul să nu meargă drept, ci să urmeze marginea unei monede, a unui capac sau a unui inel? Pentru asta există setarea {{ui:prop.textCurved}}.

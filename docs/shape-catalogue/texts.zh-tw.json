@@ -355,6 +355,10 @@
   "about": "可列印的立體 QR Code。",
   "example": "給客人用的 Wi-Fi 連線資訊。"
  },
+ "lightLetters": {
+  "about": "製作發光字的各個零件：每個字一個外殼，裡面留有放 LED 燈條的空間，正面配一片透光蓋板。",
+  "example": "咖啡館櫥窗裡的 OPEN 發光招牌。"
+ },
  "star": {
   "about": "3 到 32 個角的星形。",
   "example": "聖誕樹頂飾。"

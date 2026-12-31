@@ -33,6 +33,7 @@ const NO_GROUP = {
   linearRail: undefined,
   linearCarriage: undefined,
   toolInsert: undefined,
+  lightLetters: undefined,
   energyChain: undefined,
   energyChainPart: undefined,
   cutAsDrawn: undefined,

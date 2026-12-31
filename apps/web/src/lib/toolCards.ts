@@ -225,6 +225,7 @@ export const TOOL_CARDS: Record<string, ToolCardSource> = {
   "shape-nameTag": { chapter: "03", section: "all-shapes-at-a-glance", key: "shape.nameTag", from: "table" },
   "shape-iconTag": { chapter: "03", section: "all-shapes-at-a-glance", key: "shape.iconTag", from: "table" },
   "shape-qrCode": { chapter: "03", section: "all-shapes-at-a-glance", key: "shape.qrCode", from: "table" },
+  "shape-lightLetters": { chapter: "03", section: "all-shapes-at-a-glance", key: "shape.lightLetters", from: "table" },
   "shape-star": { chapter: "03", section: "all-shapes-at-a-glance", key: "shape.star", from: "table" },
   "shape-heart": { chapter: "03", section: "all-shapes-at-a-glance", key: "shape.heart", from: "table" },
   "shape-crescent": { chapter: "03", section: "all-shapes-at-a-glance", key: "shape.crescent", from: "table" },

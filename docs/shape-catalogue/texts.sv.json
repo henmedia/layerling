@@ -355,6 +355,10 @@
   "about": "En QR-kod som utskrivbar kropp.",
   "example": "Wi-Fi-uppgifterna till gästerna."
  },
+ "lightLetters": {
+  "about": "Delarna till en ljusskylt: för varje bokstav ett hölje med plats för en LED-remsa och ett ljust lock till framsidan.",
+  "example": "En OPEN-skylt till ett kaféfönster."
+ },
  "star": {
   "about": "En stjärna med 3 till 32 uddar.",
   "example": "En toppstjärna till julgranen."

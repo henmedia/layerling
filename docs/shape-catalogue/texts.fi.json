@@ -355,6 +355,10 @@
   "about": "QR-koodi tulostettavana kappaleena.",
   "example": "Wi-Fi-tunnukset vieraille."
  },
+ "lightLetters": {
+  "about": "Valokyltin osat: jokaiselle kirjaimelle kotelo, jossa on tilaa LED-nauhalle, ja vaalea kansi etupuolelle.",
+  "example": "OPEN-kyltti kahvilan ikkunaan."
+ },
  "star": {
   "about": "Tähti, jossa on 3–32 sakaraa.",
   "example": "Joulukuusen latvatähti."

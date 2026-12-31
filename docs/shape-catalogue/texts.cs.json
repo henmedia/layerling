@@ -355,6 +355,10 @@
   "about": "QR kód jako tisknutelné těleso.",
   "example": "Přístup k Wi-Fi pro hosty."
  },
+ "lightLetters": {
+  "about": "Díly světelného nápisu: pro každé písmeno pouzdro s místem na LED pásek a světlý kryt na přední stranu.",
+  "example": "Nápis OPEN do výlohy kavárny."
+ },
  "star": {
   "about": "Hvězda se 3 až 32 cípy.",
   "example": "Špička na vánoční stromek."

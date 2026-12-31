@@ -18,6 +18,7 @@
   "noteArchPart": "Stijl en model kies je op de kaart “{t:shape.archPart}”, die ook de uitsparing voor een muur toevoegt.",
   "windowIconTag": "Wordt in een eigen venster gemaakt van een SVG-, PNG- of JPG-bestand en daarna aangepast op de kaart “{t:iconTag.title}”.",
   "windowQrCode": "Wordt in een eigen venster gemaakt van een tekst.",
+  "windowLightLetters": "Wordt in een eigen venster gemaakt van een tekst, een plat lichaam of een SVG-bestand; ‘Tekst en instellingen wijzigen’ opent het venster opnieuw.",
   "windowToolInsert": "Wordt in een eigen venster gemaakt van een foto of tekening van het gereedschap, op een Gridfinity-bodem of een gewone doosbodem; met “{t:toolInsert.edit}” open je het venster weer.",
   "boardWithCamera": "{t:sbcBoard.board}: een met camera",
   "upThroughLid": "Lintkabels, header of cameralens omhoog door het deksel: {on}",

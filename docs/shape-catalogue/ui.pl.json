@@ -18,6 +18,7 @@
  "noteArchPart": "Styl i element wybierzesz w karcie „{t:shape.archPart}”, która dodaje też wycięcie w ścianie.",
  "windowIconTag": "Powstaje z pliku SVG, PNG lub JPG w osobnym oknie, potem dopasowujesz ją w karcie „{t:iconTag.title}”.",
  "windowQrCode": "Powstaje z tekstu w osobnym oknie.",
+ "windowLightLetters": "Powstają z tekstu, płaskiej bryły lub pliku SVG w osobnym oknie; „Zmień tekst i ustawienia” otwiera okno ponownie.",
  "windowToolInsert": "Powstaje w osobnym oknie ze zdjęcia lub rysunku narzędzi, na bazie Gridfinity lub zwykłego pudełka; „{t:toolInsert.edit}” otwiera to okno ponownie.",
  "boardWithCamera": "{t:sbcBoard.board}: model z kamerą",
  "upThroughLid": "Taśmy, listwa pinowa lub obiektyw kamery w górę przez pokrywę: {on}",

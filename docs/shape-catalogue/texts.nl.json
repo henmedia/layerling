@@ -355,6 +355,10 @@
   "about": "Een QR-code als printbaar lichaam.",
   "example": "De wifi-toegang voor gasten."
  },
+ "lightLetters": {
+  "about": "De onderdelen van een verlichte tekst: voor elke letter een behuizing met ruimte voor een ledstrip, en een lichtdoorlatend deksel voor de voorkant.",
+  "example": "De tekst OPEN voor het raam van een café."
+ },
  "star": {
   "about": "Een ster met 3 tot 32 punten.",
   "example": "Een piek voor de kerstboom."

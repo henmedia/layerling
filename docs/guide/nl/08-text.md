@@ -197,6 +197,27 @@ De kaart {{ui:qrCode.title}} bovenaan zijn instellingen bevat de tekst. Verander
 
 Scan de code met je telefoon voordat je hem print, en na het printen nog eens. Donker op licht leest het best; een lichte code op een donkere plaat leest niet elke telefoon.
 
+## Lichtletters
+
+{{ui:shape.lightLetters}} maakt de onderdelen van een verlichte tekst: de naam van een winkel, OPEN voor het café, de naam van een kind boven het bed. Elke letter wordt een behuizing, vanbinnen hol met ruimte voor een ledstrip, met een lichtdoorlatend deksel voor de voorkant.
+
+Kies {{ui:shape.lightLetters}} in de vormenbibliotheek, typ je woorden onder {{ui:lightLetters.text}} en kies een lettertype. Je eigen lettertypen werken ook, en met Enter begin je een nieuwe regel. Het beeld toont de letters verlicht: de puntjes zijn de leds, door de openingen tussen de letters loopt de kabel, en lijnen die te smal zijn voor je strip worden rood. Een opmerking eronder noemt die letters en zegt vanaf welke letterhoogte de strip overal past.
+
+![Het venster Lichtletters: het ingetypte woord, en in het beeld de verlichte letters met de weg van hun ledstrip.](shot:light-letters)
+
+In plaats van een tekst kun je ook een {{ui:lightLetters.source.outline}} nemen: selecteer eerst een plat lichaam, zoals een hart, een schets of een geïmporteerd logo, en klik op {{ui:lightLetters.useSelection}}, of kies een SVG-bestand.
+
+- **{{ui:lightLetters.depth}}:** je ziet de leds als losse puntjes als ze te dicht bij het deksel zitten. Een vuistregel: het deksel zit minstens zo ver van de leds als de leds van elkaar, dus ongeveer 17 mm bij 60 leds per meter en 8 mm bij 120. COB-strips hebben geen zichtbare puntjes en mogen er dichter op zitten. De opmerking onder het beeld rekent het voor jouw letters uit.
+- **{{ui:lightLetters.section.cover}}:** {{ui:lightLetters.cover.on}}, zodat ook de zijkant licht geeft, of gelijk met de bovenkant {{ui:lightLetters.cover.in}}, met een donkere rand. Print het in wit of doorschijnend filament, 1 tot 2 mm dik. {{ui:lightLetters.cover.fused}} is voor printers met meerdere kleuren: deksel en wand worden één onderdeel, en de achterwand met de strip druk je er van achteren in.
+- **{{ui:lightLetters.clearance}}** en **{{ui:lightLetters.grip}}:** de ruimte begint met de speling van je printer zodra je die met de [pastest](chapter:printing) hebt gemeten. Kleine ribben aan het deksel houden het zonder lijm vast. Print eerst één letter: zit het deksel te strak, geef het dan meer ruimte; zit het los, dan meer klemming.
+- **{{ui:lightLetters.section.strip}}:** kies de breedte; de meeste strips zijn 8 of 10 mm breed. Plat liggend schijnt hij recht op het deksel, maar een gewone strip buigt niet zijwaarts, dus knip hem in de bochten door op de knipstreepjes. {{ui:lightLetters.stripPlace.wall}} volgt hij elke bocht en past hij in dunnere letters. Een groef of lage richels kunnen laten zien waar hij komt. In een brede vorm zoals een hart loopt hij in meerdere rijen.
+- **{{ui:lightLetters.section.mounting}}:** een gat voor de kabel in de eerste letter of in elke letter, openingen van letter naar letter, en schroefgaten of sleutelgaten in de achterwand. Onder {{ui:lightLetters.base}} verbind je de letters met een lat erachter, met een plaat die hun contour volgt of met een rechthoek; zonder verbinding is elke letter een eigen lichaam, en dat is handig als het geheel groter is dan het printbed.
+- **{{ui:lightLetters.layout}}:** {{ui:lightLetters.layout.print}} legt elk onderdeel plat neer, klaar voor de slicer. {{ui:lightLetters.layout.assembled}} toont het eindresultaat.
+
+{{ui:lightLetters.ok}} bouwt de onderdelen als exacte CAD-lichamen in één bundel. In een 3MF- of STEP-bestand zijn het losse lichamen, de behuizingen donker en de deksels licht. De lichtletters houden hun instellingen: {{ui:lightLetters.edit}} bij hun eigenschappen opent het venster weer en maakt ze op hun plek opnieuw.
+
+Een paar tips voor het bouwen: een donkere of zwarte behuizing houdt het licht binnen, en een witte strip onder een wit deksel geeft het meeste licht. Leg de strip erin voordat je de deksels erop drukt, en probeer hem eerst uit. Gebruik alleen strips op een veilige lage spanning (5, 12 of 24 V) met een voeding die daarbij past, nooit netspanning in een geprinte behuizing. PLA wordt bij ongeveer 55 °C zacht; voor felle strips, een warme etalage of buiten is PETG of ASA de betere keuze.
+
 ## Tekst op een cirkelboog
 
 Moet de belettering niet recht lopen, maar de rand van een munt, een deksel of een ring volgen? Daarvoor is er de instelling {{ui:prop.textCurved}}.
