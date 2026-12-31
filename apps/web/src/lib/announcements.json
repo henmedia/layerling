@@ -1,6 +1,18 @@
 {
   "announcements": [
     {
+      "id": "discord-de-2026-12",
+      "from": "2026-12-31T00:00:00+01:00",
+      "until": "2027-02-01T00:00:00+01:00",
+      "languages": ["de"],
+      "title": {
+        "de": "Neu: ein deutschsprachiger Discord-Server zu layerling"
+      },
+      "text": {
+        "de": "Für die deutschsprachige Community gibt es jetzt einen Discord-Server. Dort könnt ihr euch austauschen, euch gegenseitig helfen, eure Drucke zeigen und Ideen besprechen.\n\nGut zu wissen: Der Server wird nicht von layerling betrieben und betreut, sondern eigenständig von einem Nutzer. Das ist mit mir abgesprochen. Ich schaue vielleicht mal hinein, bin dort aber nicht regelmäßig und leiste dort keinen Support. Fehler und Wünsche erreichen mich weiterhin am sichersten über das Forum, GitHub oder den Bug report im Editor.\n\n[Zum Discord-Server](https://discord.gg/x9PTqYtghp)"
+      }
+    },
+    {
       "id": "newyear-2027",
       "from": "2026-12-30T00:00:00+01:00",
       "until": "2027-01-05T00:00:00+01:00",

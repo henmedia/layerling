@@ -138,6 +138,7 @@ export const AppFooter = memo(function AppFooter({
   const language = useLanguage();
   const simpleMode = useSimpleMode();
   const sponsor = supportLink(SUPPORT_SETTINGS, language);
+  const discord = LANGUAGE_INFO[language].discord;
   const { update: hookUpdate } = useAppUpdate(version, updateInfo === undefined && !simpleMode);
   const update = updateInfo !== undefined ? updateInfo : hookUpdate;
   // On someone's own computer the release page does not say how to update,
@@ -222,6 +223,11 @@ export const AppFooter = memo(function AppFooter({
           <a href={communityUrl(language)} target="_blank" rel="noreferrer" key="community" title={t("dashboard.forum")}>
             {t("dashboard.forum")}
           </a>,
+          discord ? (
+            <a href={discord.url} target="_blank" rel="noreferrer" key="discord" title={discord.hint}>
+              Discord
+            </a>
+          ) : null,
           // Short names keep both halves of the footer on one line: the longer wording is the tooltip.
           <a href={FACEBOOK_GROUP_URL} target="_blank" rel="noreferrer" key="facebook" title={t("dashboard.facebookGroup")}>
             Facebook
