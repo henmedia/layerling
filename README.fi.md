@@ -51,7 +51,7 @@ Voit myös **ajaa sitä itse**: asenna se sovellukseksi (silloin se käynnistyy 
 - **Käyttövalmista** – yli sata muotoa ja työkalua, kukin tarvitsemassasi koossa:
   - **Säilytys:** Gridfinity-laatikot ja pohjalevyt, koukut, laatikot ja kupit pitkäreikäisille reikälevyille, openGrid, French cleat -listat, valokuvasta tehdyt työkalusisäosat.
   - **Kotelot ja elektroniikka:** Raspberry Pi ja muut kortit, aukot USB-, HDMI- ja verkkoliittimille, tuulettimet, askelmoottorit, ruuvitapit, napsautusliitokset, kannet, reikäkuviot.
-  - **Mekaniikka:** kierteet, ruuvit ja mutterit, hammaspyörät, hihnapyörät, jouset, saranat, kaapeliketjut, palkit ja uraprofiilit.
+  - **Mekaniikka:** kierteet, ruuvit ja mutterit, hammaspyörät, hihnapyörät, laakerit, jouset, saranat, kaapeliketjut, palkit ja uraprofiilit.
   - **Leikki ja askartelu:** omiin palikoihisi sopivat rakennuspalikat hahmoineen, kuularadat, taipuisat hahmot, piparkakkumuotit ja valumuotit.
   - **Pienoismallit:** ovet, ikkunat, katot, portaat ja tiiliseinät.
   - **Koristeet ja kyltit:** maljakot, lampunvarjostimet, kuvakehykset, jalokivet, pintakuviot, nimikyltit, QR-koodit, pistekirjoitus.

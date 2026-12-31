@@ -51,7 +51,7 @@ Também podes **executá-lo por tua conta**: instalá-lo como aplicação (que d
 - **Pronto a usar** – mais de cem formas e ferramentas, cada uma na medida de que precisas:
   - **Arrumação:** caixas e bases Gridfinity, ganchos, caixas e copos para painéis perfurados com ranhuras, openGrid, French cleat, organizadores de ferramentas feitos a partir de uma fotografia.
   - **Caixas e eletrónica:** placas Raspberry Pi e outras, aberturas para tomadas USB, HDMI e de rede, ventoinhas, motores de passo, pilares de fixação, encaixes por pressão, tampas, padrões de furos.
-  - **Mecânica:** roscas, parafusos e porcas, engrenagens, polias, molas, dobradiças, calhas porta-cabos, vigas e perfis com ranhura.
+  - **Mecânica:** roscas, parafusos e porcas, engrenagens, polias, rolamentos, molas, dobradiças, calhas porta-cabos, vigas e perfis com ranhura.
   - **Brincar e criar:** blocos de construção que encaixam nos que já tens, com figuras, pistas de berlindes, figuras flexíveis, cortadores de bolachas e moldes.
   - **Maquetes:** portas, janelas, telhados, escadas e muros de tijolo.
   - **Decoração e placas:** vasos, abajures, molduras para fotografias, gemas, texturas de superfície, etiquetas com nome, códigos QR, braille.

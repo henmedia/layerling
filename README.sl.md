@@ -51,7 +51,7 @@ Lahko ga tudi **poganjaš sam**: namesti ga kot aplikacijo (takrat se zažene br
 - **Pripravljeno za uporabo** – več kot sto oblik in orodij, vsako v meri, ki jo potrebuješ:
   - **Shranjevanje:** škatle in osnovne plošče Gridfinity, kljuke, škatle in lončki za perforirane plošče s podolgovatimi luknjami, openGrid, French cleat, vložki za orodje po fotografiji.
   - **Ohišja in elektronika:** Raspberry Pi in druge plošče, odprtine za priključke USB, HDMI in omrežje, ventilatorji, koračni motorji, vijačni stebri, zaskočne kljukice, pokrovi, vzorci lukenj.
-  - **Mehanika:** navoji, vijaki in matice, zobniki, jermenice, vzmeti, tečaji, energijske verige, nosilci in profili z utori.
+  - **Mehanika:** navoji, vijaki in matice, zobniki, jermenice, ležaji, vzmeti, tečaji, energijske verige, nosilci in profili z utori.
   - **Igra in ustvarjanje:** gradbene kocke, ki se prilegajo tistim, ki jih že imaš, s figurami, steze za frnikole, flexi figure, modelčki za piškote in kalupi.
   - **Makete:** vrata, okna, strehe, stopnice in opečni zidovi.
   - **Okrasje in napisi:** vaze, senčniki, okvirji za slike, dragi kamni, površinske teksture, imenske ploščice, kode QR, brajica.
