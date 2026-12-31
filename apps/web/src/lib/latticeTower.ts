@@ -138,11 +138,15 @@ export function latticeTowerScalePatch(fields: LatticeTowerFields, scale: unknow
   return patch;
 }
 
-/** The settings a call names, with the sizes its towerScale brings; a size named in the same call wins. */
+/** The settings a call names, with the sizes its towerScale brings; a size named in the same call wins, one that is no size does not. */
 export function withLatticeTowerScale<T extends object>(fields: LatticeTowerFields, change: T): T & LatticeTowerFields {
   const scale = (change as LatticeTowerFields).towerScale;
   if (scale === undefined) return change;
-  const named = Object.fromEntries(Object.entries(change).filter(([key, value]) => value !== undefined && key !== "towerScale")) as T;
+  const known = (key: string, value: unknown) => {
+    if (!(LATTICE_TOWER_KEYS as readonly string[]).includes(key)) return value !== undefined;
+    return isLatticeTowerChoice(key) ? (LATTICE_TOWER_CHOICES[key] as readonly unknown[]).includes(value) : finite(value);
+  };
+  const named = Object.fromEntries(Object.entries(change).filter(([key, value]) => key !== "towerScale" && known(key, value))) as T;
   return { ...latticeTowerScalePatch(fields, scale), ...named };
 }
 
@@ -255,7 +259,9 @@ export function latticeTowerLayout(fields: LatticeTowerFields): LatticeTowerLayo
         });
       }
       rods.push({ from: at(axis, from), to: at(axis, height), radius: outer });
-      holes.push({ from: at(axis, from - 1), to: at(axis, height + 1), radius: inner });
+      // The bore comes out under the sleeve, but not down into the lattice of a small or steep top.
+      const below = Math.min(1, Math.max(0.05, from - top));
+      holes.push({ from: at(axis, from - below), to: at(axis, height + 1), radius: inner });
     }
     if (pins) for (const leg of legs) holes.push({ from: at(leg, -1), to: at(leg, pins.holeDepth), radius: pins.holeRadius });
   } else {

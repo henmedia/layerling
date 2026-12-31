@@ -275,6 +275,19 @@ describe("the lattice tower in a model scale (#3259)", () => {
     expect(latticeTowerLayout({}).warnings).toEqual([]);
   });
 
+  it("does not bore the sleeve's hole down into the lattice", () => {
+    for (const fields of [at({ towerPart: "top" }, 250), at({ towerPart: "top" }, 500), { ...at({ towerPart: "top" }, 160), towerTaper: 0.5 }]) {
+      const { holes, pipe, settings } = latticeTowerLayout(fields);
+      const lowest = holes[0].from.y;
+      expect(lowest).toBeLessThan(pipe!.from);
+      expect(lowest).toBeGreaterThanOrEqual(Math.min(settings.towerHeight, pipe!.from - 0.05) - 1e-9);
+      const solid = solidOf(latticeTowerTriangles(fields));
+      expect([solid.status(), solid.decompose().length]).toEqual(["NoError", 1]);
+    }
+    const usual = latticeTowerLayout({ towerPart: "top", towerPin: 0 });
+    expect(usual.holes[0].from.y).toBeCloseTo(usual.pipe!.from - 1);
+  });
+
   it("leaves a tower saved without a scale as it was", () => {
     const { towerScale: _scale, towerMinRod: _least, ...old } = latticeTowerSettings({ towerBrace: 0.5 });
     expect([...latticeTowerTriangles(old)]).toEqual([...latticeTowerTriangles({ towerBrace: 0.5 })]);
@@ -283,6 +296,8 @@ describe("the lattice tower in a model scale (#3259)", () => {
 
   it("lets a size named together with the scale win", () => {
     expect(withLatticeTowerScale({}, { towerScale: 160, towerHeight: 95.25 })).toMatchObject({ towerScale: 160, towerHeight: 95.25, towerFace: 1.875 });
+    // What is no size leaves the scaled one alone (Antigravity).
+    expect(withLatticeTowerScale({}, { towerScale: 87, towerFace: null, towerLeg: "bad", towerMinRod: null, towerPlan: "round", x: 4 })).toEqual({ ...latticeTowerScalePatch({}, 87), x: 4 });
     const given = { towerHeight: 95.25 };
     expect(withLatticeTowerScale({}, given)).toBe(given);
   });
