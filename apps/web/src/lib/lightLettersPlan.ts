@@ -840,7 +840,9 @@ function planned(tools: Tools, settings: LightLettersSettings, outline: LightOut
     });
   }
 
-  const base = settings.base === "letters" ? null : baseUnder(tools, settings, built, (pieces) => joins(pieces).map(({ a, b }) => bridgeOf(pieces[a], pieces[b], settings.barWidth).ring));
+  // One letter alone gets no bar that is wider than the letter is high: there is nothing to join, and it stands by itself.
+  const under = settings.base === "letters" ? null : baseUnder(tools, settings, built, (pieces) => joins(pieces).map(({ a, b }) => bridgeOf(pieces[a], pieces[b], settings.barWidth).ring));
+  const base = under?.isEmpty() ? null : under;
 
   // The way of the strip, its length, and what shows it on the floor.
   let stripLength = 0;
