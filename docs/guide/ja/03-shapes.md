@@ -788,7 +788,7 @@ Z方向に層として積み重ねたコピー（格子やリングの積み重�
 
 {{ui:library.section.bricksAdapter}}: 自分の形状をブロックに合わせるための3つのパーツです。{{ui:brick.type.studHoles}}と{{ui:brick.type.undersideHole}}は切り抜き用です。形状の平らな底面と同じ高さに置き、一緒にグループ化します。{{ui:brick.type.studHoles}}はポッチごとに1つの穴を開け、斜めの壁の間も含めて、平らな底面ならどこにでも使えます。{{ui:brick.type.undersideHole}}はプレートの空洞全体を一度にくり抜き、チューブを残します。深さは{{ui:brick.plates}}で決めます。{{ui:brick.type.looseStuds}}は平らな上面用です。上に置いて一緒にグループ化すると、そこにブロックをはめられます。{{ui:brick.play}}は3つすべてに効きます。
 
-{{ui:brick.type.axleHole}}: 4つのポッチが集まる所で、軸がプレートを垂直に貫きます。{{ui:brick.type.gutter}}はポッチの代わりに縦の溝があり、{{ui:brick.type.steps}}は後ろへ1列ずつ高くなります。{{ui:brick.type.figure}}は、2つのポッチの上に立つ一体型の小さな人です。{{ui:brick.plates}}で子どもにも大人にもなり、鼻のある側が前です。{{ui:brick.type.movingFigure}}は、同じ人を4つの部品に分けたものです。置かれた向きのまま印刷し、頭と腕をカチッと鳴るまで押し込むと、頭が回り、腕が動きます。{{ui:brick.play}}で関節をゆるくもきつくもできます。
+{{ui:brick.type.axleHole}}: 4つのポッチが集まる所で、軸がプレートを垂直に貫きます。{{ui:brick.type.gutter}}はポッチの代わりに縦の溝があり、{{ui:brick.type.steps}}は後ろへ1列ずつ高くなります。{{ui:brick.type.figure}}は、2つのポッチの上に立つ一体型の小さな人です。{{ui:brick.plates}}で子どもにも大人にもなり、鼻のある側が前です。{{ui:brick.type.movingFigure}}は、同じ人を4つの部品に分けたものです。置かれた向きのまま印刷し、頭と腕をカチッと鳴るまで押し込むと、頭が回り、腕が動きます。{{ui:brick.play}}で関節をゆるくもきつくもできます。通常より大きい人形では、頭の穴が自動的に少し広くなり、頭をはめやすくなります。
 お持ちのブロックのスタッドに合います。
 
 - {{ui:brick.type}} はパーツの種類を切り替えます。プレート、ブロック、タイル、基礎板はどれも {{ui:brick.type.block}} で、高さ、ポッチ、裏面だけが違います。
