@@ -732,6 +732,21 @@ describe("a sign on a stand at the edges of its settings", () => {
     expect(shorter.exits).toHaveLength(1);
   });
 
+  it("one letter alone with a bar wider than it is high stands by itself, without the bar", () => {
+    for (const subject of [{ text: "A" }, { text: "O" }, { source: "outline" }] as Partial<LightLettersSettings>[]) {
+      for (const stand of ["none", "each", "linked", "whole"] as const) {
+        for (const cover of ["on", "in", "fused"] as const) {
+          const patch = { ...subject, stand, cover, height: 60, grip: 0 };
+          const name = `${subject.text ?? "a heart"}, ${stand}, ${cover}`;
+          const plan = planOf({ ...patch, base: "bar", barWidth: 99 }, heart);
+          expect(plan, name).toEqual(planOf({ ...patch, barWidth: 99 }, heart));
+          expect(partsOf(plan, "stand"), name).toHaveLength(stand === "none" ? 0 : 1);
+          if (stand !== "none") expect(faultsOf(plan), name).toEqual([]);
+        }
+      }
+    }
+  });
+
   it("a letter without room for light gets no recess and no cover in its wall", () => {
     const plan = planOf({ text: "OPEN", height: 30, wall: 3, cover: "in" });
     const solid = plan.letters.flatMap((letter, index) => (letter.solid ? [index] : []));
