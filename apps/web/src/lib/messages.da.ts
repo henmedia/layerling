@@ -5541,6 +5541,7 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "library.chooseSections": "Vælg sektioner",
   "library.chooseSectionsHint": "Sæt flueben ved de sektioner, biblioteket viser. En skjult sektion bliver i søgningen, så dens former stadig er nemme at finde.",
   "library.chooseSectionsDone": "Færdig",
+  "library.catalogue": "Alle former og indstillinger (PDF, på engelsk)",
   "library.showAllSections": "Vis alle",
   "library.hiddenSections": "Skjulte sektioner: {count}.",
   "library.recent": "Senest brugt",

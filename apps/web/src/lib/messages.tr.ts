@@ -5040,6 +5040,7 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "library.chooseSections": "Bölümleri seç",
   "library.chooseSectionsHint": "Kitaplığın göstereceği bölümleri işaretleyin. Gizlenen bir bölüm aramada kalır, bu yüzden şekilleri yine kolay bulunur.",
   "library.chooseSectionsDone": "Bitti",
+  "library.catalogue": "Tüm şekiller ve ayarlar (PDF, İngilizce)",
   "library.showAllSections": "Tümünü göster",
   "library.hiddenSections": "Gizli bölümler: {count}.",
   "library.recent": "Son kullanılanlar",

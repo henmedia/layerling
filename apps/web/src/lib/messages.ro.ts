@@ -5234,6 +5234,7 @@ export const MESSAGES_RO: Partial<Record<MessageKey | PluralMessageKey, string>>
   "library.chooseSections": "Alege secțiunile",
   "library.chooseSectionsHint": "Bifează secțiunile pe care le arată biblioteca. O secțiune ascunsă rămâne în căutare, deci formele ei se găsesc ușor.",
   "library.chooseSectionsDone": "Gata",
+  "library.catalogue": "Toate formele și setările (PDF, în engleză)",
   "library.showAllSections": "Arată tot",
   "library.hiddenSections": "Secțiuni ascunse: {count}.",
   "library.recent": "Folosite recent",

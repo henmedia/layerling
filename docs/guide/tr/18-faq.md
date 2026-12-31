@@ -570,6 +570,10 @@ Yazıyı, gömülmesini istediğiniz derinlik kadar parçanın içine girecek ve
 
 Ayrıntılar: [Bir gövdeyi diğerinden kesip çıkarma](chapter:solids-and-holes#cutting-one-body-out-of-another)
 
+### Tüm şekillerin ve ayarlarının bir listesi var mı?
+
+Evet. [Şekil kataloğu (PDF, İngilizce)](https://layerling.com/downloads/layerling-shapes.pdf) kitaplıktaki her şekli tüm ayarlarıyla listeler: başlangıç değeri, aralığı ve ne yaptığı. Her sürümde yeniden oluşturulur.
+
 ### Bir logoyu bir parçanın içine belirli bir derinliğe kadar nasıl gömerim?
 
 Logoyu — örneğin bir eskizi veya içe aktarılmış bir SVG'yi — içine gireceği yüzeyin önüne, örneğin bir kapağın üstüne yerleştirin; ikisinin birbirine dokunması gerekmez. Önce logoyu, sonra parçayı seçin ve {{ui:editor.tool.punch}} aracına tıklayın. {{ui:punch.depthLimit}} seçeneğini seçin, {{ui:punch.depth}} değerini örneğin 1 mm olarak ayarlayın ve {{ui:punch.apply}} düğmesine tıklayın: parçada logo biçiminde düz tabanlı bir cep oluşur. Logo yerinde kalır; artık ihtiyacınız yoksa silin veya gizleyin. Cebin içine ikinci bir renkte parça oturacaksa, yerine sığması için bir {{ui:punch.clearance}} ayarlayın.

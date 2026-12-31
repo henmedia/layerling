@@ -6,6 +6,7 @@
 import { createElement, type ComponentType } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import * as inspector from "@/components/workplane/ShapeInspector";
+import { t } from "@/lib/i18n";
 import { normalizeEnergyChain } from "@/lib/energyChain";
 import { DEFAULT_FAN, normalizeFanSettings } from "@/lib/fans";
 import { normalizeFoldingHandleSettings } from "@/lib/foldingHandle";
@@ -14,10 +15,21 @@ import { DEFAULT_LINEAR_RAIL, normalizeLinearRailSettings } from "@/lib/linearRa
 import { DEFAULT_SBC_BOARD, normalizeSbcBoardSettings } from "@/lib/sbcBoards";
 import { DEFAULT_STEPPER_MOTOR, normalizeStepperMotorSettings } from "@/lib/stepperMotors";
 import { DEFAULT_WORKPLANE_WORKSPACE } from "@/lib/workplaneSettings";
-import { recordRows, type RecordedRow } from "./recorder";
+import { cardWideHints, recordRows, type RecordedRow } from "./recorder";
 
 const nothing = async () => {};
 const plate = { width: 200, depth: 200 };
+
+/** Rows a card only shows for some settings: rendered again with those, and listed under the condition. */
+const VARIANTS: Record<string, { when: string; controls: () => Record<string, unknown> }[]> = {
+  sbcBoard: [
+    { when: "Board: one with a camera", controls: () => ({ settings: normalizeSbcBoardSettings({ board: "esp32CamMb" }), onRegenerate: nothing }) },
+    { when: "Ribbon cables or header up through the lid: On", controls: () => ({ settings: normalizeSbcBoardSettings({ board: DEFAULT_SBC_BOARD, ribbonUp: true, gpioUp: true }), onRegenerate: nothing }) },
+  ],
+  linearRail: [
+    { when: "Same distance at both ends: Off", controls: () => ({ settings: normalizeLinearRailSettings({ ...DEFAULT_LINEAR_RAIL, firstHole: 10 }), hole: false, carriages: 1, onChange: () => {}, onCarriage: () => {} }) },
+  ],
+};
 
 const CARDS: Record<string, { card: string; controls: () => Record<string, unknown> }> = {
   sbcBoard: { card: "SbcBoardCard", controls: () => ({ settings: normalizeSbcBoardSettings({ board: DEFAULT_SBC_BOARD }), onRegenerate: nothing }) },
@@ -33,16 +45,23 @@ const CARDS: Record<string, { card: string; controls: () => Record<string, unkno
 export const WINDOW_ENTRIES: Record<string, string> = {
   iconTag: "Made from an SVG file or symbol in a window of its own, then adjusted in the Icon tag card.",
   qrCode: "Made from a text in a window of its own.",
-  toolInsert: "Made from a photo or drawing of the tools in a window of its own, then adjusted like a Gridfinity bin.",
+  toolInsert: "Made from a photo or drawing of the tools in a window of its own, on a Gridfinity or a plain box base; “Change settings” opens the window again.",
 };
 
 export const hasCard = (id: string) => id in CARDS;
 
-export function cardRows(id: string): RecordedRow[] {
+export function cardRows(id: string): (RecordedRow & { when: string })[] {
   const { card, controls } = CARDS[id];
   const component = (inspector as unknown as Record<string, ComponentType<Record<string, unknown>>>)[card];
   if (!component) throw new Error(`Shape catalogue: the card ${card} is gone`);
-  const rows = recordRows(() => renderToStaticMarkup(createElement(component, { shapeId: "catalogue", controls: controls(), workspace: DEFAULT_WORKPLANE_WORKSPACE, disabled: false })));
+  cardWideHints.add(t("energyChain.printHint"));
+  const render = (props: Record<string, unknown>) => recordRows(() => renderToStaticMarkup(createElement(component, { shapeId: "catalogue", controls: props, workspace: DEFAULT_WORKPLANE_WORKSPACE, disabled: false })));
+  const rows = render(controls()).map((row) => ({ ...row, when: "" }));
   if (!rows.length) throw new Error(`Shape catalogue: the card ${card} shows no rows`);
+  for (const variant of VARIANTS[id] ?? []) {
+    for (const row of render(variant.controls())) {
+      if (!rows.some((known) => known.label === row.label)) rows.push({ ...row, when: variant.when });
+    }
+  }
   return rows;
 }

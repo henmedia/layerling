@@ -60,6 +60,8 @@ Kütüphanedeki {{ui:shape.roof}}, bir düz kenarının üzerine yatmış ve kö
 
 Kütüphanedeki tüm şekiller, bölümlerine göre resmi ve adıyla birlikte. Listenin üzerindeki düğme bu özeti tek başına yazdırır veya PDF olarak kaydeder; çıktıda her şeklin altında kendi notlarınız için bir çizgi bulunur.
 
+Her şekil, tüm ayarları, aralıkları ve etkileriyle [şekil kataloğunda (PDF, İngilizce)](https://layerling.com/downloads/layerling-shapes.pdf) da yer alır.
+
 {{shape-sheet}}
 
 **{{ui:library.section.basic}}**

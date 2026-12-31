@@ -570,6 +570,10 @@ Posicione o texto de modo que ele entre na peça tão fundo quanto você quer em
 
 Saiba mais: [Recortando um sólido de outro](chapter:solids-and-holes#cutting-one-body-out-of-another)
 
+### Existe uma lista de todas as formas e seus ajustes?
+
+Sim. O [catálogo de formas (PDF, em inglês)](https://layerling.com/downloads/layerling-shapes.pdf) lista cada forma da biblioteca com todos os ajustes: o valor inicial, até onde vai e o que faz. Ele é gerado de novo a cada versão.
+
 ### Como rebaixar um logotipo em uma peça até uma profundidade definida?
 
 Posicione o logotipo, por exemplo um esboço ou um SVG importado, na frente da face onde ele deve entrar, acima de uma tampa por exemplo; os dois não precisam se tocar. Selecione primeiro o logotipo, depois a peça e clique em {{ui:editor.tool.punch}}. Escolha {{ui:punch.depthLimit}}, defina {{ui:punch.depth}}, por exemplo 1 mm, e clique em {{ui:punch.apply}}: a peça ganha uma cavidade de fundo plano no formato do logotipo. O logotipo fica onde está; apague ou oculte se não precisar mais dele. Se uma peça em uma segunda cor for encaixada na cavidade, defina uma {{ui:punch.clearance}} para que ela entre.

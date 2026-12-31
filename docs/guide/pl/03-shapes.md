@@ -60,6 +60,8 @@ W kształcie {{ui:shape.pyramid}} po zmianie {{ui:prop.sides}} dopasowują się 
 
 Wszystkie kształty z biblioteki w swoich działach, każdy z obrazkiem i nazwą. Przycisk nad zestawieniem drukuje je osobno albo zapisuje jako PDF; na wydruku pod każdym kształtem znajduje się linia na własne notatki.
 
+Wszystkie kształty z każdym ustawieniem, jego zakresem i działaniem znajdują się też w [katalogu kształtów (PDF, po angielsku)](https://layerling.com/downloads/layerling-shapes.pdf).
+
 {{shape-sheet}}
 
 **{{ui:library.section.basic}}**

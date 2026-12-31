@@ -60,6 +60,8 @@ Na {{ui:shape.pyramid}}, {{ui:prop.length}} e {{ui:prop.width}} acompanham quand
 
 Todas as formas da biblioteca nas suas secções, cada uma com imagem e nome. O botão acima da lista imprime esta vista geral em separado ou guarda-a como PDF; na impressão há uma linha por baixo de cada forma para as suas próprias notas.
 
+Cada forma com todas as definições, os seus intervalos e efeitos está também no [catálogo de formas (PDF, em inglês)](https://layerling.com/downloads/layerling-shapes.pdf).
+
 {{shape-sheet}}
 
 **{{ui:library.section.basic}}**

@@ -570,6 +570,10 @@ Letakkan teks supaya ia masuk ke dalam bahagian itu sedalam yang anda mahu, deng
 
 Lagi: [Memotong satu jasad keluar daripada jasad lain](chapter:solids-and-holes#cutting-one-body-out-of-another)
 
+### Adakah senarai semua bentuk dan tetapannya?
+
+Ya. [Katalog bentuk (PDF, bahasa Inggeris)](https://layerling.com/downloads/layerling-shapes.pdf) menyenaraikan setiap bentuk dalam pustaka dengan semua tetapan: nilai permulaan, julat dan fungsinya. Ia dibuat semula pada setiap keluaran.
+
 ### Bagaimanakah cara saya membenamkan logo ke dalam bahagian hingga kedalaman tertentu?
 
 Letakkan logo, misalnya lakaran atau SVG yang diimport, di hadapan permukaan tempat ia hendak masuk, contohnya di atas penutup; kedua-duanya tidak perlu bersentuhan. Pilih logo dahulu, kemudian bahagian itu, dan klik {{ui:editor.tool.punch}}. Pilih {{ui:punch.depthLimit}}, tetapkan {{ui:punch.depth}}, contohnya 1 mm, dan klik {{ui:punch.apply}}: bahagian itu mendapat poket berdasar rata berbentuk logo. Logo kekal di tempatnya; padam atau sembunyikannya jika anda tidak memerlukannya lagi. Jika kepingan warna kedua perlu diletakkan di dalam poket itu, tetapkan {{ui:punch.clearance}} supaya ia muat.

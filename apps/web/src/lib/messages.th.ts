@@ -5040,6 +5040,7 @@ export const MESSAGES_TH: Partial<Record<MessageKey, string>> = {
   "library.chooseSections": "เลือกหมวด",
   "library.chooseSectionsHint": "ติ๊กหมวดที่ต้องการให้ไลบรารีแสดง หมวดที่ซ่อนยังคงอยู่ในการค้นหา จึงหารูปทรงในหมวดนั้นได้ง่าย",
   "library.chooseSectionsDone": "เสร็จสิ้น",
+  "library.catalogue": "รูปทรงและการตั้งค่าทั้งหมด (PDF ภาษาอังกฤษ)",
   "library.showAllSections": "แสดงทั้งหมด",
   "library.hiddenSections": "หมวดที่ซ่อน: {count}",
   "library.recent": "ใช้ล่าสุด",

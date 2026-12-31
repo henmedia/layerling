@@ -60,6 +60,8 @@ A {{ui:prop.polygonFlat}} fél oldallal elforgatja a sokszöget, így elöl saro
 
 A könyvtár minden alakzata a maga szakaszában, képpel és névvel. A lista feletti gomb önállóan kinyomtatja ezt az áttekintést vagy PDF-be menti; a nyomtatott lapon minden alakzat alatt van egy vonal a saját jegyzeteidnek.
 
+Minden alakzat minden beállítása, tartománya és hatása megtalálható az [alakzatkatalógusban (PDF, angolul)](https://layerling.com/downloads/layerling-shapes.pdf) is.
+
 {{shape-sheet}}
 
 **{{ui:library.section.basic}}**

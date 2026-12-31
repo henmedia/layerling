@@ -570,6 +570,10 @@ STL、OBJ 和 3MF 只帶來三角形，而邊緣工具只能處理最多 4,000 �
 
 更多：[從一個實體中挖出另一個實體](chapter:solids-and-holes#cutting-one-body-out-of-another)
 
+### 有沒有列出所有形狀及其設定的清單？
+
+有。[形狀目錄（PDF，英文）](https://layerling.com/downloads/layerling-shapes.pdf)列出形狀庫中的每個形狀及其全部設定：初始值、範圍與作用。每次發布時都會重新產生。
+
 ### 如何在零件上將標誌凹陷到指定深度？
 
 將標誌（例如草圖或匯入的 SVG）放在要切入的面前面，例如蓋子上方；兩者不必接觸。先選取標誌，再選取零件，點擊 {{ui:editor.tool.punch}}。選擇 {{ui:punch.depthLimit}}，設定 {{ui:punch.depth}}（例如 1 公釐），再點擊 {{ui:punch.apply}}：零件上就會出現一個標誌形狀的平底凹槽。標誌留在原處；不再需要時可以刪除或隱藏。如果凹槽裡要嵌入第二種顏色的零件，請設定 {{ui:punch.clearance}} 以便裝入。

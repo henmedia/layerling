@@ -76,6 +76,8 @@ export function precachePaths(relativeFiles) {
     if (/^\/guide\/(?:[^/]+\/)?img\//.test(path)) continue;
     // The page with every chapter in a row is for printing: about 400 KB per language, opened by few.
     if (/^\/guide\/(?:[^/]+\/)?print-all\.html$/.test(path)) continue;
+    // The shape catalogue (PDF, about 6 MB) is made at a release and read online.
+    if (path.startsWith("/downloads/")) continue;
     paths.push(path === "/index.html" ? "/" : path);
   }
   return paths.sort();

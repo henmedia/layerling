@@ -65,6 +65,8 @@ You can also **run it yourself**: install it as an app (it then starts without i
 
 **[Everything layerling can do](https://layerling.com/guide/features.html)** – the complete list, with every option, in the user guide.
 
+**[All shapes and their settings (PDF)](https://layerling.com/downloads/layerling-shapes.pdf)** – every shape of the library with every setting, its range and what it does.
+
 > **An AI can build along with you.** layerling ships an MCP server: Claude, Codex, Antigravity and other AI clients see your open
 > editor and build in it while you watch – add shapes, change measurements, round edges, read the scene back. It runs on a copy
 > you run yourself; on layerling.com the AI connection is off. Setup: [layerling MCP Skill](#layerling-mcp-skill). The easiest

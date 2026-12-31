@@ -5,8 +5,10 @@
  */
 import { cardRows, hasCard, WINDOW_ENTRIES } from "./cards";
 import type { RecordedRow } from "./recorder";
+import * as inspector from "@/components/workplane/ShapeInspector";
 import { getShapeProperties, propertyUsesLengthUnit } from "@/components/workplane/ShapeInspector";
 import { t } from "@/lib/i18n";
+import type { MessageKey } from "@/lib/messages.en";
 import { typedSizeCeiling } from "@/lib/selectionSizes";
 import { LIBRARY_TOOL_IDS, shapeLibrarySections } from "@/lib/shapeLibrarySections";
 import { SHAPE_LIBRARY_SECTION_LABELS, shapeLibraryIcon, shapeLibraryLabelKey } from "@/lib/shapeLibraryData";
@@ -27,6 +29,16 @@ export type CatalogueSetting = {
   /** "" for what the panel shows at once, else the choice or switch that brings the row up. */
   when: string;
 };
+
+/** Entries whose settings stand elsewhere: they get this line and no table. */
+const ELSEWHERE: Record<string, string> = {
+  nameTag: "Name, layers and key ring are set in the Name tag card; the letters have the settings of Text.",
+  wormGearSet: "Places a worm and its worm wheel; each of them has the settings of Gear with its Gear type.",
+};
+/** Cards beside the table below: named, so nobody takes the table for all there is. */
+const MORE_CARDS = (id: string) => id === "gridfinity" ? "Compartments, dividers and their labels have a card of their own."
+  : id === "bentTube" ? "The segments (lengths and bend angles) have a card of their own."
+    : id.startsWith("archPart") ? "Style and model are picked in the Building part card, which also adds the cut-out for a wall." : "";
 
 export type CatalogueShape = { id: string; name: string; icon: string; note: string; settings: CatalogueSetting[] };
 export type CatalogueSection = { id: string; name: string; shapes: CatalogueShape[] };
@@ -60,8 +72,8 @@ function describe(row: Row, when: string): CatalogueSetting {
   return { ...base, kind: "number", start: `${number(row.value)}${unit}`, values: `${number(low)} – ${number(row.max)}${unit}${beyond}` };
 }
 
-function describeCard(row: RecordedRow, index: number): CatalogueSetting {
-  const base = { id: `card-${index}`, label: row.label, hint: row.hint, when: "" };
+function describeCard(row: RecordedRow & { when: string }, index: number): CatalogueSetting {
+  const base = { id: `card-${index}`, label: row.label, hint: row.hint, when: row.when };
   if (row.kind === "switch") return { ...base, kind: "switch", start: row.value ? "On" : "Off", values: "On / Off" };
   if (row.kind === "choice") {
     const options = row.options ?? [];
@@ -69,7 +81,8 @@ function describeCard(row: RecordedRow, index: number): CatalogueSetting {
   }
   // A card's numbers are lengths in mm, the rail angle apart.
   const unit = row.label === t("frenchCleat.angle") ? "°" : " mm";
-  return { ...base, kind: "number", start: `${number(Number(row.value))}${unit}`, values: `${number(row.min ?? 0)} – ${number(row.max ?? 0)}${unit}` };
+  const beyond = row.typedMax !== undefined && row.typedMax > (row.max ?? 0) ? ` (type up to ${number(row.typedMax)})` : "";
+  return { ...base, kind: "number", start: `${number(Number(row.value))}${unit}`, values: `${number(row.min ?? 0)} – ${number(row.max ?? 0)}${unit}${beyond}` };
 }
 
 function panel(shape: WorkplaneShape, record: (patch: Partial<WorkplaneShape>) => void): Panel {
@@ -77,12 +90,13 @@ function panel(shape: WorkplaneShape, record: (patch: Partial<WorkplaneShape>) =
 }
 
 /** The shape after one row has been set to a value, or null where setting it changes nothing. */
-function after(shape: WorkplaneShape, id: string, value: string | boolean): WorkplaneShape | null {
+function after(shape: WorkplaneShape, id: string, value: string | boolean | number): WorkplaneShape | null {
   let patch: Partial<WorkplaneShape> = {};
   const row = panel(shape, (next) => { patch = { ...patch, ...next }; }).find((entry) => entry.id === id);
   if (!row) return null;
   if (row.type === "toggle") row.onChange(value as boolean);
   else if (row.type === "select") row.onChange(value as string);
+  else if (row.type !== "text") row.onChange(value as number);
   return Object.keys(patch).length ? { ...shape, ...patch } : null;
 }
 
@@ -94,15 +108,40 @@ function settingsOf(start: WorkplaneShape, problems: string[], name: string, ski
   const reached = new Map<string, { control: string; values: string[]; setting: CatalogueSetting }>();
   // Breadth first over switches and choices: what only shows after one of them is set is listed under it.
   let queue: { shape: WorkplaneShape; rows: Panel; when: string }[] = [{ shape: start, rows: first, when: "" }];
+  if (start.kind === "gear") {
+    // The kind of gear is a row of pictures above the list, not part of it.
+    const types = (inspector as unknown as { GEAR_TYPE_OPTIONS: { value: WorkplaneShape["gearType"]; label: MessageKey }[] }).GEAR_TYPE_OPTIONS;
+    const label = t("inspector.gearType");
+    const own = types.find((type) => type.value === (start.gearType ?? "spur")) ?? types[0];
+    settings.unshift({ id: "gearType", label, kind: "choice", start: t(own.label), values: types.map((type) => t(type.label)).join(" · "), hint: "", when: "" });
+    for (const type of types) {
+      if (type === own) continue;
+      const shape: WorkplaneShape = { ...start, gearType: type.value };
+      const fresh: Panel = [];
+      for (const entry of panel(shape, () => {})) {
+        const seen = reached.get(entry.id);
+        if (seen) seen.values.push(t(type.label));
+        if (known.has(entry.id)) continue;
+        known.add(entry.id);
+        fresh.push(entry);
+        const setting = describe(entry, "");
+        settings.push(setting);
+        reached.set(entry.id, { control: `|${label}`, values: [t(type.label)], setting });
+      }
+      if (fresh.length) queue.push({ shape, rows: fresh, when: `${label}: ${t(type.label)}` });
+    }
+  }
   for (let depth = 0; depth < MAX_DEPTH && queue.length; depth += 1) {
     const next: typeof queue = [];
     for (const { shape, rows, when } of queue) {
       for (const row of rows) {
         if (skip.has(row.id)) continue;
-        const tries: { value: string | boolean; label: string }[] =
-          row.type === "toggle" ? (row.value ? [] : [{ value: true, label: "On" }])
+        const tries: { value: string | boolean | number; label: string }[] =
+          row.type === "toggle" ? [{ value: !row.value, label: row.value ? "Off" : "On" }]
             : row.type === "select" ? row.options.filter((option) => option.value !== row.value).map((option) => ({ value: option.value, label: option.label }))
-              : [];
+              // A number that stands at nothing can bring rows up once it is set.
+              : row.type !== "text" && (row.value === 0 || row.value === row.min) && row.max > row.value ? [{ value: Math.min(row.max, row.value + Math.max(row.step ?? 1, 1)), label: `above ${number(row.value)}` }]
+                : [];
         for (const attempt of tries) {
           try {
             const changed = after(shape, row.id, attempt.value);
@@ -144,7 +183,8 @@ export async function collect(): Promise<{ sections: CatalogueSection[]; problem
     shapes: section.shapes.map((asset): CatalogueShape => {
       const key = shapeLibraryLabelKey(asset.id);
       const name = key ? t(key) : asset.name;
-      const note = LIBRARY_TOOL_IDS.has(asset.id) ? "A tool for the selected body; it has a window of its own." : WINDOW_ENTRIES[asset.id] ?? "";
+      const alone = LIBRARY_TOOL_IDS.has(asset.id) ? "A tool for the selected body; it has a window of its own." : WINDOW_ENTRIES[asset.id] ?? ELSEWHERE[asset.id] ?? "";
+      const note = alone || MORE_CARDS(asset.id);
       let settings: CatalogueSetting[] = [];
       if (hasCard(asset.id)) {
         try {
@@ -152,11 +192,9 @@ export async function collect(): Promise<{ sections: CatalogueSection[]; problem
         } catch (error) {
           problems.push(`${name}: ${(error as Error).message}`);
         }
-      } else if (!note) {
+      } else if (!alone) {
         try {
-          // The tool insert is a Gridfinity bin of its own kind; the other Gridfinity types belong to that entry.
-          const skip = asset.id === "toolInsert" ? new Set([...OTHER_ENTRY_CHOICES, "gridfinityType"]) : OTHER_ENTRY_CHOICES;
-          settings = settingsOf(makeShapeFromAsset(asset, undefined, libraryAssetCustomization(asset)), problems, name, skip);
+          settings = settingsOf(makeShapeFromAsset(asset, undefined, libraryAssetCustomization(asset)), problems, name, OTHER_ENTRY_CHOICES);
         } catch (error) {
           problems.push(`${name}: ${(error as Error).message}`);
         }

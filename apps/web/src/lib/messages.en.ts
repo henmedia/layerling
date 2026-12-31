@@ -5059,6 +5059,7 @@ export const MESSAGES_EN = {
   "library.chooseSections": "Choose sections",
   "library.chooseSectionsHint": "Tick the sections the library shows. A hidden section stays in the search, so its shapes are still easy to find.",
   "library.chooseSectionsDone": "Done",
+  "library.catalogue": "All shapes and settings (PDF)",
   "library.showAllSections": "Show all",
   "library.hiddenSections": "Hidden sections: {count}.",
   "library.helpersNote": "For measuring only, not exported.",

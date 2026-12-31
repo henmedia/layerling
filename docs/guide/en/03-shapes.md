@@ -60,6 +60,8 @@ The {{ui:shape.polygon}} has the {{ui:prop.cornerFillet}} slider under {{ui:prop
 
 Every shape of the library in its sections, with its picture and name. The button above the list prints this overview on its own or saves it as a PDF; on the printout there is a line under each shape for notes of your own.
 
+Every shape with every setting, its range and what it does is also in the [shape catalogue (PDF)](https://layerling.com/downloads/layerling-shapes.pdf).
+
 {{shape-sheet}}
 
 **{{ui:library.section.basic}}**

@@ -60,6 +60,8 @@ U tvaru {{ui:shape.pyramid}} se při změně {{ui:prop.sides}} přizpůsobí i {
 
 Všechny tvary z knihovny v jejich oddílech, každý s obrázkem a názvem. Tlačítko nad přehledem jej vytiskne samostatně nebo uloží jako PDF; na výtisku je pod každým tvarem linka pro vlastní poznámky.
 
+Všechny tvary s každým nastavením, jeho rozsahem a účinkem najdete také v [katalogu tvarů (PDF, anglicky)](https://layerling.com/downloads/layerling-shapes.pdf).
+
 {{shape-sheet}}
 
 **{{ui:library.section.basic}}**

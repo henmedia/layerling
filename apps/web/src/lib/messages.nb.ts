@@ -5040,6 +5040,7 @@ export const MESSAGES_NB: Partial<Record<MessageKey, string>> = {
   "library.chooseSections": "Velg seksjoner",
   "library.chooseSectionsHint": "Kryss av for seksjonene biblioteket viser. En skjult seksjon blir i søket, så formene i den er fortsatt lette å finne.",
   "library.chooseSectionsDone": "Ferdig",
+  "library.catalogue": "Alle former og innstillinger (PDF, på engelsk)",
   "library.showAllSections": "Vis alle",
   "library.hiddenSections": "Skjulte seksjoner: {count}.",
   "library.recent": "Nylig brukt",

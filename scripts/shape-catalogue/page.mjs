@@ -154,7 +154,7 @@ function newPage(label) {
 const fits = () => area.scrollHeight <= area.clientHeight + 0.5;
 const pageNumber = () => pages.length + 1;
 
-const values = (text) => esc(text).replace(/ \\(type up to ([^)]*)\\)/, ' <span class="typed">+</span>');
+const values = (text) => esc(text).replace(/ \\(type up to 100,000\\)/, ' <span class="typed">+</span>');
 
 newPage("How to read");
 area.append(el("h2", "title", "How to read this catalogue"));
@@ -214,6 +214,11 @@ for (const section of data.sections) {
       body.tBodies[0].append(...nodes);
       return nodes;
     };
+    // Where a long hint really stands, once its row has its sheet.
+    const remember = (row) => {
+      const key = row.label + "|" + row.hint;
+      if (row.hint.length > LONG_HINT && !printedHints.has(key)) printedHints.set(key, { id: shape.id, name: shape.name, page: pageNumber() });
+    };
     // The head stays with its first rows.
     const startBlock = () => {
       for (const part of parts) area.append(part);
@@ -227,6 +232,7 @@ for (const section of data.sections) {
       startBlock();
     }
     shapePages.set(shape.id, pageNumber());
+    rows.slice(0, 3).forEach(remember);
     for (const row of rows.slice(3)) {
       const nodes = addRow(row);
       if (!fits()) {
@@ -238,10 +244,7 @@ for (const section of data.sections) {
         lastWhen = "";
         addRow(row);
       }
-    }
-    for (const row of shape.rows) {
-      const key = row.label + "|" + row.hint;
-      if (row.hint.length > LONG_HINT && !printedHints.has(key)) printedHints.set(key, { id: shape.id, name: shape.name, page: shapePages.get(shape.id) });
+      remember(row);
     }
   }
 }

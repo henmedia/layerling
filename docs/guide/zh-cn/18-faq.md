@@ -570,6 +570,10 @@ STL、OBJ 和 3MF 只带来三角形，而边缘工具只能处理最多 4,000 �
 
 更多：[从一个实体中挖出另一个实体](chapter:solids-and-holes#cutting-one-body-out-of-another)
 
+### 有没有列出全部形状及其设置的清单？
+
+有。[形状目录（PDF，英文）](https://layerling.com/downloads/layerling-shapes.pdf)列出了形状库中的每个形状及其全部设置：初始值、取值范围和作用。它会在每次发布时重新生成。
+
 ### 如何在零件上将徽标凹陷到指定深度？
 
 将徽标（例如草图或导入的 SVG）放在要切入的面前面，比如盖子上方；两者不必接触。先选中徽标，再选中零件，点击 {{ui:editor.tool.punch}}。选择 {{ui:punch.depthLimit}}，设置 {{ui:punch.depth}}（例如 1 毫米），然后点击 {{ui:punch.apply}}：零件上就会出现一个徽标形状的平底凹槽。徽标留在原处；不再需要时可以删除或隐藏。如果凹槽里要嵌入第二种颜色的嵌件，请设置 {{ui:punch.clearance}} 以便装入。

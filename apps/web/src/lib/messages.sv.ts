@@ -5148,6 +5148,7 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "library.chooseSections": "Välj avsnitt",
   "library.chooseSectionsHint": "Bocka för de avsnitt som biblioteket visar. Ett dolt avsnitt finns kvar i sökningen, så dess former är fortfarande lätta att hitta.",
   "library.chooseSectionsDone": "Klar",
+  "library.catalogue": "Alla former och inställningar (PDF, på engelska)",
   "library.showAllSections": "Visa alla",
   "library.hiddenSections": "Dolda avsnitt: {count}.",
   "library.recent": "Senast använda",

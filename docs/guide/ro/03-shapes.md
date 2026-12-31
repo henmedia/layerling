@@ -60,6 +60,8 @@ La {{ui:shape.pyramid}}, {{ui:prop.length}} și {{ui:prop.width}} se adaptează 
 
 Toate formele din bibliotecă, grupate pe secțiuni, fiecare cu imaginea și numele ei. Butonul de deasupra listei tipărește această prezentare separat sau o salvează ca PDF; pe foaia tipărită există o linie sub fiecare formă pentru propriile notițe.
 
+Fiecare formă, cu toate setările, intervalele și efectul lor, se află și în [catalogul de forme (PDF, în engleză)](https://layerling.com/downloads/layerling-shapes.pdf).
+
 {{shape-sheet}}
 
 **{{ui:library.section.basic}}**

@@ -11,11 +11,14 @@ export type RecordedRow = {
   value: unknown;
   min?: number;
   max?: number;
+  typedMax?: number;
   options?: { value: string; label: string }[];
   hint: string;
 };
 
 let rows: RecordedRow[] | null = null;
+/** Lines that are about the whole card, not about the row above them (cards.ts fills it). */
+export const cardWideHints = new Set<string>();
 
 type Props = Record<string, unknown> & { children?: unknown };
 type Element = { type: unknown; props: Props };
@@ -31,7 +34,7 @@ function note(type: unknown, props: Props) {
   const hint = typeof props.hint === "string" ? props.hint : "";
   const label = String(props.label ?? "");
   if (name === "SelectProperty") rows.push({ label, kind: "choice", value: props.value, options: props.options as RecordedRow["options"], hint });
-  else if (name === "RangeProperty" || name === "CompactMeasureField") rows.push({ label, kind: "number", value: props.value, min: props.min as number, max: (props.typedMax ?? props.max) as number, hint });
+  else if (name === "RangeProperty" || name === "CompactMeasureField") rows.push({ label, kind: "number", value: props.value, min: props.min as number, max: props.max as number, typedMax: props.typedMax as number | undefined, hint });
   else if (name === "ToggleProperty") rows.push({ label, kind: "switch", value: props.value, hint });
   else if (name === "label") {
     const children = [props.children].flat() as Element[];
@@ -40,7 +43,8 @@ function note(type: unknown, props: Props) {
   } else if (name === "p" && props.className === "name-tag-hint") {
     // The line under a row is that row's hint.
     const last = rows.at(-1);
-    if (last && !last.hint) last.hint = text(props.children).trim();
+    const line = text(props.children).trim();
+    if (last && !last.hint && !cardWideHints.has(line)) last.hint = line;
   }
 }
 

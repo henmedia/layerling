@@ -60,6 +60,8 @@ På {{ui:shape.pyramid}} følger {{ui:prop.length}} og {{ui:prop.width}} med, n�
 
 Alle bibliotekets former i deres sektioner, hver med billede og navn. Knappen over oversigten udskriver den for sig selv eller gemmer den som PDF; på udskriften er der en linje under hver form til dine egne noter.
 
+Alle former med hver indstilling, dens område og virkning findes også i [formkataloget (PDF, på engelsk)](https://layerling.com/downloads/layerling-shapes.pdf).
+
 {{shape-sheet}}
 
 **{{ui:library.section.basic}}**
