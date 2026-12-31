@@ -67,7 +67,7 @@ export const DRAW_LATCH_TAB_WIDTH = 0.5;
 export const DRAW_LATCH_TAB_HEIGHT = 0.5;
 const BREAK_BITE = 0.1;
 /** The most one tab reaches into the lever, and all four of one latch do together, mm³. */
-export const DRAW_LATCH_TAB_OVERLAP = 0.07;
+export const DRAW_LATCH_TAB_OVERLAP = 0.038;
 export const DRAW_LATCH_TABS_OVERLAP = 0.13;
 /** How far the cheeks and the rest reach into the wall, so they join it. */
 export const DRAW_LATCH_EMBED = 0.4;

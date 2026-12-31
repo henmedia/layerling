@@ -260,16 +260,17 @@ type Part = ClearancePart & { solid: ManifoldSolid; geometry: THREE.BufferGeomet
 
 /**
  * Whether two bodies meet only in the break-off tabs of a draw latch: one of them is a lid's levers (known by the id the
- * lid tool gives them), the other is not, and every place they share is as small as a tab's.
+ * lid tool gives them, also inside a group), the other is not, and they share four places for each latch, every one as
+ * small as a tab's. A lever pushed into the box, or a body that grazes one, is still an overlap.
  */
 function heldByLatchTabs(a: WorkplaneShape, b: WorkplaneShape, common: ManifoldSolid, created: ManifoldSolid[]) {
-  if (isLatchLevers(a.id) === isLatchLevers(b.id)) return false;
+  if (hasLatchLevers(a) === hasLatchLevers(b)) return false;
   const places = common.decompose();
   created.push(...places);
-  return places.every((place) => place.volume() <= DRAW_LATCH_TAB_OVERLAP);
+  return places.length > 0 && places.length % 4 === 0 && places.every((place) => place.volume() <= DRAW_LATCH_TAB_OVERLAP);
 }
 
-const isLatchLevers = (id: string) => /-latch-levers-/.test(id);
+const hasLatchLevers = (shape: WorkplaneShape): boolean => shape.id.includes("-latch-levers-") || Boolean(shape.groupedShapes?.some(hasLatchLevers));
 
 function partGeometry(part: Part) {
   return (part.geometry ??= closestPointGeometry(part.solid));

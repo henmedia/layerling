@@ -281,6 +281,8 @@ describe("Audit gp46-16: lids, hinges, and latches on boxes with non-straight wa
       ["leans 10", leaningBox(90, 42, 70, -10, 2.5), 20],
       ["leans 12", leaningBox(90, 42, 70, -12, 2.5), 12],
       ["steps back", stepped, 12],
+      ["leans out 10", leaningBox(90, 42, 70, 10, 2.5), 12],
+      ["steps back below", straightBox(90, 42, 65, 5).subtract(Manifold.cube([200, 24.5, 3], true).translate([0, 12.25, 32.5])), 12],
     ];
     for (const [label, solid, latchWidth] of cases) {
       const result = lidForSolid(kernel, solid, normalizeLidOptions({ latches: 1, latchStyle: "draw", latchSides: "front", latchWidth }));

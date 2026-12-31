@@ -345,6 +345,19 @@ describe("a draw latch on a lid (Discussion #2047)", () => {
     expect(fine.overlaps).toEqual([]);
     const pushed = await checkClearance([boxShape, shapeOf(parts.translate([0, 0, -1]), "box-1-latch-levers-1")]);
     expect(pushed.overlaps.length).toBeGreaterThan(0);
+    const nudged = await checkClearance([boxShape, shapeOf(parts.translate([0, 0, -0.1]), "box-1-latch-levers-1")]);
+    expect(nudged.overlaps.length).toBeGreaterThan(0);
+    // Grouped with something, the levers are still known by what is in the group.
+    const levers = shapeOf(parts, "box-1-latch-levers-1");
+    const grouped = await checkClearance([boxShape, { ...levers, id: "grouped-boolean-1", groupedShapes: [levers] }], { splitParts: false });
+    expect(grouped.overlaps).toEqual([]);
+    // Another body that grazes the levers is no box that holds them.
+    const levBox = parts.boundingBox();
+    const middle = [(levBox.min[0] + levBox.max[0]) / 2, levBox.min[1], (levBox.min[2] + levBox.max[2]) / 2];
+    const graze = kernel.Manifold.cube([100, 1, 100], true).translate([middle[0], middle[1] - 0.5 + 0.005, middle[2]]);
+    expect(graze.intersect(parts).volume()).toBeGreaterThan(0.01);
+    const grazed = await checkClearance([levers, shapeOf(graze, "box-9")]);
+    expect(grazed.overlaps.length).toBeGreaterThan(0);
     const other = await checkClearance([boxShape, shapeOf(parts, "box-2")]);
     expect(other.overlaps.length).toBeGreaterThan(0);
   });
