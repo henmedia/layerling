@@ -9794,7 +9794,7 @@ export const MESSAGES_RO: Partial<Record<MessageKey | PluralMessageKey, string>>
   "lid.latchBlocksName": "Blocurile închizătoarelor {name}",
   "lid.drawLatchesName": "Închizătoarele cu pârghie {name}",
   "status.lidDrawLatches": "{count} de închizători cu pârghie, printate pe loc pe corp: pune capacul, agață fiecare legătură de pinul de la marginea capacului și împinge pârghia în jos până se fixează. Strângere {clamp}. După imprimare, trage afară piesa mică liberă de sub fiecare cârlig. Punți subțiri țin fiecare pârghie în timpul imprimării: prima dată, deschide-o trăgând ferm, ca să se rupă.",
-  "status.lidDrawLatches.few": "{count} închizători cu pârghie, printate pe loc pe corp: pune capacul, agață fiecare legătură de pinul de la marginea capacului și împinge pârghia în jos până se fixează. Strângere {clamp}.",
+  "status.lidDrawLatches.few": "{count} închizători cu pârghie, printate pe loc pe corp: pune capacul, agață fiecare legătură de pinul de la marginea capacului și împinge pârghia în jos până se fixează. Strângere {clamp}. După imprimare, trage afară piesa mică liberă de sub fiecare cârlig. Punți subțiri țin fiecare pârghie în timpul imprimării: prima dată, deschide-o trăgând ferm, ca să se rupă.",
   "status.lidDrawLatchesOne": "1 închizătoare cu pârghie, printată pe loc pe corp: pune capacul, agață legătura de pinul de la marginea capacului și împinge pârghia în jos până se fixează. Strângere {clamp}. După imprimare, trage afară piesa mică liberă de sub fiecare cârlig. Punți subțiri țin fiecare pârghie în timpul imprimării: prima dată, deschide-o trăgând ferm, ca să se rupă.",
   "lid.latchStyle.turn": "Butoane rotative",
   "lid.turnLength": "Lungimea butonului",

@@ -9799,7 +9799,7 @@ export const MESSAGES_CS: Record<MessageKey, string> & Partial<Record<PluralMess
   "lid.latchBlocksName": "{name} držáky zámků",
   "lid.drawLatchesName": "{name} páčkové zámky",
   "status.lidDrawLatches": "Páčkové zámky ({count}), tištěné na místě na tělese: nasaďte víko, zahákněte každý třmen za kolík na hraně víka a stlačte páčku, dokud necvakne. Přítlak {clamp}. Po tisku vytáhněte malý volný díl zpod každého háku. Tenké můstky drží každou páčku při tisku: při prvním otevření za ni pevně zatáhněte, aby se odlomily.",
-  "status.lidDrawLatches.few": "{count} páčkové zámky, tištěné na místě na tělese: nasaďte víko, zahákněte každý třmen za kolík na hraně víka a stlačte páčku, dokud necvakne. Přítlak {clamp}.",
+  "status.lidDrawLatches.few": "{count} páčkové zámky, tištěné na místě na tělese: nasaďte víko, zahákněte každý třmen za kolík na hraně víka a stlačte páčku, dokud necvakne. Přítlak {clamp}. Po tisku vytáhněte malý volný díl zpod každého háku. Tenké můstky drží každou páčku při tisku: při prvním otevření za ni pevně zatáhněte, aby se odlomily.",
   "status.lidDrawLatchesOne": "1 páčkový zámek, tištěný na místě na tělese: nasaďte víko, zahákněte třmen za kolík na hraně víka a stlačte páčku, dokud necvakne. Přítlak {clamp}. Po tisku vytáhněte malý volný díl zpod každého háku. Tenké můstky drží každou páčku při tisku: při prvním otevření za ni pevně zatáhněte, aby se odlomily.",
   "lid.latchStyle.turn": "Otočné západky",
   "lid.turnLength": "Délka západky",

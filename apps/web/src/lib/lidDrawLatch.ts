@@ -64,8 +64,11 @@ const RING_BEVEL_RATIO = Math.hypot(1, Math.SQRT2 - 1);
  * along the wall (one line), how tall it is where it meets the lever, and how far it reaches into it, mm.
  */
 export const DRAW_LATCH_TAB_WIDTH = 0.5;
-const BREAK_HEIGHT = 0.5;
+export const DRAW_LATCH_TAB_HEIGHT = 0.5;
 const BREAK_BITE = 0.1;
+/** The most one tab reaches into the lever, and all four of one latch do together, mm³. */
+export const DRAW_LATCH_TAB_OVERLAP = 0.07;
+export const DRAW_LATCH_TABS_OVERLAP = 0.13;
 /** How far the cheeks and the rest reach into the wall, so they join it. */
 export const DRAW_LATCH_EMBED = 0.4;
 const EMBED = DRAW_LATCH_EMBED;
@@ -106,6 +109,8 @@ export type LidDrawLatchMeasures = {
   /** The lever's lowest point, at its wall side, and the rest's top below it. */
   handleBottom: number;
   restTop: number;
+  /** Where the tab on the wall meets the lever, two thirds up from its foot to the cross pin: its lower edge there. */
+  wallTabZ: number;
   /** The lowest point of what goes on the box: the rest's or the cheeks' underside, sloping back to the wall. */
   lowest: number;
   /** How far the handle's wall side and its far side are out from the wall. */
@@ -175,7 +180,7 @@ export function lidDrawLatchMeasures(width: number, clampAmount: number): LidDra
   const lowest = Math.min(restTop - REST_TIP - (restOut + EMBED), cheekBottom);
   return {
     width: w, linkWidth, plate, pin, play: g, clamp: c, ring, linkRing, fork, hookInside, hookOutside, bow, out,
-    pivot, link, hook, dead: [out, -rise - arm], arm, drop, handleBottom, restTop, lowest, handleIn, handleOut: link[0] + fork,
+    pivot, link, hook, dead: [out, -rise - arm], arm, drop, handleBottom, restTop, wallTabZ: handleBottom + ((link[1] - handleBottom) * 2) / 3, lowest, handleIn, handleOut: link[0] + fork,
     cheekRadius, cheek, sidePlay: SIDE_PLAY, span: w + 2 * (SIDE_PLAY + cheek), length: Math.hypot(hook[0] - link[0], hook[1] - link[1]),
   };
 }
@@ -319,8 +324,8 @@ export function lidDrawLatchSections(runtime: ManifoldToplevel, measures: LidDra
   const wallTab = (recede: number) => {
     const back = -EMBED - recede;
     const tip = handleIn + BREAK_BITE;
-    const z = handleBottom + ((link[1] - handleBottom) * 2) / 3;
-    return polygon([[back, z - (tip - back)], [tip, z], [tip, z + BREAK_HEIGHT], [back, z + BREAK_HEIGHT]]);
+    const z = measures.wallTabZ;
+    return polygon([[back, z - (tip - back)], [tip, z], [tip, z + DRAW_LATCH_TAB_HEIGHT], [back, z + DRAW_LATCH_TAB_HEIGHT]]);
   };
   return { footTab, wallTab, leverSide, leverMiddle: leverWithPad, link: linkPart, rest, hookSupport, angles: { low, high } };
 }

@@ -1,5 +1,6 @@
 import Module, { type Mat4 } from "manifold-3d";
 import { beforeAll, describe, expect, it } from "vitest";
+import { DRAW_LATCH_TABS_OVERLAP } from "@/lib/lidDrawLatch";
 import { hingeKnuckleRadius, lidForSolid, normalizeLidOptions, type LidOptions } from "@/lib/lidTool";
 
 type Kernel = Awaited<ReturnType<typeof Module>>;
@@ -161,7 +162,7 @@ function verifyFit(label: string, body: Solid, partial: Partial<LidOptions>) {
 
     if (res.latch?.clips && res.latch.style && ["bolt", "hook", "turn", "draw"].includes(res.latch.style)) {
       // A draw latch's lever is held by its small break-off tabs while it prints (#3166), about 0.06 mm³ to each plate.
-      const heldByTabs = res.latch.style === "draw" ? 0.13 * res.latch.count : 0;
+      const heldByTabs = res.latch.style === "draw" ? DRAW_LATCH_TABS_OVERLAP * res.latch.count : 0;
       expect(k(res.latch.clips.intersect(fullBody)).volume(), `${label}: in-place vs body`).toBeLessThan(0.02 + heldByTabs);
       if (res.latch.style !== "draw") {
         expect(k(res.latch.clips.intersect(closed)).volume(), `${label}: in-place vs lid`).toBeLessThan(0.02);
@@ -271,6 +272,26 @@ describe("Audit gp46-16: lids, hinges, and latches on boxes with non-straight wa
       disposeAll([sb, r6, li8, wf6]);
     }
   }, 60_000);
+
+  it("joins a draw latch's break-off tabs to walls that lean inward or step back (#3166)", () => {
+    const { Manifold } = kernel;
+    const stepped = straightBox(90, 42, 65, 5).subtract(Manifold.cube([200, 100, 4], true).translate([0, 72, 32.5]));
+    const cases: [string, Solid, number][] = [
+      ["straight", straightBox(90, 42, 65, 2.5), 12],
+      ["leans 10", leaningBox(90, 42, 70, -10, 2.5), 20],
+      ["leans 12", leaningBox(90, 42, 70, -12, 2.5), 12],
+      ["steps back", stepped, 12],
+    ];
+    for (const [label, solid, latchWidth] of cases) {
+      const result = lidForSolid(kernel, solid, normalizeLidOptions({ latches: 1, latchStyle: "draw", latchSides: "front", latchWidth }));
+      if ("error" in result) throw new Error(`${label}: ${JSON.stringify(result.error)}`);
+      const whole = solid.add(result.latch!.body);
+      const parts = whole.decompose();
+      expect(parts.length, label).toBe(1);
+      expect(result.latch!.clips!.intersect(whole).volume(), label).toBeGreaterThan(0.05);
+      disposeAll([whole, ...parts]);
+    }
+  });
 
   // What fitted already is not touched: a rib, a raised letter or a window in the wall is no leaning wall.
   it("leaves lids alone on upright walls with a rib, a relief or a window", () => {

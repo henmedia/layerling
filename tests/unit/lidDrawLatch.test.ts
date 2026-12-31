@@ -1,7 +1,15 @@
-import { describe, expect, it } from "vitest";
+import path from "node:path";
+import { pathToFileURL } from "node:url";
+import { beforeAll, describe, expect, it } from "vitest";
 import Module, { type CrossSection } from "manifold-3d";
-import { DRAW_LATCH_PLAY, DRAW_LATCH_SUPPORT_GAP, DRAW_LATCH_TAB_WIDTH, MAX_LID_DRAW_CLAMP, MAX_LID_DRAW_WIDTH, MIN_LID_DRAW_CLAMP, MIN_LID_DRAW_WIDTH, lidDrawLatchMeasures, lidDrawLatchPull, lidDrawLatchSections } from "@/lib/lidDrawLatch";
+import { checkClearance, clearanceMeshShape } from "@/lib/clearanceCheck";
+import { setManifoldAssetBase } from "@/lib/editorMeshCore";
+import { DRAW_LATCH_PLAY, DRAW_LATCH_SUPPORT_GAP, DRAW_LATCH_TABS_OVERLAP, DRAW_LATCH_TAB_OVERLAP, DRAW_LATCH_TAB_WIDTH, MAX_LID_DRAW_CLAMP, MAX_LID_DRAW_WIDTH, MIN_LID_DRAW_CLAMP, MIN_LID_DRAW_WIDTH, lidDrawLatchMeasures, lidDrawLatchPull, lidDrawLatchSections } from "@/lib/lidDrawLatch";
 import { LID_DEFAULTS, lidForSolid, normalizeLidOptions } from "@/lib/lidTool";
+
+beforeAll(() => {
+  setManifoldAssetBase(pathToFileURL(path.resolve("node_modules/manifold-3d") + path.sep).href);
+});
 
 const WIDTHS = [MIN_LID_DRAW_WIDTH, 12, 16, 20, MAX_LID_DRAW_WIDTH];
 const CLAMPS = [MIN_LID_DRAW_CLAMP, 0.2, 0.5, MAX_LID_DRAW_CLAMP];
@@ -320,7 +328,25 @@ describe("a draw latch on a lid (Discussion #2047)", () => {
     const body = result.latch!.body;
     const held = pieces.map((piece) => piece.intersect(body).volume()).filter((volume) => volume > 1e-6);
     expect(held.length).toBe(result.latch!.count);
-    for (const volume of held) expect(volume).toBeLessThan(0.3);
+    for (const volume of held) expect(volume).toBeLessThan(DRAW_LATCH_TABS_OVERLAP);
+    const places = parts.intersect(body).decompose();
+    expect(places.length).toBe(4 * result.latch!.count);
+    for (const place of places) expect(place.volume()).toBeLessThan(DRAW_LATCH_TAB_OVERLAP);
+
+    // The clearance check does not take the tabs for an overlap, but still finds the levers run into the box.
+    const shapeOf = (solid: typeof parts, id: string) => {
+      const mesh = solid.getMesh();
+      const positions = new Float32Array(mesh.triVerts.length * 3);
+      mesh.triVerts.forEach((vertex, index) => positions.set(mesh.vertProperties.subarray(vertex * mesh.numProp, vertex * mesh.numProp + 3), index * 3));
+      return clearanceMeshShape(id, id, "#d97813", positions)!;
+    };
+    const boxShape = shapeOf(box.add(body), "box-1");
+    const fine = await checkClearance([boxShape, shapeOf(parts, "box-1-latch-levers-1")]);
+    expect(fine.overlaps).toEqual([]);
+    const pushed = await checkClearance([boxShape, shapeOf(parts.translate([0, 0, -1]), "box-1-latch-levers-1")]);
+    expect(pushed.overlaps.length).toBeGreaterThan(0);
+    const other = await checkClearance([boxShape, shapeOf(parts, "box-2")]);
+    expect(other.overlaps.length).toBeGreaterThan(0);
   });
 
   it("holds the lever with break-off tabs from its first layer until its pin holds it (#3166)", async () => {

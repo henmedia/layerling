@@ -6,6 +6,7 @@ import { lidOwnerMatch, lidStandingAtPath } from "@/lib/lidGroup";
 import { disposeManifold, exportBodiesWithLooseHoles, exportBundleScopeOf, shapeToManifoldSolid, visibleExportShapes, type ExportScopedShape } from "@/lib/editorBooleans";
 import { getManifoldRuntime, type MeshData } from "@/lib/editorMeshCore";
 import { t } from "@/lib/i18n";
+import { DRAW_LATCH_TAB_OVERLAP } from "@/lib/lidDrawLatch";
 import type { ManifoldSolid } from "@/lib/manifoldSplit";
 import { hasThickness } from "@/lib/manifoldSkin";
 import { printerPlayStart } from "@/lib/printerPlay";
@@ -256,6 +257,19 @@ function cutBodyShape(shape: WorkplaneShape, mesh: MeshData): WorkplaneShape | n
 
 /** `geometry` is built the first time a pair near enough needs it: parts far from every other never get their tree. */
 type Part = ClearancePart & { solid: ManifoldSolid; geometry: THREE.BufferGeometry | null; plate: number; shape: WorkplaneShape };
+
+/**
+ * Whether two bodies meet only in the break-off tabs of a draw latch: one of them is a lid's levers (known by the id the
+ * lid tool gives them), the other is not, and every place they share is as small as a tab's.
+ */
+function heldByLatchTabs(a: WorkplaneShape, b: WorkplaneShape, common: ManifoldSolid, created: ManifoldSolid[]) {
+  if (isLatchLevers(a.id) === isLatchLevers(b.id)) return false;
+  const places = common.decompose();
+  created.push(...places);
+  return places.every((place) => place.volume() <= DRAW_LATCH_TAB_OVERLAP);
+}
+
+const isLatchLevers = (id: string) => /-latch-levers-/.test(id);
 
 function partGeometry(part: Part) {
   return (part.geometry ??= closestPointGeometry(part.solid));
@@ -794,6 +808,8 @@ export async function checkClearance(source: readonly WorkplaneShape[], given: P
           const common = clearanceBoxesNear(a.box, b.box, 0) ? a.solid.intersect(b.solid) : null;
           if (common) created.push(common);
           const volume = common ? Math.max(0, common.volume()) : 0;
+          // A draw latch's lever and the box it prints on (#3166): thin break-off tabs hold it on purpose.
+          if (common && volume > 0 && heldByLatchTabs(a.shape, b.shape, common, created)) continue;
           if (common && volume >= CLEARANCE_OVERLAP_MM3) {
             const box = boxOf(common);
             const mesh = common.getMesh();
