@@ -82,6 +82,13 @@ export type PaintStroke = {
   /** smooth: steps and waves of a border up to about this long, in mm, are evened out. */
   strength?: number;
   /**
+   * smooth, once it was taken over to a body built anew from one that had been resized or turned since (a fillet, a
+   * hollow, a group built again): what takes the body's frame at `size` to the frame the borders are smoothed in, the
+   * nine numbers of a matrix row by row. Its lengths stay those of the stroke as it was made, and the borders are
+   * smoothed as they were then, also on a body made longer one way alone. Left out, the frames are one.
+   */
+  metric?: number[];
+  /**
    * circle: how wide the patch is, in mm; brush: how wide the line is where no pen pressure says otherwise; smooth
    * with a path: how wide the brush was.
    */
@@ -299,6 +306,15 @@ export function thinnedOutline(points: ReadonlyArray<[number, number]>, limit = 
  * A stroke as it is kept, or null when it cannot be one: read from a saved design or from an MCP call,
  * so everything is checked. Numbers are rounded to what a print can show, which keeps the file short.
  */
+/** A smoothing stroke's metric as it is kept: nine numbers of a matrix that can be turned back, null for none or for one that changes nothing. */
+function smoothMetric(value: unknown): number[] | null {
+  if (!Array.isArray(value) || value.length !== 9 || !value.every(finite)) return null;
+  const m = (value as number[]).map((entry) => Number(entry.toFixed(6)));
+  const determinant = m[0] * (m[4] * m[8] - m[5] * m[7]) - m[1] * (m[3] * m[8] - m[5] * m[6]) + m[2] * (m[3] * m[7] - m[4] * m[6]);
+  if (!(Math.abs(determinant) > 1e-9)) return null;
+  return m.every((entry, index) => Math.abs(entry - (index % 4 === 0 ? 1 : 0)) < 1e-6) ? null : m;
+}
+
 export function normalizePaintStroke(value: unknown): PaintStroke | null {
   if (!value || typeof value !== "object") return null;
   const raw = value as Record<string, unknown>;
@@ -340,6 +356,8 @@ export function normalizePaintStroke(value: unknown): PaintStroke | null {
       stroke.path = kept.map((entry) => roundVec(entry));
       stroke.diameter = round(clamp(finite(raw.diameter) ? raw.diameter : PAINT_DEFAULT_DIAMETER, PAINT_MIN_DIAMETER, PAINT_MAX_DIAMETER));
     }
+    const metric = smoothMetric(raw.metric);
+    if (metric) stroke.metric = metric;
     return stroke;
   }
   if (mode === "fill" || mode === "circle" || mode === "height") {

@@ -324,6 +324,8 @@ function rebasedPaint(strokes: readonly PaintStroke[], from: WorkplaneShape, to:
     const moved = normalizePaintStroke({
       ...stroke,
       ...stretchedPaintWidths(stroke, stretch),
+      // A stroke that smooths keeps its lengths, and what leads from the new body's frame back to its own.
+      ...(stroke.mode === "smooth" ? { metric: smoothMetricInto(stroke, stretch, into) } : {}),
       size: size3(to),
       point: point(stroke.point),
       normal,
@@ -338,6 +340,18 @@ function rebasedPaint(strokes: readonly PaintStroke[], from: WorkplaneShape, to:
     return moved ? [moved] : [];
   });
   return { paint, importedMesh, tooLong };
+}
+
+/**
+ * What takes the frame of a body built anew to the frame a stroke that smooths was made in: back through `into` (the old
+ * body's frame to the new one's), back through the `stretch` the old body had since the stroke was made, and on through
+ * what the stroke carried already. Row by row, as the stroke keeps it.
+ */
+function smoothMetricInto(stroke: PaintStroke, stretch: THREE.Vector3, into: THREE.Matrix4): number[] {
+  const carried = stroke.metric?.length === 9 ? new THREE.Matrix3().fromArray(stroke.metric).transpose() : new THREE.Matrix3();
+  const unstretched = new THREE.Matrix3().set(1 / stretch.x, 0, 0, 0, 1 / stretch.y, 0, 0, 0, 1 / stretch.z);
+  const turnedBack = new THREE.Matrix3().setFromMatrix4(into).invert();
+  return carried.multiply(unstretched).multiply(turnedBack).transpose().toArray();
 }
 
 /**
@@ -531,11 +545,6 @@ function stretchedPaintWidths(stroke: PaintStroke, stretch: THREE.Vector3): Part
     return { band: stroke.band / new THREE.Vector3(...stroke.normal).normalize().divide(stretch).length() };
   }
   if (stroke.mode === "circle" && stroke.normal && stroke.diameter !== undefined) return { diameter: stroke.diameter * surface(stroke.normal) };
-  if (stroke.mode === "smooth") {
-    // It has no direction of its own: its lengths grow as the body does on the whole.
-    const grown = smoothStretch(stretch);
-    return { strength: (stroke.strength ?? 0) * grown, ...(stroke.diameter !== undefined ? { diameter: stroke.diameter * grown } : {}) };
-  }
   if (stroke.mode === "brush" && stroke.path?.length) {
     const path = stroke.path.map((entry) => new THREE.Vector3(...entry));
     const tangent = new THREE.Vector3();
@@ -556,20 +565,15 @@ function stretchedPaintWidths(stroke: PaintStroke, stretch: THREE.Vector3): Part
   return {};
 }
 
-/** How much longer the lengths of a stroke that smooths borders are once its body is stretched: as the body grew on the whole. */
-function smoothStretch(stretch: THREE.Vector3) {
-  return Math.cbrt(Math.abs(stretch.x * stretch.y * stretch.z));
-}
-
 /**
  * What a stroke that smooths the borders asks of paintSmooth.ts, in the stroke's own frame (the body at the size it had
  * when the stroke was made, smoothedInStrokeFrame): its strength and its angle, and where the brush went.
  */
-function smoothOptions(stroke: PaintStroke): PaintSmoothOptions {
+function smoothOptions(stroke: PaintStroke, metric: THREE.Matrix3 | null): PaintSmoothOptions {
   const options: PaintSmoothOptions = { strength: stroke.strength ?? 0, angle: stroke.angle ?? 0 };
   if (!stroke.path?.length) return options;
   // Within the brush fully, and less and less over the last fifth of its radius, so the line has no kink where the brush ended.
-  const path = stroke.path.map((entry) => new THREE.Vector3(...entry));
+  const path = stroke.path.map((entry) => (metric ? new THREE.Vector3(...entry).applyMatrix3(metric) : new THREE.Vector3(...entry)));
   const radius = (stroke.diameter ?? 0) / 2;
   const { boxes, all } = stretchBoxes(path, path.map(() => radius));
   const point = new THREE.Vector3();
@@ -599,14 +603,28 @@ function smoothOptions(stroke: PaintStroke): PaintSmoothOptions {
  * stays in it under any stretch, so the mesh is as sound either way.
  */
 function smoothedInStrokeFrame(mesh: WorkMesh, neighbours: FaceNeighbours, stroke: PaintStroke, stretch: THREE.Vector3): PaintSmoothResult | null {
-  const options = smoothOptions(stroke);
-  if (Math.abs(stretch.x - 1) < 1e-9 && Math.abs(stretch.y - 1) < 1e-9 && Math.abs(stretch.z - 1) < 1e-9) return smoothPaintBorders(mesh, neighbours, options);
-  const by = [stretch.x, stretch.y, stretch.z];
-  const smoothed = smoothPaintBorders({ ...mesh, positions: mesh.positions.map((value, index) => value / by[index % 3]) }, neighbours, options);
+  // A stroke taken over to a body built anew carries what leads back to the frame it was made in (rebasedPaint).
+  const metric = stroke.metric?.length === 9 ? new THREE.Matrix3().fromArray(stroke.metric).transpose() : null;
+  const options = smoothOptions(stroke, metric);
+  const plain = Math.abs(stretch.x - 1) < 1e-9 && Math.abs(stretch.y - 1) < 1e-9 && Math.abs(stretch.z - 1) < 1e-9;
+  if (plain && !metric) return smoothPaintBorders(mesh, neighbours, options);
+  // From the body as it is to the stroke's frame, and back.
+  const into = (metric ?? new THREE.Matrix3()).clone().multiply(new THREE.Matrix3().set(1 / stretch.x, 0, 0, 0, 1 / stretch.y, 0, 0, 0, 1 / stretch.z));
+  const back = into.clone().invert();
+  const moved = (positions: number[], by: THREE.Matrix3) => {
+    const e = by.elements;
+    const out = new Array<number>(positions.length);
+    for (let index = 0; index < positions.length; index += 3) {
+      const x = positions[index], y = positions[index + 1], z = positions[index + 2];
+      out[index] = e[0] * x + e[3] * y + e[6] * z;
+      out[index + 1] = e[1] * x + e[4] * y + e[7] * z;
+      out[index + 2] = e[2] * x + e[5] * y + e[8] * z;
+    }
+    return out;
+  };
+  const smoothed = smoothPaintBorders({ ...mesh, positions: moved(mesh.positions, into) }, neighbours, options);
   if (!smoothed) return null;
-  const positions = smoothed.mesh.positions;
-  for (let index = 0; index < positions.length; index += 1) positions[index] *= by[index % 3];
-  return smoothed;
+  return { ...smoothed, mesh: { ...smoothed.mesh, positions: moved(smoothed.mesh.positions, back) } };
 }
 
 /**

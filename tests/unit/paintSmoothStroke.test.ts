@@ -266,11 +266,19 @@ describe("the stroke that smooths the borders", () => {
     // Everything twice as large: four times the paint, twice the border.
     expect(areaOf(large, RED) / areaOf(small, RED)).toBeCloseTo(4, 1);
     expect(borderLength(large) / borderLength(small)).toBeCloseTo(2, 1);
-    // Taken over to a body built anew at that size, the stroke carries the grown lengths itself.
-    const [, moved] = rebasePaintStrokes([line, smooth], doubled, { ...doubled, id: "anew" });
-    expect(moved).toMatchObject({ mode: "smooth", size: [120, 20, 80], strength: PAINT_SMOOTH_DEFAULT_STRENGTH * 2, angle: PAINT_SMOOTH_DEFAULT_ANGLE });
+    // Taken over to a body built anew at that size, the stroke keeps its lengths and says what leads back to its own size.
+    const anew = { ...doubled, id: "anew" };
+    const taken = rebasePaintStrokes([line, smooth], doubled, anew);
+    expect(taken[1]).toEqual({ mode: "smooth", size: [120, 20, 80], strength: PAINT_SMOOTH_DEFAULT_STRENGTH, angle: PAINT_SMOOTH_DEFAULT_ANGLE, metric: [0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5] });
+    const rebuilt = paintedBodyMesh({ ...anew, paint: taken })!;
+    expect(rebuilt.skipped).toBe(0);
+    expect(borderLength(rebuilt) / borderLength(large)).toBeCloseTo(1, 2);
     const local = smoothOf(shape, { diameter: 6 }, [new THREE.Vector3(10, 10, 0)]);
-    expect(rebasePaintStrokes([local], doubled, { ...doubled, id: "anew" })[0]).toMatchObject({ diameter: 12, path: [[20, 20, 0]] });
+    expect(rebasePaintStrokes([local], doubled, anew)[0]).toMatchObject({ diameter: 6, path: [[20, 20, 0]], metric: [0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5] });
+    // It goes through a saved design as it is; a metric that changes nothing, or is none, is not kept.
+    expect(normalizePaintStrokes(JSON.parse(JSON.stringify(taken)))).toEqual(taken);
+    expect(normalizePaintStroke({ ...taken[1], metric: [1, 0, 0, 0, 1, 0, 0, 0, 1] })!.metric).toBeUndefined();
+    for (const bad of [[1, 2, 3], [0, 0, 0, 0, 0, 0, 0, 0, 0], [1, 0, 0, 0, 1, 0, 0, 0, Number.NaN], "wide"]) expect(normalizePaintStroke({ ...taken[1], metric: bad })!.metric).toBeUndefined();
   });
 
   it("stays as smooth when the body is made longer one way alone: the smoothed border is stretched with it", () => {
@@ -307,6 +315,20 @@ describe("the stroke that smooths the borders", () => {
     expect(offCircle(small, 1)).toBeLessThan(0.35);
     expect(offCircle(large, 2)).toBeLessThan(0.35);
     expect(offCircle(rough, 2)).toBeGreaterThan(0.6);
+    // Built anew at that size, as a fillet, a hollow or a group built again does it, the border is as smooth: the
+    // stroke is smoothed in the frame it was made in, not by a length that fits neither way of the stretched body.
+    const anew = { ...wide, id: "anew" };
+    const taken = rebasePaintStrokes([disc, smooth], wide, anew);
+    expect(taken[1]).toMatchObject({ mode: "smooth", size: [120, 6, 40], strength: PAINT_SMOOTH_DEFAULT_STRENGTH, metric: [0.5, 0, 0, 0, 1, 0, 0, 0, 1] });
+    const rebuilt = paintedBodyMesh({ ...anew, paint: taken })!;
+    expect(rebuilt.skipped).toBe(0);
+    expect(offCircle(rebuilt, 2)).toBeLessThan(0.35);
+    // Resized again after that, and built anew once more: still the disc as it was smoothed, stretched.
+    const wider = { ...anew, width: 180, depth: 80 };
+    const again = rebasePaintStrokes(taken, wider, { ...wider, id: "once more" });
+    expect(again[1].metric!.map((entry) => Math.round(entry * 1e4) / 1e4)).toEqual([0.3333, 0, 0, 0, 1, 0, 0, 0, 0.5]);
+    const last = paintedBodyMesh({ ...wider, id: "once more", paint: again })!;
+    expect(areaOf(last, RED) / areaOf(small, RED)).toBeCloseTo(6, 1);
   });
 
   it("goes with the body however it is turned and mirrored, and into the mesh that is exported", () => {
