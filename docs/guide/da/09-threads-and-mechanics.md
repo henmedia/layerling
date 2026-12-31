@@ -279,6 +279,10 @@ Hvor billedet ikke gav et godt omrids - en skygge kom med, en blank del mangler 
 
 I en SVG-fil er hvert lukket omrids et værktøj, undtagen pletter på under 12 mm². {{ui:toolInsert.drawingWidth}} bestemmer, hvor bred hele tegningen er i mm; den starter på SVG-filens egen størrelse.
 
+En PDF kommer ind i den størrelse, som dens side angiver, så en scanning af et ark, hvor du har tegnet rundt om værktøjet med en pen, behøver ingen papirstørrelse. Kun den første side læses, og bogstaver udelades. {{ui:toolInsert.fromSelection}} tager i stedet former fra dit design: Vælg dem, og deres omrids set ovenfra bliver lommerne, i deres egen størrelse. Former, der rører hinanden, deler en lomme.
+
+En ny indsats starter med indstillingerne fra den sidste, du lavede, og med det ark papir, du valgte sidst. Til en matchende indsats uger senere gemmer du indstillingerne under et navn i {{ui:toolInsert.presets}} og vælger dem igen på listen. De bliver i denne browser; gribefordybninger og etiketter hører til én indsats og gemmes ikke med.
+
 De øvrige indstillinger er ens for begge:
 
 - **{{ui:toolInsert.clearance}}:** afstanden mellem et værktøj og væggen i dets lomme, 0 til 5 mm. Med 0,5 mm er et værktøj let at lægge i og tage op, uden at det ligger og glider. Værktøj, der ligger tættere på hinanden end to gange denne afstand eller end 1,5 mm, deler én lomme.
@@ -293,7 +297,7 @@ De øvrige indstillinger er ens for begge:
 Under {{ui:toolInsert.base}} vælger du, hvad indsatsen er til:
 
 - **{{ui:toolInsert.base.box}}:** en blok med runde hjørner ({{ui:toolInsert.cornerRadius}}). Den er så stor, som lommerne kræver, plus {{ui:toolInsert.rim}} - eller, med {{ui:toolInsert.fixedSize}}, præcis så bred og dyb, som du skriver, til en kasse eller skuffe, du har målt op, med lommerne i midten. En besked siger til, når lommerne kræver mere plads end det.
-- **{{ui:toolInsert.base.gridfinity}}:** en massiv Gridfinity-bakke uden stabelkrave, som står i enhver bundplade, så mange celler på 42 mm bred og dyb, som lommerne kræver (højst 6 × 6), og så mange enheder på 7 mm høj, som lommerne og bunden kræver.
+- **{{ui:toolInsert.base.gridfinity}}:** en massiv Gridfinity-bakke uden stabelkrave, som står i enhver bundplade, så mange celler på 42 mm bred og dyb, som lommerne kræver (højst 6 × 6), og så mange enheder på 7 mm høj, som lommerne og bunden kræver. {{ui:prop.gridfinityHalfGrid}} tæller i celler på 21 mm, så bakken også kan være 1,5 celler bred.
 
 Linjen under indstillingerne viser den færdige størrelse. {{ui:toolInsert.ok}} sætter indsatsen midt på pladen som en gruppe af indsatsen og dens huller: åbn gruppen for at gøre en enkelt lomme dybere, flytte et fingergreb eller ændre indsatsen. Før du printer en stor indsats, så tjek ét mål i visningen mod det rigtige værktøj.
 

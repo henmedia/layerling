@@ -279,6 +279,10 @@ Kjer slika obrisa ni dala dobro - zajeta je bila senca, manjka bleščeč del -,
 
 Pri datoteki SVG je vsak sklenjen obris eno orodje, razen drobcev, manjših od 12 mm². {{ui:toolInsert.drawingWidth}} določa, kako široka je cela risba v mm; na začetku je tam lastna velikost datoteke SVG.
 
+Datoteka PDF pride v velikosti, ki jo navaja njena stran, zato sken lista, na katerem so orodja obrisana s pisalom, ne potrebuje velikosti papirja. Prebere se samo prva stran, črke se izpustijo. {{ui:toolInsert.fromSelection}} namesto tega vzame oblike iz načrta: izberi jih in njihovi obrisi od zgoraj postanejo ležišča, v svoji velikosti. Oblike, ki se dotikajo, si delijo ležišče.
+
+Nov vložek se začne z nastavitvami zadnjega narejenega in z nazadnje izbranim listom papirja. Za enak vložek čez nekaj tednov shrani nastavitve pod imenom v razdelku {{ui:toolInsert.presets}} in jih tam znova izberi s seznama. Ostanejo v tem brskalniku; vdolbine za prste in napisi pripadajo enemu vložku in se ne shranijo z njimi.
+
 Druge nastavitve so za oboje enake:
 
 - **{{ui:toolInsert.clearance}}:** reža med orodjem in steno njegovega ležišča, 0 do 5 mm. Z 0,5 mm gre orodje zlahka noter in ven, pa vendar ne drsi sem in tja. Orodja, ki ležijo bliže skupaj kot dvakratnik te reže ali kot 1,5 mm, si delijo eno ležišče.
@@ -293,7 +297,7 @@ Druge nastavitve so za oboje enake:
 Pod {{ui:toolInsert.base}} izbereš, za kaj je vložek:
 
 - **{{ui:toolInsert.base.box}}:** blok z zaobljenimi vogali ({{ui:toolInsert.cornerRadius}}). Velik je toliko, kolikor potrebujejo ležišča, in še {{ui:toolInsert.rim}} - ali pa je z možnostjo {{ui:toolInsert.fixedSize}} natanko tako širok in globok, kot vneseš, za škatlo ali predal, ki ga prej izmeriš, z ležišči na sredini. Opomba pove, kdaj ležišča potrebujejo več prostora.
-- **{{ui:toolInsert.base.gridfinity}}:** polna posoda Gridfinity brez obrobe za zlaganje, ki stoji v vsakem podstavku, široka in globoka toliko celic po 42 mm, kolikor jih potrebujejo ležišča (največ 6 × 6), in visoka toliko enot po 7 mm, kolikor jih potrebujejo ležišča in dno.
+- **{{ui:toolInsert.base.gridfinity}}:** polna posoda Gridfinity brez obrobe za zlaganje, ki stoji v vsakem podstavku, široka in globoka toliko celic po 42 mm, kolikor jih potrebujejo ležišča (največ 6 × 6), in visoka toliko enot po 7 mm, kolikor jih potrebujejo ležišča in dno. {{ui:prop.gridfinityHalfGrid}} šteje v celicah po 21 mm, zato je posoda lahko široka tudi 1,5 celice.
 
 Vrstica pod nastavitvami pove končno velikost. {{ui:toolInsert.ok}} postavi vložek na sredino plošče kot skupino pladnja in njegovih lukenj: odpri skupino, da poglobiš posamezno ležišče, premakneš vdolbino za prste ali spremeniš pladenj. Preden natisneš velik vložek, preveri eno mero v pogledu ob pravem orodju.
 

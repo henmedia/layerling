@@ -279,6 +279,10 @@ Der bildet ikke ga et godt omriss - en skygge kom med, en blank del mangler - ve
 
 For en SVG-fil er hvert lukket omriss et verktøy, unntatt flekker som er mindre enn 12 mm². {{ui:toolInsert.drawingWidth}} angir hvor bred hele tegningen er i mm; den starter på SVG-filens egen størrelse.
 
+En PDF kommer inn i den størrelsen siden oppgir, så en skanning av et ark der du har tegnet rundt verktøyene med en penn, trenger ingen papirstørrelse. Bare den første siden leses, og bokstaver utelates. {{ui:toolInsert.fromSelection}} tar i stedet former fra designet ditt: Velg dem, og omrissene deres sett ovenfra blir lommene, i sin egen størrelse. Former som berører hverandre, deler en lomme.
+
+En ny innsats starter med innstillingene fra den siste du laget, og med papirarket du valgte sist. For en matchende innsats noen uker senere lagrer du innstillingene under et navn i {{ui:toolInsert.presets}} og velger dem igjen i listen. De blir i denne nettleseren; gripefordypninger og etiketter hører til én innsats og lagres ikke sammen med dem.
+
 De andre innstillingene er de samme for begge:
 
 - **{{ui:toolInsert.clearance}}:** avstanden mellom et verktøy og veggen i lommen, fra 0 til 5 mm. Med 0,5 mm går et verktøy lett inn og ut uten å skli rundt. Verktøy som ligger nærmere hverandre enn to ganger denne avstanden, eller enn 1,5 mm, deler én lomme.
@@ -293,7 +297,7 @@ De andre innstillingene er de samme for begge:
 Under {{ui:toolInsert.base}} velger du hva innsatsen skal brukes til:
 
 - **{{ui:toolInsert.base.box}}:** en blokk med avrundede hjørner ({{ui:toolInsert.cornerRadius}}). Den er så stor som lommene trenger, pluss {{ui:toolInsert.rim}} – eller, med {{ui:toolInsert.fixedSize}}, nøyaktig så bred og dyp som du skriver inn, til en boks eller skuff du har målt, med lommene i midten. En melding sier fra når lommene trenger mer plass enn det.
-- **{{ui:toolInsert.base.gridfinity}}:** en massiv Gridfinity-boks uten stablekant som står i enhver bunnplate, så mange rutenettenheter på 42 mm i bredden og dybden som lommene trenger (høyst 6 × 6), og så mange høydeenheter på 7 mm som lommene og bunnen trenger.
+- **{{ui:toolInsert.base.gridfinity}}:** en massiv Gridfinity-boks uten stablekant som står i enhver bunnplate, så mange rutenettenheter på 42 mm i bredden og dybden som lommene trenger (høyst 6 × 6), og så mange høydeenheter på 7 mm som lommene og bunnen trenger. {{ui:prop.gridfinityHalfGrid}} teller i ruter på 21 mm, så boksen også kan være 1,5 ruter bred.
 
 Linjen under innstillingene viser den ferdige størrelsen. Knappen {{ui:toolInsert.ok}} setter innsatsen midt på utskriftsplaten som en gruppe av innsatsen og hullene: åpne gruppen for å gjøre én enkelt lomme dypere, flytte et fingergrep eller endre innsatsen. Før du skriver ut en stor innsats, bør du sjekke ett mål i visningen mot det virkelige verktøyet.
 

@@ -281,6 +281,10 @@ Where the picture did not give an outline well - a shadow was taken along, a shi
 
 For an SVG file, every closed outline is a tool, except specks smaller than 12 mm². {{ui:toolInsert.drawingWidth}} sets how wide the whole drawing is in mm; it starts at the SVG's own size.
 
+A PDF comes in at the size its page states, so a scan of a sheet on which you traced the tools with a pen needs no sheet size. Only the first page is read, and letters are left out. {{ui:toolInsert.fromSelection}} takes shapes of your design instead: select them, and their outlines from above become the pockets, in their own size. Shapes that touch share one pocket.
+
+A new insert starts with the settings of the last one you made and with the sheet of paper chosen last. For a matching insert weeks later, save the settings under a name in {{ui:toolInsert.presets}} and pick them from the list there. They stay in this browser; grip recesses and labels belong to one insert and are not saved with them.
+
 The other settings are the same for both:
 
 - **{{ui:toolInsert.clearance}}:** the gap between a tool and the wall of its pocket, 0 to 5 mm. With 0.5 mm a tool goes in and out easily without sliding about. Tools that lie closer together than twice this gap, or than 1.5 mm, share one pocket.
@@ -295,7 +299,7 @@ The other settings are the same for both:
 Under {{ui:toolInsert.base}} you choose what the insert is for:
 
 - **{{ui:toolInsert.base.box}}:** a block with rounded corners ({{ui:toolInsert.cornerRadius}}). It is as large as the pockets need plus the {{ui:toolInsert.rim}} - or, with {{ui:toolInsert.fixedSize}}, exactly as wide and deep as you type, for a box or drawer you have measured, with the pockets in its middle. A note says when the pockets need more room than that.
-- **{{ui:toolInsert.base.gridfinity}}:** a filled Gridfinity bin without a stacking lip that stands in any baseplate, as many 42 mm cells wide and deep as the pockets need (6 × 6 at most) and as many 7 mm units high as the pockets and the floor need.
+- **{{ui:toolInsert.base.gridfinity}}:** a filled Gridfinity bin without a stacking lip that stands in any baseplate, as many 42 mm cells wide and deep as the pockets need (6 × 6 at most) and as many 7 mm units high as the pockets and the floor need. {{ui:prop.gridfinityHalfGrid}} counts in cells of 21 mm, so the bin can also be 1.5 cells wide.
 
 The line under the settings gives the finished size. {{ui:toolInsert.ok}} puts the insert on the middle of the plate as a group of the tray and its holes: open the group to make a single pocket deeper, move a grip recess or change the tray. Before printing a large insert, check one measure in the view against the real tool.
 

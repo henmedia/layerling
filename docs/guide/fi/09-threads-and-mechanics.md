@@ -279,6 +279,10 @@ Jos kuvasta ei saatu hyvää ääriviivaa - varjo tuli mukaan tai kiiltävä osa
 
 SVG-tiedostossa jokainen suljettu ääriviiva on työkalu, lukuun ottamatta alle 12 mm²:n täpliä. Asetus {{ui:toolInsert.drawingWidth}} määrää koko piirroksen leveyden millimetreinä; aluksi se on SVG-tiedoston oma koko.
 
+PDF tulee siinä koossa, jonka sen sivu ilmoittaa, joten skannaus arkista, jolle olet piirtänyt työkalujen ääriviivat kynällä, ei tarvitse paperikokoa. Vain ensimmäinen sivu luetaan, ja kirjaimet jätetään pois. {{ui:toolInsert.fromSelection}} ottaa sen sijaan muotoja mallistasi: valitse ne, ja niiden ääriviivoista ylhäältä katsottuna tulee taskut, omassa koossaan. Toisiaan koskettavat muodot jakavat yhden taskun.
+
+Uusi sisäosa alkaa viimeksi tekemäsi sisäosan asetuksilla ja viimeksi valitulla paperiarkilla. Kun haluat viikkojen päästä samanlaisen sisäosan, tallenna asetukset nimellä kohdassa {{ui:toolInsert.presets}} ja valitse ne sieltä luettelosta. Ne pysyvät tässä selaimessa; sormisyvennykset ja tekstit kuuluvat yhteen sisäosaan, eikä niitä tallenneta mukana.
+
 Muut asetukset ovat samat molemmille:
 
 - **{{ui:toolInsert.clearance}}:** rako työkalun ja sen taskun seinämän välissä, 0–5 mm. 0,5 mm:n raolla työkalun saa helposti paikalleen ja pois, eikä se liu'u ympäriinsä. Työkalut, joiden väli on pienempi kuin kaksi kertaa tämä rako tai pienempi kuin 1,5 mm, jakavat yhden taskun.
@@ -293,7 +297,7 @@ Muut asetukset ovat samat molemmille:
 Kohdassa {{ui:toolInsert.base}} valitset, mihin sisäosa tulee:
 
 - **{{ui:toolInsert.base.box}}:** umpinainen kappale, jonka kulmat on pyöristetty ({{ui:toolInsert.cornerRadius}}). Sen koko on taskujen tarvitsema tila ja lisäksi {{ui:toolInsert.rim}} – tai valinnalla {{ui:toolInsert.fixedSize}} täsmälleen niin leveä ja syvä kuin kirjoitat, mittaamaasi laatikkoon tai vetolaatikkoon, ja taskut ovat sen keskellä. Ilmoitus kertoo, jos taskut tarvitsevat enemmän tilaa kuin siinä on.
-- **{{ui:toolInsert.base.gridfinity}}:** umpinainen Gridfinity-rasia ilman pinousreunusta. Se seisoo missä tahansa pohjalevyssä, ja se on leveydeltään ja syvyydeltään niin monta 42 mm:n ruudukkoyksikköä kuin taskut vaativat (enintään 6 × 6) ja korkeudeltaan niin monta 7 mm:n korkeusyksikköä kuin taskut ja pohja vaativat.
+- **{{ui:toolInsert.base.gridfinity}}:** umpinainen Gridfinity-rasia ilman pinousreunusta. Se seisoo missä tahansa pohjalevyssä, ja se on leveydeltään ja syvyydeltään niin monta 42 mm:n ruudukkoyksikköä kuin taskut vaativat (enintään 6 × 6) ja korkeudeltaan niin monta 7 mm:n korkeusyksikköä kuin taskut ja pohja vaativat. {{ui:prop.gridfinityHalfGrid}} laskee 21 mm:n ruutuina, joten rasia voi olla myös 1,5 ruutua leveä.
 
 Asetusten alla oleva rivi kertoo valmiin koon. Painike {{ui:toolInsert.ok}} asettaa sisäosan tulostusalustan keskelle ryhmänä, jossa ovat kaukalo ja sen reiät: avaa ryhmä, jos haluat syventää yksittäistä taskua, siirtää sormikoloa tai muuttaa kaukaloa. Ennen kuin tulostat suuren sisäosan, tarkista yksi mitta näkymästä oikeaa työkalua vasten.
 

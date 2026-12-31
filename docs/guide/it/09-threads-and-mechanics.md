@@ -280,6 +280,10 @@ Dove l'immagine non ha dato bene un contorno - è stata presa anche un'ombra, ma
 
 Per un file SVG, ogni contorno chiuso è un attrezzo, tranne le macchioline più piccole di 12 mm². {{ui:toolInsert.drawingWidth}} stabilisce quanto è largo tutto il disegno in mm; all'inizio è la misura propria dell'SVG.
 
+Un PDF arriva nella misura indicata dalla sua pagina, quindi la scansione di un foglio su cui hai tracciato gli attrezzi con una penna non ha bisogno del formato della carta. Viene letta solo la prima pagina, e le lettere vengono tralasciate. {{ui:toolInsert.fromSelection}} prende invece delle forme del tuo progetto: selezionale, e i loro contorni visti dall'alto diventano le sedi, nella loro misura. Le forme che si toccano condividono una sede.
+
+Un nuovo inserto inizia con le impostazioni dell'ultimo che hai fatto e con il foglio di carta scelto per ultimo. Per un inserto abbinato settimane dopo, salva le impostazioni con un nome in {{ui:toolInsert.presets}} e riprendile dall'elenco. Restano in questo browser; gli incavi di presa e le etichette appartengono a un solo inserto e non vengono salvati con esse.
+
 Le altre impostazioni sono uguali in entrambi i casi:
 
 - **{{ui:toolInsert.clearance}}:** il gioco tra un attrezzo e la parete della sua sede, da 0 a 5 mm. Con 0,5 mm un attrezzo entra ed esce facilmente senza muoversi. Gli attrezzi più vicini tra loro del doppio di questo gioco, o di 1,5 mm, condividono una sola sede.
@@ -294,7 +298,7 @@ Le altre impostazioni sono uguali in entrambi i casi:
 In {{ui:toolInsert.base}} scegli a che cosa serve l'inserto:
 
 - **{{ui:toolInsert.base.box}}:** un blocco con gli angoli arrotondati ({{ui:toolInsert.cornerRadius}}). È grande quanto serve alle sedi, più il {{ui:toolInsert.rim}} - oppure, con {{ui:toolInsert.fixedSize}}, largo e profondo esattamente quanto scrivi, per una scatola o un cassetto che hai misurato, con le sedi al centro. Una nota avvisa quando le sedi hanno bisogno di più spazio.
-- **{{ui:toolInsert.base.gridfinity}}:** un contenitore Gridfinity pieno, senza bordo di impilamento, che sta in qualsiasi base a griglia, largo e profondo tante celle da 42 mm quante ne servono alle sedi (al massimo 6 × 6) e alto tante unità da 7 mm quante ne servono alle sedi e al fondo.
+- **{{ui:toolInsert.base.gridfinity}}:** un contenitore Gridfinity pieno, senza bordo di impilamento, che sta in qualsiasi base a griglia, largo e profondo tante celle da 42 mm quante ne servono alle sedi (al massimo 6 × 6) e alto tante unità da 7 mm quante ne servono alle sedi e al fondo. {{ui:prop.gridfinityHalfGrid}} conta in celle da 21 mm, così il contenitore può essere largo anche 1,5 celle.
 
 La riga sotto le impostazioni indica la misura finale. {{ui:toolInsert.ok}} mette l'inserto al centro della piastra come gruppo formato dal vassoio e dai suoi fori: apri il gruppo per rendere più profonda una singola sede, spostare un incavo per le dita o modificare il vassoio. Prima di stampare un inserto grande, confronta una misura nella vista con l'attrezzo vero.
 

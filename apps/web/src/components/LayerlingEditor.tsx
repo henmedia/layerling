@@ -92,7 +92,7 @@ import { calibratedReferenceImage, dataUrlByteLength, isReferenceImage, LARGE_RE
 import { alignCoordinate, alignReferenceBounds, alignedShapesForSelection, middleOnSideAlignmentState } from "@/lib/alignMiddleOnSide";
 import { effectiveMirrorAnchorId, mirroredShapesForSelection } from "@/lib/mirrorPivot";
 import { clashingPockets, correctedOutline, mcpToolInsertOutlines } from "@/lib/toolInsertOutline";
-import { regeneratedToolInsertShape, TOOL_PHOTO_SIDE, toolDrawingFromSvg, toolDrawingPicture, toolInsertOf, toolInsertShape, toolPhotoSheet } from "@/lib/editorToolInsert";
+import { regeneratedToolInsertShape, TOOL_PHOTO_SIDE, toolDrawingFromSvg, toolDrawingPicture, toolInsertOf, toolInsertShape, toolPdfPage, toolPhotoSheet } from "@/lib/editorToolInsert";
 import { MAX_PAPER_SIDE, MIN_PAPER_SIDE, PAPER_FORMAT_IDS, normalizePaperFormat, type PaperCorners } from "@/lib/paperPhoto";
 import {
   defaultToolSensitivity,
@@ -119,6 +119,7 @@ import {
   MIN_TOOL_INSERT_RIM,
   MIN_TOOL_INSERT_SIZE,
   normalizeToolInsertSettings,
+  outlinesPicture,
   pocketOutline,
   TOOL_INSERT_DEFAULTS,
   toolField,
@@ -156,6 +157,7 @@ import { isSlottedBar, newProfileBarFill, profileBarFillKind, type ProfileBarFil
 import { profileBarFillBar } from "@/lib/profileBar";
 import { DEFAULT_SBC_BOARD, MAX_SBC_BUTTON_REACH, MAX_SBC_CLEARANCE, MAX_SBC_REACH, MAX_SBC_UP_REACH, MIN_SBC_UP_REACH, SBC_BOARD_ORDER, type SbcBoardSettings, type SbcBoardType } from "@/lib/sbcBoards";
 import { DEFAULT_QR_WIDTH, MAX_QR_HEIGHT, MAX_QR_WIDTH, MIN_QR_ENGRAVED_PLATE_THICKNESS, MIN_QR_HEIGHT, MIN_QR_WIDTH, QR_BYTE_CAPACITY, QR_ERROR_CORRECTIONS, QR_STYLES, normalizeQrSettings, qrByteLength, qrMatrix, qrModuleSize, qrModuleTooSmall, qrTextFits, type QrCodeSettings, type QrErrorCorrection, type QrStyle } from "@/lib/qrCode";
+import { isPdfFile } from "@/lib/pdfPicture";
 import { iconSourceFromFile, PICTURE_FILE_ACCEPT, picturePixels, type IconSource } from "@/lib/pictureIcon";
 import { drawnWithManifold, forgetManifoldRuntime, loadedManifoldRuntime, madeToKeep, madeToKeepOrNull, madeWhole, manifoldFaults, manifoldRevision, measuredForView, onManifoldReady } from "@/lib/manifoldHandle";
 import { canApplySketchCornerTreatment } from "@/lib/sketchFilletChamfer";
@@ -2401,6 +2403,17 @@ async function silhouetteLoops(shapes: WorkplaneShape[], cutMeshes: ReadonlyArra
 async function silhouetteDxf(shapes: WorkplaneShape[], cutMeshes: ReadonlyArray<MeshData | null> = [], bridges: StencilBridgeOptions | null = null): Promise<DxfResult & { openCount: number; bridgeCount: number; unheldCount: number }> {
   const { loops, bridgeCount, unheldCount } = await silhouetteLoops(shapes, cutMeshes, bridges);
   return { ...(await loadDxfExport()).outlinesToDxf({ loops }), openCount: 0, bridgeCount, unheldCount };
+}
+
+/**
+ * What a tool insert takes from shapes of the design (Discussion #3249): their outlines from above in mm, those that touch
+ * joined, with the holes selected along with them cut.
+ */
+async function toolOutlines(shapes: readonly WorkplaneShape[]) {
+  const { visible, hiddenNote } = visibleExportShapes(shapes);
+  if (!visible.some((shape) => !shape.hole)) throw new Error(t(hiddenNote ? "status.exportOnlyHidden" : "status.selectSolidBeforeExport"));
+  const { solids, meshes, cut } = await wholeOnThePage(() => exportBodiesWithLooseHoles(visible));
+  return (await silhouetteLoops(solids, meshes.map((mesh, index) => (cut[index] ? mesh : null)))).loops;
 }
 
 /**
@@ -24558,6 +24571,19 @@ export function LayerlingEditor({
     return record ? { id: toolInsertEditId, record } : null;
   }, [shapes, toolInsertEditId, toolInsertPanelOpen]);
 
+  // The shapes selected while the window is open, whose outlines it can take as the tools (Discussion #3249); the insert it
+  // was opened again for is none of them.
+  const toolInsertSelection = useMemo(() => {
+    if (!toolInsertPanelOpen) return null;
+    const tools = selectedShapes.filter((shape) => shape.id !== toolInsertEditId);
+    const solids = visibleExportShapes(tools).visible.filter((shape) => !shape.hole);
+    if (!solids.length) return null;
+    return {
+      name: tools.length === 1 ? displayShapeName(tools[0]) : tPlural(tools.length, "array.targetMany", "array.targetMany"),
+      outlines: () => toolOutlines(tools),
+    };
+  }, [selectedShapes, toolInsertEditId, toolInsertPanelOpen]);
+
   // The tool insert card in the properties panel: "Change settings" opens the window again for the selected insert.
   const toolInsertControls = useMemo(() => {
     const record = selectedShapes.length === 1 && !bodyLocked(selectedShape) ? toolInsertOf(selectedShape) : null;
@@ -29099,22 +29125,42 @@ export function LayerlingEditor({
         if (params.gripShape !== undefined && params.gripShape !== "straight" && params.gripShape !== "round") throw new Error("gripShape must be straight or round");
         if (params.magnets !== undefined && typeof params.magnets !== "boolean") throw new Error("magnets must be true or false");
         if (params.name !== undefined && typeof params.name !== "string") throw new Error("name must be a text");
-        if (params.fileName !== undefined && typeof params.fileName !== "string") throw new Error("fileName must be a file name ending in .png, .jpg or .jpeg");
+        if (params.fileName !== undefined && typeof params.fileName !== "string") throw new Error("fileName must be a file name ending in .png, .jpg, .jpeg or .pdf");
         if (params.svg !== undefined && typeof params.svg !== "string") throw new Error("svg must be the text of an SVG drawing");
-        if (params.base64 !== undefined && typeof params.base64 !== "string") throw new Error("base64 must be a base64-encoded PNG or JPG photo");
+        if (params.base64 !== undefined && typeof params.base64 !== "string") throw new Error("base64 must be a base64-encoded PNG or JPG photo or PDF");
         if ((params.width === undefined) !== (params.depth === undefined)) throw new Error("width and depth go together: give both for a box of a set size, or neither");
+        if (params.halfGrid !== undefined && typeof params.halfGrid !== "boolean") throw new Error("halfGrid must be true or false");
         const hasSvg = typeof params.svg === "string" && params.svg.trim() !== "";
+        const toolIds = params.ids === undefined ? null : mcpObjectIds(params.ids);
+        if (toolIds && !toolIds.length) throw new Error("ids must name at least one object");
         const hasPhoto = typeof params.base64 === "string" && params.base64 !== "";
-        if (hasSvg === hasPhoto) throw new Error("create_tool_insert needs either svg (the text of an SVG drawing of the tools) or base64 (a PNG or JPG photo of the tools on a sheet of paper)");
+        if ([hasSvg, hasPhoto, toolIds !== null].filter(Boolean).length !== 1) throw new Error("create_tool_insert needs one of these: svg (the text of an SVG drawing of the tools), base64 (a PNG or JPG photo of the tools on a sheet of paper, or a PDF) or ids (objects of the design whose outlines from above are the tools)");
         let picture: ToolPicture;
+        let page: { width: number; height: number } | null = null;
         let sheet: { found: boolean; corners: number[][] } | null = null;
         if (hasSvg) {
           const drawing = toolDrawingFromSvg(params.svg as string);
           picture = toolDrawingPicture(drawing, typeof params.drawingWidth === "number" ? params.drawingWidth : drawing.width);
+        } else if (toolIds) {
+          const seen = outlinesPicture(await toolOutlines(currentShapes().filter((shape) => toolIds.includes(shape.id))));
+          if (projectInfoRef.current.projectId !== sourceProjectId) throw new Error("The project changed while creating the tool insert");
+          if (!seen) throw new Error("The objects have no outline seen from above");
+          picture = seen;
+        } else if (isPdfFile({ name: mcpString(params.fileName, "").trim() })) {
+          let bytes: Uint8Array;
+          try {
+            bytes = Uint8Array.from(atob((params.base64 as string).replace(/\s+/g, "")), (character) => character.charCodeAt(0));
+          } catch {
+            throw new Error("base64 must be the PDF file, base64-encoded");
+          }
+          const read = await toolPdfPage(bytes);
+          if (projectInfoRef.current.projectId !== sourceProjectId) throw new Error("The project changed while creating the tool insert");
+          picture = read.picture;
+          page = { width: Math.round(read.width * 100) / 100, height: Math.round(read.height * 100) / 100 };
         } else {
           const fileName = mcpString(params.fileName, "tools.jpg").trim() || "tools.jpg";
           const mimeType = { png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg" }[fileName.split(".").pop()?.toLowerCase() ?? ""];
-          if (!mimeType) throw new Error("fileName must end in .png, .jpg or .jpeg");
+          if (!mimeType) throw new Error("fileName must end in .png, .jpg, .jpeg or .pdf");
           if (params.paper !== undefined && !(PAPER_FORMAT_IDS as unknown[]).includes(params.paper)) throw new Error(`paper must be one of ${PAPER_FORMAT_IDS.join(", ")}`);
           const format = normalizePaperFormat(params.paper);
           if (format === "custom" && (params.paperWidth === undefined || params.paperHeight === undefined)) throw new Error("paper custom needs paperWidth and paperHeight in mm");
@@ -29136,7 +29182,7 @@ export function LayerlingEditor({
           const share = (value: number, side: number) => Math.round((value / side) * 10000) / 10000;
           sheet = { found: !corners, corners: read.corners.map((corner) => [share(corner.x, photo.width), share(corner.y, photo.height)]) };
         }
-        const sensitivity = typeof params.sensitivity === "number" ? params.sensitivity : hasSvg ? TOOL_INSERT_DEFAULTS.sensitivity : defaultToolSensitivity(picture);
+        const sensitivity = typeof params.sensitivity === "number" ? params.sensitivity : hasSvg || toolIds ? TOOL_INSERT_DEFAULTS.sensitivity : defaultToolSensitivity(picture);
         const draft = normalizeToolInsertSettings({
           ...TOOL_INSERT_DEFAULTS,
           sensitivity,
@@ -29151,6 +29197,7 @@ export function LayerlingEditor({
           ...(typeof params.cornerRadius === "number" ? { cornerRadius: params.cornerRadius } : {}),
           ...(typeof params.gripDiameter === "number" ? { gripDiameter: params.gripDiameter } : {}),
           ...(params.gripShape === "round" ? { gripShape: "round" as const } : {}),
+          ...(params.halfGrid === true ? { halfGrid: true } : {}),
           ...(params.magnets === true ? { magnets: true } : {}),
           ...(typeof params.labelSize === "number" ? { labelSize: params.labelSize } : {}),
           ...(typeof params.labelDepth === "number" ? { labelDepth: params.labelDepth } : {}),
@@ -29186,6 +29233,7 @@ export function LayerlingEditor({
           pocketPlaces: mcpToolInsertPockets(outline, settings, order),
           sensitivity: settings.sensitivity,
           ...(sheet ? { sheet } : {}),
+          ...(page ? { page } : {}),
         };
       }
 
@@ -38478,6 +38526,7 @@ export function LayerlingEditor({
           workspace={workspaceSettings}
           projectId={projectId ?? null}
           editing={toolInsertEditing}
+          selection={toolInsertSelection}
           onClose={() => setToolInsertPanelOpen(false)}
           onCreate={toolInsertEditId ? updateToolInsert : createToolInsert}
         />

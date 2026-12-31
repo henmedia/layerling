@@ -279,6 +279,10 @@ Onde a imagem não deu um bom contorno - uma sombra foi incluída, falta uma par
 
 Num ficheiro SVG, cada contorno fechado é uma ferramenta, exceto pequenas manchas com menos de 12 mm². {{ui:toolInsert.drawingWidth}} define a largura do desenho inteiro em mm; começa com o tamanho do próprio SVG.
 
+Um PDF entra com o tamanho que a sua página indica, por isso a digitalização de uma folha em que contornaste as ferramentas com uma caneta não precisa do tamanho do papel. Só a primeira página é lida, e as letras ficam de fora. {{ui:toolInsert.fromSelection}} usa em vez disso formas do teu projeto: seleciona-as, e os seus contornos vistos de cima passam a ser as cavidades, no seu próprio tamanho. Formas que se tocam partilham uma cavidade.
+
+Um organizador novo começa com as definições do último que fizeste e com a folha de papel escolhida por último. Para um organizador a condizer semanas depois, guarda as definições com um nome em {{ui:toolInsert.presets}} e volta a escolhê-las na lista. Ficam neste navegador; os recortes para os dedos e as etiquetas pertencem a um só organizador e não são guardados com elas.
+
 As outras definições são iguais nos dois casos:
 
 - **{{ui:toolInsert.clearance}}:** a folga entre uma ferramenta e a parede da sua cavidade, de 0 a 5 mm. Com 0,5 mm, a ferramenta entra e sai com facilidade sem ficar a abanar. Ferramentas mais próximas umas das outras do que o dobro desta folga, ou do que 1,5 mm, partilham a mesma cavidade.
@@ -293,7 +297,7 @@ As outras definições são iguais nos dois casos:
 Em {{ui:toolInsert.base}} escolhe para que serve o organizador:
 
 - **{{ui:toolInsert.base.box}}:** um bloco com cantos arredondados ({{ui:toolInsert.cornerRadius}}). Tem o tamanho de que as cavidades precisam, mais a {{ui:toolInsert.rim}} - ou, com {{ui:toolInsert.fixedSize}}, exatamente a largura e a profundidade que escrever, para uma caixa ou gaveta que mediu, com as cavidades ao centro. Um aviso diz quando as cavidades precisam de mais espaço do que isso.
-- **{{ui:toolInsert.base.gridfinity}}:** uma caixa Gridfinity maciça, sem rebordo de empilhamento, que encaixa em qualquer base, com tantas células de 42 mm de largura e de profundidade quantas as cavidades precisarem (no máximo 6 × 6) e tantas unidades de 7 mm de altura quantas as cavidades e o fundo precisarem.
+- **{{ui:toolInsert.base.gridfinity}}:** uma caixa Gridfinity maciça, sem rebordo de empilhamento, que encaixa em qualquer base, com tantas células de 42 mm de largura e de profundidade quantas as cavidades precisarem (no máximo 6 × 6) e tantas unidades de 7 mm de altura quantas as cavidades e o fundo precisarem. {{ui:prop.gridfinityHalfGrid}} conta em células de 21 mm, por isso a caixa também pode ter 1,5 células de largura.
 
 A linha por baixo das definições mostra o tamanho final. {{ui:toolInsert.ok}} coloca o organizador no meio da base de impressão, como um grupo formado pelo tabuleiro e pelos seus furos: abre o grupo para tornar uma só cavidade mais funda, mover um rebaixo para os dedos ou alterar o tabuleiro. Antes de imprimir um organizador grande, confere uma medida na vista com a ferramenta verdadeira.
 

@@ -279,6 +279,10 @@ Där bilden inte gav en bra kontur - en skugga kom med, en blank del saknas - v�
 
 I en SVG-fil är varje sluten kontur ett verktyg, utom prickar som är mindre än 12 mm². {{ui:toolInsert.drawingWidth}} ställer in hur bred hela ritningen är i mm; den börjar på SVG-filens egen storlek.
 
+En PDF kommer in i den storlek som sidan anger, så en skanning av ett ark där du har ritat runt verktygen med en penna behöver ingen pappersstorlek. Bara den första sidan läses, och bokstäver utelämnas. {{ui:toolInsert.fromSelection}} tar i stället former ur din design: markera dem, så blir deras konturer sedda uppifrån fickorna, i sin egen storlek. Former som rör vid varandra delar en ficka.
+
+En ny insats börjar med inställningarna från den senaste du gjorde och med det pappersark du valde senast. För en matchande insats några veckor senare sparar du inställningarna under ett namn i {{ui:toolInsert.presets}} och väljer dem igen i listan. De stannar i den här webbläsaren; greppurtag och etiketter hör till en enda insats och sparas inte med dem.
+
 De övriga inställningarna är desamma för båda:
 
 - **{{ui:toolInsert.clearance}}:** mellanrummet mellan ett verktyg och väggen i dess ficka, 0 till 5 mm. Med 0,5 mm går ett verktyg lätt att lägga i och ta upp utan att det glider omkring. Verktyg som ligger närmare varandra än två gånger detta mellanrum, eller närmare än 1,5 mm, delar på en ficka.
@@ -293,7 +297,7 @@ De övriga inställningarna är desamma för båda:
 Under {{ui:toolInsert.base}} väljer du vad insatsen är till för:
 
 - **{{ui:toolInsert.base.box}}:** ett block med rundade hörn ({{ui:toolInsert.cornerRadius}}). Det är så stort som fickorna kräver plus {{ui:toolInsert.rim}} – eller, med {{ui:toolInsert.fixedSize}}, exakt så brett och djupt som du skriver in, för en låda eller utdragslåda som du har mätt upp, med fickorna i mitten. Ett meddelande talar om när fickorna behöver mer plats än så.
-- **{{ui:toolInsert.base.gridfinity}}:** en massiv Gridfinity-låda utan staplingskant som står i vilken basplatta som helst, så många rutor om 42 mm bred och djup som fickorna kräver (högst 6 × 6) och så många enheter om 7 mm hög som fickorna och botten kräver.
+- **{{ui:toolInsert.base.gridfinity}}:** en massiv Gridfinity-låda utan staplingskant som står i vilken basplatta som helst, så många rutor om 42 mm bred och djup som fickorna kräver (högst 6 × 6) och så många enheter om 7 mm hög som fickorna och botten kräver. {{ui:prop.gridfinityHalfGrid}} räknar i rutor om 21 mm, så lådan kan också vara 1,5 rutor bred.
 
 Raden under inställningarna anger den färdiga storleken. {{ui:toolInsert.ok}} ställer insatsen mitt på plattan som en grupp av insatsen och dess hål: öppna gruppen för att göra en enskild ficka djupare, flytta ett greppurtag eller ändra insatsen. Innan du skriver ut en stor insats bör du kontrollera ett mått i vyn mot det riktiga verktyget.
 

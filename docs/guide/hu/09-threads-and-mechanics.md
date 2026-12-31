@@ -279,6 +279,10 @@ Ahol a kép nem adott jó körvonalat - egy árnyék is belekerült, vagy hiány
 
 SVG-fájlnál minden zárt körvonal egy szerszám, a 12 mm²-nél kisebb pöttyök kivételével. A {{ui:toolInsert.drawingWidth}} azt adja meg, milyen széles az egész rajz mm-ben; kezdetben az SVG saját mérete áll ott.
 
+A PDF abban a méretben érkezik, amelyet az oldala megad, ezért egy olyan lap szkenneléséhez, amelyen tollal körberajzoltad a szerszámokat, nem kell papírméret. Csak az első oldalt olvassa be, a betűket kihagyja. A {{ui:toolInsert.fromSelection}} ehelyett a terved alakzatait veszi: jelöld ki őket, és a felülnézeti körvonalukból lesznek a fészkek, a saját méretükben. Az egymáshoz érő alakzatok közös fészket kapnak.
+
+Az új betét a legutóbb készített betét beállításaival és a legutóbb választott papírlappal indul. Ha hetekkel később hozzá illő betétet szeretnél, mentsd el a beállításokat egy néven a {{ui:toolInsert.presets}} résznél, és válaszd ki őket ott a listából. Ebben a böngészőben maradnak; a fogómélyedések és a feliratok egyetlen betéthez tartoznak, ezért nem mentődnek velük.
+
 A többi beállítás mindkettőnél ugyanaz:
 
 - **{{ui:toolInsert.clearance}}:** a hézag a szerszám és a fészke fala között, 0 és 5 mm között. 0,5 mm-rel a szerszám könnyen betehető és kivehető, de nem csúszkál. Azok a szerszámok, amelyek e hézag kétszeresénél vagy 1,5 mm-nél közelebb fekszenek egymáshoz, közös fészket kapnak.
@@ -293,7 +297,7 @@ A többi beállítás mindkettőnél ugyanaz:
 A {{ui:toolInsert.base}} alatt választod ki, mihez készül a betét:
 
 - **{{ui:toolInsert.base.box}}:** lekerekített sarkú tömb ({{ui:toolInsert.cornerRadius}}). Akkora, amekkora a fészkeknek kell, és ehhez jön a {{ui:toolInsert.rim}} - vagy a {{ui:toolInsert.fixedSize}} bekapcsolásával pontosan olyan széles és mély, amilyet beírsz, egy lemért dobozhoz vagy fiókhoz, a fészkekkel a közepén. Üzenet jelzi, ha a fészkeknek ennél több hely kell.
-- **{{ui:toolInsert.base.gridfinity}}:** tömör Gridfinity-rekesz halmozóperem nélkül, amely bármelyik alapkeretbe beleáll; annyi 42 mm-es cella széles és mély, amennyi a fészkeknek kell (legfeljebb 6 × 6), és annyi 7 mm-es egység magas, amennyi a fészkeknek és a fenéknek kell.
+- **{{ui:toolInsert.base.gridfinity}}:** tömör Gridfinity-rekesz halmozóperem nélkül, amely bármelyik alapkeretbe beleáll; annyi 42 mm-es cella széles és mély, amennyi a fészkeknek kell (legfeljebb 6 × 6), és annyi 7 mm-es egység magas, amennyi a fészkeknek és a fenéknek kell. A {{ui:prop.gridfinityHalfGrid}} 21 mm-es cellákban számol, így a rekesz 1,5 cella széles is lehet.
 
 A beállítások alatti sor a kész méretet adja meg. A {{ui:toolInsert.ok}} a betétet a tárgyasztal közepére teszi, a betétből és a lyukaiból álló csoportként: nyisd meg a csoportot, ha egyetlen fészket mélyebbre vennél, áthelyeznél egy ujjmélyedést vagy módosítanád a betétet. Nagy betét nyomtatása előtt ellenőrizz egy méretet a nézetben a valódi szerszámhoz mérve.
 

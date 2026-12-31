@@ -279,6 +279,10 @@ Waar de afbeelding een omtrek niet goed gaf - een schaduw werd meegenomen, een g
 
 Bij een SVG-bestand is elke gesloten omtrek een stuk gereedschap, behalve vlekjes kleiner dan 12 mm². {{ui:toolInsert.drawingWidth}} bepaalt hoe breed de hele tekening in mm is; in het begin staat daar de eigen maat van het SVG-bestand.
 
+Een PDF komt binnen op de maat die de pagina aangeeft. Een scan van een vel waarop je het gereedschap met een pen hebt omgetrokken, heeft dus geen papierformaat nodig. Alleen de eerste pagina wordt gelezen en letters worden weggelaten. {{ui:toolInsert.fromSelection}} neemt in plaats daarvan vormen uit je ontwerp: selecteer ze, en hun omtrekken van bovenaf worden de uitsparingen, op hun eigen maat. Vormen die elkaar raken, delen een uitsparing.
+
+Een nieuwe inleg begint met de instellingen van de laatste die je hebt gemaakt en met het laatst gekozen vel papier. Voor een bijpassende inleg weken later sla je de instellingen onder een naam op bij {{ui:toolInsert.presets}} en kies je ze daar weer uit de lijst. Ze blijven in deze browser; greepuitsparingen en labels horen bij één inleg en worden niet mee opgeslagen.
+
 De overige instellingen zijn voor beide gelijk:
 
 - **{{ui:toolInsert.clearance}}:** de ruimte tussen een stuk gereedschap en de wand van zijn uitsparing, 0 tot 5 mm. Met 0,5 mm gaat gereedschap er makkelijk in en uit zonder te schuiven. Gereedschap dat dichter bij elkaar ligt dan twee keer deze ruimte, of dan 1,5 mm, deelt één uitsparing.
@@ -293,7 +297,7 @@ De overige instellingen zijn voor beide gelijk:
 Onder {{ui:toolInsert.base}} kies je waar de inleg voor is:
 
 - **{{ui:toolInsert.base.box}}:** een blok met ronde hoeken ({{ui:toolInsert.cornerRadius}}). Het is zo groot als de uitsparingen nodig hebben plus de {{ui:toolInsert.rim}} - of, met {{ui:toolInsert.fixedSize}}, precies zo breed en diep als je intypt, voor een kist of lade die je hebt opgemeten, met de uitsparingen in het midden. Een melding zegt het als de uitsparingen meer ruimte nodig hebben dan dat.
-- **{{ui:toolInsert.base.gridfinity}}:** een massieve Gridfinity-bak zonder stapellip die in elke draagplaat staat, zoveel cellen van 42 mm breed en diep als de uitsparingen nodig hebben (hoogstens 6 × 6) en zoveel eenheden van 7 mm hoog als de uitsparingen en de bodem nodig hebben.
+- **{{ui:toolInsert.base.gridfinity}}:** een massieve Gridfinity-bak zonder stapellip die in elke draagplaat staat, zoveel cellen van 42 mm breed en diep als de uitsparingen nodig hebben (hoogstens 6 × 6) en zoveel eenheden van 7 mm hoog als de uitsparingen en de bodem nodig hebben. {{ui:prop.gridfinityHalfGrid}} telt in cellen van 21 mm, zodat de bak ook 1,5 cel breed kan zijn.
 
 De regel onder de instellingen geeft de uiteindelijke maat. {{ui:toolInsert.ok}} zet de inleg midden op de plaat als een groep van de inleg en zijn gaten: open de groep om één uitsparing dieper te maken, een greepuitsparing te verplaatsen of de inleg te wijzigen. Controleer voor het printen van een grote inleg één maat in de weergave aan het echte gereedschap.
 

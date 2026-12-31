@@ -279,6 +279,10 @@ Kde obrázek nedal obrys dobře - přibral se stín, chybí lesklá část -, zv
 
 U souboru SVG je každý uzavřený obrys jedním nástrojem, kromě drobných skvrn menších než 12 mm². {{ui:toolInsert.drawingWidth}} určuje, jak široká je celá kresba v mm; na začátku je tam vlastní velikost souboru SVG.
 
+PDF se načte ve velikosti, kterou udává jeho stránka, takže sken listu, na kterém jste nástroje obkreslili perem, nepotřebuje formát papíru. Čte se jen první stránka a písmena se vynechají. {{ui:toolInsert.fromSelection}} místo toho vezme tvary z vašeho návrhu: vyberte je a jejich obrysy při pohledu shora se stanou lůžky, ve vlastní velikosti. Tvary, které se dotýkají, mají společné lůžko.
+
+Nová vložka začíná s nastavením poslední, kterou jste vytvořili, a s naposledy zvoleným listem papíru. Pro vložku do páru po několika týdnech uložte nastavení pod názvem v části {{ui:toolInsert.presets}} a vyberte ho tam znovu ze seznamu. Zůstane v tomto prohlížeči; úchopové prohlubně a popisky patří k jedné vložce a neukládají se s ním.
+
 Ostatní nastavení jsou pro obojí stejná:
 
 - **{{ui:toolInsert.clearance}}:** mezera mezi nástrojem a stěnou jeho lůžka, 0 až 5 mm. S 0,5 mm jde nástroj snadno dovnitř i ven a přitom se neposouvá. Nástroje, které leží blíž u sebe než dvojnásobek této mezery nebo než 1,5 mm, mají jedno společné lůžko.
@@ -293,7 +297,7 @@ Ostatní nastavení jsou pro obojí stejná:
 V poli {{ui:toolInsert.base}} zvolíte, k čemu vložka je:
 
 - **{{ui:toolInsert.base.box}}:** blok se zaoblenými rohy ({{ui:toolInsert.cornerRadius}}). Je tak velký, kolik lůžka potřebují, plus {{ui:toolInsert.rim}} - nebo s volbou {{ui:toolInsert.fixedSize}} přesně tak široký a hluboký, jak zadáte, pro krabici nebo zásuvku, kterou jste si změřili, s lůžky uprostřed. Když lůžka potřebují víc místa, upozorní na to poznámka.
-- **{{ui:toolInsert.base.gridfinity}}:** plná krabička Gridfinity bez stohovacího okraje, která stojí v každé nosné desce, široká a hluboká tolik buněk po 42 mm, kolik lůžka potřebují (nejvýš 6 × 6), a vysoká tolik jednotek po 7 mm, kolik potřebují lůžka a dno.
+- **{{ui:toolInsert.base.gridfinity}}:** plná krabička Gridfinity bez stohovacího okraje, která stojí v každé nosné desce, široká a hluboká tolik buněk po 42 mm, kolik lůžka potřebují (nejvýš 6 × 6), a vysoká tolik jednotek po 7 mm, kolik potřebují lůžka a dno. {{ui:prop.gridfinityHalfGrid}} počítá v buňkách po 21 mm, takže krabička může být široká i 1,5 buňky.
 
 Řádek pod nastavením uvádí hotovou velikost. {{ui:toolInsert.ok}} postaví vložku doprostřed podložky jako skupinu z podnosu a jeho výřezů: otevřete skupinu, chcete-li jedno lůžko prohloubit, posunout prohlubeň pro prsty nebo změnit podnos. Než začnete velkou vložku tisknout, porovnejte jeden rozměr v pohledu se skutečným nástrojem.
 
