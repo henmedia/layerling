@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { boxInSceneReach, orthographicZoomRange, stepCameraTurn, cameraMaxDistanceOf } from "@/components/workplane/cameraRig";
 import { hasActiveClipping, type ThreeState } from "@/components/workplane/ViewportOverlays";
+import { overhangUniforms } from "@/components/workplane/viewportShapeObjects";
 import { explodedShifts, type ExplodedPart } from "@/lib/explodedShifts";
 import type { ExplodedDirection } from "@/lib/explodedView";
 import { isNonSolidShape } from "@/lib/workplaneShapes";
@@ -143,10 +144,13 @@ function withoutCut(state: ThreeState): () => void {
 export function withPartsApart<T>(state: ThreeState, draw: () => T, apart: PartsApart | null | undefined = state.partsApart): T {
   if (!apart?.percent) return draw();
   measure(state, apart);
-  // A cut through the design, its filled face and the marks on faces belong to where the parts really are.
+  // A cut through the design, its filled face, the layer looked at, the marks on faces and the stripes of the overhangs
+  // belong to where the parts really are.
   const cutBack = hasActiveClipping(state) ? withoutCut(state) : null;
-  const marks = state.flushHatchLayer.visible;
-  state.flushHatchLayer.visible = false;
+  const overhangs = overhangUniforms.uOverhangOn.value;
+  overhangUniforms.uOverhangOn.value = 0;
+  const marks = [state.flushHatchLayer, state.scene.getObjectByName("LayerView")].filter((layer): layer is THREE.Group => Boolean(layer?.visible));
+  marks.forEach((layer) => { layer.visible = false; });
   const before: Array<{ object: THREE.Object3D; matrix: THREE.Matrix4; auto: boolean }> = [];
   const move = new THREE.Matrix4();
   const toParent = new THREE.Matrix4();
@@ -169,7 +173,8 @@ export function withPartsApart<T>(state: ThreeState, draw: () => T, apart: Parts
       object.matrixAutoUpdate = auto;
       object.updateMatrixWorld(true);
     }
-    state.flushHatchLayer.visible = marks;
+    marks.forEach((layer) => { layer.visible = true; });
+    overhangUniforms.uOverhangOn.value = overhangs;
     cutBack?.();
   }
 }

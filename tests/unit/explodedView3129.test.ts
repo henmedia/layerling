@@ -1,7 +1,9 @@
 import * as THREE from "three";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { pullPartsApart, partsTogether, withPartsApart } from "@/components/workplane/partsApart";
+import { renderFrame } from "@/components/workplane/renderFrame";
 import type { ThreeState } from "@/components/workplane/ViewportOverlays";
+import { overhangUniforms } from "@/components/workplane/viewportShapeObjects";
 import { explodedShifts, type ExplodedPart } from "@/lib/explodedShifts";
 import { EXPLODED_DIRECTIONS, EXPLODED_MOST, getExplodedView, setExplodedView, subscribeToExplodedView, TOGETHER } from "@/lib/explodedView";
 import type { WorkplaneShape } from "@/types/layerling";
@@ -309,6 +311,46 @@ describe("the parts in the view", () => {
     expect(materials.map((material) => material.version)).toEqual(versions);
     // Nor does one frame ask for the next.
     expect(state.needsRender).toBe(false);
+  });
+
+  it("leaves out the layer looked at and the overhang stripes, which belong to where the parts stand", () => {
+    const state = viewWith(Object.entries(CASE).map(([id, boxes]) => ({ id, boxes })));
+    const layer = new THREE.Group();
+    layer.name = "LayerView";
+    state.scene.add(layer);
+    overhangUniforms.uOverhangOn.value = 1;
+    try {
+      const shown = () => [layer.visible, state.flushHatchLayer.visible, overhangUniforms.uOverhangOn.value];
+      pullPartsApart(state, 100, "z");
+      expect(withPartsApart(state, shown)).toEqual([false, false, 0]);
+      expect(shown()).toEqual([true, true, 1]);
+      pullPartsApart(state, 0, "z");
+      expect(withPartsApart(state, shown)).toEqual([true, true, 1]);
+    } finally {
+      overhangUniforms.uOverhangOn.value = 0;
+    }
+  });
+
+  it("leaves a see-through body its cut when the plate is shown", () => {
+    const state = viewWith(Object.entries(CASE).map(([id, boxes]) => ({ id, boxes })));
+    const plate = new THREE.Mesh(new THREE.PlaneGeometry(200, 200), new THREE.MeshBasicMaterial());
+    plate.name = "WorkplaneBase";
+    plate.rotation.x = -Math.PI / 2;
+    plate.position.y = 10;
+    state.scene.add(plate);
+    const cut = new THREE.Plane(new THREE.Vector3(1, 0, 0), 0);
+    const glass = new THREE.MeshStandardMaterial({ transparent: true, opacity: 0.4, clippingPlanes: [cut] });
+    state.shapeLayer.traverse((object) => { if (object instanceof THREE.Mesh) object.material = glass; });
+    state.scene.updateMatrixWorld(true);
+    let children = 0;
+    Object.assign(state, { sectionPlane: cut });
+    Object.assign(state.renderer, { localClippingEnabled: true, getSize: (size: THREE.Vector2) => size.set(300, 200), render: (scene: THREE.Scene) => { children = scene.children.length; } });
+    const drawn = () => { renderFrame({ ...state, shapeRecords: new Map() } as ThreeState); return children - state.scene.children.length; };
+    // Together it is drawn in two halves, cut at the plate; apart it is not.
+    expect(drawn()).toBeGreaterThan(0);
+    pullPartsApart(state, 100, "z");
+    expect(withPartsApart(state, drawn)).toBe(0);
+    expect(glass.clippingPlanes).toEqual([cut]);
   });
 
   it("keeps the parts of a film where they were when it began", () => {
