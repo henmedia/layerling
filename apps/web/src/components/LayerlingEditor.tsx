@@ -99,7 +99,7 @@ import type { LightLettersPlan } from "@/lib/lightLettersPlan";
 import { meshTopSilhouette } from "@/lib/meshSilhouette";
 import { BUILT_IN_TEXT_FONTS } from "@/lib/textFontNames";
 import { clashingPockets, correctedOutline, mcpToolInsertOutlines } from "@/lib/toolInsertOutline";
-import { lightLettersOf, lightLettersShape, lightOutlineFromLoops, lightOutlineFromSvg, regeneratedLightLettersShape } from "@/lib/editorLightLetters";
+import { lightLettersInPlaceOf, lightLettersOf, lightLettersShape, lightOutlineFromLoops, lightOutlineFromSvg, regeneratedLightLettersShape } from "@/lib/editorLightLetters";
 import { regeneratedToolInsertShape, TOOL_PHOTO_SIDE, toolDrawingFromSvg, toolDrawingPicture, toolInsertOf, toolInsertShape, toolPhotoSheet } from "@/lib/editorToolInsert";
 import { MAX_PAPER_SIDE, MIN_PAPER_SIDE, PAPER_FORMAT_IDS, normalizePaperFormat, type PaperCorners } from "@/lib/paperPhoto";
 import {
@@ -467,7 +467,7 @@ import { joinWrapBounds, meshWrapBounds, type CylinderWrapBounds, type CylinderW
 import { wrapMeshWithKernel } from "@/lib/cylinderWrapSolid";
 import { canTakeAnyRotationAsZero, canTakeGroupRotationAsZero, frameAlignedToFace, groupAlignedToFrame, groupPartsForAlignedFrame, groupPartsForRotationAsZero, groupTakenAsZero, notesOnNewFrame, notesOnRebuiltBody, rotationTakenAsZero, shapeAlignedToFrame, type AlignedFrame } from "@/lib/rotationZero";
 import { surfaceTextureSizesToRefill } from "@/lib/surfaceTextureScale";
-import { SURFACE_TEXTURE_MAX_MASK_TRIANGLES, surfaceTextureAsMade, surfaceTextureToChange, SURFACE_TEXTURE_AXES, SURFACE_TEXTURE_CAP_EDGES, SURFACE_TEXTURE_CAP_STYLES, SURFACE_TEXTURE_CARBON_WEAVES, SURFACE_TEXTURE_BARK_TYPES, SURFACE_TEXTURE_BRICK_BONDS, SURFACE_TEXTURE_SIDING_BOARDS, SURFACE_TEXTURE_ROOF_TYPES, SURFACE_TEXTURE_TIMBER_BRACINGS, SURFACE_TEXTURE_BUMP_GRIDS, SURFACE_TEXTURE_TOPO_STYLES, SURFACE_TEXTURE_CRACK_STARTS, SURFACE_TEXTURE_CRACK_STYLES, SURFACE_TEXTURE_DETAILS, SURFACE_TEXTURE_DIRECTIONS, SURFACE_TEXTURE_IMAGES, SURFACE_TEXTURE_LIMITS, SURFACE_TEXTURE_PATTERNS, SURFACE_TEXTURE_PROFILES, SURFACE_TEXTURE_PROJECTIONS, SURFACE_TEXTURE_TILINGS, SURFACE_TEXTURE_FACE_NAMES, normalizeSurfaceTextureFaces, normalizeSurfaceTextureRegion, SURFACE_TEXTURE_MAX_REGION_POINTS, surfaceTextureFacePick, surfaceTexturePickedFaceIds, surfaceTextureRegionFromLasso, toggleSurfaceTexturePickedFace, type SurfaceTextureFace, type SurfaceTextureFacePick, type SurfaceTextureRegion, SURFACE_TEXTURE_WOOD_CUTS, SURFACE_TEXTURE_WOOD_TYPES, type SurfaceTextureMask, type SurfaceTextureSettings } from "@/lib/surfaceTexture";
+import { roofAsSaved, SURFACE_TEXTURE_MAX_MASK_TRIANGLES, surfaceTextureAsMade, surfaceTextureToChange, SURFACE_TEXTURE_AXES, SURFACE_TEXTURE_CAP_EDGES, SURFACE_TEXTURE_CAP_STYLES, SURFACE_TEXTURE_CARBON_WEAVES, SURFACE_TEXTURE_BARK_TYPES, SURFACE_TEXTURE_BRICK_BONDS, SURFACE_TEXTURE_SIDING_BOARDS, SURFACE_TEXTURE_ROOF_TYPES, SURFACE_TEXTURE_TIMBER_BRACINGS, SURFACE_TEXTURE_BUMP_GRIDS, SURFACE_TEXTURE_TOPO_STYLES, SURFACE_TEXTURE_CRACK_STARTS, SURFACE_TEXTURE_CRACK_STYLES, SURFACE_TEXTURE_DETAILS, SURFACE_TEXTURE_DIRECTIONS, SURFACE_TEXTURE_IMAGES, SURFACE_TEXTURE_LIMITS, SURFACE_TEXTURE_PATTERNS, SURFACE_TEXTURE_PROFILES, SURFACE_TEXTURE_PROJECTIONS, SURFACE_TEXTURE_TILINGS, SURFACE_TEXTURE_FACE_NAMES, normalizeSurfaceTextureFaces, normalizeSurfaceTextureRegion, SURFACE_TEXTURE_MAX_REGION_POINTS, surfaceTextureFacePick, surfaceTexturePickedFaceIds, surfaceTextureRegionFromLasso, toggleSurfaceTexturePickedFace, type SurfaceTextureFace, type SurfaceTextureFacePick, type SurfaceTextureRegion, SURFACE_TEXTURE_WOOD_CUTS, SURFACE_TEXTURE_WOOD_TYPES, type SurfaceTextureMask, type SurfaceTextureSettings } from "@/lib/surfaceTexture";
 import { normalizeSurfaceTextureOwnImage, SURFACE_TEXTURE_OWN_IMAGE_SIZE } from "@/lib/surfaceTextureImages";
 import { SURFACE_TEXT_FONTS, surfaceTextOutline } from "@/lib/surfaceTextOutline";
 import { surfaceTextureCardStaysOpen } from "@/lib/inspectorCards";
@@ -25062,7 +25062,7 @@ export function LayerlingEditor({
     if (historyJumpRef.current !== sourceHistoryJump) throw new Error(t("threadInsert.status.changedWhile"));
     const body = bodyId ? shapesRef.current.find((shape) => shape.id === bodyId) : undefined;
     if (body && bodyLocked(body)) throw new Error(bodyLockRefusalMessage([body]));
-    const [sign] = body ? [canonicalizeShape({ ...built, x: body.x, z: body.z, elevation: meshAabb(body).minY })] : ontoActivePlate([built]);
+    const [sign] = body ? [lightLettersInPlaceOf(built, body)] : ontoActivePlate([built]);
     if (!commitShapes([...shapesRef.current.filter((shape) => shape.id !== body?.id), sign], [sign.id], t("status.lightLettersAdded"))) return;
     setLightLettersPanelOpen(false);
     return sign.id;
@@ -29713,7 +29713,7 @@ export function LayerlingEditor({
         } else {
           // The sign stands where the body lay it was made from; the body itself stays unless it is asked away.
           const takes = body && params.replace === true ? body.id : null;
-          const [placed] = body ? [canonicalizeShape({ ...built, x: body.x, z: body.z, elevation: meshAabb(body).minY })] : ontoActivePlate([built]);
+          const [placed] = body ? [lightLettersInPlaceOf(built, body)] : ontoActivePlate([built]);
           if (takes && currentShapes().some((shape) => shape.id === takes && bodyLocked(shape))) throw new Error("Unlock the body first, or leave replace out");
           if (!commitShapes([...currentShapes().filter((shape) => shape.id !== takes), canonicalizeShape({ ...placed, ...named })], placed.id, t("status.lightLettersAdded"))) throw new Error(commitRefusalRef.current ?? t("lightLetters.failed"));
         }
@@ -30955,7 +30955,7 @@ export function LayerlingEditor({
             if (key === "timberGrain" && isBool(given[key])) return;
             if (!omitted(given[key]) && !isNum(given[key])) throw new Error(`${where}${key} must be a number`);
           });
-          ["keepEdges", "outside", "inside", "crackGold", "imageInvert", "tileFromBottom", "patternPart", "brickLoose", "discardBrickChanges", "textVertical"].forEach((key) => {
+          ["keepEdges", "outside", "inside", "crackGold", "imageInvert", "tileFromBottom", "patternPart", "brickLoose", "discardBrickChanges", "textVertical", "roofPerCourse"].forEach((key) => {
             if (omitted(given[key]) || (key === "textVertical" && given[key] === null)) return;
             if (!isBool(given[key], lenient || key === "textVertical")) throw new Error(`${where}${key} must be true or false`);
           });
@@ -30993,7 +30993,7 @@ export function LayerlingEditor({
         } else masks = madeToKeep(() => surfaceTextureMasksFor(source, currentShapes()));
         // A change keeps the settings it does not name - faces named anew without a region take the region's place, and a
         // scale named anew sets the sizes not named.
-        const settings = { ...surfaceTextureToChange({ ...(under ? { ...target.surfaceTexture, ...surfaceTextureSizesToRefill(target.surfaceTexture ?? {}, params) } : {}), ...(params.faces !== undefined && params.region === undefined ? { region: null } : {}), ...params }), masks };
+        const settings = { ...surfaceTextureToChange({ roofPerCourse: true, ...(under ? { ...roofAsSaved(target.surfaceTexture), ...surfaceTextureSizesToRefill(target.surfaceTexture ?? {}, params) } : {}), ...(params.faces !== undefined && params.region === undefined ? { region: null } : {}), ...params }), masks };
         if (settings.pattern === "text") {
           // A font of one's own may be named by its name as well as by its id; a name nobody knows is refused.
           const font = mcpTextFont(settings.textFont) ?? settings.textFont;
@@ -31011,7 +31011,7 @@ export function LayerlingEditor({
             if (!entry || typeof entry !== "object") throw new Error(`layers[${index}] must be settings like the first layer's`);
             const given = entry as Record<string, unknown>;
             validateSurfaceLayer(given, `layers[${index}].`, false, true);
-            const layer = { ...surfaceTextureToChange(given), masks };
+            const layer = { ...surfaceTextureToChange({ roofPerCourse: true, ...given }), masks };
             if (!surfaceTextureLayerPlaced(layer)) throw new Error(`layers[${index}] needs faces of its own (by name or as picked), a region, or a text: without them it would cover the first layer`);
             if (layer.pattern === "text") {
               const font = mcpTextFont(layer.textFont) ?? layer.textFont;

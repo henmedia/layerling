@@ -9,7 +9,7 @@ import { normalizeShapedFullness, normalizeShapedRim, normalizeShapedSide, norma
 import { TURNING_KNOB_KEYS, turningKnobFieldsOf, turningKnobPlan } from "@/lib/turningKnob";
 import { SHELF_CONNECTOR_KEYS, shelfConnectorFieldsOf, shelfConnectorPlan } from "@/lib/shelfConnector";
 import { PIPE_FITTING_KEYS, pipeFittingFieldsOf, pipeFittingHasBranch, pipeFittingPlan } from "@/lib/pipeFittingPlan";
-import { PANEL_SCALE_KEYS, panelScaleDialShowsNumbers, panelScaleLinearNumberSide, panelScaleSettings } from "@/lib/panelScale";
+import { PANEL_SCALE_KEYS, panelScaleDialShowsNumbers, panelScaleLinearNumberSide, panelScaleSettings, panelScaleWords } from "@/lib/panelScale";
 import { bentTubeBellPlanFromSettings, tubeBellPlan } from "@/lib/tubeBell";
 import { bentTubeSettings } from "@/lib/bentTubeGeometry";
 import { channelDovetailPlan } from "@/lib/uChannelDovetail";
@@ -755,11 +755,12 @@ function mcpPanelScaleSettings(shape: WorkplaneShape): Record<string, string | n
   return {
     panelScaleType: s.panelScaleType,
     ...(isDial
-      ? { panelScaleDiameter: s.panelScaleDiameter, panelScaleAngle: s.panelScaleAngle, panelScaleArc: s.panelScaleArc }
+      ? { panelScaleDiameter: s.panelScaleDiameter, panelScaleAngle: s.panelScaleAngle, panelScaleRotation: s.panelScaleRotation, panelScaleArc: s.panelScaleArc }
       : { panelScaleLength: s.panelScaleLength }),
-    panelScaleFrom: s.panelScaleFrom,
-    panelScaleTo: s.panelScaleTo,
-    panelScaleSteps: s.panelScaleSteps,
+    // Words set the major ticks themselves; the values and steps are only read without them.
+    ...(panelScaleWords(s.panelScaleLabels).length > 0
+      ? { panelScaleLabels: s.panelScaleLabels }
+      : { panelScaleFrom: s.panelScaleFrom, panelScaleTo: s.panelScaleTo, panelScaleSteps: s.panelScaleSteps }),
     panelScaleMinor: s.panelScaleMinor,
     panelScaleTickLength: s.panelScaleTickLength,
     panelScaleTickWidth: s.panelScaleTickWidth,

@@ -318,6 +318,11 @@ export async function lightLettersShape(input: LightLettersSettings, outline: Li
   return canonicalizeShape({ ...upright, elevation: -meshAabb(upright).minY });
 }
 
+/** A new sign where a body stands: on the middle of it, its lowest point where the body's is, one that stands on sockets too. */
+export function lightLettersInPlaceOf(sign: WorkplaneShape, body: WorkplaneShape): WorkplaneShape {
+  return canonicalizeShape({ ...sign, x: body.x, z: body.z, elevation: (sign.elevation ?? 0) + meshAabb(body).minY - meshAabb(sign).minY });
+}
+
 /** What a shape keeps of how its sign was made, or null for any other shape. */
 export function lightLettersOf(shape: WorkplaneShape | null | undefined): LightLettersRecord | null {
   return shape?.lightLetters ? normalizeLightLettersRecord(shape.lightLetters) : null;

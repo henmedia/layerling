@@ -6,7 +6,8 @@
 // Bambu Lab P3C: https://bambulab.com/en-us/p3c/faq
 // Build plate width x depth and maximum print height in millimetres, for the
 // printer's standard 0.4 mm nozzle profile. A round plate (a delta printer's)
-// is as wide and deep as its diameter.
+// is as wide and deep as its diameter. nozzleAreas are the strips at the left
+// and right edge that only the left or only the right of two nozzles reaches.
 
 export type PrinterPreset = {
   id: string;
@@ -16,6 +17,7 @@ export type PrinterPreset = {
   depth: number;
   height: number;
   round?: boolean;
+  nozzleAreas?: { left: number; right: number };
 };
 
 export const PRINTER_PRESETS_SOURCE = "OrcaSlicer f9dab98";
@@ -31,11 +33,11 @@ export const PRINTER_PRESETS: readonly PrinterPreset[] = [
   {"id":"bambu-lab-x1","vendor":"Bambu Lab","model":"X1","width":256,"depth":256,"height":250},
   {"id":"bambu-lab-x1-carbon","vendor":"Bambu Lab","model":"X1 Carbon","width":256,"depth":256,"height":250},
   {"id":"bambu-lab-x1e","vendor":"Bambu Lab","model":"X1E","width":256,"depth":256,"height":250},
-  {"id":"bambu-lab-x2d","vendor":"Bambu Lab","model":"X2D","width":256,"depth":256,"height":261},
+  {"id":"bambu-lab-x2d","vendor":"Bambu Lab","model":"X2D","width":256,"depth":256,"height":261,"nozzleAreas":{"left":20.5,"right":0}},
   {"id":"bambu-lab-h2s","vendor":"Bambu Lab","model":"H2S","width":340,"depth":320,"height":340},
-  {"id":"bambu-lab-h2d","vendor":"Bambu Lab","model":"H2D","width":350,"depth":320,"height":325},
-  {"id":"bambu-lab-h2d-pro","vendor":"Bambu Lab","model":"H2D Pro","width":350,"depth":320,"height":325},
-  {"id":"bambu-lab-h2c","vendor":"Bambu Lab","model":"H2C","width":330,"depth":320,"height":325},
+  {"id":"bambu-lab-h2d","vendor":"Bambu Lab","model":"H2D","width":350,"depth":320,"height":325,"nozzleAreas":{"left":25,"right":25}},
+  {"id":"bambu-lab-h2d-pro","vendor":"Bambu Lab","model":"H2D Pro","width":350,"depth":320,"height":325,"nozzleAreas":{"left":25,"right":25}},
+  {"id":"bambu-lab-h2c","vendor":"Bambu Lab","model":"H2C","width":330,"depth":320,"height":325,"nozzleAreas":{"left":25,"right":5}},
   {"id":"bambu-lab-h3c","vendor":"Bambu Lab","model":"H3C","width":330,"depth":320,"height":325},
   {"id":"prusa-mini","vendor":"Prusa","model":"MINI","width":180,"depth":180,"height":180},
   {"id":"prusa-mk3s","vendor":"Prusa","model":"MK3S","width":250,"depth":210,"height":210},

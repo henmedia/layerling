@@ -328,6 +328,8 @@ Onder {{ui:workspace.customSnapGrids}} op dezelfde plek voeg je eigen snapstappe
 
 {{ui:workspace.browserBackLeaves}}: Terug in de browser leidt van een ontwerp naar de startpagina. Zet dit uit als een kantelend muiswiel of een zijknop van de muis je per ongeluk uit een ontwerp gooit; Terug houdt het ontwerp dan open, en met de startknop verlaat je het nog steeds. Zolang je de middelste knop ingedrukt houdt om het beeld te verschuiven, wordt Terug sowieso genegeerd.
 
+{{ui:workspace.cornerRulerColor}}: de armen, maatstreepjes en grepen van de winkelhaak krijgen deze kleur, in elk ontwerp in deze browser. Zonder eigen kleur zijn ze bruin in de lichte kleurenschema's en oranje in de donkere; de ronde pijl in het kleurveld zet dat terug.
+
 {{ui:workspace.startWithCornerRuler}}: elk nieuw ontwerp in deze browser begint dan met een winkelhaak in de oorsprong, zie [Meten en notities](chapter:measuring-and-notes). Ontwerpen die je al hebt blijven zoals ze zijn, en een winkelhaak die je uit een ontwerp verwijdert, blijft weg. Daaronder kies je bij {{ui:workspace.startCornerRulerPlace}} {{ui:workspace.startCornerRulerPlace.origin}} of {{ui:workspace.startCornerRulerPlace.plateCorner}}: de winkelhaak beslaat dan de bouwplaat van het ontwerp, met de hoek linksvoor.
 
 ### Werkvlak: plaat en printer
