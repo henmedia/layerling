@@ -4533,7 +4533,7 @@ export function LayerlingEditor({
     let shownTimer: number | null = null;
     const unsubscribe = subscribeGeometryBusy((busy) => {
       if (busy) {
-        shownTimer ??= window.setTimeout(() => setNotice(t("status.computing"), true), 300);
+        shownTimer ??= window.setTimeout(() => setNotice(t("status.computing"), "working"), 300);
         return;
       }
       if (shownTimer !== null) window.clearTimeout(shownTimer);
@@ -34720,11 +34720,19 @@ export function LayerlingEditor({
         setNotice(t("status.lylUnavailable"), true);
         return none;
       }
-      setNotice(t("status.validatingFile", { name: projectFiles[0].name }), true);
+      const validating = t("status.validatingFile", { name: projectFiles[0].name });
+      setNotice(validating, "working");
       // An opening that takes long says so here too, with the step it is on (#1639).
-      const result = await onOpenLylProjectFile(projectFiles[0], undefined, fileHandle, { onSlow: (message) => setNotice(message, "stay") });
+      let result: Awaited<ReturnType<typeof onOpenLylProjectFile>>;
+      try {
+        result = await onOpenLylProjectFile(projectFiles[0], undefined, fileHandle, { onSlow: (message) => setNotice(message, "working") });
+      } catch (error) {
+        if (noticeRef.current === validating) dismissNotice();
+        throw error;
+      }
       if (result?.recoverAction) setNotice(result.message, "stay", result.recoverAction);
       else if (result?.message) setNotice(result.message);
+      else if (noticeRef.current === validating) dismissNotice();
       if (result?.ok !== false) setTopPanel(null);
       return none;
     }
