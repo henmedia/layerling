@@ -2,6 +2,8 @@ import { LANGUAGES } from "@/lib/languages";
 
 /** Where the languages a person wants to see in the language list are kept (Discussion #2432). */
 export const LANGUAGE_LIST_STORAGE_KEY = "layerling.languageList";
+/** Sent to the window when the short language list changes, so the offline copy keeps those languages too. */
+export const LANGUAGE_LIST_CHANGED_EVENT = "layerling:language-list-changed";
 
 /** What this visit chose when the browser refused to store it: the list then holds for the visit only. */
 let visitChoice: readonly string[] | null | undefined;
@@ -37,5 +39,8 @@ export function writeLanguageList(list: readonly string[] | null) {
   } catch {
     // A browser that refuses storage keeps the choice for this visit only.
     visitChoice = choice;
+  }
+  if (typeof window.dispatchEvent === "function" && typeof Event === "function") {
+    window.dispatchEvent(new Event(LANGUAGE_LIST_CHANGED_EVENT));
   }
 }

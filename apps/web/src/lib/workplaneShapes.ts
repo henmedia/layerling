@@ -1025,6 +1025,9 @@ export function canonicalizeShape(unrepaired: WorkplaneShape): WorkplaneShape {
   if (next.archPartPotUpright !== undefined) {
     next.archPartPotUpright = shape.kind === "archPart" && next.archPartPotUpright === true ? true : undefined;
   }
+  if (next.eggV2 !== undefined) {
+    next.eggV2 = shape.kind === "egg" && next.eggV2 === true ? true : undefined;
+  }
   if (next.brickV2 !== undefined) {
     next.brickV2 = shape.kind === "brick" && next.brickV2 === true ? true : undefined;
   }
@@ -1359,6 +1362,7 @@ export function workplaneShapesEqual(a: WorkplaneShape, b: WorkplaneShape) {
     a.shelfConnectorBraceSize === b.shelfConnectorBraceSize &&
     a.shelfConnectorBaseScrews === b.shelfConnectorBaseScrews &&
     a.shelfConnectorSideScrews === b.shelfConnectorSideScrews &&
+    a.shelfConnectorCountersinkInside === b.shelfConnectorCountersinkInside &&
     a.shelfConnectorScrewHole === b.shelfConnectorScrewHole &&
     a.shelfConnectorScrewHead === b.shelfConnectorScrewHead &&
     a.shelfConnectorStandOnCorner === b.shelfConnectorStandOnCorner &&
@@ -1372,9 +1376,11 @@ export function workplaneShapesEqual(a: WorkplaneShape, b: WorkplaneShape) {
     a.pipeFittingEndAConnection === b.pipeFittingEndAConnection &&
     a.pipeFittingEndADiameter === b.pipeFittingEndADiameter &&
     a.pipeFittingEndALength === b.pipeFittingEndALength &&
+    a.pipeFittingEndACentre === b.pipeFittingEndACentre &&
     a.pipeFittingEndBConnection === b.pipeFittingEndBConnection &&
     a.pipeFittingEndBDiameter === b.pipeFittingEndBDiameter &&
     a.pipeFittingEndBLength === b.pipeFittingEndBLength &&
+    a.pipeFittingEndBCentre === b.pipeFittingEndBCentre &&
     a.pipeFittingEndCConnection === b.pipeFittingEndCConnection &&
     a.pipeFittingEndCDiameter === b.pipeFittingEndCDiameter &&
     a.pipeFittingEndCLength === b.pipeFittingEndCLength &&
@@ -1409,6 +1415,7 @@ export function workplaneShapesEqual(a: WorkplaneShape, b: WorkplaneShape) {
     a.eggOpenWallWeb === b.eggOpenWallWeb &&
     a.eggOpenWallSeed === b.eggOpenWallSeed &&
     a.eggOpenWallSupportFree === b.eggOpenWallSupportFree &&
+    a.eggV2 === b.eggV2 &&
     a.eggTeeth === b.eggTeeth &&
     a.eggToothHeight === b.eggToothHeight &&
     a.eggCrackAt === b.eggCrackAt &&
@@ -1903,6 +1910,8 @@ export function workplaneShapesEqual(a: WorkplaneShape, b: WorkplaneShape) {
     a.towerPin === b.towerPin &&
     a.towerPinLength === b.towerPinLength &&
     a.towerPlay === b.towerPlay &&
+    a.towerScale === b.towerScale &&
+    a.towerMinRod === b.towerMinRod &&
     a.panelScaleType === b.panelScaleType &&
     a.panelScaleDiameter === b.panelScaleDiameter &&
     a.panelScaleAngle === b.panelScaleAngle &&
@@ -1977,6 +1986,7 @@ export function workplaneShapesEqual(a: WorkplaneShape, b: WorkplaneShape) {
     a.boxFrameX === b.boxFrameX &&
     a.boxFrameY === b.boxFrameY &&
     a.boxFrameZ === b.boxFrameZ &&
+    a.boxFrameEven === b.boxFrameEven &&
     a.boxFrameInnerOwn === b.boxFrameInnerOwn &&
     a.boxFrameInnerRadius === b.boxFrameInnerRadius &&
     a.boxFrameInnerEach === b.boxFrameInnerEach &&

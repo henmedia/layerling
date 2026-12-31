@@ -7,7 +7,7 @@ summary: Näin käynnistät layerling-ohjelman tavallisen ohjelman tavoin myös 
 
 layerling voidaan asentaa kuten tavallinen ohjelma. Silloin se saa oman kuvakkeen ja oman ikkunan ilman osoitepalkkia. Ensimmäisen käynnin jälkeen se käynnistyy myös **ilman verkkoyhteyttä**. Suunnitelmasi säilyvät omalla tietokoneellasi. Asentaminen kannattaa: sovellus käynnistyy nopeammin, koska sitä ei tarvitse ladata joka kerta uudelleen, se toimii ilman verkkoyhteyttä ja säästää palvelinta. Et menetä mitään, sillä layerling ilmoittaa silti, kun uusi versio on saatavilla. Tämä myös suojaa suunnitelmiasi: Macin sekä iPhonen ja iPadin Safari tyhjentää sellaisen verkkosivuston tallennetut tiedot, jolla ei ole käyty seitsemään päivään – mutta ei asennetun sovelluksen tietoja.
 
-Ensimmäisellä kerralla layerling tallentaa taustalla paikallisen kopion (noin 100 Mt). Heti kun se on valmis, oikeaan alakulmaan ilmestyy ilmoitus {{ui:offlineReady.title}}. Odota sitä, ennen kuin katkaiset verkkoyhteyden ensimmäisen kerran.
+Ensimmäisellä kerralla layerling tallentaa taustalla paikallisen kopion (noin 100 Mt). Heti kun se on valmis, oikeaan alakulmaan ilmestyy ilmoitus {{ui:offlineReady.title}}. Odota sitä, ennen kuin katkaiset verkkoyhteyden ensimmäisen kerran. Käyttöliittymän kielistä offline-kopiossa ovat englanti ja täällä käyttämäsi kielet; valitse muu kieli kerran verkkoyhteyden aikana, niin sekin toimii ilman yhteyttä.
 
 Aloitussivulla näkyy vihje, jossa on painike {{ui:installHint.install}}, jos selaimesi tukee asentamista. Muussa tapauksessa:
 

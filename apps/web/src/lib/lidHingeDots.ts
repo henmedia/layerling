@@ -182,7 +182,7 @@ export function lidHingeDotParts(
   runtime: ManifoldToplevel,
   dots: LidHingeDots,
   plan: LidHingeDotPlan,
-  room: { bottom: number; wallTop: number; clearFrom: number; top: number; wallAt: (z: number, from: number, to: number) => number },
+  room: { bottom: number; wallTop: number; clearFrom: number; top: number; wallAt: (z: number, from: number, to: number) => number; wallReach?: number },
   keep: Keep,
 ): ManifoldSolid[] {
   const box = (from: readonly [number, number, number], to: readonly [number, number, number]) =>
@@ -192,16 +192,19 @@ export function lidHingeDotParts(
   const inner = plan.axisY - dots.radius;
   const high = Math.max(room.top, plan.axisZ + dots.radius) + 1;
   const onBed = plan.low <= room.bottom + 1e-9;
+  const wallReach = room.wallReach ?? WALL_REACH;
   const [left, , right] = plan.segments;
   const solids = dotSolids(runtime, dots, plan, 0, Math.min(0.5, dots.leaf / 2), keep);
   return ([[left, left[1], -1], [right, right[0], 1]] as const).map(([[from, to], face, away], index) => {
     // The underside rises at 45 degrees from the wall to the outer face, through (backY, low): it starts where the wall is.
     const slopeAt = (y: number) => plan.low + (y - plan.backY);
-    const at = (z: number) => room.wallAt(Math.max(room.bottom, z), from, to) - WALL_REACH;
+    const at = (z: number) => room.wallAt(Math.max(room.bottom, z), from, to) - wallReach;
     const foot = onBed ? at(root) : at(slopeAt(at(plan.low)));
     const head = at(room.wallTop);
+    const footZ = onBed ? room.bottom : slopeAt(foot);
     const profile: [number, number][] = [
-      [foot, onBed ? room.bottom : slopeAt(foot)],
+      [foot, Math.max(room.bottom, footZ)],
+      ...(!onBed && footZ < room.bottom ? [[plan.backY + (room.bottom - plan.low), room.bottom] as [number, number]] : []),
       [outer, onBed ? room.bottom : slopeAt(outer)],
       [outer, plan.axisZ],
       [head, Math.max(room.wallTop, room.bottom)],

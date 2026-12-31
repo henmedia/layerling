@@ -222,12 +222,27 @@ const UP: Vec3 = [0, 1, 0];
  * where the two 45-degree lines that just touch the cell would meet, so a cell that is pointed already stays as it is.
  * The cell only ever becomes smaller, so the bars between the cells keep their width. `part` is the part of the block in
  * the wall, which the peak is measured on, and `wallNormal` the outward normal of the wall at the cell. A wall lying
- * nearly flat has no ceiling over its holes and is left alone.
+ * nearly flat has no ceiling over its holes and is left alone. `pitch` is how much a roof plane rises along the wall for
+ * each mm across it: 1 for the 45 degrees, more for a steeper peak.
  */
-export function pointedCellTop(faces: Face[], part: Face[], wallNormal: Vec3, up: Vec3 = UP): Face[] {
+export function pointedCellTop(faces: Face[], part: Face[], wallNormal: Vec3, up: Vec3 = UP, pitch = 1): Face[] {
+  const roof = pointedRoof(faces, part, wallNormal, up, pitch);
+  if (!roof) return faces;
+  const { side, rise, peakAcross, peak } = roof;
+  // The roof planes run through the wall: the ceiling they leave is nowhere flatter than 45 degrees, however it leans.
+  const share = pitch === 1 ? Math.SQRT1_2 : 1 / Math.hypot(1, pitch);
+  const across = scaled(side, pitch);
+  const rising: Vec3 = scaled(sub(rise, across), share);
+  const falling: Vec3 = scaled([rise[0] + across[0], rise[1] + across[1], rise[2] + across[2]], share);
+  const cut = clipConvex(faces, rising, (peak - pitch * peakAcross) * share);
+  return cut.length === 0 ? cut : clipConvex(cut, falling, (peak + pitch * peakAcross) * share);
+}
+
+/** Where the pointed top of a cell has its peak: the directions across and up the wall, and the peak measured along them. Null where it gets none. */
+export function pointedRoof(faces: Face[], part: Face[], wallNormal: Vec3, up: Vec3 = UP, pitch = 1) {
   const along = cross(up, wallNormal);
   const run = length(along);
-  if (run < 0.25 || faces.length === 0) return faces;
+  if (run < 0.25 || faces.length === 0) return null;
   // The cell as seen face on: across the wall (horizontal) and up along the wall. Up is taken along the wall, not
   // straight up: the block reaches through the wall along its normal, and measured straight up a wall leaning inward
   // had its inner end so much lower than its outer one that the roof closed whole cells.
@@ -236,13 +251,13 @@ export function pointedCellTop(faces: Face[], part: Face[], wallNormal: Vec3, up
   const flat = (part.length > 0 ? part : faces).flat().map((p) => [dot(side, p), dot(rise, p)] as const);
   let rightRoof = -Infinity, leftRoof = -Infinity;
   for (const [across, up] of flat) {
-    rightRoof = Math.max(rightRoof, up + across);
-    leftRoof = Math.max(leftRoof, up - across);
+    rightRoof = Math.max(rightRoof, up + pitch * across);
+    leftRoof = Math.max(leftRoof, up - pitch * across);
   }
-  // Where the two touching 45-degree lines meet, and the height of the cell's top there: the peak. A cell's top can sink
+  // Where the two touching roof lines meet, and the height of the cell's top there: the peak. A cell's top can sink
   // a little from the outside of a curved wall to its inside, and its height at any one place is highest somewhere
   // between, so the lower of the two ends is taken: then no flat bit is left at the peak on either side of the wall.
-  const peakAcross = (rightRoof - leftRoof) / 2;
+  const peakAcross = (rightRoof - leftRoof) / (2 * pitch);
   const depths = (part.length > 0 ? part : faces).flat().map((p) => dot(wallNormal, p));
   const outside = Math.max(...depths), inside = Math.min(...depths);
   let peak = Infinity;
@@ -257,12 +272,7 @@ export function pointedCellTop(faces: Face[], part: Face[], wallNormal: Vec3, up
     }
     if (top > -Infinity) peak = Math.min(peak, top);
   }
-  if (!Number.isFinite(peak)) return faces;
-  // The roof planes run through the wall: the ceiling they leave is nowhere flatter than 45 degrees, however it leans.
-  const rising: Vec3 = scaled(sub(rise, side), Math.SQRT1_2);
-  const falling: Vec3 = scaled([rise[0] + side[0], rise[1] + side[1], rise[2] + side[2]], Math.SQRT1_2);
-  const cut = clipConvex(faces, rising, (peak - peakAcross) * Math.SQRT1_2);
-  return cut.length === 0 ? cut : clipConvex(cut, falling, (peak + peakAcross) * Math.SQRT1_2);
+  return Number.isFinite(peak) ? { side, rise, peakAcross, peak } : null;
 }
 
 function boxFaces(box: Box): Face[] {
@@ -288,6 +298,8 @@ export type OpenWallCellOptions = {
   depthAt?: (seed: OpenWallSeed, faces: Face[]) => number;
   /** Print-up direction for `pointedCellTop` at this seed; defaults to world y-up. */
   upFor?: (seed: OpenWallSeed) => Vec3;
+  /** How steep the pointed top of this cell is (`pointedCellTop`'s pitch); defaults to 1, 45 degrees seen face on. */
+  pitchFor?: (seed: OpenWallSeed, faces: Face[], inWall: Face[]) => number;
   /** Optional filter/visitor on the finished convex polyhedron's faces; return false to drop a tiny or invalid cell. */
   onCell?: (faces: Face[], seed: OpenWallSeed) => boolean;
 };
@@ -375,7 +387,7 @@ export function openWallCells(
     if (faces.length > 0 && settings.supportFree && length(seed.normal) > 0.5) {
       // The peak is measured on the part of the block inside the body, not on the part reaching out into the air.
       const inWall = clipConvex(faces, seed.normal, dot(seed.normal, seed.point));
-      faces = pointedCellTop(faces, inWall, seed.normal, options?.upFor ? options.upFor(seed) : UP);
+      faces = pointedCellTop(faces, inWall, seed.normal, options?.upFor ? options.upFor(seed) : UP, options?.pitchFor ? options.pitchFor(seed, faces, inWall) : 1);
     }
     if (faces.length === 0) continue;
     if (options?.onCell && !options.onCell(faces, seed)) continue;

@@ -434,14 +434,15 @@ describe("the egg as an exact body", () => {
       expect(fromPrinterPlay("egg.gap", made({ eggParts }, play).eggGap!, play, { eggParts }), `${eggParts} ${play}`).toBe(true);
     }
 
-    expect(eggPartsPatch({ eggGap: 0.2, eggBead: 0.15 }, "slip")).toEqual({ eggParts: "slip", eggGap: 0.1 });
+    // Halves made from one piece have today's hollow, whatever the egg's age.
+    expect(eggPartsPatch({ eggGap: 0.2, eggBead: 0.15 }, "slip")).toEqual({ eggParts: "slip", eggGap: 0.1, eggV2: true });
     expect(eggPartsPatch({ eggParts: "slip", eggGap: 0.1 }, "screw")).toEqual({ eggParts: "screw", eggGap: 0.2 });
-    expect(eggPartsPatch({ eggGap: 0.3, eggBead: 0.15 }, "slip", 0.3)).toEqual({ eggParts: "slip", eggGap: 0.15 });
+    expect(eggPartsPatch({ eggGap: 0.3, eggBead: 0.15 }, "slip", 0.3)).toEqual({ eggParts: "slip", eggGap: 0.15, eggV2: true });
     // Made before the play was measured.
-    expect(eggPartsPatch({ eggGap: 0.2, eggBead: 0.15 }, "slip", 0.3)).toEqual({ eggParts: "slip", eggGap: 0.15 });
-    expect(eggPartsPatch({ eggGap: 0.25 }, "slip")).toEqual({ eggParts: "slip" });
+    expect(eggPartsPatch({ eggGap: 0.2, eggBead: 0.15 }, "slip", 0.3)).toEqual({ eggParts: "slip", eggGap: 0.15, eggV2: true });
+    expect(eggPartsPatch({ eggGap: 0.25 }, "slip")).toEqual({ eggParts: "slip", eggV2: true });
     // An egg from before the bead's setting: today's bead when it is made to click, its own while it clicks.
-    expect(eggPartsPatch({ eggGap: 0.2 }, "click")).toEqual({ eggParts: "click", eggGap: 0.2, eggBead: 0.15 });
+    expect(eggPartsPatch({ eggGap: 0.2 }, "click")).toEqual({ eggParts: "click", eggGap: 0.2, eggBead: 0.15, eggV2: true });
     expect(eggPartsPatch({ eggParts: "click", eggGap: 0.2 }, "click")).toEqual({ eggParts: "click" });
 
     // An AI's update goes the same way; what it asks for in the same call wins.

@@ -2,8 +2,10 @@ import * as THREE from "three";
 import { MeshBVH } from "three-mesh-bvh";
 import { EGG_HINGE_NECK } from "@/lib/eggHinge";
 import { eggHasHalves, isParametricEgg } from "@/lib/eggPlan";
-import { meshForShape } from "@/lib/editorMeshCore";
-import { HALVES_HOLLOW_MESSAGE, shellOpenSides, TOO_THICK_MESSAGE } from "@/lib/shellLimits";
+import { linearCarriageOf } from "@/lib/editorLinearRail";
+import { meshAabb, meshForShape } from "@/lib/editorMeshCore";
+import { LINEAR_RAILS, LINEAR_SLOT_GAP, linearCarriageSolids, linearSolidsExtent } from "@/lib/linearRails";
+import { CANNOT_HOLLOW_MESSAGE, HALVES_HOLLOW_MESSAGE, shellOpenSides, TOO_THICK_MESSAGE } from "@/lib/shellLimits";
 import type { ShellOpenings, ShellSide, WorkplaneShape } from "@/types/layerling";
 
 /**
@@ -97,8 +99,60 @@ export function hasRoomForWalls(shape: WorkplaneShape, least: number, openings: 
   return false;
 }
 
+function axisAlignedForOpenings(shape: WorkplaneShape, openSides: readonly ShellSide[]): boolean {
+  if (openSides.length === 0) return true;
+  const rightAngle = (deg: number | undefined) => {
+    const mod = Math.abs((deg ?? 0) % 90);
+    return mod < 1e-4 || Math.abs(mod - 90) < 1e-4;
+  };
+  if (rightAngle(shape.rotation) && rightAngle(shape.rotationX) && rightAngle(shape.rotationZ)) return true;
+  return rightAngle(shape.rotationX) && rightAngle(shape.rotationZ) && openSides.every((side) => side === "top" || side === "bottom");
+}
+
+function linearCarriageHollowRefusal(shape: WorkplaneShape, wall: number, openings: ShellOpenings | undefined): string | null {
+  const carriage = linearCarriageOf(shape);
+  if (!carriage || carriage.cut || shape.edgeTreatments?.length || shape.cadBrep || shape.importedMesh) return null;
+  const openSides = shellOpenSides(openings);
+  if (!axisAlignedForOpenings(shape, openSides)) return null;
+  const extent = linearSolidsExtent(linearCarriageSolids(carriage));
+  if (
+    Math.abs((shape.width ?? extent.x1 - extent.x0) - (extent.x1 - extent.x0)) > 0.05 ||
+    Math.abs((shape.height ?? extent.y1 - extent.y0) - (extent.y1 - extent.y0)) > 0.05 ||
+    Math.abs((shape.depth ?? extent.z1 - extent.z0) - (extent.z1 - extent.z0)) > 0.05
+  ) {
+    return null;
+  }
+  const box = meshAabb(shape);
+  const axes: Array<[number, ShellSide, ShellSide]> = [
+    [box.maxY - box.minY, "top", "bottom"],
+    [box.maxX - box.minX, "left", "right"],
+    [box.maxZ - box.minZ, "front", "back"],
+  ];
+  if (axes.some(([span, a, b]) => {
+    const open = Number(openSides.includes(a)) + Number(openSides.includes(b));
+    return open < 2 && span > 0 && (open === 1 ? wall : 2 * wall) >= span - 1e-6;
+  })) {
+    return TOO_THICK_MESSAGE;
+  }
+  // A solid linear carriage expands to 136-152 OCCT parts (~4-6 s in prepare). Where its cap screws
+  // overlap the rail slot (e.g. default MGN12 at slotGap 0.2) or screw-hole extensions stick out on top,
+  // OCCT cannot offset the body at any printable wall thickness. Where the cap screws clear the slot
+  // (e.g. MGN9 at default gap or MGN12 at slotGap <= 0.1), thin walls (< 0.5 mm) can still succeed,
+  // while walls >= 0.5 mm always exceed the thin end seals, oil-hole walls and top step.
+  const spec = LINEAR_RAILS[carriage.size];
+  const gap = carriage.slotGap ?? LINEAR_SLOT_GAP;
+  const slot = spec.width / 2 + gap;
+  const roof = spec.height + gap;
+  const capScrewHitsSlot = Math.hypot(Math.max(0, spec.capScrewAt.z - slot), Math.max(0, spec.capScrewAt.y - roof)) < spec.capScrew / 2;
+  if (capScrewHitsSlot || (carriage.holeReach ?? 0) > 0) return CANNOT_HOLLOW_MESSAGE;
+  if (wall >= 0.5) return TOO_THICK_MESSAGE;
+  return null;
+}
+
 /** The refusal for a body whose own walls leave no room for a hollowing inward; null where it is to be tried. */
 export function hollowedAlreadyRefusal(shape: WorkplaneShape, wall: number, openings: ShellOpenings | undefined): string | null {
+  const carriage = linearCarriageHollowRefusal(shape, wall, openings);
+  if (carriage) return carriage;
   // A hinge's knuckles and a pointed ceiling's wedge are thick enough for a bubble nobody means: the shells are asked without them.
   const shells: WorkplaneShape = isParametricEgg(shape) && eggHasHalves(shape)
     ? { ...shape, ...(shape.eggParts === "hinge" ? { eggParts: "click" as const, eggNeck: EGG_HINGE_NECK } : {}), eggPointedCeiling: false, eggOpenWall: false }

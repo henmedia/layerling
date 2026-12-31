@@ -84,18 +84,18 @@ const outward = (profile: PipeFittingProfilePoint[], rimAt: number): PipeFitting
   [...profile].reverse().map((pt) => ({ s: rimAt - pt.s, r: pt.r }));
 
 function elbowSolid(cad: OcctKernel, own: OwnShape, plan: PipeFittingPlan): ShapeHandle {
-  const { xOffset, bendRadius, angleRad } = plan;
+  const { xOffset, yOffset, bendRadius, angleRad } = plan;
   const { a, b } = plan.ends;
   const sinA = Math.sin(angleRad);
   const cosA = Math.cos(angleRad);
-  const bendStart: Vec3 = { x: xOffset, y: a.totalEndLength, z: 0 };
-  const bendEnd: Vec3 = { x: xOffset + bendRadius * (1 - cosA), y: a.totalEndLength + bendRadius * sinA, z: 0 };
+  const bendStart: Vec3 = { x: xOffset, y: yOffset + a.totalEndLength, z: 0 };
+  const bendEnd: Vec3 = { x: xOffset + bendRadius * (1 - cosA), y: bendStart.y + bendRadius * sinA, z: 0 };
 
-  const pieceA = hollowPiece(cad, own, { x: xOffset, y: 0, z: 0 }, { x: 0, y: 1, z: 0 }, { x: 1, y: 0, z: 0 }, a.outerProfile, a.innerProfile);
+  const pieceA = hollowPiece(cad, own, { x: xOffset, y: yOffset, z: 0 }, { x: 0, y: 1, z: 0 }, { x: 1, y: 0, z: 0 }, a.outerProfile, a.innerProfile);
   const endA = splitAtJoint(cad, own, pieceA, (centre) => near(centre, bendStart));
   if (endA.joint.length !== 1) throw new Error(`The pipe fitting elbow came out as ${endA.joint.length} solids`);
 
-  const bendAxis = { point: { x: xOffset + bendRadius, y: a.totalEndLength, z: 0 }, direction: { x: 0, y: 0, z: -1 } };
+  const bendAxis = { point: { x: xOffset + bendRadius, y: bendStart.y, z: 0 }, direction: { x: 0, y: 0, z: -1 } };
   const bend = splitAtJoint(cad, own, own(cad.revolve(endA.joint[0], bendAxis, angleRad)), () => true);
 
   const pieceB = hollowPiece(

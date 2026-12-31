@@ -96,7 +96,7 @@ Mais informações: [Instalar como aplicação](chapter:offline-and-install#inst
 
 ### O layerling funciona sem Internet?
 
-Sim, depois da primeira visita arranca sem rede, de preferência instalado como aplicação — assim que a cópia offline fica guardada em segundo plano, o núcleo CAD também fica no teu computador. Apenas os conjuntos de carateres japoneses e chineses e as imagens do guia são obtidos quando necessários.
+Sim, depois da primeira visita arranca sem rede, de preferência instalado como aplicação — assim que a cópia offline fica guardada em segundo plano, o núcleo CAD também fica no teu computador. Apenas os conjuntos de carateres japoneses e chineses e as imagens do guia são obtidos quando necessários. Dos idiomas da interface, a cópia offline contém o inglês e os que usas aqui; escolhe outro uma vez enquanto tiveres ligação, e também funciona offline.
 
 Mais informações: [Instalar como aplicação](chapter:offline-and-install#installing-as-an-app)
 
@@ -114,7 +114,7 @@ Mais informações: [Executar por conta própria](chapter:offline-and-install#ex
 
 ### Que navegadores e tablets funcionam?
 
-Chrome, Edge, Firefox e Safari, num computador, num tablet ou num telemóvel; a vista 3D precisa de WebGL. Há algumas coisas que só o Chrome e o Edge conseguem fazer: gravar nos teus próprios ficheiros e pastas, usar a pasta de cópias de segurança e abrir ficheiros .lyl com um duplo clique. Num tablet, um dedo faz o que faz o botão esquerdo do rato. O Brave também consegue gravar nos teus ficheiros e na pasta de cópias, se abrires `brave://flags`, puseres **File System Access API** em Enabled e reiniciares o Brave; aí vem desligado de início. Num tablet, uma pressão longa abre o menu de clique direito com {{ui:contextMenu.selectMultiple}}, dois dedos fazem zoom e movem a vista, e {{ui:camera.touchRotate}} juntamente com o botão de pegas táteis na barra de vistas evitam movimentos acidentais; um Apple Pencil ou S Pen trabalha com maior precisão do que um dedo. No iPad ou iPhone, instale o layerling através de Partilhar → «Adicionar ao ecrã principal» para que a regra dos sete dias do Safari não apague os seus projetos.
+Chrome, Edge, Firefox e Safari, num computador, num tablet ou num telemóvel; a vista 3D precisa de WebGL. Há algumas coisas que só o Chrome e o Edge conseguem fazer: gravar nos teus próprios ficheiros e pastas, usar a pasta de cópias de segurança e abrir ficheiros .lyl com um duplo clique. Num tablet, um dedo faz o que faz o botão esquerdo do rato. O Brave também consegue gravar nos teus ficheiros e na pasta de cópias, se abrires `brave://flags`, puseres **File System Access API** em Enabled e reiniciares o Brave; aí vem desligado de início. Num tablet, uma pressão longa abre o menu de clique direito com {{ui:contextMenu.selectMultiple}}, dois dedos fazem zoom e movem a vista, e {{ui:camera.touchRotate}} juntamente com o botão de pegas táteis na barra de vistas evitam movimentos acidentais; um Apple Pencil ou S Pen trabalha com maior precisão do que um dedo. No iPad ou iPhone, instala o layerling através de Partilhar → «Adicionar ao ecrã principal» para que a regra dos sete dias do Safari não apague os teus projetos.
 
 Mais informações: [Dedos e caneta](chapter:tablet-and-touch#fingers-and-a-stylus)
 
@@ -150,7 +150,7 @@ Mais informações: [Aspeto: a vista](chapter:view-and-workplane#appearance-the-
 
 ### Porque cintilam duas faces niveladas, ou como vejo que duas faces estão niveladas?
 
-Abra as definições e procure {{ui:workspace.flushFaces}} em {{ui:workspace.appearance}}. Por predefinição está em {{ui:workspace.flushFacesHatch}}, evitando a cintilação nas faces niveladas e assinalando com hachura diagonal calma as faces planas sobrepostas dos corpos selecionados face aos restantes corpos visíveis (malhas muito finas com mais de 20 000 triângulos são omitidas). Escolha {{ui:workspace.flushFacesCalm}} se preferir uma vista estável sem quaisquer marcas, ou {{ui:workspace.flushFacesFlicker}} para repor a cintilação anterior (que varia consoante a placa gráfica e o navegador).
+Abre as definições e procura {{ui:workspace.flushFaces}} em {{ui:workspace.appearance}}. Por predefinição está em {{ui:workspace.flushFacesHatch}}, evitando a cintilação nas faces niveladas e assinalando com hachura diagonal calma as faces planas sobrepostas dos corpos selecionados face aos restantes corpos visíveis (malhas muito finas com mais de 20 000 triângulos são omitidas). Escolhe {{ui:workspace.flushFacesCalm}} se preferires uma vista estável sem quaisquer marcas, ou {{ui:workspace.flushFacesFlicker}} para repor a cintilação anterior (que varia consoante a placa gráfica e o navegador).
 
 Mais informações: [Aspeto: setas dos eixos e linhas de aresta](chapter:view-and-workplane#appearance-axis-arrows-and-edge-lines)
 
@@ -390,11 +390,23 @@ Um grupo redimensionado estica tudo o que contém, como se estivesse desenhado e
 
 Mais informações: [Redimensionar um grupo: manter furos e peças pequenas](chapter:solids-and-holes#resizing-a-group-keeping-holes-and-small-parts)
 
+### Porque é que a minha cauda de andorinha fica maior quando a transformo numa forma de corte?
+
+Para que a outra metade deslize para dentro: como forma de corte, uma {{ui:shape.dovetail}} cresce de cada lado o valor de {{ui:prop.dovetailClearance}}, 0,2 mm no início. A largura e o comprimento mostrados continuam a ser os do sólido. O mesmo acontece com a forma {{ui:shape.profileBar}}. Se só precisas de um trapézio, põe {{ui:prop.dovetailClearance}} a 0 e o corte fica exatamente do tamanho do sólido. Se a peça estiver num grupo, abre-o com {{ui:group.edit}} e seleciona a peça para a alterar.
+
+Mais informações: [Cauda de andorinha](chapter:threads-and-mechanics#cauda-de-andorinha)
+
 ### Porque é que a minha rosca mantém o mesmo tamanho quando aumento um grupo?
 
 Uma rosca numa placa ou sem uma parede redonda à volta mantém o tamanho para que o parafuso continue a servir. Uma rosca na parede de um corpo redondo, como um frasco ou uma tampa, cresce de diâmetro com ele quando aumentas o grupo por igual em ambas as direções transversais ao eixo. O passo mantém-se igual. Redimensiona ambas as metades (frasco e tampa) por igual para continuarem a encaixar. Para definir o diâmetro por ti próprio, abre o grupo ou desagrupa-o, seleciona a rosca e escreve o diâmetro.
 
 Mais informações: [Redimensionar um grupo: manter furos e peças pequenas](chapter:solids-and-holes#resizing-a-group-keeping-holes-and-small-parts)
+
+### Porque é que o meu furo roscado mede menos do que o tamanho que escrevi?
+
+A largura mostrada na vista num furo roscado inclui o chanfro da boca, que é mais largo do que a própria rosca. Se escreveres aí 97,5 mm, uma rosca com passo de 2 mm fica com cerca de 95,3 mm, e o passo também muda um pouco. Em vez disso, escreve a medida em {{ui:prop.diameter}} no painel de propriedades, para o furo e para o parafuso correspondente, e dá a ambos o mesmo valor em {{ui:prop.pitch}}. O valor de {{ui:prop.clearance}} é então somado ao furo e torna-o mais largo, nunca mais estreito. Medido entre as pontas da rosca, qualquer furo roscado é mais estreito do que o seu diâmetro.
+
+Mais informações: [Roscas para impressão 3D](chapter:threads-and-mechanics#threads-for-3d-printing)
 
 ### Porque é que o meu cilindro continua redondo quando puxo um lado?
 
@@ -418,7 +430,7 @@ Mais informações: [Agrupar](chapter:solids-and-holes#grouping)
 
 O grupo ou conjunto está bloqueado, ou a sua forma está bloqueada (o cadeado ou o escudo no topo das definições está aceso e aparece um cadeado junto às pegas). Desbloqueie com [[Ctrl]]+[[L]] (ou [[Ctrl]]+[[Shift]]+[[L]] para o bloqueio de forma), ou clique no cadeado ou no escudo nas definições ou na lista de objetos; depois {{ui:editor.tool.ungroup}} ([[Ctrl]]+[[Shift]]+[[G]]) e {{ui:inspector.separateParts}} voltam a funcionar.
 
-Se dividir, escalar ou editar um grupo for recusado com uma mensagem que indica o nome de uma peça interior, essa peça tem a forma bloqueada (o seu escudo aparece ao expandir o grupo na lista de objetos). Selecione o grupo e prima [[Ctrl]]+[[Shift]]+[[L]] ou clique no respetivo escudo para desbloquear o grupo e todas as peças com forma bloqueada no interior de uma só vez.
+Se dividir, escalar ou editar um grupo for recusado com uma mensagem que indica o nome de uma peça interior, essa peça tem a forma bloqueada (o seu escudo aparece ao expandir o grupo na lista de objetos). Seleciona o grupo e prime [[Ctrl]]+[[Shift]]+[[L]] ou clica no respetivo escudo para desbloquear o grupo e todas as peças com forma bloqueada no interior de uma só vez.
 
 Mais informações: [Agrupar](chapter:solids-and-holes#grouping)
 
@@ -436,7 +448,7 @@ Mais informações: [Alterar várias peças de uma só vez](chapter:select-and-a
 
 ### Porque é que uma zona protegida não funciona quando redimensiono uma peça pelas pegas?
 
-Uma zona protegida só funciona com os comandos que escalam ou deformam uma peça à volta dela: {{ui:scalePercent.title}} (clique com o botão direito na peça), o alongamento e {{ui:inspector.deformKeepingZones}} para um afunilamento, uma torção ou uma inclinação. Se arrastar uma pega ou escrever um tamanho, o layerling escala a peça inteira como sempre e a zona não tem efeito. Verifique também se a zona se sobrepõe à peça e se {{ui:inspector.keepShapeZone}} está marcada nas propriedades da zona.
+Uma zona protegida só funciona com os comandos que escalam ou deformam uma peça à volta dela: {{ui:scalePercent.title}} (clique com o botão direito na peça), o alongamento e {{ui:inspector.deformKeepingZones}} para um afunilamento, uma torção ou uma inclinação. Se arrastares uma pega ou escreveres um tamanho, o layerling escala a peça inteira como sempre e a zona não tem efeito. Verifica também se a zona se sobrepõe à peça e se {{ui:inspector.keepShapeZone}} está marcada nas propriedades da zona.
 
 Mais informações: [Escalar por percentagem](chapter:select-and-arrange#escalar-por-percentagem)
 
@@ -460,7 +472,7 @@ Mais informações: [Formas](chapter:shapes#adding-a-shape)
 
 ### Porque é que as linhas do meu esboço ficam finas e tracejadas, e porque não sai delas nenhum corpo?
 
-{{ui:sketch.construction}} está ativado no grupo {{ui:sketch.group.draw}}: as linhas novas são então linhas de construção, desenhadas finas e tracejadas, e nunca fazem parte do corpo. Desative no botão ou com [[6]] (enquanto não estiver a desenhar uma linha). Uma linha já desenhada volta a ser normal quando clica nela e escolhe {{ui:sketch.makeSolid}}; para várias linhas, arraste primeiro uma moldura à volta delas com {{ui:sketch.select}}. Depois feche o contorno e clique em {{ui:sketch.finishSketch}}.
+{{ui:sketch.construction}} está ativado no grupo {{ui:sketch.group.draw}}: as linhas novas são então linhas de construção, desenhadas finas e tracejadas, e nunca fazem parte do corpo. Desativa no botão ou com [[6]] (enquanto não estiveres a desenhar uma linha). Uma linha já desenhada volta a ser normal quando clicas nela e escolhes {{ui:sketch.makeSolid}}; para várias linhas, arrasta primeiro uma moldura à volta delas com {{ui:sketch.select}}. Depois fecha o contorno e clica em {{ui:sketch.finishSketch}}.
 
 Mais informações: [Linhas de construção](chapter:sketches#construction-lines)
 
@@ -472,7 +484,7 @@ Mais informações: [Esboços](chapter:sketches#making-a-body-from-it)
 
 ### Como faço um rebordo à volta de um nome, como um desvio no LightBurn?
 
-Selecione o texto e clique em {{ui:nameTag.makeLayers}} no topo das definições: as letras ficam por cima e por baixo ficam camadas mais largas, cada uma com a sua cor. Defina quanto cada camada ultrapassa as letras, retire camadas com **–**, assinale {{ui:nameTag.noHoles}} para uma base sem aberturas e acrescente {{ui:nameTag.keyring}} se precisar. Noutros sólidos, {{ui:editor.tool.offset}} com {{ui:offset.sideways}} assinalado aumenta apenas o contorno e mantém a altura.
+Seleciona o texto e clica em {{ui:nameTag.makeLayers}} no topo das definições: as letras ficam por cima e por baixo ficam camadas mais largas, cada uma com a sua cor. Define quanto cada camada ultrapassa as letras, retira camadas com **–**, assinala {{ui:nameTag.noHoles}} para uma base sem aberturas e acrescenta {{ui:nameTag.keyring}} se precisares. Noutros sólidos, {{ui:editor.tool.offset}} com {{ui:offset.sideways}} assinalado aumenta apenas o contorno e mantém a altura.
 
 Mais informações: [Layers and name tags](chapter:text#layers-and-name-tags)
 
@@ -512,7 +524,7 @@ Mais informações: [Dividir](chapter:solids-and-holes#dividir)
 
 ### Como escolho qual metade de uma divisão recebe os pinos?
 
-Com {{ui:split.connectors.plugs}}, {{ui:split.connectors.lip}}, {{ui:split.connectors.dovetail}} e {{ui:split.connectors.snaps}}, os pinos, o rebordo, a lingueta ou as aletas ficam sempre na metade atrás da seta do plano de corte (a metade menos), e os furos, o rebaixo, o rasgo ou a ranhura vão na metade para onde a seta aponta (a metade mais). Clique em {{ui:split.swapSides}} na janela {{ui:split.title}} para virar o plano 180° no lugar — as duas metades trocam os papéis sem mover o corte. Uma cauda de andorinha troca os papéis sozinha num corte em que a metade com o sinal de menos tem espaço para mais sulcos do que a metade com o sinal de mais, como numa peça engrossada só de um lado do corte; assim cada corte mantém as suas línguas.
+Com {{ui:split.connectors.plugs}}, {{ui:split.connectors.lip}}, {{ui:split.connectors.dovetail}} e {{ui:split.connectors.snaps}}, os pinos, o rebordo, a lingueta ou as aletas ficam sempre na metade atrás da seta do plano de corte (a metade menos), e os furos, o rebaixo, o rasgo ou a ranhura vão na metade para onde a seta aponta (a metade mais). Clica em {{ui:split.swapSides}} na janela {{ui:split.title}} para virar o plano 180° no lugar — as duas metades trocam os papéis sem mover o corte. Uma cauda de andorinha troca os papéis sozinha num corte em que a metade com o sinal de menos tem espaço para mais sulcos do que a metade com o sinal de mais, como numa peça engrossada só de um lado do corte; assim cada corte mantém as suas línguas.
 
 Mais informações: [Dividir](chapter:solids-and-holes#dividir)
 
@@ -536,7 +548,7 @@ Mais informações: [Envolver à volta de um cilindro](chapter:shapes#envolver-a
 
 ### Já não encontro uma peça. Onde está?
 
-Provavelmente está muito longe da placa. Abra a lista de objetos ({{ui:editor.tool.showOutliner}} ou [[Ctrl]]+[[Shift]]+[[O]]), clique na peça e prima [[F]]: a vista vai até ela, por mais longe que esteja. Para a trazer de volta à placa, escreva 0 em {{ui:prop.positionX}} e {{ui:prop.positionY}}, em {{ui:inspector.position}} nas definições da peça. Se o olho ao lado do nome estiver riscado, a peça está apenas oculta; um clique no olho volta a mostrá-la.
+Provavelmente está muito longe da placa. Abre a lista de objetos ({{ui:editor.tool.showOutliner}} ou [[Ctrl]]+[[Shift]]+[[O]]), clica na peça e prime [[F]]: a vista vai até ela, por mais longe que esteja. Para a trazer de volta à placa, escreve 0 em {{ui:prop.positionX}} e {{ui:prop.positionY}}, em {{ui:inspector.position}} nas definições da peça. Se o olho ao lado do nome estiver riscado, a peça está apenas oculta; um clique no olho volta a mostrá-la.
 
 Mais informações: [A lista de objetos](chapter:select-and-arrange#the-object-list)
 
@@ -586,7 +598,7 @@ Mais informações: [Exportar](chapter:files-and-saving#exporting)
 
 ### Porque é que o meu STL fica dez vezes maior ou menor?
 
-Um ficheiro STL não tem unidade, apenas números. O layerling escreve-os em milímetros. Um programa que os leia como centímetros mostra o modelo dez vezes maior. Escolha milímetros ao importar nesse programa, ou exporte 3MF, que indica a unidade. Se o 3MF também ficar grande, verifique a unidade no layerling: com {{ui:scale.centimeters}} em {{ui:workspace.title}}, 10 significa 100 mm. Se um programa lê os números como polegadas, o modelo aparece 25,4 vezes maior: uma peça com 3,5 polegadas (88,9 mm) de altura chega com cerca de 90 polegadas. Escolha também milímetros aí.
+Um ficheiro STL não tem unidade, apenas números. O layerling escreve-os em milímetros. Um programa que os leia como centímetros mostra o modelo dez vezes maior. Escolhe milímetros ao importar nesse programa, ou exporta 3MF, que indica a unidade. Se o 3MF também ficar grande, verifica a unidade no layerling: com {{ui:scale.centimeters}} em {{ui:workspace.title}}, 10 significa 100 mm. Se um programa lê os números como polegadas, o modelo aparece 25,4 vezes maior: uma peça com 3,5 polegadas (88,9 mm) de altura chega com cerca de 90 polegadas. Escolhe também milímetros aí.
 
 Mais informações: [Exportar](chapter:files-and-saving#exporting)
 
@@ -608,7 +620,7 @@ Mais informações: [Pintar com várias cores](chapter:shapes#painting-in-severa
 
 ### Como imprimo dois materiais, como TPU e PETG, para que fiquem bem presos?
 
-Ative o **beam interlocking** (encaixe por vigas) no fatiador: onde os dois filamentos se tocam, imprime vigas de um dentro do outro e muda a direção delas a cada poucas camadas. O OrcaSlicer, o Bambu Studio e o PrusaSlicer 2.9 têm esta função; por predefinição está desativada. Do layerling precisa de dois corpos que se toquem sem folga: corte a peça com {{ui:editor.tool.split}}, com {{ui:split.connectors}} em {{ui:split.connectors.none}}, dê a cada metade uma cor própria e exporte em 3MF. No fatiador, mantenha ambos como partes de um só objeto. Para que o próprio modelo também os segure, escolha antes {{ui:split.connectors.dovetail}}, ponha {{ui:split.connectorClearance}} a 0 e desative {{ui:split.dovetailChamfers}}. Imprima primeiro uma pequena peça de teste, pois nem todos os pares de materiais prendem igualmente bem.
+Ativa o **beam interlocking** (encaixe por vigas) no fatiador: onde os dois filamentos se tocam, imprime vigas de um dentro do outro e muda a direção delas a cada poucas camadas. O OrcaSlicer, o Bambu Studio e o PrusaSlicer 2.9 têm esta função; por predefinição está desativada. Do layerling precisas de dois corpos que se toquem sem folga: corta a peça com {{ui:editor.tool.split}}, com {{ui:split.connectors}} em {{ui:split.connectors.none}}, dá a cada metade uma cor própria e exporta em 3MF. No fatiador, mantém ambos como partes de um só objeto. Para que o próprio modelo também os segure, escolhe antes {{ui:split.connectors.dovetail}}, põe {{ui:split.connectorClearance}} a 0 e desativa {{ui:split.dovetailChamfers}}. Imprime primeiro uma pequena peça de teste, pois nem todos os pares de materiais prendem igualmente bem.
 
 Mais informações: [Dividir](chapter:solids-and-holes#dividir)
 
@@ -651,7 +663,7 @@ Mais informações: [Uma tampa para um corpo aberto](chapter:edges-and-hollowing
 
 ### Dobradiças e fechos de tampa: qual devo escolher?
 
-Nas dobradiças em {{ui:lid.hingeStyle}}, {{ui:lid.hingeStyle.outside}} abre mais e suporta clipes sem pino {{ui:lid.hingeSnap}} e tampas divididas, {{ui:lid.hingeStyle.flush}} esconde os elos na parede (abre cerca de 140°) e {{ui:lid.hingeStyle.pivot}} faz rodar uma tampa embutida em pinos laterais (cerca de 95°). Numa caixa pequena, {{ui:lid.hingeDots}} dispensa um pino que possa partir: dois ressaltos encaixam na tampa. Nos fechos em {{ui:lid.latchStyle}}, {{ui:lid.latchStyle.draw}} aperta com mais força (ideal com {{ui:lid.gasket}}), {{ui:lid.latchStyle.snap}} imprime diretamente na tampa sem peças soltas e os clipes também se imprimem no lugar com {{ui:lid.latchInPlace}}. Se imprimir em PLA e abrir a caixa com frequência, escolha {{ui:lid.latchStyle.turn}}, {{ui:lid.latchStyle.bolt}}, {{ui:lid.latchStyle.slider}} ou {{ui:lid.latchStyle.hook}}, que prendem sem fletir plástico.
+Nas dobradiças em {{ui:lid.hingeStyle}}, {{ui:lid.hingeStyle.outside}} abre mais e suporta clipes sem pino {{ui:lid.hingeSnap}} e tampas divididas, {{ui:lid.hingeStyle.flush}} esconde os elos na parede (abre cerca de 140°) e {{ui:lid.hingeStyle.pivot}} faz rodar uma tampa embutida em pinos laterais (cerca de 95°). Numa caixa pequena, {{ui:lid.hingeDots}} dispensa um pino que possa partir: dois ressaltos encaixam na tampa. Nos fechos em {{ui:lid.latchStyle}}, {{ui:lid.latchStyle.draw}} aperta com mais força (ideal com {{ui:lid.gasket}}), {{ui:lid.latchStyle.snap}} imprime diretamente na tampa sem peças soltas e os clipes também se imprimem no lugar com {{ui:lid.latchInPlace}}. Se imprimires em PLA e abrires a caixa com frequência, escolhe {{ui:lid.latchStyle.turn}}, {{ui:lid.latchStyle.bolt}}, {{ui:lid.latchStyle.slider}} ou {{ui:lid.latchStyle.hook}}, que prendem sem fletir plástico.
 
 Mais informações: [Uma tampa para um corpo aberto](chapter:edges-and-hollowing#uma-tampa-para-um-corpo-aberto)
 
@@ -663,7 +675,7 @@ Mais informações: [Quando algo não cabe](chapter:printing#when-something-does
 
 ### Como ajusto e divido uma placa base Gridfinity para a minha gaveta e impressora?
 
-Escolha a sua impressora em {{ui:workspace.title}}, ative {{ui:prop.gridfinityLargePlate}} (até 16 × 16 unidades) e introduza as medidas interiores da gaveta em {{ui:prop.gridfinityDrawerWidth}} e {{ui:prop.gridfinityDrawerDepth}}: o layerling preenche a gaveta com unidades inteiras de 42 mm e rebordo maciço menos 0,5 mm de folga. Depois clique em {{ui:inspector.gridfinitySplit}} para cortar a placa pelas linhas das células no menor número de peças que cabem na mesa, unidas por chaves {{ui:prop.gridfinitySwallowtail}}, clipes {{ui:prop.gridfinityClipNotches}} ou encaixes {{ui:prop.gridfinityPuzzle}} sem peças soltas. Marque {{ui:inspector.gridfinitySplitOwnPlates}} para colocar cada peça na sua própria base, bem como {{ui:inspector.gridfinitySplitStaggered}} ou {{ui:inspector.gridfinitySplitStrips}} quando disponíveis.
+Escolhe a tua impressora em {{ui:workspace.title}}, ativa {{ui:prop.gridfinityLargePlate}} (até 16 × 16 unidades) e introduz as medidas interiores da gaveta em {{ui:prop.gridfinityDrawerWidth}} e {{ui:prop.gridfinityDrawerDepth}}: o layerling preenche a gaveta com unidades inteiras de 42 mm e rebordo maciço menos 0,5 mm de folga. Depois clica em {{ui:inspector.gridfinitySplit}} para cortar a placa pelas linhas das células no menor número de peças que cabem na mesa, unidas por chaves {{ui:prop.gridfinitySwallowtail}}, clipes {{ui:prop.gridfinityClipNotches}} ou encaixes {{ui:prop.gridfinityPuzzle}} sem peças soltas. Marca {{ui:inspector.gridfinitySplitOwnPlates}} para colocar cada peça na sua própria base, bem como {{ui:inspector.gridfinitySplitStaggered}} ou {{ui:inspector.gridfinitySplitStrips}} quando disponíveis.
 
 Mais informações: [Gridfinity](chapter:threads-and-mechanics#gridfinity)
 

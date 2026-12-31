@@ -517,6 +517,11 @@ export function currentLengthDisplayUnit(): LengthDisplayUnit {
   return lengthDisplayUnit(lengthUnit);
 }
 
+/** Whether inches are shown as fractions or decimals on the workplane right now. */
+export function currentInchFormat() {
+  return lengthUnit.inchFormat;
+}
+
 /** The label of the unit the workplane labels are shown in right now ("mm", "in", ...). */
 export function currentLengthUnitLabel() {
   return lengthDisplayUnit(lengthUnit).label;

@@ -259,6 +259,7 @@ export type LayerlingMcpCommandName =
   | "check_clearance"
   | "printer_play"
   | "brick_fit_test"
+  | "pipe_test_rings"
   | "check_print"
   | "check_layers"
   | "split_bolt"

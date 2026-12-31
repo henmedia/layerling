@@ -96,7 +96,7 @@ Mere: [Installér som app](chapter:offline-and-install#installer-som-app) og [K�
 
 ### Virker layerling uden internet?
 
-Ja, efter det første besøg starter det uden netværk, bedst installeret som app – når offline-kopien er gemt i baggrunden, er CAD-kernen også gemt på din computer. Kun de japanske og kinesiske tegnsæt og vejledningens billeder hentes efter behov.
+Ja, efter det første besøg starter det uden netværk, bedst installeret som app – når offline-kopien er gemt i baggrunden, er CAD-kernen også gemt på din computer. Kun de japanske og kinesiske tegnsæt og vejledningens billeder hentes efter behov. Af grænsefladens sprog indeholder offlinekopien engelsk og dem, du bruger her; vælg et andet én gang, mens du er på nettet, så virker det også offline.
 
 Mere: [Installér som app](chapter:offline-and-install#installer-som-app)
 
@@ -390,11 +390,23 @@ En gruppe, der ændres i størrelse, strækker alt i den, som om det var tegnet 
 
 Mere: [Ændre størrelse på en gruppe: huller og små dele bevares](chapter:solids-and-holes#ndre-st-rrelse-pa-en-gruppe-huller-og-sma-dele-bevares)
 
+### Hvorfor bliver min svalehale større, når jeg gør den til et hul?
+
+For at den anden halvdel kan glide ind: Som hul bliver en {{ui:shape.dovetail}} større på hver side med værdien i {{ui:prop.dovetailClearance}}, 0,2 mm fra starten. Den viste bredde og længde er stadig dem fra den massive form. Det samme gælder {{ui:shape.profileBar}}. Har du kun brug for et trapez, så sæt {{ui:prop.dovetailClearance}} til 0, så er hullet præcis lige så stort som den massive form. Sidder delen i en gruppe, så åbn den med {{ui:group.edit}} og vælg delen.
+
+Mere: [Svalehale](chapter:threads-and-mechanics#svalehale)
+
 ### Hvorfor beholder mit gevind den samme størrelse, når jeg gør en gruppe større?
 
 Et gevind i en plade eller uden en rund væg omkring sig beholder sin størrelse, så skruen stadig passer. Et gevind på væggen af en rund krop, som en dåse eller et låg, vokser i diameter med den, når du gør gruppen ens større i begge retninger på tværs af aksen. Stigningen forbliver den samme. Ændr størrelsen på begge halvdele (dåse og låg) ens, så de stadig passer sammen. Vil du selv sætte diameteren, så åbn gruppen eller ophæv grupperingen, vælg gevindet og indtast diameteren.
 
 Mere: [Ændre størrelse på en gruppe: huller og små dele bevares](chapter:solids-and-holes#ndre-st-rrelse-pa-en-gruppe-huller-og-sma-dele-bevares)
+
+### Hvorfor måler mit gevindhul mindre end det mål, jeg skrev?
+
+Bredden, der vises på et gevindhul i visningen, omfatter fasen ved mundingen, og den er bredere end selve gevindet. Skriver du 97,5 mm der, bliver et gevind med en stigning på 2 mm cirka 95,3 mm, og stigningen ændrer sig også en smule. Skriv i stedet målet i {{ui:prop.diameter}} i egenskabspanelet, både for hullet og for den bolt, der passer til, og giv begge samme værdi i {{ui:prop.pitch}}. {{ui:prop.clearance}} lægges så til hullet og gør det bredere, aldrig smallere. Målt hen over gevindets spidser er ethvert gevindhul smallere end sin diameter.
+
+Mere: [Gevind til 3D-print](chapter:threads-and-mechanics#gevind-til-3d-print)
 
 ### Hvorfor forbliver min cylinder rund, når jeg trækker i én side?
 
@@ -651,7 +663,7 @@ Mere: [Et låg til et åbent legeme](chapter:edges-and-hollowing#et-lag-til-et-a
 
 ### Låghængsler og låse: hvilken skal jeg vælge?
 
-Blandt hængsler under {{ui:lid.hingeStyle}} åbner {{ui:lid.hingeStyle.outside}} bredest og understøtter stifløse {{ui:lid.hingeSnap}}-klips og delte låg, {{ui:lid.hingeStyle.flush}} skjuler leddene i væggen (åbner ca. 140°), og {{ui:lid.hingeStyle.pivot}} lader et forsænket låg dreje på sidestifter (ca. 95°). På en lille æske klarer {{ui:lid.hingeDots}} sig uden en stift, der kunne knække: to knopper klikker ind i låget. Blandt låse under {{ui:lid.latchStyle}} trækker {{ui:lid.latchStyle.draw}} hårdest til (bedst med {{ui:lid.gasket}}), {{ui:lid.latchStyle.snap}} printes direkte på låget uden løse dele, og klipslåse kan også printes på plads med {{ui:lid.latchInPlace}}. Printer du i PLA og åbner kassen ofte, så vælg {{ui:lid.latchStyle.turn}}, {{ui:lid.latchStyle.bolt}}, {{ui:lid.latchStyle.slider}} eller {{ui:lid.latchStyle.hook}}, hvor ingen plast bøjer.
+Blandt hængsler under {{ui:lid.hingeStyle}} åbner {{ui:lid.hingeStyle.outside}} bredest og understøtter stiftløse {{ui:lid.hingeSnap}}-klips og delte låg, {{ui:lid.hingeStyle.flush}} skjuler leddene i væggen (åbner ca. 140°), og {{ui:lid.hingeStyle.pivot}} lader et forsænket låg dreje på sidestifter (ca. 95°). På en lille æske klarer {{ui:lid.hingeDots}} sig uden en stift, der kunne knække: to knopper klikker ind i låget. Blandt låse under {{ui:lid.latchStyle}} trækker {{ui:lid.latchStyle.draw}} hårdest til (bedst med {{ui:lid.gasket}}), {{ui:lid.latchStyle.snap}} printes direkte på låget uden løse dele, og klipslåse kan også printes på plads med {{ui:lid.latchInPlace}}. Printer du i PLA og åbner kassen ofte, så vælg {{ui:lid.latchStyle.turn}}, {{ui:lid.latchStyle.bolt}}, {{ui:lid.latchStyle.slider}} eller {{ui:lid.latchStyle.hook}}, hvor ingen plast bøjer.
 
 Mere: [Et låg til et åbent legeme](chapter:edges-and-hollowing#et-lag-til-et-abent-legeme)
 

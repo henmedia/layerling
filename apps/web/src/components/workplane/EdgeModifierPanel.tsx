@@ -849,11 +849,11 @@ export function EdgeModifierPanel({
             coarse={{ step: lengthDisplayUnit(workspace).label === "in" ? 25.4 / 64 : EDGE_MODIFIER_SLIDER_STEP, max: EDGE_MODIFIER_SLIDER_MAX }}
             workspace={workspace}
             length
-            disabled={!prepared}
+            disabled={!prepared || searchingLargest}
             onChange={onEndAmountChange}
           />
           <div className="edge-modifier-quick-actions">
-            <button type="button" disabled={!prepared || !onSwapEnds} title={t("edge.swapEndsHint")} onClick={onSwapEnds}>{t("edge.swapEnds")}</button>
+            <button type="button" disabled={!prepared || !onSwapEnds || searchingLargest} title={t("edge.swapEndsHint")} onClick={onSwapEnds}>{t("edge.swapEnds")}</button>
           </div>
           {selectedCount > 1 ? <p className="edge-modifier-note" role="note">{t("edge.variableOneEdge")}</p> : null}
         </>
@@ -878,6 +878,17 @@ export function EdgeModifierPanel({
             <button type="button" disabled={!prepared || !onSwapSizes || searchingLargest} title={t("edge.unevenSwapHint")} onClick={onSwapSizes}>{t("edge.unevenSwap")}</button>
           </div>
         </>
+      ) : null}
+
+      {!moulding && onFindLargest ? (
+        // Always there (Discussion #3261): below a refused size it searches down, from one that fits up. While a size is
+        // previewed, or refused for another reason than its size, there is nothing to search from.
+        <div className="edge-modifier-quick-actions">
+          <button type="button" disabled={!prepared || busy || searchingLargest || selectedCount === 0 || Boolean(error && !sizeRefused)} title={t("edge.findLargestHint")} onClick={onFindLargest}>
+            {searchingLargest ? <LoaderCircle className="edge-modifier-spinner" size={15} /> : null}
+            {t(searchingLargest ? "edge.findLargestBusy" : "edge.findLargest")}
+          </button>
+        </div>
       ) : null}
 
       {kind === "chamfer" || kind === "chamfillet" ? <EdgeModifierSlider label={t("edge.angle")} hint={t("edge.angleHint")} value={chamferAngle} min={kind === "chamfillet" ? 15 : 5} max={kind === "chamfillet" ? 75 : 85} step={1} decimals={2} unit="°" workspace={workspace} disabled={!prepared} onChange={onChamferAngleChange} /> : null}
@@ -926,14 +937,6 @@ export function EdgeModifierPanel({
       </label>
 
       {error ? <div ref={errorRef} className="edge-modifier-error" role="alert">{cadModifierUserErrorMessage(error)} <NoticeHelpLink message={cadModifierUserErrorMessage(error)} /></div> : null}
-      {(error && sizeRefused || searchingLargest) && onFindLargest ? (
-        <div className="edge-modifier-quick-actions">
-          <button type="button" disabled={!prepared || searchingLargest} title={t("edge.findLargestHint")} onClick={onFindLargest}>
-            {searchingLargest ? <LoaderCircle className="edge-modifier-spinner" size={15} /> : null}
-            {t(searchingLargest ? "edge.findLargestBusy" : "edge.findLargest")}
-          </button>
-        </div>
-      ) : null}
       <div className="edge-modifier-footer">
         <button type="button" className="secondary" onClick={onCancel}>{t(selectedCount === 0 && !busy ? "edge.done" : "common.cancel")}</button>
         <button type="button" className="primary" disabled={!prepared || busy || searchingLargest || selectedCount === 0 || Boolean(error)} onClick={onApply}>

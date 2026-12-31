@@ -663,6 +663,44 @@ function splitTriangleByPartFaces(
     }
     if (reachHits.length < 2) return null;
   }
+  // Drop solids whose AABB stays outside or merely touches one of the triangle's edges: they can neither cover
+  // an interior point nor cut the triangle, avoiding BVH shapecasts on adjacent grid parts.
+  const lineTolerance = planeTolerance * 0.01;
+  const e0x = b.x - a.x, e0y = b.y - a.y, e0z = b.z - a.z;
+  const e1x = c.x - b.x, e1y = c.y - b.y, e1z = c.z - b.z;
+  const e2x = a.x - c.x, e2y = a.y - c.y, e2z = a.z - c.z;
+  let m0x = normal.y * e0z - normal.z * e0y;
+  let m0y = normal.z * e0x - normal.x * e0z;
+  let m0z = normal.x * e0y - normal.y * e0x;
+  let m1x = normal.y * e1z - normal.z * e1y;
+  let m1y = normal.z * e1x - normal.x * e1z;
+  let m1z = normal.x * e1y - normal.y * e1x;
+  let m2x = normal.y * e2z - normal.z * e2y;
+  let m2y = normal.z * e2x - normal.x * e2z;
+  let m2z = normal.x * e2y - normal.y * e2x;
+  const l0 = Math.hypot(m0x, m0y, m0z);
+  const l1 = Math.hypot(m1x, m1y, m1z);
+  const l2 = Math.hypot(m2x, m2y, m2z);
+  if (l0 > 1e-9 && l1 > 1e-9 && l2 > 1e-9) {
+    m0x /= l0; m0y /= l0; m0z /= l0;
+    m1x /= l1; m1y /= l1; m1z /= l1;
+    m2x /= l2; m2y /= l2; m2z /= l2;
+    const d0 = m0x * a.x + m0y * a.y + m0z * a.z + lineTolerance;
+    const d1 = m1x * b.x + m1y * b.y + m1z * b.z + lineTolerance;
+    const d2 = m2x * c.x + m2y * c.y + m2z * c.z + lineTolerance;
+    let kept = 0;
+    for (let i = 0; i < reachHits.length; i += 1) {
+      const idx = reachHits[i];
+      const { min, max } = solids[idx].box;
+      if ((m0x >= 0 ? max.x : min.x) * m0x + (m0y >= 0 ? max.y : min.y) * m0y + (m0z >= 0 ? max.z : min.z) * m0z <= d0) continue;
+      if ((m1x >= 0 ? max.x : min.x) * m1x + (m1y >= 0 ? max.y : min.y) * m1y + (m1z >= 0 ? max.z : min.z) * m1z <= d1) continue;
+      if ((m2x >= 0 ? max.x : min.x) * m2x + (m2y >= 0 ? max.y : min.y) * m2y + (m2z >= 0 ? max.z : min.z) * m2z <= d2) continue;
+      reachHits[kept++] = idx;
+    }
+    reachHits.length = kept;
+    if (kept < 2) return null;
+  }
+
   triangleBox.min.set(minX, minY, minZ);
   triangleBox.max.set(maxX, maxY, maxZ);
 
@@ -677,6 +715,7 @@ function splitTriangleByPartFaces(
   const faces: Array<{ solid: PartColorSolid; corners: [Point2, Point2, Point2] }> = [];
   // The parts' borders in the plane, where they run through the triangle and not only along its sides.
   const borders: Array<[Point2, Point2]> = [];
+  let borderOverflow = false;
   const cornerA = project(a);
   const cornerB = project(b);
   const cornerC = project(c);
@@ -696,8 +735,13 @@ function splitTriangleByPartFaces(
         const lowest = Math.min(heightA, heightB, heightC);
         if (highest < -planeTolerance || lowest > planeTolerance) return false;
         if (lowest < -planeTolerance) {
-          const border = borderInPlane([project(triangle.a), project(triangle.b), project(triangle.c)], [heightA, heightB, heightC], planeTolerance);
-          if (border && segmentRunsThrough(border[0], border[1], [cornerA, cornerB, cornerC], planeTolerance)) borders.push(border);
+          if (!borderOverflow) {
+            const border = borderInPlane([project(triangle.a), project(triangle.b), project(triangle.c)], [heightA, heightB, heightC], planeTolerance);
+            if (border && segmentRunsThrough(border[0], border[1], [cornerA, cornerB, cornerC], planeTolerance)) {
+              borders.push(border);
+              if (borders.length > PART_BORDER_LIMIT) borderOverflow = true;
+            }
+          }
           return false;
         }
         if (highest > planeTolerance) return false;
@@ -710,11 +754,10 @@ function splitTriangleByPartFaces(
     });
   }
   const shared = new Set(faces.map((face) => face.solid)).size > 1;
-  if (!shared && (borders.length === 0 || borders.length > PART_BORDER_LIMIT)) return null;
+  if (!shared && (borders.length === 0 || borderOverflow)) return null;
 
   let cells: Point2[][] = [[cornerA, cornerB, cornerC]];
   const cuts = new Set<string>();
-  const lineTolerance = planeTolerance * 0.01;
   // An edge two faces of the same part share lies inside that part's ground and changes no colour: only the outline
   // of each part's faces cuts, and only where it reaches the triangle.
   const edgeKey = (solid: PartColorSolid, p: Point2, q: Point2) => {
@@ -779,7 +822,7 @@ function splitTriangleByPartFaces(
   const facesAt = (centre: Point2) => faces.filter((face) => inside(centre, face.corners)).map((face) => face.solid);
   const owners = cells.map((cell) => facesAt(centreOf(cell)));
   // Ground without a face of a part under it is a cut's wall. A part's own ground through and through has none.
-  const wall = borders.length > 0 && borders.length <= PART_BORDER_LIMIT && owners.some((list) => list.length === 0);
+  const wall = borders.length > 0 && !borderOverflow && owners.some((list) => list.length === 0);
   const walled = wall ? cells.flatMap((cell) => (cutAlongBorders(cell, borders, planeTolerance, lineTolerance) ?? [cell]).map((piece) => {
     const centre = centreOf(piece);
     const middle = lift(centre);

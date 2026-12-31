@@ -1,20 +1,11 @@
 import type { AppThemePalette, ResolvedAppTheme } from "@/lib/appTheme";
+import { DEFAULT_LIGHT_AZIMUTH, DEFAULT_LIGHT_ELEVATION, DEFAULT_WORKPLANE_BACKGROUND, DEFAULT_WORKPLANE_GRID_COLOR, DEFAULT_WORKPLANE_SURFACE_COLOR, MM_PER_INCH, inchGridPresetMm } from "@/lib/workplaneGridDefaults";
+export { DEFAULT_WORKPLANE_GRID_COLOR, DEFAULT_WORKPLANE_BACKGROUND, DEFAULT_WORKPLANE_SURFACE_COLOR, DEFAULT_SKETCH_BACKGROUND, DEFAULT_SKETCH_GRID_COLOR, DEFAULT_SKETCH_PLATE_COLOR, DEFAULT_EDGE_LINE_COLOR, DEFAULT_IMPERIAL_GRID_BLOCK_PRESET, DEFAULT_METRIC_GRID_BLOCK_PRESET, inchGridPresetMm, DEFAULT_LIGHT_AZIMUTH, DEFAULT_LIGHT_ELEVATION } from "@/lib/workplaneGridDefaults";
 
 const WORKPLANE_BOUNDARY_EPSILON = 0.0001;
 
 export const WORKPLANE_LINE_ELEVATION = 0;
 export const WORKPLANE_MAJOR_GRID_INTERVAL = 5;
-export const DEFAULT_WORKPLANE_GRID_COLOR = "#c08a12";
-/** The light theme's work-area background and workplane surface, which can be changed in the settings. */
-export const DEFAULT_WORKPLANE_BACKGROUND = "#fbf8f0";
-export const DEFAULT_WORKPLANE_SURFACE_COLOR = "#fdf4dd";
-/** The sketch view's background and grid colour in the light theme, which can be changed in the settings. */
-export const DEFAULT_SKETCH_BACKGROUND = "#fcfbf8";
-export const DEFAULT_SKETCH_GRID_COLOR = "#d9822b";
-/** The sketch's area under the grid in the light theme (#143). */
-export const DEFAULT_SKETCH_PLATE_COLOR = "#f5f0e7";
-/** Edge lines on every body, when switched on: black like in similar tools. */
-export const DEFAULT_EDGE_LINE_COLOR = "#000000";
 
 /** Width to height of the label texture, and so of the mesh that carries it. */
 export const WORKPLANE_LABEL_ASPECT = 4;
@@ -197,17 +188,6 @@ export function workplaneThemePalette(
 
 /** Grid sizes offered with Imperial units; the line spacing in millimetres follows from the name. */
 export const IMPERIAL_GRID_BLOCK_PRESETS = ["1/8 in", "1/4 in", "1/2 in", "1 in"] as const;
-export const DEFAULT_IMPERIAL_GRID_BLOCK_PRESET = "1/4 in";
-export const DEFAULT_METRIC_GRID_BLOCK_PRESET = "5 mm";
-const MM_PER_INCH = 25.4;
-
-/** Millimetres of an inch grid preset such as "1/4 in", or null for anything else. */
-export function inchGridPresetMm(preset: string): number | null {
-  const match = /^(\d+)(?:\/(\d+))? in$/.exec(preset);
-  if (!match) return null;
-  const value = Number(match[1]) / (match[2] ? Number(match[2]) : 1);
-  return Number.isFinite(value) && value > 0 ? value * MM_PER_INCH : null;
-}
 
 export type WorkplaneGridLayout = {
   step: number;
@@ -329,10 +309,6 @@ export function softSceneLightLevels(contrast: number) {
   const c = Math.max(-100, Math.min(100, Number.isFinite(contrast) ? contrast : 0)) / 100;
   return { ambient: 1.5 * (1 - 0.4 * c), key: 0.9 * (1 + 0.3 * c), fill: 0.25, head: 2.4 * (1 + 0.25 * c) };
 }
-
-/** Where the main light stands by default: in front, to the right and above, as layerling always had it. */
-export const DEFAULT_LIGHT_AZIMUTH = 43;
-export const DEFAULT_LIGHT_ELEVATION = 52;
 
 /**
  * The main light's position for a direction (#143): the azimuth turns it round the plate, 0° from

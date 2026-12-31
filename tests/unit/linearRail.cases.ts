@@ -1,5 +1,6 @@
 import { existsSync } from "node:fs";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, vi } from "vitest";
+import { itOfPart } from "./partOfTests";
 import { besideLinearParts, carriagePutOn, carriageTakenOff, carriagesOn, linearCarriageOf, linearCarriageShape, linearRailOf, linearRailShape, linearSlideRange, nearestFreeCarriage, nearestRailFor, newCarriageOn, railUnder, withLinearRailsFollowing } from "@/lib/editorLinearRail";
 import { DEFAULT_LINEAR_CARRIAGE, LINEAR_RAILS, linearSolidsExtent, MAX_LINEAR_SLOT_GAP, MIN_LINEAR_SLOT_GAP, normalizeLinearCarriageSettings, linearCarriageSolids, linearRailHoles, linearRailSolids, type LinearSolid } from "@/lib/linearRails";
 import { meshAabb, meshForShape } from "@/lib/editorMeshCore";
@@ -18,6 +19,7 @@ import type { WorkplaneShape } from "@/types/layerling";
 
 // Many bodies are made here: on a busy computer a test needs more than the usual five seconds.
 vi.setConfig({ testTimeout: 30_000 });
+const it = itOfPart([1, 41, 49, 57]);
 
 const at = (shape: WorkplaneShape, patch: Partial<WorkplaneShape>) => canonicalizeShape({ ...shape, ...patch });
 const place = (carriage: WorkplaneShape | undefined) => linearCarriageOf(carriage)?.rail?.at;
@@ -100,7 +102,14 @@ describe("linear carriage outlines", () => {
 });
 
 describe("a carriage on its rail", () => {
+  let cachedDefaultScene: WorkplaneShape[] | null = null;
   const scene = (turn: Partial<WorkplaneShape> = {}) => {
+    if (Object.keys(turn).length === 0) {
+      return (cachedDefaultScene ??= (() => {
+        const rail = at(linearRailShape({ size: "mgn12", length: 200, clearance: 0 }), {});
+        return [rail, newCarriageOn(rail, [rail], { type: "h" })!];
+      })());
+    }
     const rail = at(linearRailShape({ size: "mgn12", length: 200, clearance: 0 }), turn);
     return [rail, newCarriageOn(rail, [rail], { type: "h" })!];
   };

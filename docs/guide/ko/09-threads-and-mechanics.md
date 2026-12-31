@@ -11,7 +11,7 @@ summary: 서로 맞물리는 나사, 너트, 탭 구멍뿐만 아니라 기어, 
 
 - **{{ui:thread.rod}}:** 나사산이 있는 원기둥으로, 예를 들어 머리가 없는 나사입니다.
 - **{{ui:thread.screw}}:** 머리가 있는 나사입니다. {{ui:inspector.threadHead}} 옵션에서 {{ui:thread.headCylinder}}, {{ui:thread.headCountersunk}} 또는 {{ui:thread.headHex}} 중에서 선택합니다. 이 외에도 {{ui:thread.headSquare}}, {{ui:thread.headFlange}}(육각형 아래에 원반이 달린 형태), {{ui:thread.headWing}} 및 {{ui:thread.headKnob}}도 있습니다. 마지막 두 가지는 손으로 돌리는 형태이며, 나사산 지름의 5배 너비로 시작하고 바닥에 눕혀서 서포트 없이 출력합니다. 이들의 {{ui:prop.headDiameter}}(날개 머리의 경우 {{ui:prop.headSpan}}) 값은 나사산 지름의 2배(날개 머리는 2.4배)에서 8배까지 설정할 수 있습니다.
-  아래쪽에서는 머리의 {{ui:prop.headDiameter}}(육각 머리에서는 {{ui:prop.headAcrossFlats}}, 접시 머리의 지름은 높이에 따라 결정됨)와 머리 윗면의 {{ui:inspector.threadDrive}} 형태를 설정합니다. {{ui:thread.driveHex}}, {{ui:thread.driveTorx}}, {{ui:thread.drivePhillips}}, {{ui:thread.driveSlot}}, {{ui:thread.driveRobertson}} 중에서 선택하거나, 손이나 스패너로 돌리는 나사라면 {{ui:thread.driveNone}} 옵션을 선택하세요. {{ui:prop.driveSize}} 값은 육각 소켓의 대변 거리, Torx 별 모양의 바깥지름 또는 십자 홈의 폭을 뜻합니다. {{ui:prop.driveDepth}} 값은 홈의 깊이로 최대 머리 높이의 10분의 9까지 가능하며, 0으로 두면 홈을 파지 않습니다. 값을 바꾸기 전까지는 나사 규격에 맞춰 자동 설정되며, 육각 머리는 홈 없이 시작합니다. 드라이브 홈은 정밀 바디의 일부이므로 STEP 내보내기에서도 그대로 유지됩니다. {{ui:thread.driveSlot}}에서는 {{ui:prop.driveSize}} 값이 일자 홈의 길이가 되고 너비는 그 5분의 1이 되어 일자 드라이버나 동전으로 나사를 돌릴 수 있으며, 초기값은 머리가 허용하는 최대 길이입니다. {{ui:thread.driveRobertson}} 옵션은 캐나다에서 널리 쓰이는 사각 드라이브로, {{ui:prop.driveSize}} 값은 사각형의 대변 거리이며 규격에 맞는 비트 크기(M4 및 M5에서는 #2, 즉 2.84 mm)로 시작합니다. {{ui:prop.driveBit}} 목록에서는 공구에 맞춰 크기를 고릅니다. 별형(Torx)은 T5부터 T100까지, 육각 렌치는 밀리미터와 인치, Robertson은 #00부터 #4까지 있습니다. 그러면 실제 비트가 출력한 나사에 들어가도록 홈에 0.2 mm의 여유가 생깁니다. 머리에 들어가지 않는 크기는 목록에 나오지 않으며, {{ui:thread.customSize}} 항목은 직접 정한 크기입니다.
+  아래쪽에서는 머리의 {{ui:prop.headDiameter}}(육각 머리에서는 {{ui:prop.headAcrossFlats}}, 접시 머리의 지름은 높이에 따라 결정됨)와 머리 윗면의 {{ui:inspector.threadDrive}} 형태를 설정합니다. {{ui:thread.driveHex}}, {{ui:thread.driveTorx}}, {{ui:thread.drivePhillips}}, {{ui:thread.driveSlot}}, {{ui:thread.driveRobertson}} 중에서 선택하거나, 손이나 스패너로 돌리는 나사라면 {{ui:thread.driveNone}} 옵션을 선택하세요. {{ui:prop.driveSize}} 값은 육각 소켓의 대변 거리, Torx 별 모양의 바깥지름 또는 십자 홈의 폭을 뜻합니다. {{ui:prop.driveDepth}} 값은 홈의 깊이로 최대 머리 높이의 10분의 9까지 가능하며, 0으로 두면 홈을 파지 않습니다. 값을 바꾸기 전까지는 나사 규격에 맞춰 자동 설정되며, 육각 머리는 홈 없이 시작합니다. 드라이브 홈은 정밀 바디의 일부이므로 STEP 내보내기에서도 그대로 유지됩니다. {{ui:thread.driveSlot}}에서는 {{ui:prop.driveSize}} 값이 일자 홈의 길이가 되고 너비는 그 5분의 1이 되어 일자 드라이버나 동전으로 나사를 돌릴 수 있으며, 초기값은 머리가 허용하는 최대 길이입니다. {{ui:thread.driveRobertson}} 옵션은 캐나다에서 널리 쓰이는 사각 드라이브로, {{ui:prop.driveSize}} 값은 사각형의 대변 거리이며 규격에 맞는 비트 크기(M4 및 M5에서는 #2, 즉 2.84 mm)로 시작합니다. {{ui:prop.driveBit}} 목록에서는 공구에 맞춰 크기를 고릅니다. 별형(Torx)은 T5부터 T100까지, 육각 렌치는 밀리미터와 인치, Robertson은 #00부터 #4까지 있습니다. 그러면 실제 비트가 출력한 나사에 들어가도록 홈에 0.2 mm의 여유가 생깁니다. 머리에 들어가지 않는 크기나 별 꼭짓점과 머리 바깥쪽 사이의 벽 두께가 0.35 mm 미만으로 남는 Torx 비트는 목록에 나오지 않으며, {{ui:thread.customSize}} 항목은 직접 정한 크기입니다. 나사를 줄여서 기존 Torx 비트가 더 이상 맞지 않으면, 맞는 크기 중 바로 아래 단계의 비트로 자동 변경됩니다.
   {{ui:prop.collarHeight}} 값은 머리와 나사산 사이에 둥근 칼라(턱)를 추가합니다. 예를 들어 별형 손잡이 아래의 스페이서나 부품을 누르지 않고 머리를 띄워 주는 단차로 활용할 수 있으며, 0으로 두면 생략됩니다. {{ui:prop.collarDiameter}} 값은 나사산 지름의 2배로 시작하고 머리 안쪽에 머무르므로 칼라가 머리 위에서 서포트 없이 출력되며, 나사산 길이는 그대로 유지됩니다. 접시 머리에는 칼라가 없습니다. 너트에도 같은 두 필드가 있으며, 칼라는 너트의 윗면에 너트보다 좁게 서 있고 나사산이 그 안을 관통하며, 너트 높이는 본체만 계산합니다.
   {{ui:thread.headHammer}}는 2020 프로파일용 해머 헤드 볼트의 머리처럼 축을 가로지르는 납작한 막대입니다. {{ui:prop.headLength}}와 {{ui:prop.headWidth}}는 직접 설정합니다. 막대는 처음에 길이가 나사산 지름의 2.4배(1.6~8배), 폭이 1.2배(단, 나사산보다 0.4 mm 이상 넓음), 높이가 0.6배입니다.
 - **{{ui:thread.nut}}:** 짝이 되는 너트입니다. 함께 사용할 와셔는 {{ui:shape.washer}}({{ui:library.section.connections}}, M6부터) 도형을 사용하세요. {{ui:prop.washerSize}} 항목에서 나사 규격을 고르면 바깥지름, 안지름 및 두께가 ISO 7089 규격에 따라 설정됩니다. {{ui:inspector.threadNutShape}} 설정에서는 {{ui:thread.nutSquare}}, {{ui:thread.nutFlange}}(육각형 아래 원반 포함), {{ui:thread.nutWing}} 또는 손으로 돌리는 {{ui:thread.nutKnob}} 모양도 선택할 수 있습니다. 날개가 바닥에 평평하게 놓이므로 날개 너트도 서포트 없이 출력됩니다. 나사산은 그대로 두고 손잡이 모양만 바꿀 수 있습니다. 날개 너트에는 {{ui:prop.headSpan}}과 {{ui:prop.wingWidth}}, 별 노브 너트에는 {{ui:prop.knobDiameter}}, {{ui:prop.knobLobes}}(3~12), {{ui:prop.knobNotch}}가 있으며, 날개 머리와 별 노브 머리 나사에서도 너비, 돌기, 홈을 정할 수 있습니다. {{ui:thread.nutRound}} 너트는 나사산을 둘러싼 매끈한 고리입니다. 폭은 {{ui:prop.outerDiameter}}(으)로 정합니다.
@@ -151,9 +151,11 @@ G 규격은 물, 가스, 유압 및 공압 피팅에 쓰이는 ISO 228-1 평행 
 
 ## 파이프 피팅
 
-{{ui:shape.pipeFitting}}은 배기와 집진용 파이프나 호스를 연결합니다. {{ui:prop.pipeFittingType}}에서 {{ui:pipeFitting.type.elbow}}(15°~90°), {{ui:pipeFitting.type.coupler}}(일직선 2구), {{ui:pipeFitting.type.tee}}(90° 분기), {{ui:pipeFitting.type.wye}}(30°~60° 분기)를 선택하세요.
+{{ui:shape.pipeFitting}}은 배기와 집진용 파이프나 호스를 연결합니다. {{ui:prop.pipeFittingType}}에서 {{ui:pipeFitting.type.elbow}}(15°~180°), {{ui:pipeFitting.type.coupler}}(일직선 2구), {{ui:pipeFitting.type.tee}}(90° 분기), {{ui:pipeFitting.type.wye}}(30°~60° 분기)를 선택하세요.
 
 ![두 가지 크기의 엘보와 세 가지 크기의 와이가 빌드 플레이트에 놓인 모습.](shot:pipe-fitting)
+
+{{ui:pipeFitting.type.elbow}}는 180°까지 굽힐 수 있습니다. {{ui:prop.pipeFittingAngle}}를 180°로 하면 두 입구가 모두 아래를 향하는 U자 벤드가 됩니다. {{ui:prop.pipeFittingEndACentre}} 및 {{ui:prop.pipeFittingEndBCentre}} 값은 굽힘 중심에서 입구까지의 거리를 정합니다(예: 12인치는 305 mm). 중심은 두 축이 만나는 점이며, 90°를 넘으면 굽힘 중심선의 가장 높은 점과 같은 높이입니다. 그 거리는 직관이 채우고 끝의 길이는 그대로입니다.
 
 {{ui:pipeFitting.type.coupler}}는 아래쪽 끝 A와 위쪽 끝 B가 한 직선 축에 놓여 같은 규칙으로 커플러, 리듀서, 연장관, 내부 연결관을 만듭니다. {{ui:prop.pipeFittingMiddleLength}}(0~200 mm, 기본값 0)는 양쪽 원뿔 사이의 직선 구간을 추가하며, 0이면 같은 소켓 둘이 양쪽 모두 45°로 출력되는 중앙 스톱 하나를 공유합니다.
 
@@ -161,7 +163,7 @@ G 규격은 물, 가스, 유압 및 공압 피팅에 쓰이는 ISO 228-1 평행 
 
 끝 A는 빌드 플레이트 바닥에 서고, 끝 B는 출구 또는 상단, 끝 C는 분기입니다. {{ui:pipeFitting.connection.socket}}에는 끼울 파이프의 **바깥지름**을, {{ui:pipeFitting.connection.spigot}}에는 들어갈 파이프나 피팅의 **안지름**을 입력하세요. 엘보에 둘을 하나씩 조합하면 다음 피팅에 바로 끼워지는 스트리트 엘보가 됩니다. {{ui:prop.pipeFittingClearance}} 설정은 한쪽마다 끼움 여유를 더하고(프린터에서 측정한 여유값에서 시작), {{ui:prop.pipeFittingWall}} 설정은 모든 곳의 벽 두께를 똑같이 정합니다.
 
-끝 A를 바닥에 두고 세워서 출력하세요. 45° 와이 분기는 서포트 없이 출력되지만, 티의 수평 분기와 90° 엘보 바깥쪽에는 서포트가 필요합니다. 큰 부품을 출력하기 전에 한쪽 끝만 먼저 테스트 출력해 맞춤을 확인하세요. PLA는 뜨거운 배기 근처에서 연화되며, 출력된 끼움 이음은 기밀이나 연기 차단을 보장하지 않으므로 항상 이음새를 확인하고 필요하면 테이프로 밀봉하세요.
+끝 A를 바닥에 두고 세워서 출력하세요. 45° 와이 분기는 서포트 없이 출력되지만, 티의 수평 분기와 90° 엘보 바깥쪽에는 서포트가 필요합니다. 설정의 {{ui:pipeFitting.testRings}} 버튼은 각 끝과 지름, 유격이 같은 높이 8 mm 링을 플레이트에 놓습니다. 큰 부품을 출력하기 전에 먼저 출력해 파이프에 끼워 보세요. PLA는 뜨거운 배기 근처에서 연화되며, 출력된 끼움 이음은 기밀이나 연기 차단을 보장하지 않으므로 항상 이음새를 확인하고 필요하면 테이프로 밀봉하세요.
 
 ## 로프트
 
@@ -426,7 +428,7 @@ IKEA Skådis 타공판에 맞습니다. 5 × 15 mm 슬롯이 40 mm 간격으로 
 
 {{ui:inspector.keepProportions}}을 켠 상태로 경첩 크기를 조절하면 핀, 날개 두께, 원뿔, 모서리 둥글기, 너클 너비도 함께 비례하여 변하며 유격은 그대로 유지됩니다.
 
-작은 상자의 뚜껑에는 이 도형이 필요 없습니다. {{ui:editor.tool.lid}} 도구가 핀 대신 돌기 두 개로 도는 경첩을 만들어 줍니다({{ui:lid.hingeDots}}에 체크). [열린 바디에 뚜껑 만들기](chapter:edges-and-hollowing#a-lid-for-an-open-body)을 참고하세요.
+작은 상자의 뚜껑에는 이 도형이 필요 없습니다. {{ui:editor.tool.lid}} 도구가 핀 대신 돌기 두 개로 도는 경첩을 만들어 줍니다({{ui:lid.hingeDots}}에 체크). [열린 바디에 뚜껑 만들기](chapter:edges-and-hollowing#a-lid-for-an-open-body)를 참고하세요.
 
 ## 접이식 손잡이
 
@@ -476,7 +478,15 @@ PETG로 출력하세요. PLA에서는 분해할 때 링크의 판이 부러집�
 
 ![네 가지 그립: 별형, 날개형, 포인터형, 홈형.](shot:turning-knob)
 
-노브는 그립이 빌드 플레이트에 닿도록 서고 둥근 칼라가 위쪽 공작물 방향을 향하므로 서포트 없이 출력됩니다. {{ui:prop.turningKnobCenter}}에서 중앙부를 고릅니다: {{ui:turningKnob.center.hex}}(M3~M20 또는 사용자 지정 육각 포켓 + 관통 구멍; {{ui:turningKnob.pocketSide.grip}} 방향에서는 포켓 천장이 출력 시 작은 브리지가 됨), {{ui:turningKnob.center.insert}}(칼라 쪽 열삽입 인서트 구멍, 인서트보다 1 mm 깊음), {{ui:turningKnob.center.shaft}}(원형·D·이중 D·스플라인 축), {{ui:turningKnob.center.round}} 또는 {{ui:turningKnob.center.none}}. 출력 나사산이 있는 노브는 {{ui:shape.thread}} 모양을 사용하세요. {{ui:prop.turningKnobPocketSide}}에서 포켓이 열리는 쪽을 정합니다(공작물에 닿는 너트에는 {{ui:turningKnob.pocketSide.collar}}). {{ui:prop.turningKnobPocketRoom}}로 끼워맞춤을 조절하고, {{ui:turningKnob.custom}}에서는 원하는 치수를 입력합니다. 축의 경우 {{ui:prop.turningKnobHoleDepth}}가 0이면 관통하고, 더 큰 값이면 칼라 쪽에 열립니다.
+노브는 손잡이 면이 빌드 플레이트에 닿도록 똑바로 서고 선택형 원형 칼라가 위쪽 작업물을 향하므로 서포트 없이 출력할 수 있습니다. {{ui:prop.chamfer}}는 손잡이 양쪽 바깥 끝에 45° 모따기를, 칼라 테두리에 작은 모따기를 추가합니다.
+
+{{ui:prop.turningKnobCenter}}에서 중앙 구조를 고릅니다.
+- **{{ui:turningKnob.center.hex}}:** 볼트 머리나 너트용 육각 포켓(M3~M20 또는 {{ui:turningKnob.custom}})과 노브 전체를 관통하는 여유 구멍을 만듭니다. {{ui:prop.turningKnobPocketSide}}를 {{ui:turningKnob.pocketSide.grip}}으로 두면 조일 때 볼트 머리나 너트가 포켓 바닥 쪽으로 당겨지며, 포켓이 빌드 플레이트 쪽으로 열려 출력 시 천장이 작은 브리지가 됩니다. 너트가 작업물에 맞닿아야 한다면 {{ui:turningKnob.pocketSide.collar}}로 설정합니다. {{ui:prop.turningKnobPocketRoom}}으로 끼워맞춤을 조절합니다.
+- **{{ui:turningKnob.center.insert}}:** 열압입 나사 인서트용 구멍을 칼라 쪽에 뚫습니다(인서트보다 1 mm 깊게).
+- **{{ui:turningKnob.center.shaft}}:** 원형, D형, 양면 D형 또는 스플라인 축 구멍을 프리셋, 여유, 회전 각도와 함께 만듭니다. {{ui:prop.turningKnobHoleDepth}}가 0이면 관통하고, 더 큰 값은 칼라 쪽으로 열립니다.
+- **{{ui:turningKnob.center.round}}** 또는 **{{ui:turningKnob.center.none}}:** 단순한 원형 구멍(관통 또는 칼라 쪽 막힌 구멍)이나 속이 찬 노브입니다.
+
+더 큰 볼트, 인서트 또는 축을 고르면 벽 두께 최소 1.2 mm와 바닥 두께 최소 0.8 mm가 항상 유지되도록 칼라와 손잡이가 자동으로 커지며, 손잡이나 크기를 바꿔도 중심축은 제자리에 유지됩니다. 출력된 나사산이 있는 노브를 만들려면 {{ui:shape.thread}} 도형을 사용합니다.
 
 ## 도브테일
 
@@ -533,6 +543,12 @@ Raspberry Pi 보드에서는 microSD 카드 슬롯 역시 보드 아래쪽(Zero 
 출력한 캐리지는 출력한 레일 위에서 미끄러집니다. 홈 안의 쐐기 두 개가 볼 홈에 들어갑니다. {{ui:linearCarriage.slotGap}}은 그 사이의 공간이며 처음 값은 0.2 mm입니다. 뻑뻑하면 늘리고, 헐거우면 줄이세요. 캐리지는 세워진 그대로 서포트 없이 출력하세요. 홈 위의 깔끔한 브리지를 위해 Bambu Studio에서 브리지 유량을 1.6, 브리지 속도를 10 mm/s로 설정하세요. PETG와 0.4 mm 노즐로 Bambu Lab P2S에서 시험한 값입니다.
 
 ![출력되는 방향 그대로 플레이트에 서 있는 캐리지. 홈이 아래쪽입니다.](still:linear-carriage-print)
+
+### 냉각 팬
+
+{{ui:shape.fan}}은 덕트, 마운트 또는 케이스를 정확히 맞추기 위한 실물 크기의 솔리드 모델입니다. 블로워(원심 팬)는 전면 노즐과 고정 러그가 있는 나선형 하우징, 축류 팬은 정사각형 프레임으로 되어 있으며 흡기구, 허브, 배기구, 나사 구멍이 면 위에 표시됩니다. {{ui:fan.fan}}에서 16가지 크기를 고를 수 있습니다: 블로워 5종(5015, 넓은 출구 5015, 5020, 4020, 정사각형 4010)과 축류 팬 11종(25 × 10, 30 × 10, 40 × 10, 40 × 20, 50 × 15, 50 × 20, 60 × 15, 60 × 25, 80 × 25, 92 × 25, 120 × 25 mm). 고정 구멍은 러그나 네 모서리에 실제 지름과 간격으로 놓입니다(5015·5020은 2개, 4020은 3개, 정사각형 4010과 모든 축류 팬은 4개). 치수는 공개 도면과 실측값을 따르므로, 제조사 차이를 고려해 출력 전에 실제 팬을 측정하세요.
+
+몸체가 솔리드이므로 {{ui:inspector.hole}}로 바꾼 뒤 {{ui:editor.tool.group}}으로 부품과 합치면 팬이 들어갈 깔끔한 포켓을 파낼 수 있습니다. {{ui:fan.clearance}}는 본체와 공기 통로의 모든 면에 여유를 더하며(출력 부품은 0.2~0.5 mm), 나사 구멍의 지름과 위치는 유지됩니다. {{ui:fan.inletReach}}로 흡기구를 위쪽 벽 너머로, {{ui:fan.outletReach}}로 배기구를 블로워 전면 노즐이나 축류 팬 아래쪽으로, {{ui:fan.screwReach}}로 나사 구멍을 양쪽 면으로 연장하세요. 각각 벽 두께보다 조금 더 크게 설정하면 됩니다. 0이면 팬 표면에 그려진 상태로 남습니다. 설정을 바꾸면 같은 자리에서 다시 생성됩니다.
 
 ## 카운터보어 및 카운터싱크
 
@@ -607,4 +623,4 @@ Raspberry Pi 보드에서는 microSD 카드 슬롯 역시 보드 아래쪽(Zero 
 
 {{ui:shelfConnector.type.corner3d}}는 상자 모서리에서 {{ui:shelfConnector.arm.bottom}}, {{ui:shelfConnector.arm.side}}, {{ui:shelfConnector.arm.back}} 같은 세 판재를 연결합니다. 모서리 매듭과 모서리 기둥이 속이 꽉 차 있어 세 판재 포켓만 열려 있으며, 각 판재는 양면이 잡히고 상자 모서리를 따라 벽 두께만큼의 간격이 남습니다. {{ui:prop.shelfConnectorStandOnCorner}}를 켜면(기본값) 꽉 찬 모서리를 넓게 깎아 만든 평평한 바닥면으로 기울어져 서며 모든 판이 54.7°를 이루어 서포트 없이 출력됩니다. 바닥면이 넓어 베드에 안정적으로 붙습니다(브림은 벽이 매우 얇거나 팔이 아주 길 때만 필요합니다). 끄면 바닥 절단 없이 축에 나란히 놓입니다. {{ui:prop.shelfConnectorCorner}}는 바깥 모서리 모양({{ui:shelfConnector.corner.none}}, {{ui:shelfConnector.brace.straight}} 또는 {{ui:shelfConnector.brace.rounded}})을 정하고, {{ui:prop.shelfConnectorFaceScrews}}는 판재마다 바깥판과 안쪽판에 접시머리 나사 구멍을 하나씩 뚫습니다.
 
-평면 유형에서는 {{ui:prop.shelfConnectorBaseScrews}}가 바닥에서 판재 단면으로, {{ui:prop.shelfConnectorSideScrews}}가 양쪽 측벽에서 판재 면으로 나사 구멍을 냅니다. MDF나 합판에서는 단면 나사보다 측면 나사가 훨씬 강하게 고정됩니다. {{ui:prop.shelfConnectorScrewHead}}를 {{ui:prop.shelfConnectorScrewHole}}과 같게 설정하면 접시머리 없이 뚫리며, 공간이 부족한 나사는 생략되고 필요한 최소값이 표시됩니다. 모서리 편집과 STEP 내보내기를 지원하는 정확한 CAD 솔리드입니다.
+평면 유형에서는 {{ui:prop.shelfConnectorBaseScrews}}가 바닥에서 판재 단면으로, {{ui:prop.shelfConnectorSideScrews}}가 양쪽 측벽에서 판재 면으로 나사 구멍을 냅니다. MDF나 합판에서는 단면 나사보다 측면 나사가 훨씬 강하게 고정됩니다. {{ui:prop.shelfConnectorScrewHead}}를 {{ui:prop.shelfConnectorScrewHole}}과 같게 설정하면 접시머리 없이 뚫리며, 공간이 부족한 나사는 생략되고 필요한 최소값이 표시됩니다. 모서리 편집과 STEP 내보내기를 지원하는 정확한 CAD 솔리드입니다. {{ui:prop.shelfConnectorCountersinkInside}}를 켜면 나사 머리가 홈 안쪽에서 평평하게 놓여, 판을 끼우기 전에 커넥터를 고정할 수 있습니다.

@@ -4,6 +4,7 @@ import { dirname, join } from "node:path";
 import * as THREE from "three";
 import { OcctKernel } from "occt-wasm";
 import type { WorkplaneShape } from "@/types/layerling";
+import { shapeBoxFrame } from "@/lib/boxFrame";
 import { boxFrameSolid } from "@/lib/cadBoxFrame";
 import { cadModifierProfileForShape, cadProfileExpectation } from "@/lib/cadProfileExtrusion";
 import { cadProfileSolidMismatch, profileExtrusionSolid } from "@/lib/cadProfileSolid";
@@ -53,6 +54,27 @@ describe("box frame and cylinder slice with the real OCCT kernel", () => {
     const corner = (radius: number) => radius * radius * (1 - Math.PI / 4);
     expect(kernel.getVolume(solid)).toBeCloseTo(w * d * h - (x * y * h + x * z * d + y * z * w - 2 * x * y * z) - 4 * corner(r) * h + 4 * corner(ri) * (h - z), 2);
     kernel.release(solid);
+  });
+
+  it("builds a square tube whose wall is thinner than its corners' rounding (even wall, Discussion #3240)", () => {
+    const [w, d, h] = [30, 40, 20];
+    const corner = (radius: number) => radius * radius * (1 - Math.PI / 4);
+    for (const [radius, wall] of [[10, 2], [10, 0.4], [15, 2], [3, 5]]) {
+      const shape = {
+        id: "tube", kind: "roundedBox", name: "Tube", color: "#ffffff", position: [0, h / 2, 0], rotation: [0, 0, 0],
+        width: w, depth: d, height: h, cornerFillet: radius, topBottomFillet: 0,
+        boxFrame: true, boxFrameEven: true, boxFrameX: w - 2 * wall, boxFrameY: d - 2 * wall, boxFrameZ: 0,
+      } as unknown as WorkplaneShape;
+      const frame = shapeBoxFrame(shape)!;
+      const inner = Math.max(0, radius - wall);
+      expect(frame.x).toBeCloseTo(w - 2 * wall, 6);
+      const solid = boxFrameSolid(kernel, w, d, h, frame);
+      expect(kernel.isSolid(solid)).toBe(true);
+      expect(kernel.isValid(solid)).toBe(true);
+      const area = w * d - 4 * corner(radius) - ((w - 2 * wall) * (d - 2 * wall) - 4 * corner(inner));
+      expect(kernel.getVolume(solid)).toBeCloseTo(area * h, 2);
+      kernel.release(solid);
+    }
   });
 
   it("rounds the top and bottom edges of a Rounded box's frame before the openings", () => {
