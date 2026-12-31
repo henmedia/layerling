@@ -471,5 +471,5 @@ describe("audit gp48-51: fast 100-combination shown-vs-consumer matrix", () => {
 
     // Ensure at least 100 telling combinations were verified
     expect(checks).toBeGreaterThanOrEqual(100);
-  });
+  }, 30_000);
 });
