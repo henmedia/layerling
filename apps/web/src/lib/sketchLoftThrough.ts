@@ -47,6 +47,10 @@ function splitCubic([a, b, c, d]: LoftCubic, t: number): [LoftCubic, LoftCubic] 
 
 /** The part of a cubic between two of its parameters. */
 function cubicPart(cubic: LoftCubic, from: number, to: number): LoftCubic {
+  if (to <= from) {
+    const p = cubicPoint(cubic, Math.min(1, Math.max(0, from)));
+    return [p, p, p, p];
+  }
   const upTo = to >= 1 ? cubic : splitCubic(cubic, to)[0];
   return from <= 0 ? upTo : splitCubic(upTo, from / to)[1];
 }
@@ -124,11 +128,18 @@ function outlineOf(drawn: readonly LoftCubic[]): Outline {
   const starts: number[] = [];
   const tables: number[][] = [];
   let run = 0;
-  for (const along of lengths) {
-    starts.push(run / total);
-    tables.push(along.map((length) => (run + length) / total));
-    run += along[LENGTH_STEPS];
-  }
+  lengths.forEach((along, index) => {
+    if (total > 0) {
+      starts.push(run / total);
+      tables.push(along.map((length) => (run + length) / total));
+      run += along[LENGTH_STEPS];
+    } else {
+      const s0 = index / lengths.length;
+      const s1 = (index + 1) / lengths.length;
+      starts.push(s0);
+      tables.push(along.map((_, step) => s0 + ((s1 - s0) * step) / LENGTH_STEPS));
+    }
+  });
   const xs: number[] = [];
   const zs: number[] = [];
   for (const cubic of cubics) for (let step = 0; step < 16; step += 1) {

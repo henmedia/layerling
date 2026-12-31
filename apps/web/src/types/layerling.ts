@@ -2368,6 +2368,9 @@ export type WorkplaneShape = {
   taperBottomScale?: number;
   /** Keep proportions in the Taper card (#1229): Length and Width of one end change together. */
   taperKeepProportions?: boolean;
+  /** The typed angle (degrees from upright, above 0 wider at the top) of the left and right side, and of the front and back (Discussion #3292). The ends above are what is drawn; see taperAngle.ts. */
+  taperAngleWidth?: number;
+  taperAngleDepth?: number;
   /** Rotates the top face relative to the base, in degrees, for a twisted extrusion. */
   extrudeTwist?: number;
   /** Shifts the top face along the shape's local X axis, in mm. */

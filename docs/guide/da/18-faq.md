@@ -600,6 +600,12 @@ Tegn hvert tværsnit (spant) som sin egen skitse eller importér det som SVG, hv
 
 Mere: [{{ui:editor.tool.loftSketches}}](chapter:solids-and-holes#f-lles)
 
+### Hvordan laver jeg et billede om til et puslespil?
+
+Læg billedet som referencebillede over en flad plade, og klik på {{ui:referenceImage.paint}} på dets kort. Vælg derefter pladen, og klik på {{ui:editor.tool.jigsaw}}. Farverne bliver på brikkerne; eksportér som 3MF for at få flere farver med.
+
+Mere: [{{ui:editor.tool.jigsaw}}](chapter:solids-and-holes#puslespil)
+
 ### Kan jeg udskrive formbiblioteket?
 
 Ja. Afsnittet [Alle former på én gang](chapter:shapes#alle-former-pa-en-gang) viser alle bibliotekets former i deres sektioner med billede og navn. Knappen ovenover udskriver oversigten for sig selv eller gemmer den som PDF, med en linje under hver form til egne noter.
@@ -650,7 +656,7 @@ Mere: [Deling](chapter:solids-and-holes#deling)
 
 ### Mine dele passer ikke ind i hinanden. Hvor meget spillerum har de brug for?
 
-Som regel 0,2 til 0,4 mm, afhængigt af printeren. Pasprøven måler det: print den lille plade med syv huller, find det strammeste hul, som stiften stadig kan drejes i, og indtast den værdi som din printers spillerum. Nye låg, svalehaler og gevind tager så udgangspunkt i den.
+Som regel 0,2 til 0,4 mm, afhængigt af printeren. Pasprøven måler det: print den lille plade med syv huller, find det strammeste hul, som stiften stadig kan drejes i, og indtast den værdi som din printers spillerum. Nye låg, svalehaler og gevind tager så udgangspunkt i den. Sidder delene allerede i hinanden i dit design, så klik på parret på listen i {{ui:editor.tool.clearance}} og derefter på {{ui:fitPiece.make}}: Kun det sted, der skal passe, kommer ud som to små stykker, du kan printe først.
 
 Mere: [Din printers spillerum: pasprøven](chapter:printing#din-printers-spillerum-paspr-ven)
 

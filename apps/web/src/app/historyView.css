@@ -666,11 +666,13 @@ html[data-theme="dark"] .history-view-list button.history-view-list-delete {
 
 html[data-theme="dark"] .history-view-list button.history-view-list-delete:hover:not(:disabled),
 html[data-theme="dark"] .history-view-list button.history-view-list-delete:focus-visible,
-html[data-theme="dark"] .history-view-list-head button:hover:not(:disabled) {
+html[data-theme="dark"] .history-view-list-head button:hover:not(:disabled),
+html[data-theme="dark"] .history-view-actions .delete-history:hover:not(:disabled) {
   background: #4a2a22;
 }
 
-html[data-theme="dark"] .history-view-list-head button {
+html[data-theme="dark"] .history-view-list-head button,
+html[data-theme="dark"] .history-view-actions .delete-history {
   color: #ff8a78;
   background: #413121;
   border-color: #7a4a3e;

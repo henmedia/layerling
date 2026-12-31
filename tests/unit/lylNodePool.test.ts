@@ -107,6 +107,12 @@ describe("a long history shares one list of nodes (format version 7)", () => {
       for (const node of document.nodePool) for (let key = 0; key < 2000; key += 1) node.definition[`k${key}`] = 0;
     });
     await expect(importLylProject(huge)).rejects.toThrow(/too many stored objects/);
+    // Settings that are no object are not taken apart: a text would be copied letter by letter for each state that lists it.
+    const text = changed((document) => {
+      document.nodePool.find((node: { definition: { id: string } }) => node.definition.id === "box-7").definition = "x".repeat(20_000);
+    });
+    await expect(importLylProject(text)).rejects.toThrow(/definition must be an object/);
+    expect((await recoverReadableLylProject(text))!.project.shapes).toHaveLength(input.shapes.length - 1);
     const newer = changed((document) => {
       document.formatVersion = document.minimumReaderVersion = 8;
       document.nodePool = {};

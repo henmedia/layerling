@@ -600,6 +600,12 @@ Teken elke dwarsdoorsnede (spant) als eigen schets of importeer haar als SVG, el
 
 Meer: [{{ui:editor.tool.loftSketches}}](chapter:solids-and-holes#doorsnijding)
 
+### Hoe maak ik van een afbeelding een legpuzzel?
+
+Leg de afbeelding als referentieafbeelding over een platte plaat en klik op {{ui:referenceImage.paint}} op de kaart ervan. Selecteer daarna de plaat en klik op {{ui:editor.tool.jigsaw}}. De kleuren blijven op de stukjes; exporteer als 3MF voor meer kleuren.
+
+Meer: [{{ui:editor.tool.jigsaw}}](chapter:solids-and-holes#legpuzzel)
+
 ### Kan ik de vormenbibliotheek afdrukken?
 
 Ja. Het onderdeel [Alle vormen in één oogopslag](chapter:shapes#alle-vormen-in-een-oogopslag) toont alle vormen uit de bibliotheek in hun secties met afbeelding en naam. De knop erboven drukt het overzicht apart af of slaat het op als pdf, met onder elke vorm een lijn voor je eigen aantekeningen.
@@ -650,7 +656,7 @@ Meer: [Splitsen](chapter:solids-and-holes#splitsen)
 
 ### Mijn onderdelen passen niet in elkaar. Hoeveel speling hebben ze nodig?
 
-Meestal 0,2 tot 0,4 mm, afhankelijk van de printer. De pastest meet het: print de kleine plaat met zeven gaten, zoek het krapste gat waarin de pen nog draait, en vul die waarde in als de speling van je printer. Nieuwe deksels, zwaluwstaarten en schroefdraden gaan daar dan van uit.
+Meestal 0,2 tot 0,4 mm, afhankelijk van de printer. De pastest meet het: print de kleine plaat met zeven gaten, zoek het krapste gat waarin de pen nog draait, en vul die waarde in als de speling van je printer. Nieuwe deksels, zwaluwstaarten en schroefdraden gaan daar dan van uit. Zitten de onderdelen in je ontwerp al in elkaar, klik dan op het paar in de lijst van {{ui:editor.tool.clearance}} en daarna op {{ui:fitPiece.make}}: alleen de plek die moet passen komt eruit, als twee kleine stukken om eerst te printen.
 
 Meer: [De speling van je printer: de pastest](chapter:printing#de-speling-van-je-printer-de-pastest)
 

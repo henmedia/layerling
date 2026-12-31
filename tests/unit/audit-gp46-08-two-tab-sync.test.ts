@@ -43,6 +43,8 @@ function createIncomingStage() {
   const lastProjectShapesSyncRef = { current: "" };
   const lastProjectShapesEchoRef = { current: null as string | null };
   const lastProjectMetaEchoRef = { current: null as string | null };
+  const sentToPageRef = { current: [] as { shapes: string; meta: string }[] };
+  const lastSentRevisionRef = { current: 0 };
   const localStateHeldRef = { current: false };
   const owedToPageRef = { current: false };
   const projectSyncTimerRef = { current: null as number | null };
@@ -103,6 +105,8 @@ function createIncomingStage() {
       lastProjectShapesSyncRef,
       lastProjectShapesEchoRef,
       lastProjectMetaEchoRef,
+      sentToPageRef,
+      lastSentRevisionRef,
       localStateHeldRef,
       owedToPageRef,
       projectSyncTimerRef,
@@ -177,6 +181,15 @@ function createIncomingStage() {
     projectSyncTimerRef,
     historyRef,
     lastProjectShapesEchoRef,
+    /** As emitProjectShapes leaves it: the scene of now is on its way to the page. */
+    send() {
+      const shapes = projectShapesFingerprint(shapesRef.current);
+      const meta = `${projectSceneFingerprint([], notesRef.current)}|${attachmentsFingerprint(projectAttachmentsRef.current)}`;
+      lastProjectShapesSyncRef.current = shapes;
+      lastProjectShapesEchoRef.current = shapes;
+      lastProjectMetaEchoRef.current = meta;
+      sentToPageRef.current = [...sentToPageRef.current, { shapes, meta }];
+    },
   };
 }
 
@@ -302,5 +315,38 @@ describe("Audit gp46-08: two-tab local design sync and duplicate revision check"
     expect(start).toBeGreaterThan(-1);
     const body = page.slice(start, page.indexOf("const copy: DashboardProject", start));
     expect(body).toContain("cached.revision >= (source.revision ?? 0)");
+  });
+
+  it("keeps the bodies added since when an own earlier save comes back late", () => {
+    const stage = createIncomingStage();
+    const [first, second, third] = [[box("b1")], [box("b1"), box("b2", 30)], [box("b1"), box("b2", 30), box("b3", 60)]];
+    stage.update({ initialShapes: first });
+    stage.shapesRef.current = second;
+    stage.send();
+    stage.shapesRef.current = third;
+    stage.send();
+    stage.update({ initialShapes: second });
+    expect(stage.shapesRef.current).toHaveLength(3);
+    // The page draws again with what it still has.
+    stage.update({ initialShapes: [...second] });
+    expect(stage.shapesRef.current).toHaveLength(3);
+    stage.update({ initialShapes: third });
+    expect(stage.shapesRef.current).toHaveLength(3);
+  });
+
+  it("still takes another tab's state while an own save is on its way, and an earlier state of here once that one has come back", () => {
+    const stage = createIncomingStage();
+    const [first, second] = [[box("b1")], [box("b1"), box("b2", 30)]];
+    stage.update({ initialShapes: first });
+    stage.shapesRef.current = first;
+    stage.send();
+    stage.shapesRef.current = second;
+    stage.send();
+    stage.update({ initialShapes: [box("other")] });
+    expect(stage.shapesRef.current.map((shape) => shape.id)).toEqual(["other"]);
+    stage.update({ initialShapes: second });
+    expect(stage.shapesRef.current).toHaveLength(2);
+    stage.update({ initialShapes: first });
+    expect(stage.shapesRef.current).toHaveLength(1);
   });
 });

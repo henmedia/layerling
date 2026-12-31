@@ -600,6 +600,12 @@ Dessinez chaque section (couple) comme une esquisse à part ou importez-la en SV
 
 Pour en savoir plus : [{{ui:editor.tool.loftSketches}}](chapter:solids-and-holes#intersection)
 
+### Comment transformer une image en puzzle ?
+
+Posez l'image comme image de référence sur une plaque plate et cliquez sur {{ui:referenceImage.paint}} sur sa carte. Sélectionnez ensuite la plaque et cliquez sur {{ui:editor.tool.jigsaw}}. Les couleurs restent sur les pièces ; pour plusieurs couleurs, exportez en 3MF.
+
+Pour en savoir plus : [{{ui:editor.tool.jigsaw}}](chapter:solids-and-holes#puzzle)
+
 ### Puis-je imprimer la bibliothèque de formes ?
 
 Oui. La section [Toutes les formes d'un coup d'œil](chapter:shapes#toutes-les-formes-d-un-coup-d-il) regroupe toutes les formes de la bibliothèque dans leurs sections avec leur image et leur nom. Le bouton au-dessus imprime la fiche seule ou l'enregistre en PDF, avec une ligne sous chaque forme pour vos propres notes.
@@ -650,7 +656,7 @@ Pour en savoir plus : [Fractionnement](chapter:solids-and-holes#fractionnement)
 
 ### Mes pièces ne s'emboîtent pas. De quel jeu ont-elles besoin ?
 
-En général de 0,2 à 0,4 mm, selon l'imprimante. Le test d'ajustement le mesure : imprimez la petite plaque à sept trous, trouvez le trou le plus serré dans lequel la tige tourne encore, et saisissez cette valeur comme jeu de votre imprimante. Les nouveaux couvercles, queues d'aronde et filetages partent ensuite de cette valeur.
+En général de 0,2 à 0,4 mm, selon l'imprimante. Le test d'ajustement le mesure : imprimez la petite plaque à sept trous, trouvez le trou le plus serré dans lequel la tige tourne encore, et saisissez cette valeur comme jeu de votre imprimante. Les nouveaux couvercles, queues d'aronde et filetages partent ensuite de cette valeur. Si les pièces sont déjà emboîtées dans votre design, choisissez la paire dans la liste de {{ui:editor.tool.clearance}} et cliquez sur {{ui:fitPiece.make}} : seul l'endroit qui doit s'ajuster est découpé, en deux petites pièces à imprimer d'abord.
 
 Pour en savoir plus : [Le jeu de votre imprimante : le test d'ajustement](chapter:printing#le-jeu-de-votre-imprimante-le-test-d-ajustement)
 

@@ -600,6 +600,12 @@ Desenhe cada seção transversal (caverna) como um esboço próprio ou importe-a
 
 Saiba mais: [{{ui:editor.tool.loftSketches}}](chapter:solids-and-holes#intersecao)
 
+### Como transformo uma imagem em um quebra-cabeça?
+
+Coloque a imagem como imagem de referência sobre uma placa plana e clique em {{ui:referenceImage.paint}} no cartão dela. Depois selecione a placa e clique em {{ui:editor.tool.jigsaw}}. As cores continuam nas peças; para várias cores, exporte como 3MF.
+
+Saiba mais: [{{ui:editor.tool.jigsaw}}](chapter:solids-and-holes#quebra-cabeca)
+
 ### Posso imprimir a biblioteca de formas?
 
 Sim. A seção [Todas as formas em resumo](chapter:shapes#todas-as-formas-em-resumo) reúne todas as formas da biblioteca em suas seções, com imagem e nome. O botão acima dela imprime a folha sozinha ou a salva em PDF, com uma linha sob cada forma para suas próprias anotações.
@@ -650,7 +656,7 @@ Saiba mais: [Dividindo](chapter:solids-and-holes#dividindo)
 
 ### Minhas peças não encaixam uma na outra. De quanta folga elas precisam?
 
-Normalmente de 0,2 a 0,4 mm, dependendo da impressora. O teste de encaixe mede isso: imprima a plaquinha com sete furos, encontre o furo mais apertado em que o pino ainda gira e informe esse valor como a folga da sua impressora. A partir daí, novas tampas, encaixes rabo de andorinha e roscas partem dele.
+Normalmente de 0,2 a 0,4 mm, dependendo da impressora. O teste de encaixe mede isso: imprima a plaquinha com sete furos, encontre o furo mais apertado em que o pino ainda gira e informe esse valor como a folga da sua impressora. A partir daí, novas tampas, encaixes rabo de andorinha e roscas partem dele. Se as peças já estão uma dentro da outra no seu projeto, escolha o par na lista de {{ui:editor.tool.clearance}} e clique em {{ui:fitPiece.make}}: só sai o ponto que precisa encaixar, como duas peças pequenas para imprimir primeiro.
 
 Saiba mais: [A folga da sua impressora: o teste de encaixe](chapter:printing#a-folga-da-sua-impressora-o-teste-de-encaixe)
 

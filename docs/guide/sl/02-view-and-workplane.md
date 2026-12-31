@@ -330,7 +330,7 @@ Pod {{ui:workspace.customSnapGrids}} na istem mestu ustvariš lastne korake prip
 
 {{ui:workspace.browserBackLeaves}}: Nazaj v brskalniku vodi iz osnutka na začetno stran. Izklopi, če te nagibni kolešček ali stranski gumb miške po nesreči vrže iz osnutka; Nazaj tedaj pusti osnutek odprt, z gumbom za začetno stran pa ga še vedno zapustiš. Dokler držiš srednji gumb za premikanje pogleda, se Nazaj v vsakem primeru ne upošteva.
 
-{{ui:workspace.cornerRulerColor}}: kraki, črtice in ročaji kotnika dobijo to barvo v vsakem osnutku v tem brskalniku. Brez lastne barve so v svetlih temah rjavi, v temnih pa oranžni; okrogla puščica v barvnem polju to povrne.
+{{ui:workspace.cornerRulerColor}}: kraki, črtice in ročaji kotnika dobijo to barvo v vsakem načrtu v tem brskalniku. Brez lastne barve so v svetlih temah rjavi, v temnih pa oranžni; okrogla puščica v barvnem polju to povrne.
 
 {{ui:workspace.startWithCornerRuler}}: vsak nov osnutek v tem brskalniku se potem začne s kotnikom v izhodišču, glej [Merjenje in opombe](chapter:measuring-and-notes). Obstoječi osnutki ostanejo, kot so, in kotnik, ki ga odstraniš iz osnutka, se ne vrne. Pod tem {{ui:workspace.startCornerRulerPlace}} ponuja {{ui:workspace.startCornerRulerPlace.origin}} ali {{ui:workspace.startCornerRulerPlace.plateCorner}}: kotnik potem zajame ploščo osnutka, z vogalom spredaj levo.
 
