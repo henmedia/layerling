@@ -117,7 +117,11 @@ G 規格是符合 ISO 228-1 的平行惠氏管螺紋，常見於水、瓦斯、�
 
 在 {{ui:prop.pulleyGroove}} 中，皮帶輪可在 {{ui:prop.pulleyGrooveGt2}}、{{ui:prop.pulleyGrooveV}}（用於三角帶與繩索，依槽底 {{ui:prop.pulleyDiameter}}、{{ui:prop.pulleyGrooveAngle}} 20°–60°、{{ui:prop.pulleyGrooveDepth}} 與 {{ui:prop.pulleyGrooveWidth}} 設定）與 {{ui:prop.pulleyGrooveRound}}（用於 {{ui:prop.pulleyRopeDiameter}} d 的半圓繩槽，半徑 d/2 加少量間隙並帶兩側擋邊；亦可直接在形狀庫以 {{ui:shape.ropePulley}} 插入）之間切換。為減少摩擦，三種槽型皆可選配兩端面的 {{ui:prop.pulleyThrustRing}}，或取代軸孔的 {{ui:prop.pulleyBearing}}（623、625、688、608 或 6001，支援單側底部或雙側帶擋肩安裝）。V 形槽與圓弧繩輪皆為精確旋轉 CAD 實體，支援邊工具與 STEP 匯出。
 
+對於其他同步帶，{{ui:prop.pulleyGroove}}中還有 HTD 3M、HTD 5M、HTD 8M、T5 和 AT5。HTD 的齒槽採用 ISO 13050 的標稱尺寸，T5 和 AT5 採用製造商的尺寸表。節距越大，帶輪越大：20 齒的 HTD 5M 外徑為 30.69 mm。HTD 3M 和 T5 最少 10 齒，HTD 5M 為 12，AT5 為 15，HTD 8M 為 22。請將{{ui:prop.pulleyBeltWidth}}設得比皮帶寬約 1 mm，並先列印一個薄的試件。邊線工具從約 88 齒起把這些帶輪作為三角網格處理，HTD 8M 從約 117 齒起。
+
 齒輪、Hirth 聯軸器和帶輪可以裝在帶平面的馬達軸上：在 {{ui:prop.centerHole}} 下方，{{ui:prop.boreShaft}} 可填入 NEMA 17、14 或 11（5 mm D 形）、NEMA 23（6.35 mm D 形）或 28BYJ-48（5 mm 雙 D 形）的軸孔。其他軸請把 {{ui:prop.boreForm}} 設為 {{ui:prop.boreFormD}} 或 {{ui:prop.boreFormDoubleD}}，並依規格書輸入 {{ui:prop.boreFlatD}} 或 {{ui:prop.boreFlatDoubleD}}。平面位於形狀建立時的右側（+X）。{{ui:prop.boreClearance}} 在每一側（包括平面）加上餘量：為 0 時孔與軸一樣大，印出來通常太緊；0.1 到 0.2 mm 可以推入。對於伺服機的帶齒輸出軸,{{ui:prop.boreForm}} 還有 {{ui:prop.boreFormSpline}},可設定 {{ui:prop.boreTeeth}} 和 {{ui:prop.boreFlatSpline}};{{ui:prop.boreShaft}} 會填入 25 齒(Futaba)、24 齒(Hitec)和 21 齒(SG90)的數值。不同廠牌的伺服機略有差異,而且齒非常細:請量測你的軸,並先列印一個薄的試件。{{ui:prop.boreRotation}} 可以以度為單位繞軸旋轉 D 形、雙 D 形或花鍵軸孔而不移動齒的位置;在齒輪上,旁邊的按鈕可一鍵設定半齒偏移 (360° ÷ (2 × 齒數))。
+
+對於帶平鍵的軸，請將{{ui:prop.boreForm}}設為{{ui:prop.boreFormKeyway}}。鍵槽依軸徑遵循 DIN 6885-1，例如 20 mm 時寬 6 mm、深 2.8 mm；{{ui:prop.boreKeyWidth}}和{{ui:prop.boreFlatKeyway}}也可輸入其他尺寸。它位於形狀建立時的右側（+X）。由於鍵槽超出圓孔，可用的最粗軸比圓孔時略小，帶輪的輪轂也會隨之變大。
 
 ![馬達軸設為 NEMA 17 的 GT2 同步輪：孔形狀 D 與平面到對側的尺寸已自動填好。](shot:motor-shaft-bore)
 

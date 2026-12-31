@@ -147,7 +147,7 @@ Toate formele din bibliotecă, grupate pe secțiuni, fiecare cu imaginea și num
 | {{ui:shape.gear}} | Construiește roți dințate drepte, elicoidale, în V, conice, inelare interne, cremaliere, melci, roți melcate și clicheti sub {{ui:inspector.gearType}}. Roțile care angrenează au nevoie de același {{ui:prop.gearModule}}. |
 | {{ui:shape.wormGearSet}} | Plasează un melc și o roată melcată curbată potrivite și deja aliniate în angrenare pentru transmisii compacte la unghi drept cu reducție mare. |
 | {{ui:shape.hirth}} | Un disc de cuplaj dințat care se blochează cu o copie răsturnată a lui însuși la unghiuri fixe. Comută {{ui:prop.hirthProfile}} la {{ui:hirth.profileSaw}} pentru un clichet într-un singur sens. |
-| {{ui:shape.pulley}} | O fulie pentru curea dințată GT2 sau curea trapezoidală, cu flanșe, butuc și gaură de ax de motor sau rulment. Alege tipul curelei din {{ui:prop.pulleyGroove}} și adaugă un locaș de rulment din {{ui:prop.pulleyBearing}}. |
+| {{ui:shape.pulley}} | O fulie pentru curea dințată GT2/HTD/T5/AT5 sau curea trapezoidală, cu flanșe, butuc și gaură de ax de motor sau rulment. Alege tipul curelei din {{ui:prop.pulleyGroove}} și adaugă un locaș de rulment din {{ui:prop.pulleyBearing}}. |
 | {{ui:shape.ropePulley}} | O roată de scripete cu canal rotund și flanșe laterale pentru sfori, frânghii și cabluri, opțional cu {{ui:prop.pulleyBearing}}. |
 | {{ui:shape.bearing}} | Un lagăr simplu printat dintr-o bucată din două inele captive care se rotește fără suporturi. Alege {{ui:prop.bearingPreset}}, cum ar fi 608, și reglează {{ui:prop.bearingClearance}} pentru imprimanta ta. |
 

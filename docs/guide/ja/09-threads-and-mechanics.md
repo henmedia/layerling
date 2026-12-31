@@ -117,7 +117,11 @@ G サイズは ISO 228-1 に沿ったウィット規格の平行管用ねじで�
 
 {{ui:prop.pulleyGroove}}では{{ui:prop.pulleyGrooveGt2}}、{{ui:prop.pulleyGrooveV}}（Vベルトやロープ用：溝底の{{ui:prop.pulleyDiameter}}、{{ui:prop.pulleyGrooveAngle}} 20°〜60°、{{ui:prop.pulleyGrooveDepth}}、{{ui:prop.pulleyGrooveWidth}}を設定）、{{ui:prop.pulleyGrooveRound}}（{{ui:prop.pulleyRopeDiameter}} dに対し半径 d/2＋わずかなクリアランスの半円溝と両側フランジ。ライブラリには{{ui:shape.ropePulley}}としても収録）を切り替えられます。摩擦低減のため、3種類すべてで両端面の{{ui:prop.pulleyThrustRing}}、または軸穴の代わりに下側または両側から入れる{{ui:prop.pulleyBearing}}（623、625、688、608、6001、間に段差付き）を選べます。V溝および丸ローププーリーはエッジツールとSTEP書き出しに対応する正確な回転CADソリッドです。
 
+ほかのタイミングベルト用に、{{ui:prop.pulleyGroove}}ではHTD 3M、HTD 5M、HTD 8M、T5、AT5も選べます。HTDの溝はISO 13050の呼び寸法、T5とAT5の溝はメーカーの寸法表に従います。ピッチが大きいほどプーリーも大きくなり、20歯のHTD 5Mは外径30.69 mmです。最小歯数はHTD 3MとT5が10、HTD 5Mが12、AT5が15、HTD 8Mが22です。{{ui:prop.pulleyBeltWidth}}はベルトより約1 mm広くし、まず薄い試し片を印刷してください。エッジツールはこれらのプーリーを約88歯から、HTD 8Mは約117歯から三角形メッシュとして扱います。
+
 歯車、ハースカップリング、プーリーは平面のあるモーター軸に合わせられます。{{ui:prop.centerHole}} の下の {{ui:prop.boreShaft}} で、NEMA 17・14・11(5 mm D カット)、NEMA 23(6.35 mm D カット)、28BYJ-48(5 mm 二面カット)の穴を入れられます。ほかの軸では {{ui:prop.boreForm}} を {{ui:prop.boreFormD}} か {{ui:prop.boreFormDoubleD}} にして、データシートの {{ui:prop.boreFlatD}} または {{ui:prop.boreFlatDoubleD}} を入力します。平面は作成したときの形の右側(+X)にあります。{{ui:prop.boreClearance}} は平面も含めて各側に余裕を足します。0 では穴が軸と同じ大きさになり、たいていきつく印刷されます。0.1〜0.2 mm で差し込めます。サーボの歯付き軸には、{{ui:prop.boreForm}} に {{ui:prop.boreFormSpline}} もあり、{{ui:prop.boreTeeth}} と {{ui:prop.boreFlatSpline}} を設定します。{{ui:prop.boreShaft}} は 25 歯(Futaba)、24 歯(Hitec)、21 歯(SG90)の値を入力します。サーボはメーカーによって少し異なり、歯はとても細かいので、軸を測り、まず薄い試し刷りをしてください。{{ui:prop.boreRotation}} は歯の位置を変えずに D 型・ダブル D 型・スプライン軸穴を軸まわりに度単位で回転させます。歯車では横のボタンをクリックするだけで半歯分のオフセット (360° ÷ (2 × 歯数)) を設定できます。
+
+平行キー付きの軸には、{{ui:prop.boreForm}}を{{ui:prop.boreFormKeyway}}にします。溝は軸径に応じてDIN 6885-1に従い、たとえば20 mmでは幅6 mm、深さ2.8 mmです。{{ui:prop.boreKeyWidth}}と{{ui:prop.boreFlatKeyway}}で別の寸法も指定できます。溝は作成したときの形の右側（+X）にあります。溝は丸穴より外へ出るため、使える最大の軸は丸穴のときより少し細くなり、プーリーのハブも合わせて大きくなります。
 
 ![モーター軸を NEMA 17 にした GT2 プーリー。穴の形 D と、平らな面までの寸法が入力されています。](shot:motor-shaft-bore)
 

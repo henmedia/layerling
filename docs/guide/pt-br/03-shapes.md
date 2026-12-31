@@ -147,7 +147,7 @@ Todas as formas da biblioteca em suas seções, cada uma com imagem e nome. O bo
 | {{ui:shape.gear}} | Gera engrenagens retas, helicoidais, espinha de peixe, cônicas, coroas internas, cremalheiras, roscas sem-fim, coroas sem-fim e catracas em {{ui:inspector.gearType}}. Engrenagens acopladas precisam do mesmo {{ui:prop.gearModule}} para engrenar. |
 | {{ui:shape.wormGearSet}} | Posiciona um sem-fim e uma coroa curvada já alinhados e engrenados para transmissões compactas em ângulo reto com alta redução. |
 | {{ui:shape.hirth}} | Um disco de acoplamento dentado que trava com uma cópia invertida de si mesmo em ângulos fixos. Mude {{ui:prop.hirthProfile}} para {{ui:hirth.profileSaw}} para fazer uma catraca unidirecional. |
-| {{ui:shape.pulley}} | Uma polia de correia dentada GT2 ou correia em V com abas, cubo e furo para eixo de motor ou rolamento. Escolha o perfil em {{ui:prop.pulleyGroove}} e adicione alojamento de rolamento em {{ui:prop.pulleyBearing}}. |
+| {{ui:shape.pulley}} | Uma polia de correia dentada GT2/HTD/T5/AT5 ou correia em V com abas, cubo e furo para eixo de motor ou rolamento. Escolha o perfil em {{ui:prop.pulleyGroove}} e adicione alojamento de rolamento em {{ui:prop.pulleyBearing}}. |
 | {{ui:shape.ropePulley}} | Uma roldana com canal redondo e abas laterais para cordas, cordões e cabos, com opção de {{ui:prop.pulleyBearing}}. |
 | {{ui:shape.bearing}} | Um mancal deslizante impresso em peça única com dois anéis cativos que gira sem suportes. Escolha uma medida em {{ui:prop.bearingPreset}} como 608 e ajuste {{ui:prop.bearingClearance}} para a sua impressora. |
 
