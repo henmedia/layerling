@@ -1957,17 +1957,17 @@ export async function exportLylProject(input: LylProjectExportInput) {
   const stateChars = states.reduce((chars, { parts }) => parts.nodes.reduce((sum, node) => sum + node.length + 1, chars + parts.roots.length + parts.tail.length), 0);
   // One state has nothing to share with another: it is written as ever, so a design passed on without its steps
   // stays readable for an older layerling.
-  const pooled = states.length > 1 && stateChars > LYL_NODE_POOL_FROM_CHARS;
+  // Past what a reader restores from a pool it is written as ever too, and keeps its steps up to the 64 MB as before.
+  const references = states.reduce((sum, { parts }) => sum + parts.nodes.length, 0);
+  const fields = states.reduce((sum, { parts }) => sum + parts.fields, 0);
+  const pooled = states.length > 1 && stateChars > LYL_NODE_POOL_FROM_CHARS
+    && references <= LYL_LIMITS.nodeRefs && fields <= LYL_LIMITS.nodeFields;
   let stateTexts: string[];
   let nodePoolText = "";
   if (pooled) {
     const numbers = new Map<string, number>();
     const different: string[] = [];
-    let references = 0;
-    let fields = 0;
     stateTexts = states.map(({ id, parts }) => {
-      references += parts.nodes.length;
-      fields += parts.fields;
       const listed = parts.nodes.map((text, index) => {
         let number = numbers.get(text);
         if (number === undefined) {
@@ -1981,7 +1981,6 @@ export async function exportLylProject(input: LylProjectExportInput) {
       });
       return `{"id":"${id}","rootNodeIds":${parts.roots.replaceAll(STATE_ID_PLACEHOLDER, "")},"nodes":[${listed.join(",")}]${parts.tail}}`;
     });
-    if (references > LYL_LIMITS.nodeRefs || fields > LYL_LIMITS.nodeFields) throw new Error(PROJECT_TOO_LARGE_TEXT);
     nodePoolText = different.join(",").replaceAll(STATE_ID_PLACEHOLDER, "");
   } else {
     // Text is never fewer bytes than characters: a state past the limit is refused before it is joined and encoded.

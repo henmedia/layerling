@@ -115,7 +115,7 @@ A state used to hold every object node of the design again. 28 history steps of 
 - In a version 7 package `nodePool` lists the different nodes once. Their `nodeId`, `groupedShapeNodeIds` and `edgeTreatmentHistory[].beforeNodeId` begin with `/object/...`, without the state they belong to.
 - `states[].nodes` is a list of numbers into `nodePool`, and `states[].rootNodeIds` are written without the state as well. A reader puts the state's id in front of them and then has the same state as in an older package.
 - Version 7 is written **only for a long history of a large design**: more than one state and more than 8 MB of states in all. It is a `formatVersion` 7 package with `minimumReaderVersion` 7; every other design, and one passed on with its current state only, is written as before. A layerling that reads version 6 refuses the package with its usual "requires a newer layerling" message.
-- All states of such a package together may list at most 150,000 nodes, since each is checked on opening. A longer history is saved with fewer steps, as one past the 64 MB of `project.json` is.
+- All states of such a package together may list at most 150,000 nodes (and 9,600,000 fields in them), since each is checked on opening. A longer history is written as before version 7, and with fewer steps only once its `project.json` passes 64 MB.
 
 ## Opening safely
 

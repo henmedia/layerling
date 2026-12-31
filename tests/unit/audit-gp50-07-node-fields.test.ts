@@ -122,4 +122,27 @@ describe("pooled export checks nodeFields limit so saved designs always reopen (
     expect(restored.history).toHaveLength(result.historyTrimmed!.kept);
     expect(restored.shapes).toHaveLength(bodies);
   });
+
+  it("keeps every step of a history past nodeRefs that fits 64 MB, written as before version 7", { timeout: 60_000 }, async () => {
+    forgetProjectPackingCaches();
+    const bodies = 800;
+    const steps = 200;
+    expect(steps * bodies).toBeGreaterThan(LYL_LIMITS.nodeRefs);
+    const base = Array.from({ length: bodies }, (_, index) => ({
+      id: `box-${index}`, name: "Box", kind: "box", mode: "solid", color: "#38bdf8",
+      x: index, y: 0, z: 0, width: 10, depth: 10, height: 10, size: 10, elevation: 0, rotation: 0,
+    } as unknown as WorkplaneShape));
+    const history = Array.from({ length: steps }, (_, step) => editorHistoryEntry(
+      base.map((shape, index) => (index === step ? { ...shape, x: 5000 + step } : shape)), [], [], undefined, 1_700_000_000_000 + step,
+    ));
+    const bytes = await exportLylProject({
+      projectId: "node-refs-limit", projectName: "Node refs limit", createdAt: 1_700_000_000_000, modifiedAt: 1_700_000_100_000,
+      shapes: history[steps - 1].shapes, history, historyIndex: steps - 1, assets: [], workspace: DEFAULT_WORKPLANE_WORKSPACE,
+      snapGrid: DEFAULT_SNAP_GRID, placementElevation: 0, compressionLevel: 1,
+    });
+    const restored = await importLylProject(bytes);
+    expect(restored.history).toHaveLength(steps);
+    expect(restored.history[17].shapes[17].x).toBe(5017);
+    expect(restored.history[18].shapes[17].x).toBe(17);
+  });
 });
