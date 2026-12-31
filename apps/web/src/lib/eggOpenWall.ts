@@ -399,6 +399,48 @@ function hollowNormal(at: Vec3, n: Vec3, poly: readonly Point2[]): Vec3 | null {
   return normal;
 }
 
+/**
+ * Whether a finished cell reaches cleanly into the inner hollow (past the inner surface by `clearance` mm), instead of
+ * pinching shut inside solid plastic as a blind pocket or leaving a paper-thin inner membrane when a steep ceiling, a
+ * keep-out plane or `withoutHangingSides` clips its deep end.
+ */
+function cellPiercesHollow(faces: Vec3[][], poly: readonly Point2[], clearance = 0.15): boolean {
+  const hollowRadiusAt = (y: number): number => {
+    for (let i = 0; i + 1 < poly.length; i += 1) {
+      const a = poly[i];
+      const b = poly[i + 1];
+      if ((a.z <= y && y <= b.z) || (b.z <= y && y <= a.z)) {
+        const dz = b.z - a.z;
+        if (Math.abs(dz) < 1e-9) return Math.max(a.x, b.x);
+        return a.x + ((b.x - a.x) * (y - a.z)) / dz;
+      }
+    }
+    return -1;
+  };
+  const distToPoly = (r: number, y: number): number => {
+    let best = Infinity;
+    for (let i = 0; i + 1 < poly.length; i += 1) {
+      const a = poly[i];
+      const b = poly[i + 1];
+      const sx = b.x - a.x;
+      const sz = b.z - a.z;
+      const lenSq = sx * sx + sz * sz;
+      const u = lenSq > 1e-12 ? Math.max(0, Math.min(1, ((r - a.x) * sx + (y - a.z) * sz) / lenSq)) : 0;
+      const d = Math.hypot(r - (a.x + u * sx), y - (a.z + u * sz));
+      if (d < best) best = d;
+    }
+    return best;
+  };
+  for (const face of faces) {
+    for (const p of face) {
+      const r = Math.hypot(p[0], p[2]);
+      const hR = hollowRadiusAt(p[1]);
+      if (hR > 0 && r < hR && distToPoly(r, p[1]) >= clearance) return true;
+    }
+  }
+  return false;
+}
+
 /** Reject tiny stub cells whose opening across the outer wall is narrower than a sensible minimum. */
 function cellHasOpening(faces: Vec3[][], seed: OpenWallSeed, minSpan: number, wall: number): boolean {
   const n = seed.normal;
@@ -528,6 +570,7 @@ export function eggOpenWallPlan(plan: EggPlan): EggOpenWallPlan {
         onCell: (cut, seed) => {
           const faces = steepSides ? withoutHangingSides(cut, seed, [0, -1, 0]) : cut;
           if (!cellHasOpening(faces, seed, minOpening, plan.wall)) return false;
+          if (plan.supportFree && !cellPiercesHollow(faces, hollows.lower)) return false;
           lower.push({ seed, faces });
           return true;
         },
@@ -552,6 +595,7 @@ export function eggOpenWallPlan(plan: EggPlan): EggOpenWallPlan {
         onCell: (cut, seed) => {
           const faces = steepSides ? withoutHangingSides(cut, seed, [0, 1, 0]) : cut;
           if (!cellHasOpening(faces, seed, minOpening, plan.wall)) return false;
+          if (plan.supportFree && !cellPiercesHollow(faces, hollows.upper)) return false;
           upper.push({ seed, faces });
           return true;
         },
