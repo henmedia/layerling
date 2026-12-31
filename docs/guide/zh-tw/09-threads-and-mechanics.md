@@ -113,7 +113,7 @@ G 規格是符合 ISO 228-1 的平行惠氏管螺紋，常見於水、瓦斯、�
 
 {{ui:shape.hirth}} 是一個圓盤，頂面是一圈從中心向外放射的 V 形齒。把它的副本翻過來，就能在一個齒的任意整數倍角度上與它嚙合：可用於可調角度的鉸鏈、三腳架雲台或會喀噠定位的旋鈕。每條齒頂線與齒根線都是穿過軸上同一點的直線，因此齒從中心的零高度增長到邊緣的全高，兩半會彼此自動對中。你設定 {{ui:prop.teeth}} 的數量（6 到 90）、邊緣處的 {{ui:prop.hirthToothHeight}}、{{ui:prop.centerHole}}（0 表示無）與 {{ui:prop.diameter}}；齒頂達到全高。齒高最多可達接頭的整個高度，但不超過其直徑的一半。達到整個高度時，齒根在邊緣處一直到達底面，適合放在另一個實體上面的齒。新接頭的齒為直角，改變齒數或尺寸時會保持齒面之間的夾角，屬性面板會顯示該角度；只有齒高會改變它。{{ui:prop.hirthProfile}} 可以從 {{ui:hirth.profileSymmetric}} 切換為 {{ui:hirth.profileSaw}}：此時每個齒的一個齒面在邊緣處以 {{ui:prop.hirthSteepFlank}} 中設定的角度立於端面（45° 到 90°，90° 即直角台階），另一個齒面佔據齒的其餘部分，因此接頭朝一個方向可沿平緩齒面轉過，朝另一個方向則卡住。{{ui:prop.hirthReverse}} 會交換兩者。此時屬性面板顯示平緩齒面的角度。翻轉的副本同樣能與鋸齒嚙合。接頭像圓柱一樣保持圓形，因為拉伸後齒就無法在整圈上嚙合：工作平面上的每個控制點都只改變它唯一的直徑。要做配對件，複製接頭，繞 X（前後方向）轉 180°，放到第一個上面，中心對中心，抬高其高度減去齒高：這樣每個齒頂都落在齒根裡。繞其他軸旋轉可能對不上，因為那樣會齒頂對齒頂。Hirth 接頭對邊緣工具與 STEP 匯出來說是精確實體。
 
-{{ui:shape.pulley}} 是用於節距 2 mm 的 GT2 同步帶的帶輪，多數 3D 印表機都用這種皮帶；齒槽為由圓弧構成的 GT2 形狀。節距固定，因此由 {{ui:prop.teeth}}（10 到 200）決定大小：外徑 = 齒數 × 2 mm / π 減 0.51 mm，20 齒為 12.22 mm。由下而上依序為：擋邊、寬度為 {{ui:prop.pulleyBeltWidth}} 的齒部（6 mm 皮帶約 7 mm）、第二個擋邊和輪轂；{{ui:prop.pulleyFlange}}（0 表示沒有）、{{ui:prop.pulleyFlangeRise}}、{{ui:prop.pulleyHubHeight}}（0 表示沒有）、{{ui:prop.pulleyHubDiameter}} 和 {{ui:prop.centerHole}} 在屬性中設定。側邊控點改變齒數，頂部控點改變皮帶寬度；如需止付螺絲，用一個孔圓柱穿過輪轂。帶輪是精確實體，可用於邊工具和 STEP 匯出；從約 117 齒起，邊工具會將其當作三角形網格處理，而 STEP 匯出仍保持精確。
+{{ui:shape.pulley}} 最初設定為用於節距 2 mm 的 GT2 同步帶，多數 3D 印表機都用這種皮帶；齒槽為由圓弧構成的 GT2 形狀。節距固定，因此由 {{ui:prop.teeth}}（10 到 200）決定大小：外徑 = 齒數 × 2 mm / π 減 0.51 mm，20 齒為 12.22 mm。由下而上依序為：擋邊、寬度為 {{ui:prop.pulleyBeltWidth}} 的齒部（6 mm 皮帶約 7 mm）、第二個擋邊和輪轂；{{ui:prop.pulleyFlange}}（0 表示沒有）、{{ui:prop.pulleyFlangeRise}}、{{ui:prop.pulleyHubHeight}}（0 表示沒有）、{{ui:prop.pulleyHubDiameter}} 和 {{ui:prop.centerHole}} 在屬性中設定。側邊控點改變齒數，頂部控點改變皮帶寬度；如需止付螺絲，用一個孔圓柱穿過輪轂。帶輪是精確實體，可用於邊工具和 STEP 匯出；從約 117 齒起，邊工具會將其當作三角形網格處理，而 STEP 匯出仍保持精確。
 
 在 {{ui:prop.pulleyGroove}} 中，皮帶輪可在 {{ui:prop.pulleyGrooveGt2}}、{{ui:prop.pulleyGrooveV}}（用於三角帶與繩索，依槽底 {{ui:prop.pulleyDiameter}}、{{ui:prop.pulleyGrooveAngle}} 20°–60°、{{ui:prop.pulleyGrooveDepth}} 與 {{ui:prop.pulleyGrooveWidth}} 設定）與 {{ui:prop.pulleyGrooveRound}}（用於 {{ui:prop.pulleyRopeDiameter}} d 的半圓繩槽，半徑 d/2 加少量間隙並帶兩側擋邊；亦可直接在形狀庫以 {{ui:shape.ropePulley}} 插入）之間切換。為減少摩擦，三種槽型皆可選配兩端面的 {{ui:prop.pulleyThrustRing}}，或取代軸孔的 {{ui:prop.pulleyBearing}}（623、625、688、608 或 6001，支援單側底部或雙側帶擋肩安裝）。V 形槽與圓弧繩輪皆為精確旋轉 CAD 實體，支援邊工具與 STEP 匯出。
 
@@ -124,6 +124,8 @@ G 規格是符合 ISO 228-1 的平行惠氏管螺紋，常見於水、瓦斯、�
 對於帶平鍵的軸，請將{{ui:prop.boreForm}}設為{{ui:prop.boreFormKeyway}}。鍵槽依軸徑遵循 DIN 6885-1，例如 20 mm 時寬 6 mm、深 2.8 mm；{{ui:prop.boreKeyWidth}}和{{ui:prop.boreFlatKeyway}}也可輸入其他尺寸。它位於形狀建立時的右側（+X）。由於鍵槽超出圓孔，可用的最粗軸比圓孔時略小，帶輪的輪轂也會隨之變大。
 
 ![馬達軸設為 NEMA 17 的 GT2 同步輪：孔形狀 D 與平面到對側的尺寸已自動填好。](shot:motor-shaft-bore)
+
+![用於 GT2、HTD 5M 和 T5 皮帶的三個皮帶輪，孔內均有鍵槽；屬性中顯示依 DIN 6885-1 的鍵槽尺寸。](shot:pulley-belts-keyway)
 
 {{ui:library.section.mechanics}} 下的 {{ui:shape.bearing}} 會建立由獨立內環與外環組成的一體列印滑動軸承，平放在列印平台上無需支撐即可列印。預設為常見的 608 規格（{{ui:prop.bearingBore}} 8 mm、{{ui:prop.bearingOuterDiameter}} 22 mm、{{ui:prop.bearingWidth}} 7 mm），支援 {{ui:prop.bearingPreset}} 並可自由調整各項尺寸。內環上的 45° V形凸脊扣入外環凹槽（{{ui:prop.bearingRidgeDepth}}），以設定的徑向{{ui:prop.bearingClearance}}（依印表機間隙，未設定時為 0.4 mm）在軸向互不脫落且自由轉動。兩環在精確 CAD 實體、STEP 匯出與間隙檢查（{{ui:clearance.splitParts}}）中皆維持為兩個獨立零件。
 
