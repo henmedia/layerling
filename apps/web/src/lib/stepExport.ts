@@ -28,7 +28,7 @@ import { enclosurePartSolid } from "@/lib/enclosureSolid";
 import { profileExtrusionSolid } from "@/lib/cadProfileSolid";
 import { applyCadTransform } from "@/lib/cadModifierRuntime";
 import { hingeWorldParts } from "@/lib/hingeParts";
-import { expandBundles, exportBundleOriginOf, exportBundleScopeOf, groupOpensAsDrawn, meshMeasures, openedPartDeviation, restoreGroupedChildren, splitBoreTube, stretchIsEven } from "@/lib/editorBooleans";
+import { expandBundles, exportBundleOriginOf, exportBundleScopeOf, groupOpensAsDrawn, meshMeasures, openedPartDeviation, restoreGroupedChildren, splitBoreTube, stretchIsEven, type ExportBundleTransform } from "@/lib/editorBooleans";
 import { exportColorKey } from "@/lib/exportColors";
 import { groupShowsPartColors, multicolorIsFromPaint } from "@/lib/groupColors";
 import { groupIsResized, localGroupBounds, meshForShape } from "@/lib/editorMeshCore";
@@ -1285,7 +1285,7 @@ function withBundlesOpened(shapes: WorkplaneShape[]): { shape: WorkplaneShape; b
       && !shape.edgeTreatments?.length
       && !shapeHasShapeDeform(shape);
     if (!opens) return [{ shape }];
-    const parts = expandBundles([shape]);
+    const parts = expandBundles([shape], undefined, { keepExact: true });
     parts.forEach((part) => {
       const origin = exportBundleOriginOf(part);
       if (origin) partOrigins.set(part, origin);
@@ -1399,7 +1399,7 @@ function transformGroupSolid(brep: Brep, solid: BrepSolid, group: WorkplaneShape
  * Where a part opened out of a resized group comes from: the part at its own size, its group and the group's stretch.
  * `tube`: for the bore of a tube, the tube, which it is stretched with.
  */
-type PartOrigin = { part: WorkplaneShape; group: WorkplaneShape; stretch: readonly [number, number, number]; tube?: PartOrigin };
+type PartOrigin = { part: WorkplaneShape; group: WorkplaneShape; stretch: readonly [number, number, number]; outer?: readonly ExportBundleTransform[]; tube?: PartOrigin };
 const partOrigins = new WeakMap<WorkplaneShape, PartOrigin>();
 /** Groups the editor opened when it cut the group they are in: their parts are drawn at the size opening gave them. */
 const openedByTheCut = new WeakSet<WorkplaneShape>();
@@ -1472,14 +1472,21 @@ async function buildBodyAsDrawn(brep: Brep, shape: WorkplaneShape, source: StepS
     // At its own size, where its mesh is that of the same body, and an even face still is one.
     if (own && !("skip" in own)) noteRoundPart(budget, origin.part, own.solid);
     stretchRoundParts(budget, noted, origin.stretch);
-    const solid = own && !("skip" in own) ? transformGroupSolid(brep, own.solid, origin.group, origin.stretch) : null;
+    let solid = own && !("skip" in own) ? transformGroupSolid(brep, own.solid, origin.group, origin.stretch) : null;
+    if (solid && origin.outer?.length) {
+      for (const step of origin.outer) {
+        if (!solid) break;
+        stretchRoundParts(budget, noted, step.stretch);
+        solid = transformGroupSolid(brep, solid, step.group, step.stretch);
+      }
+    }
     if (budget.stretching) {
       if (solid) budget.stretching.parts += 1;
       else budget.stretching.round.length = noted;
     }
     return solid && { solid, ...(own && "missing" in own && own.missing ? { missing: own.missing } : {}) };
   };
-  const differs = origin !== undefined && openedPartDiffers(origin.tube ?? origin, budget.differsCache);
+  const differs = origin !== undefined && (Boolean(origin.outer?.length) || openedPartDiffers(origin.tube ?? origin, budget.differsCache));
   if (differs) {
     const sourced = await stretchedBody();
     if (sourced) return { sourced, stretched: true };

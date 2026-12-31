@@ -3905,8 +3905,13 @@ export const SECTION_SEEN_FROM_KEYS = {
  * (withBundlesOpened) and as the bundle note says. Transient, export only: it rides along to the geometry worker in
  * the shapes sent there and is never saved; the scene's own shapes never carry it.
  */
-export type ExportBundleOrigin = { part: WorkplaneShape; group: WorkplaneShape; stretch: readonly [number, number, number] };
+export type ExportBundleTransform = { group: WorkplaneShape; stretch: readonly [number, number, number] };
+export type ExportBundleOrigin = { part: WorkplaneShape; group: WorkplaneShape; stretch: readonly [number, number, number]; outer?: readonly ExportBundleTransform[] };
 export type ExportScopedShape = WorkplaneShape & { exportBundleScope?: string; exportPatternPair?: string; exportBundleOrigin?: ExportBundleOrigin };
+export type ExpandBundlesOptions = {
+  /** Keep parametric parts with `exportBundleOrigin` (exact STEP export) instead of baking deviating resized-bundle parts into stretched meshes. */
+  keepExact?: boolean;
+};
 
 /**
  * The id of the textured bundle whose body and pattern part (SurfaceTextureSettings.patternPart) this export part is, if
@@ -3933,22 +3938,55 @@ export function exportBundleOriginOf(shape: WorkplaneShape): ExportBundleOrigin 
  * A bundle goes out as its parts, each a body of its own with its own colour (or the bundle's, letters included, with
  * Multicolor off); its holes never cut its own parts (exportBundleScope), only the bodies around it.
  */
-export function expandBundles(source: readonly WorkplaneShape[], scope?: string): WorkplaneShape[] {
-  return source.flatMap((shape) => {
-    if (shape.groupOperation === "bundle" && shape.groupedShapes?.length && !keptWholeForItsDeform(shape)) {
-      // The outermost bundle sets the scope; a bundle that is a hole as a whole has none, its holes cut as loose ones.
-      const own = scope ?? (shape.hole ? undefined : shape.id);
-      const patternPair = shape.surfaceTexture ? shape.id : undefined;
-      return expandBundles(bundleExportParts(shape).map((part) => {
+export function expandBundles(source: readonly WorkplaneShape[], scope?: string, options?: ExpandBundlesOptions): WorkplaneShape[] {
+  return source.flatMap((shape) => expandBundleEntry(shape, shape, scope, options, [], true));
+}
+
+function expandBundleEntry(
+  shape: WorkplaneShape,
+  raw: WorkplaneShape,
+  scope: string | undefined,
+  options: ExpandBundlesOptions | undefined,
+  enclosing: readonly ExportBundleTransform[],
+  allowPaint: boolean,
+): WorkplaneShape[] {
+  if (shape.groupOperation === "bundle" && shape.groupedShapes?.length && !keptWholeForItsDeform(shape)) {
+    // The outermost bundle sets the scope; a bundle that is a hole as a whole has none, its holes cut as loose ones.
+    const own = scope ?? (shape.hole ? undefined : shape.id);
+    const patternPair = shape.surfaceTexture ? shape.id : undefined;
+    const rawChildren = raw.groupedShapes ?? [];
+    const ownResized = groupIsResized(raw);
+    const nextAllowPaint = allowPaint && shape.multicolor !== false;
+    const restored = restoreGroupedChildren(shape);
+    if (!ownResized && enclosing.length === 0) {
+      return restored.flatMap((part) => {
+        if (part.hidden) return [];
         const part2: WorkplaneShape = shape.multicolor === false ? { ...part, color: shape.color, multicolor: false, gridfinityLabelColor: undefined, paint: undefined } : part;
-        return patternPair ? ({ ...part2, exportPatternPair: patternPair } as ExportScopedShape) : part2;
-      }), own).filter((part) => !part.hidden);
+        const marked = patternPair ? ({ ...part2, exportPatternPair: patternPair } as ExportScopedShape) : part2;
+        return expandBundleEntry(marked, marked, own, options, [], nextAllowPaint);
+      });
     }
-    if (scope === undefined) return [shape];
-    const scoped: ExportScopedShape = { ...shape, exportBundleScope: scope };
-    if (stretchedTextBodies.has(shape)) stretchedTextBodies.add(scoped);
-    return [scoped];
-  });
+    const stretch = groupedContentScale(raw, localGroupBounds(rawChildren));
+    const chain: readonly ExportBundleTransform[] = [{ group: raw, stretch }, ...enclosing];
+    return restored.flatMap((part, index) => {
+      const child = rawChildren[index];
+      if (!child || part.hidden || child.hidden) return [];
+      const part2: WorkplaneShape = shape.multicolor === false ? { ...part, color: shape.color, multicolor: false, gridfinityLabelColor: undefined, paint: undefined } : part;
+      const marked = patternPair ? ({ ...part2, exportPatternPair: patternPair } as ExportScopedShape) : part2;
+      if (child.groupOperation === "bundle" && child.groupedShapes?.length && !keptWholeForItsDeform(child)) {
+        return expandBundleEntry(marked, child, own, options, chain, nextAllowPaint);
+      }
+      const leaf = resizedBundleLeafPart(marked, child, chain, options, nextAllowPaint);
+      if (own === undefined) return [leaf];
+      const scoped: ExportScopedShape = { ...leaf, exportBundleScope: own };
+      if (stretchedTextBodies.has(leaf)) stretchedTextBodies.add(scoped);
+      return [scoped];
+    });
+  }
+  if (scope === undefined) return [shape];
+  const scoped: ExportScopedShape = { ...shape, exportBundleScope: scope };
+  if (stretchedTextBodies.has(shape)) stretchedTextBodies.add(scoped);
+  return [scoped];
 }
 
 /**
@@ -3964,39 +4002,136 @@ function keptWholeForItsDeform(bundle: WorkplaneShape): boolean {
 
 /** A bundle counts as resized when its size differs from its parts' by more than this share along an axis. */
 const BUNDLE_STRETCH_TOLERANCE = 1e-6;
+/** Relative volume or bounding-box deviation above which a resized bundle part is exported as its stretched mesh (0.05% < 0.1%). */
+const BUNDLE_EXPORT_DEVIATION_TOLERANCE = 5e-4;
+/** Plain primitives whose mesh scales linearly with their bounding box under an even stretch (no inner measures in mm). */
+const LINEAR_EVEN_PRIMITIVES = new Set(["box", "cylinder", "cone", "pyramid", "roof", "wedge", "sphere", "hemisphere", "icosahedron"]);
+
+function isLinearEvenPrimitive(shape: WorkplaneShape): boolean {
+  return LINEAR_EVEN_PRIMITIVES.has(shape.kind)
+    && !(shape.bevel && shape.bevel > 0)
+    && !shape.edgeTreatments?.length
+    && !shape.cadBrep
+    && !shape.importedMesh
+    && !shapeHasShapeDeform(shape)
+    && !shape.groupedShapes?.length
+    && !shape.tubeBoreHole
+    && !shape.surfaceTexture
+    && !shape.cylinderWrap
+    && !shape.vase
+    && !shape.paint?.length;
+}
+
+function applyBundleTransformChain(local: MeshData, chain: readonly ExportBundleTransform[]): MeshData {
+  let mesh = local;
+  for (const step of chain) {
+    mesh = { name: mesh.name, vertices: scaleGroupedVertices(mesh.vertices, step.stretch) as Vec3[], faces: mesh.faces };
+    mesh = transformMesh(mesh, step.group);
+  }
+  return mesh;
+}
+
+function measuresDeviation(own: { volume: number; spread: readonly number[] }, drawn: { volume: number; spread: readonly number[] }): number {
+  const off = (value: number, wanted: number) => {
+    if (value === wanted) return 0;
+    const share = Math.abs(value - wanted) / Math.abs(wanted);
+    return Number.isNaN(share) ? Infinity : share;
+  };
+  return Math.max(off(own.volume, drawn.volume), ...drawn.spread.map((spread, axis) => off(own.spread[axis], spread)));
+}
+
+function resizedBundleLeafPart(
+  part: WorkplaneShape,
+  child: WorkplaneShape,
+  chain: readonly ExportBundleTransform[],
+  options: ExpandBundlesOptions | undefined,
+  allowPaint: boolean,
+): WorkplaneShape {
+  // Threads are drawn at the size opening gives them (groupedThreadAtStretch, Discussion #1066): keep them parametric.
+  if (child.kind === "thread") return part;
+  // Gridfinity bins with a separate label-letter colour need kind === "gridfinity" so multicolorExportSolids keeps the letters' filament.
+  if (allowPaint && gridfinityLabelColor(part)) return part;
+  const inner = chain[0]!;
+  const outer = chain.length > 1 ? chain.slice(1) : undefined;
+  const origin: ExportBundleOrigin = { part: child, group: inner.group, stretch: inner.stretch, ...(outer ? { outer } : {}) };
+  const patternPair = exportPatternPairOf(part);
+  const attachTransient = (shape: WorkplaneShape): WorkplaneShape => {
+    const out: ExportScopedShape = { ...shape, exportBundleOrigin: origin };
+    if (patternPair) out.exportPatternPair = patternPair;
+    if (stretchedTextBodies.has(shape)) stretchedTextBodies.add(out);
+    return out;
+  };
+  // Fast path: plain primitives under a single even stretch never deviate from their restored box.
+  if (!outer && stretchIsEven(inner.stretch) && isLinearEvenPrimitive(child)) {
+    return options?.keepExact ? attachTransient(part) : part;
+  }
+  if (options?.keepExact) {
+    return !child.groupedShapes?.length ? attachTransient(part) : part;
+  }
+  if (child.kind === "text") {
+    const world = applyBundleTransformChain(meshForShape(child), chain);
+    const stretched = stretchedPartMeshShape(part, world);
+    if (stretched) {
+      stretchedTextBodies.add(stretched);
+      return attachTransient(stretched);
+    }
+    return attachTransient(part);
+  }
+  let differs = false;
+  let prebuiltWorld: MeshData | null = null;
+  try {
+    if (!outer && !child.groupedShapes?.length) {
+      differs = openedPartDeviation(child, inner.group, inner.stretch) > BUNDLE_EXPORT_DEVIATION_TOLERANCE;
+    } else {
+      prebuiltWorld = applyBundleTransformChain(meshForShape(child), chain);
+      differs = measuresDeviation(meshMeasures(meshForShape(part), [1, 1, 1]), meshMeasures(prebuiltWorld, [1, 1, 1])) > BUNDLE_EXPORT_DEVIATION_TOLERANCE;
+    }
+  } catch (error) {
+    if (noteManifoldFault(error)) throw error;
+    differs = false;
+  }
+  if (!differs) return !child.groupedShapes?.length ? attachTransient(part) : part;
+  const painted = allowPaint && !part.hole && child.paint?.length ? paintedWorldMesh(child) : null;
+  const world = painted ? applyBundleTransformChain(painted.mesh, chain) : (prebuiltWorld ?? applyBundleTransformChain(meshForShape(child), chain));
+  const stretched = stretchedPartMeshShape(part, world);
+  if (!stretched) return !child.groupedShapes?.length ? attachTransient(part) : part;
+  const colored = painted ? withFaceColors(stretched, painted.faceColors) : stretched;
+  stretchedTextBodies.add(colored);
+  return !child.groupedShapes?.length ? attachTransient(colored) : (patternPair ? ({ ...colored, exportPatternPair: patternPair } as ExportScopedShape) : colored);
+}
 
 /**
  * The parts of a bundle as an export writes them. A bundle that was resized is drawn, measured and aligned as its
  * parts' meshes stretched to its size (meshForShape); taken apart, each part is built again at the size the stretch
- * gives its box (restoreGroupedChildren). For a box or a cylinder that is the same body. A text is not: its letters
- * keep their proportions inside their box, and an outline round them keeps its width in millimetres. So a name tag
- * pulled wider by its handles was written at its old width, and one made larger all round had each layer fit its
- * letters into its own box at a size of its own - the letters no longer lay where the layers under them had theirs,
- * and the slicer showed the text apart from its plate (Issue #1899). A text in a resized bundle goes out as the mesh
- * the bundle shows instead, stretched as the view stretches it. A bundle at its own size keeps its texts as texts,
- * and so does a tapered, twisted or bent one, whose shape is made of the whole and not of one part.
+ * gives its box (restoreGroupedChildren). For a box or a cylinder that is the same body, but parts with inner measures
+ * in millimetres (tubes, rings, springs, frames, pipe fittings, text, etc.) would lose their scaled proportions
+ * (Issue #1899, GP48-45). Deviating parts in a resized bundle go out as the stretched mesh the bundle shows instead,
+ * while threads keep their parametric form as drawn (groupedThreadAtStretch).
  */
 function bundleExportParts(bundle: WorkplaneShape): WorkplaneShape[] {
   const parts = restoreGroupedChildren(bundle);
   const children = bundle.groupedShapes ?? [];
-  const stretch = bundleTextStretch(bundle);
-  const resizedStretch = groupIsResized(bundle) && !keptWholeForItsDeform(bundle)
-    ? groupedContentScale(bundle, localGroupBounds(children))
-    : null;
-  if (!stretch && !resizedStretch) return parts;
+  if (!groupIsResized(bundle) || keptWholeForItsDeform(bundle)) return parts;
+  const stretch = groupedContentScale(bundle, localGroupBounds(children));
+  const chain: readonly ExportBundleTransform[] = [{ group: bundle, stretch }];
+  const allowPaint = bundle.multicolor !== false;
   return parts.map((part, index) => {
     const child = children[index];
-    if (stretch && child.kind === "text") {
-      const local = meshForShape(child);
-      const world = transformMesh({ name: local.name, vertices: scaleGroupedVertices(local.vertices, stretch) as Vec3[], faces: local.faces }, bundle);
-      const stretched = stretchedPartMeshShape(part, world);
-      if (stretched) stretchedTextBodies.add(stretched);
-      return stretched ?? part;
-    }
-    if (resizedStretch && child.kind !== "thread" && !child.groupedShapes?.length) {
-      return { ...part, exportBundleOrigin: { part: child, group: bundle, stretch: resizedStretch } } as ExportScopedShape;
-    }
-    return part;
+    if (!child || child.hidden || part.hidden) return part;
+    return resizedBundleLeafPart(part, child, chain, undefined, allowPaint);
+  });
+}
+
+/**
+ * Separates a bundle into editor scene parts (for "Separate Parts"), preserving the stretched geometry of resized
+ * bundle parts while stripping transient export-only fields.
+ */
+export function separateBundleParts(bundle: WorkplaneShape): WorkplaneShape[] {
+  return bundleExportParts(bundle).map((part) => {
+    const scoped = part as ExportScopedShape;
+    if (scoped.exportBundleOrigin === undefined && scoped.exportBundleScope === undefined && scoped.exportPatternPair === undefined) return part;
+    const { exportBundleOrigin: _o, exportBundleScope: _s, exportPatternPair: _p, ...clean } = scoped;
+    return clean;
   });
 }
 
@@ -4080,13 +4215,13 @@ function stretchedPartMeshShape(part: WorkplaneShape, world: MeshData): Workplan
   });
 }
 
-export function visibleExportShapes(source: readonly WorkplaneShape[]) {
+export function visibleExportShapes(source: readonly WorkplaneShape[], options?: ExpandBundlesOptions) {
   // A reference image (#680) is a guide, never part of an export, a section or an estimate; nor is the 3D ruler
   // (Antigravity round 33).
   const bodies = source.filter((shape) => !isNonSolidShape(shape));
   const shown = bodies.filter((shape) => !shape.hidden);
   const hidden = bodies.length - shown.length;
-  const visible = expandBundles(shown);
+  const visible = expandBundles(shown, undefined, options);
   const hiddenNote = hidden === 0 ? "" : tPlural(hidden, "status.exportHiddenSkippedOne", "status.exportHiddenSkippedMany");
   return { visible, hiddenNote, hiddenCount: hidden };
 }
