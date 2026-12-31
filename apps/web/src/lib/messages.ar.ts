@@ -1023,7 +1023,7 @@ export const MESSAGES_AR: Partial<Record<MessageKey | PluralMessageKey, string>>
   "jigsaw.columnsHint": "كم قطعة في البازل من اليسار إلى اليمين.",
   "jigsaw.rows": "عدد القطع عموديًا",
   "jigsaw.rowsHint": "كم قطعة في البازل من الأعلى إلى الأسفل.",
-  "jigsaw.count": "عدد القطع: {count}، مقاس كل منها نحو {width} × {height}.",
+  "jigsaw.count": "عدد القطع: {count}، مقاس كل منها نحو \u2066{width} × {height}\u2069.",
   "jigsaw.joined": "أجزاء صغيرة جدًا عند الحافة ضُمّت إلى قطعة مجاورة: {count}.",
   "jigsaw.manyPieces": "مع هذا العدد من القطع يستغرق القصّ بعض الوقت.",
   "jigsaw.smallParts": "القطع بهذا الصغر لا تصلح للأطفال دون 3 سنوات: فقد يبتلعونها.",

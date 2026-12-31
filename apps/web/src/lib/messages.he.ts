@@ -995,7 +995,7 @@ export const MESSAGES_HE: Partial<Record<MessageKey | PluralMessageKey, string>>
   "jigsaw.columnsHint": "כמה חלקים יש בפאזל משמאל לימין.",
   "jigsaw.rows": "חלקים לגובה",
   "jigsaw.rowsHint": "כמה חלקים יש בפאזל מלמעלה למטה.",
-  "jigsaw.count": "חלקים: {count}, כל אחד בערך {width} × {height}.",
+  "jigsaw.count": "חלקים: {count}, כל אחד בערך \u2066{width} × {height}\u2069.",
   "jigsaw.joined": "חלקים קטנים מדי בשוליים שצורפו לחלק שכן: {count}.",
   "jigsaw.manyPieces": "חיתוך לכל כך הרבה חלקים נמשך זמן מה.",
   "jigsaw.smallParts": "חלקים קטנים כל כך אינם מתאימים לילדים מתחת לגיל 3: הם עלולים לבלוע אותם.",
