@@ -32413,6 +32413,7 @@ export function LayerlingEditor({
             areaMm2: mm2(result.overhang.areaMm2),
             steepestDegrees: result.overhang.steepest ? Number(result.overhang.steepest.degrees.toFixed(1)) : null,
             steepestOn: result.overhang.steepest?.name ?? null,
+            steepestId: result.overhang.steepest?.id ?? null,
           },
           openMeshes: result.openMeshes.map(({ id, name, openEdges, nonManifoldEdges }) => ({ id, name, openEdges, nonManifoldEdges })),
           pieces: result.pieces.map((piece) => ({ key: piece.key, ids: piece.ids, name: piece.name, onPlate: piece.onPlate, floating: piece.floating, heightMm: mm(piece.heightMm), footprintMm2: piece.footprintMm2 === null ? null : mm2(piece.footprintMm2) })),

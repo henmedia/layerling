@@ -174,6 +174,7 @@ Az MI ugyanazokkal a funkciókkal dolgozik, mint te, ugyanazon az úton, mint a 
 | `layerling_pipe_test_rings` | {{ui:shape.pipeFitting}}: {{ui:pipeFitting.testRings}} |
 | `layerling_check_print` | nyomtatás előtt ellenőrzi, mi romlana el: a fúvókához túl vékony falak, lebegő alkatrészek, kevés érintkezés a tálcával, túlnyúlások és nyitott hálók |
 | `layerling_check_layers` | rétegekre bontja a nyomatot, és rétegenként felsorolja, mi menne rosszul: túlnyúlások, alátámasztás nélküli részek, hidak, vékony falak, kis szigetek, a tálcába lógó rész (Nyomtatáselemzés) |
+| `layerling_final_check` | az utolsó lépés, mielőtt az AI késznek mond egy tervet: lefuttatja a három ellenőrzést (hézag, nyomtatás, rétegek) minden látható objektumon, összeveti a kért méreteket, és felsorolja, mi a hiba, miről kell dönteni, és mi nem lett ellenőrizve |
 | `layerling_split_bolt` | egy csavart vagy menetes szárat hosszában a tengelyén át kettévág, és mindkét felét a vágott lapjára fekteti nyomtatáshoz, kérésre illesztőcsapokkal |
 | `layerling_add_reference_points` | referenciapontokat jelöl meg – objektumok középpontján, sarkain vagy élfelezőin, vagy pontos helyeken –, amelyekhez az alakzatok illeszkednek |
 | `layerling_list_reference_points` | felsorolja a referenciapontokat az azonosítójukkal és a helyzetükkel |

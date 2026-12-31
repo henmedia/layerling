@@ -92,6 +92,21 @@
   },
   {
     "title": {
+      "en": "AI assistants: one final check before a design is finished",
+      "de": "KI-Assistenten: eine Abschlussprüfung, bevor der Entwurf fertig ist",
+      "da": "AI-assistenter: et sidste tjek, før designet er færdigt"
+    },
+    "body": {
+      "en": "An AI that builds in layerling can now run the print check, the clearance check and the layer check in one go and compare the sizes you asked for. It tells you what is wrong, what you should decide and what was not checked, so that a design is not called finished too early.",
+      "de": "Eine KI, die in layerling baut, kann jetzt Druckprüfung, Spielprüfung und Schichtprüfung in einem Zug ausführen und die gewünschten Maße vergleichen. Sie sagt dir, was nicht stimmt, was du entscheiden solltest und was nicht geprüft wurde. So gilt ein Entwurf nicht zu früh als fertig.",
+      "da": "En AI, der bygger i layerling, kan nu køre printtjekket, spillerumstjekket og lagtjekket på én gang og sammenligne med de mål, du bad om. Den fortæller, hvad der er galt, hvad du bør tage stilling til, og hvad der ikke blev tjekket, så et design ikke kaldes færdigt for tidligt."
+    },
+    "guide": {
+      "chapter": "ai"
+    }
+  },
+  {
+    "title": {
       "en": "All shapes and settings as a PDF",
       "de": "Alle Formen und Einstellungen als PDF",
       "da": "Alle former og indstillinger som PDF"

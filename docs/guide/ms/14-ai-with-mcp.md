@@ -174,6 +174,7 @@ AI berfungsi menggunakan fungsi yang sama seperti anda, melalui laluan yang sama
 | `layerling_pipe_test_rings` | {{ui:shape.pipeFitting}}: {{ui:pipeFitting.testRings}} |
 | `layerling_check_print` | menyemak sebelum mencetak perkara yang mungkin bermasalah: dinding terlalu nipis untuk muncung, bahagian terapung, sentuhan kecil dengan plat, juluran dan jejaring terbuka (Semakan cetakan) |
 | `layerling_check_layers` | memotong cetakan kepada lapisan dan menyenaraikan perkara yang mungkin bermasalah lapisan demi lapisan: juluran, tempat tanpa sokongan, jambatan, dinding nipis, pulau kecil, bahagian di dalam plat (Analisis cetakan) |
+| `layerling_final_check` | langkah terakhir sebelum AI mengatakan reka bentuk sudah siap: menjalankan tiga semakan (kelegaan, cetakan, lapisan) pada setiap objek yang kelihatan, membandingkan ukuran yang diminta, dan menyenaraikan apa yang salah, apa yang perlu diputuskan dan apa yang tidak disemak |
 | `layerling_split_bolt` | membelah skru atau rod berbebenang secara memanjang melalui paksinya dan membaringkan kedua-dua belah di atas permukaan potongannya untuk cetakan, secara pilihan dengan pin pemusat |
 | `layerling_add_reference_points` | menandakan titik rujukan - di tengah, bucu atau pertengahan tepi objek, atau pada kedudukan tepat - tempat bentuk boleh melekap |
 | `layerling_list_reference_points` | menyenaraikan titik rujukan bersama id dan kedudukannya |

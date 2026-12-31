@@ -8,6 +8,7 @@ import { creatableShapeKinds, lookupSettingSchema, tools } from "./layerling-mcp
 import { flattenShapeSettings, lookupShapeSettings, unknownShapeSettings } from "./layerling-mcp-shape-settings.mjs";
 import { isLocalBridgeUrl, openEditorAndWait, parseEditorTarget, singleOpening } from "./layerling-mcp-open.mjs";
 import { checkTarget, meshExportTarget, writeTarget } from "./layerling-mcp-files.mjs";
+import { finalCheck } from "./layerling-mcp-final-check.mjs";
 import { createNotesSeen, notesWaitMs, waitForNotes } from "./layerling-mcp-notes-wait.mjs";
 
 const DEFAULT_BASE_URL = "http://127.0.0.1:3000";
@@ -353,6 +354,10 @@ async function callTool(name, args) {
       return bridgeCommand("check_print", args, 180000);
     case "layerling_check_layers":
       return bridgeCommand("check_layers", args, 180000);
+    case "layerling_final_check": {
+      const { editorNumber, editorId, timeoutMs, ...params } = args || {};
+      return finalCheck((action, given) => bridgeCommand(action, { editorNumber, editorId, timeoutMs, ...given }, 180000), params);
+    }
     case "layerling_split_bolt":
       return bridgeCommand("split_bolt", args, 120000);
     case "layerling_add_reference_points":
