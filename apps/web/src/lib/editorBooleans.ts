@@ -4812,6 +4812,7 @@ async function manifoldBooleanMeshShape(selection: WorkplaneShape[], triangleLim
 
   const created: ManifoldSolid[] = [];
   let result: ManifoldSolid | null = null;
+  let manifoldDisjoint = false;
 
   try {
     const runtime = await getManifoldRuntime();
@@ -4824,7 +4825,14 @@ async function manifoldBooleanMeshShape(selection: WorkplaneShape[], triangleLim
         if (!cutterSolid) return null;
         const cut = solid.subtract(cutterSolid);
         created.push(cut);
-        return cut.status() !== "NoError" || cut.numTri() < 1 ? null : foldCutterPaddingSteps(cut, created);
+        if (cut.status() !== "NoError" || cut.numTri() < 1) return null;
+        // Exact CSG: when subtracting a valid cutter leaves the same triangle count and volume,
+        // the hole did not touch the solid. Keep the untouched solid so grouping matches boxes and bundles.
+        if (Math.abs(cut.numTri() - solid.numTri()) <= 1 && Math.abs(cut.volume() - solid.volume()) <= 1e-6) {
+          manifoldDisjoint = true;
+          return solid;
+        }
+        return foldCutterPaddingSteps(cut, created);
       });
     });
     if (!result) {
@@ -4833,7 +4841,7 @@ async function manifoldBooleanMeshShape(selection: WorkplaneShape[], triangleLim
 
     const outputMesh = result.getMesh();
     const positions = manifoldMeshToPositions(outputMesh);
-    const resultChanged = cutterShapes.length === 0 || positionsDifferFromMeshData(positions, sourceMesh);
+    const resultChanged = cutterShapes.length === 0 || manifoldDisjoint || positionsDifferFromMeshData(positions, sourceMesh);
     if (!resultChanged) {
       return null;
     }
@@ -4853,7 +4861,7 @@ async function manifoldBooleanMeshShape(selection: WorkplaneShape[], triangleLim
 
     const group = meshPositionsToGroupShape(selection, solids, positions, options.idPrefix ?? "grouped-manifold-cut", groupChildren);
     const usable = isUsableBooleanGroup(group, sourceMesh.faces.length, cutterShapes.length > 0);
-    const changedEnough = cutterShapes.length === 0 || !looksLikeUnchangedBooleanResult(group, sourceMesh.faces.length, true) || sourceCutTriangles() > 0;
+    const changedEnough = cutterShapes.length === 0 || manifoldDisjoint || !looksLikeUnchangedBooleanResult(group, sourceMesh.faces.length, true) || sourceCutTriangles() > 0;
     if (!usable || !changedEnough) {
       return null;
     }
@@ -5812,6 +5820,7 @@ function importedBooleanMeshShape(selection: WorkplaneShape[], groupChildren?: W
   const sourceInteriorTriangles = cutterInteriorTriangleCount(mergedSolidMesh, cutterShapes);
   const sourceTouchedTriangles = cutterTouchedTriangleCount(mergedSolidMesh, cutterShapes);
   const sourceCutTriangles = Math.max(sourceInteriorTriangles, sourceTouchedTriangles);
+  const overlappingCut = sourceCutTriangles > 0 || hasSolidHoleOverlap(solids, activeHoles);
   const baseAttempts: Array<{ operation: CSGOperation; idPrefix: string; rescueCoplanar?: boolean }> = [
     // Imported STLs are often not watertight. Hollow subtraction still lets the hole bite into triangle meshes.
     { operation: HOLLOW_SUBTRACTION, idPrefix: "grouped-import-hollow-cut" },
@@ -5846,7 +5855,7 @@ function importedBooleanMeshShape(selection: WorkplaneShape[], groupChildren?: W
       const hasOpenCutBoundary = hasImportedHole && introducesOpenCutBoundary(resultPositions, mergedSolidMesh, operationHoles.map(paddedCutterShape));
       if (
         isUsableBooleanGroup(group, sourceTriangleCount) &&
-        (sourceCutTriangles > 0 ? resultChanged : !looksLikeUnchangedBooleanResult(group, sourceTriangleCount, true)) &&
+        (sourceCutTriangles > 0 ? resultChanged : !overlappingCut || !looksLikeUnchangedBooleanResult(group, sourceTriangleCount, true)) &&
         !hasOpenCutBoundary &&
         clearsImportedCutVolume(result.geometry, sourceCutTriangles, operationHoles)
       ) {
