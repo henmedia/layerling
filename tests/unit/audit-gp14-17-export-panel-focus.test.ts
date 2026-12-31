@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { escapeWasHandled } from "@/lib/escapeHandled";
 import { MovableToolPanel } from "@/components/workplane/MovableToolPanel";
 import { TopActionPanel } from "@/components/workplane/TopActionPanel";
+import type { WorkplaneShape } from "@/types/layerling";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -150,5 +151,24 @@ describe("Audit gp14-17: Export panel Escape + focus restore and MovableToolPane
       opener.remove();
       other.remove();
     }
+  });
+
+  it("names the file after the one selected body, with the loose holes that cut it along (PR #3187)", () => {
+    host = document.createElement("div");
+    document.body.appendChild(host);
+    const body = { id: "a", name: "Deckel", nameTyped: true, kind: "box", color: "#888888", x: 0, z: 0, size: 10, height: 10, rotation: 0 } as WorkplaneShape;
+    const nameOf = (estimateShapes: WorkplaneShape[], selectionLeavesOut: { selected: number; total: number } | null) => {
+      root = createRoot(host!);
+      act(() => root!.render(createElement(TopActionPanel, { ...baseTopActionProps(vi.fn()), estimateShapes, selectionLeavesOut })));
+      const name = host!.querySelector<HTMLInputElement>("#export-file-name")!.value;
+      act(() => root!.unmount());
+      root = null;
+      return name;
+    };
+    const hole = { ...body, id: "b", name: "Loch", hole: true };
+    expect(nameOf([body, hole], { selected: 1, total: 2 })).toBe("Deckel");
+    expect(nameOf([body, { ...hole, hole: false }], { selected: 2, total: 3 })).toBe("Widget");
+    // The whole design keeps its own name.
+    expect(nameOf([body, hole], null)).toBe("Widget");
   });
 });
