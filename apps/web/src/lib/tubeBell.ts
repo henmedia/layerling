@@ -949,10 +949,22 @@ export function evalAxialProfileRadius(profile: readonly SocketProfilePoint[], s
   return profile[profile.length - 1].r;
 }
 
-/** Validates bell end MCP parameters, refusing unknown enum names. */
+/** Validates bell end MCP parameters, refusing unknown enum names or out-of-range depth/clearance. */
 export function validateBellEndMcpParams(params: Record<string, unknown>): void {
   if (params.bellEnd !== undefined && !isBellEndMode(params.bellEnd)) {
     throw new Error(`bellEnd must be one of ${BELL_END_MODES.join(", ")}`);
+  }
+  if (params.bellDepth !== undefined) {
+    if (typeof params.bellDepth !== "number" || !Number.isFinite(params.bellDepth)
+      || params.bellDepth < MIN_BELL_DEPTH || params.bellDepth > MAX_BELL_DEPTH) {
+      throw new Error(`bellDepth must be between ${MIN_BELL_DEPTH} and ${MAX_BELL_DEPTH} mm`);
+    }
+  }
+  if (params.bellClearance !== undefined) {
+    if (typeof params.bellClearance !== "number" || !Number.isFinite(params.bellClearance)
+      || params.bellClearance < MIN_BELL_CLEARANCE || params.bellClearance > MAX_BELL_CLEARANCE) {
+      throw new Error(`bellClearance must be between ${MIN_BELL_CLEARANCE} and ${MAX_BELL_CLEARANCE} mm`);
+    }
   }
 }
 
