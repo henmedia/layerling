@@ -243,6 +243,23 @@ describe("the mirror on a body that is turned, mirrored, scaled or not the same 
     expect(paintMirrorPoints(turned, middle, { x: 0, y: 1, z: 0 }, [])).toEqual([]);
   });
 
+  it("mirrors a lasso as its view is: it paints what is seen inside the mirrored outline, at whatever height that lies", () => {
+    // A ramp seen from above, a square drawn round a patch of its slope on one side.
+    const ramp = body("wedge", { width: 40, depth: 30, height: 20 });
+    const lasso = paintSideLasso("top", [[8, -6], [16, -6], [16, 6], [8, 6]]);
+    const stroke = paintLassoStroke(ramp, lasso.view, lasso.outline, tool({ mode: "lasso" }))!;
+    const drawn = paintAt(lay(ramp, [stroke]));
+    expect(drawn.centre.x).toBeCloseTo(12, 0);
+    const images = mirroredPaintStrokes(ramp, stroke, ["x"]);
+    expect(images).toHaveLength(1);
+    const other = paintAt(lay(ramp, [stroke, ...images]), (middle) => middle.x < 0);
+    // The same square on the other side of the middle, where the slope is some 12 mm higher or lower: a lasso asks for
+    // no surface like the one it was drawn on, unlike a fill, a circle or a brush line (the test below).
+    expect(other.centre.x).toBeCloseTo(-12, 0);
+    expect(other.area).toBeGreaterThan(80);
+    expect(Math.abs(other.centre.y - drawn.centre.y)).toBeGreaterThan(8);
+  });
+
   it("paints the nearest surface that faces the mirrored way, and nothing where the other side has none", () => {
     // A ramp: its slope rises along the width, so left and right are not alike; front and back are.
     const ramp = body("wedge", { width: 40, depth: 30, height: 20 });
