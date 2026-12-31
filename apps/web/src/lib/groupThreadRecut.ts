@@ -66,9 +66,12 @@ const THIN_RING_RATIO = 1.2;
  */
 type WallSearch = "wall" | "ring";
 
-/** `solidOutside` marks the outer wall of a solid body: the only one that can be a ring round a threaded hole. */
+/**
+ * `solidOutside` marks the outer wall of a solid body: the only one that can be a ring round a threaded hole.
+ * `span` is the part of the body's height the wall covers, from 0 at its start to 1 at its end; without it, all of it.
+ */
 type CompanionWall =
-  | { kind: "constant"; radius: number; scale: number; solidOutside?: boolean }
+  | { kind: "constant"; radius: number; scale: number; solidOutside?: boolean; span?: [number, number] }
   | { kind: "cone"; baseRadius: number; topRadius: number; scale: number; solidOutside?: boolean };
 
 /** A round sibling body (or outer-group companion) whose wall changed uniformly in a group resize. */
@@ -154,8 +157,17 @@ function companionFromPart(before: WorkplaneShape, after: WorkplaneShape | undef
       if (Math.abs(pipeScale - 1) > STRETCH_TOLERANCE) {
         walls.push({ kind: "constant", radius: pipeBefore / 2, scale: pipeScale, solidOutside });
       }
-      if (tubeBellPlan(before).active) {
-        walls.push({ kind: "constant", radius: (w0 + d0) / 4, scale, solidOutside });
+      const bell = tubeBellPlan(before);
+      if (bell.active) {
+        // The bell is only as wide as this at its own end; at the other one the pipe is the outer wall.
+        const share = bell.depth / Math.max(STRETCH_TOLERANCE, before.height);
+        const spans: [number, number][] = [];
+        if (bell.effectiveBellEnd !== "end") spans.push([0, share]);
+        if (bell.effectiveBellEnd !== "start") spans.push([1 - share, 1]);
+        for (const [from, to] of spans) {
+          const span: [number, number] = before.mirrorY ? [1 - to, 1 - from] : [from, to];
+          walls.push({ kind: "constant", radius: (w0 + d0) / 4, scale, solidOutside, span });
+        }
       }
     }
     const innerBefore = tubeInnerRadius(before);
@@ -372,6 +384,10 @@ function meshHasRoundWall(
   const maxCenterOffset = axisTol + 0.05;
   const sectorFactor = MESH_WALL_SECTORS / (2 * Math.PI);
 
+  // The corners of an odd number of mirrored axes run the other way round, so its faces look the other way.
+  const facing = before.importedMesh?.positions.length
+    ? mirrorSign(before.mirrorX) * mirrorSign(before.mirrorY) * mirrorSign(before.mirrorZ)
+    : 1;
   let inMask = 0;
   let outMask = 0;
   const inU = new Float64Array(MESH_WALL_SECTORS);
@@ -403,7 +419,7 @@ function meshHasRoundWall(
     const nLen2 = nu * nu + nv * nv + nt * nt;
     if (nLen2 <= 1e-18) return false;
     if (nt * nt > maxAxial2 * nLen2) return false;
-    const radialNum = nu * mu + nv * mv;
+    const radialNum = (nu * mu + nv * mv) * facing;
     if (radialNum * radialNum < minRadial2 * nLen2 * mr2) return false;
 
     let sector = Math.floor((Math.atan2(mv, mu) + Math.PI) * sectorFactor);
@@ -573,6 +589,8 @@ function matchingMeshCompanionScale(
   meshCache?: Map<WorkplaneShape, ReturnType<typeof meshForShape>>,
 ): number | null {
   if (!after || before.hidden || before.kind === "thread" || shapeHasShapeDeform(before)) return null;
+  // A hole is no ring, whatever solid parts it was made of.
+  if (search === "ring" && before.hole) return null;
   const invFrame = toThreadFrame ? toThreadFrame.clone().invert() : undefined;
   const frame = threadAxisFrame(thread, search, invFrame);
   const scale = uniformCrossSectionScale(before, after, frame.uAxis, frame.vAxis);
@@ -640,18 +658,26 @@ function matchingExactCompanionScale(
   const overlapMax = Math.min(tMax, cMax);
   if (overlapMax - overlapMin <= MIN_AXIAL_OVERLAP) return null;
 
-  const overlapMid = (overlapMin + overlapMax) / 2;
+  const cSign = dot >= 0 ? 1 : -1;
+  const shareAt = (t: number) => companion.height > STRETCH_TOLERANCE
+    ? Math.min(1, Math.max(0, 0.5 + ((t - along) * cSign) / companion.height))
+    : 0.5;
+  const shareMin = shareAt(overlapMin);
+  const shareMax = shareAt(overlapMax);
   for (const wall of companion.walls) {
     if (search === "ring" && !wall.solidOutside) continue;
     let radius: number;
     if (wall.kind === "constant") {
+      if (wall.span) {
+        const shared = Math.min(wall.span[1], Math.max(shareMin, shareMax)) - Math.max(wall.span[0], Math.min(shareMin, shareMax));
+        if (shared * companion.height <= MIN_AXIAL_OVERLAP) continue;
+      }
       radius = wall.radius;
     } else {
-      const cSign = dot >= 0 ? 1 : -1;
-      const u = companion.height > STRETCH_TOLERANCE
-        ? Math.min(1, Math.max(0, 0.5 + ((overlapMid - along) * cSign) / companion.height))
-        : 0.5;
-      radius = wall.baseRadius + (wall.topRadius - wall.baseRadius) * u;
+      const radiusAt = (u: number) => wall.baseRadius + (wall.topRadius - wall.baseRadius) * u;
+      radius = radiusAt(shareAt((overlapMin + overlapMax) / 2));
+      // Thin all the way along the thread, not just where a pointed cone happens to pass by its size.
+      if (search === "ring" && Math.max(radiusAt(shareMin), radiusAt(shareMax)) > maxRadius) continue;
     }
     if (radius >= minRadius && radius <= maxRadius) return wall.scale;
   }
