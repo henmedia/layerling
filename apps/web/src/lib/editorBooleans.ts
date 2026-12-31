@@ -3962,7 +3962,8 @@ function expandBundleEntry(
     if (!ownResized && !ownDeformed && enclosing.length === 0) {
       return restored.flatMap((part) => {
         if (part.hidden) return [];
-        const part2: WorkplaneShape = shape.multicolor === false ? { ...part, color: shape.color, multicolor: false, gridfinityLabelColor: undefined, paint: undefined } : part;
+        const asHole = shape.hole ? withHoleMode(part, true) : part;
+        const part2: WorkplaneShape = shape.multicolor === false ? { ...asHole, color: shape.color, multicolor: false, gridfinityLabelColor: undefined, paint: undefined } : asHole;
         const marked = patternPair ? ({ ...part2, exportPatternPair: patternPair } as ExportScopedShape) : part2;
         return expandBundleEntry(marked, marked, own, options, [], nextAllowPaint);
       });
@@ -3973,7 +3974,8 @@ function expandBundleEntry(
     return restored.flatMap((part, index) => {
       const child = rawChildren[index];
       if (!child || part.hidden || child.hidden) return [];
-      const part2: WorkplaneShape = shape.multicolor === false ? { ...part, color: shape.color, multicolor: false, gridfinityLabelColor: undefined, paint: undefined } : part;
+      const asHole = shape.hole ? withHoleMode(part, true) : part;
+      const part2: WorkplaneShape = shape.multicolor === false ? { ...asHole, color: shape.color, multicolor: false, gridfinityLabelColor: undefined, paint: undefined } : asHole;
       const marked = patternPair ? ({ ...part2, exportPatternPair: patternPair } as ExportScopedShape) : part2;
       if (child.groupOperation === "bundle" && child.groupedShapes?.length && !keptWholeForItsDeform(child)) {
         return expandBundleEntry(marked, child, own, options, chain, nextAllowPaint);
@@ -6522,8 +6524,7 @@ export function restoreGroupedChildren(group: WorkplaneShape, placements?: reado
       height: egg ? finalHeight : height,
       centerY: worldCenter.y,
     };
-    const forceHole = Boolean(group.hole) && (group.groupOperation === "bundle" || !children.some(cutsAsHoleInGroup));
-    const canonical = canonicalizeShape(forceHole ? withHoleMode(restored, true) : restored);
+    const canonical = canonicalizeShape(group.hole && !children.some(cutsAsHoleInGroup) ? withHoleMode(restored, true) : restored);
     return resized && needsLowestPointElevation(canonical, drawn)
       ? canonicalizeShape({ ...canonical, elevation: elevationOnLowestPoint(canonical, drawn) })
       : canonical;

@@ -83,8 +83,10 @@ describe("audit gp48-51: bundle consistency across consumers", () => {
       hole: true,
     });
 
+    // Ungroup / restoreGroupedChildren keeps mixed hole bundle children as their original solid/hole flags (1.219.0),
+    // while export / boolean expansion (visibleExportShapes / expandBundles) turns every part of the hole bundle into a hole.
     const restored = restoreGroupedChildren(holeBundle);
-    expect(restored.every((p) => p.hole)).toBe(true);
+    expect(restored.map((p) => Boolean(p.hole))).toEqual([false, true]);
 
     const { visible } = visibleExportShapes([holeBundle]);
     expect(visible.length).toBe(2);
