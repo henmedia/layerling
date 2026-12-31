@@ -2926,7 +2926,7 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "status.triangleLimitRaised": "Az importált hálók vágása mostantól {limit} háromszögig működik. Ismételd meg az utolsó lépést; egy nagy háló eltarthat egy ideig.",
   "status.groupNotMerged": "Csoportosítva, de nem olvadt egy testté: a részeknek együtt {triangles} háromszögük van, több a(z) {limit} határnál. Exportáláskor egymásba lógva maradnak, amit a szeletelők hibaként jeleznek (non-manifold élek). Emeld a határt a munkaterület beállításaiban, vagy egyszerűsítsd a hálót, majd csoportosíts újra.",
   "status.cutNotWatertightTooComplex": "Ez a háló nem zárt, és {triangles} háromszöggel túl összetett a tartalék vágáshoz (határ: {limit}). Előbb javítsd vagy egyszerűsítsd a hálót.",
-  "status.cutNotClean": "Nem sikerült a vágás: az egyik test hálójában rések vagy egymást metsző lapok vannak. A nyitott test neve: „{tool}”. Ha egy csoport két része majdnem összeér ott, igazítsd őket pontosan egymáshoz.",
+  "status.cutNotClean": "Nem sikerült a vágás: az egyik test hálójában rések vagy egymást metsző lapok vannak. A „{tool}” megnevezi a nyitott testet. Ha egy csoport két része majdnem összeér ott, igazítsd őket pontosan egymáshoz.",
   "status.cutOne": "1 alakzat kivágva",
   "status.cutMany": "{count} alakzat kivágva",
   "status.movedOneBy": "1 alakzat elmozdítva ennyivel: {distance}",

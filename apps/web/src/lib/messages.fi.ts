@@ -2920,7 +2920,7 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "status.triangleLimitRaised": "Tuotuja verkkoja leikataan nyt enintään {limit} kolmioon asti. Toista viimeinen vaihe; suuri verkko voi viedä hetken.",
   "status.groupNotMerged": "Ryhmitelty, mutta ei yhdistetty yhdeksi kiinteäksi kappaleeksi: osissa on yhdessä {triangles} kolmiota, mikä ylittää rajan ({limit}). Vienti jättää ne päällekkäin, minkä viipalointiohjelmat ilmoittavat virheenä (non-manifold-särmät). Nosta rajaa työtilan asetuksissa tai yksinkertaista verkko ja ryhmittele sitten uudelleen.",
   "status.cutNotWatertightTooComplex": "Tämä verkko ei ole vesitiivis, ja {triangles} kolmiolla se on liian monimutkainen varaleikkaukselle (raja {limit}). Korjaa tai yksinkertaista verkko ensin.",
-  "status.cutNotClean": "Leikkaus ei onnistunut: yhden kappaleen verkossa on aukkoja tai leikkaavia pintoja. Avoimen kappaleen nimi on ”{tool}”. Jos ryhmän kaksi osaa lähes koskettavat toisiaan siinä kohdassa, tasaa ne tarkasti.",
+  "status.cutNotClean": "Leikkaus ei onnistunut: yhden kappaleen verkossa on aukkoja tai leikkaavia pintoja. ”{tool}” nimeää avoimen kappaleen. Jos ryhmän kaksi osaa lähes koskettavat toisiaan siinä kohdassa, tasaa ne tarkasti.",
   "status.cutOne": "Leikattu 1 muoto",
   "status.cutMany": "Leikattu {count} muotoa",
   "status.movedOneBy": "Siirretty 1 muoto ({distance})",
