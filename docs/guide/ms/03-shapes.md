@@ -147,7 +147,7 @@ Setiap bentuk dalam pustaka mengikut bahagiannya, lengkap dengan gambar dan nama
 | {{ui:shape.gear}} | Membina gear taji, heliks, tulang hering, serong, gelang dalaman, rak, ulir, roda ulir dan gear rachet di bawah {{ui:inspector.gearType}}. Gear yang bercantum memerlukan {{ui:prop.gearModule}} yang sama untuk bersambung kemas. |
 | {{ui:shape.wormGearSet}} | Meletakkan ulir dan roda ulir melengkung yang sepadan dalam keadaan sudah sejajar dan bercantum untuk pacuan sudut tepat yang padat dengan pengurangan gear tinggi. |
 | {{ui:shape.hirth}} | Cakera gandingan bergigi yang terkunci bersama salinan dirinya yang diterbalikkan pada sudut tetap. Tukar {{ui:prop.hirthProfile}} kepada {{ui:hirth.profileSaw}} untuk rachet sehala. |
-| {{ui:shape.pulley}} | Takal tali sawat pemasaan GT2 atau tali sawat V dengan bebibir, hab dan lubang aci motor atau galas. Pilih jenis tali sawat di bawah {{ui:prop.pulleyGroove}} dan tambahkan dudukan galas di bawah {{ui:prop.pulleyBearing}}. |
+| {{ui:shape.pulley}} | Takal tali sawat pemasaan GT2/HTD/T5/AT5 atau tali sawat V dengan bebibir, hab dan lubang aci motor atau galas. Pilih jenis tali sawat di bawah {{ui:prop.pulleyGroove}} dan tambahkan dudukan galas di bawah {{ui:prop.pulleyBearing}}. |
 | {{ui:shape.ropePulley}} | Roda takal beralur dengan saluran bulat dan bebibir sisi untuk tali, benang dan kabel, dengan pilihan {{ui:prop.pulleyBearing}}. |
 | {{ui:shape.bearing}} | Galas biasa cetak sedia guna daripada dua gelang terkunci yang berpusing tanpa penyokong. Pilih {{ui:prop.bearingPreset}} seperti 608 dan laraskan {{ui:prop.bearingClearance}} untuk pencetak anda. |
 
