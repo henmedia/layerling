@@ -4686,6 +4686,8 @@ export function LayerlingEditor({
   const lastProjectShapesSyncRef = useRef("");
   const lastProjectShapesEchoRef = useRef<string | null>(null);
   const lastProjectMetaEchoRef = useRef<string | null>(null);
+  /** The states handed to the page, oldest first, from the last one that came back from it on. */
+  const sentToPageRef = useRef<{ shapes: string; meta: string }[]>([]);
   const localStateHeldRef = useRef(false);
   const lastProjectIdRef = useRef<string | null>(null);
   const projectSnapshotRunRef = useRef(0);
@@ -6971,6 +6973,7 @@ export function LayerlingEditor({
       lastProjectShapesSyncRef.current = serialized;
       lastProjectShapesEchoRef.current = serialized;
       lastProjectMetaEchoRef.current = projectMetaFingerprint(notesRef.current, projectAttachmentsRef.current);
+      sentToPageRef.current = [...sentToPageRef.current.slice(-15), { shapes: serialized, meta: lastProjectMetaEchoRef.current }];
       owedToPageRef.current = false;
       // A file no body and no history step names any more leaves memory too; a save has left it out all along.
       // An opened group's original (Cancel puts it back, also from an undone step) and what Ctrl+X took count too (Antigravity round 29).
@@ -10057,6 +10060,7 @@ export function LayerlingEditor({
     const incomingNormalizedWorkplane = normalizePlacementWorkplane(initialPlacementWorkplane, nextPlacementElevation);
     if (projectChanged) {
       lastProjectIdRef.current = projectId;
+      sentToPageRef.current = [];
       owedToPageRef.current = false;
       openGroupHistoryRef.current.clear();
       sketchRebuildFailedRef.current.clear();
@@ -10079,6 +10083,14 @@ export function LayerlingEditor({
     const incomingSerialized = projectShapesFingerprint(incoming);
     const incomingNotes = notesForHistoryIndex(from.history, from.historyIndex);
     const incomingMetaSerialized = projectMetaFingerprint(incomingNotes, from.attachments ?? NO_ATTACHMENTS);
+    // A state of here that comes back after a newer one has gone out is no other tab's: on a slow page it was laid over
+    // the newer one, and bodies added meanwhile were lost.
+    const sentAt = projectChanged || arrived ? -1 : sentToPageRef.current.findIndex((sent) => sent.shapes === incomingSerialized && sent.meta === incomingMetaSerialized);
+    if (sentAt >= 0) {
+      const newest = sentAt === sentToPageRef.current.length - 1;
+      sentToPageRef.current = sentToPageRef.current.slice(sentAt);
+      if (!newest) return;
+    }
     // The parent echoes shapes after a local save; rehydrating that echo can reset active transform state.
     // Those of here also stay where the file has the ones they were changed from (whoseBodies). Where something is known of
     // the file that alone decides, not whether the page gave the same ones before.
