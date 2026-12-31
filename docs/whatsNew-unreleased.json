@@ -117,9 +117,9 @@
       "da": "Æg: Voronoi-mønster til æg, der kan åbnes"
     },
     "body": {
-      "en": "Would you like an Easter egg with a hinge and a see-through Voronoi pattern? Choose the halves under “Parts” in the egg's settings and switch on “Open wall”. You no longer need the Hollow tool for it. It also works for eggs that screw, slip or click together, and for broken shells.\n\nSet how large the cells are and how wide the webs between them, or try another layout until you like it. The seam, the hinge and the pull tab stay solid, so the egg still closes.\n\nThe cells have pointed tops, so they print better without supports.",
-      "de": "Du möchtest ein Osterei mit Scharnier und durchbrochenem Voronoi-Muster? Wähle in den Einstellungen des Eis unter „Teile“ die Hälften und schalte „Durchbrochene Wand“ ein. Das Werkzeug Aushöhlen brauchst du dafür nicht mehr. Es geht auch bei Eiern zum Schrauben, Stecken und Zusammenklicken und bei aufgebrochenen Schalen.\n\nStelle ein, wie groß die Zellen und wie breit die Stege dazwischen sind, oder probiere andere Anordnungen, bis dir eine gefällt. Naht, Scharnier und Griffzunge bleiben geschlossen, das Ei geht also weiterhin zu.\n\nDie Zellen laufen oben spitz zu, damit sie sich besser ohne Stützen drucken lassen.",
-      "da": "Vil du have et påskeæg med hængsel og et gennembrudt Voronoi-mønster? Vælg halvdelene under „Dele“ i æggets indstillinger, og slå „Gennembrudt væg“ til. Du behøver ikke længere værktøjet Udhul til det. Det virker også med æg, der skrues, skubbes eller klikkes sammen, og med knækkede skaller.\n\nIndstil, hvor store cellerne er, og hvor brede broerne mellem dem er, eller prøv andre mønstre, til du finder et, du kan lide. Samlingen, hængslet og åbningstappen forbliver lukkede, så ægget stadig kan lukkes.\n\nCellerne er spidse foroven, så de bedre kan printes uden støtte."
+      "en": "Would you like an Easter egg with a hinge and a see-through Voronoi pattern? Choose the halves under “Parts” in the egg's settings and switch on “Open wall”. You no longer need the Hollow tool for it. It also works for eggs that screw, slip or click together, and for broken shells.\n\nSet how large the cells are and how wide the webs between them, or try another layout until you like it. The seam, the hinge and the pull tab stay solid, so the egg still closes.\n\nThe cells have pointed tops, so they print better without supports.\n\nNew eggs that open also have a steeper ceiling inside: with “Pointed ceiling inside”, the round ends print without supports. If an egg is too low for that, the settings say so. Eggs in your saved designs stay as they are.",
+      "de": "Du möchtest ein Osterei mit Scharnier und durchbrochenem Voronoi-Muster? Wähle in den Einstellungen des Eis unter „Teile“ die Hälften und schalte „Durchbrochene Wand“ ein. Das Werkzeug Aushöhlen brauchst du dafür nicht mehr. Es geht auch bei Eiern zum Schrauben, Stecken und Zusammenklicken und bei aufgebrochenen Schalen.\n\nStelle ein, wie groß die Zellen und wie breit die Stege dazwischen sind, oder probiere andere Anordnungen, bis dir eine gefällt. Naht, Scharnier und Griffzunge bleiben geschlossen, das Ei geht also weiterhin zu.\n\nDie Zellen laufen oben spitz zu, damit sie sich besser ohne Stützen drucken lassen.\n\nNeue Eier zum Öffnen haben außerdem innen eine steilere Decke: Mit „Spitze Decke innen“ lassen sich die runden Enden ohne Stützen drucken. Ist ein Ei dafür zu niedrig, steht das in den Einstellungen. Eier in deinen gespeicherten Entwürfen bleiben, wie sie sind.",
+      "da": "Vil du have et påskeæg med hængsel og et gennembrudt Voronoi-mønster? Vælg halvdelene under „Dele“ i æggets indstillinger, og slå „Gennembrudt væg“ til. Du behøver ikke længere værktøjet Udhul til det. Det virker også med æg, der skrues, skubbes eller klikkes sammen, og med knækkede skaller.\n\nIndstil, hvor store cellerne er, og hvor brede broerne mellem dem er, eller prøv andre mønstre, til du finder et, du kan lide. Samlingen, hængslet og åbningstappen forbliver lukkede, så ægget stadig kan lukkes.\n\nCellerne er spidse foroven, så de bedre kan printes uden støtte.\n\nNye æg, der kan åbnes, har også en stejlere top indvendigt: Med „Spids indvendig top“ kan de runde ender printes uden støtte. Er et æg for lavt til det, står det i indstillingerne. Æg i dine gemte designs forbliver, som de er."
     },
     "guide": {
       "section": "egg"
@@ -128,6 +128,26 @@
       "file": "egg-open-wall.webp",
       "width": 1200,
       "height": 556
+    }
+  },
+  {
+    "topic": {
+      "en": "New shapes and threads",
+      "de": "Neue Formen und Gewinde",
+      "da": "Nye former og gevind"
+    },
+    "title": {
+      "en": "Threads: a hint when there is too much play",
+      "de": "Gewinde: Hinweis bei zu viel Spiel",
+      "da": "Gevind: besked ved for meget spillerum"
+    },
+    "body": {
+      "en": "The finer a thread, the less play it takes. If the play leaves almost nothing for the threads to grip, the settings now say so and show how much is left. This works for threads, for lids that screw on and for vases with a screw lid. Select a screw and its nut together, and the play of both is added up.",
+      "de": "Je feiner ein Gewinde, desto weniger Spiel verträgt es. Bleibt durch das Spiel fast nichts übrig, das noch greift, steht das jetzt in den Einstellungen, und zwar mit dem Maß, das noch bleibt. Das gilt für Gewinde, für Schraubdeckel und für Vasen mit Schraubdeckel. Wählst du Schraube und Mutter zusammen aus, wird das Spiel von beiden zusammengezählt.",
+      "da": "Jo finere et gevind er, desto mindre spillerum tåler det. Er der på grund af spillerummet næsten intet tilbage, som griber fat, står det nu i indstillingerne sammen med målet, der er tilbage. Det gælder gevind, skruelåg og vaser med skruelåg. Vælger du skrue og møtrik sammen, lægges spillerummet for begge sammen."
+    },
+    "guide": {
+      "chapter": "threads"
     }
   },
   {
@@ -208,6 +228,46 @@
     },
     "guide": {
       "chapter": "view"
+    }
+  },
+  {
+    "topic": {
+      "en": "Help and operation",
+      "de": "Hilfe und Bedienung",
+      "da": "Hjælp og betjening"
+    },
+    "title": {
+      "en": "Settings window: lengths in your unit",
+      "de": "Einstellungen: Längen in deiner Einheit",
+      "da": "Indstillinger: længder i din enhed"
+    },
+    "body": {
+      "en": "If you work in inches, centimetres, metres or feet, the workspace settings now show and take their lengths in that unit too: the build plate, the play of your printer, your own snap steps and the starting sizes of the shapes.\n\nOn a tablet, the buttons in the settings and in the print check are larger. The settings also open in front of tool windows such as the print check.",
+      "de": "Arbeitest du in Zoll, Zentimetern, Metern oder Fuß, zeigen und verstehen jetzt auch die Arbeitsbereich-Einstellungen ihre Längen in dieser Einheit: die Druckplatte, das Spiel deines Druckers, eigene Rasterschritte und die Startmaße der Formen.\n\nAuf dem Tablet sind die Knöpfe in den Einstellungen und in der Druckprüfung größer. Die Einstellungen öffnen sich außerdem vor Werkzeugfenstern wie der Druckprüfung.",
+      "da": "Arbejder du i tommer, centimeter, meter eller fod, viser og forstår arbejdsområdeindstillingerne nu også deres længder i den enhed: printpladen, din printers spillerum, dine egne gittertrin og formernes startmål.\n\nPå en tablet er knapperne i indstillingerne og i printtjekket større. Indstillingerne åbner også foran værktøjsvinduer som printtjekket."
+    },
+    "guide": {
+      "chapter": "view"
+    }
+  },
+  {
+    "topic": {
+      "en": "Help and operation",
+      "de": "Hilfe und Bedienung",
+      "da": "Hjælp og betjening"
+    },
+    "title": {
+      "en": "The start page loads faster",
+      "de": "Die Startseite lädt schneller",
+      "da": "Startsiden indlæses hurtigere"
+    },
+    "body": {
+      "en": "The start page now loads much less before you can use it. You notice it most on a slow connection and in languages other than English.\n\nThe offline copy also takes up less space: it keeps English and the languages you use. Another language is stored as soon as you choose it, so do that once while you are online.",
+      "de": "Die Startseite lädt jetzt deutlich weniger, bevor du loslegen kannst. Am meisten merkst du es bei langsamer Verbindung und in anderen Sprachen als Englisch.\n\nAuch die Offline-Kopie braucht weniger Platz: Sie behält Englisch und die Sprachen, die du benutzt. Eine weitere Sprache wird gespeichert, sobald du sie wählst; mach das also einmal, solange du online bist.",
+      "da": "Startsiden indlæser nu meget mindre, før du kan gå i gang. Du mærker det mest på en langsom forbindelse og på andre sprog end engelsk.\n\nOffline-kopien fylder også mindre: Den beholder engelsk og de sprog, du bruger. Et andet sprog gemmes, så snart du vælger det, så gør det én gang, mens du er online."
+    },
+    "guide": {
+      "chapter": "offline"
     }
   },
   {

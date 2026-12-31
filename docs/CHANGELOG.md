@@ -6,6 +6,18 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+- **Eggs that open: a ceiling that prints without supports (found in an audit):** With **Pointed ceiling inside**, new eggs in halves or shells get a ceiling of 45° inside; it was 35° above the plate and needed supports. No level step is left above the socket, and the cells of an open wall get steeper tops where the wall leans. Where an egg is too low for such a ceiling, the settings say so. The hollow gets smaller and the egg takes more plastic. Eggs in saved designs keep their shape. The narrow level ring at the seam stays, so the halves close flush. Not test printed yet.
+
+- **Settings window: lengths in the chosen unit (found in an audit):** The workspace settings, on the start page as well, show and take their lengths in centimetres, metres, inches or feet: build plate, printer play, own snap steps, wheel steps and the starting sizes of shapes. The defaults of pipe fittings and of a bell end start from the printer play you measured. The window opens in front of tool windows such as the print check, and on touch screens its buttons and those of the print check are at least 40 pixels tall.
+
+- **Threads: a hint when the play uses up the thread (found in an audit):** Threads, screw lids and vases with a screw lid say so when hardly any overlap is left, and how much. For a screw and its nut selected together, the play of both counts. With the usual 0.4 mm this concerns M2 only. The AI bridge returns the same hint as `warning`.
+
+- **The start page loads much less code, the offline copy keeps the languages you use (found in an audit):** The start page fetches only the sentences it shows, a third less code in English and half in German; the rest comes with the editor. The offline copy stores English and the languages in use instead of all of them. Another language is stored when you choose it while online.
+
+- **Lids, threads and colours, fixed before their release (found in an audit):** The hinge on two dots stands firmly on boxes that widen towards the top and no longer reaches into very thin walls. A thread beside an oval keeps its size when the group is resized. Colouring 1,500 bodies that touch takes about 0.2 instead of 2 seconds.
+
+- **Guide and small things (found in an audit):** The guide has a section on fans in all languages, and the fan's question mark leads there. Hollowing a linear carriage that has no room for it is refused at once instead of after several seconds. An SVG line width written with a space before it is read in its true size; saved designs keep theirs. A STEP export notices when the CAD kernel has failed while cutting or joining.
+
 - **Turning: a pressed turn arrow starts at 0° (Discussion #2961, PabloJonesUK):** It showed the angle the body already had while the needle stood on zero, and the number jumped to the turn on the first move. Both now count the turn from where you start. The angle of the body is in the **Rotation** card as before.
 
 - **A thread standing out of a cylinder grows with its group again (Discussion #3213, makinglayerschannel):** The same size typed into width and depth could leave a thread as it was, so that the growing cylinder swallowed it. Such a group is never quite square, and the cylinder came out a hair more one way than the other.
