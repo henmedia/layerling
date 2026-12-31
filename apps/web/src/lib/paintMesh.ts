@@ -56,8 +56,11 @@ export type PaintedMesh = {
   cutOk?: boolean;
   /** How many strokes were cut into the mesh by the kernel (not those that coloured whole faces instead). */
   cuts?: number;
-  /** A stroke that smooths the borders reached the most faces it may add: some borders kept their course. */
-  smoothLimited?: boolean;
+  /**
+   * How many of the strokes that smooth the borders reached the most faces one may add, so that some borders kept their
+   * course. A count, not a mark on the body: the stroke laid last is told apart from one that stopped there before it.
+   */
+  smoothLimited?: number;
 };
 
 /** Faces turned away from a circle's normal by more than this many degrees stop it: the back of a thin wall, a side face it grazes. */
@@ -1617,7 +1620,7 @@ export function paintMeshWithStrokes(runtime: ManifoldToplevel | null, source: M
   let cut = canCut;
   let cuts = 0;
   let skipped = 0;
-  let smoothLimited = false;
+  let smoothLimited = 0;
   // The box, face normals and neighbours of the mesh as it stands, kept from stroke to stroke: only a cut makes a new mesh
   // (nothing else changes its corners or faces), so fills and strokes that did not cut reuse them (Antigravity round 40, point 22).
   let measuredFaces: WorkMesh["faces"] | null = null;
@@ -1668,7 +1671,7 @@ export function paintMeshWithStrokes(runtime: ManifoldToplevel | null, source: M
         continue;
       }
       mesh = smoothed.mesh;
-      smoothLimited ||= smoothed.limited;
+      if (smoothed.limited) smoothLimited += 1;
       if (baseOf && smoothed.source) {
         const before = baseOf;
         baseOf = Array.from(smoothed.source, (face) => before[face]);
@@ -1871,7 +1874,7 @@ export function appendPaintStrokeOnMesh(
       cuts: (current.cuts ?? 0) + (added.cuts ?? 0),
       cutOk,
       cut: cutOk && nextStrokes.some(paintStrokeCuts),
-      ...(current.smoothLimited || added.smoothLimited ? { smoothLimited: true } : {}),
+      ...(current.smoothLimited || added.smoothLimited ? { smoothLimited: (current.smoothLimited ?? 0) + (added.smoothLimited ?? 0) } : {}),
     };
   } else {
     let base: MeshData;
@@ -1962,7 +1965,7 @@ export function paintedBodyMesh(shape: WorkplaneShape): PaintedMesh | null {
       cuts: (earlier.painted.cuts ?? 0) + (added.cuts ?? 0),
       cutOk,
       cut: cutOk && strokes.some(paintStrokeCuts),
-      ...(earlier.painted.smoothLimited || added.smoothLimited ? { smoothLimited: true } : {}),
+      ...(earlier.painted.smoothLimited || added.smoothLimited ? { smoothLimited: (earlier.painted.smoothLimited ?? 0) + (added.smoothLimited ?? 0) } : {}),
     };
   } else {
     let base: MeshData;

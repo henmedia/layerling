@@ -241,6 +241,42 @@ describe("the stroke that smooths the borders", () => {
     }
   });
 
+  it("counts the strokes that stopped at the most triangles one may add, each for itself", () => {
+    // A ball of 47,524 triangles in stripes thinner than its triangles: borders nearly everywhere, more than one pass lays.
+    const [rings, segments, radius] = [110, 218, 20];
+    const vertices: [number, number, number][] = [[0, radius, 0]];
+    for (let ring = 1; ring < rings; ring += 1) {
+      for (let segment = 0; segment < segments; segment += 1) {
+        const [polar, turn] = [(ring / rings) * Math.PI, (segment / segments) * Math.PI * 2];
+        vertices.push([radius * Math.sin(polar) * Math.cos(turn), radius * Math.cos(polar), radius * Math.sin(polar) * Math.sin(turn)]);
+      }
+    }
+    vertices.push([0, -radius, 0]);
+    const at = (ring: number, segment: number) => 1 + (ring - 1) * segments + (segment % segments);
+    const faces: [number, number, number][] = [];
+    for (let segment = 0; segment < segments; segment += 1) faces.push([0, at(1, segment + 1), at(1, segment)]);
+    for (let ring = 1; ring < rings - 1; ring += 1) {
+      for (let segment = 0; segment < segments; segment += 1) faces.push([at(ring, segment), at(ring + 1, segment + 1), at(ring + 1, segment)], [at(ring, segment), at(ring, segment + 1), at(ring + 1, segment + 1)]);
+    }
+    for (let segment = 0; segment < segments; segment += 1) faces.push([vertices.length - 1, at(rings - 1, segment), at(rings - 1, segment + 1)]);
+    const colors = faces.map((face) => {
+      const middle = [0, 1, 2].map((axis) => (vertices[face[0]][axis] + vertices[face[1]][axis] + vertices[face[2]][axis]) / 3);
+      return [RED, GREEN, null][((Math.floor((middle[0] * 0.4 + middle[1] * 0.8 + middle[2] * 0.3) / 0.5) % 3) + 3) % 3];
+    });
+    const smooth = normalizePaintStroke({ mode: "smooth", size: [40, 40, 40] })!;
+    const laid = (strokes: PaintStroke[]) => paintMeshWithStrokes(kernel, { name: "ball", vertices, faces }, strokes, [40, 40, 40], colors);
+    const one = laid([smooth]);
+    expect(one.skipped).toBe(0);
+    expect(one.smoothLimited).toBe(1);
+    expect(one.faces.length).toBeGreaterThan(faces.length * 1.5);
+    // The next stroke goes on where that one stopped and comes to its end: it is not counted, so the editor and the
+    // assistant can tell that it was not this stroke that stopped at the limit.
+    const two = laid([smooth, smooth]);
+    expect(two.skipped).toBe(0);
+    expect(two.smoothLimited).toBe(1);
+    expect(meshIsClosed(two.faces)).toBe(true);
+  });
+
   it("smooths only along its path when it has one", () => {
     const shape = plate();
     const line = shakyLine(shape);

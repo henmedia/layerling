@@ -19429,7 +19429,7 @@ export function LayerlingEditor({
             full = true;
             break;
           }
-          limited ||= Boolean(laid?.smoothLimited && !was?.smoothLimited);
+          limited ||= (laid?.smoothLimited ?? 0) > (was?.smoothLimited ?? 0);
           next = more;
         }
         if (full) break;
@@ -19518,7 +19518,7 @@ export function LayerlingEditor({
         setNotice(t("status.paintTooMany", { count: PAINT_MAX_STROKES }), true);
         return;
       }
-      limited ||= Boolean(laid?.smoothLimited);
+      limited ||= (laid?.smoothLimited ?? 0) > (paintedBodyMesh(source)?.smoothLimited ?? 0);
       smoothed.set(source.id, next);
     }
     if (!smoothed.size) {
@@ -28428,6 +28428,8 @@ export function LayerlingEditor({
           [recolored] = withPaintColorReplaced([recolored], [target.id], from, to);
         });
         let strokes: PaintStroke[] = params.clear === true ? [] : [...(recolored.paint ?? [])];
+        // The strokes there already that stopped at the most triangles one may add: only one of this call is reported.
+        const limitedBefore = strokes.length ? paintedBodyMesh({ ...target, paint: strokes })?.smoothLimited ?? 0 : 0;
         let skipped = 0;
         let mirrored = 0;
         // A stroke laid onto those before it: false where it finds nothing on the body, so it is left out.
@@ -28533,7 +28535,7 @@ export function LayerlingEditor({
           ...(replacements.length ? { replaced: replacements.length } : {}),
           skipped,
           ...(mirrored ? { mirrored } : {}),
-          ...(laid ? { cut: laid.cut || !strokes.some(paintStrokeCuts), paintedFaces: laid.colors.filter(Boolean).length, ...(laid.smoothLimited ? { smoothLimited: true } : {}) } : {}),
+          ...(laid ? { cut: laid.cut || !strokes.some(paintStrokeCuts), paintedFaces: laid.colors.filter(Boolean).length, ...((laid.smoothLimited ?? 0) > limitedBefore ? { smoothLimited: true } : {}) } : {}),
         };
       }
 
