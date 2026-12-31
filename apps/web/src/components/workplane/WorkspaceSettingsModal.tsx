@@ -864,7 +864,10 @@ export function specialFieldsForShape(
     ];
   }
   if (kind === "pipeFitting") {
-    const plan = pipeFittingPlan(customization);
+    const plan = pipeFittingPlan({
+      ...(defaults.pipeFittingClearance !== undefined ? { pipeFittingClearance: defaults.pipeFittingClearance } : {}),
+      ...customization,
+    });
     const angleBounds = pipeFittingAngleBounds(plan.type, plan.curvedBranch);
     const hasBranch = pipeFittingHasBranch(plan.type);
     const connOptions = PIPE_FITTING_CONNECTIONS.map((value) => ({ value, label: t(`pipeFitting.connection.${value}`) }));
@@ -896,7 +899,7 @@ export function specialFieldsForShape(
         { type: "number" as const, key: "pipeFittingEndCDiameter" as const, label: t("prop.pipeFittingEndCDiameter"), defaultValue: DEFAULT_PIPE_FITTING_DIAMETER, min: plan.ends.c.connection === "spigot" ? plan.limits.minSpigotDiameter : PIPE_FITTING_MIN_DIAMETER, max: PIPE_FITTING_MAX_DIAMETER, step: 0.01, unit: "mm" },
         { type: "number" as const, key: "pipeFittingEndCLength" as const, label: t("prop.pipeFittingEndCLength"), defaultValue: DEFAULT_PIPE_FITTING_LENGTH, min: PIPE_FITTING_MIN_LENGTH, max: PIPE_FITTING_MAX_LENGTH, step: 0.01, unit: "mm" },
       ] : []),
-      { type: "number", key: "pipeFittingClearance", label: t("prop.pipeFittingClearance"), defaultValue: DEFAULT_PIPE_FITTING_CLEARANCE, min: PIPE_FITTING_MIN_CLEARANCE, max: plan.limits.maxClearance, step: 0.01, unit: "mm" },
+      { type: "number", key: "pipeFittingClearance", label: t("prop.pipeFittingClearance"), defaultValue: defaults.pipeFittingClearance ?? DEFAULT_PIPE_FITTING_CLEARANCE, min: PIPE_FITTING_MIN_CLEARANCE, max: plan.limits.maxClearance, step: 0.01, unit: "mm" },
       { type: "number", key: "pipeFittingWall", label: t("prop.pipeFittingWall"), defaultValue: DEFAULT_PIPE_FITTING_WALL, min: PIPE_FITTING_MIN_WALL, max: plan.limits.maxWall, step: 0.01, unit: "mm" },
     ];
   }
@@ -1256,7 +1259,9 @@ export function WorkspaceSettingsModal({
     patchShapeCustomization(selectedShapeKind, field.key === "baseRadius" && selectedShapeKind === "cone"
       ? { baseRadius: nextValue, width: nextValue * 2, depth: nextValue * 2 }
       : field.key === "profileBarClearance" ? savedBarClearance(nextValue)
-      : { [field.key]: nextValue });
+      : (field.key === "pipeFittingEndACentre" || field.key === "pipeFittingEndBCentre") && nextValue <= field.min + 1e-4
+        ? { [field.key]: undefined }
+        : { [field.key]: nextValue });
   };
   const setShapeSpecialNumber = (field: Extract<ShapeSpecialField, { type: "number" }>, rawValue: string) => {
     if (!rawValue.trim()) {
@@ -2581,7 +2586,9 @@ export function WorkspaceSettingsModal({
                                 </label>
                               );
                             }
-                            const numericValue = Number(effectiveValue);
+                            const numericValue = selectedShapeKind === "pipeFitting"
+                              ? clamp(Number(effectiveValue), field.min, field.max)
+                              : Number(effectiveValue);
                             const isLength = field.unit === "mm";
                             return (
                               <label data-help={t("workspace.shapeDefaults")} key={`${selectedShapeKind}-${field.key}`}>
