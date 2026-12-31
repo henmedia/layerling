@@ -172,6 +172,12 @@ describe("a PDF's file", () => {
     expect(await problemOf(page("0 0 9 9 re f", "/MediaBox [0 0 0 0]"))).toBe("broken");
   });
 
+  it("is refused when it states rows far longer than its data, instead of asking for that much memory", async () => {
+    const long = (predictor: number) => page("/Im Do", "/Resources << /XObject << /Im 5 0 R >> >>", { 5: stream(`/Subtype /Image /Width 2 /Height 2 /ColorSpace /DeviceGray /BitsPerComponent 8 /Filter /FlateDecode /DecodeParms << /Predictor ${predictor} /Columns 4000000000 >>`, zlibSync(Uint8Array.from([0, 1, 2, 0, 3, 4]))) });
+    expect(await problemOf(long(15))).toBe("broken");
+    expect(await problemOf(long(2))).toBe("broken");
+  });
+
   it("ends when a page draws itself, or its tree goes in a circle", async () => {
     const loop = stream("/Subtype /Form /Resources << /XObject << /F 5 0 R >> >>", "0 0 9 9 re f /F Do");
     expect((await drawn(page("/F Do", "/Resources << /XObject << /F 5 0 R >> >>", { 5: loop }))).list.length).toBeLessThan(20);

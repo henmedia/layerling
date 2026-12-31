@@ -206,7 +206,8 @@ function withoutPrediction(data: Uint8Array, predictor: number, colors: number, 
   if (predictor < 2) return data;
   const pixel = Math.max(1, (colors * bits) >> 3);
   const row = Math.ceil((colors * bits * columns) / 8);
-  if (!(row > 0)) throw new PdfPictureError("broken");
+  // A row longer than anything unpacked here is a damaged file's, and would ask for more memory than there is.
+  if (!(row > 0) || row > MAX_UNPACKED) throw new PdfPictureError("broken");
   if (predictor === 2) {
     if (bits !== 8) throw new PdfPictureError("format");
     const out = data.slice();
@@ -214,6 +215,7 @@ function withoutPrediction(data: Uint8Array, predictor: number, colors: number, 
     return out;
   }
   const rows = Math.ceil(data.length / (row + 1));
+  if (rows * row > MAX_UNPACKED) throw new PdfPictureError("broken");
   const out = new Uint8Array(rows * row);
   for (let line = 0; line < rows; line += 1) {
     const from = line * (row + 1);
