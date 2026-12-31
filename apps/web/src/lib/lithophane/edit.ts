@@ -14,6 +14,7 @@ import {
   lithophaneWidthForPhoto,
   normalizeLithophaneSettings,
   type LithophaneSettings,
+  lithophaneSlant,
 } from "@/lib/lithophane/settings";
 import { lithophaneBaseWidth, lithophaneStandBox, lithophaneStandPlan, lithophaneStandStart, normalizeLithophaneStandSettings, type LithophaneStandSettings } from "@/lib/lithophane/stand";
 import { normalizePictureFrameSettings, PICTURE_FRAME_LIMITS, pictureFrameDims } from "@/lib/pictureFrame/frameSettings";
@@ -166,7 +167,7 @@ export function lithophaneStandFor(shape: WorkplaneShape): Companion | null {
   }
   // The wall of a lamp that is wider at one end leans: over the groove's depth it takes up that much more room. A
   // lantern's corners lean further than its sides and keep their own radius: it needs a little more on either side.
-  const grip = 4, lean = (radius * (taper - 1)) / height, slant = Math.hypot(1, lean), over = Math.abs(lean) * grip, spare = settings.form === "lantern" ? 0.42 * over : 0;
+  const grip = 4, lean = (radius * (taper - 1)) / height, slant = lithophaneSlant(radius, taper, height, thickness), over = Math.abs(lean) * grip, spare = settings.form === "lantern" ? 0.42 * over : 0;
   const wall = thickness * slant + over + 2 * spare;
   let lithophaneStand = normalizeLithophaneStandSettings({ form: settings.form === "lantern" ? "square" : "round", wall, corner: corner ? corner + over / 2 : undefined, light: "tealight", grip });
   const size = { width: lithophaneBaseWidth(2 * (radius + (lean > 0 ? over : 0) + spare), lithophaneStand), height: 18 };

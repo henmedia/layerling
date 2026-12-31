@@ -465,7 +465,7 @@ describe("a shade with photos in the editor", () => {
 describe("photos cut into the outside of a narrow shade", () => {
   it("never reach through the inner wall", () => {
     // A bright photo cuts the deepest; a wavy shade this narrow has no room for it everywhere.
-    const vase = shade({ photos: [{ photo: white, ...plain }], side: "outside", thickest: 8, thinnest: 0.4, layout: "around", count: 2, rim: 3 }, { profile: "schirmKegel", section: "welle", diameter: 40 });
+    const vase = shade({ photos: [{ photo: white, ...plain }], side: "outside", detail: 1.5, thickest: 8, thinnest: 0.4, layout: "around", count: 2, rim: 3 }, { profile: "schirmKegel", section: "welle", diameter: 40 });
     const { vertices, indices } = buildVaseBody(vase);
     expect(check({ vertices, indices }).open).toBe(0);
     const geometry = new THREE.BufferGeometry();
