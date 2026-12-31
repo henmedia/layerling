@@ -1357,15 +1357,26 @@ class LaidMesh {
         // The point lies in this face (or on its far edge): the line ends here.
         const off1 = s1 / l1;
         const off2 = s2 / l2;
+        const along = Math.hypot(fx, fy, fz);
+        let arrived = true;
         if (Math.hypot(tx - p[i1 * 3], ty - p[i1 * 3 + 1], tz - p[i1 * 3 + 2]) <= SNAP) next = i1;
         else if (Math.hypot(tx - p[i2 * 3], ty - p[i2 * 3 + 1], tz - p[i2 * 3 + 2]) <= SNAP) next = i2;
-        else if (off1 <= SNAP / 4) next = this.splitEdge(best, place, Math.min(1, Math.hypot(fx, fy, fz) / l1));
-        else if (off2 <= SNAP / 4) next = this.splitEdge(best, (place + 2) % 3, 1 - Math.min(1, Math.hypot(fx, fy, fz) / l2));
-        else if ((1 - 1 / reach) * (n / far) <= SNAP / 4) next = this.splitEdge(best, (place + 1) % 3, u);
+        // An edge is not divided at its end, or a face without area would be left: the way ends at the corner there, or goes on from it.
+        else if (off1 <= SNAP / 4 || off2 <= SNAP / 4) {
+          const first = off1 <= SNAP / 4;
+          const length = first ? l1 : l2;
+          if (along <= SNAP) return corner;
+          if (along >= length - SNAP) {
+            next = first ? i1 : i2;
+            arrived = along <= length + SNAP;
+          } else next = first ? this.splitEdge(best, place, along / l1) : this.splitEdge(best, (place + 2) % 3, 1 - along / l2);
+        } else if ((1 - 1 / reach) * (n / far) <= SNAP / 4) next = u * far <= SNAP ? i1 : (1 - u) * far <= SNAP ? i2 : this.splitEdge(best, (place + 1) % 3, u);
         else next = this.splitFace(best, tx, ty, tz);
         path.push(next);
         this.laying?.add(this.key(corner, next));
-        return next;
+        if (arrived) return next;
+        corner = next;
+        continue;
       }
       if (u * far <= SNAP) next = i1;
       else if ((1 - u) * far <= SNAP) next = i2;

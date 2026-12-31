@@ -295,6 +295,45 @@ describe("smoothing the borders between painted colours", () => {
     }
   });
 
+  it("leaves no face without area where a line runs past the end of an edge, on a ring in patches", () => {
+    const [across, round] = [36, 18];
+    const positions: number[] = [];
+    const faces: number[] = [];
+    for (let u = 0; u < across; u += 1) for (let v = 0; v < round; v += 1) {
+      const [phi, theta] = [(u / across) * Math.PI * 2, (v / round) * Math.PI * 2];
+      const r = 15 + 5 * Math.cos(theta);
+      positions.push(r * Math.cos(phi), 5 * Math.sin(theta), r * Math.sin(phi));
+    }
+    const id = (u: number, v: number) => (u % across) * round + (v % round);
+    for (let u = 0; u < across; u += 1) for (let v = 0; v < round; v += 1) faces.push(id(u, v), id(u, v + 1), id(u + 1, v + 1), id(u, v), id(u + 1, v + 1), id(u + 1, v));
+    // The same patches in every run: each face takes the colour of the nearest of a few corners.
+    let state = 7;
+    const random = () => (state = (state * 48271) % 2147483647) / 2147483647;
+    const at = (corner: number) => positions.slice(corner * 3, corner * 3 + 3);
+    let smoothed = 0;
+    for (let run = 0; run < 120; run += 1) {
+      const seeds = Array.from({ length: 3 + Math.floor(random() * 10) }, (_, index) => ({ at: at(Math.floor(random() * (across * round))), color: [null, RED, GREEN, BLUE][index % 4] }));
+      const colors = Array.from({ length: faces.length / 3 }, (_, face) => {
+        const corners = [0, 1, 2].map((corner) => at(faces[face * 3 + corner]));
+        const far = (seed: (typeof seeds)[number]) => Math.hypot(...[0, 1, 2].map((axis) => (corners[0][axis] + corners[1][axis] + corners[2][axis]) / 3 - seed.at[axis]));
+        return seeds.reduce((best, seed) => (far(seed) < far(best) ? seed : best)).color;
+      });
+      const mesh: SmoothMesh = { positions, faces, colors };
+      const result = smoothPaintBorders(mesh, neighboursOf(mesh), { strength: 0.1 * 500 ** random(), angle: 5 + random() * 175 });
+      if (!result) continue;
+      smoothed += 1;
+      expect(meshIsClosed(result.mesh.faces)).toBe(true);
+      const p = result.mesh.positions;
+      const f = result.mesh.faces;
+      for (let face = 0; face < f.length; face += 3) {
+        const [u, v] = [1, 2].map((corner) => [0, 1, 2].map((axis) => p[f[face + corner] * 3 + axis] - p[f[face] * 3 + axis]));
+        const area = Math.hypot(u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]) / 2;
+        if (!(area > 1e-12)) throw new Error(`run ${run}: a face without area`);
+      }
+    }
+    expect(smoothed).toBeGreaterThan(60);
+  });
+
   it("keeps a border on an edge of the body, and keeps the place where one crosses it", () => {
     // A roof: two flat sides meeting in a ridge along x at z = 10, at a right angle.
     const roof = (paint: (x: number, z: number) => string | null) => {
