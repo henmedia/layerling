@@ -10103,7 +10103,7 @@ export const MESSAGES_SL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "fitPiece.no.flat": "dela se le dotikata ali ležita drug ob drugem, nobeden ne gre v drugega",
   "fitPiece.no.screw": "navojni pokrovi še niso mogoči",
   "fitPiece.no.latch": "napenjalna zapora se natisne na svojem mestu na škatli",
-  "fitPiece.no.short": "ta dolžina zajame premalo prileganja, izberite večjo",
+  "fitPiece.no.short": "ta dolžina zajame premalo prileganja, izberi večjo",
   "fitPiece.no.open": "eden od obeh ni zaprto telo",
   "clearance.lid.tight": "zaprt: ob strani le {gap}, morda ne bo šel na škatlo",
   "clearance.hint": "Merjeno na trikotniški mreži: okrogli deli lahko odstopajo za nekaj stotink. Pari, ki so narazen več kot {search}, niso navedeni.",
