@@ -53,6 +53,7 @@ export function createCatalogueStore(
   loaders: Partial<Record<string, CatalogueLoader>>,
   rests: Partial<Record<string, CatalogueLoader>> = {},
   onMissing: () => void = () => undefined,
+  onRestLoaded: (language: string) => void = () => undefined,
 ) {
   const loaded: Partial<Record<string, Catalogue>> = Object.assign(Object.create(null), initial);
   const loading = new Map<string, Promise<void>>();
@@ -63,10 +64,12 @@ export function createCatalogueStore(
   const templateLists = new Map<string, RegExp[]>();
   const isThere = (language: string) => Boolean(loaded[language]) && !(whole && partial.has(language));
   const add = (language: string, sentences: Catalogue, complete: boolean) => {
+    const completed = complete && partial.has(language);
     loaded[language] = loaded[language] ? { ...loaded[language], ...sentences } : sentences;
     if (complete) partial.delete(language);
     sentenceSets.delete(language);
     templateLists.delete(language);
+    if (completed) onRestLoaded(language);
   };
   const parts = new Map<string, Promise<Catalogue>>();
   const fetchPart = (name: string, loader: CatalogueLoader): Promise<Catalogue> => {
@@ -141,8 +144,14 @@ export function createCatalogueStore(
       const catalogue = loaded[language];
       if (catalogue && own.call(catalogue, key) && catalogue[key] !== undefined) return catalogue[key]!;
       const english = loaded.en;
-      if (english && own.call(english, key) && english[key] !== undefined) return english[key]!;
-      if (own.call(MESSAGES_EN, key)) return MESSAGES_EN[key];
+      if (english && own.call(english, key) && english[key] !== undefined) {
+        if (language !== DEFAULT_LANGUAGE && partial.has(language)) onMissing();
+        return english[key]!;
+      }
+      if (own.call(MESSAGES_EN, key)) {
+        if (language !== DEFAULT_LANGUAGE && partial.has(language)) onMissing();
+        return MESSAGES_EN[key];
+      }
       if (!partial.has("en")) return key;
       // Not one of the start page's, and the others are not there yet: better nothing for a moment than its key.
       onMissing();
@@ -231,18 +240,30 @@ const catalogues = createCatalogueStore({ en: MESSAGES_EN }, LOADERS, REST_LOADE
   if (sentencesAwaited) return;
   sentencesAwaited = true;
   // A sentence the build did not find in the start page's files (a key put together at run time): shown when it is there.
-  void loadAllSentences().then(drawSentencesAnew).catch(() => {
+  void loadAllSentences().catch(() => {
     sentencesAwaited = false;
   });
+}, () => {
+  drawSentencesAnew();
 });
 
 let sentencesAwaited = false;
 let sentencesMissed = false;
+let onlineRetryArmed = false;
 let sentencesRevision = 0;
 
 function drawSentencesAnew(): void {
   sentencesRevision += 1;
   listeners.forEach((listener) => listener());
+}
+
+function armOnlineRetry(): void {
+  if (onlineRetryArmed || typeof window === "undefined" || typeof window.addEventListener !== "function") return;
+  onlineRetryArmed = true;
+  window.addEventListener("online", () => {
+    onlineRetryArmed = false;
+    if (sentencesMissed) void loadAllSentences();
+  }, { once: true });
 }
 
 /** Counts up when sentences arrived that were asked for before they were there (useLanguage draws anew then). */
@@ -261,16 +282,18 @@ export function loadAllSentences(): Promise<void> {
   const english = catalogues.loadWhole([DEFAULT_LANGUAGE]);
   if (language === DEFAULT_LANGUAGE) return english;
   // Without those of the language the part still opens, with English ones between: the page hears of it, and the next
-  // part asks again.
-  const ofLanguage = catalogues.loadWhole([language]).then(() => {
-    if (sentencesMissed) drawSentencesAnew();
-    sentencesMissed = false;
-  }, (error: unknown) => {
-    sentencesMissed = true;
-    if (typeof window !== "undefined" && typeof window.dispatchEvent === "function") {
-      window.dispatchEvent(new CustomEvent(PROGRAM_FILE_MISSING_EVENT, { detail: String(error) }));
-    }
-  });
+  // part (or a returning connection) asks again. One immediate retry matches loadFileRepairing for transient network drops.
+  const ofLanguage = catalogues.loadWhole([language])
+    .catch(() => catalogues.loadWhole([language]))
+    .then(() => {
+      sentencesMissed = false;
+    }, (error: unknown) => {
+      sentencesMissed = true;
+      armOnlineRetry();
+      if (typeof window !== "undefined" && typeof window.dispatchEvent === "function") {
+        window.dispatchEvent(new CustomEvent(PROGRAM_FILE_MISSING_EVENT, { detail: String(error) }));
+      }
+    });
   return Promise.all([english, ofLanguage]).then(() => undefined);
 }
 
