@@ -84,3 +84,34 @@ export function groupLinksOf(original: WorkplaneShape, partCount: number): Pick<
     } : {}),
   };
 }
+
+type GroupDeformKey =
+  | "taperTopScale" | "taperBottomScale" | "taperTopWidth" | "taperTopDepth" | "taperBottomWidth" | "taperBottomDepth"
+  | "extrudeTwist" | "extrudeTopOffsetX" | "extrudeTopOffsetZ"
+  | "slopeEnd" | "slopeSide" | "slopeCurve" | "slopeFrom" | "sideDrop" | "sideCurve" | "narrowEnd" | "narrowSide" | "narrowCurve" | "narrowStart" | "narrowBoth";
+
+/** Shape deformation settings carried over when an opened group or bundle is rebuilt on Done. */
+export function groupDeformOf(original: WorkplaneShape): Pick<WorkplaneShape, GroupDeformKey> {
+  return {
+    ...(original.taperTopScale !== undefined ? { taperTopScale: original.taperTopScale } : {}),
+    ...(original.taperBottomScale !== undefined ? { taperBottomScale: original.taperBottomScale } : {}),
+    ...(original.taperTopWidth !== undefined ? { taperTopWidth: original.taperTopWidth } : {}),
+    ...(original.taperTopDepth !== undefined ? { taperTopDepth: original.taperTopDepth } : {}),
+    ...(original.taperBottomWidth !== undefined ? { taperBottomWidth: original.taperBottomWidth } : {}),
+    ...(original.taperBottomDepth !== undefined ? { taperBottomDepth: original.taperBottomDepth } : {}),
+    ...(original.extrudeTwist !== undefined ? { extrudeTwist: original.extrudeTwist } : {}),
+    ...(original.extrudeTopOffsetX !== undefined ? { extrudeTopOffsetX: original.extrudeTopOffsetX } : {}),
+    ...(original.extrudeTopOffsetZ !== undefined ? { extrudeTopOffsetZ: original.extrudeTopOffsetZ } : {}),
+    ...(original.slopeEnd !== undefined ? { slopeEnd: original.slopeEnd } : {}),
+    ...(original.slopeSide !== undefined ? { slopeSide: original.slopeSide } : {}),
+    ...(original.slopeCurve !== undefined ? { slopeCurve: original.slopeCurve } : {}),
+    ...(original.slopeFrom !== undefined ? { slopeFrom: original.slopeFrom } : {}),
+    ...(original.sideDrop !== undefined ? { sideDrop: original.sideDrop } : {}),
+    ...(original.sideCurve !== undefined ? { sideCurve: original.sideCurve } : {}),
+    ...(original.narrowEnd !== undefined ? { narrowEnd: original.narrowEnd } : {}),
+    ...(original.narrowSide !== undefined ? { narrowSide: original.narrowSide } : {}),
+    ...(original.narrowCurve !== undefined ? { narrowCurve: original.narrowCurve } : {}),
+    ...(original.narrowStart !== undefined ? { narrowStart: original.narrowStart } : {}),
+    ...(original.narrowBoth !== undefined ? { narrowBoth: original.narrowBoth } : {}),
+  };
+}
