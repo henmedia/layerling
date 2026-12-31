@@ -565,6 +565,7 @@ export function tapeShapeTopologyText(shape: WorkplaneShape): string {
     boxFrameX: shape.boxFrameX,
     boxFrameY: shape.boxFrameY,
     boxFrameZ: shape.boxFrameZ,
+    boxFrameEven: shape.boxFrameEven,
     boxFrameInnerOwn: shape.boxFrameInnerOwn,
     boxFrameInnerRadius: shape.boxFrameInnerRadius,
     boxFrameInnerEach: shape.boxFrameInnerEach,

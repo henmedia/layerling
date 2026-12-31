@@ -141,6 +141,7 @@ export const DEFAULT_PROPERTY_HINT_KEYS: Partial<Record<string, MessageKey>> = {
   cornerSeparate: "prop.cornerSeparateHint",
   endsSeparate: "prop.endsSeparateHint",
   boxFrame: "prop.boxFrameHint",
+  boxFrameEven: "prop.boxFrameEvenHint",
   boxFrameInnerLinked: "prop.boxFrameInnerLinkedHint",
   boxFrameInnerEach: "prop.boxFrameInnerEachHint",
   boxFrameInnerRadius: "prop.boxFrameInnerRadiusHint",

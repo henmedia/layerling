@@ -1983,6 +1983,7 @@ export function workplaneShapesEqual(a: WorkplaneShape, b: WorkplaneShape) {
     a.boxFrameX === b.boxFrameX &&
     a.boxFrameY === b.boxFrameY &&
     a.boxFrameZ === b.boxFrameZ &&
+    a.boxFrameEven === b.boxFrameEven &&
     a.boxFrameInnerOwn === b.boxFrameInnerOwn &&
     a.boxFrameInnerRadius === b.boxFrameInnerRadius &&
     a.boxFrameInnerEach === b.boxFrameInnerEach &&

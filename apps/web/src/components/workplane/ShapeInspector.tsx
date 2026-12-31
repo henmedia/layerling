@@ -842,7 +842,7 @@ import { snapFitCatchBox, snapFitDoesNotCatch, snapFitPlan, SNAP_FIT_STRAIN_PLA,
 import { MIN_RIB_FOOT_OVERHANG, MIN_RIB_FOOT_THICKNESS, normalizeRibFootShape, normalizeRibStyle, normalizeRibTop, ribBoxWidth, ribFootSwitch, ribGussetWallKeepingPlace, ribLengthKeepingPatch, ribSize, ribThicknessOnFootPatch } from "@/lib/rib";
 import { torusTessellation } from "@/lib/torusTessellation";
 import { twistUnseen } from "@/lib/twistUnseen";
-import { boxFrameOpeningRadius, boxFrameOwnOpeningRadius, maxBoxFrameOpening, maxBoxFrameOpeningCornerRadius, normalizeBoxFrameOpening, shapeBoxFrame, shapeTakesBoxFrame } from "@/lib/boxFrame";
+import { boxFrameEvenFootprintPatch, boxFrameEvenInnerRadii, boxFrameEvenLeastSize, boxFrameHasEvenWall, boxFrameOpeningRadius, boxFrameOwnOpeningRadius, boxFrameTakesEvenWall, maxBoxFrameOpening, maxBoxFrameOpeningCornerRadius, normalizeBoxFrameOpening, shapeBoxFrame, shapeTakesBoxFrame } from "@/lib/boxFrame";
 import { MAX_CYLINDER_ANGLE, MIN_CYLINDER_ANGLE, normalizeCylinderAngle, shapeCylinderSlice } from "@/lib/cylinderAngle";
 import { MAX_TORUS_ANGLE, MIN_TORUS_ANGLE, TORUS_MAX_TUBE_RATIO, TORUS_MIN_TUBE_RATIO, maxTorusWall, normalizeTorusAngle, normalizeTorusWall, torusTubeRatio, torusTubeThickness } from "@/lib/torusShape";
 import { normalizePyramidTop, pyramidSidesPatch } from "@/lib/pyramidGeometry";
@@ -1719,7 +1719,8 @@ function boxFrameProperties(shape: WorkplaneShape, width: number, depth: number,
     label: t("prop.boxFrame"),
     value: on,
     disabled: !takes,
-    onChange: (frame) => onUpdate({ boxFrame: frame || undefined }),
+    // A frame made now has an even wall once it is a tube; one from an older design keeps its look (Discussion #3240).
+    onChange: (frame) => onUpdate(frame ? { boxFrame: true, boxFrameEven: shape.boxFrameEven ?? true } : { boxFrame: undefined }),
   };
   if (!on) return [toggle];
   return [
@@ -1727,8 +1728,25 @@ function boxFrameProperties(shape: WorkplaneShape, width: number, depth: number,
     opening("boxFrameX", "prop.boxFrameX", width),
     opening("boxFrameY", "prop.boxFrameY", depth),
     opening("boxFrameZ", "prop.boxFrameZ", shape.height),
+    ...boxFrameEvenProperties(shape, onUpdate),
     ...boxFrameInnerProperties(shape, onUpdate),
   ];
+}
+
+/**
+ * The even wall of a square tube (Discussion #3240): shown only where it does something, on a frame with rounded
+ * corners whose opening up is 0. Off, the openings keep clear of the corners and round like them, as in older designs.
+ */
+function boxFrameEvenProperties(shape: WorkplaneShape, onUpdate: ShapeInspectorUpdate): ShapePropertyConfig[] {
+  // Not judged by the openings as they are built: off, corners rounded all the way leave none, and the switch would be gone.
+  if (!boxFrameTakesEvenWall(shape)) return [];
+  return [{
+    type: "toggle",
+    id: "boxFrameEven",
+    label: t("prop.boxFrameEven"),
+    value: Boolean(shape.boxFrameEven),
+    onChange: (even) => onUpdate({ boxFrameEven: even }),
+  }];
 }
 
 /**
@@ -1743,6 +1761,9 @@ function boxFrameInnerProperties(shape: WorkplaneShape, onUpdate: ShapeInspector
   const fromAbove = largest > 0;
   const own = Boolean(shape.boxFrameInnerOwn);
   const each = own && Boolean(shape.boxFrameInnerEach);
+  // With an even wall a rounding of their own starts where they follow the outside: less would thin the corners.
+  const even = frame ? boxFrameEvenInnerRadii(shape, frame) : undefined;
+  const least = even ? Math.min(largest, ...even) : 0;
   const current = Math.max(0, ...(frame?.innerRadii ?? [0]), ...(frame?.sideRadii ?? [0]));
   // Each opening as it is now, so switching to one each changes nothing until a slider moves.
   const now = {
@@ -1753,33 +1774,34 @@ function boxFrameInnerProperties(shape: WorkplaneShape, onUpdate: ShapeInspector
   // One opening's own slider, up to half its narrower side; greyed out where that opening is 0.
   const opening = (id: "boxFrameInnerTop" | "boxFrameInnerFront" | "boxFrameInnerSide", label: Parameters<typeof t>[0], a: number, b: number): ShapePropertyConfig => {
     const half = a > 0 && b > 0 ? Math.min(a, b) / 2 : 0;
+    const low = id === "boxFrameInnerTop" ? least : 0;
     return {
       id,
       label: t(label),
-      value: Math.min(half, boxFrameOwnOpeningRadius(shape, id === "boxFrameInnerTop" ? "top" : id === "boxFrameInnerFront" ? "front" : "side")),
-      min: 0,
-      max: Math.max(0.1, half),
+      value: Math.min(half, Math.max(low, boxFrameOwnOpeningRadius(shape, id === "boxFrameInnerTop" ? "top" : id === "boxFrameInnerFront" ? "front" : "side"))),
+      min: low,
+      max: Math.max(low + 0.1, half),
       step: 0.05,
       disabled: !(half > 0),
-      onChange: (value) => onUpdate({ [id]: Math.min(half, Math.max(0, value)) }),
+      onChange: (value) => onUpdate({ [id]: Math.min(half, Math.max(low, value)) }),
     };
   };
   return [
     {
       id: "boxFrameInnerRadius",
       label: t("prop.boxFrameInnerRadius"),
-      value: own ? Math.min(largest, Math.max(0, shape.boxFrameInnerRadius ?? 0)) : current,
-      min: 0,
-      max: Math.max(0.1, largest),
+      value: own ? Math.min(largest, Math.max(least, shape.boxFrameInnerRadius ?? 0)) : current,
+      min: least,
+      max: Math.max(least + 0.1, largest),
       step: 0.05,
       disabled: !fromAbove || !own || each,
-      onChange: (value) => onUpdate({ boxFrameInnerRadius: Math.min(largest, Math.max(0, value)) }),
+      onChange: (value) => onUpdate({ boxFrameInnerRadius: Math.min(largest, Math.max(least, value)) }),
     },
     {
       type: "toggle",
       id: "boxFrameInnerLinked",
       sub: true,
-      label: t("prop.boxFrameInnerLinked"),
+      label: t(boxFrameHasEvenWall(shape) && frame?.radii ? "prop.boxFrameInnerFollow" : "prop.boxFrameInnerLinked"),
       value: !own,
       disabled: !fromAbove,
       // Off, the opening's corners start as they were, so nothing changes shape until the slider moves; on again, they
@@ -3279,7 +3301,8 @@ function getShapePropertiesWithAppLimits(
   const taper = shapeTaperDimensions(shape);
   const widthPatch = (value: number): Partial<WorkplaneShape> => {
     if (!shapeHasTaper(shape)) {
-      return { width: value, size: resizedShapeSize(value, baseDepth) };
+      // A tube with an even wall keeps it, as with the handles (boxFrame.ts).
+      return { width: value, size: resizedShapeSize(value, baseDepth), ...boxFrameEvenFootprintPatch(shape, value / Math.max(MIN_SHAPE_SIZE, baseWidth), 1) };
     }
     const scale = value / Math.max(MIN_SHAPE_SIZE, width);
     const nextBaseWidth = Math.max(MIN_SHAPE_SIZE, baseWidth * scale);
@@ -3292,7 +3315,7 @@ function getShapePropertiesWithAppLimits(
   };
   const depthPatch = (value: number): Partial<WorkplaneShape> => {
     if (!shapeHasTaper(shape)) {
-      return { depth: value, size: resizedShapeSize(baseWidth, value) };
+      return { depth: value, size: resizedShapeSize(baseWidth, value), ...boxFrameEvenFootprintPatch(shape, 1, value / Math.max(MIN_SHAPE_SIZE, baseDepth)) };
     }
     const scale = value / Math.max(MIN_SHAPE_SIZE, depth);
     const nextBaseDepth = Math.max(MIN_SHAPE_SIZE, baseDepth * scale);
@@ -6219,6 +6242,14 @@ function getShapePropertiesWithAppLimits(
           onChange: (value: number) => onUpdate({ cornerFillet: normalizeCornerFillet(value, Math.min(width, depth) / 2) }),
         }];
 
+    // The slider of a tube with an even wall stops at its two walls, or a run down and up again would lose them; a size
+    // typed is taken as it is. With the proportions kept the wall shrinks along, and walls that leave the slider hardly
+    // any room do not stop it.
+    const sideMin = (side: "width" | "depth") => {
+      const least = view.keepProportions ? 0 : boxFrameEvenLeastSize(shape, side);
+      return least > MIN_SHAPE_SIZE && least <= 100 ? { min: least, typedMin: MIN_SHAPE_SIZE } : { min: MIN_SHAPE_SIZE };
+    };
+
     return [
       ...cornerRows,
       {
@@ -6251,8 +6282,8 @@ function getShapePropertiesWithAppLimits(
         step: 1,
         onChange: (value) => onUpdate({ roundedBoxQuality: normalizeRoundedBoxQuality(value) }),
       },
-      { id: "length", label: t("prop.length"), value: depth, min: MIN_SHAPE_SIZE, max: 200, onChange: setDepth },
-      { id: "width", label: t("prop.width"), value: width, min: MIN_SHAPE_SIZE, max: 200, onChange: setWidth },
+      { id: "length", label: t("prop.length"), value: depth, ...sideMin("depth"), max: 200, onChange: setDepth },
+      { id: "width", label: t("prop.width"), value: width, ...sideMin("width"), max: 200, onChange: setWidth },
       { id: "height", label: t("prop.height"), value: shape.height, min: MIN_SHAPE_SIZE, max: 160, onChange: setHeight },
       // An open frame, as on the Box: with a flat top and bottom; the corners round its upright outer edges.
       ...boxFrameProperties(shape, width, depth, onUpdate),
@@ -20352,6 +20383,7 @@ function SelectionSizesCard({
             mixed={field.mixed}
             min={field.min}
             max={field.max}
+            typedMin={field.typedMin}
             typedMax={field.typedMax}
             step={field.step}
             stepFixed={field.stepFixed}
