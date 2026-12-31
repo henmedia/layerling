@@ -687,7 +687,7 @@ Mais informações: [Uma tampa para um corpo aberto](chapter:edges-and-hollowing
 
 ### Porque é que o layerling diz que uma peça não cabe na impressora?
 
-A peça ultrapassa a borda da base de impressão ou é mais alta do que a impressora escolhida consegue construir. É apenas um aviso e pode ser fechado. Escolhe a tua impressora nas definições, ou corta uma peça demasiado grande com {{ui:editor.tool.split}}.
+A peça ultrapassa a borda da base de impressão ou é mais alta do que a impressora escolhida consegue construir. É apenas um aviso e pode ser fechado. Escolhe a tua impressora nas definições, ou corta uma peça demasiado grande com {{ui:editor.tool.split}}. Se não quiser o aviso, clique em {{ui:status.bedOverhangOff}} nele.
 
 Mais informações: [Quando algo não cabe](chapter:printing#when-something-does-not-fit)
 

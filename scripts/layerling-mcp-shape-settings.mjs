@@ -203,6 +203,8 @@ export const settingKinds = {
   bellEnd: ["tube", "bentTube"],
   bellDepth: ["tube", "bentTube"],
   bellClearance: ["tube", "bentTube"],
+  channelDovetail: ["bentTube"],
+  channelDovetailGap: ["bentTube"],
   tClipSeatWall: ["skadis"],
   hingeKnuckleWidth: ["hinge"],
   hingeStyle: ["hinge"],

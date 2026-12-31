@@ -13,7 +13,7 @@ Projeví se tři změny:
 
 - Pracovní rovina získá rozměry tiskové podložky.
 - V jejím rohu se zobrazí název tiskárny a tiskový prostor. Pokud popisky překážejí, vypněte {{ui:workspace.showPlateLabels}} v části {{ui:workspace.workplane}}. Platí to i pro název projektu vlevo vpředu.
-- layerling **upozorní**, když se díl nevejde. Chcete-li odkládat díly vedle podložky bez zprávy, vypněte pod {{ui:workspace.workplane}} volbu {{ui:workspace.warnBedOverhang}}; export přesto varuje.
+- layerling **upozorní**, když se díl nevejde. Chcete-li odkládat díly vedle podložky bez zprávy, vypněte pod {{ui:workspace.workplane}} volbu {{ui:workspace.warnBedOverhang}}; export přesto varuje. Totéž udělá tlačítko {{ui:status.bedOverhangOff}} přímo ve zprávě.
 
 Většina profilů tiskáren pochází z OrcaSliceru. Pro práci bez konkrétní tiskárny zvolte {{ui:workspace.printerNone}}. Velikost pracovní roviny lze zadat i ručně.
 

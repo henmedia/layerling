@@ -2431,6 +2431,14 @@ function validateBellEndDefinition(definition: Record<string, unknown>, label: s
     const clearance = finiteNumber(definition.bellClearance, `${label}.bellClearance`);
     if (clearance < 0 || clearance > 100) throw new Error(`${label}.bellClearance is outside the supported range`);
   }
+  // The U channel's dovetail ends likewise: a name this version does not know is no dovetail (normalizeChannelDovetail).
+  if (definition.channelDovetail !== undefined && definition.channelDovetail !== null && typeof definition.channelDovetail !== "string") {
+    throw new Error(`${label}.channelDovetail must be a name`);
+  }
+  if (definition.channelDovetailGap !== undefined && definition.channelDovetailGap !== null) {
+    const gap = finiteNumber(definition.channelDovetailGap, `${label}.channelDovetailGap`);
+    if (gap < 0 || gap > 100) throw new Error(`${label}.channelDovetailGap is outside the supported range`);
+  }
 }
 
 function validateShapeDefinition(definition: Record<string, unknown>, label: string) {

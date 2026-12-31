@@ -595,6 +595,7 @@ describe("light letters: what a review found", () => {
   it("takes a file's settings only as layerling writes them", () => {
     expect(isStoredLightLetters({ settings: {} })).toBe(true);
     expect(isStoredLightLetters({ settings: { ...LIGHT_LETTERS_DEFAULTS } })).toBe(true);
+    expect(isStoredLightLetters({ settings: { places: [{ kind: "evil" }] } })).toBe(false);
     expect(isStoredLightLetters({ settings: { source: "evil" } })).toBe(false);
     expect(isStoredLightLetters({ settings: { height: -999 } })).toBe(false);
     expect(isStoredLightLetters({ settings: { text: "A".repeat(100_000) } })).toBe(false);
