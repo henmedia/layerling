@@ -86,7 +86,8 @@ import { keyholeMeasures } from "@/lib/keyholeShape";
 import { arrowOutline } from "@/lib/arrowShape";
 import { knurlCorners, knurlSettings, roundKnurlWave } from "@/lib/knurlGeometry";
 import { bearingMeasures, bearingRingProfiles } from "@/lib/bearingGeometry";
-import { pulleyArcPoint, pulleyMeasures, pulleyRevolutionProfile, pulleyToothArcs } from "@/lib/pulleyGeometry";
+import { isToothedPulleyGroove } from "@/lib/pulleyBelts";
+import { pulleyArcPoint, pulleyMeasures, pulleyRevolutionProfile, pulleyToothOutline } from "@/lib/pulleyGeometry";
 import { shaftBoreLoop, type ShaftBore } from "@/lib/shaftBore";
 import { BEVEL_GEAR_TOP_SCALE, bevelGearIsSpiral, extendedRackMeasures, gearHelixTwist, gearOutlineCorners, gearTypeHasHelix, internalGearMeasures, internalGearOutline, involuteFlankPoint, involuteGearMeasures, involuteOutlineStretch, involuteToothCentre, gearShaftBore, normalizeGearProfile, normalizeGearTeeth, normalizeGearType, rackExtraTeeth, rackHelixTravel, rackMeasures, rackOutlinePoints, rackToothArcs, ratchetOutlineCorners, ringGearHelixTwist, ringRackIsHelical, roundGearMeasures, roundInternalMeasures, roundToothArcs, wormMeasures, wormWheelHelixTwist, wormWheelMeasures, wormWheelOutlineCorners, type GearOutlineOptions, type InternalGearOptions, type InvoluteGearMeasures, type RackOptions, type RoundWave } from "@/lib/gearGeometry";
 
@@ -2738,7 +2739,7 @@ function bearingProfile(shape: WorkplaneShape): CadModifierProfilePart {
 
 /**
  * A pulley (Discussions #1319 and #2603) as the kernel builds it:
- * - GT2: the toothed band's true arcs pushed up between the flanges, the thrust rings, flanges and
+ * - Timing belts: the toothed band's true arcs and straight flanks pushed up between the flanges, the thrust rings, flanges and
  *   hub as discs, the bore or bearing seat cut through all of it.
  * - V-groove and round rope groove: the exact half-section (lines and true semicircular arc) turned
  *   around the axis as a revolution; a flat-sided motor shaft bore is cut afterwards.
@@ -2746,7 +2747,7 @@ function bearingProfile(shape: WorkplaneShape): CadModifierProfilePart {
 function pulleyProfile(shape: WorkplaneShape): CadModifierProfilePart {
   const measures = pulleyMeasures(shape);
   const { groove, flange, beltWidth, hubHeight, flangeRadius, hubRadius, thrustRingHeight, thrustRingRadius, bearing, boreRadius, bore, height } = measures;
-  if (groove !== "gt2") {
+  if (!isToothedPulleyGroove(groove)) {
     const hasFlatBore = Boolean(bore?.flat);
     const section = pulleyRevolutionProfile(measures, !hasFlatBore);
     const segments: CadModifierProfileSegment[] = section.segments.map((seg) => (
@@ -2766,9 +2767,14 @@ function pulleyProfile(shape: WorkplaneShape): CadModifierProfilePart {
     validateCadProfile(part);
     return part;
   }
-  const arcs = pulleyToothArcs(measures);
-  const segments = arcs.map((arc) => arcSegment({ cx: arc.cx, cz: arc.cz, rx: arc.radius, rz: arc.radius, start: arc.start, end: arc.end }));
-  const loop: CadModifierProfileLoop = { ...pulleyArcPoint(arcs[0], arcs[0].start), segments };
+  const outline = pulleyToothOutline(measures);
+  const segments = outline.map((piece): CadModifierProfileSegment => (
+    piece.kind === "line"
+      ? { kind: "line", ...piece.to }
+      : arcSegment({ cx: piece.cx, cz: piece.cz, rx: piece.radius, rz: piece.radius, start: piece.start, end: piece.end })
+  ));
+  const first = outline[0];
+  const loop: CadModifierProfileLoop = { ...(first.kind === "line" ? first.from : pulleyArcPoint(first, first.start)), segments };
   const discs: Array<{ bottom: number; top: number; radius: number }> = [];
   const teethBottom = thrustRingHeight + flange;
   const teethTop = teethBottom + beltWidth;

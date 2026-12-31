@@ -13,6 +13,7 @@ import { loftFrameSize, loftMeasuresPatch, loftShapePatch, loftStoredMeasures, t
 import { eggFootprint, eggFromSize, eggOpenWallPatch, eggPartsPatch, isParametricEgg, normalizeEggParts } from "@/lib/eggPlan";
 import { getPrinterPlay } from "@/lib/printerPlay";
 import { isParametricLatch, latchFromSize, normalizeLatchPart } from "@/lib/latchShape";
+import { isToothedPulleyGroove } from "@/lib/pulleyBelts";
 import { normalizePulleyGroove, pulleySizedPatch } from "@/lib/pulleyGeometry";
 import { footprintFollowerPatch, worldBoxOfShapes } from "@/lib/scaleByPercent";
 import { heightPatchKeepingBase, shapeIsTurned } from "@/lib/rotationPivot";
@@ -508,8 +509,8 @@ export function mcpPulleySizePatch(target: WorkplaneShape, patch: Partial<Workpl
     || "boreClearance" in rest;
   if (width === undefined && depth === undefined && height === undefined && !hasPulleyField) return {};
   const nextGroove = normalizePulleyGroove("pulleyGroove" in rest ? rest.pulleyGroove : target.pulleyGroove);
-  const diameterAsked = nextGroove === "gt2" ? rest.teeth !== undefined : rest.pulleyDiameter !== undefined;
-  const bandAsked = nextGroove === "gt2"
+  const diameterAsked = isToothedPulleyGroove(nextGroove) ? rest.teeth !== undefined : rest.pulleyDiameter !== undefined;
+  const bandAsked = isToothedPulleyGroove(nextGroove)
     ? rest.pulleyBeltWidth !== undefined
     : nextGroove === "v"
       ? rest.pulleyGrooveWidth !== undefined

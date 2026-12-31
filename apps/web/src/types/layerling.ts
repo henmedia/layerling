@@ -115,7 +115,7 @@ export type BentTubeSegment = {
   roll: number;
 };
 
-export type PulleyGroove = "gt2" | "v" | "round";
+export type PulleyGroove = "gt2" | "htd3" | "htd5" | "htd8" | "t5" | "at5" | "v" | "round";
 export type PulleyBearing = "none" | "623" | "625" | "688" | "608" | "6001";
 
 export type ShapeAsset = {

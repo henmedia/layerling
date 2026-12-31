@@ -948,7 +948,6 @@ import {
   MIN_PULLEY_GROOVE_DEPTH,
   MIN_PULLEY_GROOVE_WIDTH,
   MIN_PULLEY_ROPE_DIAMETER,
-  MIN_PULLEY_TEETH,
   MIN_PULLEY_THRUST_RING_HEIGHT,
   PULLEY_BEARING_SPECS,
   normalizePulleyBearing,
@@ -960,6 +959,7 @@ import {
   pulleyMeasures,
   pulleyPitchDiameter,
 } from "@/lib/pulleyGeometry";
+import { isToothedPulleyGroove, minPulleyTeeth, PULLEY_BELTS, PULLEY_BELT_OPTIONS } from "@/lib/pulleyBelts";
 import {
   BEARING_PRESETS,
   MIN_BEARING_BORE,
@@ -10282,7 +10282,7 @@ function getShapePropertiesWithAppLimits(
   }
 
   if (shape.kind === "pulley") {
-    // A pulley (Discussions #1319 and #2603): GT2 timing belt, V-groove or round rope groove, with optional
+    // A pulley (Discussions #1319 and #2603): timing belt, V-groove or round rope groove, with optional
     // thrust rings or a ball bearing seat. Every change carries the box it gives, so nothing else rescales it.
     const measures = pulleyMeasures(shape);
     const applyPulley = (patch: Partial<WorkplaneShape>) => onUpdate({ ...patch, ...pulleyFootprint({ ...shape, ...patch }) });
@@ -10297,6 +10297,7 @@ function getShapePropertiesWithAppLimits(
         value: measures.groove,
         options: [
           { value: "gt2", label: t("prop.pulleyGrooveGt2") },
+          ...PULLEY_BELT_OPTIONS,
           { value: "v", label: t("prop.pulleyGrooveV") },
           { value: "round", label: t("prop.pulleyGrooveRound") },
         ],
@@ -10305,7 +10306,9 @@ function getShapePropertiesWithAppLimits(
           const next = normalizePulleyGroove(value);
           applyPulley({
             pulleyGroove: next === "gt2" ? undefined : next,
-            ...(next !== "gt2" && shape.pulleyDiameter === undefined ? { pulleyDiameter: DEFAULT_PULLEY_DIAMETER } : {}),
+            // A belt of a larger pitch needs more teeth: the number is taken along, not only shown.
+            ...(isToothedPulleyGroove(next) ? { teeth: normalizePulleyTeeth(shape.teeth, next) } : {}),
+            ...(!isToothedPulleyGroove(next) && shape.pulleyDiameter === undefined ? { pulleyDiameter: DEFAULT_PULLEY_DIAMETER } : {}),
             ...(next === "v" && shape.pulleyGrooveAngle === undefined ? { pulleyGrooveAngle: DEFAULT_PULLEY_GROOVE_ANGLE } : {}),
             ...(next === "v" && shape.pulleyGrooveDepth === undefined ? { pulleyGrooveDepth: DEFAULT_PULLEY_GROOVE_DEPTH } : {}),
             ...(next === "v" && shape.pulleyGrooveWidth === undefined ? { pulleyGrooveWidth: DEFAULT_PULLEY_GROOVE_WIDTH } : {}),
@@ -10315,18 +10318,19 @@ function getShapePropertiesWithAppLimits(
       },
     ];
 
-    if (measures.groove === "gt2") {
+    if (isToothedPulleyGroove(measures.groove)) {
+      const belt = measures.groove;
       pulleyProperties.push(
         {
           id: "teeth",
           measures: ["width", "length"],
           label: t("prop.teeth"),
           value: measures.teeth,
-          min: MIN_PULLEY_TEETH,
+          min: minPulleyTeeth(belt),
           max: MAX_PULLEY_TEETH,
           step: 1,
-          hint: t("inspector.pulleyHint", { outside: lenText(Math.round(measures.outsideRadius * 200) / 100, 2), pitch: lenText(Math.round(pulleyPitchDiameter(measures.teeth) * 100) / 100, 2) }),
-          onChange: (value) => applyPulley({ teeth: normalizePulleyTeeth(value) }),
+          hint: t("inspector.pulleyHint", { outside: lenText(Math.round(measures.outsideRadius * 200) / 100, 2), pitch: lenText(Math.round(pulleyPitchDiameter(measures.teeth, belt) * 100) / 100, 2), belt: PULLEY_BELTS[belt].pitch }),
+          onChange: (value) => applyPulley({ teeth: normalizePulleyTeeth(value, belt) }),
         },
         {
           id: "pulleyBeltWidth",
