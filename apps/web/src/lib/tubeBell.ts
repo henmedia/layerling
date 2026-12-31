@@ -325,7 +325,6 @@ export function tubeBellOuterWidth(pipeOuterDiameter: number, wall: number, clea
 export function tubeBellCutProfiles(plan: TubeBellPlan): { outerCut: BellCutProfile; boreCut: BellCutProfile } | null {
   if (!plan.active || plan.effectiveBellEnd === "none") return null;
   const wall = plan.wall;
-  const clearance = plan.clearance;
   const depth = plan.depth;
   const rPipeOut = plan.pipeOuterDiameter / 2;
   const rPipeIn = plan.pipeInnerDiameter / 2;
