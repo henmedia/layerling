@@ -16,14 +16,13 @@ export type VaseBody = {
   extent?: { min: number[]; max: number[] } | null;
   /** The core's printing checks (vaseChecks), worked out on the worker right after the body, so the editor need not. */
   checks?: string[];
-  /** A lampshade with photos in its wall: how it looks lit, and whether the photos had to be made smaller to fit. */
+  /** A lampshade with photos in its wall: how it looks lit. */
   light?: ShadeLight;
-  photosSmaller?: boolean;
 };
 
 export function buildVaseBody(settings: VaseSettings): VaseBody {
   const mesh = buildVase(settings, { positions: false, photos: shadeField });
-  const light = mesh.photo ? { light: shadeLight(mesh.photo, mesh.layout, settings.quality === "entwurf", settings.effect === "keine" ? null : mesh.wallAt), photosSmaller: mesh.photo.smaller } : {};
+  const light = mesh.photo ? { light: shadeLight(mesh.photo, mesh.layout, settings.quality === "entwurf", settings.effect === "keine" ? null : mesh.wallAt) } : {};
   let body: VaseBody = { vertices: mesh.vertices, indices: mesh.indices, triangleCount: mesh.triangleCount, notes: mesh.notes ?? [], extent: mesh.extent ?? null };
   if (settings.legMode === "angeformt" || settings.wallMount !== "keine") {
     // Moulded legs and a wall rail are part of the vase's own object: built alone (the other parts are not needed

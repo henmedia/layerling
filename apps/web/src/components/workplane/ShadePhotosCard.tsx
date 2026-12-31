@@ -4,9 +4,9 @@ import { ChevronDown, ChevronUp, ImageUp, Maximize2, Plus, Trash2 } from "lucide
 import { useEffect, useMemo, useRef, useState, type Dispatch, type ReactNode, type SetStateAction } from "react";
 import { drawLit, LithophanePhotoEditor, lithophanePhotoFromFile, type PhotoPlate } from "@/components/workplane/LithophanePhotoCard";
 import { t } from "@/lib/i18n";
-import { SHADE_MAX_PHOTOS, normalizeShadePhoto, normalizeShadePhotos, shadePhotoProportions, shadePhotosBlocker, shadePhotosFitted, shadePlaces, shadePlate, type ShadePhoto, type ShadePhotos } from "@/lib/lithophane/shade";
+import { firstShadePhotos, SHADE_MAX_PHOTOS, normalizeShadePhoto, normalizeShadePhotos, shadePhotoProportions, shadePhotosBlocker, shadePhotosFitted, shadePlaces, shadePlate, shadeStretch, type ShadePhoto, type ShadePhotos } from "@/lib/lithophane/shade";
 import type { LithophaneSettings } from "@/lib/lithophane/settings";
-import { floorLayout, type VaseLayout } from "@/lib/vase/vase-geometry.mjs";
+import { floorLayout, LIMITS as VASE_LIMITS, type VaseLayout } from "@/lib/vase/vase-geometry.mjs";
 import type { VaseSettings } from "@/lib/vaseSettings";
 
 /** One photo small, as it looks lit. */
@@ -28,6 +28,7 @@ function PhotoThumbnail({ plate }: { plate: PhotoPlate }) {
 export function ShadePhotosCard({
   id,
   vase,
+  frame,
   rows,
   photoRows,
   moreRows,
@@ -36,10 +37,12 @@ export function ShadePhotosCard({
   onOpenChange,
   onChange,
   onInteractionActiveChange,
+  formatLength,
 }: {
   id: string;
-  /** The vase in its frame: with its real height and diameter. */
+  /** The vase in its frame: with its real height and diameter, and its photos as they are set. */
   vase: VaseSettings;
+  frame: { width: number; depth: number; height: number };
   rows: ReactNode;
   /** The rows of the chosen photo's own settings. */
   photoRows: (photo: ShadePhoto, onChange: (change: LithophaneSettings) => void) => ReactNode;
@@ -50,11 +53,15 @@ export function ShadePhotosCard({
   /** New settings of the photos; null takes them off. */
   onChange: (photos: ShadePhotos | null) => void;
   onInteractionActiveChange: (active: boolean) => void;
+  /** A length in the design's unit. */
+  formatLength: (millimetres: number) => string;
 }) {
   const settings = normalizeShadePhotos(vase.photoWall);
   const [chosen, setChosen] = useState(0);
   const [moreOpen, setMoreOpen] = useState(false);
   const [failed, setFailed] = useState(false);
+  /** Goes up when a photo is taken out: another one is then in its place, and one still being read is for none of them. */
+  const [taken, setTaken] = useState(0);
   const input = useRef<HTMLInputElement>(null);
   const request = useRef(0);
   useEffect(() => {
@@ -70,12 +77,13 @@ export function ShadePhotosCard({
 
   const layout = useMemo<VaseLayout | null>(() => (open ? floorLayout(vase) : null), [open, vase]);
   const places = useMemo(() => (layout ? shadePlaces(layout) : null), [layout]);
+  const stretched = useMemo(() => Boolean(layout && places && shadeStretch(layout, frame)), [layout, places, frame]);
   const at = Math.min(chosen, (settings?.photos.length ?? 1) - 1);
   const width = places?.width ?? settings?.width ?? 0, height = places?.height ?? settings?.height ?? 0;
   const plates = useMemo(() => settings?.photos.map((photo) => shadePlate(settings, photo, { width, height })) ?? [], [settings, width, height]);
   const small = useMemo(() => settings?.photos.map((photo) => shadePlate(settings, photo, { width, height }, 1.5)) ?? [], [settings, width, height]);
-  const newest = useRef({ settings, layout, onChange });
-  newest.current = { settings, layout, onChange };
+  const newest = useRef({ settings, layout, lamp: vase.lamp, onChange });
+  newest.current = { settings, layout, lamp: vase.lamp, onChange };
 
   const change = (patch: Partial<ShadePhotos>) => {
     if (settings) onChange(normalizeShadePhotos({ ...settings, ...patch }));
@@ -96,9 +104,9 @@ export function ShadePhotosCard({
       const photo = normalizeShadePhoto({ photo: await lithophanePhotoFromFile(file) });
       if (request.current !== token) return;
       setFailed(false);
-      const { settings: now, layout: wall, onChange: send } = newest.current;
+      const { settings: now, layout: wall, lamp, onChange: send } = newest.current;
       if (!now) {
-        const first = normalizeShadePhotos({ photos: [photo] })!;
+        const first = firstShadePhotos(lamp, { photos: [photo] });
         send(wall ? shadePhotosFitted(wall, first) : first);
       } else if (now.photos.length < SHADE_MAX_PHOTOS) {
         // More photos than places: there is a place for each, as long as there may be more.
@@ -135,6 +143,7 @@ export function ShadePhotosCard({
         <div className="property-list" id={`shade-photos-${id}`}>
           {blocker ? <p className="cylinder-wrap-hint lithophane-warning" data-testid="shade-blocked">{t(`shade.blocked.${blocker}`)}</p> : null}
           {settings && layout && !blocker && !places ? <p className="cylinder-wrap-hint lithophane-warning" data-testid="shade-no-room">{t("shade.noRoom")}</p> : null}
+          {settings && stretched ? <p className="cylinder-wrap-hint lithophane-warning" data-testid="shade-stretched">{t("shade.stretched", { width: formatLength(VASE_LIMITS.diameter![1]), height: formatLength(VASE_LIMITS.height![1]) })}</p> : null}
           {!settings ? (
             <>
               {choose}
@@ -142,7 +151,7 @@ export function ShadePhotosCard({
                 <ImageUp size={17} strokeWidth={2.5} />
                 <span>{t("shade.start")}</span>
               </button>
-              <button className="inspector-action-button" type="button" disabled={disabled || Boolean(blocker)} data-testid="shade-sample" onClick={() => onChange(layout ? shadePhotosFitted(layout, normalizeShadePhotos({})!) : normalizeShadePhotos({}))}>
+              <button className="inspector-action-button" type="button" disabled={disabled || Boolean(blocker)} data-testid="shade-sample" onClick={() => onChange(layout ? shadePhotosFitted(layout, firstShadePhotos(vase.lamp, {})) : firstShadePhotos(vase.lamp, {}))}>
                 <span>{t("shade.sample")}</span>
               </button>
               {problem}
@@ -166,7 +175,7 @@ export function ShadePhotosCard({
               {problem}
               <LithophanePhotoEditor
                 // Another photo chosen is another photo edited: one still being read for the one before does not go into it.
-                id={`${id}:${at}`}
+                id={`${id}:${taken}:${at}`}
                 plate={plates[at]}
                 hint={places?.upsideDown ? t("shade.upsideDown") : undefined}
                 disabled={disabled}
@@ -183,6 +192,7 @@ export function ShadePhotosCard({
                   onClick={() => {
                     change({ photos: settings.photos.filter((_, index) => index !== at) });
                     setChosen(Math.max(0, at - 1));
+                    setTaken((count) => count + 1);
                   }}
                 >
                   <Trash2 size={17} strokeWidth={2.3} />

@@ -1783,7 +1783,7 @@ function bulbNotes(p, shape, lamp, plate) {
     gap = Math.min(gap, inner - bulbAt(z))
   }
   // Photos in the wall make it thicker towards the inside.
-  if (p.photoWall && p.body === 'hohl') gap -= Math.max(0, (p.photoWall.thickest ?? 0) - p.wall)
+  if (p.photoWall && p.body === 'hohl' && p.cutout === 'keine' && p.effect !== 'lowpoly') gap -= Math.max(0, (p.photoWall.thickest ?? 0) - p.wall)
   const notes = []
   if (!(start < p.height)) return notes
   if (gap < 0) notes.push(`Die Birne (Ø ${fmtMm(p.lampBulbDiameter)} mm) passt nicht in den Schirm – an der engsten Stelle fehlen ${fmtMm(Math.ceil(-gap))} mm.`)
@@ -2626,12 +2626,13 @@ function buildVaseInternal(input, { part = 'body', positions: withPositions = tr
     if (!photo) return zs
     const from = Math.max(a, photo.from), to = Math.min(b, photo.to)
     if (!(to > from)) return zs
-    const out = zs.filter((z) => z <= from || z >= to)
+    // Cut-outs mesh their own stretch of the wall between two rows of it: those stay, and none come between them.
+    const out = zs.filter((z) => z <= from || z >= to || zones.some((zn) => zn.z0 === z || zn.z1 === z))
     const add = (z0, z1, step) => {
       const n = Math.max(1, Math.ceil((z1 - z0) / step))
       for (let k = 0; k <= n; k++) {
         const z = k === n ? z1 : z0 + ((z1 - z0) * k) / n
-        if (!out.some((have) => Math.abs(have - z) < 1e-6)) out.push(z)
+        if (!out.some((have) => Math.abs(have - z) < 1e-6) && !zones.some((zn) => z > zn.z0 - 0.05 && z < zn.z1 + 0.05)) out.push(z)
       }
     }
     let widest = 0

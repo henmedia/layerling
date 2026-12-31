@@ -13,6 +13,7 @@ import {
 } from "@/lib/lithophane/settings";
 import { LITHOPHANE_STAND_FORMS, LITHOPHANE_STAND_KEYS, LITHOPHANE_STAND_LIGHTS, LITHOPHANE_STAND_LIMITS, lithophaneStandPlan, normalizeLithophaneStandSettings, type LithophaneStandSettings } from "@/lib/lithophane/stand";
 import {
+  firstShadePhotos,
   normalizeShadePhotos,
   SHADE_DEFAULTS,
   SHADE_KEYS,
@@ -22,10 +23,12 @@ import {
   SHADE_PHOTO_KEYS,
   SHADE_SIDES,
   shadePhotosBlocker,
+  shadePhotosFitted,
   shadePlaces,
+  shadeStretch,
   type ShadePhotos,
 } from "@/lib/lithophane/shade";
-import { floorLayout, type VaseSettings } from "@/lib/vase/vase-geometry.mjs";
+import { floorLayout, type VaseLayout, type VaseSettings } from "@/lib/vase/vase-geometry.mjs";
 import type { WorkplaneShape } from "@/types/layerling";
 
 /**
@@ -141,6 +144,8 @@ export async function shadePhotosFromRequest(value: unknown, current: unknown, r
         const known = [had?.photos[index]?.photo, ...(had?.photos.map(({ photo }) => photo) ?? [])].filter((photo): photo is LithophanePhoto => Boolean(photo));
         one.photo = await photoFromRequest(one.photo, known, read);
       }
+      // Left out, the photo in this place stays; only null asks for the sample picture.
+      else if (one.photo === undefined && had?.photos[index]) one.photo = had.photos[index].photo;
       photos.push(one);
     }
     given.photos = photos;
@@ -148,20 +153,26 @@ export async function shadePhotosFromRequest(value: unknown, current: unknown, r
   return normalizeShadePhotos({ ...had, ...given });
 }
 
-/** Whether a request for a lampshade's photos names a size for the pictures; without one they get as large as fits well. */
-export function vasePhotoSizeAsked(value: unknown): boolean {
-  if (!value) return false;
-  const given = objectOf(value, "vase.photoWall");
-  return given.width !== undefined || given.height !== undefined;
+/**
+ * The first photos on a shade as a request gave them (`given`; `photoWall` is what became of it): a place for each unless
+ * their number is given, and as large as fits well unless a size is.
+ */
+export function firstShadePhotosFitted(layout: VaseLayout, photoWall: ShadePhotos, given: unknown): ShadePhotos {
+  const asked = objectOf(given, "vase.photoWall"), first = firstShadePhotos(layout.lamp, {});
+  const started = asked.count === undefined ? normalizeShadePhotos({ ...photoWall, count: Math.max(first.count, photoWall.photos.length) })! : photoWall;
+  return asked.width !== undefined || asked.height !== undefined ? started : shadePhotosFitted(layout, started);
 }
 
-/** What the scene reports of a lampshade's photos beside their settings: how large the pictures are as built, or why there are none. */
-export function mcpShadePhotosReport(vase: VaseSettings): Record<string, string | number | boolean> {
+/**
+ * What the scene reports of a lampshade's photos beside their settings: how large the pictures are, in front where the
+ * frame stretches them, or why there are none. `vase` are the settings in that frame.
+ */
+export function mcpShadePhotosReport(vase: VaseSettings, frame?: { width: number; depth: number; height: number }): Record<string, string | number | boolean> {
   if (!vase.photoWall) return {};
   const hidden = shadePhotosBlocker(vase);
   if (hidden) return { vasePhotosHidden: hidden };
-  const places = shadePlaces(floorLayout(vase));
-  return places ? { vasePhotoWidth: Math.round(places.width * 10) / 10, vasePhotoHeight: Math.round(places.height * 10) / 10, ...(places.smaller ? { vasePhotosSmallerThanAsked: true } : {}) } : { vasePhotosHidden: "room" };
+  const layout = floorLayout(vase), places = shadePlaces(layout), stretch = frame && shadeStretch(layout, frame);
+  return places ? { vasePhotoWidth: Math.round(places.width * (stretch?.across ?? 1) * 10) / 10, vasePhotoHeight: Math.round(places.height * (stretch?.up ?? 1) * 10) / 10, ...(stretch ? { vasePhotosStretched: true } : {}), ...(places.smaller ? { vasePhotosSmallerThanAsked: true } : {}) } : { vasePhotosHidden: "room" };
 }
 
 /** The settings of a request for a stand. */

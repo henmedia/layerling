@@ -3,9 +3,9 @@ import { describe, expect, it } from "vitest";
 import { editorHistoryEntry } from "@/lib/editorHistory";
 import { mcpShapeSummary } from "@/lib/editorMcpSummary";
 import { historyStepSizes } from "@/lib/historyStepSizes";
-import { mcpShadePhotosReport, shadePhotosFromRequest, vasePhotoSizeAsked } from "@/lib/lithophane/mcp";
+import { firstShadePhotosFitted, mcpShadePhotosReport, shadePhotosFromRequest } from "@/lib/lithophane/mcp";
 import { photoFromPixels, type LithophanePhoto } from "@/lib/lithophane/photo";
-import { normalizeShadePhotos, SHADE_DEFAULTS, SHADE_LIMITS, SHADE_MAX_PHOTOS, shadeField, shadePhotosBlocker, shadePhotosFitted, shadePhotosKey, shadePlaces, type ShadeNumberKey, type ShadePhotos } from "@/lib/lithophane/shade";
+import { normalizeShadePhotos, SHADE_DEFAULTS, SHADE_LIMITS, SHADE_MAX_PHOTOS, shadeField, shadePhotosBlocker, shadePhotosFitted, shadePhotosKey, shadePlaces, shadeStretch, type ShadeNumberKey, type ShadePhotos } from "@/lib/lithophane/shade";
 import { exportLylProject, importLylProject } from "@/lib/lylProject";
 import { floorLayout, vaseChecks } from "@/lib/vase/vase-geometry.mjs";
 import { buildVaseBody } from "@/lib/vaseBody";
@@ -170,6 +170,39 @@ describe("where the photos lie on the shade", () => {
     expect(shadePlaces(floorLayout(shade({ rim: 100, layout: "around" }, { height: 60 })))).toBeNull();
   });
 
+  it("share the half that is there on a shade for the wall", () => {
+    for (const count of [1, 2, 3, 4]) for (const layout of ["frames", "around"]) {
+      const { first, sector, width } = shadePlaces(floorLayout(shade({ count, layout, width: 40, height: 40 }, { lamp: "wand" })))!;
+      const middles = Array.from({ length: count }, (_, k) => first + k * sector), half = (width / 2 / 90) * 0.999;
+      // From one side of the back plate to the other, evenly, the middle of them all in front.
+      expect(middles[0] - half, `${layout} ${count}`).toBeGreaterThanOrEqual(-Math.PI - 1e-9);
+      expect(middles[count - 1] + half, `${layout} ${count}`).toBeLessThanOrEqual(1e-9);
+      expect(middles.reduce((sum, middle) => sum + middle, 0) / count).toBeCloseTo(-Math.PI / 2, 9);
+    }
+  });
+
+  it("are as large and as thick in the frame as asked, also where the shade is made larger to fill it", () => {
+    // A triangle is less than its diameter across: the frame makes it 14 % larger, which the photos have to know.
+    const vase = shade({ photos: [{ photo: black, ...plain }], count: 3, width: 60, height: 90, border: 2 }, { section: "vieleck", polySides: 3 });
+    const { shape } = floorLayout(vase), field = fieldOf(vase), z = (field.low + field.high) / 2;
+    expect(field.scale).toBeGreaterThan(1.1);
+    const { map } = fittedVaseMesh({ width: 1000, depth: 1000, height: 160, vase }), natural = vaseShapePatch({ width: 180, depth: 180, height: 160 }, vase);
+    expect(fittedVaseMesh({ width: natural.width, depth: natural.depth, height: 160, vase }).map.sx).toBeCloseTo(field.scale, 2);
+    expect(map.sx).toBeGreaterThan(field.scale);
+    const spot = { ...field.at(field.first, z) };
+    expect(spot.thickness).toBeCloseTo(3, 6);
+    expect(spot.wall * field.scale).toBeCloseTo(3, 1);
+    // On the flat side the picture's edges are as far apart as it is wide.
+    const edge = (side: number) => {
+      let turn = 0;
+      while (field.at(field.first + side * turn, z).thickness > 3 - 1e-6) turn += 0.0005;
+      const theta = field.first + side * turn, radius = shape.outerAt(theta, z) * field.scale;
+      return [radius * Math.cos(theta), radius * Math.sin(theta)];
+    };
+    const [left, right] = [edge(-1), edge(1)];
+    expect(Math.hypot(right[0] - left[0], right[1] - left[1])).toBeCloseTo(60, 0);
+  });
+
   it("move up and down the wall, staying off the socket's holder and the open edge", () => {
     const at = (position: number) => shadePlaces(floorLayout(shade({ width: 40, height: 50, position })))!;
     expect(at(-100).low).toBeLessThan(at(0).low - 30);
@@ -225,6 +258,29 @@ describe("the wall of a shade with photos", () => {
     }
   }, 60_000);
 
+  it("stays closed with the photos right beside the holder, the cable's slot and the open edge, however thick they are", () => {
+    const cases: [string, Record<string, unknown>, Partial<VaseSettings>][] = [
+      ...[-100, -90, 0].map((position): [string, Record<string, unknown>, Partial<VaseSettings>] => [`slot ${position}`, { position, height: 100, width: 60 }, { lamp: "puck" }]),
+      ["slot, all round", { layout: "around", rim: 3 }, { lamp: "puck" }],
+      ["slot, outside", { layout: "around", rim: 0, side: "outside" }, { lamp: "puck" }],
+      ...(["stehend", "haengend"] as const).flatMap((lamp) => [6, 7, 8].map((thickest): [string, Record<string, unknown>, Partial<VaseSettings>] => [`${lamp} ${thickest}`, { thickest, position: -100, height: 80, width: 50 }, { lamp }])),
+      ["a thin wall", { thickest: 8, position: -100, height: 80, width: 50 }, { wall: 0.4 }],
+      ["a bell", { thickest: 8, position: -100, height: 80, width: 50 }, { profile: "schirmGlocke" }],
+      ["on the wall, all round", { layout: "around", gap: 0, count: 3 }, { lamp: "wand" }],
+      ["on the wall, outside", { count: 2, side: "outside" }, { lamp: "wand" }],
+    ];
+    for (const [name, photos, vase] of cases) {
+      const { open, flat, volume } = check(buildVaseBody(shade({ photos: [{ photo: ramp }], ...photos }, vase)));
+      expect({ open, flat }, name).toEqual({ open: 0, flat: 0 });
+      expect(volume, name).toBeGreaterThan(0);
+    }
+    // The open edge keeps the wall's own thickness, also above a very thick picture.
+    for (const side of ["inside", "outside"]) {
+      const field = fieldOf(shade({ photos: [{ photo: black }], thickest: 8, position: 100, side }));
+      expect(field.at(field.first, 160)).toMatchObject({ wall: 1.2, room: 1.2 });
+    }
+  }, 60_000);
+
   it("leaves the outside as it was with the relief inside, and never goes past it with the relief outside", () => {
     const farthest = (vase: VaseSettings, z: number) => {
       const { vertices } = buildVaseBody(vase);
@@ -261,6 +317,9 @@ describe("the wall of a shade with photos", () => {
       return Number(/bis auf ([\d,]+) mm/.exec(layout.notes.join(" "))?.[1].replace(",", "."));
     };
     expect(near(null) - near({ thickest: 6 })).toBeCloseTo(4.8, 0);
+    // No photos are built in a wall with holes, so they bring it no nearer.
+    const pierced = (photos: Record<string, unknown> | null) => (floorLayout(shade(photos, { cutout: "waben", lampBulb: "eigen", lampBulbDiameter: 145, lampBulbLength: 100 } as never)) as unknown as { notes: string[] }).notes;
+    expect(pierced({ thickest: 8 })).toEqual(pierced(null));
     expect(vaseChecks(shade({}))).toEqual(vaseChecks(shade(null)));
   });
 
@@ -276,6 +335,14 @@ describe("the wall of a shade with photos", () => {
     expect(pitch("standard", 0.4)).toBeLessThan(0.7);
     expect(pitch("fein", 0.4)).toBeLessThan(0.45);
   });
+
+  it("stays quick where the cross-section changes and a pattern is cut along its own lines", () => {
+    const vase = shade({ photos: [{ photo: ramp }], count: 2 }, { effect: "voronoi", section2: "vieleck", section2Sides: 6 });
+    const started = performance.now();
+    buildVaseBody(vase);
+    // Going round the outline anew for every point of the cut takes more than five times as long.
+    expect(performance.now() - started).toBeLessThan(process.env.CI ? 6000 : 3000);
+  }, 40_000);
 
   it("stays quick at the largest size and the finest detail", () => {
     const vase = shade({ photos: [{ photo: ramp }], layout: "around", count: 1, detail: 0.15 }, { diameter: 400, height: 400, quality: "standard" });
@@ -304,7 +371,34 @@ describe("a shade with photos in the editor", () => {
     expect(values[0]).toBeLessThan(60);
     expect(vaseShadeLight(frame(lamp({ glow: false })))).toBeNull();
     expect(vaseShadeLight(frame(lamp(null)))).toBeNull();
-    expect(fittedVaseMesh(frame(lamp({ count: 12, width: 200, height: 200 }))).photosSmaller).toBe(true);
+  });
+
+  it("lays the light on the body where it stands on legs", () => {
+    const shape = lamp({ photos: [{ photo: white, ...plain }], width: 40, height: 60 });
+    const onLegs = { ...frame(shape), height: 200, vase: normalizeVaseSettings({ ...normalizeVaseSettings(shape.vase), legMode: "angeformt", legHeight: 40, legCount: 3 }) };
+    const { up, light } = vaseShadeLight(onLegs)!;
+    // The legs are below the picture, the body from its bottom to its rim is all of it.
+    expect(up.from).toBeCloseTo(-40 / 160, 2);
+    expect(40 * up.scale + up.from).toBeCloseTo(0, 2);
+    expect(200 * up.scale + up.from).toBeCloseTo(1, 6);
+    expect(light.tall).toBeCloseTo(160, 0);
+  });
+
+  it("says by how much a frame stretches the photos, and what they measure in it", () => {
+    const vase = shade({ width: 90, height: 80 });
+    const stretch = (width: number, depth: number, height: number) => shadeStretch(floorLayout(vaseSettingsInFrame(vase, width, depth, height)), { width, depth, height });
+    expect(stretch(180, 180, 160)).toBeNull();
+    expect(stretch(90, 180, 160)!.across).toBeCloseTo(0.5, 2);
+    expect(stretch(180, 90, 160)).not.toBeNull();
+    // Larger than the core builds one: 300 mm across and 400 mm high.
+    expect(stretch(400, 400, 160)!.across).toBeCloseTo(4 / 3, 2);
+    expect(stretch(180, 180, 600)!.up).toBeCloseTo(1.5, 2);
+    const narrow = mcpShapeSummary(lamp({ width: 90, height: 80 }, { width: 90 })) as { settings: Record<string, unknown> };
+    expect(narrow.settings).toMatchObject({ vasePhotoWidth: 45, vasePhotoHeight: 80, vasePhotosStretched: true });
+    expect((mcpShapeSummary(lamp({ width: 90, height: 80 })) as { settings: Record<string, unknown> }).settings).not.toHaveProperty("vasePhotosStretched");
+    // Legs moulded on are part of the frame's height and stretch nothing.
+    const legs = normalizeVaseSettings({ ...vase, legMode: "angeformt", legHeight: 40 }), size = { width: 180, depth: 180, height: 200 };
+    expect(shadeStretch(floorLayout(vaseSettingsInFrame(legs, 180, 180, 200)), size)).toBeNull();
   });
 
   it("comes back from a saved design with its photos, each stored once", async () => {
@@ -345,7 +439,17 @@ describe("a shade with photos in the editor", () => {
       [{ photos: [{ photo: { width: 9, height: 9 } }] }, /photo must be/],
     ];
     for (const [value, message] of wrong) await expect(shadePhotosFromRequest(value, null, read), JSON.stringify(value)).rejects.toThrow(message);
-    expect([vasePhotoSizeAsked({ width: 40 }), vasePhotoSizeAsked('{"height":40}'), vasePhotoSizeAsked({ count: 2 }), vasePhotoSizeAsked(null)]).toEqual([true, true, false, false]);
+    // Without a word of the photo itself it stays as it is; only null asks for the sample picture.
+    const brighter = await shadePhotosFromRequest({ photos: [{ brightness: 20 }, { photo: null }] }, normalizeShadePhotos({ photos: [{ photo: ramp }, { photo: black }] }), read);
+    expect(brighter!.photos.map(({ photo }) => photo)).toEqual([ramp, null]);
+    // The first photos get a place each and as much room as fits well, unless a number or a size is given.
+    const first = (given: Record<string, unknown>, lampKind = "stehend") => firstShadePhotosFitted(floorLayout(shade(null, { lamp: lampKind } as never)), normalizeShadePhotos(given)!, given);
+    expect(first({}).count).toBe(3);
+    expect(first({}, "wand").count).toBe(1);
+    expect(first({ photos: [{}, {}, {}, {}, {}] }).count).toBe(5);
+    expect(first({ count: 2 }).count).toBe(2);
+    expect(first({ width: 40 })).toMatchObject({ width: 40, height: SHADE_DEFAULTS.height });
+    expect(first({ photos: [{ photo: ramp }], count: 2 }).height).toBeGreaterThan(100);
 
     const summary = mcpShapeSummary(lamp({ photos: [{ photo: ramp }], width: 60, height: 50 })) as { settings: Record<string, string | number> };
     expect(summary.settings).toMatchObject({ vasePhotoWidth: 60, vasePhotoHeight: 50 });

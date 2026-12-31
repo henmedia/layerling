@@ -384,6 +384,38 @@ describe("the photos on a lampshade", () => {
     expect(container!.textContent).not.toContain("the points are");
   });
 
+  it("switch their light in the view off and on again, and leave it off when a photo changes", async () => {
+    show(lampshade({}));
+    const light = () => Array.from(container!.querySelectorAll<HTMLInputElement>('input[role="switch"]')).find((entry) => entry.closest("label, .property-row, .property-toggle")?.textContent?.includes("Light on in the view"))!;
+    const on = () => light().checked;
+    expect([on(), photos().glow]).toEqual([true, true]);
+    await click(light());
+    expect([on(), photos().glow]).toEqual([false, false]);
+    await click(button("Turn by 90°"));
+    expect([on(), photos().glow]).toEqual([false, false]);
+    await click(byId("shade-fit")!);
+    expect(photos().glow).toBe(false);
+    await click(light());
+    expect([on(), photos().glow]).toEqual([true, true]);
+  });
+
+  it("say when the shade is stretched, and when a photo has no place", async () => {
+    show(lampshade({ photos: [{}, {}], count: 2 }));
+    expect(byId("shade-stretched")).toBeNull();
+    expect(container!.textContent).not.toContain("Not every photo has a place");
+    await type("Pictures around", "1");
+    expect(container!.textContent).toContain("Not every photo has a place yet");
+    const { width } = shown;
+    show(lampshade({}, {}, { id: "oval", width: width! * 0.6 }));
+    expect(byId("shade-stretched")!.textContent).toContain("at most 300 mm wide and 400 mm high");
+  });
+
+  it("start with one photo in front on a lamp for the wall", async () => {
+    show(lampshade(null, { lamp: "wand" }));
+    await click(byId("shade-sample")!);
+    expect(photos()).toMatchObject({ count: 1 });
+  });
+
   it("say why there are none on a wall with holes", () => {
     show(lampshade({}, { cutout: "waben" }));
     expect(byId("shade-blocked")!.textContent).toContain("Open wall");

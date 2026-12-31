@@ -140,7 +140,8 @@ function mcpShapeSettings(shape: WorkplaneShape): Record<string, string | number
       // The vase's many settings go out as text too, only those that differ from the defaults; one's own picture for a
       // relief by its size alone (given back so, the vase keeps the picture it has).
       settings[key] = JSON.stringify(vaseSettingsWithoutPictureData(vaseSettingsChanges(value)));
-      Object.assign(settings, mcpShadePhotosReport(vaseSettingsInFrame(value, shape.width ?? shape.size, shape.depth ?? shape.size, shape.height)));
+      const frame = { width: shape.width ?? shape.size, depth: shape.depth ?? shape.size, height: shape.height };
+      Object.assign(settings, mcpShadePhotosReport(vaseSettingsInFrame(value, frame.width, frame.depth, frame.height), frame));
     } else if (key === "pictureFrame" && value && typeof value === "object") {
       // A picture frame's settings go out whole, as text: sent back as they are, they give the same frame.
       settings[key] = JSON.stringify(normalizePictureFrameSettings(shape.pictureFrame));

@@ -185,8 +185,54 @@ const LEAST_PICTURE = 8;
 const MAX_POINTS: Record<string, number> = { entwurf: 40_000, standard: 200_000, fein: 420_000 };
 const HEIGHT_STEPS = 512;
 
-/** The wall of a shade measured along itself. */
+/** The heights whose outline is gone round for a cross-section that changes up the shade; between them it is read. */
+const OUTLINE_STEPS = 256;
+
+/** How far the shade's outline reaches across at its widest, as the core builds it: in x, and in y towards the front. */
+function outlineBox({ shape, lamp }: VaseLayout) {
+  let minX = 0, maxX = 0, minY = 0, maxY = 0;
+  for (let k = 0; k <= 48; k += 1) {
+    const z = (shape.H * k) / 48;
+    // Of a shade for the wall only the front half is there.
+    for (let j = lamp === "wand" ? 180 : 0; j <= 360; j += 1) {
+      const theta = (Math.PI * j) / 180, radius = shape.outerAt(theta, z), x = radius * Math.cos(theta), y = radius * Math.sin(theta);
+      minX = Math.min(minX, x);
+      maxX = Math.max(maxX, x);
+      minY = Math.min(minY, y);
+      maxY = Math.max(maxY, y);
+    }
+  }
+  return { x: Math.max(1e-6, maxX - minX), y: Math.max(1e-6, maxY - minY) };
+}
+
+/**
+ * How much wider the shade stands in its frame than the core builds it. A frame takes the widest measure across, and a
+ * triangle, or a square that is twisted, is less than its diameter across: the editor makes it that much larger.
+ */
+function frameScale(layout: VaseLayout): number {
+  const { p } = layout.shape;
+  if (p.section === "kreis" && p.section2 === "keiner") return 1;
+  const box = outlineBox(layout);
+  return p.diameter / Math.max(box.x, box.y);
+}
+
+/** From here on a frame counts as stretched: a pattern that stands out moves the box by a percent or so. */
+const STRETCHED = 0.03;
+
+/**
+ * By how much a frame stretches the photos in the wall, round it (in front) and up: a shade pulled to one side, or larger
+ * than the core builds one, takes its photos and the thickness of its wall along. Null where they are true.
+ */
+export function shadeStretch(layout: VaseLayout, frame: { width: number; depth: number; height: number }): { across: number; up: number } | null {
+  const { p, H } = layout.shape, box = outlineBox(layout), scale = p.diameter / Math.max(box.x, box.y);
+  const across = frame.width / box.x / scale, back = frame.depth / box.y / scale, up = frame.height / (H + (p.legMode === "angeformt" ? p.legHeight : 0));
+  return [across, back, up].some((share) => Math.abs(share - 1) > STRETCHED) ? { across, up } : null;
+}
+
+/** The wall of a shade measured along itself, in the millimetres it has in its frame. */
 type Measured = {
+  /** How much wider than the core builds it (frameScale). */
+  scale: number;
   /** How far up the wall a height is, along the wall. */
   up: (z: number) => number;
   /** The height that lies so far up the wall. */
@@ -195,8 +241,9 @@ type Measured = {
   along: (theta: number, z: number) => number;
 };
 
-function measuredWall({ shape }: VaseLayout): Measured {
-  const { p, H, R } = shape;
+function measuredWall(layout: VaseLayout): Measured {
+  const { shape } = layout, { p, H } = shape, scale = frameScale(layout);
+  const R = (z: number) => shape.R(z) * scale;
   const waves = p.section === "welle" || p.section2 === "welle";
   const round = p.section === "kreis" && p.section2 === "keiner";
   // The same cross-section at every height, only larger and turned: one table does for all of them.
@@ -204,7 +251,7 @@ function measuredWall({ shape }: VaseLayout): Measured {
   const steps = steady ? 4096 : 1024, turn = 2 * Math.PI;
   const table = (z: number, from: number) => {
     // Lengths for a radius of 1, from the angle the cross-section is turned to.
-    const radius = R(z), sums = new Float64Array(steps + 1);
+    const radius = shape.R(z), sums = new Float64Array(steps + 1);
     let mean = 0;
     const at = (k: number) => shape.outerAt(from + (turn * k) / steps, z) / radius;
     let before = at(0);
@@ -223,13 +270,19 @@ function measuredWall({ shape }: VaseLayout): Measured {
     return turns * sums[steps] + sums[k] + (sums[k + 1] - sums[k]) * (place - k);
   };
   const middle = H / 2, once = round ? null : steady ? table(middle, shape.turnedAt(middle)) : null;
-  let lastZ = NaN, last: Float64Array | null = null;
+  const tables = new Map<number, Float64Array>();
+  const tableAt = (step: number) => {
+    let known = tables.get(step);
+    if (!known) tables.set(step, (known = table((H * step) / OUTLINE_STEPS, 0)));
+    return known;
+  };
   const along = (theta: number, z: number) => {
     const radius = R(z);
     if (round) return radius * theta;
     if (once) return radius * read(once, theta - shape.turnedAt(z));
-    if (z !== lastZ || !last) [lastZ, last] = [z, table(z, 0)];
-    return radius * read(last, theta);
+    const place = Math.min(OUTLINE_STEPS, Math.max(0, (z / H) * OUTLINE_STEPS)), step = Math.min(OUTLINE_STEPS - 1, Math.floor(place));
+    const below = read(tableAt(step), theta), above = place > step ? read(tableAt(step + 1), theta) : below;
+    return radius * (below + (above - below) * (place - step));
   };
   const lengths = new Float64Array(HEIGHT_STEPS + 1);
   const mean = (z: number) => R(z) * shape.section.mean;
@@ -238,6 +291,7 @@ function measuredWall({ shape }: VaseLayout): Measured {
     lengths[k] = lengths[k - 1] + Math.hypot(z1 - z0, mean(z1) - mean(z0));
   }
   return {
+    scale,
     along,
     up: (z) => {
       const place = Math.min(HEIGHT_STEPS, Math.max(0, (z / H) * HEIGHT_STEPS)), k = Math.min(HEIGHT_STEPS - 1, Math.floor(place));
@@ -262,6 +316,10 @@ export type ShadePlaces = {
   /** The angle of the first photo's middle line and from one to the next. */
   first: number;
   sector: number;
+  /** How many places that makes all the way round: on a shade for the wall as many again on the half that is cut away. */
+  places: number;
+  /** How much wider the shade stands in its frame than the core builds it. */
+  scale: number;
   /** How large the picture is: a frame as built, or round the shade its widest place. */
   width: number;
   height: number;
@@ -285,15 +343,20 @@ export function shadePlaces(layout: VaseLayout, wall = measuredWall(layout)): Sh
   const settings = normalizeShadePhotos(p.photoWall);
   if (!settings || shadePhotosBlocker(p) || layout.reinforce || layout.teapot) return null;
   const { count, layout: kind } = settings;
-  const sector = (2 * Math.PI) / count;
+  // Of a shade for the wall only the front half is there: the photos share that, and lie behind it once more.
+  const half = layout.lamp === "wand", places = half ? 2 * count : count, sector = (2 * Math.PI) / places;
   // The front of the vase is towards -y. On a shade with sides the first photo takes the middle of the side nearest to it.
   let first = -Math.PI / 2;
   if (p.section === "vieleck" && p.section2 === "keiner") {
     const side = (2 * Math.PI) / p.polySides, middle = shape.turnedAt(H / 2) + side / 2;
     first = middle + Math.round((first - middle) / side) * side;
   }
+  if (half) first += (sector * (1 - count)) / 2;
   first += (settings.around * Math.PI) / 180;
-  const rim = kind === "around" ? settings.rim : LEAST_RIM;
+  // From a dark border, and from the smooth inside of a relief that lies outside, the wall takes as much room to its own
+  // thickness as it is thicker (45 degrees). It is back to it before the holder's openings and the open edge begin.
+  const back = settings.border > 0 || settings.side === "outside" ? Math.max(0, settings.thickest - p.wall) : 0;
+  const rim = Math.max(kind === "around" ? settings.rim : LEAST_RIM, back);
   const from = wall.up(Math.max(layout.foot + layout.floor, layout.notchZone?.z1 ?? 0)) + rim, to = wall.up(H) - rim;
   const room = to - from;
   if (room < LEAST_PICTURE) return null;
@@ -320,7 +383,9 @@ export function shadePlaces(layout: VaseLayout, wall = measuredWall(layout)): Sh
     if (2 * reach(from, to).least - settings.gap < LEAST_PICTURE) return null;
   } else {
     const place = (share: number) => from + ((room - settings.height * share) * (settings.position + 100)) / 200;
-    const fits = (share: number) => 2 * reach(place(share), place(share) + settings.height * share).least - LEAST_GAP >= settings.width * share;
+    // The back plate of a shade for the wall is an edge as the open one is.
+    const apart = half ? Math.max(LEAST_GAP, 2 * rim) : LEAST_GAP;
+    const fits = (share: number) => 2 * reach(place(share), place(share) + settings.height * share).least - apart >= settings.width * share;
     // The largest that fits: made smaller, a frame also reaches less far to where the shade is narrower.
     let share = Math.min(1, room / settings.height);
     if (!fits(share)) {
@@ -345,7 +410,7 @@ export function shadePlaces(layout: VaseLayout, wall = measuredWall(layout)): Sh
     widest = Math.max(widest, wall.along(2 * Math.PI, z) - wall.along(0, z));
   }
   const pitch = Math.max(settings.detail, Math.sqrt((widest * height) / (MAX_POINTS[p.quality] ?? MAX_POINTS.standard)));
-  return { settings, first, sector, width, height, smaller, widest, pitch, low, high, lowUp, upsideDown: layout.lamp === "haengend" };
+  return { settings, first, sector, places, scale: wall.scale, width, height, smaller, widest, pitch, low, high, lowUp, upsideDown: layout.lamp === "haengend" };
 }
 
 /** A photo as the flat plate it would be, in the size it has on the wall: the lithophane's own work does the rest. */
@@ -362,8 +427,10 @@ export function shadePlate(settings: ShadePhotos, photo: ShadePhoto, size: { wid
 
 /** What the wall is at one spot. */
 export type ShadeSpot = {
-  /** How thick the wall is, straight through it. */
+  /** How thick the wall is, straight through it, as the core has to build it (see frameScale). */
   wall: number;
+  /** The same as it is in the shade's frame, which the light has to go through. */
+  thickness: number;
   /** How far in the smooth inside lies when the relief is outside: as deep as the darkest spot all over a photo. */
   room: number;
   /** 1 on a photo, 0 where the wall is its own again: how far a photo takes the vase's own pattern away. */
@@ -393,7 +460,7 @@ export function shadeField(layout: VaseLayout): ShadeField | null {
   const measured = measuredWall(layout);
   const places = shadePlaces(layout, measured);
   if (!places) return null;
-  const { settings, first, sector, width, height, lowUp, upsideDown, widest, pitch } = places;
+  const { settings, first, sector, width, height, lowUp, upsideDown, widest, pitch, scale } = places;
   const { shape } = layout, { p, H } = shape;
   const { count, gap, border, thickest, photos } = settings;
   const around = settings.layout === "around";
@@ -405,43 +472,56 @@ export function shadeField(layout: VaseLayout): ShadeField | null {
     const low = values[row] + (values[row + 1] - values[row]) * fx, high = values[row + across] + (values[row + across + 1] - values[row + across]) * fx;
     return low + (high - low) * fy;
   };
-  // A border is as thick as the darkest spot; without one a photo starts from the wall itself.
-  const edge = border > 0 ? thickest : p.wall, deepest = Math.max(thickest, p.wall);
+  // By how much thinner the core has to build a wall for it to be as thick as asked in its frame, at the lean it has there.
+  const leanStep = H / 1000;
+  const thinner = (z: number) => {
+    if (Math.abs(scale - 1) < 1e-9) return 1;
+    const lean = (shape.R(Math.min(H, z + leanStep)) - shape.R(Math.max(0, z - leanStep))) / (Math.min(H, z + leanStep) - Math.max(0, z - leanStep));
+    return Math.sqrt((1 / (scale * scale) + lean * lean) / (1 + lean * lean));
+  };
+  const deepest = Math.max(thickest, p.wall * scale);
   // By then the wall has its own thickness again; only then the pattern comes back.
-  const clearBy = Math.max(COVER_CLEAR, Math.abs(edge - p.wall), deepest - p.wall), fade = clearBy + COVER_FADE;
-  const spot: ShadeSpot = { wall: 0, room: 0, cover: 0 };
-  const middles = new Float64Array(count), lefts = new Float64Array(count), rights = new Float64Array(count);
-  let rowZ = NaN, rowUp = 0;
+  const clearBy = Math.max(COVER_CLEAR, deepest - p.wall), fade = clearBy + COVER_FADE;
+  const spot: ShadeSpot = { wall: 0, thickness: 0, room: 0, cover: 0 };
+  const middles = new Float64Array(places.places), lefts = new Float64Array(places.places), rights = new Float64Array(places.places);
+  let rowZ = NaN, rowUp = 0, thin = 1;
   const from = measured.heightAt(lowUp - fade), to = measured.heightAt(lowUp + height + fade);
   const at = (theta: number, z: number) => {
-    if (z < from || z > to) {
-      spot.wall = spot.room = p.wall;
-      spot.cover = 0;
-      return spot;
-    }
     if (z !== rowZ) {
       rowZ = z;
+      thin = thinner(z);
       rowUp = measured.up(z) - lowUp - height / 2;
-      for (let k = 0; k < count; k += 1) {
+      if (z >= from && z <= to) for (let k = 0; k < places.places; k += 1) {
         const middle = first + k * sector;
         middles[k] = measured.along(middle, z);
         lefts[k] = around ? middles[k] - measured.along(middle - sector / 2, z) - gap / 2 : width / 2;
         rights[k] = around ? measured.along(middle + sector / 2, z) - middles[k] - gap / 2 : width / 2;
       }
     }
-    const turns = Math.round((theta - first) / sector), k = ((turns % count) + count) % count;
+    if (z < from || z > to) {
+      spot.wall = spot.room = p.wall;
+      spot.thickness = p.wall / thin;
+      spot.cover = 0;
+      return spot;
+    }
+    // The wall's own thickness here. A border is as thick as the darkest spot; without one a photo starts from the wall itself.
+    const plain = p.wall / thin, edge = border > 0 ? thickest : plain;
+    const turns = Math.round((theta - first) / sector), k = ((turns % places.places) + places.places) % places.places;
     // The same angle, less the whole turns it is away from the photo's own middle line.
     const x = measured.along(theta - (turns - k) * sector, z) - middles[k];
     // How far inside the picture's edge this is; outside it is less than 0.
     const inside = Math.min(x < 0 ? lefts[k] + x : rights[k] - x, height / 2 - Math.abs(rowUp));
     const past = Math.abs(inside - border);
+    let thickness: number;
     if (inside >= border) {
-      const own = photoAt(plates[k % plates.length], upsideDown ? -x : x, upsideDown ? -rowUp : rowUp);
+      const own = photoAt(plates[(k % count) % plates.length], upsideDown ? -x : x, upsideDown ? -rowUp : rowUp);
       // From the border to the photo and from the border to the wall at 45 degrees at most: nothing hangs over.
-      spot.wall = Math.min(edge + past, Math.max(edge - past, own));
-    } else if (inside >= 0) spot.wall = edge;
-    else spot.wall = Math.min(edge - inside, Math.max(edge + inside, p.wall));
-    spot.room = inside >= 0 ? deepest : Math.max(p.wall, deepest + inside);
+      thickness = Math.min(edge + past, Math.max(edge - past, own));
+    } else if (inside >= 0) thickness = edge;
+    else thickness = Math.min(edge - inside, Math.max(edge + inside, plain));
+    spot.thickness = thickness;
+    spot.wall = thickness * thin;
+    spot.room = (inside >= 0 ? deepest : Math.max(plain, deepest + inside)) * thin;
     const clear = Math.min(1, Math.max(0, 1 + (inside + clearBy) / COVER_FADE));
     spot.cover = clear * clear * (3 - 2 * clear);
     return spot;
@@ -450,7 +530,7 @@ export function shadeField(layout: VaseLayout): ShadeField | null {
 }
 
 /** The shade as it looks lit, as a picture laid round it: `width` steps round from the angle 0, `height` up from the bottom. */
-export type ShadeLight = { width: number; height: number; values: Uint8Array<ArrayBuffer> };
+export type ShadeLight = { width: number; height: number; values: Uint8Array<ArrayBuffer>; /** How high the body is that it is laid round, without legs under it. */ tall: number };
 
 /** The bottom with the socket's holder, seen from outside: hardly any light comes through it. */
 const HOLDER_LIGHT = 0.12;
@@ -461,17 +541,22 @@ export function shadeLight(field: ShadeField, layout: VaseLayout, draft = false,
   const width = draft ? 512 : Math.min(2048, Math.max(512, field.columns)), height = draft ? 256 : Math.min(1024, Math.max(256, Math.ceil(H / field.step)));
   const values = new Uint8Array(width * height), floor = layout.foot + layout.floor;
   // A light for each thickness, worked out once.
-  const thickest = Math.max(settings.thickest, layout.shape.p.wall), lights = Float32Array.from({ length: 1025 }, (_, k) => lithophaneLight((thickest * k) / 1024, settings));
+  const thickest = Math.max(settings.thickest, layout.shape.p.wall * field.scale), lights = Float32Array.from({ length: 1025 }, (_, k) => lithophaneLight((thickest * k) / 1024, settings));
   for (let j = 0; j < height; j += 1) {
     const z = ((j + 0.5) * H) / height;
     for (let i = 0; i < width; i += 1) {
       const theta = (2 * Math.PI * (i + 0.5)) / width;
-      const spot = field.at(theta, z), thickness = patterned && spot.cover < 1 ? patterned(theta, z) : spot.wall;
+      const spot = field.at(theta, z), thickness = patterned && spot.cover < 1 ? (patterned(theta, z) * spot.thickness) / spot.wall : spot.thickness;
       const light = z < floor ? HOLDER_LIGHT : thickness > thickest ? lithophaneLight(thickness, settings) : lights[Math.max(0, Math.round((thickness / thickest) * 1024))];
       values[j * width + i] = Math.round(255 * light);
     }
   }
-  return { width, height, values };
+  return { width, height, values, tall: H };
+}
+
+/** The settings a shade starts with once it gets photos: three places round it, or one on a shade for the wall. */
+export function firstShadePhotos(lamp: string, input: Record<string, unknown>): ShadePhotos {
+  return normalizeShadePhotos({ ...(lamp === "wand" ? { count: 1 } : {}), ...input })!;
 }
 
 /** The proportions a photo has as it is seen, wide over high. */

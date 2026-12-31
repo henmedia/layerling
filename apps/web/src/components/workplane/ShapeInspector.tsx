@@ -2636,7 +2636,7 @@ function photoLookProperties(prefix: string, settings: Pick<NormalizedLithophane
 
 /**
  * Where the photos of a lampshade lie and how thick its wall gets for them (Discussion #2976, lib/lithophane/shade.ts), for
- * the card of the photos: ids "vaseShade.", the finer ones "vaseShadeMore.".
+ * the card of the photos: ids "vaseShade.", the finer ones "vaseShadeMore.". `vase` is the vase in its frame, with its own photos.
  */
 function shadePhotosProperties(vase: VaseSettings, set: (change: Partial<ShadePhotos>) => void, workspace: WorkplaneWorkspaceSettings): ShapePropertyConfig[] {
   const settings = normalizeShadePhotos(vase.photoWall);
@@ -2659,7 +2659,7 @@ function shadePhotosProperties(vase: VaseSettings, set: (change: Partial<ShadePh
   const room = places?.smaller ? t("shade.smaller", { width: formatInspectorLengthNumber(Math.floor(places.width), workspace), height: formatInspectorLength(Math.floor(places.height), workspace) }) : undefined;
   return [
     select("layout", SHADE_LAYOUTS, "shade.layout", (value) => `shade.layout.${value}`, "shade.layoutHint"),
-    range("count", "shade.count", "shade.countHint"),
+    range("count", "shade.count", "shade.countHint", { note: settings.photos.length > settings.count ? t("shade.photosLeft") : undefined }),
     ...(settings.layout === "frames" ? [
       range("width", "shade.width", "shade.sizeHint", { max: 300, typedMax: SHADE_LIMITS.width[1] }),
       range("height", "shade.height", "shade.sizeHint", { max: 300, typedMax: SHADE_LIMITS.height[1], note: room }),
@@ -7226,7 +7226,7 @@ function getShapePropertiesWithAppLimits(
     }
     // Photos in a lampshade's wall, on a card of their own (ids "vaseShade." and "vaseShadeMore.").
     if (vase.purpose === "lampe" && vase.photoWall) {
-      properties.push(...shadePhotosProperties(vaseSettingsInFrame(vase, width, depth, shape.height), (change) => setVase({ photoWall: normalizeShadePhotos({ ...askedVase().photoWall, ...change }) }), workspace));
+      properties.push(...shadePhotosProperties({ ...vaseSettingsInFrame(vase, width, depth, shape.height), photoWall: vase.photoWall }, (change) => setVase({ photoWall: normalizeShadePhotos({ ...askedVase().photoWall, ...change }) }), workspace));
     }
     // Accessories, on a card of their own (ids "vaseParts."): the legs' sockets, a lid's groove or thread go into the body.
     const part = (config: ShapePropertyConfig): ShapePropertyConfig => ({ ...config, id: config.id.replace(/^vase\./, "vaseParts.") });
@@ -12723,6 +12723,9 @@ export function ShapeInspector({
   // With its real height and diameter, for whatever is measured on it.
   const [shownWidth, shownDepth] = [shownShape.width ?? shownShape.size, shownShape.depth ?? shownShape.size];
   const shownVaseInFrame = useMemo(() => vaseSettingsInFrame(shownShape.vase, shownWidth, shownDepth, shownShape.height), [shownShape.vase, shownWidth, shownDepth, shownShape.height]);
+  // The same with the photos as they are set: the settings a body is built from say nothing of the light in the view.
+  const shownShade = useMemo(() => ({ ...shownVaseInFrame, photoWall: normalizeVaseSettings(shownShape.vase).photoWall }), [shownVaseInFrame, shownShape.vase]);
+  const shownFrame = useMemo(() => ({ width: shownWidth, depth: shownDepth, height: shownShape.height }), [shownWidth, shownDepth, shownShape.height]);
   const vaseLampProperties = shape.kind === "vase" ? properties.filter((property) => property.id.startsWith("vaseLamp.")) : [];
   const vaseShadeProperties = shape.kind === "vase" ? properties.filter((property) => property.id.startsWith("vaseShade.")) : [];
   const vaseShadeMoreProperties = shape.kind === "vase" ? properties.filter((property) => property.id.startsWith("vaseShadeMore.")) : [];
@@ -14375,9 +14378,11 @@ export function ShapeInspector({
           {vaseLampProperties.length ? (
             <ShadePhotosCard
               id={shape.id}
-              vase={shownVaseInFrame}
+              vase={shownShade}
+              frame={shownFrame}
               rows={<ShapePropertyRows properties={vaseShadeProperties} workspace={workspace} disabled={frozen} onInteractionActiveChange={holdVase} />}
               moreRows={<ShapePropertyRows properties={vaseShadeMoreProperties} workspace={workspace} disabled={frozen} onInteractionActiveChange={holdVase} />}
+              formatLength={(millimetres) => formatInspectorLength(millimetres, workspace)}
               photoRows={(photo, change) => <ShapePropertyRows properties={photoLookProperties("vaseShadePhoto", photo, change)} workspace={workspace} disabled={frozen} onInteractionActiveChange={holdVase} />}
               disabled={frozen}
               open={vaseShadeOpen}

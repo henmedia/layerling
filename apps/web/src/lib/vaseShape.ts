@@ -488,9 +488,8 @@ type FittedVase = {
   triangleCount: number;
   notes: string[];
   map: VaseFrameMap;
-  /** A lampshade with photos in its wall: how it looks lit, and whether they are smaller than asked for want of room. */
+  /** A lampshade with photos in its wall: how it looks lit. */
   light?: ShadeLight;
-  photosSmaller?: boolean;
 };
 
 const CACHE_SIZE = 6;
@@ -535,7 +534,7 @@ export function fittedVaseMesh(shape: { id?: string; width: number; depth: numbe
     vertices[i + 1] = (source[i + 2] - minZ) * sy;
     vertices[i + 2] = -(source[i + 1] - cy) * sz;
   }
-  const fitted: FittedVase = { indices: mesh.indices, vertices, triangleCount: mesh.triangleCount, notes: mesh.notes, map: { cx, cy, minZ, sx, sy, sz }, ...(mesh.light ? { light: mesh.light, photosSmaller: mesh.photosSmaller } : {}) };
+  const fitted: FittedVase = { indices: mesh.indices, vertices, triangleCount: mesh.triangleCount, notes: mesh.notes, map: { cx, cy, minZ, sx, sy, sz }, ...(mesh.light ? { light: mesh.light } : {}) };
   cache.set(key, fitted);
   trimByteLru(cache, CACHE_SIZE, FITTED_CACHE_BYTES, vaseMeshBytes);
   return fitted;
@@ -545,16 +544,12 @@ export function fittedVaseMesh(shape: { id?: string; width: number; depth: numbe
  * How a lampshade with photos in its wall looks with its light on, for the view: a picture laid round the axis, and how
  * the shape's own points come to lie on it. Null for a vase without photos and with their light switched off.
  */
-export function vaseShadeLight(shape: { id?: string; width: number; depth: number; height: number; vase?: unknown }): { light: ShadeLight; map: VaseFrameMap; height: number } | null {
+export function vaseShadeLight(shape: { id?: string; width: number; depth: number; height: number; vase?: unknown }): { light: ShadeLight; map: VaseFrameMap; up: { scale: number; from: number } } | null {
   const photos = normalizeShadePhotos((shape.vase as Partial<VaseSettings> | null | undefined)?.photoWall);
   if (!photos?.glow) return null;
   const { light, map } = fittedVaseMesh(shape);
-  return light ? { light, map, height: safeVaseExtent(shape.height, DEFAULT_VASE_SIZE.height) } : null;
-}
-
-/** Whether the photos of this lampshade had to be made smaller than asked to fit on its wall. */
-export function vasePhotosSmaller(shape: { id?: string; width: number; depth: number; height: number; vase?: unknown }): boolean {
-  return Boolean(normalizeShadePhotos((shape.vase as Partial<VaseSettings> | null | undefined)?.photoWall)) && fittedVaseMesh(shape).photosSmaller === true;
+  // From a height in the frame to the share of the body's own height: legs under it are not in the picture.
+  return light ? { light, map, up: { scale: 1 / (map.sy * light.tall), from: map.minZ / light.tall } } : null;
 }
 
 /**

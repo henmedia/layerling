@@ -4532,7 +4532,7 @@ export function sharedShapeMaterial(shape: WorkplaneShape, vertexColors = false,
   const key = JSON.stringify({
     color,
     ...(lit ? { lit } : {}),
-    ...(shade ? { shade: [shadeLightId(shade.light), shade.height, shade.map] } : {}),
+    ...(shade ? { shade: [shadeLightId(shade.light), shade.map] } : {}),
     vertexColors,
     transparent: Boolean(shape.hole) || seeThrough,
     opacity: shape.hole ? holeOpacity(shape) : seeThrough ? TRANSPARENT_SOLID_OPACITY : 1,
@@ -4609,7 +4609,7 @@ function shadeLightId(light: ShadeLight) {
 }
 
 /** The light of a lampshade with photos in its wall: each point shines as its place round the axis and its height say. */
-function addShadeLight(material: THREE.MeshStandardMaterial, { light, map, height }: NonNullable<ReturnType<typeof vaseShadeLight>>) {
+function addShadeLight(material: THREE.MeshStandardMaterial, { light, map, up }: NonNullable<ReturnType<typeof vaseShadeLight>>) {
   const texture = new THREE.DataTexture(light.values, light.width, light.height, THREE.RedFormat, THREE.UnsignedByteType);
   texture.wrapS = THREE.RepeatWrapping;
   texture.minFilter = texture.magFilter = THREE.LinearFilter;
@@ -4625,19 +4625,19 @@ function addShadeLight(material: THREE.MeshStandardMaterial, { light, map, heigh
       uShadeLight: { value: texture },
       uShadeScale: { value: new THREE.Vector2(1 / map.sx, -1 / map.sz) },
       uShadeMiddle: { value: new THREE.Vector2(map.cx, map.cy) },
-      uShadeHeight: { value: height },
+      uShadeUp: { value: new THREE.Vector2(up.scale, up.from) },
     });
     shader.vertexShader = shader.vertexShader
       .replace("#include <common>", "#include <common>\nvarying vec3 vShadeAt;")
       .replace("#include <begin_vertex>", "#include <begin_vertex>\nvShadeAt = position;");
     shader.fragmentShader = shader.fragmentShader
-      .replace("#include <common>", "#include <common>\nvarying vec3 vShadeAt;\nuniform sampler2D uShadeLight;\nuniform vec2 uShadeScale;\nuniform vec2 uShadeMiddle;\nuniform float uShadeHeight;")
+      .replace("#include <common>", "#include <common>\nvarying vec3 vShadeAt;\nuniform sampler2D uShadeLight;\nuniform vec2 uShadeScale;\nuniform vec2 uShadeMiddle;\nuniform vec2 uShadeUp;")
       .replace(
         "#include <emissivemap_fragment>",
         `#include <emissivemap_fragment>
 if ( uOverhangOn < 0.5 ) {
 \tvec2 shadeAt = vShadeAt.xz * uShadeScale + uShadeMiddle;
-\tfloat shadeLight = textureLod( uShadeLight, vec2( atan( shadeAt.y, shadeAt.x ) / 6.283185307, vShadeAt.y / uShadeHeight ), 0.0 ).r;
+\tfloat shadeLight = textureLod( uShadeLight, vec2( atan( shadeAt.y, shadeAt.x ) / 6.283185307, vShadeAt.y * uShadeUp.x + uShadeUp.y ), 0.0 ).r;
 \t// Seen at a slant the light goes a longer way through the wall: a round shade gets darker towards its sides.
 \tshadeLight *= mix( 0.6, 1.0, sqrt( abs( dot( normal, normalize( vViewPosition ) ) ) ) );
 \ttotalEmissiveRadiance = ${LITHOPHANE_GLOW_GLSL("shadeLight")};
