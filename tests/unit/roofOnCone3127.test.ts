@@ -66,7 +66,7 @@ function joints(input: number[], given: Partial<SurfaceTextureSettings>, j: numb
 const fits = (radius: number, width: number) => Math.round((2 * Math.PI * radius) / width);
 
 function same(a: number[], given: Partial<SurfaceTextureSettings>) {
-  const [on, off] = [true, false].map((roofPerCourse) => surfaceTexturePositions(applySurfaceTexture(a, { pattern: "roof", spacing: P, detail: "coarse", ...given, roofPerCourse })));
+  const [on, off] = [true, false].map((roofPerCourse) => surfaceTexturePositions(applySurfaceTexture(a, { pattern: "roof", spacing: 6, detail: "coarse", ...given, roofPerCourse })));
   return on.length === off.length && on.every((value, i) => value === off[i]);
 }
 
@@ -110,7 +110,7 @@ describe("a roof on a cone", () => {
 
   it("goes round an oval and a low cone too, asked for or automatic", () => {
     for (const input of [turned([[R, 0], [0, H]], 1.7), turned([[R, 0], [0, 9]])]) {
-      const [auto, round] = (["auto", "cylinder"] as const).map((projection) => applySurfaceTexture(input, { pattern: "roof", roofType: "slate", spacing: P, detail: "coarse", projection }));
+      const [auto, round] = (["auto", "cylinder"] as const).map((projection) => applySurfaceTexture(input, { pattern: "roof", roofType: "slate", spacing: 6, detail: "coarse", projection }));
       expect(auto.stats.projection).toBe("cylinder");
       expect(surfaceTexturePositions(auto)).toEqual(surfaceTexturePositions(round));
       expect(same(input, { roofType: "slate", projection: "cylinder" })).toBe(false);
@@ -121,7 +121,9 @@ describe("a roof on a cone", () => {
     const dome = turned(Array.from({ length: 13 }, (_, i): [number, number] => [R * Math.cos((i * Math.PI) / 24), R * Math.sin((i * Math.PI) / 24)]));
     const flared = turned([[R, 0], [12, 4], [0, 24]]);
     const wall = turned([[12, 0], [12, 20]]);
-    for (const input of [dome, flared, wall]) for (const projection of ["auto", "cylinder"] as const) expect(same(input, { roofType: "slate", projection })).toBe(true);
+    // An imported wall is rarely upright to the last bit.
+    const nearlyWall = turned([[12, 0], [11.99999, 20]]);
+    for (const input of [dome, flared, wall, nearlyWall]) for (const projection of ["auto", "cylinder"] as const) expect(same(input, { roofType: "slate", projection })).toBe(true);
     // A hexagonal tower's roof: six slopes, each by itself.
     expect(same(turned([[R, 0], [0, H]], 1, 6), { roofType: "slate" })).toBe(true);
     for (const roofType of ["tiles", "sTile", "metal"] as const) {

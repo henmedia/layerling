@@ -3428,6 +3428,8 @@ const ROOF_CONE_OFF = 0.02;
 const ROOF_CONE_OTHERS = 0.1;
 /** The largest flat side, as a share of all of them, of a cone the roof goes round by itself (see roofGoesRound). */
 const ROOF_CONE_SIDE = 0.1;
+/** A cone that narrows by less than this for every mm up is an upright wall, not quite straight only by rounding. */
+const ROOF_CONE_TAPER = 0.01;
 
 /** Whether these settings lay a roof that has its own number of pieces in every course of a cone. */
 function takesRoofCone(s: SurfaceTextureSettings) {
@@ -3470,6 +3472,7 @@ function fitRoofCone(base: SurfaceBase, s: SurfaceTextureSettings, kept: Uint8Ar
     if (onArea < (1 - ROOF_CONE_OTHERS) * area) return null;
     const mean = (of: (f: (typeof on)[number]) => number) => on.reduce((sum, f) => sum + f.area * of(f), 0) / onArea;
     const slope = mean((f) => f.r) / mean((f) => tip - f.z);
+    if (Math.abs(slope) < ROOF_CONE_TAPER) return null;
     const across = mean((f) => f.across);
     const cone = { radius: slope * (tip - eave), rise: -slope * across, across };
     // Too small for a single whole course: as before.
