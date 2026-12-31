@@ -792,7 +792,7 @@ Z 방향으로 층층이 쌓은 복사본(격자나 링 더미 등)은 표면 �
 
 {{ui:library.section.bricksAdapter}}: 나만의 도형을 블록에 맞추는 세 가지 부품입니다. {{ui:brick.type.studHoles}}, {{ui:brick.type.undersideHole}}: 잘라 내는 부품입니다. 도형의 평평한 밑면과 같은 높이에 놓고 함께 그룹으로 묶으세요. {{ui:brick.type.studHoles}}: 돌기마다 구멍을 하나씩 내며, 비스듬한 벽 사이를 포함해 평평한 밑면이면 어디에나 맞습니다. {{ui:brick.type.undersideHole}}: 플레이트의 빈 공간 전체를 한 번에 잘라 내고 튜브는 남깁니다. 깊이는 {{ui:brick.plates}} 설정으로 정합니다. {{ui:brick.type.looseStuds}}: 평평한 윗면에 씁니다. 위에 놓고 함께 그룹으로 묶으면 그곳에 블록을 끼울 수 있습니다. {{ui:brick.play}} 설정은 세 가지 모두에 적용됩니다.
 
-{{ui:brick.type.axleHole}}: 돌기 네 개가 만나는 곳에서 축이 플레이트를 수직으로 통과합니다. {{ui:brick.type.gutter}}은 돌기 대신 길게 홈이 있고, {{ui:brick.type.steps}}은 뒤로 갈수록 한 줄씩 높아집니다. {{ui:brick.type.figure}}은 돌기 두 개 위에 서는 한 덩어리의 작은 사람입니다. {{ui:brick.plates}}로 어린이나 어른이 되고, 코가 있는 쪽이 앞입니다. {{ui:brick.type.movingFigure}}은 같은 사람을 네 부품으로 나눈 것입니다. 놓인 그대로 출력하고 머리와 팔을 딸깍 소리가 날 때까지 끼우면 머리가 돌아가고 팔이 움직입니다. {{ui:brick.play}}로 관절을 더 헐겁게 하거나 더 빡빡하게 합니다.
+{{ui:brick.type.axleHole}}: 돌기 네 개가 만나는 곳에서 축이 플레이트를 수직으로 통과합니다. {{ui:brick.type.gutter}}은 돌기 대신 길게 홈이 있고, {{ui:brick.type.steps}}은 뒤로 갈수록 한 줄씩 높아집니다. {{ui:brick.type.figure}}은 돌기 두 개 위에 서는 한 덩어리의 작은 사람입니다. {{ui:brick.plates}}로 어린이나 어른이 되고, 코가 있는 쪽이 앞입니다. {{ui:brick.type.movingFigure}}은 같은 사람을 네 부품으로 나눈 것입니다. 놓인 그대로 출력하고 머리와 팔을 딸깍 소리가 날 때까지 끼우면 머리가 돌아가고 팔이 움직입니다. {{ui:brick.play}}로 관절을 더 헐겁게 하거나 더 빡빡하게 합니다. 보통보다 큰 인형은 머리의 구멍이 저절로 조금 더 넓어져 머리를 끼우기 쉽습니다.
 이미 가지고 있는 블록의 스터드에 맞습니다.
 
 - {{ui:brick.type}}은 부품의 종류를 바꿉니다. 플레이트, 블록, 타일, 베이스판은 모두 {{ui:brick.type.block}}이며, 높이, 돌기, 아랫면만 다릅니다.

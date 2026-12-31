@@ -792,7 +792,7 @@ layerling 的每個零件都從一個形狀開始。其餘一切都是由形狀�
 
 {{ui:library.section.bricksAdapter}}：三種讓自己的形狀與積木相配的部件。{{ui:brick.type.studHoles}}和{{ui:brick.type.undersideHole}}用於切除：與形狀的平整底面放在同一高度，然後一起組成群組。{{ui:brick.type.studHoles}}為每個凸點切一個孔，適合任何平整底面，也適合斜壁之間。{{ui:brick.type.undersideHole}}一次切出薄板的整個空腔，並保留其中的管；深度由{{ui:brick.plates}}決定。{{ui:brick.type.looseStuds}}用於平整的頂面：放上去，一起組成群組，積木就能扣在那裡。{{ui:brick.play}}對三者都有效。
 
-{{ui:brick.type.axleHole}}：在四個凸點交會處，軸可以垂直穿過薄板。{{ui:brick.type.gutter}}沒有凸點，而是有一道縱向的槽；{{ui:brick.type.steps}}向後逐排升高。{{ui:brick.type.figure}}是一個整體的小人，站在兩顆凸點上。{{ui:brick.plates}}決定它是孩子還是大人，鼻子指向前方。{{ui:brick.type.movingFigure}}是同一個小人，分成四個零件：依擺放的樣子列印，再把頭和手臂壓入，直到卡住，頭就能轉動，手臂也能擺動。{{ui:brick.play}}讓關節更鬆或更緊。
+{{ui:brick.type.axleHole}}：在四個凸點交會處，軸可以垂直穿過薄板。{{ui:brick.type.gutter}}沒有凸點，而是有一道縱向的槽；{{ui:brick.type.steps}}向後逐排升高。{{ui:brick.type.figure}}是一個整體的小人，站在兩顆凸點上。{{ui:brick.plates}}決定它是孩子還是大人，鼻子指向前方。{{ui:brick.type.movingFigure}}是同一個小人，分成四個零件：依擺放的樣子列印，再把頭和手臂壓入，直到卡住，頭就能轉動，手臂也能擺動。{{ui:brick.play}}讓關節更鬆或更緊。比正常尺寸大的小人偶，頭上的孔會自動稍寬一些，頭更容易裝上。
 適用於你已有的積木的凸點。
 
 - {{ui:brick.type}} 改變零件的種類。薄板、磚、平滑板和底板都是 {{ui:brick.type.block}}，只在高度、凸點和底面上不同。
