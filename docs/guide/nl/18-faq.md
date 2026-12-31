@@ -620,6 +620,12 @@ De 3MF van layerling bevat geen eigen platen: Bambu Studio en OrcaSlicer lezen d
 
 Meer: [Exporteren](chapter:files-and-saving#exporteren)
 
+### Kan ik iets ontwerpen dat groter is dan het printbed van mijn printer?
+
+Ja: in {{ui:workspace.title}} onder {{ui:workspace.workplane}} gaat de lijst {{ui:workspace.size}} tot 2000 × 2000 mm, en bij {{ui:workspace.width}} en {{ui:workspace.length}} kun je elk tot 5000 mm invullen. Maak om te printen eerst een kopie met {{ui:dashboard.openCopy}} in het menu van het ontwerp op de startpagina, want de volgende stappen schuiven de onderdelen uit elkaar. Kies in de kopie op dezelfde plek je printer onder {{ui:workspace.printer}}: elke bouwplaat is dan zo groot als het printbed. Selecteer een onderdeel dat daarvoor te groot is en verdeel het met {{ui:split.modeFit}} in {{ui:editor.tool.split}}. Klik daarna, zonder iets te selecteren, op {{ui:editor.tool.buildPlates}} en in de balk op {{ui:plates.arrange}}; wat niet op een plaat past, blijft staan, en [[D]] zet geselecteerde onderdelen neer die in de lucht hangen.
+
+Meer: [Bouwplaten](chapter:view-and-workplane#bouwplaten)
+
 ### Hoe komen mijn kleuren in de slicer?
 
 Exporteer 3MF. Elk lichaam houdt zijn kleur, en een lichaam dat in meerdere kleuren is beschilderd, heeft de verf op zijn vlakken. Bambu Studio en OrcaSlicer vragen bij het openen hoe de kleuren aan je filamenten moeten worden gekoppeld. Elk lichaam komt binnen op het filament van zijn kleur, dat je in de slicer kunt wijzigen; bij een lichaam met meerdere kleuren zijn ook de vlakken beschilderd met hun filamenten, zodat ook OrcaSlicer en de slicers die daarop gebouwd zijn die kleuren overnemen. Het exportvenster toont de kleuren onder {{ui:export.colors.title}}, genummerd in de volgorde waarin de slicer er filament 1, 2, 3 … van maakt: komen kleuren in de print verwisseld uit, kijk dan welk filament elk nummer kreeg. Twee bijna gelijke kleuren worden toch twee filamenten; {{ui:export.colors.merge}} maakt er één van.

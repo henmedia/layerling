@@ -620,6 +620,12 @@ A layerling 3MF-je nem hordoz saját lapokat: a Bambu Studio és az OrcaSlicer a
 
 Bővebben: [Exportálás](chapter:files-and-saving#exportalas)
 
+### Tervezhetek a nyomtatóm tárgyasztalánál nagyobb dolgot?
+
+Igen: a {{ui:workspace.title}} ablakban, a {{ui:workspace.workplane}} részben a {{ui:workspace.size}} lista 2000 × 2000 mm-ig terjed, a {{ui:workspace.width}} és a {{ui:workspace.length}} mezőbe pedig legfeljebb 5000 mm-t írhatsz. Nyomtatáshoz először készíts másolatot a kezdőlapon, a terv menüjében: {{ui:dashboard.openCopy}}, mert a következő lépések széthúzzák az alkatrészeket. A másolatban ugyanitt, a {{ui:workspace.printer}} mezőben válaszd ki a nyomtatódat: ekkor minden tárgyasztal akkora lesz, mint a nyomtatódé. A túl nagy alkatrészt jelöld ki, és vágd szét a {{ui:editor.tool.split}} eszköz {{ui:split.modeFit}} módjával. Ezután kijelölés nélkül kattints a {{ui:editor.tool.buildPlates}} gombra, majd a sávban az {{ui:plates.arrange}} gombra; ami nem fér el egy tárgyasztalon, a helyén marad, a [[D]] pedig leteszi a kijelölt, levegőben lógó alkatrészeket.
+
+Bővebben: [Tárgyasztalok](chapter:view-and-workplane#targyasztalok)
+
 ### Hogyan jutnak el a színeim a szeletelőbe?
 
 Exportálj 3MF-et. Minden test megtartja a színét, a több színnel festett testnél pedig a festés a lapokon marad. A Bambu Studio és az OrcaSlicer megnyitáskor megkérdezi, hogyan rendelje a színeket a filamentjeidhez. Minden test a színe filamentjével érkezik, amelyet a szeletelőben módosíthatsz; a több színű test lapjai a filamentjeikkel is ki vannak festve, így az OrcaSlicer és a rá épülő szeletelők is átveszik ezeket a színeket. Az exportablak a {{ui:export.colors.title}} alatt mutatja a színeket, abban a sorrendben számozva, ahogy a szeletelő 1., 2., 3. … filamentet csinál belőlük: ha a nyomatban felcserélődnek a színek, nézd meg, melyik szám melyik filamentet kapta. Két majdnem egyforma szín mégis két filament lesz; a {{ui:export.colors.merge}} eggyé teszi őket.

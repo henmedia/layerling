@@ -49,6 +49,7 @@ export const TOOL_CARDS: Record<string, ToolCardSource> = {
   faceTool: { chapter: "04", section: "pushing-a-face-out-or-in", key: "faceTool.title" },
   split: { chapter: "05", section: "splitting", key: "editor.tool.split" },
   flexi: { chapter: "09", section: "flexi-joints", key: "editor.tool.flexi" },
+  jigsaw: { chapter: "05", section: "jigsaw-puzzle", key: "editor.tool.jigsaw" },
   supportRib: { chapter: "11", section: "support-ribs-for-a-tilted-part", key: "supportRib.title", long: true },
   stencilBridges: { chapter: "08", section: "stencils-bridges-for-the-middle-of-letters" },
   cookieCutter: { chapter: "05", section: "intersection", key: "editor.tool.cookieCutter" },

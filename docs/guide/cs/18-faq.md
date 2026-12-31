@@ -620,6 +620,12 @@ Více: [Export](chapter:files-and-saving#export)
 
 Více: [Export](chapter:files-and-saving#export)
 
+### Mohu navrhnout něco většího, než je podložka mé tiskárny?
+
+Ano: v okně {{ui:workspace.title}} v části {{ui:workspace.workplane}} sahá seznam {{ui:workspace.size}} až do 2000 × 2000 mm a do polí {{ui:workspace.width}} a {{ui:workspace.length}} můžete zadat až 5000 mm. Pro tisk si nejdřív vytvořte kopii pomocí {{ui:dashboard.openCopy}} v nabídce návrhu na úvodní stránce, protože další kroky díly od sebe rozestaví. V kopii vyberte na stejném místě v poli {{ui:workspace.printer}} svou tiskárnu: každá tisková podložka pak má velikost její podložky. Díl, který je na ni příliš velký, vyberte a rozřízněte pomocí {{ui:split.modeFit}} v nástroji {{ui:editor.tool.split}}. Potom bez jakéhokoli výběru klikněte na {{ui:editor.tool.buildPlates}} a v liště na {{ui:plates.arrange}}; co se na podložku nevejde, zůstane na místě, a [[D]] položí vybrané díly, které visí ve vzduchu.
+
+Více: [Tiskové podložky](chapter:view-and-workplane#tiskove-podlozky)
+
 ### Jak dostanu své barvy do sliceru?
 
 Exportujte 3MF. Každé těleso si ponechá barvu a těleso pomalované více barvami nese malbu na svých plochách. Bambu Studio a OrcaSlicer se při otevření zeptají, jak barvy přiřadit k vašim filamentům. Každé těleso přijde s filamentem své barvy, který ve sliceru můžete změnit; těleso s více barvami má navíc plochy pomalované jejich filamenty, takže tyto barvy převezmou i OrcaSlicer a slicery na něm postavené. Okno exportu ukazuje barvy pod {{ui:export.colors.title}}, očíslované v pořadí, v jakém z nich slicer udělá filamenty 1, 2, 3 …: pokud výtisk vyjde s prohozenými barvami, zkontrolujte, jaký filament dostalo které číslo. Dvě skoro stejné barvy jsou přesto dva filamenty; {{ui:export.colors.merge}} z nich udělá jednu.

@@ -240,6 +240,31 @@ Eine Gruppe ist die Ausnahme: Ohne Verbinder geteilt, werden aus ihr zwei Gruppe
 
 Ein importiertes Netz braucht eine geschlossene Oberfläche, damit es sich teilen, gruppieren oder ausschneiden lässt. Hat es Öffnungen, etwa offen gelassene Augen einer Figur oder einen Riss in einem Scan, schließt layerling sie zuerst mit einem flachen Deckel und sagt, wie viele es geschlossen hat. Es schließt kleine Öffnungen und ebene jeder Größe; eine große Öffnung mit gebogenem Rand bleibt dir überlassen, und die Meldung sagt es. Schließe sie im Programm, aus dem das Modell stammt, oder mit einem Reparaturwerkzeug für Netze, und importiere es neu.
 
+## Puzzle
+
+{{ui:editor.tool.jigsaw}} im Bereich {{ui:editor.section.splitShape}} schneidet einen flachen Körper in die Teile eines Puzzles. Der Körper darf jeden Umriss haben: eine Platte, ein Herz, ein Namensschild, eine importierte Zeichnung. Ein aufgemaltes Bild, etwa mit {{ui:referenceImage.paint}} auf der Karte eines Referenzbilds, und erhabene oder gravierte Buchstaben bleiben auf den Teilen, ebenso Löcher im Körper.
+
+![Eine blaue Platte mit erhabenem Herz, in Puzzleteile geschnitten, daneben der Rahmen mit den Schnitten im Boden.](shot:jigsaw-puzzle)
+
+Wähle den Körper aus (mehrere Teile werden verbunden, Aussparungen darunter ausgeschnitten) und klicke auf {{ui:editor.tool.jigsaw}}. Weiße Linien auf dem Körper zeigen, wo geschnitten wird, und folgen jeder Einstellung:
+
+- {{ui:jigsaw.columns}} und {{ui:jigsaw.rows}}: wie viele Teile es gibt. Darunter steht, wie groß jedes ist. Bei einem Körper, der kein Rechteck ist, wären manche Stellen am Rand zu klein für ein eigenes Teil; sie gehören dann zu einem Nachbarn, und ein Herz bekommt ein paar Teile weniger als eine Platte.
+- {{ui:jigsaw.play}}: der Spalt rund um jedes Teil, am Anfang 0,2 mm. Hast du das Spiel deines Druckers mit dem Passungstest gemessen (im Kapitel über das Drucken), beginnt der Wert damit.
+- {{ui:jigsaw.tabShape}} und {{ui:jigsaw.tabSize}}: {{ui:jigsaw.tabShape.round}} ist der klassische Knopf, {{ui:jigsaw.tabShape.wide}} ist flacher und breiter, {{ui:jigsaw.tabShape.angular}} sieht aus wie eine Puzzlematte für Kinder. Jeder Kopf ist breiter als sein Hals, deshalb halten die Teile ineinander. Käme ein Zapfen dem Rand, einem Loch oder einem anderen Zapfen zu nah, rückt er zur Seite oder wird von selbst kleiner.
+- {{ui:jigsaw.irregular}}: Bei 0 laufen alle Schnitte gerade und die Teile gleichen sich; je höher der Wert, desto klarer hat jedes Teil nur einen Platz.
+- {{ui:jigsaw.another}} mischt die Schnitte neu. Die Zahl unter {{ui:jigsaw.seed}} bringt dasselbe Puzzle wieder.
+- {{ui:jigsaw.result}}: {{ui:jigsaw.result.place}} lässt die Teile liegen wie im fertigen Puzzle. Durch den Spalt dazwischen kannst du sie so alle auf einmal drucken. {{ui:jigsaw.result.apart}} legt jedes Teil für sich, {{ui:jigsaw.spread}} sagt, wie weit.
+- {{ui:jigsaw.numbers}} graviert in die Unterseite jedes Teils eine Nummer. Das hilft bei einem Puzzle ohne Bild.
+- {{ui:jigsaw.tray}} legt neben das Puzzle einen Rahmen mit Boden. Mit {{ui:jigsaw.trayLines}} siehst du im Boden, wohin jedes Teil gehört; das ist gut für kleine Kinder.
+
+{{ui:jigsaw.apply}} setzt die Teile gebündelt an die Stelle des Körpers. Mit {{ui:editor.tool.ungroup}} kannst du einzelne Teile bewegen, und ein einziges Rückgängig bringt den Körper zurück. Der Rahmen ist ein eigener Körper. Ein Körper, der steht oder gedreht liegt, wird trotzdem senkrecht zu seiner flachen Seite geschnitten.
+
+Ist der Körper ein exakter, dann ist auch jedes Teil ein exakter CAD-Körper: Es kommt mit ebenen und runden Wänden in eine STEP-Datei und lässt sich verrunden und fasen. Die Teile eines importierten Netzes, etwa aus einer STL-Datei, bleiben Netze, und ebenso ein Rahmen, der die Schnitte von mehr als 60 Teilen im Boden zeigt. Ab etwa 120 Teilen dauert das Schneiden eine Weile; 400 sind das Höchste.
+
+> **Tipp:** Drucke zuerst ein kleines Puzzle aus 2 × 2 Teilen und schau, ob das Spiel zu deinem Drucker passt. Kleben die Teile nur unten zusammen, ist die erste Schicht breitgelaufen: Schalte in deinem Slicer den Ausgleich für den Elefantenfuß ein. Eine Platte von 3 bis 4 mm Dicke liegt gut in der Hand.
+
+> **Kinder:** Kleine Teile sind nichts für Kinder unter 3 Jahren: Sie könnten sie verschlucken. Was durch die Papprolle eines Toilettenpapiers passt, ist zu klein für sie.
+
 ## Teile trennen
 
 Besteht eine Form aus mehreren voneinander getrennten Stücken, etwa ein Text aus einzelnen Buchstaben, kannst du sie mit {{ui:inspector.separateParts}} in eigenständige Formen zerlegen. Den Eintrag gibt es auch im Menü, das sich mit einem Rechtsklick auf die Form öffnet. Er gilt auch für eine Aussparung: Besteht sie aus mehreren losen Stücken, etwa die Rastnoppen-Mulden eines Deckels, zerfällt sie in eine eigene Aussparung je Stück.

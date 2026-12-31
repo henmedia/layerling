@@ -130,7 +130,7 @@ export const LIGHT_LETTER_LIMITS: Record<LightLetterNumber, { min: number; max: 
 export const LIGHT_LETTER_STRIP_WIDTHS = [5, 8, 10, 12] as const;
 
 /** The most places chosen by hand in one sign. */
-export const MAX_LIGHT_LETTER_PLACES = 60;
+export const MAX_LIGHT_LETTER_PLACES = 300;
 
 /** The most letters, spaces and line breaks in one sign, and the most lines. */
 export const MAX_LIGHT_LETTERS_TEXT = 80;

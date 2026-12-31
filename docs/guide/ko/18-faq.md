@@ -620,6 +620,12 @@ layerling의 3MF에는 자체 플레이트가 들어 있지 않습니다. Bambu 
 
 자세히 보기: [내보내기](chapter:files-and-saving#exporting)
 
+### 프린터 베드보다 큰 것을 디자인할 수 있나요?
+
+네. {{ui:workspace.title}}의 {{ui:workspace.workplane}}에 있는 {{ui:workspace.size}} 목록에서는 2000 × 2000 mm까지 고를 수 있고, {{ui:workspace.width}} 및 {{ui:workspace.length}} 칸에는 각각 5000 mm까지 입력할 수 있습니다. 출력하려면 먼저 시작 페이지의 디자인 메뉴에서 {{ui:dashboard.openCopy}} 항목으로 사본을 만드세요. 다음 단계에서 부품들이 서로 떨어지기 때문입니다. 사본에서는 같은 곳의 {{ui:workspace.printer}} 목록에서 사용하는 프린터를 선택하세요. 그러면 모든 빌드 플레이트가 그 베드와 같은 크기가 됩니다. 너무 큰 부품은 선택한 다음 {{ui:editor.tool.split}} 도구의 {{ui:split.modeFit}} 모드로 나누세요. 그런 다음 아무것도 선택하지 않은 상태에서 {{ui:editor.tool.buildPlates}} 버튼을 클릭하고 막대에서 {{ui:plates.arrange}} 버튼을 클릭하세요. 플레이트에 들어가지 않는 것은 제자리에 남고, 공중에 떠 있는 부품은 선택한 뒤 [[D]] 키를 누르면 내려놓습니다.
+
+자세히 보기: [빌드 플레이트](chapter:view-and-workplane#build-plates)
+
 ### 색상을 슬라이서로 어떻게 가져가나요?
 
 3MF로 내보내세요. 모든 바디는 자신의 색상을 유지하며, 여러 색상으로 칠한 바디는 면에 칠한 색상 정보를 함께 담고 있습니다. Bambu Studio와 OrcaSlicer는 파일을 열 때 각 색상을 어떤 필라멘트에 연결할지 묻습니다. 각 바디는 해당 색상의 필라멘트로 배정되며 슬라이서에서 변경할 수 있습니다. 여러 색상으로 칠한 바디도 각 면이 해당 필라멘트로 칠해진 상태로 열리므로 OrcaSlicer와 이를 기반으로 한 슬라이서에서 색상을 그대로 인식합니다. 내보내기 창의 {{ui:export.colors.title}} 항목에는 슬라이서가 필라멘트 1, 2, 3 … 순서로 배정할 색상 목록이 번호와 함께 표시됩니다. 출력 시 색상이 바뀌어 나왔다면 각 번호에 어떤 필라멘트가 연결되었는지 확인하세요. 거의 비슷해 보이는 두 색상도 각각 다른 필라멘트가 되므로 {{ui:export.colors.merge}} 기능으로 하나로 합칠 수 있습니다.

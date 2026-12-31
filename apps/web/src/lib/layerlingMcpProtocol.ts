@@ -225,6 +225,7 @@ export type LayerlingMcpCommandName =
   | "cookie_cutter"
   | "make_adapter"
   | "flexi_joints"
+  | "jigsaw_puzzle"
   | "make_lid"
   | "make_mold"
   | "make_cable_channel"

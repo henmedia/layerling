@@ -620,6 +620,12 @@ Mai mult: [Exportul](chapter:files-and-saving#exporting)
 
 Mai mult: [Exportul](chapter:files-and-saving#exporting)
 
+### Pot proiecta ceva mai mare decât platforma imprimantei mele?
+
+Da: în {{ui:workspace.title}}, la {{ui:workspace.workplane}}, lista {{ui:workspace.size}} ajunge până la 2000 × 2000 mm, iar la {{ui:workspace.width}} și {{ui:workspace.length}} poți introduce până la 5000 mm. Pentru printare, fă mai întâi o copie cu {{ui:dashboard.openCopy}} din meniul proiectului de pe pagina de start, pentru că pașii următori îndepărtează piesele unele de altele. În copie, alege-ți imprimanta în același loc, la {{ui:workspace.printer}}: fiecare platformă de printare are atunci mărimea platformei ei. Selectează o piesă prea mare și taie-o cu {{ui:split.modeFit}} din {{ui:editor.tool.split}}. Apoi, fără nimic selectat, fă clic pe {{ui:editor.tool.buildPlates}} și, în bară, pe {{ui:plates.arrange}}; ce nu încape pe o platformă rămâne unde este, iar [[D]] coboară piesele selectate care atârnă în aer.
+
+Mai mult: [Platforme de printare](chapter:view-and-workplane#platforme-de-printare)
+
 ### Cum ajung culorile mele în slicer?
 
 Exportă 3MF. Fiecare corp își păstrează culoarea, iar un corp pictat în mai multe culori poartă vopseaua pe fețele sale. Bambu Studio și OrcaSlicer te întreabă la deschidere cum se asociază culorile cu filamentele tale. Fiecare corp intră pe filamentul culorii sale, pe care îl poți schimba în slicer; un corp cu mai multe culori are, în plus, fețele pictate cu filamentele lor, așa că OrcaSlicer și slicerele construite pe el preiau și aceste culori. Fereastra de export listează culorile sub {{ui:export.colors.title}}, numerotate în ordinea în care slicerul le face filamentele 1, 2, 3 …: dacă la printare culorile ies inversate, verifică ce filament a primit fiecare număr. Două culori care arată aproape la fel devin totuși două filamente; {{ui:export.colors.merge}} le face una singură.

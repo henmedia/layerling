@@ -705,7 +705,8 @@ export function rebuildWorkplane(
         // In the arrows' colours where the arrows stand (Discussion #1714).
         !muted && !extraPlate && workspace.showAxes,
       ));
-      const labelPalette = workplaneGridPalette(theme, lineColor, state.palette).major;
+      // The names follow the darker lines, their own colour included: a pale grid colour left them unreadable (#3269).
+      const labelPalette = workplaneGridPalette(theme, lineColor, state.palette, majorLineColor).major;
       // The design's name in the near left corner, so a screenshot of the scene
       // says what it shows - unless it was switched off as a distraction (#192).
       const cornerLabel = extraPlate ? { title: extraPlate.label, subtitle: "" } : firstPlateCornerLabel(workspace, projectName, plateLabel);

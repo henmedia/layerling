@@ -240,6 +240,31 @@ Um grupo é a exceção: dividido sem conectores, dá origem a dois grupos. Uma 
 
 Uma malha importada precisa de uma superfície fechada para ser dividida, agrupada ou cortada. Se tiver aberturas, como os olhos abertos de uma figura ou uma fenda numa digitalização, o layerling fecha-as primeiro com uma tampa plana e indica quantas fechou. Fecha aberturas pequenas e aberturas planas de qualquer tamanho; uma abertura grande cuja borda faça curva fica ao teu encargo, e a mensagem avisa-o. Fecha-a no programa de origem do modelo, ou com uma ferramenta de reparação de malhas, e volta a importá-la.
 
+## Puzzle
+
+{{ui:editor.tool.jigsaw}} na área {{ui:editor.section.splitShape}} corta um corpo plano nas peças de um puzzle. O corpo pode ter qualquer contorno: uma placa, um coração, uma placa com um nome, um desenho que tenhas importado. Uma imagem pintada nele, com {{ui:referenceImage.paint}} no cartão de uma imagem de referência, e as letras em relevo ou gravadas ficam nas peças, tal como os furos do corpo.
+
+![Uma placa azul com um coração em relevo, cortada em peças de puzzle, e ao lado o tabuleiro com os cortes desenhados no fundo.](shot:jigsaw-puzzle)
+
+Seleciona o corpo (vários corpos são unidos e os furos entre eles são subtraídos) e clica em {{ui:editor.tool.jigsaw}}. Linhas brancas no corpo mostram por onde vai ser cortado e acompanham cada definição:
+
+- {{ui:jigsaw.columns}} e {{ui:jigsaw.rows}}: quantas peças existem. Logo abaixo, a janela indica o tamanho de cada uma. Num corpo que não seja um retângulo, alguns pontos da borda seriam demasiado pequenos para uma peça própria; são unidos a uma vizinha, pelo que um coração fica com algumas peças a menos do que uma placa.
+- {{ui:jigsaw.play}}: o espaço em redor de cada peça, 0,2 mm no início. Depois de medires a folga da tua impressora com o teste de encaixe (no capítulo sobre impressão), parte desse valor.
+- {{ui:jigsaw.tabShape}} e {{ui:jigsaw.tabSize}}: {{ui:jigsaw.tabShape.round}} é a clássica cabeça redonda, {{ui:jigsaw.tabShape.wide}} é mais baixo e mais aberto, {{ui:jigsaw.tabShape.angular}} lembra um tapete puzzle para crianças. Cada cabeça é mais larga do que o seu pescoço, por isso as peças seguram-se umas às outras. Onde um encaixe ficaria demasiado perto da borda, de um furo ou de outro encaixe, desvia-se para o lado ou fica mais pequeno automaticamente.
+- {{ui:jigsaw.irregular}}: com 0, todos os cortes são direitos e as peças são parecidas; quanto mais alto o valor, mais claro fica que cada peça só tem um lugar.
+- {{ui:jigsaw.another}} volta a desenhar os cortes. O número em {{ui:jigsaw.seed}} traz de volta o mesmo puzzle.
+- {{ui:jigsaw.result}}: {{ui:jigsaw.result.place}} deixa as peças como no puzzle montado. Graças ao espaço entre elas, podes imprimi-las assim, todas de uma vez. {{ui:jigsaw.result.apart}} coloca cada peça à parte e {{ui:jigsaw.spread}} define a que distância.
+- {{ui:jigsaw.numbers}} grava um número na face inferior de cada peça, o que ajuda num puzzle sem imagem.
+- {{ui:jigsaw.tray}} acrescenta ao lado do puzzle um tabuleiro com rebordo. Com {{ui:jigsaw.trayLines}}, o fundo mostra onde vai cada peça, ideal para crianças pequenas.
+
+{{ui:jigsaw.apply}} coloca as peças no lugar do corpo, como um conjunto; com {{ui:editor.tool.ungroup}} podes mover as peças uma a uma, e basta anular uma vez para teres o corpo de volta. O tabuleiro é um corpo à parte. Um corpo que esteja de pé ou rodado é cortado na mesma em ângulo reto com a sua face plana.
+
+Se o corpo for exato, cada peça é também um corpo CAD exato: passa para um ficheiro STEP com paredes planas e curvas e aceita arredondamentos e chanfros. As peças de uma malha importada, como um STL, continuam a ser malhas, e o mesmo acontece com um tabuleiro que tenha no fundo os cortes de mais de 60 peças. A partir de cerca de 120 peças, o corte demora algum tempo; o máximo são 400.
+
+> **Dica:** Imprime primeiro um puzzle pequeno de 2 × 2 peças e vê se a folga é adequada à tua impressora. Se as peças só ficarem coladas em baixo, a primeira camada espalhou-se: ativa a compensação do pé de elefante no teu slicer. Uma placa com 3 a 4 mm de espessura é agradável de segurar.
+
+> **Crianças:** As peças pequenas não são para crianças com menos de 3 anos, que as podem engolir. O que passa pelo tubo de cartão de um rolo de papel higiénico é demasiado pequeno para elas.
+
 ## Separar peças
 
 Se uma forma for constituída por várias partes separadas, como texto feito de letras individuais, {{ui:inspector.separateParts}} separa-a em formas independentes. A opção também está no menu que obténs clicando com o botão direito do rato na forma. Funciona também para um furo: um furo de várias peças soltas, como as covas de uma tampa, separa-se num furo por cada peça.

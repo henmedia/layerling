@@ -240,6 +240,31 @@ A csoport kivétel: csatlakozók nélkül kettévágva két csoport lesz belőle
 
 Egy importált hálónak zárt felület kell ahhoz, hogy kettévágható, csoportosítható vagy kivágható legyen. Ha nyílások vannak rajta, például egy figura nyitva hagyott szemei vagy egy szkennelés repedése, a layerling előbb sík fedéllel lezárja őket, és megmondja, hányat zárt le. A kis nyílásokat és a bármekkora sík nyílásokat lezárja; egy nagy, hajló peremű nyílást rád hagy, és az üzenet ezt jelzi. Zárd le abban a programban, amelyből a modell származik, vagy egy hálójavító eszközzel, és importáld újra.
 
+## Kirakó
+
+A {{ui:editor.section.splitShape}} területen lévő {{ui:editor.tool.jigsaw}} egy lapos testet vág kirakódarabokra. A test körvonala bármilyen lehet: egy lap, egy szív, egy névtábla, egy importált rajz. A rá festett kép, amelyet egy mintakép kártyáján a {{ui:referenceImage.paint}} gombbal viszel fel, valamint a kiemelkedő és a bevésett betűk a darabokon maradnak, és megmaradnak a test lyukai is.
+
+![Kirakódarabokra vágott kék lap kiemelkedő szívvel, mellette a tálcája, az aljába vésett vágásokkal.](shot:jigsaw-puzzle)
+
+Jelöld ki a testet (több rész egyesül, a bennük lévő lyukak kivonódnak), és kattints a {{ui:editor.tool.jigsaw}} gombra. A testen fehér vonalak mutatják, hol lesz elvágva, és minden beállítást követnek:
+
+- {{ui:jigsaw.columns}} és {{ui:jigsaw.rows}}: hány darab legyen. Alatta az ablak kiírja, mekkora egy-egy darab. Ha a test nem téglalap, a szélén néhány hely túl kicsi lenne önálló darabnak; ezek a szomszédjukhoz kerülnek, így egy szív néhány darabbal kevesebből áll, mint egy lap.
+- {{ui:jigsaw.play}}: a rés minden darab körül, kezdetben 0,2 mm. Ha a nyomtatód hézagát megmérted az illesztési próbával (a nyomtatásról szóló fejezetben), ebből indul.
+- {{ui:jigsaw.tabShape}} és {{ui:jigsaw.tabSize}}: a {{ui:jigsaw.tabShape.round}} a klasszikus gömbölyű fül, a {{ui:jigsaw.tabShape.wide}} laposabb és szélesebb, a {{ui:jigsaw.tabShape.angular}} olyan, mint egy gyerekszobai puzzle-szőnyeg. Minden fül feje szélesebb a nyakánál, ezért a darabok egymásba kapaszkodnak. Ha egy fül túl közel kerülne a szélhez, egy lyukhoz vagy egy másik fülhöz, félrehúzódik, vagy magától kisebb lesz.
+- {{ui:jigsaw.irregular}}: 0-nál minden vágás egyenes, és a darabok hasonlítanak egymásra; minél nagyobb az érték, annál egyértelműbb, hogy minden darabnak csak egy helye van.
+- A {{ui:jigsaw.another}} újrakeveri a vágásokat. A {{ui:jigsaw.seed}} alatti szám ugyanazt a kirakót hozza vissza.
+- {{ui:jigsaw.result}}: {{ui:jigsaw.result.place}} a darabok úgy maradnak, ahogy a kész kirakóban fekszenek; a köztük lévő résnek köszönhetően így egyszerre kinyomtathatod mindet. {{ui:jigsaw.result.apart}} minden darab magában fekszik, és {{ui:jigsaw.spread}} adja meg, milyen messze egymástól.
+- A {{ui:jigsaw.numbers}} minden darab aljába számot vés, ami sokat segít, ha a kirakón nincs kép.
+- A {{ui:jigsaw.tray}} peremes tálcát tesz a kirakó mellé. A {{ui:jigsaw.trayLines}} bekapcsolásával a tálca alján látszik, melyik darab hová kerül; ez a kisgyerekeknek nagy segítség.
+
+A {{ui:jigsaw.apply}} a test helyére teszi a darabokat, egy kötegben. A {{ui:editor.tool.ungroup}} után egyenként is mozgathatod őket, és egyetlen visszavonás visszahozza a testet. A tálca önálló test. Az álló vagy elforgatva fekvő testet is a lapos oldalára merőlegesen vágja el.
+
+Ha a test pontos, minden darab is pontos CAD-test: sík és íves falakkal kerül a STEP-fájlba, és lekerekíthető, letörhető. Egy importált háló, például egy STL darabjai hálók maradnak, ahogy az a tálca is, amelynek az alján 60-nál több darab vágásai vannak. Nagyjából 120 darabtól a vágás eltart egy ideig; legfeljebb 400 darab lehet.
+
+> **Tipp:** Előbb nyomtass ki egy kis, 2 × 2 darabos kirakót, és nézd meg, illik-e a hézag a nyomtatódhoz. Ha a darabok csak alul ragadnak össze, az első réteg szétterült: kapcsold be a szeletelődben az elefántláb-kompenzációt. A 3–4 mm vastag lap kellemesen fekszik a kézben.
+
+> **Gyerekek:** A kis darabok nem valók 3 év alatti gyerekeknek, mert lenyelhetik őket. Ami átfér egy vécépapír-guriga papírhengerén, az túl kicsi nekik.
+
 ## Részek szétválasztása
 
 Ha egy alakzat több különálló darabból áll, például egyes betűkből álló szöveg, a {{ui:inspector.separateParts}} önálló alakzatokra bontja. A tétel a formán jobb gombbal megnyitott menüben is megtalálható. Lyukra is működik: a több különálló darabból álló lyuk, például egy fedél mélyedései, darabonként egy-egy lyukra esik szét.

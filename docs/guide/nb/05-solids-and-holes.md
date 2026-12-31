@@ -240,6 +240,31 @@ En gruppe er unntaket: hvis den deles uten koblinger, blir den til to grupper. E
 
 Et importert nett må ha en lukket overflate for å kunne deles, grupperes eller skjæres i. Hvis det har åpninger, for eksempel åpne øyne på en figur eller en sprekk i en skanning, lukker layerling dem først med et flatt lokk og oppgir hvor mange som ble lukket. Det lukker små åpninger og flate åpninger av enhver størrelse; en stor åpning med buet kant overlates til deg, og meldingen sier fra om det. Lukk den i programmet modellen kommer fra, eller med et verktøy for nettreparasjon, og importer den på nytt.
 
+## Puslespill
+
+Verktøyet {{ui:editor.tool.jigsaw}} i området {{ui:editor.section.splitShape}} skjærer et flatt legeme opp i brikkene til et puslespill. Legemet kan ha hvilket som helst omriss: en plate, et hjerte, et navneskilt, en tegning du har importert. Et bilde som er malt på det, med {{ui:referenceImage.paint}} på kortet til et referansebilde, og opphøyde eller graverte bokstaver blir værende på brikkene, og det gjør også hull i legemet.
+
+![En blå plate med et opphøyd hjerte, skåret opp i puslespillbrikker, med brettet ved siden av og snittene gravert i bunnen av det.](shot:jigsaw-puzzle)
+
+Velg legemet (flere deler slås sammen, og hull blant dem skjæres bort) og klikk på {{ui:editor.tool.jigsaw}}. Hvite linjer på legemet viser hvor det kommer til å bli skåret, og følger med når du endrer en innstilling:
+
+- {{ui:jigsaw.columns}} og {{ui:jigsaw.rows}}: hvor mange brikker det blir. Under står det hvor stor hver av dem er. På et legeme som ikke er et rektangel, ville noen steder ved kanten blitt for små til en egen brikke; de slås sammen med en nabobrikke, så et hjerte får noen færre brikker enn en plate.
+- {{ui:jigsaw.play}}: mellomrommet rundt hver brikke, 0,2 mm fra start. Når du har målt skriverens spillerom med pasningstesten (i kapittelet om utskrift), starter klaringen fra den verdien.
+- {{ui:jigsaw.tabShape}} og {{ui:jigsaw.tabSize}}: {{ui:jigsaw.tabShape.round}} er den klassiske knotten, {{ui:jigsaw.tabShape.wide}} er lavere og bredere, {{ui:jigsaw.tabShape.angular}} ligner på en puslespillmatte for barn. Hvert hode er bredere enn halsen sin, så brikkene holder i hverandre. Hvis en tapp ville kommet for nær kanten, et hull eller en annen tapp, flytter den seg til siden eller blir automatisk mindre.
+- {{ui:jigsaw.irregular}}: ved 0 er alle snitt rette, og brikkene ligner på hverandre; jo høyere verdien er, desto tydeligere har hver brikke bare én plass.
+- {{ui:jigsaw.another}} blander snittene på nytt. Tallet under {{ui:jigsaw.seed}} gir det samme puslespillet igjen.
+- {{ui:jigsaw.result}}: {{ui:jigsaw.result.place}} lar brikkene ligge som i det ferdige puslespillet. Takket være mellomrommet kan du skrive ut alle på én gang slik de ligger. {{ui:jigsaw.result.apart}} legger brikkene fra hverandre, og {{ui:jigsaw.spread}} bestemmer hvor langt.
+- {{ui:jigsaw.numbers}} graverer et nummer i undersiden av hver brikke. Det hjelper når puslespillet ikke har noe bilde.
+- {{ui:jigsaw.tray}} legger et brett med kant ved siden av. Med {{ui:jigsaw.trayLines}} ser man hvor hver brikke skal ligge, og det er fint for små barn.
+
+Knappen {{ui:jigsaw.apply}} setter brikkene i stedet for legemet, samlet i en bunt. Med {{ui:editor.tool.ungroup}} kan du flytte enkeltbrikker, og ett Angre henter legemet tilbake. Brettet er et eget legeme. Et legeme som står oppreist eller ligger dreid, skjæres likevel vinkelrett på den flate siden sin.
+
+Er legemet eksakt, er hver brikke også et eksakt CAD-legeme: den blir med i en STEP-fil med plane og runde vegger og kan få avrundinger og faser. Brikkene fra et importert nett, for eksempel en STL, forblir nett, og det gjør også et brett med snittene til mer enn 60 brikker i bunnen. Fra omtrent 120 brikker tar det litt tid å skjære; 400 er det høyeste antallet.
+
+> **Tips:** Skriv først ut et lite puslespill på 2 × 2 brikker og se om klaringen passer til skriveren din. Henger brikkene bare sammen nederst, har det første laget flytt ut: slå på kompensasjonen for elefantfot i sliceren. En plate på 3 til 4 mm ligger godt i hånden.
+
+> **Barn:** Små brikker er ikke noe for barn under 3 år, som kan komme til å svelge dem. Alt som går gjennom papprøret i en dorull, er for smått for dem.
+
 ## Skille deler
 
 Hvis en form består av flere atskilte deler, for eksempel en tekst laget av enkeltbokstaver, deler {{ui:inspector.separateParts}} den opp i selvstendige former. Valget finnes også i menyen som åpnes når du høyreklikker på formen. Det virker også for et hull: et hull av flere løse deler, som fordypningene i et lokk, deles i ett hull for hver del.

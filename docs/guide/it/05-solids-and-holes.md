@@ -240,6 +240,31 @@ Un gruppo fa eccezione: diviso senza connettori, diventa due gruppi. Una parte a
 
 Una mesh importata ha bisogno di una superficie chiusa per poter essere divisa, raggruppata o tagliata. Se presenta aperture, come gli occhi lasciati aperti di una statuina o una crepa in una scansione, layerling le chiude prima con un tappo piano e indica quante ne ha chiuse. Chiude piccole aperture e aperture piane di qualsiasi dimensione; un’apertura grande con un bordo curvo resta affidata a te, e il messaggio lo segnala. Chiudila nel programma da cui proviene il modello, o con uno strumento di riparazione mesh, e importala di nuovo.
 
+## Puzzle
+
+{{ui:editor.tool.jigsaw}} nell'area {{ui:editor.section.splitShape}} taglia un corpo piatto nei pezzi di un puzzle. Il corpo può avere qualsiasi contorno: una piastra, un cuore, una targhetta con il nome, un disegno importato. Un'immagine dipinta sopra, con {{ui:referenceImage.paint}} nella scheda di un'immagine di riferimento, e le lettere in rilievo o incise restano sui pezzi, e così anche i fori del corpo.
+
+![Una piastra blu con un cuore in rilievo, tagliata in pezzi di puzzle, e accanto il suo vassoio con i tagli disegnati sul fondo.](shot:jigsaw-puzzle)
+
+Seleziona il corpo (più corpi vengono uniti, i fori tra di essi sottratti) e fai clic su {{ui:editor.tool.jigsaw}}. Linee bianche sul corpo mostrano dove verrà tagliato e si adattano a ogni impostazione:
+
+- {{ui:jigsaw.columns}} e {{ui:jigsaw.rows}}: quanti pezzi ci sono. Sotto, la finestra dice quanto è grande ciascuno. In un corpo che non è un rettangolo, alcuni punti sul bordo sarebbero troppo piccoli per un pezzo a sé; vengono uniti a un pezzo vicino, quindi un cuore ha qualche pezzo in meno di una piastra.
+- {{ui:jigsaw.play}}: lo spazio tutto intorno a ogni pezzo, all'inizio 0,2 mm. Una volta misurato il gioco della tua stampante con la prova di accoppiamento (nel capitolo sulla stampa), parte da lì.
+- {{ui:jigsaw.tabShape}} e {{ui:jigsaw.tabSize}}: {{ui:jigsaw.tabShape.round}} è la classica testa tonda, {{ui:jigsaw.tabShape.wide}} è più bassa e più ampia, {{ui:jigsaw.tabShape.angular}} ricorda un tappeto puzzle per bambini. Ogni testa è più larga del suo collo, perciò i pezzi restano agganciati tra loro. Dove una linguetta finirebbe troppo vicina al bordo, a un foro o a un'altra linguetta, si sposta di lato o si rimpicciolisce da sola.
+- {{ui:jigsaw.irregular}}: a 0 tutti i tagli sono dritti e i pezzi si somigliano; più alto è il valore, più è chiaro che ogni pezzo ha un solo posto.
+- {{ui:jigsaw.another}} ridisegna i tagli. Con il numero in {{ui:jigsaw.seed}} torna lo stesso puzzle.
+- {{ui:jigsaw.result}}: {{ui:jigsaw.result.place}} lascia i pezzi come nel puzzle finito. Grazie allo spazio tra l'uno e l'altro puoi stamparli così, tutti in una volta. {{ui:jigsaw.result.apart}} dispone ogni pezzo per conto suo, {{ui:jigsaw.spread}} stabilisce a che distanza.
+- {{ui:jigsaw.numbers}} incide un numero sotto ogni pezzo, utile per un puzzle senza immagine.
+- {{ui:jigsaw.tray}} aggiunge accanto al puzzle un vassoio con il bordo. Con {{ui:jigsaw.trayLines}} il fondo mostra dove va ogni pezzo: l'ideale per i bambini piccoli.
+
+{{ui:jigsaw.apply}} mette i pezzi al posto del corpo, come insieme; con {{ui:editor.tool.ungroup}} puoi spostare i pezzi uno per uno, e basta annullare una volta per riavere il corpo. Il vassoio è un corpo a sé. Un corpo in piedi o ruotato viene comunque tagliato perpendicolarmente alla sua faccia piatta.
+
+Se il corpo è esatto, anche ogni pezzo è un corpo CAD esatto: passa in un file STEP con le sue pareti piane e curve e si può raccordare e smussare. I pezzi di una mesh importata, come un STL, restano mesh, e lo stesso vale per un vassoio che porta sul fondo i tagli di più di 60 pezzi. Da circa 120 pezzi in su il taglio richiede un po' di tempo; il massimo è 400.
+
+> **Suggerimento:** Stampa prima un piccolo puzzle di 2 × 2 pezzi e guarda se il gioco è adatto alla tua stampante. Se i pezzi restano attaccati solo in basso, il primo strato si è allargato: attiva nel tuo slicer la compensazione del piede d'elefante. Una piastra spessa da 3 a 4 mm si tiene bene in mano.
+
+> **Bambini:** I pezzi piccoli non sono adatti ai bambini sotto i 3 anni, che potrebbero ingoiarli. Tutto ciò che passa nel tubo di cartone di un rotolo di carta igienica è troppo piccolo per loro.
+
 ## Separare le parti
 
 Se una forma è composta da più elementi separati, come un testo formato da lettere indipendenti, {{ui:inspector.separateParts}} li divide in forme autonome. Trovi il comando anche nel menu che si apre facendo clic destro sulla forma. Funziona anche per un foro: un foro composto da più pezzi sciolti, come gli incavi di un coperchio, si separa in un foro per ciascun pezzo.
