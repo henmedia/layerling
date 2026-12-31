@@ -167,6 +167,8 @@ describe("sides at an angle (Discussion #3292)", () => {
   it("an AI's angle 0 sets a side upright that was tapered by its sizes", () => {
     const shape = box({ taperTopWidth: 10, taperBottomWidth: 30 });
     expect(ends(change(shape, taperAngleRequest(shape, { taperAngleWidth: 0 }))).topWidth).toBeCloseTo(30, 6);
+    const low = { taperBottomWidth: 10, taperAngleWidth: 0 };
+    expect(ends(change(box(), { taperBottomWidth: 10, ...taperAngleRequest(box(), low) })).topWidth).toBeCloseTo(10, 6);
     const both = { taperTopWidth: 10, taperAngleWidth: 0 };
     expect(ends(change(box(), { taperTopWidth: 10, ...taperAngleRequest(box(), both) })).topWidth).toBeCloseTo(30, 6);
   });

@@ -27708,6 +27708,8 @@ export function LayerlingEditor({
         // Die Verjuengung liest sich aus demselben Objekt, das der Befehl gerade
         // umbaut - erst Breite und Tiefe anwenden, dann die Kanten darauf.
         Object.assign(patch, mcpTaperPatch({ ...target, ...patch }, params, shapeDimensionLimit(workspaceSettingsRef.current, target.kind, DEFAULT_TAPER_DIMENSION_MAX)));
+        // The angles asked for (Discussion #3292) are known from here on, so that a pipe's bell counts it as tapered; the ends follow last.
+        Object.assign(patch, taperAngleRequest(target, params));
         Object.assign(patch, mcpExtrudeDeformPatch({ ...target, ...patch }, params));
         Object.assign(patch, mcpSlopePatch(target, params));
         // The roof's mark (#1931) is no shape default (a saved polygon default must not turn every polygon into a
@@ -27914,7 +27916,7 @@ export function LayerlingEditor({
           }
         }
         if (target.kind === "tube" || target.kind === "ring") {
-          Object.assign(patch, reconcileTubeBellPatch(target, { ...patch, ...taperAngleRequest(target, params) }));
+          Object.assign(patch, reconcileTubeBellPatch(target, patch));
           assertMcpTubeBellResult(target, { ...target, ...patch }, params);
         }
         if (target.kind === "bentTube" && MCP_BENT_TUBE_KEYS.some((key) => params[key] !== undefined)) {
@@ -28133,7 +28135,7 @@ export function LayerlingEditor({
         // A cone's radii, a pyramid's top, a lean and a taper follow a new width or depth, as a typed measure moves them.
         Object.assign(patch, mcpFootprintSizePatch(target, patch, params));
         // Sides at an angle (Discussion #3292), given in this call or kept from before: the taper's ends follow.
-        Object.assign(patch, withTaperAngles(target, { ...patch, ...taperAngleRequest(target, params) }));
+        Object.assign(patch, withTaperAngles(target, patch));
         const pivotRequest = mcpPivotRequest(params.rotationPivot);
         const withPivotRequest = (shape: WorkplaneShape) => pivotRequest === undefined
           ? shape
