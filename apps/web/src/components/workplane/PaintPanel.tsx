@@ -358,7 +358,7 @@ export function PaintPanel({
       </div>
       {replaceable.length ? (
         <div className="paint-gaps paint-replace">
-          <span>{t("paint.replace")}</span>
+          <span {...settingHintProps(t("paint.replace"), t("paint.replaceHint"))}>{t("paint.replace")}</span>
           <div className="paint-color-row">{swatches(t("paint.replace"), replaceable, replaceFrom, setReplaceChoice)}</div>
           <button
             type="button"
