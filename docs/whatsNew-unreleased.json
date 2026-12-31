@@ -1,6 +1,51 @@
 [
   {
     "title": {
+      "en": "New: Drilling jig",
+      "de": "Neu: Bohrschablone",
+      "da": "Nyt: Boreskabelon"
+    },
+    "body": {
+      "en": "A printed plate guides your drill, so holes in wood or metal land exactly where they are in the design. Choose the screw and the drill follows; stops hold the plate at the edge of the workpiece.\n\nIt works for new spots and for the round holes a face already has, on flat faces, discs and pipes. You find it among the holes in the shape library and in the Thread insert window.",
+      "de": "Eine gedruckte Platte führt den Bohrer, damit Löcher in Holz oder Metall genau dort sitzen wie im Entwurf. Wähle die Schraube, der passende Bohrer ergibt sich daraus; Anschläge halten die Platte an der Kante des Werkstücks.\n\nDas geht für neue Stellen und für die runden Löcher, die eine Fläche schon hat, auf ebenen Flächen, Scheiben und Rohren. Du findest sie bei den Löchern in der Formenbibliothek und im Fenster des Gewindeeinsatzes.",
+      "da": "En printet plade styrer boret, så huller i træ eller metal sidder præcis som i designet. Vælg skruen, så følger boret med; anslag holder pladen mod kanten af emnet.\n\nDet virker til nye steder og til de runde huller, en flade allerede har, på plane flader, skiver og rør. Du finder den blandt hullerne i formbiblioteket og i vinduet til gevindindsatsen."
+    },
+    "image": {
+      "file": "drilling-jig.jpg",
+      "width": 1200,
+      "height": 770
+    },
+    "guide": {
+      "section": "drillJig"
+    }
+  },
+  {
+    "title": {
+      "en": "Thread insert and magnet pocket: several holes at once",
+      "de": "Gewindeeinsatz und Magnet-Tasche: mehrere Löcher auf einmal",
+      "da": "Gevindindsats og magnetlomme: flere huller på én gang"
+    },
+    "body": {
+      "en": "Set the holes in a row, in a circle, along the edge or in the corners, and the same again on the opposite side or on other faces. On a ring, one click finds the middle. You see every hole beforehand: green fits, red does not.",
+      "de": "Setze die Löcher in einer Reihe, im Kreis, entlang der Kante oder in den Ecken, und dasselbe noch einmal auf der gegenüberliegenden Seite oder auf anderen Flächen. Auf einem Ring findet ein Klick die Mitte. Du siehst jedes Loch vorher: Grün passt, Rot nicht.",
+      "da": "Sæt hullerne i en række, i en cirkel, langs kanten eller i hjørnerne, og det samme igen på den modsatte side eller på andre flader. På en ring finder ét klik midten. Du ser hvert hul på forhånd: grøn passer, rød gør ikke."
+    },
+    "image": {
+      "file": "several-inserts.jpg",
+      "width": 1200,
+      "height": 690
+    },
+    "guide": [
+      {
+        "section": "threadInsert"
+      },
+      {
+        "section": "magnetPocket"
+      }
+    ]
+  },
+  {
+    "title": {
       "en": "Ribbon: right-click a group to set it up",
       "de": "Menüband: eine Gruppe per Rechtsklick einstellen",
       "da": "Båndet: indstil en gruppe med højreklik"

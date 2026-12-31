@@ -216,10 +216,24 @@ Un inserto roscado térmico se presiona en una pieza de plástico con un soldado
 
 1. Elige el {{ui:threadInsert.size}} en la ventana: M2 a M8, los cortos M3, M4 y M5, o 1/4-20. Con {{ui:threadInsert.custom}} escribes el diámetro del orificio y la longitud del inserto; la pared que debe quedar alrededor del orificio se deduce del diámetro. La ventana muestra el diámetro y la profundidad del orificio y esa pared.
 2. Haz clic en el punto del cuerpo. Sirve una cara plana y también la pared exterior de un cilindro o un tubo; cualquier otra curva se rechaza con un aviso. Un anillo muestra el orificio: verde donde el cuerpo tiene la pared junto al orificio y la profundidad detrás que necesita el inserto, rojo donde falta una de las dos. El rojo indica cuál y cuánto, y qué ancho debe tener el cuerpo alrededor del orificio.
-3. Mueve el anillo arrastrando sobre el cuerpo, o escribe la distancia al borde izquierdo y al inferior de una cara plana en {{ui:threadInsert.position}}. {{ui:threadInsert.center}} lo coloca en el centro de la cara, que indica la marca morada. Cada movimiento se vuelve a medir. {{ui:threadInsert.corner}} elige la esquina desde la que se cuentan las distancias, y {{ui:threadInsert.allCorners}} hace uno en cada una de las cuatro esquinas a esas distancias. La ventana {{ui:magnetPocket.title}} también tiene ambas; allí la pieza que toca la cara no recibe bolsillo cuando se hacen los cuatro.
+3. Mueve el anillo arrastrando sobre el cuerpo, o escribe la distancia al borde izquierdo y al inferior de una cara plana en {{ui:threadInsert.position}}. {{ui:threadInsert.center}} lo coloca en el centro de la cara, que indica la marca morada. Cada movimiento se vuelve a medir. {{ui:threadInsert.corner}} elige la esquina desde la que se cuentan las distancias. Si quieres más de un orificio, consulta la sección siguiente.
 4. {{ui:threadInsert.repick}} elige otro punto y [[Esc]] cierra la herramienta. Solo {{ui:threadInsert.apply}} hace el orificio, y solo donde el anillo está en verde. Después la herramienta sigue abierta en la pieza, así que el siguiente clic empieza el siguiente orificio; {{ui:threadInsert.done}} la cierra. Si no hay nada seleccionado, la herramienta espera a que hagas clic en la pieza.
 
 El orificio es una forma de orificio normal agrupada con el cuerpo, igual que los orificios del patrón de orificios, y el núcleo CAD lo corta como un cilindro exacto, así que el taladro es exacto. {{ui:editor.tool.ungroup}} vuelve a liberar el orificio. Es tan profundo como largo es el inserto y sobresale un poco de la cara para que se abra limpiamente. Una IA puede hacer lo mismo a través del puente MCP con `layerling_thread_insert` (consulta el capítulo [IA con MCP](chapter:ai-with-mcp)).
+
+## Varios orificios a la vez
+
+Las ventanas {{ui:threadInsert.title}} y {{ui:magnetPocket.title}} hacen al principio un solo orificio. En {{ui:spots.arrangement}} puedes repartir varios a partir del punto en el que hiciste clic, sobre una cara plana o en la pared exterior de un cilindro o un tubo:
+
+- **{{ui:spots.arrangement.row}}:** indica cuántos. Con {{ui:spots.row.by.edges}} ocupan toda la cara de un borde a otro; con {{ui:spots.row.by.spacing}} decides a qué distancia están unos de otros. La fila va por el lado más largo de la cara hasta que elijas otra {{ui:spots.row.angle}}.
+- **{{ui:spots.arrangement.circle}}:** alrededor del punto, del {{ui:spots.circle.center.face}} o de su {{ui:spots.circle.center.round}}. En un anillo basta un clic en cualquier sitio: el círculo toma el centro del anillo y pasa por el medio de su pared. Una {{ui:spots.circle.span}} de menos de 360° da un arco.
+- **{{ui:spots.arrangement.edge}}:** toda la vuelta a la misma distancia del borde, por ejemplo para la tapa de una caja con esquinas redondeadas, por número o por distancia y, si quieres, con un orificio en cada esquina.
+- **{{ui:threadInsert.allCorners}}:** a las mismas distancias de los lados que el punto.
+- **{{ui:spots.arrangement.round}}:** en un cilindro o un tubo, los orificios dan la vuelta a la pared y todos apuntan a su eje.
+
+Un anillo marca cada punto antes de que se haga nada: verde si cabe, rojo si no, y la ventana da el motivo para los números que aparecen junto a los anillos rojos. Un solo punto rojo los bloquea todos; marca {{ui:spots.leaveOut}} para hacer los demás. {{ui:spots.side}} repite los orificios: {{ui:spots.side.opposite}} los pone justo detrás de los primeros y {{ui:spots.side.faces}} los pone en cada cara en la que hagas clic, a las mismas distancias de la esquina elegida. Todos los orificios son un solo paso, así que basta deshacer una vez para quitarlos todos. Si haces varios alojamientos para imán, la pieza que toca la cara no recibe ninguno.
+
+![Cuatro insertos roscados en la pared de un anillo: un clic propone el centro y el diámetro del círculo.](shot:several-holes)
 
 ## Alojamiento para imán
 
@@ -233,6 +247,20 @@ Quien pinta figuras pone pequeños imanes redondos en las uniones de una figura 
 ![La ventana del alojamiento para imán: el anillo marca el lugar del imán y el cilindro transparente de encima recibe el mismo alojamiento.](shot:magnet-pocket)
 
 Cada alojamiento es un agujero normal agrupado con su pieza; {{ui:editor.tool.ungroup}} lo libera. Antes de meter los imanes, junta cada par para que se atraiga y marca la cara exterior. La herramienta de dividir también ofrece imanes como conector. Una IA hace lo mismo con `layerling_magnet_pocket` (ver el capítulo [IA con MCP](chapter:ai-with-mcp)).
+
+## Plantilla de taladrado
+
+Para atornillar una pieza impresa a una madera o a un metal, hay que hacer allí los mismos orificios. La {{ui:drillJig.title}} es una placa impresa con orificios de guía: la pones sobre la pieza de trabajo, y ella lleva la broca al sitio correcto y la mantiene vertical. La pieza que sirve de modelo no cambia. Si solo quieres taladrar una tabla, dibuja una caja del tamaño de la tabla y haz la plantilla a partir de ella.
+
+![{{ui:drillJig.title}}](shot:tool-shape-drill-jig)
+
+1. Selecciona un cuerpo, abre la biblioteca de formas y haz clic en {{ui:drillJig.title}} en {{ui:library.section.holes}}. Después haz clic en la cara sobre la que irá la plantilla. Si esa cara tiene orificios redondos, la plantilla usa esos, ya sean de insertos roscados, de un patrón de orificios, hechos a mano o de una pieza importada; con {{ui:drillJig.source.spots}} repartes otros, con las mismas disposiciones de la sección anterior. En la ventana del inserto roscado, {{ui:drillJig.fromSpots}} abre la plantilla con los puntos que has puesto allí.
+2. {{ui:drillJig.use}} indica para qué es el orificio y {{ui:drillJig.size}} ajusta la broca que le corresponde, para M2 a M8, #4-40 a 5/16-18 y los tornillos para madera habituales. {{ui:drillJig.use.own}} admite cualquier broca. Con {{ui:drillJig.bushing}}, los orificios de guía se hacen para casquillos de acero que metes a presión; la ventana indica cuál va con tu broca.
+3. {{ui:drillJig.stop}} ofrece lo que va bien con la cara: paredes que bajan por un borde o por dos, un tetón para una abertura redonda o un aro que rodea un disco. {{ui:drillJig.marks}} añade líneas finas y muescas, para poner la plantilla sobre una cruz trazada en la pieza de trabajo.
+4. {{ui:drillJig.thickness}} es la longitud en la que la broca va guiada; con el doble de su diámetro como mínimo entra recta. {{ui:drillJig.label}} pone el tamaño en la cara de arriba, y con {{ui:drillJig.screws}} fijas la plantilla donde no llega ningún sargento. El resto está en {{ui:supportRib.more}}.
+5. {{ui:drillJig.apply}} coloca la plantilla junto a la pieza, tal como se imprime sin soportes. Si esta pieza se va a atornillar a la pieza de trabajo y taladras desde ese lado, marca {{ui:drillJig.mirror}}: vistos desde ahí, los orificios quedan al revés.
+
+En la pared de un tubo, la plantilla tiene forma de silla de montar; si los orificios dan la vuelta al tubo, es un manguito que se mete por su extremo. Prueba la broca en la primera impresión: si entra demasiado justa, aumenta un poco la {{ui:drillJig.play}}. La plantilla es un grupo normal de cajas y cilindros, exacto también en un archivo STEP, y {{ui:editor.tool.ungroup}} la separa en sus partes. Una IA hace una con `layerling_drilling_jig` (consulta el capítulo [IA con MCP](chapter:ai-with-mcp)).
 
 ## Empujar una cara hacia fuera o hacia dentro
 

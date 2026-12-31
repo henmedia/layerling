@@ -155,6 +155,10 @@
   "about": "Seçili gövdeye mıknatıs yuvası açan bir araç. Şekil olarak yerleştirilmez.",
   "example": "Vidasız, manyetik bir kapak."
  },
+ "drillJig": {
+  "about": "Seçili gövdedeki noktalardan veya deliklerden kılavuz delikli bir plaka yapan bir araç. Şekil olarak yerleştirilmez.",
+  "example": "Basılı bir braketin deliklerini bir tahtaya delmek."
+ },
  "thread": {
   "about": "Dişli çubuk, vida, somun ya da diş açılmış delik.",
   "example": "Bir M8 düğme ve ona uyan dişli delik."

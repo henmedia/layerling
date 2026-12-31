@@ -554,7 +554,11 @@ type WorkplaneViewportProps = {
   /** The faces "Align faces" picked so far; they stay lit until it applies or closes (Discussion #2136). */
   mateFaceMarks?: { pick: LayFlatPick; role: FaceMark["role"] }[];
   /** Thread insert placement: a true world-space ring on the selected surface. */
-  threadInsertPreview?: { origin: {x:number;y:number;z:number}; normal: {x:number;y:number;z:number}; diameter:number; allowed:boolean; partner?: { origin: {x:number;y:number;z:number}; normal: {x:number;y:number;z:number}; allowed:boolean } } | null;
+  threadInsertPreview?: { origin: {x:number;y:number;z:number}; normal: {x:number;y:number;z:number}; diameter:number; allowed:boolean; partner?: { origin: {x:number;y:number;z:number}; normal: {x:number;y:number;z:number}; allowed:boolean };
+    /** Several spots at once, each with its ring instead of the one above; a blocked one has the number it goes by in the window. */
+    spots?: { origin: {x:number;y:number;z:number}; normal: {x:number;y:number;z:number}; allowed:boolean; number?:number }[];
+    /** The middle of a circle of spots: a cross, no ring. */
+    middle?: { origin: {x:number;y:number;z:number}; normal: {x:number;y:number;z:number} } } | null;
   threadInsertCenter?: {point:{x:number;y:number;z:number};normal:{x:number;y:number;z:number}} | null;
   onThreadInsertDragPick?: (pick: LayFlatPick | null) => void;
   /**
@@ -3360,7 +3364,7 @@ export function WorkplaneViewport({
     const state = threeRef.current;
     if (!state || !threadInsertPreview || !Number.isFinite(threadInsertPreview.diameter) || threadInsertPreview.diameter <= 0) return;
     const radius = threadInsertPreview.diameter/2;
-    const marker=(origin:{x:number;y:number;z:number},normal:{x:number;y:number;z:number},allowed:boolean)=>{
+    const marker=(origin:{x:number;y:number;z:number},normal:{x:number;y:number;z:number},allowed:boolean,among=false)=>{
       const n = new THREE.Vector3(normal.x,normal.y,normal.z).normalize();
       const center = new THREE.Vector3(origin.x,origin.y,origin.z).addScaledVector(n,0.025);
       const u = new THREE.Vector3(0,1,0);
@@ -3380,6 +3384,11 @@ export function WorkplaneViewport({
         mesh.renderOrder=order;
         return mesh;
       };
+      // The hole itself, tinted: on a part of the ring's own colour, or seen from far off, the ring alone is easily missed.
+      const fill=new THREE.Mesh(new THREE.CircleGeometry(radius,64),new THREE.MeshBasicMaterial({color,side:THREE.DoubleSide,transparent:true,opacity:.5,depthTest:false,depthWrite:false}));
+      fill.position.copy(center);
+      fill.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,1),n);
+      fill.renderOrder=9997;
       const halo=annulus(0.62,0xffffff,9998);
       const ring=annulus(0.34,color,9999);
       const bars = new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints([
@@ -3387,19 +3396,87 @@ export function WorkplaneViewport({
         center.clone().addScaledVector(w,-radius*.35),center.clone().addScaledVector(w,radius*.35)
       ]),new THREE.LineBasicMaterial({color,depthTest:false,depthWrite:false}));
       bars.renderOrder=10000;
-      return [halo,ring,bars];
+      const marks:(THREE.Mesh|THREE.LineSegments)[]=[fill,halo,ring,bars];
+      // Seen from behind, through the part, a ring is only hinted at: the holes on the far side are told from the near ones.
+      marks.forEach((mark)=>{
+        const material=mark.material as THREE.Material;
+        const full=material.opacity;
+        material.transparent=true;
+        mark.onBeforeRender=(_renderer,_scene,camera)=>{
+          const facing=(camera as THREE.OrthographicCamera).isOrthographicCamera
+            ? -camera.getWorldDirection(new THREE.Vector3()).dot(n)
+            : camera.position.clone().sub(center).dot(n);
+          material.opacity=facing>=0 && !among ? full : full*.22;
+        };
+      });
+      if (!among) return marks;
+      // Among several, one behind a part of the body is no more than hinted at too: what is drawn in full goes by the depth.
+      return [...marks,...marks.map((mark)=>{
+        const shown=mark.clone() as typeof mark;
+        const material=(mark.material as THREE.MeshBasicMaterial).clone();
+        material.depthTest=true;
+        material.polygonOffset=true;
+        material.polygonOffsetFactor=-4;
+        material.polygonOffsetUnits=-8;
+        shown.material=material;
+        return shown;
+      })];
+    };
+    // The number of a spot that does not fit, beside its ring, as the window names it.
+    const numbered=(spot:{origin:{x:number;y:number;z:number};normal:{x:number;y:number;z:number}},number:number)=>{
+      const canvas=document.createElement("canvas");
+      canvas.width=canvas.height=64;
+      const context=canvas.getContext("2d");
+      if (!context) return [];
+      context.fillStyle="#d92c2c";
+      context.beginPath();context.arc(32,32,30,0,Math.PI*2);context.fill();
+      context.fillStyle="#ffffff";
+      context.font="bold 34px sans-serif";
+      context.textAlign="center";context.textBaseline="middle";
+      context.fillText(String(number),32,34);
+      const sprite=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(canvas),depthTest:false,depthWrite:false}));
+      const size=Math.max(2.4,radius*.9);
+      sprite.scale.set(size,size,1);
+      const n=new THREE.Vector3(spot.normal.x,spot.normal.y,spot.normal.z).normalize();
+      sprite.position.set(spot.origin.x,spot.origin.y,spot.origin.z).addScaledVector(n,radius+size*.7);
+      sprite.renderOrder=10001;
+      return [sprite];
+    };
+    const cross=({origin,normal}:{origin:{x:number;y:number;z:number};normal:{x:number;y:number;z:number}})=>{
+      const n=new THREE.Vector3(normal.x,normal.y,normal.z).normalize();
+      const center=new THREE.Vector3(origin.x,origin.y,origin.z).addScaledVector(n,0.05);
+      const u=new THREE.Vector3(Math.abs(n.x)>0.9?0:1,Math.abs(n.x)>0.9?1:0,0);
+      u.addScaledVector(n,-u.dot(n)).normalize();
+      const w=new THREE.Vector3().crossVectors(n,u);
+      const reach=Math.max(1.5,radius*.7);
+      const lines=new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints([
+        center.clone().addScaledVector(u,-reach),center.clone().addScaledVector(u,reach),
+        center.clone().addScaledVector(w,-reach),center.clone().addScaledVector(w,reach)
+      ]),new THREE.LineBasicMaterial({color:0x2f7fd6,depthTest:false,depthWrite:false}));
+      lines.renderOrder=10000;
+      return [lines];
     };
     const { partner } = threadInsertPreview;
-    const objects=[
-      ...marker(threadInsertPreview.origin,threadInsertPreview.normal,threadInsertPreview.allowed),
+    const { spots, middle } = threadInsertPreview;
+    const objects:(THREE.Mesh|THREE.LineSegments|THREE.Sprite)[]=[
+      ...(spots
+        ? spots.flatMap((spot)=>[...marker(spot.origin,spot.normal,spot.allowed,true),...(spot.number ? numbered(spot,spot.number) : [])])
+        : marker(threadInsertPreview.origin,threadInsertPreview.normal,threadInsertPreview.allowed)),
       ...(partner ? marker(partner.origin,partner.normal,partner.allowed) : []),
+      ...(middle ? cross(middle) : []),
     ];
+    if (!objects.length) return;
     objects.forEach((object) => setObjectRenderLayer(object, RENDER_LAYER_HELPERS));
     state.scene.add(...objects);
     state.needsRender=true;
     return () => {
       state.scene.remove(...objects);
-      objects.forEach((object)=>{object.geometry.dispose();(object.material as THREE.Material).dispose();});
+      objects.forEach((object)=>{
+        // A sprite's square is one for all sprites; its picture is its own.
+        if (object instanceof THREE.Sprite) object.material.map?.dispose();
+        else object.geometry.dispose();
+        (object.material as THREE.Material).dispose();
+      });
       state.needsRender=true;
     };
   },[threadInsertPreview]);

@@ -131,7 +131,7 @@ export function panelGuideHref(element: Element): string | null {
 const GENERIC_PANEL_KEYS = [
   "common.cancel", "common.delete", "common.rename", "panel.close", "edge.apply", "edge.clear", "edge.cancelChamfer", "edge.cancelFillet", "moulding.cancel",
   "split.apply", "split.cancelAria", "deleteFace.apply", "deleteFace.cancel", "shell.apply", "shell.cancel", "holePattern.apply", "holePattern.cancel",
-  "holePattern.repick", "threadInsert.apply", "threadInsert.cancel", "threadInsert.repick", "magnetPocket.apply", "magnetPocket.cancel", "array.apply", "array.cancel", "faceTool.apply", "faceTool.cancel", "faceTool.repick", "simplify.apply", "mate.apply",
+  "holePattern.repick", "threadInsert.apply", "threadInsert.cancel", "threadInsert.repick", "magnetPocket.apply", "magnetPocket.cancel", "drillJig.apply", "drillJig.cancel", "array.apply", "array.cancel", "faceTool.apply", "faceTool.cancel", "faceTool.repick", "simplify.apply", "mate.apply",
   "mate.cancel", "scalePercent.apply",
   "ruin.apply", "ruin.cancel", "cutOut.cancel", "mold.apply", "mold.cancel", "paint.close", "toolInsert.ok", "toolInsert.update", "lightLetters.ok", "lightLetters.update",
   "lid.apply", "lid.cancel", "offset.cancel", "punch.cancel", "adapter.apply", "adapter.cancel", "cable.apply", "cable.cancel",

@@ -5,12 +5,13 @@ import { MovableToolPanel } from "@/components/workplane/MovableToolPanel";
 import { Check, X } from "lucide-react";
 import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from "react";
 import { markEscapeHandled } from "@/lib/escapeHandled";
-import { numberLocale, t } from "@/lib/i18n";
+import { numberLocale, t, tPlural } from "@/lib/i18n";
 import { CUSTOM_THREAD_INSERT, THREAD_INSERT_SIZES, type ThreadInsertResult, type ThreadInsertSpec } from "@/lib/threadInsert";
 import { displayToMillimeters, formatLengthWithUnit, lengthDisplayUnit, millimetersToDisplay, parseLengthInput } from "@/lib/measurementUnits";
 import { useLanguage } from "@/lib/useLanguage";
 import { settingHintProps } from "@/lib/settingHelpCard";
 import { SpotCornerFields } from "@/components/workplane/SpotCornerFields";
+import { SpotPatternFields, SpotReportLines, type SpotPatternFieldsProps } from "@/components/workplane/SpotPatternFields";
 import type { SpotCorner } from "@/lib/threadInsertGeometry";
 import type { MeasurementAccuracy, WorkplaneWorkspaceSettings } from "@/types/layerling";
 
@@ -34,16 +35,15 @@ export function ThreadInsertPanel({
   coordinates,
   workspace = DEFAULT_COORDINATE_UNITS,
   corner,
-  allCorners,
-  cornersProblem,
+  several,
   centerAvailable,
   onPreset,
   onCustomDiameter,
   onCustomLength,
   onCoordinates,
   onCorner,
-  onAllCorners,
   onCenter,
+  onDrillJig,
   onRepick,
   onApply,
   onCancel,
@@ -64,18 +64,19 @@ export function ThreadInsertPanel({
   coordinates: Coordinates | null;
   /** Workspace unit and scale used to format and parse the X/Y position fields. */
   workspace?: Pick<WorkplaneWorkspaceSettings, "units" | "scale"> & Partial<Pick<WorkplaneWorkspaceSettings, "accuracy" | "inchFormat">>;
-  /** The corner of the face the spot is measured from, and one spot in each of the four corners. */
+  /** The corner of the face the spot is measured from. */
   corner: SpotCorner;
-  allCorners: boolean;
-  cornersProblem: "blocked" | "close" | null;
+  /** Several spots at once: a row, a circle, along the edge, in the corners, on another side as well. */
+  several?: Omit<SpotPatternFieldsProps, "busy">;
   centerAvailable: boolean;
   onPreset: (preset: string) => void;
   onCustomDiameter: (value: string) => void;
   onCustomLength: (value: string) => void;
   onCoordinates: (x: number, y: number) => void;
   onCorner: (corner: SpotCorner) => void;
-  onAllCorners: (on: boolean) => void;
   onCenter: () => void;
+  /** Opens the drilling jig with the spots laid out here. */
+  onDrillJig?: () => void;
   onRepick: () => void;
   onApply: () => void;
   onCancel: () => void;
@@ -174,16 +175,19 @@ export function ThreadInsertPanel({
     }
   };
 
+  // The box at the top speaks for all the spots once there are several, else for the one picked.
+  const all = ready && spec && several?.state.several ? several.state : null;
   const status = !spec
     ? t("threadInsert.invalidSize")
     : !ready
       ? made > 0 ? t("threadInsert.step.next", { count: made }) : t("threadInsert.step.pick")
+      : all ? null
       : !result || result.invalid
         ? t("threadInsert.invalidMeasure")
         : result.allowed
           ? t("threadInsert.allowed", { wall: millimetres(result.wall), depth: millimetres(result.materialDepth) })
           : null;
-  const problems = ready && result && !result.invalid && !result.allowed ? (
+  const problems = ready && !all && result && !result.invalid && !result.allowed ? (
     <>
       {result.wallShort ? (
         <span role="alert">
@@ -195,7 +199,8 @@ export function ThreadInsertPanel({
       ) : null}
     </>
   ) : null;
-  const allowed = Boolean(ready && result?.allowed && spec && !(allCorners && cornersProblem));
+  const making = all ? all.make?.length ?? 0 : result?.allowed ? 1 : 0;
+  const allowed = Boolean(ready && spec && making > 0);
 
   return (
     <MovableToolPanel className="edge-modifier-panel thread-insert-panel" ariaLabel={title}>
@@ -215,6 +220,7 @@ export function ThreadInsertPanel({
         <strong>{targetName}</strong>
         {status ? <span role="status">{status}</span> : null}
         {problems}
+        {all && several ? <SpotReportLines report={all.report} workspace={several.workspace} /> : null}
       </div>
 
       <label className="edge-modifier-field">
@@ -260,7 +266,8 @@ export function ThreadInsertPanel({
               <span>{t("threadInsert.positionHint")}</span>
             </div>
           ) : null}
-          {coordinates ? <SpotCornerFields corner={corner} allCorners={allCorners} problem={cornersProblem} busy={busy} onCorner={onCorner} onAllCorners={onAllCorners} /> : null}
+          {coordinates ? <SpotCornerFields corner={corner} busy={busy} onCorner={onCorner} /> : null}
+          {several ? <SpotPatternFields {...several} busy={busy} /> : null}
           <div className="edge-modifier-field shell-openings">
             <div className="shell-opening-options">
               <button type="button" disabled={!centerAvailable || busy} onClick={onCenter}>{t("threadInsert.center")}</button>
@@ -268,6 +275,13 @@ export function ThreadInsertPanel({
             <span>{centerAvailable ? t("threadInsert.centerHint") : t("threadInsert.centerNone")}</span>
           </div>
           <div className="edge-modifier-field"><span>{t("threadInsert.dragHint")}</span></div>
+          {onDrillJig ? (
+            <div className="edge-modifier-field shell-openings">
+              <div className="shell-opening-options spot-single">
+                <button type="button" disabled={busy} {...settingHintProps(t("drillJig.title"), t("drillJig.fromSpotsHint"))} onClick={onDrillJig}>{t("drillJig.fromSpots")}</button>
+              </div>
+            </div>
+          ) : null}
         </>
       ) : null}
 
@@ -277,7 +291,7 @@ export function ThreadInsertPanel({
         </button>
         <button type="button" className="primary" disabled={!allowed || busy} onClick={onApply}>
           <Check size={17} />
-          {t("threadInsert.apply")}
+          {making > 1 ? tPlural(making, "threadInsert.applyMany", "threadInsert.applyMany") : t("threadInsert.apply")}
         </button>
       </div>
       </>)}

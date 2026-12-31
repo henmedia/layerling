@@ -117,7 +117,7 @@ const ALLOWED_EXCEPTIONS: Record<string, { langs: string[]; reason: string }> = 
     langs: ["de"],
     reason: "German spells out 'fünf' as a word",
   },
-  "04-select-and-arrange.md#19:12": {
+  "04-select-and-arrange.md#21:12": {
     langs: ["ar", "cs", "fr", "hu", "it", "nl", "pl", "ru", "sl", "zh-cn", "zh-tw"],
     reason: "Tooltip example gives only the first '(5 mm)' example, omitting '(12 mm)'",
   },

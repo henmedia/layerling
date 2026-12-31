@@ -155,6 +155,10 @@
   "about": "Et værktøj, der skærer en lomme til en magnet i den valgte form. Det placeres ikke som en form.",
   "example": "Et magnetisk dæksel uden skruer."
  },
+ "drillJig": {
+  "about": "Et værktøj, der laver en plade med styrehuller ud fra stederne eller hullerne på den valgte form. Det placeres ikke som en form.",
+  "example": "At bore hullerne til et printet beslag i et bræt."
+ },
  "thread": {
   "about": "En gevindstang, skrue, møtrik eller et gevindhul.",
   "example": "En M8-knop og det tilhørende gevindhul."
