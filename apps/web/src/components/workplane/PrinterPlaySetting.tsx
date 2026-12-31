@@ -1,40 +1,35 @@
-import { useRef, useState } from "react";
-import { markEscapeHandled } from "@/lib/escapeHandled";
+import { useState } from "react";
 import { chooseFitTestPinBase, fitTestPinBaseChosen } from "@/lib/breakawayBase";
 import { fitTestLabel } from "@/lib/fitTest";
-import { numberLocale, t } from "@/lib/i18n";
+import { t } from "@/lib/i18n";
+import { lengthDisplayUnit } from "@/lib/measurementUnits";
 import { settingHintProps } from "@/lib/settingHelpCard";
-import { FIT_TEST_CLEARANCES, normalizePrinterPlay, setPrinterPlayFor } from "@/lib/printerPlay";
+import { FIT_TEST_CLEARANCES, MAX_PRINTER_PLAY, MIN_PRINTER_PLAY, normalizePrinterPlay, setPrinterPlayFor } from "@/lib/printerPlay";
 import { usePrinterPlayFor } from "@/lib/usePrinterPlay";
+import { DEFAULT_WORKPLANE_WORKSPACE } from "@/lib/workplaneSettings";
+import { SettingsLengthInput, type SettingsLengthWorkspace } from "@/components/workplane/SettingsLengthInput";
 
 /**
- * The printer's play in the settings (printerPlay.ts): a field for the play per side in mm, empty while it is not
- * measured; the values the fit test is printed with, to pick the one read off it; and the button that puts the fit
- * test on the plate. Kept in this browser. With a printer chosen above (`printer`, its id; `printerName` to show) the
- * field is that printer's play (Discussion #1406); a printer with none of its own shows the play without a printer, and
- * a value set then is kept for the printer alone.
+ * The printer's play in the settings (printerPlay.ts): a field for the play per side (stored in mm, shown and typed
+ * in the chosen workspace unit), empty while it is not measured; the values the fit test is printed with, to pick the
+ * one read off it; and the button that puts the fit test on the plate. Kept in this browser. With a printer chosen
+ * above (`printer`, its id; `printerName` to show) the field is that printer's play (Discussion #1406); a printer
+ * with none of its own shows the play without a printer, and a value set then is kept for the printer alone.
  */
-export function PrinterPlaySetting({ onMakeFitTest, printer = "", printerName = "" }: { onMakeFitTest?: () => void; printer?: string; printerName?: string }) {
+export function PrinterPlaySetting({
+  onMakeFitTest,
+  printer = "",
+  printerName = "",
+  workspace = DEFAULT_WORKPLANE_WORKSPACE,
+}: {
+  onMakeFitTest?: () => void;
+  printer?: string;
+  printerName?: string;
+  workspace?: SettingsLengthWorkspace;
+}) {
   const { play, source } = usePrinterPlayFor(printer);
-  // What is typed, until the field is left; then it is read, or what was there before comes back.
-  const [draft, setDraft] = useState<string | null>(null);
   const [pinBase, setPinBase] = useState(fitTestPinBaseChosen);
-  const shown = draft ?? (play === null ? "" : play.toLocaleString(numberLocale(), { maximumFractionDigits: 3 }));
-  // Escape drops what was typed: the blur that may follow (the field is left, or the settings close) keeps nothing.
-  const cancelledRef = useRef(false);
-  const commit = (text: string) => {
-    setDraft(null);
-    if (cancelledRef.current) {
-      cancelledRef.current = false;
-      return;
-    }
-    if (!text.trim()) {
-      setPrinterPlayFor(printer, null);
-      return;
-    }
-    const typed = normalizePrinterPlay(text);
-    if (typed !== null) setPrinterPlayFor(printer, typed);
-  };
+  const unitLabel = lengthDisplayUnit(workspace).label;
   const whose = !printer
     ? t("workspace.printerPlayNoPrinter")
     : source === "printer"
@@ -44,32 +39,25 @@ export function PrinterPlaySetting({ onMakeFitTest, printer = "", printerName = 
     <div className="workspace-select workspace-printer-play" data-help={t("workspace.printerPlay")}>
       <label htmlFor="workspace-printer-play-input" {...settingHintProps(t("workspace.printerPlay"), t(play === null ? "workspace.printerPlayHint" : "workspace.printerPlaySetHint"))}>{t("workspace.printerPlay")}</label>
       <span className="workspace-printer-play-field">
-        <input
+        <SettingsLengthInput
           id="workspace-printer-play-input"
-          type="text"
-          inputMode="decimal"
+          valueMm={play}
+          workspace={workspace}
+          minMm={MIN_PRINTER_PLAY}
+          maxMm={MAX_PRINTER_PLAY}
+          allowEmpty
+          trimTrailingZeros
           placeholder={t("workspace.printerPlayNone")}
-          value={shown}
-          onFocus={(event) => event.currentTarget.select()}
-          onChange={(event) => {
-            cancelledRef.current = false;
-            setDraft(event.currentTarget.value);
-          }}
-          onBlur={(event) => commit(event.currentTarget.value)}
-          onKeyDown={(event) => {
-            if (event.nativeEvent.isComposing || event.keyCode === 229) return;
-            if (event.key === "Enter") event.currentTarget.blur();
-            if (event.key === "Escape" && draft !== null) {
-              // Only the typing is undone; the settings stay open (a second Escape closes them).
-              event.preventDefault();
-              event.stopPropagation();
-              markEscapeHandled(event.nativeEvent);
-              cancelledRef.current = true;
-              setDraft(null);
+          onCommitMm={(mm) => {
+            if (mm === null) {
+              setPrinterPlayFor(printer, null);
+              return;
             }
+            const typed = normalizePrinterPlay(mm);
+            if (typed !== null) setPrinterPlayFor(printer, typed);
           }}
         />
-        <span>{t("workspace.printerPlayUnit")}</span>
+        <span>{t("workspace.printerPlayUnit", { unit: unitLabel })}</span>
       </span>
       <div className="workspace-printer-play-values" role="group" aria-label={t("workspace.printerPlayTested")}>
         {FIT_TEST_CLEARANCES.map((clearance) => {
@@ -81,11 +69,10 @@ export function PrinterPlaySetting({ onMakeFitTest, printer = "", printerName = 
               className={`workspace-custom-snap-add${active ? " active" : ""}`}
               aria-pressed={active}
               onClick={() => {
-                setDraft(null);
                 setPrinterPlayFor(printer, clearance);
               }}
             >
-              {fitTestLabel(clearance)}
+              {unitLabel === "mm" ? fitTestLabel(clearance) : `${fitTestLabel(clearance)} mm`}
             </button>
           );
         })}

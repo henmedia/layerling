@@ -38,6 +38,35 @@ export async function largestHoldingSteps(
 }
 
 /**
+ * The same upwards (Discussion #3261), from `start`, a size the picked edges take already: doubled until a size is
+ * refused or `top` is reached, then halved between the two. Small steps first, as a size far too large takes the kernel
+ * longest. Null when `start` itself does not hold here; `start` when nothing larger does.
+ */
+export async function largestHoldingStepsUpwards(
+  start: number,
+  top: number,
+  holds: (steps: number, nearLimit: boolean) => boolean | Promise<boolean>,
+  inTime: () => boolean,
+): Promise<number | null> {
+  if (start < 1 || !await holds(start, false)) return null;
+  let low = start;
+  let high = 0;
+  while (high === 0 && low < top && inTime()) {
+    const next = Math.min(top, low * 2);
+    if (await holds(next, false)) low = next;
+    else high = next;
+  }
+  if (high === 0) return low;
+  while (high - low > 1 && inTime()) {
+    const middle = Math.floor((low + high) / 2);
+    if (await holds(middle, false)) low = middle;
+    else high = middle;
+  }
+  if (high - low === 1 && inTime() && await holds(high, true)) low = high;
+  return low;
+}
+
+/**
  * A probe that survives a crash of the kernel (Discussion #1970): on some bodies OCCT runs out of memory at one size
  * and refuses the next cleanly. A crash counts as "does not hold" once `recover` has the kernel and the body back.
  * After `maxFaults` crashes `gaveUp` turns true, and the search should stop there with what it found; a crash that

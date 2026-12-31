@@ -96,7 +96,7 @@ Lisätietoja: [Asentaminen sovellukseksi](chapter:offline-and-install#installing
 
 ### Toimiiko layerling ilman internetiä?
 
-Kyllä, ensimmäisen käynnin jälkeen se käynnistyy ilman verkkoyhteyttä, ja se toimii parhaiten sovelluksena asennettuna – kun offline-kopio on tallennettu taustalla, myös CAD-ydin pysyy tietokoneella. Vain japanin- ja kiinankieliset merkistöt sekä oppaan kuvat haetaan vasta tarvittaessa.
+Kyllä, ensimmäisen käynnin jälkeen se käynnistyy ilman verkkoyhteyttä, ja se toimii parhaiten sovelluksena asennettuna – kun offline-kopio on tallennettu taustalla, myös CAD-ydin pysyy tietokoneella. Vain japanin- ja kiinankieliset merkistöt sekä oppaan kuvat haetaan vasta tarvittaessa. Käyttöliittymän kielistä offline-kopiossa ovat englanti ja täällä käyttämäsi kielet; valitse muu kieli kerran verkkoyhteyden aikana, niin sekin toimii ilman yhteyttä.
 
 Lisätietoja: [Asentaminen sovellukseksi](chapter:offline-and-install#installing-as-an-app)
 
@@ -390,11 +390,23 @@ Ryhmän koon muuttaminen venyttää kaikkea sen sisällä ikään kuin kappale o
 
 Lisätietoja: [Ryhmän koon muuttaminen: reikien ja pienten osien säilyttäminen](chapter:solids-and-holes#resizing-a-group-keeping-holes-and-small-parts)
 
+### Miksi lohenpyrstöni suurenee, kun teen siitä reiän?
+
+Jotta toinen puolisko liukuu sisään: reikänä {{ui:shape.dovetail}} kasvaa joka sivulta asetuksen {{ui:prop.dovetailClearance}} verran, aluksi 0,2 mm. Näytetty leveys ja pituus ovat edelleen kiinteän kappaleen mitat. Sama koskee muotoa {{ui:shape.profileBar}}. Jos tarvitset vain puolisuunnikkaan, aseta {{ui:prop.dovetailClearance}} arvoon 0, niin reikä on täsmälleen kiinteän kappaleen kokoinen. Jos osa on ryhmässä, avaa ryhmä valinnalla {{ui:group.edit}} ja valitse osa.
+
+Lisätietoja: [Lohenpyrstö](chapter:threads-and-mechanics#lohenpyrstoe)
+
 ### Miksi kierteeni pysyy samankokoisena, kun suurennan ryhmää?
 
 Levyssä oleva kierre tai kierre ilman ympäröivää pyöreää seinämää säilyttää kokonsa, jotta ruuvi sopii edelleen. Pyöreän kappaleen, kuten purkin tai kannen, seinämällä oleva kierre kasvaa halkaisijaltaan mukana, kun suurennat ryhmää yhtä paljon molempiin akselin poikittaissuuntiin. Sen nousu pysyy samana. Muuta molempien puoliskojen (purkin ja kannen) kokoa samalla tavalla, jotta ne sopivat yhä yhteen. Jos haluat asettaa halkaisijan itse, avaa ryhmä tai pura se, valitse kierre ja kirjoita halkaisija.
 
 Lisätietoja: [Ryhmän koon muuttaminen: reikien ja pienten osien säilyttäminen](chapter:solids-and-holes#resizing-a-group-keeping-holes-and-small-parts)
+
+### Miksi kierteitetty reikäni on pienempi kuin kirjoittamani mitta?
+
+Näkymässä kierteitetyn reiän kohdalla näkyvä leveys sisältää suuaukon viisteen, joka on leveämpi kuin itse kierre. Jos kirjoitat siihen 97,5 mm, kierteestä, jonka nousu on 2 mm, tulee noin 95,3 mm, ja myös nousu muuttuu hieman. Kirjoita mitta sen sijaan ominaisuuspaneelin kenttään {{ui:prop.diameter}} sekä reiälle että siihen sopivalle pultille, ja anna molemmille sama arvo kentässä {{ui:prop.pitch}}. Kentän {{ui:prop.clearance}} arvo lisätään silloin reikään ja tekee siitä leveämmän, ei koskaan kapeampaa. Kierteen kärkien välistä mitattuna jokainen kierteitetty reikä on halkaisijaansa kapeampi.
+
+Lisätietoja: [Kierteet 3D-tulostukseen](chapter:threads-and-mechanics#threads-for-3d-printing)
 
 ### Miksi sylinterini pysyy pyöreänä, kun vedän yhdestä reunasta?
 

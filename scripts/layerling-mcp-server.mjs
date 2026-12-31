@@ -345,6 +345,8 @@ async function callTool(name, args) {
       return bridgeCommand("printer_play", args, 60000);
     case "layerling_brick_fit_test":
       return bridgeCommand("brick_fit_test", args, 60000);
+    case "layerling_pipe_test_rings":
+      return bridgeCommand("pipe_test_rings", args, 60000);
     case "layerling_check_print":
       return bridgeCommand("check_print", args, 180000);
     case "layerling_check_layers":

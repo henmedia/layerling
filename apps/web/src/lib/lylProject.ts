@@ -3040,7 +3040,7 @@ function validateShapeDefinition(definition: Record<string, unknown>, label: str
         throw new Error(`${label}.${key} must be a name`);
       }
     }
-    for (const key of ["shelfConnectorPerArm", "shelfConnectorBaseScrews", "shelfConnectorSideScrews", "shelfConnectorStandOnCorner"] as const) {
+    for (const key of ["shelfConnectorPerArm", "shelfConnectorBaseScrews", "shelfConnectorSideScrews", "shelfConnectorStandOnCorner", "shelfConnectorCountersinkInside"] as const) {
       if (definition[key] !== undefined && definition[key] !== null && typeof definition[key] !== "boolean") {
         throw new Error(`${label}.${key} must be true or false`);
       }
@@ -3050,8 +3050,8 @@ function validateShapeDefinition(definition: Record<string, unknown>, label: str
     // Lenient on purpose: missing values allowed and the plan clamps/resolves conflicts; only nonsense is refused.
     for (const key of [
       "pipeFittingAngle", "pipeFittingBendRadius", "pipeFittingMiddleLength", "pipeFittingWall", "pipeFittingClearance",
-      "pipeFittingEndADiameter", "pipeFittingEndALength",
-      "pipeFittingEndBDiameter", "pipeFittingEndBLength",
+      "pipeFittingEndADiameter", "pipeFittingEndALength", "pipeFittingEndACentre",
+      "pipeFittingEndBDiameter", "pipeFittingEndBLength", "pipeFittingEndBCentre",
       "pipeFittingEndCDiameter", "pipeFittingEndCLength",
     ] as const) {
       if (definition[key] === undefined || definition[key] === null) continue;
@@ -3286,7 +3286,7 @@ function validateShapeDefinition(definition: Record<string, unknown>, label: str
   if ((kind === "box" || kind === "roundedBox") && definition.boxFrame !== undefined && typeof definition.boxFrame !== "boolean") {
     throw new Error(`${label}.boxFrame must be true or false`);
   }
-  for (const field of ["boxFrameInnerOwn", "boxFrameInnerEach"] as const) {
+  for (const field of ["boxFrameEven", "boxFrameInnerOwn", "boxFrameInnerEach"] as const) {
     if ((kind === "box" || kind === "roundedBox") && definition[field] !== undefined && typeof definition[field] !== "boolean") {
       throw new Error(`${label}.${field} must be true or false`);
     }
@@ -3338,6 +3338,7 @@ function validateShapeDefinition(definition: Record<string, unknown>, label: str
     if (definition.eggPointedCeiling !== undefined && definition.eggPointedCeiling !== null && typeof definition.eggPointedCeiling !== "boolean") throw new Error(`${label}.eggPointedCeiling must be true or false`);
     if (definition.eggOpenWall !== undefined && definition.eggOpenWall !== null && typeof definition.eggOpenWall !== "boolean") throw new Error(`${label}.eggOpenWall must be true or false`);
     if (definition.eggOpenWallSupportFree !== undefined && definition.eggOpenWallSupportFree !== null && typeof definition.eggOpenWallSupportFree !== "boolean") throw new Error(`${label}.eggOpenWallSupportFree must be true or false`);
+    if (definition.eggV2 !== undefined && typeof definition.eggV2 !== "boolean") throw new Error(`${label}.eggV2 must be true or false`);
   }
   if (kind === "bearing") {
     for (const key of BEARING_NUMBER_KEYS) {

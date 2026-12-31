@@ -460,6 +460,25 @@ describe("shelfConnector mesh watertightness, exact bounding box and random swee
     ["Straight holes (head = hole)", { shelfConnectorType: "t", shelfConnectorBaseScrews: true, shelfConnectorSideScrews: true, shelfConnectorScrewHole: 4, shelfConnectorScrewHead: 4 }],
   );
 
+  // Every case again with the heads inside the slots (Discussion #3263).
+  gridCases.push(...gridCases.map(([name, fields]): [string, ShelfConnectorFields] => [`${name} + countersink inside`, { ...fields, shelfConnectorCountersinkInside: true }]));
+
+  it("keeps a wide head inside the channel floor with the countersink inside", () => {
+    const plan = shelfConnectorPlan({ shelfConnectorBoardThickness: 6, shelfConnectorClearance: 0, shelfConnectorScrewHole: 3.5, shelfConnectorScrewHead: 12, shelfConnectorBase: 8, shelfConnectorCountersinkInside: true });
+    expect(plan.countersinkInside).toBe(true);
+    expect(plan.baseScrews.length).toBeGreaterThan(0);
+    for (const screw of plan.baseScrews) expect(screw.effectiveHead).toBeLessThanOrEqual(6 - 0.4 + 1e-6);
+  });
+
+  it("asks only for the arm the narrowed floor head needs, and reports no countersink choice without screws", () => {
+    const short = shelfConnectorPlan({ shelfConnectorBoardThickness: 6, shelfConnectorClearance: 0, shelfConnectorBase: 12, shelfConnectorScrewHole: 3.5, shelfConnectorScrewHead: 16, shelfConnectorArmLength: 10, shelfConnectorCountersinkInside: true });
+    expect(short.omittedBaseScrews).toHaveLength(0);
+    expect(short.baseScrews.length).toBeGreaterThan(0);
+    const bare = makeShapeFromAsset(libraryShapeAssets.find((asset) => asset.id === "shelfConnector" || asset.kind === "shelfConnector")!, { x: 0, z: 0 });
+    const summary = mcpShapeSummary({ ...bare, shelfConnectorBaseScrews: false, shelfConnectorSideScrews: false }) as Record<string, unknown>;
+    expect(JSON.stringify(summary)).not.toContain("shelfConnectorCountersinkInside");
+  });
+
   for (const [name, fields] of gridCases) {
     it(`${name}: closed two-manifold, positive volume, exact bounding box, continuous OCCT loops`, () => {
       const plan = shelfConnectorPlan(fields);

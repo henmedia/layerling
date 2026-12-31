@@ -1,7 +1,9 @@
 import * as THREE from "three";
 import { toCreasedNormals } from "@/lib/creasedNormals";
 import { shaftBoreRing, type ShaftBore } from "@/lib/shaftBore";
-import type { ThreadDrive, ThreadHand, ThreadHead, ThreadProfile, ThreadRole } from "@/types/layerling";
+import type { MeasurementAccuracy, ThreadDrive, ThreadHand, ThreadHead, ThreadProfile, ThreadRole, WorkplaneWorkspaceSettings } from "@/types/layerling";
+import { numberLocale, t, translate, type Language } from "@/lib/i18n";
+import { formatFractionalInches, formatLengthWithUnit, lengthDisplayUnit, showsInchFractions } from "@/lib/measurementUnits";
 import { isThreadProfile } from "@/lib/threadProfiles";
 import { KNOB_LOBES, KNOB_SCALLOP_CENTER, KNOB_SCALLOP_RADIUS, MAX_KNOB_LOBES, MIN_KNOB_LOBES, MIN_KNOB_SCALLOP_RADIUS, maxKnobScallopShare, knobOutline, outlineAngles, outlineDepth, outlineRadius, tiersFootprint, type ThreadOutline, type ThreadOutlineTier } from "@/lib/threadOutline";
 import type { MessageKey } from "@/lib/messages.en";
@@ -2051,6 +2053,127 @@ export function widenThreadProfile(points: readonly ThreadProfilePoint[], widthU
 /** Tiefe und Punktfolge eines Profils, fuer Tests und Auskunft. */
 export function threadProfileShape(profile: ThreadProfile): Readonly<ThreadProfileSpecification> {
   return threadProfileSpec(profile);
+}
+
+/**
+ * Real radial depth of a thread's teeth from its active profile, in mm: custom/bottle/NPT profiles keep
+ * their normalized `depth`; standard profiles scale their profile's `depthPerPitch` by `pitch`.
+ */
+export function threadProfileDepth(settings: Pick<ThreadSettings, "profile" | "pitch" | "depth">): number {
+  if (settings.profile === "custom") return settings.depth;
+  return settings.pitch * threadProfileSpec(settings.profile).depthPerPitch;
+}
+
+/** Share of radial thread depth eaten by play from which the hint warns (covers play >= depth and M2 at preset 0.4). */
+export const THREAD_PLAY_WARN_SHARE = 0.85;
+
+/**
+ * Effective radial overlap left between mating threads, in mm, and whether radial play uses up the thread.
+ * Inform-only: never clamps or alters any value.
+ */
+export function threadPlayOverlap(depthMm: number, radialPlayMm: number): { depth: number; radialPlay: number; overlap: number; low: boolean } {
+  const depth = Math.max(0, depthMm);
+  const radialPlay = Math.max(0, radialPlayMm);
+  const overlap = Math.max(0, depth - radialPlay);
+  const low = depth > 0 && radialPlay > 0 && radialPlay >= depth * THREAD_PLAY_WARN_SHARE - 1e-9;
+  return { depth, radialPlay, overlap, low };
+}
+
+/** Effective radial overlap for a normalized thread shape's active play field (clearance for nut/bore, boltClearance for screw/rod). */
+export function threadSettingsPlayOverlap(
+  settings: Pick<ThreadSettings, "role" | "profile" | "pitch" | "depth" | "clearance" | "boltClearance"> & Partial<Pick<ThreadSettings, "diameter">>,
+) {
+  const radialPlay = (settings.role === "nut" || settings.role === "bore" ? settings.clearance : settings.boltClearance) / 2;
+  return threadPlayOverlap(threadProfileDepth(settings), radialPlay);
+}
+
+type ThreadPlayWorkspace = Pick<WorkplaneWorkspaceSettings, "units" | "scale" | "accuracy"> & {
+  inchFormat?: WorkplaneWorkspaceSettings["inchFormat"];
+};
+
+function formatThreadOverlap(valueMm: number, workspace: ThreadPlayWorkspace, language?: Language): string {
+  const accuracy = Math.max(workspace.accuracy, 2) as MeasurementAccuracy;
+  const ws = { ...workspace, accuracy };
+  if (!language) return formatLengthWithUnit(valueMm, ws);
+  const unit = lengthDisplayUnit(ws);
+  const shown = valueMm / unit.millimetersPerUnit;
+  if (unit.label === "in" && showsInchFractions(ws)) {
+    const fraction = formatFractionalInches(shown);
+    if (fraction !== "0" || Math.abs(shown) < 0.5e-6) return `${fraction} ${unit.label}`;
+  }
+  let decimals = Math.max(unit.label === "mm" ? 1 : 2, ws.accuracy);
+  if (Math.abs(shown) >= 0.5e-6) {
+    while (decimals < 6 && Math.abs(shown) < 0.5 * 10 ** -decimals) decimals += 1;
+  }
+  const rounded = Number(shown.toFixed(decimals));
+  return `${(Object.is(rounded, -0) ? 0 : rounded).toLocaleString(numberLocale(language), { maximumFractionDigits: 6 })} ${unit.label}`;
+}
+
+/** Translated hint when radial play uses up a thread's depth, stating effective overlap in the workspace's unit; undefined otherwise. */
+export function formatThreadPlayWarning(depthMm: number, radialPlayMm: number, workspace: ThreadPlayWorkspace, language?: Language): string | undefined {
+  const check = threadPlayOverlap(depthMm, radialPlayMm);
+  if (!check.low) return undefined;
+  const overlap = formatThreadOverlap(check.overlap, workspace, language);
+  return language ? translate(language, "thread.playUsesUpThread", { overlap }) : t("thread.playUsesUpThread", { overlap });
+}
+
+function isInternalThreadRole(role: ThreadRole): boolean {
+  return role === "nut" || role === "bore";
+}
+
+function threadsCanMate(a: ThreadSettings, b: ThreadSettings): boolean {
+  if (isInternalThreadRole(a.role) === isInternalThreadRole(b.role)) return false;
+  if (Math.abs(a.diameter - b.diameter) > 1e-4 || Math.abs(a.pitch - b.pitch) > 1e-4) return false;
+  if (a.profile !== b.profile || a.hand !== b.hand || a.taper !== b.taper || a.starts !== b.starts) return false;
+  if (a.profile === "custom" && Math.abs(a.depth - b.depth) > 1e-4) return false;
+  return true;
+}
+
+type ThreadCandidateShape = ThreadShapeFields & { id?: string; kind?: string };
+
+/**
+ * Translated hint for a thread shape when its active play (plus any mating opposite-role thread's play
+ * in `others`, when provided — a screw's bolt clearance and a nut's clearance add up) uses up its real
+ * profile depth; undefined otherwise.
+ */
+export function threadShapePlayWarning(
+  shape: ThreadCandidateShape,
+  workspace: ThreadPlayWorkspace,
+  others?: readonly ThreadCandidateShape[],
+  language?: Language,
+): string | undefined {
+  const settings = threadSettings(shape);
+  const depth = threadProfileDepth(settings);
+  const ownRadial = (isInternalThreadRole(settings.role) ? settings.clearance : settings.boltClearance) / 2;
+  let partnerRadial = 0;
+  if (others?.length && ownRadial > 0) {
+    for (const other of others) {
+      if (other === shape || (shape.id && other.id === shape.id)) continue;
+      if (other.kind && other.kind !== "thread") continue;
+      const otherSettings = threadSettings(other);
+      if (!threadsCanMate(settings, otherSettings)) continue;
+      const radial = (isInternalThreadRole(otherSettings.role) ? otherSettings.clearance : otherSettings.boltClearance) / 2;
+      if (radial > partnerRadial) partnerRadial = radial;
+    }
+  }
+  return formatThreadPlayWarning(depth, ownRadial + partnerRadial, workspace, language);
+}
+
+/**
+ * Translated hint for a selected pair of mating threads (one screw/rod and one nut/bore with matching
+ * thread geometry) when their combined radial play (`boltClearance / 2 + clearance / 2`) uses up the depth.
+ */
+export function threadPairPlayWarning(
+  shapes: readonly ThreadCandidateShape[],
+  workspace: ThreadPlayWorkspace,
+): string | undefined {
+  if (shapes.length !== 2 || shapes[0].kind !== "thread" || shapes[1].kind !== "thread") return undefined;
+  const a = threadSettings(shapes[0]);
+  const b = threadSettings(shapes[1]);
+  if (!threadsCanMate(a, b)) return undefined;
+  const radialA = (isInternalThreadRole(a.role) ? a.clearance : a.boltClearance) / 2;
+  const radialB = (isInternalThreadRole(b.role) ? b.clearance : b.boltClearance) / 2;
+  return formatThreadPlayWarning(threadProfileDepth(a), radialA + radialB, workspace);
 }
 
 /** Die Kennzahlen des Whitworth-Profils, in Steigungen. */

@@ -11,7 +11,7 @@ summary: 相互配合的螺钉、螺母与螺纹孔，以及齿轮、弹簧、�
 
 - **{{ui:thread.rod}}：** 带螺纹的圆柱体，例如没有头的螺钉。
 - **{{ui:thread.screw}}：** 带头部。你可以选择 {{ui:inspector.threadHead}}：{{ui:thread.headCylinder}}、{{ui:thread.headCountersunk}} 或 {{ui:thread.headHex}}。另有{{ui:thread.headSquare}}、{{ui:thread.headFlange}}（六角下带一个圆盘）、{{ui:thread.headWing}}和{{ui:thread.headKnob}}：后两种用手拧，初始宽度为螺纹直径的五倍，可平放打印、无需支撑；其{{ui:prop.headDiameter}}（蝶形头为{{ui:prop.headSpan}}）为螺纹直径的两倍（蝶形头为 2.4 倍）到八倍。
-  再往下可以设置{{ui:prop.headDiameter}}(六角头为{{ui:prop.headAcrossFlats}};沉头的直径随高度而定)以及头部端面的{{ui:inspector.threadDrive}}:{{ui:thread.driveHex}}、{{ui:thread.driveTorx}}、{{ui:thread.drivePhillips}}、{{ui:thread.driveSlot}}、{{ui:thread.driveRobertson}},或用手或扳手拧的螺丝选{{ui:thread.driveNone}}。{{ui:prop.driveSize}}是内六角的对边宽度、梅花星形的外径或十字的跨度;{{ui:prop.driveDepth}}是它的深度,最多为头部的十分之九,0 表示不要。只要不改动,这些值就随尺寸变化;六角头默认没有驱动。驱动属于精确实体,因此也会出现在 STEP 导出中。选择{{ui:thread.driveSlot}}时，{{ui:prop.driveSize}}是槽的长度，宽度为长度的五分之一，一字螺丝刀或硬币都能拧；初始长度为头部允许的最大值。 {{ui:thread.driveRobertson}}是加拿大常见的方头驱动：{{ui:prop.driveSize}}是方孔的对边宽度，默认取与规格相配的批头，M4 和 M5 为 2 号（2.84 毫米）。 {{ui:prop.driveBit}}按工具选择尺寸：梅花 T5 到 T100、公制和英制内六角扳手、Robertson #00 到 #4。凹槽会留出 0.2 毫米的间隙，让真正的批头能插进打印的螺丝。头部放不下的尺寸不在列表中，{{ui:thread.customSize}}则是你自己设定的任意尺寸。
+  再往下可以设置{{ui:prop.headDiameter}}(六角头为{{ui:prop.headAcrossFlats}};沉头的直径随高度而定)以及头部端面的{{ui:inspector.threadDrive}}:{{ui:thread.driveHex}}、{{ui:thread.driveTorx}}、{{ui:thread.drivePhillips}}、{{ui:thread.driveSlot}}、{{ui:thread.driveRobertson}},或用手或扳手拧的螺丝选{{ui:thread.driveNone}}。{{ui:prop.driveSize}}是内六角的对边宽度、梅花星形的外径或十字的跨度;{{ui:prop.driveDepth}}是它的深度,最多为头部的十分之九,0 表示不要。只要不改动,这些值就随尺寸变化;六角头默认没有驱动。驱动属于精确实体,因此也会出现在 STEP 导出中。选择{{ui:thread.driveSlot}}时，{{ui:prop.driveSize}}是槽的长度，宽度为长度的五分之一，一字螺丝刀或硬币都能拧；初始长度为头部允许的最大值。 {{ui:thread.driveRobertson}}是加拿大常见的方头驱动：{{ui:prop.driveSize}}是方孔的对边宽度，默认取与规格相配的批头，M4 和 M5 为 2 号（2.84 毫米）。 {{ui:prop.driveBit}}按工具选择尺寸：梅花 T5 到 T100、公制和英制内六角扳手、Robertson #00 到 #4。凹槽会留出 0.2 毫米的间隙，让真正的批头能插进打印的螺丝。头部放不下的尺寸不在列表中，星形尖端与螺头外缘之间剩余壁厚小于 0.35 毫米的梅花批头也不会出现；{{ui:thread.customSize}}则是你自己设定的任意尺寸。把螺丝改小后，如果原来的梅花批头放不下了，会自动换用下一个放得下的较小规格。
   {{ui:prop.collarHeight}} 在头部与螺纹之间加一个圆形轴肩，例如作为星形旋钮下的垫块，或让头部离开零件的台阶；0 表示不加。{{ui:prop.collarDiameter}} 起始为螺纹直径的两倍，并始终在头部之内，因此轴肩无需支撑就能打印在头部上；螺纹保持原长。沉头没有轴肩。螺母有相同的两个字段：它的轴肩立在上表面上，比螺母窄，螺纹从中穿过，高度只计算主体。
   {{ui:thread.headHammer}}是横跨杆身的扁平条，像用于 2020 型材的锤头螺栓的头部；{{ui:prop.headLength}}和{{ui:prop.headWidth}}由你自己设置。扁平条起初长为螺纹直径的 2.4 倍（1.6 到 8 倍），宽为 1.2 倍（但至少比螺纹宽 0.4 毫米），高为 0.6 倍。
 - **{{ui:thread.nut}}：** 配套的螺母。配套的垫圈是一个{{ui:shape.washer}}（{{ui:library.section.connections}}，从 M6 起）：在{{ui:prop.washerSize}}中选择螺钉规格，外径、内径和厚度即按 ISO 7089 设置。在{{ui:inspector.threadNutShape}}中还可选{{ui:thread.nutSquare}}、{{ui:thread.nutFlange}}（六角下带圆盘）、{{ui:thread.nutWing}}或用手拧的{{ui:thread.nutKnob}}；蝶翼平放，所以蝶形螺母无需支撑即可打印。调整握持部分时螺纹保持不变：蝶形螺母有{{ui:prop.headSpan}}和{{ui:prop.wingWidth}}，星形旋钮螺母有{{ui:prop.knobDiameter}}、{{ui:prop.knobLobes}}（3 到 12）和{{ui:prop.knobNotch}}；蝶形头和星形头螺丝同样可以设置宽度、角数和缺口。{{ui:thread.nutRound}}螺母是螺纹外的一个光滑圆环：宽度由{{ui:prop.outerDiameter}}决定。
@@ -151,9 +151,11 @@ G 规格是符合 ISO 228-1 的平行惠氏管螺纹，常见于水、燃气、�
 
 ## 管件
 
-{{ui:shape.pipeFitting}} 用于连接排烟、集尘和转接管道。在 {{ui:prop.pipeFittingType}} 下选择 {{ui:pipeFitting.type.elbow}}（15° 至 90°）、{{ui:pipeFitting.type.coupler}}（同轴两端）、{{ui:pipeFitting.type.tee}}（90° 支管）或 {{ui:pipeFitting.type.wye}}（30° 至 60° 支管）。
+{{ui:shape.pipeFitting}} 用于连接排烟、集尘和转接管道。在 {{ui:prop.pipeFittingType}} 下选择 {{ui:pipeFitting.type.elbow}}（15° 至 180°）、{{ui:pipeFitting.type.coupler}}（同轴两端）、{{ui:pipeFitting.type.tee}}（90° 支管）或 {{ui:pipeFitting.type.wye}}（30° 至 60° 支管）。
 
 ![打印平台上带有两种尺寸的弯头和带有三种尺寸的 Y 形三通。](shot:pipe-fitting)
+
+{{ui:pipeFitting.type.elbow}} 最多可弯到 180°：{{ui:prop.pipeFittingAngle}} 设为 180° 时成为 U 形弯管，两个管口都朝下。{{ui:prop.pipeFittingEndACentre}} 和 {{ui:prop.pipeFittingEndBCentre}} 决定管口离弯曲中心多远，例如 12 英寸为 305 mm。中心是两条轴线的交点；超过 90° 时，它与弯管中心线的最高点等高。这段距离由直管补足，端部保持自己的长度。
 
 选择 {{ui:pipeFitting.type.coupler}} 时，A 端在下、B 端在上同轴直连，按同一套规则即可生成直通、异径管、延长管或内接头。{{ui:prop.pipeFittingMiddleLength}}（0 至 200 mm，默认 0）设置两端锥面之间的直段；为 0 时两个相同承口共用中间一道双面 45° 可打印限位台。
 
@@ -161,7 +163,7 @@ G 规格是符合 ISO 228-1 的平行惠氏管螺纹，常见于水、燃气、�
 
 A 端平放在打印平台底部，B 端为弯头出口或直管顶部，C 端为支管。选择 {{ui:pipeFitting.connection.socket}} 时输入插入管道的**外径**；选择 {{ui:pipeFitting.connection.spigot}} 时输入要插入的管道或管件**内径**。在弯头上各选一种即可得到直接插入下一个管件的承插弯头。{{ui:prop.pipeFittingClearance}} 为每侧增加插接间隙（初始值为您打印机测得的间隙），{{ui:prop.pipeFittingWall}} 让各处壁厚保持一致。
 
-以 A 端朝下直立打印：45° 的 Y 形支管可无支撑打印，而三通水平支管和 90° 弯头外侧需要支撑。打印大件前请先试打一个短端检查松紧。PLA 在热废气附近会软化，打印的插接接口也不能保证气密或防烟——请务必检查接缝，并在需要时用胶带密封。
+以 A 端朝下直立打印：45° 的 Y 形支管可无支撑打印，而三通水平支管和 90° 弯头外侧需要支撑。设置中的 {{ui:pipeFitting.testRings}} 会为每一端在平台上放置一个 8 mm 高、直径和间隙相同的环：打印大件前请先打印这些环，并在你的管子上试配。PLA 在热废气附近会软化，打印的插接接口也不能保证气密或防烟——请务必检查接缝，并在需要时用胶带密封。
 
 ## 放样
 
@@ -476,7 +478,15 @@ A 端平放在打印平台底部，B 端为弯头出口或直管顶部，C 端�
 
 ![四种握柄并排展示：星形、蝶形、指针形与直纹。](shot:turning-knob)
 
-旋钮以握柄朝下立在打印板上，圆形轴肩在顶部朝向工件，因此无需支撑即可打印。在 {{ui:prop.turningKnobCenter}} 下可选择中心结构：{{ui:turningKnob.center.hex}}（M3–M20 或自定义六角沉孔加通孔；设为 {{ui:turningKnob.pocketSide.grip}} 时沉孔朝向打印板，打印时顶面为小桥接）、{{ui:turningKnob.center.insert}}（轴肩侧热熔螺母孔，比螺母深 1 mm）、{{ui:turningKnob.center.shaft}}（圆轴、D 型轴、双 D 轴或花键轴）、{{ui:turningKnob.center.round}} 或 {{ui:turningKnob.center.none}}。如需带打印螺纹的旋钮，请使用 {{ui:shape.thread}} 形状。{{ui:prop.turningKnobPocketSide}}决定凹槽开在哪一侧（螺母贴着工件时选{{ui:turningKnob.pocketSide.collar}}），{{ui:prop.turningKnobPocketRoom}}用于调整配合，{{ui:turningKnob.custom}}可填入自定义尺寸。对于轴，{{ui:prop.turningKnobHoleDepth}}为 0 时打通；更大的值从轴肩一侧开孔。
+旋钮以握柄朝下立在打印板上，可选的圆形凸台在上方朝向工件，因此无需支撑即可打印。{{ui:prop.chamfer}}会在握柄两端外缘加上 45° 倒角，并在凸台边缘加上一个小倒角。
+
+在{{ui:prop.turningKnobCenter}}下选择中心结构：
+- **{{ui:turningKnob.center.hex}}：** 用于螺栓头或螺母的六角槽（M3 到 M20，或{{ui:turningKnob.custom}}）以及贯穿整个旋钮的通孔。将{{ui:prop.turningKnobPocketSide}}设为{{ui:turningKnob.pocketSide.grip}}时，拧紧会把螺栓头或螺母拉向槽底；六角槽朝打印板开口，因此槽顶在打印时是一小段桥接。若螺母抵在工件上，则设为{{ui:turningKnob.pocketSide.collar}}。{{ui:prop.turningKnobPocketRoom}}用于调节松紧。
+- **{{ui:turningKnob.center.insert}}：** 在凸台一侧开孔，用于热熔螺母（比热熔螺母深 1 毫米）。
+- **{{ui:turningKnob.center.shaft}}：** 圆形、D 形、双 D 形或花键轴孔，带有预设、间隙和旋转角；{{ui:prop.turningKnobHoleDepth}}为 0 时贯通，更大值则朝凸台一侧开口。
+- **{{ui:turningKnob.center.round}}**或**{{ui:turningKnob.center.none}}：** 普通圆孔（贯通或在凸台一侧开盲孔）或实心旋钮。
+
+如果改用更大的螺栓、热熔螺母或轴，凸台和握柄会自动增大，以始终保留至少 1.2 毫米的壁厚和 0.8 毫米的底厚；更换握柄或尺寸时中心轴保持不动。需要带打印螺纹的旋钮时，请使用{{ui:shape.thread}}形状。
 
 ## 燕尾
 
@@ -533,6 +543,12 @@ A 端平放在打印平台底部，B 端为弯头出口或直管顶部，C 端�
 打印出来的滑块可在打印的导轨上滑动：滑槽里的两条楔形卡在滚珠槽中。{{ui:linearCarriage.slotGap}} 是它们之间的空间，起始为 0.2 mm：太紧就加大，太松就减小。滑块按原样立着打印，无需支撑。想让滑槽上方的桥接干净，请在 Bambu Studio 中把桥接流量设为 1.6，桥接速度设为 10 mm/s。这些数值是用 PETG 和 0.4 mm 喷嘴在 Bambu Lab P2S 上试过的。
 
 ![滑块按打印时的方向立在打印板上，滑槽在下方。](still:linear-carriage-print)
+
+### 风扇
+
+{{ui:shape.fan}} 是按实际尺寸制作的实心参考模型，方便围绕它贴合设计风道、支架或外壳：涡轮离心风扇带有蜗壳、前部出风口和安装耳，轴流风扇为方形框架，表面标有进风口、轮毂、出风口和螺丝孔。在 {{ui:fan.fan}} 下可选择 16 种规格：5 款离心涡轮风扇（5015、宽出风口 5015、5020、4020 以及方形 4010）和 11 款轴流风扇（25 × 10、30 × 10、40 × 10、40 × 20、50 × 15、50 × 20、60 × 15、60 × 25、80 × 25、92 × 25 和 120 × 25 mm）。安装孔位于安装耳或四角，保持真实孔径与孔距（5015 和 5020 为 2 孔，4020 为 3 孔，方形 4010 及所有轴流风扇为 4 孔）。尺寸来自公开图纸和实测样本，不同厂商可能略有差异，打印前请实测你的风扇。
+
+由于本体是实心的，将其切换为 {{ui:inspector.hole}} 并通过 {{ui:editor.tool.group}} 与零件组合，就能切出平整的风扇安装槽。{{ui:fan.clearance}} 会在机身和风口四周增加间隙——3D 打印件一般取 0.2 到 0.5 mm——而螺丝孔的孔径和位置保持不变。设置 {{ui:fan.inletReach}} 可让进风口向上穿透壳壁，{{ui:fan.outletReach}} 可让离心风扇的前出风口向前伸出或轴流风扇的出风口向下穿透，{{ui:fan.screwReach}} 可让螺丝孔向正反两面延伸——各项均略大于壁厚即可。设为 0 时它们只绘制在风扇表面。任何修改都会在原位重新生成风扇。
 
 ## 沉孔与锥形沉孔
 
@@ -607,4 +623,4 @@ A 端平放在打印平台底部，B 端为弯头出口或直管顶部，C 端�
 
 {{ui:shelfConnector.type.corner3d}}在箱体角部连接三块板材，例如{{ui:shelfConnector.arm.bottom}}、{{ui:shelfConnector.arm.side}}和{{ui:shelfConnector.arm.back}}。角节点与三条边均为实心，仅保留三个板材槽口；每块板两面夹紧，沿箱边留出一个壁厚的间隙。默认开启 {{ui:prop.shelfConnectorStandOnCorner}} 时，连接件立在实心角上切出的宽大平底脚上，所有板面呈 54.7°，无需支撑即可打印；底脚稳固贴合打印平台（仅壁厚很薄或臂很长时才需加 Brim）。关闭后将沿坐标轴平放且不切底脚。{{ui:prop.shelfConnectorCorner}} 控制外角形状（{{ui:shelfConnector.corner.none}}、{{ui:shelfConnector.brace.straight}} 或 {{ui:shelfConnector.brace.rounded}}），{{ui:prop.shelfConnectorFaceScrews}} 为每块板在外板与内板上各开一个外侧沉头孔。
 
-平面类型中，{{ui:prop.shelfConnectorBaseScrews}} 经底面攻入板端面，{{ui:prop.shelfConnectorSideScrews}} 经两侧壁攻入板面；在密度板或胶合板中，侧壁螺丝比端面螺丝牢固得多。将 {{ui:prop.shelfConnectorScrewHead}} 设为与 {{ui:prop.shelfConnectorScrewHole}} 相等可生成直孔，放不下的螺丝会自动省略并提示最小尺寸。可用于倒角/圆角与 STEP 导出的精确 CAD 实体。
+平面类型中，{{ui:prop.shelfConnectorBaseScrews}} 经底面攻入板端面，{{ui:prop.shelfConnectorSideScrews}} 经两侧壁攻入板面；在密度板或胶合板中，侧壁螺丝比端面螺丝牢固得多。将 {{ui:prop.shelfConnectorScrewHead}} 设为与 {{ui:prop.shelfConnectorScrewHole}} 相等可生成直孔，放不下的螺丝会自动省略并提示最小尺寸。可用于倒角/圆角与 STEP 导出的精确 CAD 实体。打开{{ui:prop.shelfConnectorCountersinkInside}}后，螺钉头在槽内齐平，可在插入板材之前先把连接件固定好。

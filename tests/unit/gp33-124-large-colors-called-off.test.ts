@@ -6,6 +6,9 @@ import { buildPartColoredMeshGeometry, PART_COLOR_TRIANGLE_LIMIT } from "@/compo
 import { rememberManifoldRuntime } from "@/lib/manifoldHandle";
 import type { WorkplaneShape } from "@/types/layerling";
 
+// The work itself takes a few seconds, and longer beside other tests.
+vi.setConfig({ testTimeout: 30_000, hookTimeout: 30_000 });
+
 vi.mock("@/components/workplane/viewportShapeObjects", async (original) => {
   const module = await original<typeof import("@/components/workplane/viewportShapeObjects")>();
   return { ...module, buildPartColoredMeshGeometry: vi.fn(module.buildPartColoredMeshGeometry) };

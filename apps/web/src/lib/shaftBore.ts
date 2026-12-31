@@ -1,4 +1,6 @@
 import type { CadModifierBoreFlat, CadModifierProfileLoop, CadModifierProfileSegment } from "@/lib/cadModifierTypes";
+import { MAX_BORE_CLEARANCE, MAX_BORE_TEETH, MIN_BORE_TEETH, normalizeBoreRotation } from "@/lib/shaftBoreLimits";
+export { MAX_BORE_CLEARANCE, MIN_BORE_TEETH, MAX_BORE_TEETH, normalizeBoreRotation } from "@/lib/shaftBoreLimits";
 
 /*
  * The bore of a shape that sits on a shaft (Discussion #2436): the GT2 pulley, the gear and the Hirth joint.
@@ -40,8 +42,6 @@ export type ShaftBore = {
   /** The flats: their distance from the axis, clearance included, and whether there is one on -x too; or the splines. Missing for a round bore. */
   flat?: CadModifierBoreFlat;
 };
-
-export const MAX_BORE_CLEARANCE = 1;
 /** Without a width given, a D keeps this share of the diameter across its flat, a double D this share between its flats. */
 const DEFAULT_D_SHARE = 0.9;
 const DEFAULT_DOUBLE_D_SHARE = 0.6;
@@ -50,9 +50,6 @@ const MIN_D_SHARE = 0.5;
 const MIN_DOUBLE_D_SHARE = 0.2;
 /** A flat this close to the round side cuts nothing: the bore stays round. */
 const FLAT_EPSILON = 1e-3;
-
-export const MIN_BORE_TEETH = 4;
-export const MAX_BORE_TEETH = 60;
 export const DEFAULT_BORE_TEETH = 25;
 /** Splines without a root given are this share of their pitch deep (a 25 tooth servo: 0.3 mm), and no deeper than this share of the diameter. */
 const DEFAULT_SPLINE_DEPTH_PER_PITCH = 0.4;
@@ -88,17 +85,6 @@ export function normalizeShaftBoreForm(value: unknown): ShaftBoreForm {
 export function normalizeBoreClearance(value: unknown): number {
   if (typeof value !== "number" || !Number.isFinite(value) || value <= 0) return 0;
   return Math.min(MAX_BORE_CLEARANCE, Math.round(value * 1000) / 1000);
-}
-
-/** Normalise the bore's rotation in degrees into (-180, 180]; missing or invalid is 0. */
-export function normalizeBoreRotation(value: unknown): number {
-  if (typeof value !== "number" || !Number.isFinite(value)) return 0;
-  let deg = ((value % 360) + 360) % 360;
-  if (deg > 180) deg -= 360;
-  deg = Math.round(deg * 10000) / 10000;
-  if (deg === 0 || Object.is(deg, -0)) return 0;
-  if (deg === -180) return 180;
-  return deg;
 }
 
 /** Half a tooth pitch in degrees (360 / (2 * teeth) = 180 / teeth), for offsetting a gear's shaft bore. */

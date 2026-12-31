@@ -1,3 +1,6 @@
+import { LATTICE_TOWER_CHOICES, LATTICE_TOWER_DEFAULTS, LATTICE_TOWER_KEYS, LATTICE_TOWER_LIMITS, type LatticeTowerNumberKey, type LatticeTowerSettings, isLatticeTowerChoice } from "@/lib/latticeTowerLimits";
+export { LATTICE_TOWER_PARTS, LATTICE_TOWER_PLANS, LATTICE_TOWER_BRACINGS, LATTICE_TOWER_DEFAULTS, LATTICE_TOWER_KEYS, LATTICE_TOWER_CHOICES, isLatticeTowerChoice, LATTICE_TOWER_LIMITS, type LatticeTowerPart, type LatticeTowerPlan, type LatticeTowerBracing, type LatticeTowerSettings, type LatticeTowerNumberKey, type LatticeTowerChoiceKey } from "@/lib/latticeTowerLimits";
+
 /**
  * The lattice tower (Discussion #3211): the parts of an antenna mast built from sections - a straight lattice section,
  * a top section whose legs lean in to a sleeve for the antenna's pipe, a base plate and a top plate with a collar - from
@@ -13,71 +16,7 @@
  * This module only does the arithmetic; the mesh is built by latticeTowerGeometry.ts and the exact body by latticeTowerSolid.ts.
  */
 
-export type LatticeTowerPart = "section" | "top" | "basePlate" | "topPlate";
-export type LatticeTowerPlan = "triangle" | "square";
-export type LatticeTowerBracing = "rungs" | "cross" | "zigzag";
-export const LATTICE_TOWER_PARTS: readonly LatticeTowerPart[] = ["section", "top", "basePlate", "topPlate"];
-export const LATTICE_TOWER_PLANS: readonly LatticeTowerPlan[] = ["triangle", "square"];
-export const LATTICE_TOWER_BRACINGS: readonly LatticeTowerBracing[] = ["rungs", "cross", "zigzag"];
-
-/** About a tenth of a common guyed tower: a section of 10 ft with legs a foot apart, thick enough to print standing. */
-export const LATTICE_TOWER_DEFAULTS = {
-  towerPart: "section" as LatticeTowerPart,
-  towerPlan: "triangle" as LatticeTowerPlan,
-  towerBracing: "rungs" as LatticeTowerBracing,
-  towerFace: 30,
-  towerLeg: 4,
-  towerBrace: 1.6,
-  towerHeight: 120,
-  towerBay: 30,
-  towerEnd: 6,
-  towerTaper: 24,
-  towerPlate: 3,
-  towerMargin: 8,
-  towerBolt: 3.2,
-  towerPipe: 6,
-  towerPipeWall: 1.6,
-  towerPipeLength: 16,
-  towerPin: 2,
-  towerPinLength: 6,
-  towerPlay: 0.3,
-};
-
-export type LatticeTowerSettings = typeof LATTICE_TOWER_DEFAULTS;
 export type LatticeTowerFields = Partial<LatticeTowerSettings>;
-export type LatticeTowerNumberKey = { [K in keyof LatticeTowerSettings]: LatticeTowerSettings[K] extends number ? K : never }[keyof LatticeTowerSettings];
-
-/** The setting names. */
-export const LATTICE_TOWER_KEYS = Object.keys(LATTICE_TOWER_DEFAULTS) as (keyof LatticeTowerSettings)[];
-
-/** The settings that are one of a few words, and the words. */
-export const LATTICE_TOWER_CHOICES = {
-  towerPart: LATTICE_TOWER_PARTS,
-  towerPlan: LATTICE_TOWER_PLANS,
-  towerBracing: LATTICE_TOWER_BRACINGS,
-} as const satisfies Partial<Record<keyof LatticeTowerSettings, readonly string[]>>;
-export type LatticeTowerChoiceKey = keyof typeof LATTICE_TOWER_CHOICES;
-export const isLatticeTowerChoice = (key: string): key is LatticeTowerChoiceKey => key in LATTICE_TOWER_CHOICES;
-
-/** What each number may be, in millimetres. */
-export const LATTICE_TOWER_LIMITS: Record<LatticeTowerNumberKey, { min: number; max: number }> = {
-  towerFace: { min: 2, max: 500 },
-  towerLeg: { min: 0.3, max: 100 },
-  towerBrace: { min: 0.2, max: 50 },
-  towerHeight: { min: 2, max: 1000 },
-  towerBay: { min: 1, max: 1000 },
-  towerEnd: { min: 0, max: 500 },
-  towerTaper: { min: 1, max: 500 },
-  towerPlate: { min: 0.4, max: 50 },
-  towerMargin: { min: 0, max: 200 },
-  towerBolt: { min: 0, max: 50 },
-  towerPipe: { min: 0.5, max: 300 },
-  towerPipeWall: { min: 0.4, max: 50 },
-  towerPipeLength: { min: 1, max: 300 },
-  towerPin: { min: 0, max: 80 },
-  towerPinLength: { min: 0.5, max: 100 },
-  towerPlay: { min: 0, max: 2 },
-};
 
 /** At most this many bays are built, so a mistyped height cannot stall the editor. */
 export const LATTICE_TOWER_MAX_BAYS = 40;
@@ -118,10 +57,10 @@ export function latticeTowerSettings(fields: LatticeTowerFields): LatticeTowerSe
 }
 
 /**
- * What the panel warns about: rods too thin to print, legs, braces or a pipe made narrower to fit between the legs, pins
+ * What the panel warns about: rods built thicker than set (towerMinRod), rods too thin to print, legs, braces or a pipe made narrower to fit between the legs, pins
  * left out because the legs have no room for them, and bolt holes left out because the plate's edge has none.
  */
-export type LatticeTowerWarning = "thin" | "narrowed" | "noPins" | "noBolts";
+export type LatticeTowerWarning = "thickened" | "thin" | "narrowed" | "noPins" | "noBolts";
 
 type Plan = { x: number; z: number };
 export type LatticeTowerPoint = { x: number; y: number; z: number };
@@ -129,6 +68,7 @@ export type LatticeTowerPoint = { x: number; y: number; z: number };
 export type LatticeTowerRod = { from: LatticeTowerPoint; to: LatticeTowerPoint; radius: number };
 
 export type LatticeTowerLayout = {
+  /** The settings as they were made, before towerMinRod thickens anything. */
   settings: LatticeTowerSettings;
   /** The legs' middles, seen from above, in order round the tower; the middle of the box is at x = z = 0. */
   legs: Plan[];
@@ -156,9 +96,64 @@ export type LatticeTowerLayout = {
   warnings: LatticeTowerWarning[];
 };
 
+/** A bay is at least this many times the least thickness high, so that a small lattice keeps openings between its rungs. */
+const BAY_PER_ROD = 3;
+
+/**
+ * The settings as they are built (Discussion #3259): nothing thinner than towerMinRod, a sleeve's wall not under half of
+ * it, and no bay too low to stay open. The settings themselves stay as they are, so another scale brings them all back.
+ * It looks at no height, so every part of one mast gets the same legs and pins.
+ */
+function latticeTowerBuiltSettings(s: LatticeTowerSettings): LatticeTowerSettings {
+  const least = s.towerMinRod;
+  if (!(least > 0)) return s;
+  const atLeast = (value: number, floor = least) => Math.max(value, floor);
+  return {
+    ...s,
+    towerLeg: atLeast(s.towerLeg),
+    towerBrace: atLeast(s.towerBrace),
+    towerPlate: atLeast(s.towerPlate),
+    towerPipeWall: atLeast(s.towerPipeWall, least / 2),
+    towerBay: atLeast(s.towerBay, least * BAY_PER_ROD),
+    ...(s.towerPin > 0 ? { towerPin: atLeast(s.towerPin), towerPinLength: atLeast(s.towerPinLength) } : {}),
+  };
+}
+
+/** What follows the model scale: every measure of the real tower. The play and the bolts, which are real screws, stay. */
+const SCALED_KEYS = ["towerFace", "towerLeg", "towerBrace", "towerHeight", "towerBay", "towerEnd", "towerTaper", "towerPlate", "towerMargin", "towerPipe", "towerPipeWall", "towerPipeLength", "towerPin", "towerPinLength"] as const satisfies readonly LatticeTowerNumberKey[];
+
+/**
+ * The settings of the same tower in another model scale (Discussion #3259), `scale` the number behind "1:". Where that
+ * makes legs or braces too thin to print that were not before, the least thickness is switched on; one already set stays.
+ */
+export function latticeTowerScalePatch(fields: LatticeTowerFields, scale: unknown): LatticeTowerFields {
+  const before = latticeTowerSettings(fields);
+  const towerScale = normalizeLatticeTowerNumber("towerScale", finite(scale) ? scale : before.towerScale);
+  const factor = before.towerScale / towerScale;
+  const patch: LatticeTowerFields = { towerScale };
+  if (factor === 1) return patch;
+  for (const key of SCALED_KEYS) patch[key] = normalizeLatticeTowerNumber(key, before[key] * factor);
+  const thinnest = (s: LatticeTowerFields) => Math.min(s.towerLeg!, s.towerBrace!);
+  if (before.towerMinRod === 0 && thinnest(before) >= LATTICE_TOWER_THIN && thinnest(patch) < LATTICE_TOWER_THIN) patch.towerMinRod = LATTICE_TOWER_THIN;
+  return patch;
+}
+
+/** The settings a call names, with the sizes its towerScale brings; a size named in the same call wins, one that is no size does not. */
+export function withLatticeTowerScale<T extends object>(fields: LatticeTowerFields, change: T): T & LatticeTowerFields {
+  const scale = (change as LatticeTowerFields).towerScale;
+  if (scale === undefined) return change;
+  const known = (key: string, value: unknown) => {
+    if (!(LATTICE_TOWER_KEYS as readonly string[]).includes(key)) return value !== undefined;
+    return isLatticeTowerChoice(key) ? (LATTICE_TOWER_CHOICES[key] as readonly unknown[]).includes(value) : finite(value);
+  };
+  const named = Object.fromEntries(Object.entries(change).filter(([key, value]) => key !== "towerScale" && known(key, value))) as T;
+  return { ...latticeTowerScalePatch(fields, scale), ...named };
+}
+
 /** Everything the part is made of, standing on y = 0. */
 export function latticeTowerLayout(fields: LatticeTowerFields): LatticeTowerLayout {
-  const s = latticeTowerSettings(fields);
+  const settings = latticeTowerSettings(fields);
+  const s = latticeTowerBuiltSettings(settings);
   const warnings: LatticeTowerWarning[] = [];
   const part = s.towerPart;
   const lattice = part === "section" || part === "top";
@@ -264,7 +259,9 @@ export function latticeTowerLayout(fields: LatticeTowerFields): LatticeTowerLayo
         });
       }
       rods.push({ from: at(axis, from), to: at(axis, height), radius: outer });
-      holes.push({ from: at(axis, from - 1), to: at(axis, height + 1), radius: inner });
+      // The bore comes out under the sleeve, but not down into the lattice of a small or steep top.
+      const below = Math.min(1, Math.max(0.05, from - top));
+      holes.push({ from: at(axis, from - below), to: at(axis, height + 1), radius: inner });
     }
     if (pins) for (const leg of legs) holes.push({ from: at(leg, -1), to: at(leg, pins.holeDepth), radius: pins.holeRadius });
   } else {
@@ -315,9 +312,10 @@ export function latticeTowerLayout(fields: LatticeTowerFields): LatticeTowerLayo
 
   const rim = lattice ? legRadius : legRadius + s.towerMargin;
   const thinnest = [s.towerLeg, ...(lattice ? [s.towerBrace] : []), ...(pins && part !== "top" && part !== "topPlate" ? [s.towerPin] : [])];
+  if (s.towerLeg > settings.towerLeg || (lattice ? s.towerBrace > settings.towerBrace : s.towerPlate > settings.towerPlate)) warnings.push("thickened");
   if (narrowed) warnings.push("narrowed");
   if (thinnest.some((value) => value < LATTICE_TOWER_THIN - EPS)) warnings.push("thin");
-  return { settings: s, legs, axis, legRadius, braceRadius, bays, bayHeight, pins, pipe, rods, holes, plate, ribs, width: face + 2 * rim, depth: -2 * back + 2 * rim, height, warnings };
+  return { settings, legs, axis, legRadius, braceRadius, bays, bayHeight, pins, pipe, rods, holes, plate, ribs, width: face + 2 * rim, depth: -2 * back + 2 * rim, height, warnings };
 }
 
 /** The box's width, depth and height for these settings. */

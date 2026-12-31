@@ -13,6 +13,7 @@ export function hideViewAids(state: ThreeState, camera: THREE.Camera, plate: boo
   const helpers: Array<THREE.Object3D | null> = [
     state.workplanePreviewLayer,
     state.layFlatHoverLayer ?? null,
+    state.paintFillLayer ?? null,
     state.bentTubeSegmentLayer ?? null,
     state.cadFaceLayer ?? null,
     state.flushHatchLayer,

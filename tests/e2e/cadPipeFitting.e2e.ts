@@ -88,6 +88,14 @@ const KERNEL_CASES: Array<[string, PipeFittingFields]> = [
     pipeFittingEndADiameter: 80,
     pipeFittingEndBDiameter: 60,
   }],
+  // Discussion #3212, second round: bent past 90 degrees, and a straight piece between the bend and an end.
+  ["elbow 90 with a 12 inch drop", { pipeFittingType: "elbow", pipeFittingEndACentre: 304.8 }],
+  ["elbow 90.01, just past the quarter turn", { pipeFittingType: "elbow", pipeFittingAngle: 90.01 }],
+  ["elbow 135 street, end B lower", { pipeFittingType: "elbow", pipeFittingAngle: 135, pipeFittingEndAConnection: "spigot", pipeFittingEndBDiameter: 70, pipeFittingEndBCentre: 260 }],
+  ["elbow 179.9", { pipeFittingType: "elbow", pipeFittingAngle: 179.9 }],
+  ["U-bend 180 default sockets", { pipeFittingType: "elbow", pipeFittingAngle: 180 }],
+  ["U-bend 180 tightest, end B lower, two sizes", { pipeFittingType: "elbow", pipeFittingAngle: 180, pipeFittingBendRadius: 1, pipeFittingEndADiameter: 60, pipeFittingEndBDiameter: 40, pipeFittingEndACentre: 120, pipeFittingEndBCentre: 200 }],
+  ["U-bend 180 two spigots with drops", { pipeFittingType: "elbow", pipeFittingAngle: 180, pipeFittingEndAConnection: "spigot", pipeFittingEndBConnection: "spigot", pipeFittingEndACentre: 150, pipeFittingEndBCentre: 150 }],
   ["tee equal sockets", { pipeFittingType: "tee" }],
   ["tee 3 different sizes mixed socket/spigot", {
     pipeFittingType: "tee",
@@ -176,20 +184,20 @@ describe("pipeFitting exact OCCT solid (Discussion #3212)", () => {
 
         // 4. Passage is open from end to end (points along centre lines lie strictly outside the solid)
         // End A centre line at rim and mid-length
-        expect(pointDistance(solid, plan.xOffset, 0, 0)).toBeGreaterThan(plan.ends.a.passageRadius * 0.9);
-        expect(pointDistance(solid, plan.xOffset, plan.ends.a.length * 0.5, 0)).toBeGreaterThan(plan.ends.a.passageRadius * 0.9);
+        expect(pointDistance(solid, plan.xOffset, plan.yOffset, 0)).toBeGreaterThan(plan.ends.a.passageRadius * 0.9);
+        expect(pointDistance(solid, plan.xOffset, plan.yOffset + plan.ends.a.length * 0.5, 0)).toBeGreaterThan(plan.ends.a.passageRadius * 0.9);
 
         if (plan.type === "elbow") {
           // Mid-bend centre point
           const midT = plan.angleRad / 2;
           const mx = plan.xOffset + plan.bendRadius * (1 - Math.cos(midT));
-          const my = plan.ends.a.totalEndLength + plan.bendRadius * Math.sin(midT);
+          const my = plan.yOffset + plan.ends.a.totalEndLength + plan.bendRadius * Math.sin(midT);
           expect(pointDistance(solid, mx, my, 0)).toBeGreaterThan(plan.bodyInnerRadius * 0.9);
           // End B rim centre point
           const sinA = Math.sin(plan.angleRad);
           const cosA = Math.cos(plan.angleRad);
           const bx = plan.xOffset + plan.bendRadius * (1 - cosA) + plan.ends.b.totalEndLength * sinA;
-          const by = plan.ends.a.totalEndLength + plan.bendRadius * sinA + plan.ends.b.totalEndLength * cosA;
+          const by = plan.yOffset + plan.ends.a.totalEndLength + plan.bendRadius * sinA + plan.ends.b.totalEndLength * cosA;
           expect(pointDistance(solid, bx, by, 0)).toBeGreaterThan(plan.ends.b.passageRadius * 0.9);
         } else {
           // Junction centre, end B rim, end C rim
@@ -204,7 +212,7 @@ describe("pipeFitting exact OCCT solid (Discussion #3212)", () => {
 
         // 5. Wall thickness check on end A sleeve: midpoint of wall lies inside solid (dist = 0),
         //    0.1 mm outside outer rim and 0.1 mm inside inner rim lie outside solid (dist > 0.05).
-        const yProbe = plan.ends.a.length * 0.5;
+        const yProbe = plan.yOffset + plan.ends.a.length * 0.5;
         const rMid = (plan.ends.a.rimInnerRadius + plan.ends.a.rimOuterRadius) / 2;
         expect(pointDistance(solid, plan.xOffset + rMid, yProbe, 0)).toBeLessThan(1e-4);
         expect(pointDistance(solid, plan.xOffset + plan.ends.a.rimOuterRadius + 0.1, yProbe, 0)).toBeGreaterThan(0.05);
