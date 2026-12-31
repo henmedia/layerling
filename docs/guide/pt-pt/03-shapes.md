@@ -746,6 +746,8 @@ Exemplo (escala N): 12 × 8 mm com caixilho de 0,8 mm, guarda-corpos nas quatro 
 
 As peças com os mesmos valores de {{ui:latticeTower.plan}}, {{ui:latticeTower.face}}, {{ui:latticeTower.leg}} e pernos encaixam umas nas outras. Os pernos nas pernas de uma peça entram nos furos por baixo da seguinte. Imprime uma placa de base, os módulos que quiseres e um topo, e monta tudo. O valor 0 em {{ui:latticeTower.pin}} retira pernos e furos.
 
+Para uma maquete ferroviária, escolha primeiro {{ui:archPart.scale}}: todas as medidas da torre acompanham, só {{ui:latticeTower.play}} e {{ui:latticeTower.bolt}} ficam. Depois escreva a medida pretendida como a medida real dividida pela escala, por exemplo `50ft/160` em N. Nas escalas pequenas as barras seriam demasiado finas para imprimir, por isso {{ui:latticeTower.minRod}} passa para 0,8 mm. O mastro fica um pouco mais robusto do que o real, e as pernas não têm espaço para pernos.
+
 {{ui:latticeTower.bracing}} define como as pernas são ligadas. Os vãos são distribuídos por igual, nenhum mais alto do que {{ui:latticeTower.bay}}. Um valor grande em {{ui:latticeTower.end}} deixa as pernas livres nas duas pontas, por exemplo para uma fundação.
 
 Para montar as peças no projeto, alinhe-as pelo centro e levante cada uma até a base ficar sobre o topo das pernas de baixo. Os pernos ficam então nos furos.

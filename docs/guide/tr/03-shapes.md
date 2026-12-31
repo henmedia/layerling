@@ -746,6 +746,8 @@ Her kenarın kendi korkuluk anahtarı vardır. {{ui:gratingPlatform.postSpacing}
 
 {{ui:latticeTower.plan}}, {{ui:latticeTower.face}}, {{ui:latticeTower.leg}} değerleri ve pimleri aynı olan parçalar birbirinin üzerine oturur. Bir parçanın ayaklarındaki pimler, sonraki parçanın altındaki deliklere girer. Bir taban plakası, istediğiniz kadar bölüm ve bir tepe basın, sonra bunları birleştirin. {{ui:latticeTower.pin}} için 0, pimleri ve delikleri kaldırır.
 
+Model demiryolu için önce {{ui:archPart.scale}} seçin: kulenin tüm ölçüleri buna uyar, yalnızca {{ui:latticeTower.play}} ve {{ui:latticeTower.bolt}} aynı kalır. Ardından istediğiniz ölçüyü gerçek ölçü bölü ölçek olarak yazın, örneğin N için `50ft/160`. Küçük ölçeklerde çubuklar basılamayacak kadar ince olurdu, bu yüzden {{ui:latticeTower.minRod}} 0,8 mm olur. Direk gerçeğinden biraz daha kalın çıkar ve ayaklarda pimler için yer kalmaz.
+
 {{ui:latticeTower.bracing}} ayakların nasıl bağlandığını belirler. Bölmeler eşit dağıtılır, hiçbiri {{ui:latticeTower.bay}} değerinden yüksek olmaz. Büyük bir {{ui:latticeTower.end}} değeri ayakları iki uçta boş bırakır, örneğin bir temel için.
 
 Parçaları tasarımda birleştirmek için onları ortalarına göre hizalayın ve her birini, tabanı alttaki ayakların üstüne oturana kadar yükseltin. Pimler o zaman deliklerin içinde durur.

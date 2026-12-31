@@ -746,6 +746,8 @@ A(z) {{ui:shape.latticeTower}} egy antennatorony elemeit adja terepasztalhoz. A(
 
 Az azonos {{ui:latticeTower.plan}}, {{ui:latticeTower.face}}, {{ui:latticeTower.leg}} értékű és azonos csapú elemek egymásra illenek. Az egyik elem lábain lévő csapok a következő alján lévő lyukakba kerülnek. Nyomtass egy talplemezt, tetszőleges számú toronytagot és egy csúcsot, majd rakd össze őket. A(z) {{ui:latticeTower.pin}} 0 értéke elhagyja a csapokat és a lyukakat.
 
+Modellvasúthoz először ezt válaszd ki: {{ui:archPart.scale}}. A torony minden mérete követi, csak ezek maradnak: {{ui:latticeTower.play}}, {{ui:latticeTower.bolt}}. Ezután a kívánt méretet a valódi méret és a méretarány hányadosaként írd be, például `50ft/160` N esetén. Kis méretarányban a rudak túl vékonyak lennének a nyomtatáshoz, ezért a(z) {{ui:latticeTower.minRod}} ilyenkor 0,8 mm lesz. A torony kissé vaskosabb lesz az eredetinél, és a lábakban nincs hely csapoknak.
+
 A(z) {{ui:latticeTower.bracing}} adja meg, hogyan kapcsolódnak a lábak. A mezők egyenletesen oszlanak el, egyik sem magasabb, mint a(z) {{ui:latticeTower.bay}}. Nagy {{ui:latticeTower.end}} érték mindkét végén szabadon hagyja a lábakat, például alapozáshoz.
 
 Ha a tervben szeretnéd összerakni az elemeket, igazítsd őket a közepükhöz, és emeld meg mindegyiket, amíg az alja az alatta lévő lábak tetején áll. A csapok ekkor a lyukakban vannak.

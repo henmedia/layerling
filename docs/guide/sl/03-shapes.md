@@ -746,6 +746,8 @@ Primer (merilo N): 12 × 8 mm z okvirjem 0,8 mm, ograja na vseh štirih robovih 
 
 Deli z enakimi vrednostmi {{ui:latticeTower.plan}}, {{ui:latticeTower.face}}, {{ui:latticeTower.leg}} in enakimi čepi se prilegajo drug na drugega. Čepi na nogah enega dela gredo v luknje pod naslednjim. Natisni temeljno ploščo, poljubno število odsekov in vrh ter jih sestavi. Vrednost 0 pri {{ui:latticeTower.pin}} izpusti čepe in luknje.
 
+Za modelno železnico najprej izberi {{ui:archPart.scale}}: vse mere stolpa mu sledijo, ostaneta le {{ui:latticeTower.play}} in {{ui:latticeTower.bolt}}. Nato vpiši želeno mero kot pravo mero, deljeno z merilom, na primer `50ft/160` pri N. V majhnih merilih bi bile palice pretanke za tisk, zato se {{ui:latticeTower.minRod}} nastavi na 0,8 mm. Stolp je nekoliko močnejši od pravega, v nogah pa ni prostora za čepe.
+
 {{ui:latticeTower.bracing}} določa, kako so noge povezane. Polja so razporejena enakomerno, nobeno ni višje od {{ui:latticeTower.bay}}. Velika vrednost {{ui:latticeTower.end}} pusti noge na obeh koncih proste, na primer za temelj.
 
 Če želiš dele sestaviti v načrtu, jih poravnaj po sredinah in vsakega dvigni, dokler njegovo dno ne stoji na vrhu nog pod njim. Čepi so potem v luknjah.

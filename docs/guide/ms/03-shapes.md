@@ -746,6 +746,8 @@ Contoh (skala N): 12 × 8 mm dengan bingkai 0.8 mm, pagar pada keempat-empat tep
 
 Bahagian dengan nilai {{ui:latticeTower.plan}}, {{ui:latticeTower.face}}, {{ui:latticeTower.leg}} dan pin yang sama boleh disusun bertindih. Pin pada kaki satu bahagian masuk ke dalam lubang di bawah bahagian seterusnya. Cetak plat tapak, seberapa banyak seksyen yang anda mahu dan bahagian atas, kemudian pasangkannya. Nilai 0 pada {{ui:latticeTower.pin}} membuang pin dan lubang.
 
+Untuk kereta api model, pilih {{ui:archPart.scale}} dahulu: semua ukuran menara mengikutnya, hanya {{ui:latticeTower.play}} dan {{ui:latticeTower.bolt}} kekal. Kemudian taip ukuran yang anda mahu sebagai ukuran sebenar dibahagi dengan skala, contohnya `50ft/160` pada N. Pada skala kecil rod terlalu nipis untuk dicetak, jadi {{ui:latticeTower.minRod}} bertukar kepada 0.8 mm. Tiang menjadi sedikit lebih tebal daripada yang sebenar, dan kakinya tiada ruang untuk pin.
+
 {{ui:latticeTower.bracing}} menentukan cara kaki disambungkan. Petak diagihkan sama rata, tiada yang lebih tinggi daripada {{ui:latticeTower.bay}}. Nilai {{ui:latticeTower.end}} yang besar membiarkan kaki terdedah di kedua-dua hujung, contohnya untuk asas.
 
 Untuk memasang bahagian dalam reka bentuk, jajarkan mengikut bahagian tengahnya dan angkat setiap satu sehingga tapaknya berdiri di atas hujung kaki di bawahnya. Pin kemudian berada di dalam lubang.

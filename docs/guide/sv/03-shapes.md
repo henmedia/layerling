@@ -746,6 +746,8 @@ Exempel (skala N): 12 × 8 mm med en ram på 0,8 mm, räcken på alla fyra kante
 
 Delar med samma värden för {{ui:latticeTower.plan}}, {{ui:latticeTower.face}}, {{ui:latticeTower.leg}} och tappar passar på varandra. Tapparna på den ena delens ben går in i hålen under nästa. Skriv ut en bottenplatta, så många sektioner du vill och en topp, och sätt ihop dem. 0 under {{ui:latticeTower.pin}} utelämnar tappar och hål.
 
+För en modelljärnväg väljer du först {{ui:archPart.scale}}: alla mastens mått följer med, bara {{ui:latticeTower.play}} och {{ui:latticeTower.bolt}} blir kvar. Skriv sedan måttet du vill ha som det verkliga måttet delat med skalan, till exempel `50ft/160` i N. I små skalor skulle stängerna bli för tunna att skriva ut, därför går {{ui:latticeTower.minRod}} då till 0,8 mm. Masten blir lite kraftigare än förebilden, och i benen finns ingen plats för tappar.
+
 {{ui:latticeTower.bracing}} bestämmer hur benen är förbundna. Facken är jämnt fördelade och inget är högre än {{ui:latticeTower.bay}}. Ett stort värde för {{ui:latticeTower.end}} lämnar benen fria i båda ändar, till exempel för ett fundament.
 
 För att sätta ihop delarna i designen justerar du dem efter mitten och lyfter varje del tills dess fot står ovanpå benen under den. Då står tapparna i hålen.

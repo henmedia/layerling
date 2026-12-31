@@ -746,6 +746,8 @@ Esimerkki (N-mittakaava): 12 × 8 mm, 0,8 mm:n kehys, kaiteet kaikilla neljäll�
 
 Osat, joilla on samat arvot kohdissa {{ui:latticeTower.plan}}, {{ui:latticeTower.face}}, {{ui:latticeTower.leg}} ja samat tapit, sopivat päällekkäin. Yhden osan jalkojen tapit menevät seuraavan alla oleviin reikiin. Tulosta pohjalevy, niin monta masto-osaa kuin haluat ja huippu, ja kokoa ne. Arvo 0 kohdassa {{ui:latticeTower.pin}} jättää tapit ja reiät pois.
 
+Pienoisrautatietä varten valitse ensin {{ui:archPart.scale}}: kaikki maston mitat seuraavat sitä, vain {{ui:latticeTower.play}} ja {{ui:latticeTower.bolt}} pysyvät. Kirjoita sitten haluamasi mitta todellisena mittana jaettuna mittakaavalla, esimerkiksi `50ft/160` koossa N. Pienissä mittakaavoissa tangot olisivat liian ohuita tulostettaviksi, joten {{ui:latticeTower.minRod}} nousee silloin arvoon 0,8 mm. Mastosta tulee hieman esikuvaansa tukevampi, eikä jaloissa ole tilaa tapeille.
+
 {{ui:latticeTower.bracing}} määrää, miten jalat yhdistetään. Kentät jakautuvat tasaisesti, eikä mikään ole korkeampi kuin {{ui:latticeTower.bay}}. Suuri arvo kohdassa {{ui:latticeTower.end}} jättää jalat vapaiksi molemmista päistä, esimerkiksi perustusta varten.
 
 Kun kokoat osat suunnitelmassa, tasaa ne keskikohtiensa mukaan ja nosta kutakin, kunnes sen alapää seisoo alla olevien jalkojen päällä. Tapit ovat silloin rei'issä.

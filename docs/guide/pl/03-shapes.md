@@ -746,6 +746,8 @@ Przykład (skala N): 12 × 8 mm z ramą 0,8 mm, balustradą na wszystkich cztere
 
 Części o tych samych wartościach {{ui:latticeTower.plan}}, {{ui:latticeTower.face}}, {{ui:latticeTower.leg}} i tych samych czopach pasują do siebie. Czopy na nogach jednej części wchodzą w otwory pod następną. Wydrukuj płytę podstawy, dowolną liczbę segmentów i szczyt, a potem je złóż. Wartość 0 w polu {{ui:latticeTower.pin}} pomija czopy i otwory.
 
+Do makiety kolejowej najpierw wybierz {{ui:archPart.scale}}: wszystkie wymiary masztu się dostosują, zostaną tylko {{ui:latticeTower.play}} i {{ui:latticeTower.bolt}}. Potem wpisz żądany wymiar jako prawdziwy wymiar podzielony przez skalę, na przykład `50ft/160` dla N. W małych skalach pręty byłyby zbyt cienkie do druku, dlatego {{ui:latticeTower.minRod}} zmienia się wtedy na 0,8 mm. Maszt wychodzi nieco masywniejszy od oryginału, a w nogach nie ma miejsca na czopy.
+
 {{ui:latticeTower.bracing}} określa, jak połączone są nogi. Pola są rozłożone równo i żadne nie jest wyższe niż {{ui:latticeTower.bay}}. Duża wartość {{ui:latticeTower.end}} zostawia nogi wolne na obu końcach, na przykład na fundament.
 
 Aby złożyć części w projekcie, wyrównaj je do środków i podnieś każdą, aż jej spód stanie na górze nóg pod nią. Czopy są wtedy w otworach.

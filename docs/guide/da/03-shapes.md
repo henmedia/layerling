@@ -748,6 +748,8 @@ Eksempel (spor N): 12 × 8 mm med en ramme på 0,8 mm, gelænder på alle fire k
 
 Dele med samme værdier for {{ui:latticeTower.plan}}, {{ui:latticeTower.face}}, {{ui:latticeTower.leg}} og tappe passer oven på hinanden. Tappene på den ene dels ben går ned i hullerne under den næste. Print en bundplade, så mange sektioner du vil, og en top, og sæt dem sammen. 0 under {{ui:latticeTower.pin}} udelader tappe og huller.
 
+Til en modelbane vælger du først {{ui:archPart.scale}}: alle tårnets mål følger med, kun {{ui:latticeTower.play}} og {{ui:latticeTower.bolt}} bliver. Skriv derefter det ønskede mål som det rigtige mål divideret med målestokken, for eksempel `50ft/160` i N. I små målestokke ville stængerne blive for tynde til at printe, så {{ui:latticeTower.minRod}} går da op på 0,8 mm. Masten bliver lidt kraftigere end forbilledet, og der er ikke plads til tappe i benene.
+
 {{ui:latticeTower.bracing}} bestemmer, hvordan benene er forbundet. Felterne er fordelt jævnt, og ingen er højere end {{ui:latticeTower.bay}}. En stor værdi for {{ui:latticeTower.end}} lader benene være frie i begge ender, for eksempel til et fundament.
 
 For at samle delene i designet skal du justere dem efter deres midte og løfte hver del, til dens fod står oven på benene under den. Så står tappene i hullerne.

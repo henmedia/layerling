@@ -746,6 +746,8 @@ Beispiel (Spur N): 12 × 8 mm mit 0,8 mm Rahmen, Geländer an allen vier Kanten 
 
 Teile mit gleichen Werten bei {{ui:latticeTower.plan}}, {{ui:latticeTower.face}}, {{ui:latticeTower.leg}} und den Zapfen passen aufeinander. Die Zapfen auf den Beinen des einen Teils stecken in den Löchern unter dem nächsten. Drucke eine Fußplatte, so viele Mastschüsse, wie du willst, und eine Spitze und stecke sie zusammen. 0 bei {{ui:latticeTower.pin}} lässt Zapfen und Löcher weg.
 
+Für eine Modellbahn wählst du zuerst den {{ui:archPart.scale}}: Alle Maße des Masts gehen mit, nur {{ui:latticeTower.play}} und {{ui:latticeTower.bolt}} bleiben. Danach tippst du das gewünschte Maß als echtes Maß geteilt durch den Maßstab ein, zum Beispiel `50ft/160` bei N. In kleinen Maßstäben wären die Stäbe zu dünn zum Drucken, deshalb springt {{ui:latticeTower.minRod}} dann auf 0,8 mm. Der Mast wird dadurch etwas kräftiger als das Vorbild, und in den Beinen ist kein Platz für Zapfen.
+
 {{ui:latticeTower.bracing}} legt fest, wie die Beine verbunden sind. Die Felder sind gleichmäßig verteilt, keines ist höher als {{ui:latticeTower.bay}}. Ein großer Wert bei {{ui:latticeTower.end}} lässt die Beine an beiden Enden frei, zum Beispiel für ein Fundament.
 
 Um die Teile im Entwurf zusammenzusetzen, richte sie an ihren Mitten aus und hebe jedes Teil an, bis sein Fuß oben auf den Beinen darunter steht. Die Zapfen stehen dann in den Löchern.

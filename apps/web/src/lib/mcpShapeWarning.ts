@@ -91,6 +91,7 @@ export function mcpShapeWarning(
     if (layout.warnings.includes("noPins")) notes.push(translate("en", "marbleTrack.noPins"));
   } else if (shape.kind === "latticeTower") {
     const layout = latticeTowerLayout(shape);
+    if (layout.warnings.includes("thickened")) notes.push(translate("en", "latticeTower.thickened", { width: formatLengthEn(layout.settings.towerMinRod, workspace, 2) }));
     if (layout.warnings.includes("narrowed")) notes.push(translate("en", "latticeTower.narrowed"));
     if (layout.warnings.includes("thin")) {
       notes.push(translate("en", "latticeTower.thin", { width: formatLengthEn(LATTICE_TOWER_THIN, workspace, 2) }));

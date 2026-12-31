@@ -746,6 +746,8 @@ Esempio (scala N): 12 × 8 mm con un telaio di 0,8 mm, parapetti su tutti e quat
 
 Le parti con gli stessi valori di {{ui:latticeTower.plan}}, {{ui:latticeTower.face}}, {{ui:latticeTower.leg}} e perni si incastrano una sull'altra. I perni sulle gambe di una parte entrano nei fori sotto la successiva. Stampa una piastra di base, quanti moduli vuoi e una testa, poi montali. Con 0 in {{ui:latticeTower.pin}} perni e fori non ci sono.
 
+Per un plastico ferroviario scegli prima {{ui:archPart.scale}}: tutte le misure del traliccio la seguono, restano solo {{ui:latticeTower.play}} e {{ui:latticeTower.bolt}}. Poi scrivi la misura che vuoi come misura reale divisa per la scala, per esempio `50ft/160` in N. Nelle scale piccole le aste sarebbero troppo sottili da stampare, quindi {{ui:latticeTower.minRod}} passa a 0,8 mm. Il traliccio risulta un po' più robusto di quello vero e nelle gambe non c'è posto per i perni.
+
 {{ui:latticeTower.bracing}} stabilisce come sono unite le gambe. I campi sono distribuiti in modo uniforme e nessuno è più alto di {{ui:latticeTower.bay}}. Un valore grande in {{ui:latticeTower.end}} lascia libere le gambe alle due estremità, per esempio per una fondazione.
 
 Per montare le parti nel progetto, allineale al centro e solleva ognuna finché il suo piede poggia sulla cima delle gambe sottostanti. I perni stanno allora nei fori.

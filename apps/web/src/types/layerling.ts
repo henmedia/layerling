@@ -748,6 +748,8 @@ export type ShapeCustomization = {
   towerPin?: number;
   towerPinLength?: number;
   towerPlay?: number;
+  towerScale?: number;
+  towerMinRod?: number;
   /** Panel scale (lib/panelScale.ts, Discussion #2731): dial or linear front-panel scale, inner diameter or length, angle, start/end values, major steps, minor ticks, tick length/width, number height, number side/visibility, and optional connecting arc. */
   panelScaleType?: "dial" | "linear";
   panelScaleDiameter?: number;
@@ -2696,6 +2698,8 @@ export type WorkplaneShape = {
   towerPin?: number;
   towerPinLength?: number;
   towerPlay?: number;
+  towerScale?: number;
+  towerMinRod?: number;
   /** Panel scale (lib/panelScale.ts, Discussion #2731): dial or linear front-panel scale, inner diameter or length, angle, start/end values, major steps, minor ticks, tick length/width, number height, number side/visibility, and optional connecting arc. */
   panelScaleType?: "dial" | "linear";
   panelScaleDiameter?: number;

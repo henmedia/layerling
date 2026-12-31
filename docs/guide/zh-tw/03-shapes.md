@@ -746,6 +746,8 @@ layerling 的每個零件都從一個形狀開始。其餘一切都是由形狀�
 
 {{ui:latticeTower.plan}}、{{ui:latticeTower.face}}、{{ui:latticeTower.leg}} 和插銷都相同的部件可以互相疊裝。一個部件塔腿上的插銷插進下一個部件底部的孔裡。列印一塊底板、任意數量的標準節和一個頂節，然後組裝起來。把 {{ui:latticeTower.pin}} 設為 0 則沒有插銷和孔。
 
+用於鐵道模型時，先選擇 {{ui:archPart.scale}}：塔架的所有尺寸都隨之變化，只有 {{ui:latticeTower.play}} 和 {{ui:latticeTower.bolt}} 保持不變。然後把想要的尺寸寫成實際尺寸除以比例，例如 N 比例輸入 `50ft/160`。小比例下桿件會細得無法列印，因此 {{ui:latticeTower.minRod}} 會變為 0.8 公釐。塔架會比實物略粗，塔腿裡也沒有放插銷的空間。
+
 {{ui:latticeTower.bracing}} 決定塔腿如何連接。節間均勻分布，每個都不高於 {{ui:latticeTower.bay}}。{{ui:latticeTower.end}} 設得大，塔腿兩端就露出來，例如用來埋進基礎。
 
 要在設計中把部件組合起來，請按中心對齊，再把每個部件抬高，直到它的底部立在下面塔腿的頂端。這時插銷正好在孔裡。

@@ -746,6 +746,8 @@ Exemplu (scara N): 12 × 8 mm cu o ramă de 0,8 mm, balustrade pe toate cele pat
 
 Piesele cu aceleași valori la {{ui:latticeTower.plan}}, {{ui:latticeTower.face}}, {{ui:latticeTower.leg}} și aceleași cepuri se potrivesc una peste alta. Cepurile de pe picioarele unei piese intră în găurile de sub următoarea. Printează o placă de bază, câte tronsoane vrei și un vârf, apoi asamblează-le. Valoarea 0 la {{ui:latticeTower.pin}} elimină cepurile și găurile.
 
+Pentru o machetă feroviară, alege mai întâi {{ui:archPart.scale}}: toate măsurile turnului o urmează, rămân doar {{ui:latticeTower.play}} și {{ui:latticeTower.bolt}}. Apoi scrie măsura dorită ca măsura reală împărțită la scară, de exemplu `50ft/160` la N. La scări mici barele ar fi prea subțiri pentru printare, așa că {{ui:latticeTower.minRod}} trece la 0,8 mm. Pilonul iese puțin mai robust decât cel real, iar în picioare nu este loc pentru cepuri.
+
 {{ui:latticeTower.bracing}} stabilește cum sunt legate picioarele. Panourile sunt distribuite uniform, niciunul mai înalt decât {{ui:latticeTower.bay}}. O valoare mare la {{ui:latticeTower.end}} lasă picioarele libere la ambele capete, de exemplu pentru o fundație.
 
 Ca să asamblezi piesele în proiect, aliniază-le după mijloc și ridică fiecare piesă până când baza ei stă pe capătul de sus al picioarelor de dedesubt. Cepurile stau atunci în găuri.

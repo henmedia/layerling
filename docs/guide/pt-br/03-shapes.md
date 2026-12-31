@@ -746,6 +746,8 @@ Exemplo (escala N): 12 × 8 mm com moldura de 0,8 mm, guarda-corpo nas quatro bo
 
 Peças com os mesmos valores de {{ui:latticeTower.plan}}, {{ui:latticeTower.face}}, {{ui:latticeTower.leg}} e pinos se encaixam umas sobre as outras. Os pinos nas pernas de uma peça entram nos furos embaixo da seguinte. Imprima uma placa de base, quantos módulos quiser e um topo, e monte tudo. O valor 0 em {{ui:latticeTower.pin}} remove pinos e furos.
 
+Para uma maquete de ferromodelismo, escolha primeiro {{ui:archPart.scale}}: todas as medidas da torre acompanham, só {{ui:latticeTower.play}} e {{ui:latticeTower.bolt}} ficam. Depois digite a medida desejada como a medida real dividida pela escala, por exemplo `50ft/160` em N. Em escalas pequenas as barras seriam finas demais para imprimir, por isso {{ui:latticeTower.minRod}} passa para 0,8 mm. O mastro fica um pouco mais robusto que o real, e as pernas não têm espaço para pinos.
+
 {{ui:latticeTower.bracing}} define como as pernas são ligadas. Os vãos são distribuídos por igual, nenhum mais alto que {{ui:latticeTower.bay}}. Um valor grande em {{ui:latticeTower.end}} deixa as pernas livres nas duas pontas, por exemplo para uma fundação.
 
 Para montar as peças no projeto, alinhe-as pelo centro e levante cada uma até que sua base fique sobre o topo das pernas de baixo. Os pinos ficam então nos furos.

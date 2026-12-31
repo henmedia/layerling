@@ -746,6 +746,8 @@ Příklad (měřítko N): 12 × 8 mm s rámem 0,8 mm, zábradlí na všech čty�
 
 Díly se stejnými hodnotami {{ui:latticeTower.plan}}, {{ui:latticeTower.face}}, {{ui:latticeTower.leg}} a stejnými čepy na sebe pasují. Čepy na nohách jednoho dílu zapadnou do otvorů pod dalším. Vytiskněte patní desku, kolik dílců chcete, a vrchol a sestavte je. Hodnota 0 u {{ui:latticeTower.pin}} čepy i otvory vynechá.
 
+Pro modelovou železnici nejdřív zvolte {{ui:archPart.scale}}: všechny rozměry stožáru se přizpůsobí, jen {{ui:latticeTower.play}} a {{ui:latticeTower.bolt}} zůstanou. Potom napište požadovaný rozměr jako skutečný rozměr dělený měřítkem, například `50ft/160` pro N. V malých měřítkách by tyče byly na tisk příliš tenké, proto se {{ui:latticeTower.minRod}} nastaví na 0,8 mm. Stožár je pak o něco mohutnější než předloha a v nohách není místo na čepy.
+
 {{ui:latticeTower.bracing}} určuje, jak jsou nohy spojené. Pole jsou rozložená rovnoměrně, žádné není vyšší než {{ui:latticeTower.bay}}. Velká hodnota {{ui:latticeTower.end}} nechá nohy na obou koncích volné, například pro základ.
 
 Chcete-li díly složit v návrhu, zarovnejte je podle středů a každý zvedněte tak, aby jeho pata stála na horním konci noh pod ním. Čepy pak stojí v otvorech.

@@ -606,6 +606,8 @@ export const settingKinds = {
   towerPin: ["latticeTower"],
   towerPinLength: ["latticeTower"],
   towerPlay: ["latticeTower"],
+  towerScale: ["latticeTower"],
+  towerMinRod: ["latticeTower"],
   panelScaleType: ["panelScale"],
   panelScaleDiameter: ["panelScale"],
   panelScaleAngle: ["panelScale"],

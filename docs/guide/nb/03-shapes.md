@@ -746,6 +746,8 @@ Eksempel (skala N): 12 × 8 mm med en ramme på 0,8 mm, rekkverk på alle fire k
 
 Deler med samme verdier for {{ui:latticeTower.plan}}, {{ui:latticeTower.face}}, {{ui:latticeTower.leg}} og tapper passer oppå hverandre. Tappene på beina til den ene delen går inn i hullene under den neste. Skriv ut en bunnplate, så mange seksjoner du vil og en topp, og sett dem sammen. 0 under {{ui:latticeTower.pin}} utelater tapper og hull.
 
+Til en modelljernbane velger du først {{ui:archPart.scale}}: alle målene på tårnet følger med, bare {{ui:latticeTower.play}} og {{ui:latticeTower.bolt}} blir stående. Skriv så målet du vil ha, som det virkelige målet delt på målestokken, for eksempel `50ft/160` i N. I små målestokker ville stengene blitt for tynne til å skrives ut, så {{ui:latticeTower.minRod}} går da til 0,8 mm. Masten blir litt kraftigere enn forbildet, og det er ikke plass til tapper i beina.
+
 {{ui:latticeTower.bracing}} bestemmer hvordan beina er forbundet. Feltene er jevnt fordelt, og ingen er høyere enn {{ui:latticeTower.bay}}. En stor verdi for {{ui:latticeTower.end}} lar beina være frie i begge ender, for eksempel til et fundament.
 
 For å sette delene sammen i designet justerer du dem etter midten og løfter hver del til foten står oppå beina under den. Da står tappene i hullene.

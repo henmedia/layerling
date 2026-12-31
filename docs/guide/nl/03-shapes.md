@@ -746,6 +746,8 @@ Voorbeeld (spoor N): 12 × 8 mm met een rand van 0,8 mm, leuningen aan alle vier
 
 Onderdelen met dezelfde waarden bij {{ui:latticeTower.plan}}, {{ui:latticeTower.face}}, {{ui:latticeTower.leg}} en de pennen passen op elkaar. De pennen op de poten van het ene deel gaan in de gaten onder het volgende. Print een voetplaat, zoveel mastdelen als je wilt en een top, en zet ze in elkaar. 0 bij {{ui:latticeTower.pin}} laat pennen en gaten weg.
 
+Voor een modelspoorbaan kies je eerst de {{ui:archPart.scale}}: alle maten van de mast gaan mee, alleen {{ui:latticeTower.play}} en {{ui:latticeTower.bolt}} blijven. Typ daarna de gewenste maat als de echte maat gedeeld door de schaal, bijvoorbeeld `50ft/160` bij N. In kleine schalen zouden de staven te dun zijn om te printen, daarom gaat {{ui:latticeTower.minRod}} dan naar 0,8 mm. De mast wordt iets forser dan het voorbeeld en in de poten is geen plaats voor pennen.
+
 {{ui:latticeTower.bracing}} bepaalt hoe de poten verbonden zijn. De vakken zijn gelijk verdeeld, geen enkel vak is hoger dan {{ui:latticeTower.bay}}. Een grote waarde bij {{ui:latticeTower.end}} laat de poten aan beide uiteinden vrij, bijvoorbeeld voor een fundering.
 
 Om de onderdelen in het ontwerp samen te zetten, lijn je ze uit op hun midden en til je elk deel op tot zijn voet boven op de poten eronder staat. De pennen staan dan in de gaten.
