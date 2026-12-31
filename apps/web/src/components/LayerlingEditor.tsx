@@ -38086,9 +38086,9 @@ export function LayerlingEditor({
         ) : (
           <WorkplaneViewport
           emptyHintKey={toolbarMode === "sketch" && !sketchActive ? "sketch.emptyHint" : undefined}
-          threadInsertPreview={threadInsertPreview}
-          threadInsertCenter={threadInsertCenter}
-          onThreadInsertDragPick={threadInsertFaceCurrent && threadInsertTool?.face ? moveThreadInsertFace : undefined}
+          threadInsertPreview={presentationOn ? null : threadInsertPreview}
+          threadInsertCenter={presentationOn ? null : threadInsertCenter}
+          onThreadInsertDragPick={!presentationOn && threadInsertFaceCurrent && threadInsertTool?.face ? moveThreadInsertFace : undefined}
           projectName={projectName}
           projectId={editorOpen ? projectId ?? null : null}
           shapes={historyView.shapes ?? (presentationOn ? shapes : viewportShapes)}
