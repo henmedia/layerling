@@ -2,7 +2,8 @@ import { strFromU8, unzipSync } from "fflate";
 import { describe, expect, it } from "vitest";
 import { compactProjectShapeState, hydrateProjectShapeState } from "@/lib/projectShapePersistence";
 import { decodeClipboardPayload, encodeClipboardPayload } from "@/lib/clipboardPayload";
-import { editorHistoryEntry } from "@/lib/editorHistory";
+import { shapeGeometrySignature, tapeShapeTopologyText } from "@/components/workplane/viewportShapeObjects";
+import { editorHistoryEntry, projectShapesFingerprint } from "@/lib/editorHistory";
 import { mcpShapeSummary } from "@/lib/editorMcpSummary";
 import { HOUSE_ROOF_KEYS } from "@/lib/houseRoofLimits";
 import { exportLylProject, forgetProjectPackingCaches, importLylProject, LYL_NODE_POOL_FORMAT_VERSION } from "@/lib/lylProject";
@@ -10,6 +11,7 @@ import { PANEL_SCALE_KEYS } from "@/lib/panelScaleLimits";
 import { clipboardShape, makeShapeFromAsset } from "@/lib/shapeCatalog";
 import { shapeDefaultsAsset, shapeDefaultsFromShape } from "@/lib/shapeDefaults";
 import { DEFAULT_SNAP_GRID, DEFAULT_WORKPLANE_WORKSPACE, normalizeWorkspaceSettings } from "@/lib/workplaneSettings";
+import { workplaneShapesEqual } from "@/lib/workplaneShapes";
 import type { ShapeCustomization, ShapeKind, WorkplaneShape } from "@/types/layerling";
 
 /*
@@ -94,6 +96,20 @@ describe("settings after 1.220.0, panel scales and house roofs are kept", () => 
     for (const scene of [back.shapes, back.history[0].shapes, back.history[41].shapes]) {
       ROWS.forEach((entry, index) => expect(valueOf(scene[index], entry.key as string), name(entry)).toEqual(entry.custom[entry.key]));
     }
+  });
+
+  it("and a change of one alone is a change: for undo and autosave, the view and the tape", () => {
+    const unseen = ROWS.flatMap((entry) => {
+      const shape = make(entry);
+      const without = { ...shape, [entry.key]: undefined };
+      return [
+        projectShapesFingerprint([shape]) === projectShapesFingerprint([without]) ? `${name(entry)}: history` : "",
+        workplaneShapesEqual(shape, without) ? `${name(entry)}: equal` : "",
+        shapeGeometrySignature(shape) === shapeGeometrySignature(without) ? `${name(entry)}: view` : "",
+        tapeShapeTopologyText(shape) === tapeShapeTopologyText(without) ? `${name(entry)}: tape` : "",
+      ].filter(Boolean);
+    });
+    expect(unseen).toEqual([]);
   });
 
   it("and the AI bridge tells those that take effect", () => {
