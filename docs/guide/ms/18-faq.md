@@ -396,6 +396,12 @@ Benang pada plat atau tanpa dinding bulat di sekelilingnya mengekalkan saiznya s
 
 Lagi: [Mengubah saiz kumpulan: mengekalkan lubang dan bahagian kecil](chapter:solids-and-holes#resizing-a-group-keeping-holes-and-small-parts)
 
+### Mengapa lubang berulir saya lebih kecil daripada saiz yang saya taip?
+
+Lebar yang ditunjukkan pada lubang berulir dalam paparan termasuk serongan di mulutnya, yang lebih lebar daripada ulir itu sendiri. Jika anda menaip 97.5 mm di situ, ulir dengan pic 2 mm menjadi kira-kira 95.3 mm, dan picnya juga berubah sedikit. Sebaliknya, taip saiz itu dalam {{ui:prop.diameter}} pada panel sifat, untuk lubang dan untuk bolt yang sepadan, dan berikan nilai {{ui:prop.pitch}} yang sama kepada kedua-duanya. Nilai {{ui:prop.clearance}} kemudian ditambah pada lubang dan menjadikannya lebih lebar, tidak sekali-kali lebih sempit. Jika diukur antara hujung-hujung ulir, setiap lubang berulir lebih sempit daripada diameternya.
+
+Lagi: [Ulir untuk percetakan 3D](chapter:threads-and-mechanics#threads-for-3d-printing)
+
 ### Mengapa silinder saya kekal bulat apabila saya menarik satu sisi?
 
 Silinder mempunyai satu diameter, jadi setiap pemegang mengubah kedua-dua sisi bersama-sama, sama ada {{ui:inspector.keepProportions}} dihidupkan atau dimatikan. Untuk bentuk bujur, pilih silinder dan klik {{ui:inspector.makeEllipse}} dalam sifatnya: ia menjadi {{ui:shape.ellipse}}, badan yang sama, yang panjang dan lebarnya kemudian boleh anda tetapkan satu demi satu. Silinder yang mempunyai chamfer, fillet atau dinding, yang dibalut, dihiris atau dikumpulkan, atau yang telah ditukar menjadi jejaring, tidak boleh diubah dengan cara ini; gunakan {{ui:shape.ellipse}} dari awal untuk keadaan tersebut.

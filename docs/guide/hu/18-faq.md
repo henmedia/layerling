@@ -396,6 +396,12 @@ Egy lapban vagy kerek fal nélkül álló menet megtartja a méretét, hogy a cs
 
 Bővebben: [Csoport átméretezése: a lyukak és kis részek megmaradnak](chapter:solids-and-holes#csoport-atmeretezese-a-lyukak-es-kis-reszek-megmaradnak)
 
+### Miért kisebb a menetes furatom, mint a beírt méret?
+
+A nézetben a menetes furatnál látható szélességbe a nyílás letörése is beleszámít, az pedig szélesebb magánál a menetnél. Ha oda 97,5 mm-t írsz, egy 2 mm emelkedésű menet körülbelül 95,3 mm lesz, és az emelkedés is változik egy kicsit. Írd a méretet inkább a tulajdonságpanel {{ui:prop.diameter}} mezőjébe a furatnál és a hozzá való csavarnál is, és a {{ui:prop.pitch}} mezőben adj meg mindkettőnek azonos értéket. A {{ui:prop.clearance}} értéke ekkor hozzáadódik a furathoz, és szélesebbé teszi, sosem szűkebbé. A menet csúcsai között mérve minden menetes furat szűkebb az átmérőjénél.
+
+Bővebben: [Menetek 3D nyomtatáshoz](chapter:threads-and-mechanics#menetek-3d-nyomtatashoz)
+
 ### Miért marad kerek a hengerem, ha az egyik oldalát húzom?
 
 A hengernek egyetlen átmérője van, ezért minden fogantyú egyszerre változtatja mindkét oldalt, akár be van kapcsolva a(z) {{ui:inspector.keepProportions}}, akár nem. Oválishoz jelöld ki a hengert, és a tulajdonságai között kattints a(z) {{ui:inspector.makeEllipse}} gombra: {{ui:shape.ellipse}} lesz belőle, ugyanaz a test, amelynek hosszát és szélességét ezután külön állítod be. Letöréssel, lekerekítéssel vagy fallal ellátott, rátekert, szeletelt vagy csoportosított, illetve már hálóvá alakított henger így nem alakítható át; ezekhez eleve a(z) {{ui:shape.ellipse}} alakzatot használd.

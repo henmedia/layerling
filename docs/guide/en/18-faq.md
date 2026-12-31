@@ -396,6 +396,12 @@ A thread in a plate or without a round wall around it keeps its size so the scre
 
 More: [Resizing a group: keeping holes and small parts](chapter:solids-and-holes#resizing-a-group-keeping-holes-and-small-parts)
 
+### Why does my threaded hole measure smaller than the size I typed?
+
+The width shown on a threaded hole in the view includes the chamfer at its mouth, which is wider than the thread itself. If you type 97.5 mm there, a thread with a pitch of 2 mm comes out at about 95.3 mm, and the pitch changes a little too. Type the size into {{ui:prop.diameter}} in the properties panel instead, for the hole and for the matching bolt, and give both the same {{ui:prop.pitch}}. The {{ui:prop.clearance}} is then added to the hole and makes it wider, never smaller. Measured across the tips of the thread, every threaded hole is narrower than its diameter.
+
+More: [Threads for 3D printing](chapter:threads-and-mechanics#threads-for-3d-printing)
+
 ### Why does my cylinder stay round when I pull one side?
 
 A cylinder has one diameter, so every handle changes both sides together, whether {{ui:inspector.keepProportions}} is on or off. For an oval, select the cylinder and click {{ui:inspector.makeEllipse}} in its properties: it becomes an {{ui:shape.ellipse}}, the same body, whose length and width you then set one by one. A cylinder with a chamfer, a fillet or a wall, a wrapped, sliced or grouped one, or one already turned into a mesh cannot be changed this way; take the {{ui:shape.ellipse}} from the start for those.

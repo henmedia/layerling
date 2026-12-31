@@ -396,6 +396,12 @@ En gänga i en platta eller utan en rund vägg omkring sig behåller sin storlek
 
 Mer: [Ändra storlek på en grupp: behålla hål och små delar](chapter:solids-and-holes#aendra-storlek-pa-en-grupp-behalla-hal-och-sma-delar)
 
+### Varför mäter mitt gängade hål mindre än måttet jag skrev in?
+
+Bredden som visas på ett gängat hål i vyn räknar med fasningen vid öppningen, och den är bredare än själva gängan. Skriver du in 97,5 mm där blir en gänga med stigningen 2 mm ungefär 95,3 mm, och stigningen ändras också lite. Skriv i stället in måttet i {{ui:prop.diameter}} i egenskapspanelen, både för hålet och för bulten som hör till, och ge båda samma värde i {{ui:prop.pitch}}. {{ui:prop.clearance}} läggs då till på hålet och gör det vidare, aldrig trängre. Mätt mellan gängans toppar är varje gängat hål trängre än sin diameter.
+
+Mer: [Gängor för 3D-utskrift](chapter:threads-and-mechanics#gaengor-foer-3d-utskrift)
+
 ### Varför förblir min cylinder rund när jag drar i en sida?
 
 En cylinder har bara en diameter, så varje handtag ändrar båda sidorna samtidigt, oavsett om {{ui:inspector.keepProportions}} är på eller av. För en oval markerar du cylindern och klickar på {{ui:inspector.makeEllipse}} i dess egenskaper: den blir en {{ui:shape.ellipse}}, samma kropp, vars längd och bredd du sedan ställer in var för sig. En cylinder med fas, avrundning eller vägg, en som är lindad, skuren till en bit eller grupperad, eller en som redan gjorts om till ett nät, kan inte ändras så; ta {{ui:shape.ellipse}} från början för dem.

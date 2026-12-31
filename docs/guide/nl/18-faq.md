@@ -396,6 +396,12 @@ Een schroefdraad in een plaat of zonder ronde wand eromheen behoudt zijn maat, z
 
 Meer: [Een groep van formaat veranderen: gaten en kleine onderdelen behouden](chapter:solids-and-holes#een-groep-van-formaat-veranderen-gaten-en-kleine-onderdelen-behouden)
 
+### Waarom is mijn getapte gat kleiner dan de maat die ik heb ingetypt?
+
+De breedte die in de weergave bij een getapt gat staat, telt de afschuining bij de opening mee, en die is breder dan de schroefdraad zelf. Typ je daar 97,5 mm in, dan wordt een schroefdraad met een spoed van 2 mm ongeveer 95,3 mm, en ook de spoed verandert een beetje. Typ de maat liever in bij {{ui:prop.diameter}} in het eigenschappenpaneel, voor het gat en voor de bijbehorende bout, en geef beide dezelfde waarde bij {{ui:prop.pitch}}. De waarde van {{ui:prop.clearance}} komt er bij het gat dan nog bij en maakt het wijder, nooit nauwer. Gemeten tussen de toppen van de schroefdraad is elk getapt gat nauwer dan zijn diameter.
+
+Meer: [Schroefdraad voor 3D-printen](chapter:threads-and-mechanics#schroefdraad-voor-3d-printen)
+
 ### Waarom blijft mijn cilinder rond als ik aan één kant trek?
 
 Een cilinder heeft één diameter, dus elke greep verandert beide zijden tegelijk, of {{ui:inspector.keepProportions}} nu aan staat of niet. Voor een ovaal selecteer je de cilinder en klik je in de eigenschappen op {{ui:inspector.makeEllipse}}: hij wordt een {{ui:shape.ellipse}}, hetzelfde lichaam, waarvan je lengte en breedte daarna los instelt. Een cilinder met een afschuining, afronding of wand, een omwikkelde, teruggesneden of gegroepeerde, of een die al een mesh is geworden, kan zo niet worden omgezet; neem daarvoor meteen de {{ui:shape.ellipse}}.

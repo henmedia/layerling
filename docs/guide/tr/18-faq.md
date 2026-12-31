@@ -396,6 +396,12 @@ Bir plakadaki ya da etrafında yuvarlak bir duvar olmayan diş, vidanın uymaya 
 
 Daha fazla bilgi: [Grubu yeniden boyutlandırma: delikleri ve küçük parçaları koruma](chapter:solids-and-holes#resizing-a-group-keeping-holes-and-small-parts)
 
+### Diş açılmış deliğim neden yazdığım ölçüden küçük çıkıyor?
+
+Görünümde diş açılmış deliğin üzerinde gösterilen genişlik, ağızdaki pahı da içerir ve pah dişin kendisinden daha geniştir. Oraya 97,5 mm yazarsanız adımı 2 mm olan bir diş yaklaşık 95,3 mm çıkar, adım da biraz değişir. Bunun yerine ölçüyü özellikler panelindeki {{ui:prop.diameter}} alanına, hem delik hem de ona uyan cıvata için yazın ve ikisine de {{ui:prop.pitch}} alanında aynı değeri verin. {{ui:prop.clearance}} değeri o zaman deliğe eklenir ve onu genişletir, asla daraltmaz. Diş uçları arasından ölçüldüğünde her diş açılmış delik kendi çapından dardır.
+
+Daha fazla bilgi: [3B baskı için vida dişleri](chapter:threads-and-mechanics#threads-for-3d-printing)
+
 ### Bir kenarını çektiğimde silindirim neden yuvarlak kalıyor?
 
 Bir silindirin tek bir çapı vardır; bu nedenle {{ui:inspector.keepProportions}} açık veya kapalı olsun, her tutamaç iki tarafı birlikte değiştirir. Oval bir şekil için silindiri seçin ve özelliklerinde {{ui:inspector.makeEllipse}} düğmesine tıklayın: aynı gövde olan bir {{ui:shape.ellipse}} şekline dönüşür ve uzunluğu ile genişliğini tek tek ayarlayabilirsiniz. Pahlı, yuvarlatmalı veya duvarlı, sarılmış, dilimlenmiş ya da gruplanmış bir silindir veya zaten bir ağa dönüştürülmüş bir silindir bu şekilde değiştirilemez; bunlar için baştan {{ui:shape.ellipse}} kullanın.

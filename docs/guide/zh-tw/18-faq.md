@@ -396,6 +396,12 @@ STL、OBJ 和 3MF 只帶來三角形，而邊緣工具只能處理最多 4,000 �
 
 更多：[調整群組大小：保留孔與小零件](chapter:solids-and-holes#resizing-a-group-keeping-holes-and-small-parts)
 
+### 為什麼我的螺紋孔量起來比輸入的尺寸小？
+
+檢視中螺紋孔上顯示的寬度包含孔口的倒角，而倒角比螺紋本身更寬。如果在那裡輸入 97.5 mm，螺距為 2 mm 的螺紋實際約為 95.3 mm，螺距也會略有變化。請改為在屬性面板的{{ui:prop.diameter}}中輸入尺寸，孔和與之配合的螺栓都要輸入，並讓兩者的{{ui:prop.pitch}}相同。這樣{{ui:prop.clearance}}會加到孔上，使孔變寬，絕不會變窄。如果在螺紋牙尖之間測量，任何螺紋孔都比它的直徑窄。
+
+更多：[3D 列印用的螺紋](chapter:threads-and-mechanics#threads-for-3d-printing)
+
 ### 為什麼拉一側時圓柱仍然是圓的？
 
 圓柱只有一個直徑，所以每個控點都會同時改變兩側，無論 {{ui:inspector.keepProportions}} 是否開啟。要得到橢圓，選取圓柱，在它的屬性中點選 {{ui:inspector.makeEllipse}}：它會變成 {{ui:shape.ellipse}}，仍是同一個實體，之後可以分別設定長度和寬度。帶倒角、圓角或壁厚的圓柱，經過包覆、切塊或群組的圓柱，以及已經轉成網格的圓柱，無法這樣轉換；這些情況請一開始就使用 {{ui:shape.ellipse}}。

@@ -396,6 +396,12 @@ Uma rosca em uma placa ou sem uma parede redonda ao redor mantém o tamanho para
 
 Saiba mais: [Redimensionando um grupo de união: mantendo furos e peças pequenas](chapter:solids-and-holes#redimensionando-um-grupo-de-uniao-mantendo-furos-e-pecas-pequenas)
 
+### Por que meu furo roscado mede menos do que o tamanho que digitei?
+
+A largura mostrada na vista em um furo roscado inclui o chanfro da boca, que é mais largo que a própria rosca. Se você digitar 97,5 mm ali, uma rosca com passo de 2 mm fica com cerca de 95,3 mm, e o passo também muda um pouco. Em vez disso, digite a medida em {{ui:prop.diameter}} no painel de propriedades, para o furo e para o parafuso correspondente, e dê aos dois o mesmo valor em {{ui:prop.pitch}}. O valor de {{ui:prop.clearance}} é então somado ao furo e o deixa mais largo, nunca mais estreito. Medido entre as pontas da rosca, todo furo roscado é mais estreito que o seu diâmetro.
+
+Saiba mais: [Roscas para impressão 3D](chapter:threads-and-mechanics#roscas-para-impressao-3d)
+
 ### Por que meu cilindro continua redondo quando puxo um lado?
 
 Um cilindro tem um só diâmetro, então cada alça muda os dois lados juntos, com {{ui:inspector.keepProportions}} ligado ou não. Para um oval, selecione o cilindro e clique em {{ui:inspector.makeEllipse}} nas propriedades dele: ele vira uma {{ui:shape.ellipse}}, o mesmo corpo, cujo comprimento e largura você ajusta separadamente. Um cilindro com chanfro, arredondamento ou parede, envolvido, fatiado ou agrupado, ou já transformado em malha, não pode ser mudado assim; nesses casos, use a {{ui:shape.ellipse}} desde o início.

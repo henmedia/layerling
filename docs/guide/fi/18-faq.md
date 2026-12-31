@@ -396,6 +396,12 @@ Levyssä oleva kierre tai kierre ilman ympäröivää pyöreää seinämää sä
 
 Lisätietoja: [Ryhmän koon muuttaminen: reikien ja pienten osien säilyttäminen](chapter:solids-and-holes#resizing-a-group-keeping-holes-and-small-parts)
 
+### Miksi kierteitetty reikäni on pienempi kuin kirjoittamani mitta?
+
+Näkymässä kierteitetyn reiän kohdalla näkyvä leveys sisältää suuaukon viisteen, joka on leveämpi kuin itse kierre. Jos kirjoitat siihen 97,5 mm, kierteestä, jonka nousu on 2 mm, tulee noin 95,3 mm, ja myös nousu muuttuu hieman. Kirjoita mitta sen sijaan ominaisuuspaneelin kenttään {{ui:prop.diameter}} sekä reiälle että siihen sopivalle pultille, ja anna molemmille sama arvo kentässä {{ui:prop.pitch}}. Kentän {{ui:prop.clearance}} arvo lisätään silloin reikään ja tekee siitä leveämmän, ei koskaan kapeampaa. Kierteen kärkien välistä mitattuna jokainen kierteitetty reikä on halkaisijaansa kapeampi.
+
+Lisätietoja: [Kierteet 3D-tulostukseen](chapter:threads-and-mechanics#threads-for-3d-printing)
+
 ### Miksi sylinterini pysyy pyöreänä, kun vedän yhdestä reunasta?
 
 Sylinterillä on yksi halkaisija, joten jokainen kahva muuttaa molempia puolia yhdessä riippumatta siitä, onko valinta {{ui:inspector.keepProportions}} päällä vai pois. Jos haluat soikion, valitse sylinteri ja napsauta sen ominaisuuksissa painiketta {{ui:inspector.makeEllipse}}: siitä tulee muoto {{ui:shape.ellipse}}, sama kappale, jonka pituuden ja leveyden voit asettaa erikseen. Jos sylinterissä on viiste, pyöristys tai seinämä, jos se on ympärille kierretty, palaksi leikattu tai ryhmitetty tai jos se on jo muutettu verkoksi, sitä ei voi muuttaa näin; käytä sellaisissa tapauksissa muotoa {{ui:shape.ellipse}} alusta alkaen.

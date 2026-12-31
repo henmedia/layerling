@@ -396,6 +396,12 @@ Una filettatura in una piastra o senza una parete tonda attorno mantiene la sua 
 
 Per saperne di più: [Ridimensionare un gruppo: mantenere fori e parti piccole](chapter:solids-and-holes#ridimensionare-un-gruppo-mantenere-fori-e-parti-piccole)
 
+### Perché il mio foro filettato misura meno di quanto ho digitato?
+
+La larghezza mostrata nella vista su un foro filettato comprende lo smusso dell'imbocco, che è più largo della filettatura stessa. Se lì digiti 97,5 mm, una filettatura con passo di 2 mm risulta di circa 95,3 mm, e anche il passo cambia un po'. Digita invece la misura in {{ui:prop.diameter}} nel pannello delle proprietà, per il foro e per la vite corrispondente, e dai a entrambi lo stesso valore in {{ui:prop.pitch}}. Il valore di {{ui:prop.clearance}} si aggiunge allora al foro e lo rende più largo, mai più stretto. Misurato tra le punte della filettatura, ogni foro filettato è più stretto del suo diametro.
+
+Per saperne di più: [Filettature per la stampa 3D](chapter:threads-and-mechanics#filettature-per-la-stampa-3d)
+
 ### Perché il mio cilindro resta rotondo quando tiro un lato?
 
 Un cilindro ha un solo diametro, quindi ogni maniglia cambia entrambi i lati insieme, che {{ui:inspector.keepProportions}} sia attivo o no. Per un ovale seleziona il cilindro e fai clic su {{ui:inspector.makeEllipse}} nelle sue proprietà: diventa un'{{ui:shape.ellipse}}, lo stesso corpo, di cui poi imposti lunghezza e larghezza separatamente. Un cilindro con smusso, raccordo o parete, uno avvolto, tagliato a fetta o raggruppato, oppure uno già trasformato in mesh, non si può cambiare così; in quel caso prendi subito l'{{ui:shape.ellipse}}.

@@ -396,6 +396,12 @@ Un filetage dans une plaque ou sans paroi ronde autour de lui garde sa taille po
 
 Pour en savoir plus : [Redimensionner un groupe : garder trous et petites pièces](chapter:solids-and-holes#redimensionner-un-groupe-garder-trous-et-petites-pieces)
 
+### Pourquoi mon trou taraudé mesure-t-il moins que la taille saisie ?
+
+La largeur affichée dans la vue sur un trou taraudé comprend le chanfrein de l'entrée, qui est plus large que le filetage lui-même. Si vous y saisissez 97,5 mm, un filetage au pas de 2 mm mesure environ 95,3 mm, et le pas change un peu lui aussi. Saisissez plutôt la taille dans {{ui:prop.diameter}}, dans le panneau des propriétés, pour le trou et pour la vis correspondante, et donnez aux deux la même valeur dans {{ui:prop.pitch}}. La valeur de {{ui:prop.clearance}} s'ajoute alors au trou et l'élargit, elle ne le rétrécit jamais. Mesuré entre les pointes du filetage, tout trou taraudé est plus étroit que son diamètre.
+
+Pour en savoir plus : [Filetages pour l'impression 3D](chapter:threads-and-mechanics#filetages-pour-l-impression-3d)
+
 ### Pourquoi mon cylindre reste-t-il rond quand je tire sur un côté ?
 
 Un cylindre n'a qu'un diamètre : chaque poignée change donc les deux côtés à la fois, que {{ui:inspector.keepProportions}} soit activé ou non. Pour un ovale, sélectionnez le cylindre et cliquez sur {{ui:inspector.makeEllipse}} dans ses propriétés : il devient une {{ui:shape.ellipse}}, le même corps, dont vous réglez ensuite la longueur et la largeur séparément. Un cylindre avec un chanfrein, un congé ou une paroi, un cylindre enroulé, coupé en part ou groupé, ou déjà converti en maillage, ne peut pas être changé ainsi ; prenez alors l'{{ui:shape.ellipse}} dès le départ.

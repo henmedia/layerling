@@ -396,6 +396,12 @@ Una rosca en una placa o sin una pared redonda alrededor mantiene su tamaño par
 
 Más información: [Cambiar el tamaño de un grupo: mantener orificios y piezas pequeñas](chapter:solids-and-holes#cambiar-el-tamano-de-un-grupo-mantener-orificios-y-piezas-pequenas)
 
+### ¿Por qué mi orificio roscado mide menos de lo que escribí?
+
+El ancho que se muestra en la vista sobre un orificio roscado incluye el chaflán de la boca, que es más ancho que la propia rosca. Si escribes ahí 97,5 mm, una rosca con un paso de 2 mm queda en unos 95,3 mm, y el paso también cambia un poco. Escribe la medida en {{ui:prop.diameter}}, en el panel de propiedades, tanto para el orificio como para el tornillo que le corresponde, y pon en ambos el mismo valor en {{ui:prop.pitch}}. El valor de {{ui:prop.clearance}} se suma entonces al orificio y lo hace más ancho, nunca más estrecho. Medido entre las puntas de la rosca, todo orificio roscado es más estrecho que su diámetro.
+
+Más información: [Roscas para impresión 3D](chapter:threads-and-mechanics#roscas-para-impresion-3d)
+
 ### ¿Por qué mi cilindro sigue redondo cuando tiro de un lado?
 
 Un cilindro tiene un solo diámetro, así que cada tirador cambia los dos lados a la vez, esté {{ui:inspector.keepProportions}} activado o no. Para un óvalo, selecciona el cilindro y haz clic en {{ui:inspector.makeEllipse}} en sus propiedades: se convierte en una {{ui:shape.ellipse}}, el mismo cuerpo, cuyo largo y ancho ajustas luego por separado. Un cilindro con chaflán, redondeo o pared, uno envuelto, en porción o agrupado, o uno ya convertido en malla, no se puede cambiar así; para esos usa la {{ui:shape.ellipse}} desde el principio.
