@@ -2275,7 +2275,9 @@ export function paintedWorldMesh(shape: WorkplaneShape): { mesh: MeshData; faceC
  * for the part it belongs to to say (multicolorExportSolids). Null when no stroke cuts anything.
  */
 export function cutMeshAlongPaint(runtime: ManifoldToplevel, mesh: MeshData, shape: WorkplaneShape, placement: THREE.Matrix4): MeshData | null {
-  if (!shape.paint?.length || !canPaintShape(shape) || !shape.paint.some(paintStrokeCuts)) return null;
+  // The borders a stroke that smooths has laid are no stroke's cut: they are those of the body's own painted mesh.
+  const smoothed = Boolean(shape.paint?.some((stroke) => stroke.mode === "smooth"));
+  if (!shape.paint?.length || !canPaintShape(shape) || !(smoothed || shape.paint.some(paintStrokeCuts))) return null;
   const toWorld = placement.clone().multiply(paintBodyMatrix(shape));
   const determinant = toWorld.determinant();
   if (!Number.isFinite(determinant) || Math.abs(determinant) < 1e-12) return null;
@@ -2289,11 +2291,39 @@ export function cutMeshAlongPaint(runtime: ManifoldToplevel, mesh: MeshData, sha
     faces: turn(mesh.faces as Array<[number, number, number]>),
   };
   const strokes = shape.paint;
-  const cut = (part: MeshData) => {
+  type CutMesh = { vertices: Vec3[]; faces: [number, number, number][] };
+  /** `part` divided where a border of the body's own painted mesh runs through one of its faces, null when none does. */
+  const alongBorders = (part: CutMesh): CutMesh | null => {
+    const own = paintedBodyMesh(shape);
+    if (!own || !own.colors.some(Boolean)) return null;
+    const painted: MeshData = { name: mesh.name, vertices: own.vertices, faces: own.faces };
+    const target: MeshData = { name: mesh.name, vertices: part.vertices, faces: part.faces };
+    const tree = paintedFaceTree(painted);
+    try {
+      const below = colorsOfFacesBelow(target, painted, own.colors.map((_, face) => face), tree.bvh);
+      const divided = cutAlongFacePaint(runtime, target, painted, own.colors, below, tree.bvh, () => PAINT_TRANSFER_REACH);
+      if (!divided || divided === "tooLong") return null;
+      const vertices: Vec3[] = [];
+      for (let at = 0; at < divided.positions.length; at += 3) vertices.push([divided.positions[at], divided.positions[at + 1], divided.positions[at + 2]]);
+      const faces: [number, number, number][] = [];
+      for (let at = 0; at < divided.faces.length; at += 3) faces.push([divided.faces[at], divided.faces[at + 1], divided.faces[at + 2]]);
+      return { vertices, faces };
+    } catch (error) {
+      noteManifoldFault(error);
+      return null;
+    } finally {
+      tree.dispose();
+    }
+  };
+  const cut = (part: MeshData): CutMesh | null => {
     const painted = paintMeshWithStrokes(runtime, part, strokes, size3(shape), undefined, { cutsOnly: true });
     // Only a stroke the kernel cut in counts: closeSeams alone (shrunk faces dropped) changes the count of faces too, and
     // a mesh it tidied without a cut is no reason to skip the part's own faces (Antigravity round 29).
-    return painted.faces.length && (painted.cuts ?? 0) > 0 ? painted : null;
+    const made = painted.faces.length && (painted.cuts ?? 0) > 0 ? painted : null;
+    if (!smoothed) return made;
+    // The mesh as it came is tried first: with the strokes' own lines cut in as well, slivers lie between those and the
+    // smooth ones, and a sliver that could not be divided kept a jag of the old border.
+    return alongBorders(part) ?? (made ? alongBorders(made) ?? made : null);
   };
   const placedBack = (cutMesh: { vertices: Vec3[]; faces: [number, number, number][] }): MeshData => ({
     name: mesh.name,

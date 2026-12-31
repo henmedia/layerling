@@ -6,10 +6,11 @@ import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 import * as THREE from "three";
 import { splitShapesByColors } from "@/lib/colorSplitShapes";
-import { colorSeparatedExportMeshes, exportBodiesWithLooseHoles } from "@/lib/editorBooleans";
+import { buildGroupedShapeFromSelection, colorSeparatedExportMeshes, exportBodiesWithLooseHoles, visibleExportShapes } from "@/lib/editorBooleans";
 import { rememberManifoldRuntime } from "@/lib/manifoldHandle";
+import { meshExportFile } from "@/lib/meshExportFile";
 import { DEFAULT_PAINT_TOOL, normalizePaintTool } from "@/lib/paint";
-import { clearPaintedMeshCache, meshIsClosed, paintedBodyMesh, paintedExportFaceColors, paintedWorldMesh, paintSmoothStroke, paintStrokeAt } from "@/lib/paintMesh";
+import { clearPaintedMeshCache, meshIsClosed, paintedBodyMesh, paintedExportFaceColors, paintedWorldMesh, paintLassoStroke, paintSideLasso, paintSmoothStroke, paintStrokeAt } from "@/lib/paintMesh";
 import { normalizePicturePaint, pictureAreas, picturePaintTargets, preparePicturePaint, withPicturePaint } from "@/lib/picturePaint";
 import type { RasterPixels } from "@/lib/rasterTrace";
 import { referenceImageShape } from "@/lib/referenceImage";
@@ -215,6 +216,59 @@ describe("a picture painted onto a plate, with its borders smoothed", () => {
     expect(after.border).toBeLessThan(77.5);
     expect(after.area / before.area).toBeGreaterThan(0.98);
     expect(after.area / before.area).toBeLessThan(1.02);
+  });
+});
+
+describe("a body with smoothed paint that a hole is cut into", () => {
+  it("keeps the smooth border in the group, as it goes into a 3MF", async () => {
+    // A disc 22 mm across drawn round with a shaky hand on a plate, and a hole of 8 mm through its middle.
+    const plate = { id: "plate", name: "plate", kind: "box", color: "#888888", x: 0, z: 0, elevation: 0, size: 20, width: 60, depth: 40, height: 6, rotation: 0, hole: false } as WorkplaneShape;
+    const hole = { id: "hole", name: "hole", kind: "cylinder", color: "#888888", x: -8, z: 0, elevation: -5, size: 8, width: 8, depth: 8, height: 20, rotation: 0, hole: true } as WorkplaneShape;
+    const outline = Array.from({ length: 90 }, (_, index): [number, number] => {
+      const turn = (index / 90) * Math.PI * 2;
+      const reach = 11 + Math.sin(index * 2.3) * 0.45 + Math.cos(index * 3.1) * 0.3;
+      return [-8 + Math.cos(turn) * reach, Math.sin(turn) * reach];
+    });
+    const lasso = paintSideLasso("top", outline);
+    const disc = paintLassoStroke(plate, lasso.view, lasso.outline, tool({ mode: "lasso", color: RED }))!;
+    const smooth = paintSmoothStroke({ ...plate, paint: [disc] }, tool())!;
+    /** How far the outer border of the red ring strays from a circle of 11 mm round the hole, and whether the mesh is closed. */
+    const ring = async (paint: NonNullable<WorkplaneShape["paint"]>) => {
+      clearPaintedMeshCache();
+      const { group } = await buildGroupedShapeFromSelection([{ ...plate, paint }, hole], 200_000);
+      if (!group) throw new Error("no group");
+      // Through the file the export window writes, and read again as the slicer reads it.
+      const file = await meshExportFile(visibleExportShapes([group]).visible, "3mf", "Ring");
+      expect(file.failed).toBe(0);
+      const [read] = importedShapesFrom3mf("ring.3mf", file.bytes.buffer.slice(file.bytes.byteOffset, file.bytes.byteOffset + file.bytes.byteLength) as ArrayBuffer).shapes;
+      const world = paintedWorldMesh(read)!;
+      const out = { mesh: world.mesh, colors: world.faceColors };
+      expect(meshIsClosed(out.mesh.faces, out.mesh.vertices.length)).toBe(true);
+      // The plate lies flat: its height is the axis the mesh is thinnest along.
+      const spans = [0, 1, 2].map((axis) => Math.max(...out.mesh.vertices.map((corner) => corner[axis])) - Math.min(...out.mesh.vertices.map((corner) => corner[axis])));
+      const up = spans.indexOf(Math.min(...spans));
+      const across = [0, 1, 2].filter((axis) => axis !== up);
+      const wide = spans[across[0]] > spans[across[1]] ? across : [across[1], across[0]];
+      const middle = wide.map((axis) => (Math.max(...out.mesh.vertices.map((corner) => corner[axis])) + Math.min(...out.mesh.vertices.map((corner) => corner[axis]))) / 2);
+      const red = new Set<number>();
+      const other = new Set<number>();
+      out.mesh.faces.forEach((face, index) => face.forEach((corner) => (out.colors[index] === RED ? red : other).add(corner)));
+      // Seen from above or below the long axis may run either way: the disc lies 8 mm to one side of the middle.
+      const radii = (side: number) => [...red].filter((corner) => other.has(corner))
+        .map((corner) => Math.hypot(out.mesh.vertices[corner][wide[0]] - middle[0] - side * 8, out.mesh.vertices[corner][wide[1]] - middle[1]))
+        .filter((radius) => radius > 6);
+      const off = Math.min(...[-1, 1].map((side) => Math.max(...radii(side).map((radius) => Math.abs(radius - 11)))));
+      return { off, area: measured(out.mesh, out.colors, RED).area, corners: radii(1).length };
+    };
+    const rough = await ring([disc]);
+    const smoothed = await ring([disc, smooth]);
+    expect(rough.corners).toBeGreaterThan(20);
+    expect(smoothed.corners).toBeGreaterThan(20);
+    expect(rough.off).toBeGreaterThan(0.6);
+    expect(smoothed.off).toBeLessThan(0.35);
+    // The ring is the disc less the hole, 11 mm and 4 mm in radius: some 330 mm².
+    expect(smoothed.area / rough.area).toBeGreaterThan(0.98);
+    expect(smoothed.area / rough.area).toBeLessThan(1.02);
   });
 });
 
