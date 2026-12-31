@@ -120,6 +120,11 @@ describe("U channel with a side branch, a T piece", () => {
     expect(wide.bentTubeSegments![0].length).toBe(65);
     expect(end(wide).end).toBe("tail");
     expect(end(bentTubeSectionPatch({ ...shape, ...wide } as WorkplaneShape, { bentTubeSize: 40, bentTubeWall: 9 })).end).toBe("tail");
+    // It stays on the plate: a low, thick one grows with its height too, as the ridge does.
+    let tall = { ...shape, elevation: 0 } as WorkplaneShape;
+    for (const change of [{ bentTubeProfileWidth: 45 }, { bentTubeWall: 6 }, { bentTubeSize: 30 }]) tall = { ...tall, ...bentTubeSectionPatch(tall, change) } as WorkplaneShape;
+    expect(tall.bentTubeSegments![0].length).toBeGreaterThan(68);
+    expect(tall).toMatchObject({ height: 30, elevation: 0 });
     // Without a branch the length is the user's own.
     const plain = { ...shape, channelBranch: undefined, channelBranchLength: undefined } as WorkplaneShape;
     expect(bentTubeSectionPatch(plain, { bentTubeProfileWidth: 80 }).bentTubeSegments![0].length).toBe(60);
@@ -148,6 +153,10 @@ describe("U channel with a side branch, a T piece", () => {
   it("shows a saved branch among the shape defaults", () => {
     const keys = (saved: BentTubeShapeFields) => specialFieldsForShape("bentTube", { width: 70, depth: 50, height: 10 }, saved).map((field) => field.key);
     expect(keys({ bentTubeProfile: "uChannel", channelBranch: "socket" })).toEqual(expect.arrayContaining(["channelBranch", "channelBranchLength", "channelDovetailGap"]));
+    // The entry is always a T, so no "none", and no length shorter than what is built.
+    const saved = specialFieldsForShape("bentTube", { width: 70, depth: 50, height: 10 }, { bentTubeProfile: "uChannel", bentTubeProfileWidth: 20, channelBranch: "socket" });
+    expect(saved.find((field) => field.key === "channelBranch")).toMatchObject({ options: [{ value: "plain" }, { value: "socket" }, { value: "tail" }] });
+    expect(saved.find((field) => field.key === "channelBranchLength")).toMatchObject({ min: 20 });
     // A plain channel's dovetail and its gap too; a round tube has none of them.
     expect(keys({ bentTubeProfile: "uChannel", channelDovetail: "both" })).toEqual(expect.arrayContaining(["channelDovetail", "channelDovetailGap"]));
     expect(keys({ bentTubeProfile: "uChannel" })).toContain("channelDovetail");

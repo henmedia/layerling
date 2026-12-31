@@ -1692,5 +1692,7 @@ export function bentTubeSectionPatch(
   const segments = next.bentTubeSegments;
   const last = segments[segments.length - 1];
   const grown = Math.ceil((last.length + minLength - length) * 100 - 1e-9) / 100;
-  return bentTubeParameterPatch(shape, { ...changes, bentTubeSegments: [...segments.slice(0, -1), { ...last, length: grown }] });
+  // As any new width, height or wall it leaves the floor where it is; a new path alone would keep the start's height.
+  const { elevation: _startHeight, ...patch } = bentTubeParameterPatch(shape, { ...changes, bentTubeSegments: [...segments.slice(0, -1), { ...last, length: grown }] });
+  return patch;
 }
