@@ -7899,6 +7899,7 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "workspace.startInPerspective": "Start editoren i perspektivvisning",
   "workspace.startInPerspectiveHint": "Åbner design i perspektivvisning med dybde i stedet for flad ortografisk visning. Du kan altid skifte i visningslinjen.",
   "workspace.cornerRulerColor": "Vinkelmålerens farve",
+  "workspace.cornerRulerColorHint": "Vinkelmålerens arme, delestreger og greb får denne farve i alle designs i denne browser.",
   "workspace.startWithCornerRuler": "Start nye designs med vinkelmåler",
   "workspace.startWithCornerRulerHint": "Gælder hvert nyt design i denne browser. Eksisterende designs forbliver, som de er.",
   "workspace.browserBackLeaves": "Browserens Tilbage-knap forlader designet",

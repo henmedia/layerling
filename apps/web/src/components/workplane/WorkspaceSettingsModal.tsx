@@ -2317,6 +2317,7 @@ export function WorkspaceSettingsModal({
                   />
                   <ColorSettingControl
                     label={t("workspace.cornerRulerColor")}
+                    hint={t("workspace.cornerRulerColorHint")}
                     color={cornerRulerColor || cornerRulerThemeColor}
                     defaultColor={cornerRulerThemeColor}
                     presets={[cornerRulerThemeColor, ...CORNER_RULER_COLOR_PRESETS]}
@@ -2912,6 +2913,7 @@ function classicLookPatch(workspace: WorkplaneWorkspaceSettings): Partial<Workpl
 
 function ColorSettingControl({
   label,
+  hint,
   color,
   defaultColor,
   presets,
@@ -2919,6 +2921,8 @@ function ColorSettingControl({
   onChange,
 }: {
   label: string;
+  /** What the colour applies to, shown as the help card of its name. */
+  hint?: string;
   color: string;
   defaultColor: string;
   presets: readonly string[];
@@ -3115,7 +3119,7 @@ function ColorSettingControl({
 
   return (
     <div className="workspace-row workspace-grid-color-row">
-      <span>{label}</span>
+      <span {...(hint ? settingHintProps(label, hint) : {})}>{label}</span>
       <div
         className="workspace-color-control"
         ref={rootRef}

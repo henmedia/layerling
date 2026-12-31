@@ -8183,6 +8183,7 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "workspace.startInPerspective": "Avaa muokkain perspektiivinäkymässä",
   "workspace.startInPerspectiveHint": "Avaa mallit syvyysvaikutelman antavassa perspektiivinäkymässä litteän rinnakkaisnäkymän sijaan. Voit vaihtaa milloin tahansa näkymäpalkista.",
   "workspace.cornerRulerColor": "Suorakulman väri",
+  "workspace.cornerRulerColorHint": "Suorakulman varret, asteikkoviivat ja kahvat saavat tämän värin kaikissa tämän selaimen suunnitelmissa.",
   "workspace.startWithCornerRuler": "Aloita uudet suunnitelmat suorakulmalla",
   "workspace.startWithCornerRulerHint": "Koskee jokaista uutta suunnitelmaa tässä selaimessa. Jo olemassa olevat suunnitelmasi pysyvät ennallaan.",
   "workspace.browserBackLeaves": "Selaimen Takaisin-painike poistuu suunnitelmasta",

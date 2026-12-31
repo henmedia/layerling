@@ -8404,6 +8404,7 @@ export const MESSAGES_RO: Partial<Record<MessageKey | PluralMessageKey, string>>
   "workspace.startInPerspective": "Pornește editorul în vedere în perspectivă",
   "workspace.startInPerspectiveHint": "Deschide proiectele în vedere în perspectivă cu adâncime în locul vederii ortografice plane. Poți comuta oricând din bara de vizualizare.",
   "workspace.cornerRulerColor": "Culoarea echerului",
+  "workspace.cornerRulerColorHint": "Brațele, gradațiile și mânerele echerului iau această culoare, în fiecare proiect din acest browser.",
   "workspace.startWithCornerRuler": "Pornește proiectele noi cu un echer",
   "workspace.startWithCornerRulerHint": "Se aplică fiecărui proiect nou din acest browser. Proiectele pe care le ai deja rămân neschimbate.",
   "workspace.browserBackLeaves": "Butonul Înapoi al browserului părăsește proiectul",

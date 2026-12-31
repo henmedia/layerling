@@ -8191,6 +8191,7 @@ export const MESSAGES_ZH_CN: Partial<Record<MessageKey, string>> = {
   "workspace.startInPerspective": "编辑器以透视视图启动",
   "workspace.startInPerspectiveHint": "以带纵深的透视视图而非平面正交视图打开设计。你仍可随时在视图栏切换。",
   "workspace.cornerRulerColor": "直角尺颜色",
+  "workspace.cornerRulerColorHint": "直角尺的各臂、刻度和手柄会使用这种颜色，对此浏览器中的每个设计都有效。",
   "workspace.startWithCornerRuler": "新设计自带直角尺",
   "workspace.startWithCornerRulerHint": "适用于此浏览器中的每个新设计。已有的设计保持不变。",
   "workspace.browserBackLeaves": "浏览器后退按钮会离开设计",

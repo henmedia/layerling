@@ -8293,6 +8293,7 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "workspace.startInPerspective": "Starta redigeraren i perspektivvy",
   "workspace.startInPerspectiveHint": "Öppnar designer i perspektivvy med djup i stället för platt ortografisk vy. Du kan alltid byta i vyfältet.",
   "workspace.cornerRulerColor": "Vinkelhakens färg",
+  "workspace.cornerRulerColorHint": "Vinkelhakens armar, delstreck och handtag får den här färgen i alla designer i den här webbläsaren.",
   "workspace.startWithCornerRuler": "Starta nya designer med en vinkelhake",
   "workspace.startWithCornerRulerHint": "Gäller för varje ny design i den här webbläsaren. Designer du redan har förblir som de är.",
   "workspace.browserBackLeaves": "Webbläsarens Bakåt-knapp lämnar designen",

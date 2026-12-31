@@ -8183,6 +8183,7 @@ export const MESSAGES_NB: Partial<Record<MessageKey, string>> = {
   "workspace.startInPerspective": "Start redigeringsvisningen i perspektivvisning",
   "workspace.startInPerspectiveHint": "Åpner design i perspektivvisning med dybde i stedet for flat ortografisk visning. Du kan alltid bytte i visningslinjen.",
   "workspace.cornerRulerColor": "Farge på vinkelhaken",
+  "workspace.cornerRulerColorHint": "Armene, delestrekene og håndtakene på vinkelhaken får denne fargen i alle design i denne nettleseren.",
   "workspace.startWithCornerRuler": "Start nye design med en vinkelhake",
   "workspace.startWithCornerRulerHint": "Gjelder for alle nye design i denne nettleseren. Design du allerede har, forblir som de er.",
   "workspace.browserBackLeaves": "Tilbake-knappen i nettleseren går ut av designet",

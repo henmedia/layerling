@@ -8198,6 +8198,7 @@ export const MESSAGES_FR: Partial<Record<MessageKey | PluralMessageKey, string>>
   "workspace.startInPerspective": "Démarrer l'éditeur en vue perspective",
   "workspace.startInPerspectiveHint": "Ouvre les projets en vue perspective avec profondeur au lieu de la vue orthographique. Vous pouvez basculer à tout moment dans la barre de vue.",
   "workspace.cornerRulerColor": "Couleur de l’équerre",
+  "workspace.cornerRulerColorHint": "Les bras, les graduations et les poignées de l’équerre prennent cette couleur, dans chaque design de ce navigateur.",
   "workspace.startWithCornerRuler": "Commencer les nouveaux designs avec une équerre",
   "workspace.startWithCornerRulerHint": "Vaut pour chaque nouveau design de ce navigateur. Les designs existants restent tels quels.",
   "workspace.browserBackLeaves": "Le bouton Précédent du navigateur quitte le design",

@@ -8202,6 +8202,7 @@ export const MESSAGES_EN = {
   "workspace.startInPerspective": "Start editor in perspective view",
   "workspace.startInPerspectiveHint": "Opens designs in perspective view with depth instead of flat orthographic view. You can still switch at any time in the view bar.",
   "workspace.cornerRulerColor": "Framing square color",
+  "workspace.cornerRulerColorHint": "The arms, ticks and handles of the framing square take this color, in every design in this browser.",
   "workspace.startWithCornerRuler": "Start new designs with a framing square",
   "workspace.startWithCornerRulerHint": "Applies to every new design in this browser. Designs you already have stay as they are.",
   "workspace.browserBackLeaves": "Browser Back button leaves the design",

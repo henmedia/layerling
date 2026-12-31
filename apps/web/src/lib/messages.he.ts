@@ -8389,6 +8389,7 @@ export const MESSAGES_HE: Partial<Record<MessageKey | PluralMessageKey, string>>
   "workspace.startInPerspective": "פתיחת העורך בתצוגת פרספקטיבה",
   "workspace.startInPerspectiveHint": "פותח עיצובים בתצוגת פרספקטיבה עם עומק במקום תצוגה אורתוגרפית שטוחה. ניתן להחליף בכל עת בסרגל התצוגה.",
   "workspace.cornerRulerColor": "צבע זווית הנגרים",
+  "workspace.cornerRulerColorHint": "הזרועות, השנתות והידיות של זווית הנגרים מקבלות את הצבע הזה בכל עיצוב בדפדפן הזה.",
   "workspace.startWithCornerRuler": "פתיחת עיצובים חדשים עם זווית נגרים",
   "workspace.startWithCornerRulerHint": "חל על כל עיצוב חדש בדפדפן הזה. עיצובים קיימים נשארים כמו שהם.",
   "workspace.browserBackLeaves": "כפתור החזרה של הדפדפן יוצא מהעיצוב",

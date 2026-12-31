@@ -8284,6 +8284,7 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   "workspace.startInPerspective": "Avvia l'editor in vista prospettica",
   "workspace.startInPerspectiveHint": "Apre i progetti in vista prospettica con profondità invece della vista ortografica piatta. Puoi cambiare in qualsiasi momento dalla barra vista.",
   "workspace.cornerRulerColor": "Colore della squadra",
+  "workspace.cornerRulerColorHint": "I bracci, le tacche e le maniglie della squadra prendono questo colore, in ogni progetto in questo browser.",
   "workspace.startWithCornerRuler": "Avvia i nuovi progetti con una squadra",
   "workspace.startWithCornerRulerHint": "Vale per ogni nuovo progetto in questo browser. I progetti che esistono già restano come sono.",
   "workspace.browserBackLeaves": "Il pulsante Indietro del browser esce dal progetto",
