@@ -89,14 +89,10 @@ describe("searching the shape library (#1170)", () => {
     expect(found("charniere")).toEqual([]);
   });
 
-  it("finds every shape by its name in every language, whatever script it is written in", async () => {
-    const missing: string[] = [];
-    for (const language of LANGUAGES) {
-      await setLanguage(language, false);
-      for (const shape of libraryShapeAssets) {
-        if (!found(label(shape)).includes(shape.id)) missing.push(`${language}: ${label(shape)}`);
-      }
-    }
+  // One test per language: all in one took 47 s of its 60 on a busy computer.
+  it.each(LANGUAGES)("finds every shape by its name in %s, whatever script it is written in", async (language) => {
+    await setLanguage(language, false);
+    const missing = libraryShapeAssets.filter((shape) => !found(label(shape)).includes(shape.id)).map(label);
     await setLanguage("en", false);
     expect(missing).toEqual([]);
   }, 60_000);
