@@ -1,8 +1,11 @@
 import { brailleLayout, brailleSettings } from "@/lib/braille";
+import { CAGED_LADDER_THIN, cagedLadderLayout } from "@/lib/cagedLadder";
 import { eggOpenWallPlan } from "@/lib/eggOpenWall";
 import { EGG_OPEN_WALL_MAX_CELLS, eggHasHalves, eggPlan, isParametricEgg } from "@/lib/eggPlan";
+import { ENTRY_STAIRS_THIN, entryStairsLayout } from "@/lib/entryStairs";
+import { gratingPlatformLayout } from "@/lib/gratingPlatform";
 import { hingeLeavesCollide, hingePlan } from "@/lib/hingeGeometry";
-import { numberLocale, translate } from "@/lib/i18n";
+import { numberLocale, translate, type MessageKey } from "@/lib/i18n";
 import { LATTICE_TOWER_THIN, latticeTowerLayout } from "@/lib/latticeTower";
 import { marbleTrackLayout } from "@/lib/marbleTrack";
 import { formatFractionalInches, lengthDisplayUnit, showsInchFractions } from "@/lib/measurementUnits";
@@ -115,6 +118,33 @@ export function mcpShapeWarning(
         hole: formatLengthEn(layout.hole, workspace, 2),
         min: formatLengthEn(layout.minSize, workspace, 2),
       }));
+    }
+  } else if (shape.kind === "cagedLadder") {
+    const layout = cagedLadderLayout(shape.height, shape);
+    for (const warning of layout.warnings) {
+      notes.push(
+        warning === "thin"
+          ? translate("en", "cagedLadder.thin", { width: formatLengthEn(CAGED_LADDER_THIN, workspace, 2) })
+          : translate("en", `cagedLadder.${warning}` as MessageKey),
+      );
+    }
+  } else if (shape.kind === "entryStairs") {
+    const layout = entryStairsLayout(shape);
+    for (const warning of layout.warnings) {
+      notes.push(
+        warning === "thin"
+          ? translate("en", "entryStairs.thin", { width: formatLengthEn(ENTRY_STAIRS_THIN, workspace, 2) })
+          : translate("en", `entryStairs.${warning}` as MessageKey),
+      );
+    }
+  } else if (shape.kind === "gratingPlatform") {
+    const layout = gratingPlatformLayout(shape);
+    for (const warning of layout.warnings) {
+      notes.push(
+        translate("en", `gratingPlatform.${warning}` as MessageKey, {
+          width: formatLengthEn(layout.settings.platformMinimum, workspace, 2),
+        }),
+      );
     }
   }
 
