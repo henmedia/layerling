@@ -155,6 +155,10 @@
   "about": "Ein Werkzeug, das eine Tasche für einen Magneten in den gewählten Körper schneidet. Es wird nicht als Form gesetzt.",
   "example": "Eine Magnetabdeckung ohne Schrauben."
  },
+ "drillJig": {
+  "about": "Ein Werkzeug, das aus den Stellen oder Löchern am gewählten Körper eine Platte mit Führungslöchern macht. Es wird nicht als Form gesetzt.",
+  "example": "Die Löcher für einen gedruckten Halter in ein Brett bohren."
+ },
  "thread": {
   "about": "Eine Gewindestange, Schraube, Mutter oder ein Gewindeloch.",
   "example": "Ein M8-Drehknopf und das passende Gewindeloch."

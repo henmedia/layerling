@@ -1430,6 +1430,30 @@ describe("palette icons of the Nordic Hook and the tools beside the shapes", () 
     });
   });
 
+  it("renders the drilling jig: a plate with three guide holes and its two stops, a drill in the middle one", async () => {
+    const runtime = await manifoldModule();
+    runtime.setup();
+    const { Manifold, CrossSection } = runtime;
+    const [wide, deep, thick, wall, drop] = [34, 17, 6, 3, 5];
+    let body = Manifold.cube([wide, deep, thick], true).translate([0, 0, drop + thick / 2]);
+    // The stops hang over the left and the back edge of the workpiece, so the room under the plate shows in front.
+    body = body.add(Manifold.cube([wall, deep, drop + 1], true).translate([-(wide - wall) / 2, 0, (drop + 1) / 2]));
+    body = body.add(Manifold.cube([wide, wall, drop + 1], true).translate([0, (deep - wall) / 2, (drop + 1) / 2]));
+    for (const x of [-9, 1.5, 12]) body = body.subtract(Manifold.cylinder(thick + 2, 2.4, 2.4, 48).translate([x, 1, drop - 1]));
+    // The drill: a round core with two flutes cut out of it, twisted, on a point.
+    const flutes = CrossSection.circle(2.1, 48).subtract(CrossSection.circle(1.35, 32).translate([1.9, 0])).subtract(CrossSection.circle(1.35, 32).translate([-1.9, 0]));
+    const drill = flutes.extrude(17, 60, 540).add(Manifold.cylinder(6, 2.1, 2.1, 48).translate([0, 0, 17])).add(Manifold.cylinder(1.6, 0.1, 1.9, 48).translate([0, 0, -1.6]));
+    const geometry = await kernelGeometry(Manifold.union([body, drill.translate([1.5, 1, 9])]));
+    render({
+      name: "apps/web/public/assets/editor/shape-icons-gray/drillJig.png",
+      height: 32,
+      lay: false,
+      azimuth: 30,
+      elevation: 34,
+      build: () => geometry,
+    });
+  });
+
   it("renders the thread insert: a block with the insert's hole, the knurled insert above it", async () => {
     const runtime = await manifoldModule();
     runtime.setup();

@@ -155,6 +155,10 @@
   "about": "Narzędzie, które wycina w zaznaczonej bryle gniazdo na magnes. Nie wstawia się go jako kształtu.",
   "example": "Osłona na magnesy, bez śrub."
  },
+ "drillJig": {
+  "about": "Narzędzie, które z miejsc lub otworów na zaznaczonej bryle robi płytkę z otworami prowadzącymi. Nie wstawia się go jako kształtu.",
+  "example": "Wiercenie w desce otworów pod drukowany uchwyt."
+ },
  "thread": {
   "about": "Pręt gwintowany, śruba, nakrętka lub otwór z gwintem.",
   "example": "Gałka M8 i pasujący otwór gwintowany."
