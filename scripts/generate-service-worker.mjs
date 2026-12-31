@@ -250,9 +250,11 @@ function keepLanguagesInUse() {
   languageWork = languageWork.then(async () => {
     const codes = await languagesInUse();
     if (!codes) return;
+    const existing = await caches.keys();
+    if (!existing.includes(CACHE)) return;
     const cache = await caches.open(CACHE);
     const wanted = filesOfLanguages(codes);
-    const olderCaches = await openOlderCaches(await caches.keys());
+    const olderCaches = await openOlderCaches(existing);
     for (const path of wanted) await storeFile(path, cache, path, olderCaches);
     for (const path of LANGUAGE_FILES) if (!wanted.includes(path)) await cache.delete(path);
   }).catch(() => {
@@ -448,7 +450,9 @@ async function languageFile(event, path) {
   if (response.ok) {
     const copy = response.clone();
     event.waitUntil((async () => {
-      if (await isIntact(path, copy)) await (await caches.open(CACHE)).put(path, copy);
+      if ((await caches.keys()).includes(CACHE) && (await isIntact(path, copy))) {
+        await (await caches.open(CACHE)).put(path, copy);
+      }
     })().catch(() => {}));
   }
   return response;
