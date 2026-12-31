@@ -5571,9 +5571,8 @@ export function LayerlingEditor({
   // shapesRef follows no render: whoever calls setShapes writes it first. A render of the step before, finished late, put it
   // back, and the next step built on that lost a body (1, 2, 1 left a dragged body at 2).
 
-  useEffect(() => {
-    notesRef.current = notes;
-  }, [notes]);
+  // notesRef follows no render: every setNotes caller (here and in useEditorNotes) writes it first. A passive effect from
+  // an earlier render running after a subsequent synchronous commit rolled notesRef back and lost notes.
 
   useEffect(() => {
     projectAssetsRef.current = projectAssets;
@@ -5645,13 +5644,8 @@ export function LayerlingEditor({
     onProjectNameChangeRef.current = onProjectNameChange;
   }, [onProjectNameChange]);
 
-  useEffect(() => {
-    historyIndexRef.current = historyIndex;
-  }, [historyIndex]);
-
-  useEffect(() => {
-    historyRef.current = history;
-  }, [history]);
+  // historyRef and historyIndexRef follow no render: every setHistory / setHistoryIndex caller writes them first. Passive
+  // effects from an earlier render running after a subsequent synchronous commit rolled them back and lost undo steps.
 
   useEffect(() => {
     sketchHistoryRef.current = sketchHistory;
