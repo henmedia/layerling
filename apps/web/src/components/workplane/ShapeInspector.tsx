@@ -14001,7 +14001,7 @@ export function ShapeInspector({
             {/* The Roof (#1931) is a polygon underneath: its sizes saved as defaults would turn every new polygon into a triangle.
                 A Washer (#2556) is a tube underneath: its sizes would turn every new tube into a flat washer.
                 A tyre and a rim (Discussion #2875) start from their preset and have no saved default: their arrows go back to the preset. */}
-            {onShapeDefaultsChange && propertyDefaults && !isWheelKind(shape.kind) && !shape.polygonRoof && !shape.washer ? (
+            {isWheelKind(shape.kind) ? null : onShapeDefaultsChange && propertyDefaults && !shape.polygonRoof && !shape.washer ? (
               <div className="property-defaults-actions">
                 <button type="button" disabled={frozen || sameDefaults} title={t("inspector.saveDefaultsHint")} onClick={() => onShapeDefaultsChange(shape.kind, defaultsToSave)}>
                   {t("inspector.saveDefaults")}
