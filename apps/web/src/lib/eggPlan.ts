@@ -896,7 +896,7 @@ function supportFreeUpperHollow(plan: EggPlan, radius: number): EggOutline {
   const from = seam + joint.socket;
   const xTop = holeRadius > 1e-9 ? holeRadius : 0;
   const topAngle = holeRadius > 1e-9 ? Math.acos(clamp(holeRadius / rx, 0, 1)) : Math.PI / 2;
-  const top = seam + rz * Math.sin(topAngle);
+  const top = Math.max(from, seam + rz * Math.sin(topAngle));
   const inner = (z: number) => ellipseRadius(rx, rz, z - seam);
   const cone = (z: number) => (plan.pointedCeiling ? xTop + (top - z) / s : Infinity);
   const start = { x: radius, z: from };
