@@ -7477,6 +7477,21 @@ export function LayerlingEditor({
     [onProjectWorkspaceChange, placementElevation, projectId],
   );
 
+  // The build volume warning can take two or three lines; the open group's bar and the overhang figures above it move up
+  // by what it is taller than the 36 px their places leave for it.
+  const [bedWarningBox, setBedWarningBox] = useState<HTMLDivElement | null>(null);
+  useEffect(() => {
+    if (!bedWarningBox || typeof ResizeObserver === "undefined") return;
+    const measure = () => document.body.style.setProperty("--bed-warning-grow", `${Math.max(0, bedWarningBox.offsetHeight - 36)}px`);
+    const observer = new ResizeObserver(measure);
+    observer.observe(bedWarningBox);
+    measure();
+    return () => {
+      observer.disconnect();
+      document.body.style.removeProperty("--bed-warning-grow");
+    };
+  }, [bedWarningBox]);
+
   /** "Don't warn again" in the build volume warning (Discussion #3273): off in this design and in new ones. */
   const switchOverhangWarningOff = useCallback(() => {
     updateProjectWorkspaceSettings({ workspace: { ...workspaceSettingsRef.current, warnBedOverhang: false }, snap: snapGridRef.current });
@@ -37975,7 +37990,7 @@ export function LayerlingEditor({
         </div>
       ) : null}
       {overhangWarning ? (
-        <div className="bed-overhang-warning" role="status">
+        <div className="bed-overhang-warning" role="status" ref={setBedWarningBox}>
           <AlertTriangle size={16} aria-hidden="true" />
           <span>{overhangWarning}</span>
           {!historyViewState && !splitSession && !edgeModifier && !(toolbarMode === "sketch" && sketchActive) && overhangIdsToMoveBack(shownOverhangs, workspaceSettings, bedPrinter?.round === true).length > 0 ? (

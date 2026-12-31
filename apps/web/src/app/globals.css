@@ -16381,11 +16381,11 @@ body:has(.workspace-modal) .editor-status {
 
 /* Above the warning that a body leaves the build volume, and above the open group's bar with it. */
 .overhang-figures.stacked-1 {
-  bottom: calc(88px + var(--plate-bar-room, 0px));
+  bottom: calc(88px + var(--plate-bar-room, 0px) + var(--bed-warning-grow, 0px));
 }
 
 .overhang-figures.stacked-2 {
-  bottom: calc(148px + var(--plate-bar-room, 0px));
+  bottom: calc(148px + var(--plate-bar-room, 0px) + var(--bed-warning-grow, 0px));
 }
 
 /* The hatching's own red and white, so the line reads as the hatched faces' figure. */
@@ -21288,7 +21288,7 @@ html[data-theme="dark"] .export-holes-only-warning svg {
 
 .open-group-banner {
   position: fixed;
-  bottom: calc(88px + var(--plate-bar-room, 0px));
+  bottom: calc(88px + var(--plate-bar-room, 0px) + var(--bed-warning-grow, 0px));
   left: 50%;
   z-index: 41;
   display: flex;
