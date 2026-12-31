@@ -9128,16 +9128,16 @@ export function LayerlingEditor({
       if (sketchSessionRef.current !== session) return;
       if (error instanceof SvgSketchImportError) {
         if (error.code === "too-complex") {
-          setNotice(t("status.sketchSvgTooComplex", { limit: error.limit ?? MAX_SVG_SKETCH_SEGMENTS }));
+          setNotice(t("status.sketchSvgTooComplex", { limit: error.limit ?? MAX_SVG_SKETCH_SEGMENTS }), "stay");
         } else if (error.code === "text-only") {
-          setNotice(t("error.svgTextOnly"));
+          setNotice(t("error.svgTextOnly"), "stay");
         } else if (error.code === "empty") {
-          setNotice(t("status.sketchSvgEmpty"));
+          setNotice(t("status.sketchSvgEmpty"), "stay");
         } else {
-          setNotice(t("status.sketchSvgInvalid"));
+          setNotice(t("status.sketchSvgInvalid"), "stay");
         }
       } else {
-        setNotice(t("status.sketchSvgInvalid"));
+        setNotice(t("status.sketchSvgInvalid"), "stay");
       }
     }
   }, [commitSketchProfile, setNotice, sketchProfile]);
