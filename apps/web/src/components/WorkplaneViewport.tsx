@@ -137,6 +137,7 @@ import { dragButtonBit, dragButtonReleased, slicerLeftTurn } from "@/lib/cameraM
 import { noteForwardedWheel } from "@/lib/wheelZoom";
 import { useSpaceMouse } from "@/components/workplane/useSpaceMouse";
 import { createNavlibCameraModel } from "@/lib/navlibCamera";
+import { noteSpaceMouseTooFast } from "@/lib/spaceMouseTooFast";
 import { isNavlibViewCommand, navlibCommandFace } from "@/lib/navlibCommands";
 import { onSpaceMouseDriverCommand, registerSpaceMouseDriverView, spaceMouseDriverMotion, startSpaceMouseDriver } from "@/lib/spaceMouseConnection";
 import { canBeginShapeDrag, handleDimensionLimit, heightHandleLimit, typedDimensionLimit, DEFAULT_SNAP_GRID, effectiveViewSettings, normalizeSnapGrid, normalizeWorkspaceSettings, readWorkspaceDefault, saveShapeDefaultsForNewDesigns, saveWorkspaceDefault, customSnapGridLabel, snapGridForShortcut, snapGridForUnits, snapGridOptions, snapGridStep as snapStep, WORKSPACE_DEFAULT_STORAGE_KEY, workplaneSettingsFingerprint, workspaceForUnits, workspaceHydrationSyncDecision, zoomDistanceScale, ZOOM_STEP_IN, ZOOM_STEP_OUT } from "@/lib/workplaneSettings";
@@ -5901,6 +5902,7 @@ export function WorkplaneViewport({
       locked: () => heldViewRef.current !== null,
       held: () => document.visibilityState !== "visible" || state.controls.enabled === false || spaceMouseHeld(),
       motion: spaceMouseDriverMotion,
+      tooFast: noteSpaceMouseTooFast,
       zoomRange: () => ({ min: state.controls.minZoom, max: state.controls.maxZoom }),
       minDistance: () => state.controls.minDistance,
       // The box constrainCamera holds the pivot to: a target carried out of it would be pulled back, the camera with it.

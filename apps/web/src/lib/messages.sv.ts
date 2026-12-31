@@ -8410,6 +8410,8 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "workspace.spaceMouseReportRecording": "Spelar in, {seconds} s kvar: rör 3D-musen nu.",
   "workspace.spaceMouseReportDone": "Inspelat: i snitt {turn}°/s vridning och {move} mm/s förflyttning.",
   "workspace.spaceMouseReportSave": "Spara rapport",
+  "spaceMouseTooFast.title": "Är 3D-musen för snabb?",
+  "spaceMouseTooFast.body": "3DxWare kanske flyger kameran genom scenen. När du arbetar med delar öppnar du 3DxWares inställningar för Layerling och ställer navigeringsläget på Object Mode.",
   "workspace.spaceMouse3dx": "Via 3DxWare",
   "workspace.spaceMouse3dxHint": "Med 3DxWare, drivrutinen från 3Dconnexion, fungerar 3D-musen i alla webbläsare, även Firefox och Safari, och dess knappar kan köra kommandon i layerling. Knapparna ställs in i 3DxWares egna inställningar, under Layerling.",
   "workspace.spaceMouse3dxSearching": "Letar efter 3DxWare…",

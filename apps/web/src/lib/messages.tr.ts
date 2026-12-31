@@ -8300,6 +8300,8 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "workspace.spaceMouseReportRecording": "Kaydediliyor, {seconds} sn kaldı: 3D fareyi şimdi hareket ettirin.",
   "workspace.spaceMouseReportDone": "Kaydedildi: ortalama {turn}°/sn dönme ve {move} mm/sn hareket.",
   "workspace.spaceMouseReportSave": "Raporu kaydet",
+  "spaceMouseTooFast.title": "3D fare çok mu hızlı?",
+  "spaceMouseTooFast.body": "3DxWare kamerayı sahnenin içinde uçuruyor olabilir. Parçalar üzerinde çalışmak için 3DxWare'in Layerling ayarlarını açın ve gezinme modunu Object Mode yapın.",
   "workspace.spaceMouse3dx": "3DxWare üzerinden",
   "workspace.spaceMouse3dxHint": "3Dconnexion'ın sürücüsü 3DxWare ile 3D fare, Firefox ve Safari dahil her tarayıcıda çalışır ve tuşları layerling komutlarını çalıştırabilir. Tuşları 3DxWare'in kendi ayarlarında, Layerling altında ayarlayın.",
   "workspace.spaceMouse3dxSearching": "3DxWare aranıyor…",

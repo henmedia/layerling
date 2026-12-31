@@ -8318,6 +8318,8 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "workspace.spaceMouseReportRecording": "Aufnahme läuft, noch {seconds} s: jetzt die 3D-Maus bewegen.",
   "workspace.spaceMouseReportDone": "Aufgenommen: im Mittel {turn}°/s Drehung und {move} mm/s Bewegung.",
   "workspace.spaceMouseReportSave": "Bericht speichern",
+  "spaceMouseTooFast.title": "Ist die 3D-Maus zu schnell?",
+  "spaceMouseTooFast.body": "Vielleicht fliegt 3DxWare die Kamera durch die Szene. Für die Arbeit an Teilen öffne die Einstellungen von 3DxWare für Layerling und stelle den Navigationsmodus auf Object Mode (Objektmodus).",
   "workspace.spaceMouse3dx": "Über 3DxWare",
   "workspace.spaceMouse3dxHint": "Mit 3DxWare, dem Treiber von 3Dconnexion, arbeitet die 3D-Maus in jedem Browser, auch in Firefox und Safari, und ihre Tasten können Befehle von layerling ausführen. Die Tasten legst du in den Einstellungen von 3DxWare unter Layerling fest.",
   "workspace.spaceMouse3dxSearching": "3DxWare wird gesucht…",

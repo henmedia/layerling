@@ -8300,6 +8300,8 @@ export const MESSAGES_TH: Partial<Record<MessageKey, string>> = {
   "workspace.spaceMouseReportRecording": "กำลังบันทึก เหลือ {seconds} วินาที: ขยับเมาส์ 3 มิติตอนนี้",
   "workspace.spaceMouseReportDone": "บันทึกแล้ว: เฉลี่ยหมุน {turn}°/วินาที และเคลื่อนที่ {move} มม./วินาที",
   "workspace.spaceMouseReportSave": "บันทึกรายงาน",
+  "spaceMouseTooFast.title": "เมาส์ 3D เร็วเกินไปหรือไม่",
+  "spaceMouseTooFast.body": "3DxWare อาจกำลังพากล้องบินผ่านฉาก สำหรับการทำงานกับชิ้นส่วน ให้เปิดการตั้งค่าของ 3DxWare สำหรับ Layerling แล้วตั้งโหมดการนำทางเป็น Object Mode",
   "workspace.spaceMouse3dx": "ผ่าน 3DxWare",
   "workspace.spaceMouse3dxHint": "เมื่อมี 3DxWare ไดรเวอร์ของ 3Dconnexion เมาส์ 3 มิติจะใช้ได้ในทุกเบราว์เซอร์ รวมถึง Firefox และ Safari และปุ่มของเมาส์สั่งคำสั่งของ layerling ได้ ตั้งค่าปุ่มได้ในการตั้งค่าของ 3DxWare เอง ใต้ Layerling",
   "workspace.spaceMouse3dxSearching": "กำลังค้นหา 3DxWare…",

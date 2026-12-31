@@ -8868,6 +8868,8 @@ export const MESSAGES_UK: Partial<Record<MessageKey | PluralMessageKey, string>>
   "workspace.spaceMouseReportRecording": "Запис, лишилося {seconds} с: рухайте 3D-мишею.",
   "workspace.spaceMouseReportDone": "Записано: у середньому обертання {turn}°/s і переміщення {move} mm/s.",
   "workspace.spaceMouseReportSave": "Зберегти звіт",
+  "spaceMouseTooFast.title": "3D-миша надто швидка?",
+  "spaceMouseTooFast.body": "Можливо, 3DxWare веде камеру крізь сцену в режимі польоту. Для роботи з деталями відкрийте налаштування 3DxWare для Layerling і виберіть режим навігації Object Mode.",
   "workspace.spaceMouse3dx": "Через 3DxWare",
   "workspace.spaceMouse3dxHint": "З 3DxWare, драйвером 3Dconnexion, 3D-миша працює в кожному браузері, також у Firefox і Safari, а її кнопки можуть виконувати команди layerling. Призначте кнопки у власних налаштуваннях 3DxWare, у розділі Layerling.",
   "workspace.spaceMouse3dxSearching": "Пошук 3DxWare…",
