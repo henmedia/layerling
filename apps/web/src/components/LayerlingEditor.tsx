@@ -17611,8 +17611,8 @@ export function LayerlingEditor({
   }, [commitShapes, edgeModifier, invalidateCadModifierSession, relayNewerEdgeTreatments, shapes]);
 
   /*
-   * The largest size up to the refused one that the picked edges still take (Discussion #1635). On a click only, never by
-   * itself: a size typed in is what the person wants, and the search costs a dozen runs of the kernel. The size found goes
+   * The largest size the picked edges take: below a refused one (Discussion #1635), above one they take already
+   * (Discussion #3261). On a click only, never by itself: a size typed in is what the person wants, and the search costs a dozen runs of the kernel. The size found goes
    * into the field like a typed one and is previewed as usual. Nothing changes when the edges, the size or the kind
    * changed meanwhile.
    */
@@ -17621,6 +17621,11 @@ export function LayerlingEditor({
     if (!session?.prepared || session.searchingLargest || session.selectedEdgeIds.length === 0) return;
     if (session.kind !== "fillet" && session.kind !== "chamfer" && session.kind !== "chamfillet") return;
     const kind = session.kind;
+    // A size being previewed is neither taken nor refused yet; an error other than for its size is no matter of the size.
+    if (session.busy || session.error !== null && session.error !== session.sizeRefusedError) return;
+    const upwards = session.error === null;
+    // The larger of two sizes stays within the field's limit too, as both grow by one factor.
+    const upTo = edgeModifierMaxAmount * session.amount / Math.max(session.amount, kind === "fillet" ? Math.max(session.endAmount ?? 0, session.sideAmount ?? 0) : 0);
     const searchKey = (candidate: EdgeModifierSession) => JSON.stringify([candidate.kind, candidate.amount, candidate.endAmount ?? null, candidate.sideAmount ?? null, candidate.concave === true, candidate.outward === true, candidate.chamferAngle, candidate.selectedEdgeIds]);
     const key = searchKey(session);
     const prepareId = cadModifierPrepareRef.current;
@@ -17637,6 +17642,7 @@ export function LayerlingEditor({
         chamferAngle: session.chamferAngle,
         ...(kind === "fillet" && session.endAmount != null ? { endAmount: session.endAmount } : {}),
         ...(kind === "fillet" && session.sideAmount != null ? { sideAmount: session.sideAmount } : {}),
+        ...(upwards ? { upTo } : {}),
         ...(kind === "fillet" && session.concave ? { concave: true } : {}),
         ...((kind === "fillet" || kind === "chamfer") && session.outward ? { outward: true } : {}),
         sessionId: prepareId,
@@ -17658,6 +17664,12 @@ export function LayerlingEditor({
     const current = edgeModifierRef.current;
     if (!current || cadModifierPrepareRef.current !== prepareId || searchKey(current) !== key) {
       stopSearching();
+      return;
+    }
+    if (upwards && (found.amount === null || found.amount <= session.amount + 1e-9)) {
+      // The size set fits and stays, with its preview.
+      stopSearching();
+      setNotice(t("status.edgeLargestAlready"), true);
       return;
     }
     if (found.amount === null) {
