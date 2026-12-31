@@ -2310,6 +2310,8 @@ export const MESSAGES_PL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "shortcuts.raise": "Podnieś lub opuść zaznaczenie",
   "shortcuts.rotate": "Obróć o 45°",
   "transform.rotateHandle": "Przeciągnij, aby obrócić",
+  "transform.turnClockwise": "Obróć zgodnie z ruchem wskazówek zegara",
+  "transform.turnCounterclockwise": "Obróć przeciwnie do ruchu wskazówek zegara",
   "transform.cornerWidth": "Szerokość",
   "transform.pinSize": "Przypnij ten wymiar: pozostaje widoczny, także gdy bryła nie jest zaznaczona",
   "transform.unpinSize": "Odepnij ten wymiar",

@@ -2242,6 +2242,8 @@ export const MESSAGES_TH: Partial<Record<MessageKey, string>> = {
   "shortcuts.raise": "ยกสิ่งที่เลือกขึ้นหรือลง",
   "shortcuts.rotate": "หมุน 45°",
   "transform.rotateHandle": "ลากเพื่อหมุน",
+  "transform.turnClockwise": "หมุนตามเข็มนาฬิกา",
+  "transform.turnCounterclockwise": "หมุนทวนเข็มนาฬิกา",
   "transform.cornerWidth": "กว้าง",
   "transform.pinSize": "ปักหมุดขนาดนี้: จะยังแสดงบนหน้าจอ แม้ไม่ได้เลือกชิ้นงานอยู่",
   "transform.unpinSize": "เลิกปักหมุดขนาดนี้",

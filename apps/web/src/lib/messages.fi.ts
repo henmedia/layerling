@@ -2242,6 +2242,8 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "shortcuts.raise": "Nosta tai laske valintaa",
   "shortcuts.rotate": "Kierrä 45°",
   "transform.rotateHandle": "Kierrä vetämällä",
+  "transform.turnClockwise": "Kierrä myötäpäivään",
+  "transform.turnCounterclockwise": "Kierrä vastapäivään",
   "transform.cornerWidth": "Leveys",
   "transform.pinSize": "Kiinnitä tämä mitta: se pysyy näkyvissä, vaikka kappale ei olisi valittuna",
   "transform.unpinSize": "Irrota tämä mitta",

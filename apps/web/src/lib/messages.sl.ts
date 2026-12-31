@@ -1975,6 +1975,8 @@ export const MESSAGES_SL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "shortcuts.raise": "Dvigni ali spusti izbor",
   "shortcuts.rotate": "Zavrti za 45°",
   "transform.rotateHandle": "Povleci za vrtenje",
+  "transform.turnClockwise": "Zavrti v smeri urinega kazalca",
+  "transform.turnCounterclockwise": "Zavrti v nasprotni smeri urinega kazalca",
   "transform.cornerWidth": "Širina",
   "transform.pinSize": "Pripni to mero: ostane vidna, tudi ko telo ni izbrano",
   "transform.unpinSize": "Odpni to mero",

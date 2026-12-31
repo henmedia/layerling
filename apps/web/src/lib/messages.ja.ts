@@ -2250,6 +2250,8 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "shortcuts.raise": "選択を上げる・下げる",
   "shortcuts.rotate": "45°回転",
   "transform.rotateHandle": "ドラッグで回転",
+  "transform.turnClockwise": "時計回りに回す",
+  "transform.turnCounterclockwise": "反時計回りに回す",
   "transform.cornerWidth": "幅",
   "transform.pinSize": "この寸法を固定: ボディが選択されていなくても表示されたままになります",
   "transform.unpinSize": "この寸法の固定を解除",

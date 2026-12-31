@@ -2210,6 +2210,8 @@ export const MESSAGES_ZH_CN: Partial<Record<MessageKey, string>> = {
   "shortcuts.raise": "升高或降低选中项",
   "shortcuts.rotate": "旋转 45°",
   "transform.rotateHandle": "拖动以旋转",
+  "transform.turnClockwise": "顺时针旋转",
+  "transform.turnCounterclockwise": "逆时针旋转",
   "transform.cornerWidth": "宽度",
   "transform.pinSize": "固定此尺寸：即使未选中该实体也保持显示",
   "transform.unpinSize": "取消固定此尺寸",

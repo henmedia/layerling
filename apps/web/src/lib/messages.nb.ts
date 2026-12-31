@@ -2242,6 +2242,8 @@ export const MESSAGES_NB: Partial<Record<MessageKey, string>> = {
   "shortcuts.raise": "Hev eller senk utvalget",
   "shortcuts.rotate": "Roter 45°",
   "transform.rotateHandle": "Dra for å rotere",
+  "transform.turnClockwise": "Drei med klokken",
+  "transform.turnCounterclockwise": "Drei mot klokken",
   "transform.cornerWidth": "Bredde",
   "transform.pinSize": "Fest dette målet: det blir stående, også når legemet ikke er valgt",
   "transform.unpinSize": "Løsne dette målet",

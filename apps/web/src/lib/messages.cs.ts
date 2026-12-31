@@ -2552,6 +2552,8 @@ export const MESSAGES_CS: Record<MessageKey, string> & Partial<Record<PluralMess
   "shortcuts.raise": "Zvednout nebo snížit výběr",
   "shortcuts.rotate": "Otočit o 45°",
   "transform.rotateHandle": "Táhnout pro otáčení",
+  "transform.turnClockwise": "Otočit po směru hodinových ručiček",
+  "transform.turnCounterclockwise": "Otočit proti směru hodinových ručiček",
   "transform.cornerWidth": "Šířka",
   "transform.pinSize": "Připnout tento rozměr: zůstane na obrazovce, i když těleso není vybrané",
   "transform.unpinSize": "Odepnout tento rozměr",

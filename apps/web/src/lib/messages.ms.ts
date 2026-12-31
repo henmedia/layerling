@@ -2242,6 +2242,8 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "shortcuts.raise": "Naikkan atau turunkan pilihan",
   "shortcuts.rotate": "Putar sebanyak 45°",
   "transform.rotateHandle": "Seret untuk memutar",
+  "transform.turnClockwise": "Putar ikut arah jam",
+  "transform.turnCounterclockwise": "Putar lawan arah jam",
   "transform.cornerWidth": "Lebar",
   "transform.pinSize": "Sematkan saiz ini: ia kekal pada skrin, walaupun badan tidak dipilih",
   "transform.unpinSize": "Nyahsemat saiz ini",

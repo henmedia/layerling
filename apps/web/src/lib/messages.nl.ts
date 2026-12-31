@@ -2253,6 +2253,8 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "shortcuts.raise": "Selectie omhoog of omlaag",
   "shortcuts.rotate": "45° draaien",
   "transform.rotateHandle": "Sleep om te draaien",
+  "transform.turnClockwise": "Met de klok mee draaien",
+  "transform.turnCounterclockwise": "Tegen de klok in draaien",
   "transform.cornerWidth": "Breedte",
   "transform.pinSize": "Maat vastzetten: hij blijft zichtbaar, ook als het lichaam niet geselecteerd is",
   "transform.unpinSize": "Maat losmaken",

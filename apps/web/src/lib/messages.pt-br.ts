@@ -2248,6 +2248,8 @@ export const MESSAGES_PT_BR: Partial<Record<MessageKey, string>> = {
   "shortcuts.raise": "Subir ou descer a seleção",
   "shortcuts.rotate": "Girar 45°",
   "transform.rotateHandle": "Arraste para girar",
+  "transform.turnClockwise": "Girar no sentido horário",
+  "transform.turnCounterclockwise": "Girar no sentido anti-horário",
   "transform.cornerWidth": "Largura",
   "transform.pinSize": "Fixar esta medida: ela continua visível, mesmo quando o corpo não está selecionado",
   "transform.unpinSize": "Soltar esta medida",

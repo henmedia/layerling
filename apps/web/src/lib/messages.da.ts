@@ -3148,6 +3148,8 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "shortcuts.raise": "Hæv eller sænk markeringen",
   "shortcuts.rotate": "Rotér 45°",
   "transform.rotateHandle": "Træk for at rotere",
+  "transform.turnClockwise": "Drej med uret",
+  "transform.turnCounterclockwise": "Drej mod uret",
   "transform.cornerWidth": "Bredde",
   "transform.pinSize": "Fastgør målet: det bliver synligt, også når legemet ikke er valgt",
   "transform.unpinSize": "Frigør målet",

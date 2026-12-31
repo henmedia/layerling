@@ -2304,6 +2304,8 @@ export const MESSAGES_HE: Partial<Record<MessageKey | PluralMessageKey, string>>
   "shortcuts.raise": "הרמה או הורדה של הבחירה",
   "shortcuts.rotate": "סיבוב ב-45°",
   "transform.rotateHandle": "גרירה לסיבוב",
+  "transform.turnClockwise": "סיבוב עם כיוון השעון",
+  "transform.turnCounterclockwise": "סיבוב נגד כיוון השעון",
   "transform.cornerWidth": "רוחב",
   "transform.pinSize": "הצמדת המידה: היא נשארת על המסך גם כשהגוף אינו נבחר",
   "transform.unpinSize": "ביטול הצמדת המידה",

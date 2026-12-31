@@ -2253,6 +2253,8 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "shortcuts.raise": "Auswahl anheben oder absenken",
   "shortcuts.rotate": "Um 45° drehen",
   "transform.rotateHandle": "Ziehen zum Drehen",
+  "transform.turnClockwise": "Im Uhrzeigersinn drehen",
+  "transform.turnCounterclockwise": "Gegen den Uhrzeigersinn drehen",
   "transform.cornerWidth": "Breite",
   "transform.pinSize": "Maß anheften: es bleibt sichtbar, auch wenn der Körper nicht gewählt ist",
   "transform.unpinSize": "Maß lösen",

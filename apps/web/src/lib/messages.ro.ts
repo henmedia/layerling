@@ -2295,6 +2295,8 @@ export const MESSAGES_RO: Partial<Record<MessageKey | PluralMessageKey, string>>
   "shortcuts.raise": "Ridică sau coboară selecția",
   "shortcuts.rotate": "Rotește cu 45°",
   "transform.rotateHandle": "Trage pentru a roti",
+  "transform.turnClockwise": "Rotește în sens orar",
+  "transform.turnCounterclockwise": "Rotește în sens antiorar",
   "transform.cornerWidth": "Lățime",
   "transform.pinSize": "Fixează această cotă: rămâne vizibilă și când corpul nu este selectat",
   "transform.unpinSize": "Detașează această cotă",

@@ -2378,6 +2378,8 @@ export const MESSAGES_UK: Partial<Record<MessageKey | PluralMessageKey, string>>
   "shortcuts.raise": "Підняти або опустити вибране",
   "shortcuts.rotate": "Повернути на 45°",
   "transform.rotateHandle": "Перетягніть, щоб повернути",
+  "transform.turnClockwise": "Повернути за годинниковою стрілкою",
+  "transform.turnCounterclockwise": "Повернути проти годинникової стрілки",
   "transform.cornerWidth": "Ширина",
   "transform.pinSize": "Закріпити цей розмір: він лишається на екрані, навіть коли тіло не вибрано",
   "transform.unpinSize": "Відкріпити цей розмір",

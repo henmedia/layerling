@@ -2248,6 +2248,8 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "shortcuts.raise": "A kijelölés emelése vagy süllyesztése",
   "shortcuts.rotate": "Forgatás 45°-kal",
   "transform.rotateHandle": "Húzd a forgatáshoz",
+  "transform.turnClockwise": "Forgatás az óramutató járásával megegyezően",
+  "transform.turnCounterclockwise": "Forgatás az óramutató járásával ellentétesen",
   "transform.cornerWidth": "Szélesség",
   "transform.pinSize": "Méret rögzítése: a képernyőn marad akkor is, ha a test nincs kijelölve",
   "transform.unpinSize": "Méret rögzítésének feloldása",

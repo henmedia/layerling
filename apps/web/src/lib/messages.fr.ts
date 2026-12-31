@@ -2246,6 +2246,8 @@ export const MESSAGES_FR: Partial<Record<MessageKey | PluralMessageKey, string>>
   "shortcuts.raise": "Monter ou descendre la sélection",
   "shortcuts.rotate": "Rotation de 45°",
   "transform.rotateHandle": "Faire glisser pour faire pivoter",
+  "transform.turnClockwise": "Tourner dans le sens horaire",
+  "transform.turnCounterclockwise": "Tourner dans le sens antihoraire",
   "transform.cornerWidth": "Largeur",
   "transform.pinSize": "Épingler cette cote : elle reste affichée, même quand le corps n'est pas sélectionné",
   "transform.unpinSize": "Détacher cette cote",

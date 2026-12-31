@@ -9086,12 +9086,23 @@ export function WorkplaneViewport({
     setEditingRotation({
       axis,
       handleKey,
-      x: clamp(x, 38, Math.max(38, (transformOverlayRef.current?.width ?? 900) - 38)),
+      // Half the box's width with its two direction buttons.
+      x: clamp(x, 64, Math.max(64, (transformOverlayRef.current?.width ?? 900) - 64)),
       y: clamp(y, 38, Math.max(38, (transformOverlayRef.current?.height ?? 600) - 38)),
       value,
       original: value,
     });
   }, [rotationEditBase]);
+
+  // A number typed already stays and turns that way; the angle the field opened with makes room for the turn to type.
+  const pickTurnDirection = useCallback((turnSign: 1 | -1) => {
+    const edited = rotationEditedRef.current;
+    setEditingRotation((current) => {
+      if (!current) return current;
+      const given = current.turnSign === turnSign ? undefined : turnSign;
+      return { ...current, turnSign: given, value: edited ? current.value : given ? "" : current.original ?? "" };
+    });
+  }, []);
 
   // Applies what stands in the field, or the turn of a clicked tick (Discussion #3070) on from the angle the field opened with.
   const commitRotationEdit = useCallback((tickTurn?: number) => {
@@ -9101,7 +9112,10 @@ export function WorkplaneViewport({
     if (!edit) {
       return;
     }
-    const value = tickTurn === undefined ? parseMeasurementInput(edit.value) : rotationEditBase(edit.axis) + tickTurn;
+    // With a direction picked, the number turns on from there as a tick does (forum 633980).
+    const typed = tickTurn === undefined ? parseMeasurementInput(edit.value) : 0;
+    const change = tickTurn ?? (edit.turnSign ? typed * edit.turnSign : undefined);
+    const value = change === undefined ? typed : rotationEditBase(edit.axis) + change;
     // Left untouched as it opened, the field turns nothing, even if an assistant or another tab has turned the body meanwhile;
     // an explicitly typed angle (even equal to the opening text) always writes.
     const untouched = tickTurn === undefined && !edited;
@@ -14523,6 +14537,7 @@ export function WorkplaneViewport({
               }}
               onCommitRotationEdit={() => commitRotationEdit()}
               onTurnToTick={commitRotationEdit}
+              onPickTurnDirection={pickTurnDirection}
               onCancelRotationEdit={cancelRotationEdit}
             />
           ) : null}

@@ -2496,6 +2496,8 @@ export const MESSAGES_AR: Partial<Record<MessageKey | PluralMessageKey, string>>
   "shortcuts.raise": "رفع أو خفض التحديد",
   "shortcuts.rotate": "التدوير بـ 45 درجة",
   "transform.rotateHandle": "اسحب للتدوير",
+  "transform.turnClockwise": "تدوير مع عقارب الساعة",
+  "transform.turnCounterclockwise": "تدوير عكس عقارب الساعة",
   "transform.cornerWidth": "العرض",
   "transform.pinSize": "تثبيت هذا القياس: يبقى ظاهرًا حتى عندما لا يكون الجسم محددًا",
   "transform.unpinSize": "إلغاء تثبيت هذا القياس",

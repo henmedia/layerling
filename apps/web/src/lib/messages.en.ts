@@ -2254,6 +2254,8 @@ export const MESSAGES_EN = {
   "shortcuts.raise": "Raise or lower the selection",
   "shortcuts.rotate": "Rotate by 45°",
   "transform.rotateHandle": "Drag to rotate",
+  "transform.turnClockwise": "Turn clockwise",
+  "transform.turnCounterclockwise": "Turn counterclockwise",
   "transform.cornerWidth": "Width",
   "transform.pinSize": "Pin this size: it stays on screen, also when the body is not selected",
   "transform.unpinSize": "Unpin this size",

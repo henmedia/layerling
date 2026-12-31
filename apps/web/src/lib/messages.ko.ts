@@ -2242,6 +2242,8 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "shortcuts.raise": "선택 항목 올리거나 내리기",
   "shortcuts.rotate": "45° 회전",
   "transform.rotateHandle": "드래그하여 회전",
+  "transform.turnClockwise": "시계 방향으로 회전",
+  "transform.turnCounterclockwise": "시계 반대 방향으로 회전",
   "transform.cornerWidth": "너비",
   "transform.pinSize": "이 치수 고정: 바디가 선택되지 않아도 화면에 계속 표시됩니다",
   "transform.unpinSize": "이 치수 고정 해제",

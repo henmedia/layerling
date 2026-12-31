@@ -2345,6 +2345,8 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "shortcuts.raise": "Höj eller sänk markeringen",
   "shortcuts.rotate": "Rotera 45°",
   "transform.rotateHandle": "Dra för att rotera",
+  "transform.turnClockwise": "Vrid medurs",
+  "transform.turnCounterclockwise": "Vrid moturs",
   "transform.cornerWidth": "Bredd",
   "transform.pinSize": "Fäst måttet: det blir kvar, även när kroppen inte är markerad",
   "transform.unpinSize": "Lossa måttet",

@@ -2242,6 +2242,8 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "shortcuts.raise": "Seçimi yükselt veya alçalt",
   "shortcuts.rotate": "45° döndür",
   "transform.rotateHandle": "Döndürmek için sürükleyin",
+  "transform.turnClockwise": "Saat yönünde döndür",
+  "transform.turnCounterclockwise": "Saat yönünün tersine döndür",
   "transform.cornerWidth": "Genişlik",
   "transform.pinSize": "Bu ölçüyü sabitle: gövde seçili değilken de ekranda kalır",
   "transform.unpinSize": "Bu ölçünün sabitlemesini kaldır",

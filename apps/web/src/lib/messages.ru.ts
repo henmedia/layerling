@@ -2388,6 +2388,8 @@ export const MESSAGES_RU: Partial<Record<MessageKey | PluralMessageKey, string>>
   "shortcuts.raise": "Поднять или опустить выделение",
   "shortcuts.rotate": "Повернуть на 45°",
   "transform.rotateHandle": "Перетащите, чтобы повернуть",
+  "transform.turnClockwise": "Повернуть по часовой стрелке",
+  "transform.turnCounterclockwise": "Повернуть против часовой стрелки",
   "transform.cornerWidth": "Ширина",
   "transform.pinSize": "Закрепить размер: он остаётся на экране, даже если тело не выбрано",
   "transform.unpinSize": "Открепить размер",
