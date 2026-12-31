@@ -287,6 +287,10 @@ Là où l'image n'a pas bien donné un contour - une ombre a été prise avec, u
 
 Pour un fichier SVG, chaque contour fermé est un outil, sauf les petites taches de moins de 12 mm². {{ui:toolInsert.drawingWidth}} règle la largeur de tout le dessin en mm ; au départ, c'est la taille propre du SVG.
 
+Un PDF arrive à la taille indiquée par sa page : la numérisation d'une feuille sur laquelle vous avez tracé le contour des outils au stylo n'a donc pas besoin de format de papier. Seule la première page est lue, et les lettres sont laissées de côté. {{ui:toolInsert.fromSelection}} prend à la place des formes de votre projet : sélectionnez-les, et leurs contours vus de dessus deviennent les logements, à leur propre taille. Les formes qui se touchent partagent un logement.
+
+Un nouveau range-outils commence avec les réglages du dernier que vous avez fait et avec la feuille de papier choisie en dernier. Pour un range-outils assorti des semaines plus tard, enregistrez les réglages sous un nom dans {{ui:toolInsert.presets}} et reprenez-les dans la liste. Ils restent dans ce navigateur ; les creux de prise et les étiquettes appartiennent à un seul range-outils et ne sont pas enregistrés avec eux.
+
 Les autres réglages sont les mêmes dans les deux cas :
 
 - **{{ui:toolInsert.clearance}} :** le jeu entre un outil et la paroi de son logement, de 0 à 5 mm. Avec 0,5 mm, un outil entre et sort facilement sans glisser. Les outils plus proches l'un de l'autre que deux fois ce jeu, ou que 1,5 mm, partagent un même logement.
@@ -301,7 +305,7 @@ Les autres réglages sont les mêmes dans les deux cas :
 Sous {{ui:toolInsert.base}}, vous choisissez à quoi sert le range-outils :
 
 - **{{ui:toolInsert.base.box}} :** un bloc aux coins arrondis ({{ui:toolInsert.cornerRadius}}). Il est aussi grand que les logements le demandent, plus le {{ui:toolInsert.rim}} - ou, avec {{ui:toolInsert.fixedSize}}, exactement aussi large et profond que ce que vous saisissez, pour une boîte ou un tiroir que vous avez mesuré, avec les logements au milieu. Une note signale quand les logements demandent plus de place.
-- **{{ui:toolInsert.base.gridfinity}} :** un bac Gridfinity plein, sans rebord d'empilage, qui se pose dans n'importe quel socle, d'autant de cellules de 42 mm en largeur et en profondeur que les logements le demandent (6 × 6 au plus) et d'autant d'unités de 7 mm en hauteur que les logements et le fond le demandent.
+- **{{ui:toolInsert.base.gridfinity}} :** un bac Gridfinity plein, sans rebord d'empilage, qui se pose dans n'importe quel socle, d'autant de cellules de 42 mm en largeur et en profondeur que les logements le demandent (6 × 6 au plus) et d'autant d'unités de 7 mm en hauteur que les logements et le fond le demandent. {{ui:prop.gridfinityHalfGrid}} compte en cellules de 21 mm, le bac peut donc aussi faire 1,5 cellule de large.
 
 La ligne sous les réglages donne la taille finale. {{ui:toolInsert.ok}} pose le range-outils au milieu du plateau, en un groupe formé du bloc et de ses trous : ouvrez le groupe pour rendre un seul logement plus profond, déplacer une encoche pour les doigts ou modifier le bloc. Avant d'imprimer un grand range-outils, comparez une mesure dans la vue avec l'outil réel.
 

@@ -287,6 +287,10 @@ Donde la imagen no dio bien un contorno - se incluyó una sombra, falta una part
 
 En un archivo SVG, cada contorno cerrado es una herramienta, salvo las motas de menos de 12 mm². {{ui:toolInsert.drawingWidth}} fija la anchura de todo el dibujo en mm; empieza con el tamaño propio del SVG.
 
+Un PDF entra con el tamaño que indica su página, así que el escaneo de una hoja en la que has trazado las herramientas con un bolígrafo no necesita tamaño de papel. Solo se lee la primera página, y las letras se dejan fuera. {{ui:toolInsert.fromSelection}} toma en su lugar formas de tu diseño: selecciónalas, y sus contornos vistos desde arriba serán los alojamientos, en su propio tamaño. Las formas que se tocan comparten un alojamiento.
+
+Un organizador nuevo empieza con los ajustes del último que hiciste y con la hoja de papel elegida por última vez. Para hacer otro a juego semanas después, guarda los ajustes con un nombre en {{ui:toolInsert.presets}} y vuelve a elegirlos en la lista. Se quedan en este navegador; los huecos de agarre y las etiquetas son de un solo organizador y no se guardan con ellos.
+
 Los demás ajustes son iguales en los dos casos:
 
 - **{{ui:toolInsert.clearance}}:** la holgura entre una herramienta y la pared de su alojamiento, de 0 a 5 mm. Con 0,5 mm, una herramienta entra y sale con facilidad sin bailar. Las herramientas que están más juntas que el doble de esta holgura, o que 1,5 mm, comparten un alojamiento.
@@ -301,7 +305,7 @@ Los demás ajustes son iguales en los dos casos:
 En {{ui:toolInsert.base}} eliges para qué es el organizador:
 
 - **{{ui:toolInsert.base.box}}:** un bloque con las esquinas redondeadas ({{ui:toolInsert.cornerRadius}}). Es tan grande como necesitan los alojamientos, más el {{ui:toolInsert.rim}} - o, con {{ui:toolInsert.fixedSize}}, exactamente tan ancho y profundo como escribas, para una caja o un cajón que hayas medido, con los alojamientos en el centro. Un aviso indica cuándo los alojamientos necesitan más sitio.
-- **{{ui:toolInsert.base.gridfinity}}:** una caja Gridfinity maciza, sin borde para apilar, que encaja en cualquier placa base, con tantas celdas de 42 mm de ancho y de fondo como necesiten los alojamientos (6 × 6 como máximo) y tantas unidades de 7 mm de alto como necesiten los alojamientos y el fondo.
+- **{{ui:toolInsert.base.gridfinity}}:** una caja Gridfinity maciza, sin borde para apilar, que encaja en cualquier placa base, con tantas celdas de 42 mm de ancho y de fondo como necesiten los alojamientos (6 × 6 como máximo) y tantas unidades de 7 mm de alto como necesiten los alojamientos y el fondo. {{ui:prop.gridfinityHalfGrid}} cuenta en celdas de 21 mm, así la caja también puede medir 1,5 celdas de ancho.
 
 La línea que hay bajo los ajustes da el tamaño final. {{ui:toolInsert.ok}} pone el organizador en el centro de la placa como un grupo formado por la bandeja y sus orificios: abre el grupo para hacer más profundo un solo alojamiento, mover un hueco para los dedos o cambiar la bandeja. Antes de imprimir un organizador grande, comprueba una medida de la vista con la herramienta real.
 

@@ -287,6 +287,10 @@ Tam, gdzie obraz nie dał dobrego obrysu - objęto cień, brakuje błyszczącej 
 
 W pliku SVG każdy zamknięty kontur to jedno narzędzie, oprócz drobnych plamek mniejszych niż 12 mm². {{ui:toolInsert.drawingWidth}} ustala, jak szeroki jest cały rysunek w mm; na początku jest tam własny rozmiar pliku SVG.
 
+Plik PDF wczytuje się w rozmiarze, który podaje jego strona, więc skan kartki, na której narzędzia obrysowano długopisem, nie wymaga formatu papieru. Czytana jest tylko pierwsza strona, a litery są pomijane. {{ui:toolInsert.fromSelection}} bierze zamiast tego kształty z projektu: zaznacz je, a ich kontury widziane z góry staną się gniazdami, we własnym rozmiarze. Stykające się kształty mają wspólne gniazdo.
+
+Nowa wkładka zaczyna się od ustawień ostatniej wykonanej i od ostatnio wybranej kartki papieru. Aby po kilku tygodniach zrobić pasującą wkładkę, zapisz ustawienia pod nazwą w części {{ui:toolInsert.presets}} i wybierz je tam ponownie z listy. Zostają w tej przeglądarce; wgłębienia na palce i napisy należą do jednej wkładki i nie są zapisywane razem z nimi.
+
 Pozostałe ustawienia są takie same w obu przypadkach:
 
 - **{{ui:toolInsert.clearance}}:** odstęp między narzędziem a ścianką jego gniazda, od 0 do 5 mm. Przy 0,5 mm narzędzie łatwo wchodzi i wychodzi, a mimo to się nie przesuwa. Narzędzia leżące bliżej siebie niż dwukrotność tego odstępu albo niż 1,5 mm mają wspólne gniazdo.
@@ -301,7 +305,7 @@ Pozostałe ustawienia są takie same w obu przypadkach:
 W polu {{ui:toolInsert.base}} wybierasz, do czego jest wkładka:
 
 - **{{ui:toolInsert.base.box}}:** blok z zaokrąglonymi narożnikami ({{ui:toolInsert.cornerRadius}}). Jest tak duży, jak wymagają gniazda, plus {{ui:toolInsert.rim}} - albo, z opcją {{ui:toolInsert.fixedSize}}, dokładnie tak szeroki i głęboki, jak wpiszesz, do zmierzonego pudełka lub szuflady, z gniazdami na środku. Komunikat informuje, gdy gniazda potrzebują więcej miejsca.
-- **{{ui:toolInsert.base.gridfinity}}:** pełny pojemnik Gridfinity bez kołnierza piętrowania, który stoi w każdej podstawce, szeroki i głęboki na tyle komórek po 42 mm, ile potrzebują gniazda (najwyżej 6 × 6), i wysoki na tyle jednostek po 7 mm, ile potrzebują gniazda i dno.
+- **{{ui:toolInsert.base.gridfinity}}:** pełny pojemnik Gridfinity bez kołnierza piętrowania, który stoi w każdej podstawce, szeroki i głęboki na tyle komórek po 42 mm, ile potrzebują gniazda (najwyżej 6 × 6), i wysoki na tyle jednostek po 7 mm, ile potrzebują gniazda i dno. {{ui:prop.gridfinityHalfGrid}} liczy w komórkach po 21 mm, więc pojemnik może mieć też 1,5 komórki szerokości.
 
 Wiersz pod ustawieniami podaje gotowy rozmiar. {{ui:toolInsert.ok}} stawia wkładkę na środku płyty jako grupę z tacki i jej otworów: otwórz grupę, aby pogłębić jedno gniazdo, przesunąć wgłębienie na palec albo zmienić tackę. Przed wydrukiem dużej wkładki sprawdź jeden wymiar w widoku z prawdziwym narzędziem.
 

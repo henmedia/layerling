@@ -287,6 +287,10 @@ Resim bir dış çizgiyi iyi vermediyse - bir gölge de alındıysa, parlak bir 
 
 Bir SVG dosyasında 12 mm²'den küçük lekeler dışında her kapalı dış hat bir alettir. {{ui:toolInsert.drawingWidth}}, çizimin tamamının mm cinsinden genişliğini belirler; SVG'nin kendi boyutuyla başlar.
 
+Bir PDF, sayfasının belirttiği boyutta gelir; bu yüzden aletlerin çevresini kalemle çizdiğiniz bir kâğıdın taraması için kâğıt boyutu gerekmez. Yalnızca ilk sayfa okunur, harfler dışarıda bırakılır. {{ui:toolInsert.fromSelection}} ise bunun yerine tasarımınızdaki şekilleri alır: onları seçin, üstten görünen dış hatları kendi boyutlarında yuvalara dönüşür. Birbirine değen şekiller tek bir yuvayı paylaşır.
+
+Yeni bir tepsi, yaptığınız son tepsinin ayarlarıyla ve en son seçilen kâğıtla başlar. Haftalar sonra uyumlu bir tepsi yapmak için ayarları {{ui:toolInsert.presets}} bölümünde bir adla kaydedin ve oradaki listeden yeniden seçin. Bu tarayıcıda kalırlar; parmak girintileri ve etiketler tek bir tepsiye aittir ve onlarla birlikte kaydedilmez.
+
 Diğer ayarlar ikisinde de aynıdır:
 
 - **{{ui:toolInsert.clearance}}:** bir aletle yuvasının duvarı arasındaki boşluk, 0 ile 5 mm arası. 0,5 mm ile alet kaymadan kolayca girip çıkar. Birbirine bu boşluğun iki katından veya 1,5 mm'den daha yakın duran aletler aynı yuvayı paylaşır.
@@ -301,7 +305,7 @@ Diğer ayarlar ikisinde de aynıdır:
 {{ui:toolInsert.base}} altında yuvanın ne için olduğunu seçersiniz:
 
 - **{{ui:toolInsert.base.box}}:** köşeleri yuvarlatılmış bir blok ({{ui:toolInsert.cornerRadius}}). Yuvaların gerektirdiği boyut artı {{ui:toolInsert.rim}} kadardır - ya da {{ui:toolInsert.fixedSize}} ile, ölçtüğünüz bir kutu ya da çekmece için tam olarak yazdığınız genişlik ve derinliktedir, yuvalar ortadadır. Yuvalar bundan daha fazla yer isterse bir not bunu söyler.
-- **{{ui:toolInsert.base.gridfinity}}:** istifleme kenarı olmayan, her taban plakasına oturan dolu bir Gridfinity kutusu; yuvalar ne kadar gerektiriyorsa o kadar 42 mm'lik hücre genişlikte ve derinlikte (en fazla 6 × 6), yuvalar ve taban ne kadar gerektiriyorsa o kadar 7 mm'lik birim yükseklikte.
+- **{{ui:toolInsert.base.gridfinity}}:** istifleme kenarı olmayan, her taban plakasına oturan dolu bir Gridfinity kutusu; yuvalar ne kadar gerektiriyorsa o kadar 42 mm'lik hücre genişlikte ve derinlikte (en fazla 6 × 6), yuvalar ve taban ne kadar gerektiriyorsa o kadar 7 mm'lik birim yükseklikte. {{ui:prop.gridfinityHalfGrid}} 21 mm'lik hücrelerle sayar; böylece kutu 1,5 hücre genişliğinde de olabilir.
 
 Ayarların altındaki satır bitmiş boyutu verir. {{ui:toolInsert.ok}}, yuvayı tablanın ortasına, tepsi ve deliklerinden oluşan bir grup olarak koyar: tek bir yuvayı derinleştirmek, bir parmak oyuğunu taşımak ya da tepsiyi değiştirmek için grubu açın. Büyük bir yuvayı basmadan önce görünümdeki bir ölçüyü gerçek aletle karşılaştırın.
 

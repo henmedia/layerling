@@ -287,6 +287,10 @@ Unde imaginea nu a dat bine un contur - a fost luată și o umbră, lipsește o 
 
 Pentru un fișier SVG, fiecare contur închis este o sculă, în afară de petele mai mici de 12 mm². {{ui:toolInsert.drawingWidth}} stabilește cât de lat este tot desenul, în mm; pornește de la mărimea proprie a fișierului SVG.
 
+Un PDF vine la mărimea pe care o indică pagina lui, așa că scanarea unei foi pe care ai trasat sculele cu un pix nu are nevoie de formatul hârtiei. Se citește doar prima pagină, iar literele sunt lăsate deoparte. {{ui:toolInsert.fromSelection}} ia în schimb forme din proiectul tău: selectează-le, iar contururile lor văzute de sus devin locașurile, la mărimea lor. Formele care se ating împart un locaș.
+
+O inserție nouă începe cu setările ultimei pe care ai făcut-o și cu foaia de hârtie aleasă ultima dată. Pentru o inserție pereche peste câteva săptămâni, salvează setările sub un nume în {{ui:toolInsert.presets}} și alege-le din nou din listă. Ele rămân în acest browser; degajările pentru degete și etichetele țin de o singură inserție și nu se salvează odată cu ele.
+
 Celelalte setări sunt la fel pentru amândouă:
 
 - **{{ui:toolInsert.clearance}}:** spațiul dintre o sculă și peretele locașului ei, de la 0 la 5 mm. Cu 0,5 mm, o sculă intră și iese ușor, fără să alunece încoace și încolo. Sculele care stau mai aproape una de alta decât de două ori acest spațiu sau decât 1,5 mm împart un locaș.
@@ -301,7 +305,7 @@ Celelalte setări sunt la fel pentru amândouă:
 La {{ui:toolInsert.base}} alegi pentru ce este inserția:
 
 - **{{ui:toolInsert.base.box}}:** un bloc cu colțuri rotunjite ({{ui:toolInsert.cornerRadius}}). Este atât de mare cât au nevoie locașurile, plus {{ui:toolInsert.rim}} - sau, cu {{ui:toolInsert.fixedSize}}, exact atât de lat și de adânc cât scrii, pentru o cutie sau un sertar pe care l-ai măsurat, cu locașurile la mijloc. O notă îți spune când locașurile au nevoie de mai mult loc decât atât.
-- **{{ui:toolInsert.base.gridfinity}}:** o casetă Gridfinity plină, fără buză de stivuire, care stă în orice placă de bază, cu atâtea celule de 42 mm în lățime și în adâncime câte au nevoie locașurile (cel mult 6 × 6) și cu atâtea unități de 7 mm în înălțime câte au nevoie locașurile și fundul.
+- **{{ui:toolInsert.base.gridfinity}}:** o casetă Gridfinity plină, fără buză de stivuire, care stă în orice placă de bază, cu atâtea celule de 42 mm în lățime și în adâncime câte au nevoie locașurile (cel mult 6 × 6) și cu atâtea unități de 7 mm în înălțime câte au nevoie locașurile și fundul. {{ui:prop.gridfinityHalfGrid}} numără în celule de 21 mm, așa că recipientul poate avea și 1,5 celule lățime.
 
 Rândul de sub setări arată mărimea finală. {{ui:toolInsert.ok}} așază inserția în mijlocul platformei, ca grup format din tavă și găurile ei: deschide grupul ca să faci un singur locaș mai adânc, să muți o scobitură pentru deget sau să schimbi tava. Înainte să printezi o inserție mare, verifică pe ecran o măsură, comparând-o cu scula reală.
 

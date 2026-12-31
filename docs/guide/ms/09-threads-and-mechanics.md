@@ -287,6 +287,10 @@ Jika gambar tidak memberikan garis luar yang baik - bayang turut diambil, bahagi
 
 Untuk fail SVG, setiap garis luar yang tertutup ialah satu alat, kecuali bintik yang lebih kecil daripada 12 mm². {{ui:toolInsert.drawingWidth}} menetapkan lebar seluruh lukisan dalam mm; ia bermula dengan saiz SVG itu sendiri.
 
+PDF masuk dalam saiz yang dinyatakan oleh halamannya, jadi imbasan kertas yang anda gunakan untuk menyurih alat dengan pen tidak memerlukan saiz kertas. Hanya halaman pertama dibaca, dan huruf diabaikan. {{ui:toolInsert.fromSelection}} pula mengambil bentuk daripada reka bentuk anda: pilih bentuk itu, dan garis luarnya dari atas menjadi lekuk, dalam saiznya sendiri. Bentuk yang bersentuhan berkongsi satu lekuk.
+
+Sisipan baharu bermula dengan tetapan sisipan terakhir yang anda buat dan dengan helaian kertas yang dipilih terakhir. Untuk sisipan yang sepadan beberapa minggu kemudian, simpan tetapan dengan nama dalam {{ui:toolInsert.presets}} dan pilih semula daripada senarai di situ. Tetapan kekal dalam pelayar ini; lekuk jari dan label adalah milik satu sisipan dan tidak disimpan bersamanya.
+
 Tetapan lain adalah sama untuk kedua-duanya:
 
 - **{{ui:toolInsert.clearance}}:** ruang antara alat dan dinding lekuknya, 0 hingga 5 mm. Dengan 0.5 mm, alat masuk dan keluar dengan mudah tanpa bergelongsor. Alat yang terletak lebih dekat antara satu sama lain daripada dua kali ruang ini, atau daripada 1.5 mm, berkongsi satu lekuk.
@@ -301,7 +305,7 @@ Tetapan lain adalah sama untuk kedua-duanya:
 Di bawah {{ui:toolInsert.base}} anda memilih untuk apa sisipan itu:
 
 - **{{ui:toolInsert.base.box}}:** blok dengan sudut bulat ({{ui:toolInsert.cornerRadius}}). Ia sebesar yang diperlukan oleh lekuk ditambah {{ui:toolInsert.rim}} - atau, dengan {{ui:toolInsert.fixedSize}}, tepat selebar dan sedalam yang anda taip, untuk kotak atau laci yang telah anda ukur, dengan lekuk di tengahnya. Satu nota memberitahu apabila lekuk memerlukan lebih banyak ruang daripada itu.
-- **{{ui:toolInsert.base.gridfinity}}:** bekas Gridfinity padat tanpa bibir susun yang muat dalam mana-mana plat dasar, dengan seberapa banyak sel 42 mm lebar dan dalam yang diperlukan oleh lekuk (paling banyak 6 × 6) dan seberapa banyak unit 7 mm tinggi yang diperlukan oleh lekuk dan lantai.
+- **{{ui:toolInsert.base.gridfinity}}:** bekas Gridfinity padat tanpa bibir susun yang muat dalam mana-mana plat dasar, dengan seberapa banyak sel 42 mm lebar dan dalam yang diperlukan oleh lekuk (paling banyak 6 × 6) dan seberapa banyak unit 7 mm tinggi yang diperlukan oleh lekuk dan lantai. {{ui:prop.gridfinityHalfGrid}} mengira dalam sel 21 mm, jadi bekas juga boleh selebar 1.5 sel.
 
 Baris di bawah tetapan memberikan saiz siap. {{ui:toolInsert.ok}} meletakkan sisipan di tengah plat cetak sebagai satu kumpulan dulang dan lubangnya: buka kumpulan itu untuk mendalamkan satu lekuk sahaja, mengalihkan lekuk jari atau mengubah dulang. Sebelum mencetak sisipan yang besar, semak satu ukuran dalam paparan dengan alat yang sebenar.
 

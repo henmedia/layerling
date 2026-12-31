@@ -289,6 +289,10 @@ Wo das Bild einen Umriss nicht gut ergeben hat - ein Schatten kam mit dazu, ein 
 
 Bei einer SVG-Datei ist jeder geschlossene Umriss ein Werkzeug, außer Flecken unter 12 mm². {{ui:toolInsert.drawingWidth}} legt fest, wie breit die ganze Zeichnung in mm ist; am Anfang steht dort das eigene Maß der SVG-Datei.
 
+Eine PDF kommt in der Größe, die ihre Seite angibt. Der Scan eines Blatts, auf dem du die Werkzeuge mit einem Stift umfahren hast, braucht deshalb kein Papierformat. Nur die erste Seite wird gelesen, Buchstaben bleiben weg. {{ui:toolInsert.fromSelection}} nimmt stattdessen Formen aus deinem Entwurf: Wähle sie aus, und ihre Umrisse von oben werden die Mulden, in ihrer eigenen Größe. Formen, die sich berühren, teilen sich eine Mulde.
+
+Eine neue Einlage beginnt mit den Einstellungen der letzten, die du gemacht hast, und mit dem zuletzt gewählten Papier. Für eine passende Einlage Wochen später speicherst du die Einstellungen unter {{ui:toolInsert.presets}} mit einem Namen und wählst sie dort wieder aus der Liste. Sie bleiben in diesem Browser; Griffmulden und Beschriftungen gehören zu einer Einlage und werden nicht mitgespeichert.
+
 Die übrigen Einstellungen sind für beides gleich:
 
 - **{{ui:toolInsert.clearance}}:** der Abstand zwischen einem Werkzeug und der Wand seiner Mulde, 0 bis 5 mm. Mit 0,5 mm geht ein Werkzeug leicht hinein und heraus, ohne zu rutschen. Werkzeuge, die enger beieinander liegen als das Doppelte dieses Abstands oder als 1,5 mm, teilen sich eine Mulde.
@@ -303,7 +307,7 @@ Die übrigen Einstellungen sind für beides gleich:
 Unter {{ui:toolInsert.base}} wählst du, wofür die Einlage ist:
 
 - **{{ui:toolInsert.base.box}}:** ein Block mit runden Ecken ({{ui:toolInsert.cornerRadius}}). Er ist so groß, wie die Mulden brauchen, dazu der {{ui:toolInsert.rim}} - oder mit {{ui:toolInsert.fixedSize}} genau so breit und tief, wie du eintippst, für eine Kiste oder Schublade, die du ausgemessen hast; die Mulden liegen dann in der Mitte. Ein Hinweis sagt, wenn die Mulden mehr Platz brauchen.
-- **{{ui:toolInsert.base.gridfinity}}:** ein gefüllter Gridfinity-Behälter ohne Stapelrand, der in jeder Bodenplatte steht, so viele 42-mm-Zellen breit und tief, wie die Mulden brauchen (höchstens 6 × 6), und so viele 7-mm-Einheiten hoch, wie Mulden und Boden brauchen.
+- **{{ui:toolInsert.base.gridfinity}}:** ein gefüllter Gridfinity-Behälter ohne Stapelrand, der in jeder Bodenplatte steht, so viele 42-mm-Zellen breit und tief, wie die Mulden brauchen (höchstens 6 × 6), und so viele 7-mm-Einheiten hoch, wie Mulden und Boden brauchen. {{ui:prop.gridfinityHalfGrid}} zählt in Zellen von 21 mm, so kann der Behälter auch 1,5 Zellen breit sein.
 
 Die Zeile unter den Einstellungen nennt die fertige Größe. {{ui:toolInsert.ok}} stellt die Einlage als Gruppe aus Einlage und Aussparungen mitten auf die Platte: Öffne die Gruppe, um eine einzelne Mulde tiefer zu machen, eine Griffmulde zu verschieben oder die Einlage zu ändern. Prüfe vor dem Druck einer großen Einlage ein Maß in der Ansicht am echten Werkzeug.
 
