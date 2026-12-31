@@ -4057,7 +4057,7 @@ export function LayerlingEditor({
     placementWorkplane: PlacementWorkplane;
     sketchPlacementWorkplane: PlacementWorkplane;
     immediate?: boolean;
-  }) => void;
+  }) => number | void;
   onProjectSnapshot?: (snapshot: { image: string; projectId: string; shapes: number }, signal?: AbortSignal) => Promise<void> | void;
   /** Whether the design's card has no picture; the editor then takes one once the design is open. */
   isProjectThumbnailMissing?: (projectId: string) => Promise<boolean>;
@@ -4713,6 +4713,8 @@ export function LayerlingEditor({
   const lastProjectMetaEchoRef = useRef<string | null>(null);
   /** The states handed to the page, oldest first, from the last one that came back from it on. */
   const sentToPageRef = useRef<{ shapes: string; meta: string }[]>([]);
+  /** The newest revision the page assigned to a save from this editor, until that revision (or a newer one) comes back. */
+  const lastSentRevisionRef = useRef(0);
   const localStateHeldRef = useRef(false);
   const lastProjectIdRef = useRef<string | null>(null);
   const projectSnapshotRunRef = useRef(0);
@@ -6999,7 +7001,7 @@ export function LayerlingEditor({
       lastProjectShapesSyncRef.current = serialized;
       lastProjectShapesEchoRef.current = serialized;
       lastProjectMetaEchoRef.current = projectMetaFingerprint(notesRef.current, projectAttachmentsRef.current);
-      sentToPageRef.current = [...sentToPageRef.current.slice(-15), { shapes: serialized, meta: lastProjectMetaEchoRef.current }];
+      sentToPageRef.current = [...sentToPageRef.current.slice(-255), { shapes: serialized, meta: lastProjectMetaEchoRef.current }];
       owedToPageRef.current = false;
       // A file no body and no history step names any more leaves memory too; a save has left it out all along.
       // An opened group's original (Cancel puts it back, also from an undone step) and what Ctrl+X took count too (Antigravity round 29).
@@ -7009,7 +7011,7 @@ export function LayerlingEditor({
         projectAssetsRef.current = neededAssets;
         setProjectAssets(neededAssets);
       }
-      onProjectShapesChange({
+      const sentRevision = onProjectShapesChange({
         projectId,
         ...stateToHandOn(canonicalNext, serialized),
         projectName: projectInfoRef.current.projectName,
@@ -7021,6 +7023,9 @@ export function LayerlingEditor({
         sketchPlacementWorkplane: placementWorkplaneRef.current,
         ...(immediateProjectSaveRef.current ? { immediate: true } : {}),
       });
+      if (typeof sentRevision === "number" && sentRevision > 0) {
+        lastSentRevisionRef.current = Math.max(lastSentRevisionRef.current, sentRevision);
+      }
     },
     [historyToStore, onProjectShapesChange, projectId],
   );
@@ -10039,6 +10044,8 @@ export function LayerlingEditor({
     if (!projectId) {
       if (!drawn) return;
       lastProjectIdRef.current = null;
+      sentToPageRef.current = [];
+      lastSentRevisionRef.current = 0;
       lastProjectShapesSyncRef.current = "";
       lastProjectShapesEchoRef.current = null;
       lastProjectMetaEchoRef.current = null;
@@ -10087,6 +10094,7 @@ export function LayerlingEditor({
     if (projectChanged) {
       lastProjectIdRef.current = projectId;
       sentToPageRef.current = [];
+      lastSentRevisionRef.current = 0;
       owedToPageRef.current = false;
       openGroupHistoryRef.current.clear();
       sketchRebuildFailedRef.current.clear();
@@ -10110,12 +10118,21 @@ export function LayerlingEditor({
     const incomingNotes = notesForHistoryIndex(from.history, from.historyIndex);
     const incomingMetaSerialized = projectMetaFingerprint(incomingNotes, from.attachments ?? NO_ATTACHMENTS);
     // A state of here that comes back after a newer one has gone out is no other tab's: on a slow page it was laid over
-    // the newer one, and bodies added meanwhile were lost.
-    const sentAt = projectChanged || arrived ? -1 : sentToPageRef.current.findIndex((sent) => sent.shapes === incomingSerialized && sent.meta === incomingMetaSerialized);
-    if (sentAt >= 0) {
-      const newest = sentAt === sentToPageRef.current.length - 1;
-      sentToPageRef.current = sentToPageRef.current.slice(sentAt);
-      if (!newest) return;
+    // the newer one, and bodies added meanwhile were lost. When the page returns the revision it assigned to our save,
+    // comparing revisions is exact across undo/redo (A -> B -> A), 20+ queued saves, and pre-save workspace re-renders.
+    if (!projectChanged && !arrived) {
+      if (lastSentRevisionRef.current > 0) {
+        if (projectRevision < lastSentRevisionRef.current) return;
+        lastSentRevisionRef.current = 0;
+        sentToPageRef.current = [];
+      } else {
+        const sentAt = sentToPageRef.current.findLastIndex((sent) => sent.shapes === incomingSerialized && sent.meta === incomingMetaSerialized);
+        if (sentAt >= 0) {
+          const newest = sentAt === sentToPageRef.current.length - 1;
+          sentToPageRef.current = newest ? [] : sentToPageRef.current.slice(sentAt);
+          if (!newest) return;
+        }
+      }
     }
     // The parent echoes shapes after a local save; rehydrating that echo can reset active transform state.
     // Those of here also stay where the file has the ones they were changed from (whoseBodies). Where something is known of
@@ -10125,6 +10142,8 @@ export function LayerlingEditor({
       if (merged) takeMergedParts(merged, incomingSerialized, superseded);
       if (merged || lastProjectMetaEchoRef.current === null || incomingMetaSerialized === lastProjectMetaEchoRef.current) return;
     }
+    sentToPageRef.current = [];
+    lastSentRevisionRef.current = 0;
     lastProjectShapesSyncRef.current = incomingSerialized;
     // What the parent hands over now is an echo too when it comes again: before the first change had reached the parent,
     // any new render of it (a build plate added, a setting changed) brought the state from opening back and wiped that change.
