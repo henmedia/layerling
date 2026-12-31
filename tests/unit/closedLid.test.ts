@@ -154,7 +154,7 @@ describe("a lid in the clearance check", () => {
   it("says when the fit was not checked", async () => {
     const { box, lid } = await withLid({ type: "plug" });
     const as = (options: Partial<LidOptions>) => ({ ...lid, lidFor: { ...lid.lidFor!, options: { ...lid.lidFor!.options, ...options } } });
-    for (const options of [{ type: "screw" }, { type: "bayonet" }, { type: "slide" }, { hinge: true }, { latches: 1 }, { split: "each" }] as Partial<LidOptions>[]) {
+    for (const options of [{ type: "screw" }, { type: "bayonet" }, { type: "bayonetIn" }, { type: "slide" }, { hinge: true }, { latches: 1 }, { split: "each" }] as Partial<LidOptions>[]) {
       expect(await fit([box, as(options)])).toMatchObject([{ unchecked: "kind", gapMm: null }]);
     }
     expect(await fit([box, { ...lid, width: 40 }])).toMatchObject([{ unchecked: "changed" }]);

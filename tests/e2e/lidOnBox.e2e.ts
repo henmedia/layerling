@@ -74,6 +74,8 @@ const POTS: [string, Partial<LidOptions>][] = [
   ["screw-in", { type: "screwIn" }],
   ["bayonet", { type: "bayonet" }],
   ["bayonet without a detent", { type: "bayonet", bayonetDetent: 0 }],
+  ["bayonet inside", { type: "bayonetIn" }],
+  ["bayonet inside without a detent", { type: "bayonetIn", bayonetDetent: 0 }],
 ];
 
 /** Make lid sets the lid on the box as it closes it, to see the fit (Discussion #3069). */
