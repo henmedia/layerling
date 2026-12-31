@@ -49,5 +49,17 @@
     "guide": {
       "chapter": "shapes"
     }
+  },
+  {
+    "title": {
+      "en": "Large designs: saving holds clicks back less",
+      "de": "Große Entwürfe: Speichern bremst Klicks weniger",
+      "da": "Store designs: at gemme forsinker klik mindre"
+    },
+    "body": {
+      "en": "With a long history, the automatic save could hold back a click or a key for a moment. It now takes its turns in small pieces and lets your input in between. With a reported design, the stop at each further save fell from about 0.3 to 0.15 seconds.",
+      "de": "Bei langem Verlauf konnte das automatische Speichern einen Klick oder Tastendruck kurz aufhalten. Es arbeitet jetzt in kleinen Stücken und lässt Eingaben dazwischen durch. Bei einem gemeldeten Entwurf sank der Stopp bei jedem weiteren Speichern von etwa 0,3 auf 0,15 Sekunden.",
+      "da": "Med en lang historik kunne den automatiske gemning holde et klik eller et tastetryk tilbage et øjeblik. Nu arbejder den i små bidder og lukker dine input ind imellem. Med et indrapporteret design faldt stoppet ved hver efterfølgende gemning fra cirka 0,3 til 0,15 sekunder."
+    }
   }
 ]

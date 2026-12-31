@@ -7,6 +7,7 @@ code still carries it - so a lower number further down is older, not newer.
 ## Unreleased
 
 - **Shape catalogue as a PDF (Facebook group, David Guess):** Every shape of the library with every setting, what it starts at, how far it goes and what it does, on layerling.com as one PDF made again with each release. Linked at the top of the shape library, in the user guide and in the FAQ.
+- **Saving a large design holds clicks back less (Discussion #3224, uninteressant2026):** A design with a long history keeps tens of MB of text, and the check sum of the saved file was taken over all of it in one stretch, at every save. It is now taken in pieces of 1 MB, and clicks and keys get their turn in between. Measured with the reported design, the stop at each further save fell from about 0.3 to 0.15 seconds; the first save after opening still stops for about half a second.
 
 - **Pulley: timing belts HTD 3M, HTD 5M, HTD 8M, T5 and AT5 (asked for by mail):** **Groove** now offers them beside GT2, V and round. HTD grooves follow the nominal dimensions of ISO 13050, T5 and AT5 the makers' tables. The larger pitch makes a larger pulley, and with it a wider bore fits. The smallest pulleys have 10 teeth for HTD 3M and T5, 12 for HTD 5M, 15 for AT5 and 22 for HTD 8M. GT2 pulleys stay as they were. Not test-printed with a real belt yet.
 
