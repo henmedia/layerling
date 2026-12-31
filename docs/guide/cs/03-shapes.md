@@ -823,7 +823,7 @@ Poloviny i skořápky stojí vedle sebe, připravené k tisku; {{ui:inspector.se
 
 ![Vpředu vejce ze dvou polovin, které se sešroubují, za ním vejce z jednoho kusu se zubatou prasklinou, vedle nich nastavení se šířkou, výškou, díly a nejširším místem.](shot:egg)
 
-U dutých polovin a rozlomených skořápek vyřízne {{ui:shell.openWall}} průhledné buňky Voronoi skrz oba díly, zatímco prstenec spoje, závit, klouby pantu, jazýček, ploché dno i otvor na provázek zůstanou plné. Vzor určují {{ui:shell.openWallCell}}, {{ui:shell.openWallWeb}} a {{ui:shell.openWallShuffle}}; {{ui:shell.openWallSupportFree}} je zapnuté od začátku a zašpičatí každou buňku v tiskové poloze nahoru pro tisk bez podpěr. Zapnutí {{ui:shell.openWall}} vypne {{ui:prop.eggPointedCeiling}} kvůli rovnoměrné tloušťce stěny až ke špičkám (kdykoli jej můžete znovu zapnout; i vnitřek u špiček se pak vytiskne bez podpěr).
+U dutých polovin a rozlomených skořápek vyřízne {{ui:shell.openWall}} průhledné buňky Voronoi skrz oba díly, zatímco prstenec spoje, spoj, klouby pantu, jazýček, ploché dno i otvor na provázek zůstanou plné. Vzor určují {{ui:shell.openWallCell}}, {{ui:shell.openWallWeb}} a {{ui:shell.openWallShuffle}}; {{ui:shell.openWallSupportFree}} je zapnuté od začátku a zašpičatí každou buňku v tiskové poloze nahoru pro tisk bez podpěr. Zapnutí {{ui:shell.openWall}} vypne {{ui:prop.eggPointedCeiling}} kvůli rovnoměrné tloušťce stěny až ke špičkám (kdykoli jej můžete znovu zapnout; i vnitřek u špiček se pak vytiskne bez podpěr).
 
 ![Otevírací vejce s pantem a děrovanou Voronoi stěnou, obě poloviny vedle sebe připravené k tisku, vedle nastavení.](shot:egg-open-wall)
 

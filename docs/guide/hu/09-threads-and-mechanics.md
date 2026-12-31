@@ -147,7 +147,7 @@ Az {{ui:bentTube.profileUChannel}} profil nyitott csatorna LED-szalaghoz, LED-f�
 
 ![Egy U-csatorna egy kanyarral, előtte a fedele, fejjel lefelé, ahogy nyomtatni kell. A Bepattintható fedél kapcsoló a beállításokban be van kapcsolva.](shot:u-channel-lid)
 
-Kívül-belül kerek csőnél a {{ui:prop.bellEnd}} az elejét, a végét vagy mindkettőt dugós tokká szélesíti egy azonos külső átmérőjű csőhöz, {{ui:prop.bellDepth}}, {{ui:prop.bellClearance}} (a nyomtató mért hézagából) és belső 45°-os ütközőkúp mellett. A tok az egyenes végdarabon ül, és {{ui:prop.tubeBoreHole}} esetén a tágabb furata is kivágja a csoportosított testeket. Tokkal lefelé támasz nélkül nyomtatható a 45°-os kúp miatt (felül is nyomtatható); előbb nyomtass rövid próbadarabot — a nyomtatott illesztés nem garantáltan légtömör.
+Kívül-belül kerek csőnél a {{ui:prop.bellEnd}} az elejét, a végét vagy mindkettőt dugaszolható tokká szélesíti egy azonos külső átmérőjű csőhöz, {{ui:prop.bellDepth}}, {{ui:prop.bellClearance}} (a nyomtató mért hézagából) és belső 45°-os ütközőkúp mellett. A tok az egyenes végdarabon ül, és {{ui:prop.tubeBoreHole}} esetén a tágabb furata is kivágja a csoportosított testeket. Tokkal lefelé támasz nélkül nyomtatható a 45°-os kúp miatt (felül is nyomtatható); előbb nyomtass rövid próbadarabot — a nyomtatott illesztés nem garantáltan légtömör.
 
 ## Csőidomok
 

@@ -60,7 +60,7 @@ Ez a hosszú lista: minden, amit a layerling tud, egy-két mondatban. Az előző
 - **French cleat** – két léc, mindkettőn egy ferde éllel, az egyik a falra, a másik annak a hátoldalára, amit felakasztasz; a hosszt, a magasságot, a vastagságot, a szöget, a hézagot és a süllyesztett csavarlyukakat te állítod be.
 - **Polcösszekötő** – sarok, T, kereszt, egyenes és 3D sarok elemek fa- vagy MDF-lapok összeillesztéséhez, közös vagy karonkénti vastagsággal, támasz nélküli nyomtatással és opcionális süllyesztett csavarokkal. Pontos CAD-test.
 - **Előlap-skála** – osztásvonalak és álló számok forgatógombokhoz vagy tolópotméterekhez előlapokra, kiemelkedő vagy lyukként süllyesztett kivitelben, hozzá illő tengely- és résvágással. Pontos CAD-test.
-- **Csőidom és összekötő** – könyökök, egyenes összekötők és szűkítők, T- és Y-elágazások (ívelt ággal is) tokos vagy csapos végekkel tetszőleges méretpárosításban elszíváshoz és tömlőadapterekhez. Pontos CAD-test.
+- **Csőidom és összekötő** – könyökök, egyenes összekötők és szűkítők, T- és Y-elágazások (ívelt ággal is) tokos vagy csonkos végekkel tetszőleges méretpárosításban elszíváshoz és tömlőadapterekhez. Pontos CAD-test.
 - **Tok** – egyenes vagy hajlított kerek cső egyik vagy mindkét végét 45°-os belső ütközővel ellátott dugaszolható tokká bővíti, amely támasz nélkül nyomtatható.
 - **Rácsos torony** – egymásra rakható antennaárboc-elemek, csőhüvelyes csúcs, alaplap és fedőlap illesztőcsapokkal és furatokkal. Pontos CAD-test.
 - **Lineáris sín és lineáris kocsi** – mérethű MGN9 és MGN12 sínek (50–1500 mm) rövid vagy hosszú kocsival, amely a sínen csúszik vagy önállóan áll; lyukként bármelyik kivágja a fészkét és a csavarfuratokat.

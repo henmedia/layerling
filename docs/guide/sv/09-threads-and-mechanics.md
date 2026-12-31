@@ -159,7 +159,7 @@ En {{ui:pipeFitting.type.elbow}} böjs upp till 180°: med {{ui:prop.pipeFitting
 
 På en {{ui:pipeFitting.type.coupler}} sitter ände A nedtill och ände B upptill på en rak axel — samma regler ger koppling, förminskning, förlängning eller inre skarv. {{ui:prop.pipeFittingMiddleLength}} (0 till 200 mm, standard 0) lägger till ett rakt stycke mellan konorna; vid 0 delar två lika muffar ett 45°-stopp i mitten.
 
-På ett {{ui:pipeFitting.type.tee}} eller {{ui:pipeFitting.type.wye}} böjer {{ui:prop.pipeFittingCurvedBranch}} ut grenen mjukt från huvudröret i stället för rakt anslutning — som ett sanitets-T (utgång vid 60° och böj till 90°) eller en lång böjd Y-gren (utgång vid 45° och böj till 60°–90°, standard 90°). {{ui:prop.pipeFittingBendRadius}} styr då böjen precis som på en rörböj.
+På ett {{ui:pipeFitting.type.tee}} eller {{ui:pipeFitting.type.wye}} böjer {{ui:prop.pipeFittingCurvedBranch}} ut grenen mjukt från huvudröret i stället för rak anslutning — som ett sanitets-T (utgång vid 60° och böj till 90°) eller en lång böjd Y-gren (utgång vid 45° och böj till 60°–90°, standard 90°). {{ui:prop.pipeFittingBendRadius}} styr då böjen precis som på en rörböj.
 
 Ände A står nederst på byggplattan, B är utloppet eller toppen och C är grenen. För {{ui:pipeFitting.connection.socket}} anger du rörets **ytterdiameter**, för {{ui:pipeFitting.connection.spigot}} **innerdiametern** på röret eller kopplingen. En av varje på en böj ger en insticksböj. {{ui:prop.pipeFittingClearance}} ger spel för hopsättning per sida (börjar med din skrivares uppmätta spel), och {{ui:prop.pipeFittingWall}} ställer in samma väggtjocklek överallt.
 

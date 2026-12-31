@@ -137,7 +137,7 @@ summary: ספריית הצורות, מידות במספרים ובידיות, צ
 | {{ui:shape.snapFit}} | תפס קפיצי עם תושבת תואמת כדי שמכסים ייסגרו בקליק ללא ברגים. בחרו {{ui:prop.snapFitPart}} כדי למקם את שני החצאים או אחד מהם, והשתמשו באפשרות {{ui:prop.snapFitRetainAngle}} לאחיזה קבועה או ניתנת לפתיחה. |
 | {{ui:shape.latch}} | סוגר חיצוני לקופסה המורכב משני פינים על הקיר ותפס קליק. בחרו {{ui:prop.snapFitPart}} לשניהם יחד או לפינים ולתפס בנפרד, והתאימו את תפר המכסה בעזרת {{ui:prop.latchSpacing}}. |
 | {{ui:shape.rib}} | צלע חיזוק ישרה או משולש פינתי המחזקים דפנות ותחתיות דקות. הפעילו את {{ui:prop.ribFoot}} לבסיס רחב יותר נגד עיוות בהדפסה. |
-| {{ui:shape.panelScale}} | שנתות ומספרים זקופים לפאנלים קדמיים בסגנון {{ui:panelScale.type.dial}} או {{ui:panelScale.type.linear}} תחת {{ui:panelScale.type}}. עברו ל-{{ui:inspector.hole}} לשקוע והשתמשו ב-{{ui:panelScale.addShaftHole}} או {{ui:panelScale.addSliderSlot}} לפתח מתאים. |
+| {{ui:shape.panelScale}} | שנתות ומספרים זקופים לפאנלים קדמיים בסגנון {{ui:panelScale.type.dial}} או {{ui:panelScale.type.linear}} תחת {{ui:panelScale.type}}. עברו ל-{{ui:inspector.hole}} כדי לשקע אותה והשתמשו ב-{{ui:panelScale.addShaftHole}} או {{ui:panelScale.addSliderSlot}} לפתח מתאים. |
 
 **{{ui:library.section.mechanics}}**
 

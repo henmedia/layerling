@@ -428,7 +428,7 @@ IKEA Skådis 타공판에 맞습니다. 5 × 15 mm 슬롯이 40 mm 간격으로 
 
 {{ui:inspector.keepProportions}}을 켠 상태로 경첩 크기를 조절하면 핀, 날개 두께, 원뿔, 모서리 둥글기, 너클 너비도 함께 비례하여 변하며 유격은 그대로 유지됩니다.
 
-작은 상자의 뚜껑에는 이 도형이 필요 없습니다. {{ui:editor.tool.lid}} 도구가 핀 대신 돌기 두 개로 도는 경첩을 만들어 줍니다({{ui:lid.hingeDots}}에 체크). [열린 바디에 뚜껑 만들기](chapter:edges-and-hollowing#a-lid-for-an-open-body)을 참고하세요.
+작은 상자의 뚜껑에는 이 도형이 필요 없습니다. {{ui:editor.tool.lid}} 도구가 핀 대신 돌기 두 개로 도는 경첩을 만들어 줍니다({{ui:lid.hingeDots}}에 체크). [열린 바디에 뚜껑 만들기](chapter:edges-and-hollowing#a-lid-for-an-open-body)를 참고하세요.
 
 ## 접이식 손잡이
 

@@ -60,7 +60,7 @@ Dit is de lange lijst: alles wat layerling kan, in een zin of een paar. De hoofd
 - **French cleat** – twee latten met elk een schuine kant, een voor de muur en een voor de achterkant van wat je ophangt; lengte, hoogte, dikte, hoek, speling en verzonken schroefgaten stel je zelf in.
 - **Plankverbinder** – hoek-, T-, kruis-, rechte en 3D-hoekverbinders voor het monteren van houten of MDF-planken tot een kast, met gelijke of eigen dikte per arm, steunvrij printen en optionele verzonken schroeven. Exact CAD-lichaam.
 - **Paneelschaal** – schaalstreepjes en rechtopstaande cijfers voor draaiknoppen of schuifregelaars op frontpanelen, verhoogd of als gat verzonken, met bijpassende as- en sleufuitsparingen. Exact CAD-lichaam.
-- **Buiskoppeling en koppeling** – bochten, rechte koppelingen en verloopstukken, T-stukken en Y-splitsingen (ook met gebogen tak) met mof- of spie-uiteinden in elke maatcombinatie voor afzuiging en slangadapters. Exact CAD-lichaam.
+- **Buiskoppeling en koppeling** – bochten, rechte koppelingen en verloopstukken, T-stukken en Y-splitsingen (ook met gebogen aftakking) met mof- of spie-uiteinden in elke maatcombinatie voor afzuiging en slangadapters. Exact CAD-lichaam.
 - **Mof** – verwijdt één of beide uiteinden van een rechte of gebogen ronde buis tot een steekmof met een interne aanslag van 45° die zonder steun print.
 - **Vakwerkmast** – stapelbare delen van een antennemast, top met buishuls, voetplaat en topplaat met paspennen en gaten. Exact CAD-lichaam.
 - **Lineaire rail en lineaire wagen** – maatgetrouwe MGN9- en MGN12-rails (50 tot 1500 mm) met een korte of lange wagen die over de rail schuift of los staat; als gat snijdt elk deel zijn zitting en schroefgaten uit.

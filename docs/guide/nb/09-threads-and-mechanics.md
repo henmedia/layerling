@@ -163,7 +163,7 @@ På et {{ui:pipeFitting.type.tee}} eller {{ui:pipeFitting.type.wye}} buer {{ui:p
 
 Ende A står nederst på byggeplaten, ende B er utløpet eller toppen og ende C er grenen. For {{ui:pipeFitting.connection.socket}} oppgir du rørets **utvendige diameter**; for {{ui:pipeFitting.connection.spigot}} oppgir du **innvendig diameter** på røret eller delen. Én av hver på et bend gir et innstikksbend. {{ui:prop.pipeFittingClearance}} gir klaring for sammenføyningen på hver side (starter med den målte klaringen til skriveren din), og {{ui:prop.pipeFittingWall}} setter samme veggtykkelse overalt.
 
-Skriv ut stående på ende A. En 45° Y-gren skrives ut uten støtte, mens T-grenen og utsiden av et 90° bend trenger støtte. {{ui:pipeFitting.testRings}} i innstillingene legger en 8 mm høy ring for hver ende på platen, med samme diametre og klaring: skriv ut disse først og prøv dem på rørene dine. PLA mykner nær varm avtrekksluft, og trykte skjøter er ikke garantert luft- eller røyktette — kontroller alltid skjøtene og tett med tape ved behov.
+Skriv ut stående på ende A. En 45° Y-gren skrives ut uten støtte, mens T-grenen og utsiden av et 90° bend trenger støtte. {{ui:pipeFitting.testRings}} i innstillingene legger en 8 mm høy ring for hver ende på platen, med samme diametre og klaring: skriv ut disse først og prøv dem på rørene dine. PLA mykner nær varm avtrekksluft, og utskrevne skjøter er ikke garantert luft- eller røyktette — kontroller alltid skjøtene og tett med tape ved behov.
 
 ## Loft
 

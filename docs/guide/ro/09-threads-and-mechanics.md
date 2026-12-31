@@ -155,7 +155,7 @@ Un {{ui:shape.pipeFitting}} conectează țevi sau furtunuri pentru exhaustare ș
 
 ![Un cot cu două dimensiuni și o ramificație Y cu trei dimensiuni pe placa de imprimare.](shot:pipe-fitting)
 
-Un {{ui:pipeFitting.type.elbow}} se îndoaie până la 180°: cu {{ui:prop.pipeFittingAngle}} la 180° devine o curbă în U, cu ambele deschideri în jos. {{ui:prop.pipeFittingEndACentre}} și {{ui:prop.pipeFittingEndBCentre}} stabilesc cât de departe este o deschidere de centrul cotului, de exemplu 305 mm pentru 12 inchi. Centrul este punctul în care se intersectează cele două axe; peste 90° se află la înălțimea celui mai înalt punct al liniei mediane a cotului. O țeavă dreaptă umple distanța, iar capătul își păstrează lungimea proprie.
+Un {{ui:pipeFitting.type.elbow}} se îndoaie până la 180°: cu {{ui:prop.pipeFittingAngle}} la 180° devine o curbă în U, cu ambele deschideri în jos. {{ui:prop.pipeFittingEndACentre}} și {{ui:prop.pipeFittingEndBCentre}} stabilesc cât de departe este o deschidere de centrul cotului, de exemplu 305 mm pentru 12 inci. Centrul este punctul în care se intersectează cele două axe; peste 90° se află la înălțimea celui mai înalt punct al liniei mediane a cotului. O țeavă dreaptă umple distanța, iar capătul își păstrează lungimea proprie.
 
 La {{ui:pipeFitting.type.coupler}}, capătul A stă jos și capătul B sus pe o singură axă dreaptă — obținând cuplaj, reducție, prelungire sau conector interior din aceleași reguli. {{ui:prop.pipeFittingMiddleLength}} (0 la 200 mm, implicit 0) adaugă o porțiune dreaptă între conuri; la 0, două mufe egale împart un opritor central la 45° pe ambele părți.
 

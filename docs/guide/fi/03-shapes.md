@@ -903,7 +903,7 @@ Jos haluat rakentaa koko radan editorissa, siirrä seuraavan palan yläpää ede
 
 ## Paneeliasteikko
 
-{{ui:shape.panelScale}} ryhmässä {{ui:library.section.enclosure}} luo asteikkoviivat ja pystysuorat numerot etulevyjen kiertonupeille ja liukusäätimille. Kappele koostuu pelkistä viivoista, valinnaisesta kaaresta ja numeroista ilman pohjalevyä (oletuskorkeus 0,6 mm): kiinteänä se tulostuu koholle, ja tilassa {{ui:inspector.hole}} se kaivertuu levyyn.
+{{ui:shape.panelScale}} ryhmässä {{ui:library.section.enclosure}} luo asteikkoviivat ja pystysuorat numerot etulevyjen kiertonupeille ja liukusäätimille. Kappale koostuu pelkistä viivoista, valinnaisesta kaaresta ja numeroista ilman pohjalevyä (oletuskorkeus 0,6 mm): kiinteänä se tulostuu koholle, ja tilassa {{ui:inspector.hole}} se kaivertuu levyyn.
 
 - **{{ui:panelScale.type.dial}}:** viivat kaarella arvoilla {{ui:panelScale.diameter}}, {{ui:panelScale.angle}} (30°–360°) ja valinnaisella {{ui:panelScale.arc}}.
 - **{{ui:panelScale.type.linear}}:** viivat matkalla {{ui:panelScale.length}} asetuksella {{ui:panelScale.numbers}} vasemmalla, oikealla tai piilossa.

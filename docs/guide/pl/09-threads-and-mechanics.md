@@ -147,7 +147,7 @@ Profil {{ui:bentTube.profileUChannel}} to otwarte korytko na taśmę LED, wąż 
 
 ![Korytko U z zakrętem, a przed nim jego pokrywka, do góry nogami, tak jak się drukuje. Przełącznik Pokrywka zatrzaskowa w ustawieniach jest włączony.](shot:u-channel-lid)
 
-Dla okrągłej rury z okrągłym otworem {{ui:prop.bellEnd}} poszerza początek, koniec lub oba końce w kielich wsuwany dla innej rury o tej samej średnicy zewnętrznej, z {{ui:prop.bellDepth}}, {{ui:prop.bellClearance}} (z zmierzonego luzu drukarki) i wewnętrznym stożkiem oporowym 45°. Kielich mieści się w prostym odcinku końcowym, a przy {{ui:prop.tubeBoreHole}} jego szerszy otwór także wycina kształt podczas grupowania. Kielich skierowany w dół nie wymaga podpór dzięki kątowi 45° (u góry też się drukuje); wydrukuj najpierw krótki element próbny — drukowane połączenia nie są gwarantowanie szczelne.
+Dla okrągłej rury z okrągłym otworem {{ui:prop.bellEnd}} poszerza początek, koniec lub oba końce w kielich wsuwany dla innej rury o tej samej średnicy zewnętrznej, z {{ui:prop.bellDepth}}, {{ui:prop.bellClearance}} (ze zmierzonego luzu drukarki) i wewnętrznym stożkiem oporowym 45°. Kielich mieści się w prostym odcinku końcowym, a przy {{ui:prop.tubeBoreHole}} jego szerszy otwór także wycina kształt podczas grupowania. Kielich skierowany w dół nie wymaga podpór dzięki kątowi 45° (u góry też się drukuje); wydrukuj najpierw krótki element próbny — drukowane połączenia nie gwarantują szczelności.
 
 ## Złączki rurowe
 

@@ -159,7 +159,7 @@ Um {{ui:pipeFitting.type.elbow}} curva até 180°: com {{ui:prop.pipeFittingAngl
 
 Numa {{ui:pipeFitting.type.coupler}}, a extremidade A fica em baixo e a extremidade B em cima no mesmo eixo reto — criando união, redução, extensão ou ligador interno com as mesmas regras. {{ui:prop.pipeFittingMiddleLength}} (0 a 200 mm, predefinição 0) acrescenta um troço reto entre os cones; a 0, dois encaixes fêmea iguais partilham um batente central a 45° em ambos os lados.
 
-Num {{ui:pipeFitting.type.tee}} ou {{ui:pipeFitting.type.wye}}, ativar {{ui:prop.pipeFittingCurvedBranch}} curva o ramal suavemente a partir do tubo principal em vez de ligar a direito — como um T sanitário (sai a 60° e curva para 90°) ou um Y de curva longa (sai a 45° e curva para 60°–90°, predefinição 90°). {{ui:prop.pipeFittingBendRadius}} controla então a curva tal como num cotovelo.
+Num {{ui:pipeFitting.type.tee}} ou {{ui:pipeFitting.type.wye}}, ativar {{ui:prop.pipeFittingCurvedBranch}} curva o ramal suavemente a partir do tubo principal em vez de ligar a direito — como um T sanitário (sai a 60° e curva para 90°) ou um Y de curva longa (sai a 45° e curva para 60°–90°, predefinição 90°). {{ui:prop.pipeFittingBendRadius}} controla então a curva tal como num joelho.
 
 A extremidade A assenta em baixo na base, B é a saída ou o topo e C é a derivação. Para {{ui:pipeFitting.connection.socket}}, indique o **diâmetro exterior** do tubo; para {{ui:pipeFitting.connection.spigot}}, o **diâmetro interior** do tubo ou acessório onde encaixa. Combinar um de cada num joelho cria um joelho macho-fêmea. {{ui:prop.pipeFittingClearance}} acrescenta a folga de encaixe por lado (começa com a folga medida da sua impressora) e {{ui:prop.pipeFittingWall}} define a mesma espessura de parede em toda a peça.
 
