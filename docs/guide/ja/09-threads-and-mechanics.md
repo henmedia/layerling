@@ -119,7 +119,7 @@ G サイズは ISO 228-1 に沿ったウィット規格の平行管用ねじで�
 
 ほかのタイミングベルト用に、{{ui:prop.pulleyGroove}}ではHTD 3M、HTD 5M、HTD 8M、T5、AT5も選べます。HTDの溝はISO 13050の呼び寸法、T5とAT5の溝はメーカーの寸法表に従います。ピッチが大きいほどプーリーも大きくなり、20歯のHTD 5Mは外径30.69 mmです。最小歯数はHTD 3MとT5が10、HTD 5Mが12、AT5が15、HTD 8Mが22です。{{ui:prop.pulleyBeltWidth}}はベルトより約1 mm広くし、まず薄い試し片を印刷してください。エッジツールはこれらのプーリーを約88歯から、HTD 8Mは約117歯から三角形メッシュとして扱います。
 
-歯車、ハースカップリング、プーリーは平面のあるモーター軸に合わせられます。{{ui:prop.centerHole}} の下の {{ui:prop.boreShaft}} で、NEMA 17・14・11(5 mm D カット)、NEMA 23(6.35 mm D カット)、28BYJ-48(5 mm 二面カット)の穴を入れられます。ほかの軸では {{ui:prop.boreForm}} を {{ui:prop.boreFormD}} か {{ui:prop.boreFormDoubleD}} にして、データシートの {{ui:prop.boreFlatD}} または {{ui:prop.boreFlatDoubleD}} を入力します。平面は作成したときの形の右側(+X)にあります。{{ui:prop.boreClearance}} は平面も含めて各側に余裕を足します。0 では穴が軸と同じ大きさになり、たいていきつく印刷されます。0.1〜0.2 mm で差し込めます。サーボの歯付き軸には、{{ui:prop.boreForm}} に {{ui:prop.boreFormSpline}} もあり、{{ui:prop.boreTeeth}} と {{ui:prop.boreFlatSpline}} を設定します。{{ui:prop.boreShaft}} は 25 歯(Futaba)、24 歯(Hitec)、21 歯(SG90)の値を入力します。サーボはメーカーによって少し異なり、歯はとても細かいので、軸を測り、まず薄い試し刷りをしてください。{{ui:prop.boreRotation}} は歯の位置を変えずに D 型・ダブル D 型・スプライン軸穴を軸まわりに度単位で回転させます。歯車では横のボタンをクリックするだけで半歯分のオフセット (360° ÷ (2 × 歯数)) を設定できます。
+歯車、ハースカップリング、プーリーは平面のあるモーター軸に合わせられます。{{ui:prop.centerHole}} の下の {{ui:prop.boreShaft}} で、NEMA 17・14・11(5 mm D カット)、NEMA 23(6.35 mm D カット)、28BYJ-48(5 mm 二面カット)の穴を入れられます。ほかの軸では {{ui:prop.boreForm}} を {{ui:prop.boreFormD}} か {{ui:prop.boreFormDoubleD}} にして、データシートの {{ui:prop.boreFlatD}} または {{ui:prop.boreFlatDoubleD}} を入力します。平面は作成したときの形の右側(+X)にあります。{{ui:prop.boreClearance}} は平面も含めて各側に余裕を足します。0 では穴が軸と同じ大きさになり、たいていきつく印刷されます。0.1〜0.2 mm で差し込めます。サーボの歯付き軸には、{{ui:prop.boreForm}} に {{ui:prop.boreFormSpline}} もあり、{{ui:prop.boreTeeth}} と {{ui:prop.boreFlatSpline}} を設定します。{{ui:prop.boreShaft}} は 25 歯(Futaba)、24 歯(Hitec)、21 歯(SG90)の値を入力します。サーボはメーカーによって少し異なり、歯はとても細かいので、軸を測り、まず薄い試し刷りをしてください。{{ui:prop.boreRotation}} は歯の位置を変えずに軸穴を軸まわりに度単位で回転させます。歯車では横のボタンをクリックするだけで半歯分のオフセット (360° ÷ (2 × 歯数)) を設定できます。
 
 平行キー付きの軸には、{{ui:prop.boreForm}}を{{ui:prop.boreFormKeyway}}にします。溝は軸径に応じてDIN 6885-1に従い、たとえば20 mmでは幅6 mm、深さ2.8 mmです。{{ui:prop.boreKeyWidth}}と{{ui:prop.boreFlatKeyway}}で別の寸法も指定できます。溝は作成したときの形の右側（+X）にあります。溝は丸穴より外へ出るため、使える最大の軸は丸穴のときより少し細くなり、プーリーのハブも合わせて大きくなります。
 
@@ -487,7 +487,7 @@ PETG で印刷してください。PLA ではリンクのプレートが分解�
 {{ui:prop.turningKnobCenter}}で中央の加工を選びます。
 - **{{ui:turningKnob.center.hex}}：** ボルト頭やナット用の六角ポケット（M3〜M20、または{{ui:turningKnob.custom}}）と、ノブ全体を貫通する通し穴を作ります。{{ui:prop.turningKnobPocketSide}}を{{ui:turningKnob.pocketSide.grip}}にすると、締め付けたときにボルト頭やナットがポケットの底に引き寄せられます。ポケットはビルドプレート側に開くため、天井は印刷時に小さなブリッジになります。相手部品に当たるナットには{{ui:turningKnob.pocketSide.collar}}を選びます。{{ui:prop.turningKnobPocketRoom}}ではめ合いを調整します。
 - **{{ui:turningKnob.center.insert}}：** 熱圧入インサートナット用の穴をカラー側に開けます（インサートより 1 mm 深くします）。
-- **{{ui:turningKnob.center.shaft}}：** 丸軸、D カット、両面 D カット、スプライン軸の穴をプリセット・すき間・回転角付きで作ります。{{ui:prop.turningKnobHoleDepth}}が 0 なら貫通、それより大きい値はカラー側に開きます。
+- **{{ui:turningKnob.center.shaft}}：** 丸軸、D カット、両面 D カット、スプライン軸、キー溝付きの穴をプリセット・すき間・回転角付きで作ります。{{ui:prop.turningKnobHoleDepth}}が 0 なら貫通、それより大きい値はカラー側に開きます。
 - **{{ui:turningKnob.center.round}}**または**{{ui:turningKnob.center.none}}：** 単純な丸穴（貫通またはカラー側の止まり穴）、または穴なしのノブです。
 
 より大きなボルトやインサート、軸を選ぶと、壁厚が常に 1.2 mm 以上、底厚が 0.8 mm 以上残るようにカラーとグリップが自動で大きくなります。グリップやサイズを変えても中心軸は動きません。印刷したねじ付きのノブには{{ui:shape.thread}}シェイプを使います。

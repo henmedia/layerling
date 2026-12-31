@@ -119,7 +119,7 @@ G 規格是符合 ISO 228-1 的平行惠氏管螺紋，常見於水、瓦斯、�
 
 對於其他同步帶，{{ui:prop.pulleyGroove}}中還有 HTD 3M、HTD 5M、HTD 8M、T5 和 AT5。HTD 的齒槽採用 ISO 13050 的標稱尺寸，T5 和 AT5 採用製造商的尺寸表。節距越大，帶輪越大：20 齒的 HTD 5M 外徑為 30.69 mm。HTD 3M 和 T5 最少 10 齒，HTD 5M 為 12，AT5 為 15，HTD 8M 為 22。請將{{ui:prop.pulleyBeltWidth}}設得比皮帶寬約 1 mm，並先列印一個薄的試件。邊線工具從約 88 齒起把這些帶輪作為三角網格處理，HTD 8M 從約 117 齒起。
 
-齒輪、Hirth 聯軸器和帶輪可以裝在帶平面的馬達軸上：在 {{ui:prop.centerHole}} 下方，{{ui:prop.boreShaft}} 可填入 NEMA 17、14 或 11（5 mm D 形）、NEMA 23（6.35 mm D 形）或 28BYJ-48（5 mm 雙 D 形）的軸孔。其他軸請把 {{ui:prop.boreForm}} 設為 {{ui:prop.boreFormD}} 或 {{ui:prop.boreFormDoubleD}}，並依規格書輸入 {{ui:prop.boreFlatD}} 或 {{ui:prop.boreFlatDoubleD}}。平面位於形狀建立時的右側（+X）。{{ui:prop.boreClearance}} 在每一側（包括平面）加上餘量：為 0 時孔與軸一樣大，印出來通常太緊；0.1 到 0.2 mm 可以推入。對於伺服機的帶齒輸出軸,{{ui:prop.boreForm}} 還有 {{ui:prop.boreFormSpline}},可設定 {{ui:prop.boreTeeth}} 和 {{ui:prop.boreFlatSpline}};{{ui:prop.boreShaft}} 會填入 25 齒(Futaba)、24 齒(Hitec)和 21 齒(SG90)的數值。不同廠牌的伺服機略有差異,而且齒非常細:請量測你的軸,並先列印一個薄的試件。{{ui:prop.boreRotation}} 可以以度為單位繞軸旋轉 D 形、雙 D 形或花鍵軸孔而不移動齒的位置;在齒輪上,旁邊的按鈕可一鍵設定半齒偏移 (360° ÷ (2 × 齒數))。
+齒輪、Hirth 聯軸器和帶輪可以裝在帶平面的馬達軸上：在 {{ui:prop.centerHole}} 下方，{{ui:prop.boreShaft}} 可填入 NEMA 17、14 或 11（5 mm D 形）、NEMA 23（6.35 mm D 形）或 28BYJ-48（5 mm 雙 D 形）的軸孔。其他軸請把 {{ui:prop.boreForm}} 設為 {{ui:prop.boreFormD}} 或 {{ui:prop.boreFormDoubleD}}，並依規格書輸入 {{ui:prop.boreFlatD}} 或 {{ui:prop.boreFlatDoubleD}}。平面位於形狀建立時的右側（+X）。{{ui:prop.boreClearance}} 在每一側（包括平面）加上餘量：為 0 時孔與軸一樣大，印出來通常太緊；0.1 到 0.2 mm 可以推入。對於伺服機的帶齒輸出軸,{{ui:prop.boreForm}} 還有 {{ui:prop.boreFormSpline}},可設定 {{ui:prop.boreTeeth}} 和 {{ui:prop.boreFlatSpline}};{{ui:prop.boreShaft}} 會填入 25 齒(Futaba)、24 齒(Hitec)和 21 齒(SG90)的數值。不同廠牌的伺服機略有差異,而且齒非常細:請量測你的軸,並先列印一個薄的試件。{{ui:prop.boreRotation}} 可以以度為單位繞軸旋轉軸孔而不移動齒的位置;在齒輪上,旁邊的按鈕可一鍵設定半齒偏移 (360° ÷ (2 × 齒數))。
 
 對於帶平鍵的軸，請將{{ui:prop.boreForm}}設為{{ui:prop.boreFormKeyway}}。鍵槽依軸徑遵循 DIN 6885-1，例如 20 mm 時寬 6 mm、深 2.8 mm；{{ui:prop.boreKeyWidth}}和{{ui:prop.boreFlatKeyway}}也可輸入其他尺寸。它位於形狀建立時的右側（+X）。由於鍵槽超出圓孔，可用的最粗軸比圓孔時略小，帶輪的輪轂也會隨之變大。
 
@@ -487,7 +487,7 @@ A 端平放於列印平台底部，B 端為彎頭出口或直管頂部，C 端�
 在{{ui:prop.turningKnobCenter}}下選擇中心結構：
 - **{{ui:turningKnob.center.hex}}：** 用於螺栓頭或螺帽的六角槽（M3 到 M20，或{{ui:turningKnob.custom}}）以及貫穿整個旋鈕的通孔。將{{ui:prop.turningKnobPocketSide}}設為{{ui:turningKnob.pocketSide.grip}}時，鎖緊會將螺栓頭或螺帽拉向槽底；六角槽朝列印板開口，因此槽頂在列印時是一小段橋接。若螺帽抵在工件上，則設為{{ui:turningKnob.pocketSide.collar}}。{{ui:prop.turningKnobPocketRoom}}用來調整鬆緊。
 - **{{ui:turningKnob.center.insert}}：** 在凸台一側開孔，用於熱熔螺帽（比熱熔螺帽深 1 公釐）。
-- **{{ui:turningKnob.center.shaft}}：** 圓形、D 形、雙 D 形或花鍵軸孔，附帶預設、間隙與旋轉角；{{ui:prop.turningKnobHoleDepth}}為 0 時貫通，較大數值則朝凸台一側開口。
+- **{{ui:turningKnob.center.shaft}}：** 圓形、D 形、雙 D 形、花鍵或鍵槽軸孔，附帶預設、間隙與旋轉角；{{ui:prop.turningKnobHoleDepth}}為 0 時貫通，較大數值則朝凸台一側開口。
 - **{{ui:turningKnob.center.round}}**或**{{ui:turningKnob.center.none}}：** 一般圓孔（貫通或在凸台一側開盲孔）或實心旋鈕。
 
 若改選較大的螺栓、熱熔螺帽或軸，凸台和握柄會自動放大，以始終保留至少 1.2 公釐的壁厚與 0.8 公釐的底厚；更換握柄或尺寸時中心軸保持不動。需要附列印螺紋的旋鈕時，請使用{{ui:shape.thread}}形狀。
