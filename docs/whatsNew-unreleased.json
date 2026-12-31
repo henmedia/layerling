@@ -61,5 +61,17 @@
       "de": "Ein langer Verlauf speicherte bisher bei jedem Schritt jeden Körper neu. Jetzt wird jeder unveränderte Körper nur einmal gespeichert: Bei einem gemeldeten Entwurf schrumpften die Daten von 46 auf 3 MB, und ein weiteres Speichern hält Klicks noch unter 0,1 statt etwa 0,3 Sekunden auf. Eine solche .lyl-Datei braucht zum Öffnen diese Version oder eine neuere.",
       "da": "En lang historik gemte før hvert legeme igen ved hvert trin. Nu gemmes hvert uændret legeme kun én gang: Med et indrapporteret design faldt dataene fra 46 til 3 MB, og en ny gemning forsinker nu klik under 0,1 i stedet for cirka 0,3 sekunder. Sådan en .lyl-fil kræver denne version eller nyere for at kunne åbnes."
     }
+  },
+  {
+    "title": {
+      "en": "Paint opens faster on very large meshes, and small fixes",
+      "de": "Bemalen öffnet bei sehr großen Netzen schneller, dazu kleine Korrekturen",
+      "da": "Mal åbner hurtigere på meget store net, og små rettelser"
+    },
+    "body": {
+      "en": "On a very large mesh, such as a scan, Paint now opens about twice as fast.\n\n– Check clearance: no false alarm any more after merging a box with draw latches into one body.\n– Edge tool: cancelling stops the search for the largest size at once.\n– Hollow: walls and floor stay flat when a body with a rounded edge and sharp inner edges is resized.\n– Shelf connector: a tiny gap in a few T and cross pieces is closed.\n– Turned bodies: changed corner radii and text layouts show at once.\n– Settings: a pulley's starting values follow the groove you choose.",
+      "de": "Bei einem sehr großen Netz, etwa einem Scan, öffnet sich das Bemalen jetzt etwa doppelt so schnell.\n\n– Spiel prüfen: kein Fehlalarm mehr, nachdem eine Box mit Spannverschlüssen zu einem Körper vereint wurde.\n– Kantenwerkzeug: Abbrechen beendet die Suche nach der größten Größe sofort.\n– Aushöhlen: Wände und Boden bleiben glatt, wenn du einen Körper mit runder Außenkante und scharfen Innenkanten in der Größe änderst.\n– Regalverbinder: Eine winzige Lücke in einigen T- und Kreuzstücken ist geschlossen.\n– Gedrehte Körper: Geänderte Eckradien und Textanordnungen erscheinen sofort.\n– Einstellungen: Die Startwerte der Riemenscheibe richten sich nach der gewählten Rille.",
+      "da": "På et meget stort net, for eksempel en scanning, åbner Mal nu cirka dobbelt så hurtigt.\n\n– Tjek spillerum: ingen falsk alarm længere, når en kasse med spændelåse er samlet til ét legeme.\n– Kantværktøj: Annuller stopper straks søgningen efter den største størrelse.\n– Udhul: vægge og bund forbliver plane, når et legeme med en afrundet kant og skarpe indvendige kanter ændrer størrelse.\n– Hyldesamler: et lillebitte hul i nogle få T- og krydsstykker er lukket.\n– Drejede legemer: ændrede hjørneradier og tekstlayout vises med det samme.\n– Indstillinger: remskivens startværdier følger den rille, du vælger."
+    }
   }
 ]

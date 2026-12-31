@@ -19,6 +19,10 @@ code still carries it - so a lower number further down is older, not newer.
 
 - **Shelf connector: countersink inside the slots (Discussion #3263, medmed58):** **Countersink inside the slots** lets the screw heads sit flush where the boards rest instead of on the outer faces, to screw the connector on before the boards go in. It applies to all screws of the connector. A head too wide for the channel floor gets a shallower countersink there.
 
+- **Paint opens faster on a very large mesh:** On a body of 500,000 triangles it now opens in about 0.8 instead of 1.5 seconds, measured outside the browser. What is painted stays the same.
+
+- **Fixes from a check of the whole program:** Merging a box with draw latches into one body no longer makes the clearance check report the break-off tabs as an overlap. Cancelling or undoing while the edge tool looks for the largest size that fits now stops the search at once. A few T and cross shelf connectors had a tiny gap in the mesh and are closed now. A hollowed body with a rounded edge and sharp inner edges keeps flat walls and an even floor when it is resized. Changing single corner radii or the layout of a text on a turned body shows at once. In the settings, a pulley's starting values follow the groove chosen there.
+
 ## 1.220.0
 
 ### New shapes and threads
