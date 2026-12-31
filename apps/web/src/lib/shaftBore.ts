@@ -93,9 +93,9 @@ const KEYWAYS: readonly { upTo: number; width: number; depth: number }[] = [
   { upTo: 200, width: 45, depth: 10.4 },
   { upTo: 230, width: 50, depth: 11.4 },
   { upTo: 260, width: 56, depth: 12.4 },
-  { upTo: 310, width: 63, depth: 12.4 },
-  { upTo: 360, width: 70, depth: 14.4 },
-  { upTo: 400, width: 80, depth: 15.4 },
+  { upTo: 290, width: 63, depth: 12.4 },
+  { upTo: 330, width: 70, depth: 14.4 },
+  { upTo: 380, width: 80, depth: 15.4 },
   { upTo: 440, width: 90, depth: 17.4 },
   { upTo: Infinity, width: 100, depth: 19.5 },
 ];
