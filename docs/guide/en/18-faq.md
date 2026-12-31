@@ -396,6 +396,12 @@ So the other half slides in: as a hole, a {{ui:shape.dovetail}} grows by its {{u
 
 More: [Dovetail](chapter:threads-and-mechanics#dovetail)
 
+### How do I turn the dovetails when I split a part?
+
+In the dovetail settings, not with the plane: with {{ui:split.connectors.dovetail}} chosen, switch off {{ui:split.dovetailAutoTurn}} and set {{ui:split.dovetailTurn}}. 0 runs the tongues lengthwise, 90 across, and an angle between turns them that far. {{ui:split.connectorCount}} says how many tongues stand side by side. Turning the whole design does not help, because the automatic direction follows the cut face.
+
+More: [Splitting](chapter:solids-and-holes#splitting)
+
 ### Why does my thread stay the same size when I make a group larger?
 
 A thread in a plate or without a round wall around it keeps its size so the screw still fits. A thread on the wall of a round body, such as a jar or a lid, grows with it in diameter when you resize the group equally in both directions across its axis. Its pitch stays the same. Resize both halves (jar and lid) alike so they still fit together. To set the diameter yourself, open the group or ungroup it, select the thread and type the diameter. A threaded hole cut straight into a thin round ring, without a bore of its own, grows with the ring too.

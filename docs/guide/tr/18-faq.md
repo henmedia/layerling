@@ -396,6 +396,12 @@ Diğer yarısı içine kayabilsin diye: {{ui:shape.dovetail}} delik olduğunda h
 
 Daha fazla bilgi: [Kırlangıç kuyruğu](chapter:threads-and-mechanics#k-rlang-c-kuyrugu)
 
+### Bir parçayı bölerken kırlangıç kuyruklarını nasıl döndürürüm?
+
+Düzlemle değil, kırlangıç kuyruğu ayarlarından: {{ui:split.connectors.dovetail}} seçiliyken {{ui:split.dovetailAutoTurn}} seçeneğini kapatın ve {{ui:split.dovetailTurn}} değerini ayarlayın. 0 dilleri uzunlamasına, 90 enine yerleştirir; aradaki bir açı da onları o kadar döndürür. {{ui:split.connectorCount}} yan yana kaç dil duracağını belirler. Tüm tasarımı döndürmek işe yaramaz, çünkü otomatik yön kesim yüzeyini izler.
+
+Daha fazlası: [Bölme](chapter:solids-and-holes#boelme)
+
 ### Bir grubu büyüttüğümde dişim neden aynı boyutta kalıyor?
 
 Bir plakadaki ya da etrafında yuvarlak bir duvar olmayan diş, vidanın uymaya devam etmesi için boyutunu korur. Kavanoz ya da kapak gibi yuvarlak bir gövdenin duvarındaki diş ise, grubu eksene dik iki yönde eşit büyüttüğünüzde gövdeyle birlikte çap olarak büyür. Adımı aynı kalır. İki yarıyı (kavanoz ve kapak) aynı şekilde boyutlandırın, böylece birbirine uymaya devam eder. Çapı kendiniz belirlemek isterseniz grubu açın veya grubu çözün, dişi seçin ve çapı yazın. Kendi deliği olmadan doğrudan ince yuvarlak bir halkaya açılmış dişli delik de halkayla birlikte büyür.

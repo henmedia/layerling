@@ -396,6 +396,12 @@ Da vanj zdrsne druga polovica: kot luknja se {{ui:shape.dovetail}} na vsaki stra
 
 Več: [Lastovičji rep](chapter:threads-and-mechanics#lastovicji-rep)
 
+### Kako pri delitvi obrnem lastovičje repe?
+
+V nastavitvah lastovičjega repa, ne z ravnino: ko je izbrano {{ui:split.connectors.dovetail}}, izklopi {{ui:split.dovetailAutoTurn}} in nastavi {{ui:split.dovetailTurn}}. 0 položi jezičke po dolžini, 90 počez, vmesni kot pa jih zavrti za toliko. {{ui:split.connectorCount}} določa, koliko jezičkov stoji drug ob drugem. Vrtenje celotnega načrta ne pomaga, ker se samodejna smer ravna po rezni ploskvi.
+
+Več: [Rezanje](chapter:solids-and-holes#rezanje)
+
 ### Zakaj moj navoj ostane enako velik, ko povečam skupino?
 
 Navoj v plošči ali brez okrogle stene okoli sebe ohrani svojo velikost, da se vijak še vedno prilega. Navoj na steni okroglega telesa, na primer posode ali pokrova, se po premeru poveča skupaj z njim, ko skupino enako povečaš v obeh smereh prečno na os. Njegov korak ostane enak. Obe polovici (posodo in pokrov) povečaj ali zmanjšaj enako, da se bosta še naprej prilegali. Če želiš premer nastaviti sam, odpri skupino ali jo razdruži, izberi navoj in vpiši premer. Z obročem raste tudi navojna luknja, ki je brez lastne izvrtine izrezana neposredno v tanek okrogel obroč.

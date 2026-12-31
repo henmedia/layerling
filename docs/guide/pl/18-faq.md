@@ -396,6 +396,12 @@ Więcej: [Zmiana rozmiaru grupy: otwory i małe części zostają](chapter:solid
 
 Więcej: [Jaskółczy ogon](chapter:threads-and-mechanics#jaskolczy-ogon)
 
+### Jak obrócić jaskółcze ogony przy dzieleniu części?
+
+W ustawieniach jaskółczego ogona, nie płaszczyzną: przy wybranym {{ui:split.connectors.dovetail}} wyłącz {{ui:split.dovetailAutoTurn}} i ustaw {{ui:split.dovetailTurn}}. 0 układa pióra wzdłuż, 90 w poprzek, a kąt pośredni obraca je o tyle. {{ui:split.connectorCount}} określa, ile piór stoi obok siebie. Obracanie całego projektu nie pomaga, bo kierunek automatyczny dopasowuje się do powierzchni cięcia.
+
+Więcej: [Dzielenie](chapter:solids-and-holes#dzielenie)
+
 ### Dlaczego mój gwint zachowuje ten sam rozmiar, gdy powiększam grupę?
 
 Gwint w płycie lub bez okrągłej ścianki wokół niego zachowuje swój rozmiar, aby śruba nadal pasowała. Gwint na ściance okrągłego ciała, na przykład słoika lub pokrywki, rośnie na średnicy razem z nim, gdy powiększasz grupę równo w obu kierunkach w poprzek osi. Jego skok pozostaje bez zmian. Zmień rozmiar obu połówek (słoika i pokrywki) tak samo, aby nadal do siebie pasowały. Jeśli chcesz ustawić średnicę ręcznie, otwórz grupę lub ją rozgrupuj, wybierz gwint i wpisz średnicę. Otwór gwintowany wycięty wprost w cienkim okrągłym pierścieniu, bez własnego otworu, także rośnie razem z pierścieniem.

@@ -396,6 +396,12 @@ Aby do něj zapadla druhá polovina: jako výřez je {{ui:shape.dovetail}} na ka
 
 Více: [Rybinový spoj](chapter:threads-and-mechanics#rybinovy-spoj)
 
+### Jak při dělení otočím rybinové spoje?
+
+V nastavení rybiny, ne pomocí roviny: při volbě {{ui:split.connectors.dovetail}} vypněte {{ui:split.dovetailAutoTurn}} a nastavte {{ui:split.dovetailTurn}}. Hodnota 0 vede pera podélně, 90 napříč a úhel mezi nimi je o tolik otočí. {{ui:split.connectorCount}} určuje, kolik per stojí vedle sebe. Otočení celého návrhu nepomůže, protože automatický směr se řídí plochou řezu.
+
+Více: [Rozdělení](chapter:solids-and-holes#rozdeleni)
+
 ### Proč můj závit zůstává stejně velký, když zvětším skupinu?
 
 Závit v desce nebo bez kulaté stěny kolem sebe si zachová velikost, aby šroub dál seděl. Závit na stěně kulatého tělesa, například dózy nebo víčka, roste v průměru spolu s ním, když skupinu zvětšíte stejně v obou směrech napříč osou. Jeho stoupání zůstává stejné. Změňte velikost obou polovin (dózy i víčka) stejně, aby k sobě dál pasovaly. Chcete-li průměr nastavit ručně, otevřete skupinu nebo ji zrušte, vyberte závit a zadejte průměr. S prstencem roste i závitový otvor vyříznutý přímo do tenkého kulatého prstence bez vlastního vrtání.

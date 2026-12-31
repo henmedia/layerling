@@ -396,6 +396,12 @@ Perché l'altra metà possa scorrervi dentro: come foro, una {{ui:shape.dovetail
 
 Per saperne di più: [Coda di rondine](chapter:threads-and-mechanics#coda-di-rondine)
 
+### Come giro le code di rondine quando divido un pezzo?
+
+Nelle impostazioni della coda di rondine, non con il piano: con {{ui:split.connectors.dovetail}} scelto, disattiva {{ui:split.dovetailAutoTurn}} e imposta {{ui:split.dovetailTurn}}. 0 dispone le linguette per il lungo, 90 di traverso, e un angolo intermedio le ruota di altrettanto. {{ui:split.connectorCount}} indica quante linguette stanno affiancate. Ruotare l’intero progetto non serve, perché la direzione automatica segue la faccia di taglio.
+
+Approfondisci: [Dividere](chapter:solids-and-holes#dividere)
+
 ### Perché la mia filettatura resta della stessa misura quando ingrandisco un gruppo?
 
 Una filettatura in una piastra o senza una parete tonda attorno mantiene la sua misura così la vite entra ancora. Una filettatura sulla parete di un corpo tondo, come un barattolo o un coperchio, cresce di diametro insieme al corpo quando ingrandisci il gruppo allo stesso modo in entrambe le direzioni trasversali all'asse. Il passo resta uguale. Ridimensiona entrambe le metà (barattolo e coperchio) allo stesso modo perché continuino a combaciare. Se vuoi impostare il diametro da solo, apri il gruppo o separalo, seleziona la filettatura e digita il diametro. Anche un foro filettato tagliato direttamente in un anello tondo e sottile, senza un foro proprio, cresce con l'anello.

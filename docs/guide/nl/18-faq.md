@@ -396,6 +396,12 @@ Zodat de andere helft erin schuift: als gat wordt een {{ui:shape.dovetail}} aan 
 
 Meer: [Zwaluwstaart](chapter:threads-and-mechanics#zwaluwstaart)
 
+### Hoe draai ik de zwaluwstaarten bij het splitsen?
+
+In de instellingen van de zwaluwstaart, niet met het vlak: zet bij {{ui:split.connectors.dovetail}} {{ui:split.dovetailAutoTurn}} uit en stel {{ui:split.dovetailTurn}} in. 0 legt de veren in de lengte, 90 dwars, en een hoek ertussen draait ze zoveel. {{ui:split.connectorCount}} bepaalt hoeveel veren naast elkaar staan. Het hele ontwerp draaien helpt niet, omdat de automatische richting het snijvlak volgt.
+
+Meer: [Splitsen](chapter:solids-and-holes#splitsen)
+
 ### Waarom blijft mijn schroefdraad even groot als ik een groep groter maak?
 
 Een schroefdraad in een plaat of zonder ronde wand eromheen behoudt zijn maat, zodat de schroef blijft passen. Een schroefdraad op de wand van een rond lichaam, zoals een pot of een deksel, groeit in diameter mee wanneer je de groep in beide richtingen haaks op de as gelijk groter maakt. De spoed blijft gelijk. Pas beide helften (pot en deksel) op dezelfde manier aan, zodat ze op elkaar blijven passen. Wil je de diameter zelf instellen, open dan de groep of hef de groepering op, kies de schroefdraad en typ de diameter in. Ook een getapt gat dat zonder eigen boring rechtstreeks in een dunne ronde ring is gesneden, groeit met de ring mee.

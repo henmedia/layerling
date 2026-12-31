@@ -396,6 +396,12 @@ Para que a outra metade deslize para dentro: como forma de corte, uma {{ui:shape
 
 Mais informações: [Cauda de andorinha](chapter:threads-and-mechanics#cauda-de-andorinha)
 
+### Como rodo as caudas de andorinha ao dividir uma peça?
+
+Nas definições da cauda de andorinha, não com o plano: com {{ui:split.connectors.dovetail}} escolhido, desative {{ui:split.dovetailAutoTurn}} e ajuste {{ui:split.dovetailTurn}}. 0 coloca as linguetas ao comprido, 90 na transversal, e um ângulo intermédio roda-as nessa medida. {{ui:split.connectorCount}} define quantas linguetas ficam lado a lado. Rodar o projeto inteiro não ajuda, porque a direção automática segue a face de corte.
+
+Mais: [Dividir](chapter:solids-and-holes#dividir)
+
 ### Porque é que a minha rosca mantém o mesmo tamanho quando aumento um grupo?
 
 Uma rosca numa placa ou sem uma parede redonda à volta mantém o tamanho para que o parafuso continue a servir. Uma rosca na parede de um corpo redondo, como um frasco ou uma tampa, cresce de diâmetro com ele quando aumentas o grupo por igual em ambas as direções transversais ao eixo. O passo mantém-se igual. Redimensiona ambas as metades (frasco e tampa) por igual para continuarem a encaixar. Para definir o diâmetro por ti próprio, abre o grupo ou desagrupa-o, seleciona a rosca e escreve o diâmetro. Um furo roscado cortado diretamente num anel redondo e fino, sem furo próprio, também cresce com o anel.

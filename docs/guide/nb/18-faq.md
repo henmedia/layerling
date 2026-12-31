@@ -396,6 +396,12 @@ For at den andre halvdelen skal kunne gli inn: Som hull blir en {{ui:shape.dovet
 
 Mer: [Svalehale](chapter:threads-and-mechanics#svalehale)
 
+### Hvordan snur jeg svalehalene når jeg deler en del?
+
+I innstillingene for svalehalen, ikke med planet: med {{ui:split.connectors.dovetail}} valgt slår du av {{ui:split.dovetailAutoTurn}} og stiller inn {{ui:split.dovetailTurn}}. 0 legger tungene på langs, 90 på tvers, og en vinkel imellom dreier dem tilsvarende. {{ui:split.connectorCount}} bestemmer hvor mange tunger som står side om side. Det hjelper ikke å dreie hele designet, for den automatiske retningen følger snittflaten.
+
+Mer: [Deling](chapter:solids-and-holes#deling)
+
 ### Hvorfor beholder gjengen min samme størrelse når jeg gjør en gruppe større?
 
 En gjenge i en plate eller uten en rund vegg rundt seg beholder størrelsen sin, slik at skruen fortsatt passer. En gjenge på veggen til en rund kropp, som en boks eller et lokk, vokser i diameter med den når du gjør gruppen likt større i begge retningene på tvers av aksen. Stigningen forblir den samme. Endre størrelsen på begge halvdelene (boks og lokk) likt, slik at de fortsatt passer sammen. Vil du sette diameteren selv, åpne gruppen eller løs den opp, velg gjengen og skriv inn diameteren. Et gjenget hull som er skåret rett inn i en tynn, rund ring uten egen boring, vokser også med ringen.

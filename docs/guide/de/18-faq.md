@@ -396,6 +396,12 @@ Damit das Gegenstück hineinpasst: Als Aussparung wird ein {{ui:shape.dovetail}}
 
 Mehr dazu: [Schwalbenschwanz](chapter:threads-and-mechanics#schwalbenschwanz)
 
+### Wie drehe ich die Schwalbenschwänze beim Teilen?
+
+In den Einstellungen des Schwalbenschwanzes, nicht mit der Ebene: Schalte bei {{ui:split.connectors.dovetail}} {{ui:split.dovetailAutoTurn}} aus und stelle {{ui:split.dovetailTurn}} ein. 0 führt die Federn längs, 90 quer, ein Winkel dazwischen dreht sie entsprechend. {{ui:split.connectorCount}} bestimmt, wie viele Federn nebeneinander stehen. Den ganzen Entwurf zu drehen hilft nicht, weil sich die automatische Richtung nach der Schnittfläche richtet.
+
+Mehr dazu: [Teilen](chapter:solids-and-holes#teilen)
+
 ### Warum bleibt mein Gewinde gleich groß, wenn ich eine Gruppe größer mache?
 
 Ein Gewinde in einer Platte oder ohne runde Wand darum herum behält seine Größe, damit die Schraube weiter passt. Ein Gewinde an der Wand eines runden Körpers, etwa einer Dose oder eines Deckels, wächst im Durchmesser mit, wenn du die Gruppe quer zur Achse gleichmäßig vergrößerst. Die Steigung bleibt gleich. Ändere beide Hälften (Dose und Deckel) gleichermaßen, damit sie weiter zusammenpassen. Wenn du den Durchmesser selbst festlegen willst, öffne die Gruppe oder hebe die Gruppierung auf, wähle das Gewinde und tippe den Durchmesser ein. Auch ein Gewindeloch, das ohne eigene Bohrung direkt in einen dünnen runden Ring geschnitten ist, wächst mit dem Ring mit.

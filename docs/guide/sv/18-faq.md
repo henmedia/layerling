@@ -396,6 +396,12 @@ För att den andra halvan ska kunna glida in: som hål blir en {{ui:shape.doveta
 
 Mer: [Laxstjärt](chapter:threads-and-mechanics#laxstjaert)
 
+### Hur vrider jag laxstjärtarna när jag delar en del?
+
+I inställningarna för laxstjärten, inte med planet: med {{ui:split.connectors.dovetail}} valt stänger du av {{ui:split.dovetailAutoTurn}} och ställer in {{ui:split.dovetailTurn}}. 0 lägger tungorna på längden, 90 på tvären, och en vinkel däremellan vrider dem lika mycket. {{ui:split.connectorCount}} bestämmer hur många tungor som står bredvid varandra. Att vrida hela designen hjälper inte, eftersom den automatiska riktningen följer snittytan.
+
+Mer: [Dela](chapter:solids-and-holes#dela)
+
 ### Varför behåller min gänga samma storlek när jag gör en grupp större?
 
 En gänga i en platta eller utan en rund vägg omkring sig behåller sin storlek så att skruven fortfarande passar. En gänga på väggen av en rund kropp, som en burk eller ett lock, växer i diameter med den när du gör gruppen lika mycket större i båda riktningarna tvärs axeln. Stigningen förblir densamma. Ändra storleken på båda halvorna (burk och lock) lika mycket så att de fortfarande passar ihop. Vill du sätta diametern själv, öppna gruppen eller dela upp den, välj gängan och skriv in diametern. Ett gängat hål som är skuret direkt i en tunn rund ring, utan egen borrning, växer också med ringen.

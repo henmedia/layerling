@@ -396,6 +396,12 @@ Hogy a másik fele becsússzon: lyukként a {{ui:shape.dovetail}} minden oldalon
 
 Bővebben: [Fecskefark](chapter:threads-and-mechanics#fecskefark)
 
+### Hogyan forgathatom el a fecskefarok-kötéseket darabolásnál?
+
+A fecskefarok beállításaiban, nem a síkkal: {{ui:split.connectors.dovetail}} választása esetén kapcsold ki ezt: {{ui:split.dovetailAutoTurn}}, és állítsd be ezt: {{ui:split.dovetailTurn}}. A 0 hosszában, a 90 keresztben vezeti a nyelveket, a köztes szög ennyivel fordítja el őket. {{ui:split.connectorCount}} adja meg, hány nyelv áll egymás mellett. Az egész terv elforgatása nem segít, mert az automatikus irány a vágási felületet követi.
+
+Bővebben: [Kettévágás](chapter:solids-and-holes#kettevagas)
+
 ### Miért marad ugyanakkora a menetem, amikor nagyobbá teszek egy csoportot?
 
 Egy lapban vagy kerek fal nélkül álló menet megtartja a méretét, hogy a csavar továbbra is illeszkedjen. Egy kerek test, például tégely vagy fedél falán ülő menet átmérője együtt nő a testtel, ha a csoportot a tengelyre merőleges mindkét irányban egyformán nagyítod. A menetemelkedés változatlan marad. Méretezd át mindkét felet (a tégelyt és a fedelet) egyformán, hogy továbbra is illeszkedjenek. Ha magad akarod megadni az átmérőt, nyisd meg vagy bontsd fel a csoportot, jelöld ki a menetet, és írd be az átmérőt. A vékony kerek gyűrűbe közvetlenül, saját furat nélkül vágott menetes furat is együtt nő a gyűrűvel.

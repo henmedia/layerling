@@ -396,6 +396,12 @@ Jotta toinen puolisko liukuu sisään: reikänä {{ui:shape.dovetail}} kasvaa jo
 
 Lisätietoja: [Lohenpyrstö](chapter:threads-and-mechanics#lohenpyrstoe)
 
+### Miten käännän lohenpyrstöliitokset, kun jaan osan?
+
+Lohenpyrstön asetuksissa, ei tasolla: kun {{ui:split.connectors.dovetail}} on valittu, kytke {{ui:split.dovetailAutoTurn}} pois ja aseta {{ui:split.dovetailTurn}}. 0 ohjaa kielekkeet pituussuuntaan, 90 poikittain, ja väliin jäävä kulma kääntää niitä sen verran. {{ui:split.connectorCount}} määrää, montako kielekettä on vierekkäin. Koko suunnitelman kääntäminen ei auta, koska automaattinen suunta seuraa leikkauspintaa.
+
+Lisää: [Jakaminen](chapter:solids-and-holes#jakaminen)
+
 ### Miksi kierteeni pysyy samankokoisena, kun suurennan ryhmää?
 
 Levyssä oleva kierre tai kierre ilman ympäröivää pyöreää seinämää säilyttää kokonsa, jotta ruuvi sopii edelleen. Pyöreän kappaleen, kuten purkin tai kannen, seinämällä oleva kierre kasvaa halkaisijaltaan mukana, kun suurennat ryhmää yhtä paljon molempiin akselin poikittaissuuntiin. Sen nousu pysyy samana. Muuta molempien puoliskojen (purkin ja kannen) kokoa samalla tavalla, jotta ne sopivat yhä yhteen. Jos haluat asettaa halkaisijan itse, avaa ryhmä tai pura se, valitse kierre ja kirjoita halkaisija. Myös ohueen pyöreään renkaaseen suoraan leikattu kierteitetty reikä, jolla ei ole omaa porausta, kasvaa renkaan mukana.

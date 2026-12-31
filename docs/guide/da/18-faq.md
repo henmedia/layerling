@@ -396,6 +396,12 @@ For at den anden halvdel kan glide ind: Som hul bliver en {{ui:shape.dovetail}} 
 
 Mere: [Svalehale](chapter:threads-and-mechanics#svalehale)
 
+### Hvordan drejer jeg svalehalerne, når jeg deler en del?
+
+I indstillingerne for svalehalen, ikke med planet: med {{ui:split.connectors.dovetail}} valgt skal du slå {{ui:split.dovetailAutoTurn}} fra og indstille {{ui:split.dovetailTurn}}. 0 lægger tungerne på langs, 90 på tværs, og en vinkel derimellem drejer dem tilsvarende. {{ui:split.connectorCount}} bestemmer, hvor mange tunger der står ved siden af hinanden. Det hjælper ikke at dreje hele designet, for den automatiske retning følger snitfladen.
+
+Mere: [Deling](chapter:solids-and-holes#deling)
+
 ### Hvorfor beholder mit gevind den samme størrelse, når jeg gør en gruppe større?
 
 Et gevind i en plade eller uden en rund væg omkring sig beholder sin størrelse, så skruen stadig passer. Et gevind på væggen af en rund krop, som en dåse eller et låg, vokser i diameter med den, når du gør gruppen ens større i begge retninger på tværs af aksen. Stigningen forbliver den samme. Ændr størrelsen på begge halvdele (dåse og låg) ens, så de stadig passer sammen. Vil du selv sætte diameteren, så åbn gruppen eller ophæv grupperingen, vælg gevindet og indtast diameteren. Et gevindhul, der er skåret direkte i en tynd rund ring uden sin egen boring, vokser også med ringen.

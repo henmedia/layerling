@@ -396,6 +396,12 @@ Pour que l'autre moitié puisse y glisser : en tant que trou, une {{ui:shape.dov
 
 Pour en savoir plus : [Queue d'aronde](chapter:threads-and-mechanics#queue-d-aronde)
 
+### Comment tourner les queues d’aronde quand je coupe une pièce ?
+
+Dans les réglages de la queue d’aronde, pas avec le plan : avec {{ui:split.connectors.dovetail}} choisi, désactivez {{ui:split.dovetailAutoTurn}} et réglez {{ui:split.dovetailTurn}}. 0 place les languettes dans la longueur, 90 en travers, et un angle intermédiaire les tourne d’autant. {{ui:split.connectorCount}} indique combien de languettes sont côte à côte. Tourner tout le modèle ne sert à rien, car la direction automatique suit la face de coupe.
+
+En savoir plus : [Fractionnement](chapter:solids-and-holes#fractionnement)
+
 ### Pourquoi mon filetage garde-t-il la même taille quand j'agrandis un groupe ?
 
 Un filetage dans une plaque ou sans paroi ronde autour de lui garde sa taille pour que la vis continue d'aller. Un filetage sur la paroi d'un corps rond, comme un pot ou un couvercle, change de diamètre avec lui lorsque vous agrandissez le groupe pareillement dans les deux directions perpendiculaires à son axe. Son pas reste le même. Redimensionnez les deux moitiés (pot et couvercle) de la même façon pour qu'elles s'emboîtent encore. Pour fixer le diamètre vous-même, ouvrez le groupe ou dissociez-le, sélectionnez le filetage et saisissez le diamètre. Un trou taraudé découpé directement dans un anneau rond et mince, sans alésage propre, grandit lui aussi avec l'anneau.

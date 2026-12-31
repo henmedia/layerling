@@ -396,6 +396,12 @@ Supaya separuh yang satu lagi dapat meluncur masuk: sebagai lubang, {{ui:shape.d
 
 Lagi: [Ekor merpati](chapter:threads-and-mechanics#ekor-merpati)
 
+### Bagaimana saya memusingkan sambungan ekor merpati semasa membelah bahagian?
+
+Dalam tetapan ekor merpati, bukan dengan satah: dengan {{ui:split.connectors.dovetail}} dipilih, matikan {{ui:split.dovetailAutoTurn}} dan tetapkan {{ui:split.dovetailTurn}}. 0 meletakkan lidah memanjang, 90 melintang, dan sudut di antaranya memusingkannya sebanyak itu. {{ui:split.connectorCount}} menentukan berapa banyak lidah bersebelahan. Memusingkan seluruh reka bentuk tidak membantu, kerana arah automatik mengikut muka potongan.
+
+Lagi: [Pembelahan](chapter:solids-and-holes#pembelahan)
+
 ### Mengapa benang saya kekal sama saiz apabila saya membesarkan kumpulan?
 
 Benang pada plat atau tanpa dinding bulat di sekelilingnya mengekalkan saiznya supaya skru masih muat. Benang pada dinding badan bulat, seperti balang atau penutup, membesar diameternya bersama badan itu apabila anda membesarkan kumpulan secara sama rata pada kedua-dua arah melintang paksinya. Picnya kekal sama. Ubah saiz kedua-dua bahagian (balang dan penutup) dengan cara yang sama supaya ia masih muat bersama. Untuk menetapkan diameter sendiri, buka kumpulan atau nyahkumpulkannya, pilih benang dan taip diameternya. Lubang berulir yang dipotong terus pada gelang bulat yang nipis, tanpa lubang gerek sendiri, turut membesar bersama gelang itu.
