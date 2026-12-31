@@ -1,3 +1,4 @@
+import manifoldModule from "manifold-3d";
 import { strFromU8, unzipSync } from "fflate";
 import * as THREE from "three";
 import { describe, expect, it } from "vitest";
@@ -570,6 +571,36 @@ describe("what a lithophane is given beside it", () => {
       expect(outside, name).toBeLessThan(0);
       expect(inside, name).toBeGreaterThan(0);
     }
+  });
+
+  it("shares no room with its base, from the narrowest and thickest lamp to a steep one, or gets none", async () => {
+    const kernel = await manifoldModule();
+    kernel.setup();
+    const solid = ({ positions, indices }: Mesh, up = 0) => {
+      const mesh = new kernel.Mesh({ numProp: 3, vertProperties: Float32Array.from(positions), triVerts: Uint32Array.from(indices) });
+      mesh.merge();
+      return kernel.Manifold.ofMesh(mesh).translate([0, up, 0]);
+    };
+    let without = 0;
+    for (const form of ["lamp", "lantern"] as const) {
+      for (const [width, height, taper, borderThickness, corner] of [[10, 40, 100, 0.8, 6], [10, 90, 160, 15, 20], [25, 90, 40, 8, 100], [45, 40, 130, 15, 60], [80, 90, 130, 15, 20], [200, 90, 40, 15, 100], [200, 40, 160, 3, 6], [200, 10, 160, 15, 100], [25, 10, 160, 3, 6]]) {
+        const lamp = lithophane({ photo: ramp, form, detail: 1.5, taper, borderThickness, corner }, { width, height });
+        const name = `${form} ${width} x ${height}, taper ${taper}, border ${borderThickness}, corner ${corner}`;
+        const made = lithophaneStandFor(lamp) as WorkplaneShape | null;
+        if (!made) {
+          expect(height, name).toBe(10);
+          without += 1;
+          continue;
+        }
+        const plan = lithophaneStandPlan(made);
+        if (plan.kind !== "base") throw new Error("a lamp needs a base");
+        const base = lithophaneStandMesh(made);
+        const { open, flat } = check(base);
+        expect({ open, flat }, name).toEqual(closed);
+        expect(solid(lithophaneMesh(lamp), plan.grooveFloor + 0.01).intersect(solid(base)).volume(), name).toBeLessThan(0.05);
+      }
+    }
+    expect(without).toBeGreaterThan(0);
   });
 
   it("gets a base without a pocket where a tea light finds no room", () => {

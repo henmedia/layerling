@@ -35,7 +35,7 @@ export const LITHOPHANE_STAND_LIGHTS: readonly LithophaneStandLight[] = ["tealig
 
 /** Smallest and largest value of each number, and the step the panel moves it by. */
 export const LITHOPHANE_STAND_LIMITS = {
-  wall: [0.8, 15, 0.1],
+  wall: [0.8, 40, 0.1],
   play: [0, 2, 0.05],
   grip: [2, 30, 0.5],
   lean: [0, 25, 1],
@@ -65,6 +65,8 @@ export const LITHOPHANE_STAND_BUILD = {
   /** The rim of a base outside the groove, and the thinnest the ring inside it may be. */
   rim: 2.4,
   inner: 1.6,
+  /** Half of what stands inside the groove of the narrowest base. */
+  core: 3,
   /** The floor under a pocket and under a bar's slot. */
   floor: 2,
   /** A socket's base: the plate the socket hangs in under the groove, the hollow foot's wall, and the cable's way out at the back. */
@@ -197,7 +199,8 @@ function basePlan(shape: StandFrame, settings: NormalizedLithophaneStandSettings
   const socket = settings.light === "e27" || settings.light === "e14";
   const pocket = settings.light === "tealight" || settings.light === "own";
   const { wall, play, grip } = settings;
-  const least = 2 * (build.rim + 2 * play + wall + build.inner) + 10;
+  // Inside the groove at least `core` stays, less than the narrowest lamp leaves free (settings.ts): any lamp finds its base.
+  const least = 2 * (build.rim + 2 * play + wall + build.core);
   const width = Math.max(finite(shape.width ?? shape.size, 86), least);
   const outer = width / 2, lamp = width - 2 * (build.rim + play);
   const grooveOuter = outer - build.rim, grooveInner = grooveOuter - 2 * play - wall;

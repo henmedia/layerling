@@ -62,10 +62,11 @@ const CHORD = 0.02;
  * front and the left side to its left edge, and across the way out back to the start.
  */
 function wallRing(plan: LithophaneBasePlan, half: number, round: boolean, along: number, notch: number): Ring {
-  const edge = Math.max(plan.cableWidth, 4) / 2;
   const points = new Float64Array((along + notch) * 2);
   const corner = round ? half : lithophaneBaseCorner(plan, half);
   const flat = half - corner;
+  // Without a way out for the cable its two edges are only points on the back: they stay on its flat, however short that is.
+  const edge = plan.cableWidth > 0 ? plan.cableWidth / 2 : round ? 2 : Math.min(2, flat / 2);
   const set = (i: number, x: number, z: number) => {
     points[i * 2] = x;
     points[i * 2 + 1] = z;

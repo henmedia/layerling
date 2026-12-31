@@ -149,7 +149,10 @@ function beside(shape: WorkplaneShape, box: { width: number; depth: number; heig
   } as Companion;
 }
 
-/** Something for this lithophane to stand on: a bar for a flat one, a base with a tea light for a lamp. A bent one stands by itself. */
+/**
+ * Something for this lithophane to stand on: a bar for a flat one, a base with a tea light for a lamp. A bent one stands
+ * by itself, and a lamp so low and slanted that no groove takes its wall gets none.
+ */
 export function lithophaneStandFor(shape: WorkplaneShape): Companion | null {
   if (shape.kind !== "lithophane") return null;
   const layout = lithophaneLayout(shape);
@@ -164,9 +167,11 @@ export function lithophaneStandFor(shape: WorkplaneShape): Companion | null {
   // The wall of a lamp that is wider at one end leans: over the groove's depth it takes up that much more room. A
   // lantern's corners lean further than its sides and keep their own radius: it needs a little more on either side.
   const grip = 4, lean = (radius * (taper - 1)) / height, slant = Math.hypot(1, lean), over = Math.abs(lean) * grip, spare = settings.form === "lantern" ? 0.42 * over : 0;
-  let lithophaneStand = normalizeLithophaneStandSettings({ form: settings.form === "lantern" ? "square" : "round", wall: thickness * slant + over + 2 * spare, corner: corner ? corner + over / 2 : undefined, light: "tealight", grip });
+  const wall = thickness * slant + over + 2 * spare;
+  let lithophaneStand = normalizeLithophaneStandSettings({ form: settings.form === "lantern" ? "square" : "round", wall, corner: corner ? corner + over / 2 : undefined, light: "tealight", grip });
   const size = { width: lithophaneBaseWidth(2 * (radius + (lean > 0 ? over : 0) + spare), lithophaneStand), height: 18 };
   const plan = lithophaneStandPlan({ ...size, lithophaneStand });
+  if (lithophaneStand.wall < wall - 1e-6 || plan.width > size.width + 1e-6) return null;
   // A lamp too narrow for a tea light gets a plain base rather than one without its pocket and without a word.
   if (plan.kind === "base" && plan.noRoom) lithophaneStand = { ...lithophaneStand, light: "none" };
   return beside(shape, lithophaneStandBox({ ...size, lithophaneStand }), { kind: "lithophaneStand", color, lithophaneStand });

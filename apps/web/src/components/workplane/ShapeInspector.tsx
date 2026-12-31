@@ -410,7 +410,7 @@ import { PICTURE_FRAME_EDGES, PICTURE_FRAME_FORMATS, PICTURE_FRAME_GLASSES, PICT
 import { pictureFramePair, PICTURE_FRAME_PAIR } from "@/lib/pictureFrame/framePair";
 import { LithophanePhotoCard } from "@/components/workplane/LithophanePhotoCard";
 import { ShadePhotosCard } from "@/components/workplane/ShadePhotosCard";
-import { lithophaneFitsFrame, lithophaneSettingsPatch, lithophaneSizePatch, lithophaneStandSettingsPatch, lithophaneWholePhotoPatch, type LithophaneCompanionKind } from "@/lib/lithophane/edit";
+import { lithophaneFitsFrame, lithophaneStandFor, lithophaneSettingsPatch, lithophaneSizePatch, lithophaneStandSettingsPatch, lithophaneWholePhotoPatch, type LithophaneCompanionKind } from "@/lib/lithophane/edit";
 import { LITHOPHANE_FITS, LITHOPHANE_FORMS, LITHOPHANE_LIMITS, LITHOPHANE_MAX_SIZE, LITHOPHANE_RELIEFS, LITHOPHANE_TONES, lithophaneIsLamp, lithophaneLayout, lithophanePhotoSize, lithophaneShowsWholePhoto, type LithophaneNumberKey, type LithophaneSettings, type NormalizedLithophaneSettings } from "@/lib/lithophane/settings";
 import { lithophaneTriangles } from "@/lib/lithophane/mesh";
 import { normalizeShadePhotos, SHADE_LAYOUTS, SHADE_LIMITS, SHADE_SIDES, shadePlaces, type ShadeNumberKey, type ShadePhotos } from "@/lib/lithophane/shade";
@@ -2618,7 +2618,7 @@ function LithophaneActions({ shape, workspace, disabled, onCompanion }: {
   const lamp = lithophaneIsLamp(layout.settings.form);
   return (
     <>
-      {onCompanion && layout.settings.form !== "curved" ? (
+      {onCompanion && lithophaneStandFor(shape) ? (
         <button className="inspector-action-button" type="button" disabled={disabled} data-testid="lithophane-add-stand" onClick={() => onCompanion("stand")}>
           <Plus size={17} strokeWidth={2.5} />
           <span>{t(lamp ? "lithophane.addBase" : "lithophane.addStand")}</span>
