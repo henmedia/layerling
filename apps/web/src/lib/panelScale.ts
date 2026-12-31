@@ -128,9 +128,9 @@ const MAX_WORDS = PANEL_SCALE_LIMITS.panelScaleSteps.max;
  * scale of numbers. An empty place between two commas is a tick without a word; one at the end is a comma being typed.
  */
 export function panelScaleWords(labels: string): string[] {
-  const words = labels.split(/[,;\u060C\u061B\u3001\uFF0C\uFF1B]/).map((word) => word.trim().replace(/\s+/g, " "));
+  const words = labels.split(/[,;\u060C\u061B\u3001\uFF0C\uFF1B]/).slice(0, MAX_WORDS).map((word) => word.trim().replace(/\s+/g, " "));
   while (words.length > 0 && !words[words.length - 1]) words.pop();
-  return words.slice(0, MAX_WORDS);
+  return words;
 }
 
 /** Validates panelScale parameters passed through the AI bridge (MCP), refusing unknown choices, out-of-range numbers or contradictory mode options. */
@@ -456,11 +456,13 @@ export function panelScaleLayout(
     for (let i = 0; i < majorTickTotal; i += 1) {
       const theta = thetaStart + i * majorAngleStep;
       ticks.push(radialTick(theta, tickStartR, rInner + majorLen, effMajorW, true));
+      // With ticks left out for want of room, the word whose own place is nearest to this tick; the last tick keeps the last word.
+      const word = words[Math.round((i * steps) / effectiveMajorCount)] ?? "";
 
-      if (panelScaleDialShowsNumbers(s.panelScaleNumbers) && (!hasWords || words[i * majorStride])) {
+      if (panelScaleDialShowsNumbers(s.panelScaleNumbers) && (!hasWords || word)) {
         const t = i / effectiveMajorCount;
         const val = s.panelScaleFrom + (s.panelScaleTo - s.panelScaleFrom) * t;
-        const text = hasWords ? words[i * majorStride] ?? "" : formatPanelScaleValue(val);
+        const text = hasWords ? word : formatPanelScaleValue(val);
         const box = measureLabel(text, s.panelScaleTextSize);
         const hw = box.width / 2;
         const hh = box.height / 2;
@@ -534,11 +536,13 @@ export function panelScaleLayout(
     for (let i = 0; i <= effectiveMajorCount; i += 1) {
       const z = length / 2 - i * majorPitch;
       ticks.push(horizontalTick(0, tickDir * majorLen, z, effMajorW, true));
+      // With ticks left out for want of room, the word whose own place is nearest to this tick; the last tick keeps the last word.
+      const word = words[Math.round((i * steps) / effectiveMajorCount)] ?? "";
 
-      if (numberSide !== "none" && (!hasWords || words[i * majorStride])) {
+      if (numberSide !== "none" && (!hasWords || word)) {
         const t = i / effectiveMajorCount;
         const val = s.panelScaleFrom + (s.panelScaleTo - s.panelScaleFrom) * t;
-        const text = hasWords ? words[i * majorStride] ?? "" : formatPanelScaleValue(val);
+        const text = hasWords ? word : formatPanelScaleValue(val);
         const box = measureLabel(text, s.panelScaleTextSize);
         const cx = tickDir * (majorLen + labelGap + box.width / 2);
         labelCandidates.push({

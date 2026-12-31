@@ -442,6 +442,21 @@ describe("panelScale words and turned arc (drucktipps3d forum 51257)", () => {
     expect(layout.labels[0].text).toBe("Phono");
   });
 
+  it("keeps the last word at the last tick when ticks are left out for want of room", () => {
+    const many = (count: number) => Array.from({ length: count }, (_, i) => `W${i}`).join(",");
+    const dial = panelScaleResolvedLayout({ panelScaleLabels: "A,,,,,F,,,,,K", panelScaleDiameter: 6, panelScaleAngle: 30, panelScaleTickLength: 20, panelScaleTextSize: 2, panelScaleMinor: 0 });
+    expect(tickAngles(dial)).toEqual([345, 0, 15]);
+    expect(dial.labels.map((label) => label.text)).toEqual(["A", "F", "K"]);
+    const linear = panelScaleResolvedLayout({ panelScaleLabels: many(26), panelScaleType: "linear", panelScaleLength: 10, panelScaleTextSize: 1, panelScaleMinor: 0 });
+    expect(linear.warnings).toContain("crowdedTicks");
+    // The top tick is the last one; its word, when it finds room, is the last word.
+    const top = Math.min(...linear.ticks.map((tick) => (tick.corners[0].z + tick.corners[2].z) / 2));
+    const atTop = linear.labels.find((label) => Math.abs(label.cz - top) < 0.01);
+    if (atTop) expect(atTop.text).toBe("W25");
+    // Nothing but empty places in the first sixty is a scale of numbers.
+    expect(panelScaleWords(",".repeat(60) + "AUX")).toEqual([]);
+  });
+
   it("builds closed meshes from words, also with letters set close and a turned arc", () => {
     for (const fields of [
       { ...input, panelScaleRotation: 45, panelScaleArc: true },
