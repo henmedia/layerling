@@ -10,6 +10,11 @@
       "de": "Die Karte „Verjüngung“ nimmt jetzt auch Winkel: einen für die Seiten links und rechts, einen für vorn und hinten. 0° ist senkrecht, plus wird nach oben breiter, minus schmaler.\n\nUnten bleibt alles, wie es ist, oben passt es sich an. Ändert man später die Höhe, bleibt der Winkel.",
       "da": "Kortet “Tilspidsning” tager nu også vinkler: én for venstre og højre side, én for for- og bagside. 0° er lodret, plus bliver bredere opad, minus smallere.\n\nBunden bliver, som den er, og toppen følger med. Ændrer du højden senere, bliver vinklen."
     },
+    "image": {
+      "file": "taper-angle.jpg",
+      "width": 1200,
+      "height": 620
+    },
     "guide": {
       "section": "shapeSettings"
     }
