@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
-import { strFromU8, unzipSync } from "fflate";
+import { strFromU8, strToU8, unzipSync, zipSync } from "fflate";
 import { editorHistoryEntry } from "@/lib/editorHistory";
-import { exportLylProject, forgetProjectPackingCaches, importLylProject, inspectLylProjectPackage, LYL_LIMITS } from "@/lib/lylProject";
+import { exportLylProject, forgetProjectPackingCaches, importLylProject, inspectLylProjectPackage, LYL_LIMITS, recoverReadableLylProject } from "@/lib/lylProject";
 import { DEFAULT_SNAP_GRID, DEFAULT_WORKPLANE_WORKSPACE } from "@/lib/workplaneSettings";
 import type { WorkplaneShape } from "@/types/layerling";
 
@@ -67,6 +67,24 @@ describe("the limits of a package with one list of nodes", () => {
     const restored = await importLylProject(bytes);
     expect(restored.history).toHaveLength(12);
     for (const entry of restored.history) expect(entry.shapes[0].sketchProfile?.points).toHaveLength(points.length);
+
+    // The salvage of a damaged package as well: here one step has a body that cannot be read.
+    const files = unzipSync(bytes);
+    const document = JSON.parse(strFromU8(files["project.json"]));
+    document.nodePool.find((node: { definition: { id: string; x: number } }) => node.definition.id === box(2).id && node.definition.x === 0).definition.width = "broken";
+    const damaged = zipSync({ ...files, "project.json": strToU8(JSON.stringify(document)) });
+    const checks = vi.spyOn(Number, "isFinite");
+    let recovered: Awaited<ReturnType<typeof recoverReadableLylProject>>;
+    try {
+      recovered = await recoverReadableLylProject(damaged);
+      expect(checks.mock.calls.length).toBeLessThan(points.length * 4);
+    } finally {
+      checks.mockRestore();
+    }
+    expect(recovered?.missingBodies).toHaveLength(0);
+    expect(recovered?.droppedHistorySteps).toBe(1);
+    expect(recovered?.project.history.map((entry) => entry.shapes[1].x)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]);
+    for (const entry of recovered?.project.history ?? []) expect(entry.shapes[0].sketchProfile?.points).toHaveLength(points.length);
   });
 
   it("stops at a history that is too long instead of writing out all of it first", { timeout: 120_000 }, async () => {

@@ -5499,6 +5499,8 @@ export async function recoverReadableLylProject(
   const displayEdgeCache = new Map<string, CadDisplayEdge[]>();
   const sourceImporter = options.sourceImporter ?? defaultSourceImporter;
 
+  // As in validateDocumentAndAssets, a node of the pool is checked once for all its listings; null when it cannot be read.
+  const checkedPoolNodes = new Map<number, LylShapeNodeV1["definition"] | null>();
   const validateStateNodes = (state: LylStateV1, stateIndex: number) => {
     const validNodes = new Map<string, LylShapeNodeV1>();
     const seenNodeIds = new Set<string>();
@@ -5516,13 +5518,21 @@ export async function recoverReadableLylProject(
         }
         seenNodeIds.add(rawNodeId);
       }
+      const number = rawNode && typeof rawNode === "object" ? poolNumbers.get(rawNode) : undefined;
+      const checked = number === undefined ? undefined : checkedPoolNodes.get(number);
+      if (checked === null) continue;
       try {
         // Clone definition shallowly (and its paint array) so restorePaint does not mutate the parsed JSON.
         const rawDef = rawNode && typeof rawNode === "object" && rawNode.definition && typeof rawNode.definition === "object"
           ? { ...(rawNode.definition as Record<string, unknown>) }
           : rawNode?.definition;
-        const clonedNode: LylShapeNodeV1 = { ...rawNode, definition: rawDef as Record<string, unknown> };
-        const { nodeId } = validateSingleShapeNode(clonedNode, state.id, stateIndex, nodeIndex, document.formatVersion, assetById, files);
+        const clonedNode: LylShapeNodeV1 = { ...rawNode, definition: checked ?? rawDef as Record<string, unknown> };
+        if (!checked) {
+          if (number !== undefined) checkedPoolNodes.set(number, null);
+          validateSingleShapeNode(clonedNode, state.id, stateIndex, nodeIndex, document.formatVersion, assetById, files);
+          if (number !== undefined) checkedPoolNodes.set(number, clonedNode.definition);
+        }
+        const { nodeId } = clonedNode;
         if (duplicateNodeIds.has(nodeId) || validNodes.has(nodeId)) {
           duplicateNodeIds.add(nodeId);
           validNodes.delete(nodeId);
