@@ -570,6 +570,10 @@ Posiziona il testo in modo che entri nel pezzo fin dove vuoi incassarlo, con la 
 
 Per saperne di più: [Ritagliare un corpo da un altro](chapter:solids-and-holes#cutting-one-body-out-of-another)
 
+### C’è un elenco di tutte le forme e delle loro impostazioni?
+
+Sì. Il [catalogo delle forme (PDF, in inglese)](https://layerling.com/downloads/layerling-shapes.pdf) elenca ogni forma della libreria con tutte le impostazioni: valore iniziale, limiti ed effetto. Viene rigenerato a ogni versione.
+
 ### Come incasso un logo in un pezzo fino a una profondità precisa?
 
 Posiziona il logo, per esempio uno schizzo o un SVG importato, davanti alla faccia in cui deve entrare, per esempio sopra un coperchio; i due non devono toccarsi. Seleziona prima il logo, poi il pezzo e fai clic su {{ui:editor.tool.punch}}. Scegli {{ui:punch.depthLimit}}, imposta {{ui:punch.depth}}, per esempio 1 mm, e fai clic su {{ui:punch.apply}}: il pezzo riceve una tasca a fondo piano a forma di logo. Il logo resta dov'è; eliminalo o nascondilo se non ti serve più. Se nella tasca deve entrare un pezzo di un secondo colore, imposta un {{ui:punch.clearance}} in modo che entri.

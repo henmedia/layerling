@@ -60,6 +60,8 @@ El {{ui:shape.polygon}} tiene el control deslizante {{ui:prop.cornerFillet}} deb
 
 Todas las formas de la biblioteca en sus secciones, cada una con su imagen y su nombre. El botón sobre la lista imprime este resumen por separado o lo guarda como PDF; en la impresión hay una línea debajo de cada forma para tus propias notas.
 
+Todas las formas con cada ajuste, su intervalo y su efecto están también en el [catálogo de formas (PDF, en inglés)](https://layerling.com/downloads/layerling-shapes.pdf).
+
 {{shape-sheet}}
 
 **{{ui:library.section.basic}}**
@@ -147,7 +149,7 @@ Todas las formas de la biblioteca en sus secciones, cada una con su imagen y su 
 | {{ui:shape.gear}} | Genera engranajes rectos, helicoidales, de espina de pez, cónicos, coronas interiores, cremalleras, sinfines, ruedas de sinfín y trinquetes bajo {{ui:inspector.gearType}}. Los engranajes acoplados deben compartir el mismo {{ui:prop.gearModule}}. |
 | {{ui:shape.wormGearSet}} | Coloca un tornillo sinfín y su rueda helicoidal curva ya alineados y engranados para transmisiones compactas a 90° con alta reducción. |
 | {{ui:shape.hirth}} | Un disco de acoplamiento dentado que encaja con una copia invertida de sí mismo en ángulos fijos. Cambia {{ui:prop.hirthProfile}} a {{ui:hirth.profileSaw}} para obtener un trinquete unidireccional. |
-| {{ui:shape.pulley}} | Una polea para correa dentada GT2 o correa trapezoidal con valonas, cubo y taladro para eje motor o rodamiento. Elige el canal en {{ui:prop.pulleyGroove}} y añade asiento de rodamiento en {{ui:prop.pulleyBearing}}. |
+| {{ui:shape.pulley}} | Una polea para correa dentada GT2/HTD/T5/AT5 o correa trapezoidal con valonas, cubo y taladro para eje motor o rodamiento. Elige el canal en {{ui:prop.pulleyGroove}} y añade asiento de rodamiento en {{ui:prop.pulleyBearing}}. |
 | {{ui:shape.ropePulley}} | Una roldana acanalada con garganta redonda y valonas laterales para cuerdas, cordones y cables, con opción de {{ui:prop.pulleyBearing}}. |
 | {{ui:shape.bearing}} | Un cojinete liso impreso de una pieza con dos anillos cautivos que gira sin soportes. Elige un ajuste en {{ui:prop.bearingPreset}} como 608 y calibra {{ui:prop.bearingClearance}} para tu impresora. |
 

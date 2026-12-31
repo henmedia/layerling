@@ -570,6 +570,10 @@ Plaats de tekst zo dat hij zo diep in het onderdeel reikt als je hem wilt inlegg
 
 Meer: [Het ene lichaam uit het andere snijden](chapter:solids-and-holes#het-ene-lichaam-uit-het-andere-snijden)
 
+### Is er een lijst van alle vormen en hun instellingen?
+
+Ja. De [vormencatalogus (PDF, Engels)](https://layerling.com/downloads/layerling-shapes.pdf) toont elke vorm uit de bibliotheek met alle instellingen: de beginwaarde, het bereik en wat de instelling doet. Hij wordt bij elke release opnieuw gemaakt.
+
 ### Hoe laat ik een logo tot een bepaalde diepte in een onderdeel verzinken?
 
 Plaats het logo, bijvoorbeeld een schets of een geïmporteerde SVG, voor het vlak waarin het moet komen, bijvoorbeeld boven een deksel; de twee hoeven elkaar niet te raken. Selecteer eerst het logo, dan het onderdeel, en klik op {{ui:editor.tool.punch}}. Kies {{ui:punch.depthLimit}}, stel {{ui:punch.depth}} in, bijvoorbeeld 1 mm, en klik op {{ui:punch.apply}}: het onderdeel krijgt een uitsparing met vlakke bodem in de vorm van het logo. Het logo blijft staan waar het staat; verwijder of verberg het als je het niet meer nodig hebt. Als er een stuk in een tweede kleur in de uitsparing moet liggen, stel dan een {{ui:punch.clearance}} in zodat het past.

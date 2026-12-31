@@ -60,6 +60,8 @@ Bryteren {{ui:prop.polygonFlat}} dreier polygonet en halv side, slik at en flat 
 
 Alle formene i biblioteket fordelt på seksjoner, hver med bilde og navn. Knappen over oversikten skriver den ut for seg selv eller lagrer den som PDF; på utskriften er det en linje under hver form til egne notater.
 
+Alle former med hver innstilling, område og virkning finnes også i [formkatalogen (PDF, på engelsk)](https://layerling.com/downloads/layerling-shapes.pdf).
+
 {{shape-sheet}}
 
 **{{ui:library.section.basic}}**
@@ -147,7 +149,7 @@ Alle formene i biblioteket fordelt på seksjoner, hver med bilde og navn. Knappe
 | {{ui:shape.gear}} | Bygger rett-, skrå-, pil-, kjegle-, innvendige-, tannstang-, snekke-, snekkehjul- og skralletannhjul under {{ui:inspector.gearType}}. Tannhjul som går i inngrep må ha samme {{ui:prop.gearModule}}. |
 | {{ui:shape.wormGearSet}} | Plasserer en matchende snekke og et buet snekkehjul allerede innrettet i inngrep for kompakte vinkeldriv med høy utveksling. |
 | {{ui:shape.hirth}} | En fortannet koblingsskive som låser sammen med en snudd kopi av seg selv i faste vinkler. Sett {{ui:prop.hirthProfile}} til {{ui:hirth.profileSaw}} for en enveisskralle. |
-| {{ui:shape.pulley}} | En GT2-tannreimskive eller kileremskive med flenser, nav og aksel- eller lagerhull. Velg remtype under {{ui:prop.pulleyGroove}} og legg til et lagersete under {{ui:prop.pulleyBearing}}. |
+| {{ui:shape.pulley}} | En GT2/HTD/T5/AT5-tannreimskive eller kileremskive med flenser, nav og aksel- eller lagerhull. Velg remtype under {{ui:prop.pulleyGroove}} og legg til et lagersete under {{ui:prop.pulleyBearing}}. |
 | {{ui:shape.ropePulley}} | En trinse med rund rille og sideflenser for snorer, tau og kabler, eventuelt med {{ui:prop.pulleyBearing}}. |
 | {{ui:shape.bearing}} | Et print-på-plass glidelager av to innestengte ringer som roterer uten støtte. Velg en {{ui:prop.bearingPreset}} som 608 og finjuster {{ui:prop.bearingClearance}} for din printer. |
 

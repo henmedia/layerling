@@ -60,6 +60,8 @@ De {{ui:shape.polygon}} heeft de schuifregelaar {{ui:prop.cornerFillet}} onder {
 
 Alle vormen uit de bibliotheek in hun secties, elk met afbeelding en naam. De knop boven het overzicht drukt het apart af of slaat het op als pdf; op de afdruk staat onder elke vorm een lijn voor je eigen aantekeningen.
 
+Elke vorm met alle instellingen, hun bereik en werking staat ook in de [vormencatalogus (PDF, Engels)](https://layerling.com/downloads/layerling-shapes.pdf).
+
 {{shape-sheet}}
 
 **{{ui:library.section.basic}}**
@@ -147,7 +149,7 @@ Alle vormen uit de bibliotheek in hun secties, elk met afbeelding en naam. De kn
 | {{ui:shape.gear}} | Maakt rechte, schuine, visgraat-, kegel-, binnen-, heugel-, worm-, wormwiel- en rateltandwielen onder {{ui:inspector.gearType}}. In elkaar grijpende tandwielen hebben dezelfde {{ui:prop.gearModule}} nodig. |
 | {{ui:shape.wormGearSet}} | Plaatst een bijpassende worm en hol wormwiel meteen uitgelijnd in elkaar voor compacte haakse aandrijvingen met hoge vertraging. |
 | {{ui:shape.hirth}} | Een vertande koppelschijf die met een omgekeerde kopie op vaste hoeken in elkaar grijpt. Zet {{ui:prop.hirthProfile}} op {{ui:hirth.profileSaw}} voor een eenrichtingsratel. |
-| {{ui:shape.pulley}} | Een GT2-tandriemschijf of V-snaarschijf met flenzen, naaf en as- of lagergat. Kies het riemtype onder {{ui:prop.pulleyGroove}} en voeg een lagerzitting toe onder {{ui:prop.pulleyBearing}}. |
+| {{ui:shape.pulley}} | Een GT2/HTD/T5/AT5-tandriemschijf of V-snaarschijf met flenzen, naaf en as- of lagergat. Kies het riemtype onder {{ui:prop.pulleyGroove}} en voeg een lagerzitting toe onder {{ui:prop.pulleyBearing}}. |
 | {{ui:shape.ropePulley}} | Een gegroefd katrolwiel met ronde geul en zijflenzen voor touw, koord en kabels, optioneel met {{ui:prop.pulleyBearing}}. |
 | {{ui:shape.bearing}} | Een in één stuk geprint glijlager van twee opgesloten ringen dat zonder steunen draait. Kies een {{ui:prop.bearingPreset}} zoals 608 en stel {{ui:prop.bearingClearance}} af op je printer. |
 

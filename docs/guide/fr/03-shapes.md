@@ -60,6 +60,8 @@ Le {{ui:shape.polygon}} possède le curseur {{ui:prop.cornerFillet}} sous {{ui:p
 
 Toutes les formes de la bibliothèque dans leurs sections, chacune avec son image et son nom. Le bouton au-dessus de la liste imprime cet aperçu seul ou l'enregistre en PDF ; sur l'impression, une ligne sous chaque forme permet d'ajouter vos propres notes.
 
+Chaque forme, avec tous ses réglages, leurs limites et leur effet, figure aussi dans le [catalogue des formes (PDF, en anglais)](https://layerling.com/downloads/layerling-shapes.pdf).
+
 {{shape-sheet}}
 
 **{{ui:library.section.basic}}**
@@ -147,7 +149,7 @@ Toutes les formes de la bibliothèque dans leurs sections, chacune avec son imag
 | {{ui:shape.gear}} | Génère des engrenages droits, hélicoïdaux, à chevrons, coniques, couronnes internes, crémaillères, vis sans fin, roues tangentes et roues à rochet sous {{ui:inspector.gearType}}. Les pignons appariés doivent partager le même {{ui:prop.gearModule}}. |
 | {{ui:shape.wormGearSet}} | Place une vis sans fin et sa roue tangente courbe déjà alignées en prise, idéal pour des renvois d'angle compacts à forte réduction. |
 | {{ui:shape.hirth}} | Un disque d'accouplement denté qui se verrouille à angles fixes avec une copie retournée de lui-même. Passez {{ui:prop.hirthProfile}} sur {{ui:hirth.profileSaw}} pour un cliquet unidirectionnel. |
-| {{ui:shape.pulley}} | Une poulie pour courroie crantée GT2 ou courroie trapézoïdale avec flasques, moyeu et alésage d'arbre moteur ou de roulement. Choisissez la gorge sous {{ui:prop.pulleyGroove}} et ajoutez un logement sous {{ui:prop.pulleyBearing}}. |
+| {{ui:shape.pulley}} | Une poulie pour courroie crantée GT2/HTD/T5/AT5 ou courroie trapézoïdale avec flasques, moyeu et alésage d'arbre moteur ou de roulement. Choisissez la gorge sous {{ui:prop.pulleyGroove}} et ajoutez un logement sous {{ui:prop.pulleyBearing}}. |
 | {{ui:shape.ropePulley}} | Une poulie à gorge ronde avec flasques latéraux pour cordelettes, drisses et câbles, avec {{ui:prop.pulleyBearing}} en option. |
 | {{ui:shape.bearing}} | Un palier lisse imprimé d'un bloc composé de deux bagues captives qui tourne sans supports. Choisissez un preset {{ui:prop.bearingPreset}} comme 608 et ajustez {{ui:prop.bearingClearance}} selon votre imprimante. |
 

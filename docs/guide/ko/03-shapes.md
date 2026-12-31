@@ -60,6 +60,8 @@ layerling의 모든 파트는 도형에서 시작합니다. 도형을 조합하�
 
 라이브러리의 모든 도형을 섹션별로 그림과 이름과 함께 모았습니다. 목록 위의 버튼을 누르면 이 개요만 따로 인쇄하거나 PDF로 저장할 수 있으며, 인쇄물에는 각 도형 아래에 메모를 적을 수 있는 줄이 들어갑니다.
 
+모든 도형의 모든 설정과 범위, 기능은 [도형 카탈로그(PDF, 영어)](https://layerling.com/downloads/layerling-shapes.pdf)에서도 볼 수 있습니다.
+
 {{shape-sheet}}
 
 **{{ui:library.section.basic}}**
@@ -147,7 +149,7 @@ layerling의 모든 파트는 도형에서 시작합니다. 도형을 조합하�
 | {{ui:shape.gear}} | {{ui:inspector.gearType}} 설정으로 평기어, 헬리컬 기어, 헤링본 기어, 베벨 기어, 내접 기어, 랙, 웜, 웜휠, 래칫 기어를 만듭니다. 맞물리는 기어는 {{ui:prop.gearModule}} 값이 같아야 합니다. |
 | {{ui:shape.wormGearSet}} | 높은 감속비의 소형 직각 구동을 바로 만들 수 있도록 웜과 곡면 웜휠을 맞물린 상태로 나란히 배치합니다. |
 | {{ui:shape.hirth}} | 뒤집은 복제본과 정해진 각도마다 맞물려 잠기는 톱니형 커플링 원반입니다. {{ui:prop.hirthProfile}} 항목을 {{ui:hirth.profileSaw}} 값으로 바꾸면 한 방향 래칫이 됩니다. |
-| {{ui:shape.pulley}} | 플랜지, 허브, 모터 축 또는 베어링 구멍을 갖춘 GT2 타이밍 벨트 및 V-벨트 풀리입니다. {{ui:prop.pulleyGroove}} 항목에서 벨트 종류를 고르고 {{ui:prop.pulleyBearing}} 설정으로 베어링 자리를 추가하세요. |
+| {{ui:shape.pulley}} | 플랜지, 허브, 모터 축 또는 베어링 구멍을 갖춘 GT2/HTD/T5/AT5 타이밍 벨트 및 V-벨트 풀리입니다. {{ui:prop.pulleyGroove}} 항목에서 벨트 종류를 고르고 {{ui:prop.pulleyBearing}} 설정으로 베어링 자리를 추가하세요. |
 | {{ui:shape.ropePulley}} | 줄, 끈, 케이블용 둥근 홈과 양옆 플랜지가 있는 도르래 휠이며, 선택적으로 {{ui:prop.pulleyBearing}} 자리도 넣을 수 있습니다. |
 | {{ui:shape.bearing}} | 서포트 없이 한 번에 출력되어 돌아가는 두 개의 결합 링 구조 일체형 평베어링입니다. 608 같은 {{ui:prop.bearingPreset}} 규격을 고르고 프린터에 맞춰 {{ui:prop.bearingClearance}} 유격을 조절하세요. |
 

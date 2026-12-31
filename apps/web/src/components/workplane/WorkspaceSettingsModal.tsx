@@ -176,9 +176,9 @@ import {
   MIN_PULLEY_GROOVE_DEPTH,
   MIN_PULLEY_GROOVE_WIDTH,
   MIN_PULLEY_ROPE_DIAMETER,
-  MIN_PULLEY_TEETH,
   normalizePulleyGroove,
 } from "@/lib/pulleyGeometry";
+import { isToothedPulleyGroove, minPulleyTeeth, PULLEY_BELT_OPTIONS } from "@/lib/pulleyBelts";
 import {
   DEFAULT_BEARING_BORE,
   DEFAULT_BEARING_CLEARANCE,
@@ -720,14 +720,15 @@ export function specialFieldsForShape(
         defaultValue: groove,
         options: [
           { value: "gt2", label: t("prop.pulleyGrooveGt2") },
+          ...PULLEY_BELT_OPTIONS,
           { value: "v", label: t("prop.pulleyGrooveV") },
           { value: "round", label: t("prop.pulleyGrooveRound") },
         ],
       },
     ];
-    if (groove === "gt2") {
+    if (isToothedPulleyGroove(groove)) {
       fields.push(
-        { type: "number", key: "teeth", label: t("prop.teeth"), defaultValue: defaults.teeth ?? DEFAULT_PULLEY_TEETH, min: MIN_PULLEY_TEETH, max: MAX_PULLEY_TEETH, step: 1 },
+        { type: "number", key: "teeth", label: t("prop.teeth"), defaultValue: Math.max(defaults.teeth ?? DEFAULT_PULLEY_TEETH, minPulleyTeeth(groove)), min: minPulleyTeeth(groove), max: MAX_PULLEY_TEETH, step: 1 },
         { type: "number", key: "pulleyBeltWidth", label: t("prop.pulleyBeltWidth"), defaultValue: defaults.pulleyBeltWidth ?? DEFAULT_PULLEY_BELT_WIDTH, min: MIN_PULLEY_BELT_WIDTH, max: MAX_PULLEY_BELT_WIDTH, unit: "mm" },
       );
     } else if (groove === "v") {

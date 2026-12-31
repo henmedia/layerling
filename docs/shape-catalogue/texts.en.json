@@ -1,0 +1,594 @@
+{
+ "box": {
+  "about": "A rectangular block, the start of most parts. It can also be an open frame of twelve bars.",
+  "example": "A 60 × 40 × 25 mm enclosure for a small circuit board."
+ },
+ "roundedBox": {
+  "about": "A box whose edges are rounded from the start.",
+  "example": "A soft-edged tray or a remote-control shell."
+ },
+ "cylinder": {
+  "about": "A round column, disc or peg; less than 360° cuts a slice out of it.",
+  "example": "A 20 mm spacer for a shaft."
+ },
+ "shapedCylinder": {
+  "about": "A cylinder whose top and bottom can bulge or curve inward, also as a ring.",
+  "example": "A shallow dish or a lens-shaped button."
+ },
+ "slot": {
+  "about": "A bar with half-round ends, one end narrower if wanted.",
+  "example": "A long hole for an adjustable screw, or a belt guard."
+ },
+ "ellipse": {
+  "about": "An oval column or disc.",
+  "example": "An oval cable grommet for a desk."
+ },
+ "polygon": {
+  "about": "A prism with three or more sides.",
+  "example": "A hexagonal pencil holder."
+ },
+ "wedge": {
+  "about": "A right triangle prism with a sloping face.",
+  "example": "A door stop."
+ },
+ "cove": {
+  "about": "A hollow curved strip for an inside corner.",
+  "example": "Rounding the corner where two walls of a box meet."
+ },
+ "profileBar": {
+  "about": "A beam with a cross-section such as I, T, U, L, DIN rail or slotted extrusion.",
+  "example": "A piece of DIN rail to design a clip around."
+ },
+ "sphere": {
+  "about": "A ball.",
+  "example": "A knob, or a ball for a marble run."
+ },
+ "cone": {
+  "about": "A cone, with a flat top if you give it one.",
+  "example": "A funnel-shaped spacer or a tree for a model."
+ },
+ "curvedCone": {
+  "about": "A cone whose side bends inward like a trumpet or outward like a dome.",
+  "example": "The bell of a small horn."
+ },
+ "pyramid": {
+  "about": "A pyramid with three or more sides.",
+  "example": "A roof for a little tower."
+ },
+ "trapezohedron": {
+  "about": "A solid with kite-shaped faces, twice as many as its sides.",
+  "example": "A ten-sided die."
+ },
+ "gemstone": {
+  "about": "A cut stone with facets.",
+  "example": "A jewel for a crown in a board game."
+ },
+ "roof": {
+  "about": "A three-sided prism lying on a flat side, ready as a roof.",
+  "example": "The roof of a bird house."
+ },
+ "round-roof": {
+  "about": "Half a cylinder lying flat.",
+  "example": "A tunnel entrance or a mailbox lid."
+ },
+ "half-sphere": {
+  "about": "A dome with a flat base.",
+  "example": "A rubber-foot shape or a lamp cap."
+ },
+ "paraboloid": {
+  "about": "A dome that narrows to a rounded tip.",
+  "example": "A nose cone for a rocket."
+ },
+ "head": {
+  "about": "A smooth head or helmet blank without a face.",
+  "example": "The base for a cosplay helmet."
+ },
+ "egg": {
+  "about": "A whole egg, or two hollow halves that close over a surprise.",
+  "example": "An Easter egg that screws together."
+ },
+ "torus": {
+  "about": "A ring with a round cross-section.",
+  "example": "An O-ring look or a napkin ring."
+ },
+ "sector": {
+  "about": "A slice of a disc.",
+  "example": "A pie-shaped guide or a protractor blank."
+ },
+ "arrow": {
+  "about": "A flat arrow, straight or curved.",
+  "example": "A direction sign on a lid."
+ },
+ "loft": {
+  "about": "A smooth transition from one outline to another, solid or hollow.",
+  "example": "A square-to-round adapter for a vacuum hose."
+ },
+ "tube": {
+  "about": "A straight pipe or sleeve, round or angular.",
+  "example": "A 25 mm sleeve around a rod."
+ },
+ "bentTube": {
+  "about": "A pipe made of straight pieces with bends between them.",
+  "example": "A hook or a cable guide."
+ },
+ "pipeFitting": {
+  "about": "Elbow, coupler, tee or wye, with sockets or spigots at the ends.",
+  "example": "Joining two dust-collection hoses."
+ },
+ "vase": {
+  "about": "A vase with its own body form, pattern, floor and legs.",
+  "example": "A spiral vase printed in vase mode."
+ },
+ "planter": {
+  "about": "The vase set up as a plant pot.",
+  "example": "A pot with a saucer for a windowsill."
+ },
+ "lampshade": {
+  "about": "The vase set up as a lampshade.",
+  "example": "A patterned shade for an LED bulb."
+ },
+ "counterbore": {
+  "about": "A hole with a flat recess for a screw head.",
+  "example": "Sinking an M4 socket head screw into a lid."
+ },
+ "countersink": {
+  "about": "A hole with a conical recess for a flat-head screw.",
+  "example": "Screwing a bracket to the wall with flush screws."
+ },
+ "teardrop": {
+  "about": "A horizontal hole with a pointed top that prints without supports.",
+  "example": "A rod hole through the side of a part."
+ },
+ "port": {
+  "about": "A cut-out for USB, HDMI, DisplayPort or network sockets.",
+  "example": "The USB-C opening of an enclosure."
+ },
+ "keyhole": {
+  "about": "A slot that hangs a part on a screw head.",
+  "example": "Hanging a shelf on two screws."
+ },
+ "threadInsert": {
+  "about": "A tool that cuts the hole for a heat-set insert into the selected body. It is not placed as a shape.",
+  "example": "M3 inserts for a lid you open often."
+ },
+ "magnetPocket": {
+  "about": "A tool that cuts a pocket for a magnet into the selected body. It is not placed as a shape.",
+  "example": "A magnetic cover without screws."
+ },
+ "thread": {
+  "about": "A threaded rod, screw, nut or tapped hole.",
+  "example": "An M8 knob and the matching tapped hole."
+ },
+ "washer": {
+  "about": "A washer after ISO 7089.",
+  "example": "A printed washer to spread a screw's load."
+ },
+ "finishingWasher": {
+  "about": "A cup washer under a countersunk screw.",
+  "example": "A neat screw head on a visible panel."
+ },
+ "turningKnob": {
+  "about": "A grip for a bought screw, nut, insert or shaft.",
+  "example": "A wing knob for an M6 bolt."
+ },
+ "hinge": {
+  "about": "A hinge printed in place in one piece.",
+  "example": "The lid of a small box."
+ },
+ "foldingHandle": {
+  "about": "A carry handle that folds flat, printed in place.",
+  "example": "A handle for a tool case."
+ },
+ "dovetail": {
+  "about": "A sliding joint of a tail and its groove.",
+  "example": "Joining two halves of a long part."
+ },
+ "pipeClamp": {
+  "about": "A clamp that holds a pipe or rod to a surface.",
+  "example": "Fixing a 22 mm pipe to a wall."
+ },
+ "screwBoss": {
+  "about": "A post for a screw or heat-set insert.",
+  "example": "The corner posts inside an enclosure."
+ },
+ "snapFit": {
+  "about": "A springy hook and its catch.",
+  "example": "A lid that clicks shut without screws."
+ },
+ "latch": {
+  "about": "A draw latch that pulls two parts together.",
+  "example": "Closing a storage box."
+ },
+ "rib": {
+  "about": "A stiffening rib or gusset.",
+  "example": "Strengthening the corner of a shelf bracket."
+ },
+ "panelScale": {
+  "about": "Ticks and numbers for an electronics front panel.",
+  "example": "The scale around a potentiometer."
+ },
+ "spring": {
+  "about": "A coil or flat spring.",
+  "example": "A return spring for a printed button."
+ },
+ "gear": {
+  "about": "Spur, bevel, internal, worm and ratchet gears and racks.",
+  "example": "Two module-2 gears for a small crank drive."
+ },
+ "wormGearSet": {
+  "about": "A worm and its wheel as a matching pair.",
+  "example": "A slow, self-locking turntable drive."
+ },
+ "hirth": {
+  "about": "A toothed disc that locks with a flipped copy at fixed angles.",
+  "example": "An adjustable joint for a phone stand."
+ },
+ "pulley": {
+  "about": "A GT2 timing belt pulley.",
+  "example": "The motor pulley of a plotter."
+ },
+ "ropePulley": {
+  "about": "A sheave for a rope or cord, with optional bearing seat.",
+  "example": "A pulley for a curtain cord."
+ },
+ "bearing": {
+  "about": "A ball bearing shape.",
+  "example": "A 608 bearing to design a mount around."
+ },
+ "stepperMotor": {
+  "about": "A NEMA 17 motor true to size.",
+  "example": "Building the motor mount of a printer."
+ },
+ "linearRail": {
+  "about": "An MGN9 or MGN12 rail with its carriage, true to size.",
+  "example": "Laying out a small CNC axis."
+ },
+ "gridfinity": {
+  "about": "Bins, baseplates and trays on the 42 mm Gridfinity grid.",
+  "example": "A drawer of bins for screws."
+ },
+ "toolInsert": {
+  "about": "A tray with pockets traced around your tools, on a Gridfinity or a plain box base.",
+  "example": "A drawer insert for pliers and drivers."
+ },
+ "sbcBoard": {
+  "about": "A single-board computer true to size.",
+  "example": "Designing a Raspberry Pi case."
+ },
+ "fan": {
+  "about": "An axial fan or radial blower, with holes that can reach through a wall.",
+  "example": "A fan opening in an enclosure."
+ },
+ "vesaPlate75": {
+  "about": "A VESA mounting plate.",
+  "example": "Mounting a mini PC behind a monitor."
+ },
+ "energyChain": {
+  "about": "A drag chain printed in place, coiled as a spiral.",
+  "example": "Guiding the cables of a moving print head."
+ },
+ "marbleTrack": {
+  "about": "A piece of marble run.",
+  "example": "A curve for a track on the kitchen table."
+ },
+ "skadis": {
+  "about": "A hook plate for pegboards with 5 × 15 mm slots, with several hook styles.",
+  "example": "A headphone holder on a pegboard."
+ },
+ "skadisBin": {
+  "about": "A box that hangs on the pegboard.",
+  "example": "Small parts within reach."
+ },
+ "skadisCup": {
+  "about": "A round or oval cup for the pegboard.",
+  "example": "Pens and brushes above the desk."
+ },
+ "skadisBoard": {
+  "about": "A pegboard of your own, split for the print bed if needed.",
+  "example": "A small wall panel next to the printer."
+ },
+ "skadisRail": {
+  "about": "A back with keyhole slots that slides onto wall pegs on a 25 mm grid.",
+  "example": "Your own holder on an existing peg wall."
+ },
+ "skadisRailPeg": {
+  "about": "A wall peg with a screw hole for the Slot Back.",
+  "example": "Screwing two pegs to a plank."
+ },
+ "skadisOpenGrid": {
+  "about": "An openGrid wall tile on a 28 mm grid.",
+  "example": "A modular wall above a workbench."
+ },
+ "skadisOpenGridSnap": {
+  "about": "A clip that snaps into an openGrid cell and carries your holder.",
+  "example": "A screwdriver holder on openGrid."
+ },
+ "skadisOpenGridConnector": {
+  "about": "Joins two openGrid boards edge to edge.",
+  "example": "Extending a wall by a second tile."
+ },
+ "skadisTClip": {
+  "about": "A quarter-turn fastener for pegboard slots.",
+  "example": "A part that comes off with a twist."
+ },
+ "skadisTClipSeat": {
+  "about": "The socket in your part that takes a T-Clip.",
+  "example": "The back of a custom holder."
+ },
+ "skadisJoiner": {
+  "about": "A plate with pegs behind the seam of two boards.",
+  "example": "Two boards side by side as one."
+ },
+ "skadisEdgeJoiner": {
+  "about": "A clip over the outer edge where two boards meet, using no slot.",
+  "example": "Joining boards without losing slots."
+ },
+ "skadisSnapPeg": {
+  "about": "A single peg that clicks into a slot.",
+  "example": "Hanging a key ring."
+ },
+ "frenchCleat": {
+  "about": "Two angled rails: one on the wall, one on the part.",
+  "example": "A shelf that lifts straight off."
+ },
+ "shelfConnector": {
+  "about": "A U-channel bracket that joins boards into a shelf unit.",
+  "example": "A cube shelf from cut boards."
+ },
+ "text": {
+  "about": "3D lettering, straight, on an arc or along your own curve.",
+  "example": "A name raised on a lid."
+ },
+ "braille": {
+  "about": "Braille text in several languages.",
+  "example": "A label for a storage box."
+ },
+ "nameTag": {
+  "about": "A tag with a name in layers, with an optional key ring.",
+  "example": "A two-colour name tag for a school bag."
+ },
+ "iconTag": {
+  "about": "A tag made from a picture or symbol, with an optional key ring.",
+  "example": "A keyring with a paw print."
+ },
+ "qrCode": {
+  "about": "A QR code as a printable body.",
+  "example": "The Wi-Fi access for guests."
+ },
+ "star": {
+  "about": "A star with as many points as you like.",
+  "example": "A tree topper."
+ },
+ "heart": {
+  "about": "A heart shape.",
+  "example": "A gift tag."
+ },
+ "crescent": {
+  "about": "A crescent moon.",
+  "example": "A night-light front."
+ },
+ "knurl": {
+  "about": "A grip surface of small ridges.",
+  "example": "A knob that is easy to turn with wet hands."
+ },
+ "patties": {
+  "about": "A plate with a repeating pattern, also as a stencil or stamp.",
+  "example": "A honeycomb vent for a lid."
+ },
+ "pictureFrame": {
+  "about": "A picture frame with profile, rebate and stand.",
+  "example": "A frame for a 10 × 15 cm photo."
+ },
+ "ruler": {
+  "about": "A measuring tool that is never exported.",
+  "example": "Checking a distance on the plate."
+ },
+ "archPart-cottage": {
+  "about": "Windows, doors and details of an English cottage for model building.",
+  "example": "The front of a cottage at H0 scale."
+ },
+ "archPart-brick": {
+  "about": "Parts for brick and town houses.",
+  "example": "Windows for a model town street."
+ },
+ "archPart-victorian": {
+  "about": "Parts for Victorian and old-town buildings.",
+  "example": "A shopfront for a railway layout."
+ },
+ "archPart-industrial": {
+  "about": "Parts from the industrial era.",
+  "example": "The windows of a small factory."
+ },
+ "archPart-western": {
+  "about": "Parts for an Old West town.",
+  "example": "A saloon front."
+ },
+ "archPart-gothic": {
+  "about": "Gothic windows, ornaments and gargoyles.",
+  "example": "A chapel for a tabletop game."
+ },
+ "archPart-signs": {
+  "about": "Historic signs.",
+  "example": "An inn sign over a door."
+ },
+ "archPart": {
+  "about": "Classic windows, doors and frames.",
+  "example": "A plain window for any house."
+ },
+ "archPart-roof": {
+  "about": "Roof parts and chimneys.",
+  "example": "Finishing a model house."
+ },
+ "houseRoof": {
+  "about": "A roof with a chosen pitch over a ground plan.",
+  "example": "The roof of a model station."
+ },
+ "corrugatedSheet": {
+  "about": "A corrugated sheet.",
+  "example": "A shed roof on a layout."
+ },
+ "windowFrame": {
+  "about": "A window frame with muntins.",
+  "example": "A replacement pane frame for a model."
+ },
+ "cagedLadder": {
+  "about": "A ladder with a safety cage.",
+  "example": "Detail for a water tower."
+ },
+ "entryStairs": {
+  "about": "Entrance steps with railing options.",
+  "example": "The steps in front of a house."
+ },
+ "gratingPlatform": {
+  "about": "A grating platform.",
+  "example": "A walkway on an industrial model."
+ },
+ "latticeTower": {
+  "about": "A lattice tower or mast.",
+  "example": "A radio mast for a layout."
+ },
+ "brick-plate": {
+  "about": "A thin stud plate that fits common brick systems.",
+  "example": "A missing 2 × 4 plate."
+ },
+ "brick-tile": {
+  "about": "A plate with a smooth top.",
+  "example": "A floor in a brick model."
+ },
+ "brick-jumper": {
+  "about": "A plate with one stud in the middle.",
+  "example": "Offsetting a part by half a stud."
+ },
+ "brick-corner": {
+  "about": "An L-shaped plate.",
+  "example": "Tying two walls together."
+ },
+ "brick-baseplate": {
+  "about": "A large base to build on.",
+  "example": "The ground of a small model."
+ },
+ "brick": {
+  "about": "A brick of the common stud system in any size.",
+  "example": "A brick with your own name on it."
+ },
+ "brick-slope": {
+  "about": "A 45° roof slope.",
+  "example": "A pitched roof."
+ },
+ "brick-slopeFlat": {
+  "about": "A shallow slope.",
+  "example": "A gentle roof or a ramp."
+ },
+ "brick-slopeSteep": {
+  "about": "A steep slope.",
+  "example": "A church spire."
+ },
+ "brick-slopeInverted": {
+  "about": "A slope that widens upwards.",
+  "example": "The overhang of a bay."
+ },
+ "brick-ridge": {
+  "about": "The brick that closes the top of a roof.",
+  "example": "A roof ridge."
+ },
+ "brick-round": {
+  "about": "A round brick.",
+  "example": "A column or a chimney."
+ },
+ "brick-roundPlate": {
+  "about": "A round plate.",
+  "example": "A lamp or a button detail."
+ },
+ "brick-cone": {
+  "about": "A cone brick.",
+  "example": "The top of a tower."
+ },
+ "brick-arch": {
+  "about": "An arch.",
+  "example": "A gateway."
+ },
+ "brick-steps": {
+  "about": "Steps in brick form.",
+  "example": "Stairs up to a door."
+ },
+ "brick-gutter": {
+  "about": "A brick with a gutter.",
+  "example": "Water drain detail on a roof."
+ },
+ "brick-figure": {
+  "about": "A small figure that stands on studs.",
+  "example": "A person for the model."
+ },
+ "brick-movingFigure": {
+  "about": "A figure with moving parts.",
+  "example": "A figure that can sit down."
+ },
+ "brick-pinHole": {
+  "about": "A brick with holes through its sides for pins and axles.",
+  "example": "A turning joint."
+ },
+ "brick-large": {
+  "about": "The double-size brick for small hands.",
+  "example": "Building bricks for toddlers."
+ },
+ "brick-mini": {
+  "about": "The half-size brick.",
+  "example": "A tiny desk model."
+ },
+ "brick-window": {
+  "about": "A window frame that builds into a brick wall.",
+  "example": "A window in a house."
+ },
+ "brick-windowWide": {
+  "about": "A wider window frame.",
+  "example": "A shop window."
+ },
+ "brick-door": {
+  "about": "A door frame for brick walls.",
+  "example": "The front door."
+ },
+ "brick-fence": {
+  "about": "A fence on studs.",
+  "example": "A garden fence."
+ },
+ "brick-gear": {
+  "about": "A 16-tooth gear that turns on an axle of your own.",
+  "example": "A simple gear train."
+ },
+ "brick-gearMedium": {
+  "about": "A 24-tooth gear.",
+  "example": "A step in a gear ratio."
+ },
+ "brick-gearLarge": {
+  "about": "A 40-tooth gear.",
+  "example": "A slow final drive."
+ },
+ "brick-wheel": {
+  "about": "A wheel for brick models.",
+  "example": "A small car."
+ },
+ "brick-axleHole": {
+  "about": "A plate with a hole straight down for an axle.",
+  "example": "The bearing of a turntable."
+ },
+ "brick-hinge": {
+  "about": "A hinge plate.",
+  "example": "A lid or a ramp that opens."
+ },
+ "brick-hingeWide": {
+  "about": "A wider hinge plate.",
+  "example": "A large flap."
+ },
+ "brick-studHoles": {
+  "about": "Holes that take studs, cut out of your own shape.",
+  "example": "Making a figure sit on bricks."
+ },
+ "brick-undersideHole": {
+  "about": "The hollow underside, cut into your own shape.",
+  "example": "Turning any block into a brick."
+ },
+ "brick-looseStuds": {
+  "about": "Studs on their own, to group onto a shape.",
+  "example": "Studs on top of a sculpted part."
+ }
+}

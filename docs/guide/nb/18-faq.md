@@ -570,6 +570,10 @@ Plasser teksten slik at den rekker like dypt inn i delen som den skal ligge innf
 
 Mer: [Skjære ut et legeme av et annet](chapter:solids-and-holes#cutting-one-body-out-of-another)
 
+### Finnes det en liste over alle former og innstillingene deres?
+
+Ja. [Formkatalogen (PDF, på engelsk)](https://layerling.com/downloads/layerling-shapes.pdf) viser hver form i biblioteket med alle innstillinger: startverdi, hvor langt den rekker og hva den gjør. Den lages på nytt ved hver utgivelse.
+
 ### Hvordan feller jeg en logo inn i en del til en bestemt dybde?
 
 Plasser logoen, for eksempel en skisse eller en importert SVG, foran flaten den skal inn i, for eksempel over et lokk; de to trenger ikke å berøre hverandre. Velg først logoen, deretter delen, og klikk på {{ui:editor.tool.punch}}. Velg {{ui:punch.depthLimit}}, still inn {{ui:punch.depth}}, for eksempel 1 mm, og klikk på {{ui:punch.apply}}: Delen får en lomme med flat bunn i logoens form. Logoen blir stående der den er; slett eller skjul den hvis du ikke trenger den lenger. Skal et stykke i en annen farge ligge i lommen, setter du en {{ui:punch.clearance}} slik at det passer inn.

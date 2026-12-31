@@ -6,6 +6,12 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+- **Shape catalogue as a PDF (Facebook group, David Guess):** Every shape of the library with every setting, what it starts at, how far it goes and what it does, on layerling.com as one PDF made again with each release. Linked at the top of the shape library, in the user guide and in the FAQ.
+
+- **Pulley: timing belts HTD 3M, HTD 5M, HTD 8M, T5 and AT5 (asked for by mail):** **Groove** now offers them beside GT2, V and round. HTD grooves follow the nominal dimensions of ISO 13050, T5 and AT5 the makers' tables. The larger pitch makes a larger pulley, and with it a wider bore fits. The smallest pulleys have 10 teeth for HTD 3M and T5, 12 for HTD 5M, 15 for AT5 and 22 for HTD 8M. GT2 pulleys stay as they were. Not test-printed with a real belt yet.
+
+- **A keyway in the bore of pulleys, gears, Hirth joints and turning knobs (asked for by mail):** **Bore shape** has a new choice **Keyway**, a slot for a shaft with a parallel key. Its width and depth follow DIN 6885-1 for the shaft diameter, and both can be set by hand. An AI sets it with `boreForm`, `boreKeyWidth` and `boreFlat`.
+
 - **Shelf connector: countersink inside the slots (Discussion #3263, medmed58):** **Countersink inside the slots** lets the screw heads sit flush where the boards rest instead of on the outer faces, to screw the connector on before the boards go in. It applies to all screws of the connector. A head too wide for the channel floor gets a shallower countersink there.
 
 ## 1.220.0

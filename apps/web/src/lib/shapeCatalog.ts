@@ -379,6 +379,7 @@ import {
   pulleyFootprint,
   pulleyFromSize,
 } from "@/lib/pulleyGeometry";
+import { isToothedPulleyGroove } from "@/lib/pulleyBelts";
 import { DEFAULT_HIRTH_BORE, DEFAULT_HIRTH_DIAMETER, DEFAULT_HIRTH_HEIGHT, DEFAULT_HIRTH_TEETH, hirthRightAngleToothHeight, normalizeHirthBore, normalizeHirthSteepFlank, normalizeHirthTeeth, normalizeHirthToothHeight } from "@/lib/hirthGeometry";
 import { SHAPE_LABEL_KEYS, SHAPE_MENU_LABEL_KEYS, shapeLibraryIcon } from "@/lib/shapeLibraryData";
 
@@ -1669,6 +1670,7 @@ export function sceneShape(shape: Partial<WorkplaneShape> & Pick<WorkplaneShape,
     boreForm: shape.boreForm,
     boreFlat: shape.boreFlat,
     boreTeeth: shape.boreTeeth,
+    boreKeyWidth: shape.boreKeyWidth,
     boreClearance: shape.boreClearance,
     boreRotation: shape.boreRotation,
     hirthSteepFlank: shape.hirthSteepFlank,
@@ -2519,9 +2521,9 @@ export function makeShapeFromAsset(
     const ropeDiameter = customization.pulleyRopeDiameter ?? DEFAULT_PULLEY_ROPE_DIAMETER;
     const fields = {
       pulleyGroove: groove === "gt2" ? undefined : groove,
-      teeth: normalizePulleyTeeth(customization.teeth),
+      teeth: normalizePulleyTeeth(customization.teeth, groove),
       centerHoleSize: customization.centerHoleSize ?? DEFAULT_PULLEY_BORE,
-      pulleyDiameter: groove !== "gt2" ? (customization.pulleyDiameter ?? DEFAULT_PULLEY_DIAMETER) : customization.pulleyDiameter,
+      pulleyDiameter: !isToothedPulleyGroove(groove) ? (customization.pulleyDiameter ?? DEFAULT_PULLEY_DIAMETER) : customization.pulleyDiameter,
       pulleyGrooveAngle: groove === "v" ? (customization.pulleyGrooveAngle ?? DEFAULT_PULLEY_GROOVE_ANGLE) : customization.pulleyGrooveAngle,
       pulleyGrooveDepth: groove === "v" ? (customization.pulleyGrooveDepth ?? DEFAULT_PULLEY_GROOVE_DEPTH) : customization.pulleyGrooveDepth,
       pulleyGrooveWidth: groove === "v" ? (customization.pulleyGrooveWidth ?? DEFAULT_PULLEY_GROOVE_WIDTH) : customization.pulleyGrooveWidth,
@@ -2539,8 +2541,8 @@ export function makeShapeFromAsset(
       pulleyV2: true as const,
     };
     const acrossAsked = customization.width ?? customization.depth;
-    const widthAsked = groove === "gt2" ? (customization.teeth === undefined ? acrossAsked : undefined) : (customization.pulleyDiameter === undefined ? acrossAsked : undefined);
-    const heightAsked = groove === "gt2"
+    const widthAsked = isToothedPulleyGroove(groove) ? (customization.teeth === undefined ? acrossAsked : undefined) : (customization.pulleyDiameter === undefined ? acrossAsked : undefined);
+    const heightAsked = isToothedPulleyGroove(groove)
       ? (customization.pulleyBeltWidth === undefined ? customization.height : undefined)
       : groove === "v"
         ? (customization.pulleyGrooveWidth === undefined ? customization.height : undefined)

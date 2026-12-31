@@ -60,6 +60,8 @@ layerling でのパーツ作りは、どれもシェイプから始まります�
 
 ライブラリのすべてのシェイプをセクションごとに、画像と名前つきでまとめました。一覧の上にあるボタンを押すと、この一覧だけを印刷したり PDF として保存したりできます。印刷すると各シェイプの下にメモ用の線が入ります。
 
+すべての図形の全設定、その範囲と働きは[図形カタログ（PDF、英語）](https://layerling.com/downloads/layerling-shapes.pdf)にもまとめてあります。
+
 {{shape-sheet}}
 
 **{{ui:library.section.basic}}**
@@ -147,7 +149,7 @@ layerling でのパーツ作りは、どれもシェイプから始まります�
 | {{ui:shape.gear}} | {{ui:inspector.gearType}}で平歯車、はすば歯車、やまば歯車、かさ歯車、内歯車、ラック、ウォーム、ウォームホイール、ラチェットを作れます。噛み合わせる歯車同士は{{ui:prop.gearModule}}を同じ値にしてください。 |
 | {{ui:shape.wormGearSet}} | ウォームとカーブしたウォームホイールを噛み合った位置関係のまま配置し、省スペースで高減速比の直角ドライブをすぐ作れます。 |
 | {{ui:shape.hirth}} | 上下反転したコピー同士が一定角度ごとにガッチリ噛み合う歯付きカップリング円板です。{{ui:prop.hirthProfile}}を{{ui:hirth.profileSaw}}に切り替えると一方向ラチェットになります。 |
-| {{ui:shape.pulley}} | フランジ、ハブ、モーター軸またはベアリング用の穴を備えたGT2タイミングベルト・Vベルト用プーリーです。{{ui:prop.pulleyGroove}}でベルト種類を選び、{{ui:prop.pulleyBearing}}でベアリング座を追加できます。 |
+| {{ui:shape.pulley}} | フランジ、ハブ、モーター軸またはベアリング用の穴を備えたGT2/HTD/T5/AT5タイミングベルト・Vベルト用プーリーです。{{ui:prop.pulleyGroove}}でベルト種類を選び、{{ui:prop.pulleyBearing}}でベアリング座を追加できます。 |
 | {{ui:shape.ropePulley}} | ひも、ロープ、ワイヤー用の丸底溝と両側フランジを持つ滑車ホイールで、オプションで{{ui:prop.pulleyBearing}}も付けられます。 |
 | {{ui:shape.bearing}} | 外れない2つのリングがサポートなしで一体印刷できる滑り軸受です。608などの{{ui:prop.bearingPreset}}を選び、お使いのプリンターに合わせて{{ui:prop.bearingClearance}}を調整してください。 |
 

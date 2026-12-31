@@ -60,6 +60,8 @@ The {{ui:shape.polygon}} has the {{ui:prop.cornerFillet}} slider under {{ui:prop
 
 Every shape of the library in its sections, with its picture and name. The button above the list prints this overview on its own or saves it as a PDF; on the printout there is a line under each shape for notes of your own.
 
+Every shape with every setting, its range and what it does is also in the [shape catalogue (PDF)](https://layerling.com/downloads/layerling-shapes.pdf).
+
 {{shape-sheet}}
 
 **{{ui:library.section.basic}}**
@@ -147,7 +149,7 @@ Every shape of the library in its sections, with its picture and name. The butto
 | {{ui:shape.gear}} | Builds spur, helical, herringbone, bevel, internal ring, rack, worm, worm wheel and ratchet gears under {{ui:inspector.gearType}}. Mating gears need the same {{ui:prop.gearModule}} to mesh. |
 | {{ui:shape.wormGearSet}} | Places a matching worm and curved worm wheel already lined up in mesh for compact right-angle drives with high gear reduction. |
 | {{ui:shape.hirth}} | A toothed coupling disc that locks together with a flipped copy of itself at fixed angles. Switch {{ui:prop.hirthProfile}} to {{ui:hirth.profileSaw}} for a one-way ratchet. |
-| {{ui:shape.pulley}} | A GT2 timing-belt or V-belt pulley with flanges, hub and motor-shaft or bearing bore. Choose the belt type under {{ui:prop.pulleyGroove}} and add a bearing seat under {{ui:prop.pulleyBearing}}. |
+| {{ui:shape.pulley}} | A GT2/HTD/T5/AT5 timing-belt or V-belt pulley with flanges, hub and motor-shaft or bearing bore. Choose the belt type under {{ui:prop.pulleyGroove}} and add a bearing seat under {{ui:prop.pulleyBearing}}. |
 | {{ui:shape.ropePulley}} | A grooved pulley wheel with a round channel and side flanges for cords, strings and cables, with an optional {{ui:prop.pulleyBearing}}. |
 | {{ui:shape.bearing}} | A print-in-place plain bearing of two captive rings that turns without supports. Pick a {{ui:prop.bearingPreset}} such as 608 and tune {{ui:prop.bearingClearance}} for your printer. |
 

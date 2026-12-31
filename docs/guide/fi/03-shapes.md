@@ -60,6 +60,8 @@ Asetus {{ui:prop.polygonFlat}} kääntää monikulmiota puolen sivun verran niin
 
 Kaikki kirjaston muodot omissa osioissaan, jokainen kuvan ja nimen kanssa. Luettelon yläpuolella oleva painike tulostaa yleiskatsauksen sellaisenaan tai tallentaa sen PDF-tiedostona; tulosteessa jokaisen muodon alla on viiva omia muistiinpanoja varten.
 
+Jokainen muoto kaikkine asetuksineen, arvoalueineen ja vaikutuksineen on myös [muotoluettelossa (PDF, englanniksi)](https://layerling.com/downloads/layerling-shapes.pdf).
+
 {{shape-sheet}}
 
 **{{ui:library.section.basic}}**
@@ -147,7 +149,7 @@ Kaikki kirjaston muodot omissa osioissaan, jokainen kuvan ja nimen kanssa. Luett
 | {{ui:shape.gear}} | Luo suora-, vino-, nuoli-, kartio-, sisä-, hammastanko-, mato-, kierukkapyörä- ja räikkähammaspyöriä kohdasta {{ui:inspector.gearType}}. Toisiinsa kytkeytyvillä rattailla on oltava sama {{ui:prop.gearModule}}. |
 | {{ui:shape.wormGearSet}} | Asettaa valmiiksi kohdistetun matoruuvin ja kaarevan kierukkapyörän kosketukseen kompakteja suuren välityssuhteen kulmavaihteita varten. |
 | {{ui:shape.hirth}} | Hammastettu kytkinlevy, joka lukittuu kiinteisiin kulmiin käännetyn kopionsa kanssa. Vaihda {{ui:prop.hirthProfile}} valintaan {{ui:hirth.profileSaw}} yksisuuntaista räikkää varten. |
-| {{ui:shape.pulley}} | GT2-hammashihnapyörä tai kiilahihnapyörä laipoilla, navalla sekä moottoriakseli- tai laakerireiällä. Valitse hihnatyyppi kohdasta {{ui:prop.pulleyGroove}} ja lisää laakeripesä kohdasta {{ui:prop.pulleyBearing}}. |
+| {{ui:shape.pulley}} | GT2/HTD/T5/AT5-hammashihnapyörä tai kiilahihnapyörä laipoilla, navalla sekä moottoriakseli- tai laakerireiällä. Valitse hihnatyyppi kohdasta {{ui:prop.pulleyGroove}} ja lisää laakeripesä kohdasta {{ui:prop.pulleyBearing}}. |
 | {{ui:shape.ropePulley}} | Pyöreäurainen ja sivulaipallinen köysipyörä naruille, köysille ja vaijereille, valinnaisella asetuksella {{ui:prop.pulleyBearing}}. |
 | {{ui:shape.bearing}} | Yhtenä kappaleena tulostuva liukulaakeri kahdesta sisäkkäisestä renkaasta, joka pyörii ilman tukia. Valitse {{ui:prop.bearingPreset}} kuten 608 ja säädä {{ui:prop.bearingClearance}} tulostimellesi sopivaksi. |
 
