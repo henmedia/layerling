@@ -52,14 +52,14 @@
   },
   {
     "title": {
-      "en": "Large designs: saving holds clicks back less",
-      "de": "Große Entwürfe: Speichern bremst Klicks weniger",
-      "da": "Store designs: at gemme forsinker klik mindre"
+      "en": "Large designs: much smaller history, faster saving",
+      "de": "Große Entwürfe: viel kleinerer Verlauf, schnelleres Speichern",
+      "da": "Store designs: meget mindre historik, hurtigere gemning"
     },
     "body": {
-      "en": "With a long history, the automatic save could hold back a click or a key for a moment. It now takes its turns in small pieces and lets your input in between. With a reported design, the stop at each further save fell from about 0.3 to 0.15 seconds.",
-      "de": "Bei langem Verlauf konnte das automatische Speichern einen Klick oder Tastendruck kurz aufhalten. Es arbeitet jetzt in kleinen Stücken und lässt Eingaben dazwischen durch. Bei einem gemeldeten Entwurf sank der Stopp bei jedem weiteren Speichern von etwa 0,3 auf 0,15 Sekunden.",
-      "da": "Med en lang historik kunne den automatiske gemning holde et klik eller et tastetryk tilbage et øjeblik. Nu arbejder den i små bidder og lukker dine input ind imellem. Med et indrapporteret design faldt stoppet ved hver efterfølgende gemning fra cirka 0,3 til 0,15 sekunder."
+      "en": "A long history used to store every body again at each step. Now each unchanged body is stored once: with a reported design the data fell from 46 to 3 MB and saving takes about a fifth of the time. Such a .lyl file needs this version or newer to open.",
+      "de": "Ein langer Verlauf speicherte bisher bei jedem Schritt jeden Körper neu. Jetzt wird jeder unveränderte Körper nur einmal gespeichert: Bei einem gemeldeten Entwurf schrumpften die Daten von 46 auf 3 MB, und Speichern braucht etwa ein Fünftel der Zeit. Eine solche .lyl-Datei braucht zum Öffnen diese Version oder eine neuere.",
+      "da": "En lang historik gemte før hvert legeme igen ved hvert trin. Nu gemmes hvert uændret legeme kun én gang: Med et indrapporteret design faldt dataene fra 46 til 3 MB, og det tager cirka en femtedel af tiden at gemme. Sådan en .lyl-fil kræver denne version eller nyere for at kunne åbnes."
     }
   }
 ]
