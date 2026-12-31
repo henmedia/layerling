@@ -14,6 +14,8 @@ import {
   showsInchFractions,
 } from "@/lib/measurementUnits";
 import { selectWholeValue } from "@/lib/numberField";
+import { steppedFieldText } from "@/lib/wheelAnyField";
+import { lengthFieldWheelStep } from "@/lib/wheelValueStep";
 import type { MeasurementAccuracy, WorkplaneWorkspaceSettings } from "@/types/layerling";
 
 export type SettingsLengthWorkspace = Pick<WorkplaneWorkspaceSettings, "units" | "scale" | "accuracy"> & {
@@ -125,6 +127,43 @@ export function formatPresetLengthWithUnit(
   const unit = lengthDisplayUnit(workspace);
   const precision = (unit.label === "ft" ? Math.max(workspace.accuracy, 4) : 6) as MeasurementAccuracy;
   return formatLengthWithUnit(valueMm, { ...workspace, accuracy: precision });
+}
+
+/**
+ * Computes one keyboard/wheel step in display units for a SettingsLengthInput.
+ * Short-range fields (span < 2 display units, e.g. printer play 0..1 mm in mm/cm/in/ft) step finely
+ * instead of jumping to the maximum in a single notch.
+ */
+export function settingsLengthStep(
+  workspace: SettingsLengthWorkspace,
+  wheelStep: "length" | "off",
+  minDisplay?: number,
+  maxDisplay?: number,
+  currentDisplay?: number,
+): number {
+  const unit = lengthDisplayUnit(workspace);
+  const span = minDisplay !== undefined && maxDisplay !== undefined && Number.isFinite(minDisplay) && Number.isFinite(maxDisplay)
+    ? Math.abs(maxDisplay - minDisplay)
+    : Number.POSITIVE_INFINITY;
+  if (span < 2) {
+    if (span >= 0.2) return 0.01;
+    if (span >= 0.02) return 0.001;
+    return 0.0001;
+  }
+  if (wheelStep === "off" && currentDisplay !== undefined && Number.isFinite(currentDisplay)) {
+    const abs = Math.abs(currentDisplay);
+    if (abs > 0 && abs < 0.05) return 0.001;
+    if (abs < 1) return 0.01;
+    if (abs < 5) return 0.1;
+  }
+  const auto = unit.label === "in"
+    ? (showsInchFractions(workspace) ? 1 / 16 : 0.1)
+    : (unit.label === "ft" || unit.label === "m" ? 0.1 : 1);
+  if (wheelStep === "length") {
+    const configured = lengthFieldWheelStep(auto);
+    if (Number.isFinite(configured) && configured > 0 && configured < span / 2) return configured;
+  }
+  return auto;
 }
 
 /**
@@ -241,6 +280,19 @@ export function SettingsLengthInput({
     onCommitMm(cleanConvertedMm(rawMm));
   };
 
+  const displayMin = minMm !== undefined && Number.isFinite(minMm)
+    ? millimetersToDisplay(minMm, workspace)
+    : undefined;
+  const displayMax = maxMm !== undefined && Number.isFinite(maxMm)
+    ? millimetersToDisplay(maxMm, workspace)
+    : undefined;
+  const wheelMin = wheelStep === "length" ? displayMin : undefined;
+  const wheelMax = wheelStep === "length" ? displayMax : undefined;
+  const shortRangeSpan = wheelMin !== undefined && wheelMax !== undefined ? Math.abs(wheelMax - wheelMin) : Number.POSITIVE_INFINITY;
+  const wheelStepAttr = wheelStep === "length" && shortRangeSpan < 2
+    ? String(settingsLengthStep(workspace, "length", wheelMin, wheelMax))
+    : wheelStep;
+
   const onKeyDown = (event: ReactKeyboardEvent<HTMLInputElement>) => {
     if (event.nativeEvent.isComposing || event.keyCode === 229) return;
     if (event.key === "Enter") {
@@ -254,15 +306,32 @@ export function SettingsLengthInput({
       openedWithRef.current = null;
       setDraft(null);
       event.currentTarget.blur();
+    } else if ((event.key === "ArrowUp" || event.key === "ArrowDown") && !disabled && !event.metaKey) {
+      const currentText = draftRef.current ?? event.currentTarget.value;
+      const currentNum = parseLengthInput(currentText, workspace);
+      const step = settingsLengthStep(workspace, wheelStep, displayMin, displayMax, currentNum);
+      const arrowMin = displayMin ?? (wheelStep === "off" ? 0 : undefined);
+      const next = steppedFieldText(
+        currentText,
+        event.key === "ArrowUp" ? 1 : -1,
+        step,
+        { shift: event.shiftKey, ctrl: event.ctrlKey, alt: event.altKey },
+        arrowMin,
+        displayMax,
+      );
+      if (next !== null) {
+        event.preventDefault();
+        cancelledRef.current = false;
+        editedRef.current = true;
+        if (openedWithRef.current === null) openedWithRef.current = shown;
+        setDraft(next);
+        const input = event.currentTarget;
+        window.requestAnimationFrame(() => {
+          if (input.ownerDocument.activeElement === input) selectWholeValue(input);
+        });
+      }
     }
   };
-
-  const wheelMin = wheelStep === "length" && minMm !== undefined && Number.isFinite(minMm)
-    ? millimetersToDisplay(minMm, workspace)
-    : undefined;
-  const wheelMax = wheelStep === "length" && maxMm !== undefined && Number.isFinite(maxMm)
-    ? millimetersToDisplay(maxMm, workspace)
-    : undefined;
 
   return (
     <input
@@ -271,7 +340,7 @@ export function SettingsLengthInput({
       type="text"
       dir="ltr"
       inputMode={unit.label === "in" || (minMm !== undefined && minMm < 0) ? "text" : "decimal"}
-      data-wheel-step={wheelStep}
+      data-wheel-step={wheelStepAttr}
       data-wheel-min={wheelMin}
       data-wheel-max={wheelMax}
       placeholder={placeholder}
