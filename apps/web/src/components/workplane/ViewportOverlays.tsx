@@ -2700,7 +2700,8 @@ export function syncCornerRulerWorldLines(state: ThreeState, rulers: CornerRuler
     geometry.setPositions(lifted);
     // One material per look, kept (marked cached, so disposeChildren leaves it): a new one at every step of a
     // drag let three.js drop the compiled shaders with the old one and compile them again (Antigravity round 31).
-    const key = `ruler:${style.color}:${style.width}:${style.opacity}:${style.dashed ? 1 : 0}:${ruler.occlude ? 1 : 0}`;
+    // The colour is set on it instead of being part of the key, or every colour tried in the settings would stay.
+    const key = `ruler:${style.width}:${style.opacity}:${style.dashed ? 1 : 0}:${ruler.occlude ? 1 : 0}`;
     let material = sharedOverlayMaterials.get(key) as LineMaterial | undefined;
     if (!material) {
       material = new LineMaterial({
@@ -2726,6 +2727,7 @@ export function syncCornerRulerWorldLines(state: ThreeState, rulers: CornerRuler
       material.userData.cached = true;
       sharedOverlayMaterials.set(key, material);
     }
+    material.color.set(style.color);
     material.resolution.set(Math.max(1, rect.width), Math.max(1, rect.height));
     const object = new LineSegments2(geometry, material);
     if (style.dashed) object.computeLineDistances();

@@ -63,6 +63,16 @@ describe("the framing square's own colour", () => {
     expect(drawnColors("light", state)).toEqual(plain);
   });
 
+  it("keeps the same line materials however many colours are tried", () => {
+    const state = viewState();
+    const materials = () => state.cornerRulerLayer.children.map((child) => (child as THREE.Mesh).material);
+    drawnColors("light", state);
+    const first = materials();
+    setCornerRulerColor("#00a6c8");
+    drawnColors("light", state);
+    materials().forEach((material, index) => expect(material).toBe(first[index]));
+  });
+
   it("travels in the settings file; an older file or a wrong value leaves it", () => {
     setCornerRulerColor("#f5c400");
     const text = settingsFileText(browserSettingsFile());
