@@ -248,12 +248,15 @@ function cutBodyShape(shape: WorkplaneShape, mesh: MeshData): WorkplaneShape | n
   const made = clearanceMeshShape(shape.id, displayShapeName(shape), shape.color, positions);
   if (!made) return null;
   const scope = exportBundleScopeOf(shape);
+  // The cut body starts from its size now: how much its levers had grown goes along.
+  const growth = leversGrowth(shape);
   return {
     ...made,
     ...(scope ? { exportBundleScope: scope } : {}),
     ...(shape.supportRibFor ? { supportRibFor: shape.supportRibFor } : {}),
     ...(shape.breakawayBase ? { breakawayBase: shape.breakawayBase } : {}),
-    ...(shape.groupedShapes?.length ? { clearanceIds: idsWithin(shape), clearanceGrowth: leversGrowth(shape) ?? 1 } : {}),
+    ...(shape.groupedShapes?.length ? { clearanceIds: idsWithin(shape) } : {}),
+    ...(growth !== null ? { clearanceGrowth: growth } : {}),
   } as ExportScopedShape;
 }
 
@@ -279,7 +282,10 @@ function heldByLatchTabs(a: WorkplaneShape, b: WorkplaneShape, common: ManifoldS
 function leversGrowth(shape: WorkplaneShape & { clearanceGrowth?: number }): number | null {
   if (shape.clearanceGrowth !== undefined) return shape.clearanceGrowth;
   const mesh = shape.importedMesh;
-  const before = mesh ? mesh.baseWidth * mesh.baseDepth * mesh.baseHeight : 0;
+  // A plain group has no mesh of its own, but the size it was grouped at.
+  const before = mesh
+    ? mesh.baseWidth * mesh.baseDepth * mesh.baseHeight
+    : (shape.groupedBaseWidth ?? 0) * (shape.groupedBaseDepth ?? 0) * (shape.groupedBaseHeight ?? 0);
   const own = before > 0 ? (shape.width * shape.depth * shape.height) / before : 1;
   if (shape.id.includes(LATCH_LEVERS_ID)) return own;
   for (const part of shape.groupedShapes ?? []) {
