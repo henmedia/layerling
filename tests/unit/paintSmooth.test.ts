@@ -144,6 +144,34 @@ describe("smoothing the borders between painted colours", () => {
     expect(paintSmoothLines(once.mesh, neighboursOf(once.mesh), { strength: 2, angle: 45 })).toBeNull();
   });
 
+  it("takes fine steps out whatever the strength: a great one leaves none standing between its points", () => {
+    // Steps of 0.3 mm along a slanted line some 23.4 mm long; left as they are, the border is 25.1 mm.
+    const slanted = () => plate(67, 0.3, (x, z) => (x + 0.6 * z < 15.075 ? RED : null));
+    expect(borderLength(slanted())).toBeGreaterThan(25);
+    for (const strength of [2, 5, 10, 20, 50]) {
+      const result = smooth(slanted(), { strength });
+      expect(result, `strength ${strength}`).not.toBeNull();
+      expect(borderLength(result!.mesh), `strength ${strength}`).toBeLessThan(23.8);
+      // Away from its ends, which stay where they are, the border runs along the line the steps followed.
+      const off = Math.max(...borderPoints(result!.mesh).filter(([, , z]) => z > 3 && z < 17).map(([x, , z]) => Math.abs(x + 0.6 * z - 15.075) / Math.hypot(1, 0.6)));
+      expect(off, `strength ${strength}`).toBeLessThan(0.15);
+      expect(areaOf(result!.mesh, (color) => color === RED) / areaOf(slanted(), (color) => color === RED)).toBeCloseTo(1, 2);
+    }
+  });
+
+  it("leaves a border on a ball alone once it is smooth: a second pass does not move it again", () => {
+    const painted = () => paintBy(ball(5, 20), (x, y, z) => (x * 0.5 + y * 0.8 + z * 0.3 > 6 ? RED : y < -8 && Math.hypot(x - 4, z + 3) < 9 ? BLUE : null));
+    for (const strength of [2, 6]) {
+      const once = smooth(painted(), { strength })!;
+      expect(borderLength(once.mesh)).toBeLessThan(borderLength(painted()) * 0.9);
+      const twice = smooth(once.mesh, { strength });
+      // Nothing, or a stretch here and there: not the whole border laid anew by every pass.
+      expect(twice?.moved ?? 0, `strength ${strength}`).toBeLessThan(once.moved * 0.1);
+      const thrice = twice ? smooth(twice.mesh, { strength }) : null;
+      expect(thrice?.moved ?? 0, `strength ${strength}`).toBeLessThan(once.moved * 0.05);
+    }
+  });
+
   it("does not draw a round patch together: a jagged disc stays a disc of its size", () => {
     const mesh = plate(60, 0.4, (x, z) => (Math.hypot(x - 12, z - 12) < 6 ? RED : null));
     const result = smooth(mesh)!;

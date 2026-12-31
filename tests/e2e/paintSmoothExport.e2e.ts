@@ -139,11 +139,16 @@ describe("a 3MF painted on its triangles in a slicer, with its borders smoothed"
     const smoothed = { ...shape, paint: [...shape.paint!, smooth] };
     expect(paintedBodyMesh(smoothed)).toMatchObject({ skipped: 0 });
     expect(paintedBodyMesh(smoothed)!.smoothLimited).toBeFalsy();
+    // Smooth now, the borders are left alone: of two more strokes one at least finds nothing to do and is left out.
+    expect(paintedBodyMesh({ ...shape, paint: [...shape.paint!, smooth, smooth, smooth] })!.skipped).toBeGreaterThanOrEqual(1);
     const out = await exportedFor3mf(smoothed);
     const after = measured(out.mesh, out.colors, RED);
     expect(meshIsClosed(out.mesh.faces, out.mesh.vertices.length)).toBe(true);
-    // The steps along the triangles are gone: the border is clearly shorter, and the red cap kept its size.
-    expect(after.border).toBeLessThan(before.border * 0.9);
+    // The steps along the triangles, 1.75 mm long, are gone at 2 mm: the border is the ring round the cap, some 123 mm,
+    // where it was 180 mm along the triangles. The red cap kept its size.
+    expect(before.border).toBeGreaterThan(175);
+    expect(after.border).toBeLessThan(126);
+    expect(after.border).toBeGreaterThan(121);
     expect(after.area / before.area).toBeGreaterThan(0.98);
     expect(after.area / before.area).toBeLessThan(1.02);
     // The ball itself is as it was: the same surface in all, and not many more triangles than before.

@@ -55,8 +55,12 @@ export const PAINT_SMOOTH_MIN_ANGLE = 5;
 export const PAINT_SMOOTH_MAX_ANGLE = 180;
 export const PAINT_SMOOTH_DEFAULT_ANGLE = 45;
 
-/** A wave as long as the strength is brought down to about a tenth: the spline's half-way length is this many times the strength. */
-const CUT_SHARE = 1.45;
+/**
+ * The spline's half-way length is this many times the strength: a line that runs in steps as long as the strength, a
+ * zigzag twice that from one tip to the next, is brought down to about a tenth, so the steps one can measure on the
+ * body are the length to set. Paint that follows triangles 1.75 mm long is smooth after one pass at 2 mm.
+ */
+const CUT_SHARE = 2.9;
 /** A line is taken at this many points per half-way length. */
 const SAMPLES_PER_CUT = 8;
 /** A corner's turn is measured between the points half this many and this many either side: half and the whole half-way length off. */
@@ -68,6 +72,12 @@ const KEEP = 0.02;
  * nozzle lays, nothing a print shows. Not more for a greater strength: fine steps are to go whatever the strength.
  */
 const WORTH = 0.04;
+/**
+ * ... and a stretch whose new course is not at least this share shorter than its old one was smooth already. A line that
+ * runs in steps or shakes is longer than the smooth line through it; one that is smooth would only be moved a little, the
+ * same again by every further pass, and is left where it lies.
+ */
+const SHORTER = 0.01;
 /** Two corners of the mesh closer than this, in mm, are one: well over what a later cut welds (PAINT_WELD). */
 const SNAP = 1e-3;
 /** A line of the mesh is taken with at most this many points. */
@@ -947,12 +957,9 @@ function plannedStretches(mesh: SmoothMesh, borders: Borders, options: PaintSmoo
         return Math.hypot(x - out[index * 3] * up, y - out[index * 3 + 1] * up, z - out[index * 3 + 2] * up);
       };
       const off = new Float64Array(samples);
-      let any = false;
       for (let index = 0; index < samples; index += 1) {
         off[index] = beside(course.points[index * 3] - course.old[index * 3], course.points[index * 3 + 1] - course.old[index * 3 + 1], course.points[index * 3 + 2] - course.old[index * 3 + 2], index);
-        if (off[index] > worth) any = true;
       }
-      if (!any) continue;
       const cornerId = (place: number) => chain.corners[(run.start + place) % count];
       // How far along the run each point of the course lies, from the run's first corner on. A closed run's course
       // begins where it likes (at its first corner of the border): `lowest` is the point of it that lies first along the run.
@@ -984,14 +991,34 @@ function plannedStretches(mesh: SmoothMesh, borders: Borders, options: PaintSmoo
       const places = run.closed ? run.edges : run.edges + 1;
       const still: number[] = [];
       const there: Vec = [0, 0, 0];
+      // How far each corner of the old line lies from the new course. The points of the course alone do not tell: with
+      // a great strength they lie far apart, and fine steps between two of them were taken for a line that does not move.
+      const away = new Float64Array(places);
+      let any = false;
       for (let place = 0; place < places; place += 1) {
         const id = cornerId(place) * 3;
         const [one, other] = courseAt(runAt[place], there);
+        away[place] = beside(there[0] - p[id], there[1] - p[id + 1], there[2] - p[id + 2], one);
         // Between two points of the course that did not move, the course is the old line, though the straight piece
         // between them cuts the old line's corners: a border the brush did not reach is left exactly as it was.
-        if ((off[one] <= KEEP / 4 && off[other] <= KEEP / 4) || beside(there[0] - p[id], there[1] - p[id + 1], there[2] - p[id + 2], one) <= KEEP) still.push(place);
+        if ((off[one] <= KEEP / 4 && off[other] <= KEEP / 4) || away[place] <= KEEP) still.push(place);
+        else if (away[place] > worth) any = true;
       }
-      const stretchOf = (points: number[], kept: boolean[], offs: number[], ups: number[], from: number, to: number, closed: boolean) => {
+      if (!any && !off.some((value) => value > worth)) continue;
+      /** The old line's corners from one place on to another, for a closed run round to it: what they add to the room between the two courses. */
+      const cornersBetween = (fromPlace: number, steps: number) => {
+        let moves = false;
+        let area = 0;
+        for (let step = 1; step < steps; step += 1) {
+          const place = run.closed ? (fromPlace + step) % places : fromPlace + step;
+          if (away[place] > worth) moves = true;
+          const before = place > 0 ? runAt[place] - runAt[place - 1] : run.closed ? runLength - runAt[run.edges - 1] : 0;
+          const after = place < run.edges ? runAt[place + 1] - runAt[place] : 0;
+          area += (away[place] * (before + after)) / 2;
+        }
+        return { moves, area };
+      };
+      const stretchOf = (points: number[], kept: boolean[], offs: number[], ups: number[], from: number, to: number, closed: boolean, old: number, room: number) => {
         const order = thinned(points, kept, ups);
         const targets: number[] = [];
         (closed ? order : order.slice(1, -1)).forEach((place) => targets.push(points[place * 3], points[place * 3 + 1], points[place * 3 + 2]));
@@ -1004,12 +1031,14 @@ function plannedStretches(mesh: SmoothMesh, borders: Borders, options: PaintSmoo
           area += ((offs[place] + offs[next]) / 2) * step;
           length += step;
         }
+        // Smooth already: the new course would be the old one moved a little, not a shorter one.
+        if (old - length < SHORTER * old) return;
         // Between two corners the new course may be the straight way from one to the other, with no point between.
-        if (targets.length || !closed) stretches.push({ a: chain.a, b: chain.b, from, to, closed, targets, area, length });
+        if (targets.length || !closed) stretches.push({ a: chain.a, b: chain.b, from, to, closed, targets, area: area + room, length });
       };
       if (!still.length) {
         // Round to itself with no corner left where it was: the whole line takes a new course.
-        stretchOf(course.points, course.kept, Array.from(off), Array.from(out), chain.corners[run.start], chain.corners[run.start], true);
+        stretchOf(course.points, course.kept, Array.from(off), Array.from(out), chain.corners[run.start], chain.corners[run.start], true, runLength, cornersBetween(0, places + 1).area);
         continue;
       }
       const spans = run.closed ? still.length : still.length - 1;
@@ -1025,7 +1054,9 @@ function plannedStretches(mesh: SmoothMesh, borders: Borders, options: PaintSmoo
         const kept = [true];
         const offs = [0];
         const ups: number[] = [];
-        let moves = false;
+        // The old line's own corners between the two, and how far the new course leaves them.
+        const between = cornersBetween(fromPlace, toPlace > fromPlace ? toPlace - fromPlace : places - fromPlace + toPlace);
+        let moves = between.moves;
         // The points of the course between the two corners, in order: from the first one past the corner it begins at.
         let low = 0;
         let high = samples;
@@ -1049,11 +1080,16 @@ function plannedStretches(mesh: SmoothMesh, borders: Borders, options: PaintSmoo
           if (off[sample] > worth) moves = true;
         }
         if (!moves) continue;
+        if (!ups.length) {
+          // No point of the course between the two: the direction there is that of the course's point before them.
+          const [beside] = courseAt(fromLength, there);
+          ups.push(out[beside * 3], out[beside * 3 + 1], out[beside * 3 + 2]);
+        }
         points.push(p[toId * 3], p[toId * 3 + 1], p[toId * 3 + 2]);
         kept.push(true);
         offs.push(0);
         ups.push(ups[ups.length - 3], ups[ups.length - 2], ups[ups.length - 1]);
-        stretchOf(points, kept, offs, ups, fromId, toId, false);
+        stretchOf(points, kept, offs, ups, fromId, toId, false, span, between.area);
       }
     }
   }
