@@ -78,19 +78,20 @@ export function PaintPanel({
   const colorInputRef = useRef<HTMLInputElement>(null);
   const changeRef = useRef(onChange);
   changeRef.current = onChange;
+  const smoothing = settings.mode === "smooth";
   // The browser's picker reports every movement; the colour counts when it is closed (the change event), as on the colour card.
+  // The tool that smooths shows no colours: coming back from it, the picker is a new one and is listened to anew.
   useEffect(() => {
     const input = colorInputRef.current;
     if (!input) return;
     const commit = () => changeRef.current({ color: input.value, erase: false });
     input.addEventListener("change", commit);
     return () => input.removeEventListener("change", commit);
-  }, []);
+  }, [smoothing]);
   useEffect(() => {
     const input = colorInputRef.current;
     if (input && input.value.toLowerCase() !== settings.color.toLowerCase()) input.value = settings.color;
-  }, [settings.color]);
-  const smoothing = settings.mode === "smooth";
+  }, [settings.color, smoothing]);
   // The brush that smooths has no colour, so no eraser either.
   const hint = picking ? t("paint.hint.pick") : settings.mode === "smooth" ? t("paint.hint.smooth") : settings.erase ? t(`paint.hint.erase.${settings.mode}`) : t(`paint.hint.${settings.mode}`);
   const mirrored = settings.mirrorX || settings.mirrorY || settings.mirrorZ;

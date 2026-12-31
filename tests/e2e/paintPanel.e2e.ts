@@ -113,6 +113,32 @@ describe("the paint tool's window", () => {
     expect(shown("Keep corners and edges from")).toEqual(["45", "°"]);
   });
 
+  it("still takes a colour of one's own after the tool that smooths was used, or was the one the panel opened with", () => {
+    const calls: string[] = [];
+    container = document.createElement("div");
+    document.body.appendChild(container);
+    root = createRoot(container);
+    const show = (mode: PaintToolSettings["mode"]) => act(() => root!.render(createElement(PaintPanel, {
+      targetName: "Box", settings: normalizePaintTool({ ...DEFAULT_PAINT_TOOL, color: "#2f9e44", mode }), colors: ["#1c7ed6"], strokes: 1, wholeFaces: false,
+      workspace: DEFAULT_WORKPLANE_WORKSPACE, onChange: (patch) => calls.push(JSON.stringify(patch)), onPickColor: () => {}, onReplaceColor: () => {},
+      onClear: () => {}, onFillGaps: () => {}, onSmoothAll: () => {}, onClose: () => {},
+    })));
+    const pick = (color: string) => {
+      const input = container!.querySelector<HTMLInputElement>("input[type=color]")!;
+      input.value = color;
+      act(() => { input.dispatchEvent(new Event("change", { bubbles: true })); });
+    };
+    // Opened with the tool that smooths, as it was left the last time: no picker yet.
+    show("smooth");
+    expect(container.querySelector("input[type=color]")).toBeNull();
+    show("brush");
+    pick("#123456");
+    show("smooth");
+    show("circle");
+    pick("#654321");
+    expect(calls).toEqual([JSON.stringify({ color: "#123456", erase: false }), JSON.stringify({ color: "#654321", erase: false })]);
+  });
+
   it("offers nothing to smooth all at once while the bodies carry no paint", () => {
     const { panel } = mount({ settings: { mode: "smooth" }, strokes: 0 });
     expect(button(panel, "Smooth all borders")?.disabled).toBe(true);
