@@ -10721,6 +10721,7 @@ export const MESSAGES_FR: Partial<Record<MessageKey | PluralMessageKey, string>>
   "tyre.ribsHint": "Une couronne de courtes nervures en relief sur le flanc. 0 pour aucune.",
   "tyre.relief": "Hauteur des anneaux et du texte",
   "tyre.reliefHint": "De combien les anneaux, les nervures et les lettres dépassent du flanc.",
+  "tyre.sidewallFull": "The sidewall has too little room. Some of the rings, ribs or writing are left out.",
   "tyre.innerSide": "Aussi sur le côté intérieur",
   "tyre.innerSideHint": "Place aussi les anneaux, les nervures et le texte sur le flanc intérieur. Le pneu repose sur ce côté à l'impression, il leur faut donc des supports à cet endroit. Laissez cette option désactivée pour un pneu qui s'imprime à plat.",
   "tyre.widened": "Le pneu est plus étroit que les rebords de la jante. Il est élargi à leur largeur.",

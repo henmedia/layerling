@@ -11518,6 +11518,7 @@ export const MESSAGES_SL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "tyre.ribsHint": "Venec kratkih izbočenih reber na bočnici. 0 za brez.",
   "tyre.relief": "Višina obročev in napisa",
   "tyre.reliefHint": "Kako daleč obroči, rebra in črke štrlijo iz bočnice.",
+  "tyre.sidewallFull": "The sidewall has too little room. Some of the rings, ribs or writing are left out.",
   "tyre.innerSide": "Tudi na notranji strani",
   "tyre.innerSideHint": "Obroče, rebra in napis postavi tudi na notranjo bočnico. Na tej strani pnevmatika med tiskom leži, zato tam potrebujejo podpore. Pusti izklopljeno pri pnevmatiki, ki se tiska leže.",
   "tyre.widened": "Pnevmatika je ožja od robov platišča. Razširi se na njuno širino.",

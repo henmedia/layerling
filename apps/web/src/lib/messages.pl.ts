@@ -11273,6 +11273,7 @@ export const MESSAGES_PL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "tyre.ribsHint": "Wieniec krótkich wypukłych żeberek na boku opony. 0 to brak.",
   "tyre.relief": "Wysokość pierścieni i napisu",
   "tyre.reliefHint": "Jak mocno pierścienie, żeberka i litery wystają z boku opony.",
+  "tyre.sidewallFull": "The sidewall has too little room. Some of the rings, ribs or writing are left out.",
   "tyre.innerSide": "Także po wewnętrznej stronie",
   "tyre.innerSideHint": "Dodaje pierścienie, żeberka i napis także na wewnętrznym boku. Na tej stronie opona leży podczas druku, więc wymagają tam podpór. Zostaw wyłączone dla opony drukowanej na leżąco.",
   "tyre.widened": "Opona jest węższa niż ranty felgi. Zostaje poszerzona do ich szerokości.",

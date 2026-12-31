@@ -10693,6 +10693,7 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "tyre.ribsHint": "Satu gelang rusuk timbul yang pendek pada dinding sisi. 0 untuk tiada.",
   "tyre.relief": "Tinggi gelang dan teks",
   "tyre.reliefHint": "Sejauh mana gelang, rusuk dan huruf menonjol dari dinding sisi.",
+  "tyre.sidewallFull": "The sidewall has too little room. Some of the rings, ribs or writing are left out.",
   "tyre.innerSide": "Juga pada sisi dalam",
   "tyre.innerSideHint": "Meletakkan gelang, rusuk dan teks pada dinding sisi dalam juga. Tayar terletak pada sisi ini semasa dicetak, jadi bahagian itu memerlukan sokongan di situ. Biarkan mati untuk tayar yang dicetak terbaring rata.",
   "tyre.widened": "Tayar lebih sempit daripada tepi rim. Tayar dibuat selebar tepi itu.",

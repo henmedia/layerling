@@ -10975,6 +10975,7 @@ export const MESSAGES_HE: Partial<Record<MessageKey | PluralMessageKey, string>>
   "tyre.ribsHint": "טבעת של צלעות קצרות ובולטות על דופן הצד. 0 ללא צלעות.",
   "tyre.relief": "גובה הטבעות והכיתוב",
   "tyre.reliefHint": "כמה הטבעות, הצלעות והאותיות בולטות מדופן הצד.",
+  "tyre.sidewallFull": "The sidewall has too little room. Some of the rings, ribs or writing are left out.",
   "tyre.innerSide": "גם בצד הפנימי",
   "tyre.innerSideHint": "שם את הטבעות, הצלעות והכיתוב גם על דופן הצד הפנימית. הצמיג שוכב על הצד הזה בהדפסה, ולכן הם צריכים שם תמיכות. השאירו כבוי לצמיג שמודפס שוכב בלי תמיכות.",
   "tyre.widened": "הצמיג צר מהשפות של החישוק. הוא נבנה ברוחב שלהן.",

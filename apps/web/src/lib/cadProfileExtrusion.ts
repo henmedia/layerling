@@ -12,7 +12,7 @@ import { LATTICE_TOWER_EXACT_MAX_RODS, latticeTowerNaturalSize, latticeTowerRodC
 import { PANEL_SCALE_EXACT_MAX_SOLIDS } from "@/lib/panelScale";
 import { panelScaleGlyphLoops, panelScaleResolvedLayout } from "@/lib/panelScaleText";
 import { wheelSettingsOf } from "@/lib/modelWheel";
-import { TYRE_EXACT_MAX_BLOCKS, TYRE_EXACT_MAX_LETTERS, tyrePlan, wheelNaturalSize } from "@/lib/modelWheelPlan";
+import { tyreMeshOnly, tyrePlan, wheelNaturalSize } from "@/lib/modelWheelPlan";
 import { tyreTextGlyphs } from "@/lib/modelWheelText";
 import { marbleTrackNaturalSize, marbleTrackSettings } from "@/lib/marbleTrack";
 import { houseRoofFaces } from "@/lib/houseRoof";
@@ -2966,7 +2966,7 @@ export function cadModifierEnclosureForShape(shape: WorkplaneShape, { forStep = 
     if (shape.kind === "rim") return { kind: "rim", fields, ...stretched, transform };
     const plan = tyrePlan(fields);
     // A tread of very many blocks keeps its mesh (TYRE_EXACT_MAX_BLOCKS), and so does a long line of writing.
-    if (plan.blocks > TYRE_EXACT_MAX_BLOCKS || (plan.text?.text.length ?? 0) > TYRE_EXACT_MAX_LETTERS) return null;
+    if (tyreMeshOnly(plan)) return null;
     const glyphs = tyreTextGlyphs(plan.text);
     // Without loaded fonts there are no letters: no exact body rather than one without its writing.
     if (plan.text && glyphs.length === 0) return null;

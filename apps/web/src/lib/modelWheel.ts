@@ -303,14 +303,30 @@ export function wheelSizesFromDesignation(designation: unknown, scale: unknown):
   };
 }
 
+/** The sizes a tyre and its rim share. */
+export const WHEEL_SIZE_KEYS = ["wheelDiameter", "wheelWidth", "wheelRim", "wheelRimWidth", "wheelFlange"] as const satisfies readonly WheelNumberKey[];
+
 /**
- * A change to the settings with what follows from it: a new designation or scale sets the sizes it gives. A size that
- * is in the change as well stays as given.
+ * A change to the settings with the sizes that follow from it. A new designation sets the sizes it gives at the scale.
+ * A new scale does so too while the sizes are still those of the designation; sizes typed by hand, or a wheel with no
+ * designation, are made larger or smaller by the scales' ratio instead, so nothing typed is thrown away. A size that is
+ * in the change itself stays as given.
  */
 export function wheelChangeWithSizes(current: WheelFields, change: WheelFields): WheelFields {
   if (!("wheelDesignation" in change) && !("wheelScale" in change)) return change;
-  const sizes = wheelSizesFromDesignation(change.wheelDesignation ?? current.wheelDesignation ?? WHEEL_DEFAULTS.wheelDesignation, change.wheelScale ?? current.wheelScale ?? WHEEL_DEFAULTS.wheelScale);
-  return sizes ? { ...sizes, ...change } : change;
+  const now = wheelSettings(current);
+  const scale = normalizeWheelNumber("wheelScale", change.wheelScale ?? now.wheelScale);
+  if ("wheelDesignation" in change) {
+    const sizes = wheelSizesFromDesignation(change.wheelDesignation, scale);
+    if (sizes) return { ...sizes, ...change };
+    if (!("wheelScale" in change)) return change;
+  }
+  const own = wheelSizesFromDesignation(now.wheelDesignation, now.wheelScale);
+  const untouched = own !== null && !("wheelDesignation" in change) && WHEEL_SIZE_KEYS.every((key) => Math.abs(now[key] - own[key]) < 0.011);
+  const sizes = untouched
+    ? wheelSizesFromDesignation(now.wheelDesignation, scale)!
+    : Object.fromEntries(WHEEL_SIZE_KEYS.map((key) => [key, normalizeWheelNumber(key, round2((now[key] * now.wheelScale) / scale))]));
+  return { ...sizes, ...change };
 }
 
 type PresetSizes = { designation: string; scale: number } | { diameter: number; width: number; rim: number; rimWidth: number; flange: number };
@@ -380,43 +396,60 @@ export function wheelMatchesPreset(kind: WheelKind, fields: WheelFields): boolea
 }
 
 /**
- * What the other part of the wheel starts with: the sizes of this one, and its own settings from the same preset, so a
- * truck tyre gets the truck's rim.
+ * The measures of a tyre's and a rim's details: they grow and shrink with the wheel, so a wheel brought from 1:10 to
+ * 1:35 keeps its looks. The play and the axle do not: they are the printer's and the vehicle's.
+ */
+const TYRE_DETAIL_KEYS: readonly WheelNumberKey[] = ["tyreWall", "tyreTreadDepth", "tyreGroove", "tyreTextSize", "tyreRelief"];
+const RIM_DETAIL_KEYS: readonly WheelNumberKey[] = ["rimWall", "rimFace", "rimDish", "rimCone", "rimSpokeWidth", "rimHoleSize", "rimHub", "rimHubLength", "rimBore", "rimBoltCircle", "rimBoltSize", "rimCap"];
+
+/** What a part's details are measured by: a tyre's by the height of its section, a rim's by its seat. */
+function detailMeasure(kind: WheelKind, settings: WheelSettings) {
+  return kind === "tyre" ? Math.max(0.1, (settings.wheelDiameter - settings.wheelRim) / 2) : settings.wheelRim;
+}
+
+/**
+ * A preset's details for a wheel of other sizes than its own. Worked out from the preset each time, never from the
+ * details as they stand, so going to 1:87 and back gives what was there before.
+ */
+export function wheelPresetDetails(kind: WheelKind, preset: WheelPreset, sizes: WheelFields): WheelFields {
+  const own = wheelSettings(wheelPresetFields(preset, kind));
+  const ratio = detailMeasure(kind, wheelSettings({ ...own, ...Object.fromEntries(WHEEL_SIZE_KEYS.filter((key) => sizes[key] !== undefined).map((key) => [key, sizes[key]])) })) / detailMeasure(kind, own);
+  return Object.fromEntries((kind === "tyre" ? TYRE_DETAIL_KEYS : RIM_DETAIL_KEYS).map((key) => [key, normalizeWheelNumber(key, round2(own[key] * ratio))]));
+}
+
+/**
+ * What the other part of the wheel starts with: the sizes of this one, and its own settings from the same preset with
+ * the details brought to those sizes, so a truck tyre at 1:87 gets the truck's rim at 1:87.
  */
 export function wheelCompanionFields(kind: WheelKind, fields: WheelFields): WheelFields {
   const settings = wheelSettings(fields);
   const other: WheelKind = kind === "tyre" ? "rim" : "tyre";
   const shared = Object.fromEntries(WHEEL_SHARED_KEYS.map((key) => [key, settings[key]]));
-  return { ...wheelPresetFields(settings.wheelPreset, other), ...shared };
+  return { ...wheelPresetFields(settings.wheelPreset, other), ...wheelPresetDetails(other, settings.wheelPreset, shared), ...shared };
 }
 
 /**
- * The measures of a tyre's and a rim's details: they grow and shrink with the wheel when its designation or its scale
- * changes, so a wheel brought from 1:10 to 1:35 keeps its looks. The play and the axle do not: they are the printer's
- * and the vehicle's.
- */
-const TYRE_DETAIL_KEYS: readonly WheelNumberKey[] = ["tyreWall", "tyreTreadDepth", "tyreGroove", "tyreTextSize", "tyreRelief"];
-const RIM_DETAIL_KEYS: readonly WheelNumberKey[] = ["rimWall", "rimFace", "rimDish", "rimCone", "rimSpokeWidth", "rimHoleSize", "rimHub", "rimHubLength", "rimBore", "rimBoltCircle", "rimBoltSize", "rimCap"];
-
-/**
- * A change of designation or scale with the details it carries along: a tyre's by how much higher its section became,
- * a rim's by how much larger its seat. A detail named in the change itself stays as named, and so does every detail
- * when the sizes were typed and not worked out.
+ * A change of designation or scale with the details it carries along. A detail that still is what the part's preset
+ * gives at the old sizes becomes what it gives at the new ones; one set by hand grows and shrinks by how much higher a
+ * tyre's section became, or how much larger a rim's seat. A detail named in the change itself stays as named, and so
+ * does every detail when a size is typed in millimetres.
  */
 export function wheelChangeWithDetails(kind: WheelKind, current: WheelFields, change: WheelFields): WheelFields {
   const sized = wheelChangeWithSizes(current, change);
   if (sized === change) return change;
   const [before, after] = [wheelSettings(current), wheelSettings({ ...current, ...sized })];
-  const section = (settings: WheelSettings) => Math.max(0.1, (settings.wheelDiameter - settings.wheelRim) / 2);
-  const ratio = kind === "tyre" ? section(after) / section(before) : after.wheelRim / before.wheelRim;
+  const ratio = detailMeasure(kind, after) / detailMeasure(kind, before);
   if (!Number.isFinite(ratio) || Math.abs(ratio - 1) < 1e-9) return sized;
-  const details = Object.fromEntries((kind === "tyre" ? TYRE_DETAIL_KEYS : RIM_DETAIL_KEYS).filter((key) => !(key in change)).map((key) => [key, normalizeWheelNumber(key, round2(before[key] * ratio))]));
+  const [was, will] = [wheelPresetDetails(kind, before.wheelPreset, before), wheelPresetDetails(kind, before.wheelPreset, after)];
+  const details = Object.fromEntries((kind === "tyre" ? TYRE_DETAIL_KEYS : RIM_DETAIL_KEYS).filter((key) => !(key in change)).map((key) => [key, Math.abs(before[key] - (was[key] as number)) < 1e-6 ? will[key] : normalizeWheelNumber(key, round2(before[key] * ratio))]));
   return { ...details, ...sized };
 }
 
-/** What a new tyre or rim starts with: its preset, a size from its designation with the details to match, and whatever is given besides. */
+/** What a new tyre or rim starts with: its preset, the sizes given or worked out with the details to match, and whatever is given besides. */
 export function wheelStartFields(kind: WheelKind, given: WheelFields): WheelFields {
   const named = Object.fromEntries(WHEEL_KEYS.filter((key) => given[key] !== undefined).map((key) => [key, given[key]])) as WheelFields;
   const preset = wheelPresetFields(wheelSettings(named).wheelPreset, kind);
-  return wheelSettingsOf(kind, { ...preset, ...wheelChangeWithDetails(kind, preset, named) });
+  const sized = { ...preset, ...wheelChangeWithSizes(preset, named) };
+  // A new part's details match its size, however that was given: by a designation, a scale or in millimetres.
+  return wheelSettingsOf(kind, { ...sized, ...wheelPresetDetails(kind, wheelSettings(preset).wheelPreset, sized), ...named });
 }

@@ -2,8 +2,9 @@ import { beforeAll, describe, expect, it } from "vitest";
 import manifoldModule from "manifold-3d";
 import type { ManifoldToplevel } from "manifold-3d";
 import { settingKinds } from "../../scripts/layerling-mcp-shape-settings.mjs";
-import { creatableShapeKinds, shapeSettingSchema } from "../../scripts/layerling-mcp-tools.mjs";
+import { creatableShapeKinds, shapeSettingSchema, tools } from "../../scripts/layerling-mcp-tools.mjs";
 import { cadModifierEnclosureForShape } from "@/lib/cadProfileExtrusion";
+import { mcpShapeSummary } from "@/lib/editorMcpSummary";
 import { editorHistoryEntry } from "@/lib/editorHistory";
 import { transformMesh } from "@/lib/editorMeshCore";
 import { exportLylProject, importLylProject } from "@/lib/lylProject";
@@ -29,6 +30,7 @@ import {
   tyreDesignationKnown,
   wheelCompanionFields,
   wheelMatchesPreset,
+  wheelPresetDetails,
   wheelPresetFields,
   wheelSettings,
   wheelSizesFromDesignation,
@@ -37,7 +39,7 @@ import {
   type WheelKind,
   type WheelNumberKey,
 } from "@/lib/modelWheel";
-import { validateWheelMcpParams, wheelCompanion, wheelSettingsPatch, wheelUpdatePatch } from "@/lib/modelWheelEdit";
+import { validateWheelMcpParams, wheelCompanion, wheelNotes, wheelSettingsPatch, wheelUpdatePatch } from "@/lib/modelWheelEdit";
 import { wheelTriangles } from "@/lib/modelWheelGeometry";
 import { rimPlan, TYRE_EXACT_MAX_BLOCKS, TYRE_EXACT_MAX_LETTERS, TYRE_MAX_BLOCKS, tyrePlan, wheelMiddleHeight, wheelNaturalSize, wheelOffsetChain } from "@/lib/modelWheelPlan";
 import { wheelChainPoints, wheelLine, wheelPoint, wheelSegmentLength } from "@/lib/modelWheelProfile";
@@ -221,6 +223,13 @@ describe("the ready wheels", () => {
       expect(other.rimStyle).toBe(rim.rimStyle);
       expect(other.rimBolts).toBe(rim.rimBolts);
     }
+    // At another scale the other part's details come at that scale too: a rim for a 1:87 tyre is no plug with a hub
+    // of 15 mm, and a tyre for a 1:87 rim has no tread of 0.8 mm.
+    const small = wheelStartFields("tyre", { wheelScale: 87 });
+    expect(wheelCompanionFields("tyre", small)).toMatchObject(wheelStartFields("rim", { wheelScale: 87 }));
+    expect(wheelCompanionFields("tyre", small).rimHub).toBeCloseTo(1.72, 2);
+    expect(wheelCompanionFields("rim", wheelStartFields("rim", { wheelScale: 87 }))).toMatchObject(small);
+    expect(wheelCompanionFields("tyre", wheelStartFields("tyre", { wheelDesignation: "155/80 R13", wheelScale: 24 })).rimHub).toBeLessThan(13.76);
   });
 
   it("start a new part from its preset, a designation's sizes and what is given besides", () => {
@@ -273,6 +282,11 @@ describe("the cross-sections", () => {
     expect(fine.blocks).toBeLessThanOrEqual(TYRE_MAX_BLOCKS);
     expect(tyrePlan({ tyreText: "A LONG LINE OF WRITING", tyreTextSize: 40 }).warnings).toContain("textShortened");
     expect(tyrePlan({ tyreText: "" }).text).toBeNull();
+    // What finds no room on the sidewall is said: a relief so high that nothing is left of the sidewall, writing on a tyre too small for letters.
+    expect(tyrePlan({}).warnings).not.toContain("sidewallFull");
+    expect(tyrePlan({ tyreRelief: 5 }).warnings).toContain("sidewallFull");
+    expect(tyrePlan(wheelStartFields("tyre", { wheelScale: 87 })).warnings).toContain("sidewallFull");
+    expect(tyrePlan({ tyreRelief: 5, tyreText: "", tyreRings: 0, tyreRibs: 0 }).warnings).not.toContain("sidewallFull");
   });
 
   it("moves an outline inwards past a corner's own rounding without a fold", () => {
@@ -315,6 +329,16 @@ describe("the cross-sections", () => {
     expect(noRoom.warnings).toContain("axleTooLarge");
     expect(noRoom.features.filter((feature) => feature.cut && feature.count === 1)).toHaveLength(rimPlan({ rimAxle: "none", rimHub: 10 }).features.filter((feature) => feature.cut && feature.count === 1).length);
     expect(body(wheelTriangles("rim", { rimAxle: "hex", rimAxleSize: 30, rimHub: 10 })).decompose()).toHaveLength(1);
+    // Bolts stand on the hub or on the closed face: among the windows between spokes five heads hung in the air.
+    const between = rimPlan({ rimBoltCircle: 20 });
+    expect(between.warnings).toContain("boltsOutside");
+    expect(body(wheelTriangles("rim", { rimBoltCircle: 20 })).decompose()).toHaveLength(1);
+    expect(rimPlan({ rimStyle: "disc", rimHoles: 0, rimBoltCircle: 20 }).warnings).not.toContain("boltsOutside");
+    expect(rimPlan({ rimStyle: "disc", rimHoles: 8, rimBoltCircle: 2 * (7.5 + 0.62 * (rimInner() - 7.5)) }).warnings).toContain("boltsOutside");
+    expect(rimPlan({ rimBoltSize: 0.3, rimBolts: 24, rimBoltCircle: 2 }).warnings).toContain("boltsOutside");
+    // A hub nearly as wide as the barrel joins it: with a hair between them it lay loose.
+    for (const rimHub of [36.8, 37, 37.2, 37.4, 37.6, 40, 60]) expect(body(wheelTriangles("rim", { rimHub })).decompose(), String(rimHub)).toHaveLength(1);
+    expect(body(wheelTriangles("rim", { rimWall: 50, rimCone: 100 })).decompose()).toHaveLength(1);
     // Front down, a flat face flush with the front edge needs no supports; a dish, a cone or anything standing out of it does.
     const flat = { rimDish: 0, rimCone: 0, rimBolts: 0, rimCap: 0, rimRing: false };
     expect(rimPlan(flat).warnings).not.toContain("needsSupports");
@@ -324,6 +348,12 @@ describe("the cross-sections", () => {
     expect(rimPlan({ ...flat, rimBolts: 5, rimBoltStyle: "holes" }).warnings).not.toContain("needsSupports");
   });
 });
+
+/** The default rim's barrel, inside. */
+function rimInner() {
+  const settings = wheelSettings({});
+  return settings.wheelRim / 2 - settings.rimWall;
+}
 
 describe("the meshes", () => {
   it("are closed, one piece, and fill their box, for every ready wheel", () => {
@@ -397,6 +427,17 @@ describe("the meshes", () => {
     expect(box(wheelTriangles("tyre", { ...fields, tyreInnerSide: true })).low[1]).toBeCloseTo(0, 2);
   }, 60_000);
 
+  it("build one row where one is asked for, in every pattern", () => {
+    for (const tyreTread of WHEEL_CHOICES.tyreTread) {
+      const fields = { tyreTread, tyreTreadRows: 1, tyreText: "" };
+      const solid = body(wheelTriangles("tyre", fields));
+      expect(solid.status(), tyreTread).toBe("NoError");
+      expect(solid.decompose(), tyreTread).toHaveLength(1);
+      // One row across is fewer blocks than two.
+      if (!["slick", "rib", "tractor"].includes(tyreTread)) expect(tyrePlan(fields).blocks, tyreTread).toBeLessThan(tyrePlan({ ...fields, tyreTreadRows: 2 }).blocks);
+    }
+  }, 60_000);
+
   it("turn the tread round for the wheel of the other side", () => {
     const fields = wheelPresetFields("tractor", "tyre");
     const [one, other] = [wheelTriangles("tyre", fields), wheelTriangles("tyre", { ...fields, tyreTreadFlip: true })];
@@ -457,6 +498,17 @@ describe("a tyre on its rim", () => {
     }
   }, 120_000);
 
+  it("fits where a setting is cut down on the way: the rim's edges are as high on the rim as on the tyre", () => {
+    const sizes = { wheelDesignation: "", wheelDiameter: 50, wheelWidth: 30, wheelRim: 40, wheelRimWidth: 24, wheelFlange: 4, tyreText: "", tyreRings: 0 };
+    const [tyre, rim] = [body(wheelTriangles("tyre", sizes)), body(wheelTriangles("rim", sizes))];
+    const lift = wheelMiddleHeight("tyre", sizes) - wheelMiddleHeight("rim", sizes);
+    expect(tyre.intersect(rim.translate([0, lift, 0])).volume()).toBeLessThan(1e-6 * rim.volume());
+    // No higher than four tenths of the tyre's section over the rim: 2 mm here, not the 4 asked for.
+    expect(rimPlan(sizes).diameter).toBeLessThan(40 + 2 * 2 + 0.01);
+    // A rim made larger than its tyre's diameter has edges as asked: nothing is known of the tyre then.
+    expect(rimPlan({ ...sizes, wheelRim: 80 }).diameter).toBeCloseTo(88, 6);
+  }, 60_000);
+
   it("is laid into a tyre that is turned, stands, is mirrored or stretched", () => {
     const tyre = made("tyre", { wheelPreset: "offRoad" }, { x: 30, z: -12, elevation: 5, rotation: 30, rotationX: 90, mirrorX: true });
     const stretched = { ...tyre, height: tyre.height * 1.5 };
@@ -465,12 +517,18 @@ describe("a tyre on its rim", () => {
       expect(rim.rotation).toBe(30);
       expect(rim.rotationX).toBe(90);
       expect(rim.mirrorX).toBe(true);
-      // The rim comes at its true size, its middle where the tyre's is, also when the tyre's box is stretched.
-      expect(rim.height).toBeCloseTo(wheelNaturalSize("rim", rim).height, 9);
+      // The rim is stretched as the tyre is, so the two still fit, its middle where the tyre's is.
       const ratio = part.height / wheelNaturalSize("tyre", part).height;
-      const [tyreMiddle, rimMiddle] = [worldPoint(part, [0, wheelMiddleHeight("tyre", part) * ratio, 0]), worldPoint(rim, [0, wheelMiddleHeight("rim", rim), 0])];
+      expect(rim.height).toBeCloseTo(wheelNaturalSize("rim", rim).height * ratio, 9);
+      expect(rim.width).toBeCloseTo(wheelNaturalSize("rim", rim).width, 9);
+      const [tyreMiddle, rimMiddle] = [worldPoint(part, [0, wheelMiddleHeight("tyre", part) * ratio, 0]), worldPoint(rim, [0, wheelMiddleHeight("rim", rim) * ratio, 0])];
       tyreMiddle.forEach((value, axis) => expect(rimMiddle[axis], `axis ${axis}`).toBeCloseTo(value, 6));
     }
+    // A tyre pulled to twice its size gets a rim twice its size.
+    const base = made("tyre");
+    const doubled = { ...wheelCompanion({ ...base, width: base.width * 2, depth: shapeDepth(base) * 2, height: base.height * 2, size: base.width * 2 })!, id: "rim", name: "Rim" } as WorkplaneShape;
+    expect(doubled.width).toBeCloseTo(2 * wheelNaturalSize("rim", doubled).width, 6);
+    expect(doubled.height).toBeCloseTo(2 * wheelNaturalSize("rim", doubled).height, 6);
     // And the other way: a tyre for a rim.
     const rim = made("rim", { wheelPreset: "truck" });
     const other = wheelCompanion(rim)!;
@@ -522,8 +580,32 @@ describe("changing a tyre or a rim", () => {
     // A detail named with the scale stays as named; sizes typed in millimetres carry nothing along.
     expect(wheelSettingsPatch(tyre, { wheelScale: 20, tyreTreadDepth: 2 }).tyreTreadDepth).toBe(2);
     expect(wheelSettingsPatch(tyre, { wheelDiameter: 120 }).tyreTreadDepth).toBeUndefined();
+    // There and back gives what was there: the details are worked out from the preset, not from each other.
+    for (const kind of ["tyre", "rim"] as const) {
+      const start = made(kind);
+      const away = { ...start, ...wheelSettingsPatch(start, { wheelScale: 87 }) } as WorkplaneShape;
+      const back = { ...away, ...wheelSettingsPatch(away, { wheelScale: 10 }) } as WorkplaneShape;
+      for (const key of kind === "tyre" ? TYRE_KEYS : RIM_KEYS) expect(back[key], `${kind} ${key}`).toEqual(start[key]);
+      // Typed letter by letter, a size passes through others on its way: "205/55 R17" through "205/55 R1".
+      const typed = ["205/55 R1", "205/55 R17"].reduce((shape, text) => ({ ...shape, ...wheelSettingsPatch(shape, { wheelDesignation: text }) }) as WorkplaneShape, start);
+      const atOnce = { ...start, ...wheelSettingsPatch(start, { wheelDesignation: "205/55 R17" }) } as WorkplaneShape;
+      for (const key of kind === "tyre" ? TYRE_KEYS : RIM_KEYS) expect(typed[key], `${kind} ${key}`).toEqual(atOnce[key]);
+    }
+    expect(wheelPresetDetails("rim", "car", { wheelRim: 20.32 })).toMatchObject({ rimHub: 7.5, rimBoltCircle: 5.7 });
+    // A detail set by hand keeps its share of the wheel.
+    expect(wheelSettingsPatch({ ...tyre, tyreTreadDepth: 2 } as WorkplaneShape, { wheelScale: 20 })).toMatchObject({ tyreTreadDepth: 1, tyreGroove: 0.45 });
+    // Sizes typed by hand are not thrown away by a new scale: they grow and shrink by the scales' ratio, as do those of a
+    // wheel that has no designation.
+    const wide = { ...tyre, ...wheelSettingsPatch(tyre, { wheelDiameter: 80 }) } as WorkplaneShape;
+    expect(wide.wheelDesignation).toBe("205/55 R16");
+    expect(wheelSettingsPatch(wide, { wheelScale: 20 })).toMatchObject({ wheelDiameter: 40, wheelWidth: 10.25, wheelRim: 20.32 });
+    expect(wheelSettingsPatch(tyre, { wheelScale: 20 })).toMatchObject({ wheelDiameter: 31.6, wheelWidth: 10.25, wheelRim: 20.32 });
+    const buggy = made("tyre", { wheelPreset: "buggy" });
+    expect(wheelSettingsPatch(buggy, { wheelScale: 5 })).toMatchObject({ wheelDiameter: 170, wheelWidth: 84, wheelRim: 112, tyreTreadDepth: 6 });
     // A new part made at a scale of its own comes with details to match, and the whole wheel at 1:87 is one piece each.
     expect(wheelStartFields("tyre", { wheelScale: 20 }).tyreTreadDepth).toBe(0.4);
+    expect(wheelStartFields("rim", { wheelDesignation: "", wheelDiameter: 30, wheelWidth: 10, wheelRim: 20.32, wheelRimWidth: 8, wheelFlange: 0.9 })).toMatchObject({ rimHub: 7.5, rimHubLength: 3 });
+    expect(wheelStartFields("rim", { wheelRim: 20.32, rimHub: 9 }).rimHub).toBe(9);
     for (const kind of ["tyre", "rim"] as const) {
       const solid = body(wheelTriangles(kind, wheelStartFields(kind, { wheelScale: 87 })));
       expect(solid.status(), kind).toBe("NoError");
@@ -647,7 +729,27 @@ describe("the ways into the editor", () => {
     }
     expect(schema.wheelDesignation.maxLength).toBe(24);
     expect(schema.tyreText.maxLength).toBe(40);
-    expect((settingKinds as Record<string, string[]>).wheelCompanion).toEqual(["tyre", "rim"]);
+    // The flag that makes the other part is no setting a shape keeps: it belongs to create_shape alone.
+    expect(schema.wheelCompanion).toBeUndefined();
+    const tool = (name: string) => (tools as { name: string; inputSchema: { properties: Record<string, unknown> } }[]).find((entry) => entry.name === name)!;
+    expect(tool("layerling_create_shape").inputSchema.properties.wheelCompanion).toBeDefined();
+    expect(tool("layerling_update_object").inputSchema.properties.wheelCompanion).toBeUndefined();
+  });
+
+  it("tells the AI bridge what is built differently from the settings, and nothing where all is as asked", () => {
+    expect(mcpShapeSummary(made("rim", { rimDish: 0, rimCone: 0, rimBolts: 0, rimCap: 0 })).wheelNotes).toBeUndefined();
+    expect(mcpShapeSummary(made("box" as WheelKind)).wheelNotes).toBeUndefined();
+    const rim = wheelNotes(made("rim", { rimBoltCircle: 20, rimAxle: "hex", rimAxleSize: 30, rimSpokes: 36, rimSpokeWidth: 60 }));
+    expect(rim.join(" | ")).toMatch(/bolts.*left out/);
+    expect(rim.join(" | ")).toMatch(/axle's seat.*left out/);
+    expect(rim.join(" | ")).toMatch(/face is closed/);
+    expect(mcpShapeSummary(made("rim")).wheelNotes?.join(" ")).toMatch(/needs supports under its face/);
+    const tyre = wheelNotes(made("tyre", { tyreTread: "knobs", tyreTreadCount: 240, tyreTreadRows: 12, tyreRelief: 5 }));
+    expect(tyre.join(" | ")).toMatch(/left smooth/);
+    expect(tyre.join(" | ")).toMatch(/no room/);
+    expect(wheelNotes(made("tyre", { tyreTread: "knobs", tyreTreadCount: 120, tyreTreadRows: 8, tyreText: "" })).join(" | ")).toMatch(/fine mesh/);
+    // Every warning of both plans has its sentence.
+    expect(wheelNotes(made("tyre", { wheelDesignation: "", wheelDiameter: 40, wheelRim: 39, wheelWidth: 10, tyreHollow: true, tyreWall: 30 })).every((note) => typeof note === "string" && note.length > 10)).toBe(true);
   });
 
   it("refuses over the AI bridge what the panel would not let be typed", () => {

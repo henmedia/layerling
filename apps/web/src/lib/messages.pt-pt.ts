@@ -10693,6 +10693,7 @@ export const MESSAGES_PT_PT: Partial<Record<MessageKey, string>> = {
   "tyre.ribsHint": "Um anel de nervuras curtas em relevo no flanco. 0 para nenhuma.",
   "tyre.relief": "Altura dos anéis e do texto",
   "tyre.reliefHint": "Quanto os anéis, as nervuras e as letras sobressaem do flanco.",
+  "tyre.sidewallFull": "The sidewall has too little room. Some of the rings, ribs or writing are left out.",
   "tyre.innerSide": "Também no lado interior",
   "tyre.innerSideHint": "Coloca os anéis, as nervuras e o texto também no flanco interior. O pneu assenta nesse lado ao imprimir, por isso aí precisam de suportes. Deixa desativado para um pneu que se imprime deitado.",
   "tyre.widened": "O pneu é mais estreito do que os rebordos da jante. É feito com a mesma largura.",

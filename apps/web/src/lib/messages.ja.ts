@@ -10701,6 +10701,7 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "tyre.ribsHint": "サイドウォールに、短い浮き出しリブを輪のように並べます。0 でなしになります。",
   "tyre.relief": "リングと文字の高さ",
   "tyre.reliefHint": "リング、リブ、文字がサイドウォールからどれだけ浮き出るかです。",
+  "tyre.sidewallFull": "The sidewall has too little room. Some of the rings, ribs or writing are left out.",
   "tyre.innerSide": "内側にも付ける",
   "tyre.innerSideHint": "リング、リブ、文字を内側のサイドウォールにも付けます。印刷のときタイヤはこの面を下にして置くので、そこにはサポートが必要です。プレートに平らに置いて印刷するなら、オフのままにしてください。",
   "tyre.widened": "タイヤがリムのふちより狭いため、ふちと同じ幅で作ります。",

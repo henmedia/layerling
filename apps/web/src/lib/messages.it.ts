@@ -10705,6 +10705,7 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   "tyre.ribsHint": "Una corona di corte nervature in rilievo sul fianco. 0 per nessuna.",
   "tyre.relief": "Altezza di anelli e scritta",
   "tyre.reliefHint": "Di quanto anelli, nervature e lettere sporgono dal fianco.",
+  "tyre.sidewallFull": "The sidewall has too little room. Some of the rings, ribs or writing are left out.",
   "tyre.innerSide": "Anche sul lato interno",
   "tyre.innerSideHint": "Mette anelli, nervature e scritta anche sul fianco interno. Il pneumatico poggia su quel lato durante la stampa, quindi lì servono supporti. Lascialo disattivato per un pneumatico che si stampa in piano.",
   "tyre.widened": "Il pneumatico è più stretto dei bordi del cerchione. Viene fatto largo quanto loro.",

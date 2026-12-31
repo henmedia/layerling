@@ -10693,6 +10693,7 @@ export const MESSAGES_TH: Partial<Record<MessageKey, string>> = {
   "tyre.ribsHint": "ครีบนูนสั้น ๆ เรียงเป็นวงบนแก้มยาง 0 คือไม่มี",
   "tyre.relief": "ความสูงของวงแหวนและข้อความ",
   "tyre.reliefHint": "วงแหวน ครีบ และตัวอักษรนูนออกจากแก้มยางเท่าใด",
+  "tyre.sidewallFull": "The sidewall has too little room. Some of the rings, ribs or writing are left out.",
   "tyre.innerSide": "ใส่ที่ด้านในด้วย",
   "tyre.innerSideHint": "ใส่วงแหวน ครีบ และข้อความที่แก้มยางด้านในด้วย ตอนพิมพ์ยางจะวางบนด้านนี้ ส่วนเหล่านี้จึงต้องใช้ซัพพอร์ตตรงนั้น ปิดไว้ถ้าต้องการให้ยางวางราบสนิทตอนพิมพ์",
   "tyre.widened": "ยางแคบกว่าขอบกระทะล้อ จึงทำให้กว้างเท่ากับขอบ",

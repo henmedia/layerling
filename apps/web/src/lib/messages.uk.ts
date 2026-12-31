@@ -11489,6 +11489,7 @@ export const MESSAGES_UK: Partial<Record<MessageKey | PluralMessageKey, string>>
   "tyre.ribsHint": "Кільце з коротких опуклих ребер на боковині. 0 – без них.",
   "tyre.relief": "Висота кілець і напису",
   "tyre.reliefHint": "Наскільки кільця, ребра й літери виступають із боковини.",
+  "tyre.sidewallFull": "The sidewall has too little room. Some of the rings, ribs or writing are left out.",
   "tyre.innerSide": "Також на внутрішньому боці",
   "tyre.innerSideHint": "Додає кільця, ребра й напис також на внутрішню боковину. На цьому боці шина лежить під час друку, тож там їм потрібні підтримки. Не вмикайте для шини, яка друкується лежачи.",
   "tyre.widened": "Шина вужча за бортики обода. Її розширено до їхньої ширини.",

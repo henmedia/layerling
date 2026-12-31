@@ -227,7 +227,7 @@ import { DEFAULT_PANEL_SCALE_SHAFT_DIAMETER, DEFAULT_PANEL_SCALE_SLOT_WIDTH, PAN
 import { panelScaleSettingsPatch } from "@/lib/panelScaleEdit";
 import { isWheelKind, normalizeWheelNumber, normalizeWheelText, parseTyreDesignation, RIM_AXLES, RIM_BOLT_STYLES, RIM_FLANGES, RIM_HOLE_SHAPES, RIM_STYLES, TYRE_TREADS, WHEEL_LIMITS, WHEEL_PRESETS, WHEEL_SCALE_CHOICES, WHEEL_TEXTS, wheelMatchesPreset, wheelPresetFields, wheelSettings, type WheelFields, type WheelNumberKey, type WheelPreset, type WheelSwitchKey } from "@/lib/modelWheel";
 import { wheelSettingsPatch } from "@/lib/modelWheelEdit";
-import { rimPlan, tyrePlan, TYRE_EXACT_MAX_BLOCKS, TYRE_EXACT_MAX_LETTERS } from "@/lib/modelWheelPlan";
+import { rimPlan, tyreMeshOnly, tyrePlan } from "@/lib/modelWheelPlan";
 import { panelScaleResolvedLayout } from "@/lib/panelScaleText";
 import { GRATING_PLATFORM_EDGES, GRATING_PLATFORM_LIMITS, GRATING_PLATFORM_OPENINGS, GRATING_PLATFORM_RAIL_KEY, gratingPlatformLayout, normalizeGratingPlatformBarsAlong, normalizeGratingPlatformGrating, normalizeGratingPlatformNumber, normalizeGratingPlatformOpening, type GratingPlatformFields, type GratingPlatformNumberKey, type GratingPlatformSwitchKey } from "@/lib/gratingPlatform";
 import { gratingPlatformSettingsPatch } from "@/lib/gratingPlatformEdit";
@@ -346,7 +346,7 @@ import { comboLabel } from "@/lib/keyNames";
 import { loadProgramPart } from "@/lib/lazyPanel";
 import { localizedError, localizedErrorDetail } from "@/lib/userErrors";
 import { normalizeHexColor } from "@/lib/coloredImport";
-import { displayShapeName, lampshadeAsset, makeShapeFromAsset, planterAsset, renamedShapeName, ropePulleyAsset, shapeAssetDefaultDimensions, shapeKindLabel, typedNamePatch, washerAsset } from "@/lib/shapeCatalog";
+import { displayShapeName, lampshadeAsset, makeShapeFromAsset, planterAsset, renamedShapeName, ropePulleyAsset, shapeAssetDefaultDimensions, shapeKindLabel, toolbarShapeAssets, typedNamePatch, washerAsset } from "@/lib/shapeCatalog";
 import { foldTyped } from "@/lib/commandSearch";
 import { cylinderToEllipsePatch } from "@/lib/cylinderToEllipse";
 import { copiedSurfaceTexture, onSurfaceTextureDefaultChanged, onSurfaceTextureRemembered, pastedSurfaceTexture, portableSurfaceTexture, rememberSurfaceTexture, resetSurfaceTextureDefault, saveSurfaceTextureDefault, savedSurfaceTextureDefault, surfaceTextureStart } from "@/lib/surfaceTextureMemory";
@@ -4397,7 +4397,7 @@ function getShapePropertiesWithAppLimits(
       const shape2: MessageKey = "tyre.sectionShape";
       const tread: MessageKey = "tyre.sectionTread";
       const side: MessageKey = "tyre.sectionSidewall";
-      const meshOnly = tyre.blocks > TYRE_EXACT_MAX_BLOCKS || [...settings.tyreText.trim()].length > TYRE_EXACT_MAX_LETTERS;
+      const meshOnly = tyreMeshOnly(tyre);
       return [
         ...shared,
         range("wheelDiameter", "wheel.diameter", 0.5, 200),
@@ -4434,7 +4434,7 @@ function getShapePropertiesWithAppLimits(
         ...(settings.tyreText.trim() ? [range("tyreTextSize", "tyre.textSize", 0.1, 20, { section: side, hint: warned("textShortened") ? t("tyre.textShortened") : undefined, warn: warned("textShortened") })] : []),
         range("tyreRings", "tyre.rings", 1, 6, { section: side, hint: t("tyre.ringsHint") }),
         range("tyreRibs", "tyre.ribs", 1, 120, { section: side, hint: t("tyre.ribsHint") }),
-        range("tyreRelief", "tyre.relief", 0.05, 2, { section: side, hint: t("tyre.reliefHint") }),
+        range("tyreRelief", "tyre.relief", 0.05, 2, { section: side, hint: t(warned("sidewallFull") ? "tyre.sidewallFull" : "tyre.reliefHint"), warn: warned("sidewallFull") }),
         toggle("tyreInnerSide", "tyre.innerSide", { section: side, hint: t("tyre.innerSideHint") }),
       ];
     }
@@ -12525,8 +12525,8 @@ export function ShapeInspector({
   const springForm = shape.kind === "spring" ? (shape.springForm === "flat" ? shape.springPattern === "spiral" ? "spiral" as const : "flat" as const : "coil" as const) : undefined;
   const pulleyGroove = shape.kind === "pulley" ? normalizePulleyGroove(shape.pulleyGroove) : undefined;
   const vasePurpose = shape.kind === "vase" && (shape.vase?.purpose === "topf" || shape.vase?.purpose === "lampe") ? shape.vase.purpose : undefined;
-  const wheelPreset = isWheelKind(shape.kind) ? wheelSettings(shape).wheelPreset : undefined;
-  const propertyDefaults = useMemo(() => shapePropertyDefaults(shape.kind, workspace, shape.kind === "gridfinity" ? normalizeGridfinityType(shape.gridfinityType) : undefined, printerPlay, tubeIsWasher, shape.vesaSpacing, eggParts, bar, skadisPart, springForm, pulleyGroove, vasePurpose, sheet, wheelPreset), [shape.kind, workspace, shape.gridfinityType, printerPlay, tubeIsWasher, shape.vesaSpacing, eggParts, bar, skadisPart, springForm, pulleyGroove, vasePurpose, sheet, wheelPreset]);
+  const wheelStart = useMemo(() => (isWheelKind(shape.kind) ? { wheelPreset: wheelSettings(shape).wheelPreset, wheelDesignation: wheelSettings(shape).wheelDesignation, wheelScale: wheelSettings(shape).wheelScale } : undefined), [shape.kind, shape.wheelPreset, shape.wheelDesignation, shape.wheelScale]);
+  const propertyDefaults = useMemo(() => shapePropertyDefaults(shape.kind, workspace, shape.kind === "gridfinity" ? normalizeGridfinityType(shape.gridfinityType) : undefined, printerPlay, tubeIsWasher, shape.vesaSpacing, eggParts, bar, skadisPart, springForm, pulleyGroove, vasePurpose, sheet, wheelStart), [shape.kind, workspace, shape.gridfinityType, printerPlay, tubeIsWasher, shape.vesaSpacing, eggParts, bar, skadisPart, springForm, pulleyGroove, vasePurpose, sheet, wheelStart]);
   const savedDefaults = workspace.shapeCustomizations[shape.kind];
   const defaultsToSave = shapeDefaultsFromShape(shape, workspace.shapeCustomizations, printerPlay);
   const sameDefaults = JSON.stringify(defaultsToSave ?? null) === JSON.stringify(savedDefaults && Object.keys(savedDefaults).length > 0 ? savedDefaults : null);
@@ -18808,8 +18808,8 @@ function withFitTestNotes(properties: ShapePropertyConfig[], kind: WorkplaneShap
  * different things in them. Null for a shape that is not made from the toolbar: a sketch,
  * a mesh, a group.
  */
-function shapePropertyDefaults(kind: WorkplaneShape["kind"], workspace: WorkplaneWorkspaceSettings, gridfinityType?: GridfinityType, printerPlay: number | null = null, washer = false, vesaSpacing?: number, eggParts?: EggParts, bar?: WorkplaneShape, skadisPart?: SkadisPart, spring?: "coil" | "flat" | "spiral", pulleyGroove?: ReturnType<typeof normalizePulleyGroove>, vasePurpose?: "topf" | "lampe", sheet?: WorkplaneShape, wheelPreset?: WheelPreset) {
-  const asset = washer && (kind === "tube" || kind === "ring") ? washerAsset : kind === "pulley" && pulleyGroove === "round" ? ropePulleyAsset : kind === "vase" && vasePurpose === "topf" ? planterAsset : kind === "vase" && vasePurpose === "lampe" ? lampshadeAsset : shapeDefaultsAsset(kind, vesaSpacing);
+function shapePropertyDefaults(kind: WorkplaneShape["kind"], workspace: WorkplaneWorkspaceSettings, gridfinityType?: GridfinityType, printerPlay: number | null = null, washer = false, vesaSpacing?: number, eggParts?: EggParts, bar?: WorkplaneShape, skadisPart?: SkadisPart, spring?: "coil" | "flat" | "spiral", pulleyGroove?: ReturnType<typeof normalizePulleyGroove>, vasePurpose?: "topf" | "lampe", sheet?: WorkplaneShape, wheel?: Pick<WheelFields, "wheelPreset" | "wheelDesignation" | "wheelScale">) {
+  const asset = washer && (kind === "tube" || kind === "ring") ? washerAsset : kind === "pulley" && pulleyGroove === "round" ? ropePulleyAsset : kind === "vase" && vasePurpose === "topf" ? planterAsset : kind === "vase" && vasePurpose === "lampe" ? lampshadeAsset : wheel ? toolbarShapeAssets.find((entry) => entry.kind === kind) ?? null : shapeDefaultsAsset(kind, vesaSpacing);
   if (!asset) return null;
   try {
     // A tray (#837) is held to a tray made new, its floor starting at 1.2 mm, and a bin or baseplate to its own type
@@ -18828,8 +18828,9 @@ function shapePropertyDefaults(kind: WorkplaneShape["kind"], workspace: Workplan
       : spring ? { ...(savedSpring === spring ? saved : { ...saved, width: undefined, depth: undefined, height: undefined, springTurns: undefined, springWire: undefined }), springForm: spring === "coil" ? undefined : "flat" as const, springPattern: spring === "spiral" ? "spiral" as const : spring === "flat" && savedSpring === "flat" ? saved?.springPattern : undefined }
         : saved;
     // A clearance that follows the printer's play goes back to what the play gives, as a shape made now starts with.
-    // A tyre and a rim are held to their own preset: a truck tyre goes back to the truck's, not to a car's (Discussion #2875).
-    const fresh = makeShapeFromAsset(asset, undefined, wheelPreset ? { wheelPreset } : withPrinterPlay(kind, tray ? { ...saved, gridfinityType } : eggParts ? { ...saved, eggParts } : ownForm, printerPlay));
+    // A tyre and a rim have no saved default (shapeDefaultsAsset): they are held to their own preset at their own tyre size
+    // and scale, so a truck tyre at 1:16 goes back to the truck's at 1:16, not to a car's (Discussion #2875).
+    const fresh = makeShapeFromAsset(asset, undefined, wheel ? wheel : withPrinterPlay(kind, tray ? { ...saved, gridfinityType } : eggParts ? { ...saved, eggParts } : ownForm, printerPlay));
     const main = new Map<string, number | string | boolean>();
     getShapeProperties(fresh, () => undefined, workspace).forEach((property) => {
       if (property.type !== "text") main.set(property.id, property.value);

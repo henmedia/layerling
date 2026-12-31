@@ -11511,6 +11511,7 @@ export const MESSAGES_RU: Partial<Record<MessageKey | PluralMessageKey, string>>
   "tyre.ribsHint": "Кольцо из коротких выпуклых рёбер на боковине. 0 — без них.",
   "tyre.relief": "Высота колец и надписи",
   "tyre.reliefHint": "Насколько кольца, рёбра и буквы выступают из боковины.",
+  "tyre.sidewallFull": "The sidewall has too little room. Some of the rings, ribs or writing are left out.",
   "tyre.innerSide": "И на внутренней стороне",
   "tyre.innerSideHint": "Добавляет кольца, рёбра и надпись и на внутреннюю боковину. На этой стороне шина лежит при печати, поэтому там им нужны поддержки. Не включайте для шины, которая печатается лёжа.",
   "tyre.widened": "Шина получилась более узкой, чем бортики обода. Она расширена до их ширины.",

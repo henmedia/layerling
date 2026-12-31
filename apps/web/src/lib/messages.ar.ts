@@ -11532,6 +11532,7 @@ export const MESSAGES_AR: Partial<Record<MessageKey | PluralMessageKey, string>>
   "tyre.ribsHint": "حلقة من أضلاع قصيرة بارزة على الجدار الجانبي. 0 لعدم إضافتها.",
   "tyre.relief": "ارتفاع الحلقات والنص",
   "tyre.reliefHint": "مقدار بروز الحلقات والأضلاع والحروف عن الجدار الجانبي.",
+  "tyre.sidewallFull": "The sidewall has too little room. Some of the rings, ribs or writing are left out.",
   "tyre.innerSide": "على الجانب الداخلي أيضًا",
   "tyre.innerSideHint": "يضع الحلقات والأضلاع والنص على الجدار الجانبي الداخلي أيضًا. يستلقي الإطار على هذا الجانب عند الطباعة، فتحتاج هناك إلى دعامات. اتركه متوقفًا لإطار يُطبع مستلقيًا دون دعامات.",
   "tyre.widened": "الإطار أضيق من حافتي الجنط. يُجعل بعرضهما.",

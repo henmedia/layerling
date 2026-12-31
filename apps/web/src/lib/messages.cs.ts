@@ -11007,6 +11007,7 @@ export const MESSAGES_CS: Record<MessageKey, string> & Partial<Record<PluralMess
   "tyre.ribsHint": "Věnec krátkých vystouplých žeber na bočnici. 0 = žádná.",
   "tyre.relief": "Výška kroužků a nápisu",
   "tyre.reliefHint": "Jak moc kroužky, žebra a písmena vystupují z bočnice.",
+  "tyre.sidewallFull": "The sidewall has too little room. Some of the rings, ribs or writing are left out.",
   "tyre.innerSide": "Také na vnitřní straně",
   "tyre.innerSideHint": "Přidá kroužky, žebra a nápis i na vnitřní bočnici. Na této straně pneumatika při tisku leží, takže tam potřebují podpěry. Nechte vypnuté u pneumatiky, která se tiskne naležato.",
   "tyre.widened": "Pneumatika je užší než okraje ráfku. Rozšíří se na jejich šířku.",

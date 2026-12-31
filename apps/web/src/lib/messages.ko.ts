@@ -10693,6 +10693,7 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "tyre.ribsHint": "사이드월에 짧은 돌출 리브를 고리 모양으로 둘러 넣습니다. 0이면 넣지 않습니다.",
   "tyre.relief": "링과 글자 높이",
   "tyre.reliefHint": "링, 리브, 글자가 사이드월에서 튀어나오는 높이입니다.",
+  "tyre.sidewallFull": "The sidewall has too little room. Some of the rings, ribs or writing are left out.",
   "tyre.innerSide": "안쪽 면에도 넣기",
   "tyre.innerSideHint": "링, 리브, 글자를 안쪽 사이드월에도 넣습니다. 출력할 때 타이어가 이 면으로 놓이므로 그곳에 서포트가 필요합니다. 타이어를 평평하게 눕혀 출력하려면 꺼 두세요.",
   "tyre.widened": "타이어가 림 테두리보다 좁습니다. 테두리와 같은 너비로 만듭니다.",

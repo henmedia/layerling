@@ -10994,6 +10994,7 @@ export const MESSAGES_RO: Partial<Record<MessageKey | PluralMessageKey, string>>
   "tyre.ribsHint": "Un inel de nervuri scurte în relief pe flanc. 0 pentru niciuna.",
   "tyre.relief": "Înălțimea inelelor și a textului",
   "tyre.reliefHint": "Cât de mult ies din flanc inelele, nervurile și literele.",
+  "tyre.sidewallFull": "The sidewall has too little room. Some of the rings, ribs or writing are left out.",
   "tyre.innerSide": "Și pe partea interioară",
   "tyre.innerSideHint": "Pune inelele, nervurile și textul și pe flancul interior. Anvelopa stă pe partea aceea la printare, așa că acolo au nevoie de suporturi. Lasă dezactivat pentru o anvelopă care se printează culcată.",
   "tyre.widened": "Anvelopa este mai îngustă decât marginile jantei. Este făcută la fel de lată ca ele.",

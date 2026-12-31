@@ -63,7 +63,7 @@ export type WheelRing = {
   text?: boolean;
 };
 
-export type TyreWarning = "rimTooLarge" | "widened" | "noHollow" | "sidewallOverhang" | "hollowOverhang" | "tooManyBlocks" | "textShortened";
+export type TyreWarning = "rimTooLarge" | "widened" | "noHollow" | "sidewallOverhang" | "hollowOverhang" | "tooManyBlocks" | "textShortened" | "sidewallFull";
 
 /**
  * A letter of the sidewall's writing (modelWheelText.ts): its outline and the outlines of its holes in the tyre's face, x and z,
@@ -118,6 +118,11 @@ export const TYRE_MAX_BLOCKS = 1600;
  */
 export const TYRE_EXACT_MAX_BLOCKS = 600;
 export const TYRE_EXACT_MAX_LETTERS = 16;
+
+/** Whether a tyre keeps its mesh: too many blocks, or too long a line of writing, for the exact body to be built in good time. */
+export function tyreMeshOnly(plan: Pick<TyrePlan, "blocks" | "text">): boolean {
+  return plan.blocks > TYRE_EXACT_MAX_BLOCKS || [...(plan.text?.text ?? "")].length > TYRE_EXACT_MAX_LETTERS;
+}
 
 const clamp = (value: number, low: number, high: number) => Math.min(high, Math.max(low, value));
 const DEG = Math.PI / 180;
@@ -187,6 +192,19 @@ export function wheelOffsetChain(chain: readonly WheelSegment[], by: number): Wh
   return out.filter((segment) => wheelSegmentLength(segment) > 1e-7);
 }
 
+/**
+ * What a tyre and its rim agree on, so that they fit whatever is asked for: how high the rim's edges stand over the seat
+ * (no more than four tenths of the tyre's section, on both), and how wide the seat is between the feet of their slopes.
+ * The rim's width is measured halfway up the slopes, as a real rim's is between its edges, so the seat is narrower than
+ * it by one edge's height.
+ */
+function wheelFit(s: WheelSettings, seat = s.wheelRim / 2) {
+  const section = s.wheelDiameter / 2 - seat - s.wheelPlay;
+  // A rim asked for larger than its tyre is built as asked: nothing is known of the tyre's section then.
+  const flange = Math.min(s.wheelFlange, seat, section >= MIN_SECTION ? 0.4 * section : Infinity);
+  return { flange, half: Math.max(0.3, s.wheelRimWidth / 2 - flange / 2) };
+}
+
 type TyreSection = {
   settings: WheelSettings;
   warnings: TyreWarning[];
@@ -222,10 +240,11 @@ function tyreSection(fields: WheelFields): TyreSection {
   }
   const bore = seat + play;
   const section = outer - bore;
-  const flange = Math.min(s.wheelFlange, 0.4 * section);
+  const fit = wheelFit(s, seat);
+  const flange = fit.flange;
   const depth = Math.min(s.tyreTreadDepth, 0.35 * section);
   // The bead: its heel on the seat, its face along the flange's slope of 45 degrees, its top level with the flange's.
-  const heel = Math.max(0.3, s.wheelRimWidth / 2 - play);
+  const heel = Math.max(0.3, fit.half - play);
   const beadTop = { u: heel + Math.max(0.05, flange - play), r: seat + flange };
   let width = s.wheelWidth;
   if (width / 2 < beadTop.u) {
@@ -442,7 +461,7 @@ function treadBlocks(pattern: TyreTread, pitch: number, half: number, groove: nu
     return { blocks, bands, ramp: 1.5 };
   }
   if (pattern === "rib" || pattern === "road" || pattern === "allTerrain" || pattern === "knobs") {
-    const rows = Math.max(pattern === "rib" ? 1 : 2, rowsAsked);
+    const rows = Math.max(1, rowsAsked);
     // Grooves along the tyre never take more than half of the tread.
     const between = rows > 1 ? Math.min(groove, half / (rows - 1)) : 0;
     const rowWidth = (2 * half - (rows - 1) * between) / rows;
@@ -487,7 +506,7 @@ function treadBlocks(pattern: TyreTread, pitch: number, half: number, groove: nu
   }
   if (pattern === "mud") {
     // Six-sided blocks in rows that reach into each other, so the grooves between the rows run in a zigzag.
-    const rows = Math.max(2, rowsAsked);
+    const rows = Math.max(1, rowsAsked);
     const rowPitch = (2 * half) / rows;
     const gap = clamp(groove, 0.2, 0.7 * pitch);
     const halfLength = (pitch - gap) / 2;
@@ -653,6 +672,7 @@ export function tyrePlan(fields: WheelFields): TyrePlan {
   const outer = wheelChainAt(section.chain, section.crown + outerPlace).point.r - 0.1;
   const room = outer - inner;
   let text: TyreTextBand | null = null;
+  let [ribbed, ringed] = [false, 0];
   const taken: [number, number][] = [];
   if (room > 0.8) {
     const sideBand = (from: number, to: number, slope: number) => {
@@ -675,6 +695,7 @@ export function tyrePlan(fields: WheelFields): TyrePlan {
         if (blocks + tools.length * s.tyreRibs > TYRE_MAX_BLOCKS) return;
         rings.push({ ...band, tools, repeat: s.tyreRibs });
         blocks += tools.length * s.tyreRibs;
+        ribbed = true;
       });
     }
     const wanted = s.tyreText.trim();
@@ -707,10 +728,16 @@ export function tyrePlan(fields: WheelFields): TyrePlan {
         if (left <= 0 || at - width / 2 < inner || at + width / 2 > outer || taken.some(([from, to]) => at + width > from && at - width < to)) continue;
         taken.push([at - width / 2, at + width / 2]);
         left -= 1;
-        for (const band of sideBand(at - width / 2, at + width / 2, 0.3 * relief)) if (band) rings.push(band);
+        for (const band of sideBand(at - width / 2, at + width / 2, 0.3 * relief)) {
+          if (!band) continue;
+          rings.push(band);
+          ringed += 1;
+        }
       }
     }
   }
+  // What was asked for on the sidewall and found no room there is said, not left out in silence.
+  if ((s.tyreText.trim() && !text) || (s.tyreRibs > 0 && !ribbed) || (s.tyreRings > 0 && ringed === 0)) warnings.push("sidewallFull");
   // Lying flat, the tyre rests on the widest ring of its sidewall, and the sidewall rises from there to the shoulder and
   // to the bead. Said when more than a few layers of it lean further than 50 degrees over the bed.
   const lowest = -section.width / 2;
@@ -801,10 +828,9 @@ export function rimPlan(fields: WheelFields): RimPlan {
   const features: RimFeature[] = [];
   const body: WheelSegment[][] = [];
   const seat = s.wheelRim / 2;
-  const flange = Math.min(s.wheelFlange, seat);
+  const { flange, half } = wheelFit(s);
   const land = Math.max(0.5, 0.35 * flange);
   const edge = Math.min(0.3, 0.4 * land, 0.4 * flange);
-  const half = s.wheelRimWidth / 2;
   const front = half + flange + land;
   const top = seat + flange;
   const inner = Math.max(0, seat - s.rimWall);
@@ -818,9 +844,12 @@ export function rimPlan(fields: WheelFields): RimPlan {
   // The face: a disc of even thickness from the barrel to the hub, set back from the front by the dish and rising to the hub by the cone.
   const thickness = Math.min(s.rimFace, 2 * front);
   const faceFront = front - clamp(s.rimDish, 0, 2 * front - thickness);
-  const hub = Math.min(s.rimHub / 2, Math.max(0.3, inner));
-  const hubFront = faceFront + s.rimCone;
+  // A hub that leaves no room for a face between itself and the barrel reaches into the barrel, or it would lie loose.
+  const asked = Math.min(s.rimHub / 2, Math.max(0.3, inner));
+  const hub = inner - asked > 0.2 || inner <= 0.05 ? asked : inner + 0.05;
   const hasFace = inner - hub > 0.2;
+  // Without a face there is nothing a cone could rise along: the hub stays in the barrel.
+  const hubFront = faceFront + (hasFace ? s.rimCone : 0);
   const faceAt = (radius: number) => (hasFace ? faceFront + (s.rimCone * (inner - radius)) / (inner - hub) : hubFront);
   if (hasFace) body.push(polygon([p(faceFront - thickness, inner + 0.05), p(faceFront, inner + 0.05), p(hubFront, hub - 0.05), p(hubFront - thickness, hub - 0.05)]));
   // The hub, with a domed cap on its front where one is asked for.
@@ -859,6 +888,8 @@ export function rimPlan(fields: WheelFields): RimPlan {
   }
   const lowest = Math.min(-front, hubBack);
   const through: [number, number] = [lowest - 1, highest + 1];
+  // Where the face is cut open, by distance from the axle: nothing may stand there.
+  let open: [number, number] | null = null;
   if (hasFace) {
     const [faceLow, faceHigh] = [Math.min(faceFront, hubFront) - thickness - 0.5, Math.max(faceFront, hubFront) + 0.5];
     const lip = Math.max(0.5, 0.06 * inner);
@@ -906,8 +937,10 @@ export function rimPlan(fields: WheelFields): RimPlan {
           const meet = wheelCrossing(left, right, polar(rIn, step / 2));
           if (meet && Math.hypot(meet.u, meet.r) < rOut - 0.5) outline = [wheelLine(meet, outerLeft), ...arcs(rOut, outerLeft, outerRight, true), wheelLine(outerRight, meet)];
         }
-        if (outline) features.push({ outline: roundedOutline(outline, rounding), from: faceLow, to: faceHigh, count, turn: 0, cut: true });
-        else warnings.push("spokesTooWide");
+        if (outline) {
+          features.push({ outline: roundedOutline(outline, rounding), from: faceLow, to: faceHigh, count, turn: 0, cut: true });
+          open = [rIn, rOut];
+        } else warnings.push("spokesTooWide");
       } else warnings.push("spokesTooWide");
       if (s.rimSpokeSplit > 0 && tipWidth > 1.2) {
         // A split spoke: a window in the spoke itself that opens towards the barrel, leaving two branches.
@@ -928,6 +961,7 @@ export function rimPlan(fields: WheelFields): RimPlan {
       const at = hub + 0.62 * (inner - hub);
       const size = Math.min(s.rimHoleSize, 0.7 * (inner - hub), (2 * Math.PI * at) / s.rimHoles - 0.4);
       if (size > 0.3) {
+        open = [at - size / 2, at + size / 2];
         if (s.rimHoleShape === "round") features.push({ outline: circleOutline(at, 0, size / 2), from: faceLow, to: faceHigh, count: s.rimHoles, turn: 0, cut: true });
         else {
           const reach = Math.min(size / at, Math.PI / s.rimHoles - (size / 2 + 0.3) / at);
@@ -951,8 +985,12 @@ export function rimPlan(fields: WheelFields): RimPlan {
   if (s.rimBolts > 0) {
     const circle = s.rimBoltCircle / 2;
     const size = Math.min(s.rimBoltSize, (2 * Math.PI * circle) / s.rimBolts / 1.9);
-    if (circle + size > inner || circle - size / 2 < s.rimBore / 2) warnings.push("boltsOutside");
-    else if (size > 0.2) {
+    // Bolts stand on the hub or on the closed face: among the windows between spokes, or on the holes of a disc, a head
+    // would hang in the air and a hole would be cut into nothing.
+    const reach = s.rimBoltStyle === "heads" ? 0.85 * size : size / 2;
+    const inOpening = open !== null && circle + reach > open[0] && circle - reach < open[1];
+    if (circle + size > inner || circle - size / 2 < s.rimBore / 2 || inOpening || size <= 0.2) warnings.push("boltsOutside");
+    else {
       const onHub = circle + size <= hub;
       const stands = onHub ? hubFront : Math.min(faceAt(circle - size), faceAt(circle + size));
       if (s.rimBoltStyle === "heads") {

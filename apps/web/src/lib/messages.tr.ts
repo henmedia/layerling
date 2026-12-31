@@ -10693,6 +10693,7 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "tyre.ribsHint": "Yanakta kısa, kabartma kaburgalardan oluşan bir halka. Yok için 0.",
   "tyre.relief": "Halka ve yazı yüksekliği",
   "tyre.reliefHint": "Halkaların, kaburgaların ve harflerin yanaktan ne kadar çıktığı.",
+  "tyre.sidewallFull": "The sidewall has too little room. Some of the rings, ribs or writing are left out.",
   "tyre.innerSide": "İç tarafta da",
   "tyre.innerSideHint": "Halkaları, kaburgaları ve yazıyı iç yanağa da koyar. Lastik basılırken bu tarafın üzerinde yatar, bu yüzden orada destek gerekir. Lastiği yatık ve desteksiz basacaksanız kapalı bırakın.",
   "tyre.widened": "Lastik, jant kenarlarından daha dar. Onlar kadar geniş yapılır.",

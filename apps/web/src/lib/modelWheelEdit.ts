@@ -19,7 +19,7 @@ import {
   type WheelKind,
   type WheelNumberKey,
 } from "@/lib/modelWheel";
-import { wheelMiddleHeight, wheelNaturalSize } from "@/lib/modelWheelPlan";
+import { rimPlan, TYRE_EXACT_MAX_BLOCKS, TYRE_EXACT_MAX_LETTERS, tyreMeshOnly, tyrePlan, wheelMiddleHeight, wheelNaturalSize, type RimWarning, type TyreWarning } from "@/lib/modelWheelPlan";
 import { resizedShapeSize, shapeDepth, shapeWidth } from "@/lib/workplaneShapes";
 import type { WorkplaneShape } from "@/types/layerling";
 
@@ -79,17 +79,19 @@ export function wheelUpdatePatch(shape: WorkplaneShape, patch: Partial<Workplane
 
 /**
  * The other part of the wheel, laid into this one: the rim for a tyre, the tyre for a rim. It has this part's sizes, so
- * the two fit, and its own settings from the same preset; it lies or stands as this one does, the middle of its width
- * where this one's is, round the same axle.
+ * the two fit, and its own settings from the same preset with the details brought to those sizes; it lies or stands as
+ * this one does and is stretched as this one is, the middle of its width where this one's is, round the same axle.
  */
 export function wheelCompanion(shape: WorkplaneShape): Omit<WorkplaneShape, "id" | "name"> | null {
   if (!isWheelKind(shape.kind)) return null;
   const kind: WheelKind = shape.kind === "tyre" ? "rim" : "tyre";
   const fields = wheelSettingsOf(kind, wheelCompanionFields(shape.kind, shape));
-  const size = wheelNaturalSize(kind, fields);
+  const natural = wheelNaturalSize(kind, fields);
   const own = wheelNaturalSize(shape.kind, shape);
-  // This part's middle, stretched with its box; the other part comes at its true size.
-  const middle = worldPoint(shape, [0, wheelMiddleHeight(shape.kind, shape) * ratio(shape.height, own.height), 0]);
+  // A part whose box was pulled larger or smaller gets its other part stretched alike, so the two still fit.
+  const stretch = [ratio(shapeWidth(shape), own.width), ratio(shape.height, own.height), ratio(shapeDepth(shape), own.depth)];
+  const size = { width: natural.width * stretch[0], height: natural.height * stretch[1], depth: natural.depth * stretch[2] };
+  const middle = worldPoint(shape, [0, wheelMiddleHeight(shape.kind, shape) * stretch[1], 0]);
   const turned = {
     rotation: shape.rotation ?? 0,
     ...(shape.rotationX ? { rotationX: shape.rotationX } : {}),
@@ -99,7 +101,7 @@ export function wheelCompanion(shape: WorkplaneShape): Omit<WorkplaneShape, "id"
     ...(shape.mirrorZ ? { mirrorZ: true } : {}),
   };
   const laid = { ...fields, ...turned, kind, color: kind === "tyre" ? "#5b6068" : "#c3c9d1", x: 0, z: 0, elevation: 0, width: size.width, depth: size.depth, height: size.height, size: resizedShapeSize(size.width, size.depth), bevel: 0, segments: 1 } as Omit<WorkplaneShape, "id" | "name">;
-  const now = worldPoint({ ...laid, id: "wheel", name: "wheel" } as WorkplaneShape, [0, wheelMiddleHeight(kind, fields), 0]);
+  const now = worldPoint({ ...laid, id: "wheel", name: "wheel" } as WorkplaneShape, [0, wheelMiddleHeight(kind, fields) * stretch[1], 0]);
   return { ...laid, x: middle[0] - now[0], z: middle[2] - now[2], elevation: middle[1] - now[1] };
 }
 
@@ -128,4 +130,33 @@ export function validateWheelMcpParams(kind: WheelKind, params: Record<string, u
   if (typeof params.wheelDesignation === "string" && params.wheelDesignation.trim() && !parseTyreDesignation(params.wheelDesignation)) {
     throw new Error("wheelDesignation is no tyre size this reads: write it like 205/55 R16, 31x10.5 R15, 7.50-16 or 1300x530-533, or leave it empty and give the sizes in mm");
   }
+}
+
+const TYRE_NOTES: Record<TyreWarning, string> = {
+  rimTooLarge: "wheelRim is too large for wheelDiameter: the tyre is built on a smaller rim and does not fit its own",
+  widened: "wheelWidth is narrower than the rim's edges: the tyre is built as wide as they are",
+  noHollow: "tyreWall leaves no hollow: the tyre is solid",
+  sidewallOverhang: "lying flat, the tyre rests on a narrow ring and its lower sidewall hangs over by more than 45 degrees: print it with supports there, or lower tyreSidewall",
+  hollowOverhang: "the hollow has a ceiling that needs supports; they come out through the opening for the rim",
+  tooManyBlocks: "the tread would have more than 1600 blocks and is left smooth: lower tyreTreadCount or tyreTreadRows",
+  textShortened: "tyreTextSize is more than the sidewall has room for: the letters are smaller",
+  sidewallFull: "the sidewall has no room for all of its rings, ribs and writing: some are left out (lower tyreRelief, or the tyre is too small for them)",
+};
+
+const RIM_NOTES: Record<RimWarning, string> = {
+  spokesTooWide: "the spokes leave no window between them: the face is closed",
+  boltsOutside: "the bolt circle does not lie on the hub or on a closed part of the face, or the bolts are too small to build: they are left out",
+  axleTooLarge: "the axle's seat is wider than the hub has room for and is left out: raise rimHub or lower rimAxleSize",
+  needsSupports: "needs supports under its face; front down it prints without any only with rimDish 0, rimCone 0 and no bolt heads, cap or ring",
+};
+
+/**
+ * What a tyre or a rim is built differently from its settings, and how it prints, in words for an assistant: the same
+ * the panel says under its rows. Read with the scene, so a setting that was left out is not taken for done.
+ */
+export function wheelNotes(shape: WorkplaneShape): string[] {
+  if (!isWheelKind(shape.kind) || shape.importedMesh || shape.cadBrep) return [];
+  if (shape.kind === "rim") return rimPlan(shape).warnings.map((warning) => RIM_NOTES[warning]);
+  const plan = tyrePlan(shape);
+  return [...plan.warnings.map((warning) => TYRE_NOTES[warning]), ...(tyreMeshOnly(plan) ? [`more than ${TYRE_EXACT_MAX_BLOCKS} tread blocks or ${TYRE_EXACT_MAX_LETTERS} letters: built as a fine mesh, with no exact body for a STEP file`] : [])];
 }

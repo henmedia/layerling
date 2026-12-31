@@ -625,7 +625,6 @@ export const settingKinds = {
   wheelRimWidth: ["tyre", "rim"],
   wheelFlange: ["tyre", "rim"],
   wheelPlay: ["tyre", "rim"],
-  wheelCompanion: ["tyre", "rim"],
   tyreTreadWidth: ["tyre"],
   tyreCrown: ["tyre"],
   tyreShoulder: ["tyre"],

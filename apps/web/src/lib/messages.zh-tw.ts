@@ -10709,6 +10709,7 @@ export const MESSAGES_ZH_TW: Partial<Record<MessageKey, string>> = {
   "tyre.ribsHint": "胎壁上由一圈凸起的短肋條組成的環。0 表示不加。",
   "tyre.relief": "圓環和文字的高度",
   "tyre.reliefHint": "圓環、肋條和文字從胎壁凸出多少。",
+  "tyre.sidewallFull": "The sidewall has too little room. Some of the rings, ribs or writing are left out.",
   "tyre.innerSide": "內側也加",
   "tyre.innerSideHint": "在內側胎壁也加上圓環、肋條和文字。列印時輪胎就是用這一面著地的，所以它們在那裡需要支撐。如果想讓輪胎平貼平台列印，請保持關閉。",
   "tyre.widened": "輪胎比輪圈的邊緣還窄，已做成和邊緣一樣寬。",
