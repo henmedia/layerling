@@ -240,6 +240,31 @@ A group is the exception: split without connectors, it becomes two groups. A par
 
 An imported mesh needs a closed surface to be split, grouped or cut. If it has openings, such as the eyes of a figure left open or a crack in a scan, layerling closes them with a flat cap first and says how many it closed. It closes small openings and flat ones of any size; a large opening whose rim bends is left to you, and the message says so. Close it in the program the model comes from, or with a mesh repair tool, and import it again.
 
+## Jigsaw puzzle
+
+{{ui:editor.tool.jigsaw}} in the {{ui:editor.section.splitShape}} area cuts a flat body into the pieces of a jigsaw puzzle. The body can have any outline: a plate, a heart, a name sign, a drawing you imported. A picture painted on it, with {{ui:referenceImage.paint}} on the card of a reference image, and raised or engraved letters stay on the pieces, and so do holes in the body.
+
+![A blue plate with a raised heart, cut into puzzle pieces, and its tray beside it with the cuts drawn into the floor.](shot:jigsaw-puzzle)
+
+Select the body (several parts are joined, holes among them cut away) and click {{ui:editor.tool.jigsaw}}. White lines on the body show where it will be cut and follow every setting:
+
+- {{ui:jigsaw.columns}} and {{ui:jigsaw.rows}}: how many pieces there are. Below it the window says how large each one is. On a body that is not a rectangle, some places at the edge would be too small for a piece of their own; they are joined to a neighbour, so a heart gets a few pieces fewer than a plate.
+- {{ui:jigsaw.play}}: the gap all round every piece, 0.2 mm to begin with. Once you have measured your printer's play with the fit test (in the chapter on printing), it starts from that.
+- {{ui:jigsaw.tabShape}} and {{ui:jigsaw.tabSize}}: {{ui:jigsaw.tabShape.round}} is the classic knob, {{ui:jigsaw.tabShape.wide}} is lower and broader, {{ui:jigsaw.tabShape.angular}} looks like a children's puzzle mat. Every head is wider than its neck, so the pieces hold in one another. Where a tab would come too close to the edge, a hole or another tab, it moves aside or is made smaller by itself.
+- {{ui:jigsaw.irregular}}: at 0 all cuts run straight and the pieces look alike; the higher it is, the more clearly every piece has only one place.
+- {{ui:jigsaw.another}} mixes the cuts anew. The number under {{ui:jigsaw.seed}} brings the same puzzle back.
+- {{ui:jigsaw.result}}: {{ui:jigsaw.result.place}} leaves the pieces as they lie in the finished puzzle. The gap between them lets you print them all at once like that. {{ui:jigsaw.result.apart}} lays every piece on its own, {{ui:jigsaw.spread}} says how far.
+- {{ui:jigsaw.numbers}} engraves a number in the underside of every piece, which helps with a puzzle without a picture.
+- {{ui:jigsaw.tray}} adds a tray with a rim beside the puzzle. With {{ui:jigsaw.trayLines}} its floor shows where each piece goes, which is good for small children.
+
+{{ui:jigsaw.apply}} puts the pieces in place of the body, as a bundle; {{ui:editor.tool.ungroup}} lets you move single pieces, and one Undo brings the body back. The tray is a body of its own. A body that stands or lies turned is cut square to its flat side all the same.
+
+Where the body is an exact one, every piece is an exact CAD body too: it goes into a STEP file with flat and round walls and takes fillets and chamfers. The pieces of an imported mesh, such as an STL, stay meshes, and so does a tray with the cuts of more than 60 pieces in its floor. From about 120 pieces on, cutting takes a while; 400 is the most.
+
+> **Tip:** Print a small puzzle of 2 × 2 pieces first and see whether the play suits your printer. If the pieces only stick together at the bottom, the first layer has spread: switch on the elephant foot compensation in your slicer. A plate 3 to 4 mm thick feels good in the hand.
+
+> **Children:** Small pieces are nothing for children under 3, who could swallow them. What fits through the cardboard tube of a toilet roll is too small for them.
+
 ## Separating parts
 
 If a shape consists of several separate pieces, such as text made of single letters, {{ui:inspector.separateParts}} splits it into independent shapes. The entry is also in the menu you get with a right click on the shape. It works for a hole too: a hole of several loose pieces, such as the dimples of a lid, comes apart into one hole for each piece.

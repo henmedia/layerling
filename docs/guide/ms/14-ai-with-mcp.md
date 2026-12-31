@@ -129,6 +129,7 @@ AI berfungsi menggunakan fungsi yang sama seperti anda, melalui laluan yang sama
 | `layerling_make_adapter` | membuat penyesuai antara dua badan: badan baharu dari hujung yang satu ke hujung yang lain, padat atau dengan laluan (Penyesuai) |
 | `layerling_cookie_cutter` | membuat pemotong biskut daripada objek: dinding dengan tepi pemotong dan bingkai di sekeliling garis luar terpantul (Pemotong biskut) |
 | `layerling_flexi_joints` | memotong jasad rata kepada pautan dengan sendi bercetak terus di tempat yang berayun ke sisi atau melipat ke atas dan ke bawah (Sendi fleksibel) |
+| `layerling_jigsaw_puzzle` | memotong badan rata dengan apa-apa garis luar menjadi kepingan puzzle, bersama cat dan bahagian timbulnya, dengan dulang dan nombor di belakang jika dikehendaki (Puzzle) |
 | `layerling_make_lid` | membuat penutup untuk jasad yang terbuka di atas: ditolak masuk, menutup bahagian atas atau rata, dengan padanan pilihan anda dan magnet jika mahu (Penutup) |
 | `layerling_make_mold` | membuat acuan atau dadu daripada model induk: acuan dua bahagian untuk tuangan (juga empat bahagian, dituang melalui kelim, dengan lubang sumbu), kotak tuangan silikon, acuan kulit silikon bersama cangkerangnya, acuan teras untuk bekas, dua bekas untuk menuang separuh bahagian acuan, acuan tuangan slip plaster berkeping dengan kotak bercetak untuk menuangnya, acuan terbuka, atau cop dan dadu untuk kepingan; ia menjawab dengan bahan yang perlu dibancuh (Acuan & dadu) |
 | `layerling_bar_between_points` | membuat batang antara dua titik, iaitu silinder dengan diameter dan panjang yang melepasi setiap titik (Batang di sepanjang ukuran) |
@@ -173,6 +174,7 @@ AI berfungsi menggunakan fungsi yang sama seperti anda, melalui laluan yang sama
 | `layerling_pipe_test_rings` | {{ui:shape.pipeFitting}}: {{ui:pipeFitting.testRings}} |
 | `layerling_check_print` | menyemak sebelum mencetak perkara yang mungkin bermasalah: dinding terlalu nipis untuk muncung, bahagian terapung, sentuhan kecil dengan plat, juluran dan jejaring terbuka (Semakan cetakan) |
 | `layerling_check_layers` | memotong cetakan kepada lapisan dan menyenaraikan perkara yang mungkin bermasalah lapisan demi lapisan: juluran, tempat tanpa sokongan, jambatan, dinding nipis, pulau kecil, bahagian di dalam plat (Analisis cetakan) |
+| `layerling_final_check` | langkah terakhir sebelum AI mengatakan reka bentuk sudah siap: menjalankan tiga semakan (kelegaan, cetakan, lapisan) pada setiap objek yang kelihatan, membandingkan ukuran yang diminta, dan menyenaraikan apa yang salah, apa yang perlu diputuskan dan apa yang tidak disemak |
 | `layerling_split_bolt` | membelah skru atau rod berbebenang secara memanjang melalui paksinya dan membaringkan kedua-dua belah di atas permukaan potongannya untuk cetakan, secara pilihan dengan pin pemusat |
 | `layerling_add_reference_points` | menandakan titik rujukan - di tengah, bucu atau pertengahan tepi objek, atau pada kedudukan tepat - tempat bentuk boleh melekap |
 | `layerling_list_reference_points` | menyenaraikan titik rujukan bersama id dan kedudukannya |

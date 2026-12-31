@@ -31,6 +31,10 @@ describe("audit gp35-26: session PATH, old Node, half-finished installs and earl
         readFileSync(path.join(root, "scripts/build-static-export.mjs"), "utf8"),
       );
       writeFileSync(
+        path.join(work, "scripts", "share-the-machine.mjs"),
+        readFileSync(path.join(root, "scripts/share-the-machine.mjs"), "utf8"),
+      );
+      writeFileSync(
         path.join(work, "scripts", "check-node-version.mjs"),
         'console.error("CHECK_NODE_RAN_FIRST"); process.exit(42);\n',
       );

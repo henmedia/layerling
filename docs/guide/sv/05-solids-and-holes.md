@@ -240,6 +240,31 @@ En grupp är undantaget: delad utan skarvförband blir den två grupper. En del 
 
 Ett importerat nät behöver en sluten yta för att kunna delas, grupperas eller skäras. Har det öppningar – som ögonen på en figur som lämnats öppna eller en spricka i en skanning – sluter layerling dem först med ett plant lock och berättar hur många som slöts. Små öppningar och plana öppningar av valfri storlek sluts automatiskt; en stor öppning vars kant kröker sig lämnas till dig, och meddelandet säger så. Stäng den i programmet modellen kommer ifrån, eller med ett nätreparationsverktyg, och importera sedan igen.
 
+## Pussel
+
+{{ui:editor.tool.jigsaw}} i området {{ui:editor.section.splitShape}} skär en platt kropp i bitarna till ett pussel. Kroppen kan ha vilken kontur som helst: en platta, ett hjärta, en namnskylt, en teckning du har importerat. En bild som är målad på den, med {{ui:referenceImage.paint}} på kortet för en referensbild, och upphöjda eller graverade bokstäver blir kvar på bitarna, och det gör även hål i kroppen.
+
+![En blå platta med ett upphöjt hjärta, skuren i pusselbitar, och bredvid den brickan med snitten graverade i botten.](shot:jigsaw-puzzle)
+
+Markera kroppen (flera delar slås ihop, hål däribland skärs bort) och klicka på {{ui:editor.tool.jigsaw}}. Vita linjer på kroppen visar var den kommer att skäras och följer med när du ändrar en inställning:
+
+- {{ui:jigsaw.columns}} och {{ui:jigsaw.rows}}: hur många bitar det blir. Under fälten står hur stor varje bit är. På en kropp som inte är en rektangel skulle vissa ställen vid kanten bli för små för en egen bit; de slås ihop med en grannbit, så ett hjärta får några bitar färre än en platta.
+- {{ui:jigsaw.play}}: springan runt varje bit, 0,2 mm från början. Har du mätt upp din skrivares spel med passningstestet (i kapitlet om utskrift) utgår verktyget från det.
+- {{ui:jigsaw.tabShape}} och {{ui:jigsaw.tabSize}}: {{ui:jigsaw.tabShape.round}} är den klassiska knoppen, {{ui:jigsaw.tabShape.wide}} är lägre och bredare, {{ui:jigsaw.tabShape.angular}} ser ut som en pusselmatta för barn. Varje huvud är bredare än sin hals, så bitarna håller i varandra. Skulle en flik hamna för nära kanten, ett hål eller en annan flik flyttas den åt sidan eller blir automatiskt mindre.
+- {{ui:jigsaw.irregular}}: vid 0 är alla snitt raka och bitarna liknar varandra; ju högre värdet är, desto tydligare har varje bit bara en plats.
+- {{ui:jigsaw.another}} blandar om snitten. Numret under {{ui:jigsaw.seed}} ger samma pussel igen.
+- {{ui:jigsaw.result}}: {{ui:jigsaw.result.place}} låter bitarna ligga som i det färdiga pusslet. Tack vare springan mellan dem kan du skriva ut alla på en gång som de ligger. {{ui:jigsaw.result.apart}} lägger isär bitarna, och {{ui:jigsaw.spread}} anger hur långt.
+- {{ui:jigsaw.numbers}} graverar ett nummer i undersidan av varje bit, vilket hjälper när pusslet inte har någon bild.
+- {{ui:jigsaw.tray}} lägger en bricka med kant bredvid. Med {{ui:jigsaw.trayLines}} syns det var varje bit ska ligga, vilket är bra för små barn.
+
+{{ui:jigsaw.apply}} sätter bitarna i kroppens ställe, samlade i en bunt. Med {{ui:editor.tool.ungroup}} kan du flytta enskilda bitar, och ett enda Ångra tar tillbaka kroppen. Brickan är en egen kropp. En kropp som står upp eller ligger vriden skärs ändå vinkelrätt mot sin platta sida.
+
+Är kroppen exakt blir varje bit också en exakt CAD-kropp: den följer med i en STEP-fil med plana och runda väggar och kan avrundas och fasas. Bitarna från ett importerat nät, till exempel en STL, förblir nät, och det gör även en bricka med snitten för fler än 60 bitar i botten. Från omkring 120 bitar tar det en stund att skära; 400 är det högsta antalet.
+
+> **Tips:** Skriv först ut ett litet pussel på 2 × 2 bitar och se om spelrummet passar din skrivare. Sitter bitarna bara ihop längst ned har det första lagret flutit ut: slå på kompensationen för elefantfot i din slicer. En platta på 3 till 4 mm ligger skönt i handen.
+
+> **Barn:** Små bitar är inget för barn under 3 år, som kan råka svälja dem. Allt som går igenom pappröret i en toalettrulle är för litet för dem.
+
 ## Dela upp delar
 
 Om en form består av flera åtskilda bitar, som text gjord av enskilda bokstäver, delar {{ui:inspector.separateParts}} upp den i självständiga former. Posten finns även i menyn som öppnas när du högerklickar på formen. Det fungerar också för ett hål: ett hål av flera lösa bitar, som fördjupningarna i ett lock, delas upp i ett hål för varje bit.

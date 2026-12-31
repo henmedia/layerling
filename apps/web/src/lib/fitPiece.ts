@@ -45,6 +45,8 @@ const [ALONG, ACROSS] = [Math.sin(Math.PI / 24), Math.cos(Math.PI / 24)];
 const SLANTED_SHARE = 0.6;
 /** And with at least this share of all the faces: the chamfer at the end of a long tongue is not what it holds by. */
 const SLANTED_LEAST = 0.1;
+/** Faces that turn less than 2.5 degrees from each other all look one way; it takes this much of others (mm²) for a fit. */
+const [ONE_WAY, LEAST_FIT] = [Math.cos(Math.PI / 72), 0.5];
 /** Of a part that fills less than this share of the place its box has in common with the other, only a crumb is in it. */
 const CRUMB = 0.01;
 /** At most about this many triangles of each part are measured. */
@@ -66,9 +68,9 @@ export type FitPair = {
 
 /**
  * Why there is no fit piece. "same": two loose parts of one object; "flat": the two only lie against each other or apart;
- * "screw": a screw lid; "latch": the levers of a draw latch, held to their box by tabs; "open": a part is no closed body; "kind", "changed", "triangles", "failed": as for a closed lid.
+ * "screw": a screw lid; "latch": the levers of a draw latch, held to their box by tabs; "short": the length asked for has too little of the fit in it; "open": a part is no closed body; "kind", "changed", "triangles", "failed": as for a closed lid.
  */
-export type FitPieceRefusal = "same" | "flat" | "screw" | "latch" | "open" | ClosedLidUnchecked;
+export type FitPieceRefusal = "same" | "flat" | "screw" | "latch" | "short" | "open" | ClosedLidUnchecked;
 
 export type FitPieceSizes = {
   /** The length (mm) proposed, and the one that holds the whole fit. */
@@ -90,7 +92,7 @@ export type FitPieceResult =
 
 /** The refusal as the panel and the tool answer say it. */
 export function fitPieceRefusalText(refusal: FitPieceRefusal): string {
-  const reason = refusal === "same" || refusal === "flat" || refusal === "screw" || refusal === "latch" || refusal === "open" ? t(`fitPiece.no.${refusal}`) : t(`clearance.unchecked.${refusal}`);
+  const reason = refusal === "same" || refusal === "flat" || refusal === "screw" || refusal === "latch" || refusal === "short" || refusal === "open" ? t(`fitPiece.no.${refusal}`) : t(`clearance.unchecked.${refusal}`);
   return t("fitPiece.no", { reason });
 }
 
@@ -277,6 +279,50 @@ function regionOf(runtime: ManifoldToplevel, a: Side, b: Side, near: THREE.Vecto
     }
   }
   return { box, overlap, contacts };
+}
+
+/** The way most of the faces of the fit look, and those that look another way; `first` is the part they are seen from. */
+function mainAndOther(contacts: readonly Contact[], first: Side) {
+  const out = ({ of, normal }: Contact) => (of === first ? normal : normal.clone().negate());
+  // By direction, not by the largest triangle: a flat face can come in many small ones.
+  const ways = new Map<string, { way: THREE.Vector3; area: number }>();
+  for (const contact of contacts) {
+    const way = out(contact);
+    const key = way.toArray().map((value) => Math.round(value * 100) || 0).join(" ");
+    const have = ways.get(key);
+    if (have) have.area += contact.area;
+    else ways.set(key, { way, area: contact.area });
+  }
+  const main = [...ways.values()].reduce((most, entry) => (entry.area > most.area ? entry : most)).way;
+  return { alike: contacts.filter((contact) => out(contact).dot(main) >= ONE_WAY), other: contacts.filter((contact) => out(contact).dot(main) < ONE_WAY) };
+}
+
+/**
+ * Whether the two go into each other in these pieces of them, and not only lie against each other as at a seam: their
+ * faces beside each other look more than one way. Measured on the pieces themselves: the box of a face at a slant also
+ * covers places the face does not reach.
+ */
+function holdsFit(pieces: readonly ManifoldSolid[], sides: readonly Side[], region: Region) {
+  const reach = region.contacts.reduce((most, { gap }) => Math.max(most, gap), 0);
+  const faces = pieces.flatMap((piece, index) => contactsOf(piece, sides[index], sides[1 - index])).filter(({ gap }) => gap <= reach + 1e-3);
+  return faces.length > 0 && mainAndOther(faces, sides[0]).other.reduce((sum, { area }) => sum + area, 0) > LEAST_FIT;
+}
+
+/**
+ * Where a window is sought when none near the narrowest place holds a fit, as where that is a point on the seam or in the
+ * middle of a side: where faces that look different ways come together, as at a corner, and at the nearest face of each.
+ */
+function placesOnFit({ contacts }: Region, first: Side, near: THREE.Vector3): THREE.Vector3[] {
+  const { alike, other } = mainAndOther(contacts, first);
+  if (!other.length) return [];
+  const main = alike.reduce((box, { low, high }) => box.expandByPoint(low).expandByPoint(high), new THREE.Box3());
+  const meeting = other.map(({ low, high }) => {
+    const [from, to] = [low.clone().max(main.min), high.clone().min(main.max)];
+    return { at: from.clone().add(to).multiplyScalar(0.5), apart: AXES.reduce<number>((sum, axis) => sum + Math.max(0, from.getComponent(axis) - to.getComponent(axis)), 0) };
+  });
+  const least = meeting.reduce((lowest, { apart }) => Math.min(lowest, apart), Infinity);
+  const nearest = (places: ReadonlyArray<{ at: THREE.Vector3 }>) => places.reduce((best, place) => (place.at.distanceTo(near) < best.at.distanceTo(near) ? place : best)).at;
+  return [meeting.filter(({ apart }) => apart < least + 0.01), other, alike].map(nearest);
 }
 
 /** The frame the faces of the fit stand square in: its largest face, and the largest square to that or else, as for a peg with seven sides, the way it goes in. */
@@ -475,8 +521,28 @@ export async function fitPiece(source: readonly WorkplaneShape[], pair: FitPair,
       return [low > full[0] + 1e-6 ? low : low - margin, high < full[1] - 1e-6 ? high : high + margin];
     }) as Box3;
     const piecesIn = (block: Box3) => sides.map((side) => inBox(runtime, side.solid, block, created));
-    // Beside the point of a triangle a corner can hold nothing of one of the two.
-    const window = windowsOf(region, size, cut.near).find((choice) => piecesIn(blockWith(choice, FIT_PIECE_MARGIN)).every((piece) => piece.volume() > 1));
+    // Beside the point of a triangle a corner can hold nothing of one of the two, and beside a tongue that runs at an angle nothing but the seam.
+    const bothIn = (pieces: readonly ManifoldSolid[]) => pieces.every((piece) => piece.volume() > 1);
+    const holds = (choice: Window) => {
+      const pieces = piecesIn(blockWith(choice, FIT_PIECE_MARGIN));
+      return bothIn(pieces) && holdsFit(pieces, sides, region);
+    };
+    let window: Window | undefined;
+    if (size < sizes.whole) {
+      const tried = new Set<string>();
+      for (const place of [cut.near, ...placesOnFit(region, sides[0], cut.near)]) {
+        window ??= windowsOf(region, size, place).find((choice) => {
+          // The corners are the same ones for every place.
+          const key = choice.box.flat().map((value) => value.toFixed(6)).join(" ");
+          if (tried.has(key)) return false;
+          tried.add(key);
+          return holds(choice);
+        });
+      }
+      // A longer piece only helps where the whole fit can be told from a seam; one too small or too shallow for that is cut as long as asked.
+      if (!window && holds(windowsOf(region, sizes.whole, cut.near)[0])) return { refused: "short" };
+    }
+    window ??= windowsOf(region, size, cut.near).find((choice) => bothIn(piecesIn(blockWith(choice, FIT_PIECE_MARGIN))));
     if (!window) return { refused: "flat" };
     // Where something of a part comes along loose, another margin may do.
     const margin = [FIT_PIECE_MARGIN, 2, 4, 6, 9, 13].find((value) => piecesIn(blockWith(window, value)).every((piece) => bodiesIn(piece, created) === 1));

@@ -277,8 +277,10 @@ export function getSentencesRevision(): number {
  */
 export function loadAllSentences(): Promise<void> {
   if (!SENTENCES_SPLIT) return Promise.resolve();
-  // Asked for before the start page has set its language: the one it is about to set.
-  const language = requested === DEFAULT_LANGUAGE && chosen === null ? detectLanguage() : requested;
+  // Asked for before the start page has set its language: the one it is about to set. A worker has no start page and was
+  // told its language with the job. The document tells the two apart: the build takes `typeof window` for "object" in
+  // both, and reading the window in a worker threw, so nothing there could load the CAD kernel while it spoke English.
+  const language = requested === DEFAULT_LANGUAGE && chosen === null && typeof document !== "undefined" ? detectLanguage() : requested;
   const english = catalogues.loadWhole([DEFAULT_LANGUAGE]);
   if (language === DEFAULT_LANGUAGE) return english;
   // Without those of the language the part still opens, with English ones between: the page hears of it, and the next
