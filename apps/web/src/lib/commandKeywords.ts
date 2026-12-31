@@ -156,7 +156,6 @@ const BRICK_SHAPE_KEYWORDS: readonly string[] = ["building brick", "building bri
 /** What people type for the little figure that stands on them. */
 const BRICK_FIGURE_KEYWORDS: readonly string[] = ["figure", "minifig", "minifigure", "movable", "moving", "articulated", "person", "people", "man", "woman", "child", "character", "miniature", "figurine", "doll", "figur", "beweglich", "mensch", "männchen", "maennchen", "spielfigur", "puppe", "kind"];
 
-/** The words of a shape, beyond its name: what people call it elsewhere. */
 /** A bore with a keyway: every shape with a shaft bore is found by it, in each language of the program. */
 const KEYWAY_KEYWORDS = [
   "keyway", "parallel key", "passfedernut", "passfeder", "chavetero", "chaveta", "rainure de clavette", "clavette", "sede per linguetta", "linguetta",
@@ -164,6 +163,7 @@ const KEYWAY_KEYWORDS = [
   "rasgo de chaveta", "escatel", "kama yuvası", "alur kekunci", "шпоночный паз", "шпонка", "шпонковий паз", "キー溝", "키 홈", "键槽", "鍵槽", "ร่องลิ่ม", "חריץ שגם", "مجرى خابور",
 ];
 
+/** The words of a shape, beyond its name: what people call it elsewhere. */
 const OWN_SHAPE_KEYWORDS: Readonly<Record<string, readonly string[]>> = {
   threadInsert: ["thread insert", "threaded insert", "heat set", "heat-set", "heat set insert", "brass insert", "insert nut", "screw insert", "m3 insert", "hole for insert", "gewindeeinsatz", "gewindeeinsätze", "gewindebuchse", "einpressmutter", "einschmelzmutter", "messingeinsatz", "schraubeneinsatz", "bohrung für einsatz"],
   magnetPocket: ["magnet", "magnets", "magnet pocket", "magnet hole", "neodymium", "top hat", "glue well", "joint magnet", "magnetic joint", "magnete", "magnettasche", "magnetloch", "zylinderhut", "aimant", "imán", "magneet", "magnes", "магнит", "магніт", "磁铁", "磁鐵"],
