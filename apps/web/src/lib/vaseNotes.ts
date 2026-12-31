@@ -218,10 +218,12 @@ const CHECKS: Note[] = [
 /** A note of the vase tool's import modules in the current language. */
 export function vaseNote(text: string, workspace: WorkplaneWorkspaceSettings = DEFAULT_WORKPLANE_WORKSPACE, language?: Language): string {
   const resolvedWorkspace = workspace && typeof workspace === "object" ? workspace : DEFAULT_WORKPLANE_WORKSPACE;
-  const fmt = makeLengthFmt(resolvedWorkspace, language);
+  // Handed to map() as it is, the function gets the index and the list as its further arguments.
+  const wanted = typeof language === "string" ? language : undefined;
+  const fmt = makeLengthFmt(resolvedWorkspace, wanted);
   for (const { pattern, key, params } of [...NOTES, ...CHECKS]) {
     const match = text.match(pattern);
-    if (match) return language ? translate(language, key, params?.(match, fmt)) : t(key, params?.(match, fmt));
+    if (match) return wanted ? translate(wanted, key, params?.(match, fmt)) : t(key, params?.(match, fmt));
   }
   return text;
 }
