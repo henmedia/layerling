@@ -282,5 +282,20 @@
     "guide": {
       "section": "rotating"
     }
+  },
+  {
+    "title": {
+      "en": "3D mouse: the flat view from above turns again",
+      "de": "3D-Maus: die flache Ansicht von oben dreht sich wieder",
+      "da": "3D-mus: den flade visning oppefra drejer igen"
+    },
+    "body": {
+      "en": "Through 3DxWare, the flat view would not turn or tilt after a click on Top or Bottom of the view cube. Now it does.",
+      "de": "Über 3DxWare ließ sich die flache Ansicht nach einem Klick auf Oben oder Unten am Ansichtswürfel nicht drehen oder kippen. Jetzt geht es wieder.",
+      "da": "Gennem 3DxWare kunne den flade visning ikke drejes eller vippes efter et klik på Top eller Bund på visningsterningen. Nu kan den."
+    },
+    "guide": {
+      "chapter": "view"
+    }
   }
 ]
