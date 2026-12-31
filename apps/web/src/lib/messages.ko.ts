@@ -6814,6 +6814,8 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "surfaceTexture.roofMetalHint": "경사를 따라 올라가는 금속 패널 사이에 돌출된 이음매(거멀접기)가 있으며, 간격이 패널 한 장의 너비가 됩니다.",
   "inspector.surfaceRoofWidth": "기와/패널 너비 (0: 자동)",
   "inspector.surfaceRoofGap": "틈새 너비",
+  "inspector.surfaceRoofPerCourse": "원뿔 끝으로 갈수록 조각 수 줄이기",
+  "inspector.surfaceRoofPerCourseHint": "원뿔의 각 단에 그 자리에 들어가는 만큼만 조각을 놓아 조각 너비가 유지되고, 뾰족한 끝은 매끈하게 남습니다. 끄면 모든 단의 조각 수가 같습니다.",
   "inspector.surfaceRoofHint": "모형 주택용 지붕 마감재로, 각 면의 가장 낮은 모서리(처마)에서 경사를 따라 위로 올라가며 단을 쌓으므로 박공지붕의 양쪽 면 모두 아래쪽 끝이 바닥을 향합니다. 단 높이는 기와 한 장이 겉으로 드러나는 길이이며, 깊이는 아래쪽 끝이 돌출되는 정도입니다. 거의 수평인 면은 매끄럽게 유지됩니다.",
   "surfaceTexture.stones": "돌담",
   "inspector.surfaceSpacingStones": "돌 크기",

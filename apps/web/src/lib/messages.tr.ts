@@ -6814,6 +6814,8 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "surfaceTexture.roofMetalHint": "Eğim boyunca yukarı uzanan paneller ve aralarında yükseltilmiş bir kenet dikişi; aralık, bir panelin genişliğidir.",
   "inspector.surfaceRoofWidth": "Parça genişliği (0: otomatik)",
   "inspector.surfaceRoofGap": "Aralık genişliği",
+  "inspector.surfaceRoofPerCourse": "Koninin ucuna doğru daha az parça",
+  "inspector.surfaceRoofPerCourseHint": "Koninin her sırasına oraya sığdığı kadar parça konur; böylece parçalar genişliklerini korur, uç ise düz kalır. Kapalıyken her sırada aynı sayıda parça bulunur.",
   "inspector.surfaceRoofHint": "Maket ev için çatı kaplaması; her yüzeyde en alt kenardan (saçaktan) eğim boyunca yukarı doğru sıralar halinde döşenir, böylece beşik çatının her iki yanında alt uçlar aşağıda kalır. Sıra yüksekliği her parçanın görünen kısmını, derinlik ise alt ucunun ne kadar dışa taşacağını belirler. Neredeyse yatay yüzeyler pürüzsüz kalır.",
   "surfaceTexture.stones": "Taş duvar",
   "inspector.surfaceSpacingStones": "Taş boyutu",

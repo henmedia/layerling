@@ -7153,6 +7153,8 @@ export const MESSAGES_PL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "surfaceTexture.roofMetalHint": "Arkusze biegnące w górę połaci z wypukłym rąbkiem między dwoma; odstęp to szerokość arkusza.",
   "inspector.surfaceRoofWidth": "Szerokość elementu (0: automatycznie)",
   "inspector.surfaceRoofGap": "Szerokość szczeliny",
+  "inspector.surfaceRoofPerCourse": "Mniej elementów ku wierzchołkowi stożka",
+  "inspector.surfaceRoofPerCourseHint": "Każdy rząd stożka dostaje tyle elementów, ile się w nim mieści, więc zachowują swoją szerokość, a wierzchołek pozostaje gładki. Po wyłączeniu każdy rząd ma tyle samo elementów.",
   "inspector.surfaceRoofHint": "Pokrycie dachu do modelu domu, układane rzędami od najniższej krawędzi (okapu) w górę połaci każdej ściany, tak że na każdej stronie dachu dwuspadowego dolne krawędzie są na dole. Wysokość rzędu to widoczna część elementu; głębokość – jak bardzo wystaje przy dolnej krawędzi. Prawie poziome ściany pozostają gładkie.",
   "surfaceTexture.stones": "Mur z kamienia",
   "inspector.surfaceSpacingStones": "Wielkość kamieni",

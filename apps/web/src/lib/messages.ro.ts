@@ -7027,6 +7027,8 @@ export const MESSAGES_RO: Partial<Record<MessageKey | PluralMessageKey, string>>
   "surfaceTexture.roofMetalHint": "Panouri care urcă pe pantă, cu un fald ridicat între două panouri; distanța este lățimea unui panou.",
   "inspector.surfaceRoofWidth": "Lățimea piesei (0: automat)",
   "inspector.surfaceRoofGap": "Lățimea rostului",
+  "inspector.surfaceRoofPerCourse": "Mai puține piese spre vârful unui con",
+  "inspector.surfaceRoofPerCourseHint": "Fiecare rând al unui con primește atâtea piese câte încap acolo, așa că își păstrează lățimea, iar vârful rămâne neted. Dezactivat, fiecare rând are același număr de piese.",
   "inspector.surfaceRoofHint": "O învelitoare de acoperiș pentru o casă în miniatură, așezată în rânduri de la muchia cea mai de jos (streașina) în sus pe panta fiecărei fețe, astfel încât fiecare latură a unui acoperiș în două ape are capetele de jos în partea de jos. Înălțimea rândului este cât se vede dintr-o piesă; adâncimea, cât iese o piesă în afară la capătul ei de jos. Fețele aproape plate rămân netede.",
   "surfaceTexture.stones": "Zid de piatră",
   "inspector.surfaceSpacingStones": "Dimensiunea pietrei",

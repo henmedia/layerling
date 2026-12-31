@@ -7454,6 +7454,8 @@ export const MESSAGES_AR: Partial<Record<MessageKey | PluralMessageKey, string>>
   "surfaceTexture.roofMetalHint": "ألواح تصعد مع الميل بدرزة بارزة بين كل اثنين؛ المسافة هي عرض اللوح.",
   "inspector.surfaceRoofWidth": "عرض القطعة (0: تلقائي)",
   "inspector.surfaceRoofGap": "عرض الفاصل",
+  "inspector.surfaceRoofPerCourse": "قطع أقل باتجاه رأس المخروط",
+  "inspector.surfaceRoofPerCourseHint": "يأخذ كل صف من المخروط ما يتسع له من القطع، فتحافظ القطع على عرضها ويبقى الرأس أملس. عند الإيقاف يكون عدد القطع نفسه في كل صف.",
   "inspector.surfaceRoofHint": "غطاء سقف لمجسم بيت، يُوضع صفوفًا من أدنى حافة (الطنف) صعودًا مع ميل كل وجه، فتكون الحواف السفلى في الأسفل على كل جانب من السقف الجملوني. ارتفاع الصف هو ما يظهر من القطعة؛ والعمق مقدار بروزها عند حافتها السفلى. الأوجه شبه الأفقية تبقى ملساء.",
   "surfaceTexture.stones": "جدار حجري",
   "inspector.surfaceSpacingStones": "حجم الحجر",

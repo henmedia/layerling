@@ -6930,6 +6930,8 @@ export const MESSAGES_ES: Partial<Record<MessageKey, string>> = {
   "surfaceTexture.roofMetalHint": "Paneles que suben por la pendiente con una junta alzada entre dos; el espaciado es el ancho de un panel.",
   "inspector.surfaceRoofWidth": "Ancho de pieza (0: automático)",
   "inspector.surfaceRoofGap": "Ancho de junta",
+  "inspector.surfaceRoofPerCourse": "Menos piezas hacia la punta de un cono",
+  "inspector.surfaceRoofPerCourseHint": "Cada hilada de un cono lleva tantas piezas como caben en ella, así conservan su anchura, y la punta queda lisa. Desactivado, todas las hiladas tienen el mismo número de piezas.",
   "inspector.surfaceRoofHint": "Una cubierta para una maqueta de casa, colocada en hiladas desde el borde más bajo (el alero) subiendo por la pendiente de cada cara, de modo que en cada lado de un tejado a dos aguas los bordes inferiores quedan abajo. La altura de hilada es lo que se ve de cada pieza; la profundidad, cuánto sobresale en su borde inferior. Las caras casi horizontales quedan lisas.",
   "surfaceTexture.stones": "Muro de piedra",
   "inspector.surfaceSpacingStones": "Tamaño de piedra",

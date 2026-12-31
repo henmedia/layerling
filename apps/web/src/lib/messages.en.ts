@@ -6831,6 +6831,8 @@ export const MESSAGES_EN = {
   "surfaceTexture.roofMetalHint": "Panels running up the slope with a raised seam between two; the spacing is a panel's width.",
   "inspector.surfaceRoofWidth": "Piece width (0: automatic)",
   "inspector.surfaceRoofGap": "Joint width",
+  "inspector.surfaceRoofPerCourse": "Fewer pieces towards a cone's tip",
+  "inspector.surfaceRoofPerCourseHint": "Every course of a cone gets as many pieces as fit there, so they keep their width, and the tip stays plain. Off, every course has the same number of pieces.",
   "inspector.surfaceRoofHint": "A roof covering for a model house, laid in courses from the lowest edge (the eave) up the slope of every face, so each side of a gable roof has its lower ends at the bottom. The course height is what a piece shows of itself; the depth how far a piece stands out at its lower end. Faces lying nearly flat stay smooth.",
   "surfaceTexture.stones": "Stone wall",
   "inspector.surfaceSpacingStones": "Stone size",

@@ -6831,6 +6831,8 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "surfaceTexture.roofMetalHint": "Banen die de helling op lopen met een verhoogde naad tussen twee; de afstand is de breedte van een baan.",
   "inspector.surfaceRoofWidth": "Breedte van een stuk (0: automatisch)",
   "inspector.surfaceRoofGap": "Voegbreedte",
+  "inspector.surfaceRoofPerCourse": "Minder stukken naar de punt van een kegel",
+  "inspector.surfaceRoofPerCourseHint": "Elke rij van een kegel krijgt zoveel stukken als er passen, zodat ze even breed blijven, en de punt blijft kaal. Uit: elke rij heeft evenveel stukken.",
   "inspector.surfaceRoofHint": "Een dakbedekking voor een modelhuis, in rijen gelegd vanaf de laagste rand (de dakgoot) de helling van elk vlak op, zodat op elke kant van een zadeldak de onderranden onderaan liggen. De rijhoogte is wat een stuk van zichzelf laat zien; de diepte hoe ver het aan de onderkant uitsteekt. Bijna vlakke vlakken blijven glad.",
   "surfaceTexture.stones": "Natuursteenmuur",
   "inspector.surfaceSpacingStones": "Steengrootte",
