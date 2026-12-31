@@ -1,10 +1,9 @@
 import * as THREE from "three";
 import { disposeBoundsTree } from "three-mesh-bvh";
-import { colorSeparatedExportMeshes, exportBodiesWithLooseHoles, exportColorOrder, exportFaceColors, keptExportMeshes, multicolorExportSolids, resolvedExportColor, unionOverlappingExportMeshes } from "@/lib/editorBooleans";
+import { colorSeparatedExportMeshes, exportBodiesWithLooseHoles, exportColorOrder, exportMeshFaceColors, keptExportMeshes, multicolorExportSolids, resolvedExportColor, unionOverlappingExportMeshes, type ExportPartsOf } from "@/lib/editorBooleans";
 import { importedMeshWorldPositions, meshForShape, type MeshData } from "@/lib/editorMeshCore";
 import { exportColorGroups, overlappingExportClusters, type ExportBounds } from "@/lib/exportUnion";
 import { exportMeshesToObjBytes, type ExportSoup } from "@/lib/objExport";
-import { facesBelow, paintedExportFaceColors, paintedWorldMesh } from "@/lib/paintMesh";
 import { exportMeshesToStl, exportTriangleSoupsToStl } from "@/lib/stlExport";
 import { exportMeshesTo3mfAsync } from "@/lib/threemfExport";
 import type { FilamentNumbers } from "@/lib/filamentNumbers";
@@ -171,48 +170,25 @@ function freeProbes(solids: ReturnType<typeof multicolorExportSolids>) {
 
 /** The long way, for every format and every body: see meshExportFile. */
 export async function joinedMeshExportFile(shapes: readonly WorkplaneShape[], format: MeshExportFormat, title: string, thumbnail?: Uint8Array, options: MeshExportOptions = {}): Promise<MeshExportFile> {
-  const { solids: cutSolids, meshes, cut: wasCut, holeCutsFailed } = await exportBodiesWithLooseHoles(shapes, { painted: format !== "stl" });
-  const joined = options.keepOverlaps
-    // Each body whole, as it is drawn and as its loose holes left it: nothing joined, nothing cut for another's colour.
-    ? keptExportMeshes(meshes, wasCut)
-    : await (format === "stl" ? unionOverlappingExportMeshes(cutSolids, meshes, wasCut) : colorSeparatedExportMeshes(cutSolids, meshes, wasCut, { painted: true }));
-  // The part probes of a source are built once per export, however many pieces it was cut into, and freed at the end
-  // even when a step throws (round 35, 17.2).
-  const probesBySource = new Map<number, ReturnType<typeof multicolorExportSolids>>();
-  const probesOf = (sourceIndex: number) => {
-    if (!probesBySource.has(sourceIndex)) {
-      const source = cutSolids[sourceIndex];
-      probesBySource.set(sourceIndex, source ? multicolorExportSolids(source) : null);
-    }
-    return probesBySource.get(sourceIndex) ?? null;
-  };
-  const partFaceColors = (mesh: MeshData, sourceIndex: number) => {
-    const source = cutSolids[sourceIndex];
-    const painted = paintedExportFaceColors(mesh, source);
-    if (painted) return painted;
-    const solids = source ? probesOf(sourceIndex) : null;
-    if (!source || !solids) return undefined;
-    return exportFaceColors(mesh, solids, source.color);
-  };
   const groupOf = new Map(shapes.map((shape, index) => [shape, options.groups?.[index]]));
-  const faceColorsOf = (mesh: MeshData, index: number) => {
-    const source = cutSolids[joined.quellen[index]];
-    const colors = partFaceColors(mesh, joined.quellen[index]);
-    const group = joined.gestutzt[index] ? groupOf.get(source) : null;
-    if (!group) return colors;
-    const under = facesBelow(mesh, paintedWorldMesh(source)?.mesh ?? meshForShape(source));
-    const solids = under.includes(undefined) ? multicolorExportSolids(group) : null;
-    if (!solids) return colors;
-    try {
-      const ofParts = exportFaceColors(mesh, solids, source.color);
-      return ofParts.map((color, face) => (under[face] === undefined ? color : colors?.[face] ?? source.color));
-    } finally {
-      freeProbes(solids);
-    }
+  // The parts of a body are built once per export, however many pieces it was cut into, and freed at the end even when a
+  // step throws (round 35, 17.2). Those of a coloured group that goes in as a painted body are the group's.
+  const [partsInside, partsDrawn] = [0, 1].map(() => new Map<WorkplaneShape, ReturnType<typeof multicolorExportSolids>>());
+  const partsOf: ExportPartsOf = (shape, drawn = false) => {
+    const known = drawn ? partsDrawn : partsInside;
+    if (!known.has(shape)) known.set(shape, multicolorExportSolids(drawn ? shape : groupOf.get(shape) ?? shape, true, drawn));
+    return known.get(shape) ?? null;
   };
   let bytes: Uint8Array;
   let filamentColors: (string | null)[] | undefined;
+  let written: Omit<MeshExportFile, "bytes">;
   try {
+    const { solids: cutSolids, meshes, cut: wasCut, holeCutsFailed } = await exportBodiesWithLooseHoles(shapes, { painted: format !== "stl", partsOf });
+    const joined = options.keepOverlaps
+      // Each body whole, as it is drawn and as its loose holes left it: nothing joined, nothing cut for another's colour.
+      ? keptExportMeshes(meshes, wasCut)
+      : await (format === "stl" ? unionOverlappingExportMeshes(cutSolids, meshes, wasCut) : colorSeparatedExportMeshes(cutSolids, meshes, wasCut, { painted: true, partsOf }));
+    const faceColorsOf = (mesh: MeshData, index: number) => exportMeshFaceColors(mesh, cutSolids[joined.quellen[index]], partsOf) ?? undefined;
     if (format === "stl") {
       bytes = new Uint8Array(exportMeshesToStl(joined.meshes));
     } else if (format === "3mf") {
@@ -227,16 +203,15 @@ export async function joinedMeshExportFile(shapes: readonly WorkplaneShape[], fo
       const bodies = joined.meshes.map((mesh, index) => ({ ...mesh, color: resolvedExportColor(cutSolids[joined.quellen[index]]), faceColors: faceColorsOf(mesh, index) }));
       bytes = exportMeshesToObjBytes(bodies);
     }
+    written = {
+      bodies: joined.meshes.length,
+      triangles: joined.meshes.reduce((total, mesh) => total + mesh.faces.length, 0),
+      merged: joined.verschmolzen,
+      failed: joined.gescheitert + holeCutsFailed,
+      splinters: joined.splinters,
+    };
   } finally {
-    for (const solids of probesBySource.values()) freeProbes(solids);
+    for (const parts of [...partsInside.values(), ...partsDrawn.values()]) freeProbes(parts);
   }
-  return {
-    bytes,
-    bodies: joined.meshes.length,
-    triangles: joined.meshes.reduce((total, mesh) => total + mesh.faces.length, 0),
-    merged: joined.verschmolzen,
-    failed: joined.gescheitert + holeCutsFailed,
-    splinters: joined.splinters,
-    ...(filamentColors ? { filamentColors } : {}),
-  };
+  return { bytes, ...written, ...(filamentColors ? { filamentColors } : {}) };
 }
