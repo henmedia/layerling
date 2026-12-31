@@ -264,6 +264,19 @@ describe("the wall of a shade with photos", () => {
     expect(vaseChecks(shade({}))).toEqual(vaseChecks(shade(null)));
   });
 
+  it("keeps the shade as wide as it is set, and says how far apart its points really are", () => {
+    const asked = { photos: [{ photo: ramp }], count: 3, width: 100, height: 120 };
+    for (const side of ["inside", "outside"]) {
+      const { width, depth } = vaseShapePatch({ width: 180, depth: 180, height: 160 }, shade({ ...asked, side }, { profile: "schirmKegel" }));
+      expect([width, depth], side).toEqual([180, 180]);
+    }
+    const pitch = (quality: string, detail: number) => shadePlaces(floorLayout(shade({ ...asked, detail }, { quality } as never)))!.pitch;
+    expect(pitch("fein", 1)).toBe(1);
+    expect(pitch("standard", 0.4)).toBeGreaterThan(0.5);
+    expect(pitch("standard", 0.4)).toBeLessThan(0.7);
+    expect(pitch("fein", 0.4)).toBeLessThan(0.45);
+  });
+
   it("stays quick at the largest size and the finest detail", () => {
     const vase = shade({ photos: [{ photo: ramp }], layout: "around", count: 1, detail: 0.15 }, { diameter: 400, height: 400, quality: "standard" });
     const started = performance.now();

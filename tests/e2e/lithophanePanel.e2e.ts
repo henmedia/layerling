@@ -375,6 +375,15 @@ describe("the photos on a lampshade", () => {
     expect(byId("shade-fit")).toBeNull();
   });
 
+  it("say how far apart the points are where they are too many for the shade's detail", async () => {
+    show(lampshade({ detail: 0.4 }));
+    await click(button("More"));
+    expect(field("Point spacing")).not.toBeNull();
+    expect(container!.textContent).toMatch(/the points are \d\.\d+ mm apart/);
+    show(lampshade({ detail: 1, width: 40, height: 30 }, {}, { id: "coarse" }));
+    expect(container!.textContent).not.toContain("the points are");
+  });
+
   it("say why there are none on a wall with holes", () => {
     show(lampshade({}, { cutout: "waben" }));
     expect(byId("shade-blocked")!.textContent).toContain("Open wall");

@@ -2628,7 +2628,7 @@ function shadePhotosProperties(vase: VaseSettings, set: (change: Partial<ShadePh
     hint: t(hint),
     onChange: (value) => set({ [key]: value } as Partial<ShadePhotos>),
   });
-  const places = settings.layout === "frames" ? shadePlaces(floorLayout(vase)) : null;
+  const places = shadePlaces(floorLayout(vase));
   const room = places?.smaller ? t("shade.smaller", { width: formatInspectorLengthNumber(Math.floor(places.width), workspace), height: formatInspectorLength(Math.floor(places.height), workspace) }) : undefined;
   return [
     select("layout", SHADE_LAYOUTS, "shade.layout", (value) => `shade.layout.${value}`, "shade.layoutHint"),
@@ -2649,7 +2649,7 @@ function shadePhotosProperties(vase: VaseSettings, set: (change: Partial<ShadePh
     finer(range("thickest", "lithophane.thickest", "lithophane.thickestHint")),
     finer(select("tone", LITHOPHANE_TONES, "lithophane.tone", (value) => `lithophane.tone.${value}`, "lithophane.toneHint")),
     finer(range("translucency", "lithophane.translucency", "lithophane.translucencyHint")),
-    finer(range("detail", "lithophane.detail", "lithophane.detailHint")),
+    finer(range("detail", "lithophane.detail", "lithophane.detailHint", { note: places && places.pitch > settings.detail + 0.005 ? t("lithophane.coarser", { pitch: formatInspectorLength(places.pitch, workspace, 2) }) : undefined })),
   ];
 }
 

@@ -267,6 +267,10 @@ export type ShadePlaces = {
   height: number;
   /** Frames: whether they are smaller than asked, for want of room. */
   smaller: boolean;
+  /** The way round the shade at its widest beside the photos, mm. */
+  widest: number;
+  /** How far apart the wall's points are for the photos: as asked with `detail`, or farther where they would be too many. */
+  pitch: number;
   /** From which height to which, and the picture's lower edge along the wall. */
   low: number;
   high: number;
@@ -334,7 +338,14 @@ export function shadePlaces(layout: VaseLayout, wall = measuredWall(layout)): Sh
     smaller = share < 1 - 1e-6;
     if (Math.min(width, height) < LEAST_PICTURE) return null;
   }
-  return { settings, first, sector, width, height, smaller, low: wall.heightAt(lowUp), high: wall.heightAt(lowUp + height), lowUp, upsideDown: layout.lamp === "haengend" };
+  const low = wall.heightAt(lowUp), high = wall.heightAt(lowUp + height);
+  let widest = 0;
+  for (let k = 0; k <= 32; k += 1) {
+    const z = low + ((high - low) * k) / 32;
+    widest = Math.max(widest, wall.along(2 * Math.PI, z) - wall.along(0, z));
+  }
+  const pitch = Math.max(settings.detail, Math.sqrt((widest * height) / (MAX_POINTS[p.quality] ?? MAX_POINTS.standard)));
+  return { settings, first, sector, width, height, smaller, widest, pitch, low, high, lowUp, upsideDown: layout.lamp === "haengend" };
 }
 
 /** A photo as the flat plate it would be, in the size it has on the wall: the lithophane's own work does the rest. */
@@ -360,7 +371,10 @@ export type ShadeSpot = {
 };
 
 export type ShadeField = ShadePlaces & {
-  /** The grid the photos need: columns round the whole shade, and the way between two rows. */
+  /**
+   * The grid the photos need: columns round the whole shade, and the way between two rows. By fours, so a round shade
+   * has a point at its widest on every side and stays as wide as it is set.
+   */
   columns: number;
   step: number;
   /** From which height to which the wall is not its own. */
@@ -379,16 +393,10 @@ export function shadeField(layout: VaseLayout): ShadeField | null {
   const measured = measuredWall(layout);
   const places = shadePlaces(layout, measured);
   if (!places) return null;
-  const { settings, first, sector, width, height, lowUp, upsideDown } = places;
+  const { settings, first, sector, width, height, lowUp, upsideDown, widest, pitch } = places;
   const { shape } = layout, { p, H } = shape;
   const { count, gap, border, thickest, photos } = settings;
   const around = settings.layout === "around";
-  let widest = 0;
-  for (let k = 0; k <= 32; k += 1) {
-    const z = places.low + ((places.high - places.low) * k) / 32;
-    widest = Math.max(widest, measured.along(2 * Math.PI, z) - measured.along(0, z));
-  }
-  const pitch = Math.max(settings.detail, Math.sqrt((widest * height) / (MAX_POINTS[p.quality] ?? MAX_POINTS.standard)));
   const plates: LithophaneThickness[] = photos.slice(0, count).map((photo) => lithophaneThickness(shadePlate(settings, photo, { width, height }, Math.min(LITHOPHANE_LIMITS.detail[1], pitch))));
   /** The photo's thickness at a place on its picture: `x` and `y` in mm from its middle, y up, as it is seen lit and hung. */
   const photoAt = ({ values, across, up }: LithophaneThickness, x: number, y: number) => {
@@ -438,7 +446,7 @@ export function shadeField(layout: VaseLayout): ShadeField | null {
     spot.cover = clear * clear * (3 - 2 * clear);
     return spot;
   };
-  return { ...places, columns: Math.ceil(widest / pitch), step: pitch * Math.min(1, (places.high - places.low) / height), from, to: Math.min(H, to), at };
+  return { ...places, columns: 4 * Math.ceil(widest / pitch / 4), step: pitch * Math.min(1, (places.high - places.low) / height), from, to: Math.min(H, to), at };
 }
 
 /** The shade as it looks lit, as a picture laid round it: `width` steps round from the angle 0, `height` up from the bottom. */

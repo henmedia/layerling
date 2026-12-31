@@ -2643,7 +2643,8 @@ function buildVaseInternal(input, { part = 'body', positions: withPositions = tr
       add(Math.min(to, Math.max(from, photo.high)), to, 0.5)
     }
     return out.sort((x, y) => x - y)
-  }  /** Adds the rows the edges need between `a` and `b` (`base`: also the bottom edge's); zones keep their borders. */
+  }
+  /** Adds the rows the edges need between `a` and `b` (`base`: also the bottom edge's); zones keep their borders. */
   const withEdgeRows = (zs, a, b, base) => {
     const steps = { entwurf: 4, standard: 8, fein: 12 }[p.quality]
     const wanted = edge.rim > 0 ? edgeRowDistances(p.rimEdge, edge.rim, steps).map((d) => Htop - d) : []
