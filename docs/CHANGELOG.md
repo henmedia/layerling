@@ -6,6 +6,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+- **Turning by a typed number: pick the direction (asked by Kanal-Nautiker in the drucktipps3d forum):** Beside the angle field at a turn arrow stand two buttons, counterclockwise and clockwise. With one picked, a plain number turns the body on by so many degrees from where it stands, the way you see it on the screen, also from below: no minus sign and no sums. A number typed before stays, and a second click gives the direction up. Without a direction the field works as before; the guide now says when its number is the angle a body turns to.
+
 - **Panel scale: words instead of numbers, and an arc that turns (asked by Jui in the drucktipps3d forum):** **Own labels** takes words separated by commas, such as AUX, CD, Radio, WWW for an input selector, for the dial and the linear scale. Each word gets a major tick, so the values and steps are not needed, and an empty place between two commas is a tick without a word. **Rotate arc** turns the dial's arc while the labels stay upright: 270° turned by 45° runs from 9 to 6 o'clock. Existing scales stay as they are, and the body is still an exact one. The AI bridge takes `panelScaleLabels` and `panelScaleRotation`.
 
 - **Framing square: choose its colour (asked for by mail):** The settings have a new field **Framing square color** under **Measurement**. The arms, ticks and handles take the colour, in every design in this browser, and the settings file carries it along. Without a colour of its own the square stays brown in the light themes and orange in the dark ones. The numbers keep their plates and the measures of the selection stay green.

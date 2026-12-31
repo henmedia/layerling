@@ -235,5 +235,20 @@
     "guide": {
       "section": "settingsMeasurement"
     }
+  },
+  {
+    "title": {
+      "en": "Turn by a number: pick the direction",
+      "de": "Mit Zahl drehen: Richtung wählen",
+      "da": "Drej med et tal: vælg retning"
+    },
+    "body": {
+      "en": "Click a curved arrow at a shape, and beside the number field you now find two buttons: counterclockwise and clockwise.\n\nPick one, type 45, and the shape turns 45° on from where it stands, in the direction you see on the screen. No minus sign needed. Without a direction, the field works as before.",
+      "de": "Klickst du an einer Form einen gebogenen Pfeil an, stehen neben dem Zahlenfeld jetzt zwei Knöpfe: gegen den Uhrzeigersinn und im Uhrzeigersinn.\n\nWähle einen, tippe 45, und die Form dreht sich von ihrer jetzigen Lage aus um 45° weiter, in der Richtung, die du auf dem Bildschirm siehst. Ein Minuszeichen brauchst du nicht. Ohne gewählte Richtung bleibt das Feld, wie es war.",
+      "da": "Klik på en buet pil ved en form, og ved siden af talfeltet er der nu to knapper: mod uret og med uret.\n\nVælg en, skriv 45, og formen drejer 45° videre fra der, hvor den står, i den retning du ser på skærmen. Du behøver ikke noget minustegn. Uden en valgt retning virker feltet som før."
+    },
+    "guide": {
+      "section": "rotating"
+    }
   }
 ]
