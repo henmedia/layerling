@@ -25281,4 +25281,17 @@ html[lang="he"] {
     height: 40px;
     min-width: 40px;
   }
+
+  .dashboard-topbar .theme-switch-button,
+  .whats-new-done {
+    min-height: 40px;
+  }
+
+  .whats-new-close,
+  .dashboard-welcome-hide {
+    width: 40px;
+    height: 40px;
+    min-width: 40px;
+    min-height: 40px;
+  }
 }
