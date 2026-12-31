@@ -1,5 +1,6 @@
 import type { ManifoldToplevel, Mat4 } from "manifold-3d";
 import type { OcctKernel, ShapeHandle } from "occt-wasm";
+import { quickVolume } from "@/lib/cadQuickVolume";
 import { disposeManifold, groupOpensAsDrawn, paddedCutterShape, restoreGroupedChildren, shapeToManifoldSolid, targetsToManifoldSolid } from "@/lib/editorBooleans";
 import { getManifoldRuntime, type ManifoldSolid } from "@/lib/editorMeshCore";
 import { groupShowsPartColors } from "@/lib/groupColors";
@@ -584,7 +585,7 @@ function cutExactPieces(
             });
             piece = own(kernel.cutAll(piece, cutters));
           }
-          const volume = Math.abs(kernel.getVolume(piece));
+          const volume = quickVolume(kernel, piece);
           // As large as its mesh but for what chords take off the round walls, and sound.
           if (!(Math.abs(volume - plan.volumes[i]) <= 0.01 * plan.volumes[i] + 0.05) || !kernel.isValid(piece)) return;
           const [x, y, z] = plan.moves[i];
