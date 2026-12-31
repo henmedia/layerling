@@ -3987,7 +3987,7 @@ export const MESSAGES_SL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "prop.shelfConnectorSideScrews": "Stranski vijaki",
   "prop.shelfConnectorScrewHole": "Izvrtina za vijak",
   "prop.shelfConnectorCountersinkInside": "Ugrez znotraj utorov",
-  "prop.shelfConnectorCountersinkInsideHint": "Izklopljeno: glave vijakov so poravnane z zunanjimi ploskvami. Vklopljeno: poravnane so znotraj utorov, da spojnik privijete, preden vstavite plošče.",
+  "prop.shelfConnectorCountersinkInsideHint": "Izklopljeno: glave vijakov so poravnane z zunanjimi ploskvami. Vklopljeno: poravnane so znotraj utorov, da spojnik priviješ, preden vstaviš plošče.",
   "prop.shelfConnectorScrewHead": "Glava vijaka",
   "prop.shelfConnectorScrewHeadHint": "Enako premeru izvrtine za brez ugreza.",
   "shelfConnector.baseScrewOmittedArm": "Vijaki v dnu izpuščeni: dolžina kraka mora biti vsaj {min}.",
