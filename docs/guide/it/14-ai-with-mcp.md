@@ -129,6 +129,7 @@ L’IA usa le stesse funzioni che hai a disposizione, attraverso lo stesso perco
 | `layerling_make_adapter` | crea un adattatore tra due corpi: un nuovo corpo dall’estremità dell’uno all’estremità dell’altro, pieno o con un passaggio (Adattatore) |
 | `layerling_cookie_cutter` | crea uno stampino per biscotti dagli oggetti: una parete con tagliente e un bordo attorno al contorno specchiato (Stampino per biscotti) |
 | `layerling_flexi_joints` | taglia un corpo piatto in maglie con giunti stampati in posizione che oscillano di lato o si piegano su e giù (Giunti flexi) |
+| `layerling_jigsaw_puzzle` | taglia un corpo piatto con qualsiasi contorno in pezzi di puzzle, con i suoi colori e le parti in rilievo, a richiesta con vassoio e numeri sul retro (Puzzle) |
 | `layerling_make_lid` | crea un coperchio per un corpo aperto in alto: a incastro, sovrapposto o piatto, con l'accoppiamento scelto e, se vuoi, con magneti (Coperchio) |
 | `layerling_make_mold` | crea uno stampo o una matrice da un master: uno stampo in due parti per colare (anche in quattro parti, colato attraverso la giunzione, con foro per stoppino), una cassaforma per silicone, uno stampo a guscio in silicone con il suo guscio, uno stampo con anima per un recipiente, due vaschette per colare le metà di uno stampo, uno stampo in gesso a più pezzi per la colata di barbottina con le casseforme stampate per colarli, uno stampo aperto oppure un timbro e una matrice per fogli; indica che cosa miscelare (Stampo e matrice) |
 | `layerling_bar_between_points` | crea una barra tra due punti, un cilindro con un diametro e una lunghezza di cui prosegue oltre ogni punto (Barra lungo una misurazione) |
@@ -173,6 +174,7 @@ L’IA usa le stesse funzioni che hai a disposizione, attraverso lo stesso perco
 | `layerling_pipe_test_rings` | {{ui:shape.pipeFitting}}: {{ui:pipeFitting.testRings}} |
 | `layerling_check_print` | Controlla prima della stampa cosa andrebbe storto: pareti troppo sottili per l'ugello, parti sospese, poco contatto con il piatto, sporgenze e mesh aperte |
 | `layerling_check_layers` | taglia la stampa in strati e elenca strato per strato cosa andrebbe storto: sporgenze, zone senza appoggio, ponti, pareti sottili, piccole isole, un pezzo nel piatto (Analisi di stampa) |
+| `layerling_final_check` | l'ultimo passo prima che l'IA dica che un progetto è finito: esegue i tre controlli (gioco, stampa, strati) su ogni oggetto visibile, confronta le misure richieste ed elenca cosa non va, cosa resta da decidere e cosa non è stato controllato |
 | `layerling_split_bolt` | divide una vite o una barra filettata per il lungo lungo l’asse e stende le due metà sulla faccia di taglio per la stampa, a scelta con spine di centraggio |
 | `layerling_add_reference_points` | Aggiunge punti di riferimento — al centro, agli angoli o nei punti medi degli spigoli degli oggetti, oppure in posizioni precise — a cui si agganciano le forme. |
 | `layerling_list_reference_points` | Elenca i punti di riferimento con i rispettivi ID e posizioni. |

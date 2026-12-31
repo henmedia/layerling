@@ -3912,7 +3912,7 @@ export const SECTION_SEEN_FROM_KEYS = {
  */
 export type ExportBundleTransform = { group: WorkplaneShape; stretch: readonly [number, number, number]; deformFrame?: DeformFrame };
 export type ExportBundleOrigin = { part: WorkplaneShape; group: WorkplaneShape; stretch: readonly [number, number, number]; outer?: readonly ExportBundleTransform[] };
-export type ExportScopedShape = WorkplaneShape & { exportBundleScope?: string; exportPatternPair?: string; exportBundleOrigin?: ExportBundleOrigin; exportBundleDeformSource?: WorkplaneShape };
+export type ExportScopedShape = WorkplaneShape & { exportBundleScope?: string; exportPatternPair?: string; exportBundleOrigin?: ExportBundleOrigin; exportBundleDeformSource?: WorkplaneShape; exportHolesOnly?: boolean };
 export type ExpandBundlesOptions = {
   /** Keep parametric parts with `exportBundleOrigin` (exact STEP export) instead of baking deviating resized-bundle parts into stretched meshes. */
   keepExact?: boolean;
@@ -3945,11 +3945,24 @@ export function exportBundleDeformSourceOf(shape: WorkplaneShape): WorkplaneShap
 }
 
 /**
+ * A bundle that brings only its holes into an export (looseHolesAlone): a hole to everything that counts or colours the
+ * bodies of the file, taken apart as the bundle it is. It stays whole until then, so it can still be moved to another
+ * plate, and hiding its bodies instead would move the frame its taper or twist is measured in.
+ */
+export function bundleHolesAlone(bundle: WorkplaneShape): WorkplaneShape {
+  return { ...bundle, hole: true, exportHolesOnly: true } as ExportScopedShape;
+}
+
+/**
  * A bundle goes out as its parts, each a body of its own with its own colour (or the bundle's, letters included, with
  * Multicolor off); its holes never cut its own parts (exportBundleScope), only the bodies around it.
  */
 export function expandBundles(source: readonly WorkplaneShape[], scope?: string, options?: ExpandBundlesOptions): WorkplaneShape[] {
-  return source.flatMap((shape) => expandBundleEntry(shape, shape, scope, options, [], true));
+  return source.flatMap((shape) => {
+    if (!(shape as ExportScopedShape).exportHolesOnly) return expandBundleEntry(shape, shape, scope, options, [], true);
+    const bundle: ExportScopedShape = { ...shape, hole: undefined, exportHolesOnly: undefined };
+    return expandBundleEntry(bundle, bundle, scope, options, [], true).filter((part) => part.hole);
+  });
 }
 
 function expandBundleEntry(
@@ -4215,10 +4228,10 @@ function bundleColorParts(bundle: WorkplaneShape): WorkplaneShape[] {
   return parts.map((part, index) => (children[index]?.kind === "text" && part.paint ? { ...part, paint: undefined } : part));
 }
 
-/** expandBundles for colours only (bundleColorParts). */
+/** expandBundles for colours only (bundleColorParts). A bundle that is a hole stays whole: none of its parts colours the file. */
 function expandBundlesForColors(source: readonly WorkplaneShape[]): WorkplaneShape[] {
   return source.flatMap((shape) => (
-    shape.groupOperation === "bundle" && shape.groupedShapes?.length && !keptWholeForItsDeform(shape)
+    !shape.hole && shape.groupOperation === "bundle" && shape.groupedShapes?.length && !keptWholeForItsDeform(shape)
       ? expandBundlesForColors(bundleColorParts(shape).map((part) => (shape.multicolor === false ? { ...part, color: shape.color, multicolor: false, gridfinityLabelColor: undefined, paint: undefined } : part))).filter((part) => !part.hidden)
       : [shape]
   ));

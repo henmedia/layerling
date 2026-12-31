@@ -129,6 +129,7 @@ L'IA fonctionne avec les mêmes fonctions que vous, via le même chemin que votr
 | `layerling_make_adapter` | crée un adaptateur entre deux corps : un nouveau corps de l’extrémité de l’un à l’extrémité de l’autre, plein ou avec un passage (Adaptateur) |
 | `layerling_cookie_cutter` | crée un emporte-pièce à partir des objets : une paroi avec un tranchant et un rebord autour du contour inversé (Emporte-pièce) |
 | `layerling_flexi_joints` | découpe un corps plat en maillons avec des articulations imprimées en place qui pivotent sur les côtés ou se plient de haut en bas (Articulations flexi) |
+| `layerling_jigsaw_puzzle` | découpe un corps plat au contour quelconque en pièces de puzzle, avec ses couleurs et ses parties en relief, et, si on le souhaite, un cadre et des numéros au dos (Puzzle) |
 | `layerling_make_lid` | crée un couvercle pour un corps ouvert en haut : emboîté, par-dessus ou plat, avec l'ajustement choisi et des aimants si voulu (Couvercle) |
 | `layerling_make_mold` | crée un moule ou une matrice à partir d'un modèle maître : moule rigide en deux parties (ou quatre, coulé par le joint, avec trou de mèche), coffrage à silicone, moule peau en silicone avec sa coque, moule à noyau pour récipient, deux bacs pour couler les moitiés d'un moule, moule en plâtre en pièces pour coulage en barbotine avec les coffrages imprimés pour les couler, moule ouvert, ou tampon et matrice pour feuille ; répond avec le mélange nécessaire (Moule et matrice) |
 | `layerling_bar_between_points` | crée une barre entre deux points, un cylindre avec un diamètre et une longueur dont il dépasse chaque point (Barre le long d’une mesure) |
@@ -173,6 +174,7 @@ L'IA fonctionne avec les mêmes fonctions que vous, via le même chemin que votr
 | `layerling_pipe_test_rings` | {{ui:shape.pipeFitting}} : {{ui:pipeFitting.testRings}} |
 | `layerling_check_print` | vérifie avant l'impression ce qui raterait : parois trop fines pour la buse, pièces en l'air, faible contact avec le plateau, surplombs et maillages ouverts (Vérifier l'impression) |
 | `layerling_check_layers` | découpe l’impression en couches et liste couche par couche ce qui irait mal : porte-à-faux, zones sans appui, ponts, parois fines, petits îlots, pièce dans le plateau (Analyse d’impression) |
+| `layerling_final_check` | la dernière étape avant que l'IA ne dise qu'une conception est terminée : lance les trois vérifications (jeu, impression, couches) sur chaque objet visible, compare les dimensions demandées et indique ce qui ne va pas, ce qui reste à décider et ce qui n'a pas été vérifié |
 | `layerling_split_bolt` | coupe une vis ou une tige filetée dans la longueur par son axe et pose les deux moitiés sur leur face de coupe pour l’impression, avec pions de centrage si voulu |
 | `layerling_add_reference_points` | marque des points de référence - au centre, dans les coins ou au milieu des bords des objets, ou à des positions exactes - sur lesquels les formes s'accrochent |
 | `layerling_list_reference_points` | répertorie les points de référence avec leurs identifiants et positions |

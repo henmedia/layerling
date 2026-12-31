@@ -240,6 +240,31 @@ Skupina je výjimka: rozdělená bez spojovacích prvků se z ní stanou dvě sk
 
 Importovaná síť potřebuje k rozdělení, sloučení nebo řezání uzavřený povrch. Pokud má otvory, například neuzavřené oči figurky nebo prasklinu ze skenu, layerling je nejdříve uzavře plochou záplatou a oznámí, kolik jich uzavřel. Uzavře malé otvory a rovinné otvory libovolné velikosti; velký otvor se zvlněným okrajem nechá na vás a zpráva to sdělí. Uzavřete jej v programu, ze kterého model pochází, nebo v nástroji pro opravu sítí, a importujte jej znovu.
 
+## Puzzle
+
+{{ui:editor.tool.jigsaw}} v části {{ui:editor.section.splitShape}} rozřeže ploché těleso na dílky puzzle. Těleso může mít jakýkoli obrys: deska, srdce, jmenovka, importovaná kresba. Obrázek namalovaný na tělese, třeba pomocí {{ui:referenceImage.paint}} na kartě referenčního obrázku, i vystouplá nebo vyrytá písmena na dílcích zůstanou, a stejně tak otvory v tělese.
+
+![Modrá deska s vystouplým srdcem rozřezaná na dílky puzzle a vedle ní rámeček s řezy vyznačenými na dně.](shot:jigsaw-puzzle)
+
+Vyberte těleso (víc dílů se sloučí, výřezy mezi nimi se odečtou) a klikněte na {{ui:editor.tool.jigsaw}}. Bílé čáry na tělese ukazují, kudy se bude řezat, a řídí se každým nastavením:
+
+- {{ui:jigsaw.columns}} a {{ui:jigsaw.rows}}: kolik dílků bude. Okno pod tím ukazuje, jak je každý velký. U tělesa, které není obdélník, by některá místa na okraji byla na vlastní dílek příliš malá; připojí se proto k sousednímu, takže srdce má o pár dílků méně než deska.
+- {{ui:jigsaw.play}}: mezera kolem každého dílku, na začátku 0,2 mm. Jakmile testem vůle změříte vůli své tiskárny (v kapitole o tisku), začíná hodnota s ní.
+- {{ui:jigsaw.tabShape}} a {{ui:jigsaw.tabSize}}: {{ui:jigsaw.tabShape.round}} mají klasickou hlavičku, {{ui:jigsaw.tabShape.wide}} jsou nižší a širší, {{ui:jigsaw.tabShape.angular}} vypadají jako dětské pěnové puzzle. Hlavička je vždy širší než krček, takže dílky drží v sobě. Kde by se výstupek dostal příliš blízko k okraji, otvoru nebo jinému výstupku, sám uhne stranou nebo se zmenší.
+- {{ui:jigsaw.irregular}}: při 0 vedou všechny řezy rovně a dílky si jsou podobné; čím vyšší hodnota, tím jasnější je, že každý dílek patří jen na jedno místo.
+- {{ui:jigsaw.another}} řezy zamíchá nanovo. Číslo v poli {{ui:jigsaw.seed}} vrátí zase totéž puzzle.
+- {{ui:jigsaw.result}}: {{ui:jigsaw.result.place}} nechá dílky ležet jako v hotovém puzzle. Díky mezeře mezi nimi je tak můžete vytisknout všechny najednou. {{ui:jigsaw.result.apart}} položí každý dílek zvlášť a {{ui:jigsaw.spread}} určuje, jak daleko.
+- {{ui:jigsaw.numbers}}: do spodní strany každého dílku se vyryje číslo, což pomůže u puzzle bez obrázku.
+- {{ui:jigsaw.tray}}: vedle puzzle přibude rámeček, do kterého patří. Když zapnete {{ui:jigsaw.trayLines}}, je na jeho dně vidět, kam který dílek přijde, a to se hodí pro malé děti.
+
+{{ui:jigsaw.apply}} dá dílky na místo tělesa jako seskupení. {{ui:editor.tool.ungroup}} vám dovolí hýbat jednotlivými dílky a jedno Zpět vrátí původní těleso. Rámeček je samostatné těleso. I těleso, které stojí nebo leží natočené, se řeže kolmo ke své ploché straně.
+
+Je-li těleso přesné, je i každý dílek přesné CAD těleso: do souboru STEP se uloží s rovnými a oblými stěnami a dá se zaoblit i zkosit. Dílky importované sítě, třeba z STL, zůstanou sítěmi, a stejně tak rámeček, na jehož dně jsou řezy více než 60 dílků. Zhruba od 120 dílků trvá řezání chvíli; víc než 400 jich být nemůže.
+
+> **Tip:** Nejdřív vytiskněte malé puzzle z 2 × 2 dílků a podívejte se, jestli vůle vaší tiskárně sedí. Jsou-li dílky slepené jen dole, první vrstva se rozlila do stran: zapněte ve sliceru kompenzaci sloní nohy. Deska tlustá 3 až 4 mm se dobře drží v ruce.
+
+> **Děti:** Malé dílky nepatří do rukou dětem do 3 let, mohly by je spolknout. Co projde papírovou ruličkou od toaletního papíru, je pro ně příliš malé.
+
 ## Oddělení částí
 
 Skládá-li se tvar z více nespojených částí, například text z jednotlivých písmen, {{ui:inspector.separateParts}} je oddělí do samostatných tvarů. Položku najdete také v nabídce, která se otevře pravým kliknutím na tvar. Funguje to i pro výřez: výřez z více volných kusů, například důlky ve víku, se rozpadne na jeden výřez pro každý kus.

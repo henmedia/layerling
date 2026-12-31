@@ -2,6 +2,9 @@ import { spawnSync } from "node:child_process";
 import { createRequire } from "node:module";
 import { dirname } from "node:path";
 import { fileURLToPath } from "node:url";
+import { lowerPriority } from "./share-the-machine.mjs";
+
+lowerPriority();
 
 // Builds the static export that plain web hosting serves. This exists as a
 // script rather than an npm one-liner because setting an environment variable

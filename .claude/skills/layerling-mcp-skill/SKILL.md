@@ -31,7 +31,7 @@ Client setup (Claude Code, Claude Desktop, Codex, Antigravity, Grok Build) is do
 
 ## Targeting Editors
 
-Always call `layerling_list_editors` first when the user mentions multiple projects, tabs, or a number like `49536`.
+Call `layerling_list_editors` first when several projects, tabs or a number like `49536` are mentioned.
 
 Use `editorNumber` for follow-up commands. It is a 5-digit per-tab number stored in browser `sessionStorage`, so two open layerling tabs have different numbers. The list also includes `projectName`, `projectId`, URL, shape count, selected count, notice, and last error.
 
@@ -71,13 +71,13 @@ layerling_list_objects({ editorNumber })
 
 ## Pitfalls to know before choosing a tool
 
-- **Chamfer and fillet are edge treatments.** Do not fake a chamfer/fillet with cylinders or extra decorative geometry. Cylinders are only appropriate when the requested shape itself has a circular/rounded 2D footprint, such as rounded tray corners or a cylindrical peg. Never guess edge ids:
+- **Chamfer and fillet are edge treatments.** Do not fake one with cylinders or extra geometry; cylinders are for what is round itself, such as a peg. Never guess edge ids:
   1. `layerling_list_edges({ editorNumber, id, sharpAngle })`
   2. use the returned `selectableEdgeIds` or the edge geometry; `edgeIds` also takes `"all"`, `"top"`, `"bottom"` or `"vertical"`
   3. `layerling_apply_edge_treatment({ editorNumber, id, kind, edgeIds, amount, chamferAngle, outward, sideAmount })` - `kind` `chamfer`, `fillet` or `chamfillet` (printable foot); `outward: true` (or negative `amount`) runs outward; `sideAmount` makes a fillet uneven: `amount` along the flat face, `sideAmount` along the faces beside it; `amount: "largest"` finds the largest size that fits.
   To change the size of a treatment the object already has, use `layerling_change_edge_treatment`, not a second treatment.
   A cornice, skirting board or window frame is `layerling_add_moulding({ editorNumber, id, edgeIds, profile, width, height })`: a body of its own along those edges.
-- **Walls come from hollowing.** For a box, cup, case or any body with walls, build the outside shape and hollow it with `layerling_hollow_object` (walls grow inward, with `outward` round it). Do not fake walls by subtracting a smaller copy of the shape - that gives uneven walls on anything but a box. Lids come from `layerling_make_lid` on the hollowed body.
+- **Walls come from hollowing.** For a box, cup, case or any body with walls, build the outside shape and hollow it with `layerling_hollow_object` (walls grow inward, with `outward` round it). Do not subtract a smaller copy of the shape: its walls are uneven on anything but a box. Lids come from `layerling_make_lid` on the hollowed body.
 - **Take features off by deleting faces.** To remove a fillet, a hole, a boss or a step from an exact body, `layerling_list_faces` then `layerling_delete_faces` with every face of the feature; never guess face ids.
 - **Repeat, don't copy by hand.** For a row of holes, a hole grid, a bolt circle or the teeth of a ring, build one piece and repeat it with `layerling_array_objects` (`count` includes the original; a circle turns about `centerX`/`centerY`, so place the first piece at the radius you want). Group the pattern with the body afterwards when the pieces are holes (`group: true` groups originals and copies in the same step).
 - **Meshes versus exact bodies.** Shapes built in layerling, sketches, STEP imports and bodies from `layerling_make_exact` are exact CAD bodies: edge treatments, face deletion and STEP export work on them. Meshes are not: an imported STL, OBJ or 3MF (triangles, even of a CAD part), a hull, a blend, an adapter, and what a split, wrap, simplify, surface texture or support rib leaves, a vase (except a plain round one), a picture frame with a patterned edge and a very large pattern plate; see `layerling_shape_settings` for per-kind mesh rules. On a mesh, `layerling_list_edges` finds a bore's rim as dozens of short edges: call `layerling_make_exact` first (up to 400,000 triangles; above that `layerling_simplify_mesh` with `keepEdges` first). A mesh too dense to cut ("too complex to cut") or that makes the editor slow goes through `layerling_simplify_mesh`.
@@ -101,7 +101,7 @@ layerling_list_objects({ editorNumber })
 
 ## Before printing
 
-`layerling_check_print` (thin walls, floating parts, small contact with the plate, overhangs, open meshes), `layerling_show_overhangs`, `layerling_check_layers` (cuts through the layers), `layerling_check_clearance` for parts that must move or come apart (print in place, hinges, lids), `layerling_estimate_print` for material. These change nothing; check again after a change. `layerling_fit_piece` cuts the place where two parts go into each other out of both, to print before the parts. `layerling_printer_play` measures the printer's play with a fit test; once set, clearances of several tools default to it.
+`layerling_check_print` (thin walls, floating parts, small contact with the plate, overhangs, open meshes), `layerling_show_overhangs`, `layerling_check_layers` (cuts through the layers), `layerling_check_clearance` for parts that must move or come apart (print in place, hinges, lids), `layerling_estimate_print` for material. These change nothing; check again after a change. `layerling_fit_piece` cuts the place where two parts go into each other out of both, to print before the parts. Before calling a design finished, run `layerling_final_check` with the sizes asked for (`expected`): fix its `problems`, tell the user the rest and what you decided yourself. `layerling_printer_play` measures the printer's play with a fit test; once set, clearances of several tools default to it.
 
 ## Notes from the user
 
@@ -142,11 +142,11 @@ Body features
 - `bar_between_points` - a strut, tie rod or truss member from `from` to `to` ({x, z, elevation}), with `diameter` and `past`; no angles to work out.
 - `paint` (multicolour regions; `replaceColors` turns one colour a body shows into another everywhere), `texture_surface` (reliefs; `projection: "even"` with `topFree: 0` on domes/balls; `modelScale: 87` gives bricks, siding, timber, stones and roofs the real sizes in H0, to match an `archPart` with the same `archPartScale`), `wrap_around_cylinder` (flat or standing, optional closed ring).
 - `break_bricks` - a wall with loose bricks (`texture_surface` with `patternPart` and `brickLoose`) broken into a ruin where another body covers it.
-- `support_rib` (hold a tilted print), `stencil_bridges`, `cookie_cutter`, `flexi_joints`, `make_mold` (moulds and dies from a master).
+- `support_rib` (hold a tilted print), `stencil_bridges`, `cookie_cutter`, `flexi_joints`, `jigsaw_puzzle` (a flat body of any outline into puzzle pieces, with its paint and raised parts; `tray: true` for a tray, `numbers: true` for numbers on the back), `make_mold` (moulds and dies from a master).
 - `make_exact` (mesh to exact CAD body), `simplify_mesh` (fewer triangles).
 
 Checking and measuring
-- `check_print`, `check_layers`, `show_overhangs`, `check_clearance`, `fit_piece`, `printer_play`, `brick_fit_test` (twelve small bricks, two and one stud wide, each with another `brickPlay` and its number, to print and try; `brickPlayUnder` is the underside's own fit, `brickPlayPins` that of the pins under bricks one stud wide; `brickWall` 1.5 makes bricks hold at their edge too), `pipe_test_rings` (a ring 8 mm high for each end of a pipe fitting with its diameters and clearance, to print and try on the real pipes; `id` is the fitting), `estimate_print`.
+- `final_check`, `check_print`, `check_layers`, `show_overhangs`, `check_clearance`, `fit_piece`, `printer_play`, `brick_fit_test` (twelve small bricks, two and one stud wide, each with another `brickPlay` and its number, to print and try; `brickPlayUnder` is the underside's own fit, `brickPlayPins` that of the pins under bricks one stud wide; `brickWall` 1.5 makes bricks hold at their edge too), `pipe_test_rings` (a ring 8 mm high for each end of a pipe fitting with its diameters and clearance, to print and try on the real pipes; `id` is the fitting), `estimate_print`.
 - `measurements` (tape measure), `measure_angle` (protractor), `measure_section`.
 - `add_reference_points`, `list_reference_points`, `remove_reference_points` - marks in space, never printed.
 - `add_guide_lines`, `list_guide_lines`, `remove_guide_lines` - non-printing snap lines along edges or coordinates.

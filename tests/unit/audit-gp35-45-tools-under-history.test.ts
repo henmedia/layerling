@@ -328,6 +328,7 @@ describe("audit gp35-45: all 14 tools register with runsAtHistoryRef and call dr
     ["applyCutOutTool", "const applyCutOutTool = useCallback(", "cutOutShape(", "// The panel belongs to the selected bodies", "cutOutRunRef", 2],
     ["applyPunchTool", "const applyPunchTool = useCallback(", "punchShape(", "useEffect(() => {", "punchRunRef", 2],
     ["applyFlexiTool", "const applyFlexiTool = useCallback(", "makeFlexi(", "const flexiToolOpen =", "flexiApplyRunRef", 2],
+    ["applyJigsawTool", "const applyJigsawTool = useCallback(", "makeJigsaw(", "const jigsawToolOpen =", "jigsawApplyRunRef", 2],
     ["applyShellTool", "const applyShellTool = useCallback(", "const run = shellRunRef.current;", "const shellPreviewKeyNow = useMemo(", "shellRunRef", 6],
     ["makeStackLid", "const makeStackLid = useCallback(", "shellPreviewRunnerRef.current.settled()", "// The panel belongs to one selected body", "shellRunRef", 2],
   ])("%s checks droppedUnderHistory on its async exits", (_name, start, wait, end, ref, count) => {

@@ -129,6 +129,7 @@ A IA trabalha com as mesmas funções que você, pelo mesmo caminho da sua opera
 | `layerling_make_adapter` | cria um adaptador entre dois corpos: um novo corpo da ponta de um até a ponta do outro, maciço ou com uma passagem (Adaptador) |
 | `layerling_cookie_cutter` | faz um cortador de biscoito a partir dos objetos: uma parede com fio de corte e uma aba em volta do contorno espelhado (Cortador de biscoito) |
 | `layerling_flexi_joints` | corta um corpo plano em elos com articulações impressas no lugar que giram para os lados ou dobram para cima e para baixo (Articulações flexi) |
+| `layerling_jigsaw_puzzle` | corta um corpo plano de qualquer contorno em peças de quebra-cabeça, com suas cores e partes em relevo, e, se desejado, com bandeja e números no verso (Quebra-cabeça) |
 | `layerling_make_lid` | faz uma tampa para um corpo aberto em cima: encaixada por dentro, sobreposta por cima ou plana, com o ajuste que você escolher e ímãs se quiser (Tampa) |
 | `layerling_make_mold` | faz um molde ou um cunho e matriz a partir de um modelo mestre: um molde bipartido para fundir nele (também em quatro partes, despejado pela junta, com furo para pavio), uma caixa para silicone, um molde de pele de silicone com sua casca, um molde interno para um recipiente, duas caixas para despejar as metades de um molde, um molde de gesso em peças para colagem com barbotina com caixas impressas para despejá-las, um molde aberto ou um cunho e matriz para chapa; responde informando o que misturar (Molde e matriz) |
 | `layerling_bar_between_points` | cria uma barra entre dois pontos, um cilindro com um diâmetro e um comprimento que passa de cada ponto (Barra ao longo de uma medida) |
@@ -173,6 +174,7 @@ A IA trabalha com as mesmas funções que você, pelo mesmo caminho da sua opera
 | `layerling_pipe_test_rings` | {{ui:shape.pipeFitting}}: {{ui:pipeFitting.testRings}} |
 | `layerling_check_print` | verifica antes de imprimir o que daria errado: paredes finas demais para o bico, peças flutuando, pouco contato com a mesa, saliências e malhas abertas (Verificar impressão) |
 | `layerling_check_layers` | corta a impressão em camadas e lista camada por camada o que daria errado: saliências, pontos sem apoio, pontes, paredes finas, pequenas ilhas, uma peça dentro da mesa (Análise de impressão) |
+| `layerling_final_check` | o último passo antes de a IA dizer que um projeto está pronto: executa as três verificações (folga, impressão, camadas) em cada objeto visível, compara as medidas pedidas e lista o que está errado, o que falta decidir e o que não foi verificado |
 | `layerling_split_bolt` | divide um parafuso ou barra roscada ao comprido pelo eixo e deita as duas metades sobre as faces cortadas para impressão, opcionalmente com pinos de centralização |
 | `layerling_add_reference_points` | marca pontos de referência – no centro, nos cantos ou no meio das arestas dos objetos, ou em posições exatas – nos quais as formas se encaixam |
 | `layerling_list_reference_points` | lista os pontos de referência com seus ids e posições |
