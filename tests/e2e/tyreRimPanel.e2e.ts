@@ -160,6 +160,12 @@ describe("the panel of a tyre and a rim (Discussion #2875)", () => {
     expect(warned(made("tyre", { tyreTread: "knobs", tyreTreadCount: 240, tyreTreadRows: 12 }), "tyreTreadCount").hint).toContain("too many blocks");
     expect(warned(made("tyre", { tyreTread: "knobs", tyreTreadCount: 120, tyreTreadRows: 8 }), "tyreTread")).toMatchObject({ showHint: true });
     expect(warned(made("tyre", { tyreTread: "knobs", tyreTreadCount: 120, tyreTreadRows: 8 }), "tyreTread").hint).toContain("fine mesh");
+    // What finds no room on the sidewall is said at the height of the rings and the writing.
+    expect(warned(made("tyre", { tyreRelief: 5 }), "tyreRelief")).toMatchObject({ showHint: true, hint: "The sidewall has too little room. Some of the rings, ribs or writing are left out." });
+    expect(warned(made("tyre", { wheelScale: 87 }), "tyreRelief")).toMatchObject({ showHint: true });
+    expect(warned(made("tyre"), "tyreRelief").showHint).toBeFalsy();
+    // Bolts that would stand between the spokes are left out, and said so.
+    expect(warned(made("rim", { rimBoltCircle: 20 }), "rimBoltCircle")).toMatchObject({ showHint: true });
     expect(warned(made("rim", { rimSpokes: 36, rimSpokeWidth: 60 }), "rimSpokeWidth")).toMatchObject({ showHint: true });
     expect(warned(made("rim", { rimBoltCircle: 200 }), "rimBoltCircle").hint).toContain("left out");
     expect(warned(made("rim", { rimAxle: "hex", rimAxleSize: 30 }), "rimAxleSize").hint).toContain("too large for this hub");
@@ -192,6 +198,42 @@ describe("the panel of a tyre and a rim (Discussion #2875)", () => {
     const flat = mount(made("rim", { rimDish: 0, rimCone: 0, rimBolts: 0, rimCap: 0 }));
     expect(flat.el.querySelector('[data-testid="wheel-add-companion"]')).toBeNull();
     expect(flat.el.querySelector('[data-testid="wheel-print-tip"]')!.textContent).toContain("prints without supports");
+  });
+
+  it("has reset arrows that bring a setting back to its preset's value at the wheel's own size and scale", () => {
+    const arrows = (shape: WorkplaneShape) => {
+      act(() => root?.unmount());
+      container?.remove();
+      const { el, onUpdate } = mount(shape);
+      const buttons = [...el.querySelectorAll<HTMLButtonElement>("button.property-reset")];
+      const click = (index: number) => {
+        onUpdate.mockClear();
+        act(() => buttons[index].click());
+        return onUpdate.mock.calls.at(-1)?.[0] as Partial<WorkplaneShape>;
+      };
+      return { labels: buttons.map((button) => button.parentElement!.textContent), click };
+    };
+    // A wheel as its preset gives it has nothing to go back to, at any scale.
+    for (const kind of ["tyre", "rim"] as const) for (const wheelScale of [8, 20, 87]) expect(arrows(made(kind, { wheelScale })).labels, `${kind} 1:${wheelScale}`).toEqual([]);
+    // A detail set by hand goes back to the preset's value at this scale, not to that of 1:10.
+    const deep = arrows(made("tyre", { wheelScale: 20, tyreTreadDepth: 1.5 }));
+    expect(deep.labels).toEqual(["Tread depth"]);
+    expect(deep.click(0)).toMatchObject({ tyreTreadDepth: 0.4 });
+    const hub = arrows(made("rim", { wheelScale: 20, rimHub: 9, rimSpokes: 7 }));
+    expect(hub.labels).toEqual(["Spokes", "Hub diameter"]);
+    expect(hub.click(0)).toMatchObject({ rimSpokes: 5 });
+    expect(hub.click(1)).toMatchObject({ rimHub: 7.5 });
+    // A size typed in millimetres goes back to what the tyre size and the scale give; the details it left alone have no arrow.
+    const start = made("tyre", { wheelScale: 20 });
+    const wide = arrows({ ...start, ...rows(start).set("wheelDiameter", 40) } as WorkplaneShape);
+    expect(wide.labels).toEqual(["Outer diameter"]);
+    expect(wide.click(0)).toMatchObject({ wheelDiameter: 31.6 });
+    // A wheel sized in millimetres alone has no size to go back to: its details are held to its preset at the size it has.
+    const own = { wheelDesignation: "", wheelDiameter: 30, wheelWidth: 10, wheelRim: 20.32, wheelRimWidth: 8, wheelFlange: 0.9 };
+    expect(arrows(made("rim", own)).labels).toEqual([]);
+    const ownHub = arrows(made("rim", { ...own, rimHub: 9 }));
+    expect(ownHub.labels).toEqual(["Hub diameter"]);
+    expect(ownHub.click(0)).toMatchObject({ rimHub: 7.5 });
   });
 
   it("reads the same in German and shows lengths in inches where the workspace does", async () => {

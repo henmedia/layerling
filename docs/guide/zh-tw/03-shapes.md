@@ -916,13 +916,13 @@ layerling 的每個零件都從一個形狀開始。其餘一切都是由形狀�
 {{ui:library.section.mechanics}} 中的 {{ui:shape.tyre}} 和 {{ui:shape.rim}} 是彼此相配的兩個形狀，用於模型汽車、卡車和曳引機，也可以用來做你自己的小輪子。兩者都平放，車軸朝上，車輪的外側在上面。
 
 - **從範本開始：** {{ui:wheel.preset}} 提供七種現成的車輪：{{ui:wheel.preset.car}}、{{ui:wheel.preset.offRoad}}、{{ui:wheel.preset.tractor}}、{{ui:wheel.preset.truck}}、{{ui:wheel.preset.balloon}}、{{ui:wheel.preset.buggy}} 和 {{ui:wheel.preset.slick}}。範本會填好所有設定，同一個範本的輪胎和輪圈彼此相配。
-- **依真實輪胎決定尺寸：** 把真實輪胎上標示的規格輸入 {{ui:wheel.designation}}，例如 205/55 R16、31x10.5 R15、335/80 R20、7.50-16 或 1300x530-533，再選擇模型的 {{ui:wheel.scale}}，從 1:5 到 1:160，也可以用自己的比例。公釐尺寸由這兩項算出。你也可以把這一欄留空，自己輸入 {{ui:wheel.diameter}}、{{ui:wheel.width}}、{{ui:wheel.rim}}、{{ui:wheel.rimWidth}} 和 {{ui:wheel.flange}}。
+- **依真實輪胎決定尺寸：** 把真實輪胎上標示的規格輸入 {{ui:wheel.designation}}，例如 205/55 R16、31x10.5 R15、335/80 R20、7.50-16 或 1300x530-533，再選擇模型的 {{ui:wheel.scale}}，從 1:5 到 1:160，也可以用自己的比例。公釐尺寸由這兩項算出。你也可以把這一欄留空，自己輸入 {{ui:wheel.diameter}}、{{ui:wheel.width}}、{{ui:wheel.rim}}、{{ui:wheel.rimWidth}} 和 {{ui:wheel.flange}}。胎紋、輪轂和其他細節也會隨尺寸放大或縮小。
 - **輪胎和輪圈配成一組：** 在輪胎上點擊 {{ui:wheel.addRim}}，或在輪圈上點擊 {{ui:wheel.addTyre}}，就會依相同尺寸把另一件放到位。{{ui:wheel.play}} 是兩者之間的空隙（一開始是 0.15 mm）。兩者可以分開列印，也可以群組成一個零件。做成一個零件時，把間隙設得略小於零，讓兩者重疊。
 - **截面：** {{ui:tyre.treadWidth}}、{{ui:tyre.crown}}、{{ui:tyre.shoulder}} 和 {{ui:tyre.sidewall}} 能讓輪胎從扁平的轎車胎變到圓鼓的氣球胎。{{ui:tyre.hollow}} 搭配 {{ui:tyre.wall}} 可做出適合軟質線材的空心輪胎。
 - **胎面：** {{ui:tyre.tread}} 提供公路胎紋、條紋、光頭、全地形胎塊、泥地與軍用胎塊、V 形胎塊、曳引機抓地齒和顆粒。設定 {{ui:tyre.treadCount}}、{{ui:tyre.treadDepth}}、{{ui:tyre.groove}}、{{ui:tyre.treadRows}}、{{ui:tyre.treadAngle}} 和 {{ui:tyre.treadWrap}}。{{ui:tyre.treadFlip}} 會把胎紋調轉方向，用於車輛另一側的車輪。
 - **胎壁：** {{ui:tyre.text}} 在外側胎壁加上你自己的凸起文字。{{ui:tyre.rings}} 和 {{ui:tyre.ribs}} 加上圓環和一圈短肋條。{{ui:tyre.innerSide}} 會把這三樣也加到內側胎壁。
 - **輪圈：** {{ui:rim.style}} 可選輻條或圓盤。設定 {{ui:rim.spokes}}、{{ui:rim.spokeWidth}}、{{ui:rim.spokeTaper}}、{{ui:rim.spokeTwist}} 和 {{ui:rim.spokeSplit}}；做鐵圈時則設定 {{ui:rim.holes}}。{{ui:rim.dish}} 可做出深唇輪圈，{{ui:rim.ring}} 可做出鎖胎環或卡車輪圈的鎖環。
-- **輪轂與車軸：** 設定 {{ui:rim.hub}}、{{ui:rim.bore}}、{{ui:rim.bolts}} 和 {{ui:rim.boltCircle}}（螺栓可做成螺栓頭或孔）、{{ui:rim.cap}}，以及配圓形、D 形、方形或六邊形車軸的 {{ui:rim.axle}}，並可加上 {{ui:rim.axlePlay}}。12 mm 的六邊形可配 1:10 RC 車的六角輪座。
+- **輪轂與車軸：** 設定 {{ui:rim.hub}}、{{ui:rim.bore}}、{{ui:rim.bolts}}、{{ui:rim.boltCircle}}（螺栓可做成螺栓頭或孔）和 {{ui:rim.cap}}，以及配圓形、D 形、方形或六邊形車軸的 {{ui:rim.axle}}，並可加上 {{ui:rim.axlePlay}}。12 mm 的六邊形可配 1:10 RC 車的六角輪座。
 
 **列印：** 讓輪胎平放著列印。{{ui:tyre.treadChamfer}} 會把每個胎塊的底面做成 45° 斜面，所以胎面不需要支撐；內側胎壁保持光面，輪胎就能平貼在平台上。使用光固化（樹脂）印表機時請關閉這個斜面。胎壁圓鼓的輪胎只靠一圈窄環著地，下側胎壁下面需要支撐。輪圈的邊緣同樣是 45° 斜面。盤面平的輪圈正面朝下列印，不需要支撐。輪胎或輪圈需要支撐時，設定下方的面板會給出提示。
 

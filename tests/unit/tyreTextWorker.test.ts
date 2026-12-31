@@ -35,6 +35,8 @@ describe("a tyre with writing on its sidewall", () => {
     };
     expect(await tasks(make("tyre"))).toEqual([]);
     expect(await tasks({ ...make("tyre"), groupedShapes: [make("tyre")] })).toEqual([]);
+    // A tyre that names no writing carries the one every tyre starts with.
+    expect(await tasks({ ...make("tyre"), tyreText: undefined })).toEqual([]);
     expect((await tasks(make("tyre", { tyreText: "" }))).length).toBe(3);
     expect((await tasks(make("tyre", { tyreText: "   " }))).length).toBe(3);
     expect((await tasks(make("rim"))).length).toBe(3);

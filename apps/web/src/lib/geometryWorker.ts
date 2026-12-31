@@ -22,6 +22,7 @@ import { partColorFaces, type PartColorFaces, type PartColorInput } from "@/lib/
 import { simplifiedMeshShape } from "@/lib/simplifiedMeshShape";
 import { resultMeshes, type GeometryTask, type GeometryWorkerRequest, type GeometryWorkerResponse } from "@/lib/geometryWorkerTypes";
 import { gridfinityHasLabelText } from "@/lib/gridfinityGeometry";
+import { wheelSettings } from "@/lib/modelWheel";
 import { rememberPreparedDisplay } from "@/lib/importedMeshDisplay";
 import { getLanguage, t } from "@/lib/i18n";
 import { loadRepairing, reportIfProgramLoadError, reportProgramFileMissing } from "@/lib/programFileRepair";
@@ -466,7 +467,7 @@ export function warmGeometryWorker() {
 
 function containsText(shapes: readonly WorkplaneShape[]): boolean {
   // A Gridfinity bin's letters (#1308), a panel scale's numbers and the writing on a tyre's sidewall are drawn with the fonts too, which the worker has not.
-  return shapes.some((shape) => shape.kind === "text" || (shape.kind === "panelScale" && shape.panelScaleNumbers !== "none") || (shape.kind === "tyre" && Boolean(shape.tyreText?.trim())) || (shape.kind === "gridfinity" && gridfinityHasLabelText(shape)) || (shape.groupedShapes ? containsText(shape.groupedShapes) : false));
+  return shapes.some((shape) => shape.kind === "text" || (shape.kind === "panelScale" && shape.panelScaleNumbers !== "none") || (shape.kind === "tyre" && wheelSettings(shape).tyreText.trim() !== "") || (shape.kind === "gridfinity" && gridfinityHasLabelText(shape)) || (shape.groupedShapes ? containsText(shape.groupedShapes) : false));
 }
 
 function containsKernelWork(shapes: readonly WorkplaneShape[]): boolean {

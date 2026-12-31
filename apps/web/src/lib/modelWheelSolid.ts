@@ -3,8 +3,8 @@ import { applyCadTransform } from "@/lib/cadModifierRuntime";
 import { profileExtrusionSolid } from "@/lib/cadProfileSolid";
 import { withSolidHandles, type OwnShape } from "@/lib/cadSolidHandles";
 import type { WheelFields } from "@/lib/modelWheel";
-import { rimPlan, tyrePlan, wheelOffsetChain, type TyreGlyph, type TyrePlan, type WheelPrism } from "@/lib/modelWheelPlan";
-import { wheelArcMiddle, wheelChainAt, wheelChainDistance, wheelChainLength, wheelClosedLoop, wheelLine, wheelReversedChain, wheelSegmentLength, wheelSubChain, type WheelPoint, type WheelSegment } from "@/lib/modelWheelProfile";
+import { rimPlan, tyrePlan, wheelOffsetChain, type TyreGlyph, type WheelPrism } from "@/lib/modelWheelPlan";
+import { wheelArcMiddle, wheelChainDistance, wheelChainLength, wheelClosedLoop, wheelLine, wheelReversedChain, wheelSegmentLength, wheelSubChain, type WheelPoint, type WheelSegment } from "@/lib/modelWheelProfile";
 
 
 /*
@@ -116,40 +116,6 @@ function placed(cad: OcctKernel, own: OwnShape, solid: ShapeHandle, lift: number
   return stretched === lifted ? lifted : own(stretched);
 }
 
-/**
- * A tyre's plan with every length `by` times as long. A small tyre is built that much larger and made small again at
- * the end: the kernel's own tolerances are fixed lengths, and the blocks of a tyre at 1:43 came too near them, so that
- * it sewed into two shells or none. Scaled evenly, every plane, cylinder, cone and torus stays what it is.
- */
-function scaledPlan(plan: TyrePlan, by: number): TyrePlan {
-  const point = (at: WheelPoint): WheelPoint => ({ u: at.u * by, r: at.r * by });
-  const segment = (part: WheelSegment): WheelSegment => (part.kind === "line" ? { ...part, a: point(part.a), b: point(part.b) } : { ...part, a: point(part.a), b: point(part.b), c: point(part.c), radius: part.radius * by });
-  const chain = (parts: readonly WheelSegment[]) => parts.map(segment);
-  const triple = (at: [number, number, number]): [number, number, number] => [at[0] * by, at[1] * by, at[2] * by];
-  return {
-    ...plan,
-    body: chain(plan.body),
-    outline: chain(plan.outline),
-    inside: chain(plan.inside),
-    crown: plan.crown * by,
-    skin: plan.skin * by,
-    rings: plan.rings.map((ring) => ({
-      ...ring,
-      loop: chain(ring.loop),
-      top: chain(ring.top),
-      span: [ring.span[0] * by, ring.span[1] * by],
-      tools: ring.tools?.map((tool) => ({ ...tool, origin: triple(tool.origin), outline: tool.outline.map(([x, y]): [number, number] => [x * by, y * by]), from: tool.from * by, to: tool.to * by, keep: tool.keep?.map((plane) => ({ ...plane, point: triple(plane.point) })) })),
-    })),
-    text: plan.text ? { ...plan.text, radius: plan.text.radius * by, size: plan.text.size * by, from: plan.text.from * by, to: plan.text.to * by } : null,
-    diameter: plan.diameter * by,
-    height: plan.height * by,
-    middle: plan.middle * by,
-  };
-}
-
-/** The diameter a small tyre is built at. */
-const BUILD_DIAMETER = 60;
-
 /** How near a corner must lie to a cut to count as on it, in millimetres: far above the kernel's own tolerances, far below any measure of a tyre. */
 const ON = 1e-4;
 /** How far the skin under a ring of blocks or letters reaches past the ring's ends. */
@@ -167,9 +133,7 @@ const EDGE = 0.02;
  */
 export function tyreSolid(cad: OcctKernel, fields: WheelFields, glyphs: readonly TyreGlyph[] = [], stretch?: [number, number, number]): ShapeHandle {
   return withSolidHandles(cad, (own) => {
-    const asked = tyrePlan(fields);
-    const larger = asked.diameter < BUILD_DIAMETER ? BUILD_DIAMETER / asked.diameter : 1;
-    const plan: TyrePlan = larger > 1 ? scaledPlan(asked, larger) : asked;
+    const plan = tyrePlan(fields);
     const { outline, crown, skin } = plan;
     const faces: ShapeHandle[] = [];
     const covered: [number, number][] = [];
@@ -202,26 +166,16 @@ export function tyreSolid(cad: OcctKernel, fields: WheelFields, glyphs: readonly
           for (let turn = Math.ceil((start - last) / angle - 1e-9); first + turn * angle < start + angle + 1e-9 && turn < count; turn += 1) pieces.push(...inside(turn === 0 ? prism : own(cad.rotate(prism, AXLE, -turn * angle))));
         }
       } else if (ring.text) {
-        // The letters come at the tyre's true size and are made larger with it.
-        if (asked.text) for (const loops of glyphs) {
-          const letter = own(cad.translate(own(profileExtrusionSolid(cad, { kind: "extrusion", loops, height: asked.text.to - asked.text.from })), 0, asked.text.from, 0));
-          pieces.push(...inside(larger > 1 ? own(cad.scale(letter, { x: 0, y: 0, z: 0 }, larger)) : letter));
-        }
+        if (plan.text) for (const loops of glyphs) pieces.push(...inside(own(cad.translate(own(profileExtrusionSolid(cad, { kind: "extrusion", loops, height: plan.text.to - plan.text.from })), 0, plan.text.from, 0))));
       }
       const joined = pieces.length === 1 ? pieces[0] : own(cad.fuseAll(pieces));
-      // What of the wedge lies inside the tyre is left out: its two sides, the skin's underside and the skin's two ends.
-      const ends = [wheelChainAt(sub, 0), wheelChainAt(sub, wheelChainLength(sub))];
+      // What of the wedge lies inside the tyre is left out: the skin's underside and its two ends, which have a corner
+      // below the outline as no outer face has, and the wedge's two sides. Told by where their corners lie and not by
+      // their shape: under a short piece of the outline the skin's end leans, and was taken for an outer face.
       const hidden = (face: ShapeHandle) => {
         const corners = cad.getSubShapes(face, "vertex").map((vertex) => cad.vertexPosition(own(vertex)));
         if (!corners.length) return false;
-        const flat = corners.map((corner) => ({ u: corner.y, r: Math.hypot(corner.x, corner.z) }));
-        // The skin's underside: every corner well below the outline. No outer face has one there.
-        if (flat.every((point) => wheelChainDistance(sub, point) < -skin / 2)) return true;
-        if (ends.some((end) => flat.every((point) => {
-          const [du, dr] = [point.u - end.point.u, point.r - end.point.r];
-          const up = du * end.left.u + dr * end.left.r;
-          return Math.abs(du * end.tangent.u + dr * end.tangent.r) < ON && up < ON && up > -skin - ON;
-        }))) return true;
+        if (corners.some((corner) => wheelChainDistance(sub, { u: corner.y, r: Math.hypot(corner.x, corner.z) }) < -ON)) return true;
         return count > 1 && [start, start + angle].some((side) => corners.every((corner) => Math.abs(-corner.x * Math.sin(side) + corner.z * Math.cos(side)) < ON && corner.x * Math.cos(side) + corner.z * Math.sin(side) > -ON));
       };
       const outer = own(cad.makeCompound(cad.getSubShapes(joined, "face").map(own).filter((face) => !hidden(face))));
@@ -264,7 +218,7 @@ export function tyreSolid(cad: OcctKernel, fields: WheelFields, glyphs: readonly
       body = healed[0];
     }
     if (!cad.isSolid(body) || !cad.isValid(body)) throw new Error("The tyre is not a valid solid");
-    return placed(cad, own, larger > 1 ? own(cad.scale(body, { x: 0, y: 0, z: 0 }, 1 / larger)) : body, asked.middle, stretch);
+    return placed(cad, own, body, plan.middle, stretch);
   });
 }
 

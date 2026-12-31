@@ -97,7 +97,7 @@ AI'en arbejder med de samme funktioner som dig, gennem den samme vej som din han
 | `layerling_delete_objects` | sletter objekter |
 | `layerling_move_object` | flytter et objekt til et andet sted i objektlisten |
 | `layerling_shape_settings` | giver indstillingerne for en eller flere slags former med enheder og grænser; AI'en slår dem op, før den sætter dem |
-| `layerling_create_shape` | skaber en form: kasse, cylinder, tekst (også buet), gevind, tandhjul, skitseform og alle de andre Med `wheelCompanion` får et dæk den fælg med, der passer til det, eller en fælg sit dæk. |
+| `layerling_create_shape` | skaber en form: kasse, cylinder, tekst (også buet), gevind, tandhjul, skitseform og alle de andre. Med `wheelCompanion` får et dæk den fælg med, der passer til det, eller en fælg sit dæk. |
 | `layerling_import_file` | importerer en fil som importvinduet gør, en farvet OBJ eller 3MF som én form pr. farve, en 3MF med flere objekter som én form pr. objekt, et legeme, der først er lukket med alle sine farver tilsammen, som ét malet legeme |
 | `layerling_add_font` | tilføjer en font du selv har til tekst fra en TrueType-, OpenType- eller WOFF-fil; den bliver i browseren, et design beholder kun A til Z, a til z og de andre bogstaver det bruger |
 | `layerling_list_fonts` | lister de indbyggede fonte og dine egne fonte, med id og navn |

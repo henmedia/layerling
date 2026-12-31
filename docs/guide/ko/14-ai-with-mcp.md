@@ -97,7 +97,7 @@ AI는 사용자가 에디터에서 조작하는 것과 동일한 경로와 기�
 | `layerling_delete_objects` | 개체를 삭제합니다 |
 | `layerling_move_object` | 개체 목록에서 개체의 순서를 다른 위치로 이동합니다 |
 | `layerling_shape_settings` | 하나 이상의 도형 종류에 대한 설정, 단위 및 제한 범위를 조회합니다. AI가 값을 설정하기 전에 먼저 확인하는 용도입니다 |
-| `layerling_create_shape` | 상자, 원기둥, 텍스트(곡선 포함), 나사산, 기어, 스케치 바디 등 모든 도형을 생성합니다 `wheelCompanion`을 쓰면 타이어에는 맞는 휠이, 휠에는 맞는 타이어가 함께 만들어집니다. |
+| `layerling_create_shape` | 상자, 원기둥, 텍스트(곡선 포함), 나사산, 기어, 스케치 바디 등 모든 도형을 생성합니다. `wheelCompanion`을 쓰면 타이어에는 맞는 휠이, 휠에는 맞는 타이어가 함께 만들어집니다. |
 | `layerling_import_file` | 가져오기 창과 동일하게 파일을 가져옵니다. 색상이 포함된 OBJ 또는 3MF는 색상별 바디로, 여러 개체가 담긴 3MF는 개체별 바디로 가져옵니다. 모든 색상을 합쳐야만 닫히는 바디는 칠해진 바디 하나로 가져옵니다 |
 | `layerling_add_font` | TrueType, OpenType 또는 WOFF 파일에서 텍스트용 사용자 글꼴을 추가합니다. 글꼴은 브라우저에 저장되며 디자인에는 사용된 글자만 포함됩니다 |
 | `layerling_list_fonts` | 기본 제공 글꼴과 사용자 글꼴 목록을 ID 및 이름과 함께 조회합니다 |

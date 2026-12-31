@@ -273,6 +273,8 @@ export function wheelLargestFillet(first: WheelSegment, second: WheelSegment, wa
 
 /** How far a chord may lie off its arc, in millimetres. */
 export const WHEEL_CHORD_ERROR = 0.02;
+/** The most flat steps a mesh is turned round the axle in. */
+export const WHEEL_TURN_STEPS = 256;
 
 /** Into how many straight pieces an arc is cut so that no chord lies further off it than `tolerance`. */
 export function wheelArcSteps(radius: number, sweep: number, tolerance = WHEEL_CHORD_ERROR): number {

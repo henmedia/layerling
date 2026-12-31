@@ -17,6 +17,7 @@ import {
   wheelSegmentLength,
   wheelSegmentTangent,
   wheelSubChain,
+  WHEEL_TURN_STEPS,
   type WheelPoint,
   type WheelSegment,
 } from "@/lib/modelWheelProfile";
@@ -107,6 +108,15 @@ export type TyrePlan = {
 
 /** How far a ring reaches into the body it stands on, so that the two are joined and not only touching. */
 const SINK = 0.06;
+
+/**
+ * The same for a tyre of this size. A mesh is turned round the axle in flat steps, and a ring turned to its place has
+ * its corners where the body has its flats: on a wheel of two metres the flats lie further under the true circle than
+ * the ring is sunk, and the blocks stood a hair over the body in places. So the largest wheels sink their rings deeper.
+ */
+function sinkOf(s: WheelSettings): number {
+  return Math.max(SINK, 1.6 * (s.wheelDiameter / 2) * (1 - Math.cos(Math.PI / WHEEL_TURN_STEPS)));
+}
 /** The least height a tyre keeps between its rim and its tread. */
 const MIN_SECTION = 1.2;
 /** At most this many blocks are built, tread and sidewall together: more would stall the editor. */
@@ -180,9 +190,13 @@ export function wheelOffsetChain(chain: readonly WheelSegment[], by: number): Wh
       }
       // Nothing of the new piece is left: the next one meets the same piece again.
       if (wheelShareOf(segment, at) > 1 - 1e-9) return;
-      if (wheelShareOf(last, at) < 1e-9 && out.length > 1) {
+      if (wheelShareOf(last, at) < 1e-9) {
         out.pop();
-        continue;
+        if (out.length) continue;
+        // The chain's first piece lies wholly beyond the crossing too: the chain begins with the new piece, as it ends
+        // with the last one that is left. Kept, the first piece ran backwards and folded the chain over itself.
+        out.push(segment);
+        return;
       }
       out[out.length - 1] = last.kind === "line" ? wheelLine(last.a, at) : wheelArc(last.a, at, last.c, last.ccw);
       out.push(segment.kind === "line" ? wheelLine(at, segment.b) : wheelArc(at, segment.b, segment.c, segment.ccw));
@@ -368,7 +382,7 @@ function bandLoop(section: TyreSection, from: number, to: number, height: number
   const shrink = ramps > 0.8 * length ? (0.8 * length) / ramps : 1;
   const [a, b] = [section.crown + from, section.crown + to];
   const top = wheelOffsetChain(wheelSubChain(section.chain, a + rampFrom * shrink, b - rampTo * shrink), height);
-  const under = wheelOffsetChain(wheelSubChain(section.chain, a, b), -SINK);
+  const under = wheelOffsetChain(wheelSubChain(section.chain, a, b), -sinkOf(section.settings));
   if (!top.length || !under.length) return null;
   const [start, end] = [wheelChainAt(section.chain, a).point, wheelChainAt(section.chain, b).point];
   const outer = [wheelLine(start, top[0].a), ...top, wheelLine(top[top.length - 1].b, end)];
@@ -614,7 +628,7 @@ function blockPrisms(section: TyreSection, blocks: Flat[][], radius: number, hei
         // The cone is a plane to each piece: the one that touches it at the piece's own place round the axle.
         const [cos, sin] = [Math.cos((sign * centre[0]) / radius), Math.sin((sign * centre[0]) / radius)];
         const keep = chamfer ? [{ point: [-foot * cos, 0, -foot * sin] as Vec3, normal: [-cos * Math.SQRT1_2, Math.SQRT1_2, -sin * Math.SQRT1_2] as Vec3 }] : undefined;
-        out.push({ ...frame, outline: corners, from: -(height + deepest + 4 * SINK + 0.3), to: 0.3, ...(keep ? { keep } : {}) });
+        out.push({ ...frame, outline: corners, from: -(height + deepest + 4 * sinkOf(section.settings) + 0.3), to: 0.3, ...(keep ? { keep } : {}) });
       }
     }
   }
@@ -768,7 +782,7 @@ export function tyrePlan(fields: WheelFields): TyrePlan {
     const level: WheelPlane = { point: [0, low, 0], normal: [0, 1, 0] };
     if (treadLow < low - 1e-9) treadBlocksRing.tools = treadBlocksRing.tools.map((tool) => ({ ...tool, keep: [...(tool.keep ?? []), level] }));
   } else low = Math.min(low, treadLow);
-  const skin = Math.max(2 * SINK, Math.min(0.5, 0.4 * (section.hollow?.wall ?? Infinity), 0.2 * (s.wheelDiameter / 2 - section.bore)));
+  const skin = Math.max(2 * sinkOf(s), Math.min(0.5, 0.4 * (section.hollow?.wall ?? Infinity), 0.2 * (s.wheelDiameter / 2 - section.bore)));
   const inside = insideChain(section);
   return { settings: s, body: [...section.chain, ...inside], outline: section.chain, crown: section.crown, inside, skin, rings, text, blocks, diameter: 2 * reachR, height: high - low, middle: -low, warnings };
 }

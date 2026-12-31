@@ -6,7 +6,7 @@ import { registerSessionCacheCleanup, trimByteLru } from "@/lib/sessionCacheRele
 import { fontChangeCount, textFontsLoaded } from "@/lib/textFonts";
 import { wheelKeysOf, wheelSettings, type WheelFields, type WheelKind } from "@/lib/modelWheel";
 import { rimPlan, tyreGlyphPoints, tyrePlan, type RimPlan, type TyreGlyph, type TyrePlan, type WheelPrism } from "@/lib/modelWheelPlan";
-import { WHEEL_CHORD_ERROR, wheelChainPoints, type WheelSegment } from "@/lib/modelWheelProfile";
+import { WHEEL_CHORD_ERROR, WHEEL_TURN_STEPS, wheelChainPoints, type WheelSegment } from "@/lib/modelWheelProfile";
 import { tyreTextGlyphs } from "@/lib/modelWheelText";
 
 /**
@@ -23,7 +23,7 @@ type Soup = { vertices: number[]; triangles: number[] };
 /** Round the axle in this many steps, a multiple of four so the body is as wide and as deep as its circle. */
 function turnSteps(radius: number) {
   const step = 2 * Math.acos(Math.max(0, 1 - WHEEL_CHORD_ERROR / Math.max(radius, 0.1)));
-  return Math.min(256, Math.max(48, 4 * Math.ceil((2 * Math.PI) / step / 4)));
+  return Math.min(WHEEL_TURN_STEPS, Math.max(48, 4 * Math.ceil((2 * Math.PI) / step / 4)));
 }
 
 /** Six times the volume a closed mesh encloses, negative when its triangles face inwards. */

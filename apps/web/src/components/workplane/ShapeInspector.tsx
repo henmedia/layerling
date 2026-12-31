@@ -225,7 +225,7 @@ import { LATTICE_TOWER_CHOICES, LATTICE_TOWER_LIMITS, LATTICE_TOWER_THIN, lattic
 import { latticeTowerSettingsPatch } from "@/lib/latticeTowerEdit";
 import { DEFAULT_PANEL_SCALE_SHAFT_DIAMETER, DEFAULT_PANEL_SCALE_SLOT_WIDTH, PANEL_SCALE_LIMITS, PANEL_SCALE_SIGNED_KEYS, PANEL_SCALE_TYPES, normalizePanelScaleNumber, panelScaleDialShowsNumbers, panelScaleLinearNumberSide, type PanelScaleFields, type PanelScaleNumberKey, type PanelScaleNumbers, type PanelScaleType } from "@/lib/panelScale";
 import { panelScaleSettingsPatch } from "@/lib/panelScaleEdit";
-import { isWheelKind, normalizeWheelNumber, normalizeWheelText, parseTyreDesignation, RIM_AXLES, RIM_BOLT_STYLES, RIM_FLANGES, RIM_HOLE_SHAPES, RIM_STYLES, TYRE_TREADS, WHEEL_LIMITS, WHEEL_PRESETS, WHEEL_SCALE_CHOICES, WHEEL_TEXTS, wheelMatchesPreset, wheelPresetFields, wheelSettings, type WheelFields, type WheelNumberKey, type WheelPreset, type WheelSwitchKey } from "@/lib/modelWheel";
+import { isWheelKind, normalizeWheelNumber, normalizeWheelText, parseTyreDesignation, RIM_AXLES, RIM_BOLT_STYLES, RIM_FLANGES, RIM_HOLE_SHAPES, RIM_STYLES, TYRE_TREADS, WHEEL_LIMITS, WHEEL_PRESETS, WHEEL_SCALE_CHOICES, WHEEL_SIZE_KEYS, WHEEL_TEXTS, wheelMatchesPreset, wheelPresetFields, wheelSettings, wheelSizesFromDesignation, type WheelFields, type WheelNumberKey, type WheelPreset, type WheelSwitchKey } from "@/lib/modelWheel";
 import { wheelSettingsPatch } from "@/lib/modelWheelEdit";
 import { rimPlan, tyreMeshOnly, tyrePlan } from "@/lib/modelWheelPlan";
 import { panelScaleResolvedLayout } from "@/lib/panelScaleText";
@@ -12525,7 +12525,8 @@ export function ShapeInspector({
   const springForm = shape.kind === "spring" ? (shape.springForm === "flat" ? shape.springPattern === "spiral" ? "spiral" as const : "flat" as const : "coil" as const) : undefined;
   const pulleyGroove = shape.kind === "pulley" ? normalizePulleyGroove(shape.pulleyGroove) : undefined;
   const vasePurpose = shape.kind === "vase" && (shape.vase?.purpose === "topf" || shape.vase?.purpose === "lampe") ? shape.vase.purpose : undefined;
-  const wheelStart = useMemo(() => (isWheelKind(shape.kind) ? { wheelPreset: wheelSettings(shape).wheelPreset, wheelDesignation: wheelSettings(shape).wheelDesignation, wheelScale: wheelSettings(shape).wheelScale } : undefined), [shape.kind, shape.wheelPreset, shape.wheelDesignation, shape.wheelScale]);
+  const wheelStartKey = isWheelKind(shape.kind) ? JSON.stringify(wheelResetStart(shape)) : "";
+  const wheelStart = useMemo((): WheelFields | undefined => (wheelStartKey ? JSON.parse(wheelStartKey) as WheelFields : undefined), [wheelStartKey]);
   const propertyDefaults = useMemo(() => shapePropertyDefaults(shape.kind, workspace, shape.kind === "gridfinity" ? normalizeGridfinityType(shape.gridfinityType) : undefined, printerPlay, tubeIsWasher, shape.vesaSpacing, eggParts, bar, skadisPart, springForm, pulleyGroove, vasePurpose, sheet, wheelStart), [shape.kind, workspace, shape.gridfinityType, printerPlay, tubeIsWasher, shape.vesaSpacing, eggParts, bar, skadisPart, springForm, pulleyGroove, vasePurpose, sheet, wheelStart]);
   const savedDefaults = workspace.shapeCustomizations[shape.kind];
   const defaultsToSave = shapeDefaultsFromShape(shape, workspace.shapeCustomizations, printerPlay);
@@ -18808,7 +18809,17 @@ function withFitTestNotes(properties: ShapePropertyConfig[], kind: WorkplaneShap
  * different things in them. Null for a shape that is not made from the toolbar: a sketch,
  * a mesh, a group.
  */
-function shapePropertyDefaults(kind: WorkplaneShape["kind"], workspace: WorkplaneWorkspaceSettings, gridfinityType?: GridfinityType, printerPlay: number | null = null, washer = false, vesaSpacing?: number, eggParts?: EggParts, bar?: WorkplaneShape, skadisPart?: SkadisPart, spring?: "coil" | "flat" | "spiral", pulleyGroove?: ReturnType<typeof normalizePulleyGroove>, vasePurpose?: "topf" | "lampe", sheet?: WorkplaneShape, wheel?: Pick<WheelFields, "wheelPreset" | "wheelDesignation" | "wheelScale">) {
+/**
+ * What a tyre's or rim's arrows go back to: its preset at the size its designation and scale give. A wheel sized in
+ * millimetres has no size to go back to: its details are held to what the preset gives at the size it has.
+ */
+function wheelResetStart(shape: WorkplaneShape): WheelFields {
+  const settings = wheelSettings(shape);
+  const sizes = wheelSizesFromDesignation(settings.wheelDesignation, settings.wheelScale) ? {} : Object.fromEntries(WHEEL_SIZE_KEYS.map((key) => [key, settings[key]]));
+  return { wheelPreset: settings.wheelPreset, wheelDesignation: settings.wheelDesignation, wheelScale: settings.wheelScale, ...sizes };
+}
+
+function shapePropertyDefaults(kind: WorkplaneShape["kind"], workspace: WorkplaneWorkspaceSettings, gridfinityType?: GridfinityType, printerPlay: number | null = null, washer = false, vesaSpacing?: number, eggParts?: EggParts, bar?: WorkplaneShape, skadisPart?: SkadisPart, spring?: "coil" | "flat" | "spiral", pulleyGroove?: ReturnType<typeof normalizePulleyGroove>, vasePurpose?: "topf" | "lampe", sheet?: WorkplaneShape, wheel?: WheelFields) {
   const asset = washer && (kind === "tube" || kind === "ring") ? washerAsset : kind === "pulley" && pulleyGroove === "round" ? ropePulleyAsset : kind === "vase" && vasePurpose === "topf" ? planterAsset : kind === "vase" && vasePurpose === "lampe" ? lampshadeAsset : wheel ? toolbarShapeAssets.find((entry) => entry.kind === kind) ?? null : shapeDefaultsAsset(kind, vesaSpacing);
   if (!asset) return null;
   try {

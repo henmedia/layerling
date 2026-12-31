@@ -97,7 +97,7 @@ The AI works with the same functions as you, through the same path as your opera
 | `layerling_delete_objects` | deletes objects |
 | `layerling_move_object` | moves an object to another place in the object list |
 | `layerling_shape_settings` | gives the settings of one or more kinds of shape, with units and limits; the AI looks them up before it sets them |
-| `layerling_create_shape` | creates a shape: box, cylinder, text (also curved), thread, gear, sketch body and all the others With `wheelCompanion` a tyre comes with the rim that fits it, or a rim with its tyre. |
+| `layerling_create_shape` | creates a shape: box, cylinder, text (also curved), thread, gear, sketch body and all the others. With `wheelCompanion` a tyre comes with the rim that fits it, or a rim with its tyre. |
 | `layerling_import_file` | imports a file as the import window does, a coloured OBJ or 3MF as one body per colour, a 3MF with several objects as one body per object, a body closed only with all its colours together as one painted body |
 | `layerling_add_font` | adds a font of one's own for text from a TrueType, OpenType or WOFF file; it stays in the browser, a design keeps only A to Z, a to z and the other letters it uses |
 | `layerling_list_fonts` | lists the built-in fonts and the fonts of one's own, with id and name |

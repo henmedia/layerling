@@ -307,6 +307,14 @@ describe("the cross-sections", () => {
       if ((b.u - a.u) * (c.u - b.u) + (b.r - a.r) * (c.r - b.r) < 0) turns += 1;
     }
     expect(turns).toBe(0);
+    // A chain that begins with a piece shorter than its corner takes, as the edge of a small tyre's tread does: the
+    // piece is left out. Kept, it ran backwards, and the tyre's exact body at 1:43 did not close.
+    const short = [wheelLine(wheelPoint(-1.933, 7.003), wheelPoint(-1.911, 7.025)), wheelLine(wheelPoint(-1.911, 7.025), wheelPoint(-1.607, 7.117)), wheelLine(wheelPoint(-1.607, 7.117), wheelPoint(0, 7.16))];
+    const under = wheelOffsetChain(short, -0.495);
+    expect(under).toHaveLength(2);
+    for (const piece of under) expect(piece.b.u).toBeGreaterThan(piece.a.u);
+    expect(under[0].a.u).toBeCloseTo(-1.768, 3);
+    expect(under[0].a.r).toBeCloseTo(6.551, 3);
   });
 
   it("draws a rim under its tyre: seat, flanges, and what cannot be built said", () => {
@@ -433,8 +441,8 @@ describe("the meshes", () => {
       const solid = body(wheelTriangles("tyre", fields));
       expect(solid.status(), tyreTread).toBe("NoError");
       expect(solid.decompose(), tyreTread).toHaveLength(1);
-      // One row across is fewer blocks than two.
-      if (!["slick", "rib", "tractor"].includes(tyreTread)) expect(tyrePlan(fields).blocks, tyreTread).toBeLessThan(tyrePlan({ ...fields, tyreTreadRows: 2 }).blocks);
+      // One row across has no groove along the tyre, as two rows have: it was built as two.
+      if (["rib", "road", "allTerrain", "knobs", "mud"].includes(tyreTread)) expect(solid.volume(), tyreTread).toBeGreaterThan(body(wheelTriangles("tyre", { ...fields, tyreTreadRows: 2 })).volume() + 1);
     }
   }, 60_000);
 
@@ -739,10 +747,10 @@ describe("the ways into the editor", () => {
   it("tells the AI bridge what is built differently from the settings, and nothing where all is as asked", () => {
     expect(mcpShapeSummary(made("rim", { rimDish: 0, rimCone: 0, rimBolts: 0, rimCap: 0 })).wheelNotes).toBeUndefined();
     expect(mcpShapeSummary(made("box" as WheelKind)).wheelNotes).toBeUndefined();
-    const rim = wheelNotes(made("rim", { rimBoltCircle: 20, rimAxle: "hex", rimAxleSize: 30, rimSpokes: 36, rimSpokeWidth: 60 }));
+    const rim = wheelNotes(made("rim", { rimBoltCircle: 20, rimAxle: "hex", rimAxleSize: 30 }));
     expect(rim.join(" | ")).toMatch(/bolts.*left out/);
     expect(rim.join(" | ")).toMatch(/axle's seat.*left out/);
-    expect(rim.join(" | ")).toMatch(/face is closed/);
+    expect(wheelNotes(made("rim", { rimSpokes: 36, rimSpokeWidth: 60 })).join(" | ")).toMatch(/face is closed/);
     expect(mcpShapeSummary(made("rim")).wheelNotes?.join(" ")).toMatch(/needs supports under its face/);
     const tyre = wheelNotes(made("tyre", { tyreTread: "knobs", tyreTreadCount: 240, tyreTreadRows: 12, tyreRelief: 5 }));
     expect(tyre.join(" | ")).toMatch(/left smooth/);

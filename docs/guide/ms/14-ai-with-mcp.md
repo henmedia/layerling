@@ -97,7 +97,7 @@ AI berfungsi menggunakan fungsi yang sama seperti anda, melalui laluan yang sama
 | `layerling_delete_objects` | memadamkan objek |
 | `layerling_move_object` | mengalihkan objek ke tempat lain dalam senarai objek |
 | `layerling_shape_settings` | memberikan tetapan bagi satu atau lebih jenis bentuk, bersama unit dan hadnya; AI menyemaknya sebelum menetapkannya |
-| `layerling_create_shape` | mencipta bentuk: kotak, silinder, teks (termasuk melengkung), bebenang, gear, jasad lakaran dan semua yang lain Dengan `wheelCompanion`, tayar disertakan dengan rim yang sepadan, atau rim dengan tayarnya. |
+| `layerling_create_shape` | mencipta bentuk: kotak, silinder, teks (termasuk melengkung), bebenang, gear, jasad lakaran dan semua yang lain. Dengan `wheelCompanion`, tayar disertakan dengan rim yang sepadan, atau rim dengan tayarnya. |
 | `layerling_import_file` | mengimport fail sebagaimana tetingkap import melakukannya, OBJ atau 3MF berwarna sebagai satu jasad bagi setiap warna, 3MF dengan beberapa objek sebagai satu jasad bagi setiap objek, jasad yang hanya tertutup dengan semua warnanya bersama sebagai satu jasad bercat |
 | `layerling_add_font` | menambah fon tersendiri untuk teks daripada fail TrueType, OpenType atau WOFF; ia kekal dalam pelayar, reka bentuk hanya menyimpan A hingga Z, a hingga z dan aksara lain yang digunakannya |
 | `layerling_list_fonts` | menyenaraikan fon terbina dalam dan fon tersendiri, bersama id dan nama |
