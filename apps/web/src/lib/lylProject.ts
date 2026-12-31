@@ -1105,7 +1105,15 @@ function statesFromNodePool(document: Record<string, unknown>, states: readonly 
 const cleanGroupedObjectIds = new WeakSet<readonly WorkplaneShape[]>();
 
 /** A serialized state in pieces: its root ids, each node by itself (so equal ones are written once) and the notes. */
-type StateParts = { roots: string; nodes: string[]; tail: string };
+type StateParts = { roots: string; nodes: string[]; fields: number; tail: string };
+
+function definedKeyCount(record: Record<string, unknown>) {
+  let count = 0;
+  for (const key in record) {
+    if (Object.prototype.hasOwnProperty.call(record, key) && record[key] !== undefined) count += 1;
+  }
+  return count;
+}
 
 const stateText = (parts: StateParts) => `{"id":${JSON.stringify(STATE_ID_PLACEHOLDER)},"rootNodeIds":${parts.roots},"nodes":[${parts.nodes.join(",")}]${parts.tail}}`;
 
@@ -1927,6 +1935,7 @@ export async function exportLylProject(input: LylProjectExportInput) {
         const parts: StateParts = {
           roots: JSON.stringify(state.rootNodeIds),
           nodes: state.nodes.map((node) => JSON.stringify(node)),
+          fields: state.nodes.reduce((sum, node) => sum + definedKeyCount(node) + definedKeyCount(node.definition), 0),
           tail: state.notes ? `,"notes":${JSON.stringify(state.notes)}` : "",
         };
         serializedStateCache.set(entry, { sourceKey, parts, used });
@@ -1955,8 +1964,10 @@ export async function exportLylProject(input: LylProjectExportInput) {
     const numbers = new Map<string, number>();
     const different: string[] = [];
     let references = 0;
+    let fields = 0;
     stateTexts = states.map(({ id, parts }) => {
       references += parts.nodes.length;
+      fields += parts.fields;
       const listed = parts.nodes.map((text, index) => {
         let number = numbers.get(text);
         if (number === undefined) {
@@ -1970,7 +1981,7 @@ export async function exportLylProject(input: LylProjectExportInput) {
       });
       return `{"id":"${id}","rootNodeIds":${parts.roots.replaceAll(STATE_ID_PLACEHOLDER, "")},"nodes":[${listed.join(",")}]${parts.tail}}`;
     });
-    if (references > LYL_LIMITS.nodeRefs) throw new Error(PROJECT_TOO_LARGE_TEXT);
+    if (references > LYL_LIMITS.nodeRefs || fields > LYL_LIMITS.nodeFields) throw new Error(PROJECT_TOO_LARGE_TEXT);
     nodePoolText = different.join(",").replaceAll(STATE_ID_PLACEHOLDER, "");
   } else {
     // Text is never fewer bytes than characters: a state past the limit is refused before it is joined and encoded.
