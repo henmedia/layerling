@@ -60,7 +60,7 @@ type End = {
 /** What pushes an end on to its body: a plug or a sleeve as a body of its own, and the outlines the adapter begins with there. */
 type Join = {
   solid: ManifoldSolid;
-  /** The adapter's outline at this end: as wide as the body, or as the sleeve round it. */
+  /** The adapter's outline at this end: the body's own there, or as wide as the sleeve round it. */
   outline: THREE.Vector3[];
   /** The passage's outline through a plug; null where the passage begins as without one. */
   bore: THREE.Vector3[] | null;
@@ -219,7 +219,6 @@ function joinFor(runtime: ManifoldToplevel, solid: ManifoldSolid, end: End, join
     if (!pieces.length) throw new AdapterError("kernel");
     const round = keep(runtime.CrossSection.compose(pieces.map((loop) => keep(new runtime.CrossSection([loop], "Positive")))));
     const outside = pieces.length === 1 ? round : keep(round.hull());
-    const outer = largest(outside.toPolygons() as Vec2[][], 1)!;
     // Halfway down and at the bottom, clear of a rounded rim.
     const sections = [depth / 2, depth - READ_DEPTH].map((down) => keep(turned.slice(-down)));
     const apart = (wide: typeof outside, narrow: typeof outside) => keep(wide.subtract(keep(narrow.offset(JOIN_STRAIGHT, "Round", 2, 64)))).area() > 0.05;
@@ -245,11 +244,11 @@ function joinFor(runtime: ManifoldToplevel, solid: ManifoldSolid, end: End, join
     }
     const plug = keep(opening.offset(-options.joinGap, "Round", 2, 64));
     if (!(plug.area() > 0.5)) throw new AdapterError("joinNoOpening", name);
-    if (options.inside === "solid") return { solid: back(prism(plug)), outline: outer.map(place), bore: null };
+    if (options.inside === "solid") return { solid: back(prism(plug)), outline: end.outline, bore: null };
     const bore = largest(keep(plug.offset(-options.joinWall, "Round", 2, 64)).toPolygons() as Vec2[][], 1);
     if (!bore) throw new AdapterError("wallTooThick", name);
     const ring = keep(plug.subtract(keep(new runtime.CrossSection([bore], "Positive"))));
-    return { solid: back(prism(ring)), outline: outer.map(place), bore: bore.map(place) };
+    return { solid: back(prism(ring)), outline: end.outline, bore: bore.map(place) };
   } finally {
     free.forEach(freeManifold);
   }

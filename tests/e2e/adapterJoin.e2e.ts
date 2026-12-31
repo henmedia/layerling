@@ -116,6 +116,27 @@ describe("Adapter: ends that push on to a body and come off again", () => {
     expect(await refused(tube, duct, { joinA: "plug", joinDepth: 20.5 })).toBe("joinTooDeep");
   });
 
+  it("begins as wide as the neck it goes into, however wide the body gets below it", async () => {
+    const { group } = await buildGroupedShapeFromSelection([
+      body("cylinder", { id: "housing", width: 60, depth: 60, height: 20 }),
+      body("cylinder", { id: "neck", width: 20, depth: 20, height: 26 }),
+      body("cylinder", { id: "bore", width: 14, depth: 14, height: 26, hole: true }),
+    ], 1_000_000);
+    const { solid } = await make(group!, duct, { joinA: "plug", joinDepth: 10 });
+    expect(widthAt(solid, 16.1)).toBeCloseTo(13.6, 1);
+    expect(widthAt(solid, 26.05)).toBeCloseTo(20, 0);
+    expect(await shared(solid, group!)).toBeLessThan(0.01);
+  });
+
+  it("fits exactly without a clearance", async () => {
+    const plug = await make(tube, duct, { joinA: "plug", joinGap: 0 });
+    expect(widthAt(plug.solid, 15)).toBeCloseTo(await boreOf(tube, 10), 2);
+    expect(await shared(plug.solid, tube)).toBeLessThan(0.05);
+    const sleeve = await make(pipe, duct, { joinA: "sleeve", joinGap: 0, joinWall: 2 });
+    expect(widthAt(sleeve.solid, 15)).toBeCloseTo(44, 1);
+    expect(await shared(sleeve.solid, pipe)).toBeLessThan(0.05);
+  });
+
   it("says why nothing can be pushed on", async () => {
     expect(await refused(pipe, duct, { joinA: "plug" })).toBe("joinNoOpening");
     expect(await refused(tube, duct, { joinB: "plug" })).toBe("joinNoOpening");
