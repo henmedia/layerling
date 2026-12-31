@@ -1226,9 +1226,14 @@ scenes["handles"] = async (ctx) => {
 
 scenes["tool-insert"] = async (ctx) => {
   await freshEditor(ctx);
+  // Two shapes selected: the window offers to take their outlines as the tools.
+  const { box, cylinder } = await sampleParts(ctx);
+  await select(ctx, [box, cylinder]);
   await ctx.clickSelector(".shape-menu-trigger");
   await ctx.wait(1000);
   await ctx.click(ctx.t("shape.toolInsert"));
+  // The window is loaded when it is first opened, which takes longer with several languages at once.
+  await until(ctx, `document.body.innerText.includes(${JSON.stringify(ctx.t("toolInsert.fromSelection"))})`, "The tool insert window");
   await ctx.wait(2000);
   await ctx.shot("tool-insert");
 };
