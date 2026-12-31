@@ -4019,7 +4019,7 @@ export const MESSAGES_RO: Partial<Record<MessageKey | PluralMessageKey, string>>
   "inspector.pulleyRopeHint": "Diametru frânghie d: raza canalului {radius} (d/2 plus un mic joc).",
   "inspector.pulleyBearingHint": "Locaș pentru un rulment cu bile standard în locul găurii axului, de jos. Rola se sprijină atunci pe inelul interior sau pe o șaibă.",
   "inspector.pulleyBearingTooWide": "Rulmentul nu încape: necesită cel puțin {min} diametru la baza canalului.",
-  "inspector.pulleyBearingTooThin": "Rulmentul nu încape: scripetele necesită cel puțin {min} înălțime.",
+  "inspector.pulleyBearingTooThin": "Rulmentul nu încape: fulia necesită cel puțin {min} înălțime.",
   "inspector.pulleyBearingCountHint": "Un rulment de jos sau doi din ambele părți cu umăr de sprijin între ei.",
   "inspector.pulleyBearingDoubleTooThin": "Doi rulmenți necesită cel puțin {min} înălțime; se folosește unul.",
   "inspector.pulleyBearingClearanceHint": "0 pentru montaj presat, aproximativ 0,1 mm pe parte pentru introducerea rulmentului cu mâna.",
