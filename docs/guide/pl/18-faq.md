@@ -687,7 +687,7 @@ Więcej: [Pokrywka do otwartej bryły](chapter:edges-and-hollowing#pokrywka-do-o
 
 ### Dlaczego layerling mówi, że część nie mieści się w drukarce?
 
-Część wystaje poza krawędź płyty albo jest wyższa, niż potrafi wydrukować wybrana drukarka. To tylko wskazówka i można ją zamknąć. Wybierz swoją drukarkę w ustawieniach albo przetnij zbyt dużą część za pomocą {{ui:editor.tool.split}}.
+Część wystaje poza krawędź płyty albo jest wyższa, niż potrafi wydrukować wybrana drukarka. To tylko wskazówka i można ją zamknąć. Wybierz swoją drukarkę w ustawieniach albo przetnij zbyt dużą część za pomocą {{ui:editor.tool.split}}. Jeśli nie chcesz komunikatu, kliknij w nim {{ui:status.bedOverhangOff}}.
 
 Więcej: [Gdy coś się nie mieści](chapter:printing#gdy-cos-sie-nie-miesci)
 

@@ -13,7 +13,7 @@ Three things happen:
 
 - The workplane takes the size of the print bed.
 - In the corner of the workplane appear the printer's name and its build volume. If the writing gets in the way, switch it off with {{ui:workspace.showPlateLabels}} under {{ui:workspace.workplane}}; that also goes for the design's name at the front left.
-- layerling **warns** when something does not fit. To park parts beside the plate without the message, clear {{ui:workspace.warnBedOverhang}} under {{ui:workspace.workplane}}; the export still warns.
+- layerling **warns** when something does not fit. To park parts beside the plate without the message, clear {{ui:workspace.warnBedOverhang}} under {{ui:workspace.workplane}}; the export still warns. {{ui:status.bedOverhangOff}} in the message itself does the same.
 
 Most printer profiles come from OrcaSlicer. If you would rather work without a printer, choose {{ui:workspace.printerNone}}. You can also set the size of the workplane by hand.
 

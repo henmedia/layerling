@@ -687,7 +687,7 @@ Mehr dazu: [Ein Deckel für einen offenen Körper](chapter:edges-and-hollowing#e
 
 ### Warum sagt layerling, ein Teil passe nicht in den Drucker?
 
-Das Teil ragt über den Rand der Platte oder ist höher, als der gewählte Drucker bauen kann. Es ist nur ein Hinweis und lässt sich schließen. Wähle deinen Drucker in den Einstellungen, oder zerlege ein zu großes Teil mit {{ui:editor.tool.split}}.
+Das Teil ragt über den Rand der Platte oder ist höher, als der gewählte Drucker bauen kann. Es ist nur ein Hinweis und lässt sich schließen. Wähle deinen Drucker in den Einstellungen, oder zerlege ein zu großes Teil mit {{ui:editor.tool.split}}. Willst du die Meldung nicht sehen, klicke darin auf {{ui:status.bedOverhangOff}}.
 
 Mehr dazu: [Wenn etwas nicht passt](chapter:printing#wenn-etwas-nicht-passt)
 

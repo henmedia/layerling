@@ -392,7 +392,7 @@ import { type StencilBridgeOptions } from "@/lib/stencilBridges";
 import { withStencilBridges } from "@/lib/stencilBridgeSection";
 import type { CrossSection } from "manifold-3d";
 import { DrawingTooComplexError } from "@/lib/drawingProjection";
-import { DEFAULT_TAPER_DIMENSION_MAX, DEFAULT_WORKPLANE_WORKSPACE, keyboardNudgeCoarseFactor, keyboardNudgeStep, normalizeShapeCustomizations, normalizeSnapGrid, normalizeWorkspaceSettings, shapeDimensionLimit, snapGridStep, workplaneSettingsFingerprint } from "@/lib/workplaneSettings";
+import { DEFAULT_TAPER_DIMENSION_MAX, DEFAULT_WORKPLANE_WORKSPACE, keyboardNudgeCoarseFactor, keyboardNudgeStep, normalizeShapeCustomizations, normalizeSnapGrid, normalizeWorkspaceSettings, saveBedOverhangWarningOffForNewDesigns, shapeDimensionLimit, snapGridStep, workplaneSettingsFingerprint } from "@/lib/workplaneSettings";
 import { latchBox, latchPartSwitch, latchPlan, normalizeLatchPart } from "@/lib/latchShape";
 import { pipeClampPlan, validatePipeClampMcpParams } from "@/lib/pipeClamp";
 import { isLocalHostname } from "@/lib/layerlingMcpLocalRequest";
@@ -7476,6 +7476,13 @@ export function LayerlingEditor({
     },
     [onProjectWorkspaceChange, placementElevation, projectId],
   );
+
+  /** "Don't warn again" in the build volume warning (Discussion #3273): off in this design and in new ones. */
+  const switchOverhangWarningOff = useCallback(() => {
+    updateProjectWorkspaceSettings({ workspace: { ...workspaceSettingsRef.current, warnBedOverhang: false }, snap: snapGridRef.current });
+    saveBedOverhangWarningOffForNewDesigns();
+    setNotice(t("status.bedOverhangOffDone", { page: t("workspace.workplane") }));
+  }, [updateProjectWorkspaceSettings]);
 
   useEffect(() => {
     if (!projectId || !onProjectWorkspaceChange) return;
@@ -37981,6 +37988,9 @@ export function LayerlingEditor({
               {t("status.bedOverhangMove")}
             </button>
           ) : null}
+          <button type="button" className="bed-overhang-move" data-testid="bed-overhang-off" onClick={switchOverhangWarningOff}>
+            {t("status.bedOverhangOff")}
+          </button>
           <button type="button" className="bed-overhang-dismiss" aria-label={t("status.bedOverhangDismiss")} title={t("status.bedOverhangDismiss")} onClick={dismissOverhangWarning}>
             <X size={14} aria-hidden="true" />
           </button>

@@ -687,7 +687,7 @@ Más información: [Una tapa para un cuerpo abierto](chapter:edges-and-hollowing
 
 ### ¿Por qué dice layerling que una pieza no cabe en la impresora?
 
-La pieza sobresale del borde de la placa o es más alta de lo que puede construir la impresora que has elegido. Es solo un aviso y se puede cerrar. Elige tu impresora en los ajustes, o corta una pieza demasiado grande con {{ui:editor.tool.split}}.
+La pieza sobresale del borde de la placa o es más alta de lo que puede construir la impresora que has elegido. Es solo un aviso y se puede cerrar. Elige tu impresora en los ajustes, o corta una pieza demasiado grande con {{ui:editor.tool.split}}. Si no quieres el aviso, pulsa {{ui:status.bedOverhangOff}} en él.
 
 Más información: [Cuando algo no cabe](chapter:printing#cuando-algo-no-cabe)
 

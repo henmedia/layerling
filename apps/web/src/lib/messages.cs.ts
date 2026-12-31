@@ -8572,6 +8572,8 @@ export const MESSAGES_CS: Record<MessageKey, string> & Partial<Record<PluralMess
   "status.bedOverhangMany.few": "{count} tělesa se nevejdou do tiskového prostoru tiskárny {printer}",
   "status.bedOverhangDismiss": "Skrýt varování pro tato tělesa (těleso, které později vyjede z tiskového prostoru, se ohlásí znovu)",
   "status.bedOverhangMove": "Přesunout na podložku",
+  "status.bedOverhangOff": "Už nevarovat",
+  "status.bedOverhangOffDone": "Varování je vypnuté pro tento návrh i pro nové. Znovu ho zapnete v nastavení pod {page}.",
   "bed.side.left": "{mm} vlevo",
   "bed.side.right": "{mm} vpravo",
   "bed.side.back": "{mm} vzadu",

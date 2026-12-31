@@ -13,7 +13,7 @@ Se întâmplă trei lucruri:
 
 - Planul de lucru preia dimensiunea patului de printare.
 - În colțul planului de lucru apar numele imprimantei și volumul ei de printare. Dacă textul te încurcă, dezactivează-l cu {{ui:workspace.showPlateLabels}} sub {{ui:workspace.workplane}}; asta se aplică și numelui proiectului din stânga-față.
-- layerling te **avertizează** când ceva nu încape. Pentru a lăsa piese lângă placă fără mesaj, dezactivează {{ui:workspace.warnBedOverhang}} la {{ui:workspace.workplane}}; exportul tot avertizează.
+- layerling te **avertizează** când ceva nu încape. Pentru a lăsa piese lângă placă fără mesaj, dezactivează {{ui:workspace.warnBedOverhang}} la {{ui:workspace.workplane}}; exportul tot avertizează. {{ui:status.bedOverhangOff}} din mesaj face același lucru.
 
 Cele mai multe profiluri de imprimantă provin din OrcaSlicer. Dacă preferi să lucrezi fără o imprimantă, alege {{ui:workspace.printerNone}}. Poți seta și manual dimensiunea planului de lucru.
 

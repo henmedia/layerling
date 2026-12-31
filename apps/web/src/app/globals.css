@@ -16299,6 +16299,8 @@ body:has(.workspace-modal) .editor-status {
   display: flex;
   align-items: center;
   gap: 8px;
+  /* Without it the box is only as wide as the right half of the window and the text stacks up beside the buttons. */
+  width: max-content;
   max-width: min(640px, calc(100vw - 32px));
   padding: 8px 6px 8px 14px;
   color: #8a3b00;
