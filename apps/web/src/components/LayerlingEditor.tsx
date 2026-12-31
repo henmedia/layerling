@@ -37482,7 +37482,8 @@ export function LayerlingEditor({
             color: paintTool.settings.erase ? null : paintTool.settings.color,
             angle: paintTool.settings.angle,
             diameter: paintTool.settings.diameter,
-            pressure: paintTool.settings.pressure,
+            // The brush that smooths has one width: a pen's pressure does not make it narrower.
+            pressure: paintTool.settings.mode === "smooth" ? false : paintTool.settings.pressure,
             smooth: paintTool.settings.smooth,
             band: paintTool.settings.band,
             smoothStrength: paintTool.settings.smoothStrength,

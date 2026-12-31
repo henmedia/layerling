@@ -10753,11 +10753,11 @@ export function WorkplaneViewport({
 
       if (paintPickRef.current) {
         event.preventDefault();
-        const paint = paintPickRef.current;
-        if (paint.mode === "brush" || paint.mode === "circle" || paint.mode === "smooth") {
+        // The brush that smooths is drawn the way the brush is: its line says where the borders are smoothed.
+        const paint = paintPickRef.current.mode === "smooth" ? { ...paintPickRef.current, mode: "brush" as const } : paintPickRef.current;
+        if (paint.mode === "brush" || paint.mode === "circle") {
           // Pressed on the body, the line is drawn while the button is held; beside it, the view turns as ever. A circle
-          // clicked lays one round patch; dragged, it paints a line as wide as itself, as the brush does. The brush that
-          // smooths is drawn the same way: its line says where the borders are smoothed.
+          // clicked lays one round patch; dragged, it paints a line as wide as itself, as the brush does.
           const pick = pickPaintFace(state, paint.shapeIds, event.clientX, event.clientY);
           if (!pick) {
             const missed = () => {
