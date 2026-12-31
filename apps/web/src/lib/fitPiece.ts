@@ -105,8 +105,14 @@ const sameEnd = (one: FitEnd, other: FitEnd) => one.scope === other.scope && (on
 
 /** What a row of the check's list is to be cut from. The row of a lid and its box stands for the closed lid, however the two lie. */
 export function fitPairOf(result: ClearanceResult, key: string): FitPair | null {
+  const boxIn = (end: FitEnd) => result.parts.find((part) => {
+    const own = endOf(part);
+    return own.scope === end.scope && own.id === end.id;
+  })?.box;
   const ofLid = (lid: ClearanceResult["lids"][number]): FitPair => ({
-    a: lid.ends.lid, b: lid.ends.body, near: lid.pointBody ?? lid.overlap?.center ?? null, gapMm: lid.gapMm, closing: lid.closing, unchecked: lid.unchecked,
+    a: { ...lid.ends.lid, box: boxIn(lid.ends.lid) },
+    b: { ...lid.ends.body, box: boxIn(lid.ends.body) },
+    near: lid.pointBody ?? lid.overlap?.center ?? null, gapMm: lid.gapMm, closing: lid.closing, unchecked: lid.unchecked,
   });
   const lid = result.lids.find((entry) => entry.key === key);
   if (lid) return ofLid(lid);
@@ -485,6 +491,9 @@ export async function fitPiece(source: readonly WorkplaneShape[], pair: FitPair,
     const both = matching(pair.a);
     const lid = both.find((shape) => shape.lidFor && both.includes(boxOfLid(shape)!));
     found = [lid, lid && boxOfLid(lid)!];
+  } else if (found[0]?.lidFor && !pair.b.box) {
+    const owner = boxOfLid(found[0]);
+    if (owner && matching(pair.b).includes(owner)) found[1] = owner;
   }
   const screwed = [found, [...found].reverse()].some(([lid, body]) => lid?.lidFor && body && boxOfLid(lid) === body && ["screw", "screwIn"].includes(normalizeLidOptions(lid!.lidFor!.options).type));
   if (screwed) return { refused: "screw" };
