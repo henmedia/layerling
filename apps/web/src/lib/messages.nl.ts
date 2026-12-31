@@ -4316,6 +4316,8 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "inspector.threadRole": "Type",
   "inspector.threadBoltAsHoleHint": "Een draadeind of schroef heeft de volle maat van de bout en geen speling. Als gat wordt hij te krap voor de bout: gebruik voor een gat waar een bout in gaat Getapt gat.",
   "inspector.threadMakeTappedHole": "Maak er een getapt gat van",
+  "inspector.threadTaperedHint": "Deze schroefdraad is conisch: over 16 mm lengte wordt de diameter 1 mm kleiner, zoals bij NPT-buizen. Maak hem recht voor een deksel of een schroef.",
+  "inspector.threadMakeStraight": "Recht maken",
   "inspector.threadHead": "Kop",
   "inspector.thread": "Schroefdraad",
   "thread.rod": "Draadeind",

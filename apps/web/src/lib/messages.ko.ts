@@ -4299,6 +4299,8 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "inspector.threadRole": "종류",
   "inspector.threadBoltAsHoleHint": "나사봉이나 나사는 볼트 자체의 정밀 크기이므로 유격이 없습니다. 이를 구멍으로 사용하면 볼트가 너무 빡빡해집니다. 볼트가 체결될 암나사 구멍이 필요하면 탭 구멍을 사용하세요.",
   "inspector.threadMakeTappedHole": "탭 구멍으로 만들기",
+  "inspector.threadTaperedHint": "이 나사산은 테이퍼형입니다. NPT 관처럼 길이 16mm마다 지름이 1mm씩 줄어듭니다. 뚜껑이나 볼트에 쓰려면 곧게 만드세요.",
+  "inspector.threadMakeStraight": "곧게 만들기",
   "inspector.threadHead": "머리",
   "inspector.thread": "나사산",
   "thread.rod": "나사봉",

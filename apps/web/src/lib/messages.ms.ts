@@ -4299,6 +4299,8 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "inspector.threadRole": "Jenis",
   "inspector.threadBoltAsHoleHint": "Rod berulir atau skru mempunyai saiz penuh bolt tanpa ruang kelonggaran. Jika dijadikan lubang, ia terlalu ketat untuk bolt: bagi lubang yang menerima bolt, gunakan Lubang berulir.",
   "inspector.threadMakeTappedHole": "Jadikan lubang berulir",
+  "inspector.threadTaperedHint": "Ulir ini tirus: bagi setiap 16 mm panjang, diameternya mengecil 1 mm, seperti pada paip NPT. Untuk penutup atau skru, jadikannya lurus.",
+  "inspector.threadMakeStraight": "Jadikan lurus",
   "inspector.threadHead": "Kepala",
   "inspector.thread": "Ulir",
   "thread.rod": "Rod berulir",

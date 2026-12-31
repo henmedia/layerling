@@ -398,13 +398,13 @@ Mais informações: [Cauda de andorinha](chapter:threads-and-mechanics#cauda-de-
 
 ### Porque é que a minha rosca mantém o mesmo tamanho quando aumento um grupo?
 
-Uma rosca numa placa ou sem uma parede redonda à volta mantém o tamanho para que o parafuso continue a servir. Uma rosca na parede de um corpo redondo, como um frasco ou uma tampa, cresce de diâmetro com ele quando aumentas o grupo por igual em ambas as direções transversais ao eixo. O passo mantém-se igual. Redimensiona ambas as metades (frasco e tampa) por igual para continuarem a encaixar. Para definir o diâmetro por ti próprio, abre o grupo ou desagrupa-o, seleciona a rosca e escreve o diâmetro.
+Uma rosca numa placa ou sem uma parede redonda à volta mantém o tamanho para que o parafuso continue a servir. Uma rosca na parede de um corpo redondo, como um frasco ou uma tampa, cresce de diâmetro com ele quando aumentas o grupo por igual em ambas as direções transversais ao eixo. O passo mantém-se igual. Redimensiona ambas as metades (frasco e tampa) por igual para continuarem a encaixar. Para definir o diâmetro por ti próprio, abre o grupo ou desagrupa-o, seleciona a rosca e escreve o diâmetro. Um furo roscado cortado diretamente num anel redondo e fino, sem furo próprio, também cresce com o anel.
 
 Mais informações: [Redimensionar um grupo: manter furos e peças pequenas](chapter:solids-and-holes#resizing-a-group-keeping-holes-and-small-parts)
 
 ### Porque é que o meu furo roscado mede menos do que o tamanho que escrevi?
 
-A largura mostrada na vista num furo roscado inclui o chanfro da boca, que é mais largo do que a própria rosca. Se escreveres aí 97,5 mm, uma rosca com passo de 2 mm fica com cerca de 95,3 mm, e o passo também muda um pouco. Em vez disso, escreve a medida em {{ui:prop.diameter}} no painel de propriedades, para o furo e para o parafuso correspondente, e dá a ambos o mesmo valor em {{ui:prop.pitch}}. O valor de {{ui:prop.clearance}} é então somado ao furo e torna-o mais largo, nunca mais estreito. Medido entre as pontas da rosca, qualquer furo roscado é mais estreito do que o seu diâmetro.
+A largura mostrada na vista num furo roscado inclui o chanfro da boca, que é mais largo do que a própria rosca. Se escreveres aí 97,5 mm, uma rosca com passo de 2 mm fica com cerca de 95,3 mm, e o passo também muda um pouco. Em vez disso, escreve a medida em {{ui:prop.diameter}} no painel de propriedades, para o furo e para o parafuso correspondente, e dá a ambos o mesmo valor em {{ui:prop.pitch}}. O valor de {{ui:prop.clearance}} é então somado ao furo e torna-o mais largo, nunca mais estreito. Medido entre as pontas da rosca, qualquer furo roscado é mais estreito do que o seu diâmetro. Se o furo for mais estreito numa ponta do que na outra, a rosca é cónica, muitas vezes por vir de um tamanho de tubo NPT cujas medidas foram alteradas depois. Clica em {{ui:inspector.threadMakeStraight}} nas propriedades, no furo e no parafuso. {{ui:prop.clearance}} só conta para {{ui:thread.bore}}: um {{ui:thread.rod}} usado como furo não tem folga.
 
 Mais informações: [Roscas para impressão 3D](chapter:threads-and-mechanics#threads-for-3d-printing)
 

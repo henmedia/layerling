@@ -4299,6 +4299,8 @@ export const MESSAGES_NB: Partial<Record<MessageKey, string>> = {
   "inspector.threadRole": "Type",
   "inspector.threadBoltAsHoleHint": "En gjengestang eller skrue har boltens fulle mål uten klaring. Som hull blir den for trang for bolten: for et hull en bolt skal skrus inn i, bruk «Gjenget hull».",
   "inspector.threadMakeTappedHole": "Gjør til gjenget hull",
+  "inspector.threadTaperedHint": "Denne gjengen er konisk: over 16 mm lengde blir diameteren 1 mm mindre, som på NPT-rør. Til et lokk eller en skrue bør du gjøre den rett.",
+  "inspector.threadMakeStraight": "Gjør den rett",
   "inspector.threadHead": "Hode",
   "inspector.thread": "Gjenge",
   "thread.rod": "Gjengestang",

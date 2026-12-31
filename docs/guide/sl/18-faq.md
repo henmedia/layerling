@@ -398,13 +398,13 @@ Več: [Lastovičji rep](chapter:threads-and-mechanics#lastovicji-rep)
 
 ### Zakaj moj navoj ostane enako velik, ko povečam skupino?
 
-Navoj v plošči ali brez okrogle stene okoli sebe ohrani svojo velikost, da se vijak še vedno prilega. Navoj na steni okroglega telesa, na primer posode ali pokrova, se po premeru poveča skupaj z njim, ko skupino enako povečaš v obeh smereh prečno na os. Njegov korak ostane enak. Obe polovici (posodo in pokrov) povečaj ali zmanjšaj enako, da se bosta še naprej prilegali. Če želiš premer nastaviti sam, odpri skupino ali jo razdruži, izberi navoj in vpiši premer.
+Navoj v plošči ali brez okrogle stene okoli sebe ohrani svojo velikost, da se vijak še vedno prilega. Navoj na steni okroglega telesa, na primer posode ali pokrova, se po premeru poveča skupaj z njim, ko skupino enako povečaš v obeh smereh prečno na os. Njegov korak ostane enak. Obe polovici (posodo in pokrov) povečaj ali zmanjšaj enako, da se bosta še naprej prilegali. Če želiš premer nastaviti sam, odpri skupino ali jo razdruži, izberi navoj in vpiši premer. Z obročem raste tudi navojna luknja, ki je brez lastne izvrtine izrezana neposredno v tanek okrogel obroč.
 
 Več: [Spreminjanje velikosti skupine: luknje in majhni deli ostanejo](chapter:solids-and-holes#spreminjanje-velikosti-skupine-luknje-in-majhni-deli-ostanejo)
 
 ### Zakaj je moja navojna luknja manjša od vpisane mere?
 
-Širina, ki je v pogledu prikazana pri navojni luknji, vključuje posnetje pri ustju, to pa je širše od samega navoja. Če tam vpišeš 97,5 mm, je navoj s korakom 2 mm širok približno 95,3 mm, malo pa se spremeni tudi korak. Mero raje vpiši v polje {{ui:prop.diameter}} v plošči z lastnostmi, za luknjo in za ustrezni vijak, v polju {{ui:prop.pitch}} pa obema nastavi enako vrednost. Vrednost {{ui:prop.clearance}} se nato prišteje luknji in jo razširi, nikoli je ne zoži. Merjena med vrhovi navoja je vsaka navojna luknja ožja od svojega premera.
+Širina, ki je v pogledu prikazana pri navojni luknji, vključuje posnetje pri ustju, to pa je širše od samega navoja. Če tam vpišeš 97,5 mm, je navoj s korakom 2 mm širok približno 95,3 mm, malo pa se spremeni tudi korak. Mero raje vpiši v polje {{ui:prop.diameter}} v plošči z lastnostmi, za luknjo in za ustrezni vijak, v polju {{ui:prop.pitch}} pa obema nastavi enako vrednost. Vrednost {{ui:prop.clearance}} se nato prišteje luknji in jo razširi, nikoli je ne zoži. Merjena med vrhovi navoja je vsaka navojna luknja ožja od svojega premera. Če je luknja na enem koncu ožja kot na drugem, je navoj stožčast, pogosto še od velikosti cevi NPT, ki so ji pozneje spremenili mere. V lastnostih klikni {{ui:inspector.threadMakeStraight}}, pri luknji in pri vijaku. {{ui:prop.clearance}} velja samo za vrsto {{ui:thread.bore}}: {{ui:thread.rod}} kot luknja nima zračnosti.
 
 Več: [Navoji za 3D-tisk](chapter:threads-and-mechanics#navoji-za-3d-tisk)
 

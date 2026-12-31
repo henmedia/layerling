@@ -4305,6 +4305,8 @@ export const MESSAGES_PT_BR: Partial<Record<MessageKey, string>> = {
   "inspector.threadRole": "Tipo",
   "inspector.threadBoltAsHoleHint": "Uma barra roscada ou um parafuso tem o tamanho cheio do parafuso e nenhuma folga. Como buraco, fica justo demais para o parafuso: para um furo em que se rosqueia um parafuso, use Furo roscado.",
   "inspector.threadMakeTappedHole": "Transformar em furo roscado",
+  "inspector.threadTaperedHint": "Esta rosca é cônica: a cada 16 mm de comprimento, o diâmetro diminui 1 mm, como nos tubos NPT. Para uma tampa ou um parafuso, deixe-a reta.",
+  "inspector.threadMakeStraight": "Deixar reta",
   "inspector.threadHead": "Cabeça",
   "inspector.thread": "Rosca",
   "thread.rod": "Barra roscada",

@@ -4310,6 +4310,8 @@ export const MESSAGES_FR: Partial<Record<MessageKey | PluralMessageKey, string>>
   "inspector.threadRole": "Type",
   "inspector.threadBoltAsHoleHint": "Une tige filetée ou une vis a la taille pleine du boulon, sans jeu. En trou, elle sort trop serrée pour le boulon : pour un trou dans lequel se visse un boulon, utilisez Trou taraudé.",
   "inspector.threadMakeTappedHole": "En faire un trou taraudé",
+  "inspector.threadTaperedHint": "Ce filetage est conique : sur 16 mm de longueur, son diamètre diminue de 1 mm, comme sur les tubes NPT. Pour un couvercle ou une vis, rendez-le droit.",
+  "inspector.threadMakeStraight": "Le rendre droit",
   "inspector.threadHead": "Tête",
   "inspector.thread": "Filetage",
   "thread.rod": "Tige filetée",

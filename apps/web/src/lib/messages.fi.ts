@@ -4299,6 +4299,8 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "inspector.threadRole": "Tyyppi",
   "inspector.threadBoltAsHoleHint": "Kierretangolla ja ruuvilla on pultin täysi koko ilman välystä. Reikänä siitä tulee pultille liian tiukka: käytä ruuvattavalle reiälle tyyppiä ”Kierteitetty reikä”.",
   "inspector.threadMakeTappedHole": "Muuta kierteitetyksi reiäksi",
+  "inspector.threadTaperedHint": "Tämä kierre on kartiomainen: 16 mm:n matkalla halkaisija pienenee 1 mm, kuten NPT-putkissa. Tee siitä suora kantta tai ruuvia varten.",
+  "inspector.threadMakeStraight": "Tee suoraksi",
   "inspector.threadHead": "Kanta",
   "inspector.thread": "Kierre",
   "thread.rod": "Kierretanko",

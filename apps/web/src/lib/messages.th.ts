@@ -4299,6 +4299,8 @@ export const MESSAGES_TH: Partial<Record<MessageKey, string>> = {
   "inspector.threadRole": "ชนิด",
   "inspector.threadBoltAsHoleHint": "แกนเกลียวหรือสกรูมีขนาดเต็มของสลักเกลียวและไม่มีระยะเผื่อ เมื่อตั้งเป็นรูจะแน่นเกินไปสำหรับสลักเกลียว: หากเป็นรูที่ให้สลักเกลียวขันเข้า ให้ใช้รูเกลียว",
   "inspector.threadMakeTappedHole": "เปลี่ยนเป็นรูเกลียว",
+  "inspector.threadTaperedHint": "เกลียวนี้เป็นเกลียวเรียว: ทุกความยาว 16 มม. เส้นผ่านศูนย์กลางจะเล็กลง 1 มม. เหมือนท่อ NPT หากใช้กับฝาหรือสกรู ให้เปลี่ยนเป็นเกลียวตรง",
+  "inspector.threadMakeStraight": "เปลี่ยนเป็นเกลียวตรง",
   "inspector.threadHead": "หัว",
   "inspector.thread": "เกลียว",
   "thread.rod": "แกนเกลียว",

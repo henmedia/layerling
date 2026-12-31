@@ -4316,6 +4316,8 @@ export const MESSAGES_EN = {
   "inspector.threadRole": "Type",
   "inspector.threadBoltAsHoleHint": "A threaded rod or screw has the bolt's full size and no play. As a hole it comes out too tight for the bolt: for a hole a bolt screws into, use Tapped hole.",
   "inspector.threadMakeTappedHole": "Make it a tapped hole",
+  "inspector.threadTaperedHint": "This thread is tapered: over 16 mm of length its diameter shrinks by 1 mm, as on NPT pipes. For a lid or a screw, make it straight.",
+  "inspector.threadMakeStraight": "Make it straight",
   "inspector.threadHead": "Head",
   "inspector.thread": "Thread",
   "thread.rod": "Threaded rod",

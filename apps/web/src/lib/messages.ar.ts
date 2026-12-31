@@ -4930,6 +4930,8 @@ export const MESSAGES_AR: Partial<Record<MessageKey | PluralMessageKey, string>>
   "inspector.threadRole": "النوع",
   "inspector.threadBoltAsHoleHint": "القضيب الملولب أو البرغي له المقاس الكامل للبرغي بلا خلوص. كثقب يخرج ضيقًا جدًا على البرغي: لثقب يُربط فيه برغي استخدم «ثقب ملولب».",
   "inspector.threadMakeTappedHole": "تحويله إلى ثقب ملولب",
+  "inspector.threadTaperedHint": "هذا اللولب مخروطي: يصغر قطره 1 مم على كل 16 مم من الطول، كما في أنابيب NPT. لغطاء أو برغي اجعله مستقيمًا.",
+  "inspector.threadMakeStraight": "جعله مستقيمًا",
   "inspector.threadHead": "الرأس",
   "inspector.thread": "السن اللولبي",
   "thread.rod": "قضيب ملولب",

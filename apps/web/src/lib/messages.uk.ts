@@ -4807,6 +4807,8 @@ export const MESSAGES_UK: Partial<Record<MessageKey | PluralMessageKey, string>>
   "inspector.threadRole": "Тип",
   "inspector.threadBoltAsHoleHint": "Різьбова шпилька або гвинт має повний розмір болта без люфту. Як отвір вона виходить затісною для болта: для отвору, у який вкручується болт, використовуйте «Різьбовий отвір».",
   "inspector.threadMakeTappedHole": "Зробити різьбовим отвором",
+  "inspector.threadTaperedHint": "Ця різьба конічна: на 16 мм довжини діаметр зменшується на 1 мм, як у труб NPT. Для кришки або гвинта зробіть її прямою.",
+  "inspector.threadMakeStraight": "Зробити прямою",
   "inspector.threadHead": "Головка",
   "inspector.thread": "Різьба",
   "thread.rod": "Різьбова шпилька",

@@ -4299,6 +4299,8 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "inspector.threadRole": "Tür",
   "inspector.threadBoltAsHoleHint": "Dişli çubuk veya vida, cıvatanın tam ölçüsündedir ve boşluğu yoktur. Delik olarak cıvata için fazla dar çıkar: içine cıvata vidalanan bir delik için Diş açılmış delik kullanın.",
   "inspector.threadMakeTappedHole": "Diş açılmış deliğe çevir",
+  "inspector.threadTaperedHint": "Bu diş koniktir: NPT borularda olduğu gibi her 16 mm uzunlukta çap 1 mm küçülür. Bir kapak veya vida için düz yapın.",
+  "inspector.threadMakeStraight": "Düz yap",
   "inspector.threadHead": "Baş",
   "inspector.thread": "Diş",
   "thread.rod": "Dişli çubuk",

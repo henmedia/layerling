@@ -4828,6 +4828,8 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "inspector.threadRole": "Type",
   "inspector.threadBoltAsHoleHint": "En gevindstang eller skrue har boltens fulde mål og intet spillerum. Som hul bliver den for stram til bolten: til et hul, som en bolt skrues i, skal du bruge Gevindhul.",
   "inspector.threadMakeTappedHole": "Lav det til et gevindhul",
+  "inspector.threadTaperedHint": "Dette gevind er konisk: over 16 mm længde bliver diameteren 1 mm mindre, som på NPT-rør. Til et låg eller en skrue skal du gøre det lige.",
+  "inspector.threadMakeStraight": "Gør det lige",
   "inspector.threadHead": "Hoved",
   "inspector.thread": "Gevind",
   "thread.rod": "Gevindstang",

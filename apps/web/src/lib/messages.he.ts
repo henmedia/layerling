@@ -4485,6 +4485,8 @@ export const MESSAGES_HE: Partial<Record<MessageKey | PluralMessageKey, string>>
   "inspector.threadRole": "סוג",
   "inspector.threadBoltAsHoleHint": "למוט הברגה או בורג יש את מלוא גודל הבורג ובלי חופש. כחור הוא יוצא הדוק מדי לבורג: לחור שבורג מתברג אליו, יש להשתמש ב«חור מוברג».",
   "inspector.threadMakeTappedHole": "הפיכה לחור מוברג",
+  "inspector.threadTaperedHint": "ההברגה הזו קונית: לאורך 16 מ\"מ הקוטר שלה קטן ב-1 מ\"מ, כמו בצינורות NPT. למכסה או לבורג כדאי ליישר אותה.",
+  "inspector.threadMakeStraight": "יישור ההברגה",
   "inspector.threadHead": "ראש",
   "inspector.thread": "הברגה",
   "thread.rod": "מוט הברגה",

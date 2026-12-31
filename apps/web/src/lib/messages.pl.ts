@@ -4621,6 +4621,8 @@ export const MESSAGES_PL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "inspector.threadRole": "Rodzaj",
   "inspector.threadBoltAsHoleHint": "Pręt gwintowany lub śruba ma pełny rozmiar śruby i zero luzu. Jako otwór wychodzi za ciasny dla śruby: do otworu, w który wkręca się śrubę, użyj Otworu gwintowanego.",
   "inspector.threadMakeTappedHole": "Zamień na otwór gwintowany",
+  "inspector.threadTaperedHint": "Ten gwint jest stożkowy: na 16 mm długości średnica maleje o 1 mm, jak w rurach NPT. Do pokrywki lub śruby zmień go na prosty.",
+  "inspector.threadMakeStraight": "Zmień na prosty",
   "inspector.threadHead": "Łeb",
   "inspector.thread": "Gwint",
   "thread.rod": "Pręt gwintowany",

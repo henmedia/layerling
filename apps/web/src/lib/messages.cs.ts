@@ -4612,6 +4612,8 @@ export const MESSAGES_CS: Record<MessageKey, string> & Partial<Record<PluralMess
   "inspector.threadRole": "Typ",
   "inspector.threadBoltAsHoleHint": "Závitová tyč nebo šroub má plnou velikost šroubu a žádnou vůli. Jako otvor vyjde pro šroub příliš těsný: pro otvor, do kterého se šroub zašroubuje, použijte Závitový otvor.",
   "inspector.threadMakeTappedHole": "Změnit na závitový otvor",
+  "inspector.threadTaperedHint": "Tento závit je kuželový: na 16 mm délky se jeho průměr zmenší o 1 mm, jako u trubek NPT. Pro víčko nebo šroub ho změňte na rovný.",
+  "inspector.threadMakeStraight": "Změnit na rovný",
   "inspector.threadHead": "Hlava",
   "inspector.thread": "Závit",
   "thread.rod": "Závitová tyč",

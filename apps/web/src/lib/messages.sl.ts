@@ -3495,6 +3495,8 @@ export const MESSAGES_SL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "inspector.threadRole": "Vrsta",
   "inspector.threadBoltAsHoleHint": "Navojna palica ali vijak ima polno mero vijaka in nobene zračnosti. Kot luknja je za vijak pretesna: za luknjo, v katero se privije vijak, uporabi Navojno luknjo.",
   "inspector.threadMakeTappedHole": "Spremeni v navojno luknjo",
+  "inspector.threadTaperedHint": "Ta navoj je stožčast: na 16 mm dolžine se premer zmanjša za 1 mm, kot pri ceveh NPT. Za pokrov ali vijak ga spremeni v ravnega.",
+  "inspector.threadMakeStraight": "Spremeni v ravnega",
   "inspector.threadHead": "Glava",
   "inspector.thread": "Navoj",
   "thread.rod": "Navojna palica",

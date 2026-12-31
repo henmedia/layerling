@@ -4492,6 +4492,8 @@ export const MESSAGES_RO: Partial<Record<MessageKey | PluralMessageKey, string>>
   "inspector.threadRole": "Tip",
   "inspector.threadBoltAsHoleHint": "O tijă filetată sau un șurub are dimensiunea întreagă a șurubului și niciun joc. Ca gaură iese prea strâmtă pentru șurub: pentru o gaură în care se înșurubează un șurub, folosește Gaură filetată.",
   "inspector.threadMakeTappedHole": "Fă-o gaură filetată",
+  "inspector.threadTaperedHint": "Acest filet este conic: pe 16 mm de lungime, diametrul scade cu 1 mm, ca la țevile NPT. Pentru un capac sau un șurub, fă-l drept.",
+  "inspector.threadMakeStraight": "Fă-l drept",
   "inspector.threadHead": "Cap",
   "inspector.thread": "Filet",
   "thread.rod": "Tijă filetată",

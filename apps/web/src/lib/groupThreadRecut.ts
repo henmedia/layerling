@@ -52,9 +52,24 @@ const MAX_AXIAL_NORMAL_DOT = 0.35;
 /** Minimum |n · radialDir| for a triangle to count as radially facing (rejects ribs and flat plate edges). */
 const MIN_RADIAL_NORMAL_DOT = 0.9;
 
+/**
+ * How far the outside of a solid round body may lie from the crest of a threaded hole cut straight into it, as a ratio
+ * of the two radii, for the body to count as a thin ring round the thread (a collar, a cap). Beyond that the hole is a
+ * screw hole in something bigger and keeps its size: an M6 in an 8 mm boss is past it. A ratio, not millimetres: ring
+ * and thread grow alike, so the next resize decides the same way.
+ */
+const THIN_RING_RATIO = 1.2;
+
+/**
+ * Where a companion's wall is looked for: `wall` at the thread itself, or `ring` for the outside of a thin solid ring
+ * that a threaded hole is cut straight into, with no bore of its own (#3213).
+ */
+type WallSearch = "wall" | "ring";
+
+/** `solidOutside` marks the outer wall of a solid body: the only one that can be a ring round a threaded hole. */
 type CompanionWall =
-  | { kind: "constant"; radius: number; scale: number }
-  | { kind: "cone"; baseRadius: number; topRadius: number; scale: number };
+  | { kind: "constant"; radius: number; scale: number; solidOutside?: boolean }
+  | { kind: "cone"; baseRadius: number; topRadius: number; scale: number; solidOutside?: boolean };
 
 /** A round sibling body (or outer-group companion) whose wall changed uniformly in a group resize. */
 export type ThreadCompanion =
@@ -126,9 +141,10 @@ function companionFromPart(before: WorkplaneShape, after: WorkplaneShape | undef
   if (Math.abs(scale - 1) <= STRETCH_TOLERANCE) return null;
 
   const walls: CompanionWall[] = [];
+  const solidOutside = !before.hole;
   if (before.kind === "cylinder") {
     if (!isRoundCrossSection(w0, d0)) return null;
-    walls.push({ kind: "constant", radius: (w0 + d0) / 4, scale });
+    walls.push({ kind: "constant", radius: (w0 + d0) / 4, scale, solidOutside });
   } else if (before.kind === "tube" || before.kind === "ring") {
     const { profile } = tubeProfilesOf(before);
     if (profile === "round" && isRoundCrossSection(w0, d0)) {
@@ -136,10 +152,10 @@ function companionFromPart(before: WorkplaneShape, after: WorkplaneShape | undef
       const pipeAfter = tubePipeOuterDiameter(after);
       const pipeScale = pipeBefore > STRETCH_TOLERANCE ? pipeAfter / pipeBefore : scale;
       if (Math.abs(pipeScale - 1) > STRETCH_TOLERANCE) {
-        walls.push({ kind: "constant", radius: pipeBefore / 2, scale: pipeScale });
+        walls.push({ kind: "constant", radius: pipeBefore / 2, scale: pipeScale, solidOutside });
       }
       if (tubeBellPlan(before).active) {
-        walls.push({ kind: "constant", radius: (w0 + d0) / 4, scale });
+        walls.push({ kind: "constant", radius: (w0 + d0) / 4, scale, solidOutside });
       }
     }
     const innerBefore = tubeInnerRadius(before);
@@ -156,7 +172,7 @@ function companionFromPart(before: WorkplaneShape, after: WorkplaneShape | undef
     const rawTop = before.topRadius ?? 0;
     const baseRadius = before.mirrorY ? rawTop : rawBase;
     const topRadius = before.mirrorY ? rawBase : rawTop;
-    walls.push({ kind: "cone", baseRadius, topRadius, scale });
+    walls.push({ kind: "cone", baseRadius, topRadius, scale, solidOutside });
   } else {
     return null;
   }
@@ -172,7 +188,9 @@ function companionFromPart(before: WorkplaneShape, after: WorkplaneShape | undef
   };
 }
 
-function threadRadialLimits(bounds: ReturnType<typeof threadWallBounds>) {
+function threadRadialLimits(bounds: ReturnType<typeof threadWallBounds>, search: WallSearch) {
+  const axisTol = Math.min(MAX_AXIS_OFFSET, bounds.major * 0.1);
+  if (search === "ring") return { minRadius: bounds.major, maxRadius: bounds.major * THIN_RING_RATIO, axisTol };
   const threadDepth = Math.max(0.01, bounds.major - bounds.minor);
   const tolHigh = Math.min(0.5, threadDepth * 0.5);
   const tolLow = Math.min(2.5, Math.max(0.5, threadDepth, bounds.major * 0.04));
@@ -180,7 +198,7 @@ function threadRadialLimits(bounds: ReturnType<typeof threadWallBounds>) {
   return {
     minRadius: Math.max(0.05, bounds.minor - taperDrop - tolLow),
     maxRadius: bounds.major + tolHigh,
-    axisTol: Math.min(MAX_AXIS_OFFSET, bounds.major * 0.1),
+    axisTol,
   };
 }
 
@@ -194,9 +212,10 @@ type ThreadAxisFrame = {
   minRadius: number;
   maxRadius: number;
   axisTol: number;
+  search: WallSearch;
 };
 
-function threadAxisFrame(thread: WorkplaneShape, invToThreadFrame?: THREE.Matrix4): ThreadAxisFrame {
+function threadAxisFrame(thread: WorkplaneShape, search: WallSearch, invToThreadFrame?: THREE.Matrix4): ThreadAxisFrame {
   const bounds = threadWallBounds(thread);
   const center = shapeCenter(thread);
   const axis = shapeAxis(thread);
@@ -210,8 +229,8 @@ function threadAxisFrame(thread: WorkplaneShape, invToThreadFrame?: THREE.Matrix
   const halfH = bounds.height / 2;
   const tMin = thread.mirrorY ? -halfH : -halfH + bounds.shaftBottom;
   const tMax = thread.mirrorY ? halfH - bounds.shaftBottom : halfH;
-  const { minRadius, maxRadius, axisTol } = threadRadialLimits(bounds);
-  return { center, axis, uAxis, vAxis, tMin, tMax, minRadius, maxRadius, axisTol };
+  const { minRadius, maxRadius, axisTol } = threadRadialLimits(bounds, search);
+  return { center, axis, uAxis, vAxis, tMin, tMax, minRadius, maxRadius, axisTol, search };
 }
 
 const INV_SQRT2 = Math.SQRT1_2;
@@ -319,7 +338,7 @@ function isRoundWallSectors(uArr: Float64Array, vArr: Float64Array, tArr: Float6
  * Tests whether a sibling body's surface mesh has a coaxial round wall overlapping `frame` along
  * the thread's axis, within `[minRadius, maxRadius]`, facing across the axis, and spanning all 12
  * angular sectors around the axis. Stops as soon as all 12 sectors of either an inward- or
- * outward-facing coaxial wall are covered.
+ * outward-facing coaxial wall are covered. Looking for a thin ring, only the outside of a solid body counts.
  */
 function meshHasRoundWall(
   before: WorkplaneShape,
@@ -344,7 +363,8 @@ function meshHasRoundWall(
   );
   if (perp - boundRadius > frame.maxRadius) return false;
 
-  const { tMin, tMax, minRadius, maxRadius, axisTol } = frame;
+  const { tMin, tMax, minRadius, maxRadius, axisTol, search } = frame;
+  if (search === "ring" && before.hole) return false;
   const minR2 = minRadius * minRadius;
   const maxR2 = maxRadius * maxRadius;
   const maxAxial2 = MAX_AXIAL_NORMAL_DOT * MAX_AXIAL_NORMAL_DOT;
@@ -398,7 +418,7 @@ function meshHasRoundWall(
         outT[sector] = mt;
         if (outMask === ALL_MESH_SECTORS && isRoundWallSectors(outU, outV, outT, maxCenterOffset)) return true;
       }
-    } else if ((inMask & bit) === 0) {
+    } else if (search === "wall" && (inMask & bit) === 0) {
       inMask |= bit;
       inU[sector] = mu;
       inV[sector] = mv;
@@ -548,12 +568,13 @@ function matchingMeshCompanionScale(
   thread: WorkplaneShape,
   before: WorkplaneShape,
   after: WorkplaneShape | undefined,
+  search: WallSearch,
   toThreadFrame?: THREE.Matrix4,
   meshCache?: Map<WorkplaneShape, ReturnType<typeof meshForShape>>,
 ): number | null {
   if (!after || before.hidden || before.kind === "thread" || shapeHasShapeDeform(before)) return null;
   const invFrame = toThreadFrame ? toThreadFrame.clone().invert() : undefined;
-  const frame = threadAxisFrame(thread, invFrame);
+  const frame = threadAxisFrame(thread, search, invFrame);
   const scale = uniformCrossSectionScale(before, after, frame.uAxis, frame.vAxis);
   if (scale === null) return null;
 
@@ -567,11 +588,11 @@ function matchingMeshCompanionScale(
       const exact = companionFromPart(childBefore, childAfter, -1);
       if (exact) {
         const exactInThreadFrame = toThreadFrame ? transformExactCompanion(exact, toThreadFrame) : exact;
-        const exactScale = matchingExactCompanionScale(thread, exactInThreadFrame);
+        const exactScale = matchingExactCompanionScale(thread, exactInThreadFrame, search);
         if (exactScale !== null) return exactScale;
         continue;
       }
-      const nestedScale = matchingMeshCompanionScale(thread, childBefore, childAfter, toThreadFrame, meshCache);
+      const nestedScale = matchingMeshCompanionScale(thread, childBefore, childAfter, search, toThreadFrame, meshCache);
       if (nestedScale !== null) return nestedScale;
     }
     return null;
@@ -589,11 +610,13 @@ function matchingMeshCompanionScale(
  * - Below root (`tolLow`): up to 2.5 mm (at least 0.5 mm, one thread depth, or 4% of crest radius)
  *   because outer threads are routinely placed over a slightly narrower cylinder (e.g. 90 mm under
  *   a 97 mm thread) to overlap cleanly without coplanar faces, while an inner bore (e.g. 80 mm) stays excluded.
+ * With `search` "ring" the radius lies outside the crest instead, up to THIN_RING_RATIO, on the outside of a solid body.
  * Returns the matched wall's diameter scale factor, or null if this companion does not match.
  */
 function matchingExactCompanionScale(
   thread: WorkplaneShape,
   companion: Extract<ThreadCompanion, { kind: "exact" }>,
+  search: WallSearch,
 ): number | null {
   const bounds = threadWallBounds(thread);
   const tCenter = shapeCenter(thread);
@@ -604,7 +627,7 @@ function matchingExactCompanionScale(
   const delta = companion.center.clone().sub(tCenter);
   const along = delta.dot(tAxis);
   const perp = delta.clone().addScaledVector(tAxis, -along).length();
-  const { minRadius, maxRadius, axisTol } = threadRadialLimits(bounds);
+  const { minRadius, maxRadius, axisTol } = threadRadialLimits(bounds, search);
   if (perp > axisTol) return null;
 
   // For a screw, only the threaded shaft counts (not the head); mirrorY flips shaftBottom to the top.
@@ -619,6 +642,7 @@ function matchingExactCompanionScale(
 
   const overlapMid = (overlapMin + overlapMax) / 2;
   for (const wall of companion.walls) {
+    if (search === "ring" && !wall.solidOutside) continue;
     let radius: number;
     if (wall.kind === "constant") {
       radius = wall.radius;
@@ -637,11 +661,12 @@ function matchingExactCompanionScale(
 function matchingCompanionScale(
   thread: WorkplaneShape,
   companion: ThreadCompanion,
+  search: WallSearch,
   meshCache?: Map<WorkplaneShape, ReturnType<typeof meshForShape>>,
 ): number | null {
   return companion.kind === "exact"
-    ? matchingExactCompanionScale(thread, companion)
-    : matchingMeshCompanionScale(thread, companion.before, companion.after, companion.toThreadFrame, meshCache);
+    ? matchingExactCompanionScale(thread, companion, search)
+    : matchingMeshCompanionScale(thread, companion.before, companion.after, search, companion.toThreadFrame, meshCache);
 }
 
 function transformExactCompanion(
@@ -739,7 +764,8 @@ export function outerCompanionsForChild(
 /**
  * Adjusts each thread in `restored` against its `children` counterpart: a thread sitting on the wall
  * of a round companion whose diameter changed uniformly grows or shrinks in diameter with the resize
- * while keeping its pitch, profile, depth, clearances, hand, starts and chamfers as chosen (#3213);
+ * while keeping its pitch, profile, depth, clearances, hand, starts and chamfers as chosen (#3213). So does a
+ * threaded hole cut straight into a thin solid ring, unless the group keeps its parts and this one kept its width;
  * any other thread keeps its chosen size as before (#1066).
  */
 export function threadPartsForGroupResize(
@@ -755,9 +781,15 @@ export function threadPartsForGroupResize(
     const original = children[index];
     if (part.kind !== "thread" || original?.kind !== "thread") return part;
     let matchedScale: number | null = null;
-    for (const companion of companions) {
-      if (companion.sourceIndex === index) continue;
-      matchedScale = matchingCompanionScale(original, companion, meshCache);
+    // A wall at the thread itself always comes first; the outside of a thin ring only counts when there is none.
+    const stretched = Math.abs(shapeWidth(part) - shapeWidth(original)) > STRETCH_TOLERANCE * Math.max(1, shapeWidth(original));
+    const searches: WallSearch[] = original.hole && stretched ? ["wall", "ring"] : ["wall"];
+    for (const search of searches) {
+      for (const companion of companions) {
+        if (companion.sourceIndex === index) continue;
+        matchedScale = matchingCompanionScale(original, companion, search, meshCache);
+        if (matchedScale !== null) break;
+      }
       if (matchedScale !== null) break;
     }
     const base = threadAsChosen(part, original);

@@ -4305,6 +4305,8 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "inspector.threadRole": "Típus",
   "inspector.threadBoltAsHoleHint": "A menetes szár vagy csavar teljes csavarméretű, holtjáték nélkül. Lyukként túl szűk lesz a csavarnak: olyan furathoz, amelybe csavart hajtasz, válaszd a Menetes furatot.",
   "inspector.threadMakeTappedHole": "Átalakítás menetes furattá",
+  "inspector.threadTaperedHint": "Ez a menet kúpos: 16 mm hosszon 1 mm-rel csökken az átmérője, mint az NPT csöveknél. Fedélhez vagy csavarhoz tedd egyenessé.",
+  "inspector.threadMakeStraight": "Legyen egyenes",
   "inspector.threadHead": "Fej",
   "inspector.thread": "Menet",
   "thread.rod": "Menetes szár",

@@ -4415,6 +4415,8 @@ export const MESSAGES_ES: Partial<Record<MessageKey, string>> = {
   "inspector.threadRole": "Tipo",
   "inspector.threadBoltAsHoleHint": "Una varilla roscada o un tornillo tiene el tamaño completo del perno y ninguna holgura. Como orificio queda demasiado justo para el perno: para un agujero en el que se enrosca un perno, usa Orificio roscado.",
   "inspector.threadMakeTappedHole": "Convertir en orificio roscado",
+  "inspector.threadTaperedHint": "Esta rosca es cónica: en 16 mm de longitud su diámetro se reduce 1 mm, como en los tubos NPT. Para una tapa o un tornillo, hazla recta.",
+  "inspector.threadMakeStraight": "Hacerla recta",
   "inspector.threadHead": "Cabeza",
   "inspector.thread": "Rosca",
   "thread.rod": "Varilla roscada",

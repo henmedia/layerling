@@ -4267,6 +4267,8 @@ export const MESSAGES_ZH_CN: Partial<Record<MessageKey, string>> = {
   "inspector.threadRole": "类型",
   "inspector.threadBoltAsHoleHint": "螺纹杆或螺钉是螺栓的完整尺寸，没有间隙。作为孔时，螺栓会拧不进去：要做拧螺栓的孔，请使用“螺纹孔”。",
   "inspector.threadMakeTappedHole": "改为螺纹孔",
+  "inspector.threadTaperedHint": "此螺纹是锥形的：每 16 mm 长度直径缩小 1 mm，与 NPT 管一样。用于盖子或螺丝时，请改为直螺纹。",
+  "inspector.threadMakeStraight": "改为直螺纹",
   "inspector.threadHead": "头部",
   "inspector.thread": "螺纹",
   "thread.rod": "螺纹杆",

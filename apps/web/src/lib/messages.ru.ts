@@ -4819,6 +4819,8 @@ export const MESSAGES_RU: Partial<Record<MessageKey | PluralMessageKey, string>>
   "inspector.threadRole": "Тип",
   "inspector.threadBoltAsHoleHint": "Резьбовой стержень или винт имеет полный размер болта и не имеет зазора. Как отверстие он выходит слишком тесным для болта: для отверстия, в которое вкручивается болт, используйте Резьбовое отверстие.",
   "inspector.threadMakeTappedHole": "Сделать резьбовым отверстием",
+  "inspector.threadTaperedHint": "Эта резьба коническая: на 16 мм длины диаметр уменьшается на 1 мм, как у труб NPT. Для крышки или винта сделайте её прямой.",
+  "inspector.threadMakeStraight": "Сделать прямой",
   "inspector.threadHead": "Головка",
   "inspector.thread": "Резьба",
   "thread.rod": "Резьбовой стержень",

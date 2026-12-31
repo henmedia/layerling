@@ -4407,6 +4407,8 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "inspector.threadRole": "Typ",
   "inspector.threadBoltAsHoleHint": "En gängstång eller skruv har bultens fulla mått och inget spelrum. Som hål blir den för trång för bulten: för ett hål som en bult skruvas i använder du Gängat hål.",
   "inspector.threadMakeTappedHole": "Gör till gängat hål",
+  "inspector.threadTaperedHint": "Den här gängan är konisk: på 16 mm längd minskar diametern med 1 mm, som på NPT-rör. Gör den rak för ett lock eller en skruv.",
+  "inspector.threadMakeStraight": "Gör den rak",
   "inspector.threadHead": "Huvud",
   "inspector.thread": "Gänga",
   "thread.rod": "Gängstång",

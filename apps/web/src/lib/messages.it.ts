@@ -4400,6 +4400,8 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   "inspector.threadRole": "Tipo",
   "inspector.threadBoltAsHoleHint": "Una barra filettata o una vite ha le dimensioni nominali del bullone e nessun gioco. Come foro risulterebbe troppo stretto: per un foro in cui avvitare un bullone, usa «Foro filettato».",
   "inspector.threadMakeTappedHole": "Crea un foro filettato",
+  "inspector.threadTaperedHint": "Questa filettatura è conica: su 16 mm di lunghezza il diametro diminuisce di 1 mm, come nei tubi NPT. Per un coperchio o una vite, rendila dritta.",
+  "inspector.threadMakeStraight": "Rendila dritta",
   "inspector.threadHead": "Testa",
   "inspector.thread": "Filettatura",
   "thread.rod": "Barra filettata",

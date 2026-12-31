@@ -4307,6 +4307,8 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "inspector.threadRole": "種類",
   "inspector.threadBoltAsHoleHint": "寸切りボルトやねじはボルトの実寸そのままで、遊びがありません。穴にするとボルトにはきつすぎます。ボルトをねじ込む穴には「ねじ穴」を使ってください。",
   "inspector.threadMakeTappedHole": "ねじ穴に変える",
+  "inspector.threadTaperedHint": "このねじはテーパーねじです。NPT 管のように、長さ 16 mm ごとに直径が 1 mm 小さくなります。ふたやボルトに使うなら、まっすぐにしてください。",
+  "inspector.threadMakeStraight": "まっすぐにする",
   "inspector.threadHead": "頭部",
   "inspector.thread": "ねじ",
   "thread.rod": "寸切りボルト",

@@ -4315,6 +4315,8 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "inspector.threadRole": "Art",
   "inspector.threadBoltAsHoleHint": "Eine Gewindestange oder Schraube hat das volle Maß des Bolzens und kein Spiel. Als Loch wird sie für den Bolzen zu eng: Für ein Loch, in das eine Schraube kommt, nimm Gewindeloch.",
   "inspector.threadMakeTappedHole": "In Gewindeloch umwandeln",
+  "inspector.threadTaperedHint": "Dieses Gewinde ist kegelig: Auf 16 mm Länge wird der Durchmesser um 1 mm kleiner, wie bei NPT-Rohren. Für einen Deckel oder eine Schraube mach es gerade.",
+  "inspector.threadMakeStraight": "Gerade machen",
   "inspector.threadHead": "Kopfform",
   "inspector.thread": "Gewinde",
   "thread.rod": "Gewindestange",
