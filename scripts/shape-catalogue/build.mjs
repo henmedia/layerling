@@ -13,8 +13,11 @@ import os from "node:os";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { findChromium } from "../find-chromium.mjs";
+import { lowerPriority } from "../share-the-machine.mjs";
 import { root, withCatalogue } from "./load.mjs";
 import { prepare, renderPage } from "./page.mjs";
+
+lowerPriority();
 
 /** Laying out and printing take some 10 seconds each. */
 const BROWSER_LIMIT_MS = 240_000;

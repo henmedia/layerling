@@ -4,6 +4,9 @@ import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { findChromium } from "./find-chromium.mjs";
+import { lowerPriority } from "./share-the-machine.mjs";
+
+lowerPriority();
 
 /*
  * Zeichnet die Karte fuer Linkvorschauen (og:image) aus scripts/social-card.html.

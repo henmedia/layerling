@@ -1,6 +1,26 @@
 [
   {
     "title": {
+      "en": "Jigsaw puzzle: cut a plate, a heart or a picture into pieces",
+      "de": "Puzzle: eine Platte, ein Herz oder ein Bild in Teile schneiden",
+      "da": "Puslespil: skær en plade, et hjerte eller et billede i brikker"
+    },
+    "body": {
+      "en": "The new tool Jigsaw puzzle, under Split & shape, cuts a flat body of any outline into puzzle pieces with tabs that hold. A picture painted on it, raised letters and holes stay on the pieces. White lines show the cuts while you set the number of pieces, the play and the shape of the tabs.\n\nThe pieces lie in place, ready to print together, or apart. If you like, each gets a number on its back, and a tray shows in its floor where each piece goes.\n\nPrint a small puzzle of 2 × 2 pieces first and see whether the play suits your printer.",
+      "de": "Das neue Werkzeug „Puzzle“ unter „Teilen & Formen“ schneidet einen flachen Körper mit beliebigem Umriss in Puzzleteile, deren Zapfen ineinander halten. Ein aufgemaltes Bild, erhabene Buchstaben und Löcher bleiben auf den Teilen. Weiße Linien zeigen die Schnitte, während du Anzahl, Spiel und Form der Zapfen einstellst.\n\nDie Teile liegen an ihrem Platz und lassen sich so zusammen drucken, oder auseinander. Auf Wunsch bekommt jedes eine Nummer auf der Rückseite, und ein Rahmen zeigt im Boden, wohin jedes Teil gehört.\n\nDrucke zuerst ein kleines Puzzle aus 2 × 2 Teilen und schau, ob das Spiel zu deinem Drucker passt.",
+      "da": "Det nye værktøj Puslespil under Del og form skærer et fladt legeme med et hvilket som helst omrids i brikker med tappe, der holder. Et malet billede, hævede bogstaver og huller bliver på brikkerne. Hvide linjer viser snittene, mens du indstiller antal, spillerum og tappenes form.\n\nBrikkerne ligger på plads og kan printes samlet, eller hver for sig. Hvis du vil, får hver brik et nummer på bagsiden, og en bakke viser i bunden, hvor hver brik skal ligge.\n\nPrint først et lille puslespil med 2 × 2 brikker, og se, om spillerummet passer til din printer."
+    },
+    "image": {
+      "file": "jigsaw-puzzle.jpg",
+      "width": 1200,
+      "height": 250
+    },
+    "guide": {
+      "section": "jigsaw"
+    }
+  },
+  {
+    "title": {
       "en": "Presentation: pull the parts apart",
       "de": "Präsentation: die Teile auseinanderziehen",
       "da": "Præsentation: træk delene fra hinanden"
@@ -72,6 +92,36 @@
   },
   {
     "title": {
+      "en": "U channel: join long channels end to end",
+      "de": "U-Kanal: lange Kanäle Ende an Ende verbinden",
+      "da": "U-kanal: saml lange kanaler ende mod ende"
+    },
+    "body": {
+      "en": "A cable channel longer than your print bed? The U channel of the Bent Tube now has Dovetail ends: a socket at the start, a tail at the end, or both. The tail drops into the next channel from above, a stop holds it, and the outside stays smooth.\n\nDovetail gap sets how tight it sits. The lid fits as before.",
+      "de": "Ein Kabelkanal, länger als dein Druckbett? Der U-Kanal des gebogenen Rohrs hat jetzt Schwalbenschwanz-Enden: eine Aufnahme am Anfang, einen Zapfen am Ende oder beides. Der Zapfen fällt von oben in den nächsten Kanal, ein Anschlag hält ihn, und außen bleibt alles glatt.\n\nSchwalbenschwanz-Spiel stellt ein, wie stramm es sitzt. Der Deckel passt wie bisher.",
+      "da": "En kabelkanal, der er længere end din printplade? Det bøjede rørs U-kanal har nu Svalehaleender: en holder i starten, en tap i enden eller begge dele. Tappen falder ned i den næste kanal ovenfra, et stop holder den, og ydersiden forbliver glat.\n\nSvalehalens spillerum bestemmer, hvor stramt den sidder. Låget passer som før."
+    },
+    "guide": {
+      "chapter": "threads"
+    }
+  },
+  {
+    "title": {
+      "en": "AI assistants: one final check before a design is finished",
+      "de": "KI-Assistenten: eine Abschlussprüfung, bevor der Entwurf fertig ist",
+      "da": "AI-assistenter: et sidste tjek, før designet er færdigt"
+    },
+    "body": {
+      "en": "An AI that builds in layerling can now run the print check, the clearance check and the layer check in one go and compare the sizes you asked for. It tells you what is wrong, what you should decide and what was not checked, so that a design is not called finished too early.",
+      "de": "Eine KI, die in layerling baut, kann jetzt Druckprüfung, Spielprüfung und Schichtprüfung in einem Zug ausführen und die gewünschten Maße vergleichen. Sie sagt dir, was nicht stimmt, was du entscheiden solltest und was nicht geprüft wurde. So gilt ein Entwurf nicht zu früh als fertig.",
+      "da": "En AI, der bygger i layerling, kan nu køre printtjekket, spillerumstjekket og lagtjekket på én gang og sammenligne med de mål, du bad om. Den fortæller, hvad der er galt, hvad du bør tage stilling til, og hvad der ikke blev tjekket, så et design ikke kaldes færdigt for tidligt."
+    },
+    "guide": {
+      "chapter": "ai"
+    }
+  },
+  {
+    "title": {
       "en": "All shapes and settings as a PDF",
       "de": "Alle Formen und Einstellungen als PDF",
       "da": "Alle former og indstillinger som PDF"
@@ -83,6 +133,18 @@
     },
     "guide": {
       "chapter": "shapes"
+    }
+  },
+  {
+    "title": {
+      "en": "STEP export works again with the program in English",
+      "de": "STEP-Export: klappt auch auf Englisch wieder",
+      "da": "STEP-eksport virker igen, når programmet er på engelsk"
+    },
+    "body": {
+      "en": "In version 1.220.0 the STEP export stopped with “window is not defined” when the program was set to English. It works again. Other languages were not affected.",
+      "de": "In Version 1.220.0 brach der STEP-Export mit „window is not defined“ ab, wenn das Programm auf Englisch gestellt war. Jetzt klappt er wieder. Andere Sprachen waren nicht betroffen.",
+      "da": "I version 1.220.0 stoppede STEP-eksporten med “window is not defined”, når programmet var sat til engelsk. Nu virker den igen. Andre sprog var ikke berørt."
     }
   },
   {
@@ -104,9 +166,24 @@
       "da": "Mal åbner hurtigere på meget store net, og små rettelser"
     },
     "body": {
-      "en": "On a very large mesh, such as a scan, Paint now opens about twice as fast.\n\n– Check clearance: no false alarm any more after merging a box with draw latches into one body.\n– Edge tool: cancelling stops the search for the largest size at once.\n– Hollow: walls and floor stay flat when a body with a rounded edge and sharp inner edges is resized.\n– Hollow: a fillet or chamfer right after a resize no longer leaves the walls too thick.\n– Shelf connector: a tiny gap in a few T and cross pieces is closed.\n– Turned bodies: changed corner radii and text layouts show at once.\n– Settings: a pulley's starting values follow the groove you choose.\n– OBJ export: Apple devices should no longer add “.txt” to the file name.",
-      "de": "Bei einem sehr großen Netz, etwa einem Scan, öffnet sich das Bemalen jetzt etwa doppelt so schnell.\n\n– Spiel prüfen: kein Fehlalarm mehr, nachdem eine Box mit Spannverschlüssen zu einem Körper vereint wurde.\n– Kantenwerkzeug: Abbrechen beendet die Suche nach der größten Größe sofort.\n– Aushöhlen: Wände und Boden bleiben glatt, wenn du einen Körper mit runder Außenkante und scharfen Innenkanten in der Größe änderst.\n– Aushöhlen: Eine Verrundung oder Fase gleich nach dem Ändern der Größe lässt die Wände nicht mehr zu dick zurück.\n– Regalverbinder: Eine winzige Lücke in einigen T- und Kreuzstücken ist geschlossen.\n– Gedrehte Körper: Geänderte Eckradien und Textanordnungen erscheinen sofort.\n– Einstellungen: Die Startwerte der Riemenscheibe richten sich nach der gewählten Rille.\n– OBJ-Export: Apple-Geräte sollten kein „.txt“ mehr an den Dateinamen hängen.",
-      "da": "På et meget stort net, for eksempel en scanning, åbner Mal nu cirka dobbelt så hurtigt.\n\n– Tjek spillerum: ingen falsk alarm længere, når en kasse med spændelåse er samlet til ét legeme.\n– Kantværktøj: Annuller stopper straks søgningen efter den største størrelse.\n– Udhul: vægge og bund forbliver plane, når et legeme med en afrundet kant og skarpe indvendige kanter ændrer størrelse.\n– Udhul: en afrunding eller fas lige efter en ændring af størrelsen efterlader ikke længere for tykke vægge.\n– Hyldesamler: et lillebitte hul i nogle få T- og krydsstykker er lukket.\n– Drejede legemer: ændrede hjørneradier og tekstlayout vises med det samme.\n– Indstillinger: remskivens startværdier følger den rille, du vælger.\n– OBJ-eksport: Apple-enheder bør ikke længere tilføje \".txt\" til filnavnet."
+      "en": "On a very large mesh, such as a scan, Paint now opens about twice as fast.\n\n– Check clearance: no false alarm any more after merging a box with draw latches into one body.\n– Edge tool: cancelling stops the search for the largest size at once.\n– Hollow: walls and floor stay flat when a body with a rounded edge and sharp inner edges is resized.\n– Hollow: a fillet or chamfer right after a resize no longer leaves the walls too thick.\n– Shelf connector: a tiny gap in a few T and cross pieces is closed.\n– Turned bodies: changed corner radii and text layouts show at once.\n– Settings: a pulley's starting values follow the groove you choose.\n– Export of a selection: a hole in a bundle beside it is now cut out too.\n– OBJ export: Apple devices should no longer add “.txt” to the file name.\n– Plate names now take the colour of the darker grid lines, and the red and green zero lines of the sketch are wider.",
+      "de": "Bei einem sehr großen Netz, etwa einem Scan, öffnet sich das Bemalen jetzt etwa doppelt so schnell.\n\n– Spiel prüfen: kein Fehlalarm mehr, nachdem eine Box mit Spannverschlüssen zu einem Körper vereint wurde.\n– Kantenwerkzeug: Abbrechen beendet die Suche nach der größten Größe sofort.\n– Aushöhlen: Wände und Boden bleiben glatt, wenn du einen Körper mit runder Außenkante und scharfen Innenkanten in der Größe änderst.\n– Aushöhlen: Eine Verrundung oder Fase gleich nach dem Ändern der Größe lässt die Wände nicht mehr zu dick zurück.\n– Regalverbinder: Eine winzige Lücke in einigen T- und Kreuzstücken ist geschlossen.\n– Gedrehte Körper: Geänderte Eckradien und Textanordnungen erscheinen sofort.\n– Einstellungen: Die Startwerte der Riemenscheibe richten sich nach der gewählten Rille.\n– Export einer Auswahl: Eine Aussparung in einem Bündel daneben wird jetzt auch ausgeschnitten.\n– OBJ-Export: Apple-Geräte sollten kein „.txt“ mehr an den Dateinamen hängen.\n– Die Namen auf der Platte nehmen jetzt die Farbe der dunkleren Linien, und die rote und grüne Nulllinie der Skizze sind breiter.",
+      "da": "På et meget stort net, for eksempel en scanning, åbner Mal nu cirka dobbelt så hurtigt.\n\n– Tjek spillerum: ingen falsk alarm længere, når en kasse med spændelåse er samlet til ét legeme.\n– Kantværktøj: Annuller stopper straks søgningen efter den største størrelse.\n– Udhul: vægge og bund forbliver plane, når et legeme med en afrundet kant og skarpe indvendige kanter ændrer størrelse.\n– Udhul: en afrunding eller fas lige efter en ændring af størrelsen efterlader ikke længere for tykke vægge.\n– Hyldesamler: et lillebitte hul i nogle få T- og krydsstykker er lukket.\n– Drejede legemer: ændrede hjørneradier og tekstlayout vises med det samme.\n– Indstillinger: remskivens startværdier følger den rille, du vælger.\n– Eksport af et udvalg: et hul i et bundt ved siden af skæres nu også ud.\n– OBJ-eksport: Apple-enheder bør ikke længere tilføje \".txt\" til filnavnet.\n– Navnene på pladen får nu de mørkere linjers farve, og skitsens røde og grønne nullinjer er bredere."
+    }
+  },
+  {
+    "title": {
+      "en": "Build volume warning: don't warn again",
+      "de": "Bauraum-Warnung: nicht mehr warnen",
+      "da": "Byggevolumen: advar ikke igen"
+    },
+    "body": {
+      "en": "Do you like to park parts beside the plate? The warning that a body does not fit the printer now has a “Don't warn again” button.\n\nIt switches the warning off for this design and for new ones. To get it back, switch on “Warn when bodies do not fit the printer” in the settings under Workplane. The export still warns.",
+      "de": "Legst du Teile gern neben der Platte ab? Die Meldung, dass ein Körper nicht in den Drucker passt, hat jetzt den Knopf „Nicht mehr warnen“.\n\nEr schaltet die Warnung für diesen Entwurf und für neue aus. Zurück holst du sie in den Einstellungen unter Arbeitsebene mit „Warnen, wenn Körper nicht in den Drucker passen“. Der Export warnt weiterhin.",
+      "da": "Parkerer du gerne dele ved siden af pladen? Beskeden om, at en form ikke passer i printeren, har nu knappen »Advar ikke igen«.\n\nDen slår advarslen fra for dette design og for nye. Vil du have den igen, så slå »Advar, når former ikke passer i printeren« til i indstillingerne under Arbejdsplan. Eksporten advarer stadig."
+    },
+    "guide": {
+      "chapter": "printing"
     }
   }
 ]

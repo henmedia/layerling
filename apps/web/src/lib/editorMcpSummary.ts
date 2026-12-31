@@ -11,6 +11,7 @@ import { PIPE_FITTING_KEYS, pipeFittingFieldsOf, pipeFittingHasBranch, pipeFitti
 import { PANEL_SCALE_KEYS, panelScaleDialShowsNumbers, panelScaleLinearNumberSide, panelScaleSettings } from "@/lib/panelScale";
 import { bentTubeBellPlanFromSettings, tubeBellPlan } from "@/lib/tubeBell";
 import { bentTubeSettings } from "@/lib/bentTubeGeometry";
+import { channelDovetailPlan } from "@/lib/uChannelDovetail";
 import { CUSTOM_THREAD_INSERT } from "@/lib/threadInsert";
 import { corrugatedLayout } from "@/lib/corrugatedSheet";
 import { gemstoneLayout } from "@/lib/gemstone";
@@ -229,6 +230,17 @@ function mcpShapeSettings(shape: WorkplaneShape): Record<string, string | number
       delete settings.bellDepth;
       delete settings.bellClearance;
     }
+    // The dovetail ends as built: none on another profile or where the channel has no room for them.
+    const dovetail = channelDovetailPlan(bentTubeSettings(shape));
+    if (dovetail.mode !== "none") {
+      settings.channelDovetail = dovetail.mode;
+      // Only a socket carries the gap.
+      if (dovetail.mode === "end") delete settings.channelDovetailGap;
+      else settings.channelDovetailGap = dovetail.gap;
+    } else {
+      delete settings.channelDovetail;
+      delete settings.channelDovetailGap;
+    }
   }
   // So do a corrugated sheet and a profile bar: the stored measures may be more than the section takes.
   if ((shape.kind === "corrugatedSheet" || shape.kind === "profileBar") && !shape.importedMesh && !shape.groupedShapes?.length) {
@@ -405,6 +417,8 @@ function shapeSummary(shape: WorkplaneShape, left: { parts: number }): Layerling
     ...(shape.textBack ? { textBack: shape.textBack } : {}),
     ...(shape.textBackFill ? { textBackFill: true } : {}),
     ...(shape.cylinderWrap ? { cylinderWrap: shape.cylinderWrap } : {}),
+    // A picture laid out as a guide (#680): in the list it reads as a box, and it is never printed.
+    ...(shape.imagePlate ? { referenceImage: true } : {}),
     ...(shape.transparent ? { transparent: true } : {}),
     ...(shape.keepShapeZone ? { keepShapeZone: true } : {}),
     // A rounded box's own radius at each corner (back left, back right, front right, front left); cornerFillet set

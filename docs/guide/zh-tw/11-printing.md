@@ -13,7 +13,7 @@ summary: 選擇自己的印表機、在零件放不下時收到警告，以及�
 
 - 工作平面會採用列印平台的尺寸。
 - 工作平面的角落會顯示印表機名稱與其成型空間。如果這些文字擋住視線，可以用 {{ui:workspace.showPlateLabels}} 關閉（在 {{ui:workspace.workplane}} 下）；左前方的設計名稱也一樣。
-- 零件放不下時，layerling 會**警告**。想把零件放在平台旁而不出現提示，請在{{ui:workspace.workplane}}中關閉{{ui:workspace.warnBedOverhang}}；匯出時仍會警告。
+- 零件放不下時，layerling 會**警告**。想把零件放在平台旁而不出現提示，請在{{ui:workspace.workplane}}中關閉{{ui:workspace.warnBedOverhang}}；匯出時仍會警告。點擊提示中的 {{ui:status.bedOverhangOff}} 效果相同。
 
 大多數印表機設定來自 OrcaSlicer。如果不想使用印表機，選擇 {{ui:workspace.printerNone}}。也可以手動設定工作平面的尺寸。
 
@@ -83,7 +83,7 @@ FLSun、SeeMeCNC 等品牌的三角洲（Delta）印表機以及 Anycubic Predat
 依它擺放的樣子列印，然後把銷釘有倒角的一端朝前，從最緊的孔開始依序插入。**銷釘仍能轉動的最緊的那個孔**就是你的印表機的間隙。在{{ui:workspace.printerPlay}}中輸入這個數字，或在輸入框下方的數值中點選它。間隙以每側計，單位為公釐，瀏覽器會為所有設計保存它；輸入框空白表示尚未量測。
 如果有多台印表機，請先在 {{ui:workspace.printer}} 中選擇要用的那台：每台印表機都保存自己的間隙，新的使用從設計所設印表機的間隙開始。沒有自己間隙的印表機使用未選擇印表機時設定的間隙。
 
-從此以後，新的使用都會以這個間隙而不是內建數值為起點：{{ui:editor.tool.lid}}工具中的{{ui:lid.gap}}和{{ui:lid.hingePinPlay}}，新建{{ui:shape.dovetail}}、{{ui:shape.profileBar}}、{{ui:shape.snapFit}}、{{ui:shape.bearing}}、{{ui:shape.egg}}、{{ui:shape.foldingHandle}}、{{ui:shape.frenchCleat}}和{{ui:shape.energyChain}}的間隙，以及 U 形槽{{ui:prop.uChannelLid}}的間隙，新建螺帽或螺紋孔的{{ui:prop.clearance}}——取間隙的兩倍，因為它是整個直徑上的餘量——以及{{ui:editor.tool.clearance}}中的{{ui:clearance.threshold}}。{{ui:editor.tool.split}}中所有連接件的{{ui:split.connectorClearance}}也是如此。壁{{ui:shell.direction.outward}}生長時，{{ui:editor.tool.hollow}}中的{{ui:cutOut.clearance}}也從該值開始。只要這樣的欄位仍保持該數值，旁邊的「{{ui:printerPlay.fromFitTest}}」就會說明這個數字的來源。一體列印的鉸鏈和{{ui:editor.tool.flexi}}工具的關節保持 0.4 mm：一體列印時，它們的縫隙在層與層之間也必須保持開啟，而單獨列印的銷釘量不出這一點。壓入磁鐵（{{ui:editor.tool.split}}的磁鐵除外）或 Gridfinity 鍵的餘量，以及為買來的插座或電路板留的餘量，也都保持各自的數值。設計中已有的實體永遠不會改變，你開啟的設計也不會。
+從此以後，新的使用都會以這個間隙而不是內建數值為起點：{{ui:editor.tool.lid}}工具中的{{ui:lid.gap}}和{{ui:lid.hingePinPlay}}，新建{{ui:shape.dovetail}}、{{ui:shape.profileBar}}、{{ui:shape.snapFit}}、{{ui:shape.bearing}}、{{ui:shape.egg}}、{{ui:shape.foldingHandle}}、{{ui:shape.frenchCleat}}和{{ui:shape.energyChain}}的間隙，以及 U 形槽{{ui:prop.uChannelLid}}的間隙，新建螺帽或螺紋孔的{{ui:prop.clearance}}——取間隙的兩倍，因為它是整個直徑上的餘量——以及{{ui:editor.tool.clearance}}中的{{ui:clearance.threshold}}。{{ui:editor.tool.split}}中所有連接件的{{ui:split.connectorClearance}}也是如此。{{ui:editor.tool.jigsaw}}中的{{ui:jigsaw.play}}也從該值開始。壁{{ui:shell.direction.outward}}生長時，{{ui:editor.tool.hollow}}中的{{ui:cutOut.clearance}}也從該值開始。只要這樣的欄位仍保持該數值，旁邊的「{{ui:printerPlay.fromFitTest}}」就會說明這個數字的來源。一體列印的鉸鏈和{{ui:editor.tool.flexi}}工具的關節保持 0.4 mm：一體列印時，它們的縫隙在層與層之間也必須保持開啟，而單獨列印的銷釘量不出這一點。壓入磁鐵（{{ui:editor.tool.split}}的磁鐵除外）或 Gridfinity 鍵的餘量，以及為買來的插座或電路板留的餘量，也都保持各自的數值。設計中已有的實體永遠不會改變，你開啟的設計也不會。
 
 ## 在紙上檢查尺寸
 

@@ -3,7 +3,7 @@ import type { PreparedImportedMeshDisplay } from "@/lib/importedMeshDisplay";
 import type { WorkplaneShape } from "@/types/layerling";
 
 /** What the page asks the geometry worker (workers/geometry.worker.ts) to work out. */
-export type GeometryTask = "group" | "looseHoles" | "punchFillLoose" | "verifyLoose" | "split" | "splitConnectors" | "stl" | "obj" | "step" | "stepExport" | "meshExport" | "sectionMeshes" | "estimate" | "simplify" | "simplifyForget" | "simplifyPainted" | "partColors" | "meshOffset" | "meshHollow" | "sectionShell" | "openWall" | "face" | "flexi" | "adapter" | "blend" | "looseBricks" | "brickRuin" | "lid" | "lidTop" | "lidRooms" | "boltSplit" | "colorSplit" | "heightBands" | "mold" | "moldCheck" | "moldCheckForget" | "clearance" | "fitPiece" | "printCheck" | "layerCheck" | "overhangFigures" | "warm";
+export type GeometryTask = "group" | "looseHoles" | "punchFillLoose" | "verifyLoose" | "split" | "splitConnectors" | "stl" | "obj" | "step" | "stepExport" | "meshExport" | "sectionMeshes" | "estimate" | "simplify" | "simplifyForget" | "simplifyPainted" | "partColors" | "meshOffset" | "meshHollow" | "sectionShell" | "openWall" | "face" | "flexi" | "jigsaw" | "jigsawOutline" | "adapter" | "blend" | "looseBricks" | "brickRuin" | "lid" | "lidTop" | "lidRooms" | "boltSplit" | "colorSplit" | "heightBands" | "mold" | "moldCheck" | "moldCheckForget" | "clearance" | "fitPiece" | "printCheck" | "layerCheck" | "overhangFigures" | "warm";
 
 export interface GeometryWorkerRequest {
   requestId: number;
@@ -34,11 +34,15 @@ export type GeometryWorkerResponse =
 
 type ImportedMesh = NonNullable<WorkplaneShape["importedMesh"]>;
 
-/** The meshes a task's result brings into the view: the new group, the two halves of a split and its dowels, the links of a flexi body, a lid (and the posts for its magnets), an import. */
+/** The meshes a task's result brings into the view: the new group, the two halves of a split and its dowels, the links of a flexi body, the pieces of a puzzle, a lid (and the posts for its magnets), an import. */
 export function resultMeshes(task: GeometryTask, result: unknown): Array<ImportedMesh | undefined> {
   if (!result || typeof result !== "object") return [];
   if (task === "group" || task === "blend") return [(result as { group?: WorkplaneShape | null }).group?.importedMesh];
   if (task === "split") return ((result as { parts?: WorkplaneShape[] | null }).parts ?? []).map((part) => part.importedMesh);
+  if (task === "jigsaw") {
+    const { pieces, tray } = result as { pieces?: WorkplaneShape[] | null; tray?: WorkplaneShape | null };
+    return [...(pieces ?? []), ...(tray ? [tray] : [])].map((piece) => piece.importedMesh);
+  }
   if (task === "flexi") return ((result as { links?: WorkplaneShape[] | null }).links ?? []).map((link) => link.importedMesh);
   if (task === "adapter") return [(result as { adapter?: WorkplaneShape | null }).adapter?.importedMesh];
   if (task === "heightBands") return ((result as { parts?: WorkplaneShape[] | null }).parts ?? []).map((part) => part.importedMesh);

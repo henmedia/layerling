@@ -1,3 +1,4 @@
+import { isChannelDovetailMode, MAX_CHANNEL_DOVETAIL_GAP, MIN_CHANNEL_DOVETAIL_GAP } from "@/lib/uChannelDovetail";
 import { sliceStartSafe } from "@/lib/exportNames";
 import {
   isBellEndMode,
@@ -1394,6 +1395,9 @@ export function normalizeShapeCustomizations(value: unknown, fallback: ShapeCust
       entry.bentTubeProfileWidth = optionalShapeNumber(source.bentTubeProfileWidth, fallbackEntry?.bentTubeProfileWidth, 1, 500);
       entry.bentTubeWall = optionalShapeNumber(source.bentTubeWall, fallbackEntry?.bentTubeWall, 0.2, 250);
       entry.bentTubeQuality = optionalShapeNumber(source.bentTubeQuality, fallbackEntry?.bentTubeQuality, 12, 96, true);
+      const dovetail = isChannelDovetailMode(source.channelDovetail) ? source.channelDovetail : fallbackEntry?.channelDovetail;
+      entry.channelDovetail = dovetail === "none" ? undefined : dovetail;
+      entry.channelDovetailGap = optionalShapeNumber(source.channelDovetailGap, fallbackEntry?.channelDovetailGap, MIN_CHANNEL_DOVETAIL_GAP, MAX_CHANNEL_DOVETAIL_GAP);
     }
     if (kind === "text") {
       entry.text = optionalShapeText(source.text, fallbackEntry?.text, MAX_TEXT_LENGTH);
@@ -2005,6 +2009,16 @@ export function saveShapeDefaultsForNewDesigns(
   if (entry) shapeCustomizations[kind] = entry;
   else delete shapeCustomizations[kind];
   return saveWorkspaceDefault({ ...base, shapeCustomizations }, stored?.snap ?? DEFAULT_SNAP_GRID, storage);
+}
+
+/**
+ * "Don't warn again" in the build volume warning (Discussion #3273): new designs start with the warning off too.
+ * Only that setting changes, whatever else the saved default holds.
+ */
+export function saveBedOverhangWarningOffForNewDesigns(storage: Storage | null = browserStorage()) {
+  const stored = readWorkspaceDefault(storage);
+  const base = stored?.workspace ?? normalizeWorkspaceWithHabits(undefined, DEFAULT_WORKPLANE_WORKSPACE, readViewHabits(storage));
+  return saveWorkspaceDefault({ ...base, warnBedOverhang: false }, stored?.snap ?? DEFAULT_SNAP_GRID, storage);
 }
 
 export function saveWorkspaceDefault(

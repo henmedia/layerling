@@ -874,7 +874,9 @@ export function bentTubeBellPlanFromSettings(settings: {
  */
 export function bentTubeSegmentMinLength(
   segments: readonly BentTubeSegment[],
-  bellPlan: Pick<BentTubeBellPlan, "active" | "effectiveBellEnd" | "limits">,
+  bellPlan: Pick<BentTubeBellPlan, "active" | "effectiveBellEnd"> & {
+    limits: Pick<BentTubeBellLimits, "startStraightLength" | "endStraightLength" | "minStartLength" | "minEndLength">;
+  },
   index: number,
 ): number {
   if (!bellPlan.active || index < 0 || index >= segments.length) return 0;

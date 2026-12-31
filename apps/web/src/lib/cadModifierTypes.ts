@@ -154,7 +154,9 @@ export type CadModifierSweepPiece =
       length: number;
       outer: Array<{ s: number; r: number }>;
       inner?: Array<{ s: number; r: number }>;
-    };
+    }
+  /** An end piece given as closed flat faces (each >= 3 corners) in the path's own frame, all but the section where the next piece goes on. */
+  | { kind: "faces"; frame: number[]; length: number; faces: Array<Array<[number, number, number]>> };
 
 /**
  * A catalog shape whose body is its outline pushed straight up (or a section turned around an axis): the CAD worker
