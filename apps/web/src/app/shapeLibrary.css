@@ -222,6 +222,7 @@ html[data-theme="dark"] .shape-library-section + .shape-library-section {
 }
 
 .shape-library-catalogue svg {
+  flex: none;
   width: 13px;
   height: 13px;
 }

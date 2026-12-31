@@ -51,7 +51,7 @@ Poți și să **îl rulezi tu**: instalează-l ca aplicație (atunci pornește f
 - **Gata de folosit** – peste o sută de forme și unelte, fiecare la dimensiunea de care ai nevoie:
   - **Depozitare:** cutii și plăci de bază Gridfinity, cârlige, cutii și pahare pentru panouri perforate cu fante, openGrid, șine French cleat, inserții pentru unelte făcute dintr-o fotografie.
   - **Carcase și electronică:** Raspberry Pi și alte plăci, decupaje pentru mufe USB, HDMI și de rețea, ventilatoare, motoare pas cu pas, bosaje pentru șuruburi, îmbinări cu clips, capace, modele de găuri.
-  - **Mecanică:** filete, șuruburi și piulițe, roți dințate, fulii, arcuri, balamale, lanțuri portcablu, grinzi și profile canelate.
+  - **Mecanică:** filete, șuruburi și piulițe, roți dințate, fulii, rulmenți, arcuri, balamale, lanțuri portcablu, grinzi și profile canelate.
   - **Joacă și meșteșug:** cărămizi de construit care se potrivesc cu cele pe care le ai, cu figurine, piste pentru bile, figurine flexi, tăietoare de biscuiți și matrițe.
   - **Modelism:** uși, ferestre, acoperișuri, scări și ziduri de cărămidă.
   - **Decorațiuni și plăcuțe:** vaze, abajururi, rame foto, pietre prețioase, texturi de suprafață, plăcuțe cu nume, coduri QR, Braille.

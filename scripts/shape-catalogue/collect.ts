@@ -47,7 +47,7 @@ type Panel = ReturnType<typeof getShapeProperties>;
 type Row = Panel[number];
 
 /** Rows that change by themselves (a note's button, a second slider of the same size) are listed once, by id. */
-const MAX_DEPTH = 2;
+const MAX_DEPTH = 3;
 /** Choices that turn one library entry into another one, which has a page of its own in the catalogue. */
 const OTHER_ENTRY_CHOICES = new Set(["skadisPart", "brickType", "vase.purpose", "archPartModel"]);
 
@@ -68,8 +68,8 @@ function describe(row: Row, when: string): CatalogueSetting {
   const unit = propertyUsesLengthUnit(row.id) ? " mm" : "";
   const typed = row.typedMax === undefined ? typedSizeCeiling(row.id, row.max) : Math.max(row.max, row.typedMax);
   const low = row.typedMin === undefined ? row.min : Math.min(row.min, row.typedMin);
-  const beyond = typed > row.max ? ` (type up to ${number(typed)})` : "";
-  return { ...base, kind: "number", start: `${number(row.value)}${unit}`, values: `${number(low)} – ${number(row.max)}${unit}${beyond}` };
+  const beyond = typed > row.max ? (low < row.min ? ` (type ${number(low)} to ${number(typed)})` : ` (type up to ${number(typed)})`) : low < row.min ? ` (type down to ${number(low)})` : "";
+  return { ...base, kind: "number", start: `${number(row.value)}${unit}`, values: `${number(row.min)} – ${number(row.max)}${unit}${beyond}` };
 }
 
 function describeCard(row: RecordedRow & { when: string }, index: number): CatalogueSetting {
@@ -100,40 +100,52 @@ function after(shape: WorkplaneShape, id: string, value: string | boolean | numb
   return Object.keys(patch).length ? { ...shape, ...patch } : null;
 }
 
-function settingsOf(start: WorkplaneShape, problems: string[], name: string, skip: ReadonlySet<string>): CatalogueSetting[] {
+/** What brings a row up: each control at the same level that does, with the values of it that do. */
+type Reached = { depth: number; setting: CatalogueSetting; controls: Map<string, { label: string; values: string[] }> };
+
+export function settingsOf(start: WorkplaneShape, problems: string[], name: string, skip: ReadonlySet<string>): CatalogueSetting[] {
   const first = panel(start, () => {});
   const settings = first.map((row) => describe(row, ""));
   const known = new Set(settings.map((setting) => setting.id));
-  /** Per row that only a choice brings up: the control and every value of it that does. */
-  const reached = new Map<string, { control: string; values: string[]; setting: CatalogueSetting }>();
+  const reached = new Map<string, Reached>();
+  /** Notes the rows of `rows` that `control` set to `value` brought up, and returns those not listed before. */
+  const note = (rows: Panel, before: ReadonlySet<string>, control: { id: string; label: string }, value: string, depth: number): Panel => rows.filter((entry) => {
+    if (before.has(entry.id)) return false;
+    const seen = reached.get(entry.id);
+    if (seen) {
+      if (seen.depth !== depth) return false;
+      const same = seen.controls.get(control.id);
+      if (!same) seen.controls.set(control.id, { label: control.label, values: [value] });
+      else if (!same.values.includes(value)) same.values.push(value);
+      return false;
+    }
+    if (known.has(entry.id)) return false;
+    known.add(entry.id);
+    const setting = describe(entry, "");
+    settings.push(setting);
+    reached.set(entry.id, { depth, setting, controls: new Map([[control.id, { label: control.label, values: [value] }]]) });
+    return true;
+  });
   // Breadth first over switches and choices: what only shows after one of them is set is listed under it.
-  let queue: { shape: WorkplaneShape; rows: Panel; when: string }[] = [{ shape: start, rows: first, when: "" }];
+  let queue: { shape: WorkplaneShape; rows: Panel }[] = [{ shape: start, rows: first }];
   if (start.kind === "gear") {
     // The kind of gear is a row of pictures above the list, not part of it.
     const types = (inspector as unknown as { GEAR_TYPE_OPTIONS: { value: WorkplaneShape["gearType"]; label: MessageKey }[] }).GEAR_TYPE_OPTIONS;
     const label = t("inspector.gearType");
     const own = types.find((type) => type.value === (start.gearType ?? "spur")) ?? types[0];
     settings.unshift({ id: "gearType", label, kind: "choice", start: t(own.label), values: types.map((type) => t(type.label)).join(" · "), hint: "", when: "" });
+    const before = new Set(first.map((row) => row.id));
     for (const type of types) {
       if (type === own) continue;
       const shape: WorkplaneShape = { ...start, gearType: type.value };
-      const fresh: Panel = [];
-      for (const entry of panel(shape, () => {})) {
-        const seen = reached.get(entry.id);
-        if (seen) seen.values.push(t(type.label));
-        if (known.has(entry.id)) continue;
-        known.add(entry.id);
-        fresh.push(entry);
-        const setting = describe(entry, "");
-        settings.push(setting);
-        reached.set(entry.id, { control: `|${label}`, values: [t(type.label)], setting });
-      }
-      if (fresh.length) queue.push({ shape, rows: fresh, when: `${label}: ${t(type.label)}` });
+      const fresh = note(panel(shape, () => {}), before, { id: "gearType", label }, t(type.label), -1);
+      if (fresh.length) queue.push({ shape, rows: fresh });
     }
   }
   for (let depth = 0; depth < MAX_DEPTH && queue.length; depth += 1) {
     const next: typeof queue = [];
-    for (const { shape, rows, when } of queue) {
+    for (const { shape, rows } of queue) {
+      const before = new Set(panel(shape, () => {}).map((row) => row.id));
       for (const row of rows) {
         if (skip.has(row.id)) continue;
         const tries: { value: string | boolean | number; label: string }[] =
@@ -146,19 +158,8 @@ function settingsOf(start: WorkplaneShape, problems: string[], name: string, ski
           try {
             const changed = after(shape, row.id, attempt.value);
             if (!changed) continue;
-            const control = `${when}|${row.label}`;
-            const fresh: Panel = [];
-            for (const entry of panel(changed, () => {})) {
-              const seen = reached.get(entry.id);
-              if (seen && seen.control === control && !seen.values.includes(attempt.label)) seen.values.push(attempt.label);
-              if (known.has(entry.id)) continue;
-              known.add(entry.id);
-              fresh.push(entry);
-              const setting = describe(entry, "");
-              settings.push(setting);
-              reached.set(entry.id, { control, values: [attempt.label], setting });
-            }
-            if (fresh.length) next.push({ shape: changed, rows: fresh, when: `${when ? `${when}, ` : ""}${row.label}: ${attempt.label}` });
+            const fresh = note(panel(changed, () => {}), before, row, attempt.label, depth);
+            if (fresh.length) next.push({ shape: changed, rows: fresh });
           } catch (error) {
             problems.push(`${name} / ${row.label}: ${attempt.label}: ${(error as Error).message}`);
           }
@@ -167,9 +168,22 @@ function settingsOf(start: WorkplaneShape, problems: string[], name: string, ski
     }
     queue = next;
   }
-  for (const { control, values, setting } of reached.values()) {
-    const [outer, label] = control.split("|");
-    setting.when = `${outer ? `${outer}, ` : ""}${label}: ${values.length > 5 ? `${values.slice(0, 4).join(" / ")} and ${values.length - 4} more` : values.join(" / ")}`;
+  // A row is noted after the one that brings it up, so that one's own condition is written already.
+  const alternatives = new Set<CatalogueSetting>();
+  for (const { setting, controls } of reached.values()) {
+    const outerOf = (id: string) => {
+      const outer = reached.get(id)?.setting;
+      return outer ? alternatives.has(outer) ? `(${outer.when})` : outer.when : "";
+    };
+    const ways = [...controls].map(([id, { label, values }]) => ({
+      outer: outerOf(id),
+      way: `${label}: ${values.length > 5 ? `${values.slice(0, 4).join(" / ")} and ${values.length - 4} more` : values.join(" / ")}`,
+    }));
+    if (ways.length > 1) alternatives.add(setting);
+    const within = (outer: string, way: string) => outer ? `${outer}, ${way}` : way;
+    setting.when = ways.every(({ outer }) => outer === ways[0].outer)
+      ? within(ways[0].outer, ways.map(({ way }) => way).join(" or "))
+      : ways.map(({ outer, way }) => within(outer, way)).join(" or ");
   }
   return settings;
 }

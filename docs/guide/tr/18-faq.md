@@ -414,6 +414,12 @@ Bir silindirin tek bir çapı vardır; bu nedenle {{ui:inspector.keepProportions
 
 Daha fazla bilgi: [Şeklin ayarları](chapter:shapes#the-shape-s-settings)
 
+### Fare tekerleğini çevirdiğimde parçamın boyutu değişiyor. Bunu nasıl önlerim?
+
+Bir sayı alanına tıkladıktan sonra, imleç alanın üzerinde olduğu sürece fare tekerleği sayıyı değiştirir; [[Ctrl]] ile küçük adımlarla. Yazdıktan sonra boş bir yere tıklayın, alan artık tepki vermez. Boyutu kalıcı olarak korumak için parçayı seçin ve ayarların üstündeki kalkana ({{ui:contextMenu.lockShape}}) tıklayın ya da [[Ctrl]]+[[Shift]]+[[L]] tuşlarına basın: parça yine taşınabilir, döndürülebilir ve gruplanabilir, ama boyutunu korur. Aynı tıklama veya kısayol kilidi açar.
+
+Daha fazla bilgi: [Seçme](chapter:select-and-arrange#selecting)
+
 ### Gruplama neden başarısız oluyor veya sonuçta neden boşluklar var?
 
 Ya bir parça kapalı değildir (mesaj bunu belirtir) ya da iki parça gerçekte birbirine değmeden neredeyse birleşiyordur. Grubu çözün, parçaları tam olarak hizalayın veya bir boyutu ya da konumu biraz değiştirip tekrar gruplayın. İçe aktarılan ağları kesme sınırının üzerindeki çok yoğun ağlar hiç birleştirilmez.
@@ -573,6 +579,8 @@ Ayrıntılar: [Bir gövdeyi diğerinden kesip çıkarma](chapter:solids-and-hole
 ### Tüm şekillerin ve ayarlarının bir listesi var mı?
 
 Evet. [Şekil kataloğu (PDF, İngilizce)](https://layerling.com/downloads/layerling-shapes.pdf) kitaplıktaki her şekli tüm ayarlarıyla listeler: başlangıç değeri, aralığı ve ne yaptığı. Her sürümde yeniden oluşturulur.
+
+Daha fazla bilgi: [Tüm şekillere bir bakış](chapter:shapes#tuem-sekillere-bir-bak-s)
 
 ### Bir logoyu bir parçanın içine belirli bir derinliğe kadar nasıl gömerim?
 

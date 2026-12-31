@@ -33,11 +33,20 @@ import type { EdgeTreatmentHistoryEntry, GroupResizeMode, SketchStroke, Workplan
 /** Bauwerte der Wabengitter, die es nur noch in alten Entwuerfen gibt: Die Form wird nicht mehr angeboten (#223), bleibt aber bearbeitbar. */
 const LEGACY_BODY_PARAMETER_KEYS = ["honeycombCellSize", "honeycombWallThickness", "honeycombFrameWidth"] as const;
 
+/** Body-shaping fields kept outside MCP_SHAPE_SETTING_KEYS (rounded box per-corner radii, text layout/tag options, washer flag). */
+const EXTRA_BODY_PARAMETER_KEYS = [
+  "cornerFillets", "washer",
+  "textSpacing", "textKerning", "textLetterWidth", "textVertical", "textFullCircle", "textStretch", "textEdge",
+  "textStroke", "textSilhouette", "textFlush", "textPath", "textTwoLines", "textPlate",
+  "textKeyring", "textKeyring2", "textCable", "textBack", "textBackFill", "textLogo",
+] as const satisfies readonly (keyof WorkplaneShape)[];
+
 /** Aendert dieser Patch einen Bauwert des Koerpers - oder nur seinen Rahmen? */
 export function patchTouchesBodyParameters(patch: Partial<WorkplaneShape>) {
   return (
     MCP_SHAPE_SETTING_KEYS.some((key) => key in patch) ||
     LEGACY_BODY_PARAMETER_KEYS.some((key) => key in patch) ||
+    EXTRA_BODY_PARAMETER_KEYS.some((key) => key in patch) ||
     "width" in patch ||
     "depth" in patch ||
     "height" in patch ||

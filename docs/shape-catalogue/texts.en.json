@@ -172,7 +172,7 @@
   "example": "A wing knob for an M6 bolt."
  },
  "hinge": {
-  "about": "A hinge printed in place in one piece.",
+  "about": "A hinge printed in place, or in two halves to lift off, snap on or join with a pin of your own.",
   "example": "The lid of a small box."
  },
  "foldingHandle": {
@@ -196,7 +196,7 @@
   "example": "A lid that clicks shut without screws."
  },
  "latch": {
-  "about": "A draw latch that pulls two parts together.",
+  "about": "A clip that snaps over two pins, one on the box and one on its lid.",
   "example": "Closing a storage box."
  },
  "rib": {
@@ -212,7 +212,7 @@
   "example": "A return spring for a printed button."
  },
  "gear": {
-  "about": "Spur, bevel, internal, worm and ratchet gears and racks.",
+  "about": "Spur, helical, bevel, ring, worm and ratchet gears and racks.",
   "example": "Two module-2 gears for a small crank drive."
  },
  "wormGearSet": {
@@ -224,7 +224,7 @@
   "example": "An adjustable joint for a phone stand."
  },
  "pulley": {
-  "about": "A GT2 timing belt pulley.",
+  "about": "A timing belt pulley, GT2 from the start; HTD, T5 and AT5 belts, V-belts and ropes can be chosen.",
   "example": "The motor pulley of a plotter."
  },
  "ropePulley": {
@@ -232,8 +232,8 @@
   "example": "A pulley for a curtain cord."
  },
  "bearing": {
-  "about": "A ball bearing shape.",
-  "example": "A 608 bearing to design a mount around."
+  "about": "A plain bearing in the sizes of common ball bearings: two rings without balls, printed in place, that turn in each other.",
+  "example": "A printed 608 to turn a spool on an 8 mm rod."
  },
  "stepperMotor": {
   "about": "A NEMA 17 motor true to size.",
@@ -340,7 +340,7 @@
   "example": "A name raised on a lid."
  },
  "braille": {
-  "about": "Braille text in several languages.",
+  "about": "English braille as raised dots, spelled out or with contractions.",
   "example": "A label for a storage box."
  },
  "nameTag": {
@@ -360,7 +360,7 @@
   "example": "An OPEN sign for a café window."
  },
  "star": {
-  "about": "A star with as many points as you like.",
+  "about": "A star with 3 to 32 points.",
   "example": "A tree topper."
  },
  "heart": {
@@ -380,7 +380,7 @@
   "example": "A honeycomb vent for a lid."
  },
  "pictureFrame": {
-  "about": "A picture frame with profile, rebate and stand.",
+  "about": "A picture frame with a moulding, room for glass and backing, and keyholes to hang it.",
   "example": "A frame for a 10 × 15 cm photo."
  },
  "ruler": {
@@ -524,8 +524,8 @@
   "example": "A person for the model."
  },
  "brick-movingFigure": {
-  "about": "A figure with moving parts.",
-  "example": "A figure that can sit down."
+  "about": "A figure with a head that turns and arms that swing.",
+  "example": "A figure that waves."
  },
  "brick-pinHole": {
   "about": "A brick with holes through its sides for pins and axles.",

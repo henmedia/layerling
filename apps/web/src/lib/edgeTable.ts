@@ -82,3 +82,46 @@ export class DirectedEdgeTable {
     return -1;
   }
 }
+
+/**
+ * The edges of a whole mesh each way round, sorted by the corner they start at, for whoever asks every edge for its
+ * partner: a corner's few edges lie side by side in memory, where a table reads another place of it for each of them.
+ * An edge is known by its place in `faces`: the one from `faces[at]` to the face's next corner is edge `at`.
+ */
+export type SortedEdges = {
+  /** The last edge from `from` to `to`, or -1 where there is none. */
+  find: (from: number, to: number) => number;
+};
+
+/**
+ * The edges of `faces` (three corners each, all below `corners`) sorted for `find`; null where so many edges meet in one
+ * corner (the middle of a fan of thousands of faces) that looking through them would take longer than a table.
+ */
+export function sortedEdges(faces: ArrayLike<number>, corners: number): SortedEdges | null {
+  const count = faces.length - (faces.length % 3);
+  const start = new Int32Array(corners + 1);
+  for (let at = 0; at < count; at += 1) start[faces[at] + 1] += 1;
+  let work = 0;
+  for (let corner = 0; corner < corners; corner += 1) {
+    const here = start[corner + 1];
+    work += here * here;
+    start[corner + 1] = start[corner] + here;
+  }
+  // About six edges start at a corner of a usual mesh.
+  if (work > count * 24) return null;
+  const next = start.slice(0, corners);
+  const ends = new Int32Array(count);
+  const edges = new Int32Array(count);
+  for (let at = 0; at < count; at += 1) {
+    const place = next[faces[at]]++;
+    ends[place] = faces[at % 3 === 2 ? at - 2 : at + 1];
+    edges[place] = at;
+  }
+  return {
+    find: (from, to) => {
+      const first = start[from];
+      for (let place = start[from + 1] - 1; place >= first; place -= 1) if (ends[place] === to) return edges[place];
+      return -1;
+    },
+  };
+}

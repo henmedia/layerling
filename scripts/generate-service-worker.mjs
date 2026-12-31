@@ -388,7 +388,8 @@ self.addEventListener("activate", (event) => {
 });
 
 function isNeverCached(url) {
-  return url.pathname.endsWith(".php") || url.pathname.startsWith("/api/");
+  // downloads/ is the shape catalogue: with no connection the browser says so, instead of the editor opening in its tab.
+  return url.pathname.endsWith(".php") || url.pathname.startsWith("/api/") || url.pathname.startsWith("/downloads/");
 }
 
 // The guide page a navigation asks for: "/guide" and "/guide/" are its index.html, "/guide/shapes" its shapes.html.

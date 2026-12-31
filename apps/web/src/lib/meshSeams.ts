@@ -4,7 +4,7 @@
  * closes a body whose painted triangles the slicer split into smaller ones. Here on their own, so the import does not
  * load the whole of painting with them.
  */
-import { DirectedEdgeTable } from "@/lib/edgeTable";
+import { DirectedEdgeTable, sortedEdges } from "@/lib/edgeTable";
 import { weldFlatOnGrid } from "@/lib/gridWeld";
 
 /** Corners closer than this, in mm, are one corner when the two halves of a cut are put together. */
@@ -87,6 +87,17 @@ export function closeSeams(positions: ArrayLike<number>, faces: ArrayLike<number
   let openDuplicate = false;
   const openEdges = () => {
     openDuplicate = false;
+    const sorted = sortedEdges(triangles, cornerCount);
+    if (sorted) {
+      const open: number[] = [];
+      for (let at = 0; at < triangles.length; at += 1) {
+        const from = triangles[at];
+        const to = triangles[at % 3 === 2 ? at - 2 : at + 1];
+        if (!openDuplicate && sorted.find(from, to) !== at) openDuplicate = true;
+        if (sorted.find(to, from) < 0) open.push((at - (at % 3)) / 3, from, to, triangles[at % 3 === 0 ? at + 2 : at - 1]);
+      }
+      return open;
+    }
     const edges = new DirectedEdgeTable(triangles.length);
     for (let at = 0; at < triangles.length; at += 3) {
       edges.slot(triangles[at], triangles[at + 1]);

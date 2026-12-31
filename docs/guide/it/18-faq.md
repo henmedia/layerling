@@ -414,6 +414,12 @@ Un cilindro ha un solo diametro, quindi ogni maniglia cambia entrambi i lati ins
 
 Per saperne di più: [Le impostazioni della forma](chapter:shapes#le-impostazioni-della-forma)
 
+### La dimensione della mia parte cambia quando giro la rotella del mouse. Come lo evito?
+
+Dopo aver fatto clic in un campo numerico, la rotella del mouse ne cambia il numero finché il puntatore è sopra il campo, con [[Ctrl]] a piccoli passi. Fai clic su uno spazio vuoto dopo aver digitato e il campo non reagisce più. Per proteggere la dimensione in modo permanente, seleziona la parte e fai clic sullo scudo in alto nelle impostazioni ({{ui:contextMenu.lockShape}}) o premi [[Ctrl]]+[[Maiusc]]+[[L]]: la parte si può ancora spostare, ruotare e raggruppare, ma mantiene la sua dimensione. Lo stesso clic o la stessa scorciatoia la sblocca.
+
+Per saperne di più: [Selezionare](chapter:select-and-arrange#selecting)
+
 ### Perché il raggruppamento non riesce, o perché il risultato ha delle aperture?
 
 O una parte non è chiusa, e il messaggio dice quale, oppure due parti quasi si incontrano senza toccarsi davvero. Separa il gruppo, allinea le parti con precisione o cambia di poco una dimensione o una posizione, e raggruppa di nuovo. Le mesh molto dense oltre il limite per il taglio delle mesh importate non vengono unite affatto.
@@ -573,6 +579,8 @@ Per saperne di più: [Ritagliare un corpo da un altro](chapter:solids-and-holes#
 ### C’è un elenco di tutte le forme e delle loro impostazioni?
 
 Sì. Il [catalogo delle forme (PDF, in inglese)](https://layerling.com/downloads/layerling-shapes.pdf) elenca ogni forma della libreria con tutte le impostazioni: valore iniziale, limiti ed effetto. Viene rigenerato a ogni versione.
+
+Per saperne di più: [Tutte le forme a colpo d’occhio](chapter:shapes#tutte-le-forme-a-colpo-d-occhio)
 
 ### Come incasso un logo in un pezzo fino a una profondità precisa?
 

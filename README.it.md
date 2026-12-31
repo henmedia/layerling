@@ -51,7 +51,7 @@ Puoi anche **eseguirlo per conto tuo**: installarlo come app (così si avvia sen
 - **Pronto all'uso** – oltre cento forme e strumenti, ognuno nella misura che ti serve:
   - **Contenitori:** contenitori e basi Gridfinity, ganci, scatole e bicchieri per pannelli forati con asole, openGrid, French cleat, inserti per attrezzi da una foto.
   - **Custodie ed elettronica:** Raspberry Pi e altre schede, aperture per prese USB, HDMI e di rete, ventole, motori passo-passo, torrette per viti, ganci a scatto, coperchi, schemi di fori.
-  - **Meccanica:** filettature, viti e dadi, ingranaggi, pulegge, molle, cerniere, catene portacavi, travi e profilati scanalati.
+  - **Meccanica:** filettature, viti e dadi, ingranaggi, pulegge, cuscinetti, molle, cerniere, catene portacavi, travi e profilati scanalati.
   - **Gioco e fai da te:** mattoncini compatibili con quelli che hai, con personaggi, piste per biglie, personaggi flexi, taglia-biscotti e stampi.
   - **Modellismo:** porte, finestre, tetti, scale e muri di mattoni.
   - **Decorazioni e targhe:** vasi, paralumi, cornici, gemme, texture di superficie, targhette con il nome, codici QR, Braille.

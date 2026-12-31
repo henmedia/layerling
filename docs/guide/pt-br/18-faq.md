@@ -414,6 +414,12 @@ Um cilindro tem um só diâmetro, então cada alça muda os dois lados juntos, c
 
 Saiba mais: [As configurações da forma](chapter:shapes#the-shape-s-settings)
 
+### O tamanho da minha peça muda quando giro a roda do mouse. Como evito isso?
+
+Depois que você clica em um campo numérico, a roda do mouse muda o número enquanto o ponteiro estiver sobre o campo, com [[Ctrl]] em passos pequenos. Clique em um espaço vazio depois de digitar, e o campo não reage mais. Para proteger o tamanho de forma permanente, selecione a peça e clique no escudo no topo das configurações ({{ui:contextMenu.lockShape}}) ou pressione [[Ctrl]]+[[Shift]]+[[L]]: a peça ainda pode ser movida, girada e agrupada, mas mantém o tamanho. O mesmo clique ou atalho a desbloqueia.
+
+Saiba mais: [Selecionando](chapter:select-and-arrange#selecting)
+
 ### Por que o agrupamento falha, ou por que o resultado tem frestas?
 
 Ou uma peça não está fechada, e a mensagem diz qual, ou duas peças quase se encontram sem se tocar de verdade. Desagrupe, alinhe as peças com exatidão ou mude um pouco um tamanho ou uma posição, e agrupe de novo. Malhas muito densas acima do limite para cortar malhas importadas não são unidas de forma alguma.
@@ -573,6 +579,8 @@ Saiba mais: [Recortando um sólido de outro](chapter:solids-and-holes#cutting-on
 ### Existe uma lista de todas as formas e seus ajustes?
 
 Sim. O [catálogo de formas (PDF, em inglês)](https://layerling.com/downloads/layerling-shapes.pdf) lista cada forma da biblioteca com todos os ajustes: o valor inicial, até onde vai e o que faz. Ele é gerado de novo a cada versão.
+
+Saiba mais: [Todas as formas em resumo](chapter:shapes#todas-as-formas-em-resumo)
 
 ### Como rebaixar um logotipo em uma peça até uma profundidade definida?
 

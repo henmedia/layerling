@@ -51,7 +51,7 @@ Du kan også **køre det selv**: installér det som en app (så starter det uden
 - **Klar til brug** – over hundrede former og værktøjer, hver i den størrelse, du har brug for:
   - **Opbevaring:** Gridfinity-kasser og -bundplader, kroge, æsker og bægre til hulplader med slidser, openGrid, French cleats, værktøjsindlæg lavet ud fra et foto.
   - **Kabinetter og elektronik:** Raspberry Pi og andre printkort, åbninger til USB-, HDMI- og netværksstik, blæsere, stepmotorer, skruetårne, snapsamlinger, låg, hulmønstre.
-  - **Mekanik:** gevind, skruer og møtrikker, tandhjul, remskiver, fjedre, hængsler, energikæder, bjælker og sporprofiler.
+  - **Mekanik:** gevind, skruer og møtrikker, tandhjul, remskiver, lejer, fjedre, hængsler, energikæder, bjælker og sporprofiler.
   - **Leg og hobby:** byggeklodser, der passer til dem, du har, med figurer, kuglebaner, flexi-figurer, småkageudstikkere og støbeforme.
   - **Modelbyggeri:** døre, vinduer, tage, trapper og murstensvægge.
   - **Pynt og skilte:** vaser, lampeskærme, billedrammer, ædelsten, overfladeteksturer, navneskilte, QR-koder, punktskrift.

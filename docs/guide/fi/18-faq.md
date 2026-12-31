@@ -414,6 +414,12 @@ Sylinterillä on yksi halkaisija, joten jokainen kahva muuttaa molempia puolia y
 
 Lisätietoja: [Muodon asetukset](chapter:shapes#the-shape-s-settings)
 
+### Osani koko muuttuu, kun pyöritän hiiren rullaa. Miten estän sen?
+
+Kun olet napsauttanut numerokenttää, hiiren rulla muuttaa sen lukua niin kauan kuin osoitin on kentän päällä, [[Ctrl]] pohjassa pienin askelin. Napsauta kirjoittamisen jälkeen tyhjää kohtaa, niin kenttä ei enää reagoi. Jos haluat suojata koon pysyvästi, valitse osa ja napsauta kilpeä asetusten yläreunassa ({{ui:contextMenu.lockShape}}) tai paina [[Ctrl]]+[[Shift]]+[[L]]: osaa voi yhä siirtää, kiertää ja ryhmitellä, mutta sen koko säilyy. Sama napsautus tai pikanäppäin avaa lukituksen.
+
+Lisätietoja: [Valitseminen](chapter:select-and-arrange#selecting)
+
 ### Miksi ryhmittely epäonnistuu tai tulokseen jää rakoja?
 
 Joko jokin osa ei ole suljettu, minkä ilmoitus nimeää, tai kaksi osaa melkein kohtaa toisensa koskettamatta kunnolla. Pura ryhmä, tasaa osat tarkasti tai muuta kokoa tai sijaintia hieman ja ryhmitä uudelleen. Hyvin tiheitä verkkoja, jotka ylittävät tuotujen verkkojen leikkausrajan, ei yhdistetä lainkaan.
@@ -573,6 +579,8 @@ Lisätietoja: [Kappaleen leikkaaminen pois toisesta](chapter:solids-and-holes#cu
 ### Onko olemassa luetteloa kaikista muodoista ja niiden asetuksista?
 
 Kyllä. [Muotoluettelo (PDF, englanniksi)](https://layerling.com/downloads/layerling-shapes.pdf) esittelee kirjaston jokaisen muodon kaikkine asetuksineen: alkuarvon, arvoalueen ja vaikutuksen. Se tehdään uudelleen jokaisen julkaisun yhteydessä.
+
+Lisätietoja: [Kaikki muodot yhdellä silmäyksellä](chapter:shapes#kaikki-muodot-yhdellae-silmaeyksellae)
 
 ### Miten upotan logon kappaleeseen tiettyyn syvyyteen?
 
