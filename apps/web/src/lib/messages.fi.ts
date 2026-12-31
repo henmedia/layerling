@@ -5057,7 +5057,7 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "library.chooseSections": "Valitse osiot",
   "library.chooseSectionsHint": "Merkitse osiot, jotka kirjasto näyttää. Piilotettu osio pysyy haussa, joten sen muodot löytyvät helposti.",
   "library.chooseSectionsDone": "Valmis",
-  "library.catalogue": "Kaikki muodot ja asetukset (PDF, englanniksi)",
+  "library.catalogue": "Kaikki muodot ja asetukset (PDF)",
   "library.showAllSections": "Näytä kaikki",
   "library.hiddenSections": "Piilotetut osiot: {count}.",
   "library.recent": "Viimeksi käytetyt",

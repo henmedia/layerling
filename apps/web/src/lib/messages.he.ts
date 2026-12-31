@@ -5244,7 +5244,7 @@ export const MESSAGES_HE: Partial<Record<MessageKey | PluralMessageKey, string>>
   "library.chooseSections": "בחירת מקטעים",
   "library.chooseSectionsHint": "סמנו את המקטעים שהספרייה מציגה. מקטע מוסתר נשאר בחיפוש, כך שקל למצוא את הצורות שלו.",
   "library.chooseSectionsDone": "סיום",
-  "library.catalogue": "כל הצורות וההגדרות (PDF באנגלית)",
+  "library.catalogue": "כל הצורות וההגדרות (PDF)",
   "library.showAllSections": "הצג הכול",
   "library.hiddenSections": "מקטעים מוסתרים: {count}.",
   "library.recent": "בשימוש לאחרונה",

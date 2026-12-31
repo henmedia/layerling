@@ -5074,7 +5074,7 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "library.chooseSections": "Secties kiezen",
   "library.chooseSectionsHint": "Vink de secties aan die de bibliotheek toont. Een verborgen sectie blijft in de zoekopdracht, dus de vormen zijn nog gemakkelijk te vinden.",
   "library.chooseSectionsDone": "Klaar",
-  "library.catalogue": "Alle vormen en instellingen (PDF, Engels)",
+  "library.catalogue": "Alle vormen en instellingen (PDF)",
   "library.showAllSections": "Alles tonen",
   "library.hiddenSections": "Verborgen secties: {count}.",
   "library.recent": "Laatst gebruikt",

@@ -5063,7 +5063,7 @@ export const MESSAGES_PT_BR: Partial<Record<MessageKey, string>> = {
   "library.chooseSections": "Escolher seções",
   "library.chooseSectionsHint": "Marque as seções que a biblioteca mostra. Uma seção oculta continua na pesquisa, então suas formas ainda são fáceis de encontrar.",
   "library.chooseSectionsDone": "Concluído",
-  "library.catalogue": "Todas as formas e ajustes (PDF, em inglês)",
+  "library.catalogue": "Todas as formas e ajustes (PDF)",
   "library.showAllSections": "Mostrar tudo",
   "library.hiddenSections": "Seções ocultas: {count}.",
   "library.recent": "Usadas recentemente",

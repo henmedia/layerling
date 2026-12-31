@@ -5570,7 +5570,7 @@ export const MESSAGES_UK: Partial<Record<MessageKey | PluralMessageKey, string>>
   "library.chooseSections": "Вибрати розділи",
   "library.chooseSectionsHint": "Позначте розділи, які показує бібліотека. Схований розділ лишається в пошуку, тож його фігури й далі легко знайти.",
   "library.chooseSectionsDone": "Готово",
-  "library.catalogue": "Усі фігури та налаштування (PDF, англійською)",
+  "library.catalogue": "Усі фігури та налаштування (PDF)",
   "library.showAllSections": "Показати все",
   "library.hiddenSections": "Схованих розділів: {count}.",
   "library.helpersNote": "Лише для вимірювання, не експортується.",

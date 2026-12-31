@@ -5381,7 +5381,7 @@ export const MESSAGES_PL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "library.chooseSections": "Wybierz sekcje",
   "library.chooseSectionsHint": "Zaznacz sekcje, które pokazuje biblioteka. Ukryta sekcja pozostaje w wyszukiwaniu, więc jej kształty łatwo znaleźć.",
   "library.chooseSectionsDone": "Gotowe",
-  "library.catalogue": "Wszystkie kształty i ustawienia (PDF, po angielsku)",
+  "library.catalogue": "Wszystkie kształty i ustawienia (PDF)",
   "library.showAllSections": "Pokaż wszystko",
   "library.hiddenSections": "Ukryte sekcje: {count}.",
   "library.recent": "Ostatnio używane",

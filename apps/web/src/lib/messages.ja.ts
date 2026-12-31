@@ -5065,7 +5065,7 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "library.chooseSections": "セクションを選ぶ",
   "library.chooseSectionsHint": "ライブラリに表示するセクションにチェックを入れます。非表示にしたセクションも検索には残るので、そのシェイプは簡単に見つかります。",
   "library.chooseSectionsDone": "完了",
-  "library.catalogue": "すべての図形と設定（PDF、英語）",
+  "library.catalogue": "すべての図形と設定（PDF）",
   "library.showAllSections": "すべて表示",
   "library.hiddenSections": "非表示のセクション: {count}。",
   "library.recent": "最近使ったもの",

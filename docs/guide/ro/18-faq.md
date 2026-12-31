@@ -578,7 +578,7 @@ Mai mult: [Tăierea unui corp din altul](chapter:solids-and-holes#cutting-one-bo
 
 ### Există o listă cu toate formele și setările lor?
 
-Da. [Catalogul de forme (PDF, în engleză)](https://layerling.com/downloads/layerling-shapes.pdf) prezintă fiecare formă din bibliotecă cu toate setările: valoarea inițială, până unde merge și ce face. Este generat din nou la fiecare versiune.
+Da. [Catalogul de forme (PDF)](https://layerling.com/downloads/layerling-shapes-ro.pdf) prezintă fiecare formă din bibliotecă cu toate setările: valoarea inițială, până unde merge și ce face. Este generat din nou la fiecare versiune.
 
 Mai mult: [Toate formele dintr-o privire](chapter:shapes#toate-formele-dintr-o-privire)
 

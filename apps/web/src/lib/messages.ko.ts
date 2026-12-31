@@ -5057,7 +5057,7 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "library.chooseSections": "섹션 선택",
   "library.chooseSectionsHint": "라이브러리에 표시할 섹션을 선택하세요. 숨긴 섹션도 검색에는 남아 있어 그 도형을 쉽게 찾을 수 있습니다.",
   "library.chooseSectionsDone": "완료",
-  "library.catalogue": "모든 도형과 설정(PDF, 영어)",
+  "library.catalogue": "모든 도형과 설정(PDF)",
   "library.showAllSections": "모두 표시",
   "library.hiddenSections": "숨긴 섹션: {count}개.",
   "library.recent": "최근 사용",

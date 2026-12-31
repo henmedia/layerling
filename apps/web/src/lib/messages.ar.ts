@@ -5691,7 +5691,7 @@ export const MESSAGES_AR: Partial<Record<MessageKey | PluralMessageKey, string>>
   "library.chooseSections": "اختيار الأقسام",
   "library.chooseSectionsHint": "ضع علامة على الأقسام التي تعرضها المكتبة. يبقى القسم المخفي ضمن البحث، لذا يسهل العثور على أشكاله.",
   "library.chooseSectionsDone": "تم",
-  "library.catalogue": "جميع الأشكال وإعداداتها (PDF بالإنجليزية)",
+  "library.catalogue": "جميع الأشكال وإعداداتها (PDF)",
   "library.showAllSections": "إظهار الكل",
   "library.hiddenSections": "الأقسام المخفية: {count}.",
   "library.recent": "المستخدمة مؤخرًا",
