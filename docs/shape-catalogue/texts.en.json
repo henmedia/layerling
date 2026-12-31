@@ -172,7 +172,7 @@
   "example": "A wing knob for an M6 bolt."
  },
  "hinge": {
-  "about": "A hinge printed in place in one piece.",
+  "about": "A hinge printed in place, or in two halves to lift off, snap on or join with a pin of your own.",
   "example": "The lid of a small box."
  },
  "foldingHandle": {
@@ -356,7 +356,7 @@
   "example": "The Wi-Fi access for guests."
  },
  "star": {
-  "about": "A star with as many points as you like.",
+  "about": "A star with 3 to 32 points.",
   "example": "A tree topper."
  },
  "heart": {
@@ -520,8 +520,8 @@
   "example": "A person for the model."
  },
  "brick-movingFigure": {
-  "about": "A figure with moving parts.",
-  "example": "A figure that can sit down."
+  "about": "A figure with a head that turns and arms that swing.",
+  "example": "A figure that waves."
  },
  "brick-pinHole": {
   "about": "A brick with holes through its sides for pins and axles.",

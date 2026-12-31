@@ -14,8 +14,8 @@ import { loadCatalogue, root } from "./load.mjs";
 import { prepare, renderPage } from "./page.mjs";
 
 const HOW_TO = [
-  ["Range or choices", "For a number this is what the slider offers. A + means you may type a larger value into the field, up to 100,000; where typing goes to another limit, that limit is given. Some limits depend on the size of the shape; they are given for a new shape as it comes from the library."],
-  ["Starts at", "The value a new shape has. Your own saved defaults can change it."],
+  ["Range or choices", "For a number this is what the slider offers; lengths are in mm, angles in degrees. A + means you may type a larger value into the field, up to 100,000; where typing goes to another limit, that limit is given. Some limits depend on the size of the shape; they are given for a new shape as it comes from the library."],
+  ["Starts at", "The value a new shape has. Your own saved defaults can change it, and so can the play measured for your printer."],
   ["Shown with …", "These settings appear only when another setting has the value named, for example a switch that is on or off or a number above 0."],
   ["Solid or hole", "Every shape is a solid or a hole. A hole removes material from the solids it is grouped with. Colour is chosen on the Solid button, and every shape can be made transparent."],
   ["Position and rotation", "Every shape can be moved and turned, by dragging its handles or by typing numbers. These are not repeated for each shape."],
