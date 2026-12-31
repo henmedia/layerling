@@ -746,6 +746,8 @@ export const MESSAGES_PT_BR: Partial<Record<MessageKey, string>> = {
   "workspace.gridLinesGrow": "Linhas da grade engrossam com o zoom",
   "workspace.gridLinesGrowHint": "As linhas da grade também ficam na mesa como faixas que engrossam conforme você aproxima, como no Tinkercad. Desligado, elas ficam com um pixel de largura em qualquer zoom, como no esboço.",
   "workspace.showPlateLabelsHint": "Escreve o nome do projeto na mesa, e o nome da impressora e o volume de impressão quando uma impressora está escolhida.",
+  "workplane.leftNozzleOnly": "Só bico esquerdo",
+  "workplane.rightNozzleOnly": "Só bico direito",
   "workspace.warnBedOverhang": "Avisar quando os corpos não cabem na impressora",
   "workspace.warnBedOverhangHint": "Mostra o aviso quando um corpo sai do volume de impressão da impressora escolhida. Desligado, você pode deixar peças ao lado da mesa sem ser incomodado; a exportação ainda avisa.",
   "workspace.showAxesHint": "Mostra setas para X (vermelho, para a direita), Y (verde, para trás) e Z (azul, para cima) no canto frontal esquerdo da mesa - no sentido em que os números contam. No esboço, as duas linhas zero também ficam com essas cores.",

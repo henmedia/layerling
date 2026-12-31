@@ -2646,6 +2646,8 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "workspace.gridLinesGrow": "Gitterlinjer vokser ved zoom",
   "workspace.gridLinesGrowHint": "Gitterlinjerne ligger også på pladen som bånd der bliver tykkere når du zoomer ind, som i Tinkercad. Fra er de en pixel brede ved hvert zoom, som i skitsen.",
   "workspace.showPlateLabelsHint": "Skriver designets navn på pladen, og printerens navn og byggevolumen når der er valgt en printer.",
+  "workplane.leftNozzleOnly": "Kun venstre dyse",
+  "workplane.rightNozzleOnly": "Kun højre dyse",
   "workspace.warnBedOverhang": "Advar, når former ikke passer i printeren",
   "workspace.warnBedOverhangHint": "Viser beskeden, når en form stikker uden for den valgte printers byggevolumen. Slå den fra for at parkere dele ved siden af pladen uden afbrydelser; eksporten advarer stadig.",
   "workspace.showAxesHint": "Viser pile for X (rød, til højre), Y (grøn, bagud) og Z (blå, op) ved pladens forreste venstre hjørne – den måde tallene tæller på. I skitsen får de to nullinjer også disse farver.",

@@ -741,6 +741,8 @@ export const MESSAGES_PL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "workspace.gridLinesGrow": "Linie siatki grubieją przy przybliżaniu",
   "workspace.gridLinesGrowHint": "Linie siatki leżą na stole jako pasy, które grubieją przy przybliżaniu, jak w Tinkercadzie. Po wyłączeniu mają zawsze szerokość jednego piksela, jak w szkicu.",
   "workspace.showPlateLabelsHint": "Wypisuje na stole nazwę projektu, a po wybraniu drukarki także jej nazwę i obszar roboczy.",
+  "workplane.leftNozzleOnly": "Tylko lewa dysza",
+  "workplane.rightNozzleOnly": "Tylko prawa dysza",
   "workspace.warnBedOverhang": "Ostrzegaj, gdy bryły nie mieszczą się w drukarce",
   "workspace.warnBedOverhangHint": "Pokazuje komunikat, gdy bryła wychodzi poza pole robocze wybranej drukarki. Wyłączone pozwala odkładać części obok płyty bez przeszkadzania; eksport nadal ostrzega.",
   "workspace.showAxesHint": "Pokazuje strzałki X (czerwona, w prawo), Y (zielona, do tyłu) i Z (niebieska, w górę) w lewym przednim narożniku stołu, zgodnie z kierunkiem liczenia wartości. Także w szkicu obie linie zerowe przyjmują te kolory.",

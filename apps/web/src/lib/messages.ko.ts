@@ -740,6 +740,8 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "workspace.gridLinesGrow": "확대 시 그리드 선 굵게 표시",
   "workspace.gridLinesGrowHint": "Tinkercad처럼 확대할수록 플레이트 위의 그리드 선이 두꺼워집니다. 끄면 스케치에서처럼 모든 배율에서 1픽셀 두께로 유지됩니다.",
   "workspace.showPlateLabelsHint": "플레이트에 디자인 이름을 표시하며, 프린터를 선택한 경우 프린터 이름과 빌드 볼륨도 함께 표시합니다.",
+  "workplane.leftNozzleOnly": "왼쪽 노즐 전용",
+  "workplane.rightNozzleOnly": "오른쪽 노즐 전용",
   "workspace.warnBedOverhang": "바디가 프린터에 들어가지 않으면 경고",
   "workspace.warnBedOverhangHint": "선택한 프린터의 출력 영역을 바디가 벗어나면 메시지를 표시합니다. 끄면 플레이트 옆에 부품을 방해 없이 둘 수 있으며, 내보낼 때는 계속 경고합니다.",
   "workspace.showAxesHint": "플레이트 왼쪽 앞 모서리에 X(빨간색, 오른쪽), Y(초록색, 뒤쪽), Z(파란색, 위쪽) 방향 화살표를 표시합니다. 숫자가 증가하는 방향입니다. 스케치에서도 두 개의 0 기준선이 이 색상을 따릅니다.",

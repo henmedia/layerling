@@ -746,6 +746,8 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "workspace.gridLinesGrow": "A rácsvonalak nagyításkor vastagodnak",
   "workspace.gridLinesGrowHint": "A rácsvonalak sávként is ott vannak a tárgyasztalon, és nagyításkor vastagodnak, mint a Tinkercadben. Kikapcsolva minden nagyításnál egy pixel szélesek maradnak, mint a vázlatban.",
   "workspace.showPlateLabelsHint": "Kiírja a tárgyasztalra a terv nevét, kiválasztott nyomtató esetén pedig a nyomtató nevét és a nyomtatási teret.",
+  "workplane.leftNozzleOnly": "Csak bal fúvóka",
+  "workplane.rightNozzleOnly": "Csak jobb fúvóka",
   "workspace.warnBedOverhang": "Figyelmeztetés, ha a testek nem férnek a nyomtatóba",
   "workspace.warnBedOverhangHint": "Üzenetet mutat, ha egy test kilép a kiválasztott nyomtató nyomtatási teréből. Kikapcsolva zavartalanul tárolhatsz alkatrészeket a tárgyasztal mellett; az exportálás ettől még figyelmeztet.",
   "workspace.showAxesHint": "Nyilakat mutat az X (piros, jobbra), az Y (zöld, hátra) és a Z (kék, felfelé) irányához a tárgyasztal bal első sarkában – abban az irányban, ahogy a számok nőnek. A vázlatban a két nullvonal is ezeket a színeket kapja.",

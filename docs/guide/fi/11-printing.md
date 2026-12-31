@@ -12,7 +12,7 @@ Avaa asetukset (otsikkorivin hammasratas, {{ui:editor.workspaceSettings}}) ja si
 Tällöin tapahtuu kolme asiaa:
 
 - Työtaso saa tulostusalustan koon.
-- Työtason kulmaan ilmestyvät tulostimen nimi ja tulostustilavuus. Jos teksti on tiellä, kytke se pois päältä asetuksella {{ui:workspace.showPlateLabels}} kohdassa {{ui:workspace.workplane}}; sama koskee suunnitelman nimeä vasemmassa etukulmassa.
+- Työtason kulmaan ilmestyvät tulostimen nimi ja tulostustilavuus. Jos teksti on tiellä, kytke se pois päältä asetuksella {{ui:workspace.showPlateLabels}} kohdassa {{ui:workspace.workplane}}; sama koskee suunnitelman nimeä vasemmassa etukulmassa. Bambu Lab H2D-, H2D Pro-, H2C- ja X2D-tulostimilla levyllä näkyvät lisäksi varjostettuina kaistat, joille vain toinen kahdesta suuttimesta yltää.
 - layerling **varoittaa**, kun jokin ei mahdu. Jos haluat säilyttää osia levyn vieressä ilman ilmoitusta, poista {{ui:workspace.warnBedOverhang}} käytöstä kohdassa {{ui:workspace.workplane}}; vienti varoittaa silti. Ilmoituksen {{ui:status.bedOverhangOff}} tekee saman.
 
 Useimmat tulostinprofiilit tulevat OrcaSlicerista. Jos työskentelet mieluummin ilman tulostinta, valitse vaihtoehto {{ui:workspace.printerNone}}. Voit myös asettaa työtason koon käsin.

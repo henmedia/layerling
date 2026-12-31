@@ -745,6 +745,8 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "workspace.gridLinesGrow": "Rutnätslinjer blir tjockare vid zoomning",
   "workspace.gridLinesGrowHint": "Rutnätslinjerna ligger också på plattan som band som blir tjockare när du zoomar in, som i Tinkercad. Avstängt förblir de en pixel breda vid varje zoomnivå, som i skissen.",
   "workspace.showPlateLabelsHint": "Skriver designens namn på plattan, samt skrivarens namn och byggvolym när en skrivare är vald.",
+  "workplane.leftNozzleOnly": "Endast vänster munstycke",
+  "workplane.rightNozzleOnly": "Endast höger munstycke",
   "workspace.warnBedOverhang": "Varna när kroppar inte ryms i skrivaren",
   "workspace.warnBedOverhangHint": "Visar meddelandet när en kropp går utanför byggvolymen för den valda skrivaren. Stäng av det för att ställa undan delar bredvid plattan ostört; exporten varnar ändå.",
   "workspace.showAxesHint": "Visar pilar för X (röd, åt höger), Y (grön, bakåt) och Z (blå, uppåt) vid plattans främre vänstra hörn – åt det håll siffrorna räknas. Även i skissen får de två nollinjerna dessa färger.",

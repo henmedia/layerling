@@ -769,6 +769,8 @@ export const MESSAGES_HE: Partial<Record<MessageKey | PluralMessageKey, string>>
   "workspace.gridLinesGrow": "קווי הרשת גדלים בהגדלה",
   "workspace.gridLinesGrowHint": "קווי הרשת מונחים על המשטח גם כפסים שמתעבים בהגדלה, כמו ב-Tinkercad. כשכבוי, הם נשארים ברוחב פיקסל אחד בכל הגדלה, כמו בסקיצה.",
   "workspace.showPlateLabelsHint": "כותב את שם העיצוב על המשטח, ואת שם המדפסת ונפח ההדפסה כשנבחרה מדפסת.",
+  "workplane.leftNozzleOnly": "נחיר שמאלי בלבד",
+  "workplane.rightNozzleOnly": "נחיר ימני בלבד",
   "workspace.warnBedOverhang": "להזהיר כשגופים לא נכנסים למדפסת",
   "workspace.warnBedOverhangHint": "מציג את ההודעה כשגוף יוצא מנפח ההדפסה של המדפסת שנבחרה. כבוי: אפשר להניח חלקים ליד הלוח בלי הפרעה; הייצוא עדיין מזהיר.",
   "workspace.showAxesHint": "מציג חיצים ל-X (אדום, ימינה), Y (ירוק, אחורה) ו-Z (כחול, למעלה) בפינה הקדמית השמאלית של המשטח - כפי שהמספרים נספרים. גם בסקיצה שני קווי האפס מקבלים את הצבעים האלה.",

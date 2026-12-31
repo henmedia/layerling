@@ -1023,6 +1023,8 @@ export const MESSAGES_CS: Record<MessageKey, string> & Partial<Record<PluralMess
   "workspace.gridLinesGrow": "Zesilovat čáry mřížky při přiblížení",
   "workspace.gridLinesGrowHint": "Čáry mřížky jsou na podložce vykreslené jako pásy, které při přiblížení zesilují, podobně jako v Tinkercadu. Po vypnutí zůstávají při každém přiblížení široké jeden pixel, stejně jako v náčrtu.",
   "workspace.showPlateLabelsHint": "Zobrazí na podložce název projektu a při výběru tiskárny i její název a tiskový prostor.",
+  "workplane.leftNozzleOnly": "Jen levá tryska",
+  "workplane.rightNozzleOnly": "Jen pravá tryska",
   "workspace.warnBedOverhang": "Varovat, když se tělesa do tiskárny nevejdou",
   "workspace.warnBedOverhangHint": "Zobrazí zprávu, když těleso vyjede z tiskového prostoru zvolené tiskárny. Vypnuto můžete odkládat díly vedle podložky bez rušení; export přesto varuje.",
   "workspace.showAxesHint": "V levém předním rohu podložky zobrazí šipky os X (červená, doprava), Y (zelená, dozadu) a Z (modrá, nahoru), odpovídající souřadnicím. V náčrtu mají tyto barvy i obě nulové linie.",

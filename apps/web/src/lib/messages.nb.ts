@@ -740,6 +740,8 @@ export const MESSAGES_NB: Partial<Record<MessageKey, string>> = {
   "workspace.gridLinesGrow": "Rutenettlinjer vokser ved zooming",
   "workspace.gridLinesGrowHint": "Rutenettlinjene ligger også på utskriftsplaten som bånd som blir tykkere når du zoomer inn, slik som i Tinkercad. Når dette er av, holder de seg én piksel brede ved alle zoomnivåer, slik som i skissen.",
   "workspace.showPlateLabelsHint": "Viser navnet på designet på utskriftsplaten, samt skriverens navn og byggevolum når en skriver er valgt.",
+  "workplane.leftNozzleOnly": "Kun venstre dyse",
+  "workplane.rightNozzleOnly": "Kun høyre dyse",
   "workspace.warnBedOverhang": "Varsle når former ikke passer i skriveren",
   "workspace.warnBedOverhangHint": "Viser meldingen når en form går utenfor byggevolumet til den valgte skriveren. Slå den av for å parkere deler ved siden av platen uten forstyrrelser; eksporten advarer fortsatt.",
   "workspace.showAxesHint": "Viser piler for X (rød, mot høyre), Y (grønn, bakover) og Z (blå, opp) i fremre venstre hjørne av utskriftsplaten – slik tallene teller. I skissen får de to null-linjene også disse fargene.",

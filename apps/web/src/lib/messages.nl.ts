@@ -749,6 +749,8 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "workspace.gridLinesGrow": "Rasterlijnen groeien mee bij zoomen",
   "workspace.gridLinesGrowHint": "De rasterlijnen liggen ook als banden op de plaat die dikker worden naarmate je inzoomt, zoals in Tinkercad. Uit blijven ze bij elke zoom één pixel breed, zoals in de schets.",
   "workspace.showPlateLabelsHint": "Schrijft de naam van het ontwerp op de plaat, en de naam en het bouwvolume van de printer als er een printer gekozen is.",
+  "workplane.leftNozzleOnly": "Alleen linker nozzle",
+  "workplane.rightNozzleOnly": "Alleen rechter nozzle",
   "workspace.warnBedOverhang": "Waarschuwen als lichamen niet in de printer passen",
   "workspace.warnBedOverhangHint": "Toont de melding als een lichaam buiten het bouwvolume van de gekozen printer komt. Zet uit om onderdelen ongestoord naast de plaat te parkeren; de export waarschuwt nog wel.",
   "workspace.showAxesHint": "Toont pijlen voor X (rood, naar rechts), Y (groen, naar achteren) en Z (blauw, omhoog) in de linkervoorhoek van de plaat - zoals de getallen tellen. Ook in de schets krijgen de twee nullijnen deze kleuren.",

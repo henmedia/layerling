@@ -740,6 +740,8 @@ export const MESSAGES_PT_PT: Partial<Record<MessageKey, string>> = {
   "workspace.gridLinesGrow": "Espessar linhas da grelha ao ampliar",
   "workspace.gridLinesGrowHint": "As linhas da grelha também aparecem sobre a base como faixas que ficam mais espessas ao ampliar, como no Tinkercad. Com esta opção desativada, mantêm a largura de um píxel em qualquer nível de ampliação, como no esboço.",
   "workspace.showPlateLabelsHint": "Apresenta o nome do projeto na base e, quando está selecionada uma impressora, o respetivo nome e volume de impressão.",
+  "workplane.leftNozzleOnly": "Só bico esquerdo",
+  "workplane.rightNozzleOnly": "Só bico direito",
   "workspace.warnBedOverhang": "Avisar quando os corpos não cabem na impressora",
   "workspace.warnBedOverhangHint": "Mostra o aviso quando um corpo sai do volume de impressão da impressora escolhida. Desligado, podes deixar peças ao lado da base sem seres incomodado; a exportação continua a avisar.",
   "workspace.showAxesHint": "Mostra setas para X (vermelho, para a direita), Y (verde, para trás) e Z (azul, para cima) no canto dianteiro esquerdo da base, indicando o sentido em que os valores aumentam. No esboço, as duas linhas zero também ficam com estas cores.",

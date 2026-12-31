@@ -708,6 +708,8 @@ export const MESSAGES_ZH_TW: Partial<Record<MessageKey, string>> = {
   "workspace.gridLinesGrow": "縮放時格線變粗",
   "workspace.gridLinesGrowHint": "格線也會鋪在平台上，並隨著放大而變粗，與 Tinkercad 相同。關閉後，無論縮放程度如何，都維持一個像素寬，與草圖一致。",
   "workspace.showPlateLabelsHint": "在平台上顯示設計名稱；選擇印表機後，也會顯示印表機名稱與成型空間。",
+  "workplane.leftNozzleOnly": "僅左噴嘴",
+  "workplane.rightNozzleOnly": "僅右噴嘴",
   "workspace.warnBedOverhang": "物件放不進印表機時發出警告",
   "workspace.warnBedOverhangHint": "當物件超出所選印表機的成型空間時顯示提示。關閉後，可以把零件放在平台旁而不受打擾；匯出時仍會警告。",
   "workspace.showAxesHint": "在平台前左角顯示 X（紅色，向右）、Y（綠色，向後）與 Z（藍色，向上）箭頭，與座標數值的方向一致。草圖中的兩條零線也使用這些顏色。",

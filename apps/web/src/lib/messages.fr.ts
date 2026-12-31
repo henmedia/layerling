@@ -744,6 +744,8 @@ export const MESSAGES_FR: Partial<Record<MessageKey | PluralMessageKey, string>>
   "workspace.gridLinesGrow": "Les lignes de la grille s'épaississent avec le zoom",
   "workspace.gridLinesGrowHint": "Les lignes de la grille sont en plus posées sur le plateau sous forme de bandes qui s'épaississent à mesure que vous zoomez, comme dans Tinkercad. Désactivé, elles gardent un pixel de large à chaque zoom, comme dans l'esquisse.",
   "workspace.showPlateLabelsHint": "Écrit le nom du design sur le plan de travail, ainsi que le nom de l'imprimante et le volume de construction lorsqu'une imprimante est choisie.",
+  "workplane.leftNozzleOnly": "Buse gauche seule",
+  "workplane.rightNozzleOnly": "Buse droite seule",
   "workspace.warnBedOverhang": "Avertir quand des corps ne tiennent pas dans l'imprimante",
   "workspace.warnBedOverhangHint": "Affiche le message quand un corps sort du volume d'impression de l'imprimante choisie. Désactivé, vous pouvez garder des pièces à côté du plateau sans être dérangé ; l'export avertit quand même.",
   "workspace.showAxesHint": "Affiche des flèches pour X (rouge, vers la droite), Y (vert, vers l'arrière) et Z (bleu, vers le haut) dans le coin avant gauche du plan de travail – la façon dont les chiffres comptent. Dans l'esquisse, les deux lignes zéro prennent aussi ces couleurs.",

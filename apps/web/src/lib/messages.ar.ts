@@ -795,6 +795,8 @@ export const MESSAGES_AR: Partial<Record<MessageKey | PluralMessageKey, string>>
   "workspace.gridLinesGrow": "خطوط الشبكة تكبر عند التكبير",
   "workspace.gridLinesGrowHint": "خطوط الشبكة تقع أيضًا على اللوحة كشرائط تزداد سمكًا كلما كبّرت العرض، كما في Tinkercad. عند الإيقاف، تبقى بسمك بكسل واحد عند أي مستوى تكبير، كما في الرسم التخطيطي.",
   "workspace.showPlateLabelsHint": "يكتب اسم التصميم على اللوحة، واسم الطابعة وحجم البناء عند اختيار طابعة.",
+  "workplane.leftNozzleOnly": "الفوهة اليسرى فقط",
+  "workplane.rightNozzleOnly": "الفوهة اليمنى فقط",
   "workspace.warnBedOverhang": "التحذير عند عدم اتساع الأجسام في الطابعة",
   "workspace.warnBedOverhangHint": "يعرض الرسالة عندما يخرج جسم عن حجم البناء للطابعة المختارة. أوقفه لتترك الأجزاء بجانب اللوحة دون إزعاج؛ التصدير يحذّر مع ذلك.",
   "workspace.showAxesHint": "يعرض أسهمًا لـ X (أحمر، إلى اليمين) وY (أخضر، إلى الخلف) وZ (أزرق، إلى الأعلى) عند الزاوية الأمامية اليسرى للوحة - بالاتجاه الذي تُحسب فيه الأرقام. وفي الرسم التخطيطي يأخذ خطا الصفر هذين اللونين أيضًا.",

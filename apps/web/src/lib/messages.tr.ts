@@ -740,6 +740,8 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "workspace.gridLinesGrow": "Yakınlaştırınca ızgara çizgileri kalınlaşır",
   "workspace.gridLinesGrowHint": "Izgara çizgileri tablada, Tinkercad'deki gibi yakınlaştırdıkça kalınlaşan şeritler olarak da durur. Kapalıyken eskizdeki gibi her yakınlaştırmada bir piksel genişlikte kalır.",
   "workspace.showPlateLabelsHint": "Tasarımın adını ve bir yazıcı seçildiğinde yazıcının adını ve baskı hacmini tablaya yazar.",
+  "workplane.leftNozzleOnly": "Yalnızca sol nozul",
+  "workplane.rightNozzleOnly": "Yalnızca sağ nozul",
   "workspace.warnBedOverhang": "Cisimler yazıcıya sığmadığında uyar",
   "workspace.warnBedOverhangHint": "Bir cisim seçili yazıcının baskı hacminden çıktığında mesajı gösterir. Parçaları tablanın yanında rahatça tutmak için kapatın; dışa aktarma yine de uyarır.",
   "workspace.showAxesHint": "Tablanın ön sol köşesinde X (kırmızı, sağa), Y (yeşil, arkaya) ve Z (mavi, yukarı) okları gösterir - sayıların saydığı yönde. Eskizde iki sıfır çizgisi de bu renkleri alır.",

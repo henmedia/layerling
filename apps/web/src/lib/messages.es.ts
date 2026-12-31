@@ -752,6 +752,8 @@ export const MESSAGES_ES: Partial<Record<MessageKey, string>> = {
   "workspace.gridLinesGrow": "Líneas de cuadrícula que crecen con el zoom",
   "workspace.gridLinesGrowHint": "Las líneas de la cuadrícula también se dibujan sobre la placa como bandas que se engrosan al acercar la vista, como en Tinkercad. Si se desactiva, mantienen un píxel de anchura con cualquier zoom, como en el boceto.",
   "workspace.showPlateLabelsHint": "Escribe en la placa el nombre del diseño y, si has elegido una impresora, su nombre y su volumen de impresión.",
+  "workplane.leftNozzleOnly": "Solo boquilla izquierda",
+  "workplane.rightNozzleOnly": "Solo boquilla derecha",
   "workspace.warnBedOverhang": "Avisar cuando los cuerpos no caben en la impresora",
   "workspace.warnBedOverhangHint": "Muestra el aviso cuando un cuerpo sale del volumen de impresión de la impresora elegida. Desactívalo para dejar piezas junto a la placa sin molestias; la exportación sigue avisando.",
   "workspace.showAxesHint": "Muestra flechas para X (roja, hacia la derecha), Y (verde, hacia el fondo) y Z (azul, hacia arriba) en la esquina delantera izquierda de la placa, en el sentido en que crecen los números. En el boceto, las dos líneas de cero también toman estos colores.",

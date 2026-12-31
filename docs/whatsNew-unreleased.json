@@ -1,6 +1,26 @@
 [
   {
     "title": {
+      "en": "Bambu H2D and X2D: see what only one nozzle reaches",
+      "de": "Bambu H2D und X2D: sehen, was nur eine Düse erreicht",
+      "da": "Bambu H2D og X2D: se hvad kun den ene dyse når"
+    },
+    "body": {
+      "en": "With a Bambu Lab H2D, H2D Pro, H2C or X2D chosen, the plate now shades the strips at its sides that only one of the two nozzles reaches, as Bambu Studio does. They go away together with the plate labels.",
+      "de": "Ist ein Bambu Lab H2D, H2D Pro, H2C oder X2D gewählt, sind auf der Platte jetzt die Randstreifen schattiert, die nur eine der beiden Düsen erreicht, so wie in Bambu Studio. Sie verschwinden zusammen mit der Beschriftung der Platte.",
+      "da": "Når en Bambu Lab H2D, H2D Pro, H2C eller X2D er valgt, skraverer pladen nu de striber i siderne, som kun den ene af de to dyser når, ligesom Bambu Studio. De forsvinder sammen med pladeetiketterne."
+    },
+    "image": {
+      "file": "nozzle-areas.jpg",
+      "width": 1200,
+      "height": 750
+    },
+    "guide": {
+      "chapter": "printing"
+    }
+  },
+  {
+    "title": {
       "en": "Jigsaw puzzle: cut a plate, a heart or a picture into pieces",
       "de": "Puzzle: eine Platte, ein Herz oder ein Bild in Teile schneiden",
       "da": "Puslespil: skær en plade, et hjerte eller et billede i brikker"

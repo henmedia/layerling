@@ -740,6 +740,8 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "workspace.gridLinesGrow": "Garis grid membesar apabila zum",
   "workspace.gridLinesGrowHint": "Garis grid turut dipaparkan pada Platform sebagai jalur yang semakin tebal apabila dizum masuk, seperti dalam Tinkercad. Jika dimatikan, garis kekal selebar satu piksel pada setiap tahap zum, seperti dalam lakaran.",
   "workspace.showPlateLabelsHint": "Memaparkan nama reka bentuk pada Platform, serta nama pencetak dan isipadu binaan apabila pencetak dipilih.",
+  "workplane.leftNozzleOnly": "Muncung kiri sahaja",
+  "workplane.rightNozzleOnly": "Muncung kanan sahaja",
   "workspace.warnBedOverhang": "Beri amaran apabila jasad tidak muat dalam pencetak",
   "workspace.warnBedOverhangHint": "Memaparkan mesej apabila jasad keluar dari isi padu binaan pencetak yang dipilih. Matikan untuk menyimpan bahagian di sebelah plat tanpa gangguan; eksport tetap memberi amaran.",
   "workspace.showAxesHint": "Memaparkan anak panah X (merah, ke kanan), Y (hijau, ke belakang) dan Z (biru, ke atas) di penjuru hadapan kiri Platform — mengikut arah pengiraan nombor. Dalam lakaran, dua garis sifar turut menggunakan warna ini.",

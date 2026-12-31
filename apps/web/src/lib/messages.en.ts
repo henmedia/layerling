@@ -750,6 +750,8 @@ export const MESSAGES_EN = {
   "workspace.gridLinesGrow": "Grid lines grow when zooming",
   "workspace.gridLinesGrowHint": "The grid lines also lie on the plate as bands that get thicker as you zoom in, as in Tinkercad. Off, they stay one pixel wide at every zoom, as in the sketch.",
   "workspace.showPlateLabelsHint": "Writes the design's name on the plate, and the printer's name and build volume when a printer is chosen.",
+  "workplane.leftNozzleOnly": "Left nozzle only",
+  "workplane.rightNozzleOnly": "Right nozzle only",
   "workspace.warnBedOverhang": "Warn when bodies do not fit the printer",
   "workspace.warnBedOverhangHint": "Shows the message when a body leaves the chosen printer's build volume. Switch it off to park parts beside the plate undisturbed; the export still warns.",
   "workspace.showAxesHint": "Shows arrows for X (red, to the right), Y (green, to the back) and Z (blue, up) at the front left corner of the plate - the way the numbers count. In the sketch, the two zero lines take these colours too.",
