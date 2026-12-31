@@ -4652,6 +4652,8 @@ export function sharedShapeMaterial(shape: WorkplaneShape, vertexColors = false,
   const metalness = shape.hole ? 0.02 : finish.metalness;
   const pattern = shape.hole ? undefined : finish.pattern;
   const reflection = shape.hole ? 0 : finish.reflection;
+  // Painted parts have colours of their own, which one light of its own would wash out.
+  const glow = shape.hole || vertexColors ? 0 : finish.glow ?? 0;
   const depthBias = shapeSurfacePolygonOffset(Boolean(shape.hole), selected, depthRank);
   const key = JSON.stringify({
     color,
@@ -4662,6 +4664,7 @@ export function sharedShapeMaterial(shape: WorkplaneShape, vertexColors = false,
     metalness,
     pattern,
     reflection,
+    glow,
     depthWrite: !seeThrough,
     depthBias: depthBias.bias,
     side: "double",
@@ -4685,11 +4688,15 @@ export function sharedShapeMaterial(shape: WorkplaneShape, vertexColors = false,
     polygonOffsetUnits: depthBias.polygonOffsetUnits,
     side: THREE.DoubleSide,
   });
+  if (glow > 0) {
+    material.emissive.set(color);
+    material.emissiveIntensity = glow;
+  }
   if (reflection > 0) {
     material.envMap = finishEnvironmentTexture();
     material.envMapIntensity = reflection;
   }
-  if (!shape.hole) addOverhangTint(material, pattern);
+  if (!shape.hole) addOverhangTint(material, pattern, glow);
   material.userData.cached = true;
   material.userData.sharedShapeMaterialKey = key;
   sharedShapeMaterialCache.set(key, { material, users: 0 });
@@ -4701,12 +4708,15 @@ export function sharedShapeMaterial(shape: WorkplaneShape, vertexColors = false,
  * space - steeper than the limit towards the ground and not lying on the
  * plate. Same rule as overhangArea() for MCP.
  */
-export function addOverhangTint(material: THREE.MeshStandardMaterial, pattern?: ShapeFinishPattern) {
+export function addOverhangTint(material: THREE.MeshStandardMaterial, pattern?: ShapeFinishPattern, glow = 0) {
   // The pattern of a material look (Discussion #1529) goes in first, so the overhang hatching still covers it.
   const patternVertex = pattern ? `\n${FINISH_PATTERN_VERTEX_DECLARATION}` : "";
   const patternPosition = pattern ? `\n${FINISH_PATTERN_VERTEX}` : "";
   const patternDeclaration = pattern ? `\n${FINISH_PATTERN_FRAGMENT_DECLARATION}` : "";
-  const patternColor = pattern ? `\n${finishPatternFragment(pattern)}` : "";
+  // The scene's light on top of a body's own would wash its colour out to white: most of what it shows is its own. The
+  // material keeps its colour as it is, for that is read as the body's.
+  const ownLight = glow > 0 ? `\ndiffuseColor.rgb *= ${(1 - glow).toFixed(3)};` : "";
+  const patternColor = `${pattern ? `\n${finishPatternFragment(pattern)}` : ""}${ownLight}`;
   material.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, overhangUniforms);
     shader.vertexShader = shader.vertexShader
@@ -4725,7 +4735,7 @@ export function addOverhangTint(material: THREE.MeshStandardMaterial, pattern?: 
         `#include <color_fragment>${patternColor}\nif ( uOverhangOn > 0.5 && vOverhangY > uOverhangPlateY && -normalize( vOverhangNormal ).y > uOverhangLimit ) diffuseColor.rgb = mod( gl_FragCoord.x + gl_FragCoord.y, 14.0 ) < 7.0 ? uOverhangColor : vec3( 1.0, 0.86, 0.82 );`,
       );
   };
-  material.customProgramCacheKey = () => (pattern ? `layerling-overhang-${pattern}` : "layerling-overhang");
+  material.customProgramCacheKey = () => `layerling-overhang${pattern ? `-${pattern}` : ""}${glow > 0 ? `-glow-${glow}` : ""}`;
 }
 
 

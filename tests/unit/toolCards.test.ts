@@ -145,7 +145,7 @@ describe("the table of help cards", () => {
     }
   }, 30_000);
 
-  it("uses only real shape-settings {{ui:...}} keys (or listed cross-references) in all 151 shape library rows across all languages", async () => {
+  it("uses only real shape-settings {{ui:...}} keys (or listed cross-references) in all 152 shape library rows across all languages", async () => {
     const settingsFiles = [
       "apps/web/src/components/workplane/ShapeInspector.tsx",
       "apps/web/src/components/workplane/ThreadInsertPanel.tsx",
@@ -153,6 +153,7 @@ describe("the table of help cards", () => {
       "apps/web/src/components/workplane/DrillJigPanel.tsx",
       "apps/web/src/components/workplane/QrCodePanel.tsx",
       "apps/web/src/components/workplane/ToolInsertPanel.tsx",
+      "apps/web/src/components/workplane/LightLettersPanel.tsx",
     ];
     const settingsSource = settingsFiles.map((rel) => readFileSync(join(root, rel), "utf8")).join("\n");
     const dynamicPrefixes = [...new Set([...settingsSource.matchAll(/t\(`([\w.]+\.)\$\{/g)].map((m) => m[1]))];
@@ -172,7 +173,7 @@ describe("the table of help cards", () => {
     const messagesEn = await loadMessages("en");
     const enShapes = (await readChapters("en")).find((c: { number: string }) => c.number === "03")!;
     const enRows = sectionTableRows(enShapes.body, 1);
-    expect(enRows).toHaveLength(151);
+    expect(enRows).toHaveLength(152);
     const enRowKeys = enRows.map((row: string[], index: number) => {
       const keys = [...new Set([...row[1].matchAll(/\{\{ui:([\w.]+)\}\}/g)].map((m) => m[1]))].sort();
       for (const key of keys) {
@@ -189,7 +190,7 @@ describe("the table of help cards", () => {
       if (language === "en") continue;
       const ch = (await readChapters(language)).find((c: { number: string }) => c.number === "03")!;
       const rows = sectionTableRows(ch.body, 1);
-      expect(rows, `${language}: row count`).toHaveLength(151);
+      expect(rows, `${language}: row count`).toHaveLength(152);
       rows.forEach((row: string[], index: number) => {
         const keys = [...new Set([...row[1].matchAll(/\{\{ui:([\w.]+)\}\}/g)].map((m) => m[1]))].sort();
         expect(keys, `${language} row ${index + 1} (${row[0]}): {{ui:...}} keys must match EN`).toEqual(enRowKeys[index]);

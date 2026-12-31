@@ -18,6 +18,7 @@
   "noteArchPart": "Stil und Modell wählst du in der Karte „{t:shape.archPart}“, die auch den Ausschnitt für eine Wand anlegt.",
   "windowIconTag": "Entsteht in einem eigenen Fenster aus einer SVG-, PNG- oder JPG-Datei und wird dann in der Karte „{t:iconTag.title}“ angepasst.",
   "windowQrCode": "Entsteht in einem eigenen Fenster aus einem Text.",
+  "windowLightLetters": "Entsteht in einem eigenen Fenster aus einem Text, einem flachen Körper oder einer SVG-Datei; „Text und Einstellungen ändern“ öffnet das Fenster wieder.",
   "windowToolInsert": "Entsteht in einem eigenen Fenster aus einem Foto oder einer Zeichnung der Werkzeuge, auf einem Gridfinity- oder einfachen Kistenboden; „{t:toolInsert.edit}“ öffnet das Fenster wieder.",
   "boardWithCamera": "{t:sbcBoard.board}: eine mit Kamera",
   "upThroughLid": "Flachbandkabel, Stiftleiste oder Kameraobjektiv nach oben durch den Deckel: {on}",

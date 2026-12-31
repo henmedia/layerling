@@ -367,6 +367,10 @@
   "about": "Un code QR sous forme de corps imprimable.",
   "example": "L'accès Wi-Fi pour les invités."
  },
+ "lightLetters": {
+  "about": "Les pièces d'une enseigne lumineuse : pour chaque lettre, un boîtier avec de la place pour un ruban LED et un couvercle clair pour le devant.",
+  "example": "Une enseigne OPEN pour la vitrine d'un café."
+ },
  "star": {
   "about": "Une étoile de 3 à 32 branches.",
   "example": "Une cime de sapin."

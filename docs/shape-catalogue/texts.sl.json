@@ -367,6 +367,10 @@
   "about": "Koda QR kot natisljivo telo.",
   "example": "Dostop do Wi-Fi za goste."
  },
+ "lightLetters": {
+  "about": "Deli svetlobnega napisa: za vsako črko ohišje s prostorom za LED-trak in svetel pokrov za sprednjo stran.",
+  "example": "Napis OPEN za izložbo kavarne."
+ },
  "star": {
   "about": "Zvezda s 3 do 32 kraki.",
   "example": "Vrh za novoletno jelko."

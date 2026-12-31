@@ -18,6 +18,7 @@
   "noteArchPart": "El estilo y el modelo se eligen en la tarjeta «{t:shape.archPart}», que también añade el recorte para una pared.",
   "windowIconTag": "Se crea a partir de un archivo SVG, PNG o JPG en su propia ventana y después se ajusta en la tarjeta «{t:iconTag.title}».",
   "windowQrCode": "Se crea a partir de un texto en su propia ventana.",
+  "windowLightLetters": "Se crean a partir de un texto, un cuerpo plano o un archivo SVG en su propia ventana; «Cambiar texto y ajustes» vuelve a abrirla.",
   "windowToolInsert": "Se crea a partir de una foto o un dibujo de las herramientas en su propia ventana, sobre una base Gridfinity o una caja simple; «{t:toolInsert.edit}» vuelve a abrir la ventana.",
   "boardWithCamera": "{t:sbcBoard.board}: una con cámara",
   "upThroughLid": "Cables planos, conector o lente de la cámara a través de la tapa: {on}",

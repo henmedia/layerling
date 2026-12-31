@@ -367,6 +367,10 @@
   "about": "A QR code as a printable body.",
   "example": "The Wi-Fi access for guests."
  },
+ "lightLetters": {
+  "about": "The parts of a glowing sign: for every letter a housing with room for an LED strip and a light cover.",
+  "example": "An OPEN sign for a café window."
+ },
  "star": {
   "about": "A star with 3 to 32 points.",
   "example": "A tree topper."

@@ -367,6 +367,10 @@
   "about": "Basılabilir bir gövde olarak QR kod.",
   "example": "Misafirler için Wi-Fi erişimi."
  },
+ "lightLetters": {
+  "about": "Işıklı bir tabelanın parçaları: her harf için içinde LED şeride yer olan bir kasa ve önüne gelen açık renkli bir kapak.",
+  "example": "Bir kafenin vitrini için OPEN tabelası."
+ },
  "star": {
   "about": "3 ila 32 köşeli bir yıldız.",
   "example": "Ağaç tepesi süsü."

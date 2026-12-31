@@ -23097,6 +23097,154 @@ svg.outlining .tool-insert-pocket:not(.dropped) {
   font-size: 12px;
 }
 
+/* The light letters window: the sign lit against the dark, whatever the theme, for a glowing sign is judged by its light. */
+.light-letters-panel .light-letters-preview {
+  display: grid;
+  height: 190px;
+  place-items: center;
+  padding: 8px;
+  background: #1c2129;
+  border: 1px solid #39424f;
+  border-radius: 8px;
+}
+
+.light-letters-preview > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+}
+
+.light-letters-base {
+  fill: #3a4452;
+}
+
+.light-letters-wall {
+  fill: #7d8a9b;
+}
+
+.light-letters-room {
+  fill: #ffe7a3;
+  filter: drop-shadow(0 0 5px rgba(255, 214, 120, 0.75));
+}
+
+.light-letters-opening {
+  fill: #e0b45c;
+}
+
+.light-letters-narrow {
+  fill: #e5484d;
+}
+
+.light-letters-strip {
+  fill: none;
+  stroke: #ff8a1f;
+  stroke-linecap: round;
+}
+
+.light-letters-hole {
+  fill: #1c2129;
+  stroke: #ffffff;
+}
+
+.light-letters-socket {
+  fill: #2c3542;
+  stroke: #7d8a9b;
+}
+
+/* The dots that are put elsewhere by hand, ringed so that they are seen on the light and on the dark. */
+.light-letters-handle {
+  fill: rgba(47, 140, 255, 0.35);
+  stroke: #2f8cff;
+  stroke-width: 2px;
+  vector-effect: non-scaling-stroke;
+  cursor: grab;
+  touch-action: none;
+}
+
+.light-letters-handle:hover,
+.light-letters-handle:focus-visible,
+.light-letters-handle.held {
+  fill: rgba(47, 140, 255, 0.7);
+  outline: none;
+}
+
+.light-letters-handle.held {
+  cursor: grabbing;
+}
+
+.light-letters-places {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.light-letters-places button {
+  flex: 1 1 auto;
+  padding: 7px 10px;
+  color: inherit;
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+
+.light-letters-places button:disabled {
+  opacity: 0.5;
+}
+
+.light-letters-panel .light-letters-preview.light-letters-stand-preview {
+  position: static;
+  height: 130px;
+}
+
+.light-letters-section {
+  margin-top: 6px;
+  padding-top: 10px;
+  font-size: 14px;
+  border-top: 1px solid var(--border);
+}
+
+.light-letters-notes {
+  display: grid;
+  gap: 4px;
+}
+
+.light-letters-panel .light-letters-warning {
+  color: #b02f17;
+}
+
+.light-letters-panel .light-letters-three {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.light-letters-panel .light-letters-widths {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
+/* The window is long: the button stays in reach, and on a high screen the picture in sight while a setting below it changes. */
+.light-letters-footer {
+  position: sticky;
+  /* Down to the window's edge, over the room round what scrolls. */
+  bottom: -14px;
+  z-index: 2;
+  display: grid;
+  margin: -6px 0 -14px;
+  padding: 8px 0 14px;
+  background: inherit;
+}
+
+@media (min-height: 760px) {
+  .light-letters-panel .light-letters-preview {
+    position: sticky;
+    top: -14px;
+    z-index: 2;
+  }
+}
+
+html[data-theme="dark"] .light-letters-panel .light-letters-warning {
+  color: #ff8a70;
+}
+
 html[data-theme="dark"] .tool-insert-paper select {
   color: #ddccb9;
   background: #35281b;

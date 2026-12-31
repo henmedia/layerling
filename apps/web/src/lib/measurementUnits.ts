@@ -623,6 +623,20 @@ export function formatCurrentLengthShort(valueMm: number) {
   return formatLengthShort(valueMm, lengthUnit);
 }
 
+/** The unit the workplane labels are shown in right now. */
+export const currentLengthUnit = () => lengthUnit;
+
+/**
+ * A least length as it is written down for somebody to type in: rounded up to what the unit shows in full (a 64th of an
+ * inch, or a hundredth of a unit), so what is typed is never a hair too little.
+ */
+export function leastLengthShown(valueMm: number, workspace: Pick<WorkplaneWorkspaceSettings, "units" | "scale"> & { inchFormat?: WorkplaneWorkspaceSettings["inchFormat"] }) {
+  const unit = lengthDisplayUnit(workspace);
+  if (unit.millimetersPerUnit <= 1) return valueMm;
+  const step = unit.millimetersPerUnit / (unit.label === "in" && showsInchFractions(workspace) ? 64 : 100);
+  return Math.ceil(valueMm / step - 1e-9) * step;
+}
+
 /** {@link formatLengthWithUnit} in the unit the workplane labels are shown in right now, for notices and error messages. */
 export function formatCurrentLengthWithUnit(valueMm: number, accuracy: MeasurementAccuracy = 2) {
   return formatLengthWithUnit(valueMm, { ...lengthUnit, accuracy });

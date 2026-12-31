@@ -3721,6 +3721,8 @@ export type WorkplaneShape = {
    * its window again and make it anew where it stands. On the group of the tray and its holes.
    */
   toolInsert?: import("@/lib/toolInsert").ToolInsertRecord;
+  /** Set on a bundle that is a glowing sign: its settings, and the outline it was made from when it is no text (editorLightLetters.ts). */
+  lightLetters?: import("@/lib/lightLetters").LightLettersRecord;
   /**
    * Set on a body made by wrapping around a cylinder (#106): its box is
    * centred on the cylinder's axis, and aligning, snapping and centring use
