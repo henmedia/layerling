@@ -1,6 +1,36 @@
 [
   {
     "title": {
+      "en": "Paint: smooth borders and a mirror",
+      "de": "Bemalen: Ränder glätten und Spiegeln",
+      "da": "Mal: udglat farvekanter og spejl"
+    },
+    "body": {
+      "en": "Where two colours meet in steps or waves, “Smooth borders” makes a smooth line of it, under the brush or for the whole body at once. The surface stays as it is, and lines in the view show the result first.\n\n“Mirror” paints the other side along with every stroke: two eyes, two ears or four paws in one go.",
+      "de": "Wo zwei Farben in Stufen oder Wellen aneinanderstoßen, macht „Ränder glätten“ daraus eine glatte Linie, unter dem Pinsel oder am ganzen Körper auf einmal. Die Oberfläche bleibt, wie sie ist, und Linien in der Ansicht zeigen das Ergebnis vorher.\n\n„Spiegeln“ malt bei jedem Strich die andere Seite mit: zwei Augen, zwei Ohren oder vier Pfoten in einem Zug.",
+      "da": "Hvor to farver mødes i trin eller bølger, laver “Udglat farvekanter” en glat linje, under penslen eller på hele emnet på én gang. Overfladen forbliver, som den er, og linjer i visningen viser resultatet først.\n\n“Spejl” maler den anden side med ved hvert strøg: to øjne, to ører eller fire poter på én gang."
+    },
+    "guide": {
+      "section": "paint"
+    }
+  },
+  {
+    "title": {
+      "en": "Tool insert: saved settings, shapes and PDFs as tools",
+      "de": "Werkzeugeinlage: gespeicherte Einstellungen, Formen und PDFs als Werkzeuge",
+      "da": "Værktøjsindsats: gemte indstillinger, former og PDF'er som værktøj"
+    },
+    "body": {
+      "en": "A new insert starts with the settings of the last one, and you can save settings under a name for a matching insert later.\n\nThe pockets can now also come from the selected shapes of your design or from a PDF, such as a scan of traced tools: it comes in at its true size. With Gridfinity there are half cells of 21 mm.",
+      "de": "Eine neue Einlage beginnt mit den Einstellungen der letzten, und du kannst Einstellungen unter einem Namen speichern, für eine passende Einlage später.\n\nDie Taschen können jetzt auch aus den ausgewählten Formen deines Entwurfs kommen oder aus einem PDF, etwa dem Scan umrandeter Werkzeuge: Es kommt in wahrer Größe herein. Mit Gridfinity gibt es halbe Zellen von 21 mm.",
+      "da": "En ny indsats begynder med indstillingerne fra den sidste, og du kan gemme indstillinger under et navn til en matchende indsats senere.\n\nLommerne kan nu også komme fra de valgte former i dit design eller fra en PDF, for eksempel en scanning af optegnet værktøj: den kommer ind i sand størrelse. Med Gridfinity er der halve celler på 21 mm."
+    },
+    "guide": {
+      "section": "toolInsert"
+    }
+  },
+  {
+    "title": {
       "en": "Bambu H2D and X2D: see what only one nozzle reaches",
       "de": "Bambu H2D und X2D: sehen, was nur eine Düse erreicht",
       "da": "Bambu H2D og X2D: se hvad kun den ene dyse når"
@@ -296,6 +326,36 @@
     },
     "guide": {
       "chapter": "view"
+    }
+  },
+  {
+    "title": {
+      "en": "Memory bar in the footer: can be switched off",
+      "de": "Füllstandsanzeige in der Fußzeile: abschaltbar",
+      "da": "Hukommelsesbjælke i sidefoden: kan slås fra"
+    },
+    "body": {
+      "en": "The settings have a switch for the small memory bar in the footer. Switched off, it only comes back once it turns orange.",
+      "de": "In den Einstellungen gibt es einen Schalter für die kleine Füllstandsanzeige in der Fußzeile. Abgeschaltet kommt sie erst wieder, wenn sie orange wird.",
+      "da": "Indstillingerne har en kontakt til den lille hukommelsesbjælke i sidefoden. Slået fra kommer den først igen, når den bliver orange."
+    },
+    "guide": {
+      "section": "settingsView"
+    }
+  },
+  {
+    "title": {
+      "en": "Movable figure: the head goes on more easily when it is large",
+      "de": "Bewegliche Figur: Der Kopf geht bei großen Figuren leichter drauf",
+      "da": "Bevægelig figur: hovedet går lettere på store figurer"
+    },
+    "body": {
+      "en": "On movable figures larger than normal, the hole in the head is a little wider by itself. The normal and the mini size stay as they were.",
+      "de": "Bei beweglichen Figuren über Normalgröße ist das Loch im Kopf von selbst etwas weiter. Die normale und die Mini-Größe bleiben, wie sie waren.",
+      "da": "På bevægelige figurer større end normalt er hullet i hovedet lidt bredere af sig selv. Den normale størrelse og ministørrelsen er, som de var."
+    },
+    "guide": {
+      "section": "brick"
     }
   }
 ]
