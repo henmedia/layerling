@@ -6,6 +6,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+- **Shape library: the knurl stands under Mechanics & moving parts (Discussion #3266, nv1954-design):** It is a grip for knobs and tool handles and stood among the decorative outlines. The guide lists it there too. The start page and the README now name bearings among the mechanical shapes.
+
 - **A Discord server for the German community:** With the program in German, the footer now links it beside the forum, and a note on the start page tells about it. The server is run by a user, not by the layerling project.
 
 - **A long history of a large design takes a fraction of the room (Discussion #3224, uninteressant2026):** Every history step used to store every body again, and all of it was packed again at each save. A large design with a long history now stores each unchanged body once. With the reported design the data fell from 46 to 3 MB, the copy kept in the browser from 6.8 to 4.0 MB, and while it saves again the longest stop is under 0.1 seconds (about 0.3 before). Such a file needs this version or a newer one to open; small designs are written as before.
