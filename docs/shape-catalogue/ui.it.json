@@ -18,6 +18,7 @@
   "noteArchPart": "Stile e modello si scelgono nella scheda «{t:shape.archPart}», che aggiunge anche l'apertura nel muro.",
   "windowIconTag": "Si crea da un file SVG, PNG o JPG in una finestra tutta sua, poi si regola nella scheda «{t:iconTag.title}».",
   "windowQrCode": "Si crea da un testo in una finestra tutta sua.",
+  "windowLightLetters": "Si creano da un testo, un corpo piatto o un file SVG in una finestra tutta loro; «Modifica testo e impostazioni» riapre la finestra.",
   "windowToolInsert": "Si crea da una foto o un disegno degli attrezzi in una finestra tutta sua, su una base Gridfinity o su una semplice scatola; «{t:toolInsert.edit}» riapre la finestra.",
   "boardWithCamera": "{t:sbcBoard.board}: una con fotocamera",
   "upThroughLid": "Cavi piatti, connettore o obiettivo della fotocamera attraverso il coperchio: {on}",

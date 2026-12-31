@@ -18,6 +18,7 @@
   "noteArchPart": "A stílus és a modell a(z) „{t:shape.archPart}” kártyán választható ki, ott adható hozzá a falkivágás is.",
   "windowIconTag": "SVG, PNG vagy JPG fájlból készül egy külön ablakban, majd a(z) „{t:iconTag.title}” kártyán állítható be.",
   "windowQrCode": "Szövegből készül egy külön ablakban.",
+  "windowLightLetters": "Szövegből, lapos testből vagy SVG-fájlból készül egy külön ablakban; a „Szöveg és beállítások módosítása” újra megnyitja az ablakot.",
   "windowToolInsert": "A szerszámok fényképéből vagy rajzából készül egy külön ablakban, Gridfinity vagy egyszerű doboz alapon; a(z) „{t:toolInsert.edit}” újra megnyitja az ablakot.",
   "boardWithCamera": "{t:sbcBoard.board}: kamerás modell",
   "upThroughLid": "Szalagkábelek, tűsor vagy kameralencse felfelé a fedélen át: {on}",

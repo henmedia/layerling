@@ -359,6 +359,10 @@
   "about": "En QR-kode som en form, der kan printes.",
   "example": "Wi-Fi-adgangen til gæster."
  },
+ "lightLetters": {
+  "about": "Delene til et lysskilt: til hvert bogstav et kabinet med plads til et LED-bånd og et lyst låg til forsiden.",
+  "example": "Et OPEN-skilt til vinduet i en café."
+ },
  "star": {
   "about": "En stjerne med 3 til 32 takker.",
   "example": "En topstjerne til juletræet."

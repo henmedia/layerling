@@ -18,6 +18,7 @@
   "noteArchPart": "Style and model are picked in the {t:shape.archPart} card, which also adds the cut-out for a wall.",
   "windowIconTag": "Made from an SVG, PNG or JPG file in a window of its own, then adjusted in the {t:iconTag.title} card.",
   "windowQrCode": "Made from a text in a window of its own.",
+  "windowLightLetters": "Made from a text, a flat body or an SVG file in a window of its own; “Change text and settings” opens the window again.",
   "windowToolInsert": "Made from a photo or drawing of the tools in a window of its own, on a Gridfinity or a plain box base; “{t:toolInsert.edit}” opens the window again.",
   "boardWithCamera": "{t:sbcBoard.board}: one with a camera",
   "upThroughLid": "Ribbon cables, header or camera lens up through the lid: {on}",

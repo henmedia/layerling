@@ -359,6 +359,10 @@
   "about": "Ein QR-Code als druckbarer Körper.",
   "example": "Der WLAN-Zugang für Gäste."
  },
+ "lightLetters": {
+  "about": "Die Teile einer Leuchtschrift: für jeden Buchstaben ein Gehäuse mit Platz für einen LED-Streifen und eine helle Abdeckung für vorne.",
+  "example": "Ein OPEN-Schild für das Schaufenster eines Cafés."
+ },
  "star": {
   "about": "Ein Stern mit 3 bis 32 Zacken.",
   "example": "Eine Christbaumspitze."

@@ -18,6 +18,7 @@
   "noteArchPart": "Le style et le modèle se choisissent dans la carte « {t:shape.archPart} », qui ajoute aussi la découpe dans un mur.",
   "windowIconTag": "Créé à partir d'un fichier SVG, PNG ou JPG dans sa propre fenêtre, puis ajusté dans la carte « {t:iconTag.title} ».",
   "windowQrCode": "Créé à partir d'un texte dans sa propre fenêtre.",
+  "windowLightLetters": "Créées à partir d'un texte, d'un corps plat ou d'un fichier SVG dans leur propre fenêtre ; « Modifier le texte et les réglages » rouvre la fenêtre.",
   "windowToolInsert": "Créé à partir d'une photo ou d'un dessin des outils dans sa propre fenêtre, sur une base Gridfinity ou une simple boîte ; « {t:toolInsert.edit} » rouvre la fenêtre.",
   "boardWithCamera": "{t:sbcBoard.board} : un modèle avec caméra",
   "upThroughLid": "Nappes, connecteur ou objectif de caméra à travers le couvercle : {on}",

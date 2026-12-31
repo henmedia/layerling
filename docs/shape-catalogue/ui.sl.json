@@ -18,6 +18,7 @@
  "noteArchPart": "Slog in del izbereš na kartici »{t:shape.archPart}«, ki doda tudi odprtino v steni.",
  "windowIconTag": "Nastane iz datoteke SVG, PNG ali JPG v svojem oknu, nato jo prilagodiš na kartici »{t:iconTag.title}«.",
  "windowQrCode": "Nastane iz besedila v svojem oknu.",
+ "windowLightLetters": "Nastanejo iz besedila, ravnega telesa ali datoteke SVG v svojem oknu; »Spremeni besedilo in nastavitve« znova odpre okno.",
  "windowToolInsert": "Nastane v svojem oknu iz fotografije ali risbe orodja, na osnovi Gridfinity ali navadne škatle; »{t:toolInsert.edit}« znova odpre okno.",
  "boardWithCamera": "{t:sbcBoard.board}: model s kamero",
  "upThroughLid": "Ploščati kabli, letvica s pini ali objektiv kamere navzgor skozi pokrov: {on}",

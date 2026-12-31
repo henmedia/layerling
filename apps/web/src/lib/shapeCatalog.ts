@@ -521,6 +521,19 @@ export const qrCodeAsset: ToolbarShapeAsset = {
 };
 
 /**
+ * Light letters: the parts of a glowing sign, a housing for an LED strip and a light cover for every letter. Like the QR
+ * code, the library entry opens a window for the text and the choices; the kind only names its picture.
+ */
+export const lightLettersAsset: ToolbarShapeAsset = {
+  id: "lightLetters",
+  name: "Light letters",
+  src: "assets/editor/shape-icons-gray/lightLetters.png",
+  menuIcon: "assets/editor/shape-icons-gray/lightLetters.png",
+  kind: "text",
+  color: "#2f3640",
+};
+
+/**
  * The SBC board (#1098): a single-board computer true to size, to build a case around. The library
  * entry places the default board; the kind only names its picture.
  */
@@ -951,7 +964,7 @@ export const brickLibraryAssets: ToolbarShapeAsset[] = BRICK_LIBRARY_ENTRIES.fil
   ...(brickIsCutter(brickEntrySettings(entry.id).brickType) ? { hole: true } : {}),
 }));
 
-export const libraryShapeAssets: ToolbarShapeAsset[] = [threadInsertLibraryAsset, magnetPocketLibraryAsset, drillJigLibraryAsset, ...toolbarShapeAssets.flatMap((asset) => (asset.id === "text" ? [asset, nameTagAsset, iconTagAsset, qrCodeAsset] : asset.id === "gridfinity" ? [asset, toolInsertAsset] : asset.id === "port" ? [asset, sbcBoardAsset, fanAsset, stepperMotorAsset, linearRailAsset, energyChainAsset] : asset.id === "hinge" ? [asset, foldingHandleAsset] : asset.id === "finishingWasher" ? [washerAsset, asset] : asset.id === "gear" ? [asset, wormGearSetAsset] : asset.id === "pulley" ? [asset, ropePulleyAsset] : asset.id === "vase" ? [asset, planterAsset, lampshadeAsset] : asset.id === "skadis" ? [asset, skadisBinAsset, skadisCupAsset, skadisBoardAsset, skadisRailAsset, skadisRailPegAsset, skadisOpenGridAsset, skadisOpenGridSnapAsset, skadisOpenGridConnectorAsset, skadisTClipAsset, skadisTClipSeatAsset, skadisJoinerAsset, skadisEdgeJoinerAsset, skadisSnapPegAsset, frenchCleatAsset] : asset.id === "round-roof" ? [roofAsset, asset] : asset.id === "archPart" ? [asset, ...archPartLibraryAssets] : asset.id === "brick" ? [asset, ...brickLibraryAssets] : asset.id === "doubleCountersink" ? [] : [asset]))];
+export const libraryShapeAssets: ToolbarShapeAsset[] = [threadInsertLibraryAsset, magnetPocketLibraryAsset, drillJigLibraryAsset, ...toolbarShapeAssets.flatMap((asset) => (asset.id === "text" ? [asset, nameTagAsset, iconTagAsset, qrCodeAsset, lightLettersAsset] : asset.id === "gridfinity" ? [asset, toolInsertAsset] : asset.id === "port" ? [asset, sbcBoardAsset, fanAsset, stepperMotorAsset, linearRailAsset, energyChainAsset] : asset.id === "hinge" ? [asset, foldingHandleAsset] : asset.id === "finishingWasher" ? [washerAsset, asset] : asset.id === "gear" ? [asset, wormGearSetAsset] : asset.id === "pulley" ? [asset, ropePulleyAsset] : asset.id === "vase" ? [asset, planterAsset, lampshadeAsset] : asset.id === "skadis" ? [asset, skadisBinAsset, skadisCupAsset, skadisBoardAsset, skadisRailAsset, skadisRailPegAsset, skadisOpenGridAsset, skadisOpenGridSnapAsset, skadisOpenGridConnectorAsset, skadisTClipAsset, skadisTClipSeatAsset, skadisJoinerAsset, skadisEdgeJoinerAsset, skadisSnapPegAsset, frenchCleatAsset] : asset.id === "round-roof" ? [roofAsset, asset] : asset.id === "archPart" ? [asset, ...archPartLibraryAssets] : asset.id === "brick" ? [asset, ...brickLibraryAssets] : asset.id === "doubleCountersink" ? [] : [asset]))];
 
 /**
  * The colour a new shape of this asset starts with: the asset's own, unless the shape
@@ -3437,6 +3450,7 @@ const GENERATED_NAME_KEYS: Record<string, MessageKey> = {
   "QR code": "shape.qrCode",
   "QR plate": "shape.qrPlate",
   "Tool insert": "shape.toolInsert",
+  "Light letters": "shape.lightLetters",
   // The two VESA cards of 1.198.0 became one; plates made from them keep their generated names.
   "VESA plate 75 x 75": "shape.vesaPlate75",
   "VESA plate 100 x 100": "shape.vesaPlate100",
@@ -3535,11 +3549,23 @@ function chainPieceLabel(shape: NamedShape, name: string, language: Language = g
   return match[1] === "Link" ? translate(language, "energyChain.link", { number: match[2] }) : `${translate(language, "energyChain.door")} ${match[2]}`;
 }
 
+/** The parts of a sign of light letters, with their letter or number: "Housing O", "Cover 3", or "Back" for the one plate of all. */
+const LIGHT_LETTER_PART = /^(Housing|Cover|Front|Wall|Back|Stand)(?: (\d{1,3}|\S{1,2}))?$/u;
+
+function lightLetterPartLabel(name: string, language: Language): string | undefined {
+  const match = LIGHT_LETTER_PART.exec(name);
+  if (!match) return undefined;
+  const part = translate(language, `lightLetters.part.${match[1].toLowerCase()}` as MessageKey);
+  return match[2] ? translate(language, "lightLetters.part.named", { part, letter: match[2] }) : part;
+}
+
 /** The interface wording of a name the editor handed out itself, or undefined for any other name. */
 function generatedNameLabel(name: string, partsToo = true, language: Language = getLanguage()): string | undefined {
   const key = Object.prototype.hasOwnProperty.call(GENERATED_NAME_KEYS, name) ? GENERATED_NAME_KEYS[name] : undefined;
   if (key) return translate(language, key);
   if (partsToo && Object.prototype.hasOwnProperty.call(PART_NAME_KEYS, name)) return translate(language, PART_NAME_KEYS[name]);
+  const lightPart = partsToo ? lightLetterPartLabel(name, language) : undefined;
+  if (lightPart) return lightPart;
   for (const [pattern, numbered] of NUMBERED_NAME_KEYS) {
     const match = pattern.exec(name);
     // "Pin 1" is an everyday name: like the parts above it is only shown in the language.

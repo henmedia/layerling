@@ -359,6 +359,10 @@
   "about": "QR-kód nyomtatható testként.",
   "example": "Wi-Fi-hozzáférés a vendégeknek."
  },
+ "lightLetters": {
+  "about": "Egy világító felirat részei: minden betűhöz egy ház, benne hely a LED-szalagnak, és egy világos előlap.",
+  "example": "Egy OPEN felirat egy kávézó kirakatába."
+ },
  "star": {
   "about": "3–32 ágú csillag.",
   "example": "Karácsonyfacsúcsdísz."

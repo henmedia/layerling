@@ -125,11 +125,11 @@ const ALLOWED_EXCEPTIONS: Record<string, { langs: string[]; reason: string }> = 
     langs: ["cs"],
     reason: "States that the button shows the tag count without quoting 'Make 12 name tags'",
   },
-  "08-text.md#16:6": {
+  "08-text.md#17:6": {
     langs: ["cs", "ru", "uk"],
     reason: "Written as compound word ('six-dot' / шеститочечные / šestibodové)",
   },
-  "08-text.md#16:8": {
+  "08-text.md#17:8": {
     langs: ["cs", "ru", "uk"],
     reason: "Written as compound word ('eight-dot' / восьмиточечные / osmibodové)",
   },

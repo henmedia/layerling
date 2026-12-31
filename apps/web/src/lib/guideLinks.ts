@@ -71,6 +71,7 @@ export const GUIDE_SECTIONS = {
   textLayers: { chapter: "text", "pt-br": "camadas-e-etiquetas-de-nome", de: "schichten-und-namensschilder", en: "layers-and-name-tags", nl: "lagen-en-naambordjes", ru: "sloi-i-birki-s-imenem", cs: "vrstvy-a-jmenovky", sl: "plasti-in-napisi-z-imenom", hu: "retegek-es-nevcimkek", es: "capas-y-placas-con-nombre", sv: "lager-och-namnskyltar", uk: "shari-y-imenni-birki" },
   iconTag: { chapter: "text", "pt-br": "etiquetas-de-icone", da: "ikonskilte", de: "symbolschilder", en: "icon-tags", nl: "icoonbordjes", ru: "birki-so-znachkom", cs: "stitky-se-symbolem", sl: "simbolne-oznake", hu: "ikoncimkek", es: "placas-con-icono", sv: "ikonskyltar", uk: "birki-z-ikonkoyu" },
   qrCode: { chapter: "text", "pt-br": "qr-codes", de: "qr-codes", en: "qr-codes", nl: "qr-codes", fr: "codes-qr", ru: "qr-kody", cs: "qr-kody", sl: "kode-qr", hu: "qr-kodok", es: "codigos-qr", sv: "qr-koder", uk: "qr-kodi" },
+  lightLetters: { chapter: "text", en: "light-letters", cs: "svetelna-pismena", da: "lysbogstaver", de: "leuchtbuchstaben", es: "letras-luminosas", fi: "valokirjaimet", fr: "lettres-lumineuses", hu: "vilagito-betuk", it: "lettere-luminose", ja: "led", ko: "led", ms: "huruf-berlampu", nb: "lysbokstaver", nl: "lichtletters", pl: "litery-swietlne", "pt-br": "letras-luminosas", "pt-pt": "letras-luminosas", ro: "litere-luminoase", ru: "svetovye-bukvy", sl: "svetlobne-crke", sv: "ljusbokstaever", tr: "is-kl-harfler", uk: "svitlovi-literi" },
   braille: { chapter: "text", en: "braille", de: "braille", cs: "braillovo-pismo", da: "punktskrift", es: "braille", fi: "pistekirjoitus", fr: "braille", hu: "braille-iras", it: "braille", ms: "braille", nb: "punktskrift", nl: "braille", pl: "pismo-braille-a", "pt-br": "braille", "pt-pt": "braille", ro: "braille", ru: "shrift-braylya", sl: "braillova-pisava", sv: "punktskrift", tr: "braille", uk: "shrift-braylya" },
   myShapes: { chapter: "shapes", "pt-br": "formas-personalizadas", de: "eigene-formen", en: "custom-shapes", nl: "eigen-vormen", ru: "sobstvennye-figury", cs: "vlastni-tvary", sl: "oblike-po-meri", hu: "sajat-alakzatok", es: "formas-personalizadas", sv: "egna-former", uk: "vlasni-figuri" },
   newFromSelection: { chapter: "shapes", cs: "novy-navrh-z-vyberu", da: "nyt-design-fra-markering", de: "neuer-entwurf-aus-der-auswahl", en: "new-design-from-selection", es: "nuevo-diseno-desde-la-seleccion", fi: "uusi-malli-valinnasta", fr: "nouveau-design-depuis-la-selection", hu: "uj-terv-a-kijeloelesbol", it: "nuovo-progetto-dalla-selezione", ms: "reka-bentuk-baharu-daripada-pilihan", nb: "nytt-design-fra-utvalg", nl: "nieuw-ontwerp-uit-selectie", pl: "nowy-projekt-z-zaznaczenia", "pt-br": "novo-projeto-da-selecao", "pt-pt": "novo-projeto-a-partir-da-selecao", ro: "proiect-nou-din-selectie", ru: "novyy-proekt-iz-vydelennogo", sl: "nov-nacrt-iz-izbora", sv: "ny-design-fran-markering", tr: "secimden-yeni-tasar-m", uk: "noviy-proyekt-iz-vibranogo" },
@@ -269,6 +270,7 @@ type GuideShape = {
   foldingHandle?: unknown;
   frenchCleat?: unknown;
   energyChain?: unknown;
+  lightLetters?: unknown;
 };
 
 export function guideSectionForShape(shape: GuideShape): GuideSection {
@@ -278,6 +280,8 @@ export function guideSectionForShape(shape: GuideShape): GuideSection {
   if (shape.layeredIcon && shape.groupedShapes?.length) return "iconTag";
   // A QR code (#553), alone or on its plate, is explained with the texts and tags.
   if (shape.qrCode) return "qrCode";
+  // Light letters are a bundle, but they are explained with the texts too.
+  if (shape.lightLetters) return "lightLetters";
   // An SBC board (#1098) is a group, but it is explained next to the port openings.
   if (shape.sbcBoard) return "sbcBoard";
   // A stepper motor has its section right after them.

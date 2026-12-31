@@ -151,6 +151,26 @@
   },
   {
     "title": {
+      "en": "Light letters: your own glowing sign",
+      "de": "Leuchtbuchstaben: dein eigenes Leuchtschild",
+      "da": "Lysbogstaver: dit eget lysende skilt"
+    },
+    "body": {
+      "en": "Type a word and get the parts of a glowing sign: for every letter a housing with room for an LED strip, and a light cover for its front. Any font works, and so does the outline of a flat body or an SVG. You find it under Lettering & signs.\n\nThe window shows the sign lit while you set it up and says how long the strip has to be. Hang the sign on screws or keyholes, join the letters with a bar or a plate, or let it stand on sockets. The dots for the holes and the cable can be dragged.\n\nPrint one letter first and see whether the cover and the strip fit.",
+      "de": "Tippe ein Wort und du bekommst die Teile eines Leuchtschilds: für jeden Buchstaben ein Gehäuse mit Platz für einen LED-Streifen und eine helle Abdeckung für vorne. Jede Schrift geht, ebenso der Umriss eines flachen Körpers oder ein SVG. Du findest es unter „Schrift & Schilder“.\n\nDas Fenster zeigt das Schild beim Einstellen beleuchtet und sagt, wie lang der Streifen sein muss. Häng das Schild an Schrauben oder Schlüssellöcher, verbinde die Buchstaben mit einer Leiste oder Platte oder stell es auf Sockel. Die Punkte für Löcher und Kabel lassen sich ziehen.\n\nDrucke zuerst einen Buchstaben und schau, ob Abdeckung und Streifen passen.",
+      "da": "Skriv et ord, og få delene til et lysende skilt: til hvert bogstav et hus med plads til et LED-bånd og et lyst låg til forsiden. Alle skrifttyper virker, og det gør omridset af et fladt legeme eller en SVG også. Du finder det under Tekst og skilte.\n\nVinduet viser skiltet tændt, mens du indstiller det, og siger, hvor langt båndet skal være. Hæng skiltet på skruer eller nøglehuller, forbind bogstaverne med en skinne eller en plade, eller lad det stå på sokler. Prikkerne til huller og kabel kan trækkes.\n\nPrint først ét bogstav, og se, om låget og båndet passer."
+    },
+    "image": {
+      "file": "light-letters.jpg",
+      "width": 1200,
+      "height": 330
+    },
+    "guide": {
+      "section": "lightLetters"
+    }
+  },
+  {
+    "title": {
       "en": "Presentation: pull the parts apart",
       "de": "Präsentation: die Teile auseinanderziehen",
       "da": "Præsentation: træk delene fra hinanden"

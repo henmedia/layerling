@@ -18,6 +18,7 @@
   "noteArchPart": "Stilul și modelul se aleg în cardul „{t:shape.archPart}”, care adaugă și decupajul pentru un perete.",
   "windowIconTag": "Se face dintr-un fișier SVG, PNG sau JPG într-o fereastră proprie, apoi se ajustează în cardul „{t:iconTag.title}”.",
   "windowQrCode": "Se face dintr-un text într-o fereastră proprie.",
+  "windowLightLetters": "Se fac dintr-un text, un corp plat sau un fișier SVG într-o fereastră proprie; „Modifică textul și setările” deschide din nou fereastra.",
   "windowToolInsert": "Se face dintr-o fotografie sau un desen al sculelor într-o fereastră proprie, pe o bază Gridfinity sau pe o bază simplă; „{t:toolInsert.edit}” deschide din nou fereastra.",
   "boardWithCamera": "{t:sbcBoard.board}: una cu cameră",
   "upThroughLid": "Cabluri plate, conector cu pini sau obiectivul camerei în sus prin capac: {on}",
