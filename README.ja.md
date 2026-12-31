@@ -65,6 +65,8 @@
 
 **[layerling でできることのすべて](https://layerling.com/guide/ja/features.html)** – すべてのオプションを載せた完全な一覧が、ユーザーガイドにあります。
 
+**[すべての図形と設定（PDF）](https://layerling.com/downloads/layerling-shapes-ja.pdf)** – ライブラリのすべての図形について、各設定とその範囲、働きを一覧にしています。
+
 > **AI がいっしょに作ってくれます。** layerling には MCP サーバーが付属しています。Claude、Codex、Antigravity などの AI クライアントは、開いている
 > エディターを見て、あなたが見ている前でその中で作ります：シェイプを追加し、寸法を変え、エッジを丸め、シーンを読み取ります。
 > これは自分で動かすコピーで使えます。layerling.com では AI 接続はオフです。設定は [layerling MCP スキル](#layerling-mcp-スキル)を参照してください。いちばん

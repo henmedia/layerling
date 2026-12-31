@@ -65,6 +65,8 @@ Voit myös **ajaa sitä itse**: asenna se sovellukseksi (silloin se käynnistyy 
 
 **[Kaikki, mitä layerling osaa](https://layerling.com/guide/fi/features.html)** – täydellinen luettelo kaikkine asetuksineen käyttöoppaassa.
 
+**[Kaikki muodot ja niiden asetukset (PDF)](https://layerling.com/downloads/layerling-shapes-fi.pdf)** – kirjaston jokainen muoto kaikkine asetuksineen, niiden arvoalueineen ja vaikutuksineen.
+
 > **Tekoäly voi rakentaa kanssasi.** layerlingin mukana tulee MCP-palvelin: Claude, Codex, Antigravity ja muut tekoälyasiakkaat näkevät avoimen
 > editorisi ja rakentavat siinä, kun katsot vierestä – lisäävät muotoja, muuttavat mittoja, pyöristävät särmiä ja lukevat näkymän takaisin. Se toimii kopiossa,
 > jota ajat itse; osoitteessa layerling.com tekoäly-yhteys on pois käytöstä. Käyttöönotto: [layerlingin MCP-taito](#layerlingin-mcp-taito). Helpoin

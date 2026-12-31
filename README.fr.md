@@ -65,6 +65,8 @@ Vous pouvez aussi **le faire tourner vous-même** : l'installer comme une applic
 
 **[Tout ce que layerling sait faire](https://layerling.com/guide/fr/features.html)** – la liste complète, avec chaque option, dans le guide d'utilisation.
 
+**[Toutes les formes et leurs réglages (PDF)](https://layerling.com/downloads/layerling-shapes-fr.pdf)** – chaque forme de la bibliothèque avec chaque réglage, sa plage et son effet.
+
 > **Une IA peut construire avec vous.** layerling embarque un serveur MCP : Claude, Codex, Antigravity et d'autres clients IA voient votre
 > éditeur ouvert et y construisent pendant que vous regardez – ajouter des formes, changer des mesures, arrondir des arêtes, relire la scène. Cela fonctionne sur une copie
 > que vous faites tourner vous-même ; sur layerling.com, la connexion IA est désactivée. Configuration : [layerling MCP Skill](#layerling-mcp-skill). Le plus

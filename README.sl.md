@@ -65,6 +65,8 @@ Lahko ga tudi **poganjaš sam**: namesti ga kot aplikacijo (takrat se zažene br
 
 **[Vse, kar layerling zna](https://layerling.com/guide/sl/features.html)** – celoten seznam z vsemi možnostmi v uporabniškem priročniku.
 
+**[Vse oblike in njihove nastavitve (PDF)](https://layerling.com/downloads/layerling-shapes-sl.pdf)** – vsaka oblika iz knjižnice z vsako nastavitvijo, njenim razponom in učinkom.
+
 > **Umetna inteligenca lahko gradi skupaj s teboj.** layerling vključuje strežnik MCP: Claude, Codex, Antigravity in drugi pomočniki z umetno inteligenco vidijo tvoj odprti
 > urejevalnik in v njem gradijo, medtem ko ti gledaš – dodajajo oblike, spreminjajo mere, zaobljajo robove, berejo prizor. To deluje na kopiji,
 > ki jo poganjaš sam; na layerling.com je povezava z umetno inteligenco izklopljena. Nastavitev: [spretnost layerling MCP](#spretnost-layerling-mcp). Najlažja

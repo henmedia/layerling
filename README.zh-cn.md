@@ -65,6 +65,8 @@
 
 **[layerling 的全部功能](https://layerling.com/guide/zh-cn/features.html)** – 完整的列表和每一个选项，都在用户指南里。
 
+**[全部形状及其设置（PDF）](https://layerling.com/downloads/layerling-shapes-zh-cn.pdf)** – 形状库中的每个形状及其全部设置、取值范围和作用。
+
 > **AI 可以和你一起建模。** layerling 自带 MCP 服务器。Claude、Codex、Antigravity 之类的 AI 客户端能看到打开的
 > 编辑器并在其中操作，你看着它完成：添加形状、修改尺寸、倒圆角、读回场景。它在你自己运行的副本上使用；
 > 在 layerling.com 上，AI 连接是关闭的。设置方法见 [layerling MCP Skill](#layerling-mcp-skill)。最简单的

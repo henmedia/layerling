@@ -65,6 +65,8 @@ Poți și să **îl rulezi tu**: instalează-l ca aplicație (atunci pornește f
 
 **[Tot ce poate face layerling](https://layerling.com/guide/ro/features.html)** – lista completă, cu toate opțiunile, în ghidul utilizatorului.
 
+**[Toate formele și setările lor (PDF)](https://layerling.com/downloads/layerling-shapes-ro.pdf)** – fiecare formă din bibliotecă cu fiecare setare, intervalul ei și ce face.
+
 > **Un AI poate construi împreună cu tine.** layerling vine cu un server MCP: Claude, Codex, Antigravity și alți clienți AI văd editorul
 > tău deschis și construiesc în el în timp ce te uiți – adaugă forme, schimbă cote, rotunjesc muchii, citesc scena. Funcționează pe o copie
 > pe care o rulezi tu; pe layerling.com conexiunea AI este oprită. Configurare: [layerling MCP Skill](#layerling-mcp-skill). Cel mai

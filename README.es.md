@@ -65,6 +65,8 @@ También puedes **tenerlo tú mismo**: instalarlo como aplicación (entonces arr
 
 **[Todo lo que layerling puede hacer](https://layerling.com/guide/es/features.html)** – la lista completa, con todas las opciones, en la guía de usuario.
 
+**[Todas las formas y sus ajustes (PDF)](https://layerling.com/downloads/layerling-shapes-es.pdf)** – cada forma de la biblioteca con cada ajuste, su rango y qué hace.
+
 > **Una IA puede construir contigo.** layerling trae un servidor MCP: Claude, Codex, Antigravity y otros clientes de IA ven tu
 > editor abierto y construyen en él mientras miras: añaden formas, cambian medidas, redondean aristas y leen la escena de
 > vuelta. Funciona con una copia que ejecutes tú mismo; en layerling.com la conexión con la IA está desactivada. Configuración:

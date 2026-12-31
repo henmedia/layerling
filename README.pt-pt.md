@@ -65,6 +65,8 @@ Também podes **executá-lo por tua conta**: instalá-lo como aplicação (que d
 
 **[Tudo o que o layerling faz](https://layerling.com/guide/pt-pt/features.html)** – a lista completa, com todas as opções, no guia do utilizador.
 
+**[Todas as formas e as suas definições (PDF)](https://layerling.com/downloads/layerling-shapes-pt-pt.pdf)** – cada forma da biblioteca com cada definição, o seu intervalo e o que faz.
+
 > **Uma IA pode construir contigo.** O layerling inclui um servidor MCP: o Claude, o Codex, o Antigravity e outros clientes de IA veem o teu
 > editor aberto e constroem nele enquanto observas – adicionam formas, mudam medidas, arredondam arestas, leem a cena. Funciona numa cópia que
 > executas por tua conta; em layerling.com a ligação à IA está desativada. Configuração: [Skill MCP do layerling](#skill-mcp-do-layerling). A forma

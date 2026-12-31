@@ -65,6 +65,8 @@ Je kunt het ook **zelf draaien**: installeer het als app (dan start het ook zond
 
 **[Alles wat layerling kan](https://layerling.com/guide/nl/features.html)** – de volledige lijst, met elke optie, in de handleiding.
 
+**[Alle vormen en hun instellingen (PDF)](https://layerling.com/downloads/layerling-shapes-nl.pdf)** – elke vorm uit de bibliotheek met elke instelling, het bereik en wat die doet.
+
 > **Een AI kan met je meebouwen.** layerling heeft een MCP-server aan boord: Claude, Codex, Antigravity en andere AI-clients zien je open
 > editor en bouwen erin terwijl jij meekijkt – vormen toevoegen, maten aanpassen, randen afronden, de scène uitlezen. Dit draait op een kopie
 > die je zelf draait; op layerling.com staat de AI-koppeling uit. Installatie: [layerling MCP Skill](#layerling-mcp-skill). Het makkelijkst

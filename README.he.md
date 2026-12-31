@@ -65,6 +65,8 @@
 
 **[כל מה ש-layerling יודעת לעשות](https://layerling.com/guide/he/features.html)** – הרשימה המלאה, עם כל האפשרויות, במדריך למשתמש.
 
+**[כל הצורות וההגדרות שלהן (PDF)](https://layerling.com/downloads/layerling-shapes-he.pdf)** – כל צורה בספרייה עם כל הגדרה, הטווח שלה ומה שהיא עושה.
+
 > **‏AI יכול לבנות יחד איתכם.** ‏layerling מגיעה עם שרת MCP: ‏Claude,‏ Codex,‏ Antigravity ולקוחות AI אחרים רואים את העורך
 > הפתוח שלכם ובונים בו בזמן שאתם צופים – מוסיפים צורות, משנים מידות, מעגלים קצוות וקוראים בחזרה את הסצנה. זה פועל על עותק
 > שאתם מריצים בעצמכם; ב-layerling.com חיבור ה-AI כבוי. הגדרה: [layerling MCP Skill](#layerling-mcp-skill). הדרך הקלה

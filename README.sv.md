@@ -65,6 +65,8 @@ Du kan också **köra det själv**: installera det som en app (då startar det u
 
 **[Allt layerling kan göra](https://layerling.com/guide/sv/features.html)** – den fullständiga listan, med alla alternativ, i användarhandboken.
 
+**[Alla former och deras inställningar (PDF)](https://layerling.com/downloads/layerling-shapes-sv.pdf)** – varje form i biblioteket med varje inställning, dess område och vad den gör.
+
 > **En AI kan bygga tillsammans med dig.** layerling skickar med en MCP-server: Claude, Codex, Antigravity och andra AI-klienter ser din öppna
 > redigerare och bygger i den medan du tittar på – lägger till former, ändrar mått, rundar kanter, läser av scenen. Det körs på en kopia
 > som du kör själv; på layerling.com är AI-anslutningen avstängd. Inställningar: [layerling MCP Skill](#layerling-mcp-skill). Enklast

@@ -65,6 +65,8 @@ Ayrıca **kendiniz çalıştırabilirsiniz**: uygulama olarak kurun (o zaman int
 
 **[layerling'in yapabildiği her şey](https://layerling.com/guide/tr/features.html)**: tüm seçenekleriyle eksiksiz liste, kullanım kılavuzunda.
 
+**[Tüm şekiller ve ayarları (PDF)](https://layerling.com/downloads/layerling-shapes-tr.pdf)**: kitaplıktaki her şekil, her ayarı, aralığı ve ne yaptığıyla birlikte.
+
 > **Bir yapay zekâ sizinle birlikte inşa edebilir.** layerling bir MCP sunucusuyla gelir: Claude, Codex, Antigravity ve diğer yapay zekâ istemcileri açık
 > düzenleyicinizi görür ve siz izlerken içinde inşa eder: şekil ekler, ölçüleri değiştirir, kenarları yuvarlatır, sahneyi geri okur. Bu, kendiniz
 > çalıştırdığınız bir kopyada işler; layerling.com'da yapay zekâ bağlantısı kapalıdır. Kurulum: [layerling MCP Becerisi](#layerling-mcp-becerisi). En kolay
