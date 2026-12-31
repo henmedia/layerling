@@ -578,7 +578,7 @@ Več: [Izrezovanje enega telesa iz drugega](chapter:solids-and-holes#izrezovanje
 
 ### Ali obstaja seznam vseh oblik in njihovih nastavitev?
 
-Da. [Katalog oblik (PDF, v angleščini)](https://layerling.com/downloads/layerling-shapes.pdf) navaja vsako obliko iz knjižnice z vsemi nastavitvami: začetno vrednost, razpon in učinek. Ob vsaki izdaji nastane na novo.
+Da. [Katalog oblik (PDF)](https://layerling.com/downloads/layerling-shapes-sl.pdf) navaja vsako obliko iz knjižnice z vsemi nastavitvami: začetno vrednost, razpon in učinek. Ob vsaki izdaji nastane na novo.
 
 Več: [Vse oblike na en pogled](chapter:shapes#vse-oblike-na-en-pogled)
 
@@ -619,6 +619,12 @@ Več: [Izvoz](chapter:files-and-saving#izvoz)
 3MF iz layerlinga nima lastnih plošč: Bambu Studio in OrcaSlicer plošče iz 3MF prebereta le skupaj z nastavitvami projekta, te pa bi zamenjale tvoje profile tiskalnika, filamenta in procesa, zato jih izvoz izpusti. Po odprtju datoteke v rezalniku pritisni **Arrange** (A): kosi, ki zasedejo večino podlage, gredo po eden na ploščo. Ali pa pri izvozu pod {{ui:export.plates}} izberi {{ui:export.platesEach}}: dobiš ZIP z enim 3MF na ploščo, ali pa z {{ui:export.saveToShared}} posamezne datoteke v mapi na strežniku.
 
 Več: [Izvoz](chapter:files-and-saving#izvoz)
+
+### Ali lahko oblikujem nekaj večjega od plošče svojega tiskalnika?
+
+Da: v oknu {{ui:workspace.title}} pod {{ui:workspace.workplane}} seznam {{ui:workspace.size}} sega do 2000 × 2000 mm, v polji {{ui:workspace.width}} in {{ui:workspace.length}} pa lahko vpišeš do 5000 mm. Za tiskanje najprej naredi kopijo z ukazom {{ui:dashboard.openCopy}} v meniju načrta na začetni strani, ker naslednji koraki dele razmaknejo. V kopiji na istem mestu pod {{ui:workspace.printer}} izberi svoj tiskalnik: vsaka tiskalna plošča je potem velika kot njegova. Del, ki je zanjo prevelik, izberi in razreži z načinom {{ui:split.modeFit}} v orodju {{ui:editor.tool.split}}. Nato brez izbora klikni {{ui:editor.tool.buildPlates}} in v vrstici {{ui:plates.arrange}}; kar ne gre na ploščo, ostane na mestu, [[D]] pa spusti izbrane dele, ki visijo v zraku.
+
+Več: [Tiskalne plošče](chapter:view-and-workplane#tiskalne-plosce)
 
 ### Kako spravim svoje barve v rezalnik?
 

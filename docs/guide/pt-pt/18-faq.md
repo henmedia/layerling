@@ -578,7 +578,7 @@ Mais informações: [Cortar um corpo noutro](chapter:solids-and-holes#cutting-on
 
 ### Há uma lista de todas as formas e respetivas definições?
 
-Sim. O [catálogo de formas (PDF, em inglês)](https://layerling.com/downloads/layerling-shapes.pdf) lista cada forma da biblioteca com todas as definições: o valor inicial, até onde vai e o que faz. É gerado de novo em cada versão.
+Sim. O [catálogo de formas (PDF)](https://layerling.com/downloads/layerling-shapes-pt-pt.pdf) lista cada forma da biblioteca com todas as definições: o valor inicial, até onde vai e o que faz. É gerado de novo em cada versão.
 
 Mais informações: [Todas as formas num relance](chapter:shapes#todas-as-formas-num-relance)
 
@@ -619,6 +619,12 @@ Mais informações: [Exportar](chapter:files-and-saving#exporting)
 O 3MF do layerling não traz placas próprias: o Bambu Studio e o OrcaSlicer só leem as placas de um 3MF juntamente com as definições do projeto, e estas substituiriam os teus próprios perfis de impressora, filamento e processo, por isso a exportação deixa-as de fora. Depois de abrires o ficheiro, prime **Arrange** (A) no fatiador: as peças que ocupam quase toda a base ficam uma por base. Ou escolhe {{ui:export.platesEach}} em {{ui:export.plates}} na exportação: recebes um ZIP com um 3MF por base, ou com {{ui:export.saveToShared}} os ficheiros separados na pasta do servidor.
 
 Mais informações: [Exportar](chapter:files-and-saving#exporting)
+
+### Posso criar algo maior do que a base da minha impressora?
+
+Sim: em {{ui:workspace.title}}, em {{ui:workspace.workplane}}, a lista {{ui:workspace.size}} vai até 2000 × 2000 mm, e em {{ui:workspace.width}} e {{ui:workspace.length}} podes escrever até 5000 mm. Para imprimir, faz primeiro uma cópia com {{ui:dashboard.openCopy}} no menu do projeto na página inicial, porque os passos seguintes afastam as peças umas das outras. Na cópia, escolhe a tua impressora no mesmo sítio, em {{ui:workspace.printer}}: cada base de impressão fica então com o tamanho da base dela. Seleciona uma peça demasiado grande e corta-a com {{ui:split.modeFit}} em {{ui:editor.tool.split}}. Depois, sem nada selecionado, clica em {{ui:editor.tool.buildPlates}} e, na barra, em {{ui:plates.arrange}}; o que não cabe numa base fica onde está, e [[D]] pousa as peças selecionadas que ficaram no ar.
+
+Mais informações: [Bases de impressão](chapter:view-and-workplane#bases-de-impressao)
 
 ### Como passam as minhas cores para o fatiador?
 

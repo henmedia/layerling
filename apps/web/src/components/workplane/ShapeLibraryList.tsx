@@ -25,10 +25,12 @@ import {
   type ShapeLibraryPanelSectionId,
   type ShapeLibrarySectionId,
 } from "@/lib/shapeLibrarySections";
+import type { Language } from "@/lib/languages";
 import { useLanguage } from "@/lib/useLanguage";
 
 /** Made by the release from the editor's own settings (scripts/shape-catalogue). */
-export const SHAPE_CATALOGUE_URL = "https://layerling.com/downloads/layerling-shapes.pdf";
+export const shapeCatalogueUrl = (language: Language) =>
+  `https://layerling.com/downloads/layerling-shapes${language === "en" ? "" : `-${language}`}.pdf`;
 
 /**
  * The shape library in sections (#1170), in the one scrolling list it always was: a search field on top, the shapes
@@ -59,7 +61,7 @@ export function ShapeLibraryList<T extends LibraryShape, C extends { id: string 
   /** Renders a custom shape tile in "Recently used", reusing the custom-shapes tile button. */
   renderCustomTile?: (shape: C) => ReactNode;
 }) {
-  useLanguage();
+  const language = useLanguage();
   const [query, setQuery] = useState("");
   const [closed, setClosed] = useState<ShapeLibraryFoldableSectionId[]>(() => (typeof window === "undefined" ? [] : readClosedSections()));
   const [hidden, setHidden] = useState<ShapeLibraryPanelSectionId[]>(() => (typeof window === "undefined" ? [] : readHiddenSections()));
@@ -207,7 +209,7 @@ export function ShapeLibraryList<T extends LibraryShape, C extends { id: string 
       ) : null}
       {!searching && !choosing ? (
         // Only layerling.com makes the catalogue, at each release: a self-hosted copy points there too.
-        <a className="shape-library-catalogue" href={SHAPE_CATALOGUE_URL} target="_blank" rel="noopener noreferrer" data-testid="shape-library-catalogue">
+        <a className="shape-library-catalogue" href={shapeCatalogueUrl(language)} target="_blank" rel="noopener noreferrer" data-testid="shape-library-catalogue">
           <FileText aria-hidden="true" />
           <span>{t("library.catalogue")}</span>
         </a>

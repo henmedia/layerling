@@ -578,7 +578,7 @@ STL、OBJ 和 3MF 只帶來三角形，而邊緣工具只能處理最多 4,000 �
 
 ### 有沒有列出所有形狀及其設定的清單？
 
-有。[形狀目錄（PDF，英文）](https://layerling.com/downloads/layerling-shapes.pdf)列出形狀庫中的每個形狀及其全部設定：初始值、範圍與作用。每次發布時都會重新產生。
+有。[形狀目錄（PDF）](https://layerling.com/downloads/layerling-shapes-zh-tw.pdf)列出形狀庫中的每個形狀及其全部設定：初始值、範圍與作用。每次發布時都會重新產生。
 
 更多：[全部形狀一覽](chapter:shapes#all-shapes-at-a-glance)
 
@@ -619,6 +619,12 @@ STL 檔案不帶單位，只有數字。layerling 以公釐寫入。若某個程
 layerling 的 3MF 不帶自己的板：Bambu Studio 和 OrcaSlicer 只會連同專案設定一起讀取 3MF 裡的板，而這些設定會取代你自己的印表機、線材和製程設定檔，所以匯出時不寫入。開啟檔案後在切片軟體裡按 **Arrange**（A）：占滿大部分列印平台的零件會一板放一個。或者在匯出的{{ui:export.plates}}下選擇{{ui:export.platesEach}}：得到一個 ZIP，每塊板一個 3MF；使用{{ui:export.saveToShared}}時則在伺服器資料夾中產生各個單獨檔案。
 
 更多：[匯出](chapter:files-and-saving#exporting)
+
+### 我能設計比印表機熱床更大的東西嗎？
+
+可以。在{{ui:workspace.title}}的{{ui:workspace.workplane}}中，{{ui:workspace.size}}清單最大可選 2000 × 2000 公釐，{{ui:workspace.width}}和{{ui:workspace.length}}各可輸入最多 5000 公釐。要列印時，請先在開始頁面該設計的選單中用{{ui:dashboard.openCopy}}建立副本，因為接下來的步驟會把零件彼此移開。在副本中，於同一位置的{{ui:workspace.printer}}裡選擇你的印表機：每個列印板就會與它的熱床一樣大。零件太大時，選取它，用{{ui:editor.tool.split}}中的{{ui:split.modeFit}}切開。然後在不選取任何東西的情況下，按一下{{ui:editor.tool.buildPlates}}，再按一下列中的{{ui:plates.arrange}}；列印板放不下的會留在原處，懸在空中的零件選取後按 [[D]] 即可落下。
+
+更多：[列印板](chapter:view-and-workplane#build-plates)
 
 ### 怎樣把我的顏色帶進切片軟體？
 

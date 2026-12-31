@@ -1,0 +1,78 @@
+{
+  "on": "Be",
+  "off": "Ki",
+  "freeText": "Szabad szöveg",
+  "typeRange": "(beírható: {low} és {high} között)",
+  "typeUpTo": "(beírható legfeljebb: {high})",
+  "typeDownTo": "(beírható legalább: {low})",
+  "above": "{value} felett",
+  "andMore": "{list} és további {count}",
+  "condition": "{label}: {value}",
+  "or": "vagy",
+  "conditions": "{outer}, {inner}",
+  "toolEntry": "Eszköz a kijelölt testhez; saját ablaka van.",
+  "noteNameTag": "A név, a rétegek és a kulcskarika a(z) „{t:shape.nameTag}” kártyán állíthatók; a betűkhöz a(z) „{t:shape.text}” alakzat beállításai tartoznak.",
+  "noteWormGearSet": "Egy csigát és a hozzá tartozó csigakereket helyez el; mindkettő a(z) „{t:shape.gear}” alakzat beállításaival rendelkezik, a(z) „{t:inspector.gearType}” beállítással együtt.",
+  "noteGridfinity": "A rekeszeknek, az elválasztóknak és a feliratoknak külön kártyájuk van.",
+  "noteBentTube": "A szakaszoknak (hosszak és hajlítási szögek) külön kártyájuk van.",
+  "noteArchPart": "A stílus és a modell a(z) „{t:shape.archPart}” kártyán választható ki, ott adható hozzá a falkivágás is.",
+  "windowIconTag": "SVG, PNG vagy JPG fájlból készül egy külön ablakban, majd a(z) „{t:iconTag.title}” kártyán állítható be.",
+  "windowQrCode": "Szövegből készül egy külön ablakban.",
+  "windowToolInsert": "A szerszámok fényképéből vagy rajzából készül egy külön ablakban, Gridfinity vagy egyszerű doboz alapon; a(z) „{t:toolInsert.edit}” újra megnyitja az ablakot.",
+  "boardWithCamera": "{t:sbcBoard.board}: kamerás modell",
+  "upThroughLid": "Szalagkábelek, tűsor vagy kameralencse felfelé a fedélen át: {on}",
+  "title": "Alakzatok és beállítások",
+  "coverTitleStart": "Alakzatok",
+  "coverTitleEnd": "és beállítások",
+  "coverText": "A teljes alakzattár minden beállítással: mi a kezdőértéke, meddig állítható és mire való.",
+  "version": "{version} verzió",
+  "shapeCount": "{count} alakzat",
+  "sectionCount": "{count} szakasz",
+  "howToTitle": "Hogyan olvasd ezt a katalógust",
+  "howToPage": "Útmutató",
+  "howToLead": "A tár minden alakzata a tulajdonságpanel összes beállításával, azokkal a nevekkel, tartományokkal, választási lehetőségekkel és tippekkel, amelyeket maga a program mutat. A katalógus a programból készül, ezért a(z) {version} verziónak felel meg.",
+  "howTo": [
+    [
+      "Tartomány vagy választék",
+      "Számnál ez az, amit a csúszka kínál; a hosszak mm-ben, a szögek fokban. A + jel azt jelenti, hogy a mezőbe nagyobb értéket is beírhatsz, legfeljebb {maximum}; ahol a beírásnak más a határa, ott az szerepel. Egyes határok az alakzat méretétől függenek; ezek a tárból frissen vett alakzatra vonatkoznak."
+    ],
+    [
+      "Kezdőérték",
+      "Az új alakzat értéke. A saját mentett alapértékeid megváltoztathatják, ahogy a nyomtatódra mért játék is."
+    ],
+    [
+      "Ekkor látszik …",
+      "Ezek a beállítások csak akkor jelennek meg, ha egy másik beállítás a megadott értéket veszi fel, például egy be- vagy kikapcsolt kapcsoló, vagy egy 0 feletti szám."
+    ],
+    [
+      "Tömör vagy lyuk",
+      "Minden alakzat tömör test vagy lyuk. A lyuk anyagot vesz el azokból a tömör testekből, amelyekkel csoportosítva van. A szín a(z) „{t:inspector.solid}” gombon választható, és minden alakzat átlátszóvá tehető."
+    ],
+    [
+      "Helyzet és forgatás",
+      "Minden alakzat mozgatható és forgatható a fogantyúk húzásával vagy számok beírásával. Ezek nem ismétlődnek minden alakzatnál."
+    ],
+    [
+      "Saját beállítások",
+      "Egyes alakzatoknak saját paneljük van, például a névcímke rétegei vagy a szerszámbetét fészkei. Az egyszerű alakzatoknak van egy „{t:inspector.keepShapeZone}” kapcsolójuk is, amellyel segédtestté válnak: amit egy másik testből lefednek, változatlan marad, miközben azt a testet méretezed vagy nyújtod. Ezt a layerling.com felhasználói útmutatója magyarázza el."
+    ]
+  ],
+  "contents": "Tartalom",
+  "shapesOne": "1 alakzat",
+  "shapesMany": "{count} alakzat",
+  "index": "Betűrendes mutató",
+  "indexPage": "Mutató",
+  "sectionNumber": "{number}. szakasz",
+  "continued": "{name} (folytatás)",
+  "forExample": "Például: {example}",
+  "sameAs": "Beállítások, mint itt: {name} ({page}. oldal).",
+  "notHere": "Itt nincs: {list}.",
+  "differentHere": "Itt más:",
+  "hintAsFor": "Mint itt: {name}, {page}. oldal.",
+  "shownWith": "Ekkor látszik: {condition}",
+  "choicesInAll": "(összesen {count} választási lehetőség)",
+  "colSetting": "Beállítás",
+  "colStart": "Kezdőérték",
+  "colValues": "Tartomány vagy választék",
+  "colHint": "Mire való"
+}

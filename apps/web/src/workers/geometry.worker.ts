@@ -7,6 +7,7 @@ import { splitBoltForShape, type BoltSplitOptions } from "@/lib/boltSplit";
 import { buildMessage } from "@/lib/buildStamp";
 import type { AdapterOptions } from "@/lib/adapterOptions";
 import { checkClearance, type ClearanceOptions } from "@/lib/clearanceCheck";
+import { fitPiece, type FitPair } from "@/lib/fitPiece";
 import { adapterForShapes } from "@/lib/adapterBody";
 import { articulateShapes, type FlexiLengthWorkspace, type FlexiOptions } from "@/lib/flexiJoints";
 import { lidForShapes, lidRoomsForShapes, lidTopForShapes, type LidOptions } from "@/lib/lidTool";
@@ -154,6 +155,9 @@ async function handleRequest(event: MessageEvent<GeometryWorkerRequest>) {
     } else if (request.task === "clearance") {
       const { source, options } = args as { source: WorkplaneShape[]; options: Partial<ClearanceOptions> };
       result = await checkClearance(source, options);
+    } else if (request.task === "fitPiece") {
+      const { source, pair, options } = args as { source: WorkplaneShape[]; pair: FitPair; options: { size?: number; make?: boolean } };
+      result = await fitPiece(source, pair, options);
     } else if (request.task === "printCheck") {
       const { source, options } = args as { source: WorkplaneShape[]; options: Partial<PrintCheckOptions> };
       result = await checkPrint(source, options);

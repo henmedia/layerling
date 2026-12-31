@@ -1,0 +1,594 @@
+{
+ "box": {
+  "about": "Oglat blok, s katerim se začne večina delov. Lahko je tudi odprt okvir iz dvanajstih palic.",
+  "example": "Ohišje 60 × 40 × 25 mm za majhno tiskano vezje."
+ },
+ "roundedBox": {
+  "about": "Kvader, ki ima robove zaobljene že od začetka.",
+  "example": "Pladenj z mehkimi robovi ali ohišje daljinskega upravljalnika."
+ },
+ "cylinder": {
+  "about": "Okrogel steber, ploščica ali čep; pod 360° se iz njega izreže izsek.",
+  "example": "20 mm distančnik za gred."
+ },
+ "shapedCylinder": {
+  "about": "Valj, katerega vrh in dno se lahko izbočita ali vbočita, tudi kot obroč.",
+  "example": "Plitva skodelica ali gumb v obliki leče."
+ },
+ "slot": {
+  "about": "Palica s polkrožnima koncema, po želji z enim ožjim koncem.",
+  "example": "Podolgovata luknja za nastavljiv vijak ali ščitnik jermena."
+ },
+ "ellipse": {
+  "about": "Ovalen steber ali ploščica.",
+  "example": "Ovalna kabelska uvodnica za mizo."
+ },
+ "polygon": {
+  "about": "Prizma s tremi ali več stranicami.",
+  "example": "Šesterokoten lonček za svinčnike."
+ },
+ "wedge": {
+  "about": "Prizma s prerezom pravokotnega trikotnika in poševno ploskvijo.",
+  "example": "Zagozda za vrata."
+ },
+ "cove": {
+  "about": "Vdolbena ukrivljena letev za notranji kot.",
+  "example": "Zaobljenje kota, kjer se stikata dve steni škatle."
+ },
+ "profileBar": {
+  "about": "Nosilec s prerezom, kot so I, T, U, L, letev DIN ali profil z utorom.",
+  "example": "Kos letve DIN, okoli katerega zasnuješ sponko."
+ },
+ "sphere": {
+  "about": "Krogla.",
+  "example": "Gumb ali frnikola za stezo."
+ },
+ "cone": {
+  "about": "Stožec, po želji z ravnim vrhom.",
+  "example": "Stožčast distančnik ali drevo za maketo."
+ },
+ "curvedCone": {
+  "about": "Stožec, katerega stena se ukrivlja navznoter kot trobenta ali navzven kot kupola.",
+  "example": "Lijak majhnega roga."
+ },
+ "pyramid": {
+  "about": "Piramida s tremi ali več stranicami.",
+  "example": "Streha za majhen stolp."
+ },
+ "trapezohedron": {
+  "about": "Telo s ploskvami v obliki deltoida, ki jih je dvakrat toliko kot stranic.",
+  "example": "Desetstrana igralna kocka."
+ },
+ "gemstone": {
+  "about": "Brušen kamen s fasetami.",
+  "example": "Dragulj za krono v namizni igri."
+ },
+ "roof": {
+  "about": "Tristrana prizma, ki leži na ravni stranici, pripravljena kot streha.",
+  "example": "Streha ptičje hišice."
+ },
+ "round-roof": {
+  "about": "Polovica valja, ki leži na ravni strani.",
+  "example": "Vhod v predor ali pokrov poštnega nabiralnika."
+ },
+ "half-sphere": {
+  "about": "Kupola z ravno osnovo.",
+  "example": "Gumijasta nogica ali kapica svetilke."
+ },
+ "paraboloid": {
+  "about": "Kupola, ki se zoži v zaobljeno konico.",
+  "example": "Konica rakete."
+ },
+ "head": {
+  "about": "Gladek model glave ali čelade brez obraza.",
+  "example": "Osnova za cosplay čelado."
+ },
+ "egg": {
+  "about": "Celo jajce ali dve votli polovici, ki se zapreta nad presenečenjem.",
+  "example": "Velikonočno jajce, ki se privije skupaj."
+ },
+ "torus": {
+  "about": "Obroč z okroglim prerezom.",
+  "example": "Videz O-obroča ali obroček za prtiček."
+ },
+ "sector": {
+  "about": "Izsek ploščice.",
+  "example": "Vodilo v obliki kosa torte ali surovec za kotomer."
+ },
+ "arrow": {
+  "about": "Ploska puščica, ravna ali ukrivljena.",
+  "example": "Smerna oznaka na pokrovu."
+ },
+ "loft": {
+  "about": "Gladek prehod iz enega obrisa v drugega, poln ali votel.",
+  "example": "Nastavek s kvadrata na krog za cev sesalnika."
+ },
+ "tube": {
+  "about": "Ravna cev ali puša, okrogla ali oglata.",
+  "example": "25 mm puša okrog palice."
+ },
+ "bentTube": {
+  "about": "Cev iz ravnih delov z ovinki med njimi.",
+  "example": "Kavelj ali vodilo za kabel."
+ },
+ "pipeFitting": {
+  "about": "Koleno, spojka, T-kos ali Y-odcep z objemkami ali nastavki na koncih.",
+  "example": "Spajanje dveh cevi za odsesavanje prahu."
+ },
+ "vase": {
+  "about": "Vaza z lastno obliko telesa, vzorcem, dnom in nogami.",
+  "example": "Spiralna vaza, natisnjena v načinu vaze."
+ },
+ "planter": {
+  "about": "Vaza, nastavljena kot cvetlični lonec.",
+  "example": "Lonec s podstavkom za okensko polico."
+ },
+ "lampshade": {
+  "about": "Vaza, nastavljena kot senčnik.",
+  "example": "Vzorčast senčnik za LED-žarnico."
+ },
+ "counterbore": {
+  "about": "Luknja z ravnim ugrezom za glavo vijaka.",
+  "example": "Ugrezanje inbus vijaka M4 v pokrov."
+ },
+ "countersink": {
+  "about": "Luknja s stožčastim ugrezom za vijak z ugrezno glavo.",
+  "example": "Privijanje nosilca na steno s poravnanimi vijaki."
+ },
+ "teardrop": {
+  "about": "Vodoravna luknja s koničastim vrhom, ki se natisne brez podpor.",
+  "example": "Luknja za palico skozi stranico dela."
+ },
+ "port": {
+  "about": "Izrez za vtičnice USB, HDMI, DisplayPort ali omrežne vtičnice.",
+  "example": "Odprtina za USB-C v ohišju."
+ },
+ "keyhole": {
+  "about": "Reža, s katero del obesiš na glavo vijaka.",
+  "example": "Obešanje police na dva vijaka."
+ },
+ "threadInsert": {
+  "about": "Orodje, ki v izbrano telo izreže luknjo za vtalni navojni vložek. Ne postavlja se kot oblika.",
+  "example": "Vložki M3 za pokrov, ki ga pogosto odpiraš."
+ },
+ "magnetPocket": {
+  "about": "Orodje, ki v izbrano telo izreže žep za magnet. Ne postavlja se kot oblika.",
+  "example": "Magnetni pokrov brez vijakov."
+ },
+ "thread": {
+  "about": "Navojna palica, vijak, matica ali luknja z navojem.",
+  "example": "Gumb M8 in ustrezna luknja z navojem."
+ },
+ "washer": {
+  "about": "Podložka po ISO 7089.",
+  "example": "Natisnjena podložka, ki porazdeli silo vijaka."
+ },
+ "finishingWasher": {
+  "about": "Skodeličasta podložka pod ugreznim vijakom.",
+  "example": "Urejena glava vijaka na vidni plošči."
+ },
+ "turningKnob": {
+  "about": "Prijem za kupljen vijak, matico, vložek ali gred.",
+  "example": "Krilni gumb za vijak M6."
+ },
+ "hinge": {
+  "about": "Tečaj, natisnjen v enem kosu ali iz dveh polovic, ki ju snameš, zaskočiš ali povežeš z lastnim zatičem.",
+  "example": "Pokrov majhne škatle."
+ },
+ "foldingHandle": {
+  "about": "Zložljiv nosilni ročaj, ki se zloži ravno, natisnjen v enem kosu.",
+  "example": "Ročaj za kovček z orodjem."
+ },
+ "dovetail": {
+  "about": "Drsni spoj iz lastovičjega repa in njegovega utora.",
+  "example": "Spajanje dveh polovic dolgega dela."
+ },
+ "pipeClamp": {
+  "about": "Objemka, ki drži cev ali palico ob površini.",
+  "example": "Pritrditev 22 mm cevi na steno."
+ },
+ "screwBoss": {
+  "about": "Stebriček za vijak ali vtalni navojni vložek.",
+  "example": "Kotni stebrički v ohišju."
+ },
+ "snapFit": {
+  "about": "Prožna kljukica z zapahom.",
+  "example": "Pokrov, ki se zaskoči brez vijakov."
+ },
+ "latch": {
+  "about": "Sponka, ki se zaskoči čez dva zatiča, enega na škatli in enega na pokrovu.",
+  "example": "Zapiranje škatle za shranjevanje."
+ },
+ "rib": {
+  "about": "Ojačitveno rebro ali opornica.",
+  "example": "Ojačitev kota nosilca police."
+ },
+ "panelScale": {
+  "about": "Razdelki in številke za čelno ploščo elektronske naprave.",
+  "example": "Lestvica okrog potenciometra."
+ },
+ "spring": {
+  "about": "Vijačna ali ploska vzmet.",
+  "example": "Povratna vzmet natisnjenega gumba."
+ },
+ "gear": {
+  "about": "Čelni, poševni, stožčasti, notranji, polžasti in zaporni zobniki ter zobate letve.",
+  "example": "Dva zobnika z modulom 2 za majhen pogon na ročico."
+ },
+ "wormGearSet": {
+  "about": "Polž in polžasto kolo kot usklajen par.",
+  "example": "Počasen samozaporen pogon vrtljive mize."
+ },
+ "hirth": {
+  "about": "Ozobljena plošča, ki se pod stalnimi koti zaskoči z obrnjeno kopijo.",
+  "example": "Nastavljiv zglob za stojalo za telefon."
+ },
+ "pulley": {
+  "about": "Jermenica za zobati jermen, privzeto GT2; izbereš lahko jermene HTD, T5 in AT5, klinaste jermene in vrvi.",
+  "example": "Jermenica na motorju risalnika."
+ },
+ "ropePulley": {
+  "about": "Škripec za vrv ali vrvico, po želji z ležiščem za ležaj.",
+  "example": "Škripec za vrvico zavese."
+ },
+ "bearing": {
+  "about": "Drsni ležaj v merah običajnih krogličnih ležajev: dva obroča brez kroglic, natisnjena v enem kosu, ki se vrtita drug v drugem.",
+  "example": "Natisnjen ležaj 608 za vrtenje koluta na 8 mm palici."
+ },
+ "stepperMotor": {
+  "about": "Motor NEMA 17 v resnični velikosti.",
+  "example": "Izdelava nosilca motorja v tiskalniku."
+ },
+ "linearRail": {
+  "about": "Vodilo MGN9 ali MGN12 z vozičkom, v resnični velikosti.",
+  "example": "Zasnova majhne CNC-osi."
+ },
+ "gridfinity": {
+  "about": "Zabojčki, osnovne plošče in pladnji v mreži Gridfinity 42 mm.",
+  "example": "Predal z zabojčki za vijake."
+ },
+ "toolInsert": {
+  "about": "Pladenj z žepi, prerisanimi okrog tvojega orodja, na osnovi Gridfinity ali navadne škatle.",
+  "example": "Vložek za predal za klešče in izvijače."
+ },
+ "sbcBoard": {
+  "about": "Računalnik na eni plošči v resnični velikosti.",
+  "example": "Snovanje ohišja za Raspberry Pi."
+ },
+ "fan": {
+  "about": "Aksialni ventilator ali radialni pihalnik z luknjami, ki lahko segajo skozi steno.",
+  "example": "Odprtina za ventilator v ohišju."
+ },
+ "vesaPlate75": {
+  "about": "Montažna plošča VESA.",
+  "example": "Pritrditev mini računalnika za monitorjem."
+ },
+ "energyChain": {
+  "about": "Energijska veriga, natisnjena v enem kosu in zvita v spiralo.",
+  "example": "Vodenje kablov gibljive tiskalne glave."
+ },
+ "marbleTrack": {
+  "about": "Kos steze za frnikole.",
+  "example": "Ovinek steze na kuhinjski mizi."
+ },
+ "skadis": {
+  "about": "Plošča s kavlji za luknjičaste stene z režami 5 × 15 mm, z več vrstami kavljev.",
+  "example": "Držalo za slušalke na luknjičasti steni."
+ },
+ "skadisBin": {
+  "about": "Škatla, ki se obesi na luknjičasto steno.",
+  "example": "Drobni deli na dosegu roke."
+ },
+ "skadisCup": {
+  "about": "Okrogel ali ovalen lonček za luknjičasto steno.",
+  "example": "Pisala in čopiči nad mizo."
+ },
+ "skadisBoard": {
+  "about": "Lastna luknjičasta plošča, po potrebi razdeljena za tiskalno mizo.",
+  "example": "Majhna stenska plošča ob tiskalniku."
+ },
+ "skadisRail": {
+  "about": "Hrbtna plošča s ključavničnimi režami, ki zdrsne na stenske čepe v mreži 25 mm.",
+  "example": "Lastno držalo na obstoječi steni s čepi."
+ },
+ "skadisRailPeg": {
+  "about": "Stenski čep z luknjo za vijak za Slot Back.",
+  "example": "Privijanje dveh čepov na desko."
+ },
+ "skadisOpenGrid": {
+  "about": "Stenska plošča openGrid v mreži 28 mm.",
+  "example": "Modularna stena nad delovno mizo."
+ },
+ "skadisOpenGridSnap": {
+  "about": "Sponka, ki se zaskoči v celico openGrid in nosi tvoje držalo.",
+  "example": "Držalo za izvijače na openGrid."
+ },
+ "skadisOpenGridConnector": {
+  "about": "Spoji dve plošči openGrid rob ob robu.",
+  "example": "Razširitev stene z drugo ploščo."
+ },
+ "skadisTClip": {
+  "about": "Četrt-obratni zapah za reže luknjičaste stene.",
+  "example": "Del, ki ga snameš z enim zasukom."
+ },
+ "skadisTClipSeat": {
+  "about": "Ležišče v tvojem delu, ki sprejme T-Clip.",
+  "example": "Hrbtna stran lastnega držala."
+ },
+ "skadisJoiner": {
+  "about": "Plošča z zatiči za stikom dveh plošč.",
+  "example": "Dve plošči druga ob drugi kot ena."
+ },
+ "skadisEdgeJoiner": {
+  "about": "Sponka čez zunanji rob, kjer se stikata dve plošči, ki ne zasede nobene reže.",
+  "example": "Spajanje plošč brez izgube rež."
+ },
+ "skadisSnapPeg": {
+  "about": "En sam zatič, ki se zaskoči v režo.",
+  "example": "Obešanje obročka s ključi."
+ },
+ "frenchCleat": {
+  "about": "Dve poševni letvi: ena na steni, druga na delu.",
+  "example": "Polica, ki jo snameš naravnost navzgor."
+ },
+ "shelfConnector": {
+  "about": "U-profilni spojnik, ki poveže plošče v regal.",
+  "example": "Kockasti regal iz odrezanih plošč."
+ },
+ "text": {
+  "about": "3D-napisi, ravni, v loku ali vzdolž lastne krivulje.",
+  "example": "Dvignjeno ime na pokrovu."
+ },
+ "braille": {
+  "about": "Angleška Braillova pisava kot dvignjene pike, črka za črko ali s krajšavami.",
+  "example": "Nalepka za škatlo za shranjevanje."
+ },
+ "nameTag": {
+  "about": "Napis z imenom v plasteh, po želji z ušesom za obroček.",
+  "example": "Dvobarven napis z imenom za šolsko torbo."
+ },
+ "iconTag": {
+  "about": "Oznaka iz slike ali simbola, po želji z ušesom za obroček.",
+  "example": "Obesek za ključe s tačko."
+ },
+ "qrCode": {
+  "about": "Koda QR kot natisljivo telo.",
+  "example": "Dostop do Wi-Fi za goste."
+ },
+ "star": {
+  "about": "Zvezda s 3 do 32 kraki.",
+  "example": "Vrh za novoletno jelko."
+ },
+ "heart": {
+  "about": "Oblika srca.",
+  "example": "Listek za darilo."
+ },
+ "crescent": {
+  "about": "Polmesec.",
+  "example": "Sprednja stran nočne lučke."
+ },
+ "knurl": {
+  "about": "Prijemalna površina z drobnimi rebri.",
+  "example": "Gumb, ki ga z mokrimi rokami zlahka zavrtiš."
+ },
+ "patties": {
+  "about": "Plošča s ponavljajočim se vzorcem, tudi kot šablona ali štampiljka.",
+  "example": "Satasta prezračevalna mrežica za pokrov."
+ },
+ "pictureFrame": {
+  "about": "Okvir za sliko s profilirano letvijo, prostorom za steklo in hrbtno ploščo ter ključavničnimi odprtinami za obešanje.",
+  "example": "Okvir za fotografijo 10 × 15 cm."
+ },
+ "ruler": {
+  "about": "Merilno orodje, ki se nikoli ne izvozi.",
+  "example": "Preverjanje razdalje na plošči."
+ },
+ "archPart-cottage": {
+  "about": "Okna, vrata in podrobnosti angleške podeželske hiše za maketarstvo.",
+  "example": "Pročelje hiše v merilu H0."
+ },
+ "archPart-brick": {
+  "about": "Deli za opečnate in mestne hiše.",
+  "example": "Okna za ulico makete mesteca."
+ },
+ "archPart-victorian": {
+  "about": "Deli za viktorijanske stavbe in stara mestna jedra.",
+  "example": "Izložba za železniško maketo."
+ },
+ "archPart-industrial": {
+  "about": "Deli iz industrijske dobe.",
+  "example": "Okna majhne tovarne."
+ },
+ "archPart-western": {
+  "about": "Deli za mesto z Divjega zahoda.",
+  "example": "Pročelje saloona."
+ },
+ "archPart-gothic": {
+  "about": "Gotska okna, okraski in bruhalniki.",
+  "example": "Kapela za namizno igro."
+ },
+ "archPart-signs": {
+  "about": "Zgodovinski izveski.",
+  "example": "Gostilniški izvesek nad vrati."
+ },
+ "archPart": {
+  "about": "Klasična okna, vrata in okvirji.",
+  "example": "Preprosto okno za katero koli hišo."
+ },
+ "archPart-roof": {
+  "about": "Deli strehe in dimniki.",
+  "example": "Dokončanje makete hiše."
+ },
+ "houseRoof": {
+  "about": "Streha z izbranim naklonom nad tlorisom.",
+  "example": "Streha makete postaje."
+ },
+ "corrugatedSheet": {
+  "about": "Valovita pločevina.",
+  "example": "Streha lope na maketi."
+ },
+ "windowFrame": {
+  "about": "Okenski okvir s prečkami.",
+  "example": "Nadomestni okvir šipe za maketo."
+ },
+ "cagedLadder": {
+  "about": "Lestev z varovalnim košem.",
+  "example": "Podrobnost vodnega stolpa."
+ },
+ "entryStairs": {
+  "about": "Vhodne stopnice z možnostmi ograje.",
+  "example": "Stopnice pred hišo."
+ },
+ "gratingPlatform": {
+  "about": "Ploščad z rešetko.",
+  "example": "Pohodni most na industrijskem modelu."
+ },
+ "latticeTower": {
+  "about": "Palični stolp ali drog.",
+  "example": "Radijski stolp za maketo."
+ },
+ "brick-plate": {
+  "about": "Tanka plošča s čepki, ki se prilega običajnim sistemom gradnikov.",
+  "example": "Manjkajoča plošča 2 × 4."
+ },
+ "brick-tile": {
+  "about": "Plošča z gladkim vrhom.",
+  "example": "Tla v modelu iz gradnikov."
+ },
+ "brick-jumper": {
+  "about": "Plošča z enim čepkom na sredini.",
+  "example": "Zamik dela za pol čepka."
+ },
+ "brick-corner": {
+  "about": "Plošča v obliki črke L.",
+  "example": "Povezava dveh sten."
+ },
+ "brick-baseplate": {
+  "about": "Velika osnova za gradnjo.",
+  "example": "Teren majhnega modela."
+ },
+ "brick": {
+  "about": "Gradnik običajnega sistema s čepki v poljubni velikosti.",
+  "example": "Gradnik s tvojim imenom."
+ },
+ "brick-slope": {
+  "about": "Strešni naklon 45°.",
+  "example": "Poševna streha."
+ },
+ "brick-slopeFlat": {
+  "about": "Položen naklon.",
+  "example": "Blaga streha ali klančina."
+ },
+ "brick-slopeSteep": {
+  "about": "Strm naklon.",
+  "example": "Cerkveni zvonik."
+ },
+ "brick-slopeInverted": {
+  "about": "Naklon, ki se navzgor širi.",
+  "example": "Previs izzidka."
+ },
+ "brick-ridge": {
+  "about": "Gradnik, ki zapre vrh strehe.",
+  "example": "Sleme strehe."
+ },
+ "brick-round": {
+  "about": "Okrogel gradnik.",
+  "example": "Steber ali dimnik."
+ },
+ "brick-roundPlate": {
+  "about": "Okrogla plošča.",
+  "example": "Podrobnost luči ali gumba."
+ },
+ "brick-cone": {
+  "about": "Stožčast gradnik.",
+  "example": "Vrh stolpa."
+ },
+ "brick-arch": {
+  "about": "Lok.",
+  "example": "Obokan prehod."
+ },
+ "brick-steps": {
+  "about": "Stopnice v obliki gradnika.",
+  "example": "Stopnice do vrat."
+ },
+ "brick-gutter": {
+  "about": "Gradnik z žlebom.",
+  "example": "Podrobnost odtoka vode na strehi."
+ },
+ "brick-figure": {
+  "about": "Majhna figurica, ki stoji na čepkih.",
+  "example": "Oseba za model."
+ },
+ "brick-movingFigure": {
+  "about": "Figurica z glavo, ki se vrti, in rokami, ki mahajo.",
+  "example": "Figurica, ki maha."
+ },
+ "brick-pinHole": {
+  "about": "Gradnik z luknjami v stranicah za zatiče in osi.",
+  "example": "Vrtljiv zglob."
+ },
+ "brick-large": {
+  "about": "Gradnik dvojne velikosti za majhne roke.",
+  "example": "Gradniki za malčke."
+ },
+ "brick-mini": {
+  "about": "Gradnik polovične velikosti.",
+  "example": "Droben namizni model."
+ },
+ "brick-window": {
+  "about": "Okenski okvir, ki ga vgradiš v steno iz gradnikov.",
+  "example": "Okno v hiši."
+ },
+ "brick-windowWide": {
+  "about": "Širši okenski okvir.",
+  "example": "Izložba trgovine."
+ },
+ "brick-door": {
+  "about": "Vratni okvir za stene iz gradnikov.",
+  "example": "Vhodna vrata hiše."
+ },
+ "brick-fence": {
+  "about": "Ograja na čepkih.",
+  "example": "Vrtna ograja."
+ },
+ "brick-gear": {
+  "about": "Zobnik s 16 zobmi, ki se vrti na lastni osi.",
+  "example": "Preprost zobniški prenos."
+ },
+ "brick-gearMedium": {
+  "about": "Zobnik s 24 zobmi.",
+  "example": "Stopnja prestavnega razmerja."
+ },
+ "brick-gearLarge": {
+  "about": "Zobnik s 40 zobmi.",
+  "example": "Počasen končni pogon."
+ },
+ "brick-wheel": {
+  "about": "Kolo za modele iz gradnikov.",
+  "example": "Majhen avto."
+ },
+ "brick-axleHole": {
+  "about": "Plošča z luknjo za os naravnost navzdol.",
+  "example": "Ležaj vrtljive mize."
+ },
+ "brick-hinge": {
+  "about": "Tečajna plošča.",
+  "example": "Pokrov ali klančina, ki se odpre."
+ },
+ "brick-hingeWide": {
+  "about": "Širša tečajna plošča.",
+  "example": "Velika loputa."
+ },
+ "brick-studHoles": {
+  "about": "Luknje za čepke, izrezane iz tvoje lastne oblike.",
+  "example": "Figura, ki sedi na gradnikih."
+ },
+ "brick-undersideHole": {
+  "about": "Votla spodnja stran, izrezana v tvojo lastno obliko.",
+  "example": "Spreminjanje poljubnega bloka v gradnik."
+ },
+ "brick-looseStuds": {
+  "about": "Samostojni čepki, ki jih združiš z obliko.",
+  "example": "Čepki na vrhu oblikovanega dela."
+ }
+}

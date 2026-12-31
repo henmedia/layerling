@@ -9950,6 +9950,18 @@ html[data-theme="dark"] .inspector-bundle-note {
   line-height: 1.35;
 }
 
+.fit-piece {
+  margin-top: 10px;
+  padding-top: 4px;
+  border-top: 1px solid #ede5d6;
+}
+
+.fit-piece .edge-modifier-footer button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
 /* The print check (Druck prüfen): the nozzle as buttons with a field for any other, and a line for each of its five
    checks - green when it found nothing, amber with what and where, and a button that shows it in the view or hides it. */
 .print-check-nozzles {
@@ -18588,6 +18600,10 @@ html[data-theme="dark"] .clearance-row.fine {
 html[data-theme="dark"] .clearance-row:hover:not(:disabled),
 html[data-theme="dark"] .clearance-row.active {
   background: #45311b;
+}
+
+html[data-theme="dark"] .fit-piece {
+  border-top-color: #53412f;
 }
 
 html[data-theme="dark"] .print-check-nozzle-field {
