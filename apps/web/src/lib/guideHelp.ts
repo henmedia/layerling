@@ -135,7 +135,7 @@ const GENERIC_PANEL_KEYS = [
   "mate.cancel", "scalePercent.apply",
   "ruin.apply", "ruin.cancel", "cutOut.cancel", "mold.apply", "mold.cancel", "paint.close", "toolInsert.ok", "toolInsert.update",
   "lid.apply", "lid.cancel", "offset.cancel", "punch.cancel", "adapter.apply", "adapter.cancel", "cable.apply", "cable.cancel",
-  "cookieCutter.apply", "cookieCutter.cancel", "flexi.apply", "flexi.cancel", "stencilBridges.apply", "stencilBridges.cancel",
+  "cookieCutter.apply", "cookieCutter.cancel", "flexi.apply", "flexi.cancel", "jigsaw.apply", "jigsaw.cancel", "stencilBridges.apply", "stencilBridges.cancel",
   "supportRib.apply", "supportRib.cancel", "clearance.close", "layerCheck.close", "printCheck.close", "font.close",
   "iconTag.ok", "qrCode.ok", "guideLine.apply",
 ] as const;

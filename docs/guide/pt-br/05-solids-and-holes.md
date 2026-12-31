@@ -240,6 +240,31 @@ Um grupo é a exceção: dividido sem conectores, ele vira dois grupos. Uma peç
 
 Uma malha importada precisa de uma superfície fechada para ser dividida, agrupada ou recortada. Se ela tiver aberturas, como os olhos de uma figura deixados abertos ou uma rachadura num escaneamento, layerling as fecha antes com uma tampa plana e diz quantas fechou. Ele fecha qualquer abertura pequena e qualquer abertura plana, seja do tamanho que for; uma abertura grande cuja borda não está toda no mesmo plano fica por sua conta, e a mensagem avisa. Feche-a no programa de onde o modelo veio, ou com uma ferramenta de reparo de malha, e importe de novo.
 
+## Quebra-cabeça
+
+{{ui:editor.tool.jigsaw}}, na área {{ui:editor.section.splitShape}}, corta um sólido plano nas peças de um quebra-cabeça. O sólido pode ter qualquer contorno: uma placa, um coração, uma plaquinha com nome, um desenho que você importou. Uma imagem pintada nele, com {{ui:referenceImage.paint}} no cartão de uma imagem de referência, e as letras em relevo ou gravadas continuam nas peças, assim como os furos do sólido.
+
+![Uma placa azul com um coração em relevo, cortada em peças de quebra-cabeça, e ao lado a bandeja com os cortes desenhados no fundo.](shot:jigsaw-puzzle)
+
+Selecione o sólido (vários sólidos são unidos, buracos entre eles são recortados) e clique em {{ui:editor.tool.jigsaw}}. Linhas brancas no sólido mostram onde ele vai ser cortado e acompanham cada ajuste:
+
+- {{ui:jigsaw.columns}} e {{ui:jigsaw.rows}}: quantas peças existem. Logo abaixo, a janela diz o tamanho de cada uma. Em um sólido que não é um retângulo, alguns pontos da borda seriam pequenos demais para uma peça própria; eles são unidos a uma vizinha, então um coração fica com algumas peças a menos que uma placa.
+- {{ui:jigsaw.play}}: o espaço em volta de cada peça, 0,2 mm no começo. Depois que você mediu a folga da sua impressora com o teste de encaixe (no capítulo sobre impressão), ela parte desse valor.
+- {{ui:jigsaw.tabShape}} e {{ui:jigsaw.tabSize}}: {{ui:jigsaw.tabShape.round}} é a clássica cabeça arredondada, {{ui:jigsaw.tabShape.wide}} é mais baixo e mais aberto, {{ui:jigsaw.tabShape.angular}} lembra um tapete de EVA infantil. Toda cabeça é mais larga que o seu pescoço, por isso as peças se prendem umas às outras. Onde um encaixe ficaria perto demais da borda, de um furo ou de outro encaixe, ele vai para o lado ou diminui sozinho.
+- {{ui:jigsaw.irregular}}: em 0, todos os cortes são retos e as peças se parecem; quanto maior o valor, mais claro fica que cada peça só tem um lugar.
+- {{ui:jigsaw.another}} redesenha os cortes. O número em {{ui:jigsaw.seed}} traz o mesmo quebra-cabeça de volta.
+- {{ui:jigsaw.result}}: {{ui:jigsaw.result.place}} deixa as peças como no quebra-cabeça montado. Graças ao espaço entre elas, dá para imprimir todas assim, de uma vez só. {{ui:jigsaw.result.apart}} coloca cada peça à parte, e {{ui:jigsaw.spread}} define a que distância.
+- {{ui:jigsaw.numbers}} grava um número embaixo de cada peça, o que ajuda em um quebra-cabeça sem imagem.
+- {{ui:jigsaw.tray}} adiciona ao lado do quebra-cabeça uma bandeja com borda. Com {{ui:jigsaw.trayLines}}, o fundo mostra onde vai cada peça, ótimo para crianças pequenas.
+
+{{ui:jigsaw.apply}} coloca as peças no lugar do sólido, como um conjunto; com {{ui:editor.tool.ungroup}} você move as peças uma a uma, e basta desfazer uma vez para ter o sólido de volta. A bandeja é um sólido à parte. Um sólido que está em pé ou girado é cortado do mesmo jeito, em ângulo reto com a sua face plana.
+
+Se o sólido é exato, cada peça também é um sólido CAD exato: ela vai para um arquivo STEP com paredes planas e curvas e aceita arredondamentos e chanfros. As peças de uma malha importada, como um STL, continuam malhas, e o mesmo vale para uma bandeja que traz no fundo os cortes de mais de 60 peças. A partir de umas 120 peças, o corte demora um pouco; o máximo são 400.
+
+> **Dica:** Imprima primeiro um quebra-cabeça pequeno de 2 × 2 peças e veja se a folga serve para a sua impressora. Se as peças só grudam embaixo, a primeira camada se espalhou: ligue a compensação de pé de elefante no seu fatiador. Uma placa de 3 a 4 mm de espessura é gostosa de segurar.
+
+> **Crianças:** Peças pequenas não são para crianças menores de 3 anos, que poderiam engoli-las. O que passa pelo tubo de papelão de um rolo de papel higiênico é pequeno demais para elas.
+
 ## Separando peças
 
 Se uma forma é composta de vários pedaços separados, como um texto feito de letras soltas, {{ui:inspector.separateParts}} a divide em formas independentes. A opção também está no menu que aparece com um clique direito na forma. Funciona também para um buraco: um buraco de várias peças soltas, como as covinhas de uma tampa, se separa em um buraco para cada peça.

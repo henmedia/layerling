@@ -600,6 +600,17 @@ export function ToolbarFlexiIcon(props: IconProps) {
   );
 }
 
+/** A jigsaw piece with a tab above and at its right, and a socket at its left and below. */
+export function ToolbarJigsawIcon(props: IconProps) {
+  const piece = "M9 16h8.6c1.4 0 1.7-1.3 1.1-2.4a5.3 5.3 0 1 1 9.4 0c-.6 1.1-.3 2.4 1.1 2.4H36v8.3c0 1.4 1.2 1.7 2.3 1.1a4.9 4.9 0 1 1 0 8.6c-1.1-.6-2.3-.3-2.3 1.1V43h-7.3c-1.3 0-1.6-1.2-1-2.3a4.7 4.7 0 1 0-8.2 0c.6 1.1.3 2.3-1 2.3H9v-7.6c0-1.3 1.2-1.6 2.3-1a4.7 4.7 0 1 0 0-8.2c-1.1.6-2.3.3-2.3-1Z";
+  return (
+    <ToolbarVectorIcon {...props}>
+      <path d={piece} {...SOLID} />
+      <path d={piece} />
+    </ToolbarVectorIcon>
+  );
+}
+
 /** A square end below and a narrower round one above, joined by slanting walls: a body between two bodies' ends. */
 export function ToolbarAdapterIcon(props: IconProps) {
   return (

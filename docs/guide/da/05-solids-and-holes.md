@@ -242,6 +242,31 @@ En gruppe er undtagelsen: delt uden samlinger bliver den til to grupper. En del,
 
 Et importeret mesh skal have en lukket overflade for at blive delt, grupperet eller skåret. Har det åbninger, som øjnene på en figur der er ladt åbne, eller en revne i et scan, lukker layerling dem først med et fladt låg og siger hvor mange den lukkede. Den lukker små åbninger og flade åbninger af enhver størrelse; en stor åbning hvis kant bøjer, overlader den til dig, og beskeden siger det. Luk den i det program modellen kommer fra, eller med et mesh-reparationsværktøj, og importer den igen.
 
+## Puslespil
+
+{{ui:editor.tool.jigsaw}} i området {{ui:editor.section.splitShape}} skærer et fladt legeme i brikkerne til et puslespil. Legemet kan have et hvilket som helst omrids: en plade, et hjerte, et navneskilt, en tegning, du har importeret. Et billede, der er malet på det, med {{ui:referenceImage.paint}} på kortet til et referencebillede, og hævede eller graverede bogstaver bliver på brikkerne, og det gør huller i legemet også.
+
+![En blå plade med et hævet hjerte, skåret i puslespilsbrikker, med bakken ved siden af og snittene graveret i dens bund.](shot:jigsaw-puzzle)
+
+Vælg legemet (flere dele samles, huller i dem trækkes fra), og klik på {{ui:editor.tool.jigsaw}}. Hvide linjer på legemet viser, hvor det bliver skåret, og følger med, hver gang du ændrer en indstilling:
+
+- {{ui:jigsaw.columns}} og {{ui:jigsaw.rows}}: hvor mange brikker der bliver. Nedenunder står der, hvor stor hver af dem er. På et legeme, der ikke er et rektangel, ville nogle steder ved kanten blive for små til en brik for sig; de lægges sammen med en nabobrik, så et hjerte får et par brikker færre end en plade.
+- {{ui:jigsaw.play}}: mellemrummet rundt om hver brik, 0,2 mm fra start. Når du har målt din printers spillerum med pasprøven (i kapitlet om print), starter det med det.
+- {{ui:jigsaw.tabShape}} og {{ui:jigsaw.tabSize}}: {{ui:jigsaw.tabShape.round}} er den klassiske knop, {{ui:jigsaw.tabShape.wide}} er lavere og bredere, {{ui:jigsaw.tabShape.angular}} ligner en puslespilsmåtte til børn. Hvert hoved er bredere end sin hals, så brikkerne holder fast i hinanden. Ville en tap komme for tæt på kanten, et hul eller en anden tap, flytter den sig til side eller bliver automatisk mindre.
+- {{ui:jigsaw.irregular}}: ved 0 er alle snit lige, og brikkerne ligner hinanden; jo højere værdien er, desto tydeligere har hver brik kun én plads.
+- {{ui:jigsaw.another}} blander snittene på ny. Tallet under {{ui:jigsaw.seed}} giver det samme puslespil igen.
+- {{ui:jigsaw.result}}: {{ui:jigsaw.result.place}} lader brikkerne ligge som i det færdige puslespil. Takket være mellemrummet kan du printe dem alle på én gang, som de ligger. {{ui:jigsaw.result.apart}} lægger brikkerne fra hinanden, og {{ui:jigsaw.spread}} bestemmer, hvor langt.
+- {{ui:jigsaw.numbers}} graverer et nummer i undersiden af hver brik. Det hjælper ved et puslespil uden billede.
+- {{ui:jigsaw.tray}} lægger en bakke med kant ved siden af. Med {{ui:jigsaw.trayLines}} kan man se, hvor hver brik skal ligge, og det er godt for små børn.
+
+{{ui:jigsaw.apply}} sætter brikkerne i legemets sted, samlet i et bundt. Med {{ui:editor.tool.ungroup}} kan du flytte enkelte brikker, og én fortryd giver legemet tilbage. Bakken er et selvstændigt legeme. Et legeme, der står op eller ligger drejet, skæres alligevel vinkelret på sin flade side.
+
+Er legemet eksakt, er hver brik også et eksakt CAD-legeme: den kommer med i en STEP-fil med plane og runde vægge og kan både rundes og fases. Brikkerne fra et importeret mesh, for eksempel en STL, forbliver meshes, og det gør en bakke med snittene til mere end 60 brikker i bunden også. Fra omkring 120 brikker tager det lidt tid at skære; 400 er det højeste antal.
+
+> **Tip:** Print først et lille puslespil på 2 × 2 brikker, og se, om spillerummet passer til din printer. Hænger brikkerne kun sammen forneden, er det første lag flydt ud: slå kompensationen for elefantfod til i din slicer. En plade på 3 til 4 mm ligger godt i hånden.
+
+> **Børn:** Små brikker er ikke noget for børn under 3 år, som kan komme til at sluge dem. Alt, der kan komme gennem paprøret fra en toiletrulle, er for småt til dem.
+
 ## Adskil dele
 
 Hvis en form består af flere separate stykker, for eksempel tekst lavet af enkelte bogstaver, splitter {{ui:inspector.separateParts}} den i uafhængige former. Posten findes også i den menu du får ved at højreklikke på formen. Det virker også for et hul: et hul af flere løse stykker, såsom fordybningerne i et låg, deles i ét hul for hvert stykke.

@@ -240,6 +240,31 @@ Skupina je izjema: razdeljena brez spojnikov postane dve skupini. Del, ki ga rav
 
 Uvožena mreža potrebuje zaprto površino, da jo je mogoče razrezati, združiti v skupino ali izrezati. Če ima odprtine, na primer odprte oči figure ali razpoko v skenu, jih layerling najprej zapre z ravnim pokrovom in pove, koliko jih je zaprl. Zapre majhne odprtine in ravne odprtine katere koli velikosti; veliko odprtino, katere rob se krivi, prepusti tebi, in sporočilo to pove. Zapri jo v programu, iz katerega je model, ali z orodjem za popravilo mrež in ga znova uvozi.
 
+## Sestavljanka
+
+{{ui:editor.tool.jigsaw}} v področju {{ui:editor.section.splitShape}} razreže ploščato telo na koščke sestavljanke. Telo ima lahko kakršen koli obris: plošča, srce, napis z imenom, uvožena risba. Slika, ki je naslikana na njem, na primer z ukazom {{ui:referenceImage.paint}} na kartici referenčne slike, ter izbočene ali vgravirane črke ostanejo na koščkih, prav tako luknje v telesu.
+
+![Modra plošča z izbočenim srcem, razrezana na koščke sestavljanke, ob njej pa okvir z rezi, zarisanimi na dnu.](shot:jigsaw-puzzle)
+
+Izberi telo (več delov se združi, luknje med njimi se odštejejo) in klikni {{ui:editor.tool.jigsaw}}. Bele črte na telesu kažejo, kje se bo rezalo, in sledijo vsaki nastavitvi:
+
+- {{ui:jigsaw.columns}} in {{ui:jigsaw.rows}}: koliko bo koščkov. Pod tem okno pove, kako velik je vsak. Pri telesu, ki ni pravokotnik, bi bila nekatera mesta ob robu premajhna za svoj košček; zato se pridružijo sosednjemu in srce dobi nekaj koščkov manj kot plošča.
+- {{ui:jigsaw.play}}: reža okoli vsakega koščka, na začetku 0,2 mm. Ko s preizkusom ujemanja izmeriš zračnost svojega tiskalnika (v poglavju o tiskanju), se vrednost začne z njo.
+- {{ui:jigsaw.tabShape}} in {{ui:jigsaw.tabSize}}: {{ui:jigsaw.tabShape.round}} imajo klasično glavico, {{ui:jigsaw.tabShape.wide}} so nižji in širši, {{ui:jigsaw.tabShape.angular}} so kot pri otroški talni sestavljanki iz pene. Vsaka glavica je širša od svojega vratu, zato se koščki držijo drug drugega. Kjer bi jeziček prišel preblizu robu, luknji ali drugemu jezičku, se sam umakne vstran ali zmanjša.
+- {{ui:jigsaw.irregular}}: pri 0 so vsi rezi ravni in koščki so si podobni; višja ko je vrednost, bolj jasno je, da ima vsak košček samo eno mesto.
+- {{ui:jigsaw.another}} reze premeša na novo. Številka pod {{ui:jigsaw.seed}} spet vrne isto sestavljanko.
+- {{ui:jigsaw.result}}: {{ui:jigsaw.result.place}} pusti koščke ležati kot v zloženi sestavljanki. Zaradi reže med njimi jih lahko tako natisneš vse naenkrat. {{ui:jigsaw.result.apart}} položi vsak košček zase, {{ui:jigsaw.spread}} pa pove, kako daleč.
+- {{ui:jigsaw.numbers}}: v spodnjo stran vsakega koščka se vgravira številka, kar pomaga pri sestavljanki brez slike.
+- {{ui:jigsaw.tray}}: ob sestavljanki nastane okvir, v katerega jo zložiš. Če vklopiš {{ui:jigsaw.trayLines}}, se v njem vidi, kam sodi kateri košček, kar je dobro za majhne otroke.
+
+{{ui:jigsaw.apply}} postavi koščke na mesto telesa kot sveženj. {{ui:editor.tool.ungroup}} ti omogoči, da premikaš posamezne koščke, en Razveljavi pa vrne telo. Okvir je samostojno telo. Tudi telo, ki stoji ali leži zasukano, se reže pravokotno na svojo ploščato stran.
+
+Če je telo natančno, je tudi vsak košček natančno telo CAD: v datoteko STEP gre z ravnimi in okroglimi stenami, robove pa mu lahko zaobliš ali posnameš. Koščki uvožene mreže, na primer iz datoteke STL, ostanejo mreže, prav tako okvir, ki ima na dnu reze več kot 60 koščkov. Od približno 120 koščkov naprej rezanje traja nekaj časa; največ jih je lahko 400.
+
+> **Namig:** Najprej natisni majhno sestavljanko iz 2 × 2 koščkov in poglej, ali zračnost ustreza tvojemu tiskalniku. Če se koščki držijo skupaj samo spodaj, se je razlezla prva plast: v rezalniku vklopi kompenzacijo slonje noge. Plošča, debela od 3 do 4 mm, dobro leži v roki.
+
+> **Otroci:** Majhni koščki niso za otroke, mlajše od 3 let, ker bi jih lahko pogoltnili. Kar gre skozi kartonski tulec toaletnega papirja, je zanje premajhno.
+
 ## Ločevanje delov
 
 Če oblika sestoji iz več med seboj ločenih kosov, na primer besedilo iz posameznih črk, jo lahko z {{ui:inspector.separateParts}} razstaviš v samostojne oblike. Ukaz je tudi v meniju, ki se odpre z desnim klikom na obliko. Deluje tudi za luknjo: luknja iz več ločenih kosov, na primer vdolbinice pokrova, razpade na eno luknjo za vsak kos.

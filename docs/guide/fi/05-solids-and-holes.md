@@ -240,6 +240,31 @@ Ryhmä on poikkeus: ilman liittimiä jaettuna siitä tulee kaksi ryhmää. Osa, 
 
 Tuotu verkko tarvitsee suljetun pinnan, jotta sen voi jakaa, ryhmitellä tai leikata. Jos siinä on aukkoja – kuten hahmon auki jääneet silmät tai skannauksen halkeama – layerling sulkee ne ensin tasaisella kannella ja kertoo, kuinka monta se sulki. Se sulkee pienet aukot ja kaikenkokoiset tasaiset aukot; suuri aukko, jonka reuna kaareutuu, jää sinun hoidettavaksesi, ja ilmoitus kertoo sen. Sulje se ohjelmassa, josta malli on peräisin, tai verkkojen korjaustyökalulla ja tuo malli uudelleen.
 
+## Palapeli
+
+Työkalu {{ui:editor.tool.jigsaw}} alueella {{ui:editor.section.splitShape}} leikkaa litteän kappaleen palapelin paloiksi. Kappaleen ääriviiva voi olla millainen tahansa: levy, sydän, nimikyltti, tuotu piirros. Kappaleeseen maalattu kuva, jonka saat viitekuvan kortin toiminnolla {{ui:referenceImage.paint}}, sekä koholla olevat ja kaiverretut kirjaimet säilyvät paloissa, ja samoin säilyvät kappaleen reiät.
+
+![Sininen levy, jossa on koholla oleva sydän, palapelin paloiksi leikattuna, ja sen vieressä kehys, jonka pohjaan leikkaukset on kaiverrettu.](shot:jigsaw-puzzle)
+
+Valitse kappale (useampi osa yhdistetään ja niiden joukossa olevat reiät leikataan pois) ja napsauta {{ui:editor.tool.jigsaw}}. Valkoiset viivat kappaleessa näyttävät, mistä se leikataan, ja muuttuvat jokaisen asetuksen mukana:
+
+- {{ui:jigsaw.columns}} ja {{ui:jigsaw.rows}}: montako palaa tulee. Alapuolella ikkuna kertoo, kuinka suuri kukin pala on. Jos kappale ei ole suorakulmio, jotkin kohdat reunassa jäisivät liian pieniksi omaksi palakseen; ne liitetään naapuripalaan, joten sydämeen tulee muutama pala vähemmän kuin levyyn.
+- {{ui:jigsaw.play}}: rako jokaisen palan ympärillä, aluksi 0,2 mm. Jos olet jo mitannut tulostimesi välyksen sovitustestillä (tulostamista käsittelevässä luvussa), arvo alkaa siitä.
+- {{ui:jigsaw.tabShape}} ja {{ui:jigsaw.tabSize}}: {{ui:jigsaw.tabShape.round}} on perinteinen nuppi, {{ui:jigsaw.tabShape.wide}} on matalampi ja leveämpi, {{ui:jigsaw.tabShape.angular}} näyttää lasten palapelimatolta. Jokaisen ulokkeen pää on kaulaa leveämpi, joten palat pysyvät kiinni toisissaan. Jos uloke tulisi liian lähelle reunaa, reikää tai toista uloketta, se siirtyy sivummalle tai pienenee itsestään.
+- {{ui:jigsaw.irregular}}: arvolla 0 kaikki leikkaukset ovat suoria ja palat muistuttavat toisiaan; mitä suurempi arvo on, sitä selvemmin jokaisella palalla on vain yksi paikka.
+- {{ui:jigsaw.another}} sekoittaa leikkaukset uudelleen. Kohdan {{ui:jigsaw.seed}} luvulla saat saman palapelin takaisin.
+- {{ui:jigsaw.result}}: {{ui:jigsaw.result.place}} jättää palat niin kuin ne ovat valmiissa palapelissä. Niiden välissä olevan raon ansiosta voit tulostaa kaikki kerralla sellaisinaan. {{ui:jigsaw.result.apart}} asettaa palat irti toisistaan, ja {{ui:jigsaw.spread}} määrää, kuinka kauas.
+- {{ui:jigsaw.numbers}} kaivertaa numeron jokaisen palan alapintaan, mistä on apua, kun palapelissä ei ole kuvaa.
+- {{ui:jigsaw.tray}} lisää palapelin viereen pohjallisen kehyksen. Kun {{ui:jigsaw.trayLines}} on käytössä, pohjasta näkee, mihin kukin pala kuuluu; siitä on apua pienille lapsille.
+
+Painike {{ui:jigsaw.apply}} asettaa palat kappaleen tilalle nippuna. Toiminnolla {{ui:editor.tool.ungroup}} pääset siirtämään yksittäisiä paloja, ja yksi Kumoa-askel tuo kappaleen takaisin. Kehys on oma kappaleensa. Pystyssä oleva tai käännetty kappalekin leikataan kohtisuoraan litteää puoltaan vasten.
+
+Jos kappale on tarkka, jokainen palakin on tarkka CAD-kappale: se siirtyy STEP-tiedostoon tasaisine ja kaarevine seinämineen, ja siihen voi tehdä pyöristyksiä ja viisteitä. Tuodun verkon, kuten STL-tiedoston, palat pysyvät verkkoina, ja niin pysyy myös kehys, jonka pohjassa on yli 60 palan leikkaukset. Noin 120 palasta alkaen leikkaaminen kestää hetken; 400 on enimmäismäärä.
+
+> **Vinkki:** Tulosta ensin pieni 2 × 2 palan palapeli ja katso, sopiiko väljyys tulostimellesi. Jos palat ovat kiinni toisissaan vain alareunasta, ensimmäinen kerros on levinnyt: ota viipalointiohjelmassa käyttöön elefantinjalan kompensointi. 3–4 mm paksu levy tuntuu hyvältä kädessä.
+
+> **Lapset:** Pienet palat eivät sovi alle 3-vuotiaille, sillä he voivat niellä ne. Kaikki, mikä mahtuu vessapaperirullan pahvihylsyn läpi, on heille liian pientä.
+
 ## Osien erottaminen
 
 Jos muoto koostuu useista erillisistä paloista, kuten yksittäisistä kirjaimista muodostuvasta tekstistä, {{ui:inspector.separateParts}} jakaa sen itsenäisiksi muodoiksi. Toiminto löytyy myös valikosta, jonka saat napsauttamalla muotoa hiiren oikealla painikkeella. Se toimii myös reiälle: useasta irrallisesta palasta koostuva reikä, kuten kannen kuopat, hajoaa yhdeksi reiäksi kutakin palaa kohden.

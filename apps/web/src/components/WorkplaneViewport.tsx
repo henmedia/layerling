@@ -205,6 +205,7 @@ import { restoreLayerViewCamera, saveLayerViewCamera, syncLayerViewOverlay, useL
 import { followCurvedTextCircleObject, followCurvedTextCircleOverlay, showsCurvedTextCircle, syncCurvedTextCircleOverlay } from "./workplane/CurvedTextCircleOverlay";
 import { syncCylinderWrapPreviewOverlay, type CylinderWrapPreview } from "./workplane/CylinderWrapPreviewOverlay";
 import { moldHandleDirection, pickMoldHandle, pickMoldOpening, syncMoldPreviewOverlay, type MoldOpeningPick, type MoldPreview } from "./workplane/MoldPreviewOverlay";
+import { syncJigsawPreviewOverlay, type JigsawPreviewLines } from "./workplane/JigsawPreviewOverlay";
 import { lidPreviewBounds, syncLidPreviewOverlay, syncStretchPreviewOverlay, type LidPreviewPart } from "./workplane/LidPreviewOverlay";
 import { EMPTY_PROTRACTOR, pickProtractorFace, protractorPointCount, protractorFaceFromWorld, protractorReading, protractorStraightView, ProtractorOverlay, pruneProtractorModel, syncProtractorOverlay, type ProtractorKind, type ProtractorModel, type ProtractorOverlayState } from "./workplane/viewportProtractor";
 import { tapeAttachmentFromWorld, withTapeTopologyKeys, followTapeEdges, tapeEdgesOfShape, tapeWorldPaths, TAPE_PERPENDICULAR_SNAP_PIXELS, pickModelTapeCandidate, pickTapeSelectionFirst, tapeArcCentres, tapeCentresNear, sameTapeCentres, distanceToScreenSegment, tapeElementOf, SectionMeasureModel, SectionMeasureOverlayState, syncSectionMeasureOverlay } from "./workplane/viewportTape";
@@ -350,6 +351,8 @@ type WorkplaneViewportProps = {
   moldPreview?: MoldPreview | null;
   /** The lid tool's live preview while its panel is open (Discussion #2130): the lid and its parts, drawn flat and grey. */
   lidPreview?: readonly LidPreviewPart[] | null;
+  /** Where the jigsaw tool would cut while its panel is open. */
+  jigsawPreview?: JigsawPreviewLines | null;
   /** Counts up when the lid panel asks to look at its preview: the view takes in the selected body and the preview. */
   lidPreviewFocus?: number;
   /** The knob of the free mold direction dragged: the new direction (scene frame, unit). */
@@ -2827,6 +2830,7 @@ export function WorkplaneViewport({
   moldPreview = null,
   lidPreview = null,
   lidPreviewFocus = 0,
+  jigsawPreview = null,
   onMoldDirectionDrag,
   onMoldOpeningPick,
   onSetPlacementWorkplane,
@@ -6153,6 +6157,7 @@ export function WorkplaneViewport({
       syncCylinderWrapPreviewOverlay(state, null);
       syncCurvedTextCircleOverlay(state, null);
       syncLidPreviewOverlay(state, null);
+      syncJigsawPreviewOverlay(state, null);
       syncStretchPreviewOverlay(state, null);
       syncLayerViewOverlay(state, null);
       disposeGuideLinesOverlay(state);
@@ -9291,6 +9296,11 @@ export function WorkplaneViewport({
     const state = threeRef.current;
     if (state) syncLidPreviewOverlay(state, lidPreview, resolvedTheme === "dark");
   }, [lidPreview, resolvedTheme]);
+  // The cuts of the jigsaw tool while its panel is open.
+  useEffect(() => {
+    const state = threeRef.current;
+    if (state) syncJigsawPreviewOverlay(state, jigsawPreview);
+  }, [jigsawPreview]);
   // Stretch's see-through result while the Split panel is in Stretch (Discussion #2235).
   useEffect(() => {
     const state = threeRef.current;
