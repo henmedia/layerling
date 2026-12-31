@@ -2,16 +2,16 @@
  * Builds the shape catalogue as PDFs, one per language of the program:
  *   npm run shapes:pdf [-- output.pdf]            English
  *   npm run shapes:pdf -- --lang de [output.pdf]  one language
- *   npm run shapes:pdf -- --all folder            every language into that folder
+ *   npm run shapes:pdf -- --all folder            every language into that folder, several at once
  * Names, settings, ranges and hints come from the editor's code (collect.ts), the purpose and example of each shape
  * from docs/shape-catalogue/texts.<lang>.json, the pages' own sentences from ui.<lang>.json there. A missing text
  * stops that language's build. Needs Edge or Chrome (CHROME_PATH) to print.
  */
-import { spawnSync } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
 import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { pathToFileURL } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { findChromium } from "../find-chromium.mjs";
 import { root, withCatalogue } from "./load.mjs";
 import { prepare, renderPage } from "./page.mjs";
@@ -72,18 +72,41 @@ function print(catalogue, output) {
   }
 }
 
-const failed = [];
-await withCatalogue(async (read, languages) => {
-  if (!every && !languages.includes(chosen)) throw new Error(`Shape catalogue: there is no language "${chosen}".`);
-  for (const language of every ? languages : [chosen]) {
-    const output = path.resolve(every ? path.join(target, catalogueFile(language)) : target ?? path.join(root, "output", catalogueFile(language)));
-    // One language that cannot be built does not keep the others from the release.
-    try {
-      print(await read(language), output);
-    } catch (error) {
-      failed.push(`${language}: ${error.message}`);
-      console.error(`Shape catalogue (${language}): ${error.message}`);
-    }
-  }
-});
-if (failed.length) throw new Error(`Shape catalogue: ${failed.length} language(s) not built: ${failed.map((line) => line.split(":")[0]).join(", ")}`);
+/** Several languages at once, each in a process of its own: reading one and printing it takes about a minute. */
+async function printAll(languages) {
+  // Half the processors, and no more than the free memory carries (a server and a browser each).
+  const atOnce = Math.max(1, Math.min(8, Math.floor(os.availableParallelism() / 2), Math.floor(os.freemem() / 1.5e9)));
+  const waiting = [...languages];
+  const failed = [];
+  const one = (language) => new Promise((done) => {
+    const output = path.resolve(target, catalogueFile(language));
+    const child = spawn(process.execPath, [fileURLToPath(import.meta.url), "--lang", language, output], { cwd: root, stdio: ["ignore", "pipe", "pipe"] });
+    let said = "";
+    let errors = "";
+    child.stdout.on("data", (data) => (said += data));
+    child.stderr.on("data", (data) => (errors += data));
+    child.on("close", (code) => {
+      process.stdout.write(said);
+      if (code !== 0) {
+        failed.push(language);
+        console.error(`Shape catalogue (${language}) failed:\n${errors.slice(-2000)}`);
+      }
+      done();
+    });
+  });
+  console.log(`${languages.length} languages, ${atOnce} at once`);
+  await Promise.all(Array.from({ length: atOnce }, async () => {
+    while (waiting.length) await one(waiting.shift());
+  }));
+  // One language that cannot be built does not keep the others from the release.
+  if (failed.length) throw new Error(`Shape catalogue: ${failed.length} language(s) not built: ${failed.join(", ")}`);
+}
+
+if (every) {
+  await printAll(await withCatalogue(async (read, languages) => languages));
+} else {
+  await withCatalogue(async (read, languages) => {
+    if (!languages.includes(chosen)) throw new Error(`Shape catalogue: there is no language "${chosen}".`);
+    print(await read(chosen), path.resolve(target ?? path.join(root, "output", catalogueFile(chosen))));
+  });
+}
