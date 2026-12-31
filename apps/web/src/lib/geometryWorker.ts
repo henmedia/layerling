@@ -694,7 +694,7 @@ export function checkClearanceOffThread(source: readonly WorkplaneShape[], optio
 /** fitPiece (lib/fitPiece.ts) off the page: the size of a fit piece, or its two bodies. One the signal calls off never answers. */
 export function fitPieceOffThread(source: readonly WorkplaneShape[], pair: FitPair, options: { size?: number; make?: boolean }, signal?: AbortSignal): Promise<FitPieceResult> {
   const onPage = () => fitPiece(source, pair, options);
-  if (containsText([...source])) return runFallback(onPage, signal);
+  if (containsText([...source])) return runFallback(onPage, signal, source);
   return runGeometryTask<FitPieceResult>("fitPiece", { source: [...source], pair, options }, onPage, () => {
     throw new Error(t("status.computeTimedOut"));
   }, signal);

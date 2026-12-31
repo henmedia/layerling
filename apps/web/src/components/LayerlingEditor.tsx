@@ -213,7 +213,7 @@ import type { ScalePercentSettings } from "./workplane/ScalePercentPanel";
 import type { ClearanceSettings, ClearanceToolState } from "./workplane/ClearancePanel";
 import { clearanceMarkFor, clearanceRowIds, printCheckLinesKept, printCheckLineSwitched, printCheckShownLines } from "./workplane/checkResultPlaces";
 import { closedLidLeastGap } from "@/lib/closedLid";
-import { CLEARANCE_THRESHOLD_LIMITS, clearanceMeshShape, clearanceSourceShapes, clearanceStartThreshold, clearanceSurroundings, looseHolesFor, normalizeClearanceOptions, reclassifyClearance, readClearanceSettings, writeClearanceSettings } from "@/lib/clearanceCheck";
+import { CLEARANCE_THRESHOLD_LIMITS, clearanceMeshShape, clearanceSourceShapes, clearanceStartThreshold, clearanceSurroundings, normalizeClearanceOptions, reclassifyClearance, readClearanceSettings, writeClearanceSettings } from "@/lib/clearanceCheck";
 import type { LayerCheckSettings, LayerCheckToolState, LayerViewState } from "./workplane/LayerCheckPanel";
 import type { LayerView } from "./workplane/LayerViewOverlay";
 import { layerCheckWorkspaceKey, readLayerCheckSettings, writeLayerCheckSettings } from "@/lib/layerCheckSettings";
@@ -31836,14 +31836,14 @@ export function LayerlingEditor({
         if (ids.length !== 2) throw new Error("fit_piece needs ids with exactly two objects of the design");
         if (params.size !== undefined && !(typeof params.size === "number" && Number.isFinite(params.size) && params.size >= FIT_PIECE_MIN_SIZE)) throw new Error(`size must be ${FIT_PIECE_MIN_SIZE} mm or more`);
         const source = currentShapes().filter((shape) => ids.includes(shape.id));
-        const looseHoles = looseHolesFor(source, currentShapes());
-        const result = await checkClearanceOffThread(source, { plateCenters: layerCheckPlateCenters(workspaceSettingsRef.current), looseHoles, leastLidGap: closedLidLeastGap(getPrinterPlay()) });
+        const around = clearanceSurroundings(source, currentShapes());
+        const result = await checkClearanceOffThread(source, { plateCenters: layerCheckPlateCenters(workspaceSettingsRef.current), lidMates: around.lidMates, looseHoles: around.looseHoles, leastLidGap: closedLidLeastGap(getPrinterPlay()) });
         const key = fitPairKey(result, ids);
         if (!key) {
           throw new Error(result.notClosed.length ? `No fit piece: not a closed body: ${result.notClosed.join(", ")}` : "No fit piece: the two are further than 5 mm apart. Put them together as they fit first; only a lid of make_lid may lie beside its box");
         }
         const pair = fitPairOf(result, key)!;
-        const made = await fitPieceOffThread([...source, ...looseHoles], pair, { size: params.size as number | undefined, make: true });
+        const made = await fitPieceOffThread([...source, ...around.all], pair, { size: params.size as number | undefined, make: true });
         if (made.refused !== null) throw new Error(fitPieceRefusalText(made.refused));
         const placed = placeFitPieces(made.pieces!);
         if ("error" in placed) throw new Error(placed.error);

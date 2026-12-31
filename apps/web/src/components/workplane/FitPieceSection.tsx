@@ -84,6 +84,7 @@ export function FitPieceSection({ result, row, source, workspace, onPlace }: {
       {plan.whole > FIT_PIECE_MIN_SIZE ? (
         <EdgeModifierSlider
           label={t("fitPiece.size")}
+          hint={t("fitPiece.sizeHint")}
           value={chosen}
           min={FIT_PIECE_MIN_SIZE}
           max={plan.whole}

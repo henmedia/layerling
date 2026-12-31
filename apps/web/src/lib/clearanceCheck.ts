@@ -338,6 +338,12 @@ function leversOf(levers: WorkplaneShape, box: WorkplaneShape, lids: readonly Li
   });
 }
 
+/** Whether one of the two is the levers of a draw latch and the other the box they print on; `design` holds the lid, if there is one. */
+export function isLatchOnBox(a: WorkplaneShape, b: WorkplaneShape, design: readonly WorkplaneShape[]) {
+  const lids = lidLinks(design);
+  return leversOf(a, b, lids) || leversOf(b, a, lids);
+}
+
 /** The ids of a body and of all it was grouped from; a body cut by a loose hole keeps those it had (`cutBodyShape`). */
 function idsWithin(shape: WorkplaneShape & { clearanceIds?: string[] }): string[] {
   return shape.clearanceIds ?? [shape.id, ...(shape.groupedShapes ?? []).flatMap(idsWithin)];

@@ -238,6 +238,46 @@ describe("a fit piece", () => {
     expect(await cut([box, { ...lid, lidFor: { ...lid.lidFor!, options: { ...lid.lidFor!.options, type: "screw" } } }])).toEqual({ refused: "screw" });
   });
 
+  it("cuts a lid whose box was grouped with other parts since, and knows a screw lid there too", async () => {
+    const [box, lid] = await lidded({ type: "plug", gap: 0.2 });
+    const outer = await group("Outer", { ...box, id: derivedLocalId("Box", "group-child") }, part("Drain", { kind: "cylinder", width: 8, depth: 8, height: 10, elevation: -4, hole: true }));
+    const design = [outer, lid];
+    expect(clearanceSurroundings([lid], design).lidMates).toEqual([outer]);
+    const drill = part("Drill", { kind: "cylinder", width: 12, depth: 12, height: 200, elevation: -50, x: 30, z: 20, hole: true });
+    for (const holes of [[], [drill]]) {
+      const { all, ...around } = clearanceSurroundings([lid], [...design, ...holes]);
+      const result = await checkClearance([lid], around);
+      expect(result.lids).toMatchObject([{ body: "Outer", unchecked: null }]);
+      const made = done(await fitPiece([lid, ...all], fitPairOf(result, result.lids[0].key)!, { make: true }));
+      expect(made.pieces.map((piece) => piece.name)).toEqual(["Lid (fit piece)", "Outer (fit piece)"]);
+    }
+    const screw = { ...lid, lidFor: { ...lid.lidFor!, options: { ...lid.lidFor!.options, type: "screw" as const } } };
+    expect(await cut([outer, screw])).toEqual({ refused: "screw" });
+  }, 60_000);
+
+  it("does not take the break-off tabs of a draw latch for a fit, also beside a loose hole", async () => {
+    const open = await group("open", part("outside", { width: 90, depth: 60, height: 40 }), part("inside", { width: 84, depth: 54, height: 40, elevation: 3, hole: true }));
+    const result = await lidForShapes([open], normalizeLidOptions({ latchStyle: "draw", latches: 1, latchSides: "front" }));
+    const levers = result.latch!.clips!;
+    const box = { ...(await buildGroupedShapeFromSelection([open, result.latch!.body], 1_000_000)).group!, id: "Box", name: "Box" };
+    const lid = { ...result.lid!, id: "Lid", name: "Lid", x: result.lid!.x + 200, lidFor: { body: "Box", options: { latches: 1, latchStyle: "draw" }, parts: [levers.id] } } as WorkplaneShape;
+    const drill = part("Drill", { kind: "cylinder", width: 12, depth: 12, height: 60, elevation: -20, hole: true });
+    // Merged into one body only the lid still says whose box it is.
+    const merged = { ...box, groupedShapes: undefined };
+    for (const body of [box, merged]) {
+      const { lidMates, looseHoles } = clearanceSurroundings([body, levers], [body, lid, levers, drill]);
+      expect([lidMates, looseHoles]).toEqual([[lid], [drill]]);
+      const found = await checkClearance([body, levers], { lidMates, looseHoles });
+      expect(found.overlaps).toEqual([]);
+      // The link has room to the box, but none of it can be tried apart: it all prints in place.
+      const pair = fitPairOf(found, fitPairKey(found, ["Box", levers.id])!)!;
+      expect(await fitPiece([body, levers, lid, drill], pair)).toEqual({ refused: "latch" });
+    }
+    // The lid itself does not go straight down.
+    const all = await checkClearance([box, lid, levers]);
+    expect(await fitPiece([box, lid, levers], fitPairOf(all, fitPairKey(all, ["Lid", "Box"])!)!)).toEqual({ refused: "kind" });
+  }, 60_000);
+
   it("finds the pair by the two objects' ids, a lid first", async () => {
     const shapes = await lidded({ type: "plug", gap: 0.2, placeOnBox: true });
     const result = await checkClearance(shapes);

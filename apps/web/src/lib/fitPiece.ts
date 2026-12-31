@@ -1,18 +1,20 @@
 import type { ManifoldToplevel, Mat4 } from "manifold-3d";
 import * as THREE from "three";
 import type { MeshBVH } from "three-mesh-bvh";
-import { clearancePairKey, closestPointGeometry, rightWayRound, type ClearanceBox, type ClearanceResult, type ClearanceVec3 } from "@/lib/clearanceCheck";
-import { isBoxOfLid, type ClosedLidUnchecked } from "@/lib/closedLid";
+import { clearancePairKey, closestPointGeometry, isLatchOnBox, rightWayRound, type ClearanceBox, type ClearanceResult, type ClearanceVec3 } from "@/lib/clearanceCheck";
+import type { ClosedLidUnchecked } from "@/lib/closedLid";
 import { buildGroupedShapeFromSelection, buildIntersectionShapeFromSelection, disposeManifold, exportBundleScopeOf, shapeToManifoldSolid, visibleExportShapes, type ExportScopedShape } from "@/lib/editorBooleans";
 import { getManifoldRuntime } from "@/lib/editorMeshCore";
 import { quaternionForShape, rotationPatchFromQuaternion } from "@/lib/geometryRotation";
 import { t } from "@/lib/i18n";
 import { createLocalId, localIdBase } from "@/lib/localIds";
+import { lidOwner } from "@/lib/lidGroup";
 import { normalizeLidOptions } from "@/lib/lidTool";
 import { noteManifoldFault } from "@/lib/manifoldHandle";
 import { hasThickness } from "@/lib/manifoldSkin";
 import type { ManifoldSolid } from "@/lib/manifoldSplit";
 import { displayShapeName } from "@/lib/shapeCatalog";
+import { ensureVasePatternMapsForShapes } from "@/lib/vasePatternMaps";
 import { canonicalizeShape, cloneWorkplaneShapeTreeWithFreshIds, isNonSolidShape } from "@/lib/workplaneShapes";
 import type { WorkplaneShape } from "@/types/layerling";
 
@@ -64,9 +66,9 @@ export type FitPair = {
 
 /**
  * Why there is no fit piece. "same": two loose parts of one object; "flat": the two only lie against each other or apart;
- * "screw": a screw lid; "open": a part is no closed body; "kind", "changed", "triangles", "failed": as for a closed lid.
+ * "screw": a screw lid; "latch": the levers of a draw latch, held to their box by tabs; "open": a part is no closed body; "kind", "changed", "triangles", "failed": as for a closed lid.
  */
-export type FitPieceRefusal = "same" | "flat" | "screw" | "open" | ClosedLidUnchecked;
+export type FitPieceRefusal = "same" | "flat" | "screw" | "latch" | "open" | ClosedLidUnchecked;
 
 export type FitPieceSizes = {
   /** The length (mm) proposed, and the one that holds the whole fit. */
@@ -88,7 +90,7 @@ export type FitPieceResult =
 
 /** The refusal as the panel and the tool answer say it. */
 export function fitPieceRefusalText(refusal: FitPieceRefusal): string {
-  const reason = refusal === "same" || refusal === "flat" || refusal === "screw" || refusal === "open" ? t(`fitPiece.no.${refusal}`) : t(`clearance.unchecked.${refusal}`);
+  const reason = refusal === "same" || refusal === "flat" || refusal === "screw" || refusal === "latch" || refusal === "open" ? t(`fitPiece.no.${refusal}`) : t(`clearance.unchecked.${refusal}`);
   return t("fitPiece.no", { reason });
 }
 
@@ -412,19 +414,23 @@ function closedSolid(runtime: ManifoldToplevel, shape: WorkplaneShape, created: 
  */
 export async function fitPiece(source: readonly WorkplaneShape[], pair: FitPair, options: { size?: number; make?: boolean } = {}): Promise<FitPieceResult> {
   if (pair.a.id === pair.b.id && pair.a.scope === pair.b.scope) return { refused: "same" };
+  await ensureVasePatternMapsForShapes(source);
   const { visible } = visibleExportShapes(source);
+  // The box of a lid as the check finds it, also one in a group: only among what is in the same bundle.
+  const boxOfLid = (lid: WorkplaneShape) => lidOwner(visible.filter((shape) => exportBundleScopeOf(shape) === exportBundleScopeOf(lid)), lid);
   const matching = (end: FitEnd) => visible.filter((shape) => !shape.hole && sameEnd({ scope: exportBundleScopeOf(shape) ?? "", id: shape.id }, end));
   let found: Array<WorkplaneShape | undefined> = [matching(pair.a)[0], matching(pair.b)[0]];
   if (found[0] === found[1]) {
     // In a bundle, a lid made up to 1.217.0 for a box that was in a group has the box's base.
     const both = matching(pair.a);
-    const lid = both.find((shape) => both.some((body) => isBoxOfLid(body, shape)));
-    found = [lid, lid && both.find((shape) => isBoxOfLid(shape, lid))];
+    const lid = both.find((shape) => shape.lidFor && both.includes(boxOfLid(shape)!));
+    found = [lid, lid && boxOfLid(lid)!];
   }
-  const screwed = [found, [...found].reverse()].some(([lid, body]) => lid && body && isBoxOfLid(body, lid) && ["screw", "screwIn"].includes(normalizeLidOptions(lid.lidFor!.options).type));
+  const screwed = [found, [...found].reverse()].some(([lid, body]) => lid?.lidFor && body && boxOfLid(lid) === body && ["screw", "screwIn"].includes(normalizeLidOptions(lid!.lidFor!.options).type));
   if (screwed) return { refused: "screw" };
   if (pair.unchecked) return { refused: pair.unchecked };
   if (!found[0] || !found[1]) return { refused: "failed" };
+  if (isLatchOnBox(found[0], found[1], source)) return { refused: "latch" };
   const runtime = await getManifoldRuntime();
   const created: ManifoldSolid[] = [];
   const geometries: THREE.BufferGeometry[] = [];
