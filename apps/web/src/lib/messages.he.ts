@@ -9646,6 +9646,7 @@ export const MESSAGES_HE: Partial<Record<MessageKey | PluralMessageKey, string>>
   "notice.openedServerProject": "עיצוב השרת {name} נפתח - שינויים נשמרים שם אוטומטית.",
   "notice.openedStudentCopy": "נפתח עותק של {name} מאת {student} - העיצוב של התלמיד נשאר כפי שהוא.",
   "error.newerDesign": "העיצוב הזה נשמר עם layerling {saved}, ויש לכם {current}. הוא מכיל משהו שהגרסה הזו עוד לא מכירה. יש לטעון מחדש את הדף כדי לקבל את הגרסה החדשה ביותר; ייתכן שהאפליקציה המותקנת או השרת שלכם צריכים עדכון.",
+  "error.lylTooDeep": "לא ניתן לפתוח את הפרויקט כי הנתונים שלו מקוננים ברמות רבות מדי.",
   "error.lylNewer": "הקובץ נוצר בגרסה חדשה יותר של layerling ואי אפשר לפתוח אותו כאן.",
   "error.lylForeign": "זה לא קובץ של layerling.",
   "error.lylDamaged": "הקובץ פגום או לא שלם.",

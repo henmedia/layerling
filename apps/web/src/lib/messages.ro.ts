@@ -9663,6 +9663,7 @@ export const MESSAGES_RO: Partial<Record<MessageKey | PluralMessageKey, string>>
   "notice.openedServerProject": "Proiectul de pe server {name} a fost deschis - modificările sunt salvate acolo automat.",
   "notice.openedStudentCopy": "S-a deschis o copie a lui {name} de la {student} - proiectul elevului rămâne cum este.",
   "error.newerDesign": "Acest proiect a fost salvat cu layerling {saved}, iar tu ai {current}. Conține ceva ce această versiune nu cunoaște încă. Reîncarcă pagina pentru a obține cea mai nouă versiune; aplicația instalată sau propriul tău server pot avea nevoie de o actualizare.",
+  "error.lylTooDeep": "Acest proiect nu poate fi deschis deoarece datele sale au prea multe niveluri de imbricare.",
   "error.lylNewer": "Fișierul a fost creat cu o versiune mai nouă de layerling și nu poate fi deschis aici.",
   "error.lylForeign": "Acesta nu este un fișier layerling.",
   "error.lylDamaged": "Fișierul este deteriorat sau incomplet.",

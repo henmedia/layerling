@@ -9398,6 +9398,7 @@ export const MESSAGES_ZH_CN: Partial<Record<MessageKey, string>> = {
   "notice.openedServerProject": "已打开服务器设计 {name}——更改会自动保存在那里。",
   "notice.openedStudentCopy": "已打开 {student} 的 {name} 副本，学生的设计保持不变。",
   "error.newerDesign": "此设计由 layerling {saved} 保存，而你使用的是 {current}。其中包含此版本尚不认识的内容。请重新加载页面以获取最新版本；已安装的应用或你自己的服务器可能需要更新。",
+  "error.lylTooDeep": "此项目的数据嵌套层级过多，无法打开。",
   "error.lylNewer": "此文件由更新版本的 layerling 创建，无法在这里打开。",
   "error.lylForeign": "这不是 layerling 文件。",
   "error.lylDamaged": "文件已损坏或不完整。",

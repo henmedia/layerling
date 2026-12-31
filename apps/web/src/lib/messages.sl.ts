@@ -8727,6 +8727,7 @@ export const MESSAGES_SL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "knurl.round": "Okroglo",
   "knurl.roundHint": "Okrogli utori in grebeni kot val, prijeten oprijem za gumbe. Globina ostane pod pol koraka.",
   "error.newerDesign": "Ta zasnova je bila shranjena z layerlingom {saved}, ti pa imaš {current}. Vsebuje nekaj, česar ta različica še ne pozna. Ponovno naloži stran, da dobiš najnovejšo različico; nameščena aplikacija ali tvoj strežnik bosta morda potrebovala posodobitev.",
+  "error.lylTooDeep": "Projekta ni mogoče odpreti, ker so podatki pregloboko ugnezdeni.",
   "error.lylNewer": "Datoteka je bila ustvarjena z novejšo različico layerlinga in je tukaj ni mogoče odpreti.",
   "error.lylForeign": "To ni datoteka layerlinga.",
   "error.lylDamaged": "Datoteka je poškodovana ali nepopolna.",

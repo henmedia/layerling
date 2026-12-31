@@ -9405,6 +9405,7 @@ export const MESSAGES_FR: Partial<Record<MessageKey | PluralMessageKey, string>>
   "notice.openedServerProject": "Design du serveur {name} ouvert - les modifications y sont automatiquement enregistrées.",
   "notice.openedStudentCopy": "Copie de {name} de {student} ouverte - le design de l'élève reste tel quel.",
   "error.newerDesign": "Ce design a été enregistré avec layerling {saved} et vous disposez de la version {current}. Il contient des éléments non pris en charge par cette version. Actualisez la page pour obtenir la version la plus récente ; l'application installée ou votre propre serveur peut avoir besoin d'une mise à jour.",
+  "error.lylTooDeep": "Impossible d’ouvrir ce projet, car ses données comportent trop de niveaux d’imbrication.",
   "error.lylNewer": "Le fichier a été créé avec une version plus récente de layerling et ne peut pas être ouvert ici.",
   "error.lylForeign": "Ce n'est pas un fichier layerling.",
   "error.lylDamaged": "Le fichier est endommagé ou incomplet.",

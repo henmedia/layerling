@@ -10108,6 +10108,7 @@ export const MESSAGES_UK: Partial<Record<MessageKey | PluralMessageKey, string>>
   "notice.openedServerProject": "Відкрито проєкт із сервера: {name} – зміни зберігаються там автоматично.",
   "notice.openedStudentCopy": "Відкрито копію проєкту: {name} ({student}) – проєкт учня лишається без змін.",
   "error.newerDesign": "Цей проєкт збережено в layerling {saved}, а у вас {current}. Він містить те, чого ця версія ще не знає. Перезавантажте сторінку, щоб отримати найновішу версію; встановлену програму або власний сервер, можливо, треба оновити.",
+  "error.lylTooDeep": "Не вдалося відкрити проєкт через надто багато рівнів вкладеності даних.",
   "error.lylNewer": "Файл створено в новішій версії layerling, і відкрити його тут не можна.",
   "error.lylForeign": "Це не файл layerling.",
   "error.lylDamaged": "Файл пошкоджений або неповний.",
