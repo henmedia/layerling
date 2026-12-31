@@ -604,7 +604,7 @@ Chrome, Edge, Firefox และ Safari ทั้งบนคอมพิวเ�
 
 วางรูปเป็นภาพอ้างอิงเหนือแผ่นแบน แล้วคลิก {{ui:referenceImage.paint}} บนการ์ดของภาพ จากนั้นเลือกแผ่นแล้วคลิก {{ui:editor.tool.jigsaw}} สีจะยังอยู่บนชิ้นจิ๊กซอว์ หากต้องการหลายสีให้ส่งออกเป็น 3MF
 
-เพิ่มเติม: [{{ui:editor.tool.jigsaw}}](chapter:solids-and-holes)
+เพิ่มเติม: [{{ui:editor.tool.jigsaw}}](chapter:solids-and-holes#jigsaw-puzzle)
 
 ### ฉันสามารถพิมพ์คลังรูปทรงได้ไหม?
 

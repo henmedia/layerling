@@ -604,7 +604,7 @@ STL, OBJ ו-3MF מביאים רק משולשים, וכלי הקצוות עובד
 
 הניחו את התמונה כתמונת ייחוס מעל לוח שטוח ולחצו על {{ui:referenceImage.paint}} בכרטיס שלה. אחר כך בחרו את הלוח ולחצו על {{ui:editor.tool.jigsaw}}. הצבעים נשארים על החלקים; לכמה צבעים ייצאו כ-3MF.
 
-עוד: [{{ui:editor.tool.jigsaw}}](chapter:solids-and-holes)
+עוד: [{{ui:editor.tool.jigsaw}}](chapter:solids-and-holes#jigsaw-puzzle)
 
 ### האם אפשר להדפיס את ספריית הצורות?
 

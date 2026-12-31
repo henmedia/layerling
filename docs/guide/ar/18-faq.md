@@ -604,7 +604,7 @@ Chrome وEdge وFirefox وSafari، على كمبيوتر أو جهاز لوحي 
 
 ضع الصورة كصورة مرجعية فوق لوح مسطح وانقر {{ui:referenceImage.paint}} في بطاقتها. ثم حدّد اللوح وانقر {{ui:editor.tool.jigsaw}}. تبقى الألوان على القطع؛ ولعدة ألوان صدّر بصيغة 3MF.
 
-للمزيد: [{{ui:editor.tool.jigsaw}}](chapter:solids-and-holes)
+للمزيد: [{{ui:editor.tool.jigsaw}}](chapter:solids-and-holes#jigsaw-puzzle)
 
 ### هل يمكنني طباعة مكتبة الأشكال؟
 

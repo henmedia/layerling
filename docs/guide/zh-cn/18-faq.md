@@ -604,7 +604,7 @@ STL、OBJ 和 3MF 只带来三角形，而边缘工具只能处理最多 4,000 �
 
 把图片作为参考图片放在一块平板上方，点击其卡片上的 {{ui:referenceImage.paint}}。然后选中平板，点击 {{ui:editor.tool.jigsaw}}。颜色会留在拼图块上；需要多种颜色时，请导出为 3MF。
 
-更多：[{{ui:editor.tool.jigsaw}}](chapter:solids-and-holes)
+更多：[{{ui:editor.tool.jigsaw}}](chapter:solids-and-holes#jigsaw-puzzle)
 
 ### 可以打印形状库吗？
 

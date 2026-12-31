@@ -604,7 +604,7 @@ STL, OBJ, 3MF 파일은 삼각형 정보만 담고 있으며, 모서리 도구�
 
 그림을 참조 이미지로 납작한 판 위에 놓고 그 카드에서 {{ui:referenceImage.paint}} 버튼을 클릭하세요. 그런 다음 판을 선택하고 {{ui:editor.tool.jigsaw}} 버튼을 클릭하세요. 색은 조각에 그대로 남습니다. 여러 색으로 출력하려면 3MF로 내보내세요.
 
-자세히 보기: [{{ui:editor.tool.jigsaw}}](chapter:solids-and-holes)
+자세히 보기: [{{ui:editor.tool.jigsaw}}](chapter:solids-and-holes#jigsaw-puzzle)
 
 ### 도형 라이브러리를 인쇄할 수 있나요?
 

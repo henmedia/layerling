@@ -604,7 +604,7 @@ STL、OBJ、3MF には三角形のデータしか入っておらず、エッジ�
 
 画像を参照画像として平らな板の上に重ね、そのカードの {{ui:referenceImage.paint}} をクリックします。次に板を選択して {{ui:editor.tool.jigsaw}} をクリックします。色はピースに残ります。複数の色でプリントするときは 3MF で書き出します。
 
-くわしくは：[{{ui:editor.tool.jigsaw}}](chapter:solids-and-holes)
+くわしくは：[{{ui:editor.tool.jigsaw}}](chapter:solids-and-holes#jigsaw-puzzle)
 
 ### 形状ライブラリを印刷できますか？
 
