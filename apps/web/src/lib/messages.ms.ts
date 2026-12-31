@@ -6814,6 +6814,8 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "surfaceTexture.roofMetalHint": "Panel menaiki cerun dengan kelim timbul di antara dua; jarak ialah lebar satu panel.",
   "inspector.surfaceRoofWidth": "Lebar kepingan (0: automatik)",
   "inspector.surfaceRoofGap": "Lebar sambungan",
+  "inspector.surfaceRoofPerCourse": "Kurang kepingan ke arah puncak kon",
+  "inspector.surfaceRoofPerCourseHint": "Setiap baris kon mendapat seberapa banyak kepingan yang muat di situ, jadi lebarnya kekal, dan puncaknya kekal licin. Jika dimatikan, setiap baris mempunyai bilangan kepingan yang sama.",
   "inspector.surfaceRoofHint": "Penutup bumbung untuk rumah model, disusun dalam baris dari tepi paling bawah (cucur atap) menaiki cerun setiap muka, jadi setiap sisi bumbung pelana mempunyai hujung bawahnya di bawah. Tinggi baris ialah bahagian kepingan yang kelihatan; kedalaman ialah sejauh mana ia menonjol di hujung bawahnya. Muka yang hampir mendatar kekal licin.",
   "surfaceTexture.stones": "Dinding batu",
   "inspector.surfaceSpacingStones": "Saiz batu",

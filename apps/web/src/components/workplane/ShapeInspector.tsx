@@ -353,6 +353,7 @@ import { foldTyped } from "@/lib/commandSearch";
 import { cylinderToEllipsePatch } from "@/lib/cylinderToEllipse";
 import { copiedSurfaceTexture, onSurfaceTextureDefaultChanged, onSurfaceTextureRemembered, pastedSurfaceTexture, portableSurfaceTexture, rememberSurfaceTexture, resetSurfaceTextureDefault, saveSurfaceTextureDefault, savedSurfaceTextureDefault, surfaceTextureStart } from "@/lib/surfaceTextureMemory";
 import { normalizeSurfaceTexture, surfaceTextureToChange, SURFACE_TEXTURE_AXES, SURFACE_TEXTURE_CAP_EDGES, SURFACE_TEXTURE_CAP_STYLES, SURFACE_TEXTURE_CARBON_WEAVES, SURFACE_TEXTURE_BARK_TYPES, SURFACE_TEXTURE_BRICK_BONDS, SURFACE_TEXTURE_BUMP_GRIDS, SURFACE_TEXTURE_CRACK_STARTS, SURFACE_TEXTURE_TOPO_DEPTH, SURFACE_TEXTURE_TOPO_STYLES, SURFACE_TEXTURE_CRACK_STYLES, SURFACE_TEXTURE_DEFAULTS, SURFACE_TEXTURE_DETAILS, SURFACE_TEXTURE_DIRECTIONS, SURFACE_TEXTURE_EVEN_PATTERNS, SURFACE_TEXTURE_IMAGES, SURFACE_TEXTURE_LIMITS, SURFACE_TEXTURE_MASK_MODES, SURFACE_TEXTURE_PROFILES, SURFACE_TEXTURE_PROJECTIONS, SURFACE_TEXTURE_STARTERS, SURFACE_TEXTURE_TILINGS, SURFACE_TEXTURE_SIDING_BOARDS, SURFACE_TEXTURE_ROOF_TYPES, SURFACE_TEXTURE_TIMBER_BRACINGS, SURFACE_TEXTURE_WOOD_CUTS, SURFACE_TEXTURE_WOOD_TYPES, surfaceTextureImageTile, type SurfaceTextureFace, type SurfaceTextureMaskMode, type SurfaceTexturePattern, type SurfaceTextureRegion, type SurfaceTextureSettings } from "@/lib/surfaceTexture";
+import { ROOF_CONE_KINDS } from "@/lib/surfaceTextureRoof";
 import { SURFACE_TEXTURE_OWN_IMAGE_SIZE, surfaceTextureOwnImage } from "@/lib/surfaceTextureImages";
 import { ownImageOutline, SURFACE_IMAGE_OUTLINE_RASTER } from "@/lib/surfaceImageOutline";
 import { SURFACE_TEXTURE_SCALE_LIMITS, surfaceTextureSizesOpen, surfaceTextureTakesScale } from "@/lib/surfaceTextureScale";
@@ -17874,6 +17875,12 @@ export function SurfaceTextureCard({
                       {range("surfaceRoofWidth", t("inspector.surfaceRoofWidth"), settings.roofWidth, [SURFACE_TEXTURE_LIMITS.roofWidth[0], 30], 0.1, (roofWidth) => set({ roofWidth }))}
                       {settings.roofType === "tiles" || settings.roofType === "sTile" || settings.roofType === "metal" ? null : range("surfaceRoofGap", t("inspector.surfaceRoofGap"), settings.roofGap, [SURFACE_TEXTURE_LIMITS.roofGap[0], 2], 0.05, (roofGap) => set({ roofGap }))}
                       {settings.roofType === "shakes" || settings.roofType === "slate" ? range("surfaceSeed", t("inspector.surfaceSeed"), settings.seed, [SURFACE_TEXTURE_LIMITS.seed[0], SURFACE_TEXTURE_LIMITS.seed[1]], 1, (seed) => set({ seed })) : null}
+                      {ROOF_CONE_KINDS.includes(settings.roofType) ? (
+                        <>
+                          <ToggleProperty label={t("inspector.surfaceRoofPerCourse")} value={settings.roofPerCourse} disabled={disabled || busy} onChange={(roofPerCourse) => set({ roofPerCourse })} />
+                          <p className="cylinder-wrap-hint">{t("inspector.surfaceRoofPerCourseHint")}</p>
+                        </>
+                      ) : null}
                       <p className="cylinder-wrap-hint">{t("inspector.surfaceRoofHint")}</p>
                     </>
                   ) : null}

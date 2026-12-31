@@ -6767,6 +6767,8 @@ export const MESSAGES_ZH_TW: Partial<Record<MessageKey, string>> = {
   "surfaceTexture.roofMetalHint": "沿坡面向上鋪設的面板，兩塊之間有凸起的咬合縫；間距是一塊面板的寬度。",
   "inspector.surfaceRoofWidth": "單片寬度（0：自動）",
   "inspector.surfaceRoofGap": "縫寬",
+  "inspector.surfaceRoofPerCourse": "越靠近圓錐尖端片數越少",
+  "inspector.surfaceRoofPerCourseHint": "圓錐的每一排依該處能容納的數量鋪設，因此每片保持原有寬度，尖端保持光滑。關閉時，每一排的片數相同。",
   "inspector.surfaceRoofHint": "用於模型房屋的屋面，從最低的邊緣（簷口）開始沿每個面的坡度向上逐排鋪設，因此雙坡屋頂的每一側下邊緣都在下方。每排高度是每片外露的部分；深度是它在下端凸出多少。接近水平的面保持光滑。",
   "surfaceTexture.stones": "天然石牆",
   "inspector.surfaceSpacingStones": "石塊大小",

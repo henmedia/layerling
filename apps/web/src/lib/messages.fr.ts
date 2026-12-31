@@ -6829,6 +6829,8 @@ export const MESSAGES_FR: Partial<Record<MessageKey | PluralMessageKey, string>>
   "surfaceTexture.roofMetalHint": "Panneaux montant le long de la pente avec un joint relevé entre deux ; l'espacement est la largeur d'un panneau.",
   "inspector.surfaceRoofWidth": "Largeur d'une pièce (0 : automatique)",
   "inspector.surfaceRoofGap": "Largeur du joint",
+  "inspector.surfaceRoofPerCourse": "Moins de pièces vers la pointe d'un cône",
+  "inspector.surfaceRoofPerCourseHint": "Chaque rang d'un cône reçoit autant de pièces qu'il peut en contenir : elles gardent leur largeur, et la pointe reste lisse. Désactivé, chaque rang a le même nombre de pièces.",
   "inspector.surfaceRoofHint": "Une couverture pour une maquette de maison, posée en rangs depuis le bord le plus bas (l'égout) en remontant la pente de chaque face : sur chaque pan d'un toit à deux pentes, les bords inférieurs sont en bas. La hauteur de rang est ce qu'une pièce montre d'elle-même ; la profondeur, combien elle dépasse à son bord inférieur. Les faces presque horizontales restent lisses.",
   "surfaceTexture.stones": "Mur en pierre",
   "inspector.surfaceSpacingStones": "Taille des pierres",

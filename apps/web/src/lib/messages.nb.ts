@@ -6814,6 +6814,8 @@ export const MESSAGES_NB: Partial<Record<MessageKey, string>> = {
   "surfaceTexture.roofMetalHint": "Plater som løper oppover takfallet med en stående fals mellom to; avstanden er bredden på én plate.",
   "inspector.surfaceRoofWidth": "Stykkebredde (0: automatisk)",
   "inspector.surfaceRoofGap": "Fugebredde",
+  "inspector.surfaceRoofPerCourse": "Færre stykker mot spissen av en kjegle",
+  "inspector.surfaceRoofPerCourseHint": "Hver rad på en kjegle får så mange stykker som det er plass til, så de beholder bredden, og spissen forblir glatt. Av: hver rad har like mange stykker.",
   "inspector.surfaceRoofHint": "Taktekking til et modellhus, lagt i rader fra den laveste kanten (takfoten) og oppover fallet på hver flate, slik at begge sider av et saltak har nederkantene nederst. Radhøyden er hvor mye et stykke viser av seg selv; dybden er hvor langt et stykke stikker ut i nederkanten. Flater som ligger nesten flatt forblir glatte.",
   "surfaceTexture.stones": "Steinmur",
   "inspector.surfaceSpacingStones": "Steinstørrelse",

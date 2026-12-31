@@ -100,7 +100,7 @@ import {
 import { crackEdgeNear, crackFillBody, crackNetwork, crackValue, surfaceFillBody, surfaceIndex, type CrackNetwork, type CrackSurfaceIndex } from "@/lib/surfaceTextureCracks";
 import { SURFACE_IMAGE_OUTLINE_UNITS } from "@/lib/surfaceImageOutline";
 import { nearestSurfacePoint, unfoldSurface } from "@/lib/surfaceTextureUnfold";
-import { ROOF_KINDS, roofFit, roofValue, sTilePlaces } from "@/lib/surfaceTextureRoof";
+import { ROOF_CONE_KINDS, ROOF_KINDS, roofConeCourse, roofFit, roofValue, sTilePlaces, type RoofCone } from "@/lib/surfaceTextureRoof";
 import { normalizeSurfaceTextureScale, surfaceTextureScaleSizes, surfaceTextureTakesScale } from "@/lib/surfaceTextureScale";
 import { BARK_KINDS, BARK_STARTS, BARK_WOOD, barkValue, WOOD_CUTS, WOOD_KINDS, WOOD_RINGS, woodFrame, woodValue, type WoodFrame } from "@/lib/surfaceTextureWood";
 import { holeInsideFaces } from "@/lib/surfaceTextureHoles";
@@ -644,6 +644,12 @@ export type SurfaceTextureSettings = {
   /** Roof: the joint between two pieces of a course, mm (0: none). Pantiles and metal have none. */
   roofGap: number;
   /**
+   * Roof round a cone (Discussion #3127): every course gets as many pieces as fit where it lies, so they keep their width
+   * up to the tip, and where the cone is narrower than a piece it stays plain. False: the same number in every course, as
+   * it was made up to 1.220.0; a roof saved then keeps that (see roofAsSaved). Only for ROOF_CONE_KINDS.
+   */
+  roofPerCourse: boolean;
+  /**
    * Squares and triangles: the gap between two of them, mm, from side to side (the spacing is a square's or a triangle's
    * side). Size and gap stay as set; round a body the gap is rounded so that a whole number goes round (see fitTiles).
    * Triangles stand in rows, pointing up and down in turn.
@@ -773,6 +779,7 @@ export const SURFACE_TEXTURE_DEFAULTS: Readonly<SurfaceTextureSettings> = Object
   roofType: "shingles",
   roofWidth: 0,
   roofGap: 0.3,
+  roofPerCourse: true,
   tileGap: 2,
   tileFromBottom: false,
   tileChecker: 0,
@@ -1144,11 +1151,18 @@ export const SURFACE_TEXTURE_STARTERS: Partial<Record<SurfaceTexturePattern, Par
   image: { depth: 0.6 },
 };
 
+/** A saved texture's settings; a roof saved before `roofPerCourse` was there keeps the same number of pieces in every course. */
+export function roofAsSaved<T>(stored: T): T {
+  const { pattern, roofPerCourse } = (stored ?? {}) as Partial<SurfaceTextureSettings>;
+  return pattern === "roof" && roofPerCourse === undefined ? { ...stored, roofPerCourse: false } : stored;
+}
+
 /**
  * The settings of a body already textured, for laying the same texture on it again unasked (its box hollowed anew, its lid
  * made again): a design saved before knurling out of the body raised its diamonds (issue #3019) keeps the look it has.
  */
-export function surfaceTextureAsMade(stored: SurfaceTextureSettings): SurfaceTextureSettings {
+export function surfaceTextureAsMade(saved: SurfaceTextureSettings): SurfaceTextureSettings {
+  const stored = roofAsSaved(saved);
   const { knurlLines, easedRunOut, asIn1213, asIn1217 } = stored as Partial<SurfaceTextureSettings>;
   if (knurlLines !== undefined && easedRunOut !== undefined && asIn1213 !== undefined && asIn1217 !== undefined) return stored;
   // Each by itself: a design saved between two of the changes has the first of them only.
@@ -1157,7 +1171,7 @@ export function surfaceTextureAsMade(stored: SurfaceTextureSettings): SurfaceTex
 
 /** The settings of a body already textured, for changing its texture or taking it to another body: as a new one is made. */
 export function surfaceTextureToChange(stored: unknown): SurfaceTextureSettings {
-  return normalizeSurfaceTexture({ ...(stored && typeof stored === "object" ? stored : {}), knurlLines: false, easedRunOut: false, asIn1213: false, asIn1217: false });
+  return normalizeSurfaceTexture({ ...(stored && typeof stored === "object" ? roofAsSaved(stored) : {}), knurlLines: false, easedRunOut: false, asIn1213: false, asIn1217: false });
 }
 
 /** A fitting tile width for an image, mm (one's own: 40). */
@@ -2588,6 +2602,8 @@ export type SurfaceTextureLayout = {
   knurlMiddle?: number;
   /** Roof: the eave's height (the body's lowest z), where the first course begins, and where it begins along y on a level face. */
   roofEave?: { z: number; y: number };
+  /** Roof round a cone: its shape outside and inside, and how much its slope's normal looks across the axis (see fitRoofCone). */
+  roofCone?: { outside: RoofConeSide | null; inside: RoofConeSide | null };
   /** Bricks flat or all round: per axis x, y, z a brick's length as fitted to the body's size along it, and where they begin. */
   brickAxes?: { origin: number; cell: number }[];
   /**
@@ -3388,17 +3404,79 @@ function roofAt(x: number, y: number, z: number, nx: number, ny: number, nz: num
   const across = xy / nl;
   const projection = s.projection === "auto" ? layout.projection : s.projection;
   const round = projection === "cylinder" && s.axis === "z";
+  const cone = across < ROOF_LEVEL ? null : wallSide([x, y, z], [nx, ny, nz], s, layout) > 0 ? layout.roofCone?.outside : layout.roofCone?.inside;
   let u: number, v: number;
   if (across < ROOF_LEVEL) {
     u = x;
     v = y - eave.y;
+  } else if (cone) {
+    // One slope for the whole cone, so the courses run level round one that is not round as well.
+    u = aroundAngle(layout, x, y) * layout.radius;
+    v = (z - eave.z) / cone.across;
   } else {
     u = round ? aroundAngle(layout, x, y) * layout.radius : (-ny * x + nx * y) / xy;
     v = (z - eave.z) / across;
   }
   const { W, count } = roofFit(s.roofType, s.spacing, s.roofWidth, round && across >= ROOF_LEVEL ? 2 * Math.PI * layout.radius : null);
-  const value = roofValue(s.roofType, u, v, s.spacing, W, s.roofGap, count, s.seed);
+  const value = roofValue(s.roofType, u, v, s.spacing, W, s.roofGap, count, s.seed, cone ? (j) => roofConeCourse(s.roofType, s.spacing, s.roofWidth, cone, j) : undefined);
   return s.direction === "inward" ? 1 - value : value;
+}
+
+type RoofConeSide = RoofCone & { across: number };
+/** How far a cone's faces may miss its one tip, as a share of its largest radius, and what share of them may do so (an upright rim, a rounded edge). */
+const ROOF_CONE_OFF = 0.02;
+const ROOF_CONE_OTHERS = 0.1;
+/** The largest flat side, as a share of all of them, of a cone the roof goes round by itself (see roofGoesRound). */
+const ROOF_CONE_SIDE = 0.1;
+
+/** Whether these settings lay a roof that has its own number of pieces in every course of a cone. */
+function takesRoofCone(s: SurfaceTextureSettings) {
+  return s.pattern === "roof" && s.roofPerCourse && ROOF_CONE_KINDS.includes(s.roofType) && s.axis === "z";
+}
+
+/**
+ * The cone a roof is laid round, outside and inside: every face's plane goes through one point of the axis, whether the
+ * tip is there or cut off, and whether the cone is round or oval. A dome, a flared or a leaning cone and a tower of
+ * several slopes have no such point, and neither has an upright wall: they keep the same number of pieces in every course.
+ */
+function fitRoofCone(base: SurfaceBase, s: SurfaceTextureSettings, kept: Uint8Array, layout: SurfaceTextureLayout) {
+  const v = base.vertices, I = base.indices, eave = base.min[2], top = base.max[2];
+  const normals = surfaceFaceNormals(base);
+  const cosBottom = Math.cos((s.bottomFree * Math.PI) / 180), cosTop = Math.cos((s.topFree * Math.PI) / 180);
+  const faces = [[], []] as { area: number; z: number; r: number; across: number; drop: number }[][];
+  for (let t = 0; t < I.length; t += 3) {
+    const [a, b, c] = [I[t], I[t + 1], I[t + 2]];
+    if (!kept[a] || !kept[b] || !kept[c]) continue;
+    const [nx, ny, nz] = [normals[t], normals[t + 1], normals[t + 2]];
+    const across = Math.hypot(nx, ny);
+    if (across < ROOF_LEVEL || (s.bottomFree > 0 && -nz >= cosBottom) || (s.topFree > 0 && nz >= cosTop)) continue;
+    const middle = [0, 1, 2].map((k) => (v[a * 3 + k] + v[b * 3 + k] + v[c * 3 + k]) / 3);
+    const inside = wallSide(middle, [nx, ny, nz], s, layout) < 0;
+    if (inside ? !s.inside : !s.outside) continue;
+    const [dx, dy] = [middle[0] - layout.center[0], middle[1] - layout.center[1]];
+    faces[inside ? 1 : 0].push({ area: Math.hypot(...faceCross(v, a, b, c)) / 2, z: middle[2], r: Math.hypot(dx, dy), across, drop: nz === 0 ? Infinity : (dx * nx + dy * ny) / nz });
+  }
+  const [outside, inside] = faces.map((side): RoofConeSide | null => {
+    // Where each face's plane meets the axis, the middle one by area.
+    const sorted = side.map((f) => ({ ...f, tip: f.z + f.drop })).sort((p, q) => p.tip - q.tip);
+    const area = sorted.reduce((sum, f) => sum + f.area, 0);
+    let half = area / 2;
+    const tip = sorted.find((f) => (half -= f.area) <= 0)?.tip ?? Infinity;
+    if (!Number.isFinite(tip)) return null;
+    const widest = Math.max(...[0], sorted.reduce((most, f) => Math.max(most, f.r), 0));
+    // A plane that meets the axis `off` too high passes the cone by off times its slope.
+    const on = sorted.filter((f) => Math.abs(f.tip - tip) * (f.r / Math.max(1e-9, Math.abs(tip - f.z))) <= ROOF_CONE_OFF * widest);
+    const onArea = on.reduce((sum, f) => sum + f.area, 0);
+    if (onArea < (1 - ROOF_CONE_OTHERS) * area) return null;
+    const mean = (of: (f: (typeof on)[number]) => number) => on.reduce((sum, f) => sum + f.area * of(f), 0) / onArea;
+    const slope = mean((f) => f.r) / mean((f) => tip - f.z);
+    const across = mean((f) => f.across);
+    const cone = { radius: slope * (tip - eave), rise: -slope * across, across };
+    // Too small for a single whole course: as before.
+    for (let j = 0; j * s.spacing * across < top - eave; j += 1) if (roofConeCourse(s.roofType, s.spacing, s.roofWidth, cone, j)) return cone;
+    return null;
+  });
+  if (outside || inside) layout.roofCone = { outside, inside };
 }
 
 /** A face seen along an axis, told apart from the others seen that way by where it lies along it (to a thousandth of a mm). */
@@ -3620,7 +3698,7 @@ export function makeSurfaceTextureLayout(base: SurfaceBase, asked: SurfaceTextur
   if (outline === undefined && (asked.projection === "auto" || asked.projection === "cylinder")) {
     const { round, domed } = roundBodyInfo(base, asked.axis);
     shape = round ? null : surfaceTextureOutline(base, asked);
-    if (asked.projection === "auto") s = { ...asked, projection: resolveAutoProjection(asked, round, domed, shape) };
+    if (asked.projection === "auto") s = { ...asked, projection: resolveAutoProjection(base, asked, round, domed, shape) };
     if (s.projection !== "cylinder") shape = null;
   }
   const [i1, i2] = acrossAxes(s.axis);
@@ -3730,7 +3808,10 @@ export function makeSurfaceTextureLayout(base: SurfaceBase, asked: SurfaceTextur
     const [from, to] = s.axis === "z" ? [Math.max(sideFrom, bottom + (size * s.zoneFrom) / 100), Math.min(sideTo, bottom + (size * s.zoneTo) / 100)] : [sideFrom, sideTo];
     if (to > from) layout.knurlMiddle = (from + to) / 2;
   }
-  if (s.pattern === "roof") layout.roofEave = { z: base.min[2], y: base.min[1] };
+  if (s.pattern === "roof") {
+    layout.roofEave = { z: base.min[2], y: base.min[1] };
+    if (takesRoofCone(s) && s.projection === "cylinder") fitRoofCone(base, s, kept, layout);
+  }
   if (tilePattern(s)) fitTiles(base, s, kept, layout);
   if (s.pattern === "timber") fitTimber(base, s, kept, layout);
   if (s.pattern === "stones") fitStones(base, s, kept, layout);
@@ -4101,16 +4182,38 @@ function roundBodyInfo(base: SurfaceBase, axis: SurfaceTextureAxis): { round: bo
  * - round about the axis with a curved domed end and a direction-free pattern -> "even" (avoids a squeezed pole);
  * - round about the axis otherwise -> "cylinder";
  * - angular body standing along the axis with a wrapping pattern -> "cylinder";
+ * - an oval or a low cone with a roof of its own number of pieces in every course -> "cylinder";
  * - everything else -> "allRound".
  */
 function resolveAutoProjection(
+  base: SurfaceBase,
   asked: SurfaceTextureSettings,
   round: boolean,
   domed: boolean,
   outline: SurfaceOutline | null,
 ): Exclude<SurfaceTextureProjection, "auto"> {
   if (round) return domed && SURFACE_TEXTURE_EVEN_PATTERNS.includes(asked.pattern) ? "even" : "cylinder";
-  return outline && wrapsOutline(asked, outline) ? "cylinder" : "allRound";
+  return (outline && wrapsOutline(asked, outline)) || roofGoesRound(base, asked) ? "cylinder" : "allRound";
+}
+
+/**
+ * Whether a roof goes round a body that does not count as round: a cone too oval for that or too low (its faces look up
+ * more than aside), where all round has the joints run across each other or leaves them out. Not one of a few flat sides,
+ * as a hexagonal tower's roof: each of them is a slope by itself.
+ */
+function roofGoesRound(base: SurfaceBase, s: SurfaceTextureSettings) {
+  if (!takesRoofCone(s) || !makeSurfaceTextureLayout(base, { ...s, projection: "cylinder" }, null, null).roofCone) return false;
+  const v = base.vertices, I = base.indices, normals = surfaceFaceNormals(base);
+  const sides = new Map<string, number>();
+  let area = 0;
+  for (let t = 0; t < I.length; t += 3) {
+    if (Math.hypot(normals[t], normals[t + 1]) < ROOF_LEVEL) continue;
+    const size = Math.hypot(...faceCross(v, I[t], I[t + 1], I[t + 2]));
+    const key = [0, 1, 2].map((k) => Math.round(normals[t + k] * 100)).join();
+    sides.set(key, (sides.get(key) ?? 0) + size);
+    area += size;
+  }
+  return Math.max(...sides.values()) < ROOF_CONE_SIDE * area;
 }
 
 /**
@@ -4459,7 +4562,7 @@ function patternExtras(s: SurfaceTextureSettings, layout: SurfaceTextureLayout) 
   if (tilePattern(s)) return [s.tileGap, s.tileFromBottom, s.pattern === "squares" ? s.tileChecker : 0, layout.tiles ?? null];
   if (s.pattern === "timber") return [s.timberHeight, s.timberBeam, s.timberRails, s.timberBracing, s.timberGrain, s.patternPart, layout.timber ?? null];
   if (s.pattern === "stones") return [s.seed, s.stoneVary, s.stoneRound, s.stoneJoint, layout.stones?.ranges ?? null];
-  if (s.pattern === "roof") return [s.roofType, s.roofWidth, s.roofGap, s.seed, s.direction === "inward", layout.roofEave ?? null];
+  if (s.pattern === "roof") return [s.roofType, s.roofWidth, s.roofGap, s.seed, s.direction === "inward", layout.roofEave ?? null, layout.roofCone ?? null];
   if (s.pattern === "bark") return [s.barkType, s.seed, s.ringWidth];
   if (s.pattern === "wood") return [s.woodType, s.woodCut, s.ringWidth, s.woodKnots, s.woodWobble, s.seed];
   if (s.pattern === "image") return [s.image === "own" && s.imageOwn ? ownImageKey(s.imageOwn) : s.image, s.tileHeight, s.imageTurn, s.imageInvert, s.imageBlur, s.imageTiling];
@@ -9930,7 +10033,7 @@ export function createSurfaceTextureSession(positions: ArrayLike<number>) {
     const outline = roundAxis && !round ? (outlines.get(outlineKey) ?? null) : null;
     // "auto" decided for this body: evenly spread on a domed round body for direction-free patterns, round the axis on
     // other round bodies or angular ones standing along it, else all round. Everything below sees the choice.
-    const s: SurfaceTextureSettings = asked.projection === "auto" ? { ...asked, projection: resolveAutoProjection(asked, round, domed, outline) } : asked;
+    const s: SurfaceTextureSettings = asked.projection === "auto" ? { ...asked, projection: resolveAutoProjection(base, asked, round, domed, outline) } : asked;
     const preview = Boolean(options.preview);
     const maxTriangles = Math.max(1000, Math.round(options.maxTriangles ?? (preview ? SURFACE_TEXTURE_PREVIEW_TRIANGLES : SURFACE_TEXTURE_MAX_TRIANGLES)));
     const maskFree = maskTest(s.masks);

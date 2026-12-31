@@ -6814,6 +6814,8 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "surfaceTexture.roofMetalHint": "Lapetta pitkin nousevat peltirivit, joiden välissä on korotettu pystysauma; väli määrittää rivin leveyden.",
   "inspector.surfaceRoofWidth": "Kappaleen leveys (0: automaattinen)",
   "inspector.surfaceRoofGap": "Sauman leveys",
+  "inspector.surfaceRoofPerCourse": "Vähemmän kappaleita kartion kärkeä kohti",
+  "inspector.surfaceRoofPerCourseHint": "Kartion jokaiseen riviin tulee niin monta kappaletta kuin siihen mahtuu, joten ne pysyvät yhtä leveinä, ja kärki jää sileäksi. Pois päältä: joka rivissä on yhtä monta kappaletta.",
   "inspector.surfaceRoofHint": "Kattokate pienoismallitaloon, ladottuna riveittäin alimmasta reunasta (räystäästä) ylös jokaisen pinnan lapetta pitkin, jolloin harjakaton kummankin puolen alareunat ovat alhaalla. Rivikorkeus määrittää näkyvän osan korkeuden ja syvyys sen, kuinka paljon kappale kohoaa alareunastaan. Lähes vaakasuorat pinnat pysyvät sileinä.",
   "surfaceTexture.stones": "Kivimuuri",
   "inspector.surfaceSpacingStones": "Kiven koko",

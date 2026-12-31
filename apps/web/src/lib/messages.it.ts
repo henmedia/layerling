@@ -6915,6 +6915,8 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   "surfaceTexture.roofMetalHint": "Pannelli che salgono lungo la falda con una aggraffatura rialzata tra due; la spaziatura è la larghezza di un pannello.",
   "inspector.surfaceRoofWidth": "Larghezza del pezzo (0: automatica)",
   "inspector.surfaceRoofGap": "Larghezza del giunto",
+  "inspector.surfaceRoofPerCourse": "Meno pezzi verso la punta di un cono",
+  "inspector.surfaceRoofPerCourseHint": "Ogni corso di un cono riceve tanti pezzi quanti ce ne stanno, così mantengono la loro larghezza, e la punta resta liscia. Se disattivato, ogni corso ha lo stesso numero di pezzi.",
   "inspector.surfaceRoofHint": "Una copertura per un modellino di casa, posata a corsi dal bordo più basso (la gronda) su per la falda di ogni faccia, così che su ogni lato di un tetto a due falde i bordi inferiori stanno in basso. L'altezza del corso è ciò che un pezzo mostra di sé; la profondità, quanto sporge al suo bordo inferiore. Le facce quasi orizzontali restano lisce.",
   "surfaceTexture.stones": "Muro in pietra",
   "inspector.surfaceSpacingStones": "Dimensione delle pietre",

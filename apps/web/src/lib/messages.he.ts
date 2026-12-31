@@ -7012,6 +7012,8 @@ export const MESSAGES_HE: Partial<Record<MessageKey | PluralMessageKey, string>>
   "surfaceTexture.roofMetalHint": "לוחות העולים במדרון עם תפר מוגבה בין כל שניים; המרווח הוא רוחב לוח.",
   "inspector.surfaceRoofWidth": "רוחב חלק (0: אוטומטי)",
   "inspector.surfaceRoofGap": "רוחב מישק",
+  "inspector.surfaceRoofPerCourse": "פחות חלקים לקראת חוד החרוט",
+  "inspector.surfaceRoofPerCourseHint": "כל שורה בחרוט מקבלת כמה חלקים שנכנסים בה, כך שהם שומרים על רוחבם, והחוד נשאר חלק. כשהאפשרות כבויה, בכל שורה יש אותו מספר חלקים.",
   "inspector.surfaceRoofHint": "כיסוי גג לבית דגם, מונח בשורות מהקצה הנמוך ביותר (המרזב) במעלה השיפוע של כל פאה, כך שבכל צד של גג משופע הקצוות התחתונים למטה. גובה השורה הוא מה שחלק מראה מעצמו; העומק – כמה הוא בולט בקצהו התחתון. פאות כמעט אופקיות נשארות חלקות.",
   "surfaceTexture.stones": "קיר אבן",
   "inspector.surfaceSpacingStones": "גודל אבן",

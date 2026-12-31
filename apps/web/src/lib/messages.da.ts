@@ -1481,6 +1481,8 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "surfaceTexture.roofMetalHint": "Baner op ad taget med en hævet fals mellem to; afstanden er en banes bredde.",
   "inspector.surfaceRoofWidth": "Bredde på et stykke (0: automatisk)",
   "inspector.surfaceRoofGap": "Fugebredde",
+  "inspector.surfaceRoofPerCourse": "Færre stykker mod en kegles spids",
+  "inspector.surfaceRoofPerCourseHint": "Hver række på en kegle får så mange stykker, som der er plads til, så de beholder deres bredde, og spidsen forbliver glat. Slået fra har hver række lige mange stykker.",
   "inspector.surfaceRoofHint": "En tagdækning til et modelhus, lagt i rækker fra den nederste kant (tagfoden) op ad hver flades hældning, så hver side af et sadeltag har underkanterne nederst. Rækkehøjden er hvad et stykke viser af sig selv; dybden hvor langt det står frem ved underkanten. Næsten vandrette flader forbliver glatte.",
   "surfaceTexture.stones": "Naturstensmur",
   "inspector.surfaceSpacingStones": "Stenstørrelse",

@@ -6814,6 +6814,8 @@ export const MESSAGES_PT_PT: Partial<Record<MessageKey, string>> = {
   "surfaceTexture.roofMetalHint": "Painéis a subir pela vertente com uma junta elevada entre dois; o espaçamento é a largura de um painel.",
   "inspector.surfaceRoofWidth": "Largura da peça (0: automática)",
   "inspector.surfaceRoofGap": "Largura da junta",
+  "inspector.surfaceRoofPerCourse": "Menos peças em direção à ponta de um cone",
+  "inspector.surfaceRoofPerCourseHint": "Cada fiada de um cone recebe tantas peças quantas lá couberem, por isso mantêm a largura, e a ponta fica lisa. Desativado, todas as fiadas têm o mesmo número de peças.",
   "inspector.surfaceRoofHint": "Uma cobertura para uma maqueta de casa, assente em fiadas a partir da aresta mais baixa (o beiral) a subir pela inclinação de cada face, de modo que em cada lado de um telhado de duas águas as arestas inferiores ficam em baixo. A altura da fiada é o que uma peça mostra de si; a profundidade, quanto sobressai na aresta inferior. Faces quase horizontais ficam lisas.",
   "surfaceTexture.stones": "Parede de pedra",
   "inspector.surfaceSpacingStones": "Tamanho das pedras",

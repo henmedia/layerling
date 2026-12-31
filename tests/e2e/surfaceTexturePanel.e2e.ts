@@ -285,20 +285,27 @@ describe("the surface texture card in a shape's settings", () => {
     expect(card(panel).textContent).toContain("laid in courses from the lowest edge (the eave) up the slope of every face");
     // Shingles have no seed; shakes do, pantiles have no joint.
     expect(rangeNamed(panel, "Arrangement")).toBeUndefined();
+    const perCourse = () => [...card(panel).querySelectorAll<HTMLLabelElement>("label.check-property")].find((row) => row.textContent === "Fewer pieces towards a cone's tip")?.querySelector("input");
+    expect(perCourse()?.checked).toBe(true);
     choose(covering, "shakes");
     expect(rangeNamed(panel, "Arrangement")).toBeDefined();
     for (const jointless of ["tiles", "sTile"]) {
       choose(covering, jointless);
       expect(rangeNamed(panel, "Joint width")).toBeUndefined();
+      // Their waves lie in line up the slope: no number of its own for every course of a cone (Discussion #3127).
+      expect(perCourse()).toBeUndefined();
     }
+    choose(covering, "metal");
+    expect(perCourse()).toBeUndefined();
     choose(covering, "slate");
+    act(() => perCourse()!.click());
     type(rangeNamed(panel, "Piece width (0: automatic)")!, "3");
     type(rangeNamed(panel, "Joint width")!, "0.5");
     act(() => button(panel, "More")!.click());
     expect(rangeNamed(panel, "Groove width (%)")).toBeUndefined();
     expect(selectWith(panel, "pointed")).toBeUndefined();
     await act(async () => button(panel, "Apply texture")!.click());
-    expect(calls.applied[0]).toMatchObject({ pattern: "roof", roofType: "slate", roofWidth: 3, roofGap: 0.5, spacing: 2.5, depth: 0.5, direction: "outward", keepEdges: false, topFree: 10 });
+    expect(calls.applied[0]).toMatchObject({ pattern: "roof", roofType: "slate", roofWidth: 3, roofGap: 0.5, roofPerCourse: false, spacing: 2.5, depth: 0.5, direction: "outward", keepEdges: false, topFree: 10 });
     choosePattern(panel, "Knurling");
     expect(rangeNamed(panel, "Spacing")?.value).toBe("3.00");
   });

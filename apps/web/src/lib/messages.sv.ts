@@ -6922,6 +6922,8 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "surfaceTexture.roofMetalHint": "Våder uppför taket med en upphöjd fals mellan två; avståndet är en våds bredd.",
   "inspector.surfaceRoofWidth": "Bredd på en bit (0: automatisk)",
   "inspector.surfaceRoofGap": "Fogbredd",
+  "inspector.surfaceRoofPerCourse": "Färre bitar mot en kons spets",
+  "inspector.surfaceRoofPerCourseHint": "Varje rad på en kon får så många bitar som ryms där, så att de behåller sin bredd, och spetsen förblir slät. Av: varje rad har lika många bitar.",
   "inspector.surfaceRoofHint": "En takbeläggning för ett modellhus, lagd i rader från den lägsta kanten (takfoten) uppför varje ytas lutning, så att varje sida av ett sadeltak har underkanterna nedtill. Radhöjden är vad en bit visar av sig själv; djupet hur långt den sticker ut vid nederkanten. Nästan vågräta ytor förblir släta.",
   "surfaceTexture.stones": "Stenmur",
   "inspector.surfaceSpacingStones": "Stenstorlek",

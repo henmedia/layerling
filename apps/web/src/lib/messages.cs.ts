@@ -7105,6 +7105,8 @@ export const MESSAGES_CS: Record<MessageKey, string> & Partial<Record<PluralMess
   "surfaceTexture.roofMetalHint": "Pásy vedoucí nahoru po střeše s vyvýšenou drážkou mezi dvěma; rozteč je šířka pásu.",
   "inspector.surfaceRoofWidth": "Šířka kusu (0: automaticky)",
   "inspector.surfaceRoofGap": "Šířka spáry",
+  "inspector.surfaceRoofPerCourse": "Méně kusů směrem ke špičce kužele",
+  "inspector.surfaceRoofPerCourseHint": "Každá řada kužele dostane tolik kusů, kolik se do ní vejde, takže si drží šířku, a špička zůstane hladká. Vypnuto: každá řada má stejný počet kusů.",
   "inspector.surfaceRoofHint": "Střešní krytina pro model domu, kladená v řadách od nejnižší hrany (okapu) nahoru po sklonu každé plochy, takže na každé straně sedlové střechy jsou spodní hrany dole. Výška řady je to, co kus ukazuje ze sebe; hloubka, jak daleko vystupuje u spodní hrany. Téměř vodorovné plochy zůstanou hladké.",
   "surfaceTexture.stones": "Kamenná zeď",
   "inspector.surfaceSpacingStones": "Velikost kamenů",

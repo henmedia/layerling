@@ -6820,6 +6820,8 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "surfaceTexture.roofMetalHint": "A lejtőn felfelé futó táblák, kettő között kiemelt korccal; a távolság egy tábla szélessége.",
   "inspector.surfaceRoofWidth": "Darabszélesség (0: automatikus)",
   "inspector.surfaceRoofGap": "Hézagszélesség",
+  "inspector.surfaceRoofPerCourse": "Kevesebb darab a kúp csúcsa felé",
+  "inspector.surfaceRoofPerCourseHint": "A kúp minden sorába annyi darab kerül, amennyi ott elfér, így megtartják a szélességüket, a csúcs pedig sima marad. Kikapcsolva minden sorban ugyanannyi darab van.",
   "inspector.surfaceRoofHint": "Tetőfedés makettházhoz, sorokban a legalsó éltől (az eresztől) minden lap lejtőjén felfelé rakva, így a nyeregtető mindkét oldalán az alsó élek vannak lent. A sormagasság az, amennyit egy darab mutat magából; a mélység, hogy alsó végénél mennyire áll ki. A majdnem vízszintes lapok simák maradnak.",
   "surfaceTexture.stones": "Kőfal",
   "inspector.surfaceSpacingStones": "Kőméret",

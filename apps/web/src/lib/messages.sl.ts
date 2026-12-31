@@ -5583,6 +5583,8 @@ export const MESSAGES_SL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "surfaceTexture.roofMetalHint": "Pasovi, ki tečejo navzgor po strehi, z dvignjenim spojem med dvema; razmik je širina pasu.",
   "inspector.surfaceRoofWidth": "Širina kosa (0: samodejno)",
   "inspector.surfaceRoofGap": "Širina fuge",
+  "inspector.surfaceRoofPerCourse": "Manj kosov proti konici stožca",
+  "inspector.surfaceRoofPerCourseHint": "Vsaka vrsta stožca dobi toliko kosov, kolikor jih gre vanjo, zato ohranijo širino, konica pa ostane gladka. Izklopljeno: vsaka vrsta ima enako število kosov.",
   "inspector.surfaceRoofHint": "Strešna kritina za maketo hiše, položena v vrstah od najnižjega roba (kapi) navzgor po naklonu vsake ploskve, tako da so na vsaki strani dvokapnice spodnji robovi spodaj. Višina vrste je, kar kos pokaže od sebe; globina, koliko izstopa na spodnjem robu. Skoraj vodoravne ploskve ostanejo gladke.",
   "surfaceTexture.stones": "Kamniti zid",
   "inspector.surfaceSpacingStones": "Velikost kamnov",

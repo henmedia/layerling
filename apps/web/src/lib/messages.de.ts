@@ -6830,6 +6830,8 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "surfaceTexture.roofMetalHint": "Bahnen, die den Hang hinauflaufen, mit einem erhabenen Falz zwischen zweien; der Abstand ist die Breite einer Bahn.",
   "inspector.surfaceRoofWidth": "Breite eines Stücks (0: automatisch)",
   "inspector.surfaceRoofGap": "Fugenbreite",
+  "inspector.surfaceRoofPerCourse": "Weniger Stücke zur Spitze eines Kegels hin",
+  "inspector.surfaceRoofPerCourseHint": "Jede Reihe eines Kegels bekommt so viele Stücke, wie dort hineinpassen; so behalten sie ihre Breite, und die Spitze bleibt glatt. Aus: Jede Reihe hat gleich viele Stücke.",
   "inspector.surfaceRoofHint": "Eine Dachdeckung für ein Modellhaus, in Reihen von der untersten Kante (der Traufe) den Hang jeder Fläche hinauf gelegt, sodass auf jeder Seite eines Satteldachs die Unterkanten unten liegen. Die Reihenhöhe ist, was ein Stück von sich zeigt; die Tiefe, wie weit es an seinem unteren Ende vorsteht. Fast waagerechte Flächen bleiben glatt.",
   "surfaceTexture.stones": "Natursteinmauer",
   "inspector.surfaceSpacingStones": "Steingröße",

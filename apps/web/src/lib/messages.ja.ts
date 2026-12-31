@@ -6822,6 +6822,8 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "surfaceTexture.roofMetalHint": "斜面に沿って上るパネルで、2枚の間に立ち上がった継ぎ目があります。間隔はパネル1枚の幅です。",
   "inspector.surfaceRoofWidth": "1枚の幅（0：自動）",
   "inspector.surfaceRoofGap": "目地の幅",
+  "inspector.surfaceRoofPerCourse": "円錐の先端に向けて枚数を減らす",
+  "inspector.surfaceRoofPerCourseHint": "円錐の各段に、その位置に収まる枚数を並べるので、1 枚の幅が保たれ、先端は無地のままです。オフにすると、どの段も同じ枚数になります。",
   "inspector.surfaceRoofHint": "模型の家の屋根材です。いちばん低い縁（軒先）から各面の斜面に沿って段ごとに葺くので、切妻屋根のどちら側でも下端が下になります。段の高さは1枚の見える部分、深さは下端でどれだけ出っ張るかです。ほぼ水平な面は滑らかなままです。",
   "surfaceTexture.stones": "石がき",
   "inspector.surfaceSpacingStones": "石の大きさ",
