@@ -578,7 +578,7 @@ STL、OBJ 和 3MF 只带来三角形，而边缘工具只能处理最多 4,000 �
 
 ### 有没有列出全部形状及其设置的清单？
 
-有。[形状目录（PDF，英文）](https://layerling.com/downloads/layerling-shapes.pdf)列出了形状库中的每个形状及其全部设置：初始值、取值范围和作用。它会在每次发布时重新生成。
+有。[形状目录（PDF）](https://layerling.com/downloads/layerling-shapes-zh-cn.pdf)列出了形状库中的每个形状及其全部设置：初始值、取值范围和作用。它会在每次发布时重新生成。
 
 更多：[全部形状一览](chapter:shapes#all-shapes-at-a-glance)
 

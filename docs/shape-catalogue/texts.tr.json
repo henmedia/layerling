@@ -1,0 +1,598 @@
+{
+ "box": {
+  "about": "Dikdörtgen bir blok; çoğu parçanın başlangıcı. On iki çubuktan oluşan açık bir çerçeve de olabilir.",
+  "example": "Küçük bir devre kartı için 60 × 40 × 25 mm bir muhafaza."
+ },
+ "roundedBox": {
+  "about": "Kenarları baştan yuvarlatılmış bir kutu.",
+  "example": "Yumuşak kenarlı bir tepsi ya da uzaktan kumanda gövdesi."
+ },
+ "cylinder": {
+  "about": "Yuvarlak bir sütun, disk ya da pim; 360°'den az verilirse içinden bir dilim çıkar.",
+  "example": "Bir mil için 20 mm ara parçası."
+ },
+ "shapedCylinder": {
+  "about": "Üstü ve altı dışa bombeli ya da içe kavisli olabilen bir silindir; halka olarak da.",
+  "example": "Sığ bir tabak ya da mercek biçimli bir düğme."
+ },
+ "slot": {
+  "about": "Uçları yarım yuvarlak bir çubuk; istenirse bir ucu daha dar olur.",
+  "example": "Ayarlanabilir bir vida için uzun bir delik ya da bir kayış koruyucu."
+ },
+ "ellipse": {
+  "about": "Oval bir sütun ya da disk.",
+  "example": "Masa için oval bir kablo geçiş halkası."
+ },
+ "polygon": {
+  "about": "Üç ya da daha fazla kenarlı bir prizma.",
+  "example": "Altıgen bir kalemlik."
+ },
+ "wedge": {
+  "about": "Eğimli yüzeyi olan bir dik üçgen prizma.",
+  "example": "Bir kapı stoperi."
+ },
+ "cove": {
+  "about": "Bir iç köşe için içi oyuk, kavisli bir çıta.",
+  "example": "Bir kutunun iki duvarının birleştiği köşeyi yuvarlatmak."
+ },
+ "profileBar": {
+  "about": "I, T, U, L, DIN rayı ya da kanallı ekstrüzyon gibi kesitli bir çubuk.",
+  "example": "Çevresine klips tasarlamak için bir parça DIN rayı."
+ },
+ "sphere": {
+  "about": "Bir top.",
+  "example": "Bir düğme başı ya da misket yolu için bir bilye."
+ },
+ "cone": {
+  "about": "Bir koni; isterseniz tepesi düz olur.",
+  "example": "Huni biçimli bir ara parçası ya da bir maket için ağaç."
+ },
+ "curvedCone": {
+  "about": "Yan yüzeyi trompet gibi içe ya da kubbe gibi dışa kavislenen bir koni.",
+  "example": "Küçük bir borazanın ağzı."
+ },
+ "pyramid": {
+  "about": "Üç ya da daha fazla kenarlı bir piramit.",
+  "example": "Küçük bir kule için çatı."
+ },
+ "trapezohedron": {
+  "about": "Kenar sayısının iki katı uçurtma biçimli yüzü olan bir cisim.",
+  "example": "On yüzlü bir zar."
+ },
+ "gemstone": {
+  "about": "Fasetli, kesilmiş bir taş.",
+  "example": "Bir kutu oyunundaki taç için mücevher."
+ },
+ "roof": {
+  "about": "Düz bir yüzü üzerine yatırılmış üç kenarlı bir prizma; çatı olarak hazır.",
+  "example": "Bir kuş evinin çatısı."
+ },
+ "round-roof": {
+  "about": "Yatay duran yarım silindir.",
+  "example": "Bir tünel girişi ya da posta kutusu kapağı."
+ },
+ "half-sphere": {
+  "about": "Tabanı düz bir kubbe.",
+  "example": "Lastik ayak biçimi ya da bir lamba kapağı."
+ },
+ "paraboloid": {
+  "about": "Yuvarlak bir uca doğru daralan bir kubbe.",
+  "example": "Bir roket için burun konisi."
+ },
+ "head": {
+  "about": "Yüzü olmayan, pürüzsüz bir kafa ya da kask taslağı.",
+  "example": "Bir cosplay kaskı için temel."
+ },
+ "egg": {
+  "about": "Bütün bir yumurta ya da bir sürprizin üzerine kapanan iki içi boş yarım.",
+  "example": "Vidalanarak birleşen bir Paskalya yumurtası."
+ },
+ "torus": {
+  "about": "Yuvarlak kesitli bir halka.",
+  "example": "O-ring görünümü ya da bir peçete halkası."
+ },
+ "sector": {
+  "about": "Bir diskin dilimi.",
+  "example": "Pasta dilimi biçiminde bir kılavuz ya da iletki taslağı."
+ },
+ "arrow": {
+  "about": "Düz ya da kavisli, yassı bir ok.",
+  "example": "Bir kapak üzerinde yön işareti."
+ },
+ "loft": {
+  "about": "Bir dış hattan diğerine yumuşak geçiş; dolu ya da içi boş.",
+  "example": "Bir elektrikli süpürge hortumu için kareden yuvarlağa adaptör."
+ },
+ "tube": {
+  "about": "Düz bir boru ya da kovan; yuvarlak ya da köşeli.",
+  "example": "Bir çubuğun çevresine 25 mm kovan."
+ },
+ "bentTube": {
+  "about": "Aralarında büküm olan düz parçalardan oluşan bir boru.",
+  "example": "Bir kanca ya da kablo kılavuzu."
+ },
+ "pipeFitting": {
+  "about": "Dirsek, manşon, T ya da Y; uçlarında soket veya geçme ucuyla.",
+  "example": "İki toz toplama hortumunu birleştirmek."
+ },
+ "vase": {
+  "about": "Gövde biçimi, deseni, tabanı ve ayakları kendine ait bir vazo.",
+  "example": "Vazo modunda basılan spiral bir vazo."
+ },
+ "planter": {
+  "about": "Saksı olarak ayarlanmış vazo.",
+  "example": "Pencere pervazı için tabaklı bir saksı."
+ },
+ "lampshade": {
+  "about": "Abajur olarak ayarlanmış vazo.",
+  "example": "LED ampul için desenli bir abajur."
+ },
+ "counterbore": {
+  "about": "Vida başı için düz bir yuvası olan delik.",
+  "example": "Bir M4 alyan başlı vidayı kapağa gömmek."
+ },
+ "countersink": {
+  "about": "Havşa başlı vida için konik yuvası olan delik.",
+  "example": "Bir braketi başları gömülü vidalarla duvara vidalamak."
+ },
+ "teardrop": {
+  "about": "Desteksiz basılan, tepesi sivri yatay delik.",
+  "example": "Bir parçanın yanından geçen çubuk deliği."
+ },
+ "port": {
+  "about": "USB, HDMI, DisplayPort ya da ağ soketleri için kesim.",
+  "example": "Bir muhafazanın USB-C açıklığı."
+ },
+ "keyhole": {
+  "about": "Bir parçayı vida başına asan bir yarık.",
+  "example": "Bir rafı iki vidaya asmak."
+ },
+ "threadInsert": {
+  "about": "Seçili gövdede ısıyla yerleştirilen dişli ek parça için delik açan bir araç. Şekil olarak yerleştirilmez.",
+  "example": "Sık açtığınız bir kapak için M3 dişli ek parçalar."
+ },
+ "magnetPocket": {
+  "about": "Seçili gövdeye mıknatıs yuvası açan bir araç. Şekil olarak yerleştirilmez.",
+  "example": "Vidasız, manyetik bir kapak."
+ },
+ "thread": {
+  "about": "Dişli çubuk, vida, somun ya da diş açılmış delik.",
+  "example": "Bir M8 düğme ve ona uyan dişli delik."
+ },
+ "washer": {
+  "about": "ISO 7089'a göre bir pul.",
+  "example": "Vidanın yükünü yaymak için basılmış bir pul."
+ },
+ "finishingWasher": {
+  "about": "Havşa başlı vidanın altına konan çanak pul.",
+  "example": "Görünen bir panelde düzgün bir vida başı."
+ },
+ "turningKnob": {
+  "about": "Hazır satın alınan vida, somun, dişli ek parça ya da mil için bir tutamak.",
+  "example": "M6 cıvata için kelebek düğme."
+ },
+ "hinge": {
+  "about": "Yerinde basılan ya da iki yarım hâlinde sökülebilen, geçmeli veya kendi piminizle birleştirilen bir menteşe.",
+  "example": "Küçük bir kutunun kapağı."
+ },
+ "foldingHandle": {
+  "about": "Düz katlanan, yerinde basılan bir taşıma kulpu.",
+  "example": "Bir alet çantası için kulp."
+ },
+ "dovetail": {
+  "about": "Bir kuyruk ve oluğundan oluşan kayar bağlantı.",
+  "example": "Uzun bir parçanın iki yarısını birleştirmek."
+ },
+ "pipeClamp": {
+  "about": "Bir boru ya da çubuğu yüzeye tutturan kelepçe.",
+  "example": "22 mm bir boruyu duvara sabitlemek."
+ },
+ "screwBoss": {
+  "about": "Vida ya da ısıyla yerleştirilen dişli ek parça için bir direk.",
+  "example": "Bir muhafazanın içindeki köşe direkleri."
+ },
+ "snapFit": {
+  "about": "Yaylı bir kanca ve onu tutan karşılığı.",
+  "example": "Vidasız, klik diye kapanan bir kapak."
+ },
+ "latch": {
+  "about": "Biri kutuda, biri kapağında olan iki pimin üzerine geçen bir klips.",
+  "example": "Bir saklama kutusunu kapatmak."
+ },
+ "rib": {
+  "about": "Bir takviye nervürü ya da köşe takviyesi.",
+  "example": "Bir raf braketinin köşesini güçlendirmek."
+ },
+ "panelScale": {
+  "about": "Elektronik ön paneli için çentikler ve sayılar.",
+  "example": "Bir potansiyometrenin çevresindeki skala."
+ },
+ "spring": {
+  "about": "Sarmal ya da yassı yay.",
+  "example": "Basılmış bir buton için geri getirme yayı."
+ },
+ "gear": {
+  "about": "Düz, helis, konik, iç ve cırcır dişlileri, sonsuz vida ve kremayer.",
+  "example": "Küçük bir krank tahriki için iki modül 2 dişli."
+ },
+ "wormGearSet": {
+  "about": "Eşleşen bir çift olarak sonsuz vida ve çarkı.",
+  "example": "Yavaş, kendini kilitleyen bir döner tabla tahriki."
+ },
+ "hirth": {
+  "about": "Ters çevrilmiş kopyasıyla sabit açılarda kilitlenen dişli bir disk.",
+  "example": "Telefon standı için ayarlanabilir bir eklem."
+ },
+ "pulley": {
+  "about": "Zamanlama kayışı kasnağı; baştan GT2 gelir, HTD, T5 ve AT5 kayışları, V kayışlar ve halatlar da seçilebilir.",
+  "example": "Bir çizicinin (plotter) motor kasnağı."
+ },
+ "ropePulley": {
+  "about": "Halat ya da ip için bir makara tekeri; isteğe bağlı rulman yuvasıyla.",
+  "example": "Perde ipi için bir makara."
+ },
+ "bearing": {
+  "about": "Yaygın bilyalı rulman ölçülerinde bir kaymalı yatak: bilyesiz, yerinde basılan ve birbiri içinde dönen iki halka.",
+  "example": "Makarayı 8 mm bir çubukta döndürmek için basılmış bir 608."
+ },
+ "stepperMotor": {
+  "about": "Gerçek ölçülerinde bir NEMA 17 motor.",
+  "example": "Bir yazıcının motor bağlantısını tasarlamak."
+ },
+ "linearRail": {
+  "about": "Gerçek ölçülerinde, arabasıyla birlikte bir MGN9 ya da MGN12 ray.",
+  "example": "Küçük bir CNC ekseni planlamak."
+ },
+ "gridfinity": {
+  "about": "42 mm Gridfinity ızgarasında kutular, taban plakaları ve tepsiler.",
+  "example": "Vidalar için kutularla dolu bir çekmece."
+ },
+ "toolInsert": {
+  "about": "Aletlerinizin çevresine göre yuvaları olan bir tepsi; Gridfinity ya da düz kutu tabanlı.",
+  "example": "Pense ve tornavidalar için çekmece içliği."
+ },
+ "sbcBoard": {
+  "about": "Gerçek ölçülerinde tek kartlı bir bilgisayar.",
+  "example": "Bir Raspberry Pi kasası tasarlamak."
+ },
+ "fan": {
+  "about": "Bir eksenel fan ya da radyal üfleyici; duvarın içinden geçebilen delikleriyle.",
+  "example": "Bir muhafazada fan açıklığı."
+ },
+ "vesaPlate75": {
+  "about": "Bir VESA montaj plakası.",
+  "example": "Bir mini PC'yi monitörün arkasına takmak."
+ },
+ "energyChain": {
+  "about": "Spiral biçiminde sarılmış, yerinde basılan bir kablo zinciri.",
+  "example": "Hareketli bir baskı kafasının kablolarını yönlendirmek."
+ },
+ "marbleTrack": {
+  "about": "Bir misket yolu parçası.",
+  "example": "Mutfak masasındaki bir parkur için viraj."
+ },
+ "skadis": {
+  "about": "5 × 15 mm yarıklı delikli panolar için, birkaç kanca stili olan bir kanca plakası.",
+  "example": "Delikli panoda bir kulaklık askısı."
+ },
+ "skadisBin": {
+  "about": "Delikli panoya asılan bir kutu.",
+  "example": "El altında küçük parçalar."
+ },
+ "skadisCup": {
+  "about": "Delikli pano için yuvarlak ya da oval bir kap.",
+  "example": "Masanın üstünde kalemler ve fırçalar."
+ },
+ "skadisBoard": {
+  "about": "Gerekirse baskı tablasına göre bölünen, kendinize ait bir delikli pano.",
+  "example": "Yazıcının yanında küçük bir duvar paneli."
+ },
+ "skadisRail": {
+  "about": "25 mm ızgaradaki duvar pimlerine kayarak geçen, anahtar deliği yarıklı bir arkalık.",
+  "example": "Mevcut bir pimli duvarda kendi tutucunuz."
+ },
+ "skadisRailPeg": {
+  "about": "Slot Back için vida delikli bir duvar pimi.",
+  "example": "Bir tahtaya iki pim vidalamak."
+ },
+ "skadisOpenGrid": {
+  "about": "28 mm ızgarada bir openGrid duvar karosu.",
+  "example": "Bir çalışma tezgâhının üstünde modüler bir duvar."
+ },
+ "skadisOpenGridSnap": {
+  "about": "openGrid hücresine geçen ve tutucunuzu taşıyan bir klips.",
+  "example": "openGrid üzerinde bir tornavida tutucu."
+ },
+ "skadisOpenGridConnector": {
+  "about": "İki openGrid panosunu kenar kenara birleştirir.",
+  "example": "Bir duvarı ikinci bir karoyla genişletmek."
+ },
+ "skadisTClip": {
+  "about": "Delikli pano yarıkları için çeyrek tur bağlantı elemanı.",
+  "example": "Bir çevirmeyle çıkan bir parça."
+ },
+ "skadisTClipSeat": {
+  "about": "Parçanızda bir T-Clip'in takıldığı yuva.",
+  "example": "Özel bir tutucunun arkası."
+ },
+ "skadisJoiner": {
+  "about": "İki panonun ek yerinin arkasında duran pimli bir plaka.",
+  "example": "Yan yana iki pano, tek pano gibi."
+ },
+ "skadisEdgeJoiner": {
+  "about": "İki panonun birleştiği dış kenara geçen, hiç yarık kullanmayan bir klips.",
+  "example": "Yarık kaybetmeden panoları birleştirmek."
+ },
+ "skadisSnapPeg": {
+  "about": "Bir yarığa klik diye oturan tek bir pim.",
+  "example": "Bir anahtarlık asmak."
+ },
+ "frenchCleat": {
+  "about": "İki eğimli ray: biri duvarda, biri parçada.",
+  "example": "Doğrudan kaldırılıp çıkarılan bir raf."
+ },
+ "shelfConnector": {
+  "about": "Tahtaları birleştirip raf ünitesi yapan U kanallı bir braket.",
+  "example": "Kesilmiş tahtalardan küp raf."
+ },
+ "text": {
+  "about": "3B yazı; düz, yay üzerinde ya da kendi eğriniz boyunca.",
+  "example": "Kapakta kabartma bir isim."
+ },
+ "braille": {
+  "about": "Kabartma noktalarla İngilizce Braille; harf harf ya da kısaltmalı.",
+  "example": "Bir saklama kutusu için etiket."
+ },
+ "nameTag": {
+  "about": "Katmanlı isim yazılı bir etiket; isteğe bağlı anahtar halkasıyla.",
+  "example": "Okul çantası için iki renkli isimlik."
+ },
+ "iconTag": {
+  "about": "Bir resim ya da simgeden yapılan etiket; isteğe bağlı anahtar halkasıyla.",
+  "example": "Pati izli bir anahtarlık."
+ },
+ "qrCode": {
+  "about": "Basılabilir bir gövde olarak QR kod.",
+  "example": "Misafirler için Wi-Fi erişimi."
+ },
+ "lightLetters": {
+  "about": "Işıklı bir tabelanın parçaları: her harf için içinde LED şeride yer olan bir kasa ve önüne gelen açık renkli bir kapak.",
+  "example": "Bir kafenin vitrini için OPEN tabelası."
+ },
+ "star": {
+  "about": "3 ila 32 köşeli bir yıldız.",
+  "example": "Ağaç tepesi süsü."
+ },
+ "heart": {
+  "about": "Kalp biçimi.",
+  "example": "Bir hediye etiketi."
+ },
+ "crescent": {
+  "about": "Hilal biçiminde ay.",
+  "example": "Gece lambasının ön yüzü."
+ },
+ "knurl": {
+  "about": "Küçük çıkıntılardan oluşan tutma yüzeyi.",
+  "example": "Islak elle kolayca çevrilen bir düğme."
+ },
+ "patties": {
+  "about": "Tekrar eden desenli bir plaka; şablon ya da damga olarak da.",
+  "example": "Bir kapak için bal peteği havalandırma."
+ },
+ "pictureFrame": {
+  "about": "Çıtalı, cam ve arkalık için yeri, asmak için anahtar delikleri olan bir resim çerçevesi.",
+  "example": "10 × 15 cm fotoğraf için çerçeve."
+ },
+ "ruler": {
+  "about": "Asla dışa aktarılmayan bir ölçüm aracı.",
+  "example": "Tablada bir mesafeyi kontrol etmek."
+ },
+ "archPart-cottage": {
+  "about": "Maket yapımı için bir İngiliz kır evinin pencereleri, kapıları ve detayları.",
+  "example": "H0 ölçeğinde bir kır evinin ön cephesi."
+ },
+ "archPart-brick": {
+  "about": "Tuğla evler ve şehir evleri için parçalar.",
+  "example": "Maket şehir sokağı için pencereler."
+ },
+ "archPart-victorian": {
+  "about": "Viktorya dönemi ve eski şehir yapıları için parçalar.",
+  "example": "Bir demiryolu maketi için dükkân cephesi."
+ },
+ "archPart-industrial": {
+  "about": "Sanayi döneminden parçalar.",
+  "example": "Küçük bir fabrikanın pencereleri."
+ },
+ "archPart-western": {
+  "about": "Vahşi Batı kasabası için parçalar.",
+  "example": "Bir saloon cephesi."
+ },
+ "archPart-gothic": {
+  "about": "Gotik pencereler, süslemeler ve gargoyller.",
+  "example": "Masa oyunu için bir şapel."
+ },
+ "archPart-signs": {
+  "about": "Tarihi tabelalar.",
+  "example": "Bir kapının üstünde han tabelası."
+ },
+ "archPart": {
+  "about": "Klasik pencereler, kapılar ve çerçeveler.",
+  "example": "Her ev için sade bir pencere."
+ },
+ "archPart-roof": {
+  "about": "Çatı parçaları ve bacalar.",
+  "example": "Bir maket evi tamamlamak."
+ },
+ "houseRoof": {
+  "about": "Bir zemin planı üzerinde seçilen eğimde bir çatı.",
+  "example": "Maket bir istasyonun çatısı."
+ },
+ "corrugatedSheet": {
+  "about": "Oluklu bir sac.",
+  "example": "Maket üzerinde bir sundurma çatısı."
+ },
+ "windowFrame": {
+  "about": "Kayıtlı bir pencere çerçevesi.",
+  "example": "Bir maket için yedek cam çerçevesi."
+ },
+ "cagedLadder": {
+  "about": "Güvenlik kafesli bir merdiven.",
+  "example": "Su kulesi için detay."
+ },
+ "entryStairs": {
+  "about": "Korkuluk seçenekleri olan giriş basamakları.",
+  "example": "Bir evin önündeki basamaklar."
+ },
+ "gratingPlatform": {
+  "about": "Izgaralı bir platform.",
+  "example": "Endüstriyel bir maketteki yürüme yolu."
+ },
+ "latticeTower": {
+  "about": "Bir kafes kule ya da direk.",
+  "example": "Maket için bir radyo direği."
+ },
+ "brick-plate": {
+  "about": "Yaygın blok sistemlerine uyan ince bir çıkıntılı plaka.",
+  "example": "Eksik bir 2 × 4 plaka."
+ },
+ "brick-tile": {
+  "about": "Üstü düz bir plaka.",
+  "example": "Blok modelinde bir zemin."
+ },
+ "brick-jumper": {
+  "about": "Ortasında tek çıkıntı olan bir plaka.",
+  "example": "Bir parçayı yarım çıkıntı kaydırmak."
+ },
+ "brick-corner": {
+  "about": "L biçiminde bir plaka.",
+  "example": "İki duvarı birbirine bağlamak."
+ },
+ "brick-baseplate": {
+  "about": "Üzerine inşa edilecek büyük bir taban.",
+  "example": "Küçük bir modelin zemini."
+ },
+ "brick": {
+  "about": "Yaygın çıkıntılı sistemde, her boyutta bir blok.",
+  "example": "Üzerinde kendi adınız olan bir blok."
+ },
+ "brick-slope": {
+  "about": "45° çatı eğimi.",
+  "example": "Beşik çatı."
+ },
+ "brick-slopeFlat": {
+  "about": "Az eğimli bir yüzey.",
+  "example": "Hafif eğimli bir çatı ya da rampa."
+ },
+ "brick-slopeSteep": {
+  "about": "Dik bir eğim.",
+  "example": "Bir kilise kulesinin sivri tepesi."
+ },
+ "brick-slopeInverted": {
+  "about": "Yukarı doğru genişleyen bir eğim.",
+  "example": "Bir cumbanın çıkıntısı."
+ },
+ "brick-ridge": {
+  "about": "Çatının tepesini kapatan blok.",
+  "example": "Bir çatı mahyası."
+ },
+ "brick-round": {
+  "about": "Yuvarlak bir blok.",
+  "example": "Bir sütun ya da baca."
+ },
+ "brick-roundPlate": {
+  "about": "Yuvarlak bir plaka.",
+  "example": "Bir lamba ya da düğme detayı."
+ },
+ "brick-cone": {
+  "about": "Koni blok.",
+  "example": "Bir kulenin tepesi."
+ },
+ "brick-arch": {
+  "about": "Bir kemer.",
+  "example": "Bir giriş kapısı geçidi."
+ },
+ "brick-steps": {
+  "about": "Blok biçiminde basamaklar.",
+  "example": "Bir kapıya çıkan merdiven."
+ },
+ "brick-gutter": {
+  "about": "Oluklu bir blok.",
+  "example": "Çatıda su tahliye detayı."
+ },
+ "brick-figure": {
+  "about": "Çıkıntıların üzerinde duran küçük bir figür.",
+  "example": "Model için bir insan."
+ },
+ "brick-movingFigure": {
+  "about": "Başı dönen, kolları sallanan bir figür.",
+  "example": "El sallayan bir figür."
+ },
+ "brick-pinHole": {
+  "about": "Yanlarında pim ve akslar için delikleri olan bir blok.",
+  "example": "Dönen bir eklem."
+ },
+ "brick-large": {
+  "about": "Küçük eller için iki kat büyük blok.",
+  "example": "Küçük çocuklar için yapı blokları."
+ },
+ "brick-mini": {
+  "about": "Yarı boyutta blok.",
+  "example": "Minik bir masa maketi."
+ },
+ "brick-window": {
+  "about": "Blok duvara örülen bir pencere çerçevesi.",
+  "example": "Bir evde pencere."
+ },
+ "brick-windowWide": {
+  "about": "Daha geniş bir pencere çerçevesi.",
+  "example": "Bir vitrin."
+ },
+ "brick-door": {
+  "about": "Blok duvarlar için kapı kasası.",
+  "example": "Ön kapı."
+ },
+ "brick-fence": {
+  "about": "Çıkıntılar üzerine oturan bir çit.",
+  "example": "Bahçe çiti."
+ },
+ "brick-gear": {
+  "about": "Kendi aksınızda dönen 16 dişli bir dişli çark.",
+  "example": "Basit bir dişli dizisi."
+ },
+ "brick-gearMedium": {
+  "about": "24 dişli bir dişli çark.",
+  "example": "Dişli oranında bir kademe."
+ },
+ "brick-gearLarge": {
+  "about": "40 dişli bir dişli çark.",
+  "example": "Yavaş bir son tahrik."
+ },
+ "brick-wheel": {
+  "about": "Blok modelleri için bir tekerlek.",
+  "example": "Küçük bir araba."
+ },
+ "brick-axleHole": {
+  "about": "Aks için dikey delikli bir plaka.",
+  "example": "Döner tablanın yatağı."
+ },
+ "brick-hinge": {
+  "about": "Menteşeli plaka.",
+  "example": "Açılan bir kapak ya da rampa."
+ },
+ "brick-hingeWide": {
+  "about": "Daha geniş bir menteşeli plaka.",
+  "example": "Büyük bir kanat."
+ },
+ "brick-studHoles": {
+  "about": "Kendi şeklinizden oyulan, çıkıntıları alan delikler.",
+  "example": "Bir figürü blokların üzerine oturtmak."
+ },
+ "brick-undersideHole": {
+  "about": "Kendi şeklinize açılan, bloğun içi boş alt yüzü.",
+  "example": "Herhangi bir bloğu yapı bloğuna çevirmek."
+ },
+ "brick-looseStuds": {
+  "about": "Bir şekle gruplamak için tek başına çıkıntılar.",
+  "example": "Yontulmuş bir parçanın üstüne çıkıntılar."
+ }
+}

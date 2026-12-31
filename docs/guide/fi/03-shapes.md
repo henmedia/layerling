@@ -60,7 +60,7 @@ Asetus {{ui:prop.polygonFlat}} kääntää monikulmiota puolen sivun verran niin
 
 Kaikki kirjaston muodot omissa osioissaan, jokainen kuvan ja nimen kanssa. Luettelon yläpuolella oleva painike tulostaa yleiskatsauksen sellaisenaan tai tallentaa sen PDF-tiedostona; tulosteessa jokaisen muodon alla on viiva omia muistiinpanoja varten.
 
-Jokainen muoto kaikkine asetuksineen, arvoalueineen ja vaikutuksineen on myös [muotoluettelossa (PDF, englanniksi)](https://layerling.com/downloads/layerling-shapes.pdf).
+Jokainen muoto kaikkine asetuksineen, arvoalueineen ja vaikutuksineen on myös [muotoluettelossa (PDF)](https://layerling.com/downloads/layerling-shapes-fi.pdf).
 
 {{shape-sheet}}
 

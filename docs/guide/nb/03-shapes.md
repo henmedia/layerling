@@ -60,7 +60,7 @@ Bryteren {{ui:prop.polygonFlat}} dreier polygonet en halv side, slik at en flat 
 
 Alle formene i biblioteket fordelt på seksjoner, hver med bilde og navn. Knappen over oversikten skriver den ut for seg selv eller lagrer den som PDF; på utskriften er det en linje under hver form til egne notater.
 
-Alle former med hver innstilling, område og virkning finnes også i [formkatalogen (PDF, på engelsk)](https://layerling.com/downloads/layerling-shapes.pdf).
+Alle former med hver innstilling, område og virkning finnes også i [formkatalogen (PDF)](https://layerling.com/downloads/layerling-shapes-nb.pdf).
 
 {{shape-sheet}}
 

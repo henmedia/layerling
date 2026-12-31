@@ -1,0 +1,598 @@
+{
+ "box": {
+  "about": "Een rechthoekig blok, het begin van de meeste onderdelen. Het kan ook een open frame van twaalf staven zijn.",
+  "example": "Een behuizing van 60 × 40 × 25 mm voor een kleine printplaat."
+ },
+ "roundedBox": {
+  "about": "Een blok waarvan de randen vanaf het begin afgerond zijn.",
+  "example": "Een bakje met zachte randen of de behuizing van een afstandsbediening."
+ },
+ "cylinder": {
+  "about": "Een ronde zuil, schijf of pen; met minder dan 360° wordt er een stuk uit gesneden.",
+  "example": "Een afstandsbus van 20 mm voor een as."
+ },
+ "shapedCylinder": {
+  "about": "Een cilinder waarvan de boven- en onderkant kunnen bollen of naar binnen krommen, ook als ring.",
+  "example": "Een ondiep schaaltje of een lensvormige knop."
+ },
+ "slot": {
+  "about": "Een staaf met halfronde uiteinden, desgewenst met één smaller uiteinde.",
+  "example": "Een sleufgat voor een verstelbare schroef of een riembeschermer."
+ },
+ "ellipse": {
+  "about": "Een ovale zuil of schijf.",
+  "example": "Een ovale kabeldoorvoer voor een bureau."
+ },
+ "polygon": {
+  "about": "Een prisma met drie of meer zijden.",
+  "example": "Een zeshoekige pennenhouder."
+ },
+ "wedge": {
+  "about": "Een prisma met een rechthoekige driehoek en een schuin vlak.",
+  "example": "Een deurstopper."
+ },
+ "cove": {
+  "about": "Een hol gebogen lijst voor een binnenhoek.",
+  "example": "De hoek afronden waar twee wanden van een doos samenkomen."
+ },
+ "profileBar": {
+  "about": "Een balk met een doorsnede zoals I, T, U, L, DIN-rail of sleufprofiel.",
+  "example": "Een stuk DIN-rail om een clip omheen te ontwerpen."
+ },
+ "sphere": {
+  "about": "Een bol.",
+  "example": "Een knop, of een bal voor een knikkerbaan."
+ },
+ "cone": {
+  "about": "Een kegel, met een vlakke top als je die instelt.",
+  "example": "Een trechtervormige afstandsbus of een boom voor een maquette."
+ },
+ "curvedCone": {
+  "about": "Een kegel waarvan de zijkant als een trompet naar binnen of als een koepel naar buiten buigt.",
+  "example": "De beker van een kleine hoorn."
+ },
+ "pyramid": {
+  "about": "Een piramide met drie of meer zijden.",
+  "example": "Een dak voor een torentje."
+ },
+ "trapezohedron": {
+  "about": "Een lichaam met vliegervormige vlakken, twee keer zoveel als het aantal zijden.",
+  "example": "Een dobbelsteen met tien kanten."
+ },
+ "gemstone": {
+  "about": "Een geslepen steen met facetten.",
+  "example": "Een juweel voor een kroon in een bordspel."
+ },
+ "roof": {
+  "about": "Een driezijdig prisma dat op een vlakke kant ligt, klaar als dak.",
+  "example": "Het dak van een vogelhuisje."
+ },
+ "round-roof": {
+  "about": "Een halve cilinder die plat ligt.",
+  "example": "Een tunnelingang of het deksel van een brievenbus."
+ },
+ "half-sphere": {
+  "about": "Een koepel met een vlakke onderkant.",
+  "example": "Een vorm als rubbervoetje of een lampkap."
+ },
+ "paraboloid": {
+  "about": "Een koepel die uitloopt in een afgeronde punt.",
+  "example": "De neuskegel van een raket."
+ },
+ "head": {
+  "about": "Een gladde hoofd- of helmvorm zonder gezicht.",
+  "example": "De basis voor een cosplayhelm."
+ },
+ "egg": {
+  "about": "Een heel ei, of twee holle helften die een verrassing omsluiten.",
+  "example": "Een paasei dat je in elkaar schroeft."
+ },
+ "torus": {
+  "about": "Een ring met een ronde doorsnede.",
+  "example": "De look van een O-ring of een servetring."
+ },
+ "sector": {
+  "about": "Een taartpunt uit een schijf.",
+  "example": "Een geleider in taartpuntvorm of de basis voor een gradenboog."
+ },
+ "arrow": {
+  "about": "Een platte pijl, recht of gebogen.",
+  "example": "Een richtingaanduiding op een deksel."
+ },
+ "loft": {
+  "about": "Een vloeiende overgang van de ene omtrek naar de andere, massief of hol.",
+  "example": "Een adapter van vierkant naar rond voor een stofzuigerslang."
+ },
+ "tube": {
+  "about": "Een rechte buis of huls, rond of hoekig.",
+  "example": "Een huls van 25 mm om een stang."
+ },
+ "bentTube": {
+  "about": "Een buis van rechte stukken met bochten ertussen.",
+  "example": "Een haak of een kabelgeleider."
+ },
+ "pipeFitting": {
+  "about": "Bocht, koppeling, T-stuk of Y-stuk, met moffen of spieën aan de uiteinden.",
+  "example": "Twee slangen van een stofafzuiging verbinden."
+ },
+ "vase": {
+  "about": "Een vaas met een eigen lichaamsvorm, patroon, bodem en pootjes.",
+  "example": "Een spiraalvaas, geprint in vaasmodus."
+ },
+ "planter": {
+  "about": "De vaas ingesteld als bloempot.",
+  "example": "Een pot met schotel voor de vensterbank."
+ },
+ "lampshade": {
+  "about": "De vaas ingesteld als lampenkap.",
+  "example": "Een kap met patroon voor een ledlamp."
+ },
+ "counterbore": {
+  "about": "Een gat met een vlakke verdieping voor een schroefkop.",
+  "example": "Een M4-inbusbout met cilinderkop in een deksel verzinken."
+ },
+ "countersink": {
+  "about": "Een gat met een kegelvormige verdieping voor een schroef met verzonken kop.",
+  "example": "Een beugel met verzonken schroeven aan de muur schroeven."
+ },
+ "teardrop": {
+  "about": "Een horizontaal gat met een puntige bovenkant dat zonder support print.",
+  "example": "Een gat voor een stang door de zijkant van een onderdeel."
+ },
+ "port": {
+  "about": "Een uitsparing voor USB-, HDMI-, DisplayPort- of netwerkaansluitingen.",
+  "example": "De USB-C-opening van een behuizing."
+ },
+ "keyhole": {
+  "about": "Een sleuf waarmee je een onderdeel aan een schroefkop hangt.",
+  "example": "Een plank aan twee schroeven ophangen."
+ },
+ "threadInsert": {
+  "about": "Een gereedschap dat in het geselecteerde lichaam het gat voor een warm in te drukken draadinzet snijdt. Het wordt niet als vorm geplaatst.",
+  "example": "M3-inzetstukken voor een deksel dat je vaak openmaakt."
+ },
+ "magnetPocket": {
+  "about": "Een gereedschap dat in het geselecteerde lichaam een kamer voor een magneet snijdt. Het wordt niet als vorm geplaatst.",
+  "example": "Een magnetische afdekking zonder schroeven."
+ },
+ "thread": {
+  "about": "Een draadstang, schroef, moer of getapt gat.",
+  "example": "Een M8-knop en het bijpassende getapte gat."
+ },
+ "washer": {
+  "about": "Een sluitring volgens ISO 7089.",
+  "example": "Een geprinte sluitring om de kracht van een schroef te spreiden."
+ },
+ "finishingWasher": {
+  "about": "Een rozet onder een schroef met verzonken kop.",
+  "example": "Een nette schroefkop op een zichtbaar paneel."
+ },
+ "turningKnob": {
+  "about": "Een greep voor een gekochte schroef, moer, inzetstuk of as.",
+  "example": "Een vleugelknop voor een M6-bout."
+ },
+ "hinge": {
+  "about": "Een scharnier dat in zijn geheel geprint wordt, of in twee helften om af te tillen, vast te klikken of met een eigen pen te verbinden.",
+  "example": "Het deksel van een klein doosje."
+ },
+ "foldingHandle": {
+  "about": "Een draagbeugel die plat inklapt, in zijn geheel geprint.",
+  "example": "Een handgreep voor een gereedschapskoffer."
+ },
+ "dovetail": {
+  "about": "Een schuifverbinding van een zwaluwstaart en zijn groef.",
+  "example": "Twee helften van een lang onderdeel verbinden."
+ },
+ "pipeClamp": {
+  "about": "Een klem die een buis of stang tegen een oppervlak houdt.",
+  "example": "Een buis van 22 mm aan een muur bevestigen."
+ },
+ "screwBoss": {
+  "about": "Een nok voor een schroef of warm in te drukken inzetstuk.",
+  "example": "De hoekzuiltjes in een behuizing."
+ },
+ "snapFit": {
+  "about": "Een verende haak met zijn vergrendeling.",
+  "example": "Een deksel dat zonder schroeven dichtklikt."
+ },
+ "latch": {
+  "about": "Een beugel die over twee pennen klikt, een op de doos en een op het deksel.",
+  "example": "Een opbergdoos sluiten."
+ },
+ "rib": {
+  "about": "Een verstevigingsrib of schoorplaat.",
+  "example": "De hoek van een plankdrager versterken."
+ },
+ "panelScale": {
+  "about": "Streepjes en getallen voor het frontpaneel van elektronica.",
+  "example": "De schaal rond een potentiometer."
+ },
+ "spring": {
+  "about": "Een spiraalveer of platte veer.",
+  "example": "Een terugstelveer voor een geprinte knop."
+ },
+ "gear": {
+  "about": "Rechte, schroefvormige en kegeltandwielen, ringwielen, wormwielen, palwielen en tandheugels.",
+  "example": "Twee tandwielen met module 2 voor een kleine krukaandrijving."
+ },
+ "wormGearSet": {
+  "about": "Een worm en zijn wormwiel als passend paar.",
+  "example": "Een trage, zelfremmende aandrijving van een draaiplateau."
+ },
+ "hirth": {
+  "about": "Een getande schijf die met een omgekeerde kopie onder vaste hoeken in elkaar grijpt.",
+  "example": "Een verstelbaar scharnierpunt voor een telefoonhouder."
+ },
+ "pulley": {
+  "about": "Een getande riemschijf, standaard GT2; HTD-, T5- en AT5-riemen, V-snaren en touwen zijn ook te kiezen.",
+  "example": "De motorpoelie van een plotter."
+ },
+ "ropePulley": {
+  "about": "Een schijf voor een touw of koord, eventueel met een lagerzitting.",
+  "example": "Een katrol voor een gordijnkoord."
+ },
+ "bearing": {
+  "about": "Een glijlager in de maten van gangbare kogellagers: twee ringen zonder kogels, in zijn geheel geprint, die in elkaar draaien.",
+  "example": "Een geprinte 608 om een spoel op een stang van 8 mm te laten draaien."
+ },
+ "stepperMotor": {
+  "about": "Een NEMA 17-motor op ware grootte.",
+  "example": "De motorsteun van een printer bouwen."
+ },
+ "linearRail": {
+  "about": "Een MGN9- of MGN12-rail met zijn wagen, op ware grootte.",
+  "example": "Een kleine CNC-as opzetten."
+ },
+ "gridfinity": {
+  "about": "Bakken, basisplaten en trays op het Gridfinity-raster van 42 mm.",
+  "example": "Een lade met bakjes voor schroeven."
+ },
+ "toolInsert": {
+  "about": "Een inleg met uitsparingen rond de omtrek van je gereedschap, op een Gridfinity-bodem of een gewone doosbodem.",
+  "example": "Een lade-inleg voor tangen en schroevendraaiers."
+ },
+ "sbcBoard": {
+  "about": "Een single-board computer op ware grootte.",
+  "example": "Een behuizing voor een Raspberry Pi ontwerpen."
+ },
+ "fan": {
+  "about": "Een axiale ventilator of radiaalventilator, met gaten die door een wand kunnen reiken.",
+  "example": "Een ventilatoropening in een behuizing."
+ },
+ "vesaPlate75": {
+  "about": "Een VESA-montageplaat.",
+  "example": "Een mini-pc achter een monitor monteren."
+ },
+ "energyChain": {
+  "about": "Een kabelrups die in zijn geheel geprint wordt, opgerold als spiraal.",
+  "example": "De kabels van een bewegende printkop geleiden."
+ },
+ "marbleTrack": {
+  "about": "Een stuk knikkerbaan.",
+  "example": "Een bocht voor een baan op de keukentafel."
+ },
+ "skadis": {
+  "about": "Een haakplaat voor gaatjesborden met sleuven van 5 × 15 mm, met meerdere haakstijlen.",
+  "example": "Een koptelefoonhouder op een gaatjesbord."
+ },
+ "skadisBin": {
+  "about": "Een bakje dat aan het gaatjesbord hangt.",
+  "example": "Kleine onderdelen binnen handbereik."
+ },
+ "skadisCup": {
+  "about": "Een ronde of ovale beker voor het gaatjesbord.",
+  "example": "Pennen en penselen boven het bureau."
+ },
+ "skadisBoard": {
+  "about": "Een eigen gaatjesbord, zo nodig opgedeeld voor het printbed.",
+  "example": "Een klein wandpaneel naast de printer."
+ },
+ "skadisRail": {
+  "about": "Een achterkant met sleutelgaten die op wandpennen in een raster van 25 mm schuift.",
+  "example": "Je eigen houder op een bestaande pennenwand."
+ },
+ "skadisRailPeg": {
+  "about": "Een wandpen met een schroefgat voor de Slot Back.",
+  "example": "Twee pennen op een plank schroeven."
+ },
+ "skadisOpenGrid": {
+  "about": "Een openGrid-wandtegel op een raster van 28 mm.",
+  "example": "Een modulaire wand boven een werkbank."
+ },
+ "skadisOpenGridSnap": {
+  "about": "Een clip die in een openGrid-cel klikt en je houder draagt.",
+  "example": "Een schroevendraaierhouder op openGrid."
+ },
+ "skadisOpenGridConnector": {
+  "about": "Verbindt twee openGrid-borden rand aan rand.",
+  "example": "Een wand uitbreiden met een tweede tegel."
+ },
+ "skadisTClip": {
+  "about": "Een kwartslagbevestiging voor de sleuven van een gaatjesbord.",
+  "example": "Een onderdeel dat met een draai loskomt."
+ },
+ "skadisTClipSeat": {
+  "about": "De zitting in je onderdeel die een T-Clip opneemt.",
+  "example": "De achterkant van een eigen houder."
+ },
+ "skadisJoiner": {
+  "about": "Een plaat met pennen achter de naad van twee borden.",
+  "example": "Twee borden naast elkaar als één."
+ },
+ "skadisEdgeJoiner": {
+  "about": "Een clip over de buitenrand waar twee borden samenkomen, zonder een sleuf te gebruiken.",
+  "example": "Borden verbinden zonder sleuven te verliezen."
+ },
+ "skadisSnapPeg": {
+  "about": "Een losse pen die in een sleuf klikt.",
+  "example": "Een sleutelbos ophangen."
+ },
+ "frenchCleat": {
+  "about": "Twee schuine latten: een aan de muur, een aan het onderdeel.",
+  "example": "Een plank die je zo van de muur tilt."
+ },
+ "shelfConnector": {
+  "about": "Een U-vormige beugel die planken tot een kast verbindt.",
+  "example": "Een vakkenkast van op maat gezaagde planken."
+ },
+ "text": {
+  "about": "3D-letters, recht, op een boog of langs je eigen kromme.",
+  "example": "Een naam in reliëf op een deksel."
+ },
+ "braille": {
+  "about": "Engels braille als verhoogde punten, voluit of met verkortingen.",
+  "example": "Een etiket voor een opbergdoos."
+ },
+ "nameTag": {
+  "about": "Een bordje met een naam in lagen, eventueel met sleutelring.",
+  "example": "Een tweekleurig naamplaatje voor een schooltas."
+ },
+ "iconTag": {
+  "about": "Een bordje gemaakt van een afbeelding of symbool, eventueel met sleutelring.",
+  "example": "Een sleutelhanger met een pootafdruk."
+ },
+ "qrCode": {
+  "about": "Een QR-code als printbaar lichaam.",
+  "example": "De wifi-toegang voor gasten."
+ },
+ "lightLetters": {
+  "about": "De onderdelen van een verlichte tekst: voor elke letter een behuizing met ruimte voor een ledstrip, en een lichtdoorlatend deksel voor de voorkant.",
+  "example": "De tekst OPEN voor het raam van een café."
+ },
+ "star": {
+  "about": "Een ster met 3 tot 32 punten.",
+  "example": "Een piek voor de kerstboom."
+ },
+ "heart": {
+  "about": "Een hartvorm.",
+  "example": "Een cadeaulabel."
+ },
+ "crescent": {
+  "about": "Een maansikkel.",
+  "example": "De voorkant van een nachtlampje."
+ },
+ "knurl": {
+  "about": "Een gripvlak van kleine ribbeltjes.",
+  "example": "Een knop die je met natte handen makkelijk draait."
+ },
+ "patties": {
+  "about": "Een plaat met een herhalend patroon, ook als sjabloon of stempel.",
+  "example": "Een ventilatierooster met honingraat in een deksel."
+ },
+ "pictureFrame": {
+  "about": "Een fotolijst met een sierprofiel, ruimte voor glas en achterwand en sleutelgaten om hem op te hangen.",
+  "example": "Een lijst voor een foto van 10 × 15 cm."
+ },
+ "ruler": {
+  "about": "Een meetgereedschap dat nooit geëxporteerd wordt.",
+  "example": "Een afstand op de plaat controleren."
+ },
+ "archPart-cottage": {
+  "about": "Ramen, deuren en details van een Engelse cottage voor de modelbouw.",
+  "example": "De voorgevel van een cottage op schaal H0."
+ },
+ "archPart-brick": {
+  "about": "Onderdelen voor bakstenen huizen en stadshuizen.",
+  "example": "Ramen voor een straat in een modelstad."
+ },
+ "archPart-victorian": {
+  "about": "Onderdelen voor victoriaanse gebouwen en panden in een oude binnenstad.",
+  "example": "Een winkelpui voor een modelspoorbaan."
+ },
+ "archPart-industrial": {
+  "about": "Onderdelen uit het industriële tijdperk.",
+  "example": "De ramen van een kleine fabriek."
+ },
+ "archPart-western": {
+  "about": "Onderdelen voor een stad in het Wilde Westen.",
+  "example": "De voorgevel van een saloon."
+ },
+ "archPart-gothic": {
+  "about": "Gotische ramen, ornamenten en waterspuwers.",
+  "example": "Een kapel voor een tabletopspel."
+ },
+ "archPart-signs": {
+  "about": "Historische uithangborden.",
+  "example": "Een uithangbord van een herberg boven een deur."
+ },
+ "archPart": {
+  "about": "Klassieke ramen, deuren en kozijnen.",
+  "example": "Een eenvoudig raam voor elk huis."
+ },
+ "archPart-roof": {
+  "about": "Dakonderdelen en schoorstenen.",
+  "example": "Een modelhuis afwerken."
+ },
+ "houseRoof": {
+  "about": "Een dak met een zelf gekozen helling boven een plattegrond.",
+  "example": "Het dak van een modelstation."
+ },
+ "corrugatedSheet": {
+  "about": "Een golfplaat.",
+  "example": "Het dak van een schuur op een modelbaan."
+ },
+ "windowFrame": {
+  "about": "Een raamkozijn met roeden.",
+  "example": "Een vervangend ruitkozijn voor een model."
+ },
+ "cagedLadder": {
+  "about": "Een ladder met een veiligheidskooi.",
+  "example": "Een detail voor een watertoren."
+ },
+ "entryStairs": {
+  "about": "Entreetreden met keuze uit leuningen.",
+  "example": "De treden voor een huis."
+ },
+ "gratingPlatform": {
+  "about": "Een platform met rooster.",
+  "example": "Een loopbrug op een industrieel model."
+ },
+ "latticeTower": {
+  "about": "Een vakwerktoren of -mast.",
+  "example": "Een zendmast voor een modelbaan."
+ },
+ "brick-plate": {
+  "about": "Een dunne plaat met noppen die op gangbare bouwsteensystemen past.",
+  "example": "Een ontbrekende 2 × 4-plaat."
+ },
+ "brick-tile": {
+  "about": "Een plaat met een gladde bovenkant.",
+  "example": "Een vloer in een bouwsteenmodel."
+ },
+ "brick-jumper": {
+  "about": "Een plaat met één nop in het midden.",
+  "example": "Een onderdeel een halve nop verschuiven."
+ },
+ "brick-corner": {
+  "about": "Een L-vormige plaat.",
+  "example": "Twee muren aan elkaar koppelen."
+ },
+ "brick-baseplate": {
+  "about": "Een grote basis om op te bouwen.",
+  "example": "De ondergrond van een klein model."
+ },
+ "brick": {
+  "about": "Een steen van het gangbare noppensysteem in elke maat.",
+  "example": "Een steen met je eigen naam erop."
+ },
+ "brick-slope": {
+  "about": "Een dakhelling van 45°.",
+  "example": "Een schuin dak."
+ },
+ "brick-slopeFlat": {
+  "about": "Een flauwe helling.",
+  "example": "Een licht hellend dak of een helling om op te rijden."
+ },
+ "brick-slopeSteep": {
+  "about": "Een steile helling.",
+  "example": "Een kerkspits."
+ },
+ "brick-slopeInverted": {
+  "about": "Een helling die naar boven breder wordt.",
+  "example": "De overstek van een erker."
+ },
+ "brick-ridge": {
+  "about": "De steen die de top van een dak sluit.",
+  "example": "Een daknok."
+ },
+ "brick-round": {
+  "about": "Een ronde steen.",
+  "example": "Een zuil of een schoorsteen."
+ },
+ "brick-roundPlate": {
+  "about": "Een ronde plaat.",
+  "example": "Een lamp of een knop als detail."
+ },
+ "brick-cone": {
+  "about": "Een kegelsteen.",
+  "example": "De top van een toren."
+ },
+ "brick-arch": {
+  "about": "Een boog.",
+  "example": "Een poort."
+ },
+ "brick-steps": {
+  "about": "Treden in bouwsteenvorm.",
+  "example": "Een trap naar een deur."
+ },
+ "brick-gutter": {
+  "about": "Een steen met een goot.",
+  "example": "Een detail voor de waterafvoer van een dak."
+ },
+ "brick-figure": {
+  "about": "Een klein figuurtje dat op noppen staat.",
+  "example": "Een mensje voor het model."
+ },
+ "brick-movingFigure": {
+  "about": "Een figuurtje met een draaibaar hoofd en zwaaiende armen.",
+  "example": "Een figuurtje dat zwaait."
+ },
+ "brick-pinHole": {
+  "about": "Een steen met gaten door de zijkanten voor pennen en assen.",
+  "example": "Een draaipunt."
+ },
+ "brick-large": {
+  "about": "De steen op dubbele grootte voor kleine handen.",
+  "example": "Bouwstenen voor peuters."
+ },
+ "brick-mini": {
+  "about": "De steen op halve grootte.",
+  "example": "Een piepklein model voor op het bureau."
+ },
+ "brick-window": {
+  "about": "Een raamkozijn dat je in een muur van stenen inbouwt.",
+  "example": "Een raam in een huis."
+ },
+ "brick-windowWide": {
+  "about": "Een breder raamkozijn.",
+  "example": "Een etalageraam."
+ },
+ "brick-door": {
+  "about": "Een deurkozijn voor muren van stenen.",
+  "example": "De voordeur."
+ },
+ "brick-fence": {
+  "about": "Een hek op noppen.",
+  "example": "Een tuinhek."
+ },
+ "brick-gear": {
+  "about": "Een tandwiel met 16 tanden dat op een eigen as draait.",
+  "example": "Een eenvoudige tandwieloverbrenging."
+ },
+ "brick-gearMedium": {
+  "about": "Een tandwiel met 24 tanden.",
+  "example": "Een trap in een overbrengingsverhouding."
+ },
+ "brick-gearLarge": {
+  "about": "Een tandwiel met 40 tanden.",
+  "example": "Een trage eindoverbrenging."
+ },
+ "brick-wheel": {
+  "about": "Een wiel voor bouwsteenmodellen.",
+  "example": "Een klein autootje."
+ },
+ "brick-axleHole": {
+  "about": "Een plaat met een gat recht naar beneden voor een as.",
+  "example": "De lagering van een draaiplateau."
+ },
+ "brick-hinge": {
+  "about": "Een scharnierplaat.",
+  "example": "Een deksel of een klep die opengaat."
+ },
+ "brick-hingeWide": {
+  "about": "Een bredere scharnierplaat.",
+  "example": "Een grote klep."
+ },
+ "brick-studHoles": {
+  "about": "Gaten die noppen opnemen, uit je eigen vorm gesneden.",
+  "example": "Een figuur op stenen laten zitten."
+ },
+ "brick-undersideHole": {
+  "about": "De holle onderkant, in je eigen vorm gesneden.",
+  "example": "Elk blok in een bouwsteen veranderen."
+ },
+ "brick-looseStuds": {
+  "about": "Losse noppen om met een vorm te groeperen.",
+  "example": "Noppen boven op een gebeeldhouwd onderdeel."
+ }
+}

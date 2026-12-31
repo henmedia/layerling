@@ -851,7 +851,9 @@ export function scaleFlushHatchToView(state: Pick<FrameState, "renderer" | "scen
 
 export function renderFrame(state: FrameState) {
   const plate = orderPlatesForView(state.scene, state.camera, state.shapeLayer);
-  const undoSplit = plate ? splitSeeThroughAtPlate(state, plate) : null;
+  // The halves are cut by planes of their own: with those off (the exploded view of a design that is cut open) each
+  // would be drawn whole, and the bodies would lose the cut they keep meanwhile.
+  const undoSplit = plate && state.renderer.localClippingEnabled !== false ? splitSeeThroughAtPlate(state, plate) : null;
   const splitLayer = findNamedLayer(state.scene, "SplitPlane", state.shapeLayer);
   if (splitLayer?.visible) {
     state.renderer.getSize(renderViewportSize);

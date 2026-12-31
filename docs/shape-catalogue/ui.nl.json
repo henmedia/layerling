@@ -1,0 +1,79 @@
+{
+  "on": "Aan",
+  "off": "Uit",
+  "freeText": "Vrije tekst",
+  "typeRange": "(typen van {low} tot {high})",
+  "typeUpTo": "(typen tot {high})",
+  "typeDownTo": "(typen vanaf {low})",
+  "above": "boven {value}",
+  "andMore": "{list} en nog {count}",
+  "condition": "{label}: {value}",
+  "or": "of",
+  "conditions": "{outer}, {inner}",
+  "toolEntry": "Een gereedschap voor het geselecteerde lichaam; het heeft een eigen venster.",
+  "noteNameTag": "Naam, lagen en sleutelring stel je in op de kaart “{t:shape.nameTag}”; de letters hebben de instellingen van “{t:shape.text}”.",
+  "noteWormGearSet": "Plaatst een worm en zijn wormwiel; elk daarvan heeft de instellingen van “{t:shape.gear}” met zijn eigen “{t:inspector.gearType}”.",
+  "noteGridfinity": "Vakken, tussenschotten en hun etiketten hebben een eigen kaart.",
+  "noteBentTube": "De segmenten (lengtes en buighoeken) hebben een eigen kaart.",
+  "noteArchPart": "Stijl en model kies je op de kaart “{t:shape.archPart}”, die ook de uitsparing voor een muur toevoegt.",
+  "windowIconTag": "Wordt in een eigen venster gemaakt van een SVG-, PNG- of JPG-bestand en daarna aangepast op de kaart “{t:iconTag.title}”.",
+  "windowQrCode": "Wordt in een eigen venster gemaakt van een tekst.",
+  "windowLightLetters": "Wordt in een eigen venster gemaakt van een tekst, een plat lichaam of een SVG-bestand; ‘Tekst en instellingen wijzigen’ opent het venster opnieuw.",
+  "windowToolInsert": "Wordt in een eigen venster gemaakt van een foto of tekening van het gereedschap, op een Gridfinity-bodem of een gewone doosbodem; met “{t:toolInsert.edit}” open je het venster weer.",
+  "boardWithCamera": "{t:sbcBoard.board}: een met camera",
+  "upThroughLid": "Lintkabels, header of cameralens omhoog door het deksel: {on}",
+  "title": "Vormen en instellingen",
+  "coverTitleStart": "Vormen",
+  "coverTitleEnd": "en instellingen",
+  "coverText": "De hele vormenbibliotheek met elke instelling: waar die begint, hoe ver die gaat en wat die doet.",
+  "version": "Versie {version}",
+  "shapeCount": "{count} vormen",
+  "sectionCount": "{count} secties",
+  "howToTitle": "Zo lees je deze catalogus",
+  "howToPage": "Leeswijzer",
+  "howToLead": "Elke vorm uit de bibliotheek met elke instelling van zijn eigenschappenpaneel, met de namen, bereiken, keuzes en toelichtingen die het programma zelf toont. De catalogus wordt uit het programma gegenereerd en hoort dus bij versie {version}.",
+  "howTo": [
+    [
+      "Bereik of keuzes",
+      "Bij een getal is dit wat de schuifregelaar biedt; lengtes zijn in mm, hoeken in graden. Een plusteken (+) betekent dat je in het veld een grotere waarde mag typen, tot {maximum}; geldt bij typen een andere grens, dan is die vermeld. Sommige grenzen hangen af van de grootte van de vorm; ze zijn vermeld voor een nieuwe vorm zoals die uit de bibliotheek komt."
+    ],
+    [
+      "Beginwaarde",
+      "De waarde die een nieuwe vorm heeft. Je eigen opgeslagen standaardwaarden kunnen die veranderen, en de voor je printer gemeten speling ook."
+    ],
+    [
+      "Zichtbaar bij …",
+      "Deze instellingen verschijnen alleen als een andere instelling de genoemde waarde heeft, bijvoorbeeld een schakelaar die aan of uit staat of een getal boven 0."
+    ],
+    [
+      "Massief of gat",
+      "Elke vorm is massief of een gat. Een gat haalt materiaal weg uit de massieve vormen waarmee het gegroepeerd is. De kleur kies je met de knop “{t:inspector.solid}”, en elke vorm kan doorzichtig worden gemaakt."
+    ],
+    [
+      "Positie en draaiing",
+      "Elke vorm kun je verplaatsen en draaien, door aan de grepen te slepen of getallen te typen. Dit wordt niet bij elke vorm herhaald."
+    ],
+    [
+      "Eigen instellingen",
+      "Sommige vormen hebben eigen panelen, bijvoorbeeld de lagen van een naambordje of de uitsparingen van een gereedschapsinleg. Eenvoudige vormen hebben ook de schakelaar “{t:inspector.keepShapeZone}”, die er een hulpvorm van maakt: wat ze in een ander lichaam bedekken, blijft zoals het is terwijl dat lichaam geschaald of uitgerekt wordt. De handleiding op layerling.com legt ze uit."
+    ]
+  ],
+  "contents": "Inhoud",
+  "shapesOne": "1 vorm",
+  "shapesMany": "{count} vormen",
+  "index": "Alfabetisch register",
+  "indexPage": "Register",
+  "sectionNumber": "Sectie {number}",
+  "continued": "{name} (vervolg)",
+  "forExample": "Bijvoorbeeld: {example}",
+  "sameAs": "Instellingen als bij {name} (pagina {page}).",
+  "notHere": "Hier niet: {list}.",
+  "differentHere": "Hier anders:",
+  "hintAsFor": "Als bij {name}, pagina {page}.",
+  "shownWith": "Zichtbaar bij {condition}",
+  "choicesInAll": "({count} keuzes in totaal)",
+  "colSetting": "Instelling",
+  "colStart": "Beginwaarde",
+  "colValues": "Bereik of keuzes",
+  "colHint": "Wat het doet"
+}

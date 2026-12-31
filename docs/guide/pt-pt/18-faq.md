@@ -578,7 +578,7 @@ Mais informações: [Cortar um corpo noutro](chapter:solids-and-holes#cutting-on
 
 ### Há uma lista de todas as formas e respetivas definições?
 
-Sim. O [catálogo de formas (PDF, em inglês)](https://layerling.com/downloads/layerling-shapes.pdf) lista cada forma da biblioteca com todas as definições: o valor inicial, até onde vai e o que faz. É gerado de novo em cada versão.
+Sim. O [catálogo de formas (PDF)](https://layerling.com/downloads/layerling-shapes-pt-pt.pdf) lista cada forma da biblioteca com todas as definições: o valor inicial, até onde vai e o que faz. É gerado de novo em cada versão.
 
 Mais informações: [Todas as formas num relance](chapter:shapes#todas-as-formas-num-relance)
 

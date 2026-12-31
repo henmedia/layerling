@@ -60,7 +60,7 @@ Le {{ui:shape.polygon}} possède le curseur {{ui:prop.cornerFillet}} sous {{ui:p
 
 Toutes les formes de la bibliothèque dans leurs sections, chacune avec son image et son nom. Le bouton au-dessus de la liste imprime cet aperçu seul ou l'enregistre en PDF ; sur l'impression, une ligne sous chaque forme permet d'ajouter vos propres notes.
 
-Chaque forme, avec tous ses réglages, leurs limites et leur effet, figure aussi dans le [catalogue des formes (PDF, en anglais)](https://layerling.com/downloads/layerling-shapes.pdf).
+Chaque forme, avec tous ses réglages, leurs limites et leur effet, figure aussi dans le [catalogue des formes (PDF)](https://layerling.com/downloads/layerling-shapes-fr.pdf).
 
 {{shape-sheet}}
 

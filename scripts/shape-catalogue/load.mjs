@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { createServer } from "vite";
@@ -22,8 +23,13 @@ function shapeInspectorPlugin() {
   };
 }
 
-/** The library shapes and their settings, read from the editor's TypeScript (collect.ts). */
-export async function loadCatalogue() {
+/**
+ * The library shapes and their settings, read from the editor's TypeScript (collect.ts). Calls `use` with a function
+ * that reads them in one language, so one server serves all of them.
+ */
+export async function withCatalogue(use) {
+  const readJson = (file) => JSON.parse(readFileSync(path.join(root, "docs/shape-catalogue", file), "utf8"));
+  const { version } = JSON.parse(readFileSync(path.join(root, "package.json"), "utf8"));
   const server = await createServer({
     configFile: false,
     root,
@@ -37,7 +43,13 @@ export async function loadCatalogue() {
   });
   try {
     const module = await server.ssrLoadModule("/scripts/shape-catalogue/collect.ts");
-    return await module.collect();
+    const { LANGUAGES } = await server.ssrLoadModule("@/lib/languages");
+    return await use(async (language) => ({
+      ...(await module.collect(language, readJson(`ui.${language}.json`), version)),
+      texts: readJson(`texts.${language}.json`),
+      language,
+      version,
+    }), LANGUAGES);
   } finally {
     await server.close();
   }

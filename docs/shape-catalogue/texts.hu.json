@@ -1,0 +1,598 @@
+{
+ "box": {
+  "about": "Téglatest alakú tömb, a legtöbb alkatrész kiindulópontja. Lehet tizenkét rúdból álló nyitott keret is.",
+  "example": "60 × 40 × 25 mm-es doboz egy kis áramköri laphoz."
+ },
+ "roundedBox": {
+  "about": "Doboz, amelynek az élei eleve le vannak kerekítve.",
+  "example": "Lekerekített peremű tálca vagy egy távirányító háza."
+ },
+ "cylinder": {
+  "about": "Kerek oszlop, korong vagy csap; 360°-nál kisebb szöggel egy szelet kimarad belőle.",
+  "example": "20 mm-es távtartó egy tengelyhez."
+ },
+ "shapedCylinder": {
+  "about": "Henger, amelynek a teteje és az alja kidomborodhat vagy befelé ívelhet, gyűrűként is.",
+  "example": "Lapos tálka vagy lencse alakú gomb."
+ },
+ "slot": {
+  "about": "Félkör végű rúd, ha kell, az egyik vége keskenyebb.",
+  "example": "Hosszúlyuk állítható csavarhoz vagy szíjvédő."
+ },
+ "ellipse": {
+  "about": "Ovális oszlop vagy korong.",
+  "example": "Ovális kábelátvezető egy íróasztalhoz."
+ },
+ "polygon": {
+  "about": "Három- vagy többoldalú hasáb.",
+  "example": "Hatszögletű ceruzatartó."
+ },
+ "wedge": {
+  "about": "Derékszögű háromszög alapú hasáb ferde lappal.",
+  "example": "Ajtóék."
+ },
+ "cove": {
+  "about": "Homorú ívű léc belső sarkokhoz.",
+  "example": "A doboz két fala találkozásánál a sarok lekerekítése."
+ },
+ "profileBar": {
+  "about": "Gerenda I, T, U, L, DIN-sín vagy hornyos alumíniumprofil keresztmetszettel.",
+  "example": "Egy darab DIN-sín, amelyhez rögzítőkapcsot tervezel."
+ },
+ "sphere": {
+  "about": "Golyó.",
+  "example": "Gomb, vagy golyó egy golyópályához."
+ },
+ "cone": {
+  "about": "Kúp, ha kell, lapos tetővel.",
+  "example": "Tölcsér alakú távtartó vagy egy fa a terepasztalra."
+ },
+ "curvedCone": {
+  "about": "Kúp, amelynek az oldala befelé ível, mint egy trombita, vagy kifelé, mint egy kupola.",
+  "example": "Egy kis kürt tölcsére."
+ },
+ "pyramid": {
+  "about": "Három- vagy többoldalú gúla.",
+  "example": "Egy kis torony teteje."
+ },
+ "trapezohedron": {
+  "about": "Deltoid lapú test, kétszer annyi lappal, ahány oldala van.",
+  "example": "Tízoldalú dobókocka."
+ },
+ "gemstone": {
+  "about": "Csiszolt kő fazettákkal.",
+  "example": "Ékkő egy társasjáték koronájára."
+ },
+ "roof": {
+  "about": "Lapos oldalán fekvő háromoldalú hasáb, kész tetőként.",
+  "example": "Egy madárház teteje."
+ },
+ "round-roof": {
+  "about": "Fektetett félhenger.",
+  "example": "Alagútbejárat vagy egy postaláda fedele."
+ },
+ "half-sphere": {
+  "about": "Lapos aljú kupola.",
+  "example": "Gumitalp alakú láb vagy lámpasapka."
+ },
+ "paraboloid": {
+  "about": "Lekerekített csúcsba keskenyedő kupola.",
+  "example": "Egy rakéta orrkúpja."
+ },
+ "head": {
+  "about": "Sima, arc nélküli fej- vagy sisakforma.",
+  "example": "Egy cosplay-sisak alapja."
+ },
+ "egg": {
+  "about": "Egész tojás vagy két üreges fél, amely meglepetést rejt.",
+  "example": "Összecsavarható húsvéti tojás."
+ },
+ "torus": {
+  "about": "Kör keresztmetszetű gyűrű.",
+  "example": "Tömítőgyűrű hatású díszítés vagy szalvétagyűrű."
+ },
+ "sector": {
+  "about": "Egy korong szelete.",
+  "example": "Tortaszelet alakú vezető vagy egy szögmérő alapja."
+ },
+ "arrow": {
+  "about": "Lapos nyíl, egyenes vagy ívelt.",
+  "example": "Irányjelzés egy fedélen."
+ },
+ "loft": {
+  "about": "Sima átmenet egyik körvonalból a másikba, tömören vagy üregesen.",
+  "example": "Négyzetről körre váltó adapter porszívócsőhöz."
+ },
+ "tube": {
+  "about": "Egyenes cső vagy hüvely, kerek vagy szögletes.",
+  "example": "25 mm-es hüvely egy rúd köré."
+ },
+ "bentTube": {
+  "about": "Egyenes szakaszokból álló cső, közöttük hajlításokkal.",
+  "example": "Kampó vagy kábelvezető."
+ },
+ "pipeFitting": {
+  "about": "Könyök, toldó, T-idom vagy Y-idom, a végeken tokkal vagy csonkkal.",
+  "example": "Két porelszívó tömlő összekötése."
+ },
+ "vase": {
+  "about": "Váza saját testformával, mintával, fenékkel és lábakkal.",
+  "example": "Vázamódban nyomtatott csavart váza."
+ },
+ "planter": {
+  "about": "A váza virágcserépként beállítva.",
+  "example": "Alátétes cserép az ablakpárkányra."
+ },
+ "lampshade": {
+  "about": "A váza lámpaernyőként beállítva.",
+  "example": "Mintás ernyő egy LED-izzóhoz."
+ },
+ "counterbore": {
+  "about": "Lyuk lapos fenekű süllyesztéssel a csavarfejnek.",
+  "example": "M4-es belső kulcsnyílású csavar besüllyesztése egy fedélbe."
+ },
+ "countersink": {
+  "about": "Lyuk kúpos süllyesztéssel süllyesztett fejű csavarhoz.",
+  "example": "Konzol felcsavarozása a falra süllyesztett csavarokkal."
+ },
+ "teardrop": {
+  "about": "Vízszintes, felül csúcsos lyuk, amely támaszték nélkül nyomtatható.",
+  "example": "Rúdnak való lyuk egy alkatrész oldalán."
+ },
+ "port": {
+  "about": "Kivágás USB-, HDMI-, DisplayPort- vagy hálózati aljzatnak.",
+  "example": "Egy doboz USB-C nyílása."
+ },
+ "keyhole": {
+  "about": "Horony, amellyel egy alkatrész csavarfejre akasztható.",
+  "example": "Polc felakasztása két csavarra."
+ },
+ "threadInsert": {
+  "about": "Eszköz, amely a kijelölt testbe furatot vág egy beolvasztható betétnek. Alakzatként nem helyezhető el.",
+  "example": "M3-as betétek egy gyakran nyitott fedélhez."
+ },
+ "magnetPocket": {
+  "about": "Eszköz, amely a kijelölt testbe mágnesnek való fészket vág. Alakzatként nem helyezhető el.",
+  "example": "Mágneses fedél csavarok nélkül."
+ },
+ "thread": {
+  "about": "Menetes szár, csavar, anya vagy menetes furat.",
+  "example": "M8-as tekerőgomb és a hozzá illő menetes furat."
+ },
+ "washer": {
+  "about": "ISO 7089 szerinti alátét.",
+  "example": "Nyomtatott alátét, amely elosztja a csavar terhelését."
+ },
+ "finishingWasher": {
+  "about": "Csésze alakú alátét süllyesztett fejű csavar alá.",
+  "example": "Rendes csavarfej egy látható lapon."
+ },
+ "turningKnob": {
+  "about": "Fogantyú bolti csavarhoz, anyához, betéthez vagy tengelyhez.",
+  "example": "Szárnyas tekerőgomb M6-os csavarhoz."
+ },
+ "hinge": {
+  "about": "Helyben nyomtatott zsanér, vagy két fél, amely leemelhető, összepattintható vagy saját csappal fűzhető össze.",
+  "example": "Egy kis doboz fedele."
+ },
+ "foldingHandle": {
+  "about": "Laposra hajtható hordfogantyú, helyben nyomtatva.",
+  "example": "Szerszámoskoffer fogantyúja."
+ },
+ "dovetail": {
+  "about": "Csúsztatható kötés csapból és horonyból.",
+  "example": "Egy hosszú alkatrész két felének összeillesztése."
+ },
+ "pipeClamp": {
+  "about": "Bilincs, amely csövet vagy rudat rögzít egy felülethez.",
+  "example": "22 mm-es cső rögzítése a falra."
+ },
+ "screwBoss": {
+  "about": "Oszlop csavarnak vagy beolvasztható betétnek.",
+  "example": "Egy doboz belső sarokoszlopai."
+ },
+ "snapFit": {
+  "about": "Rugalmas horog és a hozzá tartozó akasztó.",
+  "example": "Csavar nélkül bepattanó fedél."
+ },
+ "latch": {
+  "about": "Kapocs, amely két csapra pattan rá, az egyik a dobozon, a másik a fedelén.",
+  "example": "Tárolódoboz lezárása."
+ },
+ "rib": {
+  "about": "Merevítő borda vagy sarokmerevítő.",
+  "example": "Egy polctartó sarkának megerősítése."
+ },
+ "panelScale": {
+  "about": "Osztások és számok elektronikai előlaphoz.",
+  "example": "Skála egy potenciométer köré."
+ },
+ "spring": {
+  "about": "Csavarrugó vagy laprugó.",
+  "example": "Visszaállító rugó egy nyomtatott nyomógombhoz."
+ },
+ "gear": {
+  "about": "Egyenes, ferde fogazású, kúpos, belső fogazású, csiga- és kilincskerekek, valamint fogaslécek.",
+  "example": "Két 2-es modulú fogaskerék egy kis forgatókaros hajtáshoz."
+ },
+ "wormGearSet": {
+  "about": "Csiga és csigakerék egymáshoz illő párban.",
+  "example": "Lassú, önzáró forgóasztal-hajtás."
+ },
+ "hirth": {
+  "about": "Fogazott korong, amely a megfordított másolatával rögzített szögekben kapaszkodik össze.",
+  "example": "Állítható csukló egy telefontartóhoz."
+ },
+ "pulley": {
+  "about": "Fogasszíjtárcsa, alapból GT2; HTD, T5 és AT5 szíj, ékszíj és kötél is választható.",
+  "example": "Egy plotter motorjának szíjtárcsája."
+ },
+ "ropePulley": {
+  "about": "Horonykerék kötélhez vagy zsinórhoz, választható csapágyfészekkel.",
+  "example": "Függönyzsinór csigája."
+ },
+ "bearing": {
+  "about": "Siklócsapágy a szokásos golyóscsapágyak méretében: két golyó nélküli, helyben nyomtatott gyűrű, amelyek egymásban forognak.",
+  "example": "Nyomtatott 608-as, hogy egy orsó forogjon egy 8 mm-es rúdon."
+ },
+ "stepperMotor": {
+  "about": "Méretpontos NEMA 17 motor.",
+  "example": "Egy nyomtató motortartójának megtervezése."
+ },
+ "linearRail": {
+  "about": "Méretpontos MGN9 vagy MGN12 sín a kocsijával.",
+  "example": "Egy kis CNC-tengely elrendezése."
+ },
+ "gridfinity": {
+  "about": "Tárolók, alaplapok és tálcák a 42 mm-es Gridfinity rácsra.",
+  "example": "Fiók csavaroknak való tárolókkal."
+ },
+ "toolInsert": {
+  "about": "Tálca a szerszámaid körvonalát követő fészkekkel, Gridfinity vagy egyszerű doboz alapon.",
+  "example": "Fiókbetét fogóknak és csavarhúzóknak."
+ },
+ "sbcBoard": {
+  "about": "Méretpontos egykártyás számítógép.",
+  "example": "Raspberry Pi ház tervezése."
+ },
+ "fan": {
+  "about": "Axiális ventilátor vagy radiális fúvó, a falon is áthatoló furatokkal.",
+  "example": "Ventilátornyílás egy dobozon."
+ },
+ "vesaPlate75": {
+  "about": "VESA rögzítőlap.",
+  "example": "Mini PC felszerelése egy monitor mögé."
+ },
+ "energyChain": {
+  "about": "Helyben nyomtatott, spirálba tekert energialánc.",
+  "example": "Egy mozgó nyomtatófej kábeleinek vezetése."
+ },
+ "marbleTrack": {
+  "about": "Egy golyópálya-elem.",
+  "example": "Kanyar egy pályához a konyhaasztalon."
+ },
+ "skadis": {
+  "about": "Akasztólap 5 × 15 mm-es réses perforált táblákhoz, többféle horoggal.",
+  "example": "Fejhallgató-tartó egy perforált táblán."
+ },
+ "skadisBin": {
+  "about": "A perforált táblára akasztható doboz.",
+  "example": "Apró alkatrészek kéznél."
+ },
+ "skadisCup": {
+  "about": "Kerek vagy ovális pohár a perforált táblára.",
+  "example": "Tollak és ecsetek az íróasztal fölött."
+ },
+ "skadisBoard": {
+  "about": "Saját perforált tábla, szükség esetén a tárgyasztalhoz feldarabolva.",
+  "example": "Kis falipanel a nyomtató mellett."
+ },
+ "skadisRail": {
+  "about": "Kulcslyuk-résekkel ellátott hátlap, amely 25 mm-es raszterű fali csapokra csúsztatható.",
+  "example": "Saját tartó egy meglévő csapos falon."
+ },
+ "skadisRailPeg": {
+  "about": "Fali csap csavarfurattal a Slot Back hátlaphoz.",
+  "example": "Két csap felcsavarozása egy deszkára."
+ },
+ "skadisOpenGrid": {
+  "about": "openGrid falicsempe 28 mm-es rácson.",
+  "example": "Moduláris fal egy munkapad fölött."
+ },
+ "skadisOpenGridSnap": {
+  "about": "Kapocs, amely bepattan egy openGrid cellába, és a tartódat hordozza.",
+  "example": "Csavarhúzótartó openGriden."
+ },
+ "skadisOpenGridConnector": {
+  "about": "Két openGrid táblát köt össze él az élhez.",
+  "example": "A fal bővítése egy második csempével."
+ },
+ "skadisTClip": {
+  "about": "Negyedfordulatos rögzítő a perforált tábla réseihez.",
+  "example": "Egy alkatrész, amely egy csavarintással levehető."
+ },
+ "skadisTClipSeat": {
+  "about": "A T-Clipet befogadó fészek a saját alkatrészedben.",
+  "example": "Egy egyedi tartó hátoldala."
+ },
+ "skadisJoiner": {
+  "about": "Csapos lap két tábla illesztése mögött.",
+  "example": "Két tábla egymás mellett, egyként."
+ },
+ "skadisEdgeJoiner": {
+  "about": "Kapocs a külső élen, ahol két tábla találkozik, rés felhasználása nélkül.",
+  "example": "Táblák összekötése rések elvesztése nélkül."
+ },
+ "skadisSnapPeg": {
+  "about": "Egyetlen csap, amely bepattan egy résbe.",
+  "example": "Kulcskarika felakasztása."
+ },
+ "frenchCleat": {
+  "about": "Két ferde léc: az egyik a falon, a másik az alkatrészen.",
+  "example": "Egyenesen leemelhető polc."
+ },
+ "shelfConnector": {
+  "about": "U profilú sarokelem, amely deszkákat fog össze polcrendszerré.",
+  "example": "Kockapolc méretre vágott deszkákból."
+ },
+ "text": {
+  "about": "3D betűk egyenesen, íven vagy saját görbe mentén.",
+  "example": "Kiemelkedő név egy fedélen."
+ },
+ "braille": {
+  "about": "Angol Braille-írás kiemelkedő pontokkal, betűzve vagy rövidítésekkel.",
+  "example": "Címke egy tárolódobozra."
+ },
+ "nameTag": {
+  "about": "Névcímke rétegekben, választható kulcskarikával.",
+  "example": "Kétszínű névcímke iskolatáskára."
+ },
+ "iconTag": {
+  "about": "Képből vagy szimbólumból készült címke, választható kulcskarikával.",
+  "example": "Mancsnyomos kulcstartó."
+ },
+ "qrCode": {
+  "about": "QR-kód nyomtatható testként.",
+  "example": "Wi-Fi-hozzáférés a vendégeknek."
+ },
+ "lightLetters": {
+  "about": "Egy világító felirat részei: minden betűhöz egy ház, benne hely a LED-szalagnak, és egy világos előlap.",
+  "example": "Egy OPEN felirat egy kávézó kirakatába."
+ },
+ "star": {
+  "about": "3–32 ágú csillag.",
+  "example": "Karácsonyfacsúcsdísz."
+ },
+ "heart": {
+  "about": "Szív alakú forma.",
+  "example": "Ajándékkísérő."
+ },
+ "crescent": {
+  "about": "Holdsarló.",
+  "example": "Éjjeli fény előlapja."
+ },
+ "knurl": {
+  "about": "Apró bordákból álló, jó fogású felület.",
+  "example": "Vizes kézzel is könnyen forgatható gomb."
+ },
+ "patties": {
+  "about": "Ismétlődő mintás lap, sablonként vagy bélyegzőként is.",
+  "example": "Méhsejt alakú szellőző egy fedélen."
+ },
+ "pictureFrame": {
+  "about": "Képkeret díszléccel, hellyel az üvegnek és a hátlapnak, valamint kulcslyukakkal a felakasztáshoz.",
+  "example": "Keret egy 10 × 15 cm-es fényképhez."
+ },
+ "ruler": {
+  "about": "Mérőeszköz, amely soha nem kerül exportálásra.",
+  "example": "Egy távolság ellenőrzése a tárgyasztalon."
+ },
+ "archPart-cottage": {
+  "about": "Egy angol vidéki ház ablakai, ajtói és részletei modellépítéshez.",
+  "example": "Egy vidéki ház homlokzata H0 méretarányban."
+ },
+ "archPart-brick": {
+  "about": "Elemek téglaházakhoz és városi házakhoz.",
+  "example": "Ablakok egy makettváros utcájához."
+ },
+ "archPart-victorian": {
+  "about": "Elemek viktoriánus és óvárosi épületekhez.",
+  "example": "Üzletportál egy vasútmodell-terepasztalhoz."
+ },
+ "archPart-industrial": {
+  "about": "Elemek az ipari korszakból.",
+  "example": "Egy kis gyár ablakai."
+ },
+ "archPart-western": {
+  "about": "Elemek egy vadnyugati városhoz.",
+  "example": "Egy kocsma homlokzata."
+ },
+ "archPart-gothic": {
+  "about": "Gótikus ablakok, díszítmények és vízköpők.",
+  "example": "Kápolna egy asztali játékhoz."
+ },
+ "archPart-signs": {
+  "about": "Történelmi cégérek.",
+  "example": "Fogadó cégére egy ajtó fölött."
+ },
+ "archPart": {
+  "about": "Klasszikus ablakok, ajtók és keretek.",
+  "example": "Egyszerű ablak bármelyik házhoz."
+ },
+ "archPart-roof": {
+  "about": "Tetőelemek és kémények.",
+  "example": "Egy házmodell befejezése."
+ },
+ "houseRoof": {
+  "about": "Választott hajlásszögű tető egy alaprajz fölött.",
+  "example": "Egy állomásmodell teteje."
+ },
+ "corrugatedSheet": {
+  "about": "Hullámlemez.",
+  "example": "Fészer teteje a terepasztalon."
+ },
+ "windowFrame": {
+  "about": "Ablakkeret osztókkal.",
+  "example": "Pótablakkeret egy modellhez."
+ },
+ "cagedLadder": {
+  "about": "Létra védőkosárral.",
+  "example": "Részlet egy víztoronyhoz."
+ },
+ "entryStairs": {
+  "about": "Bejárati lépcsők választható korláttal.",
+  "example": "Lépcső egy ház előtt."
+ },
+ "gratingPlatform": {
+  "about": "Járórácsos platform.",
+  "example": "Járóhíd egy ipari makettén."
+ },
+ "latticeTower": {
+  "about": "Rácsos torony vagy árboc.",
+  "example": "Rádióantenna-torony egy terepasztalhoz."
+ },
+ "brick-plate": {
+  "about": "Vékony bütykös lap, amely illik az elterjedt építőkocka-rendszerekhez.",
+  "example": "Egy hiányzó 2 × 4-es lap."
+ },
+ "brick-tile": {
+  "about": "Sima tetejű lap.",
+  "example": "Padló egy kockamodellben."
+ },
+ "brick-jumper": {
+  "about": "Lap egyetlen bütyökkel a közepén.",
+  "example": "Egy alkatrész eltolása fél bütyöknyivel."
+ },
+ "brick-corner": {
+  "about": "L alakú lap.",
+  "example": "Két fal összekötése."
+ },
+ "brick-baseplate": {
+  "about": "Nagy alap, amelyre építeni lehet.",
+  "example": "Egy kis modell talaja."
+ },
+ "brick": {
+  "about": "Az elterjedt bütykös rendszer kockája tetszőleges méretben.",
+  "example": "Egy kocka a saját neveddel."
+ },
+ "brick-slope": {
+  "about": "45°-os tetőlejtő.",
+  "example": "Nyeregtető."
+ },
+ "brick-slopeFlat": {
+  "about": "Lankás lejtő.",
+  "example": "Enyhe tető vagy rámpa."
+ },
+ "brick-slopeSteep": {
+  "about": "Meredek lejtő.",
+  "example": "Templomtorony sisakja."
+ },
+ "brick-slopeInverted": {
+  "about": "Felfelé szélesedő lejtő.",
+  "example": "Egy erkély kiugrása."
+ },
+ "brick-ridge": {
+  "about": "A tető csúcsát lezáró kocka.",
+  "example": "Tetőgerinc."
+ },
+ "brick-round": {
+  "about": "Kerek kocka.",
+  "example": "Oszlop vagy kémény."
+ },
+ "brick-roundPlate": {
+  "about": "Kerek lap.",
+  "example": "Lámpa vagy gomb mint részlet."
+ },
+ "brick-cone": {
+  "about": "Kúpos kocka.",
+  "example": "Egy torony teteje."
+ },
+ "brick-arch": {
+  "about": "Boltív.",
+  "example": "Kapubejáró."
+ },
+ "brick-steps": {
+  "about": "Lépcső kockaformában.",
+  "example": "Lépcső egy ajtóhoz."
+ },
+ "brick-gutter": {
+  "about": "Kocka ereszcsatornával.",
+  "example": "Vízelvezető részlet egy tetőn."
+ },
+ "brick-figure": {
+  "about": "Bütykökön álló kis figura.",
+  "example": "Egy ember a modellhez."
+ },
+ "brick-movingFigure": {
+  "about": "Figura elfordítható fejjel és lengethető karokkal.",
+  "example": "Integető figura."
+ },
+ "brick-pinHole": {
+  "about": "Kocka oldalfuratokkal csapoknak és tengelyeknek.",
+  "example": "Forgó csukló."
+ },
+ "brick-large": {
+  "about": "Dupla méretű kocka kis kezeknek.",
+  "example": "Építőkockák kisgyerekeknek."
+ },
+ "brick-mini": {
+  "about": "Félméretű kocka.",
+  "example": "Apró asztali modell."
+ },
+ "brick-window": {
+  "about": "Kockafalba beépíthető ablakkeret.",
+  "example": "Ablak egy házban."
+ },
+ "brick-windowWide": {
+  "about": "Szélesebb ablakkeret.",
+  "example": "Kirakat."
+ },
+ "brick-door": {
+  "about": "Ajtókeret kockafalakhoz.",
+  "example": "A bejárati ajtó."
+ },
+ "brick-fence": {
+  "about": "Bütykökre illő kerítés.",
+  "example": "Kerti kerítés."
+ },
+ "brick-gear": {
+  "about": "16 fogú fogaskerék, amely saját tengelyen forog.",
+  "example": "Egyszerű fogaskerekes hajtás."
+ },
+ "brick-gearMedium": {
+  "about": "24 fogú fogaskerék.",
+  "example": "Egy fokozat az áttételben."
+ },
+ "brick-gearLarge": {
+  "about": "40 fogú fogaskerék.",
+  "example": "Lassú véghajtás."
+ },
+ "brick-wheel": {
+  "about": "Kerék kockamodellekhez.",
+  "example": "Kis autó."
+ },
+ "brick-axleHole": {
+  "about": "Lap függőleges átmenő furattal egy tengelynek.",
+  "example": "Egy forgótányér csapágyazása."
+ },
+ "brick-hinge": {
+  "about": "Zsanéros lap.",
+  "example": "Nyitható fedél vagy rámpa."
+ },
+ "brick-hingeWide": {
+  "about": "Szélesebb zsanéros lap.",
+  "example": "Nagy csapóajtó."
+ },
+ "brick-studHoles": {
+  "about": "Bütyköket fogadó furatok, amelyeket a saját formádból vágsz ki.",
+  "example": "Hogy egy figura a kockákra ülhessen."
+ },
+ "brick-undersideHole": {
+  "about": "Üreges alsó rész, a saját formádba vágva.",
+  "example": "Bármely tömbből építőkocka."
+ },
+ "brick-looseStuds": {
+  "about": "Önálló bütykök, amelyeket egy formára csoportosíthatsz.",
+  "example": "Bütykök egy megformált alkatrész tetején."
+ }
+}

@@ -1,0 +1,79 @@
+{
+ "on": "Vklopljeno",
+ "off": "Izklopljeno",
+ "freeText": "Prosto besedilo",
+ "typeRange": "(vpišeš lahko od {low} do {high})",
+ "typeUpTo": "(vpišeš lahko do {high})",
+ "typeDownTo": "(vpišeš lahko že od {low})",
+ "above": "nad {value}",
+ "andMore": "{list} in še {count}",
+ "condition": "{label}: {value}",
+ "or": "ali",
+ "conditions": "{outer}, {inner}",
+ "toolEntry": "Orodje za izbrano telo; ima svoje okno.",
+ "noteNameTag": "Ime, plasti in uho nastaviš na kartici »{t:shape.nameTag}«; črke imajo enake nastavitve kot »{t:shape.text}«.",
+ "noteWormGearSet": "Postavi polža in polžasto kolo; vsak od njiju ima nastavitve oblike »{t:shape.gear}« s poljem »{t:inspector.gearType}«.",
+ "noteGridfinity": "Predali, pregrade in njihove etikete imajo svojo kartico.",
+ "noteBentTube": "Odseki (dolžine in koti krivin) imajo svojo kartico.",
+ "noteArchPart": "Slog in del izbereš na kartici »{t:shape.archPart}«, ki doda tudi odprtino v steni.",
+ "windowIconTag": "Nastane iz datoteke SVG, PNG ali JPG v svojem oknu, nato jo prilagodiš na kartici »{t:iconTag.title}«.",
+ "windowQrCode": "Nastane iz besedila v svojem oknu.",
+ "windowLightLetters": "Nastanejo iz besedila, ravnega telesa ali datoteke SVG v svojem oknu; »Spremeni besedilo in nastavitve« znova odpre okno.",
+ "windowToolInsert": "Nastane v svojem oknu iz fotografije ali risbe orodja, na osnovi Gridfinity ali navadne škatle; »{t:toolInsert.edit}« znova odpre okno.",
+ "boardWithCamera": "{t:sbcBoard.board}: model s kamero",
+ "upThroughLid": "Ploščati kabli, letvica s pini ali objektiv kamere navzgor skozi pokrov: {on}",
+ "title": "Oblike in nastavitve",
+ "coverTitleStart": "Oblike",
+ "coverTitleEnd": "in nastavitve",
+ "coverText": "Celotna knjižnica oblik z vsemi nastavitvami: pri kateri vrednosti začnejo, kako daleč sežejo in kaj delajo.",
+ "version": "Različica {version}",
+ "shapeCount": "Oblike: {count}",
+ "sectionCount": "Razdelki: {count}",
+ "howToTitle": "Kako brati ta katalog",
+ "howToPage": "Kako brati",
+ "howToLead": "Vsaka oblika iz knjižnice z vsemi nastavitvami iz plošče lastnosti, z imeni, razponi, izbirami in namigi, ki jih prikazuje sam program. Katalog nastane iz programa, zato ustreza različici {version}.",
+ "howTo": [
+  [
+   "Razpon ali izbire",
+   "Pri številu je to tisto, kar ponuja drsnik; dolžine so v mm, koti v stopinjah. Znak + pomeni, da lahko v polje vpišeš večjo vrednost, do {maximum}; kjer za vpisovanje velja druga meja, je ta navedena. Nekatere meje so odvisne od velikosti oblike; navedene so za novo obliko, kakršna pride iz knjižnice."
+  ],
+  [
+   "Začne pri",
+   "Vrednost, ki jo ima nova oblika. Spremenijo jo lahko tvoje shranjene privzete vrednosti in tudi zračnost, izmerjena za tvoj tiskalnik."
+  ],
+  [
+   "Prikazano pri …",
+   "Te nastavitve se prikažejo samo, kadar ima druga nastavitev navedeno vrednost, na primer vklopljeno ali izklopljeno stikalo ali število nad 0."
+  ],
+  [
+   "Trdno telo ali luknja",
+   "Vsaka oblika je trdno telo ali luknja. Luknja odvzame material trdnim telesom, s katerimi je združena. Barvo izbereš z gumbom »{t:inspector.solid}«, vsako obliko pa lahko narediš prosojno."
+  ],
+  [
+   "Položaj in vrtenje",
+   "Vsako obliko lahko premikaš in vrtiš, z vlečenjem ročic ali z vpisom števil. Tega pri posameznih oblikah ne ponavljamo."
+  ],
+  [
+   "Lastne nastavitve",
+   "Nekatere oblike imajo svoje plošče, na primer plasti napisa z imenom ali žepe vložka za orodje. Preproste oblike imajo tudi stikalo »{t:inspector.keepShapeZone}«, ki jih spremeni v pripomoček: kar prekrivajo v drugem telesu, ostane nespremenjeno, ko se to telo povečuje ali razteguje. To razlaga uporabniški priročnik na layerling.com."
+  ]
+ ],
+ "contents": "Vsebina",
+ "shapesOne": "1 oblika",
+ "shapesMany": "Oblike: {count}",
+ "index": "Abecedno kazalo",
+ "indexPage": "Kazalo",
+ "sectionNumber": "Razdelek {number}",
+ "continued": "{name} (nadaljevanje)",
+ "forExample": "Na primer: {example}",
+ "sameAs": "Nastavitve kot pri: {name} (stran {page}).",
+ "notHere": "Tukaj ni: {list}.",
+ "differentHere": "Tukaj drugače:",
+ "hintAsFor": "Kot pri: {name}, stran {page}.",
+ "shownWith": "Prikazano pri: {condition}",
+ "choicesInAll": "(vseh izbir: {count})",
+ "colSetting": "Nastavitev",
+ "colStart": "Začne pri",
+ "colValues": "Razpon ali izbire",
+ "colHint": "Kaj naredi"
+}

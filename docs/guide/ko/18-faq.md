@@ -578,7 +578,7 @@ STL, OBJ, 3MF 파일은 삼각형 정보만 담고 있으며, 모서리 도구�
 
 ### 모든 도형과 설정의 목록이 있나요?
 
-네. [도형 카탈로그(PDF, 영어)](https://layerling.com/downloads/layerling-shapes.pdf)에는 라이브러리의 모든 도형이 모든 설정과 함께 실려 있습니다. 시작값, 범위, 기능을 확인할 수 있으며 릴리스할 때마다 새로 만듭니다.
+네. [도형 카탈로그(PDF)](https://layerling.com/downloads/layerling-shapes-ko.pdf)에는 라이브러리의 모든 도형이 모든 설정과 함께 실려 있습니다. 시작값, 범위, 기능을 확인할 수 있으며 릴리스할 때마다 새로 만듭니다.
 
 자세히 보기: [모든 도형 한눈에 보기](chapter:shapes#all-shapes-at-a-glance)
 

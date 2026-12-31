@@ -1,0 +1,598 @@
+{
+ "box": {
+  "about": "En rektangulær kloss, starten på de fleste deler. Den kan også være en åpen ramme av tolv stenger.",
+  "example": "Et kabinett på 60 × 40 × 25 mm til et lite kretskort."
+ },
+ "roundedBox": {
+  "about": "En boks med kanter som er avrundet fra starten.",
+  "example": "Et brett med myke kanter eller et skall til en fjernkontroll."
+ },
+ "cylinder": {
+  "about": "En rund søyle, skive eller tapp; under 360° skjæres et kakestykke bort.",
+  "example": "En 20 mm avstandshylse til en aksel."
+ },
+ "shapedCylinder": {
+  "about": "En sylinder der topp og bunn kan bule ut eller inn, også som ring.",
+  "example": "Et grunt fat eller en linseformet knapp."
+ },
+ "slot": {
+  "about": "En stav med halvrunde ender, den ene smalere om ønskelig.",
+  "example": "Et avlangt hull til en justerbar skrue, eller et reimdeksel."
+ },
+ "ellipse": {
+  "about": "En oval søyle eller skive.",
+  "example": "En oval kabelgjennomføring til et skrivebord."
+ },
+ "polygon": {
+  "about": "Et prisme med tre eller flere sider.",
+  "example": "En sekskantet penneholder."
+ },
+ "wedge": {
+  "about": "Et rettvinklet trekantprisme med en skrå flate.",
+  "example": "En dørstopper."
+ },
+ "cove": {
+  "about": "En hul, buet list til et innvendig hjørne.",
+  "example": "Runde av hjørnet der to vegger i en boks møtes."
+ },
+ "profileBar": {
+  "about": "En bjelke med tverrsnitt som I, T, U, L, DIN-skinne eller sporprofil.",
+  "example": "Et stykke DIN-skinne å konstruere en klips rundt."
+ },
+ "sphere": {
+  "about": "En kule.",
+  "example": "En knapp, eller en kule til en kulebane."
+ },
+ "cone": {
+  "about": "En kjegle, med flat topp om du gir den en.",
+  "example": "En traktformet avstandshylse eller et tre til en modell."
+ },
+ "curvedCone": {
+  "about": "En kjegle der siden buer innover som en trompet eller utover som en kuppel.",
+  "example": "Klokkestykket på et lite horn."
+ },
+ "pyramid": {
+  "about": "En pyramide med tre eller flere sider.",
+  "example": "Et tak til et lite tårn."
+ },
+ "trapezohedron": {
+  "about": "Et legeme med drageformede flater, dobbelt så mange som antall sider.",
+  "example": "En tisidet terning."
+ },
+ "gemstone": {
+  "about": "En slipt stein med fasetter.",
+  "example": "En juvel til en krone i et brettspill."
+ },
+ "roof": {
+  "about": "Et tresidet prisme som ligger på en flat side, klart til bruk som tak.",
+  "example": "Taket på en fuglekasse."
+ },
+ "round-roof": {
+  "about": "En halv sylinder som ligger flatt.",
+  "example": "En tunnelåpning eller et postkasselokk."
+ },
+ "half-sphere": {
+  "about": "En kuppel med flat bunn.",
+  "example": "En gummifot eller en lampehette."
+ },
+ "paraboloid": {
+  "about": "En kuppel som smalner av til en avrundet spiss.",
+  "example": "En nesekjegle til en rakett."
+ },
+ "head": {
+  "about": "Et glatt hode eller hjelmemne uten ansikt.",
+  "example": "Grunnlaget for en cosplayhjelm."
+ },
+ "egg": {
+  "about": "Et helt egg, eller to hule halvdeler som lukker seg om en overraskelse.",
+  "example": "Et påskeegg som skrus sammen."
+ },
+ "torus": {
+  "about": "En ring med rundt tverrsnitt.",
+  "example": "Noe som ligner en O-ring, eller en serviettring."
+ },
+ "sector": {
+  "about": "Et kakestykke av en skive.",
+  "example": "En kakestykkeformet styring eller et emne til en gradskive."
+ },
+ "arrow": {
+  "about": "En flat pil, rett eller buet.",
+  "example": "Et retningsskilt på et lokk."
+ },
+ "loft": {
+  "about": "En jevn overgang fra et omriss til et annet, massiv eller hul.",
+  "example": "En overgang fra firkantet til rund til en støvsugerslange."
+ },
+ "tube": {
+  "about": "Et rett rør eller en hylse, rund eller kantet.",
+  "example": "En 25 mm hylse rundt en stang."
+ },
+ "bentTube": {
+  "about": "Et rør av rette stykker med bøyer mellom.",
+  "example": "En krok eller en kabelføring."
+ },
+ "pipeFitting": {
+  "about": "Bend, skjøtemuffe, T-rør eller grenrør, med muffer eller tapper i endene.",
+  "example": "Koble sammen to slanger til sponavsug."
+ },
+ "vase": {
+  "about": "En vase med egen kroppsform, mønster, bunn og ben.",
+  "example": "En spiralvase skrevet ut i vasemodus."
+ },
+ "planter": {
+  "about": "Vasen satt opp som blomsterpotte.",
+  "example": "En potte med skål til vinduskarmen."
+ },
+ "lampshade": {
+  "about": "Vasen satt opp som lampeskjerm.",
+  "example": "En mønstret skjerm til en LED-pære."
+ },
+ "counterbore": {
+  "about": "Et hull med flat senking til et skruehode.",
+  "example": "Senke en M4-unbrakoskrue ned i et lokk."
+ },
+ "countersink": {
+  "about": "Et hull med konisk senking til en skrue med senkhode.",
+  "example": "Skru et beslag fast i veggen med skruer i flukt med flaten."
+ },
+ "teardrop": {
+  "about": "Et liggende hull med spiss topp som skrives ut uten støtter.",
+  "example": "Et hull til en stang gjennom siden på en del."
+ },
+ "port": {
+  "about": "En utskjæring til USB-, HDMI-, DisplayPort- eller nettverkskontakter.",
+  "example": "USB-C-åpningen i et kabinett."
+ },
+ "keyhole": {
+  "about": "En slisse som henger en del på et skruehode.",
+  "example": "Henge opp en hylle på to skruer."
+ },
+ "threadInsert": {
+  "about": "Et verktøy som skjærer hullet til en gjengeinnsats som smeltes inn, i det valgte legemet. Det plasseres ikke som en form.",
+  "example": "M3-innsatser til et lokk du åpner ofte."
+ },
+ "magnetPocket": {
+  "about": "Et verktøy som skjærer en lomme til en magnet i det valgte legemet. Det plasseres ikke som en form.",
+  "example": "Et magnetdeksel uten skruer."
+ },
+ "thread": {
+  "about": "En gjengestang, skrue, mutter eller et gjenget hull.",
+  "example": "En M8-dreieknapp og det tilhørende gjengede hullet."
+ },
+ "washer": {
+  "about": "En skive etter ISO 7089.",
+  "example": "En utskrevet skive som fordeler trykket fra en skrue."
+ },
+ "finishingWasher": {
+  "about": "En skålformet skive under en senkeskrue.",
+  "example": "Et pent skruehode på et synlig panel."
+ },
+ "turningKnob": {
+  "about": "Et grep til en kjøpt skrue, mutter, innsats eller aksel.",
+  "example": "En dreieknapp med vinger til en M6-bolt."
+ },
+ "hinge": {
+  "about": "Et hengsel skrevet ut på plass, eller i to halvdeler til å løfte av, klikke sammen eller forbinde med en egen pinne.",
+  "example": "Lokket på en liten boks."
+ },
+ "foldingHandle": {
+  "about": "Et bærehåndtak som kan foldes flatt, skrevet ut på plass.",
+  "example": "Et håndtak til en verktøykoffert."
+ },
+ "dovetail": {
+  "about": "En skyveskjøt med en svalehale og sporet til den.",
+  "example": "Skjøte to halvdeler av en lang del."
+ },
+ "pipeClamp": {
+  "about": "En klemme som holder et rør eller en stang mot en flate.",
+  "example": "Feste et 22 mm rør til en vegg."
+ },
+ "screwBoss": {
+  "about": "En sokkel til en skrue eller gjengeinnsats.",
+  "example": "Hjørnesoklene inne i et kabinett."
+ },
+ "snapFit": {
+  "about": "En fjærende krok og haken den går i.",
+  "example": "Et lokk som klikker igjen uten skruer."
+ },
+ "latch": {
+  "about": "En lås som klikker over to tapper, en på boksen og en på lokket.",
+  "example": "Lukke en oppbevaringsboks."
+ },
+ "rib": {
+  "about": "En avstivende ribbe eller knuteplate.",
+  "example": "Forsterke hjørnet på et hyllebeslag."
+ },
+ "panelScale": {
+  "about": "Delestreker og tall til et frontpanel for elektronikk.",
+  "example": "Skalaen rundt et potensiometer."
+ },
+ "spring": {
+  "about": "En spiralfjær eller flatfjær.",
+  "example": "En returfjær til en utskrevet knapp."
+ },
+ "gear": {
+  "about": "Rette, skrå- og koniske tannhjul, tannkranser, snekker, skrallehjul og tannstenger.",
+  "example": "To tannhjul med modul 2 til en liten sveivdrift."
+ },
+ "wormGearSet": {
+  "about": "En snekke og snekkehjulet som et matchende par.",
+  "example": "Et tregt, selvlåsende drev til en dreieskive."
+ },
+ "hirth": {
+  "about": "En tannet skive som låser mot en snudd kopi i faste vinkler.",
+  "example": "Et justerbart ledd til et mobilstativ."
+ },
+ "pulley": {
+  "about": "En tannreimskive, GT2 fra starten; reimer av typen HTD, T5 og AT5, kilereimer og tau kan velges.",
+  "example": "Motorreimskiven på en plotter."
+ },
+ "ropePulley": {
+  "about": "En skive til tau eller snor, med valgfritt lagersete.",
+  "example": "En trinse til en gardinsnor."
+ },
+ "bearing": {
+  "about": "Et glidelager i vanlige kulelagerstørrelser: to ringer uten kuler, skrevet ut på plass, som dreier i hverandre.",
+  "example": "Et utskrevet 608 til å snurre en spole på en 8 mm stang."
+ },
+ "stepperMotor": {
+  "about": "En NEMA 17-motor i riktig størrelse.",
+  "example": "Konstruere motorfestet til en skriver."
+ },
+ "linearRail": {
+  "about": "En MGN9- eller MGN12-skinne med vogn, i riktig størrelse.",
+  "example": "Planlegge en liten CNC-akse."
+ },
+ "gridfinity": {
+  "about": "Bokser, bunnplater og brett på Gridfinitys 42 mm-rutenett.",
+  "example": "En skuff med bokser til skruer."
+ },
+ "toolInsert": {
+  "about": "Et brett med lommer tegnet rundt verktøyene dine, på en Gridfinity- eller vanlig boksbunn.",
+  "example": "En skuffinnsats til tenger og skrutrekkere."
+ },
+ "sbcBoard": {
+  "about": "En ettkortsdatamaskin i riktig størrelse.",
+  "example": "Konstruere et kabinett til en Raspberry Pi."
+ },
+ "fan": {
+  "about": "En aksialvifte eller radialvifte, med hull som kan gå gjennom en vegg.",
+  "example": "En vifteåpning i et kabinett."
+ },
+ "vesaPlate75": {
+  "about": "En VESA-monteringsplate.",
+  "example": "Montere en mini-PC bak en skjerm."
+ },
+ "energyChain": {
+  "about": "En kabelkjede skrevet ut på plass, rullet opp i en spiral.",
+  "example": "Føre kablene til et skrivehode som beveger seg."
+ },
+ "marbleTrack": {
+  "about": "En del til en kulebane.",
+  "example": "En sving til en bane på kjøkkenbordet."
+ },
+ "skadis": {
+  "about": "En krokplate til verktøytavler med 5 × 15 mm spor, med flere krokstiler.",
+  "example": "En hodetelefonholder på en verktøytavle."
+ },
+ "skadisBin": {
+  "about": "En boks som henger på verktøytavlen.",
+  "example": "Smådeler innen rekkevidde."
+ },
+ "skadisCup": {
+  "about": "Et rundt eller ovalt beger til verktøytavlen.",
+  "example": "Penner og pensler over skrivebordet."
+ },
+ "skadisBoard": {
+  "about": "Din egen verktøytavle, delt for byggeplaten ved behov.",
+  "example": "Et lite veggpanel ved siden av skriveren."
+ },
+ "skadisRail": {
+  "about": "En bakside med nøkkelhullsspor som skyves på veggtapper i et 25 mm-rutenett.",
+  "example": "Din egen holder på en eksisterende tappevegg."
+ },
+ "skadisRailPeg": {
+  "about": "En veggtapp med skruehull til Slot Back.",
+  "example": "Skru to tapper fast i en planke."
+ },
+ "skadisOpenGrid": {
+  "about": "En openGrid-veggflis i et 28 mm-rutenett.",
+  "example": "En modulvegg over en arbeidsbenk."
+ },
+ "skadisOpenGridSnap": {
+  "about": "En klips som klikker inn i en openGrid-rute og bærer holderen din.",
+  "example": "En skrutrekkerholder på openGrid."
+ },
+ "skadisOpenGridConnector": {
+  "about": "Kobler to openGrid-plater kant mot kant.",
+  "example": "Utvide en vegg med enda en flis."
+ },
+ "skadisTClip": {
+  "about": "Et kvartomdreiningsfeste til sporene i verktøytavlen.",
+  "example": "En del som løsner med en vri."
+ },
+ "skadisTClipSeat": {
+  "about": "Setet i delen din som tar imot en T-Clip.",
+  "example": "Baksiden på en egen holder."
+ },
+ "skadisJoiner": {
+  "about": "En plate med tapper bak skjøten mellom to tavler.",
+  "example": "To tavler side om side som én."
+ },
+ "skadisEdgeJoiner": {
+  "about": "En klips over ytterkanten der to tavler møtes, uten å bruke noe spor.",
+  "example": "Skjøte tavler uten å miste spor."
+ },
+ "skadisSnapPeg": {
+  "about": "En enkelt tapp som klikker fast i et spor.",
+  "example": "Henge opp en nøkkelring."
+ },
+ "frenchCleat": {
+  "about": "To skråskårne lister: én på veggen, én på delen.",
+  "example": "En hylle som løftes rett av."
+ },
+ "shelfConnector": {
+  "about": "Et U-formet beslag som setter sammen plater til en reol.",
+  "example": "En kubehylle av kappede plater."
+ },
+ "text": {
+  "about": "3D-bokstaver, rette, i en bue eller langs din egen kurve.",
+  "example": "Et opphøyd navn på et lokk."
+ },
+ "braille": {
+  "about": "Engelsk punktskrift som opphøyde punkter, skrevet ut bokstav for bokstav eller med forkortelser.",
+  "example": "En etikett til en oppbevaringsboks."
+ },
+ "nameTag": {
+  "about": "Et skilt med et navn i lag, med valgfri nøkkelring.",
+  "example": "Et tofarget navneskilt til skolesekken."
+ },
+ "iconTag": {
+  "about": "Et skilt laget av et bilde eller symbol, med valgfri nøkkelring.",
+  "example": "En nøkkelring med et poteavtrykk."
+ },
+ "qrCode": {
+  "about": "En QR-kode som et utskrivbart legeme.",
+  "example": "Wi-Fi-tilgangen til gjestene."
+ },
+ "lightLetters": {
+  "about": "Delene til et lysskilt: for hver bokstav et kabinett med plass til en LED-stripe og et lyst deksel til forsiden.",
+  "example": "Et OPEN-skilt til vinduet i en kafé."
+ },
+ "star": {
+  "about": "En stjerne med 3 til 32 tagger.",
+  "example": "En toppstjerne til juletreet."
+ },
+ "heart": {
+  "about": "En hjerteform.",
+  "example": "En gavelapp."
+ },
+ "crescent": {
+  "about": "En halvmåne.",
+  "example": "Fronten på en nattlampe."
+ },
+ "knurl": {
+  "about": "En gripeflate med små riller.",
+  "example": "En dreieknapp som er lett å vri med våte hender."
+ },
+ "patties": {
+  "about": "En plate med et mønster som gjentas, også som sjablong eller stempel.",
+  "example": "Et ventilasjonsgitter med bikakemønster i et lokk."
+ },
+ "pictureFrame": {
+  "about": "En bilderamme med list, plass til glass og bakplate og nøkkelhull til å henge den opp.",
+  "example": "En ramme til et foto på 10 × 15 cm."
+ },
+ "ruler": {
+  "about": "Et måleverktøy som aldri eksporteres.",
+  "example": "Kontrollere en avstand på platen."
+ },
+ "archPart-cottage": {
+  "about": "Vinduer, dører og detaljer til en engelsk cottage for modellbygging.",
+  "example": "Forsiden på en cottage i H0-skala."
+ },
+ "archPart-brick": {
+  "about": "Deler til murhus og byhus.",
+  "example": "Vinduer til en gate i en modellby."
+ },
+ "archPart-victorian": {
+  "about": "Deler til viktorianske bygninger og gamlebyer.",
+  "example": "En butikkfasade til en modelljernbane."
+ },
+ "archPart-industrial": {
+  "about": "Deler fra industritiden.",
+  "example": "Vinduene på en liten fabrikk."
+ },
+ "archPart-western": {
+  "about": "Deler til en by i Det ville vesten.",
+  "example": "Fasaden på en saloon."
+ },
+ "archPart-gothic": {
+  "about": "Gotiske vinduer, ornamenter og vannspyere.",
+  "example": "Et kapell til et bordspill."
+ },
+ "archPart-signs": {
+  "about": "Historiske skilt.",
+  "example": "Et vertshusskilt over en dør."
+ },
+ "archPart": {
+  "about": "Klassiske vinduer, dører og rammer.",
+  "example": "Et enkelt vindu til et hvilket som helst hus."
+ },
+ "archPart-roof": {
+  "about": "Takdeler og skorsteiner.",
+  "example": "Gjøre et modellhus ferdig."
+ },
+ "houseRoof": {
+  "about": "Et tak med valgfri helning over en grunnplan.",
+  "example": "Taket på en modellstasjon."
+ },
+ "corrugatedSheet": {
+  "about": "En bølgeplate.",
+  "example": "Et skurtak på en modellbane."
+ },
+ "windowFrame": {
+  "about": "En vindusramme med sprosser.",
+  "example": "En ny vindusramme til en modell."
+ },
+ "cagedLadder": {
+  "about": "En leider med ryggbøyler.",
+  "example": "En detalj til et vanntårn."
+ },
+ "entryStairs": {
+  "about": "En inngangstrapp med valg for rekkverk.",
+  "example": "Trappen foran et hus."
+ },
+ "gratingPlatform": {
+  "about": "En plattform med gitterrist.",
+  "example": "En gangbro på en industrimodell."
+ },
+ "latticeTower": {
+  "about": "Et gittertårn eller en mast.",
+  "example": "En radiomast til en modellbane."
+ },
+ "brick-plate": {
+  "about": "En tynn plate med knotter som passer til vanlige klossesystemer.",
+  "example": "En manglende 2 × 4-plate."
+ },
+ "brick-tile": {
+  "about": "En plate med glatt overside.",
+  "example": "Et gulv i en klossemodell."
+ },
+ "brick-jumper": {
+  "about": "En plate med én knott i midten.",
+  "example": "Forskyve en del en halv knott."
+ },
+ "brick-corner": {
+  "about": "En L-formet plate.",
+  "example": "Binde sammen to vegger."
+ },
+ "brick-baseplate": {
+  "about": "En stor plate å bygge på.",
+  "example": "Bakken i en liten modell."
+ },
+ "brick": {
+  "about": "En kloss i det vanlige knottesystemet i valgfri størrelse.",
+  "example": "En kloss med ditt eget navn på."
+ },
+ "brick-slope": {
+  "about": "En takkloss med 45° helning.",
+  "example": "Et saltak."
+ },
+ "brick-slopeFlat": {
+  "about": "En slak helning.",
+  "example": "Et slakt tak eller en rampe."
+ },
+ "brick-slopeSteep": {
+  "about": "En bratt helning.",
+  "example": "Et kirkespir."
+ },
+ "brick-slopeInverted": {
+  "about": "En helning som blir bredere oppover.",
+  "example": "Overhenget på et karnapp."
+ },
+ "brick-ridge": {
+  "about": "Klossen som lukker taket på toppen.",
+  "example": "Et møne."
+ },
+ "brick-round": {
+  "about": "En rund kloss.",
+  "example": "En søyle eller en skorstein."
+ },
+ "brick-roundPlate": {
+  "about": "En rund plate.",
+  "example": "En lampe eller en knappedetalj."
+ },
+ "brick-cone": {
+  "about": "En kjeglekloss.",
+  "example": "Toppen på et tårn."
+ },
+ "brick-arch": {
+  "about": "En bue.",
+  "example": "En port."
+ },
+ "brick-steps": {
+  "about": "Trinn i klosseform.",
+  "example": "En trapp opp til en dør."
+ },
+ "brick-gutter": {
+  "about": "En kloss med renne.",
+  "example": "En takrennedetalj på et tak."
+ },
+ "brick-figure": {
+  "about": "En liten figur som står på knottene.",
+  "example": "En person til modellen."
+ },
+ "brick-movingFigure": {
+  "about": "En figur med hode som dreier og armer som svinger.",
+  "example": "En figur som vinker."
+ },
+ "brick-pinHole": {
+  "about": "En kloss med hull gjennom sidene til pinner og aksler.",
+  "example": "Et dreieledd."
+ },
+ "brick-large": {
+  "about": "Klossen i dobbel størrelse for små hender.",
+  "example": "Byggeklosser til småbarn."
+ },
+ "brick-mini": {
+  "about": "Klossen i halv størrelse.",
+  "example": "En bitteliten skrivebordsmodell."
+ },
+ "brick-window": {
+  "about": "En vindusramme som bygges inn i en klossevegg.",
+  "example": "Et vindu i et hus."
+ },
+ "brick-windowWide": {
+  "about": "En bredere vindusramme.",
+  "example": "Et butikkvindu."
+ },
+ "brick-door": {
+  "about": "En dørkarm til klossevegger.",
+  "example": "Inngangsdøren."
+ },
+ "brick-fence": {
+  "about": "Et gjerde på knotter.",
+  "example": "Et hagegjerde."
+ },
+ "brick-gear": {
+  "about": "Et tannhjul med 16 tenner som går rundt på en egen aksel.",
+  "example": "En enkel tannhjulsoverføring."
+ },
+ "brick-gearMedium": {
+  "about": "Et tannhjul med 24 tenner.",
+  "example": "Et trinn i en utveksling."
+ },
+ "brick-gearLarge": {
+  "about": "Et tannhjul med 40 tenner.",
+  "example": "Et tregt siste drivledd."
+ },
+ "brick-wheel": {
+  "about": "Et hjul til klossemodeller.",
+  "example": "En liten bil."
+ },
+ "brick-axleHole": {
+  "about": "En plate med et hull rett ned til en aksel.",
+  "example": "Lageret til en dreieskive."
+ },
+ "brick-hinge": {
+  "about": "En hengselplate.",
+  "example": "Et lokk eller en rampe som kan åpnes."
+ },
+ "brick-hingeWide": {
+  "about": "En bredere hengselplate.",
+  "example": "En stor klaff."
+ },
+ "brick-studHoles": {
+  "about": "Hull som tar imot knotter, skåret ut av din egen form.",
+  "example": "Få en figur til å sitte på klosser."
+ },
+ "brick-undersideHole": {
+  "about": "Den hule undersiden, skåret inn i din egen form.",
+  "example": "Gjøre en hvilken som helst blokk til en kloss."
+ },
+ "brick-looseStuds": {
+  "about": "Løse knotter til å gruppere på en form.",
+  "example": "Knotter oppå en skulpturert del."
+ }
+}

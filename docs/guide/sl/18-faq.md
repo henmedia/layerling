@@ -578,7 +578,7 @@ Več: [Izrezovanje enega telesa iz drugega](chapter:solids-and-holes#izrezovanje
 
 ### Ali obstaja seznam vseh oblik in njihovih nastavitev?
 
-Da. [Katalog oblik (PDF, v angleščini)](https://layerling.com/downloads/layerling-shapes.pdf) navaja vsako obliko iz knjižnice z vsemi nastavitvami: začetno vrednost, razpon in učinek. Ob vsaki izdaji nastane na novo.
+Da. [Katalog oblik (PDF)](https://layerling.com/downloads/layerling-shapes-sl.pdf) navaja vsako obliko iz knjižnice z vsemi nastavitvami: začetno vrednost, razpon in učinek. Ob vsaki izdaji nastane na novo.
 
 Več: [Vse oblike na en pogled](chapter:shapes#vse-oblike-na-en-pogled)
 
