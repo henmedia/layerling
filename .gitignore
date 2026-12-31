@@ -51,6 +51,8 @@ apps/web/next-env.d.ts
 coverage/
 test-results/
 playwright-report/
+# npm run shapes:pdf
+/output/
 .playwright-cli/
 
 # Local workspace state
