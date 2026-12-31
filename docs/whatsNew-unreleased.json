@@ -204,6 +204,18 @@
   },
   {
     "title": {
+      "en": "3MF and OBJ: colours stay in place beside loose holes",
+      "de": "3MF und OBJ: Farben bleiben neben losen Löchern, wo sie sind",
+      "da": "3MF og OBJ: farverne bliver på plads ved løse huller"
+    },
+    "body": {
+      "en": "If a hole that is not grouped went through a group in its parts' colours or through a painted body, the exported file had wrong colours beside it. Now the file has the colours you see on the screen, and the walls of the hole take the colour of the part behind them.\n\nParts let in flush, such as a star in a sign, keep their colour in the file too.",
+      "de": "Ging ein nicht gruppiertes Loch durch eine Gruppe in den Farben ihrer Teile oder durch einen bemalten Körper, hatte die exportierte Datei daneben falsche Farben. Jetzt hat die Datei die Farben, die du auf dem Bildschirm siehst, und die Wände des Lochs nehmen die Farbe des Teils dahinter an.\n\nAuch bündig eingelassene Teile, zum Beispiel ein Stern in einem Schild, behalten in der Datei ihre Farbe.",
+      "da": "Gik et hul, der ikke var grupperet, gennem en gruppe i delenes farver eller gennem et malet legeme, havde den eksporterede fil forkerte farver ved siden af. Nu har filen de farver, du ser på skærmen, og hullets vægge får farven fra delen bagved.\n\nDele, der er sænket i plan, for eksempel en stjerne i et skilt, beholder også deres farve i filen."
+    }
+  },
+  {
+    "title": {
       "en": "Large designs: much smaller history, faster saving",
       "de": "Große Entwürfe: viel kleinerer Verlauf, schnelleres Speichern",
       "da": "Store designs: meget mindre historik, hurtigere gemning"
