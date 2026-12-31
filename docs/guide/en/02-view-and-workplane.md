@@ -328,6 +328,8 @@ Under {{ui:workspace.customSnapGrids}} in the same place you add snap steps of y
 
 {{ui:workspace.browserBackLeaves}}: the browser's Back leads from a design to the start page. Switch it off if a tilting mouse wheel or a side button of the mouse throws you out of a design by accident; Back then keeps the design open, and the Home button still leaves it. While you hold the middle button to move the view, Back is ignored in any case.
 
+{{ui:workspace.cornerRulerColor}}: the arms, ticks and handles of the framing square take this colour, in every design in this browser. Without a colour of your own they are brown in the light colour schemes and orange in the dark ones; the round arrow in the colour field brings that back.
+
 {{ui:workspace.startWithCornerRuler}}: every new design in this browser then starts with a framing square at the origin, see [Measuring and notes](chapter:measuring-and-notes). Designs you already have stay as they are, and a square you remove from a design stays removed. Below it, {{ui:workspace.startCornerRulerPlace}} offers {{ui:workspace.startCornerRulerPlace.origin}} or {{ui:workspace.startCornerRulerPlace.plateCorner}}: the square then spans the design's build plate, with its corner at the front left.
 
 ### Workplane: plate and printer

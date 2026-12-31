@@ -767,6 +767,8 @@ export type ShapeCustomization = {
   panelScaleTextSize?: number;
   panelScaleNumbers?: "outside" | "left" | "right" | "none";
   panelScaleArc?: boolean;
+  panelScaleRotation?: number;
+  panelScaleLabels?: string;
   /** Grating platform (lib/gratingPlatform.ts, Discussion #2637): the deck, its frame and its bar grating (open or as a relief), the railings on each edge and an opening for a ladder or stairs, in mm. */
   platformLength?: number;
   platformWidth?: number;
@@ -2724,6 +2726,8 @@ export type WorkplaneShape = {
   panelScaleTextSize?: number;
   panelScaleNumbers?: "outside" | "left" | "right" | "none";
   panelScaleArc?: boolean;
+  panelScaleRotation?: number;
+  panelScaleLabels?: string;
   /** Grating platform (lib/gratingPlatform.ts, Discussion #2637): the deck, its frame and its bar grating (open or as a relief), the railings on each edge and an opening for a ladder or stairs, in mm. */
   platformLength?: number;
   platformWidth?: number;

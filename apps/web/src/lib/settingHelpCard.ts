@@ -538,6 +538,8 @@ export const DEFAULT_PROPERTY_HINT_KEYS: Partial<Record<string, MessageKey>> = {
   towerPlay: "prop.towerPlayHint",
   panelScaleType: "prop.panelScaleTypeHint",
   panelScaleAngle: "prop.panelScaleAngleHint",
+  panelScaleRotation: "prop.panelScaleRotationHint",
+  panelScaleLabels: "prop.panelScaleLabelsHint",
   panelScaleSteps: "prop.panelScaleStepsHint",
   panelScaleMinor: "prop.panelScaleMinorHint",
   panelScaleArc: "prop.panelScaleArcHint",

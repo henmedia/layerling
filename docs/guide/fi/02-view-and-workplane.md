@@ -328,6 +328,8 @@ Kohdassa {{ui:workspace.customSnapGrids}} lisäät samassa paikassa omat kohdist
 
 {{ui:workspace.browserBackLeaves}}: selaimen Takaisin vie suunnitelmasta aloitussivulle. Kytke pois, jos kallistuva rulla tai hiiren sivupainike heittää sinut vahingossa ulos suunnitelmasta; silloin Takaisin pitää suunnitelman auki, ja aloitussivun painikkeella pääset yhä ulos. Kun pidät keskipainiketta pohjassa siirtääksesi näkymää, Takaisin ohitetaan joka tapauksessa.
 
+{{ui:workspace.cornerRulerColor}}: suorakulman varret, asteikkoviivat ja kahvat saavat tämän värin kaikissa tämän selaimen suunnitelmissa. Ilman omaa väriä ne ovat vaaleissa väriteemoissa ruskeita ja tummissa oransseja; värikentän pyöreä nuoli palauttaa tämän.
+
 {{ui:workspace.startWithCornerRuler}}: jokainen uusi suunnitelma tässä selaimessa alkaa tällöin suorakulmalla origossa, katso [Mittaus ja muistiinpanot](chapter:measuring-and-notes). Olemassa olevat suunnitelmat jäävät ennalleen, ja suunnitelmasta poistamasi suorakulma pysyy poissa. Sen alla asetus {{ui:workspace.startCornerRulerPlace}} tarjoaa vaihtoehdot {{ui:workspace.startCornerRulerPlace.origin}} ja {{ui:workspace.startCornerRulerPlace.plateCorner}}: suorakulma ulottuu silloin suunnitelman alustan poikki kulma vasemmassa etukulmassa.
 
 ### Työtaso: alusta ja tulostin

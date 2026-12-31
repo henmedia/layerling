@@ -142,6 +142,12 @@ describe("panelScale exact OCCT B-Rep body (Discussion #2731)", () => {
     ));
   }, 60_000);
 
+  it("builds words and a turned arc as exact bodies (drucktipps3d forum 51257)", () => {
+    checkExact(scaleShape({ panelScaleLabels: "AUX, CD, Radio, WWW", panelScaleRotation: 45, panelScaleArc: true, panelScaleMinor: 0 }));
+    checkExact(scaleShape({ panelScaleLabels: "AVATAR, Größe, ff", panelScaleType: "linear", panelScaleMinor: 0 }));
+    checkExact(scaleShape({ panelScaleLabels: "AUX, CD, Radio", panelScaleAngle: 360, panelScaleRotation: -90, panelScaleArc: true, panelScaleMinor: 0 }));
+  }, 60_000);
+
   it("exports cleanly to STEP and supports edge filleting", async () => {
     const dial = scaleShape({ panelScaleType: "dial", panelScaleArc: true, panelScaleSteps: 4, panelScaleMinor: 0, panelScaleNumbers: "none", height: 1.2 });
     const exported = await exportShapesToStep([dial]);

@@ -625,6 +625,8 @@ export const settingKinds = {
   panelScaleTextSize: ["panelScale"],
   panelScaleNumbers: ["panelScale"],
   panelScaleArc: ["panelScale"],
+  panelScaleRotation: ["panelScale"],
+  panelScaleLabels: ["panelScale"],
   platformLength: ["gratingPlatform"],
   platformWidth: ["gratingPlatform"],
   platformThickness: ["gratingPlatform"],
