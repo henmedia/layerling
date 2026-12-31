@@ -22,7 +22,7 @@ function shortValues(setting) {
 
 /** The list that turns one entry into another differs on every page of a section without saying anything new. */
 const ENTRY_CHOICES = new Set(["brickType", "skadisPart"]);
-const rowKey = (setting) => ENTRY_CHOICES.has(setting.id) ? setting.id : [setting.id, setting.label, setting.kind, setting.start, setting.values, setting.when].join("\u0000");
+const rowKey = (setting) => ENTRY_CHOICES.has(setting.id) ? setting.id : [setting.id, setting.label, setting.kind, setting.start, setting.values, setting.hint, setting.when].join("\u0000");
 
 /** The rows the panel shows at once first, then each group that a switch or choice brings up, together. */
 export function groupByCondition(rows) {
@@ -48,11 +48,12 @@ export function compareWithSection(shape, earlier) {
     if (same >= SHARED_MIN_ROWS && share >= SHARED_SHARE && (!best || same > best.same)) best = { other: other.shape, keys, same };
   }
   if (!best) return null;
-  const ids = new Set(shape.settings.map((setting) => setting.id));
+  // By name: the same field can be called something else in another shape, and the reader only sees the name.
+  const labels = new Set(shape.settings.map((setting) => setting.label));
   return {
     base: best.other,
     rows: shape.settings.filter((setting) => !best.keys.has(rowKey(setting))),
-    missing: [...new Set(best.other.settings.filter((setting) => !ids.has(setting.id)).map((setting) => setting.label))],
+    missing: [...new Set(best.other.settings.filter((setting) => !labels.has(setting.label)).map((setting) => setting.label))],
   };
 }
 
@@ -97,7 +98,7 @@ a { color: inherit; text-decoration: none; }
 .cover-inner { padding: 26mm 18mm; }
 .cover img.wordmark { height: 15mm; display: block; }
 .cover h1 { margin: 26mm 0 5mm; font-size: 46pt; line-height: 1.02; letter-spacing: -0.02em; }
-.cover h1 span { color: #965204; }
+.cover h1 span { display: block; color: #965204; }
 .cover p { margin: 0; max-width: 140mm; font-size: 13pt; line-height: 1.5; color: #6f5c48; }
 .chips { margin-top: 8mm; display: flex; gap: 3mm; }
 .chips span { padding: 1.6mm 4mm; border-radius: 99px; background: #f6ecd9; color: #965204; font-size: 9.5pt; font-weight: 700; }
@@ -117,7 +118,7 @@ h2.title { margin: 0 0 4mm; font-size: 22pt; letter-spacing: -0.01em; }
 .section-head span { font-size: 8.5pt; color: #965204; font-weight: 700; }
 .shape-head { display: flex; gap: 3.5mm; align-items: center; padding: 2.4mm 0 2mm; border-top: 1.4pt solid #965204; margin-top: 3mm; }
 .shape-head img { width: 17mm; height: 17mm; object-fit: contain; flex: none; background: #fff; border: 0.6pt solid #ede4d4; border-radius: 2.5mm; }
-.shape-head h3 { margin: 0 0 0.6mm; font-size: 12.5pt; }
+.shape-head h3, .shape-head .again { margin: 0 0 0.6mm; font-size: 12.5pt; font-weight: 700; }
 .shape-head p { margin: 0; font-size: 8.8pt; line-height: 1.4; }
 .shape-head p.example { color: #6f5c48; }
 .shared { margin: 0 0 1.5mm; font-size: 8.3pt; color: #6f5c48; line-height: 1.4; }
@@ -180,8 +181,9 @@ function table() {
   const node = el("table", "", '<colgroup><col style="width:22%"><col style="width:12%"><col style="width:33%"><col style="width:33%"></colgroup><thead><tr><th>Setting</th><th>Starts at</th><th>Range or choices</th><th>What it does</th></tr></thead><tbody></tbody>');
   return node;
 }
+// The headings become the PDF's bookmarks: a shape has one, on its first sheet.
 function shapeHead(shape, continued) {
-  const head = el("div", "shape-head", '<img src="' + esc(shape.src) + '" alt=""><div><h3>' + esc(shape.name) + (continued ? " (continued)" : "") + "</h3>" + (continued ? "" : "<p>" + esc(shape.about) + '</p><p class="example">For example: ' + esc(shape.example) + "</p>") + "</div>");
+  const head = el("div", "shape-head", '<img src="' + esc(shape.src) + '" alt=""><div>' + (continued ? '<div class="again">' + esc(shape.name) + " (continued)</div>" : "<h3>" + esc(shape.name) + "</h3>") + (continued ? "" : "<p>" + esc(shape.about) + '</p><p class="example">For example: ' + esc(shape.example) + "</p>") + "</div>");
   return head;
 }
 
@@ -199,7 +201,7 @@ for (const section of data.sections) {
     if (shape.note) parts.push(el("p", "shared", esc(shape.note)));
     if (shape.sharedWith) {
       const missing = shape.sharedWith.missing.length ? " Not here: " + shape.sharedWith.missing.join(", ") + "." : "";
-      parts.push(el("p", "shared", 'Settings as for <a href="#shape-' + esc(shape.sharedWith.id) + '">' + esc(shape.sharedWith.name) + "</a> (page " + shapePages.get(shape.sharedWith.id) + ")." + (rows.length ? " Different here:" : "") + esc(missing)));
+      parts.push(el("p", "shared", 'Settings as for <a href="#shape-' + esc(shape.sharedWith.id) + '">' + esc(shape.sharedWith.name) + "</a> (page " + shapePages.get(shape.sharedWith.id) + ")." + esc(missing) + (rows.length ? " Different here:" : "")));
     }
     let body = null;
     let lastWhen = "";
@@ -277,7 +279,7 @@ export function renderPage({ sections, version, howTo, wordmark, assetUrl }) {
   const mosaic = withSrc.filter((section) => section.shapes.length > 1).slice(0, 12).map((section) => `<div><img src="${escape(section.shapes[section.id === "basic" ? 0 : 1].src)}" alt=""></div>`).join("");
   const data = JSON.stringify({ sections: withSrc, version, howTo }).replace(/</g, "\\u003c");
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>layerling shapes</title><style>${STYLE}</style></head><body>
-<div class="page cover"><div class="cover-inner"><img class="wordmark" src="${escape(wordmark)}" alt="layerling"><h1>Shapes<br><span>and settings</span></h1>
+<div class="page cover"><div class="cover-inner"><img class="wordmark" src="${escape(wordmark)}" alt="layerling"><h1>Shapes&nbsp;<span>and settings</span></h1>
 <p>The whole shape library with every setting, what it starts at, how far it goes and what it does.</p>
 <div class="chips"><span>Version ${escape(version)}</span><span>${all.length} shapes</span><span>${withSrc.length} sections</span></div><div class="mosaic">${mosaic}</div></div></div>
 <script type="application/json" id="data">${data}</script>
