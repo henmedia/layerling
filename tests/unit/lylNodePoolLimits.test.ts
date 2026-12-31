@@ -1,0 +1,62 @@
+import { describe, expect, it, vi } from "vitest";
+import { strFromU8, unzipSync } from "fflate";
+import { editorHistoryEntry } from "@/lib/editorHistory";
+import { exportLylProject, forgetProjectPackingCaches, importLylProject, LYL_LIMITS } from "@/lib/lylProject";
+import { DEFAULT_SNAP_GRID, DEFAULT_WORKPLANE_WORKSPACE } from "@/lib/workplaneSettings";
+import type { WorkplaneShape } from "@/types/layerling";
+
+/*
+ * The limits of a pooled package (format version 7, Discussion #3224): whatever is saved opens again, and a history
+ * that fitted the plain form is still saved whole.
+ */
+
+const box = (index: number, more: Record<string, unknown> = {}) => ({
+  id: `box-${String(index).padStart(8, "0")}-7a16-49de-92f8-2068cbc24e48`, name: "Box", kind: "box", color: "#12a4cc", x: index, z: 0, size: 20, width: 20, depth: 20, height: 10, rotation: 0, ...more,
+}) as unknown as WorkplaneShape;
+
+function design(bodies: number, steps: number, more: Record<string, unknown> = {}) {
+  const base = Array.from({ length: bodies }, (_, index) => box(index, more));
+  const history = Array.from({ length: steps }, (_, step) => editorHistoryEntry(base.map((shape, index) => (index === step % bodies ? { ...shape, x: 5000 + step } : shape)), [], [], undefined, 1_700_000_000_000 + step));
+  return { shapes: history[steps - 1].shapes, history, historyIndex: steps - 1 };
+}
+
+const exported = (input: ReturnType<typeof design>) => exportLylProject({
+  projectId: "limits", projectName: "Limits", createdAt: 1_700_000_000_000, modifiedAt: 1_700_000_100_000, compressionLevel: 1,
+  ...input, assets: [], workspace: DEFAULT_WORKPLANE_WORKSPACE, snapGrid: DEFAULT_SNAP_GRID, placementElevation: 0,
+});
+const formatOf = (bytes: Uint8Array) => JSON.parse(strFromU8(unzipSync(bytes)["project.json"])).formatVersion;
+
+describe("the limits of a package with one list of nodes", () => {
+  it("writes a history of more listings than the list may have as before, when it fits so", { timeout: 120_000 }, async () => {
+    forgetProjectPackingCaches();
+    const input = design(1000, 152);
+    expect(1000 * 152).toBeGreaterThan(LYL_LIMITS.nodeRefs);
+    const bytes = await exported(input);
+    expect(formatOf(bytes)).toBe(2);
+    const restored = await importLylProject(bytes);
+    expect(restored.history).toHaveLength(152);
+    expect(restored.shapes.map((shape) => shape.x)).toEqual(input.shapes.map((shape) => shape.x));
+  });
+
+  it("does not write a list whose bodies have more fields than a reader restores", { timeout: 120_000 }, async () => {
+    forgetProjectPackingCaches();
+    const more = Object.fromEntries(Array.from({ length: 100 }, (_, index) => [`setting${index}`, 1]));
+    // 90,000 listings, well within their number, but of more than 120 fields each.
+    await expect(exported(design(300, 300, more))).rejects.toThrow(/64 MB project file limit/);
+    const bytes = await exported(design(300, 200, more));
+    expect(formatOf(bytes)).toBe(7);
+    expect((await importLylProject(bytes)).history).toHaveLength(200);
+  });
+
+  it("stops at a history that is too long instead of writing out all of it first", { timeout: 120_000 }, async () => {
+    forgetProjectPackingCaches();
+    const input = design(300, 1500, { name: "n".repeat(1000) });
+    const stringify = vi.spyOn(JSON, "stringify");
+    try {
+      await expect(exported(input)).rejects.toThrow(/64 MB project file limit/);
+      expect(stringify.mock.calls.length).toBeLessThan(LYL_LIMITS.nodeRefs * 1.1);
+    } finally {
+      stringify.mockRestore();
+    }
+  });
+});

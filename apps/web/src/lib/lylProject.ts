@@ -1043,6 +1043,19 @@ const PROJECT_TOO_LARGE_TEXT = projectTooLargeText("64 MB");
  */
 const STATE_ID_PLACEHOLDER = "@@layerling-state-id-5b9e2d@@";
 
+/** What restoring a pooled node copies, in fields: the writer and the reader count the same (LYL_LIMITS.nodeFields). */
+function nodeFieldCount(node: LylShapeNodeV1) {
+  const fieldsOf = (value: unknown) => {
+    if (!value || typeof value !== "object") return 0;
+    let count = 0;
+    // A field without a value is not written.
+    for (const key of Object.keys(value)) if ((value as Record<string, unknown>)[key] !== undefined) count += 1;
+    return count;
+  };
+  const steps = Array.isArray(node.edgeTreatmentHistory) ? node.edgeTreatmentHistory : [];
+  return steps.reduce<number>((count, entry) => count + fieldsOf(entry), fieldsOf(node) + fieldsOf(node.definition));
+}
+
 /** The number in the pool of a node put into a state, so that what is the same in two states is restored once. */
 const poolNumbers = new WeakMap<object, number>();
 
@@ -1081,7 +1094,7 @@ function statesFromNodePool(document: Record<string, unknown>, states: readonly 
       if (links > LYL_LIMITS.nodeRefs) throw new Error("Project has too many stored objects for the project format");
       let count = fieldCounts.get(index as number);
       if (count === undefined) {
-        count = Object.keys(pooled).length + Object.keys(pooled.definition ?? {}).length;
+        count = nodeFieldCount(pooled);
         fieldCounts.set(index as number, count);
       }
       fields += count;
@@ -1104,16 +1117,14 @@ function statesFromNodePool(document: Record<string, unknown>, states: readonly 
 /** Immutable history shape arrays already verified to have unique root and grouped object IDs. */
 const cleanGroupedObjectIds = new WeakSet<readonly WorkplaneShape[]>();
 
-/** A serialized state in pieces: its root ids, each node by itself (so equal ones are written once) and the notes. */
-type StateParts = { roots: string; nodes: string[]; fields: number; tail: string };
+/**
+ * A serialized state in pieces: its root ids, each node by itself (so equal ones are written once) and the notes.
+ * `chars` is the length of all of it without the placeholders of its id, `ids` how many of those there are, and
+ * `fields` what its nodes come to in LYL_LIMITS.nodeFields.
+ */
+type StateParts = { roots: string; nodes: string[]; tail: string; chars: number; ids: number; fields: number };
 
-function definedKeyCount(record: Record<string, unknown>) {
-  let count = 0;
-  for (const key in record) {
-    if (Object.prototype.hasOwnProperty.call(record, key) && record[key] !== undefined) count += 1;
-  }
-  return count;
-}
+const placeholdersIn = (text: string) => text.split(STATE_ID_PLACEHOLDER).length - 1;
 
 const stateText = (parts: StateParts) => `{"id":${JSON.stringify(STATE_ID_PLACEHOLDER)},"rootNodeIds":${parts.roots},"nodes":[${parts.nodes.join(",")}]${parts.tail}}`;
 
@@ -1915,11 +1926,42 @@ export async function exportLylProject(input: LylProjectExportInput) {
   const sourceKey = [...builder.sourceIdMap].map(([id, archiveId]) => `${id}>${archiveId}`).join(",")
     + "|" + [...sourceAssetsByArchiveId].map(([id, record]) => `${id}:${record.sourceFormat ?? ""}`).join(",")
     + (builder.paintInFiles ? "|paint" : "");
-  const states: Array<{ id: string; parts: StateParts }> = [];
+  const states: Array<{ id: string; parts: StateParts; numbers: number[] }> = [];
   const freshStates = new Map<string, LylStateV1>();
   const stateIdByFingerprint = new Map<string, string>();
   const historyEntries: LylProjectDocumentV1["history"]["entries"] = [];
   const reusedStates = new Map<string, NonNullable<ReturnType<typeof serializedStateCache.get>>>();
+  const sceneFingerprint = exportEntries[hydrated.index]?.fingerprint;
+  // The different nodes of all states, by their text. They are told apart as each state comes in, so a long history is
+  // never held as the full text of all its states.
+  const numbers = new Map<string, number>();
+  const different: string[] = [];
+  let differentChars = 0;
+  let stateChars = 0;
+  let references = 0;
+  let fields = 0;
+  const poolFits = () => references <= LYL_LIMITS.nodeRefs && fields <= LYL_LIMITS.nodeFields;
+  const addState = (id: string, parts: StateParts) => {
+    const listed = parts.nodes.map((text, index) => {
+      let number = numbers.get(text);
+      if (number === undefined) {
+        number = different.push(text) - 1;
+        numbers.set(text, number);
+        differentChars += text.length - placeholdersIn(text) * STATE_ID_PLACEHOLDER.length;
+      } else {
+        // The cache of this state keeps the same text as the others, not a copy of its own.
+        parts.nodes[index] = different[number];
+      }
+      return number;
+    });
+    states.push({ id, parts, numbers: listed });
+    stateChars += parts.chars + parts.ids * id.length;
+    references += parts.nodes.length;
+    fields += parts.fields;
+    // Text is never fewer bytes than characters: a history already past the limit in either form is refused here,
+    // before the rest of its states is serialized.
+    if (differentChars > LYL_LIMITS.projectJsonBytes || (stateChars > LYL_LIMITS.projectJsonBytes && !poolFits())) throw new Error(PROJECT_TOO_LARGE_TEXT);
+  };
 
   for (const entry of exportEntries) {
     let stateId = stateIdByFingerprint.get(entry.fingerprint);
@@ -1928,20 +1970,29 @@ export async function exportLylProject(input: LylProjectExportInput) {
       const cached = serializedStateCache.get(entry);
       if (cached && cached.sourceKey === sourceKey) {
         builder.adopt(cached.used);
-        states.push({ id: stateId, parts: cached.parts });
+        addState(stateId, cached.parts);
         reusedStates.set(stateId, cached);
       } else {
         const { result: state, used } = await builder.recording(() => serializeState(STATE_ID_PLACEHOLDER, entry.shapes, builder, sourceAssetsByArchiveId, normalizeNotes(entry.notes), stateId as string));
+        const roots = JSON.stringify(state.rootNodeIds);
+        const nodes = state.nodes.map((node) => JSON.stringify(node));
+        const tail = state.notes ? `,"notes":${JSON.stringify(state.notes)}` : "";
+        const ids = state.nodes.reduce((count, node) => count + 1 + (node.groupedShapeNodeIds?.length ?? 0) + (node.edgeTreatmentHistory?.length ?? 0), state.rootNodeIds.length);
         const parts: StateParts = {
-          roots: JSON.stringify(state.rootNodeIds),
-          nodes: state.nodes.map((node) => JSON.stringify(node)),
-          fields: state.nodes.reduce((sum, node) => sum + definedKeyCount(node) + definedKeyCount(node.definition), 0),
-          tail: state.notes ? `,"notes":${JSON.stringify(state.notes)}` : "",
+          roots,
+          nodes,
+          tail,
+          chars: nodes.reduce((chars, node) => chars + node.length + 1, roots.length + tail.length) - ids * STATE_ID_PLACEHOLDER.length,
+          ids,
+          fields: state.nodes.reduce((count, node) => count + nodeFieldCount(node), 0),
         };
         serializedStateCache.set(entry, { sourceKey, parts, used });
-        states.push({ id: stateId, parts });
-        renameSerializedState(state, STATE_ID_PLACEHOLDER, stateId);
-        freshStates.set(stateId, state);
+        addState(stateId, parts);
+        // Only the current state is asked for its objects again, for the indexes below.
+        if (entry.fingerprint === sceneFingerprint) {
+          renameSerializedState(state, STATE_ID_PLACEHOLDER, stateId);
+          freshStates.set(stateId, state);
+        }
       }
       stateIdByFingerprint.set(entry.fingerprint, stateId);
     }
@@ -1954,39 +2005,14 @@ export async function exportLylProject(input: LylProjectExportInput) {
     });
   }
 
-  const stateChars = states.reduce((chars, { parts }) => parts.nodes.reduce((sum, node) => sum + node.length + 1, chars + parts.roots.length + parts.tail.length), 0);
   // One state has nothing to share with another: it is written as ever, so a design passed on without its steps
-  // stays readable for an older layerling.
-  // Past what a reader restores from a pool it is written as ever too, and keeps its steps up to the 64 MB as before.
-  const references = states.reduce((sum, { parts }) => sum + parts.nodes.length, 0);
-  const fields = states.reduce((sum, { parts }) => sum + parts.fields, 0);
-  const pooled = states.length > 1 && stateChars > LYL_NODE_POOL_FROM_CHARS
-    && references <= LYL_LIMITS.nodeRefs && fields <= LYL_LIMITS.nodeFields;
-  let stateTexts: string[];
-  let nodePoolText = "";
-  if (pooled) {
-    const numbers = new Map<string, number>();
-    const different: string[] = [];
-    stateTexts = states.map(({ id, parts }) => {
-      const listed = parts.nodes.map((text, index) => {
-        let number = numbers.get(text);
-        if (number === undefined) {
-          number = different.push(text) - 1;
-          numbers.set(text, number);
-        } else {
-          // The cache of this state keeps the same text as the others, not a copy of its own.
-          parts.nodes[index] = different[number];
-        }
-        return number;
-      });
-      return `{"id":"${id}","rootNodeIds":${parts.roots.replaceAll(STATE_ID_PLACEHOLDER, "")},"nodes":[${listed.join(",")}]${parts.tail}}`;
-    });
-    nodePoolText = different.join(",").replaceAll(STATE_ID_PLACEHOLDER, "");
-  } else {
-    // Text is never fewer bytes than characters: a state past the limit is refused before it is joined and encoded.
-    if (stateChars > LYL_LIMITS.projectJsonBytes) throw new Error(PROJECT_TOO_LARGE_TEXT);
-    stateTexts = states.map(({ id, parts }) => stateText(parts).replaceAll(STATE_ID_PLACEHOLDER, id));
-  }
+  // stays readable for an older layerling. So is a history a reader would not restore from the pool, when it fits.
+  const pooled = states.length > 1 && stateChars > LYL_NODE_POOL_FROM_CHARS && poolFits();
+  if (!pooled && stateChars > LYL_LIMITS.projectJsonBytes) throw new Error(PROJECT_TOO_LARGE_TEXT);
+  const stateTexts = states.map(({ id, parts, numbers: listed }) => (pooled
+    ? `{"id":"${id}","rootNodeIds":${parts.roots.replaceAll(STATE_ID_PLACEHOLDER, "")},"nodes":[${listed.join(",")}]${parts.tail}}`
+    : stateText(parts).replaceAll(STATE_ID_PLACEHOLDER, id)));
+  const nodePoolText = pooled ? different.join(",").replaceAll(STATE_ID_PLACEHOLDER, "") : "";
 
   const sceneStateId = historyEntries[hydrated.index]?.stateId;
   const activeStateIndex = sceneStateId ? Number(sceneStateId.slice("state-".length)) - 1 : -1;
