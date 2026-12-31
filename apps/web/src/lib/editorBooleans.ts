@@ -3905,7 +3905,8 @@ export const SECTION_SEEN_FROM_KEYS = {
  * (withBundlesOpened) and as the bundle note says. Transient, export only: it rides along to the geometry worker in
  * the shapes sent there and is never saved; the scene's own shapes never carry it.
  */
-export type ExportScopedShape = WorkplaneShape & { exportBundleScope?: string; exportPatternPair?: string };
+export type ExportBundleOrigin = { part: WorkplaneShape; group: WorkplaneShape; stretch: readonly [number, number, number] };
+export type ExportScopedShape = WorkplaneShape & { exportBundleScope?: string; exportPatternPair?: string; exportBundleOrigin?: ExportBundleOrigin };
 
 /**
  * The id of the textured bundle whose body and pattern part (SurfaceTextureSettings.patternPart) this export part is, if
@@ -3921,6 +3922,11 @@ export function exportPatternPairOf(shape: WorkplaneShape): string | undefined {
 /** The bundle an export part came from (expandBundles), if any. */
 export function exportBundleScopeOf(shape: WorkplaneShape): string | undefined {
   return (shape as ExportScopedShape).exportBundleScope;
+}
+
+/** The unstretched child, bundle and stretch an export part came from when its bundle was resized (expandBundles). */
+export function exportBundleOriginOf(shape: WorkplaneShape): ExportBundleOrigin | undefined {
+  return (shape as ExportScopedShape).exportBundleOrigin;
 }
 
 /**
@@ -3974,15 +3980,23 @@ function bundleExportParts(bundle: WorkplaneShape): WorkplaneShape[] {
   const parts = restoreGroupedChildren(bundle);
   const children = bundle.groupedShapes ?? [];
   const stretch = bundleTextStretch(bundle);
-  if (!stretch) return parts;
+  const resizedStretch = groupIsResized(bundle) && !keptWholeForItsDeform(bundle)
+    ? groupedContentScale(bundle, localGroupBounds(children))
+    : null;
+  if (!stretch && !resizedStretch) return parts;
   return parts.map((part, index) => {
     const child = children[index];
-    if (child.kind !== "text") return part;
-    const local = meshForShape(child);
-    const world = transformMesh({ name: local.name, vertices: scaleGroupedVertices(local.vertices, stretch) as Vec3[], faces: local.faces }, bundle);
-    const stretched = stretchedPartMeshShape(part, world);
-    if (stretched) stretchedTextBodies.add(stretched);
-    return stretched ?? part;
+    if (stretch && child.kind === "text") {
+      const local = meshForShape(child);
+      const world = transformMesh({ name: local.name, vertices: scaleGroupedVertices(local.vertices, stretch) as Vec3[], faces: local.faces }, bundle);
+      const stretched = stretchedPartMeshShape(part, world);
+      if (stretched) stretchedTextBodies.add(stretched);
+      return stretched ?? part;
+    }
+    if (resizedStretch && child.kind !== "thread" && !child.groupedShapes?.length) {
+      return { ...part, exportBundleOrigin: { part: child, group: bundle, stretch: resizedStretch } } as ExportScopedShape;
+    }
+    return part;
   });
 }
 

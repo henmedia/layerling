@@ -28,7 +28,7 @@ import { enclosurePartSolid } from "@/lib/enclosureSolid";
 import { profileExtrusionSolid } from "@/lib/cadProfileSolid";
 import { applyCadTransform } from "@/lib/cadModifierRuntime";
 import { hingeWorldParts } from "@/lib/hingeParts";
-import { expandBundles, exportBundleScopeOf, groupOpensAsDrawn, meshMeasures, openedPartDeviation, restoreGroupedChildren, splitBoreTube, stretchIsEven } from "@/lib/editorBooleans";
+import { expandBundles, exportBundleOriginOf, exportBundleScopeOf, groupOpensAsDrawn, meshMeasures, openedPartDeviation, restoreGroupedChildren, splitBoreTube, stretchIsEven } from "@/lib/editorBooleans";
 import { exportColorKey } from "@/lib/exportColors";
 import { groupShowsPartColors, multicolorIsFromPaint } from "@/lib/groupColors";
 import { groupIsResized, localGroupBounds, meshForShape } from "@/lib/editorMeshCore";
@@ -1269,6 +1269,8 @@ function withBundlesOpened(shapes: WorkplaneShape[]): { shape: WorkplaneShape; b
   return shapes.flatMap((shape) => {
     const scope = exportBundleScopeOf(shape);
     if (scope !== undefined && shape.groupOperation !== "bundle") {
+      const origin = exportBundleOriginOf(shape);
+      if (origin) partOrigins.set(shape, origin);
       let bundle = scopes.get(scope);
       if (bundle === undefined) {
         bundle = bundles++;
@@ -1284,6 +1286,10 @@ function withBundlesOpened(shapes: WorkplaneShape[]): { shape: WorkplaneShape; b
       && !shapeHasShapeDeform(shape);
     if (!opens) return [{ shape }];
     const parts = expandBundles([shape]);
+    parts.forEach((part) => {
+      const origin = exportBundleOriginOf(part);
+      if (origin) partOrigins.set(part, origin);
+    });
     // A tube whose bore cuts as a hole holds a hole too, as bundleParts takes it apart in the editor (#892).
     const holds = (part: WorkplaneShape) => part.hole || splitBoreTube(part).length > 1;
     if (shape.hole || !parts.some(holds) || !parts.some((part) => !part.hole)) return parts.map((part) => ({ shape: part, fromBundle: true }));
