@@ -63,4 +63,19 @@ describe("Audit gp48-54: AI bridge validation vs silent clamping (eggs, dial sca
     const egg = makeShapeFromAsset(eggAsset, { x: 0, z: 0, elevation: 0 }, { eggParts: "screw", eggWidth: 45, eggHeight: 60 });
     expect(eggPlan(egg).eggWidth).toBe(45);
   });
+
+  it("lets a broken egg be smaller than halves with a joint, and answers with the hole and neck as built", () => {
+    expect(() => validateEggOpenWallMcpParams({ eggParts: "broken", eggWidth: 12, eggHeight: 16 })).not.toThrow();
+    expect(() => validateEggOpenWallMcpParams({ eggParts: "screw", eggWidth: 12 })).toThrow(/20/);
+    const asset = toolbarShapeAssets.find((one) => one.kind === "egg")!;
+    const make = (extra: Record<string, unknown>) => makeShapeFromAsset(asset, { x: 0, z: 0, elevation: 0 }, extra as never);
+    const holed = make({ eggParts: "whole", eggWidth: 40, eggHeight: 55, eggHole: 18 });
+    expect(mcpShapeSummary(holed).settings?.eggHole).toBe(12);
+    const necked = make({ eggParts: "screw", eggWidth: 45, eggHeight: 40, eggNeck: 30 });
+    const neck = mcpShapeSummary(necked).settings?.eggNeck as number;
+    expect(neck).toBeCloseTo(eggPlan(necked).joint!.neck, 2);
+    expect(neck).toBeLessThan(30);
+    // Values with room stay exactly as they were given.
+    expect(mcpShapeSummary(make({ eggParts: "screw", eggWidth: 60, eggHeight: 80, eggHole: 4, eggNeck: 9 })).settings).toMatchObject({ eggHole: 4, eggNeck: 9 });
+  });
 });

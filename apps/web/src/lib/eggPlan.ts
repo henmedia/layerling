@@ -287,8 +287,10 @@ export function validateEggOpenWallMcpParams(params: Record<string, unknown>, cu
       throw new Error(`${key} must be between ${min} and ${max}${unit}`);
     }
   };
-  checkRange("eggWidth", halves ? MIN_EGG_HALVES_WIDTH : MIN_EGG_SIZE, MAX_EGG_SIZE, " mm");
-  checkRange("eggHeight", halves ? MIN_EGG_HALVES_HEIGHT : MIN_EGG_SIZE, MAX_EGG_SIZE, " mm");
+  // Only halves that go into each other need the room; a broken egg may be smaller (eggSize).
+  const jointed = hasJoint(parts);
+  checkRange("eggWidth", jointed ? MIN_EGG_HALVES_WIDTH : MIN_EGG_SIZE, MAX_EGG_SIZE, " mm");
+  checkRange("eggHeight", jointed ? MIN_EGG_HALVES_HEIGHT : MIN_EGG_SIZE, MAX_EGG_SIZE, " mm");
   checkRange("eggWidest", MIN_EGG_WIDEST, MAX_EGG_WIDEST);
   checkRange("eggBase", 0, MAX_EGG_BASE);
   if (params.eggHole !== undefined) {
