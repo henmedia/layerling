@@ -66,7 +66,7 @@ layerling_list_objects({ editorNumber })
 - The object list has folders: `layerling_update_object` with `folder` puts an object into the folder of that name (made by naming it), an empty text takes it out; `layerling_list_objects` and `layerling_read_scene` report `folder`. A folder only orders the list and joins nothing.
 - Build features from the editor's own shapes and tools, not approximations: thread `kind: "thread"`, screw hole `counterbore`/`countersink` with `screwSize`, hinge `"hinge"`, socket opening `"port"`, printable side hole `"teardrop"`, direction arrow `"arrow"`, wall hanger slot `"keyhole"`.
 - Lay parts against each other with `layerling_align_objects`, `layerling_mate_faces` or `layerling_place_on_face` instead of computing positions by hand; check the result with `layerling_list_objects`.
-- After every geometry change read back the numbers (`layerling_list_objects`) and, for anything the user will look at or print, take a picture (see Pictures).
+- After every geometry change read back the numbers (`layerling_list_objects`); for anything the user will see or print, take a picture (see Pictures).
 - If a command fails, call `layerling_inspect_errors` before retrying. For geometry operations that can be expensive, set a larger `timeoutMs` on the tool call.
 
 ## Pitfalls to know before choosing a tool
