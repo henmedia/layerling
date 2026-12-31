@@ -72,7 +72,7 @@ import { carryPreservedShapeMetadata } from "@/lib/shapeMetadataCarry";
 import { customFontRevision, fontChangeCount, textFontsLoaded } from "@/lib/textFonts";
 import { normalizeSketchStroke } from "@/lib/sketchStroke";
 import { curvedTextMeasurable, curvedTextPatch } from "@/lib/textGeometry";
-import { type Vec3, type MeshData, type Cuboid, type ShapeUpdatePatch, type ManifoldSolid, CUTTER_PADDING, CUTTER_LATERAL_PADDING, POINT_TOLERANCE, CUTTER_RESIDUAL_INSET, MIN_SHAPE_DIMENSION, IMPORTED_FALLBACK_BOOLEAN_TRIANGLE_LIMIT, COPLANAR_BOOLEAN_RESCUE_DEGREES, cleanModelDimension, getManifoldRuntime, markCutterMeshPad, transformMesh, meshForShape, archPartBodyAndPlacement, groupedContentMesh, groupedThreadAtStretch, deformFrameOf, appendMeshData, formatTriangleCount, shapeAabb, boundsForShapesOfVertices, boundsForCuboids, meshAabb, geometryFromMeshData, positionsFromGeometryDrawRange, boundsForPositions, positionsDifferFromMeshData, geometryDiffersFromMeshData, positionsBoundaryEdges, meshDataPositions, midpoint, localGroupBounds, groupIsResized } from "@/lib/editorMeshCore";
+import { type Vec3, type MeshData, type Cuboid, type ShapeUpdatePatch, type ManifoldSolid, type DeformFrame, CUTTER_PADDING, CUTTER_LATERAL_PADDING, POINT_TOLERANCE, CUTTER_RESIDUAL_INSET, MIN_SHAPE_DIMENSION, IMPORTED_FALLBACK_BOOLEAN_TRIANGLE_LIMIT, COPLANAR_BOOLEAN_RESCUE_DEGREES, cleanModelDimension, getManifoldRuntime, markCutterMeshPad, transformMesh, meshForShape, archPartBodyAndPlacement, groupedContentMesh, groupedThreadAtStretch, deformFrameOf, appendMeshData, formatTriangleCount, shapeAabb, boundsForShapesOfVertices, boundsForCuboids, meshAabb, geometryFromMeshData, positionsFromGeometryDrawRange, boundsForPositions, positionsDifferFromMeshData, geometryDiffersFromMeshData, positionsBoundaryEdges, meshDataPositions, midpoint, localGroupBounds, groupIsResized } from "@/lib/editorMeshCore";
 
 export type GroupBuildResult = {
   group: WorkplaneShape | null;
@@ -3905,7 +3905,7 @@ export const SECTION_SEEN_FROM_KEYS = {
  * (withBundlesOpened) and as the bundle note says. Transient, export only: it rides along to the geometry worker in
  * the shapes sent there and is never saved; the scene's own shapes never carry it.
  */
-export type ExportBundleTransform = { group: WorkplaneShape; stretch: readonly [number, number, number] };
+export type ExportBundleTransform = { group: WorkplaneShape; stretch: readonly [number, number, number]; deformFrame?: DeformFrame };
 export type ExportBundleOrigin = { part: WorkplaneShape; group: WorkplaneShape; stretch: readonly [number, number, number]; outer?: readonly ExportBundleTransform[] };
 export type ExportScopedShape = WorkplaneShape & { exportBundleScope?: string; exportPatternPair?: string; exportBundleOrigin?: ExportBundleOrigin };
 export type ExpandBundlesOptions = {
@@ -3956,9 +3956,10 @@ function expandBundleEntry(
     const patternPair = shape.surfaceTexture ? shape.id : undefined;
     const rawChildren = raw.groupedShapes ?? [];
     const ownResized = groupIsResized(raw);
+    const ownDeformed = shapeHasShapeDeform(raw);
     const nextAllowPaint = allowPaint && shape.multicolor !== false;
     const restored = restoreGroupedChildren(shape);
-    if (!ownResized && enclosing.length === 0) {
+    if (!ownResized && !ownDeformed && enclosing.length === 0) {
       return restored.flatMap((part) => {
         if (part.hidden) return [];
         const part2: WorkplaneShape = shape.multicolor === false ? { ...part, color: shape.color, multicolor: false, gridfinityLabelColor: undefined, paint: undefined } : part;
@@ -3967,7 +3968,8 @@ function expandBundleEntry(
       });
     }
     const stretch = groupedContentScale(raw, localGroupBounds(rawChildren));
-    const chain: readonly ExportBundleTransform[] = [{ group: raw, stretch }, ...enclosing];
+    const deformFrame = ownDeformed ? deformFrameOf(groupedContentMesh(raw, true).vertices) : undefined;
+    const chain: readonly ExportBundleTransform[] = [{ group: raw, stretch, ...(deformFrame ? { deformFrame } : {}) }, ...enclosing];
     return restored.flatMap((part, index) => {
       const child = rawChildren[index];
       if (!child || part.hidden || child.hidden) return [];
@@ -4026,7 +4028,7 @@ function applyBundleTransformChain(local: MeshData, chain: readonly ExportBundle
   let mesh = local;
   for (const step of chain) {
     mesh = { name: mesh.name, vertices: scaleGroupedVertices(mesh.vertices, step.stretch) as Vec3[], faces: mesh.faces };
-    mesh = transformMesh(mesh, step.group);
+    mesh = transformMesh(mesh, step.group, step.deformFrame);
   }
   return mesh;
 }
@@ -4047,10 +4049,11 @@ function resizedBundleLeafPart(
   options: ExpandBundlesOptions | undefined,
   allowPaint: boolean,
 ): WorkplaneShape {
-  // Threads are drawn at the size opening gives them (groupedThreadAtStretch, Discussion #1066): keep them parametric.
-  if (child.kind === "thread") return part;
+  const hasDeform = chain.some((step) => shapeHasShapeDeform(step.group));
+  // Threads are drawn at the size opening gives them (groupedThreadAtStretch, Discussion #1066): keep them parametric unless a bundle deform shapes them.
+  if (child.kind === "thread" && !hasDeform) return part;
   // Gridfinity bins with a separate label-letter colour need kind === "gridfinity" so multicolorExportSolids keeps the letters' filament.
-  if (allowPaint && gridfinityLabelColor(part)) return part;
+  if (allowPaint && gridfinityLabelColor(part) && !hasDeform) return part;
   const inner = chain[0]!;
   const outer = chain.length > 1 ? chain.slice(1) : undefined;
   const patternPair = exportPatternPairOf(part);
@@ -4069,10 +4072,10 @@ function resizedBundleLeafPart(
   };
   // Fast path: plain primitives under a single even stretch (and unrotated boxes under any stretch) never deviate from their restored box.
   const linearBoxUneven = child.kind === "box" && !(child.rotation || child.rotationX || child.rotationZ);
-  if (!outer && isLinearEvenPrimitive(child) && (stretchIsEven(inner.stretch) || linearBoxUneven)) {
+  if (!outer && !hasDeform && isLinearEvenPrimitive(child) && (stretchIsEven(inner.stretch) || linearBoxUneven)) {
     return options?.keepExact ? attachOrigin(part) : part;
   }
-  if (options?.keepExact) {
+  if (options?.keepExact && !hasDeform) {
     return !child.groupedShapes?.length ? attachOrigin(part) : part;
   }
   if (child.kind === "text") {
@@ -4087,7 +4090,10 @@ function resizedBundleLeafPart(
   let differs = false;
   let prebuiltWorld: MeshData | null = null;
   try {
-    if (!outer && !child.groupedShapes?.length) {
+    if (hasDeform) {
+      prebuiltWorld = applyBundleTransformChain(meshForShape(child), chain);
+      differs = true;
+    } else if (!outer && !child.groupedShapes?.length) {
       differs = openedPartDeviation(child, inner.group, inner.stretch) > BUNDLE_EXPORT_DEVIATION_TOLERANCE;
     } else {
       prebuiltWorld = applyBundleTransformChain(meshForShape(child), chain);
@@ -4118,9 +4124,11 @@ function resizedBundleLeafPart(
 function bundleExportParts(bundle: WorkplaneShape): WorkplaneShape[] {
   const parts = restoreGroupedChildren(bundle);
   const children = bundle.groupedShapes ?? [];
-  if (!groupIsResized(bundle) || keptWholeForItsDeform(bundle)) return parts;
+  const deformed = shapeHasShapeDeform(bundle);
+  if ((!groupIsResized(bundle) && !deformed) || keptWholeForItsDeform(bundle)) return parts;
   const stretch = groupedContentScale(bundle, localGroupBounds(children));
-  const chain: readonly ExportBundleTransform[] = [{ group: bundle, stretch }];
+  const deformFrame = deformed ? deformFrameOf(groupedContentMesh(bundle, true).vertices) : undefined;
+  const chain: readonly ExportBundleTransform[] = [{ group: bundle, stretch, ...(deformFrame ? { deformFrame } : {}) }];
   const allowPaint = bundle.multicolor !== false;
   return parts.map((part, index) => {
     const child = children[index];
