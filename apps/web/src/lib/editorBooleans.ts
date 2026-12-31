@@ -4053,29 +4053,36 @@ function resizedBundleLeafPart(
   if (allowPaint && gridfinityLabelColor(part)) return part;
   const inner = chain[0]!;
   const outer = chain.length > 1 ? chain.slice(1) : undefined;
-  const origin: ExportBundleOrigin = { part: child, group: inner.group, stretch: inner.stretch, ...(outer ? { outer } : {}) };
   const patternPair = exportPatternPairOf(part);
-  const attachTransient = (shape: WorkplaneShape): WorkplaneShape => {
+  const withPatternPair = (shape: WorkplaneShape): WorkplaneShape => {
+    if (!patternPair || exportPatternPairOf(shape) === patternPair) return shape;
+    const out: ExportScopedShape = { ...shape, exportPatternPair: patternPair };
+    if (stretchedTextBodies.has(shape)) stretchedTextBodies.add(out);
+    return out;
+  };
+  const attachOrigin = (shape: WorkplaneShape): WorkplaneShape => {
+    const origin: ExportBundleOrigin = { part: child, group: inner.group, stretch: inner.stretch, ...(outer ? { outer } : {}) };
     const out: ExportScopedShape = { ...shape, exportBundleOrigin: origin };
     if (patternPair) out.exportPatternPair = patternPair;
     if (stretchedTextBodies.has(shape)) stretchedTextBodies.add(out);
     return out;
   };
-  // Fast path: plain primitives under a single even stretch never deviate from their restored box.
-  if (!outer && stretchIsEven(inner.stretch) && isLinearEvenPrimitive(child)) {
-    return options?.keepExact ? attachTransient(part) : part;
+  // Fast path: plain primitives under a single even stretch (and unrotated boxes under any stretch) never deviate from their restored box.
+  const linearBoxUneven = child.kind === "box" && !(child.rotation || child.rotationX || child.rotationZ);
+  if (!outer && isLinearEvenPrimitive(child) && (stretchIsEven(inner.stretch) || linearBoxUneven)) {
+    return options?.keepExact ? attachOrigin(part) : part;
   }
   if (options?.keepExact) {
-    return !child.groupedShapes?.length ? attachTransient(part) : part;
+    return !child.groupedShapes?.length ? attachOrigin(part) : part;
   }
   if (child.kind === "text") {
     const world = applyBundleTransformChain(meshForShape(child), chain);
     const stretched = stretchedPartMeshShape(part, world);
     if (stretched) {
       stretchedTextBodies.add(stretched);
-      return attachTransient(stretched);
+      return withPatternPair(stretched);
     }
-    return attachTransient(part);
+    return part;
   }
   let differs = false;
   let prebuiltWorld: MeshData | null = null;
@@ -4090,14 +4097,14 @@ function resizedBundleLeafPart(
     if (noteManifoldFault(error)) throw error;
     differs = false;
   }
-  if (!differs) return !child.groupedShapes?.length ? attachTransient(part) : part;
+  if (!differs) return part;
   const painted = allowPaint && !part.hole && child.paint?.length ? paintedWorldMesh(child) : null;
   const world = painted ? applyBundleTransformChain(painted.mesh, chain) : (prebuiltWorld ?? applyBundleTransformChain(meshForShape(child), chain));
   const stretched = stretchedPartMeshShape(part, world);
-  if (!stretched) return !child.groupedShapes?.length ? attachTransient(part) : part;
+  if (!stretched) return part;
   const colored = painted ? withFaceColors(stretched, painted.faceColors) : stretched;
   stretchedTextBodies.add(colored);
-  return !child.groupedShapes?.length ? attachTransient(colored) : (patternPair ? ({ ...colored, exportPatternPair: patternPair } as ExportScopedShape) : colored);
+  return withPatternPair(colored);
 }
 
 /**

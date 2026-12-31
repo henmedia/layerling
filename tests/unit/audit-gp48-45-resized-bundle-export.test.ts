@@ -105,8 +105,12 @@ describe("audit gp48-45: resized bundles export what is shown", () => {
     const { visible } = visibleExportShapes([scaled]);
     expect(visible.length).toBe(2);
     expectMatchesShown(scaled, visible);
-    // Transient origin is still present so direct exportShapesToStep(visible) works.
+    // Non-STEP mesh export must not attach transient exportBundleOrigin (keeps worker payloads small and prevents leaks).
     for (const part of visible) {
+      expect(exportBundleOriginOf(part)).toBeUndefined();
+    }
+    // Exact STEP export (keepExact: true) keeps exportBundleOrigin.
+    for (const part of visibleExportShapes([scaled], { keepExact: true }).visible) {
       expect(exportBundleOriginOf(part)).toBeDefined();
     }
 

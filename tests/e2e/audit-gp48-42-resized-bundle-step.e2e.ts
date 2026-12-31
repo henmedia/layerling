@@ -75,7 +75,7 @@ describe("audit gp48-42: resized pipe test rings bundle STEP export matches mesh
     const meshVolume = meshSolid.volume();
     meshSolid.delete();
 
-    for (const input of [[scaled], visibleExportShapes([scaled]).visible]) {
+    for (const input of [[scaled], visibleExportShapes([scaled], { keepExact: true }).visible]) {
       const stepRes = await exportShapesToStep(input);
       expect(stepRes.exportedCount).toBe(2);
       expect(stepRes.skipped).toEqual([]);

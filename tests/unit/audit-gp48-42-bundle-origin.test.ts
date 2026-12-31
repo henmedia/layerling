@@ -41,7 +41,7 @@ describe("audit gp48-42: resized bundle parts keep exportBundleOrigin", () => {
     if (!scaledResult.ok) return;
     const scaled = canonicalizeShape({ ...bundle, ...scaledResult.patches[0]!.patch });
 
-    const { visible } = visibleExportShapes([scaled]);
+    const { visible } = visibleExportShapes([scaled], { keepExact: true });
     expect(visible.length).toBe(2);
     for (let i = 0; i < visible.length; i++) {
       const origin = exportBundleOriginOf(visible[i]!);

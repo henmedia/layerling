@@ -2217,7 +2217,7 @@ function toolTargetsGone(ids: readonly string[], shapes: readonly WorkplaneShape
  */
 function supportRibPartId(source: WorkplaneShape): string {
   if (source.groupOperation !== "bundle") return source.id;
-  return expandBundles([source]).find((part) => !part.hole && !part.supportRibFor)?.id ?? source.id;
+  return expandBundles([source], undefined, { keepExact: true }).find((part) => !part.hole && !part.supportRibFor)?.id ?? source.id;
 }
 
 function selectionExportShapes(workspace: WorkplaneWorkspaceSettings, selected: readonly WorkplaneShape[], all: readonly WorkplaneShape[]): WorkplaneShape[] {
