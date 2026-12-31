@@ -634,6 +634,9 @@ const loadDxfExport = () => loadProgramPart(() => import("@/lib/dxfExport"));
 const loadModelImport = () => loadProgramPart(() => import("@/lib/modelImport"));
 const loadProjectBackup = () => loadProgramPart(() => import("@/lib/projectBackup"));
 
+/** MCP actions that go by the edges or faces of one body. */
+const EDGE_AND_FACE_ACTIONS = new Set(["list_edges", "list_faces", "apply_edge_treatment", "change_edge_treatment", "add_moulding", "delete_faces"]);
+
 /** MCP actions that only read or change the view, so they still work while the history view is open. */
 const HISTORY_VIEW_MCP_ACTIONS = new Set([
   "get_scene",
@@ -12785,7 +12788,12 @@ export function LayerlingEditor({
     if (current?.prepared) rememberEdgeModifierSetting(current.kind, patch);
   }, []);
 
-  const startEdgeModifier = useCallback((kind: CadModifierKind, startOptions?: { allowBusy?: boolean; looseParts?: boolean }) => {
+  // Set below, where the walls are made again.
+  const wallsWaitRef = useRef<(id: string) => boolean>(() => false);
+  const settleWallsRef = useRef<(id: string) => Promise<void>>(async () => undefined);
+  /** An edge tool that waits for the walls of its resized hollow body; `settled` once they are done. */
+  const [edgeStart, setEdgeStart] = useState<{ shapeId: string; kind: CadModifierKind; options?: { allowBusy?: boolean; looseParts?: boolean }; settled: boolean } | null>(null);
+  const startEdgeModifier = useCallback((kind: CadModifierKind, startOptions?: { allowBusy?: boolean; looseParts?: boolean; wallsSettled?: boolean }) => {
     if (refuseBodyLockedSelection()) return;
     const kindLabel = t(kind === "moulding" ? "editor.tool.moulding" : kind === "fillet" ? "editor.tool.fillet" : kind === "chamfillet" ? "edge.chamfillet" : "editor.tool.chamfer");
     if (selectedShapes.length !== 1 || !selectedShape || bodyLocked(selectedShape) || isNonSolidShape(selectedShape)) {
@@ -12800,6 +12808,15 @@ export function LayerlingEditor({
       setNotice(t("status.faceToolOtherTool"));
       return;
     }
+    // Edges laid on a hollow body just resized kept its stretched walls for good: they are made again first.
+    if (!startOptions?.wallsSettled && wallsWaitRef.current(selectedShape.id)) {
+      const start = { shapeId: selectedShape.id, kind, options: startOptions, settled: false };
+      setEdgeStart(start);
+      setNotice(t("status.preparingEdges", { kind: kindLabel }), true);
+      void settleWallsRef.current(selectedShape.id).then(() => setEdgeStart((current) => current === start ? { ...start, settled: true } : current));
+      return;
+    }
+    setEdgeStart(null);
     edgeRelayRef.current = null;
     // An "Edit" called off before its edges were there left its size and edge numbers for the next body (Audit gp35-27).
     edgeModifierPresetRef.current = null;
@@ -12989,6 +13006,17 @@ export function LayerlingEditor({
     cadModifierPrepareRef.current = prepareRequestId;
     armCadModifierWatchdog(prepareRequestId, "prepare", prepareTimeoutMs);
   }, [busyBodyPanel, closeConflictingTools, refuseLockedSelection, armCadModifierWatchdog, invalidateCadModifierSession, postCadModifierRequest, selectedShape, selectedShapes.length, stopCruise, refuseBodyLockedSelection]);
+
+  // The walls are done: the edge tool that waited for them opens, unless the person went on to something else.
+  useEffect(() => {
+    if (!edgeStart) return;
+    if (selectedShape?.id !== edgeStart.shapeId || edgeModifier || shellTool || deleteFaceTool) {
+      setEdgeStart(null);
+      return;
+    }
+    if (!edgeStart.settled) return;
+    startEdgeModifier(edgeStart.kind, { ...edgeStart.options, wallsSettled: true });
+  }, [deleteFaceTool, edgeModifier, edgeStart, selectedShape?.id, shellTool, startEdgeModifier]);
 
   // The body is back after an "Edit" (#227): open the tool on it with the value and the edges it had.
   useEffect(() => {
@@ -17049,6 +17077,27 @@ export function LayerlingEditor({
       setShellRebuildRound((round) => round + 1);
     });
   }, []);
+  const wallsWait = useCallback((id: string) => {
+    if (historyViewStateRef.current || editorClosedRef.current) return false;
+    const shape = shapesRef.current.find((candidate) => candidate.id === id);
+    return Boolean(shape && !bodyLocked(shape) && shellNeedingRebuild(shape) && !bodyIsLeft(rebuildLeftRef.current, shape, shapesRef.current));
+  }, []);
+  /**
+   * Waits until the walls of a resized hollow body are made again, without the pause a resize leaves for the next one:
+   * what is laid on its edges in between would keep the stretched walls. A body that cannot be hollowed at its new size
+   * is left as it is, as ever.
+   */
+  const settleWalls = useCallback(async (id: string) => {
+    const sourceProjectId = projectInfoRef.current.projectId;
+    const until = Date.now() + 180_000;
+    while (wallsWait(id) && projectInfoRef.current.projectId === sourceProjectId && Date.now() < until) {
+      const stale = shapesRef.current.find((shape) => shape.id === id);
+      if (stale && !projectInteractionActiveRef.current) rebuildResized(stale);
+      await new Promise((resolve) => window.setTimeout(resolve, 50));
+    }
+  }, [rebuildResized, wallsWait]);
+  wallsWaitRef.current = wallsWait;
+  settleWallsRef.current = settleWalls;
   useEffect(() => forgetLeft(rebuildLeftRef.current, shapesRef.current), [shapes]);
   useEffect(() => {
     if (historyViewState || projectInteractionActive || edgeModifier || shellTool || deleteFaceTool || shellRebuildBusyRef.current || textureRebuildBusyRef.current) return;
@@ -30954,6 +31003,12 @@ export function LayerlingEditor({
         };
       }
 
+      // The walls of a hollow body resized just before are made again first, or its edges and faces are those of the stretched one.
+      if (EDGE_AND_FACE_ACTIONS.has(command.action) && typeof params.id === "string" && wallsWait(params.id)) {
+        invalidateCadModifierSession();
+        await settleWalls(params.id);
+      }
+
       if (command.action === "list_edges") {
         const target = findViewedShape(params.id);
         if (!target) throw new Error("Object not found");
@@ -32803,6 +32858,8 @@ export function LayerlingEditor({
     applyHistoryIndex,
     pruneOpenGroupHistory,
     openMcpProjectFile,
+    settleWalls,
+    wallsWait,
   ]);
 
   useEffect(() => {
