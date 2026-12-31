@@ -32,36 +32,6 @@
       "da": "Nye former og gevind"
     },
     "title": {
-      "en": "Bell end: tubes that plug into each other",
-      "de": "Muffe: Rohre, die sich zusammenstecken lassen",
-      "da": "Muffe: rør, der kan sættes sammen"
-    },
-    "body": {
-      "en": "Tube and Bent Tube can now have a bell end: one end or both are widened, so another pipe of the same outside diameter pushes in.\n\nSelect a tube that is round outside and inside and choose the end under Bell end in the properties. Depth sets how far the next pipe goes in, Clearance how much play it has on each side. The measures of the pipe itself stay as they are.\n\nThe pipe stops on a 45° slope inside, so the socket prints without supports. Print a short piece first to check the fit.",
-      "de": "Rohr und Gebogenes Rohr können jetzt eine Muffe haben: Ein Ende oder beide werden weiter, sodass sich ein weiteres Rohr mit gleichem Außendurchmesser einstecken lässt.\n\nWähle ein Rohr, das außen und innen rund ist, und stelle in den Eigenschaften unter Muffe das Ende ein. Tiefe bestimmt, wie weit das nächste Rohr hineingeht, Spiel, wie viel Luft es auf jeder Seite hat. Die Maße des Rohrs selbst bleiben, wie sie sind.\n\nInnen stößt das Rohr an eine 45°-Schräge, deshalb druckt die Muffe ohne Stützen. Drucke zuerst ein kurzes Stück, um die Passung zu prüfen.",
-      "da": "Rør og Bøjet rør kan nu have en muffe: den ene ende eller begge bliver videre, så et andet rør med samme udvendige diameter kan skubbes ind.\n\nVælg et rør, der er rundt udvendigt og indvendigt, og vælg enden under Muffe i egenskaberne. Dybde bestemmer, hvor langt det næste rør går ind, og Spillerum, hvor meget luft det har på hver side. Selve rørets mål forbliver, som de er.\n\nIndvendigt stopper røret mod en skråning på 45°, så muffen printes uden støtte. Print først et kort stykke for at kontrollere pasningen."
-    },
-    "guide": [
-      {
-        "chapter": "shapes"
-      },
-      {
-        "section": "bentTubes"
-      }
-    ],
-    "image": {
-      "file": "bell-end.jpg",
-      "width": 1200,
-      "height": 708
-    }
-  },
-  {
-    "topic": {
-      "en": "New shapes and threads",
-      "de": "Neue Formen und Gewinde",
-      "da": "Nye former og gevind"
-    },
-    "title": {
       "en": "Pipe fitting: coupler, reducer and curved branches",
       "de": "Rohrfitting: Verbinder, Reduzierstück und geschwungene Abzweige",
       "da": "Rørfitting: samlemuffe, reduktion og buede grene"
@@ -112,6 +82,36 @@
       "da": "Nye former og gevind"
     },
     "title": {
+      "en": "Bell end: tubes that plug into each other",
+      "de": "Muffe: Rohre, die sich zusammenstecken lassen",
+      "da": "Muffe: rør, der kan sættes sammen"
+    },
+    "body": {
+      "en": "Tube and Bent Tube can now have a bell end: one end or both are widened, so another pipe of the same outside diameter pushes in.\n\nSelect a tube that is round outside and inside and choose the end under Bell end in the properties. Depth sets how far the next pipe goes in, Clearance how much play it has on each side. The measures of the pipe itself stay as they are.\n\nThe pipe stops on a 45° slope inside, so the socket prints without supports. Print a short piece first to check the fit.",
+      "de": "Rohr und Gebogenes Rohr können jetzt eine Muffe haben: Ein Ende oder beide werden weiter, sodass sich ein weiteres Rohr mit gleichem Außendurchmesser einstecken lässt.\n\nWähle ein Rohr, das außen und innen rund ist, und stelle in den Eigenschaften unter Muffe das Ende ein. Tiefe bestimmt, wie weit das nächste Rohr hineingeht, Spiel, wie viel Luft es auf jeder Seite hat. Die Maße des Rohrs selbst bleiben, wie sie sind.\n\nInnen stößt das Rohr an eine 45°-Schräge, deshalb druckt die Muffe ohne Stützen. Drucke zuerst ein kurzes Stück, um die Passung zu prüfen.",
+      "da": "Rør og Bøjet rør kan nu have en muffe: den ene ende eller begge bliver videre, så et andet rør med samme udvendige diameter kan skubbes ind.\n\nVælg et rør, der er rundt udvendigt og indvendigt, og vælg enden under Muffe i egenskaberne. Dybde bestemmer, hvor langt det næste rør går ind, og Spillerum, hvor meget luft det har på hver side. Selve rørets mål forbliver, som de er.\n\nIndvendigt stopper røret mod en skråning på 45°, så muffen printes uden støtte. Print først et kort stykke for at kontrollere pasningen."
+    },
+    "guide": [
+      {
+        "chapter": "shapes"
+      },
+      {
+        "section": "bentTubes"
+      }
+    ],
+    "image": {
+      "file": "bell-end.jpg",
+      "width": 1200,
+      "height": 708
+    }
+  },
+  {
+    "topic": {
+      "en": "New shapes and threads",
+      "de": "Neue Formen und Gewinde",
+      "da": "Nye former og gevind"
+    },
+    "title": {
       "en": "Egg: a Voronoi pattern for eggs that open",
       "de": "Ei: Voronoi-Muster für Eier zum Öffnen",
       "da": "Æg: Voronoi-mønster til æg, der kan åbnes"
@@ -137,17 +137,22 @@
       "da": "Nye former og gevind"
     },
     "title": {
-      "en": "Threads: a hint when there is too much play",
-      "de": "Gewinde: Hinweis bei zu viel Spiel",
-      "da": "Gevind: besked ved for meget spillerum"
+      "en": "Lattice tower: in your model railway's scale",
+      "de": "Gittermast: im Maßstab deiner Modellbahn",
+      "da": "Gittermast: i din modelbanes målestok"
     },
     "body": {
-      "en": "The finer a thread, the less play it takes. If the play leaves almost nothing for the threads to grip, the settings now say so and show how much is left. This works for threads, for lids that screw on and for vases with a screw lid. Select a screw and its nut together, and the play of both is added up.",
-      "de": "Je feiner ein Gewinde, desto weniger Spiel verträgt es. Bleibt durch das Spiel fast nichts übrig, das noch greift, steht das jetzt in den Einstellungen, und zwar mit dem Maß, das noch bleibt. Das gilt für Gewinde, für Schraubdeckel und für Vasen mit Schraubdeckel. Wählst du Schraube und Mutter zusammen aus, wird das Spiel von beiden zusammengezählt.",
-      "da": "Jo finere et gevind er, desto mindre spillerum tåler det. Er der på grund af spillerummet næsten intet tilbage, som griber fat, står det nu i indstillingerne sammen med målet, der er tilbage. Det gælder gevind, skruelåg og vaser med skruelåg. Vælger du skrue og møtrik sammen, lægges spillerummet for begge sammen."
+      "en": "The lattice tower now has a Scale: O, H0, TT, N or one of your own. All its measures follow at once.\n\nThen type the size you want as a sum, for example 50ft/160 under Lattice height for a 50 ft tower in N.\n\nSo that small towers can still be printed, Least thickness keeps legs and braces at 0.8 mm or more. Choose another scale and the measures come back exactly.",
+      "de": "Der Gittermast hat jetzt einen Maßstab: O, H0, TT, N oder einen eigenen. Alle Maße gehen auf einmal mit.\n\nDanach tippst du das gewünschte Maß als Rechnung ein, zum Beispiel 15m/160 bei „Höhe des Gitters“ für einen 15 Meter hohen Mast in N.\n\nDamit sich auch kleine Masten drucken lassen, hält die Mindestdicke Beine und Streben bei mindestens 0,8 mm. Wählst du einen anderen Maßstab, kommen die Maße genau zurück.",
+      "da": "Gittermasten har nu en målestok: O, H0, TT, N eller din egen. Alle mål følger med på én gang.\n\nSkriv derefter det ønskede mål som et regnestykke, for eksempel 15m/160 under Gitterets højde for en 15 meter høj mast i N.\n\nFor at små master stadig kan printes, holder Mindste tykkelse ben og stivere på mindst 0,8 mm. Vælger du en anden målestok, kommer målene nøjagtigt tilbage."
     },
     "guide": {
-      "chapter": "threads"
+      "section": "latticeTower"
+    },
+    "image": {
+      "file": "lattice-tower-scale.jpg",
+      "width": 1200,
+      "height": 708
     }
   },
   {
@@ -177,22 +182,17 @@
       "da": "Nye former og gevind"
     },
     "title": {
-      "en": "Lattice tower: in your model railway's scale",
-      "de": "Gittermast: im Maßstab deiner Modellbahn",
-      "da": "Gittermast: i din modelbanes målestok"
+      "en": "Threads: a hint when there is too much play",
+      "de": "Gewinde: Hinweis bei zu viel Spiel",
+      "da": "Gevind: besked ved for meget spillerum"
     },
     "body": {
-      "en": "The lattice tower now has a Scale: O, H0, TT, N or one of your own. All its measures follow at once.\n\nThen type the size you want as a sum, for example 50ft/160 under Lattice height for a 50 ft tower in N.\n\nSo that small towers can still be printed, Least thickness keeps legs and braces at 0.8 mm or more. Choose another scale and the measures come back exactly.",
-      "de": "Der Gittermast hat jetzt einen Maßstab: O, H0, TT, N oder einen eigenen. Alle Maße gehen auf einmal mit.\n\nDanach tippst du das gewünschte Maß als Rechnung ein, zum Beispiel 15m/160 bei „Höhe des Gitters“ für einen 15 Meter hohen Mast in N.\n\nDamit sich auch kleine Masten drucken lassen, hält die Mindestdicke Beine und Streben bei mindestens 0,8 mm. Wählst du einen anderen Maßstab, kommen die Maße genau zurück.",
-      "da": "Gittermasten har nu en målestok: O, H0, TT, N eller din egen. Alle mål følger med på én gang.\n\nSkriv derefter det ønskede mål som et regnestykke, for eksempel 15m/160 under Gitterets højde for en 15 meter høj mast i N.\n\nFor at små master stadig kan printes, holder Mindste tykkelse ben og stivere på mindst 0,8 mm. Vælger du en anden målestok, kommer målene nøjagtigt tilbage."
+      "en": "The finer a thread, the less play it takes. If the play leaves almost nothing for the threads to grip, the settings now say so and show how much is left. This works for threads, for lids that screw on and for vases with a screw lid. Select a screw and its nut together, and the play of both is added up.",
+      "de": "Je feiner ein Gewinde, desto weniger Spiel verträgt es. Bleibt durch das Spiel fast nichts übrig, das noch greift, steht das jetzt in den Einstellungen, und zwar mit dem Maß, das noch bleibt. Das gilt für Gewinde, für Schraubdeckel und für Vasen mit Schraubdeckel. Wählst du Schraube und Mutter zusammen aus, wird das Spiel von beiden zusammengezählt.",
+      "da": "Jo finere et gevind er, desto mindre spillerum tåler det. Er der på grund af spillerummet næsten intet tilbage, som griber fat, står det nu i indstillingerne sammen med målet, der er tilbage. Det gælder gevind, skruelåg og vaser med skruelåg. Vælger du skrue og møtrik sammen, lægges spillerummet for begge sammen."
     },
     "guide": {
-      "section": "latticeTower"
-    },
-    "image": {
-      "file": "lattice-tower-scale.jpg",
-      "width": 1200,
-      "height": 708
+      "chapter": "threads"
     }
   },
   {
@@ -257,9 +257,9 @@
   },
   {
     "topic": {
-      "en": "Help and operation",
-      "de": "Hilfe und Bedienung",
-      "da": "Hjælp og betjening"
+      "en": "Edges, cutting and hollowing",
+      "de": "Kanten, Ausschneiden und Aushöhlen",
+      "da": "Kanter, udskæring og udhuling"
     },
     "title": {
       "en": "Chamfer and fillet: straight to the largest size",
@@ -273,6 +273,26 @@
     },
     "guide": {
       "section": "edgeTreatment"
+    }
+  },
+  {
+    "topic": {
+      "en": "Edges, cutting and hollowing",
+      "de": "Kanten, Ausschneiden und Aushöhlen",
+      "da": "Kanter, udskæring og udhuling"
+    },
+    "title": {
+      "en": "Hole pattern: holes along the edge move in with the margin",
+      "de": "Lochmuster: Löcher am Rand rücken mit dem Randabstand nach innen",
+      "da": "Hulmønster: huller langs kanten flytter ind med margenen"
+    },
+    "body": {
+      "en": "Screw holes on a flange: choose “Along the edge” in the Hole pattern window and move the holes inward with “Margin to the face's edge”. The margin now counts from the outer edge only.\n\nBefore, holes disappeared as soon as they came nearer to the inner edge than the margin. Now they can go almost up to it; at least 0.4 mm always stay. If there is no room for some, the window says how many were left out.",
+      "de": "Schraubenlöcher auf einem Flansch: Wähle im Fenster Lochmuster „Am Rand“ und schiebe die Löcher mit „Rand zur Flächenkante“ nach innen. Der Abstand zählt jetzt nur noch vom Außenrand.\n\nBisher verschwanden Löcher, sobald sie der inneren Kante näher kamen als der eingestellte Rand. Jetzt dürfen sie fast bis an sie heran, mindestens 0,4 mm bleiben immer stehen. Haben einige keinen Platz, sagt das Fenster, wie viele weggelassen wurden.",
+      "da": "Skruehuller på en flange: Vælg „Langs kanten“ i vinduet Hulmønster, og flyt hullerne indad med „Margen til fladens kant“. Margenen regnes nu kun fra yderkanten.\n\nFør forsvandt huller, så snart de kom tættere på den indre kant end margenen. Nu kan de komme næsten helt hen til den; mindst 0,4 mm bliver altid stående. Er der ikke plads til nogle af dem, siger vinduet, hvor mange der blev udeladt."
+    },
+    "guide": {
+      "section": "holePattern"
     }
   },
   {
@@ -333,23 +353,6 @@
     },
     "guide": {
       "chapter": "view"
-    }
-  },
-  {
-    "topic": {
-      "en": "Help and operation",
-      "de": "Hilfe und Bedienung",
-      "da": "Hjælp og betjening"
-    },
-    "title": {
-      "en": "Resized bundles are exported as shown",
-      "de": "Vergrößerte Bündel: Ausfuhr wie angezeigt",
-      "da": "Bundter i ny størrelse eksporteres som vist"
-    },
-    "body": {
-      "en": "If you made a bundle larger or smaller as a whole, some of its parts were exported with their old wall thickness: tubes, springs, hinges and pipe fittings, for example. STL, 3MF, OBJ and STEP files now match what you see, and so do the print check, the layer view and the weight estimate.\n\nIf you exported such a bundle before, export it once more.\n\n“Separate Parts” now also keeps such parts exactly as shown; their settings are gone then. To keep the settings, use “Ungroup” instead.",
-      "de": "Hast du ein Bündel als Ganzes größer oder kleiner gemacht, kamen manche Teile mit ihrer alten Wandstärke in die Datei, zum Beispiel Rohre, Federn, Scharniere und Rohrverbinder. STL, 3MF, OBJ und STEP entsprechen jetzt dem, was du siehst, ebenso die Druckprüfung, die Schichtansicht und die Gewichtsschätzung.\n\nHast du so ein Bündel schon exportiert, exportiere es am besten noch einmal.\n\n„Teile trennen“ lässt solche Teile jetzt ebenfalls genau so, wie sie angezeigt werden; ihre Einstellungen haben sie dann nicht mehr. Willst du die Einstellungen behalten, nimm „Gruppierung aufheben“.",
-      "da": "Har du gjort et bundt større eller mindre som helhed, kom nogle af delene i filen med deres gamle vægtykkelse, for eksempel rør, fjedre, hængsler og rørfittings. STL, 3MF, OBJ og STEP svarer nu til det, du ser, og det gør printkontrollen, lagvisningen og vægtoverslaget også.\n\nHar du allerede eksporteret sådan et bundt, så eksportér det igen.\n\n„Adskil dele“ beholder nu også sådanne dele præcis som vist; deres indstillinger er så væk. Vil du beholde indstillingerne, så brug „Opdel gruppe“."
     }
   },
   {
@@ -434,22 +437,79 @@
   },
   {
     "topic": {
-      "en": "Hole pattern",
-      "de": "Lochmuster",
-      "da": "Hulmønster"
+      "en": "Corrected",
+      "de": "Berichtigt",
+      "da": "Rettet"
     },
     "title": {
-      "en": "Hole pattern: holes along the edge move in with the margin",
-      "de": "Lochmuster: Löcher am Rand rücken mit dem Randabstand nach innen",
-      "da": "Hulmønster: huller langs kanten flytter ind med margenen"
+      "en": "Resized bundles are exported as shown",
+      "de": "Vergrößerte Bündel: Ausfuhr wie angezeigt",
+      "da": "Bundter i ny størrelse eksporteres som vist"
     },
     "body": {
-      "en": "Screw holes on a flange: choose “Along the edge” in the Hole pattern window and move the holes inward with “Margin to the face's edge”. The margin now counts from the outer edge only.\n\nBefore, holes disappeared as soon as they came nearer to the inner edge than the margin. Now they can go almost up to it; at least 0.4 mm always stay. If there is no room for some, the window says how many were left out.",
-      "de": "Schraubenlöcher auf einem Flansch: Wähle im Fenster Lochmuster „Am Rand“ und schiebe die Löcher mit „Rand zur Flächenkante“ nach innen. Der Abstand zählt jetzt nur noch vom Außenrand.\n\nBisher verschwanden Löcher, sobald sie der inneren Kante näher kamen als der eingestellte Rand. Jetzt dürfen sie fast bis an sie heran, mindestens 0,4 mm bleiben immer stehen. Haben einige keinen Platz, sagt das Fenster, wie viele weggelassen wurden.",
-      "da": "Skruehuller på en flange: Vælg „Langs kanten“ i vinduet Hulmønster, og flyt hullerne indad med „Margen til fladens kant“. Margenen regnes nu kun fra yderkanten.\n\nFør forsvandt huller, så snart de kom tættere på den indre kant end margenen. Nu kan de komme næsten helt hen til den; mindst 0,4 mm bliver altid stående. Er der ikke plads til nogle af dem, siger vinduet, hvor mange der blev udeladt."
+      "en": "If you made a bundle larger or smaller as a whole, some of its parts were exported with their old wall thickness: tubes, springs, hinges and pipe fittings, for example. STL, 3MF, OBJ and STEP files now match what you see, and so do the print check, the layer view and the weight estimate.\n\nIf you exported such a bundle before, export it once more.\n\n“Separate Parts” now also keeps such parts exactly as shown; their settings are gone then. To keep the settings, use “Ungroup” instead.",
+      "de": "Hast du ein Bündel als Ganzes größer oder kleiner gemacht, kamen manche Teile mit ihrer alten Wandstärke in die Datei, zum Beispiel Rohre, Federn, Scharniere und Rohrverbinder. STL, 3MF, OBJ und STEP entsprechen jetzt dem, was du siehst, ebenso die Druckprüfung, die Schichtansicht und die Gewichtsschätzung.\n\nHast du so ein Bündel schon exportiert, exportiere es am besten noch einmal.\n\n„Teile trennen“ lässt solche Teile jetzt ebenfalls genau so, wie sie angezeigt werden; ihre Einstellungen haben sie dann nicht mehr. Willst du die Einstellungen behalten, nimm „Gruppierung aufheben“.",
+      "da": "Har du gjort et bundt større eller mindre som helhed, kom nogle af delene i filen med deres gamle vægtykkelse, for eksempel rør, fjedre, hængsler og rørfittings. STL, 3MF, OBJ og STEP svarer nu til det, du ser, og det gør printkontrollen, lagvisningen og vægtoverslaget også.\n\nHar du allerede eksporteret sådan et bundt, så eksportér det igen.\n\n„Adskil dele“ beholder nu også sådanne dele præcis som vist; deres indstillinger er så væk. Vil du beholde indstillingerne, så brug „Opdel gruppe“."
+    }
+  },
+  {
+    "topic": {
+      "en": "Corrected",
+      "de": "Berichtigt",
+      "da": "Rettet"
+    },
+    "title": {
+      "en": "Dovetail as a hole: shown as it cuts",
+      "de": "Schwalbenschwanz als Aussparung: gezeigt, wie er schneidet",
+      "da": "Svalehale som hul: vist, som den skærer"
+    },
+    "body": {
+      "en": "A dovetail or profile bar becomes a little larger when you make it a hole, so the other half slides in. In a group, the view squeezed it into the old size, and everything beside it looked shifted. The view now matches the cut.\n\nThe status line also tells you how much larger the hole is on each side. If you only need a trapezoid, set Clearance as a hole to 0.",
+      "de": "Ein Schwalbenschwanz oder Profilstab wird als Aussparung etwas größer, damit das Gegenstück hineinpasst. In einer Gruppe wurde er dabei in die alte Größe gestaucht gezeigt, und alles daneben wirkte verschoben. Jetzt stimmt die Ansicht mit dem Schnitt überein.\n\nDie Statuszeile sagt außerdem, wie viel größer die Aussparung auf jeder Seite ist. Brauchst du nur ein Trapez, stelle Spiel als Aussparung auf 0.",
+      "da": "En svalehale eller profilstang bliver lidt større, når du gør den til et hul, så den anden halvdel kan glide ind. I en gruppe blev den vist presset ind i den gamle størrelse, og alt ved siden af så forskudt ud. Nu passer visningen med udskæringen.\n\nStatuslinjen fortæller også, hvor meget større hullet er på hver side. Har du kun brug for et trapez, så sæt Frirum som hul til 0."
     },
     "guide": {
-      "section": "holePattern"
+      "section": "faqHoleRoom"
+    }
+  },
+  {
+    "topic": {
+      "en": "Corrected",
+      "de": "Berichtigt",
+      "da": "Rettet"
+    },
+    "title": {
+      "en": "Resizing: parts lying on their side stay on the plate",
+      "de": "Größe ändern: Liegende Teile bleiben auf der Platte",
+      "da": "Ændre størrelse: liggende dele bliver på pladen"
+    },
+    "body": {
+      "en": "– A lying SKÅDIS or Gridfinity part no longer floats or sinks when you open a group you resized, or take back a fillet on it.\n– “Duplicate” with repeat carries inner measures along, for example those of a pipe clamp, when you resized the first copy with its proportions kept.\n– The rungs, rails and hoops of a caged ladder grow with it.\n– Sloped holes along the edge of a face no longer go missing on one side.\n– With “Keep proportions”, a typed size now scales a pipe clamp, an egg in halves and SKÅDIS parts evenly too.\n– “Match size” no longer pushes standing connectors and lying knobs or pulleys through the plate.",
+      "de": "– Ein liegendes SKÅDIS- oder Gridfinity-Teil schwebt nicht mehr und sinkt nicht mehr ein, wenn du eine in der Größe geänderte Gruppe öffnest oder eine Verrundung zurücknimmst.\n– „Duplizieren“ mit Wiederholen nimmt innere Maße mit, zum Beispiel die einer Rohrschelle, wenn du die erste Kopie mit gleichen Proportionen vergrößert hast.\n– Sprossen, Holme und Bügel einer Steigleiter mit Rückenschutz wachsen mit.\n– Geneigte Löcher am Rand einer Fläche fehlen nicht mehr auf einer Seite.\n– Mit „Proportionen beibehalten“ skaliert eine eingetippte Größe jetzt auch Rohrschelle, Ei in Hälften und SKÅDIS-Teile gleichmäßig.\n– „Größe angleichen“ drückt stehende Verbinder und liegende Drehknöpfe oder Riemenscheiben nicht mehr durch die Platte.",
+      "da": "– En liggende SKÅDIS- eller Gridfinity-del svæver eller synker ikke længere, når du åbner en gruppe, du har ændret størrelse på, eller fortryder en afrunding.\n– „Duplikér“ med gentagelse tager de indre mål med, for eksempel en rørbøjles, når du har ændret den første kopi med samme proportioner.\n– Trin, vanger og bøjler på en stige med rygbøjler vokser med.\n– Skrå huller langs kanten af en flade mangler ikke længere i den ene side.\n– Med „Bevar proportioner“ skalerer en indtastet størrelse nu også en rørbøjle, et æg i halvdele og SKÅDIS-dele jævnt.\n– „Tilpas størrelse“ skubber ikke længere stående forbindere og liggende knapper eller remskiver gennem pladen."
+    },
+    "guide": {
+      "chapter": "select"
+    }
+  },
+  {
+    "topic": {
+      "en": "Corrected",
+      "de": "Berichtigt",
+      "da": "Rettet"
+    },
+    "title": {
+      "en": "SVG drawings come in at their true size",
+      "de": "SVG-Zeichnungen kommen in wahrer Größe herein",
+      "da": "SVG-tegninger kommer ind i den rigtige størrelse"
+    },
+    "body": {
+      "en": "Some programs save an SVG with measures in mm, cm, inches or points but without a viewBox. Such a drawing came in far too large: a 50 mm plate was 177 mm wide. Now it has the size that is written in the file. Drawings without units come in as before, and nothing changes in your saved designs.\n\nIf an SVG holds nothing but text, layerling now says what to do: convert the text to paths in your drawing program.",
+      "de": "Manche Programme speichern eine SVG mit Maßen in mm, cm, Zoll oder Punkt, aber ohne viewBox. Solche Zeichnungen kamen viel zu groß herein: Eine 50-mm-Platte war 177 mm breit. Jetzt hat sie die Größe, die in der Datei steht. Zeichnungen ohne Einheiten kommen herein wie bisher, und an deinen gespeicherten Entwürfen ändert sich nichts.\n\nEnthält eine SVG nur Text, sagt layerling jetzt, was zu tun ist: den Text im Zeichenprogramm in Pfade umwandeln.",
+      "da": "Nogle programmer gemmer en SVG med mål i mm, cm, tommer eller punkter, men uden viewBox. Sådanne tegninger kom alt for store ind: En plade på 50 mm var 177 mm bred. Nu har den den størrelse, der står i filen. Tegninger uden enheder kommer ind som før, og dine gemte designs ændrer sig ikke.\n\nIndeholder en SVG kun tekst, siger layerling nu, hvad du skal gøre: konverter teksten til kurver i dit tegneprogram."
+    },
+    "guide": {
+      "section": "importing"
     }
   },
   {
@@ -510,66 +570,6 @@
     },
     "guide": {
       "section": "threads"
-    }
-  },
-  {
-    "topic": {
-      "en": "Corrected",
-      "de": "Berichtigt",
-      "da": "Rettet"
-    },
-    "title": {
-      "en": "Resizing: parts lying on their side stay on the plate",
-      "de": "Größe ändern: Liegende Teile bleiben auf der Platte",
-      "da": "Ændre størrelse: liggende dele bliver på pladen"
-    },
-    "body": {
-      "en": "– A lying SKÅDIS or Gridfinity part no longer floats or sinks when you open a group you resized, or take back a fillet on it.\n– “Duplicate” with repeat carries inner measures along, for example those of a pipe clamp, when you resized the first copy with its proportions kept.\n– The rungs, rails and hoops of a caged ladder grow with it.\n– Sloped holes along the edge of a face no longer go missing on one side.\n– With “Keep proportions”, a typed size now scales a pipe clamp, an egg in halves and SKÅDIS parts evenly too.\n– “Match size” no longer pushes standing connectors and lying knobs or pulleys through the plate.",
-      "de": "– Ein liegendes SKÅDIS- oder Gridfinity-Teil schwebt nicht mehr und sinkt nicht mehr ein, wenn du eine in der Größe geänderte Gruppe öffnest oder eine Verrundung zurücknimmst.\n– „Duplizieren“ mit Wiederholen nimmt innere Maße mit, zum Beispiel die einer Rohrschelle, wenn du die erste Kopie mit gleichen Proportionen vergrößert hast.\n– Sprossen, Holme und Bügel einer Steigleiter mit Rückenschutz wachsen mit.\n– Geneigte Löcher am Rand einer Fläche fehlen nicht mehr auf einer Seite.\n– Mit „Proportionen beibehalten“ skaliert eine eingetippte Größe jetzt auch Rohrschelle, Ei in Hälften und SKÅDIS-Teile gleichmäßig.\n– „Größe angleichen“ drückt stehende Verbinder und liegende Drehknöpfe oder Riemenscheiben nicht mehr durch die Platte.",
-      "da": "– En liggende SKÅDIS- eller Gridfinity-del svæver eller synker ikke længere, når du åbner en gruppe, du har ændret størrelse på, eller fortryder en afrunding.\n– „Duplikér“ med gentagelse tager de indre mål med, for eksempel en rørbøjles, når du har ændret den første kopi med samme proportioner.\n– Trin, vanger og bøjler på en stige med rygbøjler vokser med.\n– Skrå huller langs kanten af en flade mangler ikke længere i den ene side.\n– Med „Bevar proportioner“ skalerer en indtastet størrelse nu også en rørbøjle, et æg i halvdele og SKÅDIS-dele jævnt.\n– „Tilpas størrelse“ skubber ikke længere stående forbindere og liggende knapper eller remskiver gennem pladen."
-    },
-    "guide": {
-      "chapter": "select"
-    }
-  },
-  {
-    "topic": {
-      "en": "Corrected",
-      "de": "Berichtigt",
-      "da": "Rettet"
-    },
-    "title": {
-      "en": "SVG drawings come in at their true size",
-      "de": "SVG-Zeichnungen kommen in wahrer Größe herein",
-      "da": "SVG-tegninger kommer ind i den rigtige størrelse"
-    },
-    "body": {
-      "en": "Some programs save an SVG with measures in mm, cm, inches or points but without a viewBox. Such a drawing came in far too large: a 50 mm plate was 177 mm wide. Now it has the size that is written in the file. Drawings without units come in as before, and nothing changes in your saved designs.\n\nIf an SVG holds nothing but text, layerling now says what to do: convert the text to paths in your drawing program.",
-      "de": "Manche Programme speichern eine SVG mit Maßen in mm, cm, Zoll oder Punkt, aber ohne viewBox. Solche Zeichnungen kamen viel zu groß herein: Eine 50-mm-Platte war 177 mm breit. Jetzt hat sie die Größe, die in der Datei steht. Zeichnungen ohne Einheiten kommen herein wie bisher, und an deinen gespeicherten Entwürfen ändert sich nichts.\n\nEnthält eine SVG nur Text, sagt layerling jetzt, was zu tun ist: den Text im Zeichenprogramm in Pfade umwandeln.",
-      "da": "Nogle programmer gemmer en SVG med mål i mm, cm, tommer eller punkter, men uden viewBox. Sådanne tegninger kom alt for store ind: En plade på 50 mm var 177 mm bred. Nu har den den størrelse, der står i filen. Tegninger uden enheder kommer ind som før, og dine gemte designs ændrer sig ikke.\n\nIndeholder en SVG kun tekst, siger layerling nu, hvad du skal gøre: konverter teksten til kurver i dit tegneprogram."
-    },
-    "guide": {
-      "section": "importing"
-    }
-  },
-  {
-    "topic": {
-      "en": "Corrected",
-      "de": "Berichtigt",
-      "da": "Rettet"
-    },
-    "title": {
-      "en": "Dovetail as a hole: shown as it cuts",
-      "de": "Schwalbenschwanz als Aussparung: gezeigt, wie er schneidet",
-      "da": "Svalehale som hul: vist, som den skærer"
-    },
-    "body": {
-      "en": "A dovetail or profile bar becomes a little larger when you make it a hole, so the other half slides in. In a group, the view squeezed it into the old size, and everything beside it looked shifted. The view now matches the cut.\n\nThe status line also tells you how much larger the hole is on each side. If you only need a trapezoid, set Clearance as a hole to 0.",
-      "de": "Ein Schwalbenschwanz oder Profilstab wird als Aussparung etwas größer, damit das Gegenstück hineinpasst. In einer Gruppe wurde er dabei in die alte Größe gestaucht gezeigt, und alles daneben wirkte verschoben. Jetzt stimmt die Ansicht mit dem Schnitt überein.\n\nDie Statuszeile sagt außerdem, wie viel größer die Aussparung auf jeder Seite ist. Brauchst du nur ein Trapez, stelle Spiel als Aussparung auf 0.",
-      "da": "En svalehale eller profilstang bliver lidt større, når du gør den til et hul, så den anden halvdel kan glide ind. I en gruppe blev den vist presset ind i den gamle størrelse, og alt ved siden af så forskudt ud. Nu passer visningen med udskæringen.\n\nStatuslinjen fortæller også, hvor meget større hullet er på hver side. Har du kun brug for et trapez, så sæt Frirum som hul til 0."
-    },
-    "guide": {
-      "section": "faqHoleRoom"
     }
   }
 ]
