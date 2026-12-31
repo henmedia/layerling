@@ -142,8 +142,12 @@ export async function loadRepairing<T>(load: () => Promise<T>, { dataOnly = fals
 
 /** Tells the open page that a program file could not be loaded, so it can check for a newer version at once. */
 export function reportProgramFileMissing(detail: unknown): void {
-  if (typeof window !== "undefined" && typeof window.dispatchEvent === "function" && typeof CustomEvent === "function") {
-    window.dispatchEvent(new CustomEvent(PROGRAM_FILE_MISSING_EVENT, { detail: String(detail ?? "") }));
+  try {
+    if (typeof CustomEvent === "function") {
+      window.dispatchEvent(new CustomEvent(PROGRAM_FILE_MISSING_EVENT, { detail: String(detail ?? "") }));
+    }
+  } catch {
+    // No window in a worker.
   }
 }
 
