@@ -147,7 +147,7 @@ Every shape of the library in its sections, with its picture and name. The butto
 | {{ui:shape.gear}} | Builds spur, helical, herringbone, bevel, internal ring, rack, worm, worm wheel and ratchet gears under {{ui:inspector.gearType}}. Mating gears need the same {{ui:prop.gearModule}} to mesh. |
 | {{ui:shape.wormGearSet}} | Places a matching worm and curved worm wheel already lined up in mesh for compact right-angle drives with high gear reduction. |
 | {{ui:shape.hirth}} | A toothed coupling disc that locks together with a flipped copy of itself at fixed angles. Switch {{ui:prop.hirthProfile}} to {{ui:hirth.profileSaw}} for a one-way ratchet. |
-| {{ui:shape.pulley}} | A GT2 timing-belt or V-belt pulley with flanges, hub and motor-shaft or bearing bore. Choose the belt type under {{ui:prop.pulleyGroove}} and add a bearing seat under {{ui:prop.pulleyBearing}}. |
+| {{ui:shape.pulley}} | A GT2/HTD/T5/AT5 timing-belt or V-belt pulley with flanges, hub and motor-shaft or bearing bore. Choose the belt type under {{ui:prop.pulleyGroove}} and add a bearing seat under {{ui:prop.pulleyBearing}}. |
 | {{ui:shape.ropePulley}} | A grooved pulley wheel with a round channel and side flanges for cords, strings and cables, with an optional {{ui:prop.pulleyBearing}}. |
 | {{ui:shape.bearing}} | A print-in-place plain bearing of two captive rings that turns without supports. Pick a {{ui:prop.bearingPreset}} such as 608 and tune {{ui:prop.bearingClearance}} for your printer. |
 
@@ -745,6 +745,8 @@ Example (N scale): 12 × 8 mm with a 0.8 mm frame, railings on all four edges an
 ![An assembled antenna mast from a base plate, section and top beside single parts on the build plate, with the lattice tower settings on the right.](shot:lattice-tower)
 
 Parts with the same {{ui:latticeTower.plan}}, {{ui:latticeTower.face}}, {{ui:latticeTower.leg}} and pins fit on each other. The pins on the legs of one part go into the holes under the next. Print a base plate, as many sections as you like and a top, and put them together. A {{ui:latticeTower.pin}} of 0 leaves pins and holes out.
+
+For a model railway, first choose the {{ui:archPart.scale}}: every measure of the tower follows it, only {{ui:latticeTower.play}} and {{ui:latticeTower.bolt}} stay. Then type the size you want as the real size divided by the scale, for example `50ft/160` at N. In small scales the rods would be too thin to print, so {{ui:latticeTower.minRod}} then goes to 0.8 mm. The mast turns out a little stouter than the real one, and its legs have no room for pins.
 
 {{ui:latticeTower.bracing}} sets how the legs are joined. The bays are spread evenly, none higher than {{ui:latticeTower.bay}}. A large {{ui:latticeTower.end}} keeps the legs bare at both ends, for example to set them into a foundation.
 

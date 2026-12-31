@@ -147,7 +147,7 @@ layerling의 모든 파트는 도형에서 시작합니다. 도형을 조합하�
 | {{ui:shape.gear}} | {{ui:inspector.gearType}} 설정으로 평기어, 헬리컬 기어, 헤링본 기어, 베벨 기어, 내접 기어, 랙, 웜, 웜휠, 래칫 기어를 만듭니다. 맞물리는 기어는 {{ui:prop.gearModule}} 값이 같아야 합니다. |
 | {{ui:shape.wormGearSet}} | 높은 감속비의 소형 직각 구동을 바로 만들 수 있도록 웜과 곡면 웜휠을 맞물린 상태로 나란히 배치합니다. |
 | {{ui:shape.hirth}} | 뒤집은 복제본과 정해진 각도마다 맞물려 잠기는 톱니형 커플링 원반입니다. {{ui:prop.hirthProfile}} 항목을 {{ui:hirth.profileSaw}} 값으로 바꾸면 한 방향 래칫이 됩니다. |
-| {{ui:shape.pulley}} | 플랜지, 허브, 모터 축 또는 베어링 구멍을 갖춘 GT2 타이밍 벨트 및 V-벨트 풀리입니다. {{ui:prop.pulleyGroove}} 항목에서 벨트 종류를 고르고 {{ui:prop.pulleyBearing}} 설정으로 베어링 자리를 추가하세요. |
+| {{ui:shape.pulley}} | 플랜지, 허브, 모터 축 또는 베어링 구멍을 갖춘 GT2/HTD/T5/AT5 타이밍 벨트 및 V-벨트 풀리입니다. {{ui:prop.pulleyGroove}} 항목에서 벨트 종류를 고르고 {{ui:prop.pulleyBearing}} 설정으로 베어링 자리를 추가하세요. |
 | {{ui:shape.ropePulley}} | 줄, 끈, 케이블용 둥근 홈과 양옆 플랜지가 있는 도르래 휠이며, 선택적으로 {{ui:prop.pulleyBearing}} 자리도 넣을 수 있습니다. |
 | {{ui:shape.bearing}} | 서포트 없이 한 번에 출력되어 돌아가는 두 개의 결합 링 구조 일체형 평베어링입니다. 608 같은 {{ui:prop.bearingPreset}} 규격을 고르고 프린터에 맞춰 {{ui:prop.bearingClearance}} 유격을 조절하세요. |
 
@@ -745,6 +745,8 @@ Z 방향으로 층층이 쌓은 복사본(격자나 링 더미 등)은 표면 �
 ![빌드 플레이트 위에 받침판, 구간, 상단을 조립한 안테나 마스트와 개별 부품이 나란히 놓여 있고, 오른쪽에 격자 철탑 설정이 표시되어 있습니다.](shot:lattice-tower)
 
 {{ui:latticeTower.plan}}, {{ui:latticeTower.face}}, {{ui:latticeTower.leg}}, 핀이 같은 부품은 서로 쌓을 수 있습니다. 한 부품의 다리 위에 있는 핀이 다음 부품 아래의 구멍에 들어갑니다. 바닥판 하나, 원하는 만큼의 중간 구간, 상단 구간 하나를 출력해 조립하세요. {{ui:latticeTower.pin}} 값을 0으로 하면 핀과 구멍이 없어집니다.
+
+철도 모형이라면 먼저 {{ui:archPart.scale}} 항목을 고릅니다. 탑의 모든 치수가 함께 바뀌고 {{ui:latticeTower.play}} 및 {{ui:latticeTower.bolt}} 값만 그대로입니다. 그런 다음 원하는 치수를 실제 치수 나누기 축척으로 입력합니다. N이라면 예를 들어 `50ft/160`입니다. 작은 축척에서는 막대가 너무 얇아 출력할 수 없으므로 {{ui:latticeTower.minRod}} 값이 0.8 mm로 바뀝니다. 탑은 실물보다 조금 굵어지고 다리에 핀이 들어갈 자리는 없습니다.
 
 {{ui:latticeTower.bracing}}은 다리를 잇는 방식을 정합니다. 칸은 고르게 나뉘며 어느 칸도 {{ui:latticeTower.bay}}보다 높지 않습니다. {{ui:latticeTower.end}} 값을 크게 하면 다리 양 끝이 비어 있어, 예를 들어 기초에 심을 수 있습니다.
 

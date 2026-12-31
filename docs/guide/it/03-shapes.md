@@ -147,7 +147,7 @@ Tutte le forme della libreria nelle loro sezioni, ciascuna con immagine e nome. 
 | {{ui:shape.gear}} | Genera ingranaggi dritti, elicoidali, a lisca di pesce, conici, corone interne, cremaliere, viti senza fine, ruote elicoidali e ruote a cricchetto sotto {{ui:inspector.gearType}}. Gli ingranaggi accoppiati devono avere lo stesso {{ui:prop.gearModule}}. |
 | {{ui:shape.wormGearSet}} | Posiziona una vite senza fine e la corrispondente ruota curva già allineate in presa per rinvii compatti ad angolo retto con elevato rapporto di riduzione. |
 | {{ui:shape.hirth}} | Un disco di giunto dentato che si blocca con una copia capovolta di sé stesso ad angoli fissi. Imposta {{ui:prop.hirthProfile}} su {{ui:hirth.profileSaw}} per una ruota libera unidirezionale. |
-| {{ui:shape.pulley}} | Una puleggia per cinghia dentata GT2 o trapezoidale con flange, mozzo e foro per albero motore o cuscinetto. Scegli la gola sotto {{ui:prop.pulleyGroove}} e aggiungi la sede cuscinetto sotto {{ui:prop.pulleyBearing}}. |
+| {{ui:shape.pulley}} | Una puleggia per cinghia dentata GT2/HTD/T5/AT5 o trapezoidale con flange, mozzo e foro per albero motore o cuscinetto. Scegli la gola sotto {{ui:prop.pulleyGroove}} e aggiungi la sede cuscinetto sotto {{ui:prop.pulleyBearing}}. |
 | {{ui:shape.ropePulley}} | Una carrucola con gola tonda e flange laterali per cordini, funi e cavi, con {{ui:prop.pulleyBearing}} opzionale. |
 | {{ui:shape.bearing}} | Un cuscinetto radente stampato in un pezzo di due anelli prigionieri che ruota senza supporti. Scegli una misura da {{ui:prop.bearingPreset}} come 608 e regola {{ui:prop.bearingClearance}} per la tua stampante. |
 
@@ -745,6 +745,8 @@ Esempio (scala N): 12 × 8 mm con un telaio di 0,8 mm, parapetti su tutti e quat
 ![Un traliccio per antenne montato da piastra di base, sezione e punta accanto ai singoli pezzi sul piano di costruzione, con le impostazioni del traliccio a destra.](shot:lattice-tower)
 
 Le parti con gli stessi valori di {{ui:latticeTower.plan}}, {{ui:latticeTower.face}}, {{ui:latticeTower.leg}} e perni si incastrano una sull'altra. I perni sulle gambe di una parte entrano nei fori sotto la successiva. Stampa una piastra di base, quanti moduli vuoi e una testa, poi montali. Con 0 in {{ui:latticeTower.pin}} perni e fori non ci sono.
+
+Per un plastico ferroviario scegli prima {{ui:archPart.scale}}: tutte le misure del traliccio la seguono, restano solo {{ui:latticeTower.play}} e {{ui:latticeTower.bolt}}. Poi scrivi la misura che vuoi come misura reale divisa per la scala, per esempio `50ft/160` in N. Nelle scale piccole le aste sarebbero troppo sottili da stampare, quindi {{ui:latticeTower.minRod}} passa a 0,8 mm. Il traliccio risulta un po' più robusto di quello vero e nelle gambe non c'è posto per i perni.
 
 {{ui:latticeTower.bracing}} stabilisce come sono unite le gambe. I campi sono distribuiti in modo uniforme e nessuno è più alto di {{ui:latticeTower.bay}}. Un valore grande in {{ui:latticeTower.end}} lascia libere le gambe alle due estremità, per esempio per una fondazione.
 

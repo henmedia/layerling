@@ -134,7 +134,7 @@ function randomCustomizationForKind(kind: ShapeKind, rng: () => number): Record<
     c.bevelHelixAngle = maybe(rng, () => randNum(rng, -45, 45));
     c.ringRackHelixAngle = maybe(rng, () => randNum(rng, -45, 45));
     c.ringRackHerringbone = maybe(rng, () => randBool(rng));
-    c.boreForm = maybe(rng, () => pick(rng, ["round", "d", "doubleD", "spline"]));
+    c.boreForm = maybe(rng, () => pick(rng, ["round", "d", "doubleD", "spline", "keyway"]));
   }
   if (kind === "thread") {
     c.threadRole = maybe(rng, () => pick(rng, ["rod", "screw", "nut", "bore"]));

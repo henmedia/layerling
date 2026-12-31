@@ -192,6 +192,7 @@ export type ShelfConnectorPlan = {
   screwHole: number;
   screwHead: number;
   standOnCorner: boolean;
+  countersinkInside: boolean;
   baseScrewCountersinkDepth: number;
   baseScrewEffectiveHead: number;
   sideScrewCountersinkDepth: number;
@@ -380,6 +381,8 @@ export function shelfConnectorPlan(fields: ShelfConnectorFields = {}): ShelfConn
   const screwHole = round4(clamp(finite(fields.shelfConnectorScrewHole, DEFAULT_SHELF_CONNECTOR_SCREW_HOLE), SHELF_CONNECTOR_MIN_SCREW_HOLE, SHELF_CONNECTOR_MAX_SCREW_HOLE));
   const screwHead = round4(clamp(finite(fields.shelfConnectorScrewHead, DEFAULT_SHELF_CONNECTOR_SCREW_HEAD), screwHole, SHELF_CONNECTOR_MAX_SCREW_HEAD));
 
+  // The heads sit flush in the faces the boards rest on (Discussion #3263) instead of the outer faces.
+  const countersinkInside = Boolean(fields.shelfConnectorCountersinkInside);
   const desiredCsDepth = Math.max(0, (screwHead - screwHole) / 2);
   const baseScrewCountersinkDepth = round4(Math.min(desiredCsDepth, Math.max(0, base - SHELF_CONNECTOR_MIN_COUNTERSINK_LAND)));
   const baseScrewEffectiveHead = round4(screwHole + 2 * baseScrewCountersinkDepth);
@@ -394,6 +397,7 @@ export function shelfConnectorPlan(fields: ShelfConnectorFields = {}): ShelfConn
     bottom: round4(armBoards.bottom + clearance),
     side: round4(armBoards.side + clearance),
   };
+  const insideBaseDepth = (arm: ShelfConnectorArm) => round4(Math.min(baseScrewCountersinkDepth, Math.max(0, (armChannels[arm] - screwHole) / 2 - 0.2)));
 
   if (type === "corner3d") {
     // Local corner frame (vertex at origin, growing toward +x, +y, +z):
@@ -518,6 +522,7 @@ export function shelfConnectorPlan(fields: ShelfConnectorFields = {}): ShelfConn
       screwHole,
       screwHead,
       standOnCorner,
+      countersinkInside,
       baseScrewCountersinkDepth,
       baseScrewEffectiveHead,
       sideScrewCountersinkDepth,
@@ -627,11 +632,11 @@ export function shelfConnectorPlan(fields: ShelfConnectorFields = {}): ShelfConn
   const sideScrews: ShelfConnectorSideScrew[] = [];
   const omittedSideScrews: ShelfConnectorSideScrewOmission[] = [];
 
-  const minArmForBase = ceil2(baseScrewEffectiveHead + 2 * SHELF_CONNECTOR_SCREW_EDGE_MARGIN);
   const minBoardForBase = ceil2(
     Math.max(
       screwHole + SHELF_CONNECTOR_BASE_SCREW_BOARD_MARGIN,
-      baseScrewEffectiveHead + 2 * SHELF_CONNECTOR_SCREW_EDGE_MARGIN - clearance - 2 * wall,
+      // Inside, a wide head gets a shallower cone on the floor instead (insideBaseDepth), so it asks for no more board.
+      countersinkInside ? 0 : baseScrewEffectiveHead + 2 * SHELF_CONNECTOR_SCREW_EDGE_MARGIN - clearance - 2 * wall,
     ),
   );
   const minGripForSide = ceil2(sideScrewEffectiveHead + 2 * SHELF_CONNECTOR_SCREW_EDGE_MARGIN);
@@ -642,6 +647,9 @@ export function shelfConnectorPlan(fields: ShelfConnectorFields = {}): ShelfConn
 
     // Base screw position: on channel axis, in the middle of the arm length.
     if (baseScrewsEnabled) {
+      // Inside, the head on this arm's floor may be narrower than the typed one, and then needs less arm.
+      const floorHead = countersinkInside ? round4(screwHole + 2 * insideBaseDepth(arm)) : baseScrewEffectiveHead;
+      const minArmForBase = ceil2(floorHead + 2 * SHELF_CONNECTOR_SCREW_EDGE_MARGIN);
       const armTooShort = armLength + 1e-6 < minArmForBase;
       const boardTooThin = board + 1e-6 < minBoardForBase;
       if (armTooShort || boardTooThin) {
@@ -673,8 +681,9 @@ export function shelfConnectorPlan(fields: ShelfConnectorFields = {}): ShelfConn
           x: bx,
           z: bz,
           holeDiameter: screwHole,
-          effectiveHead: baseScrewEffectiveHead,
-          countersinkDepth: baseScrewCountersinkDepth,
+          // Inside, the head lies on the channel floor and has to stay between its walls.
+          effectiveHead: floorHead,
+          countersinkDepth: countersinkInside ? insideBaseDepth(arm) : baseScrewCountersinkDepth,
         });
       }
     }
@@ -760,6 +769,7 @@ export function shelfConnectorPlan(fields: ShelfConnectorFields = {}): ShelfConn
     screwHole,
     screwHead,
     standOnCorner,
+    countersinkInside,
     baseScrewCountersinkDepth,
     baseScrewEffectiveHead,
     sideScrewCountersinkDepth,
@@ -1330,6 +1340,7 @@ function buildCorner3dGeometry(plan: ShelfConnectorPlan): THREE.BufferGeometry {
   const { wall: w, armLength: L, brace, braceSize } = plan;
   const r = brace === "none" ? 0 : braceSize;
   const { ax, ay, az, bx, by, bz, ex, ey, ez, footD, standOnCorner, matrix12, screws } = c3;
+  const inside = plan.countersinkInside;
   const [m0, m1, m2, m3, m4, m5, m6, m7, m8, m9, m10, m11] = matrix12;
 
   const positions: number[] = [];
@@ -1530,7 +1541,7 @@ function buildCorner3dGeometry(plan: ShelfConnectorPlan): THREE.BufferGeometry {
     } else {
       outerContour = [[0, 0], [eU, 0], ...farCurve, [0, eV]];
     }
-    const outerHoles = screw ? [circleUV(screw.u, screw.v, screw.effectiveHead / 2)] : [];
+    const outerHoles = screw ? [circleUV(screw.u, screw.v, (inside ? screw.holeDiameter : screw.effectiveHead) / 2)] : [];
     pushPlanarUV(0, outerContour, outerHoles, nMinus);
 
     // 2. Pocket clamping planes (n = w, n = aN) and inner-plate / pocket-back-wall plane (n = bN).
@@ -1542,9 +1553,9 @@ function buildCorner3dGeometry(plan: ShelfConnectorPlan): THREE.BufferGeometry {
       : [[bU, bV], [eU, bV], ...farCurve, [bU, eV]];
 
     const planeLevels: Array<{ nCoord: number; normal: [number, number, number]; holeR: number }> = [
-      { nCoord: w, normal: nPlus, holeR: screw ? screw.holeDiameter / 2 : 0 },
-      { nCoord: aN, normal: nMinus, holeR: screw ? screw.holeDiameter / 2 : 0 },
-      { nCoord: bN, normal: nPlus, holeR: screw ? screw.effectiveHead / 2 : 0 },
+      { nCoord: w, normal: nPlus, holeR: screw ? (inside ? screw.effectiveHead : screw.holeDiameter) / 2 : 0 },
+      { nCoord: aN, normal: nMinus, holeR: screw ? (inside ? screw.effectiveHead : screw.holeDiameter) / 2 : 0 },
+      { nCoord: bN, normal: nPlus, holeR: screw ? (inside ? screw.holeDiameter : screw.effectiveHead) / 2 : 0 },
     ];
     for (const lvl of planeLevels) {
       const holes = screw && lvl.holeR > 0 ? [circleUV(screw.u, screw.v, lvl.holeR)] : [];
@@ -1614,7 +1625,7 @@ function buildCorner3dGeometry(plan: ShelfConnectorPlan): THREE.BufferGeometry {
       }
     }
 
-    // 5. Screw hole interiors through outer plate (0..w, countersunk on 0) and inner plate (aN..bN, countersunk on bN).
+    // 5. Screw hole interiors through outer plate (0..w) and inner plate (aN..bN), countersunk on their outer or slot faces.
     if (screw) {
       const rOuter = screw.effectiveHead / 2;
       const rInner = screw.holeDiameter / 2;
@@ -1622,26 +1633,21 @@ function buildCorner3dGeometry(plan: ShelfConnectorPlan): THREE.BufferGeometry {
         circleUV(screw.u, screw.v, radius).map(([u, v]) => toLocal(u, v, nCoord));
       const cAt = (nCoord: number) => toLocal(screw.u, screw.v, nCoord);
 
-      const out0 = ringAt(0, rOuter);
-      const outW = ringAt(w, rInner);
-      if (screw.countersinkDepth > 1e-6) {
-        const outMid = ringAt(screw.countersinkDepth, rInner);
-        pushRingBand(out0, outMid, cAt(0), cAt(screw.countersinkDepth));
-        pushRingBand(outMid, outW, cAt(screw.countersinkDepth), cAt(w));
-      } else {
-        pushRingBand(out0, outW, cAt(0), cAt(w));
-      }
-
-      const inA = ringAt(aN, rInner);
-      const inB = ringAt(bN, rOuter);
-      if (screw.countersinkDepth > 1e-6) {
-        const midN = bN - screw.countersinkDepth;
-        const inMid = ringAt(midN, rInner);
-        pushRingBand(inA, inMid, cAt(aN), cAt(midN));
-        pushRingBand(inMid, inB, cAt(midN), cAt(bN));
-      } else {
-        pushRingBand(inA, inB, cAt(aN), cAt(bN));
-      }
+      // The cone of each plate opens on its outer face, or on the slot face when the heads sit inside.
+      const plate = (from: number, to: number, coneAtFrom: boolean) => {
+        const start = ringAt(from, coneAtFrom ? rOuter : rInner);
+        const end = ringAt(to, coneAtFrom ? rInner : rOuter);
+        if (screw.countersinkDepth > 1e-6) {
+          const mid = coneAtFrom ? from + screw.countersinkDepth : to - screw.countersinkDepth;
+          const midRing = ringAt(mid, rInner);
+          pushRingBand(start, midRing, cAt(from), cAt(mid));
+          pushRingBand(midRing, end, cAt(mid), cAt(to));
+        } else {
+          pushRingBand(start, end, cAt(from), cAt(to));
+        }
+      };
+      plate(0, w, !inside);
+      plate(aN, bN, inside);
     }
   }
 
@@ -1671,6 +1677,7 @@ function buildCorner3dGeometry(plan: ShelfConnectorPlan): THREE.BufferGeometry {
 export function createShelfConnectorGeometry(fields: ShelfConnectorFields = {}): THREE.BufferGeometry {
   const plan = shelfConnectorPlan(fields);
   if (plan.type === "corner3d") return buildCorner3dGeometry(plan);
+  const inside = plan.countersinkInside;
   const paths = buildConnector2DPaths(plan, 0);
   const outerPts = samplePathToPoints(paths.outer);
   const channelPts = samplePathToPoints(paths.channel);
@@ -1770,7 +1777,7 @@ export function createShelfConnectorGeometry(fields: ShelfConnectorFields = {}):
   // 1. Base bottom face (y = 0) with underside base-screw holes (using strictly non-collinear corners).
   const outerChains = splitCollinearChains(outerPts);
   const outerBottomPts = outerChains.map((c) => c.start);
-  const baseBottomHoles = plan.baseScrews.map((s) => horizontalCircleXZ(s.x, s.z, s.effectiveHead / 2));
+  const baseBottomHoles = plan.baseScrews.map((s) => horizontalCircleXZ(s.x, s.z, (inside ? s.holeDiameter : s.effectiveHead) / 2));
   pushHorizontalFace(0, outerBottomPts, baseBottomHoles, false);
 
   // 2. Base outer vertical band (y = 0 .. base), fanning open-arm segments cleanly up to their split vertices at y = base.
@@ -1794,18 +1801,19 @@ export function createShelfConnectorGeometry(fields: ShelfConnectorFields = {}):
   }
 
   // 3. Channel floor face (y = base) with straight base-screw holes.
-  const baseTopHoles = plan.baseScrews.map((s) => horizontalCircleXZ(s.x, s.z, s.holeDiameter / 2));
+  const baseTopHoles = plan.baseScrews.map((s) => horizontalCircleXZ(s.x, s.z, (inside ? s.effectiveHead : s.holeDiameter) / 2));
   pushHorizontalFace(plan.base, channelPts, baseTopHoles, true);
 
   // 4. Base screw hole interiors (underside cone + vertical shaft cylinder).
   for (const screw of plan.baseScrews) {
     const rOuter = screw.effectiveHead / 2;
     const rInner = screw.holeDiameter / 2;
-    const bottomRing: Array<[number, number, number]> = horizontalCircleXZ(screw.x, screw.z, rOuter).map((p) => [p.x, 0, p.z]);
-    const topRing: Array<[number, number, number]> = horizontalCircleXZ(screw.x, screw.z, rInner).map((p) => [p.x, plan.base, p.z]);
+    const ringAt = (y: number, r: number): Array<[number, number, number]> => horizontalCircleXZ(screw.x, screw.z, r).map((p) => [p.x, y, p.z]);
+    const bottomRing = ringAt(0, inside ? rInner : rOuter);
+    const topRing = ringAt(plan.base, inside ? rOuter : rInner);
     if (screw.countersinkDepth > 1e-6) {
-      const midY = screw.countersinkDepth;
-      const midRing: Array<[number, number, number]> = horizontalCircleXZ(screw.x, screw.z, rInner).map((p) => [p.x, midY, p.z]);
+      const midY = inside ? plan.base - screw.countersinkDepth : screw.countersinkDepth;
+      const midRing = ringAt(midY, rInner);
       pushRingBand(bottomRing, midRing, [screw.x, 0, screw.z], [screw.x, midY, screw.z]);
       pushRingBand(midRing, topRing, [screw.x, midY, screw.z], [screw.x, plan.base, screw.z]);
     } else {
@@ -1827,7 +1835,7 @@ export function createShelfConnectorGeometry(fields: ShelfConnectorFields = {}):
         z: wallHole.outerZ,
         nx: wallHole.nx,
         nz: wallHole.nz,
-        radius: rOuter,
+        radius: inside ? rInner : rOuter,
         e1x,
         e1z,
       });
@@ -1837,7 +1845,7 @@ export function createShelfConnectorGeometry(fields: ShelfConnectorFields = {}):
         z: wallHole.innerZ,
         nx: -wallHole.nx,
         nz: -wallHole.nz,
-        radius: rInner,
+        radius: inside ? rOuter : rInner,
         e1x,
         e1z,
       });
@@ -1924,11 +1932,11 @@ export function createShelfConnectorGeometry(fields: ShelfConnectorFields = {}):
         }
         return ring;
       };
-      const outerRing = ringAt(wallHole.outerX, wallHole.outerZ, rOuter);
-      const innerRing = ringAt(wallHole.innerX, wallHole.innerZ, rInner);
+      const outerRing = ringAt(wallHole.outerX, wallHole.outerZ, inside ? rInner : rOuter);
+      const innerRing = ringAt(wallHole.innerX, wallHole.innerZ, inside ? rOuter : rInner);
       if (screw.countersinkDepth > 1e-6) {
-        const midX = wallHole.outerX - wallHole.nx * screw.countersinkDepth;
-        const midZ = wallHole.outerZ - wallHole.nz * screw.countersinkDepth;
+        const midX = inside ? wallHole.innerX + wallHole.nx * screw.countersinkDepth : wallHole.outerX - wallHole.nx * screw.countersinkDepth;
+        const midZ = inside ? wallHole.innerZ + wallHole.nz * screw.countersinkDepth : wallHole.outerZ - wallHole.nz * screw.countersinkDepth;
         const midRing = ringAt(midX, midZ, rInner);
         pushRingBand(outerRing, midRing, [wallHole.outerX, screw.y, wallHole.outerZ], [midX, screw.y, midZ]);
         pushRingBand(midRing, innerRing, [midX, screw.y, midZ], [wallHole.innerX, screw.y, wallHole.innerZ]);
@@ -2037,6 +2045,7 @@ export function shelfConnectorResolvedPatch(shape: WorkplaneShape, edits: Partia
     shelfConnectorBase: plan.base,
     shelfConnectorBaseScrews: plan.baseScrewsEnabled,
     shelfConnectorSideScrews: plan.sideScrewsEnabled,
+    shelfConnectorCountersinkInside: plan.countersinkInside,
     shelfConnectorScrewHole: plan.screwHole,
     shelfConnectorScrewHead: plan.screwHead,
   };

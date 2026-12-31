@@ -147,7 +147,7 @@ layerling でのパーツ作りは、どれもシェイプから始まります�
 | {{ui:shape.gear}} | {{ui:inspector.gearType}}で平歯車、はすば歯車、やまば歯車、かさ歯車、内歯車、ラック、ウォーム、ウォームホイール、ラチェットを作れます。噛み合わせる歯車同士は{{ui:prop.gearModule}}を同じ値にしてください。 |
 | {{ui:shape.wormGearSet}} | ウォームとカーブしたウォームホイールを噛み合った位置関係のまま配置し、省スペースで高減速比の直角ドライブをすぐ作れます。 |
 | {{ui:shape.hirth}} | 上下反転したコピー同士が一定角度ごとにガッチリ噛み合う歯付きカップリング円板です。{{ui:prop.hirthProfile}}を{{ui:hirth.profileSaw}}に切り替えると一方向ラチェットになります。 |
-| {{ui:shape.pulley}} | フランジ、ハブ、モーター軸またはベアリング用の穴を備えたGT2タイミングベルト・Vベルト用プーリーです。{{ui:prop.pulleyGroove}}でベルト種類を選び、{{ui:prop.pulleyBearing}}でベアリング座を追加できます。 |
+| {{ui:shape.pulley}} | フランジ、ハブ、モーター軸またはベアリング用の穴を備えたGT2/HTD/T5/AT5タイミングベルト・Vベルト用プーリーです。{{ui:prop.pulleyGroove}}でベルト種類を選び、{{ui:prop.pulleyBearing}}でベアリング座を追加できます。 |
 | {{ui:shape.ropePulley}} | ひも、ロープ、ワイヤー用の丸底溝と両側フランジを持つ滑車ホイールで、オプションで{{ui:prop.pulleyBearing}}も付けられます。 |
 | {{ui:shape.bearing}} | 外れない2つのリングがサポートなしで一体印刷できる滑り軸受です。608などの{{ui:prop.bearingPreset}}を選び、お使いのプリンターに合わせて{{ui:prop.bearingClearance}}を調整してください。 |
 
@@ -745,6 +745,8 @@ Z方向に層として積み重ねたコピー（格子やリングの積み重�
 ![ベースプレート、セクション、トップを組み合わせたアンテナマストと単体パーツをビルドプレート上に並べ、右側にトラス鉄塔の設定を表示した画面。](shot:lattice-tower)
 
 {{ui:latticeTower.plan}}、{{ui:latticeTower.face}}、{{ui:latticeTower.leg}}、ピンが同じパーツは積み重ねられます。下のパーツの脚の上にあるピンが、次のパーツの下の穴に入ります。ベースプレート、好きな数の中間部、頂部を印刷して組み立ててください。{{ui:latticeTower.pin}}を 0 にするとピンと穴がなくなります。
+
+鉄道模型では、まず{{ui:archPart.scale}}を選びます。タワーのすべての寸法が合わせて変わり、{{ui:latticeTower.play}}と{{ui:latticeTower.bolt}}だけはそのままです。次に、欲しい寸法を「実物の寸法÷縮尺」で入力します。N なら、たとえば `50ft/160` です。小さな縮尺では棒が細すぎて印刷できないため、{{ui:latticeTower.minRod}}が 0.8 mm になります。塔は実物より少し太めになり、脚にピンの入る余裕はありません。
 
 {{ui:latticeTower.bracing}}で脚のつなぎ方を決めます。区画は均等に並び、{{ui:latticeTower.bay}}より高くなることはありません。{{ui:latticeTower.end}}を大きくすると、脚の両端に何もない部分が残り、たとえば基礎に埋め込めます。
 

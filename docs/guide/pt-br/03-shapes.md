@@ -147,7 +147,7 @@ Todas as formas da biblioteca em suas seções, cada uma com imagem e nome. O bo
 | {{ui:shape.gear}} | Gera engrenagens retas, helicoidais, espinha de peixe, cônicas, coroas internas, cremalheiras, roscas sem-fim, coroas sem-fim e catracas em {{ui:inspector.gearType}}. Engrenagens acopladas precisam do mesmo {{ui:prop.gearModule}} para engrenar. |
 | {{ui:shape.wormGearSet}} | Posiciona um sem-fim e uma coroa curvada já alinhados e engrenados para transmissões compactas em ângulo reto com alta redução. |
 | {{ui:shape.hirth}} | Um disco de acoplamento dentado que trava com uma cópia invertida de si mesmo em ângulos fixos. Mude {{ui:prop.hirthProfile}} para {{ui:hirth.profileSaw}} para fazer uma catraca unidirecional. |
-| {{ui:shape.pulley}} | Uma polia de correia dentada GT2 ou correia em V com abas, cubo e furo para eixo de motor ou rolamento. Escolha o perfil em {{ui:prop.pulleyGroove}} e adicione alojamento de rolamento em {{ui:prop.pulleyBearing}}. |
+| {{ui:shape.pulley}} | Uma polia de correia dentada GT2/HTD/T5/AT5 ou correia em V com abas, cubo e furo para eixo de motor ou rolamento. Escolha o perfil em {{ui:prop.pulleyGroove}} e adicione alojamento de rolamento em {{ui:prop.pulleyBearing}}. |
 | {{ui:shape.ropePulley}} | Uma roldana com canal redondo e abas laterais para cordas, cordões e cabos, com opção de {{ui:prop.pulleyBearing}}. |
 | {{ui:shape.bearing}} | Um mancal deslizante impresso em peça única com dois anéis cativos que gira sem suportes. Escolha uma medida em {{ui:prop.bearingPreset}} como 608 e ajuste {{ui:prop.bearingClearance}} para a sua impressora. |
 
@@ -745,6 +745,8 @@ Exemplo (escala N): 12 × 8 mm com moldura de 0,8 mm, guarda-corpo nas quatro bo
 ![Um mastro de antena montado com placa de base, seção e topo ao lado de peças avulsas na placa de construção, com os ajustes da torre treliçada à direita.](shot:lattice-tower)
 
 Peças com os mesmos valores de {{ui:latticeTower.plan}}, {{ui:latticeTower.face}}, {{ui:latticeTower.leg}} e pinos se encaixam umas sobre as outras. Os pinos nas pernas de uma peça entram nos furos embaixo da seguinte. Imprima uma placa de base, quantos módulos quiser e um topo, e monte tudo. O valor 0 em {{ui:latticeTower.pin}} remove pinos e furos.
+
+Para uma maquete de ferromodelismo, escolha primeiro {{ui:archPart.scale}}: todas as medidas da torre acompanham, só {{ui:latticeTower.play}} e {{ui:latticeTower.bolt}} ficam. Depois digite a medida desejada como a medida real dividida pela escala, por exemplo `50ft/160` em N. Em escalas pequenas as barras seriam finas demais para imprimir, por isso {{ui:latticeTower.minRod}} passa para 0,8 mm. O mastro fica um pouco mais robusto que o real, e as pernas não têm espaço para pinos.
 
 {{ui:latticeTower.bracing}} define como as pernas são ligadas. Os vãos são distribuídos por igual, nenhum mais alto que {{ui:latticeTower.bay}}. Um valor grande em {{ui:latticeTower.end}} deixa as pernas livres nas duas pontas, por exemplo para uma fundação.
 

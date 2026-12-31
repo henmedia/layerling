@@ -147,7 +147,7 @@ Všechny tvary z knihovny v jejich oddílech, každý s obrázkem a názvem. Tla
 | {{ui:shape.gear}} | Vytvoří čelní, šikmá, šípová, kuželová i vnitřní ozubená kola, hřebeny, šneky, šneková kola a rohatky pod {{ui:inspector.gearType}}. Do sebe zapadající kola potřebují stejný {{ui:prop.gearModule}}. |
 | {{ui:shape.wormGearSet}} | Vloží sladěného šneka a prohnuté šnekové kolo už srovnané v záběru pro kompaktní úhlové pohony s velkým převodem. |
 | {{ui:shape.hirth}} | Ozubený spojkový kotouč, který do sebe zapadá s převrácenou kopií sebe sama v pevných úhlech. Přepnutím {{ui:prop.hirthProfile}} na {{ui:hirth.profileSaw}} vytvoříte jednosměrnou rohatku. |
-| {{ui:shape.pulley}} | Řemenice pro ozubený řemen GT2 nebo klínový řemen s bočnicemi, nábojem a otvorem pro hřídel motoru nebo ložisko. Typ drážky vyberete v {{ui:prop.pulleyGroove}} a uložení ložiska přidáte v {{ui:prop.pulleyBearing}}. |
+| {{ui:shape.pulley}} | Řemenice pro ozubený řemen GT2/HTD/T5/AT5 nebo klínový řemen s bočnicemi, nábojem a otvorem pro hřídel motoru nebo ložisko. Typ drážky vyberete v {{ui:prop.pulleyGroove}} a uložení ložiska přidáte v {{ui:prop.pulleyBearing}}. |
 | {{ui:shape.ropePulley}} | Lanová kladka s půlkulatou drážkou a bočnicemi pro šňůry, provazy a lanka, volitelně s {{ui:prop.pulleyBearing}}. |
 | {{ui:shape.bearing}} | V jednom kuse tištěné kluzné ložisko ze dvou nerozebíratelných kroužků, které se otáčí bez podpor. Vyberte {{ui:prop.bearingPreset}}, například 608, a dolaďte {{ui:prop.bearingClearance}} pro svou tiskárnu. |
 
@@ -745,6 +745,8 @@ Příklad (měřítko N): 12 × 8 mm s rámem 0,8 mm, zábradlí na všech čty�
 ![Sestavený anténní stožár ze základové desky, dílu a špičky vedle jednotlivých dílů na stavební desce, vpravo nastavení příhradového stožáru.](shot:lattice-tower)
 
 Díly se stejnými hodnotami {{ui:latticeTower.plan}}, {{ui:latticeTower.face}}, {{ui:latticeTower.leg}} a stejnými čepy na sebe pasují. Čepy na nohách jednoho dílu zapadnou do otvorů pod dalším. Vytiskněte patní desku, kolik dílců chcete, a vrchol a sestavte je. Hodnota 0 u {{ui:latticeTower.pin}} čepy i otvory vynechá.
+
+Pro modelovou železnici nejdřív zvolte {{ui:archPart.scale}}: všechny rozměry stožáru se přizpůsobí, jen {{ui:latticeTower.play}} a {{ui:latticeTower.bolt}} zůstanou. Potom napište požadovaný rozměr jako skutečný rozměr dělený měřítkem, například `50ft/160` pro N. V malých měřítkách by tyče byly na tisk příliš tenké, proto se {{ui:latticeTower.minRod}} nastaví na 0,8 mm. Stožár je pak o něco mohutnější než předloha a v nohách není místo na čepy.
 
 {{ui:latticeTower.bracing}} určuje, jak jsou nohy spojené. Pole jsou rozložená rovnoměrně, žádné není vyšší než {{ui:latticeTower.bay}}. Velká hodnota {{ui:latticeTower.end}} nechá nohy na obou koncích volné, například pro základ.
 

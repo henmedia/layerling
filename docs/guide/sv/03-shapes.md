@@ -147,7 +147,7 @@ Alla former i biblioteket i sina avsnitt, var och en med bild och namn. Knappen 
 | {{ui:shape.gear}} | Skapar raka, snedskurna, pil-, koniska, invändiga, kuggstångs-, snäck-, snäckhjuls- och spärrhjul under {{ui:inspector.gearType}}. Samverkande kugghjul behöver samma {{ui:prop.gearModule}}. |
 | {{ui:shape.wormGearSet}} | Placerar en matchande snäcka och ett kupat snäckhjul redan inriktade i ingrepp för kompakta vinkelväxlar med hög utväxling. |
 | {{ui:shape.hirth}} | En tandad kopplingsskiva som låser ihop med en vänd kopia av sig själv i fasta vinklar. Byt {{ui:prop.hirthProfile}} till {{ui:hirth.profileSaw}} för en envägsspärr. |
-| {{ui:shape.pulley}} | En GT2-kuggremsskiva eller kilremsskiva med flänsar, nav och motoraxel- eller lagerhål. Välj remtyp under {{ui:prop.pulleyGroove}} och lägg till ett lagersäte under {{ui:prop.pulleyBearing}}. |
+| {{ui:shape.pulley}} | En GT2/HTD/T5/AT5-kuggremsskiva eller kilremsskiva med flänsar, nav och motoraxel- eller lagerhål. Välj remtyp under {{ui:prop.pulleyGroove}} och lägg till ett lagersäte under {{ui:prop.pulleyBearing}}. |
 | {{ui:shape.ropePulley}} | Ett linhjul med rund skåra och sidoflänsar för snören, rep och vajrar, valfritt med {{ui:prop.pulleyBearing}}. |
 | {{ui:shape.bearing}} | Ett print-in-place glidlager av två fångade ringar som snurrar utan stöd. Välj en {{ui:prop.bearingPreset}} som 608 och finjustera {{ui:prop.bearingClearance}} för din skrivare. |
 
@@ -745,6 +745,8 @@ Exempel (skala N): 12 × 8 mm med en ram på 0,8 mm, räcken på alla fyra kante
 ![En sammansatt antennmast av bottenplatta, sektion och topp bredvid enskilda delar på byggplattan, med fackverksmastens inställningar till höger.](shot:lattice-tower)
 
 Delar med samma värden för {{ui:latticeTower.plan}}, {{ui:latticeTower.face}}, {{ui:latticeTower.leg}} och tappar passar på varandra. Tapparna på den ena delens ben går in i hålen under nästa. Skriv ut en bottenplatta, så många sektioner du vill och en topp, och sätt ihop dem. 0 under {{ui:latticeTower.pin}} utelämnar tappar och hål.
+
+För en modelljärnväg väljer du först {{ui:archPart.scale}}: alla mastens mått följer med, bara {{ui:latticeTower.play}} och {{ui:latticeTower.bolt}} blir kvar. Skriv sedan måttet du vill ha som det verkliga måttet delat med skalan, till exempel `50ft/160` i N. I små skalor skulle stängerna bli för tunna att skriva ut, därför går {{ui:latticeTower.minRod}} då till 0,8 mm. Masten blir lite kraftigare än förebilden, och i benen finns ingen plats för tappar.
 
 {{ui:latticeTower.bracing}} bestämmer hur benen är förbundna. Facken är jämnt fördelade och inget är högre än {{ui:latticeTower.bay}}. Ett stort värde för {{ui:latticeTower.end}} lämnar benen fria i båda ändar, till exempel för ett fundament.
 

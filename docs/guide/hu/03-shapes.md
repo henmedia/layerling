@@ -147,7 +147,7 @@ A könyvtár minden alakzata a maga szakaszában, képpel és névvel. A lista f
 | {{ui:shape.gear}} | Egyenes, ferde, nyíl-, kúp-, belső fogazású kereket, fogaslécet, csigát, csigakereket és kilincskereket készít {{ui:inspector.gearType}} alatt. Az egymásba kapcsolódó kerekeknek azonos {{ui:prop.gearModule}} szükséges. |
 | {{ui:shape.wormGearSet}} | Összeillő csigát és ívelt csigakereket helyez el eleve kapcsolódó helyzetben, kompakt, nagy áttételű derékszögű hajtásokhoz. |
 | {{ui:shape.hirth}} | Fogazott kuplungtárcsa, amely önmaga megfordított másolatával rögzített szögekben összezár. Kapcsold {{ui:prop.hirthProfile}} értékét {{ui:hirth.profileSaw}} módba egyirányú racsnishoz. |
-| {{ui:shape.pulley}} | GT2 bordásszíj- vagy ékszíjtárcsa peremekkel, aggyal és motortengely- vagy csapágyfurattal. A szíjtípust {{ui:prop.pulleyGroove}} alatt választhatod ki, csapágyfészket pedig {{ui:prop.pulleyBearing}} alatt adhatsz hozzá. |
+| {{ui:shape.pulley}} | GT2/HTD/T5/AT5 bordásszíj- vagy ékszíjtárcsa peremekkel, aggyal és motortengely- vagy csapágyfurattal. A szíjtípust {{ui:prop.pulleyGroove}} alatt választhatod ki, csapágyfészket pedig {{ui:prop.pulleyBearing}} alatt adhatsz hozzá. |
 | {{ui:shape.ropePulley}} | Félkör alakú horonnyal és oldalsó peremekkel ellátott kötélcsiga zsinórokhoz, kötelekhez és bovdenekhez, választható {{ui:prop.pulleyBearing}} fészekkel. |
 | {{ui:shape.bearing}} | Egyben nyomtatott siklócsapágy két egymásba fogott gyűrűből, amely támasz nélkül is forog. Válassz {{ui:prop.bearingPreset}} méretet (például 608), és finomítsd {{ui:prop.bearingClearance}} értékét a nyomtatódhoz. |
 
@@ -745,6 +745,8 @@ A(z) {{ui:shape.latticeTower}} egy antennatorony elemeit adja terepasztalhoz. A(
 ![Alaplapból, tagból és csúcsból összeállított antennaárbóc különálló elemek mellett a munkalapon, jobb oldalon a rácsos torony beállításaival.](shot:lattice-tower)
 
 Az azonos {{ui:latticeTower.plan}}, {{ui:latticeTower.face}}, {{ui:latticeTower.leg}} értékű és azonos csapú elemek egymásra illenek. Az egyik elem lábain lévő csapok a következő alján lévő lyukakba kerülnek. Nyomtass egy talplemezt, tetszőleges számú toronytagot és egy csúcsot, majd rakd össze őket. A(z) {{ui:latticeTower.pin}} 0 értéke elhagyja a csapokat és a lyukakat.
+
+Modellvasúthoz először ezt válaszd ki: {{ui:archPart.scale}}. A torony minden mérete követi, csak ezek maradnak: {{ui:latticeTower.play}}, {{ui:latticeTower.bolt}}. Ezután a kívánt méretet a valódi méret és a méretarány hányadosaként írd be, például `50ft/160` N esetén. Kis méretarányban a rudak túl vékonyak lennének a nyomtatáshoz, ezért a(z) {{ui:latticeTower.minRod}} ilyenkor 0,8 mm lesz. A torony kissé vaskosabb lesz az eredetinél, és a lábakban nincs hely csapoknak.
 
 A(z) {{ui:latticeTower.bracing}} adja meg, hogyan kapcsolódnak a lábak. A mezők egyenletesen oszlanak el, egyik sem magasabb, mint a(z) {{ui:latticeTower.bay}}. Nagy {{ui:latticeTower.end}} érték mindkét végén szabadon hagyja a lábakat, például alapozáshoz.
 

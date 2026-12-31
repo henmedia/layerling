@@ -66,7 +66,7 @@ const names = (panel: HTMLElement) => rows(panel).map((row) => row.querySelector
 describe("the lattice tower in the settings panel", () => {
   it("shows a section's rows, its choices and how high its bays come out", () => {
     const panel = mount();
-    expect(names(panel)).toEqual(["Leg spacing", "Leg thickness", "Brace thickness", "Lattice height", "Bay height", "Bare leg ends", "Pin thickness", "Pin length", "Play"]);
+    expect(names(panel)).toEqual(["Own scale 1 :", "Leg spacing", "Leg thickness", "Least thickness", "Brace thickness", "Lattice height", "Bay height", "Bare leg ends", "Pin thickness", "Pin length", "Play"]);
     expect([...selectNamed(panel, "Part")!.options].map((option) => option.textContent)).toEqual(["Section", "Top section", "Base plate", "Top plate", "Wall bracket"]);
     expect([...selectNamed(panel, "Ground plan")!.options].map((option) => option.textContent)).toEqual(["Triangle, three legs", "Square, four legs"]);
     expect([...selectNamed(panel, "Bracing")!.options].map((option) => option.textContent)).toEqual(["Rungs and diagonals", "Crossed", "Zigzag"]);
@@ -74,10 +74,10 @@ describe("the lattice tower in the settings panel", () => {
   });
 
   it.each([
-    ["top", ["Leg spacing", "Leg thickness", "Brace thickness", "Lattice height", "Bay height", "Bare leg ends", "Height of the leaning legs", "Pipe diameter", "Sleeve wall", "Sleeve length", "Pin thickness", "Pin length", "Play"]],
-    ["basePlate", ["Leg spacing", "Leg thickness", "Plate thickness", "Plate edge", "Bolt holes", "Pin thickness", "Pin length", "Play"]],
-    ["topPlate", ["Leg spacing", "Leg thickness", "Plate thickness", "Plate edge", "Pipe diameter", "Sleeve wall", "Sleeve length", "Pin thickness", "Pin length", "Play"]],
-    ["wallBracket", ["Leg spacing", "Leg thickness", "Distance from the wall", "Bracket height", "Plate thickness", "Plate edge", "Bolt holes", "Play"]],
+    ["top", ["Own scale 1 :", "Leg spacing", "Leg thickness", "Least thickness", "Brace thickness", "Lattice height", "Bay height", "Bare leg ends", "Height of the leaning legs", "Pipe diameter", "Sleeve wall", "Sleeve length", "Pin thickness", "Pin length", "Play"]],
+    ["basePlate", ["Own scale 1 :", "Leg spacing", "Leg thickness", "Least thickness", "Plate thickness", "Plate edge", "Bolt holes", "Pin thickness", "Pin length", "Play"]],
+    ["topPlate", ["Own scale 1 :", "Leg spacing", "Leg thickness", "Least thickness", "Plate thickness", "Plate edge", "Pipe diameter", "Sleeve wall", "Sleeve length", "Pin thickness", "Pin length", "Play"]],
+    ["wallBracket", ["Own scale 1 :", "Leg spacing", "Leg thickness", "Least thickness", "Distance from the wall", "Bracket height", "Plate thickness", "Plate edge", "Bolt holes", "Play"]],
   ] as const)("shows the rows of the part %s", (towerPart, wanted) => {
     expect(names(mount({ towerPart }))).toEqual(wanted);
   });
@@ -103,6 +103,33 @@ describe("the lattice tower in the settings panel", () => {
     const bare = names(mount({ towerPin: 0 }));
     expect(bare).toContain("Pin thickness");
     expect(bare).not.toContain("Pin length");
+  });
+
+  it("brings the tower to a model scale and back, and takes one of its own (#3259)", () => {
+    const patches: Partial<WorkplaneShape>[] = [];
+    const push = (patch: Partial<WorkplaneShape>) => patches.push(patch);
+    const again = (fields: Partial<WorkplaneShape>) => {
+      act(() => root?.unmount());
+      container?.remove();
+      return mount(fields, push);
+    };
+    let panel = mount({}, push);
+    const scale = selectNamed(panel, "Scale")!;
+    expect([...scale.options].map((option) => option.textContent)).toEqual(["O (1:45)", "H0 (1:87)", "TT (1:120)", "N (1:160)", "Own scale"]);
+    expect(scale.value).toBe("own");
+    expect(Number(field(panel, "Own scale 1 :").value)).toBe(10);
+    choose(scale, "160");
+    expect(patches.at(-1)).toMatchObject({ towerScale: 160, towerFace: 1.875, towerHeight: 7.5, towerMinRod: 0.8 });
+    panel = again(patches.at(-1)!);
+    expect(selectNamed(panel, "Scale")!.value).toBe("160");
+    expect(names(panel)).not.toContain("Own scale 1 :");
+    expect(hint(panel, "Leg thickness")).toContain("Parts that would be thinner are built 0.8 mm thick");
+    choose(selectNamed(panel, "Scale")!, "own");
+    expect(patches.at(-1)).toMatchObject({ towerScale: 100, towerFace: 3 });
+    panel = again({});
+    type(field(panel, "Own scale 1 :"), "87.1");
+    expect(patches.at(-1)!.towerScale).toBeCloseTo(87.1);
+    expect(patches.at(-1)!.towerFace).toBeCloseTo(300 / 87.1);
   });
 
   it("sends a setting with the box that fits it", () => {

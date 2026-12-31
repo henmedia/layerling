@@ -646,6 +646,7 @@ function mcpTurningKnobSettings(shape: WorkplaneShape): Record<string, string | 
       out.boreForm = plan.boreForm;
       out.boreFlat = plan.boreFlat;
       if (plan.boreForm === "spline") out.boreTeeth = plan.boreTeeth;
+      if (plan.boreForm === "keyway") out.boreKeyWidth = plan.boreKeyWidth;
       if (plan.boreRotation !== 0) out.boreRotation = plan.boreRotation;
     }
     if (plan.boreClearance > 0) out.boreClearance = plan.boreClearance;
@@ -690,6 +691,7 @@ function mcpShelfConnectorSettings(shape: WorkplaneShape): Record<string, string
   if ((!is3d && plan.baseScrewsEnabled) || plan.sideScrewsEnabled) {
     out.shelfConnectorScrewHole = plan.screwHole;
     out.shelfConnectorScrewHead = plan.screwHead;
+    out.shelfConnectorCountersinkInside = plan.countersinkInside;
   }
   return out;
 }

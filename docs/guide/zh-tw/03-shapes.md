@@ -147,7 +147,7 @@ layerling 的每個零件都從一個形狀開始。其餘一切都是由形狀�
 | {{ui:shape.gear}} | 在{{ui:inspector.gearType}}下可建立正齒輪、斜齒輪、人字齒輪、傘齒輪、內齒輪、齒條、蝸桿、蝸輪與棘輪。互相咬合的齒輪必須使用相同的{{ui:prop.gearModule}}。 |
 | {{ui:shape.wormGearSet}} | 直接放上一對已經對齊咬合好的蝸桿與弧面蝸輪，輕鬆做出體積小、減速比高的直角傳動機構。 |
 | {{ui:shape.hirth}} | 帶有端面齒的離合器圓盤，能與翻轉後的複製件在固定角度精準鎖合。將{{ui:prop.hirthProfile}}切為{{ui:hirth.profileSaw}}就變成單向棘輪。 |
-| {{ui:shape.pulley}} | 帶擋緣、輪轂與馬達軸孔或軸承孔的GT2正時皮帶輪與V型皮帶輪。在{{ui:prop.pulleyGroove}}挑選皮帶槽型，並在{{ui:prop.pulleyBearing}}按需加入軸承座。 |
+| {{ui:shape.pulley}} | 帶擋緣、輪轂與馬達軸孔或軸承孔的GT2/HTD/T5/AT5正時皮帶輪與V型皮帶輪。在{{ui:prop.pulleyGroove}}挑選皮帶槽型，並在{{ui:prop.pulleyBearing}}按需加入軸承座。 |
 | {{ui:shape.ropePulley}} | 用於繩索與鋼索的圓弧槽滑輪，帶有兩側擋緣，也可選配{{ui:prop.pulleyBearing}}。 |
 | {{ui:shape.bearing}} | 免支撐一體成型列印的平面軸承，由兩個互鎖不脫落的圓環組成。挑選像608之類的{{ui:prop.bearingPreset}}預設，再依你的印表機微調{{ui:prop.bearingClearance}}。 |
 
@@ -745,6 +745,8 @@ layerling 的每個零件都從一個形狀開始。其餘一切都是由形狀�
 ![建構板上由底座板、塔節與塔頂組裝成的天線桅桿與單一零件並排擺放，右側是格構塔架的設定。](shot:lattice-tower)
 
 {{ui:latticeTower.plan}}、{{ui:latticeTower.face}}、{{ui:latticeTower.leg}} 和插銷都相同的部件可以互相疊裝。一個部件塔腿上的插銷插進下一個部件底部的孔裡。列印一塊底板、任意數量的標準節和一個頂節，然後組裝起來。把 {{ui:latticeTower.pin}} 設為 0 則沒有插銷和孔。
+
+用於鐵道模型時，先選擇 {{ui:archPart.scale}}：塔架的所有尺寸都隨之變化，只有 {{ui:latticeTower.play}} 和 {{ui:latticeTower.bolt}} 保持不變。然後把想要的尺寸寫成實際尺寸除以比例，例如 N 比例輸入 `50ft/160`。小比例下桿件會細得無法列印，因此 {{ui:latticeTower.minRod}} 會變為 0.8 公釐。塔架會比實物略粗，塔腿裡也沒有放插銷的空間。
 
 {{ui:latticeTower.bracing}} 決定塔腿如何連接。節間均勻分布，每個都不高於 {{ui:latticeTower.bay}}。{{ui:latticeTower.end}} 設得大，塔腿兩端就露出來，例如用來埋進基礎。
 

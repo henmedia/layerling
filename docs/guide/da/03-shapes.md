@@ -147,7 +147,7 @@ Alle bibliotekets former i deres sektioner, hver med billede og navn. Knappen ov
 | {{ui:shape.gear}} | Bygger lige-, skrå-, pile-, kegle-, indvendige-, tandstangs-, snekke-, snekkehjul- og skraldetandhjul under {{ui:inspector.gearType}}. Sammenkobler du tandhjul, skal de have samme {{ui:prop.gearModule}}. |
 | {{ui:shape.wormGearSet}} | Placerer en matchende snekke og et buet snekkehjul direkte i indgreb til kompakte vinkeldrev med høj udveksling. |
 | {{ui:shape.hirth}} | En fortandet koblingsskive, der låser sammen med en vendt kopi af sig selv i faste vinkler. Skift {{ui:prop.hirthProfile}} til {{ui:hirth.profileSaw}} for en envejsskralde. |
-| {{ui:shape.pulley}} | En GT2-tandremsskive eller kileremsskive med flanger, nav og aksel- eller lejehul. Vælg remtype under {{ui:prop.pulleyGroove}} og tilføj et lejesæde under {{ui:prop.pulleyBearing}}. |
+| {{ui:shape.pulley}} | En GT2/HTD/T5/AT5-tandremsskive eller kileremsskive med flanger, nav og aksel- eller lejehul. Vælg remtype under {{ui:prop.pulleyGroove}} og tilføj et lejesæde under {{ui:prop.pulleyBearing}}. |
 | {{ui:shape.ropePulley}} | En remskive med rund rille og sideflanger til snore, reb og kabler, eventuelt med {{ui:prop.pulleyBearing}}. |
 | {{ui:shape.bearing}} | Et print-på-plads glideleje af to indespærrede ringe, der drejer uden støtte. Vælg en {{ui:prop.bearingPreset}} som 608 og finjuster {{ui:prop.bearingClearance}} til din printer. |
 
@@ -747,6 +747,8 @@ Eksempel (spor N): 12 × 8 mm med en ramme på 0,8 mm, gelænder på alle fire k
 ![En samlet antennemast af bundplade, sektion og top ved siden af enkeltdelene på byggepladen, med gittermastens indstillinger til højre.](shot:lattice-tower)
 
 Dele med samme værdier for {{ui:latticeTower.plan}}, {{ui:latticeTower.face}}, {{ui:latticeTower.leg}} og tappe passer oven på hinanden. Tappene på den ene dels ben går ned i hullerne under den næste. Print en bundplade, så mange sektioner du vil, og en top, og sæt dem sammen. 0 under {{ui:latticeTower.pin}} udelader tappe og huller.
+
+Til en modelbane vælger du først {{ui:archPart.scale}}: alle tårnets mål følger med, kun {{ui:latticeTower.play}} og {{ui:latticeTower.bolt}} bliver. Skriv derefter det ønskede mål som det rigtige mål divideret med målestokken, for eksempel `50ft/160` i N. I små målestokke ville stængerne blive for tynde til at printe, så {{ui:latticeTower.minRod}} går da op på 0,8 mm. Masten bliver lidt kraftigere end forbilledet, og der er ikke plads til tappe i benene.
 
 {{ui:latticeTower.bracing}} bestemmer, hvordan benene er forbundet. Felterne er fordelt jævnt, og ingen er højere end {{ui:latticeTower.bay}}. En stor værdi for {{ui:latticeTower.end}} lader benene være frie i begge ender, for eksempel til et fundament.
 

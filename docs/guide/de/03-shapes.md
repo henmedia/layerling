@@ -147,7 +147,7 @@ Alle Formen der Bibliothek in ihren Abschnitten, jeweils mit Bild und Namen. Der
 | {{ui:shape.gear}} | Erzeugt über {{ui:inspector.gearType}} Stirn-, Schräg-, Pfeil-, Kegel-, Hohl-, Schnecken- und Sperrräder sowie Zahnstangen und Schnecken. Zusammenlaufende Räder brauchen denselben {{ui:prop.gearModule}}. |
 | {{ui:shape.wormGearSet}} | Setzt eine Schnecke samt passendem Schneckenrad direkt im Eingriff ein, ideal für kompakte Winkelantriebe mit hoher Untersetzung. |
 | {{ui:shape.hirth}} | Eine verzahnte Kupplungsscheibe, die mit einer umgedrehten Kopie in festen Winkelstufen einrastet. Mit {{ui:prop.hirthProfile}} auf {{ui:hirth.profileSaw}} sperrt sie nur in eine Richtung. |
-| {{ui:shape.pulley}} | Eine GT2-Zahnriemen- oder Keilriemenscheibe mit Bordscheiben, Nabe und Wellen- oder Lagerbohrung. Unter {{ui:prop.pulleyGroove}} legst du den Riementyp fest, {{ui:prop.pulleyBearing}} nimmt auf Wunsch ein Kugellager auf. |
+| {{ui:shape.pulley}} | Eine GT2/HTD/T5/AT5-Zahnriemen- oder Keilriemenscheibe mit Bordscheiben, Nabe und Wellen- oder Lagerbohrung. Unter {{ui:prop.pulleyGroove}} legst du den Riementyp fest, {{ui:prop.pulleyBearing}} nimmt auf Wunsch ein Kugellager auf. |
 | {{ui:shape.ropePulley}} | Eine Seilrolle mit halbrunder Rille und seitlichen Bordscheiben für Schnüre, Seile und Züge, auf Wunsch mit {{ui:prop.pulleyBearing}}. |
 | {{ui:shape.bearing}} | Ein in einem Stück gedrucktes Gleitlager aus zwei unverlierbaren Ringen, das ohne Stützen druckt. Wähle eine {{ui:prop.bearingPreset}} wie 608 und passe {{ui:prop.bearingClearance}} an deinen Drucker an. |
 
@@ -745,6 +745,8 @@ Beispiel (Spur N): 12 × 8 mm mit 0,8 mm Rahmen, Geländer an allen vier Kanten 
 ![Ein zusammengesetzter Antennenmast aus Fußplatte, Mastschuss und Spitze neben Einzelteilen auf der Bauplatte, rechts die Einstellungen des Gittermasts.](shot:lattice-tower)
 
 Teile mit gleichen Werten bei {{ui:latticeTower.plan}}, {{ui:latticeTower.face}}, {{ui:latticeTower.leg}} und den Zapfen passen aufeinander. Die Zapfen auf den Beinen des einen Teils stecken in den Löchern unter dem nächsten. Drucke eine Fußplatte, so viele Mastschüsse, wie du willst, und eine Spitze und stecke sie zusammen. 0 bei {{ui:latticeTower.pin}} lässt Zapfen und Löcher weg.
+
+Für eine Modellbahn wählst du zuerst den {{ui:archPart.scale}}: Alle Maße des Masts gehen mit, nur {{ui:latticeTower.play}} und {{ui:latticeTower.bolt}} bleiben. Danach tippst du das gewünschte Maß als echtes Maß geteilt durch den Maßstab ein, zum Beispiel `50ft/160` bei N. In kleinen Maßstäben wären die Stäbe zu dünn zum Drucken, deshalb springt {{ui:latticeTower.minRod}} dann auf 0,8 mm. Der Mast wird dadurch etwas kräftiger als das Vorbild, und in den Beinen ist kein Platz für Zapfen.
 
 {{ui:latticeTower.bracing}} legt fest, wie die Beine verbunden sind. Die Felder sind gleichmäßig verteilt, keines ist höher als {{ui:latticeTower.bay}}. Ein großer Wert bei {{ui:latticeTower.end}} lässt die Beine an beiden Enden frei, zum Beispiel für ein Fundament.
 

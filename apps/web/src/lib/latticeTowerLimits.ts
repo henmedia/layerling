@@ -30,6 +30,10 @@ export const LATTICE_TOWER_DEFAULTS = {
   towerPlay: 0.3,
   towerReach: 40,
   towerBracketHeight: 6,
+  /** The model scale, the number behind "1:" (Discussion #3259): the measures above are a tenth of the real tower. The geometry never reads it. */
+  towerScale: 10,
+  /** Legs, braces, pins and plates are never built thinner than this; 0 builds them as thin as they are set. */
+  towerMinRod: 0,
 };
 
 export type LatticeTowerSettings = typeof LATTICE_TOWER_DEFAULTS;
@@ -47,24 +51,26 @@ export const LATTICE_TOWER_CHOICES = {
 export type LatticeTowerChoiceKey = keyof typeof LATTICE_TOWER_CHOICES;
 export const isLatticeTowerChoice = (key: string): key is LatticeTowerChoiceKey => key in LATTICE_TOWER_CHOICES;
 
-/** What each number may be, in millimetres. */
+/** What each number may be, in millimetres (the scale is a ratio). The low ends leave room for a full-size mast brought down to N. */
 export const LATTICE_TOWER_LIMITS: Record<LatticeTowerNumberKey, { min: number; max: number }> = {
-  towerFace: { min: 2, max: 500 },
-  towerLeg: { min: 0.3, max: 100 },
-  towerBrace: { min: 0.2, max: 50 },
-  towerHeight: { min: 2, max: 1000 },
-  towerBay: { min: 1, max: 1000 },
+  towerFace: { min: 0.5, max: 500 },
+  towerLeg: { min: 0.05, max: 100 },
+  towerBrace: { min: 0.05, max: 50 },
+  towerHeight: { min: 0.5, max: 1000 },
+  towerBay: { min: 0.1, max: 1000 },
   towerEnd: { min: 0, max: 500 },
-  towerTaper: { min: 1, max: 500 },
-  towerPlate: { min: 0.4, max: 50 },
+  towerTaper: { min: 0.1, max: 500 },
+  towerPlate: { min: 0.05, max: 50 },
   towerMargin: { min: 0, max: 200 },
   towerBolt: { min: 0, max: 50 },
-  towerPipe: { min: 0.5, max: 300 },
-  towerPipeWall: { min: 0.4, max: 50 },
-  towerPipeLength: { min: 1, max: 300 },
+  towerPipe: { min: 0.05, max: 300 },
+  towerPipeWall: { min: 0.05, max: 50 },
+  towerPipeLength: { min: 0.1, max: 300 },
   towerPin: { min: 0, max: 80 },
-  towerPinLength: { min: 0.5, max: 100 },
+  towerPinLength: { min: 0.05, max: 100 },
   towerPlay: { min: 0, max: 2 },
-  towerReach: { min: 1, max: 1000 },
-  towerBracketHeight: { min: 0.4, max: 200 },
+  towerReach: { min: 0.1, max: 1000 },
+  towerBracketHeight: { min: 0.05, max: 200 },
+  towerScale: { min: 1, max: 500 },
+  towerMinRod: { min: 0, max: 10 },
 };

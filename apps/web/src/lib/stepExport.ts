@@ -11,7 +11,7 @@ import { freeManifold, loadedManifoldRuntime, noteManifoldFault, wasManifoldFaul
 import { isKernelMemoryFault, kernelFaultError } from "@/lib/kernelFault";
 import type { CadModifierProfilePart } from "@/lib/cadModifierTypes";
 import { preservesEdgeTreatmentSize, shapeDepth, shapeHasShapeDeform, shapeWidth } from "@/lib/workplaneShapes";
-import { cadBrepTransformForShape, cadModifierPrimitiveForAnalyticShape } from "@/lib/cadBakeMetadata";
+import { cadBrepTransformForShape } from "@/lib/cadBakeMetadata";
 import { torusSolid } from "@/lib/cadTorus";
 import { boxFrameSolid } from "@/lib/cadBoxFrame";
 import { shapeBoxFrame } from "@/lib/boxFrame";
@@ -33,7 +33,7 @@ import { exportColorKey } from "@/lib/exportColors";
 import { groupShowsPartColors, multicolorIsFromPaint } from "@/lib/groupColors";
 import { groupIsResized, localGroupBounds, meshForShape } from "@/lib/editorMeshCore";
 import { groupedContentScale } from "@/lib/groupScale";
-import { shapeDrillPointAngle, shapeDrillPointLength } from "@/lib/drillPoint";
+import { shapeDrillPointLength } from "@/lib/drillPoint";
 import {
   classifyStepSource as classifyStepSourceBase,
   EXACT_KINDS,

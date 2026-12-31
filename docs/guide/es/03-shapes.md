@@ -147,7 +147,7 @@ Todas las formas de la biblioteca en sus secciones, cada una con su imagen y su 
 | {{ui:shape.gear}} | Genera engranajes rectos, helicoidales, de espina de pez, cónicos, coronas interiores, cremalleras, sinfines, ruedas de sinfín y trinquetes bajo {{ui:inspector.gearType}}. Los engranajes acoplados deben compartir el mismo {{ui:prop.gearModule}}. |
 | {{ui:shape.wormGearSet}} | Coloca un tornillo sinfín y su rueda helicoidal curva ya alineados y engranados para transmisiones compactas a 90° con alta reducción. |
 | {{ui:shape.hirth}} | Un disco de acoplamiento dentado que encaja con una copia invertida de sí mismo en ángulos fijos. Cambia {{ui:prop.hirthProfile}} a {{ui:hirth.profileSaw}} para obtener un trinquete unidireccional. |
-| {{ui:shape.pulley}} | Una polea para correa dentada GT2 o correa trapezoidal con valonas, cubo y taladro para eje motor o rodamiento. Elige el canal en {{ui:prop.pulleyGroove}} y añade asiento de rodamiento en {{ui:prop.pulleyBearing}}. |
+| {{ui:shape.pulley}} | Una polea para correa dentada GT2/HTD/T5/AT5 o correa trapezoidal con valonas, cubo y taladro para eje motor o rodamiento. Elige el canal en {{ui:prop.pulleyGroove}} y añade asiento de rodamiento en {{ui:prop.pulleyBearing}}. |
 | {{ui:shape.ropePulley}} | Una roldana acanalada con garganta redonda y valonas laterales para cuerdas, cordones y cables, con opción de {{ui:prop.pulleyBearing}}. |
 | {{ui:shape.bearing}} | Un cojinete liso impreso de una pieza con dos anillos cautivos que gira sin soportes. Elige un ajuste en {{ui:prop.bearingPreset}} como 608 y calibra {{ui:prop.bearingClearance}} para tu impresora. |
 
@@ -745,6 +745,8 @@ Ejemplo (escala N): 12 × 8 mm con un marco de 0,8 mm, barandillas en los cuatro
 ![Un mástil de antena montado con placa base, tramo y punta junto a piezas sueltas en la placa de construcción, con los ajustes de la torre de celosía a la derecha.](shot:lattice-tower)
 
 Las piezas con los mismos valores de {{ui:latticeTower.plan}}, {{ui:latticeTower.face}}, {{ui:latticeTower.leg}} y espigas encajan unas sobre otras. Las espigas de las patas de una pieza entran en los agujeros de debajo de la siguiente. Imprime una placa base, tantos tramos como quieras y un remate, y móntalos. Con 0 en {{ui:latticeTower.pin}} no hay espigas ni agujeros.
+
+Para una maqueta de tren, elige primero {{ui:archPart.scale}}: todas las medidas de la torre la siguen; solo {{ui:latticeTower.play}} y {{ui:latticeTower.bolt}} quedan igual. Después escribe la medida que quieras como la medida real dividida por la escala, por ejemplo `50ft/160` en N. En escalas pequeñas las barras serían demasiado finas para imprimirlas, así que {{ui:latticeTower.minRod}} pasa entonces a 0,8 mm. El mástil queda algo más robusto que el real y en las patas no hay sitio para espigas.
 
 {{ui:latticeTower.bracing}} define cómo se unen las patas. Los módulos se reparten por igual y ninguno es más alto que {{ui:latticeTower.bay}}. Un valor grande en {{ui:latticeTower.end}} deja las patas libres en ambos extremos, por ejemplo para unos cimientos.
 

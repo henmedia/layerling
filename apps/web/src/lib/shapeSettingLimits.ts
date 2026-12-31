@@ -52,7 +52,7 @@ export const MIN_PULLEY_THRUST_RING_HEIGHT = 0.2;
 export const MAX_PULLEY_THRUST_RING_HEIGHT = 5;
 export const MIN_PULLEY_THRUST_RING_DIAMETER = 2;
 export const MAX_PULLEY_THRUST_RING_DIAMETER = 300;
-export const PULLEY_GROOVES = ["gt2", "v", "round"] as const;
+export const PULLEY_GROOVES = ["gt2", "htd3", "htd5", "htd8", "t5", "at5", "v", "round"] as const;
 export const PULLEY_BEARINGS = ["none", "623", "625", "688", "608", "6001"] as const;
 
 // Hirth coupling (hirthGeometry.ts)

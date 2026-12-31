@@ -147,7 +147,7 @@ layerling 里的每个零件都从一个形状开始。用这些形状，你可�
 | {{ui:shape.gear}} | 在{{ui:inspector.gearType}}中可生成直齿轮、斜齿轮、人字齿轮、锥齿轮、内齿轮、齿条、蜗杆、蜗轮和棘轮。相互啮合的齿轮必须使用相同的{{ui:prop.gearModule}}。 |
 | {{ui:shape.wormGearSet}} | 直接放置一对已经对齐啮合好的蜗杆和弧面蜗轮，轻松构建紧凑大减速比的直角传动机构。 |
 | {{ui:shape.hirth}} | 带端面齿的联轴盘，与翻转后的复制件按固定角度咬合锁紧。将{{ui:prop.hirthProfile}}切换为{{ui:hirth.profileSaw}}可变成单向棘轮。 |
-| {{ui:shape.pulley}} | 带挡边、轮毂以及电机轴孔或轴承孔的GT2同步带轮和V型带轮。在{{ui:prop.pulleyGroove}}选择皮带槽型，在{{ui:prop.pulleyBearing}}按需添加轴承座。 |
+| {{ui:shape.pulley}} | 带挡边、轮毂以及电机轴孔或轴承孔的GT2/HTD/T5/AT5同步带轮和V型带轮。在{{ui:prop.pulleyGroove}}选择皮带槽型，在{{ui:prop.pulleyBearing}}按需添加轴承座。 |
 | {{ui:shape.ropePulley}} | 用于绳索和拉线的圆弧槽滑轮，带两侧防脱挡边，还可按需添加{{ui:prop.pulleyBearing}}。 |
 | {{ui:shape.bearing}} | 免支撑一体成型打印的滑动轴承，由两个互锁套环组成。选择如608等{{ui:prop.bearingPreset}}预设，并根据你的打印机微调{{ui:prop.bearingClearance}}。 |
 
@@ -745,6 +745,8 @@ layerling 里的每个零件都从一个形状开始。用这些形状，你可�
 ![构建板上由底座板、塔节和塔顶组装成的天线桅杆与单个零件并排摆放，右侧是格构塔架的设置。](shot:lattice-tower)
 
 {{ui:latticeTower.plan}}、{{ui:latticeTower.face}}、{{ui:latticeTower.leg}} 和插销都相同的部件可以互相叠装。一个部件塔腿上的插销插进下一个部件底部的孔里。打印一块底板、任意数量的标准节和一个顶节，然后组装起来。把 {{ui:latticeTower.pin}} 设为 0 则没有插销和孔。
+
+用于铁路模型时，先选择 {{ui:archPart.scale}}：塔架的所有尺寸都随之变化，只有 {{ui:latticeTower.play}} 和 {{ui:latticeTower.bolt}} 保持不变。然后把想要的尺寸写成实际尺寸除以比例，例如 N 比例输入 `50ft/160`。小比例下杆件会细得无法打印，因此 {{ui:latticeTower.minRod}} 会变为 0.8 毫米。塔架会比实物略粗，塔腿里也没有放插销的空间。
 
 {{ui:latticeTower.bracing}} 决定塔腿如何连接。节间均匀分布，每个都不高于 {{ui:latticeTower.bay}}。{{ui:latticeTower.end}} 设得大，塔腿两端就露出来，例如用来埋进基础。
 

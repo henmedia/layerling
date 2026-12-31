@@ -147,7 +147,7 @@ Setiap bentuk dalam pustaka mengikut bahagiannya, lengkap dengan gambar dan nama
 | {{ui:shape.gear}} | Membina gear taji, heliks, tulang hering, serong, gelang dalaman, rak, ulir, roda ulir dan gear rachet di bawah {{ui:inspector.gearType}}. Gear yang bercantum memerlukan {{ui:prop.gearModule}} yang sama untuk bersambung kemas. |
 | {{ui:shape.wormGearSet}} | Meletakkan ulir dan roda ulir melengkung yang sepadan dalam keadaan sudah sejajar dan bercantum untuk pacuan sudut tepat yang padat dengan pengurangan gear tinggi. |
 | {{ui:shape.hirth}} | Cakera gandingan bergigi yang terkunci bersama salinan dirinya yang diterbalikkan pada sudut tetap. Tukar {{ui:prop.hirthProfile}} kepada {{ui:hirth.profileSaw}} untuk rachet sehala. |
-| {{ui:shape.pulley}} | Takal tali sawat pemasaan GT2 atau tali sawat V dengan bebibir, hab dan lubang aci motor atau galas. Pilih jenis tali sawat di bawah {{ui:prop.pulleyGroove}} dan tambahkan dudukan galas di bawah {{ui:prop.pulleyBearing}}. |
+| {{ui:shape.pulley}} | Takal tali sawat pemasaan GT2/HTD/T5/AT5 atau tali sawat V dengan bebibir, hab dan lubang aci motor atau galas. Pilih jenis tali sawat di bawah {{ui:prop.pulleyGroove}} dan tambahkan dudukan galas di bawah {{ui:prop.pulleyBearing}}. |
 | {{ui:shape.ropePulley}} | Roda takal beralur dengan saluran bulat dan bebibir sisi untuk tali, benang dan kabel, dengan pilihan {{ui:prop.pulleyBearing}}. |
 | {{ui:shape.bearing}} | Galas biasa cetak sedia guna daripada dua gelang terkunci yang berpusing tanpa penyokong. Pilih {{ui:prop.bearingPreset}} seperti 608 dan laraskan {{ui:prop.bearingClearance}} untuk pencetak anda. |
 
@@ -745,6 +745,8 @@ Contoh (skala N): 12 × 8 mm dengan bingkai 0.8 mm, pagar pada keempat-empat tep
 ![Tiang antena yang dipasang daripada plat tapak, bahagian dan puncak di sebelah bahagian tunggal di atas plat binaan, dengan tetapan menara kekisi di sebelah kanan.](shot:lattice-tower)
 
 Bahagian dengan nilai {{ui:latticeTower.plan}}, {{ui:latticeTower.face}}, {{ui:latticeTower.leg}} dan pin yang sama boleh disusun bertindih. Pin pada kaki satu bahagian masuk ke dalam lubang di bawah bahagian seterusnya. Cetak plat tapak, seberapa banyak seksyen yang anda mahu dan bahagian atas, kemudian pasangkannya. Nilai 0 pada {{ui:latticeTower.pin}} membuang pin dan lubang.
+
+Untuk kereta api model, pilih {{ui:archPart.scale}} dahulu: semua ukuran menara mengikutnya, hanya {{ui:latticeTower.play}} dan {{ui:latticeTower.bolt}} kekal. Kemudian taip ukuran yang anda mahu sebagai ukuran sebenar dibahagi dengan skala, contohnya `50ft/160` pada N. Pada skala kecil rod terlalu nipis untuk dicetak, jadi {{ui:latticeTower.minRod}} bertukar kepada 0.8 mm. Tiang menjadi sedikit lebih tebal daripada yang sebenar, dan kakinya tiada ruang untuk pin.
 
 {{ui:latticeTower.bracing}} menentukan cara kaki disambungkan. Petak diagihkan sama rata, tiada yang lebih tinggi daripada {{ui:latticeTower.bay}}. Nilai {{ui:latticeTower.end}} yang besar membiarkan kaki terdedah di kedua-dua hujung, contohnya untuk asas.
 

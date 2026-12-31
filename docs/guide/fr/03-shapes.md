@@ -147,7 +147,7 @@ Toutes les formes de la bibliothèque dans leurs sections, chacune avec son imag
 | {{ui:shape.gear}} | Génère des engrenages droits, hélicoïdaux, à chevrons, coniques, couronnes internes, crémaillères, vis sans fin, roues tangentes et roues à rochet sous {{ui:inspector.gearType}}. Les pignons appariés doivent partager le même {{ui:prop.gearModule}}. |
 | {{ui:shape.wormGearSet}} | Place une vis sans fin et sa roue tangente courbe déjà alignées en prise, idéal pour des renvois d'angle compacts à forte réduction. |
 | {{ui:shape.hirth}} | Un disque d'accouplement denté qui se verrouille à angles fixes avec une copie retournée de lui-même. Passez {{ui:prop.hirthProfile}} sur {{ui:hirth.profileSaw}} pour un cliquet unidirectionnel. |
-| {{ui:shape.pulley}} | Une poulie pour courroie crantée GT2 ou courroie trapézoïdale avec flasques, moyeu et alésage d'arbre moteur ou de roulement. Choisissez la gorge sous {{ui:prop.pulleyGroove}} et ajoutez un logement sous {{ui:prop.pulleyBearing}}. |
+| {{ui:shape.pulley}} | Une poulie pour courroie crantée GT2/HTD/T5/AT5 ou courroie trapézoïdale avec flasques, moyeu et alésage d'arbre moteur ou de roulement. Choisissez la gorge sous {{ui:prop.pulleyGroove}} et ajoutez un logement sous {{ui:prop.pulleyBearing}}. |
 | {{ui:shape.ropePulley}} | Une poulie à gorge ronde avec flasques latéraux pour cordelettes, drisses et câbles, avec {{ui:prop.pulleyBearing}} en option. |
 | {{ui:shape.bearing}} | Un palier lisse imprimé d'un bloc composé de deux bagues captives qui tourne sans supports. Choisissez un preset {{ui:prop.bearingPreset}} comme 608 et ajustez {{ui:prop.bearingClearance}} selon votre imprimante. |
 
@@ -745,6 +745,8 @@ Exemple (échelle N) : 12 × 8 mm avec un cadre de 0,8 mm, des garde-corps sur l
 ![Un mât d’antenne assemblé à partir d’une plaque de base, d’un tronçon et d’une pointe à côté de pièces séparées sur le plateau, avec les réglages du pylône en treillis à droite.](shot:lattice-tower)
 
 Les pièces qui ont les mêmes valeurs pour {{ui:latticeTower.plan}}, {{ui:latticeTower.face}}, {{ui:latticeTower.leg}} et les tenons s'emboîtent. Les tenons des pieds d'une pièce entrent dans les trous sous la suivante. Imprimez une platine de base, autant de tronçons que vous voulez et une tête, puis assemblez-les. 0 pour {{ui:latticeTower.pin}} supprime tenons et trous.
+
+Pour un réseau de trains miniatures, choisissez d'abord {{ui:archPart.scale}} : toutes les mesures du pylône suivent, seuls {{ui:latticeTower.play}} et {{ui:latticeTower.bolt}} restent. Saisissez ensuite la mesure voulue sous la forme de la mesure réelle divisée par l'échelle, par exemple `50ft/160` en N. Aux petites échelles, les barres seraient trop fines pour l'impression : {{ui:latticeTower.minRod}} passe alors à 0,8 mm. Le mât est un peu plus massif que le vrai, et ses pieds n'ont pas la place pour des tenons.
 
 {{ui:latticeTower.bracing}} définit comment les pieds sont reliés. Les travées sont réparties régulièrement, aucune n'est plus haute que {{ui:latticeTower.bay}}. Une grande valeur pour {{ui:latticeTower.end}} laisse les pieds nus aux deux bouts, par exemple pour une fondation.
 

@@ -44,4 +44,14 @@ describe("update_object sizes a GT2 pulley", () => {
     expect(mcpPulleySizePatch({ ...pulley(), kind: "box" } as WorkplaneShape, { width: 50 })).toEqual({});
     expect(mcpPulleySizePatch(pulley(), { color: "#ff0000" })).toEqual({});
   });
+
+  it("sizes the box again when only the bore's form or slot changes", () => {
+    const start = canonicalizeShape({ ...pulley(), pulleyFlange: 0, pulleyHubHeight: 0, pulleyBeltWidth: 7, pulleyThrustRing: true, centerHoleSize: 6.8 } as WorkplaneShape);
+    for (const patch of [{ boreForm: "keyway" as const }, { boreForm: "keyway" as const, boreFlat: 0.3, boreKeyWidth: 1 }]) {
+      const next = { ...start, ...patch } as WorkplaneShape;
+      const sized = mcpPulleySizePatch(start, patch);
+      expect(sized.height).toBeCloseTo(pulleyFootprint(next).height, 6);
+      expect(sized.width).toBeCloseTo(pulleyFootprint(next).width, 6);
+    }
+  });
 });

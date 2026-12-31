@@ -147,7 +147,7 @@ Toate formele din bibliotecă, grupate pe secțiuni, fiecare cu imaginea și num
 | {{ui:shape.gear}} | Construiește roți dințate drepte, elicoidale, în V, conice, inelare interne, cremaliere, melci, roți melcate și clicheti sub {{ui:inspector.gearType}}. Roțile care angrenează au nevoie de același {{ui:prop.gearModule}}. |
 | {{ui:shape.wormGearSet}} | Plasează un melc și o roată melcată curbată potrivite și deja aliniate în angrenare pentru transmisii compacte la unghi drept cu reducție mare. |
 | {{ui:shape.hirth}} | Un disc de cuplaj dințat care se blochează cu o copie răsturnată a lui însuși la unghiuri fixe. Comută {{ui:prop.hirthProfile}} la {{ui:hirth.profileSaw}} pentru un clichet într-un singur sens. |
-| {{ui:shape.pulley}} | O fulie pentru curea dințată GT2 sau curea trapezoidală, cu flanșe, butuc și gaură de ax de motor sau rulment. Alege tipul curelei din {{ui:prop.pulleyGroove}} și adaugă un locaș de rulment din {{ui:prop.pulleyBearing}}. |
+| {{ui:shape.pulley}} | O fulie pentru curea dințată GT2/HTD/T5/AT5 sau curea trapezoidală, cu flanșe, butuc și gaură de ax de motor sau rulment. Alege tipul curelei din {{ui:prop.pulleyGroove}} și adaugă un locaș de rulment din {{ui:prop.pulleyBearing}}. |
 | {{ui:shape.ropePulley}} | O roată de scripete cu canal rotund și flanșe laterale pentru sfori, frânghii și cabluri, opțional cu {{ui:prop.pulleyBearing}}. |
 | {{ui:shape.bearing}} | Un lagăr simplu printat dintr-o bucată din două inele captive care se rotește fără suporturi. Alege {{ui:prop.bearingPreset}}, cum ar fi 608, și reglează {{ui:prop.bearingClearance}} pentru imprimanta ta. |
 
@@ -745,6 +745,8 @@ Exemplu (scara N): 12 × 8 mm cu o ramă de 0,8 mm, balustrade pe toate cele pat
 ![Un catarg de antenă asamblat din placă de bază, tronson și vârf alături de piese separate pe placa de lucru, cu setările turnului cu zăbrele în dreapta.](shot:lattice-tower)
 
 Piesele cu aceleași valori la {{ui:latticeTower.plan}}, {{ui:latticeTower.face}}, {{ui:latticeTower.leg}} și aceleași cepuri se potrivesc una peste alta. Cepurile de pe picioarele unei piese intră în găurile de sub următoarea. Printează o placă de bază, câte tronsoane vrei și un vârf, apoi asamblează-le. Valoarea 0 la {{ui:latticeTower.pin}} elimină cepurile și găurile.
+
+Pentru o machetă feroviară, alege mai întâi {{ui:archPart.scale}}: toate măsurile turnului o urmează, rămân doar {{ui:latticeTower.play}} și {{ui:latticeTower.bolt}}. Apoi scrie măsura dorită ca măsura reală împărțită la scară, de exemplu `50ft/160` la N. La scări mici barele ar fi prea subțiri pentru printare, așa că {{ui:latticeTower.minRod}} trece la 0,8 mm. Pilonul iese puțin mai robust decât cel real, iar în picioare nu este loc pentru cepuri.
 
 {{ui:latticeTower.bracing}} stabilește cum sunt legate picioarele. Panourile sunt distribuite uniform, niciunul mai înalt decât {{ui:latticeTower.bay}}. O valoare mare la {{ui:latticeTower.end}} lasă picioarele libere la ambele capete, de exemplu pentru o fundație.
 

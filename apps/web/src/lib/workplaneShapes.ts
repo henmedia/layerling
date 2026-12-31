@@ -1362,6 +1362,7 @@ export function workplaneShapesEqual(a: WorkplaneShape, b: WorkplaneShape) {
     a.shelfConnectorBraceSize === b.shelfConnectorBraceSize &&
     a.shelfConnectorBaseScrews === b.shelfConnectorBaseScrews &&
     a.shelfConnectorSideScrews === b.shelfConnectorSideScrews &&
+    a.shelfConnectorCountersinkInside === b.shelfConnectorCountersinkInside &&
     a.shelfConnectorScrewHole === b.shelfConnectorScrewHole &&
     a.shelfConnectorScrewHead === b.shelfConnectorScrewHead &&
     a.shelfConnectorStandOnCorner === b.shelfConnectorStandOnCorner &&
@@ -1478,6 +1479,7 @@ export function workplaneShapesEqual(a: WorkplaneShape, b: WorkplaneShape) {
     a.boreForm === b.boreForm &&
     a.boreFlat === b.boreFlat &&
     a.boreTeeth === b.boreTeeth &&
+    a.boreKeyWidth === b.boreKeyWidth &&
     a.boreClearance === b.boreClearance &&
     a.boreRotation === b.boreRotation &&
     a.hirthSteepFlank === b.hirthSteepFlank &&
@@ -1911,6 +1913,8 @@ export function workplaneShapesEqual(a: WorkplaneShape, b: WorkplaneShape) {
     a.towerPlay === b.towerPlay &&
     a.towerReach === b.towerReach &&
     a.towerBracketHeight === b.towerBracketHeight &&
+    a.towerScale === b.towerScale &&
+    a.towerMinRod === b.towerMinRod &&
     a.panelScaleType === b.panelScaleType &&
     a.panelScaleDiameter === b.panelScaleDiameter &&
     a.panelScaleAngle === b.panelScaleAngle &&

@@ -205,6 +205,7 @@ export const SELF_EVIDENT_PROPERTIES = new Set([
   "towerPlan",
   "towerPlate",
   "towerReach",
+  "towerScaleOwn",
   "towerTaper",
   // Panel scale dimensions and self-evident value/number fields
   "panelScaleDiameter",

@@ -147,7 +147,7 @@ Kütüphanedeki tüm şekiller, bölümlerine göre resmi ve adıyla birlikte. L
 | {{ui:shape.gear}} | {{ui:inspector.gearType}} altında düz, helis, ok, konik, iç halka, kremayer, sonsuz vida, sonsuz dişli ve cırcır dişlileri oluşturur. Birbirine geçen dişlilerin aynı {{ui:prop.gearModule}} değerine sahip olması gerekir. |
 | {{ui:shape.wormGearSet}} | Yüksek redüksiyonlu kompakt dik açılı tahrikler için birbirine geçirilmiş hazır hizalı sonsuz vida ve kavisli sonsuz dişli çarkı yerleştirir. |
 | {{ui:shape.hirth}} | Ters çevrilmiş kopyasıyla sabit açılarda kilitlenen dişli kavrama diski. Tek yönlü cırcır için {{ui:prop.hirthProfile}} ayarını {{ui:hirth.profileSaw}} yapın. |
-| {{ui:shape.pulley}} | Flanşlı, göbekli ve motor mili veya rulman delikli GT2 triger ya da V kayış kasnağı. Kayış tipini {{ui:prop.pulleyGroove}} altında seçin ve {{ui:prop.pulleyBearing}} altında rulman yatağı ekleyin. |
+| {{ui:shape.pulley}} | Flanşlı, göbekli ve motor mili veya rulman delikli GT2/HTD/T5/AT5 triger ya da V kayış kasnağı. Kayış tipini {{ui:prop.pulleyGroove}} altında seçin ve {{ui:prop.pulleyBearing}} altında rulman yatağı ekleyin. |
 | {{ui:shape.ropePulley}} | İpler, sicimler ve kablolar için yuvarlak kanallı ve yan flanşlı oluklu makara tekeri; isteğe bağlı {{ui:prop.pulleyBearing}} ile. |
 | {{ui:shape.bearing}} | Desteksiz dönen, birbirinden ayrılmayan iki halkalı tek parça basılan kaymalı yatak. 608 gibi bir {{ui:prop.bearingPreset}} seçin ve {{ui:prop.bearingClearance}} değerini yazıcınıza göre ayarlayın. |
 
@@ -745,6 +745,8 @@ Her kenarın kendi korkuluk anahtarı vardır. {{ui:gratingPlatform.postSpacing}
 ![Yapı plakasında taban plakası, bölüm ve tepe parçasından kurulmuş bir anten direği ile tekli parçalar, sağda kafes kule ayarları.](shot:lattice-tower)
 
 {{ui:latticeTower.plan}}, {{ui:latticeTower.face}}, {{ui:latticeTower.leg}} değerleri ve pimleri aynı olan parçalar birbirinin üzerine oturur. Bir parçanın ayaklarındaki pimler, sonraki parçanın altındaki deliklere girer. Bir taban plakası, istediğiniz kadar bölüm ve bir tepe basın, sonra bunları birleştirin. {{ui:latticeTower.pin}} için 0, pimleri ve delikleri kaldırır.
+
+Model demiryolu için önce {{ui:archPart.scale}} seçin: kulenin tüm ölçüleri buna uyar, yalnızca {{ui:latticeTower.play}} ve {{ui:latticeTower.bolt}} aynı kalır. Ardından istediğiniz ölçüyü gerçek ölçü bölü ölçek olarak yazın, örneğin N için `50ft/160`. Küçük ölçeklerde çubuklar basılamayacak kadar ince olurdu, bu yüzden {{ui:latticeTower.minRod}} 0,8 mm olur. Direk gerçeğinden biraz daha kalın çıkar ve ayaklarda pimler için yer kalmaz.
 
 {{ui:latticeTower.bracing}} ayakların nasıl bağlandığını belirler. Bölmeler eşit dağıtılır, hiçbiri {{ui:latticeTower.bay}} değerinden yüksek olmaz. Büyük bir {{ui:latticeTower.end}} değeri ayakları iki uçta boş bırakır, örneğin bir temel için.
 

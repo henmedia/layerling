@@ -325,6 +325,7 @@ export const DEFAULT_PROPERTY_HINT_KEYS: Partial<Record<string, MessageKey>> = {
   shelfConnectorAlign: "prop.shelfConnectorAlignHint",
   shelfConnectorBaseScrews: "prop.shelfConnectorBaseScrewsHint",
   shelfConnectorSideScrews: "prop.shelfConnectorSideScrewsHint",
+  shelfConnectorCountersinkInside: "prop.shelfConnectorCountersinkInsideHint",
   pipeFittingType: "prop.pipeFittingTypeHint",
   pipeFittingCurvedBranch: "prop.pipeFittingCurvedBranchHint",
   pipeFittingAngle: "prop.pipeFittingAngleHint",

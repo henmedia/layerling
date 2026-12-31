@@ -147,7 +147,7 @@ Kaikki kirjaston muodot omissa osioissaan, jokainen kuvan ja nimen kanssa. Luett
 | {{ui:shape.gear}} | Luo suora-, vino-, nuoli-, kartio-, sisä-, hammastanko-, mato-, kierukkapyörä- ja räikkähammaspyöriä kohdasta {{ui:inspector.gearType}}. Toisiinsa kytkeytyvillä rattailla on oltava sama {{ui:prop.gearModule}}. |
 | {{ui:shape.wormGearSet}} | Asettaa valmiiksi kohdistetun matoruuvin ja kaarevan kierukkapyörän kosketukseen kompakteja suuren välityssuhteen kulmavaihteita varten. |
 | {{ui:shape.hirth}} | Hammastettu kytkinlevy, joka lukittuu kiinteisiin kulmiin käännetyn kopionsa kanssa. Vaihda {{ui:prop.hirthProfile}} valintaan {{ui:hirth.profileSaw}} yksisuuntaista räikkää varten. |
-| {{ui:shape.pulley}} | GT2-hammashihnapyörä tai kiilahihnapyörä laipoilla, navalla sekä moottoriakseli- tai laakerireiällä. Valitse hihnatyyppi kohdasta {{ui:prop.pulleyGroove}} ja lisää laakeripesä kohdasta {{ui:prop.pulleyBearing}}. |
+| {{ui:shape.pulley}} | GT2/HTD/T5/AT5-hammashihnapyörä tai kiilahihnapyörä laipoilla, navalla sekä moottoriakseli- tai laakerireiällä. Valitse hihnatyyppi kohdasta {{ui:prop.pulleyGroove}} ja lisää laakeripesä kohdasta {{ui:prop.pulleyBearing}}. |
 | {{ui:shape.ropePulley}} | Pyöreäurainen ja sivulaipallinen köysipyörä naruille, köysille ja vaijereille, valinnaisella asetuksella {{ui:prop.pulleyBearing}}. |
 | {{ui:shape.bearing}} | Yhtenä kappaleena tulostuva liukulaakeri kahdesta sisäkkäisestä renkaasta, joka pyörii ilman tukia. Valitse {{ui:prop.bearingPreset}} kuten 608 ja säädä {{ui:prop.bearingClearance}} tulostimellesi sopivaksi. |
 
@@ -745,6 +745,8 @@ Esimerkki (N-mittakaava): 12 × 8 mm, 0,8 mm:n kehys, kaiteet kaikilla neljäll�
 ![Koottu antennimasto pohjalevystä, lohkosta ja kärjestä yksittäisten osien vieressä rakennusalustalla, oikealla ristikkomaston asetukset.](shot:lattice-tower)
 
 Osat, joilla on samat arvot kohdissa {{ui:latticeTower.plan}}, {{ui:latticeTower.face}}, {{ui:latticeTower.leg}} ja samat tapit, sopivat päällekkäin. Yhden osan jalkojen tapit menevät seuraavan alla oleviin reikiin. Tulosta pohjalevy, niin monta masto-osaa kuin haluat ja huippu, ja kokoa ne. Arvo 0 kohdassa {{ui:latticeTower.pin}} jättää tapit ja reiät pois.
+
+Pienoisrautatietä varten valitse ensin {{ui:archPart.scale}}: kaikki maston mitat seuraavat sitä, vain {{ui:latticeTower.play}} ja {{ui:latticeTower.bolt}} pysyvät. Kirjoita sitten haluamasi mitta todellisena mittana jaettuna mittakaavalla, esimerkiksi `50ft/160` koossa N. Pienissä mittakaavoissa tangot olisivat liian ohuita tulostettaviksi, joten {{ui:latticeTower.minRod}} nousee silloin arvoon 0,8 mm. Mastosta tulee hieman esikuvaansa tukevampi, eikä jaloissa ole tilaa tapeille.
 
 {{ui:latticeTower.bracing}} määrää, miten jalat yhdistetään. Kentät jakautuvat tasaisesti, eikä mikään ole korkeampi kuin {{ui:latticeTower.bay}}. Suuri arvo kohdassa {{ui:latticeTower.end}} jättää jalat vapaiksi molemmista päistä, esimerkiksi perustusta varten.
 

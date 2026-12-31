@@ -19,17 +19,24 @@ export { MAX_BORE_CLEARANCE, MIN_BORE_TEETH, MAX_BORE_TEETH, normalizeBoreRotati
  * measure the one between them (the root), with a number of splines. Their flanks are straight, at 45 degrees where
  * there is room, as on a servo; the clearance moves every wall of the bore out by the same distance, flanks too.
  *
+ * With a keyway: a round bore with a slot for a parallel key on +x, as wide as the key and as deep into the hub as
+ * the drawing's t2. Without measures given they are those of DIN 6885-1 for the diameter. It is the one form that
+ * reaches further out than the round part, so what holds a bore inside a body asks shaftBoreReach.
+ *
  * Nothing saved means a round bore with no clearance: a design made before stays as it was.
  */
 
-export type ShaftBoreForm = "round" | "d" | "doubleD" | "spline";
+export const SHAFT_BORE_FORMS = ["round", "d", "doubleD", "spline", "keyway"] as const;
+export type ShaftBoreForm = (typeof SHAFT_BORE_FORMS)[number];
 
 export type ShaftBoreFields = {
   boreForm?: ShaftBoreForm;
-  /** For a D the width from the flat to the round side opposite, for a double D between the flats, for a spline the root diameter, in mm; missing gives a usual share of the diameter. */
+  /** For a D the width from the flat to the round side opposite, for a double D between the flats, for a spline the root diameter, for a keyway its depth in the hub, in mm; missing gives a usual share of the diameter, or the standard's depth. */
   boreFlat?: number;
   /** How many splines a splined bore has; missing is 25. */
   boreTeeth?: number;
+  /** How wide a keyway is, in mm; missing is the standard's width for the diameter. */
+  boreKeyWidth?: number;
   /** Room on every side, in mm; missing is 0. */
   boreClearance?: number;
   /** How far the bore is turned about the axis, in degrees, counter-clockwise from +x towards +z; missing is 0 (Discussion #2891). */
@@ -39,7 +46,7 @@ export type ShaftBoreFields = {
 export type ShaftBore = {
   /** The round part, clearance included. */
   radius: number;
-  /** The flats: their distance from the axis, clearance included, and whether there is one on -x too; or the splines. Missing for a round bore. */
+  /** The flats: their distance from the axis, clearance included, and whether there is one on -x too; or the splines or the keyway. Missing for a round bore. */
   flat?: CadModifierBoreFlat;
 };
 /** Without a width given, a D keeps this share of the diameter across its flat, a double D this share between its flats. */
@@ -59,8 +66,36 @@ const SPLINE_FLANK_SHARE = 0.85;
 /** The shortest arc the wall between two grooves is drawn with, in mm. */
 const MIN_SPLINE_ARC = 1e-5;
 
+/**
+ * Parallel keys and their slots in the hub, DIN 6885-1: for shafts up to `upTo` mm (over the row before), the key's
+ * width and how deep its slot goes into the hub (t2). Smaller shafts than 6 mm have none in the standard: they get
+ * a third and a sixth of the diameter, which is what 6 mm has.
+ */
+const KEYWAYS: readonly { upTo: number; width: number; depth: number }[] = [
+  { upTo: 8, width: 2, depth: 1 },
+  { upTo: 10, width: 3, depth: 1.4 },
+  { upTo: 12, width: 4, depth: 1.8 },
+  { upTo: 17, width: 5, depth: 2.3 },
+  { upTo: 22, width: 6, depth: 2.8 },
+  { upTo: 30, width: 8, depth: 3.3 },
+  { upTo: 38, width: 10, depth: 3.3 },
+  { upTo: 44, width: 12, depth: 3.3 },
+  { upTo: 50, width: 14, depth: 3.8 },
+  { upTo: 58, width: 16, depth: 4.3 },
+  { upTo: 65, width: 18, depth: 4.4 },
+  { upTo: 75, width: 20, depth: 4.9 },
+  { upTo: 85, width: 22, depth: 5.4 },
+  { upTo: 95, width: 25, depth: 5.4 },
+  { upTo: 110, width: 28, depth: 6.4 },
+  { upTo: Infinity, width: 32, depth: 7.4 },
+];
+const SMALLEST_KEYED_SHAFT = 6;
+/** A slot is at most this share of the diameter wide and this share deep. */
+const MAX_KEY_WIDTH_SHARE = 0.8;
+const MAX_KEY_DEPTH_SHARE = 0.3;
+
 /** A motor shaft as its maker draws it: the presets the inspector offers. */
-export type ShaftPreset = { id: string; name: string; diameter: number; form: Exclude<ShaftBoreForm, "round">; flat: number; teeth?: number };
+export type ShaftPreset = { id: string; name: string; diameter: number; form: Exclude<ShaftBoreForm, "round" | "keyway">; flat: number; teeth?: number };
 
 /*
  * Shafts as the motors' data sheets give them: NEMA 17, 14 and 11 steppers 5 mm with a flat 0.5 mm deep
@@ -79,7 +114,7 @@ export const SHAFT_PRESETS: readonly ShaftPreset[] = [
 ];
 
 export function normalizeShaftBoreForm(value: unknown): ShaftBoreForm {
-  return value === "d" || value === "doubleD" || value === "spline" ? value : "round";
+  return (SHAFT_BORE_FORMS as readonly unknown[]).includes(value) ? (value as ShaftBoreForm) : "round";
 }
 
 export function normalizeBoreClearance(value: unknown): number {
@@ -98,7 +133,22 @@ export function normalizeBoreTeeth(value: unknown): number {
   return Math.min(MAX_BORE_TEETH, Math.max(MIN_BORE_TEETH, Math.round(value)));
 }
 
-/** The width across the flat (or between the flats, or the root diameter of a spline) for this diameter, held where the bore still makes sense. */
+function standardKeyway(diameter: number) {
+  if (diameter < SMALLEST_KEYED_SHAFT) {
+    const tenth = (value: number) => Math.max(0.1, Math.round(value * 10) / 10);
+    return { width: tenth(diameter / 3), depth: tenth(diameter / 6) };
+  }
+  return KEYWAYS.find((row) => diameter <= row.upTo + 1e-9) ?? KEYWAYS[KEYWAYS.length - 1];
+}
+
+/** A keyway's width for this diameter: the one given, held to what the bore can take, or the standard's. */
+export function normalizeBoreKeyWidth(value: unknown, diameter: number): number {
+  if (!(diameter > 0)) return 0;
+  const wanted = typeof value === "number" && Number.isFinite(value) && value > 0 ? value : standardKeyway(diameter).width;
+  return Math.min(diameter * MAX_KEY_WIDTH_SHARE, Math.max(Math.min(0.5, diameter * 0.2), wanted));
+}
+
+/** The width across the flat (or between the flats, the root diameter of a spline or the depth of a keyway) for this diameter, held where the bore still makes sense. */
 export function normalizeBoreFlat(value: unknown, diameter: number, form: ShaftBoreForm, teeth?: number): number {
   if (form === "round" || !(diameter > 0)) return 0;
   if (form === "spline") {
@@ -108,9 +158,39 @@ export function normalizeBoreFlat(value: unknown, diameter: number, form: ShaftB
     // No deeper than the splines are apart, and never less than half the shaft left.
     return Math.min(diameter, Math.max(diameter * MIN_D_SHARE, diameter - 2 * pitch, root));
   }
+  if (form === "keyway") {
+    const depth = typeof value === "number" && Number.isFinite(value) && value > 0 ? value : standardKeyway(diameter).depth;
+    return Math.min(diameter * MAX_KEY_DEPTH_SHARE, Math.max(Math.min(0.1, diameter * 0.1), depth));
+  }
   const double = form === "doubleD";
   const wanted = typeof value === "number" && Number.isFinite(value) && value > 0 ? value : diameter * (double ? DEFAULT_DOUBLE_D_SHARE : DEFAULT_D_SHARE);
   return Math.min(diameter, Math.max(diameter * (double ? MIN_DOUBLE_D_SHARE : MIN_D_SHARE), wanted));
+}
+
+/** How far from the axis the bore reaches: its radius, or the corners of its keyway. */
+export function shaftBoreReach(bore: ShaftBore | null): number {
+  if (!bore) return 0;
+  return bore.flat?.keyway ? Math.hypot(bore.flat.offset, bore.flat.keyway.half) : bore.radius;
+}
+
+/**
+ * The widest shaft a body takes whose bore may be `maxDiameter` wide all in all. Only a keyway makes a difference:
+ * its slot and the clearance round it have to stay within that too. The other forms lie inside the round bore.
+ */
+export function shaftDiameterLimit(maxDiameter: number, fields: ShaftBoreFields): number {
+  if (normalizeShaftBoreForm(fields.boreForm) !== "keyway" || !(maxDiameter > 0) || !Number.isFinite(maxDiameter)) return maxDiameter;
+  // A wider shaft never has a smaller key, so the reach only grows with the diameter.
+  const fits = (diameter: number) => 2 * shaftBoreReach(shaftBore(diameter, fields)) <= maxDiameter;
+  let low = 0;
+  let high = maxDiameter;
+  for (let step = 0; step < 48; step += 1) {
+    const middle = (low + high) / 2;
+    if (fits(middle)) low = middle;
+    else high = middle;
+  }
+  // 8 mm and not 7.999 where the next larger key starts just above 8.
+  const round = Math.round(low * 1000) / 1000;
+  return fits(round) ? round : Math.floor(low * 1000) / 1000;
 }
 
 /**
@@ -128,6 +208,12 @@ export function shaftBore(diameter: number, fields: ShaftBoreFields, maxDiameter
   if (form === "spline") {
     const flat = splineWall(diameter / 2, normalizeBoreFlat(fields.boreFlat, diameter, form, fields.boreTeeth) / 2, normalizeBoreTeeth(fields.boreTeeth), radius - diameter / 2);
     return flat ? { radius, flat: rotation ? { ...flat, rotation } : flat } : { radius };
+  }
+  if (form === "keyway") {
+    const room = radius - diameter / 2;
+    const offset = diameter / 2 + normalizeBoreFlat(fields.boreFlat, diameter, form) + room;
+    const half = normalizeBoreKeyWidth(fields.boreKeyWidth, diameter) / 2 + room;
+    return { radius, flat: { offset, double: false, keyway: { half }, ...(rotation ? { rotation } : {}) } };
   }
   const double = form === "doubleD";
   const across = normalizeBoreFlat(fields.boreFlat, diameter, form);
@@ -212,11 +298,17 @@ export function shaftBoreRadiusAt(bore: ShaftBore, angle: number): number {
     return (bore.radius * root * Math.sin(foot - tip)) / (bore.radius * Math.sin(off - tip) + root * Math.sin(foot - off));
   }
   const cos = Math.cos(local);
+  if (bore.flat.keyway) {
+    const { half } = bore.flat.keyway;
+    const sin = Math.abs(Math.sin(local));
+    if (cos <= 0 || sin * bore.radius >= half) return bore.radius;
+    return Math.min(bore.flat.offset / cos, sin > 1e-12 ? half / sin : Infinity);
+  }
   const towardsFlat = bore.flat.double ? Math.abs(cos) : cos;
   return towardsFlat > 1e-12 ? Math.min(bore.radius, bore.flat.offset / towardsFlat) : bore.radius;
 }
 
-/** The angles (0 to 2 pi) where a flat meets the round wall, in rising order; empty for a round bore. */
+/** The angles (0 to 2 pi) of the wall's corners, in rising order: where a flat or a slot meets the round wall, and a slot's own; empty for a round bore. */
 export function shaftBoreCornerAngles(bore: ShaftBore): number[] {
   if (!bore.flat) return [];
   const rot = bore.flat.rotation ?? 0;
@@ -224,17 +316,33 @@ export function shaftBoreCornerAngles(bore: ShaftBore): number[] {
     const angles = splineCorners(bore).map((corner) => (rot ? wrapAngle(corner.angle) : corner.angle));
     return rot ? angles.sort((p, q) => p - q) : angles;
   }
-  const a = Math.acos(Math.max(-1, Math.min(1, bore.flat.offset / bore.radius)));
-  const raw = bore.flat.double ? [a, Math.PI - a, Math.PI + a, 2 * Math.PI - a] : [a, 2 * Math.PI - a];
+  const a = roundStart(bore);
+  const corner = bore.flat.keyway ? Math.atan2(bore.flat.keyway.half, bore.flat.offset) : 0;
+  const raw = bore.flat.keyway ? [corner, a, 2 * Math.PI - a, 2 * Math.PI - corner] : bore.flat.double ? [a, Math.PI - a, Math.PI + a, 2 * Math.PI - a] : [a, 2 * Math.PI - a];
   const angles = rot ? raw.map((angle) => wrapAngle(angle + rot)) : raw;
   return angles.sort((p, q) => p - q);
+}
+
+/** Where the round wall starts, as an angle from the middle of the flat or slot. */
+function roundStart(bore: ShaftBore): number {
+  const { offset, keyway } = bore.flat!;
+  return keyway ? Math.asin(Math.min(1, keyway.half / bore.radius)) : Math.acos(Math.max(-1, Math.min(1, offset / bore.radius)));
+}
+
+/** A keyway's two corners at its floor, in the order they come after the round wall; none for the other forms. */
+function keywayFloor(bore: ShaftBore): Array<{ x: number; z: number }> {
+  if (!bore.flat?.keyway) return [];
+  const { offset, keyway, rotation = 0 } = bore.flat;
+  const cos = Math.cos(rotation);
+  const sin = Math.sin(rotation);
+  return [-keyway.half, keyway.half].map((z) => ({ x: offset * cos - z * sin, z: offset * sin + z * cos }));
 }
 
 /** The round pieces of the wall as [from, to] angles, rising, each within its turn plus any rotation. */
 function roundPieces(bore: ShaftBore): Array<[number, number]> {
   if (!bore.flat) return [[0, 2 * Math.PI]];
   const rot = bore.flat.rotation ?? 0;
-  const a = Math.acos(Math.max(-1, Math.min(1, bore.flat.offset / bore.radius)));
+  const a = roundStart(bore);
   return bore.flat.double
     ? [[a + rot, Math.PI - a + rot], [Math.PI + a + rot, 2 * Math.PI - a + rot]]
     : [[a + rot, 2 * Math.PI - a + rot]];
@@ -268,6 +376,7 @@ export function shaftBoreRing(bore: ShaftBore, step: number): Array<{ x: number;
       points.push({ x: bore.radius * Math.cos(angle), z: bore.radius * Math.sin(angle) });
     }
   }
+  points.push(...keywayFloor(bore));
   return points;
 }
 
@@ -310,9 +419,9 @@ export function shaftBoreLoop(bore: ShaftBore): CadModifierProfileLoop {
   }
   pieces.forEach(([from, to], index) => {
     arc(from, to);
-    // The flat after it, straight to where the next round piece starts.
+    // A keyway's two sides and floor, or the flat after it, straight to where the next round piece starts.
     const next = pieces[(index + 1) % pieces.length][0];
-    segments.push({ kind: "line", ...point(next) });
+    segments.push(...keywayFloor(bore).map((corner): CadModifierProfileSegment => ({ kind: "line", ...corner })), { kind: "line", ...point(next) });
   });
   return { ...start, segments };
 }
@@ -325,6 +434,11 @@ export function shaftBoreArea(bore: ShaftBore): number {
   if (bore.flat.spline) {
     const { teeth, tip, foot } = bore.flat.spline;
     return teeth * (r * r * tip + o * o * (Math.PI / teeth - foot) + r * o * Math.sin(foot - tip));
+  }
+  if (bore.flat.keyway) {
+    // The circle and the slot beyond it.
+    const { half } = bore.flat.keyway;
+    return Math.PI * r * r + 2 * half * o - half * Math.sqrt(r * r - half * half) - r * r * Math.asin(half / r);
   }
   // The circle less the segment beyond each flat.
   const segment = r * r * Math.acos(o / r) - o * Math.sqrt(Math.max(0, r * r - o * o));
@@ -347,6 +461,7 @@ export function shaftBoreCustomization(kind: string, fields: ShaftBoreFields): S
   const clearance = normalizeBoreClearance(fields.boreClearance);
   const flat = form !== "round" && typeof fields.boreFlat === "number" && Number.isFinite(fields.boreFlat) && fields.boreFlat > 0 ? fields.boreFlat : undefined;
   const teeth = form === "spline" && typeof fields.boreTeeth === "number" ? normalizeBoreTeeth(fields.boreTeeth) : undefined;
+  const keyWidth = form === "keyway" && typeof fields.boreKeyWidth === "number" && Number.isFinite(fields.boreKeyWidth) && fields.boreKeyWidth > 0 ? fields.boreKeyWidth : undefined;
   const rotation = form !== "round" ? normalizeBoreRotation(fields.boreRotation) : 0;
-  return { boreForm: form === "round" ? undefined : form, boreFlat: flat, ...(teeth === undefined ? {} : { boreTeeth: teeth }), boreClearance: clearance > 0 ? clearance : undefined, ...(rotation !== 0 ? { boreRotation: rotation } : {}) };
+  return { boreForm: form === "round" ? undefined : form, boreFlat: flat, ...(teeth === undefined ? {} : { boreTeeth: teeth }), ...(keyWidth === undefined ? {} : { boreKeyWidth: keyWidth }), boreClearance: clearance > 0 ? clearance : undefined, ...(rotation !== 0 ? { boreRotation: rotation } : {}) };
 }

@@ -147,7 +147,7 @@ Alle formene i biblioteket fordelt på seksjoner, hver med bilde og navn. Knappe
 | {{ui:shape.gear}} | Bygger rett-, skrå-, pil-, kjegle-, innvendige-, tannstang-, snekke-, snekkehjul- og skralletannhjul under {{ui:inspector.gearType}}. Tannhjul som går i inngrep må ha samme {{ui:prop.gearModule}}. |
 | {{ui:shape.wormGearSet}} | Plasserer en matchende snekke og et buet snekkehjul allerede innrettet i inngrep for kompakte vinkeldriv med høy utveksling. |
 | {{ui:shape.hirth}} | En fortannet koblingsskive som låser sammen med en snudd kopi av seg selv i faste vinkler. Sett {{ui:prop.hirthProfile}} til {{ui:hirth.profileSaw}} for en enveisskralle. |
-| {{ui:shape.pulley}} | En GT2-tannreimskive eller kileremskive med flenser, nav og aksel- eller lagerhull. Velg remtype under {{ui:prop.pulleyGroove}} og legg til et lagersete under {{ui:prop.pulleyBearing}}. |
+| {{ui:shape.pulley}} | En GT2/HTD/T5/AT5-tannreimskive eller kileremskive med flenser, nav og aksel- eller lagerhull. Velg remtype under {{ui:prop.pulleyGroove}} og legg til et lagersete under {{ui:prop.pulleyBearing}}. |
 | {{ui:shape.ropePulley}} | En trinse med rund rille og sideflenser for snorer, tau og kabler, eventuelt med {{ui:prop.pulleyBearing}}. |
 | {{ui:shape.bearing}} | Et print-på-plass glidelager av to innestengte ringer som roterer uten støtte. Velg en {{ui:prop.bearingPreset}} som 608 og finjuster {{ui:prop.bearingClearance}} for din printer. |
 
@@ -745,6 +745,8 @@ Eksempel (skala N): 12 × 8 mm med en ramme på 0,8 mm, rekkverk på alle fire k
 ![En sammensatt antennemast av bunnplate, seksjon og topp ved siden av enkeltdeler på byggeplaten, med innstillingene for gittermasten til høyre.](shot:lattice-tower)
 
 Deler med samme verdier for {{ui:latticeTower.plan}}, {{ui:latticeTower.face}}, {{ui:latticeTower.leg}} og tapper passer oppå hverandre. Tappene på beina til den ene delen går inn i hullene under den neste. Skriv ut en bunnplate, så mange seksjoner du vil og en topp, og sett dem sammen. 0 under {{ui:latticeTower.pin}} utelater tapper og hull.
+
+Til en modelljernbane velger du først {{ui:archPart.scale}}: alle målene på tårnet følger med, bare {{ui:latticeTower.play}} og {{ui:latticeTower.bolt}} blir stående. Skriv så målet du vil ha, som det virkelige målet delt på målestokken, for eksempel `50ft/160` i N. I små målestokker ville stengene blitt for tynne til å skrives ut, så {{ui:latticeTower.minRod}} går da til 0,8 mm. Masten blir litt kraftigere enn forbildet, og det er ikke plass til tapper i beina.
 
 {{ui:latticeTower.bracing}} bestemmer hvordan beina er forbundet. Feltene er jevnt fordelt, og ingen er høyere enn {{ui:latticeTower.bay}}. En stor verdi for {{ui:latticeTower.end}} lar beina være frie i begge ender, for eksempel til et fundament.
 

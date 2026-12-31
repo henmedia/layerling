@@ -115,7 +115,7 @@ export type BentTubeSegment = {
   roll: number;
 };
 
-export type PulleyGroove = "gt2" | "v" | "round";
+export type PulleyGroove = "gt2" | "htd3" | "htd5" | "htd8" | "t5" | "at5" | "v" | "round";
 export type PulleyBearing = "none" | "623" | "625" | "688" | "608" | "6001";
 
 export type ShapeAsset = {
@@ -305,6 +305,7 @@ export type ShapeCustomization = {
   shelfConnectorBaseScrews?: boolean;
   /** Shelf connector: screw hole through both walls/plates into the board faces. */
   shelfConnectorSideScrews?: boolean;
+  shelfConnectorCountersinkInside?: boolean;
   /** Shelf connector: screw clearance hole diameter, mm. */
   shelfConnectorScrewHole?: number;
   /** Shelf connector: screw countersink head diameter, mm (equal to hole = no countersink). */
@@ -461,11 +462,13 @@ export type ShapeCustomization = {
   toothWidth?: number;
   centerHoleSize?: number;
   /** The centre hole's form on a pulley, gear or Hirth joint (Discussion #2436, shaftBore.ts): round when missing, a D or a double D for a motor shaft, splined for a servo (#1681). */
-  boreForm?: "round" | "d" | "doubleD" | "spline";
+  boreForm?: "round" | "d" | "doubleD" | "spline" | "keyway";
   /** A D's width from the flat to the round side, a double D's between its flats, a spline's root diameter, in mm; missing gives a usual share of the diameter. */
   boreFlat?: number;
   /** How many splines a splined centre hole has; missing is 25. */
   boreTeeth?: number;
+  /** How wide a keyway in the centre hole is, in mm; missing is DIN 6885-1's width for the diameter. Its depth in the hub is boreFlat. */
+  boreKeyWidth?: number;
   /** Room on every side of the centre hole, flats included, in mm; missing is 0. */
   boreClearance?: number;
   /** How far the centre hole is turned about the axis, in degrees, counter-clockwise from +x towards +z; missing is 0 (Discussion #2891). */
@@ -750,6 +753,8 @@ export type ShapeCustomization = {
   towerPlay?: number;
   towerReach?: number;
   towerBracketHeight?: number;
+  towerScale?: number;
+  towerMinRod?: number;
   /** Panel scale (lib/panelScale.ts, Discussion #2731): dial or linear front-panel scale, inner diameter or length, angle, start/end values, major steps, minor ticks, tick length/width, number height, number side/visibility, and optional connecting arc. */
   panelScaleType?: "dial" | "linear";
   panelScaleDiameter?: number;
@@ -2196,6 +2201,7 @@ export type WorkplaneShape = {
   shelfConnectorBaseScrews?: boolean;
   /** Shelf connector: screw hole through both walls/plates into the board faces. */
   shelfConnectorSideScrews?: boolean;
+  shelfConnectorCountersinkInside?: boolean;
   /** Shelf connector: screw clearance hole diameter, mm. */
   shelfConnectorScrewHole?: number;
   /** Shelf connector: screw countersink head diameter, mm (equal to hole = no countersink). */
@@ -2405,11 +2411,13 @@ export type WorkplaneShape = {
   toothWidth?: number;
   centerHoleSize?: number;
   /** The centre hole's form on a pulley, gear or Hirth joint (Discussion #2436, shaftBore.ts): round when missing, a D or a double D for a motor shaft, splined for a servo (#1681). */
-  boreForm?: "round" | "d" | "doubleD" | "spline";
+  boreForm?: "round" | "d" | "doubleD" | "spline" | "keyway";
   /** A D's width from the flat to the round side, a double D's between its flats, a spline's root diameter, in mm; missing gives a usual share of the diameter. */
   boreFlat?: number;
   /** How many splines a splined centre hole has; missing is 25. */
   boreTeeth?: number;
+  /** How wide a keyway in the centre hole is, in mm; missing is DIN 6885-1's width for the diameter. Its depth in the hub is boreFlat. */
+  boreKeyWidth?: number;
   /** Room on every side of the centre hole, flats included, in mm; missing is 0. */
   boreClearance?: number;
   /** How far the centre hole is turned about the axis, in degrees, counter-clockwise from +x towards +z; missing is 0 (Discussion #2891). */
@@ -2700,6 +2708,8 @@ export type WorkplaneShape = {
   towerPlay?: number;
   towerReach?: number;
   towerBracketHeight?: number;
+  towerScale?: number;
+  towerMinRod?: number;
   /** Panel scale (lib/panelScale.ts, Discussion #2731): dial or linear front-panel scale, inner diameter or length, angle, start/end values, major steps, minor ticks, tick length/width, number height, number side/visibility, and optional connecting arc. */
   panelScaleType?: "dial" | "linear";
   panelScaleDiameter?: number;

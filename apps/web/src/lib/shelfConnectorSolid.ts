@@ -28,6 +28,16 @@ const EXT_TO_X_PLATE = [0, 1, 0, 0, 0, 0, 1, 0, 1, 0, 0, 0];
 const EXT_TO_Z_PLATE = [0, 0, 1, 0, 1, 0, 0, 0, 0, 1, 0, 0];
 const CUTTER_REACH = 1;
 
+/**
+ * The profile of a screw hole through one wall as [radius, along the axis], 0 on the outer face and -wall on the slot
+ * face: countersunk on the outer face, or on the slot face when the heads sit inside (Discussion #3263).
+ */
+function wallScrewSection(rHole: number, rHead: number, depth: number, wall: number, sInner: number, sOuter: number, inside: boolean): Array<[number, number]> {
+  if (depth <= 1e-6) return [[0, sInner], [rHole, sInner], [rHole, sOuter], [0, sOuter]];
+  if (inside) return [[0, sInner], [rHead, sInner], [rHead, -wall], [rHole, -wall + depth], [rHole, sOuter], [0, sOuter]];
+  return [[0, sInner], [rHole, sInner], [rHole, -depth], [rHead + sOuter, sOuter], [0, sOuter]];
+}
+
 function oneSolid(cad: OcctKernel, own: OwnShape, shape: ShapeHandle, what: string): ShapeHandle {
   const solids = cad.isSolid(shape) ? [shape] : cad.getSubShapes(shape, "solid").map(own);
   if (solids.length !== 1) throw new Error(`The ${what} came out as ${solids.length} solids`);
@@ -99,20 +109,7 @@ function corner3dSolid(cad: OcctKernel, own: OwnShape, plan: ShelfConnectorPlan,
     const sInner = -w - inwardReach;
     const sOuter = CUTTER_REACH;
 
-    const section: Array<[number, number]> = csDepth > 1e-6
-      ? [
-          [0, sInner],
-          [rHole, sInner],
-          [rHole, -csDepth],
-          [rHead + sOuter, sOuter],
-          [0, sOuter],
-        ]
-      : [
-          [0, sInner],
-          [rHole, sInner],
-          [rHole, sOuter],
-          [0, sOuter],
-        ];
+    const section = wallScrewSection(rHole, rHead, csDepth, w, sInner, sOuter, plan.countersinkInside);
 
     const pointOf = (nCoord: number) =>
       screw.axis === "x"
@@ -188,7 +185,18 @@ export function shelfConnectorSolid(cad: OcctKernel, fields: ShelfConnectorField
       const rHead = screw.effectiveHead / 2;
       const csDepth = screw.countersinkDepth;
       let cutter: ShapeHandle;
-      if (csDepth > 1e-6) {
+      if (csDepth > 1e-6 && plan.countersinkInside) {
+        // The cone opens on the channel floor; above it the cutter stays as wide as the head, clear of the walls.
+        const section: Array<[number, number]> = [
+          [0, -CUTTER_REACH],
+          [rHole, -CUTTER_REACH],
+          [rHole, plan.base - csDepth],
+          [rHead, plan.base],
+          [rHead, plan.base + 0.1],
+          [0, plan.base + 0.1],
+        ];
+        cutter = makeRevolvedCutter(cad, own, { x: screw.x, y: 0, z: screw.z }, { x: 0, y: 1, z: 0 }, { x: 1, y: 0, z: 0 }, section);
+      } else if (csDepth > 1e-6) {
         // Extend the 45-degree cone straight past y = 0 to y = -CUTTER_REACH so it slices cleanly through y = 0.
         const section: Array<[number, number]> = [
           [0, -CUTTER_REACH],
@@ -220,20 +228,7 @@ export function shelfConnectorSolid(cad: OcctKernel, fields: ShelfConnectorField
         const inwardReach = Math.min(CUTTER_REACH, wallHole.channelWidth / 4);
         const sInner = -wallHole.wallThickness - inwardReach;
         const sOuter = CUTTER_REACH;
-        const section: Array<[number, number]> = csDepth > 1e-6
-          ? [
-              [0, sInner],
-              [rHole, sInner],
-              [rHole, -csDepth],
-              [rHead + sOuter, sOuter],
-              [0, sOuter],
-            ]
-          : [
-              [0, sInner],
-              [rHole, sInner],
-              [rHole, sOuter],
-              [0, sOuter],
-            ];
+        const section = wallScrewSection(rHole, rHead, csDepth, wallHole.wallThickness, sInner, sOuter, plan.countersinkInside);
         const cutter = makeRevolvedCutter(
           cad,
           own,

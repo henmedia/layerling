@@ -147,7 +147,7 @@ Wszystkie kształty z biblioteki w swoich działach, każdy z obrazkiem i nazwą
 | {{ui:shape.gear}} | Tworzy koła zębate walcowe, śrubowe, daszkowe, stożkowe, wewnętrzne, listwy, ślimaki, ślimacznice i zapadki w {{ui:inspector.gearType}}. Współpracujące koła muszą mieć ten sam {{ui:prop.gearModule}}. |
 | {{ui:shape.wormGearSet}} | Wstawia dopasowany ślimak i wklęsłą ślimacznicę ustawione od razu w zazębieniu do zwartych przekładni kątowych o dużym przełożeniu. |
 | {{ui:shape.hirth}} | Zębata tarcza sprzęgła blokująca się z odwróconą kopią samej siebie co stały kąt. Przełącz {{ui:prop.hirthProfile}} na {{ui:hirth.profileSaw}}, aby uzyskać jednokierunkową zapadkę. |
-| {{ui:shape.pulley}} | Koło pasowe do paska zębatego GT2 lub klinowego z kołnierzami, piastą i otworem na wał silnika lub łożysko. Rodzaj rowka ustawisz w {{ui:prop.pulleyGroove}}, a gniazdo łożyska dodasz w {{ui:prop.pulleyBearing}}. |
+| {{ui:shape.pulley}} | Koło pasowe do paska zębatego GT2/HTD/T5/AT5 lub klinowego z kołnierzami, piastą i otworem na wał silnika lub łożysko. Rodzaj rowka ustawisz w {{ui:prop.pulleyGroove}}, a gniazdo łożyska dodasz w {{ui:prop.pulleyBearing}}. |
 | {{ui:shape.ropePulley}} | Krążek linowy z półokrągłym rowkiem i bocznymi kołnierzami na linki, sznurki i cięgna, opcjonalnie z {{ui:prop.pulleyBearing}}. |
 | {{ui:shape.bearing}} | Łożysko ślizgowe drukowane w jednym kawałku z dwóch nierozłącznych pierścieni, obracające się bez podpór. Wybierz {{ui:prop.bearingPreset}}, np. 608, i dopasuj {{ui:prop.bearingClearance}} do swojej drukarki. |
 
@@ -745,6 +745,8 @@ Przykład (skala N): 12 × 8 mm z ramą 0,8 mm, balustradą na wszystkich cztere
 ![Złożony maszt antenowy z płyty podstawy, segmentu i szczytu obok pojedynczych części na płycie roboczej, po prawej ustawienia masztu kratowego.](shot:lattice-tower)
 
 Części o tych samych wartościach {{ui:latticeTower.plan}}, {{ui:latticeTower.face}}, {{ui:latticeTower.leg}} i tych samych czopach pasują do siebie. Czopy na nogach jednej części wchodzą w otwory pod następną. Wydrukuj płytę podstawy, dowolną liczbę segmentów i szczyt, a potem je złóż. Wartość 0 w polu {{ui:latticeTower.pin}} pomija czopy i otwory.
+
+Do makiety kolejowej najpierw wybierz {{ui:archPart.scale}}: wszystkie wymiary masztu się dostosują, zostaną tylko {{ui:latticeTower.play}} i {{ui:latticeTower.bolt}}. Potem wpisz żądany wymiar jako prawdziwy wymiar podzielony przez skalę, na przykład `50ft/160` dla N. W małych skalach pręty byłyby zbyt cienkie do druku, dlatego {{ui:latticeTower.minRod}} zmienia się wtedy na 0,8 mm. Maszt wychodzi nieco masywniejszy od oryginału, a w nogach nie ma miejsca na czopy.
 
 {{ui:latticeTower.bracing}} określa, jak połączone są nogi. Pola są rozłożone równo i żadne nie jest wyższe niż {{ui:latticeTower.bay}}. Duża wartość {{ui:latticeTower.end}} zostawia nogi wolne na obu końcach, na przykład na fundament.
 

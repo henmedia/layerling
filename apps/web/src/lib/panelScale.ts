@@ -42,7 +42,6 @@ const MIN_LABEL_TICK_GAP = 0.8;
 /** Minimum clear gap between adjacent number bounding boxes. */
 const LABEL_NEIGHBOR_GAP_RATIO = 0.15;
 const MIN_LABEL_NEIGHBOR_GAP = 0.4;
-const EPS = 1e-9;
 
 export type Point2D = { x: number; z: number };
 
@@ -582,16 +581,6 @@ export function panelScaleLayout(
     height: safeHeight,
     warnings,
   };
-}
-
-/** Natural bounding box of the panel scale in mm. */
-export function panelScaleNaturalSize(
-  fields: PanelScaleFields,
-  height = DEFAULT_PANEL_SCALE_HEIGHT,
-  measureLabel?: LabelMeasurer,
-): { width: number; depth: number; height: number } {
-  const layout = panelScaleLayout(fields, height, measureLabel);
-  return { width: layout.width, depth: layout.depth, height: layout.height };
 }
 
 /**

@@ -12,7 +12,9 @@ import {
   normalizeBoreTeeth,
   normalizeShaftBoreForm,
   shaftBore,
+  shaftBoreReach,
   shaftBoreRing,
+  normalizeBoreKeyWidth,
   type ShaftBore,
   type ShaftBoreFields,
 } from "@/lib/shaftBore";
@@ -161,6 +163,7 @@ export const TURNING_KNOB_KEYS: ReadonlyArray<keyof TurningKnobFields> = [
   "boreForm",
   "boreFlat",
   "boreTeeth",
+  "boreKeyWidth",
   "boreClearance",
   "boreRotation",
 ];
@@ -266,6 +269,7 @@ export type TurningKnobPlan = {
   boreForm: ShaftBoreFields["boreForm"];
   boreFlat: number;
   boreTeeth: number;
+  boreKeyWidth: number;
   boreClearance: number;
   boreRotation: number;
   /** Widest diameter of the centre cavity (hex across corners, insert d3, shaft bore 2*r, round d, or 0). */
@@ -773,7 +777,8 @@ export function turningKnobPlan(fields: TurningKnobFields = {}): TurningKnobPlan
   const boreClearance = normalizeBoreClearance(fields.boreClearance);
   const boreRotation = normalizeBoreRotation(fields.boreRotation);
   const boreFlat = boreForm === "round" ? 0 : normalizeBoreFlat(fields.boreFlat, centerHoleSize, boreForm, boreTeeth);
-  const resolvedShaftBore = center === "shaft" ? shaftBore(centerHoleSize, { boreForm, boreFlat, boreTeeth, boreClearance, boreRotation }) : null;
+  const boreKeyWidth = boreForm === "keyway" ? normalizeBoreKeyWidth(fields.boreKeyWidth, centerHoleSize) : 0;
+  const resolvedShaftBore = center === "shaft" ? shaftBore(centerHoleSize, { boreForm, boreFlat, boreTeeth, boreKeyWidth, boreClearance, boreRotation }) : null;
 
   const rawHoleDepth = clamp(finite(fields.turningKnobHoleDepth, DEFAULT_TURNING_KNOB_HOLE_DEPTH), 0, TURNING_KNOB_MAX_HEIGHT - TURNING_KNOB_MIN_FLOOR);
 
@@ -786,7 +791,7 @@ export function turningKnobPlan(fields: TurningKnobFields = {}): TurningKnobPlan
     centerMaxDiameter = insertDiameter;
     requiredDepth = insertHoleDepth;
   } else if (center === "shaft") {
-    centerMaxDiameter = resolvedShaftBore ? 2 * resolvedShaftBore.radius : centerHoleSize;
+    centerMaxDiameter = resolvedShaftBore ? 2 * shaftBoreReach(resolvedShaftBore) : centerHoleSize;
     requiredDepth = rawHoleDepth;
   } else if (center === "round") {
     centerMaxDiameter = centerHoleSize;
@@ -1207,6 +1212,7 @@ export function turningKnobPlan(fields: TurningKnobFields = {}): TurningKnobPlan
     boreForm,
     boreFlat,
     boreTeeth,
+    boreKeyWidth,
     boreClearance,
     boreRotation,
     centerMaxDiameter,
