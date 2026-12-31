@@ -620,6 +620,12 @@ layerling's 3MF carries no plates of its own: Bambu Studio and OrcaSlicer read t
 
 More: [Exporting](chapter:files-and-saving#exporting)
 
+### Can I design something bigger than my printer's bed?
+
+Yes: in {{ui:workspace.title}} under {{ui:workspace.workplane}}, the list {{ui:workspace.size}} goes up to 2000 × 2000 mm, and {{ui:workspace.width}} and {{ui:workspace.length}} take up to 5000 mm each. To print it, first make a copy with {{ui:dashboard.openCopy}} in the design's menu on the start page, because the next steps move the parts apart. In the copy choose your printer under {{ui:workspace.printer}} in the same place: every build plate then has the size of its bed. Select a part that is too big for it and cut it with {{ui:split.modeFit}} in {{ui:editor.tool.split}}. Then, with nothing selected, click {{ui:editor.tool.buildPlates}} and in the bar {{ui:plates.arrange}}; what does not fit on a plate stays where it is, and [[D]] sets selected parts that hang in the air down.
+
+More: [Build plates](chapter:view-and-workplane#build-plates)
+
 ### How do my colours get into the slicer?
 
 Export 3MF. Every body keeps its colour, and a body painted in several colours carries the paint on its faces. Bambu Studio and OrcaSlicer ask on opening how the colours map to your filaments. Each body comes in on the filament of its colour, which you can change in the slicer; a body of several colours also has its faces painted with their filaments, so OrcaSlicer and the slicers built on it take those colours as well. The export window lists the colours under {{ui:export.colors.title}}, numbered in the order the slicer makes them filaments 1, 2, 3 …: if colours come out swapped in the print, check which filament each number got. Two colours that look nearly alike still become two filaments; {{ui:export.colors.merge}} makes them one.
@@ -681,7 +687,7 @@ More: [A lid for an open body](chapter:edges-and-hollowing#a-lid-for-an-open-bod
 
 ### Why does layerling say a part does not fit the printer?
 
-The part sticks out over the edge of the plate or is taller than the printer you chose can build. It is a hint only and can be closed. Pick your printer in the settings, or cut a part that is too large with {{ui:editor.tool.split}}.
+The part sticks out over the edge of the plate or is taller than the printer you chose can build. It is a hint only and can be closed. Pick your printer in the settings, or cut a part that is too large with {{ui:editor.tool.split}}. If you do not want the message, click {{ui:status.bedOverhangOff}} in it.
 
 More: [When something does not fit](chapter:printing#when-something-does-not-fit)
 

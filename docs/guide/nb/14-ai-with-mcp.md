@@ -129,6 +129,7 @@ KI-en arbeider med de samme funksjonene som deg, gjennom den samme veien som nå
 | `layerling_make_adapter` | lager en adapter mellom to legemer: et nytt legeme fra enden av det ene til enden av det andre, massivt eller med gjennomgang (Adapter) |
 | `layerling_cookie_cutter` | lager en pepperkakeform av objektene: en vegg med skjærekant og en kant rundt det speilvendte omrisset (Pepperkakeform) |
 | `layerling_flexi_joints` | deler et flatt legeme inn i deler med ledd som skrives ut ferdig på plass og svinger til sidene eller brettes opp og ned (Flexi-ledd) |
+| `layerling_jigsaw_puzzle` | skjærer et flatt legeme med hvilket som helst omriss opp i brikkene til et puslespill, med maling og opphøyde deler, og om ønskelig brett og nummer på baksiden (Puslespill) |
 | `layerling_make_lid` | lager et lokk til et legeme som er åpent øverst: innstikk, over toppen eller flatt, med den passformen du velger og magneter hvis du vil (Lokk) |
 | `layerling_make_mold` | lager en støpeform eller et stempel og matrise fra en originalmodell: en todelt form å støpe i (også i fire deler, støpt gjennom skjøten, med vekehull), en støpekasse for silikon, en silikonhinneform med skall, en kjerneform til en beholder, to kasser til å støpe formhalvdelene i, en gipsform i deler for støpeleire med utskrevne støpekasser å helle dem i, en åpen form, eller et stempel og matrise for plate; verktøyet svarer med hva som skal blandes (Form og stempel) |
 | `layerling_bar_between_points` | lager en stang mellom to punkter, en sylinder med en diameter og en lengde den fortsetter forbi hvert punkt (Stang langs en måling) |
@@ -173,6 +174,7 @@ KI-en arbeider med de samme funksjonene som deg, gjennom den samme veien som nå
 | `layerling_pipe_test_rings` | {{ui:shape.pipeFitting}}: {{ui:pipeFitting.testRings}} |
 | `layerling_check_print` | kontrollerer før utskrift hva som ville gått galt: vegger som er for tynne for dysen, svevende deler, liten kontakt mot utskriftsplaten, overheng og åpne nett (Utskriftskontroll) |
 | `layerling_check_layers` | deler utskriften inn i lag og lister opp hva som ville gått galt lag for lag: overheng, steder uten støtte, broer, tynne vegger, små øyer, eller en del nede i utskriftsplaten (Utskriftsanalyse) |
+| `layerling_final_check` | det siste trinnet før KI-en kaller et design ferdig: kjører de tre kontrollene (klaring, utskrift, lag) på alle synlige objekter, sammenligner målene du ba om, og viser hva som er galt, hva du må bestemme, og hva som ikke ble kontrollert |
 | `layerling_split_bolt` | deler en skrue eller gjengestang på langs gjennom aksen og legger begge halvdelene på snittflaten for utskrift, eventuelt med sentreringspinner |
 | `layerling_add_reference_points` | setter referansepunkter – på midten, hjørnene eller midten av kanter på objekter, eller på nøyaktige koordinater – som former fester seg til |
 | `layerling_list_reference_points` | lister opp referansepunktene med id og plassering |
@@ -198,7 +200,7 @@ KI-en arbeider med de samme funksjonene som deg, gjennom den samme veien som nå
 | `layerling_delete_custom_shape` | fjerner en egen form; legemer som allerede er satt inn, blir værende |
 | `layerling_show_workplane` | skjuler og viser platen med rutenettet sitt, for eksempel for et bilde av undersiden (bare visningen) |
 | `layerling_focus_mode` | slår fokusmodus av og på: skjuler tittelraden og bunnteksten for å gi mer plass (bare rammen rundt editoren) |
-| `layerling_view_mode` | slår forhåndsvisningen (linjer og paneler borte, arbeidsplanet blir) eller presentasjonen (bare modellen, fullskjerm) av og på; lagrer én omdreining som video eller animert GIF; gir presentasjonen sin egen bakgrunn; viser en tekst ved siden av modellen |
+| `layerling_view_mode` | slår forhåndsvisningen (linjer og paneler borte, arbeidsplanet blir) eller presentasjonen (bare modellen, fullskjerm) av og på; lagrer én omdreining som video eller animert GIF; gir presentasjonen sin egen bakgrunn; viser en tekst ved siden av modellen; trekker delene fra hverandre i en sprengskisse |
 | `layerling_detail_level` | leser av eller stiller inn detaljnivået i editoren eller skissen: hvor mange hjelpevisninger som tegnes rundt modellen (bare visningen) |
 | `layerling_set_section_view` | skjærer visningen åpen langs et plan for å se innvendig (bare visningen, ingenting blir delt opp) |
 | `layerling_measurements` | viser eller skjuler målingene til målebåndet og lister dem opp med lengdene sine, skjuler eller viser målene rundt utvalget som [[Q]], og skriver inn en lengde for én av dem, noe som flytter legemet i enden akkurat som et klikk på tallet |

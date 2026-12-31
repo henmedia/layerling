@@ -328,6 +328,8 @@ Em {{ui:workspace.customSnapGrids}}, na mesma área, podes acrescentar passos de
 
 {{ui:workspace.browserBackLeaves}}: o Retroceder do navegador leva do projeto à página inicial. Desativa se uma roda inclinável ou um botão lateral do rato te tira de um projeto sem querer; o Retroceder mantém então o projeto aberto e o botão de início continua a sair dele. Enquanto manténs premido o botão do meio para mover a vista, o Retroceder é sempre ignorado.
 
+{{ui:workspace.cornerRulerColor}}: os braços, as marcas e as pegas do esquadro ficam com esta cor, em todos os projetos neste navegador. Sem uma cor escolhida por ti, são castanhos nos temas claros e cor de laranja nos escuros; a seta redonda no campo da cor repõe isso.
+
 {{ui:workspace.startWithCornerRuler}} faz com que cada novo projeto neste navegador comece com um esquadro na origem; consulta [Medição e notas](chapter:measuring-and-notes). Os projetos existentes mantêm-se como estão, e um esquadro que tenhas removido de um projeto não volta a aparecer. Por baixo, {{ui:workspace.startCornerRulerPlace}} oferece {{ui:workspace.startCornerRulerPlace.origin}} ou {{ui:workspace.startCornerRulerPlace.plateCorner}}: o esquadro cobre então a base do projeto, com o canto à frente, à esquerda.
 
 ### Plano de trabalho: base e impressora

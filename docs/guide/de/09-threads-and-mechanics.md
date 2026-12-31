@@ -153,6 +153,8 @@ Das Profil {{ui:bentTube.profileUChannel}} ist ein offener Kanal für einen LED-
 
 ![Ein U-Kanal um eine Biegung und davor sein Deckel, kopfüber, wie er gedruckt wird. Der Schalter Aufschnappdeckel in den Einstellungen ist an.](shot:u-channel-lid)
 
+{{ui:prop.channelDovetail}}: Klickt Kanäle an den Enden zusammen: Der Anfang bekommt eine Aufnahme im Boden, das Ende einen Schwalbenschwanz, der von oben in die Aufnahme des nächsten Kanals kommt. Außen bleibt alles glatt, und beide drucken liegend ohne Stützen. Eine Aufnahme braucht am Anfang 18,5 mm geraden Kanal, ein Schwalbenschwanz am Ende 9 mm. {{ui:prop.channelDovetailGap}}: Luft je Seite um den Schwalbenschwanz: weniger sitzt fester, mehr sitzt lockerer. Nur die Aufnahme ändert sich, also passt jeder Schwalbenschwanz.
+
 Bei einem runden Rohr mit runder Öffnung weitet {{ui:prop.bellEnd}} den Anfang, das Ende oder beide Enden zu einer Steckmuffe für ein weiteres Rohr gleichen Außendurchmessers — mit {{ui:prop.bellDepth}}, {{ui:prop.bellClearance}} (vom gemessenen Druckerspiel) und einem 45°-Anschlagkegel innen. Die Muffe liegt im geraden Endstück; bei aktivem {{ui:prop.tubeBoreHole}} schneidet auch ihre weitere Bohrung mit aus. Mit der Muffe nach unten auf der Bauplatte braucht der Druck wegen des 45°-Innenkegels keine Stützen (auch eine Muffe oben druckt sauber); drucke zuerst ein kurzes Probestück zur Passprobe — gedruckte Steckverbindungen sind nicht garantiert luftdicht.
 
 ## Rohrfittings

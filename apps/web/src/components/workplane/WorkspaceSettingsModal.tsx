@@ -16,7 +16,7 @@ import {
 } from "@/lib/eggCrack";
 import { MAX_OVERHANG_ANGLE, MIN_OVERHANG_ANGLE } from "@/lib/overhangLimits";
 import { ArchiveRestore, ArrowDownWideNarrow, Box as BoxIcon, ChevronDown, ChevronUp, Download, GripVertical, Grid3X3, History, MousePointer2, Palette, PanelTop, Plus, RotateCcw, Ruler, Search, Trash2, X, type LucideIcon } from "lucide-react";
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type KeyboardEvent as ReactKeyboardEvent } from "react";
 import { useModalDialog } from "@/lib/useModalDialog";
 import { isSaveShortcut } from "@/lib/keyPressed";
 import { escapeWasHandled, markEscapeHandled } from "@/lib/escapeHandled";
@@ -42,6 +42,7 @@ import { BUILT_IN_TEXT_FONTS } from "@/lib/textFontNames";
 import { customFontList, onCustomFontsChanged, textFontLabel } from "@/lib/textFonts";
 import { HexColorInput, HexColorPicker } from "react-colorful";
 import { APP_THEME_OPTIONS, type AppThemePreference } from "@/lib/appTheme";
+import { CORNER_RULER_COLOR_PRESETS, CORNER_RULER_THEME_COLOR, getCornerRulerColor, setCornerRulerColor, subscribeToCornerRulerColor } from "@/lib/cornerRulerColor";
 import { setToolbarSize, TOOLBAR_SIZE_OPTIONS, type ToolbarSize } from "@/lib/toolbarSize";
 import { useToolbarSize } from "@/lib/useToolbarSize";
 import { useSimpleMode } from "@/lib/useSimpleMode";
@@ -122,6 +123,7 @@ import {
   MIN_BENT_TUBE_SIZE,
   MIN_BENT_TUBE_WALL,
 } from "@/lib/bentTubeGeometry";
+import { DEFAULT_CHANNEL_DOVETAIL_GAP, MAX_CHANNEL_DOVETAIL_GAP, MIN_CHANNEL_DOVETAIL_GAP } from "@/lib/uChannelDovetail";
 import { numberLocale, shownNumber, t, type MessageKey } from "@/lib/i18n";
 import { useLanguage } from "@/lib/useLanguage";
 import {
@@ -447,7 +449,7 @@ type ShapeSpecialNumberKey = "corrugatedThickness" | "corrugatedPitch" | "profil
   | "shapedTop" | "shapedBottom" | "shapedTopRim" | "shapedBottomRim" | "shapedWall" | "shapedSide" | "shapedWidest" | "shapedFullness"
   | "turningKnobDiameter" | "turningKnobLobes" | "turningKnobLength" | "turningKnobHubDiameter" | "turningKnobFlutes" | "turningKnobCollarHeight" | "turningKnobCollarDiameter" | "turningKnobChamfer"
   | "shelfConnectorBoardThickness" | "shelfConnectorClearance" | "shelfConnectorArmLength" | "shelfConnectorGripDepth" | "shelfConnectorWall" | "shelfConnectorBase" | "shelfConnectorBraceSize" | "shelfConnectorScrewHole" | "shelfConnectorScrewHead"
-  | "bellDepth" | "bellClearance"
+  | "bellDepth" | "bellClearance" | "channelDovetailGap"
   | "pipeFittingAngle" | "pipeFittingBendRadius" | "pipeFittingMiddleLength" | "pipeFittingWall" | "pipeFittingClearance" | "pipeFittingEndADiameter" | "pipeFittingEndALength" | "pipeFittingEndACentre" | "pipeFittingEndBDiameter" | "pipeFittingEndBLength" | "pipeFittingEndBCentre" | "pipeFittingEndCDiameter" | "pipeFittingEndCLength"
   | "eggWidth" | "eggHeight" | "eggHole" | "eggWall" | "eggNeck" | "eggPitch" | "eggGap" | "eggBead" | "eggTeeth" | "eggCrackWidth" | "eggCrackDepth"
   | "bearingBore" | "bearingOuterDiameter" | "bearingWidth" | "bearingClearance" | "bearingRidgeDepth"
@@ -456,7 +458,7 @@ type ShapeSpecialNumberKey = "corrugatedThickness" | "corrugatedPitch" | "profil
   | "trapezohedronTopFlat" | "trapezohedronBottomFlat";
 type ShapeSpecialField =
   | { type: "number"; key: ShapeSpecialNumberKey; label: string; defaultValue: number; min: number; max: number; step?: number; unit?: string }
-  | { type: "select"; key: "font" | "gearType" | "gearProfile" | "wormHand" | "ratchetDirection" | "pulleyGroove" | "threadRole" | "threadHead" | "threadHand" | "threadProfile" | "springHand" | "springForm" | "springPattern" | "springEnds" | "bentTubeProfile" | "bentTubeInnerProfile" | "knurlPattern" | "gridfinityType" | "loftBottomOutline" | "loftTopOutline" | "arrowStyle" | "eggParts" | "profileBarType" | "corrugatedType" | "gemCut" | "shapedBottomMode" | "turningKnobGrip" | "turningKnobCenter" | "turningKnobHexSize" | "shelfConnectorType" | "shelfConnectorBrace" | "pipeFittingType" | "pipeFittingEndAConnection" | "pipeFittingEndBConnection" | "pipeFittingEndCConnection" | "bellEnd"; label: string; defaultValue: string; options: Array<{ value: string; label: string }> }
+  | { type: "select"; key: "font" | "gearType" | "gearProfile" | "wormHand" | "ratchetDirection" | "pulleyGroove" | "threadRole" | "threadHead" | "threadHand" | "threadProfile" | "springHand" | "springForm" | "springPattern" | "springEnds" | "bentTubeProfile" | "bentTubeInnerProfile" | "knurlPattern" | "gridfinityType" | "loftBottomOutline" | "loftTopOutline" | "arrowStyle" | "eggParts" | "profileBarType" | "corrugatedType" | "gemCut" | "shapedBottomMode" | "turningKnobGrip" | "turningKnobCenter" | "turningKnobHexSize" | "shelfConnectorType" | "shelfConnectorBrace" | "pipeFittingType" | "pipeFittingEndAConnection" | "pipeFittingEndBConnection" | "pipeFittingEndCConnection" | "bellEnd" | "channelDovetail"; label: string; defaultValue: string; options: Array<{ value: string; label: string }> }
   | { type: "text"; key: "text"; label: string; defaultValue: string; maxLength: number };
 
 function clamp(value: number, min: number, max: number) {
@@ -1035,6 +1037,13 @@ export function specialFieldsForShape(
       { type: "select", key: "bellEnd", label: t("prop.bellEnd"), defaultValue: defaults.bellEnd ?? "none", options: bellOptions },
       { type: "number", key: "bellDepth", label: t("prop.bellDepth"), defaultValue: defaults.bellDepth ?? 10, min: 2, max: 200, step: 0.5, unit: "mm" },
       { type: "number", key: "bellClearance", label: t("prop.bellClearance"), defaultValue: defaults.bellClearance ?? 0.2, min: 0, max: 2, step: 0.05, unit: "mm" },
+      // The dovetail ends belong to the U channel, and their gap to a socket.
+      ...(defaults.bentTubeProfile === "uChannel" ? [
+        { type: "select", key: "channelDovetail", label: t("prop.channelDovetail"), defaultValue: defaults.channelDovetail ?? "none", options: bellOptions },
+        ...(defaults.channelDovetail === "start" || defaults.channelDovetail === "both" ? [
+          { type: "number", key: "channelDovetailGap", label: t("prop.channelDovetailGap"), defaultValue: defaults.channelDovetailGap ?? DEFAULT_CHANNEL_DOVETAIL_GAP, min: MIN_CHANNEL_DOVETAIL_GAP, max: MAX_CHANNEL_DOVETAIL_GAP, step: 0.01, unit: "mm" },
+        ] satisfies ShapeSpecialField[] : []),
+      ] satisfies ShapeSpecialField[] : []),
     ];
   }
   if (kind === "roundedBox") {
@@ -1132,6 +1141,9 @@ export function WorkspaceSettingsModal({
       window.removeEventListener("storage", onStorage);
     };
   }, []);
+  // The framing square's colour; without one of its own the field shows what the theme on the page gives it.
+  const cornerRulerColor = useSyncExternalStore(subscribeToCornerRulerColor, getCornerRulerColor, () => "");
+  const cornerRulerThemeColor = CORNER_RULER_THEME_COLOR[typeof document !== "undefined" && document.documentElement.dataset.theme === "dark" ? "dark" : "light"];
   const [query, setQuery] = useState("");
   const { bodyRef, counts, noHits, searching, setMarkedQuery } = useSettingsSearch(query);
   const showsSection = (section: WorkspaceSettingsSection) => searching || activeSection === section;
@@ -2303,6 +2315,14 @@ export function WorkspaceSettingsModal({
                       writeBrowserBackLeaves(on);
                     }}
                   />
+                  <ColorSettingControl
+                    label={t("workspace.cornerRulerColor")}
+                    hint={t("workspace.cornerRulerColorHint")}
+                    color={cornerRulerColor || cornerRulerThemeColor}
+                    defaultColor={cornerRulerThemeColor}
+                    presets={[cornerRulerThemeColor, ...CORNER_RULER_COLOR_PRESETS]}
+                    onChange={(color) => setCornerRulerColor(color.toLowerCase() === cornerRulerThemeColor ? "" : color)}
+                  />
                   <WorkspaceToggle
                     label={t("workspace.startWithCornerRuler")}
                     description={t("workspace.startWithCornerRulerHint")}
@@ -2893,6 +2913,7 @@ function classicLookPatch(workspace: WorkplaneWorkspaceSettings): Partial<Workpl
 
 function ColorSettingControl({
   label,
+  hint,
   color,
   defaultColor,
   presets,
@@ -2900,6 +2921,8 @@ function ColorSettingControl({
   onChange,
 }: {
   label: string;
+  /** What the colour applies to, shown as the help card of its name. */
+  hint?: string;
   color: string;
   defaultColor: string;
   presets: readonly string[];
@@ -3096,7 +3119,7 @@ function ColorSettingControl({
 
   return (
     <div className="workspace-row workspace-grid-color-row">
-      <span>{label}</span>
+      <span {...(hint ? settingHintProps(label, hint) : {})}>{label}</span>
       <div
         className="workspace-color-control"
         ref={rootRef}

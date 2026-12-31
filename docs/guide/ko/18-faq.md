@@ -578,7 +578,7 @@ STL, OBJ, 3MF 파일은 삼각형 정보만 담고 있으며, 모서리 도구�
 
 ### 모든 도형과 설정의 목록이 있나요?
 
-네. [도형 카탈로그(PDF, 영어)](https://layerling.com/downloads/layerling-shapes.pdf)에는 라이브러리의 모든 도형이 모든 설정과 함께 실려 있습니다. 시작값, 범위, 기능을 확인할 수 있으며 릴리스할 때마다 새로 만듭니다.
+네. [도형 카탈로그(PDF)](https://layerling.com/downloads/layerling-shapes-ko.pdf)에는 라이브러리의 모든 도형이 모든 설정과 함께 실려 있습니다. 시작값, 범위, 기능을 확인할 수 있으며 릴리스할 때마다 새로 만듭니다.
 
 자세히 보기: [모든 도형 한눈에 보기](chapter:shapes#all-shapes-at-a-glance)
 
@@ -619,6 +619,12 @@ STL 파일에는 단위가 없고 숫자만 있습니다. layerling은 밀리미
 layerling의 3MF에는 자체 플레이트가 들어 있지 않습니다. Bambu Studio와 OrcaSlicer는 3MF의 플레이트를 프로젝트 설정과 함께만 읽는데, 그 설정이 내 프린터·필라멘트·프로세스 프로필을 바꿔 버리므로 내보내기에서는 뺍니다. 파일을 연 뒤 슬라이서에서 **Arrange**(A)를 누르세요. 베드 대부분을 차지하는 부품은 플레이트마다 하나씩 놓입니다. 또는 내보내기의 {{ui:export.plates}}에서 {{ui:export.platesEach}}을(를) 고르면 플레이트마다 3MF 하나씩 든 ZIP을 받으며, {{ui:export.saveToShared}}을(를) 사용하면 서버 폴더에 개별 파일로 저장됩니다.
 
 자세히 보기: [내보내기](chapter:files-and-saving#exporting)
+
+### 프린터 베드보다 큰 것을 디자인할 수 있나요?
+
+네. {{ui:workspace.title}}의 {{ui:workspace.workplane}}에 있는 {{ui:workspace.size}} 목록에서는 2000 × 2000 mm까지 고를 수 있고, {{ui:workspace.width}} 및 {{ui:workspace.length}} 칸에는 각각 5000 mm까지 입력할 수 있습니다. 출력하려면 먼저 시작 페이지의 디자인 메뉴에서 {{ui:dashboard.openCopy}} 항목으로 사본을 만드세요. 다음 단계에서 부품들이 서로 떨어지기 때문입니다. 사본에서는 같은 곳의 {{ui:workspace.printer}} 목록에서 사용하는 프린터를 선택하세요. 그러면 모든 빌드 플레이트가 그 베드와 같은 크기가 됩니다. 너무 큰 부품은 선택한 다음 {{ui:editor.tool.split}} 도구의 {{ui:split.modeFit}} 모드로 나누세요. 그런 다음 아무것도 선택하지 않은 상태에서 {{ui:editor.tool.buildPlates}} 버튼을 클릭하고 막대에서 {{ui:plates.arrange}} 버튼을 클릭하세요. 플레이트에 들어가지 않는 것은 제자리에 남고, 공중에 떠 있는 부품은 선택한 뒤 [[D]] 키를 누르면 내려놓습니다.
+
+자세히 보기: [빌드 플레이트](chapter:view-and-workplane#build-plates)
 
 ### 색상을 슬라이서로 어떻게 가져가나요?
 
@@ -681,7 +687,7 @@ layerling에는 움직임, 관절, 유동 시뮬레이션이 없지만, 부품�
 
 ### layerling이 부품이 프린터에 맞지 않는다고 하는 이유는 무엇인가요?
 
-부품이 빌드 플레이트 가장자리 밖으로 튀어나왔거나, 선택한 프린터가 출력할 수 있는 높이보다 크기 때문입니다. 이는 안내용 알림일 뿐이므로 닫고 계속 작업할 수 있습니다. 설정에서 사용 중인 프린터를 선택하거나, 너무 큰 부품은 {{ui:editor.tool.split}} 도구로 나누세요.
+부품이 빌드 플레이트 가장자리 밖으로 튀어나왔거나, 선택한 프린터가 출력할 수 있는 높이보다 크기 때문입니다. 이는 안내용 알림일 뿐이므로 닫고 계속 작업할 수 있습니다. 설정에서 사용 중인 프린터를 선택하거나, 너무 큰 부품은 {{ui:editor.tool.split}} 도구로 나누세요. 메시지를 원하지 않으면 메시지에서 {{ui:status.bedOverhangOff}}을(를) 클릭하세요.
 
 자세히 보기: [출력 영역에 맞지 않을 때](chapter:printing#when-something-does-not-fit)
 

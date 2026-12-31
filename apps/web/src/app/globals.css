@@ -3885,6 +3885,28 @@ html[data-theme="dark"] .edge-modifier-quick-actions button.active:hover:not(:di
   margin-top: 10px;
 }
 
+/* The three shapes of a puzzle's tabs, each drawn as it is cut, and a note of its own under the count of pieces. */
+.jigsaw-panel .jigsaw-tab-shapes {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.jigsaw-panel .jigsaw-tab-shapes button {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  padding: 6px 4px;
+}
+
+.jigsaw-panel .jigsaw-tab-shapes svg {
+  width: 100%;
+  max-width: 64px;
+  height: 26px;
+}
+
+.jigsaw-panel .shell-openings-summary + .shell-openings-summary {
+  margin-top: 4px;
+}
+
 .hole-pattern-panel .hole-pattern-modes .shell-opening-options {
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
@@ -10591,7 +10613,7 @@ html[data-theme="dark"] .touch-multi-select {
 
 .corner-ruler-handle {
   fill: #ffffff;
-  stroke: #b66108;
+  stroke: var(--corner-ruler-color, #b66108);
   stroke-width: 2.4;
   vector-effect: non-scaling-stroke;
   pointer-events: all;
@@ -10608,7 +10630,7 @@ html[data-theme="dark"] .touch-multi-select {
    The pointer follows the arm's direction on the screen (cornerRulerArmCursor, Discussion #1743); ew-resize is the fallback. */
 .corner-ruler-end-handle {
   fill: #ffffff;
-  stroke: #b66108;
+  stroke: var(--corner-ruler-color, #b66108);
   stroke-width: 2;
   vector-effect: non-scaling-stroke;
   pointer-events: all;
@@ -11890,8 +11912,10 @@ html:is([data-pointer="touch"], [data-pointer="pen"]) :has(> input[type="range"]
   display: inline-flex;
   align-items: center;
   gap: 2px;
-  width: 58px;
-  padding: 4px 6px;
+  /* The direction buttons stand on the side they turn to, in every language. */
+  direction: ltr;
+  width: 112px;
+  padding: 2px 3px;
   border-radius: 4px;
   border: 1px solid rgba(224, 210, 196, 0.92);
   background: rgba(255, 255, 255, 0.98);
@@ -11918,6 +11942,29 @@ html:is([data-pointer="touch"], [data-pointer="pen"]) :has(> input[type="range"]
 
 .rotation-edit span {
   color: #796550;
+}
+
+.rotation-edit .rotation-direction {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 3px;
+  background: transparent;
+  color: #796550;
+  cursor: pointer;
+}
+
+.rotation-edit .rotation-direction:hover {
+  background: rgba(196, 107, 26, 0.14);
+}
+
+.rotation-edit .rotation-direction[aria-pressed="true"] {
+  background: #b45f14;
+  color: #fff;
 }
 
 .rotation-angle-badge {
@@ -16277,6 +16324,8 @@ body:has(.workspace-modal) .editor-status {
   display: flex;
   align-items: center;
   gap: 8px;
+  /* Without it the box is only as wide as the right half of the window and the text stacks up beside the buttons. */
+  width: max-content;
   max-width: min(640px, calc(100vw - 32px));
   padding: 8px 6px 8px 14px;
   color: #8a3b00;
@@ -16357,11 +16406,11 @@ body:has(.workspace-modal) .editor-status {
 
 /* Above the warning that a body leaves the build volume, and above the open group's bar with it. */
 .overhang-figures.stacked-1 {
-  bottom: calc(88px + var(--plate-bar-room, 0px));
+  bottom: calc(88px + var(--plate-bar-room, 0px) + var(--bed-warning-grow, 0px));
 }
 
 .overhang-figures.stacked-2 {
-  bottom: calc(148px + var(--plate-bar-room, 0px));
+  bottom: calc(148px + var(--plate-bar-room, 0px) + var(--bed-warning-grow, 0px));
 }
 
 /* The hatching's own red and white, so the line reads as the hatched faces' figure. */
@@ -21264,7 +21313,7 @@ html[data-theme="dark"] .export-holes-only-warning svg {
 
 .open-group-banner {
   position: fixed;
-  bottom: calc(88px + var(--plate-bar-room, 0px));
+  bottom: calc(88px + var(--plate-bar-room, 0px) + var(--bed-warning-grow, 0px));
   left: 50%;
   z-index: 41;
   display: flex;

@@ -578,7 +578,7 @@ Więcej: [Wycinanie jednej bryły z drugiej](chapter:solids-and-holes#cutting-on
 
 ### Czy jest lista wszystkich kształtów i ich ustawień?
 
-Tak. [Katalog kształtów (PDF, po angielsku)](https://layerling.com/downloads/layerling-shapes.pdf) zawiera każdy kształt z biblioteki ze wszystkimi ustawieniami: wartością początkową, zakresem i działaniem. Powstaje od nowa przy każdym wydaniu.
+Tak. [Katalog kształtów (PDF)](https://layerling.com/downloads/layerling-shapes-pl.pdf) zawiera każdy kształt z biblioteki ze wszystkimi ustawieniami: wartością początkową, zakresem i działaniem. Powstaje od nowa przy każdym wydaniu.
 
 Więcej: [Wszystkie kształty na jednym arkuszu](chapter:shapes#wszystkie-ksztalty-na-jednym-arkuszu)
 
@@ -619,6 +619,12 @@ Więcej: [Eksport](chapter:files-and-saving#eksport)
 3MF z layerlinga nie niesie własnych płyt: Bambu Studio i OrcaSlicer czytają płyty z 3MF tylko razem z ustawieniami projektu, a te zastąpiłyby twoje profile drukarki, filamentu i procesu, dlatego eksport je pomija. Po otwarciu pliku naciśnij w slicerze **Arrange** (A): części zajmujące większość stołu trafią po jednej na płytę. Albo wybierz przy eksporcie w {{ui:export.plates}} opcję {{ui:export.platesEach}}: dostaniesz ZIP z jednym 3MF na płytę albo, z {{ui:export.saveToShared}}, pojedyncze pliki w folderze na serwerze.
 
 Więcej: [Eksport](chapter:files-and-saving#eksport)
+
+### Czy mogę zaprojektować coś większego niż stół mojej drukarki?
+
+Tak: w oknie {{ui:workspace.title}}, w części {{ui:workspace.workplane}}, lista {{ui:workspace.size}} sięga 2000 × 2000 mm, a w polach {{ui:workspace.width}} i {{ui:workspace.length}} możesz wpisać do 5000 mm. Aby to wydrukować, najpierw utwórz kopię poleceniem {{ui:dashboard.openCopy}} w menu projektu na stronie startowej, bo następne kroki rozsuwają części. W kopii wybierz w tym samym miejscu, w polu {{ui:workspace.printer}}, swoją drukarkę: każdy stół roboczy ma wtedy rozmiar jej stołu. Zaznacz część, która jest za duża, i potnij ją w trybie {{ui:split.modeFit}} narzędzia {{ui:editor.tool.split}}. Potem, gdy nic nie jest zaznaczone, kliknij {{ui:editor.tool.buildPlates}}, a na pasku {{ui:plates.arrange}}; co nie mieści się na stole, zostaje na miejscu, a [[D]] opuszcza zaznaczone części wiszące w powietrzu.
+
+Więcej: [Stoły robocze](chapter:view-and-workplane#stoly-robocze)
 
 ### Jak przenieść moje kolory do slicera?
 
@@ -681,7 +687,7 @@ Więcej: [Pokrywka do otwartej bryły](chapter:edges-and-hollowing#pokrywka-do-o
 
 ### Dlaczego layerling mówi, że część nie mieści się w drukarce?
 
-Część wystaje poza krawędź płyty albo jest wyższa, niż potrafi wydrukować wybrana drukarka. To tylko wskazówka i można ją zamknąć. Wybierz swoją drukarkę w ustawieniach albo przetnij zbyt dużą część za pomocą {{ui:editor.tool.split}}.
+Część wystaje poza krawędź płyty albo jest wyższa, niż potrafi wydrukować wybrana drukarka. To tylko wskazówka i można ją zamknąć. Wybierz swoją drukarkę w ustawieniach albo przetnij zbyt dużą część za pomocą {{ui:editor.tool.split}}. Jeśli nie chcesz komunikatu, kliknij w nim {{ui:status.bedOverhangOff}}.
 
 Więcej: [Gdy coś się nie mieści](chapter:printing#gdy-cos-sie-nie-miesci)
 

@@ -1880,6 +1880,8 @@ export function sceneShape(shape: Partial<WorkplaneShape> & Pick<WorkplaneShape,
     panelScaleTextSize: shape.panelScaleTextSize,
     panelScaleNumbers: shape.panelScaleNumbers,
     panelScaleArc: shape.panelScaleArc,
+    panelScaleRotation: shape.panelScaleRotation,
+    panelScaleLabels: shape.panelScaleLabels,
     platformLength: shape.platformLength,
     platformWidth: shape.platformWidth,
     platformThickness: shape.platformThickness,
@@ -2399,6 +2401,8 @@ export function makeShapeFromAsset(
     bellEnd: customization.bellEnd,
     bellDepth: customization.bellDepth,
     bellClearance: customization.bellClearance,
+    channelDovetail: customization.channelDovetail,
+    channelDovetailGap: customization.channelDovetailGap,
   }) : null;
   const bentTubeFootprint = bentTube ? bentTubeNaturalDimensions(bentTube) : null;
   // A transition's frame is what its two ends need together (#188).

@@ -100,6 +100,7 @@ import { timedCameraDamping } from "@/lib/cameraInertia";
 import { applyCameraReach, boxInSceneReach, CAMERA_FOV, cameraMaxDistanceOf, cameraSceneSpanOf, fitCameraDepthRange, frameBounds, frameBoundsToView, frameObjects, keepCameraSound, panCameraTo, pictureBounds, presentationCameraOf, resetCamera, restorePresentationCamera, SCENE_REACH_LIMIT, sceneReachSpan, selectionBounds, startViewOf, setCameraOntoPlane, setCameraToViewDirection, setCameraToViewFace, setViewCubeKeepsTurn, stepCameraTurn, stopCameraTurn, syncViewCube, toggleCameraProjection, viewDistanceOf, withinSceneReach, zoomCameraBy, type PresentationCameraSnapshot } from "@/components/workplane/cameraRig";
 import { goBackFromHeldView, holdView, letGoOfView, type HeldView } from "@/components/workplane/viewLock";
 import { captureCleanImage, openTurnPictures, showWholeDesign } from "@/components/workplane/turnPictures";
+import { partsTogether, pullPartsApart, withPartsApart } from "@/components/workplane/partsApart";
 import type { TurnPictures } from "@/lib/turnRecording";
 import { applyViewCentre, glideInset, lensMayGlide, MAX_COVERED_SHARE, watchViewCover, withLensCentred, cameraRightInset } from "@/components/workplane/viewCentre";
 import { disposeCutPreviewResources, renderFrame } from "@/components/workplane/renderFrame";
@@ -189,6 +190,8 @@ import { aimPickRay, firstShapeHit, intersectShapeLayer, liftedDragWorkplane, mo
 import { RENDER_LAYER_HELPERS, setObjectRenderLayer, activeClippingPlanes, hasActiveClipping, pointCutAway, type PointCardOffset, type ThreeState, type MoveDimensionSession, type NoteOverlayState, type TapePoint, type TapeAttachment, type TapeEdgeAttachment, type TapeModel, type TapeOverlayState, type TapeCandidate, type DragItem, quaternionForShape, projectPolylineToScreenRuns, projectSegmentToScreen, projectToScreen, projectToScreenInFront, viewScreenSize, syncMoveDimensionWorldLines, tapeShapeDimensions, tapePointWorld, tapeEdgeWorldPoints, tapeSegmentWorldPoints, tapeLengthMoverOf, tapeLengthRefusalText, syncTapeOverlay, tapeSegmentLengths, syncNoteOverlay, NoteOverlay, syncUnselectedPivotsOverlay, UnselectedPivotsOverlay, type UnselectedPivotsOverlayState, TapeOverlay, type RulerDimensionOverlayItem, type RulerDimensionOverlayState, syncRulerDimensionOverlay, RulerDimensionOverlay, type CornerRulerInstance, type CornerRulerOverlayState, syncCornerRulerToolOverlay, CornerRulerToolOverlay, syncOriginDimensionWorldLines, shapeCenter, shapeLocalExtents, projectShapeExtent, measuredRulerMatch, measuredShapesExtent, type OriginDimensionFrame, formatMeasure, findShapeObject, releaseSharedShapeMaterials, trimSharedShapeMaterialCache, disposeChildren, disposeObject } from "@/components/workplane/ViewportOverlays";
 import { MIN_SHAPE_SIZE, partColorsDrawn, RENDER_LAYER_PREVIEWS, overhangUniforms, setEdgeLineStyle, setStrongHoles, setHoleColor, setFlushFaces, syncFlushHatchOverlay, setTextureLookShape, setRulerInchScale, MODIFIER_EDGE_DEPTH_PULL, clamp, selectionFrameForShapes, turnCentreForFrame, refreshFrozenObjectMatrix, updateShapeObjectTransform, applySectionClipping, rebuildShapes, setShapeColorPreview, syncSectionCapColorPreview, withColorPreviewSuspended, rebuildModifierEdges, setModifierEdgeHover, rebuildSelectionHelpers, cadFacePickLayerMesh, syncCadFaceLayer, syncBentTubeSegment, TRANSPARENT_SOLID_OPACITY, createShapeObject, onGroupDisplayReady, tagsShownTurnedNow, suspendTagTurn, turnTagsShown, shownShapes, rulerMarkSizePatch, firstShapeById, tapeShapeTopologyKey } from "./workplane/viewportShapeObjects";
 import { getPresentationBackground, subscribeToPresentationBackground } from "@/lib/presentationBackground";
+import { subscribeToCornerRulerColor } from "@/lib/cornerRulerColor";
+import { getExplodedView, setExplodedView, subscribeToExplodedView } from "@/lib/explodedView";
 import type { PresentationText } from "@/lib/presentationText";
 import { movePivotToDepthUnder, WorkspaceSettings, createThreeScene, rebuildWorkplane, setOwnBackground, showWorkplanePlates, syncWorkplaneHoverPreview, syncShapeWorkplanePreview, updateSectionPlaneHelper, syncSplitPlane, updateSplitPlaneArrowScale, type SplitConnectorMarks, disposeOrbitControls, disposeViewportScene } from "./workplane/viewportScene";
 import { pointInsideOutline } from "@/lib/screenHull";
@@ -203,6 +206,7 @@ import { restoreLayerViewCamera, saveLayerViewCamera, syncLayerViewOverlay, useL
 import { followCurvedTextCircleObject, followCurvedTextCircleOverlay, showsCurvedTextCircle, syncCurvedTextCircleOverlay } from "./workplane/CurvedTextCircleOverlay";
 import { syncCylinderWrapPreviewOverlay, type CylinderWrapPreview } from "./workplane/CylinderWrapPreviewOverlay";
 import { moldHandleDirection, pickMoldHandle, pickMoldOpening, syncMoldPreviewOverlay, type MoldOpeningPick, type MoldPreview } from "./workplane/MoldPreviewOverlay";
+import { syncJigsawPreviewOverlay, type JigsawPreviewLines } from "./workplane/JigsawPreviewOverlay";
 import { lidPreviewBounds, syncLidPreviewOverlay, syncStretchPreviewOverlay, type LidPreviewPart } from "./workplane/LidPreviewOverlay";
 import { EMPTY_PROTRACTOR, pickProtractorFace, protractorPointCount, protractorFaceFromWorld, protractorReading, protractorStraightView, ProtractorOverlay, pruneProtractorModel, syncProtractorOverlay, type ProtractorKind, type ProtractorModel, type ProtractorOverlayState } from "./workplane/viewportProtractor";
 import { tapeAttachmentFromWorld, withTapeTopologyKeys, followTapeEdges, tapeEdgesOfShape, tapeWorldPaths, TAPE_PERPENDICULAR_SNAP_PIXELS, pickModelTapeCandidate, pickTapeSelectionFirst, tapeArcCentres, tapeCentresNear, sameTapeCentres, distanceToScreenSegment, tapeElementOf, SectionMeasureModel, SectionMeasureOverlayState, syncSectionMeasureOverlay } from "./workplane/viewportTape";
@@ -284,6 +288,8 @@ type WorkplaneViewportProps = {
   workplaneHidden?: boolean;
   /** True while the presentation view (Ctrl+Alt+F) hides everything but the model. */
   presentationMode?: boolean;
+  /** What stands on each build plate where there are several, for the presentation's exploded view. */
+  presentationPlates?: () => readonly (readonly string[])[] | undefined;
   onToggleWorkplaneHidden?: () => void;
   workplaneMode: boolean;
   /** The workplane tool's click starts "Sketch from face" instead (#2127). */
@@ -346,6 +352,8 @@ type WorkplaneViewportProps = {
   moldPreview?: MoldPreview | null;
   /** The lid tool's live preview while its panel is open (Discussion #2130): the lid and its parts, drawn flat and grey. */
   lidPreview?: readonly LidPreviewPart[] | null;
+  /** Where the jigsaw tool would cut while its panel is open. */
+  jigsawPreview?: JigsawPreviewLines | null;
   /** Counts up when the lid panel asks to look at its preview: the view takes in the selected body and the preview. */
   lidPreviewFocus?: number;
   /** The knob of the free mold direction dragged: the new direction (scene frame, unit). */
@@ -2785,6 +2793,7 @@ export function WorkplaneViewport({
   placementWorkplane,
   workplaneHidden = false,
   presentationMode = false,
+  presentationPlates,
   onToggleWorkplaneHidden,
   workplaneMode,
   faceSketchPick = false,
@@ -2822,6 +2831,7 @@ export function WorkplaneViewport({
   moldPreview = null,
   lidPreview = null,
   lidPreviewFocus = 0,
+  jigsawPreview = null,
   onMoldDirectionDrag,
   onMoldOpeningPick,
   onSetPlacementWorkplane,
@@ -4110,6 +4120,8 @@ export function WorkplaneViewport({
   placementWorkplaneRef.current = placementWorkplane;
   const workplaneHiddenRef = useRef(workplaneHidden);
   workplaneHiddenRef.current = workplaneHidden;
+  const presentationPlatesRef = useRef(presentationPlates);
+  presentationPlatesRef.current = presentationPlates;
   const presentationModeRef = useRef(presentationMode);
   presentationModeRef.current = presentationMode;
   // Ausgeblendet zeichnet die Szene nur die Grundplatte; Platzieren, Drehen
@@ -5200,6 +5212,11 @@ export function WorkplaneViewport({
     };
   }, [presentationMode]);
 
+  // The framing square's own colour, straight from its store: its lines are drawn again in it at once.
+  useEffect(() => subscribeToCornerRulerColor(() => {
+    syncCornerRulerToolOverlay(threeRef.current, cornerRulerModelRef.current, shapesRef.current, selectedIdsRef.current, cornerRulerOverlayRef, setCornerRulerOverlay, workspaceRef.current.accuracy, resolvedThemeRef.current);
+  }), []);
+
   // Leaving the presentation puts the view and zoom back as they were found, whether the turntable or a hand moved it (#2974).
   useEffect(() => {
     const state = threeRef.current;
@@ -5219,6 +5236,24 @@ export function WorkplaneViewport({
     setOrthographicView(found.halfHeight !== null);
     syncViewCube(state, viewCubeRef.current);
   }, [letGoOfHeldView, presentationMode]);
+
+  // The presentation's exploded view (Discussion #3129), straight from its store as the background. After the view was
+  // noted above, as the view goes along with the parts; its end comes before the view goes back.
+  useEffect(() => {
+    if (!presentationMode) return;
+    const show = () => {
+      const state = threeRef.current;
+      if (!state) return;
+      const { percent, direction } = getExplodedView();
+      setExplodedView({ still: !pullPartsApart(state, percent, direction, () => presentationPlatesRef.current?.()) });
+    };
+    show();
+    const stop = subscribeToExplodedView(show);
+    return () => {
+      stop();
+      if (threeRef.current) partsTogether(threeRef.current);
+    };
+  }, [presentationMode]);
 
   useEffect(() => {
     noteModeRef.current = noteMode;
@@ -5733,7 +5768,7 @@ export function WorkplaneViewport({
         // It turns round the middle of what is drawn: the view slides there first, then the turn begins. With several
         // build plates that is what stands on the current one (#2974); an empty plate leaves it to everything drawn.
         // Asked again while it turns (another plate), it slides over to the new middle and goes on.
-        const bounds = (onlyIds?.length ? pictureBounds(state, new Set(onlyIds)) : null) ?? pictureBounds(state);
+        const bounds = withPartsApart(state, () => (onlyIds?.length ? pictureBounds(state, new Set(onlyIds)) : null) ?? pictureBounds(state));
         if (bounds) panCameraTo(state, bounds.getCenter(new THREE.Vector3()));
         state.needsRender = true;
       } else if (on === false) {
@@ -5764,7 +5799,7 @@ export function WorkplaneViewport({
         try {
           return centredPicture(() => withColorPreviewSuspended(state, () => {
             state.camera.updateMatrixWorld();
-            renderFrame(state);
+            withPartsApart(state, () => renderFrame(state));
             return state.renderer.domElement.toDataURL("image/png");
           }));
         } finally {
@@ -6049,7 +6084,7 @@ export function WorkplaneViewport({
       }
       const renderStart = performance.now();
       fitCameraDepthRange(state.camera, state.controls.target, cameraSceneSpanOf(state));
-      renderFrame(state);
+      withPartsApart(state, () => renderFrame(state));
       const frameMs = performance.now() - renderStart;
       const perf = perfRef.current;
       perf.frameMs = frameMs;
@@ -6128,6 +6163,7 @@ export function WorkplaneViewport({
       syncCylinderWrapPreviewOverlay(state, null);
       syncCurvedTextCircleOverlay(state, null);
       syncLidPreviewOverlay(state, null);
+      syncJigsawPreviewOverlay(state, null);
       syncStretchPreviewOverlay(state, null);
       syncLayerViewOverlay(state, null);
       disposeGuideLinesOverlay(state);
@@ -6281,7 +6317,7 @@ export function WorkplaneViewport({
       if (request.frame) {
         const state = threeRef.current;
         if (!state) throw new Error("The view is not ready yet");
-        if (!frameObjects(state, request.frame)) throw new Error(request.frame.length ? "None of these objects is drawn in the view" : "There is no visible object to frame");
+        if (!withPartsApart(state, () => frameObjects(state, request.frame!))) throw new Error(request.frame.length ? "None of these objects is drawn in the view" : "There is no visible object to frame");
         syncViewCube(state, viewCubeRef.current);
       }
       const views = readSavedViews(projectIdRef.current);
@@ -9050,12 +9086,23 @@ export function WorkplaneViewport({
     setEditingRotation({
       axis,
       handleKey,
-      x: clamp(x, 38, Math.max(38, (transformOverlayRef.current?.width ?? 900) - 38)),
+      // Half the box's width with its two direction buttons.
+      x: clamp(x, 64, Math.max(64, (transformOverlayRef.current?.width ?? 900) - 64)),
       y: clamp(y, 38, Math.max(38, (transformOverlayRef.current?.height ?? 600) - 38)),
       value,
       original: value,
     });
   }, [rotationEditBase]);
+
+  // A number typed already stays and turns that way; the angle the field opened with makes room for the turn to type.
+  const pickTurnDirection = useCallback((turnSign: 1 | -1) => {
+    const edited = rotationEditedRef.current;
+    setEditingRotation((current) => {
+      if (!current) return current;
+      const given = current.turnSign === turnSign ? undefined : turnSign;
+      return { ...current, turnSign: given, value: edited ? current.value : given ? "" : current.original ?? "" };
+    });
+  }, []);
 
   // Applies what stands in the field, or the turn of a clicked tick (Discussion #3070) on from the angle the field opened with.
   const commitRotationEdit = useCallback((tickTurn?: number) => {
@@ -9065,7 +9112,10 @@ export function WorkplaneViewport({
     if (!edit) {
       return;
     }
-    const value = tickTurn === undefined ? parseMeasurementInput(edit.value) : rotationEditBase(edit.axis) + tickTurn;
+    // With a direction picked, the number turns on from there as a tick does (forum 633980).
+    const typed = tickTurn === undefined ? parseMeasurementInput(edit.value) : 0;
+    const change = tickTurn ?? (edit.turnSign ? typed * edit.turnSign : undefined);
+    const value = change === undefined ? typed : rotationEditBase(edit.axis) + change;
     // Left untouched as it opened, the field turns nothing, even if an assistant or another tab has turned the body meanwhile;
     // an explicitly typed angle (even equal to the opening text) always writes.
     const untouched = tickTurn === undefined && !edited;
@@ -9266,6 +9316,11 @@ export function WorkplaneViewport({
     const state = threeRef.current;
     if (state) syncLidPreviewOverlay(state, lidPreview, resolvedTheme === "dark");
   }, [lidPreview, resolvedTheme]);
+  // The cuts of the jigsaw tool while its panel is open.
+  useEffect(() => {
+    const state = threeRef.current;
+    if (state) syncJigsawPreviewOverlay(state, jigsawPreview);
+  }, [jigsawPreview]);
   // Stretch's see-through result while the Split panel is in Stretch (Discussion #2235).
   useEffect(() => {
     const state = threeRef.current;
@@ -14482,6 +14537,7 @@ export function WorkplaneViewport({
               }}
               onCommitRotationEdit={() => commitRotationEdit()}
               onTurnToTick={commitRotationEdit}
+              onPickTurnDirection={pickTurnDirection}
               onCancelRotationEdit={cancelRotationEdit}
             />
           ) : null}

@@ -129,6 +129,7 @@ Az MI ugyanazokkal a funkciókkal dolgozik, mint te, ugyanazon az úton, mint a 
 | `layerling_make_adapter` | adaptert készít két test közé: új testet az egyik végétől a másik végéig, tömöret vagy átjáróval (Adapter) |
 | `layerling_cookie_cutter` | sütiszaggatót készít az objektumokból: vágóéles falat és peremet a tükrözött körvonal körül (Sütiszaggató) |
 | `layerling_flexi_joints` | lapos testet helyben nyomtatott csuklókkal láncszemekre vág, amelyek oldalra lengenek vagy fel-le hajlanak (Flexi csuklók) |
+| `layerling_jigsaw_puzzle` | tetszőleges körvonalú lapos testet vág kirakódarabokra a festésével és a kiemelkedő részeivel együtt, kívánságra tálcával és számokkal a hátoldalon (Kirakó) |
 | `layerling_make_lid` | fedelet készít egy felül nyitott testhez: benyomós, ráhúzható vagy lapos, választható illesztéssel és igény szerint mágnesekkel (Fedél) |
 | `layerling_make_mold` | öntőformát vagy matricát készít egy mestermintából: kétfeles öntőforma (négy részben is, az illesztésen át öntve, kanócfurattal), szilikonöntő keret, vékony szilikon bőrforma héjjal, magos forma edényhez, két tálca a formafelek öntéséhez, több részes gipszforma öntőmasszás öntéshez nyomtatott dobozokkal az öntésükhöz, nyitott forma, vagy bélyeg és matrica lemezhez; megmondja, mit kell összekeverni (Öntőforma és matrica) |
 | `layerling_bar_between_points` | rudat készít két pont között: egy hengert, megadott átmérővel és azzal a hosszal, amennyivel az egyes pontokon túlnyúlik (Rúd egy mérés mentén) |
@@ -173,6 +174,7 @@ Az MI ugyanazokkal a funkciókkal dolgozik, mint te, ugyanazon az úton, mint a 
 | `layerling_pipe_test_rings` | {{ui:shape.pipeFitting}}: {{ui:pipeFitting.testRings}} |
 | `layerling_check_print` | nyomtatás előtt ellenőrzi, mi romlana el: a fúvókához túl vékony falak, lebegő alkatrészek, kevés érintkezés a tálcával, túlnyúlások és nyitott hálók |
 | `layerling_check_layers` | rétegekre bontja a nyomatot, és rétegenként felsorolja, mi menne rosszul: túlnyúlások, alátámasztás nélküli részek, hidak, vékony falak, kis szigetek, a tálcába lógó rész (Nyomtatáselemzés) |
+| `layerling_final_check` | az utolsó lépés, mielőtt az AI késznek mond egy tervet: lefuttatja a három ellenőrzést (hézag, nyomtatás, rétegek) minden látható objektumon, összeveti a kért méreteket, és felsorolja, mi a hiba, miről kell dönteni, és mi nem lett ellenőrizve |
 | `layerling_split_bolt` | egy csavart vagy menetes szárat hosszában a tengelyén át kettévág, és mindkét felét a vágott lapjára fekteti nyomtatáshoz, kérésre illesztőcsapokkal |
 | `layerling_add_reference_points` | referenciapontokat jelöl meg – objektumok középpontján, sarkain vagy élfelezőin, vagy pontos helyeken –, amelyekhez az alakzatok illeszkednek |
 | `layerling_list_reference_points` | felsorolja a referenciapontokat az azonosítójukkal és a helyzetükkel |
@@ -198,7 +200,7 @@ Az MI ugyanazokkal a funkciókkal dolgozik, mint te, ugyanazon az úton, mint a 
 | `layerling_delete_custom_shape` | eltávolít egy saját alakzatot; a beillesztett testek megmaradnak |
 | `layerling_show_workplane` | elrejti és megmutatja a tárgyasztalt a rácsával, például az alsó oldalról készülő képhez (csak a nézet) |
 | `layerling_focus_mode` | be- és kikapcsolja a fókusz módot: elrejti a címsort és a láblécet, hogy több hely legyen (csak a szerkesztő kerete) |
-| `layerling_view_mode` | be- és kikapcsolja az előnézetet (sávok és panelek el, a munkasík marad) vagy a bemutatót (csak a modell, teljes képernyő); egy fordulatot videóként vagy mozgó GIF-ként ment; saját hátteret ad a bemutatónak; szöveget mutat a modell mellett |
+| `layerling_view_mode` | be- és kikapcsolja az előnézetet (sávok és panelek el, a munkasík marad) vagy a bemutatót (csak a modell, teljes képernyő); egy fordulatot videóként vagy mozgó GIF-ként ment; saját hátteret ad a bemutatónak; szöveget mutat a modell mellett; robbantott nézetben széthúzza az alkatrészeket |
 | `layerling_detail_level` | kiolvassa vagy beállítja a szerkesztő vagy a vázlat részletességét: mennyi segédjelzés látszik a modell körül (csak a nézet) |
 | `layerling_set_section_view` | egy sík mentén felnyitja a nézetet, hogy belenézz (csak a nézet, semmi sem vágódik szét) |
 | `layerling_measurements` | megjeleníti vagy elrejti a mérőszalag méréseit, és felsorolja őket a hosszukkal, és elrejti vagy megjeleníti a kijelölés körüli méreteket, mint a [[Q]], és hosszt ír be az egyikhez, ami a végén lévő testet úgy mozdítja el, mint a számra kattintás |

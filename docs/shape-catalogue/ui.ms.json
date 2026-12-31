@@ -1,0 +1,78 @@
+{
+ "on": "Hidup",
+ "off": "Mati",
+ "freeText": "Teks bebas",
+ "typeRange": "(taip {low} hingga {high})",
+ "typeUpTo": "(taip sehingga {high})",
+ "typeDownTo": "(taip serendah {low})",
+ "above": "melebihi {value}",
+ "andMore": "{list} dan {count} lagi",
+ "condition": "{label}: {value}",
+ "or": "atau",
+ "conditions": "{outer}, {inner}",
+ "toolEntry": "Alat untuk jasad yang dipilih; ia mempunyai tetingkap sendiri.",
+ "noteNameTag": "Nama, lapisan dan gelang kunci ditetapkan dalam kad {t:shape.nameTag}; huruf-hurufnya mempunyai tetapan {t:shape.text}.",
+ "noteWormGearSet": "Meletakkan ulir dan roda ulirnya; setiap satunya mempunyai tetapan {t:shape.gear} bersama {t:inspector.gearType}.",
+ "noteGridfinity": "Petak, pembahagi dan labelnya mempunyai kad sendiri.",
+ "noteBentTube": "Segmen (panjang dan sudut bengkok) mempunyai kad sendiri.",
+ "noteArchPart": "Gaya dan model dipilih dalam kad {t:shape.archPart}, yang turut menambah potongan untuk dinding.",
+ "windowIconTag": "Dibuat daripada fail SVG, PNG atau JPG dalam tetingkap sendiri, kemudian dilaraskan dalam kad {t:iconTag.title}.",
+ "windowQrCode": "Dibuat daripada teks dalam tetingkap sendiri.",
+ "windowToolInsert": "Dibuat daripada foto atau lukisan perkakas dalam tetingkap sendiri, pada tapak Gridfinity atau kotak biasa; “{t:toolInsert.edit}” membuka tetingkap itu semula.",
+ "boardWithCamera": "{t:sbcBoard.board}: yang mempunyai kamera",
+ "upThroughLid": "Kabel reben, pengepala pin atau kanta kamera naik melalui penutup: {on}",
+ "title": "Bentuk dan tetapan",
+ "coverTitleStart": "Bentuk",
+ "coverTitleEnd": "dan tetapan",
+ "coverText": "Seluruh pustaka bentuk dengan setiap tetapan: nilai permulaannya, sejauh mana julatnya dan apa fungsinya.",
+ "version": "Versi {version}",
+ "shapeCount": "{count} bentuk",
+ "sectionCount": "{count} bahagian",
+ "howToTitle": "Cara membaca katalog ini",
+ "howToPage": "Cara membaca",
+ "howToLead": "Setiap bentuk dalam pustaka dengan setiap tetapan pada panel sifatnya, bersama nama, julat, pilihan dan petunjuk seperti yang dipaparkan oleh program itu sendiri. Ia dijana daripada program, jadi sepadan dengan versi {version}.",
+ "howTo": [
+  [
+   "Julat atau pilihan",
+   "Bagi nombor, inilah yang ditawarkan oleh peluncur; panjang dalam mm, sudut dalam darjah. Tanda + bermaksud anda boleh menaip nilai yang lebih besar ke dalam medan, sehingga {maximum}; jika menaip mempunyai had lain, had itu dinyatakan. Sesetengah had bergantung pada saiz bentuk; had tersebut diberikan untuk bentuk baharu seperti yang datang daripada pustaka."
+  ],
+  [
+   "Bermula pada",
+   "Nilai yang dimiliki oleh bentuk baharu. Nilai lalai yang anda simpan sendiri boleh mengubahnya, begitu juga kelegaan yang diukur untuk pencetak anda."
+  ],
+  [
+   "Dipaparkan dengan …",
+   "Tetapan ini hanya muncul apabila tetapan lain mempunyai nilai yang dinamakan, contohnya suis yang hidup atau mati, atau nombor melebihi 0."
+  ],
+  [
+   "Pepejal atau lubang",
+   "Setiap bentuk ialah pepejal atau lubang. Lubang membuang bahan daripada pepejal yang dikumpulkan bersamanya. Warna dipilih pada butang {t:inspector.solid}, dan setiap bentuk boleh dijadikan lutsinar."
+  ],
+  [
+   "Kedudukan dan putaran",
+   "Setiap bentuk boleh dialihkan dan diputar, dengan menyeret pemegangnya atau menaip nombor. Perkara ini tidak diulang untuk setiap bentuk."
+  ],
+  [
+   "Tetapan sendiri",
+   "Sesetengah bentuk mempunyai panel sendiri, contohnya lapisan tag nama atau poket sisipan perkakas. Bentuk ringkas juga mempunyai suis “{t:inspector.keepShapeZone}”, yang menjadikannya alat bantu: bahagian jasad lain yang diliputinya kekal seperti asal semasa jasad itu diskala atau diregang. Panduan pengguna di layerling.com menerangkannya."
+  ]
+ ],
+ "contents": "Kandungan",
+ "shapesOne": "1 bentuk",
+ "shapesMany": "{count} bentuk",
+ "index": "Indeks mengikut abjad",
+ "indexPage": "Indeks",
+ "sectionNumber": "Bahagian {number}",
+ "continued": "{name} (sambungan)",
+ "forExample": "Contohnya: {example}",
+ "sameAs": "Tetapan sama seperti {name} (halaman {page}).",
+ "notHere": "Tiada di sini: {list}.",
+ "differentHere": "Berbeza di sini:",
+ "hintAsFor": "Sama seperti {name}, halaman {page}.",
+ "shownWith": "Dipaparkan dengan {condition}",
+ "choicesInAll": "(jumlah pilihan: {count})",
+ "colSetting": "Tetapan",
+ "colStart": "Bermula pada",
+ "colValues": "Julat atau pilihan",
+ "colHint": "Fungsinya"
+}

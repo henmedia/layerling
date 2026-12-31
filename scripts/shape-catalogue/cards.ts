@@ -16,18 +16,19 @@ import { DEFAULT_SBC_BOARD, normalizeSbcBoardSettings } from "@/lib/sbcBoards";
 import { DEFAULT_STEPPER_MOTOR, normalizeStepperMotorSettings } from "@/lib/stepperMotors";
 import { DEFAULT_WORKPLANE_WORKSPACE } from "@/lib/workplaneSettings";
 import { cardWideHints, recordRows, type RecordedRow } from "./recorder";
+import { say } from "./strings";
 
 const nothing = async () => {};
 const plate = { width: 200, depth: 200 };
 
 /** Rows a card only shows for some settings: rendered again with those, and listed under the condition. */
-const VARIANTS: Record<string, { when: string; controls: () => Record<string, unknown> }[]> = {
+const VARIANTS: Record<string, { when: () => string; controls: () => Record<string, unknown> }[]> = {
   sbcBoard: [
-    { when: "Board: one with a camera", controls: () => ({ settings: normalizeSbcBoardSettings({ board: "esp32CamMb" }), onRegenerate: nothing }) },
-    { when: "Ribbon cables, header or camera lens up through the lid: On", controls: () => ({ settings: normalizeSbcBoardSettings({ board: DEFAULT_SBC_BOARD, ribbonUp: true, gpioUp: true }), onRegenerate: nothing }) },
+    { when: () => say("boardWithCamera"), controls: () => ({ settings: normalizeSbcBoardSettings({ board: "esp32CamMb" }), onRegenerate: nothing }) },
+    { when: () => say("upThroughLid", { on: say("on") }), controls: () => ({ settings: normalizeSbcBoardSettings({ board: DEFAULT_SBC_BOARD, ribbonUp: true, gpioUp: true }), onRegenerate: nothing }) },
   ],
   linearRail: [
-    { when: "Same distance at both ends: Off", controls: () => ({ settings: normalizeLinearRailSettings({ ...DEFAULT_LINEAR_RAIL, firstHole: linearRailHoles(DEFAULT_LINEAR_RAIL)[0] }), hole: false, carriages: 1, onChange: () => {}, onCarriage: () => {} }) },
+    { when: () => say("condition", { label: t("linearRail.centred"), value: say("off") }), controls: () => ({ settings: normalizeLinearRailSettings({ ...DEFAULT_LINEAR_RAIL, firstHole: linearRailHoles(DEFAULT_LINEAR_RAIL)[0] }), hole: false, carriages: 1, onChange: () => {}, onCarriage: () => {} }) },
   ],
 };
 
@@ -42,11 +43,8 @@ const CARDS: Record<string, { card: string; controls: () => Record<string, unkno
 };
 
 /** Entries made in a window of their own, from a picture or a text: there is no list of settings to read. */
-export const WINDOW_ENTRIES: Record<string, string> = {
-  iconTag: "Made from an SVG, PNG or JPG file in a window of its own, then adjusted in the Icon tag card.",
-  qrCode: "Made from a text in a window of its own.",
-  toolInsert: "Made from a photo or drawing of the tools in a window of its own, on a Gridfinity or a plain box base; “Change settings” opens the window again.",
-};
+export const windowEntry = (id: string) =>
+  id === "iconTag" ? say("windowIconTag") : id === "qrCode" ? say("windowQrCode") : id === "toolInsert" ? say("windowToolInsert") : "";
 
 export const hasCard = (id: string) => id in CARDS;
 
@@ -60,7 +58,7 @@ export function cardRows(id: string): (RecordedRow & { when: string })[] {
   if (!rows.length) throw new Error(`Shape catalogue: the card ${card} shows no rows`);
   for (const variant of VARIANTS[id] ?? []) {
     for (const row of render(variant.controls())) {
-      if (!rows.some((known) => known.label === row.label)) rows.push({ ...row, when: variant.when });
+      if (!rows.some((known) => known.label === row.label)) rows.push({ ...row, when: variant.when() });
     }
   }
   return rows;

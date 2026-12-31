@@ -327,6 +327,8 @@ Under {{ui:workspace.customSnapGrids}} samme sted tilføjer du dine egne snap-tr
 
 {{ui:workspace.browserBackLeaves}}: Tilbage i browseren fører fra et design til startsiden. Slå det fra, hvis et vippehjul eller en sideknap på musen ved et uheld smider dig ud af et design; Tilbage holder så designet åbent, og startknappen fører stadig ud. Så længe du holder den midterste knap nede for at flytte visningen, ignoreres Tilbage under alle omstændigheder.
 
+{{ui:workspace.cornerRulerColor}}: vinkelmålerens arme, delestreger og greb får denne farve i alle designs i denne browser. Uden din egen farve er de brune i de lyse farvetemaer og orange i de mørke; den runde pil i farvefeltet bringer det tilbage.
+
 {{ui:workspace.startWithCornerRuler}}: hvert nyt design i denne browser starter så med en vinkelmåler i nulpunktet, se [Måling og noter](chapter:measuring-and-notes). Designs, du allerede har, forbliver som de er, og en vinkelmåler, du fjerner fra et design, forbliver væk. Nedenunder giver {{ui:workspace.startCornerRulerPlace}} valget {{ui:workspace.startCornerRulerPlace.origin}} eller {{ui:workspace.startCornerRulerPlace.plateCorner}}: vinkelmåleren dækker så designets plade med hjørnet forrest til venstre.
 
 ### Arbejdsplan: plade og printer

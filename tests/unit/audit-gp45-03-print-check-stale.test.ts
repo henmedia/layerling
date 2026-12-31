@@ -1,12 +1,14 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { looseHolesFor } from "@/lib/clearanceCheck";
 
 /** The editor's own check whether the print check's result still fits the design, cut out of the source. */
 function staleFrom(source: string) {
   const start = source.indexOf("const printCheckStale = useMemo(() => {");
   const end = source.indexOf("  }, [", start);
   const body = source.slice(source.indexOf("{", start) + 1, end);
-  return new Function("printCheckTool", "shapes", "workspaceSettings", body) as (tool: unknown, shapes: unknown[], settings: { overhangAngle: number }) => boolean;
+  const made = new Function("looseHolesFor", "printCheckTool", "shapes", "workspaceSettings", body);
+  return (tool: unknown, shapes: unknown[], settings: { overhangAngle: number }) => made(looseHolesFor, tool, shapes, settings) as boolean;
 }
 
 describe("Audit gp45-03: the print check says when the overhang limit was changed since", () => {

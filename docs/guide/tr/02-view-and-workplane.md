@@ -328,6 +328,8 @@ Aynı yerdeki {{ui:workspace.customSnapGrids}} altında kendi yakalama adımlar�
 
 {{ui:workspace.browserBackLeaves}}: tarayıcının Geri düğmesi tasarımdan başlangıç sayfasına götürür. Eğilebilen bir tekerlek veya farenin yan düğmesi sizi yanlışlıkla tasarımdan atıyorsa kapatın; o zaman Geri tasarımı açık tutar, ana sayfa düğmesi ise çıkmaya devam eder. Görünümü kaydırmak için orta düğmeyi basılı tuttuğunuz sürece Geri her durumda yok sayılır.
 
+{{ui:workspace.cornerRulerColor}}: bu tarayıcıdaki her tasarımda gönyenin kolları, ölçü çizgileri ve tutamaçları bu rengi alır. Kendi renginizi seçmezseniz açık temalarda kahverengi, koyu temalarda turuncudur; renk alanındaki yuvarlak ok bunu geri getirir.
+
 {{ui:workspace.startWithCornerRuler}}: bu tarayıcıdaki her yeni tasarım orijinde bir gönye ile başlar, bkz. [Ölçüm ve notlar](chapter:measuring-and-notes). Mevcut tasarımlarınız olduğu gibi kalır ve bir tasarımdan kaldırdığınız gönye kaldırılmış olarak kalır. Bunun altında {{ui:workspace.startCornerRulerPlace}}, {{ui:workspace.startCornerRulerPlace.origin}} veya {{ui:workspace.startCornerRulerPlace.plateCorner}} seçeneklerini sunar: ikinci seçenekte gönye, tasarımın baskı tablasını kapsayacak şekilde köşesi sol önde yer alır.
 
 ### Çalışma düzlemi: tabla ve yazıcı

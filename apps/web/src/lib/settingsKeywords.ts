@@ -35,6 +35,7 @@ export const SETTINGS_KEYWORDS: Partial<Record<MessageKey, readonly string[]>> =
   "workspace.snapGrid": ["snap", "step", "fangen", "einrasten", "schrittweite"],
   "workspace.objectSnap": ["snap", "magnet", "fangen", "einrasten", "magnetisch"],
   "workspace.startWithCornerRuler": ["ruler", "lineal"],
+  "workspace.cornerRulerColor": ["ruler", "colour", "red", "yellow", "lineal", "anschlagwinkel", "braun"],
   "workspace.browserBackLeaves": ["back button", "tilt wheel", "mouse", "middle button", "zurück", "maus", "mausrad", "kippen"],
   "workspace.printer": ["build plate", "bed size", "3d printer", "druckbett", "bauraum", "3d drucker"],
   "workspace.printerPlay": ["tolerance", "clearance", "fit", "toleranz", "passung", "spalt"],

@@ -1,5 +1,8 @@
 import path from "node:path";
 import { defineConfig } from "vitest/config";
+import { lowerPriority } from "../scripts/share-the-machine.mjs";
+
+lowerPriority();
 
 const rootDir = path.resolve(__dirname, "..");
 

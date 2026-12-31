@@ -153,6 +153,8 @@ Profilen {{ui:bentTube.profileUChannel}} är en öppen kanal för en LED-list, L
 
 ![En U-kanal runt en böj och framför den dess lock, upp och ner som det skrivs ut. Reglaget Snäpplock i inställningarna är på.](shot:u-channel-lid)
 
+{{ui:prop.channelDovetail}}: Klickar ihop kanaler i ändarna: starten får ett urtag i botten, slutet en stjärt som går ner i nästa kanals urtag uppifrån. Utsidan förblir slät och båda skrivs ut liggande utan stöd. Ett urtag behöver 18,5 mm rak kanal i början, en stjärt 9 mm i slutet. {{ui:prop.channelDovetailGap}}: Spel på var sida om stjärten: mindre sitter stramare, mer sitter lösare. Bara urtaget ändras, så alla stjärtar passar.
+
 För ett runt rör med rund öppning vidgar {{ui:prop.bellEnd}} start, slut eller båda till en insticksmuff för ett annat rör med samma ytterdiameter, med {{ui:prop.bellDepth}}, {{ui:prop.bellClearance}} (från skrivarens uppmätta spel) och en 45° stoppkona inuti. Muffen ligger i det raka ändstycket och med {{ui:prop.tubeBoreHole}} skär även den vidare öppningen ut vid gruppering. Med muffen nedåt behövs inga stöd tack vare 45°-konan (uppåt fungerar också); provskriv en kort bit först — utskrivna fogar är inte garanterat lufttäta.
 
 ## Rörkopplingar

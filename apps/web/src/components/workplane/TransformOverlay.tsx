@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState, type CSSProperties } from "react";
-import { Lock } from "lucide-react";
+import { useEffect, useId, useRef, useState, type CSSProperties } from "react";
+import { Lock, RotateCcw, RotateCw } from "lucide-react";
 import { shownNumber, t } from "@/lib/i18n";
 import * as THREE from "three";
 import {
@@ -7,6 +7,7 @@ import {
   rotationNeedleAngle,
   rotationTicksReachable,
   rotationTickTargetPath,
+  clockwiseTurnSign,
   rotationTickTurn,
   ROTATION_WHEEL_SHIFT_SNAP_DEGREES,
   ROTATION_WHEEL_SNAP_DEGREES,
@@ -239,6 +240,7 @@ export function TransformOverlay({
   onCommitRotationEdit,
   onCancelRotationEdit,
   onTurnToTick,
+  onPickTurnDirection,
 }: TransformOverlayProps) {
   // With no handle hovered or pinned, the selection shows the marks listed
   // in alwaysVisibleDimensionKeys. That list is filled when "Dimensions always
@@ -400,6 +402,7 @@ export function TransformOverlay({
   const [fineTicks, setFineTicks] = useState(false);
   const [hoveredTick, setHoveredTick] = useState<number | null>(null);
   const rotationInputRef = useRef<HTMLInputElement>(null);
+  const rotationInputId = useId();
   // A tick pressed and not clicked yet: until then Shift changes no ticks under the pointer, and the field, which a finger
   // may take the cursor from before the click, applies nothing.
   const tickPressRef = useRef<{ target: Element; pointerId: number; timer?: number } | null>(null);
@@ -515,6 +518,38 @@ export function TransformOverlay({
       Math.max(...scaleHandles.map((handle) => handle.x)) - Math.min(...scaleHandles.map((handle) => handle.x)),
       Math.max(...scaleHandles.map((handle) => handle.y)) - Math.min(...scaleHandles.map((handle) => handle.y)),
     ) < SMALL_BODY_SCREEN_PX;
+  const turnDirectionButton = (clockwise: boolean) => {
+    if (!editingRotation || !onPickTurnDirection || !plane) return null;
+    const sign = clockwise ? clockwiseTurnSign(plane) : clockwiseTurnSign(plane) === 1 ? -1 : 1;
+    const label = t(clockwise ? "transform.turnClockwise" : "transform.turnCounterclockwise");
+    const Icon = clockwise ? RotateCw : RotateCcw;
+    return (
+      <button
+        type="button"
+        className="rotation-direction"
+        data-turn={clockwise ? "clockwise" : "counterclockwise"}
+        data-tool-card="view-turn-direction"
+        // Tab leaves the field and applies it, as before.
+        tabIndex={-1}
+        aria-label={label}
+        title={label}
+        aria-pressed={editingRotation.turnSign === sign}
+        // The field keeps the cursor, or leaving it would apply it before the click arrives.
+        onMouseDown={(event) => event.preventDefault()}
+        onClick={() => {
+          onPickTurnDirection(sign);
+          window.requestAnimationFrame(() => {
+            const input = rotationInputRef.current;
+            if (!input) return;
+            input.focus();
+            selectWholeValue(input);
+          });
+        }}
+      >
+        <Icon size={15} strokeWidth={2.4} aria-hidden="true" />
+      </button>
+    );
+  };
   return (
     <div
       ref={rootRef}
@@ -717,13 +752,19 @@ export function TransformOverlay({
       {editingRotation ? (
         <label
           className="rotation-edit"
+          // Its field by name: the first control in it is a direction button, which a click on the degree sign would press.
+          htmlFor={rotationInputId}
           style={{ "--overlay-x": `${editingRotation.x}px`, "--overlay-y": `${editingRotation.y}px` } as CSSProperties}
           onPointerDown={(event) => event.stopPropagation()}
           onMouseDown={keepTypingOnPress}
         >
+          {turnDirectionButton(false)}
           <input
             ref={rotationInputRef}
+            id={rotationInputId}
+            aria-label={t("inspector.rotation")}
             value={editingRotation.value}
+            placeholder={editingRotation.turnSign ? "0" : undefined}
             autoFocus
             inputMode="text"
             onFocus={(event) => selectWholeValue(event.currentTarget)}
@@ -744,6 +785,7 @@ export function TransformOverlay({
             }}
           />
           <span>&deg;</span>
+          {turnDirectionButton(true)}
         </label>
       ) : null}
       {/* Lock shape (#1277): no handle that changes the size; the lift arrow and the turns stay. */}

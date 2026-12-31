@@ -1,0 +1,78 @@
+{
+  "on": "Pornit",
+  "off": "Oprit",
+  "freeText": "Text liber",
+  "typeRange": "(prin tastare: de la {low} la {high})",
+  "typeUpTo": "(prin tastare: până la maximum {high})",
+  "typeDownTo": "(prin tastare: coborând până la {low})",
+  "above": "peste {value}",
+  "andMore": "{list} și încă {count}",
+  "condition": "{label}: {value}",
+  "or": "sau",
+  "conditions": "{outer}, {inner}",
+  "toolEntry": "O unealtă pentru corpul selectat; are o fereastră proprie.",
+  "noteNameTag": "Numele, straturile și inelul de chei se setează în cardul „{t:shape.nameTag}”; literele au setările de la „{t:shape.text}”.",
+  "noteWormGearSet": "Așază un melc și roata lui melcată; fiecare are setările de la „{t:shape.gear}”, cu „{t:inspector.gearType}”.",
+  "noteGridfinity": "Compartimentele, separatoarele și etichetele lor au un card propriu.",
+  "noteBentTube": "Segmentele (lungimi și unghiuri de îndoire) au un card propriu.",
+  "noteArchPart": "Stilul și modelul se aleg în cardul „{t:shape.archPart}”, care adaugă și decupajul pentru un perete.",
+  "windowIconTag": "Se face dintr-un fișier SVG, PNG sau JPG într-o fereastră proprie, apoi se ajustează în cardul „{t:iconTag.title}”.",
+  "windowQrCode": "Se face dintr-un text într-o fereastră proprie.",
+  "windowToolInsert": "Se face dintr-o fotografie sau un desen al sculelor într-o fereastră proprie, pe o bază Gridfinity sau pe o bază simplă; „{t:toolInsert.edit}” deschide din nou fereastra.",
+  "boardWithCamera": "{t:sbcBoard.board}: una cu cameră",
+  "upThroughLid": "Cabluri plate, conector cu pini sau obiectivul camerei în sus prin capac: {on}",
+  "title": "Forme și setări",
+  "coverTitleStart": "Forme",
+  "coverTitleEnd": "și setări",
+  "coverText": "Toată biblioteca de forme cu fiecare setare, valoarea de pornire, până unde merge și ce face.",
+  "version": "Versiunea {version}",
+  "shapeCount": "Forme: {count}",
+  "sectionCount": "Secțiuni: {count}",
+  "howToTitle": "Cum se citește acest catalog",
+  "howToPage": "Cum se citește",
+  "howToLead": "Fiecare formă din bibliotecă, cu fiecare setare din panoul ei de proprietăți, cu numele, intervalele, opțiunile și indiciile pe care le arată programul însuși. Catalogul este generat din program, deci corespunde versiunii {version}.",
+  "howTo": [
+    [
+      "Interval sau opțiuni",
+      "Pentru un număr, este ceea ce oferă glisorul; lungimile sunt în mm, unghiurile în grade. Semnul + înseamnă că poți tasta în câmp o valoare mai mare, până la {maximum}; unde tastarea merge până la altă limită, este dată acea limită. Unele limite depind de mărimea formei; ele sunt date pentru o formă nouă, așa cum vine din bibliotecă."
+    ],
+    [
+      "Valoare de pornire",
+      "Valoarea pe care o are o formă nouă. Valorile implicite salvate de tine o pot schimba, la fel și jocul măsurat pentru imprimanta ta."
+    ],
+    [
+      "Afișată cu …",
+      "Aceste setări apar doar când o altă setare are valoarea numită, de exemplu un comutator pornit sau oprit ori un număr peste 0."
+    ],
+    [
+      "Solid sau gaură",
+      "Orice formă este un solid sau o gaură. O gaură scoate material din solidele cu care este grupată. Culoarea se alege de la butonul „{t:inspector.solid}”, iar orice formă poate fi făcută transparentă."
+    ],
+    [
+      "Poziție și rotație",
+      "Orice formă poate fi mutată și rotită, trăgând de mânere sau tastând numere. Acestea nu se repetă la fiecare formă."
+    ],
+    [
+      "Setări proprii",
+      "Unele forme au panouri proprii, de exemplu straturile unei etichete cu nume sau locașurile unei inserții pentru scule. Formele simple au și comutatorul „{t:inspector.keepShapeZone}”, care le face ajutoare: ceea ce acoperă într-un alt corp rămâne cum este în timp ce acel corp este scalat sau întins. Ghidul de utilizare de pe layerling.com le explică."
+    ]
+  ],
+  "contents": "Cuprins",
+  "shapesOne": "1 formă",
+  "shapesMany": "Forme: {count}",
+  "index": "Index alfabetic",
+  "indexPage": "Index",
+  "sectionNumber": "Secțiunea {number}",
+  "continued": "{name} (continuare)",
+  "forExample": "De exemplu: {example}",
+  "sameAs": "Setări ca la {name} (pagina {page}).",
+  "notHere": "Aici lipsesc: {list}.",
+  "differentHere": "Diferit aici:",
+  "hintAsFor": "Ca la {name}, pagina {page}.",
+  "shownWith": "Afișată cu {condition}",
+  "choicesInAll": "(opțiuni în total: {count})",
+  "colSetting": "Setare",
+  "colStart": "Valoare de pornire",
+  "colValues": "Interval sau opțiuni",
+  "colHint": "Ce face"
+}

@@ -578,7 +578,7 @@ Mehr dazu: [Körper ausschneiden](chapter:solids-and-holes#koerper-ausschneiden)
 
 ### Gibt es eine Liste aller Formen mit ihren Einstellungen?
 
-Ja. Der [Formenkatalog (PDF, Englisch)](https://layerling.com/downloads/layerling-shapes.pdf) führt jede Form der Bibliothek mit allen Einstellungen auf: womit sie beginnt, wie weit sie reicht und was sie bewirkt. Er wird bei jedem Release neu erzeugt.
+Ja. Der [Formenkatalog (PDF)](https://layerling.com/downloads/layerling-shapes-de.pdf) führt jede Form der Bibliothek mit allen Einstellungen auf: womit sie beginnt, wie weit sie reicht und was sie bewirkt. Er wird bei jedem Release neu erzeugt.
 
 Mehr dazu: [Alle Formen auf einen Blick](chapter:shapes#alle-formen-auf-einen-blick)
 
@@ -619,6 +619,12 @@ Mehr dazu: [Exportieren](chapter:files-and-saving#exportieren)
 Das 3MF von layerling enthält keine eigenen Platten: Bambu Studio und OrcaSlicer lesen die Platten aus einem 3MF nur zusammen mit dessen Projekteinstellungen, und die würden deine eigenen Drucker-, Filament- und Prozessprofile ersetzen, deshalb lässt der Export sie weg. Drücke nach dem Öffnen im Slicer **Anordnen** (Arrange, A): Teile, die den größten Teil des Druckbetts brauchen, kommen je eines auf eine Platte. Oder wähle im Export unter {{ui:export.plates}} {{ui:export.platesEach}}: Du bekommst eine ZIP-Datei mit einem 3MF je Platte, mit {{ui:export.saveToShared}} die einzelnen Dateien im Serverordner.
 
 Mehr dazu: [Exportieren](chapter:files-and-saving#exportieren)
+
+### Kann ich etwas entwerfen, das größer ist als mein Druckbett?
+
+Ja: In {{ui:workspace.title}} unter {{ui:workspace.workplane}} geht die Liste {{ui:workspace.size}} bis 2000 × 2000 mm, und bei {{ui:workspace.width}} und {{ui:workspace.length}} kannst du je bis zu 5000 mm eingeben. Zum Drucken legst du zuerst mit {{ui:dashboard.openCopy}} im Menü des Entwurfs auf der Startseite eine Kopie an, denn die nächsten Schritte rücken die Teile auseinander. In der Kopie wählst du an derselben Stelle unter {{ui:workspace.printer}} deinen Drucker: Jede Druckplatte ist dann so groß wie sein Druckbett. Ein Teil, das dafür zu groß ist, wählst du aus und zerlegst es mit {{ui:split.modeFit}} in {{ui:editor.tool.split}}. Klicke dann, ohne etwas auszuwählen, auf {{ui:editor.tool.buildPlates}} und in der Leiste auf {{ui:plates.arrange}}; was auf keine Platte passt, bleibt stehen, und [[D]] setzt ausgewählte Teile ab, die in der Luft hängen.
+
+Mehr dazu: [Druckplatten](chapter:view-and-workplane#druckplatten)
 
 ### Wie kommen meine Farben in den Slicer?
 
@@ -681,7 +687,7 @@ Mehr dazu: [Ein Deckel für einen offenen Körper](chapter:edges-and-hollowing#e
 
 ### Warum sagt layerling, ein Teil passe nicht in den Drucker?
 
-Das Teil ragt über den Rand der Platte oder ist höher, als der gewählte Drucker bauen kann. Es ist nur ein Hinweis und lässt sich schließen. Wähle deinen Drucker in den Einstellungen, oder zerlege ein zu großes Teil mit {{ui:editor.tool.split}}.
+Das Teil ragt über den Rand der Platte oder ist höher, als der gewählte Drucker bauen kann. Es ist nur ein Hinweis und lässt sich schließen. Wähle deinen Drucker in den Einstellungen, oder zerlege ein zu großes Teil mit {{ui:editor.tool.split}}. Willst du die Meldung nicht sehen, klicke darin auf {{ui:status.bedOverhangOff}}.
 
 Mehr dazu: [Wenn etwas nicht passt](chapter:printing#wenn-etwas-nicht-passt)
 

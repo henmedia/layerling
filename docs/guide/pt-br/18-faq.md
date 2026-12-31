@@ -578,7 +578,7 @@ Saiba mais: [Recortando um sólido de outro](chapter:solids-and-holes#cutting-on
 
 ### Existe uma lista de todas as formas e seus ajustes?
 
-Sim. O [catálogo de formas (PDF, em inglês)](https://layerling.com/downloads/layerling-shapes.pdf) lista cada forma da biblioteca com todos os ajustes: o valor inicial, até onde vai e o que faz. Ele é gerado de novo a cada versão.
+Sim. O [catálogo de formas (PDF)](https://layerling.com/downloads/layerling-shapes-pt-br.pdf) lista cada forma da biblioteca com todos os ajustes: o valor inicial, até onde vai e o que faz. Ele é gerado de novo a cada versão.
 
 Saiba mais: [Todas as formas em resumo](chapter:shapes#todas-as-formas-em-resumo)
 
@@ -619,6 +619,12 @@ Saiba mais: [Exportando](chapter:files-and-saving#exporting)
 O 3MF do layerling não traz mesas próprias: o Bambu Studio e o OrcaSlicer só leem as mesas de um 3MF junto com as configurações do projeto, e elas substituiriam seus próprios perfis de impressora, filamento e processo, por isso a exportação as deixa de fora. Depois de abrir o arquivo, aperte **Arrange** (A) no fatiador: as peças que ocupam quase toda a mesa vão uma por mesa. Ou escolha {{ui:export.platesEach}} em {{ui:export.plates}} na exportação: você recebe um ZIP com um 3MF por mesa, ou com {{ui:export.saveToShared}} os arquivos separados na pasta do servidor.
 
 Saiba mais: [Exportando](chapter:files-and-saving#exporting)
+
+### Posso projetar algo maior que a mesa da minha impressora?
+
+Sim: em {{ui:workspace.title}}, em {{ui:workspace.workplane}}, a lista {{ui:workspace.size}} vai até 2000 × 2000 mm, e em {{ui:workspace.width}} e {{ui:workspace.length}} você pode digitar até 5000 mm. Para imprimir, faça primeiro uma cópia com {{ui:dashboard.openCopy}} no menu do projeto na página inicial, porque os próximos passos afastam as peças umas das outras. Na cópia, escolha a sua impressora no mesmo lugar, em {{ui:workspace.printer}}: cada mesa de impressão passa a ter o tamanho da mesa dela. Selecione uma peça grande demais e corte-a com {{ui:split.modeFit}} em {{ui:editor.tool.split}}. Depois, sem nada selecionado, clique em {{ui:editor.tool.buildPlates}} e, na barra, em {{ui:plates.arrange}}; o que não cabe em uma mesa fica onde está, e [[D]] baixa as peças selecionadas que ficaram no ar.
+
+Saiba mais: [Mesas de impressão](chapter:view-and-workplane#mesas-de-impressao)
 
 ### Como as minhas cores chegam ao fatiador?
 
@@ -681,7 +687,7 @@ Saiba mais: [Uma tampa para um corpo aberto](chapter:edges-and-hollowing#uma-tam
 
 ### Por que o layerling diz que uma peça não cabe na impressora?
 
-A peça passa da borda da mesa de impressão ou é mais alta do que a impressora escolhida consegue construir. É só uma dica e pode ser fechada. Escolha a sua impressora nas configurações, ou corte uma peça grande demais com {{ui:editor.tool.split}}.
+A peça passa da borda da mesa de impressão ou é mais alta do que a impressora escolhida consegue construir. É só uma dica e pode ser fechada. Escolha a sua impressora nas configurações, ou corte uma peça grande demais com {{ui:editor.tool.split}}. Se não quiser o aviso, clique em {{ui:status.bedOverhangOff}} nele.
 
 Saiba mais: [Quando algo não cabe](chapter:printing#quando-algo-nao-cabe)
 

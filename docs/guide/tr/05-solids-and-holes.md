@@ -240,6 +240,31 @@ Grup istisnadır: bağlantısız bölündüğünde iki grup hâline gelir. Düzl
 
 İçe aktarılan bir mesh'in bölünebilmesi, gruplanabilmesi veya kesilebilmesi için kapalı bir yüzeye sahip olması gerekir. Bir figürün açık bırakılmış gözleri veya bir taramadaki çatlak gibi açıklıklar varsa, layerling önce bunları düz bir kapakla kapatır ve kaç tane kapattığını bildirir. Küçük açıklıkları ve her boyuttaki düz açıklıkları kapatır; kenarı eğilen büyük bir açıklık size bırakılır ve mesaj bunu bildirir. Bunu modelin geldiği programda veya bir mesh onarım aracıyla kapatıp yeniden içe aktarın.
 
+## Yapboz
+
+{{ui:editor.section.splitShape}} alanındaki {{ui:editor.tool.jigsaw}} aracı, düz bir gövdeyi yapboz parçalarına böler. Gövdenin dış hattı istediğiniz gibi olabilir: bir plaka, bir kalp, bir isimlik, içe aktardığınız bir çizim. Bir referans görselinin kartındaki {{ui:referenceImage.paint}} ile gövdeye boyanmış bir resim, kabartma ve oyma harfler parçaların üzerinde kalır; gövdedeki delikler de öyle.
+
+![Üzerinde kabartma bir kalp bulunan, yapboz parçalarına kesilmiş mavi bir plaka ve yanında, kesimleri tabanına oyulmuş tepsisi.](shot:jigsaw-puzzle)
+
+Gövdeyi seçin (birden fazla parça birleştirilir, aralarındaki delikler kesilip çıkarılır) ve {{ui:editor.tool.jigsaw}} aracına tıklayın. Gövdenin üzerindeki beyaz çizgiler nereden kesileceğini gösterir ve her ayarla birlikte değişir:
+
+- {{ui:jigsaw.columns}} ve {{ui:jigsaw.rows}}: kaç parça olacağı. Pencere, bunların altında her parçanın ne kadar büyük olduğunu yazar. Dikdörtgen olmayan bir gövdede kenardaki bazı yerler ayrı bir parça olmak için çok küçük kalır; bunlar bir komşusuyla birleştirilir, bu yüzden bir kalpte, bir plakadakinden birkaç parça daha az olur.
+- {{ui:jigsaw.play}}: her parçanın çevresindeki boşluk, başlangıçta 0,2 mm. Yazdırma bölümündeki uyum testiyle yazıcınızın boşluk payını ölçtüyseniz değer oradan başlar.
+- {{ui:jigsaw.tabShape}} ve {{ui:jigsaw.tabSize}}: {{ui:jigsaw.tabShape.round}} klasik yapboz çıkıntısıdır, {{ui:jigsaw.tabShape.wide}} daha alçak ve daha yayvandır, {{ui:jigsaw.tabShape.angular}} ise çocukların yapboz oyun matlarını andırır. Her çıkıntının başı boynundan geniştir, bu yüzden parçalar birbirini tutar. Bir çıkıntı kenara, bir deliğe veya başka bir çıkıntıya fazla yaklaşacaksa yana kayar ya da kendiliğinden küçülür.
+- {{ui:jigsaw.irregular}}: 0 değerinde tüm kesimler düzdür ve parçalar birbirine benzer; değer büyüdükçe her parçanın tek bir yeri olduğu daha iyi anlaşılır.
+- {{ui:jigsaw.another}} kesimleri yeniden karıştırır. {{ui:jigsaw.seed}} altındaki sayı aynı yapbozu geri getirir.
+- {{ui:jigsaw.result}}: {{ui:jigsaw.result.place}} seçeneği parçaları bitmiş yapbozdaki gibi bırakır. Aralarındaki boşluk sayesinde hepsini bu hâliyle tek seferde basabilirsiniz. {{ui:jigsaw.result.apart}} seçeneği parçaları birbirinden ayırır; {{ui:jigsaw.spread}} ne kadar uzağa konacaklarını belirler.
+- {{ui:jigsaw.numbers}} seçeneği her parçanın alt yüzüne bir numara oyar; resimsiz bir yapbozda işe yarar.
+- {{ui:jigsaw.tray}} seçeneği yapbozun yanına kenarlıklı bir tepsi ekler. {{ui:jigsaw.trayLines}} açıkken tabanda her parçanın nereye geleceği görünür; bu, küçük çocuklar için iyidir.
+
+{{ui:jigsaw.apply}} düğmesi gövdenin yerine parçaları bir paket hâlinde koyar. {{ui:editor.tool.ungroup}} ile parçaları tek tek taşıyabilirsiniz; tek bir geri alma da gövdeyi geri getirir. Tepsi ayrı bir gövdedir. Dik duran veya döndürülmüş bir gövde de düz yüzüne dik olarak kesilir.
+
+Kesin bir gövdenin her parçası da kesin bir CAD gövdesidir: düz ve yuvarlak duvarlarıyla STEP dosyasına girer, yuvarlatılabilir ve pah kırılabilir. STL gibi içe aktarılmış bir ağın parçaları ağ olarak kalır; tabanında 60'tan fazla parçanın kesimleri bulunan bir tepsi de öyle. Yaklaşık 120 parçadan sonra kesim biraz zaman alır; en fazla 400 parça olabilir.
+
+> **İpucu:** Önce 2 × 2 parçalık küçük bir yapboz basın ve boşluk payının yazıcınıza uyup uymadığına bakın. Parçalar yalnızca alttan birbirine yapışıyorsa ilk katman yayılmıştır: dilimleyicinizde fil ayağı telafisini açın. 3-4 mm kalınlığında bir plaka ele iyi oturur.
+
+> **Çocuklar:** Küçük parçalar 3 yaşından küçük çocuklara göre değildir; onları yutabilirler. Tuvalet kâğıdı rulosunun karton borusundan geçen her şey onlar için fazla küçüktür.
+
 ## Parçaları ayırma
 
 Bir şekil tekil harflerden oluşan bir metin gibi birkaç ayrı parçadan oluşuyorsa, {{ui:inspector.separateParts}} onu bağımsız şekillere ayırır. Bu seçenek, şekle sağ tıkladığınızda açılan menüde de bulunur. Bir delik için de çalışır: kapağın çukurları gibi birkaç ayrı parçadan oluşan bir delik, her parça için bir deliğe ayrılır.
