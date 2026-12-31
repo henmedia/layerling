@@ -51,7 +51,7 @@ Możesz go też **uruchomić sam**: zainstalować jako aplikację (startuje wted
 - **Gotowe do użycia** – ponad sto kształtów i narzędzi, każdy w Twoich wymiarach:
   - **Porządek:** pojemniki i podstawki Gridfinity, haki, pudełka i kubki na tablice z podłużnymi otworami, openGrid, French cleat, wkładki na narzędzia na podstawie zdjęcia.
   - **Obudowy i elektronika:** płytki Raspberry Pi i inne, otwory na gniazda USB, HDMI i sieciowe, wentylatory, silniki krokowe, tulejki na wkręty, zatrzaski, pokrywki, wzory otworów.
-  - **Mechanika:** gwinty, śruby i nakrętki, koła zębate, koła pasowe, sprężyny, zawiasy, prowadniki kabli, belki i profile rowkowe.
+  - **Mechanika:** gwinty, śruby i nakrętki, koła zębate, koła pasowe, łożyska, sprężyny, zawiasy, prowadniki kabli, belki i profile rowkowe.
   - **Zabawa i majsterkowanie:** klocki pasujące do tych, które już masz, z figurkami, tory kulkowe, figurki flexi, foremki do ciastek i formy odlewnicze.
   - **Modelarstwo:** drzwi, okna, dachy, schody i ceglane mury.
   - **Dekoracje i tabliczki:** wazony, abażury, ramki na zdjęcia, kamienie szlachetne, tekstury powierzchni, plakietki z imieniem, kody QR, alfabet Braille'a.

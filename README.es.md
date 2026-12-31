@@ -51,7 +51,7 @@ También puedes **tenerlo tú mismo**: instalarlo como aplicación (entonces arr
 - **Listo para usar** – más de cien formas y herramientas, cada una con tus medidas:
   - **Orden:** cajas y bases Gridfinity, ganchos, cajas y vasos para paneles perforados con ranuras, openGrid, French cleat, organizadores de herramientas a partir de una foto.
   - **Cajas y electrónica:** placas Raspberry Pi y otras, aberturas para USB, HDMI y red, ventiladores, motores paso a paso, torretas para tornillos, clips de encaje, tapas, patrones de orificios.
-  - **Mecánica:** roscas, tornillos y tuercas, engranajes, poleas, muelles, bisagras, cadenas portacables, vigas y perfiles ranurados.
+  - **Mecánica:** roscas, tornillos y tuercas, engranajes, poleas, rodamientos, muelles, bisagras, cadenas portacables, vigas y perfiles ranurados.
   - **Juego y manualidades:** bloques de construcción que encajan con los que ya tienes, con figuras, pistas de canicas, figuras flexi, cortadores de galletas y moldes.
   - **Maquetas:** puertas, ventanas, tejados, escaleras y muros de ladrillo.
   - **Decoración y rótulos:** jarrones, pantallas de lámpara, marcos, gemas, texturas de superficie, rótulos con nombre, códigos QR, braille.

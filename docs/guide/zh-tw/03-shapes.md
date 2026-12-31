@@ -26,12 +26,12 @@ layerling 的每個零件都從一個形狀開始。其餘一切都是由形狀�
 - **{{ui:library.section.holes}}：** 用於螺絲頭的 {{ui:shape.counterbore}} 與 {{ui:shape.countersink}}、用於水平孔的 {{ui:shape.teardrop}}，以及用於 USB、HDMI、DisplayPort 與 RJ45 插座的 {{ui:shape.port}}。{{ui:threadInsert.title}} 和 {{ui:magnetPocket.title}} 直接在你選取的實體上開出孔；它們不能拖入設計。用{{ui:shape.keyhole}}可以把零件掛在牆上的釘子或螺絲上。
 - **{{ui:library.section.connections}}：** {{ui:shape.thread}}（螺桿、螺絲、螺帽與螺紋孔）、沉頭螺絲下的 {{ui:shape.washer}} (ISO 7089), {{ui:shape.finishingWasher}}、{{ui:shape.turningKnob}}（適配市售螺栓、螺帽、熱熔螺帽或軸的星形、蝶形、指針形與直紋握柄）、可一體列印的 {{ui:shape.hinge}}、{{ui:shape.foldingHandle}}（可摺平的提把，一體列印）、{{ui:shape.dovetail}} 與 {{ui:shape.pipeClamp}}。更多內容見[螺紋與機械件](chapter:threads-and-mechanics)。
 - **{{ui:library.section.enclosure}}：** 用於熱熔螺母與自攻螺絲的 {{ui:shape.screwBoss}}、附卡座的 {{ui:shape.snapFit}}、{{ui:shape.latch}}，以及 {{ui:shape.rib}} 或角撐板。更多內容見[螺紋與機械件](chapter:threads-and-mechanics)。
-- **{{ui:library.section.mechanics}}：** {{ui:shape.spring}}、{{ui:shape.gear}}、{{ui:shape.wormGearSet}}、{{ui:shape.hirth}}、{{ui:shape.pulley}}、{{ui:shape.ropePulley}} 與 {{ui:shape.bearing}}。
+- **{{ui:library.section.mechanics}}：** {{ui:shape.spring}}、{{ui:shape.gear}}、{{ui:shape.wormGearSet}}、{{ui:shape.hirth}}、{{ui:shape.pulley}}、{{ui:shape.ropePulley}}、用於握持的 {{ui:shape.knurl}} 與 {{ui:shape.bearing}}。
 - **{{ui:library.section.machineParts}}：** {{ui:shape.stepperMotor}} 是依實際尺寸製作的 NEMA 17 馬達，可圍繞它設計支架或外殼。{{ui:shape.linearRail}} 是依實際尺寸製作的 MGN9 或 MGN12 滑軌，附有滑塊。
 - **{{ui:library.section.systems}}：** {{ui:shape.gridfinity}} 收納盒與底板、{{ui:shape.toolInsert}}、{{ui:shape.sbcBoard}}（一塊依實際尺寸製作的單板電腦，用來圍繞它設計外殼）、{{ui:shape.fan}}（離心與軸流風扇，其螺絲孔和風口可以穿過壁）、{{ui:shape.vesaPlate75}}、{{ui:shape.energyChain}}，以及用來拼搭彈珠滑道的 {{ui:shape.marbleTrack}}。
 - **{{ui:library.section.wallSystem}}：** {{ui:shape.skadis}}、{{ui:shape.skadisBin}}、{{ui:shape.skadisCup}} 和 {{ui:shape.skadisBoard}}，用於槽為 5 × 15 mm、間距 40 mm 的洞洞板，以及 {{ui:shape.skadisRail}}、{{ui:shape.skadisRailPeg}}、{{ui:shape.skadisOpenGrid}}、{{ui:shape.skadisOpenGridSnap}}、{{ui:shape.skadisOpenGridConnector}}、{{ui:shape.skadisTClip}}、{{ui:shape.skadisTClipSeat}}、{{ui:shape.skadisJoiner}}、{{ui:shape.skadisEdgeJoiner}} 和 {{ui:shape.skadisSnapPeg}}，還有適用於任何牆面的 {{ui:shape.frenchCleat}}和{{ui:shape.shelfConnector}}。更多內容見[螺紋與機械件](chapter:threads-and-mechanics)。
 - **{{ui:library.section.lettering}}：** {{ui:shape.text}}，也可沿圓弧或自繪曲線排列，以及 {{ui:shape.braille}}、{{ui:shape.nameTag}}、{{ui:shape.iconTag}} 與 {{ui:shape.qrCode}}。更多內容見[文字](chapter:text)。
-- **{{ui:library.section.decorative}}：** {{ui:shape.star}}、{{ui:shape.heart}}、{{ui:shape.crescent}}、用於握持的 {{ui:shape.knurl}}、{{ui:shape.patties}}（一塊用於鏤空模板和印章的圖案板），以及 {{ui:shape.pictureFrame}}。{{ui:shape.lithophane}} 在光線透過時顯出照片，{{ui:shape.lithophaneStand}} 讓它穩穩立住。
+- **{{ui:library.section.decorative}}：** {{ui:shape.star}}、{{ui:shape.heart}}、{{ui:shape.crescent}}、{{ui:shape.patties}}（一塊用於鏤空模板和印章的圖案板），以及 {{ui:shape.pictureFrame}}。{{ui:shape.lithophane}} 在光線透過時顯出照片，{{ui:shape.lithophaneStand}} 讓它穩穩立住。
 - **{{ui:library.section.helpers}}：** {{ui:shape.ruler}}，它只是量測工具，永遠不會出現在匯出檔案中。
 - **{{ui:library.section.architecture}}：** {{ui:shape.archPart}}（提供九種風格，用於窗戶、門、屋頂和招牌）、{{ui:shape.houseRoof}}、{{ui:shape.corrugatedSheet}}、{{ui:shape.windowFrame}}、{{ui:shape.cagedLadder}}、{{ui:shape.latticeTower}}、{{ui:shape.entryStairs}} 和 {{ui:shape.gratingPlatform}}。
 - **{{ui:library.section.bricks}}：** 採用常見凸點間距的扣合積木，各種尺寸都有： {{ui:brick.entry.plate}}、{{ui:brick.entry.tile}}、{{ui:brick.entry.jumper}}、{{ui:brick.entry.corner}}、{{ui:brick.entry.baseplate}}、{{ui:shape.brick}}、斜坡、{{ui:brick.entry.ridge}}、{{ui:brick.entry.round}}、{{ui:brick.entry.cone}}、{{ui:brick.entry.arch}}、{{ui:brick.entry.steps}}、{{ui:brick.entry.gutter}}、{{ui:brick.type.figure}}、{{ui:brick.type.movingFigure}}、{{ui:brick.entry.pinHole}}，以及大號與迷你積木。
@@ -59,6 +59,8 @@ layerling 的每個零件都從一個形狀開始。其餘一切都是由形狀�
 ## 全部形狀一覽
 
 依分類列出形狀圖庫中的全部形狀，並附圖片與名稱。清單上方的按鈕可單獨列印這份總覽或儲存為 PDF；列印頁面中每個形狀下方都有一條空白橫線，方便手寫筆記。
+
+每個形狀的全部設定、範圍與作用也收錄在[形狀目錄（PDF，英文）](https://layerling.com/downloads/layerling-shapes.pdf)中。
 
 {{shape-sheet}}
 
@@ -149,6 +151,7 @@ layerling 的每個零件都從一個形狀開始。其餘一切都是由形狀�
 | {{ui:shape.hirth}} | 帶有端面齒的離合器圓盤，能與翻轉後的複製件在固定角度精準鎖合。將{{ui:prop.hirthProfile}}切為{{ui:hirth.profileSaw}}就變成單向棘輪。 |
 | {{ui:shape.pulley}} | 帶擋緣、輪轂與馬達軸孔或軸承孔的GT2/HTD/T5/AT5正時皮帶輪與V型皮帶輪。在{{ui:prop.pulleyGroove}}挑選皮帶槽型，並在{{ui:prop.pulleyBearing}}按需加入軸承座。 |
 | {{ui:shape.ropePulley}} | 用於繩索與鋼索的圓弧槽滑輪，帶有兩側擋緣，也可選配{{ui:prop.pulleyBearing}}。 |
+| {{ui:shape.knurl}} | 帶有直紋、交叉網紋或圓滑滾花溝槽的圓柱握把，適合旋鈕與工具手把，花紋在{{ui:prop.knurlPattern}}中選擇。 |
 | {{ui:shape.bearing}} | 免支撐一體成型列印的平面軸承，由兩個互鎖不脫落的圓環組成。挑選像608之類的{{ui:prop.bearingPreset}}預設，再依你的印表機微調{{ui:prop.bearingClearance}}。 |
 
 **{{ui:library.section.machineParts}}**
@@ -208,7 +211,6 @@ layerling 的每個零件都從一個形狀開始。其餘一切都是由形狀�
 | {{ui:shape.star}} | 用於裝飾、印章與挖孔的多角星形。調整{{ui:prop.starPoints}}與{{ui:prop.starInnerSize}}，就能從銳利星芒變成飽滿徽章。 |
 | {{ui:shape.heart}} | 適合禮品、吊墜與鑲嵌裝飾的立體愛心。{{ui:prop.heartTipFillet}}能把底部尖端修圓，搭配{{ui:editor.tool.cookieCutter}}還能轉成餅乾壓模。 |
 | {{ui:shape.crescent}} | 適合飾品、吊墜與鑲嵌的彎月造型。{{ui:prop.crescentThickness}}調整弧身厚薄，{{ui:prop.crescentTipFillet}}可柔化兩端尖角。 |
-| {{ui:shape.knurl}} | 帶有直紋、交叉網紋或圓滑滾花溝槽的圓柱握把，適合旋鈕與工具手把，花紋在{{ui:prop.knurlPattern}}中選擇。 |
 | {{ui:shape.patties}} | 佈滿蜂巢、網格、條紋或愛心等重複孔洞或浮凸圖樣的板材，適合型板、通風網與印章。可搭配{{ui:prop.pattiesPattern}}與{{ui:prop.pattiesMode}}設定。 |
 | {{ui:shape.pictureFrame}} | 具備背面嵌槽、背板、立架或壁掛孔的可列印相框，適合照片與立體透光浮雕（Lithophane）。 |
 | {{ui:shape.lithophane}} | 把照片做成薄板，光線透過時顯出畫面：平面、弧形、圓形燈，或有四個面的燈籠。{{ui:lithophane.load}} 可載入你自己的照片，卡片會立即顯示亮燈時的樣子。 |

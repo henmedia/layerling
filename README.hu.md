@@ -51,7 +51,7 @@ Ingyenes, fiók nélkül, semmit sem kell telepíteni: nyisd meg a **https://lay
 - **Használatra kész** – több mint száz alakzat és eszköz, mindegyik a kívánt méretben:
   - **Tárolás:** Gridfinity-tárolók és alaplapok, horgok, dobozok és poharak hosszlyukas lyukacsos táblákhoz, openGrid, French cleat, fényképből készült szerszámbetétek.
   - **Házak és elektronika:** Raspberry Pi és más lapok, nyílások USB-, HDMI- és hálózati aljzatokhoz, ventilátorok, léptetőmotorok, csavarbakok, bepattanó kötések, fedelek, lyukminták.
-  - **Mechanika:** menetek, csavarok és anyák, fogaskerekek, szíjtárcsák, rugók, zsanérok, energialáncok, gerendák és hornyolt profilok.
+  - **Mechanika:** menetek, csavarok és anyák, fogaskerekek, szíjtárcsák, csapágyak, rugók, zsanérok, energialáncok, gerendák és hornyolt profilok.
   - **Játék és kézművesség:** a meglévő építőkockáidhoz passzoló kockák figurákkal, golyópályák, flexi figurák, kekszkiszúrók és öntőformák.
   - **Makettezés:** ajtók, ablakok, tetők, lépcsők és téglafalak.
   - **Dekoráció és táblák:** vázák, lámpaernyők, képkeretek, drágakövek, felületi textúrák, névcímkék, QR-kódok, Braille-írás.

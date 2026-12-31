@@ -51,7 +51,7 @@ Je kunt het ook **zelf draaien**: installeer het als app (dan start het ook zond
 - **Klaar voor gebruik** – ruim honderd vormen en gereedschappen, elk in jouw maten:
   - **Opbergen:** Gridfinity-bakken en grondplaten, haken, bakken en bekers voor gaatjesborden met sleufgaten, openGrid, French cleat, gereedschapsinleg op basis van een foto.
   - **Behuizingen en elektronica:** Raspberry Pi- en andere borden, openingen voor USB-, HDMI- en netwerkaansluitingen, ventilatoren, stappenmotoren, schroefpalen, klikhaken, deksels, gatenpatronen.
-  - **Mechanica:** schroefdraad, schroeven en moeren, tandwielen, poelies, veren, scharnieren, kabelrupsen, balken en sleufprofielen.
+  - **Mechanica:** schroefdraad, schroeven en moeren, tandwielen, poelies, lagers, veren, scharnieren, kabelrupsen, balken en sleufprofielen.
   - **Spelen en knutselen:** bouwstenen die passen op de stenen die je al hebt, met figuren, knikkerbanen, flexi-figuren, uitsteekvormen en mallen.
   - **Modelbouw:** deuren, ramen, daken, trappen en bakstenen muren.
   - **Decoratie en bordjes:** vazen, lampenkappen, fotolijsten, edelstenen, oppervlaktestructuren, naambordjes, QR-codes, braille.

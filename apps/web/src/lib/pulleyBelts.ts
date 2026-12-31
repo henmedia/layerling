@@ -121,7 +121,8 @@ export function pulleyBeltOutsideDiameter(groove: ToothedPulleyGroove, teeth: nu
 /** How much one tooth more adds to a pulley's diameter; a V or rope groove takes any size and counts as GT2. */
 export function pulleySizeStep(shape: { pulleyGroove?: PulleyGroove }) {
   const groove = shape.pulleyGroove ?? "gt2";
-  return ((PULLEY_BELTS as Partial<Record<PulleyGroove, PulleyBeltSpec>>)[groove] ?? PULLEY_BELTS.gt2).pitch / Math.PI;
+  const belt = (PULLEY_BELTS as Partial<Record<PulleyGroove, PulleyBeltSpec>>)[groove] ?? PULLEY_BELTS.gt2;
+  return belt.pitch / Math.PI + (belt.chordal ? Math.max(...belt.chordal.add) : 0);
 }
 
 export function pulleyGrooveForm(groove: Exclude<ToothedPulleyGroove, "gt2">, teeth: number): GrooveForm {

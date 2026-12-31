@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { isEmbedded } from "@/lib/embedMode";
 import { detectLanguage, getRequestedLanguage, t } from "@/lib/i18n";
 import { LANGUAGE_LIST_CHANGED_EVENT, LANGUAGE_LIST_STORAGE_KEY } from "@/lib/languageList";
 import { useLanguage } from "@/lib/useLanguage";
@@ -35,7 +36,7 @@ export function ServiceWorkerRegistration() {
     let alive = true;
     // The language first: the service worker stores only those written down.
     void noteLanguageInUse(detectLanguage()).then(() => registerAndWatchOfflineReady(navigator.serviceWorker, () => {
-      if (alive) setReadyShown(true);
+      if (alive && !isEmbedded()) setReadyShown(true);
     }));
     const onStorage = (event: StorageEvent) => {
       if (event.key === LANGUAGE_LIST_STORAGE_KEY || event.key === null) syncOfflineLanguages();

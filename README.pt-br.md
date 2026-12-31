@@ -51,7 +51,7 @@ Você também pode **rodar por conta própria**: instale como app (assim ele abr
 - **Pronto para usar** – mais de cem formas e ferramentas, cada uma na medida que você precisar:
   - **Organização:** caixas e bases Gridfinity, ganchos, caixas e copos para painéis perfurados com rasgos, openGrid, French cleat, organizadores de ferramentas feitos a partir de uma foto.
   - **Carcaças e eletrônica:** Raspberry Pi e outras placas, aberturas para USB, HDMI e rede, ventoinhas, motores de passo, torres para parafuso, travas de encaixe, tampas, padrões de furos.
-  - **Mecânica:** roscas, parafusos e porcas, engrenagens, polias, molas, dobradiças, esteiras porta-cabos, vigas e perfis com ranhura.
+  - **Mecânica:** roscas, parafusos e porcas, engrenagens, polias, rolamentos, molas, dobradiças, esteiras porta-cabos, vigas e perfis com ranhura.
   - **Brincar e criar:** blocos de montar que encaixam nos que você já tem, com bonecos, pistas de bolinhas de gude, figuras flexi, cortadores de biscoito e moldes.
   - **Maquetes:** portas, janelas, telhados, escadas e muros de tijolos.
   - **Decoração e placas:** vasos, cúpulas de luminária, porta-retratos, gemas, texturas de superfície, plaquinhas com nome, códigos QR, braille.

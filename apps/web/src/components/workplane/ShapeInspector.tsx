@@ -2634,7 +2634,7 @@ function LithophaneActions({ shape, workspace, disabled, onCompanion }: {
         {t("lithophane.sizeHint", {
           width: formatInspectorLengthNumber(Math.round(layout.pictureWidth * 10) / 10, workspace),
           height: formatInspectorLength(Math.round(layout.pictureHeight * 10) / 10, workspace),
-          count: lithophaneTriangles(layout).toLocaleString(getLanguage()),
+          count: lithophaneTriangles(layout).toLocaleString(numberLocale()),
         })}
       </p>
       <p className="cylinder-wrap-hint" data-testid="lithophane-print-hint">{lamp ? `${t("lithophane.printHint")} ${t("lithophane.ledHint")}` : t("lithophane.printHint")}</p>
