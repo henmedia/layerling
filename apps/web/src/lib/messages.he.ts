@@ -2613,7 +2613,7 @@ export const MESSAGES_HE: Partial<Record<MessageKey | PluralMessageKey, string>>
   "drillJig.use.tap": "חיתוך הברגה במתכת",
   "drillJig.use.insert": "תותבת הברגה",
   "drillJig.use.wood": "בורג לעץ",
-  "drillJig.use.own": "קוטר משלך",
+  "drillJig.use.own": "קוטר משלכם",
   "drillJig.size": "גודל",
   "drillJig.sizeHint": "ליד כל גודל מופיע המקדח שמתאים לו.",
   "drillJig.sizeOption": "{size}: מקדח Ø {drill}",
