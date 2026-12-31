@@ -682,7 +682,7 @@ export function rebuildWorkplane(
     // What only one of two nozzles reaches, on every real plate; it goes with the plate's names (#3280).
     if (!muted && !showMarker && !outlineOnly && workspace.showPlateLabels !== false) {
       const ink = workplaneGridPalette(theme, lineColor, state.palette, majorLineColor).major.color;
-      for (const strip of nozzleStrips(workspace)) group.add(createNozzleStrip(strip, workspace.depth, ink, palette.surface.color));
+      for (const strip of nozzleStrips(workspace)) group.add(createNozzleStrip(strip, workspace.depth, ink, palette.surface.color, workspace.surfaceOpacityBelow));
     }
     if (outlineOnly) {
       group.add(createGridLines(
@@ -1003,7 +1003,7 @@ export const WORKPLANE_LABEL_TEXTURE_WIDTH = 1024;
  * never take a click, and the letters stay readable from every side.
  */
 /** The shaded strip one nozzle alone reaches, with its words running along it as the slicer writes them. */
-export function createNozzleStrip(strip: NozzleStrip, depth: number, color: string, outline: string) {
+export function createNozzleStrip(strip: NozzleStrip, depth: number, color: string, outline: string, opacityBelow: number) {
   const group = new THREE.Group();
   group.name = `NozzleStrip-${strip.side}`;
   group.position.x = strip.x;
@@ -1014,7 +1014,9 @@ export function createNozzleStrip(strip: NozzleStrip, depth: number, color: stri
     group.add(mesh);
     return mesh;
   };
-  flat(strip.width, depth, new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.13, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 8 }), -9);
+  const shade = flat(strip.width, depth, new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.13, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 8 }), -9);
+  // Seen from below the shade thins with the plate it lies on.
+  thinPlateFromBelow(shade, opacityBelow);
 
   const text = t(strip.side === "left" ? "workplane.leftNozzleOnly" : "workplane.rightNozzleOnly");
   // A narrow strip has its words no smaller than can be read; they reach a little over its inner edge then.
@@ -1043,7 +1045,7 @@ export function createNozzleStrip(strip: NozzleStrip, depth: number, color: stri
   const texture = new THREE.CanvasTexture(canvas);
   texture.colorSpace = THREE.SRGBColorSpace;
   texture.anisotropy = 8;
-  const label = flat(length, height, new THREE.MeshBasicMaterial({ map: texture, transparent: true, opacity: 0.75, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -4 }), 1);
+  const label = flat(length, height, new THREE.MeshBasicMaterial({ map: texture, transparent: true, opacity: 0.75, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -4 }), 2);
   // Read from the front on the left side, from the back on the right, as the slicer has it.
   label.rotation.z = strip.side === "left" ? Math.PI / 2 : -Math.PI / 2;
   label.position.y = 0.05;
