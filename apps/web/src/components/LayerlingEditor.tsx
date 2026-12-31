@@ -32401,16 +32401,17 @@ export function LayerlingEditor({
         if (ids.length && chosen.length === 0) throw new Error("None of the ids is an object in this design");
         // ids are a selection, written as the export window writes one: only the loose holes that reach it, and the lot
         // moved onto the first plate when it all stands on a later one (Antigravity round 35).
-        let scoped = ids.length ? selectionExportShapes(plateSettings, chosen, all) : chosen;
-        if (hasMissingGrade2BrailleCells(scoped.filter((shape) => !shape.hidden && !isNonSolidShape(shape)))) {
+        const scoped = ids.length ? selectionExportShapes(plateSettings, chosen, all) : chosen;
+        let scopedReady = scoped;
+        if (hasMissingGrade2BrailleCells(scopedReady.filter((shape) => !shape.hidden && !isNonSolidShape(shape)))) {
           try {
             await loadLiblouis();
-            scoped = fillMissingGrade2BrailleCells(scoped);
+            scopedReady = fillMissingGrade2BrailleCells(scopedReady);
           } catch {
             throw new Error(t("braille.grade2LoadError"));
           }
         }
-        const { visible, hiddenNote } = visibleExportShapes(scoped, format === "step" ? { keepExact: true } : undefined);
+        const { visible, hiddenNote } = visibleExportShapes(scopedReady, format === "step" ? { keepExact: true } : undefined);
         if (!visible.some((shape) => !shape.hole && !isNonSolidShape(shape))) throw new Error(t(hiddenNote ? "status.exportOnlyHidden" : "status.addSolidBeforeExport"));
         const liveProjectName = projectInfoRef.current.projectName;
         // A single plate goes under the name the export window gives its file, so two plates do not share one.

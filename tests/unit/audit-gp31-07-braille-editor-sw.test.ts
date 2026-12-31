@@ -56,7 +56,7 @@ describe("Audit gp31-07: LayerlingEditor Braille backfill, exports, races, SW & 
     expect(drawingBlock).toContain("hasMissingGrade2BrailleCells");
     expect(drawingBlock).toContain("fillMissingGrade2BrailleCells");
 
-    const mcpExportBlock = sliceBetween(src, "let scoped = ids.length ? selectionExportShapes", "if (format === \"step\")");
+    const mcpExportBlock = sliceBetween(src, "const scoped = ids.length ? selectionExportShapes", "if (format === \"step\")");
     expect(mcpExportBlock).toContain("hasMissingGrade2BrailleCells");
     expect(mcpExportBlock).toContain("fillMissingGrade2BrailleCells");
 

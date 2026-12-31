@@ -128,7 +128,7 @@ describe("audit gp48-48: exportBundleOrigin scoping and resized bundle fast path
 
     const src = readFileSync(resolve(process.cwd(), "apps/web/src/components/LayerlingEditor.tsx"), "utf8");
     const blocks: Array<[string, string]> = [
-      ["let scoped = ids.length ? selectionExportShapes", 'if (format === "step")'],
+      ["const scoped = ids.length ? selectionExportShapes", 'if (format === "step")'],
       ["let rawExportInput = source.shapes;", "const exportable = sourceShapes.filter"],
       ["const buildDrawing = useCallback", "const { generateDrawing } ="],
       ["const exportStepDesign = useCallback", "if (sourceShapes.length === 0 && hiddenNote)"],
