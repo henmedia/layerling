@@ -17,7 +17,8 @@ import type { CrossSection, ManifoldToplevel } from "manifold-3d";
  *   to a hook over the lid's pin. The band is bowed round the ring, so it gives a little as it is pulled tight: that is
  *   the spring that holds the lid;
  * - the lid's pin, on two cheeks hanging from a nose at the plate's edge, as the clip's;
- * - a small loose support under the hook's tip, pulled out after printing.
+ * - a small loose support under the hook's tip, pulled out after printing;
+ * - thin break-off tabs from the rest and the wall to the lever, which snap when it is opened the first time.
  *
  * The parts print upright with the box, as they are when closed: each part that turns has `DRAW_LATCH_PLAY` round its
  * pin and below it, where it rests on the part under it (the link on the lever, the lever on the rest), and the rest
@@ -57,6 +58,14 @@ const FOOT_FLAT = 0.6;
 const REST_TIP = 0.5;
 /** Radius of the corners of a circle flattened below with 45-degree flanks, to the radius inside them. */
 const RING_BEVEL_RATIO = Math.hypot(1, Math.SQRT2 - 1);
+/**
+ * The break-off tabs that hold the lever while it prints (#3166): on its narrow foot, with air under it, it would lean
+ * out past the foot after a millimetre and a half and be knocked over before it reaches its pin. How thick a tab is
+ * along the wall (one line), how tall it is where it meets the lever, and how far it reaches into it, mm.
+ */
+export const DRAW_LATCH_TAB_WIDTH = 0.5;
+const BREAK_HEIGHT = 0.5;
+const BREAK_BITE = 0.1;
 /** How far the cheeks and the rest reach into the wall, so they join it. */
 export const DRAW_LATCH_EMBED = 0.4;
 const EMBED = DRAW_LATCH_EMBED;
@@ -303,5 +312,15 @@ export function lidDrawLatchSections(runtime: ManifoldToplevel, measures: LidDra
 
   const restOut = handleIn + FOOT_FLAT + 0.15;
   const rest = polygon([[-EMBED, restTop], [restOut, restTop], [restOut, restTop - REST_TIP], [-EMBED, restTop - REST_TIP - (restOut + EMBED)]]);
-  return { leverSide, leverMiddle: leverWithPad, link: linkPart, rest, hookSupport, angles: { low, high } };
+  // The break-off tabs, one line thick along the wall under each plate of the lever: one ties its foot to the rest, one its
+  // wall side to the wall, two thirds up to the cross pin, rising from the wall at 45 degrees. `recede` is how much
+  // further back the wall lies there. Few and small, so the lever snaps free as it is pulled open the first time.
+  const footTab = polygon([[-EMBED, restTop - BREAK_BITE], [footRight, restTop - BREAK_BITE], [footRight, handleBottom + BREAK_BITE], [-EMBED, handleBottom + BREAK_BITE]]);
+  const wallTab = (recede: number) => {
+    const back = -EMBED - recede;
+    const tip = handleIn + BREAK_BITE;
+    const z = handleBottom + ((link[1] - handleBottom) * 2) / 3;
+    return polygon([[back, z - (tip - back)], [tip, z], [tip, z + BREAK_HEIGHT], [back, z + BREAK_HEIGHT]]);
+  };
+  return { footTab, wallTab, leverSide, leverMiddle: leverWithPad, link: linkPart, rest, hookSupport, angles: { low, high } };
 }

@@ -9,7 +9,7 @@ import { isProgramLoadErrorMessage } from "@/lib/programLoadError";
 import { localizedErrorDetail } from "@/lib/userErrors";
 import { CLONED_ID_END, createLocalId, localIdBase } from "@/lib/localIds";
 import { DEFAULT_SNAP_FIT_THICKNESS } from "@/lib/snapFit";
-import { DEFAULT_LID_DRAW_CLAMP, DRAW_LATCH_EMBED, MAX_LID_DRAW_CLAMP, MIN_LID_DRAW_CLAMP, lidDrawLatchMeasures, lidDrawLatchSections } from "@/lib/lidDrawLatch";
+import { DEFAULT_LID_DRAW_CLAMP, DRAW_LATCH_EMBED, DRAW_LATCH_TAB_WIDTH, MAX_LID_DRAW_CLAMP, MIN_LID_DRAW_CLAMP, lidDrawLatchMeasures, lidDrawLatchSections } from "@/lib/lidDrawLatch";
 import { DEFAULT_LID_HINGE_DOT_REACH, LID_HINGE_DOT_WALL_GAP, lidHingeDotChoices, lidHingeDotHollows, lidHingeDotLow, lidHingeDotParts, lidHingeDotRadius, lidHingeDotRoom, MIN_LID_HINGE_DOT_REACH, normalizeLidHingeDotReach, type LidHingeDots } from "@/lib/lidHingeDots";
 import { DEFAULT_LID_HOOK_LENGTH, MAX_LID_HOOK_LENGTH, MIN_LID_HOOK_LENGTH, lidHookClaspMeasures, lidHookClaspSection } from "@/lib/lidHookClasp";
 import { DEFAULT_LID_TURN_LENGTH, MAX_LID_TURN_LENGTH, MIN_LID_TURN_LENGTH, lidTurnButtonLedge, lidTurnButtonMeasures } from "@/lib/lidTurnButton";
@@ -6957,6 +6957,14 @@ function lidByWalls(runtime: ManifoldToplevel, body: ManifoldSolid, given: LidOp
             const restEmbed = DRAW_LATCH_EMBED + recedeRest;
             const restBack = keep(created, new runtime.CrossSection([[[-restEmbed, m.restTop], [0.1, m.restTop], [0.1, m.restTop - 1.1], [-restEmbed, m.restTop - 1 - restEmbed]]], "NonZero"));
             sideBody.push(along(restBack, middle - half, middle + half));
+          }
+          // The tabs that hold the lever upright while it prints and snap when it is first opened, one pair under each plate (#3166).
+          for (const sign of [-1, 1]) {
+            const x = middle + sign * (half - m.plate / 2);
+            const [x0, x1] = [x - DRAW_LATCH_TAB_WIDTH / 2, x + DRAW_LATCH_TAB_WIDTH / 2];
+            const recedeTab = latchWallRecede(turnedUp, x0, x1, zk + m.restTop, zk + m.link[1], latchFront);
+            if (recedeTab > 0) anyRecede = true;
+            sideBody.push(along(sections.footTab, x0, x1), along(sections.wallTab(recedeTab), x0, x1));
           }
           // The lid: a cheek on each side of the link's hook, hanging from a nose in the plate's layer, and the pin.
           const lidInside = m.linkWidth / 2 + m.sidePlay;

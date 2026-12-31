@@ -160,7 +160,9 @@ function verifyFit(label: string, body: Solid, partial: Partial<LidOptions>) {
     expect(bodyParts, `${label}: body pieces`).toHaveLength(1);
 
     if (res.latch?.clips && res.latch.style && ["bolt", "hook", "turn", "draw"].includes(res.latch.style)) {
-      expect(k(res.latch.clips.intersect(fullBody)).volume(), `${label}: in-place vs body`).toBeLessThan(0.02);
+      // A draw latch's lever is held by its small break-off tabs while it prints (#3166), about 0.06 mm³ to each plate.
+      const heldByTabs = res.latch.style === "draw" ? 0.13 * res.latch.count : 0;
+      expect(k(res.latch.clips.intersect(fullBody)).volume(), `${label}: in-place vs body`).toBeLessThan(0.02 + heldByTabs);
       if (res.latch.style !== "draw") {
         expect(k(res.latch.clips.intersect(closed)).volume(), `${label}: in-place vs lid`).toBeLessThan(0.02);
       }

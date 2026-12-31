@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import Module, { type CrossSection } from "manifold-3d";
-import { DRAW_LATCH_PLAY, DRAW_LATCH_SUPPORT_GAP, MAX_LID_DRAW_CLAMP, MAX_LID_DRAW_WIDTH, MIN_LID_DRAW_CLAMP, MIN_LID_DRAW_WIDTH, lidDrawLatchMeasures, lidDrawLatchPull, lidDrawLatchSections } from "@/lib/lidDrawLatch";
+import { DRAW_LATCH_PLAY, DRAW_LATCH_SUPPORT_GAP, DRAW_LATCH_TAB_WIDTH, MAX_LID_DRAW_CLAMP, MAX_LID_DRAW_WIDTH, MIN_LID_DRAW_CLAMP, MIN_LID_DRAW_WIDTH, lidDrawLatchMeasures, lidDrawLatchPull, lidDrawLatchSections } from "@/lib/lidDrawLatch";
 import { LID_DEFAULTS, lidForSolid, normalizeLidOptions } from "@/lib/lidTool";
 
 const WIDTHS = [MIN_LID_DRAW_WIDTH, 12, 16, 20, MAX_LID_DRAW_WIDTH];
@@ -315,10 +315,44 @@ describe("a draw latch on a lid (Discussion #2047)", () => {
     if ("error" in result) throw new Error(result.error.code);
     const parts = result.latch!.clips!;
     const pieces = parts.decompose();
-    // The lever, the link and the support, none of them touching another or the box.
+    // The lever, the link and the support, none of them touching another; only the lever is held, by its break-off tabs.
     expect(pieces.length).toBe(3 * result.latch!.count);
     const body = result.latch!.body;
-    for (const piece of pieces) expect(piece.intersect(body).volume()).toBeLessThan(1e-3);
+    const held = pieces.map((piece) => piece.intersect(body).volume()).filter((volume) => volume > 1e-6);
+    expect(held.length).toBe(result.latch!.count);
+    for (const volume of held) expect(volume).toBeLessThan(0.3);
+  });
+
+  it("holds the lever with break-off tabs from its first layer until its pin holds it (#3166)", async () => {
+    const kernel = await Module();
+    kernel.setup();
+    for (let width = MIN_LID_DRAW_WIDTH; width <= MAX_LID_DRAW_WIDTH; width += 1) {
+      const created: { delete?: () => void }[] = [];
+      const keep = <T extends { delete?: () => void }>(value: T) => (created.push(value), value);
+      try {
+        const m = lidDrawLatchMeasures(width, 0.2);
+        const parts = lidDrawLatchSections(kernel, m, created);
+        for (const recede of [0, 2]) {
+          const tab = parts.wallTab(recede);
+          const bite = keep(tab.intersect(parts.leverSide)).bounds();
+          // It meets the lever over two layers at least, and is small enough to snap.
+          expect(bite.max[1] - bite.min[1], `w=${width}`).toBeGreaterThanOrEqual(0.4);
+          expect(bite.max[1] - bite.min[1], `w=${width}`).toBeLessThanOrEqual(0.7);
+          // Above the foot and below the cross pin, so the two tabs keep the lever from leaning.
+          expect(bite.min[1] - m.handleBottom).toBeGreaterThan(3);
+          expect(bite.max[1]).toBeLessThan(m.link[1]);
+          expect(tab.bounds().min[0]).toBeCloseTo(-0.4 - recede, 6);
+          // It touches nothing that turns but the lever.
+          for (const other of [parts.link, parts.hookSupport]) expect(keep(tab.intersect(other)).area()).toBe(0);
+        }
+        expect(keep(parts.footTab.intersect(parts.leverSide)).area()).toBeGreaterThan(0.04);
+        expect(keep(parts.footTab.intersect(parts.rest)).area()).toBeGreaterThan(0.04);
+        // The tab is thinner than the plate it holds, and the link's slot stays free beside it.
+        expect(DRAW_LATCH_TAB_WIDTH).toBeLessThan(m.plate);
+      } finally {
+        Array.from(new Set(created)).forEach((value) => value.delete?.());
+      }
+    }
   });
 });
 
