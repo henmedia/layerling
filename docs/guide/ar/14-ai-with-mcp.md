@@ -167,6 +167,7 @@ Grok Build، أداة سطر الأوامر من xAI (`grok`)، تقرأ أيض�
 | `layerling_show_overhangs` | تشغّل تظليل البروزات أو توقفه، وتضبط الزاوية، وتذكر لكل جسم المساحة التي ستحتاج إلى دعامات |
 | `layerling_estimate_print` | تقدّر الحجم والوزن وخيط الطباعة للتحديد أو للتصميم كله: لجسم صلب، وكتقدير تقريبي بجدران وحشوة كما في نافذة التصدير |
 | `layerling_check_clearance` | يتحقق قبل الطباعة من الأجزاء التي تتداخل أو تتلامس أو تقترب أكثر من الخلوص الأدنى، بما في ذلك الأجزاء المنفصلة لجسم واحد، وكذلك مقدار الفراغ على جانب الغطاء المغلق |
+| `layerling_fit_piece` | يقتطع من جزأين الموضع الذي يدخل فيه أحدهما في الآخر، على شكل قطعتين صغيرتين تُطبعان أولًا (إنشاء قطعة تجربة) |
 | `layerling_printer_play` | يقرأ خلوص الطابعة أو يضبطه أو يمحوه ({{ui:workspace.printerPlay}} في الإعدادات) ويضع اختبار الملاءمة الذي يقيسه |
 | `layerling_brick_fit_test` | {{ui:library.section.bricks}}: {{ui:workspace.fitTestMake}} |
 | `layerling_pipe_test_rings` | {{ui:shape.pipeFitting}}: {{ui:pipeFitting.testRings}} |

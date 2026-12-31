@@ -10,6 +10,7 @@ import { analyzeCutGroupLoosePieces, buildLoosePieceHoleShapes, punchPlanWithFil
 import type { PunchPlan } from "@/lib/punchTool";
 import type { SectionPlaneAxis } from "@/lib/sectionView";
 import { packValue, packedTransfer, unpackValue } from "@/lib/geometryTransfer";
+import { fitPiece, type FitPair, type FitPieceResult } from "@/lib/fitPiece";
 import type { AdapterResult } from "@/lib/adapterBody";
 import type { AdapterOptions } from "@/lib/adapterOptions";
 import { articulateShapes, type FlexiLengthWorkspace, type FlexiOptions, type FlexiShapesResult } from "@/lib/flexiJoints";
@@ -682,9 +683,19 @@ export function ruinedBricksOffThread(body: Float64Array, bricks: RuinBrick[], s
  */
 export function checkClearanceOffThread(source: readonly WorkplaneShape[], options: Partial<ClearanceOptions>, signal?: AbortSignal): Promise<ClearanceResult> {
   const onPage = () => checkClearance([...source], options);
-  // The box of a lid checked alone comes in the options, and may carry a text as well.
-  if (containsText([...source, ...(options.lidMates ?? [])])) return runFallback(onPage, signal, [...source, ...(options.lidMates ?? [])]);
+  // The box of a lid checked alone and loose holes come in the options, and may carry a text as well.
+  const all = [...source, ...(options.lidMates ?? []), ...(options.looseHoles ?? [])];
+  if (containsText(all)) return runFallback(onPage, signal, all);
   return runGeometryTask<ClearanceResult>("clearance", { source: [...source], options }, onPage, () => {
+    throw new Error(t("status.computeTimedOut"));
+  }, signal);
+}
+
+/** fitPiece (lib/fitPiece.ts) off the page: the size of a fit piece, or its two bodies. One the signal calls off never answers. */
+export function fitPieceOffThread(source: readonly WorkplaneShape[], pair: FitPair, options: { size?: number; make?: boolean }, signal?: AbortSignal): Promise<FitPieceResult> {
+  const onPage = () => fitPiece(source, pair, options);
+  if (containsText([...source])) return runFallback(onPage, signal, source);
+  return runGeometryTask<FitPieceResult>("fitPiece", { source: [...source], pair, options }, onPage, () => {
     throw new Error(t("status.computeTimedOut"));
   }, signal);
 }

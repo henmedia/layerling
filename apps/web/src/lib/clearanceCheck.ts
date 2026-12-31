@@ -1,7 +1,7 @@
 import type { ManifoldToplevel } from "manifold-3d";
 import * as THREE from "three";
 import { MeshBVH } from "three-mesh-bvh";
-import { closedLidFit, closedLidLeastGap, type ClosedLid } from "@/lib/closedLid";
+import { closedLidFit, closedLidLeastGap, lidMates, type ClosedLid } from "@/lib/closedLid";
 import { lidOwnerMatch, lidStandingAtPath } from "@/lib/lidGroup";
 import { disposeManifold, exportBodiesWithLooseHoles, exportBundleScopeOf, shapeToManifoldSolid, visibleExportShapes, type ExportScopedShape } from "@/lib/editorBooleans";
 import { getManifoldRuntime, type MeshData } from "@/lib/editorMeshCore";
@@ -60,6 +60,8 @@ export type ClearanceOptions = {
   plateCenters?: Array<[number, number]> | null;
   /** The box of a lid checked without it, and the other way round (closedLid.ts lidMates): the lid's fit is measured on them, and a lid says which levers are its box's. */
   lidMates?: readonly WorkplaneShape[];
+  /** Shapes of the design that are not checked, whose loose holes still cut the bodies that are, as the export does (looseHolesFor). */
+  looseHoles?: readonly WorkplaneShape[];
   /** Less room than this (mm) beside a closed lid is too tight; without it the tightest fit Make lid offers. */
   leastLidGap?: number;
 };
@@ -101,6 +103,8 @@ export type ClearanceResult = {
   unchecked: ClearanceUnchecked[];
   /** Each lid made with Make lid, measured as it closes its box, wherever it lies. */
   lids: ClosedLid[];
+  /** The names of bodies left out because their mesh is not closed. */
+  notClosed: string[];
   /** Not enough to check: fewer than two parts. */
   tooFew: boolean;
 };
@@ -218,6 +222,21 @@ export function clearanceSourceShapes(source: readonly WorkplaneShape[]) {
   return visibleExportShapes(source).visible.filter((shape) => !shape.hole && !isNonSolidShape(shape));
 }
 
+/** What is visible in the design but not among `shapes`, and has holes that cut the bodies round it: loose ones, and those of a bundle. */
+export function looseHolesFor(shapes: readonly WorkplaneShape[], design: readonly WorkplaneShape[]): WorkplaneShape[] {
+  const ids = new Set(shapes.map((shape) => shape.id));
+  return design.filter((shape) => !ids.has(shape.id) && !shape.hidden && (shape.hole || shape.groupOperation === "bundle") && visibleHoles([shape]).length > 0);
+}
+
+/** What a check of only `shapes` takes from the rest of the design: the lids and boxes that belong to them, and the loose holes. */
+export function clearanceSurroundings(shapes: readonly WorkplaneShape[], design: readonly WorkplaneShape[]) {
+  const mates = lidMates(shapes, design);
+  const looseHoles = looseHolesFor([...shapes, ...mates], design);
+  return { lidMates: mates, looseHoles, all: [...mates, ...looseHoles] };
+}
+
+const visibleHoles = (source: readonly WorkplaneShape[]) => visibleExportShapes(source).visible.filter((shape) => shape.hole && !isNonSolidShape(shape));
+
 /**
  * The bodies the clearance, print and layer checks measure: those of clearanceSourceShapes, with the holes left
  * ungrouped cut out of them as the export cuts them (#203). Without such a hole they are those bodies as they are.
@@ -317,6 +336,12 @@ function leversOf(levers: WorkplaneShape, box: WorkplaneShape, lids: readonly Li
     const owner = id.slice(0, id.indexOf(LATCH_LEVERS_ID));
     return boxIds.some((other) => other.startsWith(`${owner}-latch-blocks-`) || (!other.includes("-latch-") && localIdBase(other) === localIdBase(owner)));
   });
+}
+
+/** Whether one of the two is the levers of a draw latch and the other the box they print on; `design` holds the lid, if there is one. */
+export function isLatchOnBox(a: WorkplaneShape, b: WorkplaneShape, design: readonly WorkplaneShape[]) {
+  const lids = lidLinks(design);
+  return leversOf(a, b, lids) || leversOf(b, a, lids);
 }
 
 /** The ids of a body and of all it was grouped from; a body cut by a loose hole keeps those it had (`cutBodyShape`). */
@@ -786,14 +811,19 @@ export function cavitiesOf(bodies: readonly ManifoldSolid[], cavities: readonly 
  */
 export async function checkClearance(source: readonly WorkplaneShape[], given: Partial<ClearanceOptions> = {}, partLabel: (n: number) => string = (n) => t("clearance.part", { number: n })): Promise<ClearanceResult> {
   const options = normalizeClearanceOptions(given);
-  await ensureVasePatternMapsForShapes(source);
-  const shapes = await clearanceCheckShapes(source);
-  const empty: ClearanceResult = { parts: [], overlaps: [], touching: [], tight: [], fine: [], clearCount: 0, unchecked: [], lids: [], tooFew: true };
+  await ensureVasePatternMapsForShapes([...source, ...(given.lidMates ?? []), ...(given.looseHoles ?? [])]);
+  // Taken apart once: the parts of a bundle get new ids each time, and a lid is found by them among the bodies cut here.
+  const { visible } = visibleExportShapes(source);
+  const mates = visibleExportShapes(given.lidMates ?? []).visible;
+  const holes = visibleHoles([...(given.looseHoles ?? []), ...(given.lidMates ?? [])]);
+  const shapes = await clearanceCheckShapes([...visible, ...holes]);
+  const empty: ClearanceResult = { parts: [], overlaps: [], touching: [], tight: [], fine: [], clearCount: 0, unchecked: [], lids: [], notClosed: [], tooFew: true };
   if (!shapes.length) return empty;
   const runtime = await getManifoldRuntime();
   const created: ManifoldSolid[] = [];
   const parts: Part[] = [];
   const wholes = new Map<string, ManifoldSolid>();
+  const notClosed: string[] = [];
   try {
     for (const shape of shapes) {
       // An open mesh too large to cap is refused as "Not manifold" (#1711, as in checkPrint): skip that body like
@@ -805,9 +835,11 @@ export async function checkClearance(source: readonly WorkplaneShape[], given: P
         // Left out without a word, this body and every one after it would count as clear of the others.
         if (noteManifoldFault(error)) throw error;
         solid = null;
+        notClosed.push(displayShapeName(shape));
       }
       if (!solid) continue;
       created.push(solid);
+      if (solid.status() !== "NoError") notClosed.push(displayShapeName(shape));
       if (solid.status() !== "NoError" || solid.numTri() === 0) continue;
       solid = rightWayRound(runtime, solid, created);
       wholes.set(lidEndKey(shape), solid);
@@ -842,7 +874,7 @@ export async function checkClearance(source: readonly WorkplaneShape[], given: P
     const perPlate = new Map<number, number>();
     for (const part of parts) perPlate.set(part.plate, (perPlate.get(part.plate) ?? 0) + 1);
     const hasSamePlatePair = [...perPlate.values()].some((count) => count >= 2);
-    const result: ClearanceResult = { ...empty, parts: parts.map(({ solid: _solid, geometry: _geometry, plate: _plate, shape: _shape, ...part }) => part), tooFew: !hasSamePlatePair };
+    const result: ClearanceResult = { ...empty, parts: parts.map(({ solid: _solid, geometry: _geometry, plate: _plate, shape: _shape, ...part }) => part), notClosed: [...new Set(notClosed)], tooFew: !hasSamePlatePair };
     const lids = lidLinks([...source, ...(given.lidMates ?? [])]);
     for (let i = 0; i < parts.length; i += 1) {
       for (let j = i + 1; j < parts.length; j += 1) {
@@ -900,7 +932,8 @@ export async function checkClearance(source: readonly WorkplaneShape[], given: P
         }
       }
     }
-    result.lids = await closedLids(runtime, visibleExportShapes([...source, ...(given.lidMates ?? [])]).visible, wholes, { ...options, leastGap: given.leastLidGap ?? closedLidLeastGap(null) }, created);
+    const mateBodies = mates.length ? await clearanceCheckShapes([...mates, ...visible.filter((shape) => shape.hole), ...holes]) : [];
+    result.lids = await closedLids(runtime, [...visible, ...mates], mateBodies, wholes, { ...options, leastGap: given.leastLidGap ?? closedLidLeastGap(null) }, created);
     return sortClearanceResult(result);
   } finally {
     for (const part of parts) {
@@ -922,12 +955,12 @@ export async function checkClearance(source: readonly WorkplaneShape[], given: P
 /** What a lid and its box are found by: their ids, which only within one bundle are sure to be one object's. */
 const lidEndKey = (shape: WorkplaneShape) => `${exportBundleScopeOf(shape) ?? ""}\u0000${shape.id}`;
 
-/** The fit of every lid among `shapes` whose box is there too. `wholes` are the bodies the check has already, holes cut. */
-async function closedLids(runtime: ManifoldToplevel, shapes: readonly WorkplaneShape[], wholes: Map<string, ManifoldSolid>, options: ClearanceOptions & { leastGap: number }, created: ManifoldSolid[]): Promise<ClosedLid[]> {
+/** The fit of every lid among `shapes` whose box is there too. `wholes` are the bodies the check has already, `mates` those it has not, holes cut. */
+async function closedLids(runtime: ManifoldToplevel, shapes: readonly WorkplaneShape[], mates: readonly WorkplaneShape[], wholes: Map<string, ManifoldSolid>, options: ClearanceOptions & { leastGap: number }, created: ManifoldSolid[]): Promise<ClosedLid[]> {
   const solidOf = (shape: WorkplaneShape) => {
     const have = wholes.get(lidEndKey(shape));
     if (have) return have;
-    const solid = shapeToManifoldSolid(runtime, shape, created);
+    const solid = shapeToManifoldSolid(runtime, mates.find((mate) => lidEndKey(mate) === lidEndKey(shape)) ?? shape, created);
     if (solid) created.push(solid);
     return solid && solid.status() === "NoError" && solid.numTri() > 0 ? rightWayRound(runtime, solid, created) : null;
   };
@@ -951,7 +984,8 @@ async function closedLids(runtime: ManifoldToplevel, shapes: readonly WorkplaneS
     const row = {
       key: `lid\u0000${lidEndKey(lid)}`,
       lid: exportBundleScopeOf(lid) ?? lid.id, body: exportBundleScopeOf(body) ?? body.id, lidName: displayShapeName(lid), bodyName: displayShapeName(body),
-      unchecked: null, gapMm: null, tight: false, pointLid: null, pointBody: null, overlap: null,
+      unchecked: null, gapMm: null, tight: false, pointLid: null, pointBody: null, closing: null, overlap: null,
+      ends: { lid: { scope: exportBundleScopeOf(lid) ?? "", id: lid.id }, body: { scope: exportBundleScopeOf(body) ?? "", id: body.id } },
     };
     try {
       const [lidSolid, bodySolid] = [solidOf(lid), solidOf(body)];

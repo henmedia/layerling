@@ -167,6 +167,7 @@ AI berfungsi menggunakan fungsi yang sama seperti anda, melalui laluan yang sama
 | `layerling_show_overhangs` | menghidupkan atau mematikan lorekan juluran, menetapkan sudut dan melaporkan bagi setiap jasad luas kawasan yang memerlukan sokongan |
 | `layerling_estimate_print` | menganggarkan isi padu, berat dan filamen bagi pilihan atau keseluruhan reka bentuk: untuk jasad pepejal, dan sebagai anggaran kasar dengan dinding dan pengisian seperti tetingkap eksport |
 | `layerling_check_clearance` | menyemak sebelum mencetak bahagian mana yang bertindih, bersentuhan atau menghampiri kurang daripada jurang minimum (Semak kelegaan), termasuk bahagian berasingan bagi satu objek, dan berapa banyak ruang di sisi penutup yang tertutup |
+| `layerling_fit_piece` | memotong tempat dua bahagian masuk antara satu sama lain daripada kedua-duanya, sebagai dua kepingan kecil untuk dicetak dahulu (Buat kepingan uji) |
 | `layerling_printer_play` | membaca, menetapkan atau mengosongkan kelonggaran pencetak ({{ui:workspace.printerPlay}} dalam tetapan) dan meletakkan ujian padanan yang mengukurnya |
 | `layerling_brick_fit_test` | {{ui:library.section.bricks}}: {{ui:workspace.fitTestMake}} |
 | `layerling_pipe_test_rings` | {{ui:shape.pipeFitting}}: {{ui:pipeFitting.testRings}} |

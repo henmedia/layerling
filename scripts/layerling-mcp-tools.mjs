@@ -3306,7 +3306,7 @@ export const tools = [
   },
   {
     name: "layerling_check_clearance",
-    description: "Check clearance before printing, as the editor's Check clearance does: which bodies overlap (with the common volume), touch, or come closer than `threshold`, measured on the triangle meshes (round parts come out a few hundredths smaller; check again after scaling). Takes ids, else the selection, else every visible body, as an export does. With splitParts (default true) the separate parts of one object, a flexi toy or a hinge printed in place, are checked against each other. Changes nothing. Returns parts, overlaps, touching, near (gaps within searchLength, narrowest first, with tooTight and direction), clearCount, unchecked and closedLids: each lid of layerling_make_lid as it closes its box, wherever it lies: goesOn, gapMm beside it (null: nothing beside it) and tooTight (under leastLidGap), or notChecked: kind (does not go straight down), changed (no longer this box's lid), triangles or failed. Tell the user when a fit was not checked.",
+    description: "Check clearance before printing, as the editor's Check clearance does: which bodies overlap (with the common volume), touch, or come closer than `threshold`, measured on the triangle meshes (round parts come out a few hundredths smaller; check again after scaling). Takes ids, else the selection, else every visible body, as an export does; loose holes of the design are cut out of them either way. With splitParts (default true) the separate parts of one object, a flexi toy or a hinge printed in place, are checked against each other. Changes nothing. Returns parts, overlaps, touching, near (gaps within searchLength, narrowest first, with tooTight and direction), clearCount, unchecked and closedLids: each lid of layerling_make_lid as it closes its box, wherever it lies: goesOn, gapMm beside it (null: nothing beside it) and tooTight (under leastLidGap), or notChecked: kind (does not go straight down), changed (no longer this box's lid), triangles or failed. Tell the user when a fit was not checked.",
     inputSchema: {
       ...editorTargetSchema,
       properties: {
@@ -3316,6 +3316,19 @@ export const tools = [
         splitParts: { type: "boolean", description: "Check the separate parts of one object against each other. Default true." },
         searchLength: { type: "number", minimum: 0.1, maximum: 100, description: "Gaps up to this many mm are measured and listed in `near`; pairs further apart only count in clearCount. Default 5." },
       },
+    },
+  },
+  {
+    name: "layerling_fit_piece",
+    description: "Cut a small test print out of two parts that fit into each other: only the place where they do, as two small bodies beside the design, one step in the history. The gap stays that of the design and the parts do not change. The two stand as they fit; only a lid of layerling_make_lid may lie beside its box. Not for screw lids or bodies that are not closed. Returns pieces, size, wholeSize (the whole fit), cutThrough (size is below leastSize: the piece tests less) and gapMm.",
+    inputSchema: {
+      ...editorTargetSchema,
+      properties: {
+        ...editorTargetSchema.properties,
+        ids: { type: "array", items: { type: "string" }, minItems: 2, maxItems: 2, description: "The two objects." },
+        size: { type: "number", minimum: 5, description: "How much of the fit to keep, in mm. Left out: the whole of a round fit, a dovetail or a small one, else one corner of about 20 mm." },
+      },
+      required: ["ids"],
     },
   },
   {
