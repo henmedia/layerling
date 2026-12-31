@@ -421,6 +421,8 @@ export type ExactExportBudget = {
   energyChainCache?: Map<string, CachedEnergyChainSolid | { skip: string }>;
   /** Memoizes openedPartDiffers per (group, part) within one export. */
   differsCache?: WeakMap<WorkplaneShape, WeakMap<WorkplaneShape, boolean>>;
+  /** Deformed bundles already reported as skipped during this export (deduplicates parts of one bundle without merging distinct bundles that share a name). */
+  reportedDeformSources?: WeakSet<WorkplaneShape>;
   /** How the cut group being built takes the stretch of what it holds (buildOpenableGroupScope); unset outside of one. */
   stretching?: { whole: boolean; parts: number; /** Cut the holes one after another. */ oneByOne: boolean; /** Some cut was too large to be measured. */ unmeasured: boolean; /** What went into the cut with a face that is not flat. */ round: RoundPart[] };
 };
@@ -1120,15 +1122,33 @@ export function skipCodeFor(shape: WorkplaneShape, reason: string): SkipCode {
   return "noExact";
 }
 
-function describe(shape: WorkplaneShape, reason: string): SkippedShape {
-  const deformSource = !shape.hole && (reason.startsWith(FREEFORM_REASON) || reason.startsWith(MESH_NOT_EXACT_REASON))
-    ? exportBundleDeformSourceOf(shape)
-    : undefined;
-  if (deformSource) {
+function deformedBundleSkip(shape: WorkplaneShape, reason: string): { source: WorkplaneShape; entry: SkippedShape } | null {
+  const deformSource = exportBundleDeformSourceOf(shape);
+  if (!deformSource) return null;
+  if (!shape.hole && (reason.startsWith(FREEFORM_REASON) || reason.startsWith(MESH_NOT_EXACT_REASON))) {
     const code: SkipCode = Math.abs(deformSource.extrudeTwist ?? 0) > 1e-9 ? "twist" : "deform";
-    return { name: deformSource.name, kind: deformSource.kind, reason, code };
+    return { source: deformSource, entry: { name: deformSource.name, kind: deformSource.kind, reason, code } };
   }
-  return { name: shape.name, kind: shape.kind, reason, code: skipCodeFor(shape, reason) };
+  if (shape.hole && deformSource.hole && (reason.startsWith(`hole ${FREEFORM_REASON}`) || reason.startsWith(`hole ${MESH_NOT_EXACT_REASON}`))) {
+    return { source: deformSource, entry: { name: deformSource.name, kind: deformSource.kind, reason, code: "hole" } };
+  }
+  return null;
+}
+
+function describe(shape: WorkplaneShape, reason: string): SkippedShape {
+  return deformedBundleSkip(shape, reason)?.entry ?? { name: shape.name, kind: shape.kind, reason, code: skipCodeFor(shape, reason) };
+}
+
+function pushSkipped(skipped: SkippedShape[], shape: WorkplaneShape, reason: string, budget: ExactExportBudget): void {
+  const fromDeform = deformedBundleSkip(shape, reason);
+  if (fromDeform) {
+    const reported = (budget.reportedDeformSources ??= new WeakSet());
+    if (reported.has(fromDeform.source)) return;
+    reported.add(fromDeform.source);
+    skipped.push(fromDeform.entry);
+    return;
+  }
+  skipped.push(describe(shape, reason));
 }
 
 /** One entry for a text that is in the file without some of its letters. */
@@ -1921,7 +1941,7 @@ async function collectHoles(brep: Brep, shapes: WorkplaneShape[], skipped: Skipp
     const { sourced, stretched } = await buildBodyAsDrawn(brep, shape, source, budget);
     const built = sourced ?? (shape.importedMesh && !shape.importedMesh.brepStep ? buildMeshMadeExact(brep, shape, budget) : null);
     if (!built || "skip" in built) {
-      skipped.push(describe(shape, `hole ${built?.skip ?? unsupportedReason()}; cut omitted`));
+      pushSkipped(skipped, shape, `hole ${built?.skip ?? unsupportedReason()}; cut omitted`, budget);
       continue;
     }
     skipped.push(...describeMissing(shape, built));
@@ -1988,10 +2008,7 @@ async function buildScope(brep: Brep, shapes: WorkplaneShape[], skipped: Skipped
       continue;
     }
     if ("skip" in built) {
-      const entry = describe(shape, built.skip);
-      if (!exportBundleDeformSourceOf(shape) || !skipped.some((existing) => existing.name === entry.name && existing.kind === entry.kind && existing.code === entry.code)) {
-        skipped.push(entry);
-      }
+      pushSkipped(skipped, shape, built.skip, budget);
       continue;
     }
     skipped.push(...describeMissing(shape, built));
