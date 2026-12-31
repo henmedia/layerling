@@ -1,6 +1,26 @@
 [
   {
     "title": {
+      "en": "Jigsaw puzzle: cut a plate, a heart or a picture into pieces",
+      "de": "Puzzle: eine Platte, ein Herz oder ein Bild in Teile schneiden",
+      "da": "Puslespil: skær en plade, et hjerte eller et billede i brikker"
+    },
+    "body": {
+      "en": "The new tool Jigsaw puzzle, under Split & shape, cuts a flat body of any outline into puzzle pieces with tabs that hold. A picture painted on it, raised letters and holes stay on the pieces. White lines show the cuts while you set the number of pieces, the play and the shape of the tabs.\n\nThe pieces lie in place, ready to print together, or apart. If you like, each gets a number on its back, and a tray shows in its floor where each piece goes.\n\nPrint a small puzzle of 2 × 2 pieces first and see whether the play suits your printer.",
+      "de": "Das neue Werkzeug „Puzzle“ unter „Teilen & Formen“ schneidet einen flachen Körper mit beliebigem Umriss in Puzzleteile, deren Zapfen ineinander halten. Ein aufgemaltes Bild, erhabene Buchstaben und Löcher bleiben auf den Teilen. Weiße Linien zeigen die Schnitte, während du Anzahl, Spiel und Form der Zapfen einstellst.\n\nDie Teile liegen an ihrem Platz und lassen sich so zusammen drucken, oder auseinander. Auf Wunsch bekommt jedes eine Nummer auf der Rückseite, und ein Rahmen zeigt im Boden, wohin jedes Teil gehört.\n\nDrucke zuerst ein kleines Puzzle aus 2 × 2 Teilen und schau, ob das Spiel zu deinem Drucker passt.",
+      "da": "Det nye værktøj Puslespil under Del og form skærer et fladt legeme med et hvilket som helst omrids i brikker med tappe, der holder. Et malet billede, hævede bogstaver og huller bliver på brikkerne. Hvide linjer viser snittene, mens du indstiller antal, spillerum og tappenes form.\n\nBrikkerne ligger på plads og kan printes samlet, eller hver for sig. Hvis du vil, får hver brik et nummer på bagsiden, og en bakke viser i bunden, hvor hver brik skal ligge.\n\nPrint først et lille puslespil med 2 × 2 brikker, og se, om spillerummet passer til din printer."
+    },
+    "image": {
+      "file": "jigsaw-puzzle.jpg",
+      "width": 1200,
+      "height": 250
+    },
+    "guide": {
+      "section": "jigsaw"
+    }
+  },
+  {
+    "title": {
       "en": "Presentation: pull the parts apart",
       "de": "Präsentation: die Teile auseinanderziehen",
       "da": "Præsentation: træk delene fra hinanden"
@@ -83,6 +103,18 @@
     },
     "guide": {
       "chapter": "shapes"
+    }
+  },
+  {
+    "title": {
+      "en": "STEP export works again with the program in English",
+      "de": "STEP-Export: klappt auch auf Englisch wieder",
+      "da": "STEP-eksport virker igen, når programmet er på engelsk"
+    },
+    "body": {
+      "en": "In version 1.220.0 the STEP export stopped with “window is not defined” when the program was set to English. It works again. Other languages were not affected.",
+      "de": "In Version 1.220.0 brach der STEP-Export mit „window is not defined“ ab, wenn das Programm auf Englisch gestellt war. Jetzt klappt er wieder. Andere Sprachen waren nicht betroffen.",
+      "da": "I version 1.220.0 stoppede STEP-eksporten med “window is not defined”, når programmet var sat til engelsk. Nu virker den igen. Andre sprog var ikke berørt."
     }
   },
   {
