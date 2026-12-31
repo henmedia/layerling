@@ -414,6 +414,12 @@ Een cilinder heeft één diameter, dus elke greep verandert beide zijden tegelij
 
 Meer: [De instellingen van de vorm](chapter:shapes#de-instellingen-van-de-vorm)
 
+### De grootte van mijn onderdeel verandert als ik aan het muiswiel draai. Hoe voorkom ik dat?
+
+Als je in een getalveld hebt geklikt, verandert het muiswiel het getal zolang de aanwijzer boven het veld staat, met [[Ctrl]] in kleine stappen. Klik na het typen op een lege plek, dan reageert het veld niet meer. Wil je de grootte blijvend beschermen, selecteer dan het onderdeel en klik op het schild bovenaan de instellingen ({{ui:contextMenu.lockShape}}) of druk op [[Ctrl]]+[[Shift]]+[[L]]: het onderdeel kan nog steeds worden verplaatst, gedraaid en gegroepeerd, maar houdt zijn grootte. Dezelfde klik of sneltoets ontgrendelt het weer.
+
+Meer: [Selecteren](chapter:select-and-arrange#selecting)
+
 ### Waarom mislukt het groeperen, of waarom heeft het resultaat openingen?
 
 Óf een onderdeel is niet gesloten, en dan noemt de melding het, óf twee onderdelen raken elkaar bijna zonder elkaar echt te raken. Hef de groep op, lijn de onderdelen precies uit of verander een maat of positie een klein beetje, en groepeer opnieuw. Heel dichte meshes boven de limiet voor het snijden van geïmporteerde meshes worden helemaal niet samengevoegd.
@@ -570,6 +576,12 @@ Plaats de tekst zo dat hij zo diep in het onderdeel reikt als je hem wilt inlegg
 
 Meer: [Het ene lichaam uit het andere snijden](chapter:solids-and-holes#het-ene-lichaam-uit-het-andere-snijden)
 
+### Is er een lijst van alle vormen en hun instellingen?
+
+Ja. De [vormencatalogus (PDF)](https://layerling.com/downloads/layerling-shapes-nl.pdf) toont elke vorm uit de bibliotheek met alle instellingen: de beginwaarde, het bereik en wat de instelling doet. Hij wordt bij elke release opnieuw gemaakt.
+
+Meer: [Alle vormen in één oogopslag](chapter:shapes#alle-vormen-in-een-oogopslag)
+
 ### Hoe laat ik een logo tot een bepaalde diepte in een onderdeel verzinken?
 
 Plaats het logo, bijvoorbeeld een schets of een geïmporteerde SVG, voor het vlak waarin het moet komen, bijvoorbeeld boven een deksel; de twee hoeven elkaar niet te raken. Selecteer eerst het logo, dan het onderdeel, en klik op {{ui:editor.tool.punch}}. Kies {{ui:punch.depthLimit}}, stel {{ui:punch.depth}} in, bijvoorbeeld 1 mm, en klik op {{ui:punch.apply}}: het onderdeel krijgt een uitsparing met vlakke bodem in de vorm van het logo. Het logo blijft staan waar het staat; verwijder of verberg het als je het niet meer nodig hebt. Als er een stuk in een tweede kleur in de uitsparing moet liggen, stel dan een {{ui:punch.clearance}} in zodat het past.
@@ -607,6 +619,12 @@ Meer: [Exporteren](chapter:files-and-saving#exporteren)
 De 3MF van layerling bevat geen eigen platen: Bambu Studio en OrcaSlicer lezen de platen uit een 3MF alleen samen met de projectinstellingen, en die zouden je eigen printer-, filament- en procesprofielen vervangen, daarom laat de export ze weg. Druk na het openen in de slicer op **Arrange** (A): onderdelen die het grootste deel van het bed innemen, komen één per plaat. Of kies bij het exporteren onder {{ui:export.plates}} {{ui:export.platesEach}}: je krijgt een ZIP met één 3MF per plaat, of met {{ui:export.saveToShared}} de losse bestanden in de servermap.
 
 Meer: [Exporteren](chapter:files-and-saving#exporteren)
+
+### Kan ik iets ontwerpen dat groter is dan het printbed van mijn printer?
+
+Ja: in {{ui:workspace.title}} onder {{ui:workspace.workplane}} gaat de lijst {{ui:workspace.size}} tot 2000 × 2000 mm, en bij {{ui:workspace.width}} en {{ui:workspace.length}} kun je elk tot 5000 mm invullen. Maak om te printen eerst een kopie met {{ui:dashboard.openCopy}} in het menu van het ontwerp op de startpagina, want de volgende stappen schuiven de onderdelen uit elkaar. Kies in de kopie op dezelfde plek je printer onder {{ui:workspace.printer}}: elke bouwplaat is dan zo groot als het printbed. Selecteer een onderdeel dat daarvoor te groot is en verdeel het met {{ui:split.modeFit}} in {{ui:editor.tool.split}}. Klik daarna, zonder iets te selecteren, op {{ui:editor.tool.buildPlates}} en in de balk op {{ui:plates.arrange}}; wat niet op een plaat past, blijft staan, en [[D]] zet geselecteerde onderdelen neer die in de lucht hangen.
+
+Meer: [Bouwplaten](chapter:view-and-workplane#bouwplaten)
 
 ### Hoe komen mijn kleuren in de slicer?
 

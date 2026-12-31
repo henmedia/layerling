@@ -129,6 +129,7 @@ The AI works with the same functions as you, through the same path as your opera
 | `layerling_make_adapter` | makes an adapter between two bodies: a new body from the end of the one to the end of the other, solid or with a passage (Adapter) |
 | `layerling_cookie_cutter` | makes a cookie cutter from the objects: a wall with a cutting edge and a rim round the mirrored outline (Cookie cutter) |
 | `layerling_flexi_joints` | cuts a flat body into links with joints printed in place that swing to the sides or fold up and down (Flexi joints) |
+| `layerling_jigsaw_puzzle` | cuts a flat body of any outline into the pieces of a jigsaw puzzle, with its paint and raised parts, a tray and numbers on the back if wanted (Jigsaw puzzle) |
 | `layerling_make_lid` | makes a lid for a body open at the top: pushed in, over the top or flat, with the fit you choose and magnets if you like (Lid) |
 | `layerling_make_mold` | makes a mold or a die from a master: a two-part mold to cast in (also in four parts, poured through the seam, with a wick hole), a silicone pour box, a silicone skin mold with its shell, a core mold for a vessel, two cases to pour a mold's halves in, a plaster slip cast mold in pieces with printed cases to pour them in, an open mold, or a stamp and die for sheet; it answers with what to mix (Mold & die) |
 | `layerling_bar_between_points` | makes a bar between two points, a cylinder with a diameter and a length by which it runs on past each point (Bar along a measurement) |
@@ -167,6 +168,7 @@ The AI works with the same functions as you, through the same path as your opera
 | `layerling_show_overhangs` | switches the overhang hatching on or off, sets the angle and reports for each body the area that would need supports |
 | `layerling_estimate_print` | estimates volume, weight and filament for the selection or the whole design: for a solid body, and as a rough guess with walls and infill like the export window |
 | `layerling_check_clearance` | checks before printing which parts overlap, touch or come closer than a minimum gap (Check clearance), the separate parts of one object too, and how much room a closed lid has at the side |
+| `layerling_fit_piece` | cuts the place where two parts go into each other out of both, as two small pieces to print first (Make fit piece) |
 | `layerling_printer_play` | reads, sets or clears the printer's play ({{ui:workspace.printerPlay}} in the settings) and places the fit test that measures it |
 | `layerling_brick_fit_test` | {{ui:library.section.bricks}}: {{ui:workspace.fitTestMake}} |
 | `layerling_pipe_test_rings` | {{ui:shape.pipeFitting}}: {{ui:pipeFitting.testRings}} |
@@ -197,7 +199,7 @@ The AI works with the same functions as you, through the same path as your opera
 | `layerling_delete_custom_shape` | removes a custom shape; inserted bodies stay |
 | `layerling_show_workplane` | hides and shows the plate with its grid, for a picture of the underside for example (only the view) |
 | `layerling_focus_mode` | switches focus mode on and off: hides the title row and the footer for more room (only the editor's frame) |
-| `layerling_view_mode` | switches the preview (bars and panels away, workplane kept) or the presentation (the model alone, full screen) on and off; saves one turn as a video or an animated GIF; gives the presentation a background of its own; shows a text beside the model |
+| `layerling_view_mode` | switches the preview (bars and panels away, workplane kept) or the presentation (the model alone, full screen) on and off; saves one turn as a video or an animated GIF; gives the presentation a background of its own; shows a text beside the model; pulls the parts apart in an exploded view |
 | `layerling_detail_level` | reads or sets the detail level of the editor or the sketch: how many aids are drawn round the model (only the view) |
 | `layerling_set_section_view` | cuts the view open along a plane to look inside (only the view, nothing is cut apart) |
 | `layerling_measurements` | shows or hides the measurements of the tape measure and lists them with their lengths, hides or shows the sizes around the selection like [[Q]], and types a length for one of them, which moves the body at its end like a click on its number |

@@ -113,17 +113,19 @@ G 规格是符合 ISO 228-1 的平行惠氏管螺纹，常见于水、燃气、�
 
 {{ui:shape.hirth}} 是一个圆盘，顶面是一圈从中心向外放射的 V 形齿。把它的副本翻过来，就能在一个齿的任意整数倍角度上与它啮合：可用于可调角度的铰链、三脚架云台或会咔哒定位的旋钮。每条齿顶线和齿根线都是穿过轴上同一点的直线，因此齿从中心的零高度增长到边缘的全高，两半会彼此自动对中。你设定 {{ui:prop.teeth}} 的数量（6 到 90）、边缘处的 {{ui:prop.hirthToothHeight}}、{{ui:prop.centerHole}}（0 表示无）和 {{ui:prop.diameter}}；齿顶达到全高。齿高最多可达接头的整个高度，但不超过其直径的一半。达到整个高度时，齿根在边缘处一直到达底面，适合放在另一个实体上面的齿。新接头的齿为直角，改变齿数或尺寸时会保持齿面之间的夹角，属性面板会显示该角度；只有齿高会改变它。{{ui:prop.hirthProfile}} 可以从 {{ui:hirth.profileSymmetric}} 切换为 {{ui:hirth.profileSaw}}：此时每个齿的一个齿面在边缘处以 {{ui:prop.hirthSteepFlank}} 中设定的角度立于端面（45° 到 90°，90° 即直角台阶），另一个齿面占据齿的其余部分，因此接头朝一个方向可沿平缓齿面转过，朝另一个方向则卡住。{{ui:prop.hirthReverse}} 会交换两者。此时属性面板显示平缓齿面的角度。翻转的副本同样能与锯齿啮合。接头像圆柱一样保持圆形，因为拉伸后齿就无法在整圈上啮合：工作平面上的每个手柄都只改变它唯一的直径。要做配对件，复制接头，绕 X（前后方向）转 180°，放到第一个上面，中心对中心，抬高其高度减去齿高：这样每个齿顶都落在齿根里。绕其他轴旋转可能对不上，因为那样会齿顶对齿顶。Hirth 接头对边工具和 STEP 导出来说是精确实体。
 
-{{ui:shape.pulley}} 是用于节距 2 mm 的 GT2 同步带的带轮，大多数 3D 打印机都用这种皮带；齿槽为由圆弧构成的 GT2 形状。节距固定，因此由 {{ui:prop.teeth}}（10 到 200）决定大小：外径 = 齿数 × 2 mm / π 减 0.51 mm，20 齿为 12.22 mm。自下而上依次为：挡边、宽度为 {{ui:prop.pulleyBeltWidth}} 的齿部（6 mm 皮带约 7 mm）、第二个挡边和轮毂；{{ui:prop.pulleyFlange}}（0 表示没有）、{{ui:prop.pulleyFlangeRise}}、{{ui:prop.pulleyHubHeight}}（0 表示没有）、{{ui:prop.pulleyHubDiameter}} 和 {{ui:prop.centerHole}} 在属性中设置。侧边手柄改变齿数，顶部手柄改变皮带宽度；如需顶丝，用一个孔圆柱穿过轮毂。带轮是精确实体，可用于边工具和 STEP 导出；从约 117 齿起，边工具将其作为三角形网格处理，而 STEP 导出仍保持精确。
+{{ui:shape.pulley}} 最初设置为用于节距 2 mm 的 GT2 同步带，大多数 3D 打印机都用这种皮带；齿槽为由圆弧构成的 GT2 形状。节距固定，因此由 {{ui:prop.teeth}}（10 到 200）决定大小：外径 = 齿数 × 2 mm / π 减 0.51 mm，20 齿为 12.22 mm。自下而上依次为：挡边、宽度为 {{ui:prop.pulleyBeltWidth}} 的齿部（6 mm 皮带约 7 mm）、第二个挡边和轮毂；{{ui:prop.pulleyFlange}}（0 表示没有）、{{ui:prop.pulleyFlangeRise}}、{{ui:prop.pulleyHubHeight}}（0 表示没有）、{{ui:prop.pulleyHubDiameter}} 和 {{ui:prop.centerHole}} 在属性中设置。侧边手柄改变齿数，顶部手柄改变皮带宽度；如需顶丝，用一个孔圆柱穿过轮毂。带轮是精确实体，可用于边工具和 STEP 导出；从约 117 齿起，边工具将其作为三角形网格处理，而 STEP 导出仍保持精确。
 
 在 {{ui:prop.pulleyGroove}} 中，皮带轮可在 {{ui:prop.pulleyGrooveGt2}}、{{ui:prop.pulleyGrooveV}}（用于三角带和绳索，按槽底 {{ui:prop.pulleyDiameter}}、{{ui:prop.pulleyGrooveAngle}} 20°–60°、{{ui:prop.pulleyGrooveDepth}} 和 {{ui:prop.pulleyGrooveWidth}} 设置）与 {{ui:prop.pulleyGrooveRound}}（用于 {{ui:prop.pulleyRopeDiameter}} d 的半圆绳槽，半径 d/2 加少量间隙并带两侧挡边；也可在形状库中直接以 {{ui:shape.ropePulley}} 插入）之间切换。为减少摩擦，三种槽型均可选配两端面的 {{ui:prop.pulleyThrustRing}}，或替代轴孔的 {{ui:prop.pulleyBearing}}（623、625、688、608 或 6001，支持单侧底部或双侧带挡肩安装）。V 形槽和圆弧绳轮均为精确旋转 CAD 实体，支持边工具和 STEP 导出。
 
 对于其他同步带，{{ui:prop.pulleyGroove}}中还有 HTD 3M、HTD 5M、HTD 8M、T5 和 AT5。HTD 的齿槽采用 ISO 13050 的公称尺寸，T5 和 AT5 采用制造商的尺寸表。节距越大，带轮越大：20 齿的 HTD 5M 外径为 30.69 mm。HTD 3M 和 T5 最少 10 齿，HTD 5M 为 12，AT5 为 15，HTD 8M 为 22。请将{{ui:prop.pulleyBeltWidth}}设得比皮带宽约 1 mm，并先打印一个薄的试件。边线工具从约 88 齿起把这些带轮作为三角网格处理，HTD 8M 从约 117 齿起。
 
-齿轮、Hirth 联轴器和带轮可以装在带平面的电机轴上：在 {{ui:prop.centerHole}} 下方，{{ui:prop.boreShaft}} 可填入 NEMA 17、14 或 11（5 mm D 形）、NEMA 23（6.35 mm D 形）或 28BYJ-48（5 mm 双 D 形）的轴孔。其他轴请把 {{ui:prop.boreForm}} 设为 {{ui:prop.boreFormD}} 或 {{ui:prop.boreFormDoubleD}}，并按数据手册输入 {{ui:prop.boreFlatD}} 或 {{ui:prop.boreFlatDoubleD}}。平面位于形状创建时的右侧（+X）。{{ui:prop.boreClearance}} 在每一侧（包括平面）加上余量：为 0 时孔与轴一样大，打印出来通常太紧；0.1 到 0.2 mm 可以推入。对于舵机的带齿输出轴,{{ui:prop.boreForm}} 还有 {{ui:prop.boreFormSpline}},可设置 {{ui:prop.boreTeeth}} 和 {{ui:prop.boreFlatSpline}};{{ui:prop.boreShaft}} 会填入 25 齿(Futaba)、24 齿(Hitec)和 21 齿(SG90)的数值。不同厂家的舵机略有差异,而且齿非常细:请测量你的轴,并先打印一个薄的试件。{{ui:prop.boreRotation}} 可以以度为单位绕轴旋转 D 形、双 D 形或花键轴孔而不移动齿的位置;在齿轮上,旁边的按钮可一键设置半齿偏移 (360° ÷ (2 × 齿数))。
+齿轮、Hirth 联轴器和带轮可以装在带平面的电机轴上：在 {{ui:prop.centerHole}} 下方，{{ui:prop.boreShaft}} 可填入 NEMA 17、14 或 11（5 mm D 形）、NEMA 23（6.35 mm D 形）或 28BYJ-48（5 mm 双 D 形）的轴孔。其他轴请把 {{ui:prop.boreForm}} 设为 {{ui:prop.boreFormD}} 或 {{ui:prop.boreFormDoubleD}}，并按数据手册输入 {{ui:prop.boreFlatD}} 或 {{ui:prop.boreFlatDoubleD}}。平面位于形状创建时的右侧（+X）。{{ui:prop.boreClearance}} 在每一侧（包括平面）加上余量：为 0 时孔与轴一样大，打印出来通常太紧；0.1 到 0.2 mm 可以推入。对于舵机的带齿输出轴,{{ui:prop.boreForm}} 还有 {{ui:prop.boreFormSpline}},可设置 {{ui:prop.boreTeeth}} 和 {{ui:prop.boreFlatSpline}};{{ui:prop.boreShaft}} 会填入 25 齿(Futaba)、24 齿(Hitec)和 21 齿(SG90)的数值。不同厂家的舵机略有差异,而且齿非常细:请测量你的轴,并先打印一个薄的试件。{{ui:prop.boreRotation}} 可以以度为单位绕轴旋转轴孔而不移动齿的位置;在齿轮上,旁边的按钮可一键设置半齿偏移 (360° ÷ (2 × 齿数))。
 
 对于带平键的轴，请将{{ui:prop.boreForm}}设为{{ui:prop.boreFormKeyway}}。键槽按轴径遵循 DIN 6885-1，例如 20 mm 时宽 6 mm、深 2.8 mm；{{ui:prop.boreKeyWidth}}和{{ui:prop.boreFlatKeyway}}也可输入其他尺寸。它位于形状创建时的右侧（+X）。由于键槽超出圆孔，可用的最粗轴比圆孔时略小，带轮的轮毂也会随之变大。
 
 ![电机轴设为 NEMA 17 的 GT2 同步轮：孔形状 D 和平面到对侧的尺寸已自动填好。](shot:motor-shaft-bore)
+
+![用于 GT2、HTD 5M 和 T5 皮带的三个皮带轮，孔内均有键槽；属性中显示按 DIN 6885-1 的键槽尺寸。](shot:pulley-belts-keyway)
 
 {{ui:library.section.mechanics}} 下的 {{ui:shape.bearing}} 生成一个由独立内环与外环组成的一体打印滑动轴承，平放在打印平台上无需支撑即可打印。默认采用常用的 608 规格（{{ui:prop.bearingBore}} 8 mm、{{ui:prop.bearingOuterDiameter}} 22 mm、{{ui:prop.bearingWidth}} 7 mm），支持 {{ui:prop.bearingPreset}} 并可自由修改所有尺寸。内环上的 45° V形凸脊卡入外环对应凹槽（{{ui:prop.bearingRidgeDepth}}），以设定的径向{{ui:prop.bearingClearance}}（读取打印机间隙，未设置时为 0.4 mm）在轴向互不脱落且自由转动。两个环在精确 CAD 实体、STEP 导出及间隙检查（{{ui:clearance.splitParts}}）中始终保持为两个独立零件。
 
@@ -487,7 +489,7 @@ A 端平放在打印平台底部，B 端为弯头出口或直管顶部，C 端�
 在{{ui:prop.turningKnobCenter}}下选择中心结构：
 - **{{ui:turningKnob.center.hex}}：** 用于螺栓头或螺母的六角槽（M3 到 M20，或{{ui:turningKnob.custom}}）以及贯穿整个旋钮的通孔。将{{ui:prop.turningKnobPocketSide}}设为{{ui:turningKnob.pocketSide.grip}}时，拧紧会把螺栓头或螺母拉向槽底；六角槽朝打印板开口，因此槽顶在打印时是一小段桥接。若螺母抵在工件上，则设为{{ui:turningKnob.pocketSide.collar}}。{{ui:prop.turningKnobPocketRoom}}用于调节松紧。
 - **{{ui:turningKnob.center.insert}}：** 在凸台一侧开孔，用于热熔螺母（比热熔螺母深 1 毫米）。
-- **{{ui:turningKnob.center.shaft}}：** 圆形、D 形、双 D 形或花键轴孔，带有预设、间隙和旋转角；{{ui:prop.turningKnobHoleDepth}}为 0 时贯通，更大值则朝凸台一侧开口。
+- **{{ui:turningKnob.center.shaft}}：** 圆形、D 形、双 D 形、花键或键槽轴孔，带有预设、间隙和旋转角；{{ui:prop.turningKnobHoleDepth}}为 0 时贯通，更大值则朝凸台一侧开口。
 - **{{ui:turningKnob.center.round}}**或**{{ui:turningKnob.center.none}}：** 普通圆孔（贯通或在凸台一侧开盲孔）或实心旋钮。
 
 如果改用更大的螺栓、热熔螺母或轴，凸台和握柄会自动增大，以始终保留至少 1.2 毫米的壁厚和 0.8 毫米的底厚；更换握柄或尺寸时中心轴保持不动。需要带打印螺纹的旋钮时，请使用{{ui:shape.thread}}形状。

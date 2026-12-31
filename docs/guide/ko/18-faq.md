@@ -414,6 +414,12 @@ STL, OBJ, 3MF 파일은 삼각형 정보만 담고 있으며, 모서리 도구�
 
 자세히 보기: [도형 설정](chapter:shapes#the-shape-s-settings)
 
+### 마우스 휠을 돌리면 부품 크기가 바뀝니다. 어떻게 막을 수 있나요?
+
+숫자 입력란을 클릭한 뒤에는 포인터가 입력란 위에 있는 동안 마우스 휠로 숫자가 바뀌며, [[Ctrl]]을 누르면 작은 단위로 바뀝니다. 입력한 뒤 빈 곳을 클릭하면 입력란이 더 이상 반응하지 않습니다. 크기를 계속 보호하려면 부품을 선택하고 설정 상단의 방패({{ui:contextMenu.lockShape}})를 클릭하거나 [[Ctrl]]+[[Shift]]+[[L]]을 누르세요. 부품은 여전히 이동, 회전, 그룹화할 수 있지만 크기는 그대로 유지됩니다. 같은 클릭이나 단축키로 잠금을 해제합니다.
+
+자세히 보기: [선택하기](chapter:select-and-arrange#selecting)
+
 ### 그룹화가 실패하거나 결과물에 빈틈이 생기는 이유는 무엇인가요?
 
 부품 중 하나가 닫혀 있지 않거나(이 경우 메시지에 부품 이름이 표시됩니다), 두 부품이 실제로 맞닿지 않고 아주 미세하게 떨어져 있기 때문입니다. 그룹을 해제한 뒤 부품을 정확히 정렬하거나 크기·위치를 조금 조정하고 다시 그룹화하세요. 가져온 메시의 자르기 허용 한도를 넘는 매우 조밀한 메시는 아예 합쳐지지 않습니다.
@@ -570,6 +576,12 @@ STL, OBJ, 3MF 파일은 삼각형 정보만 담고 있으며, 모서리 도구�
 
 자세히 보기: [다른 바디에서 도려내기](chapter:solids-and-holes#cutting-one-body-out-of-another)
 
+### 모든 도형과 설정의 목록이 있나요?
+
+네. [도형 카탈로그(PDF)](https://layerling.com/downloads/layerling-shapes-ko.pdf)에는 라이브러리의 모든 도형이 모든 설정과 함께 실려 있습니다. 시작값, 범위, 기능을 확인할 수 있으며 릴리스할 때마다 새로 만듭니다.
+
+자세히 보기: [모든 도형 한눈에 보기](chapter:shapes#all-shapes-at-a-glance)
+
 ### 부품에 로고를 지정한 깊이만큼 파내려면 어떻게 하나요?
 
 스케치나 가져온 SVG 같은 로고를 파낼 면 앞(예: 뚜껑 위)에 놓습니다. 두 도형이 서로 닿아 있을 필요는 없습니다. 먼저 로고를 선택하고 다음으로 부품을 선택한 뒤 {{ui:editor.tool.punch}} 도구를 클릭합니다. {{ui:punch.depthLimit}}을(를) 선택하고 {{ui:punch.depth}}를 예를 들어 1 mm로 설정한 다음 {{ui:punch.apply}} 버튼을 클릭하면 부품에 로고 모양의 바닥이 평평한 홈이 생깁니다. 로고는 제자리에 남으므로 더 이상 필요하지 않으면 삭제하거나 숨기세요. 다른 색의 조각이 홈 안에 들어가야 한다면 잘 맞도록 {{ui:punch.clearance}} 값을 설정하세요.
@@ -607,6 +619,12 @@ STL 파일에는 단위가 없고 숫자만 있습니다. layerling은 밀리미
 layerling의 3MF에는 자체 플레이트가 들어 있지 않습니다. Bambu Studio와 OrcaSlicer는 3MF의 플레이트를 프로젝트 설정과 함께만 읽는데, 그 설정이 내 프린터·필라멘트·프로세스 프로필을 바꿔 버리므로 내보내기에서는 뺍니다. 파일을 연 뒤 슬라이서에서 **Arrange**(A)를 누르세요. 베드 대부분을 차지하는 부품은 플레이트마다 하나씩 놓입니다. 또는 내보내기의 {{ui:export.plates}}에서 {{ui:export.platesEach}}을(를) 고르면 플레이트마다 3MF 하나씩 든 ZIP을 받으며, {{ui:export.saveToShared}}을(를) 사용하면 서버 폴더에 개별 파일로 저장됩니다.
 
 자세히 보기: [내보내기](chapter:files-and-saving#exporting)
+
+### 프린터 베드보다 큰 것을 디자인할 수 있나요?
+
+네. {{ui:workspace.title}}의 {{ui:workspace.workplane}}에 있는 {{ui:workspace.size}} 목록에서는 2000 × 2000 mm까지 고를 수 있고, {{ui:workspace.width}} 및 {{ui:workspace.length}} 칸에는 각각 5000 mm까지 입력할 수 있습니다. 출력하려면 먼저 시작 페이지의 디자인 메뉴에서 {{ui:dashboard.openCopy}} 항목으로 사본을 만드세요. 다음 단계에서 부품들이 서로 떨어지기 때문입니다. 사본에서는 같은 곳의 {{ui:workspace.printer}} 목록에서 사용하는 프린터를 선택하세요. 그러면 모든 빌드 플레이트가 그 베드와 같은 크기가 됩니다. 너무 큰 부품은 선택한 다음 {{ui:editor.tool.split}} 도구의 {{ui:split.modeFit}} 모드로 나누세요. 그런 다음 아무것도 선택하지 않은 상태에서 {{ui:editor.tool.buildPlates}} 버튼을 클릭하고 막대에서 {{ui:plates.arrange}} 버튼을 클릭하세요. 플레이트에 들어가지 않는 것은 제자리에 남고, 공중에 떠 있는 부품은 선택한 뒤 [[D]] 키를 누르면 내려놓습니다.
+
+자세히 보기: [빌드 플레이트](chapter:view-and-workplane#build-plates)
 
 ### 색상을 슬라이서로 어떻게 가져가나요?
 

@@ -414,6 +414,12 @@ Un cilindro tiene un solo diámetro, así que cada tirador cambia los dos lados 
 
 Más información: [Los ajustes de la forma](chapter:shapes#los-ajustes-de-la-forma)
 
+### El tamaño de mi pieza cambia al girar la rueda del ratón. ¿Cómo lo evito?
+
+Después de hacer clic en un campo numérico, la rueda del ratón cambia su número mientras el puntero está sobre el campo, con [[Ctrl]] en pasos pequeños. Haz clic en un espacio vacío después de escribir y el campo dejará de reaccionar. Para proteger el tamaño de forma permanente, selecciona la pieza y haz clic en el escudo en la parte superior de sus ajustes ({{ui:contextMenu.lockShape}}) o pulsa [[Ctrl]]+[[Mayús]]+[[L]]: la pieza se puede seguir moviendo, girando y agrupando, pero conserva su tamaño. El mismo clic o atajo la desbloquea.
+
+Más información: [Seleccionar](chapter:select-and-arrange#selecting)
+
 ### ¿Por qué falla la agrupación, o por qué el resultado tiene huecos?
 
 O bien una pieza no está cerrada, y el mensaje dice cuál, o bien dos piezas casi se encuentran sin llegar a tocarse. Desagrupa, alinea las piezas con exactitud o cambia un poco un tamaño o una posición, y vuelve a agrupar. Las mallas muy densas que superan el límite para cortar mallas importadas no se unen en absoluto.
@@ -570,6 +576,12 @@ Coloca el texto de modo que entre en la pieza tanto como quieras que quede embut
 
 Más información: [Recortar un cuerpo de otro](chapter:solids-and-holes#cutting-one-body-out-of-another)
 
+### ¿Hay una lista de todas las formas y sus ajustes?
+
+Sí. El [catálogo de formas (PDF)](https://layerling.com/downloads/layerling-shapes-es.pdf) recoge cada forma de la biblioteca con todos sus ajustes: su valor inicial, hasta dónde llega y qué hace. Se vuelve a generar con cada versión.
+
+Más información: [Todas las formas de un vistazo](chapter:shapes#todas-las-formas-de-un-vistazo)
+
 ### ¿Cómo rebajo un logotipo hasta una profundidad determinada en una pieza?
 
 Coloca el logotipo, por ejemplo un boceto o un SVG importado, delante de la cara en la que debe entrar, sobre una tapa por ejemplo; no hace falta que se toquen. Selecciona primero el logotipo, luego la pieza y haz clic en {{ui:editor.tool.punch}}. Elige {{ui:punch.depthLimit}}, ajusta {{ui:punch.depth}}, por ejemplo 1 mm, y haz clic en {{ui:punch.apply}}: la pieza recibe una cavidad de fondo plano con la forma del logotipo. El logotipo se queda donde está; bórralo u ocúltalo si ya no lo necesitas. Si una pieza de otro color va a ir dentro de la cavidad, ajusta una {{ui:punch.clearance}} para que encaje.
@@ -607,6 +619,12 @@ Más información: [Exportar](chapter:files-and-saving#exportar)
 El 3MF de layerling no lleva placas propias: Bambu Studio y OrcaSlicer solo leen las placas de un 3MF junto con los ajustes del proyecto, y estos sustituirían tus propios perfiles de impresora, filamento y proceso, por eso la exportación los omite. Tras abrir el archivo pulsa **Arrange** (A) en el laminador: las piezas que ocupan casi toda la cama van una por placa. O elige {{ui:export.platesEach}} en {{ui:export.plates}} al exportar: obtienes un ZIP con un 3MF por placa, o con {{ui:export.saveToShared}} los archivos sueltos en la carpeta del servidor.
 
 Más información: [Exportar](chapter:files-and-saving#exportar)
+
+### ¿Puedo diseñar algo más grande que la cama de mi impresora?
+
+Sí: en {{ui:workspace.title}}, en {{ui:workspace.workplane}}, la lista {{ui:workspace.size}} llega hasta 2000 × 2000 mm, y en {{ui:workspace.width}} y {{ui:workspace.length}} puedes poner hasta 5000 mm. Para imprimirlo, haz primero una copia con {{ui:dashboard.openCopy}} en el menú del diseño en la página de inicio, porque los pasos siguientes separan las piezas. En la copia elige tu impresora en el mismo sitio, en {{ui:workspace.printer}}: cada placa de impresión tiene entonces el tamaño de su cama. Selecciona la pieza que sea demasiado grande y córtala con {{ui:split.modeFit}} en {{ui:editor.tool.split}}. Después, sin nada seleccionado, haz clic en {{ui:editor.tool.buildPlates}} y, en la barra, en {{ui:plates.arrange}}; lo que no cabe en una placa se queda donde está, y [[D]] baja las piezas seleccionadas que quedan en el aire.
+
+Más información: [Placas de impresión](chapter:view-and-workplane#placas-de-impresion)
 
 ### ¿Cómo llegan mis colores al laminador?
 

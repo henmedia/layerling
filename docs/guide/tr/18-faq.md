@@ -414,6 +414,12 @@ Bir silindirin tek bir çapı vardır; bu nedenle {{ui:inspector.keepProportions
 
 Daha fazla bilgi: [Şeklin ayarları](chapter:shapes#the-shape-s-settings)
 
+### Fare tekerleğini çevirdiğimde parçamın boyutu değişiyor. Bunu nasıl önlerim?
+
+Bir sayı alanına tıkladıktan sonra, imleç alanın üzerinde olduğu sürece fare tekerleği sayıyı değiştirir; [[Ctrl]] ile küçük adımlarla. Yazdıktan sonra boş bir yere tıklayın, alan artık tepki vermez. Boyutu kalıcı olarak korumak için parçayı seçin ve ayarların üstündeki kalkana ({{ui:contextMenu.lockShape}}) tıklayın ya da [[Ctrl]]+[[Shift]]+[[L]] tuşlarına basın: parça yine taşınabilir, döndürülebilir ve gruplanabilir, ama boyutunu korur. Aynı tıklama veya kısayol kilidi açar.
+
+Daha fazla bilgi: [Seçme](chapter:select-and-arrange#selecting)
+
 ### Gruplama neden başarısız oluyor veya sonuçta neden boşluklar var?
 
 Ya bir parça kapalı değildir (mesaj bunu belirtir) ya da iki parça gerçekte birbirine değmeden neredeyse birleşiyordur. Grubu çözün, parçaları tam olarak hizalayın veya bir boyutu ya da konumu biraz değiştirip tekrar gruplayın. İçe aktarılan ağları kesme sınırının üzerindeki çok yoğun ağlar hiç birleştirilmez.
@@ -570,6 +576,12 @@ Yazıyı, gömülmesini istediğiniz derinlik kadar parçanın içine girecek ve
 
 Ayrıntılar: [Bir gövdeyi diğerinden kesip çıkarma](chapter:solids-and-holes#cutting-one-body-out-of-another)
 
+### Tüm şekillerin ve ayarlarının bir listesi var mı?
+
+Evet. [Şekil kataloğu (PDF)](https://layerling.com/downloads/layerling-shapes-tr.pdf) kitaplıktaki her şekli tüm ayarlarıyla listeler: başlangıç değeri, aralığı ve ne yaptığı. Her sürümde yeniden oluşturulur.
+
+Daha fazla bilgi: [Tüm şekillere bir bakış](chapter:shapes#tuem-sekillere-bir-bak-s)
+
 ### Bir logoyu bir parçanın içine belirli bir derinliğe kadar nasıl gömerim?
 
 Logoyu — örneğin bir eskizi veya içe aktarılmış bir SVG'yi — içine gireceği yüzeyin önüne, örneğin bir kapağın üstüne yerleştirin; ikisinin birbirine dokunması gerekmez. Önce logoyu, sonra parçayı seçin ve {{ui:editor.tool.punch}} aracına tıklayın. {{ui:punch.depthLimit}} seçeneğini seçin, {{ui:punch.depth}} değerini örneğin 1 mm olarak ayarlayın ve {{ui:punch.apply}} düğmesine tıklayın: parçada logo biçiminde düz tabanlı bir cep oluşur. Logo yerinde kalır; artık ihtiyacınız yoksa silin veya gizleyin. Cebin içine ikinci bir renkte parça oturacaksa, yerine sığması için bir {{ui:punch.clearance}} ayarlayın.
@@ -607,6 +619,12 @@ Daha fazla bilgi: [Dışa aktarma](chapter:files-and-saving#exporting)
 layerling'in 3MF dosyası kendi plakalarını taşımaz: Bambu Studio ve OrcaSlicer bir 3MF'teki plakaları yalnızca proje ayarlarıyla birlikte okur, bu ayarlar da kendi yazıcı, filament ve işlem profillerinizin yerine geçeceği için dışa aktarma bunları dosyaya koymaz. Dosyayı açtıktan sonra dilimleyicide **Arrange** (A) tuşuna basın: tablanın çoğunu kaplayan parçalar plaka başına bir tane yerleşir. Ya da dışa aktarırken {{ui:export.plates}} altında {{ui:export.platesEach}} seçeneğini seçin: tabla başına bir 3MF içeren bir ZIP ya da {{ui:export.saveToShared}} ile sunucu klasöründe ayrı dosyalar alırsınız.
 
 Daha fazla bilgi: [Dışa aktarma](chapter:files-and-saving#exporting)
+
+### Yazıcımın tablasından daha büyük bir şey tasarlayabilir miyim?
+
+Evet: {{ui:workspace.title}} penceresinde, {{ui:workspace.workplane}} bölümündeki {{ui:workspace.size}} listesi 2000 × 2000 mm'ye kadar çıkar; {{ui:workspace.width}} ve {{ui:workspace.length}} alanlarına ise en fazla 5000 mm yazabilirsiniz. Yazdırmak için önce başlangıç sayfasında tasarımın menüsündeki {{ui:dashboard.openCopy}} ile bir kopya oluşturun, çünkü sonraki adımlar parçaları birbirinden ayırır. Kopyada aynı yerdeki {{ui:workspace.printer}} listesinden yazıcınızı seçin: her baskı tablası o zaman yazıcınızın tablası kadar olur. Çok büyük bir parçayı seçip {{ui:editor.tool.split}} aracındaki {{ui:split.modeFit}} seçeneğiyle bölün. Ardından hiçbir şey seçili değilken {{ui:editor.tool.buildPlates}} düğmesine, sonra çubuktaki {{ui:plates.arrange}} düğmesine tıklayın; bir tablaya sığmayan olduğu yerde kalır, [[D]] ise havada duran seçili parçaları aşağı indirir.
+
+Daha fazla bilgi: [Baskı tablaları](chapter:view-and-workplane#bask-tablalar)
 
 ### Renklerim dilimleyiciye nasıl aktarılır?
 

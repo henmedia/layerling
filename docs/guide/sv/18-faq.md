@@ -414,6 +414,12 @@ En cylinder har bara en diameter, så varje handtag ändrar båda sidorna samtid
 
 Mer: [Formens inställningar](chapter:shapes#formens-instaellningar)
 
+### Storleken på min del ändras när jag rullar mushjulet. Hur hindrar jag det?
+
+När du har klickat i ett talfält ändrar mushjulet talet så länge pekaren är över fältet, med [[Ctrl]] i små steg. Klicka på en tom plats när du har skrivit, så reagerar fältet inte längre. Vill du skydda storleken varaktigt markerar du delen och klickar på skölden högst upp i inställningarna ({{ui:contextMenu.lockShape}}) eller trycker [[Ctrl]]+[[Skift]]+[[L]]: delen kan fortfarande flyttas, vridas och grupperas, men behåller sin storlek. Samma klick eller kortkommando låser upp den.
+
+Mer: [Markera](chapter:select-and-arrange#selecting)
+
 ### Varför misslyckas grupperingen, eller varför har resultatet glipor?
 
 Antingen är en del inte sluten, och då anger meddelandet vilken, eller så möts två delar nästan utan att röra vid varandra på riktigt. Dela upp gruppen, rikta in delarna exakt eller ändra en storlek eller en position lite, och gruppera igen. Mycket täta mesh över gränsen för att skära i importerade mesh slås inte ihop alls.
@@ -570,6 +576,12 @@ Placera texten så att den når lika djupt in i delen som den ska vara infälld,
 
 Mer: [Skära ut en kropp ur en annan](chapter:solids-and-holes#cutting-one-body-out-of-another)
 
+### Finns det en lista över alla former och deras inställningar?
+
+Ja. [Formkatalogen (PDF)](https://layerling.com/downloads/layerling-shapes-sv.pdf) visar varje form i biblioteket med alla inställningar: startvärde, hur långt den går och vad den gör. Den skapas på nytt vid varje version.
+
+Mer: [Alla former i en överblick](chapter:shapes#alla-former-i-en-oeverblick)
+
 ### Hur fäller jag in en logotyp till ett bestämt djup i en del?
 
 Placera logotypen, till exempel en skiss eller en importerad SVG, framför ytan den ska in i, till exempel ovanför ett lock; de två behöver inte röra vid varandra. Markera först logotypen, sedan delen, och klicka på {{ui:editor.tool.punch}}. Välj {{ui:punch.depthLimit}}, ange {{ui:punch.depth}}, till exempel 1 mm, och klicka på {{ui:punch.apply}}: delen får en ficka med plan botten i logotypens form. Logotypen ligger kvar där den är; ta bort eller dölj den om du inte längre behöver den. Ska en bit i en andra färg ligga i fickan, ange ett {{ui:punch.clearance}} så att den passar i.
@@ -607,6 +619,12 @@ Mer: [Exportera](chapter:files-and-saving#exportera)
 layerlings 3MF har inga egna plattor: Bambu Studio och OrcaSlicer läser bara plattorna i en 3MF tillsammans med projektinställningarna, och de skulle ersätta dina egna skrivar-, filament- och processprofiler, så exporten utelämnar dem. Tryck på **Arrange** (A) i slicern när filen är öppnad: delar som tar det mesta av byggplattan hamnar en per platta. Eller välj {{ui:export.platesEach}} under {{ui:export.plates}} vid exporten: då får du en ZIP med en 3MF per platta, eller med {{ui:export.saveToShared}} de enskilda filerna i servermappen.
 
 Mer: [Exportera](chapter:files-and-saving#exportera)
+
+### Kan jag designa något som är större än min skrivares platta?
+
+Ja: i {{ui:workspace.title}} under {{ui:workspace.workplane}} går listan {{ui:workspace.size}} upp till 2000 × 2000 mm, och i {{ui:workspace.width}} och {{ui:workspace.length}} kan du skriva upp till 5000 mm. När du vill skriva ut gör du först en kopia med {{ui:dashboard.openCopy}} i designens meny på startsidan, för nästa steg flyttar isär delarna. I kopian väljer du din skrivare på samma ställe under {{ui:workspace.printer}}: då är varje byggplatta lika stor som skrivarens. Markera en del som är för stor och dela den med {{ui:split.modeFit}} i {{ui:editor.tool.split}}. Klicka sedan, utan att något är markerat, på {{ui:editor.tool.buildPlates}} och i listen på {{ui:plates.arrange}}; det som inte får plats på en platta står kvar där det är, och [[D]] sänker ned markerade delar som hänger i luften.
+
+Mer: [Byggplattor](chapter:view-and-workplane#byggplattor)
 
 ### Hur får jag in mina färger i slicern?
 

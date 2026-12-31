@@ -129,6 +129,7 @@ AI berfungsi menggunakan fungsi yang sama seperti anda, melalui laluan yang sama
 | `layerling_make_adapter` | membuat penyesuai antara dua badan: badan baharu dari hujung yang satu ke hujung yang lain, padat atau dengan laluan (Penyesuai) |
 | `layerling_cookie_cutter` | membuat pemotong biskut daripada objek: dinding dengan tepi pemotong dan bingkai di sekeliling garis luar terpantul (Pemotong biskut) |
 | `layerling_flexi_joints` | memotong jasad rata kepada pautan dengan sendi bercetak terus di tempat yang berayun ke sisi atau melipat ke atas dan ke bawah (Sendi fleksibel) |
+| `layerling_jigsaw_puzzle` | memotong badan rata dengan apa-apa garis luar menjadi kepingan puzzle, bersama cat dan bahagian timbulnya, dengan dulang dan nombor di belakang jika dikehendaki (Puzzle) |
 | `layerling_make_lid` | membuat penutup untuk jasad yang terbuka di atas: ditolak masuk, menutup bahagian atas atau rata, dengan padanan pilihan anda dan magnet jika mahu (Penutup) |
 | `layerling_make_mold` | membuat acuan atau dadu daripada model induk: acuan dua bahagian untuk tuangan (juga empat bahagian, dituang melalui kelim, dengan lubang sumbu), kotak tuangan silikon, acuan kulit silikon bersama cangkerangnya, acuan teras untuk bekas, dua bekas untuk menuang separuh bahagian acuan, acuan tuangan slip plaster berkeping dengan kotak bercetak untuk menuangnya, acuan terbuka, atau cop dan dadu untuk kepingan; ia menjawab dengan bahan yang perlu dibancuh (Acuan & dadu) |
 | `layerling_bar_between_points` | membuat batang antara dua titik, iaitu silinder dengan diameter dan panjang yang melepasi setiap titik (Batang di sepanjang ukuran) |
@@ -167,6 +168,7 @@ AI berfungsi menggunakan fungsi yang sama seperti anda, melalui laluan yang sama
 | `layerling_show_overhangs` | menghidupkan atau mematikan lorekan juluran, menetapkan sudut dan melaporkan bagi setiap jasad luas kawasan yang memerlukan sokongan |
 | `layerling_estimate_print` | menganggarkan isi padu, berat dan filamen bagi pilihan atau keseluruhan reka bentuk: untuk jasad pepejal, dan sebagai anggaran kasar dengan dinding dan pengisian seperti tetingkap eksport |
 | `layerling_check_clearance` | menyemak sebelum mencetak bahagian mana yang bertindih, bersentuhan atau menghampiri kurang daripada jurang minimum (Semak kelegaan), termasuk bahagian berasingan bagi satu objek, dan berapa banyak ruang di sisi penutup yang tertutup |
+| `layerling_fit_piece` | memotong tempat dua bahagian masuk antara satu sama lain daripada kedua-duanya, sebagai dua kepingan kecil untuk dicetak dahulu (Buat kepingan uji) |
 | `layerling_printer_play` | membaca, menetapkan atau mengosongkan kelonggaran pencetak ({{ui:workspace.printerPlay}} dalam tetapan) dan meletakkan ujian padanan yang mengukurnya |
 | `layerling_brick_fit_test` | {{ui:library.section.bricks}}: {{ui:workspace.fitTestMake}} |
 | `layerling_pipe_test_rings` | {{ui:shape.pipeFitting}}: {{ui:pipeFitting.testRings}} |
@@ -197,7 +199,7 @@ AI berfungsi menggunakan fungsi yang sama seperti anda, melalui laluan yang sama
 | `layerling_delete_custom_shape` | membuang bentuk tersuai; jasad yang telah dimasukkan kekal |
 | `layerling_show_workplane` | menyembunyikan dan memaparkan plat bersama gridnya, contohnya untuk gambar bahagian bawah (paparan sahaja) |
 | `layerling_focus_mode` | menghidupkan dan mematikan mod fokus: menyembunyikan baris tajuk dan pengaki untuk ruang yang lebih luas (bingkai editor sahaja) |
-| `layerling_view_mode` | menghidupkan dan mematikan pratonton (bar dan panel hilang, satah kerja kekal) atau persembahan (model sahaja, skrin penuh); menyimpan satu pusingan sebagai video atau GIF bergerak; memberikan persembahan latar belakangnya sendiri; menunjukkan teks di sebelah model |
+| `layerling_view_mode` | menghidupkan dan mematikan pratonton (bar dan panel hilang, satah kerja kekal) atau persembahan (model sahaja, skrin penuh); menyimpan satu pusingan sebagai video atau GIF bergerak; memberikan persembahan latar belakangnya sendiri; menunjukkan teks di sebelah model; menjarakkan bahagian dalam paparan terurai |
 | `layerling_detail_level` | membaca atau menetapkan tahap perincian editor atau lakaran: berapa banyak panduan dilukis di sekeliling model (paparan sahaja) |
 | `layerling_set_section_view` | memotong paparan secara terbuka sepanjang satah untuk melihat bahagian dalam (paparan sahaja, tiada apa yang dipotong sebenar) |
 | `layerling_measurements` | memaparkan atau menyembunyikan ukuran pita ukur dan menyenaraikannya bersama panjangnya, menyembunyikan atau memaparkan saiz di sekeliling pilihan seperti [[Q]], dan menaip panjang untuk salah satunya, yang mengalihkan jasad di hujungnya seperti klik pada nombornya |

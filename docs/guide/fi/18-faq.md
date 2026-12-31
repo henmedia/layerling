@@ -414,6 +414,12 @@ Sylinterillä on yksi halkaisija, joten jokainen kahva muuttaa molempia puolia y
 
 Lisätietoja: [Muodon asetukset](chapter:shapes#the-shape-s-settings)
 
+### Osani koko muuttuu, kun pyöritän hiiren rullaa. Miten estän sen?
+
+Kun olet napsauttanut numerokenttää, hiiren rulla muuttaa sen lukua niin kauan kuin osoitin on kentän päällä, [[Ctrl]] pohjassa pienin askelin. Napsauta kirjoittamisen jälkeen tyhjää kohtaa, niin kenttä ei enää reagoi. Jos haluat suojata koon pysyvästi, valitse osa ja napsauta kilpeä asetusten yläreunassa ({{ui:contextMenu.lockShape}}) tai paina [[Ctrl]]+[[Shift]]+[[L]]: osaa voi yhä siirtää, kiertää ja ryhmitellä, mutta sen koko säilyy. Sama napsautus tai pikanäppäin avaa lukituksen.
+
+Lisätietoja: [Valitseminen](chapter:select-and-arrange#selecting)
+
 ### Miksi ryhmittely epäonnistuu tai tulokseen jää rakoja?
 
 Joko jokin osa ei ole suljettu, minkä ilmoitus nimeää, tai kaksi osaa melkein kohtaa toisensa koskettamatta kunnolla. Pura ryhmä, tasaa osat tarkasti tai muuta kokoa tai sijaintia hieman ja ryhmitä uudelleen. Hyvin tiheitä verkkoja, jotka ylittävät tuotujen verkkojen leikkausrajan, ei yhdistetä lainkaan.
@@ -570,6 +576,12 @@ Aseta teksti niin, että se ulottuu kappaleeseen niin syvälle kuin haluat sen u
 
 Lisätietoja: [Kappaleen leikkaaminen pois toisesta](chapter:solids-and-holes#cutting-one-body-out-of-another)
 
+### Onko olemassa luetteloa kaikista muodoista ja niiden asetuksista?
+
+Kyllä. [Muotoluettelo (PDF)](https://layerling.com/downloads/layerling-shapes-fi.pdf) esittelee kirjaston jokaisen muodon kaikkine asetuksineen: alkuarvon, arvoalueen ja vaikutuksen. Se tehdään uudelleen jokaisen julkaisun yhteydessä.
+
+Lisätietoja: [Kaikki muodot yhdellä silmäyksellä](chapter:shapes#kaikki-muodot-yhdellae-silmaeyksellae)
+
 ### Miten upotan logon kappaleeseen tiettyyn syvyyteen?
 
 Aseta logo, esimerkiksi luonnos tai tuotu SVG, sen pinnan eteen, johon sen pitää tulla, vaikkapa kannen yläpuolelle; kappaleiden ei tarvitse koskettaa toisiaan. Valitse ensin logo, sitten kappale, ja napsauta työkalua {{ui:editor.tool.punch}}. Valitse {{ui:punch.depthLimit}}, aseta {{ui:punch.depth}}, esimerkiksi 1 mm, ja napsauta {{ui:punch.apply}}: kappaleeseen tulee logon muotoinen tasapohjainen tasku. Logo jää paikalleen; poista tai piilota se, jos et enää tarvitse sitä. Jos taskuun tulee toisen värinen osa, aseta {{ui:punch.clearance}}, jotta se mahtuu sisään.
@@ -607,6 +619,12 @@ Lisätietoja: [Vienti](chapter:files-and-saving#exporting)
 layerlingin 3MF ei sisällä omia alustoja: Bambu Studio ja OrcaSlicer lukevat alustat 3MF-tiedostosta vain yhdessä sen projektiasetusten kanssa, ja ne korvaisivat omat tulostin-, filamentti- ja prosessiprofiilisi, joten vienti jättää ne pois. Paina tiedoston avaamisen jälkeen viipalointiohjelmassa **Arrange** (A): kappaleet, jotka vievät suurimman osan pöydästä, menevät yksi kullekin alustalle. Tai valitse viennissä kohdassa {{ui:export.plates}} {{ui:export.platesEach}}: saat ZIP-tiedoston, jossa on yksi 3MF alustaa kohden, tai toiminnolla {{ui:export.saveToShared}} yksittäiset tiedostot palvelinkansioon.
 
 Lisätietoja: [Vienti](chapter:files-and-saving#exporting)
+
+### Voinko suunnitella jotain tulostimeni alustaa suurempaa?
+
+Kyllä: ikkunan {{ui:workspace.title}} osiossa {{ui:workspace.workplane}} luettelo {{ui:workspace.size}} ulottuu kokoon 2000 × 2000 mm, ja kenttiin {{ui:workspace.width}} ja {{ui:workspace.length}} voit kirjoittaa enintään 5000 mm. Kun haluat tulostaa, tee ensin kopio aloitussivulla suunnitelman valikon kohdasta {{ui:dashboard.openCopy}}, sillä seuraavat vaiheet siirtävät osat erilleen. Valitse kopiossa tulostimesi samassa paikassa kohdasta {{ui:workspace.printer}}: jokainen tulostusalusta on silloin tulostimesi alustan kokoinen. Valitse liian suuri osa ja leikkaa se työkalun {{ui:editor.tool.split}} tilassa {{ui:split.modeFit}}. Napsauta sitten, kun mitään ei ole valittuna, painiketta {{ui:editor.tool.buildPlates}} ja palkissa painiketta {{ui:plates.arrange}}; se, mikä ei mahdu alustalle, jää paikalleen, ja [[D]] laskee alas valitut osat, jotka jäävät ilmaan.
+
+Lisätietoja: [Tulostusalustat](chapter:view-and-workplane#tulostusalustat)
 
 ### Miten värini siirtyvät viipalointiohjelmaan?
 

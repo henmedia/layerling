@@ -8,6 +8,7 @@ import { findChromium } from "./find-chromium.mjs";
 import { scenes as guideScenes } from "./guide-scenes.mjs";
 import { guideFeatureScenes, settingScenes, toolScenes } from "./guide-tool-scenes.mjs";
 import { isMainScript } from "./is-main-script.mjs";
+import { lowerPriority } from "./share-the-machine.mjs";
 
 // Takes the guide's pictures from the running program, once per language.
 //
@@ -345,6 +346,7 @@ async function run(edgePath, language, port) {
 }
 
 if (isMainScript(import.meta.url)) {
+  lowerPriority();
   const EDGE = findChromium(["EDGE_PATH", "CHROME_PATH"]);
   if (!EDGE) {
     console.error("[guide-screenshots] No Chromium/Edge browser found. Set EDGE_PATH or CHROME_PATH.");

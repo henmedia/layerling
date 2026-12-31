@@ -26,12 +26,12 @@ summary: คลังรูปทรง การกำหนดขนาดด�
 - **{{ui:library.section.holes}}:** {{ui:shape.counterbore}} และ {{ui:shape.countersink}} สำหรับหัวสกรู, {{ui:shape.teardrop}} สำหรับรูแนวนอน และ {{ui:shape.port}} สำหรับช่องเสียบ USB, HDMI, DisplayPort และ RJ45 ส่วน {{ui:threadInsert.title}} และ {{ui:magnetPocket.title}} จะเจาะรูลงในชิ้นงานที่คุณเลือกโดยตรง โดยไม่ได้ลากเข้ามาวางในการออกแบบ {{ui:shape.keyhole}} ช่วยให้แขวนชิ้นงานกับตะปูหรือสกรูบนผนังได้
 - **{{ui:library.section.connections}}:** {{ui:shape.thread}} (แกนเกลียว สกรู น็อต และรูต๊าปเกลียว), {{ui:shape.washer}} (ISO 7089), {{ui:shape.finishingWasher}} สำหรับรองใต้สกรูหัวจม, {{ui:shape.turningKnob}} (ทรงดาว ทรงปีก ทรงเข็มชี้ หรือร่องกลมสำหรับโบลท์ น็อต ปลอกเกลียว หรือเพลาสำเร็จรูป), {{ui:shape.hinge}} แบบพิมพ์พร้อมใช้งานทันที (print-in-place), {{ui:shape.foldingHandle}} (มือจับสำหรับหิ้วที่พับแบนได้ พิมพ์พร้อมใช้งานทันที), {{ui:shape.dovetail}} และ {{ui:shape.pipeClamp}} อ่านเพิ่มเติมได้ใน [เกลียวและกลไก](chapter:threads-and-mechanics)
 - **{{ui:library.section.enclosure}}:** {{ui:shape.screwBoss}} สำหรับพุกทองเหลืองแบบให้ความร้อนและสกรูเกลียวปล่อย, {{ui:shape.snapFit}} พร้อมตัวล็อก, {{ui:shape.latch}} และ {{ui:shape.rib}} หรือครีบเสริมแรง อ่านเพิ่มเติมได้ใน [เกลียวและกลไก](chapter:threads-and-mechanics)
-- **{{ui:library.section.mechanics}}:** {{ui:shape.spring}}, {{ui:shape.gear}}, {{ui:shape.wormGearSet}}, {{ui:shape.hirth}}, {{ui:shape.pulley}}, {{ui:shape.ropePulley}} และ {{ui:shape.bearing}}
+- **{{ui:library.section.mechanics}}:** {{ui:shape.spring}}, {{ui:shape.gear}}, {{ui:shape.wormGearSet}}, {{ui:shape.hirth}}, {{ui:shape.pulley}}, {{ui:shape.ropePulley}}, {{ui:shape.knurl}} สำหรับทำลวดลายกันลื่นที่ด้ามจับ และ {{ui:shape.bearing}}
 - **{{ui:library.section.machineParts}}:** {{ui:shape.stepperMotor}} คือมอเตอร์ NEMA 17 ขนาดจริงสำหรับสร้างขายึดหรือเคสรอบตัว {{ui:shape.linearRail}} คือราง MGN9 หรือ MGN12 ขนาดจริงพร้อมแคร่
 - **{{ui:library.section.systems}}:** กล่องและแผ่นฐาน {{ui:shape.gridfinity}}, {{ui:shape.toolInsert}}, {{ui:shape.sbcBoard}} ซึ่งเป็นบอร์ดคอมพิวเตอร์ขนาดจริงเพื่อใช้ออกแบบเคสครอบ, {{ui:shape.fan}} ทั้งพัดลมหอยโข่ง (radial blower) และพัดลมแกน (axial fan) ที่รูสกรูและช่องลมสามารถเจาะทะลุผนังได้, {{ui:shape.vesaPlate75}}, {{ui:shape.energyChain}} และ {{ui:shape.marbleTrack}} สำหรับต่อเป็นทางวิ่งลูกแก้ว
 - **{{ui:library.section.wallSystem}}:** {{ui:shape.skadis}}, {{ui:shape.skadisBin}}, {{ui:shape.skadisCup}} และ {{ui:shape.skadisBoard}} สำหรับแผ่นเพ็กบอร์ดที่มีร่อง 5 × 15 mm บนกริด 40 mm รวมถึง {{ui:shape.skadisRail}}, {{ui:shape.skadisRailPeg}}, {{ui:shape.skadisOpenGrid}}, {{ui:shape.skadisOpenGridSnap}}, {{ui:shape.skadisOpenGridConnector}}, {{ui:shape.skadisTClip}}, {{ui:shape.skadisTClipSeat}}, {{ui:shape.skadisJoiner}}, {{ui:shape.skadisEdgeJoiner}} และ {{ui:shape.skadisSnapPeg}} และ {{ui:shape.frenchCleat}} และ {{ui:shape.shelfConnector}} สำหรับผนังทุกแบบ อ่านเพิ่มเติมได้ใน [เกลียวและกลไก](chapter:threads-and-mechanics)
 - **{{ui:library.section.lettering}}:** {{ui:shape.text}} รวมถึงแบบโค้งตามส่วนโค้งวงกลมหรือเส้นโค้งของคุณเอง, {{ui:shape.braille}}, {{ui:shape.nameTag}}, {{ui:shape.iconTag}} และ {{ui:shape.qrCode}} อ่านเพิ่มเติมได้ใน [ข้อความ](chapter:text)
-- **{{ui:library.section.decorative}}:** {{ui:shape.star}}, {{ui:shape.heart}}, {{ui:shape.crescent}}, {{ui:shape.knurl}} สำหรับทำลวดลายกันลื่นที่ด้ามจับ {{ui:shape.patties}} แผ่นที่มีลวดลายสำหรับทำแผ่นฉลุลายและตราปั๊ม และ {{ui:shape.pictureFrame}}
+- **{{ui:library.section.decorative}}:** {{ui:shape.star}}, {{ui:shape.heart}}, {{ui:shape.crescent}}, {{ui:shape.patties}} แผ่นที่มีลวดลายสำหรับทำแผ่นฉลุลายและตราปั๊ม และ {{ui:shape.pictureFrame}}
 - **{{ui:library.section.helpers}}:** {{ui:shape.ruler}} ซึ่งเป็นเครื่องมือวัดเพียงอย่างเดียวและจะไม่ปรากฏในการส่งออกไฟล์
 - **{{ui:library.section.architecture}}:** {{ui:shape.archPart}} (ในเก้าสไตล์สำหรับหน้าต่าง ประตู หลังคา และป้าย), {{ui:shape.houseRoof}}, {{ui:shape.corrugatedSheet}}, {{ui:shape.windowFrame}}, {{ui:shape.cagedLadder}}, {{ui:shape.latticeTower}}, {{ui:shape.entryStairs}} และ {{ui:shape.gratingPlatform}}
 - **{{ui:library.section.bricks}}:** ตัวต่อแบบสวมเข้ากันที่ใช้ระยะปุ่มทั่วไป ในทุกขนาด: {{ui:brick.entry.plate}}, {{ui:brick.entry.tile}}, {{ui:brick.entry.jumper}}, {{ui:brick.entry.corner}}, {{ui:brick.entry.baseplate}}, {{ui:shape.brick}}, ตัวต่อลาด, {{ui:brick.entry.ridge}}, {{ui:brick.entry.round}}, {{ui:brick.entry.cone}}, {{ui:brick.entry.arch}}, {{ui:brick.entry.steps}}, {{ui:brick.entry.gutter}}, {{ui:brick.type.figure}}, {{ui:brick.type.movingFigure}}, {{ui:brick.entry.pinHole}} รวมถึงตัวต่อขนาดใหญ่และขนาดมินิ
@@ -59,6 +59,8 @@ summary: คลังรูปทรง การกำหนดขนาดด�
 ## รูปทรงทั้งหมดโดยสรุป
 
 รวมรูปทรงทั้งหมดในคลังแบ่งตามหมวดหมู่ พร้อมภาพและชื่อของแต่ละรูปทรง ปุ่มเหนือรายการใช้พิมพ์ภาพรวมนี้แยกต่างหากหรือบันทึกเป็นไฟล์ PDF โดยในหน้าพิมพ์จะมีเส้นสำหรับจดบันทึกเพิ่มเติมใต้แต่ละรูปทรง
+
+รูปทรงทุกแบบพร้อมการตั้งค่า ช่วงค่า และผลของแต่ละรายการ ยังมีอยู่ใน[แค็ตตาล็อกรูปทรง (PDF)](https://layerling.com/downloads/layerling-shapes-th.pdf)ด้วย
 
 {{shape-sheet}}
 
@@ -149,6 +151,7 @@ summary: คลังรูปทรง การกำหนดขนาดด�
 | {{ui:shape.hirth}} | จานข้อต่อฟันเฟืองที่ขบล็อกเข้ากับชิ้นสำเนาที่พลิกกลับด้านในมุมที่แน่นอน สลับ {{ui:prop.hirthProfile}} เป็น {{ui:hirth.profileSaw}} เพื่อทำเป็นเฟืองวงล้อหมุนทางเดียว |
 | {{ui:shape.pulley}} | มู่เล่ย์สายพานไทม์มิ่ง GT2/HTD/T5/AT5 หรือสายพานร่องวี พร้อมขอบกันตก ดุม และรูแกนมอเตอร์หรือลูกปืน เลือกชนิดร่องสายพานใน {{ui:prop.pulleyGroove}} และเพิ่มเบ้ารองลูกปืนใน {{ui:prop.pulleyBearing}} |
 | {{ui:shape.ropePulley}} | ล้อรอกที่มีร่องกลมและขอบกั้นสองด้านสำหรับเชือก สายสลิง และสายเคเบิล พร้อมตัวเลือกเพิ่ม {{ui:prop.pulleyBearing}} |
+| {{ui:shape.knurl}} | แท่งจับทรงกลมที่มีร่องกันลื่นแบบเส้นตรง ลายไขว้ หรือร่องโค้งมนสำหรับปุ่มหมุนและด้ามจับเครื่องมือ เลือกลวดลายได้ใน {{ui:prop.knurlPattern}} |
 | {{ui:shape.bearing}} | ตลับลูกปืนผิวเรียบแบบพิมพ์เสร็จในชิ้นเดียวที่มีวงแหวนคล้องกันสองวงและหมุนได้โดยไม่ต้องใช้ซัพพอร์ต เลือกขนาดมาตรฐานใน {{ui:prop.bearingPreset}} เช่น 608 แล้วปรับระยะเผื่อ {{ui:prop.bearingClearance}} ให้เหมาะกับเครื่องพิมพ์ของคุณ |
 
 **{{ui:library.section.machineParts}}**
@@ -208,7 +211,6 @@ summary: คลังรูปทรง การกำหนดขนาดด�
 | {{ui:shape.star}} | ดาวหลายแฉกสำหรับทำของตกแต่ง ตรายาง และช่องเจาะลวดลาย ปรับ {{ui:prop.starPoints}} และ {{ui:prop.starInnerSize}} เพื่อเปลี่ยนจากดาวแฉกแหลมเป็นทรงเข็มกลัดหนา |
 | {{ui:shape.heart}} | หัวใจ 3 มิติสำหรับทำของขวัญ จี้ห้อยคอ และชิ้นงานฝังลาย ค่า {{ui:prop.heartTipFillet}} ช่วยลบมุมแหลมด้านล่างให้มน และใช้เครื่องมือ {{ui:editor.tool.cookieCutter}} เพื่อเปลี่ยนเป็นพิมพ์กดคุกกี้ได้ |
 | {{ui:shape.crescent}} | พระจันทร์เสี้ยวสำหรับเครื่องประดับ จี้ และงานฝังลาย ค่า {{ui:prop.crescentThickness}} ปรับความบางหรืออวบของเสี้ยว และ {{ui:prop.crescentTipFillet}} ช่วยลบปลายแหลมทั้งสองข้างให้มน |
-| {{ui:shape.knurl}} | แท่งจับทรงกลมที่มีร่องกันลื่นแบบเส้นตรง ลายไขว้ หรือร่องโค้งมนสำหรับปุ่มหมุนและด้ามจับเครื่องมือ เลือกลวดลายได้ใน {{ui:prop.knurlPattern}} |
 | {{ui:shape.patties}} | แผ่นที่เรียงเต็มไปด้วยรูเจาะซ้ำหรือลายนูน (รังผึ้ง ตาราง เส้นลายทาง หัวใจ) สำหรับทำแผ่นฉลุลาย ตะแกรง และตรายาง เลือกรูปแบบใน {{ui:prop.pattiesPattern}} และ {{ui:prop.pattiesMode}} |
 | {{ui:shape.pictureFrame}} | กรอบรูปที่พิมพ์ได้พร้อมบ่าหลุมด้านหลัง แผ่นปิดหลัง ขาตั้ง หรือหูแขวนผนัง สำหรับใส่ภาพถ่ายและภาพพิมพ์แสงทะลุ |
 

@@ -414,6 +414,12 @@ A hengernek egyetlen átmérője van, ezért minden fogantyú egyszerre változt
 
 Bővebben: [Az alakzat beállításai](chapter:shapes#az-alakzat-beallitasai)
 
+### Az egér görgőjének forgatásakor megváltozik az elem mérete. Hogyan akadályozhatom meg?
+
+Ha belekattintottál egy számmezőbe, az egér görgője módosítja a számot, amíg a mutató a mező felett van, a [[Ctrl]] billentyűvel kis lépésekben. A beírás után kattints egy üres helyre, és a mező többé nem reagál. A méret tartós védelméhez jelöld ki az elemet, és kattints a pajzsra a beállítások tetején ({{ui:contextMenu.lockShape}}), vagy nyomd meg a [[Ctrl]]+[[Shift]]+[[L]] kombinációt: az elem továbbra is mozgatható, forgatható és csoportosítható, de a mérete megmarad. Ugyanaz a kattintás vagy billentyűkombináció oldja fel.
+
+Bővebben: [Kijelölés](chapter:select-and-arrange#selecting)
+
 ### Miért nem sikerül a csoportosítás, vagy miért vannak rések az eredményben?
 
 Vagy valamelyik rész nem zárt, ezt az üzenet meg is nevezi, vagy két rész majdnem összeér, de valójában nem érinti egymást. Bontsd fel a csoportot, igazítsd pontosan egymáshoz a részeket, vagy változtass kicsit egy méreten vagy pozíción, és csoportosíts újra. Az importált hálók vágásának határát meghaladó, nagyon sűrű hálókat egyáltalán nem egyesíti.
@@ -570,6 +576,12 @@ Helyezd el a szöveget úgy, hogy olyan mélyen nyúljon az alkatrészbe, amilye
 
 Bővebben: [Egy test kivágása egy másikból](chapter:solids-and-holes#cutting-one-body-out-of-another)
 
+### Van lista az összes alakzatról és a beállításaikról?
+
+Igen. Az [alakzatkatalógus (PDF)](https://layerling.com/downloads/layerling-shapes-hu.pdf) a könyvtár minden alakzatát felsorolja az összes beállítással: a kezdőértékkel, a tartománnyal és a hatással. Minden kiadáskor újra elkészül.
+
+Bővebben: [Minden alakzat egy pillantással](chapter:shapes#minden-alakzat-egy-pillantassal)
+
 ### Hogyan süllyeszthetek egy logót adott mélységig egy alkatrészbe?
 
 Helyezd a logót, például egy vázlatot vagy importált SVG-t, az elé a felület elé, amelybe bele kell kerülnie, például egy fedél fölé; a kettőnek nem kell érintkeznie. Először a logót jelöld ki, aztán az alkatrészt, és kattints a(z) {{ui:editor.tool.punch}} gombra. Válaszd a(z) {{ui:punch.depthLimit}} opciót, állítsd be a(z) {{ui:punch.depth}} értékét, például 1 mm-re, és kattints a(z) {{ui:punch.apply}} gombra: az alkatrész lapos fenekű, logó alakú zsebet kap. A logó a helyén marad; töröld vagy rejtsd el, ha már nincs rá szükséged. Ha egy második színű darabnak kell a zsebbe kerülnie, állíts be egy {{ui:punch.clearance}} értéket, hogy beleilljen.
@@ -607,6 +619,12 @@ Bővebben: [Exportálás](chapter:files-and-saving#exportalas)
 A layerling 3MF-je nem hordoz saját lapokat: a Bambu Studio és az OrcaSlicer a lapokat csak a projektbeállításokkal együtt olvassa be egy 3MF-ből, ezek viszont felülírnák a saját nyomtató-, filament- és folyamatprofilodat, ezért az export kihagyja őket. A fájl megnyitása után nyomd meg a szeletelőben az **Arrange** (A) gombot: a nyomtatótér nagy részét kitöltő darabok egyenként kerülnek egy lapra. Vagy válaszd exportáláskor a {{ui:export.plates}} alatt a {{ui:export.platesEach}} lehetőséget: kapsz egy ZIP-et tárgyasztalonként egy 3MF-fel, vagy a(z) {{ui:export.saveToShared}} gombbal az egyes fájlokat a szervermappában.
 
 Bővebben: [Exportálás](chapter:files-and-saving#exportalas)
+
+### Tervezhetek a nyomtatóm tárgyasztalánál nagyobb dolgot?
+
+Igen: a {{ui:workspace.title}} ablakban, a {{ui:workspace.workplane}} részben a {{ui:workspace.size}} lista 2000 × 2000 mm-ig terjed, a {{ui:workspace.width}} és a {{ui:workspace.length}} mezőbe pedig legfeljebb 5000 mm-t írhatsz. Nyomtatáshoz először készíts másolatot a kezdőlapon, a terv menüjében: {{ui:dashboard.openCopy}}, mert a következő lépések széthúzzák az alkatrészeket. A másolatban ugyanitt, a {{ui:workspace.printer}} mezőben válaszd ki a nyomtatódat: ekkor minden tárgyasztal akkora lesz, mint a nyomtatódé. A túl nagy alkatrészt jelöld ki, és vágd szét a {{ui:editor.tool.split}} eszköz {{ui:split.modeFit}} módjával. Ezután kijelölés nélkül kattints a {{ui:editor.tool.buildPlates}} gombra, majd a sávban az {{ui:plates.arrange}} gombra; ami nem fér el egy tárgyasztalon, a helyén marad, a [[D]] pedig leteszi a kijelölt, levegőben lógó alkatrészeket.
+
+Bővebben: [Tárgyasztalok](chapter:view-and-workplane#targyasztalok)
 
 ### Hogyan jutnak el a színeim a szeletelőbe?
 

@@ -129,6 +129,7 @@ IA lucrează cu aceleași funcții ca tine, pe aceeași cale ca operarea ta în 
 | `layerling_make_adapter` | creează un adaptor între două corpuri: un corp nou de la capătul unuia la capătul celuilalt, plin sau cu trecere (Adaptor) |
 | `layerling_cookie_cutter` | face o tăietoare de biscuiți din obiecte: un perete cu muchie tăietoare și un guler în jurul conturului oglindit (Cookie cutter) |
 | `layerling_flexi_joints` | taie un corp plat în zale cu articulații printate pe loc, care se mișcă în lateral sau se pliază în sus și în jos (Flexi joints) |
+| `layerling_jigsaw_puzzle` | taie un corp plat cu orice contur în piese de puzzle, cu culorile și părțile lui în relief, la cerere cu tavă și numere pe spate (Puzzle) |
 | `layerling_make_lid` | face un capac pentru un corp deschis în partea de sus: introdus, peste margine sau plat, cu potrivirea pe care o alegi și cu magneți dacă vrei (Lid) |
 | `layerling_make_mold` | face o matriță sau o ștanță dintr-un model: o matriță în două părți pentru turnare (și în patru părți, turnată prin linia de îmbinare, cu o gaură pentru fitil), o cutie de turnare pentru silicon, o matriță-piele din silicon cu carcasa ei, o matriță cu miez pentru un vas, două carcase în care se toarnă jumătățile unei matrițe, o matriță de ipsos din bucăți pentru turnarea barbotinei cu cutii tipărite în care se toarnă, o matriță deschisă sau o ștanță și o matriță pentru tablă; răspunde cu ce trebuie amestecat (Matriță și ștanță) |
 | `layerling_bar_between_points` | creează o bară între două puncte, un cilindru cu un diametru și o lungime cu care trece dincolo de fiecare punct (Bară de-a lungul unei măsurători) |
@@ -167,6 +168,7 @@ IA lucrează cu aceleași funcții ca tine, pe aceeași cale ca operarea ta în 
 | `layerling_show_overhangs` | pornește sau oprește hașura surplombelor, setează unghiul și raportează pentru fiecare corp suprafața care ar avea nevoie de suporturi |
 | `layerling_estimate_print` | estimează volumul, greutatea și filamentul pentru selecție sau pentru tot proiectul: pentru un corp plin și, ca estimare aproximativă, cu pereți și umplere, ca fereastra de export |
 | `layerling_check_clearance` | verifică înainte de printare ce piese se suprapun, se ating sau se apropie mai mult decât un spațiu minim (Check clearance), inclusiv piesele separate ale unui singur obiect, și cât spațiu are în lateral un capac închis |
+| `layerling_fit_piece` | decupează din două piese locul în care intră una în alta, ca două piese mici de printat mai întâi (Creează piesă de probă) |
 | `layerling_printer_play` | citește, setează sau șterge jocul imprimantei ({{ui:workspace.printerPlay}} din setări) și plasează testul de potrivire care îl măsoară |
 | `layerling_brick_fit_test` | {{ui:library.section.bricks}}: {{ui:workspace.fitTestMake}} |
 | `layerling_pipe_test_rings` | {{ui:shape.pipeFitting}}: {{ui:pipeFitting.testRings}} |
@@ -197,7 +199,7 @@ IA lucrează cu aceleași funcții ca tine, pe aceeași cale ca operarea ta în 
 | `layerling_delete_custom_shape` | elimină o formă proprie; corpurile inserate rămân |
 | `layerling_show_workplane` | ascunde și arată platforma cu grila ei, de exemplu pentru o poză a părții de dedesubt (doar vizualizarea) |
 | `layerling_focus_mode` | pornește și oprește modul de concentrare: ascunde rândul de titlu și subsolul pentru mai mult spațiu (doar cadrul editorului) |
-| `layerling_view_mode` | pornește și oprește previzualizarea (bare și panouri ascunse, planul de lucru rămâne) sau prezentarea (doar modelul, ecran complet); salvează o rotație ca video sau GIF animat; dă prezentării un fundal propriu; arată un text lângă model |
+| `layerling_view_mode` | pornește și oprește previzualizarea (bare și panouri ascunse, planul de lucru rămâne) sau prezentarea (doar modelul, ecran complet); salvează o rotație ca video sau GIF animat; dă prezentării un fundal propriu; arată un text lângă model; depărtează piesele într-o vedere explodată |
 | `layerling_detail_level` | citește sau setează nivelul de detaliu al editorului sau al schiței: câte ajutoare sunt desenate în jurul modelului (doar vizualizarea) |
 | `layerling_set_section_view` | taie vizualizarea de-a lungul unui plan ca să privești înăuntru (doar vizualizarea, nu se taie nimic) |
 | `layerling_measurements` | arată sau ascunde măsurătorile ruletei și le listează cu lungimile lor, ascunde sau arată dimensiunile din jurul selecției ca [[Q]] și introduce o lungime pentru una dintre ele, ceea ce mută corpul de la capătul ei ca un clic pe numărul ei |

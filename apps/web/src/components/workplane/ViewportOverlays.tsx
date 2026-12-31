@@ -2,6 +2,7 @@
 import { Axis3d, Crosshair, Eye, EyeOff, Maximize2, MousePointer2, Plus, Rows3, X } from "lucide-react";
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type Dispatch, type MutableRefObject, type PointerEvent as ReactPointerEvent, type ReactNode, type RefObject, type SetStateAction } from "react";
 import type { CameraTurn } from "@/lib/viewCubeTransition";
+import type { PartsApart } from "@/components/workplane/partsApart";
 import * as THREE from "three";
 import { distanceBetweenElements, type TapeElement } from "@/lib/tapeElements";
 import { disposeBoundsTree } from "three-mesh-bvh";
@@ -165,6 +166,8 @@ export type ThreeState = {
   turnWithLeftButton?: (event: PointerEvent) => void;
   /** The view cube turn under way: the camera eases to the clicked face instead of jumping. */
   cameraTurn?: CameraTurn | null;
+  /** The presentation's exploded view, while its parts are apart (partsApart.ts). */
+  partsApart?: PartsApart;
   lastOverlaySync: number;
   lastViewCubeSync: number;
   /** True while a handle of the align tool shows its preview: the drawn parts have moved then (#235). */

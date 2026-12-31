@@ -2,6 +2,7 @@
 
 import { Download, X } from "lucide-react";
 import { useEffect, useState } from "react";
+import { isEmbedded } from "@/lib/embedMode";
 import { t, type MessageKey } from "@/lib/i18n";
 import { INSTALLED_APP_QUERY, installHintKey, installHintSnoozed } from "@/lib/installHint";
 import { offlineAvailable } from "@/lib/offlineSupport";
@@ -43,8 +44,9 @@ export function InstallAppHint({ variant = "dashboard" }: { variant?: "dashboard
   const [fallbackKey, setFallbackKey] = useState<MessageKey>("installHint.chromium");
 
   useEffect(() => {
-    // Only where layerling really keeps itself for offline use: not in a build without a service worker, such as the Docker image.
-    if (!offlineAvailable()) return;
+    // Only where layerling really keeps itself for offline use: not in a build without a service worker, such as the Docker image,
+    // and never when embedded in another site or opened with ?embed.
+    if (!offlineAvailable() || isEmbedded()) return;
     if (runsAsInstalledApp()) {
       // Chromium, Firefox and Safari keep the storage of the app and of the browser's tabs together, so the app leaves a note for them.
       try {

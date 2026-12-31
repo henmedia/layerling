@@ -129,6 +129,7 @@ A IA trabalha com as mesmas funções que tu, pelo mesmo caminho que a tua opera
 | `layerling_make_adapter` | cria um adaptador entre dois corpos: um novo corpo da extremidade de um até à extremidade do outro, maciço ou com uma passagem (Adaptador) |
 | `layerling_cookie_cutter` | cria um cortador de bolachas a partir dos objetos: uma parede com rebordo cortante e uma aba à volta do contorno espelhado (Cookie cutter) |
 | `layerling_flexi_joints` | corta um corpo plano em elos com articulações impressas no local que oscilam para os lados ou dobram para cima e para baixo (Flexi joints) |
+| `layerling_jigsaw_puzzle` | corta um corpo plano com qualquer contorno em peças de puzzle, com as suas cores e partes em relevo e, se desejado, com tabuleiro e números no verso (Puzzle) |
 | `layerling_make_lid` | faz uma tampa para um corpo aberto em cima: encaixada por dentro, por cima ou plana, com o ajuste que escolheres e ímanes se quiseres (Lid) |
 | `layerling_make_mold` | faz um molde ou uma matriz a partir de um modelo mestre: um molde de duas partes para vazar (também em quatro partes, vazado pela junta, com furo para pavio), uma caixa de vazamento em silicone, um molde de pele em silicone com a sua concha, um molde de núcleo para um recipiente, duas caixas para vazar as metades de um molde, um molde de gesso em peças para enchimento com barbotina com caixas impressas para as vazar, um molde aberto, ou um cunho e matriz para chapa; responde com o que deves misturar (Mold & die) |
 | `layerling_bar_between_points` | cria uma barra entre dois pontos, um cilindro com um diâmetro e um comprimento que passa além de cada ponto (Barra ao longo de uma medição) |
@@ -167,6 +168,7 @@ A IA trabalha com as mesmas funções que tu, pelo mesmo caminho que a tua opera
 | `layerling_show_overhangs` | ativa ou desativa o sombreado de saliências, define o ângulo e indica para cada corpo a área que precisaria de suportes |
 | `layerling_estimate_print` | estima o volume, o peso e o filamento para a seleção ou para todo o projeto: para um corpo sólido e como estimativa aproximada com paredes e preenchimento, como a janela de exportação |
 | `layerling_check_clearance` | verifica antes de imprimir quais as partes que se sobrepõem, se tocam ou ficam mais próximas do que uma folga mínima (Check clearance), incluindo as partes separadas de um mesmo objeto, e quanto espaço tem de lado uma tampa fechada |
+| `layerling_fit_piece` | recorta de duas peças o sítio onde uma entra na outra, como duas peças pequenas para imprimir antes (Criar peça de teste) |
 | `layerling_printer_play` | lê, define ou limpa a folga da impressora ({{ui:workspace.printerPlay}} nas definições) e coloca o teste de encaixe que a mede |
 | `layerling_brick_fit_test` | {{ui:library.section.bricks}}: {{ui:workspace.fitTestMake}} |
 | `layerling_pipe_test_rings` | {{ui:shape.pipeFitting}}: {{ui:pipeFitting.testRings}} |
@@ -197,7 +199,7 @@ A IA trabalha com as mesmas funções que tu, pelo mesmo caminho que a tua opera
 | `layerling_delete_custom_shape` | remove uma forma personalizada; os corpos já inseridos mantêm-se |
 | `layerling_show_workplane` | oculta e mostra a base com a sua grelha, para uma imagem da parte inferior por exemplo (apenas a vista) |
 | `layerling_focus_mode` | ativa e desativa o modo de foco: oculta a barra de título e o rodapé para dar mais espaço (apenas a moldura do editor) |
-| `layerling_view_mode` | liga e desliga a pré-visualização (barras e painéis desaparecem, o plano de trabalho fica) ou a apresentação (só o modelo, ecrã inteiro); guarda uma volta como vídeo ou GIF animado; dá à apresentação um fundo próprio; mostra um texto ao lado do modelo |
+| `layerling_view_mode` | liga e desliga a pré-visualização (barras e painéis desaparecem, o plano de trabalho fica) ou a apresentação (só o modelo, ecrã inteiro); guarda uma volta como vídeo ou GIF animado; dá à apresentação um fundo próprio; mostra um texto ao lado do modelo; afasta as peças numa vista explodida |
 | `layerling_detail_level` | lê ou define o nível de detalhe do editor ou do esboço: quantos auxiliares são desenhados à volta do modelo (apenas a vista) |
 | `layerling_set_section_view` | corta a vista ao longo de um plano para espreitar lá para dentro (apenas a vista, nada é cortado na realidade) |
 | `layerling_measurements` | mostra ou oculta as medidas da fita métrica e lista-as com os respetivos comprimentos, oculta ou mostra as medidas à volta da seleção como [[Q]] e escreve um comprimento para uma delas, o que move o corpo na sua extremidade tal como clicar no respetivo número |

@@ -129,6 +129,7 @@ AI pracuje tymi samymi funkcjami co Ty, tą samą drogą co Twoja praca w edytor
 | `layerling_make_adapter` | tworzy adapter między dwiema bryłami: nową bryłę od końca jednej do końca drugiej, pełną albo z przelotem (Adapter) |
 | `layerling_cookie_cutter` | robi z obiektów foremkę do ciastek: ściankę z ostrzem i kołnierz wokół odbitego konturu (Foremka do ciastek) |
 | `layerling_flexi_joints` | tnie płaską bryłę na ogniwa z przegubami drukowanymi w miejscu, które wychylają się na boki lub składają w górę i w dół (Przeguby flexi) |
+| `layerling_jigsaw_puzzle` | tnie płaską bryłę o dowolnym obrysie na elementy puzzli, razem z kolorami i wypukłymi częściami, na życzenie z ramką i numerami na odwrocie (Puzzle) |
 | `layerling_make_lid` | robi pokrywkę do bryły otwartej u góry: wciskaną, nakładaną albo płaską, z wybranym pasowaniem i z magnesami, jeśli chcesz (Pokrywka) |
 | `layerling_make_mold` | tworzy formę albo matrycę z wzorca: dwuczęściową formę do odlewania (także w czterech częściach, zalewaną przez podział, z otworem na knot), skrzynkę do silikonu, cienką formę silikonową ze skorupą, formę z rdzeniem do naczynia, dwie wanienki do odlania połówek formy, gipsową formę z części do odlewania z masy lejnej z drukowanymi skrzynkami do ich zalania, formę otwartą albo stempel i matrycę do cienkiego materiału; podaje też proporcje mieszania (Forma i matryca) |
 | `layerling_bar_between_points` | tworzy pręt między dwoma punktami, walec o podanej średnicy i długości, o jaką wychodzi poza każdy punkt (Pręt wzdłuż pomiaru) |
@@ -167,6 +168,7 @@ AI pracuje tymi samymi funkcjami co Ty, tą samą drogą co Twoja praca w edytor
 | `layerling_show_overhangs` | włącza albo wyłącza kreskowanie nawisów, ustawia kąt i podaje dla każdej bryły powierzchnię, która wymagałaby podpór |
 | `layerling_estimate_print` | szacuje objętość, masę i filament dla zaznaczenia albo całego projektu: dla pełnej bryły oraz zgrubnie ze ściankami i wypełnieniem, jak okno eksportu |
 | `layerling_check_clearance` | sprawdza przed drukiem, które części nachodzą na siebie, stykają się lub są bliżej niż minimalny luz, także osobne części jednego obiektu, a także ile miejsca ma z boku zamknięta pokrywka |
+| `layerling_fit_piece` | wycina z dwóch części miejsce, w którym wchodzą w siebie, jako dwa małe kawałki do wydrukowania najpierw (Utwórz próbkę pasowania) |
 | `layerling_printer_play` | odczytuje, ustawia lub czyści luz drukarki ({{ui:workspace.printerPlay}} w ustawieniach) i kładzie test pasowania, który go mierzy |
 | `layerling_brick_fit_test` | {{ui:library.section.bricks}}: {{ui:workspace.fitTestMake}} |
 | `layerling_pipe_test_rings` | {{ui:shape.pipeFitting}}: {{ui:pipeFitting.testRings}} |
@@ -197,7 +199,7 @@ AI pracuje tymi samymi funkcjami co Ty, tą samą drogą co Twoja praca w edytor
 | `layerling_delete_custom_shape` | usuwa własny kształt. Wstawione bryły zostają |
 | `layerling_show_workplane` | ukrywa i pokazuje płytę z siatką, na przykład do zdjęcia spodu (tylko widok) |
 | `layerling_focus_mode` | włącza i wyłącza tryb skupienia: ukrywa wiersz tytułu i stopkę, by zyskać miejsce (tylko ramka edytora) |
-| `layerling_view_mode` | włącza i wyłącza podgląd (paski i panele znikają, płaszczyzna robocza zostaje) lub prezentację (sam model, pełny ekran); zapisuje jeden obrót jako wideo lub animowany GIF; nadaje prezentacji własne tło; pokazuje tekst obok modelu |
+| `layerling_view_mode` | włącza i wyłącza podgląd (paski i panele znikają, płaszczyzna robocza zostaje) lub prezentację (sam model, pełny ekran); zapisuje jeden obrót jako wideo lub animowany GIF; nadaje prezentacji własne tło; pokazuje tekst obok modelu; rozsuwa części w widoku rozstrzelonym |
 | `layerling_detail_level` | odczytuje lub ustawia poziom szczegółów edytora albo szkicu: ile pomocy jest rysowanych wokół modelu (tylko widok) |
 | `layerling_set_section_view` | rozcina widok wzdłuż płaszczyzny, żeby zajrzeć do środka (tylko widok, nic nie jest cięte) |
 | `layerling_measurements` | pokazuje lub ukrywa pomiary narzędzia Zmierz i wypisuje je z ich długościami, oraz ukrywa lub pokazuje wymiary wokół zaznaczenia jak [[Q]], a także wpisuje długość dla jednego z nich, co przesuwa bryłę na jego końcu jak kliknięcie liczby |

@@ -129,6 +129,7 @@ Yapay zekâ, düzenleyicideki kendi kullanımınızla aynı yol üzerinden sizin
 | `layerling_make_adapter` | iki gövde arasında adaptör oluşturur: birinin ucundan diğerinin ucuna yeni bir gövde, dolu ya da geçişli (Adaptör) |
 | `layerling_cookie_cutter` | nesnelerden bir kurabiye kalıbı yapar: kesici kenarlı bir duvar ve aynalanmış dış hat etrafında bir kenarlık (Kurabiye kalıbı) |
 | `layerling_flexi_joints` | düz bir gövdeyi yanlara doğru sallanan veya yukarı aşağı katlanan, yerinde basılan eklemlere sahip parçalara böler (Esnek eklemler) |
+| `layerling_jigsaw_puzzle` | dış hattı nasıl olursa olsun düz bir gövdeyi, boyaları ve kabartma kısımlarıyla birlikte yapboz parçalarına böler; istenirse tepsi ve arka yüzde numaralar ekler (Yapboz) |
 | `layerling_make_lid` | üstü açık bir gövde için seçtiğiniz geçme payı ve isterseniz mıknatıslarla içe oturan, üste geçen veya düz bir kapak yapar (Kapak) |
 | `layerling_make_mold` | bir ana modelden kalıp veya zımba yapar: içine döküm yapmak için iki parçalı kalıp (ayrıca dört parçalı, birleşim yerinden dökülen, fitil delikli), silikon döküm kutusu, kabuğuyla birlikte silikon cilt kalıbı, bir kap için maça kalıbı, bir kalıbın yarılarını dökmek için iki kalıp kasası, dökmek için basılmış kasalarıyla parçalı alçı döküm çamuru kalıbı, açık kalıp veya sac için damga ve matris; neyin karıştırılacağıyla yanıt verir (Kalıp ve zımba) |
 | `layerling_bar_between_points` | iki nokta arasında bir çubuk oluşturur: çapı ve her noktanın ötesine uzandığı uzunluk verilen bir silindir (Ölçüm boyunca çubuk) |
@@ -167,6 +168,7 @@ Yapay zekâ, düzenleyicideki kendi kullanımınızla aynı yol üzerinden sizin
 | `layerling_show_overhangs` | çıkıntı taramasını açar veya kapatır, açıyı ayarlar ve her gövde için destek gerektirecek alanı raporlar |
 | `layerling_estimate_print` | seçim veya tüm tasarım için hacim, ağırlık ve filament tahmini yapar: katı bir gövde için ve dışa aktarma penceresindeki gibi duvarlar ve dolguyla yaklaşık bir tahmin olarak |
 | `layerling_check_clearance` | baskıdan önce hangi parçaların üst üste bindiğini, birbirine değdiğini veya minimum bir aralıktan daha fazla yaklaştığını kontrol eder (Boşluk kontrolü), tek bir nesnenin ayrı parçalarını da dahil eder, ayrıca kapalı bir kapağın yanında ne kadar yer olduğunu da ölçer |
+| `layerling_fit_piece` | iki parçadan birbirine girdikleri yeri, önce basılacak iki küçük parça olarak keser (Deneme parçası yap) |
 | `layerling_printer_play` | yazıcının boşluk payını (ayarlarda {{ui:workspace.printerPlay}}) okur, ayarlar veya temizler ve bunu ölçen geçme testini yerleştirir |
 | `layerling_brick_fit_test` | {{ui:library.section.bricks}}: {{ui:workspace.fitTestMake}} |
 | `layerling_pipe_test_rings` | {{ui:shape.pipeFitting}}: {{ui:pipeFitting.testRings}} |
@@ -197,7 +199,7 @@ Yapay zekâ, düzenleyicideki kendi kullanımınızla aynı yol üzerinden sizin
 | `layerling_delete_custom_shape` | bir özel şekli kaldırır; eklenmiş gövdeler kalır |
 | `layerling_show_workplane` | örneğin alt tarafın görüntüsünü almak için ızgarasıyla birlikte tablayı gizler ve gösterir (yalnızca görünüm) |
 | `layerling_focus_mode` | odak modunu açar ve kapatır: daha fazla alan için başlık satırını ve alt bilgiyi gizler (yalnızca düzenleyicinin çerçevesi) |
-| `layerling_view_mode` | önizlemeyi (çubuklar ve paneller gizlenir, çalışma düzlemi kalır) veya sunumu (yalnızca model, tam ekran) açar ve kapatır; bir turu video veya hareketli GIF olarak kaydeder; sunuma kendi arka planını verir; modelin yanında bir metin gösterir |
+| `layerling_view_mode` | önizlemeyi (çubuklar ve paneller gizlenir, çalışma düzlemi kalır) veya sunumu (yalnızca model, tam ekran) açar ve kapatır; bir turu video veya hareketli GIF olarak kaydeder; sunuma kendi arka planını verir; modelin yanında bir metin gösterir; parçaları patlatılmış görünümde birbirinden ayırır |
 | `layerling_detail_level` | düzenleyicinin veya eskizin ayrıntı düzeyini okur veya ayarlar: modelin etrafında ne kadar yardımcı öğe çizileceğini belirler (yalnızca görünüm) |
 | `layerling_set_section_view` | içine bakmak için görünümü bir düzlem boyunca kesip açar (yalnızca görünüm, hiçbir şey kesilmez) |
 | `layerling_measurements` | şerit metrenin ölçümlerini gösterir veya gizler ve uzunluklarıyla listeler, [[Q]] gibi seçimin etrafındaki boyutları gizler veya gösterir ve bunlardan biri için bir uzunluk girer; bu da sonundaki gövdeyi sayısına tıklanmış gibi taşır |

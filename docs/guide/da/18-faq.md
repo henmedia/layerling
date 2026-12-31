@@ -414,6 +414,12 @@ En cylinder har kun én diameter, så hvert håndtag ændrer begge sider på én
 
 Mere: [Formens indstillinger](chapter:shapes#formens-indstillinger)
 
+### Størrelsen på min del ændrer sig, når jeg drejer musehjulet. Hvordan undgår jeg det?
+
+Når du har klikket i et talfelt, ændrer musehjulet tallet, så længe markøren er over feltet, med [[Ctrl]] i små trin. Klik på et tomt sted efter indtastningen, så reagerer feltet ikke længere. Vil du beskytte størrelsen varigt, så vælg delen og klik på skjoldet øverst i indstillingerne ({{ui:contextMenu.lockShape}}), eller tryk [[Ctrl]]+[[Shift]]+[[L]]: Delen kan stadig flyttes, drejes og grupperes, men beholder sin størrelse. Det samme klik eller den samme genvej låser den op igen.
+
+Mere: [Valg](chapter:select-and-arrange#selecting)
+
 ### Hvorfor mislykkes gruppering, eller hvorfor har resultatet sprækker?
 
 Enten er en del ikke lukket, og så nævner beskeden den, eller også mødes to dele næsten uden rigtigt at røre hinanden. Opløs gruppen, justér delene præcist, eller ændr en størrelse eller en position en smule, og gruppér igen. Meget tætte mesh over grænsen for at skære i importerede mesh samles slet ikke.
@@ -570,6 +576,12 @@ Placér teksten, så den rækker lige så dybt ind i delen, som den skal være i
 
 Mere: [Skær et legeme ud af et andet](chapter:solids-and-holes#cutting-one-body-out-of-another)
 
+### Findes der en liste over alle former og deres indstillinger?
+
+Ja. [Formkataloget (PDF)](https://layerling.com/downloads/layerling-shapes-da.pdf) viser hver form i biblioteket med alle indstillinger: startværdi, hvor langt den rækker, og hvad den gør. Det laves på ny ved hver udgivelse.
+
+Mere: [Alle former på én gang](chapter:shapes#alle-former-pa-en-gang)
+
 ### Hvordan forsænker jeg et logo til en bestemt dybde i en del?
 
 Placér logoet, for eksempel en skitse eller en importeret SVG, foran den flade, det skal ind i, for eksempel over et låg; de to behøver ikke at røre hinanden. Vælg først logoet, derefter delen, og klik på {{ui:editor.tool.punch}}. Vælg {{ui:punch.depthLimit}}, indstil {{ui:punch.depth}}, for eksempel 1 mm, og klik på {{ui:punch.apply}}: Delen får en lomme med flad bund i logoets form. Logoet bliver, hvor det er; slet eller skjul det, hvis du ikke længere skal bruge det. Skal et stykke i en anden farve ligge i lommen, så indstil et {{ui:punch.clearance}}, så det passer i.
@@ -607,6 +619,12 @@ Mere: [Eksport](chapter:files-and-saving#eksport)
 layerlings 3MF indeholder ingen egne plader: Bambu Studio og OrcaSlicer læser kun pladerne fra en 3MF sammen med dens projektindstillinger, og de ville erstatte dine egne printer-, filament- og procesprofiler, så eksporten udelader dem. Tryk **Arrange** (A) i slicer-programmet, når filen er åbnet: dele, der fylder det meste af byggepladen, kommer én på hver plade. Eller vælg {{ui:export.platesEach}} under {{ui:export.plates}} i eksporten: så får du en ZIP med én 3MF pr. plade, eller med {{ui:export.saveToShared}} de enkelte filer i servermappen.
 
 Mere: [Eksport](chapter:files-and-saving#eksport)
+
+### Kan jeg designe noget, der er større end min printers plade?
+
+Ja: i {{ui:workspace.title}} under {{ui:workspace.workplane}} går listen {{ui:workspace.size}} op til 2000 × 2000 mm, og i {{ui:workspace.width}} og {{ui:workspace.length}} kan du skrive op til 5000 mm. Når du vil printe, så lav først en kopi med {{ui:dashboard.openCopy}} i designets menu på startsiden, for de næste trin flytter delene fra hinanden. Vælg din printer i kopien samme sted under {{ui:workspace.printer}}: så er hver byggeplade lige så stor som printerens. Markér en del, der er for stor til den, og del den med {{ui:split.modeFit}} i {{ui:editor.tool.split}}. Klik derefter, uden at noget er markeret, på {{ui:editor.tool.buildPlates}} og i linjen på {{ui:plates.arrange}}; det, der ikke kan være på en plade, bliver stående, og [[D]] sætter markerede dele, der hænger i luften, ned.
+
+Mere: [Byggeplader](chapter:view-and-workplane#byggeplader)
 
 ### Hvordan får jeg mine farver ind i sliceren?
 

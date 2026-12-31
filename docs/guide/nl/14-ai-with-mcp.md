@@ -129,6 +129,7 @@ De AI werkt met dezelfde functies als jij, via dezelfde weg als jouw bediening i
 | `layerling_make_adapter` | maakt een adapter tussen twee lichamen: een nieuw lichaam van het uiteinde van het ene naar dat van het andere, massief of met een doorgang (Adapter) |
 | `layerling_cookie_cutter` | maakt een uitsteekvorm van de objecten: een wand met snijrand en een rand rond de gespiegelde omtrek (Koekjesvormer) |
 | `layerling_flexi_joints` | snijdt een plat lichaam in schakels met ter plekke geprinte scharnieren die zijwaarts bewegen of op en neer klappen (Flexi-scharnieren) |
+| `layerling_jigsaw_puzzle` | snijdt een plat lichaam met een willekeurige omtrek in puzzelstukjes, met zijn kleuren en verhoogde delen, desgewenst met een bak en nummers op de achterkant (Legpuzzel) |
 | `layerling_make_lid` | maakt een deksel voor een lichaam dat bovenaan open is: ingedrukt, eroverheen of plat, met de gekozen passing en desgewenst magneten (Deksel) |
 | `layerling_make_mold` | maakt een gietmal of stans van een origineel: een tweedelige mal om in te gieten (ook in vier delen, gegoten door de naad, met een lontgat), een siliconen gietkist, een dunne siliconen huidmal met steunkap, een kernmal voor een pot, twee bakken om malhelften in te gieten, een gipsmal in delen voor gietklei met geprinte bakken om ze in te gieten, een open mal, of een stempel en matrijs voor dun materiaal; antwoordt met wat je moet mengen (Gietmal & stans) |
 | `layerling_bar_between_points` | maakt een staaf tussen twee punten, een cilinder met een diameter en een lengte waarmee hij voorbij elk punt doorloopt (Staaf langs een meting) |
@@ -167,6 +168,7 @@ De AI werkt met dezelfde functies als jij, via dezelfde weg als jouw bediening i
 | `layerling_show_overhangs` | zet de overhangarcering aan of uit, stelt de hoek in en meldt per lichaam het oppervlak dat support nodig zou hebben |
 | `layerling_estimate_print` | schat volume, gewicht en filament voor de selectie of het hele ontwerp: voor een massief lichaam en als grove schatting met wanden en infill zoals in het exportvenster |
 | `layerling_check_clearance` | controleert vóór het printen welke onderdelen overlappen, elkaar raken of dichter bij elkaar komen dan een minimale speling (Speling controleren), ook de losse delen van één object, en hoeveel ruimte een gesloten deksel opzij heeft |
+| `layerling_fit_piece` | snijdt de plek waar twee onderdelen in elkaar gaan uit allebei, als twee kleine stukken om eerst te printen (Proefstuk maken) |
 | `layerling_printer_play` | leest, zet of wist de speling van de printer ({{ui:workspace.printerPlay}} in de instellingen) en legt de pastest neer die hem meet |
 | `layerling_brick_fit_test` | {{ui:library.section.bricks}}: {{ui:workspace.fitTestMake}} |
 | `layerling_pipe_test_rings` | {{ui:shape.pipeFitting}}: {{ui:pipeFitting.testRings}} |
@@ -197,7 +199,7 @@ De AI werkt met dezelfde functies als jij, via dezelfde weg als jouw bediening i
 | `layerling_delete_custom_shape` | verwijdert een eigen vorm; ingevoegde lichamen blijven staan |
 | `layerling_show_workplane` | verbergt en toont de plaat met zijn raster, bijvoorbeeld voor een afbeelding van de onderkant (alleen de weergave) |
 | `layerling_focus_mode` | zet de focusmodus aan en uit: verbergt de titelregel en de voettekst voor meer ruimte (alleen het kader van de editor) |
-| `layerling_view_mode` | zet het voorbeeld (balken en panelen weg, werkvlak blijft) of de presentatie (alleen het model, volledig scherm) aan en uit; slaat één omwenteling op als video of bewegende GIF; geeft de presentatie een eigen achtergrond; toont een tekst naast het model |
+| `layerling_view_mode` | zet het voorbeeld (balken en panelen weg, werkvlak blijft) of de presentatie (alleen het model, volledig scherm) aan en uit; slaat één omwenteling op als video of bewegende GIF; geeft de presentatie een eigen achtergrond; toont een tekst naast het model; trekt de delen uit elkaar |
 | `layerling_detail_level` | leest of zet het detailniveau van de editor of de schets: hoeveel hulpmiddelen rond het model worden getekend (alleen de weergave) |
 | `layerling_set_section_view` | snijdt de weergave open langs een vlak om naar binnen te kijken (alleen de weergave, er wordt niets doorgesneden) |
 | `layerling_measurements` | toont of verbergt de metingen van het meetlint en somt ze op met hun lengtes, en verbergt of toont de maten rond de selectie zoals [[Q]], en typt een lengte voor een ervan, die het lichaam aan het uiteinde verschuift zoals een klik op het getal |

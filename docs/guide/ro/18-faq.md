@@ -414,6 +414,12 @@ Un cilindru are un singur diametru, deci orice mâner schimbă ambele laturi oda
 
 Mai mult: [Setările formei](chapter:shapes#the-shape-s-settings)
 
+### Dimensiunea piesei se schimbă când rotesc rotița mouse-ului. Cum împiedic asta?
+
+După ce ai făcut clic într-un câmp numeric, rotița mouse-ului îi schimbă valoarea cât timp cursorul este deasupra câmpului, cu [[Ctrl]] în pași mici. Fă clic pe un spațiu gol după ce ai tastat, iar câmpul nu mai reacționează. Pentru a proteja permanent dimensiunea, selectează piesa și fă clic pe scutul din partea de sus a setărilor ({{ui:contextMenu.lockShape}}) sau apasă [[Ctrl]]+[[Shift]]+[[L]]: piesa poate fi în continuare mutată, rotită și grupată, dar își păstrează dimensiunea. Același clic sau aceeași comandă rapidă o deblochează.
+
+Mai mult: [Selectarea](chapter:select-and-arrange#selecting)
+
 ### De ce eșuează gruparea sau de ce rezultatul are goluri?
 
 Fie o piesă nu este închisă, lucru pe care mesajul îl numește, fie două piese aproape se ating fără să se atingă cu adevărat. Desparte grupul, aliniază exact piesele sau schimbă puțin o dimensiune ori o poziție și grupează din nou. Plasele foarte dense, peste limita pentru tăierea plaselor importate, nu sunt unite deloc.
@@ -570,6 +576,12 @@ Așază textul astfel încât să pătrundă în piesă cât de adânc vrei să 
 
 Mai mult: [Tăierea unui corp din altul](chapter:solids-and-holes#cutting-one-body-out-of-another)
 
+### Există o listă cu toate formele și setările lor?
+
+Da. [Catalogul de forme (PDF)](https://layerling.com/downloads/layerling-shapes-ro.pdf) prezintă fiecare formă din bibliotecă cu toate setările: valoarea inițială, până unde merge și ce face. Este generat din nou la fiecare versiune.
+
+Mai mult: [Toate formele dintr-o privire](chapter:shapes#toate-formele-dintr-o-privire)
+
 ### Cum îngrop un logo într-o piesă până la o anumită adâncime?
 
 Așază logo-ul, de exemplu o schiță sau un SVG importat, în fața feței în care trebuie să intre, deasupra unui capac de pildă; cele două nu trebuie să se atingă. Selectează mai întâi logo-ul, apoi piesa și fă clic pe {{ui:editor.tool.punch}}. Alege {{ui:punch.depthLimit}}, setează {{ui:punch.depth}}, de exemplu 1 mm, și fă clic pe {{ui:punch.apply}}: piesa primește un locaș cu fund plat în forma logo-ului. Logo-ul rămâne unde este; șterge-l sau ascunde-l dacă nu mai ai nevoie de el. Dacă în locaș trebuie să intre o piesă de altă culoare, setează un {{ui:punch.clearance}} ca să încapă.
@@ -607,6 +619,12 @@ Mai mult: [Exportul](chapter:files-and-saving#exporting)
 3MF-ul din layerling nu conține plăci proprii: Bambu Studio și OrcaSlicer citesc plăcile dintr-un 3MF doar împreună cu setările proiectului, iar acelea ți-ar înlocui propriile profiluri de imprimantă, filament și proces, de aceea exportul le omite. După ce deschizi fișierul, apasă **Arrange** (A) în slicer: piesele care ocupă aproape tot patul merg câte una pe placă. Sau alege la export, sub {{ui:export.plates}}, {{ui:export.platesEach}}: primești un ZIP cu un 3MF pe platformă, sau cu {{ui:export.saveToShared}} fișierele individuale în dosarul de pe server.
 
 Mai mult: [Exportul](chapter:files-and-saving#exporting)
+
+### Pot proiecta ceva mai mare decât platforma imprimantei mele?
+
+Da: în {{ui:workspace.title}}, la {{ui:workspace.workplane}}, lista {{ui:workspace.size}} ajunge până la 2000 × 2000 mm, iar la {{ui:workspace.width}} și {{ui:workspace.length}} poți introduce până la 5000 mm. Pentru printare, fă mai întâi o copie cu {{ui:dashboard.openCopy}} din meniul proiectului de pe pagina de start, pentru că pașii următori îndepărtează piesele unele de altele. În copie, alege-ți imprimanta în același loc, la {{ui:workspace.printer}}: fiecare platformă de printare are atunci mărimea platformei ei. Selectează o piesă prea mare și taie-o cu {{ui:split.modeFit}} din {{ui:editor.tool.split}}. Apoi, fără nimic selectat, fă clic pe {{ui:editor.tool.buildPlates}} și, în bară, pe {{ui:plates.arrange}}; ce nu încape pe o platformă rămâne unde este, iar [[D]] coboară piesele selectate care atârnă în aer.
+
+Mai mult: [Platforme de printare](chapter:view-and-workplane#platforme-de-printare)
 
 ### Cum ajung culorile mele în slicer?
 

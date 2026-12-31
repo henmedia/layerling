@@ -27,7 +27,7 @@ import type { CrossSection, Manifold, ManifoldToplevel } from "manifold-3d";
 import { MeshBVH } from "three-mesh-bvh";
 import { meshForShape, sameShapeApartFromPlacement, twistedFaceSources, type MeshData, type Vec3 } from "@/lib/editorMeshCore";
 import { normalizeHexColor } from "@/lib/coloredImport";
-import { DirectedEdgeTable } from "@/lib/edgeTable";
+import { DirectedEdgeTable, sortedEdges } from "@/lib/edgeTable";
 import { cutAlongFacePaint, facetRises, PAINT_CUT_PREVIEW_TIME, PAINT_CUT_TIME, type FacetRises, type PaintCutMesh } from "@/lib/facePaintCut";
 import { closeSeams } from "@/lib/meshSeams";
 import { loadedManifoldRuntime, manifoldBrokeOn, manifoldGaveUpOn, manifoldRevision, noteManifoldFault, requestManifoldRuntime } from "@/lib/manifoldHandle";
@@ -726,6 +726,18 @@ function centroid(mesh: WorkMesh, face: number, target: THREE.Vector3) {
  */
 function faceNeighbours(mesh: WorkMesh, only?: Uint8Array, onlyList?: Int32Array) {
   const count = mesh.faces.length / 3;
+  if (!only && !onlyList) {
+    const { faces } = mesh;
+    const sorted = sortedEdges(faces, mesh.positions.length / 3);
+    if (sorted) {
+      const neighbours = new Int32Array(faces.length);
+      for (let at = 0; at < faces.length; at += 1) {
+        const across = sorted.find(faces[at % 3 === 2 ? at - 2 : at + 1], faces[at]);
+        neighbours[at] = across < 0 ? -1 : (across - (across % 3)) / 3;
+      }
+      return neighbours;
+    }
+  }
   let taken = count;
   if (onlyList) {
     taken = onlyList.length;
@@ -1555,10 +1567,20 @@ const sharedMeshes = new WeakMap<object, object>();
 
 /** A mesh's corners and faces, each in one list of numbers. */
 function flatMesh(source: Pick<MeshData, "vertices" | "faces">): Pick<WorkMesh, "positions" | "faces"> {
-  const positions: number[] = [];
-  source.vertices.forEach(([x, y, z]) => positions.push(x, y, z));
-  const faces: number[] = [];
-  source.faces.forEach(([a, b, c]) => faces.push(a, b, c));
+  const positions = new Array<number>(source.vertices.length * 3);
+  for (let at = 0; at < source.vertices.length; at += 1) {
+    const vertex = source.vertices[at];
+    positions[at * 3] = vertex[0];
+    positions[at * 3 + 1] = vertex[1];
+    positions[at * 3 + 2] = vertex[2];
+  }
+  const faces = new Array<number>(source.faces.length * 3);
+  for (let at = 0; at < source.faces.length; at += 1) {
+    const face = source.faces[at];
+    faces[at * 3] = face[0];
+    faces[at * 3 + 1] = face[1];
+    faces[at * 3 + 2] = face[2];
+  }
   return { positions, faces };
 }
 

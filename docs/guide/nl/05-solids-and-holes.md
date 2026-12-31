@@ -240,6 +240,31 @@ Een groep is de uitzondering: zonder verbinders gesplitst worden het twee groepe
 
 Een geïmporteerde mesh heeft een gesloten oppervlak nodig om gesplitst, gegroepeerd of gesneden te worden. Heeft hij openingen, zoals de opengelaten ogen van een figuur of een kier in een scan, dan sluit layerling die eerst met een vlak deksel en meldt hoeveel er zijn gesloten. Kleine openingen en vlakke openingen van elke grootte worden gesloten; een grote opening waarvan de rand buigt, blijft voor jou, en de melding zegt dat. Sluit haar in het programma waar het model vandaan komt, of met een gereedschap voor mesh-reparatie, en importeer opnieuw.
 
+## Legpuzzel
+
+{{ui:editor.tool.jigsaw}} in het gebied {{ui:editor.section.splitShape}} snijdt een plat lichaam in de stukjes van een legpuzzel. Het lichaam mag elke omtrek hebben: een plaat, een hart, een naambordje, een tekening die je hebt geïmporteerd. Een afbeelding die erop is geschilderd, met {{ui:referenceImage.paint}} op de kaart van een referentieafbeelding, en verhoogde of gegraveerde letters blijven op de stukjes, net als gaten in het lichaam.
+
+![Een blauwe plaat met een verhoogd hart, in puzzelstukjes gesneden, met daarnaast de bak met de sneden in de bodem.](shot:jigsaw-puzzle)
+
+Selecteer het lichaam (meerdere lichamen worden samengevoegd, gaten ertussen weggesneden) en klik op {{ui:editor.tool.jigsaw}}. Witte lijnen op het lichaam laten zien waar het gesneden wordt en passen zich aan elke instelling aan:
+
+- {{ui:jigsaw.columns}} en {{ui:jigsaw.rows}}: hoeveel stukjes het worden. Daaronder zegt het venster hoe groot elk stukje is. Bij een lichaam dat geen rechthoek is, zouden sommige plekken aan de rand te klein zijn voor een eigen stukje; ze worden bij een buurstukje gevoegd, dus een hart krijgt een paar stukjes minder dan een plaat.
+- {{ui:jigsaw.play}}: de spleet rondom elk stukje, om te beginnen 0,2 mm. Heb je de speling van je printer met de pastest gemeten (in het hoofdstuk over printen), dan begint de waarde daarmee.
+- {{ui:jigsaw.tabShape}} en {{ui:jigsaw.tabSize}}: {{ui:jigsaw.tabShape.round}} is het klassieke knopje, {{ui:jigsaw.tabShape.wide}} is lager en breder, {{ui:jigsaw.tabShape.angular}} lijkt op een puzzelmat voor kinderen. Elk kopje is breder dan zijn hals, dus de stukjes houden elkaar vast. Waar een lipje te dicht bij de rand, een gat of een ander lipje zou komen, schuift het opzij of wordt het vanzelf kleiner.
+- {{ui:jigsaw.irregular}}: bij 0 lopen alle sneden recht en lijken de stukjes op elkaar; hoe hoger de waarde, hoe duidelijker elk stukje maar op één plek past.
+- {{ui:jigsaw.another}} legt de sneden anders. Met het getal bij {{ui:jigsaw.seed}} krijg je dezelfde puzzel weer terug.
+- {{ui:jigsaw.result}}: {{ui:jigsaw.result.place}} laat de stukjes liggen zoals in de voltooide puzzel. Door de spleet ertussen kun je ze zo allemaal in één keer printen. {{ui:jigsaw.result.apart}} legt elk stukje apart, {{ui:jigsaw.spread}} bepaalt hoe ver.
+- {{ui:jigsaw.numbers}} graveert een nummer in de onderkant van elk stukje. Dat helpt bij een puzzel zonder afbeelding.
+- {{ui:jigsaw.tray}} legt naast de puzzel een bak met een rand. Met {{ui:jigsaw.trayLines}} laat de bodem zien waar elk stukje hoort; dat is fijn voor kleine kinderen.
+
+{{ui:jigsaw.apply}} zet de stukjes op de plaats van het lichaam, als bundel; met {{ui:editor.tool.ungroup}} kun je losse stukjes verplaatsen, en met één keer ongedaan maken heb je het lichaam terug. De bak is een eigen lichaam. Een lichaam dat rechtop staat of gedraaid ligt, wordt toch haaks op zijn platte kant gesneden.
+
+Is het lichaam exact, dan is elk stukje ook een exact CAD-lichaam: het gaat met vlakke en ronde wanden een STEP-bestand in en je kunt het afronden en afschuinen. De stukjes van een geïmporteerde mesh, zoals een STL, blijven meshes, net als een bak met de sneden van meer dan 60 stukjes in de bodem. Vanaf ongeveer 120 stukjes duurt het snijden even; 400 is het maximum.
+
+> **Tip:** Print eerst een kleine puzzel van 2 × 2 stukjes en kijk of de speling bij je printer past. Plakken de stukjes alleen onderaan aan elkaar, dan is de eerste laag uitgelopen: zet in je slicer de compensatie voor de olifantenvoet aan. Een plaat van 3 tot 4 mm dik ligt lekker in de hand.
+
+> **Kinderen:** Kleine stukjes zijn niet geschikt voor kinderen onder de 3 jaar, want die kunnen ze inslikken. Wat door de kartonnen koker van een wc-rol past, is te klein voor hen.
+
 ## Onderdelen scheiden
 
 Bestaat een vorm uit meerdere losse stukken, zoals tekst van losse letters, dan splitst {{ui:inspector.separateParts}} die in zelfstandige vormen. Je vindt de optie ook in het menu dat opent met een rechtsklik op de vorm. Dat werkt ook voor een gat: een gat uit meerdere losse stukken, zoals de kuiltjes van een deksel, valt uiteen in één gat per stuk.

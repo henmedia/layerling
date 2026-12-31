@@ -414,6 +414,12 @@ A cylinder has one diameter, so every handle changes both sides together, whethe
 
 More: [The shape's settings](chapter:shapes#the-shape-s-settings)
 
+### The size of my part changes when I turn the mouse wheel. How do I stop that?
+
+Once you have clicked into a number field, the mouse wheel changes its number while the pointer is over the field, with [[Ctrl]] in small steps. Click on empty space after typing, and the field no longer reacts. To protect the size for good, select the part and click the shield at the top of its settings ({{ui:contextMenu.lockShape}}) or press [[Ctrl]]+[[Shift]]+[[L]]: the part can still be moved, turned and grouped, but it keeps its size. The same click or key unlocks it.
+
+More: [Selecting](chapter:select-and-arrange#selecting)
+
 ### Why does grouping fail, or why does the result have gaps?
 
 Either a part is not closed, which the message names, or two parts almost meet without really touching. Ungroup, align the parts exactly or change a size or a position a little, and group again. Very dense meshes above the limit for cutting imported meshes are not joined at all.
@@ -570,6 +576,12 @@ Put the text so that it reaches into the part as deep as you want it inlaid, its
 
 More: [Cutting one body out of another](chapter:solids-and-holes#cutting-one-body-out-of-another)
 
+### Is there a list of all shapes and their settings?
+
+Yes. The [shape catalogue (PDF)](https://layerling.com/downloads/layerling-shapes.pdf) lists every shape of the library with every setting, what it starts at, how far it goes and what it does. It is made again with each release.
+
+More: [All shapes at a glance](chapter:shapes#all-shapes-at-a-glance)
+
 ### How do I recess a logo into a part to a set depth?
 
 Place the logo, a sketch or an imported SVG for example, in front of the face it should go into, above a lid say; the two need not touch. Select the logo first, then the part, and click {{ui:editor.tool.punch}}. Choose {{ui:punch.depthLimit}}, set {{ui:punch.depth}}, for example 1 mm, and click {{ui:punch.apply}}: the part gets a pocket with a flat floor in the shape of the logo. The logo stays where it is; delete or hide it if you no longer need it. If a piece in a second colour should lie in the pocket, set a {{ui:punch.clearance}} so that it fits.
@@ -607,6 +619,12 @@ More: [Exporting](chapter:files-and-saving#exporting)
 layerling's 3MF carries no plates of its own: Bambu Studio and OrcaSlicer read the plates from a 3MF only together with its project settings, and those would replace your own printer, filament and process profiles, so the export leaves them out. After opening the file press **Arrange** (A) in the slicer: pieces that take up most of the bed go one to a plate. Or choose {{ui:export.platesEach}} under {{ui:export.plates}} in the export: you get a ZIP with one 3MF per plate, or with {{ui:export.saveToShared}} the single files in the server folder.
 
 More: [Exporting](chapter:files-and-saving#exporting)
+
+### Can I design something bigger than my printer's bed?
+
+Yes: in {{ui:workspace.title}} under {{ui:workspace.workplane}}, the list {{ui:workspace.size}} goes up to 2000 × 2000 mm, and {{ui:workspace.width}} and {{ui:workspace.length}} take up to 5000 mm each. To print it, first make a copy with {{ui:dashboard.openCopy}} in the design's menu on the start page, because the next steps move the parts apart. In the copy choose your printer under {{ui:workspace.printer}} in the same place: every build plate then has the size of its bed. Select a part that is too big for it and cut it with {{ui:split.modeFit}} in {{ui:editor.tool.split}}. Then, with nothing selected, click {{ui:editor.tool.buildPlates}} and in the bar {{ui:plates.arrange}}; what does not fit on a plate stays where it is, and [[D]] sets selected parts that hang in the air down.
+
+More: [Build plates](chapter:view-and-workplane#build-plates)
 
 ### How do my colours get into the slicer?
 

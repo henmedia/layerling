@@ -51,7 +51,7 @@ Vous pouvez aussi **le faire tourner vous-même** : l'installer comme une applic
 - **Prêt à l'emploi** – plus d'une centaine de formes et d'outils, chacun à la taille voulue :
   - **Rangement :** bacs et plaques de base Gridfinity, crochets, boîtes et gobelets pour panneaux perforés à fentes, openGrid, French cleats, range-outils créés à partir d'une photo.
   - **Boîtiers et électronique :** Raspberry Pi et autres cartes, ouvertures pour prises USB, HDMI et réseau, ventilateurs, moteurs pas à pas, bossages à vis, clips à encliqueter, couvercles, motifs de trous.
-  - **Mécanique :** filetages, vis et écrous, engrenages, poulies, ressorts, charnières, chaînes porte-câbles, poutres et profilés rainurés.
+  - **Mécanique :** filetages, vis et écrous, engrenages, poulies, roulements, ressorts, charnières, chaînes porte-câbles, poutres et profilés rainurés.
   - **Jeux et loisirs créatifs :** briques de construction compatibles avec celles que vous avez, avec des figurines, pistes à billes, figurines flexi, emporte-pièces et moules.
   - **Maquettisme :** portes, fenêtres, toits, escaliers et murs de briques.
   - **Décoration et enseignes :** vases, abat-jour, cadres photo, pierres précieuses, textures de surface, badges nominatifs, codes QR, braille.

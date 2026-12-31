@@ -227,6 +227,8 @@ async function callTool(name, args) {
       return bridgeCommand("make_adapter", args, 60000);
     case "layerling_flexi_joints":
       return bridgeCommand("flexi_joints", args, 120000);
+    case "layerling_jigsaw_puzzle":
+      return bridgeCommand("jigsaw_puzzle", args, 180000);
     case "layerling_make_lid":
       return bridgeCommand("make_lid", args, 120000);
     case "layerling_make_mold":
@@ -339,6 +341,8 @@ async function callTool(name, args) {
       return bridgeCommand("estimate_print", args, 30000);
     case "layerling_check_clearance":
       return bridgeCommand("check_clearance", args, 180000);
+    case "layerling_fit_piece":
+      return bridgeCommand("fit_piece", args, 180000);
     case "layerling_printer_play":
       return bridgeCommand("printer_play", args, 60000);
     case "layerling_brick_fit_test":

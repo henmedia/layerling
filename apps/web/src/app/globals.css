@@ -3885,6 +3885,28 @@ html[data-theme="dark"] .edge-modifier-quick-actions button.active:hover:not(:di
   margin-top: 10px;
 }
 
+/* The three shapes of a puzzle's tabs, each drawn as it is cut, and a note of its own under the count of pieces. */
+.jigsaw-panel .jigsaw-tab-shapes {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.jigsaw-panel .jigsaw-tab-shapes button {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  padding: 6px 4px;
+}
+
+.jigsaw-panel .jigsaw-tab-shapes svg {
+  width: 100%;
+  max-width: 64px;
+  height: 26px;
+}
+
+.jigsaw-panel .shell-openings-summary + .shell-openings-summary {
+  margin-top: 4px;
+}
+
 .hole-pattern-panel .hole-pattern-modes .shell-opening-options {
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
@@ -9958,6 +9980,18 @@ html[data-theme="dark"] .inspector-bundle-note {
   color: #867360;
   font-size: 11px;
   line-height: 1.35;
+}
+
+.fit-piece {
+  margin-top: 10px;
+  padding-top: 4px;
+  border-top: 1px solid #ede5d6;
+}
+
+.fit-piece .edge-modifier-footer button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
 }
 
 /* The print check (Druck prüfen): the nozzle as buttons with a field for any other, and a line for each of its five
@@ -18464,6 +18498,10 @@ html[data-theme="dark"] .clearance-row.fine {
 html[data-theme="dark"] .clearance-row:hover:not(:disabled),
 html[data-theme="dark"] .clearance-row.active {
   background: #45311b;
+}
+
+html[data-theme="dark"] .fit-piece {
+  border-top-color: #53412f;
 }
 
 html[data-theme="dark"] .print-check-nozzle-field {

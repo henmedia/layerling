@@ -414,6 +414,12 @@ En sylinder har én diameter, så hvert håndtak endrer begge sider samtidig, en
 
 Mer: [Innstillingene til formen](chapter:shapes#the-shape-s-settings)
 
+### Størrelsen på delen min endres når jeg ruller musehjulet. Hvordan hindrer jeg det?
+
+Når du har klikket i et tallfelt, endrer musehjulet tallet så lenge pekeren er over feltet, med [[Ctrl]] i små trinn. Klikk på et tomt sted etter at du har skrevet, så reagerer ikke feltet lenger. Vil du beskytte størrelsen varig, velger du delen og klikker på skjoldet øverst i innstillingene ({{ui:contextMenu.lockShape}}) eller trykker [[Ctrl]]+[[Shift]]+[[L]]: Delen kan fortsatt flyttes, dreies og grupperes, men beholder størrelsen. Samme klikk eller snarvei låser den opp igjen.
+
+Mer: [Velge](chapter:select-and-arrange#selecting)
+
 ### Hvorfor mislykkes gruppering, eller hvorfor har resultatet spalter?
 
 Enten er en del ikke lukket, noe meldingen oppgir, eller så møtes to deler nesten uten å berøre hverandre ordentlig. Del opp gruppen igjen, juster delene nøyaktig eller endre en størrelse eller posisjon litt, og grupper på nytt. Svært tette nett over grensen for å skjære i importerte nett blir ikke slått sammen i det hele tatt.
@@ -570,6 +576,12 @@ Plasser teksten slik at den rekker like dypt inn i delen som den skal ligge innf
 
 Mer: [Skjære ut et legeme av et annet](chapter:solids-and-holes#cutting-one-body-out-of-another)
 
+### Finnes det en liste over alle former og innstillingene deres?
+
+Ja. [Formkatalogen (PDF)](https://layerling.com/downloads/layerling-shapes-nb.pdf) viser hver form i biblioteket med alle innstillinger: startverdi, hvor langt den rekker og hva den gjør. Den lages på nytt ved hver utgivelse.
+
+Mer: [Alle former på ett sted](chapter:shapes#alle-former-pa-ett-sted)
+
 ### Hvordan feller jeg en logo inn i en del til en bestemt dybde?
 
 Plasser logoen, for eksempel en skisse eller en importert SVG, foran flaten den skal inn i, for eksempel over et lokk; de to trenger ikke å berøre hverandre. Velg først logoen, deretter delen, og klikk på {{ui:editor.tool.punch}}. Velg {{ui:punch.depthLimit}}, still inn {{ui:punch.depth}}, for eksempel 1 mm, og klikk på {{ui:punch.apply}}: Delen får en lomme med flat bunn i logoens form. Logoen blir stående der den er; slett eller skjul den hvis du ikke trenger den lenger. Skal et stykke i en annen farge ligge i lommen, setter du en {{ui:punch.clearance}} slik at det passer inn.
@@ -607,6 +619,12 @@ Mer: [Eksportere](chapter:files-and-saving#exporting)
 layerlings 3MF har ingen egne plater: Bambu Studio og OrcaSlicer leser bare platene fra en 3MF sammen med prosjektinnstillingene, og de ville ha erstattet dine egne skriver-, filament- og prosessprofiler, så eksporten utelater dem. Trykk **Arrange** (A) i slicer-programmet etter at filen er åpnet: deler som tar det meste av utskriftsplaten, havner én per plate. Eller velg {{ui:export.platesEach}} under {{ui:export.plates}} i eksporten: da får du en ZIP med én 3MF per plate, eller med {{ui:export.saveToShared}} enkeltfilene i servermappen.
 
 Mer: [Eksportere](chapter:files-and-saving#exporting)
+
+### Kan jeg designe noe som er større enn platen på skriveren min?
+
+Ja: i {{ui:workspace.title}} under {{ui:workspace.workplane}} går listen {{ui:workspace.size}} opp til 2000 × 2000 mm, og i {{ui:workspace.width}} og {{ui:workspace.length}} kan du skrive inn opptil 5000 mm. Når du vil skrive ut, lager du først en kopi med {{ui:dashboard.openCopy}} i menyen til designet på startsiden, for de neste trinnene flytter delene fra hverandre. I kopien velger du skriveren din på samme sted under {{ui:workspace.printer}}: da er hver utskriftsplate like stor som platen på skriveren. Velg en del som er for stor, og del den med {{ui:split.modeFit}} i {{ui:editor.tool.split}}. Klikk deretter, uten at noe er valgt, på {{ui:editor.tool.buildPlates}} og i linjen på {{ui:plates.arrange}}; det som ikke får plass på en plate, blir stående, og [[D]] setter ned valgte deler som henger i luften.
+
+Mer: [Utskriftsplater](chapter:view-and-workplane#utskriftsplater)
 
 ### Hvordan kommer fargene mine over i sliceren?
 

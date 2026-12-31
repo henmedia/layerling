@@ -414,6 +414,12 @@ Um cilindro tem um só diâmetro, então cada alça muda os dois lados juntos, c
 
 Saiba mais: [As configurações da forma](chapter:shapes#the-shape-s-settings)
 
+### O tamanho da minha peça muda quando giro a roda do mouse. Como evito isso?
+
+Depois que você clica em um campo numérico, a roda do mouse muda o número enquanto o ponteiro estiver sobre o campo, com [[Ctrl]] em passos pequenos. Clique em um espaço vazio depois de digitar, e o campo não reage mais. Para proteger o tamanho de forma permanente, selecione a peça e clique no escudo no topo das configurações ({{ui:contextMenu.lockShape}}) ou pressione [[Ctrl]]+[[Shift]]+[[L]]: a peça ainda pode ser movida, girada e agrupada, mas mantém o tamanho. O mesmo clique ou atalho a desbloqueia.
+
+Saiba mais: [Selecionando](chapter:select-and-arrange#selecting)
+
 ### Por que o agrupamento falha, ou por que o resultado tem frestas?
 
 Ou uma peça não está fechada, e a mensagem diz qual, ou duas peças quase se encontram sem se tocar de verdade. Desagrupe, alinhe as peças com exatidão ou mude um pouco um tamanho ou uma posição, e agrupe de novo. Malhas muito densas acima do limite para cortar malhas importadas não são unidas de forma alguma.
@@ -570,6 +576,12 @@ Posicione o texto de modo que ele entre na peça tão fundo quanto você quer em
 
 Saiba mais: [Recortando um sólido de outro](chapter:solids-and-holes#cutting-one-body-out-of-another)
 
+### Existe uma lista de todas as formas e seus ajustes?
+
+Sim. O [catálogo de formas (PDF)](https://layerling.com/downloads/layerling-shapes-pt-br.pdf) lista cada forma da biblioteca com todos os ajustes: o valor inicial, até onde vai e o que faz. Ele é gerado de novo a cada versão.
+
+Saiba mais: [Todas as formas em resumo](chapter:shapes#todas-as-formas-em-resumo)
+
 ### Como rebaixar um logotipo em uma peça até uma profundidade definida?
 
 Posicione o logotipo, por exemplo um esboço ou um SVG importado, na frente da face onde ele deve entrar, acima de uma tampa por exemplo; os dois não precisam se tocar. Selecione primeiro o logotipo, depois a peça e clique em {{ui:editor.tool.punch}}. Escolha {{ui:punch.depthLimit}}, defina {{ui:punch.depth}}, por exemplo 1 mm, e clique em {{ui:punch.apply}}: a peça ganha uma cavidade de fundo plano no formato do logotipo. O logotipo fica onde está; apague ou oculte se não precisar mais dele. Se uma peça em uma segunda cor for encaixada na cavidade, defina uma {{ui:punch.clearance}} para que ela entre.
@@ -607,6 +619,12 @@ Saiba mais: [Exportando](chapter:files-and-saving#exporting)
 O 3MF do layerling não traz mesas próprias: o Bambu Studio e o OrcaSlicer só leem as mesas de um 3MF junto com as configurações do projeto, e elas substituiriam seus próprios perfis de impressora, filamento e processo, por isso a exportação as deixa de fora. Depois de abrir o arquivo, aperte **Arrange** (A) no fatiador: as peças que ocupam quase toda a mesa vão uma por mesa. Ou escolha {{ui:export.platesEach}} em {{ui:export.plates}} na exportação: você recebe um ZIP com um 3MF por mesa, ou com {{ui:export.saveToShared}} os arquivos separados na pasta do servidor.
 
 Saiba mais: [Exportando](chapter:files-and-saving#exporting)
+
+### Posso projetar algo maior que a mesa da minha impressora?
+
+Sim: em {{ui:workspace.title}}, em {{ui:workspace.workplane}}, a lista {{ui:workspace.size}} vai até 2000 × 2000 mm, e em {{ui:workspace.width}} e {{ui:workspace.length}} você pode digitar até 5000 mm. Para imprimir, faça primeiro uma cópia com {{ui:dashboard.openCopy}} no menu do projeto na página inicial, porque os próximos passos afastam as peças umas das outras. Na cópia, escolha a sua impressora no mesmo lugar, em {{ui:workspace.printer}}: cada mesa de impressão passa a ter o tamanho da mesa dela. Selecione uma peça grande demais e corte-a com {{ui:split.modeFit}} em {{ui:editor.tool.split}}. Depois, sem nada selecionado, clique em {{ui:editor.tool.buildPlates}} e, na barra, em {{ui:plates.arrange}}; o que não cabe em uma mesa fica onde está, e [[D]] baixa as peças selecionadas que ficaram no ar.
+
+Saiba mais: [Mesas de impressão](chapter:view-and-workplane#mesas-de-impressao)
 
 ### Como as minhas cores chegam ao fatiador?
 

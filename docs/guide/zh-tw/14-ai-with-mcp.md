@@ -129,6 +129,7 @@ AI 使用的是與你相同的功能，走的也是你在編輯器中操作時�
 | `layerling_make_adapter` | 在兩個實體之間建立轉接件：從一個端面到另一個端面的新實體，實心或帶通道（轉接件） |
 | `layerling_cookie_cutter` | 用物件製作餅乾壓模：沿鏡像後的輪廓加上帶刃口的壁與平邊（餅乾壓模） |
 | `layerling_flexi_joints` | 把扁平實體切成數節，加上一體列印、可左右擺動或上下摺動的可撓關節（可撓關節） |
+| `layerling_jigsaw_puzzle` | 把任何輪廓的扁平實體切成拼圖片，保留顏色和凸起部分，並可視需要加上托盤和背面編號（拼圖） |
 | `layerling_make_lid` | 為頂部開口的實體製作蓋子：壓入式、外罩式或平蓋，可選配合度並視需要加上磁鐵（蓋子） |
 | `layerling_make_mold` | 從原型製作模具或沖模：用於澆注的兩半式模具（也可分成四塊、從分模縫澆注並帶燭芯孔）、矽膠澆注框、帶外殼的矽膠皮模、用於容器的帶芯模具、用來澆注模具兩半的兩個外殼、帶列印模盒的多塊石膏注漿模、開放式模具，或用於薄片的壓頭與凹模；並回覆所需的調配量（模具與沖模） |
 | `layerling_bar_between_points` | 在兩點之間產生一根桿，即一個圓柱體，可指定直徑和超出每個點的長度（沿量測產生桿） |
@@ -167,6 +168,7 @@ AI 使用的是與你相同的功能，走的也是你在編輯器中操作時�
 | `layerling_show_overhangs` | 開啟或關閉懸垂剖面線、設定角度，並回報每個實體需要支撐的面積 |
 | `layerling_estimate_print` | 估算選取範圍或整個設計的體積、重量與線材用量：以實心實體計算，也像匯出視窗那樣以壁厚與填充做粗略估計 |
 | `layerling_check_clearance` | 列印前檢查哪些零件重疊、接觸或間距小於最小間隙，也檢查同一物件中彼此分離的零件，也會檢查蓋上的蓋子側面有多少間隙 |
+| `layerling_fit_piece` | 把兩個零件相互插入的部位從雙方切出來，作為兩個先行列印的小件（製作配合試件） |
 | `layerling_printer_play` | 讀取、設定或清除印表機間隙（設定中的{{ui:workspace.printerPlay}}），並放置用來量測它的配合測試件 |
 | `layerling_brick_fit_test` | {{ui:library.section.bricks}}: {{ui:workspace.fitTestMake}} |
 | `layerling_pipe_test_rings` | {{ui:shape.pipeFitting}}: {{ui:pipeFitting.testRings}} |
@@ -197,7 +199,7 @@ AI 使用的是與你相同的功能，走的也是你在編輯器中操作時�
 | `layerling_delete_custom_shape` | 移除自訂形狀；已插入的實體會保留 |
 | `layerling_show_workplane` | 隱藏或顯示帶格線的平台，例如為了拍攝底面（只影響檢視） |
 | `layerling_focus_mode` | 開啟或關閉專注模式：隱藏標題列和頁尾以留出更多空間（只影響編輯器框架） |
-| `layerling_view_mode` | 開關預覽（隱藏工具列與面板，保留工作平面）或簡報（只顯示模型，全螢幕）；把一圈旋轉儲存為影片或動態 GIF；為簡報設定單獨的背景；在模型旁顯示文字 |
+| `layerling_view_mode` | 開關預覽（隱藏工具列與面板，保留工作平面）或簡報（只顯示模型，全螢幕）；把一圈旋轉儲存為影片或動態 GIF；為簡報設定單獨的背景；在模型旁顯示文字；以爆炸圖方式把零件拉開 |
 | `layerling_detail_level` | 讀取或設定編輯器或草圖的細節等級：模型周圍繪製多少輔助顯示（只影響檢視） |
 | `layerling_set_section_view` | 沿平面剖開檢視以查看內部（只影響檢視，不會真的切開任何東西） |
 | `layerling_measurements` | 顯示或隱藏捲尺的量測，並列出它們及其長度，並像 [[Q]] 一樣隱藏或顯示所選物件周圍的尺寸，並可為其中一個量測輸入長度，像點擊其數字一樣移動其一端的實體 |

@@ -414,6 +414,12 @@ Un cylindre n'a qu'un diamètre : chaque poignée change donc les deux côtés �
 
 Pour en savoir plus : [Les paramètres de la forme](chapter:shapes#les-parametres-de-la-forme)
 
+### La taille de ma pièce change quand je tourne la molette de la souris. Comment l'éviter ?
+
+Une fois que vous avez cliqué dans un champ numérique, la molette de la souris modifie sa valeur tant que le pointeur est sur le champ, par petits pas avec [[Ctrl]]. Cliquez dans un espace vide après la saisie, et le champ ne réagit plus. Pour protéger durablement la taille, sélectionnez la pièce et cliquez sur le bouclier en haut de ses réglages ({{ui:contextMenu.lockShape}}) ou appuyez sur [[Ctrl]]+[[Maj]]+[[L]] : la pièce peut toujours être déplacée, tournée et groupée, mais elle garde sa taille. Le même clic ou raccourci la déverrouille.
+
+Pour en savoir plus : [Sélection](chapter:select-and-arrange#selecting)
+
 ### Pourquoi le groupement échoue-t-il, ou pourquoi le résultat a-t-il des trous ?
 
 Soit une pièce n'est pas fermée, et le message la nomme, soit deux pièces se rejoignent presque sans vraiment se toucher. Dissociez le groupe, alignez exactement les pièces ou changez un peu une taille ou une position, puis groupez de nouveau. Les maillages très denses qui dépassent la limite de découpe des maillages importés ne sont pas réunis du tout.
@@ -570,6 +576,12 @@ Placez le texte de façon qu'il pénètre dans la pièce aussi profondément que
 
 Pour en savoir plus : [Découper un corps dans un autre](chapter:solids-and-holes#cutting-one-body-out-of-another)
 
+### Existe-t-il une liste de toutes les formes et de leurs réglages ?
+
+Oui. Le [catalogue des formes (PDF)](https://layerling.com/downloads/layerling-shapes-fr.pdf) présente chaque forme de la bibliothèque avec tous ses réglages : valeur de départ, limites et effet. Il est régénéré à chaque version.
+
+Pour en savoir plus : [Toutes les formes d'un coup d'œil](chapter:shapes#toutes-les-formes-d-un-coup-d-il)
+
 ### Comment encastrer un logo dans une pièce sur une profondeur donnée ?
 
 Placez le logo, par exemple une esquisse ou un SVG importé, devant la face dans laquelle il doit entrer, au-dessus d'un couvercle par exemple ; les deux n'ont pas besoin de se toucher. Sélectionnez d'abord le logo, puis la pièce, et cliquez sur {{ui:editor.tool.punch}}. Choisissez {{ui:punch.depthLimit}}, réglez {{ui:punch.depth}}, par exemple 1 mm, et cliquez sur {{ui:punch.apply}} : la pièce reçoit une poche à fond plat en forme de logo. Le logo reste où il est ; supprimez-le ou masquez-le si vous n'en avez plus besoin. Si une pièce d'une seconde couleur doit se loger dans la poche, réglez un {{ui:punch.clearance}} pour qu'elle s'y ajuste.
@@ -607,6 +619,12 @@ Pour en savoir plus : [Exportation](chapter:files-and-saving#exportation)
 Le 3MF de layerling ne contient pas de plateaux propres : Bambu Studio et OrcaSlicer ne lisent les plateaux d'un 3MF qu'avec ses réglages de projet, qui remplaceraient vos propres profils d'imprimante, de filament et de procédé, c'est pourquoi l'export les omet. Une fois le fichier ouvert, appuyez sur **Arrange** (A) dans le trancheur : les pièces qui occupent presque tout le plateau passent une par plateau. Ou choisissez {{ui:export.platesEach}} sous {{ui:export.plates}} à l'export : vous obtenez un ZIP avec un 3MF par plateau, ou avec {{ui:export.saveToShared}} les fichiers séparés dans le dossier du serveur.
 
 Pour en savoir plus : [Exportation](chapter:files-and-saving#exportation)
+
+### Puis-je concevoir quelque chose de plus grand que le plateau de mon imprimante ?
+
+Oui : dans {{ui:workspace.title}}, sous {{ui:workspace.workplane}}, la liste {{ui:workspace.size}} va jusqu'à 2000 × 2000 mm, et {{ui:workspace.width}} et {{ui:workspace.length}} acceptent chacune jusqu'à 5000 mm. Pour imprimer, faites d'abord une copie avec {{ui:dashboard.openCopy}} dans le menu du design sur la page d'accueil, car les étapes suivantes écartent les pièces. Dans la copie, choisissez votre imprimante au même endroit, sous {{ui:workspace.printer}} : chaque plateau d'impression a alors la taille du sien. Sélectionnez une pièce trop grande et découpez-la avec {{ui:split.modeFit}} dans {{ui:editor.tool.split}}. Ensuite, sans rien sélectionner, cliquez sur {{ui:editor.tool.buildPlates}} puis, dans la barre, sur {{ui:plates.arrange}} ; ce qui ne tient pas sur un plateau reste en place, et [[D]] pose les pièces sélectionnées qui flottent en l'air.
+
+Pour en savoir plus : [Plateaux d'impression](chapter:view-and-workplane#plateaux-d-impression)
 
 ### Comment mes couleurs arrivent-elles dans le trancheur ?
 

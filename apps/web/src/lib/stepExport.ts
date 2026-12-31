@@ -2830,6 +2830,81 @@ function withPoleFacesForFile(brep: Brep, solid: BrepSolid, budget: PoleFaceBudg
   }
 }
 
+/**
+ * Works with the exact bodies of a selection as the STEP file would get them, in the scene's coordinates: the solids
+ * that touch joined into one, the holes cut. Null, without calling `use`, as soon as one of them has no exact body (a
+ * mesh is not made exact here) or they do not come to the volume the drawn bodies have. What `use` gets is let go of
+ * when it returns; it must not wait for anything.
+ */
+export async function withExactBodies<T>(shapes: readonly WorkplaneShape[], volume: number, use: (kernel: OcctKernel, bodies: ShapeHandle[]) => T): Promise<T | null> {
+  // Its stored exact body has the wrong roundings, stretched ones.
+  const stretched = (shape: WorkplaneShape): boolean => resizedWithPreservedEdges(shape) || Boolean(shape.groupedShapes?.some(stretched));
+  if (shapes.some(stretched)) return null;
+  await ensureVasePatternMapsForShapes([...shapes]);
+  const brep = await loadBrepWithOcct();
+  const kernel = occtKernel();
+  if (!kernel) return null;
+  // As in the export below: on the page other work may make kernel shapes while this waits.
+  const mark = typeof window === "undefined" ? kernel.checkpoint() : undefined;
+  const owned = mark === undefined ? new Set<BrepSolid>() : null;
+  const activeBrep = owned ? trackBrepSolids(brep, owned) : brep;
+  const importedStepCache = new Map<string, BrepSolid | null>();
+  const energyChainCache = new Map<string, CachedEnergyChainSolid | { skip: string }>();
+  try {
+    const skipped: SkippedShape[] = [];
+    // No time for meshes: one that would have to be made exact is left out, and that ends it.
+    const parts = await buildScope(activeBrep, [...shapes], skipped, { until: performance.now(), importedStepCache, energyChainCache, differsCache: new WeakMap() });
+    if (skipped.length || !parts.length || occtKernel() !== kernel) return null;
+    const joined = parts.length > 1 ? joinTouchingParts(activeBrep, parts.map(({ fromBundle: _fromBundle, ownBody: _ownBody, ...part }) => part), parts[0].name) : parts;
+    const sum = joined.reduce((total, part) => total + (volumeAlone(part.solid) ?? NaN), 0);
+    if (!(Math.abs(sum - volume) <= 0.01 * volume + 0.05)) return null;
+    const bodies = joined.map((part) => kernelBodyOf(part.solid)?.id);
+    return bodies.every((id) => id !== undefined) ? use(kernel, bodies as ShapeHandle[]) : null;
+  } catch (error) {
+    throwIfKernelBroken(error);
+    throw error;
+  } finally {
+    if (occtKernel() === kernel) tidyUp(() => {
+      if (mark !== undefined) {
+        releaseKernelSince(kernel, mark);
+        return;
+      }
+      for (const cached of importedStepCache.values()) if (cached) owned?.add(cached);
+      for (const solid of owned ?? []) deleteSolid(solid);
+      releaseKernelHandles(kernel, [...energyChainCache.values()].flatMap((cached) => ("skip" in cached ? [] : [cached.handle])));
+    });
+  }
+}
+
+/**
+ * A mesh a tool made of flat and round walls (nine numbers per triangle, for each loose part) as an exact body, as BREP
+ * text. `finish` goes on with it in the kernel and hands back the body wanted, which must come out sound and with `volume`; null otherwise.
+ */
+export async function exactMeshBrep(parts: readonly ArrayLike<number>[], volume: number, finish: (kernel: OcctKernel, solid: ShapeHandle) => ShapeHandle = (_kernel, solid) => solid, budgetMs = 10_000): Promise<string | null> {
+  if (!parts.length || parts.reduce((sum, positions) => sum + positions.length / 9, 0) > EXACT_EXPORT_TRIANGLE_LIMIT) return null;
+  await loadBrepWithOcct();
+  const kernel = occtKernel();
+  if (!kernel) return null;
+  const mark = kernel.checkpoint();
+  try {
+    const until = performance.now() + budgetMs;
+    const solids: ShapeHandle[] = [];
+    for (const positions of parts) {
+      const solid = exactOrFlatSolid(kernel, Float64Array.from(positions), Uint32Array.from({ length: positions.length / 3 }, (_, index) => index), budgetMs, until);
+      if (solid === null) return null;
+      solids.push(solid);
+    }
+    const finished = finish(kernel, solids.length > 1 ? kernel.makeCompound(solids) : solids[0]);
+    if (!kernel.isValid(finished)) return null;
+    return Math.abs(Math.abs(kernel.getVolume(finished)) - volume) <= 0.01 * volume ? kernel.toBREP(kernel.copy(finished)) : null;
+  } catch (error) {
+    throwIfKernelBroken(error);
+    return null;
+  } finally {
+    if (occtKernel() === kernel) releaseKernelSince(kernel, mark);
+  }
+}
+
 export async function exportShapesToStep(shapes: WorkplaneShape[]): Promise<StepExportResult> {
   await ensureVasePatternMapsForShapes(shapes);
   const brep = await loadBrepWithOcct();

@@ -414,6 +414,12 @@ Valj ima en sam premer, zato vsaka ročica spremeni obe strani hkrati, ne glede 
 
 Več: [Nastavitve oblike](chapter:shapes#nastavitve-oblike)
 
+### Velikost mojega dela se spremeni, ko zavrtim kolesce miške. Kako to preprečim?
+
+Ko klikneš v številsko polje, kolesce miške spreminja število, dokler je kazalec nad poljem, s [[Ctrl]] v majhnih korakih. Po vnosu klikni prazno mesto in polje se ne odziva več. Za trajno zaščito velikosti izberi del in klikni ščit na vrhu nastavitev ({{ui:contextMenu.lockShape}}) ali pritisni [[Ctrl]]+[[Shift]]+[[L]]: del lahko še vedno premikaš, vrtiš in združuješ v skupine, velikost pa ohrani. Isti klik ali ista bližnjica ga odklene.
+
+Več: [Izbiranje](chapter:select-and-arrange#selecting)
+
 ### Zakaj združevanje v skupino ne uspe ali zakaj ima rezultat vrzeli?
 
 Bodisi kateri od delov ni zaprt, kar sporočilo imenuje, bodisi se dva dela skoraj srečata, a se v resnici ne dotikata. Razdruži skupino, dele natančno poravnaj ali nekoliko spremeni velikost ali položaj in jih znova združi. Zelo goste mreže nad mejo za rezanje uvoženih mrež se sploh ne spojijo.
@@ -570,6 +576,12 @@ Besedilo postavi tako, da sega v del tako globoko, kot naj bo vstavljeno, njegov
 
 Več: [Izrezovanje enega telesa iz drugega](chapter:solids-and-holes#izrezovanje-enega-telesa-iz-drugega)
 
+### Ali obstaja seznam vseh oblik in njihovih nastavitev?
+
+Da. [Katalog oblik (PDF)](https://layerling.com/downloads/layerling-shapes-sl.pdf) navaja vsako obliko iz knjižnice z vsemi nastavitvami: začetno vrednost, razpon in učinek. Ob vsaki izdaji nastane na novo.
+
+Več: [Vse oblike na en pogled](chapter:shapes#vse-oblike-na-en-pogled)
+
 ### Kako vdelam logotip v del do določene globine?
 
 Postavi logotip, na primer skico ali uvožen SVG, pred ploskev, v katero naj gre, na primer nad pokrov; telesi se ne rabita dotikati. Najprej izberi logotip, nato del in klikni {{ui:editor.tool.punch}}. Izberi {{ui:punch.depthLimit}}, nastavi {{ui:punch.depth}}, na primer 1 mm, in klikni {{ui:punch.apply}}: del dobi žep z ravnim dnom v obliki logotipa. Logotip ostane, kjer je; izbriši ga ali skrij, če ga ne potrebuješ več. Če naj v žepu leži kos druge barve, nastavi {{ui:punch.clearance}}, da se prilega.
@@ -607,6 +619,12 @@ Več: [Izvoz](chapter:files-and-saving#izvoz)
 3MF iz layerlinga nima lastnih plošč: Bambu Studio in OrcaSlicer plošče iz 3MF prebereta le skupaj z nastavitvami projekta, te pa bi zamenjale tvoje profile tiskalnika, filamenta in procesa, zato jih izvoz izpusti. Po odprtju datoteke v rezalniku pritisni **Arrange** (A): kosi, ki zasedejo večino podlage, gredo po eden na ploščo. Ali pa pri izvozu pod {{ui:export.plates}} izberi {{ui:export.platesEach}}: dobiš ZIP z enim 3MF na ploščo, ali pa z {{ui:export.saveToShared}} posamezne datoteke v mapi na strežniku.
 
 Več: [Izvoz](chapter:files-and-saving#izvoz)
+
+### Ali lahko oblikujem nekaj večjega od plošče svojega tiskalnika?
+
+Da: v oknu {{ui:workspace.title}} pod {{ui:workspace.workplane}} seznam {{ui:workspace.size}} sega do 2000 × 2000 mm, v polji {{ui:workspace.width}} in {{ui:workspace.length}} pa lahko vpišeš do 5000 mm. Za tiskanje najprej naredi kopijo z ukazom {{ui:dashboard.openCopy}} v meniju načrta na začetni strani, ker naslednji koraki dele razmaknejo. V kopiji na istem mestu pod {{ui:workspace.printer}} izberi svoj tiskalnik: vsaka tiskalna plošča je potem velika kot njegova. Del, ki je zanjo prevelik, izberi in razreži z načinom {{ui:split.modeFit}} v orodju {{ui:editor.tool.split}}. Nato brez izbora klikni {{ui:editor.tool.buildPlates}} in v vrstici {{ui:plates.arrange}}; kar ne gre na ploščo, ostane na mestu, [[D]] pa spusti izbrane dele, ki visijo v zraku.
+
+Več: [Tiskalne plošče](chapter:view-and-workplane#tiskalne-plosce)
 
 ### Kako spravim svoje barve v rezalnik?
 

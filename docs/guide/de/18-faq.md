@@ -414,6 +414,12 @@ Ein Zylinder hat nur einen Durchmesser, darum ändert jeder Griff beide Seiten z
 
 Mehr dazu: [Die Einstellungen der Form](chapter:shapes#die-einstellungen-der-form)
 
+### Beim Drehen am Mausrad ändert sich die Größe meines Teils. Wie verhindere ich das?
+
+Hast du in ein Zahlenfeld geklickt, ändert das Mausrad die Zahl, solange der Mauszeiger über dem Feld steht, mit [[Strg]] in kleinen Schritten. Klicke nach dem Eintippen auf eine leere Stelle, dann reagiert das Feld nicht mehr. Soll die Größe dauerhaft geschützt sein, wähle das Teil aus und klicke auf den Schild oben in den Einstellungen ({{ui:contextMenu.lockShape}}) oder drücke [[Strg]]+[[Umschalt]]+[[L]]: Das Teil lässt sich weiter verschieben, drehen und gruppieren, behält aber seine Größe. Derselbe Klick oder dieselbe Taste entsperrt es wieder.
+
+Mehr dazu: [Auswählen](chapter:select-and-arrange#auswaehlen)
+
 ### Warum klappt das Gruppieren nicht, oder warum hat das Ergebnis Lücken?
 
 Entweder ist ein Teil nicht geschlossen, das nennt die Meldung, oder zwei Teile treffen sich fast, ohne sich wirklich zu berühren. Löse die Gruppe auf, richte die Teile genau aus oder ändere eine Größe oder Position ein wenig, und gruppiere erneut. Sehr dichte Netze über der Grenze für das Schneiden importierter Netze werden gar nicht vereint.
@@ -570,6 +576,12 @@ Setze den Text so, dass er so tief in das Teil reicht, wie er eingelassen sein s
 
 Mehr dazu: [Körper ausschneiden](chapter:solids-and-holes#koerper-ausschneiden)
 
+### Gibt es eine Liste aller Formen mit ihren Einstellungen?
+
+Ja. Der [Formenkatalog (PDF)](https://layerling.com/downloads/layerling-shapes-de.pdf) führt jede Form der Bibliothek mit allen Einstellungen auf: womit sie beginnt, wie weit sie reicht und was sie bewirkt. Er wird bei jedem Release neu erzeugt.
+
+Mehr dazu: [Alle Formen auf einen Blick](chapter:shapes#alle-formen-auf-einen-blick)
+
 ### Wie lasse ich ein Logo bis zu einer bestimmten Tiefe in ein Teil ein?
 
 Setze das Logo, etwa eine Skizze oder eine importierte SVG, vor die Fläche, in die es soll, zum Beispiel über einen Deckel; berühren müssen sich die beiden nicht. Wähle zuerst das Logo, dann das Teil und klicke auf {{ui:editor.tool.punch}}. Wähle {{ui:punch.depthLimit}}, stelle {{ui:punch.depth}} ein, zum Beispiel 1 mm, und klicke auf {{ui:punch.apply}}: Das Teil bekommt eine Tasche mit ebenem Boden in Form des Logos. Das Logo bleibt, wo es ist; lösche es oder blende es aus, wenn du es nicht mehr brauchst. Soll ein Stück in einer zweiten Farbe in der Tasche liegen, stelle ein {{ui:punch.clearance}} ein, damit es hineinpasst.
@@ -607,6 +619,12 @@ Mehr dazu: [Exportieren](chapter:files-and-saving#exportieren)
 Das 3MF von layerling enthält keine eigenen Platten: Bambu Studio und OrcaSlicer lesen die Platten aus einem 3MF nur zusammen mit dessen Projekteinstellungen, und die würden deine eigenen Drucker-, Filament- und Prozessprofile ersetzen, deshalb lässt der Export sie weg. Drücke nach dem Öffnen im Slicer **Anordnen** (Arrange, A): Teile, die den größten Teil des Druckbetts brauchen, kommen je eines auf eine Platte. Oder wähle im Export unter {{ui:export.plates}} {{ui:export.platesEach}}: Du bekommst eine ZIP-Datei mit einem 3MF je Platte, mit {{ui:export.saveToShared}} die einzelnen Dateien im Serverordner.
 
 Mehr dazu: [Exportieren](chapter:files-and-saving#exportieren)
+
+### Kann ich etwas entwerfen, das größer ist als mein Druckbett?
+
+Ja: In {{ui:workspace.title}} unter {{ui:workspace.workplane}} geht die Liste {{ui:workspace.size}} bis 2000 × 2000 mm, und bei {{ui:workspace.width}} und {{ui:workspace.length}} kannst du je bis zu 5000 mm eingeben. Zum Drucken legst du zuerst mit {{ui:dashboard.openCopy}} im Menü des Entwurfs auf der Startseite eine Kopie an, denn die nächsten Schritte rücken die Teile auseinander. In der Kopie wählst du an derselben Stelle unter {{ui:workspace.printer}} deinen Drucker: Jede Druckplatte ist dann so groß wie sein Druckbett. Ein Teil, das dafür zu groß ist, wählst du aus und zerlegst es mit {{ui:split.modeFit}} in {{ui:editor.tool.split}}. Klicke dann, ohne etwas auszuwählen, auf {{ui:editor.tool.buildPlates}} und in der Leiste auf {{ui:plates.arrange}}; was auf keine Platte passt, bleibt stehen, und [[D]] setzt ausgewählte Teile ab, die in der Luft hängen.
+
+Mehr dazu: [Druckplatten](chapter:view-and-workplane#druckplatten)
 
 ### Wie kommen meine Farben in den Slicer?
 

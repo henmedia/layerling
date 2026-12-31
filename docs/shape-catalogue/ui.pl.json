@@ -1,0 +1,78 @@
+{
+ "on": "Wł.",
+ "off": "Wył.",
+ "freeText": "Dowolny tekst",
+ "typeRange": "(wpisać można od {low} do {high})",
+ "typeUpTo": "(wpisać można do {high})",
+ "typeDownTo": "(wpisać można już od {low})",
+ "above": "powyżej {value}",
+ "andMore": "{list} i jeszcze {count}",
+ "condition": "{label}: {value}",
+ "or": "lub",
+ "conditions": "{outer}, {inner}",
+ "toolEntry": "Narzędzie do zaznaczonej bryły; ma własne okno.",
+ "noteNameTag": "Imię, warstwy i oczko ustawisz w karcie „{t:shape.nameTag}”; litery mają te same ustawienia co „{t:shape.text}”.",
+ "noteWormGearSet": "Wstawia ślimak i ślimacznicę; każde z nich ma ustawienia kształtu „{t:shape.gear}” z polem „{t:inspector.gearType}”.",
+ "noteGridfinity": "Przegródki, ścianki działowe i ich etykiety mają własną kartę.",
+ "noteBentTube": "Odcinki (długości i kąty gięcia) mają własną kartę.",
+ "noteArchPart": "Styl i element wybierzesz w karcie „{t:shape.archPart}”, która dodaje też wycięcie w ścianie.",
+ "windowIconTag": "Powstaje z pliku SVG, PNG lub JPG w osobnym oknie, potem dopasowujesz ją w karcie „{t:iconTag.title}”.",
+ "windowQrCode": "Powstaje z tekstu w osobnym oknie.",
+ "windowToolInsert": "Powstaje w osobnym oknie ze zdjęcia lub rysunku narzędzi, na bazie Gridfinity lub zwykłego pudełka; „{t:toolInsert.edit}” otwiera to okno ponownie.",
+ "boardWithCamera": "{t:sbcBoard.board}: model z kamerą",
+ "upThroughLid": "Taśmy, listwa pinowa lub obiektyw kamery w górę przez pokrywę: {on}",
+ "title": "Kształty i ustawienia",
+ "coverTitleStart": "Kształty",
+ "coverTitleEnd": "i ustawienia",
+ "coverText": "Cała biblioteka kształtów ze wszystkimi ustawieniami: od jakiej wartości zaczynają, jak daleko sięgają i co robią.",
+ "version": "Wersja {version}",
+ "shapeCount": "Kształty: {count}",
+ "sectionCount": "Sekcje: {count}",
+ "howToTitle": "Jak czytać ten katalog",
+ "howToPage": "Jak czytać",
+ "howToLead": "Każdy kształt z biblioteki ze wszystkimi ustawieniami z panelu właściwości, z nazwami, zakresami, opcjami i podpowiedziami, które pokazuje sam program. Katalog powstaje z programu, więc odpowiada wersji {version}.",
+ "howTo": [
+  [
+   "Zakres lub opcje",
+   "Dla liczby to zakres suwaka; długości podane są w mm, kąty w stopniach. Znak + oznacza, że w polu można wpisać większą wartość, do {maximum}; jeśli przy wpisywaniu obowiązuje inna granica, jest ona podana. Niektóre granice zależą od rozmiaru kształtu; podane są dla nowego kształtu prosto z biblioteki."
+  ],
+  [
+   "Na początku",
+   "Wartość, którą ma nowy kształt. Mogą ją zmienić Twoje zapisane ustawienia domyślne oraz luz zmierzony dla Twojej drukarki."
+  ],
+  [
+   "Widoczne przy …",
+   "Te ustawienia pojawiają się tylko wtedy, gdy inne ustawienie ma podaną wartość, na przykład włączony lub wyłączony przełącznik albo liczbę większą od 0."
+  ],
+  [
+   "Bryła lub otwór",
+   "Każdy kształt jest bryłą albo otworem. Otwór usuwa materiał z brył, z którymi jest zgrupowany. Kolor wybiera się przyciskiem „{t:inspector.solid}”, a każdy kształt można uczynić przezroczystym."
+  ],
+  [
+   "Położenie i obrót",
+   "Każdy kształt można przesuwać i obracać, przeciągając uchwyty albo wpisując liczby. Nie powtarzamy tego przy każdym kształcie."
+  ],
+  [
+   "Własne ustawienia",
+   "Niektóre kształty mają własne panele, na przykład warstwy plakietki z imieniem albo wnęki wkładki na narzędzia. Proste kształty mają też przełącznik „{t:inspector.keepShapeZone}”, który robi z nich element pomocniczy: to, co przykrywają w innej bryle, pozostaje bez zmian, gdy ta bryła jest skalowana lub rozciągana. Objaśnia to podręcznik na layerling.com."
+  ]
+ ],
+ "contents": "Spis treści",
+ "shapesOne": "1 kształt",
+ "shapesMany": "Kształty: {count}",
+ "index": "Indeks alfabetyczny",
+ "indexPage": "Indeks",
+ "sectionNumber": "Sekcja {number}",
+ "continued": "{name} (ciąg dalszy)",
+ "forExample": "Na przykład: {example}",
+ "sameAs": "Ustawienia takie jak: {name} (strona {page}).",
+ "notHere": "Tu nie ma: {list}.",
+ "differentHere": "Tu inaczej:",
+ "hintAsFor": "Jak przy: {name}, strona {page}.",
+ "shownWith": "Widoczne przy: {condition}",
+ "choicesInAll": "(wszystkich opcji: {count})",
+ "colSetting": "Ustawienie",
+ "colStart": "Na początku",
+ "colValues": "Zakres lub opcje",
+ "colHint": "Działanie"
+}

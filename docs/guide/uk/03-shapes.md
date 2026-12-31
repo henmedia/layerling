@@ -26,12 +26,12 @@ summary: Бібліотека фігур, розміри числом і мар�
 - **{{ui:library.section.holes}}:** {{ui:shape.counterbore}} і {{ui:shape.countersink}} для головок гвинтів, {{ui:shape.teardrop}} для горизонтальних отворів і {{ui:shape.port}} для гнізд USB, HDMI, DisplayPort і RJ45. Інструменти {{ui:threadInsert.title}} і {{ui:magnetPocket.title}} вирізають свої отвори одразу у вибраному тілі; їх не перетягують у проєкт. Завдяки фігурі {{ui:shape.keyhole}} деталь висить на цвяху або гвинті в стіні.
 - **{{ui:library.section.connections}}:** {{ui:shape.thread}} (різьбова шпилька, гвинт, гайка й різьбовий отвір), {{ui:shape.washer}} (ISO 7089), {{ui:shape.finishingWasher}} під потайний гвинт, {{ui:shape.turningKnob}} (зірочка, баранчик, стрілка або рифлена під куплений болт, гайку, вставку або вал), {{ui:shape.hinge}}, що друкується одразу в зборі, {{ui:shape.foldingHandle}} (ручка для перенесення, яка складається пласко і друкується в зборі), {{ui:shape.dovetail}} і {{ui:shape.pipeClamp}}. Докладніше в розділі [Різьби, шестерні та інші деталі](chapter:threads-and-mechanics).
 - **{{ui:library.section.enclosure}}:** {{ui:shape.screwBoss}} для термовставок і саморізів, {{ui:shape.snapFit}} із зачепом, {{ui:shape.latch}} і {{ui:shape.rib}} або косинка. Докладніше в розділі [Різьби, шестерні та інші деталі](chapter:threads-and-mechanics).
-- **{{ui:library.section.mechanics}}:** {{ui:shape.spring}}, {{ui:shape.gear}}, {{ui:shape.wormGearSet}}, {{ui:shape.hirth}}, {{ui:shape.pulley}}, {{ui:shape.ropePulley}} і {{ui:shape.bearing}}.
+- **{{ui:library.section.mechanics}}:** {{ui:shape.spring}}, {{ui:shape.gear}}, {{ui:shape.wormGearSet}}, {{ui:shape.hirth}}, {{ui:shape.pulley}}, {{ui:shape.ropePulley}}, {{ui:shape.knurl}} для ручок і {{ui:shape.bearing}}.
 - **{{ui:library.section.machineParts}}:** {{ui:shape.stepperMotor}} – це двигун NEMA 17 у натуральну величину, щоб побудувати навколо нього кріплення або корпус. {{ui:shape.linearRail}} – це напрямна MGN9 або MGN12 у натуральну величину разом із кареткою.
 - **{{ui:library.section.systems}}:** контейнери й базові плити {{ui:shape.gridfinity}}, {{ui:shape.toolInsert}}, {{ui:shape.sbcBoard}} – одноплатний комп’ютер у натуральну величину, щоб побудувати навколо нього корпус, {{ui:shape.fan}} – радіальні й осьові вентилятори, чиї отвори під гвинти й для повітря можуть проходити крізь стінку, {{ui:shape.vesaPlate75}}, {{ui:shape.energyChain}} і {{ui:shape.marbleTrack}}, з якої складають траси.
 - **{{ui:library.section.wallSystem}}:** {{ui:shape.skadis}}, {{ui:shape.skadisBin}}, {{ui:shape.skadisCup}} і {{ui:shape.skadisBoard}} для перфорованих панелей із пазами 5 × 15 mm і сіткою 40 mm, а також {{ui:shape.skadisRail}}, {{ui:shape.skadisRailPeg}}, {{ui:shape.skadisOpenGrid}}, {{ui:shape.skadisOpenGridSnap}}, {{ui:shape.skadisOpenGridConnector}}, {{ui:shape.skadisTClip}}, {{ui:shape.skadisTClipSeat}}, {{ui:shape.skadisJoiner}}, {{ui:shape.skadisEdgeJoiner}} і {{ui:shape.skadisSnapPeg}}, а для будь-якої стіни – {{ui:shape.frenchCleat}} та {{ui:shape.shelfConnector}}. Докладніше в розділі [Різьби, шестерні та інші деталі](chapter:threads-and-mechanics).
 - **{{ui:library.section.lettering}}:** {{ui:shape.text}}, також уздовж дуги кола або вашої власної кривої, {{ui:shape.braille}}, {{ui:shape.nameTag}}, {{ui:shape.iconTag}} і {{ui:shape.qrCode}}. Докладніше в розділі [Текст і вигнуті написи](chapter:text).
-- **{{ui:library.section.decorative}}:** {{ui:shape.star}}, {{ui:shape.heart}}, {{ui:shape.crescent}}, {{ui:shape.knurl}} для ручок, {{ui:shape.patties}} – пластина з візерунком для трафаретів і штампів – і {{ui:shape.pictureFrame}}.
+- **{{ui:library.section.decorative}}:** {{ui:shape.star}}, {{ui:shape.heart}}, {{ui:shape.crescent}}, {{ui:shape.patties}} – пластина з візерунком для трафаретів і штампів – і {{ui:shape.pictureFrame}}.
 - **{{ui:library.section.helpers}}:** {{ui:shape.ruler}}, яка є лише вимірювальним інструментом і ніколи не потрапляє в експорт.
 - **{{ui:library.section.architecture}}:** {{ui:shape.archPart}} (дев’ять стилів для вікон, дверей, дахів і вивісок), {{ui:shape.houseRoof}}, {{ui:shape.corrugatedSheet}}, {{ui:shape.windowFrame}}, {{ui:shape.cagedLadder}}, {{ui:shape.latticeTower}}, {{ui:shape.entryStairs}} і {{ui:shape.gratingPlatform}}.
 - **{{ui:library.section.bricks}}:** цеглинки поширеної системи із шипами, що зчіплюються між собою, будь-якого розміру: {{ui:brick.entry.plate}}, {{ui:brick.entry.tile}}, {{ui:brick.entry.jumper}}, {{ui:brick.entry.corner}}, {{ui:brick.entry.baseplate}}, {{ui:shape.brick}}, схили, {{ui:brick.entry.ridge}}, {{ui:brick.entry.round}}, {{ui:brick.entry.cone}}, {{ui:brick.entry.arch}}, {{ui:brick.entry.steps}}, {{ui:brick.entry.gutter}}, {{ui:brick.type.figure}}, {{ui:brick.type.movingFigure}}, {{ui:brick.entry.pinHole}}, а також великі й міні-цеглинки.
@@ -59,6 +59,8 @@ summary: Бібліотека фігур, розміри числом і мар�
 ## Усі фігури одним поглядом
 
 Усі фігури бібліотеки в їхніх розділах — кожна із зображенням і назвою. Кнопка над переліком друкує цей огляд окремо або зберігає його як PDF; на роздруківці під кожною фігурою є рядок для власних нотаток.
+
+Усі фігури з усіма налаштуваннями, їхніми діапазонами та дією є також у [каталозі фігур (PDF)](https://layerling.com/downloads/layerling-shapes-uk.pdf).
 
 {{shape-sheet}}
 
@@ -149,6 +151,7 @@ summary: Бібліотека фігур, розміри числом і мар�
 | {{ui:shape.hirth}} | Зубчаста торцева муфта, що зчіплюється з перевернутою копією самої себе під фіксованими кутами. Перемкніть {{ui:prop.hirthProfile}} на {{ui:hirth.profileSaw}} для однобічного храповика. |
 | {{ui:shape.pulley}} | Шків під зубчастий ремінь GT2/HTD/T5/AT5 або клиновий ремінь із ребордами, маточиною та отвором під вал або підшипник. Тип канавки обирайте в {{ui:prop.pulleyGroove}}, а посадку підшипника додайте в {{ui:prop.pulleyBearing}}. |
 | {{ui:shape.ropePulley}} | Шків із напівкруглою канавкою та бічними ребордами для шнурів, мотузок і тросів, за потреби з {{ui:prop.pulleyBearing}}. |
+| {{ui:shape.knurl}} | Кругла циліндрична ручка з прямими, перехресними або м'якими округлими канавками для регуляторів і руків'їв, що обирається в {{ui:prop.knurlPattern}}. |
 | {{ui:shape.bearing}} | Надрукований у зборі підшипник ковзання з двох нерозбірних кілець, що обертається без підтримок. Оберіть {{ui:prop.bearingPreset}}, наприклад 608, і підженіть {{ui:prop.bearingClearance}} під свій принтер. |
 
 **{{ui:library.section.machineParts}}**
@@ -208,7 +211,6 @@ summary: Бібліотека фігур, розміри числом і мар�
 | {{ui:shape.star}} | Багатопроменева зірка для декору, штампів і вирізів. Змінюйте {{ui:prop.starPoints}} і {{ui:prop.starInnerSize}}, щоб перейти від гострих променів до масивної емблеми. |
 | {{ui:shape.heart}} | Об'ємне серце для подарунків, кулонів і вставок. Параметр {{ui:prop.heartTipFillet}} пом'якшує гострий нижній кінчик, а {{ui:editor.tool.cookieCutter}} перетворює його на формочку для печива. |
 | {{ui:shape.crescent}} | Півмісяць для прикрас, кулонів і вставок. Параметр {{ui:prop.crescentThickness}} робить серп тонким або повним, а {{ui:prop.crescentTipFillet}} заокруглює обидва гострі кінчики. |
-| {{ui:shape.knurl}} | Кругла циліндрична ручка з прямими, перехресними або м'якими округлими канавками для регуляторів і руків'їв, що обирається в {{ui:prop.knurlPattern}}. |
 | {{ui:shape.patties}} | Пластина з повторюваними отворами або опуклими фігурами (соти, сітка, смуги, серця) для трафаретів, решіток і штампів. Оберіть {{ui:prop.pattiesPattern}} і {{ui:prop.pattiesMode}}. |
 | {{ui:shape.pictureFrame}} | Друкована рамка з пазом ззаду, задньою пластиною, підставкою або настінним підвісом для фото й літофанів. |
 

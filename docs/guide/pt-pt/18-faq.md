@@ -414,6 +414,12 @@ Um cilindro tem um só diâmetro, por isso cada pega muda os dois lados ao mesmo
 
 Mais informações: [As definições da forma](chapter:shapes#the-shape-s-settings)
 
+### O tamanho da minha peça muda quando rodo a roda do rato. Como evito isso?
+
+Depois de clicar num campo numérico, a roda do rato altera o número enquanto o ponteiro estiver sobre o campo, com [[Ctrl]] em passos pequenos. Clique num espaço vazio depois de escrever e o campo deixa de reagir. Para proteger o tamanho de forma permanente, selecione a peça e clique no escudo no topo das definições ({{ui:contextMenu.lockShape}}) ou prima [[Ctrl]]+[[Shift]]+[[L]]: a peça ainda pode ser movida, rodada e agrupada, mas mantém o tamanho. O mesmo clique ou atalho desbloqueia-a.
+
+Mais informações: [Selecionar](chapter:select-and-arrange#selecting)
+
 ### Porque é que o agrupamento falha, ou porque é que o resultado tem falhas?
 
 Ou uma peça não está fechada, e a mensagem diz qual, ou duas peças quase se encontram sem se tocarem realmente. Desagrupa, alinha as peças com exatidão ou altera um pouco um tamanho ou uma posição, e volta a agrupar. As malhas muito densas acima do limite para cortar malhas importadas não são unidas de todo.
@@ -570,6 +576,12 @@ Posiciona o texto de modo que entre na peça tão fundo quanto queres embuti-lo,
 
 Mais informações: [Cortar um corpo noutro](chapter:solids-and-holes#cutting-one-body-out-of-another)
 
+### Há uma lista de todas as formas e respetivas definições?
+
+Sim. O [catálogo de formas (PDF)](https://layerling.com/downloads/layerling-shapes-pt-pt.pdf) lista cada forma da biblioteca com todas as definições: o valor inicial, até onde vai e o que faz. É gerado de novo em cada versão.
+
+Mais informações: [Todas as formas num relance](chapter:shapes#todas-as-formas-num-relance)
+
 ### Como rebaixo um logótipo numa peça até uma profundidade definida?
 
 Posiciona o logótipo, por exemplo um esboço ou um SVG importado, à frente da face onde deve entrar, por cima de uma tampa por exemplo; os dois não precisam de se tocar. Seleciona primeiro o logótipo, depois a peça e clica em {{ui:editor.tool.punch}}. Escolhe {{ui:punch.depthLimit}}, define {{ui:punch.depth}}, por exemplo 1 mm, e clica em {{ui:punch.apply}}: a peça ganha uma cavidade de fundo plano com a forma do logótipo. O logótipo mantém-se onde está; apaga-o ou oculta-o se já não precisares dele. Se uma peça de uma segunda cor tiver de ficar na cavidade, define uma {{ui:punch.clearance}} para que encaixe.
@@ -607,6 +619,12 @@ Mais informações: [Exportar](chapter:files-and-saving#exporting)
 O 3MF do layerling não traz placas próprias: o Bambu Studio e o OrcaSlicer só leem as placas de um 3MF juntamente com as definições do projeto, e estas substituiriam os teus próprios perfis de impressora, filamento e processo, por isso a exportação deixa-as de fora. Depois de abrires o ficheiro, prime **Arrange** (A) no fatiador: as peças que ocupam quase toda a base ficam uma por base. Ou escolhe {{ui:export.platesEach}} em {{ui:export.plates}} na exportação: recebes um ZIP com um 3MF por base, ou com {{ui:export.saveToShared}} os ficheiros separados na pasta do servidor.
 
 Mais informações: [Exportar](chapter:files-and-saving#exporting)
+
+### Posso criar algo maior do que a base da minha impressora?
+
+Sim: em {{ui:workspace.title}}, em {{ui:workspace.workplane}}, a lista {{ui:workspace.size}} vai até 2000 × 2000 mm, e em {{ui:workspace.width}} e {{ui:workspace.length}} podes escrever até 5000 mm. Para imprimir, faz primeiro uma cópia com {{ui:dashboard.openCopy}} no menu do projeto na página inicial, porque os passos seguintes afastam as peças umas das outras. Na cópia, escolhe a tua impressora no mesmo sítio, em {{ui:workspace.printer}}: cada base de impressão fica então com o tamanho da base dela. Seleciona uma peça demasiado grande e corta-a com {{ui:split.modeFit}} em {{ui:editor.tool.split}}. Depois, sem nada selecionado, clica em {{ui:editor.tool.buildPlates}} e, na barra, em {{ui:plates.arrange}}; o que não cabe numa base fica onde está, e [[D]] pousa as peças selecionadas que ficaram no ar.
+
+Mais informações: [Bases de impressão](chapter:view-and-workplane#bases-de-impressao)
 
 ### Como passam as minhas cores para o fatiador?
 

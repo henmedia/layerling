@@ -1,13 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { orderedCadSketchPaths } from "@/lib/sketchCadProfile";
 import { sampledPath } from "@/lib/sketchStroke";
-import { AXIS_ARROW_COLORS, sketchZeroLineStyle } from "@/lib/workplaneGrid";
+import { AXIS_ARROW_COLORS, SKETCH_ZERO_LINE_WIDTH, sketchZeroLineStyle } from "@/lib/workplaneGrid";
 import type { SketchPoint, SketchProfile, SketchSegment } from "@/types/layerling";
 
 describe("the sketch's zero lines", () => {
   it("take the axis arrows' colours, X across and Y up", () => {
-    expect(sketchZeroLineStyle(0, "x", true)).toEqual({ stroke: AXIS_ARROW_COLORS.x });
-    expect(sketchZeroLineStyle(0, "y", true)).toEqual({ stroke: AXIS_ARROW_COLORS.y });
+    expect(sketchZeroLineStyle(0, "x", true)).toEqual({ stroke: AXIS_ARROW_COLORS.x, strokeWidth: SKETCH_ZERO_LINE_WIDTH });
+    expect(sketchZeroLineStyle(0, "y", true)).toEqual({ stroke: AXIS_ARROW_COLORS.y, strokeWidth: SKETCH_ZERO_LINE_WIDTH });
   });
 
   it("leaves every other line, and all of them with the axis arrows off, to the stylesheet", () => {

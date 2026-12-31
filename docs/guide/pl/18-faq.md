@@ -414,6 +414,12 @@ Walec ma jedną średnicę, więc każdy uchwyt zmienia oba boki naraz, niezale�
 
 Więcej: [Ustawienia kształtu](chapter:shapes#ustawienia-ksztaltu)
 
+### Rozmiar mojej części zmienia się, gdy kręcę kółkiem myszy. Jak temu zapobiec?
+
+Po kliknięciu w pole liczbowe kółko myszy zmienia jego wartość, dopóki wskaźnik jest nad polem, a z [[Ctrl]] małymi krokami. Po wpisaniu kliknij puste miejsce, a pole przestanie reagować. Aby chronić rozmiar na stałe, zaznacz część i kliknij tarczę na górze ustawień ({{ui:contextMenu.lockShape}}) lub naciśnij [[Ctrl]]+[[Shift]]+[[L]]: część nadal można przesuwać, obracać i grupować, ale zachowuje swój rozmiar. To samo kliknięcie lub ten sam skrót ją odblokowuje.
+
+Więcej: [Zaznaczanie](chapter:select-and-arrange#selecting)
+
 ### Dlaczego grupowanie się nie udaje albo dlaczego wynik ma luki?
 
 Albo któraś część nie jest zamknięta, o czym mówi komunikat, podając jej nazwę, albo dwie części prawie się spotykają, ale tak naprawdę się nie stykają. Rozgrupuj, wyrównaj części dokładnie albo trochę zmień rozmiar lub położenie i zgrupuj ponownie. Bardzo gęste siatki powyżej limitu cięcia zaimportowanych siatek w ogóle nie są łączone.
@@ -570,6 +576,12 @@ Ustaw tekst tak, aby sięgał w głąb części tak głęboko, jak ma być wpusz
 
 Więcej: [Wycinanie jednej bryły z drugiej](chapter:solids-and-holes#cutting-one-body-out-of-another)
 
+### Czy jest lista wszystkich kształtów i ich ustawień?
+
+Tak. [Katalog kształtów (PDF)](https://layerling.com/downloads/layerling-shapes-pl.pdf) zawiera każdy kształt z biblioteki ze wszystkimi ustawieniami: wartością początkową, zakresem i działaniem. Powstaje od nowa przy każdym wydaniu.
+
+Więcej: [Wszystkie kształty na jednym arkuszu](chapter:shapes#wszystkie-ksztalty-na-jednym-arkuszu)
+
 ### Jak zagłębić logo w części na zadaną głębokość?
 
 Ustaw logo, na przykład szkic albo zaimportowany plik SVG, przed ścianką, w którą ma wejść, na przykład nad pokrywką; nie muszą się stykać. Zaznacz najpierw logo, potem część i kliknij {{ui:editor.tool.punch}}. Wybierz {{ui:punch.depthLimit}}, ustaw {{ui:punch.depth}}, na przykład 1 mm, i kliknij {{ui:punch.apply}}: część dostaje kieszeń z płaskim dnem w kształcie logo. Logo zostaje na miejscu; usuń je lub ukryj, jeśli nie jest już potrzebne. Jeśli w kieszeni ma leżeć wkładka w drugim kolorze, ustaw {{ui:punch.clearance}}, aby się zmieściła.
@@ -607,6 +619,12 @@ Więcej: [Eksport](chapter:files-and-saving#eksport)
 3MF z layerlinga nie niesie własnych płyt: Bambu Studio i OrcaSlicer czytają płyty z 3MF tylko razem z ustawieniami projektu, a te zastąpiłyby twoje profile drukarki, filamentu i procesu, dlatego eksport je pomija. Po otwarciu pliku naciśnij w slicerze **Arrange** (A): części zajmujące większość stołu trafią po jednej na płytę. Albo wybierz przy eksporcie w {{ui:export.plates}} opcję {{ui:export.platesEach}}: dostaniesz ZIP z jednym 3MF na płytę albo, z {{ui:export.saveToShared}}, pojedyncze pliki w folderze na serwerze.
 
 Więcej: [Eksport](chapter:files-and-saving#eksport)
+
+### Czy mogę zaprojektować coś większego niż stół mojej drukarki?
+
+Tak: w oknie {{ui:workspace.title}}, w części {{ui:workspace.workplane}}, lista {{ui:workspace.size}} sięga 2000 × 2000 mm, a w polach {{ui:workspace.width}} i {{ui:workspace.length}} możesz wpisać do 5000 mm. Aby to wydrukować, najpierw utwórz kopię poleceniem {{ui:dashboard.openCopy}} w menu projektu na stronie startowej, bo następne kroki rozsuwają części. W kopii wybierz w tym samym miejscu, w polu {{ui:workspace.printer}}, swoją drukarkę: każdy stół roboczy ma wtedy rozmiar jej stołu. Zaznacz część, która jest za duża, i potnij ją w trybie {{ui:split.modeFit}} narzędzia {{ui:editor.tool.split}}. Potem, gdy nic nie jest zaznaczone, kliknij {{ui:editor.tool.buildPlates}}, a na pasku {{ui:plates.arrange}}; co nie mieści się na stole, zostaje na miejscu, a [[D]] opuszcza zaznaczone części wiszące w powietrzu.
+
+Więcej: [Stoły robocze](chapter:view-and-workplane#stoly-robocze)
 
 ### Jak przenieść moje kolory do slicera?
 

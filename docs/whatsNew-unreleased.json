@@ -1,6 +1,61 @@
 [
   {
     "title": {
+      "en": "Jigsaw puzzle: cut a plate, a heart or a picture into pieces",
+      "de": "Puzzle: eine Platte, ein Herz oder ein Bild in Teile schneiden",
+      "da": "Puslespil: skær en plade, et hjerte eller et billede i brikker"
+    },
+    "body": {
+      "en": "The new tool Jigsaw puzzle, under Split & shape, cuts a flat body of any outline into puzzle pieces with tabs that hold. A picture painted on it, raised letters and holes stay on the pieces. White lines show the cuts while you set the number of pieces, the play and the shape of the tabs.\n\nThe pieces lie in place, ready to print together, or apart. If you like, each gets a number on its back, and a tray shows in its floor where each piece goes.\n\nPrint a small puzzle of 2 × 2 pieces first and see whether the play suits your printer.",
+      "de": "Das neue Werkzeug „Puzzle“ unter „Teilen & Formen“ schneidet einen flachen Körper mit beliebigem Umriss in Puzzleteile, deren Zapfen ineinander halten. Ein aufgemaltes Bild, erhabene Buchstaben und Löcher bleiben auf den Teilen. Weiße Linien zeigen die Schnitte, während du Anzahl, Spiel und Form der Zapfen einstellst.\n\nDie Teile liegen an ihrem Platz und lassen sich so zusammen drucken, oder auseinander. Auf Wunsch bekommt jedes eine Nummer auf der Rückseite, und ein Rahmen zeigt im Boden, wohin jedes Teil gehört.\n\nDrucke zuerst ein kleines Puzzle aus 2 × 2 Teilen und schau, ob das Spiel zu deinem Drucker passt.",
+      "da": "Det nye værktøj Puslespil under Del og form skærer et fladt legeme med et hvilket som helst omrids i brikker med tappe, der holder. Et malet billede, hævede bogstaver og huller bliver på brikkerne. Hvide linjer viser snittene, mens du indstiller antal, spillerum og tappenes form.\n\nBrikkerne ligger på plads og kan printes samlet, eller hver for sig. Hvis du vil, får hver brik et nummer på bagsiden, og en bakke viser i bunden, hvor hver brik skal ligge.\n\nPrint først et lille puslespil med 2 × 2 brikker, og se, om spillerummet passer til din printer."
+    },
+    "image": {
+      "file": "jigsaw-puzzle.jpg",
+      "width": 1200,
+      "height": 250
+    },
+    "guide": {
+      "section": "jigsaw"
+    }
+  },
+  {
+    "title": {
+      "en": "Presentation: pull the parts apart",
+      "de": "Präsentation: die Teile auseinanderziehen",
+      "da": "Præsentation: træk delene fra hinanden"
+    },
+    "body": {
+      "en": "“Explode” beside “Background” pulls the parts of your design apart with a slider and shows how they fit together, such as case, board, lid and screws. Choose X, Y, Z or all ways.\n\nThe parts of a bundle move separately, a group moves as one. The saved video and GIF show the parts apart too. Your design stays as it is. Start the presentation with Ctrl+Alt+F.",
+      "de": "„Explosion“ neben „Hintergrund“ zieht die Teile deines Entwurfs mit einem Schieber auseinander und zeigt, wie sie zusammengehören, zum Beispiel Gehäuse, Platine, Deckel und Schrauben. Du wählst X, Y, Z oder alle Richtungen.\n\nDie Teile eines Bündels bewegen sich einzeln, eine Gruppe als ein Teil. Auch das gespeicherte Video und GIF zeigen die Teile auseinandergezogen. Dein Entwurf bleibt, wie er ist. Die Präsentation startest du mit Strg+Alt+F.",
+      "da": "»Skil ad« ved siden af »Baggrund« trækker delene i dit design fra hinanden med en skyder og viser, hvordan de passer sammen, for eksempel kabinet, printplade, låg og skruer. Du vælger X, Y, Z eller alle retninger.\n\nDelene i et bundt flytter sig hver for sig, en gruppe som én del. Den gemte video og GIF viser også delene trukket fra hinanden. Dit design forbliver, som det er. Start præsentationen med Ctrl+Alt+F."
+    },
+    "image": {
+      "file": "exploded-view.jpg",
+      "width": 1200,
+      "height": 384
+    },
+    "guide": {
+      "section": "viewMode"
+    }
+  },
+  {
+    "title": {
+      "en": "Check clearance: print a fit before the parts",
+      "de": "Spiel prüfen: die Passung vorab drucken",
+      "da": "Tjek spillerum: print pasningen før delene"
+    },
+    "body": {
+      "en": "Will the peg go into the hole, and the lid onto the box? Click the pair in the list of Check clearance and then Make fit piece. Only the place where the two go into each other is cut out of both, as two small pieces beside your design. The gap is the one of your design, and the parts stay as they are.\n\nThe panel proposes a length: round pegs and dovetails stay whole, of a long lid one corner is enough. You can change it.\n\n– Loose holes now count as well when you check only a selection, also in Print check and Print analysis.\n– Bodies that are not closed are now named instead of left out without a word.",
+      "de": "Passt der Zapfen ins Loch und der Deckel auf die Box? Klicke das Paar in der Liste von „Spiel prüfen“ an und dann auf „Passprobe erstellen“. Aus beiden wird nur die Stelle herausgeschnitten, an der sie ineinandergreifen, als zwei kleine Stücke neben deinem Entwurf. Das Spiel ist das deines Entwurfs, und die Teile bleiben, wie sie sind.\n\nDas Fenster schlägt eine Länge vor: Runde Zapfen und Schwalbenschwänze bleiben ganz, von einem langen Deckel genügt eine Ecke. Du kannst sie ändern.\n\n– Lose Aussparungen zählen jetzt auch, wenn du nur eine Auswahl prüfst, ebenso bei „Druck prüfen“ und „Druckanalyse“.\n– Körper, die nicht geschlossen sind, werden jetzt genannt statt wortlos ausgelassen.",
+      "da": "Passer tappen i hullet og låget på boksen? Klik på parret på listen i Tjek spillerum og så på Lav prøvestykke. Kun det sted, hvor de to går ind i hinanden, skæres ud af begge, som to små stykker ved siden af dit design. Spillerummet er det samme som i designet, og delene ændres ikke.\n\nPanelet foreslår en længde: runde tappe og svalehaler forbliver hele, og af et langt låg er ét hjørne nok. Du kan ændre den.\n\n– Løse huller tæller nu også med, når du kun tjekker et udvalg, også i Tjek print og Printanalyse.\n– Legemer, der ikke er lukkede, bliver nu nævnt i stedet for at blive udeladt uden besked."
+    },
+    "guide": {
+      "section": "clearanceCheck"
+    }
+  },
+  {
+    "title": {
       "en": "Pulleys for HTD, T5 and AT5 belts, and bores with a keyway",
       "de": "Riemenscheiben für HTD, T5 und AT5, dazu Bohrungen mit Passfedernut",
       "da": "Remskiver til HTD, T5 og AT5 samt huller med notgang"
@@ -33,6 +88,57 @@
     "guide": {
       "chapter": "threads",
       "section": "shelfConnector"
+    }
+  },
+  {
+    "title": {
+      "en": "All shapes and settings as a PDF",
+      "de": "Alle Formen und Einstellungen als PDF",
+      "da": "Alle former og indstillinger som PDF"
+    },
+    "body": {
+      "en": "A catalogue of every shape with every setting, its range and what it does, in the language of the program. The link is at the top of the shape library.",
+      "de": "Ein Katalog aller Formen mit jeder Einstellung, ihrem Bereich und ihrer Wirkung, in der Sprache des Programms. Der Link steht oben in der Formenbibliothek.",
+      "da": "Et katalog over alle former med hver indstilling, dens område og virkning, på programmets sprog. Linket står øverst i formbiblioteket."
+    },
+    "guide": {
+      "chapter": "shapes"
+    }
+  },
+  {
+    "title": {
+      "en": "STEP export works again with the program in English",
+      "de": "STEP-Export: klappt auch auf Englisch wieder",
+      "da": "STEP-eksport virker igen, når programmet er på engelsk"
+    },
+    "body": {
+      "en": "In version 1.220.0 the STEP export stopped with “window is not defined” when the program was set to English. It works again. Other languages were not affected.",
+      "de": "In Version 1.220.0 brach der STEP-Export mit „window is not defined“ ab, wenn das Programm auf Englisch gestellt war. Jetzt klappt er wieder. Andere Sprachen waren nicht betroffen.",
+      "da": "I version 1.220.0 stoppede STEP-eksporten med “window is not defined”, når programmet var sat til engelsk. Nu virker den igen. Andre sprog var ikke berørt."
+    }
+  },
+  {
+    "title": {
+      "en": "Large designs: much smaller history, faster saving",
+      "de": "Große Entwürfe: viel kleinerer Verlauf, schnelleres Speichern",
+      "da": "Store designs: meget mindre historik, hurtigere gemning"
+    },
+    "body": {
+      "en": "A long history used to store every body again at each step. Now each unchanged body is stored once: with a reported design the data fell from 46 to 3 MB, and a further save now stops clicks for under 0.1 instead of about 0.3 seconds. Such a .lyl file needs this version or newer to open.",
+      "de": "Ein langer Verlauf speicherte bisher bei jedem Schritt jeden Körper neu. Jetzt wird jeder unveränderte Körper nur einmal gespeichert: Bei einem gemeldeten Entwurf schrumpften die Daten von 46 auf 3 MB, und ein weiteres Speichern hält Klicks noch unter 0,1 statt etwa 0,3 Sekunden auf. Eine solche .lyl-Datei braucht zum Öffnen diese Version oder eine neuere.",
+      "da": "En lang historik gemte før hvert legeme igen ved hvert trin. Nu gemmes hvert uændret legeme kun én gang: Med et indrapporteret design faldt dataene fra 46 til 3 MB, og en ny gemning forsinker nu klik under 0,1 i stedet for cirka 0,3 sekunder. Sådan en .lyl-fil kræver denne version eller nyere for at kunne åbnes."
+    }
+  },
+  {
+    "title": {
+      "en": "Paint opens faster on very large meshes, and small fixes",
+      "de": "Bemalen öffnet bei sehr großen Netzen schneller, dazu kleine Korrekturen",
+      "da": "Mal åbner hurtigere på meget store net, og små rettelser"
+    },
+    "body": {
+      "en": "On a very large mesh, such as a scan, Paint now opens about twice as fast.\n\n– Check clearance: no false alarm any more after merging a box with draw latches into one body.\n– Edge tool: cancelling stops the search for the largest size at once.\n– Hollow: walls and floor stay flat when a body with a rounded edge and sharp inner edges is resized.\n– Hollow: a fillet or chamfer right after a resize no longer leaves the walls too thick.\n– Shelf connector: a tiny gap in a few T and cross pieces is closed.\n– Turned bodies: changed corner radii and text layouts show at once.\n– Settings: a pulley's starting values follow the groove you choose.\n– Export of a selection: a hole in a bundle beside it is now cut out too.\n– OBJ export: Apple devices should no longer add “.txt” to the file name.\n– Plate names now take the colour of the darker grid lines, and the red and green zero lines of the sketch are wider.",
+      "de": "Bei einem sehr großen Netz, etwa einem Scan, öffnet sich das Bemalen jetzt etwa doppelt so schnell.\n\n– Spiel prüfen: kein Fehlalarm mehr, nachdem eine Box mit Spannverschlüssen zu einem Körper vereint wurde.\n– Kantenwerkzeug: Abbrechen beendet die Suche nach der größten Größe sofort.\n– Aushöhlen: Wände und Boden bleiben glatt, wenn du einen Körper mit runder Außenkante und scharfen Innenkanten in der Größe änderst.\n– Aushöhlen: Eine Verrundung oder Fase gleich nach dem Ändern der Größe lässt die Wände nicht mehr zu dick zurück.\n– Regalverbinder: Eine winzige Lücke in einigen T- und Kreuzstücken ist geschlossen.\n– Gedrehte Körper: Geänderte Eckradien und Textanordnungen erscheinen sofort.\n– Einstellungen: Die Startwerte der Riemenscheibe richten sich nach der gewählten Rille.\n– Export einer Auswahl: Eine Aussparung in einem Bündel daneben wird jetzt auch ausgeschnitten.\n– OBJ-Export: Apple-Geräte sollten kein „.txt“ mehr an den Dateinamen hängen.\n– Die Namen auf der Platte nehmen jetzt die Farbe der dunkleren Linien, und die rote und grüne Nulllinie der Skizze sind breiter.",
+      "da": "På et meget stort net, for eksempel en scanning, åbner Mal nu cirka dobbelt så hurtigt.\n\n– Tjek spillerum: ingen falsk alarm længere, når en kasse med spændelåse er samlet til ét legeme.\n– Kantværktøj: Annuller stopper straks søgningen efter den største størrelse.\n– Udhul: vægge og bund forbliver plane, når et legeme med en afrundet kant og skarpe indvendige kanter ændrer størrelse.\n– Udhul: en afrunding eller fas lige efter en ændring af størrelsen efterlader ikke længere for tykke vægge.\n– Hyldesamler: et lillebitte hul i nogle få T- og krydsstykker er lukket.\n– Drejede legemer: ændrede hjørneradier og tekstlayout vises med det samme.\n– Indstillinger: remskivens startværdier følger den rille, du vælger.\n– Eksport af et udvalg: et hul i et bundt ved siden af skæres nu også ud.\n– OBJ-eksport: Apple-enheder bør ikke længere tilføje \".txt\" til filnavnet.\n– Navnene på pladen får nu de mørkere linjers farve, og skitsens røde og grønne nullinjer er bredere."
     }
   }
 ]

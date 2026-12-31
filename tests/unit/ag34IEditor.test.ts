@@ -80,7 +80,7 @@ describe("locks, tools and the History view (round 34, 14, 21, 23, 25, 27)", () 
   it("the History view closes the open modelling windows", () => {
     const start = editor.indexOf("const openHistoryView = useCallback(");
     const body = editor.slice(start, editor.indexOf("setHistoryViewIndex(historyIndexRef.current);", start));
-    for (const call of ["setMateTool(null)", "setHolePatternTool(null)", "setFaceTool(null)", "setSupportRibTool(null)", "setThreadInsertTool(null)", "setCableTool(null)", "setScalePercentTool(null)", "setSimplifyToolId(null)", "setLidTool(null)", "setMoldTool(null)", "setFlexiTool(null)", "setToolInsertPanelOpen(false)"]) {
+    for (const call of ["setMateTool(null)", "setHolePatternTool(null)", "setFaceTool(null)", "setSupportRibTool(null)", "setThreadInsertTool(null)", "setCableTool(null)", "setScalePercentTool(null)", "setSimplifyToolId(null)", "setLidTool(null)", "setMoldTool(null)", "setFlexiTool(null)", "setJigsawTool(null)", "setToolInsertPanelOpen(false)"]) {
       expect(body).toContain(call);
     }
   });

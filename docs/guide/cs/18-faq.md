@@ -414,6 +414,12 @@ Válec má jen jeden průměr, takže každé táhlo mění obě strany zárove�
 
 Více: [Nastavení tvaru](chapter:shapes#nastaveni-tvaru)
 
+### Při otáčení kolečkem myši se mění velikost dílu. Jak tomu zabráním?
+
+Jakmile kliknete do číselného pole, kolečko myši mění jeho hodnotu, dokud je ukazatel nad polem, s [[Ctrl]] po malých krocích. Po zadání klikněte na prázdné místo a pole už nereaguje. Chcete-li velikost chránit trvale, vyberte díl a klikněte na štít nahoře v nastavení ({{ui:contextMenu.lockShape}}) nebo stiskněte [[Ctrl]]+[[Shift]]+[[L]]: díl lze dál přesouvat, otáčet a slučovat, ale velikost si zachová. Stejným kliknutím nebo zkratkou ho odemknete.
+
+Více: [Výběr](chapter:select-and-arrange#selecting)
+
 ### Proč se sloučení nezdaří, nebo proč má výsledek mezery?
 
 Buď některý díl není uzavřený, a hlášení ho jmenuje, nebo se dva díly téměř setkávají, ale ve skutečnosti se nedotýkají. Sloučení zrušte, díly přesně zarovnejte nebo trochu změňte některý rozměr či polohu a slučte znovu. Velmi husté sítě nad limitem pro řezání importovaných sítí se nespojí vůbec.
@@ -570,6 +576,12 @@ Umístěte text tak, aby zasahoval do dílu tak hluboko, jak má být zapuštěn
 
 Více: [Vyříznutí jednoho tělesa z druhého](chapter:solids-and-holes#cutting-one-body-out-of-another)
 
+### Existuje seznam všech tvarů a jejich nastavení?
+
+Ano. [Katalog tvarů (PDF)](https://layerling.com/downloads/layerling-shapes-cs.pdf) uvádí každý tvar z knihovny se všemi nastaveními: výchozí hodnotu, rozsah a účinek. Vytváří se znovu při každém vydání.
+
+Více: [Všechny tvary na jeden pohled](chapter:shapes#vsechny-tvary-na-jeden-pohled)
+
 ### Jak zapustím logo do dílu do zvolené hloubky?
 
 Umístěte logo, například náčrt nebo importované SVG, před plochu, do které má přijít, třeba nad víko; obě části se nemusí dotýkat. Vyberte nejprve logo, potom díl a klikněte na {{ui:editor.tool.punch}}. Zvolte {{ui:punch.depthLimit}}, nastavte {{ui:punch.depth}}, například 1 mm, a klikněte na {{ui:punch.apply}}: díl dostane kapsu s rovným dnem ve tvaru loga. Logo zůstane na svém místě; smažte ho nebo skryjte, pokud ho už nepotřebujete. Má-li v kapse ležet díl v druhé barvě, nastavte {{ui:punch.clearance}}, aby se dovnitř vešel.
@@ -607,6 +619,12 @@ Více: [Export](chapter:files-and-saving#export)
 3MF z layerlingu nenese vlastní desky: Bambu Studio a OrcaSlicer čtou desky z 3MF jen spolu s nastavením projektu a to by nahradilo vaše vlastní profily tiskárny, filamentu a procesu, proto je export vynechává. Po otevření souboru stiskněte ve slicru **Arrange** (A): kusy, které zabírají většinu podložky, půjdou po jednom na desku. Nebo zvolte při exportu v {{ui:export.plates}} možnost {{ui:export.platesEach}}: dostanete ZIP s jedním 3MF na desku, nebo s {{ui:export.saveToShared}} jednotlivé soubory ve složce na serveru.
 
 Více: [Export](chapter:files-and-saving#export)
+
+### Mohu navrhnout něco většího, než je podložka mé tiskárny?
+
+Ano: v okně {{ui:workspace.title}} v části {{ui:workspace.workplane}} sahá seznam {{ui:workspace.size}} až do 2000 × 2000 mm a do polí {{ui:workspace.width}} a {{ui:workspace.length}} můžete zadat až 5000 mm. Pro tisk si nejdřív vytvořte kopii pomocí {{ui:dashboard.openCopy}} v nabídce návrhu na úvodní stránce, protože další kroky díly od sebe rozestaví. V kopii vyberte na stejném místě v poli {{ui:workspace.printer}} svou tiskárnu: každá tisková podložka pak má velikost její podložky. Díl, který je na ni příliš velký, vyberte a rozřízněte pomocí {{ui:split.modeFit}} v nástroji {{ui:editor.tool.split}}. Potom bez jakéhokoli výběru klikněte na {{ui:editor.tool.buildPlates}} a v liště na {{ui:plates.arrange}}; co se na podložku nevejde, zůstane na místě, a [[D]] položí vybrané díly, které visí ve vzduchu.
+
+Více: [Tiskové podložky](chapter:view-and-workplane#tiskove-podlozky)
 
 ### Jak dostanu své barvy do sliceru?
 

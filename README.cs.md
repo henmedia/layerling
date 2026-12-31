@@ -51,7 +51,7 @@ Můžete si ho také **provozovat sami**: nainstalujte ho jako aplikaci (pak se 
 - **Připraveno k použití** – přes sto tvarů a nástrojů, každý v rozměrech, které potřebujete:
   - **Ukládání:** boxy a základní desky Gridfinity, háčky, krabičky a pohárky na děrované desky, openGrid, lišty French cleat, vložky na nářadí vytvořené z fotografie.
   - **Krabičky a elektronika:** Raspberry Pi a další desky, otvory pro USB, HDMI a síťové konektory, ventilátory, krokové motory, sloupky pro šrouby, zacvakávací spoje, víka, vzory otvorů.
-  - **Mechanika:** závity, šrouby a matice, ozubená kola, řemenice, pružiny, panty, energetické řetězy, nosníky a drážkované profily.
+  - **Mechanika:** závity, šrouby a matice, ozubená kola, řemenice, ložiska, pružiny, panty, energetické řetězy, nosníky a drážkované profily.
   - **Hraní a tvoření:** stavební kostky, které sednou k těm, co už máte, s figurkami, kuličkové dráhy, flexi figurky, vykrajovátka a formy.
   - **Modelářství:** dveře, okna, střechy, schodiště a cihlové zdi.
   - **Dekorace a cedulky:** vázy, stínidla, rámečky na obrázky, drahokamy, povrchové textury, jmenovky, QR kódy, Braillovo písmo.

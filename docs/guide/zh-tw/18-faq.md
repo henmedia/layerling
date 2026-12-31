@@ -414,6 +414,12 @@ STL、OBJ 和 3MF 只帶來三角形，而邊緣工具只能處理最多 4,000 �
 
 更多：[形狀的設定](chapter:shapes#the-shape-s-settings)
 
+### 轉動滑鼠滾輪時，零件的尺寸會改變。如何避免？
+
+點擊數字欄位後，只要指標停在該欄位上，滑鼠滾輪就會改變其中的數字；按住 [[Ctrl]] 時步進更小。輸入後點擊空白處，該欄位就不再回應。若要長期保護尺寸，請選取零件並點擊設定頂端的盾牌圖示（{{ui:contextMenu.lockShape}}），或按 [[Ctrl]]+[[Shift]]+[[L]]：零件仍可移動、旋轉和群組，但尺寸保持不變。再次點擊或按同一快速鍵即可解鎖。
+
+更多：[選取](chapter:select-and-arrange#selecting)
+
 ### 為什麼群組失敗？為什麼結果有缺口？
 
 不是某個零件沒有封閉（訊息會指出它），就是兩個零件幾乎相接卻沒有真正碰到。請取消群組、把零件精確對齊，或稍微改一下尺寸或位置，然後重新群組。超過匯入網格切割上限的非常密集的網格根本不會被合併。
@@ -570,6 +576,12 @@ STL、OBJ 和 3MF 只帶來三角形，而邊緣工具只能處理最多 4,000 �
 
 更多：[從一個實體中挖出另一個實體](chapter:solids-and-holes#cutting-one-body-out-of-another)
 
+### 有沒有列出所有形狀及其設定的清單？
+
+有。[形狀目錄（PDF）](https://layerling.com/downloads/layerling-shapes-zh-tw.pdf)列出形狀庫中的每個形狀及其全部設定：初始值、範圍與作用。每次發布時都會重新產生。
+
+更多：[全部形狀一覽](chapter:shapes#all-shapes-at-a-glance)
+
 ### 如何在零件上將標誌凹陷到指定深度？
 
 將標誌（例如草圖或匯入的 SVG）放在要切入的面前面，例如蓋子上方；兩者不必接觸。先選取標誌，再選取零件，點擊 {{ui:editor.tool.punch}}。選擇 {{ui:punch.depthLimit}}，設定 {{ui:punch.depth}}（例如 1 公釐），再點擊 {{ui:punch.apply}}：零件上就會出現一個標誌形狀的平底凹槽。標誌留在原處；不再需要時可以刪除或隱藏。如果凹槽裡要嵌入第二種顏色的零件，請設定 {{ui:punch.clearance}} 以便裝入。
@@ -607,6 +619,12 @@ STL 檔案不帶單位，只有數字。layerling 以公釐寫入。若某個程
 layerling 的 3MF 不帶自己的板：Bambu Studio 和 OrcaSlicer 只會連同專案設定一起讀取 3MF 裡的板，而這些設定會取代你自己的印表機、線材和製程設定檔，所以匯出時不寫入。開啟檔案後在切片軟體裡按 **Arrange**（A）：占滿大部分列印平台的零件會一板放一個。或者在匯出的{{ui:export.plates}}下選擇{{ui:export.platesEach}}：得到一個 ZIP，每塊板一個 3MF；使用{{ui:export.saveToShared}}時則在伺服器資料夾中產生各個單獨檔案。
 
 更多：[匯出](chapter:files-and-saving#exporting)
+
+### 我能設計比印表機熱床更大的東西嗎？
+
+可以。在{{ui:workspace.title}}的{{ui:workspace.workplane}}中，{{ui:workspace.size}}清單最大可選 2000 × 2000 公釐，{{ui:workspace.width}}和{{ui:workspace.length}}各可輸入最多 5000 公釐。要列印時，請先在開始頁面該設計的選單中用{{ui:dashboard.openCopy}}建立副本，因為接下來的步驟會把零件彼此移開。在副本中，於同一位置的{{ui:workspace.printer}}裡選擇你的印表機：每個列印板就會與它的熱床一樣大。零件太大時，選取它，用{{ui:editor.tool.split}}中的{{ui:split.modeFit}}切開。然後在不選取任何東西的情況下，按一下{{ui:editor.tool.buildPlates}}，再按一下列中的{{ui:plates.arrange}}；列印板放不下的會留在原處，懸在空中的零件選取後按 [[D]] 即可落下。
+
+更多：[列印板](chapter:view-and-workplane#build-plates)
 
 ### 怎樣把我的顏色帶進切片軟體？
 

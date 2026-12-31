@@ -414,6 +414,12 @@ Un cilindro ha un solo diametro, quindi ogni maniglia cambia entrambi i lati ins
 
 Per saperne di più: [Le impostazioni della forma](chapter:shapes#le-impostazioni-della-forma)
 
+### La dimensione della mia parte cambia quando giro la rotella del mouse. Come lo evito?
+
+Dopo aver fatto clic in un campo numerico, la rotella del mouse ne cambia il numero finché il puntatore è sopra il campo, con [[Ctrl]] a piccoli passi. Fai clic su uno spazio vuoto dopo aver digitato e il campo non reagisce più. Per proteggere la dimensione in modo permanente, seleziona la parte e fai clic sullo scudo in alto nelle impostazioni ({{ui:contextMenu.lockShape}}) o premi [[Ctrl]]+[[Maiusc]]+[[L]]: la parte si può ancora spostare, ruotare e raggruppare, ma mantiene la sua dimensione. Lo stesso clic o la stessa scorciatoia la sblocca.
+
+Per saperne di più: [Selezionare](chapter:select-and-arrange#selecting)
+
 ### Perché il raggruppamento non riesce, o perché il risultato ha delle aperture?
 
 O una parte non è chiusa, e il messaggio dice quale, oppure due parti quasi si incontrano senza toccarsi davvero. Separa il gruppo, allinea le parti con precisione o cambia di poco una dimensione o una posizione, e raggruppa di nuovo. Le mesh molto dense oltre il limite per il taglio delle mesh importate non vengono unite affatto.
@@ -570,6 +576,12 @@ Posiziona il testo in modo che entri nel pezzo fin dove vuoi incassarlo, con la 
 
 Per saperne di più: [Ritagliare un corpo da un altro](chapter:solids-and-holes#cutting-one-body-out-of-another)
 
+### C’è un elenco di tutte le forme e delle loro impostazioni?
+
+Sì. Il [catalogo delle forme (PDF)](https://layerling.com/downloads/layerling-shapes-it.pdf) elenca ogni forma della libreria con tutte le impostazioni: valore iniziale, limiti ed effetto. Viene rigenerato a ogni versione.
+
+Per saperne di più: [Tutte le forme a colpo d’occhio](chapter:shapes#tutte-le-forme-a-colpo-d-occhio)
+
 ### Come incasso un logo in un pezzo fino a una profondità precisa?
 
 Posiziona il logo, per esempio uno schizzo o un SVG importato, davanti alla faccia in cui deve entrare, per esempio sopra un coperchio; i due non devono toccarsi. Seleziona prima il logo, poi il pezzo e fai clic su {{ui:editor.tool.punch}}. Scegli {{ui:punch.depthLimit}}, imposta {{ui:punch.depth}}, per esempio 1 mm, e fai clic su {{ui:punch.apply}}: il pezzo riceve una tasca a fondo piano a forma di logo. Il logo resta dov'è; eliminalo o nascondilo se non ti serve più. Se nella tasca deve entrare un pezzo di un secondo colore, imposta un {{ui:punch.clearance}} in modo che entri.
@@ -607,6 +619,12 @@ Per saperne di più: [Esportare](chapter:files-and-saving#esportare)
 Il 3MF di layerling non contiene piatti propri: Bambu Studio e OrcaSlicer leggono i piatti da un 3MF solo insieme alle sue impostazioni di progetto, che sostituirebbero i tuoi profili di stampante, filamento e processo, per questo l'esportazione le omette. Dopo aver aperto il file premi **Arrange** (A) nello slicer: i pezzi che occupano quasi tutto il piano vanno uno per piatto. Oppure scegli {{ui:export.platesEach}} sotto {{ui:export.plates}} nell'esportazione: ottieni uno ZIP con un 3MF per piatto, oppure con {{ui:export.saveToShared}} i singoli file nella cartella del server.
 
 Per saperne di più: [Esportare](chapter:files-and-saving#esportare)
+
+### Posso progettare qualcosa di più grande del piatto della mia stampante?
+
+Sì: in {{ui:workspace.title}}, sotto {{ui:workspace.workplane}}, l'elenco {{ui:workspace.size}} arriva a 2000 × 2000 mm, e in {{ui:workspace.width}} e {{ui:workspace.length}} puoi inserire fino a 5000 mm. Per stampare, crea prima una copia con {{ui:dashboard.openCopy}} nel menu del progetto nella pagina iniziale, perché i passi seguenti allontanano i pezzi tra loro. Nella copia scegli la tua stampante nello stesso punto, sotto {{ui:workspace.printer}}: ogni piatto di stampa ha allora la misura del suo. Seleziona un pezzo troppo grande e taglialo con {{ui:split.modeFit}} in {{ui:editor.tool.split}}. Poi, senza nulla di selezionato, fai clic su {{ui:editor.tool.buildPlates}} e, nella barra, su {{ui:plates.arrange}}; ciò che non entra in un piatto resta dov'è, e [[D]] appoggia i pezzi selezionati rimasti in aria.
+
+Per saperne di più: [Piatti di stampa](chapter:view-and-workplane#piatti-di-stampa)
 
 ### Come arrivano i miei colori nello slicer?
 
