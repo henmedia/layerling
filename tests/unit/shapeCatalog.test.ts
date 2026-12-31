@@ -65,7 +65,9 @@ describe("shape catalog", () => {
     expect(kinds.indexOf("corrugatedSheet")).toBe(pattiesIndex + 13);
     expect(kinds.indexOf("gemstone")).toBe(pattiesIndex + 14);
     expect(kinds.indexOf("panelScale")).toBe(pattiesIndex + 15);
-    expect(rulerIndex).toBe(pattiesIndex + 16);
+    expect(kinds.indexOf("tyre")).toBe(pattiesIndex + 16);
+    expect(kinds.indexOf("rim")).toBe(pattiesIndex + 17);
+    expect(rulerIndex).toBe(pattiesIndex + 18);
     expect(rulerIndex).toBe(kinds.length - 1);
   });
 

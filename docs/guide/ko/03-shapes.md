@@ -138,8 +138,8 @@ layerling의 모든 파트는 도형에서 시작합니다. 도형을 조합하�
 | {{ui:shape.latch}} | 벽면 핀 두 개와 딸깍 끼우는 클립으로 구성된 외장형 상자 걸쇠입니다. {{ui:prop.snapFitPart}} 항목에서 일체 또는 개별 배치를 고르고 {{ui:prop.latchSpacing}} 값으로 뚜껑 틈새에 맞춥니다. |
 | {{ui:shape.rib}} | 얇은 벽면과 바닥을 보강하는 직선 보강 리브 또는 삼각형 모서리 브래킷입니다. {{ui:prop.ribFoot}} 옵션을 켜면 뒤틀림을 막는 넓은 바닥판이 붙습니다. |
 | {{ui:shape.panelScale}} | 전면 패널용 눈금과 정방향 숫자를 {{ui:panelScale.type}}에서 {{ui:panelScale.type.dial}} 또는 {{ui:panelScale.type.linear}}로 만듭니다. {{ui:inspector.hole}}로 음각을 만들고 {{ui:panelScale.addShaftHole}} 또는 {{ui:panelScale.addSliderSlot}}로 맞춤 구멍을 추가합니다. |
-| {{ui:shape.tyre}} | A tyre for model cars, trucks and tractors. Pick a {{ui:wheel.preset}}, or type a real {{ui:wheel.designation}} and a {{ui:wheel.scale}}, then set the cross-section, the {{ui:tyre.tread}} and the {{ui:tyre.text}}. {{ui:wheel.addRim}} lays the rim that fits into it. |
-| {{ui:shape.rim}} | The rim for a tyre of the same sizes, with spokes or a disc under {{ui:rim.style}}, a hub with {{ui:rim.bolts}} and {{ui:rim.cap}}, and an {{ui:rim.axle}} for a round, D-shaped, square or hexagon axle. {{ui:wheel.addTyre}} lays the tyre that fits onto it. |
+| {{ui:shape.tyre}} | 모형 자동차, 트럭, 트랙터용 타이어입니다. {{ui:wheel.preset}}에서 하나를 고르거나 실제 {{ui:wheel.designation}}과 {{ui:wheel.scale}}을 입력한 다음 단면, {{ui:tyre.tread}}, {{ui:tyre.text}}를 정하세요. {{ui:wheel.addRim}} 버튼은 이 타이어에 맞는 휠을 안에 놓아 줍니다. |
+| {{ui:shape.rim}} | 같은 치수의 타이어에 맞는 휠입니다. {{ui:rim.style}}에서 스포크나 디스크를 고르고, 허브에는 {{ui:rim.bolts}}와 {{ui:rim.cap}}을 정할 수 있습니다. {{ui:rim.axle}}는 원형, D컷, 사각형, 육각형 차축에 맞출 수 있습니다. {{ui:wheel.addTyre}} 버튼은 이 휠에 맞는 타이어를 끼워 놓아 줍니다. |
 
 **{{ui:library.section.mechanics}}**
 
@@ -911,19 +911,19 @@ Z 방향으로 층층이 쌓은 복사본(격자나 링 더미 등)은 표면 �
 - **{{ui:panelScale.type.linear}}:** {{ui:panelScale.length}}를 따라 배치하고 {{ui:panelScale.numbers}}를 왼쪽·오른쪽·없음 중 선택합니다.
 - **값과 구멍:** {{ui:panelScale.from}}, {{ui:panelScale.to}}, {{ui:panelScale.steps}}, {{ui:panelScale.minor}}, {{ui:panelScale.tickLength}}, {{ui:panelScale.tickWidth}}, {{ui:panelScale.textSize}}를 설정합니다. {{ui:panelScale.addShaftHole}} 또는 {{ui:panelScale.addSliderSlot}}으로 패널과 그룹화할 일반 구멍을 추가합니다.
 
-## Tyres and rims
+## 타이어와 휠
 
-{{ui:shape.tyre}} and {{ui:shape.rim}} under {{ui:library.section.mechanics}} are two shapes that fit each other, for model cars, trucks and tractors and for small wheels of your own. Both lie flat, with the axle pointing up and the outer side of the wheel on top.
+{{ui:library.section.mechanics}}에 있는 {{ui:shape.tyre}}와 {{ui:shape.rim}}은 서로 맞는 두 도형으로, 모형 자동차, 트럭, 트랙터와 직접 구상한 작은 바퀴에 쓸 수 있습니다. 둘 다 눕혀진 상태로 놓이며, 차축이 위를 향하고 바퀴의 바깥쪽 면이 위에 옵니다.
 
-- **Start from a preset:** {{ui:wheel.preset}} offers seven ready wheels: {{ui:wheel.preset.car}}, {{ui:wheel.preset.offRoad}}, {{ui:wheel.preset.tractor}}, {{ui:wheel.preset.truck}}, {{ui:wheel.preset.balloon}}, {{ui:wheel.preset.buggy}} and {{ui:wheel.preset.slick}}. A preset sets every setting, and the tyre and the rim of one preset go together.
-- **Size from a real tyre:** type the size written on a real tyre into {{ui:wheel.designation}}, for example 205/55 R16, 31x10.5 R15, 335/80 R20, 7.50-16 or 1300x530-533, and choose the {{ui:wheel.scale}} of your model, from 1:5 to 1:160 or a scale of your own. The sizes in millimetres are worked out from the two. You can also leave the field empty and type {{ui:wheel.diameter}}, {{ui:wheel.width}}, {{ui:wheel.rim}}, {{ui:wheel.rimWidth}} and {{ui:wheel.flange}} yourself.
-- **Tyre and rim as a set:** {{ui:wheel.addRim}} on a tyre, or {{ui:wheel.addTyre}} on a rim, lays the other part in place with the same sizes. {{ui:wheel.play}} is the gap between the two (0.15 mm to begin with). Print them apart, or group them into one piece. For one piece set the play a little below zero, so the two overlap.
-- **Cross-section:** {{ui:tyre.treadWidth}}, {{ui:tyre.crown}}, {{ui:tyre.shoulder}} and {{ui:tyre.sidewall}} take the tyre from a flat car tyre to a round balloon tyre. {{ui:tyre.hollow}} with {{ui:tyre.wall}} makes a hollow tyre for flexible filament.
-- **Tread:** {{ui:tyre.tread}} offers a road tread, ribs, a slick, all-terrain blocks, mud and military blocks, blocks in a V, tractor lugs and knobs. Set {{ui:tyre.treadCount}}, {{ui:tyre.treadDepth}}, {{ui:tyre.groove}}, {{ui:tyre.treadRows}}, {{ui:tyre.treadAngle}} and {{ui:tyre.treadWrap}}. {{ui:tyre.treadFlip}} turns the pattern round for the wheel on the other side of the vehicle.
-- **Sidewall:** {{ui:tyre.text}} puts raised writing of your own on the outer sidewall. {{ui:tyre.rings}} and {{ui:tyre.ribs}} add rings and a ring of short ribs. {{ui:tyre.innerSide}} puts all three on the inner sidewall as well.
-- **Rim:** {{ui:rim.style}} is spokes or a disc. Set {{ui:rim.spokes}}, {{ui:rim.spokeWidth}}, {{ui:rim.spokeTaper}}, {{ui:rim.spokeTwist}} and {{ui:rim.spokeSplit}}, or {{ui:rim.holes}} for a steel wheel. {{ui:rim.dish}} gives a deep-dish rim, {{ui:rim.ring}} a beadlock ring or the locking ring of a truck rim.
-- **Hub and axle:** {{ui:rim.hub}}, {{ui:rim.bore}}, {{ui:rim.bolts}} on a {{ui:rim.boltCircle}} as bolt heads or holes, a {{ui:rim.cap}}, and an {{ui:rim.axle}} for a round, D-shaped, square or hexagon axle with {{ui:rim.axlePlay}}. A hexagon of 12 mm fits the wheel hubs of 1:10 RC cars.
+- **프리셋으로 시작하기:** {{ui:wheel.preset}}에는 완성된 바퀴 일곱 가지가 있습니다: {{ui:wheel.preset.car}}, {{ui:wheel.preset.offRoad}}, {{ui:wheel.preset.tractor}}, {{ui:wheel.preset.truck}}, {{ui:wheel.preset.balloon}}, {{ui:wheel.preset.buggy}}, {{ui:wheel.preset.slick}}. 프리셋은 모든 설정을 한 번에 맞춰 주며, 같은 프리셋의 타이어와 휠은 서로 맞습니다.
+- **실제 타이어에서 크기 가져오기:** 실제 타이어에 적힌 규격을 {{ui:wheel.designation}}에 입력하세요. 예: 205/55 R16, 31x10.5 R15, 335/80 R20, 7.50-16, 1300x530-533. 그리고 모형의 {{ui:wheel.scale}}을 1:5에서 1:160 사이에서 고르거나 원하는 축척을 직접 입력하세요. 이 둘로 밀리미터 치수가 계산됩니다. 칸을 비워 두고 {{ui:wheel.diameter}}, {{ui:wheel.width}}, {{ui:wheel.rim}}, {{ui:wheel.rimWidth}}, {{ui:wheel.flange}}를 직접 입력해도 됩니다.
+- **타이어와 휠을 세트로:** 타이어의 {{ui:wheel.addRim}} 또는 휠의 {{ui:wheel.addTyre}} 버튼은 같은 치수의 짝 부품을 제자리에 놓아 줍니다. {{ui:wheel.play}}은 둘 사이의 틈입니다(처음 값은 0.15 mm). 따로 출력하거나 그룹화해 한 부품으로 만드세요. 한 부품으로 만들 때는 유격을 0보다 조금 작게 해서 둘이 겹치게 하세요.
+- **단면:** {{ui:tyre.treadWidth}}, {{ui:tyre.crown}}, {{ui:tyre.shoulder}}, {{ui:tyre.sidewall}}로 평평한 승용차 타이어부터 둥근 벌룬 타이어까지 만들 수 있습니다. {{ui:tyre.hollow}}와 {{ui:tyre.wall}}를 쓰면 부드러운 필라멘트용 속이 빈 타이어가 됩니다.
+- **트레드:** {{ui:tyre.tread}}에서 로드, 리브, 슬릭, 올터레인 블록, 머드·군용 블록, V자 블록, 트랙터 러그, 돌기 중에서 고를 수 있습니다. {{ui:tyre.treadCount}}, {{ui:tyre.treadDepth}}, {{ui:tyre.groove}}, {{ui:tyre.treadRows}}, {{ui:tyre.treadAngle}}, {{ui:tyre.treadWrap}}를 설정하세요. {{ui:tyre.treadFlip}}는 차량 반대쪽 바퀴용으로 패턴 방향을 뒤집습니다.
+- **사이드월:** {{ui:tyre.text}}로 바깥쪽 사이드월에 원하는 글자를 도드라지게 넣습니다. {{ui:tyre.rings}}과 {{ui:tyre.ribs}}는 링과 짧은 리브를 두른 고리를 더합니다. {{ui:tyre.innerSide}}를 켜면 이 세 가지가 안쪽 사이드월에도 들어갑니다.
+- **휠:** {{ui:rim.style}}는 스포크 또는 디스크입니다. {{ui:rim.spokes}}, {{ui:rim.spokeWidth}}, {{ui:rim.spokeTaper}}, {{ui:rim.spokeTwist}}, {{ui:rim.spokeSplit}}를 설정하거나, 스틸 휠이라면 {{ui:rim.holes}}를 설정하세요. {{ui:rim.dish}}를 크게 하면 딥디시 휠이 되고, {{ui:rim.ring}}은 비드락 링이나 트럭 휠의 잠금 링이 됩니다.
+- **허브와 차축:** {{ui:rim.hub}}, {{ui:rim.bore}}, {{ui:rim.bolts}}, {{ui:rim.boltCircle}}, {{ui:rim.cap}}을 설정합니다. 볼트는 볼트 머리나 구멍으로 만들 수 있습니다. {{ui:rim.axle}}는 원형, D컷, 사각형, 육각형 차축에 맞출 수 있고 {{ui:rim.axlePlay}}도 줄 수 있습니다. 12 mm 육각형은 1:10 RC 카의 휠 허브에 맞습니다.
 
-**Printing:** print the tyre lying flat. {{ui:tyre.treadChamfer}} slopes the underside of every tread block at 45°, so the tread needs no supports, and the inner sidewall stays plain, so the tyre lies flat on the plate. Switch the slope off for a resin printer. A tyre with round sidewalls rests on a narrow ring and needs supports under its lower sidewall. The edges of the rim slope at 45° as well. A rim with a flat face prints front down without supports. Under the settings the panel says when a tyre or a rim needs supports.
+**출력:** 타이어는 눕혀서 출력하세요. {{ui:tyre.treadChamfer}}는 트레드 블록마다 아랫면을 45°로 기울여 트레드에 서포트가 필요 없게 하고, 안쪽 사이드월은 무늬 없이 남아 타이어가 빌드 플레이트에 평평하게 놓입니다. 레진 프린터에서는 이 경사를 끄세요. 사이드월이 둥근 타이어는 좁은 고리 위에 얹히므로 아래쪽 사이드월 밑에 서포트가 필요합니다. 림 테두리도 45°로 기울어 있습니다. 페이스가 평평한 휠은 앞면을 아래로 해서 서포트 없이 출력됩니다. 타이어나 휠에 서포트가 필요하면 설정 아래에 안내가 표시됩니다.
 
-Both are exact CAD bodies for STEP export. A tyre with more than 600 tread blocks or more than 16 letters of writing is built as a fine mesh instead. The STEP file of an exact tyre is large, about 10 to 40 MB, because every block has faces of its own.
+둘 다 STEP 내보내기를 위한 정밀 CAD 바디입니다. 다만 트레드 블록이 600개를 넘거나 글자가 16자를 넘는 타이어는 촘촘한 메시로 만들어집니다. 정밀 타이어의 STEP 파일은 약 10~40 MB로 큽니다. 블록마다 면이 따로 있기 때문입니다.

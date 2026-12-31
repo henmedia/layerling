@@ -138,8 +138,8 @@ layerling でのパーツ作りは、どれもシェイプから始まります�
 | {{ui:shape.latch}} | 2つの壁側ピンとパチンと留めるクリップで構成される外付けボックスラッチです。{{ui:prop.snapFitPart}}で一体配置と個別配置を選び、{{ui:prop.latchSpacing}}でフタの合わせ目に合わせます。 |
 | {{ui:shape.rib}} | 薄い壁や底板を補強する真っ直ぐなリブや三角の隅補強材です。{{ui:prop.ribFoot}}をオンにすると、反りを防ぐために接地面の広いベースが付きます。 |
 | {{ui:shape.panelScale}} | フロントパネル用の目盛りと正立数字を {{ui:panelScale.type}} から {{ui:panelScale.type.dial}} または {{ui:panelScale.type.linear}} で作成します。{{ui:inspector.hole}} で彫り込みに切り替え、{{ui:panelScale.addShaftHole}} や {{ui:panelScale.addSliderSlot}} で対応する穴を追加できます。 |
-| {{ui:shape.tyre}} | A tyre for model cars, trucks and tractors. Pick a {{ui:wheel.preset}}, or type a real {{ui:wheel.designation}} and a {{ui:wheel.scale}}, then set the cross-section, the {{ui:tyre.tread}} and the {{ui:tyre.text}}. {{ui:wheel.addRim}} lays the rim that fits into it. |
-| {{ui:shape.rim}} | The rim for a tyre of the same sizes, with spokes or a disc under {{ui:rim.style}}, a hub with {{ui:rim.bolts}} and {{ui:rim.cap}}, and an {{ui:rim.axle}} for a round, D-shaped, square or hexagon axle. {{ui:wheel.addTyre}} lays the tyre that fits onto it. |
+| {{ui:shape.tyre}} | 模型の乗用車、トラック、トラクター用のタイヤです。{{ui:wheel.preset}} を選ぶか、実物の {{ui:wheel.designation}} と {{ui:wheel.scale}} を入力してから、断面、{{ui:tyre.tread}}、{{ui:tyre.text}} を決めます。{{ui:wheel.addRim}} を押すと、ぴったり合うホイールが中に置かれます。 |
+| {{ui:shape.rim}} | 同じ寸法のタイヤに合うホイールです。{{ui:rim.style}} でスポークかディスクを選び、ハブには {{ui:rim.bolts}} と {{ui:rim.cap}} を設定できます。{{ui:rim.axle}} は丸、D カット、四角、六角形の車軸に合わせられます。{{ui:wheel.addTyre}} を押すと、ぴったり合うタイヤがはめて置かれます。 |
 
 **{{ui:library.section.mechanics}}**
 
@@ -911,19 +911,19 @@ Z方向に層として積み重ねたコピー（格子やリングの積み重�
 - **{{ui:panelScale.type.linear}}:** {{ui:panelScale.length}} に沿って配置し、{{ui:panelScale.numbers}} を左・右・なしから選べます。
 - **値と穴:** {{ui:panelScale.from}}、{{ui:panelScale.to}}、{{ui:panelScale.steps}}、{{ui:panelScale.minor}}、{{ui:panelScale.tickLength}}、{{ui:panelScale.tickWidth}}、{{ui:panelScale.textSize}} を設定します。{{ui:panelScale.addShaftHole}} または {{ui:panelScale.addSliderSlot}} でパネルとグループ化できる通常の穴を追加します。
 
-## Tyres and rims
+## タイヤとホイール
 
-{{ui:shape.tyre}} and {{ui:shape.rim}} under {{ui:library.section.mechanics}} are two shapes that fit each other, for model cars, trucks and tractors and for small wheels of your own. Both lie flat, with the axle pointing up and the outer side of the wheel on top.
+{{ui:library.section.mechanics}} にある {{ui:shape.tyre}} と {{ui:shape.rim}} は、たがいにぴったり合う 2 つのシェイプです。模型の乗用車、トラック、トラクターのほか、自分で考えた小さな車輪にも使えます。どちらも寝かせた状態で置かれ、車軸が上を向き、車輪の外側が上になります。
 
-- **Start from a preset:** {{ui:wheel.preset}} offers seven ready wheels: {{ui:wheel.preset.car}}, {{ui:wheel.preset.offRoad}}, {{ui:wheel.preset.tractor}}, {{ui:wheel.preset.truck}}, {{ui:wheel.preset.balloon}}, {{ui:wheel.preset.buggy}} and {{ui:wheel.preset.slick}}. A preset sets every setting, and the tyre and the rim of one preset go together.
-- **Size from a real tyre:** type the size written on a real tyre into {{ui:wheel.designation}}, for example 205/55 R16, 31x10.5 R15, 335/80 R20, 7.50-16 or 1300x530-533, and choose the {{ui:wheel.scale}} of your model, from 1:5 to 1:160 or a scale of your own. The sizes in millimetres are worked out from the two. You can also leave the field empty and type {{ui:wheel.diameter}}, {{ui:wheel.width}}, {{ui:wheel.rim}}, {{ui:wheel.rimWidth}} and {{ui:wheel.flange}} yourself.
-- **Tyre and rim as a set:** {{ui:wheel.addRim}} on a tyre, or {{ui:wheel.addTyre}} on a rim, lays the other part in place with the same sizes. {{ui:wheel.play}} is the gap between the two (0.15 mm to begin with). Print them apart, or group them into one piece. For one piece set the play a little below zero, so the two overlap.
-- **Cross-section:** {{ui:tyre.treadWidth}}, {{ui:tyre.crown}}, {{ui:tyre.shoulder}} and {{ui:tyre.sidewall}} take the tyre from a flat car tyre to a round balloon tyre. {{ui:tyre.hollow}} with {{ui:tyre.wall}} makes a hollow tyre for flexible filament.
-- **Tread:** {{ui:tyre.tread}} offers a road tread, ribs, a slick, all-terrain blocks, mud and military blocks, blocks in a V, tractor lugs and knobs. Set {{ui:tyre.treadCount}}, {{ui:tyre.treadDepth}}, {{ui:tyre.groove}}, {{ui:tyre.treadRows}}, {{ui:tyre.treadAngle}} and {{ui:tyre.treadWrap}}. {{ui:tyre.treadFlip}} turns the pattern round for the wheel on the other side of the vehicle.
-- **Sidewall:** {{ui:tyre.text}} puts raised writing of your own on the outer sidewall. {{ui:tyre.rings}} and {{ui:tyre.ribs}} add rings and a ring of short ribs. {{ui:tyre.innerSide}} puts all three on the inner sidewall as well.
-- **Rim:** {{ui:rim.style}} is spokes or a disc. Set {{ui:rim.spokes}}, {{ui:rim.spokeWidth}}, {{ui:rim.spokeTaper}}, {{ui:rim.spokeTwist}} and {{ui:rim.spokeSplit}}, or {{ui:rim.holes}} for a steel wheel. {{ui:rim.dish}} gives a deep-dish rim, {{ui:rim.ring}} a beadlock ring or the locking ring of a truck rim.
-- **Hub and axle:** {{ui:rim.hub}}, {{ui:rim.bore}}, {{ui:rim.bolts}} on a {{ui:rim.boltCircle}} as bolt heads or holes, a {{ui:rim.cap}}, and an {{ui:rim.axle}} for a round, D-shaped, square or hexagon axle with {{ui:rim.axlePlay}}. A hexagon of 12 mm fits the wheel hubs of 1:10 RC cars.
+- **プリセットから始める:** {{ui:wheel.preset}} には、できあがった車輪が 7 種類あります。{{ui:wheel.preset.car}}、{{ui:wheel.preset.offRoad}}、{{ui:wheel.preset.tractor}}、{{ui:wheel.preset.truck}}、{{ui:wheel.preset.balloon}}、{{ui:wheel.preset.buggy}}、{{ui:wheel.preset.slick}} です。プリセットを選ぶとすべての設定がまとめて入り、同じプリセットのタイヤとホイールはぴったり合います。
+- **実物のタイヤからサイズを決める:** 実物のタイヤに書かれているサイズを {{ui:wheel.designation}} に入力します。たとえば 205/55 R16、31x10.5 R15、335/80 R20、7.50-16、1300x530-533 です。次に模型の {{ui:wheel.scale}} を 1:5 から 1:160 の中から選ぶか、自分の縮尺を入力します。この 2 つからミリメートルの寸法が計算されます。欄を空にして、{{ui:wheel.diameter}}、{{ui:wheel.width}}、{{ui:wheel.rim}}、{{ui:wheel.rimWidth}}、{{ui:wheel.flange}} を自分で入力することもできます。
+- **タイヤとホイールをセットで:** タイヤの {{ui:wheel.addRim}}、またはホイールの {{ui:wheel.addTyre}} を押すと、同じ寸法の相手のパーツがその場に置かれます。{{ui:wheel.play}} は 2 つの間のすき間です（はじめは 0.15 mm）。別々に印刷するか、グループ化して 1 つのパーツにします。1 つのパーツにするときは、すき間を 0 より少し小さくして、2 つが重なるようにします。
+- **断面:** {{ui:tyre.treadWidth}}、{{ui:tyre.crown}}、{{ui:tyre.shoulder}}、{{ui:tyre.sidewall}} で、平らな乗用車のタイヤから丸いバルーンタイヤまで形を変えられます。{{ui:tyre.hollow}} と {{ui:tyre.wall}} を使うと、やわらかいフィラメント向けの中空のタイヤになります。
+- **トレッド:** {{ui:tyre.tread}} では、ロード、リブ、スリック、オールテレーンブロック、マッド・軍用ブロック、V 字ブロック、トラクターラグ、ノブから選べます。{{ui:tyre.treadCount}}、{{ui:tyre.treadDepth}}、{{ui:tyre.groove}}、{{ui:tyre.treadRows}}、{{ui:tyre.treadAngle}}、{{ui:tyre.treadWrap}} を設定します。{{ui:tyre.treadFlip}} は、車の反対側の車輪用にパターンの向きを逆にします。
+- **サイドウォール:** {{ui:tyre.text}} で、外側のサイドウォールに好きな文字を浮き出させます。{{ui:tyre.rings}} と {{ui:tyre.ribs}} は、リングと、短いリブを並べた輪を加えます。{{ui:tyre.innerSide}} をオンにすると、この 3 つが内側のサイドウォールにも付きます。
+- **ホイール:** {{ui:rim.style}} はスポークかディスクです。{{ui:rim.spokes}}、{{ui:rim.spokeWidth}}、{{ui:rim.spokeTaper}}、{{ui:rim.spokeTwist}}、{{ui:rim.spokeSplit}} を設定します。スチールホイールにするなら {{ui:rim.holes}} を設定します。{{ui:rim.dish}} を大きくすると深リムになり、{{ui:rim.ring}} はビードロックリングやトラック用ホイールのロックリングになります。
+- **ハブと車軸:** {{ui:rim.hub}}、{{ui:rim.bore}}、{{ui:rim.bolts}}、{{ui:rim.boltCircle}}、{{ui:rim.cap}} を設定します。ボルトはボルト頭か穴のどちらかにできます。{{ui:rim.axle}} は丸、D カット、四角、六角形の車軸に合わせられ、{{ui:rim.axlePlay}} も付けられます。12 mm の六角形は、1:10 の RC カーのホイールハブに合います。
 
-**Printing:** print the tyre lying flat. {{ui:tyre.treadChamfer}} slopes the underside of every tread block at 45°, so the tread needs no supports, and the inner sidewall stays plain, so the tyre lies flat on the plate. Switch the slope off for a resin printer. A tyre with round sidewalls rests on a narrow ring and needs supports under its lower sidewall. The edges of the rim slope at 45° as well. A rim with a flat face prints front down without supports. Under the settings the panel says when a tyre or a rim needs supports.
+**印刷:** タイヤは寝かせて印刷します。{{ui:tyre.treadChamfer}} は、トレッドのすべてのブロックの下面を 45° の斜面にするので、トレッドにサポートがいりません。内側のサイドウォールには何も付かないので、タイヤはプレートに平らに置けます。光造形（レジン）プリンターでは、この斜面をオフにしてください。サイドウォールが丸いタイヤは細い輪の上にのるため、下側のサイドウォールの下にサポートが必要です。リムのふちも 45° の斜面です。フェイスが平らなホイールは、表側を下にしてサポートなしで印刷できます。タイヤやホイールにサポートが必要なときは、設定の下にその案内が表示されます。
 
-Both are exact CAD bodies for STEP export. A tyre with more than 600 tread blocks or more than 16 letters of writing is built as a fine mesh instead. The STEP file of an exact tyre is large, about 10 to 40 MB, because every block has faces of its own.
+どちらも、STEP エクスポート用の正確な CAD ボディです。ただし、トレッドのブロックが 600 個より多いタイヤや、文字が 16 文字より多いタイヤは、細かいメッシュとして作られます。正確なタイヤの STEP ファイルは約 10〜40 MB と大きくなります。ブロックの 1 つ 1 つが自分の面を持つためです。

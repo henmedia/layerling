@@ -8,7 +8,7 @@ import {
   WHEEL_CHOICES,
   WHEEL_KEYS,
   WHEEL_LIMITS,
-  wheelChangeWithSizes,
+  wheelChangeWithDetails,
   wheelCompanionFields,
   wheelKeysOf,
   wheelPresetFields,
@@ -37,14 +37,15 @@ const ratio = (box: number, own: number) => (Number.isFinite(box) && box > 0 && 
 
 /**
  * A change to a tyre's or a rim's settings with all that follows from it: a preset named in it sets every setting it has
- * (also the one the part has already, which takes its own changes back), a designation or a scale the sizes it gives, and the box is made to fit, stretched as much as the old box stretched the
+ * (also the one the part has already, which takes its own changes back), a designation or a scale the sizes it gives
+ * and the details that grow and shrink with them, and the box is made to fit, stretched as much as the old box stretched the
  * old part and moved so that the middle of its underside stays where it was, also when the part is turned or stands.
  */
 export function wheelSettingsPatch(shape: WorkplaneShape, change: WheelFields): Partial<WorkplaneShape> {
   if (!isWheelKind(shape.kind)) return { ...change };
   const kind = shape.kind;
   const preset = change.wheelPreset !== undefined ? wheelPresetFields(wheelSettings(change).wheelPreset, kind) : {};
-  const full = { ...preset, ...wheelChangeWithSizes({ ...shape, ...preset }, change) };
+  const full = { ...preset, ...wheelChangeWithDetails(kind, { ...shape, ...preset }, change) };
   const before = wheelNaturalSize(kind, shape);
   const after = wheelNaturalSize(kind, { ...shape, ...full });
   const width = after.width * ratio(shapeWidth(shape), before.width);

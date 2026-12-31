@@ -314,10 +314,14 @@ function tyreSection(fields: WheelFields): TyreSection {
   // out, until the rounded sidewall is as wide as the tyre is asked to be.
   let reach = half;
   let built = halfOutline(reach);
-  for (let turn = 0; turn < 4; turn += 1) {
+  let before: { reach: number; widest: number } | null = null;
+  for (let turn = 0; turn < 12; turn += 1) {
     const widestNow = Math.max(...wheelChainPoints(built.live, 0.002).map((point) => point.u));
     if (Math.abs(half - widestNow) < 1e-4) break;
-    reach += half - widestNow;
+    // By what the last step gained where two are known, which gets there in a few steps on a round sidewall too.
+    const gain = before && Math.abs(widestNow - before.widest) > 1e-9 ? (reach - before.reach) / (widestNow - before.widest) : 1;
+    before = { reach, widest: widestNow };
+    reach += (half - widestNow) * clamp(gain, 0.5, 8);
     built = halfOutline(reach);
   }
   const { live, shoulderAt, widestAt, beadAt } = built;
@@ -718,7 +722,9 @@ export function tyrePlan(fields: WheelFields): TyrePlan {
   if (hanging > 0.6) warnings.push("sidewallOverhang");
   if (section.hollow) warnings.push("hollowOverhang");
   // The box: the tread stands out over the body where it reaches round the shoulder, the sidewall's relief on both sides.
-  let [high, low, reachR] = [section.width / 2, -section.width / 2, top];
+  // The body as it is drawn: a rounded sidewall in straight pieces is a hair narrower than asked.
+  const drawn = wheelChainPoints(section.chain).map((point) => point.u);
+  let [high, low, reachR] = [Math.max(...drawn), Math.min(...drawn), top];
   let treadLow = Infinity;
   for (const ring of rings) {
     for (const point of wheelChainPoints(ring.loop, 0.01)) {
@@ -822,15 +828,22 @@ export function rimPlan(fields: WheelFields): RimPlan {
   const hubBack = hubFront - hubLength;
   const cap = Math.min(s.rimCap / 2, hub);
   const capHeight = 0.35 * cap;
+  const sphere = cap > 0.2 ? (cap * cap + capHeight * capHeight) / (2 * capHeight) : 0;
   if (cap > 0.2) {
-    const sphere = (cap * cap + capHeight * capHeight) / (2 * capHeight);
     body.push(wheelClosedLoop([[wheelLine(p(hubBack, 0), p(hubBack, hub)), wheelLine(p(hubBack, hub), p(hubFront, hub)), wheelLine(p(hubFront, hub), p(hubFront, cap)), wheelArc(p(hubFront, cap), p(hubFront + capHeight, 0), p(hubFront + capHeight - sphere, 0), false)]]));
   } else body.push(polygon([p(hubBack, 0), p(hubBack, hub), p(hubFront, hub), p(hubFront, 0)]));
-  let highest = Math.max(front, hubFront + (cap > 0.2 ? capHeight : 0));
+  // A centre hole takes the top of the cap away: the cap is as high as its rim round the hole.
+  const bored = s.rimBore > 0.05 && s.rimBore / 2 < hub ? s.rimBore / 2 : 0;
+  const capTop = cap > 0.2 && bored < cap ? capHeight - (sphere - Math.sqrt(sphere * sphere - bored * bored)) : 0;
+  let highest = Math.max(front, hubFront + capTop);
   // A ring on the front flange with its bolts: a beadlock ring, or a truck rim's locking ring.
   if (s.rimRing) {
     const rise = clamp(0.35 * flange, 0.4, 3);
-    const [from, to] = [Math.max(inner, seat - flange), top - edge];
+    // Clear of the flange's two corners by a hair: a ring that ended exactly on them left the kernel slivers of faces,
+    // which a stretched rim did not survive.
+    const [low, high] = [Math.max(inner, seat - flange), top - edge];
+    const clear = Math.min(0.08, 0.1 * (high - low));
+    const [from, to] = [low + clear, high - clear];
     const slope = Math.min(0.3 * rise, 0.3 * (to - from));
     if (to - from > 0.4) {
       body.push(polygon([p(front - 0.05, from), p(front + rise, from + slope), p(front + rise, to - slope), p(front - 0.05, to)]));
@@ -952,10 +965,12 @@ export function rimPlan(fields: WheelFields): RimPlan {
   }
   // The centre hole, and the axle's seat cut into the hub from behind: round, a D, a square or a hexagon, with its play.
   if (s.rimBore > 0.05 && s.rimBore / 2 < hub) features.push({ outline: circleOutline(0, 0, s.rimBore / 2), from: through[0], to: highest + 1, count: 1, turn: 0, cut: true });
-  if (s.rimAxle !== "none") {
-    const size = s.rimAxleSize + s.rimAxlePlay;
-    const reach = s.rimAxle === "hex" ? size / 2 / Math.cos(Math.PI / 6) : s.rimAxle === "square" ? size / Math.SQRT2 : size / 2;
-    if (reach > hub - 0.4) warnings.push("axleTooLarge");
+  const axleSize = s.rimAxleSize + s.rimAxlePlay;
+  const axleReach = s.rimAxle === "hex" ? axleSize / 2 / Math.cos(Math.PI / 6) : s.rimAxle === "square" ? axleSize / Math.SQRT2 : axleSize / 2;
+  // A seat wider than the hub would cut the rim apart: it is left out, and the panel says so.
+  if (s.rimAxle !== "none" && axleReach > hub - 0.4) warnings.push("axleTooLarge");
+  else if (s.rimAxle !== "none") {
+    const size = axleSize;
     const deep = s.rimAxleDepth >= hubLength + (cap > 0.2 ? capHeight : 0) - 0.05 ? highest + 1 : hubBack + s.rimAxleDepth;
     let outline: WheelSegment[];
     if (s.rimAxle === "hex") outline = flatsOutline(0, 0, size, 6);

@@ -390,9 +390,33 @@ export function wheelCompanionFields(kind: WheelKind, fields: WheelFields): Whee
   return { ...wheelPresetFields(settings.wheelPreset, other), ...shared };
 }
 
-/** What a new tyre or rim starts with: its preset, a size from its designation, and whatever is given besides. */
+/**
+ * The measures of a tyre's and a rim's details: they grow and shrink with the wheel when its designation or its scale
+ * changes, so a wheel brought from 1:10 to 1:35 keeps its looks. The play and the axle do not: they are the printer's
+ * and the vehicle's.
+ */
+const TYRE_DETAIL_KEYS: readonly WheelNumberKey[] = ["tyreWall", "tyreTreadDepth", "tyreGroove", "tyreTextSize", "tyreRelief"];
+const RIM_DETAIL_KEYS: readonly WheelNumberKey[] = ["rimWall", "rimFace", "rimDish", "rimCone", "rimSpokeWidth", "rimHoleSize", "rimHub", "rimHubLength", "rimBore", "rimBoltCircle", "rimBoltSize", "rimCap"];
+
+/**
+ * A change of designation or scale with the details it carries along: a tyre's by how much higher its section became,
+ * a rim's by how much larger its seat. A detail named in the change itself stays as named, and so does every detail
+ * when the sizes were typed and not worked out.
+ */
+export function wheelChangeWithDetails(kind: WheelKind, current: WheelFields, change: WheelFields): WheelFields {
+  const sized = wheelChangeWithSizes(current, change);
+  if (sized === change) return change;
+  const [before, after] = [wheelSettings(current), wheelSettings({ ...current, ...sized })];
+  const section = (settings: WheelSettings) => Math.max(0.1, (settings.wheelDiameter - settings.wheelRim) / 2);
+  const ratio = kind === "tyre" ? section(after) / section(before) : after.wheelRim / before.wheelRim;
+  if (!Number.isFinite(ratio) || Math.abs(ratio - 1) < 1e-9) return sized;
+  const details = Object.fromEntries((kind === "tyre" ? TYRE_DETAIL_KEYS : RIM_DETAIL_KEYS).filter((key) => !(key in change)).map((key) => [key, normalizeWheelNumber(key, round2(before[key] * ratio))]));
+  return { ...details, ...sized };
+}
+
+/** What a new tyre or rim starts with: its preset, a size from its designation with the details to match, and whatever is given besides. */
 export function wheelStartFields(kind: WheelKind, given: WheelFields): WheelFields {
   const named = Object.fromEntries(WHEEL_KEYS.filter((key) => given[key] !== undefined).map((key) => [key, given[key]])) as WheelFields;
   const preset = wheelPresetFields(wheelSettings(named).wheelPreset, kind);
-  return wheelSettingsOf(kind, { ...preset, ...wheelChangeWithSizes(preset, named) });
+  return wheelSettingsOf(kind, { ...preset, ...wheelChangeWithDetails(kind, preset, named) });
 }
