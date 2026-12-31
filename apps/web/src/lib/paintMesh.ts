@@ -35,6 +35,7 @@ import { canPaintShape, DEFAULT_PAINT_TOOL, normalizePaintStroke, paintColors, P
 import { isNonSolidShape, mirroredAxisCount, mirrorSign, shapeDepth, shapeWidth } from "@/lib/workplaneShapes";
 import { gridfinityLabelTextGiven } from "@/lib/gridfinityGeometry";
 import { isKeepShapeZone } from "@/lib/keepShapeZone";
+import { paintSmoothLines, smoothPaintBorders, type PaintSmoothLines, type PaintSmoothOptions } from "@/lib/paintSmooth";
 import { paintFaceRuns } from "@/lib/slicerPaint";
 import { customFontRevision, fontChangeCount, textFontsLoaded } from "@/lib/textFonts";
 import type { WorkplaneShape } from "@/types/layerling";
@@ -55,6 +56,8 @@ export type PaintedMesh = {
   cutOk?: boolean;
   /** How many strokes were cut into the mesh by the kernel (not those that coloured whole faces instead). */
   cuts?: number;
+  /** A stroke that smooths the borders reached the most faces it may add: some borders kept their course. */
+  smoothLimited?: boolean;
 };
 
 /** Faces turned away from a circle's normal by more than this many degrees stop it: the back of a thin wall, a side face it grazes. */
@@ -528,6 +531,11 @@ function stretchedPaintWidths(stroke: PaintStroke, stretch: THREE.Vector3): Part
     return { band: stroke.band / new THREE.Vector3(...stroke.normal).normalize().divide(stretch).length() };
   }
   if (stroke.mode === "circle" && stroke.normal && stroke.diameter !== undefined) return { diameter: stroke.diameter * surface(stroke.normal) };
+  if (stroke.mode === "smooth") {
+    // It has no direction of its own: its lengths grow as the body does on the whole.
+    const grown = smoothStretch(stretch);
+    return { strength: (stroke.strength ?? 0) * grown, ...(stroke.diameter !== undefined ? { diameter: stroke.diameter * grown } : {}) };
+  }
   if (stroke.mode === "brush" && stroke.path?.length) {
     const path = stroke.path.map((entry) => new THREE.Vector3(...entry));
     const tangent = new THREE.Vector3();
@@ -546,6 +554,44 @@ function stretchedPaintWidths(stroke: PaintStroke, stretch: THREE.Vector3): Part
     };
   }
   return {};
+}
+
+/** How much longer the lengths of a stroke that smooths borders are once its body is stretched: as the body grew on the whole. */
+function smoothStretch(stretch: THREE.Vector3) {
+  return Math.cbrt(Math.abs(stretch.x * stretch.y * stretch.z));
+}
+
+/**
+ * What a stroke that smooths the borders asks of paintSmooth.ts, on the body as it is now (`stretch`: its size over the
+ * size it had when the stroke was made): its strength and its brush grown with the body, and where the brush went.
+ */
+function smoothOptions(stroke: PaintStroke, stretch: THREE.Vector3): PaintSmoothOptions {
+  const grown = smoothStretch(stretch);
+  const options: PaintSmoothOptions = { strength: (stroke.strength ?? 0) * grown, angle: stroke.angle ?? 0 };
+  if (!stroke.path?.length) return options;
+  // Within the brush fully, and less and less over the last fifth of its radius, so the line has no kink where the brush ended.
+  const path = stroke.path.map((entry) => new THREE.Vector3(...entry));
+  const radius = (stroke.diameter ?? 0) / 2;
+  const { boxes, all } = stretchBoxes(path, path.map(() => radius));
+  const point = new THREE.Vector3();
+  const closest = new THREE.Vector3();
+  const segment = new THREE.Line3();
+  options.weight = (x, y, z) => {
+    // Measured in the stroke's own frame, as the brush was drawn.
+    point.set(x / stretch.x, y / stretch.y, z / stretch.z);
+    if (outsideBox(all, 0, point)) return 0;
+    let nearest = Number.POSITIVE_INFINITY;
+    if (path.length === 1) nearest = point.distanceTo(path[0]);
+    for (let index = 0; index + 1 < path.length; index += 1) {
+      if (outsideBox(boxes, index * 6, point)) continue;
+      segment.set(path[index], path[index + 1]);
+      nearest = Math.min(nearest, segment.closestPointToPoint(point, true, closest).distanceTo(point));
+    }
+    if (nearest >= radius) return 0;
+    const share = (radius - nearest) / (radius * 0.2);
+    return share >= 1 ? 1 : share * share * (3 - 2 * share);
+  };
+  return options;
 }
 
 /**
@@ -1538,6 +1584,7 @@ export function paintMeshWithStrokes(runtime: ManifoldToplevel | null, source: M
   let cut = canCut;
   let cuts = 0;
   let skipped = 0;
+  let smoothLimited = false;
   // The box, face normals and neighbours of the mesh as it stands, kept from stroke to stroke: only a cut makes a new mesh
   // (nothing else changes its corners or faces), so fills and strokes that did not cut reuse them (Antigravity round 40, point 22).
   let measuredFaces: WorkMesh["faces"] | null = null;
@@ -1577,6 +1624,24 @@ export function paintMeshWithStrokes(runtime: ManifoldToplevel | null, source: M
     let region: Uint8Array | null = null;
     if (stroke.mode === "gaps") {
       if (!options?.cutsOnly) fillGaps(mesh, stroke.area ?? 0, neighboursOf());
+      continue;
+    }
+    if (stroke.mode === "smooth") {
+      // The borders are those of the colours, which a mesh cut for another one's sake does not carry.
+      if (options?.cutsOnly) continue;
+      const smoothed = smoothPaintBorders(mesh, neighboursOf(), smoothOptions(stroke, stretch));
+      if (!smoothed) {
+        skipped += 1;
+        continue;
+      }
+      mesh = smoothed.mesh;
+      smoothLimited ||= smoothed.limited;
+      if (baseOf && smoothed.source) {
+        const before = baseOf;
+        baseOf = Array.from(smoothed.source, (face) => before[face]);
+      } else {
+        baseOf = null;
+      }
       continue;
     }
     if (stroke.mode === "faces") {
@@ -1707,7 +1772,7 @@ export function paintMeshWithStrokes(runtime: ManifoldToplevel | null, source: M
   // A closed mesh (either untouched from closeSeams or cut by cutAlong, which already ran closeSeams) is already welded
   // and closed, so subsequent strokes (appendPaintStrokeOnMesh, second lasso) skip a redundant closeSeams pass.
   if (closed && faces.every(([a, b, c]) => a !== b && b !== c && c !== a)) sharedMeshes.set(vertices, faces);
-  return { vertices, faces, colors: mesh.colors, skipped, cuts, cut: cut && strokes.some(paintStrokeCuts), cutOk: cut || !strokes.some(paintStrokeCuts) };
+  return { vertices, faces, colors: mesh.colors, skipped, cuts, cut: cut && strokes.some(paintStrokeCuts), cutOk: cut || !strokes.some(paintStrokeCuts), ...(smoothLimited ? { smoothLimited } : {}) };
 }
 
 /** The faces of the mesh a stroke of faces paints, by the face of the body's own mesh each came from (`baseOf`); null for none. */
@@ -1773,6 +1838,7 @@ export function appendPaintStrokeOnMesh(
       cuts: (current.cuts ?? 0) + (added.cuts ?? 0),
       cutOk,
       cut: cutOk && nextStrokes.some(paintStrokeCuts),
+      ...(current.smoothLimited || added.smoothLimited ? { smoothLimited: true } : {}),
     };
   } else {
     let base: MeshData;
@@ -1863,6 +1929,7 @@ export function paintedBodyMesh(shape: WorkplaneShape): PaintedMesh | null {
       cuts: (earlier.painted.cuts ?? 0) + (added.cuts ?? 0),
       cutOk,
       cut: cutOk && strokes.some(paintStrokeCuts),
+      ...(earlier.painted.smoothLimited || added.smoothLimited ? { smoothLimited: true } : {}),
     };
   } else {
     let base: MeshData;
@@ -2064,6 +2131,57 @@ export function paintFillArea(shape: WorkplaneShape, point: THREE.Vector3Like, n
   return area;
 }
 
+/** A stroke that smooths the borders of a body as the tool has it set: all of them, or with `path` (points in the world) where the brush went. */
+export function paintSmoothStroke(shape: WorkplaneShape, settings: PaintToolSettings, path?: readonly THREE.Vector3Like[]): PaintStroke | null {
+  const inverse = path?.length ? paintBodyMatrix(shape).invert() : null;
+  return normalizePaintStroke({
+    mode: "smooth",
+    size: size3(shape),
+    strength: settings.smoothStrength,
+    angle: settings.smoothAngle,
+    ...(inverse && path ? { path: path.map((point) => new THREE.Vector3(point.x, point.y, point.z).applyMatrix4(inverse).toArray()), diameter: settings.diameter } : {}),
+  });
+}
+
+/** The lines a body's borders would take, kept for the painted mesh they were worked out on and the settings they were worked out with. */
+const smoothLines = new WeakMap<PaintedMesh, { key: string; lines: PaintSmoothLines | null }>();
+/** What finding them needs of a painted mesh, measured once: its faces in flat lists and the faces across their edges. */
+const smoothSurfaces = new WeakMap<PaintedMesh, { mesh: WorkMesh; neighbours: Int32Array }>();
+
+/**
+ * Where the borders of a painted body would run once smoothed with the tool as it is set, before anything is laid
+ * (Discussion #3232): straight pieces in the body's own frame, for the view to draw. Null where no border would move, or
+ * the body has no paint. Asked whenever the tool's sliders move: the mesh is measured once, and the lines of the last
+ * setting are kept.
+ */
+export function paintSmoothPreview(shape: WorkplaneShape, settings: Pick<PaintToolSettings, "smoothStrength" | "smoothAngle">): PaintSmoothLines | null {
+  let painted: PaintedMesh | null;
+  try {
+    painted = paintedBodyMesh(shape);
+  } catch {
+    return null;
+  }
+  if (!painted) return null;
+  const key = `${settings.smoothStrength}|${settings.smoothAngle}`;
+  const known = smoothLines.get(painted);
+  if (known?.key === key) return known.lines;
+  let surface = smoothSurfaces.get(painted);
+  if (!surface) {
+    const mesh: WorkMesh = { ...flatMesh(painted), colors: painted.colors };
+    surface = { mesh, neighbours: faceNeighbours(mesh) };
+    smoothSurfaces.set(painted, surface);
+  }
+  const lines = paintSmoothLines(surface.mesh, surface.neighbours, { strength: settings.smoothStrength, angle: settings.smoothAngle });
+  smoothLines.set(painted, { key, lines });
+  return lines;
+}
+
+/** A body's own mesh in a tree to ask for the nearest face, with the box round it, in the body's own frame (kept for the next asking). */
+export function paintBodySurface(shape: WorkplaneShape): { mesh: MeshData; bvh: MeshBVH; box: THREE.Box3 } | null {
+  const body = sightBody(shape);
+  return body ? { mesh: body.mesh, bvh: body.bvh, box: body.box } : null;
+}
+
 /** The colours the faces of each painted mesh have, null for the body's own among them. */
 const shownColors = new WeakMap<PaintedMesh, ReadonlySet<string | null>>();
 
@@ -2095,7 +2213,8 @@ export function carryPaintedMesh(before: WorkplaneShape, after: WorkplaneShape, 
   if (!after.paint?.length) return;
   const [old, now] = [from.toLowerCase(), to.toLowerCase()];
   const repainted = before.paint !== after.paint;
-  if (repainted && before.paint?.some((stroke) => stroke.mode === "gaps") && before.paint.some((stroke) => stroke.color?.toLowerCase() === now)) return;
+  // Nor where a stroke that smooths found a border between the two colours that is none any more.
+  if (repainted && before.paint?.some((stroke) => stroke.mode === "gaps" || stroke.mode === "smooth") && before.paint.some((stroke) => stroke.color?.toLowerCase() === now)) return;
   const painted = paintedBodyMesh(before);
   if (painted) rememberPaintedBodyMesh(after, repainted ? { ...painted, colors: painted.colors.map((color) => (color === old ? now : color)) } : painted, manifoldRevision());
 }

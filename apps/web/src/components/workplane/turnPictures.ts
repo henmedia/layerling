@@ -14,6 +14,8 @@ export function hideViewAids(state: ThreeState, camera: THREE.Camera, plate: boo
     state.workplanePreviewLayer,
     state.layFlatHoverLayer ?? null,
     state.paintFillLayer ?? null,
+    state.paintGuideLayer ?? null,
+    state.paintMirrorPointerLayer ?? null,
     state.bentTubeSegmentLayer ?? null,
     state.cadFaceLayer ?? null,
     state.flushHatchLayer,

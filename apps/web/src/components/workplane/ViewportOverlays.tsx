@@ -114,6 +114,10 @@ export type ThreeState = {
   layFlatHoverLayer?: THREE.Group;
   /** The area a click with the paint tool's fill would paint, drawn while the pointer is over it (paintFillPreview.ts). */
   paintFillLayer?: THREE.Group;
+  /** The paint tool's mirrors and the lines its "Smooth borders" would lay (paintGuides.ts). */
+  paintGuideLayer?: THREE.Group;
+  /** The second pointers of the paint tool's mirror, on the other side of the body (paintGuides.ts). */
+  paintMirrorPointerLayer?: THREE.Group;
   /** The bent-tube segment the settings are about, drawn over the tube. */
   bentTubeSegmentLayer?: THREE.Group;
   /** Delete face: the faces picked and the one under the pointer. */
