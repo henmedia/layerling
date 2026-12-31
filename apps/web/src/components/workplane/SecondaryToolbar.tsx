@@ -60,7 +60,7 @@ import { archPartEntryPartCount } from "@/lib/archPartShape";
 import type { CadModifierKind } from "@/lib/cadModifierTypes";
 import type { ShapeAsset, SketchOperation, WorkplaneWorkspaceSettings } from "@/types/layerling";
 import type { TopPanel } from "./TopActionPanel";
-import { useToolbarCollapse } from "./useToolbarCollapse";
+import { CLOSE_FOLDED_GROUPS_EVENT, useToolbarCollapse } from "./useToolbarCollapse";
 import { createHoverOpener, type HoverOpener } from "@/lib/hoverOpen";
 import { clickIfWiggle, noteDragStart } from "@/lib/wiggleClick";
 
@@ -1022,14 +1022,21 @@ export const SecondaryToolbar = memo(function SecondaryToolbar({
   const viewModeRef = useRef(viewMode);
   viewModeRef.current = viewMode;
   useEffect(() => {
-    if (historyViewActive) setFavoriteMenu(null);
+    if (!historyViewActive) return;
+    setFavoriteMenu(null);
+    setGroupMenu(null);
   }, [historyViewActive]);
+  // The group's menu belongs to the 3D ribbon: left, it is gone, not shown again on the way back.
+  useEffect(() => {
+    if (toolbarMode !== "geometry") setGroupMenu(null);
+  }, [toolbarMode]);
   useEffect(() => {
     if (!viewMode) return;
     if (!shapesPinnedRef.current) setShapesOpen(false);
     setVisibilityOpen(false);
     setSketchSvgMenuOpen(false);
     setFavoriteMenu(null);
+    setGroupMenu(null);
   }, [viewMode]);
   /** A finger held on a button or a shape: let go without moving, it opens the favourites menu as a right click does. */
   const longPressRef = useRef<{ pointerId: number; x: number; y: number; timer: number; held: boolean; moved: boolean; target: HTMLElement } | null>(null);
@@ -1978,6 +1985,8 @@ export const SecondaryToolbar = memo(function SecondaryToolbar({
     const shown = Array.from(content.querySelectorAll<HTMLElement>(".toolbar-section[data-group]:not(.out-of-ribbon)"), (one) => one.dataset.group!);
     const name = section.querySelector<HTMLElement>(":scope > .toolbar-section-label")?.textContent ?? group;
     setFavoriteMenu(null);
+    // A folded group under the pointer neither opens nor stays open beneath the menu.
+    content.dispatchEvent(new Event(CLOSE_FOLDED_GROUPS_EVENT));
     setGroupMenu({ group, label: withoutBreaks(name), x, y, ...ribbonGroupNeighbours(ribbonOrder, shown, group) });
   };
   const onToolbarContextMenu = (event: ReactMouseEvent) => {
@@ -1985,7 +1994,7 @@ export const SecondaryToolbar = memo(function SecondaryToolbar({
     const target = event.target.closest<HTMLElement>("[data-favorite-id]");
     const id = target?.dataset.favoriteId;
     if (!target || !id) {
-      const groupPlace = event.target.matches(".toolbar-section, .toolbar-section-tools") || event.target.closest(".toolbar-section-label, [data-collapse-trigger]");
+      const groupPlace = event.target.matches(".toolbar-section, .toolbar-section-tools, .action-buttons") || event.target.closest(".toolbar-section-label, [data-collapse-trigger]");
       if (simpleMode || !groupPlace || !event.target.closest(".toolbar-section[data-group]")) return;
       event.preventDefault();
       event.stopPropagation();
@@ -2013,7 +2022,7 @@ export const SecondaryToolbar = memo(function SecondaryToolbar({
       if (event.pointerType !== "touch" || toolbarMode !== "geometry" || !(event.target instanceof Element)) return;
       // A held favourite first; else a group's name or folded button (not the favourites' name, which is dragged).
       const target = event.target.closest<HTMLElement>("[data-favorite-id]")
-        ?? (simpleMode || event.target.closest('[data-group="favorites"]') ? null : event.target.closest<HTMLElement>(".toolbar-section-label, [data-collapse-trigger]"));
+        ?? (simpleMode || event.target.closest(".favorites-section-grip") ? null : event.target.closest<HTMLElement>(".toolbar-section-label, [data-collapse-trigger]"));
       if (!target) return;
       const press = { pointerId: event.pointerId, x: event.clientX, y: event.clientY, timer: 0, held: false, moved: false, target };
       press.timer = window.setTimeout(() => { press.held = true; }, TOUCH_HOLD_MS);
