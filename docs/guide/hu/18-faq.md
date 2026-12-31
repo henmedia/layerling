@@ -574,6 +574,8 @@ Bővebben: [Egy test kivágása egy másikból](chapter:solids-and-holes#cutting
 
 Igen. Az [alakzatkatalógus (PDF, angolul)](https://layerling.com/downloads/layerling-shapes.pdf) a könyvtár minden alakzatát felsorolja az összes beállítással: a kezdőértékkel, a tartománnyal és a hatással. Minden kiadáskor újra elkészül.
 
+Bővebben: [Minden alakzat egy pillantással](chapter:shapes#minden-alakzat-egy-pillantassal)
+
 ### Hogyan süllyeszthetek egy logót adott mélységig egy alkatrészbe?
 
 Helyezd a logót, például egy vázlatot vagy importált SVG-t, az elé a felület elé, amelybe bele kell kerülnie, például egy fedél fölé; a kettőnek nem kell érintkeznie. Először a logót jelöld ki, aztán az alkatrészt, és kattints a(z) {{ui:editor.tool.punch}} gombra. Válaszd a(z) {{ui:punch.depthLimit}} opciót, állítsd be a(z) {{ui:punch.depth}} értékét, például 1 mm-re, és kattints a(z) {{ui:punch.apply}} gombra: az alkatrész lapos fenekű, logó alakú zsebet kap. A logó a helyén marad; töröld vagy rejtsd el, ha már nincs rá szükséged. Ha egy második színű darabnak kell a zsebbe kerülnie, állíts be egy {{ui:punch.clearance}} értéket, hogy beleilljen.

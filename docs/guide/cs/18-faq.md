@@ -574,6 +574,8 @@ Více: [Vyříznutí jednoho tělesa z druhého](chapter:solids-and-holes#cuttin
 
 Ano. [Katalog tvarů (PDF, anglicky)](https://layerling.com/downloads/layerling-shapes.pdf) uvádí každý tvar z knihovny se všemi nastaveními: výchozí hodnotu, rozsah a účinek. Vytváří se znovu při každém vydání.
 
+Více: [Všechny tvary na jeden pohled](chapter:shapes#vsechny-tvary-na-jeden-pohled)
+
 ### Jak zapustím logo do dílu do zvolené hloubky?
 
 Umístěte logo, například náčrt nebo importované SVG, před plochu, do které má přijít, třeba nad víko; obě části se nemusí dotýkat. Vyberte nejprve logo, potom díl a klikněte na {{ui:editor.tool.punch}}. Zvolte {{ui:punch.depthLimit}}, nastavte {{ui:punch.depth}}, například 1 mm, a klikněte na {{ui:punch.apply}}: díl dostane kapsu s rovným dnem ve tvaru loga. Logo zůstane na svém místě; smažte ho nebo skryjte, pokud ho už nepotřebujete. Má-li v kapse ležet díl v druhé barvě, nastavte {{ui:punch.clearance}}, aby se dovnitř vešel.

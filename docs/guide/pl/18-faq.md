@@ -574,6 +574,8 @@ Więcej: [Wycinanie jednej bryły z drugiej](chapter:solids-and-holes#cutting-on
 
 Tak. [Katalog kształtów (PDF, po angielsku)](https://layerling.com/downloads/layerling-shapes.pdf) zawiera każdy kształt z biblioteki ze wszystkimi ustawieniami: wartością początkową, zakresem i działaniem. Powstaje od nowa przy każdym wydaniu.
 
+Więcej: [Wszystkie kształty na jednym arkuszu](chapter:shapes#wszystkie-ksztalty-na-jednym-arkuszu)
+
 ### Jak zagłębić logo w części na zadaną głębokość?
 
 Ustaw logo, na przykład szkic albo zaimportowany plik SVG, przed ścianką, w którą ma wejść, na przykład nad pokrywką; nie muszą się stykać. Zaznacz najpierw logo, potem część i kliknij {{ui:editor.tool.punch}}. Wybierz {{ui:punch.depthLimit}}, ustaw {{ui:punch.depth}}, na przykład 1 mm, i kliknij {{ui:punch.apply}}: część dostaje kieszeń z płaskim dnem w kształcie logo. Logo zostaje na miejscu; usuń je lub ukryj, jeśli nie jest już potrzebne. Jeśli w kieszeni ma leżeć wkładka w drugim kolorze, ustaw {{ui:punch.clearance}}, aby się zmieściła.

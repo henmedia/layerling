@@ -574,6 +574,8 @@ Mais informações: [Cortar um corpo noutro](chapter:solids-and-holes#cutting-on
 
 Sim. O [catálogo de formas (PDF, em inglês)](https://layerling.com/downloads/layerling-shapes.pdf) lista cada forma da biblioteca com todas as definições: o valor inicial, até onde vai e o que faz. É gerado de novo em cada versão.
 
+Mais informações: [Todas as formas num relance](chapter:shapes#todas-as-formas-num-relance)
+
 ### Como rebaixo um logótipo numa peça até uma profundidade definida?
 
 Posiciona o logótipo, por exemplo um esboço ou um SVG importado, à frente da face onde deve entrar, por cima de uma tampa por exemplo; os dois não precisam de se tocar. Seleciona primeiro o logótipo, depois a peça e clica em {{ui:editor.tool.punch}}. Escolhe {{ui:punch.depthLimit}}, define {{ui:punch.depth}}, por exemplo 1 mm, e clica em {{ui:punch.apply}}: a peça ganha uma cavidade de fundo plano com a forma do logótipo. O logótipo mantém-se onde está; apaga-o ou oculta-o se já não precisares dele. Se uma peça de uma segunda cor tiver de ficar na cavidade, define uma {{ui:punch.clearance}} para que encaixe.

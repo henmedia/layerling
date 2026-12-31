@@ -574,6 +574,8 @@ Mehr dazu: [Körper ausschneiden](chapter:solids-and-holes#koerper-ausschneiden)
 
 Ja. Der [Formenkatalog (PDF, Englisch)](https://layerling.com/downloads/layerling-shapes.pdf) führt jede Form der Bibliothek mit allen Einstellungen auf: womit sie beginnt, wie weit sie reicht und was sie bewirkt. Er wird bei jedem Release neu erzeugt.
 
+Mehr dazu: [Alle Formen auf einen Blick](chapter:shapes#alle-formen-auf-einen-blick)
+
 ### Wie lasse ich ein Logo bis zu einer bestimmten Tiefe in ein Teil ein?
 
 Setze das Logo, etwa eine Skizze oder eine importierte SVG, vor die Fläche, in die es soll, zum Beispiel über einen Deckel; berühren müssen sich die beiden nicht. Wähle zuerst das Logo, dann das Teil und klicke auf {{ui:editor.tool.punch}}. Wähle {{ui:punch.depthLimit}}, stelle {{ui:punch.depth}} ein, zum Beispiel 1 mm, und klicke auf {{ui:punch.apply}}: Das Teil bekommt eine Tasche mit ebenem Boden in Form des Logos. Das Logo bleibt, wo es ist; lösche es oder blende es aus, wenn du es nicht mehr brauchst. Soll ein Stück in einer zweiten Farbe in der Tasche liegen, stelle ein {{ui:punch.clearance}} ein, damit es hineinpasst.

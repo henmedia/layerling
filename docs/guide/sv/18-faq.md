@@ -574,6 +574,8 @@ Mer: [Skära ut en kropp ur en annan](chapter:solids-and-holes#cutting-one-body-
 
 Ja. [Formkatalogen (PDF, på engelska)](https://layerling.com/downloads/layerling-shapes.pdf) visar varje form i biblioteket med alla inställningar: startvärde, hur långt den går och vad den gör. Den skapas på nytt vid varje version.
 
+Mer: [Alla former i en överblick](chapter:shapes#alla-former-i-en-oeverblick)
+
 ### Hur fäller jag in en logotyp till ett bestämt djup i en del?
 
 Placera logotypen, till exempel en skiss eller en importerad SVG, framför ytan den ska in i, till exempel ovanför ett lock; de två behöver inte röra vid varandra. Markera först logotypen, sedan delen, och klicka på {{ui:editor.tool.punch}}. Välj {{ui:punch.depthLimit}}, ange {{ui:punch.depth}}, till exempel 1 mm, och klicka på {{ui:punch.apply}}: delen får en ficka med plan botten i logotypens form. Logotypen ligger kvar där den är; ta bort eller dölj den om du inte längre behöver den. Ska en bit i en andra färg ligga i fickan, ange ett {{ui:punch.clearance}} så att den passar i.

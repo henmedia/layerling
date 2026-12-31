@@ -574,6 +574,8 @@ Pour en savoir plus : [Découper un corps dans un autre](chapter:solids-and-hole
 
 Oui. Le [catalogue des formes (PDF, en anglais)](https://layerling.com/downloads/layerling-shapes.pdf) présente chaque forme de la bibliothèque avec tous ses réglages : valeur de départ, limites et effet. Il est régénéré à chaque version.
 
+Pour en savoir plus : [Toutes les formes d'un coup d'œil](chapter:shapes#toutes-les-formes-d-un-coup-d-il)
+
 ### Comment encastrer un logo dans une pièce sur une profondeur donnée ?
 
 Placez le logo, par exemple une esquisse ou un SVG importé, devant la face dans laquelle il doit entrer, au-dessus d'un couvercle par exemple ; les deux n'ont pas besoin de se toucher. Sélectionnez d'abord le logo, puis la pièce, et cliquez sur {{ui:editor.tool.punch}}. Choisissez {{ui:punch.depthLimit}}, réglez {{ui:punch.depth}}, par exemple 1 mm, et cliquez sur {{ui:punch.apply}} : la pièce reçoit une poche à fond plat en forme de logo. Le logo reste où il est ; supprimez-le ou masquez-le si vous n'en avez plus besoin. Si une pièce d'une seconde couleur doit se loger dans la poche, réglez un {{ui:punch.clearance}} pour qu'elle s'y ajuste.
