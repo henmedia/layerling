@@ -6,7 +6,7 @@ const ORIGIN = "https://layerling.test";
 type Handler = (event: Record<string, unknown>) => void;
 
 describe("audit gp50-05: a file made at a release and read online", () => {
-  it("does not show the start page under the shape catalogue's address when there is no connection", async () => {
+  it("does not show the start page under the shape catalogue's address when there is no connection or a slow one", async () => {
     const server = new Map([
       ["/", "<app>"],
       ["/guide/index.html", "<p>Guide EN</p>"],
@@ -48,6 +48,8 @@ describe("audit gp50-05: a file made at a release and read online", () => {
     const fetchFromServer = async (request: string | { url: string }) => {
       const url = typeof request === "string" ? request : request.url;
       const path = url.startsWith(ORIGIN) ? url.slice(ORIGIN.length) : url;
+      // Slower than the four seconds after which a stored page stands in.
+      if (path.startsWith("/downloads/") && online) await new Promise((resolve) => setTimeout(resolve, 4300));
       if (!online) throw new TypeError("Failed to fetch");
       return server.has(path) ? new Response(server.get(path)) : new Response("missing", { status: 404 });
     };
@@ -80,7 +82,6 @@ describe("audit gp50-05: a file made at a release and read online", () => {
       await Promise.all(waits);
     }
 
-    online = false;
     const navigate = async (path: string) => {
       let answer: Promise<Response> | undefined;
       handlers.get("fetch")?.({
@@ -93,6 +94,9 @@ describe("audit gp50-05: a file made at a release and read online", () => {
       return res.text();
     };
 
+    server.set("/downloads/layerling-shapes.pdf", "%PDF");
+    expect(await navigate("/downloads/layerling-shapes.pdf")).toBe("%PDF");
+    online = false;
     await expect(navigate("/downloads/layerling-shapes.pdf")).rejects.toThrow("Failed to fetch");
     expect(await navigate("/")).toBe("<app>");
   });
