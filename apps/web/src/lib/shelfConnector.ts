@@ -1697,19 +1697,27 @@ export function createShelfConnectorGeometry(fields: ShelfConnectorFields = {}):
     return id;
   };
 
-  const pushTri = (a: [number, number, number], b: [number, number, number], c: [number, number, number], targetNormal: [number, number, number]) => {
+  const pushTri = (
+    a: [number, number, number],
+    b: [number, number, number],
+    c: [number, number, number],
+    targetNormal: [number, number, number],
+    collinearWinding?: "same" | "flip",
+  ) => {
     const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2];
     const vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2];
     const nx = uy * vz - uz * vy;
     const ny = uz * vx - ux * vz;
     const nz = ux * vy - uy * vx;
-    if (nx * nx + ny * ny + nz * nz < 1e-22) return;
+    const degenerate = nx * nx + ny * ny + nz * nz < 1e-22;
+    if (degenerate && !collinearWinding) return;
     const dot = nx * targetNormal[0] + ny * targetNormal[1] + nz * targetNormal[2];
     const ia = addVertex(a[0], a[1], a[2]);
     const ib = addVertex(b[0], b[1], b[2]);
     const ic = addVertex(c[0], c[1], c[2]);
     if (ia === ib || ib === ic || ic === ia) return;
-    if (dot >= 0) indices.push(ia, ib, ic);
+    const same = degenerate ? collinearWinding === "same" : dot >= 0;
+    if (same) indices.push(ia, ib, ic);
     else indices.push(ia, ic, ib);
   };
 
@@ -1730,11 +1738,14 @@ export function createShelfConnectorGeometry(fields: ShelfConnectorFields = {}):
     const allPts: Pt2[] = [...contour, ...holes.flat()];
     const tris = THREE.ShapeUtils.triangulateShape(contourV2, holesV2);
     const normal: [number, number, number] = faceUp ? [0, 1, 0] : [0, -1, 0];
+    // Earcut winds every triangle CCW in (x, z), which points along -Y in 3D: keep collinear
+    // 3-vertex bridge triangles with that winding instead of dropping them and leaving open edges.
+    const collinearWinding = faceUp ? "flip" : "same";
     for (const [i0, i1, i2] of tris) {
       const a = allPts[i0];
       const b = allPts[i1];
       const c = allPts[i2];
-      pushTri([a.x, y, a.z], [b.x, y, b.z], [c.x, y, c.z], normal);
+      pushTri([a.x, y, a.z], [b.x, y, b.z], [c.x, y, c.z], normal, collinearWinding);
     }
   };
 
