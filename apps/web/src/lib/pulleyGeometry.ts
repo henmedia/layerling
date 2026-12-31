@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { toCreasedNormals } from "@/lib/creasedNormals";
-import { normalizeBoreClearance, shaftBore, shaftBoreRing, type ShaftBore } from "@/lib/shaftBore";
+import { normalizeBoreClearance, normalizeShaftBoreForm, shaftBore, shaftBoreReach, shaftBoreRing, shaftDiameterLimit, type ShaftBore } from "@/lib/shaftBore";
 import { bearingSizedPatch } from "@/lib/bearingGeometry";
 import { eggSizedPatch } from "@/lib/eggPlan";
 import { shapedSizedPatch } from "@/lib/shapedCylinder";
@@ -170,6 +170,7 @@ type PulleySource = Pick<
   | "boreForm"
   | "boreFlat"
   | "boreTeeth"
+  | "boreKeyWidth"
   | "boreClearance"
   | "boreRotation"
   | "pulleyGroove"
@@ -406,15 +407,18 @@ export function pulleyMeasures(shape: PulleySource): PulleyMeasures {
     // The shaft's own size, and the room round it (Discussion #2436): the hole is cut that much wider all round.
     const shaftWanted = Math.max(0, finite(shape.centerHoleSize, DEFAULT_PULLEY_BORE)) / 2;
     const boreWanted = shaftWanted > 0 ? shaftWanted + clearance : 0;
-    const hubFloor = Math.min(hubLimit, boreWanted + MIN_PULLEY_WALL);
+    // A keyway goes further out than the round part; what is held within the walls is the farthest it reaches.
+    const keyed = normalizeShaftBoreForm(shape.boreForm) === "keyway";
+    const hubFloor = Math.min(hubLimit, (keyed ? shaftBoreReach(shaftBore(2 * shaftWanted, shape)) : boreWanted) + MIN_PULLEY_WALL);
     hubRadius = hubHeight > 0 ? clamp(finite(shape.pulleyHubDiameter, DEFAULT_PULLEY_HUB_DIAMETER) / 2, hubFloor, hubLimit) : 0;
     const boreLimit = Math.max(0, Math.min(rootRadius, hubHeight > 0 ? hubRadius : Infinity) - MIN_PULLEY_WALL);
-    let shaftRadius = Math.min(shaftWanted, Math.max(0, boreLimit - clearance));
+    const widest = keyed ? shaftDiameterLimit(2 * boreLimit, shape) / 2 : Math.max(0, boreLimit - clearance);
+    let shaftRadius = Math.min(shaftWanted, widest);
     if (shaftRadius < MIN_PART) shaftRadius = 0;
     bore = shaftBore(2 * shaftRadius, shape, 2 * boreLimit);
     boreRadius = bore?.radius ?? 0;
     shaftDiameter = 2 * shaftRadius;
-    shaftLimit = 2 * Math.max(0, boreLimit - clearance);
+    shaftLimit = 2 * widest;
   }
 
   // Thrust ring on both end faces around the shaft bore (Discussion #2603).
@@ -423,7 +427,7 @@ export function pulleyMeasures(shape: PulleySource): PulleyMeasures {
   // Without flanges on a toothed pulley the ring stays 0.2 mm inside the tooth roots as the hub does: at rootRadius it would touch every groove bottom.
   const bottomFaceRadius = flange > 0 ? flangeRadius : toothed ? rootRadius - 0.2 : outsideRadius;
   const topFaceRadius = hubHeight > 0 ? hubRadius : bottomFaceRadius;
-  const ringMinRadius = boreRadius + MIN_PULLEY_WALL;
+  const ringMinRadius = shaftBoreReach(bore) + MIN_PULLEY_WALL;
   const ringMaxRadius = Math.min(bottomFaceRadius, topFaceRadius);
 
   let thrustRingHeight = 0;

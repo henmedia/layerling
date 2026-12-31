@@ -387,7 +387,7 @@ import {
   tubeBellValuePatch,
   type BellEndMode,
 } from "@/lib/tubeBell";
-import { halfToothBoreRotation, MAX_BORE_CLEARANCE, MAX_BORE_TEETH, MIN_BORE_TEETH, normalizeBoreClearance, normalizeBoreFlat, normalizeBoreRotation, normalizeBoreTeeth, normalizeShaftBoreForm, SHAFT_PRESETS, shaftPresetOf, type ShaftBoreForm } from "@/lib/shaftBore";
+import { halfToothBoreRotation, MAX_BORE_CLEARANCE, MAX_BORE_TEETH, MIN_BORE_TEETH, normalizeBoreClearance, normalizeBoreFlat, normalizeBoreKeyWidth, normalizeBoreRotation, normalizeBoreTeeth, normalizeShaftBoreForm, SHAFT_BORE_FORMS, SHAFT_PRESETS, shaftDiameterLimit, shaftPresetOf, type ShaftBoreForm } from "@/lib/shaftBore";
 import { usePrinterPlay } from "@/lib/usePrinterPlay";
 import { MAX_SCREW_HOLE_ANGLE, MIN_SCREW_HOLE_ANGLE, maxScrewHoleChamfer, maxScrewHoleRecess, normalizeScrewHoleAngle, normalizeScrewHoleChamfer, normalizeScrewHoleHeadDepth, normalizeScrewHoleRecess, normalizeScrewHoleShaft, screwHoleHeightForLengthBelowHead, screwHoleLengthBelowHead, screwHoleSlotMeasures } from "@/lib/screwHoleGeometry";
 import { DEFAULT_DRILL_POINT_ANGLE, DRILL_POINT_ANGLES, MAX_DRILL_POINT_ANGLE, MIN_DRILL_POINT_ANGLE, normalizeDrillPointAngle, shapeDrillPointLength, shapeTakesDrillPoint } from "@/lib/drillPoint";
@@ -1567,7 +1567,7 @@ function shaftBoreProperties(
   if (!(diameter > 0)) return [];
   const form = normalizeShaftBoreForm(shape.boreForm);
   const preset = shaftPresetOf(diameter, shape);
-  const formLabel = (value: ShaftBoreForm) => t(value === "d" ? "prop.boreFormD" : value === "doubleD" ? "prop.boreFormDoubleD" : value === "spline" ? "prop.boreFormSpline" : "prop.boreFormRound");
+  const formLabel = (value: ShaftBoreForm) => t(value === "d" ? "prop.boreFormD" : value === "doubleD" ? "prop.boreFormDoubleD" : value === "spline" ? "prop.boreFormSpline" : value === "keyway" ? "prop.boreFormKeyway" : "prop.boreFormRound");
   const rows: ShapePropertyConfig[] = [
     {
       type: "select",
@@ -1582,7 +1582,7 @@ function shaftBoreProperties(
       hint: t(form === "spline" ? "prop.boreTeethHint" : "prop.boreShaftHint"),
       onChange: (value) => {
         const chosen = SHAFT_PRESETS.find((entry) => entry.id === value);
-        if (chosen) apply({ centerHoleSize: chosen.diameter, boreForm: chosen.form, boreFlat: chosen.flat, boreTeeth: chosen.teeth });
+        if (chosen) apply({ centerHoleSize: chosen.diameter, boreForm: chosen.form, boreFlat: chosen.flat, boreTeeth: chosen.teeth, boreKeyWidth: undefined });
       },
     },
     {
@@ -1590,12 +1590,12 @@ function shaftBoreProperties(
       id: "boreForm",
       label: t("prop.boreForm"),
       value: form,
-      options: (["round", "d", "doubleD", "spline"] as const).map((value) => ({ value, label: formLabel(value) })),
+      options: SHAFT_BORE_FORMS.map((value) => ({ value, label: formLabel(value) })),
       hint: t("prop.boreFormHint"),
       // A width across a flat means something else on the other form: the new one starts from its own.
       onChange: (value) => {
         const next = normalizeShaftBoreForm(value);
-        apply({ boreForm: next === "round" ? undefined : next, boreFlat: next === form ? shape.boreFlat : undefined, boreTeeth: next === form ? shape.boreTeeth : undefined, boreRotation: next === "round" ? undefined : shape.boreRotation });
+        apply({ boreForm: next === "round" ? undefined : next, boreFlat: next === form ? shape.boreFlat : undefined, boreTeeth: next === form ? shape.boreTeeth : undefined, boreKeyWidth: next === form ? shape.boreKeyWidth : undefined, boreRotation: next === "round" ? undefined : shape.boreRotation });
       },
     },
   ];
@@ -1618,6 +1618,26 @@ function shaftBoreProperties(
       step: 0.05,
       hint: t("prop.boreFlatSplineHint"),
       onChange: (value) => apply({ boreFlat: normalizeBoreFlat(value, diameter, form, shape.boreTeeth) }),
+    });
+  } else if (form === "keyway") {
+    rows.push({
+      id: "boreKeyWidth",
+      label: t("prop.boreKeyWidth"),
+      value: normalizeBoreKeyWidth(shape.boreKeyWidth, diameter),
+      min: normalizeBoreKeyWidth(0.0001, diameter),
+      max: normalizeBoreKeyWidth(1e6, diameter),
+      step: 0.1,
+      hint: t("prop.boreKeyWidthHint"),
+      onChange: (value) => apply({ boreKeyWidth: normalizeBoreKeyWidth(value, diameter) }),
+    }, {
+      id: "boreFlat",
+      label: t("prop.boreFlatKeyway"),
+      value: normalizeBoreFlat(shape.boreFlat, diameter, form),
+      min: normalizeBoreFlat(0.0001, diameter, form),
+      max: normalizeBoreFlat(1e6, diameter, form),
+      step: 0.1,
+      hint: t("prop.boreFlatKeywayHint"),
+      onChange: (value) => apply({ boreFlat: normalizeBoreFlat(value, diameter, form) }),
     });
   } else if (form !== "round") {
     const double = form === "doubleD";
@@ -10920,7 +10940,7 @@ function getShapePropertiesWithAppLimits(
     // teeth or the size keeps the angle between the flanks; only the tooth height changes it.
     const teeth = normalizeHirthTeeth(shape.teeth);
     const toothHeight = normalizeHirthToothHeight(shape.toothSize, baseWidth, baseDepth, shape.height, teeth);
-    const bore = normalizeHirthBore(shape.centerHoleSize, baseWidth, baseDepth);
+    const bore = Math.min(normalizeHirthBore(shape.centerHoleSize, baseWidth, baseDepth), shaftDiameterLimit(hirthBoreLimit(baseWidth, baseDepth), shape));
     // Saw teeth (Discussion #1320): one flank steep, up to a straight step, the other the rest of the tooth.
     const steepFlank = normalizeHirthSteepFlank(shape.hirthSteepFlank);
     const split = hirthSplit(baseWidth, baseDepth, teeth, toothHeight, steepFlank, shape.hirthReverse);
@@ -10991,7 +11011,7 @@ function getShapePropertiesWithAppLimits(
         label: t("prop.centerHole"),
         value: bore,
         min: 0,
-        max: hirthBoreLimit(baseWidth, baseDepth),
+        max: shaftDiameterLimit(hirthBoreLimit(baseWidth, baseDepth), shape),
         step: 0.1,
         onChange: (value) => onUpdate({ centerHoleSize: normalizeHirthBore(value, baseWidth, baseDepth) }),
       },
@@ -11371,13 +11391,15 @@ function getShapePropertiesWithAppLimits(
     }
     // A ring gear is a bore itself, a rack has none.
     if (!isRingOrRack) {
-      const centerHoleSize = normalizeGearCenterHoleSize(shape.centerHoleSize, width, depth, toothSize, shape);
+      // With a keyway the slot has to fit in as well, so the shaft may be less wide.
+      const widestShaft = shaftDiameterLimit(centerHoleLimits.max, shape);
+      const centerHoleSize = Math.min(widestShaft, normalizeGearCenterHoleSize(shape.centerHoleSize, width, depth, toothSize, shape));
       properties.push({
         id: "centerHole",
         label: t("prop.centerHole"),
         value: centerHoleSize,
         min: centerHoleLimits.min,
-        max: centerHoleLimits.max,
+        max: widestShaft,
         step: 0.1,
         onChange: (centerHoleSize) => onUpdate({ centerHoleSize: normalizeGearCenterHoleSize(centerHoleSize, width, depth, toothSize, shape) }),
       }, ...shaftBoreProperties(shape, centerHoleSize, centerHoleLimits.max, (patch) => onUpdate(patch.centerHoleSize === undefined ? patch : { ...patch, centerHoleSize: normalizeGearCenterHoleSize(patch.centerHoleSize, width, depth, toothSize, shape) }), workspace, gearType !== "worm" ? teeth : undefined));
@@ -12441,7 +12463,7 @@ export function ShapeInspector({
   const primaryProperties = shape.kind === "vase"
     ? properties.filter((property) => !property.id.startsWith("vase"))
     : shape.kind === "gear"
-    ? properties.filter((property) => ["centerHole", "boreShaft", "boreForm", "boreTeeth", "boreFlat", "boreRotation", "boreClearance", "length", "width", "height"].includes(property.id))
+    ? properties.filter((property) => ["centerHole", "boreShaft", "boreForm", "boreTeeth", "boreKeyWidth", "boreFlat", "boreRotation", "boreClearance", "length", "width", "height"].includes(property.id))
     : isThread
       ? properties.filter((property) => ["threadSize", "diameter", "threadLength", "headHeight", "headDiameter", "nutSize", "wingWidth", "knobLobes", "knobNotch", "collarHeight", "collarDiameter", "driveBit", "driveSize", "driveDepth", "headChamfer"].includes(property.id))
       : properties;

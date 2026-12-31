@@ -88,7 +88,7 @@ import { knurlCorners, knurlSettings, roundKnurlWave } from "@/lib/knurlGeometry
 import { bearingMeasures, bearingRingProfiles } from "@/lib/bearingGeometry";
 import { isToothedPulleyGroove } from "@/lib/pulleyBelts";
 import { pulleyArcPoint, pulleyMeasures, pulleyRevolutionProfile, pulleyToothOutline } from "@/lib/pulleyGeometry";
-import { shaftBoreLoop, type ShaftBore } from "@/lib/shaftBore";
+import { shaftBoreLoop, shaftBoreReach, type ShaftBore } from "@/lib/shaftBore";
 import { BEVEL_GEAR_TOP_SCALE, bevelGearIsSpiral, extendedRackMeasures, gearHelixTwist, gearOutlineCorners, gearTypeHasHelix, internalGearMeasures, internalGearOutline, involuteFlankPoint, involuteGearMeasures, involuteOutlineStretch, involuteToothCentre, gearShaftBore, normalizeGearProfile, normalizeGearTeeth, normalizeGearType, rackExtraTeeth, rackHelixTravel, rackMeasures, rackOutlinePoints, rackToothArcs, ratchetOutlineCorners, ringGearHelixTwist, ringRackIsHelical, roundGearMeasures, roundInternalMeasures, roundToothArcs, wormMeasures, wormWheelHelixTwist, wormWheelMeasures, wormWheelOutlineCorners, type GearOutlineOptions, type InternalGearOptions, type InvoluteGearMeasures, type RackOptions, type RoundWave } from "@/lib/gearGeometry";
 
 /*
@@ -662,7 +662,7 @@ export function gearProfileLoops(
   return loops;
 }
 
-type GearProfileOptions = GearOutlineOptions & Pick<WorkplaneShape, "centerHoleSize" | "gearType" | "boreForm" | "boreFlat" | "boreTeeth" | "boreClearance" | "boreRotation" | "ratchetToothDepth" | "ratchetDirection">;
+type GearProfileOptions = GearOutlineOptions & Pick<WorkplaneShape, "centerHoleSize" | "gearType" | "boreForm" | "boreFlat" | "boreTeeth" | "boreKeyWidth" | "boreClearance" | "boreRotation" | "ratchetToothDepth" | "ratchetDirection">;
 
 /** Cubic pieces along each involute flank; two keep the curve within a thousandth of a module. */
 const INVOLUTE_FLANK_PIECES = 2;
@@ -793,7 +793,7 @@ function circleLoop(radiusX: number, radiusZ = radiusX) {
 function boreLoop(outline: Point[], bore: ShaftBore) {
   // A bore reaching the teeth cuts the outline; the display mesh then folds
   // over itself and the shape stays on its old path.
-  if (!(bore.radius < outlineClearance(outline) * 0.999)) throw new Error("The gear's centre hole reaches its teeth");
+  if (!(shaftBoreReach(bore) < outlineClearance(outline) * 0.999)) throw new Error("The gear's centre hole reaches its teeth");
   return bore.flat ? shaftBoreLoop(bore) : circleLoop(bore.radius);
 }
 
@@ -2301,7 +2301,7 @@ export function cadModifierThreadForShape(shape: WorkplaneShape): CadModifierThr
     if (!(measures.majorRadius > measures.minorRadius && measures.minorRadius > 0 && measures.pitch > 0)) return null;
     const bore = gearShaftBore(shape, width, depth, shape);
     const boreRadius = bore?.radius ?? 0;
-    if (boreRadius > 0 && !(boreRadius < measures.minorRadius * 0.999)) return null;
+    if (boreRadius > 0 && !(shaftBoreReach(bore) < measures.minorRadius * 0.999)) return null;
     return {
       role: "rod",
       profile: measures.profile,
@@ -2629,7 +2629,7 @@ export function cadModifierHelicalGearForShape(shape: WorkplaneShape, options: {
     const boreRadius = bore?.radius ?? 0;
     if (boreRadius > 0) {
       const ring = corners.map(({ angle, radius }) => ({ x: Math.cos(angle) * radius, z: Math.sin(angle) * radius }));
-      if (!(boreRadius < outlineClearance(ring) * Math.min(stretch.x, stretch.z) * 0.999)) return null;
+      if (!(shaftBoreReach(bore) < outlineClearance(ring) * Math.min(stretch.x, stretch.z) * 0.999)) return null;
     }
     return {
       corners,
@@ -2673,7 +2673,7 @@ export function cadModifierHelicalGearForShape(shape: WorkplaneShape, options: {
     // The bore has to clear the ring wherever it has turned to; stretched, the
     // ring comes no nearer than its narrower stretch allows.
     const ring = corners.map(({ angle, radius }) => ({ x: Math.cos(angle) * radius, z: Math.sin(angle) * radius }));
-    if (!(boreRadius < outlineClearance(ring) * Math.min(stretch.x, stretch.z) * 0.999)) return null;
+    if (!(shaftBoreReach(bore) < outlineClearance(ring) * Math.min(stretch.x, stretch.z) * 0.999)) return null;
   }
   return { corners, twist, ...(herringbone ? { herringbone } : {}), height: shape.height, stretch, boreRadius, ...(bore?.flat ? { boreFlat: bore.flat } : {}), transform: profileTransformForShape(shape) };
 }
