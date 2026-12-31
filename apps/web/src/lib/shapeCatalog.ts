@@ -2399,6 +2399,8 @@ export function makeShapeFromAsset(
     bellEnd: customization.bellEnd,
     bellDepth: customization.bellDepth,
     bellClearance: customization.bellClearance,
+    channelDovetail: customization.channelDovetail,
+    channelDovetailGap: customization.channelDovetailGap,
   }) : null;
   const bentTubeFootprint = bentTube ? bentTubeNaturalDimensions(bentTube) : null;
   // A transition's frame is what its two ends need together (#188).

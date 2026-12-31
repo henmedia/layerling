@@ -18,6 +18,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 - **Print check and Print analysis: loose holes count for a selection too (noticed by @yoerin in PR #3187):** With only a part selected, both left out a visible hole that was not grouped with it, although the export of that selection cuts it. They now measure the part with the hole cut out, as with nothing selected, and say that the design has changed when such a hole is moved. `layerling_check_print` and `layerling_check_layers` do the same.
 
+- **U channel: dovetail ends (plazmabokor):** The **U channel** of the Bent Tube can be joined end to end. **Dovetail ends** puts a socket in the floor at the start, a tail at the end, or both. The tail drops into the next channel's socket from above, a stop under it keeps it from being pushed through, and the outside stays smooth. **Dovetail gap** sets how tight it sits (0 to 0.3 mm per side, 0.12 to begin with); only the socket changes, so any tail fits. The floor grows to 3 mm at the joint. Channels with these ends are exact bodies, they print lying flat without supports, and the lid is as before. An AI sets them with `channelDovetail` and `channelDovetailGap`. The joint was test-printed.
+
 - **Shape library: the knurl stands under Mechanics & moving parts (Discussion #3266, nv1954-design):** It is a grip for knobs and tool handles and stood among the decorative outlines. The guide lists it there too. The start page and the README now name bearings among the mechanical shapes.
 
 - **A Discord server for the German community:** With the program in German, the footer now links it beside the forum, and a note on the start page tells about it. The server is run by a user, not by the layerling project.
