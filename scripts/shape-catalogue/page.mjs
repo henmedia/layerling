@@ -175,7 +175,12 @@ const pageNumber = () => pages.length + 1;
 
 // A number's range keeps its order in a right-to-left page.
 const isolated = (text, kind) => '<bdi' + (kind === "number" ? ' dir="ltr"' : "") + ">" + esc(text) + "</bdi>";
-const values = (row) => isolated(row.values, row.kind === "number" && /^[-−\\d]/.test(row.values) && !/\\(/.test(row.values) ? "number" : row.kind) + (row.plus ? ' <span class="typed">+</span>' : "");
+// Only the numbers are left to right; the note behind them ("type up to 160") keeps the direction of its language.
+const values = (row) => {
+  const range = row.kind === "number" && /^([-−\\d][^(（]*?)(\\s*[(（].*)?$/.exec(row.values);
+  const text = range ? isolated(range[1], "number") + (range[2] ? isolated(range[2], "note") : "") : isolated(row.values, row.kind);
+  return text + (row.plus ? ' <span class="typed">+</span>' : "");
+};
 
 function howToPage() {
   newPage(s.howToPage);
