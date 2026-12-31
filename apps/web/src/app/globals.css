@@ -15845,10 +15845,18 @@ html[data-theme="dark"] .snap-menu .snap-menu-title .snap-units button[aria-pres
   border-bottom: 1px solid var(--border);
 }
 
+/* Fixed positioning on .editor-body and container containment on .workplane-stage each create a stacking
+   context: lift both above floating tool panels (.edge-modifier-panel at 46, .vase-drawing-window at 47,
+   top panels at 48, notices at 50) while a modal is open so tool panels never cover the dialog. */
+.editor-body:has(.workspace-modal),
+.workplane-stage:has(> .workspace-modal) {
+  z-index: 55;
+}
+
 .workspace-modal {
   position: absolute;
   inset: 0;
-  z-index: 30;
+  z-index: 55;
   display: grid;
   grid-template-rows: minmax(0, 1fr);
   align-items: start;
