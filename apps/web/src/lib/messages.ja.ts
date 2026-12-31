@@ -2314,7 +2314,7 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "status.edgeKernelReopened": "CADカーネルが停止し、再起動しました。ツールはエッジを選んだまま、もう一度開いています。",
   "status.edgeLargestSearching": "このエッジに合ういちばん大きいサイズをさがしています…",
   "status.edgeLargestFound": "合ういちばん大きいサイズ: {size}",
-  "status.edgeLargestAlready": "このエッジに合う、もっと大きいサイズはありません。",
+  "status.edgeLargestAlready": "このエッジに合う、もっと大きいサイズは見つかりませんでした。",
   "status.edgeLargestNone": "とても小さいサイズでも、このエッジには合いません。じゃまをしているのはサイズではありません。エッジを少なくするか、ほかのエッジにしてみてください。",
   "status.edgeCornerEdgeAdded": "角にある短いエッジを1本追加しました。これがないとこの角は処理できません。",
   "status.edgeCornerEdgesAdded": "角にある短いエッジを{count}本追加しました。これがないとこれらの角は処理できません。",

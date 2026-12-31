@@ -2391,7 +2391,7 @@ export const MESSAGES_PL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "status.edgeKernelReopened": "Jądro CAD uległo awarii i zostało uruchomione ponownie. Narzędzie jest znów otwarte z Twoimi krawędziami.",
   "status.edgeLargestSearching": "Szukanie największego rozmiaru pasującego do tych krawędzi…",
   "status.edgeLargestFound": "Największy pasujący rozmiar: {size}",
-  "status.edgeLargestAlready": "Większy rozmiar nie pasuje do tych krawędzi.",
+  "status.edgeLargestAlready": "Nie znaleziono większego rozmiaru dla tych krawędzi.",
   "status.edgeLargestNone": "Nawet bardzo mały rozmiar nie pasuje do tych krawędzi, więc problemem nie jest rozmiar. Spróbuj mniej krawędzi albo innych.",
   "status.edgeCornerEdgeAdded": "Dołączono krótką krawędź w narożniku: bez niej tego narożnika nie da się obrobić.",
   "status.edgeCornerEdgesAdded": "Dołączono krótkie krawędzie w narożnikach ({count}): bez nich tych narożników nie da się obrobić.",

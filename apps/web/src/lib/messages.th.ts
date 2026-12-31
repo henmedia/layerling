@@ -2306,7 +2306,7 @@ export const MESSAGES_TH: Partial<Record<MessageKey, string>> = {
   "status.edgeKernelReopened": "เคอร์เนล CAD ขัดข้องและเริ่มใหม่แล้ว เครื่องมือเปิดอีกครั้งพร้อมขอบของคุณ",
   "status.edgeLargestSearching": "กำลังหาขนาดใหญ่สุดที่ใช้กับขอบเหล่านี้ได้…",
   "status.edgeLargestFound": "ขนาดใหญ่สุดที่ใช้ได้: {size}",
-  "status.edgeLargestAlready": "ไม่มีขนาดที่ใหญ่กว่านี้ที่ใช้กับขอบเหล่านี้ได้",
+  "status.edgeLargestAlready": "ไม่พบขนาดที่ใหญ่กว่านี้สำหรับขอบเหล่านี้",
   "status.edgeLargestNone": "แม้แต่ขนาดเล็กมากก็ยังใช้กับขอบเหล่านี้ไม่ได้ จึงไม่ใช่เรื่องขนาด ลองเลือกขอบให้น้อยลงหรือเลือกขอบอื่น",
   "status.edgeCornerEdgeAdded": "เพิ่มขอบสั้นหนึ่งเส้นที่มุมเข้าไปด้วย เพราะถ้าไม่มี เคอร์เนลจะจัดการมุมนั้นไม่ได้",
   "status.edgeCornerEdgesAdded": "เพิ่มขอบสั้น {count} เส้นที่มุมเข้าไปด้วย เพราะถ้าไม่มี เคอร์เนลจะจัดการมุมเหล่านั้นไม่ได้",

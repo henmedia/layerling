@@ -2465,7 +2465,7 @@ export const MESSAGES_RU: Partial<Record<MessageKey | PluralMessageKey, string>>
   "status.edgeKernelReopened": "Ядро CAD аварийно завершилось и было перезапущено. Инструмент снова открыт с вашими кромками.",
   "status.edgeLargestSearching": "Поиск наибольшего размера, подходящего для этих рёбер…",
   "status.edgeLargestFound": "Наибольший подходящий размер: {size}",
-  "status.edgeLargestAlready": "Больший размер для этих рёбер не подходит.",
+  "status.edgeLargestAlready": "Больший размер для этих рёбер не найден.",
   "status.edgeLargestNone": "Для этих рёбер не подходит даже очень маленький размер, значит дело не в размере. Попробуйте меньше рёбер или другие.",
   "status.edgeCornerEdgeAdded": "Добавлена короткая кромка в углу: без неё этот угол обработать нельзя.",
   "status.edgeCornerEdgesAdded": "Добавлены короткие кромки в углах ({count}): без них эти углы обработать нельзя.",

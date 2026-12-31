@@ -2418,7 +2418,7 @@ export const MESSAGES_ES: Partial<Record<MessageKey, string>> = {
   "status.edgeKernelReopened": "El núcleo CAD falló y se reinició. La herramienta vuelve a estar abierta con tus aristas.",
   "status.edgeLargestSearching": "Buscando el mayor tamaño que cabe en estas aristas…",
   "status.edgeLargestFound": "Mayor tamaño que cabe: {size}",
-  "status.edgeLargestAlready": "Ningún tamaño mayor cabe en estas aristas.",
+  "status.edgeLargestAlready": "No se ha encontrado un tamaño mayor para estas aristas.",
   "status.edgeLargestNone": "Ni siquiera un tamaño muy pequeño cabe en estas aristas, así que el problema no es el tamaño. Prueba con menos aristas o con otras.",
   "status.edgeCornerEdgeAdded": "Se ha incluido una arista corta en una esquina: sin ella, esa esquina no se puede tratar.",
   "status.edgeCornerEdgesAdded": "Se han incluido {count} aristas cortas en esquinas: sin ellas, esas esquinas no se pueden tratar.",

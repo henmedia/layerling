@@ -2306,7 +2306,7 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "status.edgeKernelReopened": "CAD-ydin kaatui ja käynnistettiin uudelleen. Työkalu on jälleen auki valitsemiesi särmien kanssa.",
   "status.edgeLargestSearching": "Etsitään suurinta näihin särmiin sopivaa kokoa…",
   "status.edgeLargestFound": "Suurin sopiva koko: {size}",
-  "status.edgeLargestAlready": "Suurempi koko ei mahdu näihin särmiin.",
+  "status.edgeLargestAlready": "Näille särmille ei löytynyt suurempaa kokoa.",
   "status.edgeLargestNone": "Edes hyvin pieni koko ei sovi näihin särmiin, joten esteenä ei ole koko. Kokeile vähempiä tai muita särmiä.",
   "status.edgeCornerEdgeAdded": "Yksi lyhyt särmä kulmassa otettiin mukaan: ilman sitä ydin ei pysty käsittelemään kyseistä kulmaa.",
   "status.edgeCornerEdgesAdded": "Kulmista otettiin mukaan {count} lyhyttä särmää: ilman niitä ydin ei pysty käsittelemään kyseisiä kulmia.",

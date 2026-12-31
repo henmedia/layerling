@@ -2306,7 +2306,7 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "status.edgeKernelReopened": "CAD çekirdeği çöktü ve yeniden başlatıldı. Araç kenarlarınızla birlikte tekrar açıldı.",
   "status.edgeLargestSearching": "Bu kenarlara sığan en büyük boyut aranıyor…",
   "status.edgeLargestFound": "Sığan en büyük boyut: {size}",
-  "status.edgeLargestAlready": "Bu kenarlara daha büyük bir boyut sığmıyor.",
+  "status.edgeLargestAlready": "Bu kenarlar için daha büyük bir boyut bulunamadı.",
   "status.edgeLargestNone": "Bu kenarlara çok küçük bir boyut bile sığmıyor; yani engel olan şey boyut değil. Daha az kenar veya başka kenarlar deneyin.",
   "status.edgeCornerEdgeAdded": "Bir köşedeki kısa bir kenar da eklendi: o olmadan bu köşe işlenemez.",
   "status.edgeCornerEdgesAdded": "Köşelerdeki {count} kısa kenar da eklendi: onlar olmadan bu köşeler işlenemez.",

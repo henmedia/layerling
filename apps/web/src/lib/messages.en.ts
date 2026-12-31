@@ -2319,7 +2319,7 @@ export const MESSAGES_EN = {
   "status.edgeKernelReopened": "The CAD kernel crashed and was restarted. The tool is open again with your edges.",
   "status.edgeLargestSearching": "Searching for the largest size that fits these edges…",
   "status.edgeLargestFound": "Largest size that fits: {size}",
-  "status.edgeLargestAlready": "No larger size fits these edges.",
+  "status.edgeLargestAlready": "No larger size was found for these edges.",
   "status.edgeLargestNone": "Not even a very small size fits these edges, so it is not the size that stands in the way. Try fewer edges or other ones.",
   "status.edgeCornerEdgeAdded": "One short edge at a corner was taken along: without it the kernel cannot treat that corner.",
   "status.edgeCornerEdgesAdded": "{count} short edges at corners were taken along: without them the kernel cannot treat those corners.",

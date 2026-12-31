@@ -2306,7 +2306,7 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "status.edgeKernelReopened": "Kernel CAD terhenti dan dimulakan semula. Alat dibuka semula dengan tepi pilihan anda.",
   "status.edgeLargestSearching": "Mencari saiz terbesar yang sesuai dengan tepi ini…",
   "status.edgeLargestFound": "Saiz terbesar yang sesuai: {size}",
-  "status.edgeLargestAlready": "Tiada saiz yang lebih besar muat pada tepi ini.",
+  "status.edgeLargestAlready": "Tiada saiz yang lebih besar ditemui untuk tepi ini.",
   "status.edgeLargestNone": "Tiada saiz, walaupun sangat kecil, yang sesuai dengan tepi ini; jadi saiz bukan puncanya. Cuba pilih lebih sedikit tepi atau tepi yang lain.",
   "status.edgeCornerEdgeAdded": "Satu tepi pendek pada bucu turut dipilih: tanpa tepi ini, kernel tidak dapat memproses bucu tersebut.",
   "status.edgeCornerEdgesAdded": "{count} tepi pendek pada bucu turut dipilih: tanpa tepi ini, kernel tidak dapat memproses bucu tersebut.",

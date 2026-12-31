@@ -2620,7 +2620,7 @@ export const MESSAGES_CS: Record<MessageKey, string> & Partial<Record<PluralMess
   "status.edgeKernelReopened": "Jádro CAD spadlo a bylo restartováno. Nástroj je znovu otevřený s vašimi hranami.",
   "status.edgeLargestSearching": "Hledá se největší velikost, která se na tyto hrany vejde…",
   "status.edgeLargestFound": "Největší vhodná velikost: {size}",
-  "status.edgeLargestAlready": "Na tyto hrany se větší velikost nevejde.",
+  "status.edgeLargestAlready": "Pro tyto hrany se nenašla žádná větší velikost.",
   "status.edgeLargestNone": "Na tyto hrany se nevejde ani velmi malá velikost, takže nejde o velikost. Zkuste méně hran nebo jiné.",
   "status.edgeCornerEdgeAdded": "Byla přibrána krátká hrana v rohu: bez ní nejde tento roh upravit.",
   "status.edgeCornerEdgesAdded": "Byly přibrány krátké hrany v rozích ({count}): bez nich nejdou tyto rohy upravit.",

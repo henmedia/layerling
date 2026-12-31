@@ -2581,7 +2581,7 @@ export const MESSAGES_AR: Partial<Record<MessageKey | PluralMessageKey, string>>
   "status.edgeKernelReopened": "تعطّل محرك CAD وأُعيد تشغيله. الأداة مفتوحة من جديد مع حوافك.",
   "status.edgeLargestSearching": "جارٍ البحث عن أكبر مقاس يناسب هذه الحواف…",
   "status.edgeLargestFound": "أكبر مقاس مناسب: {size}",
-  "status.edgeLargestAlready": "لا يناسب هذه الحواف مقاس أكبر.",
+  "status.edgeLargestAlready": "لم يُعثر على مقاس أكبر لهذه الحواف.",
   "status.edgeLargestNone": "لا يناسب هذه الحواف حتى مقاس صغير جدًا، فالمشكلة ليست في المقاس. جرّب حوافّ أقل أو حوافّ أخرى.",
   "status.edgeCornerEdgeAdded": "أُضيفت حافة قصيرة عند زاوية: بدونها لا يمكن معالجة هذه الزاوية.",
   "status.edgeCornerEdgesAdded": "أُضيفت حواف قصيرة عند الزوايا ({count}): بدونها لا يمكن معالجة هذه الزوايا.",

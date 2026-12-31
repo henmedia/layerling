@@ -2064,7 +2064,7 @@ export const MESSAGES_SL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "status.edgeKernelReopened": "Jedro CAD se je sesulo in se znova zagnalo. Orodje je spet odprto s tvojimi robovi.",
   "status.edgeLargestSearching": "Iskanje največje velikosti, ki se prilega tem robovom …",
   "status.edgeLargestFound": "Največja velikost, ki se prilega: {size}",
-  "status.edgeLargestAlready": "Večja velikost se tem robovom ne prilega.",
+  "status.edgeLargestAlready": "Za te robove ni bila najdena večja velikost.",
   "status.edgeLargestNone": "Tem robovom se ne prilega niti zelo majhna velikost, torej ne gre za velikost. Poskusi z manj robovi ali z drugimi.",
   "status.edgeCornerEdgeAdded": "Dodan je kratek rob na vogalu: brez njega tega vogala ni mogoče obdelati.",
   "status.edgeCornerEdgesAdded": "Dodani so kratki robovi na vogalih ({count}): brez njih teh vogalov ni mogoče obdelati.",

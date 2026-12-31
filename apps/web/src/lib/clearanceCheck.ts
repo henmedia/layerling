@@ -253,7 +253,7 @@ function cutBodyShape(shape: WorkplaneShape, mesh: MeshData): WorkplaneShape | n
     ...(scope ? { exportBundleScope: scope } : {}),
     ...(shape.supportRibFor ? { supportRibFor: shape.supportRibFor } : {}),
     ...(shape.breakawayBase ? { breakawayBase: shape.breakawayBase } : {}),
-    ...(shape.groupedShapes?.length ? { clearanceIds: idsWithin(shape) } : {}),
+    ...(shape.groupedShapes?.length ? { clearanceIds: idsWithin(shape), clearanceGrowth: leversGrowth(shape) ?? 1 } : {}),
   } as ExportScopedShape;
 }
 
@@ -266,17 +266,36 @@ type Part = ClearancePart & { solid: ManifoldSolid; geometry: THREE.BufferGeomet
  * latch, every one as small as a tab's. A lever pushed into the box, or another body that grazes one, is an overlap.
  */
 function heldByLatchTabs(a: WorkplaneShape, b: WorkplaneShape, common: ManifoldSolid, created: ManifoldSolid[]) {
-  if (!leversOf(a, b) && !leversOf(b, a)) return false;
+  const levers = leversOf(a, b) ? a : leversOf(b, a) ? b : null;
+  if (!levers) return false;
+  // The tabs grow with the box: in one scaled to 200 % each holds eight times as much.
+  const most = DRAW_LATCH_TAB_OVERLAP * Math.max(1, leversGrowth(levers) ?? 1);
   const places = common.decompose();
   created.push(...places);
-  return places.length > 0 && places.length % 4 === 0 && places.every((place) => place.volume() <= DRAW_LATCH_TAB_OVERLAP);
+  return places.length > 0 && places.length % 4 === 0 && places.every((place) => place.volume() <= most);
 }
+
+/** By how much the volume of the levers in a body has grown since the lid was made; null when it holds none. */
+function leversGrowth(shape: WorkplaneShape & { clearanceGrowth?: number }): number | null {
+  if (shape.clearanceGrowth !== undefined) return shape.clearanceGrowth;
+  const mesh = shape.importedMesh;
+  const before = mesh ? mesh.baseWidth * mesh.baseDepth * mesh.baseHeight : 0;
+  const own = before > 0 ? (shape.width * shape.depth * shape.height) / before : 1;
+  if (shape.id.includes(LATCH_LEVERS_ID)) return own;
+  for (const part of shape.groupedShapes ?? []) {
+    const inside = leversGrowth(part);
+    if (inside !== null) return own * inside;
+  }
+  return null;
+}
+
+const LATCH_LEVERS_ID = "-latch-levers-";
 
 /** Whether `levers` holds the levers of a draw latch on `box`: both carry the id the box had as the lid was made. */
 function leversOf(levers: WorkplaneShape, box: WorkplaneShape) {
   const boxIds = idsWithin(box);
   return idsWithin(levers).some((id) => {
-    const at = id.indexOf("-latch-levers-");
+    const at = id.indexOf(LATCH_LEVERS_ID);
     if (at < 0) return false;
     const owner = id.slice(0, at);
     return boxIds.some((other) => other.startsWith(`${owner}-latch-blocks-`) || (!other.includes("-latch-") && localIdBase(other) === localIdBase(owner)));

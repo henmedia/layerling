@@ -2318,7 +2318,7 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "status.edgeKernelReopened": "Der CAD-Rechenkern ist abgestürzt und wurde neu gestartet. Das Werkzeug ist mit deinen Kanten wieder offen.",
   "status.edgeLargestSearching": "Die größte Größe, die zu diesen Kanten passt, wird gesucht …",
   "status.edgeLargestFound": "Größte passende Größe: {size}",
-  "status.edgeLargestAlready": "Eine größere Größe passt nicht zu diesen Kanten.",
+  "status.edgeLargestAlready": "Für diese Kanten wurde keine größere Größe gefunden.",
   "status.edgeLargestNone": "Nicht einmal eine sehr kleine Größe passt zu diesen Kanten, es liegt also nicht an der Größe. Versuche weniger oder andere Kanten.",
   "status.edgeCornerEdgeAdded": "Eine kurze Kante an einer Ecke wurde mitgenommen: Ohne sie lässt sich diese Ecke nicht bearbeiten.",
   "status.edgeCornerEdgesAdded": "{count} kurze Kanten an Ecken wurden mitgenommen: Ohne sie lassen sich diese Ecken nicht bearbeiten.",

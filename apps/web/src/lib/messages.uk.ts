@@ -2454,7 +2454,7 @@ export const MESSAGES_UK: Partial<Record<MessageKey | PluralMessageKey, string>>
   "status.edgeKernelReopened": "Стався збій ядра CAD, його перезапущено. Інструмент знову відкрито з вашими ребрами.",
   "status.edgeLargestSearching": "Пошук найбільшого розміру, який підходить до цих ребер…",
   "status.edgeLargestFound": "Найбільший можливий розмір: {size}",
-  "status.edgeLargestAlready": "Більший розмір до цих ребер не підходить.",
+  "status.edgeLargestAlready": "Більший розмір для цих ребер не знайдено.",
   "status.edgeLargestNone": "До цих ребер не підходить навіть дуже малий розмір, отже, справа не в розмірі. Спробуйте менше ребер або інші.",
   "status.edgeCornerEdgeAdded": "Додано одне коротке ребро біля кута: без нього ядро не може обробити цей кут.",
   "status.edgeCornerEdgesAdded": "Додано коротких ребер біля кутів: {count}. Без них ядро не може обробити ці кути.",

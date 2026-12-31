@@ -2274,7 +2274,7 @@ export const MESSAGES_ZH_TW: Partial<Record<MessageKey, string>> = {
   "status.edgeKernelReopened": "CAD 核心當機並已重新啟動。工具已重新開啟，你選的邊仍保持選取。",
   "status.edgeLargestSearching": "正在尋找適合這些邊的最大尺寸…",
   "status.edgeLargestFound": "可用的最大尺寸：{size}",
-  "status.edgeLargestAlready": "沒有更大的尺寸適合這些邊。",
+  "status.edgeLargestAlready": "沒有為這些邊找到更大的尺寸。",
   "status.edgeLargestNone": "即使很小的尺寸也不適合這些邊，所以問題不在尺寸。請少選幾條邊或換其他邊。",
   "status.edgeCornerEdgeAdded": "已一併選上角落的一條短邊：沒有它，這個角無法處理。",
   "status.edgeCornerEdgesAdded": "已一併選上角落的 {count} 條短邊：沒有它們，這些角無法處理。",

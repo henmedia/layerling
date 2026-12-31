@@ -2318,7 +2318,7 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "status.edgeKernelReopened": "De CAD-kernel is vastgelopen en opnieuw gestart. Het gereedschap is weer open met je randen.",
   "status.edgeLargestSearching": "De grootste maat die bij deze randen past wordt gezocht…",
   "status.edgeLargestFound": "Grootste passende maat: {size}",
-  "status.edgeLargestAlready": "Een grotere maat past niet bij deze randen.",
+  "status.edgeLargestAlready": "Voor deze randen is geen grotere maat gevonden.",
   "status.edgeLargestNone": "Zelfs een heel kleine maat past niet bij deze randen, het ligt dus niet aan de maat. Probeer minder of andere randen.",
   "status.edgeCornerEdgeAdded": "Eén korte rand op een hoek is meegenomen: zonder die rand kan deze hoek niet bewerkt worden.",
   "status.edgeCornerEdgesAdded": "{count} korte randen op hoeken zijn meegenomen: zonder die randen kunnen deze hoeken niet bewerkt worden.",

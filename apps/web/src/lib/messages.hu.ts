@@ -2312,7 +2312,7 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "status.edgeKernelReopened": "A CAD-mag összeomlott, és újraindult. Az eszköz újra nyitva van a kijelölt élekkel.",
   "status.edgeLargestSearching": "Az ezekhez az élekhez illő legnagyobb méret keresése…",
   "status.edgeLargestFound": "A legnagyobb illeszkedő méret: {size}",
-  "status.edgeLargestAlready": "Ezekhez az élekhez nem illik nagyobb méret.",
+  "status.edgeLargestAlready": "Ezekhez az élekhez nem található nagyobb méret.",
   "status.edgeLargestNone": "Még egy nagyon kis méret sem illik ezekhez az élekhez, tehát nem a méret a gond. Próbálj kevesebb vagy más éleket.",
   "status.edgeCornerEdgeAdded": "Egy rövid él egy saroknál bekerült: nélküle ez a sarok nem dolgozható meg.",
   "status.edgeCornerEdgesAdded": "{count} rövid él a sarkoknál bekerült: nélkülük ezek a sarkok nem dolgozhatók meg.",

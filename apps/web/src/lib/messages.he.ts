@@ -2372,7 +2372,7 @@ export const MESSAGES_HE: Partial<Record<MessageKey | PluralMessageKey, string>>
   "status.edgeKernelReopened": "ליבת ה-CAD קרסה והופעלה מחדש. הכלי נפתח שוב עם הקצוות שלכם.",
   "status.edgeLargestSearching": "מחפש את הגודל המרבי שמתאים לקצוות האלה…",
   "status.edgeLargestFound": "הגודל המרבי שמתאים: {size}",
-  "status.edgeLargestAlready": "אין גודל גדול יותר שמתאים לקצוות האלה.",
+  "status.edgeLargestAlready": "לא נמצא גודל גדול יותר לקצוות האלה.",
   "status.edgeLargestNone": "אפילו גודל קטן מאוד לא מתאים לקצוות האלה, כך שלא הגודל הוא שמפריע. כדאי לנסות פחות קצוות או אחרים.",
   "status.edgeCornerEdgeAdded": "קצה קצר אחד בפינה נלקח גם: בלעדיו הליבה לא יכולה לטפל בפינה הזו.",
   "status.edgeCornerEdgesAdded": "{count} קצוות קצרים בפינות נלקחו גם: בלעדיהם הליבה לא יכולה לטפל בפינות האלה.",

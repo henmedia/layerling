@@ -3221,7 +3221,7 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "status.edgeKernelReopened": "CAD-kernen gik ned og blev genstartet. Værktøjet er åbent igen med dine kanter.",
   "status.edgeLargestSearching": "Søger efter den største størrelse, der passer til disse kanter…",
   "status.edgeLargestFound": "Største størrelse, der passer: {size}",
-  "status.edgeLargestAlready": "Ingen større størrelse passer til disse kanter.",
+  "status.edgeLargestAlready": "Der blev ikke fundet en større størrelse til disse kanter.",
   "status.edgeLargestNone": "Ikke engang en meget lille størrelse passer til disse kanter, så det er ikke størrelsen, der står i vejen. Prøv færre eller andre kanter.",
   "status.edgeCornerEdgeAdded": "En kort kant ved et hjørne blev taget med: uden den kan hjørnet ikke bearbejdes.",
   "status.edgeCornerEdgesAdded": "{count} korte kanter ved hjørner blev taget med: uden dem kan hjørnerne ikke bearbejdes.",

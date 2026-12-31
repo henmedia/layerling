@@ -2310,7 +2310,7 @@ export const MESSAGES_FR: Partial<Record<MessageKey | PluralMessageKey, string>>
   "status.edgeKernelReopened": "Le noyau CAO a planté et a redémarré. L'outil est de nouveau ouvert avec vos arêtes.",
   "status.edgeLargestSearching": "Recherche de la plus grande taille qui passe sur ces arêtes…",
   "status.edgeLargestFound": "Plus grande taille qui passe : {size}",
-  "status.edgeLargestAlready": "Aucune taille plus grande ne passe sur ces arêtes.",
+  "status.edgeLargestAlready": "Aucune taille plus grande n’a été trouvée pour ces arêtes.",
   "status.edgeLargestNone": "Même une très petite taille ne passe pas sur ces arêtes : ce n'est donc pas la taille qui bloque. Essayez moins d'arêtes ou d'autres.",
   "status.edgeCornerEdgeAdded": "Une courte arête à un coin a été ajoutée : sans elle, ce coin ne peut pas être traité.",
   "status.edgeCornerEdgesAdded": "{count} courtes arêtes aux coins ont été ajoutées : sans elles, ces coins ne peuvent pas être traités.",

@@ -2410,7 +2410,7 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "status.edgeKernelReopened": "CAD-kärnan kraschade och startades om. Verktyget är öppet igen med dina kanter.",
   "status.edgeLargestSearching": "Söker efter det största måttet som får plats på de här kanterna…",
   "status.edgeLargestFound": "Största måttet som får plats: {size}",
-  "status.edgeLargestAlready": "Ingen större storlek får plats på de här kanterna.",
+  "status.edgeLargestAlready": "Ingen större storlek hittades för de här kanterna.",
   "status.edgeLargestNone": "Inte ens ett mycket litet mått får plats på de här kanterna, så det är inte storleken som står i vägen. Prova färre kanter eller andra.",
   "status.edgeCornerEdgeAdded": "En kort kant i ett hörn togs med: utan den kan kärnan inte bearbeta det hörnet.",
   "status.edgeCornerEdgesAdded": "{count} korta kanter i hörn togs med: utan dem kan kärnan inte bearbeta de hörnen.",

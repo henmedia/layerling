@@ -2407,7 +2407,7 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   "status.edgeKernelReopened": "Il kernel CAD si è bloccato ed è stato riavviato. Lo strumento è di nuovo aperto con i tuoi spigoli.",
   "status.edgeLargestSearching": "Ricerca della misura più grande che entra su questi spigoli…",
   "status.edgeLargestFound": "Misura più grande che entra: {size}",
-  "status.edgeLargestAlready": "Nessuna misura più grande entra su questi spigoli.",
+  "status.edgeLargestAlready": "Non è stata trovata una misura più grande per questi spigoli.",
   "status.edgeLargestNone": "Nemmeno una misura molto piccola entra su questi spigoli, quindi il problema non è la misura. Prova con meno spigoli o con altri.",
   "status.edgeCornerEdgeAdded": "È stato aggiunto uno spigolo corto in un angolo: senza di esso quell'angolo non si può lavorare.",
   "status.edgeCornerEdgesAdded": "Sono stati aggiunti {count} spigoli corti negli angoli: senza di essi quegli angoli non si possono lavorare.",

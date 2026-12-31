@@ -2312,7 +2312,7 @@ export const MESSAGES_PT_BR: Partial<Record<MessageKey, string>> = {
   "status.edgeKernelReopened": "O núcleo CAD travou e foi reiniciado. A ferramenta está aberta de novo com suas arestas.",
   "status.edgeLargestSearching": "Procurando o maior tamanho que cabe nestas arestas…",
   "status.edgeLargestFound": "Maior tamanho que cabe: {size}",
-  "status.edgeLargestAlready": "Nenhum tamanho maior cabe nestas arestas.",
+  "status.edgeLargestAlready": "Nenhum tamanho maior foi encontrado para estas arestas.",
   "status.edgeLargestNone": "Nem um tamanho bem pequeno cabe nestas arestas, então não é o tamanho que está impedindo. Tente menos arestas ou outras.",
   "status.edgeCornerEdgeAdded": "Uma aresta curta em um canto foi incluída: sem ela, esse canto não pode ser tratado.",
   "status.edgeCornerEdgesAdded": "{count} arestas curtas em cantos foram incluídas: sem elas, esses cantos não podem ser tratados.",

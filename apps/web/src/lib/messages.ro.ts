@@ -2363,7 +2363,7 @@ export const MESSAGES_RO: Partial<Record<MessageKey | PluralMessageKey, string>>
   "status.edgeKernelReopened": "Nucleul CAD s-a blocat și a fost repornit. Instrumentul este din nou deschis cu muchiile tale.",
   "status.edgeLargestSearching": "Se caută cea mai mare dimensiune care se potrivește acestor muchii…",
   "status.edgeLargestFound": "Cea mai mare dimensiune care se potrivește: {size}",
-  "status.edgeLargestAlready": "Nicio dimensiune mai mare nu încape pe aceste muchii.",
+  "status.edgeLargestAlready": "Nu s-a găsit o dimensiune mai mare pentru aceste muchii.",
   "status.edgeLargestNone": "Nici măcar o dimensiune foarte mică nu se potrivește acestor muchii, deci dimensiunea nu este cea care stă în cale. Încearcă cu mai puține muchii sau cu altele.",
   "status.edgeCornerEdgeAdded": "O muchie scurtă dintr-un colț a fost luată odată cu ele: fără ea nucleul nu poate trata acel colț.",
   "status.edgeCornerEdgesAdded": "{count} de muchii scurte din colțuri au fost luate odată cu ele: fără ele nucleul nu poate trata acele colțuri.",
