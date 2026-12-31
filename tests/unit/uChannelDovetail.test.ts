@@ -5,11 +5,13 @@ import {
   bentTubeParameterPatch,
   bentTubeSettings,
   bentTubeStretched,
+  buildBentTubeMesh,
   createBentTubeGeometry,
   normalizedBentTubeFields,
   type BentTubeShapeFields,
 } from "@/lib/bentTubeGeometry";
 import { uChannelLidFields } from "@/lib/bentTubeLid";
+import { meshIsClosed } from "@/lib/meshSeams";
 import { mcpShapeSummary } from "@/lib/editorMcpSummary";
 import { makeShapeFromAsset, toolbarShapeAssets } from "@/lib/shapeCatalog";
 import {
@@ -73,6 +75,26 @@ describe("U channel dovetail ends", () => {
         }
       }
     }
+  });
+
+  it("closes a channel no longer than its one end piece", () => {
+    for (const bentTubeWall of [1.5, 3]) for (const [channelDovetail, shortest] of [["start", 15.5], ["end", 6]] as const) {
+      const from = shortest + (bentTubeWall < 3 ? 3 : 0);
+      for (const length of [from, from + 2, from + 6.9, from + 7, from + 7.5]) {
+        const fields = channel({ channelDovetail, bentTubeWall, bentTubeSegments: straight(length) });
+        expect(planOf(fields).mode, `${channelDovetail} ${bentTubeWall} ${length}`).toBe(channelDovetail);
+        expect(openEdges(fields), `${channelDovetail} ${bentTubeWall} ${length}`).toBe(0);
+      }
+    }
+  });
+
+  it("runs every edge once each way after any bend and roll, as the boolean kernel needs", () => {
+    const refused: string[] = [];
+    for (const channelDovetail of ["start", "end", "both"] as const) for (const bendAngle of [15, 90, -60]) for (const roll of [0, 10, 30, 45, 133]) {
+      const fields = channel({ channelDovetail, bentTubeSegments: [{ length: 30, bendAngle, bendRadius: 25, roll }, { length: 30, bendAngle: 0, bendRadius: 10, roll: 0 }] });
+      if (!meshIsClosed(buildBentTubeMesh(bentTubeSettings(fields)).indices)) refused.push(`${channelDovetail} ${bendAngle} ${roll}`);
+    }
+    expect(refused).toEqual([]);
   });
 
   it("needs a wide and high enough channel and a straight run", () => {

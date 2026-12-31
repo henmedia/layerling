@@ -10827,6 +10827,7 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "prop.channelDovetailGap": "Speling van de zwaluwstaart",
   "prop.channelDovetailGapHint": "Ruimte per kant rond de staart: minder zit strakker, meer zit losser. Alleen de uitsparing verandert, dus elke staart past.",
   "channelDovetail.noRoom": "Een uitsparing heeft {start} rechte goot nodig aan het begin, een staart {end} aan het einde.",
+  "channelDovetail.noRoomBoth": "Beide uiteinden aan één rechte goot hebben samen {length} lengte nodig.",
   "channelDovetail.tooSmall": "Zwaluwstaarten hebben een goot nodig van minstens {width} breed en {height} hoog.",
   "channelDovetail.minLengthHint": "Minstens {min} zolang de zwaluwstaart aan staat.",
   "channelDovetail.endBendLockedHint": "Schakel de zwaluwstaart aan het einde uit voordat je het laatste segment buigt.",

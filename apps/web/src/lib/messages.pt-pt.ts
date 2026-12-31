@@ -10792,6 +10792,7 @@ export const MESSAGES_PT_PT: Partial<Record<MessageKey, string>> = {
   "prop.channelDovetailGap": "Folga da cauda de andorinha",
   "prop.channelDovetailGapHint": "Folga de cada lado da cauda: menos fica mais justo, mais fica mais solto. Só o alojamento muda, por isso qualquer cauda serve.",
   "channelDovetail.noRoom": "Um alojamento precisa de {start} de calha reta no início e uma cauda de {end} no fim.",
+  "channelDovetail.noRoomBoth": "As duas pontas de uma calha reta precisam em conjunto de {length} de comprimento.",
   "channelDovetail.tooSmall": "As pontas em cauda de andorinha precisam de uma calha com pelo menos {width} de largura e {height} de altura.",
   "channelDovetail.minLengthHint": "Pelo menos {min} enquanto a cauda de andorinha estiver ativa.",
   "channelDovetail.endBendLockedHint": "Desativa a cauda de andorinha do fim antes de curvar o último segmento.",

@@ -806,6 +806,8 @@ type ChannelDovetailPath = {
   plan: ChannelDovetailPlan;
   start: FacesPiece | null;
   end: FacesPiece | null;
+  /** The triangles of each face of the two end pieces, as indices into its corners. */
+  triangles: Array<Array<[number, number, number]>>;
   /** The path between the two end pieces; empty when they meet. */
   between: BentTubePathPiece[];
 };
@@ -819,21 +821,27 @@ function channelDovetailPath(settings: BentTubeSettings): ChannelDovetailPath | 
   const section = { size: settings.size, width: settings.width, wall: settings.wall, ridge: uChannelRidge(settings.size, settings.wall) };
   // A frame's columns: the profile's v axis, the running direction, the profile's u axis and the start.
   const along = (frame: number[], distance: number) => frame.map((value, index) => (index % 4 === 3 ? value + frame[index - 2] * distance : value));
-  const faces = (kind: "socket" | "tail", frame: number[], length: number, ramp: number): Vec3[][] => channelEndFaces(kind, section, plan, ramp).map((face) => {
-    const points = face.map(([s, u, z]): Vec3 => {
+  const triangles: ChannelDovetailPath["triangles"] = [];
+  const faces = (kind: "socket" | "tail", frame: number[], length: number, ramp: number, closed: boolean): Vec3[][] => channelEndFaces(kind, section, plan, ramp, closed).map((drawn) => {
+    // The tail end is drawn from the far end backwards, which turns every face round.
+    const face = kind === "socket" ? drawn : [...drawn].reverse();
+    // Cut into triangles as drawn, before it is turned into place: the rounding of a turn would decide how corners in
+    // one line are cut.
+    triangles.push(faceTriangles(face));
+    return face.map(([s, u, z]): Vec3 => {
       const run = kind === "socket" ? s : length - s;
       const v = z - settings.size / 2;
       return [0, 4, 8].map((row) => frame[row] * v + frame[row + 1] * run + frame[row + 2] * u + frame[row + 3]) as Vec3;
     });
-    // The tail end is drawn from the far end backwards, which turns every face round.
-    return kind === "socket" ? points : points.reverse();
   });
   let start: FacesPiece | null = null;
   let end: FacesPiece | null = null;
   if (plan.startLength > 0) {
     const run = between[0] as Extract<BentTubePathPiece, { kind: "straight" }>;
-    start = { kind: "faces", frame: run.frame, length: plan.startLength, faces: faces("socket", run.frame, plan.startLength, plan.startRamp) };
     const rest = run.length - plan.startLength;
+    // A straight channel no longer than its socket end has no plain part left: the end piece closes the other end too.
+    const whole = between.length === 1 && rest <= 1e-4 && plan.endLength === 0;
+    start = { kind: "faces", frame: run.frame, length: plan.startLength, faces: faces("socket", run.frame, plan.startLength, plan.startRamp, whole) };
     if (rest > 1e-4) between[0] = { kind: "straight", frame: along(run.frame, plan.startLength), length: rest };
     else between.shift();
   }
@@ -842,11 +850,12 @@ function channelDovetailPath(settings: BentTubeSettings): ChannelDovetailPath | 
     const run = between[between.length - 1] as Extract<BentTubePathPiece, { kind: "straight" }>;
     const rest = run.length - plan.endLength;
     const frame = along(run.frame, Math.max(0, rest));
-    end = { kind: "faces", frame, length: plan.endLength, faces: faces("tail", frame, plan.endLength, plan.endRamp) };
+    const whole = !start && between.length === 1 && rest <= 1e-4;
+    end = { kind: "faces", frame, length: plan.endLength, faces: faces("tail", frame, plan.endLength, plan.endRamp, whole) };
     if (rest > 1e-4) between[between.length - 1] = { kind: "straight", frame: run.frame, length: rest };
     else between.pop();
   }
-  return { plan, start, end, between };
+  return { plan, start, end, triangles, between };
 }
 
 /**
@@ -1035,15 +1044,17 @@ function faceTriangles(face: readonly Vec3[]): Array<[number, number, number]> {
   // The two axes left, in the order that keeps a face counter-clockwise in the plane when its normal points up it.
   const [a, b] = normal[drop] > 0 ? [(drop + 1) % 3, (drop + 2) % 3] : [(drop + 2) % 3, (drop + 1) % 3];
   const flat: Profile2D = face.map((point) => [point[a], point[b]]);
-  return THREE.ShapeUtils.triangulateShape(flat.map(([x, y]) => new THREE.Vector2(x, y)), [])
-    .map(([i, j, k]) => (signedArea([flat[i], flat[j], flat[k]]) >= 0 ? [i, j, k] : [i, k, j]));
+  const cut = THREE.ShapeUtils.triangulateShape(flat.map(([x, y]) => new THREE.Vector2(x, y)), []);
+  // All of them turn one way, told by their whole area: that of a triangle on corners in one line is only rounding.
+  const turned = cut.reduce((sum, [i, j, k]) => sum + signedArea([flat[i], flat[j], flat[k]]), 0) < 0;
+  return cut.map(([i, j, k]) => (turned ? [i, k, j] : [i, j, k]));
 }
 
 /** The U channel with dovetail ends: the same flat faces as the exact body's, the section swept between them. Null without a dovetail. */
 function buildDovetailedChannelMesh(settings: BentTubeSettings): BentTubeMesh | null {
   const path = channelDovetailPath(settings);
   if (!path) return null;
-  const { plan, start, end } = path;
+  const { plan, start, end, triangles } = path;
   const positions: number[] = [];
   const indices: number[] = [];
   // The end pieces and the swept part share the corners of the sections they meet in.
@@ -1083,12 +1094,10 @@ function buildDovetailedChannelMesh(settings: BentTubeSettings): BentTubeMesh | 
       if (!end) indices.push(last[a], last[b], last[c]);
     });
   }
-  for (const piece of [start, end]) {
-    piece?.faces.forEach((face) => {
-      const corners = face.map(vertex);
-      faceTriangles(face).forEach((triangle) => indices.push(...triangle.map((corner) => corners[corner])));
-    });
-  }
+  [...(start?.faces ?? []), ...(end?.faces ?? [])].forEach((face, index) => {
+    const corners = face.map(vertex);
+    triangles[index].forEach((triangle) => indices.push(...triangle.map((corner) => corners[corner])));
+  });
   return { positions, indices, outerVertexCount: positions.length / 3 };
 }
 

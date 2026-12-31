@@ -27374,17 +27374,21 @@ export function LayerlingEditor({
             size: typeof params.size === "number" ? params.size : undefined,
             bentTubeSegments: params.bentTubeSegments,
           };
-          Object.assign(patch, mcpBentTubePatch(withSettings, requested));
-          // A tail put on or taken off leaves the start of the channel where it is, as the panel does.
-          if (params.channelDovetail !== undefined && ["width", "depth", "height", "size"].every((key) => params[key] === undefined)) {
+          // A tail put on or taken off leaves the start of the channel where it is, as the panel does. With nothing else
+          // of the tube in the call it is the panel's own patch, which also keeps a channel pulled from its size so.
+          const sized = ["width", "depth", "height", "size"].some((key) => params[key] !== undefined);
+          const dovetailCall = !sized && (params.channelDovetail !== undefined || params.channelDovetailGap !== undefined);
+          const dovetailOnly = dovetailCall
+            && MCP_BENT_TUBE_KEYS.every((key) => key === "channelDovetail" || key === "channelDovetailGap" || params[key] === undefined);
+          if (!dovetailOnly) Object.assign(patch, mcpBentTubePatch(withSettings, requested));
+          if (dovetailCall) {
             const after = { ...target, ...patch };
             const before = { ...after, channelDovetail: target.channelDovetail, channelDovetailGap: target.channelDovetailGap };
-            const moved = bentTubeParameterPatch({ ...before, ...bentTubeNaturalDimensions(before) }, {
+            const moved = bentTubeParameterPatch(dovetailOnly ? before : { ...before, ...bentTubeNaturalDimensions(before) }, {
               channelDovetail: after.channelDovetail, channelDovetailGap: after.channelDovetailGap,
             });
-            for (const key of ["x", "z", "elevation"] as const) {
-              if (params[key] === undefined && moved[key] !== undefined) patch[key] = moved[key];
-            }
+            for (const key of ["x", "z", "elevation"] as const) if (params[key] !== undefined) delete moved[key];
+            Object.assign(patch, moved);
           }
           const nextBentFields = normalizedBentTubeFields({ ...target, ...patch });
           const nextBentPlan = bentTubeBellPlanFromSettings({

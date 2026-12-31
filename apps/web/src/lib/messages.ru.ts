@@ -11610,6 +11610,7 @@ export const MESSAGES_RU: Partial<Record<MessageKey | PluralMessageKey, string>>
   "prop.channelDovetailGap": "Зазор ласточкина хвоста",
   "prop.channelDovetailGapHint": "Зазор с каждой стороны хвоста: меньше держит плотнее, больше свободнее. Меняется только гнездо, поэтому подходит любой хвост.",
   "channelDovetail.noRoom": "Для гнезда нужно {start} прямого канала в начале, для хвоста {end} в конце.",
+  "channelDovetail.noRoomBoth": "Для обоих концов прямого канала вместе нужно {length} длины.",
   "channelDovetail.tooSmall": "Для ласточкина хвоста нужен канал шириной не менее {width} и высотой {height}.",
   "channelDovetail.minLengthHint": "Не менее {min}, пока включён ласточкин хвост.",
   "channelDovetail.endBendLockedHint": "Выключите ласточкин хвост в конце, прежде чем сгибать последний сегмент.",

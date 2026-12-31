@@ -10792,6 +10792,7 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "prop.channelDovetailGap": "Kelegaan dovetail",
   "prop.channelDovetailGapHint": "Ruang pada setiap sisi ekor: kurang lebih ketat, lebih menjadi longgar. Hanya soket yang berubah, jadi mana-mana ekor sesuai.",
   "channelDovetail.noRoom": "Soket memerlukan {start} saluran lurus di bahagian mula, ekor {end} di bahagian hujung.",
+  "channelDovetail.noRoomBoth": "Kedua-dua hujung saluran lurus memerlukan {length} panjang bersama-sama.",
   "channelDovetail.tooSmall": "Hujung dovetail memerlukan saluran sekurang-kurangnya {width} lebar dan {height} tinggi.",
   "channelDovetail.minLengthHint": "Sekurang-kurangnya {min} semasa dovetail dihidupkan.",
   "channelDovetail.endBendLockedHint": "Matikan dovetail di hujung sebelum membengkokkan segmen terakhir.",

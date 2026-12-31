@@ -10792,6 +10792,7 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "prop.channelDovetailGap": "도브테일 유격",
   "prop.channelDovetailGapHint": "테일 양옆의 유격입니다. 작을수록 빡빡하고 클수록 헐겁습니다. 홈만 바뀌므로 어떤 테일이든 맞습니다.",
   "channelDovetail.noRoom": "홈에는 시작 쪽에 곧은 채널 {start}, 테일에는 끝 쪽에 {end}이(가) 필요합니다.",
+  "channelDovetail.noRoomBoth": "곧은 채널의 양 끝에는 합쳐서 {length} 길이가 필요합니다.",
   "channelDovetail.tooSmall": "도브테일 끝에는 너비 {width}, 높이 {height} 이상의 채널이 필요합니다.",
   "channelDovetail.minLengthHint": "도브테일이 켜져 있는 동안 최소 {min} 이상이어야 합니다.",
   "channelDovetail.endBendLockedHint": "마지막 구간을 굽히기 전에 끝쪽 도브테일을 끄세요.",

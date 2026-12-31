@@ -11617,6 +11617,7 @@ export const MESSAGES_SL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "prop.channelDovetailGap": "Zračnost lastovičjega repa",
   "prop.channelDovetailGapHint": "Zračnost na vsaki strani repa: manj drži tesneje, več ohlapneje. Spremeni se le ležišče, zato ustreza vsak rep.",
   "channelDovetail.noRoom": "Ležišče potrebuje {start} ravnega kanala na začetku, rep pa {end} na koncu.",
+  "channelDovetail.noRoomBoth": "Oba konca ravnega kanala skupaj potrebujeta {length} dolžine.",
   "channelDovetail.tooSmall": "Konca z lastovičjim repom potrebujeta kanal, širok vsaj {width} in visok {height}.",
   "channelDovetail.minLengthHint": "Vsaj {min}, dokler je lastovičji rep vklopljen.",
   "channelDovetail.endBendLockedHint": "Izklopi lastovičji rep na koncu, preden upogneš zadnji odsek.",

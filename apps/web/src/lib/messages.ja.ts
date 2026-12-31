@@ -10800,6 +10800,7 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "prop.channelDovetailGap": "アリ溝のすき間",
   "prop.channelDovetailGapHint": "テールの片側ごとのすき間です。小さいほどきつく、大きいほどゆるくなります。変わるのは受けだけなので、どのテールも合います。",
   "channelDovetail.noRoom": "受けには始端に {start}、テールには終端に {end} のまっすぐなチャンネルが必要です。",
+  "channelDovetail.noRoomBoth": "まっすぐなチャンネルの両端に付けるには、合わせて {length} の長さが必要です。",
   "channelDovetail.tooSmall": "アリ溝の端には、幅 {width} 以上、高さ {height} 以上のチャンネルが必要です。",
   "channelDovetail.minLengthHint": "アリ溝がオンの間は {min} 以上が必要です。",
   "channelDovetail.endBendLockedHint": "最後のセグメントを曲げる前に、終端のアリ溝をオフにしてください。",

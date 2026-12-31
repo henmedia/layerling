@@ -11093,6 +11093,7 @@ export const MESSAGES_RO: Partial<Record<MessageKey | PluralMessageKey, string>>
   "prop.channelDovetailGap": "Jocul cozii de rândunică",
   "prop.channelDovetailGapHint": "Joc pe fiecare parte a cozii: mai puțin stă mai strâns, mai mult stă mai larg. Se schimbă doar locașul, deci orice coadă se potrivește.",
   "channelDovetail.noRoom": "Un locaș are nevoie de {start} de canal drept la început, iar o coadă de {end} la capăt.",
+  "channelDovetail.noRoomBoth": "Ambele capete ale unui canal drept au nevoie împreună de {length} lungime.",
   "channelDovetail.tooSmall": "Capetele în coadă de rândunică au nevoie de un canal lat de cel puțin {width} și înalt de {height}.",
   "channelDovetail.minLengthHint": "Cel puțin {min} cât timp coada de rândunică este activă.",
   "channelDovetail.endBendLockedHint": "Dezactivează coada de rândunică de la capăt înainte de a îndoi ultimul segment.",

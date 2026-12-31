@@ -10792,6 +10792,7 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "prop.channelDovetailGap": "Kırlangıç kuyruğu boşluğu",
   "prop.channelDovetailGapHint": "Kuyruğun her yanındaki boşluk: azı daha sıkı, çoğu daha gevşek oturur. Yalnızca yuva değişir, bu yüzden her kuyruk uyar.",
   "channelDovetail.noRoom": "Yuva için başlangıçta {start}, kuyruk için bitişte {end} düz kanal gerekir.",
+  "channelDovetail.noRoomBoth": "Düz bir kanalın iki ucu birlikte {length} uzunluk gerektirir.",
   "channelDovetail.tooSmall": "Kırlangıç kuyruğu uçlar için en az {width} genişliğinde ve {height} yüksekliğinde bir kanal gerekir.",
   "channelDovetail.minLengthHint": "Kırlangıç kuyruğu açıkken en az {min}.",
   "channelDovetail.endBendLockedHint": "Son bölümü bükmeden önce bitişteki kırlangıç kuyruğunu kapatın.",

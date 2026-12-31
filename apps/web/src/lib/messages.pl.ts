@@ -11372,6 +11372,7 @@ export const MESSAGES_PL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "prop.channelDovetailGap": "Luz jaskółczego ogona",
   "prop.channelDovetailGapHint": "Luz z każdej strony ogona: mniejszy trzyma ciaśniej, większy luźniej. Zmienia się tylko gniazdo, więc pasuje każdy ogon.",
   "channelDovetail.noRoom": "Gniazdo potrzebuje {start} prostego korytka na początku, a ogon {end} na końcu.",
+  "channelDovetail.noRoomBoth": "Oba końce prostego korytka potrzebują razem {length} długości.",
   "channelDovetail.tooSmall": "Końce na jaskółczy ogon wymagają korytka o szerokości co najmniej {width} i wysokości {height}.",
   "channelDovetail.minLengthHint": "Co najmniej {min}, gdy jaskółczy ogon jest włączony.",
   "channelDovetail.endBendLockedHint": "Wyłącz jaskółczy ogon na końcu przed wygięciem ostatniego segmentu.",

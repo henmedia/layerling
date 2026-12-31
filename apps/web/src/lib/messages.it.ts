@@ -10804,6 +10804,7 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   "prop.channelDovetailGap": "Gioco della coda di rondine",
   "prop.channelDovetailGapHint": "Gioco per lato intorno alla coda: meno è più stretto, più è più lento. Cambia solo la sede, quindi ogni coda va bene.",
   "channelDovetail.noRoom": "Una sede richiede {start} di canalina diritta all'inizio, una coda {end} alla fine.",
+  "channelDovetail.noRoomBoth": "Le due estremità di una canalina diritta richiedono insieme {length} di lunghezza.",
   "channelDovetail.tooSmall": "Le estremità a coda di rondine richiedono una canalina larga almeno {width} e alta almeno {height}.",
   "channelDovetail.minLengthHint": "Almeno {min} mentre la coda di rondine è attiva.",
   "channelDovetail.endBendLockedHint": "Disattiva la coda di rondine alla fine prima di piegare l'ultimo segmento.",

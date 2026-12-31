@@ -10829,6 +10829,7 @@ export const MESSAGES_ES: Partial<Record<MessageKey, string>> = {
   "prop.channelDovetailGap": "Holgura de la cola de milano",
   "prop.channelDovetailGapHint": "Holgura por lado alrededor de la cola: menos ajusta más, más queda más suelta. Solo cambia el alojamiento, así que cualquier cola encaja.",
   "channelDovetail.noRoom": "Un alojamiento necesita {start} de canal recto al inicio y una cola {end} al final.",
+  "channelDovetail.noRoomBoth": "Los dos extremos de un canal recto necesitan juntos {length} de longitud.",
   "channelDovetail.tooSmall": "Los extremos en cola de milano necesitan un canal de al menos {width} de ancho y {height} de alto.",
   "channelDovetail.minLengthHint": "Al menos {min} mientras la cola de milano esté activada.",
   "channelDovetail.endBendLockedHint": "Desactiva la cola de milano del final antes de curvar el último segmento.",

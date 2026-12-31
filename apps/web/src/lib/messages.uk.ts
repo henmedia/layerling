@@ -11588,6 +11588,7 @@ export const MESSAGES_UK: Partial<Record<MessageKey | PluralMessageKey, string>>
   "prop.channelDovetailGap": "Зазор ластівчиного хвоста",
   "prop.channelDovetailGapHint": "Зазор з кожного боку хвоста: менший тримає щільніше, більший вільніше. Змінюється лише гніздо, тож підходить будь-який хвіст.",
   "channelDovetail.noRoom": "Для гнізда потрібно {start} прямого каналу на початку, для хвоста {end} наприкінці.",
+  "channelDovetail.noRoomBoth": "Для обох кінців прямого каналу разом потрібно {length} довжини.",
   "channelDovetail.tooSmall": "Для ластівчиного хвоста потрібен канал завширшки щонайменше {width} і заввишки {height}.",
   "channelDovetail.minLengthHint": "Щонайменше {min}, доки увімкнено ластівчин хвіст.",
   "channelDovetail.endBendLockedHint": "Вимкніть ластівчин хвіст наприкінці, перш ніж згинати останній сегмент.",

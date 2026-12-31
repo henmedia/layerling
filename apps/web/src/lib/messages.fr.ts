@@ -10820,6 +10820,7 @@ export const MESSAGES_FR: Partial<Record<MessageKey | PluralMessageKey, string>>
   "prop.channelDovetailGap": "Jeu de la queue d'aronde",
   "prop.channelDovetailGapHint": "Jeu de chaque côté de la queue : moins, c'est plus serré ; plus, c'est plus lâche. Seul le logement change, donc toutes les queues conviennent.",
   "channelDovetail.noRoom": "Un logement demande {start} de goulotte droite au début, une queue {end} à la fin.",
+  "channelDovetail.noRoomBoth": "Les deux extrémités d'une goulotte droite demandent ensemble {length} de longueur.",
   "channelDovetail.tooSmall": "Les extrémités à queue d'aronde demandent une goulotte d'au moins {width} de large et {height} de haut.",
   "channelDovetail.minLengthHint": "Au moins {min} tant que la queue d'aronde est activée.",
   "channelDovetail.endBendLockedHint": "Désactivez la queue d'aronde de fin avant de courber le dernier segment.",

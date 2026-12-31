@@ -10826,6 +10826,7 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "prop.channelDovetailGap": "Schwalbenschwanz-Spiel",
   "prop.channelDovetailGapHint": "Luft je Seite um den Schwalbenschwanz: weniger sitzt fester, mehr sitzt lockerer. Nur die Aufnahme ändert sich, also passt jeder Schwalbenschwanz.",
   "channelDovetail.noRoom": "Eine Aufnahme braucht am Anfang {start} geraden Kanal, ein Schwalbenschwanz am Ende {end}.",
+  "channelDovetail.noRoomBoth": "Beide Enden an einem geraden Kanal brauchen zusammen {length} Länge.",
   "channelDovetail.tooSmall": "Schwalbenschwanz-Enden brauchen einen Kanal, der mindestens {width} breit und {height} hoch ist.",
   "channelDovetail.minLengthHint": "Mindestens {min}, solange der Schwalbenschwanz an ist.",
   "channelDovetail.endBendLockedHint": "Schalte den Schwalbenschwanz am Ende aus, bevor du das letzte Segment biegst.",

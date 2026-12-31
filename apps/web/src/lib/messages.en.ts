@@ -10827,6 +10827,7 @@ export const MESSAGES_EN = {
   "prop.channelDovetailGap": "Dovetail gap",
   "prop.channelDovetailGapHint": "Room per side round the tail: less sits tighter, more sits looser. Only the socket changes, so any tail fits.",
   "channelDovetail.noRoom": "A socket needs {start} of straight channel at the start, a tail {end} at the end.",
+  "channelDovetail.noRoomBoth": "Both ends on one straight channel need {length} of it.",
   "channelDovetail.tooSmall": "Dovetail ends need a channel at least {width} wide and {height} high.",
   "channelDovetail.minLengthHint": "At least {min} while the dovetail is on.",
   "channelDovetail.endBendLockedHint": "Turn off the dovetail at the end before bending the last segment.",

@@ -11106,6 +11106,7 @@ export const MESSAGES_CS: Record<MessageKey, string> & Partial<Record<PluralMess
   "prop.channelDovetailGap": "Vůle rybiny",
   "prop.channelDovetailGapHint": "Vůle na každé straně rybiny: menší drží těsněji, větší volněji. Mění se jen lůžko, takže pasuje každá rybina.",
   "channelDovetail.noRoom": "Lůžko potřebuje na začátku {start} rovného kanálu, rybina na konci {end}.",
+  "channelDovetail.noRoomBoth": "Oba konce rovného kanálu potřebují dohromady {length} délky.",
   "channelDovetail.tooSmall": "Rybinové konce potřebují kanál široký alespoň {width} a vysoký {height}.",
   "channelDovetail.minLengthHint": "Minimálně {min}, dokud je rybina zapnutá.",
   "channelDovetail.endBendLockedHint": "Před ohnutím posledního úseku vypněte rybinu na konci.",

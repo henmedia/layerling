@@ -10808,6 +10808,7 @@ export const MESSAGES_ZH_CN: Partial<Record<MessageKey, string>> = {
   "prop.channelDovetailGap": "燕尾间隙",
   "prop.channelDovetailGapHint": "燕尾每侧的间隙：越小越紧，越大越松。只改变插座，因此任何燕尾都能配合。",
   "channelDovetail.noRoom": "插座在起点需要 {start} 的直槽，燕尾在终点需要 {end}。",
+  "channelDovetail.noRoomBoth": "直槽的两端合计需要 {length} 的长度。",
   "channelDovetail.tooSmall": "燕尾端需要宽至少 {width}、高至少 {height} 的槽。",
   "channelDovetail.minLengthHint": "燕尾开启时至少需要 {min}。",
   "channelDovetail.endBendLockedHint": "弯曲最后一段前请先关闭终点的燕尾。",

@@ -6112,9 +6112,11 @@ function getShapePropertiesWithAppLimits(
       const { canStart, canEnd, canBoth } = dovetail;
       const dovetailReason = !dovetail.wideEnough || !dovetail.highEnough
         ? t("channelDovetail.tooSmall", { width: lenText(dovetail.minWidth, 2), height: lenText(dovetail.minHeight, 2) })
-        : !canBoth
-          ? t("channelDovetail.noRoom", { start: lenText(dovetail.needStart, 2), end: lenText(dovetail.needEnd, 2) })
-          : undefined;
+        : canStart && canEnd && !canBoth
+          ? t("channelDovetail.noRoomBoth", { length: lenText(dovetail.needStart + dovetail.needEnd, 2) })
+          : !canBoth
+            ? t("channelDovetail.noRoom", { start: lenText(dovetail.needStart, 2), end: lenText(dovetail.needEnd, 2) })
+            : undefined;
       properties.push({
         type: "select",
         id: "channelDovetail",

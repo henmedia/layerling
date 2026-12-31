@@ -10801,6 +10801,7 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "prop.channelDovetailGap": "Svalehalens spillerum",
   "prop.channelDovetailGapHint": "Spillerum på hver side af halen: mindre sidder strammere, mere sidder løsere. Kun lejet ændres, så enhver hale passer.",
   "channelDovetail.noRoom": "Et leje kræver {start} lige kanal i starten, en hale {end} i slutningen.",
+  "channelDovetail.noRoomBoth": "Begge ender på en lige kanal kræver tilsammen {length} længde.",
   "channelDovetail.tooSmall": "Svalehaleender kræver en kanal, der er mindst {width} bred og {height} høj.",
   "channelDovetail.minLengthHint": "Mindst {min}, mens svalehalen er slået til.",
   "channelDovetail.endBendLockedHint": "Slå svalehalen i slutningen fra, før du bøjer det sidste segment.",

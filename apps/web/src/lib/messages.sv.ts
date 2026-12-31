@@ -10821,6 +10821,7 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "prop.channelDovetailGap": "Laxstjärtens spel",
   "prop.channelDovetailGapHint": "Spel på var sida om stjärten: mindre sitter stramare, mer sitter lösare. Bara urtaget ändras, så alla stjärtar passar.",
   "channelDovetail.noRoom": "Ett urtag behöver {start} rak kanal i början, en stjärt {end} i slutet.",
+  "channelDovetail.noRoomBoth": "Båda ändarna på en rak kanal behöver tillsammans {length} längd.",
   "channelDovetail.tooSmall": "Laxstjärtsändar behöver en kanal som är minst {width} bred och {height} hög.",
   "channelDovetail.minLengthHint": "Minst {min} medan laxstjärten är på.",
   "channelDovetail.endBendLockedHint": "Stäng av laxstjärten i slutet innan du böjer sista segmentet.",

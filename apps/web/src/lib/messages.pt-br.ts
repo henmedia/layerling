@@ -10798,6 +10798,7 @@ export const MESSAGES_PT_BR: Partial<Record<MessageKey, string>> = {
   "prop.channelDovetailGap": "Folga do rabo de andorinha",
   "prop.channelDovetailGapHint": "Folga de cada lado do rabo: menos fica mais justo, mais fica mais solto. Só o alojamento muda, então qualquer rabo serve.",
   "channelDovetail.noRoom": "Um alojamento precisa de {start} de canaleta reta no início, e um rabo de {end} no fim.",
+  "channelDovetail.noRoomBoth": "As duas pontas de uma canaleta reta precisam juntas de {length} de comprimento.",
   "channelDovetail.tooSmall": "As pontas em rabo de andorinha precisam de uma canaleta com pelo menos {width} de largura e {height} de altura.",
   "channelDovetail.minLengthHint": "Pelo menos {min} enquanto o rabo de andorinha estiver ativado.",
   "channelDovetail.endBendLockedHint": "Desative o rabo de andorinha do fim antes de curvar o último segmento.",

@@ -11631,6 +11631,7 @@ export const MESSAGES_AR: Partial<Record<MessageKey | PluralMessageKey, string>>
   "prop.channelDovetailGap": "خلوص ذيل الحمامة",
   "prop.channelDovetailGapHint": "الخلوص على كل جانب حول الذيل: الأقل أكثر إحكامًا والأكثر أرخى. يتغيّر التجويف فقط، لذلك يناسبه أي ذيل.",
   "channelDovetail.noRoom": "يحتاج التجويف إلى {start} من القناة المستقيمة في البداية، والذيل إلى {end} في النهاية.",
+  "channelDovetail.noRoomBoth": "يحتاج طرفا القناة المستقيمة معًا إلى طول {length}.",
   "channelDovetail.tooSmall": "تحتاج أطراف ذيل الحمامة إلى قناة بعرض {width} وارتفاع {height} على الأقل.",
   "channelDovetail.minLengthHint": "{min} على الأقل طالما ذيل الحمامة مفعّل.",
   "channelDovetail.endBendLockedHint": "أوقف ذيل الحمامة في النهاية قبل ثني المقطع الأخير.",

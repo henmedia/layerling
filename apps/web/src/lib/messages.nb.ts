@@ -10792,6 +10792,7 @@ export const MESSAGES_NB: Partial<Record<MessageKey, string>> = {
   "prop.channelDovetailGap": "Klaring for svalehalen",
   "prop.channelDovetailGapHint": "Klaring på hver side av halen: mindre sitter strammere, mer sitter løsere. Bare festet endres, så alle haler passer.",
   "channelDovetail.noRoom": "Et feste trenger {start} rett kanal i starten, en hale {end} i slutten.",
+  "channelDovetail.noRoomBoth": "Begge endene på en rett kanal trenger til sammen {length} lengde.",
   "channelDovetail.tooSmall": "Svalehaleender trenger en kanal som er minst {width} bred og {height} høy.",
   "channelDovetail.minLengthHint": "Minst {min} mens svalehalen er på.",
   "channelDovetail.endBendLockedHint": "Slå av svalehalen i slutten før du bøyer det siste segmentet.",

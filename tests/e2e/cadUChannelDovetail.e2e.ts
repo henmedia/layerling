@@ -40,6 +40,8 @@ describe("the U channel's dovetail ends as an exact CAD body (Discussion #3236)"
       ["tail", { bentTubeSegments: straight(50), channelDovetail: "end" }],
       ["both", { bentTubeSegments: straight(50), channelDovetail: "both" }],
       ["both with nothing between them", { bentTubeSegments: straight(27.5), channelDovetail: "both" }],
+      ["a tail end that is the whole channel", { bentTubeSegments: straight(9), channelDovetail: "end" }],
+      ["a socket end that is the whole channel", { bentTubeSegments: straight(20), channelDovetail: "start" }],
       ["both round a bend", { channelDovetail: "both" }],
       ["a bend out of the plane and a closed gap", { channelDovetail: "both", channelDovetailGap: 0, bentTubeSegments: [{ length: 30, bendAngle: 45, bendRadius: 20, roll: 90 }, { length: 20, bendAngle: -30, bendRadius: 20, roll: 30 }, { length: 25, bendAngle: 0, bendRadius: 20, roll: 0 }] }],
       ["a straight run of two pieces", { channelDovetail: "start", bentTubeSegments: [{ length: 12, bendAngle: 0, bendRadius: 15, roll: 40 }, { length: 12, bendAngle: 90, bendRadius: 15, roll: 0 }] }],

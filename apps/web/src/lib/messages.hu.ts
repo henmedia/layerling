@@ -10798,6 +10798,7 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "prop.channelDovetailGap": "Fecskefarok hézaga",
   "prop.channelDovetailGapHint": "Hézag oldalanként a fecskefarok körül: kisebb értékkel szorosabb, nagyobbal lazább. Csak a fészek változik, így bármelyik fecskefarok beleillik.",
   "channelDovetail.noRoom": "A fészekhez az elején {start}, a fecskefarokhoz a végén {end} egyenes csatorna kell.",
+  "channelDovetail.noRoomBoth": "Egy egyenes csatornán a két véghez együtt {length} hossz kell.",
   "channelDovetail.tooSmall": "A fecskefarokhoz legalább {width} széles és {height} magas csatorna kell.",
   "channelDovetail.minLengthHint": "Legalább {min}, amíg a fecskefarok be van kapcsolva.",
   "channelDovetail.endBendLockedHint": "Kapcsold ki a végén a fecskefarkat, mielőtt meghajlítod az utolsó szakaszt.",

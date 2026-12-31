@@ -226,8 +226,9 @@ type ChannelEndSection = { size: number; width: number; wall: number; ridge: num
  * One end of the channel as flat faces, open towards the rest of it: everything but the section where the two meet.
  * `s` runs from the channel's own end (0) into it (`length`). `"socket"` is cut into the floor, `"tail"` stands out of
  * it to negative `s`. Neighbouring faces share whole edges, so the faces close into one body with the channel.
+ * `closed` adds the plain section at `length`: the end piece is the whole channel then, with nothing to go on to.
  */
-export function channelEndFaces(kind: "socket" | "tail", section: ChannelEndSection, plan: Pick<ChannelDovetailPlan, "floor" | "gap">, ramp: number): ChannelEndFace[] {
+export function channelEndFaces(kind: "socket" | "tail", section: ChannelEndSection, plan: Pick<ChannelDovetailPlan, "floor" | "gap">, ramp: number, closed = false): ChannelEndFace[] {
   const { size, width, wall, ridge } = section;
   const w = width / 2;
   const inner = w - wall;
@@ -280,6 +281,10 @@ export function channelEndFaces(kind: "socket" | "tail", section: ChannelEndSect
       const out: EndPoint = upper.z - lower.z < EPS ? [0, 0, 1] : [towards * across[0], way * towards * across[1], 0];
       add([[way * a[0], a[1], lower.z], [way * b[0], b[1], lower.z], [way * c[0], c[1], upper.z], [way * d[0], d[1], upper.z]], out);
     }
+  }
+  if (closed) {
+    const half: Array<[u: number, z: number]> = [...outside, [inner, size], [inner, ramp > 0 ? wall : floor]];
+    add([...half, ...half.map(([u, z]) => [-u, z] as [number, number]).reverse()].map(([u, z]) => [length, u, z] as EndPoint), [1, 0, 0]);
   }
   return faces;
 }

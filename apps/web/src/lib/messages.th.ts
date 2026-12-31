@@ -10792,6 +10792,7 @@ export const MESSAGES_TH: Partial<Record<MessageKey, string>> = {
   "prop.channelDovetailGap": "ระยะเผื่อหางเหยี่ยว",
   "prop.channelDovetailGapHint": "ระยะเผื่อแต่ละข้างรอบหาง: น้อยจะแน่นขึ้น มากจะหลวมขึ้น เปลี่ยนเฉพาะเบ้า หางทุกอันจึงใส่ได้",
   "channelDovetail.noRoom": "เบ้าต้องมีรางตรง {start} ที่ด้านต้น และหางต้องมี {end} ที่ด้านปลาย",
+  "channelDovetail.noRoomBoth": "ปลายทั้งสองของรางตรงต้องใช้ความยาวรวม {length}",
   "channelDovetail.tooSmall": "ปลายหางเหยี่ยวต้องใช้รางที่กว้างอย่างน้อย {width} และสูงอย่างน้อย {height}",
   "channelDovetail.minLengthHint": "อย่างน้อย {min} ขณะเปิดหางเหยี่ยว",
   "channelDovetail.endBendLockedHint": "ปิดหางเหยี่ยวด้านปลายก่อนงอช่วงสุดท้าย",

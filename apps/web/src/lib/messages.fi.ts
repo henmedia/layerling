@@ -10792,6 +10792,7 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "prop.channelDovetailGap": "Lohenpyrstön välys",
   "prop.channelDovetailGapHint": "Välys pyrstön kummallakin puolella: pienempi istuu tiukemmin, suurempi löysemmin. Vain kolo muuttuu, joten jokainen pyrstö sopii.",
   "channelDovetail.noRoom": "Kolo tarvitsee alkuun {start} suoraa kourua, pyrstö loppuun {end}.",
+  "channelDovetail.noRoomBoth": "Suoran kourun molemmat päät tarvitsevat yhteensä {length} pituutta.",
   "channelDovetail.tooSmall": "Lohenpyrstöpäät tarvitsevat kourun, joka on vähintään {width} leveä ja {height} korkea.",
   "channelDovetail.minLengthHint": "Vähintään {min}, kun lohenpyrstö on käytössä.",
   "channelDovetail.endBendLockedHint": "Poista loppupään lohenpyrstö käytöstä ennen viimeisen osan taivuttamista.",

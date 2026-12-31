@@ -11074,6 +11074,7 @@ export const MESSAGES_HE: Partial<Record<MessageKey | PluralMessageKey, string>>
   "prop.channelDovetailGap": "מרווח זנב היונה",
   "prop.channelDovetailGapHint": "מרווח בכל צד סביב הזנב: פחות יושב הדוק יותר, יותר יושב רפוי יותר. רק השקע משתנה, ולכן כל זנב מתאים.",
   "channelDovetail.noRoom": "שקע צריך {start} של תעלה ישרה בהתחלה, וזנב {end} בסוף.",
+  "channelDovetail.noRoomBoth": "שני הקצוות של תעלה ישרה צריכים יחד אורך של {length}.",
   "channelDovetail.tooSmall": "קצוות זנב יונה צריכים תעלה ברוחב {width} ובגובה {height} לפחות.",
   "channelDovetail.minLengthHint": "לפחות {min} כל עוד זנב היונה פעיל.",
   "channelDovetail.endBendLockedHint": "כבו את זנב היונה בסוף לפני כיפוף הקטע האחרון.",
