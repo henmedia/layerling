@@ -5649,7 +5649,7 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "lightLetters.note.standLines": "Nur die unterste Zeile hat Sockel. Eine Platte hinter den Buchstaben hält die Zeilen darüber.",
   "lightLetters.note.noStandScrew": "Neben den Buchstaben ist kein Platz für eine Schraube. Ein tieferer Sockel hilft.",
   "lightLetters.note.noFootWay": "Hier kommt das Kabel nicht in den Sockel, die Striche sind zu dünn: {letters}.",
-  "lightLetters.note.noFoot": "Zu eng am nächsten Buchstaben für einen Fuß, diese liegen nur auf dem Sockel auf: {letters}. Mit mehr Zeichenabstand bekommen sie einen.",
+  "lightLetters.note.noFoot": "Kein Platz für einen eigenen Fuß: {letters}. Mehr Zeichenabstand hilft, oder eine Platte hinter den Buchstaben.",
   "lightLetters.standScrewsHint": "Löcher neben den Buchstaben, um ihn von oben auf ein Brett oder einen Tisch zu schrauben. Zieh ihre Punkte dorthin, wo du sie willst.",
   "lightLetters.standScrews": "Sockel festschrauben",
   "lightLetters.standCableHint": "Eine Kerbe am unteren Rand, in die du das Kabel legst. Zieh ihren Punkt an die Seite, die du willst.",

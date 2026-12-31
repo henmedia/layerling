@@ -5633,7 +5633,7 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "lightLetters.note.standLines": "Hanya baris paling bawah mempunyai tapak. Plat di belakang huruf memegang baris-baris di atasnya.",
   "lightLetters.note.noStandScrew": "Tiada ruang untuk skru di sebelah huruf. Tapak yang lebih dalam boleh membantu.",
   "lightLetters.note.noFootWay": "Kabel tidak dapat turun ke dalam tapak di sini kerana lejangnya terlalu nipis: {letters}.",
-  "lightLetters.note.noFoot": "Terlalu rapat dengan huruf sebelah untuk satu kaki, huruf ini hanya terletak di atas tapak: {letters}. Jarak huruf yang lebih besar memberinya kaki.",
+  "lightLetters.note.noFoot": "Tiada ruang untuk kaki sendiri: {letters}. Jarak huruf yang lebih besar membantu, atau plat di belakang huruf.",
   "lightLetters.standScrewsHint": "Lubang di sebelah huruf untuk menskrukannya dari atas pada papan atau meja. Seret titiknya ke tempat yang anda mahukan.",
   "lightLetters.standScrews": "Skrukan tapak",
   "lightLetters.standCableHint": "Takuk pada tepi bawah tempat kabel diletakkan. Seret titiknya ke mana-mana sisi.",

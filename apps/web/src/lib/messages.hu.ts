@@ -5639,7 +5639,7 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "lightLetters.note.standLines": "Csak a legalsó sornak van talapzata. A felette lévő sorokat a betűk mögötti lap tartja.",
   "lightLetters.note.noStandScrew": "Nincs hely csavarnak a betűk mellett. Egy mélyebb talapzat segít.",
   "lightLetters.note.noFootWay": "Itt a kábel nem jut le a talapzatba, túl vékonyak a vonalak: {letters}.",
-  "lightLetters.note.noFoot": "Túl közel van a szomszédos betűhöz, ezért nincs saját talpa, csak rajta áll a talapzaton: {letters}. Nagyobb betűközzel lesz.",
+  "lightLetters.note.noFoot": "Nincs hely saját talpnak: {letters}. Segít a nagyobb betűköz vagy egy lap a betűk mögött.",
   "lightLetters.standScrewsHint": "Lyukak a betűk mellett, hogy felülről egy deszkára vagy asztalra csavarozhasd. Húzd a pontjaikat oda, ahová szeretnéd.",
   "lightLetters.standScrews": "Talapzat felcsavarozása",
   "lightLetters.standCableHint": "Bevágás az alsó peremen, ebbe kell fektetni a kábelt. Húzd a pontját bármelyik oldalra.",

@@ -5749,7 +5749,7 @@ export const MESSAGES_ES: Partial<Record<MessageKey, string>> = {
   "lightLetters.note.standLines": "Solo la línea de abajo lleva bases. Una placa detrás de las letras sujeta las líneas de encima.",
   "lightLetters.note.noStandScrew": "No hay sitio para un tornillo junto a las letras. Una base más profunda ayuda.",
   "lightLetters.note.noFootWay": "Aquí el cable no puede bajar a la base, los trazos son demasiado finos: {letters}.",
-  "lightLetters.note.noFoot": "Demasiado cerca de la letra de al lado para tener un pie, estas solo se apoyan en la base: {letters}. Con más espacio entre letras lo tendrán.",
+  "lightLetters.note.noFoot": "No hay sitio para un pie propio: {letters}. Ayuda más espacio entre letras, o una placa detrás de ellas.",
   "lightLetters.standScrewsHint": "Agujeros junto a las letras para atornillarla desde arriba a una tabla o una mesa. Arrastra sus puntos a donde los quieras.",
   "lightLetters.standScrews": "Atornillar la base",
   "lightLetters.standCableHint": "Una muesca en el borde inferior por la que se pasa el cable. Arrastra su punto al lado que quieras.",

@@ -5633,7 +5633,7 @@ export const MESSAGES_NB: Partial<Record<MessageKey, string>> = {
   "lightLetters.note.standLines": "Bare den nederste linjen har sokler. En plate bak bokstavene holder linjene over den.",
   "lightLetters.note.noStandScrew": "Ikke plass til en skrue ved siden av bokstavene. En dypere sokkel hjelper.",
   "lightLetters.note.noFootWay": "Her kommer ikke kabelen ned i sokkelen, strekene er for tynne: {letters}.",
-  "lightLetters.note.noFoot": "For nær neste bokstav til en fot, disse hviler bare på sokkelen: {letters}. Med større bokstavavstand får de en.",
+  "lightLetters.note.noFoot": "Ikke plass til en egen fot: {letters}. Større bokstavavstand hjelper, eller en plate bak bokstavene.",
   "lightLetters.standScrewsHint": "Hull ved siden av bokstavene for å skru den fast ovenfra på et brett eller et bord. Dra punktene dit du vil ha dem.",
   "lightLetters.standScrews": "Skru fast sokkelen",
   "lightLetters.standCableHint": "Et hakk i underkanten der kabelen legges i. Dra punktet til den siden du vil.",

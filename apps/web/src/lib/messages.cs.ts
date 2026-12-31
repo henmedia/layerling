@@ -5939,7 +5939,7 @@ export const MESSAGES_CS: Record<MessageKey, string> & Partial<Record<PluralMess
   "lightLetters.note.standLines": "Podstavec má jen nejspodnější řádek. Řádky nad ním drží deska za písmeny.",
   "lightLetters.note.noStandScrew": "Vedle písmen není místo na šroub. Pomůže hlubší podstavec.",
   "lightLetters.note.noFootWay": "Tady se kabel do podstavce nedostane, tahy jsou příliš tenké: {letters}.",
-  "lightLetters.note.noFoot": "Příliš blízko vedlejšího písmena na vlastní patku, tato jen leží na podstavci: {letters}. S větší mezerou mezi písmeny ji dostanou.",
+  "lightLetters.note.noFoot": "Není místo pro vlastní patku: {letters}. Pomůže větší mezera mezi písmeny nebo deska za nimi.",
   "lightLetters.standScrewsHint": "Otvory vedle písmen, kterými ho shora přišroubujete k desce nebo ke stolu. Jejich body přetáhněte tam, kde je chcete mít.",
   "lightLetters.standScrews": "Přišroubovat podstavec",
   "lightLetters.standCableHint": "Zářez ve spodním okraji, do kterého se kabel vloží. Jeho bod přetáhněte na kteroukoli stranu.",

@@ -584,3 +584,164 @@ describe("light letters over MCP", () => {
     expect(mcpLightLettersSettings({ text: "Pub" }, before, fontOf)).toEqual({ ...before, text: "Pub", source: "text" });
   });
 });
+
+describe("a sign on a stand at the edges of its settings", () => {
+  const rect = (minX: number, minZ: number, maxX: number, maxZ: number): LightRing => [[minX, minZ], [maxX, minZ], [maxX, maxZ], [minX, maxZ]];
+  const spot = (kind: "cable" | "mount" | "standScrew" | "standCable", letter: number, x: number, y: number) => ({ kind, letter, x, y });
+  /** An emblem above a wide arch, an emblem in a bowl, and a piece between the two legs of another one. */
+  const ARCH: LightOutline = { rings: [rect(-15, -60, 15, -30), [[-60, 0], [-60, -25], [60, -25], [60, 0], [40, 0], [40, -10], [-40, -10], [-40, 0]]] };
+  const BOWL: LightOutline = { rings: [[[-50, 0], [-50, -50], [-35, -50], [-35, -15], [35, -15], [35, -50], [50, -50], [50, 0]], rect(-15, -50, 15, -25)] };
+  const GATE: LightOutline = { rings: [[[-50, -50], [50, -50], [50, 0], [35, 0], [35, -35], [-35, -35], [-35, 0], [-50, 0]], rect(-15, -25, 15, 0)] };
+
+  /** What is wrong with a sign as solids: parts in two pieces, parts in one another, parts below the ground. */
+  const faultsOf = (plan: LightLettersPlan): string[] => {
+    const made: { delete(): void }[] = [];
+    const keep = <T extends { delete(): void }>(one: T): T => {
+      made.push(one);
+      return one;
+    };
+    const faults: string[] = [];
+    try {
+      const solids = plan.parts.map((part) => {
+        let body = keep(runtime.Manifold.union([]));
+        for (const layer of part.layers) {
+          const rings = layer.turned ? layer.rings.map((ring) => ring.map(([x, level]): [number, number] => [x, -level]).reverse()) : layer.rings;
+          const flat = keep(new runtime.CrossSection(rings as [number, number][][], "EvenOdd"));
+          if (flat.isEmpty()) continue;
+          const straight = keep(flat.extrude(layer.to - layer.from));
+          const pulled = layer.turned ? keep(keep(straight.rotate([-90, 0, 0])).translate([0, layer.from, 0])) : keep(straight.translate([0, 0, layer.from]));
+          body = keep(layer.op === "add" ? body.add(pulled) : body.subtract(pulled));
+        }
+        return { part, name: `${part.role} ${part.letter}`, body };
+      });
+      const table = Math.max(...plan.parts.filter(({ role }) => role === "stand").map(({ box }) => box.maxZ));
+      for (const { part, name, body } of solids) {
+        if (body.isEmpty()) faults.push(`${name} is empty`);
+        else if (body.boundingBox().max[1] > table + 1e-6) faults.push(`${name} is below the table`);
+        const pieces = body.decompose().map(keep).filter((piece) => piece.volume() > 0.01).length;
+        if ((part.role === "housing" || part.role === "back" || part.role === "stand") && pieces !== 1) faults.push(`${name} is in ${pieces} pieces`);
+      }
+      solids.forEach((one, index) => solids.slice(index + 1).forEach((other) => {
+        const volume = keep(one.body.intersect(other.body)).volume();
+        if (volume > 0.1) faults.push(`${one.name} and ${other.name} share ${volume.toFixed(2)} mm³`);
+      }));
+    } finally {
+      new Set(made).forEach((one) => one.delete());
+    }
+    return faults;
+  };
+  const wallsLeft = (plan: LightLettersPlan, play: number) => plan.picture.stands.map(({ box, slots }) => {
+    const xs = slots.flatMap((ring) => ring.map(([x]) => x));
+    return Math.min(Math.min(...xs) - box.minX, box.maxX - Math.max(...xs)) - 2.4 - play;
+  });
+
+  it.each([
+    ["text I", { text: "I" }, undefined],
+    ["text OPEN", { text: "OPEN" }, undefined],
+    ["an emblem above an arch", { source: "outline" }, ARCH],
+    ["an emblem in a bowl", { source: "outline" }, BOWL],
+    ["a piece in a gate", { source: "outline" }, GATE],
+  ] as [string, Partial<LightLettersSettings>, LightOutline | undefined][])("%s: no part runs into another one, none falls apart", (_name, subject, outline) => {
+    const extremes: Partial<LightLettersSettings>[] = [{}, { height: 20, cableDiameter: 20 }, { height: 30, wall: 3 }, { clearance: 0 }, { clearance: 0.05 }, { height: 60, standDepth: 20, standHeight: 15, screw: 8 }];
+    const faults: string[] = [];
+    let signs = 0;
+    for (const kind of [{ stand: "each" }, { stand: "linked" }, { stand: "whole" }, { stand: "whole", base: "bar" }, { stand: "whole", base: "plate" }] as Partial<LightLettersSettings>[]) {
+      extremes.forEach((extreme, index) => {
+        const patch = { ...subject, ...kind, ...extreme, cover: (["on", "in", "fused"] as const)[index % 3], grip: 0, standScrews: true, mount: "keyholes", cable: "every" } as const;
+        const plan = planOf(patch, outline);
+        if (plan.problem) return;
+        signs += 1;
+        faults.push(...faultsOf(plan).map((fault) => `${JSON.stringify({ ...kind, ...extreme })}: ${fault}`));
+        for (const wall of wallsLeft(plan, extreme.clearance ?? LIGHT_LETTERS_DEFAULTS.clearance)) if (wall < 2.39) faults.push(`${JSON.stringify({ ...kind, ...extreme })}: a wall of ${wall.toFixed(2)} mm beside a slot`);
+      });
+    }
+    expect(signs).toBeGreaterThan(15);
+    expect(faults).toEqual([]);
+  }, 60_000);
+
+  it("a narrow letter with a thick cable keeps the side walls of its socket", () => {
+    const plan = planOf({ text: "I", height: 20, cableDiameter: 20, stand: "whole" });
+    expect(Math.min(...wallsLeft(plan, LIGHT_LETTERS_DEFAULTS.clearance))).toBeGreaterThan(2.39);
+  });
+
+  it("letters whose feet stand between one another share a socket, and one that hangs over the others has none", () => {
+    for (const stand of ["each", "linked"] as const) {
+      const gate = planOf({ source: "outline", stand }, GATE);
+      expect(gate.picture.stands.map(({ slots }) => slots.length)).toEqual([3]);
+      expect(gate.withoutFoot).toEqual([]);
+      const arch = planOf({ source: "outline", stand }, ARCH);
+      expect(arch.picture.stands).toHaveLength(1);
+      expect(arch.withoutFoot).toHaveLength(1);
+    }
+  });
+
+  it.each([["plate", 8], ["plate", 30], ["contour", 8], ["contour", 30]] as const)("keyholes on a %s with %s mm margin keep their slots off the letters and within it", (base, margin) => {
+    // Below the arm of the T and beside the stem of the L there is plate to hang it by.
+    const patch = { text: "TL", height: 120, base, margin, mount: "keyholes", cable: "none", spacing: 20 } as const;
+    const bare = planOf({ ...patch, mount: "none" });
+    const plate = section(bare.picture.base);
+    const walls = section(bare.picture.letters).subtract(section(bare.picture.room));
+    for (const letter of [0, 1]) {
+      for (let row = 0; row <= 10; row += 1) {
+        for (const x of [0, 0.1, 0.5, 0.9, 1]) {
+          const plan = planOf({ ...patch, places: [spot("mount", letter, x, row / 10)] });
+          const hole = new runtime.CrossSection(plan.picture.holes as [number, number][][], "NonZero");
+          expect(plan.picture.handles).toHaveLength(1);
+          expect(hole.intersect(walls).area(), `${letter} ${x} ${row}`).toBeLessThan(1e-3);
+          expect(outside(hole, plate), `${letter} ${x} ${row}`).toBeLessThan(1e-3);
+        }
+      }
+    }
+  });
+
+  it("a cable that goes out through a wall stays clear of the letter beside it", () => {
+    for (const base of ["plate", "letters"] as const) {
+      const patch = { text: "HI", height: 60, spacing: -10, base, mount: "none" } as const;
+      for (let row = 0; row <= 10; row += 1) {
+        const plan = planOf({ ...patch, through: "none", places: [spot("cable", 0, 1, row / 10)] });
+        const other = section(plan.picture.letters).intersect(section([rect(plan.picture.boxes[1].minX, -500, plan.picture.boxes[1].maxX, 500)]));
+        const ways = plan.picture.openings.length ? section(plan.picture.openings) : section([]);
+        expect(ways.intersect(other).area(), `${base} ${row}`).toBeLessThan(1e-3);
+        expect(plan.picture.handles.filter(({ kind }) => kind === "cable")).toHaveLength(1);
+      }
+    }
+  });
+
+  it("a cable dropped on a hole to hang by goes beside it, not out through the wall", () => {
+    const mount = planOf({ text: "I", height: 200, mount: "screws", cable: "none", places: [spot("mount", 0, 0.5, 0.3)] });
+    expect(mount.picture.handles).toHaveLength(1);
+    const both = planOf({ text: "I", height: 200, mount: "screws", cable: "first", places: [spot("mount", 0, 0.5, 0.3), spot("cable", 0, 0.5, 0.3)] });
+    expect(both.picture.openings).toEqual([]);
+    expect(both.picture.holes).toHaveLength(2);
+    const [one, other] = both.picture.holes.map((ring) => new runtime.CrossSection([ring] as [number, number][][], "NonZero"));
+    expect(one.intersect(other).area()).toBe(0);
+  });
+
+  it("the screws and the cable of a stand stay when the letters are joined or the text gets shorter", () => {
+    const places = [spot("standScrew", 0, 0.5, 0.1), spot("standScrew", 1, 0.5, 0.1), spot("standCable", 1, 0.5, 1)];
+    const each = planOf({ text: "HI", stand: "each", standScrews: true, places });
+    expect(each.picture.stands.map(({ screws }) => screws.length)).toEqual([1, 1]);
+    for (const base of ["bar", "plate", "contour"] as const) {
+      const [stand] = planOf({ text: "HI", stand: "each", standScrews: true, places, base }).picture.stands;
+      expect(stand.screws, base).toHaveLength(2);
+      expect(stand.exits, base).toEqual([expect.objectContaining({ z: stand.box.maxZ })]);
+    }
+    // Only places of letters that are gone are left: the sign finds them itself again.
+    const [shorter] = planOf({ text: "H", stand: "each", standScrews: true, places: places.slice(1) }).picture.stands;
+    expect(shorter.screws.length).toBeGreaterThan(0);
+    expect(shorter.exits).toHaveLength(1);
+  });
+
+  it("a letter without room for light gets no recess and no cover in its wall", () => {
+    const plan = planOf({ text: "OPEN", height: 30, wall: 3, cover: "in" });
+    const solid = plan.letters.flatMap((letter, index) => (letter.solid ? [index] : []));
+    expect(solid.length).toBeGreaterThan(0);
+    expect(solid.length).toBeLessThan(4);
+    for (const index of solid) {
+      expect(partsOf(plan, "cover").some(({ letter }) => letter === index)).toBe(false);
+      const housing = partsOf(plan, "housing")[index];
+      expect(slice(housing, LIGHT_LETTERS_DEFAULTS.depth - 0.5).area()).toBeCloseTo(slice(housing, 1).area(), 1);
+    }
+    expect(partsOf(plan, "cover")).toHaveLength(4 - solid.length);
+  });
+});

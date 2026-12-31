@@ -5633,7 +5633,7 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "lightLetters.note.standLines": "Yalnızca en alttaki satırın kaidesi olur. Üstündeki satırları harflerin arkasındaki bir plaka tutar.",
   "lightLetters.note.noStandScrew": "Harflerin yanında vida için yer yok. Daha derin bir kaide işe yarar.",
   "lightLetters.note.noFootWay": "Kablo burada kaideye inemiyor, çizgiler fazla ince: {letters}.",
-  "lightLetters.note.noFoot": "Yandaki harfe fazla yakın olduğu için ayağı yok, yalnızca kaidenin üstünde duruyor: {letters}. Harf aralığı artınca ayağı olur.",
+  "lightLetters.note.noFoot": "Kendi ayağı için yer yok: {letters}. Daha geniş harf aralığı ya da harflerin arkasında bir plaka yardımcı olur.",
   "lightLetters.standScrewsHint": "Kaideyi üstten bir tahtaya ya da masaya vidalamak için harflerin yanındaki delikler. Noktalarını istediğiniz yere sürükleyin.",
   "lightLetters.standScrews": "Kaideyi vidala",
   "lightLetters.standCableHint": "Alt kenarda, kablonun içine yatırıldığı bir çentik. Noktasını istediğiniz yana sürükleyin.",

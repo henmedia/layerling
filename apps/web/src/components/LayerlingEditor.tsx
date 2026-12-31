@@ -99,7 +99,7 @@ import type { LightLettersPlan } from "@/lib/lightLettersPlan";
 import { meshTopSilhouette } from "@/lib/meshSilhouette";
 import { BUILT_IN_TEXT_FONTS } from "@/lib/textFontNames";
 import { clashingPockets, correctedOutline, mcpToolInsertOutlines } from "@/lib/toolInsertOutline";
-import { lightLettersOf, lightLettersShape, lightOutlineFromLoops, lightOutlineFromSvg, regeneratedLightLettersShape } from "@/lib/editorLightLetters";
+import { lightLettersInPlaceOf, lightLettersOf, lightLettersShape, lightOutlineFromLoops, lightOutlineFromSvg, regeneratedLightLettersShape } from "@/lib/editorLightLetters";
 import { regeneratedToolInsertShape, TOOL_PHOTO_SIDE, toolDrawingFromSvg, toolDrawingPicture, toolInsertOf, toolInsertShape, toolPhotoSheet } from "@/lib/editorToolInsert";
 import { MAX_PAPER_SIDE, MIN_PAPER_SIDE, PAPER_FORMAT_IDS, normalizePaperFormat, type PaperCorners } from "@/lib/paperPhoto";
 import {
@@ -25058,7 +25058,7 @@ export function LayerlingEditor({
     const built = await buildLightLetters((options) => lightLettersShape(settings, outline, { ...options, onProgress }));
     if (!built) return;
     const body = bodyId ? shapesRef.current.find((shape) => shape.id === bodyId && !bodyLocked(shape)) : undefined;
-    const [sign] = body ? [canonicalizeShape({ ...built, x: body.x, z: body.z, elevation: meshAabb(body).minY })] : ontoActivePlate([built]);
+    const [sign] = body ? [lightLettersInPlaceOf(built, body)] : ontoActivePlate([built]);
     if (!commitShapes([...shapesRef.current.filter((shape) => shape.id !== body?.id), sign], [sign.id], t("status.lightLettersAdded"))) return;
     setLightLettersPanelOpen(false);
     return sign.id;
@@ -29707,7 +29707,7 @@ export function LayerlingEditor({
         } else {
           // The sign stands where the body lay it was made from; the body itself stays unless it is asked away.
           const takes = body && params.replace === true ? body.id : null;
-          const [placed] = body ? [canonicalizeShape({ ...built, x: body.x, z: body.z, elevation: meshAabb(body).minY })] : ontoActivePlate([built]);
+          const [placed] = body ? [lightLettersInPlaceOf(built, body)] : ontoActivePlate([built]);
           commitShapes([...currentShapes().filter((shape) => shape.id !== takes), canonicalizeShape({ ...placed, ...named })], placed.id, t("status.lightLettersAdded"));
         }
         const shape = currentShapes().find((one) => one.id === (existing?.id ?? built.id)) ?? built;

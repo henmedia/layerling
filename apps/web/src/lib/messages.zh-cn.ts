@@ -5601,7 +5601,7 @@ export const MESSAGES_ZH_CN: Partial<Record<MessageKey, string>> = {
   "lightLetters.note.standLines": "只有最下面一行有底座。上面各行由字背后的一块板固定。",
   "lightLetters.note.noStandScrew": "字旁边没有位置放螺丝。把底座加深会有帮助。",
   "lightLetters.note.noFootWay": "笔画太细，线缆无法从这里向下进入底座：{letters}。",
-  "lightLetters.note.noFoot": "离旁边的字太近，装不下底脚，只是放在底座上：{letters}。加大字距就会有底脚。",
+  "lightLetters.note.noFoot": "没有位置装底脚：{letters}。可以加大字距，或在字背后加一块板。",
   "lightLetters.standScrewsHint": "开在字旁边的孔，可以从上方把底座拧到木板或桌面上。把这些点拖到需要的位置。",
   "lightLetters.standScrews": "用螺丝固定底座",
   "lightLetters.standCableHint": "下边缘上的一个缺口，线缆就放在里面。可以把它的点拖到任意一侧。",

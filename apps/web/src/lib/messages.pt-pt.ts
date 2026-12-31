@@ -5633,7 +5633,7 @@ export const MESSAGES_PT_PT: Partial<Record<MessageKey, string>> = {
   "lightLetters.note.standLines": "Só a linha de baixo tem bases. Uma placa atrás das letras segura as linhas acima.",
   "lightLetters.note.noStandScrew": "Sem espaço para um parafuso ao lado das letras. Uma base mais funda ajuda.",
   "lightLetters.note.noFootWay": "Aqui o cabo não consegue descer para a base, os traços são demasiado finos: {letters}.",
-  "lightLetters.note.noFoot": "Demasiado perto da letra ao lado para terem um pé, estas ficam apenas pousadas na base: {letters}. Com mais espaço entre letras passam a ter um.",
+  "lightLetters.note.noFoot": "Não há espaço para um pé próprio: {letters}. Ajuda mais espaço entre as letras, ou uma placa atrás delas.",
   "lightLetters.standScrewsHint": "Furos ao lado das letras para a aparafusar por cima a uma tábua ou a uma mesa. Arrasta os pontos deles para onde quiseres.",
   "lightLetters.standScrews": "Aparafusar a base",
   "lightLetters.standCableHint": "Um entalhe no rebordo inferior onde se coloca o cabo. Arrasta o ponto dele para o lado que quiseres.",

@@ -5641,7 +5641,7 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "lightLetters.note.standLines": "台座が付くのはいちばん下の行だけです。その上の行は、文字の後ろの板が支えます。",
   "lightLetters.note.noStandScrew": "文字の横にねじの場所がありません。台座の奥行きを大きくしてみてください。",
   "lightLetters.note.noFootWay": "線が細すぎて、ケーブルを台座へ通せない文字: {letters}。",
-  "lightLetters.note.noFoot": "隣の文字に近すぎて足を付けられず、台座に載るだけの文字: {letters}。文字の間隔を広げると足が付きます。",
+  "lightLetters.note.noFoot": "足を付ける場所がない文字: {letters}。文字の間隔を広げるか、文字の後ろに板を付けてください。",
   "lightLetters.standScrewsHint": "文字の横に開ける穴で、上から板やテーブルにねじで留められます。点を好きな場所へドラッグしてください。",
   "lightLetters.standScrews": "台座をねじで固定",
   "lightLetters.standCableHint": "下の縁にある、ケーブルを通す切り欠きです。点をドラッグして、好きな側に動かせます。",

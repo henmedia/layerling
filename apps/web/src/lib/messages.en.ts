@@ -5650,7 +5650,7 @@ export const MESSAGES_EN = {
   "lightLetters.note.standLines": "Only the lowest line has stands. A plate behind the letters holds the lines above it.",
   "lightLetters.note.noStandScrew": "No room for a screw beside the letters. A deeper stand helps.",
   "lightLetters.note.noFootWay": "The cable does not get down into the stand here, the strokes are too thin: {letters}.",
-  "lightLetters.note.noFoot": "Too close to the next letter for a foot, these only rest on the stand: {letters}. More letter spacing gives them one.",
+  "lightLetters.note.noFoot": "No room for a foot of their own: {letters}. More letter spacing helps, or a plate behind the letters.",
   "lightLetters.standScrewsHint": "Holes to screw it onto a board or a table from above, beside the letters. Drag their dots to where you want them.",
   "lightLetters.standScrews": "Screw the stand down",
   "lightLetters.standCableHint": "A notch in the lower edge where the cable is laid in. Drag its dot to any side.",

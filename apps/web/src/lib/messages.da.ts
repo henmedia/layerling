@@ -6045,7 +6045,7 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "lightLetters.note.standLines": "Kun den nederste linje har sokler. En plade bag bogstaverne holder linjerne over den.",
   "lightLetters.note.noStandScrew": "Ikke plads til en skrue ved siden af bogstaverne. En dybere sokkel hjælper.",
   "lightLetters.note.noFootWay": "Her kan kablet ikke komme ned i soklen, stregerne er for tynde: {letters}.",
-  "lightLetters.note.noFoot": "For tæt på det næste bogstav til en fod, disse hviler kun på soklen: {letters}. Med større bogstavafstand får de en.",
+  "lightLetters.note.noFoot": "Ingen plads til deres egen fod: {letters}. Større bogstavafstand hjælper, eller en plade bag bogstaverne.",
   "lightLetters.standScrewsHint": "Huller ved siden af bogstaverne, så den kan skrues fast oppefra på et bræt eller et bord. Træk deres punkter hen, hvor du vil have dem.",
   "lightLetters.standScrews": "Skru soklen fast",
   "lightLetters.standCableHint": "Et hak i den nederste kant, hvor kablet lægges i. Træk dets punkt til den side, du vil.",

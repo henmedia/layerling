@@ -5633,7 +5633,7 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "lightLetters.note.standLines": "Vain alimmalla rivillä on jalustat. Kirjainten takana oleva levy pitää ylemmät rivit paikallaan.",
   "lightLetters.note.noStandScrew": "Kirjainten vieressä ei ole tilaa ruuville. Syvempi jalusta auttaa.",
   "lightLetters.note.noFootWay": "Tässä kaapeli ei pääse alas jalustaan, viivat ovat liian ohuita: {letters}.",
-  "lightLetters.note.noFoot": "Liian lähellä viereistä kirjainta jalkaa varten, nämä vain lepäävät jalustan päällä: {letters}. Suuremmalla kirjainvälillä ne saavat jalan.",
+  "lightLetters.note.noFoot": "Ei tilaa omalle jalalle: {letters}. Suurempi kirjainväli auttaa, tai levy kirjainten takana.",
   "lightLetters.standScrewsHint": "Reiät kirjainten vieressä, joista jalustan voi ruuvata ylhäältä kiinni lautaan tai pöytään. Vedä niiden pisteet haluamiisi kohtiin.",
   "lightLetters.standScrews": "Ruuvaa jalusta kiinni",
   "lightLetters.standCableHint": "Alareunassa oleva lovi, johon kaapeli asetetaan. Vedä sen piste haluamallesi sivulle.",

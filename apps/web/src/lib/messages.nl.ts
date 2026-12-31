@@ -5650,7 +5650,7 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "lightLetters.note.standLines": "Alleen de onderste regel heeft sokkels. Een plaat achter de letters houdt de regels erboven vast.",
   "lightLetters.note.noStandScrew": "Geen plaats voor een schroef naast de letters. Een diepere sokkel helpt.",
   "lightLetters.note.noFootWay": "Hier kan de kabel niet naar beneden de sokkel in, de lijnen zijn te dun: {letters}.",
-  "lightLetters.note.noFoot": "Te dicht bij de volgende letter voor een voet, deze rusten alleen op de sokkel: {letters}. Met meer ruimte tussen de letters krijgen ze er een.",
+  "lightLetters.note.noFoot": "Geen plaats voor een eigen voet: {letters}. Meer ruimte tussen de letters helpt, of een plaat erachter.",
   "lightLetters.standScrewsHint": "Gaten naast de letters om de sokkel van bovenaf op een plank of tafel te schroeven. Sleep de punten ervan naar de plek waar je ze wilt.",
   "lightLetters.standScrews": "Sokkel vastschroeven",
   "lightLetters.standCableHint": "Een inkeping in de onderrand waar je de kabel in legt. Sleep de punt ervan naar elke gewenste kant.",

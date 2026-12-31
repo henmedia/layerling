@@ -4,7 +4,7 @@ import { beforeAll, describe, expect, it, vi } from "vitest";
 import "./helpers/realSketchWorkerHarness";
 import type { ManifoldToplevel } from "manifold-3d";
 import { restoreGroupedChildren } from "@/lib/editorBooleans";
-import { lightLettersOf, lightLettersShape, regeneratedLightLettersShape } from "@/lib/editorLightLetters";
+import { lightLettersInPlaceOf, lightLettersOf, lightLettersShape, regeneratedLightLettersShape } from "@/lib/editorLightLetters";
 import { getManifoldRuntime, meshAabb } from "@/lib/editorMeshCore";
 import { LIGHT_LETTERS_DEFAULTS, type LightLettersSettings } from "@/lib/lightLetters";
 import type { WorkplaneShape } from "@/types/layerling";
@@ -159,5 +159,17 @@ describe("a sign on its sockets", () => {
     const down = await regeneratedLightLettersShape(up, set({ stand: "none", layout: "assembled" }), null);
     expect(down.rotationX ?? 0).toBe(0);
     expect(meshAabb(down).minY).toBeCloseTo(0, 2);
+  });
+
+  it("stands on the ground of the body whose outline it takes, whether it lies or stands up", async () => {
+    const outline = { rings: [[[-30, -40], [30, -40], [30, 0], [-30, 0]] as [number, number][]] };
+    for (const layout of ["assembled", "print"] as const) {
+      const sign = await lightLettersShape(set({ source: "outline", layout }), outline);
+      const body = { ...sign, x: 40, z: -20, elevation: (sign.elevation ?? 0) + 12 };
+      const placed = lightLettersInPlaceOf(sign, body);
+      expect(meshAabb(placed).minY, layout).toBeCloseTo(meshAabb(sign).minY + 12, 3);
+      expect(meshAabb(placed).minY).toBeCloseTo(12, 3);
+      expect([placed.x, placed.z]).toEqual([40, -20]);
+    }
   });
 });

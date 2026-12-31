@@ -5826,7 +5826,7 @@ export const MESSAGES_HE: Partial<Record<MessageKey | PluralMessageKey, string>>
   "lightLetters.note.standLines": "רק לשורה התחתונה יש בסיס. לוח מאחורי האותיות מחזיק את השורות שמעליה.",
   "lightLetters.note.noStandScrew": "אין מקום לבורג ליד האותיות. בסיס עמוק יותר יעזור.",
   "lightLetters.note.noFootWay": "הכבל לא מגיע כאן אל הבסיס, הקווים דקים מדי: {letters}.",
-  "lightLetters.note.noFoot": "קרובות מדי לאות הסמוכה ואין מקום לרגל, אלה רק מונחות על הבסיס: {letters}. עם רווח גדול יותר בין האותיות תהיה להן רגל.",
+  "lightLetters.note.noFoot": "אין מקום לרגל משלהן: {letters}. יעזור רווח גדול יותר בין האותיות, או לוח מאחוריהן.",
   "lightLetters.standScrewsHint": "חורים ליד האותיות, להברגת הבסיס מלמעלה ללוח או לשולחן. גררו את הנקודות שלהם למקום הרצוי.",
   "lightLetters.standScrews": "הברגת הבסיס",
   "lightLetters.standCableHint": "מגרעת בשוליים התחתונים שהכבל מונח בה. גררו את הנקודה שלה לכל צד שתרצו.",

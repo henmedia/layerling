@@ -1,7 +1,7 @@
 import type { CrossSection, ManifoldToplevel } from "manifold-3d";
 import { freeManifold, noteManifoldFault } from "@/lib/manifoldHandle";
 import { LIGHT_LETTER_LIMITS, lightOutlineSize, normalizeLightLettersSettings, type LightLettersSettings, type LightOutline, type LightRing } from "@/lib/lightLetters";
-import { footRing, footWay, lightFeet, lightStands, spacedFeet, type LightStand } from "@/lib/lightLettersStand";
+import { footRing, footWay, lightFeet, lightStands, type LightStand } from "@/lib/lightLettersStand";
 import { letterPath, lineLength, simplifiedLine } from "@/lib/lightLettersPath";
 import { capHeightOf, straightTextShapes, textGlyphCharacters } from "@/lib/textGeometry";
 import { textFont } from "@/lib/textFonts";
@@ -415,7 +415,7 @@ function openingAcross(roomA: readonly LightRing[], roomB: readonly LightRing[],
 }
 
 /** The straight way from the room of a letter out through its wall, where the wall is nearest to a point; null where the room does not lie behind it. */
-function exitNear(letter: Built, spot: Point, width: number, wall: number): { ring: LightRing; at: Point } | null {
+function exitNear(letter: Built, spot: Point, width: number, wall: number): { ring: LightRing; /** Its stretch outside the letter. */ beyond: LightRing; at: Point } | null {
   const outer = letter.rings.filter((ring) => ringArea(ring) > 0);
   const at = nearestOn(outer, spot);
   const within = nearestOn(letter.roomRings, at);
@@ -432,7 +432,8 @@ function exitNear(letter: Built, spot: Point, width: number, wall: number): { ri
     deepest = Math.max(deepest, step);
   }
   const out = 1 + 0.5 * width;
-  return { ring: stripRing({ x: at.x - ux * (deepest + 0.2), z: at.z - uz * (deepest + 0.2) }, { x: at.x + ux * out, z: at.z + uz * out }, width), at: { x: at.x, z: at.z } };
+  const end = { x: at.x + ux * out, z: at.z + uz * out };
+  return { beyond: stripRing({ x: at.x + ux * 0.1, z: at.z + uz * 0.1 }, end, width), ring: stripRing({ x: at.x - ux * (deepest + 0.2), z: at.z - uz * (deepest + 0.2) }, end, width), at: { x: at.x, z: at.z } };
 }
 
 /** The opening from a letter to the next one in its line: level where that can be done, else where the two are nearest. */
@@ -900,19 +901,28 @@ function planned(tools: Tools, settings: LightLettersSettings, outline: LightOut
   const cablesByHand = built.some((_, index) => chosenFor("cable", index).length);
   const plateMounts: LightRing[][] = [];
   if (settings.mount !== "none" && byHand.some((spots) => spots.length)) {
-    const between = plated && base ? tools.minus(tools.grown(base, -(headHole + 2)), tools.grown(tools.union(built.map((letter) => letter.region)), headHole + 1)) : null;
+    /** Beside the letters on the plate, all of a hole within its edge and clear of every wall: the slot of a keyhole too. */
+    const beside = (hole: number) => tools.minus(tools.grown(base!, -(hole + 2)), tools.grown(tools.union(built.map((letter) => letter.region)), hole + 1));
+    const besideSlot = () => {
+      const narrow = beside(screwHole);
+      return tools.common(tools.common(beside(headHole), tools.moved(narrow, 0, slot)), tools.moved(narrow, 0, slot / 2));
+    };
+    const between = !plated || !base ? [] : tools.rings(settings.mount === "keyholes" ? besideSlot() : beside(headHole));
     byHand.forEach((spots, letter) => spots.forEach((spot) => {
-      if (between && insideRings(tools.rings(between), spot.x, spot.z)) {
-        plateMounts.push(mountRings(spot));
-        picture.handles.push({ kind: "mount", letter, ...spot });
+      const rings = built[letter].floorRoom.isEmpty() ? [] : hung(built[letter]);
+      const within = insideRings(rings, spot.x, spot.z);
+      const near = between.length ? (insideRings(between, spot.x, spot.z) ? { ...spot, distance: 0 } : nearestOn(between, spot)) : null;
+      if (near && !within && near.distance <= nearestOn(rings, spot).distance) {
+        const at = { x: near.x, z: near.z };
+        plateMounts.push(mountRings(at));
+        picture.handles.push({ kind: "mount", letter, ...at });
         return;
       }
-      const rings = built[letter].floorRoom.isEmpty() ? [] : hung(built[letter]);
       if (!rings.length) {
         withoutMount.push(built[letter].label);
         return;
       }
-      const found = insideRings(rings, spot.x, spot.z) ? spot : nearestOn(rings, spot);
+      const found = within ? spot : nearestOn(rings, spot);
       mountShapes[letter].push(tools.union(mountRings(found).map((ring) => tools.from([ring]))));
       picture.handles.push({ kind: "mount", letter, x: found.x, z: found.z });
     }));
@@ -952,9 +962,10 @@ function planned(tools: Tools, settings: LightLettersSettings, outline: LightOut
           picture.handles.push({ kind: "cable", letter: index, ...spot });
           return [circleRing(spot.x, spot.z, cableRadius)];
         }
-        // On the wall or past it the cable goes out through the wall.
-        const exit = insideRings(rings, spot.x, spot.z) ? null : exitNear(letter, spot, settings.cableDiameter + 0.5, wall);
-        if (exit) {
+        // On the wall or past it the cable goes out through the wall, unless it would run into another letter or stroke there.
+        const exit = !free.isEmpty() && insideRings(letter.roomRings, spot.x, spot.z) ? null : exitNear(letter, spot, settings.cableDiameter + 0.5, wall);
+        const beyond = exit ? tools.from([exit.beyond]) : null;
+        if (exit && beyond && built.every(({ region }, other) => tools.common(region, beyond).area() <= (other === index ? 0.2 * settings.cableDiameter : 1e-3))) {
           letter.ways.push(exit.ring);
           picture.handles.push({ kind: "cable", letter: index, ...exit.at });
           return [];
@@ -986,16 +997,8 @@ function planned(tools: Tools, settings: LightLettersSettings, outline: LightOut
   const wayTall = Math.min(settings.cableDiameter + 0.5, openingCeiling - floor);
   const lastLine = Math.max(...built.map(({ line }) => line));
   const standing = settings.stand === "none" ? [] : built.map((letter, index) => ({ index, box: letter.box, rings: letter.rings, roomRings: letter.roomRings, line: letter.line })).filter(({ line }) => line === lastLine);
-  let feet = standing.flatMap((letter) => lightFeet(letter, settings));
-  // One body of letters is held at its ends, and in its middle when it is long.
-  if (base && feet.length > 2) {
-    feet.sort((a, b) => a.x - b.x);
-    const [first, last] = [feet[0], feet[feet.length - 1]];
-    const middle = feet.reduce((best, foot) => (Math.abs(foot.x - (first.x + last.x) / 2) < Math.abs(best.x - (first.x + last.x) / 2) ? foot : best));
-    feet = last.x - first.x > 250 && middle !== first && middle !== last ? [first, middle, last] : [first, last];
-  }
+  const feet = lightFeet(standing, settings, { joined: Boolean(base) });
   const ground = Math.max(...standing.map(({ box }) => box.maxZ), ...(base ? [base.bounds().max[1]] : []));
-  feet = spacedFeet(standing, feet, settings, Boolean(base) || settings.stand === "whole");
   const withoutFoot = base ? [] : standing.filter(({ index }) => !feet.some(({ letter }) => letter === index)).map(({ index }) => built[index].label);
   const footRings = built.map((_, index) => feet.filter((foot) => foot.letter === index).map((foot) => footRing(foot, ground)));
   const withoutFootWay: string[] = [];
@@ -1091,7 +1094,7 @@ function planned(tools: Tools, settings: LightLettersSettings, outline: LightOut
       ...indices.flatMap((index) => footRings[index].map((ring): LightLayer => ({ op: "add", rings: [ring], from: 0, to: feetTo }))),
       ...some.flatMap(bridgeLayers),
       ...some.map((letter) => cut(letter.roomRings, floor, depth + 1)),
-      ...(settings.cover === "in" ? some.map((letter) => cut(tools.rings(tools.tidy(tools.grown(letter.region, -wall / 2))), depth - settings.coverThickness, depth + 1)) : []),
+      ...(settings.cover === "in" ? some.filter(({ room }) => !room.isEmpty()).map((letter) => cut(tools.rings(tools.tidy(tools.grown(letter.region, -wall / 2))), depth - settings.coverThickness, depth + 1)) : []),
       ...some.flatMap(openingCuts),
       ...indices.flatMap(guideLayers),
       ...indices.flatMap(backHoles),
@@ -1114,6 +1117,8 @@ function planned(tools: Tools, settings: LightLettersSettings, outline: LightOut
       return;
     }
     if (settings.cover === "in") {
+      // A letter without room for light stays closed in front.
+      if (letter.room.isEmpty()) return;
       const plate = tools.tidy(tools.grown(tools.grown(letter.region, -(wall / 2 + clearance + THIN / 2)), THIN / 2));
       const from = depth - settings.coverThickness;
       part("cover", index, [add(plate, from, depth), ribLayer(ribsOn(tools.rings(plate)), from + 0.4 * settings.coverThickness, depth)]);
