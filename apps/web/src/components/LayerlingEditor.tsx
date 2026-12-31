@@ -29657,7 +29657,10 @@ export function LayerlingEditor({
           const drawing = toolDrawingFromSvg(params.svg as string);
           picture = toolDrawingPicture(drawing, typeof params.drawingWidth === "number" ? params.drawingWidth : drawing.width);
         } else if (toolIds) {
-          const seen = outlinesPicture(await toolOutlines(currentShapes().filter((shape) => toolIds.includes(shape.id))));
+          const live = currentShapes();
+          const unknown = toolIds.filter((entry) => !live.some((shape) => shape.id === entry));
+          if (unknown.length) throw new Error(`No object with id ${unknown.join(", ")}`);
+          const seen = outlinesPicture(await toolOutlines(live.filter((shape) => toolIds.includes(shape.id))));
           if (projectInfoRef.current.projectId !== sourceProjectId) throw new Error("The project changed while creating the tool insert");
           if (!seen) throw new Error("The objects have no outline seen from above");
           picture = seen;
