@@ -6516,7 +6516,8 @@ export function restoreGroupedChildren(group: WorkplaneShape, placements?: reado
       height: egg ? finalHeight : height,
       centerY: worldCenter.y,
     };
-    const canonical = canonicalizeShape(group.hole && !children.some(cutsAsHoleInGroup) ? withHoleMode(restored, true) : restored);
+    const forceHole = Boolean(group.hole) && (group.groupOperation === "bundle" || !children.some(cutsAsHoleInGroup));
+    const canonical = canonicalizeShape(forceHole ? withHoleMode(restored, true) : restored);
     return resized && needsLowestPointElevation(canonical, drawn)
       ? canonicalizeShape({ ...canonical, elevation: elevationOnLowestPoint(canonical, drawn) })
       : canonical;
