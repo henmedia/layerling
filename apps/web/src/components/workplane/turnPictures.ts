@@ -200,7 +200,10 @@ function withoutFlippedTags<T>(state: ThreeState, fn: () => T): T {
  * `text` stands in its corner in every picture (Discussion #3173). Null while there is nothing to show.
  */
 export function openTurnPictures(state: ThreeState, side: number, onlyIds?: readonly string[], text?: PresentationText): TurnPictures | null {
-  const bounds = withPartsApart(state, () => withoutFlippedTags(state, () => (onlyIds?.length ? pictureBounds(state, new Set(onlyIds)) : null) ?? pictureBounds(state)));
+  // Tags turned back first: that sets them down anew, where they stand together.
+  const bounds = withoutFlippedTags(state, () => withPartsApart(state, () => (onlyIds?.length ? pictureBounds(state, new Set(onlyIds)) : null) ?? pictureBounds(state)));
+  // The parts stay for the whole film as they are now, also when the slider is moved while it is being made.
+  const apart = state.partsApart ? { ...state.partsApart } : null;
   const view = state.renderer.domElement;
   if (!bounds || view.clientWidth < 2 || view.clientHeight < 2) return null;
   const { width, height } = turnPictureSize(view.clientWidth, view.clientHeight, side);
@@ -264,7 +267,7 @@ export function openTurnPictures(state: ThreeState, side: number, onlyIds?: read
         withoutFlippedTags(state, () => withPartsApart(state, () => {
           renderFrame({ renderer: state.renderer, scene: state.scene, camera, shapeLayer: state.shapeLayer, shapeRecords: state.shapeRecords, sectionPlane: state.sectionPlane });
           readTargetUpright(state.renderer, target, pixels, image.data);
-        }));
+        }, apart));
       } finally {
         state.scene.background = backgroundBefore;
         state.scene.remove(camera);

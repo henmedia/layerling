@@ -283,6 +283,49 @@ describe("the parts in the view", () => {
     pullPartsApart(state, 0, "all");
     expect(state.camera.position.distanceTo(start)).toBeLessThan(1e-6);
   });
+
+  it("shows the parts uncut without asking for the shaders again", () => {
+    const state = viewWith(Object.entries(CASE).map(([id, boxes]) => ({ id, boxes })));
+    const cut = new THREE.Plane(new THREE.Vector3(1, 0, 0), 0);
+    const lower = [new THREE.Plane(new THREE.Vector3(0, 1, 0), 0)];
+    const face = new THREE.Group();
+    Object.assign(state, { sectionPlane: cut, sectionCapGroup: face });
+    Object.assign(state.renderer, { clippingPlanes: lower, localClippingEnabled: true });
+    const materials: THREE.Material[] = [];
+    state.shapeLayer.traverse((object) => { if (object instanceof THREE.Mesh) materials.push(object.material as THREE.Material); });
+    for (const material of materials) material.clippingPlanes = [cut];
+    const versions = materials.map((material) => material.version);
+    pullPartsApart(state, 100, "z");
+    state.needsRender = false;
+    for (let frame = 0; frame < 3; frame += 1) {
+      withPartsApart(state, () => {
+        expect([state.sectionPlane, state.renderer.clippingPlanes, state.renderer.localClippingEnabled, face.visible]).toEqual([null, [], false, false]);
+      });
+    }
+    expect(() => withPartsApart(state, () => { throw new Error("lost"); })).toThrow("lost");
+    expect(state.sectionPlane).toBe(cut);
+    expect(state.renderer.clippingPlanes).toBe(lower);
+    expect([state.renderer.localClippingEnabled, face.visible]).toEqual([true, true]);
+    expect(materials.map((material) => material.version)).toEqual(versions);
+    // Nor does one frame ask for the next.
+    expect(state.needsRender).toBe(false);
+  });
+
+  it("keeps the parts of a film where they were when it began", () => {
+    const state = viewWith(Object.entries(CASE).map(([id, boxes]) => ({ id, boxes })));
+    const together = boxIn(state, "lid").min.y;
+    pullPartsApart(state, 100, "z");
+    const film = { ...state.partsApart! };
+    const begun = withPartsApart(state, () => boxIn(state, "lid").min.y, film);
+    pullPartsApart(state, 200, "all");
+    expect(withPartsApart(state, () => boxIn(state, "lid").min.y, film)).toBe(begun);
+    expect(withPartsApart(state, () => boxIn(state, "lid").min.y)).not.toBeCloseTo(begun, 1);
+    partsTogether(state);
+    expect(withPartsApart(state, () => boxIn(state, "lid").min.y, film)).toBe(begun);
+    // One begun with the parts together stays so.
+    pullPartsApart(state, 100, "z");
+    expect(withPartsApart(state, () => boxIn(state, "lid").min.y, null)).toBe(together);
+  });
 });
 
 describe("the slider", () => {

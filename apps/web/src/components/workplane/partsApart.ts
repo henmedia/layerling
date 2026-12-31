@@ -1,6 +1,5 @@
 import * as THREE from "three";
 import { boxInSceneReach, orthographicZoomRange, stepCameraTurn, cameraMaxDistanceOf } from "@/components/workplane/cameraRig";
-import { showWholeDesign } from "@/components/workplane/turnPictures";
 import { hasActiveClipping, type ThreeState } from "@/components/workplane/ViewportOverlays";
 import { explodedShifts, type ExplodedPart } from "@/lib/explodedShifts";
 import type { ExplodedDirection } from "@/lib/explodedView";
@@ -117,13 +116,35 @@ function shiftsOf(measured: Array<Part & Omit<Shift, "shift">>, direction: Explo
   });
 }
 
-/** Runs `draw` with the parts where the exploded view has them; with the slider at 0 % it just runs. */
-export function withPartsApart<T>(state: ThreeState, draw: () => T): T {
-  const apart = state.partsApart;
+/**
+ * Shows the bodies whole for one frame. The materials keep their cut: taking it off them and putting it back asks for
+ * every shader again, twice a frame, and for the next frame as well.
+ */
+function withoutCut(state: ThreeState): () => void {
+  const { renderer, sectionPlane } = state;
+  const { clippingPlanes, localClippingEnabled } = renderer;
+  const hidden = [state.sectionCapGroup, state.sectionPlaneHelper].filter((object): object is NonNullable<typeof object> => Boolean(object?.visible));
+  state.sectionPlane = null;
+  renderer.clippingPlanes = [];
+  renderer.localClippingEnabled = false;
+  hidden.forEach((object) => { object.visible = false; });
+  return () => {
+    state.sectionPlane = sectionPlane;
+    renderer.clippingPlanes = clippingPlanes;
+    renderer.localClippingEnabled = localClippingEnabled;
+    hidden.forEach((object) => { object.visible = true; });
+  };
+}
+
+/**
+ * Runs `draw` with the parts where the exploded view has them; with the slider at 0 % it just runs. A film passes the
+ * `apart` it began with, null for none, so the slider does not move the parts while it is being made.
+ */
+export function withPartsApart<T>(state: ThreeState, draw: () => T, apart: PartsApart | null | undefined = state.partsApart): T {
   if (!apart?.percent) return draw();
   measure(state, apart);
   // A cut through the design, its filled face and the marks on faces belong to where the parts really are.
-  const cutBack = hasActiveClipping(state) ? showWholeDesign(state) : null;
+  const cutBack = hasActiveClipping(state) ? withoutCut(state) : null;
   const marks = state.flushHatchLayer.visible;
   state.flushHatchLayer.visible = false;
   const before: Array<{ object: THREE.Object3D; matrix: THREE.Matrix4; auto: boolean }> = [];
