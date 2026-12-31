@@ -2876,6 +2876,7 @@ async function stretchGroupByParts(
   offset: Vec3,
   stretchOptions?: StretchOptions,
 ): Promise<StretchPartsResult | null> {
+  if (group.groupOperation !== "bundle" && !groupOpensAsDrawn(group)) return null;
   const children = openedParts(group);
   const holesCut = group.groupOperation !== "bundle" && children.some((child) => !child.hidden && !child.hole);
   const next: WorkplaneShape[] = [];
@@ -3022,6 +3023,7 @@ async function splitGroupByParts(
   splitOne: typeof splitShapeIfCrossed,
   rebuildGroup: RebuildStretchedGroup,
 ): Promise<{ parts: WorkplaneShape[]; closedHoles: number } | null> {
+  if (group.groupOperation !== "bundle" && !groupOpensAsDrawn(group)) return null;
   const children = openedParts(group);
   const holesCut = group.groupOperation !== "bundle" && children.some((child) => !child.hidden && !child.hole);
   const positive: WorkplaneShape[] = [];
@@ -4135,6 +4137,30 @@ function bundleExportParts(bundle: WorkplaneShape): WorkplaneShape[] {
   return parts.map((part, index) => {
     const child = children[index];
     if (!child || child.hidden || part.hidden) return part;
+    if (child.groupOperation === "bundle" && child.groupedShapes?.length && !keptWholeForItsDeform(child)) {
+      const innerParts = expandBundleEntry(part, child, undefined, undefined, chain, allowPaint).map((entry) => {
+        const scoped = entry as ExportScopedShape;
+        if (scoped.exportBundleOrigin === undefined && scoped.exportBundleScope === undefined && scoped.exportPatternPair === undefined) return entry;
+        const { exportBundleOrigin: _o, exportBundleScope: _s, exportPatternPair: _p, ...clean } = scoped;
+        return clean;
+      });
+      if (innerParts.length === 1) return innerParts[0]!;
+      if (innerParts.length > 1) {
+        const rebuilt = groupedShape(innerParts);
+        if (rebuilt) {
+          return canonicalizeShape({
+            ...rebuilt,
+            id: part.id,
+            name: part.name,
+            groupOperation: "bundle",
+            color: part.color,
+            multicolor: part.multicolor,
+            hole: part.hole,
+            hidden: part.hidden,
+          });
+        }
+      }
+    }
     return resizedBundleLeafPart(part, child, chain, undefined, allowPaint);
   });
 }
