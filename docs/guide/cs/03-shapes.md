@@ -147,7 +147,7 @@ Všechny tvary z knihovny v jejich oddílech, každý s obrázkem a názvem. Tla
 | {{ui:shape.gear}} | Vytvoří čelní, šikmá, šípová, kuželová i vnitřní ozubená kola, hřebeny, šneky, šneková kola a rohatky pod {{ui:inspector.gearType}}. Do sebe zapadající kola potřebují stejný {{ui:prop.gearModule}}. |
 | {{ui:shape.wormGearSet}} | Vloží sladěného šneka a prohnuté šnekové kolo už srovnané v záběru pro kompaktní úhlové pohony s velkým převodem. |
 | {{ui:shape.hirth}} | Ozubený spojkový kotouč, který do sebe zapadá s převrácenou kopií sebe sama v pevných úhlech. Přepnutím {{ui:prop.hirthProfile}} na {{ui:hirth.profileSaw}} vytvoříte jednosměrnou rohatku. |
-| {{ui:shape.pulley}} | Řemenice pro ozubený řemen GT2 nebo klínový řemen s bočnicemi, nábojem a otvorem pro hřídel motoru nebo ložisko. Typ drážky vyberete v {{ui:prop.pulleyGroove}} a uložení ložiska přidáte v {{ui:prop.pulleyBearing}}. |
+| {{ui:shape.pulley}} | Řemenice pro ozubený řemen GT2/HTD/T5/AT5 nebo klínový řemen s bočnicemi, nábojem a otvorem pro hřídel motoru nebo ložisko. Typ drážky vyberete v {{ui:prop.pulleyGroove}} a uložení ložiska přidáte v {{ui:prop.pulleyBearing}}. |
 | {{ui:shape.ropePulley}} | Lanová kladka s půlkulatou drážkou a bočnicemi pro šňůry, provazy a lanka, volitelně s {{ui:prop.pulleyBearing}}. |
 | {{ui:shape.bearing}} | V jednom kuse tištěné kluzné ložisko ze dvou nerozebíratelných kroužků, které se otáčí bez podpor. Vyberte {{ui:prop.bearingPreset}}, například 608, a dolaďte {{ui:prop.bearingClearance}} pro svou tiskárnu. |
 

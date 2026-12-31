@@ -147,7 +147,7 @@ layerling 里的每个零件都从一个形状开始。用这些形状，你可�
 | {{ui:shape.gear}} | 在{{ui:inspector.gearType}}中可生成直齿轮、斜齿轮、人字齿轮、锥齿轮、内齿轮、齿条、蜗杆、蜗轮和棘轮。相互啮合的齿轮必须使用相同的{{ui:prop.gearModule}}。 |
 | {{ui:shape.wormGearSet}} | 直接放置一对已经对齐啮合好的蜗杆和弧面蜗轮，轻松构建紧凑大减速比的直角传动机构。 |
 | {{ui:shape.hirth}} | 带端面齿的联轴盘，与翻转后的复制件按固定角度咬合锁紧。将{{ui:prop.hirthProfile}}切换为{{ui:hirth.profileSaw}}可变成单向棘轮。 |
-| {{ui:shape.pulley}} | 带挡边、轮毂以及电机轴孔或轴承孔的GT2同步带轮和V型带轮。在{{ui:prop.pulleyGroove}}选择皮带槽型，在{{ui:prop.pulleyBearing}}按需添加轴承座。 |
+| {{ui:shape.pulley}} | 带挡边、轮毂以及电机轴孔或轴承孔的GT2/HTD/T5/AT5同步带轮和V型带轮。在{{ui:prop.pulleyGroove}}选择皮带槽型，在{{ui:prop.pulleyBearing}}按需添加轴承座。 |
 | {{ui:shape.ropePulley}} | 用于绳索和拉线的圆弧槽滑轮，带两侧防脱挡边，还可按需添加{{ui:prop.pulleyBearing}}。 |
 | {{ui:shape.bearing}} | 免支撑一体成型打印的滑动轴承，由两个互锁套环组成。选择如608等{{ui:prop.bearingPreset}}预设，并根据你的打印机微调{{ui:prop.bearingClearance}}。 |
 

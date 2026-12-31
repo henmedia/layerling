@@ -147,7 +147,7 @@ Alle bibliotekets former i deres sektioner, hver med billede og navn. Knappen ov
 | {{ui:shape.gear}} | Bygger lige-, skrå-, pile-, kegle-, indvendige-, tandstangs-, snekke-, snekkehjul- og skraldetandhjul under {{ui:inspector.gearType}}. Sammenkobler du tandhjul, skal de have samme {{ui:prop.gearModule}}. |
 | {{ui:shape.wormGearSet}} | Placerer en matchende snekke og et buet snekkehjul direkte i indgreb til kompakte vinkeldrev med høj udveksling. |
 | {{ui:shape.hirth}} | En fortandet koblingsskive, der låser sammen med en vendt kopi af sig selv i faste vinkler. Skift {{ui:prop.hirthProfile}} til {{ui:hirth.profileSaw}} for en envejsskralde. |
-| {{ui:shape.pulley}} | En GT2-tandremsskive eller kileremsskive med flanger, nav og aksel- eller lejehul. Vælg remtype under {{ui:prop.pulleyGroove}} og tilføj et lejesæde under {{ui:prop.pulleyBearing}}. |
+| {{ui:shape.pulley}} | En GT2/HTD/T5/AT5-tandremsskive eller kileremsskive med flanger, nav og aksel- eller lejehul. Vælg remtype under {{ui:prop.pulleyGroove}} og tilføj et lejesæde under {{ui:prop.pulleyBearing}}. |
 | {{ui:shape.ropePulley}} | En remskive med rund rille og sideflanger til snore, reb og kabler, eventuelt med {{ui:prop.pulleyBearing}}. |
 | {{ui:shape.bearing}} | Et print-på-plads glideleje af to indespærrede ringe, der drejer uden støtte. Vælg en {{ui:prop.bearingPreset}} som 608 og finjuster {{ui:prop.bearingClearance}} til din printer. |
 

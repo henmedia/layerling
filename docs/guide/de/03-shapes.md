@@ -147,7 +147,7 @@ Alle Formen der Bibliothek in ihren Abschnitten, jeweils mit Bild und Namen. Der
 | {{ui:shape.gear}} | Erzeugt über {{ui:inspector.gearType}} Stirn-, Schräg-, Pfeil-, Kegel-, Hohl-, Schnecken- und Sperrräder sowie Zahnstangen und Schnecken. Zusammenlaufende Räder brauchen denselben {{ui:prop.gearModule}}. |
 | {{ui:shape.wormGearSet}} | Setzt eine Schnecke samt passendem Schneckenrad direkt im Eingriff ein, ideal für kompakte Winkelantriebe mit hoher Untersetzung. |
 | {{ui:shape.hirth}} | Eine verzahnte Kupplungsscheibe, die mit einer umgedrehten Kopie in festen Winkelstufen einrastet. Mit {{ui:prop.hirthProfile}} auf {{ui:hirth.profileSaw}} sperrt sie nur in eine Richtung. |
-| {{ui:shape.pulley}} | Eine GT2-Zahnriemen- oder Keilriemenscheibe mit Bordscheiben, Nabe und Wellen- oder Lagerbohrung. Unter {{ui:prop.pulleyGroove}} legst du den Riementyp fest, {{ui:prop.pulleyBearing}} nimmt auf Wunsch ein Kugellager auf. |
+| {{ui:shape.pulley}} | Eine GT2/HTD/T5/AT5-Zahnriemen- oder Keilriemenscheibe mit Bordscheiben, Nabe und Wellen- oder Lagerbohrung. Unter {{ui:prop.pulleyGroove}} legst du den Riementyp fest, {{ui:prop.pulleyBearing}} nimmt auf Wunsch ein Kugellager auf. |
 | {{ui:shape.ropePulley}} | Eine Seilrolle mit halbrunder Rille und seitlichen Bordscheiben für Schnüre, Seile und Züge, auf Wunsch mit {{ui:prop.pulleyBearing}}. |
 | {{ui:shape.bearing}} | Ein in einem Stück gedrucktes Gleitlager aus zwei unverlierbaren Ringen, das ohne Stützen druckt. Wähle eine {{ui:prop.bearingPreset}} wie 608 und passe {{ui:prop.bearingClearance}} an deinen Drucker an. |
 

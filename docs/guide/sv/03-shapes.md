@@ -147,7 +147,7 @@ Alla former i biblioteket i sina avsnitt, var och en med bild och namn. Knappen 
 | {{ui:shape.gear}} | Skapar raka, snedskurna, pil-, koniska, invändiga, kuggstångs-, snäck-, snäckhjuls- och spärrhjul under {{ui:inspector.gearType}}. Samverkande kugghjul behöver samma {{ui:prop.gearModule}}. |
 | {{ui:shape.wormGearSet}} | Placerar en matchande snäcka och ett kupat snäckhjul redan inriktade i ingrepp för kompakta vinkelväxlar med hög utväxling. |
 | {{ui:shape.hirth}} | En tandad kopplingsskiva som låser ihop med en vänd kopia av sig själv i fasta vinklar. Byt {{ui:prop.hirthProfile}} till {{ui:hirth.profileSaw}} för en envägsspärr. |
-| {{ui:shape.pulley}} | En GT2-kuggremsskiva eller kilremsskiva med flänsar, nav och motoraxel- eller lagerhål. Välj remtyp under {{ui:prop.pulleyGroove}} och lägg till ett lagersäte under {{ui:prop.pulleyBearing}}. |
+| {{ui:shape.pulley}} | En GT2/HTD/T5/AT5-kuggremsskiva eller kilremsskiva med flänsar, nav och motoraxel- eller lagerhål. Välj remtyp under {{ui:prop.pulleyGroove}} och lägg till ett lagersäte under {{ui:prop.pulleyBearing}}. |
 | {{ui:shape.ropePulley}} | Ett linhjul med rund skåra och sidoflänsar för snören, rep och vajrar, valfritt med {{ui:prop.pulleyBearing}}. |
 | {{ui:shape.bearing}} | Ett print-in-place glidlager av två fångade ringar som snurrar utan stöd. Välj en {{ui:prop.bearingPreset}} som 608 och finjustera {{ui:prop.bearingClearance}} för din skrivare. |
 

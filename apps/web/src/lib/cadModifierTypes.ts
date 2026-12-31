@@ -124,6 +124,8 @@ export type CadModifierBoreFlat = {
    * bore is as wide as +/- `tip` round its middle (radians), its straight flanks end at +/- `foot`; the first lies on +x.
    */
   spline?: { teeth: number; tip: number; foot: number };
+  /** A round bore with a slot for a parallel key instead of flats: `offset` is then the slot's floor, further out than the round part, and `half` half its width. */
+  keyway?: { half: number };
   /** Rotation of the flats or splines about the axis in radians, counter-clockwise from +x towards +z; missing is 0 (Discussion #2891). */
   rotation?: number;
 };

@@ -147,7 +147,7 @@ Vse oblike iz knjižnice v svojih razdelkih, vsaka s sliko in imenom. Gumb nad p
 | {{ui:shape.gear}} | Ustvari čelne, poševne, puščičaste, stožčaste in notranje zobnike, zobate letve, polže, polžasta kolesa ter zaporne zobnike pod {{ui:inspector.gearType}}. Zobniki v paru potrebujejo enak {{ui:prop.gearModule}}. |
 | {{ui:shape.wormGearSet}} | Postavi ujemajoča se polža in ukrivljeno polžasto kolo že poravnana v ubiranju za kompaktne kotne pogone z velikim prestavnim razmerjem. |
 | {{ui:shape.hirth}} | Ozobljena sklopna plošča, ki se zaskoči z obrnjeno kopijo same sebe pod določenimi koti. Preklopi {{ui:prop.hirthProfile}} na {{ui:hirth.profileSaw}} za enosmerno ragljo. |
-| {{ui:shape.pulley}} | Jermenica za zobati jermen GT2 ali klinasti jermen s prirobnicama, pestom in luknjo za gred motorja ali ležaj. Vrsto utora izberi pod {{ui:prop.pulleyGroove}}, ležišče ležaja pa dodaj pod {{ui:prop.pulleyBearing}}. |
+| {{ui:shape.pulley}} | Jermenica za zobati jermen GT2/HTD/T5/AT5 ali klinasti jermen s prirobnicama, pestom in luknjo za gred motorja ali ležaj. Vrsto utora izberi pod {{ui:prop.pulleyGroove}}, ležišče ležaja pa dodaj pod {{ui:prop.pulleyBearing}}. |
 | {{ui:shape.ropePulley}} | Vrvni škripec z okroglim žlebom in stranskima prirobnicama za vrvice, vrvi in pletenice, po želji z {{ui:prop.pulleyBearing}}. |
 | {{ui:shape.bearing}} | V enem kosu natisnjen drsni ležaj iz dveh ujetih obročev, ki se vrti brez podpor. Izberi {{ui:prop.bearingPreset}}, na primer 608, in prilagodi {{ui:prop.bearingClearance}} svojemu tiskalniku. |
 

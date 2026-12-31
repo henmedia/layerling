@@ -117,7 +117,7 @@ export type BentTubeSegment = {
   roll: number;
 };
 
-export type PulleyGroove = "gt2" | "v" | "round";
+export type PulleyGroove = "gt2" | "htd3" | "htd5" | "htd8" | "t5" | "at5" | "v" | "round";
 export type PulleyBearing = "none" | "623" | "625" | "688" | "608" | "6001";
 
 export type ShapeAsset = {
@@ -464,11 +464,13 @@ export type ShapeCustomization = {
   toothWidth?: number;
   centerHoleSize?: number;
   /** The centre hole's form on a pulley, gear or Hirth joint (Discussion #2436, shaftBore.ts): round when missing, a D or a double D for a motor shaft, splined for a servo (#1681). */
-  boreForm?: "round" | "d" | "doubleD" | "spline";
+  boreForm?: "round" | "d" | "doubleD" | "spline" | "keyway";
   /** A D's width from the flat to the round side, a double D's between its flats, a spline's root diameter, in mm; missing gives a usual share of the diameter. */
   boreFlat?: number;
   /** How many splines a splined centre hole has; missing is 25. */
   boreTeeth?: number;
+  /** How wide a keyway in the centre hole is, in mm; missing is DIN 6885-1's width for the diameter. Its depth in the hub is boreFlat. */
+  boreKeyWidth?: number;
   /** Room on every side of the centre hole, flats included, in mm; missing is 0. */
   boreClearance?: number;
   /** How far the centre hole is turned about the axis, in degrees, counter-clockwise from +x towards +z; missing is 0 (Discussion #2891). */
@@ -2409,11 +2411,13 @@ export type WorkplaneShape = {
   toothWidth?: number;
   centerHoleSize?: number;
   /** The centre hole's form on a pulley, gear or Hirth joint (Discussion #2436, shaftBore.ts): round when missing, a D or a double D for a motor shaft, splined for a servo (#1681). */
-  boreForm?: "round" | "d" | "doubleD" | "spline";
+  boreForm?: "round" | "d" | "doubleD" | "spline" | "keyway";
   /** A D's width from the flat to the round side, a double D's between its flats, a spline's root diameter, in mm; missing gives a usual share of the diameter. */
   boreFlat?: number;
   /** How many splines a splined centre hole has; missing is 25. */
   boreTeeth?: number;
+  /** How wide a keyway in the centre hole is, in mm; missing is DIN 6885-1's width for the diameter. Its depth in the hub is boreFlat. */
+  boreKeyWidth?: number;
   /** Room on every side of the centre hole, flats included, in mm; missing is 0. */
   boreClearance?: number;
   /** How far the centre hole is turned about the axis, in degrees, counter-clockwise from +x towards +z; missing is 0 (Discussion #2891). */

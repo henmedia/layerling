@@ -33,6 +33,7 @@ const KERNEL_CASES: Array<[string, TurningKnobFields]> = [
   ["wing + insert (M4)", { turningKnobGrip: "wing", turningKnobCenter: "insert", turningKnobInsertSize: "M4" }],
   ["pointer + shaft (D-flat)", { turningKnobGrip: "pointer", turningKnobCenter: "shaft", centerHoleSize: 5, boreForm: "d", boreFlat: 4.5, boreClearance: 0.15 }],
   ["fluted + round (blind)", { turningKnobGrip: "fluted", turningKnobFlutes: 24, turningKnobFluteDepth: 1, turningKnobCenter: "round", centerHoleSize: 6, turningKnobHoleDepth: 8 }],
+  ["star + shaft (keyway)", { turningKnobGrip: "star", turningKnobCenter: "shaft", centerHoleSize: 12, boreForm: "keyway", boreRotation: 30 }],
   ["fluted + shaft (spline)", { turningKnobGrip: "fluted", turningKnobFlutes: 18, turningKnobFluteDepth: 1, turningKnobCenter: "shaft", centerHoleSize: 5.92, boreForm: "spline", boreFlat: 5.32, boreTeeth: 25 }],
   // Round 2 required cases
   ["pointer + M12 (defaults)", { turningKnobGrip: "pointer", turningKnobCenter: "hex", turningKnobHexSize: "M12" }],

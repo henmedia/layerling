@@ -1492,6 +1492,7 @@ export function workplaneShapesEqual(a: WorkplaneShape, b: WorkplaneShape) {
     a.boreForm === b.boreForm &&
     a.boreFlat === b.boreFlat &&
     a.boreTeeth === b.boreTeeth &&
+    a.boreKeyWidth === b.boreKeyWidth &&
     a.boreClearance === b.boreClearance &&
     a.boreRotation === b.boreRotation &&
     a.hirthSteepFlank === b.hirthSteepFlank &&

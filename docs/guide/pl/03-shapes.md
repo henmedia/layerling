@@ -147,7 +147,7 @@ Wszystkie kształty z biblioteki w swoich działach, każdy z obrazkiem i nazwą
 | {{ui:shape.gear}} | Tworzy koła zębate walcowe, śrubowe, daszkowe, stożkowe, wewnętrzne, listwy, ślimaki, ślimacznice i zapadki w {{ui:inspector.gearType}}. Współpracujące koła muszą mieć ten sam {{ui:prop.gearModule}}. |
 | {{ui:shape.wormGearSet}} | Wstawia dopasowany ślimak i wklęsłą ślimacznicę ustawione od razu w zazębieniu do zwartych przekładni kątowych o dużym przełożeniu. |
 | {{ui:shape.hirth}} | Zębata tarcza sprzęgła blokująca się z odwróconą kopią samej siebie co stały kąt. Przełącz {{ui:prop.hirthProfile}} na {{ui:hirth.profileSaw}}, aby uzyskać jednokierunkową zapadkę. |
-| {{ui:shape.pulley}} | Koło pasowe do paska zębatego GT2 lub klinowego z kołnierzami, piastą i otworem na wał silnika lub łożysko. Rodzaj rowka ustawisz w {{ui:prop.pulleyGroove}}, a gniazdo łożyska dodasz w {{ui:prop.pulleyBearing}}. |
+| {{ui:shape.pulley}} | Koło pasowe do paska zębatego GT2/HTD/T5/AT5 lub klinowego z kołnierzami, piastą i otworem na wał silnika lub łożysko. Rodzaj rowka ustawisz w {{ui:prop.pulleyGroove}}, a gniazdo łożyska dodasz w {{ui:prop.pulleyBearing}}. |
 | {{ui:shape.ropePulley}} | Krążek linowy z półokrągłym rowkiem i bocznymi kołnierzami na linki, sznurki i cięgna, opcjonalnie z {{ui:prop.pulleyBearing}}. |
 | {{ui:shape.bearing}} | Łożysko ślizgowe drukowane w jednym kawałku z dwóch nierozłącznych pierścieni, obracające się bez podpór. Wybierz {{ui:prop.bearingPreset}}, np. 608, i dopasuj {{ui:prop.bearingClearance}} do swojej drukarki. |
 

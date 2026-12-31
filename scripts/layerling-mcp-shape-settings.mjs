@@ -103,6 +103,7 @@ export const settingKinds = {
   centerHoleSize: ["gear", "hirth", "pulley", "turningKnob"],
   boreForm: ["gear", "hirth", "pulley", "turningKnob"],
   boreFlat: ["gear", "hirth", "pulley", "turningKnob"],
+  boreKeyWidth: ["gear", "hirth", "pulley", "turningKnob"],
   boreTeeth: ["gear", "hirth", "pulley", "turningKnob"],
   boreClearance: ["gear", "hirth", "pulley", "turningKnob"],
   boreRotation: ["gear", "hirth", "pulley", "turningKnob", "brick"],

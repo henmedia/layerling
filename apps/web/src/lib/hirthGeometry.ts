@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { shaftBore, shaftBoreCornerAngles, shaftBoreRadiusAt, type ShaftBore, type ShaftBoreFields } from "@/lib/shaftBore";
+import { shaftBore, shaftBoreCornerAngles, shaftBoreRadiusAt, shaftDiameterLimit, type ShaftBore, type ShaftBoreFields } from "@/lib/shaftBore";
 import { MIN_HIRTH_TEETH, MAX_HIRTH_TEETH, MIN_HIRTH_TOOTH_HEIGHT, MIN_HIRTH_STEEP_FLANK, MAX_HIRTH_STEEP_FLANK } from "@/lib/shapeSettingLimits";
 
 export { MIN_HIRTH_TEETH, MAX_HIRTH_TEETH, MIN_HIRTH_TOOTH_HEIGHT, MIN_HIRTH_STEEP_FLANK, MAX_HIRTH_STEEP_FLANK } from "@/lib/shapeSettingLimits";
@@ -137,7 +137,8 @@ export function hirthMeasures(shape: HirthSource, width: number, depth: number):
   const height = Math.max(MIN_HIRTH_BASE + MIN_HIRTH_TOOTH_HEIGHT, Number.isFinite(shape.height) ? shape.height : MIN_HIRTH_BASE + MIN_HIRTH_TOOTH_HEIGHT);
   const toothHeight = normalizeHirthToothHeight(shape.toothSize, safeWidth, safeDepth, height, teeth);
   // Round, or with the flats of a motor shaft (Discussion #2436), the clearance on top within the ring's limit.
-  const bore = shaftBore(normalizeHirthBore(shape.centerHoleSize, safeWidth, safeDepth), shape, hirthBoreLimit(safeWidth, safeDepth));
+  const boreLimit = hirthBoreLimit(safeWidth, safeDepth);
+  const bore = shaftBore(Math.min(normalizeHirthBore(shape.centerHoleSize, safeWidth, safeDepth), shaftDiameterLimit(boreLimit, shape)), shape, boreLimit);
   return {
     rx: safeWidth / 2,
     rz: safeDepth / 2,

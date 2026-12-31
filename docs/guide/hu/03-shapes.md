@@ -147,7 +147,7 @@ A könyvtár minden alakzata a maga szakaszában, képpel és névvel. A lista f
 | {{ui:shape.gear}} | Egyenes, ferde, nyíl-, kúp-, belső fogazású kereket, fogaslécet, csigát, csigakereket és kilincskereket készít {{ui:inspector.gearType}} alatt. Az egymásba kapcsolódó kerekeknek azonos {{ui:prop.gearModule}} szükséges. |
 | {{ui:shape.wormGearSet}} | Összeillő csigát és ívelt csigakereket helyez el eleve kapcsolódó helyzetben, kompakt, nagy áttételű derékszögű hajtásokhoz. |
 | {{ui:shape.hirth}} | Fogazott kuplungtárcsa, amely önmaga megfordított másolatával rögzített szögekben összezár. Kapcsold {{ui:prop.hirthProfile}} értékét {{ui:hirth.profileSaw}} módba egyirányú racsnishoz. |
-| {{ui:shape.pulley}} | GT2 bordásszíj- vagy ékszíjtárcsa peremekkel, aggyal és motortengely- vagy csapágyfurattal. A szíjtípust {{ui:prop.pulleyGroove}} alatt választhatod ki, csapágyfészket pedig {{ui:prop.pulleyBearing}} alatt adhatsz hozzá. |
+| {{ui:shape.pulley}} | GT2/HTD/T5/AT5 bordásszíj- vagy ékszíjtárcsa peremekkel, aggyal és motortengely- vagy csapágyfurattal. A szíjtípust {{ui:prop.pulleyGroove}} alatt választhatod ki, csapágyfészket pedig {{ui:prop.pulleyBearing}} alatt adhatsz hozzá. |
 | {{ui:shape.ropePulley}} | Félkör alakú horonnyal és oldalsó peremekkel ellátott kötélcsiga zsinórokhoz, kötelekhez és bovdenekhez, választható {{ui:prop.pulleyBearing}} fészekkel. |
 | {{ui:shape.bearing}} | Egyben nyomtatott siklócsapágy két egymásba fogott gyűrűből, amely támasz nélkül is forog. Válassz {{ui:prop.bearingPreset}} méretet (például 608), és finomítsd {{ui:prop.bearingClearance}} értékét a nyomtatódhoz. |
 
