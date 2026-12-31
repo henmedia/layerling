@@ -75,7 +75,9 @@ export function createCatalogueStore(
   const fetchPart = (name: string, loader: CatalogueLoader): Promise<Catalogue> => {
     let pending = parts.get(name);
     if (!pending) {
-      pending = loader()
+      // Asked for inside a promise: in a worker webpack fetches a part at once and throws when it does not come, which
+      // went past every catch below and ended the worker's job.
+      pending = (async () => loader())()
         // Damaged on this computer it is replaced; one that merely did not arrive is the caller's to ask for again.
         .catch(async (error: unknown) => {
           if (await repairProgramFile(error)) return loadFileRepairing(loader);

@@ -69,4 +69,20 @@ describe("a program file that does not reach a worker of the production build", 
     expect(getLanguage()).toBe("de");
     await expect(loadAllSentences()).resolves.toBeUndefined();
   });
+
+  it("is told as a rejected promise, though webpack throws at once in a worker", async () => {
+    const { createCatalogueStore } = await import("@/lib/i18n");
+    const lost = new Error("Failed to execute 'importScripts' on 'WorkerGlobalScope'");
+    let missing = true;
+    const store = createCatalogueStore({ en: {} }, { de: () => {
+      if (missing) throw lost;
+      return Promise.resolve({ "common.cancel": "Abbrechen" });
+    } });
+    let asked: Promise<void> | undefined;
+    expect(() => { asked = store.load("de"); }).not.toThrow();
+    await expect(asked).rejects.toBe(lost);
+    missing = false;
+    await store.load("de");
+    expect(store.text("de", "common.cancel")).toBe("Abbrechen");
+  });
 });
