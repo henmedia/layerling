@@ -213,7 +213,7 @@ import type { ScalePercentSettings } from "./workplane/ScalePercentPanel";
 import type { ClearanceSettings, ClearanceToolState } from "./workplane/ClearancePanel";
 import { clearanceMarkFor, clearanceRowIds, printCheckLinesKept, printCheckLineSwitched, printCheckShownLines } from "./workplane/checkResultPlaces";
 import { closedLidLeastGap } from "@/lib/closedLid";
-import { CLEARANCE_THRESHOLD_LIMITS, clearanceMeshShape, clearanceSourceShapes, clearanceStartThreshold, clearanceSurroundings, normalizeClearanceOptions, reclassifyClearance, readClearanceSettings, writeClearanceSettings } from "@/lib/clearanceCheck";
+import { CLEARANCE_THRESHOLD_LIMITS, clearanceMeshShape, clearanceSourceShapes, clearanceStartThreshold, clearanceSurroundings, looseHolesFor, normalizeClearanceOptions, reclassifyClearance, readClearanceSettings, withLooseHoles, writeClearanceSettings } from "@/lib/clearanceCheck";
 import type { LayerCheckSettings, LayerCheckToolState, LayerViewState } from "./workplane/LayerCheckPanel";
 import type { LayerView } from "./workplane/LayerViewOverlay";
 import { layerCheckWorkspaceKey, readLayerCheckSettings, writeLayerCheckSettings } from "@/lib/layerCheckSettings";
@@ -21310,7 +21310,9 @@ export function LayerlingEditor({
     if (!checked) return false;
     if (printCheckTool.checkedOverhangAngle !== workspaceSettings.overhangAngle) return true;
     const scope = printCheckTool.scopeIds;
-    const current = scope ? shapes.filter((shape) => scope.includes(shape.id)) : shapes;
+    const chosen = scope ? shapes.filter((shape) => scope.includes(shape.id)) : shapes;
+    // A loose hole beside the selection cuts it as well.
+    const current = [...chosen, ...looseHolesFor(chosen, shapes)];
     return current.length !== checked.size || current.some((shape) => checked.get(shape.id) !== shape);
   }, [printCheckTool?.checked, printCheckTool?.checkedOverhangAngle, printCheckTool?.scopeIds, shapes, workspaceSettings.overhangAngle]);
   /** Switches Show overhangs for the print check's line, and says so as its own button does. */
@@ -21335,7 +21337,8 @@ export function LayerlingEditor({
    * counted at the angle "Show overhangs" uses.
    */
   const runPrintCheck = useCallback(async (settings: PrintCheckSettings, scopeIds: readonly string[] | null) => {
-    const source = scopeIds ? shapesRef.current.filter((shape) => scopeIds.includes(shape.id)) : shapesRef.current;
+    const design = shapesRef.current;
+    const source = scopeIds ? design.filter((shape) => scopeIds.includes(shape.id)) : design;
     if (!clearanceSourceShapes(source).length) {
       printCheckAbortRef.current?.abort();
       printCheckAbortRef.current = null;
@@ -21350,9 +21353,9 @@ export function LayerlingEditor({
     setPrintCheckTool((current) => current ? { ...current, settings, running: true, error: null } : current);
     try {
       const overhangAngle = workspaceSettingsRef.current.overhangAngle;
-      const result = await checkPrintOffThread(source, { nozzle: settings.nozzle, overhangAngle }, controller.signal);
+      const result = await checkPrintOffThread(withLooseHoles(source, design), { nozzle: settings.nozzle, overhangAngle }, controller.signal);
       if (printCheckAbortRef.current !== controller) return;
-      setPrintCheckTool((current) => current ? { ...current, result, running: false, error: null, checked: new Map(source.map((shape) => [shape.id, shape])), checkedOverhangAngle: overhangAngle, focus: null } : current);
+      setPrintCheckTool((current) => current ? { ...current, result, running: false, error: null, checked: new Map([...source, ...looseHolesFor(source, design)].map((shape) => [shape.id, shape])), checkedOverhangAngle: overhangAngle, focus: null } : current);
     } catch (error) {
       if (printCheckAbortRef.current !== controller) return;
       const message = localizedThrownError(error);
@@ -21491,11 +21494,14 @@ export function LayerlingEditor({
     if (!checked) return false;
     if (layerCheckTool.checkedWorkspace !== undefined && layerCheckTool.checkedWorkspace !== layerCheckWorkspace) return true;
     const scope = layerCheckTool.scopeIds;
-    const current = scope ? shapes.filter((shape) => scope.includes(shape.id)) : shapes;
+    const chosen = scope ? shapes.filter((shape) => scope.includes(shape.id)) : shapes;
+    // A loose hole beside the selection cuts it as well.
+    const current = [...chosen, ...looseHolesFor(chosen, shapes)];
     return current.length !== checked.size || current.some((shape) => checked.get(shape.id) !== shape);
   }, [layerCheckTool?.checked, layerCheckTool?.checkedWorkspace, layerCheckTool?.scopeIds, layerCheckWorkspace, shapes]);
   const runLayerCheck = useCallback(async (settings: LayerCheckSettings, scopeIds: readonly string[] | null) => {
-    const source = scopeIds ? shapesRef.current.filter((shape) => scopeIds.includes(shape.id)) : shapesRef.current;
+    const design = shapesRef.current;
+    const source = scopeIds ? design.filter((shape) => scopeIds.includes(shape.id)) : design;
     if (!clearanceSourceShapes(source).length) {
       layerCheckAbortRef.current?.abort();
       layerCheckAbortRef.current = null;
@@ -21513,12 +21519,12 @@ export function LayerlingEditor({
     setLayerCheckTool((current) => current ? { ...current, settings, running: true, progress: 0, stopped: false, error: null } : current);
     try {
       // A round plate (a delta printer) is a circle, not its width x depth square (Antigravity round 30).
-      const result = await checkLayersOffThread(source, { ...settings, buildVolume, round: Boolean(printer?.round), plateCenters: layerCheckPlateCenters(checkedWorkspaceNow) }, controller.signal, (progress) => {
+      const result = await checkLayersOffThread(withLooseHoles(source, design), { ...settings, buildVolume, round: Boolean(printer?.round), plateCenters: layerCheckPlateCenters(checkedWorkspaceNow) }, controller.signal, (progress) => {
         if (layerCheckAbortRef.current === controller) setLayerCheckTool((current) => current ? { ...current, progress } : current);
       });
       if (layerCheckAbortRef.current !== controller) return;
       setLayerCheckTool((current) => current ? {
-        ...current, result, running: false, progress: 1, error: null, checked: new Map(source.map((shape) => [shape.id, shape])), checkedWorkspace: checkedWorkspaceKey, activeId: null,
+        ...current, result, running: false, progress: 1, error: null, checked: new Map([...source, ...looseHolesFor(source, design)].map((shape) => [shape.id, shape])), checkedWorkspace: checkedWorkspaceKey, activeId: null,
         // A filter whose kind or part the new findings no longer have would leave an empty list, with the filter bar
         // gone when one finding is left: let it go.
         filterKind: current.filterKind && result.findings.some((finding) => finding.kind === current.filterKind) ? current.filterKind : "",
@@ -31972,7 +31978,7 @@ export function LayerlingEditor({
         const workspace = viewedWorkspace();
         const printer = printerPresetById(workspace.printer);
         const given = (key: string) => (typeof params[key] === "number" ? params[key] as number : undefined);
-        const result = await checkLayersOffThread(source, {
+        const result = await checkLayersOffThread(withLooseHoles(source, viewedShapes()), {
           ...readLayerCheckSettings(readPrintCheckSettings().nozzle),
           ...Object.fromEntries(["layerHeight", "nozzle", "overhangHint", "overhangProblem", "bridgeSpan", "minWall"].flatMap((key) => (given(key) === undefined ? [] : [[key, given(key)]]))),
           buildVolume: printer ? [printer.width, printer.depth, printer.height] : null,
@@ -32039,7 +32045,7 @@ export function LayerlingEditor({
         if (params.nozzle !== undefined && !(typeof params.nozzle === "number" && params.nozzle >= minNozzle && params.nozzle <= maxNozzle)) throw new Error(`nozzle must be a number from ${minNozzle} to ${maxNozzle} (mm)`);
         if (!clearanceSourceShapes(source).length) throw new Error("Nothing to check: no visible solid body");
         const options = normalizePrintCheckOptions({ nozzle: params.nozzle as number | undefined, overhangAngle: viewedWorkspace().overhangAngle });
-        const result = await checkPrintOffThread(source, options);
+        const result = await checkPrintOffThread(withLooseHoles(source, viewedShapes()), options);
         const mm = (value: number) => Number(value.toFixed(3));
         const mm2 = (value: number) => Number(value.toFixed(2));
         const point = (p: readonly number[]) => ({ x: mm(p[0]), z: mm(p[2]), elevation: mm(p[1]) });

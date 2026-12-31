@@ -3,7 +3,7 @@ import * as THREE from "three";
 import { MeshBVH } from "three-mesh-bvh";
 import { closedLidFit, closedLidLeastGap, lidMates, type ClosedLid } from "@/lib/closedLid";
 import { lidOwnerMatch, lidStandingAtPath } from "@/lib/lidGroup";
-import { disposeManifold, exportBodiesWithLooseHoles, exportBundleScopeOf, shapeToManifoldSolid, visibleExportShapes, type ExportScopedShape } from "@/lib/editorBooleans";
+import { disposeManifold, exportBodiesWithLooseHoles, exportBundleScopeOf, keptWholeForItsDeform, shapeToManifoldSolid, visibleExportShapes, type ExportScopedShape } from "@/lib/editorBooleans";
 import { getManifoldRuntime, type MeshData } from "@/lib/editorMeshCore";
 import { t } from "@/lib/i18n";
 import { DRAW_LATCH_TAB_OVERLAP } from "@/lib/lidDrawLatch";
@@ -225,7 +225,20 @@ export function clearanceSourceShapes(source: readonly WorkplaneShape[]) {
 /** What is visible in the design but not among `shapes`, and has holes that cut the bodies round it: loose ones, and those of a bundle. */
 export function looseHolesFor(shapes: readonly WorkplaneShape[], design: readonly WorkplaneShape[]): WorkplaneShape[] {
   const ids = new Set(shapes.map((shape) => shape.id));
-  return design.filter((shape) => !ids.has(shape.id) && !shape.hidden && (shape.hole || shape.groupOperation === "bundle") && visibleHoles([shape]).length > 0);
+  return design.filter((shape) => !ids.has(shape.id) && !shape.hidden && hasVisibleHole(shape));
+}
+
+/** Whether the export takes a hole out of `shape` (visibleHoles), told without building the parts of a resized bundle: the panels ask at every change of the design. */
+function hasVisibleHole(shape: WorkplaneShape, inHole = false): boolean {
+  if (shape.hidden || isNonSolidShape(shape)) return false;
+  const hole = inHole || Boolean(shape.hole);
+  if (shape.groupOperation !== "bundle" || !shape.groupedShapes?.length || keptWholeForItsDeform(shape)) return hole;
+  return shape.groupedShapes.some((part) => hasVisibleHole(part, hole));
+}
+
+/** `shapes` with the loose holes of the rest of the design, which cut them in the export too; of a bundle its holes alone, not its bodies. */
+export function withLooseHoles(shapes: readonly WorkplaneShape[], design: readonly WorkplaneShape[]): WorkplaneShape[] {
+  return [...shapes, ...visibleHoles(looseHolesFor(shapes, design))];
 }
 
 /** What a check of only `shapes` takes from the rest of the design: the lids and boxes that belong to them, and the loose holes. */
