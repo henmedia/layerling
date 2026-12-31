@@ -19,6 +19,8 @@ import type { WorkplaneShape, WorkplaneWorkspaceSettings } from "@/types/layerli
 /* The light letters window: what it shows of the sign, what it says about the LED strip, and what it hands over. */
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+// jsdom lays nothing out and cannot scroll to an entry of a list.
+Element.prototype.scrollIntoView ??= () => {};
 
 const kernel = vi.hoisted(() => ({ runtime: null as Promise<unknown> | null }));
 vi.mock("@/lib/editorMeshCore", async (original) => ({ ...(await original<typeof import("@/lib/editorMeshCore")>()), getManifoldRuntime: () => kernel.runtime }));
@@ -247,6 +249,27 @@ describe("light letters in the library", () => {
     // What somebody called a body themselves, or a part of a cupboard, stays.
     expect(displayShapeNameIn("de", part("Cover A", true))).toBe("Cover A");
     expect(displayShapeNameIn("de", part("Front door"))).toBe("Front door");
+  });
+
+  it("let an Escape on the closed font list through to the window, and keep one that closes the list", async () => {
+    const { host } = mount();
+    await settle();
+    const button = host.querySelector<HTMLButtonElement>(".font-picker-button")!;
+    const reached: boolean[] = [];
+    const listen = () => reached.push(true);
+    window.addEventListener("keydown", listen);
+    const escape = () => act(async () => { button.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true })); });
+    try {
+      await escape();
+      expect(reached).toHaveLength(1);
+      await act(async () => button.click());
+      expect(document.querySelector("[role=listbox]")).not.toBeNull();
+      await escape();
+      expect(document.querySelector("[role=listbox]")).toBeNull();
+      expect(reached).toHaveLength(1);
+    } finally {
+      window.removeEventListener("keydown", listen);
+    }
   });
 
   it("let Escape close the window for one's own fonts first, and a window opened anew stop what was being built", () => {
