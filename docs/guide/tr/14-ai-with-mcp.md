@@ -173,6 +173,7 @@ Yapay zekâ, düzenleyicideki kendi kullanımınızla aynı yol üzerinden sizin
 | `layerling_pipe_test_rings` | {{ui:shape.pipeFitting}}: {{ui:pipeFitting.testRings}} |
 | `layerling_check_print` | baskıdan önce nelerin ters gideceğini kontrol eder: nozul için çok ince duvarlar, havada asılı parçalar, tablayla küçük temas alanı, çıkıntılar ve açık ağlar (Baskı kontrolü) |
 | `layerling_check_layers` | baskıyı katmanlara böler ve katman katman nelerin ters gideceğini listeler: çıkıntılar, desteksiz yerler, köprüler, ince duvarlar, küçük adacıklar, tablanın içine giren parça (Baskı analizi) |
+| `layerling_final_check` | yapay zekâ bir tasarıma bitti demeden önceki son adım: üç kontrolü (boşluk, baskı, katmanlar) görünen her nesnede çalıştırır, istenen ölçüleri karşılaştırır ve neyin yanlış olduğunu, neye karar verilmesi gerektiğini ve neyin kontrol edilmediğini listeler |
 | `layerling_split_bolt` | bir vidayı veya dişli çubuğu ekseni boyunca uzunlamasına ikiye böler ve baskı için her iki yarıyı kesim yüzeyleri üzerine yatırır, isteğe bağlı olarak merkezleme pimleriyle birlikte |
 | `layerling_add_reference_points` | nesnelerin merkezine, köşelerine, kenar ortalarına veya tam konumlara şekillerin yapışacağı referans noktaları işaretler |
 | `layerling_list_reference_points` | referans noktalarını kimlikleri ve konumlarıyla listeler |
