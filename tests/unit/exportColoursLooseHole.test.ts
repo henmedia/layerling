@@ -6,8 +6,8 @@ import * as THREE from "three";
 import { beforeAll, describe, expect, it } from "vitest";
 import { coloredGroupAsPaintedBody, meshExportFileInColors } from "@/components/workplane/groupColorsAsPaint";
 import { coloredSolid, cutterInPartColors, partSolids, partsSharingGround } from "@/lib/colorsThroughCuts";
-import { buildGroupedShapeFromSelection, groupedShape, restoreGroupedChildren, visibleExportShapes, widenedCutterMesh } from "@/lib/editorBooleans";
-import { setManifoldAssetBase } from "@/lib/editorMeshCore";
+import { buildGroupedShapeFromSelection, colorSeparatedExportMeshes, groupedShape, restoreGroupedChildren, visibleExportShapes, widenedCutterMesh } from "@/lib/editorBooleans";
+import { meshForShape, setManifoldAssetBase } from "@/lib/editorMeshCore";
 import { rememberManifoldRuntime } from "@/lib/manifoldHandle";
 import type { MeshExportOptions } from "@/lib/meshExportFile";
 import type { PaintStroke } from "@/lib/paint";
@@ -307,6 +307,17 @@ describe("colours through the kernel (colorsThroughCuts.ts)", () => {
     geometry.computeBoundingBox();
     return { probe: new THREE.Mesh(geometry, new THREE.MeshBasicMaterial({ side: THREE.DoubleSide })), box: geometry.boundingBox!, color: shape.color };
   };
+
+  it("a group stays joined when its colours cannot be told", async () => {
+    const group = uncutGroup([label(), plate()]);
+    const pile = meshForShape(group);
+    const joined = await colorSeparatedExportMeshes([group], [pile], [false], { painted: true });
+    const fault = await colorSeparatedExportMeshes([group], [pile], [false], { painted: true, partsOf: () => { throw new Error("no colours"); } });
+    expect(joined.gescheitert).toBe(0);
+    expect(fault.gescheitert).toBe(0);
+    expect(joined.meshes[0].faces.length).not.toBe(pile.faces.length);
+    expect(fault.meshes[0].faces.length).toBe(joined.meshes[0].faces.length);
+  });
 
   it("two bodies that touch along an edge are read whole, each colour a run", () => {
     const two = [body("a", RED, 0), body("b", BLUE, 20, { z: 20 })].map((shape) => viewSurface([shape]).positions);

@@ -3720,13 +3720,19 @@ function withWallColors(mesh: MeshData, colors: readonly (string | undefined)[],
  * where it would not be the same body.
  */
 function flushGroupInColors(runtime: ManifoldToplevel, shape: WorkplaneShape, pile: MeshData, joined: ManifoldSolid, partsOf: ExportPartsOf, created: ManifoldSolid[]): MeshData | null {
-  const parts = isPileOfSolids(shape) && hasOwnFaceColors(shape) ? partsOf(shape, true) : null;
-  const sharing = parts && partsSharingGround(parts);
-  if (!sharing?.some((earlier) => earlier.length > 0)) return null;
-  const colored = partsJoinedInColors(runtime, pile, parts!, sharing, partSolids(runtime, widenedCutterMesh, created), created);
-  if (!colored?.shared || !sameVolume(closedMeshVolume(colored.mesh.vertices, colored.mesh.faces), joined.volume())) return null;
-  rememberExportFaceColors(colored.mesh, colored.colors);
-  return colored.mesh;
+  try {
+    const parts = isPileOfSolids(shape) && hasOwnFaceColors(shape) ? partsOf(shape, true) : null;
+    const sharing = parts && partsSharingGround(parts);
+    if (!sharing?.some((earlier) => earlier.length > 0)) return null;
+    const colored = partsJoinedInColors(runtime, pile, parts!, sharing, partSolids(runtime, widenedCutterMesh, created), created);
+    if (!colored?.shared || !sameVolume(closedMeshVolume(colored.mesh.vertices, colored.mesh.faces), joined.volume())) return null;
+    rememberExportFaceColors(colored.mesh, colored.colors);
+    return colored.mesh;
+  } catch (error) {
+    // The colours of a join must not cost the join: it stays as it is without them, unless the kernel gave out.
+    if (noteManifoldFault(error)) throw error;
+    return null;
+  }
 }
 
 /**
