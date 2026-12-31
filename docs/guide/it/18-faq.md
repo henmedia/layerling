@@ -620,6 +620,12 @@ Il 3MF di layerling non contiene piatti propri: Bambu Studio e OrcaSlicer leggon
 
 Per saperne di più: [Esportare](chapter:files-and-saving#esportare)
 
+### Posso progettare qualcosa di più grande del piatto della mia stampante?
+
+Sì: in {{ui:workspace.title}}, sotto {{ui:workspace.workplane}}, l'elenco {{ui:workspace.size}} arriva a 2000 × 2000 mm, e in {{ui:workspace.width}} e {{ui:workspace.length}} puoi inserire fino a 5000 mm. Per stampare, crea prima una copia con {{ui:dashboard.openCopy}} nel menu del progetto nella pagina iniziale, perché i passi seguenti allontanano i pezzi tra loro. Nella copia scegli la tua stampante nello stesso punto, sotto {{ui:workspace.printer}}: ogni piatto di stampa ha allora la misura del suo. Seleziona un pezzo troppo grande e taglialo con {{ui:split.modeFit}} in {{ui:editor.tool.split}}. Poi, senza nulla di selezionato, fai clic su {{ui:editor.tool.buildPlates}} e, nella barra, su {{ui:plates.arrange}}; ciò che non entra in un piatto resta dov'è, e [[D]] appoggia i pezzi selezionati rimasti in aria.
+
+Per saperne di più: [Piatti di stampa](chapter:view-and-workplane#piatti-di-stampa)
+
 ### Come arrivano i miei colori nello slicer?
 
 Esporta in 3MF. Ogni corpo mantiene il suo colore, e un corpo dipinto in più colori porta la pittura sulle sue facce. All’apertura, Bambu Studio e OrcaSlicer chiedono come abbinare i colori ai tuoi filamenti. Ogni corpo arriva con il filamento del suo colore, che puoi cambiare nello slicer; un corpo di più colori ha anche le facce dipinte con i loro filamenti, così anche OrcaSlicer e gli slicer basati su di esso riprendono quei colori. La finestra di esportazione elenca i colori in {{ui:export.colors.title}}, numerati nell'ordine in cui lo slicer li trasforma nei filamenti 1, 2, 3 …: se nella stampa i colori escono scambiati, controlla quale filamento ha avuto ogni numero. Due colori quasi uguali diventano comunque due filamenti; {{ui:export.colors.merge}} li unisce in uno.

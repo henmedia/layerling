@@ -620,6 +620,12 @@ Le 3MF de layerling ne contient pas de plateaux propres : Bambu Studio et OrcaSl
 
 Pour en savoir plus : [Exportation](chapter:files-and-saving#exportation)
 
+### Puis-je concevoir quelque chose de plus grand que le plateau de mon imprimante ?
+
+Oui : dans {{ui:workspace.title}}, sous {{ui:workspace.workplane}}, la liste {{ui:workspace.size}} va jusqu'à 2000 × 2000 mm, et {{ui:workspace.width}} et {{ui:workspace.length}} acceptent chacune jusqu'à 5000 mm. Pour imprimer, faites d'abord une copie avec {{ui:dashboard.openCopy}} dans le menu du design sur la page d'accueil, car les étapes suivantes écartent les pièces. Dans la copie, choisissez votre imprimante au même endroit, sous {{ui:workspace.printer}} : chaque plateau d'impression a alors la taille du sien. Sélectionnez une pièce trop grande et découpez-la avec {{ui:split.modeFit}} dans {{ui:editor.tool.split}}. Ensuite, sans rien sélectionner, cliquez sur {{ui:editor.tool.buildPlates}} puis, dans la barre, sur {{ui:plates.arrange}} ; ce qui ne tient pas sur un plateau reste en place, et [[D]] pose les pièces sélectionnées qui flottent en l'air.
+
+Pour en savoir plus : [Plateaux d'impression](chapter:view-and-workplane#plateaux-d-impression)
+
 ### Comment mes couleurs arrivent-elles dans le trancheur ?
 
 Exportez en 3MF. Chaque corps garde sa couleur, et un corps peint en plusieurs couleurs porte la peinture sur ses faces. À l'ouverture, Bambu Studio et OrcaSlicer demandent comment faire correspondre les couleurs à vos filaments. Chaque corps arrive avec le filament de sa couleur, que vous pouvez changer dans le trancheur ; un corps de plusieurs couleurs a aussi ses faces peintes avec leurs filaments, si bien qu'OrcaSlicer et les trancheurs qui en dérivent reprennent eux aussi ces couleurs. La fenêtre d'export liste les couleurs sous {{ui:export.colors.title}}, numérotées dans l'ordre où le trancheur en fait les filaments 1, 2, 3 … : si des couleurs sortent inversées à l'impression, vérifiez quel filament chaque numéro a reçu. Deux couleurs presque identiques donnent quand même deux filaments ; {{ui:export.colors.merge}} les réunit en une seule.
