@@ -388,4 +388,75 @@ describe("audit gp40-04: real OCCT + Manifold interplay session", () => {
     expect(container!.querySelector(".edge-modifier-quick-actions")).toBeTruthy();
     expect(await volume()).toBeLessThan(12_500);
   });
+
+  const button = (name: RegExp) => {
+    const found = [...container!.querySelectorAll("button")].find((one) => name.test(one.getAttribute("aria-label") ?? one.textContent ?? ""));
+    expect(found, String(name)).toBeTruthy();
+    return found!;
+  };
+  const press = async (name: RegExp) => { await act(async () => button(name).click()); };
+  const pause = async (ms: number) => { await act(async () => { await new Promise((resolve) => setTimeout(resolve, ms)); }); };
+  const edgeToolOpen = () => Boolean(container!.querySelector(".edge-modifier-quick-actions"));
+  /** Until the walls are made again, and then as long as a tool that waited for them would take to open. */
+  const wallsDone = async (volume: () => Promise<number>) => {
+    const until = Date.now() + 60_000;
+    while (await volume() > 12_500 && Date.now() < until) await pause(50);
+    expect(await volume()).toBeLessThan(12_500);
+    await pause(700);
+  };
+
+  it("calls the waiting edge tool off with its button, another tool or undo (audit gp50)", { timeout: 200_000 }, async () => {
+    for (const other of [/^Fillet/, /^Mirror$/]) {
+      const { editor, id, volume } = await doubledCup();
+      await editor.run("select_objects", { ids: [id] });
+      await press(/^Fillet/);
+      await press(other);
+      await wallsDone(volume);
+      expect(edgeToolOpen(), String(other)).toBe(false);
+    }
+    const { editor, id } = await doubledCup();
+    await editor.run("select_objects", { ids: [id] });
+    await press(/^Fillet/);
+    await editor.key("z", { ctrlKey: true });
+    await pause(2500);
+    expect((await editor.getScene()).rawShapes.find((shape) => shape.id === id)!.width).toBeCloseTo(36, 3);
+    expect(edgeToolOpen()).toBe(false);
+  });
+
+  it("calls the waiting edge tool off with Esc and keeps the selection (audit gp50)", { timeout: 120_000 }, async () => {
+    const { editor, id, volume } = await doubledCup();
+    await editor.run("select_objects", { ids: [id] });
+    await press(/^Fillet/);
+    await editor.key("Escape");
+    await wallsDone(volume);
+    expect(edgeToolOpen()).toBe(false);
+    expect((await editor.getScene()).selectedIds).toEqual([id]);
+  });
+
+  it("does not open a refused edge tool later (audit gp50)", { timeout: 120_000 }, async () => {
+    const { editor, id } = await doubledCup();
+    await editor.run("select_objects", { ids: [id] });
+    await press(/^Fillet/);
+    await editor.run("update_object", { id, locked: true });
+    await pause(1500);
+    await editor.run("update_object", { id, locked: false });
+    await pause(2500);
+    expect(edgeToolOpen()).toBe(false);
+  });
+
+  it("opens the edge tool from an open Hollow panel once the walls are made again (audit gp50)", { timeout: 120_000 }, async () => {
+    const { editor, id, volume } = await doubledCup();
+    await editor.run("select_objects", { ids: [id] });
+    await press(/^Hollow/);
+    await press(/^Fillet/);
+    await wallsDone(volume);
+    expect(edgeToolOpen()).toBe(true);
+  });
+
+  it("makes the walls again before Delete face reads the faces (audit gp50)", { timeout: 120_000 }, async () => {
+    const { editor, id, volume } = await doubledCup();
+    await editor.run("select_objects", { ids: [id] });
+    await press(/^Delete face/);
+    await wallsDone(volume);
+  });
 });
