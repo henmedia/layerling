@@ -2877,6 +2877,7 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "status.shapeLockRefusedInner": "Ryhmän sisällä olevan osan ”{name}” muoto on lukittu: sitä voi siirtää ja kääntää, mutta ei muuttaa (Ctrl+Shift+L avaa lukituksen)",
   "status.shapeLockHeld": "Kohteen ”{name}” muoto on lukittu: sen koko, asetukset ja nimi pysyvät ennallaan",
   "status.selectionToHole": "Valinta muutettu reiäksi",
+  "status.selectionToHoleWithRoom": "Valinta muutettu reiäksi. {shape}: {room} suurempi joka sivulta ({setting})",
   "status.selectionTransparent": "Valinta muutettu läpikuultavaksi",
   "status.selectionOpaque": "Valinta muutettu peittäväksi",
   "status.selectionMulticolor": "Valitun ryhmän jokainen osa näyttää oman värinsä",

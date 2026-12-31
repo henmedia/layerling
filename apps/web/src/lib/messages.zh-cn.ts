@@ -2845,6 +2845,7 @@ export const MESSAGES_ZH_CN: Partial<Record<MessageKey, string>> = {
   "status.shapeLockRefusedInner": "此分组中的“{name}”已锁定形状：可以移动和旋转，但不能更改（Ctrl+Shift+L 解锁）",
   "status.shapeLockHeld": "“{name}”的形状已锁定：尺寸、设置和名称保持不变",
   "status.selectionToHole": "已将选中项改为孔",
+  "status.selectionToHoleWithRoom": "已将选中项改为孔。{shape}：每边增大 {room}（{setting}）",
   "status.selectionTransparent": "已将选中项改为透视显示",
   "status.selectionOpaque": "已将选中项改为不透明",
   "status.selectionMulticolor": "所选分组的每个部件显示各自颜色",

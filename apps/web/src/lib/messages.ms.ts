@@ -2877,6 +2877,7 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "status.shapeLockRefusedInner": "Bentuk \"{name}\" dalam kumpulan ini dikunci: ia boleh dialih dan diputar, tetapi tidak boleh diubah (Ctrl+Shift+L membukanya)",
   "status.shapeLockHeld": "Bentuk “{name}” dikunci: saiz, tetapan dan namanya kekal",
   "status.selectionToHole": "Pilihan ditukar kepada lubang",
+  "status.selectionToHoleWithRoom": "Pilihan ditukar kepada lubang. {shape}: {room} lebih besar pada setiap sisi ({setting})",
   "status.selectionTransparent": "Pilihan ditukar kepada lutsinar",
   "status.selectionOpaque": "Pilihan ditukar kepada legap",
   "status.selectionMulticolor": "Setiap bahagian dalam kumpulan terpilih memaparkan warnanya sendiri",

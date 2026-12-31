@@ -202,6 +202,7 @@ import { honeycombReplacementParts } from "@/lib/honeycombMigration";
 import { groupNeedsThreadRecut, threadRecutGroup } from "@/lib/groupThreadRecut";
 import { groupsStretchedInstead, groupsToKeepParts, keptPartsGroup } from "@/lib/groupKeepParts";
 import { offersGroupResize } from "@/lib/groupScale";
+import { holeRoomSummary } from "@/lib/holeRoom";
 import { addCustomFontFile, customFontErrorMessage } from "@/lib/customFontFile";
 import { onFontManagerRequested } from "@/lib/fontManagerEvents";
 import { customFontList, fontChangeCount, onCustomFontsChanged, textFontLabel, textFontsLoaded } from "@/lib/textFonts";
@@ -1886,6 +1887,20 @@ function rebuiltParametricShape(shape: WorkplaneShape, patch: Partial<WorkplaneS
     x: targetX,
     z: targetZ,
     elevation: targetElevation,
+  });
+}
+
+/** What to say when shapes with a clearance of their own become holes: how much larger they are now (#3258); null for all others. */
+function holeRoomNotice(shapes: readonly WorkplaneShape[], workspace: WorkplaneWorkspaceSettings): string | null {
+  const grown = holeRoomSummary(shapes);
+  if (!grown) return null;
+  // Whatever accuracy is shown, a clearance is told to the hundredth of a millimetre: 0.15 mm would read 0.2, or 0 in inches.
+  const digits = lengthDisplayUnit(workspace).label === "mm" ? 2 : 4;
+  const length = (value: number) => formatLengthWithUnit(value, { ...workspace, accuracy: digits as MeasurementAccuracy });
+  return t("status.selectionToHoleWithRoom", {
+    shape: grown.kinds.map((kind) => t(`shape.${kind}`)).join(", "),
+    room: length(grown.min) === length(grown.max) ? length(grown.max) : `${length(grown.min)} – ${length(grown.max)}`,
+    setting: t(grown.kinds[0] === "dovetail" ? "prop.dovetailClearance" : "prop.profileBarClearance"),
   });
 }
 
@@ -10717,7 +10732,9 @@ export function LayerlingEditor({
 
       const { changed, next } = applyPatch(shapesRef.current);
       if (changed) {
-        commitShapes(next, selectedIdsRef.current);
+        // The Hole button in the settings says it too when the part grows by its clearance (#3258).
+        const becomesHole = cleanedPatch.hole === true && patchTarget && !patchTarget.hole;
+        commitShapes(next, selectedIdsRef.current, becomesHole ? holeRoomNotice([patchTarget], workspaceSettingsRef.current) ?? undefined : undefined);
       }
     },
     [commitShapes, scheduleRevolveShapeUpdate, scheduleSketchFillUpdate, setNotice, settleVases],
@@ -18055,7 +18072,7 @@ export function LayerlingEditor({
             : shape,
         ),
         selectedIds,
-        hole ? t("status.selectionToHole") : t("status.selectionToSolid"),
+        hole ? holeRoomNotice(targets, workspaceSettingsRef.current) ?? t("status.selectionToHole") : t("status.selectionToSolid"),
       );
     },
     [liveSelection, refuseLockedSelection, commitShapes, refuseBodyLockedSelection],

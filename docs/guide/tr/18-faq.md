@@ -390,6 +390,12 @@ Yeniden boyutlandırılan bir grup, sanki lastik üzerine çizilmiş gibi içind
 
 Daha fazla bilgi: [Grubu yeniden boyutlandırma: delikleri ve küçük parçaları koruma](chapter:solids-and-holes#resizing-a-group-keeping-holes-and-small-parts)
 
+### Kırlangıç kuyruğunu deliğe çevirdiğimde neden büyüyor?
+
+Diğer yarısı içine kayabilsin diye: {{ui:shape.dovetail}} delik olduğunda her kenarda {{ui:prop.dovetailClearance}} değeri kadar büyür; bu değer başlangıçta 0,2 mm'dir. Gösterilen genişlik ve uzunluk katı gövdeninki olarak kalır. {{ui:shape.profileBar}} için de aynısı geçerlidir. Yalnızca bir yamuk istiyorsanız {{ui:prop.dovetailClearance}} değerini 0 yapın; delik katı gövdeyle tam aynı boyutta olur. Parça bir gruptaysa grubu {{ui:group.edit}} ile açın ve değiştirmek için parçayı seçin.
+
+Daha fazla bilgi: [Kırlangıç kuyruğu](chapter:threads-and-mechanics#k-rlang-c-kuyrugu)
+
 ### Bir grubu büyüttüğümde dişim neden aynı boyutta kalıyor?
 
 Bir plakadaki ya da etrafında yuvarlak bir duvar olmayan diş, vidanın uymaya devam etmesi için boyutunu korur. Kavanoz ya da kapak gibi yuvarlak bir gövdenin duvarındaki diş ise, grubu eksene dik iki yönde eşit büyüttüğünüzde gövdeyle birlikte çap olarak büyür. Adımı aynı kalır. İki yarıyı (kavanoz ve kapak) aynı şekilde boyutlandırın, böylece birbirine uymaya devam eder. Çapı kendiniz belirlemek isterseniz grubu açın veya grubu çözün, dişi seçin ve çapı yazın.

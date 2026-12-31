@@ -2845,6 +2845,7 @@ export const MESSAGES_ZH_TW: Partial<Record<MessageKey, string>> = {
   "status.shapeLockRefusedInner": "此群組中的「{name}」已鎖定形狀：可以移動和旋轉，但不能變更（Ctrl+Shift+L 解鎖）",
   "status.shapeLockHeld": "「{name}」的形狀已鎖定：尺寸、設定和名稱保持不變",
   "status.selectionToHole": "已將選取項目改為孔",
+  "status.selectionToHoleWithRoom": "已將選取項目改為孔。{shape}：每邊增大 {room}（{setting}）",
   "status.selectionTransparent": "已將選取項目改為透視",
   "status.selectionOpaque": "已將選取項目改為不透明",
   "status.selectionMulticolor": "選取的群組中，每個零件顯示各自的顏色",

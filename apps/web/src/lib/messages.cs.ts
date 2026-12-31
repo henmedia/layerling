@@ -3202,6 +3202,7 @@ export const MESSAGES_CS: Record<MessageKey, string> & Partial<Record<PluralMess
   "status.shapeLockOn": "Tvar zamčen: dál se dá posouvat, otáčet a slučovat, ale zachová si velikost a nastavení",
   "status.shapeLockOff": "Tvar odemčen",
   "status.selectionToHole": "Výběr přepnut na odečítací tělesa",
+  "status.selectionToHoleWithRoom": "Výběr přepnut na odečítací tělesa. {shape}: na každé straně o {room} větší ({setting})",
   "status.selectionToSolid": "Výběr přepnut na plná tělesa",
   "status.selectionRaisedBy": "Výběr byl posunut nahoru o {distance}",
   "status.selectionLoweredBy": "Výběr byl posunut dolů o {distance}",

@@ -390,6 +390,12 @@ Un gruppo che viene ridimensionato allunga tutto quello che contiene, come se fo
 
 Per saperne di più: [Ridimensionare un gruppo: mantenere fori e parti piccole](chapter:solids-and-holes#ridimensionare-un-gruppo-mantenere-fori-e-parti-piccole)
 
+### Perché la mia coda di rondine diventa più grande quando la trasformo in foro?
+
+Perché l'altra metà possa scorrervi dentro: come foro, una {{ui:shape.dovetail}} cresce su ogni lato del valore {{ui:prop.dovetailClearance}}, 0,2 mm all'inizio. La larghezza e la lunghezza mostrate restano quelle del solido. Lo stesso vale per la forma {{ui:shape.profileBar}}. Se ti serve solo un trapezio, imposta {{ui:prop.dovetailClearance}} su 0: il foro sarà grande esattamente come il solido. Se la parte è in un gruppo, aprilo con {{ui:group.edit}} e selezionala per modificarla.
+
+Per saperne di più: [Coda di rondine](chapter:threads-and-mechanics#coda-di-rondine)
+
 ### Perché la mia filettatura resta della stessa misura quando ingrandisco un gruppo?
 
 Una filettatura in una piastra o senza una parete tonda attorno mantiene la sua misura così la vite entra ancora. Una filettatura sulla parete di un corpo tondo, come un barattolo o un coperchio, cresce di diametro insieme al corpo quando ingrandisci il gruppo allo stesso modo in entrambe le direzioni trasversali all'asse. Il passo resta uguale. Ridimensiona entrambe le metà (barattolo e coperchio) allo stesso modo perché continuino a combaciare. Se vuoi impostare il diametro da solo, apri il gruppo o separalo, seleziona la filettatura e digita il diametro.

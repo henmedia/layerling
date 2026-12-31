@@ -2959,6 +2959,7 @@ export const MESSAGES_HE: Partial<Record<MessageKey | PluralMessageKey, string>>
   "status.shapeLockRefusedInner": "הצורה של «{name}» בתוך קבוצה זו נעולה: ניתן להזיז ולסובב אותה, אך לא לשנות (Ctrl+Shift+L מבטל את הנעילה)",
   "status.shapeLockHeld": "ל«{name}» יש צורה נעולה: הגודל, ההגדרות והשם שלו נשארים כמו שהם",
   "status.selectionToHole": "הבחירה הפכה לחור",
+  "status.selectionToHoleWithRoom": "הבחירה הפכה לחור. {shape}: גדול יותר ב-{room} בכל צד ({setting})",
   "status.selectionTransparent": "הבחירה הפכה לשקופה",
   "status.selectionOpaque": "הבחירה הפכה לאטומה",
   "status.selectionMulticolor": "כל חלק בקבוצה הנבחרת מציג את הצבע שלו",

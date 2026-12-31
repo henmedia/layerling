@@ -390,6 +390,12 @@ A group that is resized stretches everything in it, as if it were drawn on rubbe
 
 More: [Resizing a group: keeping holes and small parts](chapter:solids-and-holes#resizing-a-group-keeping-holes-and-small-parts)
 
+### Why does my dovetail get larger when I make it a hole?
+
+So the other half slides in: as a hole, a {{ui:shape.dovetail}} grows by its {{ui:prop.dovetailClearance}} on each side, 0.2 mm at first. The width and length shown stay those of the solid. The {{ui:shape.profileBar}} does the same. If you only want a trapezoid, set {{ui:prop.dovetailClearance}} to 0, and the hole is exactly as large as the solid. In a group, open it with {{ui:group.edit}} and select the part to change it.
+
+More: [Dovetail](chapter:threads-and-mechanics#dovetail)
+
 ### Why does my thread stay the same size when I make a group larger?
 
 A thread in a plate or without a round wall around it keeps its size so the screw still fits. A thread on the wall of a round body, such as a jar or a lid, grows with it in diameter when you resize the group equally in both directions across its axis. Its pitch stays the same. Resize both halves (jar and lid) alike so they still fit together. To set the diameter yourself, open the group or ungroup it, select the thread and type the diameter.

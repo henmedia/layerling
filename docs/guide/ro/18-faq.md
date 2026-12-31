@@ -390,6 +390,12 @@ Un grup redimensionat întinde tot ce conține, ca și cum ar fi desenat pe cauc
 
 Mai mult: [Redimensionarea unui grup: păstrarea găurilor și a pieselor mici](chapter:solids-and-holes#resizing-a-group-keeping-holes-and-small-parts)
 
+### De ce se mărește coada de rândunică atunci când o transform în gaură?
+
+Pentru ca cealaltă jumătate să poată aluneca înăuntru: ca gaură, o {{ui:shape.dovetail}} crește pe fiecare latură cu valoarea {{ui:prop.dovetailClearance}}, la început 0,2 mm. Lățimea și lungimea afișate rămân cele ale solidului. La fel se comportă și {{ui:shape.profileBar}}. Dacă vrei doar un trapez, setează {{ui:prop.dovetailClearance}} la 0, iar gaura va fi exact cât solidul. Dacă piesa se află într-un grup, deschide-l cu {{ui:group.edit}} și selectează piesa pentru a o modifica.
+
+Mai mult: [Coadă de rândunică](chapter:threads-and-mechanics#coada-de-randunica)
+
 ### De ce își păstrează filetul meu aceeași mărime când măresc un grup?
 
 Un filet într-o placă sau fără un perete rotund în jurul lui își păstrează mărimea, ca șurubul să se potrivească în continuare. Un filet aflat pe peretele unui corp rotund, cum ar fi un borcan sau un capac, crește în diametru odată cu el când mărești grupul la fel în ambele direcții transversale pe axă. Pasul rămâne același. Redimensionează ambele jumătăți (borcanul și capacul) la fel, ca să se potrivească în continuare. Dacă vrei să alegi tu diametrul, deschide grupul sau degrupează-l, selectează filetul și scrie diametrul.

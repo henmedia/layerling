@@ -2890,6 +2890,7 @@ export const MESSAGES_EN = {
   "status.shapeLockRefusedInner": "\"{name}\" inside this group has its shape locked: it can be moved and turned, but not changed (Ctrl+Shift+L unlocks it)",
   "status.shapeLockHeld": "\"{name}\" has its shape locked: its size, settings and name stay as they are",
   "status.selectionToHole": "Changed selection to hole",
+  "status.selectionToHoleWithRoom": "Changed selection to hole. {shape}: {room} larger on each side ({setting})",
   "status.selectionTransparent": "Changed selection to see-through",
   "status.selectionOpaque": "Changed selection to opaque",
   "status.selectionMulticolor": "Each part of the selected group shows its own colour",

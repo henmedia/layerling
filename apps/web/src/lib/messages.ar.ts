@@ -3200,6 +3200,7 @@ export const MESSAGES_AR: Partial<Record<MessageKey | PluralMessageKey, string>>
   "status.shapeLockRefusedInner": "شكل \"{name}\" داخل هذه المجموعة مقفل: يمكن نقله وتدويره، لكن لا يمكن تغييره (Ctrl+Shift+L يفك قفله)",
   "status.shapeLockHeld": "شكل \"{name}\" مقفل: يبقى حجمه وإعداداته واسمه كما هي",
   "status.selectionToHole": "تم تغيير التحديد إلى ثقب",
+  "status.selectionToHoleWithRoom": "تم تغيير التحديد إلى ثقب. {shape}: أكبر بمقدار {room} من كل جانب ({setting})",
   "status.selectionTransparent": "تم تغيير التحديد إلى شفاف",
   "status.selectionOpaque": "تم تغيير التحديد إلى معتم",
   "status.selectionMulticolor": "كل جزء من المجموعة المحددة يظهر بلونه الخاص",

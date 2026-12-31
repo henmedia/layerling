@@ -2889,6 +2889,7 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "status.shapeLockRefusedInner": "De vorm van \"{name}\" in deze groep is vergrendeld: deze kan worden verplaatst en gedraaid, maar niet gewijzigd (Ctrl+Shift+L ontgrendelt)",
   "status.shapeLockHeld": "Van \"{name}\" is de vorm vergrendeld: maat, instellingen en naam blijven zoals ze zijn",
   "status.selectionToHole": "Selectie omgezet naar gat",
+  "status.selectionToHoleWithRoom": "Selectie omgezet naar gat. {shape}: aan elke kant {room} groter ({setting})",
   "status.selectionTransparent": "Selectie doorzichtig gemaakt",
   "status.selectionOpaque": "Selectie ondoorzichtig gemaakt",
   "status.selectionMulticolor": "Elk onderdeel van de geselecteerde groep toont zijn eigen kleur",

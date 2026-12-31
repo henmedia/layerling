@@ -2877,6 +2877,7 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "status.shapeLockRefusedInner": "Bu gruptaki \"{name}\" parçasının şekli kilitli: taşınabilir ve döndürülebilir, ancak değiştirilemez (Ctrl+Shift+L kilidi açar)",
   "status.shapeLockHeld": "\"{name}\" şekli kilitli: boyutu, ayarları ve adı olduğu gibi kalır",
   "status.selectionToHole": "Seçim deliğe çevrildi",
+  "status.selectionToHoleWithRoom": "Seçim deliğe çevrildi. {shape}: her kenarda {room} daha büyük ({setting})",
   "status.selectionTransparent": "Seçim saydam yapıldı",
   "status.selectionOpaque": "Seçim opak yapıldı",
   "status.selectionMulticolor": "Seçili grubun her parçası kendi rengini gösteriyor",

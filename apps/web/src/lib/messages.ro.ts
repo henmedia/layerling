@@ -2954,6 +2954,7 @@ export const MESSAGES_RO: Partial<Record<MessageKey | PluralMessageKey, string>>
   "status.shapeLockRefusedInner": "Forma piesei „{name}” din acest grup este blocată: poate fi mutată și rotită, dar nu modificată (Ctrl+Shift+L o deblochează)",
   "status.shapeLockHeld": "„{name}” are forma blocată: mărimea, setările și numele rămân neschimbate",
   "status.selectionToHole": "Selecția a fost schimbată în gaură",
+  "status.selectionToHoleWithRoom": "Selecția a fost schimbată în gaură. {shape}: mai mare cu {room} pe fiecare latură ({setting})",
   "status.selectionTransparent": "Selecția a fost făcută transparentă",
   "status.selectionOpaque": "Selecția a fost făcută opacă",
   "status.selectionMulticolor": "Fiecare piesă din grupul selectat își arată propria culoare",

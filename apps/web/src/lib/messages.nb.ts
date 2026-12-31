@@ -2877,6 +2877,7 @@ export const MESSAGES_NB: Partial<Record<MessageKey, string>> = {
   "status.shapeLockRefusedInner": "Formen til «{name}» i denne gruppen er låst: den kan flyttes og roteres, men ikke endres (Ctrl+Shift+L låser den opp)",
   "status.shapeLockHeld": "«{name}» har formen låst: størrelse, innstillinger og navn forblir uendret",
   "status.selectionToHole": "Endret utvalget til hull",
+  "status.selectionToHoleWithRoom": "Endret utvalget til hull. {shape}: {room} større på hver side ({setting})",
   "status.selectionTransparent": "Endret utvalget til gjennomsiktig",
   "status.selectionOpaque": "Endret utvalget til ugjennomsiktig",
   "status.selectionMulticolor": "Hver del i den valgte gruppen viser sin egen farge",

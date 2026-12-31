@@ -92,7 +92,9 @@ import { createBrickGeometry } from "@/lib/brickGeometry";
 import { createBrailleGeometry } from "@/lib/brailleGeometry";
 import { pictureFrameSettingsKey } from "@/lib/pictureFrame/frameSettings";
 import { buildGroupDisplayMesh, drawnPartColorMeshes, groupCutsAsParts, groupOpensAsDrawn, restoreGroupedChildren } from "@/lib/editorBooleans";
-import { boundsForShapesOfVertices } from "@/lib/editorMeshCore";
+import { boundsForShapesOfVertices, localGroupBounds } from "@/lib/editorMeshCore";
+import { groupedContentScale } from "@/lib/groupScale";
+import { hasHoleRoom } from "@/lib/holeRoom";
 import { customFontRevision, fontChangeCount } from "@/lib/textFonts";
 import { rulerTicks } from "@/lib/rulerDimensions";
 import { horizontalPlacementWorkplane, placementWorkplaneFingerprint, placementWorkplaneIsBase, placementWorkplaneQuaternion, type PlacementWorkplane } from "@/lib/placementWorkplane";
@@ -4679,6 +4681,19 @@ export function enableAcceleratedMeshPicking(mesh: THREE.Mesh, geometry: THREE.B
   }
 }
 
+/**
+ * Whether a group's parts no longer fill the frame they were grouped in, because parts with a clearance of their own
+ * became holes or solids since (#3258). The merged mesh is fitted into the frame, so such a group is drawn from its parts.
+ */
+function outgrowsItsFrame(shape: WorkplaneShape): boolean {
+  if (!hasHoleRoom(shape)) return false;
+  const bounds = measuredForView(() => localGroupBounds(shape.groupedShapes ?? []));
+  const apart = (base: number | undefined, min: number, max: number) => base !== undefined && Math.abs(base - (max - min)) > 2e-3;
+  return apart(shape.groupedBaseWidth, bounds.minX, bounds.maxX)
+    || apart(shape.groupedBaseHeight, bounds.minY, bounds.maxY)
+    || apart(shape.groupedBaseDepth, bounds.minZ, bounds.maxZ);
+}
+
 export function createShapeObject(
   shape: WorkplaneShape,
   showEdges = false,
@@ -4714,7 +4729,7 @@ export function createShapeObject(
     // children remain untouched; until then (or if merging is unsupported) the established separate-part view stays.
     if (shape.groupOperation !== "bundle" && shape.groupOperation !== "hull" && shape.groupOperation !== "blend" && !shape.hole) {
       const visibleParts = shape.groupedShapes.filter((part) => !part.hidden);
-      const displayMesh = visibleParts.length === shape.groupedShapes.length ? displayMeshForGroup(shape) : null;
+      const displayMesh = visibleParts.length === shape.groupedShapes.length && !outgrowsItsFrame(shape) ? displayMeshForGroup(shape) : null;
       if (displayMesh) {
         const merged = createShapeObject({
           ...mergedGroupLook(shape),
@@ -4750,7 +4765,11 @@ export function createShapeObject(
       contentBox.union(new THREE.Box3(new THREE.Vector3(hidden.minX, hidden.minY, hidden.minZ), new THREE.Vector3(hidden.maxX, hidden.maxY, hidden.maxZ)));
     }
     const contentSize = contentBox.getSize(new THREE.Vector3());
-    content.scale.set(
+    // A part with a clearance of its own is larger as a hole than the frame it was grouped in: fitted into that frame,
+    // it was drawn squeezed and its neighbours too small, while the cut took all of them at their size (#3258). Such a
+    // group is stretched as its mesh is (groupedContentMesh).
+    if (hasHoleRoom(shape)) content.scale.set(...groupedContentScale(shape, measuredForView(() => localGroupBounds(shape.groupedShapes ?? []))));
+    else content.scale.set(
       shapeWidth(shape) / Math.max(0.001, contentSize.x),
       shape.height / Math.max(0.001, contentSize.y),
       shapeDepth(shape) / Math.max(0.001, contentSize.z),

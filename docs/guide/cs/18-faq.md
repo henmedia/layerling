@@ -390,6 +390,12 @@ Sloučení, jehož velikost měníte, natáhne všechno uvnitř, jako by bylo na
 
 Více: [Změna velikosti sloučení: výřezy a malé díly zůstanou](chapter:solids-and-holes#zmena-velikosti-slouceni-vyrezy-a-male-dily-zustanou)
 
+### Proč se rybinový spoj zvětší, když z něj udělám výřez?
+
+Aby do něj zapadla druhá polovina: jako výřez je {{ui:shape.dovetail}} na každé straně větší o hodnotu {{ui:prop.dovetailClearance}}, zpočátku 0,2 mm. Zobrazená šířka a délka zůstávají stejné jako u tělesa. Stejně se chová {{ui:shape.profileBar}}. Pokud potřebujete jen lichoběžník, nastavte {{ui:prop.dovetailClearance}} na 0 a výřez bude přesně stejně velký jako těleso. Je-li díl ve sloučení, otevřete ho pomocí {{ui:group.edit}} a díl vyberte.
+
+Více: [Rybinový spoj](chapter:threads-and-mechanics#rybinovy-spoj)
+
 ### Proč můj závit zůstává stejně velký, když zvětším skupinu?
 
 Závit v desce nebo bez kulaté stěny kolem sebe si zachová velikost, aby šroub dál seděl. Závit na stěně kulatého tělesa, například dózy nebo víčka, roste v průměru spolu s ním, když skupinu zvětšíte stejně v obou směrech napříč osou. Jeho stoupání zůstává stejné. Změňte velikost obou polovin (dózy i víčka) stejně, aby k sobě dál pasovaly. Chcete-li průměr nastavit ručně, otevřete skupinu nebo ji zrušte, vyberte závit a zadejte průměr.

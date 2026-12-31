@@ -390,6 +390,12 @@ STL、OBJ 和 3MF 只带来三角形，而边缘工具只能处理最多 4,000 �
 
 更多：[调整分组大小：保持孔和小零件](chapter:solids-and-holes#resizing-a-group-keeping-holes-and-small-parts)
 
+### 为什么把燕尾改为孔后会变大？
+
+这样另一半才能滑进去：{{ui:shape.dovetail}}作为孔时，每边会按{{ui:prop.dovetailClearance}}增大，初始为 0.2 mm。显示的宽度和长度仍是实体的尺寸。{{ui:shape.profileBar}}也是如此。如果只需要一个梯形，请把{{ui:prop.dovetailClearance}}设为 0，孔就与实体完全一样大。如果零件在分组中，请用{{ui:group.edit}}打开分组，再选中该零件进行修改。
+
+更多：[燕尾](chapter:threads-and-mechanics#dovetail)
+
 ### 为什么把群组调大时，我的螺纹尺寸保持不变？
 
 位于平板中或周围没有圆壁的螺纹会保持原尺寸，让螺丝依然合适。贴在圆形物体（例如罐子或盖子）壁面上的螺纹，当你把群组在垂直于轴线的两个方向等比例调大时，直径会随它一起变大。螺距保持不变。把两半（罐子和盖子）按同样方式调整大小，它们就能继续旋合。如果想自己设定直径，请打开群组或取消编组，选中螺纹后输入直径。

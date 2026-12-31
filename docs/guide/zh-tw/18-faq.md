@@ -390,6 +390,12 @@ STL、OBJ 和 3MF 只帶來三角形，而邊緣工具只能處理最多 4,000 �
 
 更多：[調整群組大小：保留孔與小零件](chapter:solids-and-holes#resizing-a-group-keeping-holes-and-small-parts)
 
+### 為什麼把燕尾改為孔後會變大？
+
+這樣另一半才能滑進去：{{ui:shape.dovetail}}作為孔時，每邊會依{{ui:prop.dovetailClearance}}增大，起始值為 0.2 mm。顯示的寬度和長度仍是實體的尺寸。{{ui:shape.profileBar}}也是如此。如果只需要一個梯形，請把{{ui:prop.dovetailClearance}}設為 0，孔就與實體完全一樣大。如果零件在群組中，請用{{ui:group.edit}}開啟群組，再選取該零件進行修改。
+
+更多：[燕尾](chapter:threads-and-mechanics#dovetail)
+
 ### 為什麼把群組調大時，我的螺紋尺寸保持不變？
 
 位於平板中或周圍沒有圓壁的螺紋會保持原尺寸，讓螺絲依然合適。貼在圓形物體（例如罐子或蓋子）壁面上的螺紋，當你把群組在垂直於軸線的兩個方向等比例調大時，直徑會隨它一起變大。螺距保持不變。把兩半（罐子和蓋子）按同樣方式調整大小，它們就能繼續旋合。如果想自己設定直徑，請開啟群組或取消群組，選取螺紋後輸入直徑。

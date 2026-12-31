@@ -3084,6 +3084,7 @@ export const MESSAGES_RU: Partial<Record<MessageKey | PluralMessageKey, string>>
   "status.shapeLockRefusedInner": "Форма детали «{name}» внутри этой группы заблокирована: её можно перемещать и поворачивать, но не изменять (Ctrl+Shift+L снимает блокировку)",
   "status.shapeLockHeld": "У «{name}» заблокирована форма: размер, настройки и имя остаются прежними",
   "status.selectionToHole": "Выделение превращено в отверстие",
+  "status.selectionToHoleWithRoom": "Выделение превращено в отверстие. {shape}: больше на {room} с каждой стороны ({setting})",
   "status.selectionTransparent": "Выделение сделано прозрачным",
   "status.selectionOpaque": "Выделение сделано непрозрачным",
   "status.selectionMulticolor": "Каждая часть выбранной группы показана своим цветом",

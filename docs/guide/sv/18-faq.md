@@ -390,6 +390,12 @@ En grupp som får ny storlek sträcker ut allt i den, som om det vore ritat på 
 
 Mer: [Ändra storlek på en grupp: behålla hål och små delar](chapter:solids-and-holes#aendra-storlek-pa-en-grupp-behalla-hal-och-sma-delar)
 
+### Varför blir min laxstjärt större när jag gör den till ett hål?
+
+För att den andra halvan ska kunna glida in: som hål blir en {{ui:shape.dovetail}} större på varje sida med värdet i {{ui:prop.dovetailClearance}}, 0,2 mm från början. Bredden och längden som visas är fortfarande den solida formens. Samma sak gäller {{ui:shape.profileBar}}. Behöver du bara en trapets ställer du {{ui:prop.dovetailClearance}} på 0, så blir hålet exakt lika stort som den solida formen. Sitter delen i en grupp öppnar du den med {{ui:group.edit}} och markerar delen.
+
+Mer: [Laxstjärt](chapter:threads-and-mechanics#laxstjaert)
+
 ### Varför behåller min gänga samma storlek när jag gör en grupp större?
 
 En gänga i en platta eller utan en rund vägg omkring sig behåller sin storlek så att skruven fortfarande passar. En gänga på väggen av en rund kropp, som en burk eller ett lock, växer i diameter med den när du gör gruppen lika mycket större i båda riktningarna tvärs axeln. Stigningen förblir densamma. Ändra storleken på båda halvorna (burk och lock) lika mycket så att de fortfarande passar ihop. Vill du sätta diametern själv, öppna gruppen eller dela upp den, välj gängan och skriv in diametern.

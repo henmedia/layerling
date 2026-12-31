@@ -390,6 +390,12 @@ Ryhmän koon muuttaminen venyttää kaikkea sen sisällä ikään kuin kappale o
 
 Lisätietoja: [Ryhmän koon muuttaminen: reikien ja pienten osien säilyttäminen](chapter:solids-and-holes#resizing-a-group-keeping-holes-and-small-parts)
 
+### Miksi lohenpyrstöni suurenee, kun teen siitä reiän?
+
+Jotta toinen puolisko liukuu sisään: reikänä {{ui:shape.dovetail}} kasvaa joka sivulta asetuksen {{ui:prop.dovetailClearance}} verran, aluksi 0,2 mm. Näytetty leveys ja pituus ovat edelleen kiinteän kappaleen mitat. Sama koskee muotoa {{ui:shape.profileBar}}. Jos tarvitset vain puolisuunnikkaan, aseta {{ui:prop.dovetailClearance}} arvoon 0, niin reikä on täsmälleen kiinteän kappaleen kokoinen. Jos osa on ryhmässä, avaa ryhmä valinnalla {{ui:group.edit}} ja valitse osa.
+
+Lisätietoja: [Lohenpyrstö](chapter:threads-and-mechanics#lohenpyrstoe)
+
 ### Miksi kierteeni pysyy samankokoisena, kun suurennan ryhmää?
 
 Levyssä oleva kierre tai kierre ilman ympäröivää pyöreää seinämää säilyttää kokonsa, jotta ruuvi sopii edelleen. Pyöreän kappaleen, kuten purkin tai kannen, seinämällä oleva kierre kasvaa halkaisijaltaan mukana, kun suurennat ryhmää yhtä paljon molempiin akselin poikittaissuuntiin. Sen nousu pysyy samana. Muuta molempien puoliskojen (purkin ja kannen) kokoa samalla tavalla, jotta ne sopivat yhä yhteen. Jos haluat asettaa halkaisijan itse, avaa ryhmä tai pura se, valitse kierre ja kirjoita halkaisija.

@@ -2877,6 +2877,7 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "status.shapeLockRefusedInner": "이 그룹 안의 “{name}” 도형이 잠겨 있습니다: 이동과 회전은 가능하지만 변경할 수 없습니다 (Ctrl+Shift+L로 잠금 해제)",
   "status.shapeLockHeld": "“{name}” 개체는 도형이 잠겨 있어 크기, 설정 및 이름이 그대로 유지됩니다",
   "status.selectionToHole": "선택 항목을 구멍으로 변경했습니다",
+  "status.selectionToHoleWithRoom": "선택 항목을 구멍으로 변경했습니다. {shape}: 각 면이 {room} 더 큽니다 ({setting})",
   "status.selectionTransparent": "선택 항목을 반투명으로 변경했습니다",
   "status.selectionOpaque": "선택 항목을 불투명으로 변경했습니다",
   "status.selectionMulticolor": "선택한 그룹의 각 부품이 고유 색상으로 표시됩니다",

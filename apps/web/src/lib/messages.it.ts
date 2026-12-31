@@ -2978,6 +2978,7 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   "status.shapeLockRefusedInner": "La forma di «{name}» in questo gruppo è bloccata: si può spostare e ruotare, ma non modificare (Ctrl+Maiusc+L la sblocca)",
   "status.shapeLockHeld": "«{name}» ha la forma bloccata: dimensioni, impostazioni e nome restano come sono",
   "status.selectionToHole": "Selezione convertita in foro",
+  "status.selectionToHoleWithRoom": "Selezione convertita in foro. {shape}: più grande di {room} per lato ({setting})",
   "status.selectionTransparent": "Selezione resa trasparente",
   "status.selectionOpaque": "Selezione resa opaca",
   "status.selectionMulticolor": "Ogni parte del gruppo selezionato mostra il proprio colore",

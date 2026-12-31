@@ -2883,6 +2883,7 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "status.shapeLockRefusedInner": "A csoportban lévő „{name}” alakja zárolva van: mozgatható és forgatható, de nem módosítható (a Ctrl+Shift+L feloldja)",
   "status.shapeLockHeld": "„{name}”: az alakja zárolva van; a mérete, a beállításai és a neve változatlan marad",
   "status.selectionToHole": "A kijelölés lyuk lett",
+  "status.selectionToHoleWithRoom": "A kijelölés lyuk lett. {shape}: minden oldalon {room} értékkel nagyobb ({setting})",
   "status.selectionTransparent": "A kijelölés átlátszó lett",
   "status.selectionOpaque": "A kijelölés átlátszatlan lett",
   "status.selectionMulticolor": "A kijelölt csoport minden része a saját színét mutatja",

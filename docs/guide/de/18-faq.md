@@ -390,6 +390,12 @@ Eine Gruppe, deren Größe geändert wird, streckt alles in ihr, als wäre es au
 
 Mehr dazu: [Größe ändern: Aussparungen und kleine Teile behalten](chapter:solids-and-holes#groesse-aendern-aussparungen-und-kleine-teile-behalten)
 
+### Warum wird mein Schwalbenschwanz größer, wenn ich ihn zur Aussparung mache?
+
+Damit das Gegenstück hineinpasst: Als Aussparung wird ein {{ui:shape.dovetail}} auf jeder Seite um {{ui:prop.dovetailClearance}} größer, anfangs 0,2 mm. Die angezeigte Breite und Länge bleiben die des Körpers. Beim {{ui:shape.profileBar}} ist es genauso. Brauchst du nur ein Trapez, stelle {{ui:prop.dovetailClearance}} auf 0, dann ist die Aussparung genau so groß wie der Körper. Steckt das Teil in einer Gruppe, öffne sie mit {{ui:group.edit}} und wähle es dort aus.
+
+Mehr dazu: [Schwalbenschwanz](chapter:threads-and-mechanics#schwalbenschwanz)
+
 ### Warum bleibt mein Gewinde gleich groß, wenn ich eine Gruppe größer mache?
 
 Ein Gewinde in einer Platte oder ohne runde Wand darum herum behält seine Größe, damit die Schraube weiter passt. Ein Gewinde an der Wand eines runden Körpers, etwa einer Dose oder eines Deckels, wächst im Durchmesser mit, wenn du die Gruppe quer zur Achse gleichmäßig vergrößerst. Die Steigung bleibt gleich. Ändere beide Hälften (Dose und Deckel) gleichermaßen, damit sie weiter zusammenpassen. Wenn du den Durchmesser selbst festlegen willst, öffne die Gruppe oder hebe die Gruppierung auf, wähle das Gewinde und tippe den Durchmesser ein.

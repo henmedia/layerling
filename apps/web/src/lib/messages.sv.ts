@@ -2981,6 +2981,7 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "status.shapeLockRefusedInner": "Formen på ”{name}” i den här gruppen är låst: den kan flyttas och vridas, men inte ändras (Ctrl+Skift+L låser upp den)",
   "status.shapeLockHeld": "”{name}” har sin form låst: storlek, inställningar och namn förblir oförändrade",
   "status.selectionToHole": "Markeringen ändrad till hål",
+  "status.selectionToHoleWithRoom": "Markeringen ändrad till hål. {shape}: {room} större på varje sida ({setting})",
   "status.selectionTransparent": "Markeringen ändrad till genomskinlig",
   "status.selectionOpaque": "Markeringen ändrad till ogenomskinlig",
   "status.selectionMulticolor": "Varje del i den markerade gruppen visar sin egen färg",

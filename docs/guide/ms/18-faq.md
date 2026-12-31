@@ -390,6 +390,12 @@ Kumpulan yang diubah saiz meregangkan segala-galanya di dalamnya, seolah-olah di
 
 Lagi: [Mengubah saiz kumpulan: mengekalkan lubang dan bahagian kecil](chapter:solids-and-holes#resizing-a-group-keeping-holes-and-small-parts)
 
+### Mengapa sambungan dovetail saya menjadi lebih besar apabila saya menjadikannya lubang?
+
+Supaya separuh yang satu lagi dapat meluncur masuk: sebagai lubang, {{ui:shape.dovetail}} membesar pada setiap sisi mengikut {{ui:prop.dovetailClearance}}, 0.2 mm pada mulanya. Lebar dan panjang yang dipaparkan kekal seperti bentuk pejal. {{ui:shape.profileBar}} juga begitu. Jika anda hanya mahukan trapezoid, tetapkan {{ui:prop.dovetailClearance}} kepada 0, dan lubang itu sama besar dengan bentuk pejal. Jika bahagian itu berada dalam kumpulan, buka kumpulan dengan {{ui:group.edit}} dan pilih bahagian itu untuk mengubahnya.
+
+Lagi: [Ekor merpati](chapter:threads-and-mechanics#ekor-merpati)
+
 ### Mengapa benang saya kekal sama saiz apabila saya membesarkan kumpulan?
 
 Benang pada plat atau tanpa dinding bulat di sekelilingnya mengekalkan saiznya supaya skru masih muat. Benang pada dinding badan bulat, seperti balang atau penutup, membesar diameternya bersama badan itu apabila anda membesarkan kumpulan secara sama rata pada kedua-dua arah melintang paksinya. Picnya kekal sama. Ubah saiz kedua-dua bahagian (balang dan penutup) dengan cara yang sama supaya ia masih muat bersama. Untuk menetapkan diameter sendiri, buka kumpulan atau nyahkumpulkannya, pilih benang dan taip diameternya.

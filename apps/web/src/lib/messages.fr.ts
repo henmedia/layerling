@@ -2883,6 +2883,7 @@ export const MESSAGES_FR: Partial<Record<MessageKey | PluralMessageKey, string>>
   "status.shapeLockRefusedInner": "La forme de « {name} » dans ce groupe est verrouillée : elle peut être déplacée et tournée, mais pas modifiée (Ctrl+Maj+L la déverrouille)",
   "status.shapeLockHeld": "La forme de « {name} » est verrouillée : sa taille, ses réglages et son nom restent tels quels",
   "status.selectionToHole": "Sélection transformée en trou",
+  "status.selectionToHoleWithRoom": "Sélection transformée en trou. {shape} : {room} de plus de chaque côté ({setting})",
   "status.selectionTransparent": "Sélection rendue transparente",
   "status.selectionOpaque": "Sélection rendue opaque",
   "status.selectionMulticolor": "Chaque pièce du groupe sélectionné affiche sa propre couleur",

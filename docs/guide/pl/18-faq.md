@@ -390,6 +390,12 @@ Grupa, której zmieniasz rozmiar, rozciąga wszystko, co w niej jest, jakby był
 
 Więcej: [Zmiana rozmiaru grupy: otwory i małe części zostają](chapter:solids-and-holes#zmiana-rozmiaru-grupy-otwory-i-male-czesci-zostaja)
 
+### Dlaczego mój jaskółczy ogon robi się większy, gdy zmieniam go w otwór?
+
+Żeby druga połowa mogła się wsunąć: jako otwór {{ui:shape.dovetail}} powiększa się z każdej strony o wartość {{ui:prop.dovetailClearance}}, na początku 0,2 mm. Pokazywana szerokość i długość pozostają takie jak dla bryły. Tak samo działa {{ui:shape.profileBar}}. Jeśli potrzebujesz tylko trapezu, ustaw {{ui:prop.dovetailClearance}} na 0, a otwór będzie dokładnie tak duży jak bryła. Jeśli część jest w grupie, otwórz ją przyciskiem {{ui:group.edit}} i zaznacz tę część.
+
+Więcej: [Jaskółczy ogon](chapter:threads-and-mechanics#jaskolczy-ogon)
+
 ### Dlaczego mój gwint zachowuje ten sam rozmiar, gdy powiększam grupę?
 
 Gwint w płycie lub bez okrągłej ścianki wokół niego zachowuje swój rozmiar, aby śruba nadal pasowała. Gwint na ściance okrągłego ciała, na przykład słoika lub pokrywki, rośnie na średnicy razem z nim, gdy powiększasz grupę równo w obu kierunkach w poprzek osi. Jego skok pozostaje bez zmian. Zmień rozmiar obu połówek (słoika i pokrywki) tak samo, aby nadal do siebie pasowały. Jeśli chcesz ustawić średnicę ręcznie, otwórz grupę lub ją rozgrupuj, wybierz gwint i wpisz średnicę.

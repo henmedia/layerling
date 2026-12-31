@@ -3073,6 +3073,7 @@ export const MESSAGES_UK: Partial<Record<MessageKey | PluralMessageKey, string>>
   "status.shapeLockRefusedInner": "Фігуру «{name}» у цій групі заблоковано: її можна переміщувати й повертати, але не змінювати (Ctrl+Shift+L розблоковує її)",
   "status.shapeLockHeld": "Фігуру «{name}» заблоковано: її розмір, параметри й назва лишаються без змін",
   "status.selectionToHole": "Вибране зроблено отвором",
+  "status.selectionToHoleWithRoom": "Вибране зроблено отвором. {shape}: більше на {room} з кожного боку ({setting})",
   "status.selectionTransparent": "Вибране зроблено прозорим",
   "status.selectionOpaque": "Вибране зроблено непрозорим",
   "status.selectionMulticolor": "Кожна деталь вибраної групи має власний колір",

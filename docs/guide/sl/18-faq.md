@@ -390,6 +390,12 @@ Skupina, ki ji spremeniš velikost, raztegne vse v sebi, kot bi bilo narisano na
 
 Več: [Spreminjanje velikosti skupine: luknje in majhni deli ostanejo](chapter:solids-and-holes#spreminjanje-velikosti-skupine-luknje-in-majhni-deli-ostanejo)
 
+### Zakaj se moj lastovičji rep poveča, ko ga spremenim v luknjo?
+
+Da vanj zdrsne druga polovica: kot luknja se {{ui:shape.dovetail}} na vsaki strani poveča za vrednost {{ui:prop.dovetailClearance}}, na začetku 0,2 mm. Prikazani širina in dolžina ostaneta takšni kot pri polnem telesu. Enako velja za obliko {{ui:shape.profileBar}}. Če potrebuješ samo trapez, nastavi {{ui:prop.dovetailClearance}} na 0 in luknja bo natanko tako velika kot polno telo. Če je del v skupini, jo odpri z {{ui:group.edit}} in izberi del.
+
+Več: [Lastovičji rep](chapter:threads-and-mechanics#lastovicji-rep)
+
 ### Zakaj moj navoj ostane enako velik, ko povečam skupino?
 
 Navoj v plošči ali brez okrogle stene okoli sebe ohrani svojo velikost, da se vijak še vedno prilega. Navoj na steni okroglega telesa, na primer posode ali pokrova, se po premeru poveča skupaj z njim, ko skupino enako povečaš v obeh smereh prečno na os. Njegov korak ostane enak. Obe polovici (posodo in pokrov) povečaj ali zmanjšaj enako, da se bosta še naprej prilegali. Če želiš premer nastaviti sam, odpri skupino ali jo razdruži, izberi navoj in vpiši premer.

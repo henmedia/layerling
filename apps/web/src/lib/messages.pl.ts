@@ -2995,6 +2995,7 @@ export const MESSAGES_PL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "status.shapeLockRefusedInner": "Kształt elementu „{name}” w tej grupie jest zablokowany: można go przesuwać i obracać, ale nie zmieniać (Ctrl+Shift+L odblokowuje)",
   "status.shapeLockHeld": "„{name}” ma zablokowany kształt: rozmiar, ustawienia i nazwa pozostają bez zmian",
   "status.selectionToHole": "Zaznaczenie zmienione w otwór",
+  "status.selectionToHoleWithRoom": "Zaznaczenie zmienione w otwór. {shape}: większe o {room} z każdej strony ({setting})",
   "status.selectionTransparent": "Zaznaczenie zmienione na przezroczyste",
   "status.selectionOpaque": "Zaznaczenie zmienione na nieprzezroczyste",
   "status.selectionMulticolor": "Każda część zaznaczonej grupy pokazuje własny kolor",

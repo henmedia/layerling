@@ -390,6 +390,12 @@ Un groupe que l'on redimensionne étire tout ce qu'il contient, comme si c'étai
 
 Pour en savoir plus : [Redimensionner un groupe : garder trous et petites pièces](chapter:solids-and-holes#redimensionner-un-groupe-garder-trous-et-petites-pieces)
 
+### Pourquoi ma queue d'aronde s'agrandit-elle quand j'en fais un trou ?
+
+Pour que l'autre moitié puisse y glisser : en tant que trou, une {{ui:shape.dovetail}} s'agrandit de chaque côté de la valeur {{ui:prop.dovetailClearance}}, 0,2 mm au départ. La largeur et la longueur affichées restent celles du solide. Il en va de même pour la forme {{ui:shape.profileBar}}. Si vous voulez seulement un trapèze, réglez {{ui:prop.dovetailClearance}} sur 0 : le trou a alors exactement la taille du solide. Si la pièce est dans un groupe, ouvrez-le avec {{ui:group.edit}} et sélectionnez-la pour la modifier.
+
+Pour en savoir plus : [Queue d'aronde](chapter:threads-and-mechanics#queue-d-aronde)
+
 ### Pourquoi mon filetage garde-t-il la même taille quand j'agrandis un groupe ?
 
 Un filetage dans une plaque ou sans paroi ronde autour de lui garde sa taille pour que la vis continue d'aller. Un filetage sur la paroi d'un corps rond, comme un pot ou un couvercle, change de diamètre avec lui lorsque vous agrandissez le groupe pareillement dans les deux directions perpendiculaires à son axe. Son pas reste le même. Redimensionnez les deux moitiés (pot et couvercle) de la même façon pour qu'elles s'emboîtent encore. Pour fixer le diamètre vous-même, ouvrez le groupe ou dissociez-le, sélectionnez le filetage et saisissez le diamètre.

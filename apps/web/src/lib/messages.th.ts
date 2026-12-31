@@ -2877,6 +2877,7 @@ export const MESSAGES_TH: Partial<Record<MessageKey, string>> = {
   "status.shapeLockRefusedInner": "รูปทรงของ \"{name}\" ในกลุ่มนี้ถูกล็อกอยู่: ย้ายและหมุนได้ แต่แก้ไขไม่ได้ (Ctrl+Shift+L ปลดล็อก)",
   "status.shapeLockHeld": "\"{name}\" ล็อกรูปทรงไว้: ขนาด การตั้งค่า และชื่อจะคงเดิม",
   "status.selectionToHole": "เปลี่ยนส่วนที่เลือกเป็นรูแล้ว",
+  "status.selectionToHoleWithRoom": "เปลี่ยนส่วนที่เลือกเป็นรูแล้ว {shape}: ใหญ่ขึ้นด้านละ {room} ({setting})",
   "status.selectionTransparent": "เปลี่ยนส่วนที่เลือกเป็นแบบโปร่งใสแล้ว",
   "status.selectionOpaque": "เปลี่ยนส่วนที่เลือกเป็นแบบทึบแล้ว",
   "status.selectionMulticolor": "แต่ละชิ้นส่วนของกลุ่มที่เลือกแสดงสีของตัวเอง",

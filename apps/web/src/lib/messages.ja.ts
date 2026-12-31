@@ -2885,6 +2885,7 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "status.shapeLockRefusedInner": "このグループ内の「{name}」は形状がロックされています：移動や回転はできますが変更はできません（Ctrl+Shift+L で解除）",
   "status.shapeLockHeld": "「{name}」は形がロックされています。サイズ、設定、名前は変わりません",
   "status.selectionToHole": "選んだものを穴に変更しました",
+  "status.selectionToHoleWithRoom": "選んだものを穴に変更しました。{shape}：各辺が {room} 大きくなります（{setting}）",
   "status.selectionTransparent": "選んだものを透明に変更しました",
   "status.selectionOpaque": "選んだものを不透明に変更しました",
   "status.selectionMulticolor": "選んだグループのパーツが、それぞれの色で表示されています",

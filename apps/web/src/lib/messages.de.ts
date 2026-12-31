@@ -2889,6 +2889,7 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "status.shapeLockRefusedInner": "Bei „{name}“ in dieser Gruppe ist die Form gesperrt: Sie lässt sich verschieben und drehen, aber nicht ändern (Strg+Umschalt+L entsperrt sie)",
   "status.shapeLockHeld": "Bei „{name}“ ist die Form gesperrt: Größe, Einstellungen und Name bleiben, wie sie sind",
   "status.selectionToHole": "Auswahl ist jetzt eine Aussparung",
+  "status.selectionToHoleWithRoom": "Auswahl ist jetzt eine Aussparung. {shape}: auf jeder Seite {room} größer ({setting})",
   "status.selectionToSolid": "Auswahl ist jetzt ein Körper",
   "status.selectionTransparent": "Auswahl ist jetzt durchsichtig",
   "status.selectionOpaque": "Auswahl ist jetzt undurchsichtig",

@@ -390,6 +390,12 @@ En gruppe som endrer størrelse, strekker alt i seg, som om det var tegnet på g
 
 Mer: [Endre størrelse på en gruppe: beholde hull og små deler](chapter:solids-and-holes#resizing-a-group-keeping-holes-and-small-parts)
 
+### Hvorfor blir svalehalen min større når jeg gjør den til et hull?
+
+For at den andre halvdelen skal kunne gli inn: Som hull blir en {{ui:shape.dovetail}} større på hver side med verdien i {{ui:prop.dovetailClearance}}, 0,2 mm i starten. Bredden og lengden som vises, er fortsatt målene til den solide formen. Det samme gjelder {{ui:shape.profileBar}}. Trenger du bare et trapes, setter du {{ui:prop.dovetailClearance}} til 0, og hullet blir nøyaktig like stort som den solide formen. Er delen i en gruppe, åpner du den med {{ui:group.edit}} og velger delen.
+
+Mer: [Svalehale](chapter:threads-and-mechanics#svalehale)
+
 ### Hvorfor beholder gjengen min samme størrelse når jeg gjør en gruppe større?
 
 En gjenge i en plate eller uten en rund vegg rundt seg beholder størrelsen sin, slik at skruen fortsatt passer. En gjenge på veggen til en rund kropp, som en boks eller et lokk, vokser i diameter med den når du gjør gruppen likt større i begge retningene på tvers av aksen. Stigningen forblir den samme. Endre størrelsen på begge halvdelene (boks og lokk) likt, slik at de fortsatt passer sammen. Vil du sette diameteren selv, åpne gruppen eller løs den opp, velg gjengen og skriv inn diameteren.

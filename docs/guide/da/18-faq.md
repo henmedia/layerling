@@ -390,6 +390,12 @@ En gruppe, der ændres i størrelse, strækker alt i den, som om det var tegnet 
 
 Mere: [Ændre størrelse på en gruppe: huller og små dele bevares](chapter:solids-and-holes#ndre-st-rrelse-pa-en-gruppe-huller-og-sma-dele-bevares)
 
+### Hvorfor bliver min svalehale større, når jeg gør den til et hul?
+
+For at den anden halvdel kan glide ind: Som hul bliver en {{ui:shape.dovetail}} større på hver side med værdien i {{ui:prop.dovetailClearance}}, 0,2 mm fra starten. Den viste bredde og længde er stadig dem fra den massive form. Det samme gælder {{ui:shape.profileBar}}. Har du kun brug for et trapez, så sæt {{ui:prop.dovetailClearance}} til 0, så er hullet præcis lige så stort som den massive form. Sidder delen i en gruppe, så åbn den med {{ui:group.edit}} og vælg delen.
+
+Mere: [Svalehale](chapter:threads-and-mechanics#svalehale)
+
 ### Hvorfor beholder mit gevind den samme størrelse, når jeg gør en gruppe større?
 
 Et gevind i en plade eller uden en rund væg omkring sig beholder sin størrelse, så skruen stadig passer. Et gevind på væggen af en rund krop, som en dåse eller et låg, vokser i diameter med den, når du gør gruppen ens større i begge retninger på tværs af aksen. Stigningen forbliver den samme. Ændr størrelsen på begge halvdele (dåse og låg) ens, så de stadig passer sammen. Vil du selv sætte diameteren, så åbn gruppen eller ophæv grupperingen, vælg gevindet og indtast diameteren.

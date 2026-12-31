@@ -390,6 +390,12 @@ Um grupo redimensionado estica tudo o que está dentro dele, como se estivesse d
 
 Saiba mais: [Redimensionando um grupo de união: mantendo furos e peças pequenas](chapter:solids-and-holes#redimensionando-um-grupo-de-uniao-mantendo-furos-e-pecas-pequenas)
 
+### Por que o meu rabo de andorinha fica maior quando o transformo em buraco?
+
+Para que a outra metade deslize para dentro: como buraco, um {{ui:shape.dovetail}} cresce de cada lado o valor de {{ui:prop.dovetailClearance}}, 0,2 mm no início. A largura e o comprimento mostrados continuam sendo os do sólido. O mesmo vale para a forma {{ui:shape.profileBar}}. Se você só quer um trapézio, coloque {{ui:prop.dovetailClearance}} em 0, e o buraco fica exatamente do tamanho do sólido. Se a peça estiver em um grupo, abra-o com {{ui:group.edit}} e selecione a peça para alterá-la.
+
+Saiba mais: [Rabo de andorinha](chapter:threads-and-mechanics#rabo-de-andorinha)
+
 ### Por que minha rosca continua do mesmo tamanho quando aumento um grupo?
 
 Uma rosca em uma placa ou sem uma parede redonda ao redor mantém o tamanho para que o parafuso continue servindo. Uma rosca na parede de um corpo redondo, como um pote ou uma tampa, cresce em diâmetro com ele quando você aumenta o grupo igualmente nas duas direções transversais ao eixo. O passo continua o mesmo. Redimensione as duas metades (pote e tampa) da mesma forma para que continuem encaixando. Para definir o diâmetro por conta própria, abra o grupo ou desagrupe, selecione a rosca e digite o diâmetro.

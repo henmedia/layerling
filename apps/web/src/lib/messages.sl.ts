@@ -2128,6 +2128,7 @@ export const MESSAGES_SL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "status.shapeLockOn": "Oblika zaklenjena: še vedno se premika, vrti in združuje, a ohrani velikost in nastavitve",
   "status.shapeLockOff": "Oblika odklenjena",
   "status.selectionToHole": "Izbor spremenjen v luknjo",
+  "status.selectionToHoleWithRoom": "Izbor spremenjen v luknjo. {shape}: na vsaki strani večje za {room} ({setting})",
   "status.selectionToSolid": "Izbor spremenjen v trdno telo",
   "status.selectionRaisedBy": "Izbor premaknjen navzgor za {distance}",
   "status.selectionLoweredBy": "Izbor premaknjen navzdol za {distance}",

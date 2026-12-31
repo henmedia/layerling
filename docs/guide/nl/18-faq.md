@@ -390,6 +390,12 @@ Een groep die van formaat verandert, rekt alles erin uit, alsof het op rubber ge
 
 Meer: [Een groep van formaat veranderen: gaten en kleine onderdelen behouden](chapter:solids-and-holes#een-groep-van-formaat-veranderen-gaten-en-kleine-onderdelen-behouden)
 
+### Waarom wordt mijn zwaluwstaart groter als ik er een gat van maak?
+
+Zodat de andere helft erin schuift: als gat wordt een {{ui:shape.dovetail}} aan elke kant groter met de waarde van {{ui:prop.dovetailClearance}}, in het begin 0,2 mm. De getoonde breedte en lengte blijven die van de massieve vorm. Bij de {{ui:shape.profileBar}} is het net zo. Heb je alleen een trapezium nodig, zet {{ui:prop.dovetailClearance}} dan op 0: het gat is dan precies even groot als de massieve vorm. Zit het onderdeel in een groep, open die dan met {{ui:group.edit}} en selecteer het onderdeel.
+
+Meer: [Zwaluwstaart](chapter:threads-and-mechanics#zwaluwstaart)
+
 ### Waarom blijft mijn schroefdraad even groot als ik een groep groter maak?
 
 Een schroefdraad in een plaat of zonder ronde wand eromheen behoudt zijn maat, zodat de schroef blijft passen. Een schroefdraad op de wand van een rond lichaam, zoals een pot of een deksel, groeit in diameter mee wanneer je de groep in beide richtingen haaks op de as gelijk groter maakt. De spoed blijft gelijk. Pas beide helften (pot en deksel) op dezelfde manier aan, zodat ze op elkaar blijven passen. Wil je de diameter zelf instellen, open dan de groep of hef de groepering op, kies de schroefdraad en typ de diameter in.

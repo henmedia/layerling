@@ -390,6 +390,12 @@ Un grupo al que se le cambia el tamaño estira todo lo que contiene, como si est
 
 Más información: [Cambiar el tamaño de un grupo: mantener orificios y piezas pequeñas](chapter:solids-and-holes#cambiar-el-tamano-de-un-grupo-mantener-orificios-y-piezas-pequenas)
 
+### ¿Por qué mi cola de milano se hace más grande cuando la convierto en orificio?
+
+Para que la otra mitad entre deslizándose: como orificio, una {{ui:shape.dovetail}} crece por cada lado lo que indica {{ui:prop.dovetailClearance}}, 0,2 mm al principio. El ancho y el largo que se muestran siguen siendo los del sólido. Con {{ui:shape.profileBar}} ocurre lo mismo. Si solo quieres un trapecio, pon {{ui:prop.dovetailClearance}} en 0 y el orificio será exactamente igual de grande que el sólido. Si la pieza está en un grupo, ábrelo con {{ui:group.edit}} y selecciónala para cambiarla.
+
+Más información: [Cola de milano](chapter:threads-and-mechanics#cola-de-milano)
+
 ### ¿Por qué mi rosca mantiene el mismo tamaño cuando hago un grupo más grande?
 
 Una rosca en una placa o sin una pared redonda alrededor mantiene su tamaño para que el tornillo siga entrando. Una rosca en la pared de un cuerpo redondo, como un tarro o una tapa, crece de diámetro con él cuando agrandas el grupo por igual en ambas direcciones perpendiculares a su eje. Su paso sigue igual. Cambia el tamaño de ambas mitades (tarro y tapa) por igual para que sigan encajando. Si quieres elegir el diámetro tú mismo, abre el grupo o desagrúpalo, selecciona la rosca y escribe el diámetro.
