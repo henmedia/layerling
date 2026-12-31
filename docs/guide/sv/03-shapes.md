@@ -99,7 +99,7 @@ Alla former i biblioteket i sina avsnitt, var och en med bild och namn. Knappen 
 | {{ui:shape.loft}} | En mjuk övergång mellan två olika konturer, till exempel fyrkantig till rund för slangadaptrar. Ställ in {{ui:prop.loftWall}} för en ihålig kanal och {{ui:prop.loftSmooth}} för en S-kurva. |
 | {{ui:shape.tube}} | Ett rakt ihåligt rör eller hylsa med rund, fyrkantig, sex- eller åttakantig profil. Ange två av {{ui:prop.outerDiameter}}, {{ui:prop.innerDiameter}} och {{ui:prop.bentTubeWall}} så räknas den tredje ut. |
 | {{ui:shape.bentTube}} | Ett rör eller en U-kanal byggd av upp till tolv raka bitar och böjar för ledningar och kablar. En U-kanal kan också få ett {{ui:prop.uChannelLid}}. |
-| {{ui:shape.pipeFitting}} | Böj (15° till 90°), koppling, T-rör eller Y-rör (30° till 60°) för utsug och slangadaptrar med muff ({{ui:pipeFitting.connection.socket}}) eller stos ({{ui:pipeFitting.connection.spigot}}) i valfria mått. |
+| {{ui:shape.pipeFitting}} | Böj (15° till 180°), koppling, T-rör eller Y-rör (30° till 60°) för utsug och slangadaptrar med muff ({{ui:pipeFitting.connection.socket}}) eller stos ({{ui:pipeFitting.connection.spigot}}) i valfria mått. |
 | {{ui:shape.vase}} | Ett kärl med egen kontur, räfflor, vridning och ytmönster för vaser och korgar. Slå på {{ui:prop.vaseVaseMode}} för utskrift i en enda spiralvägg. |
 | {{ui:vase.purposePot}} | En blomkruka med {{ui:prop.vaseDrainHoles}} i botten och valfritt matchande {{ui:prop.vaseSaucer}}, innerkruka eller väggfäste. |
 | {{ui:prop.vaseLamp}} | En stödfri lampskärm i kon-, klock-, kupol-, lykt- eller trumform med lamphållare eller fot. {{ui:prop.vaseLampBulb}} kontrollerar om din glödlampa får plats inuti. |

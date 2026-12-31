@@ -99,7 +99,7 @@ Alle vormen uit de bibliotheek in hun secties, elk met afbeelding en naam. De kn
 | {{ui:shape.loft}} | Een vloeiende overgang tussen twee verschillende contouren, zoals vierkant naar rond voor slangadapters. Stel {{ui:prop.loftWall}} in voor een hol kanaal en {{ui:prop.loftSmooth}} voor een S-bocht. |
 | {{ui:shape.tube}} | Een rechte holle buis of huls met een rond, vierkant, zes- of achthoekig profiel. Vul twee waarden in van {{ui:prop.outerDiameter}}, {{ui:prop.innerDiameter}} en {{ui:prop.bentTubeWall}} en de derde volgt vanzelf. |
 | {{ui:shape.bentTube}} | Een buis of U-goot uit maximaal twaalf rechte stukken en bochten voor leidingen en kabels. Een U-goot kan ook een {{ui:prop.uChannelLid}} krijgen. |
-| {{ui:shape.pipeFitting}} | Bocht (15° tot 90°), koppeling, T-stuk of Y-stuk (30° tot 60°) voor afzuiging en slangadapters, met mof ({{ui:pipeFitting.connection.socket}}) of spie ({{ui:pipeFitting.connection.spigot}}) in elke maat. |
+| {{ui:shape.pipeFitting}} | Bocht (15° tot 180°), koppeling, T-stuk of Y-stuk (30° tot 60°) voor afzuiging en slangadapters, met mof ({{ui:pipeFitting.connection.socket}}) of spie ({{ui:pipeFitting.connection.spigot}}) in elke maat. |
 | {{ui:shape.vase}} | Een vaas of mand met een eigen contour, ribbels, draaiing en oppervlaktestructuur. Zet {{ui:prop.vaseVaseMode}} aan om in een enkele spiraalwand te printen. |
 | {{ui:vase.purposePot}} | Een plantenpot met {{ui:prop.vaseDrainHoles}} in de bodem en naar wens een bijpassende {{ui:prop.vaseSaucer}}, binnenpot of wandhouder. |
 | {{ui:prop.vaseLamp}} | Een steunvrij te printen lampenkap in kegel-, klok-, koepel-, lantaarn- of trommelvorm met fittinghouder of voet. {{ui:prop.vaseLampBulb}} controleert of je lamp erin past. |
