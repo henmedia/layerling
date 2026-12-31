@@ -4935,6 +4935,8 @@ export const MESSAGES_RO: Partial<Record<MessageKey | PluralMessageKey, string>>
   "prop.shelfConnectorBaseScrews": "Șuruburi prin bază",
   "prop.shelfConnectorSideScrews": "Șuruburi laterale",
   "prop.shelfConnectorScrewHole": "Gaură șurub",
+  "prop.shelfConnectorCountersinkInside": "Zencuire în interiorul canelurilor",
+  "prop.shelfConnectorCountersinkInsideHint": "Oprit: capetele șuruburilor sunt la nivel pe fețele exterioare. Pornit: sunt la nivel în interiorul canelurilor, ca să înșurubezi conectorul înainte de a pune plăcile.",
   "prop.shelfConnectorScrewHead": "Cap șurub",
   "prop.shelfConnectorScrewHeadHint": "Egal cu diametrul găurii pentru fără teșire.",
   "shelfConnector.baseScrewOmittedArm": "Șuruburile prin bază omise: lungimea brațului necesită cel puțin {min}.",

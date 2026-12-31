@@ -4758,6 +4758,8 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "prop.shelfConnectorBaseScrews": "Bodenschrauben",
   "prop.shelfConnectorSideScrews": "Seitenschrauben",
   "prop.shelfConnectorScrewHole": "Schraubenloch",
+  "prop.shelfConnectorCountersinkInside": "Senkung innen in den Nuten",
+  "prop.shelfConnectorCountersinkInsideHint": "Aus: Die Schraubenköpfe sitzen bündig außen. An: Sie sitzen bündig in den Nuten, um den Verbinder festzuschrauben, bevor die Bretter eingesteckt werden.",
   "prop.shelfConnectorScrewHead": "Schraubenkopf",
   "prop.shelfConnectorScrewHeadHint": "Gleich dem Lochdurchmesser für keine Senkung.",
   "shelfConnector.baseScrewOmittedArm": "Bodenschrauben weggelassen: Armlänge braucht mindestens {min}.",

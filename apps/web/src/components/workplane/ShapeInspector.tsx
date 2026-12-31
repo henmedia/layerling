@@ -5542,6 +5542,14 @@ function getShapePropertiesWithAppLimits(
     });
 
     if ((!is3d && plan.baseScrewsEnabled) || plan.sideScrewsEnabled) {
+      rows.push({
+        type: "toggle",
+        id: "shelfConnectorCountersinkInside",
+        label: t("prop.shelfConnectorCountersinkInside"),
+        value: plan.countersinkInside,
+        hint: t("prop.shelfConnectorCountersinkInsideHint"),
+        onChange: (value) => applySc({ shelfConnectorCountersinkInside: value }),
+      });
       rows.push(
         {
           id: "shelfConnectorScrewHole",

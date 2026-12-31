@@ -64,7 +64,7 @@ const SHAPE_DEFAULT_FIELDS = [
   "shelfConnectorAlign", "shelfConnectorClearance", "shelfConnectorArmLength", "shelfConnectorGripDepth",
   "shelfConnectorWall", "shelfConnectorBase", "shelfConnectorBrace", "shelfConnectorBraceSize",
   "shelfConnectorBaseScrews", "shelfConnectorSideScrews", "shelfConnectorScrewHole", "shelfConnectorScrewHead",
-  "shelfConnectorStandOnCorner",
+  "shelfConnectorStandOnCorner", "shelfConnectorCountersinkInside",
   // Pipe fitting (Discussion #3212, #3230, #3231).
   "pipeFittingType", "pipeFittingCurvedBranch", "pipeFittingAngle", "pipeFittingBendRadius", "pipeFittingMiddleLength", "pipeFittingWall", "pipeFittingClearance",
   "pipeFittingEndAConnection", "pipeFittingEndADiameter", "pipeFittingEndALength", "pipeFittingEndACentre",

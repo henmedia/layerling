@@ -4700,6 +4700,8 @@ export const MESSAGES_ZH_TW: Partial<Record<MessageKey, string>> = {
   "prop.shelfConnectorBaseScrews": "底部螺絲",
   "prop.shelfConnectorSideScrews": "側面螺絲",
   "prop.shelfConnectorScrewHole": "螺絲孔徑",
+  "prop.shelfConnectorCountersinkInside": "在槽內側做沉頭",
+  "prop.shelfConnectorCountersinkInsideHint": "關：螺絲頭與外表面齊平。開：螺絲頭在槽內齊平，可在插入板材之前先把連接件鎖上固定。",
   "prop.shelfConnectorScrewHead": "螺絲頭徑",
   "prop.shelfConnectorScrewHeadHint": "與孔徑相等時不做沉頭。",
   "shelfConnector.baseScrewOmittedArm": "已省略底部螺絲：臂長至少需要 {min}。",

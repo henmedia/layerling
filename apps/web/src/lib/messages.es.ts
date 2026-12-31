@@ -4848,6 +4848,8 @@ export const MESSAGES_ES: Partial<Record<MessageKey, string>> = {
   "prop.shelfConnectorBaseScrews": "Tornillos en base",
   "prop.shelfConnectorSideScrews": "Tornillos laterales",
   "prop.shelfConnectorScrewHole": "Agujero de tornillo",
+  "prop.shelfConnectorCountersinkInside": "Avellanado dentro de las ranuras",
+  "prop.shelfConnectorCountersinkInsideHint": "Desactivado: las cabezas quedan a ras de las caras exteriores. Activado: quedan a ras dentro de las ranuras, para atornillar el conector antes de meter los tableros.",
   "prop.shelfConnectorScrewHead": "Cabeza de tornillo",
   "prop.shelfConnectorScrewHeadHint": "Igual al diámetro del agujero para sin avellanado.",
   "shelfConnector.baseScrewOmittedArm": "Tornillos en base omitidos: la longitud de brazo necesita al menos {min}.",

@@ -4742,6 +4742,8 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "prop.shelfConnectorBaseScrews": "바닥 나사 구멍",
   "prop.shelfConnectorSideScrews": "측면 나사 구멍",
   "prop.shelfConnectorScrewHole": "나사 구멍",
+  "prop.shelfConnectorCountersinkInside": "홈 안쪽 접시 자리",
+  "prop.shelfConnectorCountersinkInsideHint": "끔: 나사 머리가 바깥면과 평평하게 놓입니다. 켬: 홈 안쪽에서 평평하게 놓여, 판을 끼우기 전에 커넥터를 고정할 수 있습니다.",
   "prop.shelfConnectorScrewHead": "나사 머리",
   "prop.shelfConnectorScrewHeadHint": "구멍 지름과 같으면 접시머리 가공이 없습니다.",
   "shelfConnector.baseScrewOmittedArm": "바닥 나사 생략: 암 길이가 최소 {min} 이상이어야 합니다.",

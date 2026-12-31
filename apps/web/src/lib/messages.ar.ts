@@ -5363,6 +5363,8 @@ export const MESSAGES_AR: Partial<Record<MessageKey | PluralMessageKey, string>>
   "prop.shelfConnectorBaseScrews": "براغي القاعدة",
   "prop.shelfConnectorSideScrews": "براغي جانبية",
   "prop.shelfConnectorScrewHole": "ثقب البرغي",
+  "prop.shelfConnectorCountersinkInside": "التخويش داخل المجاري",
+  "prop.shelfConnectorCountersinkInsideHint": "متوقف: تستوي رؤوس البراغي مع الأوجه الخارجية. مفعّل: تستوي داخل المجاري، لتثبيت الوصلة بالبراغي قبل إدخال الألواح.",
   "prop.shelfConnectorScrewHead": "رأس البرغي",
   "prop.shelfConnectorScrewHeadHint": "يساوي قطر الثقب لإلغاء الغاطس.",
   "shelfConnector.baseScrewOmittedArm": "حُذفت براغي القاعدة: طول الذراع يحتاج إلى {min} على الأقل.",

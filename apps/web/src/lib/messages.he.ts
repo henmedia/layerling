@@ -4928,6 +4928,8 @@ export const MESSAGES_HE: Partial<Record<MessageKey | PluralMessageKey, string>>
   "prop.shelfConnectorBaseScrews": "ברגי בסיס",
   "prop.shelfConnectorSideScrews": "ברגי צד",
   "prop.shelfConnectorScrewHole": "חור בורג",
+  "prop.shelfConnectorCountersinkInside": "שקוע בתוך החריצים",
+  "prop.shelfConnectorCountersinkInsideHint": "כבוי: ראשי הברגים משתווים לדפנות החיצוניות. דלוק: הם משתווים בתוך החריצים, כדי להבריג את המחבר לפני הכנסת הלוחות.",
   "prop.shelfConnectorScrewHead": "ראש בורג",
   "prop.shelfConnectorScrewHeadHint": "שווה לקוטר החור לביטול השיקוע.",
   "shelfConnector.baseScrewOmittedArm": "ברגי הבסיס הושמטו: אורך הזרוע צריך להיות לפחות {min}.",

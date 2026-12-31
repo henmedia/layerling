@@ -1362,6 +1362,7 @@ export function workplaneShapesEqual(a: WorkplaneShape, b: WorkplaneShape) {
     a.shelfConnectorBraceSize === b.shelfConnectorBraceSize &&
     a.shelfConnectorBaseScrews === b.shelfConnectorBaseScrews &&
     a.shelfConnectorSideScrews === b.shelfConnectorSideScrews &&
+    a.shelfConnectorCountersinkInside === b.shelfConnectorCountersinkInside &&
     a.shelfConnectorScrewHole === b.shelfConnectorScrewHole &&
     a.shelfConnectorScrewHead === b.shelfConnectorScrewHead &&
     a.shelfConnectorStandOnCorner === b.shelfConnectorStandOnCorner &&

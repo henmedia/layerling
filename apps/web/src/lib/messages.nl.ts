@@ -4759,6 +4759,8 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "prop.shelfConnectorBaseScrews": "Bodemschroeven",
   "prop.shelfConnectorSideScrews": "Zijschroeven",
   "prop.shelfConnectorScrewHole": "Schroefgat",
+  "prop.shelfConnectorCountersinkInside": "Verzinken in de sleuven",
+  "prop.shelfConnectorCountersinkInsideHint": "Uit: de schroefkoppen liggen vlak in de buitenkanten. Aan: ze liggen vlak in de sleuven, om de verbinder vast te schroeven voordat de planken erin gaan.",
   "prop.shelfConnectorScrewHead": "Schroefkop",
   "prop.shelfConnectorScrewHeadHint": "Gelijk aan de gatdiameter voor geen verzinking.",
   "shelfConnector.baseScrewOmittedArm": "Bodemschroeven weggelaten: armlengte heeft minstens {min} nodig.",

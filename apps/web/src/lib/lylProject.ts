@@ -3033,7 +3033,7 @@ function validateShapeDefinition(definition: Record<string, unknown>, label: str
         throw new Error(`${label}.${key} must be a name`);
       }
     }
-    for (const key of ["shelfConnectorPerArm", "shelfConnectorBaseScrews", "shelfConnectorSideScrews", "shelfConnectorStandOnCorner"] as const) {
+    for (const key of ["shelfConnectorPerArm", "shelfConnectorBaseScrews", "shelfConnectorSideScrews", "shelfConnectorStandOnCorner", "shelfConnectorCountersinkInside"] as const) {
       if (definition[key] !== undefined && definition[key] !== null && typeof definition[key] !== "boolean") {
         throw new Error(`${label}.${key} must be true or false`);
       }

@@ -4850,6 +4850,8 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "prop.shelfConnectorBaseScrews": "Bottenskruvar",
   "prop.shelfConnectorSideScrews": "Sidoskruvar",
   "prop.shelfConnectorScrewHole": "Skruvhål",
+  "prop.shelfConnectorCountersinkInside": "Försänkning inne i spåren",
+  "prop.shelfConnectorCountersinkInsideHint": "Av: skruvhuvudena ligger i nivå med utsidorna. På: de ligger i nivå inne i spåren, så att kopplingen kan skruvas fast innan skivorna sätts i.",
   "prop.shelfConnectorScrewHead": "Skruvhuvud",
   "prop.shelfConnectorScrewHeadHint": "Samma som håldiametern för ingen försänkning.",
   "shelfConnector.baseScrewOmittedArm": "Bottenskruvar utelämnade: armlängden kräver minst {min}.",

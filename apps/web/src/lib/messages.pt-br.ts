@@ -4748,6 +4748,8 @@ export const MESSAGES_PT_BR: Partial<Record<MessageKey, string>> = {
   "prop.shelfConnectorBaseScrews": "Parafusos na base",
   "prop.shelfConnectorSideScrews": "Parafusos laterais",
   "prop.shelfConnectorScrewHole": "Furo do parafuso",
+  "prop.shelfConnectorCountersinkInside": "Escareado dentro das ranhuras",
+  "prop.shelfConnectorCountersinkInsideHint": "Desligado: as cabeças ficam rentes nas faces externas. Ligado: ficam rentes dentro das ranhuras, para parafusar o conector antes de encaixar as tábuas.",
   "prop.shelfConnectorScrewHead": "Cabeça do parafuso",
   "prop.shelfConnectorScrewHeadHint": "Igual ao diâmetro do furo para sem escareado.",
   "shelfConnector.baseScrewOmittedArm": "Parafusos na base omitidos: o braço precisa ter pelo menos {min}.",

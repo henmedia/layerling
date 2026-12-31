@@ -5262,6 +5262,8 @@ export const MESSAGES_RU: Partial<Record<MessageKey | PluralMessageKey, string>>
   "prop.shelfConnectorBaseScrews": "Винты через дно",
   "prop.shelfConnectorSideScrews": "Боковые винты",
   "prop.shelfConnectorScrewHole": "Отверстие винта",
+  "prop.shelfConnectorCountersinkInside": "Зенковка внутри пазов",
+  "prop.shelfConnectorCountersinkInsideHint": "Выключено: головки винтов заподлицо с наружными гранями. Включено: заподлицо внутри пазов, чтобы прикрутить соединитель до установки досок.",
   "prop.shelfConnectorScrewHead": "Головка винта",
   "prop.shelfConnectorScrewHeadHint": "Равно диаметру отверстия — без зенковки.",
   "shelfConnector.baseScrewOmittedArm": "Винты через дно пропущены: длина плеча должна быть не менее {min}.",

@@ -671,6 +671,7 @@ function mcpShelfConnectorSettings(shape: WorkplaneShape): Record<string, string
     shelfConnectorWall: plan.wall,
     ...(!is3d ? { shelfConnectorBase: plan.base, shelfConnectorBaseScrews: plan.baseScrewsEnabled } : {}),
     shelfConnectorSideScrews: plan.sideScrewsEnabled,
+    shelfConnectorCountersinkInside: plan.countersinkInside,
   };
   if (plan.perArm) {
     if (plan.arms.includes("right")) out.shelfConnectorBoardRight = plan.armBoards.right;

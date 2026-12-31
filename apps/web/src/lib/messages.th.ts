@@ -4742,6 +4742,8 @@ export const MESSAGES_TH: Partial<Record<MessageKey, string>> = {
   "prop.shelfConnectorBaseScrews": "สกรูผ่านฐาน",
   "prop.shelfConnectorSideScrews": "สกรูด้านข้าง",
   "prop.shelfConnectorScrewHole": "รูสกรู",
+  "prop.shelfConnectorCountersinkInside": "ผายปากรูด้านในร่อง",
+  "prop.shelfConnectorCountersinkInsideHint": "ปิด: หัวสกรูเสมอผิวด้านนอก เปิด: หัวสกรูเสมอผิวด้านในร่อง เพื่อขันข้อต่อให้แน่นก่อนใส่แผ่นไม้",
   "prop.shelfConnectorScrewHead": "หัวสกรู",
   "prop.shelfConnectorScrewHeadHint": "เท่ากับขนาดรูหากไม่ต้องการผายหัวสกรู",
   "shelfConnector.baseScrewOmittedArm": "งดรูสกรูฐาน: ความยาวแขนต้องได้อย่างน้อย {min}",

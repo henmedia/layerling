@@ -4753,6 +4753,8 @@ export const MESSAGES_FR: Partial<Record<MessageKey | PluralMessageKey, string>>
   "prop.shelfConnectorBaseScrews": "Vis par la base",
   "prop.shelfConnectorSideScrews": "Vis latérales",
   "prop.shelfConnectorScrewHole": "Trou de vis",
+  "prop.shelfConnectorCountersinkInside": "Fraisage à l’intérieur des rainures",
+  "prop.shelfConnectorCountersinkInsideHint": "Désactivé : les têtes de vis affleurent les faces extérieures. Activé : elles affleurent l’intérieur des rainures, pour visser le raccord avant d’insérer les panneaux.",
   "prop.shelfConnectorScrewHead": "Tête de vis",
   "prop.shelfConnectorScrewHeadHint": "Égal au diamètre du trou pour supprimer le fraisage.",
   "shelfConnector.baseScrewOmittedArm": "Vis de base omises : la longueur de bras doit être d'au moins {min}.",

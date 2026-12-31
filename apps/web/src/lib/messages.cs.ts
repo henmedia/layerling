@@ -5054,6 +5054,8 @@ export const MESSAGES_CS: Record<MessageKey, string> & Partial<Record<PluralMess
   "prop.shelfConnectorBaseScrews": "Šrouby ve dně",
   "prop.shelfConnectorSideScrews": "Boční šrouby",
   "prop.shelfConnectorScrewHole": "Otvor pro šroub",
+  "prop.shelfConnectorCountersinkInside": "Zahloubení uvnitř drážek",
+  "prop.shelfConnectorCountersinkInsideHint": "Vypnuto: hlavy šroubů lícují s vnějšími stěnami. Zapnuto: lícují uvnitř drážek, takže spojku lze přišroubovat dřív, než se zasunou desky.",
   "prop.shelfConnectorScrewHead": "Hlava šroubu",
   "prop.shelfConnectorScrewHeadHint": "Shodné s otvorem pro vynechání zahloubení.",
   "shelfConnector.baseScrewOmittedArm": "Šrouby ve dně vynechány: délka ramene musí být alespoň {min}.",

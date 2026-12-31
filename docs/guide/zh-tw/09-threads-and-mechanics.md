@@ -623,4 +623,4 @@ A 端平放於列印平台底部，B 端為彎頭出口或直管頂部，C 端�
 
 {{ui:shelfConnector.type.corner3d}}在箱體角部連接三塊板材，例如{{ui:shelfConnector.arm.bottom}}、{{ui:shelfConnector.arm.side}}與{{ui:shelfConnector.arm.back}}。角節點與三條邊皆為實心，僅保留三個板材槽口；每塊板兩面夾緊，沿箱邊留出一個壁厚的間隙。預設開啟 {{ui:prop.shelfConnectorStandOnCorner}} 時，連接件立在實心角上切出的寬大平底腳上，所有板面呈 54.7°，無需支撐即可列印；底腳穩固貼合列印平台（僅壁厚很薄或臂很長時才需加 Brim）。關閉後則沿軸向平放且不切底腳。{{ui:prop.shelfConnectorCorner}} 控制外角形狀（{{ui:shelfConnector.corner.none}}、{{ui:shelfConnector.brace.straight}} 或 {{ui:shelfConnector.brace.rounded}}），{{ui:prop.shelfConnectorFaceScrews}} 為每塊板在外板與內板上各開一個外側沉頭孔。
 
-平面類型中，{{ui:prop.shelfConnectorBaseScrews}} 經底面鎖入板端面，{{ui:prop.shelfConnectorSideScrews}} 經兩側壁鎖入板面；在密底板或合板中，側壁螺絲比端面螺絲牢固得多。將 {{ui:prop.shelfConnectorScrewHead}} 設為與 {{ui:prop.shelfConnectorScrewHole}} 相等可建立直孔，空間不足的螺絲會自動省略並提示最小尺寸。支援邊緣處理與 STEP 匯出的精確 CAD 實體。
+平面類型中，{{ui:prop.shelfConnectorBaseScrews}} 經底面鎖入板端面，{{ui:prop.shelfConnectorSideScrews}} 經兩側壁鎖入板面；在密底板或合板中，側壁螺絲比端面螺絲牢固得多。將 {{ui:prop.shelfConnectorScrewHead}} 設為與 {{ui:prop.shelfConnectorScrewHole}} 相等可建立直孔，空間不足的螺絲會自動省略並提示最小尺寸。支援邊緣處理與 STEP 匯出的精確 CAD 實體。開啟{{ui:prop.shelfConnectorCountersinkInside}}後，螺絲頭在槽內齊平，可在插入板材之前先把連接件固定好。

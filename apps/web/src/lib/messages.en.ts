@@ -4759,6 +4759,8 @@ export const MESSAGES_EN = {
   "prop.shelfConnectorBaseScrews": "Base screws",
   "prop.shelfConnectorSideScrews": "Side screws",
   "prop.shelfConnectorScrewHole": "Screw hole",
+  "prop.shelfConnectorCountersinkInside": "Countersink inside the slots",
+  "prop.shelfConnectorCountersinkInsideHint": "Off: the screw heads sit flush on the outer faces. On: they sit flush inside the slots, to screw the connector on before the boards go in.",
   "prop.shelfConnectorScrewHead": "Screw head",
   "prop.shelfConnectorScrewHeadHint": "Equal to the hole diameter for no countersink.",
   "shelfConnector.baseScrewOmittedArm": "Base screws omitted: arm length needs at least {min}.",

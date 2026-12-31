@@ -305,6 +305,7 @@ export type ShapeCustomization = {
   shelfConnectorBaseScrews?: boolean;
   /** Shelf connector: screw hole through both walls/plates into the board faces. */
   shelfConnectorSideScrews?: boolean;
+  shelfConnectorCountersinkInside?: boolean;
   /** Shelf connector: screw clearance hole diameter, mm. */
   shelfConnectorScrewHole?: number;
   /** Shelf connector: screw countersink head diameter, mm (equal to hole = no countersink). */
@@ -2196,6 +2197,7 @@ export type WorkplaneShape = {
   shelfConnectorBaseScrews?: boolean;
   /** Shelf connector: screw hole through both walls/plates into the board faces. */
   shelfConnectorSideScrews?: boolean;
+  shelfConnectorCountersinkInside?: boolean;
   /** Shelf connector: screw clearance hole diameter, mm. */
   shelfConnectorScrewHole?: number;
   /** Shelf connector: screw countersink head diameter, mm (equal to hole = no countersink). */

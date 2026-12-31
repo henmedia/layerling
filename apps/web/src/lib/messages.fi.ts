@@ -4742,6 +4742,8 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "prop.shelfConnectorBaseScrews": "Pohjaruuvit",
   "prop.shelfConnectorSideScrews": "Sivuruuvit",
   "prop.shelfConnectorScrewHole": "Ruuvinreikä",
+  "prop.shelfConnectorCountersinkInside": "Upotus urien sisäpuolella",
+  "prop.shelfConnectorCountersinkInsideHint": "Pois: ruuvien kannat ovat ulkopintojen tasossa. Päällä: ne ovat urien sisällä tasossa, jotta liittimen voi ruuvata kiinni ennen levyjen asettamista.",
   "prop.shelfConnectorScrewHead": "Ruuvin kanta",
   "prop.shelfConnectorScrewHeadHint": "Sama kuin reiän halkaisija ilman upotusta.",
   "shelfConnector.baseScrewOmittedArm": "Pohjaruuvit jätetty pois: haaran pituuden on oltava vähintään {min}.",

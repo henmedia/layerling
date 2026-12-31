@@ -5054,6 +5054,8 @@ export const MESSAGES_PL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "prop.shelfConnectorBaseScrews": "Wkręty w podstawie",
   "prop.shelfConnectorSideScrews": "Wkręty boczne",
   "prop.shelfConnectorScrewHole": "Otwór na wkręt",
+  "prop.shelfConnectorCountersinkInside": "Pogłębienie wewnątrz rowków",
+  "prop.shelfConnectorCountersinkInsideHint": "Wyłączone: łby śrub licują z zewnętrznymi ściankami. Włączone: licują wewnątrz rowków, aby przykręcić łącznik przed włożeniem płyt.",
   "prop.shelfConnectorScrewHead": "Łeb wkrętu",
   "prop.shelfConnectorScrewHeadHint": "Równy średnicy otworu oznacza brak pogłębienia.",
   "shelfConnector.baseScrewOmittedArm": "Pominięto wkręty w podstawie: długość ramienia wymaga co najmniej {min}.",

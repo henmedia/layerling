@@ -4742,6 +4742,8 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "prop.shelfConnectorBaseScrews": "Skru tapak",
   "prop.shelfConnectorSideScrews": "Skru sisi",
   "prop.shelfConnectorScrewHole": "Lubang skru",
+  "prop.shelfConnectorCountersinkInside": "Benam dalam alur",
+  "prop.shelfConnectorCountersinkInsideHint": "Mati: kepala skru rata dengan permukaan luar. Hidup: rata di dalam alur, supaya penyambung boleh diskrukan sebelum papan dimasukkan.",
   "prop.shelfConnectorScrewHead": "Kepala skru",
   "prop.shelfConnectorScrewHeadHint": "Sama dengan diameter lubang untuk tiada benam.",
   "shelfConnector.baseScrewOmittedArm": "Skru tapak ditinggalkan: panjang lengan perlu sekurang-kurangnya {min}.",

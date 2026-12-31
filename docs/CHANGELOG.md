@@ -6,6 +6,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+- **Shelf connector: countersink inside the slots (Discussion #3263, medmed58):** **Countersink inside the slots** lets the screw heads sit flush where the boards rest instead of on the outer faces, to screw the connector on before the boards go in. It applies to all screws of the connector. A head too wide for the channel floor gets a shallower countersink there.
+
 ## 1.220.0
 
 ### New shapes and threads

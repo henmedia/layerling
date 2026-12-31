@@ -4750,6 +4750,8 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "prop.shelfConnectorBaseScrews": "底面ねじ穴",
   "prop.shelfConnectorSideScrews": "側面ねじ穴",
   "prop.shelfConnectorScrewHole": "ねじ穴径",
+  "prop.shelfConnectorCountersinkInside": "溝の内側に皿もみ",
+  "prop.shelfConnectorCountersinkInsideHint": "オフ：ねじ頭は外側の面と面一になります。オン：溝の内側で面一になり、板を差し込む前にコネクターをねじ留めできます。",
   "prop.shelfConnectorScrewHead": "ねじ頭径",
   "prop.shelfConnectorScrewHeadHint": "穴径と同じにすると皿ザグリなしになります。",
   "shelfConnector.baseScrewOmittedArm": "底面ねじ穴を省略: アームの長さは {min} 以上必要です。",

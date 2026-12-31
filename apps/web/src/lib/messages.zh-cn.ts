@@ -4700,6 +4700,8 @@ export const MESSAGES_ZH_CN: Partial<Record<MessageKey, string>> = {
   "prop.shelfConnectorBaseScrews": "底部螺钉",
   "prop.shelfConnectorSideScrews": "侧面螺钉",
   "prop.shelfConnectorScrewHole": "螺钉孔径",
+  "prop.shelfConnectorCountersinkInside": "在槽内侧做沉头",
+  "prop.shelfConnectorCountersinkInsideHint": "关：螺钉头与外表面齐平。开：螺钉头在槽内齐平，可在插入板材之前先把连接件拧紧固定。",
   "prop.shelfConnectorScrewHead": "螺钉头径",
   "prop.shelfConnectorScrewHeadHint": "与孔径相等时不做沉孔。",
   "shelfConnector.baseScrewOmittedArm": "已省略底部螺钉：臂长至少需要 {min}。",

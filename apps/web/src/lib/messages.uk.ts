@@ -5250,6 +5250,8 @@ export const MESSAGES_UK: Partial<Record<MessageKey | PluralMessageKey, string>>
   "prop.shelfConnectorBaseScrews": "Гвинти через дно",
   "prop.shelfConnectorSideScrews": "Бічні гвинти",
   "prop.shelfConnectorScrewHole": "Отвір під гвинт",
+  "prop.shelfConnectorCountersinkInside": "Зенкування всередині пазів",
+  "prop.shelfConnectorCountersinkInsideHint": "Вимкнено: головки гвинтів урівень із зовнішніми гранями. Увімкнено: урівень усередині пазів, щоб прикрутити з’єднувач до встановлення дощок.",
   "prop.shelfConnectorScrewHead": "Голівка гвинта",
   "prop.shelfConnectorScrewHeadHint": "Дорівнює діаметру отвору — без зенкування.",
   "shelfConnector.baseScrewOmittedArm": "Гвинти через дно пропущено: довжина плеча має бути не менше {min}.",

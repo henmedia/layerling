@@ -5294,6 +5294,8 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "prop.shelfConnectorBaseScrews": "Bundskruer",
   "prop.shelfConnectorSideScrews": "Sideskruer",
   "prop.shelfConnectorScrewHole": "Skruehul",
+  "prop.shelfConnectorCountersinkInside": "Undersænkning inde i noterne",
+  "prop.shelfConnectorCountersinkInsideHint": "Fra: skruehovederne flugter med ydersiderne. Til: de flugter inde i noterne, så samleren kan skrues fast, før pladerne sættes i.",
   "prop.shelfConnectorScrewHead": "Skruehoved",
   "prop.shelfConnectorScrewHeadHint": "Lig huldiameteren for ingen undersænkning.",
   "shelfConnector.baseScrewOmittedArm": "Bundskruer udeladt: armlængden skal være mindst {min}.",

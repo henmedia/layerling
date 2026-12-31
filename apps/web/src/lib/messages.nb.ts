@@ -4742,6 +4742,8 @@ export const MESSAGES_NB: Partial<Record<MessageKey, string>> = {
   "prop.shelfConnectorBaseScrews": "Bunnskruer",
   "prop.shelfConnectorSideScrews": "Sideskruer",
   "prop.shelfConnectorScrewHole": "Skruehull",
+  "prop.shelfConnectorCountersinkInside": "Forsenking inne i sporene",
+  "prop.shelfConnectorCountersinkInsideHint": "Av: skruehodene ligger i flukt med utsidene. På: de ligger i flukt inne i sporene, så koblingen kan skrus fast før platene settes i.",
   "prop.shelfConnectorScrewHead": "Skruehode",
   "prop.shelfConnectorScrewHeadHint": "Lik hulldiameteren for ingen forsenkning.",
   "shelfConnector.baseScrewOmittedArm": "Bunnskruer utelatt: armlengden må være minst {min}.",

@@ -4833,6 +4833,8 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   "prop.shelfConnectorBaseScrews": "Viti nella base",
   "prop.shelfConnectorSideScrews": "Viti laterali",
   "prop.shelfConnectorScrewHole": "Foro vite",
+  "prop.shelfConnectorCountersinkInside": "Svasatura dentro le scanalature",
+  "prop.shelfConnectorCountersinkInsideHint": "Spento: le teste delle viti sono a filo delle facce esterne. Acceso: sono a filo dentro le scanalature, per avvitare il connettore prima di inserire le tavole.",
   "prop.shelfConnectorScrewHead": "Testa vite",
   "prop.shelfConnectorScrewHeadHint": "Uguale al diametro del foro per nessuna svasatura.",
   "shelfConnector.baseScrewOmittedArm": "Viti nella base omesse: la lunghezza del braccio richiede almeno {min}.",

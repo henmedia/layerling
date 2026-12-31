@@ -4742,6 +4742,8 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "prop.shelfConnectorBaseScrews": "Taban vidaları",
   "prop.shelfConnectorSideScrews": "Yan vidalar",
   "prop.shelfConnectorScrewHole": "Vida deliği",
+  "prop.shelfConnectorCountersinkInside": "Yuvaların içinde havşa",
+  "prop.shelfConnectorCountersinkInsideHint": "Kapalı: vida başları dış yüzlerle aynı hizadadır. Açık: yuvaların içinde hizalanır; böylece paneller takılmadan önce bağlantı parçası vidalanabilir.",
   "prop.shelfConnectorScrewHead": "Vida başı",
   "prop.shelfConnectorScrewHeadHint": "Havşasız delik için delik çapına eşit yapın.",
   "shelfConnector.baseScrewOmittedArm": "Taban vidaları atlandı: kol uzunluğu en az {min} olmalıdır.",

@@ -4748,6 +4748,8 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "prop.shelfConnectorBaseScrews": "Alapcsavarok",
   "prop.shelfConnectorSideScrews": "Oldalcsavarok",
   "prop.shelfConnectorScrewHole": "Csavarlyuk",
+  "prop.shelfConnectorCountersinkInside": "Süllyesztés a hornyok belsejében",
+  "prop.shelfConnectorCountersinkInsideHint": "Ki: a csavarfejek a külső felületekkel vannak egy síkban. Be: a hornyok belsejében vannak egy síkban, így az idom a lapok behelyezése előtt felcsavarozható.",
   "prop.shelfConnectorScrewHead": "Csavarfej",
   "prop.shelfConnectorScrewHeadHint": "A lyukkal egyenlő méret süllyesztés nélkül.",
   "shelfConnector.baseScrewOmittedArm": "Alapcsavarok elhagyva: a karhossz legalább {min} legyen.",
