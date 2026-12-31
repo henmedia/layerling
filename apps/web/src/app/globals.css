@@ -4001,6 +4001,16 @@ html[data-theme="dark"] .model-scale-result {
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
+/* Smooth borders, the one tool that paints nothing, has the row under the others to itself. */
+.paint-panel .shell-opening-options > button:last-child:nth-child(3n + 1) {
+  grid-column: 1 / -1;
+}
+
+/* The mirror's three sides under the tools, a little apart from them. */
+.paint-panel .paint-mirror {
+  margin-top: 8px;
+}
+
 /* The colours to paint with, a colour of one's own under them, and the eraser beside it. */
 .paint-color-row {
   display: grid;

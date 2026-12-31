@@ -76,7 +76,8 @@ const stroke = (patch: Partial<PaintStroke>) => normalizePaintStroke({ mode: "fi
 describe("paint strokes as they are kept", () => {
   it("keeps the panel's settings inside what the tool offers", () => {
     expect(normalizePaintTool({})).toEqual(DEFAULT_PAINT_TOOL);
-    expect(normalizePaintTool({ mode: "lasso", angle: 400, diameter: -3, color: "#ABC", erase: true, pressure: false, smooth: 140, ball: true, band: -1, gapArea: 9999 })).toEqual({ mode: "lasso", angle: 90, diameter: 0.2, color: "#aabbcc", erase: true, pressure: false, smooth: 100, ball: true, band: 0.2, gapArea: 500 });
+    expect(normalizePaintTool({ mode: "lasso", angle: 400, diameter: -3, color: "#ABC", erase: true, pressure: false, smooth: 140, ball: true, band: -1, gapArea: 9999, smoothStrength: 9999, smoothAngle: 1, mirrorX: true, mirrorY: "yes" as never }))
+      .toEqual({ mode: "lasso", angle: 90, diameter: 0.2, color: "#aabbcc", erase: true, pressure: false, smooth: 100, ball: true, band: 0.2, gapArea: 500, smoothStrength: 50, smoothAngle: 5, mirrorX: true, mirrorY: false, mirrorZ: false });
     expect(normalizePaintTool({ mode: "spray" as never, color: "red" }).mode).toBe("fill");
     expect(normalizePaintTool({ mode: "brush" }).mode).toBe("brush");
     expect(normalizePaintTool({ mode: "magnet" }).mode).toBe("magnet");
