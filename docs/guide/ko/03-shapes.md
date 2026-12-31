@@ -912,8 +912,10 @@ Z 방향으로 층층이 쌓은 복사본(격자나 링 더미 등)은 표면 �
 {{ui:library.section.enclosure}} 아래의 {{ui:shape.panelScale}}은 전자기기 전면 패널의 회전 노브와 슬라이더용 눈금과 정립 숫자를 만듭니다. 바닥판 없이 눈금, 선택형 연결 호, 숫자로만 구성되며(기본 높이 0.6 mm), 솔리드로 두면 양각이나 다색 출력이 되고 {{ui:inspector.hole}}로 전환하면 음각으로 파입니다.
 
 - **{{ui:panelScale.type.dial}}:** 노브 둘레의 원호에 눈금을 배치합니다. {{ui:panelScale.diameter}}(기본 24 mm)와 {{ui:panelScale.angle}}(30°~360°, 아래쪽이 열림, 360°에서는 중복 끝 눈금 생략)을 설정하고, 필요하면 {{ui:panelScale.arc}}로 모든 눈금의 안쪽 끝을 연결합니다.
+- **{{ui:panelScale.rotation}}:** ({{ui:panelScale.type.dial}} 전용) 라벨은 똑바로 둔 채 호를 시계 방향으로 돌립니다. {{ui:panelScale.angle}}가 270°일 때 45°로 하면 9시에서 시작해 6시에서 끝납니다.
 - **{{ui:panelScale.type.linear}}:** {{ui:panelScale.length}}(기본 60 mm)의 세로 구간을 따라 가로 눈금을 배치하며, {{ui:panelScale.numbers}}를 왼쪽, 오른쪽 또는 숨김으로 선택할 수 있습니다.
 - **값과 눈금:** {{ui:panelScale.from}}과 {{ui:panelScale.to}}(0~11이나 -20~3 같은 범위 포함), {{ui:panelScale.steps}}, {{ui:panelScale.minor}}, {{ui:panelScale.tickLength}}, {{ui:panelScale.tickWidth}}, {{ui:panelScale.textSize}}를 설정합니다. 숫자 간격은 글자 높이에서 계산되며 너무 촘촘한 눈금이나 숫자는 겹치지 않도록 자동으로 줄어듭니다.
+- **{{ui:panelScale.labels}}:** 숫자 대신 쉼표로 구분한 단어를 입력합니다. 예를 들어 입력 선택 스위치에는 AUX, CD, Radio, WWW를 씁니다. 단어마다 주 눈금이 하나씩 붙으므로 값과 단계는 필요 없습니다. 쉼표 사이를 비우면 단어 없는 눈금이 됩니다. 칸을 비우면 숫자로 돌아갑니다. 두 가지 스타일 모두에서 쓸 수 있습니다.
 - **패널 컷아웃:** {{ui:panelScale.addShaftHole}}(기본 7 mm 원기둥) 또는 {{ui:panelScale.addSliderSlot}}(눈금 길이에 맞춘 캡슐 슬롯, 기본 너비 2 mm)은 눈금에 맞춰 정렬된 일반 구멍을 추가해 전면 패널과 그룹화할 수 있습니다.
 
 평면 눈금 면, 실제 원호 면, 글꼴의 정확한 곡선을 갖춘 정밀 CAD 솔리드이므로 STEP 내보내기와 모서리 도구에 그대로 사용할 수 있습니다.
