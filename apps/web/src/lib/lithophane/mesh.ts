@@ -1,4 +1,4 @@
-import { lithophaneIsLamp, lithophaneSettingsKey, type LithophaneLayout, type LithophaneSettings } from "@/lib/lithophane/settings";
+import { lithophaneIsLamp, lithophaneSettingsKey, lithophaneSlant, type LithophaneLayout, type LithophaneSettings } from "@/lib/lithophane/settings";
 import { lithophaneThickness, type LithophaneThickness } from "@/lib/lithophane/thickness";
 import { registerSessionCacheCleanup, trimByteLru } from "@/lib/sessionCacheRelease";
 
@@ -105,7 +105,7 @@ export function lithophaneBody(thickness: LithophaneThickness, smoothStep = 0): 
   }
   const positions = new Float32Array(count * 3);
   // A lamp that is wider at one end has slanting walls: measured level, they are thicker by this than straight through.
-  const slant = Math.hypot(1, (radius * (taper - 1)) / height);
+  const slant = lithophaneSlant(radius, taper, height, full);
   const front = settings.relief === "front";
   const put = (at: number, i: number, j: number, inwards: number) => {
     const y = j === rows ? height : (j * height) / rows;

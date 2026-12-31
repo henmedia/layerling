@@ -1,4 +1,5 @@
 import { strFromU8, unzipSync } from "fflate";
+import * as THREE from "three";
 import { describe, expect, it } from "vitest";
 import { editorHistoryEntry } from "@/lib/editorHistory";
 import { mcpShapeSummary } from "@/lib/editorMcpSummary";
@@ -7,7 +8,7 @@ import { firstShadePhotosFitted, mcpShadePhotosReport, shadePhotosFromRequest } 
 import { photoFromPixels, type LithophanePhoto } from "@/lib/lithophane/photo";
 import { normalizeShadePhotos, SHADE_DEFAULTS, SHADE_LIMITS, SHADE_MAX_PHOTOS, shadeField, shadePhotosBlocker, shadePhotosFitted, shadePhotosKey, shadePlaces, shadeStretch, type ShadeNumberKey, type ShadePhotos } from "@/lib/lithophane/shade";
 import { exportLylProject, importLylProject } from "@/lib/lylProject";
-import { floorLayout, vaseChecks } from "@/lib/vase/vase-geometry.mjs";
+import { buildVase, floorLayout, vaseChecks } from "@/lib/vase/vase-geometry.mjs";
 import { buildVaseBody } from "@/lib/vaseBody";
 import { vaseExactBlocker } from "@/lib/vaseExact";
 import { normalizeVaseSettings, vaseSettingsEqual, vaseSettingsInFrame, type VaseSettings } from "@/lib/vaseSettings";
@@ -459,4 +460,30 @@ describe("a shade with photos in the editor", () => {
     expect(shadePhotosKey(back)).toBe(shadePhotosKey({ photos: [{ photo: ramp }], width: 60, height: 50 } as unknown as ShadePhotos));
     expect(mcpShadePhotosReport(shade({}, { cutout: "waben" }))).toEqual({ vasePhotosHidden: "cutout" });
   });
+});
+
+describe("photos cut into the outside of a narrow shade", () => {
+  it("never reach through the inner wall", () => {
+    // A bright photo cuts the deepest; a wavy shade this narrow has no room for it everywhere.
+    const vase = shade({ photos: [{ photo: white, ...plain }], side: "outside", thickest: 8, thinnest: 0.4, layout: "around", count: 2, rim: 3 }, { profile: "schirmKegel", section: "welle", diameter: 40 });
+    const { vertices, indices } = buildVaseBody(vase);
+    expect(check({ vertices, indices }).open).toBe(0);
+    const geometry = new THREE.BufferGeometry();
+    geometry.setAttribute("position", new THREE.BufferAttribute(Float32Array.from(vertices), 3));
+    geometry.setIndex(new THREE.BufferAttribute(Uint32Array.from(indices), 1));
+    const wall = new THREE.Mesh(geometry, new THREE.MeshBasicMaterial({ side: THREE.DoubleSide }));
+    const ray = new THREE.Raycaster();
+    let inverted = 0, met = 0;
+    for (let height = 5; height < 158; height += 9) for (let k = 0; k < 45; k += 1) {
+      const angle = (2 * Math.PI * k) / 45 + 0.001, out = new THREE.Vector3(Math.cos(angle), Math.sin(angle), 0);
+      ray.set(new THREE.Vector3(0, 0, height + 0.01), out);
+      // From the axis the first face met is the inner wall, which looks back at the axis.
+      const first = ray.intersectObject(wall)[0];
+      if (!first?.face) continue;
+      met += 1;
+      if (first.face.normal.dot(out) > 0) inverted += 1;
+    }
+    expect(met).toBeGreaterThan(500);
+    expect(inverted).toBe(0);
+  }, 60_000);
 });

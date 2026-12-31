@@ -2605,7 +2605,8 @@ function buildVaseInternal(input, { part = 'body', positions: withPositions = tr
       // A photo takes the pattern away where it lies; with its relief outside the wall is cut in from the outline.
       const spot = photo.at(theta, z)
       depth *= 1 - spot.cover
-      if (photoOutside && spot.room > spot.wall) depth += base - shape.behind(theta, z, spot.room - spot.wall)
+      // (Never through the inner wall, which stays off the middle where a narrow shade has no room for it all.)
+      if (photoOutside && spot.room > spot.wall) depth += base - Math.max(shape.behind(theta, z, spot.room - spot.wall), shape.innerBehind(theta, z, spot.room) + Math.min(spot.wall, 0.4))
     }
     return base - (plainAt && depth !== 0 ? depth * plainAt(theta, z, base) : depth)
   }

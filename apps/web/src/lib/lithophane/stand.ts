@@ -158,15 +158,17 @@ function barPlan(shape: StandFrame, settings: NormalizedLithophaneStandSettings)
   const slot = settings.wall + settings.play;
   const lean = (settings.lean * Math.PI) / 180;
   const cos = Math.cos(lean), sin = Math.sin(lean);
+  // A wide slot that leans would lift its floor's front corner out of the top in a shallow groove: it goes deeper then.
+  const grip = Math.max(settings.grip, ((slot / 2) * sin + 0.5) / cos);
   // The slot's mouth is wider than the slot when it leans; its lower back corner lies deeper than its middle.
-  const mouth = slot / cos, height = Math.max(finite(shape.height, 14), settings.grip * cos + (slot / 2) * sin + build.floor);
-  const least = mouth + 2 * build.land + settings.grip * sin;
+  const mouth = slot / cos, height = Math.max(finite(shape.height, 14), grip * cos + (slot / 2) * sin + build.floor);
+  const least = mouth + 2 * build.land + grip * sin;
   const depth = Math.max(finite(shape.depth ?? shape.size, 40), least + 2);
   const width = Math.max(10, finite(shape.width ?? shape.size, 100));
   // Leaning back the plate's weight goes back too: the slot moves forward by a tenth of the foot for it.
   const ahead = Math.min((depth - least) / 2, depth * 0.1 * Math.min(1, settings.lean / 8));
   // The slot's middle at the top: half way down it is `ahead` of the foot's.
-  const middle = ahead - (settings.grip * sin) / 2;
+  const middle = ahead - (grip * sin) / 2;
   const at = (across: number, down: number): [number, number] => [middle + across * cos + down * sin, height + across * sin - down * cos];
   // Where the slot's walls reach the top.
   const top = (across: number): [number, number] => [middle + across / cos, height];
@@ -178,8 +180,8 @@ function barPlan(shape: StandFrame, settings: NormalizedLithophaneStandSettings)
     [depth / 2, shoulder],
     [topFront, height],
     top(slot / 2),
-    at(slot / 2, settings.grip),
-    at(-slot / 2, settings.grip),
+    at(slot / 2, grip),
+    at(-slot / 2, grip),
     top(-slot / 2),
     [topBack, height],
     [-depth / 2, shoulder],
@@ -190,7 +192,7 @@ function barPlan(shape: StandFrame, settings: NormalizedLithophaneStandSettings)
     const [pz, py] = section[(i + section.length - 1) % section.length];
     return Math.hypot(z - pz, y - py) > 1e-6;
   });
-  return { kind: "bar", width, depth, height, section: clean.map(([z, y]) => [round(z), round(y)]), slot, grip: settings.grip };
+  return { kind: "bar", width, depth, height, section: clean.map(([z, y]) => [round(z), round(y)]), slot, grip };
 }
 
 function basePlan(shape: StandFrame, settings: NormalizedLithophaneStandSettings): LithophaneBasePlan {

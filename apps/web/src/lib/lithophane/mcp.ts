@@ -92,8 +92,10 @@ export async function lithophaneFromRequest(value: unknown, current: LithophaneS
     limits: LITHOPHANE_LIMITS,
     whole: ["count"],
   });
-  const thinnest = (given.thinnest ?? normalizeLithophaneSettings(current).thinnest) as number;
-  if (given.thickest !== undefined && (given.thickest as number) <= thinnest) throw new Error("lithophane.thickest must be more than thinnest");
+  const now = normalizeLithophaneSettings(current);
+  const thinnest = (given.thinnest ?? now.thinnest) as number;
+  if ((given.thinnest !== undefined || given.thickest !== undefined) && ((given.thickest ?? now.thickest) as number) <= thinnest) throw new Error("lithophane.thickest must be more than thinnest");
+  if (given.borderThickness !== undefined && (given.borderThickness as number) < thinnest) throw new Error("lithophane.borderThickness must not be less than thinnest");
   if (given.photo === undefined || given.photo === null) return given as LithophaneSettings;
   given.photo = await photoFromRequest(given.photo, current?.photo ? [current.photo] : [], read);
   return given as LithophaneSettings;
@@ -133,7 +135,7 @@ export async function shadePhotosFromRequest(value: unknown, current: unknown, r
     whole: ["count"],
   });
   const thinnest = (given.thinnest ?? had?.thinnest ?? SHADE_DEFAULTS.thinnest) as number;
-  if (given.thickest !== undefined && (given.thickest as number) <= thinnest) throw new Error("vase.photoWall.thickest must be more than thinnest");
+  if ((given.thinnest !== undefined || given.thickest !== undefined) && ((given.thickest ?? had?.thickest ?? SHADE_DEFAULTS.thickest) as number) <= thinnest) throw new Error("vase.photoWall.thickest must be more than thinnest");
   if (given.photos !== undefined) {
     if (!Array.isArray(given.photos) || given.photos.length < 1 || given.photos.length > SHADE_MAX_PHOTOS) throw new Error(`vase.photoWall.photos must be a list of 1 to ${SHADE_MAX_PHOTOS} photos`);
     const photos: Record<string, unknown>[] = [];

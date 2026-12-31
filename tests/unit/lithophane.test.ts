@@ -25,6 +25,7 @@ import {
   lithophaneMirrored,
   lithophaneSettingsEqual,
   lithophaneShowsWholePhoto,
+  lithophaneSlant,
   lithophaneStartCount,
   lithophaneStartSize,
   lithophaneTurned,
@@ -787,5 +788,31 @@ describe("the lithophane in the editor", () => {
   it("says in the reader's language what went wrong with the exact stand", () => {
     for (const raw of ["The exact lithophane stand does not match its mesh", "The exact lithophane stand is not valid"]) expect(localizedError(raw), raw).toBe(MESSAGES_EN["error.exactBodyInvalid"]);
     for (const raw of ["The lithophane stand came out as 2 solids", "The lithophane stand is not a valid solid"]) expect(localizedError(raw), raw).toBe(MESSAGES_EN["error.solidNotValid"]);
+  });
+});
+
+describe("lithophane: extreme settings", () => {
+  it("a wide leaning slot goes deeper instead of standing out of the bar's top", () => {
+    for (const settings of [{ wall: 15, play: 0.3, grip: 3, lean: 25 }, { wall: 40, play: 2, grip: 2, lean: 25 }]) {
+      const plan = lithophaneStandPlan({ height: 14, lithophaneStand: { form: "bar", ...settings } });
+      if (plan.kind !== "bar") throw new Error("a bar was asked for");
+      expect(Math.max(...plan.section.map(([, y]) => y))).toBeLessThanOrEqual(plan.height + 1e-3);
+      check(lithophaneStandMesh({ height: 14, lithophaneStand: { form: "bar", ...settings } }));
+    }
+  });
+
+  it("the wall of a very low, far slanting lamp stays off the middle", () => {
+    for (const settings of [{ form: "lamp", taper: 40, thickest: 8, border: 0 }, { form: "lantern", taper: 40, borderThickness: 15, border: 3 }] as const) {
+      const shape = lithophane(settings, { width: 80, height: 15 });
+      const { radius, taper, thickness, height } = lithophaneLayout(shape);
+      expect(radius * Math.min(1, taper) - thickness * lithophaneSlant(radius, taper, height, thickness)).toBeGreaterThan(1.9);
+      check(lithophaneBody(lithophaneThickness(shape)));
+    }
+  });
+
+  it("the bridge says so where a change would be quietly moved", async () => {
+    const read = async () => { throw new Error("no file here"); };
+    await expect(lithophaneFromRequest({ thinnest: 3 }, { thinnest: 0.8, thickest: 2.5 }, read)).rejects.toThrow("thickest must be more than thinnest");
+    await expect(lithophaneFromRequest({ thinnest: 2.5, thickest: 4, borderThickness: 1 }, undefined, read)).rejects.toThrow("borderThickness");
   });
 });

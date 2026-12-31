@@ -209,6 +209,15 @@ export function lithophaneEdgeThickness(settings: NormalizedLithophaneSettings):
 export const lithophaneFullThickness = (settings: NormalizedLithophaneSettings) => Math.max(settings.thickest, lithophaneEdgeThickness(settings));
 
 /**
+ * A lamp that is wider at one end has slanting walls: measured level, they are thicker by this than straight through.
+ * A very low one that slants far is held back, or its wall would cross the middle at the narrow end.
+ */
+export function lithophaneSlant(radius: number, taper: number, height: number, thickness: number): number {
+  const level = Math.hypot(1, (radius * (taper - 1)) / height);
+  return Math.min(level, Math.max(1, (radius * Math.min(1, taper) - 2) / Math.max(thickness, 1e-6)));
+}
+
+/**
  * The most triangles' worth of points a picture gets (columns times rows): a photo at a fine detail on a large lamp would
  * otherwise be millions of triangles, which no slicer needs and the browser has no room for. The points then stand
  * further apart, and the panel says how far.
@@ -282,7 +291,7 @@ export function lithophaneLayout(shape: LithophaneFrame): LithophaneLayout {
     if (settings.form === "lantern") {
       // A corner is never rounder than the lamp and never tighter than the wall is thick, at the narrower end either.
       // A wall that slants is thicker measured level (mesh.ts).
-      corner = Math.min(radius, Math.max(settings.corner, (thickness * Math.hypot(1, (radius * (taper - 1)) / height) + 1) / narrower));
+      corner = Math.min(radius, Math.max(settings.corner, (thickness * lithophaneSlant(radius, taper, height, thickness) + 1) / narrower));
       length = lanternPerimeter(radius, corner);
     } else length = 2 * Math.PI * radius;
   }
