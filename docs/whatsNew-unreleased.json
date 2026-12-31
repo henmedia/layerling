@@ -192,6 +192,26 @@
   },
   {
     "topic": {
+      "en": "Boxes and lids",
+      "de": "Kisten und Deckel",
+      "da": "Kasser og låg"
+    },
+    "title": {
+      "en": "Draw latches: the lever is held while it prints",
+      "de": "Spannverschlüsse: Der Hebel hat beim Drucken Halt",
+      "da": "Spændelåse: armen holdes fast under udskrivningen"
+    },
+    "body": {
+      "en": "Thin tabs now tie the lever of a draw latch to the box while it prints, so it is not knocked over. The first time, pull the lever open firmly and the tabs snap.\n\nMake the lid again for a box you made before.",
+      "de": "Dünne Stege halten den Hebel eines Spannverschlusses jetzt beim Drucken an der Box fest, damit er nicht umkippt. Zieh ihn beim ersten Öffnen kräftig auf, dann brechen die Stege.\n\nBei einer früher gemachten Box legst du den Deckel neu an.",
+      "da": "Tynde tapper holder nu armen på en spændelås fast til æsken under udskrivningen, så den ikke vælter. Træk armen hårdt op første gang, så knækker tapperne.\n\nTil en æske, du har lavet før, laver du låget igen."
+    },
+    "guide": {
+      "section": "lid"
+    }
+  },
+  {
+    "topic": {
       "en": "Colours",
       "de": "Farben",
       "da": "Farver"
