@@ -1267,10 +1267,10 @@ function withBundlesOpened(shapes: WorkplaneShape[]): { shape: WorkplaneShape; b
   // it was cut away in the STEP as in the STL).
   const scopes = new Map<string, number>();
   return shapes.flatMap((shape) => {
+    const origin = shape.groupOperation !== "bundle" ? exportBundleOriginOf(shape) : undefined;
+    if (origin) partOrigins.set(shape, origin);
     const scope = exportBundleScopeOf(shape);
     if (scope !== undefined && shape.groupOperation !== "bundle") {
-      const origin = exportBundleOriginOf(shape);
-      if (origin) partOrigins.set(shape, origin);
       let bundle = scopes.get(scope);
       if (bundle === undefined) {
         bundle = bundles++;
