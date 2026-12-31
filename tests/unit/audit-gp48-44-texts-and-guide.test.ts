@@ -40,7 +40,7 @@ describe("Audit gp48-44: texts and guide parity", () => {
     expect(read("apps/web/src/lib/messages.tr.ts")).toContain("daha derin bir diş seçin.");
     expect(read("apps/web/src/lib/messages.pt-br.ts")).not.toContain("para parafusos ou porcas");
     expect(read("apps/web/src/lib/messages.pt-pt.ts")).not.toContain("lêem-se");
-    expect(read("apps/web/src/lib/messages.hu.ts")).not.toContain("vágatlan végső láncszemet");
+    expect(read("apps/web/src/lib/messages.hu.ts")).toContain('"flexi.startHint": "Távolság a test elejétől az első csuklóig, ekkora vágatlan kezdő láncszemet hagyva."');
     expect(read("apps/web/src/lib/messages.ko.ts")).not.toContain("부족해요.");
   });
 
