@@ -56,6 +56,9 @@ import { createHouseRoofGeometry } from "@/lib/houseRoofGeometry";
 import { createLatticeTowerGeometry } from "@/lib/latticeTowerGeometry";
 import { latticeTowerNaturalSize } from "@/lib/latticeTower";
 import { createPanelScaleGeometry } from "@/lib/panelScaleGeometry";
+import { wheelPresetFields } from "@/lib/modelWheel";
+import { createRimGeometry, createTyreGeometry } from "@/lib/modelWheelGeometry";
+import { wheelNaturalSize } from "@/lib/modelWheelPlan";
 import { createMarbleTrackGeometry } from "@/lib/marbleTrackGeometry";
 import { marbleTrackNaturalSize } from "@/lib/marbleTrack";
 import { createEntryStairsGeometry } from "@/lib/entryStairsGeometry";
@@ -1800,6 +1803,33 @@ describe("palette icon of Braille", () => {
       azimuth: 18,
       elevation: 52,
       build: () => flat,
+    });
+  });
+});
+
+describe("palette icons of the tyre and the rim", () => {
+  it("renders a tyre with bold blocks and a rim with five spokes, standing", async () => {
+    const runtime = await manifoldModule();
+    runtime.setup();
+    rememberManifoldRuntime(runtime);
+    // Few and deep blocks and no writing: at 96 pixels a fine tread is only noise.
+    const tyre = { ...wheelPresetFields("offRoad", "tyre"), tyreTreadCount: 14, tyreTreadDepth: 3.4, tyreGroove: 4, tyreTreadRows: 3, tyreText: "", tyreRings: 0, tyreTreadChamfer: false };
+    render({
+      name: "apps/web/public/assets/editor/shape-icons-gray/tyre.png",
+      height: wheelNaturalSize("tyre", tyre).height,
+      lay: true,
+      azimuth: 62,
+      elevation: 14,
+      build: () => createTyreGeometry(tyre),
+    });
+    const rim = { ...wheelPresetFields("car", "rim"), rimSpokeWidth: 8, rimFace: 3, rimBolts: 0, rimCap: 8 };
+    render({
+      name: "apps/web/public/assets/editor/shape-icons-gray/rim.png",
+      height: wheelNaturalSize("rim", rim).height,
+      lay: true,
+      azimuth: 62,
+      elevation: 14,
+      build: () => createRimGeometry(rim),
     });
   });
 });

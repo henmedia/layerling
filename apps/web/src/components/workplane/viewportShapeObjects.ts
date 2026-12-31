@@ -88,6 +88,8 @@ import { createMarbleTrackGeometry } from "@/lib/marbleTrackGeometry";
 import { createGratingPlatformGeometry } from "@/lib/gratingPlatformGeometry";
 import { createLatticeTowerGeometry } from "@/lib/latticeTowerGeometry";
 import { createPanelScaleGeometry } from "@/lib/panelScaleGeometry";
+import { wheelKeysOf } from "@/lib/modelWheel";
+import { createRimGeometry, createTyreGeometry, tyreTextState } from "@/lib/modelWheelGeometry";
 import { createBrickGeometry } from "@/lib/brickGeometry";
 import { createBrailleGeometry } from "@/lib/brailleGeometry";
 import { pictureFrameSettingsKey } from "@/lib/pictureFrame/frameSettings";
@@ -1006,6 +1008,10 @@ export function tapeShapeTopologyText(shape: WorkplaneShape): string {
     panelScaleArc: shape.panelScaleArc,
     panelScaleFont: shape.kind === "panelScale" && shape.panelScaleNumbers !== "none" ? fontChangeCount() : undefined,
     panelScaleKernel: shape.kind === "panelScale" && shape.panelScaleArc ? manifoldRevision() : undefined,
+    // A tyre and a rim (Discussion #2875): every setting of the kind, the fonts for a tyre's writing, the kernel for tread, windows and holes.
+    wheel: shape.kind === "tyre" || shape.kind === "rim" ? wheelKeysOf(shape.kind).map((key) => shape[key]) : undefined,
+    wheelFont: shape.kind === "tyre" ? tyreTextState(shape) : undefined,
+    wheelKernel: shape.kind === "tyre" || shape.kind === "rim" ? manifoldRevision() : undefined,
     brickType: shape.brickType,
     brickLength: shape.brickLength,
     brickWidth: shape.brickWidth,
@@ -2033,6 +2039,10 @@ export function shapeGeometrySignature(shape: WorkplaneShape): string {
     panelScaleArc: shape.panelScaleArc,
     panelScaleFont: shape.kind === "panelScale" && shape.panelScaleNumbers !== "none" ? fontChangeCount() : undefined,
     panelScaleKernel: shape.kind === "panelScale" && shape.panelScaleArc ? manifoldRevision() : undefined,
+    // A tyre and a rim (Discussion #2875): every setting of the kind, the fonts for a tyre's writing, the kernel for tread, windows and holes.
+    wheel: shape.kind === "tyre" || shape.kind === "rim" ? wheelKeysOf(shape.kind).map((key) => shape[key]) : undefined,
+    wheelFont: shape.kind === "tyre" ? tyreTextState(shape) : undefined,
+    wheelKernel: shape.kind === "tyre" || shape.kind === "rim" ? manifoldRevision() : undefined,
     brickType: shape.brickType,
     brickLength: shape.brickLength,
     brickWidth: shape.brickWidth,
@@ -5378,6 +5388,12 @@ export function createShapeObject(
     case "panelScale":
       addMesh(group, sharedShapeGeometry(geometryCacheKey, () => createPanelScaleGeometry({ ...shape, width, depth, height })), material, shape);
       break;
+    case "tyre":
+      addMesh(group, sharedShapeGeometry(geometryCacheKey, () => createTyreGeometry({ ...shape, width, depth, height })), material, shape);
+      break;
+    case "rim":
+      addMesh(group, sharedShapeGeometry(geometryCacheKey, () => createRimGeometry({ ...shape, width, depth, height })), material, shape);
+      break;
     case "brick":
       addMesh(group, sharedShapeGeometry(geometryCacheKey, () => createBrickGeometry({ ...shape, width, depth, height })), material, shape);
       break;
@@ -6008,7 +6024,7 @@ export function addShapeEdgeDecorations(group: THREE.Group, mesh: THREE.Mesh, pr
   const complexEdges =
     shape.kind === "mesh" ||
     Boolean(shape.importedMesh) ||
-    ["cone", "pyramid", "trapezohedron", "roof", "roundRoof", "halfSphere", "paraboloid", "curvedCone", "shapedCylinder", "head", "egg", "torus", "tube", "ring", "star", "gear", "hirth", "pulley", "bearing", "wedge", "cove", "profileBar", "corrugatedSheet", "gemstone", "archPart", "pictureFrame", "windowFrame", "cagedLadder", "entryStairs", "houseRoof", "marbleTrack", "gratingPlatform", "brick", "braille", "panelScale", "pipeClamp", "polygon", "heart", "crescent", "sector", "slot", "dovetail", "vesaPlate", "skadis", "screwBoss", "snapFit", "latch", "rib", "hinge", "gridfinity", "knurl", "teardrop", "keyhole", "arrow", "port", "counterbore", "countersink", "doubleCountersink", "finishingWasher", "turningKnob", "shelfConnector", "pipeFitting", "honeycomb", "patties", "loft"].includes(shape.kind);
+    ["cone", "pyramid", "trapezohedron", "roof", "roundRoof", "halfSphere", "paraboloid", "curvedCone", "shapedCylinder", "head", "egg", "torus", "tube", "ring", "star", "gear", "hirth", "pulley", "bearing", "wedge", "cove", "profileBar", "corrugatedSheet", "gemstone", "archPart", "pictureFrame", "windowFrame", "cagedLadder", "entryStairs", "houseRoof", "marbleTrack", "gratingPlatform", "brick", "braille", "panelScale", "tyre", "rim", "pipeClamp", "polygon", "heart", "crescent", "sector", "slot", "dovetail", "vesaPlate", "skadis", "screwBoss", "snapFit", "latch", "rib", "hinge", "gridfinity", "knurl", "teardrop", "keyhole", "arrow", "port", "counterbore", "countersink", "doubleCountersink", "finishingWasher", "turningKnob", "shelfConnector", "pipeFitting", "honeycomb", "patties", "loft"].includes(shape.kind);
   const importedTriangleCount = shape.importedMesh?.triangleCount ?? 0;
   // A vase's relief has an edge at every rib: drawn like a heavy imported mesh, without the lines.
   const frameTriangleCount = shape.kind === "pictureFrame" ? (prepared.index ? prepared.index.count : (prepared.getAttribute("position")?.count ?? 0)) / 3 : 0;
@@ -6044,7 +6060,7 @@ export function addShapeEdgeDecorations(group: THREE.Group, mesh: THREE.Mesh, pr
       // A slope along folds its curved top in short pieces the same way.
       // A part of a twisted group or bundle is cut into the group's bands (applyGroupedContentTaper) and folds the same way.
       const twisted = Math.abs(shape.extrudeTwist ?? 0) > 1e-6 || shapeHasAlongDeform(shape) || Boolean(prepared.userData.twistBanded);
-      const selectedThreshold = shape.importedMesh ? NORMAL_IMPORTED_SELECTION_EDGE_ANGLE : shape.kind === "thread" || shape.kind === "egg" || shape.kind === "shapedCylinder" || shape.kind === "turningKnob" || shape.kind === "shelfConnector" || shape.kind === "pipeFitting" || shape.kind === "marbleTrack" || shape.kind === "latticeTower" || shape.kind === "panelScale" || shape.kind === "sector" || (shape.kind === "gemstone" && shape.gemCut === "cabochon") || (shape.kind === "arrow" && shape.arrowStyle === "curved") || (shape.kind === "polygon" && (shape.cornerFillet ?? 0) > 0) || twisted || Boolean(shapeFlare(shape)) || (shape.transparent && !shape.hole) ? 25 : 1;
+      const selectedThreshold = shape.importedMesh ? NORMAL_IMPORTED_SELECTION_EDGE_ANGLE : shape.kind === "thread" || shape.kind === "egg" || shape.kind === "shapedCylinder" || shape.kind === "turningKnob" || shape.kind === "shelfConnector" || shape.kind === "pipeFitting" || shape.kind === "marbleTrack" || shape.kind === "latticeTower" || shape.kind === "panelScale" || shape.kind === "tyre" || shape.kind === "rim" || shape.kind === "sector" || (shape.kind === "gemstone" && shape.gemCut === "cabochon") || (shape.kind === "arrow" && shape.arrowStyle === "curved") || (shape.kind === "polygon" && (shape.cornerFillet ?? 0) > 0) || twisted || Boolean(shapeFlare(shape)) || (shape.transparent && !shape.hole) ? 25 : 1;
       // A part-coloured group's surface can carry extra corners for its colour boundaries; its lines follow the plain mesh.
       const edgeSource = (prepared.userData.edgesSource as THREE.BufferGeometry | undefined) ?? prepared;
       // Every kite of a trapezohedron is planar, so a 1° threshold shows all kite-to-kite creases even at 24 sides without showing diagonal splits.

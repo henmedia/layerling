@@ -11,6 +11,9 @@ import { ENTRY_STAIRS_KEYS } from "@/lib/entryStairs";
 import { LATTICE_TOWER_EXACT_MAX_RODS, latticeTowerNaturalSize, latticeTowerRodCount, latticeTowerSettings } from "@/lib/latticeTower";
 import { PANEL_SCALE_EXACT_MAX_SOLIDS } from "@/lib/panelScale";
 import { panelScaleGlyphLoops, panelScaleResolvedLayout } from "@/lib/panelScaleText";
+import { wheelSettingsOf } from "@/lib/modelWheel";
+import { TYRE_EXACT_MAX_BLOCKS, TYRE_EXACT_MAX_LETTERS, tyrePlan, wheelNaturalSize } from "@/lib/modelWheelPlan";
+import { tyreTextGlyphs } from "@/lib/modelWheelText";
 import { marbleTrackNaturalSize, marbleTrackSettings } from "@/lib/marbleTrack";
 import { houseRoofFaces } from "@/lib/houseRoof";
 import { CAGED_LADDER_KEYS } from "@/lib/cagedLadder";
@@ -2910,7 +2913,7 @@ export function cadModifierEnclosureForShape(shape: WorkplaneShape, { forStep = 
   if (
     shape.kind !== "screwBoss" && shape.kind !== "snapFit" && shape.kind !== "latch" && shape.kind !== "rib" &&
     shape.kind !== "pipeClamp" && shape.kind !== "gratingPlatform" && shape.kind !== "entryStairs" && shape.kind !== "cagedLadder" &&
-    shape.kind !== "pictureFrame" && shape.kind !== "patties" && shape.kind !== "skadis" && shape.kind !== "archPart" && shape.kind !== "brick" && shape.kind !== "braille" && shape.kind !== "egg" && shape.kind !== "shapedCylinder" && shape.kind !== "turningKnob" && shape.kind !== "shelfConnector" && shape.kind !== "pipeFitting" && shape.kind !== "marbleTrack" && shape.kind !== "latticeTower" && shape.kind !== "panelScale"
+    shape.kind !== "pictureFrame" && shape.kind !== "patties" && shape.kind !== "skadis" && shape.kind !== "archPart" && shape.kind !== "brick" && shape.kind !== "braille" && shape.kind !== "egg" && shape.kind !== "shapedCylinder" && shape.kind !== "turningKnob" && shape.kind !== "shelfConnector" && shape.kind !== "pipeFitting" && shape.kind !== "marbleTrack" && shape.kind !== "latticeTower" && shape.kind !== "panelScale" && shape.kind !== "tyre" && shape.kind !== "rim"
   ) return null;
   if (shape.importedMesh || shape.groupedShapes?.length || shape.cadBrep || shape.imagePlate || shapeHasShapeDeform(shape)) return null;
   const width = shapeWidth(shape);
@@ -2953,6 +2956,21 @@ export function cadModifierEnclosureForShape(shape: WorkplaneShape, { forStep = 
     const natural = latticeTowerNaturalSize(fields);
     const stretch: [number, number, number] = [width / natural.width, height / natural.height, depth / natural.depth];
     return { kind: "latticeTower", fields, ...(stretch.some((factor) => Math.abs(factor - 1) > 1e-6) ? { stretch } : {}), transform };
+  }
+  if (shape.kind === "tyre" || shape.kind === "rim") {
+    // A tyre and a rim (Discussion #2875), built from their plan at the size their settings give and stretched to the box.
+    const fields = wheelSettingsOf(shape.kind, shape);
+    const natural = wheelNaturalSize(shape.kind, fields);
+    const stretch: [number, number, number] = [width / natural.width, height / natural.height, depth / natural.depth];
+    const stretched = stretch.some((factor) => Math.abs(factor - 1) > 1e-6) ? { stretch } : {};
+    if (shape.kind === "rim") return { kind: "rim", fields, ...stretched, transform };
+    const plan = tyrePlan(fields);
+    // A tread of very many blocks keeps its mesh (TYRE_EXACT_MAX_BLOCKS), and so does a long line of writing.
+    if (plan.blocks > TYRE_EXACT_MAX_BLOCKS || (plan.text?.text.length ?? 0) > TYRE_EXACT_MAX_LETTERS) return null;
+    const glyphs = tyreTextGlyphs(plan.text);
+    // Without loaded fonts there are no letters: no exact body rather than one without its writing.
+    if (plan.text && glyphs.length === 0) return null;
+    return { kind: "tyre", fields, glyphs, ...stretched, transform };
   }
   if (shape.kind === "panelScale") {
     // Panel scale (Discussion #2731): ticks, optional circular arc and font Bezier glyph loops extruded to height.

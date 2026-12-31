@@ -1,12 +1,12 @@
 import type { CadModifierProfileLoop } from "@/lib/cadModifierTypes";
-import { wheelSettings, type TyreTread, type WheelFields, type WheelSettings } from "@/lib/wheel";
+import { wheelSettings, type TyreTread, type WheelFields, type WheelSettings } from "@/lib/modelWheel";
 import {
   wheelArc,
   wheelChainAt,
   wheelChainLength,
   wheelChainPoints,
   wheelClosedLoop,
-  wheelCrossing,
+  wheelCrossing, wheelShareOf,
   wheelLargestFillet,
   wheelLeft,
   wheelLine,
@@ -19,12 +19,12 @@ import {
   wheelSubChain,
   type WheelPoint,
   type WheelSegment,
-} from "@/lib/wheelProfile";
+} from "@/lib/modelWheelProfile";
 
 /**
- * What a tyre and a rim are made of (wheel.ts, Discussion #2875), worked out from their settings: the cross-sections
- * that are turned round the axle, and the pieces that stand on them or are cut from them. The mesh (wheelGeometry.ts)
- * and the exact body (wheelSolid.ts) are both built from this plan, so they are the same body.
+ * What a tyre and a rim are made of (modelWheel.ts, Discussion #2875), worked out from their settings: the cross-sections
+ * that are turned round the axle, and the pieces that stand on them or are cut from them. The mesh (modelWheelGeometry.ts)
+ * and the exact body (modelWheelSolid.ts) are both built from this plan, so they are the same body.
  *
  * A cross-section lies in the plane through the axle: `u` along the axle, 0 in the middle of the tyre and of the rim's
  * barrel, the wheel's outer side at +u; `r` is the distance from the axle. In space the axle is y, and a point of the
@@ -39,13 +39,18 @@ import {
 
 type Vec3 = [number, number, number];
 
-/** A straight prism: a convex outline in the plane of `across` and `along` through `origin`, pushed along `normal` from `from` to `to`. */
-export type WheelPrism = { origin: Vec3; across: Vec3; along: Vec3; normal: Vec3; outline: [number, number][]; from: number; to: number };
+/**
+ * A straight prism: a convex outline in the plane of `across` and `along` through `origin`, pushed along `normal` from
+ * `from` to `to`. With `keep` only what of it lies on the side of each plane the plane's normal points to: a block's
+ * underside sloped for printing, and cut off level with what the tyre lies on.
+ */
+export type WheelPlane = { point: Vec3; normal: Vec3 };
+export type WheelPrism = { origin: Vec3; across: Vec3; along: Vec3; normal: Vec3; outline: [number, number][]; from: number; to: number; keep?: WheelPlane[] };
 
 /**
  * A ring turned from a closed cross-section. With `tools` only what of the ring lies inside those prisms is kept, and
  * that `repeat` times round the axle. With `text` (the ring on the outer sidewall) what lies inside the letters is kept,
- * and the same turned half round the axle for the second line and half round z for the inner sidewall.
+ * and the same turned half round the axle for the second line and, where asked for, half round z for the inner sidewall.
  */
 export type WheelRing = {
   loop: WheelSegment[];
@@ -61,7 +66,7 @@ export type WheelRing = {
 export type TyreWarning = "rimTooLarge" | "widened" | "noHollow" | "sidewallOverhang" | "hollowOverhang" | "tooManyBlocks" | "textShortened";
 
 /**
- * A letter of the sidewall's writing (wheelText.ts): its outline and the outlines of its holes in the tyre's face, x and z,
+ * A letter of the sidewall's writing (modelWheelText.ts): its outline and the outlines of its holes in the tyre's face, x and z,
  * as seen from the tyre's outer side. Drawn in straight pieces only, so a letter's walls are planes.
  */
 export type TyreGlyph = CadModifierProfileLoop[];
@@ -75,7 +80,7 @@ export function tyreGlyphPoints(loop: CadModifierProfileLoop): [number, number][
 }
 
 /** Where the writing stands on a sidewall: letters of the height `size` on the circle of radius `radius`, between two heights along the axle. */
-export type TyreTextBand = { text: string; radius: number; size: number; from: number; to: number; twice: boolean };
+export type TyreTextBand = { text: string; radius: number; size: number; from: number; to: number; twice: boolean; inner: boolean };
 
 export type TyrePlan = {
   settings: WheelSettings;
@@ -93,9 +98,10 @@ export type TyrePlan = {
   text: TyreTextBand | null;
   /** How many blocks stand on the tyre in all. */
   blocks: number;
-  /** The box: across the tyre and along the axle; the tyre's middle lies at half the height. */
+  /** The box: across the tyre and along the axle, and how high the tyre's middle lies above the box's floor. */
   diameter: number;
   height: number;
+  middle: number;
   warnings: TyreWarning[];
 };
 
@@ -105,8 +111,13 @@ const SINK = 0.06;
 const MIN_SECTION = 1.2;
 /** At most this many blocks are built, tread and sidewall together: more would stall the editor. */
 export const TYRE_MAX_BLOCKS = 1600;
-/** At most this many blocks are joined into the exact body: a finer tread keeps its mesh in STEP files. */
-export const TYRE_EXACT_MAX_BLOCKS = 700;
+/**
+ * At most this many blocks, and letters in a line of writing, are joined into the exact body: the kernel builds one
+ * pitch of the tread and sews the tyre from its faces, which takes it some seconds and a STEP file of tens of megabytes
+ * even so. A finer tread or a longer line keeps its mesh in STEP files and for the edge tools.
+ */
+export const TYRE_EXACT_MAX_BLOCKS = 600;
+export const TYRE_EXACT_MAX_LETTERS = 16;
 
 const clamp = (value: number, low: number, high: number) => Math.min(high, Math.max(low, value));
 const DEG = Math.PI / 180;
@@ -153,13 +164,25 @@ export function wheelOffsetChain(chain: readonly WheelSegment[], by: number): Wh
       out.push(segment);
       return;
     }
-    const at = wheelCrossing(before, segment, { u: (before.b.u + segment.a.u) / 2, r: (before.b.r + segment.a.r) / 2 });
-    if (!at) {
-      out.push(wheelLine(before.b, segment.a), segment);
+    // Moved inwards by more than a corner's own rounding, the pieces round it overlap by more than their neighbours:
+    // a piece wholly beyond the crossing is left out, and the crossing is looked for with the piece before it.
+    for (;;) {
+      const last = out[out.length - 1];
+      const at = wheelCrossing(last, segment, { u: (last.b.u + segment.a.u) / 2, r: (last.b.r + segment.a.r) / 2 });
+      if (!at) {
+        out.push(wheelLine(last.b, segment.a), segment);
+        return;
+      }
+      // Nothing of the new piece is left: the next one meets the same piece again.
+      if (wheelShareOf(segment, at) > 1 - 1e-9) return;
+      if (wheelShareOf(last, at) < 1e-9 && out.length > 1) {
+        out.pop();
+        continue;
+      }
+      out[out.length - 1] = last.kind === "line" ? wheelLine(last.a, at) : wheelArc(last.a, at, last.c, last.ccw);
+      out.push(segment.kind === "line" ? wheelLine(at, segment.b) : wheelArc(at, segment.b, segment.c, segment.ccw));
       return;
     }
-    out[out.length - 1] = before.kind === "line" ? wheelLine(before.a, at) : wheelArc(before.a, at, before.c, before.ccw);
-    out.push(segment.kind === "line" ? wheelLine(at, segment.b) : wheelArc(at, segment.b, segment.c, segment.ccw));
   });
   return out.filter((segment) => wheelSegmentLength(segment) > 1e-7);
 }
@@ -525,10 +548,22 @@ const dot = (a: Vec3, b: Vec3) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
  * the height `height`: each block is cut into pieces short enough to follow the tyre round and over the shoulder, and
  * each piece stands along the tyre's normal in its own middle.
  */
-function blockPrisms(section: TyreSection, blocks: Flat[][], radius: number, height: number, mirror: boolean): WheelPrism[] {
+function blockPrisms(section: TyreSection, blocks: Flat[][], radius: number, height: number, mirror: boolean, chamfer = false): WheelPrism[] {
   const out: WheelPrism[] = [];
   const turnStep = 11 * DEG * radius;
   for (const block of blocks) {
+    // For printing with the axle up: nothing of a block lies under the cone that rises at 45 degrees from the lowest and
+    // outermost point of its own foot, so its underside slopes and never hangs free. The foot itself stays whole.
+    let foot = Infinity;
+    if (chamfer) {
+      // Over the lower shoulder the lowest point lies between the block's corners: looked for along the whole block.
+      const across = block.map((point) => point[1]);
+      const [low, high] = [Math.min(...across), Math.max(...across)];
+      for (let step = 0; step <= 16; step += 1) {
+        const at = wheelChainAt(section.chain, section.crown + low + ((high - low) * step) / 16).point;
+        foot = Math.min(foot, at.u - at.r);
+      }
+    }
     for (const strip of strips(block, 0, turnStep)) {
       const span = strip.map((point) => point[1]);
       const [low, high] = [Math.min(...span), Math.max(...span)];
@@ -553,7 +588,10 @@ function blockPrisms(section: TyreSection, blocks: Flat[][], radius: number, hei
         });
         if (corners.length < 3 || Math.abs(flatArea(corners)) < 1e-5) continue;
         if (flatArea(corners) < 0) corners.reverse();
-        out.push({ ...frame, outline: corners, from: -(height + deepest + 4 * SINK + 0.3), to: 0.3 });
+        // The cone is a plane to each piece: the one that touches it at the piece's own place round the axle.
+        const [cos, sin] = [Math.cos((sign * centre[0]) / radius), Math.sin((sign * centre[0]) / radius)];
+        const keep = chamfer ? [{ point: [-foot * cos, 0, -foot * sin] as Vec3, normal: [-cos * Math.SQRT1_2, Math.SQRT1_2, -sin * Math.SQRT1_2] as Vec3 }] : undefined;
+        out.push({ ...frame, outline: corners, from: -(height + deepest + 4 * SINK + 0.3), to: 0.3, ...(keep ? { keep } : {}) });
       }
     }
   }
@@ -577,6 +615,7 @@ export function tyrePlan(fields: WheelFields): TyrePlan {
   const { settings: s, warnings, depth } = section;
   const rings: WheelRing[] = [];
   let blocks = 0;
+  let treadBlocksRing: WheelRing | null = null;
   const top = s.wheelDiameter / 2;
   // The tread: its pattern drawn flat on the tread's own length round the tyre, then stood on the body.
   const count = s.tyreTreadCount;
@@ -584,19 +623,21 @@ export function tyrePlan(fields: WheelFields): TyrePlan {
   const pattern = treadBlocks(s.tyreTread, pitch, section.tread, s.tyreGroove, s.tyreTreadRows, s.tyreTreadAngle);
   const ramp = pattern.ramp * depth;
   for (const [from, to] of pattern.bands) {
-    const band = bandLoop(section, from, to, depth, from <= -section.tread + 1e-6 ? ramp : 0, to >= section.tread - 1e-6 ? ramp : 0);
+    // A rib's lower side slopes at 45 degrees for printing, as a block's does.
+    const band = bandLoop(section, from, to, depth, Math.max(from <= -section.tread + 1e-6 ? ramp : 0, s.tyreTreadChamfer ? depth : 0), to >= section.tread - 1e-6 ? ramp : 0);
     if (band) rings.push(band);
   }
   if (pattern.blocks.length) {
     const band = bandLoop(section, -section.tread, section.tread, depth, ramp, ramp);
-    const tools = blockPrisms(section, pattern.blocks, top, depth, s.tyreTreadFlip);
+    const tools = blockPrisms(section, pattern.blocks, top, depth, s.tyreTreadFlip, s.tyreTreadChamfer);
     if (band && tools.length) {
       // A pattern too fine to build leaves the tread smooth, so the tyre keeps its size.
       if (tools.length * count > TYRE_MAX_BLOCKS) {
         warnings.push("tooManyBlocks");
         rings.push(band);
       } else {
-        rings.push({ ...band, tools, repeat: count });
+        treadBlocksRing = { ...band, tools, repeat: count };
+        rings.push(treadBlocksRing);
         blocks += tools.length * count;
       }
     }
@@ -612,7 +653,8 @@ export function tyrePlan(fields: WheelFields): TyrePlan {
   if (room > 0.8) {
     const sideBand = (from: number, to: number, slope: number) => {
       const [a, b] = [placeAtRadius(section, to), placeAtRadius(section, from)];
-      return [bandLoop(section, a, b, relief, slope, slope), bandLoop(section, -b, -a, relief, slope, slope)];
+      // The outer sidewall's, and with it the inner one's: lying on the plate, that one stays plain unless asked for.
+      return [bandLoop(section, a, b, relief, slope, slope), s.tyreInnerSide ? bandLoop(section, -b, -a, relief, slope, slope) : null];
     };
     if (s.tyreRibs > 0 && room > 1.6) {
       // The ribbed ring lies near the shoulder: short ribs side by side, each as wide as the gap beside it.
@@ -648,7 +690,7 @@ export function tyrePlan(fields: WheelFields): TyrePlan {
         if (band) {
           rings.push({ ...band, text: true });
           // Twice round, as on a real tyre, where one line takes less than four tenths of the circle.
-          text = { text: wanted, radius: base, size, from: reach.from, to: reach.to, twice: wanted.length * size * 0.75 < 0.4 * 2 * Math.PI * base };
+          text = { text: wanted, radius: base, size, from: reach.from, to: reach.to, twice: wanted.length * size * 0.75 < 0.4 * 2 * Math.PI * base, inner: s.tyreInnerSide };
         }
       }
     }
@@ -676,16 +718,26 @@ export function tyrePlan(fields: WheelFields): TyrePlan {
   if (hanging > 0.6) warnings.push("sidewallOverhang");
   if (section.hollow) warnings.push("hollowOverhang");
   // The box: the tread stands out over the body where it reaches round the shoulder, the sidewall's relief on both sides.
-  let [reachU, reachR] = [section.width / 2, top];
+  let [high, low, reachR] = [section.width / 2, -section.width / 2, top];
+  let treadLow = Infinity;
   for (const ring of rings) {
     for (const point of wheelChainPoints(ring.loop, 0.01)) {
-      reachU = Math.max(reachU, Math.abs(point.u));
+      high = Math.max(high, point.u);
       reachR = Math.max(reachR, point.r);
+      if (ring === treadBlocksRing) treadLow = Math.min(treadLow, point.u);
+      // The writing's ring stands for the one on the other sidewall too.
+      else low = Math.min(low, ring.text && s.tyreInnerSide ? -Math.abs(point.u) : point.u);
     }
   }
+  if (treadBlocksRing?.tools && s.tyreTreadChamfer) {
+    // Sloped for printing, the blocks are cut off level with what the tyre lies on: it rests on its sidewall, not on the
+    // tips of the blocks under its lower shoulder.
+    const level: WheelPlane = { point: [0, low, 0], normal: [0, 1, 0] };
+    if (treadLow < low - 1e-9) treadBlocksRing.tools = treadBlocksRing.tools.map((tool) => ({ ...tool, keep: [...(tool.keep ?? []), level] }));
+  } else low = Math.min(low, treadLow);
   const skin = Math.max(2 * SINK, Math.min(0.5, 0.4 * (section.hollow?.wall ?? Infinity), 0.2 * (s.wheelDiameter / 2 - section.bore)));
   const inside = insideChain(section);
-  return { settings: s, body: [...section.chain, ...inside], outline: section.chain, crown: section.crown, inside, skin, rings, text, blocks, diameter: 2 * reachR, height: 2 * reachU, warnings };
+  return { settings: s, body: [...section.chain, ...inside], outline: section.chain, crown: section.crown, inside, skin, rings, text, blocks, diameter: 2 * reachR, height: high - low, middle: -low, warnings };
 }
 
 export type RimWarning = "spokesTooWide" | "boltsOutside" | "axleTooLarge" | "needsSupports";
@@ -920,7 +972,8 @@ export function rimPlan(fields: WheelFields): RimPlan {
     features.push({ outline, from: through[0], to: deep, count: 1, turn: 0, cut: true });
   }
   // Front down, a rim prints without supports when its face lies on the bed and nothing stands out beyond the front.
-  if (faceFront < front - 0.05 || highest > front + 0.01 || s.rimCone > 0.05) warnings.push("needsSupports");
+  // Front down it prints without supports only with a flat face flush with the front edge and nothing standing out of it.
+  if (faceFront < front - 0.05 || highest > front + 0.01 || Math.abs(s.rimCone) > 0.05) warnings.push("needsSupports");
   return { settings: s, body, features, diameter: 2 * top, height: highest - lowest, middle: -lowest, warnings };
 }
 
@@ -932,7 +985,7 @@ export function wheelNaturalSize(kind: "tyre" | "rim", fields: WheelFields) {
 
 /** How high the middle of the tyre, or of the rim's barrel, lies above the floor of its box: where the two meet. */
 export function wheelMiddleHeight(kind: "tyre" | "rim", fields: WheelFields): number {
-  return kind === "tyre" ? tyrePlan(fields).height / 2 : rimPlan(fields).middle;
+  return kind === "tyre" ? tyrePlan(fields).middle : rimPlan(fields).middle;
 }
 
 export { wheelLeft };

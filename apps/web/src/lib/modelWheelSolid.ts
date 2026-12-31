@@ -2,13 +2,13 @@ import type { OcctKernel, ShapeHandle } from "occt-wasm";
 import { applyCadTransform } from "@/lib/cadModifierRuntime";
 import { profileExtrusionSolid } from "@/lib/cadProfileSolid";
 import { withSolidHandles, type OwnShape } from "@/lib/cadSolidHandles";
-import type { WheelFields } from "@/lib/wheel";
-import { rimPlan, tyrePlan, wheelOffsetChain, type TyreGlyph, type WheelPrism } from "@/lib/wheelPlan";
-import { wheelArcMiddle, wheelChainAt, wheelChainDistance, wheelChainLength, wheelClosedLoop, wheelLine, wheelReversedChain, wheelSegmentLength, wheelSubChain, type WheelPoint, type WheelSegment } from "@/lib/wheelProfile";
+import type { WheelFields } from "@/lib/modelWheel";
+import { rimPlan, tyrePlan, wheelOffsetChain, type TyreGlyph, type WheelPrism } from "@/lib/modelWheelPlan";
+import { wheelArcMiddle, wheelChainAt, wheelChainDistance, wheelChainLength, wheelClosedLoop, wheelLine, wheelReversedChain, wheelSegmentLength, wheelSubChain, type WheelPoint, type WheelSegment } from "@/lib/modelWheelProfile";
 
 
 /*
- * The exact bodies of a tyre and a rim (wheel.ts, Discussion #2875), from the same plan as their meshes (wheelPlan.ts).
+ * The exact bodies of a tyre and a rim (modelWheel.ts, Discussion #2875), from the same plan as their meshes (modelWheelPlan.ts).
  *
  * Every cross-section is turned round the axle from true lines and arcs, so the tyre's crown, shoulders and sidewalls,
  * the rim's seat, flanges and face are planes, cylinders, cones, spheres and tori. The tread's blocks are what of the
@@ -32,15 +32,40 @@ function turned(cad: OcctKernel, own: OwnShape, loop: readonly WheelSegment[]): 
   return own(cad.revolve(sectionFace(cad, own, loop), AXLE, 2 * Math.PI));
 }
 
-function prismSolid(cad: OcctKernel, own: OwnShape, { origin, across, along, normal, outline, from, to }: WheelPrism): ShapeHandle {
+type Corner = { x: number; y: number; z: number };
+
+function flatFace(cad: OcctKernel, own: OwnShape, corners: readonly Corner[]): ShapeHandle {
+  return own(cad.makeFace(own(cad.makeWire(corners.map((corner, index) => own(cad.makeLineEdge(corner, corners[(index + 1) % corners.length])))))));
+}
+
+function prismSolid(cad: OcctKernel, own: OwnShape, { origin, across, along, normal, outline, from, to, keep }: WheelPrism): ShapeHandle | null {
   const corners = outline.map(([a, b]) => ({
     x: origin[0] + across[0] * a + along[0] * b + normal[0] * from,
     y: origin[1] + across[1] * a + along[1] * b + normal[1] * from,
     z: origin[2] + across[2] * a + along[2] * b + normal[2] * from,
   }));
-  const face = own(cad.makeFace(own(cad.makeWire(corners.map((corner, index) => own(cad.makeLineEdge(corner, corners[(index + 1) % corners.length])))))));
   const reach = to - from;
-  return own(cad.extrude(face, normal[0] * reach, normal[1] * reach, normal[2] * reach));
+  let prism: ShapeHandle | null = own(cad.extrude(flatFace(cad, own, corners), normal[0] * reach, normal[1] * reach, normal[2] * reach));
+  const size = 4 * (Math.abs(reach) + Math.max(...outline.map(([x, y]) => Math.hypot(x, y)))) + 1;
+  for (const { normal: n, point: p } of keep ?? []) {
+    // What lies on the plane's side: the prism met with a slab that stands on the plane, far wider than any tyre's block.
+    const first: [number, number, number] = Math.abs(n[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0];
+    const dot = first[0] * n[0] + first[1] * n[1] + first[2] * n[2];
+    const a = first.map((value, axis) => value - dot * n[axis]);
+    const length = Math.hypot(a[0], a[1], a[2]);
+    const [ax, ay, az] = a.map((value) => value / length);
+    const [bx, by, bz] = [n[1] * az - n[2] * ay, n[2] * ax - n[0] * az, n[0] * ay - n[1] * ax];
+    // Around the prism's own place on the plane, so the slab is no larger than it has to be.
+    const off = (origin[0] - p[0]) * n[0] + (origin[1] - p[1]) * n[1] + (origin[2] - p[2]) * n[2];
+    const middle = [origin[0] - off * n[0], origin[1] - off * n[1], origin[2] - off * n[2]];
+    const slab = flatFace(cad, own, [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([s, t]) => ({ x: middle[0] + size * (s * ax + t * bx), y: middle[1] + size * (s * ay + t * by), z: middle[2] + size * (s * az + t * bz) })));
+    const kept: ShapeHandle[] = solidsOf(cad, own, own(cad.common(prism, own(cad.extrude(slab, n[0] * size, n[1] * size, n[2] * size))))).filter((solid) => cad.getVolume(solid) > 1e-9);
+    if (kept.length > 1) throw new Error("A block of the tyre's tread could not be sloped");
+    // Nothing left of it: the block lay wholly under the plane.
+    if (!kept.length) return null;
+    prism = kept[0];
+  }
+  return prism;
 }
 
 /** Between which two angles round the axle a prism lies, as a point at the angle a lies at (cos a, sin a) in x and z; it never spans half a turn. */
@@ -97,7 +122,7 @@ const ON = 1e-4;
 const EDGE = 0.02;
 
 /**
- * The tyre's exact solid; `glyphs` are the letters of one line of its writing (wheelText.ts). Throws when the kernel
+ * The tyre's exact solid; `glyphs` are the letters of one line of its writing (modelWheelText.ts). Throws when the kernel
  * cannot build it.
  *
  * Joining hundreds of blocks to the body in one go takes the kernel far too long: every block would cut the same few
@@ -136,6 +161,7 @@ export function tyreSolid(cad: OcctKernel, fields: WheelFields, glyphs: readonly
         // Blocks of the pitches before and after reach into the wedge as well: every copy of a block whose place round the axle meets the wedge's is taken.
         for (const tool of ring.tools) {
           const prism = prismSolid(cad, own, tool);
+          if (!prism) continue;
           const [first, last] = prismTurn(tool);
           for (let turn = Math.ceil((start - last) / angle - 1e-9); first + turn * angle < start + angle + 1e-9 && turn < count; turn += 1) pieces.push(...inside(turn === 0 ? prism : own(cad.rotate(prism, AXLE, -turn * angle))));
         }
@@ -162,7 +188,7 @@ export function tyreSolid(cad: OcctKernel, fields: WheelFields, glyphs: readonly
       const copies = round(cad, own, outer, count);
       faces.push(...copies);
       covered.push([low, high]);
-      if (ring.text) {
+      if (ring.text && plan.text?.inner) {
         // The inner sidewall carries the same writing: the outer one's faces turned half round an axis across the tyre.
         faces.push(...copies.map((copy) => own(cad.rotate(copy, ACROSS, Math.PI))));
         covered.push([2 * crown - high, 2 * crown - low]);
@@ -198,7 +224,7 @@ export function tyreSolid(cad: OcctKernel, fields: WheelFields, glyphs: readonly
       body = healed[0];
     }
     if (!cad.isSolid(body) || !cad.isValid(body)) throw new Error("The tyre is not a valid solid");
-    return placed(cad, own, body, plan.height / 2, stretch);
+    return placed(cad, own, body, plan.middle, stretch);
   });
 }
 

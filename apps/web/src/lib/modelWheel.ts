@@ -7,8 +7,8 @@
  * or as the tyre's real designation (205/55 R16, 31x10.5 R15, 7.50-16, 1300x530-533) at a model scale.
  *
  * This module holds the settings, their limits, the designations and the ready presets: only arithmetic, so the start
- * page can read a saved design without three.js. The cross-sections are drawn by wheelProfile.ts and wheelPlan.ts, the
- * mesh is built by wheelGeometry.ts and the exact body by wheelSolid.ts.
+ * page can read a saved design without three.js. The cross-sections are drawn by modelWheelProfile.ts and modelWheelPlan.ts, the
+ * mesh is built by modelWheelGeometry.ts and the exact body by modelWheelSolid.ts.
  */
 
 export type WheelKind = "tyre" | "rim";
@@ -58,11 +58,13 @@ export const TYRE_DEFAULTS = {
   tyreTreadAngle: 20,
   tyreTreadWrap: 25,
   tyreTreadFlip: false,
+  tyreTreadChamfer: true,
   tyreRings: 1,
   tyreRibs: 0,
   tyreText: "205/55 R16",
   tyreTextSize: 2.2,
   tyreRelief: 0.3,
+  tyreInnerSide: false,
 };
 
 export const RIM_DEFAULTS = {
@@ -135,7 +137,7 @@ export const WHEEL_CHOICES = {
 export type WheelChoiceKey = keyof typeof WHEEL_CHOICES;
 export const isWheelChoice = (key: string): key is WheelChoiceKey => key in WHEEL_CHOICES;
 
-export const WHEEL_SWITCHES: readonly WheelSwitchKey[] = ["tyreHollow", "tyreTreadFlip", "rimRing"];
+export const WHEEL_SWITCHES: readonly WheelSwitchKey[] = ["tyreHollow", "tyreTreadFlip", "tyreTreadChamfer", "tyreInnerSide", "rimRing"];
 export const isWheelSwitch = (key: string): key is WheelSwitchKey => (WHEEL_SWITCHES as readonly string[]).includes(key);
 
 /** The settings that are a line of text, and how long it may be. */
@@ -210,7 +212,6 @@ export function normalizeWheelNumber(key: WheelNumberKey, value: unknown): numbe
 /** A line of text as it is kept: one line, without control characters, no longer than its field takes. */
 export function normalizeWheelText(key: WheelTextKey, value: unknown): string {
   if (typeof value !== "string") return WHEEL_DEFAULTS[key];
-  // eslint-disable-next-line no-control-regex
   return [...value.replace(/[\u0000-\u001f\u007f]+/g, " ")].slice(0, WHEEL_TEXTS[key]).join("");
 }
 
@@ -232,7 +233,7 @@ export function wheelSettingsOf(kind: WheelKind, fields: WheelFields): WheelFiel
 }
 
 /** The model scales offered, as the 87 of 1:87; any other is typed. */
-export const WHEEL_SCALE_CHOICES: readonly number[] = [1, 8, 10, 12, 14, 16, 18, 24, 32, 35, 43, 48, 64, 72, 76, 87];
+export const WHEEL_SCALE_CHOICES: readonly number[] = [1, 5, 6, 8, 10, 12, 14, 16, 18, 20, 22.5, 24, 25, 32, 35, 43, 48, 50, 64, 72, 76, 87, 160];
 
 const INCH = 25.4;
 
@@ -387,4 +388,11 @@ export function wheelCompanionFields(kind: WheelKind, fields: WheelFields): Whee
   const other: WheelKind = kind === "tyre" ? "rim" : "tyre";
   const shared = Object.fromEntries(WHEEL_SHARED_KEYS.map((key) => [key, settings[key]]));
   return { ...wheelPresetFields(settings.wheelPreset, other), ...shared };
+}
+
+/** What a new tyre or rim starts with: its preset, a size from its designation, and whatever is given besides. */
+export function wheelStartFields(kind: WheelKind, given: WheelFields): WheelFields {
+  const named = Object.fromEntries(WHEEL_KEYS.filter((key) => given[key] !== undefined).map((key) => [key, given[key]])) as WheelFields;
+  const preset = wheelPresetFields(wheelSettings(named).wheelPreset, kind);
+  return wheelSettingsOf(kind, { ...preset, ...wheelChangeWithSizes(preset, named) });
 }

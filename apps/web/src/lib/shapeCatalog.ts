@@ -328,6 +328,8 @@ import { marbleTrackNaturalSize, marbleTrackSettings } from "@/lib/marbleTrack";
 import { latticeTowerNaturalSize, latticeTowerSettings } from "@/lib/latticeTower";
 import { DEFAULT_PANEL_SCALE_HEIGHT, panelScaleSettings } from "@/lib/panelScale";
 import { panelScaleResolvedSize } from "@/lib/panelScaleText";
+import { isWheelKind, WHEEL_KEYS, wheelStartFields } from "@/lib/modelWheel";
+import { wheelNaturalSize } from "@/lib/modelWheelPlan";
 import { gratingPlatformNaturalSize, gratingPlatformSettings } from "@/lib/gratingPlatform";
 import { BRICK_LIBRARY_ENTRIES, brickEntrySettings, brickIsCutter, brickNaturalSize } from "@/lib/brick";
 import { brailleNaturalSize, brailleSettings, translateGrade2SyncIfLoaded } from "@/lib/braille";
@@ -458,6 +460,9 @@ export const toolbarShapeAssets: ToolbarShapeAsset[] = [
   { id: "corrugatedSheet", name: "Corrugated sheet", src: "assets/editor/shape-icons-gray/corrugatedSheet.png", menuIcon: "assets/editor/shape-icons-gray/corrugatedSheet.png", kind: "corrugatedSheet", color: "#a3adb5" },
   { id: "gemstone", name: "Gemstone", src: "assets/editor/shape-icons-gray/gemstone.png", menuIcon: "assets/editor/shape-icons-gray/gemstone.png", kind: "gemstone", color: "#4da6ff" },
   { id: "panelScale", name: "Panel scale", src: "assets/editor/shape-icons-gray/panelScale.png", menuIcon: "assets/editor/shape-icons-gray/panelScale.png", kind: "panelScale", color: "#f0f4f8" },
+  // A tyre and the rim it fits on (Discussion #2875): two shapes that share their size settings.
+  { id: "tyre", name: "Tyre", src: "assets/editor/shape-icons-gray/tyre.png", menuIcon: "assets/editor/shape-icons-gray/tyre.png", kind: "tyre", color: "#5b6068" },
+  { id: "rim", name: "Rim", src: "assets/editor/shape-icons-gray/rim.png", menuIcon: "assets/editor/shape-icons-gray/rim.png", kind: "rim", color: "#c3c9d1" },
   { id: "ruler", name: "Ruler", src: "assets/editor/shape-icons-gray/ruler.png", menuIcon: "assets/editor/shape-icons-gray/ruler.png", kind: "ruler", color: "#f2e4b8" },
 ];
 /**
@@ -1040,6 +1045,8 @@ export function shapeAssetDefaultDimensions(kind: ShapeKind) {
   }
   if (kind === "latticeTower") return latticeTowerNaturalSize({});
   if (kind === "panelScale") return panelScaleResolvedSize({}, DEFAULT_PANEL_SCALE_HEIGHT);
+  // A tyre and a rim (Discussion #2875): as large as their settings make them, lying flat.
+  if (isWheelKind(kind)) return wheelNaturalSize(kind, wheelStartFields(kind, {}));
   if (kind === "gratingPlatform") {
     // The N-scale landing of Discussion #2637: 12 x 8 mm, the box what the settings give, railings included.
     return gratingPlatformNaturalSize({});
@@ -1873,6 +1880,8 @@ export function sceneShape(shape: Partial<WorkplaneShape> & Pick<WorkplaneShape,
     panelScaleTextSize: shape.panelScaleTextSize,
     panelScaleNumbers: shape.panelScaleNumbers,
     panelScaleArc: shape.panelScaleArc,
+    // A tyre's and a rim's settings (lib/modelWheel.ts), every one of them.
+    ...(Object.fromEntries(WHEEL_KEYS.map((key) => [key, shape[key]])) as Pick<WorkplaneShape, (typeof WHEEL_KEYS)[number]>),
     platformLength: shape.platformLength,
     platformWidth: shape.platformWidth,
     platformThickness: shape.platformThickness,
@@ -2252,7 +2261,7 @@ const KNOWN_SHAPE_KINDS: Record<ShapeKind, true> = {
   star: true, heart: true, crescent: true, sector: true, gear: true, hirth: true, pulley: true, bearing: true, patties: true, honeycomb: true, hinge: true,
   knurl: true, dovetail: true, skadis: true, screwBoss: true, snapFit: true, latch: true, rib: true, counterbore: true, countersink: true,
   doubleCountersink: true, finishingWasher: true, turningKnob: true, shelfConnector: true, pipeFitting: true, teardrop: true, keyhole: true, arrow: true, port: true, loft: true, vase: true, thread: true, spring: true,
-  gridfinity: true, ring: true, wedge: true, cove: true, profileBar: true, corrugatedSheet: true, gemstone: true, archPart: true, pictureFrame: true, windowFrame: true, vesaPlate: true, pipeClamp: true, cagedLadder: true, entryStairs: true, houseRoof: true, marbleTrack: true, gratingPlatform: true, latticeTower: true, panelScale: true, brick: true, braille: true,
+  gridfinity: true, ring: true, wedge: true, cove: true, profileBar: true, corrugatedSheet: true, gemstone: true, archPart: true, pictureFrame: true, windowFrame: true, vesaPlate: true, pipeClamp: true, cagedLadder: true, entryStairs: true, houseRoof: true, marbleTrack: true, gratingPlatform: true, latticeTower: true, panelScale: true, tyre: true, rim: true, brick: true, braille: true,
   polygon: true, icosahedron: true, ruler: true, mesh: true,
 };
 
@@ -2332,6 +2341,8 @@ export function makeShapeFromAsset(
           : asset.kind === "latticeTower" ? latticeTowerNaturalSize(customization)
           // And a front-panel scale (Discussion #2731).
           : asset.kind === "panelScale" ? panelScaleResolvedSize(customization, customization.height ?? DEFAULT_PANEL_SCALE_HEIGHT)
+          // A tyre and a rim (Discussion #2875) lie flat, as large as their settings make them.
+          : isWheelKind(asset.kind) ? wheelNaturalSize(asset.kind, wheelStartFields(asset.kind, customization))
           // A building brick starts as its library entry's part, as large as its studs and plates make it.
           : asset.kind === "brick" ? brickNaturalSize(brickEntrySettings(asset.id, customization))
           // Braille starts at the exact ISO 17049 layout box for its text and settings (with Grade 2 cells populated when liblouis is loaded).
@@ -3084,6 +3095,8 @@ export function makeShapeFromAsset(
   asset.kind === "latticeTower" ? latticeTowerSettings(customization) : null,
   // And a front-panel scale (Discussion #2731).
   asset.kind === "panelScale" ? panelScaleSettings(customization) : null,
+  // And a tyre or a rim (Discussion #2875): the sizes both share and the kind's own settings.
+  isWheelKind(asset.kind) ? wheelStartFields(asset.kind, customization) : null,
   // And a building brick, as its library entry starts it.
   asset.kind === "brick" ? brickEntrySettings(asset.id, customization) : null,
   asset.kind === "brick" ? { brickV2: true } : null,

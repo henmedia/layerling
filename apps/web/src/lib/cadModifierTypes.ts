@@ -18,6 +18,8 @@ import type { BrailleSettings } from "@/lib/braille";
 import type { EggFields } from "@/lib/eggPlan";
 import type { LatticeTowerFields } from "@/lib/latticeTower";
 import type { PanelScaleSolidFields } from "@/lib/panelScaleSolid";
+import type { WheelFields } from "@/lib/modelWheel";
+import type { TyreGlyph } from "@/lib/modelWheelPlan";
 import type { MarbleTrackFields } from "@/lib/marbleTrack";
 import type { ShapedCylinderSolidFields } from "@/lib/shapedCylinderSettings";
 import type { TurningKnobFields } from "@/lib/turningKnob";
@@ -631,6 +633,8 @@ export type CadModifierEnclosurePart = (
   | { kind: "marbleTrack"; fields: MarbleTrackFields; stretch?: [number, number, number] }
   | { kind: "latticeTower"; fields: LatticeTowerFields; stretch?: [number, number, number] }
   | { kind: "panelScale"; fields: PanelScaleSolidFields }
+  | { kind: "tyre"; fields: WheelFields; glyphs: TyreGlyph[]; stretch?: [number, number, number] }
+  | { kind: "rim"; fields: WheelFields; stretch?: [number, number, number] }
   | { kind: "cagedLadder"; fields: CagedLadderSolidFields }
   | { kind: "brick"; fields: BrickSettings }
   | { kind: "braille"; fields: BrailleSettings }

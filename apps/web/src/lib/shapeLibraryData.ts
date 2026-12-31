@@ -39,7 +39,7 @@ export const SHAPE_LIBRARY_SECTIONS: readonly { id: Exclude<ShapeLibrarySectionI
   { id: "holes", shapes: ["counterbore", "countersink", "teardrop", "port", "keyhole", "threadInsert", "magnetPocket"] },
   { id: "connections", shapes: ["thread", "washer", "finishingWasher", "turningKnob", "hinge", "foldingHandle", "dovetail", "pipeClamp"] },
   { id: "enclosure", shapes: ["screwBoss", "snapFit", "latch", "rib", "panelScale"] },
-  { id: "mechanics", shapes: ["spring", "gear", "wormGearSet", "hirth", "pulley", "ropePulley", "bearing"] },
+  { id: "mechanics", shapes: ["spring", "gear", "wormGearSet", "hirth", "pulley", "ropePulley", "bearing", "tyre", "rim"] },
   // Bought parts true to size, to build a printer, a CNC router or a plotter around (PR #3160).
   { id: "machineParts", shapes: ["stepperMotor", "linearRail"] },
   { id: "systems", shapes: ["gridfinity", "toolInsert", "sbcBoard", "fan", "vesaPlate75", "energyChain", "marbleTrack"] },
@@ -126,6 +126,8 @@ export const SHAPE_LABEL_KEYS: Record<string, MessageKey> = {
   gratingPlatform: "shape.gratingPlatform",
   latticeTower: "shape.latticeTower",
   panelScale: "shape.panelScale",
+  tyre: "shape.tyre",
+  rim: "shape.rim",
   // Building bricks (brick.ts): the kind's own entry is the 2 x 4 brick, every other entry is named after its type.
   brick: "shape.brick",
   braille: "shape.braille",

@@ -138,6 +138,8 @@ layerling 里的每个零件都从一个形状开始。用这些形状，你可�
 | {{ui:shape.latch}} | 由两个箱壁定位销和一个扣环组成的外置箱扣。通过{{ui:prop.snapFitPart}}选择成套放置或分开摆放，用{{ui:prop.latchSpacing}}配合箱盖接缝位置。 |
 | {{ui:shape.rib}} | 用来加固薄壁和底板的直加强筋或三角形拐角撑。开启{{ui:prop.ribFoot}}可加上更宽的底座，防止打印翘边。 |
 | {{ui:shape.panelScale}} | 在 {{ui:panelScale.type}} 中选择 {{ui:panelScale.type.dial}} 或 {{ui:panelScale.type.linear}}，为前面板生成刻度线与正向数字。切换为 {{ui:inspector.hole}} 可凹刻，点击 {{ui:panelScale.addShaftHole}} 或 {{ui:panelScale.addSliderSlot}} 可添加匹配开孔。 |
+| {{ui:shape.tyre}} | A tyre for model cars, trucks and tractors. Pick a {{ui:wheel.preset}}, or type a real {{ui:wheel.designation}} and a {{ui:wheel.scale}}, then set the cross-section, the {{ui:tyre.tread}} and the {{ui:tyre.text}}. {{ui:wheel.addRim}} lays the rim that fits into it. |
+| {{ui:shape.rim}} | The rim for a tyre of the same sizes, with spokes or a disc under {{ui:rim.style}}, a hub with {{ui:rim.bolts}} and {{ui:rim.cap}}, and an {{ui:rim.axle}} for a round, D-shaped, square or hexagon axle. {{ui:wheel.addTyre}} lays the tyre that fits onto it. |
 
 **{{ui:library.section.mechanics}}**
 
@@ -908,3 +910,20 @@ layerling 里的每个零件都从一个形状开始。用这些形状，你可�
 - **{{ui:panelScale.type.dial}}：** 通过 {{ui:panelScale.diameter}}、{{ui:panelScale.angle}}（30°–360°）和可选 {{ui:panelScale.arc}} 沿圆弧分布刻度。
 - **{{ui:panelScale.type.linear}}：** 沿 {{ui:panelScale.length}} 直线分布刻度，{{ui:panelScale.numbers}} 可选左侧、右侧或隐藏。
 - **数值与开孔：** 设置 {{ui:panelScale.from}}、{{ui:panelScale.to}}、{{ui:panelScale.steps}}、{{ui:panelScale.minor}}、{{ui:panelScale.tickLength}}、{{ui:panelScale.tickWidth}} 和 {{ui:panelScale.textSize}}。{{ui:panelScale.addShaftHole}} 或 {{ui:panelScale.addSliderSlot}} 会添加对齐的普通孔位，与前面板编组即可。
+
+## Tyres and rims
+
+{{ui:shape.tyre}} and {{ui:shape.rim}} under {{ui:library.section.mechanics}} are two shapes that fit each other, for model cars, trucks and tractors and for small wheels of your own. Both lie flat, with the axle pointing up and the outer side of the wheel on top.
+
+- **Start from a preset:** {{ui:wheel.preset}} offers seven ready wheels: {{ui:wheel.preset.car}}, {{ui:wheel.preset.offRoad}}, {{ui:wheel.preset.tractor}}, {{ui:wheel.preset.truck}}, {{ui:wheel.preset.balloon}}, {{ui:wheel.preset.buggy}} and {{ui:wheel.preset.slick}}. A preset sets every setting, and the tyre and the rim of one preset go together.
+- **Size from a real tyre:** type the size written on a real tyre into {{ui:wheel.designation}}, for example 205/55 R16, 31x10.5 R15, 335/80 R20, 7.50-16 or 1300x530-533, and choose the {{ui:wheel.scale}} of your model, from 1:5 to 1:160 or a scale of your own. The sizes in millimetres are worked out from the two. You can also leave the field empty and type {{ui:wheel.diameter}}, {{ui:wheel.width}}, {{ui:wheel.rim}}, {{ui:wheel.rimWidth}} and {{ui:wheel.flange}} yourself.
+- **Tyre and rim as a set:** {{ui:wheel.addRim}} on a tyre, or {{ui:wheel.addTyre}} on a rim, lays the other part in place with the same sizes. {{ui:wheel.play}} is the gap between the two (0.15 mm to begin with). Print them apart, or group them into one piece. For one piece set the play a little below zero, so the two overlap.
+- **Cross-section:** {{ui:tyre.treadWidth}}, {{ui:tyre.crown}}, {{ui:tyre.shoulder}} and {{ui:tyre.sidewall}} take the tyre from a flat car tyre to a round balloon tyre. {{ui:tyre.hollow}} with {{ui:tyre.wall}} makes a hollow tyre for flexible filament.
+- **Tread:** {{ui:tyre.tread}} offers a road tread, ribs, a slick, all-terrain blocks, mud and military blocks, blocks in a V, tractor lugs and knobs. Set {{ui:tyre.treadCount}}, {{ui:tyre.treadDepth}}, {{ui:tyre.groove}}, {{ui:tyre.treadRows}}, {{ui:tyre.treadAngle}} and {{ui:tyre.treadWrap}}. {{ui:tyre.treadFlip}} turns the pattern round for the wheel on the other side of the vehicle.
+- **Sidewall:** {{ui:tyre.text}} puts raised writing of your own on the outer sidewall. {{ui:tyre.rings}} and {{ui:tyre.ribs}} add rings and a ring of short ribs. {{ui:tyre.innerSide}} puts all three on the inner sidewall as well.
+- **Rim:** {{ui:rim.style}} is spokes or a disc. Set {{ui:rim.spokes}}, {{ui:rim.spokeWidth}}, {{ui:rim.spokeTaper}}, {{ui:rim.spokeTwist}} and {{ui:rim.spokeSplit}}, or {{ui:rim.holes}} for a steel wheel. {{ui:rim.dish}} gives a deep-dish rim, {{ui:rim.ring}} a beadlock ring or the locking ring of a truck rim.
+- **Hub and axle:** {{ui:rim.hub}}, {{ui:rim.bore}}, {{ui:rim.bolts}} on a {{ui:rim.boltCircle}} as bolt heads or holes, a {{ui:rim.cap}}, and an {{ui:rim.axle}} for a round, D-shaped, square or hexagon axle with {{ui:rim.axlePlay}}. A hexagon of 12 mm fits the wheel hubs of 1:10 RC cars.
+
+**Printing:** print the tyre lying flat. {{ui:tyre.treadChamfer}} slopes the underside of every tread block at 45°, so the tread needs no supports, and the inner sidewall stays plain, so the tyre lies flat on the plate. Switch the slope off for a resin printer. A tyre with round sidewalls rests on a narrow ring and needs supports under its lower sidewall. The edges of the rim slope at 45° as well. A rim with a flat face prints front down without supports. Under the settings the panel says when a tyre or a rim needs supports.
+
+Both are exact CAD bodies for STEP export. A tyre with more than 600 tread blocks or more than 16 letters of writing is built as a fine mesh instead. The STEP file of an exact tyre is large, about 10 to 40 MB, because every block has faces of its own.

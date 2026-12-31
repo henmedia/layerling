@@ -5,18 +5,18 @@ import { glyphPathToLoop } from "@/lib/panelScaleText";
 import { registerSessionCacheCleanup } from "@/lib/sessionCacheRelease";
 import { fontChangeCount, textFont, textFontsLoaded } from "@/lib/textFonts";
 import { curvedTextLayout } from "@/lib/textGeometry";
-import type { TyreGlyph, TyreTextBand } from "@/lib/wheelPlan";
+import type { TyreGlyph, TyreTextBand } from "@/lib/modelWheelPlan";
 import type { WorkplaneShape } from "@/types/layerling";
 
 /**
- * The writing on a tyre's sidewall (wheelPlan.ts, Discussion #2875): the letters of the built-in "Multilanguage" face
+ * The writing on a tyre's sidewall (modelWheelPlan.ts, Discussion #2875): the letters of the built-in "Multilanguage" face
  * set on a circle by the Text shape's own curved layout (textGeometry.ts). Their curves are drawn in short straight
  * pieces: a letter's walls are then planes, which the exact kernel cuts with the sidewall at once, where a curved wall
  * took it half a second a letter. The mesh and the exact body both take the outlines from here, so the letters are the
  * same in both.
  *
  * The outlines lie in the tyre's face as seen from its outer side (x to the right, the letters' tops away from the
- * axle). The second line of that side and the lines of the inner side are the same letters turned (wheelPlan.ts).
+ * axle). The second line of that side and the lines of the inner side are the same letters turned (modelWheelPlan.ts).
  */
 
 const FONT = "Multilanguage";

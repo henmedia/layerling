@@ -448,6 +448,8 @@ type WorkplaneViewportProps = {
   onArchPartCutout?: () => void;
   /** Adds an ordinary cylinder shaft hole (dial) or capsule slider slot (linear) centered on a panel scale. */
   onPanelScaleHole?: (measure?: number) => void;
+  /** Lays the rim into the selected tyre, or the tyre onto the selected rim (Discussion #2875). */
+  onWheelCompanion?: () => void;
   /** Puts the selected D-Sub opening's screw holes beside it. */
   onPortPresetWithScrewHoles?: (patch: Partial<WorkplaneShape>) => void;
   uChannelHasLid?: boolean;
@@ -2878,6 +2880,7 @@ export function WorkplaneViewport({
   onFixKeyringTab,
   onArchPartCutout,
   onPanelScaleHole,
+  onWheelCompanion,
   onPortPresetWithScrewHoles,
   uChannelHasLid,
   onUChannelLid,
@@ -14685,6 +14688,7 @@ export function WorkplaneViewport({
           onFixKeyringTab={onFixKeyringTab}
           onArchPartCutout={onArchPartCutout}
           onPanelScaleHole={onPanelScaleHole}
+          onWheelCompanion={onWheelCompanion}
           onPortPresetWithScrewHoles={onPortPresetWithScrewHoles}
           uChannelHasLid={uChannelHasLid}
           onUChannelLid={onUChannelLid}

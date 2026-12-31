@@ -4,13 +4,13 @@ import { toCreasedNormals } from "@/lib/creasedNormals";
 import { freeManifold, loadedManifoldRuntime, noteManifoldFault, requestManifoldRuntime } from "@/lib/manifoldHandle";
 import { registerSessionCacheCleanup, trimByteLru } from "@/lib/sessionCacheRelease";
 import { fontChangeCount, textFontsLoaded } from "@/lib/textFonts";
-import { wheelKeysOf, wheelSettings, type WheelFields, type WheelKind } from "@/lib/wheel";
-import { rimPlan, tyreGlyphPoints, tyrePlan, type RimPlan, type TyreGlyph, type TyrePlan, type WheelPrism } from "@/lib/wheelPlan";
-import { WHEEL_CHORD_ERROR, wheelChainPoints, type WheelSegment } from "@/lib/wheelProfile";
-import { tyreTextGlyphs } from "@/lib/wheelText";
+import { wheelKeysOf, wheelSettings, type WheelFields, type WheelKind } from "@/lib/modelWheel";
+import { rimPlan, tyreGlyphPoints, tyrePlan, type RimPlan, type TyreGlyph, type TyrePlan, type WheelPrism } from "@/lib/modelWheelPlan";
+import { WHEEL_CHORD_ERROR, wheelChainPoints, type WheelSegment } from "@/lib/modelWheelProfile";
+import { tyreTextGlyphs } from "@/lib/modelWheelText";
 
 /**
- * The meshes of a tyre and a rim (wheel.ts, Discussion #2875), built from their plan (wheelPlan.ts): every
+ * The meshes of a tyre and a rim (modelWheel.ts, Discussion #2875), built from their plan (modelWheelPlan.ts): every
  * cross-section turned round the axle into a closed ring, the tread's blocks cut from the tread's ring, the windows and
  * holes cut from the rim, all joined into one closed body by the kernel (Manifold).
  *
@@ -125,6 +125,11 @@ class Builder {
     return this.keep(this.runtime.Manifold.ofMesh(mesh));
   }
 
+  /** What of a body lies on the side of every plane its normal points to; the whole body without planes. */
+  trimmed(body: Manifold, keep?: WheelPrism["keep"]): Manifold {
+    return (keep ?? []).reduce((left, { point, normal }) => this.keep(left.trimByPlane(normal, point[0] * normal[0] + point[1] * normal[1] + point[2] * normal[2])), body);
+  }
+
   /** Outlines in the wheel's face (x, z), holes among them, pushed along the axle from one height to the other. */
   pushed(outlines: Flat[][], from: number, to: number): Manifold {
     // The kernel pushes along z from the plane of x and y: turned a quarter about x, its y becomes the wheel's z and the push runs down the axle.
@@ -175,7 +180,7 @@ function joinedTyre(runtime: ManifoldToplevel, plan: TyrePlan, glyphs: readonly 
     for (const ring of plan.rings) {
       const whole = build.body(turned(ring.loop, steps));
       if (ring.tools) {
-        const pitch = build.keep(whole.intersect(build.union(ring.tools.map((tool) => build.body(prismSoup(tool))))));
+        const pitch = build.keep(whole.intersect(build.union(ring.tools.map((tool) => build.trimmed(build.body(prismSoup(tool)), tool.keep)))));
         if (!pitch.isEmpty()) parts.push(...build.round(pitch, ring.repeat ?? 1));
       } else if (ring.text) {
         const letters = glyphs.map(glyphOutlines).filter((outlines) => outlines.length > 0);
@@ -184,7 +189,7 @@ function joinedTyre(runtime: ManifoldToplevel, plan: TyrePlan, glyphs: readonly 
         const line = build.keep(whole.intersect(build.union(letters.map((outlines) => build.pushed(outlines, plan.text!.from, plan.text!.to)))));
         if (line.isEmpty()) continue;
         const side = plan.text.twice ? [line, build.keep(line.rotate([0, 180, 0]))] : [line];
-        parts.push(...side, ...side.map((piece) => build.keep(piece.rotate([0, 0, 180]))));
+        parts.push(...side, ...(plan.text.inner ? side.map((piece) => build.keep(piece.rotate([0, 0, 180]))) : []));
       } else parts.push(whole);
     }
     return meshTriangles(build.union(parts));
@@ -272,7 +277,7 @@ export function wheelTriangles(kind: WheelKind, shape: Sized): Float32Array {
     trimByteLru(byKey, WHEEL_CACHE_SIZE, WHEEL_CACHE_BYTES, (entry) => entry?.byteLength ?? 0);
   }
   base ??= kind === "tyre" ? loose([(plan as TyrePlan).body, ...(plan as TyrePlan).rings.filter((ring) => !ring.tools && !ring.text).map((ring) => ring.loop)], plan.diameter / 2) : loose((plan as RimPlan).body, plan.diameter / 2);
-  const lift = kind === "tyre" ? plan.height / 2 : (plan as RimPlan).middle;
+  const lift = plan.middle;
   const ratio = (box: number | undefined, own: number) => (typeof box === "number" && Number.isFinite(box) && box > 0 && own > 0 ? box / own : 1);
   const scale = [ratio(shape.width ?? shape.size, plan.diameter), ratio(shape.height, plan.height), ratio(shape.depth ?? shape.size, plan.diameter)];
   const out = new Float32Array(base.length);

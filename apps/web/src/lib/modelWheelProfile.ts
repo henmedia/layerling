@@ -1,5 +1,5 @@
 /**
- * Outlines of straight lines and true circular arcs in a half plane, for the bodies of a tyre and a rim (wheel.ts,
+ * Outlines of straight lines and true circular arcs in a half plane, for the bodies of a tyre and a rim (modelWheel.ts,
  * Discussion #2875). A tyre's and a rim's cross-section is drawn in the plane through the axle: `u` runs along the axle
  * (the wheel's front at +u), `r` away from it. Turned round the axle, a line becomes a plane, a cylinder or a cone and
  * an arc a torus or a sphere, so the exact body has true faces and the mesh is cut from the same outline.
@@ -196,7 +196,7 @@ export function wheelCrossing(first: WheelSegment, second: WheelSegment, near: W
 }
 
 /** How far along a segment (0 to 1, less or more beyond its ends) the point of its carrier nearest to `point` lies. */
-function shareOf(segment: WheelSegment, point: WheelPoint): number {
+export function wheelShareOf(segment: WheelSegment, point: WheelPoint): number {
   if (segment.kind === "line") {
     const length = distance(segment.a, segment.b);
     if (length < EPS) return 0;
@@ -228,14 +228,14 @@ export function wheelFillet(first: WheelSegment, second: WheelSegment, radius: n
   if (!centre) return null;
   const foot = (segment: WheelSegment): WheelPoint => {
     if (segment.kind === "line") {
-      const t = shareOf(segment, centre);
+      const t = wheelShareOf(segment, centre);
       return { u: segment.a.u + (segment.b.u - segment.a.u) * t, r: segment.a.r + (segment.b.r - segment.a.r) * t };
     }
     const apart = distance(centre, segment.c) || 1;
     return { u: segment.c.u + ((centre.u - segment.c.u) / apart) * segment.radius, r: segment.c.r + ((centre.r - segment.c.r) / apart) * segment.radius };
   };
   const [touch1, touch2] = [foot(first), foot(second)];
-  const [from, to] = [shareOf(first, touch1), shareOf(second, touch2)];
+  const [from, to] = [wheelShareOf(first, touch1), wheelShareOf(second, touch2)];
   if (!(from > 1e-6 && from <= 1 + 1e-9 && to >= -1e-9 && to < 1 - 1e-6)) return null;
   return {
     first: segmentPart(first, 0, Math.min(1, from)),
@@ -330,7 +330,7 @@ export function wheelChainDistance(chain: readonly WheelSegment[], point: WheelP
   let best = Infinity;
   let signed = 0;
   for (const segment of chain) {
-    const t = Math.min(1, Math.max(0, shareOf(segment, point)));
+    const t = Math.min(1, Math.max(0, wheelShareOf(segment, point)));
     const foot = wheelSegmentPoint(segment, t);
     const apart = distance(foot, point);
     if (apart < best - 1e-12) {
