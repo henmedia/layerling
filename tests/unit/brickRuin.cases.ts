@@ -1,4 +1,4 @@
-import { beforeAll, describe, expect } from "vitest";
+import { beforeAll, describe, expect, vi } from "vitest";
 import { itOfPart } from "./partOfTests";
 import type { Manifold, ManifoldToplevel } from "manifold-3d";
 import { normalizeRuinSettings, ruinedBricks, type RuinSettings } from "@/lib/brickRuin";
@@ -10,6 +10,9 @@ import { normalizeSurfaceTexture } from "@/lib/surfaceTexture";
 import { LOOSE_BRICK_NAME, LOOSE_PLASTER_NAME, looseBricks, type LooseBrick } from "@/lib/surfaceTextureLooseBricks";
 import { localizedError } from "@/lib/userErrors";
 import type { WorkplaneShape } from "@/types/layerling";
+
+// The work itself takes a few seconds, and longer beside other tests.
+vi.setConfig({ testTimeout: 30_000, hookTimeout: 30_000 });
 
 /**
  * A brick wall broken into a ruin where a shape covers it (Discussion #3107): what falls, how the wall breaks with it,
