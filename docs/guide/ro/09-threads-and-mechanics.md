@@ -478,7 +478,15 @@ Moletarea dreaptă și cea rotundă sunt corpuri exacte, deci muchiile lor pot f
 
 ![Cele patru mânere unul lângă altul: stea, fluture, indicator și canelat.](shot:turning-knob)
 
-Butonul stă cu mânerul pe placa de imprimare, iar gulerul rotund este sus, spre piesă, astfel încât se imprimă fără suporturi. La {{ui:prop.turningKnobCenter}} alegi centrul: {{ui:turningKnob.center.hex}} (locaș hexagonal M3–M20 sau personalizat plus gaură de trecere; pe partea {{ui:turningKnob.pocketSide.grip}}, tavanul locașului formează o mică punte la imprimare), {{ui:turningKnob.center.insert}} (gaură pe partea gulerului, cu 1 mm mai adâncă decât inserția), {{ui:turningKnob.center.shaft}} (ax rotund, D, dublu D sau canelat), {{ui:turningKnob.center.round}} sau {{ui:turningKnob.center.none}}. Pentru un buton cu filet imprimat folosește forma {{ui:shape.thread}}. {{ui:prop.turningKnobPocketSide}} stabilește în ce parte se deschide locașul ({{ui:turningKnob.pocketSide.collar}} pentru o piuliță sprijinită pe piesă), {{ui:prop.turningKnobPocketRoom}} reglează potrivirea, iar {{ui:turningKnob.custom}} primește dimensiunile tale. La un ax, {{ui:prop.turningKnobHoleDepth}} 0 străpunge complet; o valoare mai mare deschide pe partea gulerului.
+Butonul stă drept pe mâner pe placa de imprimare, cu gulerul rotund opțional sus, spre piesă, astfel încât se printează fără suporturi. {{ui:prop.chamfer}} adaugă o teșire de 45° de-a lungul ambelor capete exterioare ale mânerului și una mică pe marginea gulerului.
+
+Sub {{ui:prop.turningKnobCenter}} alegi ce intră în centru:
+- **{{ui:turningKnob.center.hex}}:** un locaș hexagonal pentru cap de șurub sau piuliță (M3–M20 sau {{ui:turningKnob.custom}}) plus o gaură de trecere prin tot butonul. Cu {{ui:prop.turningKnobPocketSide}} pe {{ui:turningKnob.pocketSide.grip}}, capul șurubului sau piulița se strânge pe fundul locașului; locașul se deschide pe placa de imprimare, deci tavanul lui este o mică punte la printare. Pune-l pe {{ui:turningKnob.pocketSide.collar}} pentru o piuliță care se sprijină pe piesă. {{ui:prop.turningKnobPocketRoom}} reglează potrivirea.
+- **{{ui:turningKnob.center.insert}}:** o gaură pe partea gulerului pentru un insert filetat termofixat (cu 1 mm mai adâncă decât insertul).
+- **{{ui:turningKnob.center.shaft}}:** o gaură pentru ax rotund, în D, dublu D sau canelat, cu presetări, joc și rotire; {{ui:prop.turningKnobHoleDepth}} 0 trece prin tot butonul, iar o valoare mai mare se deschide pe partea gulerului.
+- **{{ui:turningKnob.center.round}}** sau **{{ui:turningKnob.center.none}}:** o gaură rotundă simplă (de trecere sau oarbă pe partea gulerului) sau un buton plin.
+
+Dacă alegi un șurub, un insert sau un ax mai mare, gulerul și mânerul cresc automat astfel încât să rămână mereu cel puțin 1,2 mm de perete și 0,8 mm de fund; axa centrală rămâne pe loc când schimbi mânerul sau dimensiunea. Pentru un buton cu filet printat, folosește forma {{ui:shape.thread}}.
 
 ## Coadă de rândunică
 

@@ -478,7 +478,15 @@ summary: ברגים, אומים וחורים מוברגים שמתאימים ז�
 
 ![ארבע צורות האחיזה זו לצד זו: כוכב, כנף, מצביע ומחורץ.](shot:turning-knob)
 
-הכפתור עומד על האחיזה על משטח ההדפסה והצווארון העגול למעלה כלפי החלק, כך שהוא מודפס ללא תמיכות. תחת {{ui:prop.turningKnobCenter}} בוחרים את המרכז: {{ui:turningKnob.center.hex}} (כיס משושה M3–M20 או מותאם אישית וחור מעבר; בצד {{ui:turningKnob.pocketSide.grip}} תקרת הכיס היא גשר קטן בהדפסה), {{ui:turningKnob.center.insert}} (חור בצד הצווארון, עמוק ב-1 מ"מ מהתותב), {{ui:turningKnob.center.shaft}} (ציר עגול, D, כפול D או משונן), {{ui:turningKnob.center.round}} או {{ui:turningKnob.center.none}}. לכפתור עם הברגה מודפסת השתמש בצורה {{ui:shape.thread}}. {{ui:prop.turningKnobPocketSide}} קובע לאיזה צד נפתח השקע ({{ui:turningKnob.pocketSide.collar}} לאום שנשען על חלק העבודה), {{ui:prop.turningKnobPocketRoom}} מכוונן את ההתאמה, ו-{{ui:turningKnob.custom}} מקבל מידות משלך. בציר, {{ui:prop.turningKnobHoleDepth}} 0 עובר לכל האורך; ערך גדול יותר נפתח בצד הצווארון.
+הכפתור עומד זקוף על האחיזה שלו על משטח ההדפסה, והצווארון העגול האופציונלי נמצא למעלה לכיוון החלק, כך שהוא מודפס בלי תמיכות. {{ui:prop.chamfer}} מוסיף פאזה של 45° לאורך שני הקצוות החיצוניים של האחיזה ופאזה קטנה על שפת הצווארון.
+
+תחת {{ui:prop.turningKnobCenter}} בוחרים מה יושב במרכז:
+- **{{ui:turningKnob.center.hex}}:** כיס משושה לראש בורג או לאום (M3 עד M20, או {{ui:turningKnob.custom}}) בתוספת חור מעבר דרך כל הכפתור. כאשר {{ui:prop.turningKnobPocketSide}} מוגדר ל-{{ui:turningKnob.pocketSide.grip}}, ראש הבורג או האום נמשך אל רצפת הכיס בעת ההידוק; הכיס נפתח על משטח ההדפסה, כך שהתקרה שלו היא גשר קטן בהדפסה. בחרו ב-{{ui:turningKnob.pocketSide.collar}} עבור אום שנשען על החלק. {{ui:prop.turningKnobPocketRoom}} מכוונן את ההתאמה.
+- **{{ui:turningKnob.center.insert}}:** חור בצד הצווארון לתותב הברגה להחדרה בחום (עמוק ב-1 מ״מ מהתותב).
+- **{{ui:turningKnob.center.shaft}}:** קדח לציר עגול, D, D כפול או משונן עם מידות מוכנות, מרווח וסיבוב; {{ui:prop.turningKnobHoleDepth}} של 0 עובר לכל האורך, וערך גדול יותר נפתח בצד הצווארון.
+- **{{ui:turningKnob.center.round}}** או **{{ui:turningKnob.center.none}}:** חור עגול פשוט (עובר או עיוור בצד הצווארון) או כפתור מלא.
+
+אם בוחרים בורג, תותב או ציר גדול יותר, הצווארון והאחיזה גדלים אוטומטית כך שיישארו תמיד לפחות 1.2 מ״מ דופן ו-0.8 מ״מ רצפה; הציר המרכזי נשאר במקומו כשמחליפים אחיזה או גודל. לכפתור עם הברגה מודפסת, השתמשו בצורה {{ui:shape.thread}}.
 
 ## זנב יונה
 

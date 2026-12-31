@@ -478,7 +478,15 @@ Rak och rund lättring är exakta kroppar, så deras kanter kan fasas och avrund
 
 ![De fyra greppen sida vid sida: stjärngrepp, vinggrepp, visarvred och räfflat.](shot:turning-knob)
 
-Vredet står på greppet på byggplattan med den runda kragen upptill mot arbetsstycket, så att det skrivs ut utan stöd. Under {{ui:prop.turningKnobCenter}} väljer du centrum: {{ui:turningKnob.center.hex}} (sexkantsficka M3–M20 eller anpassad samt genomföringshål; på sidan {{ui:turningKnob.pocketSide.grip}} bildar fickans tak en liten brygga vid utskrift), {{ui:turningKnob.center.insert}} (hål på kragsidan, 1 mm djupare än insatsen), {{ui:turningKnob.center.shaft}} (rund, D-, dubbel-D- eller splinesaxel), {{ui:turningKnob.center.round}} eller {{ui:turningKnob.center.none}}. För ett vred med utskriven gänga använder du formen {{ui:shape.thread}}. {{ui:prop.turningKnobPocketSide}} bestämmer vilken sida fickan öppnar mot ({{ui:turningKnob.pocketSide.collar}} för en mutter som ligger an mot arbetsstycket), {{ui:prop.turningKnobPocketRoom}} justerar passningen och {{ui:turningKnob.custom}} tar dina egna mått. För en axel går {{ui:prop.turningKnobHoleDepth}} 0 rakt igenom; ett större värde öppnar på kragsidan.
+Vredet står upprätt på sitt grepp på byggplattan, med den valfria runda kragen upptill vänd mot arbetsstycket, så det skrivs ut utan stöd. {{ui:prop.chamfer}} lägger till en 45° fas längs båda ytterändarna av greppet och en liten fas på kragens kant.
+
+Under {{ui:prop.turningKnobCenter}} väljer du vad som ska finnas i mitten:
+- **{{ui:turningKnob.center.hex}}:** en sexkantig ficka för skruvhuvud eller mutter (M3 till M20, eller {{ui:turningKnob.custom}}) samt ett genomgående frigångshål genom hela vredet. Med {{ui:prop.turningKnobPocketSide}} satt till {{ui:turningKnob.pocketSide.grip}} dras skruvhuvudet eller muttern mot fickans botten vid åtdragning; fickan öppnar mot byggplattan, så dess tak bildar en liten brygga vid utskrift. Sätt den till {{ui:turningKnob.pocketSide.collar}} för en mutter som ligger an mot arbetsstycket. {{ui:prop.turningKnobPocketRoom}} justerar passformen.
+- **{{ui:turningKnob.center.insert}}:** ett hål på kragsidan för en värmeisatt gänginsats (1 mm djupare än insatsen).
+- **{{ui:turningKnob.center.shaft}}:** en rund, D-, dubbel-D- eller splinesad axelborrning med förval, spel och vridning; {{ui:prop.turningKnobHoleDepth}} 0 går rakt igenom, ett större värde öppnar på kragsidan.
+- **{{ui:turningKnob.center.round}}** eller **{{ui:turningKnob.center.none}}:** ett vanligt runt hål (genomgående eller bottenhål på kragsidan) eller ett massivt vred.
+
+Väljer du en större skruv, insats eller axel växer kragen och greppet automatiskt så att minst 1,2 mm vägg och 0,8 mm botten alltid blir kvar; centrumaxeln står kvar på sin plats när du byter grepp eller storlek. För ett vred med utskriven gänga använder du formen {{ui:shape.thread}}.
 
 ## Laxstjärt
 

@@ -478,7 +478,15 @@ PETG로 출력하세요. PLA에서는 분해할 때 링크의 판이 부러집�
 
 ![네 가지 그립: 별형, 날개형, 포인터형, 홈형.](shot:turning-knob)
 
-노브는 그립이 빌드 플레이트에 닿도록 서고 둥근 칼라가 위쪽 공작물 방향을 향하므로 서포트 없이 출력됩니다. {{ui:prop.turningKnobCenter}}에서 중앙부를 고릅니다: {{ui:turningKnob.center.hex}}(M3~M20 또는 사용자 지정 육각 포켓 + 관통 구멍; {{ui:turningKnob.pocketSide.grip}} 방향에서는 포켓 천장이 출력 시 작은 브리지가 됨), {{ui:turningKnob.center.insert}}(칼라 쪽 열삽입 인서트 구멍, 인서트보다 1 mm 깊음), {{ui:turningKnob.center.shaft}}(원형·D·이중 D·스플라인 축), {{ui:turningKnob.center.round}} 또는 {{ui:turningKnob.center.none}}. 출력 나사산이 있는 노브는 {{ui:shape.thread}} 모양을 사용하세요. {{ui:prop.turningKnobPocketSide}}에서 포켓이 열리는 쪽을 정합니다(공작물에 닿는 너트에는 {{ui:turningKnob.pocketSide.collar}}). {{ui:prop.turningKnobPocketRoom}}로 끼워맞춤을 조절하고, {{ui:turningKnob.custom}}에서는 원하는 치수를 입력합니다. 축의 경우 {{ui:prop.turningKnobHoleDepth}}가 0이면 관통하고, 더 큰 값이면 칼라 쪽에 열립니다.
+노브는 손잡이 면이 빌드 플레이트에 닿도록 똑바로 서고 선택형 원형 칼라가 위쪽 작업물을 향하므로 서포트 없이 출력할 수 있습니다. {{ui:prop.chamfer}}는 손잡이 양쪽 바깥 끝에 45° 모따기를, 칼라 테두리에 작은 모따기를 추가합니다.
+
+{{ui:prop.turningKnobCenter}}에서 중앙 구조를 고릅니다.
+- **{{ui:turningKnob.center.hex}}:** 볼트 머리나 너트용 육각 포켓(M3~M20 또는 {{ui:turningKnob.custom}})과 노브 전체를 관통하는 여유 구멍을 만듭니다. {{ui:prop.turningKnobPocketSide}}를 {{ui:turningKnob.pocketSide.grip}}으로 두면 조일 때 볼트 머리나 너트가 포켓 바닥 쪽으로 당겨지며, 포켓이 빌드 플레이트 쪽으로 열려 출력 시 천장이 작은 브리지가 됩니다. 너트가 작업물에 맞닿아야 한다면 {{ui:turningKnob.pocketSide.collar}}로 설정합니다. {{ui:prop.turningKnobPocketRoom}}으로 끼워맞춤을 조절합니다.
+- **{{ui:turningKnob.center.insert}}:** 열압입 나사 인서트용 구멍을 칼라 쪽에 뚫습니다(인서트보다 1 mm 깊게).
+- **{{ui:turningKnob.center.shaft}}:** 원형, D형, 양면 D형 또는 스플라인 축 구멍을 프리셋, 여유, 회전 각도와 함께 만듭니다. {{ui:prop.turningKnobHoleDepth}}가 0이면 관통하고, 더 큰 값은 칼라 쪽으로 열립니다.
+- **{{ui:turningKnob.center.round}}** 또는 **{{ui:turningKnob.center.none}}:** 단순한 원형 구멍(관통 또는 칼라 쪽 막힌 구멍)이나 속이 찬 노브입니다.
+
+더 큰 볼트, 인서트 또는 축을 고르면 벽 두께 최소 1.2 mm와 바닥 두께 최소 0.8 mm가 항상 유지되도록 칼라와 손잡이가 자동으로 커지며, 손잡이나 크기를 바꿔도 중심축은 제자리에 유지됩니다. 출력된 나사산이 있는 노브를 만들려면 {{ui:shape.thread}} 도형을 사용합니다.
 
 ## 도브테일
 

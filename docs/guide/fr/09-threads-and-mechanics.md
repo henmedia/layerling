@@ -477,7 +477,15 @@ Le {{ui:shape.turningKnob}} sous {{ui:library.section.connections}} crée des po
 
 ![Les quatre poignées côte à côte : étoile, papillon, index et cannelé.](shot:turning-knob)
 
-Le bouton repose sur la poignée sur le plateau et la collerette ronde est en haut côté pièce, ce qui permet d'imprimer sans supports. Sous {{ui:prop.turningKnobCenter}} vous choisissez le centre : {{ui:turningKnob.center.hex}} (poche hexagonale M3–M20 ou personnalisée et trou de passage ; côté {{ui:turningKnob.pocketSide.grip}}, le plafond de la poche forme un petit pont à l'impression), {{ui:turningKnob.center.insert}} (trou côté collerette, 1 mm plus profond que l'insert), {{ui:turningKnob.center.shaft}} (arbre rond, D, double D ou cannelé), {{ui:turningKnob.center.round}} ou {{ui:turningKnob.center.none}}. Pour un bouton avec filetage imprimé, utilisez la forme {{ui:shape.thread}}. {{ui:prop.turningKnobPocketSide}} choisit le côté d'ouverture de la poche ({{ui:turningKnob.pocketSide.collar}} pour un écrou qui s'appuie contre la pièce), {{ui:prop.turningKnobPocketRoom}} règle l'ajustement et {{ui:turningKnob.custom}} accepte vos propres cotes. Pour un arbre, {{ui:prop.turningKnobHoleDepth}} 0 traverse ; une valeur plus grande ouvre côté collerette.
+Le bouton repose debout sur sa poignée sur le plateau d'impression, avec la collerette ronde optionnelle en haut tournée vers la pièce, ce qui permet d'imprimer sans supports. {{ui:prop.chamfer}} ajoute un chanfrein de 45° le long des deux extrémités extérieures de la poignée et un petit chanfrein sur le bord de la collerette.
+
+Sous {{ui:prop.turningKnobCenter}}, vous choisissez ce qui va au centre :
+- **{{ui:turningKnob.center.hex}} :** une poche hexagonale pour une tête de vis ou un écrou (M3 à M20, ou {{ui:turningKnob.custom}}) et un trou de passage traversant tout le bouton. Avec {{ui:prop.turningKnobPocketSide}} réglé sur {{ui:turningKnob.pocketSide.grip}}, la tête de vis ou l'écrou se plaque contre le fond de la poche au serrage ; la poche s'ouvre côté plateau, si bien que son plafond forme un petit pont à l'impression. Réglez-le sur {{ui:turningKnob.pocketSide.collar}} pour un écrou qui s'appuie contre la pièce. {{ui:prop.turningKnobPocketRoom}} règle l'ajustement.
+- **{{ui:turningKnob.center.insert}} :** un trou côté collerette pour un insert fileté thermofixé (1 mm plus profond que l'insert).
+- **{{ui:turningKnob.center.shaft}} :** un alésage d'arbre rond, en D, double D ou cannelé avec préréglages, jeu et rotation ; {{ui:prop.turningKnobHoleDepth}} à 0 traverse, une valeur plus grande ouvre côté collerette.
+- **{{ui:turningKnob.center.round}}** ou **{{ui:turningKnob.center.none}} :** un simple trou rond (traversant ou borgne côté collerette) ou un bouton plein.
+
+Si vous choisissez une vis, un insert ou un arbre plus grand, la collerette et la poignée grandissent automatiquement pour garder toujours au moins 1,2 mm de paroi et 0,8 mm de fond ; l'axe central reste en place lorsque vous changez la poignée ou la taille. Pour un bouton avec filetage imprimé, utilisez la forme {{ui:shape.thread}}.
 
 ## Queue d'aronde
 

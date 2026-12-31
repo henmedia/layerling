@@ -478,7 +478,15 @@ Düz ve yuvarlak tırtıllar tam geometrik gövdelerdir, bu yüzden kenarları p
 
 ![Dört tutamak yan yana: yıldız, kelebek, gösterge ve oluklu.](shot:turning-knob)
 
-Düğme tutamağıyla baskı tablası üzerinde durur, yuvarlak yaka üstte iş parçasına bakar; bu sayede desteksiz basılır. {{ui:prop.turningKnobCenter}} altında merkezi seçersin: {{ui:turningKnob.center.hex}} (M3–M20 veya özel altıgen yuva ve geçiş deliği; {{ui:turningKnob.pocketSide.grip}} tarafında yuva tavanı baskıda küçük bir köprü oluşturur), {{ui:turningKnob.center.insert}} (yaka tarafında ekten 1 mm daha derin delik), {{ui:turningKnob.center.shaft}} (yuvarlak, D, çift D veya kamalı mil), {{ui:turningKnob.center.round}} veya {{ui:turningKnob.center.none}}. Basılı dişli düğme için {{ui:shape.thread}} şeklini kullan. {{ui:prop.turningKnobPocketSide}} yuvanın hangi tarafa açılacağını belirler (iş parçasına dayanan bir somun için {{ui:turningKnob.pocketSide.collar}}), {{ui:prop.turningKnobPocketRoom}} geçmeyi ayarlar, {{ui:turningKnob.custom}} ise kendi ölçülerinizi alır. Milde {{ui:prop.turningKnobHoleDepth}} 0 boydan boya geçer; daha büyük bir değer yaka tarafından açılır.
+Düğme, tutma yeri baskı tablasına gelecek şekilde dik durur ve isteğe bağlı yuvarlak yaka üstte iş parçasına bakar; böylece desteksiz basılır. {{ui:prop.chamfer}}, tutma yerinin her iki dış ucuna 45° pah ve yakanın kenarına küçük bir pah ekler.
+
+{{ui:prop.turningKnobCenter}} altında ortada ne yer alacağını seçersiniz:
+- **{{ui:turningKnob.center.hex}}:** cıvata başı veya somun için altıgen yuva (M3–M20 veya {{ui:turningKnob.custom}}) ile tüm düğmeden geçen bir boşluk deliği. {{ui:prop.turningKnobPocketSide}} değeri {{ui:turningKnob.pocketSide.grip}} olduğunda, sıkarken cıvata başı veya somun yuva tabanına doğru çekilir; yuva baskı tablasına açılır, bu nedenle tavanı baskıda küçük bir köprü oluşturur. İş parçasına dayanan bir somun için {{ui:turningKnob.pocketSide.collar}} seçin. {{ui:prop.turningKnobPocketRoom}} oturma boşluğunu ayarlar.
+- **{{ui:turningKnob.center.insert}}:** ısıyla yerleştirilen dişli burç için yaka tarafında delik (burçtan 1 mm daha derin).
+- **{{ui:turningKnob.center.shaft}}:** hazır ölçüler, boşluk ve döndürme seçenekleriyle yuvarlak, D, çift D veya kamalı mil deliği; {{ui:prop.turningKnobHoleDepth}} 0 olduğunda boydan boya geçer, daha büyük bir değer yaka tarafına açılır.
+- **{{ui:turningKnob.center.round}}** veya **{{ui:turningKnob.center.none}}:** düz yuvarlak delik (boydan boya veya yaka tarafında kör) ya da dolu düğme.
+
+Daha büyük bir cıvata, burç veya mil seçtiğinizde, her zaman en az 1,2 mm duvar ve 0,8 mm taban kalacak şekilde yaka ve tutma yeri otomatik büyür; tutma yerini veya ölçüyü değiştirdiğinizde merkez ekseni yerinde kalır. Basılmış dişli bir düğme için {{ui:shape.thread}} şeklini kullanın.
 
 ## Kırlangıç kuyruğu
 

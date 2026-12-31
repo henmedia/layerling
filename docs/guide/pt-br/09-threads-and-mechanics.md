@@ -478,7 +478,15 @@ O {{ui:shape.turningKnob}} em {{ui:library.section.connections}} cria pegas para
 
 ![As quatro pegas lado a lado: estrela, borboleta, ponteiro e canelado.](shot:turning-knob)
 
-O botão apoia-se na pega sobre a mesa de impressão e o colar redondo fica em cima voltado para a peça, imprimindo sem suportes. Em {{ui:prop.turningKnobCenter}} você escolhe o centro: {{ui:turningKnob.center.hex}} (alojamento sextavado M3–M20 ou personalizado mais furo passante; no lado {{ui:turningKnob.pocketSide.grip}}, o teto do alojamento é uma pequena ponte na impressão), {{ui:turningKnob.center.insert}} (furo no lado do colar, 1 mm mais fundo que o inserto), {{ui:turningKnob.center.shaft}} (eixo redondo, D, duplo D ou estriado), {{ui:turningKnob.center.round}} ou {{ui:turningKnob.center.none}}. Para um botão com rosca impressa, use a forma {{ui:shape.thread}}. {{ui:prop.turningKnobPocketSide}} define para que lado o alojamento abre ({{ui:turningKnob.pocketSide.collar}} para uma porca que encosta na peça), {{ui:prop.turningKnobPocketRoom}} ajusta o encaixe e {{ui:turningKnob.custom}} aceita suas próprias medidas. Com um eixo, {{ui:prop.turningKnobHoleDepth}} 0 atravessa tudo; um valor maior abre do lado do colar.
+O manípulo fica em pé sobre a empunhadura na mesa de impressão, com o colar redondo opcional em cima voltado para a peça, imprimindo sem suportes. {{ui:prop.chamfer}} adiciona um chanfro de 45° nas duas extremidades externas da empunhadura e um pequeno na borda do colar.
+
+Em {{ui:prop.turningKnobCenter}} você escolhe o que vai no centro:
+- **{{ui:turningKnob.center.hex}}:** um rebaixo hexagonal para cabeça de parafuso ou porca (M3 a M20, ou {{ui:turningKnob.custom}}) mais um furo passante por todo o manípulo. Com {{ui:prop.turningKnobPocketSide}} em {{ui:turningKnob.pocketSide.grip}}, a cabeça do parafuso ou a porca é puxada contra o fundo do rebaixo ao apertar; o rebaixo abre na mesa de impressão, então o teto forma uma pequena ponte na impressão. Defina como {{ui:turningKnob.pocketSide.collar}} para uma porca apoiada contra a peça. {{ui:prop.turningKnobPocketRoom}} ajusta o encaixe.
+- **{{ui:turningKnob.center.insert}}:** um furo no lado do colar para inserto roscado termofixado (1 mm mais fundo que o inserto).
+- **{{ui:turningKnob.center.shaft}}:** um furo para eixo redondo, D, D duplo ou estriado com predefinições, folga e rotação; {{ui:prop.turningKnobHoleDepth}} em 0 atravessa tudo, e um valor maior abre no lado do colar.
+- **{{ui:turningKnob.center.round}}** ou **{{ui:turningKnob.center.none}}:** um furo redondo simples (passante ou cego no lado do colar) ou um manípulo maciço.
+
+Se você escolher um parafuso, inserto ou eixo maior, o colar e a empunhadura crescem automaticamente para manter sempre pelo menos 1,2 mm de parede e 0,8 mm de fundo; o eixo central permanece no lugar quando você muda a empunhadura ou o tamanho. Para um manípulo com rosca impressa, use a forma {{ui:shape.thread}}.
 
 ## Rabo de andorinha
 

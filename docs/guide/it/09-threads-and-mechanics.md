@@ -479,7 +479,15 @@ La {{ui:shape.turningKnob}} in {{ui:library.section.connections}} crea impugnatu
 
 ![Le quattro impugnature affiancate: a stella, a farfalla, a lancetta e scanalata.](shot:turning-knob)
 
-La manopola appoggia sull'impugnatura sul piatto e il collare rotondo sta in alto verso il pezzo, così si stampa senza supporti. In {{ui:prop.turningKnobCenter}} scegli il centro: {{ui:turningKnob.center.hex}} (sede esagonale M3–M20 o personalizzata più foro passante; sul lato {{ui:turningKnob.pocketSide.grip}} il soffitto della sede forma un piccolo ponte in stampa), {{ui:turningKnob.center.insert}} (foro lato collare, 1 mm più profondo dell'inserto), {{ui:turningKnob.center.shaft}} (albero tondo, D, doppio D o scanalato), {{ui:turningKnob.center.round}} o {{ui:turningKnob.center.none}}. Per una manopola con filettatura stampata usa la forma {{ui:shape.thread}}. {{ui:prop.turningKnobPocketSide}} stabilisce da che lato si apre la sede ({{ui:turningKnob.pocketSide.collar}} per un dado che appoggia sul pezzo), {{ui:prop.turningKnobPocketRoom}} regola l'accoppiamento e {{ui:turningKnob.custom}} accetta misure proprie. Con un albero, {{ui:prop.turningKnobHoleDepth}} 0 passa da parte a parte; un valore maggiore apre dal lato del collare.
+La manopola poggia in piedi sull'impugnatura sul piano di stampa, con il collare rotondo opzionale in alto rivolto verso il pezzo, così si stampa senza supporti. {{ui:prop.chamfer}} aggiunge uno smusso a 45° lungo entrambe le estremità esterne dell'impugnatura e un piccolo smusso sul bordo del collare.
+
+Sotto {{ui:prop.turningKnobCenter}} scegli cosa inserire al centro:
+- **{{ui:turningKnob.center.hex}}:** una sede esagonale per testa di vite o dado (da M3 a M20, oppure {{ui:turningKnob.custom}}) più un foro passante attraverso tutta la manopola. Con {{ui:prop.turningKnobPocketSide}} su {{ui:turningKnob.pocketSide.grip}}, la testa della vite o il dado viene tirato contro il fondo della sede quando si stringe; la sede si apre sul piano di stampa, quindi il suo soffitto forma un piccolo ponte in stampa. Impostalo su {{ui:turningKnob.pocketSide.collar}} per un dado che poggia contro il pezzo. {{ui:prop.turningKnobPocketRoom}} regola l'accoppiamento.
+- **{{ui:turningKnob.center.insert}}:** un foro dal lato del collare per un inserto filettato a caldo (1 mm più profondo dell'inserto).
+- **{{ui:turningKnob.center.shaft}}:** un foro per albero tondo, a D, a doppia D o scanalato con misure preimpostate, gioco e rotazione; {{ui:prop.turningKnobHoleDepth}} a 0 è passante, un valore maggiore si apre dal lato del collare.
+- **{{ui:turningKnob.center.round}}** o **{{ui:turningKnob.center.none}}:** un semplice foro tondo (passante o cieco dal lato del collare) oppure una manopola piena.
+
+Se scegli una vite, un inserto o un albero più grande, collare e impugnatura crescono automaticamente in modo da lasciare sempre almeno 1,2 mm di parete e 0,8 mm di fondo; l'asse centrale resta fermo quando cambi impugnatura o misura. Per una manopola con filettatura stampata, usa la forma {{ui:shape.thread}}.
 
 ## Coda di rondine
 

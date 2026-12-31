@@ -478,7 +478,15 @@ Lige og rund rifling er eksakte former, så deres kanter kan brydes og rundes. K
 
 ![De fire greb side om side: stjernegreb, vingegreb, viserknap og riflet.](shot:turning-knob)
 
-Knappen står på grebet på byggepladen med den runde krave øverst mod emnet, så den printes uden støtter. Under {{ui:prop.turningKnobCenter}} vælger du centrum: {{ui:turningKnob.center.hex}} (sekskantlomme M3–M20 eller brugerdefineret plus gennemgangshul; med {{ui:turningKnob.pocketSide.grip}} danner lommeloftet en lille bro under print), {{ui:turningKnob.center.insert}} (hul på kravesiden, 1 mm dybere end indsatsen), {{ui:turningKnob.center.shaft}} (rund, D, dobbelt-D eller stråleaksel), {{ui:turningKnob.center.round}} eller {{ui:turningKnob.center.none}}. En knap med printet gevind findes i formen {{ui:shape.thread}}. {{ui:prop.turningKnobPocketSide}} bestemmer, hvilken side lommen åbner mod ({{ui:turningKnob.pocketSide.collar}} til en møtrik, der ligger an mod emnet), {{ui:prop.turningKnobPocketRoom}} justerer pasningen, og {{ui:turningKnob.custom}} tager dine egne mål. Ved en aksel går {{ui:prop.turningKnobHoleDepth}} 0 helt igennem; en større værdi åbner på kravesiden.
+Knappen står oprejst på grebet på byggepladen med den valgfri runde krave øverst mod emnet, så den printes uden støtte. {{ui:prop.chamfer}} tilføjer en 45° fas langs begge yderender af grebet og en lille fas på kravens kant.
+
+Under {{ui:prop.turningKnobCenter}} vælger du, hvad der skal være i midten:
+- **{{ui:turningKnob.center.hex}}:** en sekskantet lomme til bolthoved eller møtrik (M3 til M20, eller {{ui:turningKnob.custom}}) samt et gennemgående hul gennem hele knappen. Med {{ui:prop.turningKnobPocketSide}} sat til {{ui:turningKnob.pocketSide.grip}} trækkes bolthovedet eller møtrikken mod lommens bund ved tilspænding; lommen åbner mod byggepladen, så dens loft danner en lille bro under print. Sæt den til {{ui:turningKnob.pocketSide.collar}} for en møtrik, der ligger an mod emnet. {{ui:prop.turningKnobPocketRoom}} justerer pasformen.
+- **{{ui:turningKnob.center.insert}}:** et hul på kravesiden til en smelteindsats med gevind (1 mm dybere end indsatsen).
+- **{{ui:turningKnob.center.shaft}}:** en rund, D-, dobbelt-D- eller fortandet akselboring med forudindstillinger, spillerum og drejning; {{ui:prop.turningKnobHoleDepth}} 0 går hele vejen igennem, en større værdi åbner på kravesiden.
+- **{{ui:turningKnob.center.round}}** eller **{{ui:turningKnob.center.none}}:** et glat rundt hul (gennemgående eller blindt på kravesiden) eller en massiv knap.
+
+Vælger du en større bolt, indsats eller aksel, vokser kraven og grebet automatisk, så der altid er mindst 1,2 mm væg og 0,8 mm bund tilbage; centeraksen bliver stående, når du skifter greb eller størrelse. Til en knap med printet gevind bruger du formen {{ui:shape.thread}}.
 
 ## Svalehale
 

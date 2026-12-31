@@ -480,7 +480,15 @@ A {{ui:shape.turningKnob}} a {{ui:library.section.connections}} csoportban nyomt
 
 ![A négy fogás egymás mellett: csillag, szárnyas, mutatós és bordázott.](shot:turning-knob)
 
-A gomb a fogásán áll a tárgyasztalon, a kerek gallér pedig felül, a munkadarab felé néz, így támasz nélkül nyomtatható. A {{ui:prop.turningKnobCenter}} alatt választható a középrész: {{ui:turningKnob.center.hex}} (M3–M20 vagy egyéni hatlapfészek és átmenő furat; {{ui:turningKnob.pocketSide.grip}} oldalon a fészek teteje kis híd a nyomtatáskor), {{ui:turningKnob.center.insert}} (furat a gallér oldalán, 1 mm-rel mélyebb a betétnél), {{ui:turningKnob.center.shaft}} (kerek, D, dupla D vagy bordás tengely), {{ui:turningKnob.center.round}} vagy {{ui:turningKnob.center.none}}. Nyomtatott menethez használd a {{ui:shape.thread}} alakzatot. A {{ui:prop.turningKnobPocketSide}} határozza meg, melyik oldalon nyílik a zseb ({{ui:turningKnob.pocketSide.collar}}: a munkadarabra felfekvő anyához), a {{ui:prop.turningKnobPocketRoom}} az illeszkedést állítja, az {{ui:turningKnob.custom}} pedig saját méreteket fogad. Tengelynél a {{ui:prop.turningKnobHoleDepth}} 0 értéke átmenő furatot ad; a nagyobb érték a gallér felől nyílik.
+A gomb a markolatán állva fekszik a nyomtatólapon, az opcionális kerek gallér pedig felül, a munkadarab felé néz, így támasz nélkül nyomtatható. A {{ui:prop.chamfer}} 45°-os élletörést tesz a markolat mindkét külső végére és egy kisebbet a gallér peremére.
+
+A {{ui:prop.turningKnobCenter}} alatt választhatod ki, mi kerüljön középre:
+- **{{ui:turningKnob.center.hex}}:** hatszögletű fészek csavarfejhez vagy anyához (M3–M20 vagy {{ui:turningKnob.custom}}) és átmenő furat az egész gombon. Ha a {{ui:prop.turningKnobPocketSide}} értéke {{ui:turningKnob.pocketSide.grip}}, meghúzáskor a csavarfej vagy az anya a fészek aljának feszül; a fészek a nyomtatólap felé nyílik, így a teteje nyomtatáskor kis híd. Állítsd {{ui:turningKnob.pocketSide.collar}} értékre, ha az anya a munkadarabnak támaszkodik. A {{ui:prop.turningKnobPocketRoom}} az illeszkedést állítja.
+- **{{ui:turningKnob.center.insert}}:** furat a gallér oldalán beolvasztható menetes betéthez (1 mm-rel mélyebb a betétnél).
+- **{{ui:turningKnob.center.shaft}}:** kerek, D-, dupla D- vagy bordázott tengelyfurat előbeállításokkal, hézaggal és elforgatással; a 0 értékű {{ui:prop.turningKnobHoleDepth}} átmenő, a nagyobb érték a gallér felől nyílik.
+- **{{ui:turningKnob.center.round}}** vagy **{{ui:turningKnob.center.none}}:** egyszerű kerek furat (átmenő vagy zsákfurat a gallér oldalán) vagy tömör gomb.
+
+Ha nagyobb csavart, betétet vagy tengelyt választasz, a gallér és a markolat magától megnő, hogy mindig megmaradjon legalább 1,2 mm fal és 0,8 mm alj; a középvonal a helyén marad, amikor markolatot vagy méretet váltasz. Nyomtatott menetű gombhoz használd a {{ui:shape.thread}} alakzatot.
 
 ## Fecskefark
 

@@ -478,7 +478,15 @@ Rett og rund rifling er eksakte legemer, så kantene deres kan fases og avrundes
 
 ![De fire grepene side om side: stjernegrep, vingegrep, pekerknapp og rillet.](shot:turning-knob)
 
-Knappen står på grepet på byggeplaten med den runde kragen øverst mot arbeidsstykket, slik at den printes uten støtter. Under {{ui:prop.turningKnobCenter}} velger du senter: {{ui:turningKnob.center.hex}} (sekskantlomme M3–M20 eller egendefinert pluss gjennomgangshull; på siden {{ui:turningKnob.pocketSide.grip}} blir taket i lommen en liten bro ved printing), {{ui:turningKnob.center.insert}} (hull på kragesiden, 1 mm dypere enn innsatsen), {{ui:turningKnob.center.shaft}} (rund, D-, dobbel-D- eller splinet aksel), {{ui:turningKnob.center.round}} eller {{ui:turningKnob.center.none}}. For en knapp med printet gjenge bruker du formen {{ui:shape.thread}}. {{ui:prop.turningKnobPocketSide}} bestemmer hvilken side lommen åpner mot ({{ui:turningKnob.pocketSide.collar}} for en mutter som ligger an mot arbeidsstykket), {{ui:prop.turningKnobPocketRoom}} justerer pasningen, og {{ui:turningKnob.custom}} tar dine egne mål. For en aksel går {{ui:prop.turningKnobHoleDepth}} 0 helt gjennom; en større verdi åpner på kragesiden.
+Knotten står oppreist på grepet på byggeplaten, med den valgfrie runde kragen øverst vendt mot arbeidsstykket, slik at den skrives ut uten støtte. {{ui:prop.chamfer}} legger en 45° fas langs begge ytterendene av grepet og en liten fas på kanten av kragen.
+
+Under {{ui:prop.turningKnobCenter}} velger du hva som skal være i midten:
+- **{{ui:turningKnob.center.hex}}:** en sekskantlomme for boltehode eller mutter (M3 til M20, eller {{ui:turningKnob.custom}}) pluss et gjennomgående klaringhull gjennom hele knotten. Med {{ui:prop.turningKnobPocketSide}} satt til {{ui:turningKnob.pocketSide.grip}} trekkes boltehodet eller mutteren mot bunnen av lommen når du strammer; lommen åpner mot byggeplaten, slik at taket blir en liten bro ved utskrift. Sett den til {{ui:turningKnob.pocketSide.collar}} for en mutter som ligger an mot arbeidsstykket. {{ui:prop.turningKnobPocketRoom}} justerer passformen.
+- **{{ui:turningKnob.center.insert}}:** et hull på kragesiden for en smeltegjengeinnsats (1 mm dypere enn innsatsen).
+- **{{ui:turningKnob.center.shaft}}:** en rund, D-, dobbel-D- eller splinet akselboring med forhåndsvalg, klaring og rotasjon; {{ui:prop.turningKnobHoleDepth}} 0 går helt gjennom, en større verdi åpner på kragesiden.
+- **{{ui:turningKnob.center.round}}** eller **{{ui:turningKnob.center.none}}:** et vanlig rundt hull (gjennomgående eller blindhull på kragesiden) eller en massiv knott.
+
+Velger du en større bolt, innsats eller aksel, vokser kragen og grepet automatisk slik at minst 1,2 mm vegg og 0,8 mm bunn alltid står igjen; senteraksen blir stående på plass når du bytter grep eller størrelse. For en knott med utskrevet gjenge bruker du formen {{ui:shape.thread}}.
 
 ## Svalehale
 

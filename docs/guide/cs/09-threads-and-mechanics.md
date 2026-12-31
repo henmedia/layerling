@@ -477,7 +477,15 @@ Přímé a oblé rýhování mají přesnou geometrii pro úpravy hran. Křížo
 
 ![Čtyři tvary úchopu vedle sebe: hvězdicový, křídlový, ukazatel a drážkovaný.](shot:turning-knob)
 
-Knoflík stojí úchopem na tiskové podložce a kulatý nákružek je nahoře směrem k obrobku, takže se tiskne bez podpěr. Pod {{ui:prop.turningKnobCenter}} vyberete střed: {{ui:turningKnob.center.hex}} (šestihranná kapsa M3–M20 nebo vlastní + průchozí otvor; při straně {{ui:turningKnob.pocketSide.grip}} se kapsa otevírá na podložce a její strop je při tisku krátký můstek), {{ui:turningKnob.center.insert}} (otvor na straně nákružku o 1 mm hlubší než vložka), {{ui:turningKnob.center.shaft}} (kulatý, D, dvojitý D nebo drážkovaný hřídel), {{ui:turningKnob.center.round}} nebo {{ui:turningKnob.center.none}}. Pro knoflík s tištěným závitem použijte tvar {{ui:shape.thread}}. {{ui:prop.turningKnobPocketSide}} určuje, na které straně se kapsa otevírá ({{ui:turningKnob.pocketSide.collar}} pro matici, která dosedá na obrobek), {{ui:prop.turningKnobPocketRoom}} upravuje lícování a {{ui:turningKnob.custom}} přijímá vlastní rozměry. U hřídele vede {{ui:prop.turningKnobHoleDepth}} 0 skrz; větší hodnota otevírá otvor na straně nákružku.
+Knoflík stojí na tiskové podložce rukojetí dolů a volitelný kruhový límec směřuje nahoru k obrobku, takže se tiskne bez podpor. {{ui:prop.chamfer}} přidá 45° sražení podél obou vnějších konců rukojeti a malé sražení na hraně límce.
+
+Pod {{ui:prop.turningKnobCenter}} vyberete, co bude uprostřed:
+- **{{ui:turningKnob.center.hex}}:** šestihranná kapsa pro hlavu šroubu nebo matici (M3 až M20 nebo {{ui:turningKnob.custom}}) a průchozí otvor celým knoflíkem. Když je {{ui:prop.turningKnobPocketSide}} nastaveno na {{ui:turningKnob.pocketSide.grip}}, hlava šroubu nebo matice se při utahování přitáhne ke dnu kapsy; kapsa se otevírá na tiskovou podložku, takže její strop tvoří při tisku malý most. Pro matici opřenou o obrobek vyberte {{ui:turningKnob.pocketSide.collar}}. {{ui:prop.turningKnobPocketRoom}} upravuje vůli.
+- **{{ui:turningKnob.center.insert}}:** otvor na straně límce pro zatavovací závitovou vložku (o 1 mm hlubší než vložka).
+- **{{ui:turningKnob.center.shaft}}:** otvor pro kulatý, D, dvojitý D nebo drážkovaný hřídel s předvolbami, vůlí a natočením; {{ui:prop.turningKnobHoleDepth}} 0 prochází skrz, větší hodnota se otevírá na straně límce.
+- **{{ui:turningKnob.center.round}}** nebo **{{ui:turningKnob.center.none}}:** prostý kruhový otvor (průchozí nebo slepý ze strany límce) nebo plný knoflík.
+
+Pokud zvolíte větší šroub, vložku nebo hřídel, límec a rukojeť se samy zvětší tak, aby vždy zůstalo alespoň 1,2 mm stěny a 0,8 mm dna; středová osa zůstává při změně rukojeti nebo rozměru na místě. Pro knoflík s tištěným závitem použijte tvar {{ui:shape.thread}}.
 
 ## Rybinový spoj
 

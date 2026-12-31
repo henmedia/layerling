@@ -478,7 +478,15 @@ Suora ja pyöreä uurteitus ovat tarkkoja kappaleita, joten niiden särmiä voi 
 
 ![Neljä otetta vierekkäin: tähti, siipi, osoitin ja uritettu.](shot:turning-knob)
 
-Nuppi seisoo otteellaan tulostusalustalla ja pyöreä kaulus on päällä työkappaletta vasten, joten se tulostuu ilman tukia. Kohdassa {{ui:prop.turningKnobCenter}} valitset keskiosan: {{ui:turningKnob.center.hex}} (kuusiotasku M3–M20 tai mukautettu sekä läpireikä; puolella {{ui:turningKnob.pocketSide.grip}} taskun katto on tulostettaessa pieni silta), {{ui:turningKnob.center.insert}} (reikä kauluksen puolella, 1 mm holkkia syvempi), {{ui:turningKnob.center.shaft}} (pyöreä, D-, tupla-D- tai ura-akseli), {{ui:turningKnob.center.round}} tai {{ui:turningKnob.center.none}}. Tulostetulla kierteellä varustettu nuppi tehdään muodolla {{ui:shape.thread}}. {{ui:prop.turningKnobPocketSide}} määrää, kummalle puolelle tasku avautuu ({{ui:turningKnob.pocketSide.collar}} mutterille, joka tulee työkappaletta vasten), {{ui:prop.turningKnobPocketRoom}} säätää sovitetta ja {{ui:turningKnob.custom}} ottaa omat mittasi. Akselilla {{ui:prop.turningKnobHoleDepth}} 0 menee läpi; suurempi arvo avautuu kauluksen puolelle.
+Nuppi seisoo kahvallaan tulostusalustalla ja valinnainen pyöreä kaulus osoittaa ylöspäin työkappaleeseen, joten se tulostuu ilman tukia. {{ui:prop.chamfer}} lisää 45° viisteen kahvan molempiin ulkopäihin ja pienen viisteen kauluksen reunaan.
+
+Kohdassa {{ui:prop.turningKnobCenter}} valitset, mitä keskelle tulee:
+- **{{ui:turningKnob.center.hex}}:** kuusikulmainen tasku pultin kannalle tai mutterille (M3–M20 tai {{ui:turningKnob.custom}}) sekä läpireikä koko nupin läpi. Kun {{ui:prop.turningKnobPocketSide}} on {{ui:turningKnob.pocketSide.grip}}, pultin kanta tai mutteri vetäytyy kiristettäessä taskun pohjaa vasten; tasku avautuu tulostusalustalle, joten sen katto on tulostettaessa pieni silta. Valitse {{ui:turningKnob.pocketSide.collar}}, jos mutteri nojaa työkappaletta vasten. {{ui:prop.turningKnobPocketRoom}} säätää sovituksen.
+- **{{ui:turningKnob.center.insert}}:** reikä kauluksen puolella kuumasulatettavalle kierreholkille (1 mm holkkia syvempi).
+- **{{ui:turningKnob.center.shaft}}:** pyöreä, D-, kaksois-D- tai uritettu akselireikä esiasetuksilla, välyksellä ja kiertokulmalla; {{ui:prop.turningKnobHoleDepth}} 0 menee läpi, suurempi arvo avautuu kauluksen puolelle.
+- **{{ui:turningKnob.center.round}}** tai **{{ui:turningKnob.center.none}}:** sileä pyöreä reikä (läpi tai umpinainen kauluksen puolelta) tai umpinainen nuppi.
+
+Jos valitset suuremman pultin, kierreholkin tai akselin, kaulus ja kahva kasvavat automaattisesti niin, että seinämää jää aina vähintään 1,2 mm ja pohjaa 0,8 mm; keskiakseli pysyy paikallaan, kun vaihdat kahvaa tai kokoa. Tulostetulla kierteellä varustettuun nuppiin käytä muotoa {{ui:shape.thread}}.
 
 ## Lohenpyrstö
 

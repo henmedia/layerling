@@ -478,7 +478,15 @@ PETG で印刷してください。PLA ではリンクのプレートが分解�
 
 ![4種類のグリップ：スター型、ウイング型、ポインター型、フルート型。](shot:turning-knob)
 
-ノブはグリップ面を下にしてビルドプレートに立ち、上側の丸いカラーがワーク側を向くため、サポートなしで印刷できます。{{ui:prop.turningKnobCenter}} で中央部を選びます：{{ui:turningKnob.center.hex}}（M3〜M20またはカスタムの六角ポケット＋貫通穴。{{ui:turningKnob.pocketSide.grip}} 側ではポケットの天井が印刷時に小さなブリッジになります）、{{ui:turningKnob.center.insert}}（カラー側の熱圧入インサート用穴、インサートより1 mm深め）、{{ui:turningKnob.center.shaft}}（丸・D・両D・スプライン軸）、{{ui:turningKnob.center.round}}、{{ui:turningKnob.center.none}}。印刷ねじ付きノブには {{ui:shape.thread}} を使います。{{ui:prop.turningKnobPocketSide}}でポケットが開く側を選びます（ナットをワークに当てる場合は{{ui:turningKnob.pocketSide.collar}}）。{{ui:prop.turningKnobPocketRoom}}ではめあいを調整し、{{ui:turningKnob.custom}}では自分の寸法を指定できます。軸の場合、{{ui:prop.turningKnobHoleDepth}}が0なら貫通し、大きい値ではカラー側に開きます。
+ノブはグリップを下にしてビルドプレートに直立し、任意の丸いカラーが上側で相手部品に向くため、サポートなしで印刷できます。{{ui:prop.chamfer}}はグリップの両外端に 45° の面取りを、カラーの縁に小さな面取りを付けます。
+
+{{ui:prop.turningKnobCenter}}で中央の加工を選びます。
+- **{{ui:turningKnob.center.hex}}：** ボルト頭やナット用の六角ポケット（M3〜M20、または{{ui:turningKnob.custom}}）と、ノブ全体を貫通する通し穴を作ります。{{ui:prop.turningKnobPocketSide}}を{{ui:turningKnob.pocketSide.grip}}にすると、締め付けたときにボルト頭やナットがポケットの底に引き寄せられます。ポケットはビルドプレート側に開くため、天井は印刷時に小さなブリッジになります。相手部品に当たるナットには{{ui:turningKnob.pocketSide.collar}}を選びます。{{ui:prop.turningKnobPocketRoom}}ではめ合いを調整します。
+- **{{ui:turningKnob.center.insert}}：** 熱圧入インサートナット用の穴をカラー側に開けます（インサートより 1 mm 深くします）。
+- **{{ui:turningKnob.center.shaft}}：** 丸軸、D カット、両面 D カット、スプライン軸の穴をプリセット・すき間・回転角付きで作ります。{{ui:prop.turningKnobHoleDepth}}が 0 なら貫通、それより大きい値はカラー側に開きます。
+- **{{ui:turningKnob.center.round}}**または**{{ui:turningKnob.center.none}}：** 単純な丸穴（貫通またはカラー側の止まり穴）、または穴なしのノブです。
+
+より大きなボルトやインサート、軸を選ぶと、壁厚が常に 1.2 mm 以上、底厚が 0.8 mm 以上残るようにカラーとグリップが自動で大きくなります。グリップやサイズを変えても中心軸は動きません。印刷したねじ付きのノブには{{ui:shape.thread}}シェイプを使います。
 
 ## アリ溝
 

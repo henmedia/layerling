@@ -478,7 +478,15 @@ O {{ui:shape.turningKnob}} em {{ui:library.section.connections}} cria pegas para
 
 ![As quatro pegas lado a lado: estrela, borboleta, ponteiro e canelado.](shot:turning-knob)
 
-O botão assenta na pega sobre a base de impressão e o colar redondo fica em cima virado para a peça, imprimindo sem suportes. Em {{ui:prop.turningKnobCenter}} escolhe o centro: {{ui:turningKnob.center.hex}} (alojamento sextavado M3–M20 ou personalizado mais furo passante; do lado {{ui:turningKnob.pocketSide.grip}}, o teto do alojamento forma uma pequena ponte na impressão), {{ui:turningKnob.center.insert}} (furo do lado do colar, 1 mm mais fundo que o inserto), {{ui:turningKnob.center.shaft}} (veio redondo, D, duplo D ou estriado), {{ui:turningKnob.center.round}} ou {{ui:turningKnob.center.none}}. Para um botão com rosca impressa, utilize a forma {{ui:shape.thread}}. {{ui:prop.turningKnobPocketSide}} define para que lado abre o alojamento ({{ui:turningKnob.pocketSide.collar}} para uma porca que encosta à peça), {{ui:prop.turningKnobPocketRoom}} ajusta o encaixe e {{ui:turningKnob.custom}} aceita as suas próprias medidas. Com um veio, {{ui:prop.turningKnobHoleDepth}} 0 atravessa tudo; um valor maior abre do lado do colar.
+O manípulo assenta de pé sobre a pega na mesa de impressão, com o colar redondo opcional em cima voltado para a peça, imprimindo sem suportes. {{ui:prop.chamfer}} acrescenta um chanfro de 45° ao longo de ambas as extremidades exteriores da pega e um pequeno na borda do colar.
+
+Em {{ui:prop.turningKnobCenter}} escolhes o que fica no centro:
+- **{{ui:turningKnob.center.hex}}:** uma cavidade hexagonal para cabeça de parafuso ou porca (M3 a M20, ou {{ui:turningKnob.custom}}) mais um furo passante através de todo o manípulo. Com {{ui:prop.turningKnobPocketSide}} em {{ui:turningKnob.pocketSide.grip}}, a cabeça do parafuso ou a porca encosta ao fundo da cavidade ao apertar; a cavidade abre na mesa de impressão, pelo que o teto forma uma pequena ponte durante a impressão. Define como {{ui:turningKnob.pocketSide.collar}} para uma porca que assenta contra a peça. {{ui:prop.turningKnobPocketRoom}} ajusta a folga.
+- **{{ui:turningKnob.center.insert}}:** um furo do lado do colar para inserto roscado termofixado (1 mm mais fundo do que o inserto).
+- **{{ui:turningKnob.center.shaft}}:** um furo para veio redondo, em D, D duplo ou estriado com predefinições, folga e rotação; {{ui:prop.turningKnobHoleDepth}} a 0 atravessa tudo, e um valor maior abre do lado do colar.
+- **{{ui:turningKnob.center.round}}** ou **{{ui:turningKnob.center.none}}:** um furo redondo simples (passante ou cego do lado do colar) ou um manípulo maciço.
+
+Se escolheres um parafuso, inserto ou veio maior, o colar e a pega crescem automaticamente para manter sempre pelo menos 1,2 mm de parede e 0,8 mm de fundo; o eixo central fica no mesmo sítio quando mudas a pega ou o tamanho. Para um manípulo com rosca impressa, usa a forma {{ui:shape.thread}}.
 
 ## Cauda de andorinha
 

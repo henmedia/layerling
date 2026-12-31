@@ -478,7 +478,15 @@ A 端平放於列印平台底部，B 端為彎頭出口或直管頂部，C 端�
 
 ![四種握柄並排展示：星形、蝶形、指針形與直紋。](shot:turning-knob)
 
-旋鈕以握柄朝下立於列印板上，圓形軸肩在頂部朝向工件，因此無需支撐即可列印。在 {{ui:prop.turningKnobCenter}} 下可選擇中心結構：{{ui:turningKnob.center.hex}}（M3–M20 或自訂六角沉孔加通孔；設為 {{ui:turningKnob.pocketSide.grip}} 時沉孔朝向列印板，列印時頂面為小橋接）、{{ui:turningKnob.center.insert}}（軸肩側熱熔螺帽孔，比螺帽深 1 mm）、{{ui:turningKnob.center.shaft}}（圓軸、D 型軸、雙 D 軸或花鍵軸）、{{ui:turningKnob.center.round}} 或 {{ui:turningKnob.center.none}}。如需帶列印螺紋的旋鈕，請使用 {{ui:shape.thread}} 形狀。{{ui:prop.turningKnobPocketSide}}決定凹槽開在哪一側（螺母貼著工件時選{{ui:turningKnob.pocketSide.collar}}），{{ui:prop.turningKnobPocketRoom}}用於調整配合，{{ui:turningKnob.custom}}可填入自訂尺寸。對於軸，{{ui:prop.turningKnobHoleDepth}}為 0 時打通；更大的值從軸肩一側開孔。
+旋鈕以握柄朝下立在列印板上，選用的圓形凸台在上方朝向工件，因此不需支撐即可列印。{{ui:prop.chamfer}}會在握柄兩端外緣加上 45° 倒角，並在凸台邊緣加上一個小倒角。
+
+在{{ui:prop.turningKnobCenter}}下選擇中心結構：
+- **{{ui:turningKnob.center.hex}}：** 用於螺栓頭或螺帽的六角槽（M3 到 M20，或{{ui:turningKnob.custom}}）以及貫穿整個旋鈕的通孔。將{{ui:prop.turningKnobPocketSide}}設為{{ui:turningKnob.pocketSide.grip}}時，鎖緊會將螺栓頭或螺帽拉向槽底；六角槽朝列印板開口，因此槽頂在列印時是一小段橋接。若螺帽抵在工件上，則設為{{ui:turningKnob.pocketSide.collar}}。{{ui:prop.turningKnobPocketRoom}}用來調整鬆緊。
+- **{{ui:turningKnob.center.insert}}：** 在凸台一側開孔，用於熱熔螺帽（比熱熔螺帽深 1 公釐）。
+- **{{ui:turningKnob.center.shaft}}：** 圓形、D 形、雙 D 形或花鍵軸孔，附帶預設、間隙與旋轉角；{{ui:prop.turningKnobHoleDepth}}為 0 時貫通，較大數值則朝凸台一側開口。
+- **{{ui:turningKnob.center.round}}**或**{{ui:turningKnob.center.none}}：** 一般圓孔（貫通或在凸台一側開盲孔）或實心旋鈕。
+
+若改選較大的螺栓、熱熔螺帽或軸，凸台和握柄會自動放大，以始終保留至少 1.2 公釐的壁厚與 0.8 公釐的底厚；更換握柄或尺寸時中心軸保持不動。需要附列印螺紋的旋鈕時，請使用{{ui:shape.thread}}形狀。
 
 ## 燕尾
 

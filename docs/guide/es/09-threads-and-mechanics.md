@@ -478,7 +478,15 @@ La {{ui:shape.turningKnob}} en {{ui:library.section.connections}} crea agarres p
 
 ![Los cuatro agarres uno junto al otro: estrella, mariposa, puntero y estriado.](shot:turning-knob)
 
-La perilla se apoya sobre el agarre en la placa y el collar redondo queda arriba hacia la pieza, de modo que se imprime sin soportes. En {{ui:prop.turningKnobCenter}} eliges el centro: {{ui:turningKnob.center.hex}} (hueco hexagonal M3–M20 o personalizado más orificio pasante; en el lado {{ui:turningKnob.pocketSide.grip}}, el techo del hueco es un pequeño puente al imprimir), {{ui:turningKnob.center.insert}} (orificio en el lado del collar, 1 mm más profundo que el inserto), {{ui:turningKnob.center.shaft}} (eje redondo, D, doble D o estriado), {{ui:turningKnob.center.round}} o {{ui:turningKnob.center.none}}. Para una perilla con rosca impresa, usa la forma {{ui:shape.thread}}. {{ui:prop.turningKnobPocketSide}} decide hacia qué lado se abre el alojamiento ({{ui:turningKnob.pocketSide.collar}} para una tuerca que apoya contra la pieza), {{ui:prop.turningKnobPocketRoom}} ajusta el encaje y {{ui:turningKnob.custom}} admite tus propias medidas. Con un eje, {{ui:prop.turningKnobHoleDepth}} 0 atraviesa todo; un valor mayor abre por el lado del collar.
+El pomo se apoya de pie sobre la empuñadura en la placa de impresión, con el collarín redondo opcional arriba mirando hacia la pieza, de modo que se imprime sin soportes. {{ui:prop.chamfer}} añade un chaflán de 45° a lo largo de ambos extremos exteriores de la empuñadura y otro pequeño en el borde del collarín.
+
+En {{ui:prop.turningKnobCenter}} eliges qué va en el centro:
+- **{{ui:turningKnob.center.hex}}:** un alojamiento hexagonal para cabeza de tornillo o tuerca (M3 a M20, o {{ui:turningKnob.custom}}) más un agujero pasante a través de todo el pomo. Con {{ui:prop.turningKnobPocketSide}} en {{ui:turningKnob.pocketSide.grip}}, la cabeza del tornillo o la tuerca tira contra el fondo del alojamiento al apretar; el alojamiento abre hacia la placa de impresión, así que su techo forma un pequeño puente al imprimir. Ponlo en {{ui:turningKnob.pocketSide.collar}} para una tuerca que apoye contra la pieza. {{ui:prop.turningKnobPocketRoom}} ajusta el encaje.
+- **{{ui:turningKnob.center.insert}}:** un agujero en el lado del collarín para un inserto roscado termofijado (1 mm más profundo que el inserto).
+- **{{ui:turningKnob.center.shaft}}:** un agujero para eje redondo, en D, doble D o estriado con medidas predefinidas, holgura y giro; {{ui:prop.turningKnobHoleDepth}} en 0 atraviesa el pomo, y un valor mayor abre por el lado del collarín.
+- **{{ui:turningKnob.center.round}}** o **{{ui:turningKnob.center.none}}:** un agujero redondo liso (pasante o ciego por el lado del collarín) o un pomo macizo.
+
+Si eliges un tornillo, inserto o eje más grande, el collarín y la empuñadura crecen automáticamente para conservar siempre al menos 1,2 mm de pared y 0,8 mm de fondo; el eje central se mantiene en su sitio cuando cambias la empuñadura o el tamaño. Para un pomo con rosca impresa, usa la forma {{ui:shape.thread}}.
 
 ## Cola de milano
 

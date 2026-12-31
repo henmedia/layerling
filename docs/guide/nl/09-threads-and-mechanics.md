@@ -477,7 +477,15 @@ De {{ui:shape.turningKnob}} onder {{ui:library.section.connections}} maakt grepe
 
 ![De vier grepen naast elkaar: sterknop, vleugelknop, wijzerknop en gecanneleerd.](shot:turning-knob)
 
-De knop staat met de greep op de bouwplaat en de ronde kraag zit bovenop naar het werkstuk toe, zodat hij zonder steunen print. Onder {{ui:prop.turningKnobCenter}} kies je het midden: {{ui:turningKnob.center.hex}} (zeskantkamer M3–M20 of eigen maat plus doorgaand gat; met {{ui:turningKnob.pocketSide.grip}} opent de kamer op de bouwplaat en vormt het plafond een kleine brug bij het printen), {{ui:turningKnob.center.insert}} (gat aan de kraagzijde, 1 mm dieper dan de inzet), {{ui:turningKnob.center.shaft}} (ronde, D-, dubbel-D- of vertande as), {{ui:turningKnob.center.round}} of {{ui:turningKnob.center.none}}. Voor een knop met geprinte schroefdraad gebruik je de vorm {{ui:shape.thread}}. {{ui:prop.turningKnobPocketSide}} bepaalt aan welke kant de uitsparing opent ({{ui:turningKnob.pocketSide.collar}} voor een moer die tegen het werkstuk ligt), {{ui:prop.turningKnobPocketRoom}} stelt de passing bij en {{ui:turningKnob.custom}} neemt je eigen maten. Bij een as gaat {{ui:prop.turningKnobHoleDepth}} 0 helemaal door; een grotere waarde opent aan de kraagzijde.
+De knop staat rechtop op zijn greep op de bouwplaat, met de optionele ronde kraag bovenop richting het werkstuk, zodat hij zonder steunen print. {{ui:prop.chamfer}} voegt een afschuining van 45° toe langs beide buiteneinden van de greep en een kleintje aan de rand van de kraag.
+
+Onder {{ui:prop.turningKnobCenter}} kies je wat er in het midden komt:
+- **{{ui:turningKnob.center.hex}}:** een zeskantige uitsparing voor een boutkop of moer (M3 tot M20, of {{ui:turningKnob.custom}}) plus een doorlopend gat door de hele knop. Met {{ui:prop.turningKnobPocketSide}} op {{ui:turningKnob.pocketSide.grip}} worden boutkop of moer bij het aandraaien tegen de bodem van de uitsparing getrokken; de uitsparing opent op de bouwplaat, zodat het plafond bij het printen een klein bruggetje is. Zet hem op {{ui:turningKnob.pocketSide.collar}} voor een moer die tegen het werkstuk ligt. {{ui:prop.turningKnobPocketRoom}} stelt de passing af.
+- **{{ui:turningKnob.center.insert}}:** een gat aan de kraagzijde voor een insmelt-schroefdraadbus (1 mm dieper dan de bus).
+- **{{ui:turningKnob.center.shaft}}:** een rond, D-, dubbel-D- of vertand asgat met voorkeuzes, speling en draaiing; {{ui:prop.turningKnobHoleDepth}} 0 gaat er helemaal doorheen, een grotere waarde opent aan de kraagzijde.
+- **{{ui:turningKnob.center.round}}** of **{{ui:turningKnob.center.none}}:** een eenvoudig rond gat (doorlopend of blind aan de kraagzijde) of een massieve knop.
+
+Kies je een grotere bout, bus of as, dan groeien de kraag en greep vanzelf mee zodat er altijd minstens 1,2 mm wand en 0,8 mm bodem overblijven; de hartlijn blijft op zijn plek als je de greep of maat verandert. Voor een knop met geprinte schroefdraad gebruik je de vorm {{ui:shape.thread}}.
 
 ## Zwaluwstaart
 

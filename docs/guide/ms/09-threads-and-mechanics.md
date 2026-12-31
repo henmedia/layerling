@@ -478,7 +478,15 @@ Lorekan lurus dan bulat ialah jasad tepat, maka tepinya boleh diserongkan dan di
 
 ![Empat genggaman bersebelahan: bintang, sayap, penunjuk dan beralur.](shot:turning-knob)
 
-Tombol berdiri tegak di atas genggamannya pada plat cetakan dengan kolar bulat di atas menghadap bahan kerja, jadi ia dicetak tanpa sokongan. Di bawah {{ui:prop.turningKnobCenter}} anda memilih bahagian tengah: {{ui:turningKnob.center.hex}} (poket heksagon M3–M20 atau tersuai dengan lubang tembus; pada sisi {{ui:turningKnob.pocketSide.grip}} siling poket menjadi jambatan kecil semasa dicetak), {{ui:turningKnob.center.insert}} (lubang di sisi kolar, 1 mm lebih dalam daripada sisipan), {{ui:turningKnob.center.shaft}} (aci bulat, D, D-berkembar atau bergelugur), {{ui:turningKnob.center.round}} atau {{ui:turningKnob.center.none}}. Untuk tombol dengan ulir bercetak, gunakan bentuk {{ui:shape.thread}}. {{ui:prop.turningKnobPocketSide}} menentukan sisi mana poket dibuka ({{ui:turningKnob.pocketSide.collar}} untuk nat yang bersandar pada bahan kerja), {{ui:prop.turningKnobPocketRoom}} melaraskan kepadanan, dan {{ui:turningKnob.custom}} menerima ukuran anda sendiri. Untuk aci, {{ui:prop.turningKnobHoleDepth}} 0 menembusi terus; nilai lebih besar membuka di sisi kolar.
+Tombol berdiri tegak pada cengkamannya di atas plat binaan, dengan kolar bulat pilihan di bahagian atas menghadap benda kerja, jadi ia dicetak tanpa sokongan. {{ui:prop.chamfer}} menambah serong 45° di sepanjang kedua-dua hujung luar cengkaman dan serong kecil pada bibir kolar.
+
+Di bawah {{ui:prop.turningKnobCenter}} anda memilih apa yang berada di tengah:
+- **{{ui:turningKnob.center.hex}}:** poket heksagon untuk kepala bolt atau nat (M3 hingga M20, atau {{ui:turningKnob.custom}}) berserta lubang lega yang menembusi keseluruhan tombol. Apabila {{ui:prop.turningKnobPocketSide}} ditetapkan kepada {{ui:turningKnob.pocketSide.grip}}, kepala bolt atau nat ditarik ke lantai poket semasa diketatkan; poket terbuka pada plat binaan, jadi silingnya menjadi jambatan kecil semasa dicetak. Tetapkan kepada {{ui:turningKnob.pocketSide.collar}} untuk nat yang duduk pada benda kerja. {{ui:prop.turningKnobPocketRoom}} melaraskan kesesuaian.
+- **{{ui:turningKnob.center.insert}}:** lubang di sebelah kolar untuk sisipan berulir tekan-haba (1 mm lebih dalam daripada sisipan).
+- **{{ui:turningKnob.center.shaft}}:** lubang aci bulat, D, D berganda atau bergelugur dengan pratetap, kelegaan dan putaran; {{ui:prop.turningKnobHoleDepth}} 0 menembusi sepenuhnya, nilai lebih besar terbuka di sebelah kolar.
+- **{{ui:turningKnob.center.round}}** atau **{{ui:turningKnob.center.none}}:** lubang bulat biasa (tembus atau buntu di sebelah kolar) atau tombol padu.
+
+Jika anda memilih bolt, sisipan atau aci yang lebih besar, kolar dan cengkaman membesar secara automatik supaya sekurang-kurangnya 1.2 mm dinding dan 0.8 mm lantai sentiasa kekal utuh; paksi tengah kekal di tempatnya apabila anda menukar cengkaman atau saiz. Untuk tombol dengan ulir bercetak, gunakan bentuk {{ui:shape.thread}}.
 
 ## Ekor merpati
 

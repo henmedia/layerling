@@ -477,7 +477,15 @@ Ravno in okroglo narebričenje sta natančni telesi, njuni robovi se lahko posna
 
 ![Štirje oprijemi drug ob drugem: zvezdast, krilat, kazalec in žlebljen.](shot:turning-knob)
 
-Gumb stoji z oprijemom na tiskalni plošči, okrogel ovratnik pa je zgoraj proti obdelovancu, zato se tiska brez podpor. Pod {{ui:prop.turningKnobCenter}} izbereš sredino: {{ui:turningKnob.center.hex}} (šestrobno ležišče M3–M20 ali po meri ter prehodna luknja; na strani {{ui:turningKnob.pocketSide.grip}} je strop ležišča pri tisku majhen most), {{ui:turningKnob.center.insert}} (luknja na strani ovratnika, 1 mm globlja od vložka), {{ui:turningKnob.center.shaft}} (okrogla, D, dvojna D ali ozobljena gred), {{ui:turningKnob.center.round}} ali {{ui:turningKnob.center.none}}. Za gumb s tiskanim navojem uporabi obliko {{ui:shape.thread}}. {{ui:prop.turningKnobPocketSide}} določa, na kateri strani se žep odpre ({{ui:turningKnob.pocketSide.collar}} za matico, ki nalega na obdelovanec), {{ui:prop.turningKnobPocketRoom}} uravnava prileganje, {{ui:turningKnob.custom}} pa sprejme lastne mere. Pri gredi gre {{ui:prop.turningKnobHoleDepth}} 0 skozi; večja vrednost odpre luknjo na strani ovratnika.
+Gumb stoji pokonci na ročaju na tiskalni plošči, z izbirnim okroglim ovratnikom zgoraj proti obdelovancu, zato se tiska brez podpor. {{ui:prop.chamfer}} doda 45° posnetje vzdolž obeh zunanjih koncev ročaja in majhno posnetje na robu ovratnika.
+
+Pod {{ui:prop.turningKnobCenter}} izbereš, kaj gre v sredino:
+- **{{ui:turningKnob.center.hex}}:** šesterokotni žep za glavo vijaka ali matico (M3 do M20 ali {{ui:turningKnob.custom}}) ter skoznja luknja skozi ves gumb. Ko je {{ui:prop.turningKnobPocketSide}} nastavljen na {{ui:turningKnob.pocketSide.grip}}, se glava vijaka ali matica pri zategovanju pritisne ob dno žepa; žep se odpira na tiskalno ploščo, zato je njegov strop pri tisku majhen mostiček. Nastavi na {{ui:turningKnob.pocketSide.collar}} za matico, ki sloni ob obdelovancu. {{ui:prop.turningKnobPocketRoom}} prilagodi prileganje.
+- **{{ui:turningKnob.center.insert}}:** luknja na strani ovratnika za vtalilni navojni vložek (1 mm globlja od vložka).
+- **{{ui:turningKnob.center.shaft}}:** izvrtina za okroglo, D, dvojno D ali ozobljeno gred s prednastavitvami, zračnostjo in zasukom; {{ui:prop.turningKnobHoleDepth}} 0 gre skozi, večja vrednost se odpira na strani ovratnika.
+- **{{ui:turningKnob.center.round}}** ali **{{ui:turningKnob.center.none}}:** navadna okrogla luknja (skoznja ali slepa na strani ovratnika) ali poln gumb.
+
+Če izbereš večji vijak, vložek ali gred, ovratnik in ročaj sama zrasteta, da vedno ostane vsaj 1,2 mm stene in 0,8 mm dna; osrednja os ostane na mestu, ko spremeniš ročaj ali velikost. Za gumb z natisnjenim navojem uporabi obliko {{ui:shape.thread}}.
 
 ## Lastovičji rep
 
