@@ -13,7 +13,7 @@ summary: 自分のプリンターを選び、パーツがおさまらないと�
 
 - 作業平面がプリントベッドの大きさになります。
 - 作業平面の角に、プリンターの名前とビルドボリューム（造形サイズ）が表示されます。この文字がじゃまなときは、{{ui:workspace.workplane}} の下にある {{ui:workspace.showPlateLabels}} でオフにできます。左手前にあるデザインの名前も同じように消せます。
-- パーツがおさまらないとき、layerling が**警告**を出します。プレートの横にパーツを置いてもメッセージを出したくないときは、{{ui:workspace.workplane}} の {{ui:workspace.warnBedOverhang}} をオフにします。エクスポート時には引き続き警告します。
+- パーツがおさまらないとき、layerling が**警告**を出します。プレートの横にパーツを置いてもメッセージを出したくないときは、{{ui:workspace.workplane}} の {{ui:workspace.warnBedOverhang}} をオフにします。エクスポート時には引き続き警告します。メッセージ内の {{ui:status.bedOverhangOff}} でも同じことができます。
 
 ほとんどのプリンタープロファイルは OrcaSlicer のものを使っています。プリンターを使わずに作業したいときは、{{ui:workspace.printerNone}} を選んでください。作業平面の大きさは手で入力して決めることもできます。
 

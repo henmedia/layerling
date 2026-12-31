@@ -687,7 +687,7 @@ Lagi: [Penutup untuk jasad terbuka](chapter:edges-and-hollowing#penutup-untuk-ja
 
 ### Mengapa layerling menyatakan sesuatu bahagian tidak muat pada pencetak?
 
-Bahagian itu terkeluar melepasi tepi Platform atau lebih tinggi daripada kemampuan binaan pencetak yang anda pilih. Ini hanyalah petunjuk dan boleh ditutup. Pilih pencetak anda dalam tetapan, atau potong bahagian yang terlalu besar dengan {{ui:editor.tool.split}}.
+Bahagian itu terkeluar melepasi tepi Platform atau lebih tinggi daripada kemampuan binaan pencetak yang anda pilih. Ini hanyalah petunjuk dan boleh ditutup. Pilih pencetak anda dalam tetapan, atau potong bahagian yang terlalu besar dengan {{ui:editor.tool.split}}. Jika anda tidak mahu mesej itu, klik {{ui:status.bedOverhangOff}} di dalamnya.
 
 Lagi: [Apabila sesuatu tidak muat](chapter:printing#when-something-does-not-fit)
 

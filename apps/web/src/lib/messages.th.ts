@@ -8390,6 +8390,8 @@ export const MESSAGES_TH: Partial<Record<MessageKey, string>> = {
   "status.bedOverhangMany": "ชิ้นงาน {count} ชิ้นไม่พอดีกับพื้นที่พิมพ์ของ {printer}",
   "status.bedOverhangDismiss": "ซ่อนคำเตือนสำหรับชิ้นงานเหล่านี้ (ถ้าชิ้นงานออกนอกพื้นที่พิมพ์อีกในภายหลัง จะเตือนอีกครั้ง)",
   "status.bedOverhangMove": "ย้ายเข้าบนแท่นพิมพ์",
+  "status.bedOverhangOff": "ไม่ต้องเตือนอีก",
+  "status.bedOverhangOffDone": "ปิดคำเตือนสำหรับงานออกแบบนี้และงานใหม่แล้ว เปิดอีกครั้งได้ในการตั้งค่าที่ {page}",
   "bed.side.left": "ซ้าย {mm}",
   "bed.side.right": "ขวา {mm}",
   "bed.side.back": "หลัง {mm}",

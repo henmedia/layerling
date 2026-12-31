@@ -393,7 +393,7 @@ import { type StencilBridgeOptions } from "@/lib/stencilBridges";
 import { withStencilBridges } from "@/lib/stencilBridgeSection";
 import type { CrossSection } from "manifold-3d";
 import { DrawingTooComplexError } from "@/lib/drawingProjection";
-import { DEFAULT_TAPER_DIMENSION_MAX, DEFAULT_WORKPLANE_WORKSPACE, keyboardNudgeCoarseFactor, keyboardNudgeStep, normalizeShapeCustomizations, normalizeSnapGrid, normalizeWorkspaceSettings, shapeDimensionLimit, snapGridStep, workplaneSettingsFingerprint } from "@/lib/workplaneSettings";
+import { DEFAULT_TAPER_DIMENSION_MAX, DEFAULT_WORKPLANE_WORKSPACE, keyboardNudgeCoarseFactor, keyboardNudgeStep, normalizeShapeCustomizations, normalizeSnapGrid, normalizeWorkspaceSettings, saveBedOverhangWarningOffForNewDesigns, shapeDimensionLimit, snapGridStep, workplaneSettingsFingerprint } from "@/lib/workplaneSettings";
 import { latchBox, latchPartSwitch, latchPlan, normalizeLatchPart } from "@/lib/latchShape";
 import { pipeClampPlan, validatePipeClampMcpParams } from "@/lib/pipeClamp";
 import { isLocalHostname } from "@/lib/layerlingMcpLocalRequest";
@@ -7487,6 +7487,28 @@ export function LayerlingEditor({
     },
     [onProjectWorkspaceChange, placementElevation, projectId],
   );
+
+  // The build volume warning can take two or three lines; the open group's bar and the overhang figures above it move up
+  // by what it is taller than the 36 px their places leave for it.
+  const [bedWarningBox, setBedWarningBox] = useState<HTMLDivElement | null>(null);
+  useEffect(() => {
+    if (!bedWarningBox || typeof ResizeObserver === "undefined") return;
+    const measure = () => document.body.style.setProperty("--bed-warning-grow", `${Math.max(0, bedWarningBox.offsetHeight - 36)}px`);
+    const observer = new ResizeObserver(measure);
+    observer.observe(bedWarningBox);
+    measure();
+    return () => {
+      observer.disconnect();
+      document.body.style.removeProperty("--bed-warning-grow");
+    };
+  }, [bedWarningBox]);
+
+  /** "Don't warn again" in the build volume warning (Discussion #3273): off in this design and in new ones. */
+  const switchOverhangWarningOff = useCallback(() => {
+    updateProjectWorkspaceSettings({ workspace: { ...workspaceSettingsRef.current, warnBedOverhang: false }, snap: snapGridRef.current });
+    saveBedOverhangWarningOffForNewDesigns();
+    setNotice(t("status.bedOverhangOffDone", { page: t("workspace.workplane") }));
+  }, [updateProjectWorkspaceSettings]);
 
   useEffect(() => {
     if (!projectId || !onProjectWorkspaceChange) return;
@@ -38067,7 +38089,7 @@ export function LayerlingEditor({
         </div>
       ) : null}
       {overhangWarning ? (
-        <div className="bed-overhang-warning" role="status">
+        <div className="bed-overhang-warning" role="status" ref={setBedWarningBox}>
           <AlertTriangle size={16} aria-hidden="true" />
           <span>{overhangWarning}</span>
           {!historyViewState && !splitSession && !edgeModifier && !(toolbarMode === "sketch" && sketchActive) && overhangIdsToMoveBack(shownOverhangs, workspaceSettings, bedPrinter?.round === true).length > 0 ? (
@@ -38080,6 +38102,9 @@ export function LayerlingEditor({
               {t("status.bedOverhangMove")}
             </button>
           ) : null}
+          <button type="button" className="bed-overhang-move" data-testid="bed-overhang-off" onClick={switchOverhangWarningOff}>
+            {t("status.bedOverhangOff")}
+          </button>
           <button type="button" className="bed-overhang-dismiss" aria-label={t("status.bedOverhangDismiss")} title={t("status.bedOverhangDismiss")} onClick={dismissOverhangWarning}>
             <X size={14} aria-hidden="true" />
           </button>

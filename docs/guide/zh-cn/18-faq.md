@@ -687,7 +687,7 @@ layerling 不模拟运动、关节或流动，但您可以逐个位置检查零�
 
 ### 为什么 layerling 说某个部件放不进打印机？
 
-该部件超出了打印板边缘，或者高度超过了你所选打印机能打印的高度。这只是一条提示，可以关闭。请在设置中选择你的打印机，或用 {{ui:editor.tool.split}} 切开过大的部件。
+该部件超出了打印板边缘，或者高度超过了你所选打印机能打印的高度。这只是一条提示，可以关闭。请在设置中选择你的打印机，或用 {{ui:editor.tool.split}} 切开过大的部件。如果不想看到该提示，请点击其中的 {{ui:status.bedOverhangOff}}。
 
 更多：[部件放不下时](chapter:printing#when-something-does-not-fit)
 

@@ -687,7 +687,7 @@ Mer: [Ett lock till en öppen kropp](chapter:edges-and-hollowing#ett-lock-till-e
 
 ### Varför säger layerling att en del inte får plats i skrivaren?
 
-Delen sticker ut över plattans kant eller är högre än vad skrivaren du har valt kan bygga. Det är bara ett tips och kan stängas. Välj din skrivare i inställningarna, eller dela en för stor del med {{ui:editor.tool.split}}.
+Delen sticker ut över plattans kant eller är högre än vad skrivaren du har valt kan bygga. Det är bara ett tips och kan stängas. Välj din skrivare i inställningarna, eller dela en för stor del med {{ui:editor.tool.split}}. Vill du inte se meddelandet, klicka på {{ui:status.bedOverhangOff}} i det.
 
 Mer: [När något inte får plats](chapter:printing#naer-nagot-inte-far-plats)
 

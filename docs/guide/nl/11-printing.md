@@ -13,7 +13,7 @@ Er gebeuren drie dingen:
 
 - Het werkvlak krijgt de maat van het printbed.
 - In de hoek van het werkvlak verschijnen de naam van de printer en zijn printvolume. Zit de tekst in de weg, zet hem dan uit met {{ui:workspace.showPlateLabels}} onder {{ui:workspace.workplane}}; dat geldt ook voor de naam van het ontwerp linksvoor.
-- layerling **waarschuwt** als iets niet past. Wil je onderdelen naast de plaat parkeren zonder de melding, zet dan {{ui:workspace.warnBedOverhang}} uit onder {{ui:workspace.workplane}}; de export waarschuwt nog wel.
+- layerling **waarschuwt** als iets niet past. Wil je onderdelen naast de plaat parkeren zonder de melding, zet dan {{ui:workspace.warnBedOverhang}} uit onder {{ui:workspace.workplane}}; de export waarschuwt nog wel. {{ui:status.bedOverhangOff}} in de melding zelf doet hetzelfde.
 
 De meeste printerprofielen komen uit OrcaSlicer. Werk je liever zonder printer, kies dan {{ui:workspace.printerNone}}. Je kunt de maat van het werkvlak ook met de hand instellen.
 
