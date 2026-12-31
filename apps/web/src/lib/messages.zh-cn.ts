@@ -1524,6 +1524,7 @@ export const MESSAGES_ZH_CN: Partial<Record<MessageKey, string>> = {
   "fitPiece.no.flat": "两者只是贴着或并排，没有一个嵌入另一个",
   "fitPiece.no.screw": "暂不支持旋盖",
   "fitPiece.no.latch": "搭扣锁直接在盒子上原位打印",
+  "fitPiece.no.short": "此长度包含的配合部分太少，请选更长的",
   "fitPiece.no.open": "其中一个不是封闭实体",
   "clearance.lid.tight": "盖上时：侧面只有 {gap}，可能盖不上",
   "clearance.hint": "在三角网格上测量：圆形零件可能有几百分之一毫米的偏差。相距超过 {search} 的零件对不列出。",

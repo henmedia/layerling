@@ -182,6 +182,33 @@ describe("a fit piece", () => {
     expect(made.size).toBeGreaterThanOrEqual(made.least);
   });
 
+  // The tongue of a bar turned by 45 degrees runs across the corners of its box: in those lies only the seam.
+  it.each([8, 16])("keeps some of the tongue of a turned dovetail in a piece of %s mm", async (size) => {
+    const bar = part("Bar", { width: 76, depth: 76, height: 24, rotation: 45 });
+    const { parts } = await splitShapeIfCrossed(bar, { axis: "y", normal: [0, 1, 0], position: 12 } as Parameters<typeof splitShapeIfCrossed>[1],
+      normalizeSplitConnectorOptions({ kind: "dovetail", count: 1, clearance: 0.3 }, splitConnectorDefaults(null)));
+    const { pieces } = done(await cut(parts!.slice(0, 2), size));
+    const [low, high] = [...pieces].sort((one, other) => one.elevation - other.elevation);
+    // The seam is at 12: the tongue stands above it, in the groove of the other piece.
+    expect(low.elevation + low.height).toBeGreaterThan(15);
+    expect(high.elevation).toBeCloseTo(12, 1);
+    const above = part("above", { width: 400, depth: 400, height: 10, elevation: 12.1 });
+    expect(await volumeOf((await buildIntersectionShapeFromSelection([low, above], 1_000_000)).group!)).toBeGreaterThan(5);
+  });
+
+  it("takes a short piece of a six-sided peg at a corner, and says when a length holds too little", async () => {
+    const pair = async (given: Partial<WorkplaneShape>, width: number) => [
+      await group("Plate", part("solid", { width: width + 40, depth: width + 40, height: 10 }), part("bore", { ...given, width: width + 0.4, depth: width + 0.4, height: 30, elevation: -5, hole: true })),
+      part("Peg", { ...given, width, depth: width, height: 30, elevation: -5 }),
+    ];
+    const { pieces } = done(await cut(await pair({ kind: "polygon", sides: 6 }, 100), 8));
+    expect(await gapOf(pieces)).toBeCloseTo(0.2, 1);
+    // 5 mm of so large a round peg is as good as flat: the two pieces would only lie against each other.
+    const made = await cut(await pair({ kind: "cylinder" }, 300), 5);
+    expect(made).toEqual({ refused: "short" });
+    expect(fitPieceRefusalText("short")).toBe("No fit piece: this length holds too little of the fit, take a longer one.");
+  });
+
   it("cuts parts that stand turned square to their own faces", async () => {
     const straight = await pegged("box", 20, 0.2);
     const turned = done(await cut(straight.map((shape) => ({ ...shape, rotation: 33 }))));

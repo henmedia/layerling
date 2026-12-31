@@ -1659,6 +1659,7 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "fitPiece.no.flat": "de två ligger bara mot eller bredvid varandra, ingen går in i den andra",
   "fitPiece.no.screw": "skruvlock är inte möjliga än",
   "fitPiece.no.latch": "ett spännlås skrivs ut på plats på lådan",
+  "fitPiece.no.short": "den här längden får med för lite av passningen, välj en större",
   "fitPiece.no.open": "en av de två är ingen sluten kropp",
   "clearance.lid.tight": "stängt: bara {gap} i sidled, det går kanske inte på",
   "clearance.hint": "Mätt på triangelnätet: runda delar kan avvika med några hundradelar. Par längre ifrån varandra än {search} listas inte.",

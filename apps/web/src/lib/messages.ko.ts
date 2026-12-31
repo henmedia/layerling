@@ -1556,6 +1556,7 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "fitPiece.no.flat": "둘은 맞닿거나 나란히 있을 뿐 서로 끼워지지 않습니다",
   "fitPiece.no.screw": "나사식 뚜껑은 아직 지원하지 않습니다",
   "fitPiece.no.latch": "드로우 래치는 상자에 달린 상태로 출력됩니다",
+  "fitPiece.no.short": "이 길이에는 맞춤 부분이 너무 적게 들어갑니다. 더 길게 하세요",
   "fitPiece.no.open": "둘 중 하나가 닫힌 입체가 아닙니다",
   "clearance.lid.tight": "닫힌 상태: 옆 간격이 {gap}뿐이라 들어가지 않을 수 있음",
   "clearance.hint": "삼각형 메시 기준으로 측정됩니다. 둥근 부품은 수십 마이크로미터(수백 분의 일 mm) 오차가 있을 수 있습니다. {search}보다 멀리 떨어진 쌍은 표시되지 않습니다.",

@@ -1556,6 +1556,7 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "fitPiece.no.flat": "ikisi yalnızca birbirine dayanıyor ya da yan yana duruyor, hiçbiri diğerine girmiyor",
   "fitPiece.no.screw": "vidalı kapaklar henüz mümkün değil",
   "fitPiece.no.latch": "kelebek kilit kutusunun üzerinde yerinde basılır",
+  "fitPiece.no.short": "bu uzunluk geçmenin çok azını içeriyor, daha uzununu seçin",
   "fitPiece.no.open": "ikisinden biri kapalı bir gövde değil",
   "clearance.lid.tight": "kapalı: yanda yalnızca {gap}, yerine oturmayabilir",
   "clearance.hint": "Üçgen ağı üzerinden ölçülür: yuvarlak parçalarda yüzde birkaç sapma olabilir. Birbirinden {search} değerinden daha uzak çiftler listelenmez.",

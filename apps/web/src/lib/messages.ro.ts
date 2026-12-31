@@ -1585,6 +1585,7 @@ export const MESSAGES_RO: Partial<Record<MessageKey | PluralMessageKey, string>>
   "fitPiece.no.flat": "cele două doar se ating sau stau alături, niciuna nu intră în cealaltă",
   "fitPiece.no.screw": "capacele cu filet nu sunt încă posibile",
   "fitPiece.no.latch": "o închizătoare cu pârghie se printează direct pe cutia ei",
+  "fitPiece.no.short": "această lungime cuprinde prea puțin din îmbinare, alegeți una mai mare",
   "fitPiece.no.open": "una dintre cele două nu este un corp închis",
   "clearance.lid.tight": "închis: doar {gap} în lateral, s-ar putea să nu intre",
   "clearance.hint": "Măsurat pe plasa de triunghiuri: piesele rotunde pot fi greșite cu câteva sutimi. Perechile mai îndepărtate decât {search} nu sunt listate.",

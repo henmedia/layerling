@@ -1556,6 +1556,7 @@ export const MESSAGES_PT_PT: Partial<Record<MessageKey, string>> = {
   "fitPiece.no.flat": "os dois estão só encostados ou lado a lado, nenhum entra no outro",
   "fitPiece.no.screw": "as tampas de rosca ainda não são possíveis",
   "fitPiece.no.latch": "um fecho de alavanca é impresso já no lugar, na caixa",
+  "fitPiece.no.short": "este comprimento contém muito pouco do encaixe, escolha um maior",
   "fitPiece.no.open": "um dos dois não é um corpo fechado",
   "clearance.lid.tight": "fechada: só {gap} de lado, pode não entrar",
   "clearance.hint": "Medição feita na malha de triângulos: nas peças arredondadas, pode haver um desvio de algumas centésimas. Os pares separados por mais de {search} não são apresentados.",

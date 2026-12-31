@@ -1578,6 +1578,7 @@ export const MESSAGES_PL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "fitPiece.no.flat": "te dwie części tylko przylegają do siebie lub leżą obok siebie, żadna nie wchodzi w drugą",
   "fitPiece.no.screw": "pokrywki zakręcane nie są jeszcze możliwe",
   "fitPiece.no.latch": "zamek dźwigniowy drukuje się od razu na swoim pudełku",
+  "fitPiece.no.short": "ta długość obejmuje za mało pasowania, wybierz większą",
   "fitPiece.no.open": "jedna z dwóch nie jest zamkniętą bryłą",
   "clearance.lid.tight": "zamknięta: tylko {gap} z boku, może nie wejść",
   "clearance.hint": "Mierzone na siatce trójkątów: przy okrągłych częściach wynik może się różnić o kilka setnych. Pary oddalone o więcej niż {search} nie są wymieniane.",

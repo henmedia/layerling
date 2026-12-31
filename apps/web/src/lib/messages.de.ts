@@ -1567,6 +1567,7 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "fitPiece.no.flat": "die beiden liegen nur an- oder nebeneinander, keines greift in das andere",
   "fitPiece.no.screw": "Schraubdeckel gehen noch nicht",
   "fitPiece.no.latch": "ein Spannverschluss wird direkt an seiner Box gedruckt",
+  "fitPiece.no.short": "diese Länge enthält zu wenig von der Passung, nimm eine größere",
   "fitPiece.no.open": "eines der beiden ist kein geschlossener Körper",
   "clearance.lid.tight": "geschlossen: nur {gap} an der Seite, geht vielleicht nicht drauf",
   "clearance.hint": "Gemessen am Dreiecksnetz: Rundungen können um wenige Hundertstel abweichen. Paare, die weiter als {search} auseinanderliegen, stehen nicht in der Liste.",

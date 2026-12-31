@@ -1556,6 +1556,7 @@ export const MESSAGES_NB: Partial<Record<MessageKey, string>> = {
   "fitPiece.no.flat": "de to ligger bare inntil eller ved siden av hverandre, ingen går inn i den andre",
   "fitPiece.no.screw": "skrulokk er ikke mulig ennå",
   "fitPiece.no.latch": "en spennlås skrives ut på plass på boksen",
+  "fitPiece.no.short": "denne lengden får med for lite av pasningen, velg en større",
   "fitPiece.no.open": "en av de to er ikke et lukket legeme",
   "clearance.lid.tight": "lukket: bare {gap} på siden, det går kanskje ikke på",
   "clearance.hint": "Målt på trekantnettet: runde deler kan avvike med noen hundredeler. Par som er lenger fra hverandre enn {search}, vises ikke.",

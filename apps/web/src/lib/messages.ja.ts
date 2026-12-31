@@ -1564,6 +1564,7 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "fitPiece.no.flat": "2つは接しているか並んでいるだけで、どちらも相手に入り込んでいません",
   "fitPiece.no.screw": "ねじ式のふたにはまだ対応していません",
   "fitPiece.no.latch": "パッチン錠は箱に付いた状態で印刷されます",
+  "fitPiece.no.short": "この長さでは、はめ合いの部分が少なすぎます。もっと長くしてください",
   "fitPiece.no.open": "どちらかが閉じた立体ではありません",
   "clearance.lid.tight": "閉じた状態：横に{gap}しかなく、はまらないかもしれません",
   "clearance.hint": "三角形のメッシュで測ります。丸いパーツは0.01 mm単位で少しずれることがあります。{search}より遠くはなれた組は表示しません。",

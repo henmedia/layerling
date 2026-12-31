@@ -1657,6 +1657,7 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   "fitPiece.no.flat": "i due sono solo appoggiati o affiancati, nessuno entra nell'altro",
   "fitPiece.no.screw": "i coperchi a vite non sono ancora possibili",
   "fitPiece.no.latch": "una chiusura a leva si stampa già montata sulla scatola",
+  "fitPiece.no.short": "questa lunghezza contiene troppo poco dell'incastro, scegline una maggiore",
   "fitPiece.no.open": "uno dei due non è un corpo chiuso",
   "clearance.lid.tight": "chiuso: solo {gap} di lato, potrebbe non entrare",
   "clearance.hint": "Misurazione sulla mesh triangolare: per le parti arrotondate può esserci uno scarto di alcuni centesimi. Le coppie più distanti di {search} non vengono mostrate.",

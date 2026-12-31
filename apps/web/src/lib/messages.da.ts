@@ -9304,6 +9304,7 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "fitPiece.no.flat": "de to ligger kun op ad eller ved siden af hinanden, ingen går ind i den anden",
   "fitPiece.no.screw": "skruelåg er ikke mulige endnu",
   "fitPiece.no.latch": "en spændelås printes på sin plads på kassen",
+  "fitPiece.no.short": "denne længde får for lidt af pasningen med, vælg en større",
   "fitPiece.no.open": "en af de to er ikke et lukket legeme",
   "clearance.lid.tight": "lukket: kun {gap} i siden, det går måske ikke på",
   "clearance.hint": "Målt på trekantsnettet: runde dele kan afvige med nogle få hundrededele. Par, der ligger mere end {search} fra hinanden, vises ikke.",

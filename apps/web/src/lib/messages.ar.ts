@@ -1741,6 +1741,7 @@ export const MESSAGES_AR: Partial<Record<MessageKey | PluralMessageKey, string>>
   "fitPiece.no.flat": "الاثنان متلاصقان أو متجاوران فقط، ولا يدخل أي منهما في الآخر",
   "fitPiece.no.screw": "الأغطية اللولبية غير ممكنة بعد",
   "fitPiece.no.latch": "القفل ذو الرافعة يُطبع في مكانه على الصندوق",
+  "fitPiece.no.short": "هذا الطول يضم القليل جدًا من التوافق، اختر طولًا أكبر",
   "fitPiece.no.open": "أحد الاثنين ليس جسمًا مغلقًا",
   "clearance.lid.tight": "مغلق: {gap} فقط على الجانب، وقد لا يدخل في مكانه",
   "clearance.hint": "يُقاس على شبكة المثلثات: قد تنحرف الأجزاء المستديرة ببضعة أجزاء من المئة من المليمتر. الأزواج الأبعد من {search} لا تُدرج.",

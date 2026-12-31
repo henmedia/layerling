@@ -1849,6 +1849,7 @@ export const MESSAGES_CS: Record<MessageKey, string> & Partial<Record<PluralMess
   "fitPiece.no.flat": "ty dva k sobě jen přiléhají nebo leží vedle sebe, žádný nezapadá do druhého",
   "fitPiece.no.screw": "šroubovací víka zatím nejsou možná",
   "fitPiece.no.latch": "páčkový zámek se tiskne rovnou na své krabičce",
+  "fitPiece.no.short": "tato délka zachytí z uložení příliš málo, zvolte větší",
   "fitPiece.no.open": "jeden z těch dvou není uzavřené těleso",
   "clearance.lid.tight": "zavřené: po straně jen {gap}, možná nepůjde nasadit",
   "clearance.hint": "Měřeno na trojúhelníkové síti: kulaté díly se mohou lišit o několik setin. Dvojice vzdálené víc než {search} nejsou uvedeny.",
