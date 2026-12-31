@@ -660,6 +660,8 @@ export function tapeShapeTopologyText(shape: WorkplaneShape): string {
     bellEnd: shape.bellEnd,
     bellDepth: shape.bellDepth,
     bellClearance: shape.bellClearance,
+    channelDovetail: shape.channelDovetail,
+    channelDovetailGap: shape.channelDovetailGap,
     bellCut: shape.bellCut,
     keyholeShank: shape.keyholeShank,
     keyholeLip: shape.keyholeLip,
@@ -1013,6 +1015,8 @@ export function tapeShapeTopologyText(shape: WorkplaneShape): string {
     panelScaleTextSize: shape.panelScaleTextSize,
     panelScaleNumbers: shape.panelScaleNumbers,
     panelScaleArc: shape.panelScaleArc,
+    panelScaleRotation: shape.panelScaleRotation,
+    panelScaleLabels: shape.panelScaleLabels,
     panelScaleFont: shape.kind === "panelScale" && shape.panelScaleNumbers !== "none" ? fontChangeCount() : undefined,
     panelScaleKernel: shape.kind === "panelScale" && shape.panelScaleArc ? manifoldRevision() : undefined,
     brickType: shape.brickType,
@@ -1693,6 +1697,8 @@ export function shapeGeometrySignature(shape: WorkplaneShape): string {
     bellEnd: shape.bellEnd,
     bellDepth: shape.bellDepth,
     bellClearance: shape.bellClearance,
+    channelDovetail: shape.channelDovetail,
+    channelDovetailGap: shape.channelDovetailGap,
     bellCut: shape.bellCut,
     keyholeShank: shape.keyholeShank,
     keyholeLip: shape.keyholeLip,
@@ -2046,6 +2052,8 @@ export function shapeGeometrySignature(shape: WorkplaneShape): string {
     panelScaleTextSize: shape.panelScaleTextSize,
     panelScaleNumbers: shape.panelScaleNumbers,
     panelScaleArc: shape.panelScaleArc,
+    panelScaleRotation: shape.panelScaleRotation,
+    panelScaleLabels: shape.panelScaleLabels,
     panelScaleFont: shape.kind === "panelScale" && shape.panelScaleNumbers !== "none" ? fontChangeCount() : undefined,
     panelScaleKernel: shape.kind === "panelScale" && shape.panelScaleArc ? manifoldRevision() : undefined,
     brickType: shape.brickType,
@@ -4079,6 +4087,8 @@ export function syncBentTubeSegment(state: ThreeState | null, shape: WorkplaneSh
     bellEnd: shape.bellEnd,
     bellDepth: shape.bellDepth,
     bellClearance: shape.bellClearance,
+    channelDovetail: shape.channelDovetail,
+    channelDovetailGap: shape.channelDovetailGap,
     bellCut: shape.bellCut,
   }, segment.index);
   if (!geometry) return;
@@ -5293,6 +5303,8 @@ export function createShapeObject(
         bellEnd: shape.bellEnd,
         bellDepth: shape.bellDepth,
         bellClearance: shape.bellClearance,
+        channelDovetail: shape.channelDovetail,
+        channelDovetailGap: shape.channelDovetailGap,
         bellCut: shape.bellCut,
       })), material, shape);
       break;

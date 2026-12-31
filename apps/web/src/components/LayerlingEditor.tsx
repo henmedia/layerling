@@ -44,7 +44,7 @@ import { loneMeasured, measuredOf } from "@/lib/hiddenSelection";
 import { eggHasOpenWall, validateEggOpenWallMcpParams } from "@/lib/eggPlan";
 import { hingePartScope, hingeWorldParts } from "@/lib/hingeParts";
 import { copyViaSelectionField, decodeClipboardPayload, encodeClipboardPayload, LOCAL_CLIPBOARD_LIMIT, newestClipboard, type ClipboardPayload } from "@/lib/clipboardPayload";
-import { bentTubeNaturalDimensions, normalizedBentTubeFields } from "@/lib/bentTubeGeometry";
+import { bentTubeNaturalDimensions, bentTubeParameterPatch, bentTubeSettings, normalizedBentTubeFields } from "@/lib/bentTubeGeometry";
 import { GRIDFINITY_LABEL_OUTSIDE_KEYS, GRIDFINITY_SWALLOWTAIL_KEY_THICKNESS, MIN_GRIDFINITY_STRIP, gridfinityHasLabelText, gridfinityOutlineFit, gridfinityOutlineFromLoops, gridfinityOutlineToPlate, gridfinityPlan, gridfinityPlateFlat, gridfinityPlatePieceClips, gridfinityPlateSplitsWithClips, gridfinityPlateSplitsWithPuzzle, gridfinityPlatePieceKeys, gridfinityPaddingStripShapes, gridfinityPlatePieces, gridfinityPlateSplit, gridfinityPaddingStrips, gridfinityPlateToWorld, gridfinitySceneWithKeys, gridfinitySceneWithLabels, gridfinitySwapLabels, gridfinityLabelOutsideSlot, gridfinityLabelOutsideSet, gridfinitySceneWithPieces, gridfinitySwallowtailKeyCount, gridfinitySwallowtailKeyProfile, gridfinitySwallowtailKeys, GRIDFINITY_CLIP_LENGTH, MAX_GRIDFINITY_CLIP_COUNT, gridfinityClipCount, gridfinityClipProfile, gridfinityClips, gridfinitySceneWithClips } from "@/lib/gridfinityGeometry";
 import { gridfinityLabelLayout, gridfinityLabelSlot, gridfinityLabelWithText, gridfinityLabelsToFollow, gridfinityLabelsTooLow, gridfinityWallLabelsTooLow, gridfinitySceneWithLabelsFollowed, gridfinitySwapLabelPlateSizes, gridfinitySwapLabelPlates, gridfinitySwapLabelShapes } from "@/lib/gridfinitySwapLabelShapes";
 import { shellWallsSource } from "@/components/workplane/ShellWallsOverlay";
@@ -412,6 +412,7 @@ import {
   tubePipeOuterDiameter,
   validateBellEndMcpParams,
 } from "@/lib/tubeBell";
+import { assertMcpChannelDovetailResult, channelDovetailPlan, validateChannelDovetailMcpParams } from "@/lib/uChannelDovetail";
 import { MCP_GRIDFINITY_SPLIT_NEEDS, MCP_ROUND_DEPTH_NOT_TAKEN, mcpArrowStyleChange, mcpCorrugatedPatch, mcpGemstonePatch, mcpProfileBarTypeChange, mcpFinishingWasherPatch, mcpGearHirthPatch, mcpGridfinityOutlinePatch, mcpGridfinityOverhangPatch, mcpGridfinityLabelWedgePatch, mcpHingeUpdatePatch, mcpHoleSetting, mcpKeyholeSettingsPatch, mcpLatchSizePatch, mcpNonSolidRefusal, mcpLoftCreatePatch, mcpLoftPatch, mcpGridfinityPatch, mcpFootprintSizePatch, mcpPolygonTrapezohedronPatch, mcpPortClearancePatch, mcpPulleySizePatch, mcpRoundSizePatch, mcpGridfinityPaddingPatch, mcpGridfinitySplitCheck, mcpRibStylePatch, mcpScrewBossPatch, mcpScrewHoleSlotPatch, mcpSkadisSnapLockPatch, mcpSkadisUpdatePatch, mcpSnapFitPatch, mcpSpringFormPatch, mcpThreadSizeParams } from "@/lib/mcpShapeSettings";
 import { pyramidSidesPatch } from "@/lib/pyramidGeometry";
 import { createNoteId, guideLines, isConstructionNote, normalizeNotes, NOTE_COUNT_LIMIT, NOTE_TEXT_LIMIT, notesWithTyped, referencePoints } from "@/lib/workplaneNotes";
@@ -462,7 +463,7 @@ import { joinWrapBounds, meshWrapBounds, type CylinderWrapBounds, type CylinderW
 import { wrapMeshWithKernel } from "@/lib/cylinderWrapSolid";
 import { canTakeAnyRotationAsZero, canTakeGroupRotationAsZero, frameAlignedToFace, groupAlignedToFrame, groupPartsForAlignedFrame, groupPartsForRotationAsZero, groupTakenAsZero, notesOnNewFrame, notesOnRebuiltBody, rotationTakenAsZero, shapeAlignedToFrame, type AlignedFrame } from "@/lib/rotationZero";
 import { surfaceTextureSizesToRefill } from "@/lib/surfaceTextureScale";
-import { SURFACE_TEXTURE_MAX_MASK_TRIANGLES, surfaceTextureAsMade, surfaceTextureToChange, SURFACE_TEXTURE_AXES, SURFACE_TEXTURE_CAP_EDGES, SURFACE_TEXTURE_CAP_STYLES, SURFACE_TEXTURE_CARBON_WEAVES, SURFACE_TEXTURE_BARK_TYPES, SURFACE_TEXTURE_BRICK_BONDS, SURFACE_TEXTURE_SIDING_BOARDS, SURFACE_TEXTURE_ROOF_TYPES, SURFACE_TEXTURE_TIMBER_BRACINGS, SURFACE_TEXTURE_BUMP_GRIDS, SURFACE_TEXTURE_TOPO_STYLES, SURFACE_TEXTURE_CRACK_STARTS, SURFACE_TEXTURE_CRACK_STYLES, SURFACE_TEXTURE_DETAILS, SURFACE_TEXTURE_DIRECTIONS, SURFACE_TEXTURE_IMAGES, SURFACE_TEXTURE_LIMITS, SURFACE_TEXTURE_PATTERNS, SURFACE_TEXTURE_PROFILES, SURFACE_TEXTURE_PROJECTIONS, SURFACE_TEXTURE_TILINGS, SURFACE_TEXTURE_FACE_NAMES, normalizeSurfaceTextureFaces, normalizeSurfaceTextureRegion, SURFACE_TEXTURE_MAX_REGION_POINTS, surfaceTextureFacePick, surfaceTexturePickedFaceIds, surfaceTextureRegionFromLasso, toggleSurfaceTexturePickedFace, type SurfaceTextureFace, type SurfaceTextureFacePick, type SurfaceTextureRegion, SURFACE_TEXTURE_WOOD_CUTS, SURFACE_TEXTURE_WOOD_TYPES, type SurfaceTextureMask, type SurfaceTextureSettings } from "@/lib/surfaceTexture";
+import { roofAsSaved, SURFACE_TEXTURE_MAX_MASK_TRIANGLES, surfaceTextureAsMade, surfaceTextureToChange, SURFACE_TEXTURE_AXES, SURFACE_TEXTURE_CAP_EDGES, SURFACE_TEXTURE_CAP_STYLES, SURFACE_TEXTURE_CARBON_WEAVES, SURFACE_TEXTURE_BARK_TYPES, SURFACE_TEXTURE_BRICK_BONDS, SURFACE_TEXTURE_SIDING_BOARDS, SURFACE_TEXTURE_ROOF_TYPES, SURFACE_TEXTURE_TIMBER_BRACINGS, SURFACE_TEXTURE_BUMP_GRIDS, SURFACE_TEXTURE_TOPO_STYLES, SURFACE_TEXTURE_CRACK_STARTS, SURFACE_TEXTURE_CRACK_STYLES, SURFACE_TEXTURE_DETAILS, SURFACE_TEXTURE_DIRECTIONS, SURFACE_TEXTURE_IMAGES, SURFACE_TEXTURE_LIMITS, SURFACE_TEXTURE_PATTERNS, SURFACE_TEXTURE_PROFILES, SURFACE_TEXTURE_PROJECTIONS, SURFACE_TEXTURE_TILINGS, SURFACE_TEXTURE_FACE_NAMES, normalizeSurfaceTextureFaces, normalizeSurfaceTextureRegion, SURFACE_TEXTURE_MAX_REGION_POINTS, surfaceTextureFacePick, surfaceTexturePickedFaceIds, surfaceTextureRegionFromLasso, toggleSurfaceTexturePickedFace, type SurfaceTextureFace, type SurfaceTextureFacePick, type SurfaceTextureRegion, SURFACE_TEXTURE_WOOD_CUTS, SURFACE_TEXTURE_WOOD_TYPES, type SurfaceTextureMask, type SurfaceTextureSettings } from "@/lib/surfaceTexture";
 import { normalizeSurfaceTextureOwnImage, SURFACE_TEXTURE_OWN_IMAGE_SIZE } from "@/lib/surfaceTextureImages";
 import { SURFACE_TEXT_FONTS, surfaceTextOutline } from "@/lib/surfaceTextOutline";
 import { surfaceTextureCardStaysOpen } from "@/lib/inspectorCards";
@@ -3456,7 +3457,7 @@ function mcpLoftChange(params: Record<string, unknown>): Partial<LoftMeasures> {
 const MCP_GRIDFINITY_KEYS_NEEDS = "gridfinityKeys needs a Gridfinity baseplate with gridfinitySwallowtail and pockets at its back or right, sides without padding or with exactly 21 mm of padding and gridfinityHalfCells";
 const MCP_GRIDFINITY_CLIPS_NEEDS = "gridfinityClips needs a Gridfinity baseplate with gridfinityClipNotches, not fitted to an outline";
 const MCP_GRIDFINITY_LABELS_NEEDS = "gridfinityLabels needs a Gridfinity bin or tray with gridfinityLabelSwap and a label shelf or compartment label with a slot, or a bin or tray with a wall label whose pocket or wedge is built (gridfinityLabelOutsideBack, gridfinityLabelOutsideFront, gridfinityLabelOutsideLeft or gridfinityLabelOutsideRight)";
-const MCP_BENT_TUBE_KEYS = ["bentTubeProfile", "bentTubeInnerProfile", "bentTubeSize", "bentTubeProfileWidth", "bentTubeWall", "bentTubeQuality", "bentTubeSegments", "bellEnd", "bellDepth", "bellClearance"] as const;
+const MCP_BENT_TUBE_KEYS = ["bentTubeProfile", "bentTubeInnerProfile", "bentTubeSize", "bentTubeProfileWidth", "bentTubeWall", "bentTubeQuality", "bentTubeSegments", "bellEnd", "bellDepth", "bellClearance", "channelDovetail", "channelDovetailGap"] as const;
 
 /**
  * Ein gebogenes Rohr bekommt seinen Rahmen aus Profil und Segmenten. Nur wer
@@ -26746,6 +26747,7 @@ export function LayerlingEditor({
         if (kind === "panelScale") validatePanelScaleMcpParams(params);
         if (kind === "egg") validateEggOpenWallMcpParams(params);
         if (kind === "tube" || kind === "ring" || kind === "bentTube") validateBellEndMcpParams(params);
+        if (kind === "bentTube") validateChannelDovetailMcpParams(params);
         if (kind === "pipeClamp") validatePipeClampMcpParams(params);
         if (kind === "sketch") {
           const sourceProjectId = projectInfoRef.current.projectId;
@@ -26932,6 +26934,7 @@ export function LayerlingEditor({
               bellDepth: bentFields.bellDepth,
               bellClearance: bentFields.bellClearance,
             }), params);
+            assertMcpChannelDovetailResult(null, channelDovetailPlan(bentTubeSettings(shape)), params);
           }
           if (shape.kind === "vase") {
             const requested = parseVaseSettingsInput(params.vase);
@@ -27601,6 +27604,7 @@ export function LayerlingEditor({
         if (target.kind === "tube" || target.kind === "ring" || target.kind === "bentTube") {
           validateBellEndMcpParams(params);
         }
+        if (target.kind === "bentTube") validateChannelDovetailMcpParams(params);
         if ((target.kind === "tube" || target.kind === "ring") && (params.bellEnd !== undefined || params.bellDepth !== undefined || params.bellClearance !== undefined)) {
           const play = printerPlayStart("bellEnd.clearance", getPrinterPlay());
           Object.assign(patch, mcpTubeBellUpdatePatch(target, patch, params, play));
@@ -27661,6 +27665,11 @@ export function LayerlingEditor({
           } else if (params.bellEnd !== undefined && params.bellClearance === undefined && target.bellClearance === undefined) {
             patch.bellClearance = play ?? DEFAULT_BELL_CLEARANCE;
           }
+          if (params.channelDovetail === "none") {
+            patch.channelDovetail = undefined;
+            patch.channelDovetailGap = undefined;
+          }
+          const prevDovetail = channelDovetailPlan(bentTubeSettings(target));
           const withSettings = { ...target, ...patch };
           const requested = {
             width: typeof params.width === "number" ? params.width : undefined,
@@ -27669,7 +27678,22 @@ export function LayerlingEditor({
             size: typeof params.size === "number" ? params.size : undefined,
             bentTubeSegments: params.bentTubeSegments,
           };
-          Object.assign(patch, mcpBentTubePatch(withSettings, requested));
+          // A tail put on or taken off leaves the start of the channel where it is, as the panel does. With nothing else
+          // of the tube in the call it is the panel's own patch, which also keeps a channel pulled from its size so.
+          const sized = ["width", "depth", "height", "size"].some((key) => params[key] !== undefined);
+          const dovetailCall = !sized && (params.channelDovetail !== undefined || params.channelDovetailGap !== undefined);
+          const dovetailOnly = dovetailCall
+            && MCP_BENT_TUBE_KEYS.every((key) => key === "channelDovetail" || key === "channelDovetailGap" || params[key] === undefined);
+          if (!dovetailOnly) Object.assign(patch, mcpBentTubePatch(withSettings, requested));
+          if (dovetailCall) {
+            const after = { ...target, ...patch };
+            const before = { ...after, channelDovetail: target.channelDovetail, channelDovetailGap: target.channelDovetailGap };
+            const moved = bentTubeParameterPatch(dovetailOnly ? before : { ...before, ...bentTubeNaturalDimensions(before) }, {
+              channelDovetail: after.channelDovetail, channelDovetailGap: after.channelDovetailGap,
+            });
+            for (const key of ["x", "z", "elevation"] as const) if (params[key] !== undefined) delete moved[key];
+            Object.assign(patch, moved);
+          }
           const nextBentFields = normalizedBentTubeFields({ ...target, ...patch });
           const nextBentPlan = bentTubeBellPlanFromSettings({
             profile: nextBentFields.bentTubeProfile,
@@ -27683,6 +27707,7 @@ export function LayerlingEditor({
             bellClearance: nextBentFields.bellClearance,
           });
           assertMcpBentTubeBellResult(prevBentPlan, nextBentPlan, params);
+          assertMcpChannelDovetailResult(prevDovetail, channelDovetailPlan(bentTubeSettings({ ...target, ...patch })), params);
         }
         if (target.kind === "latch" && (patch.latchSpacing ?? target.latchSpacing) !== undefined) {
           // The pins are never nearer than the latch's own width and grip allow: the spacing kept is the one built,
@@ -30799,7 +30824,7 @@ export function LayerlingEditor({
             if (key === "timberGrain" && isBool(given[key])) return;
             if (!omitted(given[key]) && !isNum(given[key])) throw new Error(`${where}${key} must be a number`);
           });
-          ["keepEdges", "outside", "inside", "crackGold", "imageInvert", "tileFromBottom", "patternPart", "brickLoose", "discardBrickChanges", "textVertical"].forEach((key) => {
+          ["keepEdges", "outside", "inside", "crackGold", "imageInvert", "tileFromBottom", "patternPart", "brickLoose", "discardBrickChanges", "textVertical", "roofPerCourse"].forEach((key) => {
             if (omitted(given[key]) || (key === "textVertical" && given[key] === null)) return;
             if (!isBool(given[key], lenient || key === "textVertical")) throw new Error(`${where}${key} must be true or false`);
           });
@@ -30837,7 +30862,7 @@ export function LayerlingEditor({
         } else masks = madeToKeep(() => surfaceTextureMasksFor(source, currentShapes()));
         // A change keeps the settings it does not name - faces named anew without a region take the region's place, and a
         // scale named anew sets the sizes not named.
-        const settings = { ...surfaceTextureToChange({ ...(under ? { ...target.surfaceTexture, ...surfaceTextureSizesToRefill(target.surfaceTexture ?? {}, params) } : {}), ...(params.faces !== undefined && params.region === undefined ? { region: null } : {}), ...params }), masks };
+        const settings = { ...surfaceTextureToChange({ roofPerCourse: true, ...(under ? { ...roofAsSaved(target.surfaceTexture), ...surfaceTextureSizesToRefill(target.surfaceTexture ?? {}, params) } : {}), ...(params.faces !== undefined && params.region === undefined ? { region: null } : {}), ...params }), masks };
         if (settings.pattern === "text") {
           // A font of one's own may be named by its name as well as by its id; a name nobody knows is refused.
           const font = mcpTextFont(settings.textFont) ?? settings.textFont;
@@ -30855,7 +30880,7 @@ export function LayerlingEditor({
             if (!entry || typeof entry !== "object") throw new Error(`layers[${index}] must be settings like the first layer's`);
             const given = entry as Record<string, unknown>;
             validateSurfaceLayer(given, `layers[${index}].`, false, true);
-            const layer = { ...surfaceTextureToChange(given), masks };
+            const layer = { ...surfaceTextureToChange({ roofPerCourse: true, ...given }), masks };
             if (!surfaceTextureLayerPlaced(layer)) throw new Error(`layers[${index}] needs faces of its own (by name or as picked), a region, or a text: without them it would cover the first layer`);
             if (layer.pattern === "text") {
               const font = mcpTextFont(layer.textFont) ?? layer.textFont;

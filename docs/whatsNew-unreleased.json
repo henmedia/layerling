@@ -1,6 +1,26 @@
 [
   {
     "title": {
+      "en": "Bambu H2D and X2D: see what only one nozzle reaches",
+      "de": "Bambu H2D und X2D: sehen, was nur eine Düse erreicht",
+      "da": "Bambu H2D og X2D: se hvad kun den ene dyse når"
+    },
+    "body": {
+      "en": "With a Bambu Lab H2D, H2D Pro, H2C or X2D chosen, the plate now shades the strips at its sides that only one of the two nozzles reaches, as Bambu Studio does. They go away together with the plate labels.",
+      "de": "Ist ein Bambu Lab H2D, H2D Pro, H2C oder X2D gewählt, sind auf der Platte jetzt die Randstreifen schattiert, die nur eine der beiden Düsen erreicht, so wie in Bambu Studio. Sie verschwinden zusammen mit der Beschriftung der Platte.",
+      "da": "Når en Bambu Lab H2D, H2D Pro, H2C eller X2D er valgt, skraverer pladen nu de striber i siderne, som kun den ene af de to dyser når, ligesom Bambu Studio. De forsvinder sammen med pladeetiketterne."
+    },
+    "image": {
+      "file": "nozzle-areas.jpg",
+      "width": 1200,
+      "height": 750
+    },
+    "guide": {
+      "chapter": "printing"
+    }
+  },
+  {
+    "title": {
       "en": "Jigsaw puzzle: cut a plate, a heart or a picture into pieces",
       "de": "Puzzle: eine Platte, ein Herz oder ein Bild in Teile schneiden",
       "da": "Puslespil: skær en plade, et hjerte eller et billede i brikker"
@@ -76,6 +96,26 @@
   },
   {
     "title": {
+      "en": "Panel scale: words instead of numbers",
+      "de": "Skala: Wörter statt Zahlen",
+      "da": "Panelskala: ord i stedet for tal"
+    },
+    "body": {
+      "en": "The scale for front panels now takes your own labels. Under Own labels, type the words separated by commas, such as AUX, CD, Radio, WWW for an input selector. Each word gets its own tick.\n\nRotate arc turns the arc round the knob while the labels stay upright. With an angle of 270° and a turn of 45°, the scale starts at 9 o'clock and ends at 6 o'clock.",
+      "de": "Die Skala für Frontplatten nimmt jetzt eine eigene Beschriftung. Tippe unter „Eigene Beschriftung“ die Wörter mit Kommas getrennt ein, zum Beispiel AUX, CD, Radio, WWW für einen Eingangswähler. Jedes Wort bekommt seinen eigenen Strich.\n\n„Bogen drehen“ dreht den Bogen um den Knopf, die Beschriftung bleibt dabei aufrecht. Mit 270° Winkel und 45° Drehung beginnt die Skala bei 9 Uhr und endet bei 6 Uhr.",
+      "da": "Skalaen til frontpaneler kan nu få din egen tekst. Skriv ordene adskilt af kommaer under „Egne tekster“, for eksempel AUX, CD, Radio, WWW til en indgangsvælger. Hvert ord får sin egen streg.\n\n„Drej bue“ drejer buen rundt om knappen, mens teksten bliver stående opret. Med en vinkel på 270° og en drejning på 45° begynder skalaen klokken 9 og slutter klokken 6."
+    },
+    "image": {
+      "file": "panel-scale-words.jpg",
+      "width": 1200,
+      "height": 525
+    },
+    "guide": {
+      "section": "panelScale"
+    }
+  },
+  {
+    "title": {
       "en": "Shelf connector: screw heads inside the slots",
       "de": "Regalverbinder: Schraubenköpfe innen in den Nuten",
       "da": "Hyldesamler: skruehoveder inde i noterne"
@@ -88,6 +128,36 @@
     "guide": {
       "chapter": "threads",
       "section": "shelfConnector"
+    }
+  },
+  {
+    "title": {
+      "en": "U channel: join long channels end to end",
+      "de": "U-Kanal: lange Kanäle Ende an Ende verbinden",
+      "da": "U-kanal: saml lange kanaler ende mod ende"
+    },
+    "body": {
+      "en": "A cable channel longer than your print bed? The U channel of the Bent Tube now has Dovetail ends: a socket at the start, a tail at the end, or both. The tail drops into the next channel from above, a stop holds it, and the outside stays smooth.\n\nDovetail gap sets how tight it sits. The lid fits as before.",
+      "de": "Ein Kabelkanal, länger als dein Druckbett? Der U-Kanal des gebogenen Rohrs hat jetzt Schwalbenschwanz-Enden: eine Aufnahme am Anfang, einen Zapfen am Ende oder beides. Der Zapfen fällt von oben in den nächsten Kanal, ein Anschlag hält ihn, und außen bleibt alles glatt.\n\nSchwalbenschwanz-Spiel stellt ein, wie stramm es sitzt. Der Deckel passt wie bisher.",
+      "da": "En kabelkanal, der er længere end din printplade? Det bøjede rørs U-kanal har nu Svalehaleender: en holder i starten, en tap i enden eller begge dele. Tappen falder ned i den næste kanal ovenfra, et stop holder den, og ydersiden forbliver glat.\n\nSvalehalens spillerum bestemmer, hvor stramt den sidder. Låget passer som før."
+    },
+    "guide": {
+      "chapter": "threads"
+    }
+  },
+  {
+    "title": {
+      "en": "Cone roofs: shingles keep their width all the way up",
+      "de": "Kegeldächer: Schindeln bleiben bis oben gleich breit",
+      "da": "Kegletage: skifer og spån beholder bredden op til spidsen"
+    },
+    "body": {
+      "en": "The Roof pattern of the surface texture now lays fewer pieces in every course towards the tip of a cone. A round tower looks like a real slate roof, without slivers too thin to print. The very tip stays plain.\n\nIt works with shingles, shakes, slate and beaver tails, and is on for new textures. Roofs in your saved designs keep their look; switch on Fewer pieces towards a cone's tip there if you like it better.",
+      "de": "Das Muster Dach der Oberfläche legt zur Spitze eines Kegels hin jetzt in jeder Reihe weniger Stücke. Ein runder Turm sieht damit aus wie ein echtes Schieferdach, ohne Splitter, die zu schmal zum Drucken sind. Die äußerste Spitze bleibt glatt.\n\nDas geht mit Dachschindeln, Holzschindeln, Schiefer und Biberschwanz und ist bei neuen Oberflächen an. Dächer in deinen gespeicherten Entwürfen behalten ihr Aussehen; gefällt es dir besser, schalte dort Weniger Stücke zur Spitze eines Kegels hin ein.",
+      "da": "Overfladestrukturens tagmønster lægger nu færre stykker i hver række op mod spidsen af en kegle. Et rundt tårn ligner et rigtigt skifertag, uden splinter, der er for smalle at printe. Selve spidsen forbliver glat.\n\nDet virker med tagshingles, træspån, skifer og bæverhaler og er slået til for nye overflader. Tage i dine gemte designs beholder deres udseende; slå Færre stykker mod en kegles spids til dér, hvis du synes bedre om det."
+    },
+    "guide": {
+      "section": "surfaceTexture"
     }
   },
   {
@@ -169,6 +239,36 @@
     },
     "guide": {
       "chapter": "printing"
+    }
+  },
+  {
+    "title": {
+      "en": "Framing square: pick your own colour",
+      "de": "Winkellineal: die Farbe selbst wählen",
+      "da": "Vinkelmåler: vælg selv farven"
+    },
+    "body": {
+      "en": "Hard to see on the workplane? In the settings, under Measurement, “Framing square color” gives the square a brighter colour, such as red, blue or yellow. It holds for every design in this browser. The round arrow in the colour field brings the usual one back.",
+      "de": "Auf der Arbeitsebene schlecht zu sehen? In den Einstellungen gibt „Farbe des Winkellineals“ unter „Maße“ dem Winkellineal eine kräftigere Farbe, zum Beispiel Rot, Blau oder Gelb. Sie gilt für jeden Entwurf in diesem Browser. Der runde Pfeil im Farbfeld holt die gewohnte zurück.",
+      "da": "Svær at se på arbejdsplanet? I indstillingerne under Mål giver Vinkelmålerens farve den en kraftigere farve, for eksempel rød, blå eller gul. Den gælder for alle designs i denne browser. Den runde pil i farvefeltet bringer den sædvanlige tilbage."
+    },
+    "guide": {
+      "section": "settingsMeasurement"
+    }
+  },
+  {
+    "title": {
+      "en": "Turn by a number: pick the direction",
+      "de": "Mit Zahl drehen: Richtung wählen",
+      "da": "Drej med et tal: vælg retning"
+    },
+    "body": {
+      "en": "Click a curved arrow at a shape, and beside the number field you now find two buttons: counterclockwise and clockwise.\n\nPick one, type 45, and the shape turns 45° on from where it stands, in the direction you see on the screen. No minus sign needed. Without a direction, the field works as before.",
+      "de": "Klickst du an einer Form einen gebogenen Pfeil an, stehen neben dem Zahlenfeld jetzt zwei Knöpfe: gegen den Uhrzeigersinn und im Uhrzeigersinn.\n\nWähle einen, tippe 45, und die Form dreht sich von ihrer jetzigen Lage aus um 45° weiter, in der Richtung, die du auf dem Bildschirm siehst. Ein Minuszeichen brauchst du nicht. Ohne gewählte Richtung bleibt das Feld, wie es war.",
+      "da": "Klik på en buet pil ved en form, og ved siden af talfeltet er der nu to knapper: mod uret og med uret.\n\nVælg en, skriv 45, og formen drejer 45° videre fra der, hvor den står, i den retning du ser på skærmen. Du behøver ikke noget minustegn. Uden en valgt retning virker feltet som før."
+    },
+    "guide": {
+      "section": "rotating"
     }
   }
 ]

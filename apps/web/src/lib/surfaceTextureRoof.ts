@@ -41,6 +41,20 @@ export function sTilePlaces(steps: number) {
   return [...part(0, S_TILE_LOW), ...part(S_TILE_LOW, S_TILE_TOP), ...part(S_TILE_TOP, 1)].slice(1);
 }
 
+/** The coverings that take a number of pieces of its own for every course of a cone: the others have waves or seams in line up the slope. */
+export const ROOF_CONE_KINDS: readonly RoofKind[] = ["shingles", "shakes", "slate", "beaver"];
+
+/**
+ * How far along the courses of a cone begin, in their own pieces: course `j` this share times j(j + 1)/2. Going up a cone
+ * the number of pieces falls by about as much in every course, so with half a piece along, or any other even step, the
+ * joints of all courses came out in one line at some places round it. With a step that grows, the place where the joints
+ * of two courses meet is another one for every two; the golden section keeps those places well apart.
+ */
+const TURN = 0.618034;
+
+/** A cone's radius `v` mm up its slope from the eave: `radius` there, `rise` more for every mm further up (negative towards a tip). */
+export type RoofCone = { radius: number; rise: number };
+
 /** How a covering is laid: a piece's width in course heights, how far it leans, how much its butts and widths vary, half a piece along every other course. */
 type RoofLay = { width: number; lean: number; widthVary: number; buttVary: number; half: boolean };
 const ROOF_LAYS: Record<Exclude<RoofKind, "metal">, RoofLay> = {
@@ -94,32 +108,51 @@ export function roofFit(kind: RoofKind, P: number, width: number, around: number
   return { W: around / count, count };
 }
 
+/**
+ * Course `j` of a cone (Discussion #3127): as many pieces as fit where it lies, and their width in the middle of the
+ * course. Null where the cone is narrower than one piece within the course: there it stays plain.
+ */
+export function roofConeCourse(kind: RoofKind, P: number, width: number, cone: RoofCone, j: number) {
+  const at = (v: number) => cone.radius + cone.rise * v;
+  if (Math.min(at(j * P), at((j + 1) * P)) < roofPieceWidth(kind, P, width) / 2) return null;
+  return roofFit(kind, P, width, 2 * Math.PI * at((j + 0.5) * P));
+}
+
 /** Piece `i` of a course, its number round a body taken once round. */
 function wrap(i: number, count: number) {
   return count ? ((i % count) + count) % count : i;
 }
 
+/** How far course `j` begins along: every other one half a piece, shakes anywhere, a cone's each its own way (see TURN). */
+function offsetAt(j: number, W: number, lay: RoofLay, seed: number, cone: boolean) {
+  if (lay.half && cone) {
+    const along = (TURN * j * (j + 1)) / 2;
+    return (along - Math.floor(along)) * W;
+  }
+  if (lay.half) return j % 2 !== 0 ? W / 2 : 0;
+  return lay.widthVary > 0 ? hash(j, 7, seed) * W : 0;
+}
+
 /** The left joint of piece `i` in course `j`: shakes' moved about their place by up to `widthVary` of a width. */
-function jointAt(i: number, j: number, W: number, lay: RoofLay, count: number, seed: number) {
-  const offset = lay.half && j % 2 !== 0 ? W / 2 : lay.widthVary > 0 ? hash(j, 7, seed) * W : 0;
+function jointAt(i: number, j: number, W: number, lay: RoofLay, count: number, seed: number, offset: number) {
   const jitter = lay.widthVary > 0 ? lay.widthVary * (hash(wrap(i, count), j, seed) - 0.5) * W : 0;
   return offset + i * W + jitter;
 }
 
 /** The piece at `u` in course `j`: its number, left and right joints. */
-function pieceAt(u: number, j: number, W: number, lay: RoofLay, count: number, seed: number) {
-  const offset = lay.half && j % 2 !== 0 ? W / 2 : lay.widthVary > 0 ? hash(j, 7, seed) * W : 0;
+function pieceAt(u: number, j: number, W: number, lay: RoofLay, count: number, seed: number, cone: boolean) {
+  const offset = offsetAt(j, W, lay, seed, cone);
   let i = Math.floor((u - offset) / W);
-  let left = jointAt(i, j, W, lay, count, seed);
+  let left = jointAt(i, j, W, lay, count, seed, offset);
   if (u < left) {
     i -= 1;
-    left = jointAt(i, j, W, lay, count, seed);
+    left = jointAt(i, j, W, lay, count, seed, offset);
   }
-  let right = jointAt(i + 1, j, W, lay, count, seed);
+  let right = jointAt(i + 1, j, W, lay, count, seed, offset);
   if (u >= right) {
     i += 1;
     left = right;
-    right = jointAt(i + 1, j, W, lay, count, seed);
+    right = jointAt(i + 1, j, W, lay, count, seed, offset);
   }
   return { i, left, right };
 }
@@ -149,14 +182,24 @@ function metalValue(u: number, W: number) {
 
 /**
  * The roof at (u, v): `P` a course's height, `W` a piece's width as fitted (see roofFit), `gap` the joint's width, mm.
- * `count`: how many pieces go round a body (0: not round).
+ * `count`: how many pieces go round a body (0: not round). `cone`: every course has pieces of its own number and width,
+ * `courseOf` giving them (see roofConeCourse); `u` is then still measured with `W` and `count`.
  */
-export function roofValue(kind: RoofKind, u: number, v: number, P: number, W: number, gap: number, count: number, seed: number) {
+export function roofValue(kind: RoofKind, u: number, v: number, P: number, W: number, gap: number, count: number, seed: number, courseOf?: (j: number) => { W: number; count: number } | null) {
   if (kind === "metal") return metalValue(u, W);
   const lay = ROOF_LAYS[kind];
+  // Where a cone is too narrow for a piece it lies as deep as the joints show it.
+  const plain = 1 - lay.lean - 0.15;
+  const round = W * count;
   let j = Math.floor(v / P);
   let y = v - j * P;
-  let piece = pieceAt(u, j, W, lay, count, seed);
+  if (courseOf) {
+    const course = courseOf(j);
+    if (!course) return plain;
+    u *= (course.W * course.count) / round;
+    ({ W, count } = course);
+  }
+  let piece = pieceAt(u, j, W, lay, count, seed, Boolean(courseOf));
   let w = piece.right - piece.left;
   let key = wrap(piece.i, count);
   // Under a curved or uneven butt the course below shows, its piece there higher up its own height.
@@ -164,7 +207,13 @@ export function roofValue(kind: RoofKind, u: number, v: number, P: number, W: nu
   if (y < butt) {
     j -= 1;
     y += P;
-    piece = pieceAt(u, j, W, lay, count, seed);
+    if (courseOf) {
+      const course = courseOf(j);
+      if (!course) return plain;
+      u *= (course.W * course.count) / (W * count);
+      ({ W, count } = course);
+    }
+    piece = pieceAt(u, j, W, lay, count, seed, Boolean(courseOf));
     w = piece.right - piece.left;
     key = wrap(piece.i, count);
   }

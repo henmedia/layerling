@@ -153,6 +153,8 @@ Yuvarlak bir profil için {{ui:prop.outerDiameter}}, kare, altıgen veya sekizge
 
 ![Bir dirsekten dönen U kanal ve önünde, basıldığı gibi ters duran kapağı. Ayarlardaki Geçmeli kapak anahtarı açık.](shot:u-channel-lid)
 
+{{ui:prop.channelDovetail}}: Kanalları uç uca geçirir: başlangıçta tabanda bir yuva, bitişte sonraki kanalın yuvasına üstten oturan bir kuyruk oluşur. Dış yüzey düz kalır, ikisi de desteksiz yatarak basılır. Yuva için başlangıçta 18,5 mm, kuyruk için bitişte 9 mm düz kanal gerekir. {{ui:prop.channelDovetailGap}}: Kuyruğun her yanındaki boşluk: azı daha sıkı, çoğu daha gevşek oturur. Yalnızca yuva değişir, bu yüzden her kuyruk uyar.
+
 Dışı ve içi yuvarlak borularda {{ui:prop.bellEnd}}, başlangıcı, bitişi veya her ikisini aynı dış çaptaki başka bir boru için geçmeli yuvaya genişletir; {{ui:prop.bellDepth}}, {{ui:prop.bellClearance}} (yazıcınızın ölçülen boşluğundan) ve içte 45° dayanak konisi bulunur. Muflu uç düz bitiş parçasında yer alır ve {{ui:prop.tubeBoreHole}} açıkken genişleyen delik de gruplamada keser. Muflu uç aşağı bakarken 45° koni sayesinde destek gerekmez (yukarıda da basılır); önce kısa bir parça test edin — bağlantılar hava sızdırmaz garantili değildir.
 
 ## Boru bağlantı parçaları

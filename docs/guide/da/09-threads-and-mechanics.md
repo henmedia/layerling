@@ -153,6 +153,8 @@ Profilen {{ui:bentTube.profileUChannel}} er en åben kanal til en LED-strip, LED
 
 ![En U-kanal rundt om et knæk og foran den dens låg, på hovedet som det printes. Kontakten Klik-låg i indstillingerne er slået til.](shot:u-channel-lid)
 
+{{ui:prop.channelDovetail}}: Klikker kanaler sammen i enderne: starten får et leje i bunden, slutningen en hale, der falder ned i den næste kanals leje ovenfra. Ydersiden forbliver glat, og begge printes liggende uden støtte. Et leje kræver 18,5 mm lige kanal i starten, en hale 9 mm i slutningen. {{ui:prop.channelDovetailGap}}: Spillerum på hver side af halen: mindre sidder strammere, mere sidder løsere. Kun lejet ændres, så enhver hale passer.
+
 På et rundt rør med rund åbning udvider {{ui:prop.bellEnd}} starten, slutningen eller begge til en skydemuffe for et rør med samme udvendige diameter, med {{ui:prop.bellDepth}}, {{ui:prop.bellClearance}} (fra printerens målte spillerum) og en 45° stopkegle indvendigt. Muffen ligger i det lige endestykke, og med {{ui:prop.tubeBoreHole}} skærer dens bredere boring også med. Med muffen nedad behøves ingen støtter takket være 45°-keglen (opad printer også); lav et kort prøvetryk først — printede samlinger er ikke garanteret lufttætte.
 
 ## Rørfittings

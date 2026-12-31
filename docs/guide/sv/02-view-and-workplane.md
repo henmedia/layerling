@@ -328,6 +328,8 @@ Under {{ui:workspace.customSnapGrids}} på samma ställe lägger du till egna f�
 
 {{ui:workspace.browserBackLeaves}}: Bakåt i webbläsaren leder från en design till startsidan. Stäng av det om ett vippande scrollhjul eller en sidoknapp på musen av misstag kastar ut dig ur en design; Bakåt håller då designen öppen, och hemknappen lämnar den fortfarande. Så länge du håller mittknappen nedtryckt för att flytta vyn ignoreras Bakåt i vilket fall som helst.
 
+{{ui:workspace.cornerRulerColor}}: vinkelhakens armar, delstreck och handtag får den här färgen i alla designer i den här webbläsaren. Utan en egen färg är de bruna i de ljusa färgtemana och orange i de mörka; den runda pilen i färgfältet återställer det.
+
 {{ui:workspace.startWithCornerRuler}}: varje ny design i den här webbläsaren startar då med en vinkelhake i origo, se [Mäta och anteckningar](chapter:measuring-and-notes). Designer du redan har ändras inte, och en vinkelhake du tar bort från en design förblir borta. Under den erbjuder {{ui:workspace.startCornerRulerPlace}} {{ui:workspace.startCornerRulerPlace.origin}} eller {{ui:workspace.startCornerRulerPlace.plateCorner}}: vinkelhaken täcker då designens byggplatta, med hörnet längst fram till vänster.
 
 ### Arbetsyta: platta och skrivare

@@ -11,6 +11,8 @@ import {
   formatPanelScaleValue,
   panelScaleLayout,
   panelScaleSettings,
+  panelScaleWords,
+  validatePanelScaleMcpParams,
   type PanelScaleFields,
   type PanelScaleTick,
 } from "@/lib/panelScale";
@@ -363,5 +365,124 @@ describe("panelScale settings and layout (Discussion #2731)", () => {
 
     // Localized error mapping for exact body failures.
     expect(localizedError("The panel scale is not a valid solid")).toBe(MESSAGES_EN["error.solidNotValid"]);
+  });
+});
+
+/** Clockwise angle from 12 o'clock of a point round the dial's centre, in degrees. */
+const clock = (layout: ReturnType<typeof panelScaleLayout>, point: { x: number; z: number }) => {
+  const degrees = (Math.atan2(point.x - layout.anchor.x, -(point.z - layout.anchor.z)) * 180) / Math.PI;
+  return Math.round(((degrees + 360) % 360) * 1000) / 1000;
+};
+const tickAngles = (layout: ReturnType<typeof panelScaleLayout>) => layout.ticks.filter((tick) => tick.major).map((tick) => clock(layout, {
+  x: tick.corners.reduce((sum, corner) => sum + corner.x, 0) / 4,
+  z: tick.corners.reduce((sum, corner) => sum + corner.z, 0) / 4,
+}));
+
+describe("panelScale words and turned arc (drucktipps3d forum 51257)", () => {
+  const input = { panelScaleLabels: "AUX, CD, Radio, WWW", panelScaleMinor: 0 } as const;
+
+  it("reads words between commas of any script, keeps empty places and drops the comma being typed", () => {
+    expect(panelScaleWords("")).toEqual([]);
+    expect(panelScaleWords(" , ,")).toEqual([]);
+    expect(panelScaleWords("AUX, CD ,Radio  FM,")).toEqual(["AUX", "CD", "Radio FM"]);
+    expect(panelScaleWords("AUX,,CD")).toEqual(["AUX", "", "CD"]);
+    expect(panelScaleWords("一、二，三；四")).toEqual(["一", "二", "三", "四"]);
+    expect(panelScaleWords(Array.from({ length: 90 }, () => "a").join(","))).toHaveLength(60);
+  });
+
+  it("gives each word its own major tick, on the dial, the ring and the slider", () => {
+    const dial = panelScaleResolvedLayout(input);
+    expect(dial.labels.map((label) => label.text)).toEqual(["AUX", "CD", "Radio", "WWW"]);
+    expect(tickAngles(dial)).toEqual([225, 315, 45, 135]);
+    dial.labels.forEach((label, index) => {
+      const difference = Math.abs(clock(dial, { x: label.cx, z: label.cz }) - tickAngles(dial)[index]);
+      expect(Math.min(difference, 360 - difference)).toBeLessThan(0.01);
+    });
+    // All the way round, and with next to no gap, the last word keeps a tick of its own.
+    for (const angle of [358, 360]) {
+      const ring = panelScaleResolvedLayout({ ...input, panelScaleAngle: angle });
+      expect(ring.labels.map((label) => label.text), `${angle}`).toEqual(["AUX", "CD", "Radio", "WWW"]);
+      expect(ring.ticks, `${angle}`).toHaveLength(4);
+      expect(ring.warnings, `${angle}`).toEqual([]);
+    }
+    const linear = panelScaleResolvedLayout({ ...input, panelScaleType: "linear" });
+    expect(linear.labels.map((label) => label.text)).toEqual(["AUX", "CD", "Radio", "WWW"]);
+    expect(linear.ticks).toHaveLength(4);
+    // A hidden label leaves its ticks, an empty place is a tick without a word, one word has a tick at each end.
+    expect(panelScaleResolvedLayout({ ...input, panelScaleNumbers: "none" }).ticks).toHaveLength(4);
+    const gap = panelScaleResolvedLayout({ panelScaleLabels: "Off,,Max", panelScaleMinor: 0 });
+    expect([gap.ticks.length, gap.labels.length]).toEqual([3, 2]);
+    expect(panelScaleResolvedLayout({ panelScaleLabels: "On", panelScaleMinor: 0 }).ticks).toHaveLength(2);
+  });
+
+  it("runs from 9 to 6 o'clock with 45 degrees, labels upright, centre and shaft hole in place", () => {
+    const layout = panelScaleResolvedLayout({ ...input, panelScaleRotation: 45, panelScaleArc: true });
+    expect(tickAngles(layout)).toEqual([270, 0, 90, 180]);
+    const scale = makeScale(input, { x: 12, z: -7, rotation: 30 });
+    const centre = panelScaleCompanionHole(scale)!;
+    const turned = { ...scale, ...panelScaleSettingsPatch(scale, { panelScaleRotation: 45 }) } as WorkplaneShape;
+    const after = panelScaleCompanionHole(turned)!;
+    expect(after.x).toBeCloseTo(centre.x, 6);
+    expect(after.z).toBeCloseTo(centre.z, 6);
+    expect(turned.rotation).toBe(30);
+  });
+
+  it("leaves a scale without the new settings exactly as it was", () => {
+    const before = panelScaleResolvedLayout({ panelScaleArc: true });
+    const after = panelScaleResolvedLayout({ panelScaleArc: true, panelScaleRotation: 0, panelScaleLabels: "" });
+    expect(after).toEqual(before);
+    expect(before.labels).toHaveLength(11);
+  });
+
+  it("drops only the words that do not fit and says so", () => {
+    const layout = panelScaleResolvedLayout({ panelScaleLabels: "Phono, Tuner, Cassette, Television, Streaming, Computer, Aux", panelScaleAngle: 60, panelScaleMinor: 0 });
+    expect(layout.warnings).toContain("labelsThinned");
+    expect(layout.ticks).toHaveLength(7);
+    expect(layout.labels.length).toBeGreaterThan(1);
+    expect(layout.labels[0].text).toBe("Phono");
+  });
+
+  it("keeps the last word at the last tick when ticks are left out for want of room", () => {
+    const many = (count: number) => Array.from({ length: count }, (_, i) => `W${i}`).join(",");
+    const dial = panelScaleResolvedLayout({ panelScaleLabels: "A,,,,,F,,,,,K", panelScaleDiameter: 6, panelScaleAngle: 30, panelScaleTickLength: 20, panelScaleTextSize: 2, panelScaleMinor: 0 });
+    expect(tickAngles(dial)).toEqual([345, 0, 15]);
+    expect(dial.labels.map((label) => label.text)).toEqual(["A", "F", "K"]);
+    const linear = panelScaleResolvedLayout({ panelScaleLabels: many(26), panelScaleType: "linear", panelScaleLength: 10, panelScaleTextSize: 1, panelScaleMinor: 0 });
+    expect(linear.warnings).toContain("crowdedTicks");
+    // The top tick is the last one; its word, when it finds room, is the last word.
+    const top = Math.min(...linear.ticks.map((tick) => (tick.corners[0].z + tick.corners[2].z) / 2));
+    const atTop = linear.labels.find((label) => Math.abs(label.cz - top) < 0.01);
+    if (atTop) expect(atTop.text).toBe("W25");
+    // Nothing but empty places in the first sixty is a scale of numbers.
+    expect(panelScaleWords(",".repeat(60) + "AUX")).toEqual([]);
+  });
+
+  it("builds closed meshes from words, also with letters set close and a turned arc", () => {
+    for (const fields of [
+      { ...input, panelScaleRotation: 45, panelScaleArc: true },
+      { panelScaleLabels: "AVATAR, LTY, Größe, ff", panelScaleRotation: -90 },
+      { ...input, panelScaleType: "linear" as const, panelScaleNumbers: "right" as const },
+    ]) checkManifold(panelScaleTriangles({ ...fields, height: 0.6 }));
+  });
+
+  it("keeps words and turn in a design, the shape defaults and the AI bridge's checks", async () => {
+    const scale = makeScale({ ...input, panelScaleRotation: 45 });
+    expect(workplaneShapesEqual(scale, { ...scale, panelScaleLabels: "AUX" })).toBe(false);
+    expect(workplaneShapesEqual(scale, { ...scale, panelScaleRotation: 0 })).toBe(false);
+    const pack = (shape: WorkplaneShape) => exportLylProject({
+      projectId: "p", projectName: "Words", createdAt: 1, modifiedAt: 2, shapes: [shape], history: [editorHistoryEntry([shape], [])], historyIndex: 0,
+      assets: [], workspace: DEFAULT_WORKPLANE_WORKSPACE, snapGrid: DEFAULT_SNAP_GRID, placementElevation: 0,
+    });
+    const [read] = (await importLylProject(await pack({ ...scale, panelScaleRotation: -45 }))).shapes;
+    expect(read.panelScaleLabels).toBe(input.panelScaleLabels);
+    expect(read.panelScaleRotation).toBe(-45);
+    await expect(pack({ ...scale, panelScaleLabels: 5 as never }).then(importLylProject)).rejects.toThrow(/panelScaleLabels/);
+    const custom = normalizeShapeCustomizations({ panelScale: { panelScaleLabels: "A\nB", panelScaleRotation: 500 } }, {});
+    expect(custom.panelScale?.panelScaleLabels).toBe("A B");
+    expect(custom.panelScale?.panelScaleRotation).toBe(180);
+    expect(() => validatePanelScaleMcpParams({ panelScaleLabels: "AUX, CD", panelScaleRotation: 45 })).not.toThrow();
+    expect(() => validatePanelScaleMcpParams({ panelScaleLabels: 3 })).toThrow(/panelScaleLabels/);
+    expect(() => validatePanelScaleMcpParams({ panelScaleLabels: "x".repeat(251) })).toThrow(/250/);
+    expect(() => validatePanelScaleMcpParams({ panelScaleRotation: 200 })).toThrow(/panelScaleRotation/);
   });
 });

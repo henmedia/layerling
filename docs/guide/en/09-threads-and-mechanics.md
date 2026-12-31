@@ -153,6 +153,8 @@ The {{ui:bentTube.profileUChannel}} profile is an open channel for an LED strip,
 
 ![A U channel round a bend, and in front of it its lid, upside down as it is printed. The Snap-on lid switch in the settings is on.](shot:u-channel-lid)
 
+{{ui:prop.channelDovetail}}: Clicks channels together end to end: the start gets a socket in the floor, the end a tail that drops into the next channel's socket from above. The outside stays smooth, and both print lying flat without supports. A socket needs 18.5 mm of straight channel at the start, a tail 9 mm at the end. {{ui:prop.channelDovetailGap}}: Room per side round the tail: less sits tighter, more sits looser. Only the socket changes, so any tail fits.
+
 For a round pipe with a round opening, {{ui:prop.bellEnd}} widens the start, the end or both into a push-fit socket for another pipe of the same outside diameter, with {{ui:prop.bellDepth}}, {{ui:prop.bellClearance}} (starting from your printer's measured play) and a 45° stop cone inside. The bell sits within the straight end piece, and when {{ui:prop.tubeBoreHole}} is enabled its wider bore cuts along with the hole. Standing a bell down on the build plate needs no supports because the inner cone is 45° (a bell on top prints too); test-print a short piece first to verify the fit, and note that printed push-fit joints are not guaranteed airtight.
 
 ## Pipe fittings
