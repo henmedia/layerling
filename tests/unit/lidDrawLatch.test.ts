@@ -351,6 +351,14 @@ describe("a draw latch on a lid (Discussion #2047)", () => {
     const levers = shapeOf(parts, "box-1-latch-levers-1");
     const grouped = await checkClearance([boxShape, { ...levers, id: "grouped-boolean-1", groupedShapes: [levers] }], { splitParts: false });
     expect(grouped.overlaps).toEqual([]);
+    // Also after a loose hole has cut something else off that group, and with the box known by its latch's blocks only.
+    const beside = shapeOf(kernel.Manifold.cube([10, 10, 10], true).translate([200, 5, 0]), "beside");
+    const both = { ...shapeOf(parts.add(kernel.Manifold.cube([10, 10, 10], true).translate([200, 5, 0])), "grouped-boolean-2"), groupedShapes: [levers, beside] };
+    const hole = { ...shapeOf(kernel.Manifold.cube([4, 40, 4], true).translate([200, 5, 0]), "hole-1"), hole: true };
+    const joined = { ...boxShape, id: "grouped-mesh-3", groupedShapes: [shapeOf(body, "box-1-latch-blocks-1")] };
+    expect((await checkClearance([joined, both, hole])).overlaps).toEqual([]);
+    // The same places shared with a body that is not its box count.
+    expect((await checkClearance([{ ...boxShape, id: "box-7" }, levers])).overlaps.length).toBeGreaterThan(0);
     // Another body that grazes the levers is no box that holds them.
     const levBox = parts.boundingBox();
     const middle = [(levBox.min[0] + levBox.max[0]) / 2, levBox.min[1], (levBox.min[2] + levBox.max[2]) / 2];

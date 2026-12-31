@@ -8,6 +8,7 @@ import { getManifoldRuntime, type MeshData } from "@/lib/editorMeshCore";
 import { t } from "@/lib/i18n";
 import { DRAW_LATCH_TAB_OVERLAP } from "@/lib/lidDrawLatch";
 import type { ManifoldSolid } from "@/lib/manifoldSplit";
+import { localIdBase } from "@/lib/localIds";
 import { hasThickness } from "@/lib/manifoldSkin";
 import { printerPlayStart } from "@/lib/printerPlay";
 import { displayShapeName } from "@/lib/shapeCatalog";
@@ -252,6 +253,7 @@ function cutBodyShape(shape: WorkplaneShape, mesh: MeshData): WorkplaneShape | n
     ...(scope ? { exportBundleScope: scope } : {}),
     ...(shape.supportRibFor ? { supportRibFor: shape.supportRibFor } : {}),
     ...(shape.breakawayBase ? { breakawayBase: shape.breakawayBase } : {}),
+    ...(shape.groupedShapes?.length ? { clearanceIds: idsWithin(shape) } : {}),
   } as ExportScopedShape;
 }
 
@@ -259,18 +261,32 @@ function cutBodyShape(shape: WorkplaneShape, mesh: MeshData): WorkplaneShape | n
 type Part = ClearancePart & { solid: ManifoldSolid; geometry: THREE.BufferGeometry | null; plate: number; shape: WorkplaneShape };
 
 /**
- * Whether two bodies meet only in the break-off tabs of a draw latch: one of them is a lid's levers (known by the id the
- * lid tool gives them, also inside a group), the other is not, and they share four places for each latch, every one as
- * small as a tab's. A lever pushed into the box, or a body that grazes one, is still an overlap.
+ * Whether two bodies meet only in the break-off tabs of a draw latch: one holds a lid's levers and the other the box they
+ * were made for (known by the ids the lid tool gives them, also inside a group), and they share four places for each
+ * latch, every one as small as a tab's. A lever pushed into the box, or another body that grazes one, is an overlap.
  */
 function heldByLatchTabs(a: WorkplaneShape, b: WorkplaneShape, common: ManifoldSolid, created: ManifoldSolid[]) {
-  if (hasLatchLevers(a) === hasLatchLevers(b)) return false;
+  if (!leversOf(a, b) && !leversOf(b, a)) return false;
   const places = common.decompose();
   created.push(...places);
   return places.length > 0 && places.length % 4 === 0 && places.every((place) => place.volume() <= DRAW_LATCH_TAB_OVERLAP);
 }
 
-const hasLatchLevers = (shape: WorkplaneShape): boolean => shape.id.includes("-latch-levers-") || Boolean(shape.groupedShapes?.some(hasLatchLevers));
+/** Whether `levers` holds the levers of a draw latch on `box`: both carry the id the box had as the lid was made. */
+function leversOf(levers: WorkplaneShape, box: WorkplaneShape) {
+  const boxIds = idsWithin(box);
+  return idsWithin(levers).some((id) => {
+    const at = id.indexOf("-latch-levers-");
+    if (at < 0) return false;
+    const owner = id.slice(0, at);
+    return boxIds.some((other) => other.startsWith(`${owner}-latch-blocks-`) || (!other.includes("-latch-") && localIdBase(other) === localIdBase(owner)));
+  });
+}
+
+/** The ids of a body and of all it was grouped from; a body cut by a loose hole keeps those it had (`cutBodyShape`). */
+function idsWithin(shape: WorkplaneShape & { clearanceIds?: string[] }): string[] {
+  return shape.clearanceIds ?? [shape.id, ...(shape.groupedShapes ?? []).flatMap(idsWithin)];
+}
 
 function partGeometry(part: Part) {
   return (part.geometry ??= closestPointGeometry(part.solid));
