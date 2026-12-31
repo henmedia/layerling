@@ -175,6 +175,7 @@ Tekoäly toimii samoilla toiminnoilla kuin sinä ja kulkee samaa reittiä kuin o
 | `layerling_pipe_test_rings` | {{ui:shape.pipeFitting}}: {{ui:pipeFitting.testRings}} |
 | `layerling_check_print` | tarkistaa ennen tulostusta, mikä menisi pieleen: suuttimelle liian ohuet seinämät, ilmassa leijuvat osat, pieni kosketuspinta tulostusalustaan, ylitykset ja avoimet verkot (Tulostustarkistus) |
 | `layerling_check_layers` | leikkaa tulosteen kerroksiin ja luettelee kerros kerrokselta, mikä menisi pieleen: ylitykset, ilman tukea jäävät kohdat, sillat, ohuet seinämät, pienet saarekkeet ja osa tulostusalustan sisällä (Tulostusanalyysi) |
+| `layerling_final_check` | viimeinen vaihe ennen kuin tekoäly sanoo mallin olevan valmis: ajaa kolme tarkistusta (väljyys, tuloste, kerrokset) jokaiselle näkyvälle kohteelle, vertaa pyydettyjä mittoja ja kertoo, mikä on vialla, mitä jää päätettäväksi ja mitä ei tarkistettu |
 | `layerling_split_bolt` | halkaisee ruuvin tai kierretangon pituussuunnassa akselin läpi ja asettaa molemmat puoliskot leikkuupinnoilleen tulostusta varten, halutessasi keskitystapeilla |
 | `layerling_add_reference_points` | merkitsee vertailupisteitä – kohteiden keskikohtaan, kulmiin tai särmien keskikohtiin tai tarkkoihin paikkoihin – joihin muodot tarttuvat |
 | `layerling_list_reference_points` | luettelee vertailupisteet tunnisteineen ja sijainteineen |

@@ -175,6 +175,7 @@ AI používá stejné funkce a stejné zpracování příkazů jako ruční ovl�
 | `layerling_pipe_test_rings` | {{ui:shape.pipeFitting}}: {{ui:pipeFitting.testRings}} |
 | `layerling_check_print` | před tiskem zkontroluje, co by se pokazilo: příliš tenké stěny pro trysku, díly ve vzduchu, malou opěru na podložce, převisy a otevřené sítě (Zkontrolovat tisk) |
 | `layerling_check_layers` | rozřeže tisk na vrstvy a po vrstvách vypíše, co by se pokazilo: převisy, místa bez opory, mosty, tenké stěny, malé ostrůvky, díl v podložce (Analýza tisku) |
+| `layerling_final_check` | poslední krok, než AI prohlásí návrh za hotový: spustí tři kontroly (vůle, tisk, vrstvy) na všech viditelných objektech, porovná požadované rozměry a vypíše, co je špatně, o čem je třeba rozhodnout a co zkontrolováno nebylo |
 | `layerling_split_bolt` | rozdělí šroub nebo závitovou tyč podélně osou a položí obě poloviny na řezné plochy k tisku, volitelně se středicími kolíky |
 | `layerling_add_reference_points` | vytvoří referenční body na středech, rozích, středech hran nebo zadaných souřadnicích |
 | `layerling_list_reference_points` | vypíše referenční body s identifikátory a polohami |

@@ -175,6 +175,7 @@ KI-en arbeider med de samme funksjonene som deg, gjennom den samme veien som nå
 | `layerling_pipe_test_rings` | {{ui:shape.pipeFitting}}: {{ui:pipeFitting.testRings}} |
 | `layerling_check_print` | kontrollerer før utskrift hva som ville gått galt: vegger som er for tynne for dysen, svevende deler, liten kontakt mot utskriftsplaten, overheng og åpne nett (Utskriftskontroll) |
 | `layerling_check_layers` | deler utskriften inn i lag og lister opp hva som ville gått galt lag for lag: overheng, steder uten støtte, broer, tynne vegger, små øyer, eller en del nede i utskriftsplaten (Utskriftsanalyse) |
+| `layerling_final_check` | det siste trinnet før KI-en kaller et design ferdig: kjører de tre kontrollene (klaring, utskrift, lag) på alle synlige objekter, sammenligner målene du ba om, og viser hva som er galt, hva du må bestemme, og hva som ikke ble kontrollert |
 | `layerling_split_bolt` | deler en skrue eller gjengestang på langs gjennom aksen og legger begge halvdelene på snittflaten for utskrift, eventuelt med sentreringspinner |
 | `layerling_add_reference_points` | setter referansepunkter – på midten, hjørnene eller midten av kanter på objekter, eller på nøyaktige koordinater – som former fester seg til |
 | `layerling_list_reference_points` | lister opp referansepunktene med id og plassering |

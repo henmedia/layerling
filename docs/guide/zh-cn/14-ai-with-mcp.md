@@ -175,6 +175,7 @@ AI 使用与你相同的功能，走的是与你在编辑器中的操作相同�
 | `layerling_pipe_test_rings` | {{ui:shape.pipeFitting}}: {{ui:pipeFitting.testRings}} |
 | `layerling_check_print` | 打印前检查会出什么问题：对喷嘴来说过薄的壁、悬空的零件、与平台接触过少、悬垂和开放网格 |
 | `layerling_check_layers` | 把打印件切成层，逐层列出会出问题的地方：悬垂、无支撑区域、桥接、薄壁、小岛、陷入打印平台的零件（打印分析） |
+| `layerling_final_check` | AI 宣布设计完成之前的最后一步：对每个可见对象运行三项检查（间隙、打印、层），与要求的尺寸进行比较，并列出哪里有问题、哪些需要决定、哪些没有检查 |
 | `layerling_split_bolt` | 沿轴线把螺钉或螺杆纵向剖成两半，并以剖切面朝下平放以便打印，可选加定位销 |
 | `layerling_add_reference_points` | 标记参考点——可位于对象的中心、角或边中点，也可位于精确位置——形状会吸附到这些点 |
 | `layerling_list_reference_points` | 列出参考点及其 id 和位置 |

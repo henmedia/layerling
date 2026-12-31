@@ -175,6 +175,7 @@ L’IA usa le stesse funzioni che hai a disposizione, attraverso lo stesso perco
 | `layerling_pipe_test_rings` | {{ui:shape.pipeFitting}}: {{ui:pipeFitting.testRings}} |
 | `layerling_check_print` | Controlla prima della stampa cosa andrebbe storto: pareti troppo sottili per l'ugello, parti sospese, poco contatto con il piatto, sporgenze e mesh aperte |
 | `layerling_check_layers` | taglia la stampa in strati e elenca strato per strato cosa andrebbe storto: sporgenze, zone senza appoggio, ponti, pareti sottili, piccole isole, un pezzo nel piatto (Analisi di stampa) |
+| `layerling_final_check` | l'ultimo passo prima che l'IA dica che un progetto è finito: esegue i tre controlli (gioco, stampa, strati) su ogni oggetto visibile, confronta le misure richieste ed elenca cosa non va, cosa resta da decidere e cosa non è stato controllato |
 | `layerling_split_bolt` | divide una vite o una barra filettata per il lungo lungo l’asse e stende le due metà sulla faccia di taglio per la stampa, a scelta con spine di centraggio |
 | `layerling_add_reference_points` | Aggiunge punti di riferimento — al centro, agli angoli o nei punti medi degli spigoli degli oggetti, oppure in posizioni precise — a cui si agganciano le forme. |
 | `layerling_list_reference_points` | Elenca i punti di riferimento con i rispettivi ID e posizioni. |
