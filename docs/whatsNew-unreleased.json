@@ -486,5 +486,25 @@
     "guide": {
       "section": "importing"
     }
+  },
+  {
+    "topic": {
+      "en": "Corrected",
+      "de": "Berichtigt",
+      "da": "Rettet"
+    },
+    "title": {
+      "en": "Dovetail as a hole: shown as it cuts",
+      "de": "Schwalbenschwanz als Aussparung: gezeigt, wie er schneidet",
+      "da": "Svalehale som hul: vist, som den skærer"
+    },
+    "body": {
+      "en": "A dovetail or profile bar becomes a little larger when you make it a hole, so the other half slides in. In a group, the view squeezed it into the old size, and everything beside it looked shifted. The view now matches the cut.\n\nThe status line also tells you how much larger the hole is on each side. If you only need a trapezoid, set Clearance as a hole to 0.",
+      "de": "Ein Schwalbenschwanz oder Profilstab wird als Aussparung etwas größer, damit das Gegenstück hineinpasst. In einer Gruppe wurde er dabei in die alte Größe gestaucht gezeigt, und alles daneben wirkte verschoben. Jetzt stimmt die Ansicht mit dem Schnitt überein.\n\nDie Statuszeile sagt außerdem, wie viel größer die Aussparung auf jeder Seite ist. Brauchst du nur ein Trapez, stelle Spiel als Aussparung auf 0.",
+      "da": "En svalehale eller profilstang bliver lidt større, når du gør den til et hul, så den anden halvdel kan glide ind. I en gruppe blev den vist presset ind i den gamle størrelse, og alt ved siden af så forskudt ud. Nu passer visningen med udskæringen.\n\nStatuslinjen fortæller også, hvor meget større hullet er på hver side. Har du kun brug for et trapez, så sæt Frirum som hul til 0."
+    },
+    "guide": {
+      "section": "faqHoleRoom"
+    }
   }
 ]

@@ -56,6 +56,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 - **Simplify mesh: the preview shows the body the way it lies on the workplane (#3238, uninteressant2026):** A body that was mirrored top to bottom stood upside down in both halves of the preview, and a turned one was shown unturned. The simplified body itself was always right.
 
+- **A group with a dovetail or profile bar in it, made a hole, is drawn as it cuts (Issue #3258, beaunortontrinity):** These two shapes grow by their **Clearance as a hole** when they become a hole, so the other half slides in. In a group, the view squeezed the larger part into the old size, and the parts beside it looked too small and out of place; the cut itself was right. The view now shows what is cut, also in groups with a screw boss, a box with corner relief or a cylinder or screw hole with a drill point. The status line also says how much larger the hole is on each side, with a link to a new question in the FAQ.
+
 - **Cookie cutter: a shape set to Silhouette gets the outer wall only (Issue #3237, obezanka):** A traced picture switched to **Silhouette (No Holes)** is a filled area, yet the cutter still built inner walls and bridges for the holes it no longer shows. Now it cuts just the outline.
 
 - **Announcements for one language:** A notice on the start page can name the languages it is for. It then shows only while the program speaks one of them, as a card of its own beside the other notice. The first one is an interview in German.
