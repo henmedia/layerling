@@ -129,6 +129,8 @@ export const LYL_LIMITS = {
   states: 5001,
   // Nodes of all states of a pooled package together: each is restored on opening, so their number bounds that work.
   nodeRefs: 150_000,
+  // Fields copied for those listings together: a body has a few dozen, a crafted one could name thousands.
+  nodeFields: 150_000 * 64,
   objectsPerState: 100_000,
   features: 300_000,
   meshNumbers: 30_000_000,
@@ -1060,6 +1062,8 @@ function statesFromNodePool(document: Record<string, unknown>, states: readonly 
   let references = 0;
   // The child ids of each listing are copied as well. In a written package every one of them has a node of its own.
   let links = 0;
+  let fields = 0;
+  const fieldCounts = new Map<number, number>();
   for (const value of states) {
     const state = value as LylStateV1 & { nodes: unknown };
     if (!state || !Array.isArray(state.nodes) || typeof state.id !== "string") continue;
@@ -1075,11 +1079,18 @@ function statesFromNodePool(document: Record<string, unknown>, states: readonly 
       links += (Array.isArray(pooled.groupedShapeNodeIds) ? pooled.groupedShapeNodeIds.length : 0)
         + (Array.isArray(pooled.edgeTreatmentHistory) ? pooled.edgeTreatmentHistory.length : 0);
       if (links > LYL_LIMITS.nodeRefs) throw new Error("Project has too many stored objects for the project format");
+      let count = fieldCounts.get(index as number);
+      if (count === undefined) {
+        count = Object.keys(pooled).length + Object.keys(pooled.definition ?? {}).length;
+        fieldCounts.set(index as number, count);
+      }
+      fields += count;
+      if (fields > LYL_LIMITS.nodeFields) throw new Error("Project has too many stored objects for the project format");
       const node: LylShapeNodeV1 = {
         ...pooled,
         definition: { ...pooled.definition },
         ...(Array.isArray(pooled.groupedShapeNodeIds) ? { groupedShapeNodeIds: [...pooled.groupedShapeNodeIds] } : {}),
-        ...(Array.isArray(pooled.edgeTreatmentHistory) ? { edgeTreatmentHistory: pooled.edgeTreatmentHistory.map((entry) => ({ ...entry })) } : {}),
+        ...(Array.isArray(pooled.edgeTreatmentHistory) ? { edgeTreatmentHistory: pooled.edgeTreatmentHistory.map((entry) => (entry && typeof entry === "object" ? { ...entry } : entry)) } : {}),
       };
       poolNumbers.set(node, index as number);
       nodes.push(node);
@@ -1115,8 +1126,13 @@ function renameSerializedState(state: LylStateV1, from: string, to: string) {
   state.rootNodeIds = state.rootNodeIds.map(renamed);
   for (const node of state.nodes) {
     node.nodeId = renamed(node.nodeId);
-    if (node.groupedShapeNodeIds) node.groupedShapeNodeIds = node.groupedShapeNodeIds.map(renamed);
-    for (const entry of node.edgeTreatmentHistory ?? []) entry.beforeNodeId = renamed(entry.beforeNodeId);
+    // What is not a list is left as it is, for the check of the node to refuse: the salvage drops that body only.
+    if (Array.isArray(node.groupedShapeNodeIds)) node.groupedShapeNodeIds = node.groupedShapeNodeIds.map(renamed);
+    if (Array.isArray(node.edgeTreatmentHistory)) {
+      for (const entry of node.edgeTreatmentHistory) {
+        if (entry && typeof entry === "object") entry.beforeNodeId = renamed(entry.beforeNodeId);
+      }
+    }
   }
 }
 
@@ -4791,12 +4807,20 @@ function collectStrings(root: unknown, into: Set<string>) {
  */
 function sceneOnlyLylDocument(raw: unknown): { document: Record<string, unknown>; paths: Set<string> } | null {
   if (!raw || typeof raw !== "object") return null;
-  const document = raw as Partial<LylProjectDocumentV1>;
+  const document = raw as Partial<LylProjectDocumentV1> & { nodePool?: unknown };
   if (!Array.isArray(document.states) || !Array.isArray(document.assets) || !Array.isArray(document.history?.entries)) return null;
   const scene = document.states.find((state) => state?.id === document.sceneStateId);
   if (!scene) return null;
   // Only this state is put together from the pool; what the others hold stays where it is and goes unread.
-  statesFromNodePool(document as unknown as Record<string, unknown>, [scene]);
+  // A newer format, or a list that cannot be read, is left to the check of the whole document, which says so.
+  if (document.nodePool !== undefined) {
+    if ((document.formatVersion ?? 0) > LYL_NEWEST_READABLE_FORMAT_VERSION || (document.minimumReaderVersion ?? 0) > LYL_NEWEST_READABLE_FORMAT_VERSION) return null;
+    try {
+      statesFromNodePool(document as unknown as Record<string, unknown>, [scene]);
+    } catch {
+      return null;
+    }
+  }
   const entries = document.history.entries;
   const atIndex = entries[document.history.index];
   const entry = atIndex?.stateId === scene.id ? atIndex : [...entries].reverse().find((candidate) => candidate?.stateId === scene.id);

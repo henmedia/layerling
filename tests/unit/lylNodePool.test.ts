@@ -89,6 +89,31 @@ describe("a long history shares one list of nodes (format version 7)", () => {
     expect((await recoverReadableLylProject(damaged))!.project.shapes).toHaveLength(input.shapes.length - 1);
   });
 
+  it("salvages around a node with a broken list, refuses overlarge nodes, and names a newer format", { timeout: 120_000 }, async () => {
+    forgetProjectPackingCaches();
+    const input = design(60);
+    const files = unzipSync(await exported(input));
+    const changed = (change: (document: any) => void) => {
+      const document = JSON.parse(strFromU8(files["project.json"]));
+      change(document);
+      return zipSync({ ...files, "project.json": strToU8(JSON.stringify(document)) });
+    };
+    const broken = changed((document) => {
+      const current = document.states.find((state: { id: string }) => state.id === document.sceneStateId);
+      document.nodePool[current.nodes.find((index: number) => document.nodePool[index].definition.id === "box-7")].groupedShapeNodeIds = "broken";
+    });
+    expect((await recoverReadableLylProject(broken))!.project.shapes).toHaveLength(input.shapes.length - 1);
+    const huge = changed((document) => {
+      for (const node of document.nodePool) for (let key = 0; key < 2000; key += 1) node.definition[`k${key}`] = 0;
+    });
+    await expect(importLylProject(huge)).rejects.toThrow(/too many stored objects/);
+    const newer = changed((document) => {
+      document.formatVersion = document.minimumReaderVersion = 8;
+      document.nodePool = {};
+    });
+    await expect(importLylProject(newer, { currentStateOnly: true })).rejects.toThrow(/requires a newer layerling/);
+  });
+
   it("says a history of more stored objects than a reader restores is too large, so it is saved with fewer steps", { timeout: 120_000 }, async () => {
     forgetProjectPackingCaches();
     await expect(exported(design(300, 700))).rejects.toThrow(/64 MB project file limit/);
