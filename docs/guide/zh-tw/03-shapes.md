@@ -147,7 +147,7 @@ layerling 的每個零件都從一個形狀開始。其餘一切都是由形狀�
 | {{ui:shape.gear}} | 在{{ui:inspector.gearType}}下可建立正齒輪、斜齒輪、人字齒輪、傘齒輪、內齒輪、齒條、蝸桿、蝸輪與棘輪。互相咬合的齒輪必須使用相同的{{ui:prop.gearModule}}。 |
 | {{ui:shape.wormGearSet}} | 直接放上一對已經對齊咬合好的蝸桿與弧面蝸輪，輕鬆做出體積小、減速比高的直角傳動機構。 |
 | {{ui:shape.hirth}} | 帶有端面齒的離合器圓盤，能與翻轉後的複製件在固定角度精準鎖合。將{{ui:prop.hirthProfile}}切為{{ui:hirth.profileSaw}}就變成單向棘輪。 |
-| {{ui:shape.pulley}} | 帶擋緣、輪轂與馬達軸孔或軸承孔的GT2正時皮帶輪與V型皮帶輪。在{{ui:prop.pulleyGroove}}挑選皮帶槽型，並在{{ui:prop.pulleyBearing}}按需加入軸承座。 |
+| {{ui:shape.pulley}} | 帶擋緣、輪轂與馬達軸孔或軸承孔的GT2/HTD/T5/AT5正時皮帶輪與V型皮帶輪。在{{ui:prop.pulleyGroove}}挑選皮帶槽型，並在{{ui:prop.pulleyBearing}}按需加入軸承座。 |
 | {{ui:shape.ropePulley}} | 用於繩索與鋼索的圓弧槽滑輪，帶有兩側擋緣，也可選配{{ui:prop.pulleyBearing}}。 |
 | {{ui:shape.bearing}} | 免支撐一體成型列印的平面軸承，由兩個互鎖不脫落的圓環組成。挑選像608之類的{{ui:prop.bearingPreset}}預設，再依你的印表機微調{{ui:prop.bearingClearance}}。 |
 

@@ -147,7 +147,7 @@ Kütüphanedeki tüm şekiller, bölümlerine göre resmi ve adıyla birlikte. L
 | {{ui:shape.gear}} | {{ui:inspector.gearType}} altında düz, helis, ok, konik, iç halka, kremayer, sonsuz vida, sonsuz dişli ve cırcır dişlileri oluşturur. Birbirine geçen dişlilerin aynı {{ui:prop.gearModule}} değerine sahip olması gerekir. |
 | {{ui:shape.wormGearSet}} | Yüksek redüksiyonlu kompakt dik açılı tahrikler için birbirine geçirilmiş hazır hizalı sonsuz vida ve kavisli sonsuz dişli çarkı yerleştirir. |
 | {{ui:shape.hirth}} | Ters çevrilmiş kopyasıyla sabit açılarda kilitlenen dişli kavrama diski. Tek yönlü cırcır için {{ui:prop.hirthProfile}} ayarını {{ui:hirth.profileSaw}} yapın. |
-| {{ui:shape.pulley}} | Flanşlı, göbekli ve motor mili veya rulman delikli GT2 triger ya da V kayış kasnağı. Kayış tipini {{ui:prop.pulleyGroove}} altında seçin ve {{ui:prop.pulleyBearing}} altında rulman yatağı ekleyin. |
+| {{ui:shape.pulley}} | Flanşlı, göbekli ve motor mili veya rulman delikli GT2/HTD/T5/AT5 triger ya da V kayış kasnağı. Kayış tipini {{ui:prop.pulleyGroove}} altında seçin ve {{ui:prop.pulleyBearing}} altında rulman yatağı ekleyin. |
 | {{ui:shape.ropePulley}} | İpler, sicimler ve kablolar için yuvarlak kanallı ve yan flanşlı oluklu makara tekeri; isteğe bağlı {{ui:prop.pulleyBearing}} ile. |
 | {{ui:shape.bearing}} | Desteksiz dönen, birbirinden ayrılmayan iki halkalı tek parça basılan kaymalı yatak. 608 gibi bir {{ui:prop.bearingPreset}} seçin ve {{ui:prop.bearingClearance}} değerini yazıcınıza göre ayarlayın. |
 

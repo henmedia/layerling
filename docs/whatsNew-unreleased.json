@@ -1,12 +1,34 @@
 [
   {
     "title": {
+      "en": "Pulleys for HTD, T5 and AT5 belts, and bores with a keyway",
+      "de": "Riemenscheiben für HTD, T5 und AT5, dazu Bohrungen mit Passfedernut",
+      "da": "Remskiver til HTD, T5 og AT5 samt huller med notgang"
+    },
+    "body": {
+      "en": "The pulley now also comes for the timing belts HTD 3M, HTD 5M, HTD 8M, T5 and AT5. Pick the belt under Groove; the number of teeth sets the size.\n\nFor a shaft with a parallel key, set Bore shape to Keyway. The slot follows DIN 6885-1 for the shaft diameter, or takes your own width and depth. It also works on gears, Hirth joints and turning knobs.\n\nPrint a thin test piece with your belt first.",
+      "de": "Die Riemenscheibe gibt es jetzt auch für die Zahnriemen HTD 3M, HTD 5M, HTD 8M, T5 und AT5. Den Riemen wählst du unter Rillenart, die Zahl der Zähne bestimmt die Größe.\n\nFür eine Welle mit Passfeder stellst du Bohrungsform auf Passfedernut. Die Nut folgt der DIN 6885-1 für den Wellendurchmesser oder nimmt deine eigene Breite und Tiefe. Das geht auch bei Zahnrädern, Hirth-Verzahnungen und Drehknöpfen.\n\nDrucke zuerst ein dünnes Probestück und probiere es mit deinem Riemen.",
+      "da": "Remskiven findes nu også til tandremmene HTD 3M, HTD 5M, HTD 8M, T5 og AT5. Vælg remmen under Rilletype; antallet af tænder bestemmer størrelsen.\n\nTil en aksel med feder sætter du Boringens form til Notgang. Den følger DIN 6885-1 for akseldiameteren eller tager din egen bredde og dybde. Det virker også på tandhjul, Hirth-led og drejeknapper.\n\nPrint først et tyndt prøvestykke, og prøv det med din rem."
+    },
+    "image": {
+      "file": "timing-belt-pulleys.jpg",
+      "width": 1200,
+      "height": 464
+    },
+    "guide": {
+      "section": "gears"
+    }
+  },
+  {
+    "title": {
       "en": "Shelf connector: screw heads inside the slots",
-      "de": "Regalverbinder: Schraubenköpfe innen in den Nuten"
+      "de": "Regalverbinder: Schraubenköpfe innen in den Nuten",
+      "da": "Hyldesamler: skruehoveder inde i noterne"
     },
     "body": {
       "en": "Countersink inside the slots lets the screw heads sit flush where the boards rest instead of on the outer faces, so you can screw the connector on before the boards go in.",
-      "de": "Mit „Senkung innen in den Nuten“ sitzen die Schraubenköpfe bündig dort, wo die Bretter anliegen, statt außen. So lässt sich der Verbinder festschrauben, bevor die Bretter eingesteckt werden."
+      "de": "Mit „Senkung innen in den Nuten“ sitzen die Schraubenköpfe bündig dort, wo die Bretter anliegen, statt außen. So lässt sich der Verbinder festschrauben, bevor die Bretter eingesteckt werden.",
+      "da": "Med Undersænkning inde i noterne flugter skruehovederne dér, hvor pladerne ligger an, i stedet for på ydersiderne. Så kan samleren skrues fast, før pladerne sættes i."
     },
     "guide": {
       "chapter": "threads",
