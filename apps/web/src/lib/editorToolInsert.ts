@@ -106,7 +106,18 @@ export async function toolPdfPage(bytes: Uint8Array): Promise<ToolPdfPage> {
     context.fillRect(0, 0, width, height);
     // A pen's line in a fine scan is thinner than a pixel here: it is averaged, not skipped.
     context.imageSmoothingQuality = "high";
-    const { pictures } = await page.draw(context, pixelsPerMm, pdfImageSource);
+    const bitmaps: ImageBitmap[] = [];
+    const loadImage = async (image: PdfImage) => {
+      const source = await pdfImageSource(image);
+      if ("close" in source) bitmaps.push(source);
+      return source;
+    };
+    let pictures = 0;
+    try {
+      ({ pictures } = await page.draw(context, pixelsPerMm, loadImage));
+    } finally {
+      for (const bitmap of bitmaps) bitmap.close();
+    }
     const { data } = context.getImageData(0, 0, canvas.width, canvas.height);
     const outside = pictures > 0.9 ? new Uint8Array(width * height) : null;
     if (outside) {
@@ -128,22 +139,52 @@ function blankCanvas(width: number, height: number) {
   return { canvas, context };
 }
 
+/** Largest side of the temporary canvas used to lay a PDF mask over a picture: keeps huge photos within canvas limits. */
+const MAX_MASK_CANVAS_SIDE = MAX_FLAT_PAPER_SIDE * 2;
+
+function closeBitmap(source: HTMLCanvasElement | ImageBitmap | null) {
+  if (source && "close" in source) source.close();
+}
+
 /** A picture of a PDF's page as something a canvas draws. */
-async function pdfImageSource({ mask, ...image }: PdfImage): Promise<HTMLCanvasElement | ImageBitmap> {
+export async function pdfImageSource({ mask, ...image }: PdfImage, maxSide = MAX_MASK_CANVAS_SIDE): Promise<HTMLCanvasElement | ImageBitmap> {
   if (mask) {
-    const picture = await pdfImageSource(image);
-    const { width, height } = picture;
-    const { canvas, context } = blankCanvas(width, height);
-    context.drawImage(picture, 0, 0);
-    const cover = blankCanvas(width, height).context;
-    cover.fillStyle = "#000000";
-    cover.fillRect(0, 0, width, height);
-    cover.drawImage(await pdfImageSource(mask), 0, 0, width, height);
-    const shown = context.getImageData(0, 0, width, height);
-    const { data } = cover.getImageData(0, 0, width, height);
-    for (let at = 0; at < data.length; at += 4) shown.data[at + 3] = (shown.data[at + 3] * data[at]) / 255;
-    context.putImageData(shown, 0, 0);
-    return canvas;
+    const picture = await pdfImageSource(image, maxSide);
+    let maskSource: HTMLCanvasElement | ImageBitmap | null = null;
+    try {
+      const scale = Math.min(1, maxSide / Math.max(1, picture.width, picture.height));
+      const width = Math.max(1, Math.round(picture.width * scale));
+      const height = Math.max(1, Math.round(picture.height * scale));
+      const { canvas, context } = blankCanvas(width, height);
+      context.drawImage(picture, 0, 0, width, height);
+      const { canvas: coverCanvas, context: cover } = blankCanvas(width, height);
+      try {
+        cover.fillStyle = "#000000";
+        cover.fillRect(0, 0, width, height);
+        maskSource = await pdfImageSource(mask, maxSide);
+        cover.drawImage(maskSource, 0, 0, width, height);
+        const shown = context.getImageData(0, 0, width, height);
+        const { data } = cover.getImageData(0, 0, width, height);
+        const { decode, matte } = mask;
+        for (let at = 0; at < data.length; at += 4) {
+          let level = data[at] / 255;
+          if (decode) level = Math.min(1, Math.max(0, decode[0] + level * (decode[1] - decode[0])));
+          const alpha = Math.round(shown.data[at + 3] * level);
+          shown.data[at + 3] = alpha;
+          if (matte && alpha > 0) {
+            for (let c = 0; c < 3; c += 1) shown.data[at + c] = Math.round(matte[c] + ((shown.data[at + c] - matte[c]) * 255) / alpha);
+          }
+        }
+        context.putImageData(shown, 0, 0);
+      } finally {
+        coverCanvas.width = 0;
+        coverCanvas.height = 0;
+      }
+      return canvas;
+    } finally {
+      closeBitmap(picture);
+      closeBitmap(maskSource);
+    }
   }
   if ("jpeg" in image) return createImageBitmap(new Blob([new Uint8Array(image.jpeg)], { type: "image/jpeg" }));
   const { canvas, context } = blankCanvas(image.width, image.height);

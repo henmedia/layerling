@@ -397,10 +397,15 @@ class PdfFile {
 export type PdfCanvas = Pick<CanvasRenderingContext2D, "save" | "restore" | "transform" | "beginPath" | "moveTo" | "lineTo" | "bezierCurveTo" | "closePath" | "fill" | "stroke" | "clip" | "drawImage" | "fillStyle" | "strokeStyle" | "lineWidth">;
 type PlainPdfImage = { jpeg: Uint8Array } | { width: number; height: number; data: Uint8ClampedArray };
 /**
+ * What hides part of a picture, laid over the whole of it whatever its own size: on black, white where it shows and
+ * grey where it is see-through. `decode` remaps a JPEG mask's 0..1 values; `matte` is the pre-blended colour in 0..255 RGB.
+ */
+export type PdfImageMask = PlainPdfImage & { decode?: [number, number]; matte?: [number, number, number] };
+/**
  * A picture of the page as it is handed on to be drawn: a JPEG file, or its pixels. `mask` is laid over the whole picture,
  * whatever its own size: on black, it is white where the picture shows and grey where it is see-through.
  */
-export type PdfImage = PlainPdfImage & { mask?: PlainPdfImage };
+export type PdfImage = PlainPdfImage & { mask?: PdfImageMask };
 
 const times = (a: Matrix, b: Matrix): Matrix => [
   a[0] * b[0] + a[1] * b[2], a[0] * b[1] + a[1] * b[3],
@@ -435,8 +440,20 @@ function colourParts(file: PdfFile, space: PdfValue | undefined): number {
   throw new PdfPictureError("format");
 }
 
+function decodeRange(file: PdfFile, dict: PdfDict): [number, number] | undefined {
+  const decode = file.numbers(dict.get("Decode"));
+  if (decode.length < 2 || !Number.isFinite(decode[0]) || !Number.isFinite(decode[1])) return undefined;
+  return [decode[0], decode[1]];
+}
+
+function matteRgb(file: PdfFile, dict: PdfDict): [number, number, number] | undefined {
+  const matte = file.numbers(dict.get("Matte"));
+  if (!matte.length || !matte.every(Number.isFinite)) return undefined;
+  return rgbOf(matte);
+}
+
 /** The pixels of a picture that is no JPEG; a stencil (`ink`) is drawn in the colour of the page's areas. */
-function pixelsOf(file: PdfFile, stream: PdfStream, data: Uint8Array, ink: [number, number, number]) {
+function pixelsOf(file: PdfFile, stream: PdfStream, data: Uint8Array, ink: [number, number, number], allowSoftMask = true) {
   const { dict } = stream;
   const width = file.number(dict.get("Width"));
   const height = file.number(dict.get("Height"));
@@ -475,45 +492,72 @@ function pixelsOf(file: PdfFile, stream: PdfStream, data: Uint8Array, ink: [numb
       }
       const colour = palette
         ? rgbOf(Array.from({ length: colourSize }, (_, part) => (colours[sample[0] * colourSize + part] ?? 0) / 255))
-        : rgbOf(sample.map((value) => (turned ? 1 - value / most : value / most)));
+        : rgbOf(sample.map((value, part) => {
+          const normalized = value / most;
+          if (decode.length >= parts * 2 && Number.isFinite(decode[part * 2]) && Number.isFinite(decode[part * 2 + 1])) {
+            return decode[part * 2] + normalized * (decode[part * 2 + 1] - decode[part * 2]);
+          }
+          return turned ? 1 - normalized : normalized;
+        }));
       out.set(colour, at);
       out[at + 3] = 255;
     }
   }
-  // How see-through it is, as a picture with a clear background brings along.
-  const mask = file.stream(dict.get("SMask"));
+  // How see-through it is, as a picture with a clear background brings along (not on a stencil or another mask).
+  const mask = allowSoftMask && !stencil ? file.stream(dict.get("SMask")) : null;
   if (mask && file.number(mask.dict.get("Width")) === width && file.number(mask.dict.get("Height")) === height) {
-    const { data: alpha, jpeg } = file.data(mask);
-    if (!jpeg) {
-      const maskBits = file.number(mask.dict.get("BitsPerComponent"), 8);
-      if ([1, 2, 4, 8, 16].includes(maskBits)) {
-        const maskRow = Math.ceil((width * maskBits) / 8);
-        const maskMost = 2 ** Math.min(maskBits, 8) - 1;
-        const maskDecode = file.numbers(mask.dict.get("Decode"));
-        const maskTurned = maskDecode.length >= 2 && maskDecode[0] > maskDecode[1];
-        const maskRows = Math.min(height, Math.ceil(alpha.length / maskRow));
-        for (let y = 0; y < maskRows; y += 1) {
-          for (let x = 0; x < width; x += 1) {
-            const raw = maskBits === 8 ? alpha[y * maskRow + x] : maskBits === 16 ? alpha[y * maskRow + x * 2] : (alpha[y * maskRow + ((x * maskBits) >> 3)] >> (8 - maskBits - ((x * maskBits) & 7))) & maskMost;
-            const v = raw === undefined ? 1 : maskTurned ? 1 - raw / maskMost : raw / maskMost;
-            out[(y * width + x) * 4 + 3] = Math.round(255 * Math.min(1, Math.max(0, v)));
+    try {
+      const { data: alpha, jpeg } = file.data(mask);
+      if (!jpeg) {
+        const maskBits = file.number(mask.dict.get("BitsPerComponent"), 8);
+        if ([1, 2, 4, 8, 16].includes(maskBits)) {
+          const maskRow = Math.ceil((width * maskBits) / 8);
+          const maskMost = 2 ** Math.min(maskBits, 8) - 1;
+          const maskRange = decodeRange(file, mask.dict);
+          const maskMatte = matteRgb(file, mask.dict);
+          const maskRows = Math.min(height, Math.ceil(alpha.length / maskRow));
+          for (let y = 0; y < maskRows; y += 1) {
+            for (let x = 0; x < width; x += 1) {
+              const raw = maskBits === 8 ? alpha[y * maskRow + x] : maskBits === 16 ? alpha[y * maskRow + x * 2] : (alpha[y * maskRow + ((x * maskBits) >> 3)] >> (8 - maskBits - ((x * maskBits) & 7))) & maskMost;
+              const v = raw === undefined ? 1 : maskRange ? maskRange[0] + (raw / maskMost) * (maskRange[1] - maskRange[0]) : raw / maskMost;
+              const a = Math.round(255 * Math.min(1, Math.max(0, v)));
+              const px = (y * width + x) * 4;
+              out[px + 3] = a;
+              if (maskMatte && a > 0) {
+                for (let c = 0; c < 3; c += 1) out[px + c] = Math.round(maskMatte[c] + ((out[px + c] - maskMatte[c]) * 255) / a);
+              }
+            }
           }
         }
       }
+    } catch (error) {
+      if (!(error instanceof PdfPictureError)) throw error;
     }
   }
   return { width, height, data: out };
 }
 
 /** What hides a part of a picture, as a photo with its background taken away has it, unless pixelsOf has worked it in. */
-function maskOf(file: PdfFile, { dict }: PdfStream, jpeg: boolean): PlainPdfImage | undefined {
+function maskOf(file: PdfFile, { dict }: PdfStream, jpeg: boolean): PdfImageMask | undefined {
+  if (file.get(dict.get("ImageMask")) === true) return undefined;
   const soft = file.stream(dict.get("SMask"));
   const mask = soft ?? file.stream(dict.get("Mask"));
   if (!mask) return undefined;
   const same = ["Width", "Height"].every((key) => file.number(mask.dict.get(key)) === file.number(dict.get(key)));
-  const own = file.data(mask);
-  if (soft && !jpeg && !own.jpeg && same) return undefined;
-  return own.jpeg ? { jpeg: own.data } : pixelsOf(file, mask, own.data, [255, 255, 255]);
+  try {
+    const own = file.data(mask);
+    if (soft && !jpeg && !own.jpeg && same) return undefined;
+    const matte = soft ? matteRgb(file, mask.dict) : undefined;
+    if (own.jpeg) {
+      const range = decodeRange(file, mask.dict);
+      const decode = range && (range[0] !== 0 || range[1] !== 1) ? range : undefined;
+      return { jpeg: own.data, ...(decode ? { decode } : {}), ...(matte ? { matte } : {}) };
+    }
+    return { ...pixelsOf(file, mask, own.data, [255, 255, 255], false), ...(matte ? { matte } : {}) };
+  } catch (error) {
+    if (error instanceof PdfPictureError) return undefined;
+    throw error;
+  }
 }
 
 /** The size of a PDF's first page in mm, and how it is drawn. */
@@ -556,6 +600,7 @@ export function readPdfPage(bytes: Uint8Array): PdfPage {
     let drawn = 0;
     let covered = 0;
     let skippedInline = false;
+    const loaded = new Map<PdfStream, Map<string, CanvasImageSource>>();
     type State = { matrix: Matrix; fill: [number, number, number]; line: [number, number, number]; width: number };
     const run = async (content: Uint8Array, resources: PdfDict, start: State, depth: number) => {
       const reader = new PdfReader(latin(content), content);
@@ -669,9 +714,20 @@ export function readPdfPage(bytes: Uint8Array): PdfPage {
               canvas.restore();
               canvas.beginPath();
             } else if (kind === "Image") {
-              const { data, jpeg } = file.data(stream);
-              const mask = maskOf(file, stream, jpeg);
-              const picture = await load({ ...(jpeg ? { jpeg: data } : pixelsOf(file, stream, data, state.fill)), ...(mask ? { mask } : {}) });
+              const stencil = file.get(stream.dict.get("ImageMask")) === true;
+              const key = stencil ? state.fill.join(",") : "";
+              let byFill = loaded.get(stream);
+              let picture = byFill?.get(key);
+              if (!picture) {
+                const { data, jpeg } = file.data(stream);
+                const mask = maskOf(file, stream, jpeg);
+                picture = await load({ ...(jpeg ? { jpeg: data } : pixelsOf(file, stream, data, state.fill)), ...(mask ? { mask } : {}) });
+                if (!byFill) {
+                  byFill = new Map();
+                  loaded.set(stream, byFill);
+                }
+                byFill.set(key, picture);
+              }
               canvas.save();
               // A picture fills the square from 0 to 1, its first row at the top.
               canvas.transform(1, 0, 0, -1, 0, 1);
