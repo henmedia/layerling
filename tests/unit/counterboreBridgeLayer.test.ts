@@ -4,7 +4,7 @@ import { maxScrewHoleBridge, normalizeScrewHoleBridge, screwHoleOutlines, screwH
 import { meshForShape } from "@/lib/editorMeshCore";
 import { buildGroupedShapeFromSelection } from "@/lib/editorBooleans";
 import { rememberManifoldRuntime } from "@/lib/manifoldHandle";
-import { checkPrint } from "@/lib/printCheck";
+import { bridgeLayersOf, checkPrint } from "@/lib/printCheck";
 import { shapeGeometrySignature } from "@/components/workplane/viewportShapeObjects";
 import { analyzeTriangleSoup } from "@/lib/svgImport";
 import { editorHistoryEntry } from "@/lib/editorHistory";
@@ -140,6 +140,27 @@ describe("a bridged counterbore's mesh", () => {
       const made = await group(box("plate", {}), bore());
       expect(await thin({ ...made, ...stretch })).toEqual([]);
       expect(await thin(await group({ ...made, ...stretch }, box("far", { x: 80, size: 10, width: 10, depth: 10 })))).toEqual([]);
+    });
+
+    it("in a stretched bundle, its bore a hole or the whole bundle one", async () => {
+      const plate = box("plate", { width: 50, depth: 50, size: 50, height: 18 });
+      const bundle = (hole: boolean, boreHole: boolean) => ({
+        ...box("bundle", { size: 9.6, width: 9.6, depth: 9.6, height: 18, hole }), kind: "mesh", groupOperation: "bundle",
+        groupedBaseWidth: 6.4, groupedBaseDepth: 6.4, groupedBaseHeight: 12, groupedShapes: [bore({ x: 0, z: 0, hole: boreHole })],
+      }) as WorkplaneShape;
+      expect(await thin(plate, bundle(false, true))).toEqual([]);
+      expect(await thin(plate, bundle(true, false))).toEqual([]);
+    });
+
+    it("but not where the bore cuts nothing", async () => {
+      const holes = await group(bore(), bore({ id: "second", x: -9 }));
+      expect(bridgeLayersOf([holes])).toHaveLength(holes.hole ? 2 : 0);
+      expect(bridgeLayersOf([{ ...holes, hole: true }])).toHaveLength(2);
+      expect(bridgeLayersOf([{ ...holes, hole: false }])).toHaveLength(0);
+      const made = await group(box("plate", {}), bore());
+      expect(bridgeLayersOf([made])).toHaveLength(1);
+      expect(bridgeLayersOf([{ ...made, groupedShapes: made.groupedShapes!.map((part) => ({ ...part, hidden: part.kind === "counterbore" })) }])).toHaveLength(0);
+      expect(bridgeLayersOf([{ ...made, hidden: true }, bore({ hidden: true }), bore({ hole: false })])).toHaveLength(0);
     });
 
     it.each([

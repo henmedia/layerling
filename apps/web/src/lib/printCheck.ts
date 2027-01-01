@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { MeshBVH } from "three-mesh-bvh";
 import { BREAKAWAY_FOOT_MM, standsOnBreakawayBase } from "@/lib/breakawayBase";
 import { clearanceBoxesNear, clearanceCheckShapes, clearancePartName, closestPointGeometry, closestPointsBetweenGeometries, rightWayRound, separateParts, type ClearanceBox, type ClearanceVec3 } from "@/lib/clearanceCheck";
-import { disposeManifold, exportBundleScopeOf, shapeToManifoldSolid, visibleExportShapes } from "@/lib/editorBooleans";
+import { disposeManifold, exportBundleScopeOf, shapeToManifoldSolid } from "@/lib/editorBooleans";
 import { CUTTER_LATERAL_PADDING, getManifoldRuntime, importedMeshWorldPositions, localGroupBounds, meshForShape } from "@/lib/editorMeshCore";
 import { mergeStraddlingOpenCorners, weldFlatOnGrid, weldOnGrid } from "@/lib/gridWeld";
 import { groupedContentScale } from "@/lib/groupScale";
@@ -166,14 +166,17 @@ export function bridgeLayersOf(source: readonly WorkplaneShape[]): BridgeLayer[]
   const bridged = (shape: WorkplaneShape): boolean => (shape.groupedShapes?.length ? shape.groupedShapes.some(bridged) : shape.kind === "counterbore" && Boolean(shape.screwHoleBridge));
   const layers: BridgeLayer[] = [];
   const visit = (shape: WorkplaneShape, parent: THREE.Matrix4 | null, cuts: boolean) => {
-    if (!bridged(shape)) return;
+    if (shape.hidden || !bridged(shape)) return;
     const toWorld = parent ? parent.clone().multiply(paintBodyMatrix(shape)) : paintBodyMatrix(shape);
     const children = shape.groupedShapes;
     if (children?.length) {
       toWorld.multiply(new THREE.Matrix4().makeScale(...groupedContentScale(shape, localGroupBounds(children))));
-      // In a group that is a hole the solid parts cut and its holes leave material, unless it holds nothing but holes.
-      const onlyHoles = cuts && children.every((child) => child.hole);
-      children.forEach((child) => visit(child, toWorld, onlyHoles || Boolean(child.hole) !== cuts));
+      // In a group that is a hole the solid parts cut and its holes leave material; one of nothing but holes is the body
+      // they make together. A bundle's parts stay by themselves: its holes cut, and every part does when it is one.
+      const bundle = shape.groupOperation === "bundle";
+      const allHoles = children.every((child) => child.hole);
+      const childCuts = (child: WorkplaneShape) => (bundle ? cuts || Boolean(child.hole) : allHoles ? cuts : Boolean(child.hole) !== cuts);
+      children.forEach((child) => visit(child, toWorld, childCuts(child)));
       return;
     }
     if (!cuts) return;
@@ -192,7 +195,7 @@ export function bridgeLayersOf(source: readonly WorkplaneShape[]): BridgeLayer[]
       alongZ: slot && !slot.alongX ? slot.length / 2 : 0,
     });
   };
-  visibleExportShapes(source).visible.forEach((shape) => visit(shape, null, Boolean(shape.hole)));
+  source.forEach((shape) => visit(shape, null, Boolean(shape.hole)));
   return layers;
 }
 
