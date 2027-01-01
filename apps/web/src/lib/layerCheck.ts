@@ -37,7 +37,8 @@ import type { WorkplaneShape } from "@/types/layerling";
  * below lies just as near as the slope's own. Another part carries only what it lies directly under with less than a
  * layer of air between them, as a support or a table does. Parts that touch are one part (lib/layerCheckParts.ts).
  *
- * Places under 0.05 mm² are not rated (a tip, a top layer, the slivers rounding leaves). The same thing found on layer
+ * Places under 0.05 mm² are not rated (a tip, a top layer, the slivers rounding leaves); of a slope just past the angle
+ * the whole step over the layer below counts for that, not the sliver of it that reaches out too far. The same thing found on layer
  * after layer at the same place makes one finding. Everything is measured with Manifold's cross-sections, z up.
  */
 
@@ -46,9 +47,9 @@ export type LayerCheckOptions = {
   layerHeight: number;
   /** The nozzle, mm: a wall needs two lines of it. */
   nozzle: number;
-  /** Overhangs steeper than this (degrees from the vertical) are a hint ... */
+  /** From this angle on (degrees from the vertical; one right at it is none yet, see ANGLE_TOLERANCE) an overhang is a hint ... */
   overhangHint: number;
-  /** ... and steeper than this a problem. */
+  /** ... and from this one on, one right at it too, a problem. */
   overhangProblem: number;
   /** A bridge spanning more than this, mm, is a hint. */
   bridgeSpan: number;
@@ -89,6 +90,17 @@ const ADHESION_MM2_PER_MM = 0.5;
 const ADHESION_MIN_MM2 = 10;
 /** A place reaching out this steeply or more (degrees from the vertical) counts as flat: a bridge or unsupported. */
 const FLAT_DEGREES = 80;
+/**
+ * A slope this much (degrees) past the angle of a hint still lies on it: a 45 degree chamfer of a rounded mesh is none
+ * that hangs over, as the overhang hatching has it too (OVERHANG_ANGLE_TOLERANCE, lib/overhangLimits.ts).
+ */
+const ANGLE_TOLERANCE = 0.5;
+/** What of a slope just past the limit sticks out of its layer is a sliver: below this (mm²) it is rounding. */
+const SLIVER_MIN_MM2 = 1e-3;
+/** Such a sliver runs along the slope, this many times as long as the layer may reach out. Shorter, it is the corner of a slope at the limit. */
+const SLIVER_REACHES = 4;
+/** A slope that only slivers tell of must go on this high (mm): a layer or two of it print as well as the limit does. */
+const SLIVER_MIN_HEIGHT = 1;
 /** A flat place held on this much of its rim or more is a bridge (a ceiling), not a ledge. */
 const BRIDGE_RIM_SHARE = 0.45;
 /** A thin wall is at least this many times as long as it is thick: a small round top is no wall. */
@@ -257,6 +269,8 @@ type Raw = {
   part: Rect | null;
   /** Exact reach (mm) that produced `value` for an overhang run, to skip bisection on later layers covered within it. */
   maxD?: number;
+  /** Only a sliver of it sticks out too far (see SLIVER_REACHES); a run that is nothing else must go on for some height. */
+  sliver?: boolean;
 };
 
 type Run = Omit<Raw, "layer" | "polygons" | "centroid"> & {
@@ -346,6 +360,8 @@ type Stand = {
    * has nothing under it lies a face looking down, between the middles of the two layers.
    */
   hanging: Float64Array;
+  /** The share of it in faces past the overhang limit: where there is enough, a sliver that sticks out is looked at too. */
+  steep: Float64Array;
   /** Every face between the middles of the two layers stands exactly upright: both are cut to the same outline. */
   upright: Uint8Array;
   /** The last layer whose walls were looked at has hardly anything thinner than the minimum wall. */
@@ -355,19 +371,22 @@ type Stand = {
 /** Parts of which none stands near another, cut on their own where the design has parts near each other. */
 type PartSet = {
   solid: ManifoldSolid;
-  parts: Array<{ box: Rect; hanging: Float64Array }>;
+  parts: Array<{ box: Rect; hanging: Float64Array; steep: Float64Array }>;
   /** Its cut in the layer looked at last. */
   cut: { index: number; section: CrossSection; islands: CutIslands } | null;
 };
 
-/** Places of `parts` that reach out over what carries them: `reach` is what does, grown by how far a layer may reach. */
-type Loose = { cut: CrossSection; cutIslands: CutIslands; loose: CrossSection; reach: CrossSection | null; below: CrossSection | null; belowIslands: CutIslands; parts: ReadonlyArray<{ box: Rect }> };
+/**
+ * Places of `parts` that reach out over what carries them: `reach` is what does, grown by how far a layer may reach.
+ * `steep`: some of their faces here are past the overhang limit, so slivers count as well.
+ */
+type Loose = { steep: boolean; cut: CrossSection; cutIslands: CutIslands; loose: CrossSection; reach: CrossSection | null; below: CrossSection | null; belowIslands: CutIslands; parts: ReadonlyArray<{ box: Rect }> };
 
 /** With more shells than this, or more figures than this for all layers, the whole design is one stand. */
 const STAND_SHELLS = 3000;
 const STAND_FIGURES = 4_000_000;
 
-function standsOf(up: ManifoldSolid, shells: readonly ManifoldSolid[], layerHeight: number, count: number, apart: number): Stand[] {
+function standsOf(up: ManifoldSolid, shells: readonly ManifoldSolid[], layerHeight: number, count: number, apart: number, steeper: number): Stand[] {
   type Pile = { shells: ManifoldSolid[]; box: Rect };
   let piles: Pile[] = shells.map((shell) => {
     const { min, max } = shell.boundingBox();
@@ -390,11 +409,13 @@ function standsOf(up: ManifoldSolid, shells: readonly ManifoldSolid[], layerHeig
     const { min, max } = up.boundingBox();
     piles = [{ shells: [up], box: { min: [min[0], min[1]], max: [max[0], max[1]] } }];
   }
-  return piles.map((pile) => ({ box: pile.box, ...facesBetweenLayers(pile.shells, layerHeight, count), wallsFine: false }));
+  return piles.map((pile) => ({ box: pile.box, ...facesBetweenLayers(pile.shells, layerHeight, count, steeper), wallsFine: false }));
 }
 
-function facesBetweenLayers(shells: readonly ManifoldSolid[], layerHeight: number, count: number) {
+/** `steeper`: the downward share of a face's normal from which on it is past the overhang limit. */
+function facesBetweenLayers(shells: readonly ManifoldSolid[], layerHeight: number, count: number, steeper: number) {
   const hanging = new Float64Array(count + 1);
+  const steep = new Float64Array(count + 1);
   const leaning = new Int32Array(count + 1);
   for (const shell of shells) {
     const mesh = shell.getMesh();
@@ -417,19 +438,27 @@ function facesBetweenLayers(shells: readonly ManifoldSolid[], layerHeight: numbe
       const area = (-turn / 2) * Math.min(1, (2 * (layerHeight + 2 * room)) / Math.max(1e-9, high - low));
       hanging[from] += area;
       hanging[to + 1] -= area;
+      const ux = at[b] - at[a], uy = at[b + 1] - at[a + 1], uz = at[b + 2] - at[a + 2];
+      const vx = at[c] - at[a], vy = at[c + 1] - at[a + 1], vz = at[c + 2] - at[a + 2];
+      if (-turn <= steeper * Math.hypot(uy * vz - uz * vy, uz * vx - ux * vz, turn)) continue;
+      steep[from] += area;
+      steep[to + 1] -= area;
     }
     disposeManifold(mesh);
   }
   const upright = new Uint8Array(count);
   let faces = 0;
   let area = 0;
+  let past = 0;
   for (let layer = 0; layer < count; layer += 1) {
     faces += leaning[layer];
     area += hanging[layer];
     hanging[layer] = area;
+    past += steep[layer];
+    steep[layer] = past;
     upright[layer] = faces === 0 ? 1 : 0;
   }
-  return { hanging, upright };
+  return { hanging, steep, upright };
 }
 
 /** The separate shells of the body (z up): decomposed as a whole, or group by group where the groups lie apart. */
@@ -673,7 +702,8 @@ export function checkLayersOfSolid(
     }
     result.layerHeight = layerHeight;
     const count = top > 0 ? Math.max(1, Math.ceil((top - topRounding(layerHeight)) / layerHeight)) : 0;
-    const hintReach = layerHeight * Math.tan(((options.overhangHint + 0.5) * Math.PI) / 180);
+    const hintReach = layerHeight * Math.tan(((options.overhangHint + ANGLE_TOLERANCE) * Math.PI) / 180);
+    const steeper = Math.sin(((options.overhangHint + ANGLE_TOLERANCE) * Math.PI) / 180);
     const flatReach = layerHeight * Math.tan((FLAT_DEGREES * Math.PI) / 180);
     const erode = (minimumWall / 2) * 0.98;
     const lowest = Math.max(0, z0);
@@ -682,7 +712,7 @@ export function checkLayersOfSolid(
       lowestLayer += 1;
     }
 
-    const stands = standsOf(up, shells, layerHeight, count, hintReach + 0.25);
+    const stands = standsOf(up, shells, layerHeight, count, hintReach + 0.25, steeper);
     // The parts each held against themselves: in one cut where they stand apart, else in a cut for each set of them.
     let parts: LayerPart[] = [];
     let sets: PartSet[] = [];
@@ -697,7 +727,10 @@ export function checkLayersOfSolid(
           sets = apart.map((set) => {
             const solid = keep(runtime.Manifold.union(set.flatMap((part) => part.solids())));
             lasting.add(solid);
-            return { solid, parts: set.map((part) => ({ box: part.box, hanging: facesBetweenLayers(part.shells, layerHeight, count).hanging })), cut: null };
+            return { solid, parts: set.map((part) => {
+              const { hanging, steep } = facesBetweenLayers(part.shells, layerHeight, count, steeper);
+              return { box: part.box, hanging, steep };
+            }), cut: null };
           });
           // A set the kernel could not join would be cut to nothing, and its findings lost.
           if (sets.some(({ solid }) => solid.status() !== "NoError" || solid.isEmpty())) {
@@ -761,10 +794,14 @@ export function checkLayersOfSolid(
       }
       return found;
     };
+    /** From how much on what sticks out is looked at: where faces here are past the limit, a sliver says so. */
+    const leastLoose = (steep: boolean) => (steep ? Math.min(SLIVER_MIN_MM2, options.minArea) : options.minArea);
+    const steepAt = (index: number) => ({ steep }: { steep: Float64Array }) => steep[index] >= options.minArea;
     /** What reaches out in this layer of the parts of one set. */
     const looseOfSet = (set: PartSet, index: number, height: number): Loose | null => {
       const hanging = set.parts.filter((part) => part.hanging[index] >= options.minArea * 0.5);
       if (!hanging.length) return null;
+      const steep = hanging.some(steepAt(index));
       const own = cutOfSet(set, index - 1, previousMiddle);
       set.cut = cutOfSet(set, index, height);
       const cut = cutOf(set.cut.section, set.cut.islands, hanging, set.parts.length);
@@ -773,7 +810,7 @@ export function checkLayersOfSolid(
       let belowIslands = own.islands;
       let reach = below ? grown(cutOf(below, belowIslands, hanging, set.parts.length)) : null;
       let loose = reach ? keep(cut.subtract(reach)) : cut;
-      if (loose.area() < options.minArea) return null;
+      if (loose.area() < leastLoose(steep)) return null;
       // Another part carries what it lies directly under; a sliver of it, less than a quarter of a line wide, does not.
       if (previous && previousArea > 0) {
         const others = keep(keep(runtime.CrossSection.compose(previousIslands.near(...hanging.map(({ box }) => box)))).intersect(cut));
@@ -786,7 +823,7 @@ export function checkLayersOfSolid(
           belowIslands = new CutIslands(below.decompose().map(keep));
         }
       }
-      return { cut, cutIslands: set.cut.islands, loose, reach, below, belowIslands, parts: set.parts };
+      return { steep, cut, cutIslands: set.cut.islands, loose, reach, below, belowIslands, parts: set.parts };
     };
     const open: Run[] = [];
     const closed: Run[] = [];
@@ -802,6 +839,7 @@ export function checkLayersOfSolid(
         sameLayer.area += raw.area;
         sameLayer.layerArea += raw.area;
         sameLayer.value = KEEP_LOWEST.has(raw.kind) ? Math.min(sameLayer.value, raw.value) : Math.max(sameLayer.value, raw.value);
+        sameLayer.sliver &&= raw.sliver;
         if (raw.maxD !== undefined) sameLayer.maxD = Math.max(sameLayer.maxD ?? 0, raw.maxD);
         if (raw.level === "problem") sameLayer.level = "problem";
         sameLayer.rect = [Math.min(sameLayer.rect[0], raw.rect[0]), Math.min(sameLayer.rect[1], raw.rect[1]), Math.max(sameLayer.rect[2], raw.rect[2]), Math.max(sameLayer.rect[3], raw.rect[3])];
@@ -815,7 +853,7 @@ export function checkLayersOfSolid(
       const run = open.find((candidate) => candidate.kind === raw.kind && candidate.to === raw.layer - 1 && candidate.part === raw.part && rectsTouch(candidate.rect, raw.rect, 1));
       if (!run) {
         open.push({
-          kind: raw.kind, level: raw.level, area: raw.area, layerArea: raw.area, peak: raw.area, value: raw.value, unit: raw.unit, rect: [...raw.rect], from: raw.layer, to: raw.layer, group: raw.group, part: raw.part,
+          kind: raw.kind, level: raw.level, area: raw.area, layerArea: raw.area, peak: raw.area, value: raw.value, unit: raw.unit, rect: [...raw.rect], from: raw.layer, to: raw.layer, group: raw.group, part: raw.part, sliver: raw.sliver,
           ...(raw.maxD !== undefined ? { maxD: raw.maxD } : {}),
           regions: [region], sum: [raw.centroid[0] * raw.area, raw.centroid[1] * raw.area, region.z * raw.area],
         });
@@ -827,6 +865,7 @@ export function checkLayersOfSolid(
       run.layerArea = raw.area;
       run.area += raw.area;
       run.value = KEEP_LOWEST.has(raw.kind) ? Math.min(run.value, raw.value) : Math.max(run.value, raw.value);
+      run.sliver &&= raw.sliver;
       if (raw.maxD !== undefined) run.maxD = Math.max(run.maxD ?? 0, raw.maxD);
       if (raw.level === "problem") run.level = "problem";
       run.rect = [Math.min(run.rect[0], raw.rect[0]), Math.min(run.rect[1], raw.rect[1]), Math.max(run.rect[2], raw.rect[2]), Math.max(run.rect[3], raw.rect[3])];
@@ -878,10 +917,10 @@ export function checkLayersOfSolid(
           const cut = cutOf(section, islandsHere, hanging);
           const below: CrossSection | null = previous && previousArea > 0 ? previous : null;
           const reach = below ? keep(cutOf(below, previousIslands, hanging).offset(hintReach, "Round", 2, 32)) : null;
-          reaching.push({ cut, cutIslands: islandsHere, loose: reach ? keep(cut.subtract(reach)) : cut, reach, below, belowIslands: previousIslands, parts });
+          reaching.push({ steep: hanging.some(steepAt(index)), cut, cutIslands: islandsHere, loose: reach ? keep(cut.subtract(reach)) : cut, reach, below, belowIslands: previousIslands, parts });
         }
         for (const found of reaching) {
-          if (found && found.loose.area() >= options.minArea) {
+          if (found && found.loose.area() >= leastLoose(found.steep)) {
             const { cut, cutIslands, loose, reach, below, belowIslands, parts: own } = found;
             // The box of the layer below, read once when the first place of this layer needs it.
             let belowBox: Rect | null = null;
@@ -894,7 +933,8 @@ export function checkLayersOfSolid(
             };
             for (const place of loose.decompose().map(keep)) {
               const placeArea = place.area();
-              if (placeArea < options.minArea) continue;
+              const sliver = placeArea < options.minArea;
+              if (sliver && (placeArea < leastLoose(found.steep) || perimeterOf(flatten(place)) / 2 < SLIVER_REACHES * hintReach)) continue;
               // The lowest layer of a floating part: the floating finding says it already.
               if (!below && index === lowestLayer) continue;
               const pb = floating.length || own.length > 1 ? place.bounds() : null;
@@ -907,6 +947,7 @@ export function checkLayersOfSolid(
               const rim = below ? keep(keep(place.offset(0.05, "Round", 2, 16)).subtract(place)) : null;
               const held = rim ? keep(rim.intersect(nearOf(reach!, reachIslands, rim.bounds()))) : null;
               if (!below || !rim || !held || !(held.area() > 1e-5)) {
+                if (sliver) continue;
                 report(rawOf("unsupported", "problem", layer, place, placeArea, 90, "deg", onPart, undefined, undefined, pb ?? undefined));
                 continue;
               }
@@ -946,6 +987,7 @@ export function checkLayersOfSolid(
                 const localCut = nearOf(cut, cutIslands, b);
                 return Math.max(placeArea, keep(keep(keep(place.offset(hintReach + 0.02, "Round", 2, 32)).intersect(localCut)).subtract(near)).area());
               };
+              if (sliver && overhangStepArea() < options.minArea) continue;
               let probeCovered: boolean | undefined;
               if (existingOverhang?.maxD !== undefined && existingOverhang.maxD > hintReach && existingOverhang.maxD < flatReach) {
                 let bound = probe;
@@ -963,7 +1005,7 @@ export function checkLayersOfSolid(
                   const ok = coveredBy(near, bound);
                   if (bound === probe) probeCovered = ok;
                   if (ok) {
-                    report(rawOf("overhang", existingOverhang.level, layer, place, overhangStepArea(), existingOverhang.value, "deg", onPart, undefined, undefined, b, placeArea));
+                    report({ ...rawOf("overhang", existingOverhang.level, layer, place, overhangStepArea(), existingOverhang.value, "deg", onPart, undefined, undefined, b, placeArea), sliver });
                     continue;
                   }
                 }
@@ -1003,6 +1045,7 @@ export function checkLayersOfSolid(
               }
               const overhangRaw = rawOf("overhang", angle > options.overhangProblem ? "problem" : "hint", layer, place, overhangStepArea(), angle, "deg", onPart, undefined, undefined, b, placeArea);
               overhangRaw.maxD = d;
+              overhangRaw.sliver = sliver;
               report(overhangRaw);
             }
           }
@@ -1169,6 +1212,7 @@ export function checkLayersOfSolid(
       const zFrom = (run.from - 1) * layerHeight;
       const zTo = Math.min(top, run.to * layerHeight);
       if (run.kind === "smallIsland" && zTo - zFrom < SMALL_ISLAND_MIN_HEIGHT - 1e-6) continue;
+      if (run.sliver && zTo - zFrom < SLIVER_MIN_HEIGHT - 1e-6) continue;
       const weight = Math.max(1e-9, run.area);
       const point = scenePoint(run.sum[0] / weight, run.sum[1] / weight, run.sum[2] / weight);
       const action = run.kind === "overhang" ? "layFlat" : run.kind === "unsupported" || run.kind === "bridge" ? "supportRib" : undefined;
