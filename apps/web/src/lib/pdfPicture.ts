@@ -372,18 +372,22 @@ class PdfFile {
 
   /** The first page, with what it takes over from the page tree above it. */
   firstPage(): PdfDict {
-    const inherited: PdfDict = new Map();
-    let node = this.dict(this.dict(this.root).get("Pages"));
-    for (let depth = 0; depth < 50 && node.size; depth += 1) {
-      for (const key of ["Resources", "MediaBox", "CropBox", "Rotate"]) if (node.has(key)) inherited.set(key, node.get(key)!);
-      const kids = this.list(node.get("Kids"));
-      if (!kids.length) {
-        if (node.has("Kids")) break;
-        return new Map([...inherited, ...node]);
+    const visited = new Set<PdfDict>();
+    const find = (node: PdfDict, inherited: PdfDict, depth: number): PdfDict | null => {
+      if (depth >= 50 || !node.size || visited.has(node)) return null;
+      visited.add(node);
+      const next = new Map(inherited);
+      for (const key of ["Resources", "MediaBox", "CropBox", "Rotate"]) if (node.has(key)) next.set(key, node.get(key)!);
+      if (!node.has("Kids")) return new Map([...next, ...node]);
+      for (const kid of this.list(node.get("Kids"))) {
+        const found = find(this.dict(kid), next, depth + 1);
+        if (found) return found;
       }
-      // A branch without pages is passed over.
-      node = this.dict(kids.find((kid) => { const child = this.dict(kid); return child.size > 0 && !(child.has("Kids") && !this.list(child.get("Kids")).length); }));
-    }
+      return null;
+    };
+    const rootPages = this.dict(this.dict(this.root).get("Pages"));
+    const first = find(rootPages, new Map(), 0);
+    if (first) return first;
     for (const value of this.values.values()) if (value instanceof Map && this.name(value.get("Type")) === "Page") return value;
     throw new PdfPictureError("broken");
   }
@@ -476,7 +480,23 @@ function pixelsOf(file: PdfFile, stream: PdfStream, data: Uint8Array, ink: [numb
   const mask = file.stream(dict.get("SMask"));
   if (mask && file.number(mask.dict.get("Width")) === width && file.number(mask.dict.get("Height")) === height) {
     const { data: alpha, jpeg } = file.data(mask);
-    if (!jpeg && file.number(mask.dict.get("BitsPerComponent"), 8) === 8) for (let index = 0; index < width * height; index += 1) out[index * 4 + 3] = alpha[index] ?? 255;
+    if (!jpeg) {
+      const maskBits = file.number(mask.dict.get("BitsPerComponent"), 8);
+      if ([1, 2, 4, 8, 16].includes(maskBits)) {
+        const maskRow = Math.ceil((width * maskBits) / 8);
+        const maskMost = 2 ** Math.min(maskBits, 8) - 1;
+        const maskDecode = file.numbers(mask.dict.get("Decode"));
+        const maskTurned = maskDecode.length >= 2 && maskDecode[0] > maskDecode[1];
+        const maskRows = Math.min(height, Math.ceil(alpha.length / maskRow));
+        for (let y = 0; y < maskRows; y += 1) {
+          for (let x = 0; x < width; x += 1) {
+            const raw = maskBits === 8 ? alpha[y * maskRow + x] : maskBits === 16 ? alpha[y * maskRow + x * 2] : (alpha[y * maskRow + ((x * maskBits) >> 3)] >> (8 - maskBits - ((x * maskBits) & 7))) & maskMost;
+            const v = raw === undefined ? 1 : maskTurned ? 1 - raw / maskMost : raw / maskMost;
+            out[(y * width + x) * 4 + 3] = Math.round(255 * Math.min(1, Math.max(0, v)));
+          }
+        }
+      }
+    }
   }
   return { width, height, data: out };
 }
@@ -504,7 +524,9 @@ export function readPdfPage(bytes: Uint8Array): PdfPage {
   const media = boxOf("MediaBox") ?? { left: 0, bottom: 0, right: 612, top: 792 };
   const crop = boxOf("CropBox") ?? media;
   const box = { left: Math.max(media.left, crop.left), bottom: Math.max(media.bottom, crop.bottom), right: Math.min(media.right, crop.right), top: Math.min(media.top, crop.top) };
-  const mm = (25.4 / 72) * Math.max(1e-3, file.number(page.get("UserUnit"), 1));
+  const userUnit = page.has("UserUnit") ? file.number(page.get("UserUnit"), 0) : 1;
+  if (!(userUnit > 0)) throw new PdfPictureError("broken");
+  const mm = (25.4 / 72) * userUnit;
   const across = (box.right - box.left) * mm;
   const up = (box.top - box.bottom) * mm;
   if (!(across >= 1 && up >= 1) || across > 10000 || up > 10000) throw new PdfPictureError("broken");
@@ -518,6 +540,7 @@ export function readPdfPage(bytes: Uint8Array): PdfPage {
     let steps = 0;
     let drawn = 0;
     let covered = 0;
+    let skippedInline = false;
     type State = { matrix: Matrix; fill: [number, number, number]; line: [number, number, number]; width: number };
     const run = async (content: Uint8Array, resources: PdfDict, start: State, depth: number) => {
       const reader = new PdfReader(latin(content), content);
@@ -610,6 +633,7 @@ export function readPdfPage(bytes: Uint8Array): PdfPage {
           case "b*": canvas.closePath(); open = false; paint("evenodd", true); break;
           case "ID": {
             // A small picture written into the page itself is passed over.
+            skippedInline = true;
             const end = /[\0\t\n\f\r ]EI(?=[\0\t\n\f\r ]|$)/g;
             end.lastIndex = reader.at;
             reader.at = end.exec(reader.text) ? end.lastIndex : reader.text.length;
@@ -668,7 +692,7 @@ export function readPdfPage(bytes: Uint8Array): PdfPage {
     canvas.transform(...whole);
     await run(content, file.dict(page.get("Resources")), { matrix: whole, fill: [0, 0, 0], line: [0, 0, 0], width: 1 }, 0);
     canvas.restore();
-    if (!drawn) throw new PdfPictureError("empty");
+    if (!drawn) throw new PdfPictureError(skippedInline ? "format" : "empty");
     return { pictures: Math.min(1, covered / (across * up * scale * scale)) };
   };
   return { width: turn % 2 ? up : across, height: turn % 2 ? across : up, draw };
