@@ -11179,7 +11179,7 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   "prop.bentTubeProfileHint": "Forma esterna del tubo: circolare, quadrato, esagono, ottagono, rettangolo piatto o canalina a U aperta.",
   "prop.bentTubeInnerProfileHint": "Forma dell'apertura interna; senza apertura, il tubo è pieno.",
   "prop.tubeBoreHoleHint": "Raggruppando con un altro corpo, l'interno del tubo taglia anche quel corpo.",
-  "prop.bentTubeSegmentHint": "Seleziona il tratto da regolare lungo il tubo piegato.",
+  "prop.bentTubeSegmentHint": "Seleziona il tratto da regolare lungo il tubo piegato. Anche un clic su un tratto del tubo selezionato lo sceglie.",
   "prop.threadRoleHint": "Passa tra una vite o barra esterna, un dado interno o un foro filettato.",
   "prop.threadProfileHint": "Forma della filettatura: a V per filettature metriche e in pollici, Whitworth per filettature gas G; trapezoidale e tonda si stampano in modo più affidabile.",
   "prop.threadHandHint": "Le filettature destrorse si serrano in senso orario; quelle sinistrorse in senso antiorario.",

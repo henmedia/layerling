@@ -1,3 +1,4 @@
+import { compareNames } from "@/lib/nameOrder";
 import { sliceStartSafe } from "@/lib/exportNames";
 import { storeFolderNameProblem, suggestStoreFolderName, STORE_FOLDER_NAME_LIMIT, type StoreFolderProblem } from "@/lib/storeFolderName";
 
@@ -102,7 +103,7 @@ export function folderOfDesign(folders: readonly DesignFolder[], folderId: strin
 
 /** The folders directly inside a folder (null: the top level), by name. */
 export function childFolders(folders: readonly DesignFolder[], parentId: string | null): DesignFolder[] {
-  return folders.filter((folder) => folder.parentId === parentId).sort((a, b) => a.name.localeCompare(b.name));
+  return folders.filter((folder) => folder.parentId === parentId).sort((a, b) => compareNames(a.name, b.name));
 }
 
 function compareOptionalTimeDesc(aTime: number | undefined, bTime: number | undefined): number {
@@ -115,7 +116,7 @@ function compareOptionalTimeDesc(aTime: number | undefined, bTime: number | unde
 
 /**
  * The order of browser folders on the start page (#3323):
- * - "name": A to Z,
+ * - "name": A to Z, numbers by their size (compareNames),
  * - "created": newest folder `createdAt` first,
  * - "recent" (default): newest `updatedAt` of any design inside the folder (recursively), falling back to
  *   `changedAt ?? createdAt` for empty folders.
@@ -127,9 +128,9 @@ export function sortDesignFolders<T extends DesignFolder>(
   designs: readonly { folderId?: string | null; updatedAt: number }[],
   mode: string,
 ): T[] {
-  if (mode === "name") return [...folders].sort((a, b) => a.name.localeCompare(b.name));
+  if (mode === "name") return [...folders].sort((a, b) => compareNames(a.name, b.name));
   if (mode === "created") {
-    return [...folders].sort((a, b) => compareOptionalTimeDesc(a.createdAt, b.createdAt) || a.name.localeCompare(b.name));
+    return [...folders].sort((a, b) => compareOptionalTimeDesc(a.createdAt, b.createdAt) || compareNames(a.name, b.name));
   }
   const byId = new Map(allFolders.map((folder) => [folder.id, folder]));
   const latestDesign = new Map<string, number>();
@@ -145,7 +146,7 @@ export function sortDesignFolders<T extends DesignFolder>(
     }
   }
   const folderTime = (folder: DesignFolder) => latestDesign.get(folder.id) ?? folder.changedAt ?? folder.createdAt;
-  return [...folders].sort((a, b) => compareOptionalTimeDesc(folderTime(a), folderTime(b)) || a.name.localeCompare(b.name));
+  return [...folders].sort((a, b) => compareOptionalTimeDesc(folderTime(a), folderTime(b)) || compareNames(a.name, b.name));
 }
 
 /**
@@ -163,8 +164,8 @@ export function sortSharedFolders<T extends { name: string; updatedAt?: number }
       const rankDiff = pinRank(a) - pinRank(b);
       if (rankDiff !== 0) return rankDiff;
     }
-    if (mode === "name") return a.name.localeCompare(b.name);
-    return compareOptionalTimeDesc(a.updatedAt, b.updatedAt) || a.name.localeCompare(b.name);
+    if (mode === "name") return compareNames(a.name, b.name);
+    return compareOptionalTimeDesc(a.updatedAt, b.updatedAt) || compareNames(a.name, b.name);
   });
 }
 

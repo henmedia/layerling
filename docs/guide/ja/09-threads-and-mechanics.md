@@ -144,7 +144,7 @@ G サイズは ISO 228-1 に沿ったウィット規格の平行管用ねじで�
 
 ## 曲がりパイプ
 
-{{ui:shape.bentTube}}は最大 12 個の区間（まっすぐな部分と、それに続く曲がり）でできています。それぞれの区間で{{ui:prop.bentTubeSegmentLength}}、{{ui:prop.bentTubeBendAngle}}、{{ui:prop.bentTubeBendRadius}}、{{ui:prop.bentTubeRoll}}を設定します。いま編集している区間はパイプの上でオレンジ色に光るので、順番を追いやすくなっています。ロール角 0° では作業平面の向きに曲がり、90° では上に向かって曲がります。断面の形は丸、四角、六角、八角から選べ、内側も同じ形にするか、中身のつまった状態にできます。パイプが自分自身にぶつかると、layerling が知らせてくれます。
+{{ui:shape.bentTube}}は最大 12 個の区間（まっすぐな部分と、それに続く曲がり）でできています。それぞれの区間で{{ui:prop.bentTubeSegmentLength}}、{{ui:prop.bentTubeBendAngle}}、{{ui:prop.bentTubeBendRadius}}、{{ui:prop.bentTubeRoll}}を設定します。いま編集している区間はパイプの上でオレンジ色に光るので、順番を追いやすくなっています。選択したパイプの区間をクリックすると、その区間を編集できます。ロール角 0° では作業平面の向きに曲がり、90° では上に向かって曲がります。断面の形は丸、四角、六角、八角から選べ、内側も同じ形にするか、中身のつまった状態にできます。パイプが自分自身にぶつかると、layerling が知らせてくれます。
 
 丸い断面では{{ui:prop.outerDiameter}}を、四角・六角・八角では{{ui:prop.bentTubeAcrossFlats}}を設定します。内側も同じ形のときは{{ui:prop.innerDiameter}}や{{ui:prop.bentTubeInnerAcrossFlats}}も表示され、入力すると{{ui:prop.bentTubeWall}}もそれに合わせて変わります。サイズの上には{{ui:prop.quality}}があり、丸い断面の角の数と曲がりをどれだけ細かく分けるかを決めます。{{ui:prop.bentTubeBendAngle}}が 0° の曲がりパイプはまっすぐなパイプになるので、この方法で四角いパイプ、六角パイプ、八角パイプも作れます。
 

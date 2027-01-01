@@ -11763,7 +11763,7 @@ export const MESSAGES_PL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "prop.bentTubeProfileHint": "Zewnętrzny kształt rury: okrągły, kwadratowy, sześciokątny, ośmiokątny, płaski prostokąt lub otwarte korytko U.",
   "prop.bentTubeInnerProfileHint": "Kształt otworu w środku; bez niego rura jest pełna.",
   "prop.tubeBoreHoleHint": "Po zgrupowaniu z inną bryłą wnętrze rury przecina również tę bryłę.",
-  "prop.bentTubeSegmentHint": "Wybiera odcinek wzdłuż wygiętej rury do dostosowania.",
+  "prop.bentTubeSegmentHint": "Wybiera odcinek wzdłuż wygiętej rury do dostosowania. Wybiera go też kliknięcie odcinka zaznaczonej rury.",
   "prop.threadRoleHint": "Przełącza między zewnętrzną śrubą lub prętem, wewnętrzną nakrętką a otworem gwintowanym.",
   "prop.threadProfileHint": "Kształt gwintu: trójkątny (V) dla gwintów metrycznych i calowych, Whitworth dla rurowych G; trapezowy i okrągły drukują się pewniej.",
   "prop.threadHandHint": "Gwint prawy dokręca się zgodnie z ruchem wskazówek zegara; gwint lewy przeciwnie.",

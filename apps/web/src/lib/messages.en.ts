@@ -11202,7 +11202,7 @@ export const MESSAGES_EN = {
   "prop.bentTubeProfileHint": "Outer shape of the tube: round, square, hexagonal, octagonal, a flat rectangle or an open U channel.",
   "prop.bentTubeInnerProfileHint": "Shape of the opening inside; without one the tube is solid.",
   "prop.tubeBoreHoleHint": "When grouped with another body, the inside of the tube also cuts through that body.",
-  "prop.bentTubeSegmentHint": "Selects which segment along the bent tube to adjust.",
+  "prop.bentTubeSegmentHint": "Selects which segment along the bent tube to adjust. A click on a segment of the selected tube picks it too.",
   "prop.threadRoleHint": "Switches between an external bolt or rod, an internal nut, or a threaded hole.",
   "prop.threadProfileHint": "Shape of the thread: V for metric and inch threads, Whitworth for G pipe threads; trapezoidal and round print more reliably.",
   "prop.threadHandHint": "Right-hand threads tighten clockwise; left-hand threads tighten counterclockwise.",

@@ -11183,7 +11183,7 @@ export const MESSAGES_ZH_TW: Partial<Record<MessageKey, string>> = {
   "prop.bentTubeProfileHint": "管子外形：圓形、方形、六邊形、八邊形、扁矩形或開口 U形槽。",
   "prop.bentTubeInnerProfileHint": "內部孔洞形狀；不設時管子為實心。",
   "prop.tubeBoreHoleHint": "與其他物體群組時，管子內部也會穿透切割該物體。",
-  "prop.bentTubeSegmentHint": "選擇沿彎管路徑要調整哪一段。",
+  "prop.bentTubeSegmentHint": "選擇沿彎管路徑要調整哪一段。點擊所選彎管的某一段也可選取它。",
   "prop.threadRoleHint": "在外部螺栓或螺桿、內部螺母或螺紋孔之間切換。",
   "prop.threadProfileHint": "螺紋牙型：公制與英制用 V 形螺紋，G 管螺紋用惠氏螺紋；梯形和圓形更容易可靠列印。",
   "prop.threadHandHint": "右旋螺紋順時針鎖緊，左旋螺紋逆時針鎖緊。",
