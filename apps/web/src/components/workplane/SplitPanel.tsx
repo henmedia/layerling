@@ -558,7 +558,7 @@ export function SplitPanel({
   };
 
   return (
-    <MovableToolPanel className="split-panel" ariaLabel={t("split.title")} focusOnOpen>
+    <MovableToolPanel className="split-panel" ariaLabel={t("split.title")} focusOnOpen arrowKeysTaken={!fit && !byColor && !evenly}>
       {(handleProps) => (<>
       <div className="split-panel-header movable" title={t("panel.moveHint")} {...handleProps}>
         <div>

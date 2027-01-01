@@ -113,4 +113,12 @@ describe("arrow keys on a choice in a tool window", () => {
     expect(atEditor).toHaveLength(3);
     expect(clicked).toEqual([]);
   });
+
+  it("leaves the arrows to a tool that uses them itself, as Split does for its plane", () => {
+    act(() => root.render(createElement(MovableToolPanel, { className: "split-panel", ariaLabel: "Split", arrowKeysTaken: true }, () => createElement(Choices, { name: "a", options: ["a1", "a2"] }))));
+    focus("a1");
+    expect(press("ArrowRight")).toBe("a1");
+    expect(chosen("a")).toBe("a1");
+    expect(atEditor).toEqual(["ArrowRight"]);
+  });
 });
