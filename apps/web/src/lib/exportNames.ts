@@ -241,3 +241,62 @@ export function exportNameAsksForNewFile(
     && typed !== linkedLower
     && !matchesShortenedRequest;
 }
+
+/** Browser storage key for recently exported file names offered in the export window (Discussion #2837). */
+export const RECENT_EXPORT_NAMES_STORAGE_KEY = "layerling.recentExportNames";
+export const MAX_RECENT_EXPORT_NAMES = 20;
+
+function normalizeRecentExportNames(raw: unknown): string[] {
+  if (!Array.isArray(raw)) return [];
+  const seen = new Set<string>();
+  const out: string[] = [];
+  for (const item of raw) {
+    if (typeof item !== "string") continue;
+    const cleaned = sliceStartSafe(item.trim(), MAX_EXPORT_BASE_LENGTH).trim();
+    if (!cleaned) continue;
+    const key = cleaned.toLowerCase();
+    if (seen.has(key)) continue;
+    seen.add(key);
+    out.push(cleaned);
+    if (out.length >= MAX_RECENT_EXPORT_NAMES) break;
+  }
+  return out;
+}
+
+/** Reads recently exported file names (newest first) from browser storage; returns [] if missing or corrupt. */
+export function readRecentExportNames(storage?: Pick<Storage, "getItem"> | null): string[] {
+  try {
+    const target = storage === undefined
+      ? (typeof window !== "undefined" ? window.localStorage : null)
+      : storage;
+    const raw = target?.getItem(RECENT_EXPORT_NAMES_STORAGE_KEY);
+    if (!raw) return [];
+    return normalizeRecentExportNames(JSON.parse(raw));
+  } catch {
+    return [];
+  }
+}
+
+/**
+ * Records a file name that was actually exported, placing it first without case-insensitive duplicates
+ * and capping the list at MAX_RECENT_EXPORT_NAMES. Missing or blocked storage never throws.
+ */
+export function rememberExportName(
+  name: string,
+  storage?: Pick<Storage, "getItem" | "setItem"> | null,
+): string[] {
+  const cleaned = sliceStartSafe(name.trim(), MAX_EXPORT_BASE_LENGTH).trim();
+  const current = readRecentExportNames(storage);
+  if (!cleaned) return current;
+  const key = cleaned.toLowerCase();
+  const next = [cleaned, ...current.filter((item) => item.toLowerCase() !== key)].slice(0, MAX_RECENT_EXPORT_NAMES);
+  try {
+    const target = storage === undefined
+      ? (typeof window !== "undefined" ? window.localStorage : null)
+      : storage;
+    target?.setItem(RECENT_EXPORT_NAMES_STORAGE_KEY, JSON.stringify(next));
+  } catch {
+    // Without storage the suggestions hold until the window closes.
+  }
+  return next;
+}

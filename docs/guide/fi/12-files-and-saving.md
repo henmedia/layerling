@@ -101,7 +101,7 @@ Jos ikkuna peittää jotakin, vedä sitä otsikkopalkista toiseen paikkaan; Tuo-
 
 ![Vienti-ikkuna ja muodot LYL, STL, 3MF, OBJ, STEP, SVG, DXF, PNG ja 2D.](shot:export-panel)
 
-Ylhäällä on tiedostonimi, ja sen alla valitset tiedostomuodon. Ehdotettu nimi on suunnitelman nimi; kun yksi nimetty tulostusalusta on valittuna, ehdotus on alustan nimi; kun useammasta kappaleesta viedään yksi kappale ja sillä on oma nimi, ehdotus on tuon kappaleen nimi. Kun jotakin on valittuna, viedään vain valinta, muuten koko suunnitelma. Jos valinnasta jää pois näkyviä osia, ikkunassa oleva huomautus kertoo sen selkeästi, ja painike {{ui:export.selectAll}} valitsee kaiken näkyvän yhdellä napsautuksella. Kun tiedosto on kirjoitettu, ikkuna sulkeutuu itsestään; jos vienti epäonnistuu, se jää auki ilmoituksen kanssa.
+Ylhäällä on tiedostonimi, ja sen alla valitset tiedostomuodon. Ehdotettu nimi on suunnitelman nimi; kun yksi nimetty tulostusalusta on valittuna, ehdotus on alustan nimi; kun useammasta kappaleesta viedään yksi kappale ja sillä on oma nimi, ehdotus on tuon kappaleen nimi. Kun jotakin on valittuna, viedään vain valinta, muuten koko suunnitelma. Jos valinnasta jää pois näkyviä osia, ikkunassa oleva huomautus kertoo sen selkeästi, ja painike {{ui:export.selectAll}} valitsee kaiken näkyvän yhdellä napsautuksella. Kun tiedosto on kirjoitettu, ikkuna sulkeutuu itsestään; jos vienti epäonnistuu, se jää auki ilmoituksen kanssa. Aiemmin viedyt tiedostonimet näkyvät ehdotuksina, kun kirjoitat kenttään tai napsautat tyhjää kenttää, joten voit valita nimen ja muokata sitä.
 
 | Muoto | Käyttötarkoitus | Mitä on hyvä tietää |
 | --- | --- | --- |

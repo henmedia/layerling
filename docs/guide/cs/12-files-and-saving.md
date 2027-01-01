@@ -101,7 +101,7 @@ Pokud okno něco zakrývá, přetáhněte ho za záhlaví na jiné místo; stejn
 
 ![Exportní okno s formáty LYL, STL, 3MF, OBJ, STEP, SVG, DXF, PNG a 2D.](shot:export-panel)
 
-Nahoře je název souboru, pod ním formát. Navržený název je název projektu; je-li zvolena jedna pojmenovaná tisková podložka, je to název této podložky; exportuje-li se z více těles jedno s vlastním názvem, je to název tohoto tělesa. Je-li něco vybráno, exportuje se jen výběr, jinak celý projekt. Pokud výběr vynechává viditelné části, okno na to upozorní. {{ui:export.selectAll}} vybere vše viditelné. Úspěšný export okno zavře; při chybě zůstane otevřené s hlášením.
+Nahoře je název souboru, pod ním formát. Navržený název je název projektu; je-li zvolena jedna pojmenovaná tisková podložka, je to název této podložky; exportuje-li se z více těles jedno s vlastním názvem, je to název tohoto tělesa. Je-li něco vybráno, exportuje se jen výběr, jinak celý projekt. Pokud výběr vynechává viditelné části, okno na to upozorní. {{ui:export.selectAll}} vybere vše viditelné. Úspěšný export okno zavře; při chybě zůstane otevřené s hlášením. Dříve exportované názvy souborů se zobrazí jako návrhy, jakmile začnete do pole psát nebo kliknete do prázdného pole, takže si můžete některý vybrat a upravit.
 
 | Formát | Použití | Vlastnosti |
 | --- | --- | --- |

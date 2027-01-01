@@ -101,7 +101,7 @@ Pencere bir şeyi kapatıyorsa başlık çubuğundan tutup başka bir yere sür�
 
 ![LYL, STL, 3MF, OBJ, STEP, SVG, DXF, PNG ve 2D biçimlerini içeren dışa aktarma penceresi.](shot:export-panel)
 
-En üstte dosya adı yer alır, altında ise biçimi seçersiniz. Önerilen ad tasarımın adıdır; adlandırılmış tek bir baskı tablası seçilmişse o tablanın adıdır; birden fazla gövdeden yalnızca biri dışa aktarılıyorsa ve o gövdenin kendi adı varsa, bu ad kullanılır. Bir seçim yapılmışsa yalnızca seçili olanlar, aksi halde tüm tasarım dışa aktarılır. Seçim, görünür parçaların bir kısmını dışarıda bırakıyorsa penceredeki bir not bunu açıkça belirtir ve {{ui:export.selectAll}} tek tıkla görünür her şeyi seçer. Dosya yazıldığında pencere kendiliğinden kapanır; dışa aktarma başarısız olursa hata mesajıyla açık kalır.
+En üstte dosya adı yer alır, altında ise biçimi seçersiniz. Önerilen ad tasarımın adıdır; adlandırılmış tek bir baskı tablası seçilmişse o tablanın adıdır; birden fazla gövdeden yalnızca biri dışa aktarılıyorsa ve o gövdenin kendi adı varsa, bu ad kullanılır. Bir seçim yapılmışsa yalnızca seçili olanlar, aksi halde tüm tasarım dışa aktarılır. Seçim, görünür parçaların bir kısmını dışarıda bırakıyorsa penceredeki bir not bunu açıkça belirtir ve {{ui:export.selectAll}} tek tıkla görünür her şeyi seçer. Dosya yazıldığında pencere kendiliğinden kapanır; dışa aktarma başarısız olursa hata mesajıyla açık kalır. Daha önce dışa aktarılan dosya adları, alana yazarken veya boş alana tıkladığınızda öneri olarak görünür; böylece birini seçip düzenleyebilirsiniz.
 
 | Biçim | Kullanım amacı | Bilmeniz gerekenler |
 | --- | --- | --- |

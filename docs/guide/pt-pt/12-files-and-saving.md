@@ -101,7 +101,7 @@ Se a janela tapar alguma coisa, arrasta-a pela barra de título para outro local
 
 ![A janela de exportação com os formatos LYL, STL, 3MF, OBJ, STEP, SVG, DXF, PNG e 2D.](shot:export-panel)
 
-No topo está o nome do ficheiro e, por baixo, escolhes o formato. O nome sugerido é o do projeto; quando escolhes uma base de impressão com nome próprio, é o nome dessa base; quando exportas apenas um corpo de entre vários e este tem nome próprio, é usado o nome desse corpo. Se algo estiver selecionado, apenas a seleção é exportada; caso contrário, exporta-se todo o projeto. Se a seleção deixar de fora peças visíveis, uma nota na janela avisa-te claramente disso, e {{ui:export.selectAll}} seleciona tudo o que está visível com um clique. Assim que o ficheiro é gravado, a janela fecha-se sozinha; se a exportação falhar, mantém-se aberta com a mensagem.
+No topo está o nome do ficheiro e, por baixo, escolhes o formato. O nome sugerido é o do projeto; quando escolhes uma base de impressão com nome próprio, é o nome dessa base; quando exportas apenas um corpo de entre vários e este tem nome próprio, é usado o nome desse corpo. Se algo estiver selecionado, apenas a seleção é exportada; caso contrário, exporta-se todo o projeto. Se a seleção deixar de fora peças visíveis, uma nota na janela avisa-te claramente disso, e {{ui:export.selectAll}} seleciona tudo o que está visível com um clique. Assim que o ficheiro é gravado, a janela fecha-se sozinha; se a exportação falhar, mantém-se aberta com a mensagem. Os nomes de ficheiro exportados anteriormente aparecem como sugestões ao escrever no campo ou ao clicar no campo vazio, para que possa escolher um e ajustá-lo.
 
 | Formato | Para | O que convém saber |
 | --- | --- | --- |

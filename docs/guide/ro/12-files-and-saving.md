@@ -101,7 +101,7 @@ Dacă fereastra acoperă ceva, trage-o de bara de titlu într-un alt loc; ferest
 
 ![Fereastra de export cu formatele LYL, STL, 3MF, OBJ, STEP, SVG, DXF, PNG și 2D.](shot:export-panel)
 
-Sus se află numele fișierului, sub el alegi formatul. Numele propus este cel al proiectului; când este aleasă o platformă cu nume propriu, se folosește numele platformei; când se exportă un singur corp dintre mai multe și acesta are un nume propriu, se folosește numele corpului. Dacă ai selectat ceva, se exportă doar selecția, altfel întregul proiect. Dacă selecția lasă deoparte piese vizibile, o notă din fereastră spune asta pe față, iar {{ui:export.selectAll}} selectează dintr-un clic tot ce este vizibil. După ce fișierul a fost scris, fereastra se închide singură; dacă exportul eșuează, fereastra rămâne deschisă, cu mesajul de eroare.
+Sus se află numele fișierului, sub el alegi formatul. Numele propus este cel al proiectului; când este aleasă o platformă cu nume propriu, se folosește numele platformei; când se exportă un singur corp dintre mai multe și acesta are un nume propriu, se folosește numele corpului. Dacă ai selectat ceva, se exportă doar selecția, altfel întregul proiect. Dacă selecția lasă deoparte piese vizibile, o notă din fereastră spune asta pe față, iar {{ui:export.selectAll}} selectează dintr-un clic tot ce este vizibil. După ce fișierul a fost scris, fereastra se închide singură; dacă exportul eșuează, fereastra rămâne deschisă, cu mesajul de eroare. Numele de fișiere exportate anterior apar ca sugestii când tastezi în câmp sau dai clic în câmpul gol, astfel încât poți alege unul și îl poți ajusta.
 
 | Format | Pentru | Ce trebuie știut |
 | --- | --- | --- |

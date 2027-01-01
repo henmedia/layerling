@@ -101,7 +101,7 @@ Om fönstret skymmer något drar du det i namnlisten till en annan plats; fönst
 
 ![Exportfönstret med formaten LYL, STL, 3MF, OBJ, STEP, SVG, DXF, PNG och 2D.](shot:export-panel)
 
-Överst står filnamnet, och nedanför väljer du formatet. Det föreslagna namnet är designens; med en namngiven byggplatta vald är det plattans namn; exporteras en av flera kroppar med ett eget namn är det den kroppens namn. Är något markerat exporteras bara markeringen, annars hela designen. Om markeringen utelämnar synliga delar berättar en tydlig notis i fönstret det, och {{ui:export.selectAll}} markerar allt synligt med ett klick. När filen har skrivits stängs fönstret av sig själv; om exporten misslyckas stannar det öppet med meddelandet.
+Överst står filnamnet, och nedanför väljer du formatet. Det föreslagna namnet är designens; med en namngiven byggplatta vald är det plattans namn; exporteras en av flera kroppar med ett eget namn är det den kroppens namn. Är något markerat exporteras bara markeringen, annars hela designen. Om markeringen utelämnar synliga delar berättar en tydlig notis i fönstret det, och {{ui:export.selectAll}} markerar allt synligt med ett klick. När filen har skrivits stängs fönstret av sig själv; om exporten misslyckas stannar det öppet med meddelandet. Tidigare exporterade filnamn visas som förslag när du skriver i fältet eller klickar i ett tomt fält, så att du kan välja ett och justera det.
 
 | Format | För | Att veta |
 | --- | --- | --- |
