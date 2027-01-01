@@ -123,6 +123,11 @@ describe("a lampshade with tapered ends", () => {
     // At the top the wall closes in, which overhangs on the inside.
     expect(overhang({ endTopWidth: 0.5 })).toBe(true);
     expect(overhang({ endTop: 80, endTopWidth: 0.6 })).toBe(false);
+    // Also where all of it lies in the last millimetre, at a whole and at a broken height, as at the bottom.
+    for (const height of [160, 160.4]) {
+      expect(overhang({ height, endTop: 1, endTopWidth: 0.2, endBottom: 0 }), `${height}`).toBe(true);
+      expect(overhang({ height, endTop: 0, endBottom: 1, endBottomWidth: 0.2 }), `${height}`).toBe(true);
+    }
   });
 
   it("is an exact body where a plain round vase is one", () => {

@@ -2293,7 +2293,11 @@ export function vaseChecks(input) {
   const closesIn = p.profile === 'schirmEnden'
   // With a teapot lid the body ends at the cut; the lid prints upside down and is checked as it lies (below).
   const teapot = p.lidMode === 'kanne' ? floorLayout(p).teapot : null
-  for (let z = dz; z < (teapot ? teapot.cut : H) - dz; z += 1) {
+  const heights = []
+  for (let z = dz; z < (teapot ? teapot.cut : H) - dz; z += 1) heights.push(z)
+  // The steps stop short of the last millimetre, where a short end may have all of its slope.
+  if (closesIn && !teapot) heights.push(H - dz)
+  for (const z of heights) {
     let rowWorst = 0
     for (let k = 0; k < N; k++) {
       const th = (2 * Math.PI * k) / N
