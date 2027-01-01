@@ -56,6 +56,7 @@ describe("audit gp2-08a: inspector textareas release interaction hold on unmount
           text: "Hello",
           workspace: DEFAULT_WORKPLANE_WORKSPACE,
           disabled: false,
+          onTextChange: vi.fn(),
           onTextBlock: vi.fn(),
           onInteractionActiveChange: onHold,
         }),
