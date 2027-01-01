@@ -112,6 +112,12 @@ Dostępny jest jednoliniowy szybki start dla Windows i Mac, gotowy obraz Docker 
 
 Więcej: [Własna instalacja](chapter:offline-and-install#wlasna-instalacja)
 
+### Moja własna kopia kończy pracę z komunikatem „JavaScript heap out of memory”. Co teraz?
+
+Małemu serwerowi na twoim komputerze zabrakło pamięci, gdy przygotowywał layerling. Zdarzało się to na komputerach z około 8 GB pamięci; nowsze wersje potrzebują jej znacznie mniej. Zamknij okno „layerling server” i uruchom layerling skrótem „Start layerling”: najpierw pobierze on aktualizację. Jeśli layerling został pobrany jako plik ZIP, pobierz aktualny. Dopóki twoja kopia nie działa, możesz używać layerling.com, które nie potrzebuje serwera na twoim komputerze. Projekty z własnej kopii tam się nie pojawią, bo przeglądarka przechowuje je osobno dla każdego adresu; nie są stracone.
+
+Więcej: [Własna instalacja](chapter:offline-and-install#wlasna-instalacja)
+
 ### Jakie przeglądarki i tablety działają?
 
 Chrome, Edge, Firefox i Safari, na komputerze, tablecie lub telefonie; widok 3D wymaga WebGL. Kilka rzeczy potrafią tylko Chrome i Edge: zapisywanie do Twoich własnych plików i folderów, folder kopii oraz otwieranie plików .lyl dwukrotnym kliknięciem. Na tablecie palec robi to, co lewy przycisk myszy. Brave też potrafi zapisywać do twoich plików i folderu kopii zapasowych, gdy otworzysz `brave://flags`, ustawisz **File System Access API** na Enabled i uruchomisz Brave ponownie; domyślnie jest to tam wyłączone. Na tablecie długie przytrzymanie otwiera menu kontekstowe wraz z {{ui:contextMenu.selectMultiple}}, dwa palce powiększają i przesuwają widok, a {{ui:camera.touchRotate}} oraz przycisk uchwytów dotykowych na pasku widoku chronią przed przypadkowym przesuwaniem; rysik Apple Pencil lub S Pen działa dokładniej niż palec. Na iPadzie lub iPhonie zainstaluj layerling przez Udostępnij → „Dodaj do ekranu początkowego”, aby siedmiodniowa reguła Safari nie usunęła projektów.
@@ -555,6 +561,14 @@ Więcej: [Dzielenie](chapter:solids-and-holes#dzielenie)
 Weź {{ui:shape.loft}} z biblioteki kształtów (w {{ui:library.section.vessels}}). Ustaw oba kontury na {{ui:loft.round}}, nadaj dołowi i górze własną szerokość i długość (twoje dwie średnice), ustaw wysokość i {{ui:prop.loftWall}}, na przykład 3 mm: bryła stanie się rurą otwartą z obu stron. {{ui:prop.loftTopWall}} nadaje górze własną ściankę, przesunięcie i pochylenie góry odchylają ją na bok, jak przy dzióbku do nalewania, a {{ui:prop.loftSegments}} określa, jak okrągły będzie kształt.
 
 Więcej: [Przejście profili](chapter:threads-and-mechanics#przejscie-profili)
+
+### Jak uzyskać wzór Woronoja na dowolnej bryle?
+
+Zaznacz bryłę, kliknij {{ui:editor.tool.hollow}}, pozostaw kierunek {{ui:shell.direction.inward}} i włącz {{ui:shell.openWall}}: komórki Woronoja zostaną wycięte przez całą ściankę. {{ui:shell.openWallCell}} i {{ui:shell.openWallWeb}} określają, jak drobny jest wzór. Jeśli komórek nie da się wyciąć, na przykład w małej lub płaskiej bryle, zmniejsz je. {{ui:shape.vase}} i otwierane {{ui:shape.egg}} mają ten sam przełącznik we własnych ustawieniach.
+
+Jeśli wzór ma leżeć tylko na powierzchni, użyj {{ui:inspector.surfaceTexture}} ze wzorem {{ui:surfaceTexture.cells}}. Do płaskiej płytki z komórkami użyj {{ui:shape.patties}} ze wzorem {{ui:patties.pattern.cells}}; gdy {{ui:prop.pattiesMode}} to {{ui:patties.mode.pieces}}, a całość ustawisz jako {{ui:inspector.hole}}, po zgrupowaniu wytną one komórki w innej bryle.
+
+Więcej: [Drążenie brył](chapter:edges-and-hollowing#drazenie-bryl)
 
 ### Jak uzyskać wzór Woronoja na otwieranym jajku?
 

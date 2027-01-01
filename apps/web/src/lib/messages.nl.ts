@@ -3357,6 +3357,7 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "status.importDxfOpen": "{name}: niet-gesloten omtrekken weggelaten: {count}.",
   "status.importDxfSkipped": "{name}: elementen zonder omtrek weggelaten ({kinds}): {count}.",
   "status.import3mfMissingParts": "{name}: onderdelen waarnaar het bestand verwijst maar die er niet in zitten, weggelaten: {count}.",
+  "status.import3mfTexture": "{name} haalt kleuren uit een afbeelding die over het oppervlak ligt. layerling kan die niet lezen en heeft ze weggelaten.",
   "status.importDxfBinary": "Een binaire DXF kan niet worden gelezen; sla hem op als ASCII-DXF.",
   "status.importDxfEmpty": "De DXF bevat geen gesloten omtrek.",
   "status.importDxfTooComplex": "De DXF heeft te veel lijnen en krommen voor een schets (hoogstens 2500).",

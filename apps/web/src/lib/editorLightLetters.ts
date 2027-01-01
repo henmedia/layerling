@@ -1,16 +1,16 @@
 import { cadShapeFromPrisms } from "@/lib/editorSketchCad";
 import { groupedShape } from "@/lib/editorBooleans";
-import { getManifoldRuntime, meshAabb } from "@/lib/editorMeshCore";
-import { lightLettersPlanOffThread } from "@/lib/geometryWorker";
+import { meshAabb } from "@/lib/editorMeshCore";
+import { lightLettersPlanOffThread, lightStackOffThread } from "@/lib/geometryWorker";
 import { t } from "@/lib/i18n";
 import { isProgramLoadError } from "@/lib/programLoadError";
 import { clearanceMeshShape } from "@/lib/clearanceCheck";
 import { createLocalId } from "@/lib/localIds";
 import { currentLengthUnit, formatCurrentLengthWithUnit, leastLengthShown } from "@/lib/measurementUnits";
-import { freeManifold, noteManifoldFault } from "@/lib/manifoldHandle";
 import { LIGHT_PART_NAMES, lightOutlineSize, MAX_LIGHT_OUTLINE_POINTS, normalizeLightLettersRecord, normalizeLightLettersSettings, normalizeLightOutline, type LightLettersRecord, type LightLettersSettings, type LightOutline, type LightRing } from "@/lib/lightLetters";
 import { simplifiedLine } from "@/lib/lightLettersPath";
 import { insideRings, MAX_LIGHT_LETTER_PIECES, ringArea, type LightLayer, type LightLettersPlan, type LightPart } from "@/lib/lightLettersPlan";
+import { tippedRing } from "@/lib/lightLettersStack";
 import { carryShapePivot } from "@/lib/rotationPivot";
 import { outlineSketchProfile } from "@/lib/sectionSketch";
 import { carryPreservedShapeMetadata } from "@/lib/shapeMetadataCarry";
@@ -22,7 +22,6 @@ import { loadGlyphsForText, loadTextFonts } from "@/lib/textFonts";
 import { svgUnitInMm } from "@/lib/toolInsert";
 import { canonicalizeShape, withHoleMode } from "@/lib/workplaneShapes";
 import type { SketchProfile, WorkplaneShape } from "@/types/layerling";
-import type { ManifoldToplevel } from "manifold-3d";
 
 /** A dark housing, whose sides let little light through, and a warm white cover. */
 export const LIGHT_HOUSING_COLOR = "#2f3640";
@@ -87,6 +86,34 @@ export function lightOutlineFromLoops(loops: ReadonlyArray<ReadonlyArray<readonl
   return normalizeLightOutline({ rings: rings.map((ring) => turned(ring, rings.filter((other) => other !== ring && insideRings([other], ring[0][0], ring[0][1])).length % 2 === 1)) });
 }
 
+/**
+ * Whether two outlines are the same but for where their points were set: a body read again elsewhere starts its rings at
+ * another point and differs by a rounding. Measured by size, rings, area, length of the line and the middle of the area,
+ * which tells a body turned half round or mirrored.
+ */
+export function sameLightOutline(a: LightOutline, b: LightOutline | null): boolean {
+  if (!b || a.rings.length !== b.rings.length) return false;
+  const measured = (outline: LightOutline) => {
+    const { width, height } = lightOutlineSize(outline);
+    let area = 0, length = 0, x = 0, z = 0;
+    for (const ring of outline.rings) {
+      ring.forEach(([ax, az], at) => {
+        const [bx, bz] = ring[(at + 1) % ring.length];
+        const cross = (ax * bz - bx * az) / 2;
+        area += cross;
+        length += Math.hypot(bx - ax, bz - az);
+        x += (cross * (ax + bx)) / 3;
+        z += (cross * (az + bz)) / 3;
+      });
+    }
+    // A line that crosses itself can enclose as much one way round as the other: there is no middle to divide out then.
+    const whole = Math.abs(area) > length * length * 1e-9 ? area : 1;
+    return [width, height, Math.abs(area), length, x / whole, z / whole];
+  };
+  const other = measured(b);
+  return measured(a).every((value, at) => Math.abs(value - other[at]) <= 0.01 + Math.abs(value) * 1e-4);
+}
+
 /** The sentence for a sign that cannot be made as it is set, or null. */
 export function lightLettersProblemText(plan: LightLettersPlan, settings: LightLettersSettings) {
   if (plan.problem === "empty") return t(settings.source === "text" ? "lightLetters.problem.empty" : "lightLetters.problem.noOutline");
@@ -117,49 +144,9 @@ function posedLayers(part: LightPart, pose: Pose): LightLayer[] {
   }));
 }
 
-/** An outline of x and level as it is pulled before it is tipped over the x axis. */
-const tippedRing = (ring: LightRing) => ring.map(([x, level]): [number, number] => [x, -level]).reverse();
-
-/** The layers as one closed mesh, and the volume it holds: what the exact body is measured against, and what stands in for it where the CAD kernel makes none. */
-function stackMesh(runtime: ManifoldToplevel, layers: readonly LightLayer[]): { volume: number; positions: Float32Array } | null {
-  const made: unknown[] = [];
-  const keep = <T,>(one: T): T => {
-    made.push(one);
-    return one;
-  };
-  try {
-    let body: InstanceType<ManifoldToplevel["Manifold"]> | null = null;
-    for (const layer of layers) {
-      const section = keep(new runtime.CrossSection(layer.turned ? layer.rings.map(tippedRing) : layer.rings, "EvenOdd"));
-      if (section.isEmpty()) continue;
-      const straight = keep(section.extrude(layer.to - layer.from));
-      const pulled = layer.turned ? keep(keep(straight.rotate([-90, 0, 0])).translate([0, layer.from, 0])) : keep(straight.translate([0, 0, layer.from]));
-      if (layer.op === "add") body = body ? keep(body.add(pulled)) : pulled;
-      else if (body) body = keep(body.subtract(pulled));
-    }
-    if (!body || body.isEmpty()) return null;
-    const mesh = body.getMesh();
-    const positions = new Float32Array(mesh.triVerts.length * 3);
-    // The outline lies in x and z and is pulled up along the kernel's z: up is y here, which turns the triangles over.
-    for (let corner = 0; corner < mesh.triVerts.length; corner += 1) {
-      const triangle = corner - (corner % 3);
-      const vertex = mesh.triVerts[triangle + [0, 2, 1][corner % 3]] * mesh.numProp;
-      positions[corner * 3] = mesh.vertProperties[vertex];
-      positions[corner * 3 + 1] = mesh.vertProperties[vertex + 2];
-      positions[corner * 3 + 2] = mesh.vertProperties[vertex + 1];
-    }
-    return { volume: body.volume(), positions };
-  } catch (error) {
-    if (noteManifoldFault(error)) throw error;
-    return null;
-  } finally {
-    new Set(made).forEach(freeManifold);
-  }
-}
-
 /** A part as a body where it lies: exact, its round walls true arcs, or its mesh where the CAD kernel cannot build it. */
-async function partShape(runtime: ManifoldToplevel, layers: LightLayer[], name: string, color: string): Promise<WorkplaneShape> {
-  const mesh = stackMesh(runtime, layers);
+async function partShape(layers: LightLayer[], name: string, color: string, signal?: AbortSignal): Promise<WorkplaneShape> {
+  const mesh = await raceAbort(lightStackOffThread(layers, signal), signal);
   if (!mesh) throw new Error(t("lightLetters.failed"));
   const prisms: SketchPrism[] = [];
   for (const layer of layers) {
@@ -269,10 +256,10 @@ export type LightLettersOptions = {
   plan?: LightLettersPlan | null;
 };
 
-function racePlanAbort(promise: Promise<LightLettersPlan>, signal?: AbortSignal): Promise<LightLettersPlan> {
+function raceAbort<T>(promise: Promise<T>, signal?: AbortSignal): Promise<T> {
   if (!signal) return promise;
   if (signal.aborted) return Promise.reject(new DOMException("Aborted", "AbortError"));
-  return new Promise<LightLettersPlan>((resolve, reject) => {
+  return new Promise<T>((resolve, reject) => {
     const onAbort = () => reject(new DOMException("Aborted", "AbortError"));
     signal.addEventListener("abort", onAbort, { once: true });
     promise.then(
@@ -306,21 +293,19 @@ export async function lightLettersShape(input: LightLettersSettings, outline: Li
   } else {
     await loadLightLetterFonts(settings);
     stopped();
-    plan = await racePlanAbort(lightLettersPlanOffThread(settings, outline, signal), signal);
+    plan = await raceAbort(lightLettersPlanOffThread(settings, outline, signal), signal);
     stopped();
   }
   const problem = lightLettersProblemText(plan, settings);
   if (problem) throw new Error(problem);
   onPlan?.(plan);
-  const runtime = await getManifoldRuntime();
-  stopped();
   const poses = lightLetterPoses(plan, settings, plateWidth);
   const housing = colors?.housing ?? LIGHT_HOUSING_COLOR;
   const cover = colors?.cover ?? LIGHT_COVER_COLOR;
   const bodies = new Map<LightPart, WorkplaneShape>();
   for (const part of plan.parts) {
     const light = part.role === "cover" || part.role === "face";
-    const body = await partShape(runtime, posedLayers(part, poses.get(part)!), lightPartName(part.role, part), light ? cover : housing);
+    const body = await partShape(posedLayers(part, poses.get(part)!), lightPartName(part.role, part), light ? cover : housing, signal);
     // Laid out to print a cover shows its lip and its ribs, which a light of its own would drown.
     bodies.set(part, light && settings.lit && settings.layout === "assembled" ? { ...body, finish: "glow" } : body);
     stopped();

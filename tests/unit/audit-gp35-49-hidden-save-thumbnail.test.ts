@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { withMcpLimitNote } from "@/lib/mcpLimits";
 import { isDesignPreview, ownDesignPreview } from "@/lib/serverSavePreview";
 import { editorPiece, editorSource } from "./editorPiece";
 
@@ -75,6 +76,7 @@ describe("audit gp35-49: hidden-window .lyl save, MCP save_project, snapshot, an
       buildDesignFromSelection: () => ({ shapes: [{ id: "a" }], assets: {}, workspace: {}, placementElevation: 0, placementWorkplane: null }),
       exportLylProject: async (input: { presentationText?: unknown }) => { packedText = input.presentationText; return new Uint8Array([80, 75]); },
       readPresentationText: () => ({ text: "Box" }),
+      withMcpLimitNote,
       saveWithLessHistoryIfNeeded: async (entries: unknown[], index: number, pack: (e: unknown[], i: number) => Promise<Uint8Array>, use: (b: Uint8Array) => Promise<void>) => {
         await use(await pack(entries, index));
         return { historyTrimmed: null };

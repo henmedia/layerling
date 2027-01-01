@@ -46,9 +46,13 @@ export function useToolbarCollapse(contentRef: RefObject<HTMLElement | null>, en
       if (folds) folds += ",";
       folds += `${group}:${section.dataset.collapse ?? ""}:${section.dataset.fold ?? ""}`;
     }
-    // The buttons taken out stand in their arrow's box and take no room: counted with the others, taking one out would
+    // The arrow was switched off, or its last button brought back, while its box was open: the mark goes with it.
+    content.querySelectorAll<HTMLElement>(".toolbar-section[data-more-open]").forEach((section) => {
+      if (!section.querySelector("[data-more]")) resetMoreBox(section);
+    });
+    // The buttons taken out and their arrow take no room: counted with the others, taking one out would
     // leave the number as it was, and the bar would not use the room it left (#3319).
-    const buttonCount = content.getElementsByTagName("button").length - content.querySelectorAll("[data-more-box] button").length;
+    const buttonCount = content.getElementsByTagName("button").length - content.querySelectorAll("[data-more] button").length;
     const observeWidth = typeof ResizeObserver !== "undefined";
     const nonLayoutSignature = `${enabled}|${buttonCount}|${root.lang}|${root.dataset.toolbarSize ?? ""}|${folds}`;
     if (observeWidth && widthRef.current !== null && widthRef.current > 0 && nonLayoutSignature === signatureRef.current) {
@@ -155,6 +159,10 @@ export function useToolbarCollapse(contentRef: RefObject<HTMLElement | null>, en
       resetMoreBox(section);
     }
     function closeMores(except?: HTMLElement) {
+      // A box that waits to open under the resting mouse is called off too, or it opened after the press or Escape.
+      moreTimers.forEach((timer, section) => {
+        if (section !== except) window.clearTimeout(timer);
+      });
       content!.querySelectorAll<HTMLElement>(".toolbar-section[data-more-open]").forEach((section) => {
         if (section !== except) closeMore(section);
       });

@@ -43,7 +43,8 @@ function referenceSliceMeshContours(mesh: SectionMesh, axis: SectionPlaneAxis, o
     indices.push(a, b, c);
   }
   const above = new Uint8Array(positions.length);
-  for (let i = 0; i < positions.length; i++) above[i] = positions[i][component] >= offset ? 1 : 0;
+  // A corner on the plane to rounding counts as on it (gp55-11).
+  for (let i = 0; i < positions.length; i++) above[i] = positions[i][component] >= offset - 5e-5 ? 1 : 0;
   const crossing = new Map<string, readonly [number, number, number]>();
   const edgeKey = (a: number, b: number) => (a < b ? `${a}_${b}` : `${b}_${a}`);
   const crossingPoint = (a: number, b: number) => {
@@ -54,7 +55,7 @@ function referenceSliceMeshContours(mesh: SectionMesh, axis: SectionPlaneAxis, o
       const p = positions[from];
       const q = positions[to];
       const d = p[component] - offset;
-      const t = d / (d - (q[component] - offset));
+      const t = Math.min(1, Math.max(0, d / (d - (q[component] - offset))));
       point = [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t, p[2] + (q[2] - p[2]) * t];
       crossing.set(key, point);
     }

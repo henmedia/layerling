@@ -54,6 +54,14 @@ export function duplicateBaseName(name: string, patterns: DuplicateNamePatterns)
   return trimmed;
 }
 
+/** The names taken, as they are compared, and the number each base name was given last: a later copy counts on from there. */
+export type TakenNames = { used: Set<string>; lastNumber: Map<string, number> };
+
+/** How a name is compared with the taken ones: without blanks round it, and capital letters count as small ones. */
+export function comparedName(name: string) {
+  return name.trim().toLowerCase();
+}
+
 /**
  * Ein freier Name fuer die Kopie von `source`.
  *
@@ -68,7 +76,15 @@ export function duplicateName(
   patterns: DuplicateNamePatterns,
   limit = 80,
 ): string {
-  const used = new Set([...taken].map((name) => name.trim().toLowerCase()));
+  return duplicateNameAmong(source, { used: new Set([...taken].map(comparedName)), lastNumber: new Map() }, patterns, limit);
+}
+
+/**
+ * The same for many copies in a row: `taken` is kept between them, and names are only added to it. A number once found
+ * taken stays so, so the search for the next copy of a name begins where the last one ended.
+ */
+export function duplicateNameAmong(source: string, taken: TakenNames, patterns: DuplicateNamePatterns, limit = 80): string {
+  const { used, lastNumber } = taken;
   const base = duplicateBaseName(source, patterns);
 
   const candidate = (number: number) => {
@@ -83,11 +99,15 @@ export function duplicateName(
     return shape(sliceStartSafe(base, room).trim());
   };
 
+  const key = JSON.stringify([base, patterns.copy, patterns.numbered, limit]);
   // Jede Runde gibt einen anderen Namen, also ist spaetestens nach so vielen
   // Runden, wie es belegte Namen gibt, einer davon frei.
-  for (let number = 1; number <= used.size + 1; number += 1) {
+  for (let number = lastNumber.get(key) ?? 1; number <= used.size + 1; number += 1) {
     const name = candidate(number);
-    if (!used.has(name.toLowerCase())) return name;
+    if (!used.has(name.toLowerCase())) {
+      lastNumber.set(key, number);
+      return name;
+    }
   }
   return candidate(used.size + 2);
 }

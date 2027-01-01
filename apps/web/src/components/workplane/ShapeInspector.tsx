@@ -351,7 +351,7 @@ import { getLanguage, numberLocale, shownNumber, t, tPlural, type MessageKey } f
 import { portOfScrewHoleGroup } from "@/lib/editorPortScrewHoles";
 import { comboLabel } from "@/lib/keyNames";
 import { lazyPanel, loadProgramPart } from "@/lib/lazyPanel";
-import { localizedError, localizedErrorDetail } from "@/lib/userErrors";
+import { localizedError, pictureFailure } from "@/lib/userErrors";
 import { normalizeHexColor } from "@/lib/coloredImport";
 import { displayShapeName, lampshadeAsset, makeShapeFromAsset, planterAsset, renamedShapeName, ropePulleyAsset, shapeAssetDefaultDimensions, shapeKindLabel, toolbarShapeAssets, typedNamePatch, washerAsset } from "@/lib/shapeCatalog";
 import { foldTyped } from "@/lib/commandSearch";
@@ -17861,7 +17861,7 @@ export function VasePatternCard({
       setVaseRef.current({ patternImage: picture, patternText: "" });
     } catch (error) {
       if (pictureRequestId.current !== token) return;
-      setPictureError(t("status.surfaceImageFailed", { error: localizedErrorDetail(error instanceof Error ? error.message : String(error)) }));
+      setPictureError(pictureFailure(error));
     }
   };
   const effect = findSelectProperty(rows, "vasePattern.effect");
@@ -18191,7 +18191,7 @@ export function SurfaceTextureCard({
       set({ image: "own", imageOwn, tileHeight: 0 });
     } catch (error) {
       if (imageRequestId.current !== token) return;
-      setImageError(t("status.surfaceImageFailed", { error: localizedErrorDetail(error instanceof Error ? error.message : String(error)) }));
+      setImageError(pictureFailure(error));
     }
   };
   // A text goes where it is put: what stays smooth for a pattern all over does not hold it back, so those fields go.

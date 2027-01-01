@@ -112,6 +112,12 @@ Det finns en snabbstart på en rad för Windows och Mac, en färdig Docker-avbil
 
 Mer: [Köra själv](chapter:offline-and-install#koera-sjaelv)
 
+### Min egen kopia stannar med ”JavaScript heap out of memory”. Vad gör jag nu?
+
+Den lilla servern på din dator fick slut på minne medan den gjorde layerling klart. Det hände på datorer med ungefär 8 GB minne; nyare versioner behöver mycket mindre. Stäng fönstret ”layerling server” och starta layerling med genvägen ”Start layerling”: den hämtar uppdateringen först. Om du laddade ner layerling som en ZIP-fil, ladda ner den aktuella. Tills din kopia fungerar igen kan du använda layerling.com, som inte behöver någon server på din dator. Designerna från din egen kopia syns inte där, eftersom webbläsaren sparar dem separat för varje adress; de är inte förlorade.
+
+Mer: [Köra själv](chapter:offline-and-install#koera-sjaelv)
+
 ### Vilka webbläsare och surfplattor fungerar?
 
 Chrome, Edge, Firefox och Safari, på en dator, en surfplatta eller en telefon; 3D-vyn kräver WebGL. Några saker kan bara Chrome och Edge: skriva i dina egna filer och mappar, säkerhetskopieringsmappen och att öppna .lyl-filer med ett dubbelklick. På en surfplatta gör ett finger det som vänster musknapp gör. Brave kan också skriva i dina egna filer och säkerhetskopiemappen om du öppnar `brave://flags`, sätter **File System Access API** till Enabled och startar om Brave; där är det avstängt från början. På en surfplatta öppnar ett långt tryck högerklicksmenyn med {{ui:contextMenu.selectMultiple}}, två fingrar zoomar och panorerar, och {{ui:camera.touchRotate}} samt knappen för pekhandtag i vyfältet förhindrar oavsiktliga förflyttningar; en Apple Pencil eller S Pen är mer exakt än ett finger. På iPad eller iPhone bör du installera layerling via Dela → ”Lägg till på hemskärmen” så att Safaris sjudagarsregel inte raderar dina designer.
@@ -555,6 +561,14 @@ Mer: [Dela](chapter:solids-and-holes#dela)
 Ta {{ui:shape.loft}} från formbiblioteket (under {{ui:library.section.vessels}}). Ställ båda konturerna på {{ui:loft.round}}, ge botten och toppen var sin bredd och längd (dina två diametrar), ställ in höjden och en {{ui:prop.loftWall}}, till exempel 3 mm: kroppen blir ett rör som är öppet i båda ändar. {{ui:prop.loftTopWall}} ger toppen en egen vägg, förskjutningen och lutningen av toppen lutar den åt sidan, som för en hällpip, och {{ui:prop.loftSegments}} bestämmer hur rund den blir.
 
 Mer: [Loft](chapter:threads-and-mechanics#loft)
+
+### Hur får jag ett Voronoimönster på en valfri kropp?
+
+Markera kroppen, klicka på {{ui:editor.tool.hollow}}, låt riktningen stå på {{ui:shell.direction.inward}} och slå på {{ui:shell.openWall}}: Voronoiceller skärs rakt igenom väggen. {{ui:shell.openWallCell}} och {{ui:shell.openWallWeb}} avgör hur fint mönstret blir. Om cellerna inte går att skära, till exempel i en liten eller platt kropp, gör dem mindre. {{ui:shape.vase}} och ett {{ui:shape.egg}} som går att öppna har samma reglage i sina egna inställningar.
+
+Ska mönstret bara ligga på ytan använder du {{ui:inspector.surfaceTexture}} med mönstret {{ui:surfaceTexture.cells}}. För en platt platta med celler använder du {{ui:shape.patties}} med mönstret {{ui:patties.pattern.cells}}; med {{ui:prop.pattiesMode}} på {{ui:patties.mode.pieces}} och som {{ui:inspector.hole}} skär de cellerna i en annan kropp när båda grupperas.
+
+Mer: [Gröpa ur kroppar](chapter:edges-and-hollowing#groepa-ur-kroppar)
 
 ### Hur får jag ett Voronoimönster på ett ägg som går att öppna?
 

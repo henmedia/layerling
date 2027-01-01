@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { dxfEntityEnds, dxfLoopEntities, type DxfEntity, type DxfPoint } from "@/lib/dxfExport";
 import { placementWorkplaneCoordinates, type PlacementWorkplane } from "@/lib/placementWorkplane";
-import type { SectionLoop, SectionPoint } from "@/lib/sectionSvg";
+import { loopArea, type SectionLoop, type SectionPoint } from "@/lib/sectionSvg";
 import { sectionPointFromFrame, type SectionFrame, type SectionPlaneAxis } from "@/lib/sectionView";
 import { ellipsePieces, sketchFromPieceRings, splitPiece, type SketchPiece } from "@/lib/svgSketch";
 import type { SketchProfile } from "@/types/layerling";
@@ -100,6 +100,68 @@ export type SectionSketch = {
   tooMany: boolean;
 };
 
+/** How far apart two outlines may lie, in mm, and still be the same one: two bodies' meshes meet to rounding. */
+const SAME_OUTLINE = 0.002;
+
+function runsAlong(points: readonly SectionPoint[], other: readonly SectionPoint[]) {
+  return points.every((point) => other.some((from, index) => {
+    const to = other[(index + 1) % other.length];
+    const [du, dv] = [to.u - from.u, to.v - from.v];
+    const length = du * du + dv * dv;
+    const along = length > 0 ? Math.max(0, Math.min(1, ((point.u - from.u) * du + (point.v - from.v) * dv) / length)) : 0;
+    return Math.hypot(point.u - from.u - du * along, point.v - from.v - dv * along) <= SAME_OUTLINE;
+  }));
+}
+
+/**
+ * The outlines without those of a hole that a body of another colour fills exactly (an inlay): there the rim of the hole
+ * and the outline of the filling lie on one another, the one running round the other way. Both in the sketch, they
+ * counted as two holes, and the finished body was open where the cut is solid all through.
+ */
+function withoutFilledHoles(loops: readonly SectionLoop[]) {
+  const gone = new Set<number>();
+  const box = ({ points }: SectionLoop) => points.reduce((all, { u, v }) => [Math.min(all[0], u), Math.max(all[1], u), Math.min(all[2], v), Math.max(all[3], v)], [Infinity, -Infinity, Infinity, -Infinity]);
+  const measured = loops.map((loop) => (loop.closed ? { area: loopArea(loop.points), box: box(loop) } : null));
+  for (let a = 0; a < loops.length; a += 1) {
+    for (let b = a + 1; b < loops.length && !gone.has(a); b += 1) {
+      const [one, other] = [measured[a], measured[b]];
+      if (!one || !other || gone.has(b) || one.area * other.area >= 0) continue;
+      if (one.box.some((edge, side) => Math.abs(edge - other.box[side]) > SAME_OUTLINE)) continue;
+      if (!runsAlong(loops[a].points, loops[b].points) || !runsAlong(loops[b].points, loops[a].points)) continue;
+      gone.add(a).add(b);
+    }
+  }
+  return gone.size > 0 ? loops.filter((_, index) => !gone.has(index)) : loops;
+}
+
+/**
+ * An outline without the lines that run out and back on themselves, as a cut can leave where bodies of two colours meet:
+ * they enclose nothing, and the kernel refuses a sketch with one.
+ */
+function withoutLinesBack(points: readonly SectionPoint[]) {
+  const left = [...points];
+  for (let index = 0; index < left.length && left.length > 3;) {
+    const before = left[(index + left.length - 1) % left.length];
+    const tip = left[index];
+    const after = left[(index + 1) % left.length];
+    const [back, on] = [Math.hypot(before.u - tip.u, before.v - tip.v), Math.hypot(after.u - tip.u, after.v - tip.v)];
+    const [near, far] = back < on ? [before, after] : [after, before];
+    const [du, dv, length] = [(far.u - tip.u), (far.v - tip.v), Math.max(back, on)];
+    const along = (near.u - tip.u) * du + (near.v - tip.v) * dv;
+    const aside = Math.abs((near.u - tip.u) * dv - (near.v - tip.v) * du);
+    if (Math.min(back, on) > 10 * SAME_OUTLINE && along > 0 && aside <= SAME_OUTLINE * length) {
+      left.splice(index, 1);
+      // Out and back to the very same point: one of the two is enough.
+      if (Math.hypot(before.u - after.u, before.v - after.v) <= SAME_OUTLINE) left.splice(left.indexOf(after), 1);
+      // What is left may run back a piece further down.
+      index = Math.max(0, index - 2);
+    } else {
+      index += 1;
+    }
+  }
+  return left;
+}
+
 /**
  * The cut's outlines as a sketch on `workplane`, the workplane on the cut (sectionPlacementWorkplane), so the
  * sketch's lines lie exactly where the cut is. `loops` are the outlines as sliceMeshContours gives them for
@@ -115,12 +177,12 @@ export function sectionSketchProfile(
   const rings: SketchPiece[][] = [];
   let openLeftOut = 0;
   let total = 0;
-  for (const loop of loops) {
+  for (const loop of withoutFilledHoles(loops)) {
     if (!loop.closed) {
       openLeftOut += 1;
       continue;
     }
-    const flat = loop.points.map((point): DxfPoint => {
+    const flat = withoutLinesBack(loop.points).map((point): DxfPoint => {
       const [x, y, z] = sectionPointFromFrame(sectionPointInFrame(point, axis, offset), frame);
       const local = placementWorkplaneCoordinates(workplane, { x, y, z });
       return [local.x, local.z];

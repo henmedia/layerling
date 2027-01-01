@@ -112,6 +112,12 @@ Windows と Mac 向けの1行クイックスタート、既製の Docker イメ�
 
 くわしくは：[自分で動かす](chapter:offline-and-install#running-it-yourself)
 
+### 自分のコピーが「JavaScript heap out of memory」で止まります。どうすればよいですか？
+
+パソコン上の小さなサーバーが、layerling を準備している間にメモリ不足になりました。メモリが約 8 GB のパソコンで起きていましたが、新しいバージョンではずっと少なくてすみます。「layerling server」のウィンドウを閉じ、ショートカット「Start layerling」で layerling を起動してください。先にアップデートを取得します。ZIP ファイルでダウンロードした場合は、最新のものをダウンロードしてください。自分のコピーがまた動くまでは、パソコンにサーバーがいらない layerling.com を使えます。ブラウザーはアドレスごとに分けて保存するため、自分のコピーのデザインはそこには表示されませんが、失われてはいません。
+
+くわしくは：[自分で動かす](chapter:offline-and-install#running-it-yourself)
+
 ### どのブラウザーやタブレットで使えますか？
 
 コンピューター、タブレット、スマートフォンの Chrome、Edge、Firefox、Safari で動きます。3D ビューには WebGL が必要です。自分のファイルやフォルダーへの書きこみ、バックアップフォルダー、ダブルクリックで .lyl ファイルを開く機能など、いくつかは Chrome と Edge だけで使えます。タブレットでは、指がマウスの左ボタンと同じ働きをします。Brave でも、`brave://flags` を開いて **File System Access API** を Enabled にしてから Brave を再起動すると、自分のファイルやバックアップフォルダーに書きこめるようになります（最初はオフになっています）。タブレットでは長押しで右クリックメニューと {{ui:contextMenu.selectMultiple}} が開き、2本指で拡大縮小と移動ができ、ビューバーの {{ui:camera.touchRotate}} とタッチハンドルボタンで誤操作を防げます。Apple Pencil や S Pen は指より精密に操作できます。iPad や iPhone では共有 →「ホーム画面に追加」からインストールすると、Safari の7日間データ削除ルールの対象外になります。
@@ -555,6 +561,14 @@ STL、OBJ、3MF には三角形のデータしか入っておらず、エッジ�
 シェイプライブラリ（{{ui:library.section.vessels}}）から{{ui:shape.loft}}を選びます。両方の輪郭を{{ui:loft.round}}にし、下と上にそれぞれ幅と長さ（2つの直径）を設定し、高さと{{ui:prop.loftWall}}（たとえば3 mm）を設定すると、両端が開いた筒になります。{{ui:prop.loftTopWall}}で上側に別の壁厚を付けられ、上側のずらしと傾きで注ぎ口のように横へ傾けられ、{{ui:prop.loftSegments}}で丸さが決まります。
 
 くわしくは：[ロフト](chapter:threads-and-mechanics#loft)
+
+### どんなボディにもボロノイ模様を入れるにはどうすればいいですか？
+
+ボディを選んで {{ui:editor.tool.hollow}} をクリックし、向きは {{ui:shell.direction.inward}} のまま {{ui:shell.openWall}} をオンにします。ボロノイのセルが壁を貫いて切り抜かれます。模様の細かさは {{ui:shell.openWallCell}} と {{ui:shell.openWallWeb}} で決まります。小さいボディや平たいボディなどでセルを切り抜けないときは、セルを小さくしてください。{{ui:shape.vase}} と、開閉できる {{ui:shape.egg}} には、それぞれの設定に同じスイッチがあります。
+
+表面だけに模様を付けるなら、{{ui:inspector.surfaceTexture}} で模様 {{ui:surfaceTexture.cells}} を選びます。セル模様の平らな板には {{ui:shape.patties}} の模様 {{ui:patties.pattern.cells}} を使います。{{ui:prop.pattiesMode}} を {{ui:patties.mode.pieces}} にして {{ui:inspector.hole}} に変え、別のボディとグループ化すると、そのボディにセルが切り抜かれます。
+
+くわしくは：[ボディを中空にする](chapter:edges-and-hollowing#hollowing-bodies)
 
 ### 開閉できる卵にボロノイ模様を入れるにはどうすればいいですか？
 

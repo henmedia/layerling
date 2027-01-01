@@ -1304,7 +1304,18 @@ function sameNumberList(a: readonly number[] | undefined, b: readonly number[] |
   return a.length === b.length && a.every((value, index) => value === b[index]);
 }
 
+/** Whether two bodies hold the very same values in the fields they have; a field set to undefined counts as one not there. */
+function sameFieldValues(a: WorkplaneShape, b: WorkplaneShape) {
+  const left = a as unknown as Record<string, unknown>;
+  const right = b as unknown as Record<string, unknown>;
+  for (const key in left) if (left[key] !== right[key]) return false;
+  for (const key in right) if (right[key] !== undefined && !(key in left)) return false;
+  return true;
+}
+
 export function workplaneShapesEqual(a: WorkplaneShape, b: WorkplaneShape) {
+  // A body has some thirty of the fields below. Every pointer move that changes nothing, as on the grid, asked for all of them.
+  if (sameFieldValues(a, b)) return true;
   return (
     a.id === b.id &&
     a.name === b.name &&

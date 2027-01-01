@@ -168,6 +168,9 @@ const EDGE = 0.02;
  * taken; a ring whose pattern repeats is built for one pitch only, as a wedge of ring and skin joined, and the wedge's
  * outer faces are set round the axle. What is left of the body's outline is turned as it is, and all faces are sewn
  * into one closed body.
+ *
+ * Over a tread's thousands of faces the kernel takes seconds for each look at validity or volume, so both are asked once
+ * here, and enclosurePartSolid does not ask again unless the tyre was stretched after that.
  */
 export function tyreSolid(cad: OcctKernel, fields: WheelFields, glyphs: readonly TyreGlyph[] = [], stretch?: [number, number, number]): ShapeHandle {
   return withSolidHandles(cad, (own) => {
@@ -254,8 +257,9 @@ export function tyreSolid(cad: OcctKernel, fields: WheelFields, glyphs: readonly
       const healed = solidsOf(cad, own, own(cad.healSolid(body)));
       if (healed.length !== 1) throw new Error(`The tyre came out as ${healed.length} solids`);
       body = healed[0];
+      if (!cad.isValid(body)) throw new Error("The tyre is not a valid solid");
     }
-    if (!cad.isSolid(body) || !cad.isValid(body)) throw new Error("The tyre is not a valid solid");
+    if (!cad.isSolid(body) || (body !== solid && !(cad.getVolume(body) > 0))) throw new Error("The tyre is not a valid solid");
     return placed(cad, own, body, plan.middle, stretch);
   });
 }

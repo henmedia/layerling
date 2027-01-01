@@ -7,19 +7,17 @@ import { drawingDigest, drawingFixtures, fixtureBox } from "./drawingProjectionE
  * What they have to keep is what the Map kept: an edge runs the way its first triangle ran (a precise view reads left
  * and right from that), it belongs to the first mesh that brought it, an edge with three faces is drawn, and the edges
  * come in the order they were met. The numbers below are what the Map gave.
+ * Since an edge is cut where another one crosses it and what it shows changes, it comes in fewer pieces.
  */
 describe("the edges of a drawing, gathered in flat tables", () => {
   it("draws a precise view with the same lines and the same mesh on either hand", () => {
     const fixture = drawingFixtures.preciseSides;
     expect(drawingDigest(projectDrawingMeshes(fixture.meshes, fixture.rotation, fixture.precise, fixture.triangles))).toEqual({
-      lines: 68,
+      lines: 44,
       kinds: [
-        ["hidden of 0", 8], ["hidden of 1", 3], ["hidden of 2", 5],
-        ["visible of 0 between 0 and 0", 7], ["visible of 0 between 0 and 2", 2], ["visible of 0 between 0 and null", 4], ["visible of 0 between null and 0", 3], ["visible of 0 between null and null", 1],
-        ["visible of 1 between 0 and 1", 5], ["visible of 1 between 1 and 0", 4], ["visible of 1 between 1 and 1", 3], ["visible of 1 between 1 and null", 4], ["visible of 1 between null and 1", 3],
-        ["visible of 2 between 2 and 0", 2], ["visible of 2 between 2 and 2", 6], ["visible of 2 between 2 and null", 3], ["visible of 2 between null and 2", 5],
+        ["hidden of 0", 4], ["hidden of 1", 3], ["hidden of 2", 3], ["visible of 0 between 0 and 0", 7], ["visible of 0 between 0 and 2", 1], ["visible of 0 between 0 and null", 2], ["visible of 0 between null and 0", 3], ["visible of 0 between null and null", 1], ["visible of 1 between 0 and 1", 3], ["visible of 1 between 1 and 0", 2], ["visible of 1 between 1 and 1", 3], ["visible of 1 between 1 and null", 2], ["visible of 1 between null and 1", 1], ["visible of 2 between 2 and 0", 1], ["visible of 2 between 2 and 2", 3], ["visible of 2 between 2 and null", 3], ["visible of 2 between null and 2", 2],
       ],
-      sum: -2360.067,
+      sum: -400.683,
       width: 46.177,
     });
   });
@@ -27,20 +25,20 @@ describe("the edges of a drawing, gathered in flat tables", () => {
   it("draws an edge three faces share, with corners that differ by the sign of zero or less than the weld", () => {
     const precise = drawingFixtures.preciseFin;
     expect(drawingDigest(projectDrawingMeshes(precise.meshes, precise.rotation, precise.precise, precise.triangles))).toEqual({
-      lines: 73,
+      lines: 30,
       kinds: [
-        ["hidden of 0", 7], ["hidden of 1", 14],
-        ["visible of 0 between 0 and 0", 13], ["visible of 0 between 0 and 1", 5], ["visible of 0 between 0 and null", 8], ["visible of 0 between 1 and 1", 1], ["visible of 0 between null and 0", 6], ["visible of 0 between null and null", 3],
-        ["visible of 1 between 1 and 1", 8], ["visible of 1 between 1 and null", 4], ["visible of 1 between null and 0", 1], ["visible of 1 between null and 1", 3],
+        ["hidden of 0", 2], ["hidden of 1", 6], ["visible of 0 between 0 and 0", 3], ["visible of 0 between 0 and 1", 2], ["visible of 0 between 0 and null", 4], ["visible of 0 between null and 0", 3], ["visible of 1 between 1 and 1", 3], ["visible of 1 between 1 and null", 3], ["visible of 1 between null and 1", 4],
       ],
-      sum: -421.899,
+      sum: -367.117,
       width: 14.402,
     });
     const edges = drawingFixtures.finEdges;
     expect(drawingDigest(projectDrawingMeshes(edges.meshes, edges.rotation, edges.precise, edges.triangles))).toEqual({
       lines: 25,
-      kinds: [["hidden of 0", 2], ["hidden of 1", 8], ["visible of 0", 7], ["visible of 1", 8]],
-      sum: -327.536,
+      kinds: [
+        ["hidden of 0", 2], ["hidden of 1", 6], ["visible of 0", 8], ["visible of 1", 9],
+      ],
+      sum: -247.462,
       width: 14.402,
     });
   });

@@ -8,6 +8,12 @@ code still carries it - so a lower number further down is older, not newer.
 
 - **Threads up to 500 mm wide (quadcom):** A thread's **Diameter** takes a typed value up to 500 mm instead of 160, for large jar lids, lamp shades and pipe fittings; the slider still ends at 160 mm. A wide thread gets more columns round the circle by itself, so it stays as round as one of 160 mm, and **Quality** goes up to 180. Saved designs, shape defaults and the AI bridge take the new sizes too.
 
+- **Draw the vase: a point no longer jumps when you take hold of it (Discussion #3274, tomzehner1):** A point or handle in the drawing window now moves only by the way you drag it, on the body form, the cross-section and the twist, instead of jumping to where the pointer is. The pointer is also placed right in browsers that reported it a little off, and a second finger no longer takes over a drag.
+
+- **Ribbon: an arrow shows the buttons taken out (Discussion #3319, uninteressant2026):** A group you took buttons out of in the settings has a small arrow at its lower edge. Rest the mouse on it, or tap it, and those buttons open below it, ready to use. In a folded group the arrow sits at the edge of the opened box. **Arrow for the buttons taken out** in **Settings > Ribbon** switches it off; the choice goes into the settings file. A group taken out as a whole has no arrow, nor does the simple mode.
+
+- **Your own copy starts again on a computer with 8 GB of memory (#3320, Hammer1954):** Started with the desktop shortcut or `npm run dev`, the server could run out of memory before the first page appeared ("JavaScript heap out of memory"). It no longer writes source maps, which took more than half of what it needed: its peak fell from over 3.6 GB to 1.4 GB. Developers who want them in the browser's debugger set `LAYERLING_DEV_SOURCE_MAPS=1`. The FAQ has a question about this message, in every language.
+
 - **Align: the dots stay in sight when you are zoomed in (Discussion #3318, uninteressant2026):** Close to the parts, a line of dots could lie outside the view or under the properties panel. Such a line now moves to another side of the selection that can be seen, and where no side fits, its dots move along the line to the edge of the view, in the same order and far enough apart to be picked. This holds for all three directions, in the perspective and the flat view and with a workplane set on a face. A line that is in sight stays where it was.
 
 - **User guide: the logo leads to the start page, and the footer is the start page's:** The logo and name at the top of every guide page lead to the start page; the word next to it still leads to the guide's overview, and on narrow screens stands under the name instead of being hidden. The footer carries the same links as the start page's, and **What's new?** opens the list there. The line about the forum above the footer is gone.
@@ -15,6 +21,40 @@ code still carries it - so a lower number further down is older, not newer.
 - **Own fonts no longer opens behind the window it was opened from (Discussion #3276, PabloJonesUK):** Picking your own fonts in the font list of **Light letters** opened their window underneath, so it looked as if nothing had happened. It now lies on top, and **Esc** closes it first.
 
 - **FAQ: cutting in one place only (Discussion #3298, freddotu):** The question about splitting only part of a model now also tells how to cut in one spot, say a finger off a figure: a box as a hole and **Group**, or a solid box and **Cut out** with **Keep both pieces** to keep the piece, in every language.
+
+- **Hollow: an open wall no longer cuts up the part across a gap:** With **Voronoi cells** switched on, the cells of one part ran on into a part facing it, so two boxes 30 mm apart in one group, or the two arms of a U, fell to pieces. A cell now ends near its own stretch of wall. Patterns that were sound before stay as they were.
+
+- **Voronoi is found by its name:** The command search finds **Hollow** and the Skadis board when you type "Voronoi", and the shape search finds the vase and the egg too. A new FAQ question tells how to get a Voronoi pattern onto any body, right through the wall, on the surface only or as a flat plate, in every language.
+
+- **Growing, shrinking and hollowing bodies with free curves (found in an audit):** Lofts and other bodies with freely curved walls are grown, shrunk and hollowed two to sixty times faster, and sharp corners no longer run into the time limit. Holes in them are cut in a group, parts joined to them and STEP files written in seconds instead of up to minutes. Shrinking only the sides, and a wall with clearance round such a body, now work in cases that were refused. A mold around such a body is made in seconds, and a piece lost while cutting or joining one with thin walls is noticed.
+
+- **2D drawing, SVG and section view (found in an audit):** An edge is dashed exactly where something covers it, also behind narrow parts and where bodies pass through each other; outlines of slightly tilted bodies stay solid, and parts with many bores are drawn much faster. A cut exactly on a face of a turned body shows the whole face. The cut of a group in several colours shows each part in its own colour in the section view. **Sketch from cut** fills a hole that a part of another colour fills, and such a sketch can be finished more reliably.
+
+- **STEP export (found in an audit):** A round ball with something cut from it or joined to it no longer comes back from the file with a part missing or a hole filled. The finished file is read back once, and a body that would come out of it as another one is written with flat faces instead. In a group or bundle stretched unevenly, webs, slots, holes and roundings with fixed measures are where the screen shows them, where they could lie millimetres beside it.
+
+- **Hole patterns, thread inserts and magnet pockets on turned plates (found in an audit):** They now lie along the sides of a plate that is turned on the plane, with as many holes as on the same plate standing straight, and alike on opposite sides. The angle of a hole counts from the plate's side there. Square and rectangular holes along the edge are also made where a side is slanted.
+
+- **Bundles made larger or smaller (found in an audit):** Threads, flared rims, rounded box edges and the corner rounds of holes are exported at the size they show. **Separate Parts** keeps the taper, twist or lean of a bundle without a hole too.
+
+- **Parts that fit together (found in an audit):** A dovetail closed at one end keeps its play there in an L-shaped body, too. Flexi joints no longer cut a link into loose pieces where the body has a leg standing across or lies turned, and folding hinges keep the set clearance all round. A linear carriage on a turned rail stays whole when it is grouped and then cut again.
+
+- **Print check and print analysis (found in an audit):** A part that lies completely below the workplane is reported. Round walls of exactly two nozzle lines, such as a 0.8 mm tube with a 0.4 mm nozzle, are no longer called thin. Overhangs just past 45° and narrow ones are found, and the foot of a pin on its breakaway base is no longer reported.
+
+- **Changes made while something is still being built (found in an audit):** Light letters, test prints, drilling jigs, sketches and fit pieces no longer take back what you changed in the meantime or land in another design, and **Undo** keeps the steps to redo. They are still made when the part was only renamed, coloured or locked. Light letters on a shared plate no longer freeze the page, and **Cancel** works at once.
+
+- **Import (found in an audit):** 3MF files that mix materials or lay several properties over one another come in with their colours; where the colours lie in a picture, the import says that they were left out. A damaged file with a corner far beyond any size, or a design with an impossible number of sides, is refused or put right instead of stopping the page. A picture that cannot be read is reported in your language, with what to do.
+
+- **Painted bodies in a group (found in an audit):** A painted ball that is grouped or has a hole cut into it shows all of its paint; most of it was missing in the view. In 3MF and OBJ files the wall of a hole in a painted body has the body's own colour, as on the screen.
+
+- **Large designs (found in an audit):** Duplicating or pasting hundreds of bodies with names of their own no longer stops the page for seconds. Designs with more than 24 different bodies respond faster when you move, align or export them.
+
+- **Tool windows (found in an audit):** **Esc** also leaves a text field or a list, and the next **Esc** closes the window. Buttons, notes and error messages of Light letters, Tool insert, QR code and Name tag are easier to read, especially in the dark theme. In Light letters the dots for cable and screws are easier to take on a phone or tablet, and a window dragged to the foot of the screen can be used again. The command search finds the matching part of a thread, the wall bracket, the test print, the stacking lid and the label catch.
+
+- **AI bridge (found in an audit):** A command that ends in an error no longer leaves a part of it done. The answer names every measure brought to a limit and every setting that changes nothing; damaged meshes, missing coordinates and unknown words are refused, and empty fields count as left out where that is safe. An object set down on a turned one is turned along with it, as with the **C** key.
+
+- **Own server (found in an audit):** A design too large for the PHP settings is answered with the setting to raise. Stricter check of folder names.
+
+- **Hollow: running out of time is no longer called a wall too thick** (found in an audit). On a slow or busy computer, Hollow could say that the walls cannot be this thick when the time was up before every way had been tried. It now says that it took too long.
 
 ## 2.0.0
 

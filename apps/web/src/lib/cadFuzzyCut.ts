@@ -1,5 +1,6 @@
 import { BooleanOp, type OcctKernel, type ShapeHandle } from "occt-wasm";
 import { openMeshEdges } from "@/lib/cadInnerCorners";
+import { hasMovedFace, heldByMesh, writtenOutWall } from "@/lib/cadQuickVolume";
 import { HOLE_CUT_FAILED_MESSAGE, isCadModifierWasmMemoryFault, PART_LOST_MESSAGE } from "@/lib/cadModifierRuntime";
 
 /**
@@ -91,7 +92,7 @@ function joinAddsLittleBelow(one: number, two: number) {
  * smaller surface.
  */
 function moreThanASkin(cad: OcctKernel, one: ShapeHandle, two: ShapeHandle, by: number) {
-  return 3 * by * Math.min(Math.abs(cad.getSurfaceArea(one)), Math.abs(cad.getSurfaceArea(two)));
+  return 3 * by * Math.min(pieceHeld(cad, one, () => 0).surface(), pieceHeld(cad, two, () => 0).surface());
 }
 
 /** Whether a join left the two bodies side by side although they overlap: its volume then counts the overlap twice. */
@@ -150,6 +151,43 @@ function boxesShowBoth(cad: OcctKernel, body: ShapeHandle, part: ShapeHandle, jo
   return boxesOverlap(one, two, TOUCHING_DEPTH) && !reachesAsFar(one, two, 2 * LOST_PART_SLACK) && !reachesAsFar(two, one, 2 * LOST_PART_SLACK) && reachesAsFar(both, one) && reachesAsFar(both, two)
     && pieces(joined) >= pieces(body) + pieces(part) - 1 && isValid(cad, joined);
 }
+
+/**
+ * Whether the meshes show that a join kept both bodies, where one has a moved face and the kernel takes up to half a minute
+ * for each volume (after #3296): it is valid, reaches as far as both and holds what they hold less what they share, and a
+ * body too small to tell by that lies in it as a whole. What the meshes do not show is left to the kernel.
+ */
+function meshesShowBoth(cad: OcctKernel, body: ShapeHandle, part: ShapeHandle, joined: ShapeHandle, isValid: Validity) {
+  const [one, two, both] = [body, part, joined].map((shape) => heldByMesh(cad, shape));
+  if (!one || !two || !both || !isValid(cad, joined)) return false;
+  const pieces = (shape: ShapeHandle) => cad.subShapeCount(shape, "solid");
+  const box = cad.getBoundingBox(joined, { precise: false });
+  if (![body, part].every((own) => reachesAsFar(box, cad.getBoundingBox(own, { precise: false })))) return false;
+  try {
+    const shared = sharedBy(cad, body, part);
+    const unsure = one.slack + two.slack + both.slack;
+    const skin = 3 * HOLE_CUT_FUZZY * Math.min(one.surface, two.surface);
+    // Two bodies only laid together hold what they share twice, and that can be less than a coarse mesh is off by.
+    if (shared > skin && pieces(joined) >= pieces(body) + pieces(part)) return false;
+    const missing = one.volume + two.volume - shared - both.volume;
+    if (Math.abs(missing) > unsure) return false;
+    if (Math.abs(missing) > skin) {
+      // The coarse meshes cannot tell: on thin walls they could be off by a fifth of the body.
+      const [oneFine, twoFine, bothFine] = [body, part, joined].map((shape) => heldByMesh(cad, shape, true));
+      if (!oneFine || !twoFine || !bothFine) return false;
+      const still = oneFine.volume + twoFine.volume - shared - bothFine.volume;
+      if (Math.abs(still) > skin + Math.min(oneFine.slack + twoFine.slack + bothFine.slack, Math.abs(still - missing))) return false;
+    }
+    const [smaller, held] = one.volume < two.volume ? [body, one.volume] : [part, two.volume];
+    return held - shared > 4 * unsure || sharedBy(cad, joined, smaller) >= held * (1 - SMALL_PART_SLACK);
+  } catch (error) {
+    if (isMemoryFault(error)) throw error;
+    return false;
+  }
+}
+
+/** How much of a small part may seem to be missing in a join by its meshes, as a share: a coarse one cuts round walls short. */
+const SMALL_PART_SLACK = 0.02;
 
 /**
  * The join made anew when a piece of it is missing or counts twice, null when it is right or no other is better. Of a
@@ -220,6 +258,7 @@ export function checkedFuse(cad: OcctKernel, body: ShapeHandle, part: ShapeHandl
   const bodyVolume = soFar.volume;
   soFar.volume = undefined;
   if (slowToMeasure(cad, joined) && boxesShowBoth(cad, body, part, joined, isValid)) return joined;
+  if ((hasMovedFace(cad, body) || hasMovedFace(cad, part)) && meshesShowBoth(cad, body, part, joined, isValid)) return joined;
   const volumeOf = (shape: ShapeHandle) => Math.abs(cad.getVolume(shape));
   const one = bodyVolume ?? volumeOf(body);
   const two = volumeOf(part);
@@ -326,26 +365,34 @@ type CutReference = {
   bodyVolume: number;
   holeVolume: number;
   volumeSlack: number;
+  body: ShapeHandle;
+  /** Set where the body's volume is its mesh's: the cut's has to be as well (takenFrom). */
+  meshed: ReturnType<typeof heldByMesh>;
 };
 
 function readCutReference(cad: OcctKernel, body: ShapeHandle, hole: ShapeHandle, merges: CutMerges = {}): CutReference {
-  const before = cad.getBoundingBox(body);
+  const meshed = measuredByMesh(cad, body, hole, merges);
+  const before = knownHeavy(cad, body, merges) === "all" && meshed ? meshed.box : knownBox(cad, body, merges);
   const slack = CUT_BOX_SLACK + 1e-3 * Math.max(before.xmax - before.xmin, before.ymax - before.ymin, before.zmax - before.zmin);
-  const bodyVolume = knownVolume(cad, body, merges);
-  const holeVolume = knownVolume(cad, hole, merges);
+  const bodyVolume = meshed?.volume ?? knownVolume(cad, body, merges);
+  const holeVolume = pieceHeld(cad, hole, () => knownVolume(cad, hole, merges)).volume;
   const volumeSlack = CUT_VOLUME_SLACK * Math.max(1, bodyVolume);
-  return { before, slack, bodyVolume, holeVolume, volumeSlack };
+  return { before, slack, bodyVolume, holeVolume, volumeSlack, body, meshed };
 }
 
 export function cutLooksRight(cad: OcctKernel, body: ShapeHandle, hole: ShapeHandle, cut: ShapeHandle, isValid: Validity, cachedRef?: CutReference, merges: CutMerges = {}) {
   try {
     if (!isValid(cad, cut)) return false;
-    const { before, slack, bodyVolume, holeVolume, volumeSlack } = cachedRef ?? readCutReference(cad, body, hole, merges);
-    const after = cad.getBoundingBox(cut);
-    if (after.xmin < before.xmin - slack || after.ymin < before.ymin - slack || after.zmin < before.zmin - slack) return false;
-    if (after.xmax > before.xmax + slack || after.ymax > before.ymax + slack || after.zmax > before.zmax + slack) return false;
-    const cutVolume = knownVolume(cad, cut, merges);
-    return cutVolume <= bodyVolume + volumeSlack && bodyVolume - cutVolume <= holeVolume + volumeSlack;
+    const reference = cachedRef ?? readCutReference(cad, body, hole, merges);
+    const { before, meshed, slack, holeVolume, volumeSlack } = reference;
+    // On a wall written out after an offset a precise box takes the kernel up to ten seconds: two meshes first,
+    // or the rough box, which holds the precise one.
+    const ownMesh = meshed !== null && before === meshed.box;
+    const quick = ownMesh ? knownMesh(cad, cut, merges)?.box : knownHeavy(cad, body, merges) ? cad.getBoundingBox(cut, { precise: false }) : null;
+    if (!quick || !reachesAsFar(before, quick, slack)) {
+      if (!reachesAsFar(ownMesh ? knownBox(cad, body, merges) : before, knownBox(cad, cut, merges), slack)) return false;
+    }
+    return tookWithin(cad, cut, reference, merges, (taken, unsure) => -taken <= volumeSlack + unsure && taken <= holeVolume + volumeSlack + unsure);
   } catch (error) {
     if (isMemoryFault(error)) throw error;
     return false;
@@ -389,7 +436,25 @@ export function withoutOpenedMesh(cad: OcctKernel, merged: ShapeHandle, unmerged
  * answer stays that body's: the kernel gives a handle's number again only once everything in it was let go of. The repair
  * alone changes bodies already measured, and every answer goes with it (checkedHoleCut).
  */
-export type CutMerges = { opens?: boolean; volumes?: Map<ShapeHandle, number>; valid?: Map<ShapeHandle, boolean> };
+export type CutMerges = {
+  opens?: boolean;
+  volumes?: Map<ShapeHandle, number>;
+  boxes?: Map<ShapeHandle, CadBoundingBox>;
+  valid?: Map<ShapeHandle, boolean>;
+  moved?: Map<ShapeHandle, boolean>;
+  heavy?: Map<ShapeHandle, ReturnType<typeof writtenOutWall>>;
+  meshes?: Map<ShapeHandle, ReturnType<typeof heldByMesh>>;
+  fineMeshes?: Map<ShapeHandle, ReturnType<typeof heldByMesh>>;
+  /** Of the cuts of a body with a moved face: whether the hole took nothing (cutTookNothing). */
+  untouched?: Map<ShapeHandle, boolean>;
+};
+
+/** Whether the box of a hole reaches into that of a body, by its mesh alone where that says so already: every corner of it lies on the body. */
+export function knownToReach(cad: OcctKernel, body: ShapeHandle, hole: ShapeHandle, merges: CutMerges) {
+  const meshed = knownHeavy(cad, body, merges) === "all" ? knownMesh(cad, body, merges) : null;
+  const two = knownBox(cad, hole, merges);
+  return (meshed !== null && boxesOverlap(meshed.box, two)) || boxesOverlap(knownBox(cad, body, merges), two);
+}
 
 /** What a body holds, in mm³, asked of the kernel once for all the cuts of a group. */
 export function knownVolume(cad: OcctKernel, shape: ShapeHandle, merges: CutMerges) {
@@ -401,6 +466,88 @@ export function knownVolume(cad: OcctKernel, shape: ShapeHandle, merges: CutMerg
   }
   return volume;
 }
+
+function askedOnce<Answer>(known: Map<ShapeHandle, Answer>, shape: ShapeHandle, ask: () => Answer): Answer {
+  let answer = known.get(shape);
+  if (answer === undefined) {
+    answer = ask();
+    known.set(shape, answer);
+  }
+  return answer;
+}
+
+/** The precise box of a body, asked once for all the cuts of a group: on a free wall written out after an offset it takes the kernel seconds. */
+export const knownBox = (cad: OcctKernel, shape: ShapeHandle, merges: CutMerges) => askedOnce(merges.boxes ??= new Map(), shape, () => cad.getBoundingBox(shape));
+const knownMoved = (cad: OcctKernel, shape: ShapeHandle, merges: CutMerges) => askedOnce(merges.moved ??= new Map(), shape, () => hasMovedFace(cad, shape));
+const knownHeavy = (cad: OcctKernel, shape: ShapeHandle, merges: CutMerges) => askedOnce(merges.heavy ??= new Map(), shape, () => writtenOutWall(cad, shape));
+const knownMesh = (cad: OcctKernel, shape: ShapeHandle, merges: CutMerges) => askedOnce(merges.meshes ??= new Map(), shape, () => heldByMesh(cad, shape));
+const knownFineMesh = (cad: OcctKernel, shape: ShapeHandle, merges: CutMerges) => askedOnce(merges.fineMeshes ??= new Map(), shape, () => heldByMesh(cad, shape, true));
+
+/**
+ * The mesh of a body to measure its cuts by, where the body or the hole has a moved face, or one written out with all the
+ * others: the kernel takes up to half a minute for each volume over one, and can be wrong by the whole body (after #3296).
+ * Null for all others.
+ */
+export function measuredByMesh(cad: OcctKernel, body: ShapeHandle, hole: ShapeHandle, merges: CutMerges) {
+  return knownMoved(cad, body, merges) || knownMoved(cad, hole, merges) || knownHeavy(cad, body, merges) === "all" || knownHeavy(cad, hole, merges) === "all" ? knownMesh(cad, body, merges) : null;
+}
+
+/**
+ * What a cut took from its body, and how much that may be off. Both are measured the same way: a mesh's figure against the
+ * kernel's own would tell nothing. A cut whose mesh is not closed is left to the kernel.
+ */
+function takenFrom(cad: OcctKernel, cut: ShapeHandle, { body, bodyVolume, meshed }: CutReference, merges: CutMerges) {
+  const left = meshed && knownMesh(cad, cut, merges);
+  if (meshed && left) return { taken: meshed.volume - left.volume, unsure: meshed.slack + left.slack };
+  return { taken: (meshed ? knownVolume(cad, body, merges) : bodyVolume) - knownVolume(cad, cut, merges), unsure: 0 };
+}
+
+/**
+ * Whether what a cut took `fits`, asked with what was measured and how much that may be off. By coarse meshes that can be a
+ * fifth of a body with thin walls, enough to hide a lost piece: what fits only by that is measured once more by fine ones,
+ * and may then be off by no more than the two reckonings differ. Where a fine mesh is not closed the kernel tells.
+ */
+function tookWithin(cad: OcctKernel, cut: ShapeHandle, reference: CutReference, merges: CutMerges, fits: (taken: number, unsure: number) => boolean) {
+  const { taken, unsure } = takenFrom(cad, cut, reference, merges);
+  if (fits(taken, 0)) return true;
+  if (!unsure || !fits(taken, unsure)) return false;
+  const { body } = reference;
+  // Over a written-out wall with planes beside it the kernel is quicker than a fine mesh, not where all was written out.
+  const moved = [body, cut].some((shape) => knownMoved(cad, shape, merges) || knownHeavy(cad, shape, merges) === "all");
+  const before = moved ? knownFineMesh(cad, body, merges) : null;
+  const left = before && knownFineMesh(cad, cut, merges);
+  if (!before || !left) return fits(knownVolume(cad, body, merges) - knownVolume(cad, cut, merges), 0);
+  const closer = before.volume - left.volume;
+  return fits(closer, Math.min(before.slack + left.slack, Math.abs(closer - taken)));
+}
+
+/** What a small piece holds and its surface: from a fine mesh where a face of it is a moved one, else from the kernel. */
+function pieceHeld(cad: OcctKernel, piece: ShapeHandle, volumeOf = () => Math.abs(cad.getVolume(piece))): { volume: number; surface: () => number } {
+  const meshed = hasMovedFace(cad, piece) ? heldByMesh(cad, piece, true) : null;
+  return meshed ? { volume: meshed.volume, surface: () => meshed.surface } : { volume: volumeOf(), surface: () => Math.abs(cad.getSurfaceArea(piece)) };
+}
+
+/**
+ * Whether the cut of a hole took nothing from the body (holeTookNothing). Where the body is measured by its mesh, which is
+ * too rough for that, by what lies in the hole's place before and after.
+ */
+export function cutTookNothing(cad: OcctKernel, body: ShapeHandle, cut: ShapeHandle, hole: ShapeHandle, merges: CutMerges): boolean {
+  const meshed = measuredByMesh(cad, body, hole, merges);
+  if (meshed === null) return holeTookNothing(knownVolume(cad, body, merges), knownVolume(cad, cut, merges), knownVolume(cad, hole, merges));
+  return askedOnce(merges.untouched ??= new Map(), cut, () => {
+    try {
+      const missedBelow = holeMissedBelow(meshed.volume, pieceHeld(cad, hole, () => knownVolume(cad, hole, merges)).volume);
+      const shared = sharedBy(cad, body, hole);
+      return shared <= missedBelow || shared - sharedBy(cad, cut, hole) <= Math.max(missedBelow, LEFT_IN_PLACE * shared);
+    } catch (error) {
+      if (isMemoryFault(error)) throw error;
+      return false;
+    }
+  });
+}
+
+/** The least share of what a hole and a body have in common that a cut has to take to count as one. */
+const LEFT_IN_PLACE = 1e-3;
 
 /** The validity check asked once per body for all the cuts of a group. */
 function knownValidity(isValid: Validity, merges: CutMerges): Validity {
@@ -493,8 +640,8 @@ function sharedBody(cad: OcctKernel, one: ShapeHandle, two: ShapeHandle) {
     made.push(cad.copy(one));
     made.push(cad.copy(two));
     made.push(cad.common(made[0], made[1]));
-    const volume = Math.abs(cad.getVolume(made[2]));
-    return volume > SHARED_AT_LEAST ? { volume, surface: Math.abs(cad.getSurfaceArea(made[2])) } : { volume: 0, surface: 0 };
+    const { volume, surface } = pieceHeld(cad, made[2]);
+    return volume > SHARED_AT_LEAST ? { volume, surface: surface() } : { volume: 0, surface: 0 };
   } finally {
     letGo(cad, ...made);
   }
@@ -509,7 +656,7 @@ const sharedBy = (cad: OcctKernel, one: ShapeHandle, two: ShapeHandle) => shared
  * made smaller by less. Without a core to look at the body counts as inside.
  */
 function coreInside(cad: OcctKernel, one: ShapeHandle, other: ShapeHandle) {
-  const volume = Math.abs(cad.getVolume(one));
+  const { volume } = pieceHeld(cad, one);
   const { still } = extents(cad, one);
   for (const scale of [0.9, 0.97, 0.99, 0.997]) {
     const made: ShapeHandle[] = [];
@@ -517,7 +664,7 @@ function coreInside(cad: OcctKernel, one: ShapeHandle, other: ShapeHandle) {
       made.push(cad.copy(one));
       made.push(cad.scale(one, still, scale));
       made.push(cad.common(made[0], made[1]));
-      const core = Math.abs(cad.getVolume(made[2]));
+      const core = pieceHeld(cad, made[2]).volume;
       if (core > 1e-2 * volume) return sharedBy(cad, other, made[2]) > core / 2;
     } finally {
       letGo(cad, ...made);
@@ -539,7 +686,7 @@ function coreInside(cad: OcctKernel, one: ShapeHandle, other: ShapeHandle) {
  */
 function holeReach(cad: OcctKernel, body: ShapeHandle, hole: ShapeHandle, bodyVolume: number, holeVolume: number) {
   const [small, large] = nudgeSizes(cad, hole);
-  const surface = Math.abs(cad.getSurfaceArea(hole));
+  const surface = pieceHeld(cad, hole, () => 0).surface();
   /** More than the change of size between two holes can add to what they share with the body. */
   const skin = (by: number) => 3 * Math.abs(by) * surface;
   const shares = new Map<number, ReturnType<typeof sharedBody>>();
@@ -606,7 +753,7 @@ function holeReach(cad: OcctKernel, body: ShapeHandle, hole: ShapeHandle, bodyVo
 
 /** Whether a hole surely takes nothing from the body: it lies beside it, against a side of it, or in a hole that is there. */
 export function holeLiesBeside(cad: OcctKernel, body: ShapeHandle, hole: ShapeHandle) {
-  return holeReach(cad, body, hole, Math.abs(cad.getVolume(body)), Math.abs(cad.getVolume(hole))).reach === "beside";
+  return holeReach(cad, body, hole, pieceHeld(cad, body).volume, pieceHeld(cad, hole).volume).reach === "beside";
 }
 
 /**
@@ -616,11 +763,12 @@ export function holeLiesBeside(cad: OcctKernel, body: ShapeHandle, hole: ShapeHa
  * that leaves fewer faces is taken: the other may leave a step as thin as the change. Without a cut, `reach` says how the
  * hole lies.
  */
-function nudgedHoleCut(cad: OcctKernel, body: ShapeHandle, hole: ShapeHandle, bodyVolume: number, holeVolume: number, isValid: Validity, settle: (cut: ShapeHandle) => ShapeHandle | null): { cut: ShapeHandle | null; reach: HoleReach } {
+function nudgedHoleCut(cad: OcctKernel, body: ShapeHandle, hole: ShapeHandle, reference: CutReference, isValid: Validity, settle: (cut: ShapeHandle) => ShapeHandle | null): { cut: ShapeHandle | null; reach: HoleReach } {
+  const { bodyVolume, holeVolume, meshed } = reference;
   const { reach, sharedAt, skin, small, large } = holeReach(cad, body, hole, bodyVolume, holeVolume);
   if (typeof reach === "string") return { cut: null, reach };
   const { held } = reach;
-  const noise = volumeNoise(cad, body, bodyVolume);
+  const noise = meshed ? 2 * meshed.slack : volumeNoise(cad, body, bodyVolume);
   /** The body less the hole changed by `by`, valid and lighter by what the two share; null when the kernel gives another. */
   const cutBy = (by: number) => {
     const shared = sharedAt(by);
@@ -633,8 +781,8 @@ function nudgedHoleCut(cad: OcctKernel, body: ShapeHandle, hole: ShapeHandle, bo
       copy = cad.copy(body);
       tool = nudged(cad, hole, by);
       cut = cad.cut(copy, tool);
-      const taken = bodyVolume - Math.abs(cad.getVolume(cut));
-      if (Math.abs(taken - shared) > noise + CUT_VOLUME_SLACK * shared || !isValid(cad, cut)) return null;
+      const fits = (taken: number, unsure: number) => Math.abs(taken - shared) <= (meshed ? PART_CUT_SLACK * shared + unsure : noise + CUT_VOLUME_SLACK * shared);
+      if (!tookWithin(cad, cut, { ...reference, body }, {}, fits) || !isValid(cad, cut)) return null;
       // Too little for the volume of a large body to tell: then nothing of the body may be left where the hole is.
       if (shared < 4 * noise && sharedBy(cad, cut, tool) > shared / 10) return null;
       settled = settle(cut);
@@ -702,14 +850,22 @@ export function checkedHoleCut(
     (given) => cad.booleanOp(BooleanOp.Cut, [given], [hole], { fuzzyValue: HOLE_CUT_FUZZY * 10 }).result,
     (given) => {
       const cut = fuzzyCut(cad, given, hole);
+      // The repair rewrites faces the cut shares with the body and with the cuts before: a torus of 395 mm³ in a group held
+      // nothing after it. What a body measured by its mesh lost is read off that body later on, so there a copy is repaired.
+      const copy = (cachedRef ? cachedRef.meshed : measuredByMesh(cad, body, hole, merges)) ? cad.copy(cut) : null;
       try {
-        return cad.fixShape(cut);
+        return cad.fixShape(copy ?? cut);
       } finally {
-        // The repair rewrites faces the cut shares with the body and with the cuts before: a torus of 395 mm³ in a group
-        // held nothing after it. What was measured before is asked again.
-        merges.volumes?.clear();
-        merges.valid?.clear();
-        letGo(cad, cut);
+        if (copy === null) {
+          // What was measured before is asked again.
+          merges.volumes?.clear();
+          merges.boxes?.clear();
+          merges.valid?.clear();
+          merges.meshes?.clear();
+          merges.fineMeshes?.clear();
+          merges.untouched?.clear();
+        }
+        letGo(cad, cut, copy);
       }
     },
   ];
@@ -732,7 +888,7 @@ export function checkedHoleCut(
   const tookNothing = (candidate: ShapeHandle) => {
     if (!cachedRef) return false;
     // The volume first: a cut that took something away is done with, without a second look at the boxes.
-    if (!holeTookNothing(cachedRef.bodyVolume, knownVolume(cad, candidate, merges), cachedRef.holeVolume)) return false;
+    if (!(cachedRef.meshed ? cutTookNothing(cad, fresh ?? body, candidate, hole, merges) : holeTookNothing(cachedRef.bodyVolume, knownVolume(cad, candidate, merges), cachedRef.holeVolume))) return false;
     reaches ??= boxesReachIntoAny(cad, body, hole, partBoxes, cachedRef.before);
     return reaches;
   };
@@ -774,21 +930,22 @@ export function checkedHoleCut(
   const fresh = checkable ? cad.copy(body) : null;
   const whole = (cut: ShapeHandle) => {
     if (!cachedRef || fresh === null) return cut;
-    const { bodyVolume, holeVolume } = cachedRef;
+    const { bodyVolume } = cachedRef;
     let other: ShapeHandle | null = null;
     try {
-      const took = bodyVolume - knownVolume(cad, cut, merges);
+      const { taken: took, unsure: byMesh } = takenFrom(cad, cut, cachedRef, merges);
       const shared = sharedBy(cad, fresh, hole);
       // Two per cent: with cones and cylinders the volume of the body differs by a tenth of a cubic millimetre between cuts.
-      const slack = PART_CUT_SLACK * Math.max(took, shared) + HOLE_CUT_FUZZY * Math.abs(cad.getSurfaceArea(hole));
+      const slack = PART_CUT_SLACK * Math.max(took, shared) + HOLE_CUT_FUZZY * pieceHeld(cad, hole, () => 0).surface();
       // A large stretched body does not tell a small hole by its volume: then what is left in the hole's place does.
-      const unsure = 2 * volumeNoise(cad, body, bodyVolume);
-      const agrees = Math.abs(took - shared) <= slack + unsure;
+      const unsure = byMesh || 2 * volumeNoise(cad, body, bodyVolume);
+      const fits = (taken: number, off: number) => Math.abs(taken - shared) <= slack + (byMesh ? off : unsure);
+      const agrees = tookWithin(cad, cut, cachedRef, merges, fits);
       if (agrees && (shared > 4 * unsure || shared <= slack || sharedBy(cad, cut, hole) <= shared / 10)) return cut;
-      other = nudgedHoleCut(cad, fresh, hole, bodyVolume, holeVolume, isValid, settled).cut;
+      other = nudgedHoleCut(cad, fresh, hole, cachedRef, isValid, settled).cut;
       if (other === null) return cut;
       // It may be what they share that came out wrong: a cut the changed hole bears out stays, and the edges it has.
-      const right = !agrees && Math.abs(bodyVolume - Math.abs(cad.getVolume(other)) - took) <= slack + unsure;
+      const right = !agrees && tookWithin(cad, other, cachedRef, merges, (taken, off) => Math.abs(taken - took) <= slack + (byMesh ? off : unsure));
       letGo(cad, right ? other : cut);
       return right ? cut : other;
     } catch (error) {
@@ -813,7 +970,7 @@ export function checkedHoleCut(
     // more with fuzzyOnCopy; then a hole that does reach into the body is found, and cut or refused.
     if (untouched !== null && !fuzzyOnCopy) return handedOut();
     if (fuzzyOnCopy && cachedRef) {
-      const { cut, reach } = nudgedHoleCut(cad, body, hole, cachedRef.bodyVolume, cachedRef.holeVolume, isValid, settled);
+      const { cut, reach } = nudgedHoleCut(cad, body, hole, cachedRef, isValid, settled);
       if (cut !== null) return cut;
       const missed = typeof reach === "object" && reach.depth > REFUSED_DEPTH;
       if (untouched !== null && !missed) return handedOut();
