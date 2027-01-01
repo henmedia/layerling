@@ -1962,8 +1962,8 @@ function cachedUnplacedMesh(shape: WorkplaneShape) {
   const forView = measuringForView();
   if (!forView && manifoldFaults() > 0 && !loadedManifoldRuntime()) return null;
   const fontState = unplacedFontState(shape);
-  const { kind, width, height } = shape;
-  const index = unplacedMeshCache.findLastIndex((entry) => entry.shape.kind === kind && entry.shape.height === height && entry.shape.width === width
+  const { kind, width, depth, height } = shape;
+  const index = unplacedMeshCache.findLastIndex((entry) => entry.shape.kind === kind && entry.shape.width === width && entry.shape.depth === depth && entry.shape.height === height
     && (forView || !entry.forView) && entry.fontState === fontState && sameShapeApartFromPlacement(entry.shape, shape));
   if (index < 0) return null;
   const [entry] = unplacedMeshCache.splice(index, 1);
