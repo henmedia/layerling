@@ -1,4 +1,4 @@
-import { BRICK_DEFAULTS, BRICK_WALL, brickFitIsUnder, brickHasGrip, brickHasHollowWalls, brickSettings, brickTakesPins, normalizeBrickNumber, normalizeBrickPlayUnder, normalizeBrickWall, type BrickSettings } from "@/lib/brick";
+import { BRICK_DEFAULTS, BRICK_WALL, brickFitIsUnder, brickHasBore, brickHasGrip, brickHasHollowWalls, brickSettings, brickTakesPins, normalizeBrickNumber, normalizeBrickPlayBore, normalizeBrickPlayUnder, normalizeBrickWall, type BrickSettings } from "@/lib/brick";
 import { brickSettingsPatch } from "@/lib/brickEdit";
 import { numberLocale, t } from "@/lib/i18n";
 import { withShapeDefaults } from "@/lib/shapeDefaults";
@@ -14,23 +14,24 @@ import type { ShapeCustomization, ShapeCustomizationMap, WorkplaneShape } from "
  * defaults of the kind, where only the fit is touched: size, type and studs of a brick belong to its library entry, so
  * there is no "Save as default" for those.
  *
- * The underside can have a fit of its own (brickPlayUnder, Discussion #1865), its pins another (brickPlayPins), and the
- * walls a thickness (brickWall); the button hands on all of them.
+ * The underside can have a fit of its own (brickPlayUnder, Discussion #1865), its pins another (brickPlayPins), the holes
+ * in its tubes a third (brickPlayBore), and the walls a thickness (brickWall); the button hands on all of them.
  */
 
 /**
  * What the button hands on. A part left out stays as each brick has it: a gear has no fit for an underside to give, and
  * an adapter for the underside or a figure none for studs. `under: null` lets the underside follow the fit, `pins: null`
- * the pins the underside, and `wall: null` is the usual wall.
+ * the pins the underside; `bore: null` is a hole as wide as a stud, and `wall: null` the usual wall.
  */
-export type BrickFit = { play?: number; under?: number | null; pins?: number | null; wall?: number | null };
+export type BrickFit = { play?: number; under?: number | null; pins?: number | null; bore?: number | null; wall?: number | null };
 
 /** The fit a brick has to give to the others. */
 export function brickFitOf(settings: BrickSettings): BrickFit {
-  // A single stud has walls and no grips, so the two are asked one by one.
+  // A single stud has walls and no grips, a round one a socket and no walls, so each is asked for on its own.
   const grips = brickHasGrip(settings);
   const own = {
     ...(grips && brickTakesPins(settings.brickType) ? { pins: settings.brickPlayPins ?? null } : {}),
+    ...(brickHasBore(settings) ? { bore: settings.brickPlayBore ?? null } : {}),
     ...(brickHasHollowWalls(settings) ? { wall: settings.brickWall ?? null } : {}),
   };
   if (brickFitIsUnder(settings.brickType)) return { under: settings.brickPlayUnder ?? settings.brickPlay, ...own };
@@ -60,6 +61,11 @@ export function withBrickFit(defaults: ShapeCustomizationMap, fit: BrickFit): Sh
     if (pins === undefined) delete entry.brickPlayPins;
     else entry.brickPlayPins = pins;
   }
+  if (fit.bore !== undefined) {
+    const bore = normalizeBrickPlayBore(fit.bore);
+    if (bore === undefined) delete entry.brickPlayBore;
+    else entry.brickPlayBore = bore;
+  }
   if (fit.wall !== undefined) {
     const wall = normalizeBrickWall(fit.wall);
     if (wall === undefined || wall === BRICK_WALL) delete entry.brickWall;
@@ -77,10 +83,10 @@ export function saveBrickFitForNewDesigns(fit: BrickFit, storage?: Storage | nul
 /**
  * What a new brick made through MCP starts from: the settings asked for, and where they name no fit, the one kept for
  * all bricks, as a brick from the library does. A brick asked for with a fit of its own has that fit underneath too,
- * unless it names one for there, and one asked for underneath holds for the pins as well. The wall thickness is no fit and
- * is always the kept one unless named. `follows` names what was asked to follow, or to be as usual (null through MCP).
+ * unless it names one for there, and one asked for underneath holds for the pins as well. The holes in the tubes and
+ * the wall thickness follow no fit and are always the kept ones unless named. `follows` names what was asked to follow, or to be as usual (null through MCP).
  */
-export function withKeptBrickFit(kind: WorkplaneShape["kind"], asked: ShapeCustomization | undefined, defaults: ShapeCustomizationMap, follows: { under?: boolean; pins?: boolean; wall?: boolean } = {}): ShapeCustomization | undefined {
+export function withKeptBrickFit(kind: WorkplaneShape["kind"], asked: ShapeCustomization | undefined, defaults: ShapeCustomizationMap, follows: { under?: boolean; pins?: boolean; bore?: boolean; wall?: boolean } = {}): ShapeCustomization | undefined {
   if (kind !== "brick") return asked;
   const kept = defaults.brick;
   const added: ShapeCustomization = {};
@@ -93,12 +99,14 @@ export function withKeptBrickFit(kind: WorkplaneShape["kind"], asked: ShapeCusto
       if (pins !== undefined && asked?.brickPlayPins === undefined && !follows.pins) added.brickPlayPins = pins;
     }
   }
+  const bore = normalizeBrickPlayBore(kept?.brickPlayBore);
+  if (bore !== undefined && asked?.brickPlayBore === undefined && !follows.bore) added.brickPlayBore = bore;
   const wall = normalizeBrickWall(kept?.brickWall);
   if (wall !== undefined && asked?.brickWall === undefined && !follows.wall) added.brickWall = wall;
   return Object.keys(added).length ? { ...asked, ...added } : asked;
 }
 
-const FIT_KEYS = ["brickPlay", "brickPlayUnder", "brickPlayPins", "brickWall"] as const;
+const FIT_KEYS = ["brickPlay", "brickPlayUnder", "brickPlayPins", "brickPlayBore", "brickWall"] as const;
 
 /**
  * The changes that give every brick of the design this fit; a brick that has it already is left out. A locked brick, one
@@ -109,6 +117,7 @@ export function brickFitChanges(shapes: readonly WorkplaneShape[], fit: BrickFit
     ...(fit.play !== undefined ? { brickPlay: normalizeBrickNumber("brickPlay", fit.play) } : {}),
     ...(fit.under !== undefined ? { brickPlayUnder: normalizeBrickPlayUnder(fit.under) } : {}),
     ...(fit.pins !== undefined ? { brickPlayPins: normalizeBrickPlayUnder(fit.pins) } : {}),
+    ...(fit.bore !== undefined ? { brickPlayBore: normalizeBrickPlayBore(fit.bore) } : {}),
     ...(fit.wall !== undefined ? { brickWall: normalizeBrickWall(fit.wall) } : {}),
   };
   return shapes.flatMap((shape) => {
@@ -125,14 +134,15 @@ export function brickFitChanges(shapes: readonly WorkplaneShape[], fit: BrickFit
 
 /**
  * What the button says when it is done, its numbers written as the language writes them (0,15 mm in German): the fit, and
- * after it the pins' own and the wall thickness where they are set, under their names in the panel. The wall is named as
+ * after it the pins' own, that of the holes in the tubes and the wall thickness where they are set, under their names in the panel. The wall is named as
  * thick as it is on the brick the fit comes from, whose scale this is (brickMeasures).
  */
 export function brickFitMessage(fit: BrickFit, scale = 1): string {
-  const own = (label: "brick.playPins" | "brick.wall", value: number) => `${t(label)}: ${(value || 0).toLocaleString(numberLocale(), { maximumFractionDigits: 2 })}`;
+  const own = (label: "brick.playPins" | "brick.playBore" | "brick.wall", value: number) => `${t(label)}: ${(value || 0).toLocaleString(numberLocale(), { maximumFractionDigits: 2 })}`;
   return [
     fitMessage(fit),
     ...(typeof fit.pins === "number" ? [own("brick.playPins", normalizeBrickNumber("brickPlay", fit.pins))] : []),
+    ...(typeof fit.bore === "number" ? [own("brick.playBore", normalizeBrickNumber("brickPlay", fit.bore))] : []),
     ...(typeof fit.wall === "number" ? [own("brick.wall", normalizeBrickWall(fit.wall)! * scale)] : []),
   ].join(" · ");
 }

@@ -831,6 +831,7 @@ Ustreza zatičem kock, ki jih že imaš.
 - {{ui:brick.scale}}: {{ui:brick.scale.large}} podvoji vse, {{ui:brick.scale.mini}} prepolovi. {{ui:brick.scale.free}}: {{ui:brick.pitchHint}}
 - {{ui:brick.play}} prilagodi ujem tvojemu tiskalniku: najprej natisni gradnik 2 × 2 in ga preizkusi na gradnikih, ki jih imaš. Pretesno: povečaj za 0,05; preohlapno: zmanjšaj. {{ui:brick.playForAll}}: {{ui:brick.playForAllHint}}
 - {{ui:brick.playUnderOwn}}: {{ui:brick.playUnderHint}} Vrednost nastaviš pod {{ui:brick.playTubes}} / {{ui:brick.playPins}}.
+- {{ui:brick.playBore}}: {{ui:brick.playBoreHint}} Pri 0 je luknja v običajni velikosti široka 4,8 mm; ne sledi nastavitvi {{ui:brick.play}}. Prikaže se, ko vklopiš {{ui:brick.playUnderOwn}}.
 - {{ui:brick.wall}}: {{ui:brick.wallHint}} Pri običajni velikosti je 1,2 mm standardno, od 1,5 mm naprej pa se stene dotikajo čepkov spodaj. Najprej poskusi na enem gradniku: z debelejšimi stenami se gradniki težje razstavijo. {{ui:brick.playForAll}} prenese naprej tudi debelino stene.
 - {{ui:workspace.fitTestMake}}: {{ui:brick.fitTestHint}}
 

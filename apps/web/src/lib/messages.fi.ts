@@ -4787,6 +4787,8 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "brick.playTubes": "Putkien sovite (mm)",
   "brick.playPins": "Tappien sovite (mm)",
   "brick.playPinsHint": "Ohuet tapit pitävät yhden nupin levyisiä palikoita; putket pitävät leveämpiä.",
+  "brick.playBore": "Sovite putkien sisällä (mm)",
+  "brick.playBoreHint": "Nupille, joka on putken sisällä: kun palikka on siirretty puolen nupin verran, tai yhden nupin levyisen pyöreän palikan alla. Suurenna arvoa, jos liitos on liian tiukka, ja pienennä, jos se on liian löysä.",
   "brick.wall": "Seinämän paksuus (mm)",
   "brick.wallHint": "Paksummilla seinillä palikka pitää myös siellä, missä vain sen reuna on nuppien päällä.",
   "brick.wallTouch": "Tavallinen on {usual}; arvosta {touch} alkaen seinät koskettavat nuppeja.",

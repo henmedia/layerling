@@ -4903,6 +4903,8 @@ export const MESSAGES_ES: Partial<Record<MessageKey, string>> = {
   "brick.playTubes": "Ajuste de los tubos (mm)",
   "brick.playPins": "Ajuste de las varillas (mm)",
   "brick.playPinsHint": "Las varillas finas sujetan los bloques de una espiga de ancho; los tubos, los más anchos.",
+  "brick.playBore": "Ajuste dentro de los tubos (mm)",
+  "brick.playBoreHint": "Para una espiga que entra en un tubo: cuando un bloque se coloca desplazado media espiga, o bajo un bloque redondo de una espiga de ancho. Sube el valor si queda demasiado apretado y bájalo si queda demasiado suelto.",
   "brick.wall": "Grosor de las paredes (mm)",
   "brick.wallHint": "Con paredes más gruesas, un bloque también se sujeta donde solo su borde se apoya en espigas.",
   "brick.wallTouch": "Lo habitual es {usual}; a partir de {touch} las paredes tocan las espigas.",

@@ -4755,6 +4755,8 @@ export const MESSAGES_ZH_TW: Partial<Record<MessageKey, string>> = {
   "brick.playTubes": "管的配合（mm）",
   "brick.playPins": "細柱的配合（mm）",
   "brick.playPinsHint": "細柱咬合一個凸點寬的積木；更寬的積木由管咬合。",
+  "brick.playBore": "管內的配合（mm）",
+  "brick.playBoreHint": "用於插在管內的凸點：積木錯開半個凸點放置時，或在一個凸點寬的圓形積木下面。太緊就調大數值，太鬆就調小。",
   "brick.wall": "壁厚（mm）",
   "brick.wallHint": "壁更厚時，積木只有邊緣壓在凸點上也能咬住。",
   "brick.wallTouch": "通常為 {usual}；從 {touch} 起，壁會碰到凸點。",

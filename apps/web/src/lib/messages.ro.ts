@@ -4988,6 +4988,8 @@ export const MESSAGES_RO: Partial<Record<MessageKey | PluralMessageKey, string>>
   "brick.playTubes": "Ajustajul tuburilor (mm)",
   "brick.playPins": "Ajustajul știfturilor (mm)",
   "brick.playPinsHint": "Știfturile subțiri țin cărămizile late de un nop; tuburile le țin pe cele mai late.",
+  "brick.playBore": "Ajustajul din interiorul tuburilor (mm)",
+  "brick.playBoreHint": "Pentru un nop care stă în interiorul unui tub: când o cărămidă este deplasată cu o jumătate de nop sau sub o cărămidă rotundă lată de un nop. Mărește valoarea dacă ține prea strâns, micșoreaz-o dacă este prea slab.",
   "brick.wall": "Grosimea pereților (mm)",
   "brick.wallHint": "Cu pereți mai groși, o cărămidă ține și acolo unde doar marginea ei stă pe nopi.",
   "brick.wallTouch": "De obicei {usual}; de la {touch} pereții ating nopii.",

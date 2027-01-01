@@ -831,6 +831,7 @@ layerling 里的每个零件都从一个形状开始。用这些形状，你可�
 - {{ui:brick.scale}}：{{ui:brick.scale.large}} 把一切放大一倍，{{ui:brick.scale.mini}} 缩小一半。{{ui:brick.scale.free}}：{{ui:brick.pitchHint}}
 - {{ui:brick.play}} 让配合适应你的打印机：先打印一块 2 × 2 的砖，在你已有的积木上试一试。太紧就增加 0.05，太松就减小。{{ui:brick.playForAll}}：{{ui:brick.playForAllHint}}
 - {{ui:brick.playUnderOwn}}：{{ui:brick.playUnderHint}}数值在 {{ui:brick.playTubes}} / {{ui:brick.playPins}} 中设置。
+- {{ui:brick.playBore}}: {{ui:brick.playBoreHint}} 数值为 0 时，标准尺寸下孔宽 4.8 mm；它不随 {{ui:brick.play}} 变化。打开 {{ui:brick.playUnderOwn}} 即可看到此项。
 - {{ui:brick.wall}}：{{ui:brick.wallHint}}标准尺寸下通常为 1.2 mm，从 1.5 mm 起壁面会接触到下方的凸点。先拿一块积木试试：壁越厚，积木越难拔开。{{ui:brick.playForAll}} 也会一并传递壁厚。
 - {{ui:workspace.fitTestMake}}：{{ui:brick.fitTestHint}}
 

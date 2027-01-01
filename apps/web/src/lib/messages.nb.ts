@@ -4787,6 +4787,8 @@ export const MESSAGES_NB: Partial<Record<MessageKey, string>> = {
   "brick.playTubes": "Rørenes pasning (mm)",
   "brick.playPins": "Stiftenes pasning (mm)",
   "brick.playPinsHint": "De tynne stiftene holder klosser som er én knott brede; rørene holder bredere.",
+  "brick.playBore": "Pasning inni rørene (mm)",
+  "brick.playBoreHint": "For en knott som sitter inni et rør: når en kloss er forskjøvet en halv knott, eller under en rund kloss som er én knott bred. Øk verdien hvis den sitter for stramt, og senk den hvis den er for løs.",
   "brick.wall": "Veggtykkelse (mm)",
   "brick.wallHint": "Med tykkere vegger holder en kloss også der bare kanten sitter på knotter.",
   "brick.wallTouch": "{usual} er det vanlige; fra {touch} berører veggene knottene.",

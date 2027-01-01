@@ -4787,6 +4787,8 @@ export const MESSAGES_PT_PT: Partial<Record<MessageKey, string>> = {
   "brick.playTubes": "Encaixe dos tubos (mm)",
   "brick.playPins": "Encaixe das hastes (mm)",
   "brick.playPinsHint": "As hastes finas seguram blocos com um pino de largura; os tubos seguram os mais largos.",
+  "brick.playBore": "Encaixe dentro dos tubos (mm)",
+  "brick.playBoreHint": "Para um pino que fica dentro de um tubo: quando um bloco é colocado desviado meio pino, ou sob um bloco redondo com um pino de largura. Aumenta o valor se ficar demasiado apertado e diminui-o se ficar demasiado solto.",
   "brick.wall": "Espessura das paredes (mm)",
   "brick.wallHint": "Com paredes mais grossas, um bloco também segura onde só o seu bordo assenta em pinos.",
   "brick.wallTouch": "O normal é {usual}; a partir de {touch} as paredes tocam nos pinos.",

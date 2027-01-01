@@ -3733,8 +3733,8 @@ function validateShapeDefinition(definition: Record<string, unknown>, label: str
     // A gear's turned cross hole (lib/shaftBore), as on the other gears; null reads as not set.
     if (definition.boreRotation !== undefined && definition.boreRotation !== null) finiteNumber(definition.boreRotation, `${label}.boreRotation`);
     // The own fits of the underside and its pins, within the limits of the fit, and the wall thickness within its own;
-    // null reads as not set, so they follow brickPlay and the usual wall.
-    for (const [key, { min, max }] of [["brickPlayUnder", BRICK_LIMITS.brickPlay], ["brickPlayPins", BRICK_LIMITS.brickPlay], ["brickWall", BRICK_WALL_LIMITS]] as const) {
+    // null reads as not set, so they follow brickPlay, or are the usual hole and wall.
+    for (const [key, { min, max }] of [["brickPlayUnder", BRICK_LIMITS.brickPlay], ["brickPlayPins", BRICK_LIMITS.brickPlay], ["brickPlayBore", BRICK_LIMITS.brickPlay], ["brickWall", BRICK_WALL_LIMITS]] as const) {
       if (definition[key] === undefined || definition[key] === null) continue;
       const value = finiteNumber(definition[key], `${label}.${key}`);
       if (value < min || value > max) throw new Error(`${label}.${key} must be between ${min} and ${max}`);

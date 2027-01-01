@@ -5125,6 +5125,8 @@ export const MESSAGES_PL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "brick.playTubes": "Pasowanie rurek (mm)",
   "brick.playPins": "Pasowanie bolców (mm)",
   "brick.playPinsHint": "Cienkie bolce trzymają klocki szerokie na jedną wypustkę; szersze trzymają rurki.",
+  "brick.playBore": "Pasowanie wewnątrz rurek (mm)",
+  "brick.playBoreHint": "Dla wypustki, która siedzi wewnątrz rurki: gdy klocek jest przesunięty o pół wypustki albo pod okrągłym klockiem szerokim na jedną wypustkę. Jeśli trzyma za mocno, zwiększ wartość; jeśli za luźno, zmniejsz ją.",
   "brick.wall": "Grubość ścianek (mm)",
   "brick.wallHint": "Z grubszymi ściankami klocek trzyma się także tam, gdzie tylko jego brzeg siedzi na wypustkach.",
   "brick.wallTouch": "Zwykle {usual}; od {touch} ścianki dotykają wypustek.",

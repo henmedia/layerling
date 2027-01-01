@@ -147,7 +147,7 @@ Body features
 - `make_exact` (mesh to exact CAD body), `simplify_mesh` (fewer triangles).
 
 Checking and measuring
-- `final_check`, `check_print`, `check_layers`, `show_overhangs`, `check_clearance`, `fit_piece`, `printer_play`, `brick_fit_test` (twelve small bricks, two and one stud wide, each with another `brickPlay` and its number, to print and try; `brickPlayUnder` is the underside's own fit, `brickPlayPins` that of the pins under bricks one stud wide; `brickWall` 1.5 makes bricks hold at their edge too), `pipe_test_rings` (a ring 8 mm high for each end of a pipe fitting with its diameters and clearance, to print and try on the real pipes; `id` is the fitting), `estimate_print`.
+- `final_check`, `check_print`, `check_layers`, `show_overhangs`, `check_clearance`, `fit_piece`, `printer_play`, `brick_fit_test` (twelve small bricks, two and one stud wide, each with another `brickPlay` and its number, to print and try; `brickPlayUnder` is the underside's own fit, `brickPlayPins` that of the pins under bricks one stud wide, `brickPlayBore` that of the holes in the tubes; `brickWall` 1.5 makes bricks hold at their edge too), `pipe_test_rings` (a ring 8 mm high for each end of a pipe fitting with its diameters and clearance, to print and try on the real pipes; `id` is the fitting), `estimate_print`.
 - `measurements` (tape measure), `measure_angle` (protractor), `measure_section`.
 - `add_reference_points`, `list_reference_points`, `remove_reference_points` - marks in space, never printed.
 - `add_guide_lines`, `list_guide_lines`, `remove_guide_lines` - non-printing snap lines along edges or coordinates.

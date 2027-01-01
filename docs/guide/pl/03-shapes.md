@@ -831,6 +831,7 @@ Pasuje na wypustki klocków, które już masz.
 - {{ui:brick.scale}}: {{ui:brick.scale.large}} podwaja wszystko, {{ui:brick.scale.mini}} zmniejsza o połowę. {{ui:brick.scale.free}}: {{ui:brick.pitchHint}}
 - {{ui:brick.play}} dopasowuje pasowanie do twojej drukarki: najpierw wydrukuj klocek 2 × 2 i wypróbuj go na klockach, które masz. Za ciasno: zwiększ o 0,05; za luźno: zmniejsz. {{ui:brick.playForAll}}: {{ui:brick.playForAllHint}}
 - {{ui:brick.playUnderOwn}} jest dla drukarki, która od spodu potrzebuje innej wartości niż na wypustkach: {{ui:brick.playTubes}} ustawia wtedy rurki pod szerszymi klockami, {{ui:brick.playPins}} cienkie bolce pod klockami szerokimi na jedną wypustkę, a {{ui:brick.play}} tylko wypustki. Dopóki tego nie włączysz, spód używa wartości {{ui:brick.play}}. Otwory na wypustki i spód do wycięcia nie mają pasowania wypustek, tylko pasowanie od spodu.
+- {{ui:brick.playBore}}: {{ui:brick.playBoreHint}} Przy 0 otwór ma w normalnym rozmiarze 4,8 mm szerokości; nie zależy od ustawienia {{ui:brick.play}}. Włącz {{ui:brick.playUnderOwn}}, aby zobaczyć to pole.
 - {{ui:brick.wall}}: {{ui:brick.wallHint}} Przy normalnym rozmiarze typowe jest 1,2 mm, a od 1,5 mm ścianki dotykają wypustek poniżej. Wypróbuj najpierw na jednym klocku: przy grubszych ściankach klocki trudniej rozdzielić. {{ui:brick.playForAll}} przekazuje dalej również grubość ścianki.
 - {{ui:workspace.fitTestMake}}: {{ui:brick.fitTestHint}}
 

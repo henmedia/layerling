@@ -831,6 +831,7 @@ summary: ספריית הצורות, מידות במספרים ובידיות, צ
 - {{ui:brick.scale}}: {{ui:brick.scale.large}} מכפיל הכול, {{ui:brick.scale.mini}} מחצה אותו. {{ui:brick.scale.free}}: {{ui:brick.pitchHint}}
 - {{ui:brick.play}} מתאים את ההתאמה למדפסת שלכם: הדפיסו קודם לבנה של 2 × 2 ונסו אותה על לבנים שיש לכם. הדוק מדי: העלו ב-0.05; רופף מדי: הורידו. {{ui:brick.playForAll}}: {{ui:brick.playForAllHint}}
 - {{ui:brick.playUnderOwn}}: {{ui:brick.playUnderHint}} את הערך קובעים תחת {{ui:brick.playTubes}} / {{ui:brick.playPins}}.
+- {{ui:brick.playBore}}: {{ui:brick.playBoreHint}} בערך 0 רוחב החור הוא 4.8 מ"מ בגודל הרגיל; הוא אינו עוקב אחרי {{ui:brick.play}}. כדי לראות אותו יש להפעיל את {{ui:brick.playUnderOwn}}.
 - {{ui:brick.wall}}: {{ui:brick.wallHint}} בגודל הרגיל 1.2 מ״מ הוא הערך המקובל, ומ-1.5 מ״מ ומעלה הדפנות נוגעות בבליטות שמתחת. נסו זאת תחילה על לבנה אחת: דפנות עבות יותר מקשות על הפרדת הלבנים. {{ui:brick.playForAll}} מעביר הלאה גם את עובי הדופן.
 - {{ui:workspace.fitTestMake}}: {{ui:brick.fitTestHint}}
 

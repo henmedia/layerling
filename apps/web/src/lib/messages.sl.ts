@@ -3835,6 +3835,8 @@ export const MESSAGES_SL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "brick.playTubes": "Ujem cevk (mm)",
   "brick.playPins": "Ujem zatičev (mm)",
   "brick.playPinsHint": "Tanki zatiči držijo gradnike, široke en čepek; širše držijo cevke.",
+  "brick.playBore": "Ujem v cevkah (mm)",
+  "brick.playBoreHint": "Za čepek, ki sedi v cevki: ko je gradnik zamaknjen za pol čepka ali pod okroglim gradnikom, širokim en čepek. Če drži pretesno, vrednost povečaj; če je preohlapno, jo zmanjšaj.",
   "brick.wall": "Debelina sten (mm)",
   "brick.wallHint": "Z debelejšimi stenami gradnik drži tudi tam, kjer je na čepkih samo njegov rob.",
   "brick.wallTouch": "Običajno je {usual}; od {touch} naprej se stene dotikajo čepkov.",

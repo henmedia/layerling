@@ -830,6 +830,7 @@ Past op de noppen van de bouwstenen die je al hebt.
 - {{ui:brick.scale}}: {{ui:brick.scale.large}} verdubbelt alles, {{ui:brick.scale.mini}} halveert het. {{ui:brick.scale.free}}: {{ui:brick.pitchHint}}
 - {{ui:brick.play}} stelt de passing af op je printer: print eerst een steen van 2 × 2 en probeer hem op stenen die je hebt. Te vast: 0,05 hoger; te los: lager. {{ui:brick.playForAll}}: {{ui:brick.playForAllHint}}
 - {{ui:brick.playUnderOwn}}: {{ui:brick.playUnderHint}} De waarde stel je in onder {{ui:brick.playTubes}} / {{ui:brick.playPins}}.
+- {{ui:brick.playBore}}: {{ui:brick.playBoreHint}} Bij 0 is het gat 4,8 mm breed op normale grootte; het volgt {{ui:brick.play}} niet. Zet {{ui:brick.playUnderOwn}} aan om het veld te zien.
 - {{ui:brick.wall}}: {{ui:brick.wallHint}} Bij de normale grootte is 1,2 mm gebruikelijk, en vanaf 1,5 mm raken de wanden de noppen eronder. Probeer het eerst op één steen: met dikkere wanden zijn stenen moeilijker uit elkaar te halen. {{ui:brick.playForAll}} geeft ook de wanddikte door.
 - {{ui:workspace.fitTestMake}}: {{ui:brick.fitTestHint}}
 

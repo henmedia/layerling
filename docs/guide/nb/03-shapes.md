@@ -831,6 +831,7 @@ Passer på knottene til byggeklossene du allerede har.
 - {{ui:brick.scale}}: {{ui:brick.scale.large}} dobler alt, {{ui:brick.scale.mini}} halverer det. {{ui:brick.scale.free}}: {{ui:brick.pitchHint}}
 - {{ui:brick.play}} tilpasser pasningen til skriveren din: Skriv først ut en 2 × 2-kloss og prøv den på klosser du har. For stram: øk med 0,05; for løs: senk. {{ui:brick.playForAll}}: {{ui:brick.playForAllHint}}
 - {{ui:brick.playUnderOwn}}: {{ui:brick.playUnderHint}} Verdien stiller du inn under {{ui:brick.playTubes}} / {{ui:brick.playPins}}.
+- {{ui:brick.playBore}}: {{ui:brick.playBoreHint}} Ved 0 er hullet 4,8 mm bredt i normal størrelse; det følger ikke {{ui:brick.play}}. Slå på {{ui:brick.playUnderOwn}} for å se feltet.
 - {{ui:brick.wall}}: {{ui:brick.wallHint}} Ved normal størrelse er 1,2 mm vanlig, og fra 1,5 mm berører veggene knottene under. Prøv på én kloss først: tykkere vegger gjør klosser tyngre å ta fra hverandre. {{ui:brick.playForAll}} gir også veggtykkelsen videre.
 - {{ui:workspace.fitTestMake}}: {{ui:brick.fitTestHint}}
 

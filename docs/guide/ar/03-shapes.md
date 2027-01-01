@@ -831,6 +831,7 @@ summary: مكتبة الأشكال، الأبعاد بالأرقام وبالم�
 - {{ui:brick.scale}}: {{ui:brick.scale.large}} يضاعف كل شيء، و{{ui:brick.scale.mini}} يقسمه على اثنين. {{ui:brick.scale.free}}: {{ui:brick.pitchHint}}
 - {{ui:brick.play}} يضبط الملاءمة على طابعتك: اطبع أولًا قطعة 2 × 2 وجرّبها على قطع لديك. إن كانت ضيقة جدًا فارفعه بمقدار 0.05، وإن كانت واسعة جدًا فاخفضه. {{ui:brick.playForAll}} يضع القيمة التي وجدتها في كل قطع البناء في التصميم ويبدأ القطع الجديدة بها، في التصاميم الجديدة أيضًا. وتحتفظ القطع المقفلة والقطع داخل المجموعات بقيمتها.
 - {{ui:brick.playUnderOwn}}: {{ui:brick.playUnderHint}} اضبط القيمة تحت {{ui:brick.playTubes}} / {{ui:brick.playPins}}.
+- {{ui:brick.playBore}}: {{ui:brick.playBoreHint}} عند القيمة 0 يكون عرض الثقب 4.8 مم في الحجم العادي، وهو لا يتبع {{ui:brick.play}}. فعّل {{ui:brick.playUnderOwn}} لرؤيته.
 - {{ui:brick.wall}}: {{ui:brick.wallHint}} في الحجم العادي يُعد 1.2 مم معتادًا، وبدءًا من 1.5 مم تلامس الجدران النتوءات أسفلها. جرّب ذلك على قطعة واحدة أولًا: فالجدران الأسمك تجعل فصل القطع أصعب. كما ينقل {{ui:brick.playForAll}} سُمك الجدار أيضًا.
 - {{ui:workspace.fitTestMake}}: {{ui:brick.fitTestHint}}
 

@@ -831,6 +831,7 @@ Encaja en las espigas de las piezas de construcción que ya tienes.
 - {{ui:brick.scale}}: {{ui:brick.scale.large}} duplica todo, {{ui:brick.scale.mini}} lo reduce a la mitad. {{ui:brick.scale.free}}: {{ui:brick.pitchHint}}
 - {{ui:brick.play}} ajusta el encaje a tu impresora: imprime primero un bloque de 2 × 2 y pruébalo en bloques que tengas. Si queda muy apretado, súbelo 0,05; si queda muy flojo, bájalo. {{ui:brick.playForAll}}: {{ui:brick.playForAllHint}}
 - {{ui:brick.playUnderOwn}}: {{ui:brick.playUnderHint}} El valor se ajusta en {{ui:brick.playTubes}} / {{ui:brick.playPins}}.
+- {{ui:brick.playBore}}: {{ui:brick.playBoreHint}} Con 0, el agujero mide 4,8 mm de ancho en el tamaño normal; no sigue a {{ui:brick.play}}. Activa {{ui:brick.playUnderOwn}} para verlo.
 - {{ui:brick.wall}}: {{ui:brick.wallHint}} En el tamaño normal lo habitual es 1,2 mm, y a partir de 1,5 mm las paredes tocan las espigas de abajo. Pruébalo primero en un solo bloque: con paredes más gruesas los bloques cuestan más de separar. {{ui:brick.playForAll}} también aplica el grosor de pared.
 - {{ui:workspace.fitTestMake}}: {{ui:brick.fitTestHint}}
 

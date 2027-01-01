@@ -4798,6 +4798,8 @@ export const MESSAGES_FR: Partial<Record<MessageKey | PluralMessageKey, string>>
   "brick.playTubes": "Ajustement des tubes (mm)",
   "brick.playPins": "Ajustement des tiges (mm)",
   "brick.playPinsHint": "Les tiges fines tiennent les briques larges d'un tenon ; les tubes tiennent les plus larges.",
+  "brick.playBore": "Ajustement dans les tubes (mm)",
+  "brick.playBoreHint": "Pour un tenon qui entre dans un tube : quand une brique est décalée d'un demi-tenon, ou sous une brique ronde large d'un tenon. Augmentez la valeur si c'est trop serré, diminuez-la si c'est trop lâche.",
   "brick.wall": "Épaisseur des parois (mm)",
   "brick.wallHint": "Avec des parois plus épaisses, une brique tient aussi là où seul son bord repose sur des tenons.",
   "brick.wallTouch": "{usual} est l'usage ; à partir de {touch}, les parois touchent les tenons.",

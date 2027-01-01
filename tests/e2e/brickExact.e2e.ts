@@ -106,6 +106,10 @@ const VARIANTS: Array<{ name: string; shape: () => WorkplaneShape }> = [
     { name: `${brickType} 3 × 1, one plate, thick walls, thick pins`, shape: () => brick({ brickType, brickLength: 3, brickWidth: 1, brickPlates: 1, brickWall: 1.8, brickPlayPins: -0.3 }) },
     { name: `${brickType} 3 × 2, mini, thin walls`, shape: () => brick({ brickType, brickLength: 3, brickWidth: 2, brickScale: "mini", brickWall: 0.8 }) },
   ]),
+  // The holes in the tubes, wide and narrow, and a round part's socket (Discussion #1865).
+  ...TYPES.filter(brickTakesPins).map((brickType) => ({ name: `${brickType} 3 × 2, wide holes in the tubes`, shape: () => brick({ brickType, brickLength: 3, brickWidth: 2, brickPlayBore: 0.5 }) })),
+  ...(["block", "invertedSlope", "undersideHole"] as const).map((brickType) => ({ name: `${brickType} 3 × 2, mini, narrow holes in the tubes`, shape: () => brick({ brickType, brickLength: 3, brickWidth: 2, brickScale: "mini", brickPlayBore: -0.3 }) })),
+  ...(["round", "cone"] as const).map((brickType) => ({ name: `${brickType} 1 × 1, mini, wide socket`, shape: () => brick({ brickType, brickLength: 1, brickWidth: 1, brickScale: "mini", brickPlay: 0.5, brickPlayBore: 0.5 }) })),
   // Near the most pieces the exact body is built with: 192 studs and 165 tubes.
   { name: "block 16 × 12, hollow", shape: () => brick({ brickLength: 16, brickWidth: 12 }) },
   { name: "block stretched and turned", shape: () => brick({}, { width: 40, depth: 12, height: 20, rotation: 30 }) },
