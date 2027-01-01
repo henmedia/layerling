@@ -123,6 +123,11 @@ export function useWhatsNew(current: string) {
       });
     };
     window.addEventListener(SHOW_WHATS_NEW_EVENT, showAgain);
+    // The guide's footer links here with #whats-new; the address is cleared so a reload does not open the list again.
+    if (window.location.hash === "#whats-new") {
+      window.history.replaceState(window.history.state, "", window.location.pathname + window.location.search);
+      showAgain();
+    }
     return () => {
       live = false;
       window.removeEventListener(SHOW_WHATS_NEW_EVENT, showAgain);
