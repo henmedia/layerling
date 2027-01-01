@@ -372,6 +372,12 @@ export function localizedErrorDetail(raw: string): string {
   return text;
 }
 
+/** Why a picture was not taken. One that cannot be read says so by itself: "could not be read: could not be read" said it twice. */
+export function pictureFailure(error: unknown): string {
+  const detail = localizedErrorDetail(error instanceof Error ? error.message : String(error));
+  return detail === t("error.pictureUnreadable") ? detail : t("status.surfaceImageFailed", { error: detail });
+}
+
 /** A message for a person: known texts come from the message tables, unknown English ones get a sentence around them. */
 export function localizedError(raw: string): string {
   const text = String(raw ?? "").trim();

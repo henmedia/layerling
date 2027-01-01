@@ -1,6 +1,6 @@
 import { afterAll, describe, expect, it } from "vitest";
 import { setLanguage, t } from "@/lib/i18n";
-import { localizedError, localizedErrorDetail } from "@/lib/userErrors";
+import { localizedError, localizedErrorDetail, pictureFailure } from "@/lib/userErrors";
 
 /*
  * A picture that is cut off, empty or no picture at all, chosen as a reference image, a sketch's image, a relief or a
@@ -31,6 +31,12 @@ describe("audit gp55-15: a picture that cannot be read", () => {
       }
     });
   }
+
+  it("is said once where a texture or a relief takes a picture, any other reason after what failed", async () => {
+    await setLanguage("de");
+    expect(pictureFailure(new Error("The source image cannot be decoded."))).toBe(t("error.pictureUnreadable"));
+    expect(pictureFailure(new Error("out of memory here"))).toBe(t("status.surfaceImageFailed", { error: localizedErrorDetail("out of memory here") }));
+  });
 
   it("leaves other messages with a loading error in them alone", async () => {
     await setLanguage("en");
