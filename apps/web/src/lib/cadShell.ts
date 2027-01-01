@@ -305,6 +305,11 @@ const MESH_SHELL_MAX_FACES = 48;
 const SHELL_RETRY_BUDGET_MS = 2000;
 /** Cap retries on solids with torus/bspline/offset faces (even with <= 48 faces) so slow toroidal offsets do not stall >60 s. */
 const SHELL_CURVED_RETRY_BUDGET_MS = 10_000;
+/**
+ * The second way on such a body may begin this late: on a busy computer the first took 9.8 s, and the second hollowed the
+ * body. No later, as the two together took up to 4.7 times as long as the first, and the worker is stopped after 60 s.
+ */
+const SHELL_CURVED_SECOND_WAY_MS = 12_000;
 /** The thin wall tried after a refusal when those retries used up their time: only for bodies of few faces. */
 const PROBE_LATE_BUDGET_MS = 2_000;
 const PROBE_LATE_MAX_FACES = 48;
@@ -420,7 +425,7 @@ function shellBody(cad: OcctKernel, solid: ShapeHandle, thickness: number, openi
     // Of a body with a moved wall left to checkedOffsetMeasured, which asks the kernel only where the meshes cannot tell.
     const baseOf = (body: ShapeHandle) => (hasMovedFace(cad, body) ? undefined : { volume: cad.getVolume(body), bounds: cad.getBoundingBox(body, false) });
     const getTargetBase = () => hasMovedFace(cad, target) ? undefined : ({ volume: target === solid ? getSolidVolume() : cad.getVolume(target), bounds: (cachedTargetBounds ??= cad.getBoundingBox(target, false)) });
-    const attempt = (wall: number, deadline: number, triedRef: { count: number; cut?: boolean }): ShapeHandle | null => {
+    const attempt = (wall: number, deadline: number, triedRef: { count: number; cut?: boolean }, secondWayUntil = deadline): ShapeHandle | null => {
       // The body without the rounded edges the wall swallows, and the body grown over its open faces,
       // worked out once for every (joinType, tolerance) try below.
       let sharp: ShapeHandle | null | undefined;
@@ -466,7 +471,7 @@ function shellBody(cad: OcctKernel, solid: ShapeHandle, thickness: number, openi
         }
       };
       try {
-        return attemptWith(wall, sharpened, extendedOverOpen, () => extendedBase, sharpenedExtended, preSharpExtended, deadline, triedRef);
+        return attemptWith(wall, sharpened, extendedOverOpen, () => extendedBase, sharpenedExtended, preSharpExtended, deadline, triedRef, secondWayUntil);
       } finally {
         releaseAll(cad, sharpOpenHandles);
         if (sharpExtended) cad.release(sharpExtended);
@@ -474,7 +479,7 @@ function shellBody(cad: OcctKernel, solid: ShapeHandle, thickness: number, openi
         if (extended) cad.release(extended);
       }
     };
-    const attemptWith = (wall: number, sharpened: () => ShapeHandle | null, extendedOverOpen: () => ShapeHandle | null, knownExtendedBase: () => { volume: number; bounds: BoundingBox } | undefined, sharpenedExtended: () => ShapeHandle | null, preSharpExtended: () => { grown: ShapeHandle; open: ShapeHandle[]; base?: { volume: number; bounds: BoundingBox } } | null, deadline: number, triedRef: { count: number; cut?: boolean }): ShapeHandle | null => {
+    const attemptWith = (wall: number, sharpened: () => ShapeHandle | null, extendedOverOpen: () => ShapeHandle | null, knownExtendedBase: () => { volume: number; bounds: BoundingBox } | undefined, sharpenedExtended: () => ShapeHandle | null, preSharpExtended: () => { grown: ShapeHandle; open: ShapeHandle[]; base?: { volume: number; bounds: BoundingBox } } | null, deadline: number, triedRef: { count: number; cut?: boolean }, secondWayUntil: number): ShapeHandle | null => {
       let triedSideways = false;
       const runSideways = () => {
         triedSideways = true;
@@ -542,7 +547,7 @@ function shellBody(cad: OcctKernel, solid: ShapeHandle, thickness: number, openi
               }
             }];
           for (const build of builds) {
-            if (triedRef.count > 0 && performance.now() > deadline) {
+            if (triedRef.count > 0 && performance.now() > (triedRef.count === 1 ? secondWayUntil : deadline)) {
               if (wall === thickness && !triedSideways && torn === null) {
                 const sideways = runSideways();
                 if (sideways !== null) return sideways;
@@ -612,12 +617,14 @@ function shellBody(cad: OcctKernel, solid: ShapeHandle, thickness: number, openi
       const t = cad.surfaceType(face);
       return t === "torus" || t === "bspline" || t === "offset";
     });
+    const started = performance.now();
     const ownDeadline = faces.length > MESH_SHELL_MAX_FACES
-      ? performance.now() + SHELL_RETRY_BUDGET_MS
+      ? started + SHELL_RETRY_BUDGET_MS
       : hasSlowCurvedFace
-        ? performance.now() + SHELL_CURVED_RETRY_BUDGET_MS
+        ? started + SHELL_CURVED_RETRY_BUDGET_MS
         : Infinity;
     const retryDeadline = externalDeadline !== undefined ? Math.min(ownDeadline, externalDeadline) : ownDeadline;
+    const secondWayUntil = hasSlowCurvedFace && externalDeadline === undefined ? started + SHELL_CURVED_SECOND_WAY_MS : retryDeadline;
     const triedRef: { count: number; cut?: boolean } = { count: 0 };
     const openFaceIndices = new Set<number>();
     for (const oFace of open) {
@@ -664,7 +671,7 @@ function shellBody(cad: OcctKernel, solid: ShapeHandle, thickness: number, openi
       );
       if (withoutBevels) return withoutBevels;
     }
-    const hollowed = attempt(thickness, retryDeadline, triedRef);
+    const hollowed = attempt(thickness, retryDeadline, triedRef, secondWayUntil);
     if (hollowed) return hollowed;
     if (!triedBevels && vanishingBevels.length > 0) {
       const withoutBevels = shellWithoutVanishingBevels(
