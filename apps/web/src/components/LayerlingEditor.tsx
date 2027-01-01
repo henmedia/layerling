@@ -27542,6 +27542,8 @@ export function LayerlingEditor({
             shape = { ...shape, ...(bentParams.bellClearance !== undefined ? { bellClearance: bentParams.bellClearance as number } : {}) };
             if (params.channelBranch !== undefined && params.channelBranch !== "none") {
               shape = { ...shape, channelBranch: params.channelBranch as ChannelBranchEnd, channelBranchLength: params.channelBranchLength as number | undefined };
+              // The new shape came without the branch, and so without the gap of a branch's socket.
+              if (params.channelDovetailGap !== undefined) shape = { ...shape, channelDovetailGap: params.channelDovetailGap as number };
             }
             shape = { ...shape, ...mcpBentTubePatch(shape, bentParams) };
             const bentFields = normalizedBentTubeFields(shape);

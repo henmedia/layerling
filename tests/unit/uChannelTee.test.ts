@@ -13,6 +13,7 @@ import {
 } from "@/lib/bentTubeGeometry";
 import { newUChannelLid, uChannelLidFields, withUChannelLidsFollowing } from "@/lib/bentTubeLid";
 import { mcpShapeSummary } from "@/lib/editorMcpSummary";
+import { idleSettingNote } from "@/lib/mcpIdleSettings";
 import { meshIsClosed } from "@/lib/meshSeams";
 import { channelTeeAsset, makeShapeFromAsset, parseDroppedShapeAsset, toolbarShapeAssets } from "@/lib/shapeCatalog";
 import { assertMcpChannelBranchResult, channelBranchPlan, channelDovetailPlan, validateChannelBranchMcpParams } from "@/lib/uChannelDovetail";
@@ -184,5 +185,16 @@ describe("U channel with a side branch, a T piece", () => {
     expect(check({ channelBranch: "tail", bentTubeLid: { of: "c", play: 0.2 } }, { channelBranch: "tail" })).toThrow(/its lid has plain ends/);
     expect(check({ channelBranch: "plain", channelBranchLength: 12 }, { channelBranch: "plain", channelBranchLength: 12 })).toThrow(/at least 20 mm/);
     expect(check({}, { channelBranchLength: 30 })).toThrow(/needs a channelBranch/);
+  });
+
+  it("does not tell an AI that the gap of the branch's socket had no effect", () => {
+    const note = (fields: BentTubeShapeFields) => {
+      const shape = { ...makeShapeFromAsset(channelTeeAsset), channelDovetail: undefined, channelDovetailGap: 0.25, ...fields } as WorkplaneShape;
+      return idleSettingNote("update_object", { channelDovetailGap: 0.25 }, { object: { id: shape.id, kind: shape.kind } }, [shape]);
+    };
+    expect(note({ channelBranch: "socket" })).toBeNull();
+    expect(note({ channelBranch: "socket", channelDovetail: "end" })).toBeNull();
+    expect(note({ channelBranch: "tail" })).toMatch(/channelDovetailGap had no effect/);
+    expect(note({ channelBranch: "tail", channelDovetail: "end" })).toMatch(/or channelBranch socket/);
   });
 });
