@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { navlibCommandTree, NavlibSession, navlibSocketUrl, parseNavlibInfo, type NavlibModel } from "@/lib/navlib";
 import { createNavlibCameraModel, depthInside, navlibMotionFactors, type NavlibCameraHost, type NavlibMotion } from "@/lib/navlibCamera";
 import { createNavlibSketchModel } from "@/lib/navlibSketch";
@@ -280,14 +280,18 @@ describe("the 3D view's model", () => {
   });
 
   describe("a twist across the top (#3225)", () => {
+    afterEach(() => vi.restoreAllMocks());
     /** 3DxWare's own camera in Object Mode: tilted and twisted about its own axes, never read back. */
     const driver = (stopAtTop = false) => {
       const { model, camera, host } = cameraHost();
       host.motion = () => ({ speed: 1, invert: SPACE_MOUSE_NO_INVERT, stopAtTop });
       const rotation = new THREE.Quaternion();
+      let now = 1000;
+      vi.spyOn(performance, "now").mockImplementation(() => now);
       model.read("view.affine");
       model.write("motion", true);
-      const step = (tilt: number, twist: number) => {
+      const step = (tilt: number, twist: number, after = 16) => {
+        now += after;
         const turn = new THREE.Quaternion().setFromEuler(new THREE.Euler(THREE.MathUtils.degToRad(tilt), THREE.MathUtils.degToRad(twist), 0));
         rotation.multiply(turn);
         model.write("view.affine", new THREE.Matrix4().compose(new THREE.Vector3(0, 0, 300).applyQuaternion(rotation), rotation, new THREE.Vector3(1, 1, 1)).toArray());
@@ -309,10 +313,10 @@ describe("the 3D view's model", () => {
     it("spins the plate the same way just before and just past straight down", () => {
       const { camera, step, spin } = driver();
       for (let i = 0; i < 17; i += 1) step(-5, 0);
-      const before = spin(() => step(0, 2));
+      const before = spin(() => step(0, 2, 1000));
       for (let i = 0; i < 4; i += 1) step(-5, 0);
       expect(camera.up.y).toBe(-1);
-      const past = spin(() => step(0, 2));
+      const past = spin(() => step(0, 2, 1000));
       expect(Math.abs(before)).toBeGreaterThan(1);
       expect(past).toBeCloseTo(before, 0);
     });
@@ -330,6 +334,30 @@ describe("the 3D view's model", () => {
       expect(Math.max(...spins)).toBeLessThan(1.7);
     });
 
+    it("does not roll the view for the little twist a hand gives while it tilts, turn after turn", () => {
+      const { camera, step } = driver();
+      let rolled = 0;
+      for (let i = 0; i < 720; i += 1) {
+        const from = camera.quaternion.clone();
+        step(-1.5, 0.6);
+        const turn = from.invert().multiply(camera.quaternion);
+        rolled += Math.abs(THREE.MathUtils.radToDeg(2 * turn.z * Math.sign(turn.w)));
+      }
+      // Three times round. Counted in full, the twist rolls the view by some 275 degrees in all.
+      expect(rolled).toBeLessThan(60);
+    });
+
+    it("turns the same way as the cap from the side, upright and upside down, after any number of turns", () => {
+      const { camera, step } = driver();
+      for (let i = 0; i < 720; i += 1) {
+        const from = camera.quaternion.clone();
+        step(-1.5, 0.6);
+        if (Math.abs(new THREE.Vector3(0, 0, 1).applyQuaternion(camera.quaternion).y) > 0.3) continue;
+        const turn = from.invert().multiply(camera.quaternion);
+        expect(turn.y * Math.sign(turn.w)).toBeGreaterThan(0);
+      }
+    });
+
     it("follows the cap on the screen again once the view is seen from the side, upside down", () => {
       const { camera, step } = driver();
       for (let i = 0; i < 34; i += 1) step(-5, 0);
@@ -337,7 +365,7 @@ describe("the 3D view's model", () => {
       const up = new THREE.Vector3(0, 1, 0).applyQuaternion(camera.quaternion);
       const wanted = camera.quaternion.clone().premultiply(new THREE.Quaternion().setFromAxisAngle(WORLD_UP_AXIS, -THREE.MathUtils.degToRad(5)));
       expect(up.y).toBeLessThan(-0.9);
-      step(0, 5);
+      step(0, 5, 1000);
       expect(THREE.MathUtils.radToDeg(camera.quaternion.angleTo(wanted))).toBeLessThan(0.5);
     });
 
@@ -421,7 +449,11 @@ describe("the 3D view's model", () => {
     const twist = new THREE.Quaternion().setFromAxisAngle(up, THREE.MathUtils.degToRad(5));
     const twisted = camera.quaternion.clone().premultiply(twist);
     const at = camera.position.clone().applyQuaternion(twist);
+    // A moment after the tilt: in the same moment it would count as the slip of a hand that tilts.
+    const later = performance.now() + 2000;
+    const clock = vi.spyOn(performance, "now").mockReturnValue(later);
     model.write("view.affine", new THREE.Matrix4().compose(at, twisted, new THREE.Vector3(1, 1, 1)).toArray());
+    clock.mockRestore();
     const forward = camera.getWorldDirection(new THREE.Vector3());
     // Still 2 degrees off straight down, and the heading turned by the 5 degrees of the twist, not by 68.
     expect(THREE.MathUtils.radToDeg(Math.acos(-forward.y))).toBeCloseTo(2, 4);
