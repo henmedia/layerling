@@ -9,6 +9,8 @@ import {
   manifoldFromMeshData,
   shapeToManifoldSolid,
 } from "@/lib/editorBooleans";
+import { coloredSolid } from "@/lib/colorsThroughCuts";
+import { runColors } from "@/lib/pieceOfPaintedBody";
 import { getManifoldRuntime, meshForShape, setManifoldAssetBase, transformMesh } from "@/lib/editorMeshCore";
 import { rememberManifoldRuntime } from "@/lib/manifoldHandle";
 import { unionSplitManifoldComponents } from "@/lib/manifoldSplit";
@@ -196,6 +198,32 @@ describe("Audit gp56-10: turned touching groups keep volume through union and se
       // Allow up to 2 mm³ for deliberate 0.001 mm cutter padding on cut faces; previously errors were 5..1218 mm³.
       expect(Math.abs(drawnMeshVolume(m2) - e2)).toBeLessThan(2.0);
       expect(Math.abs(s2.volume() - e2)).toBeLessThan(2.0);
+    } finally {
+      new Set(free).forEach((item) => item.delete?.());
+    }
+  });
+
+  it("keeps the colour of every face where the shells are joined again (GP56-11)", async () => {
+    const rt = await getManifoldRuntime();
+    rememberManifoldRuntime(rt);
+    const { selection, c1 } = buildScene(317);
+    const g1 = await buildGroupedShapeFromSelection([...selection, c1], 500_000);
+    const mesh = meshForShape(g1.group!);
+    const colors = mesh.faces.map((_, index) => (index % 2 ? "#00ff00" : "#0000ff"));
+    const free: Array<{ delete?: () => void }> = [];
+    try {
+      const runs = new Map<number, string>();
+      const solid = coloredSolid(rt, { mesh, colors }, runs, free as never[])!;
+      const plain = rt.Manifold.union(solid.decompose());
+      const joined = unionSplitManifoldComponents(rt, solid);
+      free.push(plain, ...joined.created);
+      // The plain join is off here, so this is the second one.
+      expect(Math.abs(joined.solid!.volume() - plain.volume())).toBeGreaterThan(5);
+      const read = joined.solid!.getMesh();
+      const known = runColors(read, runs);
+      expect(known.length).toBeGreaterThan(100);
+      expect(known.filter((color) => !color)).toEqual([]);
+      expect(new Set(known).size).toBe(2);
     } finally {
       new Set(free).forEach((item) => item.delete?.());
     }

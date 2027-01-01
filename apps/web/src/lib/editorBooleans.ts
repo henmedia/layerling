@@ -5274,8 +5274,9 @@ function cutWithoutLoss(runtime: ManifoldToplevel, solid: ManifoldSolid, cutter:
   /** What is left, and how much is neither in that nor in what was taken out. */
   const cutApart = (body: ManifoldSolid) => {
     const [common, rest] = body.split(cutter);
-    created.push(common, rest);
-    return { rest, lost: Math.abs(solid.volume() - rest.volume() - common.volume()) };
+    const lost = Math.abs(solid.volume() - rest.volume() - common.volume());
+    disposeManifold(common);
+    return { rest, lost };
   };
   if (!cracked || solid.numTri() > MAX_SHAKEN_FACES) {
     const cut = solid.subtract(cutter);
@@ -5283,6 +5284,7 @@ function cutWithoutLoss(runtime: ManifoldToplevel, solid: ManifoldSolid, cutter:
     return cut;
   }
   const { rest: cut, lost } = cutApart(solid);
+  created.push(cut);
   const enough = Math.max(0.05, Math.abs(solid.volume()) * READ_VOLUME_LOSS);
   if (cut.status() !== "NoError" || !(lost > enough)) return cut;
   let best = cut;
@@ -5301,13 +5303,17 @@ function cutWithoutLoss(runtime: ManifoldToplevel, solid: ManifoldSolid, cutter:
       } finally {
         disposeManifold(read);
       }
-      created.push(middled);
-      if (middled.status() !== "NoError") continue;
-      const shaken = middled.translate(moved.middle);
-      created.push(shaken);
-      if (verifyVolume && Math.abs(shaken.volume() - solid.volume()) > enough) continue;
-      const { rest, lost: restLost } = cutApart(shaken);
-      if (rest.status() !== "NoError" || restLost >= bestLost) continue;
+      const shaken = middled.status() === "NoError" ? middled.translate(moved.middle) : null;
+      disposeManifold(middled);
+      const again = shaken && !(verifyVolume && Math.abs(shaken.volume() - solid.volume()) > enough) ? cutApart(shaken) : null;
+      disposeManifold(shaken);
+      if (!again) continue;
+      const { rest, lost: restLost } = again;
+      if (rest.status() !== "NoError" || restLost >= bestLost) {
+        disposeManifold(rest);
+        continue;
+      }
+      created.push(rest);
       best = rest;
       bestLost = restLost;
       if (bestLost <= enough) break;

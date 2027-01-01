@@ -1,6 +1,7 @@
 import type { ManifoldToplevel, Mat4 } from "manifold-3d";
 import type { MeshData } from "@/lib/editorMeshCore";
 import { isKernelMemoryFault } from "@/lib/kernelFault";
+import { freeManifold } from "@/lib/manifoldHandle";
 import { composePreservingCavities, hasThickness } from "@/lib/manifoldSkin";
 import { MORE_SHAKES, SHAKES, shakenMesh } from "@/lib/touchingShells";
 import type { SplitFitDivider } from "@/lib/splitFit";
@@ -241,104 +242,96 @@ function keepBodiesInCavities(
   return cutHolds && sameFigures(whole.volume(), whole.surfaceArea(), cut.volume(), cut.surfaceArea()) ? cut : whole;
 }
 
-/** Share of total volume a union of shells may deviate before it is checked against pairwise overlaps (same as READ_VOLUME_LOSS). */
+/** How much (part of the whole) joining shells may change the volume before it is held against what they have in common (as READ_VOLUME_LOSS). */
 const UNION_VOLUME_LOSS = 1e-4;
-/** Skip pairwise overlap verification and shaking above this triangle count to avoid slowing down huge meshes. */
-const MAX_UNION_VERIFY_FACES = 50_000;
+/** Above this many triangles, or pairs of bodies whose boxes overlap, the join is not looked at: the look takes as long as the join itself and more. */
+const MAX_UNION_LOOK_FACES = 50_000;
+const MAX_UNION_LOOK_PAIRS = 200;
 
-function manifoldToMeshData(solid: ManifoldSolid): MeshData {
+/** `solid` with its points moved by up to `shake`, each part of its surface still known by its colour; null where the kernel does not take it. */
+function shakenSolid(runtime: ManifoldToplevel, solid: ManifoldSolid, shake: number): ManifoldSolid | null {
   const mesh = solid.getMesh();
+  let middled: ManifoldSolid | null = null;
+  let read: InstanceType<ManifoldToplevel["Mesh"]> | null = null;
   try {
-    const vertices: MeshData["vertices"] = [];
-    for (let index = 0; index < mesh.numVert; index += 1) {
-      const offset = index * mesh.numProp;
-      vertices.push([mesh.vertProperties[offset], mesh.vertProperties[offset + 1], mesh.vertProperties[offset + 2]]);
-    }
-    const faces: MeshData["faces"] = [];
-    for (let index = 0; index + 2 < mesh.triVerts.length; index += 3) {
-      faces.push([mesh.triVerts[index], mesh.triVerts[index + 1], mesh.triVerts[index + 2]]);
-    }
-    return { name: "union", vertices, faces };
+    const { numProp, numVert, triVerts, runIndex, runOriginalID, mergeFromVert, mergeToVert } = mesh;
+    const vertProperties = mesh.vertProperties.slice();
+    const vertices: MeshData["vertices"] = Array.from({ length: numVert }, (_, index) => [vertProperties[index * numProp], vertProperties[index * numProp + 1], vertProperties[index * numProp + 2]]);
+    const moved = shakenMesh({ name: "union", vertices, faces: [] }, shake);
+    moved.mesh.vertices.forEach((point, index) => vertProperties.set(point, index * numProp));
+    read = new runtime.Mesh({ numProp, vertProperties, triVerts, runIndex, runOriginalID, mergeFromVert, mergeToVert });
+    read.tolerance = 0;
+    middled = runtime.Manifold.ofMesh(read);
+    return middled.status() === "NoError" ? middled.translate(moved.middle) : null;
+  } catch (error) {
+    if (isKernelMemoryFault(error)) throw error;
+    return null;
   } finally {
-    (mesh as { delete?: () => void }).delete?.();
+    freeManifold(middled);
+    freeManifold(read);
+    freeManifold(mesh);
   }
 }
 
 /**
- * Unions positive-volume shells while guarding against Manifold kernel volume glitches on touching rotated faces:
- * a union can neither exceed `sum(volumes)` nor lose more than the sum of pairwise intersection volumes
- * (`sum - vol(U) <= sum_{i<j} vol(B_i ∩ B_j)`). When violated, retries with tiny vertex shakes (`SHAKES`/`MORE_SHAKES`).
+ * The bodies joined. Where turned bodies touch, the kernel may drop a piece or add one (GP56-10). Joined they hold no more
+ * than all of them together, and no less than that without what each two have in common: when that is not so, they are
+ * joined again with their points moved by a hair.
  */
 function unionBodiesWhole(runtime: ManifoldToplevel, bodies: readonly ManifoldSolid[], created: ManifoldSolid[]): ManifoldSolid {
   const solid = runtime.Manifold.union(bodies as ManifoldSolid[]);
   created.push(solid);
   if (!isSolid(solid)) return solid;
-
   const sum = bodies.reduce((total, body) => total + body.volume(), 0);
   const enough = Math.max(0.05, Math.abs(sum) * UNION_VOLUME_LOSS);
-  const vol = solid.volume();
-  if (Math.abs(vol - sum) <= enough) return solid;
-
-  const totalTris = bodies.reduce((total, body) => total + body.numTri(), 0);
-  if (totalTris > MAX_UNION_VERIFY_FACES) return solid;
+  const missing = sum - solid.volume();
+  if (Math.abs(missing) <= enough || bodies.reduce((total, body) => total + body.numTri(), 0) > MAX_UNION_LOOK_FACES) return solid;
 
   const boxes = bodies.map((body) => body.boundingBox());
-  const deficit = sum - vol;
-  let maxOverlap = 0;
-  for (let i = 0; i < bodies.length; i += 1) {
-    for (let j = i + 1; j < bodies.length; j += 1) {
-      if (!boxesLap(boxes[i], boxes[j])) continue;
-      maxOverlap += commonVolume(bodies[i], bodies[j]);
-      if (deficit > enough && deficit <= maxOverlap + enough) return solid;
+  const pairs: { one: number; other: number; lap: number }[] = [];
+  for (let one = 0; one < bodies.length; one += 1) {
+    for (let other = one + 1; other < bodies.length; other += 1) {
+      if (!boxesLap(boxes[one], boxes[other])) continue;
+      if (pairs.length === MAX_UNION_LOOK_PAIRS) return solid;
+      const lap = [0, 1, 2].reduce((size, axis) => size * (Math.min(boxes[one].max[axis], boxes[other].max[axis]) - Math.max(boxes[one].min[axis], boxes[other].min[axis])), 1);
+      pairs.push({ one, other, lap });
     }
   }
-  const unionError = (candidateVol: number) => Math.max(0, candidateVol - sum, (sum - maxOverlap) - candidateVol);
-  const initialError = unionError(vol);
-  if (initialError <= enough) return solid;
+  // The largest first: mostly a few of them already account for what is missing.
+  pairs.sort((a, b) => b.lap - a.lap);
+  let shared = 0;
+  for (const { one, other } of pairs) {
+    shared += commonVolume(bodies[one], bodies[other]);
+    if (missing > 0 && missing <= shared + enough) return solid;
+  }
+  const offBy = (volume: number) => Math.max(0, volume - sum, sum - shared - volume);
+  const off = offBy(solid.volume());
+  if (off <= enough) return solid;
 
-  const meshes = bodies.map(manifoldToMeshData);
   let best = solid;
-  let bestError = initialError / 2;
+  let bestOff = off / 2;
   for (const shake of [...SHAKES, ...MORE_SHAKES]) {
-    const shakenBodies: ManifoldSolid[] = [];
-    let ok = true;
-    for (const bodyMesh of meshes) {
-      const moved = shakenMesh(bodyMesh, shake);
-      let meshObj: InstanceType<ManifoldToplevel["Mesh"]> | null = null;
-      let middled: ManifoldSolid | null = null;
-      try {
-        meshObj = new runtime.Mesh({
-          numProp: 3,
-          vertProperties: new Float32Array(moved.mesh.vertices.flat()),
-          triVerts: new Uint32Array(moved.mesh.faces.flat()),
-        });
-        meshObj.tolerance = 0;
-        middled = runtime.Manifold.ofMesh(meshObj);
-      } catch (error) {
-        if (isKernelMemoryFault(error)) throw error;
-        ok = false;
-        break;
-      } finally {
-        (meshObj as { delete?: () => void } | null)?.delete?.();
+    const shaken: ManifoldSolid[] = [];
+    try {
+      for (const body of bodies) {
+        const moved = shakenSolid(runtime, body, shake);
+        if (!moved) break;
+        shaken.push(moved);
       }
-      created.push(middled);
-      if (middled.status() !== "NoError") {
-        ok = false;
-        break;
+      if (shaken.length < bodies.length) continue;
+      const joined = runtime.Manifold.union(shaken);
+      const joinedOff = isSolid(joined) ? offBy(joined.volume()) : Infinity;
+      if (joinedOff >= bestOff) {
+        freeManifold(joined);
+        continue;
       }
-      const placed = middled.translate(moved.middle);
-      created.push(placed);
-      shakenBodies.push(placed);
+      created.push(joined);
+      best = joined;
+      bestOff = joinedOff;
+      if (bestOff <= enough) break;
+    } finally {
+      for (const body of shaken) freeManifold(body);
     }
-    if (!ok) continue;
-    const candidate = runtime.Manifold.union(shakenBodies);
-    created.push(candidate);
-    if (!isSolid(candidate)) continue;
-    const err = unionError(candidate.volume());
-    if (err >= bestError) continue;
-    best = candidate;
-    bestError = err;
-    if (bestError <= enough) break;
   }
   return best;
 }
