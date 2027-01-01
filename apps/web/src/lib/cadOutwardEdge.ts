@@ -69,15 +69,10 @@ export function isPlanarFace(cad: OcctKernel, face: ShapeHandle): boolean {
     const origin = cad.pointOnSurface(face, u, v);
     const normal = unit(cad.surfaceNormal(face, u, v));
     if (dot(normal, normal) < 0.5) return false;
-    const box = cad.getBoundingBox(face, false);
-    const extent = Math.max(box.xmax - box.xmin, box.ymax - box.ymin, box.zmax - box.zmin, 1);
-    const tolerance = 1e-6 * extent;
-    for (const row of bspline.poles) {
-      for (const pole of row) {
-        if (Math.abs(dot(add(pole, origin, -1), normal)) > tolerance) return false;
-      }
-    }
-    return true;
+    const off = bspline.poles.reduce((most, row) => row.reduce((far, pole) => Math.max(far, Math.abs(dot(add(pole, origin, -1), normal))), most), 0);
+    const within = (box: ReturnType<OcctKernel["getBoundingBox"]>) => off <= 1e-6 * Math.max(box.xmax - box.xmin, box.ymax - box.ymin, box.zmax - box.zmin, 1);
+    // The rough box first, which holds the precise one: that takes seconds on a free wall the kernel wrote out after an offset.
+    return within(cad.getBoundingBox(face, { precise: false })) && within(cad.getBoundingBox(face, false));
   } catch (error) {
     if (isKernelMemoryFault(error)) throw error;
     return false;

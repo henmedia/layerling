@@ -43,7 +43,7 @@ export function quickVolume(kernel: OcctKernel, body: ShapeHandle): number {
  * What the mesh of a body holds, negative for one turned inside out, and how much that may be off at most. Measured on a
  * copy, as a mesh stays on the body; null where the mesh is not closed and consistently wound.
  */
-function meshVolume(kernel: OcctKernel, body: ShapeHandle, linearDeflection = LINEAR_DEFLECTION, angularDeflection = ANGULAR_DEFLECTION): { volume: number; slack: number } | null {
+function meshVolume(kernel: OcctKernel, body: ShapeHandle, linearDeflection = LINEAR_DEFLECTION, angularDeflection = ANGULAR_DEFLECTION): { volume: number; slack: number; box: MeshBox } | null {
   let failed = false;
   const copy = kernel.copy(body);
   let positions: Float32Array;
@@ -87,7 +87,16 @@ function meshVolume(kernel: OcctKernel, body: ShapeHandle, linearDeflection = LI
   }
   if (!edges.size) return null;
   for (const count of edges.values()) if (count !== 0) return null;
-  return { volume: sum / 6, slack: (area / 2) * linearDeflection };
+  const box: MeshBox = { xmin: Infinity, ymin: Infinity, zmin: Infinity, xmax: -Infinity, ymax: -Infinity, zmax: -Infinity };
+  for (let i = 0; i + 2 < positions.length; i += 3) {
+    box.xmin = Math.min(box.xmin, positions[i]);
+    box.xmax = Math.max(box.xmax, positions[i]);
+    box.ymin = Math.min(box.ymin, positions[i + 1]);
+    box.ymax = Math.max(box.ymax, positions[i + 1]);
+    box.zmin = Math.min(box.zmin, positions[i + 2]);
+    box.zmax = Math.max(box.zmax, positions[i + 2]);
+  }
+  return { volume: sum / 6, slack: (area / 2) * linearDeflection, box };
 }
 
 /** Whether the kernel left a face of a body as "that other one, moved": what it reckons over such a face takes it seconds to minutes. */
@@ -104,15 +113,47 @@ export function hasMovedFace(kernel: OcctKernel, body: ShapeHandle): boolean {
   }
 }
 
+/** From so many control points on, a free face takes the kernel seconds for a volume or a precise box. Drawn curves and lofts have up to a few hundred. */
+const HEAVY_POLES = 2000;
+
+/** Whether one of these faces is a free wall as the kernel writes out a moved one: 5,000 to 30,000 control points of degree 14. */
+export function hasHeavyWall(kernel: OcctKernel, faces: readonly ShapeHandle[]): boolean {
+  return faces.some((face) => {
+    if (kernel.surfaceType(face) !== "bspline") return false;
+    const data = kernel.surfaceData(face);
+    return data.kind === "bspline" && data.bspline.poles.length * (data.bspline.poles[0]?.length ?? 0) >= HEAVY_POLES;
+  });
+}
+
 /**
- * What a body holds by its mesh, in mm³, how much that may be off at most, and its surface in mm²; null where the mesh is
+ * hasHeavyWall for all the faces of a body, and whether its flat faces were written out with the wall, as a stretch does it:
+ * only then does a volume take the kernel most of a minute. With planes beside the wall it is quicker than a mesh.
+ */
+export function writtenOutWall(kernel: OcctKernel, body: ShapeHandle): "all" | "walls" | null {
+  const faces = kernel.getSubShapes(body, "face");
+  let failed = false;
+  try {
+    if (!hasHeavyWall(kernel, faces)) return null;
+    return faces.every((face) => kernel.surfaceType(face) === "bspline") ? "all" : "walls";
+  } catch (error) {
+    failed = true;
+    throw error;
+  } finally {
+    releaseHandles(kernel, faces, failed);
+  }
+}
+
+type MeshBox = ReturnType<OcctKernel["getBoundingBox"]>;
+
+/**
+ * What a body holds by its mesh, in mm³, how much that may be off at most, its surface in mm² and the box of the mesh; null where the mesh is
  * not closed or the kernel cannot mesh it. `fine` for a small piece, whose round walls a coarse mesh cuts short.
  */
-export function heldByMesh(kernel: OcctKernel, body: ShapeHandle, fine = false): { volume: number; slack: number; surface: number } | null {
+export function heldByMesh(kernel: OcctKernel, body: ShapeHandle, fine = false): { volume: number; slack: number; surface: number; box: MeshBox } | null {
   const [linear, angular] = fine ? [LINEAR_DEFLECTION, ANGULAR_DEFLECTION] : [0.1, 0.5];
   try {
     const meshed = meshVolume(kernel, body, linear, angular);
-    return meshed && { volume: Math.abs(meshed.volume), slack: meshed.slack, surface: meshed.slack / linear };
+    return meshed && { volume: Math.abs(meshed.volume), slack: meshed.slack, surface: meshed.slack / linear, box: meshed.box };
   } catch (error) {
     if (isKernelMemoryFault(error)) throw error;
     return null;
@@ -136,12 +177,34 @@ const CLEAR_SHARE = 0.01;
  * About what a body holds, where its mesh alone says for certain that this is above zero and above or below `base`; null
  * where only the kernel's own figure can tell. Over a face the kernel left as "that other one, moved" that figure takes
  * seconds to minutes, and for some bodies it never comes (after Issue #3296). An answer says as well that the mesh of
- * openMeshEdges is closed.
+ * openMeshEdges is closed. `baseSlack` is how much `base` may be off itself, where it comes off a mesh.
  */
-export function volumeClearOf(kernel: OcctKernel, body: ShapeHandle, base: number): number | null {
+export function volumeClearOf(kernel: OcctKernel, body: ShapeHandle, base: number, baseSlack = 0): number | null {
   const meshed = coarseMeshVolume(kernel, body);
   if (meshed === null || !(meshed.volume > meshed.slack)) return null;
-  return Math.abs(meshed.volume - base) > Math.max(Math.abs(base) * CLEAR_SHARE, meshed.slack * 2) ? meshed.volume : null;
+  return Math.abs(meshed.volume - base) > Math.max(Math.abs(base) * CLEAR_SHARE, (meshed.slack + baseSlack) * 2) ? meshed.volume : null;
+}
+
+/**
+ * How much more one body holds than another by fine meshes, in mm³, and how far that may be off: no more than coarse meshes
+ * differ from them. Null where a mesh is not closed or is turned inside out.
+ */
+export function heldApart(kernel: OcctKernel, one: ShapeHandle, other: ShapeHandle): { by: number; unsure: number } | null {
+  const by = (fine: boolean) => {
+    const meshes = [one, other].map((body) => {
+      try {
+        return fine ? meshVolume(kernel, body) : coarseMeshVolume(kernel, body);
+      } catch (error) {
+        if (isKernelMemoryFault(error)) throw error;
+        return null;
+      }
+    });
+    const [first, second] = meshes;
+    return first && second && first.volume > 0 && second.volume > 0 ? { held: first.volume - second.volume, slack: first.slack + second.slack } : null;
+  };
+  const rough = by(false);
+  const close = rough && by(true);
+  return rough && close && { by: close.held, unsure: Math.min(close.slack, Math.abs(close.held - rough.held)) };
 }
 
 /**
