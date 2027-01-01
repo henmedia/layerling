@@ -17155,7 +17155,8 @@ export function LayerlingEditor({
           // A sealed cavity cannot be seen from outside (#658): the preview is see-through then. An open wall shows its
           // inside through its cells, and see-through hid the cells (Discussion #1880).
           if (!insert) shellPreviewBuiltRef.current = { key, shape };
-          setShellPreview({ targetId: target.id, fingerprint, shape: shellOpenSides(tool.openings).length === 0 && (tool.outward || !tool.openWall) ? { ...shape, transparent: true } : shape });
+          const named = keepDefaultName(target, shape);
+          setShellPreview({ targetId: target.id, fingerprint, shape: shellOpenSides(tool.openings).length === 0 && (tool.outward || !tool.openWall) ? { ...named, transparent: true } : named });
           setShellPreviewBusy(false);
         })
         .catch((error: unknown) => {
