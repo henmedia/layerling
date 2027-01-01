@@ -1,6 +1,6 @@
 import type { OcctKernel, ShapeHandle } from "occt-wasm";
 import { describe, expect, it } from "vitest";
-import { bodiesComeBack } from "@/lib/stepReadBack";
+import { bodiesComeBack, bodiesToReadBack, facettedBrep } from "@/lib/stepReadBack";
 
 /*
  * A body read back from its STEP file as "not valid" but with its volume is no reason to leave it out of the file: other
@@ -41,5 +41,26 @@ describe("Audit gp55-14: what may keep a body out of a STEP file", () => {
     expect(comesBack({ volume: 300, valid: false }, true)).toBe(false);
     expect(comesBack({ volume: -1000, valid: false }, true)).toBe(false);
     expect(comesBack({ volume: 0, valid: false, solids: [{ volume: 500 }, { volume: 500 }] }, true)).toBe(false);
+  });
+
+  it("takes the kernel's own volume where a body cannot be meshed or its surface not be reckoned", () => {
+    const kernel = { ...kernelThatGives({ volume: 1000 }), tessellate: () => { throw new Error("no mesh"); }, getSurfaceArea: () => { throw new Error("no area"); } } as unknown as OcctKernel;
+    expect(bodiesComeBack(kernel, [{ volume: 1000 } as unknown as ShapeHandle], "")).toBe(true);
+    expect(bodiesComeBack(kernel, [{ volume: 500 } as unknown as ShapeHandle], "")).toBe(false);
+  });
+
+  it("makes no flat faces of an imported part with a loose surface beside its body: that would be gone", () => {
+    const body = { volume: 1000, solids: [{ volume: 1000 }] };
+    const meshed: unknown[] = [];
+    const kernel = { ...kernelThatGives(body), subShapeCount: (shape: Body) => (shape.solids ? 7 : 6), tessellate: () => { meshed.push(1); throw new Error("asked"); } } as unknown as OcctKernel;
+    expect(facettedBrep(kernel, body as unknown as ShapeHandle, { fine: 1, weld: 0.005 })).toBeNull();
+    expect(meshed).toEqual([]);
+  });
+
+  it("stops looking for bodies to read back once the time is up", () => {
+    const asked: unknown[] = [];
+    const kernel = { ...kernelThatGives({ volume: 1000 }), subShapeCount: (_: Body, kind: string) => (kind === "face" ? 200 : 1), getSubShapes: () => { asked.push(1); return []; } } as unknown as OcctKernel;
+    expect(bodiesToReadBack(kernel, [{ volume: 1 }, { volume: 2 }] as unknown as ShapeHandle[], -1)).toEqual([]);
+    expect(asked).toEqual([]);
   });
 });

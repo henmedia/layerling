@@ -53,7 +53,7 @@ import { flatMeshSolid, hasFlatSolid } from "@/lib/cadPlanarMesh";
 import { fromBrepSafe } from "@/lib/cadBrepSafety";
 import { hasHeavyWall } from "@/lib/cadQuickVolume";
 import { poleFaceBudget, repairedPoleFacesBrep, type PoleFaceBudget } from "@/lib/stepPoleFaces";
-import { bodiesComeBack, bodiesToReadBack, FACET_WAYS, facettedBrep } from "@/lib/stepReadBack";
+import { bodiesComeBack, bodiesToReadBack, FACET_WAYS, facettedBrep, READ_BACK_BUDGET_MS } from "@/lib/stepReadBack";
 import { flushMove } from "@/lib/cadFlushParts";
 import { checkedFuse, checkedHoleCut, cutHoldsWhatItShould, joinHoldsAll, quickToShare, withoutOpenedMesh } from "@/lib/cadFuzzyCut";
 import { meshFaceComponents, withCavitiesJoined } from "@/lib/meshPartCount";
@@ -2875,7 +2875,8 @@ function withBodiesThatComeBack<Part extends FilePart>(brep: Brep, parts: Part[]
   const kernel = occtKernel();
   const ids = parts.map((part) => kernelBodyOf(part.shape)?.id);
   if (!kernel || !ids.every((id): id is ShapeHandle => id !== undefined)) return asItWas;
-  const asked = bodiesToReadBack(kernel, ids);
+  const until = performance.now() + READ_BACK_BUDGET_MS;
+  const asked = bodiesToReadBack(kernel, ids, until);
   if (!asked.length) return asItWas;
   const comesBack = (list: Part[], text = write(list), evenUnsound = false) => bodiesComeBack(kernel, list.map((part) => kernelBodyOf(part.shape)!.id), text, evenUnsound);
   const some = asked.map((index) => parts[index]);
@@ -2883,8 +2884,9 @@ function withBodiesThatComeBack<Part extends FilePart>(brep: Brep, parts: Part[]
   const leftOut: SkippedShape[] = [];
   const sure = parts.flatMap((part, index) => {
     // A body the cuts left unsound in the kernel goes in as it is: flat faces would only make the wrong body look sound.
-    if (!asked.includes(index) || !kernel.isValid(ids[index]) || (some.length > 1 && comesBack([part]))) return [part];
+    if (!asked.includes(index) || performance.now() > until || !kernel.isValid(ids[index]) || (some.length > 1 && comesBack([part]))) return [part];
     for (const way of FACET_WAYS) {
+      if (performance.now() > until) return [part];
       const text = facettedBrep(kernel, ids[index], way);
       const restored = text === null ? null : brep.fromBREP(text);
       if (!restored?.ok) continue;

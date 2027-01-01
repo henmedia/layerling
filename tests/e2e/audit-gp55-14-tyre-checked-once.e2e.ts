@@ -68,7 +68,7 @@ async function questions(work: () => unknown) {
 }
 
 describe("Audit gp55-14: a tyre's exact body is checked once", () => {
-  it("asks for validity and volume once while building, and not again for the file", async () => {
+  it("asks for validity and volume once while building, and the body in the file once", async () => {
     const shape = tyre();
     const part = cadModifierEnclosureForShape(shape)!;
     let solid: ShapeHandle | null = null;
@@ -80,8 +80,9 @@ describe("Audit gp55-14: a tyre's exact body is checked once", () => {
     cad.release(solid!);
 
     const { exportShapesToStep } = await import("@/lib/stepExport");
+    // The second time it is the body read back from the finished file (lib/stepReadBack.ts).
     let file: Awaited<ReturnType<typeof exportShapesToStep>> | null = null;
-    expect(await questions(async () => { file = await exportShapesToStep([shape]); })).toEqual({ valid: 1, volume: 1 });
+    expect(await questions(async () => { file = await exportShapesToStep([shape]); })).toEqual({ valid: 2, volume: 1 });
     expect(file!.skipped).toEqual([]);
     const read = cad.importStep(await file!.blob.text());
     expect(cad.isValid(read)).toBe(true);

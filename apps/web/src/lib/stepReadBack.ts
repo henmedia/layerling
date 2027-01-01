@@ -14,6 +14,8 @@ import { hasPoleFace, meshVolume } from "@/lib/stepPoleFaces";
 const ALWAYS_FACES = 150;
 /** Above that only bodies with a sign that they can break, and no more than this many faces of them: reading takes some milliseconds a face. */
 const MOST_FACES = 3000;
+/** How long reading back and repairing may take in all, in ms. What is left then goes in as it is. */
+export const READ_BACK_BUDGET_MS = 15_000;
 /** An edge shorter than this is such a sign, in mm: those of the bodies that broke were 0.000,000,4 to 0.007 mm long. */
 const SHORT_EDGE = 0.02;
 /** How far a volume may be off after reading back, as in lib/stepPoleFaces.ts: coarse meshes first, finer ones where they differ by more. */
@@ -32,6 +34,25 @@ const sizeOf = (kernel: OcctKernel, shape: ShapeHandle) => {
   const box = kernel.getBoundingBox(shape, { precise: false });
   return Math.hypot(box.xmax - box.xmin, box.ymax - box.ymin, box.zmax - box.zmin);
 };
+
+/** What a mesh of the body holds, or the kernel's own figure where it cannot be meshed: that alone is no sign of a broken body. */
+function heldVolume(kernel: OcctKernel, solid: ShapeHandle, size: number, fine = false): number {
+  try {
+    return meshVolume(kernel, solid, size, fine);
+  } catch (error) {
+    if (isKernelMemoryFault(error)) throw error;
+    return kernel.getVolume(solid);
+  }
+}
+
+function skinVolume(kernel: OcctKernel, solid: ShapeHandle): number {
+  try {
+    return SKIN * kernel.getSurfaceArea(solid);
+  } catch (error) {
+    if (isKernelMemoryFault(error)) throw error;
+    return 0;
+  }
+}
 
 /** Whether a body has an edge so short, or a face from pole to pole, that it may come back from the file as another one. */
 function canBreak(kernel: OcctKernel, body: ShapeHandle): boolean {
@@ -57,14 +78,14 @@ function withNothingLeft<T>(kernel: OcctKernel, work: () => T): T {
 }
 
 /** Which of these bodies, by their place, are to be read back from the file. Loose shells and surfaces are not. */
-export function bodiesToReadBack(kernel: OcctKernel, bodies: readonly ShapeHandle[]): number[] {
+export function bodiesToReadBack(kernel: OcctKernel, bodies: readonly ShapeHandle[], until = Infinity): number[] {
   return withNothingLeft(kernel, () => {
     const faces = bodies.map((body) => kernel.subShapeCount(body, "face"));
     const solid = bodies.flatMap((body, index) => (kernel.subShapeCount(body, "solid") > 0 ? [index] : []));
     if (faces.reduce((sum, count) => sum + count, 0) <= ALWAYS_FACES) return solid;
     let left = MOST_FACES;
     return solid.filter((index) => {
-      if (faces[index] > left || !canBreak(kernel, bodies[index])) return false;
+      if (faces[index] > left || performance.now() > until || !withNothingLeft(kernel, () => canBreak(kernel, bodies[index]))) return false;
       left -= faces[index];
       return true;
     });
@@ -85,13 +106,13 @@ export function bodiesComeBack(kernel: OcctKernel, bodies: readonly ShapeHandle[
       // On copies, as a mesh stays on the body.
       const [before, after] = [went, came].map((solids) => solids
         .map((solid) => ({ solid: kernel.copy(solid), size: sizeOf(kernel, solid) }))
-        .map((each) => ({ ...each, volume: meshVolume(kernel, each.solid, each.size), skin: SKIN * kernel.getSurfaceArea(each.solid) }))
+        .map((each) => ({ ...each, volume: heldVolume(kernel, each.solid, each.size), skin: skinVolume(kernel, each.solid) }))
         .sort((a, b) => a.volume - b.volume));
       return before.every((one, index) => {
         const off = (a: number, b: number) => !(Math.abs(a - b) <= Math.max(VOLUME_SHARE * Math.abs(a), one.skin));
         const other = after[index];
         if (!off(one.volume, other.volume)) return true;
-        if (!off(meshVolume(kernel, one.solid, one.size, true), meshVolume(kernel, other.solid, one.size, true))) return true;
+        if (!off(heldVolume(kernel, one.solid, one.size, true), heldVolume(kernel, other.solid, one.size, true))) return true;
         // A face read back can be meshed wrongly and be right all the same.
         return !off(kernel.getVolume(one.solid), kernel.getVolume(other.solid));
       });
@@ -110,6 +131,8 @@ export function facettedBrep(kernel: OcctKernel, body: ShapeHandle, { fine, weld
   return withNothingLeft(kernel, () => {
     try {
       const solids = kernel.isSolid(body) ? [body] : kernel.getSubShapes(body, "solid");
+      // Faces beside the solids, a loose surface in an imported part, would be gone.
+      if (solids.reduce((sum, solid) => sum + kernel.subShapeCount(solid, "face"), 0) < kernel.subShapeCount(body, "face")) return null;
       const made = solids.map((solid) => {
         const size = sizeOf(kernel, solid);
         const { positions, indices } = kernel.tessellate(kernel.copy(solid), { linearDeflection: fine * Math.max(0.01, Math.min(0.05, size * 0.001)), angularDeflection: fine < 1 ? 0.1 : 0.2 });
