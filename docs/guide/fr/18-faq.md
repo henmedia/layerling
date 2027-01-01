@@ -512,6 +512,14 @@ Dans la fenêtre {{ui:editor.tool.hollow}}, activez {{ui:shell.floorOwn}} et ré
 
 Pour en savoir plus : [Tirer une face vers l'extérieur ou l'intérieur](chapter:select-and-arrange#tirer-une-face-vers-l-exterieur-ou-l-interieur)
 
+### Comment faire un insert à compartiments pour un tiroir ?
+
+Ajoutez une boîte un peu plus petite que l'intérieur du tiroir, cliquez sur {{ui:editor.tool.hollow}} et ne laissez ouverte que la face {{ui:shell.side.top}}. Dépliez {{ui:shell.extras}} et activez {{ui:shell.dividers}} : avec {{ui:shell.dividersGrid}}, vous réglez combien il y en a en largeur et en longueur ; avec {{ui:shell.dividersManual}}, vous placez chaque paroi vous-même, les compartiments peuvent donc différer en taille. Cliquez ensuite sur {{ui:shell.apply}}. Pour modifier les séparateurs plus tard, rouvrez {{ui:editor.tool.hollow}} sur cette boîte.
+
+Si vous partez plutôt de la boîte extérieure, cochez {{ui:shell.insert}} : les séparateurs deviennent un plateau séparé qui tient à l'intérieur. Un tiroir ouvert sur un côté n'accepte qu'un plateau amovible sans séparateurs ; pour un tiroir divisé, imprimez donc l'insert comme pièce à part et posez-le dedans.
+
+Pour en savoir plus : [Évider des corps](chapter:edges-and-hollowing#evider-des-corps)
+
 ### Pourquoi les copies d'un motif circulaire sont-elles si éloignées ?
 
 Un motif circulaire fait tourner les copies autour d'un centre, et la distance entre la pièce et ce centre est le rayon. Si vous ne définissez pas de pivot de rotation, le centre est le milieu du plateau. Une pièce éloignée du milieu obtient donc un grand cercle. Pour un anneau serré, mettez {{ui:array.centerX}} et {{ui:array.centerY}} du motif sur un point à côté de la pièce, à une distance d'elle égale au rayon voulu pour l'anneau, ou cliquez sur une face près de ce point avec {{ui:editor.tool.rotationPivot}} avant d'ouvrir le motif.

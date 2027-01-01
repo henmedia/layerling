@@ -130,7 +130,7 @@ summary: 对指定的边做倒角或圆角，为盒子、杯子和壳体抽出�
 
 **{{ui:shell.insert}}:** {{ui:shell.insertHint}}
 
-**{{ui:shell.tray}}:** {{ui:shell.trayHint}} {{ui:shell.trayOnShelfHint}}
+**{{ui:shell.tray}}:** {{ui:shell.trayHint}} {{ui:shell.trayDividersHint}} {{ui:shell.trayOnShelfHint}}
 
 **{{ui:shell.trayKnob}}:** {{ui:shell.trayDrawerHint}} {{ui:shell.trayRoofHint}} {{ui:shell.trayKnobHint}} {{ui:shell.trayKnobMoreHint}}
 

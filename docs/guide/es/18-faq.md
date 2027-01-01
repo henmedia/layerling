@@ -512,6 +512,14 @@ En la ventana {{ui:editor.tool.hollow}}, activa {{ui:shell.floorOwn}} y ajusta {
 
 Más información: [Empujar una cara hacia fuera o hacia dentro](chapter:select-and-arrange#empujar-una-cara-hacia-fuera-o-hacia-dentro)
 
+### ¿Cómo hago un separador con compartimentos para un cajón?
+
+Añade una caja un poco más pequeña que el interior del cajón, haz clic en {{ui:editor.tool.hollow}} y deja abierta solo la cara {{ui:shell.side.top}}. Despliega {{ui:shell.extras}} y activa {{ui:shell.dividers}}: con {{ui:shell.dividersGrid}} indicas cuántos van a lo ancho y a lo largo; con {{ui:shell.dividersManual}} colocas cada pared tú mismo, así los compartimentos pueden tener tamaños distintos. Después haz clic en {{ui:shell.apply}}. Para cambiar los separadores más tarde, abre otra vez {{ui:editor.tool.hollow}} en esa caja.
+
+Si partes de la caja exterior, marca {{ui:shell.insert}}: los separadores pasan a ser una bandeja aparte que cabe dentro. Un cajón con un lado abierto solo admite una bandeja suelta sin separadores, así que para un cajón dividido imprime el inserto como pieza propia y mételo dentro.
+
+Más información: [Vaciar cuerpos](chapter:edges-and-hollowing#vaciar-cuerpos)
+
 ### ¿Por qué las copias de un patrón circular quedan tan separadas?
 
 Un patrón circular gira las copias alrededor de un centro, y la distancia de la pieza a ese centro es el radio. Si no fijas un punto de giro, el centro es el medio de la placa. Una pieza alejada del medio obtiene por eso un círculo grande. Para un anillo ajustado pon {{ui:array.centerX}} y {{ui:array.centerY}} del patrón en la posición de un punto al lado de la pieza, tan alejado de ella como el radio que deba tener el anillo, o haz clic en una cara cercana a ese punto con {{ui:editor.tool.rotationPivot}} antes de abrir el patrón.

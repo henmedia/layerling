@@ -512,6 +512,14 @@ STL、OBJ、3MF には三角形のデータしか入っておらず、エッジ�
 
 くわしくは：[面を外に押し出す・内にへこませる](chapter:select-and-arrange#pushing-a-face-out-or-in)
 
+### 引き出し用の仕切り付き中箱を作るには？
+
+引き出しの内側より少し小さい箱を追加し、{{ui:editor.tool.hollow}} をクリックして {{ui:shell.side.top}} だけを開けます。{{ui:shell.extras}} を開いて {{ui:shell.dividers}} をオンにします。{{ui:shell.dividersGrid}} では横と縦の枚数を指定し、{{ui:shell.dividersManual}} では壁を一枚ずつ自分で置くので、区画の大きさを変えられます。最後に {{ui:shell.apply}} をクリックします。あとで仕切りを変えるには、その箱で {{ui:editor.tool.hollow}} をもう一度開きます。
+
+外側の箱から作る場合は {{ui:shell.insert}} にチェックを入れると、仕切りが中に収まる別のトレイになります。側面が開いた引き出しには、仕切りのない取り出しトレイしか作れないため、仕切り付きにするには中箱を別の部品として印刷して中に入れてください。
+
+くわしくは：[ボディを中空にする](chapter:edges-and-hollowing#hollowing-bodies)
+
 ### 円形パターンのコピーが大きく離れるのはなぜですか？
 
 円形パターンはコピーを中心の周りに回し、部品からその中心までの距離が半径になります。回転の中心を設定していないと、中心はプレートの真ん中です。そのため、真ん中から離れた部品は大きな円になります。輪を小さくするには、パターンの {{ui:array.centerX}} と {{ui:array.centerY}} を部品の横にある点に設定するか（その点から部品までの距離が輪の半径になります）、パターンを開く前に {{ui:editor.tool.rotationPivot}} でその点の近くの面をクリックしてください。

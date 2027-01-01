@@ -512,6 +512,14 @@ Dalam tetingkap {{ui:editor.tool.hollow}}, hidupkan {{ui:shell.floorOwn}} dan te
 
 Lagi: [Menolak muka keluar atau ke dalam](chapter:select-and-arrange#pushing-a-face-out-or-in)
 
+### Bagaimana saya membuat sisipan berpetak untuk laci?
+
+Tambah sebuah kotak yang sedikit lebih kecil daripada bahagian dalam laci, klik {{ui:editor.tool.hollow}} dan biarkan hanya {{ui:shell.side.top}} terbuka. Buka {{ui:shell.extras}} dan hidupkan {{ui:shell.dividers}}: dengan {{ui:shell.dividersGrid}} anda menetapkan bilangan melintang dan memanjang, dengan {{ui:shell.dividersManual}} anda meletakkan setiap dinding sendiri, jadi petak boleh berbeza saiz. Kemudian klik {{ui:shell.apply}}. Untuk mengubah pembahagi kemudian, buka {{ui:editor.tool.hollow}} pada kotak itu sekali lagi.
+
+Jika anda bermula daripada kotak luar, tandakan {{ui:shell.insert}}: pembahagi menjadi dulang berasingan yang muat di dalamnya. Laci dengan satu sisi terbuka hanya menerima dulang longgar tanpa pembahagi, jadi untuk laci berpetak, cetak sisipan sebagai bahagian tersendiri dan masukkannya.
+
+Lagi: [Mengosongkan badan](chapter:edges-and-hollowing#mengosongkan-badan)
+
 ### Mengapa salinan corak bulatan begitu berjauhan antara satu sama lain?
 
 Corak bulatan memutarkan salinan mengelilingi satu pusat, dan jarak dari bahagian ke pusat itu ialah jejarinya. Melainkan anda menetapkan pangsi putaran, pusat tersebut ialah bahagian tengah Platform. Oleh itu, bahagian yang berada jauh dari tengah akan menghasilkan bulatan yang besar. Untuk gelang yang rapat, tetapkan {{ui:array.centerX}} dan {{ui:array.centerY}} dalam corak kepada satu titik di sebelah bahagian itu, pada jarak yang sama dengan jejari gelang yang dikehendaki, atau klik satu muka berhampiran titik itu dengan {{ui:editor.tool.rotationPivot}} sebelum membuka corak.

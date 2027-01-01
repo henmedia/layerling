@@ -512,6 +512,14 @@ Schalte im Fenster {{ui:editor.tool.hollow}} die Option {{ui:shell.floorOwn}} ei
 
 Mehr dazu: [Eine Fläche heraus- oder hineinziehen](chapter:select-and-arrange#eine-flaeche-heraus-oder-hineinziehen)
 
+### Wie mache ich einen Einsatz mit Fächern für eine Schublade?
+
+Lege einen Quader an, der etwas kleiner ist als das Innere der Schublade, klicke auf {{ui:editor.tool.hollow}} und lass nur die Seite {{ui:shell.side.top}} offen. Klappe {{ui:shell.extras}} auf und schalte {{ui:shell.dividers}} ein: Mit {{ui:shell.dividersGrid}} stellst du ein, wie viele quer und längs stehen, mit {{ui:shell.dividersManual}} setzt du jede Wand selbst, sodass die Fächer verschieden groß sein können. Klicke dann auf {{ui:shell.apply}}. Um die Trennwände später zu ändern, öffnest du {{ui:editor.tool.hollow}} bei diesem Quader noch einmal.
+
+Gehst du stattdessen von der äußeren Kiste aus, setze den Haken bei {{ui:shell.insert}}: Dann werden die Trennwände zu einer eigenen Schale, die hineinpasst. Eine Schublade mit offener Seite bekommt nur eine lose Schale ohne Trennwände. Für eine unterteilte Schublade druckst du den Einsatz deshalb als eigenes Teil und legst ihn hinein.
+
+Mehr dazu: [Körper aushöhlen](chapter:edges-and-hollowing#koerper-aushoehlen)
+
 ### Warum liegen die Kopien eines Kreismusters so weit auseinander?
 
 Ein Kreismuster dreht die Kopien um einen Mittelpunkt, und der Abstand des Teils zu diesem Mittelpunkt ist der Radius. Ohne gesetzten Drehpunkt ist der Mittelpunkt die Mitte der Platte, ein Teil abseits der Mitte bekommt also einen weiten Kreis. Für einen engen Ring setze {{ui:array.centerX}} und {{ui:array.centerY}} im Muster auf einen Punkt neben dem Teil, so weit von ihm entfernt, wie der Radius des Rings sein soll, oder klicke vor dem Öffnen des Musters mit {{ui:editor.tool.rotationPivot}} eine Fläche nahe diesem Punkt an.

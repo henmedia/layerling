@@ -512,6 +512,14 @@ W oknie {{ui:editor.tool.hollow}} włącz {{ui:shell.floorOwn}} i ustaw {{ui:she
 
 Więcej: [Wypychanie ściany na zewnątrz lub do środka](chapter:select-and-arrange#wypychanie-sciany-na-zewnatrz-lub-do-srodka)
 
+### Jak zrobić wkład z przegródkami do szuflady?
+
+Dodaj pudełko nieco mniejsze niż wnętrze szuflady, kliknij {{ui:editor.tool.hollow}} i zostaw otwartą tylko ściankę {{ui:shell.side.top}}. Rozwiń {{ui:shell.extras}} i włącz {{ui:shell.dividers}}: w trybie {{ui:shell.dividersGrid}} ustawiasz, ile przegród idzie w poprzek i wzdłuż, w trybie {{ui:shell.dividersManual}} sam ustawiasz każdą ściankę, więc przegródki mogą mieć różne rozmiary. Potem kliknij {{ui:shell.apply}}. Aby później zmienić przegrody, ponownie otwórz {{ui:editor.tool.hollow}} na tym pudełku.
+
+Jeśli zaczynasz od pudełka zewnętrznego, zaznacz {{ui:shell.insert}}: przegrody stają się osobną tacką, która mieści się w środku. Szuflada z otwartym bokiem dostaje tylko luźną tackę bez przegród, dlatego do dzielonej szuflady wydrukuj wkład jako osobną część i włóż go do środka.
+
+Więcej: [Drążenie brył](chapter:edges-and-hollowing#drazenie-bryl)
+
 ### Dlaczego kopie szyku kołowego leżą tak daleko od siebie?
 
 Szyk kołowy obraca kopie wokół środka, a odległość elementu od tego środka to promień. Jeśli nie ustawisz punktu obrotu, środkiem jest środek płyty. Element stojący z dala od środka dostaje więc duży okrąg. Dla ciasnego pierścienia ustaw {{ui:array.centerX}} i {{ui:array.centerY}} w szyku na punkt obok elementu, oddalony od niego o tyle, ile ma wynosić promień pierścienia, albo przed otwarciem szyku kliknij ścianę w pobliżu tego punktu narzędziem {{ui:editor.tool.rotationPivot}}.

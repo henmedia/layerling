@@ -512,6 +512,14 @@ STL、OBJ 和 3MF 只带来三角形，而边缘工具只能处理最多 4,000 �
 
 更多：[将面推出或推入 (Pushing a face out or in)](chapter:select-and-arrange#pushing-a-face-out-or-in)
 
+### 怎样给抽屉做一个分格内胆？
+
+添加一个比抽屉内部略小的盒子，点击 {{ui:editor.tool.hollow}}，只让 {{ui:shell.side.top}} 敞开。展开 {{ui:shell.extras}} 并打开 {{ui:shell.dividers}}：用 {{ui:shell.dividersGrid}} 设置横向和纵向各有几块，用 {{ui:shell.dividersManual}} 自己放置每一道壁，这样格子大小可以不同。然后点击 {{ui:shell.apply}}。以后想改隔板，在这个盒子上再次打开 {{ui:editor.tool.hollow}} 即可。
+
+如果从外盒开始，请勾选 {{ui:shell.insert}}：隔板会变成可放入内部的独立托盘。一侧敞开的抽屉只能做不带隔板的活动托盘，因此要做分格抽屉，请把内胆单独打印成一个零件再放进去。
+
+更多：[抽壳实体](chapter:edges-and-hollowing#hollowing-bodies)
+
 ### 为什么圆形阵列的副本离得这么远？
 
 圆形阵列让副本围绕一个中心旋转，零件到这个中心的距离就是半径。如果没有设置旋转中心，中心就是打印平台的中央，所以离中央较远的零件会得到一个很大的圆。要得到紧凑的圆环，请把阵列里的 {{ui:array.centerX}} 和 {{ui:array.centerY}} 设为零件旁边的一点，它到零件的距离等于圆环应有的半径；或者在打开阵列之前用 {{ui:editor.tool.rotationPivot}} 点击该点附近的一个面。

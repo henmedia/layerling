@@ -512,6 +512,14 @@ Na janela {{ui:editor.tool.hollow}}, ativa {{ui:shell.floorOwn}} e define {{ui:s
 
 Mais informações: [Pushing a face out or in](chapter:select-and-arrange#pushing-a-face-out-or-in)
 
+### Como faço um organizador com compartimentos para uma gaveta?
+
+Adiciona uma caixa um pouco menor do que o interior da gaveta, clica em {{ui:editor.tool.hollow}} e deixa aberta apenas a face {{ui:shell.side.top}}. Abre {{ui:shell.extras}} e ativa {{ui:shell.dividers}}: com {{ui:shell.dividersGrid}} defines quantas ficam na largura e no comprimento; com {{ui:shell.dividersManual}} colocas cada parede, pelo que os compartimentos podem ter tamanhos diferentes. Depois clica em {{ui:shell.apply}}. Para mudar as divisórias mais tarde, abre {{ui:editor.tool.hollow}} nessa caixa outra vez.
+
+Se começares pela caixa exterior, marca {{ui:shell.insert}}: as divisórias passam a ser um tabuleiro separado que cabe dentro. Uma gaveta com um lado aberto só aceita um tabuleiro solto sem divisórias; para uma gaveta dividida, imprime o encaixe como peça própria e coloca-o dentro.
+
+Mais informações: [Esvaziar corpos](chapter:edges-and-hollowing#esvaziar-corpos)
+
 ### Porque ficam as cópias de um padrão circular tão afastadas?
 
 Um padrão circular roda as cópias em torno de um centro, e a distância da peça a esse centro é o raio. Se não definires um ponto de rotação, o centro é o meio da base. Uma peça afastada do meio fica por isso com um círculo grande. Para um anel justo, põe {{ui:array.centerX}} e {{ui:array.centerY}} do padrão num ponto ao lado da peça, a uma distância dela igual ao raio que o anel deve ter, ou clica numa face perto desse ponto com {{ui:editor.tool.rotationPivot}} antes de abrires o padrão.

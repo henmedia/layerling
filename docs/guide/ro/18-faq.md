@@ -512,6 +512,14 @@ Mai mult: [Goluri egale](chapter:select-and-arrange#equal-gaps)
 
 Mai mult: [Împingerea unei fețe în afară sau înăuntru](chapter:select-and-arrange#pushing-a-face-out-or-in)
 
+### Cum fac un organizator cu compartimente pentru un sertar?
+
+Adaugă o cutie puțin mai mică decât interiorul sertarului, dă clic pe {{ui:editor.tool.hollow}} și lasă deschisă doar fața {{ui:shell.side.top}}. Desfă {{ui:shell.extras}} și activează {{ui:shell.dividers}}: cu {{ui:shell.dividersGrid}} stabilești câte merg în lățime și în lungime, cu {{ui:shell.dividersManual}} pui tu fiecare perete, astfel compartimentele pot avea mărimi diferite. Apoi dă clic pe {{ui:shell.apply}}. Pentru a schimba separatoarele mai târziu, deschide din nou {{ui:editor.tool.hollow}} pe acea cutie.
+
+Dacă pornești de la cutia exterioară, bifează {{ui:shell.insert}}: separatoarele devin o tavă separată care intră în interior. Un sertar cu o latură deschisă primește doar o tavă liberă fără separatoare, așa că pentru un sertar compartimentat tipărește inserția ca piesă separată și pune-o înăuntru.
+
+Mai mult: [Scobirea corpurilor](chapter:edges-and-hollowing#scobirea-corpurilor)
+
 ### De ce sunt copiile unui model circular atât de departe una de alta?
 
 Un model circular rotește copiile în jurul unui centru, iar distanța piesei față de acest centru este raza. Dacă nu setezi un pivot de rotire, centrul este mijlocul platformei. O piesă aflată departe de mijloc primește de aceea un cerc mare. Pentru un inel strâns setează {{ui:array.centerX}} și {{ui:array.centerY}} ale modelului la un punct de lângă piesă, la o distanță de ea egală cu raza dorită a inelului, sau fă clic pe o față din apropierea acelui punct cu {{ui:editor.tool.rotationPivot}} înainte de a deschide modelul.
