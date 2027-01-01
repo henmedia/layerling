@@ -981,7 +981,9 @@ footer.note { max-width: 1100px; margin: 0 auto; padding: 0 16px 12px; color: va
   nav.chapters { position: static; }
   nav.chapters ol { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
   h1 { font-size: 28px; }
-  .brand .brand-note { display: none; }
+  .brand { position: relative; }
+  .brand-home b { position: relative; top: -7px; }
+  .brand .brand-note { position: absolute; top: 20px; inset-inline-start: 44px; font-size: 12px; }
 }
 @media (max-width: 720px) {
   .bar-inner { flex-wrap: wrap; }

@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { act, createElement } from "react";
+import { act, createElement, StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { expect, it, vi } from "vitest";
 import { useWhatsNew, type WhatsNewView } from "@/lib/useWhatsNew";
@@ -24,7 +24,7 @@ it("opens the list for #whats-new and clears the address", async () => {
   }
   const root = createRoot(document.createElement("div"));
   await act(async () => {
-    root.render(createElement(Probe));
+    root.render(createElement(StrictMode, null, createElement(Probe)));
   });
   await act(async () => {
     await loadWhatsNew();
@@ -32,5 +32,28 @@ it("opens the list for #whats-new and clears the address", async () => {
   expect(view).toEqual({ entries: [{ version: "9.9.9", items: [] }], from: null });
   expect(window.location.hash).toBe("");
   expect(window.location.search).toBe("?x=1");
+  act(() => root.unmount());
+});
+
+it("opens the list when an open start page is brought to #whats-new", async () => {
+  window.history.replaceState(null, "", "/");
+  let view: WhatsNewView | null = null;
+  function Probe() {
+    view = useWhatsNew("9.9.9").view;
+    return null;
+  }
+  window.localStorage.setItem("layerling.lastSeenVersion", "9.9.9");
+  const root = createRoot(document.createElement("div"));
+  await act(async () => {
+    root.render(createElement(Probe));
+  });
+  expect(view).toBeNull();
+  await act(async () => {
+    window.location.hash = "#whats-new";
+    window.dispatchEvent(new HashChangeEvent("hashchange"));
+    await loadWhatsNew();
+  });
+  expect(view).not.toBeNull();
+  expect(window.location.hash).toBe("");
   act(() => root.unmount());
 });
