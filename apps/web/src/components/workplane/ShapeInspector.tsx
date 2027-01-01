@@ -588,7 +588,7 @@ import {
 import { MAX_DOVETAIL_CLEARANCE, maxDovetailNeckWidth, minDovetailNeckWidth, normalizeDovetailClearance, normalizeDovetailNeckWidth } from "@/lib/dovetailGeometry";
 import { DEFAULT_SKETCH_STROKE, MAX_SKETCH_STROKE_WIDTH, MIN_SKETCH_STROKE_EDGE, MIN_SKETCH_STROKE_WIDTH, normalizeSketchStroke, SKETCH_STROKE_JOINS, sketchLineKinds } from "@/lib/sketchStroke";
 import { isTextEdgeSide, MAX_EDGED_TEXT_LENGTH, MAX_TEXT_EDGE, maxTextEdgeSize, MIN_TEXT_EDGE, normalizeTextEdge, SLOW_BOTH_EDGES_LENGTH, TEXT_EDGE_SIDES, textAllowsEdge, textEdgeBuildsSlowly, textEdgeSide, textHasEdge } from "@/lib/textEdge";
-import { lengthFieldWheelStep, stepButtonBaseStep, wheelBaseStep, wheelNextValue, wheelTurn } from "@/lib/wheelValueStep";
+import { isShortInchRange, lengthFieldWheelStep, stepButtonBaseStep, wheelBaseStep, wheelNextValue, wheelTurn } from "@/lib/wheelValueStep";
 import { useSimpleMode } from "@/lib/useSimpleMode";
 import { proportionsKeptOnce, withCenterKeptOnce, withProportionsKeptOnce } from "@/lib/keepProportions";
 import { textEdgeFootFloats, textFillIsEmpty, textHasFill } from "@/lib/textFill";
@@ -20731,6 +20731,19 @@ export function RangeProperty({
     };
   };
   const stepButtonState = showStepButtons ? readStepStart() : null;
+  const buttonBaseStep = () => stepButtonBaseStep({
+    isLength,
+    min: controlMin,
+    max: controlMax,
+    controlStep,
+    explicitStep,
+    stepFixed,
+    unit,
+    inchFractions: narrow === undefined && showsInchFractions(workspace),
+    accuracy: narrow ?? accuracy,
+  });
+  /** One notch of the wheel, one arrow key, or one step of a drag on the name. */
+  const notchBaseStep = () => unit === "in" && isShortInchRange(controlMin, controlMax) ? buttonBaseStep() : wheelBaseStep(controlMin, controlMax, controlStep, unit === "in");
   const handleStepHoldChange = useCallback((active: boolean) => {
     holdInteraction(active, "stepButton");
   }, [holdInteraction]);
@@ -20746,17 +20759,7 @@ export function RangeProperty({
     perform: (direction, modifiers, from, expectedTarget) => {
       if (disabled || !Number.isFinite(from)) return null;
       if (expectedTarget !== undefined && expectedTarget !== targetId) return null;
-      const base = stepButtonBaseStep({
-        isLength,
-        min: controlMin,
-        max: controlMax,
-        controlStep,
-        explicitStep,
-        stepFixed,
-        unit,
-        inchFractions: narrow === undefined && showsInchFractions(workspace),
-        accuracy: narrow ?? accuracy,
-      });
+      const base = buttonBaseStep();
       const shiftStep = isLength && !stepFixed && snapStepMm > 0 ? millimetersToDisplay(snapStepMm, workspace) : undefined;
       const effectiveModifiers = stepFixed ? { shift: modifiers.shift, ctrl: false, alt: false } : modifiers;
       const turned = wheelNextValue(from, direction, base, effectiveModifiers, shiftStep);
@@ -20800,7 +20803,7 @@ export function RangeProperty({
   // In a size or position field Shift steps by the snap grid; with the grid off it stays ten steps.
   // A length takes the step set for number fields in the settings, when one is set.
   const stepFieldValue = (direction: 1 | -1, modifiers: { shift: boolean; ctrl: boolean; alt: boolean }) => {
-    const autoBase = wheelBaseStep(controlMin, controlMax, controlStep, unit === "in");
+    const autoBase = notchBaseStep();
     const base = isLength ? lengthFieldWheelStep(autoBase) : autoBase;
     const parsed = parseMeasurementInput(readable(draftRef.current));
     // A step needs a number to start from; an empty field of different values has none.
@@ -21045,7 +21048,7 @@ export function RangeProperty({
               scrub.moved = true;
               holdInteraction(true, "scrub");
             }
-            const base = wheelBaseStep(controlMin, controlMax, controlStep, unit === "in");
+            const base = notchBaseStep();
             const shiftStep = isLength && snapStepMm > 0 ? millimetersToDisplay(snapStepMm, workspace) : undefined;
             const notches = Math.trunc(dx / SCRUB_PX_PER_STEP);
             setSteppedValue(wheelNextValue(scrub.start, notches, base, { shift: event.shiftKey, ctrl: event.ctrlKey || event.metaKey, alt: event.altKey }, shiftStep), scrub.start);

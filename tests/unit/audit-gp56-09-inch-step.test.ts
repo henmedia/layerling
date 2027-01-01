@@ -60,59 +60,38 @@ function mountSlider(props: Partial<ComponentProps<typeof EdgeModifierSlider>>) 
   act(() => root.render(createElement(Harness)));
 }
 
-describe("fine inch step on short-range fields (gp56-09)", () => {
-  it("uses 0.001 in for ranges shorter than 8 mm and keeps 1/16 in for large ranges", () => {
-    expect(wheelBaseStep(0, 2 / 25.4, 0.05 / 25.4, true)).toBe(0.001);
-    expect(wheelBaseStep(0, 5 / 25.4, 0.1 / 25.4, true)).toBe(0.001);
-    expect(wheelBaseStep(0.15 / 25.4, 0.5 / 25.4, 0.05 / 25.4, true)).toBe(0.001);
-    expect(wheelBaseStep(0, 7.9 / 25.4, 0.1 / 25.4, true)).toBe(0.001);
-    expect(wheelBaseStep(0, 8 / 25.4, 0.1 / 25.4, true)).toBe(1 / 16);
-    expect(wheelBaseStep(0, 20 / 25.4, 0.5 / 25.4, true)).toBe(1 / 16);
-    expect(wheelBaseStep(0.5 / 25.4, 500 / 25.4, 0.01 / 25.4, true)).toBe(1 / 16);
-  });
+const press = (shiftKey = false) => act(() => { field().dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowUp", shiftKey, bubbles: true, cancelable: true })); });
+const notch = () => act(() => { field().dispatchEvent(new WheelEvent("wheel", { deltaY: -100, bubbles: true, cancelable: true })); });
 
-  it("steps a clearance field in inches by 0.001 in with arrows and wheel, and 0.01 in with Shift", () => {
+describe("the step in inch fields of a short range (gp56-09)", () => {
+  it("steps a play by a tenth of a millimetre, with the arrows and the wheel, where it went up by a sixteenth", () => {
     mountSlider({ min: 0, max: 5, step: 0.1, value: 0.2 });
-    const input = field();
-    act(() => input.focus());
-    expect(input.value).toBe("0.0079");
-
-    // ArrowUp: 0.0079 -> 0.0089 in (not 0.0704 in)
-    act(() => {
-      input.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowUp", bubbles: true, cancelable: true }));
-    });
-    expect(input.value).toBe("0.0089");
-    expect(values.at(-1)! / 25.4).toBeCloseTo(0.0089, 5);
-
-    // Shift+ArrowUp (grid off): +0.01 in -> 0.0189 in
-    act(() => {
-      input.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowUp", shiftKey: true, bubbles: true, cancelable: true }));
-    });
-    expect(input.value).toBe("0.0189");
-    expect(values.at(-1)! / 25.4).toBeCloseTo(0.0189, 5);
-
-    // Wheel notch up: +0.001 in -> 0.0199 in
-    act(() => {
-      input.dispatchEvent(new WheelEvent("wheel", { deltaY: -100, bubbles: true, cancelable: true }));
-    });
-    expect(input.value).toBe("0.0199");
-    expect(values.at(-1)! / 25.4).toBeCloseTo(0.0199, 5);
-
-    // Shift+Wheel notch up: +0.01 in -> 0.0299 in
-    act(() => {
-      input.dispatchEvent(new WheelEvent("wheel", { deltaY: -100, shiftKey: true, bubbles: true, cancelable: true }));
-    });
-    expect(input.value).toBe("0.0299");
-    expect(values.at(-1)! / 25.4).toBeCloseTo(0.0299, 5);
+    act(() => field().focus());
+    expect(field().value).toBe("0.0079");
+    press();
+    expect(values.at(-1)!).toBeCloseTo(0.3, 2);
+    notch();
+    expect(values.at(-1)!).toBeCloseTo(0.4, 2);
   });
 
-  it("keeps 1/16 in on large-range inch sliders", () => {
+  it.each([[0, 1.5, 0.05, 0.5], [0, 5, 0.1, 2], [0.4, 7, 0.1, 3], [1, 7.9, 0.5, 2]])("always changes what the field shows, %f to %f mm", (min, max, step, value) => {
+    for (const accuracy of [2, 3]) {
+      mountSlider({ picture: undefined, min, max, step, value, workspace: { ...INCH, accuracy } });
+      act(() => field().focus());
+      for (let times = 0; times < 4; times += 1) {
+        const before = field().value;
+        (times % 2 ? notch : press)();
+        expect(field().value, `after ${before} at ${accuracy} places`).not.toBe(before);
+      }
+      act(() => root.render(null));
+    }
+  });
+
+  it("keeps a sixteenth on a long range", () => {
     mountSlider({ label: "Width", picture: undefined, min: 0, max: 100, step: 0.1, value: 25.4 });
-    const input = field();
-    act(() => input.focus());
-    act(() => {
-      input.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowUp", bubbles: true, cancelable: true }));
-    });
+    act(() => field().focus());
+    press();
     expect(values.at(-1)! / 25.4).toBeCloseTo(1 + 1 / 16, 5);
+    expect(wheelBaseStep(0, 2 / 25.4, 0.05 / 25.4, true)).toBe(1 / 16);
   });
 });
