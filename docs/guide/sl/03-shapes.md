@@ -948,6 +948,8 @@ Ko spremeniš nastavitev, zgornji konec ostane na mestu. Velikost spreminjaj z n
 
 {{ui:shape.tyre}} in {{ui:shape.rim}} pod {{ui:library.section.mechanics}} sta obliki, ki se ujemata: za modele avtomobilov, tovornjakov in traktorjev ter za lastna majhna kolesa. Obe ležita plosko, z osjo navzgor in z zunanjo stranjo kolesa zgoraj.
 
+![Pnevmatika z vstavljenim platiščem in ob njej nastavitve pnevmatike.](shot:tyre-rim)
+
 - **Začni s prednastavitvijo:** seznam {{ui:wheel.preset}} ponuja sedem gotovih koles: {{ui:wheel.preset.car}}, {{ui:wheel.preset.offRoad}}, {{ui:wheel.preset.tractor}}, {{ui:wheel.preset.truck}}, {{ui:wheel.preset.balloon}}, {{ui:wheel.preset.buggy}} in {{ui:wheel.preset.slick}}. Prednastavitev nastavi vse vrednosti, pnevmatika in platišče iste prednastavitve pa se ujemata.
 - **Mere s prave pnevmatike:** v polje {{ui:wheel.designation}} vnesi dimenzijo, zapisano na pravi pnevmatiki, na primer 205/55 R16, 31x10.5 R15, 335/80 R20, 7.50-16 ali 1300x530-533, in pod {{ui:wheel.scale}} izberi merilo svojega modela, od 1:5 do 1:160 ali lastno. Iz obojega se izračunajo mere v milimetrih. Polje lahko pustiš tudi prazno in sam vneseš vrednosti {{ui:wheel.diameter}}, {{ui:wheel.width}}, {{ui:wheel.rim}}, {{ui:wheel.rimWidth}} in {{ui:wheel.flange}}. Profil, pesto in druge podrobnosti rastejo in se manjšajo z velikostjo.
 - **Pnevmatika in platišče kot komplet:** gumb {{ui:wheel.addRim}} pri pnevmatiki ali {{ui:wheel.addTyre}} pri platišču položi drugi del na mesto z enakimi merami. Nastavitev {{ui:wheel.play}} je reža med njima (za začetek 0,15 mm). Natisni ju ločeno ali ju združi v en kos. Za en kos nastavi zračnost malo pod ničlo, da se dela prekrivata.

@@ -948,6 +948,8 @@ Aby zbudować kulodrom w edytorze, dosuń górny koniec następnego elementu do 
 
 {{ui:shape.tyre}} i {{ui:shape.rim}} w sekcji {{ui:library.section.mechanics}} to dwa kształty, które do siebie pasują: do modeli aut, ciężarówek i traktorów oraz do własnych małych kółek. Oba leżą płasko, z osią skierowaną w górę i zewnętrzną stroną koła na górze.
 
+![Opona z włożoną felgą, obok ustawienia opony.](shot:tyre-rim)
+
 - **Zacznij od gotowego koła:** lista {{ui:wheel.preset}} ma siedem gotowych kół: {{ui:wheel.preset.car}}, {{ui:wheel.preset.offRoad}}, {{ui:wheel.preset.tractor}}, {{ui:wheel.preset.truck}}, {{ui:wheel.preset.balloon}}, {{ui:wheel.preset.buggy}} i {{ui:wheel.preset.slick}}. Gotowe koło ustawia wszystkie wartości, a opona i felga tego samego gotowego koła pasują do siebie.
 - **Rozmiar z prawdziwej opony:** wpisz w polu {{ui:wheel.designation}} rozmiar zapisany na prawdziwej oponie, na przykład 205/55 R16, 31x10.5 R15, 335/80 R20, 7.50-16 albo 1300x530-533, i wybierz w polu {{ui:wheel.scale}} skalę swojego modelu, od 1:5 do 1:160 albo własną. Z tych dwóch wartości wyliczane są wymiary w milimetrach. Możesz też zostawić pole puste i samodzielnie wpisać wartości: {{ui:wheel.diameter}}, {{ui:wheel.width}}, {{ui:wheel.rim}}, {{ui:wheel.rimWidth}} i {{ui:wheel.flange}}. Bieżnik, piasta i pozostałe detale rosną i maleją razem z rozmiarem.
 - **Opona i felga jako komplet:** przycisk {{ui:wheel.addRim}} przy oponie albo {{ui:wheel.addTyre}} przy feldze wstawia drugą część na miejsce, z tymi samymi wymiarami. Ustawienie {{ui:wheel.play}} to odstęp między nimi (na początek 0,15 mm). Wydrukuj je osobno albo zgrupuj w jedną część. Dla jednej części ustaw luz trochę poniżej zera, żeby obie na siebie nachodziły.

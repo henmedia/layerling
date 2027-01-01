@@ -548,6 +548,8 @@ W płytkach Raspberry Pi gniazdo karty microSD to też złącze przy lewej kraw�
 
 {{ui:shape.stepperMotor}} to silnik NEMA 17 w rzeczywistym rozmiarze, wokół którego zbudujesz uchwyt albo obudowę: jego korpus, okrągły kołnierz centrujący, wał ze ścięciem, cztery otwory na śruby M3 i złącze. Długość korpusu wybierasz w polu {{ui:stepperMotor.motor}}, od 20 do 60 mm; silnik 20 mm ma cztery przewody zamiast złącza. Wymiary pochodzą z opublikowanych rysunków. Silnik innego producenta może się trochę różnić, zwłaszcza przy złączu, więc zmierz swój przed drukowaniem.
 
+![Silnik krokowy NEMA 17 z wałem, kołnierzem centrującym, otworami na śruby i złączem, obok jego ustawienia.](shot:stepper-motor)
+
 Zrób z niego otwór i zgrupuj go ze swoją częścią, a wytnie sobie miejsce. {{ui:stepperMotor.clearance}} dodaje miejsca dookoła, 0,2 do 0,5 mm dla drukowanej części. Wał jest wtedy okrągły, bez ścięcia, aby mógł obracać się w swoim otworze. {{ui:stepperMotor.pilotReach}} i {{ui:stepperMotor.screwReach}} przeprowadzają kołnierz i otwory na śruby przez ściankę, do której przykręcasz silnik, a {{ui:stepperMotor.connectorReach}} wyprowadza otwór złącza w bok przez ściankę obudowy: za każdym razem nieco więcej niż grubość ścianki. Otwory na śruby zostają na swoim miejscu, cokolwiek zmienisz.
 
 ### Szyny liniowe
@@ -567,6 +569,8 @@ Wydrukowany wózek ślizga się po wydrukowanej szynie: dwa kliny w jego rowku s
 ### Wentylatory
 
 {{ui:shape.fan}} to pełny model w rzeczywistym rozmiarze do dopasowania kanału powietrznego, uchwytu lub obudowy: spiralna obudowa z przednią dyszą i uszami montażowymi dla dmuchaw promieniowych albo kwadratowa ramka dla wentylatorów osiowych, z zaznaczonym wlotem, piastą, wylotem i otworami pod śruby. Pod {{ui:fan.fan}} wybierasz spośród 16 rozmiarów: pięć dmuchaw promieniowych (5015, 5015 z szerokim wylotem, 5020, 4020 i kwadratowa 4010) oraz jedenaście wentylatorów osiowych (25 × 10, 30 × 10, 40 × 10, 40 × 20, 50 × 15, 50 × 20, 60 × 15, 60 × 25, 80 × 25, 92 × 25 i 120 × 25 mm). Otwory montażowe leżą w uszach lub czterech narożnikach w rzeczywistych średnicach i rozstawach (dwa otwory w 5015 i 5020, trzy w 4020, cztery w kwadratowej 4010 i każdym wentylatorze osiowym). Wymiary pochodzą z opublikowanych rysunków i zmierzonych wentylatorów; egzemplarz innego producenta może się nieznacznie różnić, więc przed drukiem zmierz swój.
+
+![Dmuchawa 5015 ze spiralną obudową, dyszą i uchami montażowymi, obok ustawienia wentylatora.](shot:fan)
 
 Ponieważ korpus jest pełny, przełączenie go na {{ui:inspector.hole}} i połączenie z częścią przez {{ui:editor.tool.group}} wycina czyste gniazdo pod wentylator. {{ui:fan.clearance}} dodaje luz ze wszystkich stron korpusu i otworów powietrznych — 0,2 do 0,5 mm dla części drukowanej — a otwory na śruby zachowują średnicę i położenie. Ustaw {{ui:fan.inletReach}}, aby przedłużyć wlot w górę przez ściankę, {{ui:fan.outletReach}}, aby przedłużyć wylot z przedniej dyszy dmuchawy lub w dół ze spodu wentylatora osiowego, oraz {{ui:fan.screwReach}}, aby poprowadzić otwory pod śruby w obie strony — każdą wartość nieco większą niż grubość ścianki. Przy 0 pozostają tylko zaznaczone na wentylatorze. Każda zmiana przebudowuje wentylator w tym samym miejscu.
 

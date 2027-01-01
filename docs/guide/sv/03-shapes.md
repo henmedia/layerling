@@ -948,6 +948,8 @@ Vill du bygga en hel bana i editorn flyttar du nästa dels övre ände intill de
 
 {{ui:shape.tyre}} och {{ui:shape.rim}} under {{ui:library.section.mechanics}} är två former som passar ihop, för modellbilar, lastbilar och traktorer och för dina egna små hjul. Båda ligger plant, med axeln pekande uppåt och hjulets utsida överst.
 
+![Ett däck med fälgen inlagd och däckets inställningar bredvid.](shot:tyre-rim)
+
 - **Börja med ett förval:** {{ui:wheel.preset}} har sju färdiga hjul: {{ui:wheel.preset.car}}, {{ui:wheel.preset.offRoad}}, {{ui:wheel.preset.tractor}}, {{ui:wheel.preset.truck}}, {{ui:wheel.preset.balloon}}, {{ui:wheel.preset.buggy}} och {{ui:wheel.preset.slick}}. Ett förval ställer in alla inställningar, och däcket och fälgen i samma förval hör ihop.
 - **Mått från ett riktigt däck:** skriv in dimensionen som står på ett riktigt däck i {{ui:wheel.designation}}, till exempel 205/55 R16, 31x10.5 R15, 335/80 R20, 7.50-16 eller 1300x530-533, och välj modellens {{ui:wheel.scale}}, från 1:5 till 1:160 eller en egen skala. Måtten i millimeter räknas ut från de två. Du kan också lämna fältet tomt och själv skriva in {{ui:wheel.diameter}}, {{ui:wheel.width}}, {{ui:wheel.rim}}, {{ui:wheel.rimWidth}} och {{ui:wheel.flange}}. Mönstret, navet och de andra detaljerna blir större och mindre med storleken.
 - **Däck och fälg som ett set:** {{ui:wheel.addRim}} på ett däck, eller {{ui:wheel.addTyre}} på en fälg, lägger den andra delen på plats med samma mått. {{ui:wheel.play}} är mellanrummet mellan de två (0,15 mm till att börja med). Skriv ut dem var för sig, eller gruppera dem till en del. För en del ställer du spelrummet lite under noll, så att de två överlappar.

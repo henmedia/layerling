@@ -947,6 +947,8 @@ To build a run in the editor, move the next piece's upper end against the lower 
 
 {{ui:shape.tyre}} and {{ui:shape.rim}} under {{ui:library.section.mechanics}} are two shapes that fit each other, for model cars, trucks and tractors and for small wheels of your own. Both lie flat, with the axle pointing up and the outer side of the wheel on top.
 
+![A tyre with its rim laid in, beside the tyre settings.](shot:tyre-rim)
+
 - **Start from a preset:** {{ui:wheel.preset}} offers seven ready wheels: {{ui:wheel.preset.car}}, {{ui:wheel.preset.offRoad}}, {{ui:wheel.preset.tractor}}, {{ui:wheel.preset.truck}}, {{ui:wheel.preset.balloon}}, {{ui:wheel.preset.buggy}} and {{ui:wheel.preset.slick}}. A preset sets every setting, and the tyre and the rim of one preset go together.
 - **Size from a real tyre:** type the size written on a real tyre into {{ui:wheel.designation}}, for example 205/55 R16, 31x10.5 R15, 335/80 R20, 7.50-16 or 1300x530-533, and choose the {{ui:wheel.scale}} of your model, from 1:5 to 1:160 or a scale of your own. The sizes in millimetres are worked out from the two. You can also leave the field empty and type {{ui:wheel.diameter}}, {{ui:wheel.width}}, {{ui:wheel.rim}}, {{ui:wheel.rimWidth}} and {{ui:wheel.flange}} yourself. The tread, the hub and the other details grow and shrink with the size.
 - **Tyre and rim as a set:** {{ui:wheel.addRim}} on a tyre, or {{ui:wheel.addTyre}} on a rim, lays the other part in place with the same sizes. {{ui:wheel.play}} is the gap between the two (0.15 mm to begin with). Print them apart, or group them into one piece. For one piece set the play a little below zero, so the two overlap.

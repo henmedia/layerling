@@ -950,6 +950,8 @@ Vil du bygge en hel bane i editoren, så flyt det næste stykkes øverste ende h
 
 {{ui:shape.tyre}} og {{ui:shape.rim}} under {{ui:library.section.mechanics}} er to former, der passer til hinanden, til modelbiler, lastbiler og traktorer og til dine egne små hjul. Begge ligger fladt, med akslen pegende opad og hjulets yderside øverst.
 
+![Et dæk med fælgen lagt i og dækkets indstillinger ved siden af.](shot:tyre-rim)
+
 - **Begynd med et forvalg:** {{ui:wheel.preset}} har syv færdige hjul: {{ui:wheel.preset.car}}, {{ui:wheel.preset.offRoad}}, {{ui:wheel.preset.tractor}}, {{ui:wheel.preset.truck}}, {{ui:wheel.preset.balloon}}, {{ui:wheel.preset.buggy}} og {{ui:wheel.preset.slick}}. Et forvalg sætter alle indstillinger, og dækket og fælgen fra samme forvalg passer sammen.
 - **Størrelse fra et rigtigt dæk:** skriv den størrelse, der står på et rigtigt dæk, i {{ui:wheel.designation}}, for eksempel 205/55 R16, 31x10.5 R15, 335/80 R20, 7.50-16 eller 1300x530-533, og vælg din models {{ui:wheel.scale}}, fra 1:5 til 1:160 eller din egen målestok. Målene i millimeter regnes ud fra de to. Du kan også lade feltet stå tomt og selv skrive {{ui:wheel.diameter}}, {{ui:wheel.width}}, {{ui:wheel.rim}}, {{ui:wheel.rimWidth}} og {{ui:wheel.flange}}. Mønsteret, navet og de andre detaljer bliver større og mindre med størrelsen.
 - **Dæk og fælg som sæt:** {{ui:wheel.addRim}} på et dæk, eller {{ui:wheel.addTyre}} på en fælg, lægger den anden del på plads med de samme mål. {{ui:wheel.play}} er afstanden mellem de to (0,15 mm til at begynde med). Print dem hver for sig, eller gruppér dem til én del. Til én del sætter du spillerummet lidt under nul, så de to overlapper.

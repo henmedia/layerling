@@ -548,6 +548,8 @@ Pe plăcile Raspberry Pi, slotul pentru cardul microSD este tot un conector la m
 
 {{ui:shape.stepperMotor}} este un motor NEMA 17 la scară reală, pentru a construi în jurul lui un suport sau o carcasă: corpul, gulerul rotund de centrare, axul cu fața lui plată, patru găuri pentru șuruburi M3 și conectorul. Alege lungimea corpului la {{ui:stepperMotor.motor}}, de la 20 la 60 mm; motorul de 20 mm are patru fire în loc de conector. Dimensiunile provin din desene publicate. Motorul altui producător poate diferi puțin, mai ales la conector, așa că măsoară-l pe al tău înainte de printare.
 
+![Un motor pas cu pas NEMA 17 cu arbore, guler de centrare, găuri pentru șuruburi și conector și, alături, setările lui.](shot:stepper-motor)
+
 Transformă-l în gaură și grupează-l cu piesa ta, iar el își taie locul. {{ui:stepperMotor.clearance}} adaugă loc de jur împrejur, 0,2 până la 0,5 mm pentru o piesă printată. Axul este atunci rotund, fără fața plată, ca să se poată roti în gaura lui. {{ui:stepperMotor.pilotReach}} și {{ui:stepperMotor.screwReach}} duc gulerul și găurile pentru șuruburi prin peretele de care se înșurubează motorul, iar {{ui:stepperMotor.connectorReach}} duce deschiderea conectorului în lateral, prin peretele carcasei: de fiecare dată puțin mai mult decât grosimea peretelui. Găurile pentru șuruburi rămân la locul lor, orice ai schimba.
 
 ### Șine liniare
@@ -567,6 +569,8 @@ Tipărit, căruciorul alunecă pe o șină tipărită: două pene din canalul lu
 ### Ventilatoare
 
 {{ui:shape.fan}} este un model plin la scară reală, în jurul căruia poți potrivi un canal de aer, un suport sau o carcasă: o carcasă spiralată cu duză frontală și urechi de prindere pentru suflantele radiale, sau un cadru pătrat pentru ventilatoarele axiale, cu admisia, butucul, evacuarea și găurile pentru șuruburi desenate pe fețe. Alege din 16 dimensiuni la {{ui:fan.fan}}: cinci suflante radiale (5015, 5015 cu evacuare lată, 5020, 4020 și 4010 pătrată) și unsprezece ventilatoare axiale (25 × 10, 30 × 10, 40 × 10, 40 × 20, 50 × 15, 50 × 20, 60 × 15, 60 × 25, 80 × 25, 92 × 25 și 120 × 25 mm). Găurile de montaj stau în urechi sau în cele patru colțuri cu diametrele și distanțele reale (două găuri la 5015 și 5020, trei la 4020, patru la 4010 pătrată și la fiecare ventilator axial). Dimensiunile provin din desene publicate și ventilatoare măsurate; un alt producător poate diferi ușor, așa că măsoară-l pe al tău înainte de tipărire.
+
+![Un ventilator centrifugal 5015 cu carcasă în spirală, duză și urechi de fixare și, alături, setările ventilatorului.](shot:fan)
 
 Deoarece corpul este plin, comutarea lui la {{ui:inspector.hole}} și combinarea cu piesa ta prin {{ui:editor.tool.group}} decupează un locaș curat pentru ventilator. {{ui:fan.clearance}} adaugă joc pe fiecare latură a corpului și a deschiderilor de aer — 0,2 până la 0,5 mm pentru o piesă tipărită — în timp ce găurile pentru șuruburi își păstrează diametrul și poziția. Setează {{ui:fan.inletReach}} ca să prelungești admisia în sus prin perete, {{ui:fan.outletReach}} ca să prelungești evacuarea din duza frontală a unei suflante sau în jos pe sub un ventilator axial și {{ui:fan.screwReach}} ca să duci găurile pentru șuruburi prin ambele fețe — fiecare puțin mai mare decât grosimea peretelui. La 0 rămân desenate pe ventilator. Orice modificare reconstruiește ventilatorul pe loc.
 

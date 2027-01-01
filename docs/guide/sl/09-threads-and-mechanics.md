@@ -547,6 +547,8 @@ Na ploščah Raspberry Pi je reža za kartico microSD prav tako priključek na l
 
 {{ui:shape.stepperMotor}} je motor NEMA 17 v resnični velikosti, okoli katerega zgradiš nosilec ali ohišje: telo, okrogli centrirni rob, gred s ploskvijo, štiri luknje za vijake M3 in priključek. Dolžino telesa izbereš pod {{ui:stepperMotor.motor}}, od 20 do 60 mm; motor dolžine 20 mm ima namesto priključka štiri žice. Mere so iz objavljenih risb. Motor drugega proizvajalca se lahko malo razlikuje, predvsem pri priključku, zato svojega pred tiskanjem izmeri.
 
+![Koračni motor NEMA 17 z gredjo, centrirnim vencem, luknjami za vijake in priključkom ter ob njem njegove nastavitve.](shot:stepper-motor)
+
 Spremeni ga v luknjo in ga združi s svojim delom, pa si izreže svoj prostor. {{ui:stepperMotor.clearance}} doda prostor vsenaokrog, za natisnjen del 0,2 do 0,5 mm. Gred je takrat okrogla, brez ploskve, da se v svoji luknji lahko vrti. {{ui:stepperMotor.pilotReach}} in {{ui:stepperMotor.screwReach}} podaljšata centrirni rob in luknje za vijake skozi steno, na katero je motor privit, {{ui:stepperMotor.connectorReach}} pa podaljša odprtino priključka vstran skozi steno ohišja: vsakič malo več, kot je stena debela. Luknje za vijake ostanejo na svojem mestu, karkoli spremeniš.
 
 ### Linearna vodila
@@ -566,6 +568,8 @@ Natisnjen voziček drsi po natisnjenem vodilu: dva klina v njegovem utoru sedita
 ### Ventilatorji
 
 {{ui:shape.fan}} je poln model v resnični velikosti za natančno prileganje zračnega kanala, nosilca ali ohišja: polžasto ohišje s sprednjo šobo in pritrdilnimi ušesi pri radialnih puhalih ali kvadraten okvir pri aksialnih ventilatorjih, z vrisanim vstopom, pestom, izstopom in luknjami za vijake na ploskvah. Pod {{ui:fan.fan}} izbereš med 16 velikostmi: pet radialnih (5015, 5015 s širokim izstopom, 5020, 4020 in kvadratni 4010) ter enajst aksialnih ventilatorjev (25 × 10, 30 × 10, 40 × 10, 40 × 20, 50 × 15, 50 × 20, 60 × 15, 60 × 25, 80 × 25, 92 × 25 in 120 × 25 mm). Pritrdilne luknje ležijo v ušesih ali v štirih vogalih z dejanskimi premeri in razmiki (dve luknji pri 5015 in 5020, tri pri 4020, štiri pri kvadratnem 4010 in vseh aksialnih ventilatorjih). Mere izvirajo iz objavljenih risb in izmerjenih ventilatorjev; model drugega proizvajalca lahko nekoliko odstopa, zato svojega pred tiskanjem izmeri.
+
+![Radialni ventilator 5015 s spiralnim ohišjem, šobo in pritrdilnimi ušesi ter ob njem nastavitve ventilatorja.](shot:fan)
 
 Ker je telo polno, z nastavitvijo na {{ui:inspector.hole}} in združitvijo z delom prek {{ui:editor.tool.group}} izreže čisto ležišče za ventilator. {{ui:fan.clearance}} doda zračnost na vsaki strani ohišja in zračnih odprtin (0,2 do 0,5 mm za natisnjen del), medtem ko luknje za vijake ohranijo premer in položaj. Nastavi {{ui:fan.inletReach}}, da spelješ vstop navzgor skozi steno, {{ui:fan.outletReach}}, da spelješ izstop iz sprednje šobe radialnega puhala ali navzdol iz spodnje strani aksialnega ventilatorja, in {{ui:fan.screwReach}}, da spelješ luknje za vijake na obe strani — vsako nekoliko več kot debelino stene. Pri 0 ostanejo vrisane na ventilatorju. Vsaka sprememba zgradi ventilator znova na istem mestu.
 

@@ -948,6 +948,8 @@ Para montar um circuito no editor, encosta a ponta de cima da peça seguinte à 
 
 {{ui:shape.tyre}} e {{ui:shape.rim}}, em {{ui:library.section.mechanics}}, são duas formas que encaixam uma na outra, para modelos de carros, camiões e tratores e para as tuas próprias rodas pequenas. As duas ficam deitadas, com o eixo a apontar para cima e o lado exterior da roda em cima.
 
+![Um pneu com a jante colocada dentro e, ao lado, as definições do pneu.](shot:tyre-rim)
+
 - **Começa por uma predefinição:** {{ui:wheel.preset}} oferece sete rodas prontas: {{ui:wheel.preset.car}}, {{ui:wheel.preset.offRoad}}, {{ui:wheel.preset.tractor}}, {{ui:wheel.preset.truck}}, {{ui:wheel.preset.balloon}}, {{ui:wheel.preset.buggy}} e {{ui:wheel.preset.slick}}. Uma predefinição ajusta todas as definições, e o pneu e a jante da mesma predefinição combinam.
 - **Medida de um pneu verdadeiro:** escreve em {{ui:wheel.designation}} a medida que vem num pneu verdadeiro, por exemplo 205/55 R16, 31x10.5 R15, 335/80 R20, 7.50-16 ou 1300x530-533, e escolhe a {{ui:wheel.scale}} do teu modelo, de 1:5 a 1:160 ou uma escala própria. As dimensões em milímetros são calculadas a partir das duas. Também podes deixar o campo vazio e escrever tu {{ui:wheel.diameter}}, {{ui:wheel.width}}, {{ui:wheel.rim}}, {{ui:wheel.rimWidth}} e {{ui:wheel.flange}}. O piso, o cubo e os outros detalhes crescem e encolhem com o tamanho.
 - **Pneu e jante como conjunto:** {{ui:wheel.addRim}} num pneu, ou {{ui:wheel.addTyre}} numa jante, coloca a outra peça no lugar com as mesmas dimensões. {{ui:wheel.play}} é o espaço entre os dois (0,15 mm para começar). Imprime os dois em separado ou agrupa-os numa só peça. Para uma só peça, põe a folga um pouco abaixo de zero, para os dois se sobreporem.

@@ -947,6 +947,8 @@ Chcete-li dráhu sestavit v editoru, přisuňte horní konec dalšího dílu k d
 
 {{ui:shape.tyre}} a {{ui:shape.rim}} v sekci {{ui:library.section.mechanics}} jsou dva tvary, které k sobě pasují: pro modely aut, nákladních aut a traktorů i pro vlastní malá kolečka. Oba leží naplocho, osou nahoru a vnější stranou kola navrchu.
 
+![Pneumatika s vloženým diskem a vedle ní nastavení pneumatiky.](shot:tyre-rim)
+
 - **Začněte předvolbou:** nabídka {{ui:wheel.preset}} obsahuje sedm hotových kol: {{ui:wheel.preset.car}}, {{ui:wheel.preset.offRoad}}, {{ui:wheel.preset.tractor}}, {{ui:wheel.preset.truck}}, {{ui:wheel.preset.balloon}}, {{ui:wheel.preset.buggy}} a {{ui:wheel.preset.slick}}. Předvolba nastaví všechny hodnoty a pneumatika s ráfkem ze stejné předvolby k sobě pasují.
 - **Rozměr podle skutečné pneumatiky:** do pole {{ui:wheel.designation}} zadejte rozměr napsaný na skutečné pneumatice, například 205/55 R16, 31x10.5 R15, 335/80 R20, 7.50-16 nebo 1300x530-533, a v nastavení {{ui:wheel.scale}} zvolte měřítko svého modelu, od 1:5 do 1:160 nebo vlastní. Z obou údajů se vypočítají rozměry v milimetrech. Pole můžete také nechat prázdné a sami zadat hodnoty {{ui:wheel.diameter}}, {{ui:wheel.width}}, {{ui:wheel.rim}}, {{ui:wheel.rimWidth}} a {{ui:wheel.flange}}. Dezén, náboj a ostatní detaily se s velikostí zvětšují a zmenšují.
 - **Pneumatika a ráfek jako sada:** tlačítko {{ui:wheel.addRim}} u pneumatiky nebo {{ui:wheel.addTyre}} u ráfku vloží druhý díl na místo se stejnými rozměry. Nastavení {{ui:wheel.play}} je mezera mezi nimi (na začátek 0,15 mm). Vytiskněte je zvlášť, nebo je slučte do jednoho kusu. Pro jeden kus nastavte vůli trochu pod nulu, aby se oba díly překrývaly.

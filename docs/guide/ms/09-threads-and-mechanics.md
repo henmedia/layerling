@@ -548,6 +548,8 @@ Pada papan Raspberry Pi, slot kad microSD juga merupakan penyambung di tepi kiri
 
 {{ui:shape.stepperMotor}} ialah motor NEMA 17 mengikut saiz sebenar untuk membina pelekap atau kotak di sekelilingnya: badannya, kolar pemusat yang bulat, aci dengan sisi ratanya, empat lubang skru M3 dan penyambungnya. Pilih panjang badan di bawah {{ui:stepperMotor.motor}}, dari 20 hingga 60 mm; motor 20 mm mempunyai empat wayar dan bukannya soket. Ukurannya diambil daripada lukisan yang diterbitkan. Motor pengeluar lain mungkin sedikit berbeza, terutamanya pada penyambung, jadi ukur motor anda sebelum mencetak.
 
+![Motor stepper NEMA 17 dengan aci, pemusat, lubang skru dan penyambung, dengan tetapannya di sebelah.](shot:stepper-motor)
+
 Jadikannya lubang dan kumpulkannya dengan bahagian anda, lalu ia memotong tempatnya sendiri. {{ui:stepperMotor.clearance}} menambah ruang di sekelilingnya, 0.2 hingga 0.5 mm untuk bahagian bercetak. Aci ketika itu bulat, tanpa sisi rata, supaya dapat berputar di dalam lubangnya. {{ui:stepperMotor.pilotReach}} dan {{ui:stepperMotor.screwReach}} membawa kolar dan lubang skru menembusi dinding tempat motor diskrukan, manakala {{ui:stepperMotor.connectorReach}} membawa bukaan penyambung ke sisi menembusi dinding kotak: setiap satunya sedikit lebih daripada ketebalan dinding. Lubang skru kekal di tempatnya, walau apa pun yang anda ubah.
 
 ### Rel linear
@@ -567,6 +569,8 @@ Apabila dicetak, gerabak menggelongsor pada rel bercetak: dua baji dalam alurnya
 ### Kipas
 
 {{ui:shape.fan}} ialah model pepejal bersaiz sebenar untuk memadankan salur udara, pemegang atau perumah di sekelilingnya: bekas berlingkar dengan muncung hadapan dan telinga pelekap bagi peniup jejarian, atau bingkai segi empat sama bagi kipas paksi, dengan saluran masuk, hab, saluran keluar dan lubang skru dilukis pada mukanya. Pilih daripada 16 saiz di bawah {{ui:fan.fan}}: lima peniup jejarian (5015, 5015 saluran keluar lebar, 5020, 4020 dan 4010 segi empat sama) serta sebelas kipas paksi (25 × 10, 30 × 10, 40 × 10, 40 × 20, 50 × 15, 50 × 20, 60 × 15, 60 × 25, 80 × 25, 92 × 25 dan 120 × 25 mm). Lubang pelekap terletak pada telinga atau empat penjuru mengikut diameter dan jarak sebenar (dua lubang pada 5015 dan 5020, tiga pada 4020, empat pada 4010 segi empat sama dan setiap kipas paksi). Ukuran diambil daripada lukisan terbitan dan kipas yang diukur; kipas pengeluar lain mungkin berbeza sedikit, jadi ukur kipas anda sebelum mencetak.
+
+![Kipas peniup 5015 dengan sarung lingkar, muncung dan telinga pemasangan, dengan tetapan kipas di sebelah.](shot:fan)
 
 Kerana badannya pepejal, menukarnya kepada {{ui:inspector.hole}} dan menggabungkannya dengan bahagian anda melalui {{ui:editor.tool.group}} memotong ruang yang kemas untuk kipas. {{ui:fan.clearance}} menambah kelegaan pada setiap sisi badan dan bukaan udara — 0.2 hingga 0.5 mm untuk bahagian bercetak — manakala lubang skru mengekalkan diameter dan kedudukannya. Tetapkan {{ui:fan.inletReach}} untuk memanjangkan saluran masuk ke atas menembusi dinding, {{ui:fan.outletReach}} untuk memanjangkan saluran keluar dari muncung hadapan peniup atau ke bawah dari bahagian bawah kipas paksi, dan {{ui:fan.screwReach}} untuk memanjangkan lubang skru menembusi kedua-dua muka — setiap satu sedikit lebih besar daripada ketebalan dinding. Pada 0 ia kekal dilukis pada kipas. Sebarang perubahan membina semula kipas di tempat yang sama.
 

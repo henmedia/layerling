@@ -547,6 +547,8 @@ Sur les cartes Raspberry Pi, la fente de la carte microSD est aussi un connecteu
 
 Le {{ui:shape.stepperMotor}} est un moteur NEMA 17 en taille réelle, pour construire un support ou un boîtier autour : son corps, l'épaulement rond de centrage, l'arbre avec son méplat, quatre trous de vis M3 et le connecteur. Choisissez la longueur du corps sous {{ui:stepperMotor.motor}}, de 20 à 60 mm ; le moteur de 20 mm a quatre fils au lieu d'un connecteur. Les cotes viennent de plans publiés. Le moteur d'un autre fabricant peut différer un peu, surtout au connecteur : mesurez donc le vôtre avant d'imprimer.
 
+![Un moteur pas à pas NEMA 17 avec son arbre, son centrage, ses trous de vis et son connecteur, et à côté ses réglages.](shot:stepper-motor)
+
 Faites-en un trou et groupez-le avec votre pièce : il découpe sa propre place. {{ui:stepperMotor.clearance}} ajoute de l'espace tout autour, 0,2 à 0,5 mm pour une pièce imprimée. L'arbre est alors rond, sans son méplat, pour pouvoir tourner dans son trou. {{ui:stepperMotor.pilotReach}} et {{ui:stepperMotor.screwReach}} prolongent l'épaulement et les trous de vis à travers la paroi sur laquelle le moteur est vissé, et {{ui:stepperMotor.connectorReach}} prolonge l'ouverture du connecteur sur le côté à travers la paroi du boîtier : à chaque fois un peu plus que l'épaisseur de la paroi. Les trous de vis restent à leur place, quoi que vous changiez.
 
 ### Rails linéaires
@@ -566,6 +568,8 @@ Imprimé, le chariot glisse sur un rail imprimé : deux coins de sa rainure se l
 ### Ventilateurs
 
 {{ui:shape.fan}} est un modèle plein en taille réelle pour ajuster un conduit d'air, un support ou un boîtier : un carter en spirale avec buse frontale et pattes de fixation pour les ventilateurs radiaux, ou un cadre carré pour les ventilateurs axiaux, avec l'entrée d'air, le moyeu, la sortie et les trous de vis dessinés sur ses faces. Choisissez parmi 16 tailles sous {{ui:fan.fan}} : cinq ventilateurs radiaux (5015, 5015 à sortie large, 5020, 4020 et le 4010 carré) et onze ventilateurs axiaux (25 × 10, 30 × 10, 40 × 10, 40 × 20, 50 × 15, 50 × 20, 60 × 15, 60 × 25, 80 × 25, 92 × 25 et 120 × 25 mm). Les trous de fixation sont placés dans les pattes ou aux quatre coins avec leurs diamètres et entraxes réels (deux trous sur les 5015 et 5020, trois sur le 4020, quatre sur le 4010 carré et tous les axiaux). Les cotes viennent de plans publiés et de ventilateurs mesurés ; un autre fabricant peut différer légèrement, mesurez donc le vôtre avant d'imprimer.
+
+![Un ventilateur centrifuge 5015 avec sa volute, sa buse et ses oreilles de fixation, et à côté les réglages du ventilateur.](shot:fan)
 
 Comme le corps est plein, le passer en {{ui:inspector.hole}} puis le combiner à votre pièce avec {{ui:editor.tool.group}} découpe un logement net pour le ventilateur. {{ui:fan.clearance}} ajoute du jeu sur chaque côté du corps et des ouvertures d'air — 0,2 à 0,5 mm pour une pièce imprimée — tandis que les trous de vis gardent leur diamètre et leur position. Réglez {{ui:fan.inletReach}} pour prolonger l'entrée d'air vers le haut à travers une paroi, {{ui:fan.outletReach}} pour prolonger la sortie devant la buse d'un ventilateur radial ou vers le bas sous un ventilateur axial, et {{ui:fan.screwReach}} pour prolonger les trous de vis des deux côtés — chacun un peu plus que l'épaisseur de la paroi. À 0, ils restent dessinés sur le ventilateur. Chaque réglage reconstruit le ventilateur à sa place.
 

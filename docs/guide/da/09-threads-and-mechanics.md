@@ -548,6 +548,8 @@ På Raspberry Pi-kortene er microSD-kortholderen også et stik ved den venstre k
 
 {{ui:shape.stepperMotor}} er en NEMA 17-motor i fuld størrelse, til at bygge et beslag eller et kabinet omkring: motorkroppen, den runde centreringskrave, akslen med sin flade, fire M3-skruehuller og stikket. Vælg kroppens længde under {{ui:stepperMotor.motor}}, fra 20 til 60 mm; motoren på 20 mm har fire ledninger i stedet for et stik. Målene kommer fra offentliggjorte tegninger. En anden producents motor kan afvige lidt, især ved stikket, så mål din egen, før du printer.
 
+![En NEMA 17-stepmotor med aksel, centrering, skruehuller og stik og dens indstillinger ved siden af.](shot:stepper-motor)
+
 Gør den til et hul, og gruppér den med din del, så skærer den sin egen plads. {{ui:stepperMotor.clearance}} giver plads hele vejen rundt, 0,2 til 0,5 mm til en printet del. Akslen er så rund, uden sin flade, så den kan dreje i sit hul. {{ui:stepperMotor.pilotReach}} og {{ui:stepperMotor.screwReach}} fører kraven og skruehullerne gennem den væg, motoren skrues på, og {{ui:stepperMotor.connectorReach}} fører stikkets åbning ud til siden gennem kabinetvæggen: hver gang lidt mere end væggen er tyk. Skruehullerne bliver, hvor de er, uanset hvad du ændrer.
 
 ### Lineære skinner
@@ -567,6 +569,8 @@ Printet glider vognen på en printet skinne: to kiler i dens not sidder i kugles
 ### Blæsere
 
 {{ui:shape.fan}} er en massiv model i fuld størrelse til at tilpasse en luftkanal, et beslag eller et kabinet omkring: et spiralhus med dyse foran og monteringsører på radialblæsere eller en kvadratisk ramme på aksialblæsere, med indsugning, nav, udblæsning og skruehuller tegnet på fladerne. Vælg mellem 16 størrelser under {{ui:fan.fan}}: fem radialblæsere (5015, 5015 med bred udblæsning, 5020, 4020 og den kvadratiske 4010) og elleve aksialblæsere (25 × 10, 30 × 10, 40 × 10, 40 × 20, 50 × 15, 50 × 20, 60 × 15, 60 × 25, 80 × 25, 92 × 25 og 120 × 25 mm). Monteringshullerne sidder i ørerne eller i de fire hjørner med deres rigtige diametre og afstande (to huller på 5015 og 5020, tre på 4020, fire på den kvadratiske 4010 og alle aksialblæsere). Målene stammer fra offentliggjorte tegninger og opmålte blæsere; en anden producents blæser kan afvige lidt, så mål din egen, før du printer.
+
+![En 5015-blæser med spiralhus, dyse og monteringsører og ventilatorens indstillinger ved siden af.](shot:fan)
 
 Fordi kroppen er massiv, skærer den en ren lomme til blæseren, når du skifter den til {{ui:inspector.hole}} og samler den med din del med {{ui:editor.tool.group}}. {{ui:fan.clearance}} lægger ekstra spillerum til på alle sider af kroppen og luftåbningerne — 0,2 til 0,5 mm for en printet del — mens skruehullerne beholder deres diameter og placering. Brug {{ui:fan.inletReach}} til at føre indsugningen op gennem en væg, {{ui:fan.outletReach}} til at føre udblæsningen ud fra dysen på en radialblæser eller ned fra undersiden af en aksialblæser, og {{ui:fan.screwReach}} til at føre skruehullerne gennem begge sider — hver lidt større end vægtykkelsen. Ved 0 bliver de tegnet på blæseren. Enhver ændring bygger blæseren op igen samme sted.
 

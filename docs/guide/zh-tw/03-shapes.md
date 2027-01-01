@@ -948,6 +948,8 @@ layerling 的每個零件都從一個形狀開始。其餘一切都是由形狀�
 
 {{ui:library.section.mechanics}} 中的 {{ui:shape.tyre}} 和 {{ui:shape.rim}} 是彼此相配的兩個形狀，用於模型汽車、卡車和曳引機，也可以用來做你自己的小輪子。兩者都平放，車軸朝上，車輪的外側在上面。
 
+![裝入輪圈的輪胎，旁邊是輪胎的設定。](shot:tyre-rim)
+
 - **從範本開始：** {{ui:wheel.preset}} 提供七種現成的車輪：{{ui:wheel.preset.car}}、{{ui:wheel.preset.offRoad}}、{{ui:wheel.preset.tractor}}、{{ui:wheel.preset.truck}}、{{ui:wheel.preset.balloon}}、{{ui:wheel.preset.buggy}} 和 {{ui:wheel.preset.slick}}。範本會填好所有設定，同一個範本的輪胎和輪圈彼此相配。
 - **依真實輪胎決定尺寸：** 把真實輪胎上標示的規格輸入 {{ui:wheel.designation}}，例如 205/55 R16、31x10.5 R15、335/80 R20、7.50-16 或 1300x530-533，再選擇模型的 {{ui:wheel.scale}}，從 1:5 到 1:160，也可以用自己的比例。公釐尺寸由這兩項算出。你也可以把這一欄留空，自己輸入 {{ui:wheel.diameter}}、{{ui:wheel.width}}、{{ui:wheel.rim}}、{{ui:wheel.rimWidth}} 和 {{ui:wheel.flange}}。胎紋、輪轂和其他細節也會隨尺寸放大或縮小。
 - **輪胎和輪圈配成一組：** 在輪胎上點擊 {{ui:wheel.addRim}}，或在輪圈上點擊 {{ui:wheel.addTyre}}，就會依相同尺寸把另一件放到位。{{ui:wheel.play}} 是兩者之間的空隙（一開始是 0.15 mm）。兩者可以分開列印，也可以群組成一個零件。做成一個零件時，把間隙設得略小於零，讓兩者重疊。

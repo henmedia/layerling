@@ -549,6 +549,8 @@ Sulle schede Raspberry Pi, anche lo slot della scheda microSD è un connettore s
 
 Il {{ui:shape.stepperMotor}} è un motore NEMA 17 in scala reale, attorno a cui costruire un supporto o un case: il corpo, il collare tondo di centraggio, l'albero con la sua spianatura, quattro fori per viti M3 e il connettore. Scegli la lunghezza del corpo sotto {{ui:stepperMotor.motor}}, da 20 a 60 mm; il motore da 20 mm ha quattro fili al posto di un connettore. Le misure vengono da disegni pubblicati. Il motore di un altro produttore può differire un po', soprattutto al connettore, quindi misura il tuo prima di stampare.
 
+![Un motore passo-passo NEMA 17 con albero, centraggio, fori per le viti e connettore e, accanto, le sue impostazioni.](shot:stepper-motor)
+
 Trasformalo in foro e raggruppalo con il tuo pezzo: ritaglia il proprio posto. {{ui:stepperMotor.clearance}} aggiunge spazio tutt'attorno, da 0,2 a 0,5 mm per un pezzo stampato. L'albero è allora tondo, senza spianatura, così può girare nel suo foro. {{ui:stepperMotor.pilotReach}} e {{ui:stepperMotor.screwReach}} portano il collare e i fori per le viti attraverso la parete a cui si avvita il motore, e {{ui:stepperMotor.connectorReach}} porta l'apertura del connettore di lato attraverso la parete del case: ogni volta un po' più dello spessore della parete. I fori per le viti restano dove sono, qualunque cosa cambi.
 
 ### Guide lineari
@@ -568,6 +570,8 @@ Stampato, il carrello scorre su una guida stampata: due cunei nella sua scanalat
 ### Ventole
 
 {{ui:shape.fan}} è un modello pieno in scala reale attorno al quale adattare con precisione un condotto d'aria, un supporto o un contenitore: un corpo a spirale con ugello frontale e alette di fissaggio per le ventole radiali, oppure un telaio quadrato per quelle assiali, con ingresso, mozzo, uscita e fori per le viti disegnati sulle facce. Scegli tra 16 misure in {{ui:fan.fan}}: cinque radiali (5015, 5015 con uscita larga, 5020, 4020 e la 4010 quadrata) e undici assiali (25 × 10, 30 × 10, 40 × 10, 40 × 20, 50 × 15, 50 × 20, 60 × 15, 60 × 25, 80 × 25, 92 × 25 e 120 × 25 mm). I fori di fissaggio si trovano sulle alette o ai quattro angoli con diametri e interassi reali (due fori su 5015 e 5020, tre su 4020, quattro sulla 4010 quadrata e su tutte le assiali). Le quote provengono da disegni pubblicati e ventole misurate; un altro produttore può variare leggermente, quindi misura la tua prima di stampare.
+
+![Una ventola centrifuga 5015 con chiocciola, bocchetta e alette di fissaggio e, accanto, le impostazioni della ventola.](shot:fan)
 
 Poiché il corpo è pieno, impostandolo come {{ui:inspector.hole}} e unendolo al tuo pezzo con {{ui:editor.tool.group}} ricava una sede pulita per la ventola. {{ui:fan.clearance}} aggiunge gioco su ogni lato del corpo e delle aperture d'aria — da 0,2 a 0,5 mm per un pezzo stampato — mentre i fori per le viti mantengono diametro e posizione. Imposta {{ui:fan.inletReach}} per prolungare l'ingresso verso l'alto attraverso una parete, {{ui:fan.outletReach}} per prolungare l'uscita dall'ugello frontale di una ventola radiale o verso il basso dal fondo di una ventola assiale, e {{ui:fan.screwReach}} per prolungare i fori delle viti su entrambi i lati — ciascuno poco più dello spessore della parete. A 0 restano disegnati sulla ventola. Ogni modifica ricostruisce la ventola esattamente dov'è.
 

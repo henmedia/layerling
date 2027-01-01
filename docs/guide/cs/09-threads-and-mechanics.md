@@ -547,6 +547,8 @@ Na deskách Raspberry Pi je slot na kartu microSD také konektor na levém okraj
 
 {{ui:shape.stepperMotor}} je motor NEMA 17 ve skutečné velikosti, kolem kterého postavíte držák nebo krabičku: jeho tělo, kruhové středicí osazení, hřídel s ploškou, čtyři otvory pro šrouby M3 a konektor. Délku těla vyberete v poli {{ui:stepperMotor.motor}}, od 20 do 60 mm; motor dlouhý 20 mm má místo konektoru čtyři vodiče. Rozměry pocházejí ze zveřejněných výkresů. Motor jiného výrobce se může trochu lišit, hlavně u konektoru, proto si ten svůj před tiskem změřte.
 
+![Krokový motor NEMA 17 s hřídelí, středicím nákružkem, šroubovými otvory a konektorem a vedle něj jeho nastavení.](shot:stepper-motor)
+
 Udělejte z něj otvor a seskupte ho se svým dílem: vyřízne si vlastní místo. {{ui:stepperMotor.clearance}} přidá místo kolem dokola, pro tištěný díl 0,2 až 0,5 mm. Hřídel je pak kulatá, bez plošky, aby se mohla ve svém otvoru otáčet. {{ui:stepperMotor.pilotReach}} a {{ui:stepperMotor.screwReach}} protáhnou osazení a otvory pro šrouby stěnou, ke které je motor přišroubovaný, a {{ui:stepperMotor.connectorReach}} vyvede otvor konektoru do strany skrz stěnu krabičky: pokaždé o něco víc, než je tloušťka stěny. Otvory pro šrouby zůstanou na svém místě, ať změníte cokoli.
 
 ### Lineární kolejnice
@@ -566,6 +568,8 @@ Vytištěný vozík klouže po vytištěné kolejnici: dva klíny v jeho drážc
 ### Ventilátory
 
 {{ui:shape.fan}} je plný model ve skutečné velikosti, kolem kterého přesně navrhnete vzduchovod, držák nebo kryt: spirálové tělo s přední tryskou a montážními oky u radiálních ventilátorů nebo čtvercový rám u axiálních ventilátorů, s vyznačeným vstupem, nábojem, výstupem a otvory pro šrouby na plochách. Pod {{ui:fan.fan}} vybíráte ze 16 velikostí: pět radiálních (5015, 5015 se širokým výstupem, 5020, 4020 a čtvercový 4010) a jedenáct axiálních ventilátorů (25 × 10, 30 × 10, 40 × 10, 40 × 20, 50 × 15, 50 × 20, 60 × 15, 60 × 25, 80 × 25, 92 × 25 a 120 × 25 mm). Montážní otvory leží v okách nebo ve čtyřech rozích se skutečnými průměry a roztečemi (dva otvory u 5015 a 5020, tři u 4020, čtyři u čtvercového 4010 a u každého axiálního ventilátoru). Rozměry pocházejí ze zveřejněných výkresů a změřených ventilátorů; jiný výrobce se může mírně lišit, proto si svůj ventilátor před tiskem změřte.
+
+![Radiální ventilátor 5015 se spirálovou skříní, výfukem a upevňovacími oušky a vedle něj nastavení ventilátoru.](shot:fan)
 
 Protože je tělo plné, přepnutím na {{ui:inspector.hole}} a spojením s vaším dílem přes {{ui:editor.tool.group}} vyřízne čistou kapsu pro ventilátor. {{ui:fan.clearance}} přidá vůli ze všech stran těla i vzduchových otvorů (pro tištěný díl 0,2 až 0,5 mm), zatímco otvory pro šrouby si zachovají svůj průměr i polohu. Pomocí {{ui:fan.inletReach}} protáhnete sání nahoru skrz stěnu, pomocí {{ui:fan.outletReach}} výstup dopředu z trysky radiálního ventilátoru nebo dolů ze spodní strany axiálního ventilátoru a pomocí {{ui:fan.screwReach}} otvory pro šrouby na obě strany — vždy o něco více, než je tloušťka stěny. Při 0 zůstávají jen vyznačené na ventilátoru. Každá změna ventilátor znovu postaví na stejném místě.
 

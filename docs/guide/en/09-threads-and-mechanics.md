@@ -549,6 +549,8 @@ On the Raspberry Pi boards, the microSD card slot is a connector at the left edg
 
 The {{ui:shape.stepperMotor}} is a NEMA 17 motor true to size, to build a mount or a case around: its body, the round pilot, the shaft with its flat, four M3 screw holes and the connector. Choose the length of the body under {{ui:stepperMotor.motor}}, from 20 to 60 mm; the 20 mm motor has four wires instead of a socket. The sizes come from published drawings. Another maker's motor can differ a little, above all at the connector, so measure yours before you print.
 
+![A NEMA 17 stepper motor with its shaft, pilot, screw holes and connector, beside its settings.](shot:stepper-motor)
+
 Make it a hole and group it with your part, and it cuts its own place. {{ui:stepperMotor.clearance}} adds room all round, 0.2 to 0.5 mm for a printed part. The shaft is round then, without its flat, so that it can turn in its hole. {{ui:stepperMotor.pilotReach}} and {{ui:stepperMotor.screwReach}} take the pilot and the screw holes through the wall the motor is screwed to, and {{ui:stepperMotor.connectorReach}} takes the connector's opening out sideways through the case wall: each a little more than the wall is thick. The screw holes stay where they are, whatever you change.
 
 ### Linear rails
@@ -568,6 +570,8 @@ Printed, the carriage slides on a printed rail: two wedges in its slot sit in th
 ### Fans
 
 The {{ui:shape.fan}} is a true-to-size solid model for fitting a fan duct, a mount or a case around: a spiral casing with its front nozzle and mounting lugs for radial blowers, or a square frame for axial fans, with the inlet, hub, outlet and mounting holes drawn on its faces. Choose from 16 sizes under {{ui:fan.fan}}: five radial blowers (5015, 5015 with wide outlet, 5020, 4020 and the square 4010) and eleven axial fans (25 × 10, 30 × 10, 40 × 10, 40 × 20, 50 × 15, 50 × 20, 60 × 15, 60 × 25, 80 × 25, 92 × 25 and 120 × 25 mm). The mounting holes sit in the lugs or the four corners at their true diameters and spacing (two holes on 5015 and 5020, three on 4020, four on the square 4010 and every axial fan). The dimensions come from published drawings and measured fans; another maker's fan can differ slightly, so measure yours before you print.
+
+![A 5015 blower with its spiral casing, nozzle and mounting lugs, beside the fan settings.](shot:fan)
 
 Because the body is solid, switching it to {{ui:inspector.hole}} and combining it with your part via {{ui:editor.tool.group}} cuts a clean pocket for the fan. {{ui:fan.clearance}} adds extra room on every side of the body and the air openings — 0.2 to 0.5 mm for a printed part — while the screw holes keep their diameter and position. Set {{ui:fan.inletReach}} to carry the air inlet up through a wall, {{ui:fan.outletReach}} to carry the outlet out of a blower's front nozzle or down from an axial fan's underside, and {{ui:fan.screwReach}} to carry the screw holes through both faces — each a little more than the wall thickness. At 0 they stay drawn on the fan. Any change rebuilds the fan where it stands.
 

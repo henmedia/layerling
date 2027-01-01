@@ -1421,6 +1421,21 @@ function libraryTileScene(name, key) {
 libraryTileScene("energy-chain", "shape.energyChain");
 libraryTileScene("french-cleat", "shape.frenchCleat");
 libraryTileScene("linear-rail", "shape.linearRail");
+libraryTileScene("stepper-motor", "shape.stepperMotor");
+libraryTileScene("fan", "shape.fan");
+// A tyre with the rim laid in beside it from the tyre's own card.
+scenes["tyre-rim"] = async (ctx) => {
+  await freshEditor(ctx);
+  const tyre = await create(ctx, { kind: "tyre", x: 0, z: 0, color: "#3a3f46" });
+  await ctx.wait(2500);
+  await select(ctx, [tyre]);
+  await frameSelection(ctx);
+  await ctx.clickSelector('[data-testid="wheel-add-companion"]');
+  await ctx.wait(3000);
+  await frameSelection(ctx);
+  await quiet(ctx);
+  await ctx.shot("tyre-rim");
+};
 // The egg in one piece with its crack behind, the two halves that screw together before it, whose settings show.
 scenes["egg"] = async (ctx) => {
   await freshEditor(ctx);

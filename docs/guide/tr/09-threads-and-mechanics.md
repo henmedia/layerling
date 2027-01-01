@@ -548,6 +548,8 @@ Raspberry Pi kartlarında microSD kart yuvası da kartın altında (Zero 2 W'de 
 
 {{ui:shape.stepperMotor}}, etrafına bağlantı parçası veya kasa tasarlamak için gerçek boyutlu bir NEMA 17 motordur: gövdesi, yuvarlak merkezleme çıkıntısı, bir yanı düz mili, dört M3 vida deliği ve konektörü. Gövdenin uzunluğunu {{ui:stepperMotor.motor}} altında 20 ile 60 mm arasında seçin; 20 mm'lik motorda konektör yerine dört tel vardır. Ölçüler yayımlanmış çizimlerden gelir. Başka bir üreticinin motoru, özellikle konektörde, biraz farklı olabilir; bu yüzden basmadan önce kendi motorunuzu ölçün.
 
+![Mili, merkezleme çıkıntısı, vida delikleri ve konektörü olan bir NEMA 17 step motor ve yanında ayarları.](shot:stepper-motor)
+
 Onu delik yapıp parçanızla gruplayın; kendi yerini açar. {{ui:stepperMotor.clearance}} her yandan yer ekler, basılmış bir parça için 0,2–0,5 mm. Mil o zaman düz yanı olmadan yuvarlaktır, böylece deliğinde dönebilir. {{ui:stepperMotor.pilotReach}} ve {{ui:stepperMotor.screwReach}}, merkezleme çıkıntısını ve vida deliklerini motorun vidalandığı duvardan geçirir; {{ui:stepperMotor.connectorReach}} ise konektörün açıklığını yana doğru kasa duvarından dışarı taşır: her biri duvar kalınlığından biraz fazla olmalıdır. Neyi değiştirirseniz değiştirin, vida delikleri yerinde kalır.
 
 ### Lineer raylar
@@ -567,6 +569,8 @@ Basılmış araba, basılmış bir rayda kayar: kanalındaki iki kama bilye oluk
 ### Fanlar
 
 {{ui:shape.fan}}, etrafına hava kanalı, tutucu veya muhafaza oturtmak için gerçek boyutlu dolu bir modeldir: radyal üfleyicilerde ön ağızlı ve kulaklı salyangoz gövde, eksenel fanlarda kare çerçeve sunar; giriş, göbek, çıkış ve vida delikleri yüzeylere çizilidir. {{ui:fan.fan}} altında 16 boyut arasından seçim yapabilirsiniz: beş radyal üfleyici (5015, geniş çıkışlı 5015, 5020, 4020 ve kare 4010) ile on bir eksenel fan (25 × 10, 30 × 10, 40 × 10, 40 × 20, 50 × 15, 50 × 20, 60 × 15, 60 × 25, 80 × 25, 92 × 25 ve 120 × 25 mm). Montaj delikleri kulaklarda veya dört köşede gerçek çap ve aralıklarıyla yer alır (5015 ve 5020'de iki, 4020'de üç, kare 4010 ile tüm eksenel fanlarda dört delik). Ölçüler yayımlanmış çizimlerden ve ölçülen fanlardan gelir; başka bir üreticinin fanı biraz farklı olabilir, bu yüzden basmadan önce kendi fanınızı ölçün.
+
+![Spiral gövdeli, nozullu ve montaj kulaklı bir 5015 üfleyici ve yanında fan ayarları.](shot:fan)
 
 Gövde dolu olduğu için onu {{ui:inspector.hole}} durumuna getirip {{ui:editor.tool.group}} ile parçanızla birleştirdiğinizde fan için temiz bir yuva keser. {{ui:fan.clearance}} gövdenin ve hava açıklıklarının her yanına boşluk ekler — basılı bir parça için 0,2 ile 0,5 mm arası —, vida delikleri ise çapını ve yerini korur. Hava girişini yukarı doğru duvardan geçirmek için {{ui:fan.inletReach}}, çıkışı radyal üfleyicinin ön ağzından veya eksenel fanın altından dışarı uzatmak için {{ui:fan.outletReach}} ve vida deliklerini her iki yüzden geçirmek için {{ui:fan.screwReach}} değerini duvar kalınlığından biraz büyük ayarlayın. 0 iken fanın üzerinde çizili kalırlar. Her değişiklik fanı bulunduğu yerde yeniden oluşturur.
 

@@ -948,6 +948,8 @@ Para montar um circuito no editor, leve a ponta de cima da próxima peça até a
 
 {{ui:shape.tyre}} e {{ui:shape.rim}}, em {{ui:library.section.mechanics}}, são duas formas que se encaixam, para modelos de carros, caminhões e tratores e para as suas próprias rodinhas. As duas ficam deitadas, com o eixo apontando para cima e o lado de fora da roda em cima.
 
+![Um pneu com o aro colocado dentro e, ao lado, os ajustes do pneu.](shot:tyre-rim)
+
 - **Comece por uma predefinição:** {{ui:wheel.preset}} oferece sete conjuntos prontos: {{ui:wheel.preset.car}}, {{ui:wheel.preset.offRoad}}, {{ui:wheel.preset.tractor}}, {{ui:wheel.preset.truck}}, {{ui:wheel.preset.balloon}}, {{ui:wheel.preset.buggy}} e {{ui:wheel.preset.slick}}. Uma predefinição ajusta todas as configurações, e o pneu e a roda da mesma predefinição combinam.
 - **Medida de um pneu de verdade:** digite em {{ui:wheel.designation}} a medida escrita em um pneu de verdade, por exemplo 205/55 R16, 31x10.5 R15, 335/80 R20, 7.50-16 ou 1300x530-533, e escolha a {{ui:wheel.scale}} do seu modelo, de 1:5 a 1:160 ou uma escala própria. As dimensões em milímetros são calculadas a partir das duas. Você também pode deixar o campo em branco e digitar você mesmo {{ui:wheel.diameter}}, {{ui:wheel.width}}, {{ui:wheel.rim}}, {{ui:wheel.rimWidth}} e {{ui:wheel.flange}}. A banda de rodagem, o cubo e os outros detalhes crescem e encolhem com o tamanho.
 - **Pneu e roda como conjunto:** {{ui:wheel.addRim}} em um pneu, ou {{ui:wheel.addTyre}} em uma roda, coloca a outra peça no lugar com as mesmas dimensões. {{ui:wheel.play}} é o espaço entre os dois (0,15 mm para começar). Imprima os dois separados ou agrupe-os em uma peça só. Para uma peça só, ajuste a folga um pouco abaixo de zero, para os dois se sobreporem.

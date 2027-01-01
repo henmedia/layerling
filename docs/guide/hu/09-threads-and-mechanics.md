@@ -550,6 +550,8 @@ A Raspberry Pi lapokon a microSD foglalat is szélső csatlakozó a bal oldalon,
 
 A {{ui:shape.stepperMotor}} valós méretű NEMA 17 motor, amely köré tartót vagy dobozt építhetsz: a motortest, a kerek perem, a lelapolt tengely, négy M3-as csavarfurat és a csatlakozó. A test hosszát a(z) {{ui:stepperMotor.motor}} mezőben választod ki, 20 és 60 mm között; a 20 mm-es motoron aljzat helyett négy vezeték van. A méretek közzétett rajzokból származnak. Más gyártó motorja kissé eltérhet, főleg a csatlakozónál, ezért nyomtatás előtt mérd le a sajátodat.
 
+![Egy NEMA 17 léptetőmotor tengellyel, központosító peremmel, csavarlyukakkal és csatlakozóval, mellette a beállításai.](shot:stepper-motor)
+
 Tedd lyukká, és csoportosítsd az alkatrészeddel: kivágja a saját helyét. A(z) {{ui:stepperMotor.clearance}} körben ráhagyást ad, nyomtatott alkatrészhez 0,2–0,5 mm-t. Ilyenkor a tengely kerek, lapolás nélküli, hogy el tudjon forogni a furatában. A(z) {{ui:stepperMotor.pilotReach}} és a(z) {{ui:stepperMotor.screwReach}} a peremet és a csavarfuratokat viszi át azon a falon, amelyre a motort csavarozod, a(z) {{ui:stepperMotor.connectorReach}} pedig a csatlakozó nyílását oldalra, a doboz falán át: mindegyik kicsit több legyen, mint a fal vastagsága. A csavarfuratok a helyükön maradnak, bármit állítasz.
 
 ### Lineáris sínek
@@ -569,6 +571,8 @@ Kinyomtatva a kocsi csúszik a kinyomtatott sínen: a vájatában lévő két é
 ### Ventilátorok
 
 A {{ui:shape.fan}} valós méretű tömör modell, amely köré pontosan illeszthető légcsatorna, tartó vagy burkolat tervezhető: radiális ventilátoroknál csigaház elülső fúvókával és rögzítőfülekkel, axiális ventilátoroknál négyzet alakú keret, a lapokra rajzolt bemenettel, aggyal, kimenettel és csavarlyukakkal. A {{ui:fan.fan}} alatt 16 méret közül választhatsz: öt radiális (5015, 5015 széles kimenettel, 5020, 4020 és a négyzet alakú 4010) és tizenegy axiális ventilátor (25 × 10, 30 × 10, 40 × 10, 40 × 20, 50 × 15, 50 × 20, 60 × 15, 60 × 25, 80 × 25, 92 × 25 és 120 × 25 mm). A rögzítőlyukak a fülekben vagy a négy sarokban találhatók a valódi átmérőjükkel és osztásukkal (két lyuk az 5015 és 5020 típuson, három a 4020-ason, négy a négyzet alakú 4010-esen és minden axiális ventilátoron). A méretek közzétett rajzokból és megmért ventilátorokról származnak; más gyártó darabja kissé eltérhet, ezért nyomtatás előtt mérd le a sajátodat.
+
+![Egy 5015-ös centrifugális ventilátor spirálházzal, fúvókával és rögzítőfülekkel, mellette a ventilátor beállításai.](shot:fan)
 
 Mivel a test tömör, ha {{ui:inspector.hole}} módba állítod és a {{ui:editor.tool.group}} eszközzel az alkatrészedhez kapcsolod, tiszta fészket vág a ventilátornak. A {{ui:fan.clearance}} minden oldalon plusz hézagot ad a testhez és a légnyílásokhoz — nyomtatott darabnál 0,2–0,5 mm —, míg a csavarlyukak megtartják átmérőjüket és helyüket. A {{ui:fan.inletReach}} a bemenetet viszi át felfelé a falon, a {{ui:fan.outletReach}} a kimenetet a radiális ventilátor fúvókájából előre vagy az axiális ventilátor aljából lefelé, a {{ui:fan.screwReach}} pedig a csavarlyukakat mindkét irányban — mindegyiket állítsd kissé nagyobbra a falvastagságnál. 0-nál a ventilátor felületén maradnak megrajzolva. Minden módosítás ugyanott építi újra a ventilátort.
 

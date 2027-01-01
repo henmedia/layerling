@@ -548,6 +548,8 @@ Nas placas Raspberry Pi, o slot para cartão microSD também é um conector na b
 
 O {{ui:shape.stepperMotor}} é um motor NEMA 17 em tamanho real, para construir um suporte ou uma caixa ao redor: o corpo, o ressalto redondo de centragem, o eixo com seu lado plano, quatro furos para parafusos M3 e o conector. Escolha o comprimento do corpo em {{ui:stepperMotor.motor}}, de 20 a 60 mm; o motor de 20 mm tem quatro fios em vez de um conector. As medidas vêm de desenhos publicados. O motor de outro fabricante pode variar um pouco, principalmente no conector, então meça o seu antes de imprimir.
 
+![Um motor de passo NEMA 17 com eixo, ressalto de centragem, furos de parafuso e conector e, ao lado, seus ajustes.](shot:stepper-motor)
+
 Transforme-o em furo e agrupe-o com a sua peça, e ele recorta o próprio lugar. {{ui:stepperMotor.clearance}} acrescenta espaço em volta, 0,2 a 0,5 mm para uma peça impressa. O eixo então é redondo, sem o lado plano, para poder girar no furo. {{ui:stepperMotor.pilotReach}} e {{ui:stepperMotor.screwReach}} levam o ressalto e os furos dos parafusos através da parede em que o motor é aparafusado, e {{ui:stepperMotor.connectorReach}} leva a abertura do conector para o lado, através da parede da caixa: em cada caso, um pouco mais que a espessura da parede. Os furos dos parafusos ficam onde estão, não importa o que você mude.
 
 ### Trilhos lineares
@@ -567,6 +569,8 @@ Impresso, o carro desliza em um trilho impresso: duas cunhas na ranhura se encai
 ### Ventiladores
 
 O {{ui:shape.fan}} é um modelo sólido em tamanho real para ajustar com precisão um duto de ar, um suporte ou uma caixa: uma carcaça em espiral com bocal frontal e abas de fixação nos sopradores radiais, ou uma moldura quadrada nos ventiladores axiais, com entrada, cubo, saída e furos de parafuso desenhados nas faces. Escolha entre 16 tamanhos em {{ui:fan.fan}}: cinco sopradores radiais (5015, 5015 com saída larga, 5020, 4020 e o 4010 quadrado) e onze ventiladores axiais (25 × 10, 30 × 10, 40 × 10, 40 × 20, 50 × 15, 50 × 20, 60 × 15, 60 × 25, 80 × 25, 92 × 25 e 120 × 25 mm). Os furos de montagem ficam nas abas ou nos quatro cantos com seus diâmetros e espaçamentos reais (dois furos no 5015 e no 5020, três no 4020, quatro no 4010 quadrado e em todos os axiais). As medidas vêm de desenhos publicados e ventiladores medidos; outro fabricante pode variar um pouco, então meça o seu antes de imprimir.
+
+![Um ventilador centrífugo 5015 com carcaça em espiral, bocal e orelhas de fixação e, ao lado, os ajustes do ventilador.](shot:fan)
 
 Como o corpo é sólido, mudá-lo para {{ui:inspector.hole}} e combiná-lo com a sua peça via {{ui:editor.tool.group}} corta um alojamento limpo para o ventilador. {{ui:fan.clearance}} acrescenta folga em todos os lados do corpo e das aberturas de ar — de 0,2 a 0,5 mm para uma peça impressa — enquanto os furos de parafuso mantêm seu diâmetro e posição. Defina {{ui:fan.inletReach}} para levar a entrada de ar para cima através de uma parede, {{ui:fan.outletReach}} para levar a saída para fora do bocal frontal de um soprador ou para baixo sob um ventilador axial, e {{ui:fan.screwReach}} para atravessar os furos de parafuso pelos dois lados — cada um um pouco maior que a espessura da parede. Em 0 eles permanecem desenhados no ventilador. Qualquer alteração reconstrói o ventilador no mesmo lugar.
 

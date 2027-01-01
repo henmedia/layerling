@@ -548,6 +548,8 @@ På Raspberry Pi-korten är microSD-kortplatsen också en kontakt vid vänstra k
 
 {{ui:shape.stepperMotor}} är en NEMA 17-motor i verklig storlek, att bygga ett fäste eller ett chassi runt: motorkroppen, den runda styrkragen, axeln med sin plana yta, fyra M3-skruvhål och kontakten. Välj kroppens längd under {{ui:stepperMotor.motor}}, från 20 till 60 mm; motorn på 20 mm har fyra ledare i stället för en kontakt. Måtten kommer från publicerade ritningar. En motor från en annan tillverkare kan skilja sig lite, framför allt vid kontakten, så mät din egen innan du skriver ut.
 
+![En NEMA 17-stegmotor med axel, centrering, skruvhål och kontakt och dess inställningar bredvid.](shot:stepper-motor)
+
 Gör den till ett hål och gruppera den med din del, så skär den ut sin egen plats. {{ui:stepperMotor.clearance}} ger utrymme runt om, 0,2 till 0,5 mm för en utskriven del. Axeln är då rund, utan sin plana yta, så att den kan snurra i sitt hål. {{ui:stepperMotor.pilotReach}} och {{ui:stepperMotor.screwReach}} för kragen och skruvhålen genom väggen som motorn skruvas fast i, och {{ui:stepperMotor.connectorReach}} för kontaktens öppning ut åt sidan genom chassiväggen: varje gång lite mer än väggens tjocklek. Skruvhålen står kvar där de är, vad du än ändrar.
 
 ### Linjärskenor
@@ -567,6 +569,8 @@ Utskriven glider vagnen på en utskriven skena: två kilar i spåret sitter i ku
 ### Fläktar
 
 {{ui:shape.fan}} är en massiv modell i verklig storlek för att passa in en luftkanal, ett fäste eller ett hölje runt omkring: ett spiralhus med främre munstycke och fästöron för radialfläktar, eller en kvadratisk ram för axialfläktar, med inlopp, nav, utlopp och skruvhål ritade på ytorna. Välj bland 16 storlekar under {{ui:fan.fan}}: fem radialfläktar (5015, 5015 med brett utlopp, 5020, 4020 och den kvadratiska 4010) och elva axialfläktar (25 × 10, 30 × 10, 40 × 10, 40 × 20, 50 × 15, 50 × 20, 60 × 15, 60 × 25, 80 × 25, 92 × 25 och 120 × 25 mm). Monteringshålen sitter i öronen eller i de fyra hörnen med verkliga diametrar och hålavstånd (två hål på 5015 och 5020, tre på 4020, fyra på kvadratiska 4010 och alla axialfläktar). Måtten kommer från publicerade ritningar och uppmätta fläktar; en annan tillverkares fläkt kan skilja sig något, så mät din egen innan du skriver ut.
+
+![En 5015-blåsare med spiralhus, munstycke och fästöron och fläktens inställningar bredvid.](shot:fan)
 
 Eftersom kroppen är massiv skär den ut en ren ficka för fläkten när du ställer den på {{ui:inspector.hole}} och slår ihop den med din del med {{ui:editor.tool.group}}. {{ui:fan.clearance}} lägger till extra spel runt hela kroppen och luftöppningarna — 0,2 till 0,5 mm för en utskriven del — medan skruvhålen behåller sin diameter och placering. Ställ in {{ui:fan.inletReach}} för att föra inloppet upp genom en vägg, {{ui:fan.outletReach}} för att föra utloppet ut ur radialfläktens främre munstycke eller ned från axialfläktens undersida, och {{ui:fan.screwReach}} för att föra skruvhålen genom båda sidorna — vardera lite mer än väggtjockleken. Vid 0 ligger de kvar ritade på fläkten. Varje ändring bygger om fläkten på samma plats.
 

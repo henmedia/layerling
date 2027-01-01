@@ -548,6 +548,8 @@ Raspberry Pi -levyillä myös microSD-korttipaikka on vasemman reunan liitin pii
 
 {{ui:shape.stepperMotor}} on oikean kokoinen NEMA 17 -moottori kiinnikkeen tai kotelon rakentamiseen ympärille: sen runko, pyöreä ohjausolake, akseli tasoviisteineen, neljä ruuvinreikää M3-ruuveille ja liitin. Rungon pituus valitaan kohdassa {{ui:stepperMotor.motor}}, 20–60 mm; 20 mm:n moottorissa on liittimen sijasta neljä johdinta. Mitat ovat julkaistuista piirustuksista. Toisen valmistajan moottori voi poiketa hieman, varsinkin liittimen kohdalta, joten mittaa omasi ennen tulostamista.
 
+![NEMA 17 -askelmoottori akseleineen, keskitysreunoineen, ruuvinreikineen ja liittimineen sekä sen asetukset vieressä.](shot:stepper-motor)
+
 Tee siitä reikä ja ryhmittele se osasi kanssa, niin se leikkaa oman paikkansa. {{ui:stepperMotor.clearance}} lisää tilaa joka puolelle, tulostetulle osalle 0,2–0,5 mm. Akseli on silloin pyöreä, ilman tasoviistettä, jotta se pääsee pyörimään reiässään. {{ui:stepperMotor.pilotReach}} ja {{ui:stepperMotor.screwReach}} vievät olakkeen ja ruuvinreiät sen seinämän läpi, johon moottori ruuvataan, ja {{ui:stepperMotor.connectorReach}} vie liittimen aukon sivulle kotelon seinämän läpi: kukin hieman seinämän paksuutta enemmän. Ruuvinreiät pysyvät paikallaan, muutitpa mitä tahansa.
 
 ### Lineaarijohteet
@@ -567,6 +569,8 @@ Tulostettuna vaunu liukuu tulostetulla johteella: uran kaksi kiilaa istuvat kuul
 ### Tuulettimet
 
 {{ui:shape.fan}} on oikean kokoinen umpinainen malli, jonka ympärille voit sovittaa ilmakanavan, kiinnikkeen tai kotelon tarkasti: keskipakopuhaltimissa spiraalikotelo etusuuttimineen ja kiinnityskorvakkeineen, aksiaalituulettimissa neliömäinen kehys, ja pinnoille on piirretty ilmanotto, napa, ulostulo sekä ruuvinreiät. Valitse 16 koosta kohdassa {{ui:fan.fan}}: viisi keskipakopuhallinta (5015, 5015 leveällä ulostulolla, 5020, 4020 ja neliömäinen 4010) sekä yksitoista aksiaalituuletinta (25 × 10, 30 × 10, 40 × 10, 40 × 20, 50 × 15, 50 × 20, 60 × 15, 60 × 25, 80 × 25, 92 × 25 ja 120 × 25 mm). Kiinnitysreiät ovat korvakkeissa tai neljässä kulmassa oikeilla halkaisijoillaan ja jaoillaan (kaksi reikää malleissa 5015 ja 5020, kolme mallissa 4020, neljä neliömäisessä 4010:ssä ja kaikissa aksiaalituulettimissa). Mitat ovat julkaistuista piirustuksista ja mitatuista tuulettimista; toisen valmistajan malli voi poiketa hieman, joten mittaa omasi ennen tulostusta.
+
+![5015-puhallin kierukkakoteloineen, suuttimineen ja kiinnityskorvineen sekä tuulettimen asetukset vieressä.](shot:fan)
 
 Koska runko on umpinainen, vaihtamalla sen tilaan {{ui:inspector.hole}} ja yhdistämällä osaasi komennolla {{ui:editor.tool.group}} se leikkaa siistin syvennyksen tuulettimelle. {{ui:fan.clearance}} lisää välystä rungon ja ilma-aukkojen joka sivulle — tulostetulle osalle 0,2–0,5 mm — mutta ruuvinreiät säilyttävät halkaisijansa ja paikkansa. Aseta {{ui:fan.inletReach}} viemään ilmanotto ylöspäin seinämän läpi, {{ui:fan.outletReach}} viemään ulostulo keskipakopuhaltimen etusuuttimesta tai aksiaalituulettimen alapuolelta alaspäin ja {{ui:fan.screwReach}} viemään ruuvinreiät molempien puolien läpi — kukin hieman seinämän paksuutta suuremmaksi. Arvolla 0 ne jäävät piirretyiksi tuulettimeen. Jokainen muutos rakentaa tuulettimen uudelleen samalle paikalle.
 

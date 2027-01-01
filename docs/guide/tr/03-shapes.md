@@ -948,6 +948,8 @@ Düzenleyicide bir parkur kurmak için sonraki parçanın üst ucunu, bir öncek
 
 {{ui:library.section.mechanics}} altındaki {{ui:shape.tyre}} ve {{ui:shape.rim}}, birbirine uyan iki şekildir; model arabalar, kamyonlar ve traktörler ile kendi küçük tekerlekleriniz için. İkisi de yatık durur: aks yukarı bakar, tekerleğin dış tarafı üsttedir.
 
+![Jantı içine yerleştirilmiş bir lastik ve yanında lastik ayarları.](shot:tyre-rim)
+
 - **Hazır ayarla başlayın:** {{ui:wheel.preset}} yedi hazır tekerlek sunar: {{ui:wheel.preset.car}}, {{ui:wheel.preset.offRoad}}, {{ui:wheel.preset.tractor}}, {{ui:wheel.preset.truck}}, {{ui:wheel.preset.balloon}}, {{ui:wheel.preset.buggy}} ve {{ui:wheel.preset.slick}}. Hazır ayar tüm ayarları belirler; aynı hazır ayarın lastiği ve jantı birbirine uyar.
 - **Gerçek lastikten ebat:** Gerçek bir lastiğin üzerinde yazan ebadı {{ui:wheel.designation}} alanına yazın; örneğin 205/55 R16, 31x10.5 R15, 335/80 R20, 7.50-16 veya 1300x530-533. Ardından {{ui:wheel.scale}} altında modelinizin ölçeğini seçin: 1:5 ile 1:160 arası veya kendi ölçeğiniz. Milimetre cinsinden ölçüler bu ikisinden hesaplanır. Alanı boş bırakıp {{ui:wheel.diameter}}, {{ui:wheel.width}}, {{ui:wheel.rim}}, {{ui:wheel.rimWidth}} ve {{ui:wheel.flange}} değerlerini kendiniz de yazabilirsiniz. Sırt, göbek ve diğer ayrıntılar boyutla birlikte büyür ve küçülür.
 - **Takım olarak lastik ve jant:** Lastikte {{ui:wheel.addRim}}, jantta ise {{ui:wheel.addTyre}}, diğer parçayı aynı ölçülerle yerine yerleştirir. {{ui:wheel.play}}, ikisi arasındaki boşluktur (başlangıçta 0,15 mm). Ayrı ayrı basın veya tek parça olarak gruplayın. Tek parça için boşluk payını sıfırın biraz altına ayarlayın; böylece ikisi iç içe geçer.

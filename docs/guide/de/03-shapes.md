@@ -947,6 +947,8 @@ Um im Editor eine Bahn zu bauen, schiebe das obere Ende des nächsten Teils an d
 
 {{ui:shape.tyre}} und {{ui:shape.rim}} unter {{ui:library.section.mechanics}} sind zwei Formen, die zueinander passen: für Modellautos, Lkw und Traktoren und für kleine eigene Räder. Beide liegen flach, die Achse zeigt nach oben und die Außenseite des Rads liegt oben.
 
+![Ein Reifen mit eingelegter Felge, daneben die Einstellungen des Reifens.](shot:tyre-rim)
+
 - **Mit einer Vorlage beginnen:** {{ui:wheel.preset}} bietet sieben fertige Räder: {{ui:wheel.preset.car}}, {{ui:wheel.preset.offRoad}}, {{ui:wheel.preset.tractor}}, {{ui:wheel.preset.truck}}, {{ui:wheel.preset.balloon}}, {{ui:wheel.preset.buggy}} und {{ui:wheel.preset.slick}}. Eine Vorlage setzt alle Einstellungen, und Reifen und Felge derselben Vorlage passen zusammen.
 - **Größe von einem echten Reifen:** Tippe bei {{ui:wheel.designation}} die Größe ein, die auf einem echten Reifen steht, zum Beispiel 205/55 R16, 31x10.5 R15, 335/80 R20, 7.50-16 oder 1300x530-533, und wähle den {{ui:wheel.scale}} deines Modells, von 1:5 bis 1:160 oder einen eigenen. Aus beidem werden die Maße in Millimetern berechnet. Du kannst das Feld auch leer lassen und {{ui:wheel.diameter}}, {{ui:wheel.width}}, {{ui:wheel.rim}}, {{ui:wheel.rimWidth}} und {{ui:wheel.flange}} selbst eintippen. Profil, Nabe und die anderen Details wachsen und schrumpfen mit der Größe.
 - **Reifen und Felge als Satz:** {{ui:wheel.addRim}} beim Reifen oder {{ui:wheel.addTyre}} bei der Felge legt das andere Teil mit denselben Maßen an seinen Platz. {{ui:wheel.play}} ist der Abstand zwischen beiden (am Anfang 0,15 mm). Drucke sie einzeln oder gruppiere sie zu einem Teil. Für ein Teil stellst du das Spiel etwas unter null, dann überlappen sich beide.

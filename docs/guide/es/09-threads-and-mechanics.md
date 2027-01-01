@@ -548,6 +548,8 @@ En las placas Raspberry Pi, la ranura de la tarjeta microSD también es un conec
 
 El {{ui:shape.stepperMotor}} es un motor NEMA 17 a tamaño real, para construir a su alrededor un soporte o una caja: su cuerpo, el resalte redondo de centrado, el eje con su cara plana, cuatro agujeros para tornillos M3 y el conector. Elige la longitud del cuerpo en {{ui:stepperMotor.motor}}, de 20 a 60 mm; el motor de 20 mm tiene cuatro hilos en lugar de un conector. Las medidas proceden de planos publicados. El motor de otro fabricante puede variar un poco, sobre todo en el conector, así que mide el tuyo antes de imprimir.
 
+![Un motor paso a paso NEMA 17 con su eje, su resalte de centrado, los agujeros de tornillo y el conector, y al lado sus ajustes.](shot:stepper-motor)
+
 Conviértelo en orificio y agrúpalo con tu pieza, y recortará su propio sitio. {{ui:stepperMotor.clearance}} añade espacio alrededor, de 0,2 a 0,5 mm para una pieza impresa. Entonces el eje es redondo, sin su cara plana, para que pueda girar en su orificio. {{ui:stepperMotor.pilotReach}} y {{ui:stepperMotor.screwReach}} llevan el resalte y los agujeros de tornillo a través de la pared a la que se atornilla el motor, y {{ui:stepperMotor.connectorReach}} lleva la abertura del conector hacia el lado a través de la pared de la caja: en cada caso, un poco más que el grosor de la pared. Los agujeros de tornillo se quedan en su sitio, cambies lo que cambies.
 
 ### Raíles lineales
@@ -567,6 +569,8 @@ Impreso, el carro se desliza por un raíl impreso: dos cuñas de su ranura encaj
 ### Ventiladores
 
 {{ui:shape.fan}} es un modelo macizo a tamaño real para ajustar con precisión un conducto, un soporte o una carcasa: una carcasa en espiral con tobera frontal y orejetas de montaje en los sopladores radiales, o un marco cuadrado en los ventiladores axiales, con la entrada, el buje, la salida y los agujeros de tornillo marcados en sus caras. Elige entre 16 tamaños en {{ui:fan.fan}}: cinco sopladores radiales (5015, 5015 de salida ancha, 5020, 4020 y el 4010 cuadrado) y once ventiladores axiales (25 × 10, 30 × 10, 40 × 10, 40 × 20, 50 × 15, 50 × 20, 60 × 15, 60 × 25, 80 × 25, 92 × 25 y 120 × 25 mm). Los agujeros de montaje se ubican en las orejetas o en las cuatro esquinas con sus diámetros y separaciones reales (dos agujeros en 5015 y 5020, tres en 4020, cuatro en el 4010 cuadrado y en todos los axiales). Las medidas provienen de planos publicados y ventiladores medidos; otro fabricante puede variar ligeramente, así que mide el tuyo antes de imprimir.
+
+![Un ventilador centrífugo 5015 con su carcasa en espiral, su boquilla y sus orejas de fijación, y al lado los ajustes del ventilador.](shot:fan)
 
 Como el cuerpo es macizo, al cambiarlo a {{ui:inspector.hole}} y unirlo a tu pieza con {{ui:editor.tool.group}} recorta un alojamiento limpio para el ventilador. {{ui:fan.clearance}} añade holgura por cada lado del cuerpo y de las aberturas de aire — de 0,2 a 0,5 mm en piezas impresas —, mientras los agujeros de tornillo conservan su diámetro y posición. Ajusta {{ui:fan.inletReach}} para prolongar la entrada hacia arriba a través de una pared, {{ui:fan.outletReach}} para prolongar la salida desde la tobera frontal de un soplador o hacia abajo desde la cara inferior de un ventilador axial, y {{ui:fan.screwReach}} para prolongar los agujeros de tornillo por ambas caras — cada uno un poco más que el grosor de la pared. Con 0 quedan dibujados sobre el ventilador. Cualquier cambio reconstruye el ventilador en el mismo sitio.
 

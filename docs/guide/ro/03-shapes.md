@@ -948,6 +948,8 @@ Ca să montezi un traseu în editor, du capătul de sus al piesei următoare lâ
 
 {{ui:shape.tyre}} și {{ui:shape.rim}}, de la {{ui:library.section.mechanics}}, sunt două forme care se potrivesc una cu alta, pentru machete de mașini, camioane și tractoare și pentru propriile tale roți mici. Amândouă stau culcate, cu axul în sus și cu partea exterioară a roții deasupra.
 
+![O anvelopă cu janta pusă în ea și, alături, setările anvelopei.](shot:tyre-rim)
+
 - **Pornește de la o presetare:** {{ui:wheel.preset}} oferă șapte roți gata făcute: {{ui:wheel.preset.car}}, {{ui:wheel.preset.offRoad}}, {{ui:wheel.preset.tractor}}, {{ui:wheel.preset.truck}}, {{ui:wheel.preset.balloon}}, {{ui:wheel.preset.buggy}} și {{ui:wheel.preset.slick}}. O presetare stabilește toate setările, iar anvelopa și janta aceleiași presetări se potrivesc una cu alta.
 - **Dimensiunea de pe o anvelopă reală:** scrie la {{ui:wheel.designation}} dimensiunea de pe o anvelopă reală, de exemplu 205/55 R16, 31x10.5 R15, 335/80 R20, 7.50-16 sau 1300x530-533, și alege la {{ui:wheel.scale}} scara machetei tale, de la 1:5 la 1:160 sau o scară proprie. Măsurile în milimetri se calculează din cele două. Poți și să lași câmpul gol și să introduci tu {{ui:wheel.diameter}}, {{ui:wheel.width}}, {{ui:wheel.rim}}, {{ui:wheel.rimWidth}} și {{ui:wheel.flange}}. Profilul, butucul și celelalte detalii cresc și se micșorează odată cu mărimea.
 - **Anvelopă și jantă ca set:** {{ui:wheel.addRim}} la o anvelopă sau {{ui:wheel.addTyre}} la o jantă așază cealaltă piesă la locul ei, cu aceleași dimensiuni. {{ui:wheel.play}} este spațiul dintre cele două (0,15 mm la început). Printează-le separat sau grupează-le într-o singură piesă. Pentru o singură piesă, pune jocul puțin sub zero, ca cele două să se suprapună.

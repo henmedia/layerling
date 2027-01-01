@@ -548,6 +548,8 @@ På Raspberry Pi-kortene er sporet for microSD-kort også en kontakt på venstre
 
 {{ui:shape.stepperMotor}} er en NEMA 17-motor i virkelig størrelse, til å bygge et feste eller et kabinett rundt: motorkroppen, den runde sentreringskragen, akselen med sin flate side, fire M3-skruehull og kontakten. Velg lengden på kroppen under {{ui:stepperMotor.motor}}, fra 20 til 60 mm; motoren på 20 mm har fire ledninger i stedet for en kontakt. Målene kommer fra publiserte tegninger. En motor fra en annen produsent kan avvike litt, særlig ved kontakten, så mål din egen før du skriver ut.
 
+![En NEMA 17-stegmotor med aksel, sentrering, skruehull og kontakt og innstillingene ved siden av.](shot:stepper-motor)
+
 Gjør den til et hull og grupper den med delen din, så skjærer den ut sin egen plass. {{ui:stepperMotor.clearance}} gir plass hele veien rundt, 0,2 til 0,5 mm for en utskrevet del. Akselen er da rund, uten den flate siden, slik at den kan dreie i hullet sitt. {{ui:stepperMotor.pilotReach}} og {{ui:stepperMotor.screwReach}} fører kragen og skruehullene gjennom veggen motoren skrus fast i, og {{ui:stepperMotor.connectorReach}} fører åpningen til kontakten ut til siden gjennom kabinettveggen: hver gang litt mer enn veggtykkelsen. Skruehullene blir stående der de er, uansett hva du endrer.
 
 ### Lineærskinner
@@ -567,6 +569,8 @@ Utskrevet glir vognen på en utskrevet skinne: to kiler i sporet sitter i kulesp
 ### Vifter
 
 {{ui:shape.fan}} er en massiv modell i full størrelse for å tilpasse en luftkanal, et feste eller et kabinett rundt: et spiralhus med dyse foran og festeører på radialvifter, eller en kvadratisk ramme på aksialvifter, med innsug, nav, utblåsing og skruehull tegnet på flatene. Velg mellom 16 størrelser under {{ui:fan.fan}}: fem radialvifter (5015, 5015 med bred utblåsing, 5020, 4020 og den kvadratiske 4010) og elleve aksialvifter (25 × 10, 30 × 10, 40 × 10, 40 × 20, 50 × 15, 50 × 20, 60 × 15, 60 × 25, 80 × 25, 92 × 25 og 120 × 25 mm). Festehullene sitter i ørene eller i de fire hjørnene med ekte diameter og avstand (to hull på 5015 og 5020, tre på 4020, fire på den kvadratiske 4010 og alle aksialvifter). Målene kommer fra publiserte tegninger og oppmålte vifter; vifter fra andre produsenter kan avvike litt, så mål din egen før du skriver ut.
+
+![En 5015-blåser med spiralhus, dyse og festeører og viftens innstillinger ved siden av.](shot:fan)
 
 Fordi kroppen er massiv, skjærer den en ren lomme til viften når du setter den til {{ui:inspector.hole}} og slår den sammen med delen din via {{ui:editor.tool.group}}. {{ui:fan.clearance}} legger til klaring på alle sider av kroppen og luftåpningene — 0,2 til 0,5 mm for en printet del — mens skruehullene beholder diameter og plassering. Bruk {{ui:fan.inletReach}} for å føre innsuget opp gjennom en vegg, {{ui:fan.outletReach}} for å føre utblåsingen ut fra dysen foran på en radialvifte eller ned fra undersiden av en aksialvifte, og {{ui:fan.screwReach}} for å føre skruehullene gjennom begge sider — hver litt større enn veggtykkelsen. Ved 0 blir de værende tegnet på viften. Enhver endring bygger viften på nytt på samme sted.
 

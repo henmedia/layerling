@@ -549,6 +549,8 @@ Bei den Raspberry-Pi-Platinen ist der microSD-Kartenslot ebenfalls ein Anschluss
 
 Der {{ui:shape.stepperMotor}} ist ein NEMA-17-Motor in echter Größe, um eine Halterung oder ein Gehäuse darum zu bauen: sein Körper, der runde Zentrierbund, die Welle mit ihrer Abflachung, vier M3-Schraubenlöcher und der Stecker. Die Länge des Körpers wählst du unter {{ui:stepperMotor.motor}}, von 20 bis 60 mm; der 20-mm-Motor hat vier Adern statt einer Buchse. Die Maße stammen aus veröffentlichten Zeichnungen. Der Motor eines anderen Herstellers kann etwas abweichen, vor allem am Stecker, also miss deinen nach, bevor du druckst.
 
+![Ein NEMA-17-Schrittmotor mit Welle, Zentrierbund, Schraublöchern und Stecker, daneben seine Einstellungen.](shot:stepper-motor)
+
 Mach ihn zum Loch und gruppiere ihn mit deinem Teil, dann schneidet er seinen Platz aus. {{ui:stepperMotor.clearance}} gibt rundum Platz, 0,2 bis 0,5 mm für ein gedrucktes Teil. Die Welle ist dann rund, ohne Abflachung, damit sie sich in ihrem Loch drehen kann. {{ui:stepperMotor.pilotReach}} und {{ui:stepperMotor.screwReach}} führen den Bund und die Schraubenlöcher durch die Wand, an die der Motor geschraubt wird, und {{ui:stepperMotor.connectorReach}} führt die Öffnung des Steckers seitlich durch die Gehäusewand: jeweils etwas mehr, als die Wand dick ist. Die Schraubenlöcher bleiben an ihrem Platz, egal was du änderst.
 
 ### Linearschienen
@@ -568,6 +570,8 @@ Gedruckt gleitet der Wagen auf einer gedruckten Schiene: Zwei Keile in seiner Nu
 ### Lüfter
 
 Der {{ui:shape.fan}} ist ein massives Modell in echter Größe, um einen Luftkanal, eine Halterung oder ein Gehäuse passgenau darum zu bauen: ein Spiralgehäuse mit vorderer Düse und Befestigungslaschen bei Radiallüftern oder ein quadratischer Rahmen bei Axiallüftern, mit Einlass, Nabe, Auslass und Schraubenlöchern auf den Flächen gezeichnet. Unter {{ui:fan.fan}} wählst du aus 16 Größen: fünf Radiallüfter (5015, 5015 mit breitem Auslass, 5020, 4020 und der quadratische 4010) sowie elf Axiallüfter (25 × 10, 30 × 10, 40 × 10, 40 × 20, 50 × 15, 50 × 20, 60 × 15, 60 × 25, 80 × 25, 92 × 25 und 120 × 25 mm). Die Befestigungslöcher sitzen in den Laschen oder den vier Ecken in echtem Durchmesser und Abstand (zwei Löcher bei 5015 und 5020, drei bei 4020, vier beim quadratischen 4010 und bei jedem Axiallüfter). Die Maße stammen aus veröffentlichten Zeichnungen und vermessenen Lüftern; ein Lüfter eines anderen Herstellers kann leicht abweichen, miss deinen also vor dem Drucken nach.
+
+![Ein Radiallüfter 5015 mit Spiralgehäuse, Austrittsstutzen und Befestigungsohren, daneben die Lüftereinstellungen.](shot:fan)
 
 Weil der Körper massiv ist, schneidet er eine saubere Tasche aus, sobald du ihn auf {{ui:inspector.hole}} stellst und über {{ui:editor.tool.group}} mit deinem Teil verbindest. {{ui:fan.clearance}} gibt auf jeder Seite von Körper und Luftöffnungen Platz dazu — 0,2 bis 0,5 mm für ein gedrucktes Teil —, während die Schraubenlöcher ihren Durchmesser und ihren Platz behalten. Mit {{ui:fan.inletReach}} führst du den Einlass nach oben durch eine Wand, mit {{ui:fan.outletReach}} den Auslass vorn aus der Düse eines Radiallüfters oder nach unten aus der Unterseite eines Axiallüfters, und mit {{ui:fan.screwReach}} die Schraubenlöcher zu beiden Seiten durch die Wand — jeweils etwas mehr, als die Wand dick ist. Bei 0 bleiben sie auf den Lüfter gezeichnet. Jede Änderung baut den Lüfter an derselben Stelle neu.
 

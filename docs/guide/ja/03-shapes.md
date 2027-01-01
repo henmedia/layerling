@@ -948,6 +948,8 @@ Z方向に層として積み重ねたコピー（格子やリングの積み重�
 
 {{ui:library.section.mechanics}} にある {{ui:shape.tyre}} と {{ui:shape.rim}} は、たがいにぴったり合う 2 つのシェイプです。模型の乗用車、トラック、トラクターのほか、自分で考えた小さな車輪にも使えます。どちらも寝かせた状態で置かれ、車軸が上を向き、車輪の外側が上になります。
 
+![リムをはめたタイヤと、その横のタイヤの設定。](shot:tyre-rim)
+
 - **プリセットから始める:** {{ui:wheel.preset}} には、できあがった車輪が 7 種類あります。{{ui:wheel.preset.car}}、{{ui:wheel.preset.offRoad}}、{{ui:wheel.preset.tractor}}、{{ui:wheel.preset.truck}}、{{ui:wheel.preset.balloon}}、{{ui:wheel.preset.buggy}}、{{ui:wheel.preset.slick}} です。プリセットを選ぶとすべての設定がまとめて入り、同じプリセットのタイヤとホイールはぴったり合います。
 - **実物のタイヤからサイズを決める:** 実物のタイヤに書かれているサイズを {{ui:wheel.designation}} に入力します。たとえば 205/55 R16、31x10.5 R15、335/80 R20、7.50-16、1300x530-533 です。次に模型の {{ui:wheel.scale}} を 1:5 から 1:160 の中から選ぶか、自分の縮尺を入力します。この 2 つからミリメートルの寸法が計算されます。欄を空にして、{{ui:wheel.diameter}}、{{ui:wheel.width}}、{{ui:wheel.rim}}、{{ui:wheel.rimWidth}}、{{ui:wheel.flange}} を自分で入力することもできます。トレッドやハブなどの細かい部分も、サイズに合わせて大きくなったり小さくなったりします。
 - **タイヤとホイールをセットで:** タイヤの {{ui:wheel.addRim}}、またはホイールの {{ui:wheel.addTyre}} を押すと、同じ寸法の相手のパーツがその場に置かれます。{{ui:wheel.play}} は 2 つの間のすき間です（はじめは 0.15 mm）。別々に印刷するか、グループ化して 1 つのパーツにします。1 つのパーツにするときは、すき間を 0 より少し小さくして、2 つが重なるようにします。

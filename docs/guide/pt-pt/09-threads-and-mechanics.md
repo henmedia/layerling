@@ -548,6 +548,8 @@ Nas placas Raspberry Pi, a ranhura para cartão microSD também é um conector n
 
 O {{ui:shape.stepperMotor}} é um motor NEMA 17 à escala real, para construir um suporte ou uma caixa à volta: o corpo, o ressalto redondo de centragem, o veio com a sua face plana, quatro furos para parafusos M3 e o conector. Escolhe o comprimento do corpo em {{ui:stepperMotor.motor}}, de 20 a 60 mm; o motor de 20 mm tem quatro fios em vez de um conector. As medidas vêm de desenhos publicados. O motor de outro fabricante pode variar um pouco, sobretudo no conector, por isso mede o teu antes de imprimir.
 
+![Um motor de passo NEMA 17 com veio, ressalto de centragem, furos de parafuso e conector e, ao lado, as suas definições.](shot:stepper-motor)
+
 Transforma-o em forma de corte e agrupa-o com a tua peça, e ele recorta o próprio lugar. {{ui:stepperMotor.clearance}} acrescenta espaço à volta, 0,2 a 0,5 mm para uma peça impressa. O veio fica então redondo, sem a face plana, para poder rodar no seu furo. {{ui:stepperMotor.pilotReach}} e {{ui:stepperMotor.screwReach}} levam o ressalto e os furos dos parafusos através da parede à qual o motor é aparafusado, e {{ui:stepperMotor.connectorReach}} leva a abertura do conector para o lado, através da parede da caixa: em cada caso, um pouco mais do que a espessura da parede. Os furos dos parafusos ficam no mesmo sítio, seja o que for que alteres.
 
 ### Calhas lineares
@@ -567,6 +569,8 @@ Impresso, o carro desliza numa calha impressa: duas cunhas na ranhura encaixam n
 ### Ventoinhas
 
 A {{ui:shape.fan}} é um modelo maciço à escala real para ajustar com precisão uma conduta de ar, um suporte ou uma caixa: um corpo em espiral com bocal frontal e patilhas de fixação nos sopradores radiais, ou uma moldura quadrada nas ventoinhas axiais, com entrada, cubo, saída e furos de parafuso desenhados nas faces. Escolhe entre 16 tamanhos em {{ui:fan.fan}}: cinco sopradores radiais (5015, 5015 de saída larga, 5020, 4020 e o 4010 quadrado) e onze ventoinhas axiais (25 × 10, 30 × 10, 40 × 10, 40 × 20, 50 × 15, 50 × 20, 60 × 15, 60 × 25, 80 × 25, 92 × 25 e 120 × 25 mm). Os furos de fixação ficam nas patilhas ou nos quatro cantos com os seus diâmetros e espaçamentos reais (dois furos na 5015 e 5020, três na 4020, quatro na 4010 quadrada e em todas as axiais). As dimensões vêm de desenhos publicados e ventoinhas medidas; outro fabricante pode diferir ligeiramente, por isso mede a tua antes de imprimir.
+
+![Uma ventoinha centrífuga 5015 com caixa em espiral, bocal e orelhas de fixação e, ao lado, as definições da ventoinha.](shot:fan)
 
 Como o corpo é maciço, mudá-lo para {{ui:inspector.hole}} e juntá-lo à tua peça com {{ui:editor.tool.group}} recorta um alojamento limpo para a ventoinha. {{ui:fan.clearance}} acrescenta folga em todos os lados do corpo e das aberturas de ar — 0,2 a 0,5 mm para uma peça impressa — enquanto os furos de parafuso mantêm o diâmetro e a posição. Define {{ui:fan.inletReach}} para prolongar a entrada para cima através de uma parede, {{ui:fan.outletReach}} para prolongar a saída a partir do bocal frontal de um soprador ou para baixo sob uma ventoinha axial, e {{ui:fan.screwReach}} para atravessar os furos de parafuso por ambas as faces — cada um um pouco acima da espessura da parede. Em 0 ficam desenhados na ventoinha. Qualquer alteração reconstrói a ventoinha no mesmo sítio.
 

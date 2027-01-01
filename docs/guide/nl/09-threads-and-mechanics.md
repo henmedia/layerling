@@ -547,6 +547,8 @@ Op de Raspberry Pi-borden is de microSD-kaartsleuf ook een aansluiting aan de li
 
 De {{ui:shape.stepperMotor}} is een NEMA 17-motor op ware grootte, om een houder of een behuizing omheen te bouwen: het motorhuis, de ronde centreerkraag, de as met zijn afvlakking, vier M3-schroefgaten en de connector. De lengte van het motorhuis kies je onder {{ui:stepperMotor.motor}}, van 20 tot 60 mm; de motor van 20 mm heeft vier draden in plaats van een aansluiting. De maten komen uit gepubliceerde tekeningen. Een motor van een andere fabrikant kan iets afwijken, vooral bij de connector, dus meet de jouwe na voordat je print.
 
+![Een NEMA 17-stappenmotor met as, centreerrand, schroefgaten en connector, ernaast de instellingen.](shot:stepper-motor)
+
 Maak er een gat van en groepeer hem met je onderdeel, dan snijdt hij zijn eigen plaats uit. {{ui:stepperMotor.clearance}} geeft rondom ruimte, 0,2 tot 0,5 mm voor een geprint onderdeel. De as is dan rond, zonder afvlakking, zodat hij in zijn gat kan draaien. {{ui:stepperMotor.pilotReach}} en {{ui:stepperMotor.screwReach}} brengen de kraag en de schroefgaten door de wand waaraan de motor wordt geschroefd, en {{ui:stepperMotor.connectorReach}} brengt de opening van de connector opzij door de wand van de behuizing: telkens iets meer dan de wand dik is. De schroefgaten blijven op hun plaats, wat je ook verandert.
 
 ### Lineaire rails
@@ -566,6 +568,8 @@ Geprint schuift de wagen over een geprinte rail: twee wiggen in zijn sleuf zitte
 ### Ventilatoren
 
 De {{ui:shape.fan}} is een massief model op ware grootte om een luchtkanaal, houder of behuizing nauwkeurig omheen te bouwen: een spiraalhuis met vooruitlaat en bevestigingslippen bij radiaalventilatoren, of een vierkant frame bij axiaalventilatoren, met inlaat, naaf, uitlaat en schroefgaten op de vlakken getekend. Kies uit 16 maten onder {{ui:fan.fan}}: vijf radiaalventilatoren (5015, 5015 met brede uitlaat, 5020, 4020 en de vierkante 4010) en elf axiaalventilatoren (25 × 10, 30 × 10, 40 × 10, 40 × 20, 50 × 15, 50 × 20, 60 × 15, 60 × 25, 80 × 25, 92 × 25 en 120 × 25 mm). De montagegaten zitten in de lippen of in de vier hoeken op ware diameter en steek (twee gaten bij 5015 en 5020, drie bij 4020, vier bij de vierkante 4010 en elke axiaalventilator). De maten komen uit gepubliceerde tekeningen en opgemeten ventilatoren; een ander merk kan licht afwijken, dus meet je eigen ventilator voor het printen.
+
+![Een 5015-blazer met spiraalhuis, mondstuk en bevestigingsoren, ernaast de ventilatorinstellingen.](shot:fan)
 
 Omdat het lichaam massief is, snijdt het een strakke uitsparing zodra je het op {{ui:inspector.hole}} zet en via {{ui:editor.tool.group}} met je onderdeel samenvoegt. {{ui:fan.clearance}} voegt aan elke zijde van het lichaam en de luchtopeningen extra speling toe — 0,2 tot 0,5 mm voor een geprint onderdeel — terwijl de schroefgaten hun diameter en plaats behouden. Stel {{ui:fan.inletReach}} in om de inlaat omhoog door een wand te voeren, {{ui:fan.outletReach}} om de uitlaat uit de voorste tuit van een radiaalventilator of omlaag uit de onderkant van een axiaalventilator te voeren, en {{ui:fan.screwReach}} om de schroefgaten aan beide kanten door de wand te trekken — steeds iets meer dan de wanddikte. Op 0 blijven ze op de ventilator getekend. Elke wijziging bouwt de ventilator op dezelfde plek opnieuw op.
 
