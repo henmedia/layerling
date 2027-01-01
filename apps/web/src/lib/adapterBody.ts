@@ -230,8 +230,8 @@ function joinFor(runtime: ManifoldToplevel, solid: ManifoldSolid, end: End, join
         const filled = keep(section.hull());
         if (apart(keep(outside.hull()), filled)) throw new AdapterError("joinNotStraight", name);
       }
-      const inner = keep(outside.offset(options.joinGap, "Round", 2, 64));
-      const wide = keep(inner.offset(options.joinWall, "Round", 2, 64));
+      const inner = keep(keep(outside.offset(options.joinGap, "Round", 2, 64)).simplify(0.002));
+      const wide = keep(keep(outside.offset(options.joinGap + options.joinWall, "Round", 2, 64)).simplify(0.002));
       return { solid: back(prism(keep(wide.subtract(inner)))), outline: largest(wide.toPolygons() as Vec2[][], 1)!.map(place), bore: null };
     }
 
@@ -242,10 +242,10 @@ function joinFor(runtime: ManifoldToplevel, solid: ManifoldSolid, end: End, join
       const there = largest(section.toPolygons() as Vec2[][], -1);
       if (!there || apart(keep(new runtime.CrossSection([[...there].reverse()], "Positive")), opening)) throw new AdapterError("joinNotStraight", name);
     }
-    const plug = keep(opening.offset(-options.joinGap, "Round", 2, 64));
+    const plug = keep(keep(opening.offset(-options.joinGap, "Round", 2, 64)).simplify(0.002));
     if (!(plug.area() > 0.5)) throw new AdapterError("joinNoOpening", name);
     if (options.inside === "solid") return { solid: back(prism(plug)), outline: end.outline, bore: null };
-    const bore = largest(keep(plug.offset(-options.joinWall, "Round", 2, 64)).toPolygons() as Vec2[][], 1);
+    const bore = largest(keep(keep(plug.offset(-options.joinWall, "Round", 2, 64)).simplify(0.002)).toPolygons() as Vec2[][], 1);
     if (!bore) throw new AdapterError("wallTooThick", name);
     const ring = keep(plug.subtract(keep(new runtime.CrossSection([bore], "Positive"))));
     return { solid: back(prism(ring)), outline: end.outline, bore: bore.map(place) };
@@ -790,6 +790,20 @@ export function adapterErrorMessage(code: AdapterErrorCode, body = "", detail = 
   }
 }
 
+/** Drops triangles whose corners collapse to the same Float32 point after a boolean union along a sleeve seam. */
+function withoutCollapsedTriangles(positions: number[]): number[] {
+  const f = Math.fround;
+  const kept: number[] = [];
+  for (let i = 0; i + 8 < positions.length; i += 9) {
+    const ax = f(positions[i]), ay = f(positions[i + 1]), az = f(positions[i + 2]);
+    const bx = f(positions[i + 3]), by = f(positions[i + 4]), bz = f(positions[i + 5]);
+    const cx = f(positions[i + 6]), cy = f(positions[i + 7]), cz = f(positions[i + 8]);
+    if ((ax === bx && ay === by && az === bz) || (bx === cx && by === cy && bz === cz) || (cx === ax && cy === ay && cz === az)) continue;
+    kept.push(positions[i], positions[i + 1], positions[i + 2], positions[i + 3], positions[i + 4], positions[i + 5], positions[i + 6], positions[i + 7], positions[i + 8]);
+  }
+  return kept;
+}
+
 export async function adapterForShapes(targets: readonly WorkplaneShape[], given: unknown): Promise<AdapterResult> {
   const fail = (code: AdapterErrorCode, body?: string, detail?: string): AdapterResult => ({ adapter: null, error: adapterErrorMessage(code, body, detail), code });
   const bodies = adapterTargets(targets);
@@ -869,7 +883,7 @@ export async function adapterForShapes(targets: readonly WorkplaneShape[], given
     }
     if (body.status() !== "NoError" || body.numTri() < 1) throw new AdapterError("kernel");
     const source = bodies.find((shape) => !shape.hole) ?? bodies[0];
-    const made = splitShapeFromWorldPositions(source, manifoldMeshToPositions(body.getMesh()), createLocalId("adapter"), t("adapter.name"));
+    const made = splitShapeFromWorldPositions(source, withoutCollapsedTriangles(manifoldMeshToPositions(body.getMesh())), createLocalId("adapter"), t("adapter.name"));
     if (!made) throw new AdapterError("kernel");
     return {
       // Between two holes it is a hole itself, as a hull round holes is.
