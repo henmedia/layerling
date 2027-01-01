@@ -76,6 +76,32 @@ describe("the update card when the version number did not change (#3328)", () =>
     expect(body()).not.toBeNull();
   });
 
+  it("keeps the card after a click on Reload whose save did not get through, and takes it away once it did", async () => {
+    vi.useFakeTimers();
+    try {
+      const guard = await import("@/lib/leaveGuard");
+      vi.spyOn(guard, "designsSettled").mockResolvedValue(false);
+      const saves = vi.spyOn(guard, "designSaveState").mockReturnValue({ saving: false, unsaved: true } as ReturnType<typeof guard.designSaveState>);
+      server.build = "b2";
+      await ask();
+      await act(async () => host.querySelector<HTMLButtonElement>("button.primary")!.click());
+      expect(host.querySelector("button.danger")).not.toBeNull();
+      server.build = "b1";
+      await ask();
+      expect(host.querySelector("button.danger")).not.toBeNull();
+      saves.mockReturnValue({ saving: false, unsaved: false } as ReturnType<typeof guard.designSaveState>);
+      await act(async () => vi.advanceTimersByTime(1100));
+      await ask();
+      expect(body()).toBeNull();
+      server.build = "b4";
+      await ask();
+      expect(host.querySelector("button.primary")).not.toBeNull();
+      expect(host.querySelector("button.danger")).toBeNull();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it("does not bring a card put off with Later back because the server changed again", async () => {
     server.build = "b2";
     await ask();

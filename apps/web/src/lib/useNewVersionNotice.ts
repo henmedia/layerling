@@ -33,6 +33,11 @@ export type NewVersionReason = "update" | "mismatch";
 export function useNewVersionNotice() {
   const [offer, setOffer] = useState<{ latest: VersionInfo; reason: NewVersionReason } | null>(null);
   const [hiddenUntil, setHiddenUntil] = useState(0);
+  const [state, setState] = useState<"idle" | "saving" | "notSaved">("idle");
+  const stateRef = useRef(state);
+  useEffect(() => {
+    stateRef.current = state;
+  }, [state]);
   const started = useRef<VersionInfo | null>(null);
   const announced = useRef<NewVersionReason | null>(null);
 
@@ -51,8 +56,10 @@ export function useNewVersionNotice() {
     const info = await ask();
     if (!info) return;
     if (announced.current) {
-      // The server went back to the build this page runs: nothing to get any more.
+      // The server went back to the build this page runs: nothing to get any more. Once Reload was clicked the card stays until
+      // the save is through, as its state belongs to that click; the next answer takes it away.
       if (announced.current === "update" && started.current && !isNewBuild(started.current, info) && !isNewerThanRunning(RUNNING_VERSION, info)) {
+        if (stateRef.current !== "idle") return;
         announced.current = null;
         setOffer(null);
         setHiddenUntil(0);
@@ -151,7 +158,6 @@ export function useNewVersionNotice() {
     return () => window.clearTimeout(timer);
   }, [hiddenUntil]);
 
-  const [state, setState] = useState<"idle" | "saving" | "notSaved">("idle");
   const later = useCallback(() => {
     setHiddenUntil(Date.now() + VERSION_LATER_MS);
     setState("idle");
