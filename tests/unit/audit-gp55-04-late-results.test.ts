@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import ts from "typescript";
 import { describe, expect, it } from "vitest";
+import { sameBodies } from "@/lib/editorHistory";
 
 // What ends after the design went on: a sign that takes a body's or a sign's place must not take back what was changed on
 // it meanwhile, and the pieces of a fit must not land in a design opened meanwhile.
@@ -36,6 +37,10 @@ function design(bodies: Body[]) {
       useCallback: (callback: unknown) => callback,
       shapesRef, projectInfoRef,
       historyJumpRef: { current: 1 },
+      // A step is left to redo, as after Undo.
+      historyRef: { current: [{}, {}] },
+      historyIndexRef: { current: 0 },
+      sameBodies,
       workspaceSettingsRef: { current: { width: 200 } },
       commitRefusalRef: { current: null },
       currentShapes: () => shapesRef.current,

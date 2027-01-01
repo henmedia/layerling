@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { partsLaidOver } from "@/lib/drawerRebuild";
 import { projectShapesFingerprint } from "@/lib/editorHistory";
+import { mcpReadSwitches, withMcpLimitNote } from "@/lib/mcpLimits";
 import { lidGroupBody, lidGroupForHollow } from "@/lib/lidGroup";
 import { sceneShape } from "@/lib/shapeCatalog";
 import type { WorkplaneShape } from "@/types/layerling";
@@ -221,6 +222,9 @@ describe("audit gp35-49: makeLid with into ignores unrelated moves and hollow re
           t: (key: string, vars?: Record<string, unknown>) => (vars?.reason ? `${key}:${vars.reason}` : key),
           findShape: (id: string) => shapesRef.current.find((s) => s.id === id) ?? null,
           mcpCheckFiniteNumbers: () => undefined,
+          mcpReadSwitches,
+          withMcpLimitNote,
+          mcpHollowUsed: () => ({}),
           mcpCheckPositiveNumbers: () => undefined,
           mcpCheckEnum: () => undefined,
           mcpNumber: (_v: unknown, fallback: number) => fallback,
