@@ -231,7 +231,9 @@ const OWN_SHAPE_KEYWORDS: Readonly<Record<string, readonly string[]>> = {
   skadisEdgeJoiner: ["skadis", "skådis", "ikea", "nordic", "wall-system", "wall system", "pegboard", "joiner", "connector", "join", "seam", "edge", "clip", "no holes", "verbinder", "verbinden", "kante", "klammer", "kantenverbinder", "ohne löcher", "lochwand"],
   dovetail: ["queue d'aronde", "schwalbenschwanz", "trapezoid", "trapèze"],
   bentTube: ["u channel", "u-channel", "cable channel", "cable duct", "raceway", "led channel", "dovetail", "u-kanal", "kabelkanal", "schwalbenschwanz", "svalehale", "canaleta", "goulotte", "canalina", "tube courbé", "tube plié", "gebogenes rohr", "rohrbogen", "bell", "bell end", "socket", "coupling", "muffe", "steckmuffe", "rohrverbinder"],
-  counterbore: ["lamage", "senkbohrung", "zylindersenkung", "drill point", "bohrerspitze", "slotted hole", "langloch", "chamfer", "fase", "chanfrein"],
+  // The bent tube's own library entry for a cable channel's T piece (shapeCatalog.ts).
+  channelTee: ["t piece", "tee", "t joint", "u channel", "cable channel", "cable duct", "raceway", "led strip", "branch", "dovetail", "t-stück", "t-stueck", "abzweig", "kabelkanal", "led-streifen", "t idom", "elágazás", "elagazas", "kábelcsatorna", "kabelcsatorna", "u-csatorna", "goulotte", "canaleta", "canalina", "kabelgoot", "korytko", "короб", "кабель-канал"],
+  counterbore: ["lamage", "senkbohrung", "zylindersenkung", "drill point", "bohrerspitze", "slotted hole", "langloch", "chamfer", "fase", "chanfrein", "bridge layer", "sacrificial layer", "without supports", "brückenschicht", "ohne stützen"],
   countersink: ["fraisage", "kegelsenkung", "senkkopf", "double countersink", "both sides", "double fraisage", "doppelsenkung", "beidseitig", "drill point", "bohrerspitze", "slotted hole", "langloch", "recessed", "versenkt", "tiefer"],
   washer: ["flat washer", "plain washer", "iso 7089", "din 125", "ring", "spacer", "shim", "rondelle", "unterlegscheibe", "beilagscheibe", "scheibe"],
   finishingWasher: ["rosette", "cup washer", "screw cup", "countersunk washer", "trim washer", "washer", "rondelle", "senkscheibe", "zierscheibe", "unterlegscheibe"],

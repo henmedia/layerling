@@ -156,6 +156,8 @@ Profil {{ui:bentTube.profileUChannel}} to otwarte korytko na taśmę LED, wąż 
 
 {{ui:prop.channelDovetail}}: Zatrzaskuje korytka końcami: początek dostaje gniazdo w dnie, a koniec ogon, który wchodzi z góry w gniazdo następnego korytka. Z zewnątrz zostaje gładko, a obie części drukują się na leżąco bez podpór. Gniazdo potrzebuje 18,5 mm prostego korytka na początku, a ogon 9 mm na końcu. {{ui:prop.channelDovetailGap}}: Luz z każdej strony ogona: mniejszy trzyma ciaśniej, większy luźniej. Zmienia się tylko gniazdo, więc pasuje każdy ogon.
 
+{{ui:prop.channelBranch}}: Ze środka korytka wychodzi pod kątem prostym drugie, jako trójnik. Odgałęzienie kończy się gładko, gniazdem albo ogonem, a pokrywka podąża za nim. Na drugą stronę przenosi je odbicie lustrzane. {{ui:prop.channelBranchLength}}: Od środka korytka do otworu odgałęzienia.
+
 Dla okrągłej rury z okrągłym otworem {{ui:prop.bellEnd}} poszerza początek, koniec lub oba końce w kielich wsuwany dla innej rury o tej samej średnicy zewnętrznej, z {{ui:prop.bellDepth}}, {{ui:prop.bellClearance}} (ze zmierzonego luzu drukarki) i wewnętrznym stożkiem oporowym 45°. Kielich mieści się w prostym odcinku końcowym, a przy {{ui:prop.tubeBoreHole}} jego szerszy otwór także wycina kształt podczas grupowania. Kielich skierowany w dół nie wymaga podpór dzięki kątowi 45° (u góry też się drukuje); wydrukuj najpierw krótki element próbny — drukowane połączenia nie gwarantują szczelności.
 
 ## Złączki rurowe
@@ -591,6 +593,8 @@ Otwór fasolkowy zostawia części luz, by przed dokręceniem śruby dało się 
 Łeb śruby z łbem stożkowym kończy się równo z powierzchnią. Aby go zagłębić, ustaw {{ui:prop.screwHoleRecess}} w {{ui:shape.countersink}} (Discussion #1531): nad stożkiem pojawia się wtedy proste gniazdo o szerokości łba, głębokie na tyle milimetrów, a {{ui:prop.screwHoleLength}} je obejmuje. W {{ui:shape.doubleCountersink}} gniazdo jest na obu końcach. Przy 0 łeb jest równo z powierzchnią jak dotąd; otwór fasolkowy też to przyjmuje, a bryła pozostaje dokładna.
 
 Aby stępić ostrą krawędź na brzegu pogłębienia walcowego, ustaw {{ui:prop.screwHoleChamfer}} w {{ui:shape.counterbore}} (Discussion #1632): górna część pogłębienia rozszerza się wtedy pod kątem 45 stopni o tyle milimetrów. Fazka leży poza {{ui:prop.screwHoleHead}}, więc łeb śruby nadal się mieści, i pozostaje płytsza niż {{ui:prop.screwHoleHeadDepth}}. Przy 0 krawędź pozostaje ostra jak dotąd; otwór podłużny też ją przyjmuje i pozostaje dokładną bryłą.
+
+Strona z łbem śruby leży na stole drukarki? Włącz wtedy {{ui:prop.screwHoleBridge}} w kształcie {{ui:shape.counterbore}}: między szerokim gniazdem a wąskim trzpieniem zostaje zamknięta warstwa. Drukarka przykrywa nią gniazdo, więc w środku nie trzeba podpór, a trzpień zaczyna się dopiero nad nią. Po wydruku przebij warstwę wiertłem lub śrubą. Ustaw {{ui:prop.screwHoleBridgeThickness}} na wysokość warstwy ze swojego slicera. Warstwa jest odejmowana od trzpienia; {{ui:prop.screwHoleHeadDepth}} i {{ui:prop.screwHoleLength}} się nie zmieniają.
 
 Śruby z łbem walcowym sprzedaje się według długości pod łbem, śruby z łbem stożkowym według długości razem z łbem. Dlatego {{ui:shape.counterbore}} ma drugie pole, {{ui:prop.screwHoleLengthBelowHead}} (Discussion #1670): wpisz tam długość śruby, a {{ui:prop.screwHoleHeadDepth}} zostanie do niej dodana jako {{ui:prop.screwHoleLength}}. Śruba M3 × 12 z gniazdem 3,2 mm daje otwór długości 15,2 mm. Pogłębienie stożkowe zachowuje jedną długość.
 

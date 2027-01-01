@@ -156,6 +156,8 @@ Profilen {{ui:bentTube.profileUChannel}} er en åpen kanal for en LED-stripe, LE
 
 {{ui:prop.channelDovetail}}: Klikker kanaler sammen i endene: starten får et feste i bunnen, slutten en hale som går ned i festet på neste kanal ovenfra. Utsiden forblir glatt, og begge skrives ut liggende uten støtte. Et feste trenger 18,5 mm rett kanal i starten, en hale 9 mm i slutten. {{ui:prop.channelDovetailGap}}: Klaring på hver side av halen: mindre sitter strammere, mer sitter løsere. Bare festet endres, så alle haler passer.
 
+{{ui:prop.channelBranch}}: Lar en annen kanal gå ut fra midten av denne i rett vinkel, som et T-stykke. Avgreningen ender glatt, med et feste eller med en hale, og lokket følger med. Speil formen for den andre siden. {{ui:prop.channelBranchLength}}: Fra midten av kanalen til avgreningens åpning.
+
 For et rundt rør med rund åpning utvider {{ui:prop.bellEnd}} start, slutt eller begge til en skyvemuffe for et annet rør med samme utvendige diameter, med {{ui:prop.bellDepth}}, {{ui:prop.bellClearance}} (fra skriverens målte klaring) og en 45° stoppkjegle innvendig. Muffen sitter i den rette enden, og med {{ui:prop.tubeBoreHole}} skjærer også den videre åpningen ut ved gruppering. Med muffen ned på platen trengs ingen støtter takket være 45°-kjeglen (øverst fungerer også); prøveskriv et kort stykke først — utskrevne skjøter er ikke garantert lufttette.
 
 ## Rørdeler
@@ -591,6 +593,8 @@ Et langhull gir en del spillerom til å flyttes litt før skruen strammes til, f
 Et senkeskruehode ender i flukt med flaten. For å senke det dypere stiller du inn {{ui:prop.screwHoleRecess}} på {{ui:shape.countersink}} (Diskusjon #1531): en rett lomme like bred som hodet sitter da over konen, så mange millimeter dyp, og {{ui:prop.screwHoleLength}} inkluderer den. På {{ui:shape.doubleCountersink}} sitter lommen i begge ender. Ved 0 ligger hodet i flukt som før; et langhull tar den også, og det forblir et eksakt legeme.
 
 For å ta den skarpe kanten av munningen på en plansenking stiller du inn {{ui:prop.screwHoleChamfer}} på {{ui:shape.counterbore}} (Diskusjon #1632): toppen av lommen åpner seg da i 45 grader med så mange millimeter. Fasen ligger utenfor {{ui:prop.screwHoleHead}}, slik at skruehodet fortsatt passer, og den forblir grunnere enn {{ui:prop.screwHoleHeadDepth}}. Ved 0 forblir kanten skarp som før; et langhull tar den også, og det forblir et eksakt legeme.
+
+Ligger siden med skruehodet mot byggeplaten? Slå da på {{ui:prop.screwHoleBridge}} på {{ui:shape.counterbore}}: et lukket lag blir stående mellom den brede lommen og det smale skaftet. Skriveren spenner det over lommen, så det trengs ingen støtte inni, og skaftet begynner først oppå laget. Stikk gjennom laget med et bor eller skruen etter utskrift. Sett {{ui:prop.screwHoleBridgeThickness}} til laghøyden i sliceren din. Laget tas fra skaftet; {{ui:prop.screwHoleHeadDepth}} og {{ui:prop.screwHoleLength}} er uendret.
 
 Sylinderhodeskruer selges etter lengden under hodet, mens senkeskruer selges etter lengden med hodet. Derfor har {{ui:shape.counterbore}} et ekstra felt, {{ui:prop.screwHoleLengthBelowHead}} (Diskusjon #1670): skriv inn skruelengden der, så legges {{ui:prop.screwHoleHeadDepth}} til for å gi {{ui:prop.screwHoleLength}}. En M3 × 12-skrue med en lomme på 3,2 mm gir et hull på 15,2 mm lengde. Den koniske senkingen beholder sin ene lengde.
 

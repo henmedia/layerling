@@ -111,6 +111,10 @@
   "about": "Ein Rohr aus geraden Stücken mit Bögen dazwischen.",
   "example": "Ein Haken oder eine Kabelführung."
  },
+ "channelTee": {
+  "about": "Ein T-förmiger Abzweig für einen Kabel- oder LED-Kanal, aus dem U-Kanal des gebogenen Rohrs.",
+  "example": "Eine Abzweigung, wo ein LED-Streifen an einem Regal abbiegt."
+ },
  "pipeFitting": {
   "about": "Bogen, Muffe, T-Stück oder Y-Stück, mit Muffen oder Stutzen an den Enden.",
   "example": "Zwei Schläuche einer Staubabsaugung verbinden."

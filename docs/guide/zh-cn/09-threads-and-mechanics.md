@@ -156,6 +156,8 @@ G 规格是符合 ISO 228-1 的平行惠氏管螺纹，常见于水、燃气、�
 
 {{ui:prop.channelDovetail}}：将槽首尾相扣：起点在底部有插槽，终点有燕尾，从上方落入下一段槽的插槽。外侧保持平整，两者都可平放无支撑打印。插槽在起点需要 18.5 mm 的直槽，燕尾在终点需要 9 mm。{{ui:prop.channelDovetailGap}}：燕尾每侧的间隙：越小越紧，越大越松。只改变插槽，因此任何燕尾都能配合。
 
+{{ui:prop.channelBranch}}：从此槽中间以直角引出第二条槽，成为 T 形件。分支末端可为平端、插座或燕尾，盖子也会跟随。需要另一侧时请镜像形状。{{ui:prop.channelBranchLength}}：从槽的中间到分支开口。
+
 对于外圆内圆的管子，{{ui:prop.bellEnd}} 可将起点、终点或两端扩大为插接承口，用来接入另一根相同外径的管子，带 {{ui:prop.bellDepth}}、{{ui:prop.bellClearance}}（取自打印机实测间隙）和内部 45° 止档锥面。承口位于端部直段内，开启 {{ui:prop.tubeBoreHole}} 时其较宽内孔也会随分组一同挖空。承口朝下放置时因内部 45° 锥面无需支撑（朝上也能打印）；请先试打一小段检查配合，打印插接接头不保证气密。
 
 ## 管件
@@ -591,6 +593,8 @@ PDF 会按其页面标明的尺寸读入，因此扫描一张用笔描出工具�
 沉头螺丝的头部与表面齐平。若要沉得更深，可在{{ui:shape.countersink}}上设置{{ui:prop.screwHoleRecess}}（Discussion #1531）：锥面上方会多出一段与头部同宽的直孔，深度为所设毫米数，{{ui:prop.screwHoleLength}}也包含这一段。{{ui:shape.doubleCountersink}}两端都有这段直孔。设为 0 时头部仍与表面齐平；长孔同样适用，且仍是精确实体。
 
 要去掉沉孔边缘的锐边，在{{ui:shape.counterbore}}上设置{{ui:prop.screwHoleChamfer}}（Discussion #1632）：沉孔顶部随之以 45 度向外展开这么多毫米。倒角位于{{ui:prop.screwHoleHead}}之外，螺钉头仍然放得下，并且它始终比{{ui:prop.screwHoleHeadDepth}}浅。设为 0 时边缘保持原来的锐边；腰形孔同样可以使用，并且仍是精确实体。
+
+螺钉头一侧贴着打印平台吗？那就在{{ui:shape.counterbore}}上打开{{ui:prop.screwHoleBridge}}：宽凹槽和窄杆部之间会保留一层封闭的材料。打印机用它跨过凹槽，内部不需要支撑，杆部从它上方开始。打印后用钻头或螺钉将这一层捅穿。把{{ui:prop.screwHoleBridgeThickness}}设为切片软件中的层高。这一层从杆部中扣除，{{ui:prop.screwHoleHeadDepth}}和{{ui:prop.screwHoleLength}}保持不变。
 
 内六角圆柱头螺钉按头部下方的长度出售，沉头螺钉按含头部的长度出售。因此{{ui:shape.counterbore}}有第二个字段 {{ui:prop.screwHoleLengthBelowHead}}（Discussion #1670）：在那里输入螺钉长度，会加上 {{ui:prop.screwHoleHeadDepth}} 得到 {{ui:prop.screwHoleLength}}。M3 × 12 的螺钉配 3.2 mm 的沉孔，得到长 15.2 mm 的孔。锥形沉孔仍只有一个长度。
 

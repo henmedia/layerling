@@ -920,6 +920,9 @@ export type ShapeCustomization = {
   channelDovetail?: "none" | "start" | "end" | "both";
   /** With channelDovetail only: the socket's room per side round the tail in mm (0 to 0.3). */
   channelDovetailGap?: number;
+  /** U channel only, a straight one: a side branch from its middle (a T piece), by what its end is, and how far it reaches from the middle. */
+  channelBranch?: "plain" | "socket" | "tail";
+  channelBranchLength?: number;
   /** T-Clip seat that cuts its own hole: how thick the part's wall is from the seat's back to its front, in mm (default 10). */
   tClipSeatWall?: number;
   /** Hinge: the knuckles are at most this wide in mm and their number follows; left out, the count of `hingeKnuckles` stands (#907). */
@@ -1391,6 +1394,8 @@ export type ShapeCustomization = {
   screwHoleRecess?: number;
   /** Counterbore: a 45-degree chamfer in mm at the rim of the pocket (Discussion #1632), as on the shape. */
   screwHoleChamfer?: number;
+  /** Counterbore: a closed layer in mm between the pocket and the shaft (Discussion #3327), as on the shape. */
+  screwHoleBridge?: number;
   /** Port opening: rounded corners, or the lower ones cut off as on an HDMI or DisplayPort socket. */
   portProfile?: PortProfile;
   /** Port opening: extra room in mm on every side on top of the preset's, already in width and height; it lets the preset be recognised. */
@@ -2968,6 +2973,9 @@ export type WorkplaneShape = {
   channelDovetail?: "none" | "start" | "end" | "both";
   /** With channelDovetail only: the socket's room per side round the tail in mm (0 to 0.3). */
   channelDovetailGap?: number;
+  /** U channel only, a straight one: a side branch from its middle (a T piece), by what its end is, and how far it reaches from the middle. */
+  channelBranch?: "plain" | "socket" | "tail";
+  channelBranchLength?: number;
   /** T-Clip seat that cuts its own hole: how thick the part's wall is from the seat's back to its front, in mm (default 10). */
   tClipSeatWall?: number;
   /**
@@ -3566,6 +3574,11 @@ export type WorkplaneShape = {
    * outside the head's diameter, so the pocket keeps its width; it stays shallower than the pocket. Missing or 0: none.
    */
   screwHoleChamfer?: number;
+  /**
+   * Counterbore: a closed layer this thick in mm between the pocket and the shaft (Discussion #3327), for printing with
+   * the head down: the printer bridges it without supports, and it is pierced afterwards. Missing or 0: none.
+   */
+  screwHoleBridge?: number;
   /** Port opening: rounded corners, or the lower ones cut off as on an HDMI or DisplayPort socket. */
   portProfile?: PortProfile;
   /** Port opening: extra room in mm on every side on top of the preset's, already in width and height; it lets the preset be recognised. */

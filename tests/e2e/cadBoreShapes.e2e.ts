@@ -380,6 +380,29 @@ describe("exact bodies for the bore shapes with the real OCCT kernel", () => {
     expect(cad.isValid(slotted)).toBe(true);
   });
 
+  it.each([["round", {}], ["slotted", { width: 14, screwHoleSlot: true }], ["turned, with a drill point", { rotation: 30, rotationX: 90, drillPointAngle: 118 }]] as const)("counterbore with a bridge layer, %s: shaft and pocket as two solids, and both cut a block (Discussion #3327)", (_name, extra) => {
+    const source = shape("counterbore", { width: 6.4, depth: 6.4, height: 12, hole: true, screwHoleShaft: 3.4, screwHoleHeadDepth: 3.2, ...extra });
+    const exactVolume = (candidate: WorkplaneShape) => {
+      const part = cadModifierProfileForShape(candidate) as CadModifierProfilePart;
+      const mesh = meshForShape(candidate);
+      const local = profileExtrusionSolid(cad, part);
+      const solid = part.transform ? cad.transform(local, part.transform) : local;
+      expect(cad.isValid(solid)).toBe(true);
+      expect(cadProfileSolidMismatch(cad, solid, cadProfileExpectation(mesh.vertices, mesh.faces))).toBeNull();
+      return { solid, volume: cad.getVolume(solid) };
+    };
+    const open = exactVolume(source);
+    const bridged = exactVolume({ ...source, screwHoleBridge: 0.2 });
+    expect(cad.getSubShapes(open.solid, "solid").length || 1).toBe(1);
+    expect(cad.getSubShapes(bridged.solid, "solid").length).toBe(2);
+    const layer = (Math.PI * 1.7 ** 2 + ("width" in extra ? 7.6 * 3.4 : 0)) * 0.2;
+    expect(open.volume - bridged.volume).toBeCloseTo(layer, 3);
+    const block = cad.translate(cad.makeBox(60, 60, 60), -30, -30, -30);
+    const cut = cad.cut(block, bridged.solid);
+    expect(cad.isValid(cut)).toBe(true);
+    expect(60 ** 3 - cad.getVolume(cut)).toBeCloseTo(bridged.volume, 2);
+  });
+
   it("slotted counterbore along the depth and slotted double countersink: valid bodies where their meshes are (Discussion #1531)", () => {
     const counterbore = exactAgainstMesh(shape("counterbore", { width: 6.4, depth: 10, height: 12, hole: true, screwHoleShaft: 3.4, screwHoleHeadDepth: 3.2, screwHoleSlot: true, rotation: 30 })).solid;
     const round = Math.PI * 1.7 ** 2 * 8.8 + Math.PI * 3.2 ** 2 * 3.2;

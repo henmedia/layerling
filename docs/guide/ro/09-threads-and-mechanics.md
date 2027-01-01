@@ -156,6 +156,8 @@ Profilul {{ui:bentTube.profileUChannel}} este un canal deschis pentru o bandă L
 
 {{ui:prop.channelDovetail}}: Prinde canalele cap la cap cu un clic: începutul primește un locaș în fund, iar capătul o coadă care intră de sus în locașul canalului următor. Exteriorul rămâne neted, iar ambele se printează culcate fără suporturi. Un locaș are nevoie de 18,5 mm de canal drept la început, iar o coadă de 9 mm la capăt. {{ui:prop.channelDovetailGap}}: Joc pe fiecare parte a cozii: mai puțin stă mai strâns, mai mult stă mai larg. Se schimbă doar locașul, deci orice coadă se potrivește.
 
+{{ui:prop.channelBranch}}: Din mijlocul canalului pleacă un al doilea în unghi drept, ca piesă T. Ramificația se termină simplu, cu locaș sau cu coadă, iar capacul o urmează. Pentru cealaltă parte, oglindește forma. {{ui:prop.channelBranchLength}}: De la mijlocul canalului până la deschiderea ramificației.
+
 La o țeavă rotundă cu deschidere rotundă, {{ui:prop.bellEnd}} lărgește începutul, capătul sau ambele într-o mufă pentru o altă țeavă cu același diametru exterior, cu {{ui:prop.bellDepth}}, {{ui:prop.bellClearance}} (din jocul măsurat al imprimantei) și con interior de oprire la 45°. Mufa stă în porțiunea dreaptă de la capăt, iar cu {{ui:prop.tubeBoreHole}} și deschiderea ei mai largă decupează la grupare. Cu mufa în jos nu necesită suporturi datorită conului de 45° (și în sus se imprimă); testează întâi o piesă scurtă — îmbinările imprimate nu sunt garantat etanșe.
 
 ## Fitinguri de țeavă
@@ -591,6 +593,8 @@ O gaură alungită lasă unei piese loc să fie mișcată puțin înainte de str
 Un cap de șurub înecat se termină la același nivel cu fața. Ca să-l afunzi mai adânc, setează {{ui:prop.screwHoleRecess}} la {{ui:shape.countersink}} (Discussion #1531): un buzunar drept la fel de lat ca capul stă atunci deasupra conului, adânc de atâția milimetri, iar {{ui:prop.screwHoleLength}} îl include. La {{ui:shape.doubleCountersink}} buzunarul este la ambele capete. La 0 capul rămâne la același nivel ca înainte; o gaură alungită îl primește și ea, și rămâne un corp exact.
 
 Ca să îndepărtezi muchia ascuțită de pe marginea unei lamări, setează {{ui:prop.screwHoleChamfer}} la {{ui:shape.counterbore}} (Discussion #1632): partea de sus a buzunarului se deschide atunci la 45 de grade cu atâția milimetri. Teșitura stă în afara {{ui:prop.screwHoleHead}}, deci capul șurubului încape în continuare, și rămâne mai mică decât {{ui:prop.screwHoleHeadDepth}}. La 0 muchia rămâne ascuțită ca înainte; o gaură alungită o primește și ea, și rămâne un corp exact.
+
+Partea cu capul șurubului stă pe patul de imprimare? Atunci activează {{ui:prop.screwHoleBridge}} la {{ui:shape.counterbore}}: între locașul larg și tija îngustă rămâne un strat închis. Imprimanta acoperă cu el locașul, înăuntru nu este nevoie de suporturi, iar tija începe deasupra lui. După imprimare, străpunge stratul cu un burghiu sau cu șurubul. Setează {{ui:prop.screwHoleBridgeThickness}} la înălțimea stratului din slicer. Stratul se ia din tijă; {{ui:prop.screwHoleHeadDepth}} și {{ui:prop.screwHoleLength}} rămân neschimbate.
 
 Șuruburile cu cap cilindric se vând după lungimea de sub cap, cele cu cap înecat după lungimea cu cap. De aceea {{ui:shape.counterbore}} are un al doilea câmp, {{ui:prop.screwHoleLengthBelowHead}} (Discussion #1670): introdu acolo lungimea șurubului, iar {{ui:prop.screwHoleHeadDepth}} se adaugă la ea pentru {{ui:prop.screwHoleLength}}. Un șurub M3 × 12 cu buzunarul de 3,2 mm face o gaură lungă de 15,2 mm. Înecarea își păstrează lungimea unică.
 

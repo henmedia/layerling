@@ -156,6 +156,8 @@ Profiili {{ui:bentTube.profileUChannel}} on avoin kouru LED-nauhalle, LED-letkul
 
 {{ui:prop.channelDovetail}}: Napsauttaa kourut päistään yhteen: alku saa pohjaansa kolon ja loppu pyrstön, joka laskeutuu ylhäältä seuraavan kourun koloon. Ulkopinta pysyy sileänä, ja molemmat tulostuvat makuullaan ilman tukia. Kolo tarvitsee alkuun 18,5 mm suoraa kourua, pyrstö loppuun 9 mm. {{ui:prop.channelDovetailGap}}: Välys pyrstön kummallakin puolella: pienempi istuu tiukemmin, suurempi löysemmin. Vain kolo muuttuu, joten jokainen pyrstö sopii.
 
+{{ui:prop.channelBranch}}: Kourun keskeltä lähtee toinen kouru suorassa kulmassa, T-kappaleena. Haara päättyy sileään päähän, koloon tai pyrstöön, ja kansi seuraa sitä. Toiselle puolelle se siirtyy peilaamalla. {{ui:prop.channelBranchLength}}: Kourun keskeltä haaran aukkoon.
+
 Pyöreässä putkessa, jossa on pyöreä aukko, {{ui:prop.bellEnd}} laajentaa alun, lopun tai molemmat pistomuhviksi toiselle saman ulkohalkaisijan putkelle; mukana ovat {{ui:prop.bellDepth}}, {{ui:prop.bellClearance}} (tulostimesi mitatun välyksen mukaan) ja sisäinen 45° vastekartio. Muhvi pysyy suorassa päätyosassa ja {{ui:prop.tubeBoreHole}}-valinnalla myös sen leveämpi aukko leikkaa ryhmiteltäessä. Muhvi alaspäin ei tarvitse tukia 45° sisäkartion ansiosta (myös ylöspäin tulostuu); tulosta lyhyt testikappale ensin — tulostetut liitokset eivät ole taatusti ilmatiiviitä.
 
 ## Putkiliittimet
@@ -591,6 +593,8 @@ Säätöuralla varustettu reikä jättää osalle tilaa liikkua hieman kohdistam
 Uppokantaruuvin kanta jää tasan pinnan kanssa. Upottaaksesi sen syvemmälle aseta {{ui:prop.screwHoleRecess}} muodossa {{ui:shape.countersink}} (Discussion #1531): kannan levyinen suora syvennys asettuu tällöin kartion yläpuolelle kyseisen millimetrimäärän verran, ja {{ui:prop.screwHoleLength}} sisältää sen. Muodossa {{ui:shape.doubleCountersink}} syvennys tulee molempiin päihin. Arvolla 0 kanta jää pinnan tasalle kuten ennenkin; säätöurallinen reikä hyväksyy sen myös, ja se pysyy tarkkana kappaleena.
 
 Poistaaksesi terävän reunan tasaupotuksen suulta aseta {{ui:prop.screwHoleChamfer}} muodossa {{ui:shape.counterbore}} (Discussion #1632): syvennyksen yläreuna avautuu tällöin 45 asteessa kyseisen millimetrimäärän verran. Viiste on mitan {{ui:prop.screwHoleHead}} ulkopuolella, joten ruuvin kanta mahtuu edelleen, ja se pysyy matalampana kuin {{ui:prop.screwHoleHeadDepth}}. Arvolla 0 reuna jää teräväksi kuten ennenkin; säätöurallinen reikä hyväksyy sen myös, ja se pysyy tarkkana kappaleena.
+
+Onko ruuvin kannan puoli tulostusalustaa vasten? Ota silloin muodossa {{ui:shape.counterbore}} käyttöön {{ui:prop.screwHoleBridge}}: leveän syvennyksen ja kapean varren väliin jää umpinainen kerros. Tulostin silloittaa syvennyksen sillä, joten sisällä ei tarvita tukia, ja varsi alkaa vasta sen päältä. Puhkaise kerros tulostuksen jälkeen poralla tai ruuvilla. Aseta {{ui:prop.screwHoleBridgeThickness}} viipaloijan kerroskorkeuteen. Kerros otetaan varresta; {{ui:prop.screwHoleHeadDepth}} ja {{ui:prop.screwHoleLength}} pysyvät ennallaan.
 
 Sylinterikantaiset kuusiokoloruuvit myydään kannan alaisen pituuden mukaan, uppokantaruuvit pituuden mukaan kanta mukana lukien. Siksi muodossa {{ui:shape.counterbore}} on toinen kenttä {{ui:prop.screwHoleLengthBelowHead}} (Discussion #1670): syötä ruuvin pituus siihen, niin {{ui:prop.screwHoleHeadDepth}} lisätään siihen kokonaismittaa {{ui:prop.screwHoleLength}} varten. M3 × 12 -ruuvi 3,2 mm:n syvennyksellä tekee 15,2 mm pitkän reiän. Kartioupotus säilyttää yhden pituuskenttänsä.
 

@@ -288,4 +288,105 @@ describe("3DxWare roll is ignored on the turntable view (#3225)", () => {
     const turnedDeg = THREE.MathUtils.radToDeg(camera.quaternion.angleTo(startQuat));
     expect(turnedDeg).toBeLessThan(0.2);
   });
+
+  it("does not reverse a horizon-locked world-up twist when crossing the pole", () => {
+    // Start upright 4 deg off straight down (downDeg = 86), then tilt 10 deg over the top to upside down (-6 deg).
+    const { camera, model } = cameraAtElevation(86, false);
+    const stepWorldTwist = (deg: number) => {
+      const beforeRight = new THREE.Vector3(1, 0, 0).applyQuaternion(camera.quaternion);
+      const q = new THREE.Quaternion().setFromAxisAngle(WORLD_UP, THREE.MathUtils.degToRad(deg));
+      model.write("view.affine", matrixOf(camera.position.clone().applyQuaternion(q), camera.quaternion.clone().premultiply(q)));
+      const afterRight = new THREE.Vector3(1, 0, 0).applyQuaternion(camera.quaternion);
+      return THREE.MathUtils.radToDeg(Math.atan2(beforeRight.clone().cross(afterRight).y, beforeRight.dot(afterRight)));
+    };
+    const beforePole = stepWorldTwist(2);
+    expect(beforePole).toBeCloseTo(2, 3);
+
+    // Tilt 10 deg over straight down (camera becomes upside down, elevation = -6 deg).
+    const right = new THREE.Vector3(1, 0, 0).applyQuaternion(camera.quaternion);
+    const qTilt = new THREE.Quaternion().setFromAxisAngle(right, THREE.MathUtils.degToRad(-10));
+    model.write("view.affine", matrixOf(camera.position.clone().applyQuaternion(qTilt), camera.quaternion.clone().premultiply(qTilt)));
+
+    const afterPole = stepWorldTwist(2);
+    expect(afterPole).toBeGreaterThan(0);
+    expect(Math.sign(afterPole)).toBe(Math.sign(beforePole));
+  });
+
+  it("restarts the twist guide after an external horizontal orbit or squareView", () => {
+    const squareView = vi.fn();
+    // Start upside down at 60 deg from straight down, tilt back over the top to upright 6 deg off straight down.
+    const { camera, model } = cameraAtElevation(30, true);
+
+    const tiltBy = (deg: number) => {
+      const right = new THREE.Vector3(1, 0, 0).applyQuaternion(camera.quaternion);
+      const q = new THREE.Quaternion().setFromAxisAngle(right, THREE.MathUtils.degToRad(deg));
+      model.write("view.affine", matrixOf(camera.position.clone().applyQuaternion(q), camera.quaternion.clone().premultiply(q)));
+    };
+    // Tilt from upside-down -60 deg to upright +6 deg in steps so the guide keeps side = -1 while steep.
+    for (let i = 0; i < 11; i += 1) tiltBy(6);
+
+    // External horizontal mouse orbit by 90 deg at the exact same elevation.
+    const qOrbit = new THREE.Quaternion().setFromAxisAngle(WORLD_UP, Math.PI / 2);
+    camera.position.applyQuaternion(qOrbit);
+    camera.quaternion.premultiply(qOrbit);
+    camera.updateMatrixWorld();
+
+    // Now a +2 deg screen-up cap twist on the upright view must turn +2 deg (not -2 deg).
+    const beforeRight = new THREE.Vector3(1, 0, 0).applyQuaternion(camera.quaternion);
+    const refUp = new THREE.Vector3(0, 1, 0).applyQuaternion(camera.quaternion);
+    const qTwist = new THREE.Quaternion().setFromAxisAngle(refUp, THREE.MathUtils.degToRad(2));
+    model.write("view.affine", matrixOf(camera.position.clone().applyQuaternion(qTwist), camera.quaternion.clone().premultiply(qTwist)));
+    const afterRight = new THREE.Vector3(1, 0, 0).applyQuaternion(camera.quaternion);
+    const turnedDeg = THREE.MathUtils.radToDeg(Math.atan2(beforeRight.clone().cross(afterRight).y, beforeRight.dot(afterRight)));
+    expect(turnedDeg).toBeGreaterThan(0);
+
+    // Also verify squareView resets the guide even when orientation stays within 0.02 rad.
+    const cam2 = new THREE.PerspectiveCamera(38, 1.5, 0.1, 6000);
+    const startAngle = THREE.MathUtils.degToRad(-150);
+    const startQ = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), startAngle);
+    cam2.position.set(0, 0, 300).applyQuaternion(startQ);
+    cam2.quaternion.copy(startQ);
+    cam2.up.set(0, -1, 0);
+    cam2.updateMatrixWorld();
+    const target2 = new THREE.Vector3();
+    const model2 = createNavlibCameraModel({
+      camera: () => cam2,
+      target: () => target2,
+      zoomRange: () => ({ min: 0.01, max: 100 }),
+      minDistance: () => 3,
+      modelBox: () => null,
+      selectionBox: () => null,
+      hitTest: () => null,
+      pointer: () => null,
+      changed: vi.fn(),
+      showPivot: vi.fn(),
+      moving: vi.fn(),
+      squareView,
+    });
+    const ownPos = new THREE.Vector3();
+    const ownQuat = new THREE.Quaternion();
+    new THREE.Matrix4().fromArray(model2.read("view.affine") as number[]).decompose(ownPos, ownQuat, new THREE.Vector3());
+    model2.write("motion", true);
+    for (let i = 0; i < 11; i += 1) {
+      const r = new THREE.Vector3(1, 0, 0).applyQuaternion(ownQuat);
+      const q = new THREE.Quaternion().setFromAxisAngle(r, THREE.MathUtils.degToRad(6));
+      ownQuat.premultiply(q).normalize();
+      ownPos.applyQuaternion(q);
+      model2.write("view.affine", matrixOf(ownPos, ownQuat));
+    }
+    model2.write("motion", false);
+    // Trigger squareView("top") without moving cam2 (worst case: 0 rad difference from last).
+    model2.read("view.affine");
+    const topQ = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), -Math.PI / 2);
+    model2.write("view.affine", matrixOf(new THREE.Vector3(0, 300, 0), topQ));
+    expect(squareView).toHaveBeenCalledWith("top");
+    model2.read("view.affine");
+    const rBefore = new THREE.Vector3(1, 0, 0).applyQuaternion(cam2.quaternion);
+    const uBefore = new THREE.Vector3(0, 1, 0).applyQuaternion(cam2.quaternion);
+    const qTw2 = new THREE.Quaternion().setFromAxisAngle(uBefore, THREE.MathUtils.degToRad(2));
+    model2.write("view.affine", matrixOf(cam2.position.clone().applyQuaternion(qTw2), cam2.quaternion.clone().premultiply(qTw2)));
+    const rAfter = new THREE.Vector3(1, 0, 0).applyQuaternion(cam2.quaternion);
+    const turned2 = THREE.MathUtils.radToDeg(Math.atan2(rBefore.clone().cross(rAfter).y, rBefore.dot(rAfter)));
+    expect(turned2).toBeGreaterThan(0);
+  });
 });

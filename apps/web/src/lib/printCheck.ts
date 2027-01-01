@@ -3,8 +3,9 @@ import { MeshBVH } from "three-mesh-bvh";
 import { BREAKAWAY_FOOT_MM, standsOnBreakawayBase } from "@/lib/breakawayBase";
 import { clearanceBoxesNear, clearanceCheckShapes, clearancePartName, closestPointGeometry, closestPointsBetweenGeometries, rightWayRound, separateParts, type ClearanceBox, type ClearanceVec3 } from "@/lib/clearanceCheck";
 import { disposeManifold, exportBundleScopeOf, shapeToManifoldSolid } from "@/lib/editorBooleans";
-import { CUTTER_LATERAL_PADDING, getManifoldRuntime, importedMeshWorldPositions, meshForShape } from "@/lib/editorMeshCore";
+import { CUTTER_LATERAL_PADDING, getManifoldRuntime, importedMeshWorldPositions, localGroupBounds, meshForShape } from "@/lib/editorMeshCore";
 import { mergeStraddlingOpenCorners, weldFlatOnGrid, weldOnGrid } from "@/lib/gridWeld";
+import { groupedContentScale } from "@/lib/groupScale";
 import { t } from "@/lib/i18n";
 import type { ManifoldSolid } from "@/lib/manifoldSplit";
 import { closeSmallMeshHoles, HOLE_FILL_MAX_RIM_SHARE } from "@/lib/meshHoleFill";
@@ -14,6 +15,8 @@ import { EdgeTable } from "@/lib/edgeTable";
 import { overlappingExportClusters, type ExportBounds } from "@/lib/exportUnion";
 import { ROUND_DEVIATION_TOLERANCE } from "@/lib/roundness";
 import { displayShapeName } from "@/lib/shapeCatalog";
+import { paintBodyMatrix } from "@/lib/paintMesh";
+import { normalizeScrewHoleBridge, normalizeScrewHoleHeadDepth, normalizeScrewHoleShaft, screwHoleSlotMeasures } from "@/lib/screwHoleGeometry";
 import { surfaceMeshReport } from "@/lib/surfaceTextureMesh";
 import { isSupportRib } from "@/lib/supportRibMark";
 import { noteManifoldFault } from "@/lib/manifoldHandle";
@@ -149,6 +152,53 @@ function forEachPiece(
   }
 }
 
+/** A counterbore's bridge layer in the bore's own frame: an ellipse, or the outline of a slot, from `bottom` to `top`. */
+export type BridgeLayer = { toLocal: THREE.Matrix4; bottom: number; top: number; radiusX: number; radiusZ: number; alongX: number; alongZ: number };
+/** The cut widens a hole by a thousandth, and its circle is a polygon. */
+const BRIDGE_LAYER_SLACK = 0.02;
+
+/**
+ * The bridge layers of the counterbores that cut something in `source` (Discussion #3327), loose holes and those within
+ * groups: one print layer thick, on purpose. A group stretches its parts as a whole, so its stretch is part of the way
+ * into the bore's own frame, where the bore has its own measures.
+ */
+export function bridgeLayersOf(source: readonly WorkplaneShape[]): BridgeLayer[] {
+  const bridged = (shape: WorkplaneShape): boolean => (shape.groupedShapes?.length ? shape.groupedShapes.some(bridged) : shape.kind === "counterbore" && Boolean(shape.screwHoleBridge));
+  const layers: BridgeLayer[] = [];
+  const visit = (shape: WorkplaneShape, parent: THREE.Matrix4 | null, cuts: boolean) => {
+    if (shape.hidden || !bridged(shape)) return;
+    const toWorld = parent ? parent.clone().multiply(paintBodyMatrix(shape)) : paintBodyMatrix(shape);
+    const children = shape.groupedShapes;
+    if (children?.length) {
+      toWorld.multiply(new THREE.Matrix4().makeScale(...groupedContentScale(shape, localGroupBounds(children))));
+      // In a group that is a hole the solid parts cut and its holes leave material; one of nothing but holes is the body
+      // they make together. A bundle's parts stay by themselves: its holes cut, and every part does when it is one.
+      const bundle = shape.groupOperation === "bundle";
+      const allHoles = children.every((child) => child.hidden || child.hole);
+      const childCuts = (child: WorkplaneShape) => (bundle ? cuts || Boolean(child.hole) : allHoles ? cuts : Boolean(child.hole) !== cuts);
+      children.forEach((child) => visit(child, toWorld, childCuts(child)));
+      return;
+    }
+    if (!cuts) return;
+    const width = shape.width ?? shape.size;
+    const depth = shape.depth ?? shape.size;
+    const slot = shape.screwHoleSlot ? screwHoleSlotMeasures(width, depth) : null;
+    const top = shape.height - normalizeScrewHoleHeadDepth(shape.screwHoleHeadDepth, shape.height);
+    const radius = normalizeScrewHoleShaft(shape.screwHoleShaft, slot ? slot.head : width) / 2;
+    layers.push({
+      toLocal: toWorld.invert(),
+      bottom: top - normalizeScrewHoleBridge(shape.screwHoleBridge, shape.height, shape.screwHoleHeadDepth) - BRIDGE_LAYER_SLACK,
+      top: top + BRIDGE_LAYER_SLACK,
+      radiusX: radius + BRIDGE_LAYER_SLACK,
+      radiusZ: (slot ? radius : (radius * depth) / width) + BRIDGE_LAYER_SLACK,
+      alongX: slot?.alongX ? slot.length / 2 : 0,
+      alongZ: slot && !slot.alongX ? slot.length / 2 : 0,
+    });
+  };
+  source.forEach((shape) => visit(shape, null, Boolean(shape.hole)));
+  return layers;
+}
+
 /**
  * How thick the material is behind each place of a closed surface, and where it is thinner than `minimumWall`. From
  * the middle of each triangle, or of each piece of a large one, a ray goes into the material against the face's
@@ -161,7 +211,7 @@ export function measureThinWalls(
   positions: ArrayLike<number>,
   indices: ArrayLike<number>,
   minimumWall: number,
-  options: { owners?: ArrayLike<number>; minArea?: number; rayBudget?: number; skipOwners?: ReadonlySet<number>; footOwners?: ReadonlySet<number> } = {},
+  options: { owners?: ArrayLike<number>; minArea?: number; rayBudget?: number; skipOwners?: ReadonlySet<number>; footOwners?: ReadonlySet<number>; bridgeLayers?: readonly BridgeLayer[] } = {},
 ): ThinWallMeasurement {
   const minArea = options.minArea ?? PRINT_CHECK_MIN_THIN_AREA_MM2;
   const budget = options.rayBudget ?? PRINT_CHECK_RAY_BUDGET;
@@ -236,6 +286,14 @@ export function measureThinWalls(
   const thickness = new Float32Array(offsets[triangles]);
   const thinCount = new Uint32Array(triangles);
   const ray = new THREE.Ray();
+  // A counterbore's bridge layer is thin on purpose: a ray that stays within one is no thin wall.
+  const inBore = new THREE.Vector3();
+  const inLayer = (layer: BridgeLayer, point: THREE.Vector3) => {
+    inBore.copy(point).applyMatrix4(layer.toLocal);
+    return inBore.y >= layer.bottom && inBore.y <= layer.top
+      && Math.hypot(Math.max(0, Math.abs(inBore.x) - layer.alongX) / layer.radiusX, Math.max(0, Math.abs(inBore.z) - layer.alongZ) / layer.radiusZ) <= 1;
+  };
+  const inBridgeLayer = (from: THREE.Vector3, to: THREE.Vector3) => Boolean(options.bridgeLayers?.some((layer) => inLayer(layer, from) && inLayer(layer, to)));
   const wallTolerance = thinWallTolerance(minimumWall);
 
   const castTriangles = (bvh: MeshBVH, triList: Int32Array | null) => {
@@ -262,6 +320,7 @@ export function measureThinWalls(
         const coordMag = Math.max(Math.abs(ray.origin.x), Math.abs(ray.origin.y), Math.abs(ray.origin.z));
         const tolerance = Math.max(wallTolerance, coordMag * 2 ** -22);
         if (across >= minimumWall - tolerance) return;
+        if (inBridgeLayer(ray.origin, hit.point)) return;
         thickness[baseOffset + pieceIndex] = across;
         thinCount[tri] += 1;
       };
@@ -815,7 +874,7 @@ export async function checkPrint(source: readonly WorkplaneShape[], given: Parti
         const ribs = new Set(owners.flatMap((shape, index) => (isSupportRib(shape) ? [index] : [])));
         // A breakaway base's socket floor is one layer thick, on purpose (#1633).
         const onBase = new Set(owners.flatMap((shape, index) => (standsOnBreakawayBase(shape) ? [index] : [])));
-        const measured = measureThinWalls(positions, mesh.triVerts, result.minimumWallMm, { owners: triangleOwners(mesh, ownerOf), skipOwners: ribs, footOwners: onBase });
+        const measured = measureThinWalls(positions, mesh.triVerts, result.minimumWallMm, { owners: triangleOwners(mesh, ownerOf), skipOwners: ribs, footOwners: onBase, bridgeLayers: bridgeLayersOf(source) });
         result.thinWalls = {
           places: measured.places.map((place) => {
             const shape = owners[place.owner];

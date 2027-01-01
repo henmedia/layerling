@@ -156,6 +156,8 @@ Het profiel {{ui:bentTube.profileUChannel}} is een open goot voor een ledstrip, 
 
 {{ui:prop.channelDovetail}}: Klikt goten aan de uiteinden in elkaar: het begin krijgt een uitsparing in de bodem, het einde een staart die van boven in de uitsparing van de volgende goot valt. De buitenkant blijft glad en beide printen liggend zonder support. Een uitsparing heeft 18,5 mm rechte goot nodig aan het begin, een staart 9 mm aan het einde. {{ui:prop.channelDovetailGap}}: Ruimte per kant rond de staart: minder zit strakker, meer zit losser. Alleen de uitsparing verandert, dus elke staart past.
 
+{{ui:prop.channelBranch}}: Laat uit het midden van deze goot een tweede haaks vertrekken, als T-stuk. De aftakking eindigt glad, met een uitsparing of met een staart, en het deksel volgt. Spiegel de vorm voor de andere kant. {{ui:prop.channelBranchLength}}: Van het midden van de goot tot de opening van de aftakking.
+
 Bij een ronde buis met ronde opening verwijdt {{ui:prop.bellEnd}} het begin, het einde of beide tot een schuifmof voor een andere buis met dezelfde buitendiameter, met {{ui:prop.bellDepth}}, {{ui:prop.bellClearance}} (vanuit de gemeten printerspeling) en een 45°-aanslagkegel binnenin. De mof zit in het rechte uiteinde en bij {{ui:prop.tubeBoreHole}} snijdt de bredere opening mee. Met de mof omlaag zijn geen steunen nodig dankzij de 45°-kegel (bovenaan print ook); maak eerst een korte proefprint — geprinte verbindingen zijn niet gegarandeerd luchtdicht.
 
 ## Buiskoppelingen
@@ -590,6 +592,8 @@ Een slobgat geeft een onderdeel speling om het nog wat te verschuiven voordat de
 Een verzonken schroefkop ligt vlak met het oppervlak. Wil je hem dieper, stel dan {{ui:prop.screwHoleRecess}} in bij de {{ui:shape.countersink}} (Discussion #1531): boven de kegel zit dan een rechte kamer zo breed als de kop, zoveel millimeter diep, en de {{ui:prop.screwHoleLength}} telt die mee. Bij de {{ui:shape.doubleCountersink}} zit de kamer aan beide uiteinden. Bij 0 ligt de kop vlak zoals voorheen; een slobgat neemt hem ook aan, en het blijft een exact lichaam.
 
 Wil je de scherpe rand van een verzinking afhalen, stel dan {{ui:prop.screwHoleChamfer}} in bij de {{ui:shape.counterbore}} (Discussion #1632): de bovenkant van de verzinking opent dan onder 45 graden over zoveel millimeter. De afschuining ligt buiten de {{ui:prop.screwHoleHead}}, dus de schroefkop past nog, en ze blijft ondieper dan de {{ui:prop.screwHoleHeadDepth}}. Bij 0 blijft de rand scherp zoals voorheen; een sleufgat neemt haar ook aan, en het blijft een exact lichaam.
+
+Ligt de kant met de schroefkop op het printbed? Zet dan {{ui:prop.screwHoleBridge}} aan bij de {{ui:shape.counterbore}}: tussen de brede uitsparing en de smalle schacht blijft een gesloten laag staan. De printer overspant daarmee de uitsparing, binnenin is geen ondersteuning nodig en de schacht begint pas erboven. Prik de laag na het printen door met een boor of de schroef. Zet {{ui:prop.screwHoleBridgeThickness}} op de laaghoogte in je slicer. De laag gaat van de schacht af; {{ui:prop.screwHoleHeadDepth}} en {{ui:prop.screwHoleLength}} blijven gelijk.
 
 Cilinderkopschroeven worden verkocht op de lengte onder de kop, verzonken schroeven op de lengte met kop. Daarom heeft de {{ui:shape.counterbore}} een tweede veld, {{ui:prop.screwHoleLengthBelowHead}} (Discussion #1670): vul daar de lengte van de schroef in, en de {{ui:prop.screwHoleHeadDepth}} komt erbij voor de {{ui:prop.screwHoleLength}}. Een schroef M3 × 12 met een kamer van 3,2 mm geeft een gat van 15,2 mm. De verzinking houdt haar ene lengte.
 

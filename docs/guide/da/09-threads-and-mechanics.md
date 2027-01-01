@@ -156,6 +156,8 @@ Profilen {{ui:bentTube.profileUChannel}} er en åben kanal til en LED-strip, LED
 
 {{ui:prop.channelDovetail}}: Klikker kanaler sammen i enderne: starten får et leje i bunden, slutningen en hale, der falder ned i den næste kanals leje ovenfra. Ydersiden forbliver glat, og begge printes liggende uden støtte. Et leje kræver 18,5 mm lige kanal i starten, en hale 9 mm i slutningen. {{ui:prop.channelDovetailGap}}: Spillerum på hver side af halen: mindre sidder strammere, mere sidder løsere. Kun lejet ændres, så enhver hale passer.
 
+{{ui:prop.channelBranch}}: Lader en anden kanal gå ud fra midten af denne i en ret vinkel, som et T-stykke. Afgreningen ender glat, med et leje eller med en hale, og låget følger med. Spejl formen for den anden side. {{ui:prop.channelBranchLength}}: Fra midten af kanalen til afgreningens åbning.
+
 På et rundt rør med rund åbning udvider {{ui:prop.bellEnd}} starten, slutningen eller begge til en skydemuffe for et rør med samme udvendige diameter, med {{ui:prop.bellDepth}}, {{ui:prop.bellClearance}} (fra printerens målte spillerum) og en 45° stopkegle indvendigt. Muffen ligger i det lige endestykke, og med {{ui:prop.tubeBoreHole}} skærer dens bredere boring også med. Med muffen nedad behøves ingen støtter takket være 45°-keglen (opad printer også); lav et kort prøvetryk først — printede samlinger er ikke garanteret lufttætte.
 
 ## Rørfittings
@@ -591,6 +593,8 @@ Et langhul giver en del plads til at blive flyttet lidt, før skruen spændes, s
 Et undersænket skruehoved flugter med overfladen. Skal det sidde dybere, så indstil {{ui:prop.screwHoleRecess}} på {{ui:shape.countersink}} (Discussion #1531): Over keglen sidder der så en lige lomme i hovedets bredde, så mange millimeter dyb, og {{ui:prop.screwHoleLength}} medregner den. På {{ui:shape.doubleCountersink}} er lommen i begge ender. Ved 0 flugter hovedet som før; et langhul tager den også, og det forbliver et eksakt legeme.
 
 Vil du tage den skarpe kant af en forsænkning, så indstil {{ui:prop.screwHoleChamfer}} på {{ui:shape.counterbore}} (Discussion #1632): toppen af lommen åbner sig så i 45 grader med så mange millimeter. Affasningen ligger uden for {{ui:prop.screwHoleHead}}, så skruehovedet stadig passer, og den forbliver lavere end {{ui:prop.screwHoleHeadDepth}}. Ved 0 forbliver kanten skarp som før; et langhul tager den også, og det forbliver et eksakt legeme.
+
+Ligger siden med skruehovedet på printpladen? Så slå {{ui:prop.screwHoleBridge}} til på {{ui:shape.counterbore}}: et lukket lag bliver stående mellem den brede lomme og det smalle skaft. Printeren spænder det over lommen, så der ikke skal bruges støtte indeni, og skaftet begynder først oven på det. Stik laget igennem med et bor eller skruen efter print. Sæt {{ui:prop.screwHoleBridgeThickness}} til laghøjden i din slicer. Laget tages fra skaftet; {{ui:prop.screwHoleHeadDepth}} og {{ui:prop.screwHoleLength}} er uændrede.
 
 Skruer med cylinderhoved sælges efter længden under hovedet, undersænkede skruer efter længden med hoved. Derfor har {{ui:shape.counterbore}} et andet felt, {{ui:prop.screwHoleLengthBelowHead}} (Discussion #1670): skriv skruens længde der, så lægges {{ui:prop.screwHoleHeadDepth}} til og giver {{ui:prop.screwHoleLength}}. En M3 × 12-skrue med en lomme på 3,2 mm giver et hul på 15,2 mm. Den koniske undersænkning beholder sin ene længde.
 

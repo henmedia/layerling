@@ -156,6 +156,8 @@ G サイズは ISO 228-1 に沿ったウィット規格の平行管用ねじで�
 
 {{ui:prop.channelDovetail}}：チャンネルどうしを端ではめ込みます。始端は底に受け、終端はテールになり、テールは次のチャンネルの受けに上から入ります。外側は平らなままで、どちらもサポートなしで寝かせて印刷できます。受けには始端に 18.5 mm、テールには終端に 9 mm のまっすぐなチャンネルが必要です。{{ui:prop.channelDovetailGap}}：テールの片側ごとのすき間です。小さいほどきつく、大きいほどゆるくなります。変わるのは受けだけなので、どのテールも合います。
 
+{{ui:prop.channelBranch}}：このチャンネルの中央から直角にもう1本が分かれ、T字ピースになります。分岐の端は平ら、受け、テールから選べ、ふたも合わせて変わります。反対側へは形状を反転してください。{{ui:prop.channelBranchLength}}：チャンネルの中央から分岐の開口までの長さです。
+
 外側・内側ともに円形のパイプでは、{{ui:prop.bellEnd}} で始端・終端・両端を同じ外径のパイプが入る受け口ソケットに広げられます。{{ui:prop.bellDepth}} と {{ui:prop.bellClearance}}（プリンターの実測クリアランスが初期値）を備え、内側に45°のストッパー円錐があります。受け口は直線端部に収まり、{{ui:prop.tubeBoreHole}} がオンのときは広がった内径も一緒にくり抜きます。受け口を下向きに置けば45°円錐によりサポート不要で印刷でき、上向きでも印刷できます。まず短い試作品で嵌合を確認してください（気密性は保証されません）。
 
 ## 配管継手
@@ -591,6 +593,8 @@ Raspberry Pi ボードでは、microSD カードスロットも左はしのコ�
 皿ねじの頭はふつう表面と平らにそろいます。もっと奥へ沈めたいときは、{{ui:shape.countersink}}で{{ui:prop.screwHoleRecess}}を設定してください（Discussion #1531）。円すいの上に頭と同じ幅のまっすぐな穴がその mm ぶんだけ乗り、{{ui:prop.screwHoleLength}}にもその深さが含まれます。{{ui:shape.doubleCountersink}}では両はしに付きます。0 にするとこれまでどおり面とそろい、長穴でも使えて正確なボディのままです。
 
 座ぐりのふちの鋭い角を取りたいときは、{{ui:shape.counterbore}}で{{ui:prop.screwHoleChamfer}}を設定してください（Discussion #1632）。くぼみの上端が 45° でその mm ぶんだけ外へ開きます。面取りは{{ui:prop.screwHoleHead}}の外側に付くのでねじ頭はそのまま入り、{{ui:prop.screwHoleHeadDepth}}より浅く保たれます。0 にするとこれまでどおり鋭いふちのままで、長穴でも使えて正確なボディのままです。
+
+ねじの頭側を造形プレートに向けて印刷しますか？その場合は{{ui:shape.counterbore}}で{{ui:prop.screwHoleBridge}}をオンにしてください。広いくぼみと細い軸の間に、閉じた層が1枚残ります。プリンターはこの層をくぼみの上にかけ渡すので、内部にサポートは要らず、軸はその上から始まります。印刷後、ドリルかねじで層を突き破ってください。{{ui:prop.screwHoleBridgeThickness}}はスライサーの積層ピッチに合わせます。層の分だけ軸が短くなり、{{ui:prop.screwHoleHeadDepth}}と{{ui:prop.screwHoleLength}}は変わりません。
 
 六角穴付きボルトは頭の下からの長さで売られており、皿ねじは頭を含めた全長で売られています。そこで{{ui:shape.counterbore}}には 2 つ目の項目である{{ui:prop.screwHoleLengthBelowHead}}があります（Discussion #1670）。そこにねじの長さを入れると、{{ui:prop.screwHoleHeadDepth}}が足されて{{ui:prop.screwHoleLength}}になります。M3 × 12 のねじに 3.2 mm の座ぐりを付けると、穴の全長は 15.2 mm になります。皿穴は 1 つの長さのままです。
 

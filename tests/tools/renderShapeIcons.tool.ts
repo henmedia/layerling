@@ -960,6 +960,28 @@ describe("palette icons", () => {
         build: () => createBentTubeGeometry({ ...fields, ...natural }),
       });
     }
+    {
+      const fields = {
+        bentTubeProfile: "uChannel" as const,
+        bentTubeSize: 11,
+        bentTubeProfileWidth: 20,
+        bentTubeWall: 2,
+        bentTubeQuality: 48,
+        bentTubeSegments: [{ length: 60, bendAngle: 0, bendRadius: 15, roll: 0 }],
+        channelDovetail: "both" as const,
+        channelBranch: "tail" as const,
+        channelBranchLength: 30,
+      };
+      const natural = bentTubeNaturalDimensions(fields);
+      render({
+        name: "apps/web/public/assets/editor/shape-icons-gray/channelTee.png",
+        height: natural.height,
+        lay: false,
+        azimuth: 215,
+        elevation: 38,
+        build: () => createBentTubeGeometry({ ...fields, ...natural }),
+      });
+    }
   // Every icon in one go: well past the default five seconds on a busy machine.
   }, 60_000);
 });

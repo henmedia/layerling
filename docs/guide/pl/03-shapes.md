@@ -101,6 +101,7 @@ Wszystkie kształty z każdym ustawieniem, jego zakresem i działaniem znajdują
 | {{ui:shape.loft}} | Płynne przejście między dwoma różnymi przekrojami, na przykład z kwadratu na koło w przejściówkach do węży. Ustaw {{ui:prop.loftWall}} dla pustego kanału i {{ui:prop.loftSmooth}} dla miękkiego łuku S. |
 | {{ui:shape.tube}} | Prosta pusta rura lub tuleja o przekroju okrągłym, kwadratowym, sześciokątnym albo ośmiokątnym. Wpisz dowolne dwie wartości z {{ui:prop.outerDiameter}}, {{ui:prop.innerDiameter}} i {{ui:prop.bentTubeWall}}, a trzecia wyliczy się sama. |
 | {{ui:shape.bentTube}} | Rura lub korytko U złożone z maksymalnie dwunastu prostych odcinków i łuków na kanały oraz trasy kabli. Korytko U może też dostać {{ui:prop.uChannelLid}}. |
+| {{ui:shape.channelTee}} | Korytko U z odgałęzieniem i końcami na jaskółczy ogon, które zatrzaskują się na innych korytkach. {{ui:prop.channelBranch}} na prostym korytku U daje tę samą część. |
 | {{ui:shape.pipeFitting}} | Kolanko (15° do 180°), złączka, trójnik T lub Y (30° do 60°) do odciągu i adapterów węży, z kielichem ({{ui:pipeFitting.connection.socket}}) lub króćcem ({{ui:pipeFitting.connection.spigot}}) na każdym końcu. |
 | {{ui:shape.vase}} | Naczynie o własnym obrysie, żebrach, skręceniu i wzorach powierzchni na wazony i koszyki. Włącz {{ui:prop.vaseVaseMode}}, aby drukować spiralnie jedną ścianką. |
 | {{ui:vase.purposePot}} | Doniczka z otworami {{ui:prop.vaseDrainHoles}} w dnie oraz opcjonalnie dopasowanym elementem {{ui:prop.vaseSaucer}}, wkładem lub uchwytem ściennym. |

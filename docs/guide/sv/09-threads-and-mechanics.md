@@ -156,6 +156,8 @@ Profilen {{ui:bentTube.profileUChannel}} är en öppen kanal för en LED-list, L
 
 {{ui:prop.channelDovetail}}: Klickar ihop kanaler i ändarna: starten får ett urtag i botten, slutet en stjärt som går ner i nästa kanals urtag uppifrån. Utsidan förblir slät och båda skrivs ut liggande utan stöd. Ett urtag behöver 18,5 mm rak kanal i början, en stjärt 9 mm i slutet. {{ui:prop.channelDovetailGap}}: Spel på var sida om stjärten: mindre sitter stramare, mer sitter lösare. Bara urtaget ändras, så alla stjärtar passar.
 
+{{ui:prop.channelBranch}}: Låter en andra kanal gå ut från mitten av den här i rät vinkel, som ett T-stycke. Avgreningen slutar slätt, med ett urtag eller med en stjärt, och locket följer med. Spegla formen för andra sidan. {{ui:prop.channelBranchLength}}: Från kanalens mitt till avgreningens öppning.
+
 För ett runt rör med rund öppning vidgar {{ui:prop.bellEnd}} start, slut eller båda till en insticksmuff för ett annat rör med samma ytterdiameter, med {{ui:prop.bellDepth}}, {{ui:prop.bellClearance}} (från skrivarens uppmätta spel) och en 45° stoppkona inuti. Muffen ligger i det raka ändstycket och med {{ui:prop.tubeBoreHole}} skär även den vidare öppningen ut vid gruppering. Med muffen nedåt behövs inga stöd tack vare 45°-konan (uppåt fungerar också); provskriv en kort bit först — utskrivna fogar är inte garanterat lufttäta.
 
 ## Rörkopplingar
@@ -591,6 +593,8 @@ Ett långhål lämnar en del utrymme att flyttas lite innan skruven dras åt, f�
 En försänkt skruvskalle slutar i nivå med ytan. För att sänka ned den djupare ställer du in {{ui:prop.screwHoleRecess}} på {{ui:shape.countersink}} (Diskussion #1531): en rak ficka lika bred som skallen sitter då ovanför konen, så många millimeter djup, och {{ui:prop.screwHoleLength}} inkluderar den. På {{ui:shape.doubleCountersink}} finns fickan i båda ändar. Vid 0 ligger skallen i plan som förr; ett långhål tar den också, och det förblir en exakt kropp.
 
 För att ta bort den vassa kanten runt en planförsänknings mynning ställer du in {{ui:prop.screwHoleChamfer}} på {{ui:shape.counterbore}} (Diskussion #1632): fickans topp öppnar då i 45 grader med så många millimeter. Fasen ligger utanför {{ui:prop.screwHoleHead}} så att skruvskallen fortfarande passar, och den förblir grundare än {{ui:prop.screwHoleHeadDepth}}. Vid 0 förblir kanten skarp som förr; ett långhål tar den också, och det förblir en exakt kropp.
+
+Ligger sidan med skruvhuvudet mot byggplattan? Slå då på {{ui:prop.screwHoleBridge}} på {{ui:shape.counterbore}}: ett slutet lager blir kvar mellan den breda fickan och det smala skaftet. Skrivaren spänner det över fickan, så inga stöd behövs inuti, och skaftet börjar först ovanpå det. Stick igenom lagret med en borr eller skruven efter utskriften. Ställ in {{ui:prop.screwHoleBridgeThickness}} på lagerhöjden i din slicer. Lagret tas från skaftet; {{ui:prop.screwHoleHeadDepth}} och {{ui:prop.screwHoleLength}} är oförändrade.
 
 Skruvar med cylindriskt huvud säljs efter längden under skallen, försänkta skruvar efter längden med skalle. Därför har {{ui:shape.counterbore}} ett andra fält, {{ui:prop.screwHoleLengthBelowHead}} (Diskussion #1670): skriv skruvens längd där, så läggs {{ui:prop.screwHoleHeadDepth}} till och ger {{ui:prop.screwHoleLength}}. En skruv M3 × 12 med en försänkning på 3,2 mm ger ett hål på 15,2 mm. Den koniska försänkningen behåller sin enda längd.
 

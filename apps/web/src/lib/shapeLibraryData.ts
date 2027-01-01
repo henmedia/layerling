@@ -35,7 +35,7 @@ export type ShapeLibrarySectionId =
  */
 export const SHAPE_LIBRARY_SECTIONS: readonly { id: Exclude<ShapeLibrarySectionId, "other">; shapes: readonly string[] }[] = [
   { id: "basic", shapes: ["box", "roundedBox", "cylinder", "shapedCylinder", "slot", "ellipse", "polygon", "wedge", "cove", "profileBar", "sphere", "cone", "curvedCone", "pyramid", "trapezohedron", "gemstone", "roof", "round-roof", "half-sphere", "paraboloid", "head", "egg", "torus", "sector", "arrow"] },
-  { id: "vessels", shapes: ["loft", "tube", "bentTube", "pipeFitting", "vase", "planter", "lampshade"] },
+  { id: "vessels", shapes: ["loft", "tube", "bentTube", "channelTee", "pipeFitting", "vase", "planter", "lampshade"] },
   { id: "holes", shapes: ["counterbore", "countersink", "teardrop", "port", "keyhole", "threadInsert", "magnetPocket", "drillJig"] },
   { id: "connections", shapes: ["thread", "washer", "finishingWasher", "turningKnob", "hinge", "foldingHandle", "dovetail", "pipeClamp"] },
   { id: "enclosure", shapes: ["screwBoss", "snapFit", "latch", "rib", "panelScale"] },
@@ -85,6 +85,7 @@ export const SHAPE_LIBRARY_SECTION_LABELS: Record<ShapeLibrarySectionId, Message
 
 export const SHAPE_LABEL_KEYS: Record<string, MessageKey> = {
   planter: "vase.purposePot",
+  channelTee: "shape.channelTee",
   lampshade: "prop.vaseLamp",
   skadisBin: "shape.skadisBin",
   skadisCup: "shape.skadisCup",

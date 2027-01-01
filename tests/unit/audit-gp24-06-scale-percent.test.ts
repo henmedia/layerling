@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { scaleShapesByPercent, worldBoxOfShapes } from "@/lib/scaleByPercent";
 import { makeShapeFromAsset, toolbarShapeAssets } from "@/lib/shapeCatalog";
 import { canonicalizeShape, shapeDepth, shapeWidth } from "@/lib/workplaneShapes";
+import { MAX_THREAD_DIAMETER } from "@/lib/threadDiameterLimits";
 import type { WorkplaneShape } from "@/types/layerling";
 
 function grounded(shape: WorkplaneShape, targetMinY = 0): WorkplaneShape {
@@ -64,7 +65,7 @@ describe("Audit gp24-06: scaleShapesByPercent bottom anchor for clamped/snapped 
     expect(worldBoxOfShapes([afterTop]).min.y).toBeCloseTo(50, 4);
   });
 
-  it("keeps a lying Thread on the build plate when scaling clamps to min (1 mm) or max (160 mm) diameter", () => {
+  it("keeps a lying Thread on the build plate when scaling clamps to min (1 mm) or max (500 mm) diameter", () => {
     const small = grounded(makeThread({ threadDiameter: 6, rotationX: 90 }), 0);
     const down = scaleShapesByPercent([small], 10, "each", () => 2000);
     expect(down.ok).toBe(true);
@@ -73,21 +74,22 @@ describe("Audit gp24-06: scaleShapesByPercent bottom anchor for clamped/snapped 
     expect(afterDown.threadDiameter).toBeCloseTo(1, 5);
     expect(worldBoxOfShapes([afterDown]).min.y).toBeCloseTo(0, 4);
 
-    const large = grounded(makeThread({ threadDiameter: 100, rotationX: 90 }), 0);
-    const up = scaleShapesByPercent([large], 200, "each", () => 2000);
+    // A new thread is five times as long as it is wide: 300 mm doubled is 3000 mm long, so the size cap is raised.
+    const large = grounded(makeThread({ threadDiameter: 300, rotationX: 90 }), 0);
+    const up = scaleShapesByPercent([large], 200, "each", () => 5000);
     expect(up.ok).toBe(true);
     if (!up.ok) return;
     const afterUp = canonicalizeShape({ ...large, ...up.patches[0].patch });
-    expect(afterUp.threadDiameter).toBeCloseTo(160, 5);
+    expect(afterUp.threadDiameter).toBeCloseTo(MAX_THREAD_DIAMETER, 5);
     expect(worldBoxOfShapes([afterUp]).min.y).toBeCloseTo(0, 4);
 
     // Hex-head screw hitting max diameter clamp stays grounded after canonicalizeShape.
-    const screw = grounded(makeThread({ threadRole: "screw", threadHead: "hex", threadDiameter: 100, rotationX: 90 }), 0);
-    const screwUp = scaleShapesByPercent([screw], 200, "each", () => 2000);
+    const screw = grounded(makeThread({ threadRole: "screw", threadHead: "hex", threadDiameter: 300, rotationX: 90 }), 0);
+    const screwUp = scaleShapesByPercent([screw], 200, "each", () => 5000);
     expect(screwUp.ok).toBe(true);
     if (!screwUp.ok) return;
     const afterScrew = canonicalizeShape({ ...screw, ...screwUp.patches[0].patch });
-    expect(afterScrew.threadDiameter).toBeCloseTo(160, 5);
+    expect(afterScrew.threadDiameter).toBeCloseTo(MAX_THREAD_DIAMETER, 5);
     expect(worldBoxOfShapes([afterScrew]).min.y).toBeCloseTo(0, 4);
   });
 

@@ -1630,6 +1630,8 @@ export function workplaneShapesEqual(a: WorkplaneShape, b: WorkplaneShape) {
     a.bellClearance === b.bellClearance &&
     a.channelDovetail === b.channelDovetail &&
     a.channelDovetailGap === b.channelDovetailGap &&
+    a.channelBranch === b.channelBranch &&
+    a.channelBranchLength === b.channelBranchLength &&
     (a.bellCut === b.bellCut || (Boolean(a.bellCut) && Boolean(b.bellCut) && a.bellCut!.end === b.bellCut!.end && a.bellCut!.pipeRadius === b.bellCut!.pipeRadius && a.bellCut!.bellRadius === b.bellCut!.bellRadius && a.bellCut!.coneStart === b.bellCut!.coneStart && a.bellCut!.coneEnd === b.bellCut!.coneEnd)) &&
     a.tClipSeatWall === b.tClipSeatWall &&
     a.washer === b.washer &&
@@ -2121,6 +2123,7 @@ export function workplaneShapesEqual(a: WorkplaneShape, b: WorkplaneShape) {
     Boolean(a.screwHoleSlot) === Boolean(b.screwHoleSlot) &&
     (a.screwHoleRecess ?? 0) === (b.screwHoleRecess ?? 0) &&
     (a.screwHoleChamfer ?? 0) === (b.screwHoleChamfer ?? 0) &&
+    (a.screwHoleBridge ?? 0) === (b.screwHoleBridge ?? 0) &&
     a.portProfile === b.portProfile &&
     a.portClearance === b.portClearance &&
     a.cornerFillet === b.cornerFillet &&

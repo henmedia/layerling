@@ -156,6 +156,8 @@ G 규격은 물, 가스, 유압 및 공압 피팅에 쓰이는 ISO 228-1 평행 
 
 {{ui:prop.channelDovetail}}: 채널을 끝끼리 끼워 맞춥니다. 시작 쪽은 바닥에 홈이, 끝 쪽은 다음 채널의 홈에 위에서 들어가는 테일이 생깁니다. 바깥면은 매끈하게 유지되고, 둘 다 서포트 없이 눕혀서 출력됩니다. 홈에는 시작 쪽에 곧은 채널 18.5 mm, 테일에는 끝 쪽에 9 mm가 필요합니다. {{ui:prop.channelDovetailGap}}: 테일 양옆의 유격입니다. 작을수록 빡빡하고 클수록 헐겁습니다. 홈만 바뀌므로 어떤 테일이든 맞습니다.
 
+{{ui:prop.channelBranch}}: 이 채널의 가운데에서 직각으로 두 번째 채널이 갈라져 T자 조각이 됩니다. 가지 끝은 평평한 끝, 홈, 테일 중에서 고르며 덮개도 따라갑니다. 반대쪽은 도형을 대칭으로 뒤집으세요. {{ui:prop.channelBranchLength}}: 채널 가운데에서 가지 입구까지의 길이입니다.
+
 바깥과 안쪽이 모두 원형인 파이프에서는 {{ui:prop.bellEnd}}으로 시작, 끝 또는 양쪽을 같은 바깥지름 파이프가 들어가는 소켓으로 넓힐 수 있어요. {{ui:prop.bellDepth}}, {{ui:prop.bellClearance}}(프린터 측정 유격에서 시작)와 안쪽 45° 스토퍼 원뿔이 포함되며, 소켓은 직선 끝 구간 안에 자리 잡고 {{ui:prop.tubeBoreHole}} 사용 시 넓어진 구멍도 함께 잘라내요. 소켓을 아래로 두면 45° 원뿔 덕분에 서포트 없이 출력할 수 있고 위쪽도 출력돼요. 먼저 짧게 시험 출력해 확인하세요(기밀은 보장되지 않아요).
 
 ## 파이프 피팅
@@ -591,6 +593,8 @@ Raspberry Pi 보드에서는 microSD 카드 슬롯 역시 보드 아래쪽(Zero 
 접시머리 나사의 머리는 보통 표면과 나란히 맞물립니다. 나사 머리를 표면보다 더 깊숙이 묻고 싶다면 {{ui:shape.countersink}} 도형에서 {{ui:prop.screwHoleRecess}} 값을 설정하세요. 그러면 원뿔 위쪽에 머리 지름과 같은 폭의 수직 원통 포켓이 입력한 밀리미터 깊이만큼 추가되며, {{ui:prop.screwHoleLength}} 값에 이 깊이가 포함됩니다. {{ui:shape.doubleCountersink}} 도형에서는 양쪽 끝 모두에 포켓이 생깁니다. 값이 0이면 기존처럼 표면과 나란히 끝나며, 장공 구멍에도 적용할 수 있고 정밀 바디로 유지됩니다.
 
 카운터보어 구멍 가장자리의 날카로운 모서리를 다듬으려면 {{ui:shape.counterbore}} 도형에서 {{ui:prop.screwHoleChamfer}} 값을 설정하세요. 그러면 포켓 입구가 입력한 밀리미터만큼 45°로 열립니다. 모따기는 {{ui:prop.screwHoleHead}} 바깥쪽으로 넓어지므로 나사 머리가 들어가는 데 지장이 없으며, {{ui:prop.screwHoleHeadDepth}} 값보다 깊어지지 않도록 제한됩니다. 값이 0이면 날카로운 모서리가 유지되며, 장공 구멍에도 적용할 수 있고 정밀 바디로 유지됩니다.
+
+나사 머리 쪽이 출력 베드에 놓이나요? 그러면 {{ui:shape.counterbore}} 도형에서 {{ui:prop.screwHoleBridge}} 옵션을 켜세요. 넓은 홈과 좁은 축 사이에 막힌 레이어가 남습니다. 프린터가 이 레이어로 홈 위를 이어 안쪽에 서포트가 필요 없고, 축은 그 위에서 시작합니다. 출력 후 드릴이나 나사로 레이어를 뚫으세요. {{ui:prop.screwHoleBridgeThickness}} 값은 슬라이서의 레이어 높이에 맞추세요. 레이어는 축에서 빠지며 {{ui:prop.screwHoleHeadDepth}} 및 {{ui:prop.screwHoleLength}} 값은 그대로입니다.
 
 소켓 헤드 캡 스크류(렌치 볼트)는 머리 아래 길이로 팔리는 반면 접시머리 나사는 머리까지 포함한 전체 길이로 팔립니다. 그래서 {{ui:shape.counterbore}} 도형에는 두 번째 길이 입력 필드인 {{ui:prop.screwHoleLengthBelowHead}} 항목이 있습니다. 여기에 나사의 규격 길이를 입력하면 {{ui:prop.screwHoleHeadDepth}} 값이 더해져 전체 {{ui:prop.screwHoleLength}} 길이가 자동 계산됩니다. 예를 들어 3.2 mm 포켓 깊이에 M3 × 12 나사를 넣으면 구멍 전체 길이는 15.2 mm가 됩니다. 카운터싱크는 원래대로 하나의 길이 필드만 씁니다.
 

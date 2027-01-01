@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { NAVLIB_REACH, type NavlibModel } from "@/lib/navlib";
 import type { SpaceMouseInvert } from "@/lib/spaceMouse";
 import { noteSpaceMouseDriverFrame, spaceMouseReportRecording } from "@/lib/spaceMouseReport";
+import { createDriverSpeedWatch } from "@/lib/spaceMouseTooFast";
 
 /**
  * The 3D view as 3DxWare sees it (see `navlib.ts`): the camera, the model's box, the selection's box and hit
@@ -49,6 +50,8 @@ export type NavlibCameraHost = {
   changed(): void;
   /** 3DxWare's pivot marker: where, or null to hide it. */
   showPivot(position: THREE.Vector3 | null): void;
+  /** 3DxWare flies the camera (its modes other than Object Mode), or moves the view far too fast. */
+  tooFast?(): void;
   /** 3DxWare starts or stops moving the view. */
   moving(active: boolean): void;
 };
@@ -58,7 +61,7 @@ export type NavlibCameraHost = {
  * and the directions ticked as reversed go the other way: shifting sideways and up or down on the screen, zooming
  * (forward and back), tilting and twisting.
  */
-export type NavlibMotion = { speed: number; invert: SpaceMouseInvert };
+export type NavlibMotion = { speed: number; invert: SpaceMouseInvert; /** A tilt ends at straight down and straight up, as with the mouse. */ stopAtTop?: boolean };
 
 /** Each part's factor: the speed, negative where it is reversed. */
 export function navlibMotionFactors(motion: NavlibMotion | null | undefined) {
@@ -72,12 +75,6 @@ export function navlibMotionFactors(motion: NavlibMotion | null | undefined) {
     twist: way(motion?.invert.twist),
   };
 }
-
-/**
- * 3DxWare's pan and zoom steps are roughly an order of magnitude larger than the direct WebHID path's (#2257),
- * so cap-driven pan and zoom are damped to 1/5 on top of the speed slider.
- */
-export const NAVLIB_PAN_ZOOM_SCALE = 1 / 5;
 
 const IDENTITY = Object.freeze([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]);
 const PLANE_UP = Object.freeze([0, 1, 0, 0]);
@@ -99,6 +96,10 @@ function isVector(value: unknown): value is [number, number, number] {
 
 function isMatrix(value: unknown): value is number[] {
   return Array.isArray(value) && value.length === 16 && value.every((entry) => typeof entry === "number" && Number.isFinite(entry));
+}
+
+function finiteQuaternion(q: THREE.Quaternion) {
+  return Number.isFinite(q.x) && Number.isFinite(q.y) && Number.isFinite(q.z) && Number.isFinite(q.w);
 }
 
 /**
@@ -136,13 +137,20 @@ function squareFace(rotation: THREE.Quaternion): NavlibViewFace | null {
  * The tilt is the signed angle `elevation` of the camera's back (the way it looks from) from straight up, in the
  * plane square to its level right: 0 looks straight down, a half turn straight up, and below 0 is upside down.
  * `scale` multiplies the tilt and the twist (the settings' speed, negative for a reversed direction).
+ *
+ * `guide` (see `createTwistGuide`) says what becomes of a twist near straight down and up; without it a twist counts in
+ * full, the way the view's own up points. `stopAtTop` ends a tilt at straight down and straight up.
  */
 export function turntableTurn(
   before: THREE.Quaternion,
   sent: THREE.Quaternion,
   scale: { tilt: number; twist: number } = { tilt: 1, twist: 1 },
   from: THREE.Quaternion = before,
+  { guide, stopAtTop = false }: { guide?: ReturnType<typeof createTwistGuide>; stopAtTop?: boolean } = {},
 ) {
+  if (!finiteQuaternion(before) || !finiteQuaternion(sent) || !finiteQuaternion(from) || !Number.isFinite(scale.tilt) || !Number.isFinite(scale.twist)) {
+    return { orientation: new THREE.Quaternion(Number.NaN, Number.NaN, Number.NaN, Number.NaN), upsideDown: false };
+  }
   const turn = sent.w < 0 ? new THREE.Quaternion(-sent.x, -sent.y, -sent.z, -sent.w) : sent.clone();
   const half = Math.acos(Math.min(1, turn.w));
   const sine = Math.sin(half);
@@ -159,18 +167,24 @@ export function turntableTurn(
   const refRight = from === before ? right : new THREE.Vector3(1, 0, 0).applyQuaternion(from);
   const refUp = new THREE.Vector3(0, 1, 0).applyQuaternion(from);
   const refBack = from === before ? back : new THREE.Vector3(0, 0, 1).applyQuaternion(from);
-  const flip = from === before ? (elevation < 0 ? -1 : 1) : (refUp.y < 0 ? -1 : 1);
   const upTurn = axis.dot(refUp);
   const rollTurn = axis.dot(refBack);
   // A twist about the world's vertical (3DxWare with horizon locked) keeps the camera's right level before and after.
-  // Otherwise use only the screen-up component so a roll about the line of sight does not spin the view; upside down
-  // the screen's up points the other way round the vertical, so it counts the other way.
+  // Otherwise use only the screen-up component so a roll about the line of sight does not spin the view.
   const afterRight = refRight.clone().applyQuaternion(sent);
   const levelTol = 0.01 * Math.hypot(upTurn, rollTurn);
   const worldTwist = Math.abs(refRight.y) <= levelTol && Math.abs(afterRight.y) <= levelTol;
-  const around = scale.twist * (worldTwist ? axis.dot(WORLD_UP) : flip * upTurn);
-  const tilt = scale.tilt * axis.dot(refRight);
+  const capTwist = worldTwist ? axis.dot(WORLD_UP) : upTurn;
+  const capTilt = axis.dot(refRight);
+  const twist = guide
+    ? guide.twist(before, elevation, capTilt, capTwist, performance.now(), worldTwist)
+    : worldTwist
+      ? capTwist
+      : (elevation < 0 ? -1 : 1) * capTwist;
+  const around = scale.twist * twist;
+  const tilt = scale.tilt * capTilt;
   let next = elevation + tilt;
+  if (stopAtTop && elevation >= 0) next = Math.min(Math.PI - POLE_GAP, Math.max(POLE_GAP, next));
   next = Math.atan2(Math.sin(next), Math.cos(next));
   if (Math.abs(next) < POLE_GAP) next = tilt >= 0 ? POLE_GAP : -POLE_GAP;
   else if (Math.abs(next) > Math.PI - POLE_GAP) next = tilt >= 0 ? -(Math.PI - POLE_GAP) : Math.PI - POLE_GAP;
@@ -179,7 +193,68 @@ export function turntableTurn(
   const nextBack = WORLD_UP.clone().multiplyScalar(Math.cos(next)).addScaledVector(sideways, Math.sin(next));
   const nextUp = nextBack.clone().cross(nextRight);
   const orientation = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(nextRight, nextUp, nextBack));
+  guide?.moved(orientation, next, capTilt, twist);
   return { orientation, upsideDown: next < 0 };
+}
+
+/** How far back the cap's tilt and twist count for which of the two is meant, in milliseconds. */
+const MEANT_MS = 150;
+/** The twist, in shares of the tilt, below which it is the hand's own slip and above which it is meant. */
+const SLIP_TWIST = 0.7;
+const MEANT_TWIST = 1.4;
+
+/**
+ * What becomes of a twist of the cap near straight down and straight up, where a turn round the vertical is a roll on
+ * the screen. Nobody tilts a cap without twisting it a little, and that little rolled the view at every pass over the
+ * top. So while the cap mostly tilts there, the twist fades out; a twist that is meant counts in full.
+ *
+ * And which way round the vertical it goes: seen from the side, a view upside down needs the other way, so the model
+ * follows the cap on the screen. Changed right at the top, that turned a twist round in the middle of a movement and the
+ * plate spun back (#3225). So the way stays while the view looks steeply down or up, and changes only on leaving there
+ * and while the cap does not twist the view.
+ */
+export function createTwistGuide() {
+  let side: 1 | -1 = 1;
+  let last: THREE.Quaternion | null = null;
+  let tilted = 0;
+  let twisted = 0;
+  let at = -Infinity;
+  const own = (elevation: number): 1 | -1 => (elevation < 0 ? -1 : 1);
+  return {
+    /** Starts anew on the next step (e.g. after a view button jump). */
+    reset() {
+      last = null;
+      tilted = 0;
+      twisted = 0;
+      at = -Infinity;
+    },
+    /** The twist to turn by, round the vertical, for a step of the cap from a view at this orientation and elevation. */
+    twist(before: THREE.Quaternion, elevation: number, capTilt: number, capTwist: number, now: number, worldTwist = false) {
+      if (!finiteQuaternion(before) || !Number.isFinite(elevation) || !Number.isFinite(capTilt) || !Number.isFinite(capTwist) || !Number.isFinite(now)) {
+        return 0;
+      }
+      // Moved by something else since the last step, it starts anew.
+      if (last === null || before.angleTo(last) > 0.02) {
+        side = own(elevation);
+        tilted = 0;
+        twisted = 0;
+        at = -Infinity;
+      }
+      const keep = Math.exp(-Math.max(0, now - at) / MEANT_MS);
+      at = now;
+      tilted = tilted * keep + Math.abs(capTilt);
+      twisted = twisted * keep + Math.abs(capTwist);
+      const steep = THREE.MathUtils.smoothstep(Math.abs(Math.cos(elevation)), 0.35, 0.7);
+      const meant = tilted > 1e-9 ? THREE.MathUtils.smoothstep(twisted / tilted, SLIP_TWIST, MEANT_TWIST) : 1;
+      return (worldTwist ? 1 : side) * capTwist * (1 - steep * (1 - meant));
+    },
+    /** The view after the step, which turned by `twist` and tilted by `capTilt`. */
+    moved(after: THREE.Quaternion, elevation: number, capTilt: number, twist: number) {
+      if (!finiteQuaternion(after) || !Number.isFinite(elevation) || !Number.isFinite(capTilt) || !Number.isFinite(twist)) return;
+      last = after.clone();
+      if (Math.abs(twist) <= 0.1 * Math.abs(capTilt) && Math.abs(Math.sin(elevation)) > Math.SQRT1_2) side = own(elevation);
+    },
+  };
 }
 
 /**
@@ -244,6 +319,11 @@ export function createNavlibCameraModel(host: NavlibCameraHost): NavlibModel {
   // taken from its last one rather than from the page's.
   let readSinceStep = false;
   let lastSent: number[] | null = null;
+  let lastSentTarget: THREE.Vector3 | null = null;
+  const speedWatch = createDriverSpeedWatch();
+  // 3DxWare hid its pivot for the motion under way: its flying modes have none.
+  let pivotHidden = false;
+  const twistGuide = createTwistGuide();
   let readExtentsSinceStep = false;
   let lastSentHalfHeight: number | null = null;
 
@@ -335,14 +415,20 @@ export function createNavlibCameraModel(host: NavlibCameraHost): NavlibModel {
     // holds it, a view button of 3DxWare's).
     const readFirst = readSinceStep;
     const sentBefore = lastSent;
+    const sentTargetBefore = lastSentTarget;
     readSinceStep = false;
     lastSent = matrix;
-    if (host.held?.()) return;
+    lastSentTarget = pendingTarget?.clone() ?? null;
+    if (host.held?.()) {
+      speedWatch.reset();
+      return;
+    }
     const camera = host.camera();
     const target = host.target();
     const sentPosition = new THREE.Vector3();
     const rotation = new THREE.Quaternion();
     new THREE.Matrix4().fromArray(matrix).decompose(sentPosition, rotation, new THREE.Vector3());
+    if (!(sentPosition.length() < NAVLIB_REACH) || !finiteQuaternion(rotation)) return;
     const before = camera.quaternion.clone();
     // Within a motion (or on a trailing frame right after `motion: false`) and without a read in between, measure
     // 3DxWare's step from the camera it sent last, not from the page's (which diverges whenever speed != 1, a
@@ -359,6 +445,9 @@ export function createNavlibCameraModel(host: NavlibCameraHost): NavlibModel {
       if (prevPosition.length() < NAVLIB_REACH && [prevRotation.x, prevRotation.y, prevRotation.z, prevRotation.w].every(Number.isFinite)) {
         refPosition = prevPosition;
         refRotation = prevRotation;
+        const step = { position: sentPosition, rotation };
+        if (camera instanceof THREE.PerspectiveCamera && sentTargetBefore
+          && speedWatch.step({ position: prevPosition, rotation: prevRotation }, step, sentTargetBefore, pivot, pivotHidden, performance.now())) host.tooFast?.();
       }
     }
     const sent = rotation.clone().multiply(refRotation.clone().invert());
@@ -370,6 +459,7 @@ export function createNavlibCameraModel(host: NavlibCameraHost): NavlibModel {
     const pressed = !inMotion && !trailing;
     const snapped = face !== null && face !== squareFace(refRotation) && (!continuing || angleOf(sent) > 10);
     if (face && host.squareView && (pressed || snapped)) {
+      twistGuide.reset();
       host.squareView(face);
       return;
     }
@@ -389,16 +479,13 @@ export function createNavlibCameraModel(host: NavlibCameraHost): NavlibModel {
     const turnedOnly = refPosition.clone().sub(driverAbout).applyQuaternion(sent).add(driverAbout);
     const moved = sentPosition.clone().sub(turnedOnly);
     const factors = navlibMotionFactors(host.motion?.());
-    const panZoomScale = capMotion ? NAVLIB_PAN_ZOOM_SCALE : 1;
-    const zoomScale = factors.zoom * panZoomScale;
-    const turned = host.locked?.() ? null : turntableTurn(before, sent, factors, refRotation);
+    const turned = host.locked?.() ? null : turntableTurn(before, sent, factors, refRotation, { guide: twistGuide, stopAtTop: host.motion?.().stopAtTop });
     const orientation = turned ? turned.orientation : before.clone();
     const turn = orientation.clone().multiply(before.clone().invert());
     // The move goes the same way on the screen: to the right is to the right of the view as it is turned now. On the
-    // screen it is a shift sideways, a shift up or down and a zoom, each scaled and turned round as the settings say
-    // (and damped during cap motion, where 3DxWare's translation steps are much larger than WebHID's).
+    // screen it is a shift sideways, a shift up or down and a zoom, each scaled and turned round as the settings say.
     moved.applyQuaternion(rotation.clone().invert());
-    moved.set(moved.x * factors.shift * panZoomScale, moved.y * factors.lift * panZoomScale, moved.z * zoomScale).applyQuaternion(orientation);
+    moved.set(moved.x * factors.shift, moved.y * factors.lift, moved.z * factors.zoom).applyQuaternion(orientation);
     const position = camera.position.clone().sub(pageAbout).applyQuaternion(turn).add(pageAbout).add(moved);
     // A matrix of numbers may still give no camera (a side squeezed to nothing, a place past every number): the view
     // stays, or it would show nothing until the page is loaded again.
@@ -408,7 +495,7 @@ export function createNavlibCameraModel(host: NavlibCameraHost): NavlibModel {
     const closest = host.minDistance();
     // `pendingTarget` is in 3DxWare's own unscaled frame: only adopt its absolute depth on a non-motion jump when zoom is unscaled.
     const sentForward = new THREE.Vector3(0, 0, -1).applyQuaternion(rotation).normalize();
-    const named = pendingTarget && !capMotion && zoomScale === 1 ? pendingTarget.clone().sub(sentPosition).dot(sentForward) : 0;
+    const named = pendingTarget && !capMotion && factors.zoom === 1 ? pendingTarget.clone().sub(sentPosition).dot(sentForward) : 0;
     let depth = named > 1e-6 && named < NAVLIB_REACH ? named : depthOf(target);
     if (!(depth > closest * 1.5)) {
       // Nearly at the target, or past it: aim at what lies further ahead. Right at a surface the camera stops
@@ -464,7 +551,7 @@ export function createNavlibCameraModel(host: NavlibCameraHost): NavlibModel {
                 capMotion && !readFirst && sentBefore !== null
                   ? sentBefore / halfHeight
                   : (camera.top - camera.bottom) / (2 * halfHeight) / camera.zoom;
-              const zoomScale = navlibMotionFactors(host.motion?.()).zoom * (capMotion ? NAVLIB_PAN_ZOOM_SCALE : 1);
+              const zoomScale = navlibMotionFactors(host.motion?.()).zoom;
               camera.zoom = THREE.MathUtils.clamp(camera.zoom * step ** zoomScale, range.min, range.max);
               camera.updateProjectionMatrix();
               host.changed();
@@ -483,6 +570,7 @@ export function createNavlibCameraModel(host: NavlibCameraHost): NavlibModel {
         }
         return true;
       case "pivot.visible":
+        if (inMotion) pivotHidden = value === false;
         host.showPivot(value === true ? (pivot ?? host.target()).clone() : null);
         return true;
       case "hit.lookfrom":
@@ -511,6 +599,7 @@ export function createNavlibCameraModel(host: NavlibCameraHost): NavlibModel {
           lastSent = null;
           lastSentHalfHeight = null;
           motionPivot = null;
+          pivotHidden = false;
         }
         if (inMotion && value !== true) motionEnded = performance.now();
         inMotion = value === true;

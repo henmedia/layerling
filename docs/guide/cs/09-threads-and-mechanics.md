@@ -156,6 +156,8 @@ Profil {{ui:bentTube.profileUChannel}} je otevřený kanál pro LED pásek, LED 
 
 {{ui:prop.channelDovetail}}: Zacvakne kanály konci do sebe: začátek dostane lůžko ve dně, konec rybinu, která shora zapadne do lůžka dalšího kanálu. Vnějšek zůstane hladký a obojí se tiskne naležato bez podpěr. Lůžko potřebuje na začátku 18,5 mm rovného kanálu, rybina na konci 9 mm. {{ui:prop.channelDovetailGap}}: Vůle na každé straně rybiny: menší drží těsněji, větší volněji. Mění se jen lůžko, takže pasuje každá rybina.
 
+{{ui:prop.channelBranch}}: Ze středu kanálu vychází v pravém úhlu druhý, jako T kus. Odbočka končí hladce, lůžkem nebo rybinou a víko ji sleduje. Na druhou stranu ji dostanete zrcadlením. {{ui:prop.channelBranchLength}}: Od středu kanálu k otvoru odbočky.
+
 U kulaté trubky s kulatým otvorem rozšíří {{ui:prop.bellEnd}} začátek, konec nebo oba konce na zásuvné hrdlo pro další trubku stejného vnějšího průměru, s {{ui:prop.bellDepth}}, {{ui:prop.bellClearance}} (podle změřené vůle tiskárny) a vnitřním 45° dorazovým kuželem. Hrdlo leží v rovném koncovém úseku a při zapnutém {{ui:prop.tubeBoreHole}} vyřezává i svůj širší otvor. Tisk hrdlem dolů nepotřebuje podpěry díky 45° kuželu (tiskne se i hrdlem nahoru); nejprve vytiskněte krátký zkušební kus — tištěné zásuvné spoje nejsou zaručeně vzduchotěsné.
 
 ## Potrubní tvarovky
@@ -590,6 +592,8 @@ Podélná drážka nechává dílu vůli, aby šel před utažením šroubu ješ
 Hlava zápustného šroubu lícuje s povrchem. Chcete-li ji zapustit hlouběji, nastavte u {{ui:shape.countersink}} {{ui:prop.screwHoleRecess}} (Discussion #1531): nad kuželem pak sedí rovné vybrání v šířce hlavy, tolik milimetrů hluboké, a {{ui:prop.screwHoleLength}} ho zahrnuje. U {{ui:shape.doubleCountersink}} je vybrání na obou koncích. Při 0 hlava lícuje jako dosud; podélná drážka ho přijme také a těleso zůstává přesné.
 
 Chcete-li srazit ostrou hranu na okraji zahloubení, nastavte u {{ui:shape.counterbore}} {{ui:prop.screwHoleChamfer}} (Discussion #1632): horní část zahloubení se pak rozevře pod úhlem 45 stupňů o tolik milimetrů. Zkosení leží vně {{ui:prop.screwHoleHead}}, takže hlava šroubu stále pasuje, a zůstává mělčí než {{ui:prop.screwHoleHeadDepth}}. Při 0 zůstane hrana ostrá jako dosud; podélný otvor ho přijme také a zůstává přesným tělesem.
+
+Leží strana s hlavou šroubu na tiskové podložce? Pak u tvaru {{ui:shape.counterbore}} zapněte {{ui:prop.screwHoleBridge}}: mezi širokým zahloubením a úzkým dříkem zůstane uzavřená vrstva. Tiskárna s ní zahloubení přemostí, uvnitř nejsou potřeba podpěry a dřík začíná až nad ní. Po tisku vrstvu prorazte vrtákem nebo šroubem. {{ui:prop.screwHoleBridgeThickness}} nastavte na výšku vrstvy ve sliceru. Vrstva se odebírá z dříku; {{ui:prop.screwHoleHeadDepth}} a {{ui:prop.screwHoleLength}} zůstávají beze změny.
 
 Šrouby s válcovou hlavou se prodávají podle délky pod hlavou, zápustné šrouby podle délky včetně hlavy. {{ui:shape.counterbore}} má proto druhé pole, {{ui:prop.screwHoleLengthBelowHead}} (Discussion #1670): zadejte do něj délku šroubu a {{ui:prop.screwHoleHeadDepth}} se k ní přičte na {{ui:prop.screwHoleLength}}. Šroub M3 × 12 se zahloubením 3,2 mm dá otvor dlouhý 15,2 mm. Kuželové zahloubení má dál jedinou délku.
 

@@ -105,6 +105,69 @@ export function childFolders(folders: readonly DesignFolder[], parentId: string 
   return folders.filter((folder) => folder.parentId === parentId).sort((a, b) => a.name.localeCompare(b.name));
 }
 
+function compareOptionalTimeDesc(aTime: number | undefined, bTime: number | undefined): number {
+  const aValid = typeof aTime === "number" && Number.isFinite(aTime);
+  const bValid = typeof bTime === "number" && Number.isFinite(bTime);
+  if (aValid && bValid) return bTime - aTime;
+  if (aValid !== bValid) return bValid ? 1 : -1;
+  return 0;
+}
+
+/**
+ * The order of browser folders on the start page (#3323):
+ * - "name": A to Z,
+ * - "created": newest folder `createdAt` first,
+ * - "recent" (default): newest `updatedAt` of any design inside the folder (recursively), falling back to
+ *   `changedAt ?? createdAt` for empty folders.
+ * Missing timestamps or ties fall back to the folder name.
+ */
+export function sortDesignFolders<T extends DesignFolder>(
+  folders: readonly T[],
+  allFolders: readonly DesignFolder[],
+  designs: readonly { folderId?: string | null; updatedAt: number }[],
+  mode: string,
+): T[] {
+  if (mode === "name") return [...folders].sort((a, b) => a.name.localeCompare(b.name));
+  if (mode === "created") {
+    return [...folders].sort((a, b) => compareOptionalTimeDesc(a.createdAt, b.createdAt) || a.name.localeCompare(b.name));
+  }
+  const byId = new Map(allFolders.map((folder) => [folder.id, folder]));
+  const latestDesign = new Map<string, number>();
+  for (const design of designs) {
+    if (!design.folderId || typeof design.updatedAt !== "number" || !Number.isFinite(design.updatedAt)) continue;
+    let current = byId.get(design.folderId);
+    let steps = 0;
+    while (current && steps <= allFolders.length) {
+      const prev = latestDesign.get(current.id);
+      if (prev === undefined || design.updatedAt > prev) latestDesign.set(current.id, design.updatedAt);
+      current = current.parentId ? byId.get(current.parentId) : undefined;
+      steps += 1;
+    }
+  }
+  const folderTime = (folder: DesignFolder) => latestDesign.get(folder.id) ?? folder.changedAt ?? folder.createdAt;
+  return [...folders].sort((a, b) => compareOptionalTimeDesc(folderTime(a), folderTime(b)) || a.name.localeCompare(b.name));
+}
+
+/**
+ * The order of server folders on the start page (#3323): pinned special folders stay first,
+ * "name" sorts A to Z, and "recent" / "created" both sort by `updatedAt` descending (server folders
+ * carry no separate creation date). Missing `updatedAt` or ties fall back to the folder name.
+ */
+export function sortSharedFolders<T extends { name: string; updatedAt?: number }>(
+  folders: readonly T[],
+  mode: string,
+  pinRank?: (folder: T) => number,
+): T[] {
+  return [...folders].sort((a, b) => {
+    if (pinRank) {
+      const rankDiff = pinRank(a) - pinRank(b);
+      if (rankDiff !== 0) return rankDiff;
+    }
+    if (mode === "name") return a.name.localeCompare(b.name);
+    return compareOptionalTimeDesc(a.updatedAt, b.updatedAt) || a.name.localeCompare(b.name);
+  });
+}
+
 /** The way from the top level down to a folder, the folder itself last. Empty for the top level. */
 export function folderTrail(folders: readonly DesignFolder[], folderId: string | null): DesignFolder[] {
   const byId = new Map(folders.map((folder) => [folder.id, folder]));

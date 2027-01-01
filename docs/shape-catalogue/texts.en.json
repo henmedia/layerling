@@ -111,6 +111,10 @@
   "about": "A pipe made of straight pieces with bends between them.",
   "example": "A hook or a cable guide."
  },
+ "channelTee": {
+  "about": "A T-shaped branch for a cable or LED channel, made with the bent tube's U channel.",
+  "example": "A junction where an LED strip turns off along a shelf."
+ },
  "pipeFitting": {
   "about": "Elbow, coupler, tee or wye, with sockets or spigots at the ends.",
   "example": "Joining two dust-collection hoses."

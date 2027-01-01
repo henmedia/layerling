@@ -111,6 +111,10 @@
   "about": "Een buis van rechte stukken met bochten ertussen.",
   "example": "Een haak of een kabelgeleider."
  },
+ "channelTee": {
+  "about": "Een T-vormige aftakking voor een kabel- of ledgoot, gemaakt met de U-goot van de gebogen buis.",
+  "example": "Een splitsing waar een ledstrip langs een plank afbuigt."
+ },
  "pipeFitting": {
   "about": "Bocht, koppeling, T-stuk of Y-stuk, met moffen of spieën aan de uiteinden.",
   "example": "Twee slangen van een stofafzuiging verbinden."

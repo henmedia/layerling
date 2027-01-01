@@ -157,7 +157,12 @@ export type CadModifierSweepPiece =
       inner?: Array<{ s: number; r: number }>;
     }
   /** An end piece given as closed flat faces (each >= 3 corners) in the path's own frame, all but the section where the next piece goes on. */
-  | { kind: "faces"; frame: number[]; length: number; faces: Array<Array<[number, number, number]>> };
+  | { kind: "faces"; frame: number[]; length: number; faces: Array<Array<[number, number, number]>>;
+    /** For each face, for each edge from a corner to the next, a point half way along it where the edge is part of a circle; null where it is straight. */
+    arcs?: Array<Array<[number, number, number] | null>>;
+    /** Walls made by turning the line from `a` to `b` about the axis through `center` by `angle` radians, right-handed. */
+    turned?: Array<{ a: [number, number, number]; b: [number, number, number]; center: [number, number, number]; axis: [number, number, number]; angle: number }>;
+  };
 
 /**
  * A catalog shape whose body is its outline pushed straight up (or a section turned around an axis): the CAD worker
@@ -273,7 +278,8 @@ export type CadModifierProfilePart = {
   pulleyBore?: { radius: number; flat: CadModifierBoreFlat };
   /**
    * Revolution only: revolve each loop in `loops` into its own solid and combine them as a compound
-   * (e.g. a print-in-place bearing whose inner and outer rings stay separate parts).
+   * (e.g. a print-in-place bearing whose inner and outer rings stay separate parts, or a
+   * counterbore with a bridge layer between its pocket and its shaft). With `slot` each runs along the slot.
    */
   separateParts?: boolean;
   /**

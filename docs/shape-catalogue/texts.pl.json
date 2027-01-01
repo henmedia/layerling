@@ -111,6 +111,10 @@
   "about": "Rura z prostych odcinków połączonych łukami.",
   "example": "Hak albo prowadnica kabla."
  },
+ "channelTee": {
+  "about": "Odgałęzienie w kształcie T do korytka na kable lub LED, z korytka U giętej rury.",
+  "example": "Rozgałęzienie, w którym taśma LED skręca wzdłuż półki."
+ },
  "pipeFitting": {
   "about": "Kolanko, złączka, trójnik T lub Y z kielichami lub króćcami na końcach.",
   "example": "Łączenie dwóch węży odciągu pyłu."

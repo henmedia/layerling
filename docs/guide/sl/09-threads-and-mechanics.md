@@ -156,6 +156,8 @@ Profil {{ui:bentTube.profileUChannel}} je odprt kanal za LED trak, LED cev ali k
 
 {{ui:prop.channelDovetail}}: Zaskoči kanale na koncih skupaj: začetek dobi ležišče v dnu, konec pa rep, ki od zgoraj sede v ležišče naslednjega kanala. Zunanjost ostane gladka, oba pa se tiskata ležeče brez podpor. Ležišče potrebuje 18,5 mm ravnega kanala na začetku, rep pa 9 mm na koncu. {{ui:prop.channelDovetailGap}}: Zračnost na vsaki strani repa: manj drži tesneje, več ohlapneje. Spremeni se le ležišče, zato ustreza vsak rep.
 
+{{ui:prop.channelBranch}}: Iz sredine kanala pod pravim kotom izhaja drugi, kot T-kos. Odcep se konča gladko, z ležiščem ali z repom, pokrov pa mu sledi. Za drugo stran obliko prezrcali. {{ui:prop.channelBranchLength}}: Od sredine kanala do odprtine odcepa.
+
 Pri okrogli cevi z okroglo odprtino {{ui:prop.bellEnd}} razširi začetek, konec ali oba v natično objemko za drugo cev enakega zunanjega premera, z {{ui:prop.bellDepth}}, {{ui:prop.bellClearance}} (iz izmerjene zračnosti tiskalnika) in notranjim 45° stožcem. Objemka leži v ravnem končnem delu, pri vključenem {{ui:prop.tubeBoreHole}} pa izreže tudi svojo širšo odprtino. Z objemko navzdol podpore niso potrebne zaradi 45° stožca (tudi zgoraj se tiska); najprej natisni kratek vzorec — zrakotesnost ni zagotovljena.
 
 ## Cevni fitingi
@@ -590,6 +592,8 @@ Podolžna luknja delu pusti zračnost, da ga lahko pred privijanjem vijaka še n
 Glava ugreznjenega vijaka je poravnana s površino. Če naj sedi globlje, pri {{ui:shape.countersink}} nastavi {{ui:prop.screwHoleRecess}} (Discussion #1531): nad stožcem je potem raven vgrez v širini glave, toliko milimetrov globok, in {{ui:prop.screwHoleLength}} ga vključuje. Pri {{ui:shape.doubleCountersink}} je vgrez na obeh koncih. Pri 0 ostane glava poravnana kot doslej; podolžna luknja ga sprejme prav tako, telo pa ostane natančno.
 
 Če želiš odstraniti oster rob na robu poglobitve, nastavi {{ui:prop.screwHoleChamfer}} pri {{ui:shape.counterbore}} (Discussion #1632): vrh poglobitve se tedaj odpre pod 45 stopinjami za toliko milimetrov. Posnetje leži zunaj {{ui:prop.screwHoleHead}}, zato glava vijaka še vedno pade vanjo, in ostane plitvejše od {{ui:prop.screwHoleHeadDepth}}. Pri 0 ostane rob oster kot doslej; podolgovata luknja ga prav tako sprejme in ostane natančno telo.
+
+Ali stran z glavo vijaka leži na tiskalni plošči? Potem pri obliki {{ui:shape.counterbore}} vklopi {{ui:prop.screwHoleBridge}}: med široko ugreznino in ozkim steblom ostane zaprta plast. Tiskalnik z njo premosti ugreznino, znotraj niso potrebne podpore, steblo pa se začne šele nad njo. Po tisku plast prebodi s svedrom ali vijakom. {{ui:prop.screwHoleBridgeThickness}} nastavi na višino plasti v svojem rezalniku. Plast se odvzame od stebla; {{ui:prop.screwHoleHeadDepth}} in {{ui:prop.screwHoleLength}} ostaneta enaki.
 
 Vijake s cilindrično glavo prodajajo po dolžini pod glavo, vijake s pogreznjeno glavo po dolžini z glavo. Zato ima {{ui:shape.counterbore}} drugo polje, {{ui:prop.screwHoleLengthBelowHead}} (Discussion #1670): vanj vnesi dolžino vijaka, in {{ui:prop.screwHoleHeadDepth}} se ji prišteje v {{ui:prop.screwHoleLength}}. Vijak M3 × 12 z vgrezom 3,2 mm da luknjo dolžine 15,2 mm. Stožčasti vgrez ohrani eno dolžino.
 

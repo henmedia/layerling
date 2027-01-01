@@ -3,7 +3,7 @@ import { picturedBoxes } from "@/lib/projectThumbnail";
 import * as THREE from "three";
 import type { ThreeState } from "@/components/workplane/ViewportOverlays";
 import { orthographicBoxFramingZoom, orthographicFramingZoom, perspectiveBoxFramingDistance, perspectiveFramingDistance, type CameraFramingBasis } from "@/lib/cameraFraming";
-import { orbitOffsetByDrag, poleDirectionKeepingTurn, viewCubeAngles, viewCubeYawNear, viewFaceDirection, type ViewCubeFace } from "@/lib/viewCubeDrag";
+import { orbitOffsetByDrag, poleDirectionKeepingTurn, viewCubeTurn, viewFaceDirection, type ViewCubeFace } from "@/lib/viewCubeDrag";
 import { cameraTurn, cameraTurnOffset, pivotSlide, pivotSlidePoint, prefersReducedMotion, type CameraTurn } from "@/lib/viewCubeTransition";
 import { readStartView, type DesignView } from "@/lib/designView";
 import { zoomDistanceScale } from "@/lib/workplaneSettings";
@@ -675,13 +675,12 @@ export function syncViewCube(state: CameraRig, cube: HTMLDivElement | null) {
     return;
   }
 
-  const { pitch, yaw } = viewCubeAngles(state.camera.position.clone().sub(state.controls.target));
-  // Turned past the back, the cube goes on the short way rather than spinning round once (Discussion #2325).
-  const shown = viewCubeYawNear(yaw, cube.dataset.yaw === undefined ? undefined : Number(cube.dataset.yaw));
-  cube.dataset.yaw = String(shown);
-  // Turned over the top by the 3D mouse through 3DxWare, the view is upside down: the cube turns over with it.
-  const roll = state.camera.up.y < 0 ? "rotateZ(180deg) " : "";
-  cube.style.transform = `${roll}rotateX(${-pitch}deg) rotateY(${-shown}deg)`;
+  // Turned past the back or over the top, the cube goes on the short way rather than spinning round once (Discussion #2325).
+  const before = cube.dataset.yaw === undefined ? undefined : { pitch: Number(cube.dataset.pitch), yaw: Number(cube.dataset.yaw) };
+  const { pitch, yaw } = viewCubeTurn(state.camera.position.clone().sub(state.controls.target), state.camera.up.y < 0, before);
+  cube.dataset.pitch = String(pitch);
+  cube.dataset.yaw = String(yaw);
+  cube.style.transform = `rotateX(${-pitch}deg) rotateY(${-yaw}deg)`;
 }
 
 /** A zoom step of the buttons or the + and - keys: the flat view enlarges, the normal view moves closer to its pivot. */

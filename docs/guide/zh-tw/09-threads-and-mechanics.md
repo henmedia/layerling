@@ -156,6 +156,8 @@ G 規格是符合 ISO 228-1 的平行惠氏管螺紋，常見於水、瓦斯、�
 
 {{ui:prop.channelDovetail}}：將槽首尾相扣：起點在底部有插槽，終點有燕尾，從上方落入下一段槽的插槽。外側保持平整，兩者都可平放無支撐列印。插槽在起點需要 18.5 mm 的直槽，燕尾在終點需要 9 mm。{{ui:prop.channelDovetailGap}}：燕尾每側的間隙：越小越緊，越大越鬆。只改變插槽，因此任何燕尾都能配合。
 
+{{ui:prop.channelBranch}}：從此槽中間以直角引出第二條槽，成為 T 形件。分支末端可為平端、插座或燕尾，蓋子也會跟著變化。需要另一側時請鏡像形狀。{{ui:prop.channelBranchLength}}：從槽的中間到分支開口。
+
 對於外圓內圓的管子，{{ui:prop.bellEnd}} 可將起點、終點或兩端擴大為插接承口，用來接入另一根相同外徑的管子，具備 {{ui:prop.bellDepth}}、{{ui:prop.bellClearance}}（取自印表機實測間隙）與內部 45° 止檔錐面。承口位於端部直段內，開啟 {{ui:prop.tubeBoreHole}} 時其較寬內孔也會隨群組一同挖空。承口朝下放置時因內部 45° 錐面無須支撐（朝上也能列印）；請先試印一小段確認配合，列印插接接頭不保證氣密。
 
 ## 管件
@@ -591,6 +593,8 @@ PDF 會依其頁面標明的尺寸讀入，因此掃描一張用筆描出工具�
 沉頭螺絲的頭部與表面齊平。若要沉得更深，可在{{ui:shape.countersink}}上設定{{ui:prop.screwHoleRecess}}（Discussion #1531）：錐面上方會多出一段與頭部同寬的直孔，深度為所設公釐數，{{ui:prop.screwHoleLength}}也包含這一段。{{ui:shape.doubleCountersink}}兩端都有這段直孔。設為 0 時頭部仍與表面齊平；長孔同樣適用，且仍是精確實體。
 
 要去掉沉孔邊緣的銳邊，在{{ui:shape.counterbore}}上設定{{ui:prop.screwHoleChamfer}}（Discussion #1632）：沉孔頂部隨之以 45 度向外展開這麼多公釐。倒角位於{{ui:prop.screwHoleHead}}之外，螺絲頭仍然放得下，並且它始終比{{ui:prop.screwHoleHeadDepth}}淺。設為 0 時邊緣保持原來的銳邊；長槽孔同樣可以使用，並且仍是精確實體。
+
+螺絲頭一側貼著列印平台嗎？那就在{{ui:shape.counterbore}}上開啟{{ui:prop.screwHoleBridge}}：寬凹槽和窄桿部之間會保留一層封閉的材料。印表機用它跨過凹槽，內部不需要支撐，桿部從它上方開始。列印後用鑽頭或螺絲將這一層捅穿。把{{ui:prop.screwHoleBridgeThickness}}設為切片軟體中的層高。這一層從桿部中扣除，{{ui:prop.screwHoleHeadDepth}}和{{ui:prop.screwHoleLength}}維持不變。
 
 內六角圓柱頭螺絲按頭部下方的長度販售，沉頭螺絲按含頭部的長度販售。因此{{ui:shape.counterbore}}有第二個欄位 {{ui:prop.screwHoleLengthBelowHead}}（Discussion #1670）：在那裡輸入螺絲長度，會加上 {{ui:prop.screwHoleHeadDepth}} 得到 {{ui:prop.screwHoleLength}}。M3 × 12 的螺絲配 3.2 mm 的沉頭孔，得到長 15.2 mm 的孔。錐形沉頭孔仍只有一個長度。
 

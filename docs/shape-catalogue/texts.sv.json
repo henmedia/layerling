@@ -111,6 +111,10 @@
   "about": "Ett rör av raka delar med bockar mellan.",
   "example": "En krok eller en kabelstyrning."
  },
+ "channelTee": {
+  "about": "En T-formad avgrening för en kabel- eller LED-kanal, gjord med det böjda rörets U-kanal.",
+  "example": "En förgrening där en LED-list svänger av längs en hylla."
+ },
  "pipeFitting": {
   "about": "Vinkel, skarvmuff, T-rör eller grenrör, med muffar eller tappar i ändarna.",
   "example": "Koppla ihop två slangar för spånsugning."

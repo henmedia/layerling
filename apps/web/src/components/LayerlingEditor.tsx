@@ -411,7 +411,8 @@ import { type StencilBridgeOptions } from "@/lib/stencilBridges";
 import { withStencilBridges } from "@/lib/stencilBridgeSection";
 import type { CrossSection } from "manifold-3d";
 import { DrawingTooComplexError } from "@/lib/drawingProjection";
-import { DEFAULT_TAPER_DIMENSION_MAX, DEFAULT_WORKPLANE_WORKSPACE, keyboardNudgeCoarseFactor, keyboardNudgeStep, normalizeShapeCustomizations, normalizeSnapGrid, normalizeWorkspaceSettings, saveBedOverhangWarningOffForNewDesigns, shapeDimensionLimit, snapGridStep, workplaneSettingsFingerprint } from "@/lib/workplaneSettings";
+import { DEFAULT_TAPER_DIMENSION_MAX, DEFAULT_WORKPLANE_WORKSPACE, keyboardNudgeCoarseFactor, keyboardNudgeStep, normalizeShapeCustomizations, normalizeSnapGrid, normalizeWorkspaceSettings, saveBedOverhangWarningOffForNewDesigns, shapeDimensionLimit, snapGridForUnits, snapGridStep, workspaceForUnits, workplaneSettingsFingerprint } from "@/lib/workplaneSettings";
+import { shouldShowStudUnit } from "@/components/workplane/UnitsSwitch";
 import { latchBox, latchPartSwitch, latchPlan, normalizeLatchPart } from "@/lib/latchShape";
 import { pipeClampPlan, validatePipeClampMcpParams } from "@/lib/pipeClamp";
 import { isLocalHostname } from "@/lib/layerlingMcpLocalRequest";
@@ -430,7 +431,7 @@ import {
   tubePipeOuterDiameter,
   validateBellEndMcpParams,
 } from "@/lib/tubeBell";
-import { assertMcpChannelDovetailResult, channelDovetailPlan, validateChannelDovetailMcpParams } from "@/lib/uChannelDovetail";
+import { assertMcpChannelBranchResult, assertMcpChannelDovetailResult, channelBranchPlan, channelDovetailPlan, validateChannelBranchMcpParams, validateChannelDovetailMcpParams, type ChannelBranchEnd } from "@/lib/uChannelDovetail";
 import { MCP_GRIDFINITY_SPLIT_NEEDS, MCP_ROUND_DEPTH_NOT_TAKEN, mcpArrowStyleChange, mcpCorrugatedPatch, mcpGemstonePatch, mcpProfileBarTypeChange, mcpFinishingWasherPatch, mcpGearHirthPatch, mcpGridfinityOutlinePatch, mcpGridfinityOverhangPatch, mcpGridfinityLabelWedgePatch, mcpHingeUpdatePatch, mcpHoleSetting, mcpKeyholeSettingsPatch, mcpLatchSizePatch, mcpNonSolidRefusal, mcpLoftCreatePatch, mcpLoftPatch, mcpGridfinityPatch, mcpFootprintSizePatch, mcpPolygonTrapezohedronPatch, mcpPortClearancePatch, mcpPulleySizePatch, mcpRoundSizePatch, mcpGridfinityPaddingPatch, mcpGridfinitySplitCheck, mcpRibStylePatch, mcpScrewBossPatch, mcpScrewHoleSlotPatch, mcpSkadisSnapLockPatch, mcpSkadisUpdatePatch, mcpSnapFitPatch, mcpSpringFormPatch, mcpThreadSizeParams } from "@/lib/mcpShapeSettings";
 import { pyramidSidesPatch } from "@/lib/pyramidGeometry";
 import { createNoteId, guideLines, isConstructionNote, normalizeNotes, NOTE_COUNT_LIMIT, NOTE_TEXT_LIMIT, notesWithTyped, referencePoints } from "@/lib/workplaneNotes";
@@ -3529,7 +3530,9 @@ function mcpLoftChange(params: Record<string, unknown>): Partial<LoftMeasures> {
 const MCP_GRIDFINITY_KEYS_NEEDS = "gridfinityKeys needs a Gridfinity baseplate with gridfinitySwallowtail and pockets at its back or right, sides without padding or with exactly 21 mm of padding and gridfinityHalfCells";
 const MCP_GRIDFINITY_CLIPS_NEEDS = "gridfinityClips needs a Gridfinity baseplate with gridfinityClipNotches, not fitted to an outline";
 const MCP_GRIDFINITY_LABELS_NEEDS = "gridfinityLabels needs a Gridfinity bin or tray with gridfinityLabelSwap and a label shelf or compartment label with a slot, or a bin or tray with a wall label whose pocket or wedge is built (gridfinityLabelOutsideBack, gridfinityLabelOutsideFront, gridfinityLabelOutsideLeft or gridfinityLabelOutsideRight)";
-const MCP_BENT_TUBE_KEYS = ["bentTubeProfile", "bentTubeInnerProfile", "bentTubeSize", "bentTubeProfileWidth", "bentTubeWall", "bentTubeQuality", "bentTubeSegments", "bellEnd", "bellDepth", "bellClearance", "channelDovetail", "channelDovetailGap"] as const;
+const MCP_BENT_TUBE_KEYS = ["bentTubeProfile", "bentTubeInnerProfile", "bentTubeSize", "bentTubeProfileWidth", "bentTubeWall", "bentTubeQuality", "bentTubeSegments", "bellEnd", "bellDepth", "bellClearance", "channelDovetail", "channelDovetailGap", "channelBranch", "channelBranchLength"] as const;
+/** The settings of the U channel's ends and branch: they leave the rest of the tube as it is. */
+const MCP_CHANNEL_JOINT_KEYS: readonly string[] = ["channelDovetail", "channelDovetailGap", "channelBranch", "channelBranchLength"];
 
 /**
  * Ein gebogenes Rohr bekommt seinen Rahmen aus Profil und Segmenten. Nur wer
@@ -7641,6 +7644,18 @@ export function LayerlingEditor({
       });
     },
     [onProjectWorkspaceChange, placementElevation, projectId],
+  );
+
+  const changeProjectUnits = useCallback((units: string) => {
+    updateProjectWorkspaceSettings({
+      workspace: workspaceForUnits(workspaceSettingsRef.current, units),
+      snap: snapGridForUnits(units, snapGridRef.current),
+    });
+  }, [updateProjectWorkspaceSettings]);
+
+  const showStudUnits = useMemo(
+    () => shouldShowStudUnit(workspaceSettings.units, shapes),
+    [workspaceSettings.units, shapes],
   );
 
   // The build volume warning can take two or three lines; the open group's bar and the overhang figures above it move up
@@ -27350,7 +27365,10 @@ export function LayerlingEditor({
         }
         if (kind === "egg") validateEggOpenWallMcpParams(params);
         if (kind === "tube" || kind === "ring" || kind === "bentTube") validateBellEndMcpParams(params);
-        if (kind === "bentTube") validateChannelDovetailMcpParams(params);
+        if (kind === "bentTube") {
+          validateChannelDovetailMcpParams(params);
+          validateChannelBranchMcpParams(params);
+        }
         if (kind === "pipeClamp") validatePipeClampMcpParams(params);
         if (kind === "sketch") {
           const sourceProjectId = projectInfoRef.current.projectId;
@@ -27525,6 +27543,11 @@ export function LayerlingEditor({
               ? { ...params, bellClearance: printerPlayStart("bellEnd.clearance", getPrinterPlay()) ?? DEFAULT_BELL_CLEARANCE }
               : params;
             shape = { ...shape, ...(bentParams.bellClearance !== undefined ? { bellClearance: bentParams.bellClearance as number } : {}) };
+            if (params.channelBranch !== undefined && params.channelBranch !== "none") {
+              shape = { ...shape, channelBranch: params.channelBranch as ChannelBranchEnd, channelBranchLength: params.channelBranchLength as number | undefined };
+              // The new shape came without the branch, and so without the gap of a branch's socket.
+              if (params.channelDovetailGap !== undefined) shape = { ...shape, channelDovetailGap: params.channelDovetailGap as number };
+            }
             shape = { ...shape, ...mcpBentTubePatch(shape, bentParams) };
             const bentFields = normalizedBentTubeFields(shape);
             assertMcpBentTubeBellResult(null, bentTubeBellPlanFromSettings({
@@ -27538,7 +27561,9 @@ export function LayerlingEditor({
               bellDepth: bentFields.bellDepth,
               bellClearance: bentFields.bellClearance,
             }), params);
-            assertMcpChannelDovetailResult(null, channelDovetailPlan(bentTubeSettings(shape)), params);
+            const settings = bentTubeSettings(shape);
+            assertMcpChannelBranchResult(null, settings, params);
+            assertMcpChannelDovetailResult(null, channelDovetailPlan(settings), params, channelBranchPlan(settings).end === "socket");
           }
           if (shape.kind === "vase") {
             const requested = parseVaseSettingsInput(params.vase);
@@ -28276,7 +28301,10 @@ export function LayerlingEditor({
         if (target.kind === "tube" || target.kind === "ring" || target.kind === "bentTube") {
           validateBellEndMcpParams(params);
         }
-        if (target.kind === "bentTube") validateChannelDovetailMcpParams(params);
+        if (target.kind === "bentTube") {
+          validateChannelDovetailMcpParams(params);
+          validateChannelBranchMcpParams(params);
+        }
         if ((target.kind === "tube" || target.kind === "ring") && (params.bellEnd !== undefined || params.bellDepth !== undefined || params.bellClearance !== undefined)) {
           const play = printerPlayStart("bellEnd.clearance", getPrinterPlay());
           Object.assign(patch, mcpTubeBellUpdatePatch(target, patch, params, play));
@@ -28339,8 +28367,14 @@ export function LayerlingEditor({
           }
           if (params.channelDovetail === "none") {
             patch.channelDovetail = undefined;
-            patch.channelDovetailGap = undefined;
+            // The branch's socket keeps the gap.
+            if ((params.channelBranch ?? target.channelBranch) !== "socket" && params.channelDovetailGap === undefined) patch.channelDovetailGap = undefined;
           }
+          if (params.channelBranch === "none") {
+            patch.channelBranch = undefined;
+            patch.channelBranchLength = undefined;
+          }
+          const prevBranch = channelBranchPlan(bentTubeSettings(target));
           const prevDovetail = channelDovetailPlan(bentTubeSettings(target));
           const withSettings = { ...target, ...patch };
           const requested = {
@@ -28353,20 +28387,26 @@ export function LayerlingEditor({
           // A tail put on or taken off leaves the start of the channel where it is, as the panel does. With nothing else
           // of the tube in the call it is the panel's own patch, which also keeps a channel pulled from its size so.
           const sized = ["width", "depth", "height", "size"].some((key) => params[key] !== undefined);
-          const dovetailCall = !sized && (params.channelDovetail !== undefined || params.channelDovetailGap !== undefined);
+          const dovetailCall = !sized && MCP_CHANNEL_JOINT_KEYS.some((key) => params[key] !== undefined);
           const dovetailOnly = dovetailCall
-            && MCP_BENT_TUBE_KEYS.every((key) => key === "channelDovetail" || key === "channelDovetailGap" || params[key] === undefined);
+            && MCP_BENT_TUBE_KEYS.every((key) => MCP_CHANNEL_JOINT_KEYS.includes(key) || params[key] === undefined);
           if (!dovetailOnly) Object.assign(patch, mcpBentTubePatch(withSettings, requested));
           if (dovetailCall) {
             const after = { ...target, ...patch };
-            const before = { ...after, channelDovetail: target.channelDovetail, channelDovetailGap: target.channelDovetailGap };
+            const before = {
+              ...after, channelDovetail: target.channelDovetail, channelDovetailGap: target.channelDovetailGap,
+              channelBranch: target.channelBranch, channelBranchLength: target.channelBranchLength,
+            };
             const moved = bentTubeParameterPatch(dovetailOnly ? before : { ...before, ...bentTubeNaturalDimensions(before) }, {
               channelDovetail: after.channelDovetail, channelDovetailGap: after.channelDovetailGap,
+              channelBranch: after.channelBranch, channelBranchLength: after.channelBranchLength,
             });
             for (const key of ["x", "z", "elevation"] as const) if (params[key] !== undefined) delete moved[key];
             Object.assign(patch, moved);
           }
           const nextBentFields = normalizedBentTubeFields({ ...target, ...patch });
+          // A gap no socket uses any more goes, also where the size came in the same call.
+          if (target.channelDovetailGap !== undefined && nextBentFields.channelDovetailGap === undefined) patch.channelDovetailGap = undefined;
           const nextBentPlan = bentTubeBellPlanFromSettings({
             profile: nextBentFields.bentTubeProfile,
             innerProfile: nextBentFields.bentTubeInnerProfile,
@@ -28379,7 +28419,9 @@ export function LayerlingEditor({
             bellClearance: nextBentFields.bellClearance,
           });
           assertMcpBentTubeBellResult(prevBentPlan, nextBentPlan, params);
-          assertMcpChannelDovetailResult(prevDovetail, channelDovetailPlan(bentTubeSettings({ ...target, ...patch })), params);
+          const nextSettings = bentTubeSettings({ ...target, ...patch });
+          assertMcpChannelBranchResult(prevBranch, nextSettings, params);
+          assertMcpChannelDovetailResult(prevDovetail, channelDovetailPlan(nextSettings), params, channelBranchPlan(nextSettings).end === "socket");
         }
         if (target.kind === "latch" && (patch.latchSpacing ?? target.latchSpacing) !== undefined) {
           // The pins are never nearer than the latch's own width and grip allow: the spacing kept is the one built,
@@ -38581,6 +38623,8 @@ export function LayerlingEditor({
             pendingMeasurementStart={sketchMeasureStart}
             initialSnap={snapGrid}
             onSnapChange={(snap) => updateProjectWorkspaceSettings({ workspace: workspaceSettingsRef.current, snap })}
+            onUnitsChange={changeProjectUnits}
+            showStuds={showStudUnits}
             initialWorkspace={workspaceSettings}
             onShowGrid={() => updateProjectWorkspaceSettings({ workspace: { ...workspaceSettingsRef.current, showGrid: true }, snap: snapGrid })}
             onPlanePoint={addSketchPlanePoint}

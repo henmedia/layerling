@@ -156,6 +156,8 @@ The {{ui:bentTube.profileUChannel}} profile is an open channel for an LED strip,
 
 {{ui:prop.channelDovetail}}: Clicks channels together end to end: the start gets a socket in the floor, the end a tail that drops into the next channel's socket from above. The outside stays smooth, and both print lying flat without supports. A socket needs 18.5 mm of straight channel at the start, a tail 9 mm at the end. {{ui:prop.channelDovetailGap}}: Room per side round the tail: less sits tighter, more sits looser. Only the socket changes, so any tail fits.
 
+{{ui:prop.channelBranch}}: Lets a second channel leave the middle of this one at a right angle, as a T piece. The branch ends plain, in a socket or in a tail, and the lid follows. Mirror the shape for the other side. {{ui:prop.channelBranchLength}}: From the middle of the channel to the branch's opening.
+
 For a round pipe with a round opening, {{ui:prop.bellEnd}} widens the start, the end or both into a push-fit socket for another pipe of the same outside diameter, with {{ui:prop.bellDepth}}, {{ui:prop.bellClearance}} (starting from your printer's measured play) and a 45° stop cone inside. The bell sits within the straight end piece, and when {{ui:prop.tubeBoreHole}} is enabled its wider bore cuts along with the hole. Standing a bell down on the build plate needs no supports because the inner cone is 45° (a bell on top prints too); test-print a short piece first to verify the fit, and note that printed push-fit joints are not guaranteed airtight.
 
 ## Pipe fittings
@@ -592,6 +594,8 @@ A slotted hole leaves a part room to be moved a little before the screw is tight
 A countersunk screw head ends flush with the face. To sink it deeper, set {{ui:prop.screwHoleRecess}} on the {{ui:shape.countersink}} (Discussion #1531): a straight pocket as wide as the head then sits above the cone, that many millimetres deep, and the {{ui:prop.screwHoleLength}} includes it. On the {{ui:shape.doubleCountersink}} the pocket is at both ends. At 0 the head stays flush as before; a slotted hole takes it too, and it stays an exact body.
 
 To take the sharp edge off a counterbore's rim, set {{ui:prop.screwHoleChamfer}} on the {{ui:shape.counterbore}} (Discussion #1632): the top of the pocket then opens at 45 degrees by that many millimetres. The chamfer lies outside the {{ui:prop.screwHoleHead}}, so the screw head still fits, and it stays shallower than the {{ui:prop.screwHoleHeadDepth}}. At 0 the edge stays sharp as before; a slotted hole takes it too, and it stays an exact body.
+
+Is the screw head's side on the print bed? Then switch on {{ui:prop.screwHoleBridge}} on the {{ui:shape.counterbore}}: a closed layer stays between the wide pocket and the narrow shaft. The printer spans the pocket with it, so no supports are needed inside, and the shaft starts on top of it. Push the layer through with a drill or the screw after printing. Set {{ui:prop.screwHoleBridgeThickness}} to the layer height in your slicer. The layer is taken from the shaft; {{ui:prop.screwHoleHeadDepth}} and {{ui:prop.screwHoleLength}} stay as they are.
 
 Socket head cap screws are sold by the length under the head, countersunk screws by the length with the head. So the {{ui:shape.counterbore}} has a second field, {{ui:prop.screwHoleLengthBelowHead}} (Discussion #1670): enter the screw's length there, and the {{ui:prop.screwHoleHeadDepth}} is added to it for the {{ui:prop.screwHoleLength}}. An M3 × 12 screw with the pocket of 3.2 mm makes a hole 15.2 mm long. The countersink keeps its one length.
 
