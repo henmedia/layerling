@@ -1,5 +1,6 @@
 "use client";
 
+import { holdPageZoom } from "@/lib/holdPageZoom";
 import { measuredForView } from "@/lib/manifoldHandle";
 import { referenceImageOpacity } from "@/lib/referenceImage";
 import type { SketchReferencePicture } from "@/lib/editorSketchCad";
@@ -1262,6 +1263,7 @@ export function SketchWorkspace({
   }, [editingNoteId, notes]);
   const svgRef = useRef<SVGSVGElement | null>(null);
   const wrapRef = useRef<HTMLElement | null>(null);
+  useEffect(() => holdPageZoom(() => wrapRef.current), []);
   // A middle drag moves the plate; a short middle click opens the snap menu where it happened (Discussion #1439).
   const [snapMenuAt, setSnapMenuAt] = useState<{ x: number; y: number } | null>(null);
   const closeSnapMenuAt = useCallback(() => setSnapMenuAt(null), []);
