@@ -4152,6 +4152,10 @@ const LINEAR_EVEN_PRIMITIVES = new Set(["box", "cylinder", "cone", "pyramid", "r
 function isLinearEvenPrimitive(shape: WorkplaneShape): boolean {
   return LINEAR_EVEN_PRIMITIVES.has(shape.kind)
     && !(shape.bevel && shape.bevel > 0)
+    && !shape.flareTop
+    && !shape.flareBottom
+    && !shape.radius
+    && !shape.boxFrame
     && !shape.edgeTreatments?.length
     && !shape.cadBrep
     && !shape.importedMesh
