@@ -35,9 +35,10 @@ export function useNewVersionNotice() {
   const [hiddenUntil, setHiddenUntil] = useState(0);
   const [state, setState] = useState<"idle" | "saving" | "notSaved">("idle");
   const stateRef = useRef(state);
-  useEffect(() => {
-    stateRef.current = state;
-  }, [state]);
+  const updateState = useCallback((next: "idle" | "saving" | "notSaved") => {
+    stateRef.current = next;
+    setState(next);
+  }, []);
   const started = useRef<VersionInfo | null>(null);
   const announced = useRef<NewVersionReason | null>(null);
 
@@ -58,8 +59,9 @@ export function useNewVersionNotice() {
     if (announced.current) {
       // The server went back to the build this page runs: nothing to get any more. Once Reload was clicked the card stays until
       // the save is through, as its state belongs to that click; the next answer takes it away.
-      if (announced.current === "update" && started.current && !isNewBuild(started.current, info) && !isNewerThanRunning(RUNNING_VERSION, info)) {
+      if (announced.current === "update" && (!started.current || !isNewBuild(started.current, info)) && !isNewerThanRunning(RUNNING_VERSION, info)) {
         if (stateRef.current !== "idle") return;
+        if (!started.current) started.current = info;
         announced.current = null;
         setOffer(null);
         setHiddenUntil(0);
@@ -70,10 +72,11 @@ export function useNewVersionNotice() {
       return;
     }
     if (!started.current) {
-      started.current = info;
       if (isNewerThanRunning(RUNNING_VERSION, info)) {
         announced.current = "update";
         setOffer({ latest: info, reason: "update" });
+      } else {
+        started.current = info;
       }
       return;
     }
@@ -159,9 +162,10 @@ export function useNewVersionNotice() {
   }, [hiddenUntil]);
 
   const later = useCallback(() => {
+    if (stateRef.current === "saving") return;
     setHiddenUntil(Date.now() + VERSION_LATER_MS);
-    setState("idle");
-  }, []);
+    updateState("idle");
+  }, [updateState]);
 
   /**
    * Saves what is open, then loads the page again; the address still names the open design. It waits for the save
@@ -169,24 +173,25 @@ export function useNewVersionNotice() {
    * (#1639): the notice says so and leaves the choice, with "Reload anyway".
    */
   const reload = useCallback(async () => {
-    setState("saving");
+    if (stateRef.current === "saving") return;
+    updateState("saving");
     window.dispatchEvent(new Event(SAVE_NOW_EVENT));
     if (!(await designsSettled())) {
-      setState("notSaved");
+      updateState("notSaved");
       return;
     }
     releaseLeaveGuard();
     window.location.reload();
-  }, []);
+  }, [updateState]);
   // Once a save gets through after all, the offer is the plain one again.
   useEffect(() => {
     if (state !== "notSaved") return;
     const timer = window.setInterval(() => {
       const { saving, unsaved } = designSaveState();
-      if (!saving && !unsaved) setState("idle");
+      if (!saving && !unsaved) updateState("idle");
     }, 1000);
     return () => window.clearInterval(timer);
-  }, [state]);
+  }, [state, updateState]);
   const reloadAnyway = useCallback(() => {
     releaseLeaveGuard();
     window.location.reload();
