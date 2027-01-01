@@ -67,7 +67,7 @@ import { keepsRoundFootprint, mirrorSign, resizedImportedMeshPositions, shapeDep
 import { tubeProfilesOf } from "@/lib/tubeProfile";
 import { loadedManifoldRuntime, manifoldFaults, manifoldGaveUpOn, manifoldRevision, onManifoldReady, requestManifoldRuntime } from "@/lib/manifoldHandle";
 import { meshTopSilhouette, silhouettePath, type SilhouetteLoop } from "@/lib/meshSilhouette";
-import { DEFAULT_SNAP_GRID, DEFAULT_WORKPLANE_WORKSPACE, keyboardNudgeCoarseFactor, keyboardNudgeStep, normalizeSnapGrid, normalizeWorkspaceSettings, snapGridForShortcut, snapGridOptions, snapGridStep as snapStep, orbitControlsZoomSpeed, zoomDistanceScale, ZOOM_STEP_IN, ZOOM_STEP_OUT } from "@/lib/workplaneSettings";
+import { DEFAULT_SNAP_GRID, DEFAULT_WORKPLANE_WORKSPACE, keyboardNudgeCoarseFactor, keyboardNudgeStep, normalizeSnapGrid, normalizeWorkspaceSettings, snapGridForShortcut, snapGridForUnits, snapGridOptions, snapGridStep as snapStep, orbitControlsZoomSpeed, zoomDistanceScale, ZOOM_STEP_IN, ZOOM_STEP_OUT } from "@/lib/workplaneSettings";
 import type { GridSize, SketchImage, SketchNote, SketchOperation, SketchPoint, SketchProfile, SketchSegment, SketchStroke, SketchStrokeAlign, SketchStrokeCap, SketchStrokeJoin, SweepAnchor, WorkplaneShape, WorkplaneWorkspaceSettings } from "@/types/layerling";
 import { resizePointerOnGrid } from "@/lib/sketchFrameResize";
 import { viewArrowStep } from "@/lib/viewArrowKeys";
@@ -153,6 +153,10 @@ type SketchWorkspaceProps = {
   initialSnap?: GridSize;
   /** The snap grid picked in the sketch; the editor keeps one grid for the sketch and the 3D view. */
   onSnapChange?: (snap: GridSize) => void;
+  /** Switches the design's unit system, as in the 3D view (#3329). */
+  onUnitsChange?: (units: string) => void;
+  /** Whether to offer the "stud" button beside the snap grid, as in the 3D view (#3329). */
+  showStuds?: boolean;
   initialWorkspace?: WorkplaneWorkspaceSettings;
   /** Turns the setting for the grid on, from the detail level's switch. */
   onShowGrid?: () => void;
@@ -998,6 +1002,8 @@ export function SketchWorkspace({
   pendingMeasurementStart,
   initialSnap,
   onSnapChange,
+  onUnitsChange,
+  showStuds,
   initialWorkspace,
   onShowGrid,
   onPlanePoint,
@@ -1110,6 +1116,11 @@ export function SketchWorkspace({
     setSnap(next);
     onSnapChange?.(next);
   }, [onSnapChange]);
+  const changeUnits = useCallback((units: string) => {
+    if (!onUnitsChange) return;
+    setSnap((current) => snapGridForUnits(units, current));
+    onUnitsChange(units);
+  }, [onUnitsChange]);
   const [snapOpen, setSnapOpen] = useState(false);
   const [view, setView] = useState<SketchView>({ zoom: 1, pan: { x: 0, z: 0 } });
   // The 3D mouse through 3DxWare writes several times between two drawings and reads back what it wrote.
@@ -5579,11 +5590,11 @@ export function SketchWorkspace({
         />
       ) : null}
       <div className="grid-settings">
-        <SnapGridControl units={workspace.units} customGrids={workspace.customSnapGrids} snap={snap} snapOpen={snapOpen} onSnapChange={chooseSnap} onSnapOpenChange={setSnapOpen} />
+        <SnapGridControl units={workspace.units} scale={workspace.scale} showStuds={showStuds} onUnitsChange={onUnitsChange ? changeUnits : undefined} customGrids={workspace.customSnapGrids} snap={snap} snapOpen={snapOpen} onSnapChange={chooseSnap} onSnapOpenChange={setSnapOpen} />
       </div>
       {memoryMeter}
       {!presentation && snapMenuAt ? (
-        <SnapGridPointerMenu x={snapMenuAt.x} y={snapMenuAt.y} units={workspace.units} customGrids={workspace.customSnapGrids} snap={snap} onSnapChange={chooseSnap} onClose={closeSnapMenuAt} />
+        <SnapGridPointerMenu x={snapMenuAt.x} y={snapMenuAt.y} units={workspace.units} scale={workspace.scale} showStuds={showStuds} onUnitsChange={onUnitsChange ? changeUnits : undefined} customGrids={workspace.customSnapGrids} snap={snap} onSnapChange={chooseSnap} onClose={closeSnapMenuAt} />
       ) : null}
     </main>
   );
