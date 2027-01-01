@@ -59,7 +59,10 @@ type End = {
 };
 /** What pushes an end on to its body: a plug or a sleeve as a body of its own, and the outlines the adapter begins with there. */
 type Join = {
+  kind: Exclude<AdapterJoin, "none">;
+  /** Solid plug to union before cutting the passage, or inner sleeve pocket to subtract from the extended outer loft. */
   solid: ManifoldSolid;
+  depth: number;
   /** The adapter's outline at this end: the body's own there, or as wide as the sleeve round it. */
   outline: THREE.Vector3[];
   /** The passage's outline through a plug; null where the passage begins as without one. */
@@ -232,7 +235,8 @@ function joinFor(runtime: ManifoldToplevel, solid: ManifoldSolid, end: End, join
       }
       const inner = keep(keep(outside.offset(options.joinGap, "Round", 2, 64)).simplify(0.002));
       const wide = keep(keep(outside.offset(options.joinGap + options.joinWall, "Round", 2, 64)).simplify(0.002));
-      return { solid: back(prism(keep(wide.subtract(inner)))), outline: largest(wide.toPolygons() as Vec2[][], 1)!.map(place), bore: null };
+      const pocket = keep(keep(inner.extrude(depth + PASSAGE_PAST)).translate([0, 0, -(depth + PASSAGE_PAST)]));
+      return { kind: "sleeve", solid: back(pocket), depth, outline: largest(wide.toPolygons() as Vec2[][], 1)!.map(place), bore: null };
     }
 
     const hole = pieces.length === 1 ? largest(loopsSeen, -1) : null;
@@ -244,11 +248,10 @@ function joinFor(runtime: ManifoldToplevel, solid: ManifoldSolid, end: End, join
     }
     const plug = keep(keep(opening.offset(-options.joinGap, "Round", 2, 64)).simplify(0.002));
     if (!(plug.area() > 0.5)) throw new AdapterError("joinNoOpening", name);
-    if (options.inside === "solid") return { solid: back(prism(plug)), outline: end.outline, bore: null };
+    if (options.inside === "solid") return { kind: "plug", solid: back(prism(plug)), depth, outline: end.outline, bore: null };
     const bore = largest(keep(keep(plug.offset(-options.joinWall, "Round", 2, 64)).simplify(0.002)).toPolygons() as Vec2[][], 1);
     if (!bore) throw new AdapterError("wallTooThick", name);
-    const ring = keep(plug.subtract(keep(new runtime.CrossSection([bore], "Positive"))));
-    return { solid: back(prism(ring)), outline: end.outline, bore: bore.map(place) };
+    return { kind: "plug", solid: back(prism(plug)), depth, outline: end.outline, bore: bore.map(place) };
   } finally {
     free.forEach(freeManifold);
   }
@@ -421,7 +424,7 @@ type Rail = [THREE.Vector3, THREE.Vector3];
 /**
  * The walls and both caps between two outlines as one closed body. `past` carries it on straight beyond both ends.
  */
-export function loftBetween(runtime: ManifoldToplevel, from: readonly THREE.Vector3[], to: readonly THREE.Vector3[], normalA: THREE.Vector3, normalB: THREE.Vector3, smooth: number, past: number): ManifoldSolid {
+export function loftBetween(runtime: ManifoldToplevel, from: readonly THREE.Vector3[], to: readonly THREE.Vector3[], normalA: THREE.Vector3, normalB: THREE.Vector3, smooth: number, past: number | readonly [number, number]): ManifoldSolid {
   const travelB = normalB.clone().negate();
   const axesA = planeAxes(normalA);
   // The second end's axes are the first's, turned the shortest way: an outline does not twist on its way.
@@ -465,8 +468,9 @@ export function loftBetween(runtime: ManifoldToplevel, from: readonly THREE.Vect
     return pullAlong(way, normalA, facing);
   });
   const steps = smooth > 0 ? Math.min(64, Math.max(12, Math.ceil(Math.sqrt(farthest * smooth * 6)))) : 1;
+  const [pastA, pastB] = typeof past === "number" ? [past, past] : past;
   const rings: THREE.Vector3[][] = [];
-  if (past > 0) rings.push(fine.map(([a]) => a.clone().addScaledVector(normalA, -past)));
+  if (pastA > 0) rings.push(fine.map(([a]) => a.clone().addScaledVector(normalA, -pastA)));
   for (let step = 0; step <= steps; step += 1) {
     const at = step / steps;
     const [h1, h2, h3] = [at ** 3 - 2 * at ** 2 + at, 3 * at ** 2 - 2 * at ** 3, at ** 3 - at ** 2];
@@ -479,7 +483,7 @@ export function loftBetween(runtime: ManifoldToplevel, from: readonly THREE.Vect
       return point.lerp(curved, smooth);
     }));
   }
-  if (past > 0) rings.push(fine.map(([, b]) => b.clone().addScaledVector(travelB, past)));
+  if (pastB > 0) rings.push(fine.map(([, b]) => b.clone().addScaledVector(travelB, pastB)));
   checkRings(runtime, rings);
   return solidFromRings(runtime, rings, flatten(rings[0], middleA, axesA.u, axesA.v), flatten(rings[rings.length - 1], middleB, uB, vB));
 }
@@ -641,7 +645,7 @@ function skewBetween(a: readonly Vec2[], b: readonly Vec2[]) {
 }
 
 /** The body between two outlines carried along a way. Its size goes from the one to the other by the length of the way. */
-function carryAlong(runtime: ManifoldToplevel, from: readonly THREE.Vector3[], to: readonly THREE.Vector3[], stations: readonly Station[], smooth: number, past: number, check: boolean): ManifoldSolid {
+function carryAlong(runtime: ManifoldToplevel, from: readonly THREE.Vector3[], to: readonly THREE.Vector3[], stations: readonly Station[], smooth: number, past: readonly [number, number], check: boolean): ManifoldSolid {
   const [start, end] = [stations[0], stations[stations.length - 1]];
   // Paired round their own middles, and placed by where they lie to the way: an opening may sit off the middle of its end.
   const placed = (points: readonly THREE.Vector3[], { middle, u, v }: Station) => {
@@ -671,9 +675,12 @@ function carryAlong(runtime: ManifoldToplevel, from: readonly THREE.Vector3[], t
   const rings = flat.map((loop, i) => loop.map(([x, y]) => stations[i].middle.clone().addScaledVector(stations[i].u, x).addScaledVector(stations[i].v, y)));
   const [firstCap, lastCap] = [flat[0], flat[flat.length - 1]];
   const beyond = (station: Station, by: number) => new THREE.Vector3().crossVectors(station.u, station.v).multiplyScalar(by);
-  const all = past > 0
-    ? [rings[0].map((point) => point.clone().add(beyond(start, -past))), ...rings, rings[rings.length - 1].map((point) => point.clone().add(beyond(end, past)))]
-    : rings;
+  const [pastA, pastB] = typeof past === "number" ? [past, past] : past;
+  const all = [
+    ...(pastA > 0 ? [rings[0].map((point) => point.clone().add(beyond(start, -pastA)))] : []),
+    ...rings,
+    ...(pastB > 0 ? [rings[rings.length - 1].map((point) => point.clone().add(beyond(end, pastB)))] : []),
+  ];
   checkRings(runtime, all);
   if (check && rings.length > WAY_PARTS) checkParts(runtime, rings, flat);
   return solidFromRings(runtime, all, firstCap, lastCap);
@@ -699,7 +706,7 @@ function checkParts(runtime: ManifoldToplevel, rings: readonly THREE.Vector3[][]
 }
 
 /** The way of an adapter that keeps its size, and its body, on the first way on which it does not fold. */
-function keptSizeBetween(runtime: ManifoldToplevel, a: End, b: End, smooth: number) {
+function keptSizeBetween(runtime: ManifoldToplevel, a: End, b: End, smooth: number, past: readonly [number, number]) {
   const way = b.middle.clone().sub(a.middle);
   const aside = way.clone().addScaledVector(a.normal, -way.dot(a.normal)).length();
   const inLine = aside < 1e-3 && -a.normal.dot(b.normal) > 1 - 1e-9;
@@ -707,7 +714,7 @@ function keptSizeBetween(runtime: ManifoldToplevel, a: End, b: End, smooth: numb
   for (const strengths of inLine ? [[1, 1] as const] : waysToTry(a, b)) {
     try {
       const stations = wayBetween(a, b, strengths, steps);
-      return { stations, body: carryAlong(runtime, a.outline, b.outline, stations, smooth, 0, !inLine) };
+      return { stations, body: carryAlong(runtime, a.outline, b.outline, stations, smooth, past, !inLine) };
     } catch (error) {
       if (!(error instanceof AdapterError && (error.code === "folds" || error.code === "tooTight"))) throw error;
     }
@@ -846,18 +853,29 @@ export async function adapterForShapes(targets: readonly WorkplaneShape[], given
       return made;
     });
     const [outA, outB] = [joins[0]?.outline ?? a.outline, joins[1]?.outline ?? b.outline];
-    const kept = options.keepSize ? keptSizeBetween(runtime, { ...a, outline: outA }, { ...b, outline: outB }, options.smooth / 100) : null;
-    let body = kept?.body ?? loftBetween(runtime, outA, outB, a.normal, b.normal, smooth, 0);
+    const outerPast: [number, number] = [joins[0]?.kind === "sleeve" ? joins[0].depth : 0, joins[1]?.kind === "sleeve" ? joins[1].depth : 0];
+    const kept = options.keepSize ? keptSizeBetween(runtime, { ...a, outline: outA }, { ...b, outline: outB }, options.smooth / 100, outerPast) : null;
+    let body = kept?.body ?? loftBetween(runtime, outA, outB, a.normal, b.normal, smooth, outerPast);
     created.push(body);
+    for (const join of joins) {
+      if (join?.kind === "plug") {
+        body = body.add(join.solid);
+        created.push(body);
+      } else if (join?.kind === "sleeve") {
+        body = body.subtract(join.solid);
+        created.push(body);
+      }
+    }
     if (options.inside !== "solid") {
       const [inA, inB] = [a, b].map((end, index) => joins[index]?.bore ?? passageOutline(runtime, end, options, displayShapeName(bodies[index])));
       // One way for the walls and the passage, so the wall is as thick in the bend as at the ends.
-      const through = (past: number) => kept
+      const through = (past: readonly [number, number]) => kept
         ? carryAlong(runtime, inA, inB, kept.stations, options.smooth / 100, past, false)
         : loftBetween(runtime, inA, inB, a.normal, b.normal, smooth, past);
-      const passage = through(0);
+      const passagePast: [number, number] = [joins[0]?.kind === "plug" ? joins[0].depth : 0, joins[1]?.kind === "plug" ? joins[1].depth : 0];
+      const passage = through(passagePast);
       created.push(passage);
-      const cutter = through(PASSAGE_PAST);
+      const cutter = through([passagePast[0] + PASSAGE_PAST, passagePast[1] + PASSAGE_PAST]);
       created.push(cutter);
       const outerVolume = body.volume();
       body = body.subtract(cutter);
@@ -866,11 +884,6 @@ export async function adapterForShapes(targets: readonly WorkplaneShape[], given
       const pieces = body.decompose();
       created.push(...pieces);
       if (pieces.length !== 1 || outerVolume - body.volume() < passage.volume() * 0.999 - 0.01) throw new AdapterError("passage");
-    }
-    for (const join of joins) {
-      if (!join) continue;
-      body = body.add(join.solid);
-      created.push(body);
     }
     if (joins.some(Boolean)) {
       const pieces = body.decompose();
