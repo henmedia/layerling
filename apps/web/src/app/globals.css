@@ -6062,9 +6062,14 @@ html[data-theme="dark"] .toolbar-title-help .action-icon-button.active svg path 
   position: absolute;
   bottom: -2px;
   left: 50%;
-  z-index: 72;
+  z-index: 1;
   width: 0;
   height: 0;
+}
+
+/* Only the open one lies over the other groups: a shut arrow stood out through a folded group's opened box (70). */
+.toolbar-section[data-more-open] .toolbar-more {
+  z-index: 72;
 }
 
 .toolbar-section .toolbar-more-tab {
