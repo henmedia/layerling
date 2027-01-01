@@ -6,7 +6,9 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { fitTestShape } from "@/lib/fitTest";
 import { setLanguage } from "@/lib/i18n";
 import { bodyOverhang } from "@/lib/overhangFigures";
+import { checkLayers } from "@/lib/layerCheck";
 import { checkPrint } from "@/lib/printCheck";
+import { canonicalizeShape } from "@/lib/workplaneShapes";
 import type { WorkplaneShape } from "@/types/layerling";
 
 /*
@@ -47,5 +49,16 @@ describe("the print check of a pin on a breakaway base (#1633)", () => {
     expect(unmarked.overhang.areaMm2).toBeGreaterThan(5);
     expect(unmarked.thinWalls?.places.length ?? 0).toBeGreaterThan(0);
     expect(Math.min(...unmarked.thinWalls!.places.map((place) => place.thinnestMm))).toBeLessThan(0.25);
+  }, 300_000);
+
+  it("finds no overhang on its foot in the layer check either, at any layer height (gp55-21)", async () => {
+    for (const layerHeight of [0.1, 0.15, 0.2, 0.28, 0.3]) for (const patch of [{}, { rotation: 33, x: 300 }]) {
+      const overhangs = async (shape: WorkplaneShape) => (await checkLayers([shape], { layerHeight })).findings.filter(({ kind }) => kind !== "adhesion" && kind !== "thinWall").map(({ kind, layerFrom }) => `${kind} ${layerFrom}`);
+      expect(await overhangs({ ...pin, ...patch }), `layers of ${layerHeight}`).toEqual([]);
+      // Without the mark it is one, and what hangs over further up still is with it.
+      expect(await overhangs({ ...pin, ...patch, breakawayBase: undefined }), `unmarked, layers of ${layerHeight}`).toHaveLength(1);
+    }
+    const cap = canonicalizeShape({ id: "cap", name: "cap", kind: "box", color: "#d97813", x: pin.x, z: pin.z, elevation: 12, rotation: 0, width: 14, depth: 9, size: 14, height: 3, locked: false, hidden: false } as WorkplaneShape);
+    expect((await checkLayers([pin, cap])).findings.filter(({ kind }) => kind === "overhang" || kind === "unsupported").length).toBeGreaterThan(0);
   }, 300_000);
 });
