@@ -235,7 +235,7 @@ export function cloneWorkplaneShapesWithFreshIds(shapes: readonly WorkplaneShape
     if (shape.bentTubeLid) {
       const of = shape.bentTubeLid.of;
       const channel = of ? copyByBase(of) : undefined;
-      next.bentTubeLid = { ...(channel ? { of: channel } : {}), play: shape.bentTubeLid.play };
+      next.bentTubeLid = { ...(channel ? { of: channel, ...(shape.bentTubeLid.own ? { own: true } : {}) } : {}), play: shape.bentTubeLid.play };
     }
     // The fill of a slotted bar copied without its bar is a body of its own (Discussion #3039).
     if (shape.profileBarFill) {
@@ -2153,6 +2153,7 @@ export function workplaneShapesEqual(a: WorkplaneShape, b: WorkplaneShape) {
     bentTubeSegmentsEqual(a.bentTubeSegments, b.bentTubeSegments) &&
     a.bentTubeLid?.of === b.bentTubeLid?.of &&
     a.bentTubeLid?.play === b.bentTubeLid?.play &&
+    a.bentTubeLid?.own === b.bentTubeLid?.own &&
     a.text === b.text &&
     a.font === b.font &&
     a.textCurved === b.textCurved &&

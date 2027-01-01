@@ -212,6 +212,11 @@ export function uChannelLidHookPlay(size: number, wall: number, play: number) {
   return Math.min(Math.max(0, play), uChannelRidge(size, wall) / 2);
 }
 
+/** The most gap the lid's hooks can have on this channel, in whole hundredths: more would change nothing. */
+export function uChannelLidMaxPlay(size: number, wall: number) {
+  return Math.min(MAX_U_CHANNEL_LID_PLAY, Math.floor(uChannelRidge(size, wall) * 50 + 1e-6) / 100);
+}
+
 /**
  * The U channel's section, counter-clockwise in (u, v) round the centre line (the middle of its box): floor and two
  * sides `wall` thick, open on top, a 45-degree ridge `ridge` deep on the outside of each side just below the top.
@@ -1715,8 +1720,9 @@ export function bentTubeParameterPatch(shape: Placement & BentTubeShapeFields, c
     depth: natural.depth * stretch(shape.depth, naturalNow.depth),
     height: natural.height * stretch(shape.height, naturalNow.height),
   };
+  const changedLid = "bentTubeLid" in changes ? { bentTubeLid: changes.bentTubeLid } : {};
   const beforeStart = startOffset(shape, { width: shape.width, depth: shape.depth, height: shape.height }, meshFor);
-  const afterStart = startOffset({ ...shape, ...clearedBell, ...nextFields, ...("bentTubeLid" in changes ? { bentTubeLid: changes.bentTubeLid } : {}) }, stretched, meshFor);
+  const afterStart = startOffset({ ...shape, ...clearedBell, ...nextFields, ...changedLid }, stretched, meshFor);
   const before = beforeStart.offset;
   const after = afterStart.offset;
   // The start's height: the body's floor, half its height up to its centre, and the start's offset from that centre.
@@ -1726,6 +1732,7 @@ export function bentTubeParameterPatch(shape: Placement & BentTubeShapeFields, c
   return {
     ...clearedBell,
     ...nextFields,
+    ...changedLid,
     width: stretched.width,
     depth: stretched.depth,
     height: stretched.height,

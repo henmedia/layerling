@@ -158,6 +158,12 @@ describe("layerling .lyl project packages", () => {
     expect(byId.get("channel")?.bentTubeProfile).toBe("uChannel");
     expect(byId.get("channel")?.bentTubeLid).toBeUndefined();
     expect(byId.get("lid")?.bentTubeLid).toEqual({ of: "channel", play: 0.2 });
+    // One that does not follow its channel stays so, also once its channel is gone.
+    const own = { ...lid, bentTubeLid: { of: "channel", play: 0.2, own: true as const } };
+    for (const shapes of [[channel, own], [own]]) {
+      const opened = await importLylProject(await exportLylProject(input(shapes)));
+      expect(opened.shapes.find((item) => item.id === "lid")?.bentTubeLid).toMatchObject({ play: 0.2, own: true });
+    }
     // A lid on a profile that is no channel is refused.
     const broken = mutateProject(await exportLylProject(input([channel, lid])), (document) => {
       document.states.forEach((state) => state.nodes.forEach((node) => {
