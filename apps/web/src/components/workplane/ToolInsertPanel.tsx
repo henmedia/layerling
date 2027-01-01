@@ -1093,7 +1093,7 @@ export function ToolInsertPanel({ workspace, projectId = null, editing = null, s
             </button>
           </div>
           <div className="tool-insert-preset-row">
-            <input type="text" value={presetName} maxLength={MAX_TOOL_INSERT_PRESET_NAME} placeholder={t("toolInsert.presetName")} aria-label={t("toolInsert.presetName")} disabled={busy} data-testid="tool-insert-preset-name" onChange={(event) => setPresetName(event.currentTarget.value)} onKeyDown={(event) => { if (event.key === "Enter") savePreset(); }} />
+            <input type="text" value={presetName} maxLength={MAX_TOOL_INSERT_PRESET_NAME} placeholder={t("toolInsert.presetName")} aria-label={t("toolInsert.presetName")} disabled={busy} data-testid="tool-insert-preset-name" onChange={(event) => setPresetName(event.currentTarget.value)} onKeyDown={(event) => { if (event.key === "Enter" && !event.nativeEvent.isComposing && event.keyCode !== 229) { event.preventDefault(); savePreset(); } }} />
             <button type="button" disabled={busy || !toolInsertPresetName(presetName)} data-testid="tool-insert-preset-save" onClick={savePreset}>{t("common.save")}</button>
           </div>
           <small className="qr-code-note">{t("toolInsert.presetsHint")}</small>

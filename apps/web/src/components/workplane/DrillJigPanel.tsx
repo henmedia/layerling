@@ -1,6 +1,7 @@
 "use client";
 
 import { Check, X } from "lucide-react";
+import { useId } from "react";
 import { GuideHelpLink } from "@/components/GuideHelpLink";
 import { EdgeModifierSlider } from "@/components/workplane/EdgeModifierPanel";
 import { MovableToolPanel } from "@/components/workplane/MovableToolPanel";
@@ -89,6 +90,7 @@ export function DrillJigPanel({
   onCancel: () => void;
 }) {
   useLanguage();
+  const centerNoneId = useId();
   const title = t("drillJig.title");
   const lengths = { ...workspace, accuracy: Math.max(workspace.accuracy, 2) as MeasurementAccuracy };
   const length = (value: number) => formatLengthWithUnit(value, lengths);
@@ -213,8 +215,17 @@ export function DrillJigPanel({
               ) : null}
               <div className="edge-modifier-field shell-openings">
                 <div className="shell-opening-options spot-single">
-                  <button type="button" disabled={!centerAvailable || busy} onClick={onCenter}>{t("threadInsert.center")}</button>
+                  <button
+                    type="button"
+                    disabled={!centerAvailable || busy}
+                    aria-describedby={!centerAvailable ? centerNoneId : undefined}
+                    title={!centerAvailable ? t("threadInsert.centerNone") : undefined}
+                    onClick={onCenter}
+                  >
+                    {t("threadInsert.center")}
+                  </button>
                 </div>
+                {centerAvailable ? null : <span id={centerNoneId}>{t("threadInsert.centerNone")}</span>}
               </div>
               {several ? <SpotPatternFields {...several} busy={busy} /> : null}
             </>

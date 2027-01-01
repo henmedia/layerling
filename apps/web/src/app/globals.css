@@ -25750,10 +25750,49 @@ html[lang="he"] {
   }
 
   .whats-new-close,
-  .dashboard-welcome-hide {
+  .dashboard-welcome-hide,
+  .bed-overhang-dismiss {
     width: 40px;
     height: 40px;
     min-width: 40px;
     min-height: 40px;
+  }
+
+  .bed-overhang-move,
+  .light-letters-places button {
+    min-height: 40px;
+  }
+
+  .rotation-edit {
+    width: 128px;
+    min-height: 40px;
+  }
+
+  .rotation-edit .rotation-direction {
+    width: 36px;
+    height: 36px;
+  }
+
+  .tool-insert-preset-row > select,
+  .tool-insert-preset-row > input {
+    min-height: 40px;
+    height: 40px;
+  }
+
+  .top-action-body .tool-insert-preset-row > button {
+    min-width: 40px;
+    min-height: 40px;
+    height: 40px;
+  }
+
+  .edge-modifier-check,
+  .qr-code-check {
+    min-height: 40px;
+  }
+
+  .edge-modifier-check input[type="checkbox"],
+  .qr-code-check input[type="checkbox"] {
+    width: 22px;
+    height: 22px;
   }
 }
