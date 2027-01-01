@@ -22,12 +22,12 @@ describe("the drawing window's side column (Discussion #1186)", () => {
       const el = board(editor);
       expect([...el.children].map((child) => child.className)).toEqual(["vz-board", "vz-hint", "vz-side"]);
       const side = el.querySelector(".vz-side")!;
-      // Only the body form takes a photo; the other two boards have no group for it.
+      // Only the body form takes a photo, and only the cross-section has shapes to start from (Discussion #3274).
       const groups = [...side.querySelectorAll(":scope > .vz-group")];
       expect(groups.map((group) => group.querySelector(".property-section-header")!.textContent)).toEqual(
-        ["vaseDraw.groupPoint", "vaseDraw.groupDrawing", ...(editor === profileEditor ? ["vaseDraw.groupPhoto"] : [])],
+        [...(editor === sectionEditor ? ["vaseDraw.groupShapes"] : []), "vaseDraw.groupPoint", "vaseDraw.groupDrawing", ...(editor === profileEditor ? ["vaseDraw.groupPhoto"] : [])],
       );
-      expect(groups.map((group) => group.querySelectorAll(".vz-row").length)).toEqual(editor === profileEditor ? [2, 1, 2] : [2, 1]);
+      expect(groups.map((group) => group.querySelectorAll(".vz-row").length)).toEqual(editor === profileEditor ? [2, 1, 2] : editor === sectionEditor ? [0, 2, 1] : [2, 1]);
       expect(side.querySelector(".vz-board")).toBeNull();
     }
   });

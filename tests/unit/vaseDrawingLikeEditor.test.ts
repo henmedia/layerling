@@ -112,7 +112,8 @@ describe("the vase drawing's rows are the editor's (Discussion #3091)", () => {
     for (const [editor, settings] of [[profileEditor, {}], [sectionEditor, { section: "gezeichnet" }], [twistEditor, { twistMode: "kurve" }]] as const) {
       const { b, changes } = board(editor, settings);
       b.select(1);
-      const rows = [...b.el.querySelectorAll(".vz-group")[0].querySelectorAll<HTMLElement>(".range-property:not([hidden])")];
+      const group = [...b.el.querySelectorAll(".vz-group")].find((el) => el.querySelector(".property-section-header")!.textContent === "vaseDraw.groupPoint")!;
+      const rows = [...group.querySelectorAll<HTMLElement>(".range-property:not([hidden])")];
       expect(rows.length).toBe(editor === twistEditor ? 2 : 3);
       for (const row of rows) {
         const range = row.querySelector<HTMLInputElement>('.range-control input[type="range"]')!;
