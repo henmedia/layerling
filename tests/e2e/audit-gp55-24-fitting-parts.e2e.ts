@@ -3,6 +3,7 @@ import manifoldModule, { type ManifoldToplevel } from "manifold-3d";
 import type { WorkplaneShape } from "@/types/layerling";
 import { buildGroupedShapeFromSelection, splitShapeByPlane, targetsToManifoldSolid } from "@/lib/editorBooleans";
 import { articulateShapes } from "@/lib/flexiJoints";
+import { linearRailShape, newCarriageOn } from "@/lib/editorLinearRail";
 import { rememberManifoldRuntime } from "@/lib/manifoldHandle";
 import type { ManifoldSolid } from "@/lib/manifoldSplit";
 import { normalizeSplitConnectorOptions } from "@/lib/splitConnectors";
@@ -97,6 +98,27 @@ describe("parts that fit together (Audit gp55-24)", () => {
           expect(link.minGap(links[index], 2)).toBeGreaterThan(clearance - 0.02);
           expect(link.minGap(links[index], 2)).toBeLessThan(clearance + 0.02);
         });
+      } finally {
+        dispose(created);
+      }
+    }
+  });
+
+  it("loses nothing of a carriage on a turned rail when it is grouped and then used once more", async () => {
+    for (const rotation of [0, 20, 33]) {
+      const rail = canonicalizeShape({ ...linearRailShape({ size: "mgn12", length: 200, clearance: 0 }), rotation });
+      const carriage = newCarriageOn(rail, [rail], { type: "h", slotGap: 0.2 })!;
+      const created: ManifoldSolid[] = [];
+      try {
+        const own = targetsToManifoldSolid(runtime, [carriage], created)!;
+        const pieces = own.decompose();
+        created.push(...pieces);
+        expect(pieces).toHaveLength(1);
+        const made = await buildGroupedShapeFromSelection([carriage, shape("plate", "box", 5, 5, 5, { x: 100, z: 100 })], 1e6);
+        const again = targetsToManifoldSolid(runtime, [canonicalizeShape(made.group!)], created)!;
+        expect(Math.abs(again.volume() - own.volume() - 125), `turned by ${rotation}`).toBeLessThan(0.5);
+        const bar = targetsToManifoldSolid(runtime, [rail], created)!;
+        expect(own.minGap(bar, 2)).toBeGreaterThan(0.19);
       } finally {
         dispose(created);
       }

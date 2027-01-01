@@ -2056,6 +2056,30 @@ function onMeshGrid(runtime: ManifoldToplevel, solid: ManifoldSolid | null, crea
   return snapped.status() === "NoError" && snapped.numTri() > 0 ? snapped : solid;
 }
 
+/** A carriage of a linear rail that stands turned and still is the group of its parts (levelCarriageSolid). */
+function isTurnedCarriage(shape: WorkplaneShape) {
+  return Boolean(shape.linearCarriage && !shape.importedMesh && shape.groupedShapes?.length && (shape.rotation || shape.rotationX || shape.rotationZ));
+}
+
+/**
+ * A turned carriage of a linear rail, joined as it lies level and turned afterwards; null for anything else. Its block, end
+ * caps and seals only touch: turned first, their faces came to lie a millionth of a millimetre apart, the join left the gaps
+ * as skins inside the body, and the next cut through it took pieces of the carriage away with them.
+ */
+function levelCarriageSolid(runtime: ManifoldToplevel, shape: WorkplaneShape, created: ManifoldSolid[]): ManifoldSolid | null {
+  if (!isTurnedCarriage(shape)) return null;
+  const level: WorkplaneShape = { ...shape, rotation: 0, rotationX: 0, rotationZ: 0 };
+  const solid = shapeToManifoldSolid(runtime, level, created);
+  if (!solid || solid.status() !== "NoError") return null;
+  const frame = (of: WorkplaneShape) => {
+    const [o, x, y, z] = transformMesh({ name: "frame", vertices: [[0, 0, 0], [1, 0, 0], [0, 1, 0], [0, 0, 1]], faces: [] }, of).vertices.map((point) => new THREE.Vector3(...point));
+    return new THREE.Matrix4().makeBasis(x.sub(o), y.sub(o), z.sub(o)).setPosition(o);
+  };
+  const turned = solid.transform(frame(shape).multiply(frame(level).invert()).toArray());
+  created.push(turned);
+  return onMeshGrid(runtime, turned, created);
+}
+
 export function shapeToManifoldSolid(runtime: ManifoldToplevel, shape: WorkplaneShape, created: ManifoldSolid[], useBoxPrimitive = false) {
   if (useBoxPrimitive && isAxisAlignedBoxCutter(shape)) {
     return onMeshGrid(runtime, primitiveManifoldForShape(runtime, shape, created) ?? boxBoundsToManifold(runtime, meshAabb(shape), created), created);
@@ -2071,6 +2095,8 @@ export function shapeToManifoldSolid(runtime: ManifoldToplevel, shape: Workplane
     return primitive;
   }
 
+  const level = levelCarriageSolid(runtime, shape, created);
+  if (level) return level;
   const solid = widenedCutter(runtime, shape)?.solid ?? manifoldFromMeshData(runtime, meshForShape(shape));
   // Listed before it is checked: a solid that did not close is the caller's to report and `created`'s to free.
   created.push(solid);
@@ -7348,7 +7374,8 @@ function expandGroupsForBoolean(selection: WorkplaneShape[]): WorkplaneShape[] {
   return selection.filter(shownInCut).flatMap((shape) => {
     // A tapered, twisted or leaning group shapes its parts as one body: opened, the parts lost that shape in the cut.
     // So does one stretched unevenly over a turned part (groupCutsAsParts): opened, its hole was up to 40 % off what was drawn.
-    if (shape.importedMesh || shapeHasShapeDeform(shape) || (shape.groupOperation !== "bundle" && !groupCutsAsParts(shape))) {
+    // A turned carriage is joined level first (levelCarriageSolid).
+    if (shape.importedMesh || shapeHasShapeDeform(shape) || isTurnedCarriage(shape) || (shape.groupOperation !== "bundle" && !groupCutsAsParts(shape))) {
       return [shape];
     }
     return shape.groupedShapes?.length ? openedParts(shape) : [shape];
@@ -7618,7 +7645,7 @@ async function groupedShapeFromSelection(selected: WorkplaneShape[], triangleLim
   // A bundle's hole can sit in a bundle inside it, one level deeper than the selection is opened here: then the group
   // was made as a plain one and cut nothing, while a second bundle with its hole on top made the same group cut (#1528).
   const hasHole = booleanSelection.some((shape) => shape.hole) || selected.some(isBundleWithHole);
-  const hasImportedMesh = booleanSelection.some((shape) => Boolean(shape.importedMesh) && !stretchedTextBodies.has(shape));
+  const hasImportedMesh = booleanSelection.some((shape) => (Boolean(shape.importedMesh) && !stretchedTextBodies.has(shape)) || isTurnedCarriage(shape));
   const boxBooleanSelection = hasSolid && hasHole ? expandGroupsForBoxBoolean(selected) : [];
   // Der Boolesche Kern rechnet auf der geflachten Auswahl, aber das Ergebnis
   // soll trotzdem die urspruenglichen, ungeflachten Formen als seine
