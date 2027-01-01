@@ -6374,7 +6374,7 @@ export const MESSAGES_HE: Partial<Record<MessageKey | PluralMessageKey, string>>
   "lightLetters.editGone": "השלט השתנה או נמחק בינתיים. יש לפתוח את החלון שוב דרך המאפיינים שלו.",
   "lightLetters.cardHint": "השלט שומר על ההגדרות שלו. החלון נפתח איתן, והשלט נוצר מחדש במקומו.",
   "lightLetters.cardSummary": "{name}: גובה {height}, עומק {depth}",
-  "lightLetters.tubeSummary": "{name}: גובה {height}, לצינור {tube} × {tubeHeight}",
+  "lightLetters.tubeSummary": "{name}: גובה {height}, לצינור ⁦{tube} × {tubeHeight}⁩",
   "shape.toolInsert": "מארגן כלים",
   "toolInsert.title": "מארגן כלים",
   "toolInsert.hint": "מגש עם כיס לכל כלי. יש להניח את הכלים על דף נייר על שולחן כהה יותר ולצלם ישר מלמעלה, מגובה רב ככל האפשר, כשכל הדף בתמונה. הדף נותן את קנה המידה. גם שרטוט SVG של הכלים מתאים.",

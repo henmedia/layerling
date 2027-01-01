@@ -6849,7 +6849,7 @@ export const MESSAGES_AR: Partial<Record<MessageKey | PluralMessageKey, string>>
   "lightLetters.editGone": "تغيّرت اللافتة أو حُذفت في هذه الأثناء. افتح النافذة مرة أخرى من خصائصها.",
   "lightLetters.cardHint": "تحتفظ اللافتة بإعداداتها. تُفتح النافذة بهذه الإعدادات، وتُصنع اللافتة من جديد في مكانها.",
   "lightLetters.cardSummary": "{name}: الارتفاع {height}، العمق {depth}",
-  "lightLetters.tubeSummary": "{name}: الارتفاع {height}، لأنبوب {tube} × {tubeHeight}",
+  "lightLetters.tubeSummary": "{name}: الارتفاع {height}، لأنبوب ⁦{tube} × {tubeHeight}⁩",
   "shape.toolInsert": "حشوة أدوات",
   "toolInsert.title": "حشوة أدوات",
   "toolInsert.hint": "صينية فيها جيب لكل أداة. ضع الأدوات على ورقة فوق طاولة أغمق لونًا، والتقط صورة من فوقها مباشرة ومن أعلى ارتفاع ممكن، على أن تظهر الورقة كلها في الصورة. الورقة تحدد المقياس. ويصلح أيضًا رسم SVG للأدوات.",
