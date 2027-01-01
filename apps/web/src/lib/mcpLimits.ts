@@ -37,6 +37,10 @@ export function mcpReadSwitches(params: Record<string, unknown>, keys: readonly 
     const value = params[key];
     if (value === undefined || value === null || typeof value === "boolean") continue;
     const word = typeof value === "string" ? value.trim().toLowerCase() : "";
+    if (typeof value === "string" && !word) {
+      read[key] = undefined;
+      continue;
+    }
     if (word !== "true" && word !== "false") throw new Error(`${key} must be true or false`);
     read[key] = word === "true";
   }
@@ -50,7 +54,7 @@ export function mcpCoordinate(value: unknown): number {
 
 /** The corner or normal numbers of a mesh. One that is none shifted all that follow when it was left out, so it is refused. */
 export function mcpMeshNumbers(value: unknown, name: string): number[] {
-  if (value === undefined || value === null) return [];
+  if (value === undefined || value === null || value === "") return [];
   if (!Array.isArray(value)) throw new Error(`${name} must be a list of numbers`);
   const bad = value.findIndex((entry) => typeof entry !== "number" || !Number.isFinite(entry));
   if (bad >= 0) throw new Error(`${name}[${bad}] is not a finite number; the mesh is damaged`);

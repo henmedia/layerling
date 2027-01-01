@@ -426,6 +426,27 @@ const MCP_NULL_LEFT_OUT = new Set(["create_shape", "update_object", "array_objec
 /** The fields of texture_surface for which null is an answer of its own: it takes the drawn region or the upright text off. */
 const MCP_NULL_TEXTURE_FIELDS = new Set(["region", "textVertical"]);
 
+/** And of layer_icon: it takes the key ring, the text on the back or the inlay off, as layer_text does. */
+const MCP_NULL_ICON_FIELDS = new Set(["keyring", "back", "flush"]);
+
+/** The optional fields for which an empty text counts as left out: some assistants fill what they do not use with one. */
+const MCP_BLANK_LEFT_OUT: Record<string, readonly string[]> = {
+  flexi_joints: ["axis", "bend", "joints", "clearance", "swing", "size", "start", "end"],
+  cookie_cutter: ["wall", "height", "rim", "rimHeight", "edge", "imprint", "bridgeCount", "bridge", "bridgeHeight", "plate", "fillet", "mirror", "inner", "innerEdge"],
+  push_face: ["inset", "radius", "depth", "separate"],
+  make_cable_channel: ["diameter", "width", "minBend", "minWall", "upright", "level", "apply"],
+  hollow_object: ["gridCells", "stackGrip", "stackGripAt", "pocketFill", "dividerWalls", "scoops", "pockets", "stackGripSides", "outward", "keepOriginal", "stackHollow", "gridFit", "gridMagnets", "gridScrews", "dividerInsert", "shelfSlope", "openWall", "openWallSupportFree"],
+  offset_object: ["shrink", "asHole", "sideways"],
+  import_file: ["svgWidth", "svgHeight", "keepPagePosition", "keepFilePosition", "splitColourChanges"],
+  measure_section: ["axis", "offset", "snapRadius"],
+  list_edges: ["sharpAngle"],
+  support_rib: ["height", "nozzle", "layerHeight", "firstLayer", "bridgeSpacing", "footWidth", "filletRadius", "topRadius", "thickness", "gap", "bridgeWidth", "bridgeGap", "footThickness", "point", "normal", "bundle"],
+  stencil_bridges: ["width", "count", "height"],
+  layer_icon: ["count"],
+  layer_text: ["gap"],
+};
+const isBlank = (value: unknown) => typeof value === "string" && !value.trim();
+
 /**
  * A colour as a body keeps it: "#rrggbb". A word that is none was stored as it came: the answer said done, the view drew
  * the body white and a file written had the default blue (audit gp34-77). An empty text stays what it is to each command.
@@ -446,10 +467,12 @@ function mcpColor(value: string) {
  */
 export function mcpShapeParams(action: string, given: Record<string, unknown>): Record<string, unknown> {
   const color = typeof given.color === "string" ? mcpColor(given.color) : given.color;
-  const params = color === given.color ? given : { ...given, color };
+  const coloured = color === given.color ? given : { ...given, color };
+  const blanks = (MCP_BLANK_LEFT_OUT[action] ?? []).filter((key) => isBlank(coloured[key]));
+  const params = blanks.length ? Object.fromEntries(Object.entries(coloured).filter(([key]) => !blanks.includes(key))) : coloured;
   if (!MCP_NULL_LEFT_OUT.has(action)) return params;
   const entries = Object.entries(params);
-  const kept = entries.filter(([key, value]) => value !== null || (action === "texture_surface" ? MCP_NULL_TEXTURE_FIELDS : MCP_NULL_FIELDS).has(key));
+  const kept = entries.filter(([key, value]) => value !== null || (action === "texture_surface" ? MCP_NULL_TEXTURE_FIELDS : action === "layer_icon" ? MCP_NULL_ICON_FIELDS : MCP_NULL_FIELDS).has(key));
   return kept.length === entries.length ? params : Object.fromEntries(kept);
 }
 

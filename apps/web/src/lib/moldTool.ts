@@ -376,11 +376,11 @@ export function validateMoldMcpParams(raw: Record<string, unknown>) {
   };
   for (const [key, allowed] of Object.entries(words)) {
     const value = raw[key];
-    if (value !== undefined && value !== null && !(typeof value === "string" && allowed.includes(value))) throw new Error(`${key} must be one of ${allowed.join(", ")}`);
+    if (value !== undefined && value !== null && value !== "" && !(typeof value === "string" && allowed.includes(value))) throw new Error(`${key} must be one of ${allowed.join(", ")}`);
   }
   for (const key of Object.keys(MOLD_LIMITS)) {
     const value = raw[key];
-    if (value !== undefined && value !== null && !Number.isFinite(typeof value === "string" && value.trim() ? Number(value) : value)) throw new Error(`${key} must be a number`);
+    if (value !== undefined && value !== null && value !== "" && !Number.isFinite(typeof value === "string" && value.trim() ? Number(value) : value)) throw new Error(`${key} must be a number`);
   }
   for (const key of ["slipBase", "slipAuto", "slipFitTest", "slipStraps", "slipSpout", "slipThickBase"] as const) {
     const value = raw[key];
