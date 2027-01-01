@@ -207,7 +207,7 @@ Všechny tvary s každým nastavením, jeho rozsahem a účinkem najdete také v
 | {{ui:shape.iconTag}} | Tisknutelný odznak nebo visačka vytvořená z vlastní ikony SVG, PNG nebo JPG v barevných vrstvách, s volitelným počtem pro zaplnění tiskové podložky. |
 | {{ui:shape.qrCode}} | 3D QR kód pro odkazy, přihlášení k Wi-Fi nebo vizitky, připravený pro dvoubarevný tisk. V {{ui:qrCode.style}} zvolte samotný kód, vystouplý nebo gravírovaný. |
 | {{ui:shape.lightLetters}} | Díly světelného nápisu z textu, plochého tělesa nebo SVG: pro každé písmeno pouzdro s místem na LED pásek a světlý kryt. {{ui:lightLetters.cover}} určuje, zda kryt leží na stěně, nebo v ní; písmena může spojit lišta nebo deska. |
-| {{ui:shape.tubeHolder}} | Otevřený žlábek na ohebnou silikonovou LED trubici, zvanou také neon flex: po obrysu tělesa nebo SVG, po otevřené čáře nebo písmeny slova. Zadáš, jak je trubice velká, jak moc vyčnívá a jak těsně se dá ohnout; okno řekne, jaké kusy nařezat. |
+| {{ui:shape.tubeHolder}} | Otevřený žlábek na ohebnou silikonovou LED trubici, zvanou také neon flex: po obrysu tělesa nebo SVG, po otevřené čáře nebo písmeny slova. Zadáte, jak je trubice velká, jak moc vyčnívá a jak těsně se dá ohnout; okno řekne, jaké kusy nařezat. |
 
 **{{ui:library.section.decorative}}**
 

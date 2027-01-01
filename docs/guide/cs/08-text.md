@@ -222,16 +222,16 @@ Pár tipů ke stavbě: tmavé nebo černé pouzdro udrží světlo uvnitř, nejj
 
 ## Držák na LED trubici
 
-{{ui:shape.tubeHolder}} otevře stejné okno pro nápis bez krytů: otevřený žlábek, do kterého se zatlačí LED trubice, ohebná silikonová, prodávaná jako neon flex. V {{ui:lightLetters.form}} mezi nimi přepínáš, takže každé slovo jde vytvořit oběma způsoby.
+{{ui:shape.tubeHolder}} otevře stejné okno pro nápis bez krytů: otevřený žlábek, do kterého se zatlačí LED trubice, ohebná silikonová, prodávaná jako neon flex. V {{ui:lightLetters.form}} mezi nimi přepínáte, takže každé slovo jde vytvořit oběma způsoby.
 
-Vezmi ploché těleso, SVG nebo text. Funguje i čára, která není uzavřená: SVG bez výplně nebo skica se zapnutou volbou {{ui:sketch.strokeOn}}. {{ui:lightLetters.way}} určuje, zda žlábek vede po okraji tvaru, nebo středem jeho tahů.
+Vezměte ploché těleso, SVG nebo text. Funguje i čára, která není uzavřená: SVG bez výplně nebo skica se zapnutou volbou {{ui:sketch.strokeOn}}. {{ui:lightLetters.way}} určuje, zda žlábek vede po okraji tvaru, nebo středem jeho tahů.
 
 - **{{ui:lightLetters.tubeSize}}** a **{{ui:lightLetters.proud}}:** trubice vysoká 12 mm, která vyčnívá 4 mm, sedí ve žlábku 8 mm hluboko.
 - **{{ui:lightLetters.bend}}** a **{{ui:lightLetters.corners}}:** příliš ohnutá trubice se zlomí a v tom místě zůstane tmavá. Žlábek se pro ni zaoblí, nebo se trubice v rohu rozřízne. Kde nepomůže ani jedno, je obrázek červený a poznámka pod ním řekne, od jaké velikosti se trubice vejde.
 - **{{ui:lightLetters.endRoom}}** a **{{ui:lightLetters.cutStep}}:** okno vypíše kusy k nařezání, písmeno po písmenu. Trubice se nevětví: kde se tahy setkají, jeden kus prochází a druhý končí vedle něj.
-- **{{ui:lightLetters.tubeClearance}}** a **{{ui:lightLetters.grip}}:** nejdřív vytiskni krátký kousek a vyzkoušej ho se svou trubicí; liší se o pár desetin milimetru.
+- **{{ui:lightLetters.tubeClearance}}** a **{{ui:lightLetters.grip}}:** nejdřív vytiskněte krátký kousek a vyzkoušejte ho se svou trubicí; liší se o pár desetin milimetru.
 
-Každý kus potřebuje vlastní dráty. Vycházejí otvory na koncích a spojí se za nápisem. Nejdřív kup trubici: v popisu je její velikost, poloměr ohybu a kde se dá řezat.
+Každý kus potřebuje vlastní dráty. Vycházejí otvory na koncích a spojí se za nápisem. Nejdřív kupte trubici: v popisu je její velikost, poloměr ohybu a kde se dá řezat.
 
 ## Text po kruhovém oblouku
 

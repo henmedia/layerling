@@ -207,7 +207,7 @@ Her şekil, tüm ayarları, aralıkları ve etkileriyle [şekil kataloğunda (PD
 | {{ui:shape.iconTag}} | Renkli katmanlarda kendi SVG, PNG veya JPG simgenizden oluşan, isteğe bağlı olarak baskı tablasını dolduracak sayıda basılabilir rozet veya etiket. |
 | {{ui:shape.qrCode}} | İki renkli baskıya hazır, bağlantılar, Wi-Fi girişi veya kartvizitler için 3B QR kodu. {{ui:qrCode.style}} altında yalnızca kod, kabartma veya oyma seçin. |
 | {{ui:shape.lightLetters}} | Bir metinden, düz bir gövdeden ya da SVG dosyasından ışıklı bir tabelanın parçaları: her harf için içinde LED şeride yer olan bir kasa ve açık renkli bir kapak. Kapağın duvarın üstünde mi içinde mi duracağını {{ui:lightLetters.cover}} altında seçersiniz; bir çıta ya da plaka harfleri birleştirebilir. |
-| {{ui:shape.tubeHolder}} | Neon flex de denen esnek silikon LED hortum için açık bir kanal: bir cismin ya da SVG'nin dış hattı boyunca, açık bir çizgi boyunca ya da bir kelimenin harflerinden geçerek. Hortumun boyutunu, ne kadar dışarı taştığını ve ne kadar dar bükülebildiğini girersin; pencere hangi parçaları keseceğini söyler. |
+| {{ui:shape.tubeHolder}} | Neon flex de denen esnek silikon LED hortum için açık bir kanal: bir cismin ya da SVG'nin dış hattı boyunca, açık bir çizgi boyunca ya da bir kelimenin harflerinden geçerek. Hortumun boyutunu, ne kadar dışarı taştığını ve ne kadar dar bükülebildiğini girersiniz; pencere hangi parçaları keseceğini söyler. |
 
 **{{ui:library.section.decorative}}**
 
