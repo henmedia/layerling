@@ -28996,6 +28996,7 @@ export function LayerlingEditor({
         if (params.point !== undefined && params.point !== null && !vec3(params.point)) throw new Error("place_on_face point must be [x, y, z] in mm");
         let point = vec3(params.point);
         let normal = vec3(params.normal);
+        let on: WorkplaneShape | undefined;
         if (params.normal !== undefined && params.normal !== null && (!normal || normal.lengthSq() < 1e-12)) throw new Error("place_on_face normal must be a non-zero [x, y, z] vector");
         if (!point || !normal || normal.lengthSq() < 1e-12) {
           const target = all.find((shape) => shape.id === params.targetId);
@@ -29010,8 +29011,9 @@ export function LayerlingEditor({
           const center = new THREE.Vector3(target.x, (target.elevation ?? 0) + target.height / 2, target.z);
           const reach = meshReachAlong(madeToKeep(() => meshForShape(target)), normal as THREE.Vector3);
           point = center.clone().addScaledVector(normal, reach - center.dot(normal));
+          on = target;
         }
-        const patches = carriedOntoFace(all, [...ids], { point, normal }, measuredOf(movable)[0].id);
+        const patches = carriedOntoFace(all, [...ids], { point, normal, on }, measuredOf(movable)[0].id);
         const nextShapes = all.map((shape) => {
           const patch = patches.get(shape.id);
           return patch ? canonicalizeShape({ ...shape, ...patch }) : shape;
