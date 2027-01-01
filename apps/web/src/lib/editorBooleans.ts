@@ -7652,7 +7652,8 @@ async function groupedShapeFromSelection(selected: WorkplaneShape[], triangleLim
     ? t("status.groupNotMerged", { triangles: formatTriangleCount(unmergedTriangles), limit: formatTriangleCount(triangleLimit) })
     : undefined;
   // The fallback cut of library shapes can leave gaps; a slicer may then fill the body, so say it (Discussion #1921).
-  const fallbackGapEdges = group && built === fallbackCutGroup && group.importedMesh
+  // So can that of an imported mesh that was closed before: its open cut face is then no fault of the import (gp52-17).
+  const fallbackGapEdges = group?.importedMesh && (built === fallbackCutGroup || (!openGapEdges && OPEN_CUT_ID.test(group.id)))
     ? positionsBoundaryEdges(group.importedMesh.positions).length
     : 0;
   const openCutWarning = fallbackGapEdges ? tPlural(fallbackGapEdges, "status.groupCutOpenOne", "status.groupCutOpen") : undefined;
