@@ -10187,6 +10187,8 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "status.lidHookClaspsOne": "1 krogelås, printet på plads på sin stift på kroppen: sæt låget på og sving krogen op omkring tappen på lågets næse; skub fligen til venstre for at åbne.",
   "lid.stackTop": "Stablebakke foroven",
   "lid.stackTopHint": "Låget printes stående og bærer den næste stabelbare kasse (Udhul, Stabelbar) i en bakke foroven. Med et hængsel bag bagvæggen er det så højt, som leddene behøver for at printe uden støtte. En kasse uden fod står i bakken med hele sin bund, med spalten hele vejen rundt, hvor låget er bredere end kassen: et hættelåg, et låg på begge sider, et skrue- eller bajonetlåg.",
+  "lid.stackNoFoot": "Uden massiv fod",
+  "lid.stackNoFootHint": "Lågets underside forbliver som uden stablebakke: mindre materiale og mere plads i kassen. Print det stående med støtte, da pladen hænger frit over åbningen.",
   "lid.error.hingeAlready": "Denne krop har allerede et hængsel fra et tidligere låg; leddene står over kanten. Fortryd det låg først (Ctrl+Z), eller opdel gruppen og slet hængselleddene.",
   "lid.error.textureAgain": "Strukturen kunne ikke lægges på kassen igen med det ændrede låg, så intet blev ændret. Fjern strukturen, ændr låget og læg strukturen på igen.",
   "lid.error.stackTopType": "En stablebakke går endnu ikke med denne slags låg eller hængsel.",

@@ -11012,6 +11012,8 @@ export const MESSAGES_SL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "status.lidHookClaspsOne": "1 kaveljski zapah, natisnjen na mestu na svojem zatiču na telesu: natakni pokrov in dvigni kavelj okoli čepa na nosu pokrova; za odpiranje potisni jeziček v levo.",
   "lid.stackTop": "Pladenj za zlaganje zgoraj",
   "lid.stackTopHint": "Pokrov se natisne pokonci in na vrhu v pladnju nosi naslednjo škatlo za zlaganje (Izdolbi, Zložljivo na kup). S tečajem za zadnjo steno je tako visok, kot ga členki potrebujejo za tisk brez podpor. Škatla brez noge stoji v pladnju s celim dnom, z režo naokoli, kjer je pokrov širši od škatle: pri poveznjenem pokrovu, pokrovu z obeh strani, privitem ali bajonetnem pokrovu.",
+  "lid.stackNoFoot": "Brez polne noge",
+  "lid.stackNoFootHint": "Spodnja stran pokrova ostane takšna kot brez pladnja za zlaganje: manj materiala in več prostora v škatli. Natisni ga pokonci s podporami, ker plošča visi nad odprtino.",
   "lid.error.hingeAlready": "To telo že ima tečaj od prejšnjega pokrova; njegovi členki segajo nad rob. Najprej razveljavi tisti pokrov (Ctrl+Z) ali razdruži telo in izbriši členke tečaja.",
   "lid.error.textureAgain": "Teksture ni bilo mogoče znova položiti na škatlo s spremenjenim pokrovom, zato se ni nič spremenilo. Odstrani teksturo, spremeni pokrov in teksturo položi znova.",
   "lid.error.stackTopType": "Pladenj za zlaganje še ne deluje s to vrsto pokrova ali tečaja.",

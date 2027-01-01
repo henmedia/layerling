@@ -316,6 +316,7 @@ describe("hover help cards in lid, shell, adapter, cable, magnet, thread, suppor
       })],
       ["screw-pco1881+tether", lid({ type: "screw", threadStandard: "pco1881", tether: true })],
       ["screwIn+openThrough", lid({ type: "screwIn", openThrough: true })],
+      ["cap+stackTop+stackNoFoot", lid({ type: "cap", stackTop: true, stackNoFoot: true })],
       ["bayonet", lid({ type: "bayonet", bayonetTurn: 45 })],
       ["bayonetIn", lid({ type: "bayonetIn", bayonetTurn: 45 })],
       ["slide+stops", lid({ type: "slide", clickBumps: true, slideStops: true, slideStopBumps: "two" })],

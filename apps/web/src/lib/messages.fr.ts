@@ -10206,6 +10206,8 @@ export const MESSAGES_FR: Partial<Record<MessageKey | PluralMessageKey, string>>
   "status.lidHookClaspsOne": "1 fermoir à crochet, imprimé en place sur son axe sur le corps : posez le couvercle et relevez le crochet autour de l'ergot du nez du couvercle ; poussez sa languette vers la gauche pour ouvrir.",
   "lid.stackTop": "Plateau d'empilage dessus",
   "lid.stackTopHint": "Le couvercle s'imprime debout et porte dans un plateau au-dessus la boîte empilable suivante (Évider, Empilable). Avec une charnière derrière la paroi arrière, il est aussi haut que les charnons en ont besoin pour s'imprimer sans support. Une boîte sans pied se pose dans le plateau par tout son fond, avec le jeu tout autour, là où le couvercle est plus large que la boîte : un couvercle par-dessus, des deux côtés, vissé ou à baïonnette.",
+  "lid.stackNoFoot": "Sans le pied plein",
+  "lid.stackNoFootHint": "Le dessous du couvercle reste comme sans plateau d'empilage : moins de matière et plus de place dans la boîte. À imprimer debout avec des supports, car sa plaque est en porte-à-faux au-dessus de l'ouverture.",
   "lid.error.hingeAlready": "Ce corps a déjà une charnière d'un couvercle précédent ; ses charnons dépassent du bord. Annulez d'abord ce couvercle (Ctrl+Z), ou dissociez le corps et supprimez les charnons.",
   "lid.error.textureAgain": "La texture n'a pas pu être reposée sur la boîte avec le couvercle modifié, rien n'a donc été changé. Retirez la texture, modifiez le couvercle, puis reposez la texture.",
   "lid.error.stackTopType": "Le plateau d'empilage ne va pas encore avec ce type de couvercle ou de charnière.",

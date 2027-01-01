@@ -10186,6 +10186,8 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "status.lidHookClaspsOne": "1 hakassalpa, paikalleen kappaleen tappiin tulostettuna: aseta kansi päälle ja käännä koukku ylös kannen nokan nastan ympärille; avaa työntämällä kielekettä vasemmalle.",
   "lid.stackTop": "Pinottava yläosa",
   "lid.stackTopHint": "Kansi tulostuu pystyasennossa ja kantaa seuraavaa pinottavaa laatikkoa (Ontoksi, Pinottava) päällään olevassa kaukalossa. Kun takana on sarana, kansi on yhtä korkea kuin sarananivelet vaativat tulostuakseen ilman tukia. Laatikko ilman jalkaa seisoo kaukalossa koko pohjallaan, rako joka puolella, kun kansi on laatikkoa leveämpi: päälle asetettava, molemminpuolinen, kierre- tai bajonettikansi.",
+  "lid.stackNoFoot": "Ilman umpinaista jalkaa",
+  "lid.stackNoFootHint": "Kannen alapuoli pysyy samanlaisena kuin ilman pinottavaa yläosaa: vähemmän materiaalia ja enemmän tilaa laatikossa. Tulosta pystyasennossa tukien kanssa, koska levy jää aukon päälle ilman tukea.",
   "lid.error.hingeAlready": "Tässä kappaleessa on jo sarana aiemmasta kannesta; sen sarananivelet ulottuvat yläreunan yli. Kumoa tuo kansi ensin (Ctrl+Z), tai pura kappaleen ryhmä ja poista sarananivelet.",
   "lid.error.textureAgain": "Pintakuviota ei voitu asettaa laatikkoon uudelleen muutetun kannen kanssa, joten mitään ei muutettu. Poista pintakuvio, muuta kantta ja aseta pintakuvio uudelleen.",
   "lid.error.stackTopType": "Pinottava yläosa ei vielä sovi tämän tyyppisen kannen tai saranan kanssa.",

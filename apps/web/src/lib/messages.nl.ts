@@ -10213,6 +10213,8 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "status.lidHookClaspsOne": "1 haaksluiting, op zijn pen op het lichaam meegeprint: leg het deksel erop en klap de haak om de nok op de dekselneus; duw het lipje naar links om te openen.",
   "lid.stackTop": "Stapelbak bovenop",
   "lid.stackTopHint": "Het deksel wordt rechtop geprint en draagt bovenop in een bak de volgende stapelbare doos (Uithollen, Stapelbaar). Met een scharnier achter de achterwand is het zo hoog als de knokkels nodig hebben om zonder support te printen. Een doos zonder voet staat met zijn hele bodem in de bak, met de speling rondom, waar het deksel breder is dan de doos: een opzetdeksel, een deksel aan beide kanten, een schroef- of bajonetdeksel.",
+  "lid.stackNoFoot": "Zonder massieve voet",
+  "lid.stackNoFootHint": "De onderkant van het deksel blijft zoals zonder stapelbak: minder materiaal en meer ruimte in de doos. Print het rechtop met support, want de plaat hangt vrij boven de opening.",
   "lid.error.hingeAlready": "Dit lichaam heeft al een scharnier van een eerder deksel; de knokkels staan boven de rand. Maak dat deksel eerst ongedaan (Ctrl+Z), of hef de groep op en verwijder de scharnierknokkels.",
   "lid.error.textureAgain": "De structuur kon niet opnieuw op de doos worden gelegd met het gewijzigde deksel, dus er is niets veranderd. Haal de structuur eraf, wijzig het deksel en leg de structuur opnieuw.",
   "lid.error.stackTopType": "Een stapelbak bovenop gaat nog niet met dit soort deksel of scharnier.",

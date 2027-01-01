@@ -10495,6 +10495,8 @@ export const MESSAGES_CS: Record<MessageKey, string> & Partial<Record<PluralMess
   "status.lidHookClaspsOne": "1 háčkový zámek, tištěný na místě na svém kolíku na tělese: nasaďte víko a zvedněte háček kolem čepu na nosu víka; k otevření zatlačte jeho jazýček doleva.",
   "lid.stackTop": "Stohovací vanička nahoře",
   "lid.stackTopHint": "Víko se tiskne nastojato a nahoře ve vaničce nese další stohovatelnou krabici (Vytvořit dutinu, Stohovatelné). S pantem za zadní stěnou je tak vysoké, jak to klouby potřebují k tisku bez podpěr. Krabice bez nožky stojí ve vaničce celým dnem, s mezerou dokola, tam kde je víko širší než krabice: u přesahujícího víka, víka z obou stran, šroubovacího a bajonetového víka.",
+  "lid.stackNoFoot": "Bez plné nožky",
+  "lid.stackNoFootHint": "Spodek víka zůstane jako bez stohovací vaničky: méně materiálu a více místa v krabici. Tiskněte nastojato s podpěrami, protože deska visí nad otvorem.",
   "lid.error.hingeAlready": "Toto těleso už má pant z dřívějšího víka; jeho klouby stojí nad okrajem. Nejdřív to víko vraťte zpět (Ctrl+Z), nebo zrušte skupinu a klouby pantu smažte.",
   "lid.error.textureAgain": "Texturu se nepodařilo znovu položit na krabici se změněným víkem, proto se nic nezměnilo. Sundejte texturu, změňte víko a texturu položte znovu.",
   "lid.error.stackTopType": "Stohovací vanička zatím nejde s tímto druhem víka nebo pantu.",

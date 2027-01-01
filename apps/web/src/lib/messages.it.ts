@@ -10190,6 +10190,8 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   "status.lidHookClaspsOne": "1 chiusura a gancio stampata sul posto sul suo perno sul corpo: appoggia il coperchio e solleva il gancio attorno al piolo sul naso del coperchio; spingi la linguetta a sinistra per aprire.",
   "lid.stackTop": "Vassoio per impilare sopra",
   "lid.stackTopHint": "Il coperchio si stampa in piedi e porta in un vassoio sopra la prossima scatola impilabile (Svuota, Impilabile). Con una cerniera dietro la parete posteriore è alto quanto serve alle nocche per stamparsi senza supporti. Una scatola senza piede sta nel vassoio con tutto il fondo, con il gioco tutt'intorno, dove il coperchio è più largo della scatola: un coperchio sovrapposto, su entrambi i lati, a vite o a baionetta.",
+  "lid.stackNoFoot": "Senza il piede pieno",
+  "lid.stackNoFootHint": "Il lato inferiore del coperchio resta come senza vassoio per impilare: meno materiale e più spazio nella scatola. Stampalo in piedi con i supporti, perché la piastra è sospesa sopra l'apertura.",
   "lid.error.hingeAlready": "Questo corpo ha già una cerniera di un coperchio precedente; le nocche sporgono dal bordo. Annulla prima quel coperchio (Ctrl+Z), oppure separa il gruppo ed elimina le nocche della cerniera.",
   "lid.error.textureAgain": "Non è stato possibile riapplicare la texture alla scatola con il coperchio modificato, quindi non è cambiato nulla. Togli la texture, modifica il coperchio e riapplica la texture.",
   "lid.error.stackTopType": "Il vassoio per impilare non va ancora con questo tipo di coperchio o di cerniera.",
