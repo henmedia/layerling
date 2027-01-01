@@ -1718,6 +1718,10 @@ function unzipArchive(bytes: Uint8Array, wanted?: (name: string) => boolean) {
       }
       const entry = large[next++];
       if (entry.packed.byteLength === 0) {
+        if (entry.expanded > 0) {
+          fail(new Error(`'${entry.name}' is damaged`));
+          return;
+        }
         files[entry.name] = new Uint8Array(0);
         startNext();
         return;
@@ -1903,6 +1907,7 @@ function packagedLylMetadata(projectJson: Uint8Array | null): { projectName?: un
  * project.json is read. Null for anything that is not such a package.
  */
 export async function readLylCardText(input: ArrayBuffer | Uint8Array): Promise<{ projectName: string; description: string } | null> {
+  if (!input.byteLength) return null;
   const metadata = packagedLylMetadata(await unzipProjectJson(projectInputBytes(input)));
   if (!metadata || typeof metadata.projectName !== "string" || !metadata.projectName.trim()) return null;
   return { projectName: metadata.projectName, description: normalizeDesignDescription(metadata.description) };
@@ -1913,6 +1918,7 @@ export async function readLylCardText(input: ArrayBuffer | Uint8Array): Promise<
  * the server has there (lib/serverDesignParts.ts). Only project.json is read. Null when it cannot be.
  */
 export async function packagedDesignParts(input: ArrayBuffer | Uint8Array): Promise<DesignPartsList & { sides: DesignSides } | null> {
+  if (!input.byteLength) return null;
   const projectJson = await unzipProjectJson(projectInputBytes(input));
   if (!projectJson) return null;
   try {

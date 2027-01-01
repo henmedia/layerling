@@ -41,7 +41,10 @@ export const MAX_DEFLATE_RATIO = 1032;
  */
 export function inflateBounded(packed: Uint8Array, maxBytes: number, name: string): Uint8Array {
   // An empty file some programs mark as deflated without writing a stream for it.
-  if (packed.byteLength === 0) return new Uint8Array(0);
+  if (packed.byteLength === 0) {
+    if (maxBytes === 0) return new Uint8Array(0);
+    throw new Error(`'${name}' is damaged`);
+  }
   // Only preallocate on the fast path when the claimed size is small or plausible for the packed length:
   // a few bytes claiming 16 MB in the directory would otherwise allocate and pin a 16 MB backing ArrayBuffer.
   const fastCap = Math.min(INFLATE_CHUNK_BYTES * MAX_DEFLATE_RATIO, Math.max(65_536, packed.byteLength * 16));
