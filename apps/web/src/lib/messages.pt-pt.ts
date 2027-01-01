@@ -8873,6 +8873,8 @@ export const MESSAGES_PT_PT: Partial<Record<MessageKey, string>> = {
   "workspace.spaceMouseReportRecording": "A gravar, faltam {seconds} s: move agora o rato 3D.",
   "workspace.spaceMouseReportDone": "Gravado: em média {turn}°/s de rotação e {move} mm/s de movimento.",
   "workspace.spaceMouseReportSave": "Guardar relatório",
+  "spaceMouseTooFast.title": "O rato 3D está demasiado rápido?",
+  "spaceMouseTooFast.body": "Talvez o 3DxWare esteja a fazer a câmara voar pela cena. Para trabalhar com peças, abre as definições do 3DxWare para o Layerling e define o modo de navegação como Object Mode.",
   "workspace.spaceMouse3dx": "Através do 3DxWare",
   "workspace.spaceMouse3dxHint": "Com o 3DxWare, o controlador da 3Dconnexion, o rato 3D funciona em qualquer navegador, incluindo Firefox e Safari, e os botões podem executar comandos do layerling. Os botões configuram-se nas definições do próprio 3DxWare, em Layerling.",
   "workspace.spaceMouse3dxSearching": "A procurar o 3DxWare…",

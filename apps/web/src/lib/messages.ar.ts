@@ -9590,6 +9590,8 @@ export const MESSAGES_AR: Partial<Record<MessageKey | PluralMessageKey, string>>
   "workspace.spaceMouseReportRecording": "جارٍ التسجيل، بقي {seconds} ث: حرّك الفأرة ثلاثية الأبعاد الآن.",
   "workspace.spaceMouseReportDone": "تم التسجيل: في المتوسط {turn}°/ث دوران و{move} مم/ث حركة.",
   "workspace.spaceMouseReportSave": "حفظ التقرير",
+  "spaceMouseTooFast.title": "هل الفأرة ثلاثية الأبعاد سريعة جدًا؟",
+  "spaceMouseTooFast.body": "ربما يطير 3DxWare بالكاميرا عبر المشهد. للعمل على القطع، افتح إعدادات 3DxWare الخاصة بـ Layerling واضبط وضع التنقل على Object Mode.",
   "workspace.spaceMouse3dx": "عبر 3DxWare",
   "workspace.spaceMouse3dxHint": "مع 3DxWare، برنامج تشغيل 3Dconnexion، تعمل الفأرة ثلاثية الأبعاد في كل متصفح، ومنها Firefox وSafari، ويمكن لأزرارها تشغيل أوامر layerling. تُضبط الأزرار في إعدادات 3DxWare نفسه، تحت Layerling.",
   "workspace.spaceMouse3dxSearching": "جارٍ البحث عن 3DxWare…",

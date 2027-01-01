@@ -8873,6 +8873,8 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "workspace.spaceMouseReportRecording": "기록 중, {seconds}초 남음: 지금 3D 마우스를 움직이세요.",
   "workspace.spaceMouseReportDone": "기록됨: 평균 회전 {turn}°/초, 이동 {move} mm/초.",
   "workspace.spaceMouseReportSave": "보고서 저장",
+  "spaceMouseTooFast.title": "3D 마우스가 너무 빠른가요?",
+  "spaceMouseTooFast.body": "3DxWare가 카메라를 장면 속으로 날아다니게 하고 있을 수 있습니다. 부품 작업에는 3DxWare의 Layerling 설정을 열고 탐색 모드를 Object Mode로 설정하세요.",
   "workspace.spaceMouse3dx": "3DxWare 사용",
   "workspace.spaceMouse3dxHint": "3Dconnexion의 드라이버인 3DxWare가 있으면 3D 마우스가 Firefox와 Safari를 포함한 모든 브라우저에서 작동하고, 버튼으로 layerling 명령을 실행할 수 있습니다. 버튼은 3DxWare 자체 설정의 Layerling 항목에서 지정합니다.",
   "workspace.spaceMouse3dxSearching": "3DxWare를 찾는 중…",

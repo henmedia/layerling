@@ -9102,6 +9102,8 @@ export const MESSAGES_RO: Partial<Record<MessageKey | PluralMessageKey, string>>
   "workspace.spaceMouseReportRecording": "Se înregistrează, mai sunt {seconds} s: mișcă acum mouse-ul 3D.",
   "workspace.spaceMouseReportDone": "Înregistrat: în medie {turn}°/s rotire și {move} mm/s mișcare.",
   "workspace.spaceMouseReportSave": "Salvează raportul",
+  "spaceMouseTooFast.title": "Mouse-ul 3D este prea rapid?",
+  "spaceMouseTooFast.body": "Poate că 3DxWare face camera să zboare prin scenă. Pentru lucrul la piese, deschide setările 3DxWare pentru Layerling și pune modul de navigare pe Object Mode.",
   "workspace.spaceMouse3dx": "Prin 3DxWare",
   "workspace.spaceMouse3dxHint": "Cu 3DxWare, driverul 3Dconnexion, mouse-ul 3D funcționează în orice browser, inclusiv Firefox și Safari, iar butoanele lui pot rula comenzi layerling. Butoanele se setează în setările 3DxWare, la Layerling.",
   "workspace.spaceMouse3dxSearching": "Se caută 3DxWare…",

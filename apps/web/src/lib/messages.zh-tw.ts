@@ -8881,6 +8881,8 @@ export const MESSAGES_ZH_TW: Partial<Record<MessageKey, string>> = {
   "workspace.spaceMouseReportRecording": "正在錄製，剩餘 {seconds} 秒：請現在移動 3D 滑鼠。",
   "workspace.spaceMouseReportDone": "已錄製：平均旋轉 {turn}°/秒，移動 {move} 公釐/秒。",
   "workspace.spaceMouseReportSave": "儲存報告",
+  "spaceMouseTooFast.title": "3D 滑鼠太快了嗎？",
+  "spaceMouseTooFast.body": "3DxWare 可能正讓相機在場景中飛行。處理零件時，請開啟 3DxWare 中 Layerling 的設定，把導覽模式設為 Object Mode。",
   "workspace.spaceMouse3dx": "透過 3DxWare",
   "workspace.spaceMouse3dxHint": "有了 3Dconnexion 的驅動程式 3DxWare，3D 滑鼠可在所有瀏覽器中使用，包括 Firefox 和 Safari，其按鍵還可以執行 layerling 的命令。按鍵在 3DxWare 自己的設定中的 Layerling 下設定。",
   "workspace.spaceMouse3dxSearching": "正在尋找 3DxWare…",

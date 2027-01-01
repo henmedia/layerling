@@ -8892,6 +8892,8 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "workspace.spaceMouseReportRecording": "Opname loopt, nog {seconds} s: beweeg nu de 3D-muis.",
   "workspace.spaceMouseReportDone": "Opgenomen: gemiddeld {turn}°/s draaien en {move} mm/s bewegen.",
   "workspace.spaceMouseReportSave": "Rapport opslaan",
+  "spaceMouseTooFast.title": "Is de 3D-muis te snel?",
+  "spaceMouseTooFast.body": "Misschien laat 3DxWare de camera door de scène vliegen. Open voor het werken aan onderdelen de instellingen van 3DxWare voor Layerling en zet de navigatiemodus op Object Mode.",
   "workspace.spaceMouse3dx": "Via 3DxWare",
   "workspace.spaceMouse3dxHint": "Met 3DxWare, het stuurprogramma van 3Dconnexion, werkt de 3D-muis in elke browser, ook in Firefox en Safari, en kunnen de knoppen opdrachten van layerling uitvoeren. Stel de knoppen in bij de instellingen van 3DxWare, onder Layerling.",
   "workspace.spaceMouse3dxSearching": "3DxWare zoeken…",

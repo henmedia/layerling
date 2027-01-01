@@ -8892,6 +8892,8 @@ export const MESSAGES_EN = {
   "workspace.spaceMouseReportRecording": "Recording, {seconds} s left: move the 3D mouse now.",
   "workspace.spaceMouseReportDone": "Recorded: on average {turn}°/s turning and {move} mm/s moving.",
   "workspace.spaceMouseReportSave": "Save report",
+  "spaceMouseTooFast.title": "Is the 3D mouse too fast?",
+  "spaceMouseTooFast.body": "3DxWare may be flying the camera through the scene. For working on parts, open 3DxWare's settings for Layerling and set the navigation mode to Object Mode.",
   "workspace.spaceMouse3dx": "Through 3DxWare",
   "workspace.spaceMouse3dxHint": "With 3DxWare, 3Dconnexion's driver, the 3D mouse works in every browser, Firefox and Safari too, and its buttons can run layerling's commands. Set the buttons in 3DxWare's own settings, under Layerling.",
   "workspace.spaceMouse3dxSearching": "Looking for 3DxWare…",

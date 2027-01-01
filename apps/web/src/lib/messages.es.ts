@@ -8991,6 +8991,8 @@ export const MESSAGES_ES: Partial<Record<MessageKey, string>> = {
   "workspace.spaceMouseReportRecording": "Grabando, quedan {seconds} s: mueve ahora el ratón 3D.",
   "workspace.spaceMouseReportDone": "Grabado: de media {turn}°/s de giro y {move} mm/s de movimiento.",
   "workspace.spaceMouseReportSave": "Guardar informe",
+  "spaceMouseTooFast.title": "¿El ratón 3D va demasiado rápido?",
+  "spaceMouseTooFast.body": "Puede que 3DxWare esté haciendo volar la cámara por la escena. Para trabajar con piezas, abre los ajustes de 3DxWare para Layerling y pon el modo de navegación en Object Mode.",
   "workspace.spaceMouse3dx": "A través de 3DxWare",
   "workspace.spaceMouse3dxHint": "Con 3DxWare, el controlador de 3Dconnexion, el ratón 3D funciona en cualquier navegador, también en Firefox y Safari, y sus botones pueden ejecutar comandos de layerling. Asigna los botones en los ajustes de 3DxWare, en Layerling.",
   "workspace.spaceMouse3dxSearching": "Buscando 3DxWare…",

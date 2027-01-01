@@ -6,6 +6,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+- **3D mouse through 3DxWare: full speed again, and a hint when it is too fast (Issue #2257, Jeff-Haas, quadcom):** Moving and zooming with the cap go as far as 3DxWare says again, no longer a fifth of it. The much too large steps came from 3DxWare's navigation mode: in Object Mode, its default, they are the right size, while a flying mode sends the camera through the scene at a pace of its own. When 3DxWare flies the camera, a notice names the setting to change after about half a second of moving; **Don't warn again** switches it off. The guide names Object Mode in every language.
+
 - **Draw the vase: a point no longer jumps when you take hold of it (Discussion #3274, tomzehner1):** A point or handle in the drawing window now moves only by the way you drag it, on the body form, the cross-section and the twist, instead of jumping to where the pointer is. The pointer is also placed right in browsers that reported it a little off, and a second finger no longer takes over a drag.
 
 - **Ribbon: an arrow shows the buttons taken out (Discussion #3319, uninteressant2026):** A group you took buttons out of in the settings has a small arrow at its lower edge. Rest the mouse on it, or tap it, and those buttons open below it, ready to use. In a folded group the arrow sits at the edge of the opened box. **Arrow for the buttons taken out** in **Settings > Ribbon** switches it off; the choice goes into the settings file. A group taken out as a whole has no arrow, nor does the simple mode.

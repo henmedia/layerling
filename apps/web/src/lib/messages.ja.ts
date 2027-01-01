@@ -8881,6 +8881,8 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "workspace.spaceMouseReportRecording": "記録中、残り {seconds} 秒：今 3D マウスを動かしてください。",
   "workspace.spaceMouseReportDone": "記録しました：平均で回転 {turn}°/秒、移動 {move} mm/秒。",
   "workspace.spaceMouseReportSave": "レポートを保存",
+  "spaceMouseTooFast.title": "3Dマウスが速すぎますか？",
+  "spaceMouseTooFast.body": "3DxWare がカメラをシーンの中で飛ばしている可能性があります。部品の作業には、3DxWare の Layerling 用の設定を開き、ナビゲーションモードを Object Mode にしてください。",
   "workspace.spaceMouse3dx": "3DxWare経由",
   "workspace.spaceMouse3dxHint": "3Dconnexionのドライバー3DxWareがあれば、3DマウスはFirefoxやSafariも含め、どのブラウザーでも使えます。ボタンでlayerlingのコマンドも実行できます。ボタンの割り当ては3DxWare自身の設定のLayerlingで行います。",
   "workspace.spaceMouse3dxSearching": "3DxWareをさがしています…",

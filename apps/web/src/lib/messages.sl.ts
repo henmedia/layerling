@@ -7161,6 +7161,8 @@ export const MESSAGES_SL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "workspace.spaceMouseReportRecording": "Snemanje, še {seconds} s: zdaj premikaj 3D-miško.",
   "workspace.spaceMouseReportDone": "Posneto: povprečno {turn}°/s vrtenja in {move} mm/s premika.",
   "workspace.spaceMouseReportSave": "Shrani poročilo",
+  "spaceMouseTooFast.title": "Je 3D-miška prehitra?",
+  "spaceMouseTooFast.body": "3DxWare morda leti s kamero skozi prizor. Za delo na delih odpri nastavitve 3DxWare za Layerling in način krmarjenja nastavi na Object Mode.",
   "workspace.spaceMouse3dx": "Prek 3DxWare",
   "workspace.spaceMouse3dxHint": "S 3DxWare, gonilnikom podjetja 3Dconnexion, 3D miška deluje v vsakem brskalniku, tudi v Firefoxu in Safariju, njeni gumbi pa lahko izvajajo ukaze layerlinga. Gumbe nastaviš v nastavitvah 3DxWare pod Layerling.",
   "workspace.spaceMouse3dxSearching": "Iščem 3DxWare…",

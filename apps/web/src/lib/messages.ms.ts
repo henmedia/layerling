@@ -8873,6 +8873,8 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "workspace.spaceMouseReportRecording": "Merakam, tinggal {seconds} s: gerakkan tetikus 3D sekarang.",
   "workspace.spaceMouseReportDone": "Dirakam: purata {turn}°/s putaran dan {move} mm/s gerakan.",
   "workspace.spaceMouseReportSave": "Simpan laporan",
+  "spaceMouseTooFast.title": "Adakah tetikus 3D terlalu laju?",
+  "spaceMouseTooFast.body": "3DxWare mungkin menerbangkan kamera melalui babak. Untuk bekerja pada bahagian, buka tetapan 3DxWare untuk Layerling dan tetapkan mod navigasi kepada Object Mode.",
   "workspace.spaceMouse3dx": "Melalui 3DxWare",
   "workspace.spaceMouse3dxHint": "Dengan 3DxWare, pemacu 3Dconnexion, tetikus 3D berfungsi dalam setiap pelayar, termasuk Firefox dan Safari, dan butangnya boleh menjalankan arahan layerling. Tetapkan butang dalam tetapan 3DxWare sendiri, di bawah Layerling.",
   "workspace.spaceMouse3dxSearching": "Mencari 3DxWare…",
