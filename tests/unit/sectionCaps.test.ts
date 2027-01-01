@@ -94,6 +94,21 @@ describe("the hatch on the cut face (#446)", () => {
     expect(turned[1]).toBeCloseTo(0, 9);
   });
 
+  it("fills beside a hole that touches the rim with a corner that points into the hole (GP55-46)", () => {
+    const turned = (points: number[][], angle: number): SectionLoop => ({
+      points: points.map(([u, v]) => ({ u: u * Math.cos(angle) - v * Math.sin(angle), v: u * Math.sin(angle) + v * Math.cos(angle) })),
+      closed: true,
+    });
+    const rim = [[0, 0], [20, 0], [20, 20], [10.5, 20], [10, 12], [9.5, 20], [0, 20]];
+    const hole = [[10, 0], [18, 6], [16, 18], [10, 12], [4, 18], [2, 6]];
+    for (const inner of [hole, [...hole].reverse()]) {
+      for (let step = 0; step < 120; step += 1) {
+        const angle = (step / 120) * 2 * Math.PI;
+        expect(Math.abs(sectionCapArea(sectionCapMesh([turned(rim, angle), turned(inner, angle)])) - 216), `step ${step}`).toBeLessThan(0.1);
+      }
+    }
+  });
+
   it("turns the hatch of a body that lies inside another, as the truffle in the cube (#446)", () => {
     const body = (...loops: SectionLoop[]) => ({ cap: sectionCapMesh(loops), loops });
     const cube = body(square(0, 0, 30));

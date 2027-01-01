@@ -27,7 +27,11 @@ const ON_OUTLINE = 1e-4;
 function liesOn(outline: readonly SectionPoint[], { u, v }: SectionPoint) {
   for (let index = 0, last = outline.length - 1; index < outline.length; last = index, index += 1) {
     const a = outline[last];
-    const [du, dv] = [outline[index].u - a.u, outline[index].v - a.v];
+    const b = outline[index];
+    // Nearly every side is far off: told by its box, before anything is worked out.
+    if ((a.u < u - ON_OUTLINE && b.u < u - ON_OUTLINE) || (a.u > u + ON_OUTLINE && b.u > u + ON_OUTLINE)
+      || (a.v < v - ON_OUTLINE && b.v < v - ON_OUTLINE) || (a.v > v + ON_OUTLINE && b.v > v + ON_OUTLINE)) continue;
+    const [du, dv] = [b.u - a.u, b.v - a.v];
     const along = Math.min(1, Math.max(0, ((u - a.u) * du + (v - a.v) * dv) / (du * du + dv * dv || 1)));
     if (Math.hypot(a.u + along * du - u, a.v + along * dv - v) < ON_OUTLINE) return true;
   }
@@ -87,14 +91,20 @@ function filledFaces(rim: Outline, holes: readonly Outline[]): number[][] {
   const plain = divide(holes.map((hole) => hole.points));
   if (!holes.length || plain.off <= Math.max(1e-3, wanted * 1e-6)) return plain.faces;
   // A hole that touches the rim or another hole in two corners cuts the face in two, which the division does not know of.
-  const drawnIn = divide(holes.map((hole) => hole.points.map((point, index) => {
-    if (![rim, ...holes].some((other) => other !== hole && liesOn(other.points, point))) return point;
-    const before = hole.points[(index + hole.points.length - 1) % hole.points.length];
-    const after = hole.points[(index + 1) % hole.points.length];
-    const [du, dv] = [(before.u + after.u) / 2 - point.u, (before.v + after.v) / 2 - point.v];
-    const by = DRAWN_IN / (Math.hypot(du, dv) || 1);
-    return { u: point.u + du * by, v: point.v + dv * by };
-  })));
+  const drawnIn = divide(holes.map((hole) => {
+    const turn = Math.sign(loopArea(hole.points));
+    return hole.points.map((point, index) => {
+      if (![rim, ...holes].some((other) => other !== hole && liesOn(other.points, point))) return point;
+      const before = hole.points[(index + hole.points.length - 1) % hole.points.length];
+      const after = hole.points[(index + 1) % hole.points.length];
+      // Into the hole is square to both sides: between the neighbours it would be out of the hole at a corner that points in.
+      const [inLength, outLength] = [Math.hypot(point.u - before.u, point.v - before.v) || 1, Math.hypot(after.u - point.u, after.v - point.v) || 1];
+      const du = -turn * ((point.v - before.v) / inLength + (after.v - point.v) / outLength);
+      const dv = turn * ((point.u - before.u) / inLength + (after.u - point.u) / outLength);
+      const by = DRAWN_IN / (Math.hypot(du, dv) || 1);
+      return { u: point.u + du * by, v: point.v + dv * by };
+    });
+  }));
   return drawnIn.off < plain.off ? drawnIn.faces : plain.faces;
 }
 
