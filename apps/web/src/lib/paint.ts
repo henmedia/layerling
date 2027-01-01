@@ -145,6 +145,8 @@ export type PaintToolSettings = {
   ball: boolean;
   /** height: the band's height in mm. */
   band: number;
+  /** height: where its lower edge lies, in mm above the lowest point of the painted bodies (Discussion #3216); below 0 where it starts under them. */
+  bandFrom: number;
   /** Fill gaps: patches smaller than this many mm² go. */
   gapArea: number;
   /** smooth: steps and waves of a border up to about this long, in mm, are evened out. */
@@ -170,6 +172,8 @@ export const PAINT_MAX_PATH_POINTS = 400;
 export const PAINT_DEFAULT_BAND = 5;
 export const PAINT_MIN_BAND = 0.2;
 export const PAINT_MAX_BAND = 1000;
+/** A band's lower edge lies at most this far above the bodies' lowest point, in mm; below it by no more than the tallest band. */
+export const PAINT_MAX_BAND_FROM = 10000;
 export const PAINT_DEFAULT_GAP_AREA = 4;
 export const PAINT_MIN_GAP_AREA = 0.1;
 export const PAINT_MAX_GAP_AREA = 500;
@@ -193,6 +197,7 @@ export const DEFAULT_PAINT_TOOL: PaintToolSettings = {
   smooth: PAINT_DEFAULT_SMOOTH,
   ball: false,
   band: PAINT_DEFAULT_BAND,
+  bandFrom: 0,
   gapArea: PAINT_DEFAULT_GAP_AREA,
   smoothStrength: PAINT_SMOOTH_DEFAULT_STRENGTH,
   smoothAngle: PAINT_SMOOTH_DEFAULT_ANGLE,
@@ -257,6 +262,7 @@ export function normalizePaintTool(settings: Partial<PaintToolSettings>): PaintT
     smooth: Math.round(clamp(finite(settings.smooth) ? settings.smooth : PAINT_DEFAULT_SMOOTH, 0, 100)),
     ball: settings.ball === true,
     band: clamp(finite(settings.band) ? settings.band : PAINT_DEFAULT_BAND, PAINT_MIN_BAND, PAINT_MAX_BAND),
+    bandFrom: clamp(finite(settings.bandFrom) ? settings.bandFrom : 0, -PAINT_MAX_BAND, PAINT_MAX_BAND_FROM),
     gapArea: clamp(finite(settings.gapArea) ? settings.gapArea : PAINT_DEFAULT_GAP_AREA, PAINT_MIN_GAP_AREA, PAINT_MAX_GAP_AREA),
     smoothStrength: clamp(finite(settings.smoothStrength) ? settings.smoothStrength : PAINT_SMOOTH_DEFAULT_STRENGTH, PAINT_SMOOTH_MIN_STRENGTH, PAINT_SMOOTH_MAX_STRENGTH),
     smoothAngle: clamp(finite(settings.smoothAngle) ? settings.smoothAngle : PAINT_SMOOTH_DEFAULT_ANGLE, PAINT_SMOOTH_MIN_ANGLE, PAINT_SMOOTH_MAX_ANGLE),

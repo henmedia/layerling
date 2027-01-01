@@ -585,7 +585,7 @@ type WorkplaneViewportProps = {
    * would take with `smoothStrength` and `smoothAngle` are drawn over the bodies. With `mirrorX`, `mirrorY` or `mirrorZ`
    * the mirrors through the bodies' middles are drawn, and a second pointer on the other side (paintGuides.ts).
    */
-  paintPick?: { shapeIds: readonly string[]; mode: PaintToolMode | "pick"; color?: string | null; angle?: number; diameter?: number; pressure?: boolean; smooth?: number; band?: number; smoothStrength?: number; smoothAngle?: number; mirrorX?: boolean; mirrorY?: boolean; mirrorZ?: boolean } | null;
+  paintPick?: { shapeIds: readonly string[]; mode: PaintToolMode | "pick"; color?: string | null; angle?: number; diameter?: number; pressure?: boolean; smooth?: number; band?: number; bandFrom?: number; bandFloor?: number; smoothStrength?: number; smoothAngle?: number; mirrorX?: boolean; mirrorY?: boolean; mirrorZ?: boolean } | null;
   onPaintPick?: (pick: LayFlatPick | null) => void;
   /** The colour a body shows where the paint tool's colour picker was clicked, as "#rrggbb"; null beside every body. */
   onPaintColorPick?: (color: string | null) => void;
@@ -3820,7 +3820,9 @@ export function WorkplaneViewport({
     [],
   );
   // The height band shows as a see-through ring round the body at the pointer's height, as tall as the band.
+  // Beside the pointer stands from where to where it reaches; with the pointer off the bodies, it shows at the height set in the panel.
   const paintBandRef = useRef<THREE.Mesh<THREE.CylinderGeometry, THREE.MeshBasicMaterial> | null>(null);
+  const paintBandReadoutRef = useRef<HTMLDivElement>(null);
   const placePaintCursor = useCallback((at: { x: number; y: number; pressure: number | null } | null) => {
     paintCursorAtRef.current = at;
     const state = threeRef.current;
@@ -3833,18 +3835,32 @@ export function WorkplaneViewport({
     const cursor = paintCursorRef.current;
     const band = paintBandRef.current;
     const bandPick = at && paint?.mode === "height" ? pickPaintFace(state, paint.shapeIds, at.x, at.y) : null;
+    const bandSet = paint?.mode === "height" && paint.bandFloor !== undefined ? paint.bandFloor + (paint.bandFrom ?? 0) + (paint.band ?? 1) / 2 : null;
+    const bandLevel = bandPick ? bandPick.point.y : bandSet;
+    const readout = paintBandReadoutRef.current;
+    if (readout) {
+      readout.hidden = !(bandPick && paint?.bandFloor !== undefined);
+      if (at && bandPick && paint?.bandFloor !== undefined) {
+        const view = state.renderer.domElement.getBoundingClientRect();
+        const from = bandPick.point.y - (paint.band ?? 1) / 2 - paint.bandFloor;
+        const shown = (level: number) => shownNumber(formatLengthMm(level, workspaceRef.current.accuracy, workspaceRef.current));
+        readout.textContent = `${shown(from)} – ${shown(from + (paint.band ?? 1))} ${lengthDisplayUnit(workspaceRef.current).label}`;
+        readout.style.left = `${at.x - view.left}px`;
+        readout.style.top = `${at.y - view.top}px`;
+      }
+    }
     const box = new THREE.Box3();
-    if (bandPick && paint) {
+    if (bandLevel !== null && paint) {
       // Round all the bodies the band would meet at that height.
       const half = (paint.band ?? 1) / 2;
       for (const id of paint.shapeIds) {
         const body = findShapeObject(state, id);
         if (!body) continue;
         const reach = new THREE.Box3().setFromObject(body);
-        if (reach.min.y <= bandPick.point.y + half && reach.max.y >= bandPick.point.y - half) box.union(reach);
+        if (reach.min.y <= bandLevel + half && reach.max.y >= bandLevel - half) box.union(reach);
       }
     }
-    if (bandPick && paint && !box.isEmpty()) {
+    if (bandLevel !== null && paint && !box.isEmpty()) {
       let ring = band;
       if (!ring) {
         ring = new THREE.Mesh(
@@ -3859,7 +3875,7 @@ export function WorkplaneViewport({
       if (ring.parent !== state.scene) state.scene.add(ring);
       const centre = box.getCenter(new THREE.Vector3());
       const size = box.getSize(new THREE.Vector3());
-      ring.position.set(centre.x, bandPick.point.y, centre.z);
+      ring.position.set(centre.x, bandLevel, centre.z);
       ring.scale.set((Math.hypot(size.x, size.z) / 2) * 1.04, Math.max(0.05, paint.band ?? 1), (Math.hypot(size.x, size.z) / 2) * 1.04);
       ring.material.color.set(paint.color ?? "#ffffff");
       ring.visible = true;
@@ -3907,10 +3923,14 @@ export function WorkplaneViewport({
     ball.visible = true;
     state.needsRender = true;
   }, []);
+  // A height set in the panel shows at once, though a finger's last tap is still where the pointer was.
+  useEffect(() => {
+    if (paintPickRef.current?.mode === "height") paintCursorAtRef.current = null;
+  }, [paintPick?.bandFrom]);
   // A new size, colour or mode shows on the ball at once; another tool or none takes it away.
   useEffect(() => {
     placePaintCursor(paintCursorAtRef.current);
-  }, [paintPick?.angle, paintPick?.band, paintPick?.color, paintPick?.diameter, paintPick?.mode, paintPick?.shapeIds, paintPick?.mirrorX, paintPick?.mirrorY, paintPick?.mirrorZ, placePaintCursor]);
+  }, [paintPick?.angle, paintPick?.band, paintPick?.bandFloor, paintPick?.bandFrom, paintPick?.color, paintPick?.diameter, paintPick?.mode, paintPick?.shapeIds, paintPick?.mirrorX, paintPick?.mirrorY, paintPick?.mirrorZ, placePaintCursor]);
   // The mirrors through the painted bodies and the lines "Smooth borders" would lay belong to the tool as it is set and
   // to the bodies as they are: drawn again when either changes, a moment later, so a slider that is dragged stays quick.
   const paintGuideAxes = paintPick && paintPick.mode !== "pick" ? paintMirrorAxes({ mirrorX: paintPick.mirrorX === true, mirrorY: paintPick.mirrorY === true, mirrorZ: paintPick.mirrorZ === true }).join("") : "";
@@ -14637,6 +14657,7 @@ export function WorkplaneViewport({
               ))}
             </svg>
           ) : null}
+          {paintPick?.mode === "height" ? <div ref={paintBandReadoutRef} className="dimension-label split-drag-readout" hidden /> : null}
           {paintPick?.mode === "magnet" && paintMagnetDraw ? (
             <svg className="paint-lasso-overlay paint-magnet-overlay" aria-hidden="true">
               <polyline className="laid" points={paintMagnetDraw.laid} />
