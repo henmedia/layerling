@@ -236,7 +236,7 @@ import { rimPlan, tyreMeshOnly, tyrePlan } from "@/lib/modelWheelPlan";
 import { PANEL_SCALE_FONT, panelScaleResolvedLayout } from "@/lib/panelScaleText";
 import { GRATING_PLATFORM_EDGES, GRATING_PLATFORM_LIMITS, GRATING_PLATFORM_OPENINGS, GRATING_PLATFORM_RAIL_KEY, gratingPlatformLayout, normalizeGratingPlatformBarsAlong, normalizeGratingPlatformGrating, normalizeGratingPlatformNumber, normalizeGratingPlatformOpening, type GratingPlatformFields, type GratingPlatformNumberKey, type GratingPlatformSwitchKey } from "@/lib/gratingPlatform";
 import { gratingPlatformSettingsPatch } from "@/lib/gratingPlatformEdit";
-import { BRICK_COMMON_SIZES, BRICK_GEAR_MAX_SIZE, BRICK_GEAR_MIN_SIZE, BRICK_LIMITS, BRICK_PIN_MAX_LENGTH, BRICK_WALL, BRICK_WALL_LIMITS, BRICK_WALL_TOUCH, brickGearPlan, brickHasFixedHeight, brickHasHollowWalls, brickTakesPins, brickTubesAndPins, normalizeBrickWall, brickFitIsUnder, brickHasBore, brickHasGrip, brickHasNoStuds, brickIsAdapter, brickIsFigure, brickIsMotionPart, brickIsOneWide, brickMeasures, BRICK_STUDS, BRICK_TYPES, brickNaturalSize, brickPlatesLimits, brickSettings, brickSlopeAngle, brickWarnings, normalizeBrickNumber, normalizeBrickPlayBore, normalizeBrickPlayUnder, normalizeBrickScale, normalizeBrickStuds, normalizeBrickType, BRICK_PITCH_LIMITS, brickFitTestScale, BRICK_SCALE_CHOICES, normalizeBrickPitch, type BrickFields, type BrickNumberKey, type BrickFixedScale } from "@/lib/brick";
+import { BRICK_COMMON_SIZES, BRICK_GEAR_MAX_SIZE, BRICK_GEAR_MIN_SIZE, BRICK_LIMITS, BRICK_PIN_MAX_LENGTH, BRICK_WALL, BRICK_WALL_LIMITS, BRICK_WALL_TOUCH, brickGearPlan, brickHasFixedHeight, brickHasHollowWalls, brickTubesAndPins, normalizeBrickWall, brickFitIsUnder, brickHasBore, brickHasGrip, brickHasNoStuds, brickIsAdapter, brickIsFigure, brickIsMotionPart, brickIsOneWide, brickMeasures, BRICK_STUDS, BRICK_TYPES, brickNaturalSize, brickPlatesLimits, brickSettings, brickSlopeAngle, brickWarnings, normalizeBrickNumber, normalizeBrickPlayBore, normalizeBrickPlayUnder, normalizeBrickScale, normalizeBrickStuds, normalizeBrickType, BRICK_PITCH_LIMITS, brickFitTestScale, BRICK_SCALE_CHOICES, normalizeBrickPitch, type BrickFields, type BrickNumberKey, type BrickFixedScale } from "@/lib/brick";
 import { brickSettingsPatch } from "@/lib/brickEdit";
 import { brickFitOf, type BrickFit } from "@/lib/brickFit";
 import { BRAILLE_GRADES, BRAILLE_ISO_DEFAULTS, BRAILLE_ISO_RANGES, BRAILLE_LIMITS, BRAILLE_MAX_TEXT_LENGTH, brailleIsIsoDefault, brailleIsoOutOfRangeKeys, brailleLayout, brailleSettings, normalizeBrailleGrade, normalizeBrailleNumber, normalizeBraillePlate, normalizeBrailleText, type BrailleFields, type BrailleGrade, type BrailleIsoKey } from "@/lib/braille";
@@ -5067,8 +5067,6 @@ function getShapePropertiesWithAppLimits(
       showHint,
       onChange: (value) => set({ [key]: normalizeBrickNumber(key, value) }),
     });
-    // A hole for the underside of a single stud has neither tubes nor pins.
-    const ownPins = brickTakesPins(type) && brickHasGrip(settings);
     const has = brickTubesAndPins(settings);
     const playUnder = (label: MessageKey, hint: string, showHint: boolean): ShapePropertyConfig => ({
       id: "brickPlayUnder",
@@ -5080,7 +5078,7 @@ function getShapePropertiesWithAppLimits(
       hint,
       showHint,
       // The pins that still follow keep the fit they had, so that each of the two sliders moves its own part only.
-      onChange: (value) => set({ brickPlayUnder: normalizeBrickPlayUnder(value), ...(ownPins && settings.brickPlayPins === undefined ? { brickPlayPins: settings.brickPlayUnder ?? settings.brickPlay } : {}) }),
+      onChange: (value) => set({ brickPlayUnder: normalizeBrickPlayUnder(value), ...(has.pins && settings.brickPlayPins === undefined ? { brickPlayPins: settings.brickPlayUnder ?? settings.brickPlay } : {}) }),
     });
     const playPins = (): ShapePropertyConfig => ({
       id: "brickPlayPins",
@@ -5106,7 +5104,7 @@ function getShapePropertiesWithAppLimits(
       showHint: true,
       onChange: (value) => set({ brickPlayBore: normalizeBrickPlayBore(value) }),
     });
-    const ownUnder = settings.brickPlayUnder !== undefined || settings.brickPlayPins !== undefined || (hasBore && settings.brickPlayBore !== undefined);
+    const ownUnder = settings.brickPlayUnder !== undefined || (has.pins && settings.brickPlayPins !== undefined) || (hasBore && settings.brickPlayBore !== undefined);
     // The setting is kept at the normal scale; the panel shows the wall as it is printed.
     const wallScale = brickMeasures(settings).scale;
     const wallShown = (wall: number) => Math.round(wall * wallScale * 100) / 100;
@@ -5210,7 +5208,7 @@ function getShapePropertiesWithAppLimits(
                     id: "brickPlayUnderOwn",
                     label: t("brick.playUnderOwn"),
                     value: ownUnder,
-                    onChange: (value: boolean) => set({ brickPlayUnder: value ? settings.brickPlay : undefined, brickPlayPins: value && brickTakesPins(type) ? settings.brickPlay : undefined, brickPlayBore: undefined }),
+                    onChange: (value: boolean) => set({ brickPlayUnder: value && (has.tubes || !has.pins) ? settings.brickPlay : undefined, brickPlayPins: value && has.pins ? settings.brickPlay : undefined, brickPlayBore: undefined }),
                   } as ShapePropertyConfig,
                   // Only what stands under this brick: a slider for the other would change nothing (Discussion #1865). A
                   // movable figure has neither, its fit underneath is that of the holes in its feet.
