@@ -2675,6 +2675,44 @@ export function hasHorizontalFlatFace(cad: OcctKernel, solid: ShapeHandle, bound
   return planHasHorizontalFlatFace(horizontalSidewaysPlan(cad, solid, bounds));
 }
 
+/** How far the volume may move when a body's offset faces are written out as free surfaces. */
+const WRITTEN_OUT_VOLUME_SHARE = 1e-4;
+
+/**
+ * The same body with every face the kernel left as "that other one, moved" written out as a free surface of its own, or
+ * null when it has none or the faces do not close again. Cutting a plane through such a moved face can keep the kernel
+ * busy without end (#3296: a smooth loft grown sideways); through the written-out face it takes a moment. The other
+ * faces stay what they are, so planes and cylinders are still planes and cylinders.
+ */
+function withOffsetFacesWrittenOut(cad: OcctKernel, solid: ShapeHandle): ShapeHandle | null {
+  const faces = cad.getSubShapes(solid, "face");
+  const owned: ShapeHandle[] = [...faces];
+  let sewn: ShapeHandle | null = null;
+  let handedOn = false;
+  try {
+    const moved = faces.map((face) => cad.surfaceType(face) === "offset");
+    if (!moved.includes(true)) return null;
+    const written = faces.map((face, index) => {
+      if (!moved[index]) return face;
+      const free = cad.generalTransform(face, [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0]);
+      owned.push(free);
+      return free;
+    });
+    sewn = cad.sewAndSolidify(written, 1e-4);
+    if (!isClosedSolid(cad, sewn)) return null;
+    const volume = cad.getVolume(solid);
+    if (!(Math.abs(cad.getVolume(sewn) - volume) <= Math.abs(volume) * WRITTEN_OUT_VOLUME_SHARE)) return null;
+    handedOn = true;
+    return sewn;
+  } catch (error) {
+    if (mustSurface(error)) throw error;
+    return null;
+  } finally {
+    releaseAll(cad, owned);
+    if (sewn !== null && !handedOn) releaseAll(cad, [sewn]);
+  }
+}
+
 /** Clips `shape` to `y >= bottom` (when `clampBottom`) and/or `y <= top` (when `clampTop`) via planar half-spaces. */
 function clipHorizontalEnds(
   cad: OcctKernel,
@@ -2793,12 +2831,17 @@ function offsetSolidSidewaysWithPlan(
   const layers: ShapeHandle[] = [];
   // The kernel offsets one solid at a time: the room around a layer with a hole (the hole's core apart from the
   // outside) or a layer of pillars standing apart is several solids, so each is offset on its own and they are
-  // joined again. One solid goes to the kernel as before.
+  // joined again. One solid goes to the kernel as before. Each comes back ready to be cut with a plane (#3296).
+  const offsetToCut = (piece: ShapeHandle, pieceShrink: boolean, pieceEdges: ShellEdges) => {
+    const moved = keep(offsetSolid(cad, piece, distance, pieceShrink, pieceEdges));
+    const written = withOffsetFacesWrittenOut(cad, moved);
+    return written === null ? moved : keep(written);
+  };
   const offsetEachSolid = (target: ShapeHandle, targetShrink: boolean, targetEdges: ShellEdges) => {
     const pieces = cad.isSolid(target) ? [] : cad.getSubShapes(target, "solid");
     handles.push(...pieces);
-    if (pieces.length <= 1) return keep(offsetSolid(cad, target, distance, targetShrink, targetEdges));
-    const movedPieces = pieces.map((piece) => keep(offsetSolid(cad, piece, distance, targetShrink, targetEdges)));
+    if (pieces.length <= 1) return offsetToCut(target, targetShrink, targetEdges);
+    const movedPieces = pieces.map((piece) => offsetToCut(piece, targetShrink, targetEdges));
     return keep(cad.fuseAll(movedPieces));
   };
   const openEndsShrunk = (candidate: ShapeHandle, clampBottom: boolean, bottom: number, clampTop: boolean, top: number) => {
@@ -2871,7 +2914,7 @@ function offsetSolidSidewaysWithPlan(
       const extended = extendClampedEnds(cad, layerCopy, clampBottom, bottom, clampTop, top, margin);
       if (extended === null) return null;
       own(extended);
-      const shrunk = own(offsetSolid(cad, extended, distance, true, targetEdges));
+      const shrunk = offsetToCut(extended, true, targetEdges);
       clipped = clipHorizontalEnds(cad, shrunk, clampBottom, bottom, clampTop, top);
       const vol = isClosedSolid(cad, clipped) ? cad.getVolume(clipped) : 0;
       if (!(vol > 0 && vol < cad.getVolume(layerCopy) * (1 - 1e-6))) return null;
