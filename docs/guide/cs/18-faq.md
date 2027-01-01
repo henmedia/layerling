@@ -562,6 +562,14 @@ Vezměte {{ui:shape.loft}} z knihovny tvarů (v {{ui:library.section.vessels}}).
 
 Více: [Propojení profilů](chapter:threads-and-mechanics#propojeni-profilu)
 
+### Jak dostanu Voronoi vzor na libovolné těleso?
+
+Vyberte těleso, klikněte na {{ui:editor.tool.hollow}}, ponechte směr {{ui:shell.direction.inward}} a zapněte {{ui:shell.openWall}}: Voronoi buňky se vyříznou skrz celou stěnu. {{ui:shell.openWallCell}} a {{ui:shell.openWallWeb}} určují, jak jemný vzor bude. Pokud buňky nejdou vyříznout, třeba u malého nebo plochého tělesa, zmenšete je. {{ui:shape.vase}} a otevírací {{ui:shape.egg}} mají stejný přepínač ve vlastním nastavení.
+
+Má-li vzor ležet jen na povrchu, použijte {{ui:inspector.surfaceTexture}} se vzorem {{ui:surfaceTexture.cells}}. Pro plochou desku s buňkami použijte {{ui:shape.patties}} se vzorem {{ui:patties.pattern.cells}}; když je {{ui:prop.pattiesMode}} nastaveno na {{ui:patties.mode.pieces}} a tvar na {{ui:inspector.hole}}, po seskupení vyříznou buňky do jiného tělesa.
+
+Více: [Vytváření dutin](chapter:edges-and-hollowing#vytvareni-dutin)
+
 ### Jak dostanu Voronoi vzor na otevírací vejce?
 
 Vložte {{ui:shape.egg}}, v {{ui:prop.eggParts}} zvolte poloviny s pantem, závitem, nasouvací, zacvakávací nebo rozlomené a zapněte {{ui:shell.openWall}} přímo v nastavení vejce — nástroj {{ui:editor.tool.hollow}} není potřeba, protože poloviny už jsou duté. Prstenec spoje, klouby pantu, jazýček, ploché dno i otvor na provázek zůstávají plné a {{ui:shell.openWallSupportFree}} zajistí tisk bez podpěr.

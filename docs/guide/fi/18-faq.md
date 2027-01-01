@@ -562,6 +562,14 @@ Ota {{ui:shape.loft}} muotokirjastosta (kohdasta {{ui:library.section.vessels}})
 
 Lisätietoja: [Loft](chapter:threads-and-mechanics#loft)
 
+### Miten saan Voronoi-kuvion mihin tahansa kappaleeseen?
+
+Valitse kappale, napsauta {{ui:editor.tool.hollow}}, jätä suunnaksi {{ui:shell.direction.inward}} ja kytke {{ui:shell.openWall}} päälle: Voronoi-solut leikataan koko seinämän läpi. {{ui:shell.openWallCell}} ja {{ui:shell.openWallWeb}} määräävät, kuinka hieno kuviosta tulee. Jos soluja ei voi leikata, esimerkiksi pieneen tai litteään kappaleeseen, pienennä niitä. Muodolla {{ui:shape.vase}} ja avattavalla muodolla {{ui:shape.egg}} on sama kytkin omissa asetuksissaan.
+
+Jos kuvion pitää olla vain pinnalla, käytä työkalua {{ui:inspector.surfaceTexture}} ja kuviota {{ui:surfaceTexture.cells}}. Litteään solulevyyn käytä muotoa {{ui:shape.patties}} ja kuviota {{ui:patties.pattern.cells}}; kun {{ui:prop.pattiesMode}} on {{ui:patties.mode.pieces}} ja muodoksi on valittu {{ui:inspector.hole}}, se leikkaa solut toiseen kappaleeseen, kun molemmat ryhmitetään.
+
+Lisätietoja: [Kappaleiden kovertaminen ontoksi](chapter:edges-and-hollowing#kappaleiden-kovertaminen-ontoksi)
+
 ### Miten saan Voronoi-kuvion avattavaan munaan?
 
 Lisää {{ui:shape.egg}}, valitse {{ui:prop.eggParts}}-asetuksesta saranoitu, kierteinen, liukuva, napsahtava tai rikkoutunut muna ja kytke {{ui:shell.openWall}} päälle suoraan munan asetuksista — {{ui:editor.tool.hollow}}-työkalua ei tarvita, koska puolikkaat ovat jo onttoja. Saumarengas, liitos, sarananivelet, avauslippa, tasainen pohja ja narureikä pysyvät umpinaisina, ja {{ui:shell.openWallSupportFree}} pitää solut tulostettavina ilman tukia.

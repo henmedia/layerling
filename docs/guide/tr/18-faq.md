@@ -562,6 +562,14 @@ Ayrıntılar: [Bölme](chapter:solids-and-holes#boelme)
 
 Ayrıntılar: [Geçiş (loft)](chapter:threads-and-mechanics#gecis-loft)
 
+### Herhangi bir gövdeye Voronoi desenini nasıl eklerim?
+
+Gövdeyi seçin, {{ui:editor.tool.hollow}} aracına tıklayın, yönü {{ui:shell.direction.inward}} olarak bırakın ve {{ui:shell.openWall}} seçeneğini açın: Voronoi hücreleri duvarın içinden tamamen geçer. {{ui:shell.openWallCell}} ve {{ui:shell.openWallWeb}} desenin ne kadar ince olacağını belirler. Hücreler kesilemiyorsa, örneğin küçük veya yassı bir gövdede, onları küçültün. {{ui:shape.vase}} ve açılabilen {{ui:shape.egg}} şekillerinin kendi ayarlarında aynı seçenek vardır.
+
+Desen yalnızca yüzeyde olacaksa {{ui:inspector.surfaceTexture}} aracını {{ui:surfaceTexture.cells}} deseniyle kullanın. Hücreli düz bir plaka için {{ui:shape.patties}} şeklini {{ui:patties.pattern.cells}} deseniyle kullanın; {{ui:prop.pattiesMode}} ayarı {{ui:patties.mode.pieces}} olduğunda ve şekil {{ui:inspector.hole}} yapıldığında, ikisi gruplanınca hücreleri başka bir gövdeye keser.
+
+Ayrıntılar: [Gövdelerin içini boşaltma](chapter:edges-and-hollowing#goevdelerin-icini-bosaltma)
+
 ### Açılabilen bir yumurtaya Voronoi desenini nasıl eklerim?
 
 Bir {{ui:shape.egg}} yerleştirin, {{ui:prop.eggParts}} altından menteşeli, vidalı, geçmeli, tıklamalı veya kırık yarımları seçin ve {{ui:editor.tool.hollow}} aracını kullanmadan doğrudan yumurtanın ayarlarından {{ui:shell.openWall}} seçeneğini açın; yarımların içi zaten boştur. Birleşim halkası, bağlantı, menteşe boğumları, dil, düz taban ve ip deliği dolu kalır; {{ui:shell.openWallSupportFree}} varsayılan olarak açıktır.

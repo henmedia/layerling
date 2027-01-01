@@ -562,6 +562,14 @@ Ambil {{ui:shape.loft}} daripada pustaka bentuk (di bawah {{ui:library.section.v
 
 Lagi: [Loft](chapter:threads-and-mechanics#loft)
 
+### Bagaimanakah cara mendapatkan corak Voronoi pada mana-mana badan?
+
+Pilih badan itu, klik {{ui:editor.tool.hollow}}, biarkan arah pada {{ui:shell.direction.inward}} dan hidupkan {{ui:shell.openWall}}: sel Voronoi dipotong menembusi seluruh dinding. {{ui:shell.openWallCell}} dan {{ui:shell.openWallWeb}} menentukan kehalusan corak. Jika sel tidak dapat dipotong, misalnya pada badan yang kecil atau leper, kecilkan sel itu. {{ui:shape.vase}} dan {{ui:shape.egg}} yang boleh dibuka mempunyai suis yang sama dalam tetapannya sendiri.
+
+Jika corak hanya perlu berada pada permukaan, gunakan {{ui:inspector.surfaceTexture}} dengan corak {{ui:surfaceTexture.cells}}. Untuk plat rata bersel, gunakan {{ui:shape.patties}} dengan corak {{ui:patties.pattern.cells}}; dengan {{ui:prop.pattiesMode}} ditetapkan kepada {{ui:patties.mode.pieces}} dan dijadikan {{ui:inspector.hole}}, ia memotong sel ke dalam badan lain apabila kedua-duanya dikumpulkan.
+
+Lagi: [Mengosongkan badan](chapter:edges-and-hollowing#mengosongkan-badan)
+
 ### Bagaimanakah cara mendapatkan corak Voronoi pada telur yang boleh dibuka?
 
 Letakkan {{ui:shape.egg}}, pilih belahan berengsel, skru, sorong, klik atau pecah di bawah {{ui:prop.eggParts}}, kemudian hidupkan {{ui:shell.openWall}} terus dalam tetapan telur — {{ui:editor.tool.hollow}} tidak diperlukan kerana belahannya sudah berongga. Gelang cantuman, sambungan, buku engsel, tab, tapak rata dan lubang tali kekal bertutup, dan {{ui:shell.openWallSupportFree}} dihidupkan secara lalai untuk cetakan tanpa sokongan.

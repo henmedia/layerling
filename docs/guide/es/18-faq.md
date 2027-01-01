@@ -562,6 +562,14 @@ Toma {{ui:shape.loft}} de la biblioteca de formas (en {{ui:library.section.vesse
 
 Más información: [Recubrimiento](chapter:threads-and-mechanics#recubrimiento)
 
+### ¿Cómo consigo un patrón Voronoi en cualquier cuerpo?
+
+Selecciona el cuerpo, haz clic en {{ui:editor.tool.hollow}}, deja la dirección en {{ui:shell.direction.inward}} y activa {{ui:shell.openWall}}: las celdas de Voronoi atraviesan toda la pared. {{ui:shell.openWallCell}} y {{ui:shell.openWallWeb}} determinan lo fino que es el patrón. Si no se pueden cortar las celdas, por ejemplo en un cuerpo pequeño o plano, hazlas más pequeñas. {{ui:shape.vase}} y un {{ui:shape.egg}} que se abre tienen la misma opción en sus propios ajustes.
+
+Si el patrón solo debe quedar en la superficie, usa {{ui:inspector.surfaceTexture}} con el patrón {{ui:surfaceTexture.cells}}. Para una placa plana con celdas, usa {{ui:shape.patties}} con el patrón {{ui:patties.pattern.cells}}; con {{ui:prop.pattiesMode}} en {{ui:patties.mode.pieces}} y convertidas en {{ui:inspector.hole}}, cortan las celdas en otro cuerpo al agrupar ambos.
+
+Más información: [Vaciar cuerpos](chapter:edges-and-hollowing#vaciar-cuerpos)
+
 ### ¿Cómo consigo un patrón Voronoi en un huevo que se abre?
 
 Coloca un {{ui:shape.egg}}, elige mitades con bisagra, roscadas, encajables, de clic o rotas en {{ui:prop.eggParts}} y activa {{ui:shell.openWall}} directamente en los ajustes del huevo; no hace falta usar {{ui:editor.tool.hollow}} porque las mitades ya son huecas. El anillo de unión, el cierre, los nudillos, la pestaña, la base plana y el orificio del cordón se mantienen macizos, y {{ui:shell.openWallSupportFree}} viene activado para imprimir sin soportes.

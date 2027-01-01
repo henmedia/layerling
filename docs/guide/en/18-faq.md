@@ -562,6 +562,14 @@ Take the {{ui:shape.loft}} from the shape library (in {{ui:library.section.vesse
 
 More: [Loft](chapter:threads-and-mechanics#loft)
 
+### How do I get a Voronoi pattern onto any body?
+
+Select the body, click {{ui:editor.tool.hollow}}, leave the direction at {{ui:shell.direction.inward}} and switch on {{ui:shell.openWall}}: Voronoi cells are cut right through the wall. {{ui:shell.openWallCell}} and {{ui:shell.openWallWeb}} set how fine the pattern is. If the cells cannot be cut, as on a small or flat body, make them smaller. A {{ui:shape.vase}} and an {{ui:shape.egg}} that opens have the same switch in their own settings.
+
+For a pattern that only lies on the surface, take {{ui:inspector.surfaceTexture}} with the pattern {{ui:surfaceTexture.cells}}. For a flat plate with cells, take {{ui:shape.patties}} with the pattern {{ui:patties.pattern.cells}}; with {{ui:prop.pattiesMode}} set to {{ui:patties.mode.pieces}} and turned into a {{ui:inspector.hole}}, they cut the cells into another body once both are grouped.
+
+More: [Hollowing bodies](chapter:edges-and-hollowing#hollowing-bodies)
+
 ### How do I get a Voronoi pattern onto an egg that opens?
 
 Place an {{ui:shape.egg}}, choose hinged, screwed, slipped, clicked or broken halves under {{ui:prop.eggParts}}, and switch on {{ui:shell.openWall}} directly in the egg's settings — {{ui:editor.tool.hollow}} is not needed because the halves are already hollow. The seam ring, joint, hinge knuckles, pull tab, flat base and string hole stay solid so the egg still closes cleanly. {{ui:shell.openWallSupportFree}} is on by default so the cells print without supports.

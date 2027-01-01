@@ -562,6 +562,14 @@ Ta {{ui:shape.loft}} från formbiblioteket (under {{ui:library.section.vessels}}
 
 Mer: [Loft](chapter:threads-and-mechanics#loft)
 
+### Hur får jag ett Voronoimönster på en valfri kropp?
+
+Markera kroppen, klicka på {{ui:editor.tool.hollow}}, låt riktningen stå på {{ui:shell.direction.inward}} och slå på {{ui:shell.openWall}}: Voronoiceller skärs rakt igenom väggen. {{ui:shell.openWallCell}} och {{ui:shell.openWallWeb}} avgör hur fint mönstret blir. Om cellerna inte går att skära, till exempel i en liten eller platt kropp, gör dem mindre. {{ui:shape.vase}} och ett {{ui:shape.egg}} som går att öppna har samma reglage i sina egna inställningar.
+
+Ska mönstret bara ligga på ytan använder du {{ui:inspector.surfaceTexture}} med mönstret {{ui:surfaceTexture.cells}}. För en platt platta med celler använder du {{ui:shape.patties}} med mönstret {{ui:patties.pattern.cells}}; med {{ui:prop.pattiesMode}} på {{ui:patties.mode.pieces}} och som {{ui:inspector.hole}} skär de cellerna i en annan kropp när båda grupperas.
+
+Mer: [Gröpa ur kroppar](chapter:edges-and-hollowing#groepa-ur-kroppar)
+
 ### Hur får jag ett Voronoimönster på ett ägg som går att öppna?
 
 Lägg in ett {{ui:shape.egg}}, välj halvor med gångjärn, gänga, instick, klick eller knäckt skal under {{ui:prop.eggParts}} och slå på {{ui:shell.openWall}} direkt i äggets inställningar — {{ui:editor.tool.hollow}} behövs inte eftersom halvorna redan är ihåliga. Fogring, fäste, gångjärnsleder, flik, platt botten och snörhål förblir hela, och {{ui:shell.openWallSupportFree}} är på som standard för utskrift utan stöd.

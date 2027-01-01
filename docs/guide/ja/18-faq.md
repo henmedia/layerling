@@ -562,6 +562,14 @@ STL、OBJ、3MF には三角形のデータしか入っておらず、エッジ�
 
 くわしくは：[ロフト](chapter:threads-and-mechanics#loft)
 
+### どんなボディにもボロノイ模様を入れるにはどうすればいいですか？
+
+ボディを選んで {{ui:editor.tool.hollow}} をクリックし、向きは {{ui:shell.direction.inward}} のまま {{ui:shell.openWall}} をオンにします。ボロノイのセルが壁を貫いて切り抜かれます。模様の細かさは {{ui:shell.openWallCell}} と {{ui:shell.openWallWeb}} で決まります。小さいボディや平たいボディなどでセルを切り抜けないときは、セルを小さくしてください。{{ui:shape.vase}} と、開閉できる {{ui:shape.egg}} には、それぞれの設定に同じスイッチがあります。
+
+表面だけに模様を付けるなら、{{ui:inspector.surfaceTexture}} で模様 {{ui:surfaceTexture.cells}} を選びます。セル模様の平らな板には {{ui:shape.patties}} の模様 {{ui:patties.pattern.cells}} を使います。{{ui:prop.pattiesMode}} を {{ui:patties.mode.pieces}} にして {{ui:inspector.hole}} に変え、別のボディとグループ化すると、そのボディにセルが切り抜かれます。
+
+くわしくは：[ボディを中空にする](chapter:edges-and-hollowing#hollowing-bodies)
+
 ### 開閉できる卵にボロノイ模様を入れるにはどうすればいいですか？
 
 {{ui:shape.egg}} を配置し、{{ui:prop.eggParts}} でヒンジ・ねじ・差し込み・はめ込み・割れた殻のいずれかを選んでから、卵の設定でそのまま {{ui:shell.openWall}} をオンにしてください。半分はすでに中空なので {{ui:editor.tool.hollow}} は不要です。合わせ目のリングや接合部、ヒンジ、つまみ、平らな底、ひも穴は閉じたまま残り、{{ui:shell.openWallSupportFree}} によりサポートなしで印刷できます。

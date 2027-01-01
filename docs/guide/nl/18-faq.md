@@ -562,6 +562,14 @@ Neem de {{ui:shape.loft}} uit de vormenbibliotheek (onder {{ui:library.section.v
 
 Meer: [Loft](chapter:threads-and-mechanics#loft)
 
+### Hoe krijg ik een Voronoi-patroon op een willekeurig lichaam?
+
+Selecteer het lichaam, klik op {{ui:editor.tool.hollow}}, laat de richting op {{ui:shell.direction.inward}} staan en zet {{ui:shell.openWall}} aan: Voronoi-cellen worden dwars door de wand gesneden. {{ui:shell.openWallCell}} en {{ui:shell.openWallWeb}} bepalen hoe fijn het patroon is. Lukt het snijden niet, bijvoorbeeld bij een klein of plat lichaam, maak de cellen dan kleiner. {{ui:shape.vase}} en een {{ui:shape.egg}} dat open kan hebben dezelfde schakelaar in hun eigen instellingen.
+
+Moet het patroon alleen op het oppervlak liggen, neem dan {{ui:inspector.surfaceTexture}} met het patroon {{ui:surfaceTexture.cells}}. Voor een vlakke plaat met cellen neem je {{ui:shape.patties}} met het patroon {{ui:patties.pattern.cells}}; met {{ui:prop.pattiesMode}} op {{ui:patties.mode.pieces}} en als {{ui:inspector.hole}} snijden ze de cellen in een ander lichaam zodra je beide groepeert.
+
+Meer: [Lichamen uithollen](chapter:edges-and-hollowing#lichamen-uithollen)
+
 ### Hoe krijg ik een Voronoi-patroon op een ei dat open kan?
 
 Plaats een {{ui:shape.egg}}, kies onder {{ui:prop.eggParts}} scharnierende, schroefbare, schuivende, klikkende of gebroken helften en zet {{ui:shell.openWall}} direct aan in de instellingen van het ei — {{ui:editor.tool.hollow}} is niet nodig omdat de helften al hol zijn. Naadring, verbinding, scharnierogen, lipje, platte onderkant en het gat voor het touwtje blijven dicht, en {{ui:shell.openWallSupportFree}} staat standaard aan voor printen zonder steunen.

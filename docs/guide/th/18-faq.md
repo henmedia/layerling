@@ -562,6 +562,14 @@ Chrome, Edge, Firefox และ Safari ทั้งบนคอมพิวเ�
 
 เพิ่มเติม: [ลอฟต์](chapter:threads-and-mechanics#loft)
 
+### จะใส่ลายโวโรนอยลงบนชิ้นงานใดก็ได้อย่างไร?
+
+เลือกชิ้นงาน คลิก {{ui:editor.tool.hollow}} ปล่อยทิศทางไว้ที่ {{ui:shell.direction.inward}} แล้วเปิด {{ui:shell.openWall}} เซลล์โวโรนอยจะถูกตัดทะลุผนัง {{ui:shell.openWallCell}} และ {{ui:shell.openWallWeb}} กำหนดความละเอียดของลาย หากตัดเซลล์ไม่ได้ เช่น ในชิ้นงานที่เล็กหรือแบน ให้ลดขนาดเซลล์ลง {{ui:shape.vase}} และ {{ui:shape.egg}} แบบเปิดได้มีสวิตช์เดียวกันในการตั้งค่าของตัวเอง
+
+หากต้องการให้ลายอยู่แค่บนพื้นผิว ให้ใช้ {{ui:inspector.surfaceTexture}} กับลาย {{ui:surfaceTexture.cells}} สำหรับแผ่นเรียบที่มีเซลล์ ให้ใช้ {{ui:shape.patties}} กับลาย {{ui:patties.pattern.cells}} เมื่อตั้ง {{ui:prop.pattiesMode}} เป็น {{ui:patties.mode.pieces}} และเปลี่ยนเป็น {{ui:inspector.hole}} แล้วจัดกลุ่มกับชิ้นงานอื่น เซลล์จะถูกตัดลงในชิ้นงานนั้น
+
+เพิ่มเติม: [การเจาะกลวงชิ้นงาน](chapter:edges-and-hollowing#hollowing-bodies)
+
 ### จะใส่ลายโวโรนอยลงบนไข่ที่เปิดออกได้อย่างไร?
 
 วางรูปทรง {{ui:shape.egg}} เลือกสองซีกแบบมีบานพับ เกลียว สวม คลิก หรือเปลือกแตกภายใต้ {{ui:prop.eggParts}} แล้วเปิด {{ui:shell.openWall}} ในการตั้งค่าของไข่โดยตรงโดยไม่ต้องใช้ {{ui:editor.tool.hollow}} เพราะทั้งสองซีกกลวงอยู่แล้ว วงแหวนรอยต่อ ข้อต่อ ข้อพับ ลิ้นเปิด ฐานเรียบ และรูร้อยเชือกยังคงปิดทึบ และ {{ui:shell.openWallSupportFree}} เปิดไว้เป็นค่าเริ่มต้นเพื่อให้พิมพ์ได้โดยไม่ต้องใช้ซัพพอร์ต

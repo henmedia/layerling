@@ -562,6 +562,14 @@ Nimm den {{ui:shape.loft}} aus der Formenbibliothek (unter {{ui:library.section.
 
 Mehr dazu: [Übergang](chapter:threads-and-mechanics#uebergang)
 
+### Wie bekomme ich ein Voronoi-Muster auf einen beliebigen Körper?
+
+Wähle den Körper aus, klicke auf {{ui:editor.tool.hollow}}, lass die Richtung auf {{ui:shell.direction.inward}} und schalte {{ui:shell.openWall}} ein: Voronoi-Zellen werden ganz durch die Wand geschnitten. {{ui:shell.openWallCell}} und {{ui:shell.openWallWeb}} bestimmen, wie fein das Muster wird. Lassen sich die Zellen nicht schneiden, etwa bei einem kleinen oder flachen Körper, stelle sie kleiner. {{ui:shape.vase}} und ein {{ui:shape.egg}}, das sich öffnen lässt, haben denselben Schalter in ihren eigenen Einstellungen.
+
+Soll das Muster nur auf der Oberfläche liegen, nimm {{ui:inspector.surfaceTexture}} mit dem Muster {{ui:surfaceTexture.cells}}. Für eine flache Platte mit Zellen nimm {{ui:shape.patties}} mit dem Muster {{ui:patties.pattern.cells}}; mit {{ui:prop.pattiesMode}} auf {{ui:patties.mode.pieces}} und als {{ui:inspector.hole}} schneiden sie die Zellen in einen anderen Körper, sobald beide gruppiert sind.
+
+Mehr dazu: [Körper aushöhlen](chapter:edges-and-hollowing#koerper-aushoehlen)
+
 ### Wie bekomme ich ein Voronoi-Muster auf ein Ei, das sich öffnen lässt?
 
 Lege ein {{ui:shape.egg}} auf die Platte, wähle unter {{ui:prop.eggParts}} aufklappbare, schraubbare, steckbare, klickbare oder aufgebrochene Hälften und schalte {{ui:shell.openWall}} direkt in den Einstellungen des Eis ein – {{ui:editor.tool.hollow}} brauchst du dafür nicht, weil die Hälften schon hohl sind. Nahtring, Verbindung, Scharniergelenke, Griffzunge, flacher Boden und Fadenloch bleiben geschlossen, damit das Ei sauber schließt. {{ui:shell.openWallSupportFree}} ist von Anfang an aktiv, sodass die Zellen ohne Stützen drucken.

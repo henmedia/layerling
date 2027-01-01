@@ -562,6 +562,14 @@ Prenez {{ui:shape.loft}} dans la bibliothèque de formes (sous {{ui:library.sect
 
 Pour en savoir plus : [Transition](chapter:threads-and-mechanics#transition)
 
+### Comment mettre un motif de Voronoï sur n'importe quel corps ?
+
+Sélectionnez le corps, cliquez sur {{ui:editor.tool.hollow}}, laissez la direction sur {{ui:shell.direction.inward}} et activez {{ui:shell.openWall}} : des cellules de Voronoï sont découpées à travers toute la paroi. {{ui:shell.openWallCell}} et {{ui:shell.openWallWeb}} règlent la finesse du motif. Si les cellules ne peuvent pas être découpées, par exemple sur un corps petit ou plat, réduisez leur taille. La forme {{ui:shape.vase}} et la forme {{ui:shape.egg}} qui s'ouvre ont la même option dans leurs propres réglages.
+
+Pour un motif seulement en surface, prenez {{ui:inspector.surfaceTexture}} avec le motif {{ui:surfaceTexture.cells}}. Pour une plaque plate à cellules, prenez {{ui:shape.patties}} avec le motif {{ui:patties.pattern.cells}} ; avec {{ui:prop.pattiesMode}} sur {{ui:patties.mode.pieces}} et transformées en {{ui:inspector.hole}}, elles découpent les cellules dans un autre corps une fois les deux groupés.
+
+Pour en savoir plus : [Évider des corps](chapter:edges-and-hollowing#evider-des-corps)
+
 ### Comment mettre un motif de Voronoï sur un œuf qui s'ouvre ?
 
 Placez un {{ui:shape.egg}}, choisissez des moitiés à charnière, à visser, à emboîter, à clipser ou cassées sous {{ui:prop.eggParts}}, puis activez {{ui:shell.openWall}} directement dans les réglages de l'œuf — inutile d'utiliser {{ui:editor.tool.hollow}}, les moitiés sont déjà creuses. L'anneau de jointure, l'assemblage, les charnons, la languette, la base plate et le trou de ficelle restent pleins, et {{ui:shell.openWallSupportFree}} est activé par défaut pour imprimer sans supports.

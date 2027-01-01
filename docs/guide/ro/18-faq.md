@@ -562,6 +562,14 @@ Alege {{ui:shape.loft}} din biblioteca de forme (în {{ui:library.section.vessel
 
 Mai mult: [Loft](chapter:threads-and-mechanics#loft)
 
+### Cum pun un model Voronoi pe orice corp?
+
+Selectează corpul, apasă pe {{ui:editor.tool.hollow}}, lasă direcția pe {{ui:shell.direction.inward}} și activează {{ui:shell.openWall}}: celulele Voronoi sunt tăiate prin tot peretele. {{ui:shell.openWallCell}} și {{ui:shell.openWallWeb}} stabilesc cât de fin este modelul. Dacă celulele nu pot fi tăiate, de exemplu la un corp mic sau plat, micșorează-le. {{ui:shape.vase}} și un {{ui:shape.egg}} care se deschide au același comutator în propriile setări.
+
+Dacă modelul trebuie să stea doar pe suprafață, folosește {{ui:inspector.surfaceTexture}} cu modelul {{ui:surfaceTexture.cells}}. Pentru o placă plată cu celule, folosește {{ui:shape.patties}} cu modelul {{ui:patties.pattern.cells}}; cu {{ui:prop.pattiesMode}} pe {{ui:patties.mode.pieces}} și transformate în {{ui:inspector.hole}}, taie celulele în alt corp după ce le grupezi.
+
+Mai mult: [Scobirea corpurilor](chapter:edges-and-hollowing#scobirea-corpurilor)
+
 ### Cum pun un model Voronoi pe un ou care se deschide?
 
 Așază un {{ui:shape.egg}}, alege jumătăți cu balama, filet, glisare, clic sau sparte la {{ui:prop.eggParts}} și activează {{ui:shell.openWall}} direct din setările oului — nu ai nevoie de {{ui:editor.tool.hollow}} deoarece jumătățile sunt deja goale. Inelul de îmbinare, prinderea, balamalele, limba, baza plată și gaura pentru șnur rămân pline, iar {{ui:shell.openWallSupportFree}} este activat implicit pentru printare fără suporturi.

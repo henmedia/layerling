@@ -562,6 +562,14 @@ Vedd elő a(z) {{ui:shape.loft}} alakzatot az alakzatkönyvtárból (itt: {{ui:l
 
 Bővebben: [Átmenet](chapter:threads-and-mechanics#atmenet)
 
+### Hogyan készíthetek Voronoi-mintát bármilyen testre?
+
+Jelöld ki a testet, kattints erre: {{ui:editor.tool.hollow}}, hagyd az irányt ezen: {{ui:shell.direction.inward}}, és kapcsold be ezt: {{ui:shell.openWall}}. A Voronoi-cellák a teljes falon átmennek. A minta finomságát ez a két érték adja meg: {{ui:shell.openWallCell}} és {{ui:shell.openWallWeb}}. Ha a cellákat nem lehet kivágni, például kis vagy lapos testnél, állítsd őket kisebbre. A {{ui:shape.vase}} és a nyitható {{ui:shape.egg}} saját beállításai között ugyanez a kapcsoló megtalálható.
+
+Ha a minta csak a felületen legyen, használd ezt: {{ui:inspector.surfaceTexture}}, a {{ui:surfaceTexture.cells}} mintával. Lapos, cellás laphoz a {{ui:shape.patties}} való a {{ui:patties.pattern.cells}} mintával; ha a {{ui:prop.pattiesMode}} értéke {{ui:patties.mode.pieces}}, és a forma {{ui:inspector.hole}}, akkor csoportosításkor a cellákat egy másik testbe vágja.
+
+Bővebben: [Testek kiüregelése](chapter:edges-and-hollowing#testek-kiueregelese)
+
 ### Hogyan készíthetek Voronoi-mintát egy kinyitható tojásra?
 
 Helyezz le egy {{ui:shape.egg}} formát, válassz a {{ui:prop.eggParts}} alatt zsanéros, csavaros, összetolható, pattintós vagy tört feleket, majd kapcsold be a {{ui:shell.openWall}} kapcsolót közvetlenül a tojás beállításainál — a {{ui:editor.tool.hollow}} eszközre nincs szükség, mert a felek már üregesek. A zárógyűrű, az illesztés, a zsanér, a nyitófül, a lapos alj és a zsinórlyuk tömör marad, a {{ui:shell.openWallSupportFree}} pedig támasz nélküli nyomtatást biztosít.

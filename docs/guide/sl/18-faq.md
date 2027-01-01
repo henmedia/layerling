@@ -562,6 +562,14 @@ Vzemi {{ui:shape.loft}} iz knjižnice oblik (v {{ui:library.section.vessels}}). 
 
 Več: [Prehod](chapter:threads-and-mechanics#prehod)
 
+### Kako dobim Voronojev vzorec na poljubno telo?
+
+Izberi telo, klikni {{ui:editor.tool.hollow}}, smer pusti na {{ui:shell.direction.inward}} in vklopi {{ui:shell.openWall}}: Voronojeve celice se izrežejo skozi celotno steno. {{ui:shell.openWallCell}} in {{ui:shell.openWallWeb}} določata, kako droben je vzorec. Če celic ni mogoče izrezati, na primer pri majhnem ali ploščatem telesu, jih zmanjšaj. {{ui:shape.vase}} in {{ui:shape.egg}}, ki se odpira, imata isto stikalo v svojih nastavitvah.
+
+Če naj bo vzorec samo na površini, uporabi {{ui:inspector.surfaceTexture}} z vzorcem {{ui:surfaceTexture.cells}}. Za ravno ploščo s celicami uporabi {{ui:shape.patties}} z vzorcem {{ui:patties.pattern.cells}}; ko je {{ui:prop.pattiesMode}} nastavljen na {{ui:patties.mode.pieces}}, oblika pa na {{ui:inspector.hole}}, po združevanju izrežejo celice v drugo telo.
+
+Več: [Izdolbljenje teles](chapter:edges-and-hollowing#izdolbljenje-teles)
+
 ### Kako dobim Voronojev vzorec na jajce, ki se odpira?
 
 Postavi {{ui:shape.egg}}, pod {{ui:prop.eggParts}} izberi polovici s tečajem, navojem, natikanjem, zaskokom ali razbiti lupini in v nastavitvah jajca neposredno vklopi {{ui:shell.openWall}} — orodje {{ui:editor.tool.hollow}} ni potrebno, saj sta polovici že votli. Obroč stika, spoj, členki tečaja, jeziček, ravno dno in luknja za vrvico ostanejo polni, {{ui:shell.openWallSupportFree}} pa poskrbi za tisk brez podpor.

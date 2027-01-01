@@ -562,6 +562,14 @@ Prendi {{ui:shape.loft}} dalla libreria delle forme (in {{ui:library.section.ves
 
 Per saperne di più: [Raccordo tra profili](chapter:threads-and-mechanics#raccordo-tra-profili)
 
+### Come ottengo un motivo Voronoi su un corpo qualsiasi?
+
+Seleziona il corpo, fai clic su {{ui:editor.tool.hollow}}, lascia la direzione su {{ui:shell.direction.inward}} e attiva {{ui:shell.openWall}}: le celle di Voronoi vengono tagliate attraverso tutta la parete. {{ui:shell.openWallCell}} e {{ui:shell.openWallWeb}} stabiliscono quanto è fine il motivo. Se le celle non si possono tagliare, per esempio su un corpo piccolo o piatto, riducine la dimensione. {{ui:shape.vase}} e un {{ui:shape.egg}} apribile hanno lo stesso interruttore nelle proprie impostazioni.
+
+Se il motivo deve stare solo sulla superficie, usa {{ui:inspector.surfaceTexture}} con il motivo {{ui:surfaceTexture.cells}}. Per una piastra piana con celle, usa {{ui:shape.patties}} con il motivo {{ui:patties.pattern.cells}}; con {{ui:prop.pattiesMode}} su {{ui:patties.mode.pieces}} e trasformate in {{ui:inspector.hole}}, tagliano le celle in un altro corpo quando li raggruppi.
+
+Per saperne di più: [Svuotare i corpi](chapter:edges-and-hollowing#svuotare-i-corpi)
+
 ### Come ottengo un motivo Voronoi su un uovo apribile?
 
 Inserisci un {{ui:shape.egg}}, scegli metà con cerniera, a vite, a incastro, a scatto o spezzate in {{ui:prop.eggParts}} e attiva {{ui:shell.openWall}} direttamente nelle impostazioni dell'uovo: {{ui:editor.tool.hollow}} non serve perché le metà sono già cave. L'anello di giunzione, la chiusura, i nodi della cerniera, la linguetta, la base piatta e il foro per il filo restano pieni, e {{ui:shell.openWallSupportFree}} è attivo per stampare senza supporti.

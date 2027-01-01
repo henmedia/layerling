@@ -562,6 +562,14 @@ Chrome وEdge وFirefox وSafari، على كمبيوتر أو جهاز لوحي 
 
 للمزيد: [الانتقال](chapter:threads-and-mechanics#loft)
 
+### كيف أضع نمط فورونوي على أي جسم؟
+
+حدّد الجسم وانقر على {{ui:editor.tool.hollow}} واترك الاتجاه على {{ui:shell.direction.inward}} ثم فعّل {{ui:shell.openWall}}: تُقطع خلايا فورونوي عبر الجدار بالكامل. يحدّد {{ui:shell.openWallCell}} و{{ui:shell.openWallWeb}} مدى دقة النمط. إذا تعذّر قطع الخلايا، كما في جسم صغير أو مسطّح، فاجعلها أصغر. للشكل {{ui:shape.vase}} وللشكل {{ui:shape.egg}} الذي يُفتح المفتاح نفسه في إعداداتهما.
+
+إذا كان المطلوب نمطًا على السطح فقط، فاستخدم {{ui:inspector.surfaceTexture}} مع النمط {{ui:surfaceTexture.cells}}. وللوح مسطّح بخلايا استخدم {{ui:shape.patties}} مع النمط {{ui:patties.pattern.cells}}؛ وعند ضبط {{ui:prop.pattiesMode}} على {{ui:patties.mode.pieces}} وتحويل الشكل إلى {{ui:inspector.hole}} فإنه يقطع الخلايا في جسم آخر بعد تجميعهما.
+
+للمزيد: [تفريغ الأجسام](chapter:edges-and-hollowing#hollowing-bodies)
+
 ### كيف أضع نمط فورونوي على بيضة تُفتح؟
 
 ضع {{ui:shape.egg}} واختر تحت {{ui:prop.eggParts}} نصفين بمفصلة أو بسن لولبي أو بالإدخال أو بالنقرة أو قشرتين مكسورتين، ثم فعّل {{ui:shell.openWall}} مباشرة في إعدادات البيضة دون الحاجة إلى {{ui:editor.tool.hollow}} لأن النصفين مجوّفان بالفعل. تبقى حلقة الالتقاء والوصلة ومفاصل المفصلة ولسان الفتح والقاعدة المسطحة وثقب الخيط مصمتة، ويبدأ {{ui:shell.openWallSupportFree}} مفعّلًا للطباعة دون دعامات.

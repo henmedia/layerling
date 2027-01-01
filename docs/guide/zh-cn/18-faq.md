@@ -562,6 +562,14 @@ STL、OBJ 和 3MF 只带来三角形，而边缘工具只能处理最多 4,000 �
 
 更多：[放样](chapter:threads-and-mechanics#loft)
 
+### 怎样给任意实体加上沃罗诺伊图案？
+
+选中实体，点击 {{ui:editor.tool.hollow}}，方向保持为 {{ui:shell.direction.inward}}，然后开启 {{ui:shell.openWall}}：沃罗诺伊单元会贯穿整个壁。{{ui:shell.openWallCell}} 和 {{ui:shell.openWallWeb}} 决定图案的疏密。如果无法切出单元，例如实体很小或很扁，请把单元调小。{{ui:shape.vase}} 和可打开的 {{ui:shape.egg}} 在各自的设置中有同样的开关。
+
+如果图案只需留在表面，请使用 {{ui:inspector.surfaceTexture}} 并选择图案 {{ui:surfaceTexture.cells}}。需要带单元的平板时，使用 {{ui:shape.patties}} 并选择图案 {{ui:patties.pattern.cells}}；把 {{ui:prop.pattiesMode}} 设为 {{ui:patties.mode.pieces}} 并将其变为 {{ui:inspector.hole}}，与另一个实体编组后，就会在该实体上切出这些单元。
+
+更多：[抽壳实体](chapter:edges-and-hollowing#hollowing-bodies)
+
 ### 怎样给可打开的蛋形加上沃罗诺伊镂空图案？
 
 放置一个 {{ui:shape.egg}}，在 {{ui:prop.eggParts}} 中选择铰链、旋紧、插接、卡合或破壳两半，然后直接在蛋形设置中开启 {{ui:shell.openWall}} 即可——无需使用 {{ui:editor.tool.hollow}}，因为两半本身已是空心的。接缝环、接口、铰链节、开启拨片、平底和穿绳孔都会保持实体，{{ui:shell.openWallSupportFree}} 默认开启，可直接免支撑打印。

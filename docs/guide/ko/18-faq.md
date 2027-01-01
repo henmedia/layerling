@@ -562,6 +562,14 @@ STL, OBJ, 3MF 파일은 삼각형 정보만 담고 있으며, 모서리 도구�
 
 자세히 보기: [로프트](chapter:threads-and-mechanics#loft)
 
+### 아무 바디에나 보로노이 패턴을 넣으려면 어떻게 하나요?
+
+바디를 선택하고 {{ui:editor.tool.hollow}} 도구를 클릭한 다음 방향은 {{ui:shell.direction.inward}} 그대로 두고 {{ui:shell.openWall}} 옵션을 켜세요. 보로노이 셀이 벽을 완전히 뚫고 잘립니다. 패턴이 얼마나 촘촘한지는 {{ui:shell.openWallCell}} 및 {{ui:shell.openWallWeb}} 값으로 정합니다. 작거나 납작한 바디처럼 셀을 자를 수 없을 때는 셀을 더 작게 하세요. {{ui:shape.vase}} 도형과 열리는 {{ui:shape.egg}} 도형은 자체 설정에 같은 스위치가 있습니다.
+
+패턴이 표면에만 있어야 한다면 {{ui:inspector.surfaceTexture}} 도구에서 {{ui:surfaceTexture.cells}} 패턴을 사용하세요. 셀이 있는 평평한 판에는 {{ui:shape.patties}} 도형의 {{ui:patties.pattern.cells}} 패턴을 사용하세요. {{ui:prop.pattiesMode}} 설정을 {{ui:patties.mode.pieces}}, 도형을 {{ui:inspector.hole}} 상태로 바꾸고 다른 바디와 그룹으로 묶으면 그 바디에 셀이 잘립니다.
+
+자세히 보기: [바디 속 비우기](chapter:edges-and-hollowing#hollowing-bodies)
+
 ### 열리는 달걀에 보로노이 패턴을 넣으려면 어떻게 하나요?
 
 {{ui:shape.egg}}을 배치하고 {{ui:prop.eggParts}}에서 경첩, 나사, 끼우기, 클릭, 또는 깨진 반쪽을 선택한 다음 달걀 설정에서 바로 {{ui:shell.openWall}}을 켜세요. 반쪽은 이미 속이 비어 있으므로 {{ui:editor.tool.hollow}}는 필요하지 않습니다. 접합부 링, 결합부, 경첩 마디, 탭, 평평한 바닥, 끈 구멍은 그대로 유지되며 {{ui:shell.openWallSupportFree}}가 기본으로 켜져 서포트 없이 출력됩니다.

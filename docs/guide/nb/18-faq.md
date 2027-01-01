@@ -562,6 +562,14 @@ Ta {{ui:shape.loft}} fra formbiblioteket (under {{ui:library.section.vessels}}).
 
 Mer: [Loft](chapter:threads-and-mechanics#loft)
 
+### Hvordan får jeg et Voronoi-mønster på et hvilket som helst legeme?
+
+Velg legemet, klikk på {{ui:editor.tool.hollow}}, la retningen stå på {{ui:shell.direction.inward}}, og slå på {{ui:shell.openWall}}: Voronoi-celler skjæres tvers gjennom veggen. {{ui:shell.openWallCell}} og {{ui:shell.openWallWeb}} bestemmer hvor fint mønsteret blir. Hvis cellene ikke lar seg skjære, for eksempel i et lite eller flatt legeme, gjør du dem mindre. {{ui:shape.vase}} og et {{ui:shape.egg}} som kan åpnes, har samme bryter i sine egne innstillinger.
+
+Skal mønsteret bare ligge på overflaten, bruker du {{ui:inspector.surfaceTexture}} med mønsteret {{ui:surfaceTexture.cells}}. Til en flat plate med celler bruker du {{ui:shape.patties}} med mønsteret {{ui:patties.pattern.cells}}; med {{ui:prop.pattiesMode}} satt til {{ui:patties.mode.pieces}} og som {{ui:inspector.hole}} skjærer de cellene i et annet legeme når begge grupperes.
+
+Mer: [Hule ut legemer](chapter:edges-and-hollowing#hule-ut-legemer)
+
 ### Hvordan får jeg et Voronoi-mønster på et egg som kan åpnes?
 
 Legg ut et {{ui:shape.egg}}, velg hengslede, skrudde, skyvbare, klikkbare eller knuste halvdeler under {{ui:prop.eggParts}}, og slå på {{ui:shell.openWall}} direkte i eggets innstillinger — {{ui:editor.tool.hollow}} trengs ikke siden halvdelene allerede er hule. Skjøtering, kobling, hengselledd, åpnetapp, flat bunn og snorhull forblir hele, og {{ui:shell.openWallSupportFree}} er på som standard for utskrift uten støtte.

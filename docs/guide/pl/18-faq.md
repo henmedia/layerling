@@ -562,6 +562,14 @@ Weź {{ui:shape.loft}} z biblioteki kształtów (w {{ui:library.section.vessels}
 
 Więcej: [Przejście profili](chapter:threads-and-mechanics#przejscie-profili)
 
+### Jak uzyskać wzór Woronoja na dowolnej bryle?
+
+Zaznacz bryłę, kliknij {{ui:editor.tool.hollow}}, pozostaw kierunek {{ui:shell.direction.inward}} i włącz {{ui:shell.openWall}}: komórki Woronoja zostaną wycięte przez całą ściankę. {{ui:shell.openWallCell}} i {{ui:shell.openWallWeb}} określają, jak drobny jest wzór. Jeśli komórek nie da się wyciąć, na przykład w małej lub płaskiej bryle, zmniejsz je. {{ui:shape.vase}} i otwierane {{ui:shape.egg}} mają ten sam przełącznik we własnych ustawieniach.
+
+Jeśli wzór ma leżeć tylko na powierzchni, użyj {{ui:inspector.surfaceTexture}} ze wzorem {{ui:surfaceTexture.cells}}. Do płaskiej płytki z komórkami użyj {{ui:shape.patties}} ze wzorem {{ui:patties.pattern.cells}}; gdy {{ui:prop.pattiesMode}} to {{ui:patties.mode.pieces}}, a całość ustawisz jako {{ui:inspector.hole}}, po zgrupowaniu wytną one komórki w innej bryle.
+
+Więcej: [Drążenie brył](chapter:edges-and-hollowing#drazenie-bryl)
+
 ### Jak uzyskać wzór Woronoja na otwieranym jajku?
 
 Dodaj {{ui:shape.egg}}, w {{ui:prop.eggParts}} wybierz połówki na zawiasie, skręcane, wsuwane, na zatrzask lub rozbite, a następnie włącz {{ui:shell.openWall}} bezpośrednio w ustawieniach jajka — narzędzie {{ui:editor.tool.hollow}} nie jest potrzebne, bo połówki są już puste w środku. Pierścień łączenia, złącze, zawiasy, uchwyt, płaskie dno i otwór na sznurek pozostają pełne, a {{ui:shell.openWallSupportFree}} zapewnia druk bez podpór.

@@ -562,6 +562,14 @@ Escolhe {{ui:shape.loft}} na biblioteca de formas (em {{ui:library.section.vesse
 
 Mais informações: [Transição entre perfis](chapter:threads-and-mechanics#transicao-entre-perfis)
 
+### Como coloco um padrão Voronoi em qualquer corpo?
+
+Seleciona o corpo, clica em {{ui:editor.tool.hollow}}, deixa a direção em {{ui:shell.direction.inward}} e ativa {{ui:shell.openWall}}: as células de Voronoi atravessam toda a parede. {{ui:shell.openWallCell}} e {{ui:shell.openWallWeb}} definem a finura do padrão. Se não for possível cortar as células, por exemplo num corpo pequeno ou plano, torna-as mais pequenas. {{ui:shape.vase}} e um {{ui:shape.egg}} que abre têm a mesma opção nas próprias definições.
+
+Se o padrão deve ficar só na superfície, usa {{ui:inspector.surfaceTexture}} com o padrão {{ui:surfaceTexture.cells}}. Para uma placa plana com células, usa {{ui:shape.patties}} com o padrão {{ui:patties.pattern.cells}}; com {{ui:prop.pattiesMode}} em {{ui:patties.mode.pieces}} e transformadas em {{ui:inspector.hole}}, cortam as células noutro corpo quando agrupas os dois.
+
+Mais informações: [Esvaziar corpos](chapter:edges-and-hollowing#esvaziar-corpos)
+
 ### Como coloco um padrão Voronoi num ovo que abre?
 
 Coloca um {{ui:shape.egg}}, escolhe metades com dobradiça, rosca, encaixe, clique ou partidas em {{ui:prop.eggParts}} e ativa {{ui:shell.openWall}} diretamente nas definições do ovo — não precisas de usar {{ui:editor.tool.hollow}} porque as metades já são ocas. O anel de junção, o encaixe, os elos da dobradiça, a patilha, a base plana e o furo para fio mantêm-se maciços, e {{ui:shell.openWallSupportFree}} vem ativo para imprimir sem suportes.

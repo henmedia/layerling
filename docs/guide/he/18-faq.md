@@ -562,6 +562,14 @@ STL, OBJ ו-3MF מביאים רק משולשים, וכלי הקצוות עובד
 
 עוד: [לופט](chapter:threads-and-mechanics#loft)
 
+### איך מקבלים דוגמת וורונוי על כל גוף?
+
+בחרו את הגוף, לחצו על {{ui:editor.tool.hollow}}, השאירו את הכיוון על {{ui:shell.direction.inward}} והפעילו את {{ui:shell.openWall}}: תאי וורונוי נחתכים דרך כל הדופן. {{ui:shell.openWallCell}} ו-{{ui:shell.openWallWeb}} קובעים כמה עדינה הדוגמה. אם אי אפשר לחתוך את התאים, למשל בגוף קטן או שטוח, הקטינו אותם. לצורה {{ui:shape.vase}} ולצורה {{ui:shape.egg}} שנפתחת יש אותו מתג בהגדרות שלהן.
+
+אם הדוגמה צריכה להיות רק על פני השטח, השתמשו ב-{{ui:inspector.surfaceTexture}} עם הדוגמה {{ui:surfaceTexture.cells}}. ללוח שטוח עם תאים השתמשו ב-{{ui:shape.patties}} עם הדוגמה {{ui:patties.pattern.cells}}; כאשר {{ui:prop.pattiesMode}} מוגדר כ-{{ui:patties.mode.pieces}} והצורה הופכת ל-{{ui:inspector.hole}}, היא חותכת את התאים בגוף אחר לאחר קיבוץ השניים.
+
+עוד: [חילול גופים](chapter:edges-and-hollowing#hollowing-bodies)
+
 ### איך מקבלים דוגמת וורונוי על ביצה שנפתחת?
 
 הוסיפו {{ui:shape.egg}}, בחרו תחת {{ui:prop.eggParts}} חצאים עם ציר, הברגה, השחלה, נעילה בנקישה או קליפות שבורות, והפעילו את {{ui:shell.openWall}} ישירות בהגדרות הביצה — אין צורך ב-{{ui:editor.tool.hollow}} כי החצאים כבר חלולים. טבעת החיבור, המחבר, פרקי הציר, הלשונית, הבסיס השטוח וחור החוט נשארים אטומים, ו-{{ui:shell.openWallSupportFree}} פעיל כברירת מחדל להדפסה ללא תמיכות.
