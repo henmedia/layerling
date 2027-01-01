@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import path from "node:path";
 import * as THREE from "three";
 import { describe, expect, it } from "vitest";
 import { turntableTurn } from "@/lib/navlibCamera";
@@ -45,5 +47,19 @@ describe("GP56-04: 3D mouse and view cube regression tests", () => {
     }
     expect(cam.position.distanceTo(startPos)).toBeGreaterThan(20);
     expect(Number.isFinite(cam.position.x + cam.position.y + cam.position.z)).toBe(true);
+  });
+
+  it("initializes SecondViewWindow OrbitControls upright and uprights upside-down views on mouse turn in twin views", () => {
+    const root = path.resolve(__dirname, "../..");
+    const secondViewSrc = readFileSync(path.join(root, "apps/web/src/components/workplane/SecondViewWindow.tsx"), "utf8");
+    const simplifySrc = readFileSync(path.join(root, "apps/web/src/components/workplane/MeshSimplifyPanel.tsx"), "utf8");
+
+    const upResetIdx = secondViewSrc.indexOf("camera.up.set(0, 1, 0);");
+    const orbitIdx = secondViewSrc.indexOf("const controls = new OrbitControls(camera, canvas);");
+    expect(upResetIdx).toBeGreaterThan(0);
+    expect(orbitIdx).toBeGreaterThan(upResetIdx);
+    expect(secondViewSrc).toContain("camera.up.copy(initialUp);");
+    expect(secondViewSrc).toContain('controls.addEventListener("start", uprightForMouseTurn);');
+    expect(simplifySrc).toContain('controls.addEventListener("start", uprightForMouseTurn);');
   });
 });
