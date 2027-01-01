@@ -162,7 +162,7 @@ G 規格是符合 ISO 228-1 的平行惠氏管螺紋，常見於水、瓦斯、�
 
 ## 管件
 
-{{ui:shape.pipeFitting}} 用於連接排煙、集塵與轉接管路。在 {{ui:prop.pipeFittingType}} 下選擇 {{ui:pipeFitting.type.elbow}}（15° 至 180°）、{{ui:pipeFitting.type.coupler}}（同軸兩端）、{{ui:pipeFitting.type.tee}}（90° 支管）或 {{ui:pipeFitting.type.wye}}（30° 至 60° 支管）。
+{{ui:shape.pipeFitting}} 用於連接排煙、集塵與轉接管路。在 {{ui:prop.pipeFittingType}} 下選擇 {{ui:pipeFitting.type.elbow}}（15° 至 180°）、{{ui:pipeFitting.type.coupler}}（同軸兩端）、{{ui:pipeFitting.type.tee}}（90° 支管）、{{ui:pipeFitting.type.wye}}（30° 至 60° 支管）、{{ui:pipeFitting.type.cross}}（4 端，兩側 90° 支管）、{{ui:pipeFitting.type.doubleWye}}（4 端，兩側 30° 至 60° 支管）或 {{ui:pipeFitting.type.doubleElbow}}（3 端，對稱 60° 至 90° 雙彎頭）。
 
 ![列印平台上帶有兩種尺寸的彎頭與三種尺寸的 Y 形三通。](shot:pipe-fitting)
 
@@ -172,7 +172,7 @@ G 規格是符合 ISO 228-1 的平行惠氏管螺紋，常見於水、瓦斯、�
 
 對於 {{ui:pipeFitting.type.tee}} 或 {{ui:pipeFitting.type.wye}}，開啟 {{ui:prop.pipeFittingCurvedBranch}} 會讓支管以平滑弧線從主管引出，而非直線相交——如同順水三通（以 60° 引出並彎至 90°）或大弧度 Y 形三通（以 45° 引出並彎至 60°–90°，預設 90°）。此時 {{ui:prop.pipeFittingBendRadius}} 像在彎頭上一樣控制弧度半徑。
 
-A 端平放於列印平台底部，B 端為彎頭出口或直管頂部，C 端為支管。選擇 {{ui:pipeFitting.connection.socket}} 時輸入插入管材的**外徑**；選擇 {{ui:pipeFitting.connection.spigot}} 時輸入要插入的管材或管件**內徑**。在彎頭上各選一種即可得到直接插入下一個管件的承插彎頭。{{ui:prop.pipeFittingClearance}} 為每側增加插接間隙（初始值為您印表機測得的間隙），{{ui:prop.pipeFittingWall}} 讓各處壁厚保持一致。
+A 端平放於列印平台底部，B 端為出口（雙彎頭右側）或直管頂部，C 端為支管（雙彎頭左側），D 端為四通與雙 Y 形四通的左側支管。選擇 {{ui:pipeFitting.connection.socket}} 時輸入插入管材的**外徑**；選擇 {{ui:pipeFitting.connection.spigot}} 時輸入要插入的管材或管件**內徑**。在彎頭上各選一種即可得到直接插入下一個管件的承插彎頭。{{ui:prop.pipeFittingClearance}} 為每側增加插接間隙（初始值為您印表機測得的間隙），{{ui:prop.pipeFittingWall}} 讓各處壁厚保持一致。
 
 以 A 端朝下直立列印：45° 的 Y 形支管可無支撐列印，而三通水平支管與 90° 彎頭外側需要支撐。設定中的 {{ui:pipeFitting.testRings}} 會為每一端在平台上放置一個 8 mm 高、直徑與間隙相同的環：列印大件前請先列印這些環，並在你的管子上試配。PLA 在熱廢氣附近會軟化，列印的插接接口也不保證氣密或防煙——請務必檢查接縫，並在需要時以膠帶密封。
 

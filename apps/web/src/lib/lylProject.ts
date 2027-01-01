@@ -3289,12 +3289,13 @@ function validateShapeDefinition(definition: Record<string, unknown>, label: str
       "pipeFittingEndADiameter", "pipeFittingEndALength", "pipeFittingEndACentre",
       "pipeFittingEndBDiameter", "pipeFittingEndBLength", "pipeFittingEndBCentre",
       "pipeFittingEndCDiameter", "pipeFittingEndCLength",
+      "pipeFittingEndDDiameter", "pipeFittingEndDLength",
     ] as const) {
       if (definition[key] === undefined || definition[key] === null) continue;
       const value = finiteNumber(definition[key], `${label}.${key}`);
       if (value < -1e6 || value > 1e6) throw new Error(`${label}.${key} is outside the supported range`);
     }
-    for (const key of ["pipeFittingType", "pipeFittingEndAConnection", "pipeFittingEndBConnection", "pipeFittingEndCConnection"] as const) {
+    for (const key of ["pipeFittingType", "pipeFittingEndAConnection", "pipeFittingEndBConnection", "pipeFittingEndCConnection", "pipeFittingEndDConnection"] as const) {
       if (definition[key] !== undefined && definition[key] !== null && typeof definition[key] !== "string") {
         throw new Error(`${label}.${key} must be a name`);
       }

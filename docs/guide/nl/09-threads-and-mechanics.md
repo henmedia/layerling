@@ -162,7 +162,7 @@ Bij een ronde buis met ronde opening verwijdt {{ui:prop.bellEnd}} het begin, het
 
 ## Buiskoppelingen
 
-Een {{ui:shape.pipeFitting}} verbindt buizen of slangen voor afzuiging en ventilatie. Kies onder {{ui:prop.pipeFittingType}} tussen {{ui:pipeFitting.type.elbow}} (15° tot 180°), {{ui:pipeFitting.type.coupler}} (2 rechte uiteinden), {{ui:pipeFitting.type.tee}} (90°-aftakking) of {{ui:pipeFitting.type.wye}} (30° tot 60°-aftakking).
+Een {{ui:shape.pipeFitting}} verbindt buizen of slangen voor afzuiging en ventilatie. Kies onder {{ui:prop.pipeFittingType}} tussen {{ui:pipeFitting.type.elbow}} (15° tot 180°), {{ui:pipeFitting.type.coupler}} (2 rechte uiteinden), {{ui:pipeFitting.type.tee}} (90°-aftakking), {{ui:pipeFitting.type.wye}} (30° tot 60°-aftakking), {{ui:pipeFitting.type.cross}} (4 einden, twee 90°-aftakkingen), {{ui:pipeFitting.type.doubleWye}} (4 einden, twee 30° tot 60°-aftakkingen) of {{ui:pipeFitting.type.doubleElbow}} (3 einden, twee gespiegelde bochten van 60° tot 90°).
 
 ![Een bocht met twee maten en een Y-stuk met drie maten op de bouwplaat.](shot:pipe-fitting)
 
@@ -172,7 +172,7 @@ Bij een {{ui:pipeFitting.type.coupler}} zitten uiteinde A onderaan en uiteinde B
 
 Bij een {{ui:pipeFitting.type.tee}} of {{ui:pipeFitting.type.wye}} buigt {{ui:prop.pipeFittingCurvedBranch}} de aftakking vloeiend uit de hoofdbuis in plaats van recht aan te sluiten — zoals een sanitair T-stuk (vertrek op 60° naar 90°) of een lang gebogen Y-stuk (vertrek op 45° naar 60°–90°, standaard 90°). {{ui:prop.pipeFittingBendRadius}} regelt de bocht dan net als bij een bochtstuk.
 
-Einde A staat onderaan vlak op de bouwplaat, B is de uitgang of bovenkant en C is de aftakking. Vul bij {{ui:pipeFitting.connection.socket}} de **buitendiameter** van de buis in en bij {{ui:pipeFitting.connection.spigot}} de **binnendiameter** van de buis of koppeling. Eén van elk op een bocht geeft een mof-spiebocht die direct in de volgende koppeling past. {{ui:prop.pipeFittingClearance}} geeft de speling per kant voor het insteken (begint met de gemeten speling van je printer) en {{ui:prop.pipeFittingWall}} stelt overal dezelfde wanddikte in.
+Einde A staat onderaan vlak op de bouwplaat, B is de uitgang (rechts bij dubbele bocht) of bovenkant, C is de aftakking (links bij dubbele bocht) en D is de linker aftakking bij kruisstuk en dubbel Y-stuk. Vul bij {{ui:pipeFitting.connection.socket}} de **buitendiameter** van de buis in en bij {{ui:pipeFitting.connection.spigot}} de **binnendiameter** van de buis of koppeling. Eén van elk op een bocht geeft een mof-spiebocht die direct in de volgende koppeling past. {{ui:prop.pipeFittingClearance}} geeft de speling per kant voor het insteken (begint met de gemeten speling van je printer) en {{ui:prop.pipeFittingWall}} stelt overal dezelfde wanddikte in.
 
 Print rechtop op einde A: een 45°-Y-stuk print zonder steunen, terwijl een T-aftakking en de buitenkant van een 90°-bocht wel steun nodig hebben. {{ui:pipeFitting.testRings}} in de instellingen legt voor elk einde een ring van 8 mm hoog met dezelfde diameters en speling op de plaat: print die eerst en probeer ze op je buizen. PLA wordt zacht bij warme afvoerlucht en geprinte steekverbindingen zijn niet gegarandeerd luchtdicht — controleer de naden altijd en tape ze zo nodig af.
 

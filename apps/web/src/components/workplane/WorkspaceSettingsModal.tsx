@@ -275,7 +275,10 @@ import {
   PIPE_FITTING_MIN_WALL,
   PIPE_FITTING_TYPES,
   pipeFittingAngleBounds,
-  pipeFittingHasBranch,
+  pipeFittingHasAngle,
+  pipeFittingHasBendRadius,
+  pipeFittingHasEndC,
+  pipeFittingHasEndD,
   pipeFittingPlan,
 } from "@/lib/pipeFittingPlan";
 import { MAX_PROFILE_BAR_CLEARANCE, MIN_PROFILE_BAR_SLOT, MIN_PROFILE_BAR_WALL, normalizeProfileBarType, PROFILE_BAR_TYPES, profileBarClearancePatch, profileBarDefaultsForType, profileBarLayout, profileBarStartFields, profileBarStartSize } from "@/lib/profileBar";
@@ -452,7 +455,7 @@ type ShapeSpecialNumberKey = "corrugatedThickness" | "corrugatedPitch" | "profil
   | "turningKnobDiameter" | "turningKnobLobes" | "turningKnobLength" | "turningKnobHubDiameter" | "turningKnobFlutes" | "turningKnobCollarHeight" | "turningKnobCollarDiameter" | "turningKnobChamfer"
   | "shelfConnectorBoardThickness" | "shelfConnectorClearance" | "shelfConnectorArmLength" | "shelfConnectorGripDepth" | "shelfConnectorWall" | "shelfConnectorBase" | "shelfConnectorBraceSize" | "shelfConnectorScrewHole" | "shelfConnectorScrewHead"
   | "bellDepth" | "bellClearance" | "channelDovetailGap" | "channelBranchLength"
-  | "pipeFittingAngle" | "pipeFittingBendRadius" | "pipeFittingMiddleLength" | "pipeFittingWall" | "pipeFittingClearance" | "pipeFittingEndADiameter" | "pipeFittingEndALength" | "pipeFittingEndACentre" | "pipeFittingEndBDiameter" | "pipeFittingEndBLength" | "pipeFittingEndBCentre" | "pipeFittingEndCDiameter" | "pipeFittingEndCLength"
+  | "pipeFittingAngle" | "pipeFittingBendRadius" | "pipeFittingMiddleLength" | "pipeFittingWall" | "pipeFittingClearance" | "pipeFittingEndADiameter" | "pipeFittingEndALength" | "pipeFittingEndACentre" | "pipeFittingEndBDiameter" | "pipeFittingEndBLength" | "pipeFittingEndBCentre" | "pipeFittingEndCDiameter" | "pipeFittingEndCLength" | "pipeFittingEndDDiameter" | "pipeFittingEndDLength"
   | "eggWidth" | "eggHeight" | "eggHole" | "eggWall" | "eggNeck" | "eggPitch" | "eggGap" | "eggBead" | "eggTeeth" | "eggCrackWidth" | "eggCrackDepth"
   | "bearingBore" | "bearingOuterDiameter" | "bearingWidth" | "bearingClearance" | "bearingRidgeDepth"
   | "wormStarts" | "wormDiameterFactor" | "ratchetToothDepth"
@@ -460,7 +463,7 @@ type ShapeSpecialNumberKey = "corrugatedThickness" | "corrugatedPitch" | "profil
   | "trapezohedronTopFlat" | "trapezohedronBottomFlat";
 type ShapeSpecialField =
   | { type: "number"; key: ShapeSpecialNumberKey; label: string; defaultValue: number; min: number; max: number; step?: number; unit?: string }
-  | { type: "select"; key: "font" | "gearType" | "gearProfile" | "wormHand" | "ratchetDirection" | "pulleyGroove" | "threadRole" | "threadHead" | "threadHand" | "threadProfile" | "springHand" | "springForm" | "springPattern" | "springEnds" | "bentTubeProfile" | "bentTubeInnerProfile" | "knurlPattern" | "gridfinityType" | "loftBottomOutline" | "loftTopOutline" | "arrowStyle" | "eggParts" | "profileBarType" | "corrugatedType" | "gemCut" | "shapedBottomMode" | "turningKnobGrip" | "turningKnobCenter" | "turningKnobHexSize" | "shelfConnectorType" | "shelfConnectorBrace" | "pipeFittingType" | "pipeFittingEndAConnection" | "pipeFittingEndBConnection" | "pipeFittingEndCConnection" | "bellEnd" | "channelDovetail" | "channelBranch"; label: string; defaultValue: string; options: Array<{ value: string; label: string }> }
+  | { type: "select"; key: "font" | "gearType" | "gearProfile" | "wormHand" | "ratchetDirection" | "pulleyGroove" | "threadRole" | "threadHead" | "threadHand" | "threadProfile" | "springHand" | "springForm" | "springPattern" | "springEnds" | "bentTubeProfile" | "bentTubeInnerProfile" | "knurlPattern" | "gridfinityType" | "loftBottomOutline" | "loftTopOutline" | "arrowStyle" | "eggParts" | "profileBarType" | "corrugatedType" | "gemCut" | "shapedBottomMode" | "turningKnobGrip" | "turningKnobCenter" | "turningKnobHexSize" | "shelfConnectorType" | "shelfConnectorBrace" | "pipeFittingType" | "pipeFittingEndAConnection" | "pipeFittingEndBConnection" | "pipeFittingEndCConnection" | "pipeFittingEndDConnection" | "bellEnd" | "channelDovetail" | "channelBranch"; label: string; defaultValue: string; options: Array<{ value: string; label: string }> }
   | { type: "text"; key: "text"; label: string; defaultValue: string; maxLength: number };
 
 function clamp(value: number, min: number, max: number) {
@@ -876,14 +879,25 @@ export function specialFieldsForShape(
       ...customization,
     });
     const angleBounds = pipeFittingAngleBounds(plan.type, plan.curvedBranch);
-    const hasBranch = pipeFittingHasBranch(plan.type);
+    const hasEndC = pipeFittingHasEndC(plan.type);
+    const hasEndD = pipeFittingHasEndD(plan.type);
     const connOptions = PIPE_FITTING_CONNECTIONS.map((value) => ({ value, label: t(`pipeFitting.connection.${value}`) }));
+    const endBLabel = plan.type === "elbow"
+      ? "prop.pipeFittingEndBOutlet"
+      : plan.type === "doubleElbow"
+        ? "prop.pipeFittingEndBRight"
+        : "prop.pipeFittingEndBTop";
+    const endCLabel = plan.type === "doubleElbow"
+      ? "prop.pipeFittingEndCLeft"
+      : hasEndD
+        ? "prop.pipeFittingEndCRight"
+        : "prop.pipeFittingEndC";
     return [
       { type: "select", key: "pipeFittingType", label: t("prop.pipeFittingType"), defaultValue: DEFAULT_PIPE_FITTING_TYPE, options: PIPE_FITTING_TYPES.map((value) => ({ value, label: t(`pipeFitting.type.${value}`) })) },
-      ...(plan.type === "elbow" || plan.type === "wye" ? [
+      ...(pipeFittingHasAngle(plan.type) ? [
         { type: "number" as const, key: "pipeFittingAngle" as const, label: t("prop.pipeFittingAngle"), defaultValue: angleBounds.fallback, min: angleBounds.min, max: angleBounds.max, step: 1, unit: "°" },
       ] : []),
-      ...(plan.type === "elbow" || plan.curvedBranch ? [
+      ...(pipeFittingHasBendRadius(plan.type, plan.curvedBranch) ? [
         { type: "number" as const, key: "pipeFittingBendRadius" as const, label: t("prop.pipeFittingBendRadius"), defaultValue: plan.limits.defaultBendRadius, min: plan.limits.minBendRadius, max: plan.limits.maxBendRadius, step: 0.01, unit: "mm" },
       ] : []),
       ...(plan.type === "coupler" ? [
@@ -895,16 +909,21 @@ export function specialFieldsForShape(
       ...(plan.type === "elbow" ? [
         { type: "number" as const, key: "pipeFittingEndACentre" as const, label: t("prop.pipeFittingEndACentre"), defaultValue: plan.ends.a.minCentre, min: plan.ends.a.minCentre, max: plan.ends.a.maxCentre, step: 0.01, unit: "mm" },
       ] : []),
-      { type: "select", key: "pipeFittingEndBConnection", label: t(plan.type === "elbow" ? "prop.pipeFittingEndBOutlet" : "prop.pipeFittingEndBTop"), defaultValue: DEFAULT_PIPE_FITTING_CONNECTION, options: connOptions },
+      { type: "select", key: "pipeFittingEndBConnection", label: t(endBLabel), defaultValue: DEFAULT_PIPE_FITTING_CONNECTION, options: connOptions },
       { type: "number", key: "pipeFittingEndBDiameter", label: t("prop.pipeFittingEndBDiameter"), defaultValue: DEFAULT_PIPE_FITTING_DIAMETER, min: plan.ends.b.connection === "spigot" ? plan.limits.minSpigotDiameter : PIPE_FITTING_MIN_DIAMETER, max: PIPE_FITTING_MAX_DIAMETER, step: 0.01, unit: "mm" },
       { type: "number", key: "pipeFittingEndBLength", label: t("prop.pipeFittingEndBLength"), defaultValue: DEFAULT_PIPE_FITTING_LENGTH, min: PIPE_FITTING_MIN_LENGTH, max: PIPE_FITTING_MAX_LENGTH, step: 0.01, unit: "mm" },
       ...(plan.type === "elbow" ? [
         { type: "number" as const, key: "pipeFittingEndBCentre" as const, label: t("prop.pipeFittingEndBCentre"), defaultValue: plan.ends.b.minCentre, min: plan.ends.b.minCentre, max: plan.ends.b.maxCentre, step: 0.01, unit: "mm" },
       ] : []),
-      ...(hasBranch ? [
-        { type: "select" as const, key: "pipeFittingEndCConnection" as const, label: t("prop.pipeFittingEndC"), defaultValue: DEFAULT_PIPE_FITTING_CONNECTION, options: connOptions },
+      ...(hasEndC ? [
+        { type: "select" as const, key: "pipeFittingEndCConnection" as const, label: t(endCLabel), defaultValue: DEFAULT_PIPE_FITTING_CONNECTION, options: connOptions },
         { type: "number" as const, key: "pipeFittingEndCDiameter" as const, label: t("prop.pipeFittingEndCDiameter"), defaultValue: DEFAULT_PIPE_FITTING_DIAMETER, min: plan.ends.c.connection === "spigot" ? plan.limits.minSpigotDiameter : PIPE_FITTING_MIN_DIAMETER, max: PIPE_FITTING_MAX_DIAMETER, step: 0.01, unit: "mm" },
         { type: "number" as const, key: "pipeFittingEndCLength" as const, label: t("prop.pipeFittingEndCLength"), defaultValue: DEFAULT_PIPE_FITTING_LENGTH, min: PIPE_FITTING_MIN_LENGTH, max: PIPE_FITTING_MAX_LENGTH, step: 0.01, unit: "mm" },
+      ] : []),
+      ...(hasEndD ? [
+        { type: "select" as const, key: "pipeFittingEndDConnection" as const, label: t("prop.pipeFittingEndD"), defaultValue: DEFAULT_PIPE_FITTING_CONNECTION, options: connOptions },
+        { type: "number" as const, key: "pipeFittingEndDDiameter" as const, label: t("prop.pipeFittingEndDDiameter"), defaultValue: DEFAULT_PIPE_FITTING_DIAMETER, min: plan.ends.d.connection === "spigot" ? plan.limits.minSpigotDiameter : PIPE_FITTING_MIN_DIAMETER, max: PIPE_FITTING_MAX_DIAMETER, step: 0.01, unit: "mm" },
+        { type: "number" as const, key: "pipeFittingEndDLength" as const, label: t("prop.pipeFittingEndDLength"), defaultValue: DEFAULT_PIPE_FITTING_LENGTH, min: PIPE_FITTING_MIN_LENGTH, max: PIPE_FITTING_MAX_LENGTH, step: 0.01, unit: "mm" },
       ] : []),
       { type: "number", key: "pipeFittingClearance", label: t("prop.pipeFittingClearance"), defaultValue: defaults.pipeFittingClearance ?? DEFAULT_PIPE_FITTING_CLEARANCE, min: PIPE_FITTING_MIN_CLEARANCE, max: plan.limits.maxClearance, step: 0.01, unit: "mm" },
       { type: "number", key: "pipeFittingWall", label: t("prop.pipeFittingWall"), defaultValue: DEFAULT_PIPE_FITTING_WALL, min: PIPE_FITTING_MIN_WALL, max: plan.limits.maxWall, step: 0.01, unit: "mm" },

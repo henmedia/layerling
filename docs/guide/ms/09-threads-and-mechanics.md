@@ -162,7 +162,7 @@ Untuk paip bulat dengan lubang bulat, {{ui:prop.bellEnd}} melebarkan mula, hujun
 
 ## Penyambung paip
 
-{{ui:shape.pipeFitting}} menyambung paip atau hos untuk ekzos dan pengumpulan habuk. Di bawah {{ui:prop.pipeFittingType}} pilih {{ui:pipeFitting.type.elbow}} (15° hingga 180°), {{ui:pipeFitting.type.coupler}} (2 hujung lurus), {{ui:pipeFitting.type.tee}} (cabang 90°) atau {{ui:pipeFitting.type.wye}} (cabang 30° hingga 60°).
+{{ui:shape.pipeFitting}} menyambung paip atau hos untuk ekzos dan pengumpulan habuk. Di bawah {{ui:prop.pipeFittingType}} pilih {{ui:pipeFitting.type.elbow}} (15° hingga 180°), {{ui:pipeFitting.type.coupler}} (2 hujung lurus), {{ui:pipeFitting.type.tee}} (cabang 90°), {{ui:pipeFitting.type.wye}} (cabang 30° hingga 60°), {{ui:pipeFitting.type.cross}} (4 hujung, dua cabang 90°), {{ui:pipeFitting.type.doubleWye}} (4 hujung, dua cabang 30° hingga 60°) atau {{ui:pipeFitting.type.doubleElbow}} (3 hujung, dua siku simetri 60° hingga 90°).
 
 ![Siku dengan dua saiz dan Y dengan tiga saiz di atas plat binaan.](shot:pipe-fitting)
 
@@ -172,7 +172,7 @@ Pada {{ui:pipeFitting.type.coupler}}, hujung A di bawah dan hujung B di atas pad
 
 Pada {{ui:pipeFitting.type.tee}} atau {{ui:pipeFitting.type.wye}}, menghidupkan {{ui:prop.pipeFittingCurvedBranch}} melengkungkan cabang dengan lancar dari paip utama dan bukannya bertemu lurus — seperti T sanitari (keluar 60° lalu melengkung ke 90°) atau Y lengkung panjang (keluar 45° lalu melengkung ke 60°–90°, lalai 90°). {{ui:prop.pipeFittingBendRadius}} kemudian mengawal lengkungan sama seperti pada siku.
 
-Hujung A berdiri rata di bawah, hujung B ialah keluar atau atas, dan hujung C ialah cabang. Untuk {{ui:pipeFitting.connection.socket}}, masukkan **diameter luar** paip; untuk {{ui:pipeFitting.connection.spigot}}, masukkan **diameter dalam** paip atau penyambung. Menggabungkan kedua-duanya pada siku menghasilkan siku jalan yang terus masuk ke penyambung seterusnya. {{ui:prop.pipeFittingClearance}} menambah kelonggaran pemasangan bagi setiap sisi (bermula daripada kelonggaran pencetak anda yang diukur), dan {{ui:prop.pipeFittingWall}} menetapkan ketebalan dinding yang sama di semua tempat.
+Hujung A berdiri rata di bawah, hujung B ialah keluar (kanan bagi siku berkembar) atau atas, hujung C ialah cabang (kiri bagi siku berkembar), dan hujung D ialah cabang kiri bagi silang dan Y berkembar. Untuk {{ui:pipeFitting.connection.socket}}, masukkan **diameter luar** paip; untuk {{ui:pipeFitting.connection.spigot}}, masukkan **diameter dalam** paip atau penyambung. Menggabungkan kedua-duanya pada siku menghasilkan siku jalan yang terus masuk ke penyambung seterusnya. {{ui:prop.pipeFittingClearance}} menambah kelonggaran pemasangan bagi setiap sisi (bermula daripada kelonggaran pencetak anda yang diukur), dan {{ui:prop.pipeFittingWall}} menetapkan ketebalan dinding yang sama di semua tempat.
 
 Cetak berdiri di atas hujung A: cabang Y 45° dicetak tanpa sokongan, manakala cabang T dan bahagian luar siku 90° memerlukan sokongan. {{ui:pipeFitting.testRings}} dalam tetapan meletakkan gelang setinggi 8 mm bagi setiap hujung di atas plat, dengan diameter dan kelegaan yang sama: cetak ini dahulu dan cuba pada paip anda. PLA menjadi lembut berhampiran ekzos panas dan sambungan cetakan tidak dijamin kedap udara atau asap — sentiasa periksa sambungan dan tampal dengan pita jika perlu.
 

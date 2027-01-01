@@ -11661,9 +11661,9 @@ export const MESSAGES_EN = {
   "prop.vasePrintFriendlyHint": "Softens steep undersides of the relief so it prints cleanly without supports.",
   "shape.pipeFitting": "Pipe fitting",
   "prop.pipeFittingType": "Type",
-  "prop.pipeFittingTypeHint": "Elbow (2 ends, 15° to 180°), coupler (2 straight ends: coupler, reducer or extension), tee (90° branch) or wye (30° to 60° branch for exhaust and dust collection).",
+  "prop.pipeFittingTypeHint": "Elbow (2 ends, 15° to 180°), coupler (2 straight ends), tee (90° branch), wye (30° to 60° branch), cross (4 ends, two 90° branches), double wye (4 ends, two 30° to 60° branches) or double elbow (3 ends, two mirrored 60° to 90° bends).",
   "prop.pipeFittingAngle": "Angle",
-  "prop.pipeFittingAngleHint": "Bend angle of the elbow (15° to 180°, a U-bend) or branch angle of the wye (30° to 60°).",
+  "prop.pipeFittingAngleHint": "Bend angle of the elbow (15° to 180°, a U-bend) or double elbow (60° to 90°), or branch angle of the wye and double wye (30° to 60°).",
   "prop.pipeFittingBendRadius": "Bend radius",
   "prop.pipeFittingBendRadiusHint": "Radius of the bend measured along the centre line.",
   "prop.pipeFittingEndA": "End A (bottom)",
@@ -11749,6 +11749,15 @@ export const MESSAGES_EN = {
   "status.pipeTestRingsAdded": "Test rings added. Print them and try them on your pipes; if one is too tight or too loose, change {field} in the pipe fitting.",
   "prop.pipeFittingMiddleLength": "Middle length",
   "prop.pipeFittingMiddleLengthHint": "Straight piece between the two ends' cones. At 0, two equal sockets share one stop in the middle.",
+  "pipeFitting.type.cross": "Cross",
+  "pipeFitting.type.doubleWye": "Double wye",
+  "pipeFitting.type.doubleElbow": "Double elbow",
+  "prop.pipeFittingEndBRight": "End B (right)",
+  "prop.pipeFittingEndCRight": "End C (right)",
+  "prop.pipeFittingEndCLeft": "End C (left)",
+  "prop.pipeFittingEndD": "End D (left)",
+  "prop.pipeFittingEndDDiameter": "End D diameter",
+  "prop.pipeFittingEndDLength": "End D length",
 } as const;
 
 export type MessageKey = keyof typeof MESSAGES_EN;
