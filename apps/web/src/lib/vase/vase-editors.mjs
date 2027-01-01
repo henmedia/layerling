@@ -23,8 +23,8 @@
  * Trace's magnetic lasso finds its way along the photo's edges with `edgeLasso` (Layerling's pictureEdgePath).
  */
 import {
-  DRAW_PRESETS, DRAW_PROFILE, LIMITS, MAX_DRAW_POINTS, MAX_PROFILE_SLOPE, MAX_TWIST_ANGLE, MAX_TWIST_SLOPE, PROFILES, PROFILE_CORNER, PROFILE_HANDLE,
-  drawnSectionPoints, profileFunction, profileSpline, rotationFunction, secondSectionParams, sectionOutline, sectionTable, twistPointsFrom,
+  DRAW_PRESETS, DRAW_PROFILE, LIMITS, MAX_DRAW_POINTS, MAX_PROFILE_SLOPE, MAX_TWIST_ANGLE, MAX_TWIST_SLOPE, PROFILE_CORNER, PROFILE_HANDLE,
+  bodyProfilePoints, drawnSectionPoints, profileFunction, profileSpline, rotationFunction, secondSectionParams, sectionOutline, sectionTable, twistPointsFrom,
 } from './vase-geometry.mjs'
 import { svgToProfile, svgToSection } from './svg-import.mjs'
 import { SECTION_SHAPES, sameDrawing, sectionAsDrawn } from './vase-section-shapes.mjs'
@@ -1878,8 +1878,7 @@ export function profileEditor({ get, set, notify, snap, tr = (key) => key, note 
   /** Normalised points [height 0..1, radius 0..1, kind?, slope?] - drawn or from the preset. */
   const normPts = () => {
     const v = get()
-    const src = drawn() ? (v.profilePoints ?? DRAW_PROFILE) : (PROFILES[v.profile]?.points ?? DRAW_PROFILE)
-    return src.map((pt) => [...pt])
+    return bodyProfilePoints(v).map((pt) => [...pt])
   }
   const scale = () => {
     const pts = normPts()

@@ -2,7 +2,7 @@
 import { act, createElement } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeAll, describe, expect, it } from "vitest";
-import { ShapeInspector } from "@/components/workplane/ShapeInspector";
+import { ShapeInspector, propertyUsesLengthUnit } from "@/components/workplane/ShapeInspector";
 import { makeShapeFromAsset, toolbarShapeAssets } from "@/lib/shapeCatalog";
 import { normalizeVaseSettings } from "@/lib/vaseSettings";
 import { DEFAULT_SNAP_GRID, DEFAULT_WORKPLANE_WORKSPACE } from "@/lib/workplaneSettings";
@@ -412,6 +412,34 @@ describe("a vase in its settings", () => {
     if (opened) act(() => header(vase.panel, "Accessories").click());
   });
 
+  it("tapers a lampshade's ends from a height of their own, with the middle straight", () => {
+    const lamp = { purpose: "lampe", body: "hohl", lamp: "haengend", wall: 1.2 };
+    const size = { width: 180, depth: 180, height: 160 };
+    const rows = ["Taper start from the top", "Width at the top (%)", "Taper start from the bottom", "Width at the bottom (%)"];
+    const cone = mount({ ...size, vase: normalizeVaseSettings({ ...lamp, profile: "schirmKegel" }) });
+    for (const name of rows) expect(rangeNamed(cone.panel, name), name).toBeUndefined();
+    choose(selectNamed(cone.panel, "Body form")!, "schirmEnden");
+    const chosen = cone.calls.updates.at(-1)!.vase!;
+    expect(chosen).toMatchObject({ profile: "schirmEnden", endTop: 30, endTopWidth: 0.85, endBottom: 30, endBottomWidth: 0.85, endForm: "rund" });
+    const { panel, calls } = mount({ ...size, vase: chosen });
+    for (const name of rows) expect(rangeNamed(panel, name), name).toBeDefined();
+    const field = (target: HTMLElement, name: string) => rangeNamed(target, name)!.querySelector<HTMLInputElement>("input:not([type=range])")!;
+    type(field(panel, "Taper start from the top"), "45");
+    expect(calls.updates.at(-1)?.vase).toMatchObject({ endTop: 45, endBottom: 30 });
+    type(field(panel, "Width at the bottom (%)"), "70");
+    expect(calls.updates.at(-1)?.vase).toMatchObject({ endBottomWidth: 0.7, endTopWidth: 0.85 });
+    // The starts are lengths, shown and typed in the unit of the workspace.
+    for (const id of ["vase.endTop", "vase.endBottom"]) expect(propertyUsesLengthUnit(id), id).toBe(true);
+    choose(selectNamed(panel, "Taper form")!, "gerade");
+    expect(calls.updates.at(-1)?.vase).toMatchObject({ endForm: "gerade" });
+    // An end that does not taper has no width of its own, and without any there is no form either.
+    const one = mount({ ...size, vase: { ...chosen, endTop: 0 } });
+    expect(rangeNamed(one.panel, "Width at the top (%)")).toBeUndefined();
+    expect(rangeNamed(one.panel, "Width at the bottom (%)")).toBeDefined();
+    const none = mount({ ...size, vase: { ...chosen, endTop: 0, endBottom: 0 } });
+    expect(selectNamed(none.panel, "Taper form")).toBeUndefined();
+  });
+
   it("gives a lampshade its forms and a card of its own: socket, carrier, bulb check, base and wall light", () => {
     const { panel, calls } = mount();
     const use = (target: HTMLElement, name: string) => [...target.querySelectorAll<HTMLButtonElement>(".gear-type-property[aria-label='Use'] button")].find((entry) => entry.textContent === name)!;
@@ -423,7 +451,7 @@ describe("a vase in its settings", () => {
     expect(Math.max(lamp.width!, lamp.depth!)).toBeCloseTo(180, 0);
     const shade = mount({ ...lamp });
     const card = (target: HTMLElement) => header(target, "Lampshade").closest<HTMLElement>(".property-card")!;
-    expect([...selectNamed(shade.panel, "Body form")!.options].map((option) => option.textContent)).toEqual(["Cylinder", "Drawn", "Cone", "Bell", "Dome", "Lantern", "Drum"]);
+    expect([...selectNamed(shade.panel, "Body form")!.options].map((option) => option.textContent)).toEqual(["Cylinder", "Drawn", "Cone", "Bell", "Dome", "Lantern", "Drum", "Straight, tapered ends"]);
     // The socket and its carrier on the lampshade's card, not under bottom and wall.
     expect(selectNamed(card(shade.panel), "Lampshade")?.value).toBe("haengend");
     expect(selectNamed(card(shade.panel), "Socket")).toBeDefined();

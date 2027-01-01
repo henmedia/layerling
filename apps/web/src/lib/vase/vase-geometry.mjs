@@ -38,6 +38,9 @@ export const PROFILES = {
   schirmKuppel: { label: 'Schirm: Kuppel', points: [[0, 0.46], [0.2, 0.74], [0.45, 0.91], [0.75, 0.985], [1, 1]] },
   schirmLaterne: { label: 'Schirm: Laterne', points: [[0, 0.46], [0.28, 0.84], [0.55, 1], [0.8, 0.94], [1, 0.78]] },
   schirmTrommel: { label: 'Schirm: Trommel', points: [[0, 0.9], [1, 1]] },
+  // Straight in the middle and narrower at the ends only (Discussion #3246). Where the ends begin is set in mm, so its
+  // points come from the settings (bodyProfilePoints); these are the ones of the default settings at 160 mm.
+  schirmEnden: { label: 'Schirm: Gerade, Enden schmaler', points: [[0, 0.85, 2, 1.6], [0.1875, 1, 2, 0], [0.8125, 1, 2, 0], [1, 0.85, 2, -1.6]] },
   // Plant pots: a classic pot with a rim band, a rounded tub and a low bowl.
   topfKlassik: { label: 'Topf: Klassisch', points: [[0, 0.7], [0.88, 0.96], [0.92, 1], [1, 1]] },
   topfKuebel: { label: 'Topf: Kübel', points: [[0, 0.6], [0.35, 0.92], [0.65, 1], [1, 0.94]] },
@@ -123,6 +126,9 @@ export const VASE_MODE_BOTTOM = 1
 /** What the rotation is spread along: the height, or the arc length of the body shape (contour). */
 export const TWIST_ALONG = { hoehe: 'Nach der Höhe', kontur: 'Nach der Kontur' }
 
+/** How the ends of the body shape 'schirmEnden' get narrower: in a curve that leaves the straight wall smoothly, or in a slant. */
+export const END_FORMS = { rund: 'Rund', gerade: 'Gerade' }
+
 /** Defaults for drawn cross-sections per symmetry (unit circle, points of the base piece). */
 export const DRAW_PRESETS = Object.freeze({
   // Half: from the top (x = 0) round the right side down to the bottom (x = 0); gets mirrored.
@@ -150,6 +156,15 @@ export const QUALITY_LABELS = { entwurf: 'Entwurf', standard: 'Standard', fein: 
 export const DEFAULTS = Object.freeze({
   profile: 'flasche',
   purpose: 'vase',
+  /**
+   * Body shape 'schirmEnden': how far from the top and from the bottom the wall starts to get narrower (mm, 0: that
+   * end stays as wide as the middle), how wide each end is (share of the widest diameter), and in which form.
+   */
+  endTop: 30,
+  endTopWidth: 0.85,
+  endBottom: 30,
+  endBottomWidth: 0.85,
+  endForm: 'rund',
   height: 180,
   diameter: 90,
   ribCount: 48,
@@ -411,6 +426,10 @@ export const DEFAULTS = Object.freeze({
 export const LIMITS = {
   height: [20, 400],
   diameter: [10, 300],
+  endTop: [0, 400],
+  endTopWidth: [0.2, 1],
+  endBottom: [0, 400],
+  endBottomWidth: [0.2, 1],
   ribCount: [0, 240],
   ribDepth: [0, 10],
   grooveWidth: [0.1, 1],
@@ -603,6 +622,9 @@ export function normalizeParams(input = {}) {
   for (const key of ['saucerRibs', 'saucerSpout', 'saucerGrip']) if (!YES_NO[p[key]]) p[key] = DEFAULTS[key]
   if (!PROFILES[p.profile] && p.profile !== 'gezeichnet') p.profile = DEFAULTS.profile
   if (!PURPOSES[p.purpose]) p.purpose = DEFAULTS.purpose
+  if (!Object.hasOwn(END_FORMS, p.endForm)) p.endForm = DEFAULTS.endForm
+  // An end that narrows does so over a millimetre at least; on less there is no wall to draw.
+  for (const key of ['endTop', 'endBottom']) if (p[key] > 0 && p[key] < 1) p[key] = 1
   if (!SECTIONS[p.section]) p.section = DEFAULTS.section
   if (!SECTIONS2[p.section2]) p.section2 = DEFAULTS.section2
   if (!WAVE_STYLES[p.section2WaveStyle]) p.section2WaveStyle = DEFAULTS.section2WaveStyle
@@ -645,6 +667,31 @@ export function normalizeParams(input = {}) {
   if (p.bottom > 0) p.bottom = p.bottom < 0.2 ? 0 : Math.max(p.bottom, 0.4)
   if (input && typeof input === 'object' && input.vaseV2 === true) p.vaseV2 = true
   return p
+}
+
+/**
+ * The control points of the body shape these settings have: the drawn ones, a preset's, or for 'schirmEnden' the
+ * ones worked out from where its ends begin. That depends on the height, as the ends are set in mm. Ends that
+ * together are taller than the body are shortened alike, so they meet.
+ */
+export function bodyProfilePoints(p) {
+  if (p.profile === 'gezeichnet') return p.profilePoints ?? DRAW_PROFILE.map((pt) => [...pt])
+  if (p.profile !== 'schirmEnden') return PROFILES[p.profile]?.points ?? []
+  const bottom = p.endBottomWidth < 1 ? p.endBottom : 0
+  const top = p.endTopWidth < 1 ? p.endTop : 0
+  const fit = Math.min(1, p.height / Math.max(bottom + top, 1e-9))
+  const low = (bottom * fit) / p.height, high = 1 - (top * fit) / p.height
+  // A round end is a parabola with its apex where the straight wall ends. Unlike a quarter circle it never lies flat
+  // at the rim, so a gentle end prints without supports; and it is one cubic piece, so the exact body has it too.
+  const slope = (width, span) => (p.endForm === 'rund' ? 2 : 1) * ((1 - width) / span)
+  const wall = p.endForm === 'rund' ? [PROFILE_HANDLE, 0] : [PROFILE_CORNER]
+  const points = []
+  if (bottom > 0) points.push([0, p.endBottomWidth, PROFILE_HANDLE, slope(p.endBottomWidth, low)])
+  // Where the ends meet there is one point and no straight wall between them.
+  if (high - low > 1e-6) points.push([low, 1, ...wall], [high, 1, ...wall])
+  else points.push([low, 1, ...wall])
+  if (top > 0) points.push([1, p.endTopWidth, PROFILE_HANDLE, -slope(p.endTopWidth, 1 - high)])
+  return points
 }
 
 /**
@@ -1529,7 +1576,7 @@ export function twistParameter(p, R, H) {
  */
 export function vaseShape(input, floorTop) {
   const p = normalizeParams(input)
-  const profilePts = p.profile === 'gezeichnet' ? (p.profilePoints ?? DRAW_PROFILE.map((pt) => [...pt])) : PROFILES[p.profile].points
+  const profilePts = bodyProfilePoints(p)
   const profileMax = Math.max(...profilePts.map((pt) => pt[1]))
   const radiusAt = profileFunction(profilePts)
   const maxR = p.diameter / 2
@@ -2243,9 +2290,14 @@ export function vaseChecks(input) {
   const limit = Math.sin(Math.PI / 4)
   let worst = 0
   const ranges = []
+  const closesIn = p.profile === 'schirmEnden'
   // With a teapot lid the body ends at the cut; the lid prints upside down and is checked as it lies (below).
   const teapot = p.lidMode === 'kanne' ? floorLayout(p).teapot : null
-  for (let z = dz; z < (teapot ? teapot.cut : H) - dz; z += 1) {
+  const heights = []
+  for (let z = dz; z < (teapot ? teapot.cut : H) - dz; z += 1) heights.push(z)
+  // The steps stop short of the last millimetre, where a short end may have all of its slope.
+  if (closesIn && !teapot) heights.push(H - dz)
+  for (const z of heights) {
     let rowWorst = 0
     for (let k = 0; k < N; k++) {
       const th = (2 * Math.PI * k) / N
@@ -2255,6 +2307,8 @@ export function vaseChecks(input) {
       // Normal (r, -r_theta, -r r_z) in the co-rotating frame; pointing down when r_z > 0.
       const nz = (-r * rZ) / Math.hypot(r, rTheta, r * rZ)
       if (-nz > rowWorst) rowWorst = -nz
+      // A wall that closes in towards the top overhangs on its inside, and the end of a shade may close in over a few mm.
+      if (closesIn && nz > rowWorst) rowWorst = nz
     }
     if (rowWorst > limit) {
       const last = ranges.at(-1)

@@ -33,7 +33,7 @@ function drawn(width: number, height: number, look: (u: number, v: number) => nu
 const ramp = drawn(80, 60, (u) => u), white = drawn(20, 20, () => 1), black = drawn(20, 20, () => 0);
 const plain = { autoLevels: false, sharpness: 0 };
 
-const FORMS = ["schirmKegel", "schirmGlocke", "schirmKuppel", "schirmLaterne", "schirmTrommel", "zylinder"];
+const FORMS = ["schirmKegel", "schirmGlocke", "schirmKuppel", "schirmLaterne", "schirmTrommel", "schirmEnden", "zylinder"];
 /** A lampshade in draft detail, so building many is quick. */
 const shade = (photos: Record<string, unknown> | null, vase: Partial<VaseSettings> = {}) =>
   normalizeVaseSettings({ purpose: "lampe", body: "hohl", wall: 1.2, lamp: "stehend", lampSpokes: 3, diameter: 180, height: 160, profile: "schirmTrommel", quality: "entwurf", vaseV2: true, ...vase, photoWall: photos } as never);
