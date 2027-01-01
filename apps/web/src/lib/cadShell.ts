@@ -2732,26 +2732,46 @@ function closesToTinyEnd(cad: OcctKernel, solid: ShapeHandle) {
 /** How far the volume may move when a body's offset faces are written out as free surfaces. */
 const WRITTEN_OUT_VOLUME_SHARE = 1e-4;
 /**
- * How far a written-out face may lie off the one it stands for, in mm: 0.00001 where the kernel writes it out well, and up
- * to half a millimetre on a wall grown with sharp corners, which it lets run on past its old end with a kink.
+ * How far a written-out face may lie off the one it stands for, in mm: 0.00001 where the kernel writes it out well, and up to
+ * a quarter of a millimetre on a wall grown with sharp corners, which it lets run on past its old end with a kink.
  */
-const WRITTEN_OUT_GAP = 0.01;
-/** From here on, in mm, such a wall is visibly off, whatever share of the volume that is. */
-const WRITTEN_OUT_GAP_SEEN = 0.05;
+const WRITTEN_OUT_GAP = 0.05;
+/** Points of a face the gap is measured at when its whole rectangle of parameters shows one. */
+const WRITTEN_OUT_POINTS = 150;
 
-/** How far a face and the same one written out lie apart at most, in mm, on a grid of points: both keep their parameters. */
+/**
+ * How far a face and the same one written out lie apart at most, in mm: both keep their parameters. On a grid first; that
+ * runs on past the edges of a face trimmed out of it, where a gap is none of the body's, so then at corners of its mesh.
+ */
 function writtenOutGap(cad: OcctKernel, face: ShapeHandle, written: ShapeHandle): number {
+  const gapAt = (u: number, v: number) => {
+    const [one, two] = [cad.pointOnSurface(face, u, v), cad.pointOnSurface(written, u, v)];
+    const apart = { x: one.x - two.x, y: one.y - two.y, z: one.z - two.z };
+    if (Math.hypot(apart.x, apart.y, apart.z) < 1e-4) return 0;
+    // A point that only slid along the face lies on it all the same.
+    const normal = cad.surfaceNormal(face, u, v);
+    return Math.abs(apart.x * normal.x + apart.y * normal.y + apart.z * normal.z);
+  };
   const { uMin, uMax, vMin, vMax } = cad.uvBounds(face);
   const steps = 20;
   let gap = 0;
   for (let i = 0; i <= steps; i += 1) {
-    for (let j = 0; j <= steps; j += 1) {
-      const [u, v] = [uMin + ((uMax - uMin) * i) / steps, vMin + ((vMax - vMin) * j) / steps];
-      const [one, two] = [cad.pointOnSurface(face, u, v), cad.pointOnSurface(written, u, v)];
-      gap = Math.max(gap, Math.hypot(one.x - two.x, one.y - two.y, one.z - two.z));
-    }
+    for (let j = 0; j <= steps; j += 1) gap = Math.max(gap, gapAt(uMin + ((uMax - uMin) * i) / steps, vMin + ((vMax - vMin) * j) / steps));
   }
-  return gap;
+  if (gap <= WRITTEN_OUT_GAP) return gap;
+  const copy = cad.copy(face);
+  try {
+    const { positions } = cad.tessellate(copy, { linearDeflection: 0.02, angularDeflection: 0.2 });
+    const corners = positions.length / 3;
+    gap = corners > 0 ? 0 : gap;
+    for (let corner = 0; corner < corners; corner += Math.max(1, Math.floor(corners / WRITTEN_OUT_POINTS))) {
+      const { u, v } = cad.uvFromPoint(face, { x: positions[corner * 3], y: positions[corner * 3 + 1], z: positions[corner * 3 + 2] });
+      gap = Math.max(gap, gapAt(u, v));
+    }
+    return gap;
+  } finally {
+    releaseAll(cad, [copy]);
+  }
 }
 
 /**
@@ -2780,15 +2800,15 @@ function withOffsetFacesWrittenOut(cad: OcctKernel, solid: ShapeHandle, knownVol
       owned.push(free);
       gap = Math.max(gap, writtenOutGap(cad, face, free));
       // Each such face takes the kernel up to a quarter of a minute: the others are not waited for.
-      if (gap > WRITTEN_OUT_GAP_SEEN) return null;
+      if (gap > WRITTEN_OUT_GAP) return null;
     }
     sewn = cad.sewAndSolidify(written, 1e-4);
     if (!isClosedSolid(cad, sewn)) return null;
-    // The faces themselves first: the kernel's own volume takes seconds over either body, and for a sharp-cornered one it
-    // never came. The meshes only have to show that no face got lost: a share of the whole body says little of one wall.
+    // The faces were held against each other above, as a share of the whole body says little of one wall; the meshes only have
+    // to show that none got lost. The kernel's own volume takes seconds over either body, and for some it never came.
     const apart = meshesApart(cad, solid, sewn, meshedVolume);
-    if (apart === null || apart > MESHES_CLEARLY_APART || gap > WRITTEN_OUT_GAP) {
-      if (apart !== null && apart > MESHES_CLEARLY_APART) return null;
+    if (apart !== null && apart > MESHES_CLEARLY_APART) return null;
+    if (apart === null) {
       const volume = knownVolume ?? cad.getVolume(solid);
       if (!(Math.abs(cad.getVolume(sewn) - volume) <= Math.abs(volume) * WRITTEN_OUT_VOLUME_SHARE)) return null;
     }
