@@ -4276,7 +4276,7 @@ function bundleExportParts(bundle: WorkplaneShape): WorkplaneShape[] {
   const parts = restoreGroupedChildren(bundle);
   const children = bundle.groupedShapes ?? [];
   const deformed = shapeHasShapeDeform(bundle);
-  if ((!groupIsResized(bundle) && !deformed) || keptWholeForItsDeform(bundle)) return parts;
+  if (!groupIsResized(bundle) && !deformed) return parts;
   const stretch = groupedContentScale(bundle, localGroupBounds(children));
   const deformFrame = deformed ? deformFrameOf(groupedContentMesh(bundle, true).vertices) : undefined;
   const chain: readonly ExportBundleTransform[] = [{ group: bundle, stretch, ...(deformFrame ? { deformFrame } : {}) }];
