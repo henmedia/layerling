@@ -12264,7 +12264,7 @@ export const MESSAGES_SL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "rim.axleSizeRound": "Premer osi.",
   "rim.axleSizeFlats": "Mera osi čez njene ravne strani.",
   "rim.axleTooLarge": "Os je prevelika za to pesto. Povečaj premer pesta.",
-  "rim.boreTooLarge": "Srednja luknja je prevelika za to pesto. Povečaj premer pesta ali zmanjšaj luknjo.",
+  "rim.boreTooLarge": "Sredinska luknja je prevelika za to pesto. Povečaj premer pesta ali zmanjšaj luknjo.",
   "rim.axleDepth": "Globina ležišča",
   "rim.axleDepthHint": "Kako globoko gre os od zadaj v pesto. Če je globina enaka dolžini pesta, gre odprtina povsem skozi.",
   "rim.axlePlay": "Zračnost osi",

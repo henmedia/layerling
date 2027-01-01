@@ -1156,5 +1156,11 @@ describe("found in the review of #3302", () => {
     expect(() => validateWheelMcpParams("tyre", { wheelPreset: "tractor", wheelScale: 150 }, made("tyre"))).not.toThrow();
     const tractor = made("tyre", wheelPresetFields("tractor", "tyre"));
     expect(() => validateWheelMcpParams("tyre", { wheelPreset: "car", wheelScale: 160 }, tractor)).toThrow(/largest scale for it is 1:102.5/);
+    // And a designation named with it against its own sizes, not the scale the old wheel had.
+    for (const kind of ["tyre", "rim"] as const) {
+      const small = made(kind, { ...wheelPresetFields("tractor", kind), wheelScale: 150 });
+      expect(() => validateWheelMcpParams(kind, { wheelDesignation: "205/55 R16", wheelScale: 120 }, small)).toThrow(/largest scale for it is 1:102.5/);
+      expect(() => validateWheelMcpParams(kind, { wheelDesignation: "205/55 R16", wheelScale: 100 }, small)).not.toThrow();
+    }
   });
 });

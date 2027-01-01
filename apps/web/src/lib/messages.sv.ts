@@ -11444,7 +11444,7 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "rim.axleSizeRound": "Axelns diameter.",
   "rim.axleSizeFlats": "Axelns mått över de plana sidorna.",
   "rim.axleTooLarge": "Axeln är för stor för det här navet. Gör navet bredare.",
-  "rim.boreTooLarge": "Mitthålet är för stort för det här navet. Gör navet bredare eller hålet mindre.",
+  "rim.boreTooLarge": "Centrumhålet är för stort för det här navet. Gör navet bredare eller hålet mindre.",
   "rim.axleDepth": "Axelfästets djup",
   "rim.axleDepthHint": "Hur djupt axeln går in i navet bakifrån. Är värdet lika stort som navlängden går öppningen rakt igenom.",
   "rim.axlePlay": "Axelns spelrum",

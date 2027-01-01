@@ -140,7 +140,9 @@ export function validateWheelMcpParams(kind: WheelKind, params: Record<string, u
     const named = Object.fromEntries(["wheelPreset", "wheelDesignation"].filter((key) => params[key] !== undefined && params[key] !== null).map((key) => [key, params[key]])) as WheelFields;
     // A preset named with the scale sets the sizes, as wheelSettingsPatch does, so the scale is held against its wheel.
     const start = current && named.wheelPreset !== undefined ? { ...current, ...wheelPresetFields(wheelSettings(named).wheelPreset, kind) } : current;
-    const before = start ? { ...start, ...wheelChangeWithSizes(start, named) } : wheelStartFields(kind, named);
+    // A designation named with it gives the sizes alone: the scale the old wheel had says nothing about the new one.
+    const designated = typeof named.wheelDesignation === "string" && parseTyreDesignation(named.wheelDesignation) !== null;
+    const before = start && !designated ? { ...start, ...wheelChangeWithSizes(start, named) } : wheelStartFields(kind, named);
     const largest = wheelLargestScale(before);
     if (params.wheelScale > largest + 1e-9) {
       throw new Error(`wheelScale ${params.wheelScale} would make this ${kind} smaller than can be built (at least ${WHEEL_LIMITS.wheelDiameter.min} mm across, ${WHEEL_LIMITS.wheelWidth.min} mm wide, on a rim of ${WHEEL_LIMITS.wheelRim.min} mm): the largest scale for it is 1:${largest}. For a smaller wheel give the sizes in mm`);
