@@ -22716,11 +22716,13 @@ export function LayerlingEditor({
     closeOtherBodyTools("adapter");
     let settings = ADAPTER_DEFAULTS;
     try {
-      // The sides belong to the bodies they were picked for; each pair starts with the ends found for it.
-      settings = { ...normalizeAdapterOptions(JSON.parse(window.localStorage.getItem(ADAPTER_SETTINGS_STORAGE_KEY) ?? "null")), sideA: "auto", sideB: "auto" };
+      // The sides, and what holds on to them, belong to the bodies they were picked for; each pair starts with the ends found for it.
+      settings = { ...normalizeAdapterOptions(JSON.parse(window.localStorage.getItem(ADAPTER_SETTINGS_STORAGE_KEY) ?? "null")), sideA: "auto", sideB: "auto", joinA: "none", joinB: "none" };
     } catch {
       // Nothing kept that can be read: the defaults.
     }
+    // The room of a plug or sleeve starts from the printer's play once it is measured.
+    settings = { ...settings, joinGap: printerPlayStart("adapter.joinGap", getPrinterPlay()) ?? settings.joinGap };
     setAdapterTool({ settings, targetIds: targets.map((shape) => shape.id), picking: false, busy: false, error: null });
   }, [adapterTool, busyBodyPanel, closeConflictingTools, closeOtherBodyTools, selectedShapes]);
 
@@ -30887,7 +30889,10 @@ export function LayerlingEditor({
         if (adapterTargets(targets).length !== 2) throw new Error("An adapter goes between two visible solid or hole bodies; show hidden ones first, and leave rulers out");
         const refusal = adapterOptionsRefusal(params);
         if (refusal) throw new Error(refusal);
-        const result = await makeAdapter({ inside: params.inside, wall: params.wall, smooth: params.smooth, keepSize: params.keepSize, reach: params.reach, sideA: params.sideA, sideB: params.sideB }, targets);
+        const result = await makeAdapter({
+          inside: params.inside, wall: params.wall, smooth: params.smooth, keepSize: params.keepSize, reach: params.reach, sideA: params.sideA, sideB: params.sideB,
+          joinA: params.joinA, joinB: params.joinB, joinDepth: params.joinDepth, joinGap: params.joinGap ?? printerPlayStart("adapter.joinGap", getPrinterPlay()) ?? undefined, joinWall: params.joinWall,
+        }, targets);
         if (!result.ok) throw new Error(result.message);
         const adapter = currentShapes().find((shape) => shape.id === result.id);
         return { object: adapter ? mcpShapeSummary(adapter) : { id: result.id }, sides: result.sides, openings: result.openings };
