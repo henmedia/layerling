@@ -36828,6 +36828,12 @@ export function LayerlingEditor({
       if (event.key === "Escape") {
         // A drag that the work area cancels with this key is all the key does (#440).
         if (projectInteractionActiveRef.current || escapeWasHandled(event)) return;
+        // The window for one's own fonts lies over every tool and top panel and closes first (#3276).
+        if (fontManagerOpen) {
+          event.preventDefault();
+          setFontManagerOpen(false);
+          return;
+        }
         // Export, Import and Attachments sit above tool panels and close first.
         if (topPanel) {
           event.preventDefault();
@@ -36985,11 +36991,9 @@ export function LayerlingEditor({
           : iconTagPanelOpen ? () => setIconTagPanelOpen(false)
           : qrCodePanelOpen ? () => setQrCodePanelOpen(false)
           : toolInsertPanelOpen ? () => setToolInsertPanelOpen(false)
-          // The window for one's own fonts, opened from its font list, lies over it and closes first.
-          : lightLettersPanelOpen && !fontManagerOpen ? () => setLightLettersPanelOpen(false)
+          : lightLettersPanelOpen ? () => setLightLettersPanelOpen(false)
           : threadInsertTool ? closeThreadInsert
           : layerCheckTool ? closeLayerCheck
-          : fontManagerOpen ? () => setFontManagerOpen(false)
           : null;
         if (panelCancel) {
           event.preventDefault();

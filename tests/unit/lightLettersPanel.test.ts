@@ -347,7 +347,7 @@ describe("light letters in the library", () => {
 
   it("let Escape close the window for one's own fonts first, and a window opened anew stop what was being built", () => {
     const editor = readFileSync("apps/web/src/components/LayerlingEditor.tsx", "utf8");
-    expect(editor).toContain(": lightLettersPanelOpen && !fontManagerOpen ? () => setLightLettersPanelOpen(false)");
+    expect(editor).toContain(": lightLettersPanelOpen ? () => setLightLettersPanelOpen(false)");
     expect(editor).toMatch(/const openLightLetters = useCallback\([\s\S]{0,500}?lightLettersAbortRef\.current\?\.abort\(\);/);
   });
 

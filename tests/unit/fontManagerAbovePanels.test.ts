@@ -12,6 +12,17 @@ const zIndexOf = (selector: string) => {
 
 describe("the window for one's own fonts (#3276)", () => {
   it("lies above the tool window whose font list opened it", () => {
-    expect(zIndexOf(".edge-modifier-panel.font-manager-panel")).toBeGreaterThan(zIndexOf(".edge-modifier-panel"));
+    const fonts = zIndexOf(".edge-modifier-panel.font-manager-panel");
+    expect(fonts).toBeGreaterThan(zIndexOf(".edge-modifier-panel"));
+    // Light letters is a top panel, not an edge panel.
+    expect(fonts).toBeGreaterThan(zIndexOf(".top-action-panel"));
+  });
+
+  it("closes first on Escape", () => {
+    const editor = readFileSync(resolve(__dirname, "../../apps/web/src/components/LayerlingEditor.tsx"), "utf8");
+    const escape = editor.indexOf("A drag that the work area cancels with this key");
+    const fonts = editor.indexOf("if (fontManagerOpen) {", escape);
+    expect(fonts).toBeGreaterThan(escape);
+    expect(fonts).toBeLessThan(editor.indexOf("if (topPanel) {", escape));
   });
 });
