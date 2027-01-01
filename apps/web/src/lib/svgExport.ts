@@ -95,6 +95,65 @@ const TOP_VIEW: DrawingPoint3 = [90, 0, 0];
 
 type SvgPolyline = { points: DrawingPoint[]; closed: boolean };
 
+/** A point that stays, with the millimetre square it lies in and the order it came in. */
+type Kept = { point: DrawingPoint; cx: number; cy: number; order: number };
+
+/**
+ * Looks up the points that may lie within `reach` of a segment: every one that does, and some beside it. A short list
+ * of those in the segment's width or height is taken as it is; otherwise the segment is followed through a grid of
+ * about as many cells as there are points, so thousands of long lines side by side do not each go through them all.
+ */
+function pointsBeside(kept: readonly Kept[], reach: number) {
+  const sorted = ([0, 1] as const).map((axis) => [...kept].sort((first, second) => first.point[axis] - second.point[axis]));
+  const firstFrom = (axis: 0 | 1, value: number) => {
+    const list = sorted[axis]!;
+    let low = 0;
+    let high = list.length;
+    while (low < high) {
+      const middle = (low + high) >> 1;
+      if (list[middle]!.point[axis] < value) low = middle + 1;
+      else high = middle;
+    }
+    return low;
+  };
+  const side = Math.max(1, Math.ceil(Math.sqrt(kept.length)));
+  const minX = sorted[0]![0]?.point[0] ?? 0, minY = sorted[1]![0]?.point[1] ?? 0;
+  const width = Math.max((sorted[0]![kept.length - 1]?.point[0] ?? 0) - minX, reach) / side;
+  const height = Math.max((sorted[1]![kept.length - 1]?.point[1] ?? 0) - minY, reach) / side;
+  const column = (x: number) => Math.max(0, Math.min(side - 1, Math.floor((x - minX) / width)));
+  const row = (y: number) => Math.max(0, Math.min(side - 1, Math.floor((y - minY) / height)));
+  let grid: Array<Kept[] | undefined> | null = null;
+  return (a: DrawingPoint, b: DrawingPoint): readonly Kept[] => {
+    const ranges = ([0, 1] as const).map((axis) => [firstFrom(axis, Math.min(a[axis], b[axis]) - reach), firstFrom(axis, Math.max(a[axis], b[axis]) + reach * 1.001)] as const);
+    const axis = ranges[0]![1] - ranges[0]![0] <= ranges[1]![1] - ranges[1]![0] ? 0 : 1;
+    const [start, end] = ranges[axis]!;
+    if (end - start <= 64) return sorted[axis]!.slice(start, end);
+    if (!grid) {
+      grid = new Array<Kept[] | undefined>(side * side);
+      for (const entry of kept) (grid[row(entry.point[1]) * side + column(entry.point[0])] ??= []).push(entry);
+    }
+    const found: Kept[] = [];
+    const [left, right] = a[0] <= b[0] ? [a, b] : [b, a];
+    const slope = right[0] - left[0] > reach ? (right[1] - left[1]) / (right[0] - left[0]) : null;
+    const last = column(right[0] + reach);
+    for (let at = column(left[0] - reach); at <= last; at += 1) {
+      let y0 = left[1], y1 = right[1];
+      if (slope !== null) {
+        const from = minX + at * width - reach;
+        const inside = (x: number) => Math.max(left[0], Math.min(right[0], x));
+        y0 = left[1] + (inside(from) - left[0]) * slope;
+        y1 = left[1] + (inside(from + width + reach * 2) - left[0]) * slope;
+      }
+      const upper = row(Math.max(y0, y1) + reach);
+      for (let line = row(Math.min(y0, y1) - reach); line <= upper; line += 1) {
+        const cell = grid[line * side + at];
+        if (cell) for (const entry of cell) found.push(entry);
+      }
+    }
+    return found;
+  };
+}
+
 /**
  * The drawing projection splits an edge where its visibility changes, so the same line can come
  * whole and in pieces, as the top and the bottom rim of a bore do, and two bodies' ends of one line
@@ -104,48 +163,33 @@ type SvgPolyline = { points: DrawingPoint[]; closed: boolean };
  * and each piece is kept once, so the pieces meet end to end.
  */
 export function overlapFreeSegments(segments: ReadonlyArray<readonly [DrawingPoint, DrawingPoint]>, tolerance = 5e-3) {
-  const cellSize = 1;
-  const cells = new Map<string, DrawingPoint[]>();
-  // Every point kept, with the cell it lies in and the order it came in: the order points were gone through before.
-  const kept: { point: DrawingPoint; cx: number; cy: number; order: number }[] = [];
-  const cellsAround = (x: number, y: number, reach: number) => {
-    const found: DrawingPoint[] = [];
-    for (let cx = Math.floor((x - reach) / cellSize); cx <= Math.floor((x + reach) / cellSize); cx += 1) {
-      for (let cy = Math.floor((y - reach) / cellSize); cy <= Math.floor((y + reach) / cellSize); cy += 1) {
-        const cell = cells.get(`${cx},${cy}`);
-        if (cell) for (const point of cell) found.push(point);
+  // Points already kept, in cells as wide as the tolerance: each holds few, however closely drawn a part is.
+  const near = new Map<number, Kept[]>();
+  const nearCell = (value: number) => Math.floor(value / tolerance);
+  const nearKey = (x: number, y: number) => x * 67_108_864 + y;
+  // Of several points within reach the first by millimetre square, then as they came.
+  const before = (first: Kept, second: Kept) => first.cx - second.cx || first.cy - second.cy || first.order - second.order;
+  const kept: Kept[] = [];
+  const canonical = (point: DrawingPoint): DrawingPoint => {
+    const x = nearCell(point[0]), y = nearCell(point[1]);
+    let best: Kept | null = null;
+    for (let nx = x - 1; nx <= x + 1; nx += 1) for (let ny = y - 1; ny <= y + 1; ny += 1) {
+      for (const entry of near.get(nearKey(nx, ny)) ?? []) {
+        if (Math.hypot(entry.point[0] - point[0], entry.point[1] - point[1]) <= tolerance && (!best || before(entry, best) < 0)) best = entry;
       }
     }
-    return found;
-  };
-  const canonical = (point: DrawingPoint): DrawingPoint => {
-    const near = cellsAround(point[0], point[1], tolerance).find((other) => Math.hypot(other[0] - point[0], other[1] - point[1]) <= tolerance);
-    if (near) return near;
-    const cx = Math.floor(point[0] / cellSize);
-    const cy = Math.floor(point[1] / cellSize);
-    const at = `${cx},${cy}`;
-    const cell = cells.get(at);
-    if (cell) cell.push(point);
-    else cells.set(at, [point]);
-    kept.push({ point, cx, cy, order: kept.length });
+    if (best) return best.point;
+    const entry = { point, cx: Math.floor(point[0]), cy: Math.floor(point[1]), order: kept.length };
+    kept.push(entry);
+    const cell = near.get(nearKey(x, y));
+    if (cell) cell.push(entry);
+    else near.set(nearKey(x, y), [entry]);
     return point;
   };
   const snapped = segments.map(([a, b]) => [canonical(a), canonical(b)] as const).filter(([a, b]) => a !== b);
-  // The points another segment may end on are looked up by x. Going through every cell of the square round a
-  // segment asked 40,000 cells for an edge of 200 mm, and a plate with a few long edges took a sixth of a second.
-  const byX = [...kept].sort((first, second) => first.point[0] - second.point[0]);
-  const firstFrom = (x: number) => {
-    let low = 0;
-    let high = byX.length;
-    while (low < high) {
-      const middle = (low + high) >> 1;
-      if (byX[middle]!.point[0] < x) low = middle + 1;
-      else high = middle;
-    }
-    return low;
-  };
   // A point within the tolerance of a segment lies within it of the segment's box; twice that leaves room for rounding.
   const reach = tolerance * 2;
+  const pointsNear = pointsBeside(kept, reach);
   const ids = new Map<DrawingPoint, number>();
   const id = (point: DrawingPoint) => ids.get(point) ?? ids.set(point, ids.size).get(point)!;
   const pieces = new Map<string, readonly [DrawingPoint, DrawingPoint]>();
@@ -154,21 +198,16 @@ export function overlapFreeSegments(segments: ReadonlyArray<readonly [DrawingPoi
     const dy = b[1] - a[1];
     const lengthSq = dx * dx + dy * dy;
     const length = Math.sqrt(lengthSq);
-    const maxX = Math.max(a[0], b[0]) + reach;
-    const minY = Math.min(a[1], b[1]) - reach;
-    const maxY = Math.max(a[1], b[1]) + reach;
-    const between: { entry: (typeof kept)[number]; t: number }[] = [];
-    for (let index = firstFrom(Math.min(a[0], b[0]) - reach); index < byX.length; index += 1) {
-      const entry = byX[index]!;
+    const between: { entry: Kept; t: number }[] = [];
+    for (const entry of pointsNear(a, b)) {
       const point = entry.point;
-      if (point[0] > maxX) break;
-      if (point[1] < minY || point[1] > maxY || point === a || point === b) continue;
+      if (point === a || point === b) continue;
       const t = ((point[0] - a[0]) * dx + (point[1] - a[1]) * dy) / lengthSq;
       const off = Math.abs((point[0] - a[0]) * dy - (point[1] - a[1]) * dx) / length;
       if (t > 0 && t < 1 && off <= tolerance) between.push({ entry, t });
     }
     // Along the segment; two points at the same place along it in the order the cells gave them: by cell, then as they came.
-    between.sort((first, second) => first.t - second.t || first.entry.cx - second.entry.cx || first.entry.cy - second.entry.cy || first.entry.order - second.entry.order);
+    between.sort((first, second) => first.t - second.t || before(first.entry, second.entry));
     const chain = [a, ...between.map(({ entry }) => entry.point), b];
     for (let index = 0; index + 1 < chain.length; index += 1) {
       const from = chain[index]!;
@@ -179,6 +218,9 @@ export function overlapFreeSegments(segments: ReadonlyArray<readonly [DrawingPoi
   }
   return [...pieces.values()];
 }
+
+/** Millimetres: lines this close in a picture of the view are one, apart by rounding only; the smallest detail stays. */
+const SAME_LINE = 2e-4;
 
 /** Millimetres: loose ends this close are joined, and loose bits this short are left out - far below a laser's kerf. */
 const LOOSE_END_REACH = 0.02;
@@ -505,7 +547,7 @@ export function toSvgViewEdges(bodies: ReadonlyArray<SvgEdgeBody>, camera: [numb
     seen[line.source]?.push([line.a, line.b]);
   });
   // Seen along a wall, its lower edge lies under its upper one: a plotter would draw there twice.
-  const chained = (segments: ReadonlyArray<readonly [DrawingPoint, DrawingPoint]>) => chainSegments(lines === "mesh" ? segments : overlapFreeSegments(segments)).map(withoutStraightPoints);
+  const chained = (segments: ReadonlyArray<readonly [DrawingPoint, DrawingPoint]>) => chainSegments(lines === "mesh" ? segments : overlapFreeSegments(segments, SAME_LINE)).map(withoutStraightPoints);
   const drawn = bodies
     .map((body, index) => ({ body, seen: chained(seen[index]!), behind: chained(behind[index]!) }))
     .filter((entry) => entry.seen.length > 0 || entry.behind.length > 0);

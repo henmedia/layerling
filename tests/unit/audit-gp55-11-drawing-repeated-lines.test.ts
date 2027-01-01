@@ -39,4 +39,16 @@ describe("the SVG of the current view, seen along walls", () => {
       expect(length, `${lines}, turned by ${angle}`).toBeCloseTo(64, 1);
     }
   });
+
+  it("keeps a detail of a few thousandths of a millimetre", () => {
+    for (const width of [0.004, 0.001]) {
+      const svg = toSvgViewEdges([
+        { name: "large", color: "#cc0000", mesh: turnedBox([10, 10, 5], 0, [0, 0, 0], false) },
+        { name: "small", color: "#00cc00", mesh: turnedBox([width, width, 5], 0, [20, 0, 0], false) },
+      ], [0, 0, 0, 1]);
+      const small = / d="([^"]+)"/.exec(svg.split("\n").find((line) => line.includes('data-name="small"')) ?? "")?.[1] ?? "";
+      expect(small.match(/[ML]/g), `${width} mm`).toHaveLength(4);
+      expect(small.endsWith("Z"), `${width} mm`).toBe(true);
+    }
+  });
 });
