@@ -79,13 +79,20 @@ function poleFaces(kernel: OcctKernel, solid: ShapeHandle): PoleFace[] {
   }
 }
 
+/** Whether a solid, or one in a compound, has a face that can break at its pole. */
+export function hasPoleFace(kernel: OcctKernel, shape: ShapeHandle): boolean {
+  const faces = poleFaces(kernel, shape);
+  for (const { face } of faces) letGo(() => kernel.release(face));
+  return faces.length > 0;
+}
+
 function boxDiagonal(kernel: OcctKernel, shape: ShapeHandle) {
   const box = kernel.getBoundingBox(shape, { precise: false });
   return Math.hypot(box.xmax - box.xmin, box.ymax - box.ymin, box.zmax - box.zmin);
 }
 
 /** The volume of the body's mesh: the kernel's own figure is off for some ellipses read back. */
-function meshVolume(kernel: OcctKernel, shape: ShapeHandle, size: number, fine = false) {
+export function meshVolume(kernel: OcctKernel, shape: ShapeHandle, size: number, fine = false) {
   const { positions: p, indices } = kernel.tessellate(shape, fine ? { linearDeflection: size * 0.0005, angularDeflection: 0.1 } : { linearDeflection: size * 0.004, angularDeflection: 0.3 });
   let six = 0;
   for (let index = 0; index < indices.length; index += 3) {

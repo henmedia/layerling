@@ -53,6 +53,7 @@ import { flatMeshSolid, hasFlatSolid } from "@/lib/cadPlanarMesh";
 import { fromBrepSafe } from "@/lib/cadBrepSafety";
 import { hasHeavyWall } from "@/lib/cadQuickVolume";
 import { poleFaceBudget, repairedPoleFacesBrep, type PoleFaceBudget } from "@/lib/stepPoleFaces";
+import { bodiesComeBack, bodiesToReadBack, FACET_WAYS, facettedBrep } from "@/lib/stepReadBack";
 import { flushMove } from "@/lib/cadFlushParts";
 import { checkedFuse, checkedHoleCut, cutHoldsWhatItShould, joinHoldsAll, quickToShare, withoutOpenedMesh } from "@/lib/cadFuzzyCut";
 import { meshFaceComponents, withCavitiesJoined } from "@/lib/meshPartCount";
@@ -2848,6 +2849,40 @@ function withPoleFacesForFile(brep: Brep, solid: BrepSolid, budget: PoleFaceBudg
   }
 }
 
+type FilePart = { shape: BrepSolid; ownName: string; kind: WorkplaneShape["kind"] };
+
+/**
+ * The parts of a finished file, each as it comes back from there (lib/stepReadBack.ts): one that would come back as
+ * another body goes in with flat faces instead, and one that does not come back that way either is left out and named.
+ */
+function withBodiesThatComeBack<Part extends FilePart>(brep: Brep, parts: Part[], step: string, write: (parts: Part[]) => string): { parts: Part[]; leftOut: SkippedShape[]; changed: boolean } {
+  const asItWas = { parts, leftOut: [], changed: false };
+  const kernel = occtKernel();
+  const ids = parts.map((part) => kernelBodyOf(part.shape)?.id);
+  if (!kernel || !ids.every((id): id is ShapeHandle => id !== undefined)) return asItWas;
+  const asked = bodiesToReadBack(kernel, ids);
+  if (!asked.length) return asItWas;
+  const comesBack = (list: Part[], text = write(list)) => bodiesComeBack(kernel, list.map((part) => kernelBodyOf(part.shape)!.id), text);
+  const some = asked.map((index) => parts[index]);
+  if (comesBack(some, some.length === parts.length ? step : write(some))) return asItWas;
+  const leftOut: SkippedShape[] = [];
+  const sure = parts.flatMap((part, index) => {
+    // A body the cuts left unsound in the kernel goes in as it is: flat faces would only make the wrong body look sound.
+    if (!asked.includes(index) || !kernel.isValid(ids[index]) || (some.length > 1 && comesBack([part]))) return [part];
+    for (const way of FACET_WAYS) {
+      const text = facettedBrep(kernel, ids[index], way);
+      const restored = text === null ? null : brep.fromBREP(text);
+      if (!restored?.ok) continue;
+      const flat = { ...part, shape: restored.value as unknown as BrepSolid };
+      if (comesBack([flat])) return [flat];
+      deleteSolid(flat.shape);
+    }
+    leftOut.push({ name: part.ownName, kind: part.kind, reason: "failed: the body does not come back from a STEP file as it went in", code: "failed" });
+    return [];
+  });
+  return { parts: sure, leftOut, changed: leftOut.length > 0 || sure.some((part, index) => part !== parts[index]) };
+}
+
 /**
  * Works with the exact bodies of a selection as the STEP file would get them, in the scene's coordinates: the solids
  * that touch joined into one, the holes cut. Null, without calling `use`, as soon as one of them has no exact body (a
@@ -2947,6 +2982,8 @@ export async function exportShapesToStep(shapes: WorkplaneShape[]): Promise<Step
     const parts = (await buildScope(activeBrep, shapes, skipped, { until: performance.now() + EXACT_EXPORT_BUDGET_MS, importedStepCache, energyChainCache, differsCache })).map((part) => ({
       shape: toCadZUp(activeBrep, part.solid),
       name: sanitizeStepPartName(part.name),
+      ownName: part.name,
+      kind: part.kind,
       color: part.color,
       ...(part.knownNonSpeckSolid ? { knownNonSpeckSolid: true as const } : {}),
     }));
@@ -2962,18 +2999,27 @@ export async function exportShapesToStep(shapes: WorkplaneShape[]): Promise<Step
       // Der Aufrufer uebersetzt diesen Fall; der Text hier ist nur fuer Protokolle.
       throw new StepExportEmptyError(skipped);
     }
-    exportedCount = parts.length;
     const poleFaces = poleFaceBudget();
     for (const part of parts) part.shape = withPoleFacesForFile(activeBrep, part.shape, poleFaces);
 
     // The kernel's own document rather than brepjs's exportAssemblySTEP, which takes colours only as whole hex steps.
-    const kernel = activeBrep.getKernel();
-    const doc = kernel.createXCAFDocument(parts.map((part) => ({ shape: part.shape.wrapped, name: part.name, color: stepColorForKernel(part.color) })));
-    try {
-      step = kernel.writeXCAFToSTEP(doc, { unit: "MM" });
-    } finally {
-      tidyUp(() => doc.delete());
+    const write = (list: typeof parts) => {
+      const kernel = activeBrep.getKernel();
+      const doc = kernel.createXCAFDocument(list.map((part) => ({ shape: part.shape.wrapped, name: part.name, color: stepColorForKernel(part.color) })));
+      try {
+        return kernel.writeXCAFToSTEP(doc, { unit: "MM" });
+      } finally {
+        tidyUp(() => doc.delete());
+      }
+    };
+    step = write(parts);
+    const sure = withBodiesThatComeBack(activeBrep, parts, step, write);
+    if (sure.changed) {
+      skipped.push(...sure.leftOut);
+      if (sure.parts.length === 0) throw new StepExportEmptyError(skipped);
+      step = write(sure.parts);
     }
+    exportedCount = sure.parts.length;
   } catch (error) {
     // The cuts, the joins and the writing run in brepjs, with nothing round them: a kernel whose memory broke there
     // is dropped here, so the next export or import loads a fresh one instead of working on with the broken one.
