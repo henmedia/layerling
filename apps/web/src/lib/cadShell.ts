@@ -9,6 +9,7 @@ import { pictureFrameAcrossSamples, pictureFrameCrossSection } from "@/lib/pictu
 import { normalizePictureFrameSettings, pictureFrameDims } from "@/lib/pictureFrame/frameSettings";
 import { pattiesCanHollow } from "@/lib/pattiesSolid";
 import { isKernelMemoryFault } from "@/lib/kernelFault";
+import { hasMovedFace, heldApart, heldByMesh, MESHES_CLEARLY_APART, meshesApart, volumeClearOf } from "@/lib/cadQuickVolume";
 import { cadTreatmentCrossesFaces } from "@/lib/cadCrossedFaces";
 import { openMeshEdges } from "@/lib/cadInnerCorners";
 import { cadTreatmentFoldsSkin } from "@/lib/cadFoldedSkin";
@@ -246,7 +247,7 @@ function shellByOpenedCavity(cad: OcctKernel, solid: ShapeHandle, open: ShapeHan
  * body with sharp edges, grown over its open faces like shellByExtension, and cut from the body as it
  * is: the outside keeps its roundings.
  */
-function shellBySharpenedExtension(cad: OcctKernel, solid: ShapeHandle, sharp: ShapeHandle | null, openings: ShellOpenings, wall: number, tolerance: number, joinType: JoinType.Arc | JoinType.Intersection, preSharpExtended?: () => { grown: ShapeHandle; open: ShapeHandle[]; base: { volume: number; bounds: BoundingBox } } | null) {
+function shellBySharpenedExtension(cad: OcctKernel, solid: ShapeHandle, sharp: ShapeHandle | null, openings: ShellOpenings, wall: number, tolerance: number, joinType: JoinType.Arc | JoinType.Intersection, preSharpExtended?: () => { grown: ShapeHandle; open: ShapeHandle[]; base?: { volume: number; bounds: BoundingBox } } | null) {
   if (preSharpExtended) {
     const prepared = preSharpExtended();
     if (!prepared) throw new Error("invalid shell");
@@ -377,6 +378,15 @@ function shellBody(cad: OcctKernel, solid: ShapeHandle, thickness: number, openi
     // Computed lazily because adaptive volume integration on B-spline blends takes ~400 ms.
     let cachedSolidVolume: number | null = null;
     const getSolidVolume = () => (cachedSolidVolume ??= cad.getVolume(solid));
+    // Of a body with a moved wall only the meshes are asked where they tell for certain: its volume takes up to a minute.
+    let solidMesh: ReturnType<typeof heldByMesh> | undefined;
+    const isLessThanSolid = (body: ShapeHandle): boolean => {
+      solidMesh ??= cachedSolidVolume === null && hasMovedFace(cad, solid) ? heldByMesh(cad, solid) : null;
+      const clear = solidMesh && volumeClearOf(cad, body, solidMesh.volume, solidMesh.slack);
+      if (solidMesh && clear !== null) return clear < solidMesh.volume;
+      const volume = volumeAgainst(cad, body, getSolidVolume());
+      return volume > 0 && volume < getSolidVolume() * (1 - 1e-6);
+    };
     if (open.some((face) => cad.surfaceType(face) !== "plane")) {
       const merged = unifyForPlanarOpenings(cad, solid, openings, getSolidVolume(), owned);
       if (merged) {
@@ -402,7 +412,9 @@ function shellBody(cad: OcctKernel, solid: ShapeHandle, thickness: number, openi
     let torn: ShapeHandle | null = null;
     let lastError: unknown = null;
     let cachedTargetBounds: BoundingBox | null = null;
-    const getTargetBase = () => ({ volume: target === solid ? getSolidVolume() : cad.getVolume(target), bounds: (cachedTargetBounds ??= cad.getBoundingBox(target, false)) });
+    // Of a body with a moved wall left to checkedOffsetMeasured, which asks the kernel only where the meshes cannot tell.
+    const baseOf = (body: ShapeHandle) => (hasMovedFace(cad, body) ? undefined : { volume: cad.getVolume(body), bounds: cad.getBoundingBox(body, false) });
+    const getTargetBase = () => hasMovedFace(cad, target) ? undefined : ({ volume: target === solid ? getSolidVolume() : cad.getVolume(target), bounds: (cachedTargetBounds ??= cad.getBoundingBox(target, false)) });
     const attempt = (wall: number, deadline: number, triedRef: { count: number }): ShapeHandle | null => {
       // The body without the rounded edges the wall swallows, and the body grown over its open faces,
       // worked out once for every (joinType, tolerance) try below.
@@ -414,7 +426,7 @@ function shellBody(cad: OcctKernel, solid: ShapeHandle, thickness: number, openi
         if (extended !== undefined) return extended;
         try {
           extended = extendOverOpenings(cad, target, open, wall);
-          if (extended !== null) extendedBase = { volume: cad.getVolume(extended), bounds: cad.getBoundingBox(extended, false) };
+          if (extended !== null) extendedBase = baseOf(extended);
           return extended;
         } catch (error) {
           if (extended !== null && extended !== undefined) releaseAll(cad, [extended]);
@@ -428,7 +440,7 @@ function shellBody(cad: OcctKernel, solid: ShapeHandle, thickness: number, openi
         const grown = extendedOverOpen();
         return (sharpExtended = grown !== null ? withoutSmallOutsideRounds(cad, grown, wall) : null);
       };
-      let sharpOpenGrown: { grown: ShapeHandle; open: ShapeHandle[]; base: { volume: number; bounds: BoundingBox } } | null | undefined;
+      let sharpOpenGrown: { grown: ShapeHandle; open: ShapeHandle[]; base?: { volume: number; bounds: BoundingBox } } | null | undefined;
       const sharpOpenHandles: ShapeHandle[] = [];
       const preSharpExtended = () => {
         if (sharpOpenGrown !== undefined) return sharpOpenGrown;
@@ -442,7 +454,7 @@ function shellBody(cad: OcctKernel, solid: ShapeHandle, thickness: number, openi
           const grown = extendOverOpenings(cad, s, sOpen, wall);
           if (grown === null) return (sharpOpenGrown = null);
           sharpOpenHandles.push(grown);
-          return (sharpOpenGrown = { grown, open: sOpen, base: { volume: cad.getVolume(grown), bounds: cad.getBoundingBox(grown, false) } });
+          return (sharpOpenGrown = { grown, open: sOpen, base: baseOf(grown) });
         } catch (error) {
           if (mustSurface(error)) throw error;
           return (sharpOpenGrown = null);
@@ -457,7 +469,7 @@ function shellBody(cad: OcctKernel, solid: ShapeHandle, thickness: number, openi
         if (extended) cad.release(extended);
       }
     };
-    const attemptWith = (wall: number, sharpened: () => ShapeHandle | null, extendedOverOpen: () => ShapeHandle | null, knownExtendedBase: () => { volume: number; bounds: BoundingBox } | undefined, sharpenedExtended: () => ShapeHandle | null, preSharpExtended: () => { grown: ShapeHandle; open: ShapeHandle[]; base: { volume: number; bounds: BoundingBox } } | null, deadline: number, triedRef: { count: number }): ShapeHandle | null => {
+    const attemptWith = (wall: number, sharpened: () => ShapeHandle | null, extendedOverOpen: () => ShapeHandle | null, knownExtendedBase: () => { volume: number; bounds: BoundingBox } | undefined, sharpenedExtended: () => ShapeHandle | null, preSharpExtended: () => { grown: ShapeHandle; open: ShapeHandle[]; base?: { volume: number; bounds: BoundingBox } } | null, deadline: number, triedRef: { count: number }): ShapeHandle | null => {
       for (const joinType of joinTypes) {
         for (const tolerance of [1e-6, 1e-3]) {
           // With faces to open, the thick solid first; where it fails, the body's own cavity opened through those
@@ -470,7 +482,7 @@ function shellBody(cad: OcctKernel, solid: ShapeHandle, thickness: number, openi
               // For the thin wall tried after a refusal, any body will do.
               const wanted = wall === thickness;
               if (cad.subShapeCount(thick, "shell") <= solidShells && !(wanted && openingShut(cad, target, thick, shellOpenSides(openings)))) {
-                if (wanted && hasOffsetFace(cad, thick) && turnsRoundings()) {
+                if (wanted && hasMovedFace(cad, thick) && turnsRoundings()) {
                   if (insideOut === null && shapeIsValid(cad, thick) && cad.getVolume(thick) < getSolidVolume() * (1 - 1e-6)) {
                     handedOn = true;
                     owned.push((insideOut = thick));
@@ -508,8 +520,7 @@ function shellBody(cad: OcctKernel, solid: ShapeHandle, thickness: number, openi
             let handedOn = false;
             try {
               result = build();
-              const volume = shapeIsValid(cad, result) ? cad.getVolume(result) : 0;
-              const skin = volume > 0 && volume < getSolidVolume() * (1 - 1e-6) ? (open.length > 0 && wall === thickness ? skinOf(cad, target, result) : "sound") : "broken";
+              const skin = shapeIsValid(cad, result) && isLessThanSolid(result) ? (open.length > 0 && wall === thickness ? skinOf(cad, target, result) : "sound") : "broken";
               if (skin === "torn" && torn === null) {
                 handedOn = true;
                 owned.push((torn = result));
@@ -769,7 +780,7 @@ function shellWithoutRounds(cad: OcctKernel, solid: ShapeHandle, thickness: numb
     const cavity = own(cad.cut(sharp, own(shellSolid(cad, sharp, thickness, openings, edges))));
     const cut = own(cad.cut(solid, cavity));
     const solids = cad.isSolid(cut) ? [cut] : cad.getSubShapes(cut, "solid").map(own);
-    const good = solids.length === 1 && shapeIsValid(cad, solids[0]) && !hasOffsetFace(cad, solids[0]) && !openingShut(cad, solid, solids[0], shellOpenSides(openings))
+    const good = solids.length === 1 && shapeIsValid(cad, solids[0]) && !hasMovedFace(cad, solids[0]) && !openingShut(cad, solid, solids[0], shellOpenSides(openings))
       && Math.abs(cad.getVolume(solid) - cad.getVolume(cavity) - cad.getVolume(solids[0])) <= cad.getVolume(solid) * 1e-4;
     return good ? cad.copy(solids[0]) : null;
   } catch (error) {
@@ -796,14 +807,12 @@ function onlyPlainFaces(cad: OcctKernel, solid: ShapeHandle) {
   }
 }
 
-/** Whether the kernel left a face as "that other one, moved": of a plain body only a rounding its wall turned inside out is one. */
-function hasOffsetFace(cad: OcctKernel, solid: ShapeHandle) {
-  const faces = cad.getSubShapes(solid, "face");
-  try {
-    return faces.some((face) => cad.surfaceType(face) === "offset");
-  } finally {
-    releaseAll(cad, faces);
-  }
+/**
+ * What a body holds, to be held against `base` only: from its mesh where a face is "that other one, moved" and the mesh
+ * says it for certain, as the kernel's own figure takes seconds to minutes over such a face (after #3296).
+ */
+function volumeAgainst(cad: OcctKernel, solid: ShapeHandle, base: number): number {
+  return (hasMovedFace(cad, solid) ? volumeClearOf(cad, solid, base) : null) ?? cad.getVolume(solid);
 }
 
 /**
@@ -1252,9 +1261,10 @@ function shellByOutline(cad: OcctKernel, solid: ShapeHandle, thickness: number, 
     // The sine of the steepest lean of a flat side that does not stand quite upright (#1615).
     let lean = 0;
     for (const face of faces) {
-      const center = cad.getSurfaceCenterOfMass(face);
-      const normal = orientedFaceNormal(cad, face, center);
-      if (isFlatFace(cad, face, allowPlanarBspline) && Math.abs(normal.y) > 0.999) {
+      // Only of a flat face is the middle asked: of a free wall it takes the kernel up to a minute (after #3296).
+      const center = isFlatFace(cad, face, allowPlanarBspline) ? cad.getSurfaceCenterOfMass(face) : null;
+      const normal = center && orientedFaceNormal(cad, face, center);
+      if (center && normal && Math.abs(normal.y) > 0.999) {
         if (normal.y < 0 && Math.abs(center.y - bounds.ymin) <= flat) bottoms.push(face);
         else if (!(normal.y > 0 && Math.abs(center.y - bounds.ymax) <= flat)) return undefined;
         continue;
@@ -1467,6 +1477,9 @@ function hollowedThroughOutline(
       made.push(...solids);
       const parted = solids.length > 1 && sides.includes("top") && sides.includes("bottom") && solids.length <= outlines.length;
       if (solids.length !== 1 && !parted) continue;
+      // With a moved wall both are measured by their meshes: each volume takes the kernel up to a minute (after #3296).
+      const lost = !parted && hasMovedFace(cad, prism) && shapeIsValid(cad, solids[0]) ? heldApart(cad, prism, solids[0]) : null;
+      if (lost && lost.by > lost.unsure && Math.abs(lost.by - taken) <= taken * 1e-4 + lost.unsure) return solids[0];
       const whole = solids.every((part) => shapeIsValid(cad, part) && cad.getVolume(part) > 0);
       const volume = whole ? solids.reduce((sum, part) => sum + cad.getVolume(part), 0) : 0;
       // "Valid" all the same: a tube from a coarse file, open at the top, that kept most of its cavity filled.
@@ -1496,6 +1509,29 @@ const ZERO_AREA_FACE = 1e-4;
 /** A face whose area is under this share of the square of its own length is a sliver. */
 const SLIVER_RATIO = 1e-3;
 
+/** Whether a moved face is surely too wide for a sliver, by its mesh: its exact area takes the kernel seconds (after #3296). */
+function clearlyNoSliver(cad: OcctKernel, face: ShapeHandle) {
+  const copy = cad.copy(face);
+  try {
+    const { positions: p, indices } = cad.tessellate(copy, { linearDeflection: 0.1, angularDeflection: 0.5 });
+    let area = 0;
+    for (let i = 0; i + 2 < indices.length; i += 3) {
+      const [a, b, c] = [indices[i] * 3, indices[i + 1] * 3, indices[i + 2] * 3];
+      const [ux, uy, uz] = [p[b] - p[a], p[b + 1] - p[a + 1], p[b + 2] - p[a + 2]];
+      const [vx, vy, vz] = [p[c] - p[a], p[c + 1] - p[a + 1], p[c + 2] - p[a + 2]];
+      area += Math.hypot(uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx) / 2;
+    }
+    const loose = cad.getBoundingBox(face, { precise: false });
+    const lengthSquared = (loose.xmax - loose.xmin) ** 2 + (loose.ymax - loose.ymin) ** 2 + (loose.zmax - loose.zmin) ** 2;
+    return area > 2 * ZERO_AREA_FACE && area > 2 * lengthSquared * SLIVER_RATIO;
+  } catch (error) {
+    if (mustSurface(error)) throw error;
+    return false;
+  } finally {
+    releaseAll(cad, [copy]);
+  }
+}
+
 /**
  * A copy of the body without its sliver faces, or null when it has none (or they cannot be taken
  * out cleanly). A mesh whose pieces overlapped a little comes out of the conversion with a flat
@@ -1507,6 +1543,7 @@ function withoutSliverFaces(cad: OcctKernel, solid: ShapeHandle): ShapeHandle | 
   const faces = cad.getSubShapes(solid, "face");
   try {
     const slivers = faces.filter((face) => {
+      if (cad.surfaceType(face) === "offset" && clearlyNoSliver(cad, face)) return false;
       const area = cad.getSurfaceArea(face);
       if (area < ZERO_AREA_FACE) return true;
       // Loose box always contains the precise box, so faces well above SLIVER_RATIO skip precise extremum search.
@@ -1952,7 +1989,7 @@ export function shellSolidOutward(cad: OcctKernel, solid: ShapeHandle, thickness
           const custom = grownBody?.() ?? null;
           if (custom === null && grownOnly) return null;
           let measured = custom !== null
-            ? { solid: custom, bounds: null as BoundingBox | null, volume: null as number | null }
+            ? { solid: custom, bounds: null as BoundingBox | null, volume: null as number | null, meshed: null }
             : checkedOffsetMeasured(cad, target, thickness, false, [join], [1e-6, 1e-3], undefined, target === solid ? { volume: bodyVolume, bounds: box } : undefined);
           if (!measured && target === solid) {
             // Parts grouped into one body keep seams across their flat faces, which sharp corners cannot run over. A body
@@ -1984,7 +2021,7 @@ export function shellSolidOutward(cad: OcctKernel, solid: ShapeHandle, thickness
             else low[axis] = cutAt;
           }
           // A cut at an open side would not come back through a moved free wall (#3296).
-          const written = withOffsetFacesWrittenOut(cad, grown, measured.volume, target);
+          const written = withOffsetFacesWrittenOut(cad, grown, measured.volume, target, measured.meshed);
           const room = own(cad.common(written === null ? grown : own(written), own(cad.translate(own(cad.makeBox(high.x - low.x, high.y - low.y, high.z - low.z)), low.x, low.y, low.z))));
           const around = own(cad.cut(room, target));
           if (written === null) return checked(around, cad.getVolume(room) - bodyVolume);
@@ -2095,7 +2132,7 @@ export function shellClearanceRoom(cad: OcctKernel, solid: ShapeHandle, clearanc
     for (const join of joins) {
       try {
         const custom = grownBody?.() ?? null;
-        let grown: { solid: ShapeHandle; volume: number | null } | null = custom !== null
+        let grown: { solid: ShapeHandle; volume: number | null; meshed?: number | null } | null = custom !== null
           ? { solid: custom, volume: null }
           : checkedOffsetMeasured(cad, solid, clearance, false, [join], [1e-6, 1e-3]);
         // Parts grouped into one body keep seams across their flat faces, which sharp corners cannot run over.
@@ -2107,7 +2144,7 @@ export function shellClearanceRoom(cad: OcctKernel, solid: ShapeHandle, clearanc
         if (!grown) continue;
         let room = own(grown.solid);
         // The cuts below would not come back through a moved free wall (#3296).
-        const written = withOffsetFacesWrittenOut(cad, room, grown.volume, solid);
+        const written = withOffsetFacesWrittenOut(cad, room, grown.volume, solid, grown.meshed);
         if (written !== null) room = own(written);
         for (const { point, out } of ends) room = own(cad.common(room, own(cad.halfSpace(point, { x: -out.x, y: -out.y, z: -out.z }))));
         const solids = cad.isSolid(room) ? [cad.copy(room)] : cad.getSubShapes(room, "solid");
@@ -2128,6 +2165,16 @@ export function shellClearanceRoom(cad: OcctKernel, solid: ShapeHandle, clearanc
   }
 }
 
+/** `offsetSolid` outward, null where the kernel cannot. */
+function offsetOrNull(cad: OcctKernel, solid: ShapeHandle, distance: number, edges: ShellEdges): ShapeHandle | null {
+  try {
+    return offsetSolid(cad, solid, distance, false, edges);
+  } catch (error) {
+    if (mustSurface(error)) throw error;
+    return null;
+  }
+}
+
 /**
  * The wall outward with room left between it and the body (Discussion #3125): the wall round the body's room instead of
  * round the body. `grownBy` grows bodies the kernel's own offset cannot do (a torus, #2187) by any distance; the wall's
@@ -2135,19 +2182,30 @@ export function shellClearanceRoom(cad: OcctKernel, solid: ShapeHandle, clearanc
  */
 export function shellSolidOutwardClear(cad: OcctKernel, solid: ShapeHandle, thickness: number, clearance: number, openings: ShellOpenings, edges: ShellEdges = "round", grownBy?: (distance: number) => ShapeHandle | null) {
   let room: ShapeHandle | null = null;
+  const outsideFrom = (grow: (distance: number) => ShapeHandle | null) => () => {
+    const grown = grow(clearance + thickness);
+    if (!grown || shellOpenSides(openings).includes("bottom")) return grown;
+    let above: ShapeHandle | null = null;
+    let written: ShapeHandle | null = null;
+    try {
+      // The cut would not come back through a moved free wall (#3296).
+      written = withOffsetFacesWrittenOut(cad, grown, null, solid);
+      above = cad.halfSpace({ x: 0, y: lowestOf(cad, solid) - thickness, z: 0 }, { x: 0, y: 1, z: 0 });
+      return cad.common(written ?? grown, above);
+    } finally {
+      releaseAll(cad, [grown, above, written].filter((handle) => handle !== null));
+    }
+  };
   try {
     room = shellClearanceRoom(cad, solid, clearance, openings, edges, grownBy && (() => grownBy(clearance)));
-    return shellSolidOutward(cad, room, thickness, openings, edges, grownBy && (() => {
-      const grown = grownBy(clearance + thickness);
-      if (!grown || shellOpenSides(openings).includes("bottom")) return grown;
-      let above: ShapeHandle | null = null;
-      try {
-        above = cad.halfSpace({ x: 0, y: lowestOf(cad, solid) - thickness, z: 0 }, { x: 0, y: 1, z: 0 });
-        return cad.common(grown, above);
-      } finally {
-        releaseAll(cad, above !== null ? [grown, above] : [grown]);
-      }
-    }));
+    try {
+      return shellSolidOutward(cad, room, thickness, openings, edges, grownBy && outsideFrom(grownBy));
+    } catch (error) {
+      if (grownBy || !(error instanceof Error) || error.message !== CANNOT_HOLLOW_OUTWARD_MESSAGE) throw error;
+      // The room of a smooth loft does not grow a second time (#3296). The body itself, grown by clearance and wall at once,
+      // has the same outside.
+      return shellSolidOutward(cad, room, thickness, openings, edges, outsideFrom((distance) => offsetOrNull(cad, solid, distance, edges)), true);
+    }
   } catch (error) {
     if (!(error instanceof Error) || (error.message !== CANNOT_HOLLOW_OUTWARD_MESSAGE && error.message !== CANNOT_CLEARANCE_MESSAGE)) throw error;
     // The clearance is only to blame where the wall fits without it; where it does not, that refusal is the one to give.
@@ -2251,18 +2309,24 @@ function checkedOffsetMeasured(
   tolerances: number[],
   sharpenedOf?: () => ShapeHandle | null,
   knownBase?: { volume: number; bounds: BoundingBox },
-): { solid: ShapeHandle; bounds: BoundingBox | null; volume: number | null } | null {
-  const baseVolume = knownBase ? knownBase.volume : cad.getVolume(solid);
+): { solid: ShapeHandle; bounds: BoundingBox | null; volume: number | null; meshed?: number | null } | null {
+  // Of a body with a moved face the kernel's own figure is asked only where the meshes cannot tell.
+  const baseMesh = !knownBase && hasMovedFace(cad, solid) ? heldByMesh(cad, solid) : null;
+  let kernelBase = knownBase ? knownBase.volume : baseMesh === null ? cad.getVolume(solid) : null;
   const baseBounds = knownBase ? knownBase.bounds : cad.getBoundingBox(solid, false);
   const validate = (
     body: ShapeHandle,
     candidate: ShapeHandle,
     isAcceptableVolume?: (volume: number) => boolean,
-  ): { solid: ShapeHandle; bounds: BoundingBox; volume: number } | "folded" | null => {
+  ): { solid: ShapeHandle; bounds: BoundingBox; volume: number | null; meshed: number | null } | "folded" | null => {
     if (!isClosedSolid(cad, candidate)) return null;
     if (!shrink && !reachesOffsetBounds(cad.getBoundingBox(candidate, { precise: false }), baseBounds, distance, false)) return null;
     if (offsetSurfaceFolded(cad, body, candidate, distance)) return "folded";
-    const volume = cad.getVolume(candidate);
+    const moved = hasMovedFace(cad, candidate);
+    const roughBase = kernelBase === null ? baseMesh : null;
+    const clear = (moved || roughBase !== null) && !isAcceptableVolume ? volumeClearOf(cad, candidate, kernelBase ?? baseMesh?.volume ?? 0, roughBase?.slack) : null;
+    const volume = clear ?? cad.getVolume(candidate);
+    const baseVolume = clear !== null && roughBase !== null ? roughBase.volume : (kernelBase ??= cad.getVolume(solid));
     if (!(volume > 0 && (shrink ? volume < baseVolume * (1 - 1e-6) : volume > baseVolume * (1 + 1e-6)))) return null;
     if (isAcceptableVolume && !isAcceptableVolume(volume)) return null;
     let bounds = cad.getBoundingBox(candidate, false);
@@ -2271,10 +2335,11 @@ function checkedOffsetMeasured(
       if (!refined) return null;
       bounds = refined;
     }
-    if (hasOffsetFace(cad, candidate) && offsetLeavesUnmeshedFace(cad, candidate, body)) return null;
-    return { solid: candidate, bounds, volume };
+    if (moved && clear === null && offsetLeavesUnmeshedFace(cad, candidate, body)) return null;
+    // A volume off the mesh answers this check only; what is measured against it later needs the kernel's own.
+    return { solid: candidate, bounds, volume: clear === null ? volume : null, meshed: clear };
   };
-  const attempt = (body: ShapeHandle): { solid: ShapeHandle; bounds: BoundingBox; volume: number } | null => {
+  const attempt = (body: ShapeHandle): { solid: ShapeHandle; bounds: BoundingBox; volume: number | null; meshed: number | null } | null => {
     for (const joinType of joinTypes) {
       for (const tolerance of tolerances) {
         let result: ShapeHandle | null = null;
@@ -2303,13 +2368,13 @@ function checkedOffsetMeasured(
       const around = offsetAroundTinyEndFace(cad, solid, tinyEnd, distance, shrink, tolerances, (candidate, isAcceptableVolume) => {
         const checked = validate(solid, candidate, isAcceptableVolume);
         return checked && checked !== "folded" ? checked : null;
-      }, baseVolume);
+      }, kernelBase ?? undefined);
       if (around) return around;
     }
   }
   const direct = attempt(solid);
   if (direct) return direct;
-  const sphereOffset = offsetExactSphere(cad, solid, baseBounds, baseVolume, distance, shrink);
+  const sphereOffset = baseMesh === null && kernelBase !== null ? offsetExactSphere(cad, solid, baseBounds, kernelBase, distance, shrink) : null;
   if (sphereOffset !== null) return { solid: sphereOffset, bounds: null, volume: null };
   if (shrink) {
     // Rounded outside edges no wider than the distance shrink to nothing, and the kernel cannot
@@ -2394,7 +2459,7 @@ function refineShrunkOffsetBounds(
   if (bounds.xmax - bounds.xmin <= 1e-4 || bounds.ymax - bounds.ymin <= 1e-4 || bounds.zmax - bounds.zmin <= 1e-4) {
     return null;
   }
-  if (!hasOffsetFace(cad, solid)) return null;
+  if (!hasMovedFace(cad, solid)) return null;
   const slack = Math.max(1e-3, distance * 1e-3);
   const loose = cad.getBoundingBox(solid, { precise: false });
   const refined: BoundingBox = { ...bounds };
@@ -2708,16 +2773,59 @@ function closesToTinyEnd(cad: OcctKernel, solid: ShapeHandle) {
 
 /** How far the volume may move when a body's offset faces are written out as free surfaces. */
 const WRITTEN_OUT_VOLUME_SHARE = 1e-4;
+/**
+ * How far a written-out face may lie off the one it stands for, in mm: 0.00001 where the kernel writes it out well, and up to
+ * a quarter of a millimetre on a wall grown with sharp corners, which it lets run on past its old end with a kink.
+ */
+const WRITTEN_OUT_GAP = 0.05;
+/** Points of a face the gap is measured at when its whole rectangle of parameters shows one. */
+const WRITTEN_OUT_POINTS = 150;
+
+/**
+ * How far a face and the same one written out lie apart at most, in mm: both keep their parameters. On a grid first; that
+ * runs on past the edges of a face trimmed out of it, where a gap is none of the body's, so then at corners of its mesh.
+ */
+function writtenOutGap(cad: OcctKernel, face: ShapeHandle, written: ShapeHandle): number {
+  const gapAt = (u: number, v: number) => {
+    const [one, two] = [cad.pointOnSurface(face, u, v), cad.pointOnSurface(written, u, v)];
+    const apart = { x: one.x - two.x, y: one.y - two.y, z: one.z - two.z };
+    if (Math.hypot(apart.x, apart.y, apart.z) < 1e-4) return 0;
+    // A point that only slid along the face lies on it all the same.
+    const normal = cad.surfaceNormal(face, u, v);
+    return Math.abs(apart.x * normal.x + apart.y * normal.y + apart.z * normal.z);
+  };
+  const { uMin, uMax, vMin, vMax } = cad.uvBounds(face);
+  const steps = 20;
+  let gap = 0;
+  for (let i = 0; i <= steps; i += 1) {
+    for (let j = 0; j <= steps; j += 1) gap = Math.max(gap, gapAt(uMin + ((uMax - uMin) * i) / steps, vMin + ((vMax - vMin) * j) / steps));
+  }
+  if (gap <= WRITTEN_OUT_GAP) return gap;
+  const copy = cad.copy(face);
+  try {
+    const { positions } = cad.tessellate(copy, { linearDeflection: 0.02, angularDeflection: 0.2 });
+    const corners = positions.length / 3;
+    gap = corners > 0 ? 0 : gap;
+    for (let corner = 0; corner < corners; corner += Math.max(1, Math.floor(corners / WRITTEN_OUT_POINTS))) {
+      const { u, v } = cad.uvFromPoint(face, { x: positions[corner * 3], y: positions[corner * 3 + 1], z: positions[corner * 3 + 2] });
+      gap = Math.max(gap, gapAt(u, v));
+    }
+    return gap;
+  } finally {
+    releaseAll(cad, [copy]);
+  }
+}
 
 /**
  * The same body with every face the kernel left as "that other one, moved" written out as a free surface of its own, or
  * null when it has none or the faces do not close again. Cutting a plane through such a moved face can keep the kernel
  * busy without end (#3296: a smooth loft grown sideways); through the written-out face it takes a moment. The other
  * faces stay what they are, so planes and cylinders are still planes and cylinders. `knownVolume` is the body's volume
- * where it is measured already: through moved faces that alone takes seconds. Not where `grownFrom` closes to a tiny tangent
+ * where it is measured already: through moved faces that alone takes seconds; `meshedVolume` is what its mesh said
+ * (volumeClearOf). Not where `grownFrom` closes to a tiny tangent
  * end, such as an oval head: written out, its crown comes out uneven there (#3175), and cutting it never hung.
  */
-function withOffsetFacesWrittenOut(cad: OcctKernel, solid: ShapeHandle, knownVolume: number | null = null, grownFrom: ShapeHandle | null = null): ShapeHandle | null {
+function withOffsetFacesWrittenOut(cad: OcctKernel, solid: ShapeHandle, knownVolume: number | null = null, grownFrom: ShapeHandle | null = null, meshedVolume: number | null = null): ShapeHandle | null {
   const faces = cad.getSubShapes(solid, "face");
   const owned: ShapeHandle[] = [...faces];
   let sewn: ShapeHandle | null = null;
@@ -2725,16 +2833,27 @@ function withOffsetFacesWrittenOut(cad: OcctKernel, solid: ShapeHandle, knownVol
   try {
     const moved = faces.map((face) => cad.surfaceType(face) === "offset");
     if (!moved.includes(true) || (grownFrom !== null && closesToTinyEnd(cad, grownFrom))) return null;
-    const written = faces.map((face, index) => {
-      if (!moved[index]) return face;
-      const free = cad.generalTransform(face, [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0]);
+    const written: ShapeHandle[] = [];
+    let gap = 0;
+    for (const [index, face] of faces.entries()) {
+      const free = moved[index] ? cad.generalTransform(face, [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0]) : face;
+      written.push(free);
+      if (!moved[index]) continue;
       owned.push(free);
-      return free;
-    });
+      gap = Math.max(gap, writtenOutGap(cad, face, free));
+      // Each such face takes the kernel up to a quarter of a minute: the others are not waited for.
+      if (!(gap <= WRITTEN_OUT_GAP)) return null;
+    }
     sewn = cad.sewAndSolidify(written, 1e-4);
     if (!isClosedSolid(cad, sewn)) return null;
-    const volume = knownVolume ?? cad.getVolume(solid);
-    if (!(Math.abs(cad.getVolume(sewn) - volume) <= Math.abs(volume) * WRITTEN_OUT_VOLUME_SHARE)) return null;
+    // The faces were held against each other above, as a share of the whole body says little of one wall; the meshes only have
+    // to show that none got lost. The kernel's own volume takes seconds over either body, and for some it never came.
+    const apart = meshesApart(cad, solid, sewn, meshedVolume);
+    if (apart !== null && !(apart <= MESHES_CLEARLY_APART)) return null;
+    if (apart === null) {
+      const volume = knownVolume ?? cad.getVolume(solid);
+      if (!(Math.abs(cad.getVolume(sewn) - volume) <= Math.abs(volume) * WRITTEN_OUT_VOLUME_SHARE)) return null;
+    }
     handedOn = true;
     return sewn;
   } catch (error) {
@@ -2866,10 +2985,27 @@ function offsetSolidSidewaysWithPlan(
   // outside) or a layer of pillars standing apart is several solids, so each is offset on its own and they are
   // joined again. One solid goes to the kernel as before. Each comes back ready to be cut with a plane (#3296).
   let anyWrittenOut = false;
+  // A volume only held against `base`: cut out of a grown body, its free walls take the kernel long as well.
+  const volumeBeside = (shape: ShapeHandle, base: number) => (anyWrittenOut ? volumeClearOf(cad, shape, base) : null) ?? volumeAgainst(cad, shape, base);
+  const layerMeshes = new Map<ShapeHandle, ReturnType<typeof heldByMesh>>();
+  const layerVolumes = new Map<ShapeHandle, number>();
+  /**
+   * What a body holds and what the layer it came from holds, for "less" and "more" only: both by their meshes where the
+   * layer has a moved face and these tell, as the kernel can take a minute for it.
+   */
+  const heldBeside = (shape: ShapeHandle, layer: ShapeHandle): { volume: number; base: number } => {
+    if (!layerMeshes.has(layer)) layerMeshes.set(layer, hasMovedFace(cad, layer) ? heldByMesh(cad, layer) : null);
+    const mesh = layerVolumes.has(layer) ? null : layerMeshes.get(layer) ?? null;
+    const clear = mesh && volumeClearOf(cad, shape, mesh.volume, mesh.slack);
+    if (mesh && clear !== null) return { volume: clear, base: mesh.volume };
+    const base = layerVolumes.get(layer) ?? cad.getVolume(layer);
+    layerVolumes.set(layer, base);
+    return { volume: volumeBeside(shape, base), base };
+  };
   const offsetToCut = (piece: ShapeHandle, pieceShrink: boolean, pieceEdges: ShellEdges) => {
-    const { solid: moved, volume } = offsetSolidMeasured(cad, piece, distance, pieceShrink, pieceEdges);
+    const { solid: moved, volume, meshed } = offsetSolidMeasured(cad, piece, distance, pieceShrink, pieceEdges);
     keep(moved);
-    const written = plan.hasTinyEndCap ? null : withOffsetFacesWrittenOut(cad, moved, volume);
+    const written = plan.hasTinyEndCap ? null : withOffsetFacesWrittenOut(cad, moved, volume, null, meshed);
     if (written === null) return moved;
     anyWrittenOut = true;
     return keep(written);
@@ -2893,6 +3029,54 @@ function offsetSolidSidewaysWithPlan(
       if (top - yMax < distance - slack) return false;
     }
     return true;
+  };
+  const liesOnRoomWall = (face: ShapeHandle) => {
+    if (cad.surfaceType(face) !== "plane") return false;
+    const { x, z } = cad.getSurfaceCenterOfMass(face);
+    return x < bounds.xmin - margin + 1e-3 || x > bounds.xmax + margin - 1e-3 || z < bounds.zmin - margin + 1e-3 || z > bounds.zmax + margin - 1e-3;
+  };
+  // The shrunk layer, whole, where the kernel parted the room along the grown surroundings and left them in it.
+  let partedLayer: ShapeHandle | null = null;
+  /** The one piece of a parted room clear of the room's walls, where it lies the distance inside the body; else null. */
+  const layerLeftInRoom = (rest: ShapeHandle, layer: ShapeHandle, layerBounds: BoundingBox, clampBottom: boolean, bottom: number, clampTop: boolean, top: number): ShapeHandle | null => {
+    const pieces = cad.getSubShapes(rest, "solid");
+    let kept: ShapeHandle | null = null;
+    try {
+      const inside = pieces.filter((piece) => {
+        const faces = cad.getSubShapes(piece, "face");
+        try {
+          return !faces.some(liesOnRoomWall);
+        } finally {
+          releaseAll(cad, faces);
+        }
+      });
+      if (inside.length !== 1 || inside.length === pieces.length) return null;
+      const [piece] = inside;
+      if (!isClosedSolid(cad, piece)) return null;
+      const { volume, base } = heldBeside(piece, layer);
+      if (!(volume > 0 && volume < base * (1 - 1e-6))) return null;
+      if (!openEndsShrunk(piece, clampBottom, bottom, clampTop, top)) return null;
+      // The kernel's box runs on past a cut free wall, so the sides are measured from slabs beside them, as extremeY does.
+      const box = cad.getBoundingBox(piece, { precise: false });
+      const reach = { xmin: Math.min(box.xmin, layerBounds.xmin) - 1, xmax: Math.max(box.xmax, layerBounds.xmax) + 1, zmin: Math.min(box.zmin, layerBounds.zmin) - 1, zmax: Math.max(box.zmax, layerBounds.zmax) + 1 };
+      const gapTo = (from: { x: number; z: number }, to: { x: number; z: number }) => {
+        const slabBeside = cad.makeBoxFromCorners({ x: from.x, y: box.ymin - 1, z: from.z }, { x: to.x, y: box.ymax + 1, z: to.z });
+        try {
+          return cad.distanceBetween(piece, slabBeside);
+        } finally {
+          releaseAll(cad, [slabBeside]);
+        }
+      };
+      const wanted = distance - slack;
+      if (reach.xmin + gapTo({ x: reach.xmin - 1, z: reach.zmin }, { x: reach.xmin, z: reach.zmax }) - layerBounds.xmin < wanted) return null;
+      if (layerBounds.xmax - reach.xmax + gapTo({ x: reach.xmax, z: reach.zmin }, { x: reach.xmax + 1, z: reach.zmax }) < wanted) return null;
+      if (reach.zmin + gapTo({ x: reach.xmin, z: reach.zmin - 1 }, { x: reach.xmax, z: reach.zmin }) - layerBounds.zmin < wanted) return null;
+      if (layerBounds.zmax - reach.zmax + gapTo({ x: reach.xmin, z: reach.zmax }, { x: reach.xmax, z: reach.zmax + 1 }) < wanted) return null;
+      kept = piece;
+      return piece;
+    } finally {
+      releaseAll(cad, pieces.filter((piece) => piece !== kept));
+    }
   };
   const shrinkLayerByAround = (
     layer: ShapeHandle,
@@ -2920,19 +3104,18 @@ function offsetSolidSidewaysWithPlan(
       // What the grown surroundings leave of the room is the shrunk layer as well. Cut from the room, a written-out wall does
       // not have to be held against the layer's own wall close beside it, which took ten times as long on an oval head.
       rest = cad.cut(anyWrittenOut ? room : layerCopy, taken);
-      const restVolume = cad.getVolume(rest);
+      const { volume: restVolume, base: layerVolume } = heldBeside(rest, layer);
       if (!(restVolume > 0)) return { kind: "vanished" };
       // On some lofts the kernel only parts the room and takes nothing away; what is left then holds more than the layer did.
       // Nor may a flat face of the room's own side walls be left, which stand well clear of the body.
       if (anyWrittenOut) {
         const faces = cad.getSubShapes(rest, "face");
         local.push(...faces);
-        const onRoomWall = faces.some((face) => {
-          if (cad.surfaceType(face) !== "plane") return false;
-          const { x, z } = cad.getSurfaceCenterOfMass(face);
-          return x < bounds.xmin - margin + 1e-3 || x > bounds.xmax + margin - 1e-3 || z < bounds.zmin - margin + 1e-3 || z > bounds.zmax + margin - 1e-3;
-        });
-        if (onRoomWall || restVolume >= cad.getVolume(layerCopy)) return { kind: "failed" };
+        const onRoomWall = faces.some(liesOnRoomWall);
+        if (onRoomWall && partedLayer === null && cad.subShapeCount(around, "solid") === 1) {
+          partedLayer = layerLeftInRoom(rest, layer, layer === solid ? bounds : cad.getBoundingBox(layerCopy, false), clampBottom, bottom, clampTop, top);
+        }
+        if (onRoomWall || restVolume >= layerVolume) return { kind: "failed" };
       }
       if (!isClosedSolid(cad, rest)) return { kind: "failed" };
       if (!openEndsShrunk(rest, clampBottom, bottom, clampTop, top)) return { kind: "bad_open_end" };
@@ -2968,8 +3151,9 @@ function offsetSolidSidewaysWithPlan(
       own(extended);
       const shrunk = offsetToCut(extended, true, targetEdges);
       clipped = clipHorizontalEnds(cad, shrunk, clampBottom, bottom, clampTop, top);
-      const vol = isClosedSolid(cad, clipped) ? cad.getVolume(clipped) : 0;
-      if (!(vol > 0 && vol < cad.getVolume(layerCopy) * (1 - 1e-6))) return null;
+      if (!isClosedSolid(cad, clipped)) return null;
+      const { volume, base } = heldBeside(clipped, layer);
+      if (!(volume > 0 && volume < base * (1 - 1e-6))) return null;
       if (!openEndsShrunk(clipped, clampBottom, bottom, clampTop, top)) return null;
       handedOn = true;
       return clipped;
@@ -2982,7 +3166,7 @@ function offsetSolidSidewaysWithPlan(
     }
   };
   // The volume of the layer grown last; with one layer that is the result's, and measuring it again takes seconds.
-  let grownVolume: number | null = null;
+  let grownVolume: { volume: number; base: number } | null = null;
   const growLayer = (
     layer: ShapeHandle,
     clampBottom: boolean,
@@ -2997,10 +3181,10 @@ function offsetSolidSidewaysWithPlan(
       try {
         const grown = offsetEachSolid(target, false, edges);
         clipped = clipHorizontalEnds(cad, grown, clampBottom, bottom, clampTop, top);
-        const volume = isClosedSolid(cad, clipped) ? cad.getVolume(clipped) : 0;
-        if (volume > 0) {
+        const held = isClosedSolid(cad, clipped) ? heldBeside(clipped, layer) : null;
+        if (held && held.volume > 0) {
           handedOn = true;
-          grownVolume = volume;
+          grownVolume = held;
           return clipped;
         }
         return null;
@@ -3043,7 +3227,7 @@ function offsetSolidSidewaysWithPlan(
         const reach = keep(slab(index === 0 ? bounds.ymin - margin : bottom, index === layerCount - 1 ? bounds.ymax + margin : top));
         // A cut leaves faces split where they used to run on; OCCT's offset fails on those, so they are merged first.
         layer = keep(cad.unifySameDomain(keep(cad.common(solid, reach))));
-        if (!(cad.getVolume(layer) > 0)) continue;
+        if (!(volumeAgainst(cad, layer, 0) > 0)) continue;
       }
       if (shrink) {
         // When shrinking with sharp corners on a body that has a tiny tangent closing disc (e.g. an oval head, #3175),
@@ -3054,6 +3238,8 @@ function offsetSolidSidewaysWithPlan(
           if (directShrunk === null) throw new Error(CANNOT_OFFSET_MESSAGE);
           layers.push(directShrunk);
         } else {
+          if (partedLayer !== null) keep(partedLayer);
+          partedLayer = null;
           let attempt = shrinkLayerByAround(layer, clampBottom, bottom, clampTop, top, edges);
           if (attempt.kind === "bad_open_end" && edges === "round") {
             attempt = shrinkLayerByAround(layer, clampBottom, bottom, clampTop, top, "sharp");
@@ -3062,7 +3248,7 @@ function offsetSolidSidewaysWithPlan(
           if (attempt.kind === "ok") {
             layers.push(attempt.shape);
           } else {
-            const fallback = shrinkLayerByExtension(layer, clampBottom, bottom, clampTop, top, edges);
+            const fallback = shrinkLayerByExtension(layer, clampBottom, bottom, clampTop, top, edges) ?? partedLayer;
             if (fallback === null) throw new Error(CANNOT_OFFSET_MESSAGE);
             layers.push(fallback);
           }
@@ -3077,8 +3263,10 @@ function offsetSolidSidewaysWithPlan(
     // Freed unless it is handed on, also when a check below throws.
     let handedOn = false;
     try {
-      const baseVolume = cad.getVolume(solid);
-      const volume = shapeIsValid(cad, result) ? (layers.length === 1 ? grownVolume : null) ?? cad.getVolume(result) : 0;
+      const held = !shapeIsValid(cad, result) ? null
+        : layers.length > 1 && !hasMovedFace(cad, solid) ? { volume: cad.getVolume(result), base: cad.getVolume(solid) }
+          : layerCount === 1 && grownVolume ? grownVolume : heldBeside(result, solid);
+      const { volume, base: baseVolume } = held ?? { volume: 0, base: 0 };
       if (volume > 0 && (shrink ? volume < baseVolume * (1 - 1e-6) : volume > baseVolume * (1 + 1e-6))) {
         handedOn = true;
         return result;
@@ -3091,6 +3279,6 @@ function offsetSolidSidewaysWithPlan(
     if (mustSurface(error)) throw error;
     throw new Error(CANNOT_OFFSET_MESSAGE);
   } finally {
-    releaseAll(cad, [...handles, ...layers]);
+    releaseAll(cad, [...new Set([...handles, ...layers, ...(partedLayer === null ? [] : [partedLayer])])]);
   }
 }

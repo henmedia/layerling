@@ -1,5 +1,7 @@
 // @vitest-environment jsdom
 import { act, createElement } from "react";
+import { readFileSync } from "node:fs";
+import path from "node:path";
 import { createRoot } from "react-dom/client";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { MovableToolPanel } from "@/components/workplane/MovableToolPanel";
@@ -58,5 +60,14 @@ describe("a tool panel at a remembered spot low in the editor area", () => {
 
   it("stays where it was put when that leaves enough in view", () => {
     expect(openAt(300, 600).style.top).toBe("300px");
+  });
+
+  it("says that it is low, so that the picture in the window of the light letters scrolls away with the rest", () => {
+    // The picture (190 px) kept in sight left nothing between itself and the button: no setting could be reached.
+    expect(openAt(690, 600).hasAttribute("data-low")).toBe(true);
+    host?.remove();
+    expect(openAt(100, 600).hasAttribute("data-low")).toBe(false);
+    const css = readFileSync(path.resolve("apps/web/src/app/globals.css"), "utf8");
+    expect(/@media \(min-height: 760px\) \{\s*(\S[^{]*) \{\s*position: sticky;/.exec(css)![1]).toBe(".light-letters-panel:not([data-low]) .light-letters-preview");
   });
 });

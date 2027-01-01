@@ -24,6 +24,34 @@ code still carries it - so a lower number further down is older, not newer.
 
 - **Voronoi is found by its name:** The command search finds **Hollow** and the Skadis board when you type "Voronoi", and the shape search finds the vase and the egg too. A new FAQ question tells how to get a Voronoi pattern onto any body, right through the wall, on the surface only or as a flat plate, in every language.
 
+- **Growing, shrinking and hollowing bodies with free curves (found in an audit):** Lofts and other bodies with freely curved walls are grown, shrunk and hollowed two to sixty times faster, and sharp corners no longer run into the time limit. Holes in them are cut in a group, parts joined to them and STEP files written in seconds instead of up to minutes. Shrinking only the sides, and a wall with clearance round such a body, now work in cases that were refused. A mold around such a body is made in seconds, and a piece lost while cutting or joining one with thin walls is noticed.
+
+- **2D drawing, SVG and section view (found in an audit):** An edge is dashed exactly where something covers it, also behind narrow parts and where bodies pass through each other; outlines of slightly tilted bodies stay solid, and parts with many bores are drawn much faster. A cut exactly on a face of a turned body shows the whole face. The cut of a group in several colours shows each part in its own colour in the section view. **Sketch from cut** fills a hole that a part of another colour fills, and such a sketch can be finished more reliably.
+
+- **STEP export (found in an audit):** A round ball with something cut from it or joined to it no longer comes back from the file with a part missing or a hole filled. The finished file is read back once, and a body that would come out of it as another one is written with flat faces instead. In a group or bundle stretched unevenly, webs, slots, holes and roundings with fixed measures are where the screen shows them, where they could lie millimetres beside it.
+
+- **Hole patterns, thread inserts and magnet pockets on turned plates (found in an audit):** They now lie along the sides of a plate that is turned on the plane, with as many holes as on the same plate standing straight, and alike on opposite sides. The angle of a hole counts from the plate's side there. Square and rectangular holes along the edge are also made where a side is slanted.
+
+- **Bundles made larger or smaller (found in an audit):** Threads, flared rims, rounded box edges and the corner rounds of holes are exported at the size they show. **Separate Parts** keeps the taper, twist or lean of a bundle without a hole too.
+
+- **Parts that fit together (found in an audit):** A dovetail closed at one end keeps its play there in an L-shaped body, too. Flexi joints no longer cut a link into loose pieces where the body has a leg standing across or lies turned, and folding hinges keep the set clearance all round. A linear carriage on a turned rail stays whole when it is grouped and then cut again.
+
+- **Print check and print analysis (found in an audit):** A part that lies completely below the workplane is reported. Round walls of exactly two nozzle lines, such as a 0.8 mm tube with a 0.4 mm nozzle, are no longer called thin. Overhangs just past 45° and narrow ones are found, and the foot of a pin on its breakaway base is no longer reported.
+
+- **Changes made while something is still being built (found in an audit):** Light letters, test prints, drilling jigs, sketches and fit pieces no longer take back what you changed in the meantime or land in another design, and **Undo** keeps the steps to redo. They are still made when the part was only renamed, coloured or locked. Light letters on a shared plate no longer freeze the page, and **Cancel** works at once.
+
+- **Import (found in an audit):** 3MF files that mix materials or lay several properties over one another come in with their colours; where the colours lie in a picture, the import says that they were left out. A damaged file with a corner far beyond any size, or a design with an impossible number of sides, is refused or put right instead of stopping the page. A picture that cannot be read is reported in your language, with what to do.
+
+- **Painted bodies in a group (found in an audit):** A painted ball that is grouped or has a hole cut into it shows all of its paint; most of it was missing in the view. In 3MF and OBJ files the wall of a hole in a painted body has the body's own colour, as on the screen.
+
+- **Large designs (found in an audit):** Duplicating or pasting hundreds of bodies with names of their own no longer stops the page for seconds. Designs with more than 24 different bodies respond faster when you move, align or export them.
+
+- **Tool windows (found in an audit):** **Esc** also leaves a text field or a list, and the next **Esc** closes the window. Buttons, notes and error messages of Light letters, Tool insert, QR code and Name tag are easier to read, especially in the dark theme. In Light letters the dots for cable and screws are easier to take on a phone or tablet, and a window dragged to the foot of the screen can be used again. The command search finds the matching part of a thread, the wall bracket, the test print, the stacking lid and the label catch.
+
+- **AI bridge (found in an audit):** A command that ends in an error no longer leaves a part of it done. The answer names every measure brought to a limit and every setting that changes nothing; damaged meshes, missing coordinates and unknown words are refused, and empty fields count as left out where that is safe. An object set down on a turned one is turned along with it, as with the **C** key.
+
+- **Own server (found in an audit):** A design too large for the PHP settings is answered with the setting to raise. Stricter check of folder names.
+
 ## 2.0.0
 
 - **Ctrl and the wheel over a measurement no longer zoom the whole page (Discussion #2837, BantamMaker):** With the pointer on a measurement, a view scrollbar or something else lying on the drawing, Ctrl or Cmd and the mouse wheel zoomed the browser's whole page, ribbon and panels with it. Over the working area the browser's zoom is now refused. A number field you have clicked into still steps by a tenth with Ctrl.

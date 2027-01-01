@@ -33,6 +33,8 @@ export type SectionBody = {
   seeThrough?: boolean;
   /** Top-level shape id(s) owning this cut body, used to preview hovered colours on section caps. */
   ownerIds?: readonly string[];
+  /** A group in several colours: the same cut, divided among the colours of its parts (lib/sectionPartColors.ts). */
+  pieces?: readonly { color: string; loops: SectionLoop[]; cap?: { points: SectionPoint[]; triangles: number[] } }[];
 };
 
 const AXIS_INDEX: Record<SectionPlaneAxis, 0 | 1 | 2> = { x: 0, y: 1, z: 2 };
@@ -53,6 +55,8 @@ export function projectSectionPoint(point: readonly [number, number, number], ax
 }
 
 const WELD_GRID = 1e-5;
+/** How far from the plane a corner may lie and still be on it: what 32-bit corners some hundred millimetres out come to. */
+const ON_PLANE = 5e-5;
 
 const SLAB_MIN_TRIANGLES = 4096;
 const SLAB_COUNT = 128;
@@ -278,9 +282,13 @@ function sliceWelded(welded: WeldedSectionMesh, axis: SectionPlaneAxis, offset: 
   const component = AXIS_INDEX[axis];
   const axisMin = bounds[component * 2];
   const axisMax = bounds[component * 2 + 1];
-  if (offset <= axisMin || offset > axisMax) return [];
+  // A corner of a turned body lies on the plane only to rounding: within that it counts as on it, so a face in the
+  // plane is cut whole or not at all. Taken corner by corner, half of its triangles were cut and half were not.
+  // Never more than a hundredth of the body's own height, or a very thin one far out would be missed or cut beside it.
+  const level = offset - Math.min(Math.max(ON_PLANE, 1e-7 * Math.max(Math.abs(axisMin), Math.abs(axisMax))), (axisMax - axisMin) * 0.01);
+  if (level <= axisMin || level > axisMax) return [];
   const slabs = axisSlabsFor(welded, component);
-  if (slabs && (offset <= slabs.min || offset > slabs.max)) return [];
+  if (slabs && (level <= slabs.min || level > slabs.max)) return [];
   const numericEdgeKeys = vertexCount <= SAFE_PAIR_STRIDE;
   const crossingIdByEdge = new Map<number | string, number>();
   const crossingCoords: number[] = [];
@@ -300,7 +308,7 @@ function sliceWelded(welded: WeldedSectionMesh, axis: SectionPlaneAxis, offset: 
       const p0 = coords[f3], p1 = coords[f3 + 1], p2 = coords[f3 + 2];
       const q0 = coords[t3], q1 = coords[t3 + 1], q2 = coords[t3 + 2];
       const d = coords[f3 + component] - offset;
-      const t = d / (d - (coords[t3 + component] - offset));
+      const t = Math.min(1, Math.max(0, d / (d - (coords[t3 + component] - offset))));
       crossingCoords.push(p0 + (q0 - p0) * t, p1 + (q1 - p1) * t, p2 + (q2 - p2) * t);
     }
     return id;
@@ -328,7 +336,7 @@ function sliceWelded(welded: WeldedSectionMesh, axis: SectionPlaneAxis, offset: 
     else nextByStart[up] = [down];
   };
   if (slabs) {
-    let slab = Math.floor((offset - slabs.min) * slabs.scale);
+    let slab = Math.floor((level - slabs.min) * slabs.scale);
     if (slab < 0) slab = 0;
     else if (slab >= SLAB_COUNT) slab = SLAB_COUNT - 1;
     const start = slabs.offsets[slab];
@@ -336,9 +344,9 @@ function sliceWelded(welded: WeldedSectionMesh, axis: SectionPlaneAxis, offset: 
     const faces = slabs.faces;
     for (let k = start; k < end; k++) {
       const i = faces[k];
-      const aboveA = coords[indices[i] * 3 + component] >= offset ? 1 : 0;
-      const aboveB = coords[indices[i + 1] * 3 + component] >= offset ? 1 : 0;
-      const aboveC = coords[indices[i + 2] * 3 + component] >= offset ? 1 : 0;
+      const aboveA = coords[indices[i] * 3 + component] >= level ? 1 : 0;
+      const aboveB = coords[indices[i + 1] * 3 + component] >= level ? 1 : 0;
+      const aboveC = coords[indices[i + 2] * 3 + component] >= level ? 1 : 0;
       if (aboveA === aboveB && aboveB === aboveC) continue;
       visitTriangle(i, aboveA, aboveB, aboveC);
     }
@@ -346,7 +354,7 @@ function sliceWelded(welded: WeldedSectionMesh, axis: SectionPlaneAxis, offset: 
     // Classify each welded point once. A byte per corner keeps the face walk local
     // even when an import scatters neighbouring triangles all over the file.
     const above = new Uint8Array(vertexCount);
-    for (let i = 0; i < vertexCount; i++) above[i] = coords[i * 3 + component] >= offset ? 1 : 0;
+    for (let i = 0; i < vertexCount; i++) above[i] = coords[i * 3 + component] >= level ? 1 : 0;
     for (let i = 0; i < indices.length; i += 3) {
       const aboveA = above[indices[i]];
       const aboveB = above[indices[i + 1]];

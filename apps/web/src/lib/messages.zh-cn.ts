@@ -3312,6 +3312,7 @@ export const MESSAGES_ZH_CN: Partial<Record<MessageKey, string>> = {
   "status.importDxfOpen": "{name}：未闭合的轮廓被略去：{count}。",
   "status.importDxfSkipped": "{name}：不是轮廓的项目被略去（{kinds}）：{count}。",
   "status.import3mfMissingParts": "{name}：文件引用但未包含的零件被略去：{count}。",
+  "status.import3mfTexture": "{name} 的部分颜色来自贴在表面上的图片。layerling 无法读取这些颜色，因此已略去。",
   "status.importDxfBinary": "无法读取二进制 DXF；请另存为 ASCII DXF。",
   "status.importDxfEmpty": "这个 DXF 里没有闭合轮廓。",
   "status.importDxfTooComplex": "DXF 的线和曲线对草图来说太多（最多 2500 条）。",

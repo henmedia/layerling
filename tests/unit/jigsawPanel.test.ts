@@ -46,7 +46,7 @@ describe("the jigsaw puzzle window", () => {
     expect(summary.textContent).toBe("20 pieces, about 30 mm × 27.5 mm each.");
     expect(host.textContent).toContain("not for children under 3");
     render({ facts: { pieces: 18, joined: 6, width: 60, height: 50 } });
-    expect(host.querySelector('[role="status"]')!.textContent).toContain("6 at the edge were too small");
+    expect(host.querySelector('[role="status"]')!.textContent).toContain("Too small at the edge and joined to a neighbour: 6");
     expect(host.textContent).not.toContain("not for children under 3");
     render({ facts: { pieces: 200, joined: 0, width: 60, height: 50 } });
     expect(host.querySelector('[role="status"]')!.textContent).toContain("takes a while");

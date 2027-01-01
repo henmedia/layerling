@@ -3352,6 +3352,7 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "status.importDxfOpen": "{name}には閉じていない輪郭が{count}個あったので、読みこみませんでした。",
   "status.importDxfSkipped": "{name}には輪郭ではないもの（{kinds}）が{count}個あったので、読みこみませんでした。",
   "status.import3mfMissingParts": "{name}が参照しているのにファイルに入っていない部品が{count}個あったので、読みこみませんでした。",
+  "status.import3mfTexture": "{name}は、表面に貼られた画像から色を取っています。layerlingはその色を読みとれないため、読みこみませんでした。",
   "status.importDxfBinary": "バイナリー形式のDXFは読めません。ASCII形式のDXFで保存し直してください。",
   "status.importDxfEmpty": "このDXFには閉じた輪郭がありません。",
   "status.importDxfTooComplex": "このDXFは線と曲線が多すぎて、スケッチにできません（2500個まで）。",

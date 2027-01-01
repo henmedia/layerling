@@ -15400,7 +15400,8 @@ export function cutFaceLiesOnCut(face: THREE.Plane | undefined, cut: THREE.Plane
 
 /**
  * The filled cut face of the section view: one flat mesh per body, on the plane, in its colour a little darker,
- * hatched unless the panel says "Filled" (#446). "Open" never gets here.
+ * hatched unless the panel says "Filled" (#446). "Open" never gets here. A group in several colours has one mesh per
+ * colour; the hatch runs through them as through one body.
  */
 function buildSectionCaps(state: ThreeState, bodies: readonly SectionBody[], axis: SectionPlaneAxis, offset: number, frame: SectionFrame | null = null, cutFace: SectionCutFace = "hatch") {
   clearSectionCaps(state);
@@ -15411,17 +15412,21 @@ function buildSectionCaps(state: ThreeState, bodies: readonly SectionBody[], axi
   const hatch = cutFace === "hatch" && caps.length > 0 ? sectionHatchTexture() : null;
   const spacing = hatch ? sectionHatchSpacing(caps.map(({ cap }) => cap)) : 1;
   const turned = hatch ? sectionHatchTurned(caps.map(({ body, cap }) => ({ cap, loops: body.loops }))) : [];
-  caps.forEach(({ body, cap }, index) => {
+  const faces = caps.flatMap(({ body, cap }, index) => (body.pieces
+    ? body.pieces.map(({ color, loops, cap: own }) => ({ body, color, cap: own ?? sectionCapMesh(loops), turned: turned[index] }))
+    : [{ body, color: body.color, cap, turned: turned[index] }]));
+  faces.forEach(({ body, color, cap, turned }) => {
+    if (cap.triangles.length === 0) return;
     const positions: number[] = [];
     cap.points.forEach((point) => positions.push(...sectionPointFromFrame(sectionPointToWorld(point, axis, offset), frame)));
     const geometry = new THREE.BufferGeometry();
     geometry.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
-    if (hatch) geometry.setAttribute("uv", new THREE.Float32BufferAttribute(sectionHatchUvs(cap.points, spacing, turned[index]), 2));
+    if (hatch) geometry.setAttribute("uv", new THREE.Float32BufferAttribute(sectionHatchUvs(cap.points, spacing, turned), 2));
     geometry.setIndex(cap.triangles);
-    const material = sectionCapMaterial(body.color, hatch, Boolean(body.seeThrough), TRANSPARENT_SOLID_OPACITY);
+    const material = sectionCapMaterial(color, hatch, Boolean(body.seeThrough), TRANSPARENT_SOLID_OPACITY);
     const mesh = new THREE.Mesh(geometry, material);
     mesh.name = "SectionCap";
-    mesh.userData.sectionCapColor = body.color;
+    mesh.userData.sectionCapColor = color;
     if (body.ownerIds?.length) mesh.userData.sectionCapOwnerIds = body.ownerIds;
     group.add(mesh);
   });

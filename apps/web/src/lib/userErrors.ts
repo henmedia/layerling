@@ -31,7 +31,7 @@ export const ERROR_RULES: ErrorRule[] = [
   { pattern: /^This project is nested too deeply$/, key: "error.lylTooDeep" },
   { pattern: /requires a newer layerling/, key: "error.lylNewer" },
   { pattern: /^This file is not a layerling project$|^\.lyl file is not a valid package$|^\.lyl package is missing project\.json$/, key: "error.lylForeign" },
-  { pattern: /^\.lyl file is empty$|^\.lyl package (is missing its ZIP directory$|directory (is|entry is) (truncated|malformed)$)|^(project\.json|Legacy JSON project) is malformed$|^project\.json has an invalid |^Could not expand \.lyl package:|^'[^']+' (is damaged|holds more than its directory says)$|failed its integrity check$|^Imported mesh contains an invalid |^A (?:derived mesh|display edge) (?:asset )?(?:has an invalid|exceeds the supported|is truncated or malformed|contains an invalid|is missing)/, key: "error.lylDamaged" },
+  { pattern: /^\.lyl file is empty$|^\.lyl package (is missing its ZIP directory$|directory (is|entry is) (truncated|malformed)$)|^(project\.json|Legacy JSON project) is malformed$|^project\.json has an invalid |^Could not expand \.lyl package:|^'[^']+' (is damaged|holds more than its directory says)$|failed its integrity check$|^State '[^']+' references a missing node$|^Duplicate (?:asset|state|feature|attachment) ID\b|^Project has too many stored objects for the project format$|^Imported mesh contains an invalid |^A (?:derived mesh|display edge) (?:asset )?(?:has an invalid|exceeds the supported|is truncated or malformed|contains an invalid|is missing)/, key: "error.lylDamaged" },
   // Saving a design in the browser (page.tsx): too big for the project file, or no room left
   { pattern: /exceeds the (?:64 MB|512 MB|1 GB) project file limit|too many stored assets for the project format|too many undo states for the project format/i, key: "error.projectTooLarge" },
   // One mesh, one body's edges or one stored file too big for the format: the history is not what is in the way.
@@ -183,13 +183,13 @@ export const ERROR_RULES: ErrorRule[] = [
   { pattern: /SVG external references/i, key: "error.svgExternal" },
   { pattern: /SVG embedded pictures are not drawings/i, key: "error.svgPicture" },
   // pictures traced as an outline (#359)
-  { pattern: /The picture could not be read/i, key: "error.pictureUnreadable" },
+  { pattern: /The picture could not be read|Image could not be (?:read|decoded|prepared)|Image has no readable dimensions|source image cannot be decoded|^(?:Invalid image request|(?:Loading|Decoding) error)\.?$/i, key: "error.pictureUnreadable" },
   { pattern: /The picture has no shape to trace/i, key: "error.pictureEmpty" },
   { pattern: /SVG contains only open strokes/i, key: "error.svgOpenStrokes" },
   { pattern: /SVG contains only text/i, key: "error.svgTextOnly" },
   { pattern: /SVG has no (readable|filled)/i, key: "error.svgNoPaths" },
   { pattern: /SVG is not valid XML/i, key: "error.svgInvalidXml" },
-  { pattern: /Mesh does not contain complete triangles|(?:Mesh|3MF export) contains (?:a )?non-finite/i, key: "error.meshBroken" },
+  { pattern: /Mesh does not contain complete triangles|(?:Mesh|3MF export) contains (?:a )?non-finite|^Mesh coordinates are out of range$/i, key: "error.meshBroken" },
   { pattern: /is too complex \(\d+ triangles/i, key: "error.meshTooComplex" },
   // Too many triangles for hollowing or edge treatment (LayerlingEditor prepareCadModifierForMcp); a vase is told its own way (#1153).
   { pattern: /This vase has (\d+) triangles; .*? stop at (\d+)/, key: "status.vaseTooDense", values: (m) => denseTriangleCounts(m) },
@@ -370,6 +370,12 @@ export function localizedErrorDetail(raw: string): string {
     if (match) return t(rule.key, rule.values?.(match));
   }
   return text;
+}
+
+/** Why a picture was not taken. One that cannot be read says so by itself: "could not be read: could not be read" said it twice. */
+export function pictureFailure(error: unknown): string {
+  const detail = localizedErrorDetail(error instanceof Error ? error.message : String(error));
+  return detail === t("error.pictureUnreadable") ? detail : t("status.surfaceImageFailed", { error: detail });
 }
 
 /** A message for a person: known texts come from the message tables, unknown English ones get a sentence around them. */

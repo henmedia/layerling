@@ -13,7 +13,8 @@ import { articulateShapes, type FlexiLengthWorkspace, type FlexiOptions } from "
 import { jigsawOutline, jigsawShapes, type JigsawOptions, type JigsawOutline } from "@/lib/jigsawPuzzle";
 import { lidForShapes, lidRoomsForShapes, lidTopForShapes, type LidOptions } from "@/lib/lidTool";
 import type { LightLettersSettings, LightOutline } from "@/lib/lightLetters";
-import { lightLettersPlan, type LightTextLine } from "@/lib/lightLettersPlan";
+import { lightLettersPlan, type LightLayer, type LightTextLine } from "@/lib/lightLettersPlan";
+import { lightStackMesh } from "@/lib/lightLettersStack";
 import { analyseKeptMoldMaster, analyseMoldForShapes, forgetMoldMaster, moldForShapes, type MoldOptions } from "@/lib/moldTool";
 import { checkPrint, type PrintCheckOptions } from "@/lib/printCheck";
 import { overhangFigures } from "@/lib/overhangFigures";
@@ -272,6 +273,8 @@ async function handleRequest(event: MessageEvent<GeometryWorkerRequest>) {
     } else if (request.task === "lightLettersPlan") {
       const { settings, outline, textLines } = args as { settings: LightLettersSettings; outline: LightOutline | null; textLines: LightTextLine[] | null };
       result = lightLettersPlan(await getManifoldRuntime(), settings, outline, textLines);
+    } else if (request.task === "lightStack") {
+      result = lightStackMesh(await getManifoldRuntime(), (args as { layers: LightLayer[] }).layers);
     } else if (request.task === "warm") {
       await getManifoldRuntime();
       result = null;

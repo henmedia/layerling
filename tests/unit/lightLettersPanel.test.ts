@@ -288,6 +288,30 @@ describe("the light letters window", () => {
     expect(path(host, "opening")).not.toBe("");
   });
 
+  it("gives each dot a wide zone for a finger, below all the dots, that moves the dot and hands it the keys", async () => {
+    vi.stubGlobal("DOMPoint", class { constructor(public x: number, public y: number) {} matrixTransform() { return this; } });
+    cleanups.push(() => vi.unstubAllGlobals());
+    const { host } = mount();
+    await settle();
+    await type(host, "HI");
+    await click(host, "add-cable");
+    const dots = handles(host, "cable");
+    const zones = [...dots[0].ownerSVGElement!.querySelectorAll<SVGCircleElement>(".light-letters-reach")];
+    expect(zones).toHaveLength(dots.length);
+    expect(Number(zones[1].getAttribute("r"))).toBeGreaterThanOrEqual(2.5 * Number(dots[1].getAttribute("r")));
+    expect(zones.every((zone) => dots.every((dot) => zone.compareDocumentPosition(dot) & Node.DOCUMENT_POSITION_FOLLOWING))).toBe(true);
+    const before = Number(dots[1].getAttribute("cx"));
+    Object.assign(zones[1], { setPointerCapture: () => {} });
+    Object.assign(zones[1].ownerSVGElement!, { getScreenCTM: () => ({ inverse: () => null }) });
+    const send = (kind: string, x: number, y: number) => act(async () => { zones[1].dispatchEvent(new MouseEvent(kind, { clientX: x, clientY: y, bubbles: true, cancelable: true })); });
+    await send("pointerdown", before, Number(dots[1].getAttribute("cy")));
+    expect(document.activeElement).toBe(handles(host, "cable")[1]);
+    await send("pointermove", before + 2, Number(dots[1].getAttribute("cy")));
+    await send("pointerup", 0, 0);
+    await settle();
+    expect(Number(handles(host, "cable")[1].getAttribute("cx"))).not.toBeCloseTo(before, 1);
+  });
+
   it("stands a sign on sockets, shown from above, with their screws and their way out", async () => {
     const view = mount();
     const { host } = view;

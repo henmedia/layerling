@@ -1,5 +1,6 @@
 import manifoldModule, { type CrossSection, type ManifoldToplevel } from "manifold-3d";
 import { beforeAll, describe, expect, it } from "vitest";
+import { sameLightOutline } from "@/lib/editorLightLetters";
 import {
   LIGHT_LETTERS_DEFAULTS,
   lightHeightInForm,
@@ -271,5 +272,14 @@ describe("the settings of a channel", () => {
     expect(lightHeightInForm({ rings: outline.rings }, 33, "box", "channel")).toBe(33);
     expect(lightHeightInForm({ rings: [], lines: outline.lines }, 33, "channel", "box")).toBe(33);
     expect(lightHeightInForm(null, 33, "box", "channel")).toBe(33);
+  });
+
+  it("tells a sketch drawn another way from the same one read again", () => {
+    const rings: LightRing[] = [[[-5, -5], [5, -5], [5, 5], [-5, 5]]];
+    const line: LightRing = [[-5, -5], [5, 5]];
+    expect(sameLightOutline({ rings, lines: [line] }, { rings, lines: [[...line].reverse()] })).toBe(true);
+    expect(sameLightOutline({ rings: [], lines: [line] }, { rings: [], lines: [line] })).toBe(true);
+    expect(sameLightOutline({ rings, lines: [line] }, { rings, lines: [[[-5, -5], [5, -5], [5, 5]]] })).toBe(false);
+    expect(sameLightOutline({ rings, lines: [line] }, { rings })).toBe(false);
   });
 });

@@ -797,6 +797,10 @@ function folder_name_ok(string $segment, bool $allowReserved = false): bool
     if ($segment === '' || $segment === '.' || $segment === '..' || $segment[0] === '.') {
         return false;
     }
+    // Bytes that are not UTF-8 would be listed with other letters than the folder has, and no page could open it.
+    if (preg_match('//u', $segment) !== 1) {
+        return false;
+    }
     // 80 as the page counts it (storeFolderName.ts, `trimmed.length`): UTF-16 units, not bytes, so a name in
     // umlauts or Chinese that the page accepts is not refused here.
     if (utf16_length($segment) > 80) {
@@ -2386,10 +2390,10 @@ function handle_save(string $root, string $folder): void
     }
     $receivedBytes = file_size_of($receivedPath);
 
-    // PHP throws the whole body away when it is larger than post_max_size, and
-    // then $_FILES is empty for a reason that has nothing to do with the file.
+    // PHP does not take a form apart when it is larger than post_max_size: $_FILES is empty then for a reason that
+    // has nothing to do with the file, and what php://input gives is nothing or the whole form, never a design.
     $declaredLength = (int) ($_SERVER['CONTENT_LENGTH'] ?? 0);
-    if (exceeds_post_max_size($declaredLength) && empty($_FILES) && empty($_POST) && $receivedBytes === 0) {
+    if (exceeds_post_max_size($declaredLength) && empty($_FILES) && empty($_POST) && ($receivedBytes === 0 || stripos((string) ($_SERVER['CONTENT_TYPE'] ?? ''), 'multipart/form-data') === 0)) {
         fail('The upload was larger than this server accepts (post_max_size is ' . ini_get('post_max_size') . '). Raise post_max_size and upload_max_filesize in php.ini.', 413);
     }
     if ($receivedBytes === 0) {

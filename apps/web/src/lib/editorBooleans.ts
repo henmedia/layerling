@@ -35,7 +35,7 @@ import { groupShowsPartPaint, showsForeignPaint } from "@/lib/groupPaint";
 import { coloredSolid, cutterInPartColors, partSolids, partsJoinedInColors, partsSharingGround, shavedFacesInColors } from "@/lib/colorsThroughCuts";
 import { paintedSourceSolid, pieceFaceColors, recoloredSolid, runColors, withFaceColors } from "@/lib/pieceOfPaintedBody";
 import { gridfinityBuiltLabelColor, gridfinityLabelColor, gridfinityLetterMeshes } from "@/lib/gridfinityLetterColor";
-import { acceleratedRaycast, computeBoundsTree } from "three-mesh-bvh";
+import { acceleratedRaycast, computeBoundsTree, MeshBVH } from "three-mesh-bvh";
 import { findPatternPeriod, patternCopies, PATTERN_PERIOD_MIN, type StretchFill, type StretchOptions } from "@/lib/stretchPattern";
 import { groupCanKeepParts, groupedContentScale, groupedPartSizeScale, scaleGroupedVertices, type GroupPartPlacement } from "@/lib/groupScale";
 import { hasThickness } from "@/lib/manifoldSkin";
@@ -1988,7 +1988,9 @@ function primitiveManifoldForShape(runtime: ManifoldToplevel, shape: WorkplaneSh
     return transformedPrimitiveManifold(runtime.Manifold.cube(1, true), primitiveTransformMatrix(shape, new THREE.Vector3(width, height, depth)), created);
   }
 
-  if (shape.kind === "sphere") {
+  // A painted ball is cut as its own mesh: the kernel's lies up to a quarter of a millimetre off it at 100 mm, and in the
+  // group's view most of the paint found no face to lie on.
+  if (shape.kind === "sphere" && (shape.hole || !shape.paint?.length)) {
     const { widthSegments } = sphereTessellation(shape.steps);
     return transformedPrimitiveManifold(
       runtime.Manifold.sphere(1, widthSegments),
@@ -2056,6 +2058,30 @@ function onMeshGrid(runtime: ManifoldToplevel, solid: ManifoldSolid | null, crea
   return snapped.status() === "NoError" && snapped.numTri() > 0 ? snapped : solid;
 }
 
+/** A carriage of a linear rail that stands turned and still is the group of its parts (levelCarriageSolid). */
+function isTurnedCarriage(shape: WorkplaneShape) {
+  return Boolean(shape.linearCarriage && !shape.importedMesh && shape.groupedShapes?.length && (shape.rotation || shape.rotationX || shape.rotationZ));
+}
+
+/**
+ * A turned carriage of a linear rail, joined as it lies level and turned afterwards; null for anything else. Its block, end
+ * caps and seals only touch: turned first, their faces came to lie a millionth of a millimetre apart, the join left the gaps
+ * as skins inside the body, and the next cut through it took pieces of the carriage away with them.
+ */
+function levelCarriageSolid(runtime: ManifoldToplevel, shape: WorkplaneShape, created: ManifoldSolid[]): ManifoldSolid | null {
+  if (!isTurnedCarriage(shape)) return null;
+  const level: WorkplaneShape = { ...shape, rotation: 0, rotationX: 0, rotationZ: 0 };
+  const solid = shapeToManifoldSolid(runtime, level, created);
+  if (!solid || solid.status() !== "NoError") return null;
+  const frame = (of: WorkplaneShape) => {
+    const [o, x, y, z] = transformMesh({ name: "frame", vertices: [[0, 0, 0], [1, 0, 0], [0, 1, 0], [0, 0, 1]], faces: [] }, of).vertices.map((point) => new THREE.Vector3(...point));
+    return new THREE.Matrix4().makeBasis(x.sub(o), y.sub(o), z.sub(o)).setPosition(o);
+  };
+  const turned = solid.transform(frame(shape).multiply(frame(level).invert()).toArray());
+  created.push(turned);
+  return onMeshGrid(runtime, turned, created);
+}
+
 export function shapeToManifoldSolid(runtime: ManifoldToplevel, shape: WorkplaneShape, created: ManifoldSolid[], useBoxPrimitive = false) {
   if (useBoxPrimitive && isAxisAlignedBoxCutter(shape)) {
     return onMeshGrid(runtime, primitiveManifoldForShape(runtime, shape, created) ?? boxBoundsToManifold(runtime, meshAabb(shape), created), created);
@@ -2071,6 +2097,8 @@ export function shapeToManifoldSolid(runtime: ManifoldToplevel, shape: Workplane
     return primitive;
   }
 
+  const level = levelCarriageSolid(runtime, shape, created);
+  if (level) return level;
   const solid = widenedCutter(runtime, shape)?.solid ?? manifoldFromMeshData(runtime, meshForShape(shape));
   // Listed before it is checked: a solid that did not close is the caller's to report and `created`'s to free.
   created.push(solid);
@@ -4152,6 +4180,11 @@ const LINEAR_EVEN_PRIMITIVES = new Set(["box", "cylinder", "cone", "pyramid", "r
 function isLinearEvenPrimitive(shape: WorkplaneShape): boolean {
   return LINEAR_EVEN_PRIMITIVES.has(shape.kind)
     && !(shape.bevel && shape.bevel > 0)
+    && !shape.flareTop
+    && !shape.flareBottom
+    && !shape.radius
+    && !shape.boxFrame
+    && !shape.cornerRelief
     && !shape.edgeTreatments?.length
     && !shape.cadBrep
     && !shape.importedMesh
@@ -4272,7 +4305,7 @@ function bundleExportParts(bundle: WorkplaneShape): WorkplaneShape[] {
   const parts = restoreGroupedChildren(bundle);
   const children = bundle.groupedShapes ?? [];
   const deformed = shapeHasShapeDeform(bundle);
-  if ((!groupIsResized(bundle) && !deformed) || keptWholeForItsDeform(bundle)) return parts;
+  if (!groupIsResized(bundle) && !deformed) return parts;
   const stretch = groupedContentScale(bundle, localGroupBounds(children));
   const deformFrame = deformed ? deformFrameOf(groupedContentMesh(bundle, true).vertices) : undefined;
   const chain: readonly ExportBundleTransform[] = [{ group: bundle, stretch, ...(deformFrame ? { deformFrame } : {}) }];
@@ -4413,7 +4446,11 @@ export function visibleExportShapes(source: readonly WorkplaneShape[], options?:
 }
 
 /** `faceColors`: a painted part's colour for each face of its probe, its own where no paint lies. */
-export type PartColorSolid = { probe: THREE.Mesh; box: THREE.Box3; color: string; faceColors?: string[] };
+export type PartColorSolid = {
+  probe: THREE.Mesh; box: THREE.Box3; color: string; faceColors?: string[];
+  /** How far (mm) the group's mesh may lie off a painted part's own, where that is more than a hair (see coarseness). */
+  reach?: number;
+};
 
 /**
  * The parts of a group that shows each part in its own colour (Multicolor), as solids in the
@@ -4441,7 +4478,7 @@ export function multicolorExportSolids(shape: WorkplaneShape, trees = true, draw
   collectPartColors(shape, colors, true);
   if (colors.size < 2) return null;
   const meshes = partColorMeshes(shape, undefined, undefined, undefined, drawn);
-  return meshes.length ? meshes.map(({ mesh, color, faceColors }) => partColorSolid(mesh, color, faceColors, trees)) : null;
+  return meshes.length ? meshes.map(({ mesh, color, faceColors, coarse }) => partColorSolid(mesh, color, faceColors, trees, coarse)) : null;
 }
 
 /**
@@ -4535,13 +4572,27 @@ export function drawnPartColorMeshes(group: WorkplaneShape) {
   return partColorMeshes(group);
 }
 
+/**
+ * The parts of a group that shows several colours, for the cut of the section view: each closed, in the world, with its
+ * own colour (paint lies on the surface only and is left out). Null for every other body. Nothing is built before the
+ * colours have been counted, so an ordinary design pays nothing for it.
+ */
+export function sectionPartColorMeshes(group: WorkplaneShape): Array<{ mesh: MeshData; color: string }> | null {
+  if (!showsOwnPartColors(group)) return null;
+  const colors = new Map<string, string>();
+  collectPartColors(group, colors);
+  if (colors.size < 2) return null;
+  const parts = partColorMeshes(group, undefined, undefined, undefined, true);
+  return parts.length > 1 ? parts.map(({ mesh, color }) => ({ mesh, color })) : null;
+}
+
 function partColorMeshes(
   shape: WorkplaneShape,
   painted?: PaintedPartPlacement[],
   outer: (mesh: MeshData) => MeshData = (mesh) => mesh,
   outerAffine = true,
   drawn = false,
-): Array<{ mesh: MeshData; color: string; faceColors?: string[] }> {
+): Array<{ mesh: MeshData; color: string; faceColors?: string[]; coarse?: number }> {
   const parts = (shape.groupedShapes ?? []).filter((part) => !part.hole && !part.hidden);
   const imported = shape.importedMesh;
   let lowest = Number.POSITIVE_INFINITY;
@@ -4563,16 +4614,16 @@ function partColorMeshes(
     : imported
       ? deformFrameOf(importedVertices(imported.positions.map((value, index) => (index % 3 === 1 ? value - shift : value))))
       : deformFrameOf(groupedContentMesh(shape, true).vertices);
-  const meshes: Array<{ mesh: MeshData; color: string; faceColors?: string[] }> = [];
+  const meshes: Array<{ mesh: MeshData; color: string; faceColors?: string[]; coarse?: number }> = [];
   const own = (local: MeshData) => {
     const vertices = imported
       ? importedVertices(local.vertices.flatMap(([x, y, z]) => [x, y - shift, z]))
       : scaleGroupedVertices(local.vertices, scale!) as Vec3[];
     return transformMesh({ name: local.name, vertices, faces: local.faces }, shape, frame);
   };
-  const add = (local: MeshData, color: string, faceColors?: string[]) => {
+  const add = (local: MeshData, color: string, faceColors?: string[], coarse?: number) => {
     if (local.faces.length === 0) return;
-    meshes.push({ mesh: own(local), color, ...(faceColors ? { faceColors } : {}) });
+    meshes.push({ mesh: own(local), color, ...(faceColors ? { faceColors } : {}), ...(coarse ? { coarse } : {}) });
   };
   // A cut group resized keeping its treated edges their size stretches its mesh round them: no one matrix places its parts.
   const affine = outerAffine && !shapeHasShapeDeform(shape) && !(imported && preservesEdgeTreatmentSize(shape));
@@ -4586,7 +4637,7 @@ function partColorMeshes(
       if (drawn && part.importedMesh) collectPartColors(part, colors, true);
       // Cut and in one colour, as one of several goes in as a painted body (forColorFile in groupColorsAsPaint.ts).
       if (colors.size === 1) add(meshForShape(part), [...colors.values()][0]);
-      else partColorMeshes(part, painted, (mesh) => outer(own(mesh)), affine, drawn).forEach((inner) => add(inner.mesh, inner.color, inner.faceColors));
+      else partColorMeshes(part, painted, (mesh) => outer(own(mesh)), affine, drawn).forEach((inner) => add(inner.mesh, inner.color, inner.faceColors, inner.coarse));
       return;
     }
     // A painted part goes as its mesh cut along its paint (paintMesh.ts), placed as meshForShape places it, a colour per face.
@@ -4626,7 +4677,7 @@ function partColorMeshes(
         faceColors.push(color);
       });
     });
-    if (faces.length) meshes.push({ mesh: { name: paintedMesh.mesh.name, vertices, faces }, color: part.color, faceColors });
+    if (faces.length) meshes.push({ mesh: { name: paintedMesh.mesh.name, vertices, faces }, color: part.color, faceColors, coarse: coarseness(part) });
   });
   return meshes;
 }
@@ -4665,8 +4716,14 @@ function paintCutGroupMesh(shape: WorkplaneShape, base?: MeshData): MeshData | n
   return mesh;
 }
 
+/**
+ * How far off its painted mesh a part's faces may lie in its group, as a share of its radius: a ball goes into a cut as the
+ * kernel's own, divided otherwise than the mesh the paint lies on (primitiveManifoldForShape).
+ */
+const coarseness = (part: WorkplaneShape) => (part.kind === "sphere" ? 4 * (1 - Math.cos(Math.PI / sphereTessellation(part.steps).widthSegments)) : 0);
+
 /** A body in the world as a solid to ask "is this point in it"; a painted one with the colour of each of its faces. */
-function partColorSolid(world: MeshData, color: string, faceColors?: string[], tree = true): PartColorSolid {
+function partColorSolid(world: MeshData, color: string, faceColors?: string[], tree = true, coarse = 0): PartColorSolid {
   const { faces, vertices } = world;
   const positions = new Float32Array(faces.length * 9);
   for (let faceIndex = 0; faceIndex < faces.length; faceIndex += 1) {
@@ -4691,18 +4748,44 @@ function partColorSolid(world: MeshData, color: string, faceColors?: string[], t
   if (tree) computeBoundsTree.call(geometry, { targetLeafSize: 12 });
   const probe = new THREE.Mesh(geometry, new THREE.MeshBasicMaterial({ side: THREE.DoubleSide }));
   probe.raycast = acceleratedRaycast;
-  return { probe, box: geometry.boundingBox ?? new THREE.Box3(), color, ...(faceColors && faceColors.length === faces.length ? { faceColors } : {}) };
+  const box = geometry.boundingBox ?? new THREE.Box3();
+  const reach = coarse > 0 && !box.isEmpty() ? (coarse * Math.max(...box.getSize(new THREE.Vector3()).toArray())) / 2 : 0;
+  return { probe, box, color, ...(faceColors && faceColors.length === faces.length ? { faceColors } : {}), ...(reach > PAINTED_FACE_REACH ? { reach } : {}) };
 }
 
-/** The colour a part gives a point a hair inside one of its faces: a painted part's that of its face nearest to it. */
-function partColorAt(solid: PartColorSolid, point: THREE.Vector3): string {
+/** How far inside a face its part is looked for, mm. */
+const PART_COLOR_INSET = 0.02;
+/** How far a face may lie from a painted part's own one and still be it, mm. */
+const PAINTED_FACE_REACH = 0.05;
+const PAINTED_FACE_RAY = new THREE.Raycaster();
+
+/**
+ * The colour a part gives a face, `point` a hair inside its middle: a painted part's that of its own face lying there and
+ * turned the same way. With `facing`, a face that is none of the part's own (the wall a hole cut into it) has the body's
+ * colour, as in the view: given the nearest face's, the upper half of a bore took the colour painted round its rim.
+ */
+function partColorAt(solid: PartColorSolid, point: THREE.Vector3, facing?: THREE.Vector3): string {
   if (!solid.faceColors) return solid.color;
   const geometry = solid.probe.geometry as THREE.BufferGeometry & { boundsTree?: { closestPointToPoint(point: THREE.Vector3): { faceIndex: number } | null } };
-  const hit = geometry.boundsTree?.closestPointToPoint(point);
-  if (!hit) return solid.color;
   // The tree may lay its own index over the faces (one per face of the solid, three corners each): back to the face.
-  const face = geometry.index ? Math.floor(geometry.index.getX(hit.faceIndex * 3) / 3) : hit.faceIndex;
-  return solid.faceColors[face] ?? solid.color;
+  const colorOf = (at: number) => solid.faceColors![geometry.index ? Math.floor(geometry.index.getX(at * 3) / 3) : at] ?? solid.color;
+  if (!facing) {
+    const hit = geometry.boundsTree?.closestPointToPoint(point);
+    return hit ? colorOf(hit.faceIndex) : solid.color;
+  }
+  const reach = solid.reach ?? PAINTED_FACE_REACH;
+  const { ray } = PAINTED_FACE_RAY;
+  ray.origin.copy(point).addScaledVector(facing, PART_COLOR_INSET + reach);
+  ray.direction.copy(facing).negate();
+  PAINTED_FACE_RAY.far = 2 * reach;
+  const hits: THREE.Intersection[] = [];
+  solid.probe.raycast(PAINTED_FACE_RAY, hits);
+  let best: THREE.Intersection | null = null;
+  for (const hit of hits) {
+    if (!hit.face || hit.faceIndex === undefined || hit.faceIndex === null || Math.abs(hit.face.normal.dot(facing)) < 0.5) continue;
+    if (!best || Math.abs(hit.distance - reach) < Math.abs(best.distance - reach)) best = hit;
+  }
+  return best ? colorOf(best.faceIndex!) : solid.color;
 }
 
 const PART_COLOR_PROBE = new THREE.Vector3(0.5773, 0.5774, 0.5775).normalize();
@@ -4738,7 +4821,7 @@ export function exportFaceColors(mesh: MeshData, solids: PartColorSolid[], fallb
       continue;
     }
     normal.divideScalar(area);
-    point.addVectors(a, b).add(c).multiplyScalar(1 / 3).addScaledVector(normal, -0.02);
+    point.addVectors(a, b).add(c).multiplyScalar(1 / 3).addScaledVector(normal, -PART_COLOR_INSET);
     containing.length = 0;
     for (let solidIndex = 0; solidIndex < solids.length; solidIndex += 1) {
       const solid = solids[solidIndex];
@@ -4752,11 +4835,11 @@ export function exportFaceColors(mesh: MeshData, solids: PartColorSolid[], fallb
     // Flush faces of two parts: the kernel can lay one triangle over their overlap and one part's own ground. The part
     // covering all of it owns it, as in the view; between equals the first, the one higher in the Objects list (#2212).
     if (containing.length > 1) {
-      result[faceIndex] = partColorAt(ownerCoveringTriangle(containing, a, b, c, normal, 0.02, raycaster, bySolidOrder), point);
+      result[faceIndex] = partColorAt(ownerCoveringTriangle(containing, a, b, c, normal, 0.02, raycaster, bySolidOrder), point, normal);
       continue;
     }
     if (containing.length === 1) {
-      result[faceIndex] = partColorAt(containing[0], point);
+      result[faceIndex] = partColorAt(containing[0], point, normal);
       continue;
     }
     let best: PartColorSolid | null = null;
@@ -6923,6 +7006,16 @@ function measuredWith() {
   return `${manifoldRevision()}|${measuresStandIns() ? 1 : 0}|${textFontsLoaded() ? 1 : 0}|${fontChangeCount()}`;
 }
 
+/** A part as opening its group builds it, without the group's own turn, so it lies along the same axes as the part itself. */
+function openedUpright(part: WorkplaneShape, group: WorkplaneShape, stretch: readonly [number, number, number]): WorkplaneShape {
+  // Keep mixed-group hole semantics: restoreGroupedChildren only turns parts into holes when none of the group's children already cut as holes.
+  const inheritHole = Boolean(group.hole && !group.groupedShapes?.some(cutsAsHoleInGroup));
+  return restoreGroupedChildren({
+    ...group, hole: inheritHole, groupedShapes: [part], rotation: 0, rotationX: 0, rotationZ: 0, mirrorX: undefined, mirrorY: undefined, mirrorZ: undefined,
+    groupedBaseWidth: shapeWidth(group) / stretch[0], groupedBaseHeight: group.height / stretch[1], groupedBaseDepth: shapeDepth(group) / stretch[2],
+  })[0];
+}
+
 /**
  * How far a part opened out of a resized group is from what the group draws, as a share of the drawn volume or spread:
  * opened, a part takes the group's size by its own measures and keeps those it has in millimetres.
@@ -6933,13 +7026,7 @@ export function openedPartDeviation(part: WorkplaneShape, group: WorkplaneShape,
   const before = known.get(part);
   const using = `${measuredWith()}|${stretch[0]}|${stretch[1]}|${stretch[2]}`;
   if (before?.with === using) return before.deviation;
-  // Opened without the group's own turn, so both are measured along the same axes.
-  // Keep mixed-group hole semantics: restoreGroupedChildren only turns parts into holes when none of the group's children already cut as holes.
-  const inheritHole = Boolean(group.hole && !group.groupedShapes?.some(cutsAsHoleInGroup));
-  const [upright] = restoreGroupedChildren({
-    ...group, hole: inheritHole, groupedShapes: [part], rotation: 0, rotationX: 0, rotationZ: 0, mirrorX: undefined, mirrorY: undefined, mirrorZ: undefined,
-    groupedBaseWidth: shapeWidth(group) / stretch[0], groupedBaseHeight: group.height / stretch[1], groupedBaseDepth: shapeDepth(group) / stretch[2],
-  });
+  const upright = openedUpright(part, group, stretch);
   const drawn = meshMeasures(meshForShape(part), stretch);
   const own = meshMeasures(meshForShape(upright), [1, 1, 1]);
   const off = (value: number, wanted: number) => {
@@ -6950,6 +7037,39 @@ export function openedPartDeviation(part: WorkplaneShape, group: WorkplaneShape,
   const deviation = Math.max(off(own.volume, drawn.volume), ...drawn.spread.map((spread, axis) => off(own.spread[axis], spread)));
   known.set(part, { with: using, deviation });
   return deviation;
+}
+
+/**
+ * Whether a part opened out of a resized group has a surface further than `limit` (mm) from the one the group draws. What
+ * openedPartDeviation does not see: webs, holes or a slot that lie elsewhere, but take away as much as before.
+ */
+export function openedPartLiesElsewhere(part: WorkplaneShape, group: WorkplaneShape, stretch: readonly [number, number, number], limit: number): boolean {
+  const own = meshForShape(openedUpright(part, { ...group, x: 0, z: 0, elevation: 0 }, stretch));
+  const mesh = meshForShape(part);
+  const drawn: MeshData = { ...mesh, vertices: mesh.vertices.map(([x, y, z]) => [x * stretch[0], y * stretch[1], z * stretch[2]]) };
+  const near = (a: readonly number[], b: readonly number[]) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]) <= limit;
+  // Mostly the same triangles in the same order.
+  if (own.faces.length === drawn.faces.length
+    && own.faces.every((face, index) => face.every((corner, at) => near(own.vertices[corner], drawn.vertices[drawn.faces[index][at]])))) return false;
+  const point = new THREE.Vector3();
+  const target = { point: new THREE.Vector3(), distance: 0, faceIndex: 0 };
+  const strays = (from: MeshData, to: MeshData) => {
+    if (!from.faces.length || !to.faces.length) return from.faces.length !== to.faces.length;
+    const positions = new Float32Array(to.faces.length * 9);
+    to.faces.forEach((face, index) => face.forEach((corner, at) => positions.set(to.vertices[corner], index * 9 + at * 3)));
+    const geometry = new THREE.BufferGeometry();
+    geometry.setAttribute("position", new THREE.BufferAttribute(positions, 3));
+    const tree = new MeshBVH(geometry, { indirect: true });
+    // Corners, the middle of each side and of each face: a hole that moved within a flat face shows by its rim.
+    // Told a limit, the tree still hands out what it finds beyond it in the same leaf.
+    const off = (x: number, y: number, z: number) => (tree.closestPointToPoint(point.set(x, y, z), target, 0, limit)?.distance ?? Infinity) > limit;
+    return from.vertices.some(([x, y, z]) => off(x, y, z)) || from.faces.some((face) => {
+      const [a, b, c] = face.map((corner) => from.vertices[corner]);
+const midway = (p: readonly number[], q: readonly number[]) => off((p[0] + q[0]) / 2, (p[1] + q[1]) / 2, (p[2] + q[2]) / 2);
+      return off((a[0] + b[0] + c[0]) / 3, (a[1] + b[1] + c[1]) / 3, (a[2] + b[2] + c[2]) / 3) || midway(a, b) || midway(b, c) || midway(c, a);
+    });
+  };
+  return strays(own, drawn) || strays(drawn, own);
 }
 
 /** From which deviation on (openedPartDeviation) a group stretched evenly is cut as it is drawn: the STEP file and the edge tool then have its parts just as exact. */
@@ -7320,7 +7440,8 @@ function expandGroupsForBoolean(selection: WorkplaneShape[]): WorkplaneShape[] {
   return selection.filter(shownInCut).flatMap((shape) => {
     // A tapered, twisted or leaning group shapes its parts as one body: opened, the parts lost that shape in the cut.
     // So does one stretched unevenly over a turned part (groupCutsAsParts): opened, its hole was up to 40 % off what was drawn.
-    if (shape.importedMesh || shapeHasShapeDeform(shape) || (shape.groupOperation !== "bundle" && !groupCutsAsParts(shape))) {
+    // A turned carriage is joined level first (levelCarriageSolid).
+    if (shape.importedMesh || shapeHasShapeDeform(shape) || isTurnedCarriage(shape) || (shape.groupOperation !== "bundle" && !groupCutsAsParts(shape))) {
       return [shape];
     }
     return shape.groupedShapes?.length ? openedParts(shape) : [shape];
@@ -7590,7 +7711,7 @@ async function groupedShapeFromSelection(selected: WorkplaneShape[], triangleLim
   // A bundle's hole can sit in a bundle inside it, one level deeper than the selection is opened here: then the group
   // was made as a plain one and cut nothing, while a second bundle with its hole on top made the same group cut (#1528).
   const hasHole = booleanSelection.some((shape) => shape.hole) || selected.some(isBundleWithHole);
-  const hasImportedMesh = booleanSelection.some((shape) => Boolean(shape.importedMesh) && !stretchedTextBodies.has(shape));
+  const hasImportedMesh = booleanSelection.some((shape) => (Boolean(shape.importedMesh) && !stretchedTextBodies.has(shape)) || isTurnedCarriage(shape));
   const boxBooleanSelection = hasSolid && hasHole ? expandGroupsForBoxBoolean(selected) : [];
   // Der Boolesche Kern rechnet auf der geflachten Auswahl, aber das Ergebnis
   // soll trotzdem die urspruenglichen, ungeflachten Formen als seine
