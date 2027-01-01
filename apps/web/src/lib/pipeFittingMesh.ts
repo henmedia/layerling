@@ -149,7 +149,8 @@ function addEndProfile(
   return { rimRing: rings[0], bodyRing: rings[rings.length - 1] };
 }
 
-/** Stitches an open rim annulus between `outerRim` and `innerRim`.
+/**
+ * Stitches an open rim annulus between `outerRim` and `innerRim`.
  * Normal should point along `-axis` (out of the solid through the open end).
  * With `radU x radV = +axis`, `outerRim[k+1] - outerRim[k]` is `+d/dphi` and `innerRim[k] - outerRim[k]` is `-radial`.
  * `(+d/dphi) x (-radial) = +axis`, so to point along `-axis` we flip!
