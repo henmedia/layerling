@@ -788,7 +788,7 @@ Z方向に層として積み重ねたコピー（格子やリングの積み重�
 
 上に向かって細くなる塔にするには、中間部か頂部で{{ui:latticeTower.faceTop}}を{{ui:latticeTower.face}}より小さくします。その上のパーツでは、この値を{{ui:latticeTower.face}}にします。脚が 3 本の場合、このようなパーツの中心は上下にそろわないので、{{ui:mate.mode.point}}で組み合わせてください。
 
-{{ui:latticeTower.part}}の{{ui:latticeTower.wallBracket}}は塔を壁に固定します。2つのリングが2本の脚にはまり、2本のねじで帯板を壁に留めます。{{ui:latticeTower.reach}}は脚の中心までの距離です。寝かせたまま印刷します。取り付ける場所は2つの中間部がつながる所です。リングを上から脚に通し、それから次の中間部を載せてください。両方の{{ui:latticeTower.end}}の合計は{{ui:latticeTower.bracketHeight}}より大きくする必要があります。
+{{ui:latticeTower.part}}の{{ui:latticeTower.wallBracket}}は塔を壁に固定します。2つのリングが2本の脚にはまり、2本のねじで帯板を壁に留めます。{{ui:latticeTower.reach}}は脚の中心までの距離です。寝かせたまま印刷します。取り付ける場所は2つの中間部がつながる所です。リングを上から脚に通し、それから次の中間部を載せてください。両方の{{ui:latticeTower.end}}の合計は{{ui:latticeTower.bracketHeight}}より大きくする必要があります。上に向かって細くなる塔では、ブラケットの{{ui:latticeTower.face}}をその接続部での塔の値に合わせてください。リングがきついときは{{ui:latticeTower.play}}を大きくします。
 
 ## パイプクランプ
 

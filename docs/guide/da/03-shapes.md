@@ -790,7 +790,7 @@ For at samle delene i designet skal du justere dem efter deres midte og løfte h
 
 Skal masten blive smallere opad, så sæt {{ui:latticeTower.faceTop}} mindre end {{ui:latticeTower.face}} i en sektion eller en top. Den næste del ovenpå får så denne værdi som {{ui:latticeTower.face}}. Med tre ben ligger midten af sådanne dele ikke over hinanden, så sæt dem sammen med {{ui:mate.mode.point}}.
 
-{{ui:latticeTower.wallBracket}} under {{ui:latticeTower.part}} holder masten fast på en væg. De to ringe sidder om to ben, og to skruer holder listen på væggen. {{ui:latticeTower.reach}} måles til midten af benene. Det printes liggende fladt. Det hører til, hvor to sektioner mødes: skub ringene ned over benene ovenfra, og sæt så næste sektion på. {{ui:latticeTower.end}} for begge sektioner skal tilsammen være større end {{ui:latticeTower.bracketHeight}}.
+{{ui:latticeTower.wallBracket}} under {{ui:latticeTower.part}} holder masten fast på en væg. De to ringe sidder om to ben, og to skruer holder listen på væggen. {{ui:latticeTower.reach}} måles til midten af benene. Det printes liggende fladt. Det hører til, hvor to sektioner mødes: skub ringene ned over benene ovenfra, og sæt så næste sektion på. {{ui:latticeTower.end}} for begge sektioner skal tilsammen være større end {{ui:latticeTower.bracketHeight}}. Bliver masten smallere opad, skal beslaget have den værdi i {{ui:latticeTower.face}}, som masten har ved samlingen; sidder ringene for stramt, så gør {{ui:latticeTower.play}} større.
 
 ## Rørbøjle
 

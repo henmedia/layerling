@@ -788,7 +788,7 @@ Para montar as peças no projeto, alinhe-as pelo centro e levante cada uma até 
 
 Para uma torre que fica mais estreita para cima, defina em um módulo ou em um topo {{ui:latticeTower.faceTop}} menor que {{ui:latticeTower.face}}. A peça seguinte, acima, recebe então esse valor como {{ui:latticeTower.face}}. Com três pernas, os centros dessas peças não ficam um sobre o outro, então monte-as com {{ui:mate.mode.point}}.
 
-{{ui:latticeTower.wallBracket}} em {{ui:latticeTower.part}} prende a torre a uma parede. Os dois anéis ficam em volta de duas pernas, e dois parafusos prendem a barra à parede. {{ui:latticeTower.reach}} é medida até o centro das pernas. Ele é impresso deitado. O lugar dele é onde dois módulos se encontram: encaixe os anéis nas pernas por cima e depois coloque o módulo seguinte. {{ui:latticeTower.end}} dos dois módulos juntos precisa ser maior que {{ui:latticeTower.bracketHeight}}.
+{{ui:latticeTower.wallBracket}} em {{ui:latticeTower.part}} prende a torre a uma parede. Os dois anéis ficam em volta de duas pernas, e dois parafusos prendem a barra à parede. {{ui:latticeTower.reach}} é medida até o centro das pernas. Ele é impresso deitado. O lugar dele é onde dois módulos se encontram: encaixe os anéis nas pernas por cima e depois coloque o módulo seguinte. {{ui:latticeTower.end}} dos dois módulos juntos precisa ser maior que {{ui:latticeTower.bracketHeight}}. Se a torre fica mais estreita para cima, use em {{ui:latticeTower.face}} do suporte o valor que a torre tem nessa junção; se os anéis ficarem apertados, aumente {{ui:latticeTower.play}}.
 
 ## Abraçadeira de tubo
 

@@ -788,7 +788,7 @@ Pour assembler les pièces dans le modèle, alignez-les par leurs milieux et sou
 
 Pour un mât plus étroit vers le haut, réglez {{ui:latticeTower.faceTop}} plus petit que {{ui:latticeTower.face}}, dans un tronçon ou une tête. La pièce du dessus reprend alors cette valeur pour {{ui:latticeTower.face}}. Avec trois pieds, les milieux de ces pièces ne sont pas l'un au-dessus de l'autre : assemblez-les avec {{ui:mate.mode.point}}.
 
-{{ui:latticeTower.wallBracket}} dans {{ui:latticeTower.part}} fixe le mât à un mur. Ses deux anneaux entourent deux pieds et deux vis tiennent sa barrette au mur. {{ui:latticeTower.reach}} se mesure jusqu'au milieu des pieds. Il s'imprime à plat. Sa place est là où deux tronçons se rejoignent : enfilez les anneaux sur les pieds par le haut, puis posez le tronçon suivant. {{ui:latticeTower.end}} des deux tronçons doit au total dépasser {{ui:latticeTower.bracketHeight}}.
+{{ui:latticeTower.wallBracket}} dans {{ui:latticeTower.part}} fixe le mât à un mur. Ses deux anneaux entourent deux pieds et deux vis tiennent sa barrette au mur. {{ui:latticeTower.reach}} se mesure jusqu'au milieu des pieds. Il s'imprime à plat. Sa place est là où deux tronçons se rejoignent : enfilez les anneaux sur les pieds par le haut, puis posez le tronçon suivant. {{ui:latticeTower.end}} des deux tronçons doit au total dépasser {{ui:latticeTower.bracketHeight}}. Si le mât devient plus étroit vers le haut, donnez au support, dans {{ui:latticeTower.face}}, la valeur du mât à cet endroit ; si les anneaux serrent trop, augmentez {{ui:latticeTower.play}}.
 
 ## Collier de serrage
 

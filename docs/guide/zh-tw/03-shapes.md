@@ -788,7 +788,7 @@ layerling 的每個零件都從一個形狀開始。其餘一切都是由形狀�
 
 要讓塔架向上逐漸變窄，請在標準節或頂節中把 {{ui:latticeTower.faceTop}} 設得比 {{ui:latticeTower.face}} 小。上面的下一個部件再把這個值用作 {{ui:latticeTower.face}}。三條腿時，這些部件的中心並不上下對齊，所以請用 {{ui:mate.mode.point}} 把它們組合起來。
 
-{{ui:latticeTower.part}} 中的 {{ui:latticeTower.wallBracket}} 把塔架固定在牆上。兩個圓環套住兩條塔腿，兩顆螺絲把板條固定在牆上。{{ui:latticeTower.reach}} 量到塔腿的中心。它平放列印。它裝在兩節標準節相接的地方：先從上方把圓環套到塔腿上，再裝上下一節。兩節的 {{ui:latticeTower.end}} 加起來必須大於 {{ui:latticeTower.bracketHeight}}。
+{{ui:latticeTower.part}} 中的 {{ui:latticeTower.wallBracket}} 把塔架固定在牆上。兩個圓環套住兩條塔腿，兩顆螺絲把板條固定在牆上。{{ui:latticeTower.reach}} 量到塔腿的中心。它平放列印。它裝在兩節標準節相接的地方：先從上方把圓環套到塔腿上，再裝上下一節。兩節的 {{ui:latticeTower.end}} 加起來必須大於 {{ui:latticeTower.bracketHeight}}。如果塔架向上變窄，請把支架的 {{ui:latticeTower.face}} 設為塔架在該連接處的值；如果圓環太緊，請增大 {{ui:latticeTower.play}}。
 
 ## 管夾
 

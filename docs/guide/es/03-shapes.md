@@ -788,7 +788,7 @@ Para montar las piezas en el diseño, alinéalas por sus centros y sube cada una
 
 Para una torre que se estrecha hacia arriba, pon en un tramo o un remate {{ui:latticeTower.faceTop}} menor que {{ui:latticeTower.face}}. La pieza siguiente de encima toma entonces ese valor como {{ui:latticeTower.face}}. Con tres patas, los centros de esas piezas no quedan uno sobre otro, así que únelas con {{ui:mate.mode.point}}.
 
-{{ui:latticeTower.wallBracket}} en {{ui:latticeTower.part}} sujeta el mástil a una pared. Sus dos anillos rodean dos patas y dos tornillos fijan la pletina a la pared. {{ui:latticeTower.reach}} se mide hasta el centro de las patas. Se imprime tumbado. Va donde se unen dos tramos: mete los anillos por arriba en las patas y coloca después el tramo siguiente. {{ui:latticeTower.end}} de ambos tramos debe sumar más que {{ui:latticeTower.bracketHeight}}.
+{{ui:latticeTower.wallBracket}} en {{ui:latticeTower.part}} sujeta el mástil a una pared. Sus dos anillos rodean dos patas y dos tornillos fijan la pletina a la pared. {{ui:latticeTower.reach}} se mide hasta el centro de las patas. Se imprime tumbado. Va donde se unen dos tramos: mete los anillos por arriba en las patas y coloca después el tramo siguiente. {{ui:latticeTower.end}} de ambos tramos debe sumar más que {{ui:latticeTower.bracketHeight}}. Si la torre se estrecha hacia arriba, pon en {{ui:latticeTower.face}} del soporte el valor que tiene la torre en esa unión; si los anillos quedan demasiado justos, aumenta {{ui:latticeTower.play}}.
 
 ## Abrazadera de tubo
 

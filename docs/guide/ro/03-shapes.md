@@ -788,7 +788,7 @@ Ca să asamblezi piesele în proiect, aliniază-le după mijloc și ridică fiec
 
 Pentru un turn care se îngustează spre vârf, setează la un tronson sau la un vârf {{ui:latticeTower.faceTop}} mai mică decât {{ui:latticeTower.face}}. Următoarea piesă de deasupra preia apoi această valoare la {{ui:latticeTower.face}}. La trei picioare, centrele acestor piese nu se află unul deasupra altuia, așa că asamblează-le cu {{ui:mate.mode.point}}.
 
-{{ui:latticeTower.wallBracket}} la {{ui:latticeTower.part}} prinde turnul de un perete. Cele două inele cuprind două picioare, iar două șuruburi țin bara pe perete. {{ui:latticeTower.reach}} se măsoară până la mijlocul picioarelor. Se printează culcat. Locul lui este acolo unde se întâlnesc două tronsoane: trage inelele peste picioare de sus, apoi pune tronsonul următor. {{ui:latticeTower.end}} de la ambele tronsoane trebuie să fie împreună mai mare decât {{ui:latticeTower.bracketHeight}}.
+{{ui:latticeTower.wallBracket}} la {{ui:latticeTower.part}} prinde turnul de un perete. Cele două inele cuprind două picioare, iar două șuruburi țin bara pe perete. {{ui:latticeTower.reach}} se măsoară până la mijlocul picioarelor. Se printează culcat. Locul lui este acolo unde se întâlnesc două tronsoane: trage inelele peste picioare de sus, apoi pune tronsonul următor. {{ui:latticeTower.end}} de la ambele tronsoane trebuie să fie împreună mai mare decât {{ui:latticeTower.bracketHeight}}. Dacă turnul se îngustează spre vârf, dă suportului la {{ui:latticeTower.face}} valoarea pe care o are turnul în acel loc; dacă inelele intră prea strâns, mărește {{ui:latticeTower.play}}.
 
 ## Colier de țeavă
 

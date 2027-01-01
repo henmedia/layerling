@@ -788,7 +788,7 @@ Kun kokoat osat suunnitelmassa, tasaa ne keskikohtiensa mukaan ja nosta kutakin,
 
 Jos maston pitää kaveta ylöspäin, aseta masto-osassa tai huipussa {{ui:latticeTower.faceTop}} pienemmäksi kuin {{ui:latticeTower.face}}. Seuraava osa yläpuolella saa sitten tämän arvon kohtaan {{ui:latticeTower.face}}. Kolmella jalalla tällaisten osien keskikohdat eivät ole päällekkäin, joten kokoa ne tavalla {{ui:mate.mode.point}}.
 
-{{ui:latticeTower.wallBracket}} kohdassa {{ui:latticeTower.part}} kiinnittää maston seinään. Sen kaksi rengasta tulevat kahden jalan ympärille, ja kaksi ruuvia pitää listan seinässä. {{ui:latticeTower.reach}} mitataan jalkojen keskelle. Se tulostetaan makuullaan. Sen paikka on kahden masto-osan liitoskohdassa: pujota renkaat jalkoihin ylhäältä ja aseta sitten seuraava masto-osa. Molempien osien {{ui:latticeTower.end}} yhteensä on oltava suurempi kuin {{ui:latticeTower.bracketHeight}}.
+{{ui:latticeTower.wallBracket}} kohdassa {{ui:latticeTower.part}} kiinnittää maston seinään. Sen kaksi rengasta tulevat kahden jalan ympärille, ja kaksi ruuvia pitää listan seinässä. {{ui:latticeTower.reach}} mitataan jalkojen keskelle. Se tulostetaan makuullaan. Sen paikka on kahden masto-osan liitoskohdassa: pujota renkaat jalkoihin ylhäältä ja aseta sitten seuraava masto-osa. Molempien osien {{ui:latticeTower.end}} yhteensä on oltava suurempi kuin {{ui:latticeTower.bracketHeight}}. Jos masto kapenee ylöspäin, anna kiinnikkeelle kohdassa {{ui:latticeTower.face}} se arvo, joka mastolla on tässä liitoksessa; jos renkaat ovat liian tiukat, suurenna arvoa {{ui:latticeTower.play}}.
 
 ## Putkikiinnike
 

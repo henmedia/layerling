@@ -788,7 +788,7 @@ Um die Teile im Entwurf zusammenzusetzen, richte sie an ihren Mitten aus und heb
 
 Soll der Mast nach oben schmaler werden, stellst du bei einem Mastschuss oder einer Spitze {{ui:latticeTower.faceTop}} kleiner als {{ui:latticeTower.face}} ein. Das nächste Teil darüber bekommt diesen Wert dann als {{ui:latticeTower.face}}. Bei drei Beinen liegen die Mitten solcher Teile nicht übereinander, setze sie deshalb mit {{ui:mate.mode.point}} zusammen.
 
-{{ui:latticeTower.wallBracket}} bei {{ui:latticeTower.part}} hält den Mast an einer Wand. Die zwei Ringe sitzen um zwei Beine, und zwei Schrauben halten die Leiste an der Wand. {{ui:latticeTower.reach}} wird bis zur Mitte der Beine gemessen. Gedruckt wird sie flach liegend. Sie gehört dorthin, wo zwei Mastschüsse zusammenkommen: Schiebe die Ringe von oben über die Beine und setze dann den nächsten Mastschuss auf. {{ui:latticeTower.end}} beider Mastschüsse zusammen muss größer sein als {{ui:latticeTower.bracketHeight}}.
+{{ui:latticeTower.wallBracket}} bei {{ui:latticeTower.part}} hält den Mast an einer Wand. Die zwei Ringe sitzen um zwei Beine, und zwei Schrauben halten die Leiste an der Wand. {{ui:latticeTower.reach}} wird bis zur Mitte der Beine gemessen. Gedruckt wird sie flach liegend. Sie gehört dorthin, wo zwei Mastschüsse zusammenkommen: Schiebe die Ringe von oben über die Beine und setze dann den nächsten Mastschuss auf. {{ui:latticeTower.end}} beider Mastschüsse zusammen muss größer sein als {{ui:latticeTower.bracketHeight}}. Wird der Mast nach oben schmaler, gib der Halterung bei {{ui:latticeTower.face}} den Wert, den der Mast an dieser Stelle hat; sitzen die Ringe zu stramm, erhöhe {{ui:latticeTower.play}}.
 
 ## Rohrschelle
 

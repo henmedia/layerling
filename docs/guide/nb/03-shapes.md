@@ -788,7 +788,7 @@ For å sette delene sammen i designet justerer du dem etter midten og løfter hv
 
 Skal masten bli smalere oppover, setter du {{ui:latticeTower.faceTop}} mindre enn {{ui:latticeTower.face}} i en seksjon eller en topp. Den neste delen over får da denne verdien som {{ui:latticeTower.face}}. Med tre bein ligger ikke midten av slike deler over hverandre, så sett dem sammen med {{ui:mate.mode.point}}.
 
-{{ui:latticeTower.wallBracket}} under {{ui:latticeTower.part}} holder masten til en vegg. De to ringene sitter rundt to bein, og to skruer holder listen på veggen. {{ui:latticeTower.reach}} måles til midten av beina. Det skrives ut liggende flatt. Det hører hjemme der to seksjoner møtes: træ ringene ned over beina ovenfra, og sett så på neste seksjon. {{ui:latticeTower.end}} for begge seksjonene må til sammen være større enn {{ui:latticeTower.bracketHeight}}.
+{{ui:latticeTower.wallBracket}} under {{ui:latticeTower.part}} holder masten til en vegg. De to ringene sitter rundt to bein, og to skruer holder listen på veggen. {{ui:latticeTower.reach}} måles til midten av beina. Det skrives ut liggende flatt. Det hører hjemme der to seksjoner møtes: træ ringene ned over beina ovenfra, og sett så på neste seksjon. {{ui:latticeTower.end}} for begge seksjonene må til sammen være større enn {{ui:latticeTower.bracketHeight}}. Blir masten smalere oppover, gi veggfestet den verdien i {{ui:latticeTower.face}} som masten har ved skjøten; sitter ringene for stramt, øk {{ui:latticeTower.play}}.
 
 ## Rørklemme
 

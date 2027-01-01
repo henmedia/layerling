@@ -788,7 +788,7 @@ Untuk memasang bahagian dalam reka bentuk, jajarkan mengikut bahagian tengahnya 
 
 Untuk menara yang semakin sempit ke atas, tetapkan {{ui:latticeTower.faceTop}} lebih kecil daripada {{ui:latticeTower.face}} pada seksyen atau bahagian atas. Bahagian seterusnya di atasnya kemudian mengambil nilai ini sebagai {{ui:latticeTower.face}}. Dengan tiga kaki, titik tengah bahagian sebegini tidak bertindih, jadi pasangkannya dengan {{ui:mate.mode.point}}.
 
-{{ui:latticeTower.wallBracket}} di bawah {{ui:latticeTower.part}} memegang menara pada dinding. Dua gelangnya mengelilingi dua kaki, dan dua skru memegang jalurnya pada dinding. {{ui:latticeTower.reach}} diukur hingga ke tengah kaki. Ia dicetak secara baring. Tempatnya ialah di mana dua seksyen bertemu: masukkan gelang pada kaki dari atas, kemudian pasang seksyen seterusnya. Jumlah {{ui:latticeTower.end}} kedua-dua seksyen mesti lebih besar daripada {{ui:latticeTower.bracketHeight}}.
+{{ui:latticeTower.wallBracket}} di bawah {{ui:latticeTower.part}} memegang menara pada dinding. Dua gelangnya mengelilingi dua kaki, dan dua skru memegang jalurnya pada dinding. {{ui:latticeTower.reach}} diukur hingga ke tengah kaki. Ia dicetak secara baring. Tempatnya ialah di mana dua seksyen bertemu: masukkan gelang pada kaki dari atas, kemudian pasang seksyen seterusnya. Jumlah {{ui:latticeTower.end}} kedua-dua seksyen mesti lebih besar daripada {{ui:latticeTower.bracketHeight}}. Jika menara semakin sempit ke atas, tetapkan {{ui:latticeTower.face}} pendakap kepada nilai menara di sambungan itu; jika gelang terlalu ketat, tambahkan {{ui:latticeTower.play}}.
 
 ## Pengapit paip
 

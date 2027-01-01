@@ -788,7 +788,7 @@ Per montare le parti nel progetto, allineale al centro e solleva ognuna finché 
 
 Per un traliccio che si restringe verso l'alto, in un modulo o in una testa imposta {{ui:latticeTower.faceTop}} minore di {{ui:latticeTower.face}}. La parte successiva sopra prende poi questo valore come {{ui:latticeTower.face}}. Con tre gambe i centri di queste parti non stanno uno sopra l'altro, quindi uniscile con {{ui:mate.mode.point}}.
 
-{{ui:latticeTower.wallBracket}} in {{ui:latticeTower.part}} fissa il traliccio a un muro. I suoi due anelli stanno attorno a due gambe e due viti tengono la barra al muro. {{ui:latticeTower.reach}} si misura fino al centro delle gambe. Si stampa sdraiata. Va dove si incontrano due moduli: infila gli anelli sulle gambe dall'alto, poi monta il modulo successivo. {{ui:latticeTower.end}} dei due moduli insieme deve superare {{ui:latticeTower.bracketHeight}}.
+{{ui:latticeTower.wallBracket}} in {{ui:latticeTower.part}} fissa il traliccio a un muro. I suoi due anelli stanno attorno a due gambe e due viti tengono la barra al muro. {{ui:latticeTower.reach}} si misura fino al centro delle gambe. Si stampa sdraiata. Va dove si incontrano due moduli: infila gli anelli sulle gambe dall'alto, poi monta il modulo successivo. {{ui:latticeTower.end}} dei due moduli insieme deve superare {{ui:latticeTower.bracketHeight}}. Se il traliccio si restringe verso l'alto, imposta in {{ui:latticeTower.face}} del supporto il valore che il traliccio ha in quel punto; se gli anelli sono troppo stretti, aumenta {{ui:latticeTower.play}}.
 
 ## Fascetta per tubo
 

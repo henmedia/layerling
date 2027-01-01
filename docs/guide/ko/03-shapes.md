@@ -788,7 +788,7 @@ Z 방향으로 층층이 쌓은 복사본(격자나 링 더미 등)은 표면 �
 
 위로 갈수록 좁아지는 탑을 만들려면 중간 구간이나 상단 구간에서 {{ui:latticeTower.faceTop}} 값을 {{ui:latticeTower.face}} 값보다 작게 하세요. 그 위의 다음 부품에는 이 값을 {{ui:latticeTower.face}} 값으로 넣습니다. 다리가 세 개이면 이런 부품들의 중심이 위아래로 겹치지 않으므로 {{ui:mate.mode.point}} 기능으로 맞추세요.
 
-{{ui:latticeTower.part}}의 {{ui:latticeTower.wallBracket}}은 탑을 벽에 고정합니다. 고리 두 개가 다리 두 개를 감싸고, 나사 두 개가 띠판을 벽에 고정합니다. {{ui:latticeTower.reach}}는 다리 가운데까지 잽니다. 눕혀서 출력합니다. 두 구간이 만나는 곳에 끼웁니다. 고리를 위에서 다리에 끼운 다음 다음 구간을 올리세요. 두 구간의 {{ui:latticeTower.end}} 값을 합한 것이 {{ui:latticeTower.bracketHeight}}보다 커야 합니다.
+{{ui:latticeTower.part}}의 {{ui:latticeTower.wallBracket}}은 탑을 벽에 고정합니다. 고리 두 개가 다리 두 개를 감싸고, 나사 두 개가 띠판을 벽에 고정합니다. {{ui:latticeTower.reach}}는 다리 가운데까지 잽니다. 눕혀서 출력합니다. 두 구간이 만나는 곳에 끼웁니다. 고리를 위에서 다리에 끼운 다음 다음 구간을 올리세요. 두 구간의 {{ui:latticeTower.end}} 값을 합한 것이 {{ui:latticeTower.bracketHeight}}보다 커야 합니다. 위로 갈수록 좁아지는 탑에서는 브래킷의 {{ui:latticeTower.face}} 값을 그 이음매에서의 탑 값과 같게 하세요. 고리가 빡빡하면 {{ui:latticeTower.play}} 값을 늘리세요.
 
 ## 파이프 클램프
 
