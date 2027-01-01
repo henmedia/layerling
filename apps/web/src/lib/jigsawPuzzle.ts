@@ -552,14 +552,14 @@ function cutExactPieces(
   const breps: (string | null)[] = layout.pieces.map(() => null);
   const until = performance.now() + EXACT_BUDGET_MS;
   const start = kernel.checkpoint();
-  const laid = bodies.map((body) => transform(kernel, body, rowsIntoPlate(frame)));
-  const boxes = laid.map((body) => kernel.getBoundingBox(body));
-  const middle = (piece: JigsawLayout["pieces"][number]) => {
-    const xs = piece.polygons[0].map((p) => p[0]);
-    const ys = piece.polygons[0].map((p) => p[1]);
-    return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
-  };
   try {
+    const laid = bodies.map((body) => transform(kernel, body, rowsIntoPlate(frame)));
+    const boxes = laid.map((body) => kernel.getBoundingBox(body));
+    const middle = (piece: JigsawLayout["pieces"][number]) => {
+      const xs = piece.polygons[0].map((p) => p[0]);
+      const ys = piece.polygons[0].map((p) => p[1]);
+      return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
+    };
     layout.regions.forEach((region, index) => {
       const here = layout.pieces.map((piece, i) => ({ i, box: middle(piece), piece })).filter(({ piece }) => piece.region === index);
       if (!here.length || performance.now() > until) return;
