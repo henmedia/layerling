@@ -914,7 +914,7 @@ export function ToolInsertPanel({ workspace, projectId = null, editing = null, s
       {kept?.rings.length ? <path className="tool-insert-pocket" d={pocketPathData(kept)} data-testid="tool-insert-pocket" pointerEvents="none" /> : null}
       {droppedRings.length ? <path className="tool-insert-pocket dropped" d={pocketPathData({ rings: droppedRings })} data-testid="tool-insert-pocket-dropped" pointerEvents="none" /> : null}
       {clashing.rings.length ? <path className="tool-insert-pocket clash" d={pocketPathData(clashing)} data-testid="tool-insert-pocket-clash" pointerEvents="none" /> : null}
-      {testWanted?.pockets.length && kept ? <path className="tool-insert-pocket labelled" d={pocketPathData({ rings: testWanted.pockets.map((index) => kept.rings[index]) })} data-testid="tool-insert-pocket-tested" pointerEvents="none" /> : null}
+      {testWanted?.part !== "edge" && testWanted?.pockets.length && kept ? <path className="tool-insert-pocket labelled" d={pocketPathData({ rings: testWanted.pockets.map((index) => kept.rings[index]) })} data-testid="tool-insert-pocket-tested" pointerEvents="none" /> : null}
       {labelFocus && kept?.rings.includes(labelFocus) ? <path className="tool-insert-pocket labelled" d={pocketPathData({ rings: [labelFocus] })} data-testid="tool-insert-pocket-labelled" pointerEvents="none" /> : null}
       {numbered.length > 1 ? numbered.map(({ spot }, index) => (
         <text key={index} className="tool-insert-number" x={spot.x} y={spot.y} fontSize={numberSize} textAnchor="middle" dominantBaseline="central" pointerEvents="none" aria-hidden="true">{index + 1}</text>
