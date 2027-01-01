@@ -1,5 +1,6 @@
 "use client";
 
+import { holdPageZoom } from "@/lib/holdPageZoom";
 import { useEffect, useLayoutEffect, useRef, useState, type MutableRefObject, type PointerEvent as ReactPointerEvent, type WheelEvent as ReactWheelEvent } from "react";
 import { capturePointer, dragHeldByAnotherPointer } from "@/lib/pointerCapture";
 import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp } from "lucide-react";
@@ -44,6 +45,8 @@ function* stateShownShapes(state: ThreeState): Iterable<WorkplaneShape> {
 export function ViewScrollbars({ threeRef }: { threeRef: MutableRefObject<ThreeState | null> }) {
   useLanguage();
   const root = useRef<HTMLDivElement>(null);
+  // The bars lie beside the working area, not in it: Ctrl and the wheel over them must not zoom the page either.
+  useEffect(() => holdPageZoom(() => root.current), []);
   const thumbX = useRef<HTMLDivElement>(null);
   const thumbY = useRef<HTMLDivElement>(null);
   const trackX = useRef<HTMLDivElement>(null);

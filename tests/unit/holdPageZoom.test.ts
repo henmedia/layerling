@@ -12,7 +12,7 @@ afterEach(() => {
 });
 
 function setUp() {
-  document.body.innerHTML = `<div id="ribbon"></div><section id="area"><canvas></canvas><button><span>12.00</span></button><input /></section>`;
+  document.body.innerHTML = `<div id="ribbon"></div><section id="area"><canvas></canvas><button><span>12.00</span></button><input data-wheel-step="length" /><input type="checkbox" /></section>`;
   stop = holdPageZoom(() => document.getElementById("area"));
 }
 
@@ -35,12 +35,19 @@ describe("the browser's zoom over a working area", () => {
     expect(turn("#area span")).toBe(true);
   });
 
-  it("leaves the wheel without Ctrl, the rest of the page, the canvas and number fields alone", () => {
+  it("is refused over a measurement field that was not clicked into, and over a checkbox", () => {
+    setUp();
+    expect(turn('#area input[data-wheel-step]')).toBe(true);
+    expect(turn('#area input[type="checkbox"]')).toBe(true);
+  });
+
+  it("leaves the wheel without Ctrl, the rest of the page, the canvas and the field clicked into alone", () => {
     setUp();
     expect(turn("#area span", {})).toBe(false);
     expect(turn("#ribbon")).toBe(false);
     expect(turn("#area canvas")).toBe(false);
-    expect(turn("#area input")).toBe(false);
+    document.querySelector<HTMLInputElement>("#area input[data-wheel-step]")!.focus();
+    expect(turn("#area input[data-wheel-step]")).toBe(false);
   });
 
   it("ends with its cleanup", () => {

@@ -31,7 +31,8 @@ export function steppedFieldText(text: string, notches: number, step: number, ke
   return text.includes(",") && !text.includes(".") ? shown.replace(".", ",") : shown;
 }
 
-function wheelableField(target: EventTarget | null): HTMLInputElement | null {
+/** The focused field a notch of the wheel steps, or null. */
+export function wheelableField(target: EventTarget | null): HTMLInputElement | null {
   if (!(target instanceof HTMLInputElement) || target.disabled || target.readOnly) return null;
   if (target.ownerDocument.activeElement !== target) return null;
   if (target.dataset.wheelStep !== undefined) return target;
