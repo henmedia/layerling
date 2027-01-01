@@ -1,25 +1,27 @@
 import { MAX_SHELL_INSERT_KNOB_SIZE, MIN_SHELL_INSERT_KNOB_SIZE, SHELL_INSERT_FRONT_KINDS, SHELL_INSERT_KNOB_KINDS, SHELL_INSERT_KNOB_SIZE, type ShellInsertFrontKind, type ShellInsertKnobKind } from "@/lib/shellInsert";
 import { SHELL_RAIL_KINDS, SHELL_RAIL_SIZE, clampShellRailSize, type ShellRailKind } from "@/lib/shellRailLimits";
 import { shellShelfEntry } from "@/lib/shellShelfLimits";
+import type { MagnetPocketShape } from "@/lib/magnetPocketLimits";
 import type { ShellSide } from "@/types/layerling";
-import { DEFAULT_GRIDFINITY_DIVIDER_THICKNESS, GRIDFINITY_BASEPLATE_HEIGHT, GRIDFINITY_MAGNET_DEPTH, GRIDFINITY_DRAWER_CLEARANCE, GRIDFINITY_FLOOR, GRIDFINITY_GRID, MAX_GRIDFINITY_DIVIDER_THICKNESS, MIN_GRIDFINITY_DIVIDER_HEIGHT, MIN_GRIDFINITY_DIVIDER_THICKNESS } from "@/lib/gridfinityGeometry";
+import { DEFAULT_GRIDFINITY_DIVIDER_THICKNESS, DEFAULT_GRIDFINITY_MAGNET, GRIDFINITY_BASEPLATE_HEIGHT, GRIDFINITY_MAGNET_DEPTH, GRIDFINITY_DRAWER_CLEARANCE, GRIDFINITY_FLOOR, GRIDFINITY_GRID, GRIDFINITY_MAGNET_GAPS, MAX_GRIDFINITY_DIVIDER_THICKNESS, MIN_GRIDFINITY_DIVIDER_HEIGHT, MIN_GRIDFINITY_DIVIDER_THICKNESS, gridfinityMagnetHole, type GridfinityMagnetFields } from "@/lib/gridfinityGeometry";
 
 /* What the Gridfinity floor, the fit to the grid and the dividers of a hollowed box offer; no kernel in here, so the panel can use it. */
 
 /** The floor of the box up to the top of the baseplate's sockets: the sockets' depth and the closed floor under them, in mm. */
 export const SHELL_GRID_FLOOR = GRIDFINITY_BASEPLATE_HEIGHT + GRIDFINITY_FLOOR;
 /**
- * The floor with magnet holes (Discussion #1693): four 6.5 x 2.4 mm holes under each socket, where a bin's own magnets
- * sit (13 mm from the cell's middle each way), with the closed floor still under them, so the floor is that much thicker.
+ * The floor with magnet holes (Discussion #1693): four under each socket, where a bin's own magnets sit (13 mm from the
+ * cell's middle each way), with the closed floor still under them, so the floor is thicker by their depth, 2.4 mm unless
+ * the magnet is another (Discussion #2987). With screw holes the floor is never under 8.6 mm.
  */
-export function shellGridFloor(grid: Pick<ShellGrid, "magnets" | "screws"> | null | undefined) {
-  return SHELL_GRID_FLOOR + (grid?.magnets || grid?.screws ? GRIDFINITY_MAGNET_DEPTH : 0);
+export function shellGridFloor(grid: Pick<ShellGrid, "magnets" | "magnet" | "screws"> | null | undefined) {
+  return SHELL_GRID_FLOOR + Math.max(grid?.magnets ? shellGridMagnetHole(grid.magnet).depth : 0, grid?.screws ? GRIDFINITY_MAGNET_DEPTH : 0);
 }
 /**
  * The screw holes of the floor (Discussion #1693), to screw the box down in a drawer or onto a board: one through the
  * middle of each socket, wide enough for a 4 mm countersunk screw, and sunk at 45 degrees so the head lies level with
- * the socket's bottom and a bin still stands in it. The floor is as thick as with magnet holes, which leaves the
- * straight part of the hole under the head; the two go together, as the magnets sit 13 mm from the middle.
+ * the socket's bottom and a bin still stands in it. The floor is at least 8.6 mm thick, which leaves the straight
+ * part of the hole under the head; the two go together, as the magnets sit 13 mm from the middle.
  */
 export const SHELL_GRID_SCREW_DIAMETER = 4.5;
 export const SHELL_GRID_SCREW_HEAD = 8.5;
@@ -44,7 +46,30 @@ export const MIN_SHELL_DIVIDER_HEIGHT = MIN_GRIDFINITY_DIVIDER_HEIGHT;
 /** Evenly spaced walls each way; 30 by 30 still builds well inside the shell's 60 s, 40 by 40 does not. */
 export const MAX_SHELL_DIVIDERS = 30;
 
-export type ShellGrid = { cells: number; fit: boolean; magnets?: boolean; screws?: boolean };
+/** The magnet the floor's holes are for (Discussion #2987), as a baseplate's: what is left out is the 6 x 2 in a round hole. */
+export type ShellGridMagnet = { diameter?: number; height?: number; gap?: number; shape?: MagnetPocketShape };
+export type ShellGrid = { cells: number; fit: boolean; magnets?: boolean; magnet?: ShellGridMagnet; screws?: boolean };
+
+/** The floor's magnet in the fields of a Gridfinity baseplate, whose sockets and limits the floor has. */
+export function shellGridMagnetFields(magnet: ShellGridMagnet | null | undefined): GridfinityMagnetFields {
+  return { gridfinityType: "baseplate", gridfinityMagnetDiameter: magnet?.diameter, gridfinityMagnetHeight: magnet?.height, gridfinityMagnetGap: magnet?.gap, gridfinityMagnetShape: magnet?.shape };
+}
+export function shellGridMagnetHole(magnet: ShellGridMagnet | null | undefined) {
+  return gridfinityMagnetHole(shellGridMagnetFields(magnet));
+}
+
+/** The floor's magnet as stored: only what differs from the 6 x 2 in a round hole, undefined when nothing does. */
+export function normalizeShellGridMagnet(value: unknown): ShellGridMagnet | undefined {
+  if (!value || typeof value !== "object") return undefined;
+  const { shape, diameter, height, gap } = shellGridMagnetHole(value);
+  const magnet: ShellGridMagnet = {
+    ...(diameter !== DEFAULT_GRIDFINITY_MAGNET.diameter ? { diameter } : {}),
+    ...(height !== DEFAULT_GRIDFINITY_MAGNET.height ? { height } : {}),
+    ...(gap !== GRIDFINITY_MAGNET_GAPS[shape] ? { gap } : {}),
+    ...(shape !== "round" ? { shape } : {}),
+  };
+  return Object.keys(magnet).length > 0 ? magnet : undefined;
+}
 /**
  * A divider set by hand: it runs along the width ("x") or the depth ("z") of
  * the box's inside, `at`, `from` and `to` in mm from the left and the back of the inside, and with `slant` its end lies
@@ -87,7 +112,7 @@ export const MAX_SHELL_SCOOPS = 240;
 export const SCOOPS_FAILED_MESSAGE = "The finger scoops could not be built on this body: none lies in a compartment or has room there. Remove them or set them again.";
 
 export const GRID_NEEDS_TOP_MESSAGE = "A Gridfinity floor needs a body hollowed with only its top open.";
-export const GRID_TOO_LOW_MESSAGE = "The body is too low for a Gridfinity floor: the floor takes 6.2 mm and the cavity needs 3 mm above it.";
+export const GRID_TOO_LOW_MESSAGE = "The body is too low for a Gridfinity floor: the floor takes at least 6.2 mm and the cavity needs 3 mm above it.";
 export const GRID_NO_CELL_MESSAGE = "Not even one whole Gridfinity cell fits into the inside of this box.";
 export const GRID_FAILED_MESSAGE = "The Gridfinity floor could not be built on this body. Switch it off or choose another wall.";
 export const DIVIDERS_NEEDS_TOP_MESSAGE = "Dividers need a body hollowed with only its top open.";
@@ -100,12 +125,28 @@ export function clampShellCount(value: unknown, max: number) {
   return Math.min(max, Math.max(0, n));
 }
 
+/** The Gridfinity floor of a body hollowed before, as the Hollow panel's settings start with it. */
+export function shellGridToolSettings(grid: Partial<ShellGrid> & Pick<ShellGrid, "cells">) {
+  return { gridCells: grid.cells, gridFit: grid.fit === true, gridMagnets: grid.magnets === true, ...(grid.magnet ? { gridMagnet: grid.magnet } : {}), gridScrews: grid.screws === true };
+}
+
+/** The floor's magnet by the names hollow_object takes it. */
+export function mcpShellGridMagnetParams(magnet: ShellGridMagnet | null | undefined) {
+  return {
+    ...(magnet?.diameter !== undefined ? { gridMagnetDiameter: magnet.diameter } : {}),
+    ...(magnet?.height !== undefined ? { gridMagnetHeight: magnet.height } : {}),
+    ...(magnet?.gap !== undefined ? { gridMagnetGap: magnet.gap } : {}),
+    ...(magnet?.shape !== undefined ? { gridMagnetShape: magnet.shape } : {}),
+  };
+}
+
 /** The Gridfinity floor as stored: null when off. */
 export function normalizeShellGrid(value: unknown): ShellGrid | null {
   if (!value || typeof value !== "object") return null;
-  const { cells, fit, magnets, screws } = value as Record<string, unknown>;
+  const { cells, fit, magnets, magnet, screws } = value as Record<string, unknown>;
+  const own = magnets === true ? normalizeShellGridMagnet(magnet) : undefined;
   const count = clampShellCount(cells, MAX_SHELL_GRID_CELLS);
-  return count > 0 ? { cells: count, fit: fit === true, ...(magnets === true ? { magnets: true } : {}), ...(screws === true ? { screws: true } : {}) } : null;
+  return count > 0 ? { cells: count, fit: fit === true, ...(magnets === true ? { magnets: true } : {}), ...(own ? { magnet: own } : {}), ...(screws === true ? { screws: true } : {}) } : null;
 }
 
 /** The dividers as stored: null when there are none. */

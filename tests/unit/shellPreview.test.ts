@@ -45,6 +45,8 @@ describe("shellPreviewKey", () => {
       shellPreviewKey("body-1", { ...settings, gridCells: 4 }),
       shellPreviewKey("body-1", { ...settings, gridCells: 4, gridFit: true }),
       shellPreviewKey("body-1", { ...settings, gridCells: 4, gridMagnets: true }),
+      shellPreviewKey("body-1", { ...settings, gridCells: 4, gridMagnets: true, gridMagnet: { diameter: 5 } }),
+      shellPreviewKey("body-1", { ...settings, gridCells: 4, gridScrews: true }),
       shellPreviewKey("body-1", { ...settings, gridCells: 4, gridColumns: 2, gridRows: 3 }),
       shellPreviewKey("body-1", { ...settings, dividers: { x: 1, z: 2 } }),
       shellPreviewKey("body-1", { ...settings, shelf: 2 }),

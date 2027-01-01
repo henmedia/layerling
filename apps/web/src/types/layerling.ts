@@ -975,8 +975,16 @@ export type ShapeCustomization = {
   gridfinityType?: GridfinityType;
   /** Gridfinity bin: the stacking lip on top of the wall; missing means on. */
   gridfinityLip?: boolean;
-  /** Gridfinity bin: holes for 6 x 2 mm magnets under each foot. */
+  /** Gridfinity bin or baseplate: magnet holes under each foot or in each socket, for 6 x 2 mm unless the magnet is set below. */
   gridfinityMagnets?: boolean;
+  /** Gridfinity bin or baseplate with magnets: the magnet's diameter in mm (Discussion #2987); missing means 6. */
+  gridfinityMagnetDiameter?: number;
+  /** Gridfinity bin or baseplate with magnets: the magnet's height in mm, the hole 0.4 mm deeper; missing means 2. */
+  gridfinityMagnetHeight?: number;
+  /** Gridfinity bin or baseplate with magnets: the play round the magnet in mm on each side, below 0 for a press fit; missing means 0.25 in a round hole and -0.05 in a six-sided one. */
+  gridfinityMagnetGap?: number;
+  /** Gridfinity bin or baseplate with magnets: round holes, or six-sided ones the magnet touches on the flat sides; missing means round. */
+  gridfinityMagnetShape?: "round" | "hex";
   /** Gridfinity bin: the size counts cells of 21 mm, each with a foot, four to a baseplate's socket; missing means the 42 mm grid. */
   gridfinityHalfGrid?: boolean;
   /** Gridfinity baseplate: up to 16 units across and deep instead of 6, for print beds over 256 mm (#1061, Discussion #2663); missing means 6. */
@@ -1982,7 +1990,7 @@ export type EdgeTreatmentFeature = {
   /** Only with `shellStack`: the foot hollow (the floor on the plate) instead of solid, and a grip recess `grip` mm wide, `gripDepth` deep, at the front of the bottom. */
   shellStackFoot?: { hollow?: boolean; grip?: number; gripDepth?: number };
   /** Only for "shell" with the top open: a Gridfinity baseplate in the floor with at most `cells` cells; with `fit` the walls are thickened to the cells. */
-  shellGrid?: { cells: number; fit?: boolean; magnets?: boolean; screws?: boolean };
+  shellGrid?: { cells: number; fit?: boolean; magnets?: boolean; magnet?: { diameter?: number; height?: number; gap?: number; shape?: "round" | "hex" }; screws?: boolean };
   /** Only for "shell" with the top open: this many dividers across (x) and along (z) the inside, evenly spaced. */
   shellDividers?: { x: number; z: number; height?: number; thickness?: number; manual?: boolean; walls?: { dir: "x" | "z"; at: number; from: number; to: number; slant?: number }[]; angle?: number; scoops?: { x: number; z: number; side: "front" | "back" | "left" | "right" }[]; scoopRadius?: number; pockets?: { points: { x: number; z: number }[]; depth: number }[]; pocketFill?: number; insert?: boolean; insertPlay?: number; insertKnob?: "knob" | "bar" | "bow" | "cup" | "notch"; insertKnobSize?: number; insertRails?: "under" | "sides"; insertRailSize?: number; insertFront?: "flat" | "bevel" | "frame" };
   /** Only for "shell" with the top open (#1663): the width in mm of a ledge round the inside of the wall for a plate to rest on; missing means none. */
@@ -3050,8 +3058,16 @@ export type WorkplaneShape = {
   gridfinityType?: GridfinityType;
   /** Gridfinity bin: the stacking lip on top of the wall; missing means on. */
   gridfinityLip?: boolean;
-  /** Gridfinity bin: holes for 6 x 2 mm magnets under each foot. */
+  /** Gridfinity bin or baseplate: magnet holes under each foot or in each socket, for 6 x 2 mm unless the magnet is set below. */
   gridfinityMagnets?: boolean;
+  /** Gridfinity bin or baseplate with magnets: the magnet's diameter in mm (Discussion #2987); missing means 6. */
+  gridfinityMagnetDiameter?: number;
+  /** Gridfinity bin or baseplate with magnets: the magnet's height in mm, the hole 0.4 mm deeper; missing means 2. */
+  gridfinityMagnetHeight?: number;
+  /** Gridfinity bin or baseplate with magnets: the play round the magnet in mm on each side, below 0 for a press fit; missing means 0.25 in a round hole and -0.05 in a six-sided one. */
+  gridfinityMagnetGap?: number;
+  /** Gridfinity bin or baseplate with magnets: round holes, or six-sided ones the magnet touches on the flat sides; missing means round. */
+  gridfinityMagnetShape?: "round" | "hex";
   /** Gridfinity bin: the size counts cells of 21 mm, each with a foot, four to a baseplate's socket; missing means the 42 mm grid. */
   gridfinityHalfGrid?: boolean;
   /** Gridfinity baseplate: up to 16 units across and deep instead of 6, for print beds over 256 mm (#1061, Discussion #2663); missing means 6. */

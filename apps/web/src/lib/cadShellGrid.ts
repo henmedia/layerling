@@ -1,7 +1,8 @@
 import type { OcctKernel, ShapeHandle, Vec3 } from "occt-wasm";
 import { block, rimFaces, tracking } from "@/lib/cadLid";
 import { isKernelMemoryFault } from "@/lib/kernelFault";
-import { GRIDFINITY_BASEPLATE_HEIGHT, GRIDFINITY_BASEPLATE_RADIUS, GRIDFINITY_GRID, GRIDFINITY_MAGNET_DEPTH, GRIDFINITY_MAGNET_DIAMETER, GRIDFINITY_MAGNET_OFFSET, GRIDFINITY_SOCKET, gridfinityDividerHeightTop, gridfinityOutlineCells } from "@/lib/gridfinityGeometry";
+import { GRIDFINITY_BASEPLATE_HEIGHT, GRIDFINITY_BASEPLATE_RADIUS, GRIDFINITY_GRID, GRIDFINITY_MAGNET_OFFSET, GRIDFINITY_SOCKET, gridfinityDividerHeightTop, gridfinityOutlineCells } from "@/lib/gridfinityGeometry";
+import { magnetHoleSolid } from "@/lib/gridfinitySolid";
 import {
   DIVIDERS_FAILED_MESSAGE,
   DIVIDERS_NEEDS_TOP_MESSAGE,
@@ -14,6 +15,7 @@ import {
   SCOOPS_FAILED_MESSAGE,
   POCKETS_FAILED_MESSAGE,
   shellGridFloor,
+  shellGridMagnetHole,
   SHELL_GRID_SCREW_DIAMETER,
   SHELL_GRID_SCREW_HEAD,
   SHELL_GRID_SCREW_SINK,
@@ -184,9 +186,10 @@ export function shellGridSolid(kernel: OcctKernel, original: ShapeHandle, shelle
     body = cad.cutAll(body, cells.map((cell) => socketCutter(cad, cell, socketBottom)));
     if (grid.magnets) {
       // Four magnet holes under each socket, as under a bin's feet, reaching a little into the socket so they open cleanly.
+      const magnet = shellGridMagnetHole(grid.magnet);
+      const hole = cad.transform(magnetHoleSolid(cad, (shape) => shape, magnet, magnet.depth + PAST), Z_TO_Y_UP);
       const holes = cells.flatMap((cell) => [-1, 1].flatMap((sx) => [-1, 1].map((sz) => cad.translate(
-        cad.transform(cad.makeCylinder(GRIDFINITY_MAGNET_DIAMETER / 2, GRIDFINITY_MAGNET_DEPTH + PAST), Z_TO_Y_UP),
-        cell.x + sx * GRIDFINITY_MAGNET_OFFSET, socketBottom - GRIDFINITY_MAGNET_DEPTH, cell.z + sz * GRIDFINITY_MAGNET_OFFSET,
+        hole, cell.x + sx * GRIDFINITY_MAGNET_OFFSET, socketBottom - magnet.depth, cell.z + sz * GRIDFINITY_MAGNET_OFFSET,
       ))));
       body = cad.cutAll(body, holes);
     }

@@ -14,8 +14,6 @@ import {
   GRIDFINITY_LABEL_TEXT_HEIGHT,
   GRIDFINITY_LABEL_TEXT_SINK,
   GRIDFINITY_LEDGE_INSET,
-  GRIDFINITY_MAGNET_DEPTH,
-  GRIDFINITY_MAGNET_DIAMETER,
   GRIDFINITY_SOCKET,
   type GridfinityCompartmentPieces,
   type GridfinityLabelCornerShape,
@@ -25,6 +23,7 @@ import {
   type GridfinityLabelWedge,
   type GridfinityLipStopper,
   type GridfinityLipStoppers,
+  type GridfinityMagnetHole,
   type GridfinityNotch,
   type GridfinityOpeningInside,
   type GridfinityOverhangBox,
@@ -276,7 +275,7 @@ function binSolid(cad: OcctKernel, own: OwnShape, plan: GridfinityPlan, scoops: 
     bodyVolume = null;
   }
   if (plan.magnetHoles.length > 0) {
-    const holeCylinder = own(cad.makeCylinder(GRIDFINITY_MAGNET_DIAMETER / 2, GRIDFINITY_MAGNET_DEPTH + PAST));
+    const holeCylinder = magnetHoleSolid(cad, own, plan.magnet, plan.magnet.depth + PAST);
     const holes = plan.magnetHoles.map((hole) => own(cad.translate(holeCylinder, hole.x, -hole.z, -PAST)));
     body = oneSolid(cad, own, own(cad.cutAll(body, holes)), "bin");
     bodyVolume = null;
@@ -426,8 +425,8 @@ function baseplateSolid(cad: OcctKernel, own: OwnShape, plan: GridfinityPlan) {
   const sockets = plan.cells.map((cell) => steppedSolid(cad, own, cell.x, cell.z, half, half, GRIDFINITY_BASEPLATE_RADIUS, steps));
   // Half cells in the padding (Discussion #2078): the same socket in a cell of 21 mm.
   const halfSockets = plan.halfCells.map((cell) => steppedSolid(cad, own, cell.x, cell.z, half / 2, half / 2, GRIDFINITY_BASEPLATE_RADIUS, steps));
-  const holeCylinder = plan.magnetHoles.length > 0 ? own(cad.makeCylinder(GRIDFINITY_MAGNET_DIAMETER / 2, canGlueGrid ? GRIDFINITY_MAGNET_DEPTH : GRIDFINITY_MAGNET_DEPTH + PAST)) : null;
-  const holes = plan.magnetHoles.map((hole) => own(cad.translate(holeCylinder!, hole.x, -hole.z, plan.plateFloor - GRIDFINITY_MAGNET_DEPTH)));
+  const holeCylinder = plan.magnetHoles.length > 0 ? magnetHoleSolid(cad, own, plan.magnet, canGlueGrid ? plan.magnet.depth : plan.magnet.depth + PAST) : null;
+  const holes = plan.magnetHoles.map((hole) => own(cad.translate(holeCylinder!, hole.x, -hole.z, plan.plateFloor - plan.magnet.depth)));
   let cut: ShapeHandle;
   if (canGlueGrid) {
     cut = own(cad.booleanOp(BooleanOp.Cut, [body], [...sockets, ...halfSockets, ...holes], { glue: BooleanGlue.Shift }).result);
@@ -439,6 +438,13 @@ function baseplateSolid(cad: OcctKernel, own: OwnShape, plan: GridfinityPlan) {
   const out = adds.map((add) => own(cad.cut(own(cad.common(add, own(cad.makeBoxFromCorners({ x: -1e3, y: -1e3, z: 0 }, { x: 1e3, y: 1e3, z: height })))), within))).filter((made) => Math.abs(cad.getVolume(made)) > 1e-9);
   const joined = out.length > 0 ? own(cad.unifySameDomain(own(cad.fuseAll([cut, ...out])))) : cut;
   return oneSolid(cad, own, joined, "baseplate");
+}
+
+/** A magnet's hole standing on z = 0, `height` tall: a cylinder, or six-sided (Discussion #2987) with a corner towards +x as in the mesh. */
+export function magnetHoleSolid(cad: OcctKernel, own: OwnShape, magnet: GridfinityMagnetHole, height: number) {
+  if (magnet.shape !== "hex") return own(cad.makeCylinder(magnet.width / 2, height));
+  const corners = Array.from({ length: 6 }, (_, k) => ({ x: (magnet.widest / 2) * Math.cos((Math.PI * k) / 3), y: (magnet.widest / 2) * Math.sin((Math.PI * k) / 3), z: 0 }));
+  return own(cad.extrude(polygonFace(cad, own, corners), 0, 0, height));
 }
 
 /** A closed polygon of points (x, y, z) as a face. */
