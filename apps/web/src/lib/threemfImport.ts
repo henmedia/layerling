@@ -180,7 +180,58 @@ function parseProperties(doc: Document): PropertyGroups {
       color: normalizeHexColor(base.getAttribute("displaycolor")),
     })));
   });
+  addMixedColors(doc, colorGroups, baseMaterials);
   return { colorGroups, baseMaterials };
+}
+
+/**
+ * The colours a file mixes (Materials extension): materials in shares (`compositematerials`) and several properties laid
+ * over one another (`multiproperties`), each entry with the one colour it shows, kept beside the colour groups. Bodies
+ * that point at one came in without their colours, and nothing said so.
+ */
+function addMixedColors(doc: Document, colorGroups: PropertyGroups["colorGroups"], baseMaterials: PropertyGroups["baseMaterials"]) {
+  const numbers = (element: Element, name: string) => (element.getAttribute(name) ?? "").trim().split(/\s+/).filter(Boolean).map(Number);
+  elementsByLocalName(doc, "compositematerials").forEach((group) => {
+    const id = group.getAttribute("id");
+    if (!id) return;
+    const materials = baseMaterials.get(group.getAttribute("matid") ?? "");
+    const mixed = numbers(group, "matindices").map((index) => materials?.[index]?.color);
+    colorGroups.set(id, [...group.children].filter((child) => localName(child) === "composite").map((composite) => {
+      const shares = numbers(composite, "values");
+      const sum = [0, 0, 0];
+      let whole = 0;
+      mixed.forEach((color, index) => {
+        const share = shares[index];
+        if (!color || !(share > 0) || !Number.isFinite(share)) return;
+        whole += share;
+        for (let channel = 0; channel < 3; channel += 1) sum[channel] += share * parseInt(color.slice(1 + channel * 2, 3 + channel * 2), 16);
+      });
+      return whole > 0 ? `#${sum.map((value) => Math.round(value / whole).toString(16).padStart(2, "0")).join("")}` : undefined;
+    }));
+  });
+  const multiple = elementsByLocalName(doc, "multiproperties");
+  if (!multiple.length) return;
+  // A wholly transparent colour shows the layer below it.
+  const clear = new Map<string, Set<number>>();
+  elementsByLocalName(doc, "colorgroup").forEach((group) => {
+    const entries = [...group.children].filter((child) => localName(child) === "color");
+    clear.set(group.getAttribute("id") ?? "", new Set(entries.flatMap((color, index) => (/^#?[0-9a-f]{6}00$/i.test((color.getAttribute("color") ?? "").trim()) ? [index] : []))));
+  });
+  multiple.forEach((group) => {
+    const id = group.getAttribute("id");
+    if (!id) return;
+    const layers = (group.getAttribute("pids") ?? "").trim().split(/\s+/).filter(Boolean);
+    colorGroups.set(id, [...group.children].filter((child) => localName(child) === "multi").map((multi) => {
+      const indices = numbers(multi, "pindices");
+      for (let layer = layers.length - 1; layer >= 0; layer -= 1) {
+        // An index left out is the first one of its layer.
+        const index = indices[layer] ?? 0;
+        const color = colorGroups.get(layers[layer])?.[index] ?? baseMaterials.get(layers[layer])?.[index]?.color;
+        if (color && !clear.get(layers[layer])?.has(index)) return color;
+      }
+      return undefined;
+    }));
+  });
 }
 
 function isXmlWs(code: number) {
