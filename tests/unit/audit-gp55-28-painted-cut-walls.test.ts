@@ -1,5 +1,6 @@
 import manifoldModule from "manifold-3d";
 import { beforeAll, describe, expect, it, vi } from "vitest";
+import { buildPartColoredMeshGeometry } from "@/components/workplane/viewportShapeObjects";
 import { meshExportFile } from "@/lib/meshExportFile";
 import { buildGroupedShapeFromSelection } from "@/lib/editorBooleans";
 import { rememberManifoldRuntime } from "@/lib/manifoldHandle";
@@ -44,9 +45,18 @@ const drill = (extra: object = {}) => ({
   id: "drill", name: "Hole", kind: "cylinder", color: "#888888", hole: true, x: 4, z: 4, elevation: -1, size: 6, width: 6, depth: 6, height: 18, rotation: 0, ...extra,
 }) as unknown as WorkplaneShape;
 
+/** A ball with its upper half painted red. */
+const ball = (width: number, height = width, extra: object = {}) => ({
+  id: "ball", name: "Ball", kind: "sphere", color: BLUE, x: 0, z: 0, elevation: 0, size: width, width, depth: width, height, rotation: 0,
+  paint: [{ mode: "height", size: [width, height, width], point: [0, height * 0.75, 0], normal: [0, 1, 0], band: height / 2, color: RED }], ...extra,
+}) as unknown as WorkplaneShape;
+
 /** The area in each colour that the file gets, mm². */
 async function areasOf(...parts: WorkplaneShape[]) {
-  const group = (await buildGroupedShapeFromSelection(parts, 250_000)).group!;
+  return areasOfGroup((await buildGroupedShapeFromSelection(parts, 250_000)).group!);
+}
+
+async function areasOfGroup(group: WorkplaneShape) {
   await meshExportFile([group], "3mf", "painted");
   const areas: Record<string, number> = {};
   for (const { vertices, faces, color, faceColors } of written.bodies) {
@@ -79,5 +89,41 @@ describe("the wall a hole cuts into a painted body, in the exported file", () =>
     const tilted = await areasOf(box({ paint, rotationX: 31, rotationZ: -18, rotation: 40 }), drill({ x: 60 }), box({ id: "other", paint: undefined, x: 60 }));
     expect(tilted[RED]).toBeCloseTo(24 * 24, 0);
     expect(tilted[GREEN]).toBeCloseTo(24 * 14, 0);
+  }, 30_000);
+
+  // The group's ball is the kernel's own, up to a quarter of a millimetre off the mesh the paint lies on at 100 mm.
+  it.each([[20, 20, {}], [40, 40, {}], [100, 100, {}], [20, 20, { steps: 12 }], [60, 24, { rotation: 20, rotationX: 35 }]])("leaves a ball %i mm wide and %i high its paint (%o)", async (width, height, extra) => {
+    const aside = { x: width, width: 10, depth: 10, height: 10 };
+    const whole = await areasOf(ball(width, height, extra), box({ id: "other", paint: undefined, ...aside }));
+    const half = (whole[RED] + whole[BLUE] - 600) / 2;
+    expect(Math.abs(whole[RED] / half - 1)).toBeLessThan(0.02);
+    const drilled = await areasOf(ball(width, height, extra), drill({ x: 0, z: 0, width: 4, depth: 4, height: width + 20, elevation: -10 }));
+    expect(drilled[RED]).toBeGreaterThan(0.97 * (half - Math.PI * 4 * 1.3));
+    expect(drilled[RED]).toBeLessThan(1.02 * half);
+  }, 30_000);
+
+  it("leaves the paint on a ball in a group saved before, cut from the kernel's ball", async () => {
+    const group = (await buildGroupedShapeFromSelection([ball(100, 100, { paint: undefined }), drill({ x: 0, z: 0, height: 120, elevation: -10 })], 250_000)).group!;
+    const painted = ball(100).paint;
+    const areas = await areasOfGroup({ ...group, multicolor: true, groupedShapes: group.groupedShapes!.map((part) => (part.kind === "sphere" ? { ...part, paint: painted } : part)) });
+    expect(areas[RED]).toBeGreaterThan(0.97 * 15_650);
+    expect(areas[RED]).toBeLessThan(1.02 * 15_710);
+  }, 30_000);
+
+  // Three quarters of it were missing in the view: the group's ball lay off the mesh the paint is on.
+  it.each([20, 60, 100])("shows the paint on a drilled ball %i mm wide in the view", async (width) => {
+    const group = (await buildGroupedShapeFromSelection([ball(width), drill({ x: 0, z: 0, width: 4, depth: 4, height: width + 20, elevation: -10 })], 250_000)).group!;
+    const geometry = buildPartColoredMeshGeometry(group.importedMesh!, group.groupedShapes!)!;
+    const [position, color] = [geometry.getAttribute("position"), geometry.getAttribute("color")];
+    let red = 0;
+    for (let at = 0; at < position.count; at += 3) {
+      if (color.getX(at) <= color.getZ(at)) continue;
+      const [a, b, c] = [at, at + 1, at + 2].map((corner) => [position.getX(corner), position.getY(corner), position.getZ(corner)]);
+      const [u, v] = [b, c].map((corner) => corner.map((value, axis) => value - a[axis]));
+      red += Math.hypot(u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]) / 2;
+    }
+    const half = (Math.PI * width * width) / 2;
+    expect(red).toBeGreaterThan(0.95 * (half - 13));
+    expect(red).toBeLessThan(1.02 * half);
   }, 30_000);
 });
