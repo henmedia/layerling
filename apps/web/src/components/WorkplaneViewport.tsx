@@ -11010,9 +11010,9 @@ export function WorkplaneViewport({
           // Held and dragged, the fill goes on over every area the pointer comes to (Discussion #3232); let go where it was
           // pressed, it is the click it always was.
           capturePointer(event.currentTarget, event.pointerId);
-          dragButtonBitsRef.current.set(event.pointerId, dragButtonBit(event));
           const fill = startPaintFillDrag({ x: event.clientX, y: event.clientY });
           lightPaintFillArea(state, fill, { shapeIds: paint.shapeIds, color: paint.color ?? null, angle: paint.angle ?? PAINT_DEFAULT_ANGLE, shapes: shapesRef.current }, pick);
+          dragButtonBitsRef.current.set(event.pointerId, dragButtonBit(event));
           paintBrushRef.current = {
             pointerId: event.pointerId,
             samples: [{ point: pick.point, normal: pick.normal, shapeId: pick.shapeId }],
