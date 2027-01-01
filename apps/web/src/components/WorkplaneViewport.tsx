@@ -10623,6 +10623,7 @@ export function WorkplaneViewport({
       touchEmptyTapRef.current = null;
       slicerEmptyPressRef.current = null;
       rightPressRef.current = null;
+      bentTubePressRef.current = null;
       tapePointDragRef.current = null;
       pivotDragCleanupRef.current?.();
       cancelActiveDragRef.current();
@@ -10670,6 +10671,7 @@ export function WorkplaneViewport({
         return;
       }
       emptyPressRef.current = null;
+      bentTubePressRef.current = null;
       // A body or a selection box dragged by another pointer that is still down (the mouse or the pen, while a palm
       // touches the view) is not ended or taken over by this one. A second finger on a drag a finger makes still hands
       // the view to the camera (Antigravity, round 30).
@@ -12146,6 +12148,8 @@ export function WorkplaneViewport({
    */
   const cancelGestureForCamera = useCallback(() => {
     const state = threeRef.current;
+    // A press taken over by the camera, a long press or Esc is no click on a tube's segment any more.
+    bentTubePressRef.current = null;
     if (marqueeRef.current) {
       marqueeRef.current = null;
       setMarqueeFromState(null);
@@ -12297,7 +12301,7 @@ export function WorkplaneViewport({
       const tubePress = bentTubePressRef.current;
       if (tubePress?.pointerId === event.pointerId) {
         bentTubePressRef.current = null;
-        if (event.type === "pointerup" && !dragRef.current?.started && !dragHasStarted(tubePress.x, tubePress.y, event.clientX, event.clientY)) {
+        if (event.type === "pointerup" && event.button === 0 && !dragRef.current?.started && !dragHasStarted(tubePress.x, tubePress.y, event.clientX, event.clientY)) {
           setBentTubePick((current) => ({ shapeId: tubePress.shapeId, index: tubePress.index, selected: tubePress.selected, count: (current?.count ?? 0) + 1 }));
         }
       }
