@@ -107,6 +107,7 @@ export const MESSAGES_PL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "dashboard.updateAvailable": "Dostępna aktualizacja: {version}",
   "newVersion.title": "Nowa wersja layerling jest gotowa",
   "newVersion.body": "Ta strona została uruchomiona w wersji {current}, a serwer ma już {latest}. Odśwież stronę, aby przejść na nową wersję. Twoje projekty zostają w tej przeglądarce, a otwarty projekt zostanie najpierw zapisany i wróci dokładnie w tym samym stanie.",
+  "newVersion.bodySameVersion": "Wersja {version} została ulepszona na serwerze, gdy ta strona była otwarta. Odśwież stronę, aby otrzymać ulepszenia. Twoje projekty zostają w tej przeglądarce, a otwarty projekt zostanie najpierw zapisany i wróci dokładnie w tym samym stanie.",
   "newVersion.titleMismatch": "Część tej strony pochodzi z innej wersji",
   "newVersion.bodyMismatch": "Plik wczytany później przez tę stronę nie pasuje do reszty. Zwykle zdarza się to po aktualizacji albo przy zapisanej kopii starszej wersji. Odśwież stronę, aby to naprawić. Twoje projekty zostają w tej przeglądarce, a otwarty projekt zostanie najpierw zapisany i wróci dokładnie w tym samym stanie.",
   "newVersion.reload": "Zapisz i odśwież",

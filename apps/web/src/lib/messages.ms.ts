@@ -92,6 +92,7 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "dashboard.updateAvailable": "Kemas kini tersedia: {version}",
   "newVersion.title": "Versi baharu layerling sedia digunakan",
   "newVersion.body": "Halaman ini dimulakan dengan versi {current}; pelayan kini mempunyai versi {latest}. Muat semula untuk beralih kepada versi baharu — reka bentuk anda kekal dalam pelayar ini. Reka bentuk yang sedang dibuka akan disimpan dahulu dan dipaparkan semula seperti sebelumnya.",
+  "newVersion.bodySameVersion": "Versi {version} telah ditambah baik pada pelayan semasa halaman ini dibuka. Muat semula untuk mendapatkan penambahbaikan itu — reka bentuk anda kekal dalam pelayar ini. Reka bentuk yang sedang dibuka akan disimpan dahulu dan dipaparkan semula seperti sebelumnya.",
   "newVersion.titleMismatch": "Sebahagian halaman ini menggunakan versi yang berbeza",
   "newVersion.bodyMismatch": "Fail yang dimuatkan kemudian oleh halaman ini tidak sepadan dengan fail lain. Hal ini biasanya berlaku selepas kemas kini atau apabila salinan versi lama tersimpan. Muat semula untuk membetulkannya — reka bentuk anda kekal dalam pelayar ini. Reka bentuk yang sedang dibuka akan disimpan dahulu dan dipaparkan semula seperti sebelumnya.",
   "newVersion.reload": "Simpan dan muat semula",

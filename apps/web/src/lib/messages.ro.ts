@@ -93,6 +93,7 @@ export const MESSAGES_RO: Partial<Record<MessageKey | PluralMessageKey, string>>
   "dashboard.updateAvailable": "Actualizare disponibilă: {version}",
   "newVersion.title": "O versiune nouă de layerling este gata",
   "newVersion.body": "Această pagină a pornit cu versiunea {current}; serverul are acum {latest}. Reîncarcă-o ca să treci la ea - proiectele tale sunt păstrate în acest browser, iar cel pe care îl ai deschis este salvat mai întâi și revine exact așa cum era.",
+  "newVersion.bodySameVersion": "Versiunea {version} a fost îmbunătățită pe server cât timp această pagină era deschisă. Reîncarc-o ca să primești îmbunătățirile - proiectele tale sunt păstrate în acest browser, iar cel pe care îl ai deschis este salvat mai întâi și revine exact așa cum era.",
   "newVersion.titleMismatch": "O parte din această pagină provine dintr-o altă versiune",
   "newVersion.bodyMismatch": "Un fișier încărcat ulterior de această pagină nu se potrivește cu restul, de obicei după o actualizare sau din cauza unei copii păstrate dintr-o versiune mai veche. Reîncarcă-o ca să remediezi - proiectele tale sunt păstrate în acest browser, iar cel pe care îl ai deschis este salvat mai întâi și revine exact așa cum era.",
   "newVersion.reload": "Salvează și reîncarcă",

@@ -96,6 +96,7 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   "dashboard.updateAvailable": "Aggiornamento disponibile: {version}",
   "newVersion.title": "Una nuova versione di layerling è pronta",
   "newVersion.body": "Questa pagina è stata avviata con la versione {current}; sul server è ora disponibile la versione {latest}. Ricarica la pagina per passare alla nuova versione: i tuoi progetti restano salvati in questo browser e quello aperto verrà salvato prima del ricaricamento, per poi riapparire esattamente com'era.",
+  "newVersion.bodySameVersion": "La versione {version} è stata migliorata sul server mentre questa pagina era aperta. Ricarica la pagina per ottenere i miglioramenti: i tuoi progetti restano salvati in questo browser e quello aperto verrà salvato prima del ricaricamento, per poi riapparire esattamente com'era.",
   "newVersion.titleMismatch": "Rilevata una versione diversa",
   "newVersion.bodyMismatch": "È stato caricato un file non compatibile con la versione attuale. Questo può accadere dopo un aggiornamento o quando viene utilizzata una copia memorizzata di una versione precedente. Ricarica la pagina per risolvere il problema: i tuoi progetti restano salvati in questo browser e quello aperto verrà salvato prima del ricaricamento, per poi riapparire esattamente com'era.",
   "newVersion.reload": "Salva e ricarica",

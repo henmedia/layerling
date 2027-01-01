@@ -92,6 +92,7 @@ export const MESSAGES_NB: Partial<Record<MessageKey, string>> = {
   "dashboard.updateAvailable": "Oppdatering tilgjengelig: {version}",
   "newVersion.title": "En ny versjon av layerling er klar",
   "newVersion.body": "Denne siden startet med versjon {current}; serveren har nå {latest}. Last inn på nytt for å bytte – designene dine beholdes i denne nettleseren, og det du har åpent lagres først og kommer tilbake akkurat som det er.",
+  "newVersion.bodySameVersion": "Versjon {version} er blitt forbedret på serveren mens denne siden var åpen. Last inn på nytt for å få forbedringene – designene dine beholdes i denne nettleseren, og det du har åpent lagres først og kommer tilbake akkurat som det er.",
   "newVersion.titleMismatch": "En del av denne siden er fra en annen versjon",
   "newVersion.bodyMismatch": "En fil som denne siden lastet senere stemmer ikke overens med resten, vanligvis etter en oppdatering eller med en lagret kopi av en eldre versjon. Last inn på nytt for å ordne det – designene dine beholdes i denne nettleseren, og det du har åpent lagres først og kommer tilbake akkurat som det er.",
   "newVersion.reload": "Lagre og last på nytt",

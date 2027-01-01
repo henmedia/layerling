@@ -148,5 +148,20 @@
     "guide": {
       "chapter": "files"
     }
+  },
+  {
+    "title": {
+      "en": "New version: the card says what is new",
+      "de": "Neue Version: Die Karte sagt, was neu ist",
+      "da": "Ny version: kortet siger, hvad der er nyt"
+    },
+    "body": {
+      "en": "The card that offers a reload could name the same version number twice. It now says when a version was improved without a new number. If you leave a page open for days, it names the newest version.",
+      "de": "Die Karte, die das Neuladen anbietet, konnte zweimal dieselbe Versionsnummer nennen. Jetzt sagt sie, wenn eine Version ohne neue Nummer verbessert wurde. Lässt du eine Seite tagelang offen, nennt sie die neueste Version.",
+      "da": "Kortet, der tilbyder at genindlæse, kunne nævne det samme versionsnummer to gange. Nu siger det, når en version er forbedret uden et nyt nummer. Lader du en side stå åben i dagevis, nævner det den nyeste version."
+    },
+    "guide": {
+      "chapter": "offline"
+    }
   }
 ]

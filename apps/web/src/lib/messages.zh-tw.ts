@@ -100,6 +100,7 @@ export const MESSAGES_ZH_TW: Partial<Record<MessageKey, string>> = {
   "dashboard.updateAvailable": "有可用更新：{version}",
   "newVersion.title": "layerling 新版本已就緒",
   "newVersion.body": "此頁面啟動時版本為 {current}；伺服器現在已是 {latest}。重新載入即可切換——你的設計保留在此瀏覽器中，目前開啟的設計會先儲存，再原樣還原。",
+  "newVersion.bodySameVersion": "此頁面開啟期間，伺服器上的版本 {version} 有了改進。重新載入即可取得這些改進——你的設計保留在此瀏覽器中，目前開啟的設計會先儲存，再原樣還原。",
   "newVersion.titleMismatch": "此頁面有一部分來自其他版本",
   "newVersion.bodyMismatch": "此頁面稍後載入的某個檔案與其餘部分不符，通常發生在更新後，或使用了舊版本的儲存副本。重新載入即可修復——你的設計保留在此瀏覽器中，目前開啟的設計會先儲存，再原樣還原。",
   "newVersion.reload": "儲存並重新載入",
