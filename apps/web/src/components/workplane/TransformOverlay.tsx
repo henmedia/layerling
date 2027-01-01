@@ -63,7 +63,7 @@ import { angleBadgePoint, letterSizeTagPoint, ROTATE_ARROW_REACH } from "@/lib/r
 import { LETTER_SIZE_TAG_HALF_HEIGHT, LetterSizeTag, letterSizeTagHalfWidth } from "@/components/workplane/LetterSizeTag";
 import { touchModeShowsHandle } from "@/lib/touchHandleMode";
 import { useTouchSecondTap } from "@/lib/touchSecondTap";
-import { visibleWorkArea, type VisibleWorkArea } from "@/lib/visibleWorkArea";
+import { freeWorkAreas, pointInFreeArea, visibleWorkArea, type VisibleWorkArea } from "@/lib/visibleWorkArea";
 
 /**
  * Whether a pointer may move or end a drag: the one that began it, or any while nothing is dragged. A second finger or
@@ -880,7 +880,9 @@ export function TransformOverlay({
             if (pressTakenBackRef.current) {
               pressTakenBackRef.current = false;
             } else if (!locked) {
-              onBeginRotationEdit(handle.key, handle.x + 34, handle.y - 28);
+              // Beside the arrow, clear of what lies over the view there, with its two direction buttons.
+              const place = pointInFreeArea({ x: handle.x + 34, y: handle.y - 28 }, 64, 20, freeWorkAreas(rootRef.current, box.width, box.height, ".editor-status"));
+              onBeginRotationEdit(handle.key, place.x, place.y);
             }
           }}
         >
