@@ -1,6 +1,8 @@
 "use client";
 
-import { useEffect, type ReactNode } from "react";
+import { useEffect, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from "react";
+import { isNonTextControl, isTypingTarget } from "@/lib/editorKeyTargets";
+import { markEscapeHandled } from "@/lib/escapeHandled";
 import { useMovablePanel, type MovablePanelOptions } from "@/lib/useMovablePanel";
 
 /**
@@ -28,6 +30,21 @@ export function toolPanelKeptHeight(panel: HTMLElement): number {
   const footer = panel.querySelector<HTMLElement>(":scope > .edge-modifier-footer, :scope > .split-panel-footer");
   const headerBottom = header ? header.offsetTop + header.offsetHeight : 0;
   return panel.clientTop * 2 + headerBottom + KEPT_ROWS_HEIGHT + (footer?.offsetHeight ?? 0);
+}
+
+/**
+ * Escape in a text field, a text box or a list leaves it, as it leaves a number field, and the next one closes the window:
+ * these keep their keys from the editor, so Escape did nothing at all there. A field with an Escape of its own comes first.
+ */
+function leaveFieldOnEscape(event: ReactKeyboardEvent<HTMLElement>) {
+  if (event.key !== "Escape" || event.defaultPrevented || event.nativeEvent.isComposing || event.keyCode === 229) return;
+  const field = event.target;
+  // What a field opens over the page (the list of fonts) is no part of the window, though React hands its keys on.
+  if (!(field instanceof HTMLElement) || !event.currentTarget.contains(field) || !isTypingTarget(field)) return;
+  if (isNonTextControl(field) && !(field instanceof HTMLSelectElement)) return;
+  event.preventDefault();
+  markEscapeHandled(event.nativeEvent);
+  field.blur();
 }
 
 export type MovableHandleProps = ReturnType<typeof useMovablePanel>["handleProps"];
@@ -69,6 +86,7 @@ export function MovableToolPanel({
       tabIndex={focusOnOpen ? -1 : undefined}
       aria-label={ariaLabel}
       data-help-panel={ariaLabel}
+      onKeyDown={leaveFieldOnEscape}
     >
       {children(movable.handleProps)}
     </aside>
