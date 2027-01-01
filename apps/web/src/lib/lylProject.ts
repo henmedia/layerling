@@ -141,7 +141,7 @@ export const LYL_LIMITS = {
 } as const;
 
 /** The panels and the assistant's commands end at 512 sides, 256 steps and 24 segments; well above that a body can still be built. */
-const MAX_DIVISIONS = [["sides", 4096], ["segments", 1024], ["steps", 1024]] as const;
+const MAX_DIVISIONS = [["sides", 2048], ["segments", 128], ["steps", 512]] as const;
 
 const SHAPE_KINDS = new Set([
   "box", "roundedBox", "cylinder", "slot", "ellipse", "sphere", "sketch", "scribble", "cone", "pyramid", "trapezohedron", "roof", "text", "roundRoof",

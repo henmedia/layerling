@@ -23,10 +23,10 @@ async function reopenedWith(kind: string, field: string, written: string) {
 describe("numbers of a damaged design file", () => {
   beforeEach(() => setLanguage("en"));
 
-  it.each([["polygon", "sides", 4096], ["pyramid", "sides", 4096], ["cylinder", "segments", 1024], ["sphere", "steps", 1024]] as const)("a %s with endless %s is divided as finely as can be built", async (kind, field, most) => {
+  it.each([["polygon", "sides", 2048], ["pyramid", "sides", 2048], ["cylinder", "segments", 128], ["sphere", "steps", 512]] as const)("a %s with endless %s is divided as finely as can be built", async (kind, field, most) => {
     for (const written of ["1e9", "1000000", "1e999"]) expect((await reopenedWith(kind, field, written))[field]).toBe(most);
     // What a design can have is kept as it is.
-    for (const value of [3, 24, 256, 512, most]) expect((await reopenedWith(kind, field, String(value)))[field]).toBe(value);
+    for (const value of [3, 24, most / 2, most]) expect((await reopenedWith(kind, field, String(value)))[field]).toBe(value);
   });
 
   it("a height above the plate that is no number is refused, and a missing one is not", async () => {
