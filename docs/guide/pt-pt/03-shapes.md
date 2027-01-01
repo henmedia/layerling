@@ -141,6 +141,8 @@ Cada forma com todas as definições, os seus intervalos e efeitos está também
 | {{ui:shape.latch}} | Um fecho exterior de caixa composto por dois pinos de parede e um clipe de encaixe. Escolhe {{ui:prop.snapFitPart}} para ambos juntos ou separados e ajusta à junta da tampa com {{ui:prop.latchSpacing}}. |
 | {{ui:shape.rib}} | Uma nervura direita de reforço ou esquadro triangular de canto que dá rigidez a paredes e fundos finos. Ativa {{ui:prop.ribFoot}} para uma base mais larga contra empenos. |
 | {{ui:shape.panelScale}} | Traços graduados e números direitos para painéis frontais em estilo {{ui:panelScale.type.dial}} ou {{ui:panelScale.type.linear}} em {{ui:panelScale.type}}. Muda para {{ui:inspector.hole}} para rebaixar e usa {{ui:panelScale.addShaftHole}} ou {{ui:panelScale.addSliderSlot}} para o recorte correspondente. |
+| {{ui:shape.tyre}} | Um pneu para modelos de carros, camiões e tratores. Escolhe uma {{ui:wheel.preset}}, ou escreve uma {{ui:wheel.designation}} verdadeira e uma {{ui:wheel.scale}}, depois ajusta a secção transversal, o {{ui:tyre.tread}} e o {{ui:tyre.text}}. {{ui:wheel.addRim}} coloca dentro dele a jante que lhe serve. |
+| {{ui:shape.rim}} | A jante para um pneu com as mesmas dimensões, com raios ou um disco em {{ui:rim.style}}, um cubo com {{ui:rim.bolts}} e {{ui:rim.cap}}, e um {{ui:rim.axle}} para um eixo redondo, em D, quadrado ou sextavado. {{ui:wheel.addTyre}} coloca sobre ela o pneu que lhe serve. |
 
 **{{ui:library.section.mechanics}}**
 
@@ -936,6 +938,23 @@ Quando alteras uma definição, a ponta de cima fica onde está. Altera o tamanh
 Para montar um circuito no editor, encosta a ponta de cima da peça seguinte à ponta de baixo da anterior, à mesma altura. É um corpo exato: podes arredondar as suas arestas, e a exportação STEP grava-o assim.
 
 ![Pistas de berlindes: uma reta com canal redondo, uma com fundo plano, uma curva e uma espiral.](shot:marble-track)
+
+## Pneus e jantes
+
+{{ui:shape.tyre}} e {{ui:shape.rim}}, em {{ui:library.section.mechanics}}, são duas formas que encaixam uma na outra, para modelos de carros, camiões e tratores e para as tuas próprias rodas pequenas. As duas ficam deitadas, com o eixo a apontar para cima e o lado exterior da roda em cima.
+
+- **Começa por uma predefinição:** {{ui:wheel.preset}} oferece sete rodas prontas: {{ui:wheel.preset.car}}, {{ui:wheel.preset.offRoad}}, {{ui:wheel.preset.tractor}}, {{ui:wheel.preset.truck}}, {{ui:wheel.preset.balloon}}, {{ui:wheel.preset.buggy}} e {{ui:wheel.preset.slick}}. Uma predefinição ajusta todas as definições, e o pneu e a jante da mesma predefinição combinam.
+- **Medida de um pneu verdadeiro:** escreve em {{ui:wheel.designation}} a medida que vem num pneu verdadeiro, por exemplo 205/55 R16, 31x10.5 R15, 335/80 R20, 7.50-16 ou 1300x530-533, e escolhe a {{ui:wheel.scale}} do teu modelo, de 1:5 a 1:160 ou uma escala própria. As dimensões em milímetros são calculadas a partir das duas. Também podes deixar o campo vazio e escrever tu {{ui:wheel.diameter}}, {{ui:wheel.width}}, {{ui:wheel.rim}}, {{ui:wheel.rimWidth}} e {{ui:wheel.flange}}. O piso, o cubo e os outros detalhes crescem e encolhem com o tamanho.
+- **Pneu e jante como conjunto:** {{ui:wheel.addRim}} num pneu, ou {{ui:wheel.addTyre}} numa jante, coloca a outra peça no lugar com as mesmas dimensões. {{ui:wheel.play}} é o espaço entre os dois (0,15 mm para começar). Imprime os dois em separado ou agrupa-os numa só peça. Para uma só peça, põe a folga um pouco abaixo de zero, para os dois se sobreporem.
+- **Secção transversal:** {{ui:tyre.treadWidth}}, {{ui:tyre.crown}}, {{ui:tyre.shoulder}} e {{ui:tyre.sidewall}} levam o pneu de um pneu de automóvel plano a um pneu balão redondo. {{ui:tyre.hollow}} com {{ui:tyre.wall}} faz um pneu oco para filamento flexível.
+- **Piso:** {{ui:tyre.tread}} oferece um desenho de estrada, nervuras, um slick, blocos todo-o-terreno, blocos de lama e militares, blocos em V, garras de trator e tacos. Ajusta {{ui:tyre.treadCount}}, {{ui:tyre.treadDepth}}, {{ui:tyre.groove}}, {{ui:tyre.treadRows}}, {{ui:tyre.treadAngle}} e {{ui:tyre.treadWrap}}. {{ui:tyre.treadFlip}} inverte o desenho para a roda do outro lado do veículo.
+- **Flanco:** {{ui:tyre.text}} coloca as tuas próprias letras em relevo no flanco exterior. {{ui:tyre.rings}} e {{ui:tyre.ribs}} acrescentam anéis e um anel de nervuras curtas. {{ui:tyre.innerSide}} coloca os três também no flanco interior.
+- **Jante:** {{ui:rim.style}} oferece raios ou um disco. Ajusta {{ui:rim.spokes}}, {{ui:rim.spokeWidth}}, {{ui:rim.spokeTaper}}, {{ui:rim.spokeTwist}} e {{ui:rim.spokeSplit}}, ou {{ui:rim.holes}} para uma jante de aço. {{ui:rim.dish}} dá uma jante de aba funda (deep dish); {{ui:rim.ring}}, um anel beadlock ou o aro de fecho de uma jante de camião.
+- **Cubo e eixo:** {{ui:rim.hub}}, {{ui:rim.bore}}, {{ui:rim.bolts}} num {{ui:rim.boltCircle}}, como cabeças de parafuso ou como furos, uma {{ui:rim.cap}}, e um {{ui:rim.axle}} para um eixo redondo, em D, quadrado ou sextavado com {{ui:rim.axlePlay}}. Um sextavado de 12 mm serve nos cubos de roda dos carros RC à escala 1:10.
+
+**Impressão:** imprime o pneu deitado. {{ui:tyre.treadChamfer}} inclina a 45° a face de baixo de cada bloco do piso, por isso o piso não precisa de suportes, e o flanco interior fica liso, por isso o pneu assenta plano na base. Desativa a inclinação para uma impressora de resina. Um pneu com flancos arredondados assenta num anel estreito e precisa de suportes sob o flanco de baixo. Os rebordos da jante também têm uma inclinação de 45°. Uma jante com o centro plano imprime-se com a frente para baixo, sem suportes. Por baixo das definições, o painel avisa quando um pneu ou uma jante precisa de suportes.
+
+Os dois são corpos CAD exatos para a exportação STEP. Um pneu com mais de 600 blocos no piso ou com mais de 16 letras de texto é construído, em vez disso, como uma malha fina. O ficheiro STEP de um pneu exato é grande, cerca de 10 a 40 MB, porque cada bloco tem as suas próprias faces.
 
 ## Escala de painel
 

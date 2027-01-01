@@ -141,6 +141,8 @@ Wszystkie kształty z każdym ustawieniem, jego zakresem i działaniem znajdują
 | {{ui:shape.latch}} | Zewnętrzna klamra do pudełek złożona z dwóch kołków na ściance i nakładanego klipsa. Wybierz {{ui:prop.snapFitPart}} dla kompletu lub osobnych części i dopasuj szczelinę pokrywy przez {{ui:prop.latchSpacing}}. |
 | {{ui:shape.rib}} | Proste żebro usztywniające lub trójkątny zastrzał wzmacniający cienkie ścianki i dna. Włącz {{ui:prop.ribFoot}}, aby dodać szerszą stopę chroniącą przed odklejaniem. |
 | {{ui:shape.panelScale}} | Podziałki i pionowe liczby na panele przednie w stylu {{ui:panelScale.type.dial}} lub {{ui:panelScale.type.linear}} pod {{ui:panelScale.type}}. Przełącz na {{ui:inspector.hole}}, aby ją zagłębić, i użyj {{ui:panelScale.addShaftHole}} lub {{ui:panelScale.addSliderSlot}} dla pasującego wycięcia. |
+| {{ui:shape.tyre}} | Opona do modeli aut, ciężarówek i traktorów. Wybierz gotowe koło z listy {{ui:wheel.preset}} albo wpisz prawdziwy rozmiar w polu {{ui:wheel.designation}} i ustaw pole {{ui:wheel.scale}}, a potem dopasuj przekrój oraz ustawienia {{ui:tyre.tread}} i {{ui:tyre.text}}. Przycisk {{ui:wheel.addRim}} wkłada w nią pasującą felgę. |
+| {{ui:shape.rim}} | Felga do opony o tych samych wymiarach: ramiona albo tarcza w ustawieniu {{ui:rim.style}}, piasta z ustawieniami {{ui:rim.bolts}} i {{ui:rim.cap}} oraz {{ui:rim.axle}} na oś okrągłą, w kształcie D, kwadratową albo sześciokątną. Przycisk {{ui:wheel.addTyre}} nakłada na nią pasującą oponę. |
 
 **{{ui:library.section.mechanics}}**
 
@@ -936,6 +938,23 @@ Gdy zmieniasz ustawienie, górny koniec zostaje na swoim miejscu. Rozmiar zmieni
 Aby zbudować kulodrom w edytorze, dosuń górny koniec następnego elementu do dolnego końca poprzedniego, na tej samej wysokości. To dokładna bryła: możesz zaokrąglić jej krawędzie, a eksport STEP tak ją zapisze.
 
 ![Tory kulkowe: prosty z zaokrągloną rynną, prosty z płaskim dnem, łuk i spirala.](shot:marble-track)
+
+## Opony i felgi
+
+{{ui:shape.tyre}} i {{ui:shape.rim}} w sekcji {{ui:library.section.mechanics}} to dwa kształty, które do siebie pasują: do modeli aut, ciężarówek i traktorów oraz do własnych małych kółek. Oba leżą płasko, z osią skierowaną w górę i zewnętrzną stroną koła na górze.
+
+- **Zacznij od gotowego koła:** lista {{ui:wheel.preset}} ma siedem gotowych kół: {{ui:wheel.preset.car}}, {{ui:wheel.preset.offRoad}}, {{ui:wheel.preset.tractor}}, {{ui:wheel.preset.truck}}, {{ui:wheel.preset.balloon}}, {{ui:wheel.preset.buggy}} i {{ui:wheel.preset.slick}}. Gotowe koło ustawia wszystkie wartości, a opona i felga tego samego gotowego koła pasują do siebie.
+- **Rozmiar z prawdziwej opony:** wpisz w polu {{ui:wheel.designation}} rozmiar zapisany na prawdziwej oponie, na przykład 205/55 R16, 31x10.5 R15, 335/80 R20, 7.50-16 albo 1300x530-533, i wybierz w polu {{ui:wheel.scale}} skalę swojego modelu, od 1:5 do 1:160 albo własną. Z tych dwóch wartości wyliczane są wymiary w milimetrach. Możesz też zostawić pole puste i samodzielnie wpisać wartości: {{ui:wheel.diameter}}, {{ui:wheel.width}}, {{ui:wheel.rim}}, {{ui:wheel.rimWidth}} i {{ui:wheel.flange}}. Bieżnik, piasta i pozostałe detale rosną i maleją razem z rozmiarem.
+- **Opona i felga jako komplet:** przycisk {{ui:wheel.addRim}} przy oponie albo {{ui:wheel.addTyre}} przy feldze wstawia drugą część na miejsce, z tymi samymi wymiarami. Ustawienie {{ui:wheel.play}} to odstęp między nimi (na początek 0,15 mm). Wydrukuj je osobno albo zgrupuj w jedną część. Dla jednej części ustaw luz trochę poniżej zera, żeby obie na siebie nachodziły.
+- **Przekrój:** ustawienia {{ui:tyre.treadWidth}}, {{ui:tyre.crown}}, {{ui:tyre.shoulder}} i {{ui:tyre.sidewall}} prowadzą oponę od płaskiej opony samochodowej do okrągłej opony balonowej. Opcja {{ui:tyre.hollow}} razem z ustawieniem {{ui:tyre.wall}} daje pustą oponę do elastycznego filamentu.
+- **Bieżnik:** lista {{ui:tyre.tread}} ma bieżnik szosowy, żebra, slick, klocki terenowe, klocki błotne i wojskowe, klocki w kształcie V, jodełkę traktorową i kostki. Ustaw wartości: {{ui:tyre.treadCount}}, {{ui:tyre.treadDepth}}, {{ui:tyre.groove}}, {{ui:tyre.treadRows}}, {{ui:tyre.treadAngle}} i {{ui:tyre.treadWrap}}. Opcja {{ui:tyre.treadFlip}} odwraca wzór dla koła po drugiej stronie pojazdu.
+- **Bok opony:** pole {{ui:tyre.text}} dodaje własny wypukły napis na zewnętrznym boku. Ustawienia {{ui:tyre.rings}} i {{ui:tyre.ribs}} dodają pierścienie i wieniec krótkich żeberek. Opcja {{ui:tyre.innerSide}} dodaje wszystkie trzy także na wewnętrznym boku.
+- **Felga:** ustawienie {{ui:rim.style}} to ramiona albo tarcza. Ustaw wartości: {{ui:rim.spokes}}, {{ui:rim.spokeWidth}}, {{ui:rim.spokeTaper}}, {{ui:rim.spokeTwist}} i {{ui:rim.spokeSplit}}, albo {{ui:rim.holes}} dla felgi stalowej. Ustawienie {{ui:rim.dish}} daje felgę z głębokim rantem, a {{ui:rim.ring}} pierścień beadlock albo pierścień zamykający felgi ciężarówki.
+- **Piasta i oś:** {{ui:rim.hub}}, {{ui:rim.bore}}, {{ui:rim.bolts}} na okręgu z ustawienia {{ui:rim.boltCircle}} jako łby śrub albo otwory, {{ui:rim.cap}} oraz {{ui:rim.axle}} na oś okrągłą, w kształcie D, kwadratową albo sześciokątną, z ustawieniem {{ui:rim.axlePlay}}. Sześciokąt 12 mm pasuje do zabieraków aut RC w skali 1:10.
+
+**Druk:** drukuj oponę na leżąco. Opcja {{ui:tyre.treadChamfer}} ścina spód każdego klocka bieżnika pod kątem 45°, więc bieżnik nie wymaga podpór, a wewnętrzny bok zostaje gładki, więc opona leży płasko na stole. Wyłącz ścięcie dla drukarki żywicznej. Opona z okrągłymi bokami opiera się na wąskim pierścieniu i wymaga podpór pod dolnym bokiem. Ranty felgi też są skośne pod kątem 45°. Felga z płaskim środkiem drukuje się przodem w dół bez podpór. Pod ustawieniami panel podaje, kiedy opona albo felga wymaga podpór.
+
+Obie są dokładnymi bryłami CAD do eksportu STEP. Opona z ponad 600 klockami bieżnika albo z napisem dłuższym niż 16 liter powstaje zamiast tego jako gęsta siatka. Plik STEP dokładnej opony jest duży, około 10 do 40 MB, bo każdy klocek ma własne ściany.
 
 ## Skala panelowa
 

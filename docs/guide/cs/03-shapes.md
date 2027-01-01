@@ -141,6 +141,8 @@ Všechny tvary s každým nastavením, jeho rozsahem a účinkem najdete také v
 | {{ui:shape.latch}} | Vnější přezka na krabičku ze dvou nástěnných kolíků a nacvakávací spony. V {{ui:prop.snapFitPart}} zvolte oba díly najednou nebo zvlášť a spáru víka dolaďte pomocí {{ui:prop.latchSpacing}}. |
 | {{ui:shape.rib}} | Rovné výztužné žebro nebo trojúhelníková rohová vzpěra ke zpevnění tenkých stěn a den. Zapněte {{ui:prop.ribFoot}} pro širší patku proti kroucení. |
 | {{ui:shape.panelScale}} | Dílky a svisle čitelná čísla pro čelní panely ve stylu {{ui:panelScale.type.dial}} nebo {{ui:panelScale.type.linear}} pod {{ui:panelScale.type}}. Přepnutím na {{ui:inspector.hole}} stupnici zapustíte a tlačítkem {{ui:panelScale.addShaftHole}} nebo {{ui:panelScale.addSliderSlot}} přidáte odpovídající výřez. |
+| {{ui:shape.tyre}} | Pneumatika pro modely aut, nákladních aut a traktorů. Vyberte hotové kolo v nabídce {{ui:wheel.preset}}, nebo zadejte skutečný rozměr do pole {{ui:wheel.designation}} a zvolte {{ui:wheel.scale}}. Potom nastavte průřez, {{ui:tyre.tread}} a {{ui:tyre.text}}. Tlačítko {{ui:wheel.addRim}} do ní vloží odpovídající ráfek. |
+| {{ui:shape.rim}} | Ráfek pro pneumatiku se stejnými rozměry: paprsky nebo kotouč v nastavení {{ui:rim.style}}, náboj s nastaveními {{ui:rim.bolts}} a {{ui:rim.cap}} a {{ui:rim.axle}} pro kulatou osu, osu ve tvaru D, čtyřhran nebo šestihran. Tlačítko {{ui:wheel.addTyre}} na něj nasadí odpovídající pneumatiku. |
 
 **{{ui:library.section.mechanics}}**
 
@@ -935,6 +937,23 @@ Když změníte nastavení, horní konec zůstane na místě. Velikost měňte v
 Chcete-li dráhu sestavit v editoru, přisuňte horní konec dalšího dílu k dolnímu konci předchozího, do stejné výšky. Je to přesné těleso: můžete zaoblit jeho hrany a export STEP ho tak i zapíše.
 
 ![Kuličkové dráhy: rovná s kulatým žlabem, rovná s plochým dnem, oblouk a spirála.](shot:marble-track)
+
+## Pneumatiky a ráfky
+
+{{ui:shape.tyre}} a {{ui:shape.rim}} v sekci {{ui:library.section.mechanics}} jsou dva tvary, které k sobě pasují: pro modely aut, nákladních aut a traktorů i pro vlastní malá kolečka. Oba leží naplocho, osou nahoru a vnější stranou kola navrchu.
+
+- **Začněte předvolbou:** nabídka {{ui:wheel.preset}} obsahuje sedm hotových kol: {{ui:wheel.preset.car}}, {{ui:wheel.preset.offRoad}}, {{ui:wheel.preset.tractor}}, {{ui:wheel.preset.truck}}, {{ui:wheel.preset.balloon}}, {{ui:wheel.preset.buggy}} a {{ui:wheel.preset.slick}}. Předvolba nastaví všechny hodnoty a pneumatika s ráfkem ze stejné předvolby k sobě pasují.
+- **Rozměr podle skutečné pneumatiky:** do pole {{ui:wheel.designation}} zadejte rozměr napsaný na skutečné pneumatice, například 205/55 R16, 31x10.5 R15, 335/80 R20, 7.50-16 nebo 1300x530-533, a v nastavení {{ui:wheel.scale}} zvolte měřítko svého modelu, od 1:5 do 1:160 nebo vlastní. Z obou údajů se vypočítají rozměry v milimetrech. Pole můžete také nechat prázdné a sami zadat hodnoty {{ui:wheel.diameter}}, {{ui:wheel.width}}, {{ui:wheel.rim}}, {{ui:wheel.rimWidth}} a {{ui:wheel.flange}}. Dezén, náboj a ostatní detaily se s velikostí zvětšují a zmenšují.
+- **Pneumatika a ráfek jako sada:** tlačítko {{ui:wheel.addRim}} u pneumatiky nebo {{ui:wheel.addTyre}} u ráfku vloží druhý díl na místo se stejnými rozměry. Nastavení {{ui:wheel.play}} je mezera mezi nimi (na začátek 0,15 mm). Vytiskněte je zvlášť, nebo je slučte do jednoho kusu. Pro jeden kus nastavte vůli trochu pod nulu, aby se oba díly překrývaly.
+- **Průřez:** nastavení {{ui:tyre.treadWidth}}, {{ui:tyre.crown}}, {{ui:tyre.shoulder}} a {{ui:tyre.sidewall}} změní pneumatiku od ploché pneumatiky osobního auta až po kulatou balonovou. Volba {{ui:tyre.hollow}} s nastavením {{ui:tyre.wall}} vytvoří dutou pneumatiku pro pružný filament.
+- **Dezén:** nabídka {{ui:tyre.tread}} obsahuje silniční dezén, žebra, slick, terénní bloky, bloky do bláta a vojenské, bloky ve tvaru V, traktorové šípy a špunty. Nastavte hodnoty {{ui:tyre.treadCount}}, {{ui:tyre.treadDepth}}, {{ui:tyre.groove}}, {{ui:tyre.treadRows}}, {{ui:tyre.treadAngle}} a {{ui:tyre.treadWrap}}. Volba {{ui:tyre.treadFlip}} otočí vzor pro kolo na druhé straně vozidla.
+- **Bočnice:** pole {{ui:tyre.text}} přidá na vnější bočnici vlastní vystouplý nápis. Nastavení {{ui:tyre.rings}} a {{ui:tyre.ribs}} přidají kroužky a věnec krátkých žeber. Volba {{ui:tyre.innerSide}} dá všechno troje i na vnitřní bočnici.
+- **Ráfek:** nastavení {{ui:rim.style}} nabízí paprsky nebo kotouč. Nastavte hodnoty {{ui:rim.spokes}}, {{ui:rim.spokeWidth}}, {{ui:rim.spokeTaper}}, {{ui:rim.spokeTwist}} a {{ui:rim.spokeSplit}}, nebo {{ui:rim.holes}} pro plechové kolo. Nastavení {{ui:rim.dish}} dá ráfek s hlubokým límcem, {{ui:rim.ring}} beadlock kroužek nebo závěrný kruh ráfku nákladního auta.
+- **Náboj a osa:** {{ui:rim.hub}}, {{ui:rim.bore}}, {{ui:rim.bolts}} na kružnici z nastavení {{ui:rim.boltCircle}} jako hlavy šroubů nebo otvory, {{ui:rim.cap}} a {{ui:rim.axle}} pro kulatou osu, osu ve tvaru D, čtyřhran nebo šestihran s nastavením {{ui:rim.axlePlay}}. Šestihran 12 mm pasuje na unašeče RC aut v měřítku 1:10.
+
+**Tisk:** pneumatiku tiskněte naležato. Volba {{ui:tyre.treadChamfer}} zkosí spodní stranu každého bloku dezénu pod 45°, takže dezén nepotřebuje podpěry, a vnitřní bočnice zůstane hladká, takže pneumatika leží na podložce naplocho. Pro resinovou tiskárnu zkosení vypněte. Pneumatika s kulatými bočnicemi spočívá na úzkém prstenci a potřebuje podpěry pod spodní bočnicí. Okraje ráfku jsou také zkosené pod 45°. Ráfek s plochým středem se vytiskne přední stranou dolů bez podpěr. Panel pod nastaveními řekne, kdy pneumatika nebo ráfek podpěry potřebuje.
+
+Obojí jsou přesná CAD tělesa pro export STEP. Pneumatika s více než 600 bloky dezénu nebo s nápisem delším než 16 písmen se místo toho postaví jako jemná síť. Soubor STEP přesné pneumatiky je velký, asi 10 až 40 MB, protože každý blok má vlastní plochy.
 
 ## Stupnice na panel
 

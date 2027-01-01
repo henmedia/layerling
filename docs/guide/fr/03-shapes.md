@@ -141,6 +141,8 @@ Chaque forme, avec tous ses réglages, leurs limites et leur effet, figure aussi
 | {{ui:shape.latch}} | Un loquet externe de boîte composé de deux pions muraux et d'une bride clipsable. Choisissez {{ui:prop.snapFitPart}} pour l'ensemble ou chaque partie séparément, et calez-le sur le joint du couvercle avec {{ui:prop.latchSpacing}}. |
 | {{ui:shape.rib}} | Une nervure de raidissement droite ou un gousset d'angle triangulaire qui rigidifie les parois et fonds minces. Activez {{ui:prop.ribFoot}} pour élargir la base contre le gauchissement. |
 | {{ui:shape.panelScale}} | Graduations et chiffres droits pour façades en style {{ui:panelScale.type.dial}} ou {{ui:panelScale.type.linear}} sous {{ui:panelScale.type}}. Passez en {{ui:inspector.hole}} pour la creuser et utilisez {{ui:panelScale.addShaftHole}} ou {{ui:panelScale.addSliderSlot}} pour la découpe assortie. |
+| {{ui:shape.tyre}} | Un pneu pour maquettes de voitures, de camions et de tracteurs. Choisissez un {{ui:wheel.preset}}, ou saisissez une vraie {{ui:wheel.designation}} et une {{ui:wheel.scale}}, puis réglez la section, le {{ui:tyre.tread}} et le {{ui:tyre.text}}. {{ui:wheel.addRim}} y place la jante qui lui va. |
+| {{ui:shape.rim}} | La jante pour un pneu aux mêmes dimensions, avec des branches ou un disque sous {{ui:rim.style}}, un moyeu avec {{ui:rim.bolts}} et {{ui:rim.cap}}, et un {{ui:rim.axle}} pour un axe rond, en D, carré ou hexagonal. {{ui:wheel.addTyre}} place dessus le pneu qui lui va. |
 
 **{{ui:library.section.mechanics}}**
 
@@ -936,6 +938,23 @@ Quand vous changez un réglage, l’extrémité haute reste où elle est. Change
 Pour monter un circuit dans l’éditeur, amenez l’extrémité haute de la pièce suivante contre l’extrémité basse de la précédente, à la même hauteur. C’est un corps exact : vous pouvez arrondir ses arêtes, et l’export STEP l’écrit comme tel.
 
 ![Pistes à billes : une droite à gorge ronde, une à fond plat, une courbe et une spirale.](shot:marble-track)
+
+## Pneus et jantes
+
+{{ui:shape.tyre}} et {{ui:shape.rim}}, sous {{ui:library.section.mechanics}}, sont deux formes qui vont ensemble, pour les maquettes de voitures, de camions et de tracteurs et pour vos propres petites roues. Les deux sont posées à plat, l'axe vers le haut et le côté extérieur de la roue au-dessus.
+
+- **Partir d'un préréglage :** {{ui:wheel.preset}} propose sept roues toutes prêtes : {{ui:wheel.preset.car}}, {{ui:wheel.preset.offRoad}}, {{ui:wheel.preset.tractor}}, {{ui:wheel.preset.truck}}, {{ui:wheel.preset.balloon}}, {{ui:wheel.preset.buggy}} et {{ui:wheel.preset.slick}}. Un préréglage définit tous les réglages, et le pneu et la jante d'un même préréglage vont ensemble.
+- **Taille d'un vrai pneu :** saisissez dans {{ui:wheel.designation}} la taille écrite sur un vrai pneu, par exemple 205/55 R16, 31x10.5 R15, 335/80 R20, 7.50-16 ou 1300x530-533, et choisissez l'{{ui:wheel.scale}} de votre maquette, de 1:5 à 1:160 ou une échelle à vous. Les dimensions en millimètres sont calculées à partir des deux. Vous pouvez aussi laisser le champ vide et saisir vous-même {{ui:wheel.diameter}}, {{ui:wheel.width}}, {{ui:wheel.rim}}, {{ui:wheel.rimWidth}} et {{ui:wheel.flange}}. Les sculptures, le moyeu et les autres détails grandissent et rétrécissent avec la taille.
+- **Pneu et jante assortis :** {{ui:wheel.addRim}} sur un pneu, ou {{ui:wheel.addTyre}} sur une jante, met l'autre pièce en place avec les mêmes dimensions. {{ui:wheel.play}} est l'espace entre les deux (0,15 mm au départ). Imprimez-les séparément ou groupez-les en une seule pièce. Pour une seule pièce, réglez le jeu un peu en dessous de zéro, pour que les deux se chevauchent.
+- **Section :** {{ui:tyre.treadWidth}}, {{ui:tyre.crown}}, {{ui:tyre.shoulder}} et {{ui:tyre.sidewall}} font passer le pneu d'un pneu de voiture plat à un pneu ballon bien rond. {{ui:tyre.hollow}} avec {{ui:tyre.wall}} donne un pneu creux pour du filament souple.
+- **Sculptures :** {{ui:tyre.tread}} propose un dessin route, des nervures, un slick, des pavés tout-terrain, des pavés boue et militaires, des pavés en V, des barrettes de tracteur et des crampons. Réglez {{ui:tyre.treadCount}}, {{ui:tyre.treadDepth}}, {{ui:tyre.groove}}, {{ui:tyre.treadRows}}, {{ui:tyre.treadAngle}} et {{ui:tyre.treadWrap}}. {{ui:tyre.treadFlip}} retourne le motif pour la roue de l'autre côté du véhicule.
+- **Flanc :** {{ui:tyre.text}} place votre propre inscription en relief sur le flanc extérieur. {{ui:tyre.rings}} et {{ui:tyre.ribs}} ajoutent des anneaux et une couronne de courtes nervures. {{ui:tyre.innerSide}} place aussi les trois sur le flanc intérieur.
+- **Jante :** {{ui:rim.style}} propose des branches ou un disque. Réglez {{ui:rim.spokes}}, {{ui:rim.spokeWidth}}, {{ui:rim.spokeTaper}}, {{ui:rim.spokeTwist}} et {{ui:rim.spokeSplit}}, ou {{ui:rim.holes}} pour une jante en tôle. {{ui:rim.dish}} donne une jante creuse (« deep dish »), {{ui:rim.ring}} un anneau beadlock ou le cercle de verrouillage d'une jante de camion.
+- **Moyeu et axe :** {{ui:rim.hub}}, {{ui:rim.bore}}, {{ui:rim.bolts}} sur un {{ui:rim.boltCircle}}, en têtes de boulon ou en trous, un {{ui:rim.cap}}, et un {{ui:rim.axle}} pour un axe rond, en D, carré ou hexagonal avec {{ui:rim.axlePlay}}. Un hexagone de 12 mm s'adapte aux entraîneurs de roue des voitures RC au 1:10.
+
+**Impression :** imprimez le pneu à plat. {{ui:tyre.treadChamfer}} incline à 45° le dessous de chaque pavé, si bien que les sculptures n'ont pas besoin de supports, et le flanc intérieur reste lisse, si bien que le pneu repose à plat sur le plateau. Désactivez cette inclinaison pour une imprimante résine. Un pneu aux flancs ronds repose sur un anneau étroit et a besoin de supports sous son flanc inférieur. Les rebords de la jante sont eux aussi inclinés à 45°. Une jante au centre plat s'imprime face avant vers le bas, sans supports. Sous les réglages, le panneau indique quand un pneu ou une jante a besoin de supports.
+
+Les deux sont des corps CAO exacts pour l'export STEP. Un pneu de plus de 600 pavés ou avec une inscription de plus de 16 lettres est construit à la place comme un maillage fin. Le fichier STEP d'un pneu exact est volumineux, environ 10 à 40 Mo, car chaque pavé a ses propres faces.
 
 ## Échelle de façade
 

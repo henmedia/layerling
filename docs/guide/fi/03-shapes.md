@@ -141,6 +141,8 @@ Jokainen muoto kaikkine asetuksineen, arvoalueineen ja vaikutuksineen on myös [
 | {{ui:shape.latch}} | Ulkopuolinen laatikkosalpa kahdesta seinätapista ja päälle napsautettavasta salvasta. Valitse {{ui:prop.snapFitPart}} molemmille yhdessä tai erikseen ja sovita kannen sauma asetuksella {{ui:prop.latchSpacing}}. |
 | {{ui:shape.rib}} | Suora jäykisteripa tai kolmiomainen kulmatuki, joka vahvistaa ohuita seiniä ja pohjia. Kytke {{ui:prop.ribFoot}} päälle saadaksesi leveämmän jalan vääntymistä vastaan. |
 | {{ui:shape.panelScale}} | Asteikkoviivat ja pystysuorat numerot etulevyihin muodossa {{ui:panelScale.type.dial}} tai {{ui:panelScale.type.linear}} asetuksesta {{ui:panelScale.type}}. Vaihda tilaan {{ui:inspector.hole}} upotusta varten ja käytä painiketta {{ui:panelScale.addShaftHole}} tai {{ui:panelScale.addSliderSlot}} aukon lisäämiseen. |
+| {{ui:shape.tyre}} | Rengas autojen, kuorma-autojen ja traktorien pienoismalleihin. Valitse {{ui:wheel.preset}} tai kirjoita oikea {{ui:wheel.designation}} ja {{ui:wheel.scale}}, ja säädä sitten poikkileikkaus sekä asetukset {{ui:tyre.tread}} ja {{ui:tyre.text}}. {{ui:wheel.addRim}} asettaa renkaaseen siihen sopivan vanteen. |
+| {{ui:shape.rim}} | Vanne samankokoiselle renkaalle: puolat tai levy asetuksesta {{ui:rim.style}}, napa, jossa on {{ui:rim.bolts}} ja {{ui:rim.cap}}, sekä {{ui:rim.axle}} pyöreälle, D-muotoiselle, neliömäiselle tai kuusikulmaiselle akselille. {{ui:wheel.addTyre}} asettaa vanteelle siihen sopivan renkaan. |
 
 **{{ui:library.section.mechanics}}**
 
@@ -936,6 +938,23 @@ Kun muutat asetusta, radan yläpää pysyy paikallaan. Muuta kokoa asetuksista: 
 Jos haluat rakentaa koko radan editorissa, siirrä seuraavan palan yläpää edellisen alapäätä vasten samalle korkeudelle. Rata on tarkka kappale: voit pyöristää sen reunat, ja STEP-vienti kirjoittaa sen sellaisena.
 
 ![Kuularatoja: suora, jossa on pyöreä kouru, toinen, jossa on tasainen pohja, kaarre ja spiraali.](shot:marble-track)
+
+## Renkaat ja vanteet
+
+{{ui:shape.tyre}} ja {{ui:shape.rim}} osiossa {{ui:library.section.mechanics}} ovat kaksi toisiinsa sopivaa muotoa autojen, kuorma-autojen ja traktorien pienoismalleihin sekä omiin pieniin pyöriin. Kumpikin on lappeellaan, akseli ylöspäin ja pyörän ulkosivu päällä.
+
+- **Aloita esiasetuksesta:** {{ui:wheel.preset}} tarjoaa seitsemän valmista pyörää: {{ui:wheel.preset.car}}, {{ui:wheel.preset.offRoad}}, {{ui:wheel.preset.tractor}}, {{ui:wheel.preset.truck}}, {{ui:wheel.preset.balloon}}, {{ui:wheel.preset.buggy}} ja {{ui:wheel.preset.slick}}. Esiasetus asettaa kaikki asetukset, ja saman esiasetuksen rengas ja vanne sopivat yhteen.
+- **Koko oikeasta renkaasta:** kirjoita oikeassa renkaassa lukeva koko kenttään {{ui:wheel.designation}}, esimerkiksi 205/55 R16, 31x10.5 R15, 335/80 R20, 7.50-16 tai 1300x530-533, ja valitse pienoismallisi {{ui:wheel.scale}}, väliltä 1:5–1:160 tai oma mittakaava. Mitat millimetreinä lasketaan näistä kahdesta. Voit myös jättää kentän tyhjäksi ja kirjoittaa itse arvot {{ui:wheel.diameter}}, {{ui:wheel.width}}, {{ui:wheel.rim}}, {{ui:wheel.rimWidth}} ja {{ui:wheel.flange}}. Pintakuvio, napa ja muut yksityiskohdat suurenevat ja pienenevät koon mukana.
+- **Rengas ja vanne parina:** {{ui:wheel.addRim}} renkaassa tai {{ui:wheel.addTyre}} vanteessa asettaa toisen osan paikalleen samoilla mitoilla. {{ui:wheel.play}} on osien välinen rako (aluksi 0,15 mm). Tulosta ne erikseen tai ryhmitä ne yhdeksi osaksi. Yhtä osaa varten aseta välys hieman alle nollan, jolloin osat menevät päällekkäin.
+- **Poikkileikkaus:** {{ui:tyre.treadWidth}}, {{ui:tyre.crown}}, {{ui:tyre.shoulder}} ja {{ui:tyre.sidewall}} muuttavat renkaan tasaisesta auton renkaasta pyöreäksi pallorenkaaksi. {{ui:tyre.hollow}} ja {{ui:tyre.wall}} tekevät onton renkaan joustavalle filamentille.
+- **Pintakuvio:** {{ui:tyre.tread}} tarjoaa maantiekuvion, rivat, slickin, maastopalat, muta- ja sotilaspalat, palat V-muodossa, traktorin rivat ja nappulat. Aseta {{ui:tyre.treadCount}}, {{ui:tyre.treadDepth}}, {{ui:tyre.groove}}, {{ui:tyre.treadRows}}, {{ui:tyre.treadAngle}} ja {{ui:tyre.treadWrap}}. {{ui:tyre.treadFlip}} kääntää kuvion toisin päin ajoneuvon toisen puolen pyörää varten.
+- **Kylki:** {{ui:tyre.text}} lisää oman kohotekstisi ulkokylkeen. {{ui:tyre.rings}} ja {{ui:tyre.ribs}} lisäävät kehiä ja kehän lyhyitä ripoja. {{ui:tyre.innerSide}} lisää kaikki kolme myös sisäkylkeen.
+- **Vanne:** {{ui:rim.style}} on puolat tai levy. Aseta {{ui:rim.spokes}}, {{ui:rim.spokeWidth}}, {{ui:rim.spokeTaper}}, {{ui:rim.spokeTwist}} ja {{ui:rim.spokeSplit}}, tai {{ui:rim.holes}} peltivannetta varten. {{ui:rim.dish}} tekee syvän vanteen (deep dish), {{ui:rim.ring}} beadlock-kehän tai kuorma-auton vanteen lukkorenkaan.
+- **Napa ja akseli:** {{ui:rim.hub}}, {{ui:rim.bore}}, {{ui:rim.bolts}} pultinkantoina tai reikinä asetuksen {{ui:rim.boltCircle}} mukaan, {{ui:rim.cap}} sekä {{ui:rim.axle}} pyöreälle, D-muotoiselle, neliömäiselle tai kuusikulmaiselle akselille asetuksella {{ui:rim.axlePlay}}. 12 mm:n kuusikulmio sopii 1:10-mittakaavan RC-autojen pyörännapoihin.
+
+**Tulostus:** tulosta rengas lappeellaan. {{ui:tyre.treadChamfer}} viistää jokaisen kuviopalan alapinnan 45° kulmaan, joten kuvio ei tarvitse tukia, ja sisäkylki pysyy sileänä, joten rengas on tasaisesti tulostusalustalla. Kytke viiste pois, jos käytät hartsitulostinta. Rengas, jonka kyljet ovat pyöreät, lepää kapean kehän varassa ja tarvitsee tukia alemman kyljen alle. Myös vanteen reunat ovat 45° kulmassa. Vanne, jonka keskiosa on tasainen, tulostuu etupuoli alaspäin ilman tukia. Asetusten alla paneeli kertoo, milloin rengas tai vanne tarvitsee tukia.
+
+Kumpikin on tarkka CAD-kappale STEP-vientiä varten. Rengas, jossa on yli 600 kuviopalaa tai yli 16 kirjainta tekstiä, rakennetaan sen sijaan tiheänä verkkona. Tarkan renkaan STEP-tiedosto on suuri, noin 10–40 MB, koska jokaisella palalla on omat pintansa.
 
 ## Paneeliasteikko
 

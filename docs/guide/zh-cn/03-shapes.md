@@ -141,6 +141,8 @@ layerling 里的每个零件都从一个形状开始。用这些形状，你可�
 | {{ui:shape.latch}} | 由两个箱壁定位销和一个扣环组成的外置箱扣。通过{{ui:prop.snapFitPart}}选择成套放置或分开摆放，用{{ui:prop.latchSpacing}}配合箱盖接缝位置。 |
 | {{ui:shape.rib}} | 用来加固薄壁和底板的直加强筋或三角形拐角撑。开启{{ui:prop.ribFoot}}可加上更宽的底座，防止打印翘边。 |
 | {{ui:shape.panelScale}} | 在 {{ui:panelScale.type}} 中选择 {{ui:panelScale.type.dial}} 或 {{ui:panelScale.type.linear}}，为前面板生成刻度线与正向数字。切换为 {{ui:inspector.hole}} 可凹刻，点击 {{ui:panelScale.addShaftHole}} 或 {{ui:panelScale.addSliderSlot}} 可添加匹配开孔。 |
+| {{ui:shape.tyre}} | 用于模型汽车、卡车和拖拉机的轮胎。选一个 {{ui:wheel.preset}}，或输入真实的 {{ui:wheel.designation}} 和 {{ui:wheel.scale}}，再设置截面、{{ui:tyre.tread}} 和 {{ui:tyre.text}}。点击 {{ui:wheel.addRim}} 会在里面放入配套的轮圈。 |
+| {{ui:shape.rim}} | 与同尺寸轮胎配套的轮圈。在 {{ui:rim.style}} 中选择辐条或圆盘，轮毂可设置 {{ui:rim.bolts}} 和 {{ui:rim.cap}}，{{ui:rim.axle}} 可配圆形、D 形、方形或六边形车轴。点击 {{ui:wheel.addTyre}} 会在上面套上配套的轮胎。 |
 
 **{{ui:library.section.mechanics}}**
 
@@ -936,6 +938,23 @@ layerling 里的每个零件都从一个形状开始。用这些形状，你可�
 要在编辑器中拼搭滑道，请把下一段较高的一端对到上一段较低的一端，高度保持一致。它是精确实体：可以给边缘倒圆角，STEP 导出也会如实写出。
 
 ![弹珠轨道：一段圆槽直轨、一段平底直轨、一段弯轨和一段螺旋。](shot:marble-track)
+
+## 轮胎与轮圈
+
+{{ui:library.section.mechanics}} 中的 {{ui:shape.tyre}} 和 {{ui:shape.rim}} 是互相配套的两个形状，用于模型汽车、卡车和拖拉机，也可以用来做你自己的小轮子。两者都平放，车轴朝上，车轮的外侧在上面。
+
+- **从预设开始：** {{ui:wheel.preset}} 提供七种现成的车轮：{{ui:wheel.preset.car}}、{{ui:wheel.preset.offRoad}}、{{ui:wheel.preset.tractor}}、{{ui:wheel.preset.truck}}、{{ui:wheel.preset.balloon}}、{{ui:wheel.preset.buggy}} 和 {{ui:wheel.preset.slick}}。预设会填好所有设置，同一预设的轮胎和轮圈互相匹配。
+- **按真实轮胎定尺寸：** 把真实轮胎上标的规格输入 {{ui:wheel.designation}}，例如 205/55 R16、31x10.5 R15、335/80 R20、7.50-16 或 1300x530-533，再选择模型的 {{ui:wheel.scale}}，从 1:5 到 1:160，也可以用自己的比例。毫米尺寸由这两项算出。你也可以把这一栏留空，自己输入 {{ui:wheel.diameter}}、{{ui:wheel.width}}、{{ui:wheel.rim}}、{{ui:wheel.rimWidth}} 和 {{ui:wheel.flange}}。胎面花纹、轮毂和其他细节也会随尺寸放大或缩小。
+- **轮胎和轮圈配成一套：** 在轮胎上点击 {{ui:wheel.addRim}}，或在轮圈上点击 {{ui:wheel.addTyre}}，就会按相同尺寸把另一件放到位。{{ui:wheel.play}} 是两者之间的空隙（初始为 0.15 mm）。两者可以分开打印，也可以分组成一个零件。做成一个零件时，把间隙设得略小于零，让两者重叠。
+- **截面：** {{ui:tyre.treadWidth}}、{{ui:tyre.crown}}、{{ui:tyre.shoulder}} 和 {{ui:tyre.sidewall}} 能让轮胎从扁平的轿车胎变到圆鼓的气球胎。{{ui:tyre.hollow}} 配合 {{ui:tyre.wall}} 可做出适合软质耗材的空心轮胎。
+- **胎面：** {{ui:tyre.tread}} 提供公路花纹、条纹、光头、全地形花纹块、泥地与军用花纹块、V 形花纹块、拖拉机抓地齿和颗粒。设置 {{ui:tyre.treadCount}}、{{ui:tyre.treadDepth}}、{{ui:tyre.groove}}、{{ui:tyre.treadRows}}、{{ui:tyre.treadAngle}} 和 {{ui:tyre.treadWrap}}。{{ui:tyre.treadFlip}} 会把花纹调转方向，用于车辆另一侧的车轮。
+- **胎侧：** {{ui:tyre.text}} 在外侧胎侧加上你自己的凸起文字。{{ui:tyre.rings}} 和 {{ui:tyre.ribs}} 加上圆环和一圈短筋条。{{ui:tyre.innerSide}} 会把这三样也加到内侧胎侧。
+- **轮圈：** {{ui:rim.style}} 可选辐条或圆盘。设置 {{ui:rim.spokes}}、{{ui:rim.spokeWidth}}、{{ui:rim.spokeTaper}}、{{ui:rim.spokeTwist}} 和 {{ui:rim.spokeSplit}}；做钢圈时则设置 {{ui:rim.holes}}。{{ui:rim.dish}} 可做出深唇轮圈，{{ui:rim.ring}} 可做出锁胎环或卡车轮圈的锁圈。
+- **轮毂与车轴：** 设置 {{ui:rim.hub}}、{{ui:rim.bore}}、{{ui:rim.bolts}}、{{ui:rim.boltCircle}}（螺栓可做成螺栓头或孔）和 {{ui:rim.cap}}，以及配圆形、D 形、方形或六边形车轴的 {{ui:rim.axle}}，并可加上 {{ui:rim.axlePlay}}。12 mm 的六边形可配 1:10 RC 车的六角结合器。
+
+**打印：** 让轮胎平放着打印。{{ui:tyre.treadChamfer}} 会把每个花纹块的底面做成 45° 斜面，所以胎面不需要支撑；内侧胎侧保持光面，轮胎就能平贴在平台上。使用光固化（树脂）打印机时请关闭这个斜面。胎侧圆鼓的轮胎只靠一圈窄环着地，下侧胎侧下面需要支撑。轮圈的边缘同样是 45° 斜面。盘面平的轮圈正面朝下打印，不需要支撑。轮胎或轮圈需要支撑时，设置下方的面板会给出提示。
+
+两者都是可用于 STEP 导出的精确 CAD 实体。花纹块超过 600 个或文字超过 16 个字符的轮胎则会做成精细的网格。精确轮胎的 STEP 文件很大，约 10 到 40 MB，因为每个花纹块都有自己的面。
 
 ## 面板刻度
 

@@ -141,6 +141,8 @@ Alle former med hver innstilling, område og virkning finnes også i [formkatalo
 | {{ui:shape.latch}} | En utvendig kasselås laget av to veggpinner og en klikkbøyle. Velg {{ui:prop.snapFitPart}} for begge sammen eller hver for seg, og tilpass lokksømmen med {{ui:prop.latchSpacing}}. |
 | {{ui:shape.rib}} | En rett avstivningsribbe eller trekantet hjørnestøtte som styrker tynne vegger og bunner. Slå på {{ui:prop.ribFoot}} for en bredere fot mot vridning. |
 | {{ui:shape.panelScale}} | Skalastreker og oppreiste tall for frontplater i stilen {{ui:panelScale.type.dial}} eller {{ui:panelScale.type.linear}} under {{ui:panelScale.type}}. Bytt til {{ui:inspector.hole}} for forsenkning og bruk {{ui:panelScale.addShaftHole}} eller {{ui:panelScale.addSliderSlot}} for matchende utsparing. |
+| {{ui:shape.tyre}} | Et dekk for modellbiler, lastebiler og traktorer. Velg et {{ui:wheel.preset}}, eller skriv inn en ekte {{ui:wheel.designation}} og en {{ui:wheel.scale}}, og still deretter inn tverrsnittet, {{ui:tyre.tread}} og {{ui:tyre.text}}. {{ui:wheel.addRim}} legger inn felgen som passer. |
+| {{ui:shape.rim}} | Felgen til et dekk med de samme målene, med eiker eller en skive under {{ui:rim.style}}, et nav med {{ui:rim.bolts}} og {{ui:rim.cap}} og et {{ui:rim.axle}} for en rund, D-formet, firkantet eller sekskantet aksel. {{ui:wheel.addTyre}} legger på dekket som passer. |
 
 **{{ui:library.section.mechanics}}**
 
@@ -936,6 +938,23 @@ Når du endrer en innstilling, blir den øvre enden der den er. Endre størrelse
 Vil du bygge en hel bane i editoren, flytter du den øvre enden av neste del inntil den nedre enden av den forrige, i samme høyde. Banen er et eksakt legeme: du kan runde av kantene, og STEP-eksporten skriver den slik.
 
 ![Kulebaner: en rett med rund renne, en med flat bunn, en kurve og en spiral.](shot:marble-track)
+
+## Dekk og felger
+
+{{ui:shape.tyre}} og {{ui:shape.rim}} under {{ui:library.section.mechanics}} er to former som passer til hverandre, for modellbiler, lastebiler og traktorer og for dine egne små hjul. Begge ligger flatt, med akselen pekende opp og utsiden av hjulet øverst.
+
+- **Start med et forhåndsvalg:** {{ui:wheel.preset}} har sju ferdige hjul: {{ui:wheel.preset.car}}, {{ui:wheel.preset.offRoad}}, {{ui:wheel.preset.tractor}}, {{ui:wheel.preset.truck}}, {{ui:wheel.preset.balloon}}, {{ui:wheel.preset.buggy}} og {{ui:wheel.preset.slick}}. Et forhåndsvalg setter alle innstillingene, og dekket og felgen fra samme forhåndsvalg passer sammen.
+- **Mål fra et ekte dekk:** skriv inn dimensjonen som står på et ekte dekk, i {{ui:wheel.designation}}, for eksempel 205/55 R16, 31x10.5 R15, 335/80 R20, 7.50-16 eller 1300x530-533, og velg modellens {{ui:wheel.scale}}, fra 1:5 til 1:160 eller en egen målestokk. Målene i millimeter regnes ut fra de to. Du kan også la feltet stå tomt og selv skrive inn {{ui:wheel.diameter}}, {{ui:wheel.width}}, {{ui:wheel.rim}}, {{ui:wheel.rimWidth}} og {{ui:wheel.flange}}. Mønsteret, navet og de andre detaljene blir større og mindre med størrelsen.
+- **Dekk og felg som sett:** {{ui:wheel.addRim}} på et dekk, eller {{ui:wheel.addTyre}} på en felg, legger den andre delen på plass med de samme målene. {{ui:wheel.play}} er avstanden mellom de to (0,15 mm til å begynne med). Skriv dem ut hver for seg, eller grupper dem til én del. For én del setter du klaringen litt under null, slik at de to overlapper.
+- **Tverrsnitt:** {{ui:tyre.treadWidth}}, {{ui:tyre.crown}}, {{ui:tyre.shoulder}} og {{ui:tyre.sidewall}} tar dekket fra et flatt bildekk til et rundt ballongdekk. {{ui:tyre.hollow}} med {{ui:tyre.wall}} gir et hult dekk for fleksibelt filament.
+- **Mønster:** {{ui:tyre.tread}} har et veimønster, ribber, en slick, terrengklosser, gjørme- og militærklosser, klosser i V-form, traktorribber og knotter. Still inn {{ui:tyre.treadCount}}, {{ui:tyre.treadDepth}}, {{ui:tyre.groove}}, {{ui:tyre.treadRows}}, {{ui:tyre.treadAngle}} og {{ui:tyre.treadWrap}}. {{ui:tyre.treadFlip}} snur mønsteret for hjulet på den andre siden av kjøretøyet.
+- **Dekkside:** {{ui:tyre.text}} setter din egen opphøyde skrift på den ytre dekksiden. {{ui:tyre.rings}} og {{ui:tyre.ribs}} legger til ringer og en ring av korte ribber. {{ui:tyre.innerSide}} setter alle tre også på den indre dekksiden.
+- **Felg:** {{ui:rim.style}} er eiker eller en skive. Still inn {{ui:rim.spokes}}, {{ui:rim.spokeWidth}}, {{ui:rim.spokeTaper}}, {{ui:rim.spokeTwist}} og {{ui:rim.spokeSplit}}, eller {{ui:rim.holes}} for en stålfelg. {{ui:rim.dish}} gir en felg med dyp kant, {{ui:rim.ring}} en beadlock-ring eller låseringen på en lastebilfelg.
+- **Nav og aksel:** {{ui:rim.hub}}, {{ui:rim.bore}}, {{ui:rim.bolts}} på en {{ui:rim.boltCircle}} som boltehoder eller hull, en {{ui:rim.cap}} og et {{ui:rim.axle}} for en rund, D-formet, firkantet eller sekskantet aksel med {{ui:rim.axlePlay}}. En sekskant på 12 mm passer til hjulmedbringerne på RC-biler i 1:10.
+
+**Utskrift:** skriv ut dekket liggende. {{ui:tyre.treadChamfer}} gir undersiden av hver mønsterkloss en skråning på 45°, slik at mønsteret ikke trenger støtte, og den indre dekksiden forblir glatt, slik at dekket ligger flatt på utskriftsplaten. Slå av skråningen for en resinskriver. Et dekk med runde dekksider hviler på en smal ring og trenger støtte under den nedre dekksiden. Kantene på felgen skrår også 45°. En felg med flat felgmidte skrives ut med forsiden ned uten støtte. Under innstillingene sier panelet når et dekk eller en felg trenger støtte.
+
+Begge er eksakte CAD-legemer for STEP-eksport. Et dekk med mer enn 600 mønsterklosser eller mer enn 16 bokstaver skrift bygges i stedet som et fint nett. STEP-filen for et eksakt dekk er stor, omtrent 10 til 40 MB, fordi hver kloss har sine egne flater.
 
 ## Panelskala
 

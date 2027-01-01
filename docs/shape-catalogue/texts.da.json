@@ -239,6 +239,14 @@
   "about": "Et glideleje i almindelige kuglelejers mål: to ringe uden kugler, printet samlet, der drejer i hinanden.",
   "example": "Et printet 608, så en spole kan dreje på en 8 mm stang."
  },
+ "tyre": {
+  "about": "Et dæk til en modelbil, lastbil eller traktor, med mål ud fra en rigtig dækstørrelse og en målestok og med flere mønstre at vælge imellem.",
+  "example": "Et offroaddæk 335/80 R20 i målestok 1:16 til en modellastbil."
+ },
+ "rim": {
+  "about": "En fælg, der passer til dækket: eger eller skive, med nav, bolte og hul til akslen.",
+  "example": "En femeget fælg med en sekskant på 12 mm til en RC-bil."
+ },
  "stepperMotor": {
   "about": "En NEMA 17-motor i rigtig størrelse.",
   "example": "Opbygning af motorbeslaget til en printer."

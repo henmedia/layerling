@@ -141,6 +141,8 @@ Alla former med varje inställning, dess område och effekt finns även i [formk
 | {{ui:shape.latch}} | Ett utvändigt låsbygge av två väggpinnar och en påsnäppbar bygel. Välj {{ui:prop.snapFitPart}} för båda tillsammans eller var för sig, och passa in lockskarven med {{ui:prop.latchSpacing}}. |
 | {{ui:shape.rib}} | En rak förstyvningsribba eller trekantigt hörnstöd som stärker tunna väggar och bottnar. Slå på {{ui:prop.ribFoot}} för en bredare fot mot skevhet. |
 | {{ui:shape.panelScale}} | Gradstreck och upprätta siffror för frontpaneler i stilen {{ui:panelScale.type.dial}} eller {{ui:panelScale.type.linear}} under {{ui:panelScale.type}}. Byt till {{ui:inspector.hole}} för försänkning och använd {{ui:panelScale.addShaftHole}} eller {{ui:panelScale.addSliderSlot}} för passande urtag. |
+| {{ui:shape.tyre}} | Ett däck för modellbilar, lastbilar och traktorer. Välj ett {{ui:wheel.preset}}, eller skriv in en riktig {{ui:wheel.designation}} och en {{ui:wheel.scale}}, och ställ sedan in tvärsnittet, {{ui:tyre.tread}} och {{ui:tyre.text}}. {{ui:wheel.addRim}} lägger i fälgen som passar. |
+| {{ui:shape.rim}} | Fälgen till ett däck med samma mått, med ekrar eller en skiva under {{ui:rim.style}}, ett nav med {{ui:rim.bolts}} och {{ui:rim.cap}} samt ett {{ui:rim.axle}} för en rund, D-formad, fyrkantig eller sexkantig axel. {{ui:wheel.addTyre}} lägger på däcket som passar. |
 
 **{{ui:library.section.mechanics}}**
 
@@ -936,6 +938,23 @@ När du ändrar en inställning stannar den övre änden där den är. Ändra st
 Vill du bygga en hel bana i editorn flyttar du nästa dels övre ände intill den nedre änden på den föregående, på samma höjd. Banan är en exakt kropp: du kan runda av dess kanter, och STEP-exporten skriver den som en sådan.
 
 ![Kulbanor: en rak med rund ränna, en med plan botten, en kurva och en spiral.](shot:marble-track)
+
+## Däck och fälgar
+
+{{ui:shape.tyre}} och {{ui:shape.rim}} under {{ui:library.section.mechanics}} är två former som passar ihop, för modellbilar, lastbilar och traktorer och för dina egna små hjul. Båda ligger plant, med axeln pekande uppåt och hjulets utsida överst.
+
+- **Börja med ett förval:** {{ui:wheel.preset}} har sju färdiga hjul: {{ui:wheel.preset.car}}, {{ui:wheel.preset.offRoad}}, {{ui:wheel.preset.tractor}}, {{ui:wheel.preset.truck}}, {{ui:wheel.preset.balloon}}, {{ui:wheel.preset.buggy}} och {{ui:wheel.preset.slick}}. Ett förval ställer in alla inställningar, och däcket och fälgen i samma förval hör ihop.
+- **Mått från ett riktigt däck:** skriv in dimensionen som står på ett riktigt däck i {{ui:wheel.designation}}, till exempel 205/55 R16, 31x10.5 R15, 335/80 R20, 7.50-16 eller 1300x530-533, och välj modellens {{ui:wheel.scale}}, från 1:5 till 1:160 eller en egen skala. Måtten i millimeter räknas ut från de två. Du kan också lämna fältet tomt och själv skriva in {{ui:wheel.diameter}}, {{ui:wheel.width}}, {{ui:wheel.rim}}, {{ui:wheel.rimWidth}} och {{ui:wheel.flange}}. Mönstret, navet och de andra detaljerna blir större och mindre med storleken.
+- **Däck och fälg som ett set:** {{ui:wheel.addRim}} på ett däck, eller {{ui:wheel.addTyre}} på en fälg, lägger den andra delen på plats med samma mått. {{ui:wheel.play}} är mellanrummet mellan de två (0,15 mm till att börja med). Skriv ut dem var för sig, eller gruppera dem till en del. För en del ställer du spelrummet lite under noll, så att de två överlappar.
+- **Tvärsnitt:** {{ui:tyre.treadWidth}}, {{ui:tyre.crown}}, {{ui:tyre.shoulder}} och {{ui:tyre.sidewall}} tar däcket från ett plant bildäck till ett runt ballongdäck. {{ui:tyre.hollow}} med {{ui:tyre.wall}} ger ett ihåligt däck för flexibelt filament.
+- **Mönster:** {{ui:tyre.tread}} har ett vägmönster, ribbor, en slick, terrängblock, ler- och militärblock, block i V-form, traktorribbor och knoppar. Ställ in {{ui:tyre.treadCount}}, {{ui:tyre.treadDepth}}, {{ui:tyre.groove}}, {{ui:tyre.treadRows}}, {{ui:tyre.treadAngle}} och {{ui:tyre.treadWrap}}. {{ui:tyre.treadFlip}} vänder på mönstret för hjulet på fordonets andra sida.
+- **Däcksida:** {{ui:tyre.text}} sätter din egen upphöjda text på den yttre däcksidan. {{ui:tyre.rings}} och {{ui:tyre.ribs}} lägger till ringar och en ring av korta ribbor. {{ui:tyre.innerSide}} sätter alla tre även på den inre däcksidan.
+- **Fälg:** {{ui:rim.style}} är ekrar eller en skiva. Ställ in {{ui:rim.spokes}}, {{ui:rim.spokeWidth}}, {{ui:rim.spokeTaper}}, {{ui:rim.spokeTwist}} och {{ui:rim.spokeSplit}}, eller {{ui:rim.holes}} för en stålfälg. {{ui:rim.dish}} ger en fälg med djup kant, {{ui:rim.ring}} en beadlock-ring eller låsringen på en lastbilsfälg.
+- **Nav och axel:** {{ui:rim.hub}}, {{ui:rim.bore}}, {{ui:rim.bolts}} på en {{ui:rim.boltCircle}} som bultskallar eller hål, en {{ui:rim.cap}} och ett {{ui:rim.axle}} för en rund, D-formad, fyrkantig eller sexkantig axel med {{ui:rim.axlePlay}}. En sexkant på 12 mm passar hjulmedbringarna på RC-bilar i skala 1:10.
+
+**Utskrift:** skriv ut däcket liggande. {{ui:tyre.treadChamfer}} fasar undersidan av varje mönsterblock i 45°, så att mönstret inte behöver stöd, och den inre däcksidan förblir slät, så att däcket ligger plant på byggplattan. Stäng av fasningen för en resinskrivare. Ett däck med runda däcksidor vilar på en smal ring och behöver stöd under den nedre däcksidan. Fälgens kanter lutar också 45°. En fälg med plan fälgmitt skrivs ut med framsidan nedåt utan stöd. Under inställningarna säger panelen när ett däck eller en fälg behöver stöd.
+
+Båda är exakta CAD-kroppar för STEP-export. Ett däck med fler än 600 mönsterblock eller fler än 16 bokstäver text byggs i stället som ett fint nät. STEP-filen för ett exakt däck är stor, ungefär 10 till 40 MB, eftersom varje block har egna ytor.
 
 ## Panelskala
 

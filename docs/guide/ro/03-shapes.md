@@ -141,6 +141,8 @@ Fiecare formă, cu toate setările, intervalele și efectul lor, se află și î
 | {{ui:shape.latch}} | O închizătoare exterioară de cutie formată din doi pini pe perete și o clemă aplicată. Alege {{ui:prop.snapFitPart}} pentru ambele împreună sau separat și potrivește rostul capacului cu {{ui:prop.latchSpacing}}. |
 | {{ui:shape.rib}} | O nervură dreaptă de rigidizare sau o consolă triunghiulară de colț care întărește pereții și bazele subțiri. Activează {{ui:prop.ribFoot}} pentru o talpă mai lată împotriva deformării. |
 | {{ui:shape.panelScale}} | Gradații și cifre drepte pentru panouri frontale în stil {{ui:panelScale.type.dial}} sau {{ui:panelScale.type.linear}} sub {{ui:panelScale.type}}. Comută la {{ui:inspector.hole}} pentru adâncire și folosește {{ui:panelScale.addShaftHole}} sau {{ui:panelScale.addSliderSlot}} pentru decupajul potrivit. |
+| {{ui:shape.tyre}} | O anvelopă pentru machete de mașini, camioane și tractoare. Alege o presetare la {{ui:wheel.preset}} sau scrie o dimensiune reală la {{ui:wheel.designation}} și alege scara la {{ui:wheel.scale}}, apoi reglează secțiunea transversală, {{ui:tyre.tread}} și {{ui:tyre.text}}. {{ui:wheel.addRim}} așază în ea janta care i se potrivește. |
+| {{ui:shape.rim}} | Janta pentru o anvelopă cu aceleași dimensiuni, cu spițe sau cu disc la {{ui:rim.style}}, un butuc cu {{ui:rim.bolts}} și {{ui:rim.cap}}, plus {{ui:rim.axle}} pentru un ax rotund, în D, pătrat sau hexagonal. {{ui:wheel.addTyre}} așază pe ea anvelopa care i se potrivește. |
 
 **{{ui:library.section.mechanics}}**
 
@@ -936,6 +938,23 @@ Când schimbi o setare, capătul de sus rămâne pe loc. Schimbă mărimea din s
 Ca să montezi un traseu în editor, du capătul de sus al piesei următoare lângă capătul de jos al celei dinainte, la aceeași înălțime, până se ating. Este un corp exact: îi poți rotunji muchiile, iar exportul STEP îl scrie ca atare.
 
 ![Piste pentru bile: una dreaptă cu canal rotund, una cu fund plat, o curbă și o spirală.](shot:marble-track)
+
+## Anvelope și jante
+
+{{ui:shape.tyre}} și {{ui:shape.rim}}, de la {{ui:library.section.mechanics}}, sunt două forme care se potrivesc una cu alta, pentru machete de mașini, camioane și tractoare și pentru propriile tale roți mici. Amândouă stau culcate, cu axul în sus și cu partea exterioară a roții deasupra.
+
+- **Pornește de la o presetare:** {{ui:wheel.preset}} oferă șapte roți gata făcute: {{ui:wheel.preset.car}}, {{ui:wheel.preset.offRoad}}, {{ui:wheel.preset.tractor}}, {{ui:wheel.preset.truck}}, {{ui:wheel.preset.balloon}}, {{ui:wheel.preset.buggy}} și {{ui:wheel.preset.slick}}. O presetare stabilește toate setările, iar anvelopa și janta aceleiași presetări se potrivesc una cu alta.
+- **Dimensiunea de pe o anvelopă reală:** scrie la {{ui:wheel.designation}} dimensiunea de pe o anvelopă reală, de exemplu 205/55 R16, 31x10.5 R15, 335/80 R20, 7.50-16 sau 1300x530-533, și alege la {{ui:wheel.scale}} scara machetei tale, de la 1:5 la 1:160 sau o scară proprie. Măsurile în milimetri se calculează din cele două. Poți și să lași câmpul gol și să introduci tu {{ui:wheel.diameter}}, {{ui:wheel.width}}, {{ui:wheel.rim}}, {{ui:wheel.rimWidth}} și {{ui:wheel.flange}}. Profilul, butucul și celelalte detalii cresc și se micșorează odată cu mărimea.
+- **Anvelopă și jantă ca set:** {{ui:wheel.addRim}} la o anvelopă sau {{ui:wheel.addTyre}} la o jantă așază cealaltă piesă la locul ei, cu aceleași dimensiuni. {{ui:wheel.play}} este spațiul dintre cele două (0,15 mm la început). Printează-le separat sau grupează-le într-o singură piesă. Pentru o singură piesă, pune jocul puțin sub zero, ca cele două să se suprapună.
+- **Secțiune transversală:** {{ui:tyre.treadWidth}}, {{ui:tyre.crown}}, {{ui:tyre.shoulder}} și {{ui:tyre.sidewall}} duc anvelopa de la o anvelopă plată de autoturism la o anvelopă balon rotundă. {{ui:tyre.hollow}} cu {{ui:tyre.wall}} face o anvelopă goală în interior, pentru filament flexibil.
+- **Profil:** {{ui:tyre.tread}} oferă un profil de șosea, nervuri, un slick, blocuri de teren, blocuri de noroi și militare, blocuri în V, crampoane de tractor și crampoane. Setează {{ui:tyre.treadCount}}, {{ui:tyre.treadDepth}}, {{ui:tyre.groove}}, {{ui:tyre.treadRows}}, {{ui:tyre.treadAngle}} și {{ui:tyre.treadWrap}}. {{ui:tyre.treadFlip}} întoarce modelul pentru roata de pe cealaltă parte a vehiculului.
+- **Flanc:** {{ui:tyre.text}} pune propriul tău scris în relief pe flancul exterior. {{ui:tyre.rings}} și {{ui:tyre.ribs}} adaugă inele și un inel de nervuri scurte. {{ui:tyre.innerSide}} le pune pe toate trei și pe flancul interior.
+- **Jantă:** {{ui:rim.style}} oferă spițe sau un disc. Setează {{ui:rim.spokes}}, {{ui:rim.spokeWidth}}, {{ui:rim.spokeTaper}}, {{ui:rim.spokeTwist}} și {{ui:rim.spokeSplit}}, sau {{ui:rim.holes}} pentru o jantă de tablă. {{ui:rim.dish}} dă o jantă cu buză adâncă (deep dish), iar {{ui:rim.ring}} un inel beadlock sau inelul de blocare al unei jante de camion.
+- **Butuc și ax:** {{ui:rim.hub}}, {{ui:rim.bore}}, {{ui:rim.bolts}} așezate după {{ui:rim.boltCircle}}, sub formă de capete de șuruburi sau de găuri, {{ui:rim.cap}} și {{ui:rim.axle}} pentru un ax rotund, în D, pătrat sau hexagonal, cu {{ui:rim.axlePlay}}. Un hexagon de 12 mm se potrivește pe butucii de roată ai mașinilor RC la scara 1:10.
+
+**Printare:** printează anvelopa culcată. {{ui:tyre.treadChamfer}} înclină la 45° fața de jos a fiecărui bloc de profil, așa că profilul nu are nevoie de suporturi, iar flancul interior rămâne neted, așa că anvelopa stă plat pe platformă. Dezactivează înclinarea pentru o imprimantă cu rășină. O anvelopă cu flancuri rotunde se sprijină pe un inel îngust și are nevoie de suporturi sub flancul de jos. Și marginile jantei sunt înclinate la 45°. O jantă cu centrul plat se printează cu fața în jos, fără suporturi. Sub setări, panoul spune când o anvelopă sau o jantă are nevoie de suporturi.
+
+Amândouă sunt corpuri CAD exacte pentru exportul STEP. O anvelopă cu peste 600 de blocuri de profil sau cu un text de peste 16 litere este construită în schimb ca o plasă fină. Fișierul STEP al unei anvelope exacte este mare, cam 10 până la 40 MB, pentru că fiecare bloc are fețele lui.
 
 ## Scală de panou
 

@@ -141,6 +141,8 @@ Todas las formas con cada ajuste, su intervalo y su efecto están también en el
 | {{ui:shape.latch}} | Un cierre exterior de caja formado por dos pines de pared y una pinza a presión. Elige {{ui:prop.snapFitPart}} para colocar todo junto o por separado, y ajústalo a la junta de la tapa con {{ui:prop.latchSpacing}}. |
 | {{ui:shape.rib}} | Un nervio recto de refuerzo o cartela triangular de esquina que da rigidez a paredes y fondos finos. Activa {{ui:prop.ribFoot}} para ampliar la base y evitar deformaciones. |
 | {{ui:shape.panelScale}} | Marcas graduadas y números rectos para paneles frontales en estilo {{ui:panelScale.type.dial}} o {{ui:panelScale.type.linear}} en {{ui:panelScale.type}}. Cámbiala a {{ui:inspector.hole}} para grabarla y usa {{ui:panelScale.addShaftHole}} o {{ui:panelScale.addSliderSlot}} para el hueco a medida. |
+| {{ui:shape.tyre}} | Un neumático para maquetas de coches, camiones y tractores. Elige un {{ui:wheel.preset}}, o escribe una {{ui:wheel.designation}} real y una {{ui:wheel.scale}}, y luego ajusta la sección, el {{ui:tyre.tread}} y el {{ui:tyre.text}}. {{ui:wheel.addRim}} le coloca dentro la llanta que le va. |
+| {{ui:shape.rim}} | La llanta para un neumático de las mismas dimensiones, con radios o un disco en {{ui:rim.style}}, un cubo con {{ui:rim.bolts}} y {{ui:rim.cap}}, y un {{ui:rim.axle}} para un eje redondo, en D, cuadrado o hexagonal. {{ui:wheel.addTyre}} le coloca encima el neumático que le va. |
 
 **{{ui:library.section.mechanics}}**
 
@@ -936,6 +938,23 @@ Cuando cambias un ajuste, el extremo superior se queda donde está. Cambia el ta
 Para montar un circuito en el editor, lleva el extremo superior de la pieza siguiente contra el extremo inferior de la anterior, a la misma altura. Es un cuerpo exacto: puedes redondear sus aristas, y la exportación STEP lo escribe así.
 
 ![Pistas de canicas: una recta con canal redondo, una con fondo plano, una curva y una espiral.](shot:marble-track)
+
+## Neumáticos y llantas
+
+{{ui:shape.tyre}} y {{ui:shape.rim}}, en {{ui:library.section.mechanics}}, son dos formas que encajan entre sí, para maquetas de coches, camiones y tractores y para tus propias ruedas pequeñas. Las dos quedan tumbadas, con el eje hacia arriba y el lado exterior de la rueda arriba.
+
+- **Empezar con un preajuste:** {{ui:wheel.preset}} ofrece siete ruedas ya hechas: {{ui:wheel.preset.car}}, {{ui:wheel.preset.offRoad}}, {{ui:wheel.preset.tractor}}, {{ui:wheel.preset.truck}}, {{ui:wheel.preset.balloon}}, {{ui:wheel.preset.buggy}} y {{ui:wheel.preset.slick}}. Un preajuste fija todos los ajustes, y el neumático y la llanta de un mismo preajuste van juntos.
+- **Medida de un neumático real:** escribe en {{ui:wheel.designation}} la medida que viene en un neumático real, por ejemplo 205/55 R16, 31x10.5 R15, 335/80 R20, 7.50-16 o 1300x530-533, y elige la {{ui:wheel.scale}} de tu maqueta, de 1:5 a 1:160 o una escala propia. Las dimensiones en milímetros se calculan a partir de las dos. También puedes dejar el campo vacío y escribir tú {{ui:wheel.diameter}}, {{ui:wheel.width}}, {{ui:wheel.rim}}, {{ui:wheel.rimWidth}} y {{ui:wheel.flange}}. El dibujo, el cubo y los demás detalles crecen y encogen con el tamaño.
+- **Neumático y llanta a juego:** {{ui:wheel.addRim}} en un neumático, o {{ui:wheel.addTyre}} en una llanta, coloca la otra pieza en su sitio con las mismas dimensiones. {{ui:wheel.play}} es el hueco entre los dos (0,15 mm al principio). Imprímelos por separado o agrúpalos en una sola pieza. Para una sola pieza, pon la holgura un poco por debajo de cero, para que los dos se solapen.
+- **Sección:** {{ui:tyre.treadWidth}}, {{ui:tyre.crown}}, {{ui:tyre.shoulder}} y {{ui:tyre.sidewall}} llevan el neumático de un neumático de coche plano a un neumático balón redondo. {{ui:tyre.hollow}} con {{ui:tyre.wall}} da un neumático hueco para filamento flexible.
+- **Dibujo:** {{ui:tyre.tread}} ofrece un dibujo de carretera, nervios, un slick, bloques todoterreno, bloques de barro y militares, bloques en V, tacos de tractor y tacos. Ajusta {{ui:tyre.treadCount}}, {{ui:tyre.treadDepth}}, {{ui:tyre.groove}}, {{ui:tyre.treadRows}}, {{ui:tyre.treadAngle}} y {{ui:tyre.treadWrap}}. {{ui:tyre.treadFlip}} da la vuelta al dibujo para la rueda del otro lado del vehículo.
+- **Flanco:** {{ui:tyre.text}} pone tus propias letras en relieve en el flanco exterior. {{ui:tyre.rings}} y {{ui:tyre.ribs}} añaden anillos y un anillo de nervios cortos. {{ui:tyre.innerSide}} pone las tres cosas también en el flanco interior.
+- **Llanta:** {{ui:rim.style}} ofrece radios o un disco. Ajusta {{ui:rim.spokes}}, {{ui:rim.spokeWidth}}, {{ui:rim.spokeTaper}}, {{ui:rim.spokeTwist}} y {{ui:rim.spokeSplit}}, o {{ui:rim.holes}} para una llanta de chapa. {{ui:rim.dish}} da una llanta de centro hundido (deep dish); {{ui:rim.ring}}, un aro beadlock o el aro de cierre de una llanta de camión.
+- **Cubo y eje:** {{ui:rim.hub}}, {{ui:rim.bore}}, {{ui:rim.bolts}} en un {{ui:rim.boltCircle}}, como cabezas de tornillo o como agujeros, un {{ui:rim.cap}}, y un {{ui:rim.axle}} para un eje redondo, en D, cuadrado o hexagonal con {{ui:rim.axlePlay}}. Un hexágono de 12 mm encaja en los hexágonos de rueda de los coches RC a escala 1:10.
+
+**Impresión:** imprime el neumático tumbado. {{ui:tyre.treadChamfer}} inclina 45° la cara inferior de cada bloque del dibujo, así el dibujo no necesita soportes, y el flanco interior se queda liso, así el neumático queda plano sobre la placa. Desactiva esa inclinación para una impresora de resina. Un neumático de flancos redondos se apoya en un anillo estrecho y necesita soportes bajo su flanco inferior. Los bordes de la llanta también están inclinados 45°. Una llanta de centro plano se imprime con la cara delantera hacia abajo y sin soportes. Debajo de los ajustes, el panel avisa cuando un neumático o una llanta necesita soportes.
+
+Los dos son cuerpos CAD exactos para la exportación STEP. Un neumático con más de 600 bloques en el dibujo o con más de 16 letras de texto se construye, en cambio, como una malla fina. El archivo STEP de un neumático exacto es grande, de unos 10 a 40 MB, porque cada bloque tiene sus propias caras.
 
 ## Escala de panel
 

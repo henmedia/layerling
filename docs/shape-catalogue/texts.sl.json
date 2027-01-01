@@ -239,6 +239,14 @@
   "about": "Drsni ležaj v merah običajnih krogličnih ležajev: dva obroča brez kroglic, natisnjena v enem kosu, ki se vrtita drug v drugem.",
   "example": "Natisnjen ležaj 608 za vrtenje koluta na 8 mm palici."
  },
+ "tyre": {
+  "about": "Pnevmatika za model avtomobila, tovornjaka ali traktorja, z merami po pravi dimenziji pnevmatike in merilu ter z več vzorci profila na izbiro.",
+  "example": "Terenska pnevmatika 335/80 R20 v merilu 1:16 za model tovornjaka."
+ },
+ "rim": {
+  "about": "Platišče, ki se ujema s pnevmatiko: kraki ali disk, s pestom, vijaki in luknjo za os.",
+  "example": "Petkrako platišče s šesterokotnikom 12 mm za RC-avtomobil."
+ },
  "stepperMotor": {
   "about": "Motor NEMA 17 v resnični velikosti.",
   "example": "Izdelava nosilca motorja v tiskalniku."

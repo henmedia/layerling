@@ -239,6 +239,14 @@
   "about": "Liukulaakeri tavallisten kuulalaakerien mitoissa: kaksi kuulatonta rengasta, jotka tulostetaan valmiiksi koottuina ja pyörivät toisissaan.",
   "example": "Tulostettu 608, jolla kela pyörii 8 mm:n tangolla."
  },
+ "tyre": {
+  "about": "Rengas auton, kuorma-auton tai traktorin pienoismalliin, mitoitettu oikean rengaskoon ja mittakaavan mukaan, valittavana useita pintakuvioita.",
+  "example": "Maastorengas 335/80 R20 mittakaavassa 1:16 kuorma-auton pienoismalliin."
+ },
+ "rim": {
+  "about": "Vanne, joka sopii renkaaseen: puolat tai levy sekä napa, pultit ja reikä akselille.",
+  "example": "Viisipuolainen vanne 12 mm:n kuusikulmiolla RC-autoon."
+ },
  "stepperMotor": {
   "about": "NEMA 17 -moottori todellisessa koossa.",
   "example": "Tulostimen moottorikiinnikkeen suunnittelu."

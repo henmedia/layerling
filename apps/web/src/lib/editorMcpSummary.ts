@@ -30,6 +30,7 @@ import { offersGroupResize } from "@/lib/groupScale";
 import { drawnBlendRadius } from "@/lib/blendLimits";
 import { shapePivotWorld, type PivotPoint } from "@/lib/rotationPivot";
 import { MCP_SHAPE_SETTING_KEYS, mcpThreadSizeName } from "@/lib/mcpShapeSettings";
+import { wheelNotes } from "@/lib/modelWheelEdit";
 import { DEFAULT_SKETCH_STROKE, MAX_SKETCH_STROKE_WIDTH, MIN_SKETCH_STROKE_WIDTH, normalizeSketchStroke, SKETCH_STROKE_ALIGNS, SKETCH_STROKE_CAPS, SKETCH_STROKE_JOINS } from "@/lib/sketchStroke";
 import { DEFAULT_NARROWER_WIDTH } from "@/lib/textFillChoice";
 import { surfaceTextureEntry } from "@/lib/surfaceTextureShape";
@@ -343,6 +344,12 @@ function mcpSurfaceTextureSummary(shape: WorkplaneShape) {
   };
 }
 
+/** What a tyre or rim is built differently from its settings (modelWheelEdit.ts); nothing for any other shape. */
+function wheelNotesOf(shape: WorkplaneShape): { wheelNotes?: string[] } {
+  const notes = wheelNotes(shape);
+  return notes.length ? { wheelNotes: notes } : {};
+}
+
 /** A sign's settings as layerling reads them, not as a file happens to hold them. */
 function lightLettersSummary(shape: WorkplaneShape) {
   const record = shape.lightLetters ? normalizeLightLettersRecord(shape.lightLetters) : null;
@@ -440,6 +447,7 @@ function shapeSummary(shape: WorkplaneShape, left: { parts: number }): Layerling
     ...(shape.lidFor ? { lidFor: shape.lidFor.body } : {}),
     ...(shape.insertFor ? { insertFor: shape.insertFor.body } : {}),
     ...(shape.vaseAssembled !== undefined ? { vaseAssembled: shape.vaseAssembled } : {}),
+    ...wheelNotesOf(shape),
     ...(shape.layeredText ? { layeredText: true } : {}),
     ...(shape.layeredIcon ? { layeredIcon: true } : {}),
     // A QR code (#553): the text and the choices it was made with.

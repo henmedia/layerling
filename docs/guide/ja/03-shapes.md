@@ -141,6 +141,8 @@ layerling でのパーツ作りは、どれもシェイプから始まります�
 | {{ui:shape.latch}} | 2つの壁側ピンとパチンと留めるクリップで構成される外付けボックスラッチです。{{ui:prop.snapFitPart}}で一体配置と個別配置を選び、{{ui:prop.latchSpacing}}でフタの合わせ目に合わせます。 |
 | {{ui:shape.rib}} | 薄い壁や底板を補強する真っ直ぐなリブや三角の隅補強材です。{{ui:prop.ribFoot}}をオンにすると、反りを防ぐために接地面の広いベースが付きます。 |
 | {{ui:shape.panelScale}} | フロントパネル用の目盛りと正立数字を {{ui:panelScale.type}} から {{ui:panelScale.type.dial}} または {{ui:panelScale.type.linear}} で作成します。{{ui:inspector.hole}} で彫り込みに切り替え、{{ui:panelScale.addShaftHole}} や {{ui:panelScale.addSliderSlot}} で対応する穴を追加できます。 |
+| {{ui:shape.tyre}} | 模型の乗用車、トラック、トラクター用のタイヤです。{{ui:wheel.preset}} を選ぶか、実物の {{ui:wheel.designation}} と {{ui:wheel.scale}} を入力してから、断面、{{ui:tyre.tread}}、{{ui:tyre.text}} を決めます。{{ui:wheel.addRim}} を押すと、ぴったり合うホイールが中に置かれます。 |
+| {{ui:shape.rim}} | 同じ寸法のタイヤに合うホイールです。{{ui:rim.style}} でスポークかディスクを選び、ハブには {{ui:rim.bolts}} と {{ui:rim.cap}} を設定できます。{{ui:rim.axle}} は丸、D カット、四角、六角形の車軸に合わせられます。{{ui:wheel.addTyre}} を押すと、ぴったり合うタイヤがはめて置かれます。 |
 
 **{{ui:library.section.mechanics}}**
 
@@ -936,6 +938,23 @@ Z方向に層として積み重ねたコピー（格子やリングの積み重�
 エディターでコースを組み立てるには、次のパーツの上側の端を、前のパーツの下側の端に同じ高さで合わせます。正確なボディなので、エッジを丸めることができ、STEP書き出しでもそのまま書き出されます。
 
 ![ビー玉レール：丸い溝の直線、底が平らな直線、カーブ、らせん。](shot:marble-track)
+
+## タイヤとホイール
+
+{{ui:library.section.mechanics}} にある {{ui:shape.tyre}} と {{ui:shape.rim}} は、たがいにぴったり合う 2 つのシェイプです。模型の乗用車、トラック、トラクターのほか、自分で考えた小さな車輪にも使えます。どちらも寝かせた状態で置かれ、車軸が上を向き、車輪の外側が上になります。
+
+- **プリセットから始める:** {{ui:wheel.preset}} には、できあがった車輪が 7 種類あります。{{ui:wheel.preset.car}}、{{ui:wheel.preset.offRoad}}、{{ui:wheel.preset.tractor}}、{{ui:wheel.preset.truck}}、{{ui:wheel.preset.balloon}}、{{ui:wheel.preset.buggy}}、{{ui:wheel.preset.slick}} です。プリセットを選ぶとすべての設定がまとめて入り、同じプリセットのタイヤとホイールはぴったり合います。
+- **実物のタイヤからサイズを決める:** 実物のタイヤに書かれているサイズを {{ui:wheel.designation}} に入力します。たとえば 205/55 R16、31x10.5 R15、335/80 R20、7.50-16、1300x530-533 です。次に模型の {{ui:wheel.scale}} を 1:5 から 1:160 の中から選ぶか、自分の縮尺を入力します。この 2 つからミリメートルの寸法が計算されます。欄を空にして、{{ui:wheel.diameter}}、{{ui:wheel.width}}、{{ui:wheel.rim}}、{{ui:wheel.rimWidth}}、{{ui:wheel.flange}} を自分で入力することもできます。トレッドやハブなどの細かい部分も、サイズに合わせて大きくなったり小さくなったりします。
+- **タイヤとホイールをセットで:** タイヤの {{ui:wheel.addRim}}、またはホイールの {{ui:wheel.addTyre}} を押すと、同じ寸法の相手のパーツがその場に置かれます。{{ui:wheel.play}} は 2 つの間のすき間です（はじめは 0.15 mm）。別々に印刷するか、グループ化して 1 つのパーツにします。1 つのパーツにするときは、すき間を 0 より少し小さくして、2 つが重なるようにします。
+- **断面:** {{ui:tyre.treadWidth}}、{{ui:tyre.crown}}、{{ui:tyre.shoulder}}、{{ui:tyre.sidewall}} で、平らな乗用車のタイヤから丸いバルーンタイヤまで形を変えられます。{{ui:tyre.hollow}} と {{ui:tyre.wall}} を使うと、やわらかいフィラメント向けの中空のタイヤになります。
+- **トレッド:** {{ui:tyre.tread}} では、ロード、リブ、スリック、オールテレーンブロック、マッド・軍用ブロック、V 字ブロック、トラクターラグ、ノブから選べます。{{ui:tyre.treadCount}}、{{ui:tyre.treadDepth}}、{{ui:tyre.groove}}、{{ui:tyre.treadRows}}、{{ui:tyre.treadAngle}}、{{ui:tyre.treadWrap}} を設定します。{{ui:tyre.treadFlip}} は、車の反対側の車輪用にパターンの向きを逆にします。
+- **サイドウォール:** {{ui:tyre.text}} で、外側のサイドウォールに好きな文字を浮き出させます。{{ui:tyre.rings}} と {{ui:tyre.ribs}} は、リングと、短いリブを並べた輪を加えます。{{ui:tyre.innerSide}} をオンにすると、この 3 つが内側のサイドウォールにも付きます。
+- **ホイール:** {{ui:rim.style}} はスポークかディスクです。{{ui:rim.spokes}}、{{ui:rim.spokeWidth}}、{{ui:rim.spokeTaper}}、{{ui:rim.spokeTwist}}、{{ui:rim.spokeSplit}} を設定します。スチールホイールにするなら {{ui:rim.holes}} を設定します。{{ui:rim.dish}} を大きくすると深リムになり、{{ui:rim.ring}} はビードロックリングやトラック用ホイールのロックリングになります。
+- **ハブと車軸:** {{ui:rim.hub}}、{{ui:rim.bore}}、{{ui:rim.bolts}}、{{ui:rim.boltCircle}}、{{ui:rim.cap}} を設定します。ボルトはボルト頭か穴のどちらかにできます。{{ui:rim.axle}} は丸、D カット、四角、六角形の車軸に合わせられ、{{ui:rim.axlePlay}} も付けられます。12 mm の六角形は、1:10 の RC カーのホイールハブに合います。
+
+**印刷:** タイヤは寝かせて印刷します。{{ui:tyre.treadChamfer}} は、トレッドのすべてのブロックの下面を 45° の斜面にするので、トレッドにサポートがいりません。内側のサイドウォールには何も付かないので、タイヤはプレートに平らに置けます。光造形（レジン）プリンターでは、この斜面をオフにしてください。サイドウォールが丸いタイヤは細い輪の上にのるため、下側のサイドウォールの下にサポートが必要です。リムのふちも 45° の斜面です。フェイスが平らなホイールは、表側を下にしてサポートなしで印刷できます。タイヤやホイールにサポートが必要なときは、設定の下にその案内が表示されます。
+
+どちらも、STEP エクスポート用の正確な CAD ボディです。ただし、トレッドのブロックが 600 個より多いタイヤや、文字が 16 文字より多いタイヤは、細かいメッシュとして作られます。正確なタイヤの STEP ファイルは約 10〜40 MB と大きくなります。ブロックの 1 つ 1 つが自分の面を持つためです。
 
 ## パネル目盛り
 
