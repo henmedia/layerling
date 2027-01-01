@@ -370,17 +370,18 @@ export function validateMoldMcpParams(raw: Record<string, unknown>) {
       throw new Error(`${key} must be a number from ${min} to ${max}`);
     }
   }
+  const blank = (value: unknown) => typeof value === "string" && !value.trim();
   // Words nobody knows and numbers that are none made the mold with the default, without a word.
   const words: Record<string, readonly string[]> = {
     dieMode: MOLD_DIE_MODES, dieDetail: MOLD_DIE_DETAILS, direction: MOLD_DIRECTIONS, castMaterial: MOLD_CAST_MATERIALS, outer: MOLD_OUTERS, output: MOLD_OUTPUTS, pieces: MOLD_PIECES, pour: MOLD_POURS, boxShape: MOLD_BOX_SHAPES, moldMaterial: MOLD_MATERIALS,
   };
   for (const [key, allowed] of Object.entries(words)) {
     const value = raw[key];
-    if (value !== undefined && value !== null && value !== "" && !(typeof value === "string" && allowed.includes(value))) throw new Error(`${key} must be one of ${allowed.join(", ")}`);
+    if (value !== undefined && value !== null && !blank(value) && !(typeof value === "string" && allowed.includes(value))) throw new Error(`${key} must be one of ${allowed.join(", ")}`);
   }
   for (const key of Object.keys(MOLD_LIMITS)) {
     const value = raw[key];
-    if (value !== undefined && value !== null && value !== "" && !Number.isFinite(typeof value === "string" && value.trim() ? Number(value) : value)) throw new Error(`${key} must be a number`);
+    if (value !== undefined && value !== null && !blank(value) && !Number.isFinite(typeof value === "string" && value.trim() ? Number(value) : value)) throw new Error(`${key} must be a number`);
   }
   for (const key of ["slipBase", "slipAuto", "slipFitTest", "slipStraps", "slipSpout", "slipThickBase"] as const) {
     const value = raw[key];
