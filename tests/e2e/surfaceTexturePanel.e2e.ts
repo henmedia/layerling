@@ -127,7 +127,7 @@ describe("the surface texture card in a shape's settings", () => {
     act(() => patternField(panel).click());
     const tiles = patternTiles(panel);
     expect(tiles.map((tile) => tile.textContent)).toEqual([
-      "Grooves", "Knurling", "Bumps", "Honeycomb", "Squares", "Triangles", "Cells", "Topographic", "Knitting", "Rope", "Basket weave", "Carbon (twill)", "Bark", "Wood grain", "Grain", "Hammered", "Wrinkle paint", "Cracks (kintsugi)", "Bricks", "Stone wall", "Siding", "Half-timbering", "Roof", "Image", "Text (stuck on)",
+      "Grooves", "Knurling", "Bumps", "Honeycomb", "Squares", "Triangles", "Cells", "Topographic", "Tufted", "Knitting", "Rope", "Basket weave", "Carbon (twill)", "Bark", "Wood grain", "Grain", "Hammered", "Wrinkle paint", "Cracks (kintsugi)", "Bricks", "Stone wall", "Siding", "Half-timbering", "Roof", "Image", "Text (stuck on)",
     ]);
     expect(tiles.map((tile) => tile.querySelector("img")?.getAttribute("src"))).toEqual(SURFACE_TEXTURE_PATTERN_GROUPS.flatMap((group) => group.patterns.map((pattern) => `assets/editor/surface-patterns/${pattern}.png`)));
     expect([...panel.querySelectorAll(".pattern-picker-group-title")].map((title) => title.textContent)).toEqual(["Grip", "Geometric", "Fabric and rope", "Nature and materials", "Buildings", "Your own"]);
@@ -397,6 +397,40 @@ describe("the surface texture card in a shape's settings", () => {
     expect(selectWith(panel, "round")?.value).toBe("round");
     await act(async () => button(panel, "Apply texture")!.click());
     expect(calls.applied[0]).toMatchObject({ pattern: "hammered", spacing: 5, depth: 0.5, width: 0.6, profile: "round", direction: "inward", seed: 7 });
+  });
+
+  it("pads the body: styles, seams, covers and buttons, whose faces take a picture too, and hands them to the editor", async () => {
+    const { panel, calls } = mount(cylinder);
+    choosePattern(panel, "Tufted");
+    expect(patternField(panel).querySelector("img")?.getAttribute("src")).toBe("assets/editor/surface-patterns/tufted.png");
+    expect(rangeNamed(panel, "Cushion width")?.value).toBe("12.00");
+    expect(rangeNamed(panel, "Depth")?.value).toBe("2.00");
+    expect(selectWith(panel, "outward")?.value).toBe("outward");
+    expect(card(panel).textContent).toContain("Cushions as on a buttoned sofa");
+    // A crease has no width, a smooth cover no spacing, a plain button no picture.
+    expect(rangeNamed(panel, "Seam width")).toBeUndefined();
+    expect(rangeNamed(panel, "Cover spacing")).toBeUndefined();
+    expect(selectWith(panel, "topography")).toBeUndefined();
+    choose(selectWith(panel, "stitched")!, "stitched");
+    expect(rangeNamed(panel, "Seam width")?.value).toBe("0.80");
+    choose(selectWith(panel, "leather")!, "leather");
+    expect(rangeNamed(panel, "Cover spacing")?.value).toBe("1.60");
+    choose(selectWith(panel, "rings")!, "image");
+    expect(selectWith(panel, "topography")?.value).toBe("topography");
+    choose(selectWith(panel, "topography")!, "spiral");
+    // The picture on a button does not change how wide the cushions are.
+    expect(rangeNamed(panel, "Cushion width")?.value).toBe("12.00");
+    choose(selectWith(panel, "hexagon")!, "square");
+    expect(rangeNamed(panel, "Curved seams (%)")).toBeUndefined();
+    act(() => button(panel, "More")!.click());
+    // Neither a groove's width nor its profile.
+    expect(selectWith(panel, "pointed")).toBeUndefined();
+    await act(async () => button(panel, "Apply texture")!.click());
+    expect(calls.applied[0]).toMatchObject({ pattern: "tufted", spacing: 12, depth: 2, direction: "outward", tuftStyle: "square", tuftSeam: "stitched", tuftSurface: "leather", tuftButton: "round", tuftButtonSurface: "image", image: "spiral" });
+    // Without buttons all their settings go.
+    choose(selectWith(panel, "faceted")!, "none");
+    expect(rangeNamed(panel, "Button width")).toBeUndefined();
+    expect(selectWith(panel, "rings")).toBeUndefined();
   });
 
   it("lays wrinkle paint: raised soft ridges from the start, in space without a projection, their width and arrangement, and hands them to the editor (#2535)", async () => {
