@@ -141,17 +141,17 @@ export function ShadePhotosCard({
       </button>
       {open ? (
         <div className="property-list" id={`shade-photos-${id}`}>
-          {blocker ? <p className="cylinder-wrap-hint lithophane-warning" data-testid="shade-blocked">{t(`shade.blocked.${blocker}`)}</p> : null}
-          {settings && layout && !blocker && !places ? <p className="cylinder-wrap-hint lithophane-warning" data-testid="shade-no-room">{t("shade.noRoom")}</p> : null}
-          {settings && stretched ? <p className="cylinder-wrap-hint lithophane-warning" data-testid="shade-stretched">{t("shade.stretched", { width: formatLength(VASE_LIMITS.diameter![1]), height: formatLength(VASE_LIMITS.height![1]) })}</p> : null}
+          {blocker ? <p id={`shade-blocked-${id}`} className="cylinder-wrap-hint lithophane-warning" role="alert" data-testid="shade-blocked">{t(`shade.blocked.${blocker}`)}</p> : null}
+          {settings && layout && !blocker && !places ? <p className="cylinder-wrap-hint lithophane-warning" role="alert" data-testid="shade-no-room">{t("shade.noRoom")}</p> : null}
+          {settings && stretched ? <p className="cylinder-wrap-hint lithophane-warning" role="alert" data-testid="shade-stretched">{t("shade.stretched", { width: formatLength(VASE_LIMITS.diameter![1]), height: formatLength(VASE_LIMITS.height![1]) })}</p> : null}
           {!settings ? (
             <>
               {choose}
-              <button className="inspector-action-button" type="button" disabled={disabled || Boolean(blocker)} data-testid="shade-start" onClick={() => input.current?.click()}>
+              <button className="inspector-action-button" type="button" disabled={disabled || Boolean(blocker)} aria-describedby={blocker ? `shade-blocked-${id}` : undefined} title={blocker ? t(`shade.blocked.${blocker}`) : undefined} data-testid="shade-start" onClick={() => input.current?.click()}>
                 <ImageUp size={17} strokeWidth={2.5} />
                 <span>{t("shade.start")}</span>
               </button>
-              <button className="inspector-action-button" type="button" disabled={disabled || Boolean(blocker)} data-testid="shade-sample" onClick={() => { request.current += 1; onChange(layout ? shadePhotosFitted(layout, firstShadePhotos(vase.lamp, {})) : firstShadePhotos(vase.lamp, {})); }}>
+              <button className="inspector-action-button" type="button" disabled={disabled || Boolean(blocker)} aria-describedby={blocker ? `shade-blocked-${id}` : undefined} title={blocker ? t(`shade.blocked.${blocker}`) : undefined} data-testid="shade-sample" onClick={() => { request.current += 1; onChange(layout ? shadePhotosFitted(layout, firstShadePhotos(vase.lamp, {})) : firstShadePhotos(vase.lamp, {})); }}>
                 <span>{t("shade.sample")}</span>
               </button>
               {problem}
