@@ -268,7 +268,7 @@ import { combineAbortSignals, createHollowWatch, HollowCalledOff, hollowCalledOf
 import { hollowedAlreadyRefusal } from "@/lib/hollowRoom";
 import { createLatestJobRunner, shellPreviewGroup, shellPreviewKey } from "@/lib/shellPreview";
 import { arrayOverallSize, boxFootprint, turnedFootprint, type ArrayFootprint, type ArrayPlacement } from "@/lib/arrayOverallSize";
-import { arrayCirclePivot, arrayFitGap, arrayFitShift, arrayFollowingPivot, arrayGridSize, arrayGroupsCopies, arrayLayerLifts, arrayPatched, arrayRings, arrayWithFit, arrayWithGap, arrayWithRingRadius, ringStepDegrees, clampArrayCount, gapStep, gridOffsets, moveAlongRadius, rotateAroundVertical, rowOffset, singleAxisSpacing, type ArraySettings } from "@/lib/shapeArray";
+import { arrayCirclePivot, arrayFitGap, arrayFitShift, arrayFollowingPivot, arrayGridSize, arrayGroupsCopies, arrayLayerCount, arrayLayerLifts, arrayPatched, arrayRings, arrayWithFit, arrayWithGap, arrayWithRingRadius, ringStepDegrees, clampArrayCount, gapStep, gridOffsets, moveAlongRadius, rotateAroundVertical, rowOffset, singleAxisSpacing, type ArraySettings } from "@/lib/shapeArray";
 import { keepDismissedOverhangs, overhangIdsToMoveBack, printerPresetById, shapeBedFootprint, type BedOverhang } from "@/lib/printBed";
 import { MAX_BUILD_PLATES, PLATE_GAP, layerCheckPlateCenters, plateCenterX, plateCenterZ, plateIndexAt, plateLayoutChangesHistory, plateRowsZ, plateName, plateOfShape, plateOfShapes, plateOverhangs, shapesOnPlate, shapesOnPlateFrame, shapesAfterPlateResize, plateCount as buildPlateCount, freePlates, piecesOntoOwnPlates, plateMiddleOfShapes, shapeMovedBy, shapesOntoFirstPlate } from "@/lib/buildPlates";
 import { plateDisplayLabel, useBuildPlates } from "@/components/workplane/useBuildPlates";
@@ -553,6 +553,7 @@ import { FOOTPRINT_CUT_HEIGHT, footprintCutOffset, projectSectionPoint, SECTION_
 import type { AlignAxis, AlignHandleStatus, AlignSpread, AlignTarget, EdgeTreatmentFeature, EdgeTreatmentHistoryEntry, GridSize, MeasurementAccuracy, ParametricSource, ProjectAsset, ProjectAttachment, ShapeAsset, ShapeCustomization, ShapeKind, SketchImage, SketchOperation, SketchPoint, SketchProfile, SketchRevolveSettings, SketchSegment, ShellEdges, ShellOpenings, ShellSide, SweepAnchor, WorkplaneNote, WorkplaneShape, WorkplaneWorkspaceSettings } from "@/types/layerling";
 import { type MeshData, type ShapeUpdatePatch, type ManifoldSolid, MIN_SHAPE_DIMENSION, resetManifoldRuntime, cleanModelDimension, getManifoldRuntime, meshForShape, clearUnplacedMeshCache, importedMeshDeformFrame, importedPieceMesh, forEachShapeWorldPoint, importedMeshWorldPositions, meshReachAlong, formatTriangleCount, boundsForShapes, boundsForShapesOfVertices, forEachFramingWorldPoint, boundsForCuboids, meshAabb, sameShapeApartFromPlacement } from "@/lib/editorMeshCore";
 import { withIdleSettingNote } from "@/lib/mcpIdleSettings";
+import { mcpCoordinate, mcpMeshNumbers, mcpReadSwitches, withMcpLimitNote, withMcpNotes } from "@/lib/mcpLimits";
 import { checkShapeSettingWords } from "@/lib/mcpShapeSettingTable.mjs";
 import { cutResultAnswer, cutResultNotice, cutResultWarning, joinedCutNews, type CutResultNews } from "@/lib/cutResultNotice";
 import { buildExactCutOutReplacement, removeLoosePiecesAfterCut } from "@/lib/cutLooseRemoval";
@@ -3818,8 +3819,9 @@ function mcpNumberArray(value: unknown): number[] {
   return Array.isArray(value) ? value.filter((entry): entry is number => typeof entry === "number" && Number.isInteger(entry)) : [];
 }
 
+/** The numbers of a point, or none when one of them is no number: left out, the next moved into its place. */
 function mcpFiniteNumberArray(value: unknown): number[] {
-  return Array.isArray(value) ? value.filter((entry): entry is number => typeof entry === "number" && Number.isFinite(entry)) : [];
+  return Array.isArray(value) && value.every((entry) => typeof entry === "number" && Number.isFinite(entry)) ? value as number[] : [];
 }
 
 function readMcpEditorIdentity() {
@@ -27684,8 +27686,8 @@ export function LayerlingEditor({
           const value = params[key];
           if (typeof value === "number" && value < 0) throw new Error(`${key} must be 0 or greater`);
         });
-        const positions = mcpFiniteNumberArray(params.positions);
-        const normals = mcpFiniteNumberArray(params.normals);
+        const positions = mcpMeshNumbers(params.positions, "positions");
+        const normals = mcpMeshNumbers(params.normals, "normals");
         if (positions.length < 9 || positions.length % 9 !== 0) {
           throw new Error("import_mesh requires positions as triangle xyz values");
         }
@@ -27754,7 +27756,10 @@ export function LayerlingEditor({
           hidden: false,
         } satisfies WorkplaneShape);
         commitShapes([...currentShapes(), shape], shape.id, t("status.shapeImportedMcp", { name: displayShapeName(shape) }));
-        return { object: mcpShapeSummary(shape) };
+        return withMcpNotes(
+          withMcpLimitNote({ object: mcpShapeSummary(shape) }, params, { width, depth, height }),
+          normals.length > 0 && normals.length !== positions.length ? "normals had no effect: there must be as many numbers as in positions." : null,
+        );
       }
 
       if (command.action === "update_object") {
@@ -32381,7 +32386,7 @@ export function LayerlingEditor({
         if (target.groupOperation === "bundle") throw new Error("A bundle is not one body; group it (layerling_group_objects) or delete faces of its parts one by one");
         if (target.hidden) throw new Error("Show the object before deleting its faces");
         const faceIds = [...new Set(mcpNumberArray(params.faceIds))];
-        if (faceIds.length === 0) throw new Error("Give faceIds from layerling_list_faces");
+        if (faceIds.length === 0 || (params.faceIds as unknown[]).some((id) => !Number.isInteger(id))) throw new Error("Give faceIds from layerling_list_faces");
         const { shape: modifiedShape, deletedIds } = await deleteFacesShape(target, faceIds);
         if (!historyViewStateRef.current) notesRef.current = notesOnNewFrame(notesRef.current, target, modifiedShape);
         commitShapes(
@@ -32746,7 +32751,9 @@ export function LayerlingEditor({
           } : {}),
           fit,
         };
-        const settings = madeToKeep(() => arraySettingsResolved(asked, sources, currentShapes()));
+        const resolved = madeToKeep(() => arraySettingsResolved(asked, sources, currentShapes()));
+        // The layers that are built: past 100 pieces in all the rest is left out, and the answer names those that stand.
+        const settings = resolved.layers === undefined ? resolved : { ...resolved, layers: arrayLayerCount(resolved) };
         const copies = madeToKeep(() => arrayCopies(sources, settings));
         if (copies.length === 0) {
           throw new Error(mode === "circle"
@@ -32759,6 +32766,12 @@ export function LayerlingEditor({
         const gridSize = grid ? arrayGridSize(settings) : null;
         // With rings asked for, what each holds: rings are left out past 100 pieces.
         const made = mode === "circle" && (settings.rings ?? 1) > 1 ? arrayRings(settings) : null;
+        const builtSize = {
+          ...(gridSize ? { count: gridSize.columns, rows: gridSize.rows } : { count: settings.count }),
+          ...(settings.layers !== undefined ? { layers: settings.layers } : {}),
+          ...(mode === "circle" ? { rings: made?.rings.length ?? 1 } : {}),
+          ...(fit ? { edgeGap: Math.max(0, mcpNumber(params.edgeGap, 0)) } : {}),
+        };
         const pivotAnswer = circlePivot
           ? { pivot: { x: circlePivot.x, y: -circlePivot.z, z: circlePivot.y }, ...(made ? { rings: { pieces: made.rings.map((ring) => ring.count), ...(made.capped ? { capped: true } : {}) } } : {}) }
           : gridSize ? { grid: { columns: gridSize.columns, rows: gridSize.rows, ...(gridSize.capped ? { capped: true } : {}) } } : {};
@@ -32766,7 +32779,7 @@ export function LayerlingEditor({
           const ids = [...sources.map((shape) => shape.id), ...copies.map((shape) => shape.id)];
           commitShapes([...withMovedSources(shapesRef.current), ...copies], ids, message);
           if (circlePivot) setRotationPivot({ selectionKey: ids.join("|"), point: circlePivot });
-          return { settings, originals: sources.map((shape) => shape.id), copies: copies.map(committedSummary), ...pivotAnswer, ...(warning ? { warning } : {}) };
+          return withMcpLimitNote({ settings, originals: sources.map((shape) => shape.id), copies: copies.map(committedSummary), ...pivotAnswer, ...(warning ? { warning } : {}) }, params, builtSize);
         };
         // `group: true` groups the originals and the copies as the Pattern window's box does (#828); left out, they stay loose.
         if (params.group !== true) return looseResult(tPlural(copies.length, "status.arrayCreatedOne", "status.arrayCreated"));
@@ -32792,7 +32805,7 @@ export function LayerlingEditor({
         const sourceIds = new Set(sources.map((shape) => shape.id));
         const editableGroup = withSelectionPivot(canonicalizeShape({ ...result.group, ...nameForNewGroup(sources, result.group.name), groupOperation: "group" }), circlePivot);
         commitShapes([...currentShapes().filter((shape) => !sourceIds.has(shape.id)), editableGroup], editableGroup.id, cutResultNotice(tPlural(pieces.length, "status.groupedMany", "status.groupedMany"), result));
-        return { settings, group: committedSummary(editableGroup), pieces: pieces.length, ...pivotAnswer, ...cutResultAnswer(result) };
+        return withMcpLimitNote({ settings, group: committedSummary(editableGroup), pieces: pieces.length, ...pivotAnswer, ...cutResultAnswer(result) }, params, builtSize);
       }
 
       if (command.action === "apply_edge_treatment") {
