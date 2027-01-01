@@ -27,6 +27,39 @@ describe("the filled cut of the section view (#516)", () => {
     expect(sectionCapArea(mesh)).toBeCloseTo(900 - 64 - 64 + 100, 6);
   });
 
+  it("keeps a hole a hole that touches the rim with its corners, whichever corner comes first (audit gp55-43)", () => {
+    const diamond = [{ u: 20, v: 10 }, { u: 10, v: 20 }, { u: 0, v: 10 }, { u: 10, v: 0 }];
+    const across = [{ u: 20, v: 10 }, { u: 10, v: 14 }, { u: 0, v: 10 }, { u: 10, v: 6 }];
+    const notch = [{ u: 20, v: 8 }, { u: 12, v: 12 }, { u: 12, v: 4 }];
+    for (const [hole, area] of [[diamond, 200], [across, 80], [notch, 32]] as const) {
+      for (let first = 0; first < hole.length; first += 1) {
+        for (const turned of [0, 0.3, 1.1, 2.5]) {
+          // Turned, a corner lies beside the rim by a rounding, on either side of it.
+          const turn = (points: readonly { u: number; v: number }[]): SectionLoop => ({
+            points: points.map(({ u, v }) => ({ u: u * Math.cos(turned) - v * Math.sin(turned), v: u * Math.sin(turned) + v * Math.cos(turned) })),
+            closed: true,
+          });
+          const mesh = sectionCapMesh([turn(square(0, 0, 20).points), turn([...hole.slice(first), ...hole.slice(0, first)])]);
+          expect(sectionCapArea(mesh), `corner ${first}, turned ${turned}`).toBeCloseTo(400 - area, 4);
+        }
+      }
+    }
+  });
+
+  it("fills two bodies that touch in a corner, and a body that touches the hole it lies in (audit gp55-43)", () => {
+    expect(sectionCapArea(sectionCapMesh([square(0, 0, 10), square(10, 10, 6)]))).toBeCloseTo(136, 6);
+    const island = [{ u: 15, v: 10 }, { u: 10, v: 12 }, { u: 8, v: 10 }];
+    for (let first = 0; first < 3; first += 1) {
+      const body: SectionLoop = { points: [...island.slice(first), ...island.slice(0, first)], closed: true };
+      expect(sectionCapArea(sectionCapMesh([square(0, 0, 20), square(5, 5, 10), body]))).toBeCloseTo(400 - 100 + 7, 6);
+    }
+  });
+
+  it("fills nothing beside a spike an outline runs out to and straight back from (audit gp55-43)", () => {
+    const points = [[-8, -13], [-4.309341907501221, -13], [-5.793501853942871, 1.1208380460739136], [2.743941220060166, 2.018159355422944], [2, 1.9399679899215698], [2, 6], [-6, 6], [-6, 3], [-8, 3]];
+    expect(sectionCapArea(sectionCapMesh([{ points: points.map(([u, v]) => ({ u, v })), closed: true }]))).toBeCloseTo(81.236, 3);
+  });
+
   it("ignores open lines and outlines without area", () => {
     expect(sectionCapMesh([square(0, 0, 10, false), { points: [{ u: 0, v: 0 }, { u: 5, v: 0 }, { u: 10, v: 0 }], closed: true }]).triangles).toHaveLength(0);
     expect(sectionCapMesh([]).points).toHaveLength(0);
