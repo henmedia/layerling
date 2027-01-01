@@ -157,11 +157,13 @@ Il profilo {{ui:bentTube.profileUChannel}} è una canalina aperta per una strisc
 
 {{ui:prop.channelDovetail}}: Unisce le canaline a scatto alle estremità: l'inizio riceve una sede nel fondo, la fine una coda che entra dall'alto nella sede della canalina successiva. L'esterno resta liscio ed entrambe si stampano distese senza supporti. Una sede richiede 18,5 mm di canalina diritta all'inizio, una coda 9 mm alla fine. {{ui:prop.channelDovetailGap}}: Gioco per lato intorno alla coda: meno è più stretto, più è più lento. Cambia solo la sede, quindi ogni coda va bene.
 
+{{ui:prop.channelBranch}}: Dal centro della canalina ne parte una seconda ad angolo retto, come raccordo a T. La derivazione termina liscia, con una sede o con una coda, e il coperchio la segue. Per l'altro lato, specchia la forma. {{ui:prop.channelBranchLength}}: Dal centro della canalina all'apertura della derivazione.
+
 Su un tubo tondo con foro tondo, {{ui:prop.bellEnd}} allarga l'inizio, la fine o entrambi in un bicchiere a innesto per un altro tubo dello stesso diametro esterno, con {{ui:prop.bellDepth}}, {{ui:prop.bellClearance}} (dal gioco misurato della stampante) e un cono di battuta interno a 45°. Il bicchiere resta nel tratto diritto e con {{ui:prop.tubeBoreHole}} anche il suo foro più largo taglia nel raggruppamento. Con il bicchiere rivolto in basso non servono supporti grazie al cono a 45° (anche in alto si stampa bene); stampa prima un pezzo corto di prova — la tenuta d'aria non è garantita.
 
 ## Raccordi per tubi
 
-Un {{ui:shape.pipeFitting}} collega tubi o condotti per aspirazione e scarico. Sotto {{ui:prop.pipeFittingType}} scegli {{ui:pipeFitting.type.elbow}} (15° a 180°), {{ui:pipeFitting.type.coupler}} (2 estremità coassiali), {{ui:pipeFitting.type.tee}} (diramazione a 90°) o {{ui:pipeFitting.type.wye}} (diramazione da 30° a 60°).
+Un {{ui:shape.pipeFitting}} collega tubi o condotti per aspirazione e scarico. Sotto {{ui:prop.pipeFittingType}} scegli {{ui:pipeFitting.type.elbow}} (15° a 180°), {{ui:pipeFitting.type.coupler}} (2 estremità coassiali), {{ui:pipeFitting.type.tee}} (diramazione a 90°), {{ui:pipeFitting.type.wye}} (diramazione da 30° a 60°), {{ui:pipeFitting.type.cross}} (4 estremità, due diramazioni a 90°), {{ui:pipeFitting.type.doubleWye}} (4 estremità, due diramazioni da 30° a 60°) o {{ui:pipeFitting.type.doubleElbow}} (3 estremità, due curve simmetriche da 60° a 90°).
 
 ![Una curva con due diametri diversi e una Y con tre diametri sul piano di stampa.](shot:pipe-fitting)
 
@@ -171,7 +173,7 @@ Nel {{ui:pipeFitting.type.coupler}}, l'estremità A è in basso e l'estremità B
 
 Su un {{ui:pipeFitting.type.tee}} o una {{ui:pipeFitting.type.wye}}, attivare {{ui:prop.pipeFittingCurvedBranch}} curva dolcemente la diramazione dal tubo principale invece di innestarla dritta — come un T sanitario (uscita a 60° e curva a 90°) o una Y a curva ampia (uscita a 45° e curva a 60°–90°, predefinito 90°). {{ui:prop.pipeFittingBendRadius}} controlla poi la curva come su una curva.
 
-L'estremità A poggia in basso sul piano, B è l'uscita o la parte superiore e C è la diramazione. Per {{ui:pipeFitting.connection.socket}} inserisci il **diametro esterno** del tubo; per {{ui:pipeFitting.connection.spigot}} il **diametro interno** del tubo o raccordo ricevente. Abbinandoli su una curva si ottiene una curva maschio-femmina. {{ui:prop.pipeFittingClearance}} aggiunge il gioco d'innesto per lato (parte dal gioco misurato della tua stampante) e {{ui:prop.pipeFittingWall}} imposta lo stesso spessore di parete ovunque.
+L'estremità A poggia in basso sul piano, B è l'uscita (destra sulla doppia curva) o la parte superiore, C è la diramazione (sinistra sulla doppia curva) e D è la diramazione sinistra su croce e doppia Y. Per {{ui:pipeFitting.connection.socket}} inserisci il **diametro esterno** del tubo; per {{ui:pipeFitting.connection.spigot}} il **diametro interno** del tubo o raccordo ricevente. Abbinandoli su una curva si ottiene una curva maschio-femmina. {{ui:prop.pipeFittingClearance}} aggiunge il gioco d'innesto per lato (parte dal gioco misurato della tua stampante) e {{ui:prop.pipeFittingWall}} imposta lo stesso spessore di parete ovunque.
 
 Stampa in piedi sull'estremità A: una Y a 45° si stampa senza supporti, mentre la diramazione del T e l'esterno di una curva a 90° li richiedono. {{ui:pipeFitting.testRings}}, nelle impostazioni, mette sul piano un anello alto 8 mm per ogni estremità, con gli stessi diametri e lo stesso gioco: stampali per primi e provali sui tuoi tubi. Il PLA si ammorbidisce con aria calda e i giunti stampati non garantiscono tenuta ai fumi: controlla sempre le giunzioni e sigillale con nastro se necessario.
 

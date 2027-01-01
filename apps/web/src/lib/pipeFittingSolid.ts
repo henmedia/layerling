@@ -2,7 +2,9 @@ import type { OcctKernel, ShapeHandle } from "occt-wasm";
 import { withSolidHandles, type OwnShape } from "@/lib/cadSolidHandles";
 import {
   couplerProfiles,
+  pipeFittingHasEndD,
   pipeFittingPlan,
+  type PipeFittingEndPlan,
   type PipeFittingFields,
   type PipeFittingPlan,
   type PipeFittingProfilePoint,
@@ -225,11 +227,118 @@ function teeOrWyeSolid(cad: OcctKernel, own: OwnShape, plan: PipeFittingPlan): S
   return sewOneSolid(cad, own, [...openRun.rest, ...collarRest, ...bend.rest, ...endC.rest], `pipe fitting ${plan.type}`);
 }
 
+/** Cross or double wye: cuts both mirrored branch wedges from the run (splitting it into two touching halves) and sews both branches. */
+function crossOrDoubleWyeSolid(cad: OcctKernel, own: OwnShape, plan: PipeFittingPlan): ShapeHandle {
+  const { xOffset, junctionY, runHeight, branchTotalLength, branchDTotalLength, angleRad } = plan;
+  const { a, b, c, d } = plan.ends;
+  const sinA = Math.sin(angleRad);
+  const cosA = Math.cos(angleRad);
+
+  const run = hollowPiece(
+    cad, own, { x: xOffset, y: 0, z: 0 }, { x: 0, y: 1, z: 0 }, { x: -1, y: 0, z: 0 },
+    [...a.outerProfile, ...outward(b.outerProfile, runHeight)],
+    [...a.innerProfile, ...outward(b.innerProfile, runHeight)],
+  );
+
+  const reach = 2 * (runHeight + Math.max(branchTotalLength, branchDTotalLength) + plan.width + plan.depth);
+  const makeWedge = (sign: 1 | -1) => {
+    const low = { x: sign * Math.cos(angleRad / 2), y: -Math.sin(angleRad / 2) };
+    const up = { x: sign * Math.sin(angleRad / 2), y: Math.cos(angleRad / 2) };
+    const at = (alongLow: number, alongUp: number): Vec3 => ({
+      x: xOffset + low.x * alongLow + up.x * alongUp,
+      y: junctionY + low.y * alongLow + up.y * alongUp,
+      z: -reach,
+    });
+    const square = sign > 0
+      ? [at(0, 0), at(reach, 0), at(reach, reach), at(0, reach)]
+      : [at(0, 0), at(0, reach), at(reach, reach), at(reach, 0)];
+    const edges = square.map((p, i) => own(cad.makeLineEdge(p, square[(i + 1) % 4])));
+    const solid = own(cad.extrude(own(cad.makeFace(own(cad.makeWire(edges)))), 0, 0, 2 * reach));
+    const onPlane = (centre: Vec3) => {
+      const x = centre.x - xOffset;
+      const y = centre.y - junctionY;
+      return Math.abs(x * low.x + y * low.y) < 1e-3 || Math.abs(x * up.x + y * up.y) < 1e-3;
+    };
+    return { solid, onPlane };
+  };
+
+  const wedgeC = makeWedge(1);
+  const wedgeD = makeWedge(-1);
+
+  // Cutting both wedges splits the run into lower and upper pieces touching at (xOffset, junctionY, ±r); collect faces from both.
+  const cutRunC = own(cad.cut(run, wedgeC.solid));
+  const cutRunCD = own(cad.cut(cutRunC, wedgeD.solid));
+  const openRun = splitAtJoint(cad, own, cutRunCD, (centre) => wedgeC.onPlane(centre) || wedgeD.onPlane(centre));
+
+  const branchC = hollowPiece(
+    cad, own, { x: xOffset, y: junctionY, z: 0 }, { x: sinA, y: cosA, z: 0 }, { x: cosA, y: -sinA, z: 0 },
+    [{ s: -BRANCH_ROOT, r: plan.bodyOuterRadius }, ...outward(c.outerProfile, branchTotalLength)],
+    [{ s: -BRANCH_ROOT, r: plan.bodyInnerRadius }, ...outward(c.innerProfile, branchTotalLength)],
+  );
+  const trimmedC = splitAtJoint(cad, own, own(cad.intersect(branchC, wedgeC.solid)), wedgeC.onPlane);
+
+  const branchD = hollowPiece(
+    cad, own, { x: xOffset, y: junctionY, z: 0 }, { x: -sinA, y: cosA, z: 0 }, { x: cosA, y: sinA, z: 0 },
+    [{ s: -BRANCH_ROOT, r: plan.bodyOuterRadius }, ...outward(d.outerProfile, branchDTotalLength)],
+    [{ s: -BRANCH_ROOT, r: plan.bodyInnerRadius }, ...outward(d.innerProfile, branchDTotalLength)],
+  );
+  const trimmedD = splitAtJoint(cad, own, own(cad.intersect(branchD, wedgeD.solid)), wedgeD.onPlane);
+
+  return sewOneSolid(cad, own, [...openRun.rest, ...trimmedC.rest, ...trimmedD.rest], `pipe fitting ${plan.type}`);
+}
+
+/** Double elbow: builds both full mirrored elbows (A+B and A+C), clips each to its half-space across x = xOffset, drops the plane faces, and sews. */
+function doubleElbowSolid(cad: OcctKernel, own: OwnShape, plan: PipeFittingPlan): ShapeHandle {
+  const { xOffset, bendRadius, angleRad } = plan;
+  const { a, b, c } = plan.ends;
+  const sinA = Math.sin(angleRad);
+  const cosA = Math.cos(angleRad);
+  const bendStart: Vec3 = { x: xOffset, y: a.totalEndLength, z: 0 };
+  const reach = 2 * (plan.width + plan.height + plan.depth + 20);
+  const onMidPlane = (centre: Vec3) => Math.abs(centre.x - xOffset) < 1e-3;
+
+  const halfFaces = (sign: 1 | -1, outEnd: PipeFittingEndPlan): ShapeHandle[] => {
+    const pieceA = hollowPiece(
+      cad, own, { x: xOffset, y: 0, z: 0 }, { x: 0, y: 1, z: 0 }, { x: 1, y: 0, z: 0 },
+      a.outerProfile, a.innerProfile,
+    );
+    const endA = splitAtJoint(cad, own, pieceA, (centre) => near(centre, bendStart));
+    if (endA.joint.length !== 1) throw new Error(`The pipe fitting double elbow came out with ${endA.joint.length} joint faces`);
+
+    const bendAxis = {
+      point: { x: xOffset + sign * bendRadius, y: bendStart.y, z: 0 },
+      direction: { x: 0, y: 0, z: -sign },
+    };
+    const bend = splitAtJoint(cad, own, own(cad.revolve(endA.joint[0], bendAxis, angleRad)), () => true);
+
+    const bendEnd: Vec3 = { x: xOffset + sign * bendRadius * (1 - cosA), y: bendStart.y + bendRadius * sinA, z: 0 };
+    const pieceOut = hollowPiece(
+      cad, own, bendEnd, { x: sign * sinA, y: cosA, z: 0 }, { x: cosA, y: -sign * sinA, z: 0 },
+      outward(outEnd.outerProfile, outEnd.totalEndLength), outward(outEnd.innerProfile, outEnd.totalEndLength),
+    );
+    const endOut = splitAtJoint(cad, own, pieceOut, (centre) => near(centre, bendEnd));
+    const fullElbow = sewOneSolid(cad, own, [...endA.rest, ...bend.rest, ...endOut.rest], "pipe fitting double elbow half");
+
+    const halfBox = own(cad.makeBoxFromCorners(
+      { x: sign > 0 ? xOffset : xOffset - reach, y: -reach, z: -reach },
+      { x: sign > 0 ? xOffset + reach : xOffset, y: reach, z: reach },
+    ));
+    const clipped = own(cad.intersect(fullElbow, halfBox));
+    return splitAtJoint(cad, own, clipped, onMidPlane).rest;
+  };
+
+  const rightFaces = halfFaces(1, b);
+  const leftFaces = halfFaces(-1, c);
+  return sewOneSolid(cad, own, [...rightFaces, ...leftFaces], "pipe fitting double elbow");
+}
+
 export function pipeFittingSolid(cad: OcctKernel, fields: PipeFittingFields = {}): ShapeHandle {
   return withSolidHandles(cad, (own) => {
     const plan = pipeFittingPlan(fields);
     if (plan.type === "elbow") return elbowSolid(cad, own, plan);
     if (plan.type === "coupler") return couplerSolid(cad, own, plan);
+    if (plan.type === "doubleElbow") return doubleElbowSolid(cad, own, plan);
+    if (pipeFittingHasEndD(plan.type)) return crossOrDoubleWyeSolid(cad, own, plan);
     return teeOrWyeSolid(cad, own, plan);
   });
 }

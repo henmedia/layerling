@@ -156,11 +156,13 @@ O perfil {{ui:bentTube.profileUChannel}} é uma canaleta aberta para fita de LED
 
 {{ui:prop.channelDovetail}}: Encaixa canaletas pelas pontas com um clique: o início recebe um alojamento no fundo e o fim um rabo que entra por cima no alojamento da próxima canaleta. O lado de fora continua liso, e as duas imprimem deitadas sem suportes. Um alojamento precisa de 18,5 mm de canaleta reta no início, e um rabo de 9 mm no fim. {{ui:prop.channelDovetailGap}}: Folga de cada lado do rabo: menos fica mais justo, mais fica mais solto. Só o alojamento muda, então qualquer rabo serve.
 
+{{ui:prop.channelBranch}}: Do meio desta canaleta sai outra em ângulo reto, como peça T. A derivação termina lisa, em alojamento ou em rabo, e a tampa acompanha. Para o outro lado, espelhe a forma. {{ui:prop.channelBranchLength}}: Do meio da canaleta até a abertura da derivação.
+
 Em um tubo redondo com furo redondo, {{ui:prop.bellEnd}} alarga o início, o fim ou ambos em uma bolsa para outro tubo do mesmo diâmetro externo, com {{ui:prop.bellDepth}}, {{ui:prop.bellClearance}} (da folga medida da sua impressora) e cone de batente de 45° interno. A bolsa fica no trecho reto da ponta e, com {{ui:prop.tubeBoreHole}}, seu furo mais largo também corta ao agrupar. Com a bolsa voltada para baixo não precisa de suportes graças ao cone de 45° (no topo também imprime); teste um trecho curto primeiro — encaixes impressos não são garantidamente herméticos.
 
 ## Conexões de tubo
 
-Uma {{ui:shape.pipeFitting}} une tubos ou mangueiras para exaustão e coleta de pó. Em {{ui:prop.pipeFittingType}}, escolha {{ui:pipeFitting.type.elbow}} (15° a 180°), {{ui:pipeFitting.type.coupler}} (2 pontas coaxiais), {{ui:pipeFitting.type.tee}} (derivação a 90°) ou {{ui:pipeFitting.type.wye}} (derivação de 30° a 60°).
+Uma {{ui:shape.pipeFitting}} une tubos ou mangueiras para exaustão e coleta de pó. Em {{ui:prop.pipeFittingType}}, escolha {{ui:pipeFitting.type.elbow}} (15° a 180°), {{ui:pipeFitting.type.coupler}} (2 pontas coaxiais), {{ui:pipeFitting.type.tee}} (derivação a 90°), {{ui:pipeFitting.type.wye}} (derivação de 30° a 60°), {{ui:pipeFitting.type.cross}} (4 pontas, duas derivações a 90°), {{ui:pipeFitting.type.doubleWye}} (4 pontas, duas derivações de 30° a 60°) ou {{ui:pipeFitting.type.doubleElbow}} (3 pontas, dois joelhos espelhados de 60° a 90°).
 
 ![Um joelho com dois tamanhos e um Y com três tamanhos na mesa de impressão.](shot:pipe-fitting)
 
@@ -170,7 +172,7 @@ Na {{ui:pipeFitting.type.coupler}}, a ponta A fica embaixo e a ponta B em cima n
 
 Em {{ui:pipeFitting.type.tee}} ou {{ui:pipeFitting.type.wye}}, ativar {{ui:prop.pipeFittingCurvedBranch}} curva o ramal suavemente a partir do tubo principal em vez de unir em linha reta — como um T sanitário (sai a 60° e curva para 90°) ou um Y de curva longa (sai a 45° e curva para 60°–90°, padrão 90°). {{ui:prop.pipeFittingBendRadius}} controla então a curva da mesma forma que em um joelho.
 
-A ponta A apoia embaixo na mesa, B é a saída ou o topo e C é a derivação. Para {{ui:pipeFitting.connection.socket}}, informe o **diâmetro externo** do tubo; para {{ui:pipeFitting.connection.spigot}}, o **diâmetro interno** do tubo ou conexão onde ela entra. Combinar um de cada em um joelho cria um joelho macho-fêmea. {{ui:prop.pipeFittingClearance}} adiciona a folga de encaixe por lado (começa com a folga medida da sua impressora) e {{ui:prop.pipeFittingWall}} define a mesma espessura de parede em toda a peça.
+A ponta A apoia embaixo na mesa, B é a saída (direita no joelho duplo) ou o topo, C é a derivação (esquerda no joelho duplo) e D é a derivação esquerda na cruzeta e no Y duplo. Para {{ui:pipeFitting.connection.socket}}, informe o **diâmetro externo** do tubo; para {{ui:pipeFitting.connection.spigot}}, o **diâmetro interno** do tubo ou conexão onde ela entra. Combinar um de cada em um joelho cria um joelho macho-fêmea. {{ui:prop.pipeFittingClearance}} adiciona a folga de encaixe por lado (começa com a folga medida da sua impressora) e {{ui:prop.pipeFittingWall}} define a mesma espessura de parede em toda a peça.
 
 Imprima em pé sobre a ponta A: um Y a 45° imprime sem suportes; a derivação do T e o exterior de um joelho de 90° precisam de suportes. {{ui:pipeFitting.testRings}}, nas configurações, coloca na mesa um anel de 8 mm de altura para cada ponta, com os mesmos diâmetros e a mesma folga: imprima-os primeiro e teste nos seus tubos. PLA amolece perto de exaustão quente e encaixes impressos não garantem vedação contra fumaça — verifique sempre as juntas e vede com fita quando necessário.
 

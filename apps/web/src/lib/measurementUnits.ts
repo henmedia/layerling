@@ -594,6 +594,41 @@ export function formatLengthWithUnit(
 }
 
 /**
+ * How many decimals a play or a narrow gap takes in the unit shown, as Check clearance gives them: in inches with two, all from
+ * 0.15 to 0.35 mm read "0.01". Undefined in millimetres, where the accuracy set is fine enough. More for one that would read 0.
+ */
+export function gapDecimals(shown: number, workspace: Pick<WorkplaneWorkspaceSettings, "units" | "scale" | "accuracy">) {
+  const unit = lengthDisplayUnit(workspace);
+  if (unit.millimetersPerUnit <= 1) return undefined;
+  let decimals: number = Math.max(workspace.accuracy, 2 + Math.ceil(Math.log10(unit.millimetersPerUnit)));
+  if (Math.abs(shown) >= 0.5e-6) {
+    while (decimals < 6 && Math.abs(shown) < 0.5 * 10 ** -decimals) decimals += 1;
+  }
+  return decimals;
+}
+
+/** {@link formatLengthWithUnit} for a play or a narrow gap: with {@link gapDecimals}, and no fraction of an inch, which is too coarse for one. */
+export function formatGapWithUnit(valueMm: number, workspace: Parameters<typeof formatLengthWithUnit>[1]) {
+  const shown = millimetersToDisplay(valueMm, workspace);
+  const decimals = gapDecimals(shown, workspace);
+  if (decimals === undefined) return formatLengthWithUnit(valueMm, workspace);
+  return `${Number(shown.toFixed(decimals)).toLocaleString(numberLocale(), { maximumFractionDigits: 6 })} ${lengthDisplayUnit(workspace).label}`;
+}
+
+/**
+ * The measures of one thing for a sentence "{width} × {depth} × {height}": as {@link formatLengthWithUnit}, to a hundredth of a
+ * millimetre at least, the unit only behind the last.
+ */
+export function formatLengthsWithUnit(valuesMm: readonly number[], workspace: Omit<Parameters<typeof formatLengthWithUnit>[1], "accuracy"> & { accuracy?: MeasurementAccuracy }) {
+  const shown = { ...workspace, accuracy: Math.max(workspace.accuracy ?? 2, 2) as MeasurementAccuracy };
+  const suffix = ` ${lengthDisplayUnit(workspace).label}`;
+  return valuesMm.map((value, index) => {
+    const text = formatLengthWithUnit(value, shown);
+    return index < valuesMm.length - 1 && text.endsWith(suffix) ? text.slice(0, -suffix.length) : text;
+  });
+}
+
+/**
  * A length in millimetres as a short number without its unit, for a size written into a small drawing where every
  * number is in the same unit: whole millimetres, inches to the nearest eighth (1⅞) or as two decimals, other units to
  * two decimals at most (#2099).
@@ -635,6 +670,13 @@ export function leastLengthShown(valueMm: number, workspace: Pick<WorkplaneWorks
   if (unit.millimetersPerUnit <= 1) return valueMm;
   const step = unit.millimetersPerUnit / (unit.label === "in" && showsInchFractions(workspace) ? 64 : 100);
   return Math.ceil(valueMm / step - 1e-9) * step;
+}
+
+/** The counterpart of {@link leastLengthShown} for the most something can be: rounded down, so what is typed is never a hair too much. */
+export function mostLengthShown(valueMm: number, workspace: Parameters<typeof leastLengthShown>[1]) {
+  const unit = lengthDisplayUnit(workspace);
+  const step = unit.millimetersPerUnit / (unit.label === "in" && showsInchFractions(workspace) ? 64 : 100);
+  return Math.floor(valueMm / step + 1e-6) * step;
 }
 
 /** {@link formatLengthWithUnit} in the unit the workplane labels are shown in right now, for notices and error messages. */

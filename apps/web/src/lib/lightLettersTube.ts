@@ -202,7 +202,9 @@ function lookedLines(rings: readonly LightRing[]): LightRing[] {
       const length = lineLength(edge.line);
       // On its way into a corner it gets nearer to the sides all along; a short arm, as on a t, keeps its distance first.
       const middle = distanceTo(rings, pointAlong(edge.line, length / 2)) / half[joint];
-      return length < 0.9 * half[joint] || (length < 2.4 * half[joint] && middle < 0.57);
+      // Into a rounded corner it is still far from them half way, but then it nears them quickly all the same.
+      const late = distanceTo(rings, pointAlong(edge.line, (one === 1 ? 0.25 : 0.75) * length)) / half[joint];
+      return length < 0.9 * half[joint] || (length < 2.4 * half[joint] && (middle < 0.57 || late < 0.79 * middle));
     });
     // Both sides of a serif go, or both corners of a stroke's end, and never all there is.
     if (!spurs.length || spurs.length === edges.length) break;
@@ -220,7 +222,10 @@ function lookedLines(rings: readonly LightRing[]): LightRing[] {
 
   // Each stretch evened out in the middle of its stroke, without the ends that the meeting of the strokes bends.
   type Arm = { edge: number; end: "from" | "to"; at: [number, number]; away: [number, number] };
-  const trimmed = edges.map((edge) => {
+  /** What was left out at either end of a stretch, as the line ran there, from the meeting outwards. */
+  const left: { from: LightRing; to: LightRing }[] = [];
+  const trimmed = edges.map((edge, number) => {
+    left[number] = { from: [], to: [] };
     const even = resampled(edge.line, LOOK_CELL);
     const length = lineLength(even);
     const sides = even.map((point) => distanceTo(rings, point));
@@ -233,15 +238,21 @@ function lookedLines(rings: readonly LightRing[]): LightRing[] {
     /** Up to where the line keeps the middle: at an end it turns into a corner, at a meeting the letter is wider than the stroke. */
     const cut = (place: number, side: (index: number) => number, bends: (index: number) => number) => {
       const meets = degree(place) > 1;
+      // As wide as the stroke is at this end: the arm of an E is thinner than its stem, and no end that narrows.
+      const reach = Math.min(even.length, Math.max(3, Math.round((4 * stroke) / (length / (even.length - 1)))));
+      const wide = median(Array.from({ length: reach }, (_, at) => side(at)));
       let index = meets ? Math.round((0.7 * half[place]) / (length / (even.length - 1))) : 0;
-      while (index < most && (meets ? side(index) > 1.12 * stroke : side(index) < 0.93 * stroke)) index += 1;
+      while (index < most && (meets ? side(index) > 1.12 * wide : side(index) < 0.93 * wide)) index += 1;
       index += margin;
       // In a sharp corner, as of an N, it swings over to the other stroke first: tighter than a stroke of this width ever bends.
       if (degree(place) === 2) for (let at = index; at < Math.min(most, index + (3 * stroke) / (length / (even.length - 1))); at += 1) if (bends(at) > 1 / (1.6 * stroke)) index = at + 1;
       return Math.min(most, index);
     };
-    const kept = even.slice(cut(edge.from, (index) => sides[index], (index) => turns[index]), even.length - cut(edge.to, (index) => sides[sides.length - 1 - index], (index) => turns[turns.length - 1 - index]));
+    const first = cut(edge.from, (index) => sides[index], (index) => turns[index]);
+    const last = even.length - cut(edge.to, (index) => sides[sides.length - 1 - index], (index) => turns[turns.length - 1 - index]);
+    const kept = even.slice(first, last);
     if (kept.length < 3) return even;
+    left[number] = { from: calm.slice(0, first), to: calm.slice(last).reverse() };
     const width = median(kept.map((point) => distanceTo(rings, point)));
     const smooth = evened(centred(evened(kept, 1.5, false), rings, width, false), 1.5, false);
     return smooth;
@@ -263,7 +274,8 @@ function lookedLines(rings: readonly LightRing[]): LightRing[] {
       const [only] = arms;
       // On to where the end of the stroke is as far as its sides are.
       const ahead = rayTo(rings, only.at, only.away[0], only.away[1]);
-      const side = median(trimmed[only.edge].map((point) => distanceTo(rings, point)));
+      const ending = only.end === "from" ? trimmed[only.edge] : [...trimmed[only.edge]].reverse();
+      const side = median(ending.slice(0, Math.max(3, Math.round((3 * half[index]) / LOOK_CELL))).map((point) => distanceTo(rings, point)));
       const on = Number.isFinite(ahead) ? Math.max(0, ahead - side) : 0;
       finish.set(name(only), [only.at[0] + on * only.away[0], only.at[1] + on * only.away[1]]);
       return;
@@ -281,9 +293,12 @@ function lookedLines(rings: readonly LightRing[]): LightRing[] {
     const near = 4 * half[index] + 2;
     const tip: [number, number] | null = turn > 0.15 && cross && cross.a > 0 && cross.b > 0 && cross.a < near && cross.b < near ? [a.at[0] + cross.a * a.away[0], a.at[1] + cross.a * a.away[1]] : null;
     // In a sharp point, as of an N, the two would meet outside the letter: there they meet where the letter is as wide as they are.
-    const corner: LightRing = !tip ? [] : inside(rings, tip) && distanceTo(rings, tip) > 0.6 * half[index] ? [tip] : [[place.x, place.z]];
+    const joint: LightRing = !tip ? [] : inside(rings, tip) && distanceTo(rings, tip) > 0.6 * half[index] ? [tip] : [[place.x, place.z]];
+    const straight = resampled([a.at, ...joint, b.at], LOOK_CELL);
+    // Straight on only where the letter is: from the stem of an n to its arch it goes as the strokes do, not through what is open between them.
+    const corner: LightRing = arms.length > 2 || straight.every((point) => inside(rings, point)) ? joint : [...[...left[a.edge][a.end]].reverse(), ...left[b.edge][b.end]];
     next.set(name(a), { edge: b.edge, end: b.end, via: corner });
-    next.set(name(b), { edge: a.edge, end: a.end, via: corner });
+    next.set(name(b), { edge: a.edge, end: a.end, via: [...corner].reverse() });
     const through: LightRing = [a.at, ...corner, b.at];
     for (const other of arms) {
       if (other === a || other === b) continue;
@@ -362,6 +377,8 @@ export type TubeSettings = {
 
 /** A bend this much tighter than the least one is still taken: what a hand-held tube and a drawn curve are exact to. */
 const BEND_SLACK = 1.1;
+/** So many bends beside one that has no room are taken into one arc with it. */
+const MOST_JOINED = 4;
 /** A stretch of a line that is too tight, by the first and last of its points; or a corner where the tube is cut. */
 type Bent = { line: LightRing; tight: [number, number][]; cuts: { at: number; turn: number }[] };
 
@@ -468,6 +485,26 @@ function bentLine(drawn: LightRing, { bend, corners, width }: TubeSettings, step
     return { line, tight, cuts };
   }
 
+  // A bend with less than the tube's width of line behind it is the end of the line: no tube goes round it, so the line ends before it.
+  if (!closed) {
+    const least = Math.ceil(width / spacing);
+    // A bend shows from `window` before it on, less where the line ends sooner.
+    while (runs.length) {
+      const [first, last] = runs[runs.length - 1];
+      const at = Math.min(first + window, Math.round((first + last) / 2));
+      if (line.length - 1 - at >= least || at < 2 * least) break;
+      line = line.slice(0, at + 1);
+      runs.pop();
+    }
+    while (runs.length) {
+      const [first, last] = runs[0];
+      const at = Math.max(last - window, Math.round((first + last) / 2));
+      if (at >= least || line.length - 1 - at < 2 * least) break;
+      line = line.slice(at);
+      runs.shift();
+      runs.forEach((run) => { run[0] -= at; run[1] -= at; });
+    }
+  }
   const back = Math.max(1, Math.round(window / 2));
   /** An arc of the least radius in place of the stretch, between the nearest points from which both sides run into it; null when they are too short for one. */
   const rounded = ([first, last]: readonly [number, number], low: number, high: number): { from: number; to: number; arc: LightRing } | null => {
@@ -480,7 +517,8 @@ function bentLine(drawn: LightRing, { bend, corners, width }: TubeSettings, step
       let [left, right] = [true, true];
       if (into && out) {
         const turn = turnBetween(into, out);
-        if (turn < 0.03) return { from, to, arc: [line[from], line[to]] };
+        // Both sides run the same way: straight on, unless they lie beside each other, as the two stems of an N do.
+        if (turn < 0.03 && turnBetween(into, towards(line[from], line[to])) < 0.1) return { from, to, arc: [line[from], line[to]] };
         const met = meeting(line[from], into, line[to], out);
         const [a, b] = met ? [met.a, -met.b] : [-1, -1];
         if (turn < 2.9 && a > 0 && b > 0) {
@@ -509,38 +547,79 @@ function bentLine(drawn: LightRing, { bend, corners, width }: TubeSettings, step
   };
   /** How far the arc of a corner may reach: halfway to the corners before and after it. */
   const between = (all: readonly [number, number][], from: number, to: number): [number, number] => [from > 0 ? Math.ceil((all[from - 1][1] + all[from][0]) / 2) : 0, to < all.length - 1 ? Math.floor((all[to][1] + all[to + 1][0]) / 2) : line.length - 1];
+  /** How far a bend turns, and which way. */
+  const turnOf = ([first, last]: readonly [number, number]) => {
+    const into = towards(line[Math.max(0, first - back)], line[first]);
+    const out = towards(line[last], line[Math.min(line.length - 1, last + back)]);
+    return Math.atan2(into[0] * out[1] - into[1] * out[0], into[0] * out[0] + into[1] * out[1]);
+  };
+  /** A small jog, as where the bowl of a P leaves its stem a little beside it, lies flat in a real tube: evened out where that stays within the tube's width of the line. */
+  const eased = ([first, last]: readonly [number, number], low: number, high: number): { from: number; to: number; arc: LightRing } | null => {
+    const around = Math.round((3 * bend) / spacing);
+    const [from, to] = [Math.max(low, first - around), Math.min(high, last + around)];
+    const stretch = resampled(line.slice(from, to + 1), bend / 6);
+    for (const reach of [0.4, 0.7, 1, 1.4]) {
+      const arc = evened(stretch, reach * bend, false);
+      const joined = resampled([...line.slice(Math.max(0, from - 2 * window), from), ...arc, ...line.slice(to + 1, to + 1 + 2 * window)], spacing);
+      if (sharp(joined, false).every((curve) => curve <= most) && arc.every((point) => distanceToLine(line, point) < width) && line.slice(from, to + 1).every((point) => distanceToLine(arc, point) < width)) return { from, to, arc };
+    }
+    return null;
+  };
   let corner = 0;
   while (corner < runs.length) {
     if (rounded(runs[corner], ...between(runs, corner, corner))) {
       corner += 1;
       continue;
     }
-    // Two corners too close together for an arc each may have room for one round both.
-    const pairs = [corner - 1, corner].filter((first) => first >= 0 && first + 1 < runs.length && (runs[first + 1][0] - runs[first][1]) * spacing < 4 * bend);
-    const joined = pairs.find((first) => rounded([runs[first][0], runs[first + 1][1]], ...between(runs, first, first + 1)));
-    if (joined === undefined) corner += 1;
+    // Corners too close together for an arc each may have room for one round all of them: a rounded corner is often several small bends.
+    let joined: [number, number] | null = null;
+    for (let more = 1; more <= MOST_JOINED && !joined; more += 1) {
+      for (let first = Math.max(0, corner - more); first <= corner && first + more < runs.length && !joined; first += 1) {
+        const last = first + more;
+        const near = runs.slice(first, last).every((run, index) => (runs[first + index + 1][0] - run[1]) * spacing < 4 * bend);
+        if (!near) continue;
+        const found = rounded([runs[first][0], runs[last][1]], ...between(runs, first, last));
+        // More than two only when they turn much the same way, or the arc stays by the line: it must not cut across the steps of a zigzag.
+        const turns = runs.slice(first, last + 1).map(turnOf);
+        const oneWay = Math.abs(turns.reduce((sum, turn) => sum + turn, 0)) >= 0.6 * turns.reduce((sum, turn) => sum + Math.abs(turn), 0);
+        if (found && (more === 1 || oneWay || line.slice(found.from, found.to + 1).every((point) => distanceToLine(found.arc, point) < width))) joined = [first, last];
+      }
+    }
+    for (let more = 1; more <= MOST_JOINED && !joined; more += 1) {
+      for (let first = Math.max(0, corner - more); first <= corner && first + more < runs.length && !joined; first += 1) {
+        const last = first + more;
+        if ((runs[last][0] - runs[first][1]) * spacing < 4 * bend && !eased(runs[corner], ...between(runs, corner, corner)) && eased([runs[first][0], runs[last][1]], ...between(runs, first, last))) joined = [first, last];
+      }
+    }
+    if (!joined) corner += 1;
     else {
-      runs.splice(joined, 2, [runs[joined][0], runs[joined + 1][1]]);
-      corner = Math.max(0, joined - 1);
+      const [first, last] = joined;
+      runs.splice(first, last - first + 1, [runs[first][0], runs[last][1]]);
+      corner = Math.max(0, first - 1);
     }
   }
   const made: LightRing = [];
-  const tight: Bent["tight"] = [];
   let done = 0;
   runs.forEach((run, number) => {
     const [first, last] = run;
-    const found = rounded(run, ...between(runs, number, number));
+    const bounds = between(runs, number, number);
+    const found = rounded(run, ...bounds) ?? eased(run, ...bounds);
     made.push(...line.slice(done, found ? found.from : first));
-    if (found) made.push(...found.arc);
-    else {
-      tight.push([made.length, made.length + last - first]);
-      made.push(...line.slice(first, last + 1));
-    }
+    made.push(...(found ? found.arc : line.slice(first, last + 1)));
     done = (found ? found.to : last) + 1;
   });
   made.push(...line.slice(done));
   if (closed && Math.hypot(made[0][0] - made[made.length - 1][0], made[0][1] - made[made.length - 1][1]) > 1e-9) made.push(made[0]);
-  return { line: made, tight, cuts: [] };
+  // What counts is the line as it is now: an arc that did not take a bend away is none, whatever was tried.
+  const even = resampled(made, spacing);
+  const tight: Bent["tight"] = [];
+  sharp(even, closed).forEach((curve, index) => {
+    if (curve <= most) return;
+    const run = tight[tight.length - 1];
+    if (run && index - run[1] <= window) run[1] = index;
+    else tight.push([index, index]);
+  });
+  return { line: even, tight, cuts: [] };
 }
 
 /* ---- 3. The pieces ---- */
@@ -602,6 +681,8 @@ export function tubeWay(given: readonly LightRing[], settings: TubeSettings, sea
     for (let index = 1; index < line.length; index += 1) along.push(along[index - 1] + Math.hypot(line[index][0] - line[index - 1][0], line[index][1] - line[index - 1][1]));
     const total = along[along.length - 1];
     const own = 3 * width;
+    /** Where the line lies beside a stretch of itself: at a sharp corner, where its two sides have only just parted. */
+    const besideItself = new Set<number>();
     const free = line.map(([x, z], index) => {
       const [column, row] = [square(x), square(z)];
       let clear = true;
@@ -611,6 +692,7 @@ export function tubeWay(given: readonly LightRing[], settings: TubeSettings, sea
           const apart = Math.abs(along[index] - other.along);
           if (other.path === path && (closed ? Math.min(apart, total - apart) : apart) < own) continue;
           clear = false;
+          if (other.path === path) besideItself.add(index);
           break;
         }
       }
@@ -631,7 +713,9 @@ export function tubeWay(given: readonly LightRing[], settings: TubeSettings, sea
       const usable = along[to] - along[from] - start - end;
       const length = cutStep > 0 ? Math.floor((usable + 1e-6) / cutStep) * cutStep : usable;
       if (length < Math.max(SHORTEST * width, 1e-6)) {
-        way.short += 1;
+        // The bit between a sharp corner and where its second side is clear of the first is no stretch without a tube: that side's piece only starts later.
+        const isCut = (at: number) => atCut.has(at) || (closed && at === 0 && atCut.has(line.length - 1));
+        if (!((isCut(from) && besideItself.has(to + 1)) || (isCut(to) && besideItself.has(from - 1)))) way.short += 1;
         return;
       }
       way.pieces.push({ line: part(line, along, along[from] + start, along[from] + start + length), length });

@@ -156,11 +156,13 @@ Profilen {{ui:bentTube.profileUChannel}} er en åben kanal til en LED-strip, LED
 
 {{ui:prop.channelDovetail}}: Klikker kanaler sammen i enderne: starten får et leje i bunden, slutningen en hale, der falder ned i den næste kanals leje ovenfra. Ydersiden forbliver glat, og begge printes liggende uden støtte. Et leje kræver 18,5 mm lige kanal i starten, en hale 9 mm i slutningen. {{ui:prop.channelDovetailGap}}: Spillerum på hver side af halen: mindre sidder strammere, mere sidder løsere. Kun lejet ændres, så enhver hale passer.
 
+{{ui:prop.channelBranch}}: Lader en anden kanal gå ud fra midten af denne i en ret vinkel, som et T-stykke. Afgreningen ender glat, med et leje eller med en hale, og låget følger med. Spejl formen for den anden side. {{ui:prop.channelBranchLength}}: Fra midten af kanalen til afgreningens åbning.
+
 På et rundt rør med rund åbning udvider {{ui:prop.bellEnd}} starten, slutningen eller begge til en skydemuffe for et rør med samme udvendige diameter, med {{ui:prop.bellDepth}}, {{ui:prop.bellClearance}} (fra printerens målte spillerum) og en 45° stopkegle indvendigt. Muffen ligger i det lige endestykke, og med {{ui:prop.tubeBoreHole}} skærer dens bredere boring også med. Med muffen nedad behøves ingen støtter takket være 45°-keglen (opad printer også); lav et kort prøvetryk først — printede samlinger er ikke garanteret lufttætte.
 
 ## Rørfittings
 
-En {{ui:shape.pipeFitting}} samler rør og slanger til udsugning og ventilation. Under {{ui:prop.pipeFittingType}} vælger du {{ui:pipeFitting.type.elbow}} (15° til 180°), {{ui:pipeFitting.type.coupler}} (2 lige ender), {{ui:pipeFitting.type.tee}} (90° gren) eller {{ui:pipeFitting.type.wye}} (30° til 60° gren).
+En {{ui:shape.pipeFitting}} samler rør og slanger til udsugning og ventilation. Under {{ui:prop.pipeFittingType}} vælger du {{ui:pipeFitting.type.elbow}} (15° til 180°), {{ui:pipeFitting.type.coupler}} (2 lige ender), {{ui:pipeFitting.type.tee}} (90° gren), {{ui:pipeFitting.type.wye}} (30° til 60° gren), {{ui:pipeFitting.type.cross}} (4 ender, to 90°-grene), {{ui:pipeFitting.type.doubleWye}} (4 ender, to 30° til 60°-grene) eller {{ui:pipeFitting.type.doubleElbow}} (3 ender, to spejlede bøjninger på 60° til 90°).
 
 ![En bøjning med to størrelser og et Y-stykke med tre størrelser på byggepladen.](shot:pipe-fitting)
 
@@ -170,7 +172,7 @@ På en {{ui:pipeFitting.type.coupler}} sidder ende A nederst og ende B øverst p
 
 På et {{ui:pipeFitting.type.tee}} eller {{ui:pipeFitting.type.wye}} buer {{ui:prop.pipeFittingCurvedBranch}} grenen jævnt ud fra hovedrøret i stedet for en lige tilslutning — som et sanitets-T-stykke (udgang ved 60° og bue til 90°) eller et langt buet Y-stykke (udgang ved 45° og bue til 60°–90°, standard 90°). {{ui:prop.pipeFittingBendRadius}} styrer derefter buen på samme måde som på en bøjning.
 
-Ende A står nederst på byggepladen, ende B er udløbet eller toppen, og ende C er grenen. Ved {{ui:pipeFitting.connection.socket}} angives rørets **udvendige diameter**, og ved {{ui:pipeFitting.connection.spigot}} den **indvendige diameter** på røret eller fittingen. Én af hver på en bøjning giver en indstiksbøjning. {{ui:prop.pipeFittingClearance}} giver spillerum til samlingen på hver side (starter med din printers målte spillerum), og {{ui:prop.pipeFittingWall}} sætter samme vægtykkelse overalt.
+Ende A står nederst på byggepladen, ende B er udløbet (højre ved dobbelt bøjning) eller toppen, ende C er grenen (venstre ved dobbelt bøjning), og ende D er den venstre gren på krydsstykke og dobbelt Y-stykke. Ved {{ui:pipeFitting.connection.socket}} angives rørets **udvendige diameter**, og ved {{ui:pipeFitting.connection.spigot}} den **indvendige diameter** på røret eller fittingen. Én af hver på en bøjning giver en indstiksbøjning. {{ui:prop.pipeFittingClearance}} giver spillerum til samlingen på hver side (starter med din printers målte spillerum), og {{ui:prop.pipeFittingWall}} sætter samme vægtykkelse overalt.
 
 Print stående på ende A. En 45° Y-gren printer uden støtter, mens T-grenen og ydersiden af en 90° bøjning kræver støtte. {{ui:pipeFitting.testRings}} i indstillingerne lægger en 8 mm høj ring for hver ende på pladen med samme diametre og spillerum: print dem først, og prøv dem på dine rør. PLA bliver blødt ved varm udsugning, og printede samlinger er ikke garanteret luft- eller røgtætte — tjek altid samlingerne og tætn med tape efter behov.
 

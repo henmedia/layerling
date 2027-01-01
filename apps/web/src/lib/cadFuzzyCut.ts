@@ -40,6 +40,19 @@ export function fuzzyCut(cad: OcctKernel, body: ShapeHandle, hole: ShapeHandle):
   return cad.cut(body, hole);
 }
 
+/** Two bodies joined with the play of the edge tool at once, for where the plain fuse is known to have lost one of them. The plain fuse when that fails. */
+export function fuzzyJoin(cad: OcctKernel, body: ShapeHandle, part: ShapeHandle): ShapeHandle {
+  let fused: ShapeHandle | null = null;
+  try {
+    fused = cad.booleanOp(BooleanOp.Fuse, [body], [part], { fuzzyValue: HOLE_CUT_FUZZY }).result;
+    if (cad.subShapeCount(fused, "solid") > 0) return fused;
+  } catch (error) {
+    if (isMemoryFault(error)) throw error;
+  }
+  letGo(cad, fused);
+  return cad.fuse(body, part);
+}
+
 /**
  * Two parts of a group joined, with faces and edges within HOLE_CUT_FUZZY taken as one, as a hole cuts (#1954): a hook
  * set onto a plate stood 0.00024 mm off it, the plain fuse kept two solids, and a fillet along the joint rounded the

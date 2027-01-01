@@ -7,7 +7,7 @@ import { MovableToolPanel } from "@/components/workplane/MovableToolPanel";
 import { StepButton } from "@/components/workplane/StepButton";
 import { useEffect, useId, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from "react";
 import { Check, LoaderCircle, Minus, Pencil, Plus, RotateCcw, X } from "lucide-react";
-import { displayStepFromMillimeters, displayToMillimeters, formatMeasurementNumber, lengthDisplayUnit, millimetersToDisplay, parseMeasurementInput, parseLengthInput } from "@/lib/measurementUnits";
+import { displayStepFromMillimeters, displayToMillimeters, formatMeasurementNumber, gapDecimals, lengthDisplayUnit, millimetersToDisplay, parseMeasurementInput, parseLengthInput } from "@/lib/measurementUnits";
 import type { CadModifierKind, CadModifierQuality } from "@/lib/cadModifierTypes";
 import { activeFilletShape, CAD_MODIFIER_MAX_SHARP_ANGLE, cadModifierUserErrorMessage, edgeModifierSelectionStatus, type FilletShape } from "@/lib/cadModifierRuntime";
 import { t, tPlural } from "@/lib/i18n";
@@ -20,7 +20,7 @@ import type { WorkplaneWorkspaceSettings } from "@/types/layerling";
 import { selectWholeValue } from "@/lib/numberField";
 import { STEP_LIMIT_EPS, snapStepFromTinyFloor, useStepHold } from "@/lib/useStepHold";
 import { useWheelField } from "@/lib/useWheelField";
-import { lengthFieldWheelStep, stepButtonBaseStep, wheelBaseStep, wheelNextValue, wheelValueFactor } from "@/lib/wheelValueStep";
+import { isShortInchRange, lengthFieldWheelStep, stepButtonBaseStep, wheelBaseStep, wheelNextValue, wheelValueFactor } from "@/lib/wheelValueStep";
 
 const MIN_EDGE_MODIFIER_AMOUNT = 0.001;
 const EDGE_MODIFIER_AMOUNT_STEP = 0.001;
@@ -140,6 +140,7 @@ export function EdgeModifierSlider({
   buttonStep,
   autoFocus = false,
   decimals,
+  narrow = picture === "clearance",
   onEnter,
   onChange,
 }: {
@@ -168,6 +169,8 @@ export function EdgeModifierSlider({
   autoFocus?: boolean;
   /** The field keeps and shows up to this many decimals while the slider moves in `step`; without it a step of 1 shows whole numbers. */
   decimals?: number;
+  /** A play or a narrow gap, shown more finely in inches and other large units (gapDecimals). */
+  narrow?: boolean;
   /** Enter takes the typed value and then calls this with it, for a window that applies on Enter (#760). */
   onEnter?: (value: number) => void;
   onChange: (value: number) => void;
@@ -178,14 +181,14 @@ export function EdgeModifierSlider({
   const hintText = hint?.trim() || "";
   const lengthUnit = length ? lengthDisplayUnit(workspace) : null;
   const unitLabel = lengthUnit ? lengthUnit.label : unit;
-  // Scale decimals with the workspace unit (e.g. +1 for cm/stud, +2 for in, +3 for ft/m) so small mm values never display as "0".
-  const shownDecimals = decimals !== undefined && lengthUnit && lengthUnit.millimetersPerUnit > 1
-    ? decimals + Math.ceil(Math.log10(lengthUnit.millimetersPerUnit))
-    : decimals;
   const safeMin = Number.isFinite(min) ? min : 0;
   const safeMax = Math.max(safeMin, Number.isFinite(max) ? max : safeMin);
   const actualValue = Number.isFinite(value) ? value : safeMin;
   const controlValue = length ? millimetersToDisplay(actualValue, workspace) : actualValue;
+  // Scale decimals with the workspace unit (e.g. +1 for cm/stud, +2 for in, +3 for ft/m) so small mm values never display as "0".
+  const shownDecimals = decimals !== undefined && lengthUnit && lengthUnit.millimetersPerUnit > 1
+    ? decimals + Math.ceil(Math.log10(lengthUnit.millimetersPerUnit))
+    : decimals ?? (narrow && length ? gapDecimals(controlValue, workspace) : undefined);
   const controlMin = length ? millimetersToDisplay(safeMin, workspace) : safeMin;
   const controlMax = length ? millimetersToDisplay(safeMax, workspace) : safeMax;
   const controlStep = length ? displayStepFromMillimeters(step, workspace) : step;
@@ -261,18 +264,29 @@ export function EdgeModifierSlider({
   // The text the field showed when it was entered: leaving it unchanged (Tab through it) keeps the exact value underneath
   // instead of taking the rounded reading (Antigravity round 33, as RangeProperty does).
   const openedWithRef = useRef<string | null>(null);
-  useWheelField(numberInputRef, editing && !disabled, ({ direction, keys }) => {
+  const buttonBaseStep = () => stepButtonBaseStep({
+    isLength: length,
+    min: controlMin,
+    max: controlMax,
+    controlStep: buttonStep ?? rangeStep,
+    explicitStep: buttonStep ?? (coarse ? coarse.step : step >= 0.01 ? step : undefined),
+    unit: length ? (unitLabel ?? null) : null,
+    inchFractions: false,
+    accuracy: shownDecimals ?? (controlStep >= 1 ? 0 : workspace.accuracy),
+  });
+  useWheelField(numberInputRef, editing && !disabled, ({ direction, keys, shiftStep }) => {
     const parsed = readDraft(draftRef.current);
     const current = Number.isFinite(parsed) ? parsed : controlValue;
-    const autoStep = wheelBaseStep(controlMin, controlMax, buttonStep ?? controlStep, length && unitLabel === "in");
-    const next = clamp(acrossGap(wheelNextValue(current, direction, length ? lengthFieldWheelStep(autoStep) : autoStep, keys), current), controlMin, controlMax);
+    const inches = length && unitLabel === "in";
+    const autoStep = inches && isShortInchRange(controlMin, controlMax) ? buttonBaseStep() : wheelBaseStep(controlMin, controlMax, buttonStep ?? controlStep, inches);
+    const next = clamp(acrossGap(wheelNextValue(current, direction, length ? lengthFieldWheelStep(autoStep) : autoStep, keys, lengthUnit ? shiftStep?.(lengthUnit.millimetersPerUnit) : undefined), current), controlMin, controlMax);
     const shown = formatSliderValue(next, workspace.accuracy, controlStep, shownDecimals);
     wheelShownRef.current = shown;
     // The value has changed under the field: typing back what it opened with is a change again.
     openedWithRef.current = null;
     setDraft(shown);
     onChange(clamp(toModelValue(next), safeMin, safeMax));
-  });
+  }, true);
 
   const wholeOnly = !length && step >= 1 && (decimals === undefined || decimals === 0);
   const readStepStart = () => {
@@ -299,16 +313,7 @@ export function EdgeModifierSlider({
     readStart: readStepStart,
     perform: (direction, modifiers, from) => {
       if (disabled || !Number.isFinite(from)) return null;
-      const base = stepButtonBaseStep({
-        isLength: length,
-        min: controlMin,
-        max: controlMax,
-        controlStep: buttonStep ?? rangeStep,
-        explicitStep: buttonStep ?? (coarse ? coarse.step : step >= 0.01 ? step : undefined),
-        unit: length ? (unitLabel ?? null) : null,
-        inchFractions: false,
-        accuracy: shownDecimals ?? (controlStep >= 1 ? 0 : workspace.accuracy),
-      });
+      const base = buttonBaseStep();
       const effectiveModifiers = wholeOnly ? { shift: modifiers.shift, ctrl: false, alt: false } : modifiers;
       const effectiveStep = base * wheelValueFactor(effectiveModifiers);
       // Where a size runs out below 0, 0 itself is kept as 0.001 mm: the next step starts from 0, or it gave -0.099.

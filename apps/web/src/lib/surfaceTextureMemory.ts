@@ -1,5 +1,5 @@
 import { isLetterPressed } from "@/lib/keyPressed";
-import { normalizeSurfaceTexture, surfaceTextureToChange, SURFACE_TEXTURE_PATTERNS, type SurfaceTextureSettings } from "@/lib/surfaceTexture";
+import { normalizeSurfaceTexture, surfaceTextureShowsImage, surfaceTextureToChange, SURFACE_TEXTURE_PATTERNS, type SurfaceTextureSettings } from "@/lib/surfaceTexture";
 import {
   SURFACE_TEXTURE_DEFAULT_EVENT,
   SURFACE_TEXTURE_DEFAULT_STORAGE_KEY,
@@ -38,7 +38,7 @@ export function portableSurfaceTexture(settings: Partial<SurfaceTextureSettings>
   });
   // Normalized again without the picture, so a pattern left on "own" falls back as it does on reload and a second
   // pass gives the same result (GP25-09 review). The remembered texture of this tab keeps the picture, as before.
-  return keepUnusedImage || (normalized.pattern === "image" && normalized.image === "own")
+  return keepUnusedImage || (surfaceTextureShowsImage(normalized) && normalized.image === "own")
     ? normalized
     : normalizeSurfaceTexture({ ...normalized, imageOwn: null });
 }

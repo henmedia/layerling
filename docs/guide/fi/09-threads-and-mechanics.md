@@ -156,11 +156,13 @@ Profiili {{ui:bentTube.profileUChannel}} on avoin kouru LED-nauhalle, LED-letkul
 
 {{ui:prop.channelDovetail}}: Napsauttaa kourut päistään yhteen: alku saa pohjaansa kolon ja loppu pyrstön, joka laskeutuu ylhäältä seuraavan kourun koloon. Ulkopinta pysyy sileänä, ja molemmat tulostuvat makuullaan ilman tukia. Kolo tarvitsee alkuun 18,5 mm suoraa kourua, pyrstö loppuun 9 mm. {{ui:prop.channelDovetailGap}}: Välys pyrstön kummallakin puolella: pienempi istuu tiukemmin, suurempi löysemmin. Vain kolo muuttuu, joten jokainen pyrstö sopii.
 
+{{ui:prop.channelBranch}}: Kourun keskeltä lähtee toinen kouru suorassa kulmassa, T-kappaleena. Haara päättyy sileään päähän, koloon tai pyrstöön, ja kansi seuraa sitä. Toiselle puolelle se siirtyy peilaamalla. {{ui:prop.channelBranchLength}}: Kourun keskeltä haaran aukkoon.
+
 Pyöreässä putkessa, jossa on pyöreä aukko, {{ui:prop.bellEnd}} laajentaa alun, lopun tai molemmat pistomuhviksi toiselle saman ulkohalkaisijan putkelle; mukana ovat {{ui:prop.bellDepth}}, {{ui:prop.bellClearance}} (tulostimesi mitatun välyksen mukaan) ja sisäinen 45° vastekartio. Muhvi pysyy suorassa päätyosassa ja {{ui:prop.tubeBoreHole}}-valinnalla myös sen leveämpi aukko leikkaa ryhmiteltäessä. Muhvi alaspäin ei tarvitse tukia 45° sisäkartion ansiosta (myös ylöspäin tulostuu); tulosta lyhyt testikappale ensin — tulostetut liitokset eivät ole taatusti ilmatiiviitä.
 
 ## Putkiliittimet
 
-{{ui:shape.pipeFitting}} yhdistää putkia ja letkuja poistoilmaa ja purunpoistoa varten. Valitse {{ui:prop.pipeFittingType}}-kohdasta {{ui:pipeFitting.type.elbow}} (15°–180°), {{ui:pipeFitting.type.coupler}} (2 suoraa päätä), {{ui:pipeFitting.type.tee}} (90° haara) tai {{ui:pipeFitting.type.wye}} (30°–60° haara).
+{{ui:shape.pipeFitting}} yhdistää putkia ja letkuja poistoilmaa ja purunpoistoa varten. Valitse {{ui:prop.pipeFittingType}}-kohdasta {{ui:pipeFitting.type.elbow}} (15°–180°), {{ui:pipeFitting.type.coupler}} (2 suoraa päätä), {{ui:pipeFitting.type.tee}} (90° haara), {{ui:pipeFitting.type.wye}} (30°–60° haara), {{ui:pipeFitting.type.cross}} (4 päätä, kaksi 90°-haaraa), {{ui:pipeFitting.type.doubleWye}} (4 päätä, kaksi 30°–60°-haaraa) tai {{ui:pipeFitting.type.doubleElbow}} (3 päätä, kaksi peilikuvakulmaa 60°–90°).
 
 ![Kulma kahdella eri koolla ja Y-haara kolmella koolla tulostusalustalla.](shot:pipe-fitting)
 
@@ -170,7 +172,7 @@ Pyöreässä putkessa, jossa on pyöreä aukko, {{ui:prop.bellEnd}} laajentaa al
 
 {{ui:pipeFitting.type.tee}}- tai {{ui:pipeFitting.type.wye}}-haarassa {{ui:prop.pipeFittingCurvedBranch}} taivuttaa haaran pehmeästi ulos päärungosta suoran liitoksen sijaan — kuten kaareva T-haara (lähtö 60° ja kaarto 90°:een) tai pitkäkaareinen Y-haara (lähtö 45° ja kaarto 60°–90°:een, oletus 90°). {{ui:prop.pipeFittingBendRadius}} säätää kaarta samoin kuin kulmassa.
 
-Pää A seisoo alustalla, pää B on lähtö tai yläpää ja pää C on haara. Valinnalla {{ui:pipeFitting.connection.socket}} syötetään putken **ulkohalkaisija**, valinnalla {{ui:pipeFitting.connection.spigot}} vastaputken tai liittimen **sisähalkaisija**. Yhdistämällä molemmat kulmaan saat suoraan seuraavaan liittimeen menevän kulman. {{ui:prop.pipeFittingClearance}} lisää liitosvälyksen kummallekin puolelle (alkuarvona tulostimesi mitattu välys), ja {{ui:prop.pipeFittingWall}} asettaa saman seinämäpaksuuden kaikkialle.
+Pää A seisoo alustalla, pää B on lähtö (oikea kaksoiskulmassa) tai yläpää, pää C on haara (vasen kaksoiskulmassa) ja pää D on vasen haara ristihaarassa ja kaksois-Y-haarassa. Valinnalla {{ui:pipeFitting.connection.socket}} syötetään putken **ulkohalkaisija**, valinnalla {{ui:pipeFitting.connection.spigot}} vastaputken tai liittimen **sisähalkaisija**. Yhdistämällä molemmat kulmaan saat suoraan seuraavaan liittimeen menevän kulman. {{ui:prop.pipeFittingClearance}} lisää liitosvälyksen kummallekin puolelle (alkuarvona tulostimesi mitattu välys), ja {{ui:prop.pipeFittingWall}} asettaa saman seinämäpaksuuden kaikkialle.
 
 Tulosta pystyssä pään A varassa: 45° Y-haara tulostuu ilman tukia, T-haara ja 90° kulman ulkopuoli tarvitsevat tukia. Asetusten {{ui:pipeFitting.testRings}} asettaa alustalle jokaista päätä varten 8 mm korkean renkaan, jossa on samat halkaisijat ja sama välys: tulosta ne ensin ja kokeile niitä putkiisi. PLA pehmenee kuuman poistoilman lähellä, eivätkä tulostetut liitokset ole taatusti ilmatiiviitä — tarkista liitokset ja tiivistä teipillä tarvittaessa.
 

@@ -1,6 +1,6 @@
 import manifoldModule, { type CrossSection, type ManifoldToplevel } from "manifold-3d";
 import { beforeAll, describe, expect, it } from "vitest";
-import { sameLightOutline } from "@/lib/editorLightLetters";
+import { lightLettersProblemText, sameLightOutline } from "@/lib/editorLightLetters";
 import {
   LIGHT_LETTERS_DEFAULTS,
   lightHeightInForm,
@@ -14,10 +14,12 @@ import {
   type LightOutline,
   type LightRing,
 } from "@/lib/lightLetters";
-import { lightLettersPlan, type LightLettersPlan, type LightPart } from "@/lib/lightLettersPlan";
+import { extractLightTextLines, lightLettersPlan, type LightLettersPlan, type LightPart } from "@/lib/lightLettersPlan";
 import { lineLength } from "@/lib/lightLettersPath";
 import { isClosedLine, strokeLines, tubeWay, type TubeSettings } from "@/lib/lightLettersTube";
+import { mostLengthShown, setLengthUnit } from "@/lib/measurementUnits";
 import { loadTextFonts } from "@/lib/textFonts";
+import { DEFAULT_WORKPLANE_WORKSPACE } from "@/lib/workplaneSettings";
 
 /*
  * Channels for an LED tube (Discussion #3276): the way the tube takes through letters, along outlines and along open lines,
@@ -83,6 +85,22 @@ describe("the way of an LED tube", () => {
     expect(lineLength(lines[0])).toBeGreaterThan(107);
   });
 
+  it.each(["Multilanguage", "Sans", "Serif", "Rounded", "Monospace", "Script"])("goes to the end of every arm in %s, thinner than its stem or not, and never outside the letter", (font) => {
+    for (const letter of "EFLJTCnu") {
+      const rings = extractLightTextLines({ ...LIGHT_LETTERS_DEFAULTS, text: letter, font, height: 100 }).flatMap(({ glyphs }) => glyphs.flatMap((glyph) => glyph.rings));
+      const lines = strokeLines(rings);
+      const span = (of: readonly LightRing[], axis: 0 | 1) => Math.max(...of.flat().map((point) => point[axis])) - Math.min(...of.flat().map((point) => point[axis]));
+      // Short of the edge by about half a stroke at either end.
+      if (letter !== "J") expect(span(lines, 0), `${letter} across`).toBeGreaterThan(0.45 * span(rings, 0));
+      expect(span(lines, 1), `${letter} up`).toBeGreaterThan(0.6 * span(rings, 1));
+      const thread = section(rings);
+      for (const line of lines) for (let index = 1; index < line.length; index += 1) for (const share of [0.25, 0.5, 0.75]) {
+        const [x, z] = [0, 1].map((axis) => line[index - 1][axis] + share * (line[index][axis] - line[index - 1][axis]));
+        expect(thread.intersect(section([[[x - 0.05, z - 0.05], [x + 0.05, z - 0.05], [x + 0.05, z + 0.05], [x - 0.05, z + 0.05]]])).area(), `${letter} at ${x}, ${z}`).toBeGreaterThan(0);
+      }
+    }
+  });
+
   it("round a ring is one closed line", () => {
     const ring = (radius: number) => circle(radius).slice(0, -1);
     const lines = strokeLines([ring(50), ring(38).reverse()]);
@@ -142,6 +160,38 @@ describe("the way of an LED tube", () => {
     expect(tubeWay([notch], tube({ bend: 40 })).tight.length).toBeGreaterThan(0);
   });
 
+  it("is red at every kink that is left: two sides beside each other are not straight on", () => {
+    // An N: no room for an arc in either of its corners, nor for one round both.
+    const letter: LightRing = [[0, 40], [0, 0], [16, 40], [16, 0]];
+    for (const bend of [12, 25]) {
+      const way = tubeWay([letter], tube({ bend }));
+      const loose = way.tight.length + way.crowded.length;
+      if (!loose) expect(Math.min(...way.pieces.map(({ line }) => leastRadius(line)))).toBeGreaterThan(0.8 * bend);
+    }
+    expect(tubeWay([letter], tube({ bend: 25 })).tight.length).toBeGreaterThan(0);
+  });
+
+  it("goes round a corner made of several small bends in one arc", () => {
+    const bevelled: LightRing = [[0, 0], [60, 0], [64, 1.5], [66.5, 4], [68, 8], [68, 70]];
+    const way = tubeWay([bevelled], tube({ bend: 20 }));
+    expect(way.tight).toEqual([]);
+    expect(leastRadius(way.pieces[0].line)).toBeGreaterThan(17);
+  });
+
+  it("ends before a hook shorter than the tube is wide", () => {
+    const way = tubeWay([[[0, 0], [80, 0], [80, 3]]], tube({ bend: 20 }));
+    expect(way.tight).toEqual([]);
+    expect(way.pieces).toHaveLength(1);
+  });
+
+  it.each([20, 30, 45, 90])("cut at a sharp corner of %d degrees has a piece in both sides, and none is missing", (degrees) => {
+    const turn = (degrees * Math.PI) / 180;
+    const way = tubeWay([[[100, 0], [0, 0], [100 * Math.cos(turn), 100 * Math.sin(turn)]]], tube({ corners: "cut" }));
+    expect(way.pieces).toHaveLength(2);
+    expect(Math.min(...way.pieces.map(({ length }) => length))).toBeGreaterThan(70);
+    expect(way.short).toBe(0);
+  });
+
   it("is made of whole lengths between the marks the tube can be cut at", () => {
     for (const cutStep of [25, 33.3]) {
       for (const piece of tubeWay([corner], tube({ cutStep })).pieces) expect(piece.length / cutStep).toBeCloseTo(Math.round(piece.length / cutStep), 6);
@@ -199,6 +249,46 @@ describe("the channel round an LED tube", () => {
     expect(drawn({ tubeHeight: 12, proud: plan.leastDepth + 0.5 }, [corner]).problem).toBe("proud");
   });
 
+  it("names the thickest a bar can be behind a channel, which has no housing and no strip", () => {
+    const thick = { text: "I", base: "bar", tubeHeight: 12, proud: 0, baseThickness: 15 } as const;
+    const plan = planOf(thick);
+    expect(plan.problem).toBe("bar");
+    expect(plan.leastDepth).toBeCloseTo(14, 6);
+    expect(planOf({ ...thick, baseThickness: plan.leastDepth }).problem).toBeNull();
+    // Too little of the tube in the channel comes first, and is no fault of the bar.
+    expect(planOf({ ...thick, proud: 12 }).problem).toBe("proud");
+  });
+
+  it("names what it can be at most so that it works typed in, in inches too", () => {
+    setLengthUnit({ units: "Imperial", scale: "1:1 (inches)", inchFormat: "decimal" });
+    try {
+      const settings = set({ source: "outline", way: "outline", proud: 12 });
+      const text = lightLettersProblemText(drawn(settings, [corner]), settings)!;
+      const most = Number(/(\d+\.\d+) in/.exec(text)![1]) * 25.4;
+      expect(drawn({ ...settings, proud: most }, [corner]).problem).toBeNull();
+    } finally {
+      setLengthUnit(DEFAULT_WORKPLANE_WORKSPACE);
+    }
+    for (const inchFormat of ["fraction", "decimal"] as const) for (const most of [4, 8, 9.999, 12]) {
+      const shown = mostLengthShown(most, { units: "Imperial", scale: "1:1 (inches)", inchFormat });
+      expect(shown).toBeLessThanOrEqual(most + 1e-4);
+      expect(shown).toBeGreaterThan(most - 0.4);
+    }
+    expect(mostLengthShown(4, DEFAULT_WORKPLANE_WORKSPACE)).toBeCloseTo(4, 9);
+  });
+
+  it("leads a cable from letter to letter, never an opening for a strip it has not", () => {
+    const openings = (through: LightLettersSettings["through"]) => planOf({ text: "HI", through, strip: 20 }).picture.openings;
+    expect(openings("cable").length).toBeGreaterThan(0);
+    expect(openings("strip")).toEqual(openings("cable"));
+  });
+
+  it("stands its ribs on the floor that is left between the bars", () => {
+    const [part] = drawn({ height: 150, channelFloor: "bars", cable: "every", clearance: 1, grip: 0.5 }, [[[0, 0], [150, 0]]]).parts;
+    const [below, above] = [slice(part, 1), slice(part, 3.5)];
+    expect(above.subtract(below).area()).toBeLessThan(0.01);
+  });
+
   it("makes a channel for every letter, with no cover and no strip, and says which pieces to cut", () => {
     const plan = planOf({ text: "ON" });
     expect(plan.problem).toBeNull();
@@ -216,6 +306,21 @@ describe("the channel round an LED tube", () => {
     expect(letter.fitHeight).toBeGreaterThan(100);
     expect(planOf({ text: "E", way: "outline", height: Math.ceil(letter.fitHeight!) }).letters[0].fit).toBe("all");
     expect(planOf({ text: "E", way: "outline", height: Math.floor(letter.fitHeight! * 0.9) }).letters[0].fit).not.toBe("all");
+  });
+
+  it.each([
+    ["OPEN", "Rounded", 100, 10], ["OPEN", "Rounded", 150, 10], ["OPEN", "Rounded", 200, 10], ["OPEN", "Rounded", 300, 10],
+  ] as const)("fits in %s in %s at %d mm", (text, font, height, bend) => {
+    const plan = planOf({ text, font, height, bend });
+    expect(plan.letters.map(({ fit }) => fit)).toEqual(["all", "all", "all", "all"]);
+    expect(plan.withoutTube).toEqual([]);
+  });
+
+  it.each([["OPEN", "Sans", 50, 12], ["MNW", "Rounded", 50, 10], ["MNW", "Rounded", 50, 12], ["WAVE", "Serif", 60, 15], ["S2", "Sans", 45, 14]] as const)("fits at the height it names for %s in %s at %d mm, bent to %d", (text, font, height, bend) => {
+    const tight = planOf({ text, font, height, bend }).letters.filter(({ fit }) => fit !== "all");
+    expect(tight.length).toBeGreaterThan(0);
+    const named = Math.max(...tight.map(({ fitHeight }) => fitHeight!));
+    expect(planOf({ text, font, height: named, bend }).letters.filter(({ fit }) => fit !== "all")).toEqual([]);
   });
 
   it("joins channels that touch, such as outlines close together, in one piece", () => {

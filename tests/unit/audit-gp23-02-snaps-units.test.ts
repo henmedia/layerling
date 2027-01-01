@@ -67,21 +67,21 @@ describe("audit gp23-02: grip fins raised clearance and strain formatting in non
     const inchFraction: WorkplaneWorkspaceSettings = { ...DEFAULT_WORKPLANE_WORKSPACE, units: "Imperial", scale: "1:1 (inches)", accuracy: 1, inchFormat: "fraction" };
     const fracText = mount({ kind: "snaps", clearance: 0.05 }, inchFraction);
     expect(fracText).not.toContain("made with 0 in per side");
-    expect(fracText).toContain("made with 0.004 in per side");
+    expect(fracText).toContain("made with 0.0039 in per side");
     act(() => root?.unmount());
     container?.remove();
 
     const inchDecimal: WorkplaneWorkspaceSettings = { ...DEFAULT_WORKPLANE_WORKSPACE, units: "Imperial", scale: "1:1 (inches)", accuracy: 2, inchFormat: "decimal" };
     const decText = mount({ kind: "snaps", clearance: 0.05 }, inchDecimal);
     expect(decText).not.toContain("made with 0 in per side");
-    expect(decText).toContain("made with 0.004 in per side");
+    expect(decText).toContain("made with 0.0039 in per side");
     act(() => root?.unmount());
     container?.remove();
 
     const feet: WorkplaneWorkspaceSettings = { ...DEFAULT_WORKPLANE_WORKSPACE, units: "Imperial", scale: "1:1 (feet)", accuracy: 2 };
     const feetText = mount({ kind: "snaps", clearance: 0 }, feet);
     expect(feetText).not.toContain("made with 0 ft per side");
-    expect(feetText).toContain("made with 0.0003 ft per side");
+    expect(feetText).toContain("made with 0.00033 ft per side");
   });
 
   it("keeps metric mm, cm, and stud formatting unchanged and respects locale decimal separator", async () => {

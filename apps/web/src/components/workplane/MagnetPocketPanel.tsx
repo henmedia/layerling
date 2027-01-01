@@ -10,6 +10,13 @@ import {
   CUSTOM_MAGNET_SIZE,
   MAGNET_POCKET_SHAPES,
   MAGNET_POCKET_SIZES,
+  MAX_MAGNET_POCKET_CHAMFER,
+  MAX_MAGNET_POCKET_DIAMETER,
+  MAX_MAGNET_POCKET_GAP,
+  MAX_MAGNET_POCKET_HEIGHT,
+  MIN_MAGNET_POCKET_DIAMETER,
+  MIN_MAGNET_POCKET_GAP,
+  MIN_MAGNET_POCKET_HEIGHT,
   magnetPocketMeasures,
   magnetPocketMouthSummary,
   magnetPocketSummary,
@@ -22,6 +29,7 @@ import {
 import type { ThreadInsertResult } from "@/lib/threadInsert";
 import type { ThreadInsertFace } from "@/lib/threadInsertGeometry";
 import { displayToMillimeters, formatLengthWithUnit, lengthDisplayUnit, millimetersToDisplay, parseLengthInput } from "@/lib/measurementUnits";
+import { mmFieldSteps } from "@/lib/wheelAnyField";
 import { useLanguage } from "@/lib/useLanguage";
 import { settingHintProps } from "@/lib/settingHelpCard";
 import { SpotCornerFields } from "@/components/workplane/SpotCornerFields";
@@ -287,11 +295,11 @@ export function MagnetPocketPanel({
         <div className="shell-opening-options">
           <label>
             <span>{t("magnetPocket.diameter")}</span>
-            <input type="text" inputMode="decimal" aria-label={t("magnetPocket.diameter")} value={diameterText} disabled={busy} onFocus={() => focusField("diameter")} onBlur={() => blurField("diameter")} onKeyDown={(event) => onFieldKeyDown("diameter", event)} onChange={(event) => changeMeasure("diameter", event.target.value, setDiameterText)} />
+            <input type="text" inputMode="decimal" aria-label={t("magnetPocket.diameter")} {...mmFieldSteps(MIN_MAGNET_POCKET_DIAMETER, MAX_MAGNET_POCKET_DIAMETER)} value={diameterText} disabled={busy} onFocus={() => focusField("diameter")} onBlur={() => blurField("diameter")} onKeyDown={(event) => onFieldKeyDown("diameter", event)} onChange={(event) => changeMeasure("diameter", event.target.value, setDiameterText)} />
           </label>
           <label>
             <span>{t("magnetPocket.height")}</span>
-            <input type="text" inputMode="decimal" aria-label={t("magnetPocket.height")} value={heightText} disabled={busy} onFocus={() => focusField("height")} onBlur={() => blurField("height")} onKeyDown={(event) => onFieldKeyDown("height", event)} onChange={(event) => changeMeasure("height", event.target.value, setHeightText)} />
+            <input type="text" inputMode="decimal" aria-label={t("magnetPocket.height")} {...mmFieldSteps(MIN_MAGNET_POCKET_HEIGHT, MAX_MAGNET_POCKET_HEIGHT)} value={heightText} disabled={busy} onFocus={() => focusField("height")} onBlur={() => blurField("height")} onKeyDown={(event) => onFieldKeyDown("height", event)} onChange={(event) => changeMeasure("height", event.target.value, setHeightText)} />
           </label>
         </div>
       </div>
@@ -313,12 +321,12 @@ export function MagnetPocketPanel({
       </div>
       <label className="edge-modifier-field">
         <span {...settingHintProps(t("magnetPocket.gap"), gapHint ?? t("magnetPocket.gapRoundHint"), "clearance")}>{t("magnetPocket.gap")}</span>
-        <input type="text" inputMode="text" aria-label={t("magnetPocket.gap")} value={gapText} disabled={busy} onFocus={() => focusField("gap")} onBlur={() => blurField("gap")} onKeyDown={(event) => onFieldKeyDown("gap", event)} onChange={(event) => changeMeasure("gap", event.target.value, setGapText)} />
+        <input type="text" inputMode="text" aria-label={t("magnetPocket.gap")} {...mmFieldSteps(MIN_MAGNET_POCKET_GAP, MAX_MAGNET_POCKET_GAP)} value={gapText} disabled={busy} onFocus={() => focusField("gap")} onBlur={() => blurField("gap")} onKeyDown={(event) => onFieldKeyDown("gap", event)} onChange={(event) => changeMeasure("gap", event.target.value, setGapText)} />
         {gapHint ? <span className="shell-openings-summary">{gapHint}</span> : null}
       </label>
       <label className="edge-modifier-field" title={t("magnetPocket.chamferHint")}>
         <span {...settingHintProps(t("magnetPocket.chamfer"), t("magnetPocket.chamferHint"), "chamfer")}>{t("magnetPocket.chamfer")}</span>
-        <input type="text" inputMode="decimal" value={chamferText} disabled={busy} onFocus={() => focusField("chamfer")} onBlur={() => blurField("chamfer")} onKeyDown={(event) => onFieldKeyDown("chamfer", event)} onChange={(event) => changeMeasure("chamfer", event.target.value, setChamferText)} />
+        <input type="text" inputMode="decimal" {...mmFieldSteps(0, MAX_MAGNET_POCKET_CHAMFER)} value={chamferText} disabled={busy} onFocus={() => focusField("chamfer")} onBlur={() => blurField("chamfer")} onKeyDown={(event) => onFieldKeyDown("chamfer", event)} onChange={(event) => changeMeasure("chamfer", event.target.value, setChamferText)} />
       </label>
       <label className="edge-modifier-check" title={t("magnetPocket.wellHint")}>
         <input type="checkbox" checked={spec.well} disabled={busy} onChange={(event) => onSpec({ ...spec, well: event.currentTarget.checked })} />
@@ -342,11 +350,11 @@ export function MagnetPocketPanel({
               <div className="shell-opening-options">
                 <label>
                   <span>X ({unit.label})</span>
-                  <input type="text" inputMode="decimal" aria-label={t("threadInsert.positionX")} value={xText} disabled={busy} onFocus={() => focusField("x")} onBlur={() => blurField("x")} onKeyDown={(event) => onFieldKeyDown("x", event)} onChange={(event) => changeCoordinate("x", event.target.value)} />
+                  <input type="text" inputMode="decimal" aria-label={t("threadInsert.positionX")} data-wheel-step="length" value={xText} disabled={busy} onFocus={() => focusField("x")} onBlur={() => blurField("x")} onKeyDown={(event) => onFieldKeyDown("x", event)} onChange={(event) => changeCoordinate("x", event.target.value)} />
                 </label>
                 <label>
                   <span>Y ({unit.label})</span>
-                  <input type="text" inputMode="decimal" aria-label={t("threadInsert.positionY")} value={yText} disabled={busy} onFocus={() => focusField("y")} onBlur={() => blurField("y")} onKeyDown={(event) => onFieldKeyDown("y", event)} onChange={(event) => changeCoordinate("y", event.target.value)} />
+                  <input type="text" inputMode="decimal" aria-label={t("threadInsert.positionY")} data-wheel-step="length" value={yText} disabled={busy} onFocus={() => focusField("y")} onBlur={() => blurField("y")} onKeyDown={(event) => onFieldKeyDown("y", event)} onChange={(event) => changeCoordinate("y", event.target.value)} />
                 </label>
               </div>
               <span>{t("threadInsert.positionHint")}</span>

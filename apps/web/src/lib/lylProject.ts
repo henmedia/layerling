@@ -2496,6 +2496,14 @@ function validateBellEndDefinition(definition: Record<string, unknown>, label: s
     const gap = finiteNumber(definition.channelDovetailGap, `${label}.channelDovetailGap`);
     if (gap < 0 || gap > 100) throw new Error(`${label}.channelDovetailGap is outside the supported range`);
   }
+  // A branch end this version does not know is no branch (normalizeChannelBranch).
+  if (definition.channelBranch !== undefined && definition.channelBranch !== null && typeof definition.channelBranch !== "string") {
+    throw new Error(`${label}.channelBranch must be a name`);
+  }
+  if (definition.channelBranchLength !== undefined && definition.channelBranchLength !== null) {
+    const length = finiteNumber(definition.channelBranchLength, `${label}.channelBranchLength`);
+    if (length < 0 || length > 100_000) throw new Error(`${label}.channelBranchLength is outside the supported range`);
+  }
 }
 
 function validateShapeDefinition(definition: Record<string, unknown>, label: string) {
@@ -3281,12 +3289,13 @@ function validateShapeDefinition(definition: Record<string, unknown>, label: str
       "pipeFittingEndADiameter", "pipeFittingEndALength", "pipeFittingEndACentre",
       "pipeFittingEndBDiameter", "pipeFittingEndBLength", "pipeFittingEndBCentre",
       "pipeFittingEndCDiameter", "pipeFittingEndCLength",
+      "pipeFittingEndDDiameter", "pipeFittingEndDLength",
     ] as const) {
       if (definition[key] === undefined || definition[key] === null) continue;
       const value = finiteNumber(definition[key], `${label}.${key}`);
       if (value < -1e6 || value > 1e6) throw new Error(`${label}.${key} is outside the supported range`);
     }
-    for (const key of ["pipeFittingType", "pipeFittingEndAConnection", "pipeFittingEndBConnection", "pipeFittingEndCConnection"] as const) {
+    for (const key of ["pipeFittingType", "pipeFittingEndAConnection", "pipeFittingEndBConnection", "pipeFittingEndCConnection", "pipeFittingEndDConnection"] as const) {
       if (definition[key] !== undefined && definition[key] !== null && typeof definition[key] !== "string") {
         throw new Error(`${label}.${key} must be a name`);
       }

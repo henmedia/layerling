@@ -156,11 +156,13 @@ Profil {{ui:bentTube.profileUChannel}} je odprt kanal za LED trak, LED cev ali k
 
 {{ui:prop.channelDovetail}}: Zaskoči kanale na koncih skupaj: začetek dobi ležišče v dnu, konec pa rep, ki od zgoraj sede v ležišče naslednjega kanala. Zunanjost ostane gladka, oba pa se tiskata ležeče brez podpor. Ležišče potrebuje 18,5 mm ravnega kanala na začetku, rep pa 9 mm na koncu. {{ui:prop.channelDovetailGap}}: Zračnost na vsaki strani repa: manj drži tesneje, več ohlapneje. Spremeni se le ležišče, zato ustreza vsak rep.
 
+{{ui:prop.channelBranch}}: Iz sredine kanala pod pravim kotom izhaja drugi, kot T-kos. Odcep se konča gladko, z ležiščem ali z repom, pokrov pa mu sledi. Za drugo stran obliko prezrcali. {{ui:prop.channelBranchLength}}: Od sredine kanala do odprtine odcepa.
+
 Pri okrogli cevi z okroglo odprtino {{ui:prop.bellEnd}} razširi začetek, konec ali oba v natično objemko za drugo cev enakega zunanjega premera, z {{ui:prop.bellDepth}}, {{ui:prop.bellClearance}} (iz izmerjene zračnosti tiskalnika) in notranjim 45° stožcem. Objemka leži v ravnem končnem delu, pri vključenem {{ui:prop.tubeBoreHole}} pa izreže tudi svojo širšo odprtino. Z objemko navzdol podpore niso potrebne zaradi 45° stožca (tudi zgoraj se tiska); najprej natisni kratek vzorec — zrakotesnost ni zagotovljena.
 
 ## Cevni fitingi
 
-{{ui:shape.pipeFitting}} povezuje cevi za odsesavanje in prezračevanje. Pod {{ui:prop.pipeFittingType}} izberi {{ui:pipeFitting.type.elbow}} (15° do 180°), {{ui:pipeFitting.type.coupler}} (2 ravna konca), {{ui:pipeFitting.type.tee}} (odcep 90°) ali {{ui:pipeFitting.type.wye}} (odcep 30° do 60°).
+{{ui:shape.pipeFitting}} povezuje cevi za odsesavanje in prezračevanje. Pod {{ui:prop.pipeFittingType}} izberi {{ui:pipeFitting.type.elbow}} (15° do 180°), {{ui:pipeFitting.type.coupler}} (2 ravna konca), {{ui:pipeFitting.type.tee}} (odcep 90°), {{ui:pipeFitting.type.wye}} (odcep 30° do 60°), {{ui:pipeFitting.type.cross}} (4 konci, dva 90°-odcepa), {{ui:pipeFitting.type.doubleWye}} (4 konci, dva 30° do 60°-odcepa) ali {{ui:pipeFitting.type.doubleElbow}} (3 konci, dve zrcalni koleni 60° do 90°).
 
 ![Koleno z dvema premeroma in Y-odcep s tremi premeri na tiskalni plošči.](shot:pipe-fitting)
 
@@ -170,7 +172,7 @@ Pri tipu {{ui:pipeFitting.type.coupler}} sta konec A spodaj in konec B zgoraj na
 
 Pri {{ui:pipeFitting.type.tee}} ali {{ui:pipeFitting.type.wye}} vklop {{ui:prop.pipeFittingCurvedBranch}} mehko ukrivi odcep iz glavne cevi namesto ravnega spoja — kot sanitarni T-kos (izstop pri 60° in lok do 90°) ali dolg ukrivljen Y-odcep (izstop pri 45° in lok do 60°–90°, privzeto 90°). {{ui:prop.pipeFittingBendRadius}} nato uravnava lok enako kot pri kolenu.
 
-Konec A stoji spodaj na plošči, B je izhod ali vrh, C pa odcep. Pri {{ui:pipeFitting.connection.socket}} vnesi **zunanji premer** cevi, pri {{ui:pipeFitting.connection.spigot}} pa **notranji premer** cevi ali fitinga. Kombinacija obeh na kolenu ustvari vtično koleno. {{ui:prop.pipeFittingClearance}} doda zračnost spoja na vsaki strani (začne z izmerjeno zračnostjo tvojega tiskalnika), {{ui:prop.pipeFittingWall}} pa povsod nastavi enako debelino stene.
+Konec A stoji spodaj na plošči, B je izhod (desni pri dvojnem kolenu) ali vrh, C je odcep (levi pri dvojnem kolenu), D pa levi odcep pri križnem kosu in dvojnem Y-odcepu. Pri {{ui:pipeFitting.connection.socket}} vnesi **zunanji premer** cevi, pri {{ui:pipeFitting.connection.spigot}} pa **notranji premer** cevi ali fitinga. Kombinacija obeh na kolenu ustvari vtično koleno. {{ui:prop.pipeFittingClearance}} doda zračnost spoja na vsaki strani (začne z izmerjeno zračnostjo tvojega tiskalnika), {{ui:prop.pipeFittingWall}} pa povsod nastavi enako debelino stene.
 
 Tiskaj stoje na koncu A: 45° Y-odcep se tiska brez podpor, medtem ko T-odcep in zunanja stran 90° kolena potrebujeta podpore. {{ui:pipeFitting.testRings}} v nastavitvah za vsak konec na ploščo položi 8 mm visok obroč z enakimi premeri in zračnostjo: najprej natisni te in jih preskusi na svojih ceveh. PLA se pri toplem izpuhu zmehča, tiskani spoji pa niso zagotovljeno neprepustni za dim — spoje vedno preveri in po potrebi zatesni s trakom.
 

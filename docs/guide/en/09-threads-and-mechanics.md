@@ -156,11 +156,13 @@ The {{ui:bentTube.profileUChannel}} profile is an open channel for an LED strip,
 
 {{ui:prop.channelDovetail}}: Clicks channels together end to end: the start gets a socket in the floor, the end a tail that drops into the next channel's socket from above. The outside stays smooth, and both print lying flat without supports. A socket needs 18.5 mm of straight channel at the start, a tail 9 mm at the end. {{ui:prop.channelDovetailGap}}: Room per side round the tail: less sits tighter, more sits looser. Only the socket changes, so any tail fits.
 
+{{ui:prop.channelBranch}}: Lets a second channel leave the middle of this one at a right angle, as a T piece. The branch ends plain, in a socket or in a tail, and the lid follows. Mirror the shape for the other side. {{ui:prop.channelBranchLength}}: From the middle of the channel to the branch's opening.
+
 For a round pipe with a round opening, {{ui:prop.bellEnd}} widens the start, the end or both into a push-fit socket for another pipe of the same outside diameter, with {{ui:prop.bellDepth}}, {{ui:prop.bellClearance}} (starting from your printer's measured play) and a 45° stop cone inside. The bell sits within the straight end piece, and when {{ui:prop.tubeBoreHole}} is enabled its wider bore cuts along with the hole. Standing a bell down on the build plate needs no supports because the inner cone is 45° (a bell on top prints too); test-print a short piece first to verify the fit, and note that printed push-fit joints are not guaranteed airtight.
 
 ## Pipe fittings
 
-A {{ui:shape.pipeFitting}} connects pipes or hoses for exhaust, dust collection and adapters without assembling separate tubes. Under {{ui:prop.pipeFittingType}} you choose {{ui:pipeFitting.type.elbow}} (15° to 180°, two ends), {{ui:pipeFitting.type.coupler}} (two straight ends on one axis), {{ui:pipeFitting.type.tee}} (90° branch, three ends) or {{ui:pipeFitting.type.wye}} (30° to 60° branch, three ends).
+A {{ui:shape.pipeFitting}} connects pipes or hoses for exhaust, dust collection, pipe frames and adapters without assembling separate tubes. Under {{ui:prop.pipeFittingType}} you choose {{ui:pipeFitting.type.elbow}} (15° to 180°, two ends), {{ui:pipeFitting.type.coupler}} (two straight ends on one axis), {{ui:pipeFitting.type.tee}} (90° branch, three ends), {{ui:pipeFitting.type.wye}} (30° to 60° branch, three ends), {{ui:pipeFitting.type.cross}} (two opposite 90° branches, four ends), {{ui:pipeFitting.type.doubleWye}} (two opposite 30° to 60° branches, four ends) or {{ui:pipeFitting.type.doubleElbow}} (two mirrored 60° to 90° bends, three ends).
 
 ![An elbow with two different pipe sizes and a wye with three sizes on the build plate, with the pipe fitting settings on the right.](shot:pipe-fitting)
 
@@ -170,7 +172,7 @@ On a {{ui:pipeFitting.type.coupler}}, End A sits at the bottom and End B at the 
 
 On a {{ui:pipeFitting.type.tee}} or {{ui:pipeFitting.type.wye}}, switching on {{ui:prop.pipeFittingCurvedBranch}} curves the branch smoothly out of the run instead of meeting straight — like a sanitary tee (leaving at 60° and sweeping to 90°) or a long-sweep wye (leaving at 45° and sweeping to 60°–90°, 90° by default). {{ui:prop.pipeFittingBendRadius}} then controls the curve just as on an elbow.
 
-End A stands at the bottom with its rim flat on the build plate, End B is the outlet of an elbow or the top of a tee and wye, and End C is the branch. For each end you pick {{ui:pipeFitting.connection.socket}} (socket, with an internal 45° stop ledge) or {{ui:pipeFitting.connection.spigot}} (spigot). Combining one of each on an elbow gives a street elbow that plugs directly into the next fitting.
+End A stands at the bottom with its rim flat on the build plate, End B is the outlet (right on a double elbow) or the top end, End C is the branch (right on a cross or double wye, left on a double elbow), and End D is the opposite left branch on a cross and double wye. For each end you pick {{ui:pipeFitting.connection.socket}} (socket, with an internal 45° stop ledge) or {{ui:pipeFitting.connection.spigot}} (spigot). Combining one of each on an elbow gives a street elbow that plugs directly into the next fitting.
 
 Measure carefully before typing the diameter: for {{ui:pipeFitting.connection.socket}}, enter the **outside diameter** of the pipe that goes in; for {{ui:pipeFitting.connection.spigot}}, enter the **inside diameter** of the pipe or fitting it goes into. {{ui:prop.pipeFittingClearance}} adds push-fit play per side (starting from your printer's measured play), and {{ui:prop.pipeFittingWall}} sets one uniform wall thickness everywhere. The line under the settings shows the smallest free passage.
 

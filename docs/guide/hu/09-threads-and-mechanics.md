@@ -156,11 +156,13 @@ Az {{ui:bentTube.profileUChannel}} profil nyitott csatorna LED-szalaghoz, LED-f�
 
 {{ui:prop.channelDovetail}}: Végükkel egymásba pattintja a csatornákat: az eleje fészket kap a fenékbe, a vége fecskefarkat, amely felülről ül a következő csatorna fészkébe. Kívül sima marad, és mindkettő fektetve, támasz nélkül nyomtatható. A fészekhez az elején 18,5 mm, a fecskefarokhoz a végén 9 mm egyenes csatorna kell. {{ui:prop.channelDovetailGap}}: Hézag oldalanként a fecskefarok körül: kisebb értékkel szorosabb, nagyobbal lazább. Csak a fészek változik, így bármelyik fecskefarok beleillik.
 
+{{ui:prop.channelBranch}}: A csatorna közepéből derékszögben egy második csatorna indul, így T idom lesz belőle. Az elágazás vége lehet sima, fészek vagy fecskefarok, és a fedél is követi. A másik oldalra tükrözéssel kerül. {{ui:prop.channelBranchLength}}: A csatorna közepétől az elágazás nyílásáig.
+
 Kívül-belül kerek csőnél a {{ui:prop.bellEnd}} az elejét, a végét vagy mindkettőt dugaszolható tokká szélesíti egy azonos külső átmérőjű csőhöz, {{ui:prop.bellDepth}}, {{ui:prop.bellClearance}} (a nyomtató mért hézagából) és belső 45°-os ütközőkúp mellett. A tok az egyenes végdarabon ül, és {{ui:prop.tubeBoreHole}} esetén a tágabb furata is kivágja a csoportosított testeket. Tokkal lefelé támasz nélkül nyomtatható a 45°-os kúp miatt (felül is nyomtatható); előbb nyomtass rövid próbadarabot — a nyomtatott illesztés nem garantáltan légtömör.
 
 ## Csőidomok
 
-A {{ui:shape.pipeFitting}} csöveket és tömlőket köt össze elszíváshoz és szellőzéshez. A {{ui:prop.pipeFittingType}} alatt választhatsz {{ui:pipeFitting.type.elbow}} (15°–180°), {{ui:pipeFitting.type.coupler}} (2 egyenes vég), {{ui:pipeFitting.type.tee}} (90°-os leágazás) vagy {{ui:pipeFitting.type.wye}} (30°–60°-os leágazás) között.
+A {{ui:shape.pipeFitting}} csöveket és tömlőket köt össze elszíváshoz és szellőzéshez. A {{ui:prop.pipeFittingType}} alatt választhatsz {{ui:pipeFitting.type.elbow}} (15°–180°), {{ui:pipeFitting.type.coupler}} (2 egyenes vég), {{ui:pipeFitting.type.tee}} (90°-os leágazás), {{ui:pipeFitting.type.wye}} (30°–60°-os leágazás), {{ui:pipeFitting.type.cross}} (4 vég, két 90°-os leágazás), {{ui:pipeFitting.type.doubleWye}} (4 vég, két 30°–60°-os leágazás) vagy {{ui:pipeFitting.type.doubleElbow}} (3 vég, két tükörszimmetrikus 60°–90°-os könyök) között.
 
 ![Két különböző méretű könyök és három méretű Y-idom a tárgyasztalon.](shot:pipe-fitting)
 
@@ -170,7 +172,7 @@ Az {{ui:pipeFitting.type.coupler}} típusnál az A vég alul, a B vég felül he
 
 {{ui:pipeFitting.type.tee}} vagy {{ui:pipeFitting.type.wye}} esetén a {{ui:prop.pipeFittingCurvedBranch}} bekapcsolása sima ívvel vezeti ki a leágazást a főcsőből egyenes csatlakozás helyett — mint egy íves T-idom (60°-os kilépés, 90°-ra ívelve) vagy hosszú ívű Y-idom (45°-os kilépés, 60°–90°-ra ívelve, alapértelmezett 90°). A {{ui:prop.pipeFittingBendRadius}} ezután a könyökhöz hasonlóan szabályozza az ívet.
 
-Az A vég alul áll a tárgyasztalon, a B a kimenet vagy a felső vég, a C pedig a leágazás. {{ui:pipeFitting.connection.socket}} esetén a belemenő cső **külső átmérőjét**, {{ui:pipeFitting.connection.spigot}} esetén a fogadó cső vagy idom **belső átmérőjét** add meg. A kettő kombinációja könyökön közvetlenül a következő idomba dugható idomot ad. A(z) {{ui:prop.pipeFittingClearance}} oldalanként ad illesztési hézagot (a nyomtatód mért hézagából indul), a(z) {{ui:prop.pipeFittingWall}} pedig mindenhol egyforma falvastagságot állít be.
+Az A vég alul áll a tárgyasztalon, a B a kimenet (dupla könyöknél a jobb) vagy a felső vég, a C a leágazás (dupla könyöknél a bal), a D pedig a bal oldali leágazás a keresztidomnál és a dupla Y-idomnál. {{ui:pipeFitting.connection.socket}} esetén a belemenő cső **külső átmérőjét**, {{ui:pipeFitting.connection.spigot}} esetén a fogadó cső vagy idom **belső átmérőjét** add meg. A kettő kombinációja könyökön közvetlenül a következő idomba dugható idomot ad. A(z) {{ui:prop.pipeFittingClearance}} oldalanként ad illesztési hézagot (a nyomtatód mért hézagából indul), a(z) {{ui:prop.pipeFittingWall}} pedig mindenhol egyforma falvastagságot állít be.
 
 Nyomtasd az A végre állítva: a 45°-os Y-ág támasz nélkül nyomtatható, a T-ág és a 90°-os könyök külseje támaszt igényel. A beállításokban a {{ui:pipeFitting.testRings}} minden véghez egy 8 mm magas gyűrűt tesz a tárgyasztalra, azonos átmérőkkel és hézaggal: először ezeket nyomtasd ki, és próbáld fel a csöveidre. A PLA meleg elszívásnál meglágyul, a nyomtatott illesztések pedig nem garantáltan füst- vagy légtömörek — mindig ellenőrizd és szükség esetén szalaggal tömítsd a csatlakozásokat.
 

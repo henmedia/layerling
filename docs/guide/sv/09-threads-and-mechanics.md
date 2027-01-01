@@ -156,11 +156,13 @@ Profilen {{ui:bentTube.profileUChannel}} är en öppen kanal för en LED-list, L
 
 {{ui:prop.channelDovetail}}: Klickar ihop kanaler i ändarna: starten får ett urtag i botten, slutet en stjärt som går ner i nästa kanals urtag uppifrån. Utsidan förblir slät och båda skrivs ut liggande utan stöd. Ett urtag behöver 18,5 mm rak kanal i början, en stjärt 9 mm i slutet. {{ui:prop.channelDovetailGap}}: Spel på var sida om stjärten: mindre sitter stramare, mer sitter lösare. Bara urtaget ändras, så alla stjärtar passar.
 
+{{ui:prop.channelBranch}}: Låter en andra kanal gå ut från mitten av den här i rät vinkel, som ett T-stycke. Avgreningen slutar slätt, med ett urtag eller med en stjärt, och locket följer med. Spegla formen för andra sidan. {{ui:prop.channelBranchLength}}: Från kanalens mitt till avgreningens öppning.
+
 För ett runt rör med rund öppning vidgar {{ui:prop.bellEnd}} start, slut eller båda till en insticksmuff för ett annat rör med samma ytterdiameter, med {{ui:prop.bellDepth}}, {{ui:prop.bellClearance}} (från skrivarens uppmätta spel) och en 45° stoppkona inuti. Muffen ligger i det raka ändstycket och med {{ui:prop.tubeBoreHole}} skär även den vidare öppningen ut vid gruppering. Med muffen nedåt behövs inga stöd tack vare 45°-konan (uppåt fungerar också); provskriv en kort bit först — utskrivna fogar är inte garanterat lufttäta.
 
 ## Rörkopplingar
 
-En {{ui:shape.pipeFitting}} kopplar ihop rör och slangar för utsug och ventilation. Under {{ui:prop.pipeFittingType}} väljer du {{ui:pipeFitting.type.elbow}} (15° till 180°), {{ui:pipeFitting.type.coupler}} (2 raka ändar), {{ui:pipeFitting.type.tee}} (90° gren) eller {{ui:pipeFitting.type.wye}} (30° till 60° gren).
+En {{ui:shape.pipeFitting}} kopplar ihop rör och slangar för utsug och ventilation. Under {{ui:prop.pipeFittingType}} väljer du {{ui:pipeFitting.type.elbow}} (15° till 180°), {{ui:pipeFitting.type.coupler}} (2 raka ändar), {{ui:pipeFitting.type.tee}} (90° gren), {{ui:pipeFitting.type.wye}} (30° till 60° gren), {{ui:pipeFitting.type.cross}} (4 ändar, två 90°-grenar), {{ui:pipeFitting.type.doubleWye}} (4 ändar, två 30° till 60°-grenar) eller {{ui:pipeFitting.type.doubleElbow}} (3 ändar, två speglade böjar på 60° till 90°).
 
 ![En böj med två storlekar och ett Y-rör med tre storlekar på byggplattan.](shot:pipe-fitting)
 
@@ -170,7 +172,7 @@ På en {{ui:pipeFitting.type.coupler}} sitter ände A nedtill och ände B upptil
 
 På ett {{ui:pipeFitting.type.tee}} eller {{ui:pipeFitting.type.wye}} böjer {{ui:prop.pipeFittingCurvedBranch}} ut grenen mjukt från huvudröret i stället för rak anslutning — som ett sanitets-T (utgång vid 60° och böj till 90°) eller en lång böjd Y-gren (utgång vid 45° och böj till 60°–90°, standard 90°). {{ui:prop.pipeFittingBendRadius}} styr då böjen precis som på en rörböj.
 
-Ände A står nederst på byggplattan, B är utloppet eller toppen och C är grenen. För {{ui:pipeFitting.connection.socket}} anger du rörets **ytterdiameter**, för {{ui:pipeFitting.connection.spigot}} **innerdiametern** på röret eller kopplingen. En av varje på en böj ger en insticksböj. {{ui:prop.pipeFittingClearance}} ger spel för hopsättning per sida (börjar med din skrivares uppmätta spel), och {{ui:prop.pipeFittingWall}} ställer in samma väggtjocklek överallt.
+Ände A står nederst på byggplattan, B är utloppet (höger vid dubbel böj) eller toppen, C är grenen (vänster vid dubbel böj) och D är den vänstra grenen på korsrör och dubbelt Y-rör. För {{ui:pipeFitting.connection.socket}} anger du rörets **ytterdiameter**, för {{ui:pipeFitting.connection.spigot}} **innerdiametern** på röret eller kopplingen. En av varje på en böj ger en insticksböj. {{ui:prop.pipeFittingClearance}} ger spel för hopsättning per sida (börjar med din skrivares uppmätta spel), och {{ui:prop.pipeFittingWall}} ställer in samma väggtjocklek överallt.
 
 Skriv ut stående på ände A: en 45° Y-gren skrivs ut utan stöd, medan T-grenen och utsidan av en 90° böj behöver stöd. {{ui:pipeFitting.testRings}} i inställningarna lägger en 8 mm hög ring för varje ände på plattan, med samma diametrar och spel: skriv ut dem först och prova dem på dina rör. PLA mjuknar vid varm frånluft och utskrivna skarvar är inte garanterat luft- eller röktäta — kontrollera alltid skarvarna och täta med tejp vid behov.
 

@@ -111,6 +111,10 @@
   "about": "Aralarında büküm olan düz parçalardan oluşan bir boru.",
   "example": "Bir kanca ya da kablo kılavuzu."
  },
+ "channelTee": {
+  "about": "Kablo veya LED kanalı için T biçimli kol, bükülmüş borunun U kanalından yapılır.",
+  "example": "LED şeridin raf boyunca saptığı bir bağlantı."
+ },
  "pipeFitting": {
   "about": "Dirsek, manşon, T ya da Y; uçlarında soket veya geçme ucuyla.",
   "example": "İki toz toplama hortumunu birleştirmek."

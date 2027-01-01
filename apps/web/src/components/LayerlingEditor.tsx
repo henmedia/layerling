@@ -431,7 +431,7 @@ import {
   tubePipeOuterDiameter,
   validateBellEndMcpParams,
 } from "@/lib/tubeBell";
-import { assertMcpChannelDovetailResult, channelDovetailPlan, validateChannelDovetailMcpParams } from "@/lib/uChannelDovetail";
+import { assertMcpChannelBranchResult, assertMcpChannelDovetailResult, channelBranchPlan, channelDovetailPlan, validateChannelBranchMcpParams, validateChannelDovetailMcpParams, type ChannelBranchEnd } from "@/lib/uChannelDovetail";
 import { MCP_GRIDFINITY_SPLIT_NEEDS, MCP_ROUND_DEPTH_NOT_TAKEN, mcpArrowStyleChange, mcpCorrugatedPatch, mcpGemstonePatch, mcpProfileBarTypeChange, mcpFinishingWasherPatch, mcpGearHirthPatch, mcpGridfinityOutlinePatch, mcpGridfinityOverhangPatch, mcpGridfinityLabelWedgePatch, mcpHingeUpdatePatch, mcpHoleSetting, mcpKeyholeSettingsPatch, mcpLatchSizePatch, mcpNonSolidRefusal, mcpLoftCreatePatch, mcpLoftPatch, mcpGridfinityPatch, mcpFootprintSizePatch, mcpPolygonTrapezohedronPatch, mcpPortClearancePatch, mcpPulleySizePatch, mcpRoundSizePatch, mcpGridfinityPaddingPatch, mcpGridfinitySplitCheck, mcpRibStylePatch, mcpScrewBossPatch, mcpScrewHoleSlotPatch, mcpSkadisSnapLockPatch, mcpSkadisUpdatePatch, mcpSnapFitPatch, mcpSpringFormPatch, mcpThreadSizeParams } from "@/lib/mcpShapeSettings";
 import { pyramidSidesPatch } from "@/lib/pyramidGeometry";
 import { createNoteId, guideLines, isConstructionNote, normalizeNotes, NOTE_COUNT_LIMIT, NOTE_TEXT_LIMIT, notesWithTyped, referencePoints } from "@/lib/workplaneNotes";
@@ -473,8 +473,8 @@ import { meshSlicePath, planeCutsPoints } from "@/lib/sketchSlice";
 import { projectedEdgesPath } from "@/lib/sketchEdges";
 import { useRememberedFlag } from "@/lib/useRememberedFlag";
 import { BUG_REPORT_ERROR_EVENT, BUG_REPORT_FILE, bugReportText, rememberBugReportEvent, type BugReportEvent } from "@/lib/bugReport";
-import { formatLengthMm, formatLengthWithUnit, lengthDisplayUnit } from "@/lib/measurementUnits";
-import { setWheelSettings } from "@/lib/wheelValueStep";
+import { formatGapWithUnit, formatLengthMm, formatLengthWithUnit, lengthDisplayUnit } from "@/lib/measurementUnits";
+import { setFieldSnapStep, setWheelSettings } from "@/lib/wheelValueStep";
 import { installWheelForNumberFields } from "@/lib/wheelAnyField";
 import { tightBendShown } from "@/lib/cadTightBends";
 import { angleAtVertex, angleBetweenFaces, anglesAgainstAxes, formatAxisAngles, formatFaceAngles, formatProtractorAngle } from "@/lib/protractor";
@@ -483,6 +483,7 @@ import { wrapMeshWithKernel } from "@/lib/cylinderWrapSolid";
 import { canTakeAnyRotationAsZero, canTakeGroupRotationAsZero, frameAlignedToFace, groupAlignedToFrame, groupPartsForAlignedFrame, groupPartsForRotationAsZero, groupTakenAsZero, notesOnNewFrame, notesOnRebuiltBody, rotationTakenAsZero, shapeAlignedToFrame, type AlignedFrame } from "@/lib/rotationZero";
 import { surfaceTextureSizesToRefill } from "@/lib/surfaceTextureScale";
 import { roofAsSaved, SURFACE_TEXTURE_MAX_MASK_TRIANGLES, surfaceTextureAsMade, surfaceTextureToChange, SURFACE_TEXTURE_AXES, SURFACE_TEXTURE_CAP_EDGES, SURFACE_TEXTURE_CAP_STYLES, SURFACE_TEXTURE_CARBON_WEAVES, SURFACE_TEXTURE_BARK_TYPES, SURFACE_TEXTURE_BRICK_BONDS, SURFACE_TEXTURE_SIDING_BOARDS, SURFACE_TEXTURE_ROOF_TYPES, SURFACE_TEXTURE_TIMBER_BRACINGS, SURFACE_TEXTURE_BUMP_GRIDS, SURFACE_TEXTURE_TOPO_STYLES, SURFACE_TEXTURE_CRACK_STARTS, SURFACE_TEXTURE_CRACK_STYLES, SURFACE_TEXTURE_DETAILS, SURFACE_TEXTURE_DIRECTIONS, SURFACE_TEXTURE_IMAGES, SURFACE_TEXTURE_LIMITS, SURFACE_TEXTURE_PATTERNS, SURFACE_TEXTURE_PROFILES, SURFACE_TEXTURE_PROJECTIONS, SURFACE_TEXTURE_TILINGS, SURFACE_TEXTURE_FACE_NAMES, normalizeSurfaceTextureFaces, normalizeSurfaceTextureRegion, SURFACE_TEXTURE_MAX_REGION_POINTS, surfaceTextureFacePick, surfaceTexturePickedFaceIds, surfaceTextureRegionFromLasso, toggleSurfaceTexturePickedFace, type SurfaceTextureFace, type SurfaceTextureFacePick, type SurfaceTextureRegion, SURFACE_TEXTURE_WOOD_CUTS, SURFACE_TEXTURE_WOOD_TYPES, type SurfaceTextureMask, type SurfaceTextureSettings } from "@/lib/surfaceTexture";
+import { TUFT_BUTTON_SURFACES, TUFT_BUTTONS, TUFT_SEAMS, TUFT_STYLES, TUFT_SURFACES } from "@/lib/surfaceTextureTufted";
 import { normalizeSurfaceTextureOwnImage, SURFACE_TEXTURE_OWN_IMAGE_SIZE } from "@/lib/surfaceTextureImages";
 import { SURFACE_TEXT_FONTS, surfaceTextOutline } from "@/lib/surfaceTextOutline";
 import { surfaceTextureCardStaysOpen } from "@/lib/inspectorCards";
@@ -3530,7 +3531,9 @@ function mcpLoftChange(params: Record<string, unknown>): Partial<LoftMeasures> {
 const MCP_GRIDFINITY_KEYS_NEEDS = "gridfinityKeys needs a Gridfinity baseplate with gridfinitySwallowtail and pockets at its back or right, sides without padding or with exactly 21 mm of padding and gridfinityHalfCells";
 const MCP_GRIDFINITY_CLIPS_NEEDS = "gridfinityClips needs a Gridfinity baseplate with gridfinityClipNotches, not fitted to an outline";
 const MCP_GRIDFINITY_LABELS_NEEDS = "gridfinityLabels needs a Gridfinity bin or tray with gridfinityLabelSwap and a label shelf or compartment label with a slot, or a bin or tray with a wall label whose pocket or wedge is built (gridfinityLabelOutsideBack, gridfinityLabelOutsideFront, gridfinityLabelOutsideLeft or gridfinityLabelOutsideRight)";
-const MCP_BENT_TUBE_KEYS = ["bentTubeProfile", "bentTubeInnerProfile", "bentTubeSize", "bentTubeProfileWidth", "bentTubeWall", "bentTubeQuality", "bentTubeSegments", "bellEnd", "bellDepth", "bellClearance", "channelDovetail", "channelDovetailGap"] as const;
+const MCP_BENT_TUBE_KEYS = ["bentTubeProfile", "bentTubeInnerProfile", "bentTubeSize", "bentTubeProfileWidth", "bentTubeWall", "bentTubeQuality", "bentTubeSegments", "bellEnd", "bellDepth", "bellClearance", "channelDovetail", "channelDovetailGap", "channelBranch", "channelBranchLength"] as const;
+/** The settings of the U channel's ends and branch: they leave the rest of the tube as it is. */
+const MCP_CHANNEL_JOINT_KEYS: readonly string[] = ["channelDovetail", "channelDovetailGap", "channelBranch", "channelBranchLength"];
 
 /**
  * Ein gebogenes Rohr bekommt seinen Rahmen aus Profil und Segmenten. Nur wer
@@ -4329,6 +4332,8 @@ export function LayerlingEditor({
     setDismissedOverhangIds((current) => new Set([...current, ...shownOverhangs.map((overhang) => overhang.shape.id)]));
   }, [shownOverhangs]);
   const [snapGrid, setSnapGrid] = useState<GridSize>(() => normalizeSnapGrid(initialSnap));
+  // Shift with an arrow key in a length field of a tool window goes by it, as in the properties.
+  useLayoutEffect(() => setFieldSnapStep(snapGridStep(snapGrid)), [snapGrid]);
   const [workplaneMode, setWorkplaneMode] = useState(false);
   /** The workplane tool's click is taken for "Sketch from face" (#2127): the face clicked gets a sketch of its outline. */
   const [faceSketchPick, setFaceSketchPick] = useState(false);
@@ -14655,7 +14660,7 @@ export function LayerlingEditor({
         const singlePart = parts.length === 1 ? parts[0] : null;
         // Keep both pieces: the cutting shape has done its work and goes.
         const remaining = shapesRef.current.filter((shape) => shape.id !== host.id && !(piece && singlePart && shape.id === singlePart.id));
-        const size = statusLength(clearance, workspaceSettingsRef.current);
+        const size = formatGapWithUnit(clearance, { ...workspaceSettingsRef.current, accuracy: Math.max(workspaceSettingsRef.current.accuracy, 2) as MeasurementAccuracy });
         const hostName = displayShapeName(host);
         const message = piece && singlePart
           ? clearance > 0.0001 ? t("status.cutOutKeptBothClearance", { part: displayShapeName(singlePart), host: hostName, size }) : t("status.cutOutKeptBoth", { part: displayShapeName(singlePart), host: hostName })
@@ -15180,7 +15185,7 @@ export function LayerlingEditor({
     const body = withSelectionPivot(canonicalizeShape({ ...group, name: t("jigsaw.name", { name: source ? displayShapeName(source) : "" }), groupOperation: "bundle" }), activeRotationPivot);
     const consumed = new Set(targets.map((shape) => shape.id));
     const message = [
-      t("status.jigsawMade", { count: result.pieces.length, play: formatLengthWithUnit(options.play, workspace) }),
+      t("status.jigsawMade", { count: result.pieces.length, play: formatGapWithUnit(options.play, workspace) }),
       result.unnumbered ? t("status.jigsawUnnumbered", { count: result.unnumbered }) : "",
     ].filter(Boolean).join(" ");
     if (!commitShapes([...shapesRef.current.filter((shape) => !consumed.has(shape.id)), body, ...(result.tray ? [result.tray] : [])], body.id, message)) {
@@ -25332,8 +25337,8 @@ export function LayerlingEditor({
     if (geometryAbortRef.current?.signal.aborted) return;
     if (droppedUnderHistory(sourceProjectId, toolInsertCreateRunRef, run)) return;
     if (controller.signal.aborted || toolInsertCreateRunRef.current !== run || projectInfoRef.current.projectId !== sourceProjectId || historyViewStateRef.current) return;
-    // An undo meanwhile keeps its steps to redo; the window says why nothing changed.
-    if (historyJumpRef.current !== sourceHistoryJump) throw new Error(t("threadInsert.status.changedWhile"));
+    // An undo meanwhile keeps its steps to redo; the window says why nothing changed. Where none are left it goes on.
+    if (historyJumpRef.current !== sourceHistoryJump && historyIndexRef.current < historyRef.current.length - 1) throw new Error(t("threadInsert.status.changedWhile"));
     const target = shapesRef.current.find((shape) => shape.id === current.id);
     if (!target || projectShapesFingerprint([target]) !== sourceFingerprint) throw new Error(t("toolInsert.editGone"));
     if (bodyLocked(target)) throw new Error(bodyLockRefusalMessage([target]));
@@ -25447,12 +25452,13 @@ export function LayerlingEditor({
       return lightLettersShape(settings, outline, { ...options, onProgress, plan });
     });
     if (!built) return;
-    // An undo meanwhile keeps its steps to redo, and a body locked meanwhile stays; the window says why there is no sign.
-    if (historyJumpRef.current !== sourceHistoryJump) throw new Error(t("threadInsert.status.changedWhile"));
+    // An undo meanwhile keeps its steps to redo, and a body locked meanwhile stays; the window says why there is no sign. With no steps left it goes on.
+    if (historyJumpRef.current !== sourceHistoryJump && historyIndexRef.current < historyRef.current.length - 1) throw new Error(t("threadInsert.status.changedWhile"));
     const body = bodyId ? shapesRef.current.find((shape) => shape.id === bodyId) : undefined;
     if (body && bodyLocked(body)) throw new Error(bodyLockRefusalMessage([body]));
-    // The sign takes the body's place: what was changed on it while the sign was built would go with it.
-    if (source && (!body || projectShapesFingerprint([body]) !== sourceFingerprint)) throw new Error(t("threadInsert.status.changedWhile"));
+    // The sign takes the body's place: what was changed on it while the sign was built would go with it, and a body that came back
+    // meanwhile was never looked at.
+    if ((source || body) && (!body || projectShapesFingerprint([body]) !== sourceFingerprint)) throw new Error(t("threadInsert.status.changedWhile"));
     const [sign] = body ? [lightLettersInPlaceOf(built, body)] : ontoActivePlate([built]);
     if (!commitShapes([...shapesRef.current.filter((shape) => shape.id !== body?.id), sign], [sign.id], t(settings.form === "channel" ? "status.tubeHolderAdded" : "status.lightLettersAdded"))) return;
     setLightLettersPanelOpen(false);
@@ -25468,8 +25474,8 @@ export function LayerlingEditor({
     const sourceHistoryJump = historyJumpRef.current;
     const next = await buildLightLetters((options) => regeneratedLightLettersShape(current, settings, outline, { ...options, onProgress, plan }));
     if (!next) return;
-    // An undo meanwhile keeps its steps to redo; the window says why nothing changed.
-    if (historyJumpRef.current !== sourceHistoryJump) throw new Error(t("threadInsert.status.changedWhile"));
+    // An undo meanwhile keeps its steps to redo; the window says why nothing changed. Where none are left it goes on.
+    if (historyJumpRef.current !== sourceHistoryJump && historyIndexRef.current < historyRef.current.length - 1) throw new Error(t("threadInsert.status.changedWhile"));
     const target = shapesRef.current.find((shape) => shape.id === current.id);
     if (!target || projectShapesFingerprint([target]) !== sourceFingerprint) throw new Error(t("lightLetters.editGone"));
     if (!commitShapes(shapesRef.current.map((shape) => (shape.id === current.id ? next : shape)), [next.id], t(settings.form === "channel" ? "status.tubeHolderUpdated" : "status.lightLettersUpdated"))) return;
@@ -27363,7 +27369,10 @@ export function LayerlingEditor({
         }
         if (kind === "egg") validateEggOpenWallMcpParams(params);
         if (kind === "tube" || kind === "ring" || kind === "bentTube") validateBellEndMcpParams(params);
-        if (kind === "bentTube") validateChannelDovetailMcpParams(params);
+        if (kind === "bentTube") {
+          validateChannelDovetailMcpParams(params);
+          validateChannelBranchMcpParams(params);
+        }
         if (kind === "pipeClamp") validatePipeClampMcpParams(params);
         if (kind === "sketch") {
           const sourceProjectId = projectInfoRef.current.projectId;
@@ -27538,6 +27547,11 @@ export function LayerlingEditor({
               ? { ...params, bellClearance: printerPlayStart("bellEnd.clearance", getPrinterPlay()) ?? DEFAULT_BELL_CLEARANCE }
               : params;
             shape = { ...shape, ...(bentParams.bellClearance !== undefined ? { bellClearance: bentParams.bellClearance as number } : {}) };
+            if (params.channelBranch !== undefined && params.channelBranch !== "none") {
+              shape = { ...shape, channelBranch: params.channelBranch as ChannelBranchEnd, channelBranchLength: params.channelBranchLength as number | undefined };
+              // The new shape came without the branch, and so without the gap of a branch's socket.
+              if (params.channelDovetailGap !== undefined) shape = { ...shape, channelDovetailGap: params.channelDovetailGap as number };
+            }
             shape = { ...shape, ...mcpBentTubePatch(shape, bentParams) };
             const bentFields = normalizedBentTubeFields(shape);
             assertMcpBentTubeBellResult(null, bentTubeBellPlanFromSettings({
@@ -27551,7 +27565,9 @@ export function LayerlingEditor({
               bellDepth: bentFields.bellDepth,
               bellClearance: bentFields.bellClearance,
             }), params);
-            assertMcpChannelDovetailResult(null, channelDovetailPlan(bentTubeSettings(shape)), params);
+            const settings = bentTubeSettings(shape);
+            assertMcpChannelBranchResult(null, settings, params);
+            assertMcpChannelDovetailResult(null, channelDovetailPlan(settings), params, channelBranchPlan(settings).end === "socket");
           }
           if (shape.kind === "vase") {
             const requested = parseVaseSettingsInput(params.vase);
@@ -28289,7 +28305,10 @@ export function LayerlingEditor({
         if (target.kind === "tube" || target.kind === "ring" || target.kind === "bentTube") {
           validateBellEndMcpParams(params);
         }
-        if (target.kind === "bentTube") validateChannelDovetailMcpParams(params);
+        if (target.kind === "bentTube") {
+          validateChannelDovetailMcpParams(params);
+          validateChannelBranchMcpParams(params);
+        }
         if ((target.kind === "tube" || target.kind === "ring") && (params.bellEnd !== undefined || params.bellDepth !== undefined || params.bellClearance !== undefined)) {
           const play = printerPlayStart("bellEnd.clearance", getPrinterPlay());
           Object.assign(patch, mcpTubeBellUpdatePatch(target, patch, params, play));
@@ -28352,8 +28371,14 @@ export function LayerlingEditor({
           }
           if (params.channelDovetail === "none") {
             patch.channelDovetail = undefined;
-            patch.channelDovetailGap = undefined;
+            // The branch's socket keeps the gap.
+            if ((params.channelBranch ?? target.channelBranch) !== "socket" && params.channelDovetailGap === undefined) patch.channelDovetailGap = undefined;
           }
+          if (params.channelBranch === "none") {
+            patch.channelBranch = undefined;
+            patch.channelBranchLength = undefined;
+          }
+          const prevBranch = channelBranchPlan(bentTubeSettings(target));
           const prevDovetail = channelDovetailPlan(bentTubeSettings(target));
           const withSettings = { ...target, ...patch };
           const requested = {
@@ -28366,20 +28391,26 @@ export function LayerlingEditor({
           // A tail put on or taken off leaves the start of the channel where it is, as the panel does. With nothing else
           // of the tube in the call it is the panel's own patch, which also keeps a channel pulled from its size so.
           const sized = ["width", "depth", "height", "size"].some((key) => params[key] !== undefined);
-          const dovetailCall = !sized && (params.channelDovetail !== undefined || params.channelDovetailGap !== undefined);
+          const dovetailCall = !sized && MCP_CHANNEL_JOINT_KEYS.some((key) => params[key] !== undefined);
           const dovetailOnly = dovetailCall
-            && MCP_BENT_TUBE_KEYS.every((key) => key === "channelDovetail" || key === "channelDovetailGap" || params[key] === undefined);
+            && MCP_BENT_TUBE_KEYS.every((key) => MCP_CHANNEL_JOINT_KEYS.includes(key) || params[key] === undefined);
           if (!dovetailOnly) Object.assign(patch, mcpBentTubePatch(withSettings, requested));
           if (dovetailCall) {
             const after = { ...target, ...patch };
-            const before = { ...after, channelDovetail: target.channelDovetail, channelDovetailGap: target.channelDovetailGap };
+            const before = {
+              ...after, channelDovetail: target.channelDovetail, channelDovetailGap: target.channelDovetailGap,
+              channelBranch: target.channelBranch, channelBranchLength: target.channelBranchLength,
+            };
             const moved = bentTubeParameterPatch(dovetailOnly ? before : { ...before, ...bentTubeNaturalDimensions(before) }, {
               channelDovetail: after.channelDovetail, channelDovetailGap: after.channelDovetailGap,
+              channelBranch: after.channelBranch, channelBranchLength: after.channelBranchLength,
             });
             for (const key of ["x", "z", "elevation"] as const) if (params[key] !== undefined) delete moved[key];
             Object.assign(patch, moved);
           }
           const nextBentFields = normalizedBentTubeFields({ ...target, ...patch });
+          // A gap no socket uses any more goes, also where the size came in the same call.
+          if (target.channelDovetailGap !== undefined && nextBentFields.channelDovetailGap === undefined) patch.channelDovetailGap = undefined;
           const nextBentPlan = bentTubeBellPlanFromSettings({
             profile: nextBentFields.bentTubeProfile,
             innerProfile: nextBentFields.bentTubeInnerProfile,
@@ -28392,7 +28423,9 @@ export function LayerlingEditor({
             bellClearance: nextBentFields.bellClearance,
           });
           assertMcpBentTubeBellResult(prevBentPlan, nextBentPlan, params);
-          assertMcpChannelDovetailResult(prevDovetail, channelDovetailPlan(bentTubeSettings({ ...target, ...patch })), params);
+          const nextSettings = bentTubeSettings({ ...target, ...patch });
+          assertMcpChannelBranchResult(prevBranch, nextSettings, params);
+          assertMcpChannelDovetailResult(prevDovetail, channelDovetailPlan(nextSettings), params, channelBranchPlan(nextSettings).end === "socket");
         }
         if (target.kind === "latch" && (patch.latchSpacing ?? target.latchSpacing) !== undefined) {
           // The pins are never nearer than the latch's own width and grip allow: the spacing kept is the one built,
@@ -31714,7 +31747,7 @@ export function LayerlingEditor({
         if (!under && !canTextureSurface(target)) throw new Error("This object cannot be textured; a bundle or a measuring tool has no body of its own");
         const source = under ?? target;
         // A choice the bridge does not know is refused rather than quietly replaced by the default.
-        const choices: Record<string, readonly string[]> = { pattern: SURFACE_TEXTURE_PATTERNS, profile: SURFACE_TEXTURE_PROFILES, direction: SURFACE_TEXTURE_DIRECTIONS, projection: SURFACE_TEXTURE_PROJECTIONS, axis: SURFACE_TEXTURE_AXES, detail: SURFACE_TEXTURE_DETAILS, topoStyle: SURFACE_TEXTURE_TOPO_STYLES, crackStyle: SURFACE_TEXTURE_CRACK_STYLES, crackStart: SURFACE_TEXTURE_CRACK_STARTS, carbonWeave: SURFACE_TEXTURE_CARBON_WEAVES, brickBond: SURFACE_TEXTURE_BRICK_BONDS, sidingBoards: SURFACE_TEXTURE_SIDING_BOARDS, roofType: SURFACE_TEXTURE_ROOF_TYPES, timberBracing: SURFACE_TEXTURE_TIMBER_BRACINGS, barkType: SURFACE_TEXTURE_BARK_TYPES, woodType: SURFACE_TEXTURE_WOOD_TYPES, woodCut: SURFACE_TEXTURE_WOOD_CUTS, image: SURFACE_TEXTURE_IMAGES, imageTiling: SURFACE_TEXTURE_TILINGS, bumpGrid: SURFACE_TEXTURE_BUMP_GRIDS, capStyle: SURFACE_TEXTURE_CAP_STYLES, capEdge: SURFACE_TEXTURE_CAP_EDGES };
+        const choices: Record<string, readonly string[]> = { pattern: SURFACE_TEXTURE_PATTERNS, profile: SURFACE_TEXTURE_PROFILES, direction: SURFACE_TEXTURE_DIRECTIONS, projection: SURFACE_TEXTURE_PROJECTIONS, axis: SURFACE_TEXTURE_AXES, detail: SURFACE_TEXTURE_DETAILS, topoStyle: SURFACE_TEXTURE_TOPO_STYLES, crackStyle: SURFACE_TEXTURE_CRACK_STYLES, crackStart: SURFACE_TEXTURE_CRACK_STARTS, carbonWeave: SURFACE_TEXTURE_CARBON_WEAVES, brickBond: SURFACE_TEXTURE_BRICK_BONDS, sidingBoards: SURFACE_TEXTURE_SIDING_BOARDS, roofType: SURFACE_TEXTURE_ROOF_TYPES, timberBracing: SURFACE_TEXTURE_TIMBER_BRACINGS, barkType: SURFACE_TEXTURE_BARK_TYPES, woodType: SURFACE_TEXTURE_WOOD_TYPES, woodCut: SURFACE_TEXTURE_WOOD_CUTS, image: SURFACE_TEXTURE_IMAGES, imageTiling: SURFACE_TEXTURE_TILINGS, bumpGrid: SURFACE_TEXTURE_BUMP_GRIDS, capStyle: SURFACE_TEXTURE_CAP_STYLES, capEdge: SURFACE_TEXTURE_CAP_EDGES, tuftStyle: TUFT_STYLES, tuftSeam: TUFT_SEAMS, tuftSurface: TUFT_SURFACES, tuftButton: TUFT_BUTTONS, tuftButtonSurface: TUFT_BUTTON_SURFACES };
         // A region drawn on a face (Discussion #1579) instead of faces: refused when it is no outline, or given with faces.
         const regionError = (given: Record<string, unknown>, where: string) => {
           if (given.region === undefined || given.region === null) return;
@@ -31738,7 +31771,7 @@ export function LayerlingEditor({
             if (key === "timberGrain" && isBool(given[key])) return;
             if (!omitted(given[key]) && !isNum(given[key])) throw new Error(`${where}${key} must be a number`);
           });
-          ["keepEdges", "outside", "inside", "crackGold", "imageInvert", "tileFromBottom", "patternPart", "brickLoose", "discardBrickChanges", "textVertical", "roofPerCourse"].forEach((key) => {
+          ["keepEdges", "outside", "inside", "crackGold", "imageInvert", "tileFromBottom", "patternPart", "brickLoose", "discardBrickChanges", "textVertical", "roofPerCourse", "tuftButtonPart"].forEach((key) => {
             if (omitted(given[key]) || (key === "textVertical" && given[key] === null)) return;
             if (!isBool(given[key], lenient || key === "textVertical")) throw new Error(`${where}${key} must be true or false`);
           });
@@ -31810,6 +31843,12 @@ export function LayerlingEditor({
         }
         if (params.brickLoose === true && settings.pattern !== "bricks") throw new Error(`brickLoose is for the pattern bricks, not for ${settings.pattern}`);
         if (Array.isArray(params.layers) && params.layers.some((layer: { brickLoose?: unknown }) => layer.brickLoose === true)) throw new Error("brickLoose needs the bricks to be the only layer");
+        if (params.tuftButtonPart === true) {
+          if (settings.pattern !== "tufted") throw new Error(`tuftButtonPart is for the pattern tufted, not for ${settings.pattern}`);
+          if (!settings.patternPart) throw new Error("tuftButtonPart needs patternPart true");
+          if (settings.tuftButton === "none") throw new Error("tuftButtonPart needs buttons: set tuftButton");
+          if (layerSettings.length > 0) throw new Error("tuftButtonPart needs the tufting to be the only layer");
+        }
         if (settings.brickLoose && settings.pattern === "bricks") {
           if (!settings.patternPart) throw new Error("brickLoose needs patternPart true");
           if (!laysLooseBricks(settings, layerSettings)) throw new Error("brickLoose needs the bricks to be the only layer");

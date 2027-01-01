@@ -156,11 +156,13 @@ G 规格是符合 ISO 228-1 的平行惠氏管螺纹，常见于水、燃气、�
 
 {{ui:prop.channelDovetail}}：将槽首尾相扣：起点在底部有插槽，终点有燕尾，从上方落入下一段槽的插槽。外侧保持平整，两者都可平放无支撑打印。插槽在起点需要 18.5 mm 的直槽，燕尾在终点需要 9 mm。{{ui:prop.channelDovetailGap}}：燕尾每侧的间隙：越小越紧，越大越松。只改变插槽，因此任何燕尾都能配合。
 
+{{ui:prop.channelBranch}}：从此槽中间以直角引出第二条槽，成为 T 形件。分支末端可为平端、插座或燕尾，盖子也会跟随。需要另一侧时请镜像形状。{{ui:prop.channelBranchLength}}：从槽的中间到分支开口。
+
 对于外圆内圆的管子，{{ui:prop.bellEnd}} 可将起点、终点或两端扩大为插接承口，用来接入另一根相同外径的管子，带 {{ui:prop.bellDepth}}、{{ui:prop.bellClearance}}（取自打印机实测间隙）和内部 45° 止档锥面。承口位于端部直段内，开启 {{ui:prop.tubeBoreHole}} 时其较宽内孔也会随分组一同挖空。承口朝下放置时因内部 45° 锥面无需支撑（朝上也能打印）；请先试打一小段检查配合，打印插接接头不保证气密。
 
 ## 管件
 
-{{ui:shape.pipeFitting}} 用于连接排烟、集尘和转接管道。在 {{ui:prop.pipeFittingType}} 下选择 {{ui:pipeFitting.type.elbow}}（15° 至 180°）、{{ui:pipeFitting.type.coupler}}（同轴两端）、{{ui:pipeFitting.type.tee}}（90° 支管）或 {{ui:pipeFitting.type.wye}}（30° 至 60° 支管）。
+{{ui:shape.pipeFitting}} 用于连接排烟、集尘和转接管道。在 {{ui:prop.pipeFittingType}} 下选择 {{ui:pipeFitting.type.elbow}}（15° 至 180°）、{{ui:pipeFitting.type.coupler}}（同轴两端）、{{ui:pipeFitting.type.tee}}（90° 支管）、{{ui:pipeFitting.type.wye}}（30° 至 60° 支管）、{{ui:pipeFitting.type.cross}}（4 端，两侧 90° 支管）、{{ui:pipeFitting.type.doubleWye}}（4 端，两侧 30° 至 60° 支管）或 {{ui:pipeFitting.type.doubleElbow}}（3 端，对称 60° 至 90° 双弯头）。
 
 ![打印平台上带有两种尺寸的弯头和带有三种尺寸的 Y 形三通。](shot:pipe-fitting)
 
@@ -170,7 +172,7 @@ G 规格是符合 ISO 228-1 的平行惠氏管螺纹，常见于水、燃气、�
 
 对于 {{ui:pipeFitting.type.tee}} 或 {{ui:pipeFitting.type.wye}}，开启 {{ui:prop.pipeFittingCurvedBranch}} 会让支管以平滑弧线从主管引出，而非直线相交——如同顺水三通（以 60° 引出并弯至 90°）或大弧度 Y 形三通（以 45° 引出并弯至 60°–90°，默认 90°）。此时 {{ui:prop.pipeFittingBendRadius}} 像在弯头上一样控制弧度半径。
 
-A 端平放在打印平台底部，B 端为弯头出口或直管顶部，C 端为支管。选择 {{ui:pipeFitting.connection.socket}} 时输入插入管道的**外径**；选择 {{ui:pipeFitting.connection.spigot}} 时输入要插入的管道或管件**内径**。在弯头上各选一种即可得到直接插入下一个管件的承插弯头。{{ui:prop.pipeFittingClearance}} 为每侧增加插接间隙（初始值为您打印机测得的间隙），{{ui:prop.pipeFittingWall}} 让各处壁厚保持一致。
+A 端平放在打印平台底部，B 端为出口（双弯头右侧）或直管顶部，C 端为支管（双弯头左侧），D 端为四通和双 Y 形四通的左侧支管。选择 {{ui:pipeFitting.connection.socket}} 时输入插入管道的**外径**；选择 {{ui:pipeFitting.connection.spigot}} 时输入要插入的管道或管件**内径**。在弯头上各选一种即可得到直接插入下一个管件的承插弯头。{{ui:prop.pipeFittingClearance}} 为每侧增加插接间隙（初始值为您打印机测得的间隙），{{ui:prop.pipeFittingWall}} 让各处壁厚保持一致。
 
 以 A 端朝下直立打印：45° 的 Y 形支管可无支撑打印，而三通水平支管和 90° 弯头外侧需要支撑。设置中的 {{ui:pipeFitting.testRings}} 会为每一端在平台上放置一个 8 mm 高、直径和间隙相同的环：打印大件前请先打印这些环，并在你的管子上试配。PLA 在热废气附近会软化，打印的插接接口也不能保证气密或防烟——请务必检查接缝，并在需要时用胶带密封。
 

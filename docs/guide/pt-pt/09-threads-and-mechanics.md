@@ -156,11 +156,13 @@ O perfil {{ui:bentTube.profileUChannel}} é uma calha aberta para fita LED, mang
 
 {{ui:prop.channelDovetail}}: Encaixa calhas pelas pontas com um clique: o início recebe um alojamento no fundo e o fim uma cauda que entra por cima no alojamento da calha seguinte. O exterior fica liso e ambas imprimem deitadas sem suportes. Um alojamento precisa de 18,5 mm de calha reta no início e uma cauda de 9 mm no fim. {{ui:prop.channelDovetailGap}}: Folga de cada lado da cauda: menos fica mais justo, mais fica mais solto. Só o alojamento muda, por isso qualquer cauda serve.
 
+{{ui:prop.channelBranch}}: Do meio desta calha sai outra em ângulo reto, como peça em T. A derivação termina lisa, num alojamento ou numa cauda, e a tampa acompanha. Para o outro lado, espelha a forma. {{ui:prop.channelBranchLength}}: Do meio da calha até à abertura da derivação.
+
 Num tubo redondo com abertura redonda, {{ui:prop.bellEnd}} alarga o início, o fim ou ambos num encaixe para outro tubo do mesmo diâmetro exterior, com {{ui:prop.bellDepth}}, {{ui:prop.bellClearance}} (da folga medida da impressora) e cone de batente interior a 45°. O encaixe fica no troço reto da extremidade e, com {{ui:prop.tubeBoreHole}}, o seu furo mais largo também corta ao agrupar. Com o encaixe para baixo não precisa de suportes devido ao cone de 45° (no topo também imprime); teste primeiro um troço curto — as ligações impressas não garantem estanquidade ao ar.
 
 ## Acessórios de tubagem
 
-Um {{ui:shape.pipeFitting}} liga tubos ou mangueiras para extração e aspiração. Em {{ui:prop.pipeFittingType}}, escolha {{ui:pipeFitting.type.elbow}} (15° a 180°), {{ui:pipeFitting.type.coupler}} (2 extremidades coaxiais), {{ui:pipeFitting.type.tee}} (derivação a 90°) ou {{ui:pipeFitting.type.wye}} (derivação de 30° a 60°).
+Um {{ui:shape.pipeFitting}} liga tubos ou mangueiras para extração e aspiração. Em {{ui:prop.pipeFittingType}}, escolha {{ui:pipeFitting.type.elbow}} (15° a 180°), {{ui:pipeFitting.type.coupler}} (2 extremidades coaxiais), {{ui:pipeFitting.type.tee}} (derivação a 90°), {{ui:pipeFitting.type.wye}} (derivação de 30° a 60°), {{ui:pipeFitting.type.cross}} (4 extremidades, duas derivações a 90°), {{ui:pipeFitting.type.doubleWye}} (4 extremidades, duas derivações de 30° a 60°) ou {{ui:pipeFitting.type.doubleElbow}} (3 extremidades, dois joelhos espelhados de 60° a 90°).
 
 ![Um joelho com dois diâmetros e um Y com três diâmetros na base de impressão.](shot:pipe-fitting)
 
@@ -170,7 +172,7 @@ Numa {{ui:pipeFitting.type.coupler}}, a extremidade A fica em baixo e a extremid
 
 Num {{ui:pipeFitting.type.tee}} ou {{ui:pipeFitting.type.wye}}, ativar {{ui:prop.pipeFittingCurvedBranch}} curva o ramal suavemente a partir do tubo principal em vez de ligar a direito — como um T sanitário (sai a 60° e curva para 90°) ou um Y de curva longa (sai a 45° e curva para 60°–90°, predefinição 90°). {{ui:prop.pipeFittingBendRadius}} controla então a curva tal como num joelho.
 
-A extremidade A assenta em baixo na base, B é a saída ou o topo e C é a derivação. Para {{ui:pipeFitting.connection.socket}}, indique o **diâmetro exterior** do tubo; para {{ui:pipeFitting.connection.spigot}}, o **diâmetro interior** do tubo ou acessório onde encaixa. Combinar um de cada num joelho cria um joelho macho-fêmea. {{ui:prop.pipeFittingClearance}} acrescenta a folga de encaixe por lado (começa com a folga medida da sua impressora) e {{ui:prop.pipeFittingWall}} define a mesma espessura de parede em toda a peça.
+A extremidade A assenta em baixo na base, B é a saída (direita no joelho duplo) ou o topo, C é a derivação (esquerda no joelho duplo) e D é a derivação esquerda na cruzeta e no Y duplo. Para {{ui:pipeFitting.connection.socket}}, indique o **diâmetro exterior** do tubo; para {{ui:pipeFitting.connection.spigot}}, o **diâmetro interior** do tubo ou acessório onde encaixa. Combinar um de cada num joelho cria um joelho macho-fêmea. {{ui:prop.pipeFittingClearance}} acrescenta a folga de encaixe por lado (começa com a folga medida da sua impressora) e {{ui:prop.pipeFittingWall}} define a mesma espessura de parede em toda a peça.
 
 Imprime de pé sobre a extremidade A: um Y a 45° imprime sem suportes; a derivação do T e o exterior de um joelho a 90° precisam de suportes. {{ui:pipeFitting.testRings}}, nas definições, coloca na base um anel com 8 mm de altura para cada extremidade, com os mesmos diâmetros e a mesma folga: imprime-os primeiro e experimenta-os nos teus tubos. O PLA amolece perto de ar quente e as uniões impressas não garantem estanquidade a fumos — verifica sempre as juntas e veda com fita quando necessário.
 

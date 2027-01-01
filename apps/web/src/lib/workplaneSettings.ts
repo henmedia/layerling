@@ -1,4 +1,4 @@
-import { isChannelDovetailMode, MAX_CHANNEL_DOVETAIL_GAP, MIN_CHANNEL_DOVETAIL_GAP } from "@/lib/uChannelDovetail";
+import { isChannelDovetailMode, MAX_CHANNEL_BRANCH_LENGTH, MAX_CHANNEL_DOVETAIL_GAP, MIN_CHANNEL_DOVETAIL_GAP, normalizeChannelBranch } from "@/lib/uChannelDovetail";
 import { sliceStartSafe } from "@/lib/exportNames";
 import {
   isBellEndMode,
@@ -826,6 +826,9 @@ export function normalizeShapeCustomizations(value: unknown, fallback: ShapeCust
       entry.pipeFittingEndCConnection = source.pipeFittingEndCConnection !== undefined ? normalizePipeFittingConnection(source.pipeFittingEndCConnection) : fallbackEntry?.pipeFittingEndCConnection;
       entry.pipeFittingEndCDiameter = optionalShapeNumber(source.pipeFittingEndCDiameter, fallbackEntry?.pipeFittingEndCDiameter, PIPE_FITTING_MIN_DIAMETER, PIPE_FITTING_MAX_DIAMETER);
       entry.pipeFittingEndCLength = optionalShapeNumber(source.pipeFittingEndCLength, fallbackEntry?.pipeFittingEndCLength, PIPE_FITTING_MIN_LENGTH, PIPE_FITTING_MAX_LENGTH);
+      entry.pipeFittingEndDConnection = source.pipeFittingEndDConnection !== undefined ? normalizePipeFittingConnection(source.pipeFittingEndDConnection) : fallbackEntry?.pipeFittingEndDConnection;
+      entry.pipeFittingEndDDiameter = optionalShapeNumber(source.pipeFittingEndDDiameter, fallbackEntry?.pipeFittingEndDDiameter, PIPE_FITTING_MIN_DIAMETER, PIPE_FITTING_MAX_DIAMETER);
+      entry.pipeFittingEndDLength = optionalShapeNumber(source.pipeFittingEndDLength, fallbackEntry?.pipeFittingEndDLength, PIPE_FITTING_MIN_LENGTH, PIPE_FITTING_MAX_LENGTH);
     }
     if (kind === "tube" || kind === "ring") {
       entry.bevel = optionalShapeNumber(source.bevel, fallbackEntry?.bevel, 0.1, 250);
@@ -1407,6 +1410,8 @@ export function normalizeShapeCustomizations(value: unknown, fallback: ShapeCust
       const dovetail = isChannelDovetailMode(source.channelDovetail) ? source.channelDovetail : fallbackEntry?.channelDovetail;
       entry.channelDovetail = dovetail === "none" ? undefined : dovetail;
       entry.channelDovetailGap = optionalShapeNumber(source.channelDovetailGap, fallbackEntry?.channelDovetailGap, MIN_CHANNEL_DOVETAIL_GAP, MAX_CHANNEL_DOVETAIL_GAP);
+      entry.channelBranch = normalizeChannelBranch(source.channelBranch) ?? (source.channelBranch === undefined ? fallbackEntry?.channelBranch : undefined);
+      entry.channelBranchLength = optionalShapeNumber(source.channelBranchLength, fallbackEntry?.channelBranchLength, 0, MAX_CHANNEL_BRANCH_LENGTH);
     }
     if (kind === "text") {
       entry.text = optionalShapeText(source.text, fallbackEntry?.text, MAX_TEXT_LENGTH);

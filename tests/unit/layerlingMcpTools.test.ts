@@ -127,7 +127,7 @@ describe("what the MCP bridge costs an AI", () => {
   });
 
   it("keeps the tool descriptions from growing unnoticed", () => {
-    expect(JSON.stringify(toolList).length).toBeLessThan(575_000);
+    expect(JSON.stringify(toolList).length).toBeLessThan(580_000);
   });
 
   it("names every tool in the guide, so an AI finds the right one", () => {

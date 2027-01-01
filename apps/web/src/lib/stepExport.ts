@@ -56,7 +56,8 @@ import { hasHeavyWall } from "@/lib/cadQuickVolume";
 import { poleFaceBudget, repairedPoleFacesBrep, type PoleFaceBudget } from "@/lib/stepPoleFaces";
 import { bodiesComeBack, bodiesToReadBack, FACET_WAYS, facettedBrep, READ_BACK_BUDGET_MS } from "@/lib/stepReadBack";
 import { flushMove } from "@/lib/cadFlushParts";
-import { checkedFuse, checkedHoleCut, cutHoldsWhatItShould, joinHoldsAll, quickToShare, withoutOpenedMesh } from "@/lib/cadFuzzyCut";
+import { cutHoldsByMesh, hasWrittenOutWall, joinHoldsByMesh, MESH_PROOF_TOTAL_MS, type MeshProof } from "@/lib/stepMeshProof";
+import { checkedFuse, checkedHoleCut, cutHoldsWhatItShould, fuzzyCut, fuzzyJoin, joinHoldsAll, quickToShare, withoutOpenedMesh } from "@/lib/cadFuzzyCut";
 import { meshFaceComponents, withCavitiesJoined } from "@/lib/meshPartCount";
 import { ensureVasePatternMapsForShapes } from "@/lib/vasePatternMaps";
 
@@ -427,6 +428,8 @@ export type ExactExportBudget = {
   differsCache?: WeakMap<WorkplaneShape, WeakMap<WorkplaneShape, boolean>>;
   /** Deformed bundles already reported as skipped during this export (deduplicates parts of one bundle without merging distinct bundles that share a name). */
   reportedDeformSources?: WeakSet<WorkplaneShape>;
+  /** The time left for looking at cuts and joins by their meshes (stepMeshProof); unset, none is looked at. */
+  proof?: MeshProof;
   /** How the cut group being built takes the stretch of what it holds (buildOpenableGroupScope); unset outside of one. */
   stretching?: { whole: boolean; parts: number; /** Cut the holes one after another. */ oneByOne: boolean; /** Some cut was too large to be measured. */ unmeasured: boolean; /** What went into the cut with a face that is not flat. */ round: RoundPart[] };
 };
@@ -2112,9 +2115,15 @@ async function buildScope(brep: Brep, shapes: WorkplaneShape[], skipped: Skipped
         };
         if (budget.stretching && !overlapping.some((hole) => hole.madeFrom) && !cutIsMeasured(part.solid, originals) && ![part.solid, ...originals].some(volumeTakesLong)) budget.stretching.unmeasured = true;
         const oneByOne = budget.stretching?.oneByOne && !overlapping.some((hole) => hole.madeFrom) ? checkedCut(brep, getSpareBody(), getSpares()) : null;
-        const cut = oneByOne ? oneByOne : overlapping.some((hole) => hole.madeFrom)
-          ? cutWithMeshHoles(brep, part.solid, overlapping, originals, getSpares, skipped, getSpareBody, onPlainUnsound)
+        let leftOut = false;
+        const made = oneByOne ? oneByOne : overlapping.some((hole) => hole.madeFrom)
+          ? cutWithMeshHoles(brep, part.solid, overlapping, originals, getSpares, skipped, getSpareBody, onPlainUnsound, () => { leftOut = true; })
           : cutExactHoles(brep, part.solid, originals, getSpares, getSpareBody, onPlainUnsound);
+        // Holes left out of this body on purpose are named already, and would count as not made.
+        const cut = made && made !== spareBody && !leftOut ? provenByMesh(
+          brep, made, [part.solid, ...originals], () => [getSpareBody(), ...getSpares()], budget.proof,
+          (kernel, [body, ...cutters], result, proof) => cutHoldsByMesh(kernel, body, cutters, result, proof), fuzzyCut,
+        ) : made;
         if (cut) {
           // A hole that takes the body away whole leaves nothing to write, not an empty entry (Antigravity round 37).
           if (brep.getSolids(cut).length === 0) return [];
@@ -2149,7 +2158,7 @@ async function buildScope(brep: Brep, shapes: WorkplaneShape[], skipped: Skipped
       }
     }
   }
-  const joined = !join ? cutParts : join.byColor ? joinTouchingPartsByColor(brep, cutParts, join.name) : joinTouchingParts(brep, cutParts, join.name);
+  const joined = !join ? cutParts : join.byColor ? joinTouchingPartsByColor(brep, cutParts, join.name, budget.proof) : joinTouchingParts(brep, cutParts, join.name, budget.proof);
   // A bundle's parts keep their mark, so a group further out leaves them apart as well.
   return joined.map(({ bundle: _bundle, boreOwner: _boreOwner, ...part }) => part);
 }
@@ -2364,6 +2373,7 @@ function cutWithMeshHoles(
   skipped: SkippedShape[],
   getBodySpare?: () => BrepSolid,
   onPlainUnsound?: () => void,
+  onLeftOut?: () => void,
 ): BrepSolid | null {
   const kernelBefore = occtKernel();
   let ownedSpare: BrepSolid | undefined;
@@ -2385,6 +2395,7 @@ function cutWithMeshHoles(
       return checked;
     }
     if (plain) deleteSolid(plain);
+    onLeftOut?.();
     for (const name of new Set(cutters.flatMap((hole) => (hole.madeFrom ? [hole.madeFrom] : [])))) {
       if (!skipped.includes(name)) skipped.push(name);
     }
@@ -2442,6 +2453,49 @@ function checkedCut(brep: Brep, body: BrepSolid, cutters: readonly BrepSolid[]):
   }
   const restored = brep.fromBREP(text);
   return restored.ok ? restored.value as unknown as BrepSolid : null;
+}
+
+/**
+ * What a body with a wall written out after an offset became, held against its meshes (stepMeshProof): `holds` says whether
+ * it is right. A wrong one is made anew from `fresh`, one body at a time and with the play of the edge tool; null where that
+ * is wrong as well. What cannot be told stays as it is, as does everything once the time for looking is used up.
+ */
+function provenByMesh(
+  brep: Brep,
+  made: BrepSolid,
+  given: readonly BrepSolid[],
+  fresh: () => readonly BrepSolid[],
+  proof: MeshProof | undefined,
+  holds: (kernel: OcctKernel, given: ShapeHandle[], made: ShapeHandle, proof: MeshProof) => boolean | null,
+  anew: (kernel: OcctKernel, one: ShapeHandle, next: ShapeHandle) => ShapeHandle,
+): BrepSolid | null {
+  const kernel = occtKernel();
+  const idsOf = (solids: readonly BrepSolid[]) => solids.flatMap((solid) => kernelBodyOf(solid)?.id ?? []);
+  const [id] = idsOf([made]);
+  const ids = idsOf(given);
+  if (!proof || !kernel || id === undefined || ids.length < given.length) return made;
+  let wrong = false;
+  let text: string | null = null;
+  try {
+    if (!hasWrittenOutWall(kernel, ids)) return made;
+    wrong = holds(kernel, ids, id, proof) === false;
+    if (!wrong) return made;
+    const own = idsOf(fresh());
+    const mark = kernel.checkpoint();
+    try {
+      const again = own.slice(1).reduce((one, next) => anew(kernel, one, kernel.copy(next)), kernel.copy(own[0]));
+      if (kernel.isValid(again) && holds(kernel, ids, again, proof)) text = kernel.toBREP(again);
+    } finally {
+      if (occtKernel() === kernel) releaseKernelSince(kernel, mark);
+    }
+  } catch (error) {
+    throwIfKernelBroken(error);
+    if (!wrong) return made;
+  }
+  const restored = text === null ? null : brep.fromBREP(text);
+  // One handed on as it is belongs to the caller still.
+  if (!given.includes(made) && !fresh().includes(made)) deleteSolid(made);
+  return restored?.ok ? restored.value as unknown as BrepSolid : null;
 }
 
 /** The bodies joined, or null where the kernel cannot: it may say so, or throw (issue #2792, where that lost the file). */
@@ -2583,11 +2637,11 @@ function withSeamsMerged(brep: Brep, joined: BrepSolid): BrepSolid {
 }
 
 /** joinedWhole with the walls flush, without the specks and the seams of the join. */
-function joinBodies(brep: Brep, bodies: BrepSolid[]): BrepSolid | null {
+function joinBodies(brep: Brep, bodies: BrepSolid[], proof?: MeshProof): BrepSolid | null {
   const kernel = occtKernel();
   const flush = flushBodies(brep, bodies);
   try {
-    const joined = joinedWhole(brep, flush.bodies) ?? (flush.moved.length > 0 ? joinedWhole(brep, bodies) : null);
+    const joined = joinedWhole(brep, flush.bodies, proof) ?? (flush.moved.length > 0 ? joinedWhole(brep, bodies, proof) : null);
     return joined && withSeamsMerged(brep, withoutSpecks(brep, joined));
   } finally {
     // Not in a kernel that broke on the way: what it held is gone with it.
@@ -2600,10 +2654,13 @@ function joinBodies(brep: Brep, bodies: BrepSolid[]): BrepSolid | null {
  * a body out, or a piece of one, valid and without a word. A join that does not hold them all is made anew as the edge tool
  * joins (checkedFuse); null where that does not either: the parts then stay bodies of their own, and nothing is lost.
  */
-function joinedWhole(brep: Brep, bodies: BrepSolid[]): BrepSolid | null {
+function joinedWhole(brep: Brep, bodies: BrepSolid[], proof?: MeshProof): BrepSolid | null {
   const kernel = occtKernel();
   const ids = bodies.map((solid) => kernelBodyOf(solid)?.id);
-  if (!kernel || !ids.every((id): id is ShapeHandle => id !== undefined) || bodies.some(volumeTakesLong)) return fuseBodies(brep, bodies);
+  if (!kernel || !ids.every((id): id is ShapeHandle => id !== undefined) || bodies.some(volumeTakesLong)) {
+    const joined = fuseBodies(brep, bodies);
+    return joined && provenByMesh(brep, joined, bodies, () => bodies, proof, joinHoldsByMesh, fuzzyJoin);
+  }
   const spares: ShapeHandle[] = [];
   const fits = (joined: BrepSolid, mended = false) => {
     const made = kernelBodyOf(joined);
@@ -2669,7 +2726,7 @@ const JOIN_ONE_BY_ONE_LIMIT = 16;
  * A cluster the kernel could not join in one go, joined body by body: one post that will not join leaves the others
  * joined and stays a body of its own.
  */
-function joinOneByOne(brep: Brep, cluster: ScopePart[], name: string): ScopePart[] {
+function joinOneByOne(brep: Brep, cluster: ScopePart[], name: string, proof?: MeshProof): ScopePart[] {
   const bodies: ScopePart[] = [];
   for (const part of cluster) {
     const solids = brep.getSolids(part.solid);
@@ -2692,7 +2749,7 @@ function joinOneByOne(brep: Brep, cluster: ScopePart[], name: string): ScopePart
     for (let index = joined.length - 1; index >= 0; index -= 1) {
       const other = joined[index];
       if (!aabbsOverlap(current.box, other.box)) continue;
-      const fused = joinBodies(brep, [other.solid, current.solid]);
+      const fused = joinBodies(brep, [other.solid, current.solid], proof);
       if (!fused || brep.getSolids(fused).length !== 1) continue;
       joined.splice(index, 1);
       // The fused body is no longer the primitive `other` was built from: a lazy rebuild would bring back only that part.
@@ -2715,7 +2772,7 @@ function joinOneByOne(brep: Brep, cluster: ScopePart[], name: string): ScopePart
  * bodies it could not join, which the file would carry as one assembly entry without its colour. Such a cluster goes
  * out as its parts, or, where some of them joined, as the bodies that came out of it.
  */
-function joinTouchingParts(brep: Brep, parts: ScopePart[], name: string): ScopePart[] {
+function joinTouchingParts(brep: Brep, parts: ScopePart[], name: string, proof?: MeshProof): ScopePart[] {
   const joinable = parts.filter((part) => !part.fromBundle);
   if (joinable.length < 2) return parts;
   // Clusters of parts whose boxes meet, directly or through others.
@@ -2728,8 +2785,8 @@ function joinTouchingParts(brep: Brep, parts: ScopePart[], name: string): ScopeP
   }
   const joined = clusters.map((cluster) => {
     if (cluster.length === 1) return cluster[0];
-    const fused = joinBodies(brep, cluster.map((part) => part.solid));
-    if (!fused) return joinOneByOne(brep, cluster, name);
+    const fused = joinBodies(brep, cluster.map((part) => part.solid), proof);
+    if (!fused) return joinOneByOne(brep, cluster, name, proof);
     const box: Aabb = {
       min: [0, 1, 2].map((axis) => Math.min(...cluster.map((part) => part.box.min[axis]))) as Aabb["min"],
       max: [0, 1, 2].map((axis) => Math.max(...cluster.map((part) => part.box.max[axis]))) as Aabb["max"],
@@ -2757,13 +2814,13 @@ function joinTouchingParts(brep: Brep, parts: ScopePart[], name: string): ScopeP
  * painted body with a face pushed out went out as two touching bodies. The parts of a group inside it that was set to
  * Multicolor by hand stay apart (`ownBody`), as that group keeps them.
  */
-function joinTouchingPartsByColor(brep: Brep, parts: ScopePart[], name: string): ScopePart[] {
+function joinTouchingPartsByColor(brep: Brep, parts: ScopePart[], name: string, proof?: MeshProof): ScopePart[] {
   const byColor = new Map<string, ScopePart[]>();
   for (const part of parts.filter((part) => !part.fromBundle && !part.ownBody)) {
     const key = exportColorKey(part.color) ?? part.color;
     byColor.set(key, [...(byColor.get(key) ?? []), part]);
   }
-  return [...[...byColor.values()].flatMap((same) => joinTouchingParts(brep, same, name)), ...parts.filter((part) => part.fromBundle || part.ownBody)];
+  return [...[...byColor.values()].flatMap((same) => joinTouchingParts(brep, same, name, proof)), ...parts.filter((part) => part.fromBundle || part.ownBody)];
 }
 
 /**
@@ -3000,7 +3057,8 @@ export async function exportShapesToStep(shapes: WorkplaneShape[]): Promise<Step
   const energyChainCache = new Map<string, CachedEnergyChainSolid | { skip: string }>();
   const differsCache = new WeakMap<WorkplaneShape, WeakMap<WorkplaneShape, boolean>>();
   try {
-    const parts = (await buildScope(activeBrep, shapes, skipped, { until: performance.now() + EXACT_EXPORT_BUDGET_MS, importedStepCache, energyChainCache, differsCache })).map((part) => ({
+    const until = performance.now() + EXACT_EXPORT_BUDGET_MS;
+    const parts = (await buildScope(activeBrep, shapes, skipped, { until, proof: { until, left: MESH_PROOF_TOTAL_MS }, importedStepCache, energyChainCache, differsCache })).map((part) => ({
       shape: toCadZUp(activeBrep, part.solid),
       name: sanitizeStepPartName(part.name),
       ownName: part.name,

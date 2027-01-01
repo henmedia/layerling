@@ -294,7 +294,12 @@ export function SecondViewWindow({ popup, showHoverHints = true, hoverHintsOffOn
     // Nothing lies over this window, so the shift the main view has for its properties panel does not come along.
     const camera = main.camera.clone();
     applyViewCentre(camera, main.renderer.domElement.clientWidth, main.renderer.domElement.clientHeight, 0);
+    // OrbitControls bakes `object.up` into its internal frame once at construction: build it upright even if the main
+    // camera is upside down from 3DxWare, then restore the cloned up vector.
+    const initialUp = camera.up.clone();
+    camera.up.set(0, 1, 0);
     const controls = new OrbitControls(camera, canvas);
+    camera.up.copy(initialUp);
     installDragZoom(controls);
     reportSoundMovesOnly(controls);
     controls.minDistance = main.controls.minDistance;
@@ -386,6 +391,11 @@ export function SecondViewWindow({ popup, showHoverHints = true, hoverHintsOffOn
     // Any camera input (drag, wheel, touch) takes over from a view cube turn that is still running.
     const cancelCameraTurn = () => { rig.cameraTurn = null; };
     controls.addEventListener("start", cancelCameraTurn);
+    const uprightForMouseTurn = () => {
+      const turning = (controls as unknown as { state: number }).state;
+      if (rig.camera.up.y < 0 && (turning === 0 || turning === 3 || turning === 6)) rig.camera.up.set(0, 1, 0);
+    };
+    controls.addEventListener("start", uprightForMouseTurn);
     canvas.addEventListener("pointerdown", configureMouseButtons, { capture: true });
     const cameraDragGuard = guardOrbitCameraDrags(controls, canvas, { onReset: resetMouseButtons });
     canvas.addEventListener("contextmenu", preventContextMenu);
@@ -460,6 +470,7 @@ export function SecondViewWindow({ popup, showHoverHints = true, hoverHintsOffOn
       popup.cancelAnimationFrame(frameId);
       controls.removeEventListener("change", requestRender);
       controls.removeEventListener("start", cancelCameraTurn);
+      controls.removeEventListener("start", uprightForMouseTurn);
       canvas.removeEventListener("pointerdown", configureMouseButtons, { capture: true });
       cameraDragGuard.dispose();
       canvas.removeEventListener("contextmenu", preventContextMenu);

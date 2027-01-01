@@ -364,6 +364,7 @@ export function LightLettersPanel({ workspace, editing = null, form = "box", sel
     return (
       <EdgeModifierSlider
         key={key}
+        narrow={key === "clearance"}
         label={options.label ?? t(`lightLetters.${key}` as "lightLetters.height")}
         hint={options.hint ?? t(`lightLetters.${key}Hint` as "lightLetters.heightHint")}
         value={settings[key]}
@@ -598,7 +599,7 @@ export function LightLettersPanel({ workspace, editing = null, form = "box", sel
         </div>
         {slider("height", { label: t(channel && drawn ? "lightLetters.lineLength" : settings.source === "outline" ? "lightLetters.outlineHeight" : "lightLetters.height"), hint: settings.source === "outline" ? "" : undefined, coarse: { step: 5, max: 300 } })}
         {settings.source === "text" ? slider("spacing", { label: t("prop.textSpacing"), hint: t("prop.textSpacingHint"), coarse: { step: 1, max: 60 }, percent: true }) : null}
-        {settings.source === "text" && settings.text.trim().includes("\n") ? choice(t("lightLetters.align"), t("textBlock.linesHint", { max: settings.text.split("\n").length }), "align", LIGHT_LETTER_ALIGNS, settings.align, (option) => t(`textBlock.align.${option}`), (align) => change({ align })) : null}
+        {settings.source === "text" && settings.text.trim().includes("\n") ? choice(t("lightLetters.align"), t("prop.textBlockAlignHint"), "align", LIGHT_LETTER_ALIGNS, settings.align, (option) => t(`textBlock.align.${option}`), (align) => change({ align })) : null}
         {channel ? tubeSettings() : (<>
         {slider("depth", { coarse: { step: 1, max: 60 } })}
         {slider("wall")}
@@ -638,9 +639,10 @@ export function LightLettersPanel({ workspace, editing = null, form = "box", sel
 
         {heading(t("lightLetters.section.mounting"))}
         {choice(t("lightLetters.cable"), t(channel ? "lightLetters.tubeCableHint" : "lightLetters.cableHint"), "cable", LIGHT_LETTER_CABLES, settings.cable, (option) => t(channel && option === "every" ? "lightLetters.cable.everyEnd" : `lightLetters.cable.${option}`), (cable) => change({ cable }))}
-        {choice(t("lightLetters.through"), t("lightLetters.throughHint"), "through", LIGHT_LETTER_THROUGHS, settings.through, (option) => t(`lightLetters.through.${option}`), (through) => change({ through }))}
+        {/* A tube does not go through the walls of a channel: only its cable does. */}
+        {choice(t("lightLetters.through"), t(channel ? "lightLetters.tubeThroughHint" : "lightLetters.throughHint"), "through", channel ? LIGHT_LETTER_THROUGHS.filter((option) => option !== "strip") : LIGHT_LETTER_THROUGHS, channel && settings.through === "strip" ? "cable" : settings.through, (option) => t(`lightLetters.through.${option}`), (through) => change({ through }))}
         {/* Openings for the strip are as wide as the strip, whatever the cable. */}
-        {slider("cableDiameter", settings.through === "strip" ? { hint: "" } : {})}
+        {slider("cableDiameter", settings.through === "strip" && !channel ? { hint: "" } : {})}
         {choice(t("lightLetters.mount"), t("lightLetters.mountHint"), "mount", LIGHT_LETTER_MOUNTS, settings.mount, (option) => t(`lightLetters.mount.${option}`), (mount) => change({ mount }))}
         {settings.mount === "none" ? null : slider("screw")}
         {choice(t("lightLetters.base"), t("lightLetters.baseHint"), "base", LIGHT_LETTER_BASES, settings.base, (option) => t(`lightLetters.base.${option}`), (base) => change({ base }))}

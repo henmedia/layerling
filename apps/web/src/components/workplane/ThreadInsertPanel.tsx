@@ -6,7 +6,7 @@ import { Check, X } from "lucide-react";
 import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from "react";
 import { markEscapeHandled } from "@/lib/escapeHandled";
 import { numberLocale, t, tPlural } from "@/lib/i18n";
-import { CUSTOM_THREAD_INSERT, THREAD_INSERT_SIZES, type ThreadInsertResult, type ThreadInsertSpec } from "@/lib/threadInsert";
+import { CUSTOM_THREAD_INSERT, THREAD_INSERT_MIN_SIZE, THREAD_INSERT_SIZES, type ThreadInsertResult, type ThreadInsertSpec } from "@/lib/threadInsert";
 import { displayToMillimeters, formatLengthWithUnit, lengthDisplayUnit, millimetersToDisplay, parseLengthInput } from "@/lib/measurementUnits";
 import { useLanguage } from "@/lib/useLanguage";
 import { settingHintProps } from "@/lib/settingHelpCard";
@@ -234,11 +234,11 @@ export function ThreadInsertPanel({
         <>
           <label className="edge-modifier-field">
             <span>{t("threadInsert.customDiameter")}</span>
-            <input type="text" inputMode="decimal" value={customDiameter} disabled={busy} onFocus={() => { entryCustomRef.current = customDiameter; }} onBlur={() => { entryCustomRef.current = null; }} onKeyDown={(event) => onCustomKeyDown("diameter", event)} onChange={(event) => onCustomDiameter(event.target.value)} />
+            <input type="text" inputMode="decimal" data-wheel-step="mm" data-wheel-min={THREAD_INSERT_MIN_SIZE} value={customDiameter} disabled={busy} onFocus={() => { entryCustomRef.current = customDiameter; }} onBlur={() => { entryCustomRef.current = null; }} onKeyDown={(event) => onCustomKeyDown("diameter", event)} onChange={(event) => onCustomDiameter(event.target.value)} />
           </label>
           <label className="edge-modifier-field">
             <span>{t("threadInsert.customLength")}</span>
-            <input type="text" inputMode="decimal" value={customLength} disabled={busy} onFocus={() => { entryCustomRef.current = customLength; }} onBlur={() => { entryCustomRef.current = null; }} onKeyDown={(event) => onCustomKeyDown("length", event)} onChange={(event) => onCustomLength(event.target.value)} />
+            <input type="text" inputMode="decimal" data-wheel-step="mm" data-wheel-min={THREAD_INSERT_MIN_SIZE} value={customLength} disabled={busy} onFocus={() => { entryCustomRef.current = customLength; }} onBlur={() => { entryCustomRef.current = null; }} onKeyDown={(event) => onCustomKeyDown("length", event)} onChange={(event) => onCustomLength(event.target.value)} />
           </label>
         </>
       ) : null}
@@ -256,11 +256,11 @@ export function ThreadInsertPanel({
               <div className="shell-opening-options">
                 <label>
                   <span>X ({unit.label})</span>
-                  <input type="text" inputMode="decimal" aria-label={t("threadInsert.positionX")} value={xText} disabled={busy} onFocus={() => focusCoordinate("x")} onBlur={() => blurCoordinate("x")} onKeyDown={(event) => onCoordinateKeyDown("x", event)} onChange={(event) => changeCoordinate("x", event.target.value)} />
+                  <input type="text" inputMode="decimal" aria-label={t("threadInsert.positionX")} data-wheel-step="length" value={xText} disabled={busy} onFocus={() => focusCoordinate("x")} onBlur={() => blurCoordinate("x")} onKeyDown={(event) => onCoordinateKeyDown("x", event)} onChange={(event) => changeCoordinate("x", event.target.value)} />
                 </label>
                 <label>
                   <span>Y ({unit.label})</span>
-                  <input type="text" inputMode="decimal" aria-label={t("threadInsert.positionY")} value={yText} disabled={busy} onFocus={() => focusCoordinate("y")} onBlur={() => blurCoordinate("y")} onKeyDown={(event) => onCoordinateKeyDown("y", event)} onChange={(event) => changeCoordinate("y", event.target.value)} />
+                  <input type="text" inputMode="decimal" aria-label={t("threadInsert.positionY")} data-wheel-step="length" value={yText} disabled={busy} onFocus={() => focusCoordinate("y")} onBlur={() => blurCoordinate("y")} onKeyDown={(event) => onCoordinateKeyDown("y", event)} onChange={(event) => changeCoordinate("y", event.target.value)} />
                 </label>
               </div>
               <span>{t("threadInsert.positionHint")}</span>

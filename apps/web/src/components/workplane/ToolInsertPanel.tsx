@@ -9,7 +9,7 @@ import { MovableToolPanel } from "@/components/workplane/MovableToolPanel";
 import { editorWindowHome } from "@/lib/editorKeyTargets";
 import { TOOL_PHOTO_SIDE, toolDrawingFromSvg, toolDrawingPicture, toolInsertProblemText, toolPdfPage, toolPhotoSheet, type ToolDrawing } from "@/lib/editorToolInsert";
 import { numberLocale, t } from "@/lib/i18n";
-import { parseLengthInput } from "@/lib/measurementUnits";
+import { displayToMillimeters, formatFractionalInches, formatGapWithUnit, formatLengthsWithUnit, formatMeasurementNumber, lengthDisplayUnit, millimetersToDisplay, parseLengthInput, showsInchFractions } from "@/lib/measurementUnits";
 import { isPdfFile } from "@/lib/pdfPicture";
 import { registerSessionCacheCleanup, trimByteLru } from "@/lib/sessionCacheRelease";
 import {
@@ -136,7 +136,30 @@ const OUTLINE_REACH = 9;
 const OUTLINE_TOUCH_REACH = 18;
 
 const errorText = (reason: unknown) => localizedThrownError(reason);
-const formatMm = (value: number) => (Math.round(value * 100) / 100).toLocaleString(numberLocale(), { maximumFractionDigits: 2 });
+/** How many cells: a whole number, or one and a half. */
+const formatCells = (value: number) => (Math.round(value * 100) / 100).toLocaleString(numberLocale(), { maximumFractionDigits: 2 });
+
+/** Formats a stored millimetre length for the paper and drawing width inputs in the active workspace unit; bit-identical in mm. */
+function formatToolInsertLength(valueMm: number, workspace: WorkplaneWorkspaceSettings): string {
+  const unit = lengthDisplayUnit(workspace);
+  if (unit.millimetersPerUnit === 1) return String(valueMm);
+  const shown = millimetersToDisplay(valueMm, workspace);
+  if (unit.label === "in" && showsInchFractions(workspace)) {
+    const fraction = formatFractionalInches(shown);
+    if (fraction !== "0" || Math.abs(shown) < 0.5e-6) return fraction;
+  }
+  return formatMeasurementNumber(shown, workspace.accuracy);
+}
+
+/** Parses a paper or drawing length typed in the active workspace unit back to millimetres; bit-identical in mm. */
+function parseToolInsertLength(text: string, workspace: WorkplaneWorkspaceSettings): number {
+  const parsed = parseLengthInput(text, workspace);
+  if (!Number.isFinite(parsed)) return Number.NaN;
+  const unit = lengthDisplayUnit(workspace);
+  if (unit.millimetersPerUnit === 1) return parsed;
+  const mm = displayToMillimeters(parsed, workspace);
+  return mm === 0 ? 0 : Number(mm.toPrecision(12));
+}
 
 /** A picture's pixels as an address an image element shows; null where the browser draws no canvas. */
 function pixelsUrl(pixels: RasterPixels) {
@@ -167,11 +190,11 @@ type Chosen = {
   fileName: string;
   source: Source;
   format: PaperFormat;
-  paperWidth: string;
-  paperHeight: string;
+  paperWidthMm: number;
+  paperHeightMm: number;
   corners: PaperCorners | null;
   sheetFound: boolean;
-  drawingWidth: string;
+  drawingWidthMm: number | null;
   dropped: TracePoint[];
   corrections: PocketCorrection[];
 };
@@ -252,8 +275,10 @@ export function ToolInsertPanel({ workspace, projectId = null, editing = null, s
   const [fileName, setFileName] = useState(start?.chosen?.fileName ?? "");
   const [source, setSource] = useState<Source | null>(start?.chosen?.source ?? null);
   const [format, setFormat] = useState<PaperFormat>(start?.chosen?.format ?? lastPaper.format);
-  const [paperWidth, setPaperWidth] = useState(start?.chosen?.paperWidth ?? String(lastPaper.width));
-  const [paperHeight, setPaperHeight] = useState(start?.chosen?.paperHeight ?? String(lastPaper.height));
+  const [paperWidthMm, setPaperWidthMm] = useState(start?.chosen?.paperWidthMm ?? lastPaper.width);
+  const [paperHeightMm, setPaperHeightMm] = useState(start?.chosen?.paperHeightMm ?? lastPaper.height);
+  const [paperWidthDraft, setPaperWidthDraft] = useState<string | null>(null);
+  const [paperHeightDraft, setPaperHeightDraft] = useState<string | null>(null);
   const [corners, setCorners] = useState<PaperCorners | null>(start?.chosen?.corners ?? null);
   const [sheetFound, setSheetFound] = useState(start?.chosen?.sheetFound ?? false);
   // The pockets an insert opened again was made with, when its photo is no longer at hand: used as they are, until a
@@ -261,7 +286,8 @@ export function ToolInsertPanel({ workspace, projectId = null, editing = null, s
   const [keptPockets, setKeptPockets] = useState<PocketOutline | null>(start && !start.chosen ? start.record.pockets : null);
   // A corner being dragged: the sheet is read out again when it is let go, not on every move.
   const [dragged, setDragged] = useState<{ index: number; corners: PaperCorners } | null>(null);
-  const [drawingWidth, setDrawingWidth] = useState(start?.chosen?.drawingWidth ?? "");
+  const [drawingWidthMm, setDrawingWidthMm] = useState<number | null>(start?.chosen?.drawingWidthMm ?? null);
+  const [drawingWidthDraft, setDrawingWidthDraft] = useState<string | null>(null);
   const [view, setView] = useState<View>("pockets");
   const [settings, setSettings] = useState<ToolInsertSettings>(() => start?.record.settings ?? readToolInsertSettings());
   const [presets, setPresets] = useState(readToolInsertPresets);
@@ -316,10 +342,27 @@ export function ToolInsertPanel({ workspace, projectId = null, editing = null, s
     setTest((current) => ({ ...current, ...patch }));
   };
 
-  const customWidth = parseLengthInput(paperWidth);
-  const customHeight = parseLengthInput(paperHeight);
+  const unit = lengthDisplayUnit(workspace);
+  const unitKey = `${workspace.units}|${workspace.scale}|${workspace.inchFormat ?? ""}|${workspace.accuracy}`;
+  const prevUnitRef = useRef({ key: unitKey, workspace });
+  useEffect(() => {
+    const prev = prevUnitRef.current;
+    if (prev.key === unitKey) return;
+    prevUnitRef.current = { key: unitKey, workspace };
+    // Clear valid drafts on unit/format change so inputs re-format from the exact stored mm values without drift.
+    setPaperWidthDraft((draft) => (draft !== null && !Number.isFinite(parseToolInsertLength(draft, prev.workspace)) ? draft : null));
+    setPaperHeightDraft((draft) => (draft !== null && !Number.isFinite(parseToolInsertLength(draft, prev.workspace)) ? draft : null));
+    setDrawingWidthDraft((draft) => (draft !== null && !Number.isFinite(parseToolInsertLength(draft, prev.workspace)) ? draft : null));
+  }, [unitKey, workspace]);
+
+  const paperWidth = paperWidthDraft ?? formatToolInsertLength(paperWidthMm, workspace);
+  const paperHeight = paperHeightDraft ?? formatToolInsertLength(paperHeightMm, workspace);
+  const drawingWidth = drawingWidthDraft ?? (drawingWidthMm !== null ? formatToolInsertLength(drawingWidthMm, workspace) : "");
+
+  const customWidth = paperWidthDraft !== null ? parseToolInsertLength(paperWidthDraft, workspace) : paperWidthMm;
+  const customHeight = paperHeightDraft !== null ? parseToolInsertLength(paperHeightDraft, workspace) : paperHeightMm;
   const customOk = format !== "custom" || [customWidth, customHeight].every((value) => Number.isFinite(value) && value >= MIN_PAPER_SIDE && value <= MAX_PAPER_SIDE);
-  const widthValue = parseLengthInput(drawingWidth);
+  const widthValue = drawingWidthDraft !== null ? parseToolInsertLength(drawingWidthDraft, workspace) : (drawingWidthMm ?? Number.NaN);
   const drawingWidthOk = Number.isFinite(widthValue) && widthValue >= MIN_DRAWING_WIDTH && widthValue <= MAX_DRAWING_WIDTH;
 
   // The picture the pockets are found in: the sheet read out of the photo, or the drawing at its width.
@@ -448,7 +491,7 @@ export function ToolInsertPanel({ workspace, projectId = null, editing = null, s
       return { source: { kind: "sized", picture: page, page: { width, height } }, sensitivity: defaultToolSensitivity(page) };
     }
     const drawing = toolDrawingFromSvg(await file.text());
-    return { source: { kind: "drawing", drawing }, sensitivity: TOOL_INSERT_DEFAULTS.sensitivity, show: () => setDrawingWidth(String(drawing.width)) };
+    return { source: { kind: "drawing", drawing }, sensitivity: TOOL_INSERT_DEFAULTS.sensitivity, show: () => { setDrawingWidthMm(drawing.width); setDrawingWidthDraft(null); } };
   });
   const chooseSelection = (shapes: ToolInsertSelection) => chooseFrom("", async () => {
     const seen = outlinesPicture(await shapes.outlines());
@@ -480,12 +523,21 @@ export function ToolInsertPanel({ workspace, projectId = null, editing = null, s
     setPresetName("");
   };
   /** The sheet chosen, kept for the next insert too. */
-  const choosePaper = (next: PaperFormat, width: string, height: string) => {
+  const choosePaper = (next: PaperFormat, widthDraft: string | null, heightDraft: string | null) => {
     setFormat(next);
-    setPaperWidth(width);
-    setPaperHeight(height);
+    setPaperWidthDraft(widthDraft);
+    setPaperHeightDraft(heightDraft);
+    const nextW = widthDraft !== null ? parseToolInsertLength(widthDraft, workspace) : paperWidthMm;
+    const nextH = heightDraft !== null ? parseToolInsertLength(heightDraft, workspace) : paperHeightMm;
+    if (Number.isFinite(nextW)) setPaperWidthMm(nextW);
+    if (Number.isFinite(nextH)) setPaperHeightMm(nextH);
     setError("");
-    writeToolInsertPaper(next, parseLengthInput(width), parseLengthInput(height));
+    writeToolInsertPaper(next, nextW, nextH);
+  };
+  const changeDrawingWidth = (nextText: string) => {
+    setDrawingWidthDraft(nextText);
+    const nextMm = parseToolInsertLength(nextText, workspace);
+    if (Number.isFinite(nextMm)) setDrawingWidthMm(nextMm);
   };
 
   // The pockets found, those corrected by hand in their places; and the ones the insert gets, without those taken out.
@@ -548,7 +600,18 @@ export function ToolInsertPanel({ workspace, projectId = null, editing = null, s
       const made = await onCreate(activeKept, settings);
       if (made) writeToolInsertSettings(settings);
       // The photo or drawing stays at hand for the insert made from it, to open the window again with it.
-      if (made && source) rememberChosen(chosenKey(projectId, made, activeKept.rings), { fileName, source, format, paperWidth, paperHeight, corners, sheetFound, drawingWidth, dropped: [...dropped], corrections });
+      if (made && source) rememberChosen(chosenKey(projectId, made, activeKept.rings), {
+        fileName,
+        source,
+        format,
+        paperWidthMm: Number.isFinite(customWidth) ? customWidth : paperWidthMm,
+        paperHeightMm: Number.isFinite(customHeight) ? customHeight : paperHeightMm,
+        corners,
+        sheetFound,
+        drawingWidthMm: Number.isFinite(widthValue) ? widthValue : drawingWidthMm,
+        dropped: [...dropped],
+        corrections,
+      });
     } catch (reason) {
       if (mountedRef.current) setError(errorText(reason));
     } finally {
@@ -676,7 +739,7 @@ export function ToolInsertPanel({ workspace, projectId = null, editing = null, s
   // The first run is the window opening, with the spots it was made with.
   const droppedInputsRef = useRef<unknown[] | null>(null);
   useEffect(() => {
-    const inputs = [format, customWidth, customHeight, drawingWidth, corners];
+    const inputs = [format, customWidth, customHeight, widthValue, corners];
     const before = droppedInputsRef.current;
     droppedInputsRef.current = inputs;
     if (!before || inputs.every((value, index) => Object.is(value, before[index]))) return;
@@ -687,7 +750,7 @@ export function ToolInsertPanel({ workspace, projectId = null, editing = null, s
       setCorrections((current) => (current.length ? [] : current));
       setCorrectionSteps([]);
     }
-  }, [format, customWidth, customHeight, drawingWidth, corners]);
+  }, [format, customWidth, customHeight, widthValue, corners]);
   // The left button with Ctrl or Cmd moves the picture; with the whole picture shown it does nothing, rather than something else.
   const primaryPointer = (event: React.PointerEvent) => !zoomer.holds() && event.isPrimary !== false && (event.pointerType !== "mouse" || (event.button === 0 && !event.ctrlKey && !event.metaKey));
   const outlineReach = (event: React.PointerEvent) => reachIn(pocketsRef.current, event.pointerType === "touch" ? OUTLINE_TOUCH_REACH : OUTLINE_REACH);
@@ -833,9 +896,17 @@ export function ToolInsertPanel({ workspace, projectId = null, editing = null, s
   };
 
   const sheetNote = !shownCorners || !uprightPaperCorners(shownCorners) ? t("toolInsert.sheetBad") : sheetFound ? t("toolInsert.sheetFound") : t("toolInsert.sheetMissing");
+  const widthAndDepth = (size: { width: number; depth: number }) => {
+    const [width, depth] = formatLengthsWithUnit([size.width, size.depth], workspace);
+    return { width, depth };
+  };
+  const [testHeight] = formatLengthsWithUnit([test.thickness], workspace);
+  const [drawingMin, drawingMax] = formatLengthsWithUnit([MIN_DRAWING_WIDTH, MAX_DRAWING_WIDTH], workspace);
+  const pageSize = source?.kind === "sized" && source.page ? formatLengthsWithUnit([source.page.width, source.page.height], workspace) : [];
+  const [planWidth, planDepth, planHeight] = formatLengthsWithUnit([plan.width, plan.depth, plan.height], workspace);
   const sizeNote = !kept?.box ? null : plan.cells
-    ? t("toolInsert.sizeGridfinity", { x: formatMm(plan.cells.x / (settings.halfGrid ? 2 : 1)), z: formatMm(plan.cells.z / (settings.halfGrid ? 2 : 1)), y: plan.cells.y, width: formatMm(plan.width), depth: formatMm(plan.depth), height: formatMm(plan.height) })
-    : t("toolInsert.sizeBox", { width: formatMm(plan.width), depth: formatMm(plan.depth), height: formatMm(plan.height) });
+    ? t("toolInsert.sizeGridfinity", { x: formatCells(plan.cells.x / (settings.halfGrid ? 2 : 1)), z: formatCells(plan.cells.z / (settings.halfGrid ? 2 : 1)), y: plan.cells.y, width: planWidth, depth: planDepth, height: planHeight })
+    : t("toolInsert.sizeBox", { ...widthAndDepth(plan), height: planHeight });
   // A recess's own depth is held where it would go through the floor: said, as the field keeps the depth typed in.
   const gripDepth = toolInsertGripDepth(settings, plan);
   const gripDepthHeld = Boolean(kept?.box) && settings.gripDepth > 0 && settings.gripDepth > gripDepth;
@@ -1040,12 +1111,12 @@ export function ToolInsertPanel({ workspace, projectId = null, editing = null, s
             <small>{selection ? selection.name : t("toolInsert.fromSelectionHint")}</small>
           </span>
         </button>
-        {source?.kind === "sized" && source.page ? <small className="qr-code-note" role="status" data-testid="tool-insert-pdf-page">{t("toolInsert.pdfPage", { width: formatMm(source.page.width), height: formatMm(source.page.height) })}</small> : null}
+        {source?.kind === "sized" && source.page ? <small className="qr-code-note" role="status" data-testid="tool-insert-pdf-page">{t("toolInsert.pdfPage", { width: pageSize[0], height: pageSize[1] })}</small> : null}
         {keptPockets ? <small className="qr-code-note" role="status" data-testid="tool-insert-kept-pockets">{t("toolInsert.keptPockets")}</small> : null}
         {!keptPockets && (!source || source.kind === "photo") ? (
           <label className="icon-tag-width tool-insert-paper">
             <span {...settingHintProps(t("toolInsert.paper"), t("toolInsert.paperHint"))}>{t("toolInsert.paper")}</span>
-            <select value={format} disabled={busy} data-testid="tool-insert-paper" onChange={(event) => choosePaper(event.currentTarget.value as PaperFormat, paperWidth, paperHeight)}>
+            <select value={format} disabled={busy} data-testid="tool-insert-paper" onChange={(event) => choosePaper(event.currentTarget.value as PaperFormat, paperWidthDraft, paperHeightDraft)}>
               {PAPER_FORMAT_IDS.map((id) => <option key={id} value={id}>{id === "custom" ? t("toolInsert.paper.custom") : PAPER_FORMAT_NAMES[id]}</option>)}
             </select>
           </label>
@@ -1053,20 +1124,20 @@ export function ToolInsertPanel({ workspace, projectId = null, editing = null, s
         {!keptPockets && (!source || source.kind === "photo") && format === "custom" ? (
           <div className="tool-insert-pair">
             <label className="icon-tag-width">
-              <span>{t("toolInsert.paperWidth")}</span>
-              <input type="text" inputMode="decimal" value={paperWidth} disabled={busy} aria-invalid={!customOk} data-testid="tool-insert-paper-width" onChange={(event) => choosePaper(format, event.currentTarget.value, paperHeight)} />
+              <span>{t("toolInsert.paperWidth", { unit: unit.label })}</span>
+              <input type="text" inputMode={unit.label === "in" ? "text" : "decimal"} data-wheel-step="length" data-wheel-min={millimetersToDisplay(MIN_PAPER_SIDE, workspace)} data-wheel-max={millimetersToDisplay(MAX_PAPER_SIDE, workspace)} value={paperWidth} disabled={busy} aria-invalid={!customOk} data-testid="tool-insert-paper-width" onChange={(event) => choosePaper(format, event.currentTarget.value, paperHeightDraft)} />
             </label>
             <label className="icon-tag-width">
-              <span>{t("toolInsert.paperHeight")}</span>
-              <input type="text" inputMode="decimal" value={paperHeight} disabled={busy} aria-invalid={!customOk} data-testid="tool-insert-paper-height" onChange={(event) => choosePaper(format, paperWidth, event.currentTarget.value)} />
+              <span>{t("toolInsert.paperHeight", { unit: unit.label })}</span>
+              <input type="text" inputMode={unit.label === "in" ? "text" : "decimal"} data-wheel-step="length" data-wheel-min={millimetersToDisplay(MIN_PAPER_SIDE, workspace)} data-wheel-max={millimetersToDisplay(MAX_PAPER_SIDE, workspace)} value={paperHeight} disabled={busy} aria-invalid={!customOk} data-testid="tool-insert-paper-height" onChange={(event) => choosePaper(format, paperWidthDraft, event.currentTarget.value)} />
             </label>
           </div>
         ) : null}
         {source?.kind === "drawing" ? (
           <label className="icon-tag-width">
-            <span {...settingHintProps(t("toolInsert.drawingWidth"), t("toolInsert.drawingWidthHint", { min: MIN_DRAWING_WIDTH, max: MAX_DRAWING_WIDTH }))}>{t("toolInsert.drawingWidth")}</span>
-            <input type="text" inputMode="decimal" value={drawingWidth} disabled={busy} aria-invalid={!drawingWidthOk} data-testid="tool-insert-drawing-width" onChange={(event) => setDrawingWidth(event.currentTarget.value)} />
-            <small>{t("toolInsert.drawingWidthHint", { min: MIN_DRAWING_WIDTH, max: MAX_DRAWING_WIDTH })}</small>
+            <span {...settingHintProps(t("toolInsert.drawingWidth", { unit: unit.label }), t("toolInsert.drawingWidthHint", { min: drawingMin, max: drawingMax }))}>{t("toolInsert.drawingWidth", { unit: unit.label })}</span>
+            <input type="text" inputMode={unit.label === "in" ? "text" : "decimal"} data-wheel-step="length" data-wheel-min={millimetersToDisplay(MIN_DRAWING_WIDTH, workspace)} data-wheel-max={millimetersToDisplay(MAX_DRAWING_WIDTH, workspace)} value={drawingWidth} disabled={busy} aria-invalid={!drawingWidthOk} data-testid="tool-insert-drawing-width" onChange={(event) => changeDrawingWidth(event.currentTarget.value)} />
+            <small>{t("toolInsert.drawingWidthHint", { min: drawingMin, max: drawingMax })}</small>
           </label>
         ) : null}
         {photo ? (
@@ -1166,7 +1237,7 @@ export function ToolInsertPanel({ workspace, projectId = null, editing = null, s
         <EdgeModifierSlider label={t("toolInsert.gripDiameter")} value={settings.gripDiameter} min={MIN_TOOL_INSERT_GRIP} max={MAX_TOOL_INSERT_GRIP} step={1} workspace={workspace} length disabled={busy} onChange={(value) => change({ gripDiameter: value })} />
         <EdgeModifierSlider label={t("toolInsert.gripDepth")} hint={t("toolInsert.gripDepthHint")} value={settings.gripDepth} min={0} max={MAX_TOOL_INSERT_GRIP_DEPTH} gap={{ from: 0, to: MIN_TOOL_INSERT_GRIP_DEPTH }} step={0.5} coarse={{ step: 0.5, max: 50 }} workspace={workspace} length disabled={busy} onChange={(value) => change({ gripDepth: normalizeToolInsertGripDepth(value) })} />
         <small className="qr-code-note">{t("toolInsert.gripDepthHint")}</small>
-        {gripDepthHeld ? <small className="qr-code-note" role="status" data-testid="tool-insert-grip-depth-held">{t("toolInsert.gripDepthHeld", { depth: formatMm(gripDepth) })}</small> : null}
+        {gripDepthHeld ? <small className="qr-code-note" role="status" data-testid="tool-insert-grip-depth-held">{t("toolInsert.gripDepthHeld", { depth: formatLengthsWithUnit([gripDepth], workspace)[0], floor: formatGapWithUnit(MIN_TOOL_INSERT_FLOOR, workspace) })}</small> : null}
         <div className="edge-modifier-field shell-openings" role="radiogroup" aria-label={t("toolInsert.gripShape")}>
           <span {...settingHintProps(t("toolInsert.gripShape"), t("toolInsert.gripShapeHint"))}>{t("toolInsert.gripShape")}</span>
           <div className="shell-opening-options">
@@ -1272,8 +1343,8 @@ export function ToolInsertPanel({ workspace, projectId = null, editing = null, s
                   </label>
                 ) : null}
               </>) : null}
-              {testPlan?.plate ? <small className="qr-code-note tool-insert-size" role="status" data-testid="tool-insert-test-plate">{t("toolInsert.testPlateSize", { width: formatMm(testPlan.plate.width), depth: formatMm(testPlan.plate.depth), height: formatMm(test.thickness) })}</small> : null}
-              {testPlan?.frame ? <small className="qr-code-note tool-insert-size" role="status" data-testid="tool-insert-test-frame">{t("toolInsert.testFrameSize", { width: formatMm(testPlan.frame.width), depth: formatMm(testPlan.frame.depth), height: formatMm(test.thickness) })}</small> : null}
+              {testPlan?.plate ? <small className="qr-code-note tool-insert-size" role="status" data-testid="tool-insert-test-plate">{t("toolInsert.testPlateSize", { ...widthAndDepth(testPlan.plate), height: testHeight })}</small> : null}
+              {testPlan?.frame ? <small className="qr-code-note tool-insert-size" role="status" data-testid="tool-insert-test-frame">{t("toolInsert.testFrameSize", { ...widthAndDepth(testPlan.frame), height: testHeight })}</small> : null}
               <button className="tool-insert-clear" type="button" disabled={!ready} data-testid="tool-insert-test-ok" onClick={() => void makeTest()}>{t("toolInsert.testOk")}</button>
             </div>
           </details>

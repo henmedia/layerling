@@ -156,11 +156,13 @@ Profil {{ui:bentTube.profileUChannel}} to otwarte korytko na taśmę LED, wąż 
 
 {{ui:prop.channelDovetail}}: Zatrzaskuje korytka końcami: początek dostaje gniazdo w dnie, a koniec ogon, który wchodzi z góry w gniazdo następnego korytka. Z zewnątrz zostaje gładko, a obie części drukują się na leżąco bez podpór. Gniazdo potrzebuje 18,5 mm prostego korytka na początku, a ogon 9 mm na końcu. {{ui:prop.channelDovetailGap}}: Luz z każdej strony ogona: mniejszy trzyma ciaśniej, większy luźniej. Zmienia się tylko gniazdo, więc pasuje każdy ogon.
 
+{{ui:prop.channelBranch}}: Ze środka korytka wychodzi pod kątem prostym drugie, jako trójnik. Odgałęzienie kończy się gładko, gniazdem albo ogonem, a pokrywka podąża za nim. Na drugą stronę przenosi je odbicie lustrzane. {{ui:prop.channelBranchLength}}: Od środka korytka do otworu odgałęzienia.
+
 Dla okrągłej rury z okrągłym otworem {{ui:prop.bellEnd}} poszerza początek, koniec lub oba końce w kielich wsuwany dla innej rury o tej samej średnicy zewnętrznej, z {{ui:prop.bellDepth}}, {{ui:prop.bellClearance}} (ze zmierzonego luzu drukarki) i wewnętrznym stożkiem oporowym 45°. Kielich mieści się w prostym odcinku końcowym, a przy {{ui:prop.tubeBoreHole}} jego szerszy otwór także wycina kształt podczas grupowania. Kielich skierowany w dół nie wymaga podpór dzięki kątowi 45° (u góry też się drukuje); wydrukuj najpierw krótki element próbny — drukowane połączenia nie gwarantują szczelności.
 
 ## Złączki rurowe
 
-{{ui:shape.pipeFitting}} łączy rury i węże do odciągu oraz wentylacji. W polu {{ui:prop.pipeFittingType}} wybierz {{ui:pipeFitting.type.elbow}} (15° do 180°), {{ui:pipeFitting.type.coupler}} (2 współosiowe końce), {{ui:pipeFitting.type.tee}} (odgałęzienie 90°) lub {{ui:pipeFitting.type.wye}} (odgałęzienie 30° do 60°).
+{{ui:shape.pipeFitting}} łączy rury i węże do odciągu oraz wentylacji. W polu {{ui:prop.pipeFittingType}} wybierz {{ui:pipeFitting.type.elbow}} (15° do 180°), {{ui:pipeFitting.type.coupler}} (2 współosiowe końce), {{ui:pipeFitting.type.tee}} (odgałęzienie 90°), {{ui:pipeFitting.type.wye}} (odgałęzienie 30° do 60°), {{ui:pipeFitting.type.cross}} (4 końce, dwa odgałęzienia 90°), {{ui:pipeFitting.type.doubleWye}} (4 końce, dwa odgałęzienia 30° do 60°) lub {{ui:pipeFitting.type.doubleElbow}} (3 końce, dwa symetryczne kolanka 60° do 90°).
 
 ![Kolanko o dwóch średnicach i trójnik Y o trzech średnicach na stole roboczym.](shot:pipe-fitting)
 
@@ -170,7 +172,7 @@ W typie {{ui:pipeFitting.type.coupler}} koniec A znajduje się na dole, a koniec
 
 W {{ui:pipeFitting.type.tee}} lub {{ui:pipeFitting.type.wye}} włączenie {{ui:prop.pipeFittingCurvedBranch}} płynnie wygina odgałęzienie z głównej rury zamiast prostego połączenia — jak trójnik sanitarny (wyjście pod 60° i łuk do 90°) lub długi łukowy trójnik Y (wyjście pod 45° i łuk do 60°–90°, domyślnie 90°). {{ui:prop.pipeFittingBendRadius}} reguluje wtedy łuk tak samo jak w kolanku.
 
-Koniec A stoi na dole na stole, B to wylot lub góra, a C to odgałęzienie. Dla {{ui:pipeFitting.connection.socket}} podaj **średnicę zewnętrzną** rury, a dla {{ui:pipeFitting.connection.spigot}} **średnicę wewnętrzną** rury lub złączki. Połączenie obu na kolanku daje kolanko kielichowo-króćcowe. {{ui:prop.pipeFittingClearance}} dodaje luz montażowy na stronę (początkowo zmierzony luz twojej drukarki), a {{ui:prop.pipeFittingWall}} ustawia wszędzie tę samą grubość ścianki.
+Koniec A stoi na dole na stole, B to wylot (prawy w podwójnym kolanku) lub góra, C to odgałęzienie (lewy w podwójnym kolanku), a D to lewe odgałęzienie w czwórniku i czwórniku Y. Dla {{ui:pipeFitting.connection.socket}} podaj **średnicę zewnętrzną** rury, a dla {{ui:pipeFitting.connection.spigot}} **średnicę wewnętrzną** rury lub złączki. Połączenie obu na kolanku daje kolanko kielichowo-króćcowe. {{ui:prop.pipeFittingClearance}} dodaje luz montażowy na stronę (początkowo zmierzony luz twojej drukarki), a {{ui:prop.pipeFittingWall}} ustawia wszędzie tę samą grubość ścianki.
 
 Drukuj pionowo na końcu A: trójnik Y pod kątem 45° drukuje się bez podpór, natomiast poziome ramię T i zewnętrzny łuk kolanka 90° wymagają podpór. {{ui:pipeFitting.testRings}} w ustawieniach kładzie na stole dla każdego końca pierścień o wysokości 8 mm z tymi samymi średnicami i luzem: wydrukuj je najpierw i przymierz do swoich rur. PLA mięknie przy gorącym wyciągu, a drukowane połączenia nie gwarantują szczelności na opary — zawsze sprawdzaj złącza i w razie potrzeby uszczelnij taśmą.
 

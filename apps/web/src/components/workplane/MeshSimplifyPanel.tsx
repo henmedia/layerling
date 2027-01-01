@@ -318,6 +318,11 @@ export function MeshSimplifyPanel({
     const state: CompareState = { renderer, scene, camera, controls, sides: [side(), side()], solid, wire, needsRender: true };
     stateRef.current = state;
     controls.addEventListener("change", () => { state.needsRender = true; });
+    const uprightForMouseTurn = () => {
+      const turning = (controls as unknown as { state: number }).state;
+      if (camera.up.y < 0 && (turning === 0 || turning === 3 || turning === 6)) camera.up.set(0, 1, 0);
+    };
+    controls.addEventListener("start", uprightForMouseTurn);
     // three.js keeps a lost context and uploads everything again once it is back; the panel draws only on a change.
     const onContextRestored = () => { state.needsRender = true; };
     canvas.addEventListener("webglcontextrestored", onContextRestored);
@@ -395,6 +400,7 @@ export function MeshSimplifyPanel({
       canvas.removeEventListener("pointerdown", onPointerDown, { capture: true });
       cameraDragGuard.dispose();
       canvas.removeEventListener("webglcontextrestored", onContextRestored);
+      controls.removeEventListener("start", uprightForMouseTurn);
       disposeOrbitControls(controls);
       state.sides.forEach((group) => setSideGeometry(group, null).dispose());
       solid.dispose();

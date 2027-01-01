@@ -111,6 +111,10 @@
   "about": "由直段和彎頭組成的管子。",
   "example": "掛鉤或線材導引件。"
  },
+ "channelTee": {
+  "about": "用於線纜或 LED 槽的 T 形分支，由彎管的 U 形槽製成。",
+  "example": "LED 燈條沿層板轉向的接合處。"
+ },
  "pipeFitting": {
   "about": "彎頭、直通、三通或 Y 形三通，兩端為承口或插口。",
   "example": "連接兩條集塵軟管。"

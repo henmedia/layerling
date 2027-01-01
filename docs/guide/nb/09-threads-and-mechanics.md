@@ -156,11 +156,13 @@ Profilen {{ui:bentTube.profileUChannel}} er en åpen kanal for en LED-stripe, LE
 
 {{ui:prop.channelDovetail}}: Klikker kanaler sammen i endene: starten får et feste i bunnen, slutten en hale som går ned i festet på neste kanal ovenfra. Utsiden forblir glatt, og begge skrives ut liggende uten støtte. Et feste trenger 18,5 mm rett kanal i starten, en hale 9 mm i slutten. {{ui:prop.channelDovetailGap}}: Klaring på hver side av halen: mindre sitter strammere, mer sitter løsere. Bare festet endres, så alle haler passer.
 
+{{ui:prop.channelBranch}}: Lar en annen kanal gå ut fra midten av denne i rett vinkel, som et T-stykke. Avgreningen ender glatt, med et feste eller med en hale, og lokket følger med. Speil formen for den andre siden. {{ui:prop.channelBranchLength}}: Fra midten av kanalen til avgreningens åpning.
+
 For et rundt rør med rund åpning utvider {{ui:prop.bellEnd}} start, slutt eller begge til en skyvemuffe for et annet rør med samme utvendige diameter, med {{ui:prop.bellDepth}}, {{ui:prop.bellClearance}} (fra skriverens målte klaring) og en 45° stoppkjegle innvendig. Muffen sitter i den rette enden, og med {{ui:prop.tubeBoreHole}} skjærer også den videre åpningen ut ved gruppering. Med muffen ned på platen trengs ingen støtter takket være 45°-kjeglen (øverst fungerer også); prøveskriv et kort stykke først — utskrevne skjøter er ikke garantert lufttette.
 
 ## Rørdeler
 
-En {{ui:shape.pipeFitting}} kobler sammen rør og slanger for avsug og ventilasjon. Under {{ui:prop.pipeFittingType}} velger du {{ui:pipeFitting.type.elbow}} (15° til 180°), {{ui:pipeFitting.type.coupler}} (2 rette ender), {{ui:pipeFitting.type.tee}} (90° gren) eller {{ui:pipeFitting.type.wye}} (30° til 60° gren).
+En {{ui:shape.pipeFitting}} kobler sammen rør og slanger for avsug og ventilasjon. Under {{ui:prop.pipeFittingType}} velger du {{ui:pipeFitting.type.elbow}} (15° til 180°), {{ui:pipeFitting.type.coupler}} (2 rette ender), {{ui:pipeFitting.type.tee}} (90° gren), {{ui:pipeFitting.type.wye}} (30° til 60° gren), {{ui:pipeFitting.type.cross}} (4 ender, to 90°-grener), {{ui:pipeFitting.type.doubleWye}} (4 ender, to 30° til 60°-grener) eller {{ui:pipeFitting.type.doubleElbow}} (3 ender, to speilvendte bend på 60° til 90°).
 
 ![Et bend med to størrelser og et Y-rør med tre størrelser på byggeplaten.](shot:pipe-fitting)
 
@@ -170,7 +172,7 @@ På en {{ui:pipeFitting.type.coupler}} står ende A nederst og ende B øverst p�
 
 På et {{ui:pipeFitting.type.tee}} eller {{ui:pipeFitting.type.wye}} buer {{ui:prop.pipeFittingCurvedBranch}} grenen mykt ut fra hovedrøret i stedet for rett tilkobling — som et sanitær-T-stykke (utgang ved 60° og bue til 90°) eller en lang buet Y-gren (utgang ved 45° og bue til 60°–90°, standard 90°). {{ui:prop.pipeFittingBendRadius}} styrer deretter buen akkurat som på et bend.
 
-Ende A står nederst på byggeplaten, ende B er utløpet eller toppen og ende C er grenen. For {{ui:pipeFitting.connection.socket}} oppgir du rørets **utvendige diameter**; for {{ui:pipeFitting.connection.spigot}} oppgir du **innvendig diameter** på røret eller delen. Én av hver på et bend gir et innstikksbend. {{ui:prop.pipeFittingClearance}} gir klaring for sammenføyningen på hver side (starter med den målte klaringen til skriveren din), og {{ui:prop.pipeFittingWall}} setter samme veggtykkelse overalt.
+Ende A står nederst på byggeplaten, ende B er utløpet (høyre på dobbelt bend) eller toppen, ende C er grenen (venstre på dobbelt bend), og ende D er den venstre grenen på kryssrør og dobbelt Y-rør. For {{ui:pipeFitting.connection.socket}} oppgir du rørets **utvendige diameter**; for {{ui:pipeFitting.connection.spigot}} oppgir du **innvendig diameter** på røret eller delen. Én av hver på et bend gir et innstikksbend. {{ui:prop.pipeFittingClearance}} gir klaring for sammenføyningen på hver side (starter med den målte klaringen til skriveren din), og {{ui:prop.pipeFittingWall}} setter samme veggtykkelse overalt.
 
 Skriv ut stående på ende A. En 45° Y-gren skrives ut uten støtte, mens T-grenen og utsiden av et 90° bend trenger støtte. {{ui:pipeFitting.testRings}} i innstillingene legger en 8 mm høy ring for hver ende på platen, med samme diametre og klaring: skriv ut disse først og prøv dem på rørene dine. PLA mykner nær varm avtrekksluft, og utskrevne skjøter er ikke garantert luft- eller røyktette — kontroller alltid skjøtene og tett med tape ved behov.
 

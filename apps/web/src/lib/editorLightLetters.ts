@@ -6,7 +6,7 @@ import { t } from "@/lib/i18n";
 import { isProgramLoadError } from "@/lib/programLoadError";
 import { clearanceMeshShape } from "@/lib/clearanceCheck";
 import { createLocalId } from "@/lib/localIds";
-import { currentLengthUnit, formatCurrentLengthWithUnit, leastLengthShown } from "@/lib/measurementUnits";
+import { currentLengthUnit, formatCurrentLengthWithUnit, leastLengthShown, mostLengthShown } from "@/lib/measurementUnits";
 import { LIGHT_PART_NAMES, lightOutlineMeasure, lightOutlineSize, MAX_LIGHT_OUTLINE_POINTS, normalizeLightLettersRecord, normalizeLightLettersSettings, normalizeLightOutline, type LightLetterForm, type LightLettersRecord, type LightLettersSettings, type LightOutline, type LightRing } from "@/lib/lightLetters";
 import { simplifiedLine } from "@/lib/lightLettersPath";
 import { insideRings, MAX_LIGHT_LETTER_PIECES, ringArea, type LightLayer, type LightLettersPlan, type LightPart } from "@/lib/lightLettersPlan";
@@ -184,7 +184,7 @@ export function lightLettersProblemText(plan: LightLettersPlan, settings: LightL
   if (plan.problem === "solid") return t("lightLetters.problem.solid");
   if (plan.problem === "shallow") return t("lightLetters.problem.shallow", { depth: formatCurrentLengthWithUnit(leastLengthShown(plan.leastDepth, currentLengthUnit())) });
   if (plan.problem === "large") return t("lightLetters.problem.large", { count: MAX_LIGHT_LETTER_PIECES });
-  if (plan.problem === "proud") return t("lightLetters.problem.proud", { most: formatCurrentLengthWithUnit(plan.leastDepth) });
+  if (plan.problem === "proud" || plan.problem === "bar") return t(`lightLetters.problem.${plan.problem}`, { most: formatCurrentLengthWithUnit(mostLengthShown(plan.leastDepth, currentLengthUnit())) });
   return null;
 }
 

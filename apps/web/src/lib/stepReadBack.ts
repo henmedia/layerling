@@ -106,10 +106,12 @@ export function bodiesComeBack(kernel: OcctKernel, bodies: readonly ShapeHandle[
       // On copies, as a mesh stays on the body.
       const [before, after] = [went, came].map((solids) => solids
         .map((solid) => ({ solid: kernel.copy(solid), size: sizeOf(kernel, solid) }))
-        .map((each) => ({ ...each, volume: heldVolume(kernel, each.solid, each.size), skin: skinVolume(kernel, each.solid) }))
+        .map((each) => ({ ...each, volume: heldVolume(kernel, each.solid, each.size) }))
         .sort((a, b) => a.volume - b.volume));
       return before.every((one, index) => {
-        const off = (a: number, b: number) => !(Math.abs(a - b) <= Math.max(VOLUME_SHARE * Math.abs(a), one.skin));
+        // The surface only where it is needed: of a free wall written out after an offset the kernel takes 20 seconds for it.
+        let skin: number | undefined;
+        const off = (a: number, b: number) => !(Math.abs(a - b) <= VOLUME_SHARE * Math.abs(a)) && !(Math.abs(a - b) <= (skin ??= skinVolume(kernel, one.solid)));
         const other = after[index];
         if (!off(one.volume, other.volume)) return true;
         if (!off(heldVolume(kernel, one.solid, one.size, true), heldVolume(kernel, other.solid, one.size, true))) return true;

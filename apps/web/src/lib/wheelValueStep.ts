@@ -33,6 +33,14 @@ export function wheelBaseStep(min: number, max: number, sliderStep: number, inch
   return Math.max(Number.isFinite(sliderStep) && sliderStep > 0 ? sliderStep : 0, natural);
 }
 
+/**
+ * Whether an inch field runs over less than 8 mm, as plays, walls and roundings do. A sixteenth is far too much there (0.2 mm
+ * of play became 1.8), so the wheel and the arrow keys take the step of the field's - and + buttons, which always shows.
+ */
+export function isShortInchRange(min: number, max: number): boolean {
+  return Math.abs(max - min) < 8 / 25.4;
+}
+
 export type StepButtonBaseStepOptions = {
   isLength: boolean;
   /** Minimum of the slider range, in display units. */
@@ -148,6 +156,18 @@ export function setWheelSettings(next: WheelSettings) {
 
 export function currentWheelSettings(): WheelSettings {
   return wheelSettings;
+}
+
+// The snap grid's step in millimetres (0 with the grid off), kept here for the same reason.
+let fieldSnapStep = 0;
+
+export function setFieldSnapStep(millimeters: number) {
+  fieldSnapStep = Number.isFinite(millimeters) && millimeters > 0 ? millimeters : 0;
+}
+
+/** What Shift with an arrow key adds to a length, in a field whose unit is `millimetersPerUnit` long: the snap grid's step, or undefined for ten steps. */
+export function arrowShiftStep(millimetersPerUnit: number): number | undefined {
+  return fieldSnapStep > 0 ? fieldSnapStep / millimetersPerUnit : undefined;
 }
 
 /** The step of one notch in a length field shown in the workspace unit: the set step, or `autoStep` on Auto. */

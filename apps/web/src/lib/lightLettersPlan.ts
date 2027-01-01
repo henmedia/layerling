@@ -76,11 +76,11 @@ export type LightPicture = {
   boxes: LightBox[];
 };
 
-export type LightLettersProblem = "empty" | "lines" | "solid" | "shallow" | "large" | "proud";
+export type LightLettersProblem = "empty" | "lines" | "solid" | "shallow" | "large" | "proud" | "bar";
 
 export type LightLettersPlan = {
   problem: LightLettersProblem | null;
-  /** For a housing that is too shallow: the least depth that works, in mm; for a tube that stands out too far, the most it can. */
+  /** For a housing that is too shallow: the least depth that works, in mm; for a tube that stands out too far, the most it can; for a bar thicker than a channel is deep, that depth. */
   leastDepth: number;
   letters: LightLetterPlan[];
   parts: LightPart[];
@@ -481,6 +481,29 @@ function tubeFit(settings: LightLettersSettings, lines: readonly LightRing[], wa
   return { fit, fitHeight: fits(named / height) ? named : Math.min(most, Math.ceil(high * 10) / 10) };
 }
 
+/**
+ * The heights from which on a tube fits, tried out on the sign as it would be: letters that stand apart then may be one now, and
+ * a letter that is fine at this height may be too tight at the next.
+ */
+function triedFits(tools: Tools, settings: LightLettersSettings, outline: LightOutline | null, textLines: readonly LightTextLine[] | null, fits: readonly LightLetterPlan[]): LightLetterPlan[] {
+  const tight = fits.filter(({ fit }) => fit !== "all");
+  if (!tight.length || tight.some(({ fitHeight }) => fitHeight === null)) return [...fits];
+  const named = Math.max(...tight.map(({ fitHeight }) => fitHeight!));
+  let height: number | null = named;
+  for (let round = 0; round < 8 && height !== null; round += 1) {
+    const larger: LightLettersSettings = { ...settings, height };
+    const scale = height / settings.height;
+    const lines = textLines?.map((line) => ({ ...line, glyphs: line.glyphs.map((glyph) => ({ ...glyph, rings: glyph.rings.map((ring) => ring.map(([x, z]): [number, number] => [x * scale, z * scale])) })) })) ?? null;
+    const heights: (number | null)[] = channelLetters(tools, larger, outline, lines).flatMap((letter) => {
+      const found = tubeFit(larger, letter.lines ?? [], tubeWay(letter.lines ?? [], tubeOf(larger)));
+      return found.fit === "all" ? [] : [found.fitHeight];
+    });
+    if (!heights.length) break;
+    height = heights.includes(null) ? null : Math.max(...heights.map((one) => one!));
+  }
+  return fits.map((letter) => (letter.fit !== "all" && letter.fitHeight === named ? { ...letter, fitHeight: height } : letter));
+}
+
 type Gap = { from: Point; to: Point; length: number };
 
 /** The way across the gap between two outlines where they are nearest, in the middle of the stretch where they are about as near. */
@@ -878,13 +901,13 @@ const LUG_CLEAR = 0.8;
 /** Bars in the floor of a channel: how wide they are and how far apart, in mm. */
 const FLOOR_BAR = 6;
 const FLOOR_BARS_APART = 25;
-/** How much of the floor stays along each wall between two bars, in mm: the walls stand on it, and no cut lies in their face. */
+/** How much of the floor stays along each wall between two bars, in mm, at least: the walls and their ribs stand on it, and no cut lies in their face. */
 const FLOOR_EDGE = 0.8;
 
 function planned(tools: Tools, input: LightLettersSettings, outline: LightOutline | null, textLines: readonly LightTextLine[] | null): LightLettersPlan {
   const channel = input.form === "channel";
   // A channel is a housing without a cover, as deep as the tube lies in it.
-  const settings: LightLettersSettings = channel ? { ...input, cover: "none", stripPlace: "back", guide: "none", depth: lightFloor(input) + input.tubeHeight - input.proud } : input;
+  const settings: LightLettersSettings = channel ? { ...input, cover: "none", stripPlace: "back", guide: "none", through: input.through === "strip" ? "cable" : input.through, depth: lightFloor(input) + input.tubeHeight - input.proud } : input;
   const letters = channel ? channelLetters(tools, settings, outline, textLines) : settings.source === "outline" ? (outline ? outlineLetters(tools, settings, outline) : []) : textLetters(tools, settings, textLines);
   if (!letters.length) return noPlan(!channel && settings.source === "outline" && outline?.lines ? "lines" : "empty");
   if (letters.length > MAX_LIGHT_LETTER_PIECES) return noPlan("large", 0, [], { ...NO_PICTURE, letters: letters.flatMap(({ region }) => tools.rings(region)) });
@@ -924,7 +947,8 @@ function planned(tools: Tools, input: LightLettersSettings, outline: LightOutlin
     const rings = tools.rings(region);
     return { label: label.trim() || String(index + 1), line, region, rings, box: boxOf(rings), room, roomRings: tools.rings(room), floorRoom, plate, pieces: tools.pieces(region), openings: [], bridges: [], ways: [], tube: null, lines: [], lugs: [] };
   });
-  const fits = built.map((letter): LightLetterPlan => ({ label: letter.label, line: letter.line, solid: letter.room.isEmpty(), ...(letter.tube ? tubeFit(settings, letter.lines, letter.tube) : stripFit(tools, letter.region, reach, settings.height)) }));
+  const first = built.map((letter): LightLetterPlan => ({ label: letter.label, line: letter.line, solid: letter.room.isEmpty(), ...(letter.tube ? tubeFit(settings, letter.lines, letter.tube) : stripFit(tools, letter.region, reach, settings.height)) }));
+  const fits = channel ? triedFits(tools, settings, outline, textLines, first) : first;
   const allRings = built.flatMap((letter) => letter.rings);
   if (built.every((letter) => letter.room.isEmpty())) return noPlan("solid", 0, fits, { ...NO_PICTURE, letters: allRings });
 
@@ -933,7 +957,7 @@ function planned(tools: Tools, input: LightLettersSettings, outline: LightOutlin
   const stripTall = settings.stripPlace === "wall" ? settings.strip : settings.stripHeight;
   // A bar runs behind the letters as high as it is thick: the covers go above it.
   const barTop = settings.base === "bar" ? settings.baseThickness + topSkin : 0;
-  const leastDepth = channel ? Math.max(barTop, floor + LEAST_WALL) : Math.ceil(Math.max(barTop, floor + topSkin + Math.max(4, stripTall + (open ? 0 : settings.cover === "in" ? 1 : LIP_LEAST + 0.5))) * 2) / 2;
+  const leastDepth = channel ? floor + LEAST_WALL : Math.ceil(Math.max(barTop, floor + topSkin + Math.max(4, stripTall + (open ? 0 : settings.cover === "in" ? 1 : LIP_LEAST + 0.5))) * 2) / 2;
   const picture: LightPicture = { ...NO_PICTURE, letters: allRings, room: built.flatMap((letter) => letter.roomRings), narrow: [], openings: [], holes: [], base: [], strip: [], tubes: built.flatMap(({ tube }) => tube?.pieces.map(({ line }) => line) ?? []), tight: built.flatMap(({ tube }) => (tube ? [...tube.tight, ...tube.crowded] : [])), handles: [], boxes: built.map((letter) => letter.box) };
   // Where the strip does not go: the strokes a corner does not explain.
   built.forEach((letter, index) => {
@@ -943,7 +967,8 @@ function planned(tools: Tools, input: LightLettersSettings, outline: LightOutlin
     const narrow = goes.isEmpty() ? letter.room : tools.minus(letter.room, tools.grown(goes, 0.65 * stripWidth));
     for (const piece of tools.pieces(narrow)) if (tools.common(piece, far).area() > 1e-3) picture.narrow.push(...tools.rings(piece));
   });
-  if (channel && depth < leastDepth - 1e-9 && floor + settings.tubeHeight >= leastDepth) return noPlan("proud", floor + settings.tubeHeight - leastDepth, fits, picture);
+  if (channel && depth < leastDepth - 1e-9) return noPlan("proud", floor + settings.tubeHeight - leastDepth, fits, picture);
+  if (channel && depth < barTop - 1e-9) return noPlan("bar", depth, fits, picture);
   if (depth < leastDepth - 1e-9) return noPlan("shallow", leastDepth, fits, picture);
 
   // What joins the letters: the dots of an i to its stem, and with a bar everything the bar itself does not reach.
@@ -1284,7 +1309,7 @@ function planned(tools: Tools, input: LightLettersSettings, outline: LightOutlin
     const long = 2 * halfChannel(settings) + settings.wall;
     const bars = letter.tube.lines.flatMap((line) => placesAlong(line, FLOOR_BARS_APART).map(({ x, z, way }) => stripRing({ x: x - (way[1] * long) / 2, z: z + (way[0] * long) / 2 }, { x: x + (way[1] * long) / 2, z: z - (way[0] * long) / 2 }, FLOOR_BAR)));
     // Their corners are rounded: two that met in a point would leave walls that hang together by a line.
-    const gaps = tools.grown(tools.grown(tools.minus(tools.grown(letter.room, -FLOOR_EDGE), tools.from(bars, "NonZero")), -THIN / 2), THIN / 2);
+    const gaps = tools.grown(tools.grown(tools.minus(tools.grown(letter.room, -Math.max(FLOOR_EDGE, settings.grip > 0 ? press + 0.3 : 0)), tools.from(bars, "NonZero")), -THIN / 2), THIN / 2);
     // A cable hole at the edge of a gap opens into it: no sliver stays between the two, nor a point where they meet.
     const open = tools.union([gaps, ...cableRings[index].map((ring) => tools.from([ring]))]);
     const through = tools.tidy(tools.grown(tools.grown(tools.grown(open, THIN / 2), -THIN), THIN / 2), 0.005);
@@ -1295,7 +1320,8 @@ function planned(tools: Tools, input: LightLettersSettings, outline: LightOutlin
     if (!letter.tube || !(settings.grip > 0)) return [];
     const centres = ribPlaces(letter.roomRings, press - ribRadius);
     const ribs = tools.common(tools.from(centres.map(({ x, z }) => circleRing(x, z, ribRadius)), "NonZero"), letter.region);
-    const clear = [...letter.openings, ...letter.ways];
+    // Where the floor is open at a cable hole no rib hangs over it.
+    const clear = [...letter.openings, ...letter.ways, ...(barred(letter) ? cableRings[built.indexOf(letter)] : [])];
     const left = clear.length ? tools.minus(ribs, tools.grown(tools.from(clear, "NonZero"), 0.2)) : ribs;
     return left.isEmpty() ? [] : [add(tools.tidy(tools.opened(left, 0.4)), floor - 0.4 * Math.min(1, floor), depth - Math.min(RIB_LEAD, (depth - floor) / 2))];
   };

@@ -156,11 +156,13 @@ Yuvarlak bir profil için {{ui:prop.outerDiameter}}, kare, altıgen veya sekizge
 
 {{ui:prop.channelDovetail}}: Kanalları uç uca geçirir: başlangıçta tabanda bir yuva, bitişte sonraki kanalın yuvasına üstten oturan bir kuyruk oluşur. Dış yüzey düz kalır, ikisi de desteksiz yatarak basılır. Yuva için başlangıçta 18,5 mm, kuyruk için bitişte 9 mm düz kanal gerekir. {{ui:prop.channelDovetailGap}}: Kuyruğun her yanındaki boşluk: azı daha sıkı, çoğu daha gevşek oturur. Yalnızca yuva değişir, bu yüzden her kuyruk uyar.
 
+{{ui:prop.channelBranch}}: Bu kanalın ortasından dik açıyla ikinci bir kanal çıkar ve T parçası olur. Yan kol düz, yuvalı veya kuyruklu biter, kapak da onu izler. Diğer taraf için şekli aynalayın. {{ui:prop.channelBranchLength}}: Kanalın ortasından yan kolun ağzına kadar.
+
 Dışı ve içi yuvarlak borularda {{ui:prop.bellEnd}}, başlangıcı, bitişi veya her ikisini aynı dış çaptaki başka bir boru için geçmeli yuvaya genişletir; {{ui:prop.bellDepth}}, {{ui:prop.bellClearance}} (yazıcınızın ölçülen boşluğundan) ve içte 45° dayanak konisi bulunur. Muflu uç düz bitiş parçasında yer alır ve {{ui:prop.tubeBoreHole}} açıkken genişleyen delik de gruplamada keser. Muflu uç aşağı bakarken 45° koni sayesinde destek gerekmez (yukarıda da basılır); önce kısa bir parça test edin — bağlantılar hava sızdırmaz garantili değildir.
 
 ## Boru bağlantı parçaları
 
-{{ui:shape.pipeFitting}}, egzoz ve toz toplama borularını birleştirir. {{ui:prop.pipeFittingType}} altından {{ui:pipeFitting.type.elbow}} (15°–180°), {{ui:pipeFitting.type.coupler}} (2 düz uç), {{ui:pipeFitting.type.tee}} (90° kol) veya {{ui:pipeFitting.type.wye}} (30°–60° kol) seçin.
+{{ui:shape.pipeFitting}}, egzoz ve toz toplama borularını birleştirir. {{ui:prop.pipeFittingType}} altından {{ui:pipeFitting.type.elbow}} (15°–180°), {{ui:pipeFitting.type.coupler}} (2 düz uç), {{ui:pipeFitting.type.tee}} (90° kol), {{ui:pipeFitting.type.wye}} (30°–60° kol), {{ui:pipeFitting.type.cross}} (4 uç, iki 90° kol), {{ui:pipeFitting.type.doubleWye}} (4 uç, iki 30°–60° kol) veya {{ui:pipeFitting.type.doubleElbow}} (3 uç, iki simetrik 60°–90° dirsek) seçin.
 
 ![Baskı tablasında iki farklı çaplı bir dirsek ve üç çaplı bir Y parça.](shot:pipe-fitting)
 
@@ -170,7 +172,7 @@ Dışı ve içi yuvarlak borularda {{ui:prop.bellEnd}}, başlangıcı, bitişi v
 
 {{ui:pipeFitting.type.tee}} veya {{ui:pipeFitting.type.wye}} için {{ui:prop.pipeFittingCurvedBranch}} açıldığında kol ana borudan düz yerine yumuşak bir kavisle çıkar — sıhhi T (60° ile çıkıp 90°'ye döner) veya uzun kavisli Y (45° ile çıkıp 60°–90°'ye döner, varsayılan 90°) gibi. {{ui:prop.pipeFittingBendRadius}} tıpkı dirsekteki gibi kavisi ayarlar.
 
-Uç A tablanın üzerinde dik durur, B çıkış veya üst uçtur, C ise koldur. {{ui:pipeFitting.connection.socket}} için içine giren borunun **dış çapını**, {{ui:pipeFitting.connection.spigot}} için girdiği boru veya parçanın **iç çapını** girin. Dirsekte ikisini birleştirmek doğrudan sonraki parçaya giren soket-geçme dirsek oluşturur. {{ui:prop.pipeFittingClearance}} her yanda geçme boşluğu ekler (yazıcınızın ölçülen boşluğuyla başlar), {{ui:prop.pipeFittingWall}} ise her yerde aynı duvar kalınlığını belirler.
+Uç A tablanın üzerinde dik durur, B çıkış (çift dirsekte sağ) veya üst uçtur, C koldur (çift dirsekte sol) ve D istavroz ile çift Y parçadaki sol koldur. {{ui:pipeFitting.connection.socket}} için içine giren borunun **dış çapını**, {{ui:pipeFitting.connection.spigot}} için girdiği boru veya parçanın **iç çapını** girin. Dirsekte ikisini birleştirmek doğrudan sonraki parçaya giren soket-geçme dirsek oluşturur. {{ui:prop.pipeFittingClearance}} her yanda geçme boşluğu ekler (yazıcınızın ölçülen boşluğuyla başlar), {{ui:prop.pipeFittingWall}} ise her yerde aynı duvar kalınlığını belirler.
 
 Parçayı Uç A üzerinde dik yazdırın: 45° Y kolu desteksiz basılır; T kolu ve 90° dirseğin dışı destek gerektirir. Ayarlardaki {{ui:pipeFitting.testRings}}, her uç için aynı çaplara ve boşluğa sahip 8 mm yüksekliğinde bir halkayı tablaya koyar: önce bunları yazdırıp borularınızda deneyin. PLA sıcak egzoz yanında yumuşar ve basılan geçme bağlantılar duman sızdırmazlığı garantisi vermez — bağlantıları her zaman kontrol edin ve gerekirse bantla kapatın.
 
